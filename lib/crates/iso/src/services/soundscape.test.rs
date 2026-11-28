@@ -87,8 +87,10 @@ fn a_geyser_steams_quietly_and_swells_with_its_burst() {
 
 #[test]
 fn each_animal_has_its_footfall() {
-    assert_eq!(footfall_of(NpcKind::Rabbit), SoundEvent::RabbitHop);
-    assert_eq!(footfall_of(NpcKind::Crab), SoundEvent::CrabStep);
+    assert_eq!(footfall_of(NpcKind::Rabbit), Some(SoundEvent::RabbitHop));
+    assert_eq!(footfall_of(NpcKind::Crab), Some(SoundEvent::CrabStep));
+    assert_eq!(footfall_of(NpcKind::Chicken), None);
+    assert_eq!(footfall_of(NpcKind::Hen), None);
 }
 
 #[test]

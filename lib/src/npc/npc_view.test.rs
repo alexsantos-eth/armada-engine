@@ -28,6 +28,7 @@ fn walker(id: u64, home: WorldCoord, elevation: i32) -> Npc {
         sideways: false,
         turns_back: false,
         hop: None,
+        flee: None,
     })
 }
 

@@ -155,13 +155,22 @@ impl Game {
             .collect();
         let ground = ChunkGround { manager };
         let seed = self.world_seed;
+        let in_village = |x: i32, y: i32| {
+            manager
+                .settlements()
+                .is_some_and(|settlements| settlements.settlement_at(x, y).is_some())
+        };
         self.npcs.sync(&live, |chunk| {
-            iso::npc::spawn_npcs(seed, chunk, &ground, manager.catalog())
+            iso::npc::spawn_npcs_in(seed, chunk, &ground, manager.catalog(), &in_village)
         });
         let player = iso::player::physics::get_player_column(GridPoint {
             x: self.player.x,
             y: self.player.y,
         });
+        // The skittish animals bolt from a player who is running near them.
+        self.npcs.set_threat(
+            (self.player.motion == iso::player::PlayerMotionType::Running).then_some(player),
+        );
         let before: Vec<(u64, u32)> = self
             .npcs
             .iter()

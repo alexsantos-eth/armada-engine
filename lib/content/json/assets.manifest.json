@@ -2084,6 +2084,1738 @@
       "sway": null
     },
     {
+      "id": "chicken_idle",
+      "kind": "player",
+      "source": "/assets/chicken/idle.json",
+      "dataTiles": null,
+      "frame": null,
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 40,
+          "y": 0,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 80,
+          "y": 0,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 120,
+          "y": 0,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 160,
+          "y": 0,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 200,
+          "y": 0,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 240,
+          "y": 0,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 280,
+          "y": 0,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 0,
+          "y": 42,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 40,
+          "y": 42,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 80,
+          "y": 42,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 120,
+          "y": 42,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 160,
+          "y": 42,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 200,
+          "y": 42,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 240,
+          "y": 42,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 280,
+          "y": 42,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 0,
+          "y": 84,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 40,
+          "y": 84,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 80,
+          "y": 84,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 120,
+          "y": 84,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 160,
+          "y": 84,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 200,
+          "y": 84,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 240,
+          "y": 84,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 280,
+          "y": 84,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 0,
+          "y": 126,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 40,
+          "y": 126,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 80,
+          "y": 126,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 120,
+          "y": 126,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 160,
+          "y": 126,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 200,
+          "y": 126,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 240,
+          "y": 126,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 280,
+          "y": 126,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 0,
+          "y": 168,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 40,
+          "y": 168,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 80,
+          "y": 168,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 120,
+          "y": 168,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 160,
+          "y": 168,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 200,
+          "y": 168,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 240,
+          "y": 168,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 280,
+          "y": 168,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 0,
+          "y": 210,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 40,
+          "y": 210,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 80,
+          "y": 210,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 120,
+          "y": 210,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 160,
+          "y": 210,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 200,
+          "y": 210,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 240,
+          "y": 210,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 280,
+          "y": 210,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 0,
+          "y": 252,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 40,
+          "y": 252,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 80,
+          "y": 252,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 120,
+          "y": 252,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 160,
+          "y": 252,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 200,
+          "y": 252,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 240,
+          "y": 252,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 280,
+          "y": 252,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 0,
+          "y": 294,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 40,
+          "y": 294,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 80,
+          "y": 294,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 120,
+          "y": 294,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 160,
+          "y": 294,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 200,
+          "y": 294,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 240,
+          "y": 294,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 280,
+          "y": 294,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 0,
+          "y": 336,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 40,
+          "y": 336,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 80,
+          "y": 336,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 120,
+          "y": 336,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 160,
+          "y": 336,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 200,
+          "y": 336,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 240,
+          "y": 336,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 280,
+          "y": 336,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 0,
+          "y": 378,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 40,
+          "y": 378,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 80,
+          "y": 378,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 120,
+          "y": 378,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 160,
+          "y": 378,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 200,
+          "y": 378,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 240,
+          "y": 378,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 280,
+          "y": 378,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 0,
+          "y": 420,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 40,
+          "y": 420,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 80,
+          "y": 420,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 120,
+          "y": 420,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 160,
+          "y": 420,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 200,
+          "y": 420,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 240,
+          "y": 420,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 280,
+          "y": 420,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 0,
+          "y": 462,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 40,
+          "y": 462,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 80,
+          "y": 462,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 120,
+          "y": 462,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 160,
+          "y": 462,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 200,
+          "y": 462,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 240,
+          "y": 462,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 280,
+          "y": 462,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 0,
+          "y": 504,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 40,
+          "y": 504,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 80,
+          "y": 504,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 120,
+          "y": 504,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 160,
+          "y": 504,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 200,
+          "y": 504,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 240,
+          "y": 504,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 280,
+          "y": 504,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 0,
+          "y": 546,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 40,
+          "y": 546,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 80,
+          "y": 546,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 120,
+          "y": 546,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 160,
+          "y": 546,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 200,
+          "y": 546,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 240,
+          "y": 546,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 280,
+          "y": 546,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 0,
+          "y": 588,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 40,
+          "y": 588,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 80,
+          "y": 588,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 120,
+          "y": 588,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 160,
+          "y": 588,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 200,
+          "y": 588,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 240,
+          "y": 588,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 280,
+          "y": 588,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 0,
+          "y": 630,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 40,
+          "y": 630,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 80,
+          "y": 630,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 120,
+          "y": 630,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 160,
+          "y": 630,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 200,
+          "y": 630,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 240,
+          "y": 630,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 280,
+          "y": 630,
+          "width": 40,
+          "height": 42
+        }
+      ],
+      "texture": "content/images/chicken_idle.png",
+      "textureSize": {
+        "x": 0,
+        "y": 0,
+        "width": 320,
+        "height": 672
+      },
+      "sheet": {
+        "columns": 8,
+        "rows": 16,
+        "facings": [
+          "east",
+          "east-north-east",
+          "north-east",
+          "north-north-east",
+          "north",
+          "north-north-west",
+          "north-west",
+          "west-north-west",
+          "west",
+          "west-south-west",
+          "south-west",
+          "south-south-west",
+          "south",
+          "south-south-east",
+          "south-east",
+          "east-south-east"
+        ]
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "ink": {
+        "x": -0.0625,
+        "y": -0.09375,
+        "width": 0.125,
+        "height": 0.132813
+      },
+      "colorVariants": 1,
+      "sway": null
+    },
+    {
+      "id": "chicken_walk",
+      "kind": "player",
+      "source": "/assets/chicken/walk.json",
+      "dataTiles": null,
+      "frame": null,
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 40,
+          "y": 0,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 80,
+          "y": 0,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 120,
+          "y": 0,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 160,
+          "y": 0,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 200,
+          "y": 0,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 240,
+          "y": 0,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 280,
+          "y": 0,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 320,
+          "y": 0,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 0,
+          "y": 42,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 40,
+          "y": 42,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 80,
+          "y": 42,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 120,
+          "y": 42,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 160,
+          "y": 42,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 200,
+          "y": 42,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 240,
+          "y": 42,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 280,
+          "y": 42,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 320,
+          "y": 42,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 0,
+          "y": 84,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 40,
+          "y": 84,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 80,
+          "y": 84,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 120,
+          "y": 84,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 160,
+          "y": 84,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 200,
+          "y": 84,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 240,
+          "y": 84,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 280,
+          "y": 84,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 320,
+          "y": 84,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 0,
+          "y": 126,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 40,
+          "y": 126,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 80,
+          "y": 126,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 120,
+          "y": 126,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 160,
+          "y": 126,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 200,
+          "y": 126,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 240,
+          "y": 126,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 280,
+          "y": 126,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 320,
+          "y": 126,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 0,
+          "y": 168,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 40,
+          "y": 168,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 80,
+          "y": 168,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 120,
+          "y": 168,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 160,
+          "y": 168,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 200,
+          "y": 168,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 240,
+          "y": 168,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 280,
+          "y": 168,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 320,
+          "y": 168,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 0,
+          "y": 210,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 40,
+          "y": 210,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 80,
+          "y": 210,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 120,
+          "y": 210,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 160,
+          "y": 210,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 200,
+          "y": 210,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 240,
+          "y": 210,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 280,
+          "y": 210,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 320,
+          "y": 210,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 0,
+          "y": 252,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 40,
+          "y": 252,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 80,
+          "y": 252,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 120,
+          "y": 252,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 160,
+          "y": 252,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 200,
+          "y": 252,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 240,
+          "y": 252,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 280,
+          "y": 252,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 320,
+          "y": 252,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 0,
+          "y": 294,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 40,
+          "y": 294,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 80,
+          "y": 294,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 120,
+          "y": 294,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 160,
+          "y": 294,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 200,
+          "y": 294,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 240,
+          "y": 294,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 280,
+          "y": 294,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 320,
+          "y": 294,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 0,
+          "y": 336,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 40,
+          "y": 336,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 80,
+          "y": 336,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 120,
+          "y": 336,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 160,
+          "y": 336,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 200,
+          "y": 336,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 240,
+          "y": 336,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 280,
+          "y": 336,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 320,
+          "y": 336,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 0,
+          "y": 378,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 40,
+          "y": 378,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 80,
+          "y": 378,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 120,
+          "y": 378,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 160,
+          "y": 378,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 200,
+          "y": 378,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 240,
+          "y": 378,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 280,
+          "y": 378,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 320,
+          "y": 378,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 0,
+          "y": 420,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 40,
+          "y": 420,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 80,
+          "y": 420,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 120,
+          "y": 420,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 160,
+          "y": 420,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 200,
+          "y": 420,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 240,
+          "y": 420,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 280,
+          "y": 420,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 320,
+          "y": 420,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 0,
+          "y": 462,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 40,
+          "y": 462,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 80,
+          "y": 462,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 120,
+          "y": 462,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 160,
+          "y": 462,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 200,
+          "y": 462,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 240,
+          "y": 462,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 280,
+          "y": 462,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 320,
+          "y": 462,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 0,
+          "y": 504,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 40,
+          "y": 504,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 80,
+          "y": 504,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 120,
+          "y": 504,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 160,
+          "y": 504,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 200,
+          "y": 504,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 240,
+          "y": 504,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 280,
+          "y": 504,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 320,
+          "y": 504,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 0,
+          "y": 546,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 40,
+          "y": 546,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 80,
+          "y": 546,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 120,
+          "y": 546,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 160,
+          "y": 546,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 200,
+          "y": 546,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 240,
+          "y": 546,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 280,
+          "y": 546,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 320,
+          "y": 546,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 0,
+          "y": 588,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 40,
+          "y": 588,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 80,
+          "y": 588,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 120,
+          "y": 588,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 160,
+          "y": 588,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 200,
+          "y": 588,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 240,
+          "y": 588,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 280,
+          "y": 588,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 320,
+          "y": 588,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 0,
+          "y": 630,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 40,
+          "y": 630,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 80,
+          "y": 630,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 120,
+          "y": 630,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 160,
+          "y": 630,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 200,
+          "y": 630,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 240,
+          "y": 630,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 280,
+          "y": 630,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 320,
+          "y": 630,
+          "width": 40,
+          "height": 42
+        }
+      ],
+      "texture": "content/images/chicken_walk.png",
+      "textureSize": {
+        "x": 0,
+        "y": 0,
+        "width": 360,
+        "height": 672
+      },
+      "sheet": {
+        "columns": 9,
+        "rows": 16,
+        "facings": [
+          "east",
+          "east-north-east",
+          "north-east",
+          "north-north-east",
+          "north",
+          "north-north-west",
+          "north-west",
+          "west-north-west",
+          "west",
+          "west-south-west",
+          "south-west",
+          "south-south-west",
+          "south",
+          "south-south-east",
+          "south-east",
+          "east-south-east"
+        ]
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "ink": {
+        "x": -0.0625,
+        "y": -0.09375,
+        "width": 0.125,
+        "height": 0.132813
+      },
+      "colorVariants": 1,
+      "sway": null
+    },
+    {
       "id": "cloud_cloud-shadow",
       "kind": "entity",
       "source": "/assets/cloud/cloud-shadow.png",
@@ -11161,6 +12893,1738 @@
         "y": -0.573648,
         "width": 1.0,
         "height": 0.823648
+      },
+      "colorVariants": 1,
+      "sway": null
+    },
+    {
+      "id": "hen_idle",
+      "kind": "player",
+      "source": "/assets/hen/idle.json",
+      "dataTiles": null,
+      "frame": null,
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 40,
+          "y": 0,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 80,
+          "y": 0,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 120,
+          "y": 0,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 160,
+          "y": 0,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 200,
+          "y": 0,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 240,
+          "y": 0,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 280,
+          "y": 0,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 0,
+          "y": 42,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 40,
+          "y": 42,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 80,
+          "y": 42,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 120,
+          "y": 42,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 160,
+          "y": 42,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 200,
+          "y": 42,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 240,
+          "y": 42,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 280,
+          "y": 42,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 0,
+          "y": 84,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 40,
+          "y": 84,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 80,
+          "y": 84,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 120,
+          "y": 84,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 160,
+          "y": 84,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 200,
+          "y": 84,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 240,
+          "y": 84,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 280,
+          "y": 84,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 0,
+          "y": 126,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 40,
+          "y": 126,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 80,
+          "y": 126,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 120,
+          "y": 126,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 160,
+          "y": 126,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 200,
+          "y": 126,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 240,
+          "y": 126,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 280,
+          "y": 126,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 0,
+          "y": 168,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 40,
+          "y": 168,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 80,
+          "y": 168,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 120,
+          "y": 168,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 160,
+          "y": 168,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 200,
+          "y": 168,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 240,
+          "y": 168,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 280,
+          "y": 168,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 0,
+          "y": 210,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 40,
+          "y": 210,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 80,
+          "y": 210,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 120,
+          "y": 210,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 160,
+          "y": 210,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 200,
+          "y": 210,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 240,
+          "y": 210,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 280,
+          "y": 210,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 0,
+          "y": 252,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 40,
+          "y": 252,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 80,
+          "y": 252,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 120,
+          "y": 252,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 160,
+          "y": 252,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 200,
+          "y": 252,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 240,
+          "y": 252,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 280,
+          "y": 252,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 0,
+          "y": 294,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 40,
+          "y": 294,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 80,
+          "y": 294,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 120,
+          "y": 294,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 160,
+          "y": 294,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 200,
+          "y": 294,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 240,
+          "y": 294,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 280,
+          "y": 294,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 0,
+          "y": 336,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 40,
+          "y": 336,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 80,
+          "y": 336,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 120,
+          "y": 336,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 160,
+          "y": 336,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 200,
+          "y": 336,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 240,
+          "y": 336,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 280,
+          "y": 336,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 0,
+          "y": 378,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 40,
+          "y": 378,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 80,
+          "y": 378,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 120,
+          "y": 378,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 160,
+          "y": 378,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 200,
+          "y": 378,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 240,
+          "y": 378,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 280,
+          "y": 378,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 0,
+          "y": 420,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 40,
+          "y": 420,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 80,
+          "y": 420,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 120,
+          "y": 420,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 160,
+          "y": 420,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 200,
+          "y": 420,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 240,
+          "y": 420,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 280,
+          "y": 420,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 0,
+          "y": 462,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 40,
+          "y": 462,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 80,
+          "y": 462,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 120,
+          "y": 462,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 160,
+          "y": 462,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 200,
+          "y": 462,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 240,
+          "y": 462,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 280,
+          "y": 462,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 0,
+          "y": 504,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 40,
+          "y": 504,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 80,
+          "y": 504,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 120,
+          "y": 504,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 160,
+          "y": 504,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 200,
+          "y": 504,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 240,
+          "y": 504,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 280,
+          "y": 504,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 0,
+          "y": 546,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 40,
+          "y": 546,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 80,
+          "y": 546,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 120,
+          "y": 546,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 160,
+          "y": 546,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 200,
+          "y": 546,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 240,
+          "y": 546,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 280,
+          "y": 546,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 0,
+          "y": 588,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 40,
+          "y": 588,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 80,
+          "y": 588,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 120,
+          "y": 588,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 160,
+          "y": 588,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 200,
+          "y": 588,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 240,
+          "y": 588,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 280,
+          "y": 588,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 0,
+          "y": 630,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 40,
+          "y": 630,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 80,
+          "y": 630,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 120,
+          "y": 630,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 160,
+          "y": 630,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 200,
+          "y": 630,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 240,
+          "y": 630,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 280,
+          "y": 630,
+          "width": 40,
+          "height": 42
+        }
+      ],
+      "texture": "content/images/hen_idle.png",
+      "textureSize": {
+        "x": 0,
+        "y": 0,
+        "width": 320,
+        "height": 672
+      },
+      "sheet": {
+        "columns": 8,
+        "rows": 16,
+        "facings": [
+          "east",
+          "east-north-east",
+          "north-east",
+          "north-north-east",
+          "north",
+          "north-north-west",
+          "north-west",
+          "west-north-west",
+          "west",
+          "west-south-west",
+          "south-west",
+          "south-south-west",
+          "south",
+          "south-south-east",
+          "south-east",
+          "east-south-east"
+        ]
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "ink": {
+        "x": -0.0625,
+        "y": -0.09375,
+        "width": 0.125,
+        "height": 0.132813
+      },
+      "colorVariants": 1,
+      "sway": null
+    },
+    {
+      "id": "hen_walk",
+      "kind": "player",
+      "source": "/assets/hen/walk.json",
+      "dataTiles": null,
+      "frame": null,
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 40,
+          "y": 0,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 80,
+          "y": 0,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 120,
+          "y": 0,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 160,
+          "y": 0,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 200,
+          "y": 0,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 240,
+          "y": 0,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 280,
+          "y": 0,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 320,
+          "y": 0,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 0,
+          "y": 42,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 40,
+          "y": 42,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 80,
+          "y": 42,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 120,
+          "y": 42,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 160,
+          "y": 42,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 200,
+          "y": 42,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 240,
+          "y": 42,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 280,
+          "y": 42,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 320,
+          "y": 42,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 0,
+          "y": 84,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 40,
+          "y": 84,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 80,
+          "y": 84,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 120,
+          "y": 84,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 160,
+          "y": 84,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 200,
+          "y": 84,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 240,
+          "y": 84,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 280,
+          "y": 84,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 320,
+          "y": 84,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 0,
+          "y": 126,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 40,
+          "y": 126,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 80,
+          "y": 126,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 120,
+          "y": 126,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 160,
+          "y": 126,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 200,
+          "y": 126,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 240,
+          "y": 126,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 280,
+          "y": 126,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 320,
+          "y": 126,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 0,
+          "y": 168,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 40,
+          "y": 168,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 80,
+          "y": 168,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 120,
+          "y": 168,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 160,
+          "y": 168,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 200,
+          "y": 168,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 240,
+          "y": 168,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 280,
+          "y": 168,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 320,
+          "y": 168,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 0,
+          "y": 210,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 40,
+          "y": 210,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 80,
+          "y": 210,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 120,
+          "y": 210,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 160,
+          "y": 210,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 200,
+          "y": 210,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 240,
+          "y": 210,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 280,
+          "y": 210,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 320,
+          "y": 210,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 0,
+          "y": 252,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 40,
+          "y": 252,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 80,
+          "y": 252,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 120,
+          "y": 252,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 160,
+          "y": 252,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 200,
+          "y": 252,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 240,
+          "y": 252,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 280,
+          "y": 252,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 320,
+          "y": 252,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 0,
+          "y": 294,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 40,
+          "y": 294,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 80,
+          "y": 294,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 120,
+          "y": 294,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 160,
+          "y": 294,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 200,
+          "y": 294,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 240,
+          "y": 294,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 280,
+          "y": 294,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 320,
+          "y": 294,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 0,
+          "y": 336,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 40,
+          "y": 336,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 80,
+          "y": 336,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 120,
+          "y": 336,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 160,
+          "y": 336,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 200,
+          "y": 336,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 240,
+          "y": 336,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 280,
+          "y": 336,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 320,
+          "y": 336,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 0,
+          "y": 378,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 40,
+          "y": 378,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 80,
+          "y": 378,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 120,
+          "y": 378,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 160,
+          "y": 378,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 200,
+          "y": 378,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 240,
+          "y": 378,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 280,
+          "y": 378,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 320,
+          "y": 378,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 0,
+          "y": 420,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 40,
+          "y": 420,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 80,
+          "y": 420,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 120,
+          "y": 420,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 160,
+          "y": 420,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 200,
+          "y": 420,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 240,
+          "y": 420,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 280,
+          "y": 420,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 320,
+          "y": 420,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 0,
+          "y": 462,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 40,
+          "y": 462,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 80,
+          "y": 462,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 120,
+          "y": 462,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 160,
+          "y": 462,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 200,
+          "y": 462,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 240,
+          "y": 462,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 280,
+          "y": 462,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 320,
+          "y": 462,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 0,
+          "y": 504,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 40,
+          "y": 504,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 80,
+          "y": 504,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 120,
+          "y": 504,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 160,
+          "y": 504,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 200,
+          "y": 504,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 240,
+          "y": 504,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 280,
+          "y": 504,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 320,
+          "y": 504,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 0,
+          "y": 546,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 40,
+          "y": 546,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 80,
+          "y": 546,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 120,
+          "y": 546,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 160,
+          "y": 546,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 200,
+          "y": 546,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 240,
+          "y": 546,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 280,
+          "y": 546,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 320,
+          "y": 546,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 0,
+          "y": 588,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 40,
+          "y": 588,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 80,
+          "y": 588,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 120,
+          "y": 588,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 160,
+          "y": 588,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 200,
+          "y": 588,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 240,
+          "y": 588,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 280,
+          "y": 588,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 320,
+          "y": 588,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 0,
+          "y": 630,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 40,
+          "y": 630,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 80,
+          "y": 630,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 120,
+          "y": 630,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 160,
+          "y": 630,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 200,
+          "y": 630,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 240,
+          "y": 630,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 280,
+          "y": 630,
+          "width": 40,
+          "height": 42
+        },
+        {
+          "x": 320,
+          "y": 630,
+          "width": 40,
+          "height": 42
+        }
+      ],
+      "texture": "content/images/hen_walk.png",
+      "textureSize": {
+        "x": 0,
+        "y": 0,
+        "width": 360,
+        "height": 672
+      },
+      "sheet": {
+        "columns": 9,
+        "rows": 16,
+        "facings": [
+          "east",
+          "east-north-east",
+          "north-east",
+          "north-north-east",
+          "north",
+          "north-north-west",
+          "north-west",
+          "west-north-west",
+          "west",
+          "west-south-west",
+          "south-west",
+          "south-south-west",
+          "south",
+          "south-south-east",
+          "south-east",
+          "east-south-east"
+        ]
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "ink": {
+        "x": -0.0625,
+        "y": -0.09375,
+        "width": 0.125,
+        "height": 0.132813
       },
       "colorVariants": 1,
       "sway": null

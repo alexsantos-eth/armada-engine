@@ -73,3 +73,23 @@ fn nobody_shares_a_cell_nor_walks_onto_the_player() {
     }
     assert!(npcs.iter().any(|npc| npc.cell != npc.home));
 }
+
+#[test]
+fn a_running_player_scares_only_the_skittish_who_are_near() {
+    let ground = ground_from(&["0000000000", "0000000000", "0000000000"]);
+    let near = Npc::new(NpcKind::Chicken, 1, WorldCoord { x: 4, y: 1 }, 0);
+    let far = Npc::new(NpcKind::Chicken, 2, WorldCoord { x: 9, y: 1 }, 0);
+    let crab = Npc::new(NpcKind::Crab, 3, WorldCoord { x: 3, y: 1 }, 0);
+    let mut npcs = Npcs::default();
+    npcs.sync(&[A], |_| vec![near, far, crab]);
+    let player = WorldCoord { x: 2, y: 1 };
+    npcs.step(&ground, player, 1);
+    assert!(npcs.iter().all(|npc| npc.fright.is_none()));
+    npcs.set_threat(Some(player));
+    npcs.step(&ground, player, 1);
+    let frights: Vec<(u64, bool)> = npcs.iter().map(|n| (n.id, n.fright.is_some())).collect();
+    assert_eq!(frights, vec![(1, true), (2, false), (3, false)]);
+    npcs.set_threat(None);
+    npcs.step(&ground, player, 1);
+    assert!(npcs.iter().all(|npc| npc.fright.is_none()));
+}

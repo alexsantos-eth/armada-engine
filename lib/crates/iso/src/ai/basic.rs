@@ -7,8 +7,10 @@
 //!   block like anybody.
 //! - [`rabbit`]: hops about the grass, now and then with a bigger hop off the ground, but never
 //!   leaves its own level: a block up or down closes its way.
+//! - [`chicken`]: the white chicken and the brown hen of the villages: they stroll about the
+//!   streets and gardens, stand pecking the ground and bolt from a player who runs by.
 
-use crate::ai::{NpcGait, NpcHop, NpcKind};
+use crate::ai::{NpcFlee, NpcGait, NpcHop, NpcKind};
 use crate::grid::{CHUNK_SIZE, ChunkCoord, LocalCoord, cell_key, to_world_coord};
 use crate::npc::wander::{Npc, can_npc_stand};
 use crate::player::{DustRandom, PlayerGround};
@@ -37,6 +39,8 @@ pub struct Animal {
     pub chance: f64,
     /// Set on the id, so that it never shares one with another animal born on the same cell.
     pub id_bit: u64,
+    /// Whether it is born only inside a settlement, on any dry ground, instead of on `surface`.
+    pub village: bool,
 }
 
 /// The beach crab.
@@ -75,6 +79,7 @@ pub mod crab {
             sideways: true,
             turns_back: true,
             hop: None,
+            flee: None,
         },
         body: (BODY_SIDE, BODY_HEIGHT),
         tints: &TINTS,
@@ -85,6 +90,7 @@ pub mod crab {
         per_chunk: PER_CHUNK,
         chance: 0.25,
         id_bit: ID_BIT,
+        village: false,
     };
 }
 
@@ -132,6 +138,7 @@ pub mod rabbit {
             sideways: false,
             turns_back: true,
             hop: Some(HOP),
+            flee: None,
         },
         body: (BODY_SIDE, BODY_HEIGHT),
         tints: &TINTS,
@@ -142,12 +149,84 @@ pub mod rabbit {
         per_chunk: PER_CHUNK,
         chance: 0.08,
         id_bit: ID_BIT,
+        village: false,
     };
 }
 
-/// The animals of `kind` born in `chunk`: a few, on their ground. Drawn from a stream of their
+/// The chicken and the hen of the villages.
+pub mod chicken {
+    use super::*;
+
+    /// How fast it strolls, in columns per simulated second.
+    pub const SPEED: f64 = 0.9;
+    /// How many columns it strays from where it was born, along either axis.
+    pub const LEASH: i32 = 5;
+    /// The shortest and the longest rest between two strolls, in ticks: it stands pecking.
+    pub const REST_TICKS: (i32, i32) = (40, 200);
+    /// The fewest and the most cells one stroll covers.
+    pub const STROLL_CELLS: (i32, i32) = (1, 3);
+    /// The scare: a running player within 3 cells sends it off at 3 columns a second, 3 cells.
+    pub const FLEE: NpcFlee = NpcFlee {
+        radius: 3,
+        step: 3.0 / TICKS_PER_SECOND as f64,
+        cells: 3,
+    };
+    /// Side of its square at its sheet's size, in blocks.
+    pub const BODY_SIDE: f64 = 0.3;
+    /// Height of its body at its sheet's size, in blocks.
+    pub const BODY_HEIGHT: f64 = 0.4;
+    /// Each one is drawn as rendered: the white one and the brown one have a sheet of their own.
+    pub const TINTS: [u32; 1] = [0xff_ff_ff];
+    /// The smallest and the largest it is drawn, as a share of its sheet's size.
+    pub const SCALE_RANGE: (f64, f64) = (1.1, 1.3);
+    /// The most of each colour one chunk gives birth to.
+    pub const PER_CHUNK: usize = 2;
+    /// Set on a white chicken's id.
+    pub const CHICKEN_ID_BIT: u64 = 1 << 61;
+    /// Set on a brown hen's id.
+    pub const HEN_ID_BIT: u64 = 1 << 60;
+
+    const fn animal(spawn_label: &'static str, id_bit: u64) -> Animal {
+        Animal {
+            gait: NpcGait {
+                step: SPEED / TICKS_PER_SECOND as f64,
+                leash: LEASH,
+                rest_ticks: REST_TICKS,
+                stroll_cells: STROLL_CELLS,
+                climbs: false,
+                drops: true,
+                sideways: false,
+                turns_back: true,
+                hop: None,
+                flee: Some(FLEE),
+            },
+            body: (BODY_SIDE, BODY_HEIGHT),
+            tints: &TINTS,
+            scale_range: SCALE_RANGE,
+            surface: TerrainMaterial::Grass,
+            spawn_label,
+            spawn_tries: 160,
+            per_chunk: PER_CHUNK,
+            chance: 0.12,
+            id_bit,
+            village: true,
+        }
+    }
+
+    pub const CHICKEN: Animal = animal("npc-chicken-spawn", CHICKEN_ID_BIT);
+    pub const HEN: Animal = animal("npc-hen-spawn", HEN_ID_BIT);
+}
+
+/// The animals of `kind` born in `chunk`: a few, on their ground (the ones of the villages, in
+/// a settlement, as `in_village` says). Drawn from a stream of their
 /// own, so that other animals' births do not change with them.
-pub fn spawn<G: PlayerGround>(seed: u64, chunk: ChunkCoord, ground: &G, kind: NpcKind) -> Vec<Npc> {
+pub fn spawn<G: PlayerGround>(
+    seed: u64,
+    chunk: ChunkCoord,
+    ground: &G,
+    kind: NpcKind,
+    in_village: &dyn Fn(i32, i32) -> bool,
+) -> Vec<Npc> {
     let animal = kind.animal();
     let stream = lattice_at(
         derive_seed(seed, animal.spawn_label),
@@ -170,9 +249,13 @@ pub fn spawn<G: PlayerGround>(seed: u64, chunk: ChunkCoord, ground: &G, kind: Np
         if chance >= animal.chance || born.iter().any(|npc| npc.home == home) {
             continue;
         }
-        let on_ground = ground
-            .column_at(home.x, home.y)
-            .is_some_and(|column| column.surface == animal.surface);
+        let on_ground = if animal.village {
+            in_village(home.x, home.y)
+        } else {
+            ground
+                .column_at(home.x, home.y)
+                .is_some_and(|column| column.surface == animal.surface)
+        };
         if !on_ground || !can_npc_stand(ground, home, None) {
             continue;
         }

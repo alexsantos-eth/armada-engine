@@ -506,6 +506,8 @@ impl Game {
         let npc_sheets = NpcSheets {
             crab: npc_sheets(&atlas, crate::game::config::CRAB_ART),
             rabbit: npc_sheets(&atlas, crate::game::config::RABBIT_ART),
+            chicken: npc_sheets(&atlas, crate::game::config::CHICKEN_ART),
+            hen: npc_sheets(&atlas, crate::game::config::HEN_ART),
         };
         if sheets.walk_poses.is_none() {
             eprintln!("warning: the atlas has no player sheets; the still figure will be drawn");
@@ -616,6 +618,8 @@ mod tests;
 pub(crate) struct NpcSheets {
     pub(crate) crab: crate::player::player_view::PlayerSheets,
     pub(crate) rabbit: crate::player::player_view::PlayerSheets,
+    pub(crate) chicken: crate::player::player_view::PlayerSheets,
+    pub(crate) hen: crate::player::player_view::PlayerSheets,
 }
 
 impl NpcSheets {
@@ -624,6 +628,8 @@ impl NpcSheets {
         match kind {
             iso::npc::NpcKind::Crab => self.crab,
             iso::npc::NpcKind::Rabbit => self.rabbit,
+            iso::npc::NpcKind::Chicken => self.chicken,
+            iso::npc::NpcKind::Hen => self.hen,
         }
     }
 }

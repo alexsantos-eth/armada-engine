@@ -47,3 +47,15 @@ fn a_rabbit_wears_its_own_coats() {
         assert!(look.scale >= rabbit::SCALE_RANGE.0 && look.scale <= rabbit::SCALE_RANGE.1);
     }
 }
+
+#[test]
+fn a_chicken_and_a_hen_keep_the_art_as_rendered() {
+    use crate::ai::basic::chicken;
+    for kind in [NpcKind::Chicken, NpcKind::Hen] {
+        for id in 0..64 {
+            let look = npc_look(kind, id);
+            assert_eq!(look.tint, 0xff_ff_ff);
+            assert!(look.scale >= chicken::SCALE_RANGE.0 && look.scale <= chicken::SCALE_RANGE.1);
+        }
+    }
+}
