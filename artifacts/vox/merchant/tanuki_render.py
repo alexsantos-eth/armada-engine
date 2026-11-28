@@ -12,6 +12,7 @@
 #   python3 tanuki_render.py [idle|walk ...]             the sheets → lib/painted/merchant_*.png
 #                                                        and lib/assets/merchant/*.json (the player's)
 import json
+import math
 import os
 import shutil
 import sys
@@ -22,7 +23,9 @@ PLAYER = os.path.join(HERE, "..", "player")
 sys.path.insert(0, PLAYER)
 
 import monkey                    # noqa: E402
+import player_idle as pi         # noqa: E402
 import player_render as pr       # noqa: E402
+import player_walk as pw         # noqa: E402
 from PIL import Image            # noqa: E402
 
 ROOT = os.path.normpath(os.path.join(HERE, "..", "..", ".."))
@@ -33,9 +36,9 @@ STRAW = "#e3c06a"
 RIBBON = "#b8402f"
 monkey.STRAW, monkey.RIBBON = STRAW, RIBBON
 
-pr.MATERIAL[monkey.FUR] = ((0.500, 0.355, 0.245), 0.10, 18.0)
-pr.MATERIAL[monkey.DARK] = ((0.215, 0.150, 0.120), 0.12, 20.0)
-pr.MATERIAL[monkey.FACE] = ((0.965, 0.870, 0.700), 0.12, 22.0)
+pr.MATERIAL[monkey.FUR] = ((0.680, 0.520, 0.370), 0.10, 18.0)
+pr.MATERIAL[monkey.DARK] = ((0.390, 0.285, 0.220), 0.12, 20.0)
+pr.MATERIAL[monkey.FACE] = ((0.985, 0.915, 0.770), 0.12, 22.0)
 pr.MATERIAL[STRAW] = ((0.930, 0.760, 0.380), 0.10, 18.0)
 pr.MATERIAL[RIBBON] = ((0.780, 0.250, 0.185), 0.10, 18.0)
 pr.LOCKS[:] = []                 # no tuft of hair: the hat covers the head
@@ -79,6 +82,37 @@ def head(rise=0.0):
 
 monkey.leg, monkey.arm, monkey.head = leg, arm, head
 monkey.tail = lambda sway=0.0: []
+
+
+LEAN = 7.0              # degrees the body leans to each side in the idle sway
+
+
+def idle_pose(row, column, frames):
+    """Standing still: the legs stay planted and the whole upper body (body, head, hat and both arms,
+    which do not move on it) rolls from one side to the other and back once per cycle."""
+    yaw = pw.facing_yaw(row)
+    roll = math.radians(LEAN) * math.sin(math.tau * column / frames)
+    joint = (0.0, monkey.HIP[1])                    # the lean pivots about the hips (y, z)
+    parts = []
+    for side in (-1, 1):
+        parts += [(pi.IdlePart(*p), 0.0) for p in monkey.leg(side)]
+    upper = monkey.body() + monkey.head()
+    for side in (-1, 1):
+        upper += monkey.arm(side)
+    parts += [(pi.IdlePart(*p, shoulder=joint, raise_by=roll), 0.0) for p in upper]
+    return parts, yaw
+
+
+_poses_of = pr.poses_of
+
+
+def poses_of(name, frames):
+    if name == "idle":
+        return lambda row, column: idle_pose(row, column, frames)
+    return _poses_of(name, frames)
+
+
+pr.poses_of = poses_of
 
 
 def sheet(name):
