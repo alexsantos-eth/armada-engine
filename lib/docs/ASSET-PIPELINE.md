@@ -273,6 +273,18 @@ el modelo en segundos. Salen `lib/painted/rabbit_{idle,walk,jump}.png` y sus rej
 dos saltitos de 4 poses) y `jump` (las cinco fases del salto grande, en el orden del jugador:
 takeoff, rise, apex, fall, landing). A diferencia del cangrejo mira hacia donde va. Tarda ~2 min.
 
+### La gallina y la gallina marrón (NPC de poblado)
+
+Las gallinas se dibujan con el renderer de arcilla del jugador (`artifacts/vox/player/player_render.py`,
+cajas redondeadas fundidas en una sola masa suave), no con el flujo de Blender: `artifacts/vox/chicken/chicken_render.py`
+sustituye las piezas del mono (cuerpo ovoide, cabeza, pico, cresta, papada, alas pegadas, cola, patas amarillas)
+y usa las rejillas del jugador, así que sus sidecars son los de `idle` y `walk` del jugador. Salen
+`lib/painted/chicken_{idle,walk}.png` (blanca, `NpcKind::Chicken`) y, con `--colour brown`,
+`lib/painted/hen_{idle,walk}.png` (marrón, `NpcKind::Hen`), más `lib/assets/{chicken,hen}/*.json`. En `idle` la
+cabeza baja a picotear el suelo (8 poses); en `walk` van las del jugador (columna 0 quieta y 8 zancadas).
+`--cell <hoja> <fila> <columna> out.png` dibuja una sola celda para mirarla (5 s). Necesita numpy, Pillow y
+shapely; tarda ~10 min por color en 4 núcleos. Se dibuja a la escala del jugador (`SCALE_RANGE` 1,1–1,3 de su hoja).
+
 ### Decoración del campo abierto
 
 `lib/assets/field/` guarda las entidades que llenan la hierba fuera de poblados: setas, dos

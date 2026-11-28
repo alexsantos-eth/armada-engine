@@ -39,6 +39,19 @@ pub struct NpcGait {
     pub turns_back: bool,
     /// The bigger hop it takes now and then over level ground, if it hops at all.
     pub hop: Option<NpcHop>,
+    /// How it runs from a player who is running near it, if it is skittish at all.
+    pub flee: Option<NpcFlee>,
+}
+
+/// A scare: the animal bolts from a running player within `radius` cells.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct NpcFlee {
+    /// How near the running player has to be, in cells along either axis.
+    pub radius: i32,
+    /// Columns advanced per tick while it bolts.
+    pub step: f64,
+    /// The most cells one bolt covers before it looks about again.
+    pub cells: i32,
 }
 
 /// A hop off the ground over level ground, only for show: the step lands where a walk would.
@@ -66,6 +79,10 @@ pub enum NpcKind {
     Crab,
     /// The meadow rabbit (`"rabbit"`), of the `basic` logic.
     Rabbit,
+    /// The white village chicken (`"chicken"`), of the `basic` logic.
+    Chicken,
+    /// The brown village hen (`"hen"`), of the `basic` logic.
+    Hen,
 }
 
 impl NpcKind {
@@ -74,6 +91,8 @@ impl NpcKind {
         match id {
             "crab" => Some(NpcKind::Crab),
             "rabbit" => Some(NpcKind::Rabbit),
+            "chicken" => Some(NpcKind::Chicken),
+            "hen" => Some(NpcKind::Hen),
             _ => None,
         }
     }
@@ -81,7 +100,7 @@ impl NpcKind {
     /// The logic that drives it.
     pub fn logic(self) -> NpcLogic {
         match self {
-            NpcKind::Crab | NpcKind::Rabbit => NpcLogic::Basic,
+            NpcKind::Crab | NpcKind::Rabbit | NpcKind::Chicken | NpcKind::Hen => NpcLogic::Basic,
         }
     }
 
@@ -90,6 +109,8 @@ impl NpcKind {
         match self {
             NpcKind::Crab => basic::crab::ANIMAL,
             NpcKind::Rabbit => basic::rabbit::ANIMAL,
+            NpcKind::Chicken => basic::chicken::CHICKEN,
+            NpcKind::Hen => basic::chicken::HEN,
         }
     }
 

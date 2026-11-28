@@ -1921,6 +1921,46 @@
       }
     },
     {
+      "id": "chicken",
+      "npc": "basic",
+      "asset": {
+        "sprite": "/assets/chicken/idle.json"
+      },
+      "shape": {
+        "height": 1,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ]
+      }
+    },
+    {
+      "id": "hen",
+      "npc": "basic",
+      "asset": {
+        "sprite": "/assets/hen/idle.json"
+      },
+      "shape": {
+        "height": 1,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ]
+      }
+    },
+    {
       "id": "mushrooms",
       "asset": {
         "sprite": "/assets/field/block_mushrooms.png"

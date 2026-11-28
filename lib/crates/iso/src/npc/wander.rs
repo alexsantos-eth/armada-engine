@@ -170,6 +170,9 @@ pub struct Npc {
     pub previous: NpcPose,
     /// Steps set down since it was born, wrapping: the client hears a new one as a footfall.
     pub footfalls: u32,
+    /// The running player it is bolting from, while it is near enough and the gait is skittish.
+    /// Set by whoever steps the crowd (`Npcs::step`) before each tick.
+    pub fright: Option<WorldCoord>,
     random: DustRandom,
 }
 
@@ -199,6 +202,7 @@ impl Npc {
                 height: 0.0,
             },
             footfalls: 0,
+            fright: None,
             random,
         };
         npc.previous = npc.pose();
@@ -311,6 +315,14 @@ impl Npc {
                             y: self.cell.y + step.heading.1,
                         }
             })
+    }
+
+    /// Columns it advances per tick now: its gait's pace, or the bolt's while it is scared.
+    pub fn speed(&self) -> f64 {
+        match (self.fright, self.gait.flee) {
+            (Some(_), Some(flee)) => flee.step,
+            _ => self.gait.step,
+        }
     }
 
     /// How far into the pull over a ledge it is, or `None` when it is not on a wall.
@@ -502,6 +514,17 @@ pub fn plan_npc_step<G: PlayerGround>(
 pub fn step_npc<G: PlayerGround>(npc: &mut Npc, ground: &G, taken: impl Fn(WorldCoord) -> bool) {
     npc.previous = npc.pose();
     let Some(step) = npc.step else {
+        if let Some(bolt) = npc
+            .fright
+            .and_then(|threat| flee_step(npc, threat, ground, &taken))
+        {
+            let cells = npc.gait.flee.map_or(1, |flee| flee.cells);
+            npc.step = Some(with_hop(npc, bolt));
+            npc.progress = 0.0;
+            npc.direction = facing_for(npc.gait, bolt.heading, npc.direction);
+            npc.strides_left = cells - 1;
+            return;
+        }
         if npc.rest_ticks > 0 {
             npc.rest_ticks -= 1;
             return;
@@ -510,11 +533,12 @@ pub fn step_npc<G: PlayerGround>(npc: &mut Npc, ground: &G, taken: impl Fn(World
         return;
     };
     let gait = npc.gait;
-    npc.progress += step.pace(gait.step);
+    let speed = npc.speed();
+    npc.progress += step.pace(speed);
     if npc.progress < 1.0 {
         return;
     }
-    let over = (npc.progress - 1.0) / step.pace(gait.step);
+    let over = (npc.progress - 1.0) / step.pace(speed);
     npc.cell = WorldCoord {
         x: npc.cell.x + step.heading.0 * step.span(),
         y: npc.cell.y + step.heading.1 * step.span(),
@@ -525,25 +549,54 @@ pub fn step_npc<G: PlayerGround>(npc: &mut Npc, ground: &G, taken: impl Fn(World
     npc.progress = 0.0;
     let next = (npc.strides_left > 0)
         .then(|| {
-            plan_npc_step(npc, step.heading, ground, &taken).or_else(|| {
-                // An animal that runs into a wall, the water or its leash turns back.
-                let back = (-step.heading.0, -step.heading.1);
-                npc.gait
-                    .turns_back
-                    .then(|| plan_npc_step(npc, back, ground, &taken))
-                    .flatten()
-            })
+            // Bolting, it keeps heading away from what scared it.
+            let away = npc
+                .fright
+                .and_then(|threat| flee_step(npc, threat, ground, &taken));
+            away.or_else(|| plan_npc_step(npc, step.heading, ground, &taken))
+                .or_else(|| {
+                    // An animal that runs into a wall, the water or its leash turns back.
+                    let back = (-step.heading.0, -step.heading.1);
+                    npc.gait
+                        .turns_back
+                        .then(|| plan_npc_step(npc, back, ground, &taken))
+                        .flatten()
+                })
         })
         .flatten();
     if let Some(next) = next {
         npc.strides_left -= 1;
         npc.step = Some(with_hop(npc, next));
-        npc.progress = over * next.pace(gait.step);
+        npc.progress = over * next.pace(speed);
         npc.direction = facing_for(npc.gait, next.heading, npc.direction);
         return;
     }
     npc.strides_left = 0;
     npc.rest_ticks = pick(&mut npc.random, gait.rest_ticks.0, gait.rest_ticks.1);
+}
+
+/// The step of `npc` that takes it furthest from `threat`: the open neighbour whose heading
+/// points most away from it, never one that points towards it. `None` when it is cornered.
+fn flee_step<G: PlayerGround>(
+    npc: &Npc,
+    threat: WorldCoord,
+    ground: &G,
+    taken: &impl Fn(WorldCoord) -> bool,
+) -> Option<NpcStep> {
+    let away = (
+        f64::from(npc.cell.x - threat.x),
+        f64::from(npc.cell.y - threat.y),
+    );
+    let score = |heading: &(i32, i32)| {
+        let (dx, dy) = (f64::from(heading.0), f64::from(heading.1));
+        (dx * away.0 + dy * away.1) / dx.hypot(dy)
+    };
+    let mut order = HEADINGS;
+    order.sort_by(|a, b| score(b).total_cmp(&score(a)));
+    order
+        .into_iter()
+        .take_while(|heading| score(heading) >= 0.0)
+        .find_map(|heading| plan_npc_step(npc, heading, ground, taken))
 }
 
 /// Starts a stroll towards the first open neighbour, tried round from one drawn at random.

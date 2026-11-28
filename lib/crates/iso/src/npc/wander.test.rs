@@ -17,6 +17,7 @@ pub(crate) fn walker_gait() -> NpcGait {
         sideways: false,
         turns_back: false,
         hop: None,
+        flee: None,
     }
 }
 
@@ -669,4 +670,59 @@ fn each_step_set_down_is_a_footfall() {
         );
     }
     assert!(npc.footfalls > 0, "it strolled at least once");
+}
+
+fn chicken_at(home: WorldCoord) -> Npc {
+    let mut chicken = Npc::new(NpcKind::Chicken, 11, home, 0);
+    chicken.rest_ticks = 100;
+    chicken
+}
+
+#[test]
+fn a_chicken_bolts_from_a_runner_even_in_the_middle_of_a_rest() {
+    let ground = ground_from(&["000000000", "000000000", "000000000"]);
+    let mut chicken = chicken_at(cell(4, 1));
+    chicken.fright = Some(cell(3, 1));
+    step_npc(&mut chicken, &ground, nobody);
+    let step = chicken.step.expect("it bolts at once");
+    assert!(step.heading.0 > 0, "away from the runner at its west");
+    assert_eq!(chicken.speed(), NpcKind::Chicken.gait().flee.unwrap().step);
+    assert!(chicken.speed() > NpcKind::Chicken.gait().step);
+    // It bolts several cells, heading on away from the runner.
+    let bolt = NpcKind::Chicken.gait().flee.unwrap().cells;
+    assert_eq!(chicken.strides_left, bolt - 1);
+}
+
+#[test]
+fn a_chicken_that_is_not_scared_keeps_resting() {
+    let ground = ground_from(&["000000000", "000000000", "000000000"]);
+    let mut chicken = chicken_at(cell(4, 1));
+    step_npc(&mut chicken, &ground, nobody);
+    assert!(chicken.step.is_none());
+    assert_eq!(chicken.speed(), NpcKind::Chicken.gait().step);
+}
+
+#[test]
+fn a_cornered_chicken_stays_put() {
+    // A runner right against it on the one open side of a dead end.
+    let ground = ground_from(&["000"]);
+    let mut chicken = chicken_at(cell(2, 0));
+    chicken.fright = Some(cell(1, 0));
+    step_npc(&mut chicken, &ground, nobody);
+    assert!(chicken.step.is_none());
+}
+
+#[test]
+fn a_chicken_never_runs_towards_the_runner() {
+    let ground = ground_from(&["00000", "00000", "00000", "00000", "00000"]);
+    for (cx, cy) in [(2, 2), (1, 1), (3, 2)] {
+        let mut chicken = chicken_at(cell(cx, cy));
+        chicken.fright = Some(cell(2, 0));
+        step_npc(&mut chicken, &ground, nobody);
+        if let Some(step) = chicken.step {
+            let before = (cx - 2).pow(2) + cy.pow(2);
+            let after = (cx + step.heading.0 - 2).pow(2) + (cy + step.heading.1).pow(2);
+            assert!(after >= before, "{step:?} brings it closer");
+        }
+    }
 }

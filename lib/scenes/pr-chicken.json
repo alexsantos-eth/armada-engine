@@ -1,0 +1,54 @@
+{
+  "world": "procedural",
+  "window": [
+    1280,
+    800
+  ],
+  "zoom": 2.0,
+  "phase": "day",
+  "centre": [
+    282,
+    218
+  ],
+  "player": [
+    281,
+    218
+  ],
+  "steps": [
+    "settle",
+    {
+      "shot": "chicken-0.png"
+    },
+    {
+      "wait": {
+        "frames": 50
+      }
+    },
+    {
+      "shot": "chicken-1.png"
+    },
+    {
+      "walk": {
+        "dir": [
+          1,
+          0
+        ],
+        "frames": 8,
+        "run": true
+      }
+    },
+    {
+      "shot": "chicken-2.png"
+    },
+    {
+      "wait": {
+        "frames": 6
+      }
+    },
+    {
+      "shot": "chicken-3.png"
+    }
+  ],
+  "out": "shots",
+  "maxFrames": 1200
+}

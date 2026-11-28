@@ -136,11 +136,29 @@ pub const RABBIT_ART: NpcArt = NpcArt {
     shadow_scale: 0.75,
 };
 
+/// The white village chicken: pecking the ground standing about, and a quick walk.
+pub const CHICKEN_ART: NpcArt = NpcArt {
+    walk: "/assets/chicken/walk.png",
+    idle: "/assets/chicken/idle.png",
+    jump: None,
+    shadow_scale: 0.7,
+};
+
+/// The brown village hen: the chicken's twin in another plumage.
+pub const HEN_ART: NpcArt = NpcArt {
+    walk: "/assets/hen/walk.png",
+    idle: "/assets/hen/idle.png",
+    jump: None,
+    shadow_scale: 0.7,
+};
+
 /// The art of each animal.
 pub fn npc_art(kind: iso::npc::NpcKind) -> NpcArt {
     match kind {
         iso::npc::NpcKind::Crab => CRAB_ART,
         iso::npc::NpcKind::Rabbit => RABBIT_ART,
+        iso::npc::NpcKind::Chicken => CHICKEN_ART,
+        iso::npc::NpcKind::Hen => HEN_ART,
     }
 }
 /// Depth added to the jetpack over the body, so the pack draws right after it.

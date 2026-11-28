@@ -139,3 +139,66 @@ fn an_npc_entity_the_game_does_not_know_gives_nobody() {
     assert_eq!(kinds_in(&catalog), vec![NpcKind::Crab]);
     assert!((0..8).all(|seed| spawn_npcs(seed, HOME, &flat(), &catalog).is_empty()));
 }
+
+/// A catalog of the village chicken and hen, each declaring the `basic` logic.
+fn farm_catalog() -> EntityCatalog {
+    let entity = |id: &str| {
+        format!(
+            r#"{{"id": "{id}", "npc": "basic", "asset": {{"sprite": "/a.png"}},
+            "shape": {{"height": 1, "length": 1, "collision": [0]}},
+            "placement": {{"surfaces": ["grass"]}}}}"#
+        )
+    };
+    let json = format!(
+        r#"{{"schemaVersion": 1, "entities": [{}, {}]}}"#,
+        entity("chicken"),
+        entity("hen")
+    );
+    serde_json::from_str(&json).expect("a valid catalog")
+}
+
+#[test]
+fn chickens_are_born_inside_a_village_only() {
+    use crate::ai::basic::chicken;
+    let catalog = farm_catalog();
+    assert_eq!(kinds_in(&catalog), vec![NpcKind::Chicken, NpcKind::Hen]);
+    // Open country: no chicken, however green the grass.
+    assert!((0..8).all(|seed| spawn_npcs(seed, HOME, &flat(), &catalog).is_empty()));
+    let town = |_: i32, _: i32| true;
+    let born: Vec<Npc> = (0..8)
+        .flat_map(|seed| spawn_npcs_in(seed, HOME, &flat(), &catalog, &town))
+        .collect();
+    assert!(!born.is_empty());
+    assert!(born.iter().any(|npc| npc.kind == NpcKind::Chicken));
+    assert!(born.iter().any(|npc| npc.kind == NpcKind::Hen));
+    for npc in &born {
+        let bit = if npc.kind == NpcKind::Chicken {
+            chicken::CHICKEN_ID_BIT
+        } else {
+            chicken::HEN_ID_BIT
+        };
+        assert_ne!(npc.id & bit, 0);
+        assert!(npc.gait.flee.is_some());
+    }
+    for seed in 0..8 {
+        let of = |kind| {
+            spawn_npcs_in(seed, HOME, &flat(), &catalog, &town)
+                .iter()
+                .filter(|npc| npc.kind == kind)
+                .count()
+        };
+        assert!(of(NpcKind::Chicken) <= chicken::PER_CHUNK);
+        assert!(of(NpcKind::Hen) <= chicken::PER_CHUNK);
+    }
+}
+
+#[test]
+fn a_chicken_is_born_where_the_village_is_and_not_beyond_its_edge() {
+    let catalog = farm_catalog();
+    let edge = |x: i32, _: i32| x < CHUNK_SIZE / 2;
+    let born: Vec<Npc> = (0..16)
+        .flat_map(|seed| spawn_npcs_in(seed, HOME, &flat(), &catalog, &edge))
+        .collect();
+    assert!(!born.is_empty());
+    assert!(born.iter().all(|npc| npc.home.x < CHUNK_SIZE / 2));
+}

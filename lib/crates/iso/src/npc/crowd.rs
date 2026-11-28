@@ -12,6 +12,8 @@ use crate::player::PlayerGround;
 pub struct Npcs {
     list: Vec<Npc>,
     chunks: HashSet<ChunkCoord>,
+    /// Where a running player is, if one is: the skittish animals near it bolt.
+    threat: Option<WorldCoord>,
 }
 
 impl Npcs {
@@ -46,12 +48,24 @@ impl Npcs {
         changed
     }
 
+    /// Tells the crowd where a running player is (`None` when nobody is running), for the
+    /// animals that bolt from one.
+    pub fn set_threat(&mut self, threat: Option<WorldCoord>) {
+        self.threat = threat;
+    }
+
     /// Steps everybody `ticks` ticks, in id order. Nobody walks into the cell of `player` nor
     /// into a cell another character holds.
     pub fn step<G: PlayerGround>(&mut self, ground: &G, player: WorldCoord, ticks: u32) {
         for _ in 0..ticks {
             for index in 0..self.list.len() {
                 let mut npc = self.list[index];
+                npc.fright = self.threat.filter(|threat| {
+                    npc.gait.flee.is_some_and(|flee| {
+                        (threat.x - npc.cell.x).abs() <= flee.radius
+                            && (threat.y - npc.cell.y).abs() <= flee.radius
+                    })
+                });
                 let others = &self.list;
                 step_npc(&mut npc, ground, |cell| {
                     cell == player

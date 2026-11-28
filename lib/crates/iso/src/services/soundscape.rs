@@ -100,10 +100,12 @@ pub fn geyser_level(gain: f64, blow: f64) -> f64 {
 }
 
 /// The sound an animal of `kind` makes when it sets a step down.
-pub fn footfall_of(kind: NpcKind) -> SoundEvent {
+/// The village chickens make none.
+pub fn footfall_of(kind: NpcKind) -> Option<SoundEvent> {
     match kind {
-        NpcKind::Rabbit => SoundEvent::RabbitHop,
-        NpcKind::Crab => SoundEvent::CrabStep,
+        NpcKind::Rabbit => Some(SoundEvent::RabbitHop),
+        NpcKind::Crab => Some(SoundEvent::CrabStep),
+        NpcKind::Chicken | NpcKind::Hen => None,
     }
 }
 
@@ -128,7 +130,9 @@ pub fn footfall_sounds<'a>(
         if gain <= 0.0 {
             continue;
         }
-        let event = footfall_of(npc.kind);
+        let Some(event) = footfall_of(npc.kind) else {
+            continue;
+        };
         match sounds.iter_mut().find(|(known, _)| *known == event) {
             Some((_, loudest)) => *loudest = loudest.max(gain),
             None => sounds.push((event, gain)),

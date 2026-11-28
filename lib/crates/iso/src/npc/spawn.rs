@@ -48,10 +48,22 @@ pub fn spawn_npcs<G: PlayerGround>(
     ground: &G,
     catalog: &EntityCatalog,
 ) -> Vec<Npc> {
+    spawn_npcs_in(seed, chunk, ground, catalog, &|_, _| false)
+}
+
+/// [`spawn_npcs`] for a world with settlements: `in_village` says whether a column is inside
+/// one, which is where the animals of the villages (the chickens) are born.
+pub fn spawn_npcs_in<G: PlayerGround>(
+    seed: u64,
+    chunk: ChunkCoord,
+    ground: &G,
+    catalog: &EntityCatalog,
+    in_village: &dyn Fn(i32, i32) -> bool,
+) -> Vec<Npc> {
     let mut born = Vec::new();
     for kind in kinds_in(catalog) {
         match kind.logic() {
-            NpcLogic::Basic => born.extend(basic::spawn(seed, chunk, ground, kind)),
+            NpcLogic::Basic => born.extend(basic::spawn(seed, chunk, ground, kind, in_village)),
         }
     }
     born
