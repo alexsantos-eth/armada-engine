@@ -36,9 +36,9 @@ STRAW = "#e3c06a"
 RIBBON = "#b8402f"
 monkey.STRAW, monkey.RIBBON = STRAW, RIBBON
 
-pr.MATERIAL[monkey.FUR] = ((0.680, 0.520, 0.370), 0.10, 18.0)
-pr.MATERIAL[monkey.DARK] = ((0.390, 0.285, 0.220), 0.12, 20.0)
-pr.MATERIAL[monkey.FACE] = ((0.985, 0.915, 0.770), 0.12, 22.0)
+pr.MATERIAL[monkey.FUR] = ((0.820, 0.660, 0.490), 0.10, 18.0)
+pr.MATERIAL[monkey.DARK] = ((0.560, 0.430, 0.340), 0.12, 20.0)
+pr.MATERIAL[monkey.FACE] = ((1.000, 0.950, 0.840), 0.12, 22.0)
 pr.MATERIAL[STRAW] = ((0.930, 0.760, 0.380), 0.10, 18.0)
 pr.MATERIAL[RIBBON] = ((0.780, 0.250, 0.185), 0.10, 18.0)
 pr.LOCKS[:] = []                 # no tuft of hair: the hat covers the head
