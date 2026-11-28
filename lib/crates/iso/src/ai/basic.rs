@@ -165,10 +165,10 @@ pub mod chicken {
     pub const REST_TICKS: (i32, i32) = (40, 200);
     /// The fewest and the most cells one stroll covers.
     pub const STROLL_CELLS: (i32, i32) = (1, 3);
-    /// The scare: a running player within 3 cells sends it off at 3 columns a second, 3 cells.
+    /// The scare: a running player within 3 cells sends it off at 2.2 columns a second, 3 cells.
     pub const FLEE: NpcFlee = NpcFlee {
         radius: 3,
-        step: 3.0 / TICKS_PER_SECOND as f64,
+        step: 2.2 / TICKS_PER_SECOND as f64,
         cells: 3,
     };
     /// Side of its square at its sheet's size, in blocks.
