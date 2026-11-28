@@ -36,10 +36,20 @@ STRAW = "#e3c06a"
 RIBBON = "#b8402f"
 monkey.STRAW, monkey.RIBBON = STRAW, RIBBON
 
-# The merchant is grey and white with charcoal details; TANUKI_COLOURS=brown draws the earlier brown one.
-GREY = os.environ.get("TANUKI_COLOURS") != "brown"
+# The merchant is golden yellow with cream and amber details and a brown straw hat; TANUKI_COLOURS=brown
+# draws the earlier brown one, grey a grey-and-white one and orange a deeper orange.
+COLOURS = os.environ.get("TANUKI_COLOURS", "yellow")
+GREY = COLOURS == "grey"
 NAME = "merchant"
-if GREY:
+if COLOURS == "yellow":
+    pr.MATERIAL[monkey.FUR] = ((0.980, 0.800, 0.250), 0.10, 18.0)
+    pr.MATERIAL[monkey.DARK] = ((0.870, 0.590, 0.150), 0.12, 20.0)
+    pr.MATERIAL[monkey.FACE] = ((1.000, 0.960, 0.800), 0.12, 22.0)
+elif COLOURS == "orange":
+    pr.MATERIAL[monkey.FUR] = ((0.960, 0.660, 0.260), 0.10, 18.0)
+    pr.MATERIAL[monkey.DARK] = ((0.780, 0.400, 0.150), 0.12, 20.0)
+    pr.MATERIAL[monkey.FACE] = ((1.000, 0.930, 0.720), 0.12, 22.0)
+elif GREY:
     pr.MATERIAL[monkey.FUR] = ((0.720, 0.735, 0.760), 0.10, 18.0)
     pr.MATERIAL[monkey.DARK] = ((0.340, 0.345, 0.360), 0.12, 20.0)
     pr.MATERIAL[monkey.FACE] = ((0.900, 0.905, 0.920), 0.12, 22.0)
@@ -47,7 +57,7 @@ else:
     pr.MATERIAL[monkey.FUR] = ((0.820, 0.660, 0.490), 0.10, 18.0)
     pr.MATERIAL[monkey.DARK] = ((0.560, 0.430, 0.340), 0.12, 20.0)
     pr.MATERIAL[monkey.FACE] = ((1.000, 0.950, 0.840), 0.12, 22.0)
-pr.MATERIAL[STRAW] = ((0.930, 0.760, 0.380), 0.10, 18.0)
+pr.MATERIAL[STRAW] = ((0.480, 0.300, 0.170), 0.10, 18.0)     # a brown straw hat
 pr.MATERIAL[RIBBON] = ((0.780, 0.250, 0.185), 0.10, 18.0)
 pr.LOCKS[:] = []                 # no tuft of hair: the hat covers the head
 
