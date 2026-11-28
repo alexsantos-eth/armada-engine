@@ -141,7 +141,7 @@ pub const MERCHANT_ART: NpcArt = NpcArt {
     walk: "/assets/merchant/walk.png",
     idle: "/assets/merchant/idle.png",
     jump: None,
-    shadow_scale: 0.9,
+    shadow_scale: 1.33,
 };
 
 /// The art of each animal.
