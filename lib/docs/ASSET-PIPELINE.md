@@ -283,7 +283,7 @@ y usa las rejillas del jugador, así que sus sidecars son los de `idle` y `walk`
 `lib/painted/hen_{idle,walk}.png` (marrón, `NpcKind::Hen`), más `lib/assets/{chicken,hen}/*.json`. En `idle` la
 cabeza baja a picotear el suelo (8 poses); en `walk` van las del jugador (columna 0 quieta y 8 zancadas).
 `--cell <hoja> <fila> <columna> out.png` dibuja una sola celda para mirarla (5 s). Necesita numpy, Pillow y
-shapely; tarda ~10 min por color en 4 núcleos. Se dibuja a la escala del jugador (``SCALE_RANGE` 1,1–1,3 de su hoja).
+shapely; tarda ~10 min por color en 4 núcleos. Se dibuja a la escala del jugador (`SCALE_RANGE` 1,1–1,3 de su hoja).
 
 ### Decoración del campo abierto
 
