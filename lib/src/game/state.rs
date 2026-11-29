@@ -284,7 +284,7 @@ impl Game {
                 Texture2D::from_rgba8(1, 1, &[0, 0, 0, 0])
             }
         };
-        let material = match SceneMaterial::load(shadow_atlas.texture(), &normal_map) {
+        let material = match SceneMaterial::load(shadow_atlas.texture(), normal_map) {
             Ok(material) => Some(material),
             Err(reason) => {
                 eprintln!("warning: {reason}; se dibujara sin sombras horneadas");

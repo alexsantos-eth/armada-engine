@@ -158,11 +158,15 @@ fn scene_pipeline() -> PipelineParams {
 /// The scene's material, bound for the whole sorted list and unbound after it.
 pub struct SceneMaterial {
     material: Material,
+    /// The normal atlas the material points at: the material only holds a weak copy, so this
+    /// owner keeps the GPU texture alive (a freed texture reads as zeros, and the sprites go
+    /// unshaded).
+    _normal_map: Texture2D,
 }
 
 impl SceneMaterial {
     /// Loads the material and points it at `shadow_map` and the sprites' `normal_map`.
-    pub fn load(shadow_map: &Texture2D, normal_map: &Texture2D) -> Result<Self, String> {
+    pub fn load(shadow_map: &Texture2D, normal_map: Texture2D) -> Result<Self, String> {
         let backend = unsafe { get_internal_gl().quad_context.info().backend };
         if backend != miniquad::Backend::OpenGl {
             return Err(format!(
@@ -189,7 +193,10 @@ impl SceneMaterial {
         .map_err(|error| format!("no se pudo compilar el shader de la escena: {error}"))?;
         material.set_texture(SHADOW_MAP, shadow_map.weak_clone());
         material.set_texture(NORMAL_MAP, normal_map.weak_clone());
-        Ok(Self { material })
+        Ok(Self {
+            material,
+            _normal_map: normal_map,
+        })
     }
 
     /// Sets the light the next draws are shaded with: the `sun` (towards it, unit length, in the
