@@ -8,11 +8,14 @@
 #      painted sheets cell by cell).
 #   2. Compile and run the pack_atlas tool to pack them into content/images/atlas.png, one
 #      texture per sheet beside it, and generate content/json/assets.manifest.json.
-#   3. Copy the baked cloud shadow pattern into content/images/cloud-shadow.png. It is not
+#   3. Pack the normal maps that sit beside the sprites (<name>.normal.png) into
+#      content/images/atlas-normals.png, laid out like the atlas at half the size
+#      (scripts/pack-normals.py).
+#   4. Copy the baked cloud shadow pattern into content/images/cloud-shadow.png. It is not
 #      packed as anything the artwork asks for; the packer trims every sprite's transparent
 #      border, and a trimmed pattern no longer tiles (see src/cloud_shadows.rs).
 #
-# Requires: a Python with Pillow only. Point PYTHON=/path/to/python at one if yours is not on
+# Requires: a Python with Pillow and NumPy. Point PYTHON=/path/to/python at one if yours is not on
 # the list. Run from anywhere: lib/scripts/build-atlas.sh
 
 set -euo pipefail
@@ -44,14 +47,14 @@ done
 python=""
 for candidate in "${pythons[@]}"; do
   command -v "$candidate" >/dev/null 2>&1 || continue
-  if "$candidate" -c "import PIL" >/dev/null 2>&1; then
+  if "$candidate" -c "import PIL, numpy" >/dev/null 2>&1; then
     python="$candidate"
     break
   fi
 done
 
 if [ -z "$python" ]; then
-  echo "No Python with Pillow found. Set PYTHON=/path/to/python to a Python that has it." >&2
+  echo "No Python with Pillow and NumPy found. Set PYTHON=/path/to/python to a Python that has them." >&2
   exit 1
 fi
 
@@ -67,8 +70,11 @@ cargo build --bin pack_atlas --quiet
 echo "Packing atlas..."
 ./target/debug/pack_atlas "$tmp_dir" content/images/atlas.png content/json/assets.manifest.json "${pack_roots[@]}"
 
+echo "Packing the normal maps..."
+"$python" scripts/pack-normals.py "$tmp_dir" content/json/assets.manifest.json content/images/atlas-normals.png
+
 echo "Copying the cloud shadow pattern..."
 mkdir -p content/images
 cp "assets/cloud/cloud-shadow.png" content/images/cloud-shadow.png
 
-echo "Done. Atlas: content/images/atlas.png, sheets: content/player_*.png, clouds: content/images/cloud-shadow.png, manifest: content/json/assets.manifest.json"
+echo "Done. Atlas: content/images/atlas.png, normals: content/images/atlas-normals.png, sheets: content/player_*.png, clouds: content/images/cloud-shadow.png, manifest: content/json/assets.manifest.json"

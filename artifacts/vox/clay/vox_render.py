@@ -17,10 +17,17 @@
 # The game's blocks are 341 units high on a 512 tile, flatter than that camera shows a cube,
 # so the model is squeezed to √(2/3) of its height before rendering; with that the render
 # lands on the template to the pixel.
-# Light: one sun from the upper right plus an even sky, tuned so the top face keeps its palette
+# Light (--lit): one sun from the upper right plus an even sky, tuned so the top face keeps its palette
 # colour, the right face comes out at 0.93 of it and the left face, in shade, at 0.64 (the
 # values of the painted trees), with soft shadows between the pieces. Nothing is
 # cast on the ground: the game draws that shadow itself.
+# By default the sprite is rendered *unlit* instead: no sun, only an even white sky, so what is
+# left is the palette colour with the ambient occlusion between the pieces (the albedo). Beside
+# it comes `<sprite>.normal.png`, the same view with each pixel's surface normal in the colour,
+# `rgb = normal * 0.5 + 0.5` in the scene's axes (x right-down on screen, −y left-down, z up,
+# after the height squeeze) and the sprite's own alpha. The game lights the sprite from those
+# two, per phase, so the shade of a face follows the sun and the fires (src/rendering/scene_material.rs).
+# --lit keeps the old single baked render, with no normal map.
 # Finish: `clay` (the default) melts the voxel steps into round edges, adds the slight
 # unevenness of hand-pressed clay, and shades it as soft matte clay; `voxel` keeps the hard
 # cubes with flat matte paint. A colour marked as emissive in MagicaVoxel glows in both.
@@ -32,6 +39,7 @@
 # the margin goes round all four sides, so the front edges are clean cuts too (and the side
 # faces are bare cuts: that render is only good for the top).
 import math
+import os
 import struct
 import sys
 
@@ -285,7 +293,7 @@ def canvas(nx, ny, nz):
     return width, height, Vector((x, -y, 0))
 
 
-def setup_scene(nx, ny, nz, samples):
+def setup_scene(nx, ny, nz, samples, lit=True):
     scene = bpy.context.scene
     width, height, centre = canvas(nx, ny, nz)
     scene.render.engine = "CYCLES"
@@ -313,19 +321,47 @@ def setup_scene(nx, ny, nz, samples):
     scene.collection.objects.link(eye)
     scene.camera = eye
 
-    sun = bpy.data.lights.new("sun", "SUN")
-    sun.energy = SUN_ENERGY
-    sun.angle = SUN_SOFTNESS
-    lamp = bpy.data.objects.new("sun", sun)
-    lamp.rotation_euler = Vector(SUN_FROM).to_track_quat("Z", "Y").to_euler()
-    scene.collection.objects.link(lamp)
+    if lit:
+        sun = bpy.data.lights.new("sun", "SUN")
+        sun.energy = SUN_ENERGY
+        sun.angle = SUN_SOFTNESS
+        lamp = bpy.data.objects.new("sun", sun)
+        lamp.rotation_euler = Vector(SUN_FROM).to_track_quat("Z", "Y").to_euler()
+        scene.collection.objects.link(lamp)
 
     world = bpy.data.worlds.new("sky")
     world.use_nodes = True
     back = world.node_tree.nodes["Background"]
     back.inputs["Color"].default_value = (1, 1, 1, 1)
-    back.inputs["Strength"].default_value = SKY
+    back.inputs["Strength"].default_value = SKY if lit else 1.0     # unlit: a face in the open is its colour
     scene.world = world
+
+
+def render_normals(model, target, samples=8):
+    """Renders the model again with every surface showing its normal as a colour, to `target`.
+    Raw view transform and no denoise: the pixels must stay exactly `normal * 0.5 + 0.5`."""
+    scene = bpy.context.scene
+    for mat in model.data.materials:
+        tree = mat.node_tree
+        tree.nodes.clear()
+        geometry = tree.nodes.new("ShaderNodeNewGeometry")
+        scale = tree.nodes.new("ShaderNodeVectorMath")
+        scale.operation = "MULTIPLY_ADD"
+        for socket in (1, 2):
+            scale.inputs[socket].default_value = (0.5, 0.5, 0.5)
+        emit = tree.nodes.new("ShaderNodeEmission")
+        out = tree.nodes.new("ShaderNodeOutputMaterial")
+        tree.links.new(geometry.outputs["Normal"], scale.inputs[0])
+        tree.links.new(scale.outputs["Vector"], emit.inputs["Color"])
+        tree.links.new(emit.outputs["Emission"], out.inputs["Surface"])
+    scene.world.node_tree.nodes["Background"].inputs["Strength"].default_value = 0
+    for light in [o for o in scene.objects if o.type == "LIGHT"]:
+        bpy.data.objects.remove(light)
+    scene.view_settings.view_transform = "Raw"
+    scene.cycles.samples = samples
+    scene.cycles.use_denoising = False
+    scene.render.filepath = target
+    bpy.ops.render.render(write_still=True)
 
 
 # A sun of energy E lights a matte face that looks straight at it to E / π times its colour.
@@ -333,12 +369,20 @@ def setup_scene(nx, ny, nz, samples):
 SUN_ENERGY = math.pi * (1 - SKY) / Vector(SUN_FROM).normalized().z
 
 
+def normal_path(sprite):
+    """Where the normal map of `sprite` goes: `block.png` → `block.normal.png`."""
+    return sprite[: -len(".png")] + ".normal.png"
+
+
 def main():
     args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
-    options = {"--samples": "96", "--style": "clay", "--margin": "0"}
+    options = {"--samples": os.environ.get("VOX_SAMPLES", "96"), "--style": "clay", "--margin": "0"}
     around = "--around" in args
     if around:
         args.remove("--around")
+    lit = "--lit" in args
+    if lit:
+        args.remove("--lit")
     for name in options:
         if name in args:
             at = args.index(name)
@@ -346,7 +390,7 @@ def main():
             del args[at:at + 2]
     samples, clay, margin = int(options["--samples"]), options["--style"] == "clay", int(options["--margin"])
     assert options["--style"] in ("clay", "voxel") and len(args) == 2, \
-        "usage: vox_render.py model.vox sprite.png [--style clay|voxel] [--samples N] [--margin N]"
+        "usage: vox_render.py model.vox sprite.png [--style clay|voxel] [--samples N] [--margin N] [--around] [--lit]"
     source, target = args
 
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -355,9 +399,11 @@ def main():
     model, filled, slots = build_mesh(size, voxels, palette, glow, ny, clay)
     if margin:
         cut_to_tile(model, filled, slots, margin, nx, ny, around)
-    setup_scene(nx, ny, nz, samples)
+    setup_scene(nx, ny, nz, samples, lit)
     bpy.context.scene.render.filepath = target
     bpy.ops.render.render(write_still=True)
+    if not lit:
+        render_normals(model, normal_path(target))
     print(f"ok {target}: {nx}x{ny}x{nz}, {len(voxels)} voxels")
 
 

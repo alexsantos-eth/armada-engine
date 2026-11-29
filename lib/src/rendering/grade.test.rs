@@ -70,11 +70,13 @@ fn lerp_grade_midpoint_blends_every_channel() {
         tint: Color::new(1.0, 0.0, 0.0, 1.0),
         saturation: 1.0,
         lift: Color::new(0.0, 0.2, 0.4, 1.0),
+        sun: Vec3::X,
     };
     let to = PhaseGrade {
         tint: Color::new(0.0, 1.0, 0.5, 1.0),
         saturation: 0.5,
         lift: Color::new(0.2, 0.0, 0.0, 1.0),
+        sun: Vec3::Z,
     };
     let mid = lerp_grade(from, to, 0.5);
     assert!((mid.tint.r - 0.5).abs() < 1e-6);
@@ -175,4 +177,32 @@ fn the_grade_blurs_by_the_depth_map_and_not_by_the_height_on_screen() {
     assert!(fragment.contains(&crate::rendering::lens::lens_glsl()));
     assert!(!fragment.contains("TiltShiftFocusY"));
     assert!(fragment.contains(&format!("uniform sampler2D {DEPTH_MAP};")));
+}
+
+#[test]
+fn each_grade_keeps_the_sun_its_phase_casts_shadows_from() {
+    for phase in [
+        BakePhase::Dawn,
+        BakePhase::Day,
+        BakePhase::Sunset,
+        BakePhase::Night,
+    ] {
+        let expected = sun_toward(&phase.light().shadow);
+        let kept = grade_for(phase).sun;
+        assert!(
+            (expected - kept).length() < 1e-3,
+            "{phase:?}: {expected} vs {kept}"
+        );
+        assert!(
+            (kept.length() - 1.0).abs() < 1e-3,
+            "{phase:?} is a unit vector"
+        );
+    }
+}
+
+#[test]
+fn the_midday_sun_matches_the_one_the_sprites_were_lit_with() {
+    // vox_render.py's SUN_FROM, which the unlit sprites are shaded back to.
+    let baked = vec3(0.475, -0.05, 0.625).normalize();
+    assert!(grade_for(BakePhase::Day).sun.dot(baked) > 0.97);
 }

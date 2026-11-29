@@ -146,9 +146,23 @@ Sin Blender instalado vale el módulo de pip: `pip install bpy` y
 `python3 artifacts/vox/clay/vox_render.py modelo.vox sprite.png`. En macOS basta con tener
 `/Applications/Blender.app` (el script lo encuentra solo). Cámara ortográfica a 45° y 30° (el
 2:1 de las casillas) con el modelo aplastado a √(2/3) de su alto, porque un bloque del juego
-mide 341 sobre 512; un sol arriba a la derecha y un cielo uniforme ajustados a los tonos de los
-assets del juego (techo 1, cara derecha 0,93, cara izquierda 0,64); sin sombra en el suelo, que
-la dibuja el juego.
+mide 341 sobre 512; sin sombra en el suelo, que la dibuja el juego.
+
+**Sin luz y con mapa de normales.** El sprite sale sin sol —solo un cielo blanco uniforme, o sea
+el color de paleta con la oclusión ambiental entre piezas— y junto a él `<sprite>.normal.png`, la
+misma vista con la normal de cada píxel como color (`rgb = normal * 0.5 + 0.5`, en los ejes del
+modelo: x hacia abajo a la derecha en pantalla, −y hacia abajo a la izquierda, z arriba, tras el
+aplastado) y el alfa del sprite. El juego pone la luz: el shader de la escena
+(`rendering::scene_material`) ilumina cada píxel con `AMBIENT + sol * max(n·sol, 0)`, donde el sol
+es el de la fase (el mismo que da la dirección de las sombras: `rendering::grade::PhaseGrade::sun`)
+y la ecuación está calibrada para que al mediodía salga lo que salía horneado (techo 1, cara
+derecha 0,93, izquierda 0,64); además las hogueras cercanas aclaran las caras que las miran y
+oscurecen las de atrás. `--lit` conserva el render horneado antiguo, sin normales. Los sprites
+que no tienen mapa (los del jugador y los animales, el terreno, los escombros) se dibujan como
+están. `rasterize.py` lleva cada `.normal.png` a la resolución del atlas y `pack-normals.py` los
+empaqueta en `content/images/atlas-normals.png`, con la misma disposición que `atlas.png` pero a
+mitad de tamaño (cuesta una cuarta parte de memoria; el alfa 0 de un píxel dice «sin mapa»).
+`VOX_SAMPLES=N` fija las muestras de Cycles sin tocar el comando (por omisión 96).
 
 El acabado por defecto es `--style clay`: los cubos se rehacen como una sola piel cerrada
 (modificador Remesh), se suavizan hasta fundir los escalones de vóxel, reciben una ligera
