@@ -100,6 +100,6 @@
       "shot": "campfire-day.png"
     }
   ],
-  "out": "/tmp/shots",
-  "maxFrames": 900
+  "out": "shots",
+  "maxFrames": 1200
 }
