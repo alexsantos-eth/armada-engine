@@ -21,15 +21,14 @@ pub const FIRE_STAMP_PIXELS_PER_TILE: u32 = 24;
 
 /// The darkest a fire's shadow gets before the fire's own brightness scales it. Under the
 /// sun's at its darkest: a fire's shadow is a hint, not a second sun.
-pub const FIRE_SHADOW_OPACITY: f32 = 0.58;
+pub const FIRE_SHADOW_OPACITY: f32 = 0.7;
 
 /// Seconds a fire's shadow takes to ease in when its caster comes into the fire's reach, the
 /// way the baked ones do after a bake lands.
 pub const FIRE_SHADOW_FADE_SECONDS: f32 = crate::game::config::PHASE_TRANSITION_SECONDS;
 
-/// Radius of each of the two box blurs that round a stamp's corners, in texels (about an
-/// eighth of a tile): a swept square is a hard parallelogram, and the baked shadows are not.
-const SOFTEN_TEXELS: u32 = 3;
+/// Radius of the box blur that rounds a stamp's corners, in texels (under a tenth of a tile): a swept square is a hard parallelogram, and the baked shadows are not.
+const SOFTEN_TEXELS: u32 = 2;
 
 /// A caster in view: the volume it throws, and the cell and level it stands on.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -244,7 +243,6 @@ impl FireShadows {
             height: stamp.height,
             alpha: stamp.alpha,
         };
-        blur(&mut map, SOFTEN_TEXELS);
         blur(&mut map, SOFTEN_TEXELS);
         let stamp = Rc::new(ShadowStamp {
             area: map.area,

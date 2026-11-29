@@ -18,11 +18,11 @@ fn spot(x: f64, y: f64) -> FireSpot {
 
 #[test]
 fn the_light_is_faint_by_day_and_full_at_night() {
-    assert!((light_response(&DAY_GRADE) - DAY_RESPONSE).abs() < 1e-6);
-    assert!(light_response(&NIGHT_GRADE) > 0.95);
+    assert!((light_response(&DAY_GRADE) - DAY_RESPONSE * NIGHT_RESPONSE).abs() < 1e-6);
+    assert!((light_response(&NIGHT_GRADE) - NIGHT_RESPONSE).abs() < 0.01);
     let dusk = light_response(&SUNSET_GRADE);
     let dawn = light_response(&DAWN_GRADE);
-    assert!(dusk > dawn && dawn > DAY_RESPONSE && dusk < 1.0);
+    assert!(dusk > dawn && dawn > DAY_RESPONSE * NIGHT_RESPONSE && dusk < NIGHT_RESPONSE);
 }
 
 #[test]

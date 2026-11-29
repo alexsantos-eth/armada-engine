@@ -20,6 +20,10 @@ pub const FIRE_LIGHT_HEIGHT: f64 = 0.28;
 /// How much of the light a fire throws by day, next to the night's `1.0`.
 pub const DAY_RESPONSE: f32 = 0.12;
 
+/// How much of its full light a fire throws at night: the loudest it ever gets. Everything else
+/// scales with it, so the glow and the shadows ease together.
+pub const NIGHT_RESPONSE: f32 = 0.68;
+
 /// One lamp, in the scene target's pixels.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct FireLight {
@@ -33,11 +37,11 @@ pub struct FireLight {
     pub radius: f32,
 }
 
-/// How strongly a lamp reads under `grade`: faint by day, full at night, in between at dusk and
-/// dawn. Read from the grade's tint, so it crossfades with the phase for free.
+/// How strongly a lamp reads under `grade`: faint by day, strongest at night, in between at dusk
+/// and dawn. Read from the grade's tint, so it crossfades with the phase for free.
 pub fn light_response(grade: &PhaseGrade) -> f32 {
     let luma = 0.299 * grade.tint.r + 0.587 * grade.tint.g + 0.114 * grade.tint.b;
-    (DAY_RESPONSE + (1.0 - luma) * 1.7).clamp(DAY_RESPONSE, 1.0)
+    (DAY_RESPONSE + (1.0 - luma) * 1.7).clamp(DAY_RESPONSE, 1.0) * NIGHT_RESPONSE
 }
 
 /// The flicker of a fire at `time_ms`: two slow sines of different pace, never below `0.8`
