@@ -1,12 +1,14 @@
-//! The editing session: the brush in hand, the pointer over the chunk and the strokes taken.
+//! The editing session: the brush in hand, the menu, the pointer over the chunk and the strokes
+//! taken.
 //!
-//! The session reads the pointer and the keyboard, asks the panel what was clicked and hands
+//! The session reads the pointer and the keyboard, asks the menu what was pressed and hands
 //! every decision to `iso::maker`. What it cannot test without a window — the pointer, the
 //! keyboard and the painting — is a thin pass over the rules checked in `session.test.rs` and
-//! in the domain; it is looked at by hand with `scripts/run-native.sh run --locked -- --maker`.
+//! in the domain; it is looked at by hand with `scripts/run-native.sh run --locked -- --maker`
+//! or, without a person, with `scenes/pr-maker-*.json`.
 
-use iso::entities::EntityCatalog;
 use iso::grid::{CHUNK_SIZE, ChunkCoord, WorldCoord, to_chunk_coord, to_world_coord};
+use iso::lighting::BakePhase;
 use iso::maker::{
     MAKER_MAX_ELEVATION, MAKER_MIN_ELEVATION, MakerBrush, MakerStroke, MakerTool, apply_brush,
     pick_column, restore, snapshot,
@@ -16,11 +18,12 @@ use iso::terrain::TerrainMaterial;
 use iso::world::ChunkManager;
 use macroquad::prelude::*;
 
-use crate::maker::panel::{
-    MakerAction, PanelButton, PanelCounts, button_at, draw_panel, panel_buttons, panel_contains,
-    surface_label,
+use crate::assets::sprites::SpriteAtlas;
+use crate::maker::menu::{
+    Action, Content, Counts, Laid, Menu, Settings, Tab, View, blocked, covers, lay_out, widget_at,
 };
 use crate::terrain::terrain_view_appearance::TerrainLook;
+use crate::ui::ClaySkin;
 
 /// How many strokes can be taken back.
 const HISTORY_STEPS: usize = 40;
@@ -66,28 +69,30 @@ fn cycled_top(current: Option<usize>, tops: usize, forward: bool) -> Option<usiz
 /// What to tell the maker after a stroke: nothing, unless a tool that can be refused was.
 fn note_for(stroke: MakerStroke, tool: MakerTool) -> &'static str {
     match (stroke, tool) {
-        (MakerStroke::Nothing, MakerTool::Place) => "It doesn't fit there",
+        (MakerStroke::Nothing, MakerTool::Place) => "No cabe ahí",
         _ => "",
     }
 }
 
-/// The brush in hand, written for the panel's subtitle.
-fn brush_title(brush: &MakerBrush, catalog: &EntityCatalog) -> String {
-    match brush.tool {
-        MakerTool::Raise => "Raise the terrain".to_owned(),
-        MakerTool::Lower => "Lower the terrain".to_owned(),
-        MakerTool::Surface => format!("Paint: {}", surface_label(brush.surface)),
-        MakerTool::Tint => format!("Tint: zone {}", brush.tint + 1),
-        MakerTool::Top => match brush.top {
-            Some(top) => format!("Grass: variant {}", top + 1),
-            None => "Grass: flat block".to_owned(),
-        },
-        MakerTool::Place => match catalog.entities.get(brush.blueprint) {
-            Some(blueprint) => format!("Place: {}", blueprint.id),
-            None => "Place: no catalog".to_owned(),
-        },
-        MakerTool::Erase => "Erase whatever is there".to_owned(),
-    }
+/// How long a note stays up, in milliseconds.
+const NOTE_MS: f64 = 2200.0;
+
+/// A setting the game owns that the menu asked to change.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) enum Change {
+    Phase(Option<BakePhase>),
+    Jetpack,
+    Terrain,
+    Overlay,
+}
+
+/// What a frame of editing asks of the game.
+#[derive(Debug, Default, PartialEq)]
+pub(crate) struct MakerOutcome {
+    /// The chunk whose light has to be baked again, if a stroke changed it.
+    pub(crate) rebake: Option<ChunkCoord>,
+    /// The settings the menu flipped.
+    pub(crate) changes: Vec<Change>,
 }
 
 /// Everything one frame of editing reaches into.
@@ -95,6 +100,10 @@ pub(crate) struct MakerFrame<'a> {
     pub(crate) manager: &'a mut ChunkManager,
     pub(crate) look: &'a mut TerrainLook,
     pub(crate) projection: ProjectionConfig,
+    /// The game's settings as they stand; `finger_paints` is the session's own.
+    pub(crate) settings: Settings,
+    /// Whether the touch controls are on screen.
+    pub(crate) touch: bool,
 }
 
 /// The editing session over one chunk.
@@ -103,28 +112,102 @@ pub(crate) struct MakerSession {
     pub(crate) chunk: ChunkCoord,
     brush: MakerBrush,
     history: iso::maker::History,
-    buttons: Vec<PanelButton>,
+    menu: Menu,
+    laid: Laid,
+    /// Whether a tool has been taken in hand: until then the world is only looked at.
+    armed: bool,
+    /// Whether a finger paints the world on a touch screen instead of walking.
+    finger_paints: bool,
     hovered: Option<WorldCoord>,
     /// The cell this drag has already painted, so holding the button does not stack strokes.
     painted: Option<WorldCoord>,
     note: &'static str,
+    note_left: f64,
 }
 
 impl MakerSession {
-    /// A session with the default brush over `chunk`.
+    /// A session with the default brush over `chunk`, with every menu put away.
     pub(crate) fn new(chunk: ChunkCoord) -> Self {
         Self {
             chunk,
             brush: MakerBrush::default(),
             history: iso::maker::History::new(HISTORY_STEPS),
-            buttons: Vec::new(),
+            menu: Menu::default(),
+            laid: Laid {
+                widgets: Vec::new(),
+                pages: 1,
+            },
+            armed: false,
+            finger_paints: true,
             hovered: None,
             painted: None,
             note: "",
+            note_left: 0.0,
         }
     }
 
-    /// The centre cell of the edited chunk: where the panel reads how many choices the world
+    /// A session that starts as a scene file describes: its menu open, its tool in hand. Only a
+    /// scripted run asks for this; the editor itself opens with everything put away.
+    pub(crate) fn opened_by(
+        mut self,
+        scene: &iso::testbed::SceneMaker,
+        catalog: &iso::entities::EntityCatalog,
+    ) -> Self {
+        use iso::testbed::SceneMakerMenu;
+        let tool = scene.tool.as_deref().and_then(|name| {
+            iso::maker::MAKER_TOOLS
+                .into_iter()
+                .find(|tool| format!("{tool:?}").eq_ignore_ascii_case(name))
+        });
+        if let Some(tool) = tool {
+            self.brush.tool = tool;
+            self.armed = true;
+        }
+        if let Some(index) = scene.blueprint.as_deref().and_then(|id| {
+            catalog
+                .entities
+                .iter()
+                .position(|blueprint| blueprint.id == id)
+        }) {
+            self.brush.blueprint = index;
+        }
+        match scene.menu {
+            SceneMakerMenu::Closed => {}
+            SceneMakerMenu::Tools => self.menu.open = true,
+            SceneMakerMenu::Picker => self.menu.open_picker(),
+            SceneMakerMenu::Settings => {
+                self.menu.open = true;
+                self.menu.tab = Tab::Settings;
+            }
+        }
+        self.menu.search.clone_from(&scene.search);
+        self.menu.category = scene.category;
+        self.menu.page = scene.page;
+        self.menu.typing = scene.typing;
+        self
+    }
+
+    /// Whether the search field is taking the keys, so nothing else may read them.
+    pub(crate) fn typing(&self) -> bool {
+        self.menu.typing
+    }
+
+    /// The rectangles a touch must not turn into walking or jumping: the menu where a finger is
+    /// on it, and the whole screen when fingers paint.
+    pub(crate) fn touch_blocks(&self, touch: bool) -> Vec<Rect> {
+        if touch && self.finger_paints {
+            return vec![Rect::new(0.0, 0.0, screen_width(), screen_height())];
+        }
+        blocked(&self.laid.widgets, self.menu.open)
+    }
+
+    /// Says something to the maker for a moment.
+    fn say(&mut self, note: &'static str) {
+        self.note = note;
+        self.note_left = if note.is_empty() { 0.0 } else { NOTE_MS };
+    }
+
+    /// The centre cell of the edited chunk: where the menu reads how many choices the world
     /// offers, so the palettes it lists are the ones this chunk is painted from.
     fn centre(&self) -> WorldCoord {
         to_world_coord(
@@ -136,21 +219,158 @@ impl MakerSession {
         )
     }
 
-    /// Lays the panel out, reads the keyboard and the pointer, and applies at most one stroke.
-    /// Answers with the chunk whose light has to be baked again, if the stroke changed it.
-    pub(crate) fn update(&mut self, frame: MakerFrame<'_>) -> Option<ChunkCoord> {
+    /// Takes a tool in hand; the placing tool opens the picker when the menu is up.
+    fn take_tool(&mut self, tool: MakerTool) {
+        self.brush.tool = tool;
+        self.armed = true;
+        self.say("");
+        if tool == MakerTool::Place {
+            self.menu.open_picker();
+        } else if self.menu.view == View::Picker {
+            self.menu.view = View::Tab;
+            self.menu.typing = false;
+        }
+    }
+
+    /// Lays the menu out, reads the keyboard and the pointer, and applies at most one stroke.
+    pub(crate) fn update(&mut self, frame: MakerFrame<'_>, frame_ms: f64) -> MakerOutcome {
+        let mut outcome = MakerOutcome::default();
+        self.note_left = (self.note_left - frame_ms).max(0.0);
+        if self.note_left == 0.0 {
+            self.note = "";
+        }
         let centre = self.centre();
-        let counts = PanelCounts {
+        let counts = Counts {
             tints: frame
                 .look
                 .tint_zones(TerrainMaterial::Grass, centre.x, centre.y),
             tops: frame.look.top_count(),
         };
-        self.buttons = panel_buttons(&self.brush, frame.manager.catalog(), counts, screen_width());
+        let mut settings = frame.settings;
+        settings.finger_paints = self.finger_paints;
+        let screen = (screen_width(), screen_height());
+        let lay = |session: &Self, catalog: &iso::entities::EntityCatalog| {
+            let content = Content {
+                brush: &session.brush,
+                catalog,
+                counts,
+                settings,
+                touch: frame.touch,
+                armed: session.armed,
+            };
+            lay_out(&session.menu, &content, screen)
+        };
+        self.laid = lay(self, frame.manager.catalog());
+        self.menu.page = self.menu.page.min(self.laid.pages - 1);
 
+        // Letters typed into the field; the queue is drained every frame so that what was
+        // typed while the field was not listening never turns up later.
+        let mut typed = Vec::new();
+        while let Some(letter) = get_char_pressed() {
+            typed.push(letter);
+        }
+        if self.menu.typing {
+            for letter in typed {
+                self.menu.push_char(letter);
+            }
+            if is_key_pressed(KeyCode::Backspace) {
+                self.menu.pop_char();
+            }
+            if is_key_pressed(KeyCode::Enter) || is_key_pressed(KeyCode::Escape) {
+                self.menu.typing = false;
+            }
+        } else {
+            self.read_keys(&frame, counts, &mut outcome);
+        }
+
+        for (x, y) in crate::game::shop::pointer_taps() {
+            let Some(action) = widget_at(&self.laid.widgets, x, y).map(|widget| widget.action)
+            else {
+                if self.menu.typing {
+                    self.menu.typing = false;
+                }
+                continue;
+            };
+            if !matches!(
+                action,
+                Action::Focus
+                    | Action::Type(_)
+                    | Action::Backspace
+                    | Action::ClearSearch
+                    | Action::Nothing
+            ) {
+                self.menu.typing = false;
+            }
+            self.press(action, frame.manager, frame.look, &mut outcome);
+        }
+        self.laid = lay(self, frame.manager.catalog());
+
+        let (pointer_x, pointer_y) = mouse_position();
+        if covers(&self.laid.widgets, pointer_x, pointer_y) {
+            self.hovered = None;
+            return outcome;
+        }
+        if frame.touch && !self.finger_paints {
+            self.hovered = None;
+            return outcome;
+        }
+        self.hovered = pick_column(
+            ScreenPoint {
+                x: f64::from(pointer_x),
+                y: f64::from(pointer_y),
+            },
+            frame.projection,
+            MAKER_MIN_ELEVATION..=MAKER_MAX_ELEVATION,
+            |cell| {
+                frame
+                    .manager
+                    .column_at(cell.x, cell.y)
+                    .map(|column| column.elevation)
+            },
+        );
+
+        if !is_mouse_button_down(MouseButton::Left) {
+            self.painted = None;
+            return outcome;
+        }
+        if !self.armed {
+            return outcome;
+        }
+        let Some(cell) = self.hovered else {
+            return outcome;
+        };
+        if to_chunk_coord(cell) != self.chunk {
+            self.say("Solo se edita este chunk");
+            return outcome;
+        }
+        if is_mouse_button_pressed(MouseButton::Left)
+            && let Some(step) = snapshot(frame.manager, frame.look.dressing_mut(), self.chunk)
+        {
+            self.history.record(step);
+        }
+        if self.painted == Some(cell) {
+            return outcome;
+        }
+        self.painted = Some(cell);
+        let stroke = apply_brush(frame.manager, frame.look.dressing_mut(), &self.brush, cell);
+        self.say(note_for(stroke, self.brush.tool));
+        if matches!(stroke, MakerStroke::Terrain | MakerStroke::Entities) {
+            outcome.rebake = Some(self.chunk);
+        }
+        outcome
+    }
+
+    /// The keyboard shortcuts of the editor, read while the search field is not typing.
+    fn read_keys(&mut self, frame: &MakerFrame<'_>, counts: Counts, outcome: &mut MakerOutcome) {
         if let Some(tool) = tool_for_key(is_key_pressed) {
-            self.brush.tool = tool;
-            self.note = "";
+            self.take_tool(tool);
+        }
+        if is_key_pressed(KeyCode::Escape) {
+            if self.menu.open {
+                self.menu.close();
+            } else {
+                self.menu.open = true;
+            }
         }
         if is_key_pressed(KeyCode::R) {
             self.brush.turn(frame.manager.catalog());
@@ -174,100 +394,117 @@ impl MakerSession {
                 self.brush.tint = cycled(self.brush.tint, counts.tints, forward);
             }
         }
-        if is_key_pressed(KeyCode::Z)
-            && (is_key_down(KeyCode::LeftControl) || is_key_down(KeyCode::RightControl))
-        {
-            return self.undo(frame.manager, frame.look);
+        if is_key_pressed(KeyCode::H) {
+            outcome.changes.push(Change::Overlay);
         }
-
-        let (pointer_x, pointer_y) = mouse_position();
-        if panel_contains(&self.buttons, pointer_x, pointer_y, screen_width()) {
-            self.hovered = None;
-            if is_mouse_button_pressed(MouseButton::Left)
-                && let Some(action) =
-                    button_at(&self.buttons, pointer_x, pointer_y).map(|button| button.action)
-            {
-                return self.take(action, frame.manager, frame.look);
-            }
-            return None;
-        }
-
-        self.hovered = pick_column(
-            ScreenPoint {
-                x: f64::from(pointer_x),
-                y: f64::from(pointer_y),
-            },
-            frame.projection,
-            MAKER_MIN_ELEVATION..=MAKER_MAX_ELEVATION,
-            |cell| {
-                frame
-                    .manager
-                    .column_at(cell.x, cell.y)
-                    .map(|column| column.elevation)
-            },
-        );
-
-        if !is_mouse_button_down(MouseButton::Left) {
-            self.painted = None;
-            return None;
-        }
-        let cell = self.hovered?;
-        if to_chunk_coord(cell) != self.chunk {
-            self.note = "Solo se edita este chunk";
-            return None;
-        }
-        if is_mouse_button_pressed(MouseButton::Left)
-            && let Some(step) = snapshot(frame.manager, frame.look.dressing_mut(), self.chunk)
-        {
-            self.history.record(step);
-        }
-        if self.painted == Some(cell) {
-            return None;
-        }
-        self.painted = Some(cell);
-        let stroke = apply_brush(frame.manager, frame.look.dressing_mut(), &self.brush, cell);
-        self.note = note_for(stroke, self.brush.tool);
-        matches!(stroke, MakerStroke::Terrain | MakerStroke::Entities).then_some(self.chunk)
     }
 
-    /// Applies a click on the panel.
-    fn take(
+    /// Applies a press on a piece of the menu.
+    fn press(
         &mut self,
-        action: MakerAction,
+        action: Action,
         manager: &mut ChunkManager,
         look: &mut TerrainLook,
-    ) -> Option<ChunkCoord> {
-        self.note = "";
+        outcome: &mut MakerOutcome,
+    ) {
         match action {
-            MakerAction::Tool(tool) => self.brush.tool = tool,
-            MakerAction::Surface(material) => {
+            Action::Nothing => {}
+            Action::Open => self.menu.open = true,
+            Action::Close => self.menu.close(),
+            Action::Tab(tab) => {
+                self.menu.tab = tab;
+                self.menu.view = View::Tab;
+            }
+            Action::Back => {
+                self.menu.view = View::Tab;
+                self.menu.tab = Tab::Tools;
+            }
+            Action::Tool(MakerTool::Place) if !self.menu.open => {
+                self.brush.tool = MakerTool::Place;
+                self.armed = true;
+                self.menu.open_picker();
+            }
+            Action::Tool(tool) => self.take_tool(tool),
+            Action::Surface(material) => {
                 self.brush.surface = material;
                 self.brush.tool = MakerTool::Surface;
+                self.armed = true;
             }
-            MakerAction::Tint(zone) => self.brush.tint = zone,
-            MakerAction::Top(top) => self.brush.top = top,
-            MakerAction::Blueprint(index) => self.brush.blueprint = index,
-            MakerAction::Turn => {
+            Action::Tint(zone) => self.brush.tint = zone,
+            Action::Top(top) => self.brush.top = top,
+            Action::Blueprint(index) => {
+                self.brush.blueprint = index;
+                self.brush.tool = MakerTool::Place;
+                self.armed = true;
+                // On a touch screen the picker covers the world; the choice puts it away.
+                if self.touch_sheet() {
+                    self.menu.close();
+                }
+            }
+            Action::Category(category) => {
+                self.menu.category = category;
+                self.menu.page = 0;
+            }
+            Action::NextCategory => {
+                let next = self.menu.category.map_or(0, |category| category + 1);
+                self.menu.category = (next < iso::maker::ENTITY_CATEGORIES.len()).then_some(next);
+                self.menu.page = 0;
+            }
+            Action::Page(step) => {
+                let page = self.menu.page as i32 + step;
+                self.menu.page = page.clamp(0, self.laid.pages as i32 - 1) as usize;
+            }
+            Action::Turn => {
                 self.brush.turn(manager.catalog());
             }
-            MakerAction::Undo => return self.undo(manager, look),
+            Action::Undo => {
+                if let Some(chunk) = self.undo(manager, look) {
+                    outcome.rebake = Some(chunk);
+                }
+            }
+            Action::Focus => self.menu.typing = true,
+            Action::Type(letter) => self.menu.push_char(letter),
+            Action::Backspace => self.menu.pop_char(),
+            Action::ClearSearch => {
+                self.menu.search.clear();
+                self.menu.page = 0;
+            }
+            Action::DoneTyping => self.menu.typing = false,
+            Action::Phase(phase) => outcome.changes.push(Change::Phase(phase)),
+            Action::Jetpack => outcome.changes.push(Change::Jetpack),
+            Action::Terrain => outcome.changes.push(Change::Terrain),
+            Action::Overlay => outcome.changes.push(Change::Overlay),
+            Action::FingerPaints => self.finger_paints = !self.finger_paints,
         }
-        None
+    }
+
+    /// Whether the open menu is a sheet over the world, as it is on a touch screen.
+    fn touch_sheet(&self) -> bool {
+        self.laid.widgets.iter().any(|widget| {
+            widget.look == crate::maker::menu::Look::Panel && widget.rect.w >= screen_width() - 40.0
+        })
     }
 
     /// Takes the last stroke back, and says whether the light has to be baked again.
     fn undo(&mut self, manager: &mut ChunkManager, look: &mut TerrainLook) -> Option<ChunkCoord> {
         let Some(step) = self.history.undo() else {
-            self.note = "Nothing to undo";
+            self.say("Nada que deshacer");
             return None;
         };
         restore(manager, look.dressing_mut(), self.chunk, step);
         Some(self.chunk)
     }
 
-    /// Paints the cell under the pointer and the panel, over the finished scene.
-    pub(crate) fn draw(&self, manager: &ChunkManager, projection: ProjectionConfig) {
-        if let Some(cell) = self.hovered
+    /// Paints the cell under the pointer, the menu and the note, over the finished scene.
+    pub(crate) fn draw(
+        &self,
+        manager: &ChunkManager,
+        projection: ProjectionConfig,
+        skin: Option<&ClaySkin>,
+        atlas: &SpriteAtlas,
+    ) {
+        if self.armed
+            && let Some(cell) = self.hovered
             && let Some(column) = manager.column_at(cell.x, cell.y)
         {
             let corner = |dx: f64, dy: f64| {
@@ -298,19 +535,7 @@ impl MakerSession {
                 draw_line(from.x, from.y, to.x, to.y, 2.0, GOLD);
             }
         }
-        let title = brush_title(&self.brush, manager.catalog());
-        draw_panel(
-            &self.buttons,
-            &title,
-            self.note,
-            Self::help_line(),
-            screen_width(),
-        );
-    }
-
-    /// The controls line the panel shows along the bottom of the window.
-    fn help_line() -> &'static str {
-        "1-7: tool | click: apply | R: rotate | [ ] , . - =: choose | Ctrl+Z: undo"
+        crate::ui::draw_maker_menu(skin, atlas, &self.laid.widgets, self.note);
     }
 }
 

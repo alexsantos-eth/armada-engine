@@ -40,3 +40,14 @@ fn hex_colours_parse_with_or_without_the_hash() {
     assert_eq!(hex_rgb("ff8000"), Some([255, 128, 0]));
     assert_eq!(hex_rgb("#fff"), None);
 }
+
+#[test]
+fn many_loads_are_joined_in_groups_and_come_back_in_order() {
+    let done =
+        futures::executor::block_on(join_in_groups((0..70).map(|number| async move { number })));
+    assert_eq!(done, (0..70).collect::<Vec<_>>());
+    assert!(
+        futures::executor::block_on(join_in_groups(std::iter::empty::<std::future::Ready<u8>>()))
+            .is_empty()
+    );
+}

@@ -218,6 +218,52 @@ const fn default_max_frames() -> u32 {
     DEFAULT_MAX_FRAMES
 }
 
+/// Which menu of the maker a scene opens on.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum SceneMakerMenu {
+    /// Everything put away but the gear: how the editor opens.
+    #[default]
+    Closed,
+    /// The panel on its tools tab.
+    Tools,
+    /// The panel on the entity picker.
+    Picker,
+    /// The panel on its settings tab.
+    Settings,
+}
+
+/// The editor's own state a scene starts from, so a run can look at its menus.
+#[derive(Clone, Debug, Default, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+pub struct SceneMaker {
+    /// The menu that is open.
+    #[serde(default)]
+    pub menu: SceneMakerMenu,
+    /// The tool in hand (`raise`, `lower`, `surface`, `tint`, `top`, `place`, `erase`); absent
+    /// leaves the editor with no tool taken yet.
+    #[serde(default)]
+    pub tool: Option<String>,
+    /// The blueprint in hand, by id.
+    #[serde(default)]
+    pub blueprint: Option<String>,
+    /// What the picker's search field holds.
+    #[serde(default)]
+    pub search: String,
+    /// The picker's category, as an index of the chips.
+    #[serde(default)]
+    pub category: Option<usize>,
+    /// The picker's page, counted from zero.
+    #[serde(default)]
+    pub page: usize,
+    /// Whether the search field has the keys (and, with touch controls, the on-screen keyboard).
+    #[serde(default)]
+    pub typing: bool,
+    /// Whether the development readout is up.
+    #[serde(default)]
+    pub overlay: bool,
+}
+
 /// One scripted run, as `scene.json` describes it.
 #[derive(Clone, Debug, Default, PartialEq, Deserialize)]
 #[serde(deny_unknown_fields, rename_all = "camelCase")]
@@ -253,6 +299,9 @@ pub struct Scene {
     /// and its panel.
     #[serde(default)]
     pub touch: bool,
+    /// Opens the world editor's menus over the run, in the state this describes.
+    #[serde(default)]
+    pub maker: Option<SceneMaker>,
     /// What is built before the first step.
     #[serde(default)]
     pub edits: Vec<SceneEdit>,

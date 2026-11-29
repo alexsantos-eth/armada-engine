@@ -129,6 +129,8 @@ pub(crate) struct Game {
     pub(crate) tile_metrics: SceneMetrics,
     /// The editing session, on the `/maker` route only; `None` plays the streamed world.
     pub(crate) maker: Option<MakerSession>,
+    /// Whether the development readout (title, phases, performance) is drawn over the game.
+    pub(crate) show_overlay: bool,
     /// The scripted run in flight, when a scene file is driving the game; `None` reads input.
     pub(crate) script: Option<crate::testbed::ScriptRun>,
     /// Whether the world streams around the player. A blank world holds one chunk and never
@@ -224,7 +226,7 @@ impl Game {
             .collect();
         sheet_paths.sort();
         sheet_paths.dedup();
-        let sheets_loaded = futures::future::join_all(sheet_paths.iter().map(|path| {
+        let sheets_loaded = crate::ui::join_in_groups(sheet_paths.iter().map(|path| {
             let path = path.clone();
             let full_path = client_path(&path);
             async move { (path, load_texture(&full_path).await) }
@@ -515,6 +517,16 @@ impl Game {
 
         prevent_quit();
 
+        // The editor route opens a session; so does a scene that asks to look at its menus.
+        let scene_maker = scene.and_then(|scene| scene.maker.as_ref());
+        let maker = (route.edits_the_world() || scene_maker.is_some()).then(|| {
+            let session = MakerSession::new(MAKER_CHUNK);
+            match scene_maker {
+                Some(state) => session.opened_by(state, manager.catalog()),
+                None => session,
+            }
+        });
+
         Self {
             manager,
             archive,
@@ -566,9 +578,11 @@ impl Game {
             touch: TouchControls::new(coarse_pointer()),
             tile_metrics,
             clock: WorldClock::default(),
-            maker: route
-                .edits_the_world()
-                .then(|| MakerSession::new(MAKER_CHUNK)),
+            maker,
+            show_overlay: route.shows_overlay()
+                || scene
+                    .and_then(|scene| scene.maker.as_ref())
+                    .is_some_and(|maker| maker.overlay),
             script: None,
             streams: !blank,
             persists: keeps_save,

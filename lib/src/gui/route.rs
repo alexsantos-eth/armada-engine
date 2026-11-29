@@ -2,7 +2,7 @@
 //!
 //! `/` is the clean presentation and paints no GUI at all; `/playground` is the development
 //! surface with the overlay the HUD has always drawn; `/maker` is the world editor, which
-//! paints the overlay and edits one chunk instead of streaming the procedural world. The
+//! starts with every panel put away and edits one chunk instead of streaming the procedural world. The
 //! native build has no route and takes it from its arguments (`--maker`, `--playground`,
 //! `--scene <file>`); with none it is the plain presentation, like `/`. The decision is taken once per process, before the loop starts.
 
@@ -24,7 +24,7 @@ pub(crate) enum Route {
 impl Route {
     /// Whether this route paints the overlay.
     pub(crate) fn shows_overlay(self) -> bool {
-        matches!(self, Self::Playground | Self::Maker)
+        matches!(self, Self::Playground)
     }
 
     /// Whether the player can show or hide the overlay with the `H` key. The editor always has

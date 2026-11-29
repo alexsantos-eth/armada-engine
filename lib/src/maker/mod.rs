@@ -1,9 +1,10 @@
-//! The world editor's client side: the panel it paints and the session that reads the pointer.
+//! The world editor's client side: the menus it paints and the session that reads the pointer.
 //!
 //! Every editing rule lives in `iso::maker`; this domain only turns a pointer, a key press and
-//! a click on the panel into one of those rules, and paints what the session is holding.
+//! a press on the menu into one of those rules, and paints what the session is holding.
 
-mod panel;
+pub(crate) mod menu;
 mod session;
 
-pub(crate) use session::{MakerFrame, MakerSession};
+pub(crate) use menu::Settings;
+pub(crate) use session::{Change, MakerFrame, MakerSession};

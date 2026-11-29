@@ -45,6 +45,9 @@
   --ac-action: 104px;
   --ac-stick: 120px;
   --ac-stick-knob: 56px;
+  --ac-gear: 56px;
+  --ac-switch-width: 64px;
+  --ac-switch-height: 34px;
   --ac-backpack-size: 84px;
   --ac-backpack-leather: #a86231;
   --ac-backpack-flap: #dc9353;
@@ -559,6 +562,120 @@ button.ac-slot:hover { transform: translateY(-3px) rotate(-1.5deg); }
 .ac-stick { --ac-fill: var(--ac-paper); width: var(--ac-stick); height: var(--ac-stick); }
 .ac-stick__knob { --ac-fill: var(--ac-gold); width: var(--ac-stick-knob); height: var(--ac-stick-knob); }
 .ac-stick__knob.is-running { --ac-fill: var(--ac-red); }
+
+/* ---------- editor menus: gear button, search field, switch and on-screen key ---------- */
+
+/* the round button that opens the maker's menu */
+.ac-gear {
+  --ac-fill: var(--ac-gold);
+  position: relative;
+  isolation: isolate;
+  width: var(--ac-gear);
+  height: var(--ac-gear);
+  display: grid;
+  place-items: center;
+}
+.ac-gear::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border: var(--ac-line) solid var(--ac-ink);
+  border-radius: var(--ac-blob-round);
+  box-shadow: var(--ac-shadow-x) var(--ac-shadow-y) 0 var(--ac-ink);
+  background: var(--ac-noise), var(--ac-fill);
+  background-blend-mode: multiply;
+  filter: url(#ac-wobble);
+}
+.ac-gear__icon {
+  width: calc(var(--ac-gear) * 0.6);
+  height: calc(var(--ac-gear) * 0.6);
+  fill: none;
+  stroke: var(--ac-ink);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ac-gear:active { transform: translate(2px, 3px); }
+
+/* the search field: a cream row that turns sky blue while it takes the keys */
+.ac-field {
+  --ac-fill: var(--ac-cream);
+  position: relative;
+  isolation: isolate;
+  color: var(--ac-on-light);
+}
+.ac-field::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border: var(--ac-line) solid var(--ac-ink);
+  border-radius: var(--ac-blob-small);
+  box-shadow: 2px 3px 0 var(--ac-ink);
+  background: var(--ac-noise), var(--ac-fill);
+  background-blend-mode: multiply;
+  filter: url(#ac-wobble);
+}
+.ac-field.is-focus { --ac-fill: #cfe3ef; }
+
+/* an on/off switch: a pill with a round knob that slides to the right when on */
+.ac-switch {
+  --ac-fill: var(--ac-paper-shade);
+  position: relative;
+  isolation: isolate;
+  width: var(--ac-switch-width);
+  height: var(--ac-switch-height);
+}
+.ac-switch::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border: var(--ac-line-thin) solid var(--ac-ink);
+  border-radius: 999px;
+  box-shadow: 2px 3px 0 var(--ac-ink);
+  background: var(--ac-noise), var(--ac-fill);
+  background-blend-mode: multiply;
+  filter: url(#ac-wobble);
+}
+.ac-switch__knob {
+  position: absolute;
+  top: 18%;
+  left: 7%;
+  width: calc(var(--ac-switch-height) * 0.64);
+  height: calc(var(--ac-switch-height) * 0.64);
+  border: var(--ac-line-thin) solid var(--ac-ink);
+  border-radius: var(--ac-blob-round);
+  background: var(--ac-cream);
+  box-sizing: border-box;
+}
+.ac-switch.is-on { --ac-fill: var(--ac-leaf); }
+.ac-switch.is-on .ac-switch__knob { left: auto; right: 7%; }
+
+/* a key of the on-screen keyboard that the search field uses on touch screens */
+.ac-key {
+  --ac-fill: var(--ac-paper);
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  color: var(--ac-on-light);
+  font: 700 18px/1 var(--ac-display);
+}
+.ac-key::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border: var(--ac-line-thin) solid var(--ac-ink);
+  border-radius: var(--ac-blob-small);
+  box-shadow: 2px 3px 0 var(--ac-ink);
+  background: var(--ac-noise), var(--ac-fill);
+  background-blend-mode: multiply;
+  filter: url(#ac-wobble);
+}
+.ac-key.is-accent { --ac-fill: var(--ac-gold); }
 
 @media (prefers-reduced-motion: reduce) {
   .ac-bubble.is-in, .ac-bubble.is-out, .ac-slot.is-bump, .ac-hit, .ac-action.is-working .ac-action__icon {
