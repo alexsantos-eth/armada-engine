@@ -28,7 +28,7 @@ pub const FIRE_SHADOW_OPACITY: f32 = 0.7;
 pub const FIRE_SHADOW_FADE_SECONDS: f32 = crate::game::config::PHASE_TRANSITION_SECONDS;
 
 /// Radius of the box blur that rounds a stamp's corners, in texels (under a tenth of a tile): a swept square is a hard parallelogram, and the baked shadows are not.
-const SOFTEN_TEXELS: u32 = 2;
+const SOFTEN_TEXELS: u32 = 1;
 
 /// A caster in view: the volume it throws, and the cell and level it stands on.
 #[derive(Clone, Copy, Debug, PartialEq)]
