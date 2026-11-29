@@ -13,6 +13,10 @@ pub const SPRITE: f32 = 0.0;
 /// `normal.z` of a vertex whose colour is coverage read from the shadow atlas.
 pub const SHADOW: f32 = 1.0;
 
+/// `normal.x` of a sprite vertex drawn from a texture other than the atlas (a sheet of poses):
+/// there is no normal map to read for it, so the shader leaves it as drawn.
+pub const UNLIT: f32 = 1.0;
+
 /// The name the shader gives the shadow atlas. `Texture` and `_ScreenTexture` are Macroquad's
 const SHADOW_MAP: &str = "ShadowMap";
 
@@ -135,7 +139,10 @@ void main() {
             discard;
         }
         vec4 sprite = color * texture2D(Texture, uv);
-        gl_FragColor = vec4(shade(sprite.rgb, uv), sprite.a);
+        // data.x is UNLIT for a sprite whose texture is not the atlas: the normal atlas only
+        // describes the atlas, so a sheet's UVs must not read it.
+        vec3 lit = data.x > 0.5 ? sprite.rgb : shade(sprite.rgb, uv);
+        gl_FragColor = vec4(lit, sprite.a);
     }
 }"#;
 

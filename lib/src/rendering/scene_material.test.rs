@@ -157,3 +157,12 @@ fn the_normal_atlas_is_the_sprite_atlas_at_half_the_size() {
 
     assert_eq!(normals, (width.div_ceil(2), height.div_ceil(2)));
 }
+
+/// The shader tests `normal.x` against one half to skip the normal map, and an atlas sprite
+/// carries 0 there.
+#[test]
+fn the_unlit_flag_falls_above_the_shaders_cut_and_a_sprite_default_below() {
+    const { assert!(UNLIT > 0.5) };
+    let v = vertex((0.0, 0.0), (0.0, 0.0), WHITE, (0.0, 0.0), SPRITE);
+    assert!(v.normal.x < 0.5);
+}

@@ -214,6 +214,36 @@ impl SpriteAtlas {
     /// Draws one frame of `texture` into the rectangle `layout` describes, multiplied by `tint`.
     pub fn draw(&self, texture: usize, frame: SpriteFrame, layout: SpriteLayout, tint: Color) {
         let source = self.source(frame);
+        if texture != ATLAS_TEXTURE {
+            // A sheet: through a mesh of its own, so its vertices can say the normal atlas
+            // does not describe it (see `scene_material::UNLIT`).
+            let sheet = self.texture(texture).clone();
+            let (width, height) = (sheet.width(), sheet.height());
+            let mut vertices = Vec::with_capacity(4);
+            for &(along, down) in [(0.0f32, 0.0f32), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0)].iter() {
+                let mut corner = vertex(
+                    (
+                        layout.x as f32 + along * layout.width as f32,
+                        layout.y as f32 + down * layout.height as f32,
+                    ),
+                    (
+                        (source.x + along * source.w) / width,
+                        (source.y + down * source.h) / height,
+                    ),
+                    tint,
+                    (0.0, 0.0),
+                    crate::rendering::scene_material::SPRITE,
+                );
+                corner.normal.x = crate::rendering::scene_material::UNLIT;
+                vertices.push(corner);
+            }
+            draw_mesh(&Mesh {
+                vertices,
+                indices: vec![0, 1, 2, 0, 2, 3],
+                texture: Some(sheet),
+            });
+            return;
+        }
         draw_texture_ex(
             self.texture(texture),
             layout.x as f32,
@@ -600,6 +630,16 @@ impl SpriteAtlas {
         if let Some(stamp) = self.stamp {
             for vertex in &mut self.scratch.vertices {
                 stamp.over(vertex);
+            }
+        }
+        let from_atlas = self.scratch.texture.as_ref().is_none_or(|texture| {
+            texture.raw_miniquad_id() == self.textures[ATLAS_TEXTURE].raw_miniquad_id()
+        });
+        if !from_atlas {
+            for vertex in &mut self.scratch.vertices {
+                if vertex.normal.z < 0.5 {
+                    vertex.normal.x = crate::rendering::scene_material::UNLIT;
+                }
             }
         }
         draw_mesh(&self.scratch);
