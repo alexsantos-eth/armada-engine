@@ -31,6 +31,7 @@ fn stamp_with_ink(columns: i32, rows: i32, at: (u32, u32)) -> Rc<ShadowStamp> {
 fn a_patch_lists_only_the_cells_with_shadow_in_them() {
     let per = FIRE_STAMP_PIXELS_PER_TILE;
     let patch = FirePatch {
+        volume: 0,
         slot: 0,
         stamp: stamp_with_ink(3, 2, (per + 3, 2)),
         cell: (10, 20),
@@ -43,6 +44,7 @@ fn a_patch_lists_only_the_cells_with_shadow_in_them() {
 #[test]
 fn an_empty_stamp_covers_nothing() {
     let patch = FirePatch {
+        volume: 0,
         slot: 0,
         stamp: stamp_with_ink(2, 2, (0, 0)),
         cell: (0, 0),
@@ -72,10 +74,20 @@ fn nothing_is_planned_without_fires_or_casters() {
         y: 3.5,
         intensity: 1.0,
     };
-    assert!(shadows.plan(&[caster], &[], &volumes, metrics).0.is_empty());
-    assert!(shadows.plan(&[], &[fire], &volumes, metrics).0.is_empty());
+    assert!(
+        shadows
+            .plan(&[caster], &[], &volumes, metrics, 0.016)
+            .0
+            .is_empty()
+    );
+    assert!(
+        shadows
+            .plan(&[], &[fire], &volumes, metrics, 0.016)
+            .0
+            .is_empty()
+    );
     // A volume the scene does not have leaves the caster without a shadow, not a crash.
-    let (patches, writes) = shadows.plan(&[caster], &[fire], &volumes, metrics);
+    let (patches, writes) = shadows.plan(&[caster], &[fire], &volumes, metrics, 0.016);
     assert!(patches.is_empty() && writes.is_empty());
 }
 
@@ -98,7 +110,7 @@ fn a_dim_fire_casts_no_shadow() {
     };
     assert!(
         shadows
-            .plan(&[caster], &[fire], &volumes, metrics)
+            .plan(&[caster], &[fire], &volumes, metrics, 0.016)
             .0
             .is_empty()
     );

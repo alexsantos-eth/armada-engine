@@ -50,10 +50,10 @@ pub fn fire_projection(foot: (f64, f64), fire: (f64, f64)) -> Option<ShadowProje
     })
 }
 
-/// How dark a fire's shadow is at `distance` tiles from the fire, `0.0..=1.0`: full near the
-/// flames, gone at the edge of its reach.
+/// How dark a fire's shadow is at `distance` tiles from the fire, `0.0..=1.0`: full over the
+/// inner half of its reach, gone at the edge.
 pub fn fire_shadow_strength(distance: f64) -> f64 {
-    let t = (1.0 - distance / FIRE_SHADOW_REACH).clamp(0.0, 1.0);
+    let t = ((1.0 - distance / FIRE_SHADOW_REACH) * 1.8).clamp(0.0, 1.0);
     t * t * (3.0 - 2.0 * t)
 }
 

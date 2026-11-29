@@ -8,7 +8,9 @@
 use std::collections::HashMap;
 use std::rc::Rc;
 
-use iso::lighting::{BoxMetrics, ShadowStamp, fire_projection, fire_shadow_strength, volume_stamp};
+use iso::lighting::{
+    BoxMetrics, ShadowMap, ShadowStamp, blur, fire_projection, fire_shadow_strength, volume_stamp,
+};
 
 use crate::lighting::shadow_view::ShadowVolumes;
 use crate::lighting::shadow_view_atlas::{FIRE_SLOT_COUNT, FIRE_SLOT_TEXELS};
@@ -17,8 +19,17 @@ use crate::lighting::shadow_view_atlas::{FIRE_SLOT_COUNT, FIRE_SLOT_TEXELS};
 /// small and the edge of a firelit shadow is soft anyway.
 pub const FIRE_STAMP_PIXELS_PER_TILE: u32 = 24;
 
-/// The darkest a fire's shadow gets before the fire's own brightness scales it.
-pub const FIRE_SHADOW_OPACITY: f32 = 0.78;
+/// The darkest a fire's shadow gets before the fire's own brightness scales it. Under the
+/// sun's at its darkest: a fire's shadow is a hint, not a second sun.
+pub const FIRE_SHADOW_OPACITY: f32 = 0.58;
+
+/// Seconds a fire's shadow takes to ease in when its caster comes into the fire's reach, the
+/// way the baked ones do after a bake lands.
+pub const FIRE_SHADOW_FADE_SECONDS: f32 = crate::game::config::PHASE_TRANSITION_SECONDS;
+
+/// Radius of each of the two box blurs that round a stamp's corners, in texels (about an
+/// eighth of a tile): a swept square is a hard parallelogram, and the baked shadows are not.
+const SOFTEN_TEXELS: u32 = 3;
 
 /// A caster in view: the volume it throws, and the cell and level it stands on.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -48,6 +59,8 @@ struct StampKey {
 
 /// A shadow in the strip, ready to be drawn over the cells it covers.
 pub struct FirePatch {
+    /// The volume it throws: with `cell`, what identifies it from frame to frame.
+    pub volume: u32,
     pub slot: usize,
     pub stamp: Rc<ShadowStamp>,
     /// The cell the caster stands on: the stamp's tiles are relative to it.
@@ -100,6 +113,9 @@ pub struct FireShadows {
     stamps: HashMap<StampKey, Rc<ShadowStamp>>,
     /// What each strip slot holds right now, so an unchanged shadow is not sent again.
     held: Vec<Option<StampKey>>,
+    /// Seconds each shadow in reach has been drawn, by caster, for its fade-in; a caster that
+    /// leaves the fire's reach forgets its age and eases in again on the way back.
+    ages: HashMap<(u32, i32, i32), f32>,
 }
 
 /// What `plan` says to do with the strip: the slot to write, and what to write there.
@@ -117,6 +133,7 @@ impl FireShadows {
         fires: &[FireSource],
         volumes: &ShadowVolumes,
         metrics: BoxMetrics,
+        dt_seconds: f32,
     ) -> (Vec<FirePatch>, Vec<SlotWrite>) {
         if self.held.len() != FIRE_SLOT_COUNT {
             self.held = vec![None; FIRE_SLOT_COUNT];
@@ -190,6 +207,15 @@ impl FireShadows {
             });
             patches.push(patch(slot, &stamp, caster, strength));
         }
+        let mut ages = HashMap::with_capacity(patches.len());
+        for patch in &mut patches {
+            let at = (patch.volume, patch.cell.0, patch.cell.1);
+            let age = self.ages.get(&at).copied().unwrap_or(0.0) + dt_seconds.max(0.0);
+            ages.insert(at, age);
+            let t = (age / FIRE_SHADOW_FADE_SECONDS).clamp(0.0, 1.0);
+            patch.opacity *= t * t * (3.0 - 2.0 * t);
+        }
+        self.ages = ages;
         (patches, writes)
     }
 
@@ -210,12 +236,23 @@ impl FireShadows {
             stretch: f64::from(key.stretch) / 100.0,
             alpha: 1.0,
         };
-        let stamp = Rc::new(volume_stamp(
-            volume,
-            &light,
-            metrics,
-            FIRE_STAMP_PIXELS_PER_TILE,
-        ));
+        let stamp = volume_stamp(volume, &light, metrics, FIRE_STAMP_PIXELS_PER_TILE);
+        let mut map = ShadowMap {
+            area: stamp.area,
+            pixels_per_tile: stamp.pixels_per_tile,
+            width: stamp.width,
+            height: stamp.height,
+            alpha: stamp.alpha,
+        };
+        blur(&mut map, SOFTEN_TEXELS);
+        blur(&mut map, SOFTEN_TEXELS);
+        let stamp = Rc::new(ShadowStamp {
+            area: map.area,
+            pixels_per_tile: map.pixels_per_tile,
+            width: map.width,
+            height: map.height,
+            alpha: map.alpha,
+        });
         if self.stamps.len() > 256 {
             self.stamps.clear();
         }
@@ -226,6 +263,7 @@ impl FireShadows {
 
 fn patch(slot: usize, stamp: &Rc<ShadowStamp>, caster: &FireCaster, strength: f32) -> FirePatch {
     FirePatch {
+        volume: caster.volume,
         slot,
         stamp: Rc::clone(stamp),
         cell: caster.cell,

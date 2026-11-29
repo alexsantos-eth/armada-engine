@@ -27,7 +27,7 @@
     {
       "place": {
         "at": [
-          14,
+          18,
           16
         ],
         "blueprint": "tree_3"
@@ -36,8 +36,8 @@
     {
       "place": {
         "at": [
-          18,
-          16
+          16,
+          14
         ],
         "blueprint": "runestone"
       }
@@ -45,19 +45,10 @@
     {
       "place": {
         "at": [
-          16,
+          17,
           18
         ],
         "blueprint": "tree_5"
-      }
-    },
-    {
-      "place": {
-        "at": [
-          14,
-          14
-        ],
-        "blueprint": "beach_rocks"
       }
     }
   ],
@@ -65,13 +56,13 @@
     "settle",
     {
       "teleport": [
-        16,
-        14
+        15,
+        15
       ]
     },
     {
       "wait": {
-        "frames": 25
+        "frames": 70
       }
     },
     {

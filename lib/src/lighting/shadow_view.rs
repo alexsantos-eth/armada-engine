@@ -234,12 +234,15 @@ impl ShadowScene {
         &mut self,
         casters: &[crate::lighting::fire_shadow::FireCaster],
         fires: &[crate::lighting::fire_shadow::FireSource],
+        dt_seconds: f32,
     ) {
         let metrics = BoxMetrics {
             tile_width: self.tile_width,
             box_height: self.box_height,
         };
-        let (patches, writes) = self.fire.plan(casters, fires, &self.volumes, metrics);
+        let (patches, writes) = self
+            .fire
+            .plan(casters, fires, &self.volumes, metrics, dt_seconds);
         for write in writes {
             self.atlas.put_fire(
                 write.slot,

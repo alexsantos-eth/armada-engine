@@ -1390,7 +1390,7 @@ impl Game {
                     ),
             })
             .collect();
-        shadows.plan_fire_shadows(&self.fire_casters, &fires);
+        shadows.plan_fire_shadows(&self.fire_casters, &fires, (view.frame_ms / 1000.0) as f32);
         let manager = &self.manager;
         shadows.collect_fire_shadows(
             |x, y| manager.column_at(x, y).map(|c| f64::from(c.elevation)),
