@@ -139,3 +139,24 @@ fn a_scene_without_a_tool_leaves_the_editor_unarmed() {
     assert!(!session.armed);
     assert_eq!(session.menu.tab, Tab::Settings);
 }
+
+#[test]
+fn a_press_on_the_menu_is_told_apart_from_a_press_on_the_world() {
+    use crate::maker::menu::{Action, Look, Widget};
+    let widget = Widget {
+        rect: Rect::new(10.0, 10.0, 50.0, 50.0),
+        look: Look::Chip,
+        label: String::new(),
+        action: Action::Close,
+        on: false,
+        sprite: None,
+    };
+    let widgets = [widget];
+    assert!(press_lands_on_menu(&widgets, &[(20.0, 20.0)]));
+    assert!(press_lands_on_menu(
+        &widgets,
+        &[(500.0, 500.0), (59.0, 59.0)]
+    ));
+    assert!(!press_lands_on_menu(&widgets, &[(500.0, 500.0)]));
+    assert!(!press_lands_on_menu(&widgets, &[]));
+}
