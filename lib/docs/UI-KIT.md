@@ -67,6 +67,10 @@ Toda superficie con contorno es `.ac-hand` más un relleno: `.ac-paper`, `.ac-cr
 | Número volador | `.ac-fly`, `__icon` | `ArmadaUI.fly({ from: {x, y}, to: elemento, amount, item, onLand })` |
 | Golpe | `.ac-hit` | `ArmadaUI.hit(el)` |
 | Joystick táctil | `.ac-stick`, `__knob` (`.is-running`); tamaños `--ac-stick`, `--ac-stick-knob` | — |
+| Engranaje | `.ac-gear`, `__icon`; tamaño `--ac-gear` | — |
+| Campo de búsqueda | `.ac-field` (`.is-focus` mientras recibe teclas) | — |
+| Interruptor | `.ac-switch`, `__knob`; `.is-on`; tamaños `--ac-switch-width`, `--ac-switch-height` | — |
+| Tecla de pantalla | `.ac-key` (`.is-accent` en oro) | — |
 
 `bubble` mantiene un solo globo por capa (la capa es su contenedor posicionado) y lo esconde
 solo tras `ms` (1600 por defecto); `x`, `y` son la punta de la cola en píxeles de la capa.

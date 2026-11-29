@@ -58,62 +58,84 @@ fn a_stroke_says_what_it_did_and_a_refused_one_says_why() {
     assert_eq!(note_for(MakerStroke::Entities, MakerTool::Place), "");
     assert_eq!(
         note_for(MakerStroke::Nothing, MakerTool::Place),
-        "It doesn't fit there"
+        "No cabe ahí"
     );
     assert_eq!(note_for(MakerStroke::Nothing, MakerTool::Raise), "");
 }
 
+fn catalog() -> iso::entities::EntityCatalog {
+    let content = include_str!("../../content/json/entities.json");
+    serde_json::from_str(content).expect("the committed catalog parses")
+}
+
 #[test]
-fn the_title_names_the_tool_and_its_choice() {
-    let catalog = iso::entities::EntityCatalog {
-        schema_version: 1,
-        entities: Vec::new(),
+fn the_editor_opens_with_everything_put_away_and_no_tool_taken() {
+    let session = MakerSession::new(ChunkCoord { cx: 0, cy: 0 });
+    assert!(!session.menu.open);
+    assert!(!session.armed);
+    assert!(!session.typing());
+    assert!(session.laid.widgets.is_empty());
+}
+
+#[test]
+fn taking_a_tool_arms_the_editor_and_the_placing_tool_opens_the_picker() {
+    let mut session = MakerSession::new(ChunkCoord { cx: 0, cy: 0 });
+    session.take_tool(MakerTool::Raise);
+    assert!(session.armed && !session.menu.open);
+    session.take_tool(MakerTool::Place);
+    assert!(session.menu.open);
+    assert_eq!(session.menu.view, View::Picker);
+    session.menu.typing = true;
+    session.take_tool(MakerTool::Erase);
+    assert_eq!(session.menu.view, View::Tab);
+    assert!(!session.menu.typing);
+}
+
+#[test]
+fn a_note_goes_away_after_a_while() {
+    let mut session = MakerSession::new(ChunkCoord { cx: 0, cy: 0 });
+    session.say("No cabe ahí");
+    assert_eq!(session.note, "No cabe ahí");
+    assert!(session.note_left > 0.0);
+    session.say("");
+    assert_eq!(session.note_left, 0.0);
+}
+
+#[test]
+fn a_scene_opens_the_session_on_the_menu_and_tool_it_names() {
+    let catalog = catalog();
+    let scene = iso::testbed::SceneMaker {
+        menu: iso::testbed::SceneMakerMenu::Picker,
+        tool: Some("place".to_owned()),
+        blueprint: Some("rock_small".to_owned()),
+        search: "rock".to_owned(),
+        category: Some(3),
+        page: 1,
+        typing: true,
+        overlay: false,
     };
+    let session = MakerSession::new(ChunkCoord { cx: 0, cy: 0 }).opened_by(&scene, &catalog);
+    assert!(session.armed && session.menu.open && session.menu.typing);
+    assert_eq!(session.menu.view, View::Picker);
+    assert_eq!(session.brush.tool, MakerTool::Place);
+    assert_eq!(catalog.entities[session.brush.blueprint].id, "rock_small");
     assert_eq!(
-        brush_title(
-            &MakerBrush {
-                tool: MakerTool::Surface,
-                surface: TerrainMaterial::Path,
-                ..MakerBrush::default()
-            },
-            &catalog
+        (
+            session.menu.search.as_str(),
+            session.menu.category,
+            session.menu.page
         ),
-        "Paint: Path"
+        ("rock", Some(3), 1)
     );
-    assert_eq!(
-        brush_title(
-            &MakerBrush {
-                tool: MakerTool::Tint,
-                tint: 2,
-                ..MakerBrush::default()
-            },
-            &catalog
-        ),
-        "Tint: zone 3"
-    );
-    assert_eq!(
-        brush_title(
-            &MakerBrush {
-                tool: MakerTool::Top,
-                top: Some(4),
-                ..MakerBrush::default()
-            },
-            &catalog
-        ),
-        "Grass: variant 5"
-    );
-    assert_eq!(
-        brush_title(
-            &MakerBrush {
-                tool: MakerTool::Place,
-                ..MakerBrush::default()
-            },
-            &catalog
-        ),
-        "Place: no catalog"
-    );
-    assert_eq!(
-        brush_title(&MakerBrush::default(), &catalog),
-        "Raise the terrain"
-    );
+}
+
+#[test]
+fn a_scene_without_a_tool_leaves_the_editor_unarmed() {
+    let scene = iso::testbed::SceneMaker {
+        menu: iso::testbed::SceneMakerMenu::Settings,
+        ..iso::testbed::SceneMaker::default()
+    };
+    let session = MakerSession::new(ChunkCoord { cx: 0, cy: 0 }).opened_by(&scene, &catalog());
+    assert!(!session.armed);
+    assert_eq!(session.menu.tab, Tab::Settings);
 }

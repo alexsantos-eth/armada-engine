@@ -1,0 +1,93 @@
+{
+  "world": "blank",
+  "window": [
+    1280,
+    800
+  ],
+  "zoom": 1.4,
+  "phase": "day",
+  "centre": [
+    16,
+    16
+  ],
+  "player": [
+    16,
+    16
+  ],
+  "touch": false,
+  "maker": {
+    "menu": "closed"
+  },
+  "edits": [
+    {
+      "raise": {
+        "at": [
+          14,
+          14
+        ],
+        "times": 1
+      }
+    },
+    {
+      "raise": {
+        "at": [
+          15,
+          14
+        ],
+        "times": 1
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          18,
+          14
+        ],
+        "material": "sand"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          19,
+          14
+        ],
+        "material": "path"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          13,
+          17
+        ],
+        "blueprint": "tree"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          20,
+          17
+        ],
+        "blueprint": "hut_moss"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          16,
+          13
+        ],
+        "blueprint": "rock_medium"
+      }
+    }
+  ],
+  "steps": [
+    "settle",
+    {
+      "shot": "maker-closed.png"
+    }
+  ],
+  "out": "shots/pr-maker-closed"
+}

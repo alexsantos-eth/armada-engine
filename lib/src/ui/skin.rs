@@ -33,6 +33,13 @@ pub(crate) const REQUIRED_PIECES: &[&str] = &[
     "backpack_open",
     "progress",
     "progress_fill",
+    "gear",
+    "field",
+    "field_focus",
+    "switch_off",
+    "switch_on",
+    "key",
+    "key_accent",
 ];
 
 /// Where the manifest lives under `content/`.

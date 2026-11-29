@@ -22,9 +22,9 @@ fn the_initial_route_shows_no_overlay() {
 }
 
 #[test]
-fn the_maker_route_edits_the_world_with_the_overlay_on() {
+fn the_maker_route_edits_the_world_with_every_panel_put_away() {
     assert_eq!(route_for_path("/maker"), Route::Maker);
-    assert!(Route::Maker.shows_overlay());
+    assert!(!Route::Maker.shows_overlay());
     assert!(Route::Maker.edits_the_world());
 }
 

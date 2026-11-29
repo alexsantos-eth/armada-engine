@@ -111,6 +111,20 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 - [`pick_column`](picking.rs#L14) — La columna bajo un punto de pantalla: busca del nivel más alto al más bajo, porque las cimas altas tapan el suelo que tienen detrás.
   - Firma: `pub fn pick_column( point: ScreenPoint, projection: ProjectionConfig, levels: RangeInclusive<i32>, at: impl Fn(WorldCoord) -> Option<i32>, ) -> Option<WorldCoord> {`
 
+### `browse.rs`
+
+La búsqueda en el catálogo para el selector de entidades del editor: unas 150 entradas se encuentran por nombre o por categoría, y los pares de ejes (`mead_hall_x` / `mead_hall_y`) salen una sola vez.
+
+- [`ENTITY_CATEGORIES`](browse.rs#L25) — Las seis categorías del selector (Casas, Árboles, Playa, Campo, Páramo, Animados), cada una con las carpetas de arte que agrupa.
+- [`category_of`](browse.rs#L52) — La categoría de un blueprint, por la carpeta de su sprite.
+  - Firma: `pub fn category_of(blueprint: &EntityBlueprint) -> usize {`
+- [`display_name`](browse.rs#L68) — Un id escrito para leerse: `hut_moss` → `Hut moss`.
+  - Firma: `pub fn display_name(id: &str) -> String {`
+- [`listed_index`](browse.rs#L92) — La entrada de la lista que representa un blueprint: el primer eje de su par, para que la elección en mano se ilumine girada o no.
+  - Firma: `pub fn listed_index(catalog: &EntityCatalog, index: usize) -> usize {`
+- [`browse_entities`](browse.rs#L108) — Los blueprints que lista el selector para una búsqueda y una categoría: cada palabra (separada por espacios o `_`) debe estar en el id o en la etiqueta de la categoría, sin distinguir mayúsculas.
+  - Firma: `pub fn browse_entities( catalog: &EntityCatalog, query: &str, category: Option<usize>, ) -> Vec<usize> {`
+
 ## Detalles de implementación
 
 ### `dressing.rs`

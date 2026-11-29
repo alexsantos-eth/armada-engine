@@ -320,7 +320,8 @@ impl Game {
     /// Input, ticks and streaming for one frame. Returns `None` when the player asked to quit
     /// (flushing the save first if there is anything unsaved).
     pub(crate) fn update(&mut self, frame_ms: f64) -> Option<FrameView> {
-        if is_key_pressed(KeyCode::T) {
+        let typing = self.maker.as_ref().is_some_and(|session| session.typing());
+        if is_key_pressed(KeyCode::T) && !typing {
             self.show_terrain = !self.show_terrain;
         }
         let save_requested = self.persists
@@ -347,15 +348,22 @@ impl Game {
 
         // The inventory button is jump-blocked input: a touch on it opens the inventory and
         // neither jumps nor moves the stick.
-        self.touch.set_jump_block(
+        // The editor has no inventory; its own menus keep the touches that land on them.
+        self.touch.set_jump_block(if self.maker.is_some() {
+            None
+        } else {
             crate::ui::HudLayout::new(
                 width,
                 height,
                 self.carried.inventory.capacity(),
                 self.touch.visible(),
             )
-            .backpack,
-        );
+            .backpack
+        });
+        let touching = self.touch.visible();
+        if let Some(session) = self.maker.as_ref() {
+            self.touch.set_ui_blocks(session.touch_blocks(touching));
+        }
 
         let (input, shots): (NormalizedInput, Vec<String>) = if self.script.is_some() {
             let (frame, shots) = crate::testbed::advance(self)?;
@@ -369,6 +377,10 @@ impl Game {
             (input_service.poll(), Vec::new())
         };
         let mut input = input;
+        if typing {
+            // The search field has the keyboard: nothing walks or acts while it types.
+            input = NormalizedInput::default();
+        }
         self.update_shop(&mut input);
         if self.clay_hud.inventory_open {
             // An open inventory is an overlay: nothing moves or acts under it.
@@ -481,13 +493,34 @@ impl Game {
 
         let stream_start = get_time();
         if let Some(mut session) = self.maker.take() {
-            let edited = session.update(crate::maker::MakerFrame {
-                manager: &mut self.manager,
-                look: &mut self.terrain_look,
-                projection,
-            });
+            let outcome = session.update(
+                crate::maker::MakerFrame {
+                    manager: &mut self.manager,
+                    look: &mut self.terrain_look,
+                    projection,
+                    settings: crate::maker::Settings {
+                        phase: self.phase_override,
+                        jetpack: self.jetpack,
+                        terrain: self.show_terrain,
+                        overlay: self.show_overlay,
+                        finger_paints: false,
+                    },
+                    touch: self.touch.visible(),
+                },
+                frame_ms,
+            );
             self.maker = Some(session);
-            if let Some(chunk) = edited
+            for change in outcome.changes {
+                match change {
+                    crate::maker::Change::Phase(clicked) => self.phase_override = clicked,
+                    crate::maker::Change::Jetpack => {
+                        self.toggle_jetpack();
+                    }
+                    crate::maker::Change::Terrain => self.show_terrain = !self.show_terrain,
+                    crate::maker::Change::Overlay => self.show_overlay = !self.show_overlay,
+                }
+            }
+            if let Some(chunk) = outcome.rebake
                 && let Some(shadows) = self.shadows.as_mut()
             {
                 shadows.forget(chunk);
