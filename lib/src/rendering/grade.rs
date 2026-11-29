@@ -121,6 +121,24 @@ pub struct PhaseGrade {
     pub saturation: f32,
     /// Additive floor added to every channel, keeping the night from reading as a void.
     pub lift: Color,
+    /// Unit vector towards the sun in the sprites' normal-map axes (x right-down on screen, −y
+    /// left-down, z up): the sun the shadows are cast from, see [`sun_toward`].
+    pub sun: Vec3,
+}
+
+/// The direction towards the sun that casts `shadow`, in the axes of the sprites' normal maps.
+/// A shadow falls along world `(dir_x, dir_y)`, which is `(−dir_y, dir_x)` there, and one tile of
+/// height throws it `stretch` tiles: the altitude is `atan(1 / stretch)`. The grades' `sun`s are
+/// this, written out because a `const` cannot take a square root; a test keeps them equal.
+#[cfg(test)]
+pub fn sun_toward(shadow: &iso::lighting::ShadowProjection) -> Vec3 {
+    let reach = shadow.stretch.hypot(1.0);
+    let flat = (shadow.stretch / reach) as f32;
+    vec3(
+        shadow.dir_y as f32 * flat,
+        -shadow.dir_x as f32 * flat,
+        (1.0 / reach) as f32,
+    )
 }
 
 fn ease(t: f32) -> f32 {
@@ -147,6 +165,7 @@ pub fn lerp_grade(from: PhaseGrade, to: PhaseGrade, t: f32) -> PhaseGrade {
         tint: lerp_colour(from.tint, to.tint, t),
         saturation: lerp_channel(from.saturation, to.saturation, t),
         lift: lerp_colour(from.lift, to.lift, t),
+        sun: from.sun * (1.0 - t) + to.sun * t,
     }
 }
 
@@ -205,6 +224,7 @@ pub const DAWN_GRADE: PhaseGrade = PhaseGrade {
     tint: Color::new(1.0, 0.86, 0.7, 1.0),
     saturation: 1.0,
     lift: Color::new(0.0, 0.0, 0.0, 1.0),
+    sun: Vec3::new(0.3287, 0.7716, 0.5446),
 };
 
 /// Midday: the scene untouched.
@@ -212,6 +232,7 @@ pub const DAY_GRADE: PhaseGrade = PhaseGrade {
     tint: Color::new(1.0, 1.0, 1.0, 1.0),
     saturation: 1.0,
     lift: Color::new(0.0, 0.0, 0.0, 1.0),
+    sun: Vec3::new(0.6049, 0.1562, 0.7809),
 };
 
 /// Sunset: the amber hour, punchier than dawn.
@@ -219,6 +240,7 @@ pub const SUNSET_GRADE: PhaseGrade = PhaseGrade {
     tint: Color::new(1.0, 0.7, 0.45, 1.0),
     saturation: 1.1,
     lift: Color::new(0.0, 0.0, 0.0, 1.0),
+    sun: Vec3::new(-0.2935, -0.7856, 0.5446),
 };
 
 /// Night: the moonlit scene, cool, desaturated and with lifted blacks.
@@ -226,6 +248,7 @@ pub const NIGHT_GRADE: PhaseGrade = PhaseGrade {
     tint: Color::new(0.38, 0.48, 0.78, 1.0),
     saturation: 0.75,
     lift: Color::new(0.012, 0.018, 0.045, 1.0),
+    sun: Vec3::new(0.4116, -0.3087, 0.8575),
 };
 
 /// The grade a baked phase presents with.

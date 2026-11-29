@@ -110,6 +110,21 @@ pub(crate) async fn run(mut game: Game) {
         clear_background(Color::from_rgba(21, 29, 42, 255));
         let stats = game.collect_scene(&view);
 
+        let lamps = crate::lighting::fire_light::fire_lights(
+            &game.lit_fires,
+            game.wind_ms,
+            view.projection,
+            game.fire_response,
+            (width / 2.0, height / 2.0),
+        );
+        let tile = (
+            view.projection.tile_width as f32,
+            view.projection.tile_height as f32,
+        );
+        if let Some(material) = game.material.as_ref() {
+            material.set_light(grade.sun, &lamps, tile);
+        }
+
         let after_collect = get_time();
         draw_sorted(&mut game.atlas, game.material.as_ref(), &mut game.draws);
         game.draw_clouds(frame_ms, &view.projection);
@@ -126,25 +141,12 @@ pub(crate) async fn run(mut game: Game) {
         }
         game.menu_blur =
             crate::rendering::backdrop::fade(game.menu_blur, game.menu_open(), frame_ms);
-        let lamps = crate::lighting::fire_light::fire_lights(
-            &game.lit_fires,
-            game.wind_ms,
-            view.projection,
-            game.fire_response,
-            (width / 2.0, height / 2.0),
-        );
         game.scene_target.present(
             game.grade.as_ref(),
             &grade,
             (game.depth_target.texture(), view.depth.focus()),
             game.menu_blur,
-            (
-                &lamps,
-                (
-                    view.projection.tile_width as f32,
-                    view.projection.tile_height as f32,
-                ),
-            ),
+            (&lamps, tile),
         );
         let picked = std::mem::take(&mut game.pending_gains);
         let mut stick_tool = None;

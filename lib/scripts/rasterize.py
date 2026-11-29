@@ -46,6 +46,21 @@ def template_canvas(tiles):
     return (512 * (along + across), 256 * (along + across) + 341 * high)
 
 
+def render_normals(path, out_dir, name, scale, tiles):
+    """The normal map beside a raster asset (`block.png` → `block.normal.png`), at the same size
+    as the asset, into `out_dir/normals/`: pack-normals.py reads it from there, not the packer."""
+    sidecar = path[: -len(".png")] + ".normal.png"
+    if not os.path.exists(sidecar):
+        return 0
+    image = Image.open(sidecar).convert("RGBA")       # Pillow resizes RGBA premultiplied: no dark fringe
+    width, height = template_canvas(tiles)
+    folder = os.path.join(out_dir, "normals")
+    os.makedirs(folder, exist_ok=True)
+    image.resize((pixels(width, scale), pixels(height, scale)), Image.LANCZOS).save(
+        os.path.join(folder, "%s.png" % name))
+    return 1
+
+
 def render_raster(path, out_dir, name, scale, tiles):
     """Copies a raster asset in at the shared resolution, leaving its canvas untouched."""
     image = Image.open(path).convert("RGBA")
@@ -113,11 +128,14 @@ def main():
     scale = per_tile / 1024
     os.makedirs(out_dir, exist_ok=True)
 
-    rasters = cells = sheets = 0
+    rasters = cells = sheets = maps = 0
     for path in sorted(glob.glob(os.path.join(svg_dir, "**", "*.png"), recursive=True)):
+        if path.endswith(".normal.png"):
+            continue                                   # a normal map, read with its sprite
         name = os.path.relpath(path, svg_dir).replace(os.sep, "_")[: -len(".png")]
         try:
             rasters += render_raster(path, out_dir, name, scale, asset_tiles(path))
+            maps += render_normals(path, out_dir, name, scale, asset_tiles(path))
         except Exception as error:  # a broken file must not stop the rest of the atlas
             print("warning: failed to rasterize %s: %s" % (path, error), file=sys.stderr)
 
@@ -137,8 +155,8 @@ def main():
             print("warning: failed to cut sheet %s: %s" % (path, error), file=sys.stderr)
 
     print(
-        "Rasterized %d rasters and %d sheets (%d cells) at %g px per tile."
-        % (rasters, sheets, cells, per_tile)
+        "Rasterized %d rasters (%d with a normal map) and %d sheets (%d cells) at %g px per tile."
+        % (rasters, maps, sheets, cells, per_tile)
     )
 
 

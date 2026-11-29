@@ -1,7 +1,11 @@
 //! The one shader the whole scene is drawn with.
 
 use macroquad::prelude::*;
-use miniquad::{BlendFactor, BlendState, BlendValue, Equation, PipelineParams};
+use miniquad::{
+    BlendFactor, BlendState, BlendValue, Equation, PipelineParams, UniformDesc, UniformType,
+};
+
+use crate::lighting::fire_light::{FireLight, MAX_FIRE_LIGHTS};
 
 /// `normal.z` of a vertex drawn from the bound texture, which is every sprite.
 pub const SPRITE: f32 = 0.0;
@@ -9,8 +13,27 @@ pub const SPRITE: f32 = 0.0;
 /// `normal.z` of a vertex whose colour is coverage read from the shadow atlas.
 pub const SHADOW: f32 = 1.0;
 
+/// `normal.x` of a sprite vertex drawn from a texture other than the atlas (a sheet of poses):
+/// there is no normal map to read for it, so the shader leaves it as drawn.
+pub const UNLIT: f32 = 1.0;
+
 /// The name the shader gives the shadow atlas. `Texture` and `_ScreenTexture` are Macroquad's
 const SHADOW_MAP: &str = "ShadowMap";
+
+/// The name the shader gives the normal atlas, laid out like the sprite atlas at half the size.
+const NORMAL_MAP: &str = "Normals";
+
+/// Where the normal atlas is loaded from, relative to the client's root: `scripts/build-atlas.sh`
+/// writes it beside the sprite atlas.
+pub const NORMAL_ATLAS_SOURCE: &str = "content/images/atlas-normals.png";
+
+/// What a face in shade is lit with, as a share of its colour: the sky of the renders the
+/// sprites used to be baked with (`SKY` in `artifacts/vox/clay/vox_render.py`).
+pub const AMBIENT: f32 = 0.375;
+
+/// The lowest altitude, as `sun.z`, that the sun's strength is normalised at, so a face turned
+/// to a low sun does not come out brighter than the day's top face by more than the sun is.
+const SUN_FLOOR: f32 = 0.6;
 
 const VERTEX: &str = r#"#version 100
 attribute vec3 position;
@@ -25,6 +48,7 @@ varying highp vec2 uv;
 varying mediump vec2 uv;
 #endif
 varying vec4 data;
+varying vec2 screen;
 
 uniform mat4 Model;
 uniform mat4 Projection;
@@ -34,6 +58,7 @@ void main() {
     color = color0 / 255.0;
     uv = texcoord;
     data = normal;
+    screen = position.xy;
 }"#;
 
 const FRAGMENT: &str = r#"#version 100
@@ -50,9 +75,51 @@ varying highp vec2 uv;
 varying mediump vec2 uv;
 #endif
 varying vec4 data;
+varying vec2 screen;
 
 uniform sampler2D Texture;
 uniform sampler2D ShadowMap;
+uniform sampler2D Normals;
+// Towards the sun (xyz, in the normal map's axes) and how much of the sprite's colour it adds to a
+// face that looks straight at it (w); the share the sky gives every face is AMBIENT.
+uniform vec4 Sun;
+uniform vec2 LightAxes;
+uniform float LightCount;
+uniform vec4 FireLights[8];
+
+const float AMBIENT = 0.375;
+// How high the fires hang over the ground, in tiles: a face turned away from one stays dark and a
+// roof catches it only slantwise.
+const float FIRE_HEIGHT = 0.4;
+// How much a fire's light moves the shade of a face: lit sides up, backs down.
+const float FIRE_SHAPING = 3.0;
+
+// The sprite shaded by its normal: the sun of the phase and the fires near it. Sprites are drawn
+// without light and carry their surface normals in a second atlas; where that has no map (alpha 0)
+// the sprite is left as drawn.
+vec3 shade(vec3 colour, vec2 at) {
+    vec4 map = texture2D(Normals, at);
+    if (map.a < 0.5) {
+        return colour;
+    }
+    vec3 n = normalize(map.rgb * 2.0 - 1.0);
+    float light = AMBIENT + Sun.w * max(dot(n, Sun.xyz), 0.0);
+    float facing = 0.0;
+    for (int i = 0; i < 8; i++) {
+        if (float(i) >= LightCount) {
+            break;
+        }
+        vec4 lamp = FireLights[i];
+        vec2 away = (screen - lamp.xy) / LightAxes;
+        float fall = max(1.0 - length(away) / lamp.w, 0.0);
+        // The ground displacement from the fire in model axes, from the screen's two axes.
+        vec3 to = normalize(vec3(-(away.x + away.y), -(away.x - away.y), FIRE_HEIGHT * 1.4142));
+        facing += fall * fall * lamp.z * dot(n, to);
+    }
+    light *= clamp(1.0 + facing * FIRE_SHAPING, 0.4, 1.8);
+    // The light adds in linear space, the sprite's colour is encoded: 1 / 2.2 brings it back.
+    return colour * pow(clamp(light, 0.0, 1.8), 0.4545);
+}
 
 float bayer2(vec2 cell) {
     cell = mod(floor(cell), 2.0);
@@ -71,7 +138,11 @@ void main() {
         if (data.w > 0.0 && bayer4(gl_FragCoord.xy) < data.w) {
             discard;
         }
-        gl_FragColor = color * texture2D(Texture, uv);
+        vec4 sprite = color * texture2D(Texture, uv);
+        // data.x is UNLIT for a sprite whose texture is not the atlas: the normal atlas only
+        // describes the atlas, so a sheet's UVs must not read it.
+        vec3 lit = data.x > 0.5 ? sprite.rgb : shade(sprite.rgb, uv);
+        gl_FragColor = vec4(lit, sprite.a);
     }
 }"#;
 
@@ -94,11 +165,15 @@ fn scene_pipeline() -> PipelineParams {
 /// The scene's material, bound for the whole sorted list and unbound after it.
 pub struct SceneMaterial {
     material: Material,
+    /// The normal atlas the material points at: the material only holds a weak copy, so this
+    /// owner keeps the GPU texture alive (a freed texture reads as zeros, and the sprites go
+    /// unshaded).
+    _normal_map: Texture2D,
 }
 
 impl SceneMaterial {
-    /// Loads the material and points it at `shadow_map`.
-    pub fn load(shadow_map: &Texture2D) -> Result<Self, String> {
+    /// Loads the material and points it at `shadow_map` and the sprites' `normal_map`.
+    pub fn load(shadow_map: &Texture2D, normal_map: Texture2D) -> Result<Self, String> {
         let backend = unsafe { get_internal_gl().quad_context.info().backend };
         if backend != miniquad::Backend::OpenGl {
             return Err(format!(
@@ -113,13 +188,38 @@ impl SceneMaterial {
             },
             MaterialParams {
                 pipeline_params: scene_pipeline(),
-                textures: vec![SHADOW_MAP.to_owned()],
-                ..Default::default()
+                textures: vec![SHADOW_MAP.to_owned(), NORMAL_MAP.to_owned()],
+                uniforms: vec![
+                    UniformDesc::new("Sun", UniformType::Float4),
+                    UniformDesc::new("LightAxes", UniformType::Float2),
+                    UniformDesc::new("LightCount", UniformType::Float1),
+                    UniformDesc::new("FireLights", UniformType::Float4).array(MAX_FIRE_LIGHTS),
+                ],
             },
         )
         .map_err(|error| format!("no se pudo compilar el shader de la escena: {error}"))?;
         material.set_texture(SHADOW_MAP, shadow_map.weak_clone());
-        Ok(Self { material })
+        material.set_texture(NORMAL_MAP, normal_map.weak_clone());
+        Ok(Self {
+            material,
+            _normal_map: normal_map,
+        })
+    }
+
+    /// Sets the light the next draws are shaded with: the `sun` (towards it, unit length, in the
+    /// normal map's axes), the fires' `lamps` and the `tile` size on screen.
+    pub fn set_light(&self, sun: Vec3, lamps: &[FireLight], tile: (f32, f32)) {
+        let mut packed = [Vec4::ZERO; MAX_FIRE_LIGHTS];
+        for (slot, light) in packed.iter_mut().zip(lamps) {
+            *slot = vec4(light.x, light.y, light.intensity, light.radius);
+        }
+        let root = std::f32::consts::FRAC_1_SQRT_2;
+        self.material.set_uniform("Sun", sun_uniform(sun));
+        self.material
+            .set_uniform("LightAxes", vec2(tile.0 * root, tile.1 * root));
+        self.material
+            .set_uniform("LightCount", lamps.len().min(MAX_FIRE_LIGHTS) as f32);
+        self.material.set_uniform_array("FireLights", &packed[..]);
     }
 
     /// Draws everything that follows with this material.
@@ -131,6 +231,14 @@ impl SceneMaterial {
     pub fn release(&self) {
         gl_use_default_material();
     }
+}
+
+/// The `Sun` uniform for the direction towards the sun: it normalised, and its strength, which is
+/// what makes the top face of a sprite come out at its own colour whatever the sun's altitude.
+pub fn sun_uniform(toward: Vec3) -> Vec4 {
+    let direction = toward.try_normalize().unwrap_or(Vec3::Z);
+    let gain = (1.0 - AMBIENT) / direction.z.max(SUN_FLOOR);
+    direction.extend(gain)
 }
 
 /// One vertex of the scene: a point, where to read the bound texture, a colour, and the two

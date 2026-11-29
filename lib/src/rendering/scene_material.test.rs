@@ -103,3 +103,66 @@ fn the_fragment_stage_drops_pixels_by_screen_position_from_normal_w() {
     assert!(FRAGMENT.contains("bayer4(gl_FragCoord.xy) < data.w"));
     assert!(FRAGMENT.contains("discard;"));
 }
+
+#[test]
+fn the_shader_ambient_is_the_one_the_sun_strength_is_balanced_against() {
+    assert!(FRAGMENT.contains(&format!("const float AMBIENT = {AMBIENT};")));
+}
+
+#[test]
+fn the_top_face_keeps_its_colour_under_a_high_sun() {
+    let sun = sun_uniform(vec3(0.6049, 0.1562, 0.7809));
+    let top = AMBIENT + sun.w * sun.z;
+
+    assert!((top - 1.0).abs() < 1e-3, "{top}");
+    assert!((sun.truncate().length() - 1.0).abs() < 1e-5);
+}
+
+#[test]
+fn the_top_face_of_a_low_sun_stays_a_little_in_shade() {
+    let sun = sun_uniform(vec3(0.3287, 0.7716, 0.5446));
+
+    assert!(AMBIENT + sun.w * sun.z < 1.0);
+}
+
+/// The sprites that used to be baked with the sun at `SUN_FROM`, and the shades the old render
+/// gave their faces (the header of `vox_render.py`): 1.0 on top, 0.93 right, 0.64 left.
+#[test]
+fn the_midday_shade_reproduces_what_the_baked_sprites_showed() {
+    let sun = sun_uniform(vec3(0.475, -0.05, 0.625));
+    let face = |normal: Vec3| {
+        let light = AMBIENT + sun.w * normal.dot(sun.truncate()).max(0.0);
+        light.powf(1.0 / 2.2)
+    };
+
+    assert!((face(Vec3::Z) - 1.0).abs() < 0.02);
+    assert!((face(Vec3::X) - 0.93).abs() < 0.03);
+    assert!((face(-Vec3::Y) - 0.64).abs() < 0.06);
+}
+
+#[test]
+fn a_degenerate_sun_falls_back_to_overhead() {
+    assert_eq!(sun_uniform(Vec3::ZERO).truncate(), Vec3::Z);
+}
+
+/// `pack-normals.py` lays the normal atlas out like the sprite atlas at half the size, which is
+/// what lets the shader read both with the same UVs.
+#[test]
+fn the_normal_atlas_is_the_sprite_atlas_at_half_the_size() {
+    let root = env!("CARGO_MANIFEST_DIR");
+    let (width, height) = image::image_dimensions(format!("{root}/content/images/atlas.png"))
+        .expect("the sprite atlas");
+    let normals = image::image_dimensions(format!("{root}/{NORMAL_ATLAS_SOURCE}"))
+        .expect("the normal atlas: run scripts/build-atlas.sh");
+
+    assert_eq!(normals, (width.div_ceil(2), height.div_ceil(2)));
+}
+
+/// The shader tests `normal.x` against one half to skip the normal map, and an atlas sprite
+/// carries 0 there.
+#[test]
+fn the_unlit_flag_falls_above_the_shaders_cut_and_a_sprite_default_below() {
+    const { assert!(UNLIT > 0.5) };
+    let v = vertex((0.0, 0.0), (0.0, 0.0), WHITE, (0.0, 0.0), SPRITE);
+    assert!(v.normal.x < 0.5);
+}

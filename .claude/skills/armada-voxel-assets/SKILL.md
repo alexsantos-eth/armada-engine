@@ -429,10 +429,16 @@ Lo que hace `vox_render.py`, y por qué no se toca a la ligera:
   **aplastado a √(2/3) de su alto**: un bloque del juego mide 341 sobre una casilla de 512,
   más bajo de lo que esa cámara enseña un cubo. Con eso el render cae en el lienzo de
   plantilla al píxel: 1024 × 1194 para 1x1x2, pie en (512, 938).
-- **Luz**: un sol arriba a la derecha (`SUN_FROM`) más un cielo uniforme (`SKY`), ajustados
-  para que el techo conserve el color de paleta, la cara derecha quede a 0,93 y la izquierda,
-  en sombra, a 0,64. Son los tonos de todos los assets del juego: si se cambian, la entidad
-  deja de casar con el resto. Las sombras entre piezas salen solas y son suaves.
+- **Luz**: por defecto el sprite sale **sin luz direccional**: solo un cielo blanco uniforme,
+  es decir, el color de paleta con la oclusión ambiental entre piezas (el albedo). Junto a él
+  sale `<sprite>.normal.png`, la misma vista con la normal de cada píxel en el color
+  (`rgb = normal * 0.5 + 0.5`, ejes del modelo tras el aplastado) y el alfa del sprite. El juego
+  ilumina el sprite desde esos dos, por fase: `src/rendering/scene_material.rs` calcula
+  `AMBIENT + sol * max(n·sol, 0)` con el mismo cielo (`SKY` = 0,375) y un sol que reproduce
+  los tonos de siempre al mediodía (techo 1, cara derecha 0,93, izquierda 0,64), y suma la luz
+  de las hogueras. `--lit` conserva el render antiguo con sol y cielo horneados, sin normales:
+  esos sprites se dibujan tal cual. `SUN_FROM` y `SKY` siguen valiendo para `--lit`, y `SKY`
+  también para el shader: si se cambia, cambia `AMBIENT` allí (un test lo comprueba).
 - **Color**: transformación de vista «Standard». Con AgX o Filmic los colores de paleta se
   apagan.
 - **Acabado clay** (`--style clay`, por defecto): los cubos se rehacen como una piel cerrada,

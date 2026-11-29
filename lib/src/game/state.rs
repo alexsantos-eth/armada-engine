@@ -43,7 +43,7 @@ use crate::player::player_view::PlayerAnimation;
 use crate::rendering::depth_of_field::{DepthMaterial, DepthTarget};
 use crate::rendering::grade::GradeMaterial;
 use crate::rendering::render_target::SceneTarget;
-use crate::rendering::scene_material::SceneMaterial;
+use crate::rendering::scene_material::{NORMAL_ATLAS_SOURCE, SceneMaterial};
 use crate::save::{
     boot_seed, load_archive_into_manager, load_save, restore_archive, take_fresh_seed,
 };
@@ -274,7 +274,17 @@ impl Game {
             );
         }
         let shadow_atlas = ShadowAtlas::new();
-        let material = match SceneMaterial::load(shadow_atlas.texture()) {
+        let normal_map = match load_texture(&client_path(NORMAL_ATLAS_SOURCE)).await {
+            Ok(texture) => texture,
+            Err(err) => {
+                eprintln!(
+                    "warning: could not load the normal atlas at {NORMAL_ATLAS_SOURCE}: {err}; \
+                     the sprites are drawn without per-face light"
+                );
+                Texture2D::from_rgba8(1, 1, &[0, 0, 0, 0])
+            }
+        };
+        let material = match SceneMaterial::load(shadow_atlas.texture(), normal_map) {
             Ok(material) => Some(material),
             Err(reason) => {
                 eprintln!("warning: {reason}; se dibujara sin sombras horneadas");
