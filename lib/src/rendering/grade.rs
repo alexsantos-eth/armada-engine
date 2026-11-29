@@ -9,6 +9,7 @@ use macroquad::prelude::*;
 use miniquad::{BlendFactor, BlendState, Equation, PipelineParams};
 
 use crate::game::config::PHASE_TRANSITION_SECONDS;
+use crate::lighting::fire_light::{FireLight, MAX_FIRE_LIGHTS};
 use crate::rendering::depth_of_field::{
     DEPTH_MAP, FOCAL_HALF_HEIGHT, GRADE_DEPTH_GLSL, MAX_BLUR_RADIUS_PX, TRANSITION_HEIGHT,
 };
@@ -51,6 +52,10 @@ uniform vec4 Lift;
 uniform float Saturation;
 uniform vec2 TexelSize;
 uniform float MenuBlur;
+uniform vec2 Resolution;
+uniform vec2 LightAxes;
+uniform float LightCount;
+uniform vec4 FireLights[8];
 "#;
 
 const FRAGMENT_BODY: &str = r#"
@@ -61,7 +66,24 @@ void main() {
     colour = lensTone(colour, focus);
     float luma = dot(colour, vec3(0.299, 0.587, 0.114));
     colour = mix(vec3(luma), colour, Saturation);
-    colour = colour * Tint.rgb * vignette(uv) + Lift.rgb;
+    vec3 graded = colour * Tint.rgb * vignette(uv) + Lift.rgb;
+    // The fires are added after the tint, to the untinted scene, so a flame stays warm at night.
+    vec2 pixel = vec2(uv.x, 1.0 - uv.y) * Resolution;
+    float wash = 0.0;
+    float halo = 0.0;
+    for (int i = 0; i < 8; i++) {
+        if (float(i) >= LightCount) {
+            break;
+        }
+        vec4 lamp = FireLights[i];
+        vec2 away = (pixel - lamp.xy) / LightAxes;
+        float reach = length(away) / lamp.w;
+        float fall = max(1.0 - reach, 0.0);
+        wash += fall * fall * lamp.z;
+        halo += exp(-reach * reach * 14.0) * lamp.z;
+    }
+    vec3 warm = vec3(1.0, 0.42, 0.12);
+    colour = graded + colour * warm * wash * 2.3 + warm * halo * 0.17;
     gl_FragColor = vec4(clamp(colour, 0.0, 1.0), 1.0);
 }"#;
 
@@ -248,6 +270,10 @@ impl GradeMaterial {
                     UniformDesc::new("TransitionHeight", UniformType::Float1),
                     UniformDesc::new("MaxBlurRadius", UniformType::Float1),
                     UniformDesc::new("MenuBlur", UniformType::Float1),
+                    UniformDesc::new("Resolution", UniformType::Float2),
+                    UniformDesc::new("LightAxes", UniformType::Float2),
+                    UniformDesc::new("LightCount", UniformType::Float1),
+                    UniformDesc::new("FireLights", UniformType::Float4).array(MAX_FIRE_LIGHTS),
                 ],
                 textures: vec![DEPTH_MAP.to_owned()],
             },
@@ -264,7 +290,20 @@ impl GradeMaterial {
         texel_size: Vec2,
         depth: &Texture2D,
         (focus, menu_blur): (f32, f32),
+        (lights, tile): (&[FireLight], (f32, f32)),
     ) {
+        let mut packed = [Vec4::ZERO; MAX_FIRE_LIGHTS];
+        for (slot, light) in packed.iter_mut().zip(lights) {
+            *slot = vec4(light.x, light.y, light.intensity, light.radius);
+        }
+        let count = lights.len().min(MAX_FIRE_LIGHTS) as f32;
+        let root = std::f32::consts::FRAC_1_SQRT_2;
+        self.material
+            .set_uniform("Resolution", vec2(1.0 / texel_size.x, 1.0 / texel_size.y));
+        self.material
+            .set_uniform("LightAxes", vec2(tile.0 * root, tile.1 * root));
+        self.material.set_uniform("LightCount", count);
+        self.material.set_uniform_array("FireLights", &packed[..]);
         self.material
             .set_uniform("Tint", vec4(grade.tint.r, grade.tint.g, grade.tint.b, 1.0));
         self.material
