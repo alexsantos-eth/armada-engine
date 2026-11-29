@@ -103,6 +103,7 @@ pub(crate) async fn run(mut game: Game) {
 
         let width = screen_width();
         let height = screen_height();
+        game.fire_response = crate::lighting::fire_light::light_response(&grade);
 
         game.scene_target.resize(width, height);
         game.depth_target.resize(width, height);
@@ -126,11 +127,25 @@ pub(crate) async fn run(mut game: Game) {
         }
         game.menu_blur =
             crate::rendering::backdrop::fade(game.menu_blur, game.menu_open(), frame_ms);
+        let lamps = crate::lighting::fire_light::fire_lights(
+            &game.fire_spots,
+            game.wind_ms,
+            view.projection,
+            game.fire_response,
+            (width / 2.0, height / 2.0),
+        );
         game.scene_target.present(
             game.grade.as_ref(),
             &grade,
             (game.depth_target.texture(), view.depth.focus()),
             game.menu_blur,
+            (
+                &lamps,
+                (
+                    view.projection.tile_width as f32,
+                    view.projection.tile_height as f32,
+                ),
+            ),
         );
         let picked = std::mem::take(&mut game.pending_gains);
         let mut stick_tool = None;

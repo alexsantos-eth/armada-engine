@@ -1,0 +1,89 @@
+//! The light a campfire throws: where it is on screen, how far it reaches and how it flickers.
+//!
+//! The presentation pass paints it (see `rendering::grade`): a warm wash over the scene and a
+//! glow at the flames. This module only decides the lamps: pure arithmetic, no GPU.
+
+use iso::projection::{GridPoint, ProjectionConfig, project_grid_point};
+
+use crate::effects::fire::{FireSpot, spot_phase};
+use crate::rendering::grade::PhaseGrade;
+
+/// The lamps the presentation shader can hold at once; the nearest ones win.
+pub const MAX_FIRE_LIGHTS: usize = 8;
+
+/// How far a campfire's light reaches over the ground, in tiles.
+pub const FIRE_RADIUS_TILES: f32 = 3.2;
+
+/// Blocks above the coals the light sits at: the middle of the flames.
+pub const FIRE_LIGHT_HEIGHT: f64 = 0.28;
+
+/// How much of the light a fire throws by day, next to the night's `1.0`.
+pub const DAY_RESPONSE: f32 = 0.12;
+
+/// One lamp, in the scene target's pixels.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct FireLight {
+    /// Pixels from the left edge of the scene.
+    pub x: f32,
+    /// Pixels from the top edge of the scene.
+    pub y: f32,
+    /// How bright it burns this instant, `0.0..=1.2`, flicker included.
+    pub intensity: f32,
+    /// How far it reaches over the ground, in tiles, flicker included.
+    pub radius: f32,
+}
+
+/// How strongly a lamp reads under `grade`: faint by day, full at night, in between at dusk and
+/// dawn. Read from the grade's tint, so it crossfades with the phase for free.
+pub fn light_response(grade: &PhaseGrade) -> f32 {
+    let luma = 0.299 * grade.tint.r + 0.587 * grade.tint.g + 0.114 * grade.tint.b;
+    (DAY_RESPONSE + (1.0 - luma) * 1.7).clamp(DAY_RESPONSE, 1.0)
+}
+
+/// The flicker of a fire at `time_ms`: two slow sines of different pace, never below `0.8`
+/// or above `1.2`. `phase` keeps neighbouring fires from beating together.
+pub fn flicker(time_ms: f64, phase: f64) -> f32 {
+    let t = time_ms / 1000.0;
+    let slow = (t * 2.7 * std::f64::consts::TAU / 3.0 + phase * std::f64::consts::TAU).sin();
+    let fast = (t * 6.1 + phase * 11.0).sin();
+    (1.0 + 0.12 * slow + 0.08 * fast) as f32
+}
+
+/// The lamps of the fires in `spots`, brightest first and at most [`MAX_FIRE_LIGHTS`], for a
+/// scene whose `focus` (the player's screen position) breaks ties towards the nearest.
+pub fn fire_lights(
+    spots: &[FireSpot],
+    time_ms: f64,
+    projection: ProjectionConfig,
+    response: f32,
+    focus: (f32, f32),
+) -> Vec<FireLight> {
+    let box_height = projection.elevation_step.unwrap_or(projection.tile_height);
+    let mut lights: Vec<FireLight> = spots
+        .iter()
+        .map(|spot| {
+            let screen = project_grid_point(
+                GridPoint {
+                    x: spot.x,
+                    y: spot.y,
+                },
+                projection,
+            );
+            let flick = flicker(time_ms, spot_phase(spot));
+            FireLight {
+                x: screen.x as f32,
+                y: (screen.y - (spot.ground + FIRE_LIGHT_HEIGHT) * box_height) as f32,
+                intensity: response * flick,
+                radius: FIRE_RADIUS_TILES * (0.96 + 0.04 * flick),
+            }
+        })
+        .collect();
+    let distance = |light: &FireLight| (light.x - focus.0).hypot(light.y - focus.1);
+    lights.sort_by(|a, b| distance(a).total_cmp(&distance(b)));
+    lights.truncate(MAX_FIRE_LIGHTS);
+    lights
+}
+
+#[cfg(test)]
+#[path = "fire_light.test.rs"]
+mod tests;

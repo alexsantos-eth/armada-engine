@@ -1,0 +1,105 @@
+{
+  "world": "blank",
+  "window": [
+    1200,
+    760
+  ],
+  "zoom": 0.95,
+  "phase": "night",
+  "centre": [
+    16,
+    16
+  ],
+  "player": [
+    16,
+    16
+  ],
+  "edits": [
+    {
+      "place": {
+        "at": [
+          16,
+          16
+        ],
+        "blueprint": "campfire"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          14,
+          16
+        ],
+        "blueprint": "tree_3"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          18,
+          16
+        ],
+        "blueprint": "runestone"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          16,
+          18
+        ],
+        "blueprint": "tree_5"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          14,
+          14
+        ],
+        "blueprint": "beach_rocks"
+      }
+    }
+  ],
+  "steps": [
+    "settle",
+    {
+      "teleport": [
+        16,
+        14
+      ]
+    },
+    {
+      "wait": {
+        "frames": 25
+      }
+    },
+    {
+      "shot": "campfire-night.png"
+    },
+    {
+      "phase": "sunset"
+    },
+    {
+      "wait": {
+        "frames": 150
+      }
+    },
+    {
+      "shot": "campfire-sunset.png"
+    },
+    {
+      "phase": "day"
+    },
+    {
+      "wait": {
+        "frames": 150
+      }
+    },
+    {
+      "shot": "campfire-day.png"
+    }
+  ],
+  "out": "/tmp/shots",
+  "maxFrames": 900
+}

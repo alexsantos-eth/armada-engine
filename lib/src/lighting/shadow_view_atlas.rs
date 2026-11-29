@@ -14,8 +14,18 @@ pub const SLOTS_ACROSS: u32 = 3;
 /// How many chunks the atlas holds at once.
 pub const SLOT_COUNT: usize = (SLOTS_ACROSS * SLOTS_ACROSS) as usize;
 
-/// The atlas's side in texels.
+/// The width of the atlas, and the height of the chunk slots, in texels.
 pub const ATLAS_TEXELS: u32 = SLOT_TEXELS * SLOTS_ACROSS;
+
+/// The side of a fire slot, in texels: the strip under the chunk slots holds the shadows that
+/// fires throw on the entities near them, one square each.
+pub const FIRE_SLOT_TEXELS: u32 = 256;
+
+/// How many fire shadows the strip holds at once.
+pub const FIRE_SLOT_COUNT: usize = (ATLAS_TEXELS / FIRE_SLOT_TEXELS) as usize;
+
+/// The atlas's height in texels: the chunk slots and the strip of fire slots under them.
+pub const ATLAS_HEIGHT: u32 = ATLAS_TEXELS + FIRE_SLOT_TEXELS;
 
 /// Which chunk is in which slot, and which slot to take when they are all busy.
 pub struct SlotMap {
@@ -107,10 +117,18 @@ pub fn square_in_slot(coord: ChunkCoord, x: i32, y: i32) -> Option<(u32, u32)> {
 /// The texture coordinate of a point of a chunk's map, in `[0, 1]` across the whole atlas.
 pub fn atlas_uv(slot: usize, texel: (f64, f64)) -> (f32, f32) {
     let (origin_x, origin_y) = slot_origin(slot);
-    let side = f64::from(ATLAS_TEXELS);
     (
-        ((f64::from(origin_x) + texel.0) / side) as f32,
-        ((f64::from(origin_y) + texel.1) / side) as f32,
+        ((f64::from(origin_x) + texel.0) / f64::from(ATLAS_TEXELS)) as f32,
+        ((f64::from(origin_y) + texel.1) / f64::from(ATLAS_HEIGHT)) as f32,
+    )
+}
+
+/// The texture coordinate of a point of fire slot `slot`, in `[0, 1]` across the whole atlas.
+pub fn fire_uv(slot: usize, texel: (f64, f64)) -> (f32, f32) {
+    let origin = (slot % FIRE_SLOT_COUNT) as f64 * f64::from(FIRE_SLOT_TEXELS);
+    (
+        ((origin + texel.0) / f64::from(ATLAS_TEXELS)) as f32,
+        ((f64::from(ATLAS_TEXELS) + texel.1) / f64::from(ATLAS_HEIGHT)) as f32,
     )
 }
 
@@ -136,7 +154,7 @@ impl ShadowAtlas {
                     mag_filter: FilterMode::Linear,
                     mipmap_filter: miniquad::MipmapFilterMode::None,
                     width: ATLAS_TEXELS,
-                    height: ATLAS_TEXELS,
+                    height: ATLAS_HEIGHT,
                     allocate_mipmaps: false,
                     sample_count: 1,
                 },
@@ -197,6 +215,30 @@ impl ShadowAtlas {
                 copy.width as i32,
                 copy.height as i32,
                 &copy.alpha,
+            );
+        }
+        true
+    }
+
+    /// Writes a `width` by `height` shadow into fire slot `slot`, at its corner; a shadow that
+    /// does not fit the slot is left out.
+    pub fn put_fire(&mut self, slot: usize, width: u32, height: u32, alpha: &[u8]) -> bool {
+        if slot >= FIRE_SLOT_COUNT
+            || width > FIRE_SLOT_TEXELS
+            || height > FIRE_SLOT_TEXELS
+            || alpha.len() != (width * height) as usize
+        {
+            return false;
+        }
+        unsafe {
+            let gl = get_internal_gl();
+            gl.quad_context.texture_update_part(
+                self.texture.raw_miniquad_id(),
+                (slot as u32 * FIRE_SLOT_TEXELS) as i32,
+                ATLAS_TEXELS as i32,
+                width as i32,
+                height as i32,
+                alpha,
             );
         }
         true

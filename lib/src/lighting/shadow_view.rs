@@ -124,6 +124,9 @@ pub struct ShadowScene {
     /// The maps of the shown chunks, on the GPU: the texture the scene's material samples.
     atlas: ShadowAtlas,
     working: Option<Pending>,
+    /// The shadows the fires throw this frame; they are planned each frame and never baked.
+    fire: crate::lighting::fire_shadow::FireShadows,
+    fire_patches: Vec<crate::lighting::fire_shadow::FirePatch>,
     /// Parts of baked maps gone stale (something was taken out of the world), still to patch.
     patches: std::collections::VecDeque<iso::lighting::MapPatch>,
     /// The patch in hand.
@@ -209,12 +212,101 @@ impl ShadowScene {
             ),
             atlas,
             working: None,
+            fire: Default::default(),
+            fire_patches: Vec::new(),
             patches: std::collections::VecDeque::new(),
             patching: None,
             patch_scratch: ShadowMap::new(MapArea::around(0, 0, 0, 0), SHADOW_MAP_PIXELS_PER_TILE),
             tile_width,
             box_height,
             phase_fade: PhaseFade::default(),
+        }
+    }
+
+    /// The volume an entity throws its shadow from, when its artwork has one.
+    pub fn volume_of(&self, entity: &Entity) -> Option<u32> {
+        self.volumes.index_of(entity.texture_source())
+    }
+
+    /// Plans the shadows `fires` throw on `casters` this frame and sends the new ones to the
+    /// strip under the atlas.
+    pub fn plan_fire_shadows(
+        &mut self,
+        casters: &[crate::lighting::fire_shadow::FireCaster],
+        fires: &[crate::lighting::fire_shadow::FireSource],
+    ) {
+        let metrics = BoxMetrics {
+            tile_width: self.tile_width,
+            box_height: self.box_height,
+        };
+        let (patches, writes) = self.fire.plan(casters, fires, &self.volumes, metrics);
+        for write in writes {
+            self.atlas.put_fire(
+                write.slot,
+                write.stamp.width,
+                write.stamp.height,
+                &write.stamp.alpha,
+            );
+        }
+        self.fire_patches = patches;
+    }
+
+    /// Queues this frame's fire shadows over the ground cells they cover, each at its own
+    /// column's level, to be sorted with the baked ones.
+    pub fn collect_fire_shadows(
+        &self,
+        ground_level: impl Fn(i32, i32) -> Option<f64>,
+        projection: ProjectionConfig,
+        out: &mut Vec<SpriteDraw>,
+    ) {
+        use crate::lighting::shadow_view_atlas::fire_uv;
+        let per = f64::from(crate::lighting::fire_shadow::FIRE_STAMP_PIXELS_PER_TILE);
+        let (near, far) = (0.5, per - 0.5);
+        for patch in &self.fire_patches {
+            for ((x, y), square_x, square_y) in patch.cells() {
+                let Some(level) = ground_level(x, y) else {
+                    continue;
+                };
+                let corner = |dx: f64, dy: f64| {
+                    let point = project_block(
+                        GridPoint {
+                            x: f64::from(x) + dx,
+                            y: f64::from(y) + dy,
+                        },
+                        level,
+                        projection,
+                    );
+                    (point.screen_x, point.screen_y)
+                };
+                let texel = |dx: f64, dy: f64| {
+                    fire_uv(
+                        patch.slot,
+                        (f64::from(square_x) + dx, f64::from(square_y) + dy),
+                    )
+                };
+                out.push(SpriteDraw::ground_shadow(
+                    ground_key(
+                        f64::from(x) + 0.5,
+                        f64::from(y) + 0.5,
+                        level,
+                        GROUND_SHADOW_LAYER,
+                        projection.tile_height,
+                    ),
+                    [
+                        corner(0.0, 0.0),
+                        corner(1.0, 0.0),
+                        corner(1.0, 1.0),
+                        corner(0.0, 1.0),
+                    ],
+                    [
+                        texel(near, near),
+                        texel(far, near),
+                        texel(far, far),
+                        texel(near, far),
+                    ],
+                    patch.opacity,
+                ));
+            }
         }
     }
 

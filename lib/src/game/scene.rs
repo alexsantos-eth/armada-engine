@@ -454,9 +454,11 @@ impl Game {
                 .filter_map(|coord| self.manager.terrain_chunk(*coord)),
         );
         self.fire_spots.clear();
+        self.fire_casters.clear();
         self.effect_spots.clear();
         self.market_marks.clear();
         let chunks_drawn = self.collect_world(view, player, &water);
+        self.collect_fire_shadows(view);
         let moved = self.collect_player(view, &water);
         self.collect_npcs(view, &water);
         self.collect_drops(view);
@@ -682,6 +684,17 @@ impl Game {
                             .as_ref()
                             .is_some_and(|merchant| merchant.id == entity.id()),
                     });
+                }
+                if let Some(volume) = self
+                    .shadows
+                    .as_ref()
+                    .and_then(|shadows| shadows.volume_of(entity))
+                {
+                    self.fire_casters
+                        .push(crate::lighting::fire_shadow::FireCaster {
+                            volume,
+                            cell: (entity.x(), entity.y()),
+                        });
                 }
                 if entity.fire() {
                     self.fire_spots.push(FireSpot {
@@ -1357,6 +1370,33 @@ impl Game {
         });
         self.debris
             .collect(projection, &self.atlas, &mut self.draws);
+    }
+
+    /// The shadows the fires in view throw on the entities near them, queued over the ground.
+    fn collect_fire_shadows(&mut self, view: &FrameView) {
+        let Some(shadows) = self.shadows.as_mut() else {
+            return;
+        };
+        let fires: Vec<_> = self
+            .fire_spots
+            .iter()
+            .map(|spot| crate::lighting::fire_shadow::FireSource {
+                x: spot.x,
+                y: spot.y,
+                intensity: self.fire_response
+                    * crate::lighting::fire_light::flicker(
+                        self.wind_ms,
+                        crate::effects::fire::spot_phase(spot),
+                    ),
+            })
+            .collect();
+        shadows.plan_fire_shadows(&self.fire_casters, &fires);
+        let manager = &self.manager;
+        shadows.collect_fire_shadows(
+            |x, y| manager.column_at(x, y).map(|c| f64::from(c.elevation)),
+            view.projection,
+            &mut self.draws,
+        );
     }
 
     /// The flames, sparks and smoke of the fires in view, drawn like the dust: real time, in the

@@ -16,7 +16,7 @@ fn a_slot_holds_a_chunks_map_with_its_margin() {
 /// The atlas has to fit the smallest texture size a desktop or WebGL2 context may offer.
 #[test]
 fn the_atlas_stays_inside_the_smallest_allowed_texture() {
-    const { assert!(ATLAS_TEXELS <= 4096) };
+    const { assert!(ATLAS_HEIGHT <= 4096) };
     assert_eq!(SLOT_COUNT, 9);
 }
 
@@ -188,7 +188,7 @@ fn a_texels_middle_in_the_first_slot_is_its_place_in_the_atlas() {
         "{u}"
     );
     assert!(
-        (v - 0.5 / f32::from(ATLAS_TEXELS as u16)).abs() < 1e-7,
+        (v - 0.5 / f32::from(ATLAS_HEIGHT as u16)).abs() < 1e-7,
         "{v}"
     );
 }
@@ -203,7 +203,7 @@ fn a_later_slots_coordinates_are_offset_by_its_corner() {
         "{u}"
     );
     assert!(
-        (f64::from(v) - (f64::from(SLOT_TEXELS) + 0.5) / side).abs() < 1e-7,
+        (f64::from(v) - (f64::from(SLOT_TEXELS) + 0.5) / f64::from(ATLAS_HEIGHT)).abs() < 1e-7,
         "{v}"
     );
 }
@@ -216,5 +216,17 @@ fn the_far_corner_of_the_last_slot_is_the_far_corner_of_the_atlas() {
     );
 
     assert!((u - 1.0).abs() < 1e-7, "{u}");
-    assert!((v - 1.0).abs() < 1e-7, "{v}");
+    assert!(
+        (f64::from(v) - f64::from(ATLAS_TEXELS) / f64::from(ATLAS_HEIGHT)).abs() < 1e-7,
+        "{v}"
+    );
+}
+
+#[test]
+fn a_fire_slot_lies_in_the_strip_under_the_chunk_slots() {
+    let (u, v) = fire_uv(1, (0.0, 0.0));
+    assert!((f64::from(u) - f64::from(FIRE_SLOT_TEXELS) / f64::from(ATLAS_TEXELS)).abs() < 1e-7);
+    assert!((f64::from(v) - f64::from(ATLAS_TEXELS) / f64::from(ATLAS_HEIGHT)).abs() < 1e-7);
+    let (_, bottom) = fire_uv(0, (0.0, f64::from(FIRE_SLOT_TEXELS)));
+    assert!((bottom - 1.0).abs() < 1e-7, "{bottom}");
 }
