@@ -454,9 +454,9 @@ impl Game {
                 .filter_map(|coord| self.manager.terrain_chunk(*coord)),
         );
         self.fire_spots.clear();
-        self.fire_casters.clear();
         self.effect_spots.clear();
         self.market_marks.clear();
+        self.collect_light_sources(view);
         let chunks_drawn = self.collect_world(view, player, &water);
         self.collect_fire_shadows(view);
         let moved = self.collect_player(view, &water);
@@ -684,17 +684,6 @@ impl Game {
                             .as_ref()
                             .is_some_and(|merchant| merchant.id == entity.id()),
                     });
-                }
-                if let Some(volume) = self
-                    .shadows
-                    .as_ref()
-                    .and_then(|shadows| shadows.volume_of(entity))
-                {
-                    self.fire_casters
-                        .push(crate::lighting::fire_shadow::FireCaster {
-                            volume,
-                            cell: (entity.x(), entity.y()),
-                        });
                 }
                 if entity.fire() {
                     self.fire_spots.push(FireSpot {
@@ -1372,13 +1361,74 @@ impl Game {
             .collect(projection, &self.atlas, &mut self.draws);
     }
 
+    /// The fires that light the view and the entities that can take their shadows, gathered from
+    /// the chunks on show and the ring around them, and kept while they are off screen by as far
+    /// as a fire's light reaches. A fire or a tree that left the screen still lights and shades
+    /// what is on it, so it must not stop counting the frame its sprite does.
+    fn collect_light_sources(&mut self, view: &FrameView) {
+        use crate::lighting::fire_light::near_view;
+        self.lit_fires.clear();
+        self.fire_casters.clear();
+        let mut chunks = view.culled.clone();
+        for coord in &view.culled {
+            for dy in -1..=1 {
+                for dx in -1..=1 {
+                    let around = iso::grid::ChunkCoord {
+                        cx: coord.cx + dx,
+                        cy: coord.cy + dy,
+                    };
+                    if !chunks.contains(&around) {
+                        chunks.push(around);
+                    }
+                }
+            }
+        }
+        let projection = view.projection;
+        let screen = (f64::from(screen_width()), f64::from(screen_height()));
+        let margin = crate::lighting::fire_light::LIGHT_MARGIN_TILES * projection.tile_width;
+        for coord in chunks {
+            let Some(entities) = self.manager.entities_chunk(coord) else {
+                continue;
+            };
+            for entity in entities {
+                let volume = self
+                    .shadows
+                    .as_ref()
+                    .and_then(|shadows| shadows.volume_of(entity));
+                if volume.is_none() && !entity.fire() {
+                    continue;
+                }
+                let (x, y) = (f64::from(entity.x()) + 0.5, f64::from(entity.y()) + 0.5);
+                let elevation = f64::from(entity.elevation());
+                let ground = project_block(GridPoint { x, y }, elevation, projection);
+                if !near_view((ground.screen_x, ground.screen_y), screen, margin) {
+                    continue;
+                }
+                if entity.fire() {
+                    self.lit_fires.push(FireSpot {
+                        x,
+                        y,
+                        ground: elevation,
+                    });
+                }
+                if let Some(volume) = volume {
+                    self.fire_casters
+                        .push(crate::lighting::fire_shadow::FireCaster {
+                            volume,
+                            cell: (entity.x(), entity.y()),
+                        });
+                }
+            }
+        }
+    }
+
     /// The shadows the fires in view throw on the entities near them, queued over the ground.
     fn collect_fire_shadows(&mut self, view: &FrameView) {
         let Some(shadows) = self.shadows.as_mut() else {
             return;
         };
         let fires: Vec<_> = self
-            .fire_spots
+            .lit_fires
             .iter()
             .map(|spot| crate::lighting::fire_shadow::FireSource {
                 x: spot.x,

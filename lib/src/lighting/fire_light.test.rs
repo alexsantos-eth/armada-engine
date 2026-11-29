@@ -56,3 +56,21 @@ fn a_lamp_sits_above_the_coals_and_scales_with_the_response() {
     assert!(f64::from(lit.y) < at.y, "above the ground is up the screen");
     assert!((dim.intensity * 2.0 - lit.intensity).abs() < 1e-5);
 }
+
+#[test]
+fn a_fire_just_off_screen_still_counts_but_a_far_one_does_not() {
+    let screen = (1200.0, 760.0);
+    let margin = LIGHT_MARGIN_TILES * 320.0;
+    assert!(near_view((600.0, 300.0), screen, margin));
+    assert!(near_view((-margin + 1.0, 300.0), screen, margin));
+    assert!(near_view((600.0, screen.1 + margin - 1.0), screen, margin));
+    assert!(!near_view((-margin - 1.0, 300.0), screen, margin));
+    assert!(!near_view((600.0, screen.1 + margin + 1.0), screen, margin));
+}
+
+#[test]
+fn the_margin_reaches_further_than_the_light_does() {
+    // The light reaches `FIRE_RADIUS_TILES` over the ground, at most that many tiles of width
+    // across the screen.
+    const { assert!(LIGHT_MARGIN_TILES > FIRE_RADIUS_TILES as f64) };
+}

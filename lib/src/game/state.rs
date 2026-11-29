@@ -109,6 +109,8 @@ pub(crate) struct Game {
     pub(crate) fire: Fire,
     /// The fires on screen this frame, gathered while the entities are laid out.
     pub(crate) fire_spots: Vec<FireSpot>,
+    /// The fires that light the view, on screen or just off it, for the light and the shadows.
+    pub(crate) lit_fires: Vec<FireSpot>,
     /// The entities in view whose volume a fire can throw a shadow from, gathered with the fires.
     pub(crate) fire_casters: Vec<crate::lighting::fire_shadow::FireCaster>,
     /// How strongly a fire's light reads under the grade on screen: faint by day, full at night.
@@ -571,6 +573,7 @@ impl Game {
             particles: AmbientParticles::new(WORLD_SEED),
             fire: Fire::default(),
             fire_spots: Vec::new(),
+            lit_fires: Vec::new(),
             fire_casters: Vec::new(),
             fire_response: crate::lighting::fire_light::DAY_RESPONSE,
             emitters: Emitters::default(),

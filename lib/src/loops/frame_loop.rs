@@ -127,7 +127,7 @@ pub(crate) async fn run(mut game: Game) {
         game.menu_blur =
             crate::rendering::backdrop::fade(game.menu_blur, game.menu_open(), frame_ms);
         let lamps = crate::lighting::fire_light::fire_lights(
-            &game.fire_spots,
+            &game.lit_fires,
             game.wind_ms,
             view.projection,
             game.fire_response,

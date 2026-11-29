@@ -24,6 +24,19 @@ pub const DAY_RESPONSE: f32 = 0.12;
 /// scales with it, so the glow and the shadows ease together.
 pub const NIGHT_RESPONSE: f32 = 0.68;
 
+/// How far past the screen a fire or a tree still counts for the light, in tiles: a bit more than
+/// the reach of the light on the ground, so one never pops in at the edge.
+pub const LIGHT_MARGIN_TILES: f64 = 5.0;
+
+/// Whether `point` (screen pixels) is within `margin` pixels of a `screen` that starts at the
+/// origin: on it, or close enough to light or shade it.
+pub fn near_view(point: (f64, f64), screen: (f64, f64), margin: f64) -> bool {
+    point.0 >= -margin
+        && point.1 >= -margin
+        && point.0 <= screen.0 + margin
+        && point.1 <= screen.1 + margin
+}
+
 /// One lamp, in the scene target's pixels.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct FireLight {
