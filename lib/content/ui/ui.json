@@ -184,6 +184,55 @@
       "pad": 24,
       "slice": 0
     },
+    "gear": {
+      "file": "ui/gear.png",
+      "width": 160,
+      "height": 160,
+      "pad": 24,
+      "slice": 0
+    },
+    "field": {
+      "file": "ui/field.png",
+      "width": 448,
+      "height": 140,
+      "pad": 24,
+      "slice": 44
+    },
+    "field_focus": {
+      "file": "ui/field_focus.png",
+      "width": 448,
+      "height": 140,
+      "pad": 24,
+      "slice": 44
+    },
+    "switch_off": {
+      "file": "ui/switch_off.png",
+      "width": 176,
+      "height": 116,
+      "pad": 24,
+      "slice": 0
+    },
+    "switch_on": {
+      "file": "ui/switch_on.png",
+      "width": 176,
+      "height": 116,
+      "pad": 24,
+      "slice": 0
+    },
+    "key": {
+      "file": "ui/key.png",
+      "width": 144,
+      "height": 136,
+      "pad": 24,
+      "slice": 28
+    },
+    "key_accent": {
+      "file": "ui/key_accent.png",
+      "width": 144,
+      "height": 136,
+      "pad": 24,
+      "slice": 28
+    },
     "badge": {
       "file": "ui/badge.png",
       "width": 100,

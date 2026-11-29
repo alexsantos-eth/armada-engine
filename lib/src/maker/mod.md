@@ -1,113 +1,58 @@
 # Maker (cliente)
 
-Este dominio de cliente es la **superficie del editor de mundo**: el panel que se pinta a la derecha, la casilla resaltada bajo el puntero y la sesión que convierte puntero, teclas y clics en una regla de `iso::maker`. Ninguna decisión de edición vive aquí; todas están en el dominio `maker` del crate `iso`, probadas sin ventana.
+Este dominio de cliente es la **superficie del editor de mundo**: los menús que se pintan sobre la escena, la casilla resaltada bajo el puntero y la sesión que convierte puntero, teclas y pulsaciones en una regla de `iso::maker`. Ninguna decisión de edición vive aquí; todas están en el dominio `maker` del crate `iso`, probadas sin ventana.
 
-Solo existe en la ruta `/maker` (web) o con el argumento `--maker` (nativo): `gui::Route` lo decide una vez por proceso y `game::state` crea la sesión únicamente en ese caso. El resto del frame es el de siempre — el jugador camina, el reloj avanza y las sombras se hornean —, con una diferencia: en el editor **no hay streaming ni guardado**, así que el único chunk cargado es el que se edita (`MAKER_CHUNK`).
+Solo existe en la ruta `/maker` (web) o con el argumento `--maker` (nativo): `gui::Route` lo decide una vez por proceso y `game::state` crea la sesión únicamente en ese caso (o cuando una escena trae la cabecera `maker`, para mirar los menús sin nadie delante). El resto del frame es el de siempre — el jugador camina, el reloj avanza y las sombras se hornean —, con una diferencia: en el editor **no hay streaming ni guardado**, así que el único chunk cargado es el que se edita (`MAKER_CHUNK`).
+
+**Toda la interfaz arranca oculta.** Al abrir `/maker` solo se ve el engranaje, arriba a la derecha; no hay HUD, ni panel de datos, ni herramienta en la mano. Pulsar el engranaje (o `Esc`) abre el panel:
+
+- **Herramientas**: las siete herramientas y deshacer, y debajo las elecciones de la que está en mano (superficie, zona de tinte, variante de hierba). Con **Poner**, la fila de la entidad y `Elegir` abren el **selector**.
+- **Selector de entidades**: campo de búsqueda, categorías, una cuadrícula paginada de fichas con la **vista previa del sprite**, y la entidad en mano con su tamaño. Se busca por nombre o por categoría (`casas`, `tree 2`). En táctil, pulsar el campo saca un **teclado en pantalla** (en escritorio escribe el teclado de verdad); elegir una entidad cierra la hoja para dejar ver el mundo.
+- **Ajustes**: agrupa lo que ya existía suelto — luz del día (Auto/Alba/Día/Tarde/Noche), terreno visible (`T`), jetpack (`J`) y panel de datos (`H`) — y, en táctil, «Pintar con el dedo» (con él activo el dedo pinta; sin él, camina con el stick).
+
+En cuanto se toma una herramienta, el editor muestra una **barra rápida** junto al engranaje con la herramienta (o la entidad, con su vista previa), `Deshacer` y, con Poner, `Girar`: lo mínimo para trabajar con el panel cerrado.
+
+**Responsive** (`menu::panel_rect`): una ventana ancha y apaisada acopla el panel a la derecha (340–460 px, alto completo); una vertical, o un móvil, lo levanta como hoja desde abajo y se encoge a su contenido para dejar ver el mundo. Con menos de 560 px de alto el selector se compacta (la categoría pasa a una ficha junto al campo y se quita el detalle). Los objetivos táctiles son de 48 px (40 con poca altura). Se pagina en vez de desplazar, para manejarlo con un pulgar. Los tests recorren cinco tamaños de ventana (móvil vertical y horizontal, tableta, portátil) comprobando que todo cabe, no se solapa y es pulsable.
 
 El reparto es deliberado:
 
-- `panel.rs` calcula el **diseño** del panel como función pura del pincel y del contenido (`panel_buttons`), de modo que el frame puede consultar qué se pulsó antes de pintarlo y pintarlo después con los mismos botones. Solo `draw_panel` toca Macroquad.
-- `session.rs` guarda el pincel, el historial y la casilla bajo el puntero. Un clic sobre el panel nunca llega al mundo; un arrastre aplica un trazo por casilla. Devuelve el chunk cuyo horneado de luz hay que repetir cuando el trazo cambió terreno o entidades.
+- `menu.rs` es **puro**: el estado (`Menu`), la disposición (`lay_out` devuelve `Widget`s con su rectángulo, aspecto y acción) y el acierto de las pulsaciones (`widget_at`, `covers`, `blocked`). De modo que el frame puede consultar qué se pulsó antes de pintar y pintar después con los mismos widgets. El dibujo está en `ui::menu_draw` y usa solo piezas del kit de UI (`lib/web/ui`).
+- `session.rs` guarda el pincel, el historial, el menú y la casilla bajo el puntero. Un clic o toque sobre un widget nunca llega al mundo; un arrastre aplica un trazo por casilla, y solo con una herramienta tomada. Devuelve un `MakerOutcome`: el chunk cuyo horneado de luz hay que repetir y los ajustes que el menú cambió (el juego es el dueño de la luz, el jetpack, el terreno y el panel de datos).
+- Mientras el campo de búsqueda escribe, ninguna otra tecla actúa (ni mueve al jugador).
 
 Las elecciones que ofrece el panel (zonas de tinte, variantes de hierba) se leen de `TerrainLook` en el centro del chunk editado, así que son las paletas con las que ese chunk se pinta de verdad.
 
-Un clic sobre el panel nunca llega al mundo, y mientras el puntero está sobre el panel no se pinta nada detrás, por mucho que se mantenga pulsado el botón (`panel_contains`).
-
-Lo que no se puede probar sin ventana —leer el puntero y el teclado, pintar— es una pasada fina sobre reglas ya probadas (`session.test.rs` fija el mapeo de teclas, los ciclos de elección, los avisos y el subtítulo; `panel.test.rs` fija el diseño y el acierto de los clics). La comprobación visual es manual: `scripts/run-native.sh run --locked -- --maker`.
+La comprobación visual es `scenes/pr-maker-*.json` (la cabecera `maker` de la escena, ver `docs/TESTBED.md`) o a mano: `scripts/run-native.sh run --locked -- --maker`.
 
 ## Catálogo de API pública
 
-Este catálogo documenta las funciones, métodos y constantes exportados por este dominio. Incluye la firma y un enlace a la implementación; los helpers privados se mantienen junto a su código porque no forman parte del contrato estable.
-
 ### `mod.rs`
 
-#### Reexportaciones
+- Reexporta `MakerSession`, `MakerFrame`, `Change` y `Settings`.
 
-- [`MakerSession`](session.rs#L101) — La sesión de edición sobre un chunk.
-  - Firma: `pub(crate) use session::{MakerFrame, MakerSession};`
-- [`MakerFrame`](session.rs#L94) — Lo que un frame de edición necesita del juego: mundo, vestido y proyección.
-  - Firma: `pub(crate) use session::{MakerFrame, MakerSession};`
+### `menu.rs`
+
+- [`Menu`](menu.rs) — Lo que recuerda el menú: abierto, pestaña, vista, búsqueda, si escribe, categoría y página.
+- [`Tab`](menu.rs), [`View`](menu.rs) — Las dos pestañas (Herramientas, Ajustes) y lo que muestra el panel bajo ellas (la pestaña o el selector).
+- [`Action`](menu.rs) — Lo que pide una pulsación: abrir, cerrar, herramienta, elección, categoría, página, girar, deshacer, teclas y ajustes.
+- [`Widget`](menu.rs), [`Look`](menu.rs) — Una pieza del menú (rectángulo, aspecto, texto, acción, si está activa, sprite de vista previa) y cómo se pinta.
+- [`Settings`](menu.rs), [`Counts`](menu.rs), [`Content`](menu.rs) — Los ajustes que muestra, cuántas elecciones ofrece el mundo y todo lo que lee la disposición además del menú.
+- [`lay_out`](menu.rs) — Dispone el menú para una ventana: solo el engranaje (y la barra rápida) cerrado; el panel con su pestaña o el selector abierto.
+- [`panel_rect`](menu.rs), [`gear_rect`](menu.rs) — Dónde va el panel (acoplado a la derecha o como hoja) y el engranaje (esquina superior derecha).
+- [`widget_at`](menu.rs), [`covers`](menu.rs), [`blocked`](menu.rs) — El widget bajo un punto, si el puntero está sobre algo del menú y los rectángulos que un toque no puede convertir en caminar.
+- [`tool_label`](menu.rs), [`surface_label`](menu.rs) — Los nombres en español de las herramientas y las superficies.
 
 ### `session.rs`
 
-#### Tipos y constantes
-
-- [`MakerFrame`](session.rs#L94) — Los préstamos de un frame de edición: `ChunkManager`, `TerrainLook` y la proyección de la vista.
-  - Declaración: `pub(crate) struct MakerFrame<'a> { pub(crate) manager: &'a mut ChunkManager, pub(crate) look: &'a mut TerrainLook, pub(crate) projection: ProjectionConfig }`
-- [`MakerSession`](session.rs#L101) — El chunk editado, el pincel, el historial, los botones del panel y la casilla bajo el puntero.
-  - Declaración: `pub(crate) struct MakerSession { pub(crate) chunk: ChunkCoord, brush: MakerBrush, history: iso::maker::History, buttons: Vec<PanelButton>, hovered: Option<WorldCoord>, painted: Option<WorldCoord>, note: &'static str }`
-
-#### Funciones y métodos
-
-- [`new`](session.rs#L115) — Una sesión con el pincel por defecto sobre un chunk.
-  - Firma: `pub(crate) fn new(chunk: ChunkCoord) -> Self {`
-- [`update`](session.rs#L141) — Dispone el panel, lee teclado y puntero y aplica como máximo un trazo; devuelve el chunk que hay que volver a hornear.
-  - Firma: `pub(crate) fn update(&mut self, frame: MakerFrame<'_>) -> Option<ChunkCoord> {`
-- [`draw`](session.rs#L269) — Pinta la casilla bajo el puntero y el panel sobre la escena ya compuesta.
-  - Firma: `pub(crate) fn draw(&self, manager: &ChunkManager, projection: ProjectionConfig) {`
-
-### `panel.rs`
-
-#### Tipos y constantes
-
-- [`PANEL_WIDTH`](panel.rs#L12) — Ancho del panel en píxeles de pantalla.
-  - Firma: `pub(crate) const PANEL_WIDTH: f32 = 236.0;`
-- [`MakerAction`](panel.rs#L24) — Lo que pide un clic en el panel: herramienta, material, zona de tinte, variante, blueprint, giro o deshacer.
-  - Declaración: `pub(crate) enum MakerAction { Tool(MakerTool), Surface(TerrainMaterial), Tint(usize), Top(Option<usize>), Blueprint(usize), Turn, Undo }`
-- [`PanelButton`](panel.rs#L43) — Un botón del panel: su rectángulo, su texto, su acción y si es la elección en la mano.
-  - Declaración: `pub(crate) struct PanelButton { pub(crate) x: f32, pub(crate) y: f32, pub(crate) width: f32, pub(crate) height: f32, pub(crate) label: String, pub(crate) action: MakerAction, pub(crate) active: bool }`
-- [`PanelCounts`](panel.rs#L56) — Cuántas elecciones ofrece el mundo ahora mismo: zonas de la paleta y variantes de hierba.
-  - Declaración: `pub(crate) struct PanelCounts { pub(crate) tints: usize, pub(crate) tops: usize }`
-
-#### Funciones y métodos
-
-- [`tool_label`](panel.rs#L64) — El nombre corto de una herramienta en el panel.
-  - Firma: `pub(crate) fn tool_label(tool: MakerTool) -> &'static str {`
-- [`surface_label`](panel.rs#L77) — El nombre corto de un material en el panel.
-  - Firma: `pub(crate) fn surface_label(material: TerrainMaterial) -> &'static str {`
-- [`panel_buttons`](panel.rs#L146) — El diseño completo: las herramientas, los dos comandos y las elecciones de la herramienta en la mano, en el orden en que se dibujan.
-  - Firma: `pub(crate) fn panel_buttons( brush: &MakerBrush, catalog: &EntityCatalog, counts: PanelCounts, width: f32, ) -> Vec<PanelButton> {`
-- [`panel_contains`](panel.rs#L263) — Si el puntero está sobre el panel, botón o fondo: aquello a través de lo cual no se puede pintar el mundo, por mucho que se mantenga pulsado.
-  - Firma: `pub(crate) fn panel_contains(buttons: &[PanelButton], x: f32, y: f32, width: f32) -> bool {`
-- [`button_at`](panel.rs#L269) — El botón bajo un punto de pantalla, si el puntero está sobre alguno.
-  - Firma: `pub(crate) fn button_at(buttons: &[PanelButton], x: f32, y: f32) -> Option<&PanelButton> {`
-- [`draw_panel`](panel.rs#L278) — Pinta el fondo, el título, el pincel en la mano, los botones, el último aviso y la línea de controles.
-  - Firma: `pub(crate) fn draw_panel(buttons: &[PanelButton], title: &str, note: &str, help: &str, width: f32) {`
+- [`MakerSession`](session.rs) — El chunk editado, el pincel, el historial, el menú y la casilla bajo el puntero.
+  - `update(frame, frame_ms) -> MakerOutcome`: dispone el menú, lee teclado y puntero y aplica como máximo un trazo.
+  - `draw(manager, projection, skin, atlas)`: pinta la casilla resaltada, el menú y el aviso.
+  - `typing()`, `touch_blocks(touch)`, `opened_by(escena, catálogo)`: si el campo tiene el teclado, qué rectángulos reserva el menú a los dedos y el arranque desde una escena.
+- [`MakerFrame`](session.rs) — Los préstamos de un frame: `ChunkManager`, `TerrainLook`, proyección, ajustes del juego y si hay controles táctiles.
+- [`MakerOutcome`](session.rs), [`Change`](session.rs) — Lo que el frame pide al juego: volver a hornear un chunk y los ajustes que se cambiaron.
 
 ## Detalles de implementación
 
 ### `session.rs`
 
-#### Funciones internas
-
-- [`HISTORY_STEPS`](session.rs#L26) — Cuántos trazos se pueden deshacer (40).
-  - Firma: `const HISTORY_STEPS: usize = 40;`
-- [`tool_for_key`](session.rs#L29) — Qué herramienta toma una tecla pulsada: las teclas 1 a 7, en el orden del panel. Se prueba en `session.test.rs`.
-  - Firma: `fn tool_for_key(pressed: impl Fn(KeyCode) -> bool) -> Option<MakerTool> {`
-- [`cycled`](session.rs#L44) — La siguiente de `len` elecciones, dando la vuelta; la misma si no hay ninguna.
-  - Firma: `fn cycled(current: usize, len: usize, forward: bool) -> usize {`
-- [`cycled_top`](session.rs#L57) — La siguiente variante de hierba, con el bloque plano como una elección más.
-  - Firma: `fn cycled_top(current: Option<usize>, tops: usize, forward: bool) -> Option<usize> {`
-- [`note_for`](session.rs#L67) — Qué decirle al editor tras un trazo: nada, salvo que se haya rechazado una colocación.
-  - Firma: `fn note_for(stroke: MakerStroke, tool: MakerTool) -> &'static str {`
-- [`brush_title`](session.rs#L75) — El pincel en la mano, escrito para el subtítulo del panel.
-  - Firma: `fn brush_title(brush: &MakerBrush, catalog: &EntityCatalog) -> String {`
-- [`centre`](session.rs#L129) — La casilla central del chunk editado, de donde el panel lee cuántas elecciones hay.
-  - Firma: `fn centre(&self) -> WorldCoord {`
-- [`take`](session.rs#L234) — Aplica un clic del panel sobre el pincel, o deshace.
-  - Firma: `fn take( &mut self, action: MakerAction, manager: &mut ChunkManager, look: &mut TerrainLook, ) -> Option<ChunkCoord> {`
-- [`undo`](session.rs#L259) — Deshace el último trazo e indica si hay que volver a hornear la luz.
-  - Firma: `fn undo(&mut self, manager: &mut ChunkManager, look: &mut TerrainLook) -> Option<ChunkCoord> {`
-- [`help_line`](session.rs#L312) — La línea de controles que el panel pinta en el borde inferior.
-  - Firma: `fn help_line() -> &'static str {`
-
-### `panel.rs`
-
-#### Funciones internas
-
-- [`Rows`](panel.rs#L89) — El cursor de diseño: coloca botones en filas de un número fijo de columnas dentro del panel.
-  - Declaración: `struct Rows { left: f32, y: f32, column: usize, columns: usize }`
-- [`panel_rect`](panel.rs#L247) — El rectángulo que cubre el panel en pantalla: su fondo, que llega más allá de sus botones.
-  - Firma: `fn panel_rect(buttons: &[PanelButton], width: f32) -> (f32, f32, f32, f32) {`
-- [`short`](panel.rs#L136) — Un nombre recortado a lo que cabe en un botón.
-  - Firma: `fn short(label: &str) -> String {`
+- `tool_for_key` (teclas 1–7), `cycled`, `cycled_top`, `note_for` (el aviso «No cabe ahí» de un trazo rechazado), `HISTORY_STEPS` (40) y `NOTE_MS`.

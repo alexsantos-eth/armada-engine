@@ -84,6 +84,8 @@ pub(crate) struct TouchControls {
     jump_touch: Option<u64>,
     /// The inventory button's rect: touches inside it neither jump nor place the stick.
     jump_block: Option<Rect>,
+    /// Rectangles of other menus on screen: touches inside neither jump nor place the stick.
+    ui_blocks: Vec<Rect>,
 }
 
 const STICK_FILL: Color = Color::from_rgba(255, 255, 255, 28);
@@ -102,6 +104,7 @@ impl TouchControls {
             gathering: false,
             jump_touch: None,
             jump_block: None,
+            ui_blocks: Vec::new(),
         }
     }
 
@@ -117,10 +120,17 @@ impl TouchControls {
         self.jump_block = rect;
     }
 
-    /// Whether `touch` lands on the inventory button's rect.
+    /// The rectangles of the menus drawn over the game (the editor's): touches inside them
+    /// belong to the menu, never to the stick.
+    pub(crate) fn set_ui_blocks(&mut self, blocks: Vec<Rect>) {
+        self.ui_blocks = blocks;
+    }
+
+    /// Whether `touch` lands on the inventory button's rect or on a menu.
     fn jump_blocked(&self, touch: &RawTouch) -> bool {
-        self.jump_block
-            .is_some_and(|rect| rect.contains(Vec2::new(touch.x, touch.y)))
+        let at = Vec2::new(touch.x, touch.y);
+        self.jump_block.is_some_and(|rect| rect.contains(at))
+            || self.ui_blocks.iter().any(|rect| rect.contains(at))
     }
 
     /// Advances the controls with this frame's touches at `now_ms` and returns what they ask for.

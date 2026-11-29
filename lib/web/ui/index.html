@@ -195,6 +195,19 @@
           <h3>Joystick táctil · <code>.ac-stick</code></h3>
           <p>Base flotante con su mando (<code>__knob</code>, rojo con <code>.is-running</code>). Solo en táctil; el juego lo dibuja desde las piezas <code>stick_*</code>.</p>
         </div>
+        <div class="specimen">
+          <div class="show" style="gap: 14px; align-items: center; flex-wrap: wrap">
+            <div class="ac-gear"><svg class="ac-gear__icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.4" /><circle cx="12" cy="12" r="7" /><path d="M12 2.6v2.8M12 18.6v2.8M2.6 12h2.8M18.6 12h2.8M5.4 5.4l2 2M16.6 16.6l2 2M5.4 18.6l2-2M16.6 7.4l2-2" /></svg></div>
+            <div class="ac-field" style="width: 170px; height: 44px"></div>
+            <div class="ac-field is-focus" style="width: 170px; height: 44px"></div>
+            <div class="ac-switch"><span class="ac-switch__knob"></span></div>
+            <div class="ac-switch is-on"><span class="ac-switch__knob"></span></div>
+            <div class="ac-key" style="width: 44px; height: 42px">Q</div>
+            <div class="ac-key is-accent" style="width: 84px; height: 42px">Listo</div>
+          </div>
+          <h3>Menús del editor · <code>.ac-gear</code>, <code>.ac-field</code>, <code>.ac-switch</code>, <code>.ac-key</code></h3>
+          <p>El engranaje redondo abre el menú del editor. El campo de búsqueda es una fila crema que pasa a azul con <code>.is-focus</code> mientras recibe teclas; el interruptor (<code>.is-on</code> lo pone verde) es el de las opciones; la tecla (<code>.is-accent</code> la pone de oro) es la del teclado en pantalla de los móviles.</p>
+        </div>
         <div class="specimen ac-card ac-hand ac-paper">
           <h3>Tarjeta · <code style="color: var(--ac-red)">.ac-card</code></h3>
           <p style="color: inherit">Bloque de texto sobre papel. Para menús, diálogos y tooltips largos.</p>

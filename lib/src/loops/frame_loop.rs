@@ -66,7 +66,6 @@ fn frame_sample(
 /// Runs the game until the player quits.
 pub(crate) async fn run(mut game: Game) {
     let route = crate::gui::current();
-    let mut show_overlay = route.shows_overlay();
     let scripted = game.script.is_some();
     let initial_phase = game
         .shadows
@@ -208,8 +207,7 @@ pub(crate) async fn run(mut game: Game) {
                 game.gain_note.as_ref().map(|(text, _)| text.as_str()),
             );
         }
-        crate::testbed::write_shots(&mut game, &view.shots);
-        if show_overlay {
+        if game.show_overlay {
             draw_rectangle_lines(16.0, 16.0, width - 32.0, height - 32.0, 2.0, SKYBLUE);
         }
         let after_draw = get_time();
@@ -228,14 +226,15 @@ pub(crate) async fn run(mut game: Game) {
             stats.chunks_drawn,
             game.manager.discovered_count(),
         ));
+        let typing = game.maker.as_ref().is_some_and(|session| session.typing());
         if route.toggles_overlay() && is_key_pressed(KeyCode::H) {
-            show_overlay = !show_overlay;
+            game.show_overlay = !game.show_overlay;
         }
-        if is_key_pressed(KeyCode::P) {
+        if is_key_pressed(KeyCode::P) && !typing {
             info!("{}", game.perf.summary());
         }
 
-        if show_overlay {
+        if game.show_overlay {
             let elevation = game.player.elevation.floor() as i32;
             let chunks_alive = game.manager.discovered_count();
             push_hud_update(
@@ -276,9 +275,15 @@ pub(crate) async fn run(mut game: Game) {
         }
 
         if let Some(session) = game.maker.take() {
-            session.draw(&game.manager, view.projection);
+            session.draw(
+                &game.manager,
+                view.projection,
+                game.clay_skin.as_ref(),
+                &game.atlas,
+            );
             game.maker = Some(session);
         }
+        crate::testbed::write_shots(&mut game, &view.shots);
 
         if game.touch.visible() && !game.menu_open() {
             match game.clay_skin.as_ref() {
