@@ -226,7 +226,7 @@ impl Game {
             .collect();
         sheet_paths.sort();
         sheet_paths.dedup();
-        let sheets_loaded = futures::future::join_all(sheet_paths.iter().map(|path| {
+        let sheets_loaded = crate::ui::join_in_groups(sheet_paths.iter().map(|path| {
             let path = path.clone();
             let full_path = client_path(&path);
             async move { (path, load_texture(&full_path).await) }

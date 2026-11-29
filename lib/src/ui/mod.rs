@@ -23,6 +23,6 @@ pub(crate) use layout::HudLayout;
 pub(crate) use menu_draw::draw_maker_menu;
 pub(crate) use pack::{PackLayout, PackTab};
 pub(crate) use shop::{draw_market_marks, draw_shop, draw_wallet};
-pub(crate) use skin::ClaySkin;
+pub(crate) use skin::{ClaySkin, join_in_groups};
 pub(crate) use toast::{Toast, ToastIcon, Toasts};
 pub(crate) use toast_draw::draw_toasts;

@@ -42,6 +42,23 @@ pub(crate) const REQUIRED_PIECES: &[&str] = &[
     "key_accent",
 ];
 
+/// Waits for all of `futures`, at most `JOIN_GROUP` at a time. `futures::future::join_all` swaps
+/// to a waker-driven set above thirty futures, and Macroquad's executor panics if anything wakes
+/// it: with thirty-one pieces in the kit the page died on load. Grouping keeps the loads parallel
+/// and under that line.
+pub(crate) async fn join_in_groups<F: std::future::Future>(
+    futures: impl Iterator<Item = F>,
+) -> Vec<F::Output> {
+    const JOIN_GROUP: usize = 24;
+    let mut pending: Vec<F> = futures.collect();
+    let mut done = Vec::with_capacity(pending.len());
+    while !pending.is_empty() {
+        let group: Vec<F> = pending.drain(..JOIN_GROUP.min(pending.len())).collect();
+        done.extend(futures::future::join_all(group).await);
+    }
+    done
+}
+
 /// Where the manifest lives under `content/`.
 pub(crate) const MANIFEST_PATH: &str = "content/ui/ui.json";
 
@@ -160,12 +177,11 @@ impl ClaySkin {
             }
         };
         let palette = manifest.palette()?;
-        let pieces_loaded =
-            futures::future::join_all(manifest.pieces.iter().map(|(name, piece)| async {
-                let path = path_of(&format!("content/{}", piece.file));
-                (name.clone(), load_texture(&path).await)
-            }))
-            .await;
+        let pieces_loaded = join_in_groups(manifest.pieces.iter().map(|(name, piece)| async {
+            let path = path_of(&format!("content/{}", piece.file));
+            (name.clone(), load_texture(&path).await)
+        }))
+        .await;
         let mut pieces = HashMap::new();
         for (name, loaded) in pieces_loaded {
             match loaded {
@@ -180,7 +196,7 @@ impl ClaySkin {
             }
         }
         let item_ids: Vec<String> = item_ids.collect();
-        let items_loaded = futures::future::join_all(item_ids.into_iter().map(|id| {
+        let items_loaded = join_in_groups(item_ids.into_iter().map(|id| {
             let path = path_of(&format!("content/{}/{id}.png", manifest.items));
             async move { (id, load_texture(&path).await) }
         }))
