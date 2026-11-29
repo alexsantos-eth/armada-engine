@@ -74,6 +74,12 @@ fn note_for(stroke: MakerStroke, tool: MakerTool) -> &'static str {
     }
 }
 
+/// Whether any of the presses of this frame lands on a piece of the menu, laid out as it was
+/// when the press happened (before the press changed it).
+fn press_lands_on_menu(widgets: &[crate::maker::menu::Widget], taps: &[(f32, f32)]) -> bool {
+    taps.iter().any(|(x, y)| covers(widgets, *x, *y))
+}
+
 /// How long a note stays up, in milliseconds.
 const NOTE_MS: f64 = 2200.0;
 
@@ -119,6 +125,9 @@ pub(crate) struct MakerSession {
     /// Whether a finger paints the world on a touch screen instead of walking.
     finger_paints: bool,
     hovered: Option<WorldCoord>,
+    /// Whether the press in progress began on the menu. It never turns into a stroke, even when
+    /// the press closes the menu and leaves the world under the finger.
+    pressed_menu: bool,
     /// The cell this drag has already painted, so holding the button does not stack strokes.
     painted: Option<WorldCoord>,
     note: &'static str,
@@ -140,6 +149,7 @@ impl MakerSession {
             armed: false,
             finger_paints: true,
             hovered: None,
+            pressed_menu: false,
             painted: None,
             note: "",
             note_left: 0.0,
@@ -283,7 +293,11 @@ impl MakerSession {
             self.read_keys(&frame, counts, &mut outcome);
         }
 
-        for (x, y) in crate::game::shop::pointer_taps() {
+        let taps = crate::game::shop::pointer_taps();
+        if press_lands_on_menu(&self.laid.widgets, &taps) {
+            self.pressed_menu = true;
+        }
+        for (x, y) in taps {
             let Some(action) = widget_at(&self.laid.widgets, x, y).map(|widget| widget.action)
             else {
                 if self.menu.typing {
@@ -331,9 +345,10 @@ impl MakerSession {
 
         if !is_mouse_button_down(MouseButton::Left) {
             self.painted = None;
+            self.pressed_menu = false;
             return outcome;
         }
-        if !self.armed {
+        if !self.armed || self.pressed_menu {
             return outcome;
         }
         let Some(cell) = self.hovered else {
