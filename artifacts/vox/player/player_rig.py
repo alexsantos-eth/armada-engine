@@ -18,7 +18,7 @@
 # lays the cells out with Pillow); first refresh the poses if a generator changed:
 #
 #   python3 player_rig_poses.py
-#   python3 player_rig.py [sheet ...]          -> ../../../lib/painted/player-16_<sheet>.png
+#   python3 player_rig.py [sheet ...]          -> lib/assets/player-16/<sheet>.png
 #   python3 player_rig.py --cell walk 12 3 out.png
 import math
 import json
@@ -37,7 +37,6 @@ except ImportError:      # plain Python: the driver, which runs Blender and lays
 HERE = os.path.dirname(os.path.abspath(__file__))
 RIG = os.path.join(HERE, "player_rig")
 SHEETS = os.path.join(HERE, "..", "..", "..", "lib", "assets", "player-16")
-OUT = os.path.join(HERE, "..", "..", "..", "lib", "painted")
 POSES = os.path.join(RIG, "poses.json")    # made by player_rig_poses.py (plain Python)
 
 CX, CY = 512, 256       # the tile's centre on the template canvas (iso_lib.py)
@@ -333,7 +332,6 @@ def drive(argv):
         Image.open(path).resize(size, Image.LANCZOS).save(path)
         return
     names = argv or ["idle", "walk", "jump", "climb", "flip", "swim", "gather"]
-    os.makedirs(OUT, exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
         run_blender([tmp] + names)
         for name in names:
@@ -344,7 +342,7 @@ def drive(argv):
                 for column in range(frames):
                     image = Image.open(os.path.join(tmp, name, "%d-%d.png" % (row, column)))
                     sheet.paste(image.resize((w, h), Image.LANCZOS), (column * w, row * h))
-            path = os.path.join(OUT, "player-16_%s.png" % name)
+            path = os.path.join(SHEETS, "%s.png" % name)
             sheet.save(path, optimize=True)
             print("ok", os.path.relpath(path, HERE), sheet.size, "%d cells of %dx%d" % (frames * rows, w, h))
 

@@ -238,7 +238,7 @@ scripts/build-atlas.sh
 
 1. `scripts/rasterize.py` reescala cada PNG a 320 px por tile y corta las hojas del jugador
    celda a celda; las pre-renderizadas con `artifacts/vox/player/player_render.py` o
-   `artifacts/vox/player/player_model.py` viven en `lib/painted/`.
+   `artifacts/vox/player/player_model.py` viven junto a su rejilla, en `lib/assets/player-16/<hoja>.png` (con `<hoja>.normal.png`).
 2. `pack_atlas` recorta cada sprite a su tinta, los coloca en estanterías en
    `content/images/atlas.png` (4096 px de ancho) y escribe
    `content/json/assets.manifest.json` con el frame y el `InkBox` de cada uno. La huella
@@ -274,7 +274,7 @@ Las hojas del jugador son render 3D del modelo, no dibujo ni voxel:
   (cuerpo, cabeza, dos brazos, dos piernas).
 - `artifacts/vox/player/player_model.py` lo dibuja con Blender, hueso a hueso en su sitio:
   compone el render de cada celda de cada hoja (walk, idle, jump, climb, flip, swim, jetpack) en
-  `lib/painted/player-16_<hoja>.png`, posiciones exactas de la rejilla.
+  `lib/assets/player-16/<hoja>.png`, posiciones exactas de la rejilla.
 - Los generadores de poses (`player_walk.py`, `player_idle.py`, …) y `monkey.py` siguen en uso
   como librería de poses y geometría: `player_model.py` y `player_render.py` los importan.
 - `scripts/rasterize.py` corta las celdas de cada hoja en `sheets/player-16_<hoja>/<fila>-<col>.png`
@@ -289,10 +289,10 @@ El cangrejo también va en hojas, pero por la ruta voxel: `artifacts/vox/crab/cr
 con cajas del kit (`vox_prefabs.box`, paleta del kit, sin suelo propio), escribe cada pose como
 `.vox` en `lib/assets/crab/states/` y, con `--render` (Blender o el módulo `bpy`), renderiza
 cada pose en las 16 direcciones con el acabado clay de `vox_render.py`, girando el modelo sobre
-su pie con el sol fijo. Salen `lib/painted/crab_{idle,walk}.png` y sus rejillas
+su pie con el sol fijo. Salen `lib/assets/crab/{idle,walk}.png` y sus rejillas
 `lib/assets/crab/{idle,walk}.json`: `idle` (8 poses, pinzas y respiración) y `walk` (columna 0
 de pie y dos zancadas de 4 poses: el cangrejo corretea de lado). `rasterize.py` corta cualquier
-`painted/<carpeta>_<hoja>.png` que tenga su `.json`, y `pack_atlas` da a cada hoja su textura
+`<tipo>/<hoja>.png` que tenga su `<hoja>.json` al lado, y `pack_atlas` da a cada hoja su textura
 (`content/images/crab_<hoja>.png`). Se dibuja a la escala de su hoja (no a `PLAYER_SCALE`).
 Tarda ~2 min en 4 núcleos.
 
@@ -302,7 +302,7 @@ El conejo sigue la ruta del cangrejo: `artifacts/vox/rabbit/rabbit.py` lo arma c
 (pelaje `FUR`, vientre blanco, orejas rosadas), escribe cada pose como `.vox` en
 `lib/assets/rabbit/states/` y, con `--render`, renderiza las 16 direcciones con el acabado clay.
 `--preview` renderiza solo una dirección de cada pose en `lib/target/rabbit-preview.png` para juzgar
-el modelo en segundos. Salen `lib/painted/rabbit_{idle,walk,jump}.png` y sus rejillas
+el modelo en segundos. Salen `lib/assets/rabbit/{idle,walk,jump}.png` y sus rejillas
 `lib/assets/rabbit/*.json`: `idle` (8 poses, sentado: nariz, orejas, flancos), `walk` (columna 0 sentado y
 dos saltitos de 4 poses) y `jump` (las cinco fases del salto grande, en el orden del jugador:
 takeoff, rise, apex, fall, landing). A diferencia del cangrejo mira hacia donde va. Tarda ~2 min.
@@ -313,8 +313,8 @@ Las gallinas se dibujan con el renderer de arcilla del jugador (`artifacts/vox/p
 cajas redondeadas fundidas en una sola masa suave), no con el flujo de Blender: `artifacts/vox/chicken/chicken_render.py`
 sustituye las piezas del mono (cuerpo ovoide, cabeza, pico, cresta, papada, alas pegadas, cola, patas amarillas)
 y usa las rejillas del jugador, así que sus sidecars son los de `idle` y `walk` del jugador. Salen
-`lib/painted/chicken_{idle,walk}.png` (blanca, `NpcKind::Chicken`) y, con `--colour brown`,
-`lib/painted/hen_{idle,walk}.png` (marrón, `NpcKind::Hen`), más `lib/assets/{chicken,hen}/*.json`. En `idle` la
+`lib/assets/chicken/{idle,walk}.png` (blanca, `NpcKind::Chicken`) y, con `--colour brown`,
+`lib/assets/hen/{idle,walk}.png` (marrón, `NpcKind::Hen`), más `lib/assets/{chicken,hen}/*.json`. En `idle` la
 cabeza baja a picotear el suelo (8 poses); en `walk` van las del jugador (columna 0 quieta y 8 zancadas).
 `--cell <hoja> <fila> <columna> out.png` dibuja una sola celda para mirarla (5 s). Necesita numpy, Pillow y
 shapely; tarda ~10 min por color en 4 núcleos. Se dibuja a la escala del jugador (`SCALE_RANGE` 1,1–1,3 de su hoja).

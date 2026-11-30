@@ -8,7 +8,7 @@
 #
 # Steps:
 #   1. Scale every PNG under the root to the shared resolution with PIL (and cut the player's
-#      painted sheets cell by cell).
+#      sheets cell by cell).
 #   2. Compile and run the pack_atlas tool to pack them into content/images/atlas.png, one
 #      texture per sheet beside it, and generate content/json/assets.manifest.json.
 #   3. Pack the normal maps that sit beside the sprites (normal.png in each asset's folder) into

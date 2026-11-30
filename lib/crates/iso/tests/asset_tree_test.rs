@@ -168,3 +168,33 @@ fn a_terrain_block_keeps_its_top_face_beside_its_model() {
         assert!(checked > 0, "{category} has terrain models");
     }
 }
+
+#[test]
+fn every_sheet_has_its_grid_beside_it_and_the_other_way_round() {
+    let mut sheets = 0;
+    for category in fs::read_dir(assets()).unwrap().flatten() {
+        let Ok(entries) = fs::read_dir(category.path()) else {
+            continue;
+        };
+        for entry in entries.flatten() {
+            let path = entry.path();
+            let name = entry.file_name().to_string_lossy().into_owned();
+            if let Some(sheet) = name.strip_suffix(".png") {
+                let sheet = sheet.strip_suffix(".normal").unwrap_or(sheet);
+                assert!(
+                    path.with_file_name(format!("{sheet}.json")).exists(),
+                    "{} is a sheet with no grid",
+                    path.display()
+                );
+                sheets += 1;
+            } else if let Some(sheet) = name.strip_suffix(".json") {
+                assert!(
+                    path.with_file_name(format!("{sheet}.png")).exists(),
+                    "{} is a grid with no sheet",
+                    path.display()
+                );
+            }
+        }
+    }
+    assert!(sheets >= 24, "the sheets are beside their grids: {sheets}");
+}

@@ -21,7 +21,7 @@
 #   jump  5 poses   takeoff, rise, apex, fall, landing: the bigger hop the game lifts off the
 #                   ground now and then (the client's jump phases, in the player's order)
 #
-# Out: lib/painted/rabbit_{idle,walk,jump}.png (the rendered sheets, cut into cells by
+# Out: lib/assets/rabbit/{idle,walk,jump}.png (the rendered sheets, cut into cells by
 # lib/scripts/rasterize.py) and lib/assets/rabbit/{idle,walk,jump}.json (their sidecars). Rebuild
 # the atlas afterwards (lib/scripts/build-atlas.sh) and recompile the game.
 import json
@@ -38,7 +38,6 @@ from vox_prefabs import FUR, PALETTE, PINK, SCALE, SOOT, WHITE, box  # noqa: E40
 
 ROOT = os.path.normpath(os.path.join(HERE, "..", "..", ".."))
 MODELS_OUT = os.path.join(ROOT, "lib", "assets", "rabbit", "states")
-PAINTED = os.path.join(ROOT, "lib", "painted")
 SIDECARS = os.path.join(ROOT, "lib", "assets", "rabbit")
 
 BELLY, EAR, EYE, GLINT = WHITE, PINK, SOOT, WHITE
@@ -223,21 +222,21 @@ def render(written):
     """Renders every pose in every facing and lays the cells out as one sheet per animation."""
     import tempfile
 
-    os.makedirs(PAINTED, exist_ok=True)
+    os.makedirs(SIDECARS, exist_ok=True)
     scratch = tempfile.mkdtemp(prefix="rabbit-cells-")
     for sheet, paths in written.items():
         columns = []
         for column, path in enumerate(paths):
             columns.append(render_cells(path, range(len(FACINGS)), scratch, f"{sheet}_{column}"))
             print(f"{sheet} pose {column}: {len(FACINGS)} facings", flush=True)
-        target = os.path.join(PAINTED, f"rabbit_{sheet}.png")
+        target = os.path.join(SIDECARS, f"{sheet}.png")
         cw, ch = lay_out(columns, target)
         print(f"ok {target}: {len(columns)} poses x {len(FACINGS)} facings, cell {cw} x {ch}")
         if LIT:
             continue
         maps = [render_cells(path, range(len(FACINGS)), scratch, f"{sheet}_{column}_n", normals=True)
                 for column, path in enumerate(paths)]
-        lay_out(maps, os.path.join(PAINTED, f"rabbit_{sheet}.normal.png"))
+        lay_out(maps, os.path.join(SIDECARS, f"{sheet}.normal.png"))
         print(f"ok rabbit_{sheet}.normal.png", flush=True)
 
 

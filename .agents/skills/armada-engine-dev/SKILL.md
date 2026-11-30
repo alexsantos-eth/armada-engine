@@ -46,7 +46,6 @@ lib/
     app, assets, effects, game, gui, lighting, loops, npc, perf, player, rendering, save, services, terrain, touch, water/
   content/       # json/ (entities, biomes, wfc, settlements, assets.manifest), images/ (atlas, cloud-shadow, player-16_*), sounds/ (WAVs)
   assets/        # sprites del atlas: terreno, jugador, ruta voxel y los dos fijos (nubes y sombra) (commiteado; no se despliega)
-  painted/       # las hojas pre-renderizadas del jugador desde el modelo 3D
   packaging/     # icono del bundle macOS: icon-player.png + game.icns (commiteado; no se despliega)
   scripts/       # build-web.sh (WASM), build-atlas.sh, run-native.sh, build-macos.sh, build-icon.sh
 ```

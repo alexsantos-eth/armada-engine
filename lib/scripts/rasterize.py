@@ -4,11 +4,10 @@
 Every asset is a folder `<category>/<name>/` holding a PNG already (`sprite.png`, with its
 `normal.png` and `data.json`: the voxel renders and the fixed hand-made ones), so this script
 only: scales each asset's `sprite.png` it finds to the shared resolution (the packer then trims each to
-its ink), and cuts every painted sheet (`painted/<folder>_<sheet>.png`: the player's 3D-model
-renders, `player-16_*`, and the crab's clay renders, `crab_*`) cell by cell into
-`sheets/<folder>_<sheet>/<row>-<column>.png` — needing the cell geometry of each sheet, which
-is its sidecar `<folder>/<sheet>.json` under the asset tree. A painted PNG without a sidecar
-is skipped.
+its ink), and cuts every sheet (`<type>/<sheet>.png` beside its `<sheet>.json` grid and its
+`<sheet>.normal.png`: the player's 3D-model renders, and the crab's, the rabbit's and the hens' clay
+renders) cell by cell into `sheets/<type>_<sheet>/<row>-<column>.png`. A PNG with no grid beside it
+is not a sheet and is skipped.
 
 `PIXELS_PER_TILE` is the width of one tile of world in the rasters, so every sprite comes out at
 the same resolution per tile of world. The packer only trims and places; nothing is scaled
@@ -132,9 +131,15 @@ def main():
     os.makedirs(out_dir, exist_ok=True)
 
     rasters = cells = sheets = maps = 0
+    # A sheet is `<type>/<sheet>.png` (with `<sheet>.normal.png` and its grid `<sheet>.json` beside
+    # it); an asset is `<category>/<name>/sprite.png`.
+    sheet_paths = {path for path in glob.glob(os.path.join(svg_dir, "*", "*.png"))
+                   if not path.endswith(".normal.png")
+                   and os.path.exists(path[: -len(".png")] + ".json")}
     for path in sorted(glob.glob(os.path.join(svg_dir, "**", "*.png"), recursive=True)):
-        if os.path.basename(path) in ("normal.png", "bare.png"):
-            continue                                   # a normal map (read with its sprite), or an icon's bare render
+        if os.path.basename(path) in ("normal.png", "bare.png") or path.endswith(".normal.png") \
+                or path in sheet_paths:
+            continue                                   # a map, an icon's bare render, or a sheet (below)
         if os.path.basename(path) != "sprite.png":
             print("warning: %s is not a sprite.png, skipped" % path, file=sys.stderr)
             continue
@@ -146,15 +151,11 @@ def main():
         except Exception as error:  # a broken file must not stop the rest of the atlas
             print("warning: failed to rasterize %s: %s" % (path, error), file=sys.stderr)
 
-    painted = os.path.join(os.path.dirname(os.path.normpath(svg_dir)), "painted")
-    for path in sorted(glob.glob(os.path.join(painted, "*.png"))):
-        if path.endswith(".normal.png"):
-            continue                                   # a sheet's normal map, cut with its sheet
-        stem = os.path.splitext(os.path.basename(path))[0]   # e.g. player-16_walk
-        folder, separator, sheet = stem.partition("_")
-        sidecar = os.path.join(svg_dir, folder, sheet + ".json")
-        if not separator or not os.path.exists(sidecar):
-            continue
+    for path in sorted(sheet_paths):
+        folder = os.path.basename(os.path.dirname(path))
+        sheet = os.path.splitext(os.path.basename(path))[0]
+        stem = "%s_%s" % (folder, sheet)                # e.g. player-16_walk
+        sidecar = path[: -len(".png")] + ".json"
         try:
             grid = sheet_grid(sidecar)
             assert grid, "%s is not a sheet" % sidecar

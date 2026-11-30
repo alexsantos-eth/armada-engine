@@ -10,7 +10,7 @@
 # them (lib/src/game/scene.rs, by the parity of the blow). The
 # feet stay where they stand, so the engine draws it with the walk sheet's cell.
 #
-#   python3 player_model.py gather           -> lib/painted/player-16_gather.png
+#   python3 player_model.py gather           -> lib/assets/player-16/gather.png
 #
 # Render it with player_model.py, the textured 3D model every live sheet comes from; player_render.py
 # draws the older clay boxes and is only where the poses are looked up.
