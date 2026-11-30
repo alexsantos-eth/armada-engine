@@ -9,22 +9,41 @@ use super::frame::UiFrame;
 use super::hud::ClayHud;
 use super::layout::HudLayout;
 use super::pack::{PackLayout, PackTab};
-use super::shop::centred;
+use super::shop::{centred, row_icon};
 use super::skin::ClaySkin;
+
+/// The size of a tab's name: a smaller one when the long name would not fit its tab.
+fn tab_text_size(name_width: f32, tab_width: f32) -> f32 {
+    if name_width > tab_width - 14.0 {
+        18.0
+    } else {
+        24.0
+    }
+}
+
+/// The room left for a tool's name at `text_x`, after the count `count_width` wide, if any.
+fn tool_room(rect: Rect, text_x: f32, count_width: Option<f32>) -> f32 {
+    let room = rect.x + rect.w - 16.0 - text_x;
+    count_width.map_or(room, |width| room - (width + 10.0))
+}
+
+/// The text of how many of a tool are carried; none for a single one.
+fn count_text(count: u32) -> Option<String> {
+    (count > 1).then(|| format!("x{count}"))
+}
 
 fn draw_tool_row(skin: &ClaySkin, tool: &super::frame::UiTool, rect: Rect) {
     let ink = rgb(skin.palette.ink, 1.0);
     let umber = rgb(skin.palette.umber, 1.0);
     draw_piece(skin, "shop_row", rect, 1.0);
-    let side = rect.h - 14.0;
-    let icon_at = Rect::new(rect.x + 14.0, rect.y + 7.0, side, side);
+    let icon_at = row_icon(rect);
+    let side = icon_at.w;
     if let Some(texture) = skin.items.get(&tool.icon) {
         draw_icon(texture, icon_at, 1.0);
     }
     let text_x = icon_at.x + side + 12.0;
-    let mut room = rect.x + rect.w - 16.0 - text_x;
-    if tool.count > 1 {
-        let count = format!("x{}", tool.count);
+    let mut count_width = None;
+    if let Some(count) = count_text(tool.count) {
         let width = text_width(skin, &count, 26.0);
         draw_label(
             skin,
@@ -38,8 +57,9 @@ fn draw_tool_row(skin: &ClaySkin, tool: &super::frame::UiTool, rect: Rect) {
             ink,
             0.0,
         );
-        room -= width + 10.0;
+        count_width = Some(width);
     }
+    let room = tool_room(rect, text_x, count_width);
     let name_size = fit_size(skin, &tool.name, 24.0, room);
     draw_label(
         skin,
@@ -91,11 +111,7 @@ pub(crate) fn draw_pack(
         };
         draw_piece(skin, piece, rect, 1.0);
         // The long name gets a smaller size so it stays inside its tab on a narrow phone.
-        let size = if text_width(skin, name, 24.0) > rect.w - 14.0 {
-            18.0
-        } else {
-            24.0
-        };
+        let size = tab_text_size(text_width(skin, name, 24.0), rect.w);
         centred(skin, name, rect, size, ink, ink);
     }
     draw_piece(skin, "badge", pack.close, 1.0);
@@ -117,3 +133,7 @@ pub(crate) fn draw_pack(
         }
     }
 }
+
+#[cfg(test)]
+#[path = "pack_draw.test.rs"]
+mod tests;

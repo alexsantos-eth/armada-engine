@@ -18,23 +18,47 @@ const COIN: f32 = 24.0;
 
 /// What a toast spends besides its text: padding, icon and the coins at its end.
 fn toast_extras(skin: &ClaySkin, toast: &Toast) -> f32 {
-    let mut extras = PAD * 2.0 + ICON + 10.0;
-    if let Some((amount, _)) = toast.coins {
-        extras += 18.0 + COIN + 6.0 + text_width(skin, &format!("+{amount}"), TEXT_SIZE * 0.9);
-    }
-    extras
+    let coins = toast
+        .coins
+        .map(|(amount, _)| text_width(skin, &format!("+{amount}"), TEXT_SIZE * 0.9));
+    extras_width(coins)
+}
+
+/// What a toast spends besides its text, given the width of its coin amount, if it has coins.
+fn extras_width(coin_text: Option<f32>) -> f32 {
+    let extras = PAD * 2.0 + ICON + 10.0;
+    coin_text.map_or(extras, |width| extras + 18.0 + COIN + 6.0 + width)
+}
+
+/// The room a toast's text has on a screen `screen` wide.
+fn text_room(screen: f32, extras: f32) -> f32 {
+    screen - 24.0 - extras
+}
+
+/// The width of a toast with `text` wide text, never wider than the screen less its margins.
+fn full_width(screen: f32, extras: f32, text: f32) -> f32 {
+    (extras + text).min(screen - 24.0)
+}
+
+/// The sign written before a coin amount.
+fn coin_sign(earned: bool) -> &'static str {
+    if earned { "+" } else { "-" }
 }
 
 /// The text size of a toast: shrunk on a narrow screen so it never runs off it.
 fn toast_text_size(skin: &ClaySkin, toast: &Toast) -> f32 {
-    let room = screen_width() - 24.0 - toast_extras(skin, toast);
+    let room = text_room(screen_width(), toast_extras(skin, toast));
     fit_size(skin, &toast.text, TEXT_SIZE, room)
 }
 
 /// The width a toast takes: icon, text and the coins at its end.
 fn toast_width(skin: &ClaySkin, toast: &Toast) -> f32 {
     let size = toast_text_size(skin, toast);
-    (toast_extras(skin, toast) + text_width(skin, &toast.text, size)).min(screen_width() - 24.0)
+    full_width(
+        screen_width(),
+        toast_extras(skin, toast),
+        text_width(skin, &toast.text, size),
+    )
 }
 
 fn draw_toast(skin: &ClaySkin, toast: &Toast, top: f32) {
@@ -77,7 +101,7 @@ fn draw_toast(skin: &ClaySkin, toast: &Toast, top: f32) {
             Rect::new(x, rect.y + (HEIGHT - COIN) / 2.0, COIN, COIN),
             pose.alpha,
         );
-        let sign = if earned { "+" } else { "-" };
+        let sign = coin_sign(earned);
         let size = TEXT_SIZE * 0.9;
         draw_label(
             skin,
@@ -97,3 +121,7 @@ pub(crate) fn draw_toasts(skin: &ClaySkin, toasts: &Toasts) {
         draw_toast(skin, toast, TOP + row as f32 * (HEIGHT + GAP));
     }
 }
+
+#[cfg(test)]
+#[path = "toast_draw.test.rs"]
+mod tests;

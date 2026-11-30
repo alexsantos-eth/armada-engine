@@ -8,6 +8,7 @@ use iso::assets::SpriteLayout;
 use macroquad::prelude::*;
 
 use super::draw::{draw_label, draw_piece, fit_size, rgb, text_width};
+use super::shop::centred_origin;
 use super::skin::ClaySkin;
 use crate::assets::sprites::SpriteAtlas;
 use crate::maker::menu::{Look, Widget};
@@ -26,19 +27,45 @@ fn draw_preview(atlas: &SpriteAtlas, sprite: &str, rect: Rect) {
     if frame_width <= 0.0 || frame_height <= 0.0 {
         return;
     }
-    let scale = (rect.w / frame_width).min(rect.h / frame_height);
-    let (width, height) = (frame_width * scale, frame_height * scale);
+    let fitted = preview_rect((frame_width, frame_height), rect);
     atlas.draw(
         asset.texture,
         asset.frame,
         SpriteLayout {
-            x: f64::from(rect.x + (rect.w - width) / 2.0),
-            y: f64::from(rect.y + (rect.h - height) / 2.0),
-            width: f64::from(width),
-            height: f64::from(height),
+            x: f64::from(fitted.x),
+            y: f64::from(fitted.y),
+            width: f64::from(fitted.w),
+            height: f64::from(fitted.h),
         },
         WHITE,
     );
+}
+
+/// The largest rect of a `frame` size's proportions that fits in `rect`, centred.
+fn preview_rect(frame: (f32, f32), rect: Rect) -> Rect {
+    let scale = (rect.w / frame.0).min(rect.h / frame.1);
+    let (width, height) = (frame.0 * scale, frame.1 * scale);
+    Rect::new(
+        rect.x + (rect.w - width) / 2.0,
+        rect.y + (rect.h - height) / 2.0,
+        width,
+        height,
+    )
+}
+
+/// The piece a tile of the menu is painted with.
+fn tile_piece(wide: bool, on: bool) -> &'static str {
+    match (wide, on) {
+        (true, true) => "shop_row_selected",
+        (true, false) => "shop_row",
+        (false, true) => "slot_selected",
+        (false, false) => "slot",
+    }
+}
+
+/// Whether a widget is wide enough to be a row with a preview, name and detail.
+fn is_wide(rect: Rect) -> bool {
+    rect.w > rect.h * 1.6
 }
 
 /// Writes `text` centred on `rect`, shrunk to fit.
@@ -48,10 +75,7 @@ fn centred(skin: &ClaySkin, text: &str, rect: Rect, size: f32, fill: Color) {
     draw_label(
         skin,
         text,
-        (
-            rect.x + (rect.w - width) / 2.0,
-            rect.y + (rect.h - size) / 2.0,
-        ),
+        centred_origin(rect, width, size),
         size,
         fill,
         fill,
@@ -75,14 +99,8 @@ fn leading(skin: &ClaySkin, text: &str, rect: Rect, left: f32, size: f32, fill: 
 
 fn draw_tile(skin: &ClaySkin, atlas: &SpriteAtlas, widget: &Widget, ink: Color) {
     let rect = widget.rect;
-    let wide = rect.w > rect.h * 1.6;
-    let piece = match (wide, widget.on) {
-        (true, true) => "shop_row_selected",
-        (true, false) => "shop_row",
-        (false, true) => "slot_selected",
-        (false, false) => "slot",
-    };
-    draw_piece(skin, piece, rect, 1.0);
+    let wide = is_wide(rect);
+    draw_piece(skin, tile_piece(wide, widget.on), rect, 1.0);
     if wide {
         let side = rect.h - 2.0 * INSET + 4.0;
         let preview = Rect::new(rect.x + INSET + 2.0, rect.y + INSET - 2.0, side, side);
@@ -274,3 +292,7 @@ pub(crate) fn draw_maker_menu(
         centred(skin, note, rect, size, Color::new(1.0, 1.0, 1.0, 1.0));
     }
 }
+
+#[cfg(test)]
+#[path = "menu_draw.test.rs"]
+mod tests;
