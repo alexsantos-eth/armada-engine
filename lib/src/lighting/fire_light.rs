@@ -22,7 +22,7 @@ pub const DAY_RESPONSE: f32 = 0.12;
 
 /// How much of its full light a fire throws at night: the loudest it ever gets. Everything else
 /// scales with it, so the glow and the shadows ease together.
-pub const NIGHT_RESPONSE: f32 = 0.4;
+pub const NIGHT_RESPONSE: f32 = 0.3;
 
 /// How far past the screen a fire or a tree still counts for the light, in tiles: a bit more than
 /// the reach of the light on the ground, so one never pops in at the edge.
