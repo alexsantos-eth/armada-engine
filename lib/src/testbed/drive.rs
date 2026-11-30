@@ -2,9 +2,9 @@
 //! writes.
 //!
 //! Everything decided lives in `iso::testbed` and in [`crate::testbed::run`]; this file is the
-//! glue that reaches into the game, the screen and the disk, so it has no decisions of its own
-//! and is looked at through a real run (`scripts/run-scene.sh`), by the FILE_STRUCTURE
-//! exception for GPU and IO-bound code.
+//! glue that reaches into the game, the screen and the disk, so it has no decisions of its own.
+//! What does not need a running game (the folders and the report on disk) is tested here; the
+//! rest is looked at through a real run (`scripts/run-scene.sh`).
 
 use std::path::{Path, PathBuf};
 
@@ -169,10 +169,7 @@ pub(crate) fn write_shots(game: &mut Game, names: &[String]) {
 
 /// Writes what is on screen to `path`.
 fn write_png(path: &Path) -> Result<(), String> {
-    if let Some(directory) = path.parent() {
-        std::fs::create_dir_all(directory)
-            .map_err(|err| format!("could not make {}: {err}", directory.display()))?;
-    }
+    make_parent(path)?;
     get_screen_data().export_png(&path.to_string_lossy());
     println!("shot: {}", path.display());
     Ok(())
@@ -215,19 +212,30 @@ fn finish(game: &Game, run: &ScriptRun) {
     println!("phase: {}", phase_name(phase));
 }
 
-/// Writes the report, warning rather than failing when it cannot.
-fn write_report(path: &Path, json: &str) {
-    if let Some(directory) = path.parent()
-        && let Err(err) = std::fs::create_dir_all(directory)
-    {
-        eprintln!("warning: could not make {}: {err}", directory.display());
-        return;
-    }
-    match std::fs::write(path, json.as_bytes()) {
-        Ok(()) => println!("report: {}", path.display()),
-        Err(err) => eprintln!(
-            "warning: could not write the report at {}: {err}",
-            path.display()
-        ),
+/// Makes the folder `path` goes into, if it has one.
+fn make_parent(path: &Path) -> Result<(), String> {
+    match path.parent() {
+        Some(directory) => std::fs::create_dir_all(directory)
+            .map_err(|err| format!("could not make {}: {err}", directory.display())),
+        None => Ok(()),
     }
 }
+
+/// Writes the report to `path`, folder included, or says why it could not.
+fn save_report(path: &Path, json: &str) -> Result<(), String> {
+    make_parent(path)?;
+    std::fs::write(path, json.as_bytes())
+        .map_err(|err| format!("could not write the report at {}: {err}", path.display()))
+}
+
+/// Writes the report, warning rather than failing when it cannot.
+fn write_report(path: &Path, json: &str) {
+    match save_report(path, json) {
+        Ok(()) => println!("report: {}", path.display()),
+        Err(reason) => eprintln!("warning: {reason}"),
+    }
+}
+
+#[cfg(test)]
+#[path = "drive.test.rs"]
+mod tests;
