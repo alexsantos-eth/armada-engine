@@ -785,7 +785,7 @@ fn clustered_blueprints_grow_in_clumps_instead_of_evenly() {
     let clumped = parse_wfc(CLUSTER_JSON, &entities, None).expect("valid wfc content");
     let claimed = claimed_tree_mask(&entities);
     let columns = grass_columns(32);
-    let mut grown = |wfc: &WfcCatalog| {
+    let grown = |wfc: &WfcCatalog| {
         solve_chunk(
             &columns,
             &entities,
