@@ -275,11 +275,9 @@ impl Game {
         match blow {
             Some(crate::harvest::impact::Blow::Strike) => {
                 self.audio.play(SoundEvent::HarvestHit);
-                self.haptic.tap();
             }
             Some(crate::harvest::impact::Blow::Felled) => {
                 self.audio.play(SoundEvent::HarvestFell);
-                self.haptic.bump();
             }
             None => {}
         }
@@ -302,7 +300,6 @@ impl Game {
             .collect(feet, &mut self.carried.inventory, &self.items, ticks);
         if !collected.gained.is_empty() {
             self.audio.play(SoundEvent::ItemCollect);
-            self.haptic.pulse();
             self.pending_gains.extend(collected.stacks);
             self.gain_note = Some((
                 crate::harvest::hotbar::gain_text(&collected.gained, &self.items),
@@ -453,7 +450,6 @@ impl Game {
                 } else {
                     SoundEvent::Jump
                 });
-                self.haptic.vibrate(if air { 8 } else { 12 });
             }
             if self.player.feedback.landings > landings_before {
                 let impact = self.player.feedback.impact;
@@ -462,7 +458,6 @@ impl Game {
                         SoundEvent::Land,
                         (impact / PLAYER_JUMP_SPEED).clamp(0.0, 1.0),
                     );
-                    self.haptic.pulse();
                 }
             }
         }

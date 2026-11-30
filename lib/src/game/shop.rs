@@ -247,7 +247,6 @@ impl Game {
             );
             if result.is_ok() {
                 self.audio.play(SoundEvent::ItemCollect);
-                self.haptic.pulse();
                 self.unsaved_changes = true;
             }
             Some(match result {
