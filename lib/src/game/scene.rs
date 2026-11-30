@@ -102,10 +102,9 @@ pub(crate) fn npc_sheets(
     }
 }
 
-/// Size of a heap's shadow on the ground against the player's.
+/// Size of a heap's shadow on the ground against the player's; a loose voxel of a blast casts the
+/// same one, until it shrinks and fades.
 const DROP_SHADOW_SCALE: f64 = 0.45;
-/// Size of a loose voxel's shadow against the player's: a little under a heap's.
-const DEBRIS_SHADOW_SCALE: f64 = 0.35;
 
 /// The player's depth key for this frame. It stands on its rounded column, but the key's
 /// elevation rides the feet, so climbing or descending a flight tilts the order gradually
@@ -1424,7 +1423,7 @@ impl Game {
                 ground,
                 floor.top,
                 (piece.at[2] - floor.top).max(0.0),
-                (DEBRIS_SHADOW_SCALE * piece.scale, piece.alpha),
+                (DROP_SHADOW_SCALE * piece.scale, piece.alpha),
                 light,
                 projection,
             );
