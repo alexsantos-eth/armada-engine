@@ -6,8 +6,8 @@ When an entity is gathered it blows apart into its kit pieces (`iso::debris`); t
 same ink line the item and tool icons wear (`build-ui-icons.py`: the very `outline` function and
 colour), so what can be taken reads at a glance against the decorative pieces.
 
-The BARE renders of the collectable pieces live in artifacts/vox/debris/<p_hash>.png
-(`vox_debris.py` writes them there); this draws the line and writes lib/assets/debris/i_<hash>.png,
+The bare render of every piece is its own sprite, lib/assets/debris/p_<hash>/sprite.png
+(`vox_debris.py` writes it); this draws the line around it and writes lib/assets/debris/i_<hash>/,
 the sprite a piece that really floats as a drop is drawn with (the p_ one, bare, is what scrap that fades uses). Changing the line never means rendering anything again:
 
     OUTLINE  the line's width, in pixels of the 1024-wide piece canvas (about 2 screen px at zoom 1)
@@ -33,7 +33,7 @@ MARGIN = round(OUTLINE + WOBBLE) + 4  # transparent border cropped around the pi
 lib = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(lib.parent / "artifacts" / "vox" / "clay"))
 import asset_tree  # noqa: E402
-source = lib.parent / "artifacts" / "vox" / "debris"
+from vox_parts_pack import collected_pieces  # noqa: E402
 target = lib / "assets" / "debris"
 
 _icons = importlib.util.spec_from_file_location("build_ui_icons", Path(__file__).with_name("build-ui-icons.py"))
@@ -53,7 +53,7 @@ def ink(path):
         min(image.width, box[2] + MARGIN),
         min(image.height, box[3] + MARGIN),
     )
-    seed = zlib.crc32(path.stem.encode())
+    seed = zlib.crc32(path.parent.name.encode())
     inked = icons.outline(image.crop(area), OUTLINE, WOBBLE, WOBBLE_CELL, seed)
     out = Image.new("RGBA", image.size, (0, 0, 0, 0))
     out.paste(inked, area[:2])
@@ -61,14 +61,15 @@ def ink(path):
 
 
 def main(names):
-    paths = [source / f"{n}.png" for n in names] or sorted(p for p in source.glob("*.png") if ".normal" not in p.name)
+    stems = names or sorted(n.split("/")[-1] for n in collected_pieces())
+    paths = [target / stem / "sprite.png" for stem in stems]
     for path in paths:
-        asset = "debris/i_" + path.stem.removeprefix("p_")
+        asset = "debris/i_" + path.parent.name.removeprefix("p_")
         folder = target / asset.split("/")[1]
         folder.mkdir(parents=True, exist_ok=True)
         ink(path).save(folder / "sprite.png", optimize=True)
         # the piece's normal map goes along as it is: the ink line, drawn outside the piece, has none
-        normals = path.with_suffix(".normal.png")
+        normals = path.with_name("normal.png")
         if normals.exists():
             shutil.copyfile(normals, folder / "normal.png")
         asset_tree.write_data(asset)
