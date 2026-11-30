@@ -21,3 +21,7 @@ pub trait InputService {
     /// Polls the current input state. Called once per frame.
     fn poll(&mut self) -> NormalizedInput;
 }
+
+#[cfg(test)]
+#[path = "input.test.rs"]
+mod tests;

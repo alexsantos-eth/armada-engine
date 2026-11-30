@@ -16,15 +16,59 @@ pub(super) fn centred(skin: &ClaySkin, text: &str, rect: Rect, size: f32, fill: 
     draw_label(
         skin,
         text,
-        (
-            rect.x + (rect.w - width) / 2.0,
-            rect.y + (rect.h - size) / 2.0,
-        ),
+        centred_origin(rect, width, size),
         size,
         fill,
         ink,
         0.0,
     );
+}
+
+/// Top-left of a line `width` wide and `size` tall centred on `rect`.
+pub(super) fn centred_origin(rect: Rect, width: f32, size: f32) -> (f32, f32) {
+    (
+        rect.x + (rect.w - width) / 2.0,
+        rect.y + (rect.h - size) / 2.0,
+    )
+}
+
+/// The square an item's icon takes at the left of a row.
+pub(super) fn row_icon(rect: Rect) -> Rect {
+    let side = rect.h - 14.0;
+    Rect::new(rect.x + 14.0, rect.y + 7.0, side, side)
+}
+
+/// The piece a row of the shop is painted with.
+fn row_piece(selected: bool, enabled: bool) -> &'static str {
+    if selected && enabled {
+        "shop_row_selected"
+    } else if enabled {
+        "shop_row"
+    } else {
+        "shop_row_disabled"
+    }
+}
+
+/// The piece a tab is painted with.
+fn tab_piece(active: bool) -> &'static str {
+    if active {
+        "shop_row_selected"
+    } else {
+        "shop_row"
+    }
+}
+
+/// What an empty tab says.
+fn empty_note(tab: Tab) -> &'static str {
+    match tab {
+        Tab::Sell => "No llevas nada que se venda",
+        Tab::Buy => "No queda nada en el estante",
+    }
+}
+
+/// The room for a row's name and detail between its icon and its price, never under 40.
+fn text_room(right: f32, price_width: f32, text_x: f32) -> f32 {
+    (right - price_width - 10.0 - text_x).max(40.0)
 }
 
 /// Gap between a coin and the number beside it.
@@ -34,7 +78,12 @@ const COIN_SIDE: f32 = 26.0;
 
 /// How wide a coin of `side` and `text` are together.
 fn coin_width(skin: &ClaySkin, text: &str, side: f32) -> f32 {
-    side + COIN_GAP + text_width(skin, text, side * 0.82)
+    coin_span(side, text_width(skin, text, side * 0.82))
+}
+
+/// A coin of `side` and a number `text` wide, side by side.
+fn coin_span(side: f32, text: f32) -> f32 {
+    side + COIN_GAP + text
 }
 
 /// The coin icon with `text` beside it, from `(x, top)`, the text in `fill`.
@@ -57,16 +106,9 @@ fn draw_row(skin: &ClaySkin, row: &ShopRow, rect: Rect, selected: bool) {
     let ink = rgb(skin.palette.ink, 1.0);
     let umber = rgb(skin.palette.umber, 1.0);
     let red = rgb(skin.palette.red, 1.0);
-    let piece = if selected && row.enabled {
-        "shop_row_selected"
-    } else if row.enabled {
-        "shop_row"
-    } else {
-        "shop_row_disabled"
-    };
-    draw_piece(skin, piece, rect, 1.0);
-    let side = rect.h - 14.0;
-    let icon_at = Rect::new(rect.x + 14.0, rect.y + 7.0, side, side);
+    draw_piece(skin, row_piece(selected, row.enabled), rect, 1.0);
+    let icon_at = row_icon(rect);
+    let side = icon_at.w;
     if let Some(texture) = skin.items.get(&row.icon) {
         draw_icon(texture, icon_at, 1.0);
     }
@@ -75,7 +117,7 @@ fn draw_row(skin: &ClaySkin, row: &ShopRow, rect: Rect, selected: bool) {
     let right = rect.x + rect.w - 16.0;
     let width = coin_width(skin, &price, COIN_SIDE);
     // Name and detail share the room between the icon and the price, each on one line.
-    let room = (right - width - 10.0 - text_x).max(40.0);
+    let room = text_room(right, width, text_x);
     let name_size = fit_size(skin, &row.name, 24.0, room);
     draw_label(
         skin,
@@ -131,25 +173,13 @@ pub(crate) fn draw_shop(skin: &ClaySkin, frame: &ShopFrame, layout: &ShopLayout)
         (Tab::Buy, layout.buy, "Comprar"),
     ] {
         let active = frame.tab == tab;
-        draw_piece(
-            skin,
-            if active {
-                "shop_row_selected"
-            } else {
-                "shop_row"
-            },
-            rect,
-            1.0,
-        );
+        draw_piece(skin, tab_piece(active), rect, 1.0);
         centred(skin, name, rect, 24.0, ink, ink);
     }
     draw_piece(skin, "badge", layout.close, 1.0);
     centred(skin, "X", layout.close, 22.0, ink, ink);
     if frame.rows.is_empty() {
-        let empty = match frame.tab {
-            Tab::Sell => "No llevas nada que se venda",
-            Tab::Buy => "No queda nada en el estante",
-        };
+        let empty = empty_note(frame.tab);
         let area = layout.rows.first().copied().unwrap_or(layout.panel);
         centred(skin, empty, area, 22.0, cream, ink);
     }
@@ -202,3 +232,7 @@ pub(crate) fn draw_wallet(skin: &ClaySkin, coins: u64) {
         rgb(skin.palette.ink, 1.0),
     );
 }
+
+#[cfg(test)]
+#[path = "shop.test.rs"]
+mod tests;

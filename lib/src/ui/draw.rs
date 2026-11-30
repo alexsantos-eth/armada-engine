@@ -480,3 +480,7 @@ pub(crate) fn draw_clay_hud(skin: &ClaySkin, hud: &ClayHud, frame: &UiFrame, lay
     draw_bubble(skin, hud, layout);
     draw_flights(skin, hud, layout);
 }
+
+#[cfg(test)]
+#[path = "draw.test.rs"]
+mod tests;

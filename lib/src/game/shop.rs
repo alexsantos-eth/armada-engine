@@ -299,3 +299,7 @@ impl Game {
         crate::ui::draw_toasts(skin, &self.toasts);
     }
 }
+
+#[cfg(test)]
+#[path = "shop.test.rs"]
+mod tests;
