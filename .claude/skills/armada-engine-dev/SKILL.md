@@ -32,6 +32,8 @@ Si el trabajo toca la **interfaz** (HUD, barra de slots, avisos, globos, botones
 
 Si el cambio se juzga **mirando** (terreno, colocación de entidades, sombras, reflejos, fases del día, animación del jugador, cámara, polvo), invoca la skill **`armada-visual-check`**: corre el juego desde un `scene.json` y devuelve capturas PNG y un informe, sin pedirle nada al usuario y sin pantalla en Linux. Un test verde no demuestra que algo se vea bien.
 
+Al escribir, revisar o refactorizar **cualquier código Rust** (`.rs`, `Cargo.toml`, errores de borrow checker o lifetimes, API pública, async/unsafe, rendimiento), consulta la skill **`rust-skills`**: 268 reglas con índice por tarea. Aplica las reglas que correspondan y, si chocan con las convenciones de este proyecto (aislamiento `iso` ↔ `iso-core`, determinismo, `mod.md`, rustdoc en inglés), mandan las del proyecto.
+
 ## Arquitectura
 
 Dos crates, en `lib/`:

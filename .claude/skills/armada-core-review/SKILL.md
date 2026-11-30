@@ -29,6 +29,7 @@ Cada hallazgo se justifica respecto a esta visión: qué sistema futuro bloquea 
    - **Foco**: los archivos que tocó el trabajo previo de `armada-engine-dev` (`git diff` / `git status`) y los módulos que dependen de ellos.
    - **Contexto**: el resto de `crates/iso` y `src/`, para detectar deudas estructurales.
 4. Si el alcance toca render, `scene_order`, culling, proyección, la cámara, el bucle o el rendimiento, haz antes la consulta de Macroquad (sección siguiente).
+5. Al revisar el código Rust, apóyate en la skill **`rust-skills`** (cita el id de la regla en cada hallazgo, p. ej. `own-slice-over-vec`); las convenciones del proyecto prevalecen si chocan.
 
 ## Macroquad: usar lo que ya trae antes que construirlo
 
