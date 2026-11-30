@@ -122,6 +122,8 @@ def render(model, sprite):
 
 def main():
     base = Image.open(BASE).convert("RGBA")
+    maps = BASE[:-len(".png")] + ".normal.png"
+    base_normals = Image.open(maps).convert("RGBA") if os.path.exists(maps) else None
     full_h = 853  # the 1x1x1 template's height in units; the render comes out 1024 x 853
     shift = round((GROUND_SHIFT if GROUND else TOP_SHIFT) * base.height / full_h)
     models = os.path.join(HERE, "..", "models")
@@ -140,6 +142,12 @@ def main():
             out = base.copy()
             out.alpha_composite(decor, (0, -shift))
             out.save(os.path.join(OUT_DIR, name))
+            if base_normals:             # the normal map is laid up the same way
+                relief = Image.open(render_png[:-len(".png")] + ".normal.png").convert("RGBA")
+                relief = relief.resize(base.size, Image.LANCZOS)
+                flat = base_normals.copy()
+                flat.alpha_composite(relief, (0, -shift))
+                flat.save(os.path.join(OUT_DIR, name[:-len(".png")] + ".normal.png"))
             print("ok", os.path.join(OUT_DIR, name))
 
 

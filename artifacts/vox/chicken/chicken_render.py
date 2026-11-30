@@ -165,15 +165,20 @@ pr.poses_of = poses_of
 
 
 def sheet(name):
+    """Her sheet: unlit (the colour with its crowding), and beside it the normal map the game lights
+    it from; with --lit the old sheet, lit by the baked sun, and no map."""
     cell, frames, rows = pr.grid_of(name)
     w, h = round(cell[2] * pr.OUT_SCALE), round(cell[3] * pr.OUT_SCALE)
-    image = Image.new("RGBA", (w * frames, h * rows), (0, 0, 0, 0))
     jobs = [(name, r, c) for r in range(rows) for c in range(frames)]
-    with ProcessPoolExecutor() as pool:
-        for row, column, pixels in pool.map(pr.render_cell, jobs, chunksize=2):
-            image.paste(Image.fromarray(pixels, "RGBA"), (column * w, row * h))
     os.makedirs(PAINTED, exist_ok=True)
-    image.save(os.path.join(PAINTED, "%s_%s.png" % (NAME, name)), optimize=True)
+    for mode, suffix in (("lit", ""),) if LIT else (("unlit", ""), ("normals", ".normal")):
+        os.environ["ARMADA_RENDER"] = mode
+        image = Image.new("RGBA", (w * frames, h * rows), (0, 0, 0, 0))
+        with ProcessPoolExecutor() as pool:
+            for row, column, pixels in pool.map(pr.render_cell, jobs, chunksize=2):
+                image.paste(Image.fromarray(pixels, "RGBA"), (column * w, row * h))
+        image.save(os.path.join(PAINTED, "%s_%s%s.png" % (NAME, name, suffix)), optimize=True)
+    os.environ.pop("ARMADA_RENDER", None)
     os.makedirs(SIDECARS, exist_ok=True)
     with open(os.path.join(pr.SHEETS, name + ".json"), encoding="utf-8") as file:
         grid = json.load(file)
@@ -186,9 +191,12 @@ def sheet(name):
     print("ok", name, image.size, flush=True)
 
 
+LIT = "--lit" in sys.argv
+
+
 def main():
     global NAME, SIDECARS
-    args = sys.argv[1:]
+    args = [a for a in sys.argv[1:] if a != "--lit"]
     if "--colour" in args:
         i = args.index("--colour")
         use_colour(args[i + 1])

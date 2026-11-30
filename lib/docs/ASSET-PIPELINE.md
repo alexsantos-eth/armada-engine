@@ -157,9 +157,15 @@ aplastado) y el alfa del sprite. El juego pone la luz: el shader de la escena
 es el de la fase (el mismo que da la dirección de las sombras: `rendering::grade::PhaseGrade::sun`)
 y la ecuación está calibrada para que al mediodía salga lo que salía horneado (techo 1, cara
 derecha 0,93, izquierda 0,64); además las hogueras cercanas aclaran las caras que las miran y
-oscurecen las de atrás. `--lit` conserva el render horneado antiguo, sin normales. Los sprites
-que no tienen mapa (los del jugador y los animales, el terreno, los escombros) se dibujan como
-están. `rasterize.py` lleva cada `.normal.png` a la resolución del atlas y `pack-normals.py` los
+oscurecen las de atrás. `--lit` conserva el render horneado antiguo, sin normales. También
+llevan mapa el terreno (`terrain_clay.py`, `grass_clay.py`, `vox_stairs.py` componen el mapa igual
+que el color), los escombros y las piezas con contorno (`ink-debris.py` copia el mapa de la pieza),
+y las hojas del jugador (`player_model.py`), el conejo, el cangrejo y las gallinas
+(`chicken_render.py`): esas hojas se dibujan sin luz y dejan al lado `<hoja>.normal.png`.
+`pack-normals.py` ensancha la textura de cada hoja que tiene mapa (color a la izquierda, normales a
+la derecha; el vértice lleva `normal.x = SHEET_NORMALS` y el shader lee en `uv + 0.5`). Lo que no
+tiene mapa (la hoja del jetpack) se dibuja como está (`normal.x = UNLIT`). Con `--lit` los scripts
+de hojas conservan el render horneado antiguo. `rasterize.py` lleva cada `.normal.png` a la resolución del atlas y `pack-normals.py` los
 empaqueta en `content/images/atlas-normals.png`, con la misma disposición que `atlas.png` pero a
 mitad de tamaño (cuesta una cuarta parte de memoria; el alfa 0 de un píxel dice «sin mapa»).
 `VOX_SAMPLES=N` fija las muestras de Cycles sin tocar el comando (por omisión 96).

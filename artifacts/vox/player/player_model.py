@@ -285,17 +285,28 @@ def render(parts, yaw, cell, ease_arms=False, ease_legs=False, tool=None):
     nor /= np.maximum(np.linalg.norm(nor, axis=1, keepdims=True), 1e-6)
     colour = across(tint)
 
-    lit = nor @ SUN.astype(np.float32)
-    wrap = np.clip((lit + 0.45) / 1.45, 0, 1) ** 1.1
-    sky = 0.5 + 0.5 * nor[:, 2:3]
-    dark = colour ** 1.35 * np.array([0.80, 0.72, 0.70], np.float32) * (0.80 + 0.25 * sky)
-    shaded = dark + (colour * 1.12 - dark) * wrap[:, None]
-    glance = np.clip(nor @ HALF.astype(np.float32), 0, 1)
-    shaded += (glance ** 10 * 0.07 + glance ** 60 * 0.10)[:, None]
-    shaded = np.clip(shaded, 0, 1)
-    # The inside of the skin, where a gap opens, in its own colour in deep shade: a dark crease,
-    # not a black hole.
-    shaded[inner] = colour[inner] * INSIDE_SHADE
+    mode = os.environ.get("ARMADA_RENDER", "lit")
+    if mode == "normals":
+        # The normal as a colour in the axes of the game's normal maps (x right-down, −y left-down,
+        # z up: the figure's y is the opposite way); the game lights the unlit sheet from it.
+        shaded = np.clip((nor * np.array([1.0, -1.0, 1.0], np.float32)) * 0.5 + 0.5, 0, 1)
+        shaded[inner] = (0.5, 0.5, 1.0)              # a gap: facing up, whatever shows through
+    else:
+        if mode == "unlit":
+            # No sun: the skin's own colour, which the game lights from the normal map.
+            shaded = np.clip(colour, 0, 1)
+        else:
+            lit = nor @ SUN.astype(np.float32)
+            wrap = np.clip((lit + 0.45) / 1.45, 0, 1) ** 1.1
+            sky = 0.5 + 0.5 * nor[:, 2:3]
+            dark = colour ** 1.35 * np.array([0.80, 0.72, 0.70], np.float32) * (0.80 + 0.25 * sky)
+            shaded = dark + (colour * 1.12 - dark) * wrap[:, None]
+            glance = np.clip(nor @ HALF.astype(np.float32), 0, 1)
+            shaded += (glance ** 10 * 0.07 + glance ** 60 * 0.10)[:, None]
+            shaded = np.clip(shaded, 0, 1)
+        # The inside of the skin, where a gap opens, in its own colour in deep shade: a dark crease,
+        # not a black hole.
+        shaded[inner] = colour[inner] * INSIDE_SHADE
 
     def layer(mine):
         """The points of `mine` on the sample grid, the nearest winning, pinholes closed."""
@@ -348,14 +359,15 @@ def render_cell(job):
                                tool=tool)
 
 
-def fit_sheet(name, sheet, frames, rows, w, h):
+def fit_sheet(name, sheet, frames, rows, w, h, box=None):
     """Crops a freshly drawn chop sheet to the part of its cell any pose uses, and writes the
-    sidecar (cell and ink) to match. Returns the cropped sheet."""
-    box = None
+    sidecar (cell and ink) to match. Returns the cropped sheet and that part. Given a `box`
+    (the one a sheet's colour found), the sheet is its normal map: cropped alike, sidecar left."""
+    mine = box is None
     for row in range(rows):
         for column in range(frames):
             cell = sheet.crop((column * w, row * h, (column + 1) * w, (row + 1) * h))
-            found = cell.getchannel("A").point(lambda a: 255 if a > 8 else 0).getbbox()
+            found = cell.getchannel("A").point(lambda a: 255 if a > 8 else 0).getbbox() if mine else None
             if found:
                 box = found if box is None else (min(box[0], found[0]), min(box[1], found[1]),
                                                  max(box[2], found[2]), max(box[3], found[3]))
@@ -366,6 +378,8 @@ def fit_sheet(name, sheet, frames, rows, w, h):
         for column in range(frames):
             cell = sheet.crop((column * w + x0, row * h + y0, column * w + x1, row * h + y1))
             fitted.paste(cell, (column * (x1 - x0), row * (y1 - y0)))
+    if not mine:
+        return fitted, box
     wx, wy = CHOP_WINDOW[0], CHOP_WINDOW[1]
     cell = [wx + x0 / OUT_SCALE, wy + y0 / OUT_SCALE, (x1 - x0) / OUT_SCALE, (y1 - y0) / OUT_SCALE]
     path = os.path.join(SIDECARS, name + ".json")
@@ -377,7 +391,7 @@ def fit_sheet(name, sheet, frames, rows, w, h):
     with open(path, "w", encoding="utf-8") as file:
         json.dump(data, file, indent=2)
         file.write("\n")
-    return fitted
+    return fitted, box
 
 
 def main():
@@ -386,21 +400,27 @@ def main():
         Image.fromarray(render_cell((name, row, column))[2], "RGBA").save(path)
         return
     os.makedirs(OUT, exist_ok=True)
-    for name in sys.argv[1:] or ["idle", "walk", "jump", "climb", "flip", "swim"]:
+    for name in [a for a in sys.argv[1:] if a != "--lit"] or ["idle", "walk", "jump", "climb", "flip", "swim"]:
         cell, frames, rows = grid_of(name)
         if name.startswith("chop_"):
             cell = CHOP_WINDOW
         w, h = round(cell[2] * OUT_SCALE), round(cell[3] * OUT_SCALE)
-        sheet = Image.new("RGBA", (w * frames, h * rows), (0, 0, 0, 0))
         jobs = [(name, r, c) for r in range(rows) for c in range(frames)]
-        with ProcessPoolExecutor(max_workers=4) as pool:
-            for row, column, pixels in pool.map(render_cell, jobs, chunksize=4):
-                sheet.paste(Image.fromarray(pixels, "RGBA"), (column * w, row * h))
-        if name.startswith("chop_"):
-            sheet = fit_sheet(name, sheet, frames, rows, w, h)
-        path = os.path.join(OUT, "player-16_%s.png" % name)
-        sheet.save(path, optimize=True)
-        print("ok", os.path.relpath(path, HERE), sheet.size, "%d cells of %dx%d" % (len(jobs), w, h), flush=True)
+        box = None
+        # The sheet unlit (the skin's colour) and beside it the normal map the game lights it from;
+        # `--lit` draws the old sheet, lit by the baked sun, and no map.
+        for mode, suffix in (("lit", ""),) if "--lit" in sys.argv else (("unlit", ""), ("normals", ".normal")):
+            os.environ["ARMADA_RENDER"] = mode
+            sheet = Image.new("RGBA", (w * frames, h * rows), (0, 0, 0, 0))
+            with ProcessPoolExecutor(max_workers=4) as pool:
+                for row, column, pixels in pool.map(render_cell, jobs, chunksize=4):
+                    sheet.paste(Image.fromarray(pixels, "RGBA"), (column * w, row * h))
+            if name.startswith("chop_"):
+                sheet, box = fit_sheet(name, sheet, frames, rows, w, h, box)
+            path = os.path.join(OUT, "player-16_%s%s.png" % (name, suffix))
+            sheet.save(path, optimize=True)
+            print("ok", os.path.relpath(path, HERE), sheet.size, "%d cells of %dx%d" % (len(jobs), w, h), flush=True)
+        os.environ.pop("ARMADA_RENDER", None)
 
 
 if __name__ == "__main__":

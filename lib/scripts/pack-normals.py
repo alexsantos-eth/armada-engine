@@ -17,7 +17,7 @@ import os
 import sys
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 
 SCALE = 2          # the normal atlas is 1/SCALE of the colour atlas on each side
 BLEED = 3          # half-resolution pixels the colours are spread past the silhouette
@@ -41,8 +41,45 @@ def bleed(image, steps):
     return Image.fromarray(colour.round().astype(np.uint8), "RGB")
 
 
+def widen_sheets(folder, images):
+    """Gives each sheet that has normal maps its normals: the sheet texture `<images>/<name>.png`
+    becomes twice as wide, the colour on the left as it was and the normals on the right with the
+    same cells, so a pose's normals sit half a texture to the right of the pose (u + 0.5).
+    Where a pose has no pixels the normals are left transparent: alpha 0 means "no map"."""
+    root = os.path.join(folder, "normal_sheets")
+    if not os.path.isdir(root):
+        return 0
+    done = 0
+    for name in sorted(os.listdir(root)):
+        texture = os.path.join(images, name + ".png")
+        if not os.path.exists(texture):
+            continue
+        colour = Image.open(texture).convert("RGBA")
+        if colour.width % 2 == 1:
+            continue
+        cells = os.path.join(folder, "sheets", name)
+        relief = Image.new("RGBA", colour.size, (0, 0, 0, 0))
+        for cell in sorted(os.listdir(os.path.join(root, name))):
+            row, column = (int(n) for n in cell[: -len(".png")].split("-"))
+            sprite = Image.open(os.path.join(cells, cell)).convert("RGBA")
+            normals = Image.open(os.path.join(root, name, cell)).convert("RGBA")
+            if normals.size != sprite.size:
+                normals = normals.resize(sprite.size, Image.LANCZOS)
+            box = (column * sprite.width, row * sprite.height)
+            flat = bleed(normals, BLEED).convert("RGBA")
+            flat.putalpha(normals.getchannel("A").point(lambda a: 255 if a > 0 else 0).filter(ImageFilter.MaxFilter(2 * BLEED + 1)))
+            relief.paste(flat, box)
+        both = Image.new("RGBA", (colour.width * 2, colour.height), (0, 0, 0, 0))
+        both.paste(colour, (0, 0))
+        both.paste(relief, (colour.width, 0))
+        both.save(texture, optimize=True)
+        done += 1
+    return done
+
+
 def main():
     folder, manifest_path, target = sys.argv[1:4]
+    images = os.path.dirname(os.path.abspath(target))
     with open(manifest_path, encoding="utf-8") as file:
         manifest = json.load(file)
     size = manifest["atlasSize"]
@@ -69,6 +106,7 @@ def main():
         packed += 1
     atlas.save(target)
     print("Normal atlas: %s (%dx%d, %d sprites)" % (target, atlas.width, atlas.height, packed))
+    print("Sheets given normals: %d" % widen_sheets(folder, images))
 
 
 if __name__ == "__main__":

@@ -156,53 +156,71 @@ def write_sidecar(sheet, frames):
         file.write("\n")
 
 
-def render(written):
-    """Renders every pose in every facing and lays the cells out as one sheet per animation."""
+def render_sheet(sheet, paths, scratch, normals):
+    """One sheet's cells laid out as an image: the unlit colour, or with `normals` the normal map
+    (see vox_render.py: the game lights the colour from the map)."""
     import bpy
     from PIL import Image
 
     import vox_render as vr
 
-    os.makedirs(PAINTED, exist_ok=True)
-    import tempfile
-    scratch = tempfile.mkdtemp(prefix="crab-cells-")
     x, y, w, h = CELL
+    rows = []
+    suffix = "_n" if normals else ""
+    for column, path in enumerate(paths):
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        size, voxels, palette, glow = vr.read_vox(path)
+        vr.build_mesh(size, voxels, palette, glow, 1, True)
+        vr.setup_scene(1, 1, 1, SAMPLES, lit=LIT)
+        scene = bpy.context.scene
+        width, height = scene.render.resolution_x, scene.render.resolution_y
+        scene.render.resolution_percentage = RENDER_PERCENT
+        scene.render.use_border = True
+        scene.render.use_crop_to_border = True
+        scene.render.border_min_x, scene.render.border_max_x = x / width, (x + w) / width
+        scene.render.border_min_y = 1 - (y + h) / height
+        scene.render.border_max_y = 1 - y / height
+        model = bpy.data.objects["model"]
+        if normals:
+            vr.show_normals(model)
+        cells = []
+        for row in range(len(FACINGS)):
+            # Facing `row` heads at row · 22.5° on the ground, counted from the screen's right
+            # towards its top; the model's +x heads that way once turned 45° more.
+            model.rotation_euler = (0, 0, math.radians(row * 22.5 + 45))
+            out = os.path.join(scratch, f"{sheet}_{row}_{column}{suffix}.png")
+            scene.render.filepath = out
+            bpy.ops.render.render(write_still=True)
+            cells.append(out)
+        rows.append(cells)
+        print(f"{sheet} pose {column}: {len(cells)} facings{' (normals)' if normals else ''}", flush=True)
+    first = Image.open(rows[0][0])
+    cw, ch = first.size
+    image = Image.new("RGBA", (cw * len(rows), ch * len(FACINGS)))
+    for column, cells in enumerate(rows):
+        for row, cell in enumerate(cells):
+            image.paste(Image.open(cell).convert("RGBA").resize((cw, ch)), (column * cw, row * ch))
+    return image, len(rows), cw, ch
+
+
+def render(written):
+    """Renders every pose in every facing and lays the cells out as one sheet per animation."""
+    import tempfile
+
+    os.makedirs(PAINTED, exist_ok=True)
+    scratch = tempfile.mkdtemp(prefix="crab-cells-")
     for sheet, paths in written.items():
-        rows = []
-        for column, path in enumerate(paths):
-            bpy.ops.wm.read_factory_settings(use_empty=True)
-            size, voxels, palette, glow = vr.read_vox(path)
-            vr.build_mesh(size, voxels, palette, glow, 1, True)
-            vr.setup_scene(1, 1, 1, SAMPLES)
-            scene = bpy.context.scene
-            width, height = scene.render.resolution_x, scene.render.resolution_y
-            scene.render.resolution_percentage = RENDER_PERCENT
-            scene.render.use_border = True
-            scene.render.use_crop_to_border = True
-            scene.render.border_min_x, scene.render.border_max_x = x / width, (x + w) / width
-            scene.render.border_min_y = 1 - (y + h) / height
-            scene.render.border_max_y = 1 - y / height
-            model = bpy.data.objects["model"]
-            cells = []
-            for row in range(len(FACINGS)):
-                # Facing `row` heads at row · 22.5° on the ground, counted from the screen's right
-                # towards its top; the model's +x heads that way once turned 45° more.
-                model.rotation_euler = (0, 0, math.radians(row * 22.5 + 45))
-                out = os.path.join(scratch, f"{sheet}_{row}_{column}.png")
-                scene.render.filepath = out
-                bpy.ops.render.render(write_still=True)
-                cells.append(out)
-            rows.append(cells)
-            print(f"{sheet} pose {column}: {len(cells)} facings", flush=True)
-        first = Image.open(rows[0][0])
-        cw, ch = first.size
-        image = Image.new("RGBA", (cw * len(rows), ch * len(FACINGS)))
-        for column, cells in enumerate(rows):
-            for row, cell in enumerate(cells):
-                image.paste(Image.open(cell).convert("RGBA").resize((cw, ch)), (column * cw, row * ch))
+        image, poses, cw, ch = render_sheet(sheet, paths, scratch, False)
         target = os.path.join(PAINTED, f"crab_{sheet}.png")
         image.save(target)
-        print(f"ok {target}: {len(rows)} poses x {len(FACINGS)} facings, cell {cw} x {ch}")
+        print(f"ok {target}: {poses} poses x {len(FACINGS)} facings, cell {cw} x {ch}")
+        if not LIT:
+            maps, *_ = render_sheet(sheet, paths, scratch, True)
+            maps.save(os.path.join(PAINTED, f"crab_{sheet}.normal.png"))
+            print(f"ok crab_{sheet}.normal.png", flush=True)
+
+
+LIT = "--lit" in sys.argv        # the old sheets, lit by the baked sun, with no normal map
 
 
 def main():

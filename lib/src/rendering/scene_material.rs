@@ -17,6 +17,10 @@ pub const SHADOW: f32 = 1.0;
 /// there is no normal map to read for it, so the shader leaves it as drawn.
 pub const UNLIT: f32 = 1.0;
 
+/// `normal.x` of a sprite vertex drawn from a sheet that carries its own normal map on the right
+/// half of the texture: the shader reads it half a texture over (`u + 0.5`).
+pub const SHEET_NORMALS: f32 = 2.0;
+
 /// The name the shader gives the shadow atlas. `Texture` and `_ScreenTexture` are Macroquad's
 const SHADOW_MAP: &str = "ShadowMap";
 
@@ -97,8 +101,8 @@ const float FIRE_SHAPING = 3.0;
 // The sprite shaded by its normal: the sun of the phase and the fires near it. Sprites are drawn
 // without light and carry their surface normals in a second atlas; where that has no map (alpha 0)
 // the sprite is left as drawn.
-vec3 shade(vec3 colour, vec2 at) {
-    vec4 map = texture2D(Normals, at);
+vec3 shade(vec3 colour, vec2 at, bool sheet) {
+    vec4 map = sheet ? texture2D(Texture, at + vec2(0.5, 0.0)) : texture2D(Normals, at);
     if (map.a < 0.5) {
         return colour;
     }
@@ -139,9 +143,10 @@ void main() {
             discard;
         }
         vec4 sprite = color * texture2D(Texture, uv);
-        // data.x is UNLIT for a sprite whose texture is not the atlas: the normal atlas only
-        // describes the atlas, so a sheet's UVs must not read it.
-        vec3 lit = data.x > 0.5 ? sprite.rgb : shade(sprite.rgb, uv);
+        // data.x says where the sprite's normals are: 0 in the normal atlas, UNLIT (1) nowhere (a
+        // sheet without a map: the normal atlas does not describe its UVs), SHEET_NORMALS (2) in
+        // the right half of its own texture.
+        vec3 lit = data.x > 0.5 && data.x < 1.5 ? sprite.rgb : shade(sprite.rgb, uv, data.x > 1.5);
         gl_FragColor = vec4(lit, sprite.a);
     }
 }"#;

@@ -337,11 +337,16 @@ def setup_scene(nx, ny, nz, samples, lit=True):
     scene.world = world
 
 
-def render_normals(model, target, samples=8):
-    """Renders the model again with every surface showing its normal as a colour, to `target`.
-    Raw view transform and no denoise: the pixels must stay exactly `normal * 0.5 + 0.5`."""
+def show_normals(model, samples=8):
+    """Turns the scene's model into its normal map: every surface shows its normal as a colour,
+    nothing lights it, the view transform is Raw and nothing is denoised, so the pixels stay
+    exactly `normal * 0.5 + 0.5`. Whatever is rendered next (any pose, any turn) is a map."""
     scene = bpy.context.scene
-    for mat in model.data.materials:
+    for slot, mat in enumerate(model.data.materials):
+        if mat is None:                      # an empty slot would render black: give it a material
+            mat = bpy.data.materials.new("normals")
+            mat.use_nodes = True
+            model.data.materials[slot] = mat
         tree = mat.node_tree
         tree.nodes.clear()
         geometry = tree.nodes.new("ShaderNodeNewGeometry")
@@ -360,13 +365,13 @@ def render_normals(model, target, samples=8):
     scene.view_settings.view_transform = "Raw"
     scene.cycles.samples = samples
     scene.cycles.use_denoising = False
-    scene.render.filepath = target
+
+
+def render_normals(model, target, samples=8):
+    """Renders the model with every surface showing its normal as a colour, to `target`."""
+    show_normals(model, samples)
+    bpy.context.scene.render.filepath = target
     bpy.ops.render.render(write_still=True)
-
-
-# A sun of energy E lights a matte face that looks straight at it to E / π times its colour.
-# The top face looks up, not at the sun, and must end at its palette colour: sky + sun = 1.
-SUN_ENERGY = math.pi * (1 - SKY) / Vector(SUN_FROM).normalized().z
 
 
 def normal_path(sprite):

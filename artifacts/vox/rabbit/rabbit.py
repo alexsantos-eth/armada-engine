@@ -169,8 +169,10 @@ def write_sidecar(sheet, frames):
         file.write("\n")
 
 
-def render_cells(path, rows, scratch, name):
-    """Renders the pose at `path` in the facings `rows`; returns the cell images in that order."""
+def render_cells(path, rows, scratch, name, normals=False):
+    """Renders the pose at `path` in the facings `rows`; returns the cell images in that order.
+    The cells are unlit, the colour of the fur with its ambient occlusion: the game lights them
+    from the normal map that `normals` renders instead (see vox_render.py)."""
     import bpy
 
     import vox_render as vr
@@ -179,7 +181,7 @@ def render_cells(path, rows, scratch, name):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     size, voxels, palette, glow = vr.read_vox(path)
     vr.build_mesh(size, voxels, palette, glow, 1, True)
-    vr.setup_scene(1, 1, 1, SAMPLES)
+    vr.setup_scene(1, 1, 1, SAMPLES, lit=LIT)
     scene = bpy.context.scene
     width, height = scene.render.resolution_x, scene.render.resolution_y
     scene.render.resolution_percentage = RENDER_PERCENT
@@ -189,6 +191,8 @@ def render_cells(path, rows, scratch, name):
     scene.render.border_min_y = 1 - (y + h) / height
     scene.render.border_max_y = 1 - y / height
     model = bpy.data.objects["model"]
+    if normals:
+        vr.show_normals(model)
     cells = []
     for row in rows:
         # Facing `row` heads at row · 22.5° on the ground, counted from the screen's right
@@ -229,6 +233,12 @@ def render(written):
         target = os.path.join(PAINTED, f"rabbit_{sheet}.png")
         cw, ch = lay_out(columns, target)
         print(f"ok {target}: {len(columns)} poses x {len(FACINGS)} facings, cell {cw} x {ch}")
+        if LIT:
+            continue
+        maps = [render_cells(path, range(len(FACINGS)), scratch, f"{sheet}_{column}_n", normals=True)
+                for column, path in enumerate(paths)]
+        lay_out(maps, os.path.join(PAINTED, f"rabbit_{sheet}.normal.png"))
+        print(f"ok rabbit_{sheet}.normal.png", flush=True)
 
 
 def preview(written):
@@ -243,6 +253,9 @@ def preview(written):
     os.makedirs(os.path.dirname(target), exist_ok=True)
     lay_out(columns, target)
     print(f"ok {target}")
+
+
+LIT = "--lit" in sys.argv        # the old sheets, lit by the baked sun, with no normal map
 
 
 def main():

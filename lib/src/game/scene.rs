@@ -102,7 +102,8 @@ pub(crate) fn npc_sheets(
     }
 }
 
-/// Size of a heap's shadow on the ground against the player's.
+/// Size of a heap's shadow on the ground against the player's; a loose voxel of a blast casts the
+/// same one, until it shrinks and fades.
 const DROP_SHADOW_SCALE: f64 = 0.45;
 
 /// The player's depth key for this frame. It stands on its rounded column, but the key's
@@ -1115,6 +1116,53 @@ impl Game {
     /// or jump sheet, the shadows falling on it and its reflection, laid out like the player's.
     /// The heaps of items on the ground: each one tossed out of what dropped it, then bobbing
     /// over a small shadow of its own, sorted with the figures by where it lies.
+    /// A small shadow on the ground under a loose piece: `ground` is the spot on the screen under
+    /// it, `elevation` the level it stands over and `lift` the blocks it floats above that.
+    /// `scale` is the size of the shadow against the player's and the share of its strength.
+    #[allow(clippy::too_many_arguments)]
+    fn push_piece_shadow(
+        manager: &iso::world::ChunkManager,
+        draws: &mut Vec<SpriteDraw>,
+        column: WorldCoord,
+        ground: ScreenPoint,
+        elevation: f64,
+        lift: f64,
+        (scale, strength): (f64, f64),
+        light: iso::lighting::PhaseLight,
+        projection: ProjectionConfig,
+    ) {
+        let mut shadow = crate::npc::npc_view::scaled_shadow(
+            player_shadow(ground, lift, projection, light),
+            scale,
+        );
+        shadow.alpha *= strength as f32;
+
+        let outline = shadow_clip::sheared_ellipse(
+            shadow.centre,
+            shadow.width,
+            shadow.height,
+            shadow.shear,
+            16,
+        );
+        let clip = shadow_clip::ground_diamonds(&outline, elevation, projection, |x, y| {
+            manager.column_at(x, y).map(|c| c.elevation)
+        });
+        draws.push(SpriteDraw::ground_ellipse(
+            player_key(
+                column,
+                elevation,
+                shadow_view::GROUND_SHADOW_LAYER,
+                projection.tile_height,
+            ),
+            shadow.centre,
+            shadow.width,
+            shadow.height,
+            shadow.alpha,
+            shadow.shear,
+            clip,
+        ));
+    }
+
     fn collect_drops(&mut self, view: &FrameView) {
         let projection = view.projection;
         if self.drop_views.advance(view.frame_ms, self.drops.list()) > 0 {
@@ -1156,35 +1204,17 @@ impl Game {
                 continue;
             }
             let texture = self.atlas.asset(sprite).map_or(0, |asset| asset.texture);
-            let shadow = crate::npc::npc_view::scaled_shadow(
-                player_shadow(ground, pose.lift, projection, light),
-                DROP_SHADOW_SCALE,
+            Self::push_piece_shadow(
+                &self.manager,
+                &mut self.draws,
+                column,
+                ground,
+                drop.elevation,
+                pose.lift,
+                (DROP_SHADOW_SCALE, 1.0),
+                light,
+                projection,
             );
-            let outline = shadow_clip::sheared_ellipse(
-                shadow.centre,
-                shadow.width,
-                shadow.height,
-                shadow.shear,
-                16,
-            );
-            let clip =
-                shadow_clip::ground_diamonds(&outline, drop.elevation, projection, |x, y| {
-                    self.manager.column_at(x, y).map(|c| c.elevation)
-                });
-            self.draws.push(SpriteDraw::ground_ellipse(
-                player_key(
-                    column,
-                    drop.elevation,
-                    shadow_view::GROUND_SHADOW_LAYER,
-                    projection.tile_height,
-                ),
-                shadow.centre,
-                shadow.width,
-                shadow.height,
-                shadow.alpha,
-                shadow.shear,
-                clip,
-            ));
             let key = self.figure_draw_key(pose.at, drop.elevation, projection.tile_height);
             self.draws
                 .push(SpriteDraw::whole(key, texture, frame, layout));
@@ -1359,6 +1389,47 @@ impl Game {
         });
         self.debris
             .collect(projection, &self.atlas, &mut self.draws);
+        self.collect_debris_shadows(projection);
+    }
+
+    /// The shadow under every loose voxel of an entity coming apart, like the one under a drop,
+    /// so the scrap that fades does not float shadowless beside the pieces that stay.
+    fn collect_debris_shadows(&mut self, projection: ProjectionConfig) {
+        let light = self
+            .shadows
+            .as_ref()
+            .map(crate::lighting::shadow_view::ShadowScene::phase)
+            .unwrap_or_else(|| iso::lighting::phase_at(self.clock.tick))
+            .light();
+        for piece in self.debris.pieces() {
+            // A blast puts the tile (i, j) at `i..i + 1`; the player's coordinates, which the
+            // feet are placed by, have its centre at the whole number.
+            let at = GridPoint {
+                x: piece.at[0] - 0.5,
+                y: piece.at[1] - 0.5,
+            };
+            let column = get_player_column(at);
+            if !self.manager.is_visible(iso::grid::to_chunk_coord(column)) {
+                continue;
+            }
+            let Some(floor) =
+                crate::harvest::debris_view::floor_at(&self.manager, column.x, column.y)
+            else {
+                continue;
+            };
+            let ground = player_feet(at, floor.top, projection);
+            Self::push_piece_shadow(
+                &self.manager,
+                &mut self.draws,
+                column,
+                ground,
+                floor.top,
+                (piece.at[2] - floor.top).max(0.0),
+                (DROP_SHADOW_SCALE * piece.scale, piece.alpha),
+                light,
+                projection,
+            );
+        }
     }
 
     /// The fires that light the view and the entities that can take their shadows, gathered from
