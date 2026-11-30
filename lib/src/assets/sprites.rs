@@ -25,6 +25,9 @@ pub const WHITE_PATCH: &str = "/assets/shadow/white.png";
 pub struct SpriteAtlas {
     /// Every texture the manifest names, the shared atlas first.
     textures: Vec<Texture2D>,
+    /// Which of those textures carry their normal map on the right half (`pack-normals.py` widens
+    /// a sheet that has one to twice its width): the shader reads it half a texture over.
+    sheet_normals: Vec<bool>,
     by_artwork: HashMap<String, SpriteAsset>,
     sheets: HashMap<String, SheetAsset>,
     /// The middle of [`WHITE_PATCH`] in the shared atlas, in texture coordinates.
@@ -95,6 +98,14 @@ impl SpriteAtlas {
             Some(path) => indices.get(path.as_str()).copied(),
             None => Some(0),
         };
+        let mut sheet_normals = vec![false; textures.len()];
+        for entry in &manifest.entries {
+            if let (Some(i), Some(size)) = (index(entry), entry.texture_size)
+                && i != ATLAS_TEXTURE
+            {
+                sheet_normals[i] = textures[i].width() >= 2.0 * size.width as f32;
+            }
+        }
         let mut by_artwork = HashMap::new();
         let mut sheets = HashMap::new();
         for entry in &manifest.entries {
@@ -139,6 +150,7 @@ impl SpriteAtlas {
             });
         Self {
             textures,
+            sheet_normals,
             by_artwork,
             sheets,
             white,
@@ -215,8 +227,8 @@ impl SpriteAtlas {
     pub fn draw(&self, texture: usize, frame: SpriteFrame, layout: SpriteLayout, tint: Color) {
         let source = self.source(frame);
         if texture != ATLAS_TEXTURE {
-            // A sheet: through a mesh of its own, so its vertices can say the normal atlas
-            // does not describe it (see `scene_material::UNLIT`).
+            // A sheet: through a mesh of its own, so its vertices can say where its normals are
+            // (see `scene_material::SHEET_NORMALS`).
             let sheet = self.texture(texture).clone();
             let (width, height) = (sheet.width(), sheet.height());
             let mut vertices = Vec::with_capacity(4);
@@ -234,7 +246,7 @@ impl SpriteAtlas {
                     (0.0, 0.0),
                     crate::rendering::scene_material::SPRITE,
                 );
-                corner.normal.x = crate::rendering::scene_material::UNLIT;
+                corner.normal.x = self.map_flag(texture);
                 vertices.push(corner);
             }
             draw_mesh(&Mesh {
@@ -632,17 +644,35 @@ impl SpriteAtlas {
                 stamp.over(vertex);
             }
         }
-        let from_atlas = self.scratch.texture.as_ref().is_none_or(|texture| {
-            texture.raw_miniquad_id() == self.textures[ATLAS_TEXTURE].raw_miniquad_id()
+        let flag = self.scratch.texture.as_ref().map_or(0.0, |texture| {
+            self.textures
+                .iter()
+                .position(|known| known.raw_miniquad_id() == texture.raw_miniquad_id())
+                .map_or(crate::rendering::scene_material::UNLIT, |index| {
+                    self.map_flag(index)
+                })
         });
-        if !from_atlas {
+        if flag != 0.0 {
             for vertex in &mut self.scratch.vertices {
                 if vertex.normal.z < 0.5 {
-                    vertex.normal.x = crate::rendering::scene_material::UNLIT;
+                    vertex.normal.x = flag;
                 }
             }
         }
         draw_mesh(&self.scratch);
+    }
+
+    /// What a sprite vertex drawn from texture `index` says about its normal map (`normal.x`): 0
+    /// for the shared atlas, whose map is the normal atlas; [`SHEET_NORMALS`] for a sheet that
+    /// carries its own; [`UNLIT`] for one that has none.
+    fn map_flag(&self, index: usize) -> f32 {
+        if index == ATLAS_TEXTURE {
+            0.0
+        } else if self.sheet_normals.get(index).copied().unwrap_or(false) {
+            crate::rendering::scene_material::SHEET_NORMALS
+        } else {
+            crate::rendering::scene_material::UNLIT
+        }
     }
 
     /// The frame's pixels in the atlas, pulled in by half a texel on every side.

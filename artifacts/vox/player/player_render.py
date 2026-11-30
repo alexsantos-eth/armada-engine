@@ -183,9 +183,19 @@ def render(parts, yaw, cell):
         occlusion -= weight * np.clip(1 - surface(p + n * reach_out, scene)[0] / reach_out, 0, 1)
     occlusion = np.clip(occlusion, 0.0, 1.0)
 
+    if os.environ.get("ARMADA_RENDER") == "normals":
+        # The surface's normal as a colour, in the axes the game's normal maps use (x right-down,
+        # −y left-down, z up: the figure's y is the opposite way), for the scene shader to light.
+        scene_n = n * np.array([1.0, -1.0, 1.0])
+        return _pack(rays, scene_n * 0.5 + 0.5, nx, ny, out_w, out_h)
     albedo = np.array([m[0] for m in scene[4]])[which]
     gloss = np.array([m[1] for m in scene[4]])[which]
     power = np.array([m[2] for m in scene[4]])[which]
+    if os.environ.get("ARMADA_RENDER") == "unlit":
+        # No sun: the colour with the crowding of the space around it. The game lights it.
+        colour = albedo * (0.55 + 0.45 * occlusion[:, None] ** 1.3)
+        colour[np.array([m[0] == (1.0, 1.0, 1.0) for m in scene[4]])[which]] = 1.0
+        return _pack(rays, colour, nx, ny, out_w, out_h)
     lit = n @ SUN
     # Form first: a clear lit side and a clear shaded side, softened where the light wraps.
     wrap = np.clip((lit + 0.35) / 1.35, 0, 1) ** 1.15
@@ -205,6 +215,11 @@ def render(parts, yaw, cell):
     white = np.array([m[0] == (1.0, 1.0, 1.0) for m in scene[4]])[which]
     colour[white] = 1.0
 
+    return _pack(rays, colour, nx, ny, out_w, out_h)
+
+
+def _pack(rays, colour, nx, ny, out_w, out_h):
+    """The rays' colours as an RGBA array of `out_w` x `out_h`, each pixel the mean of its rays."""
     image = np.zeros((ny * nx, 4))
     image[rays, :3] = np.clip(colour, 0, 1)
     image[rays, 3] = 1.0

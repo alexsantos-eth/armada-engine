@@ -18,6 +18,7 @@ then lib/scripts/build-atlas.sh.
 """
 
 import importlib.util
+import shutil
 import sys
 import zlib
 from pathlib import Path
@@ -58,9 +59,14 @@ def ink(path):
 
 
 def main(names):
-    paths = [source / f"{n}.png" for n in names] or sorted(source.glob("*.png"))
+    paths = [source / f"{n}.png" for n in names] or sorted(p for p in source.glob("*.png") if ".normal" not in p.name)
     for path in paths:
-        ink(path).save(target / ("i_" + path.name.removeprefix("p_")), optimize=True)
+        name = "i_" + path.name.removeprefix("p_")
+        ink(path).save(target / name, optimize=True)
+        # the piece's normal map goes along as it is: the ink line, drawn outside the piece, has none
+        normals = path.with_suffix(".normal.png")
+        if normals.exists():
+            shutil.copyfile(normals, target / name.replace(".png", ".normal.png"))
     print(f"{len(paths)} pieces inked")
 
 

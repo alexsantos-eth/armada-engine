@@ -104,14 +104,15 @@ def sheet_grid(path):
     }
 
 
-def cut_painted(path, grid, out_dir, name, scale):
-    """Cuts a painted sheet into its cells, each scaled to what the drawing would give."""
+def cut_painted(path, grid, out_dir, name, scale, folder="sheets"):
+    """Cuts a painted sheet into its cells, each scaled to what the drawing would give. A normal
+    map (`<sheet>.normal.png`) is cut the same way into `normal_sheets/`, for pack-normals.py."""
     sheet = Image.open(path).convert("RGBA")
     _, _, width, height = grid["cell"]
     rows, columns = len(grid["facings"]), grid["columns"]
     cell_w, cell_h = sheet.width / columns, sheet.height / rows
     size = (pixels(width, scale), pixels(height, scale))
-    directory = os.path.join(out_dir, "sheets", name)
+    directory = os.path.join(out_dir, folder, name)
     os.makedirs(directory, exist_ok=True)
     for row in range(rows):
         for column in range(columns):
@@ -141,6 +142,8 @@ def main():
 
     painted = os.path.join(os.path.dirname(os.path.normpath(svg_dir)), "painted")
     for path in sorted(glob.glob(os.path.join(painted, "*.png"))):
+        if path.endswith(".normal.png"):
+            continue                                   # a sheet's normal map, cut with its sheet
         stem = os.path.splitext(os.path.basename(path))[0]   # e.g. player-16_walk
         folder, separator, sheet = stem.partition("_")
         sidecar = os.path.join(svg_dir, folder, sheet + ".json")
@@ -150,6 +153,10 @@ def main():
             grid = sheet_grid(sidecar)
             assert grid, "%s is not a sheet" % sidecar
             cells += cut_painted(path, grid, out_dir, stem, scale)
+            relief = path[: -len(".png")] + ".normal.png"
+            if os.path.exists(relief):
+                cut_painted(relief, grid, out_dir, stem, scale, folder="normal_sheets")
+                maps += 1
             sheets += 1
         except Exception as error:  # a broken file must not stop the rest of the atlas
             print("warning: failed to cut sheet %s: %s" % (path, error), file=sys.stderr)

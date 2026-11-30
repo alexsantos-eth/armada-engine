@@ -554,23 +554,29 @@ def main():
             label = f"{kind.folder}/{os.path.splitext(name)[0]}"
             if only and not any(label == o or kind.folder == o for o in only):
                 continue
-            layers = []
+            layers, maps = [], []
             for around in (False, True):
                 model = os.path.join(MODELS, stem + ("_top" if around else "") + ".vox")
                 voxels(model, kind.mass(MARGIN, around) + features, around, kind.surface, finish)
                 render(model, os.path.join(tmp, "clay.png"), "clay", MARGIN, around)
-                layers.append(Image.open(os.path.join(tmp, "clay.png")).convert("RGBA").resize(SIZE, Image.LANCZOS))
+                for sprite, stack in (("clay.png", layers), ("clay.normal.png", maps)):
+                    stack.append(Image.open(os.path.join(tmp, sprite)).convert("RGBA").resize(SIZE, Image.LANCZOS))
             bare_vox, bare_png = os.path.join(tmp, "bare.vox"), os.path.join(tmp, "bare.png")
             write(bare_vox, kind.bare() if hasattr(kind, "bare") else kind.mass(), bounds=tile_volume((1, 1, 1)))
             render(bare_vox, bare_png, "voxel")
-            out = Image.open(bare_png).convert("RGBA").resize(SIZE, Image.LANCZOS)
-            out.alpha_composite(layers[0])
-            top = layers[1].copy()                       # the top render, only inside the top face,
-            alpha = Image.composite(top.getchannel("A"), Image.new("L", SIZE, 0), top_mask(kind.floor))
-            top.putalpha(alpha)                          # and over the side render, which fills
-            out.alpha_composite(top)                     # wherever the top one is see-through
-            os.makedirs(os.path.join(ASSETS, kind.folder), exist_ok=True)
-            out.save(os.path.join(ASSETS, kind.folder, name))
+            mask = top_mask(kind.floor)
+            # The sprite and its normal map are laid up the same way: the bare cube under the
+            # side render, and over both the top render inside the top face.
+            for stack, base, target in ((layers, "bare.png", name),
+                                        (maps, "bare.normal.png", name[:-len(".png")] + ".normal.png")):
+                out = Image.open(os.path.join(tmp, base)).convert("RGBA").resize(SIZE, Image.LANCZOS)
+                out.alpha_composite(stack[0])
+                top = stack[1].copy()                    # the top render, only inside the top face,
+                alpha = Image.composite(top.getchannel("A"), Image.new("L", SIZE, 0), mask)
+                top.putalpha(alpha)                      # and over the side render, which fills
+                out.alpha_composite(top)                 # wherever the top one is see-through
+                os.makedirs(os.path.join(ASSETS, kind.folder), exist_ok=True)
+                out.save(os.path.join(ASSETS, kind.folder, target))
             print("ok", label)
 
 

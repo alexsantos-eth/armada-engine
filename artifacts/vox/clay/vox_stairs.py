@@ -111,9 +111,11 @@ def main():
             write(bare, lay(mass()), bounds=volume)
             render(model, os.path.join(tmp, "clay.png"), "clay")
             render(bare, os.path.join(tmp, "bare.png"), "voxel")
-            out = Image.open(os.path.join(tmp, "bare.png")).convert("RGBA")
-            out.alpha_composite(Image.open(os.path.join(tmp, "clay.png")).convert("RGBA"))
-            out.resize(SIZE, Image.LANCZOS).save(os.path.join(OUT_DIR, f"block_{name}.png"))
+            for base, over, target in (("bare.png", "clay.png", f"block_{name}.png"),
+                                       ("bare.normal.png", "clay.normal.png", f"block_{name}.normal.png")):
+                out = Image.open(os.path.join(tmp, base)).convert("RGBA")
+                out.alpha_composite(Image.open(os.path.join(tmp, over)).convert("RGBA"))
+                out.resize(SIZE, Image.LANCZOS).save(os.path.join(OUT_DIR, target))
             print("ok", f"block_{name}.png")
 
 

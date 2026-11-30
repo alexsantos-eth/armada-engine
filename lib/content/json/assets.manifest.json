@@ -5578,7 +5578,7 @@
       "source": "/assets/debris/i_01ca75a726.png",
       "dataTiles": null,
       "frame": {
-        "x": 1770,
+        "x": 1848,
         "y": 3579,
         "width": 75,
         "height": 50
@@ -5605,7 +5605,7 @@
       "frame": {
         "x": 2012,
         "y": 3500,
-        "width": 95,
+        "width": 96,
         "height": 63
       },
       "frames": null,
@@ -5616,7 +5616,7 @@
       "ink": {
         "x": -0.140625,
         "y": -0.127505,
-        "width": 0.296875,
+        "width": 0.3,
         "height": 0.196552
       },
       "colorVariants": 1,
@@ -5628,7 +5628,7 @@
       "source": "/assets/debris/i_04632cf3a6.png",
       "dataTiles": null,
       "frame": {
-        "x": 1557,
+        "x": 1560,
         "y": 3579,
         "width": 75,
         "height": 51
@@ -5703,7 +5703,7 @@
       "source": "/assets/debris/i_113ea43caf.png",
       "dataTiles": null,
       "frame": {
-        "x": 3322,
+        "x": 3330,
         "y": 3579,
         "width": 51,
         "height": 45
@@ -5753,10 +5753,10 @@
       "source": "/assets/debris/i_19eb5e8f34.png",
       "dataTiles": null,
       "frame": {
-        "x": 1545,
+        "x": 1457,
         "y": 3637,
         "width": 36,
-        "height": 36
+        "height": 37
       },
       "frames": null,
       "anchor": {
@@ -5765,9 +5765,9 @@
       },
       "ink": {
         "x": -0.059375,
-        "y": -0.083827,
+        "y": -0.086947,
         "width": 0.1125,
-        "height": 0.112316
+        "height": 0.115436
       },
       "colorVariants": 1,
       "sway": null
@@ -5778,7 +5778,7 @@
       "source": "/assets/debris/i_1ad9e7cac2.png",
       "dataTiles": null,
       "frame": {
-        "x": 2456,
+        "x": 2460,
         "y": 3579,
         "width": 59,
         "height": 46
@@ -5803,7 +5803,7 @@
       "source": "/assets/debris/i_1c234fec79.png",
       "dataTiles": null,
       "frame": {
-        "x": 3110,
+        "x": 3111,
         "y": 3637,
         "width": 39,
         "height": 29
@@ -5828,7 +5828,7 @@
       "source": "/assets/debris/i_2169468282.png",
       "dataTiles": null,
       "frame": {
-        "x": 3150,
+        "x": 3151,
         "y": 3637,
         "width": 39,
         "height": 29
@@ -5878,7 +5878,7 @@
       "source": "/assets/debris/i_2a669cb238.png",
       "dataTiles": null,
       "frame": {
-        "x": 3190,
+        "x": 3191,
         "y": 3637,
         "width": 38,
         "height": 29
@@ -5903,10 +5903,10 @@
       "source": "/assets/debris/i_2d38404003.png",
       "dataTiles": null,
       "frame": {
-        "x": 3229,
+        "x": 3391,
         "y": 3637,
         "width": 36,
-        "height": 29
+        "height": 28
       },
       "frames": null,
       "anchor": {
@@ -5915,9 +5915,9 @@
       },
       "ink": {
         "x": -0.05625,
-        "y": -0.058868,
+        "y": -0.055748,
         "width": 0.1125,
-        "height": 0.090477
+        "height": 0.087357
       },
       "colorVariants": 1,
       "sway": null
@@ -5928,7 +5928,7 @@
       "source": "/assets/debris/i_314dc63ff0.png",
       "dataTiles": null,
       "frame": {
-        "x": 1038,
+        "x": 1110,
         "y": 3500,
         "width": 72,
         "height": 67
@@ -5980,7 +5980,7 @@
       "frame": {
         "x": 3910,
         "y": 3637,
-        "width": 26,
+        "width": 27,
         "height": 22
       },
       "frames": null,
@@ -5989,9 +5989,9 @@
         "y": 1.0
       },
       "ink": {
-        "x": -0.040625,
+        "x": -0.04375,
         "y": -0.043269,
-        "width": 0.08125,
+        "width": 0.084375,
         "height": 0.068637
       },
       "colorVariants": 1,
@@ -6055,7 +6055,7 @@
       "frame": {
         "x": 1998,
         "y": 3637,
-        "width": 47,
+        "width": 48,
         "height": 33
       },
       "frames": null,
@@ -6064,9 +6064,9 @@
         "y": 1.0
       },
       "ink": {
-        "x": -0.071875,
+        "x": -0.075,
         "y": -0.061988,
-        "width": 0.146875,
+        "width": 0.15,
         "height": 0.102956
       },
       "colorVariants": 1,
@@ -6103,7 +6103,7 @@
       "source": "/assets/debris/i_4ea9eb9125.png",
       "dataTiles": null,
       "frame": {
-        "x": 895,
+        "x": 898,
         "y": 3579,
         "width": 72,
         "height": 53
@@ -6128,7 +6128,7 @@
       "source": "/assets/debris/i_4fb8bbb960.png",
       "dataTiles": null,
       "frame": {
-        "x": 675,
+        "x": 677,
         "y": 3579,
         "width": 32,
         "height": 54
@@ -6153,7 +6153,7 @@
       "source": "/assets/debris/i_53a736a2e8.png",
       "dataTiles": null,
       "frame": {
-        "x": 3374,
+        "x": 3382,
         "y": 3579,
         "width": 50,
         "height": 45
@@ -6228,7 +6228,7 @@
       "source": "/assets/debris/i_5f5bad9893.png",
       "dataTiles": null,
       "frame": {
-        "x": 708,
+        "x": 710,
         "y": 3579,
         "width": 32,
         "height": 54
@@ -6278,7 +6278,7 @@
       "source": "/assets/debris/i_63088a47c2.png",
       "dataTiles": null,
       "frame": {
-        "x": 2240,
+        "x": 2244,
         "y": 3579,
         "width": 69,
         "height": 47
@@ -6303,7 +6303,7 @@
       "source": "/assets/debris/i_64cd19ec6a.png",
       "dataTiles": null,
       "frame": {
-        "x": 3058,
+        "x": 3060,
         "y": 3500,
         "width": 69,
         "height": 60
@@ -6328,7 +6328,7 @@
       "source": "/assets/debris/i_658c34ed40.png",
       "dataTiles": null,
       "frame": {
-        "x": 3199,
+        "x": 3244,
         "y": 3500,
         "width": 44,
         "height": 59
@@ -6378,7 +6378,7 @@
       "source": "/assets/debris/i_67a6ecc17c.png",
       "dataTiles": null,
       "frame": {
-        "x": 3554,
+        "x": 3562,
         "y": 3579,
         "width": 49,
         "height": 44
@@ -6403,10 +6403,10 @@
       "source": "/assets/debris/i_67ce5bb465.png",
       "dataTiles": null,
       "frame": {
-        "x": 3244,
+        "x": 3130,
         "y": 3500,
         "width": 42,
-        "height": 59
+        "height": 60
       },
       "frames": null,
       "anchor": {
@@ -6415,9 +6415,9 @@
       },
       "ink": {
         "x": -0.065625,
-        "y": -0.164944,
+        "y": -0.168064,
         "width": 0.13125,
-        "height": 0.184073
+        "height": 0.187193
       },
       "colorVariants": 1,
       "sway": null
@@ -6428,9 +6428,9 @@
       "source": "/assets/debris/i_680a38900c.png",
       "dataTiles": null,
       "frame": {
-        "x": 3287,
+        "x": 3289,
         "y": 3500,
-        "width": 44,
+        "width": 45,
         "height": 59
       },
       "frames": null,
@@ -6441,7 +6441,7 @@
       "ink": {
         "x": -0.06875,
         "y": -0.146225,
-        "width": 0.1375,
+        "width": 0.140625,
         "height": 0.184073
       },
       "colorVariants": 1,
@@ -6478,7 +6478,7 @@
       "source": "/assets/debris/i_6b852a3b7a.png",
       "dataTiles": null,
       "frame": {
-        "x": 3332,
+        "x": 3335,
         "y": 3500,
         "width": 44,
         "height": 59
@@ -6528,7 +6528,7 @@
       "source": "/assets/debris/i_7f3064e489.png",
       "dataTiles": null,
       "frame": {
-        "x": 2108,
+        "x": 2109,
         "y": 3500,
         "width": 97,
         "height": 63
@@ -6578,7 +6578,7 @@
       "source": "/assets/debris/i_8c4178efdd.png",
       "dataTiles": null,
       "frame": {
-        "x": 2629,
+        "x": 2630,
         "y": 3637,
         "width": 34,
         "height": 31
@@ -6603,9 +6603,9 @@
       "source": "/assets/debris/i_8caab76325.png",
       "dataTiles": null,
       "frame": {
-        "x": 3427,
+        "x": 3428,
         "y": 3637,
-        "width": 39,
+        "width": 38,
         "height": 28
       },
       "frames": null,
@@ -6614,9 +6614,9 @@
         "y": 1.0
       },
       "ink": {
-        "x": -0.059375,
+        "x": -0.05625,
         "y": -0.074467,
-        "width": 0.121875,
+        "width": 0.11875,
         "height": 0.087357
       },
       "colorVariants": 1,
@@ -6628,9 +6628,9 @@
       "source": "/assets/debris/i_8eb38514f2.png",
       "dataTiles": null,
       "frame": {
-        "x": 741,
+        "x": 743,
         "y": 3579,
-        "width": 32,
+        "width": 33,
         "height": 54
       },
       "frames": null,
@@ -6639,9 +6639,9 @@
         "y": 1.0
       },
       "ink": {
-        "x": -0.05,
+        "x": -0.053125,
         "y": -0.139985,
-        "width": 0.1,
+        "width": 0.103125,
         "height": 0.168473
       },
       "colorVariants": 1,
@@ -6653,7 +6653,7 @@
       "source": "/assets/debris/i_90b98e5e64.png",
       "dataTiles": null,
       "frame": {
-        "x": 2136,
+        "x": 2137,
         "y": 3637,
         "width": 30,
         "height": 32
@@ -6703,7 +6703,7 @@
       "source": "/assets/debris/i_9b651f5189.png",
       "dataTiles": null,
       "frame": {
-        "x": 2664,
+        "x": 2665,
         "y": 3637,
         "width": 29,
         "height": 31
@@ -6728,7 +6728,7 @@
       "source": "/assets/debris/i_a65228027d.png",
       "dataTiles": null,
       "frame": {
-        "x": 2694,
+        "x": 2695,
         "y": 3637,
         "width": 38,
         "height": 31
@@ -6778,7 +6778,7 @@
       "source": "/assets/debris/i_b28d7b616f.png",
       "dataTiles": null,
       "frame": {
-        "x": 1111,
+        "x": 1183,
         "y": 3500,
         "width": 70,
         "height": 67
@@ -6803,9 +6803,9 @@
       "source": "/assets/debris/i_b695582a71.png",
       "dataTiles": null,
       "frame": {
-        "x": 2693,
+        "x": 2779,
         "y": 3500,
-        "width": 84,
+        "width": 85,
         "height": 61
       },
       "frames": null,
@@ -6814,9 +6814,9 @@
         "y": 1.0
       },
       "ink": {
-        "x": -0.13125,
+        "x": -0.134375,
         "y": -0.161824,
-        "width": 0.2625,
+        "width": 0.265625,
         "height": 0.190313
       },
       "colorVariants": 1,
@@ -6828,7 +6828,7 @@
       "source": "/assets/debris/i_b6d8b1f5a8.png",
       "dataTiles": null,
       "frame": {
-        "x": 2310,
+        "x": 2314,
         "y": 3579,
         "width": 70,
         "height": 47
@@ -6878,7 +6878,7 @@
       "source": "/assets/debris/i_be5c28697a.png",
       "dataTiles": null,
       "frame": {
-        "x": 2307,
+        "x": 2308,
         "y": 3500,
         "width": 85,
         "height": 62
@@ -6978,7 +6978,7 @@
       "source": "/assets/debris/i_c85da66ebe.png",
       "dataTiles": null,
       "frame": {
-        "x": 3804,
+        "x": 3812,
         "y": 3579,
         "width": 57,
         "height": 43
@@ -7003,10 +7003,10 @@
       "source": "/assets/debris/i_c8fc8e3546.png",
       "dataTiles": null,
       "frame": {
-        "x": 1846,
+        "x": 1636,
         "y": 3579,
         "width": 74,
-        "height": 50
+        "height": 51
       },
       "frames": null,
       "anchor": {
@@ -7017,7 +7017,7 @@
         "x": -0.115625,
         "y": -0.099426,
         "width": 0.23125,
-        "height": 0.155994
+        "height": 0.159114
       },
       "colorVariants": 1,
       "sway": null
@@ -7028,7 +7028,7 @@
       "source": "/assets/debris/i_cf1d1ba292.png",
       "dataTiles": null,
       "frame": {
-        "x": 1921,
+        "x": 1924,
         "y": 3579,
         "width": 70,
         "height": 48
@@ -7053,7 +7053,7 @@
       "source": "/assets/debris/i_d169fb3027.png",
       "dataTiles": null,
       "frame": {
-        "x": 1182,
+        "x": 1254,
         "y": 3500,
         "width": 72,
         "height": 67
@@ -7078,7 +7078,7 @@
       "source": "/assets/debris/i_d2293a4a06.png",
       "dataTiles": null,
       "frame": {
-        "x": 2167,
+        "x": 2168,
         "y": 3637,
         "width": 39,
         "height": 32
@@ -7128,7 +7128,7 @@
       "source": "/assets/debris/i_d4dcb3d364.png",
       "dataTiles": null,
       "frame": {
-        "x": 3128,
+        "x": 3173,
         "y": 3500,
         "width": 70,
         "height": 60
@@ -7178,9 +7178,9 @@
       "source": "/assets/debris/i_d686b9a845.png",
       "dataTiles": null,
       "frame": {
-        "x": 3377,
+        "x": 3380,
         "y": 3500,
-        "width": 43,
+        "width": 44,
         "height": 59
       },
       "frames": null,
@@ -7191,7 +7191,7 @@
       "ink": {
         "x": -0.06875,
         "y": -0.149345,
-        "width": 0.134375,
+        "width": 0.1375,
         "height": 0.184073
       },
       "colorVariants": 1,
@@ -7203,7 +7203,7 @@
       "source": "/assets/debris/i_d7282ffb08.png",
       "dataTiles": null,
       "frame": {
-        "x": 3746,
+        "x": 3750,
         "y": 3500,
         "width": 72,
         "height": 58
@@ -7228,7 +7228,7 @@
       "source": "/assets/debris/i_db8d6a67a1.png",
       "dataTiles": null,
       "frame": {
-        "x": 1335,
+        "x": 1338,
         "y": 3579,
         "width": 54,
         "height": 52
@@ -7253,7 +7253,7 @@
       "source": "/assets/debris/i_dccbeae741.png",
       "dataTiles": null,
       "frame": {
-        "x": 3040,
+        "x": 3041,
         "y": 3637,
         "width": 37,
         "height": 30
@@ -7303,7 +7303,7 @@
       "source": "/assets/debris/i_e8930405dd.png",
       "dataTiles": null,
       "frame": {
-        "x": 2516,
+        "x": 2520,
         "y": 3579,
         "width": 59,
         "height": 46
@@ -7353,9 +7353,9 @@
       "source": "/assets/debris/i_ef6a28b204.png",
       "dataTiles": null,
       "frame": {
-        "x": 3862,
+        "x": 3870,
         "y": 3579,
-        "width": 55,
+        "width": 56,
         "height": 43
       },
       "frames": null,
@@ -7366,7 +7366,7 @@
       "ink": {
         "x": -0.0875,
         "y": -0.090067,
-        "width": 0.171875,
+        "width": 0.175,
         "height": 0.134155
       },
       "colorVariants": 1,
@@ -7378,9 +7378,9 @@
       "source": "/assets/debris/i_f205adaec4.png",
       "dataTiles": null,
       "frame": {
-        "x": 1992,
+        "x": 1995,
         "y": 3579,
-        "width": 69,
+        "width": 70,
         "height": 48
       },
       "frames": null,
@@ -7391,7 +7391,7 @@
       "ink": {
         "x": -0.109375,
         "y": -0.093187,
-        "width": 0.215625,
+        "width": 0.21875,
         "height": 0.149754
       },
       "colorVariants": 1,
@@ -7403,7 +7403,7 @@
       "source": "/assets/debris/i_f33d2ae03d.png",
       "dataTiles": null,
       "frame": {
-        "x": 3421,
+        "x": 3425,
         "y": 3500,
         "width": 72,
         "height": 59
@@ -7453,10 +7453,10 @@
       "source": "/assets/debris/i_f83cb09f40.png",
       "dataTiles": null,
       "frame": {
-        "x": 1255,
+        "x": 1038,
         "y": 3500,
         "width": 71,
-        "height": 67
+        "height": 68
       },
       "frames": null,
       "anchor": {
@@ -7465,9 +7465,9 @@
       },
       "ink": {
         "x": -0.109375,
-        "y": -0.155584,
+        "y": -0.158704,
         "width": 0.221875,
-        "height": 0.209032
+        "height": 0.212152
       },
       "colorVariants": 1,
       "sway": null
@@ -7478,7 +7478,7 @@
       "source": "/assets/debris/i_f85df73aaa.png",
       "dataTiles": null,
       "frame": {
-        "x": 774,
+        "x": 777,
         "y": 3579,
         "width": 32,
         "height": 54
@@ -7528,7 +7528,7 @@
       "source": "/assets/debris/i_fb387f9bee.png",
       "dataTiles": null,
       "frame": {
-        "x": 2206,
+        "x": 2207,
         "y": 3500,
         "width": 100,
         "height": 63
@@ -7553,7 +7553,7 @@
       "source": "/assets/debris/i_fdd5cf77dc.png",
       "dataTiles": null,
       "frame": {
-        "x": 2062,
+        "x": 2066,
         "y": 3579,
         "width": 69,
         "height": 48
@@ -7578,10 +7578,10 @@
       "source": "/assets/debris/i_fe65f5ca9b.png",
       "dataTiles": null,
       "frame": {
-        "x": 2778,
+        "x": 2394,
         "y": 3500,
         "width": 84,
-        "height": 61
+        "height": 62
       },
       "frames": null,
       "anchor": {
@@ -7592,7 +7592,7 @@
         "x": -0.13125,
         "y": -0.161824,
         "width": 0.2625,
-        "height": 0.190313
+        "height": 0.193433
       },
       "colorVariants": 1,
       "sway": null
@@ -7628,7 +7628,7 @@
       "source": "/assets/debris/p_01ca75a726.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3918,
+        "x": 3927,
         "y": 3579,
         "width": 68,
         "height": 43
@@ -7678,7 +7678,7 @@
       "source": "/assets/debris/p_031c7171df.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3860,
+        "x": 3864,
         "y": 3500,
         "width": 89,
         "height": 57
@@ -7728,7 +7728,7 @@
       "source": "/assets/debris/p_04632cf3a6.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3987,
+        "x": 3996,
         "y": 3579,
         "width": 68,
         "height": 43
@@ -7803,9 +7803,9 @@
       "source": "/assets/debris/p_111dc42f33.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2576,
+        "x": 2580,
         "y": 3579,
-        "width": 49,
+        "width": 50,
         "height": 46
       },
       "frames": null,
@@ -7816,7 +7816,7 @@
       "ink": {
         "x": -0.078125,
         "y": -0.111906,
-        "width": 0.153125,
+        "width": 0.15625,
         "height": 0.143514
       },
       "colorVariants": 1,
@@ -7903,7 +7903,7 @@
       "source": "/assets/debris/p_17216f69a1.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3604,
+        "x": 3612,
         "y": 3579,
         "width": 50,
         "height": 44
@@ -7930,7 +7930,7 @@
       "frame": {
         "x": 286,
         "y": 3579,
-        "width": 30,
+        "width": 31,
         "height": 56
       },
       "frames": null,
@@ -7939,9 +7939,9 @@
         "y": 1.0
       },
       "ink": {
-        "x": -0.046875,
+        "x": -0.05,
         "y": -0.136865,
-        "width": 0.09375,
+        "width": 0.096875,
         "height": 0.174713
       },
       "colorVariants": 1,
@@ -7953,7 +7953,7 @@
       "source": "/assets/debris/p_19eb5e8f34.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3078,
+        "x": 3079,
         "y": 3637,
         "width": 31,
         "height": 30
@@ -8003,7 +8003,7 @@
       "source": "/assets/debris/p_1c234fec79.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3937,
+        "x": 3938,
         "y": 3637,
         "width": 31,
         "height": 22
@@ -8078,7 +8078,7 @@
       "source": "/assets/debris/p_205a3ce89b.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 968,
+        "x": 971,
         "y": 3579,
         "width": 42,
         "height": 53
@@ -8103,7 +8103,7 @@
       "source": "/assets/debris/p_2169468282.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3969,
+        "x": 3970,
         "y": 3637,
         "width": 33,
         "height": 22
@@ -8153,7 +8153,7 @@
       "source": "/assets/debris/p_25783a6eed.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3266,
+        "x": 3230,
         "y": 3637,
         "width": 58,
         "height": 29
@@ -8253,7 +8253,7 @@
       "source": "/assets/debris/p_2a669cb238.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 4003,
+        "x": 4004,
         "y": 3637,
         "width": 31,
         "height": 22
@@ -8303,7 +8303,7 @@
       "source": "/assets/debris/p_2d38404003.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 4035,
+        "x": 4036,
         "y": 3637,
         "width": 29,
         "height": 22
@@ -8403,7 +8403,7 @@
       "source": "/assets/debris/p_314dc63ff0.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2863,
+        "x": 2865,
         "y": 3500,
         "width": 64,
         "height": 61
@@ -8428,7 +8428,7 @@
       "source": "/assets/debris/p_319e916e28.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3325,
+        "x": 3289,
         "y": 3637,
         "width": 28,
         "height": 29
@@ -8478,7 +8478,7 @@
       "source": "/assets/debris/p_33f14559c5.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2393,
+        "x": 2479,
         "y": 3500,
         "width": 74,
         "height": 62
@@ -8503,7 +8503,7 @@
       "source": "/assets/debris/p_34d624b3ac.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2733,
+        "x": 2734,
         "y": 3637,
         "width": 64,
         "height": 31
@@ -8578,7 +8578,7 @@
       "source": "/assets/debris/p_37185d5782.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3950,
+        "x": 3954,
         "y": 3500,
         "width": 89,
         "height": 57
@@ -8603,7 +8603,7 @@
       "source": "/assets/debris/p_39d6824f00.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 807,
+        "x": 810,
         "y": 3579,
         "width": 43,
         "height": 54
@@ -8628,7 +8628,7 @@
       "source": "/assets/debris/p_3ac4b2c4cd.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2798,
+        "x": 2799,
         "y": 3637,
         "width": 36,
         "height": 31
@@ -8678,7 +8678,7 @@
       "source": "/assets/debris/p_3c9a013133.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3425,
+        "x": 3433,
         "y": 3579,
         "width": 18,
         "height": 45
@@ -8703,7 +8703,7 @@
       "source": "/assets/debris/p_3cf17b821b.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2626,
+        "x": 2631,
         "y": 3579,
         "width": 57,
         "height": 46
@@ -8728,9 +8728,9 @@
       "source": "/assets/debris/p_3daa9f8541.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 317,
+        "x": 318,
         "y": 3579,
-        "width": 30,
+        "width": 31,
         "height": 56
       },
       "frames": null,
@@ -8739,9 +8739,9 @@
         "y": 1.0
       },
       "ink": {
-        "x": -0.046875,
+        "x": -0.05,
         "y": -0.136865,
-        "width": 0.09375,
+        "width": 0.096875,
         "height": 0.174713
       },
       "colorVariants": 1,
@@ -8878,7 +8878,7 @@
       "source": "/assets/debris/p_4d2907c1d5.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2207,
+        "x": 2208,
         "y": 3637,
         "width": 44,
         "height": 32
@@ -8903,7 +8903,7 @@
       "source": "/assets/debris/p_4d7206bd36.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2468,
+        "x": 2554,
         "y": 3500,
         "width": 74,
         "height": 62
@@ -8953,7 +8953,7 @@
       "source": "/assets/debris/p_4ea9eb9125.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2684,
+        "x": 2689,
         "y": 3579,
         "width": 65,
         "height": 46
@@ -8978,7 +8978,7 @@
       "source": "/assets/debris/p_4fb8bbb960.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2132,
+        "x": 2136,
         "y": 3579,
         "width": 26,
         "height": 48
@@ -9028,7 +9028,7 @@
       "source": "/assets/debris/p_5227a219ed.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3655,
+        "x": 3663,
         "y": 3579,
         "width": 50,
         "height": 44
@@ -9203,7 +9203,7 @@
       "source": "/assets/debris/p_5f5bad9893.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2159,
+        "x": 2163,
         "y": 3579,
         "width": 26,
         "height": 48
@@ -9228,7 +9228,7 @@
       "source": "/assets/debris/p_5f8fb595b7.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 4040,
+        "x": 4044,
         "y": 3500,
         "width": 50,
         "height": 57
@@ -9278,7 +9278,7 @@
       "source": "/assets/debris/p_64cd19ec6a.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1011,
+        "x": 1014,
         "y": 3579,
         "width": 62,
         "height": 53
@@ -9303,7 +9303,7 @@
       "source": "/assets/debris/p_655d0442ba.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2543,
+        "x": 2629,
         "y": 3500,
         "width": 74,
         "height": 62
@@ -9328,7 +9328,7 @@
       "source": "/assets/debris/p_658c34ed40.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1074,
+        "x": 1077,
         "y": 3579,
         "width": 38,
         "height": 53
@@ -9353,7 +9353,7 @@
       "source": "/assets/debris/p_674067d8a5.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2252,
+        "x": 2253,
         "y": 3637,
         "width": 84,
         "height": 32
@@ -9428,7 +9428,7 @@
       "source": "/assets/debris/p_67ce5bb465.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1390,
+        "x": 1393,
         "y": 3579,
         "width": 36,
         "height": 52
@@ -9453,7 +9453,7 @@
       "source": "/assets/debris/p_680a38900c.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1113,
+        "x": 1116,
         "y": 3579,
         "width": 38,
         "height": 53
@@ -9503,7 +9503,7 @@
       "source": "/assets/debris/p_6b852a3b7a.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1152,
+        "x": 1155,
         "y": 3579,
         "width": 38,
         "height": 53
@@ -9530,7 +9530,7 @@
       "frame": {
         "x": 1815,
         "y": 3500,
-        "width": 97,
+        "width": 98,
         "height": 64
       },
       "frames": null,
@@ -9539,9 +9539,9 @@
         "y": 1.0
       },
       "ink": {
-        "x": -0.15,
+        "x": -0.153125,
         "y": -0.130625,
-        "width": 0.303125,
+        "width": 0.30625,
         "height": 0.199672
       },
       "colorVariants": 1,
@@ -9553,7 +9553,7 @@
       "source": "/assets/debris/p_6f6139feec.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2337,
+        "x": 2338,
         "y": 3637,
         "width": 84,
         "height": 32
@@ -9628,7 +9628,7 @@
       "source": "/assets/debris/p_76a77893fc.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1633,
+        "x": 1711,
         "y": 3579,
         "width": 70,
         "height": 51
@@ -9653,7 +9653,7 @@
       "source": "/assets/debris/p_78450461fd.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2046,
+        "x": 2047,
         "y": 3637,
         "width": 44,
         "height": 33
@@ -9703,7 +9703,7 @@
       "source": "/assets/debris/p_7c136e9284.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2750,
+        "x": 2755,
         "y": 3579,
         "width": 104,
         "height": 46
@@ -9753,7 +9753,7 @@
       "source": "/assets/debris/p_7d90e4af7d.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 851,
+        "x": 854,
         "y": 3579,
         "width": 43,
         "height": 54
@@ -9803,7 +9803,7 @@
       "source": "/assets/debris/p_7f3064e489.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 348,
+        "x": 350,
         "y": 3579,
         "width": 89,
         "height": 56
@@ -9828,7 +9828,7 @@
       "source": "/assets/debris/p_8433472b1a.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2855,
+        "x": 2860,
         "y": 3579,
         "width": 105,
         "height": 46
@@ -9878,7 +9878,7 @@
       "source": "/assets/debris/p_86b5c6d5c5.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3494,
+        "x": 3498,
         "y": 3500,
         "width": 62,
         "height": 59
@@ -9928,9 +9928,9 @@
       "source": "/assets/debris/p_87cc2b323f.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2961,
+        "x": 2966,
         "y": 3579,
-        "width": 49,
+        "width": 50,
         "height": 46
       },
       "frames": null,
@@ -9941,7 +9941,7 @@
       "ink": {
         "x": -0.078125,
         "y": -0.111906,
-        "width": 0.153125,
+        "width": 0.15625,
         "height": 0.143514
       },
       "colorVariants": 1,
@@ -9978,7 +9978,7 @@
       "source": "/assets/debris/p_8bb8bc21d5.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1457,
+        "x": 1494,
         "y": 3637,
         "width": 43,
         "height": 37
@@ -10028,7 +10028,7 @@
       "source": "/assets/debris/p_8c43f8e22d.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3819,
+        "x": 3823,
         "y": 3500,
         "width": 40,
         "height": 58
@@ -10103,7 +10103,7 @@
       "source": "/assets/debris/p_8eb38514f2.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2186,
+        "x": 2190,
         "y": 3579,
         "width": 26,
         "height": 48
@@ -10128,7 +10128,7 @@
       "source": "/assets/debris/p_8ee6876135.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3011,
+        "x": 3017,
         "y": 3579,
         "width": 104,
         "height": 46
@@ -10253,7 +10253,7 @@
       "source": "/assets/debris/p_9452fd275e.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2422,
+        "x": 2423,
         "y": 3637,
         "width": 64,
         "height": 32
@@ -10378,9 +10378,9 @@
       "source": "/assets/debris/p_9de8e8727e.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3116,
+        "x": 3122,
         "y": 3579,
-        "width": 49,
+        "width": 50,
         "height": 46
       },
       "frames": null,
@@ -10391,7 +10391,7 @@
       "ink": {
         "x": -0.078125,
         "y": -0.111906,
-        "width": 0.153125,
+        "width": 0.15625,
         "height": 0.143514
       },
       "colorVariants": 1,
@@ -10428,9 +10428,9 @@
       "source": "/assets/debris/p_a80851057b.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3166,
+        "x": 3173,
         "y": 3579,
-        "width": 49,
+        "width": 50,
         "height": 46
       },
       "frames": null,
@@ -10441,7 +10441,7 @@
       "ink": {
         "x": -0.078125,
         "y": -0.111906,
-        "width": 0.153125,
+        "width": 0.15625,
         "height": 0.143514
       },
       "colorVariants": 1,
@@ -10453,7 +10453,7 @@
       "source": "/assets/debris/p_a82002b327.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1191,
+        "x": 1194,
         "y": 3579,
         "width": 42,
         "height": 53
@@ -10503,7 +10503,7 @@
       "source": "/assets/debris/p_aa87b08405.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2091,
+        "x": 2092,
         "y": 3637,
         "width": 44,
         "height": 33
@@ -10578,7 +10578,7 @@
       "source": "/assets/debris/p_b28d7b616f.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3557,
+        "x": 3561,
         "y": 3500,
         "width": 62,
         "height": 59
@@ -10653,7 +10653,7 @@
       "source": "/assets/debris/p_b695582a71.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 438,
+        "x": 440,
         "y": 3579,
         "width": 78,
         "height": 56
@@ -10778,7 +10778,7 @@
       "source": "/assets/debris/p_be5c28697a.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 517,
+        "x": 519,
         "y": 3579,
         "width": 78,
         "height": 56
@@ -10803,7 +10803,7 @@
       "source": "/assets/debris/p_c0673c5788.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2487,
+        "x": 2488,
         "y": 3637,
         "width": 44,
         "height": 32
@@ -10853,7 +10853,7 @@
       "source": "/assets/debris/p_c4016beb79.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2532,
+        "x": 2533,
         "y": 3637,
         "width": 51,
         "height": 32
@@ -10878,7 +10878,7 @@
       "source": "/assets/debris/p_c67ef018ce.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3620,
+        "x": 3624,
         "y": 3500,
         "width": 62,
         "height": 59
@@ -10953,7 +10953,7 @@
       "source": "/assets/debris/p_c93d0c24f0.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3216,
+        "x": 3224,
         "y": 3579,
         "width": 105,
         "height": 46
@@ -11078,7 +11078,7 @@
       "source": "/assets/debris/p_d169fb3027.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2928,
+        "x": 2930,
         "y": 3500,
         "width": 64,
         "height": 61
@@ -11103,7 +11103,7 @@
       "source": "/assets/debris/p_d175024686.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3444,
+        "x": 3452,
         "y": 3579,
         "width": 58,
         "height": 45
@@ -11153,7 +11153,7 @@
       "source": "/assets/debris/p_d2ab3fb90f.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3706,
+        "x": 3714,
         "y": 3579,
         "width": 48,
         "height": 44
@@ -11203,7 +11203,7 @@
       "source": "/assets/debris/p_d4dcb3d364.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1234,
+        "x": 1237,
         "y": 3579,
         "width": 62,
         "height": 53
@@ -11253,7 +11253,7 @@
       "source": "/assets/debris/p_d686b9a845.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1297,
+        "x": 1300,
         "y": 3579,
         "width": 37,
         "height": 53
@@ -11278,7 +11278,7 @@
       "source": "/assets/debris/p_d7282ffb08.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1427,
+        "x": 1430,
         "y": 3579,
         "width": 64,
         "height": 52
@@ -11328,7 +11328,7 @@
       "source": "/assets/debris/p_db8d6a67a1.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3503,
+        "x": 3511,
         "y": 3579,
         "width": 50,
         "height": 45
@@ -11353,7 +11353,7 @@
       "source": "/assets/debris/p_dc67d0159c.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2835,
+        "x": 2836,
         "y": 3637,
         "width": 84,
         "height": 31
@@ -11428,7 +11428,7 @@
       "source": "/assets/debris/p_e3f7051d06.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3755,
+        "x": 3763,
         "y": 3579,
         "width": 48,
         "height": 44
@@ -11453,9 +11453,9 @@
       "source": "/assets/debris/p_e7166ef665.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1913,
+        "x": 1914,
         "y": 3500,
-        "width": 98,
+        "width": 97,
         "height": 64
       },
       "frames": null,
@@ -11466,7 +11466,7 @@
       "ink": {
         "x": -0.153125,
         "y": -0.130625,
-        "width": 0.30625,
+        "width": 0.303125,
         "height": 0.199672
       },
       "colorVariants": 1,
@@ -11503,7 +11503,7 @@
       "source": "/assets/debris/p_e9ba1092f2.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2618,
+        "x": 2704,
         "y": 3500,
         "width": 74,
         "height": 62
@@ -11528,7 +11528,7 @@
       "source": "/assets/debris/p_e9ef99037e.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2584,
+        "x": 2585,
         "y": 3637,
         "width": 44,
         "height": 32
@@ -11553,7 +11553,7 @@
       "source": "/assets/debris/p_ee5e4cf58f.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3354,
+        "x": 3318,
         "y": 3637,
         "width": 14,
         "height": 29
@@ -11603,7 +11603,7 @@
       "source": "/assets/debris/p_ef87fe0bcf.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3369,
+        "x": 3333,
         "y": 3637,
         "width": 57,
         "height": 29
@@ -11678,7 +11678,7 @@
       "source": "/assets/debris/p_f33d2ae03d.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1492,
+        "x": 1495,
         "y": 3579,
         "width": 64,
         "height": 52
@@ -11703,7 +11703,7 @@
       "source": "/assets/debris/p_f6b6aeb6ab.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2920,
+        "x": 2921,
         "y": 3637,
         "width": 34,
         "height": 31
@@ -11728,7 +11728,7 @@
       "source": "/assets/debris/p_f7cde0a29b.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1501,
+        "x": 1538,
         "y": 3637,
         "width": 43,
         "height": 37
@@ -11753,7 +11753,7 @@
       "source": "/assets/debris/p_f83cb09f40.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2993,
+        "x": 2995,
         "y": 3500,
         "width": 64,
         "height": 61
@@ -11778,7 +11778,7 @@
       "source": "/assets/debris/p_f85df73aaa.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2213,
+        "x": 2217,
         "y": 3579,
         "width": 26,
         "height": 48
@@ -11803,7 +11803,7 @@
       "source": "/assets/debris/p_f8d9b01f23.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3683,
+        "x": 3687,
         "y": 3500,
         "width": 62,
         "height": 59
@@ -11903,7 +11903,7 @@
       "source": "/assets/debris/p_fd166a7c6e.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2955,
+        "x": 2956,
         "y": 3637,
         "width": 84,
         "height": 31
@@ -11978,7 +11978,7 @@
       "source": "/assets/debris/p_fe65f5ca9b.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 596,
+        "x": 598,
         "y": 3579,
         "width": 78,
         "height": 56
@@ -30400,7 +30400,7 @@
       "source": "/assets/rock/block_2.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2381,
+        "x": 2385,
         "y": 3579,
         "width": 74,
         "height": 47
@@ -30450,7 +30450,7 @@
       "source": "/assets/rock/block_4.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1704,
+        "x": 1782,
         "y": 3579,
         "width": 65,
         "height": 51
