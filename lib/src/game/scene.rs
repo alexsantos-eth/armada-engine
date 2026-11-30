@@ -1402,9 +1402,11 @@ impl Game {
             .unwrap_or_else(|| iso::lighting::phase_at(self.clock.tick))
             .light();
         for piece in self.debris.pieces() {
+            // A blast puts the tile (i, j) at `i..i + 1`; the player's coordinates, which the
+            // feet are placed by, have its centre at the whole number.
             let at = GridPoint {
-                x: piece.at[0],
-                y: piece.at[1],
+                x: piece.at[0] - 0.5,
+                y: piece.at[1] - 0.5,
             };
             let column = get_player_column(at);
             if !self.manager.is_visible(iso::grid::to_chunk_coord(column)) {
