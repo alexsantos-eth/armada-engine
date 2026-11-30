@@ -15,7 +15,7 @@ se retiró del repo; no uses nada de él para un asset nuevo.
 Todas las entidades (naturaleza, piedras rúnicas, casas y edificios) están migradas y viven en `lib/assets/`, junto con el terreno y los dos sprites fijos —el patrón de nubes y el téxel blanco— (ver `lib/docs/ASSET-PIPELINE.md`).
 
 ```
-artifacts/vox/clay/vox_prefabs.py   las piezas del kit            → artifacts/vox/prefabs/*.vox
+artifacts/vox/clay/vox_prefabs.py   las piezas del kit            → lib/assets/prefabs/*.vox
 artifacts/vox/clay/vox_models.py    naturaleza armada             → lib/assets/<tipo>/<nombre>/block.vox
 artifacts/vox/clay/vox_buildings.py piedras, casas y edificios    → lib/assets/<tipo>/<nombre>/block.vox
 artifacts/vox/clay/vox_icons.py     iconos desnudos de ítems y herramientas → lib/assets/item/<id>/bare.png
@@ -406,7 +406,7 @@ tejado), la **forma del tejado** (`gable` bajo, `pyramid` empinada, plano de lon
 pieza propia** (dragón, chimenea, caldero, bote, yunque) y el atrezo junto a la puerta.
 
 **A mano en MagicaVoxel**: modelo nuevo del tamaño de la huella, se importan las piezas de
-`artifacts/vox/prefabs/` (todas llevan la misma paleta) y se colocan sobre la rejilla de 28.
+`lib/assets/prefabs/` (todas llevan la misma paleta) y se colocan sobre la rejilla de 28.
 En MagicaVoxel el eje y va al revés que en `vox_models.py`: lo que aquí es `+y` allí es `−y`.
 Guarda el resultado como `block.vox` en la carpeta del asset (`lib/assets/<tipo>/<nombre>/`) y pasa al render. Un color marcado como
 emisivo en MagicaVoxel brilla en el sprite.

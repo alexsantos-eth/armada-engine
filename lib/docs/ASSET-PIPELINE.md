@@ -10,7 +10,7 @@ por esa ruta son dos sprites fijos —el patrón de nubes y el téxel blanco de 
 viven en `assets/` como cualquier otro sprite.
 
 ```
-artifacts/vox/clay/vox_prefabs.py              las piezas del kit            → artifacts/vox/prefabs/*.vox
+artifacts/vox/clay/vox_prefabs.py              las piezas del kit            → lib/assets/prefabs/*.vox
 artifacts/vox/clay/vox_models.py               las entidades armadas         → lib/assets/<tipo>/<nombre>/block.vox
 artifacts/vox/clay/terrain_clay.py             hierba, tierra, arena, caminos → lib/assets/{grass,ground,sand,path}/block*/sprite.png
 artifacts/vox/clay/grass_clay.py               adornos Clay sobre la hierba  → lib/assets/grass/block_*/block.vox
@@ -38,7 +38,7 @@ archivo; los generadores lo usan. Las hojas de animación (jugador, conejo,
 cangrejo, gallinas) no son carpetas de sprite: solo su rejilla `<hoja>.json` junto al tipo. El terreno
 guarda además `top.vox` (la cara de arriba) junto a su `block.vox`; los iconos viven en
 `lib/assets/item/<id>/` (`block.vox`, el modelo del icono; `bare.png`, su render desnudo; `data.json`, con la pieza de la que sale; y `hand.vox`, el modelo de la herramienta en la mano) y los cuadros del conejo y el cangrejo en `lib/assets/<npc>/states/`.
-Fuera de `lib/assets` solo quedan los prefabs (`artifacts/vox/prefabs/`). Las carpetas sin `sprite.png`
+No queda ningún `.vox` fuera de `lib/assets`: las piezas del kit viven en `lib/assets/prefabs/`. Las carpetas sin `sprite.png`
 no son sprites: `rasterize.py` las ignora.
 
 Los sprites sin migrar a voxel (terreno, gradas, caminos, agua, sombra) son fijos por ahora:
@@ -74,7 +74,7 @@ la skill `armada-voxel-assets`; aquí va el resumen operativo.
 
 ### Piezas
 
-`artifacts/vox/clay/vox_prefabs.py` escribe `artifacts/vox/prefabs/*.vox`: bloque de hoja, tronco, rama,
+`artifacts/vox/clay/vox_prefabs.py` escribe `lib/assets/prefabs/*.vox`: bloque de hoja, tronco, rama,
 fruta, flor… Un vóxel son 4 unidades de plantilla (una casilla, 128 vóxeles; un bloque de alto,
 85), las piezas encajan en un módulo de 28 vóxeles y dejan 1 vóxel de aire por lado, y todos los
 archivos llevan la misma paleta (un color por material, plano, sin luz horneada).

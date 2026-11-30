@@ -136,15 +136,12 @@ fn vox_files(dir: &Path, found: &mut Vec<PathBuf>) {
 }
 
 #[test]
-fn the_only_models_left_outside_the_asset_tree_are_the_prefabs() {
+fn no_model_is_left_outside_the_asset_tree() {
     let artifacts = assets().join("../../artifacts/vox");
     let mut found = Vec::new();
     vox_files(&artifacts, &mut found);
-    let strays: Vec<_> = found
-        .iter()
-        .filter(|path| !path.components().any(|part| part.as_os_str() == "prefabs"))
-        .collect();
-    assert!(strays.is_empty(), "models outside lib/assets: {strays:?}");
+    assert!(found.is_empty(), "models outside lib/assets: {found:?}");
+    assert!(assets().join("prefabs").is_dir(), "the kit pieces live in lib/assets/prefabs");
 }
 
 #[test]

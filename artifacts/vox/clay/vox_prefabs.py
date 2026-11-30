@@ -2,7 +2,7 @@
 # vox_prefabs.py — the voxel prefab kits: small MagicaVoxel pieces (a leaf block, a trunk
 # segment, a fruit…) to assemble the game's entities by hand, instead of one model per asset.
 #
-#   python3 vox_prefabs.py [out_dir]      → one .vox per piece and colour (default: vox/prefabs)
+#   python3 vox_prefabs.py [out_dir]      → one .vox per piece and colour (default: lib/assets/prefabs)
 #
 # vox_models.py assembles the game's entities from these pieces.
 #
@@ -759,7 +759,7 @@ def write(path, boxes, bounds=None):
 
 
 def main():
-    out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "prefabs")
+    out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "lib", "assets", "prefabs")
     os.makedirs(out, exist_ok=True)
     for name, (build, variants) in PIECES.items():
         for variant, color in variants.items():
