@@ -6,7 +6,7 @@
 #   python3 vox_shadow.py                 → lib/content/volumes/shadow-volumes.bin
 #   python3 vox_shadow.py out.bin         → that file instead
 #
-# Reads the models already written to ../models/ (vox_models.py and vox_buildings.py write
+# Reads the models already written to lib/assets/<category>/<name>/block.vox (vox_models.py and vox_buildings.py write
 # them); run it again whenever a model changes. Standard library only.
 #
 # A model is cut into square columns of COLUMN voxels a side. Each column keeps at most
@@ -29,6 +29,7 @@ import os
 import struct
 import sys
 
+import asset_tree
 from vox_buildings import MODELS as BUILT
 from vox_models import MODELS as NATURE
 
@@ -106,7 +107,7 @@ def main(args):
     models = {**NATURE, **BUILT}
     entries = []
     for name, (_, _, asset) in sorted(models.items()):
-        path = os.path.join(here, "..", "models", name + ".vox")
+        path = asset_tree.model(asset)
         if not os.path.exists(path):
             print("  no model for", name, "(run vox_models.py / vox_buildings.py first)")
             continue

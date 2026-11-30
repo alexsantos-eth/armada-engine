@@ -9,8 +9,8 @@
 #
 #   python3 chicken_render.py --cell idle 12 0 out.png    one cell, for looking at
 #   python3 chicken_render.py --colour brown --cell walk 3 2 out.png
-#   python3 chicken_render.py [idle|walk ...]             the white hen's sheets → lib/painted/chicken_*.png
-#   python3 chicken_render.py --colour brown [idle|walk]  the brown one's → lib/painted/hen_*.png
+#   python3 chicken_render.py [idle|walk ...]             the white hen's sheets → lib/assets/chicken/*.png
+#   python3 chicken_render.py --colour brown [idle|walk]  the brown one's → lib/assets/hen/*.png
 #                                                         (their grids are the player's: lib/assets/{chicken,hen}/*.json)
 import json
 import math
@@ -29,7 +29,6 @@ import player_walk as pw         # noqa: E402
 from PIL import Image            # noqa: E402
 
 ROOT = os.path.normpath(os.path.join(HERE, "..", "..", ".."))
-PAINTED = os.path.join(ROOT, "lib", "painted")
 NAME = "chicken"      # white; the brown one is "hen"
 SIDECARS = os.path.join(ROOT, "lib", "assets", NAME)
 
@@ -170,14 +169,14 @@ def sheet(name):
     cell, frames, rows = pr.grid_of(name)
     w, h = round(cell[2] * pr.OUT_SCALE), round(cell[3] * pr.OUT_SCALE)
     jobs = [(name, r, c) for r in range(rows) for c in range(frames)]
-    os.makedirs(PAINTED, exist_ok=True)
+    os.makedirs(SIDECARS, exist_ok=True)
     for mode, suffix in (("lit", ""),) if LIT else (("unlit", ""), ("normals", ".normal")):
         os.environ["ARMADA_RENDER"] = mode
         image = Image.new("RGBA", (w * frames, h * rows), (0, 0, 0, 0))
         with ProcessPoolExecutor() as pool:
             for row, column, pixels in pool.map(pr.render_cell, jobs, chunksize=2):
                 image.paste(Image.fromarray(pixels, "RGBA"), (column * w, row * h))
-        image.save(os.path.join(PAINTED, "%s_%s%s.png" % (NAME, name, suffix)), optimize=True)
+        image.save(os.path.join(SIDECARS, "%s%s.png" % (name, suffix)), optimize=True)
     os.environ.pop("ARMADA_RENDER", None)
     os.makedirs(SIDECARS, exist_ok=True)
     with open(os.path.join(pr.SHEETS, name + ".json"), encoding="utf-8") as file:

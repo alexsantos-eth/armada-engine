@@ -4,7 +4,7 @@
 #
 #   python3 terrain_clay.py [only …]      e.g. grass, sand/block_2, path, path/block_5
 #
-#   → lib/assets/grass/block.png, block_2..4.png    (and ../models/terrain_*.vox)
+#   → lib/assets/grass/block.png, block_2..4.png    (and block.vox / top.vox in each folder)
 #     lib/assets/ground/block.png, block_2..3.png
 #     lib/assets/ground/block_dark.png, _stones, _damp   (the ground's own looks)
 #     lib/assets/sand/block.png, block_2..3.png
@@ -48,6 +48,7 @@ import tempfile
 
 from PIL import Image, ImageDraw
 
+import asset_tree
 import vox_lib
 from grass_clay import blender
 from vox_prefabs import (BOG, EARTH, EARTH_DARK, GRASS_DEEP, GRASS_TOP, GRAVEL, PALETTE, REED, ROCK,
@@ -56,7 +57,6 @@ from vox_prefabs import (BOG, EARTH, EARTH_DARK, GRASS_DEEP, GRASS_TOP, GRAVEL, 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ASSETS = os.path.join(HERE, "..", "..", "..", "lib", "assets")
-MODELS = os.path.join(HERE, "..", "models")
 RENDER = os.path.join(HERE, "vox_render.py")
 SIZE = (512, 427)                 # a terrain sprite: the 1x1x1 template at half size
 
@@ -547,7 +547,6 @@ def jobs():
 
 def main():
     only = sys.argv[1:]
-    os.makedirs(MODELS, exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
         bare_png = None
         for kind, name, stem, features, finish in jobs():
@@ -556,7 +555,8 @@ def main():
                 continue
             layers, maps = [], []
             for around in (False, True):
-                model = os.path.join(MODELS, stem + ("_top" if around else "") + ".vox")
+                os.makedirs(asset_tree.folder(label), exist_ok=True)
+                model = asset_tree.top(label) if around else asset_tree.model(label)
                 voxels(model, kind.mass(MARGIN, around) + features, around, kind.surface, finish)
                 render(model, os.path.join(tmp, "clay.png"), "clay", MARGIN, around)
                 for sprite, stack in (("clay.png", layers), ("clay.normal.png", maps)):
@@ -567,16 +567,18 @@ def main():
             mask = top_mask(kind.floor)
             # The sprite and its normal map are laid up the same way: the bare cube under the
             # side render, and over both the top render inside the top face.
-            for stack, base, target in ((layers, "bare.png", name),
-                                        (maps, "bare.normal.png", name[:-len(".png")] + ".normal.png")):
+            asset = label                                # `grass/block_2`: its folder holds both
+            for stack, base, target in ((layers, "bare.png", asset_tree.sprite(asset)),
+                                        (maps, "bare.normal.png", asset_tree.normal(asset))):
                 out = Image.open(os.path.join(tmp, base)).convert("RGBA").resize(SIZE, Image.LANCZOS)
                 out.alpha_composite(stack[0])
                 top = stack[1].copy()                    # the top render, only inside the top face,
                 alpha = Image.composite(top.getchannel("A"), Image.new("L", SIZE, 0), mask)
                 top.putalpha(alpha)                      # and over the side render, which fills
                 out.alpha_composite(top)                 # wherever the top one is see-through
-                os.makedirs(os.path.join(ASSETS, kind.folder), exist_ok=True)
-                out.save(os.path.join(ASSETS, kind.folder, target))
+                os.makedirs(os.path.dirname(target), exist_ok=True)
+                out.save(target)
+            asset_tree.write_data(asset)
             print("ok", label)
 
 

@@ -2,10 +2,11 @@
 # vox_models.py — the game's nature entities assembled from the voxel pieces of vox_prefabs.py.
 # (vox_buildings.py assembles the built ones: standing stones, houses and buildings.)
 #
-#   python3 vox_models.py                → ../models/<name>.vox for every model
+#   python3 vox_models.py                → block.vox, parts.json and data.json in the folder of each
+#                                          model's asset, lib/assets/<category>/<name>/ (asset_tree.py)
 #   python3 vox_models.py --render       → …and each one rendered onto its asset with vox_render.py
 #   python3 vox_models.py --render tree_3 bush     only those
-#   python3 vox_models.py --parts        → only the <name>.parts.json files (see write_parts)
+#   python3 vox_models.py --parts        → only the parts.json files (see write_parts)
 #
 # Rendering needs Blender: the `blender` on the PATH, or the `bpy` pip module in this Python.
 # A model fills the whole volume of its footprint (128 voxels per tile, 85 per block of
@@ -17,6 +18,7 @@ import shutil
 import subprocess
 import sys
 
+import asset_tree
 from vox_prefabs import BIRCH, CHAR, DEADWOOD, WOOD, MODULE, box, moved, parts_of, piece, spun, tile_volume, turned, write
 
 M = MODULE
@@ -930,7 +932,7 @@ def render(model, sprite):
 
 
 def write_parts(path, name, tiles, asset, boxes):
-    """`<name>.parts.json` beside the model: the pieces the entity is assembled from and where each
+    """`parts.json` beside the model: the pieces the entity is assembled from and where each
     one stands, which is what lets the game blow the entity apart into those pieces when it is
     gathered. `asset` is the sprite it is rendered onto, without its extension: the key the
     game finds it by."""
@@ -942,24 +944,23 @@ def write_parts(path, name, tiles, asset, boxes):
 
 
 def run(models, args):
-    """Write (and with --render, render) the named models of `models`, or all of them."""
+    """Write (and with --render, render) the named models of `models`, or all of them. Each goes
+    into the folder of the asset it is rendered onto (asset_tree.py): `block.vox`, `parts.json`
+    and, with --render, `sprite.png` and `normal.png`; `data.json` says its name and footprint."""
     rendering = "--render" in args
-    parts_only = "--parts" in args          # only the .parts.json files: the .vox files stay as they are
+    parts_only = "--parts" in args          # only the parts.json files: the .vox files stay as they are
     names = [a for a in args if not a.startswith("--")] or list(models)
-    here = os.path.dirname(os.path.abspath(__file__))
-    out = os.path.join(here, "..", "models")
-    assets = os.path.join(here, "..", "..", "..", "lib", "assets")
-    os.makedirs(out, exist_ok=True)
     for name in names:
         build, tiles, asset = models[name]
-        path = os.path.join(out, name + ".vox")
+        path = asset_tree.model(asset)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
         boxes = build()
         if not parts_only:
             write(path, boxes, bounds=tile_volume(tiles))
-        write_parts(os.path.join(out, name + ".parts.json"), name, tiles, asset, boxes)
+            asset_tree.write_data(asset, tiles)
+        write_parts(asset_tree.parts(asset), name, tiles, asset, boxes)
         if rendering and not parts_only:
-            os.makedirs(os.path.dirname(os.path.join(assets, asset)), exist_ok=True)
-            render(path, os.path.join(assets, asset))
+            render(path, asset_tree.sprite(asset))
 
 
 if __name__ == "__main__":

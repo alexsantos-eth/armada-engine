@@ -1,7 +1,6 @@
 # player_gather.py — gather sheet of the player (monkey.py's monkey): a punch.
 # One row per facing, in the walk sheet's order and count; FRAMES columns of one blow, a loop. The
-# blow is Mixamo's "Standing Melee Punch" (a left hook from a crouched guard), read off its rig by
-# player_punch_extract.py into player_punch.json: per frame, the chest's and the head's turn, the
+# blow is a left hook from a crouched guard, kept in player_punch.json: per frame, the chest's and the head's turn, the
 # direction of each arm (shoulder to hand) and leg (hip to ankle), and how far the hips sank. The
 # player model has no rig, only the parts monkey.py's boxes stand for, so each box takes the turn
 # of what it stands for; the clip is timed so its impact (the hand reaching furthest) lands at
@@ -10,7 +9,7 @@
 # them (lib/src/game/scene.rs, by the parity of the blow). The
 # feet stay where they stand, so the engine draws it with the walk sheet's cell.
 #
-#   python3 player_model.py gather           -> lib/painted/player-16_gather.png
+#   python3 player_model.py gather           -> lib/assets/player-16/gather.png
 #
 # Render it with player_model.py, the textured 3D model every live sheet comes from; player_render.py
 # draws the older clay boxes and is only where the poses are looked up.

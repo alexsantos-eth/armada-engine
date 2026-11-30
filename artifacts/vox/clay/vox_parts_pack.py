@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-# vox_parts_pack.py — packs the `<name>.parts.json` files of the entities the player can gather
+# vox_parts_pack.py — packs the `parts.json` files of the entities the player can gather
 # into the one file the game reads, lib/content/json/entity-parts.json.
 #
-#   python3 vox_models.py --parts && python3 vox_buildings.py --parts    → ../models/*.parts.json
+#   python3 vox_models.py --parts && python3 vox_buildings.py --parts    → lib/assets/*/*/parts.json
 #   python3 vox_parts_pack.py                                            → entity-parts.json
 #
-# Each model's `.parts.json` says which pieces of the voxel kit it is assembled from and where
+# Each model's `parts.json` says which pieces of the voxel kit it is assembled from and where
 # each one stands (see vox_prefabs.parts_of). When the player gathers an entity the game blows
 # it apart into those pieces, so only the entities with a harvest rule in items.json are packed:
 # the rest are never taken out of the world. They are found by their sprite, the same key the
@@ -22,7 +22,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LIB = os.path.join(HERE, "..", "..", "..", "lib")
-MODELS = os.path.join(HERE, "..", "models")
+ASSETS = os.path.join(LIB, "assets")
 CONTENT = os.path.join(LIB, "content", "json")
 
 
@@ -53,7 +53,7 @@ def piece_shift(boxes):
 
 
 def packed_parts(model):
-    """The `.parts.json` of a model, as the game reads it: each piece's name, where it stands,
+    """The `parts.json` of a model, as the game reads it: each piece's name, where it stands,
     its sprite, whether it is collectable as an item (`collect`, only written when true) and, for a
     wide piece, how far its sprite was shifted (`shift`)."""
     out = []
@@ -68,20 +68,20 @@ def packed_parts(model):
 
 
 def gathered_models():
-    """{sprite key: model} of the entities with a harvest rule, from their `.parts.json`."""
+    """{sprite key: model} of the entities with a harvest rule, from their `parts.json`."""
     with open(os.path.join(CONTENT, "items.json")) as source:
         gathered = {b for rule in json.load(source)["harvest"] for b in rule["blueprints"]}
     with open(os.path.join(CONTENT, "entities.json")) as source:
         entities = json.load(source)["entities"]
     wanted = {sprite_key(e["asset"]["sprite"]): e["id"] for e in entities if e["id"] in gathered}
     models = {}
-    for path in sorted(glob.glob(os.path.join(MODELS, "*.parts.json"))):
+    for path in sorted(glob.glob(os.path.join(ASSETS, "*", "*", "parts.json"))):
         with open(path) as source:
             model = json.load(source)
         models[model["asset"]] = model
     missing = sorted(set(wanted) - set(models))
     if missing:
-        sys.exit("no .parts.json for " + ", ".join(f"{wanted[key]} ({key})" for key in missing))
+        sys.exit("no parts.json for " + ", ".join(f"{wanted[key]} ({key})" for key in missing))
     return {key: models[key] for key in sorted(wanted)}
 
 

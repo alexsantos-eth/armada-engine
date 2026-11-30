@@ -2,7 +2,7 @@
 #
 # The model is a single textured mesh in a rest pose (standing, arms at its sides), kept with
 # a colour and a weight for each of six bones per vertex: body, head, two arms, two legs
-# (`player_model/model.npz`, made from the GLB by `player_model/build.py`). The sheet
+# (`model.npz`, made from the GLB by `build_player_model.py`). The sheet
 # generators (player_walk.py, player_idle.py, …) already pose monkey.py's boxes for every
 # cell; here each bone takes the motion of the box that stands for it — the body box, the
 # head box, each arm's and each thigh's — turning about the model's own joints, and the skin
@@ -12,7 +12,7 @@
 # The model has no tail, so neither do the sheets. The SVG sheets stay the source of each
 # sheet's grid and poses; this writes one PNG per sheet for `lib/scripts/rasterize.py` to cut.
 #
-#   python3 player_model.py [sheet ...]      -> ../../../lib/painted/player-16_<sheet>.png
+#   python3 player_model.py [sheet ...]      -> lib/assets/player-16/<sheet>.png
 #   python3 player_model.py --cell idle 11 0 out.png
 #
 # A sheet named `chop_<tool id>` (player_chop.py) is the chop with that tool in the right hand:
@@ -35,8 +35,7 @@ from player_render import poses_of, grid_of
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "clay"))     # vox_tools.py
-OUT = os.path.join(HERE, "..", "..", "..", "lib", "painted")
-MODEL = os.path.join(HERE, "player_model", "model.npz")
+MODEL = os.path.join(HERE, "model.npz")
 SIDECARS = os.path.join(HERE, "..", "..", "..", "lib", "assets", "player-16")
 CANVAS_TOP = -341
 DENSITY = 3.0           # points drawn per sample of screen a triangle covers
@@ -399,7 +398,6 @@ def main():
         name, row, column, path = sys.argv[2], int(sys.argv[3]), int(sys.argv[4]), sys.argv[5]
         Image.fromarray(render_cell((name, row, column))[2], "RGBA").save(path)
         return
-    os.makedirs(OUT, exist_ok=True)
     for name in [a for a in sys.argv[1:] if a != "--lit"] or ["idle", "walk", "jump", "climb", "flip", "swim"]:
         cell, frames, rows = grid_of(name)
         if name.startswith("chop_"):
@@ -417,7 +415,7 @@ def main():
                     sheet.paste(Image.fromarray(pixels, "RGBA"), (column * w, row * h))
             if name.startswith("chop_"):
                 sheet, box = fit_sheet(name, sheet, frames, rows, w, h, box)
-            path = os.path.join(OUT, "player-16_%s%s.png" % (name, suffix))
+            path = os.path.join(SIDECARS, "%s%s.png" % (name, suffix))
             sheet.save(path, optimize=True)
             print("ok", os.path.relpath(path, HERE), sheet.size, "%d cells of %dx%d" % (len(jobs), w, h), flush=True)
         os.environ.pop("ARMADA_RENDER", None)

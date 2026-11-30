@@ -16,16 +16,15 @@ import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
 
+import asset_tree
 from vox_models import render
 from vox_parts_pack import collected_pieces, piece_shift, pieces
 from vox_prefabs import SCALE, tile_volume, write
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ASSETS = os.path.join(HERE, "..", "..", "..", "lib", "assets", "debris")
-MODELS = os.path.join(HERE, "..", "models", "debris")
-# The pieces the player picks up are rendered bare here; lib/scripts/ink-debris.py draws their ink
-# line and writes the sprite into ASSETS.
-BARE = os.path.join(HERE, "..", "debris")
+# Every piece renders bare into its own folder (lib/assets/debris/p_<hash>/); for the ones the
+# player picks up, lib/scripts/ink-debris.py draws the ink line from that very sprite and writes
+# lib/assets/debris/i_<hash>/.
 
 
 def boxes_of(shape, shift):
@@ -35,17 +34,18 @@ def boxes_of(shape, shift):
                  color="#" + b["color"], zs=0, pocket=None) for b in shape]
 
 
-def build(name, shape, samples, collect=False):
+def build(name, shape, samples):
     stem = name.split("/")[-1]
     shift = piece_shift(shape)
     tiles = (2, 2, 1) if any(shift) else (1, 1, 1)
-    model = os.path.join(MODELS, stem + ".vox")
+    asset = "debris/" + stem                       # its folder: block.vox, sprite.png, normal.png, data.json
+    os.makedirs(asset_tree.folder(asset), exist_ok=True)
+    model = asset_tree.model(asset)
     write(model, boxes_of(shape, shift), bounds=tile_volume(tiles))
-    sprite = os.path.join(BARE if collect else ASSETS, stem + ".png")
+    sprite = asset_tree.sprite(asset)
     command = [sys.executable, os.path.join(HERE, "vox_render.py"), model, sprite, "--samples", str(samples)]
     subprocess.run(command, check=True, stdout=subprocess.DEVNULL)
-    with open(os.path.join(ASSETS, stem + ".json"), "w") as sidecar:
-        sidecar.write('{"tiles": "%dx%dx%d"}\n' % tiles)
+    asset_tree.write_data(asset, tiles)
     print("  rendered", stem, flush=True)
 
 
@@ -58,21 +58,17 @@ def main():
             value = int(args[at + 1])
             del args[at:at + 2]
             jobs, samples = (value, samples) if flag == "--jobs" else (jobs, value)
-    os.makedirs(ASSETS, exist_ok=True)
-    os.makedirs(BARE, exist_ok=True)
-    os.makedirs(MODELS, exist_ok=True)
     every = pieces()
     collect = collected_pieces()
 
     def done(n):
-        stem = n.split("/")[-1]
-        return os.path.exists(os.path.join(BARE if n in collect else ASSETS, stem + ".png"))
+        return os.path.exists(asset_tree.sprite("debris/" + n.split("/")[-1]))
 
     # Without names, only the sprites that are not there yet (delete one to render it again).
     chosen = {n: s for n, s in every.items()
               if (n.split("/")[-1] in args if args else not done(n))}
     with ThreadPoolExecutor(jobs) as pool:
-        list(pool.map(lambda item: build(item[0], item[1], samples, item[0] in collect), chosen.items()))
+        list(pool.map(lambda item: build(item[0], item[1], samples), chosen.items()))
     print(f"{len(chosen)} of {len(every)} pieces" + ("; now run lib/scripts/ink-debris.py for the collectable ones" if collect & set(chosen) else ""))
 
 

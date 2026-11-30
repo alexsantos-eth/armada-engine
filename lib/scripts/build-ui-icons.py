@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Builds the square icons of the items and the tools the UI kit shows, with their ink outline.
 
-The sources are the BARE clay renders of artifacts/vox/icons/<id>.png (artifacts/vox/clay/vox_icons.py:
+The sources are the BARE clay renders of lib/assets/item/<id>/bare.png (artifacts/vox/clay/vox_icons.py:
 an item is the voxel piece the game drops for it, a tool its leaned model; each one drawn small in
 the middle of a 1024 x 853 canvas). This script crops the icon, fits it to a transparent square and
 draws the ink line around it, the same way for every icon, so an item and a tool always carry the
@@ -10,7 +10,7 @@ very same outline and changing the line never means rendering anything again:
     OUTLINE  the line's width, in pixels of a SIZE x SIZE icon (the kit's `--ac-line` is 4)
     WOBBLE   how far it strays from a true offset curve (the kit's `#ac-wobble` filter)
 
-The icons are committed (web/ui/items/<id>.png) so build-web.sh stays free of Python; run this
+The icons are committed (content/ui/items/<id>.png, the one copy: the game loads them from there and the catalogue too) so build-web.sh stays free of Python; run this
 again whenever an icon source or the outline changes, then `node lib/scripts/export-ui.cjs`.
 
 Run from anywhere: python3 lib/scripts/build-ui-icons.py [wood stone_pickaxe …]   (needs Pillow, numpy)
@@ -33,8 +33,8 @@ SUPER = 2  # the line is drawn at SUPER x SIZE and shrunk, to keep its edge smoo
 MARGIN = round(OUTLINE + WOBBLE) + 3  # transparent border kept clear for the line
 
 lib = Path(__file__).resolve().parent.parent
-source = lib.parent / "artifacts" / "vox" / "icons"
-target = lib / "web" / "ui" / "items"
+source = lib / "assets" / "item"
+target = lib / "content" / "ui" / "items"
 
 
 def wobble(shape, cell, seed):
@@ -77,17 +77,17 @@ def icon(path):
     item = item.resize((max(1, round(item.width * scale)), max(1, round(item.height * scale))), Image.LANCZOS)
     square = Image.new("RGBA", (SIZE * SUPER, SIZE * SUPER), (0, 0, 0, 0))
     square.paste(item, ((square.width - item.width) // 2, (square.height - item.height) // 2))
-    seed = zlib.crc32(path.stem.encode())
+    seed = zlib.crc32(path.parent.name.encode())
     inked = outline(square, OUTLINE * SUPER, WOBBLE * SUPER, WOBBLE_CELL * SUPER, seed)
     return inked.resize((SIZE, SIZE), Image.LANCZOS)
 
 
 def main(names):
     target.mkdir(parents=True, exist_ok=True)
-    paths = [source / f"{n}.png" for n in names] or sorted(source.glob("*.png"))
+    paths = [source / n / "bare.png" for n in names] or sorted(source.glob("*/bare.png"))
     for path in paths:
-        icon(path).save(target / path.name, optimize=True)
-        print(f"{path.name} -> {SIZE}px")
+        icon(path).save(target / f"{path.parent.name}.png", optimize=True)
+        print(f"{path.parent.name} -> {SIZE}px")
 
 
 if __name__ == "__main__":

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 # vox_tools.py — the player's tools (items.json "tools"), assembled from rounded voxel boxes.
 #
-#   python3 vox_tools.py            → ../models/tool_<id>.vox for every tool
+#   python3 vox_tools.py            → lib/assets/item/<id>/hand.vox for every tool
 #
-# One model per tool, in the TOOL frame the in-hand renderer (../player/player_rig.py) holds it
+# One model per tool, in the TOOL frame the in-hand renderer (../player/player_model.py) holds it
 # in: the handle runs up the z axis from its butt at z = 0, the head sits on top and its working
 # edge (an axe's blade, a pick's point) faces +x, y is across the head. The grip is GRIP voxels up the handle (where the fist
 # closes). Sizes are in voxels, as in vox_prefabs.py (1 voxel = 4 canvas units; the monkey is 62
@@ -13,6 +13,7 @@ import math
 import os
 import sys
 
+import asset_tree
 from vox_prefabs import (BONE, BONE_EDGE, COPPER, COPPER_BRIGHT, FLINT, HANDLE, LEAF_DARK, MOSS, NET, ROCK,
                          ROPE, STEEL, TIMBER, WOOD, box, tile_volume, write)
 
@@ -161,12 +162,11 @@ def icons():
 
 
 def main(names):
-    """The tools' own models (`tool_<id>.vox`, in the hand's frame). Their icons are rendered by
+    """The tools' own models (`lib/assets/item/<id>/hand.vox`, in the hand's frame). Their icons are rendered by
     `vox_icons.py --render`."""
-    out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "models")
-    os.makedirs(out, exist_ok=True)
     for name in names or TOOLS:
-        write(os.path.join(out, "tool_%s.vox" % name), TOOLS[name](), bounds=tile_volume((1, 1, 1)))
+        os.makedirs(asset_tree.folder("item/" + name), exist_ok=True)
+        write(os.path.join(asset_tree.folder("item/" + name), "hand.vox"), TOOLS[name](), bounds=tile_volume((1, 1, 1)))
 
 
 if __name__ == "__main__":

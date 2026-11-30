@@ -13,7 +13,7 @@
 # `chop_<tool id>`, all with these poses; the feet stay where they stand, so the engine draws it
 # with the walk sheet's cell, like the gather sheet.
 #
-#   python3 player_model.py chop_flint_axe  -> lib/painted/player-16_chop_flint_axe.png
+#   python3 player_model.py chop_flint_axe  -> lib/assets/player-16/chop_flint_axe.png
 #
 # Requires shapely (see iso_lib.py).
 import math

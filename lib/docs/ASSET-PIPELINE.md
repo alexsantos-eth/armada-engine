@@ -11,15 +11,15 @@ viven en `assets/` como cualquier otro sprite.
 
 ```
 artifacts/vox/clay/vox_prefabs.py              las piezas del kit            → artifacts/vox/prefabs/*.vox
-artifacts/vox/clay/vox_models.py               las entidades armadas         → artifacts/vox/models/<nombre>.vox
-artifacts/vox/clay/terrain_clay.py             hierba, tierra, arena, caminos → lib/assets/{grass,ground,sand,path}/block*.png
-artifacts/vox/clay/grass_clay.py               adornos Clay sobre la hierba  → artifacts/vox/models/block_*.vox
+artifacts/vox/clay/vox_models.py               las entidades armadas         → lib/assets/<tipo>/<nombre>/block.vox
+artifacts/vox/clay/terrain_clay.py             hierba, tierra, arena, caminos → lib/assets/{grass,ground,sand,path}/block*/sprite.png
+artifacts/vox/clay/grass_clay.py               adornos Clay sobre la hierba  → lib/assets/grass/block_*/block.vox
         │
         ▼
 artifacts/vox/clay/vox_render.py (Blender)     modelo → sprite sobre el lienzo de plantilla
         │
         ▼
-lib/assets/<tipo>/<nombre>.png                (+ .json de huella cuando la huella no es 1x1x1)
+lib/assets/<tipo>/<nombre>/{sprite.png, normal.png, data.json}
         │
         ▼
 lib/scripts/build-atlas.sh            rasterize.py → pack_atlas → atlas.png + assets.manifest.json
@@ -27,6 +27,19 @@ lib/scripts/build-atlas.sh            rasterize.py → pack_atlas → atlas.png 
         ▼
 cargo build                           el manifiesto va dentro del binario (include_str!)
 ```
+
+**Un asset es una carpeta.** `lib/assets/<tipo>/<nombre>/` guarda todo lo suyo: `sprite.png` (el color,
+sin luz), `normal.png` (su mapa de normales), `data.json` (`id`, `name` —lo que el maker enseña— y
+`tiles`, la huella, p. ej. `"2x1x2"`) y, si es una entidad armada, `block.vox` (el modelo) y `parts.json`
+(las piezas de las que se armó). El juego sigue buscando el sprite por `/assets/<tipo>/<nombre>.png`
+(la carpeta y `sprite.png` son cosa del empaquetador: `rasterize.py` y `pack_atlas.rs`), así que
+`entities.json` y el manifiesto no cambian. `artifacts/vox/clay/asset_tree.py` dice dónde va cada
+archivo; los generadores lo usan. Las hojas de animación (jugador, conejo,
+cangrejo, gallinas) no son carpetas de sprite: solo su rejilla `<hoja>.json` junto al tipo. El terreno
+guarda además `top.vox` (la cara de arriba) junto a su `block.vox`; los iconos viven en
+`lib/assets/item/<id>/` (`block.vox`, el modelo del icono; `bare.png`, su render desnudo; `data.json`, con la pieza de la que sale; y `hand.vox`, el modelo de la herramienta en la mano) y los cuadros del conejo y el cangrejo en `lib/assets/<npc>/states/`.
+Fuera de `lib/assets` solo quedan los prefabs (`artifacts/vox/prefabs/`). Las carpetas sin `sprite.png`
+no son sprites: `rasterize.py` las ignora.
 
 Los sprites sin migrar a voxel (terreno, gradas, caminos, agua, sombra) son fijos por ahora:
 son el PNG que hay en `assets/`, y el PNG manda. Cuando uno migre a
@@ -70,16 +83,16 @@ archivos llevan la misma paleta (un color por material, plano, sin luz horneada)
 
 `artifacts/vox/clay/vox_models.py` arma las entidades con las piezas (los trece árboles, el arbusto, los
 tres bosquecillos en sus dos orientaciones, las tres piedras pequeñas `rock_small*` y las dos
-piedras medianas `rock_medium` y `rock_medium_2`); sus modelos quedan en `artifacts/vox/models/<nombre>.vox`. El modelo ocupa
+piedras medianas `rock_medium` y `rock_medium_2`); sus modelos quedan en `lib/assets/<tipo>/<nombre>/block.vox`. El modelo ocupa
 **el volumen entero de su huella** (128 × 128 × 170 para un árbol 1x1x2), con el pie en el
 centro del suelo de la casilla ancla: así el archivo dice dónde está plantado.
 
-### Cómo se arma, en JSON (`*.parts.json`)
+### Cómo se arma, en JSON (`parts.json`)
 
 Cada pieza lleva `collect`: si se queda flotando como ítem al recolectar la entidad. Por defecto lo es toda pieza que algún ítem de `items.json` declara en `pieces`; para dejar una de adorno, `put(..., collect=False)` en el modelo (los hongos pequeños de `mushrooms`) y `vox_models.py --parts` + `vox_parts_pack.py`.
 
 Cada modelo de `vox_models.py` y `vox_buildings.py` escribe junto a su `.vox` un
-`artifacts/vox/models/<nombre>.parts.json` con **las piezas del kit de las que se armó**: por pieza,
+`parts.json` (en la carpeta del asset) con **las piezas del kit de las que se armó**: por pieza,
 su nombre (`trunk`, `leaf_block`…), el vóxel donde está plantada (`at`: el medio de su huella, sobre su
 punto más bajo, en vóxeles desde el pie de la casilla ancla) y sus cajas (`c` centro y `h` medios
 tamaños, en vóxeles desde `at`, y `color`). `vox_prefabs.piece()` marca cada instancia y `parts_of`
@@ -89,7 +102,7 @@ están (el `.vox` versionado puede ir por detrás del generador).
 
 `python3 artifacts/vox/clay/vox_parts_pack.py` junta los de las entidades con regla de recolección en
 `items.json` en `lib/content/json/entity-parts.json` (por pieza: nombre, dónde está, su sprite `debris/p_<hash>`, el hash de sus cajas, y `collect` si al talar queda flotando como ítem), que el juego lee (`iso::debris::parse_parts`) para
-hacer estallar la entidad en sus piezas al recolectarla. Se busca por el sprite (`tree/block_2`). `python3 artifacts/vox/clay/vox_debris.py` renderiza con Blender (clay, 32 muestras, unos 7 s cada una) un sprite por pieza distinta que falte en `lib/assets/debris/` (con nombres, esos aunque existan), con el origen de la pieza en el pie de la casilla; una pieza más ancha que una casilla va en un lienzo 2x2 y movida 64 vóxeles (`shift` en el JSON). Las piezas `collect` se renderizan sin contorno en `artifacts/vox/debris/` y `python3 lib/scripts/ink-debris.py` les dibuja el mismo contorno de tinta de los iconos (`build-ui-icons.py`) hacia `lib/assets/debris/`, para distinguir lo recolectable del escombro. Después `build-atlas.sh` y recompilar. Al
+hacer estallar la entidad en sus piezas al recolectarla. Se busca por el sprite (`tree/block_2`). `python3 artifacts/vox/clay/vox_debris.py` renderiza con Blender (clay, 32 muestras, unos 7 s cada una) un sprite por pieza distinta que falte en `lib/assets/debris/` (con nombres, esos aunque existan), con el origen de la pieza en el pie de la casilla; una pieza más ancha que una casilla va en un lienzo 2x2 y movida 64 vóxeles (`shift` en el JSON). Las piezas `collect` se renderizan igual, sin contorno, y `python3 lib/scripts/ink-debris.py` les dibuja el mismo contorno de tinta de los iconos (`build-ui-icons.py`) desde su propio `p_<hash>/sprite.png` hacia `lib/assets/debris/i_<hash>/`, para distinguir lo recolectable del escombro. Después `build-atlas.sh` y recompilar. Al
 añadir una entidad recolectable hay que regenerar todo; el test
 `the_packed_entities_read_and_cover_every_harvestable_sprite` falla si falta alguna.
 
@@ -97,7 +110,7 @@ añadir una entidad recolectable hay que regenerar todo; el test
 las tres casas y los edificios, los de dos casillas en sus dos orientaciones) con las piezas de
 piedra y de construcción: muros y tejados sobre el mismo módulo de 28.
 
-`artifacts/vox/clay/vox_icons.py` renderiza los iconos **desnudos** de cada ítem y herramienta a `artifacts/vox/icons/<id>.png`: el icono de un ítem es la pieza voxel que el juego suelta por él (la primera pieza `collect` de su `pieces` en `items.json`, ampliada hasta llenar la casilla; `FACE` fija otra si hace falta) y el de una herramienta su modelo inclinado (`vox_tools.py`). El **contorno de tinta** (`#1a120d`, el `--ac-ink` del kit) no se hornea en esos renders: `lib/scripts/build-ui-icons.py` lo dibuja al recortar, igual para todos (ítems y herramientas), con ancho y ondulación como constantes (`OUTLINE`, `WOBBLE`), así que cambiar la línea nunca obliga a volver a renderizar. Tras cambiar un icono o el contorno: `python3 lib/scripts/build-ui-icons.py` y `node lib/scripts/export-ui.cjs`.
+`artifacts/vox/clay/vox_icons.py` renderiza los iconos **desnudos** de cada ítem y herramienta a `lib/assets/item/<id>/bare.png`: el icono de un ítem es la pieza voxel que el juego suelta por él (la primera pieza `collect` de su `pieces` en `items.json`, ampliada hasta llenar la casilla; `FACE` fija otra si hace falta) y el de una herramienta su modelo inclinado (`vox_tools.py`). El **contorno de tinta** (`#1a120d`, el `--ac-ink` del kit) no se hornea en esos renders: `lib/scripts/build-ui-icons.py` lo dibuja al recortar, igual para todos (ítems y herramientas), con ancho y ondulación como constantes (`OUTLINE`, `WOBBLE`), así que cambiar la línea nunca obliga a volver a renderizar. Tras cambiar un icono o el contorno: `python3 lib/scripts/build-ui-icons.py` y `node lib/scripts/export-ui.cjs`.
 
 `artifacts/vox/clay/terrain_clay.py` genera todo el terreno de suelo: hierba
 (`grass/block.png` y `block_2..4.png`), tierra (`ground/block.png`, `block_2..3.png`), arena
@@ -129,7 +142,7 @@ hierba: la tierra sale en parches pequeños y las manchas dejaban algunos sin ni
 guijarros, setas), de pie en z = 0 de un volumen 1x1x1, y su render se compone encima del bloque
 con un desplazamiento de −(341 − 24) px del lienzo: un bloque menos los 6 vóxeles que el césped
 queda bajo el tope.
-Sus modelos quedan en `artifacts/vox/models/block_*.vox` y sus sprites sustituyen a las
+Sus modelos quedan en `lib/assets/grass/block_*/block.vox` y sus sprites sustituyen a las
 variantes del bloque.
 
 ### Sprite
@@ -138,7 +151,7 @@ variantes del bloque.
 plantilla, listo para meter junto al PNG que sustituye:
 
 ```sh
-blender -b -P artifacts/vox/clay/vox_render.py -- artifacts/vox/models/tree_7.vox \
+blender -b -P artifacts/vox/clay/vox_render.py -- lib/assets/tree/block_7/block.vox \
     lib/assets/tree/block_7.png
 ```
 
@@ -149,7 +162,7 @@ Sin Blender instalado vale el módulo de pip: `pip install bpy` y
 mide 341 sobre 512; sin sombra en el suelo, que la dibuja el juego.
 
 **Sin luz y con mapa de normales.** El sprite sale sin sol —solo un cielo blanco uniforme, o sea
-el color de paleta con la oclusión ambiental entre piezas— y junto a él `<sprite>.normal.png`, la
+el color de paleta con la oclusión ambiental entre piezas— y junto a él `normal.png` (`<sprite>.normal.png` si el PNG no está en una carpeta de asset), la
 misma vista con la normal de cada píxel como color (`rgb = normal * 0.5 + 0.5`, en los ejes del
 modelo: x hacia abajo a la derecha en pantalla, −y hacia abajo a la izquierda, z arriba, tras el
 aplastado) y el alfa del sprite. El juego pone la luz: el shader de la escena
@@ -224,7 +237,7 @@ scripts/build-atlas.sh
 
 1. `scripts/rasterize.py` reescala cada PNG a 320 px por tile y corta las hojas del jugador
    celda a celda; las pre-renderizadas con `artifacts/vox/player/player_render.py` o
-   `artifacts/vox/player/player_model.py` viven en `lib/painted/`.
+   `artifacts/vox/player/player_model.py` viven junto a su rejilla, en `lib/assets/player-16/<hoja>.png` (con `<hoja>.normal.png`).
 2. `pack_atlas` recorta cada sprite a su tinta, los coloca en estanterías en
    `content/images/atlas.png` (4096 px de ancho) y escribe
    `content/json/assets.manifest.json` con el frame y el `InkBox` de cada uno. La huella
@@ -255,12 +268,11 @@ recortados.
 
 Las hojas del jugador son render 3D del modelo, no dibujo ni voxel:
 
-- El modelo vive en `artifacts/vox/player/player_model/model.npz` (extraido del GLB de origen,
-  ` UkHT1YhJiSHzediZLkBsP_model.glb`), con un color y una ponderación de seis huesos por vértice
+- El modelo vive en `artifacts/vox/player/model.npz` (extraido de `artifacts/vox/player/model.glb` con `build_player_model.py`, que corre dentro de Blender o con el módulo `bpy` y sin argumentos lee y escribe junto a sí mismo), con un color y una ponderación de seis huesos por vértice
   (cuerpo, cabeza, dos brazos, dos piernas).
 - `artifacts/vox/player/player_model.py` lo dibuja con Blender, hueso a hueso en su sitio:
   compone el render de cada celda de cada hoja (walk, idle, jump, climb, flip, swim, jetpack) en
-  `lib/painted/player-16_<hoja>.png`, posiciones exactas de la rejilla.
+  `lib/assets/player-16/<hoja>.png`, posiciones exactas de la rejilla.
 - Los generadores de poses (`player_walk.py`, `player_idle.py`, …) y `monkey.py` siguen en uso
   como librería de poses y geometría: `player_model.py` y `player_render.py` los importan.
 - `scripts/rasterize.py` corta las celdas de cada hoja en `sheets/player-16_<hoja>/<fila>-<col>.png`
@@ -273,12 +285,12 @@ Las hojas del jugador son render 3D del modelo, no dibujo ni voxel:
 
 El cangrejo también va en hojas, pero por la ruta voxel: `artifacts/vox/crab/crab.py` lo arma
 con cajas del kit (`vox_prefabs.box`, paleta del kit, sin suelo propio), escribe cada pose como
-`.vox` en `artifacts/vox/models/crab/` y, con `--render` (Blender o el módulo `bpy`), renderiza
+`.vox` en `lib/assets/crab/states/` y, con `--render` (Blender o el módulo `bpy`), renderiza
 cada pose en las 16 direcciones con el acabado clay de `vox_render.py`, girando el modelo sobre
-su pie con el sol fijo. Salen `lib/painted/crab_{idle,walk}.png` y sus rejillas
+su pie con el sol fijo. Salen `lib/assets/crab/{idle,walk}.png` y sus rejillas
 `lib/assets/crab/{idle,walk}.json`: `idle` (8 poses, pinzas y respiración) y `walk` (columna 0
 de pie y dos zancadas de 4 poses: el cangrejo corretea de lado). `rasterize.py` corta cualquier
-`painted/<carpeta>_<hoja>.png` que tenga su `.json`, y `pack_atlas` da a cada hoja su textura
+`<tipo>/<hoja>.png` que tenga su `<hoja>.json` al lado, y `pack_atlas` da a cada hoja su textura
 (`content/images/crab_<hoja>.png`). Se dibuja a la escala de su hoja (no a `PLAYER_SCALE`).
 Tarda ~2 min en 4 núcleos.
 
@@ -286,9 +298,9 @@ Tarda ~2 min en 4 núcleos.
 
 El conejo sigue la ruta del cangrejo: `artifacts/vox/rabbit/rabbit.py` lo arma con cajas del kit
 (pelaje `FUR`, vientre blanco, orejas rosadas), escribe cada pose como `.vox` en
-`artifacts/vox/models/rabbit/` y, con `--render`, renderiza las 16 direcciones con el acabado clay.
+`lib/assets/rabbit/states/` y, con `--render`, renderiza las 16 direcciones con el acabado clay.
 `--preview` renderiza solo una dirección de cada pose en `lib/target/rabbit-preview.png` para juzgar
-el modelo en segundos. Salen `lib/painted/rabbit_{idle,walk,jump}.png` y sus rejillas
+el modelo en segundos. Salen `lib/assets/rabbit/{idle,walk,jump}.png` y sus rejillas
 `lib/assets/rabbit/*.json`: `idle` (8 poses, sentado: nariz, orejas, flancos), `walk` (columna 0 sentado y
 dos saltitos de 4 poses) y `jump` (las cinco fases del salto grande, en el orden del jugador:
 takeoff, rise, apex, fall, landing). A diferencia del cangrejo mira hacia donde va. Tarda ~2 min.
@@ -299,8 +311,8 @@ Las gallinas se dibujan con el renderer de arcilla del jugador (`artifacts/vox/p
 cajas redondeadas fundidas en una sola masa suave), no con el flujo de Blender: `artifacts/vox/chicken/chicken_render.py`
 sustituye las piezas del mono (cuerpo ovoide, cabeza, pico, cresta, papada, alas pegadas, cola, patas amarillas)
 y usa las rejillas del jugador, así que sus sidecars son los de `idle` y `walk` del jugador. Salen
-`lib/painted/chicken_{idle,walk}.png` (blanca, `NpcKind::Chicken`) y, con `--colour brown`,
-`lib/painted/hen_{idle,walk}.png` (marrón, `NpcKind::Hen`), más `lib/assets/{chicken,hen}/*.json`. En `idle` la
+`lib/assets/chicken/{idle,walk}.png` (blanca, `NpcKind::Chicken`) y, con `--colour brown`,
+`lib/assets/hen/{idle,walk}.png` (marrón, `NpcKind::Hen`), más `lib/assets/{chicken,hen}/*.json`. En `idle` la
 cabeza baja a picotear el suelo (8 poses); en `walk` van las del jugador (columna 0 quieta y 8 zancadas).
 `--cell <hoja> <fila> <columna> out.png` dibuja una sola celda para mirarla (5 s). Necesita numpy, Pillow y
 shapely; tarda ~10 min por color en 4 núcleos. Se dibuja a la escala del jugador (`SCALE_RANGE` 1,1–1,3 de su hoja).

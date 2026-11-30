@@ -16,11 +16,11 @@ Todas las entidades (naturaleza, piedras rúnicas, casas y edificios) están mig
 
 ```
 artifacts/vox/clay/vox_prefabs.py   las piezas del kit            → artifacts/vox/prefabs/*.vox
-artifacts/vox/clay/vox_models.py    naturaleza armada             → artifacts/vox/models/<nombre>.vox
-artifacts/vox/clay/vox_buildings.py piedras, casas y edificios    → artifacts/vox/models/<nombre>.vox
-artifacts/vox/clay/vox_icons.py     iconos desnudos de ítems y herramientas → artifacts/vox/icons/<id>.png
-artifacts/vox/clay/vox_stairs.py    las cuatro gradas (terreno)   → lib/assets/stairs/block_*.png
-artifacts/vox/clay/vox_render.py    Blender: modelo → sprite PNG  → lib/assets/<dir>/<asset>.png
+artifacts/vox/clay/vox_models.py    naturaleza armada             → lib/assets/<tipo>/<nombre>/block.vox
+artifacts/vox/clay/vox_buildings.py piedras, casas y edificios    → lib/assets/<tipo>/<nombre>/block.vox
+artifacts/vox/clay/vox_icons.py     iconos desnudos de ítems y herramientas → lib/assets/item/<id>/bare.png
+artifacts/vox/clay/vox_stairs.py    las cuatro gradas (terreno)   → lib/assets/stairs/block_*/
+artifacts/vox/clay/vox_render.py    Blender: modelo → sprite PNG  → lib/assets/<dir>/<asset>/sprite.png
 artifacts/vox/clay/vox_shadow.py    volúmenes de sombra de los .vox → lib/content/volumes/shadow-volumes.bin
 lib/scripts/build-atlas.sh sprite → atlas y manifiesto   (y recompilar el juego)
 ```
@@ -324,7 +324,7 @@ Si un modelo se sale del volumen de su huella, el script se detiene y dice por c
 
 `python3 artifacts/vox/clay/vox_models.py` escribe todos los modelos; con nombres detrás, solo esos.
 
-**Cómo se arma, en JSON.** Cada modelo escribe también `artifacts/vox/models/<nombre>.parts.json`: las
+**Cómo se arma, en JSON.** Cada modelo escribe también `parts.json` en la carpeta de su asset: las
 piezas del kit de las que se armó (nombre, color, el vóxel donde está plantada y sus cajas), que es lo
 que usa el juego para hacer estallar la entidad en esas piezas al recolectarla. `--parts` escribe solo
 esos JSON, sin tocar los `.vox`. Las entidades con regla de recolección en `items.json` se empaquetan en
@@ -408,7 +408,7 @@ pieza propia** (dragón, chimenea, caldero, bote, yunque) y el atrezo junto a la
 **A mano en MagicaVoxel**: modelo nuevo del tamaño de la huella, se importan las piezas de
 `artifacts/vox/prefabs/` (todas llevan la misma paleta) y se colocan sobre la rejilla de 28.
 En MagicaVoxel el eje y va al revés que en `vox_models.py`: lo que aquí es `+y` allí es `−y`.
-Guarda el resultado en `artifacts/vox/models/` y pasa al render. Un color marcado como
+Guarda el resultado como `block.vox` en la carpeta del asset (`lib/assets/<tipo>/<nombre>/`) y pasa al render. Un color marcado como
 emisivo en MagicaVoxel brilla en el sprite.
 
 ## 6. Renderizar
@@ -431,7 +431,7 @@ Lo que hace `vox_render.py`, y por qué no se toca a la ligera:
   plantilla al píxel: 1024 × 1194 para 1x1x2, pie en (512, 938).
 - **Luz**: por defecto el sprite sale **sin luz direccional**: solo un cielo blanco uniforme,
   es decir, el color de paleta con la oclusión ambiental entre piezas (el albedo). Junto a él
-  sale `<sprite>.normal.png`, la misma vista con la normal de cada píxel en el color
+  sale `normal.png` en la misma carpeta, la misma vista con la normal de cada píxel en el color
   (`rgb = normal * 0.5 + 0.5`, ejes del modelo tras el aplastado) y el alfa del sprite. El juego
   ilumina el sprite desde esos dos, por fase: `src/rendering/scene_material.rs` calcula
   `AMBIENT + sol * max(n·sol, 0)` con el mismo cielo (`SKY` = 0,375) y un sol que reproduce
@@ -454,9 +454,11 @@ bulto sin junta) o que flotan sin apoyo (un techo por encima de sus postes).
 
 ## 7. Meterlo al juego
 
-1. El PNG va junto a su huella en `<nombre>.json` (obligatorio cuando la huella no es 1x1x1,
-   por ejemplo `{"tiles": "1x1x2"}`), es la fuente de la entidad, y su entrada en
-   `lib/content/json/entities.json` declara el sprite `/assets/<tipo>/<nombre>.png`.
+1. Un asset es una carpeta, `lib/assets/<tipo>/<nombre>/`: `sprite.png`, `normal.png`, `data.json`
+   (`id`, `name` para el maker y `tiles`, la huella, p. ej. `"1x1x2"`), `block.vox` y `parts.json`
+   (`asset_tree.py` dice dónde va cada uno; los generadores los escriben). Su entrada en
+   `lib/content/json/entities.json` declara el sprite `/assets/<tipo>/<nombre>.png`: la carpeta no
+   cambia esa ruta.
 2. `lib/scripts/build-atlas.sh`.
    Y `python3 artifacts/vox/clay/vox_shadow.py`: la sombra que la entidad proyecta en el suelo
    se hornea desde su `.vox`, no desde el sprite. Sin volumen, la entidad cae al recorte del
@@ -490,9 +492,9 @@ Lo que cae al derribar algo son las **piezas voxel** de la entidad marcadas `col
 `vox_parts_pack.py`). El icono de un ítem (HUD, tienda) es esa misma pieza, ampliada para llenar la
 casilla; el de una herramienta, su modelo inclinado de `vox_tools.py`.
 `python3 artifacts/vox/clay/vox_icons.py --render [<id> …]` los deja **desnudos** en
-`artifacts/vox/icons/<id>.png` (`FACE` elige otra pieza si la primera de `pieces` no es buena cara).
+`lib/assets/item/<id>/bare.png` (`FACE` elige otra pieza si la primera de `pieces` no es buena cara).
 El contorno de tinta no se hornea: `lib/scripts/build-ui-icons.py` lo dibuja igual para todos al
-recortar a `web/ui/items/`, y luego `node lib/scripts/export-ui.cjs` (ver `lib/docs/ASSET-PIPELINE.md`).
+recortar a `content/ui/items/`, y luego `node lib/scripts/export-ui.cjs` (ver `lib/docs/ASSET-PIPELINE.md`).
 
 ## 8. Antes de entregar
 
@@ -532,13 +534,13 @@ sitio, así que los dos encajan al píxel.
 Los adornos se quedan bajos y dentro de la silueta del bloque, de modo que la caja de tinta de
 cada variante es la del bloque llano: el atlas mide el adorno como el bloque y el terreno lo
 dibuja donde dibuja el bloque. Regenerar: `python3 artifacts/vox/clay/grass_clay.py` (escribe los
-`.vox` en `vox/models/block_*.vox` y los PNG sobre el bloque). Si cambian las piezas que un
+`.vox` en la carpeta de cada variante, `lib/assets/grass/<variante>/block.vox`, y los PNG sobre el bloque). Si cambian las piezas que un
 adorno usa, el kit o el render, se rehacen todos y el atlas se reconstruye igual que siempre.
 
 ## 10. Las gradas (terreno por la ruta voxel)
 
 `artifacts/vox/clay/vox_stairs.py` genera `lib/assets/stairs/block_{px,py,nx,ny}.png` (y
-`vox/models/stairs_*.vox`). Una grada es **terreno**, y eso cambia tres reglas de las entidades:
+`lib/assets/stairs/<grada>/block.vox`). Una grada es **terreno**, y eso cambia tres reglas de las entidades:
 
 - **Llena la casilla.** La masa son cajas de radio 0 de borde a borde (128 vóxeles), sin aire a
   los lados: con juntas, la columna enseñaría una ranura contra sus vecinas. Solo el adorno

@@ -29,15 +29,16 @@ import tempfile
 
 from PIL import Image
 
+import asset_tree
 from vox_prefabs import moved, piece, tile_volume, write
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 GROUND = len(sys.argv) > 1 and sys.argv[1] == "--ground"
 ASSETS = os.path.join(HERE, "..", "..", "..", "lib", "assets", "ground" if GROUND else "grass")
 if GROUND:
-    BASE, OUT_DIR, ONLY = os.path.join(ASSETS, "block.png"), ASSETS, sys.argv[2:]
+    BASE, OUT_DIR, ONLY = os.path.join(ASSETS, "block", "sprite.png"), ASSETS, sys.argv[2:]
 else:
-    BASE = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ASSETS, "block.png")
+    BASE = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ASSETS, "block", "sprite.png")
     OUT_DIR = sys.argv[2] if len(sys.argv) > 2 else ASSETS
     ONLY = sys.argv[3:]  # rebuild only these variants, e.g. block_pebbles
 RENDER = os.path.join(HERE, "vox_render.py")
@@ -122,33 +123,37 @@ def render(model, sprite):
 
 def main():
     base = Image.open(BASE).convert("RGBA")
-    maps = BASE[:-len(".png")] + ".normal.png"
+    maps = (os.path.join(os.path.dirname(BASE), "normal.png") if os.path.basename(BASE) == "sprite.png"
+            else BASE[:-len(".png")] + ".normal.png")
     base_normals = Image.open(maps).convert("RGBA") if os.path.exists(maps) else None
     full_h = 853  # the 1x1x1 template's height in units; the render comes out 1024 x 853
     shift = round((GROUND_SHIFT if GROUND else TOP_SHIFT) * base.height / full_h)
-    models = os.path.join(HERE, "..", "models")
-    os.makedirs(models, exist_ok=True)
     os.makedirs(OUT_DIR, exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
         for name, boxes in (GROUND_VARIANTS if GROUND else VARIANTS).items():
             if ONLY and name not in ONLY and name not in (n + ".png" for n in ONLY):
                 continue
             stem = os.path.splitext(name)[0]
-            model = os.path.join(models, ("ground_" if GROUND else "") + stem + ".vox")
+            # Each variant is an asset folder of its own (`grass/block_pebbles/`) with its model in it.
+            folder = os.path.join(OUT_DIR, stem)
+            os.makedirs(folder, exist_ok=True)
+            model = os.path.join(folder, "block.vox")
             render_png = os.path.join(tmp, name)
             write(model, boxes, bounds=tile_volume((1, 1, 1)))
             render(model, render_png)
             decor = Image.open(render_png).convert("RGBA").resize(base.size, Image.LANCZOS)
             out = base.copy()
             out.alpha_composite(decor, (0, -shift))
-            out.save(os.path.join(OUT_DIR, name))
+            out.save(os.path.join(folder, "sprite.png"))
             if base_normals:             # the normal map is laid up the same way
                 relief = Image.open(render_png[:-len(".png")] + ".normal.png").convert("RGBA")
                 relief = relief.resize(base.size, Image.LANCZOS)
                 flat = base_normals.copy()
                 flat.alpha_composite(relief, (0, -shift))
-                flat.save(os.path.join(OUT_DIR, name[:-len(".png")] + ".normal.png"))
-            print("ok", os.path.join(OUT_DIR, name))
+                flat.save(os.path.join(folder, "normal.png"))
+            if OUT_DIR == ASSETS:
+                asset_tree.write_data(os.path.basename(ASSETS) + "/" + stem)
+            print("ok", os.path.join(folder, "sprite.png"))
 
 
 if __name__ == "__main__":

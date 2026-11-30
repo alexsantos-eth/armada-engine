@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # crab.py — the beach crab NPC: its voxel model in every pose, and its two sprite sheets.
 #
-#   python3 artifacts/vox/crab/crab.py            writes the poses as .vox (artifacts/vox/models/crab/)
+#   python3 artifacts/vox/crab/crab.py            writes the poses as .vox (lib/assets/crab/states/)
 #   python3 artifacts/vox/crab/crab.py --render   …and renders the sheets with Blender (the `bpy` module)
 #
 # The crab is built from rounded boxes like every kit piece (vox_prefabs.box), in the palette of
@@ -17,7 +17,7 @@
 #                   the other three push, the shell rocks between them. The crab walks sideways,
 #                   so these poses are drawn with the crab facing across its way.
 #
-# Out: lib/painted/crab_{idle,walk}.png (the rendered sheets, cut into cells by
+# Out: lib/assets/crab/{idle,walk}.png (the rendered sheets, cut into cells by
 # lib/scripts/rasterize.py) and lib/assets/crab/{idle,walk}.json (their sidecars: cell, frames
 # and facings, the grid the packer and the client read). Rebuild the atlas afterwards
 # (lib/scripts/build-atlas.sh) and recompile the game.
@@ -34,8 +34,7 @@ from vox_prefabs import (BIRCH_MARK, PALETTE, RED, SCALE, STONE_CLAY, WHITE,  # 
                          box)
 
 ROOT = os.path.normpath(os.path.join(HERE, "..", "..", ".."))
-MODELS_OUT = os.path.join(HERE, "..", "models", "crab")
-PAINTED = os.path.join(ROOT, "lib", "painted")
+MODELS_OUT = os.path.join(ROOT, "lib", "assets", "crab", "states")
 SIDECARS = os.path.join(ROOT, "lib", "assets", "crab")
 
 SHELL, LIMB, EYE, GLINT = RED, STONE_CLAY, BIRCH_MARK, WHITE
@@ -207,16 +206,16 @@ def render(written):
     """Renders every pose in every facing and lays the cells out as one sheet per animation."""
     import tempfile
 
-    os.makedirs(PAINTED, exist_ok=True)
+    os.makedirs(SIDECARS, exist_ok=True)
     scratch = tempfile.mkdtemp(prefix="crab-cells-")
     for sheet, paths in written.items():
         image, poses, cw, ch = render_sheet(sheet, paths, scratch, False)
-        target = os.path.join(PAINTED, f"crab_{sheet}.png")
+        target = os.path.join(SIDECARS, f"{sheet}.png")
         image.save(target)
         print(f"ok {target}: {poses} poses x {len(FACINGS)} facings, cell {cw} x {ch}")
         if not LIT:
             maps, *_ = render_sheet(sheet, paths, scratch, True)
-            maps.save(os.path.join(PAINTED, f"crab_{sheet}.normal.png"))
+            maps.save(os.path.join(SIDECARS, f"{sheet}.normal.png"))
             print(f"ok crab_{sheet}.normal.png", flush=True)
 
 

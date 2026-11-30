@@ -67,7 +67,7 @@ fn pack_assets(
 ) -> (RgbaImage, SpriteFrame) {
     // An asset drawn as a raster has no geometry to measure, so its ink comes from where its
     // opaque pixels sit on the template canvas — which is only knowable before the trim.
-    // Its footprint is read from the JSON sidecar beside it, if there is one.
+    // Its footprint is read from the `data.json` in its folder, if there is one.
     let mut sprites: Vec<(String, RgbaImage, Option<InkBox>)> = read_pngs(input_dir)
         .into_iter()
         .map(|(name, image)| {
@@ -314,11 +314,12 @@ fn shelve(sizes: impl Iterator<Item = (u32, u32)>) -> Vec<(u32, u32)> {
 }
 
 /// The asset source path a rasterized file's name came from: only the first underscore
-/// splits the folder from the file, so `grass_block_flowers` is `grass/block_flowers`.
-/// The roots are the trees a sprite can come from (the terrain and fixed sprites, and the
-/// player's, which is generated from the model); the source names the file inside its folder
-/// either way, so the manifest does not say which tree it came from. A sheet names its
-/// sidecar; a plain asset its own raster.
+/// splits the category from the asset, so `grass_block_flowers` is `grass/block_flowers`.
+/// An asset is a folder, `<category>/<name>/`, that holds its `sprite.png`; the source stays the
+/// asset's own path with `.png` (`/assets/grass/block_flowers.png`), the key the game finds its
+/// sprite by, not the file inside the folder. The roots are the trees a sprite can come from (the
+/// terrain and fixed sprites, and the player's, which is generated from the model). A sheet has
+/// no folder: it names its sidecar `<category>/<sheet>.json`.
 fn source_path(svg_roots: &[&str], name: &str) -> String {
     let mut parts = name.splitn(2, '_');
     let directory = parts.next().unwrap_or(name);
@@ -329,7 +330,7 @@ fn source_path(svg_roots: &[&str], name: &str) -> String {
     let png = format!("{stem}.png");
     if svg_roots
         .iter()
-        .any(|root| Path::new(&format!("{root}{png}")).exists())
+        .any(|root| Path::new(&format!("{root}{stem}/sprite.png")).exists())
     {
         png
     } else {
@@ -337,13 +338,13 @@ fn source_path(svg_roots: &[&str], name: &str) -> String {
     }
 }
 
-/// The `data-tiles` of a raster asset: from the JSON sidecar beside the image, or `None` for a
-/// plain 1x1x1 asset — the same default a raster asset without a drawing already had. The
-/// sidecar is looked up in every root, in order.
+/// The `data-tiles` of a raster asset: from the `data.json` in its folder, or `None` for a plain
+/// 1x1x1 asset — the same default a raster asset without a drawing already had. The file is looked
+/// up in every root, in order.
 fn raster_tiles(svg_roots: &[&str], source: &str) -> Option<String> {
     let stem = source.strip_suffix(".png")?;
     for root in svg_roots {
-        if let Ok(json) = fs::read_to_string(format!("{root}{stem}.json"))
+        if let Ok(json) = fs::read_to_string(format!("{root}{stem}/data.json"))
             && let Some(tiles) = iso::assets::sidecar_tiles(&json)
         {
             return Some(tiles.to_owned());

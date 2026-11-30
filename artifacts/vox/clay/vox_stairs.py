@@ -2,8 +2,8 @@
 # vox_stairs.py — the four looks of a stairs block, by the voxel route: a flight of old stone
 # steps that carries a path from one elevation up to the next.
 #
-#   python3 vox_stairs.py [only …]        → lib/assets/stairs/block_{px,py,nx,ny}.png
-#                                           and ../models/stairs_{px,py,nx,ny}.vox
+#   python3 vox_stairs.py [only …]        → lib/assets/stairs/block_{px,py,nx,ny}/ (sprite.png,
+#                                           normal.png, data.json and block.vox in each)
 #
 # A stairs block is terrain, so unlike an entity it **fills its whole cell**: the mass is square
 # prisms from edge to edge of the 128-voxel tile, with no rounding and no air at the sides, or a
@@ -29,12 +29,11 @@ import tempfile
 
 from PIL import Image
 
+import asset_tree
 from grass_clay import blender
 from vox_prefabs import STEP, STEP_DEEP, TREAD, box, moved, piece, tile_volume, turned, write
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT_DIR = os.path.join(HERE, "..", "..", "..", "lib", "assets", "stairs")
-MODELS = os.path.join(HERE, "..", "models")
 RENDER = os.path.join(HERE, "vox_render.py")
 SIZE = (512, 427)                 # a terrain sprite: the 1x1x1 template at half size
 
@@ -99,24 +98,25 @@ def render(model, sprite, style):
 
 def main():
     only = sys.argv[1:]
-    os.makedirs(OUT_DIR, exist_ok=True)
-    os.makedirs(MODELS, exist_ok=True)
     volume = tile_volume((1, 1, 1))
     with tempfile.TemporaryDirectory() as tmp:
         for name, lay in LAYOUT.items():
             if only and name not in only:
                 continue
-            model, bare = os.path.join(MODELS, f"stairs_{name}.vox"), os.path.join(tmp, "bare.vox")
+            asset = f"stairs/block_{name}"                    # its folder holds the sprite, the map, the model
+            os.makedirs(asset_tree.folder(asset), exist_ok=True)
+            model, bare = asset_tree.model(asset), os.path.join(tmp, "bare.vox")
             write(model, lay(mass() + clutter()), bounds=volume)
             write(bare, lay(mass()), bounds=volume)
             render(model, os.path.join(tmp, "clay.png"), "clay")
             render(bare, os.path.join(tmp, "bare.png"), "voxel")
-            for base, over, target in (("bare.png", "clay.png", f"block_{name}.png"),
-                                       ("bare.normal.png", "clay.normal.png", f"block_{name}.normal.png")):
+            for base, over, target in (("bare.png", "clay.png", asset_tree.sprite(asset)),
+                                       ("bare.normal.png", "clay.normal.png", asset_tree.normal(asset))):
                 out = Image.open(os.path.join(tmp, base)).convert("RGBA")
                 out.alpha_composite(Image.open(os.path.join(tmp, over)).convert("RGBA"))
-                out.resize(SIZE, Image.LANCZOS).save(os.path.join(OUT_DIR, target))
-            print("ok", f"block_{name}.png")
+                out.resize(SIZE, Image.LANCZOS).save(target)
+            asset_tree.write_data(asset)
+            print("ok", asset)
 
 
 if __name__ == "__main__":

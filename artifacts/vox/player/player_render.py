@@ -13,7 +13,7 @@
 # `facings`, `poses`) and of the poses; this writes one PNG per sheet, a plain grid of cells
 # with no gap, that `lib/scripts/rasterize.py` cuts:
 #
-#   python3 player_render.py [sheet ...]      -> ../../../lib/painted/player-16_<sheet>.png
+#   python3 player_render.py [sheet ...]      -> lib/assets/player-16/<sheet>.png
 #   python3 player_render.py --cell idle 11 0 out.png      one cell, for looking at
 #
 # Requires numpy and Pillow, and shapely only because the pose modules import it.
@@ -39,7 +39,6 @@ from iso_lib import CX, CY
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SHEETS = os.path.join(HERE, "..", "..", "..", "lib", "assets", "player-16")
-OUT = os.path.join(HERE, "..", "..", "..", "lib", "painted")
 CANVAS_TOP = -341
 OUT_SCALE = 0.5         # pixels per canvas unit in the PNG: 1.6 times what the atlas stores
 SUPER = 2               # rays per pixel side, averaged down: the edge's anti-aliasing
@@ -253,7 +252,6 @@ def main():
         name, row, column, path = sys.argv[2], int(sys.argv[3]), int(sys.argv[4]), sys.argv[5]
         Image.fromarray(render_cell((name, row, column))[2], "RGBA").save(path)
         return
-    os.makedirs(OUT, exist_ok=True)
     for name in sys.argv[1:] or ["idle", "walk", "jump", "climb", "flip", "swim"]:
         cell, frames, rows = grid_of(name)
         w, h = round(cell[2] * OUT_SCALE), round(cell[3] * OUT_SCALE)
@@ -262,7 +260,7 @@ def main():
         with ProcessPoolExecutor() as pool:
             for row, column, pixels in pool.map(render_cell, jobs, chunksize=2):
                 sheet.paste(Image.fromarray(pixels, "RGBA"), (column * w, row * h))
-        path = os.path.join(OUT, "player-16_%s.png" % name)
+        path = os.path.join(SHEETS, "%s.png" % name)
         sheet.save(path, optimize=True)
         print("ok", os.path.relpath(path, HERE), sheet.size, "%d cells of %dx%d" % (len(jobs), w, h), flush=True)
 
