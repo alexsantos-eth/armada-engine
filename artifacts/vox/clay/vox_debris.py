@@ -16,15 +16,14 @@ import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
 
+import asset_tree
 from vox_models import render
 from vox_parts_pack import collected_pieces, piece_shift, pieces
 from vox_prefabs import SCALE, tile_volume, write
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ASSETS = os.path.join(HERE, "..", "..", "..", "lib", "assets", "debris")
-MODELS = os.path.join(HERE, "..", "models", "debris")
 # The pieces the player picks up are rendered bare here; lib/scripts/ink-debris.py draws their ink
-# line and writes the sprite into ASSETS.
+# line and writes the sprite into the piece's asset folder (lib/assets/debris/i_<hash>/).
 BARE = os.path.join(HERE, "..", "debris")
 
 
@@ -39,13 +38,14 @@ def build(name, shape, samples, collect=False):
     stem = name.split("/")[-1]
     shift = piece_shift(shape)
     tiles = (2, 2, 1) if any(shift) else (1, 1, 1)
-    model = os.path.join(MODELS, stem + ".vox")
+    asset = "debris/" + stem                       # its folder: block.vox, sprite.png, normal.png, data.json
+    os.makedirs(asset_tree.folder(asset), exist_ok=True)
+    model = asset_tree.model(asset)
     write(model, boxes_of(shape, shift), bounds=tile_volume(tiles))
-    sprite = os.path.join(BARE if collect else ASSETS, stem + ".png")
+    sprite = os.path.join(BARE, stem + ".png") if collect else asset_tree.sprite(asset)
     command = [sys.executable, os.path.join(HERE, "vox_render.py"), model, sprite, "--samples", str(samples)]
     subprocess.run(command, check=True, stdout=subprocess.DEVNULL)
-    with open(os.path.join(ASSETS, stem + ".json"), "w") as sidecar:
-        sidecar.write('{"tiles": "%dx%dx%d"}\n' % tiles)
+    asset_tree.write_data(asset, tiles)
     print("  rendered", stem, flush=True)
 
 
@@ -58,15 +58,14 @@ def main():
             value = int(args[at + 1])
             del args[at:at + 2]
             jobs, samples = (value, samples) if flag == "--jobs" else (jobs, value)
-    os.makedirs(ASSETS, exist_ok=True)
     os.makedirs(BARE, exist_ok=True)
-    os.makedirs(MODELS, exist_ok=True)
     every = pieces()
     collect = collected_pieces()
 
     def done(n):
         stem = n.split("/")[-1]
-        return os.path.exists(os.path.join(BARE if n in collect else ASSETS, stem + ".png"))
+        return os.path.exists(os.path.join(BARE, stem + ".png") if n in collect
+                              else asset_tree.sprite("debris/" + stem))
 
     # Without names, only the sprites that are not there yet (delete one to render it again).
     chosen = {n: s for n, s in every.items()

@@ -11,15 +11,15 @@ viven en `assets/` como cualquier otro sprite.
 
 ```
 artifacts/vox/clay/vox_prefabs.py              las piezas del kit            → artifacts/vox/prefabs/*.vox
-artifacts/vox/clay/vox_models.py               las entidades armadas         → artifacts/vox/models/<nombre>.vox
-artifacts/vox/clay/terrain_clay.py             hierba, tierra, arena, caminos → lib/assets/{grass,ground,sand,path}/block*.png
-artifacts/vox/clay/grass_clay.py               adornos Clay sobre la hierba  → artifacts/vox/models/block_*.vox
+artifacts/vox/clay/vox_models.py               las entidades armadas         → lib/assets/<tipo>/<nombre>/block.vox
+artifacts/vox/clay/terrain_clay.py             hierba, tierra, arena, caminos → lib/assets/{grass,ground,sand,path}/block*/sprite.png
+artifacts/vox/clay/grass_clay.py               adornos Clay sobre la hierba  → lib/assets/grass/block_*/block.vox
         │
         ▼
 artifacts/vox/clay/vox_render.py (Blender)     modelo → sprite sobre el lienzo de plantilla
         │
         ▼
-lib/assets/<tipo>/<nombre>.png                (+ .json de huella cuando la huella no es 1x1x1)
+lib/assets/<tipo>/<nombre>/{sprite.png, normal.png, data.json}
         │
         ▼
 lib/scripts/build-atlas.sh            rasterize.py → pack_atlas → atlas.png + assets.manifest.json
@@ -27,6 +27,17 @@ lib/scripts/build-atlas.sh            rasterize.py → pack_atlas → atlas.png 
         ▼
 cargo build                           el manifiesto va dentro del binario (include_str!)
 ```
+
+**Un asset es una carpeta.** `lib/assets/<tipo>/<nombre>/` guarda todo lo suyo: `sprite.png` (el color,
+sin luz), `normal.png` (su mapa de normales), `data.json` (`id`, `name` —lo que el maker enseña— y
+`tiles`, la huella, p. ej. `"2x1x2"`) y, si es una entidad armada, `block.vox` (el modelo) y `parts.json`
+(las piezas de las que se armó). El juego sigue buscando el sprite por `/assets/<tipo>/<nombre>.png`
+(la carpeta y `sprite.png` son cosa del empaquetador: `rasterize.py` y `pack_atlas.rs`), así que
+`entities.json` y el manifiesto no cambian. `artifacts/vox/clay/asset_tree.py` dice dónde va cada
+archivo; los generadores lo usan. Siguen fuera de las carpetas las hojas de animación (jugador, conejo,
+cangrejo, gallinas: solo su rejilla `<hoja>.json` junto al tipo), los modelos intermedios del terreno
+(`artifacts/vox/models/terrain_*.vox`, que son dos por sprite), los de los iconos y las herramientas y
+los cuadros de animación del conejo y el cangrejo.
 
 Los sprites sin migrar a voxel (terreno, gradas, caminos, agua, sombra) son fijos por ahora:
 son el PNG que hay en `assets/`, y el PNG manda. Cuando uno migre a
@@ -70,16 +81,16 @@ archivos llevan la misma paleta (un color por material, plano, sin luz horneada)
 
 `artifacts/vox/clay/vox_models.py` arma las entidades con las piezas (los trece árboles, el arbusto, los
 tres bosquecillos en sus dos orientaciones, las tres piedras pequeñas `rock_small*` y las dos
-piedras medianas `rock_medium` y `rock_medium_2`); sus modelos quedan en `artifacts/vox/models/<nombre>.vox`. El modelo ocupa
+piedras medianas `rock_medium` y `rock_medium_2`); sus modelos quedan en `lib/assets/<tipo>/<nombre>/block.vox`. El modelo ocupa
 **el volumen entero de su huella** (128 × 128 × 170 para un árbol 1x1x2), con el pie en el
 centro del suelo de la casilla ancla: así el archivo dice dónde está plantado.
 
-### Cómo se arma, en JSON (`*.parts.json`)
+### Cómo se arma, en JSON (`parts.json`)
 
 Cada pieza lleva `collect`: si se queda flotando como ítem al recolectar la entidad. Por defecto lo es toda pieza que algún ítem de `items.json` declara en `pieces`; para dejar una de adorno, `put(..., collect=False)` en el modelo (los hongos pequeños de `mushrooms`) y `vox_models.py --parts` + `vox_parts_pack.py`.
 
 Cada modelo de `vox_models.py` y `vox_buildings.py` escribe junto a su `.vox` un
-`artifacts/vox/models/<nombre>.parts.json` con **las piezas del kit de las que se armó**: por pieza,
+`parts.json` (en la carpeta del asset) con **las piezas del kit de las que se armó**: por pieza,
 su nombre (`trunk`, `leaf_block`…), el vóxel donde está plantada (`at`: el medio de su huella, sobre su
 punto más bajo, en vóxeles desde el pie de la casilla ancla) y sus cajas (`c` centro y `h` medios
 tamaños, en vóxeles desde `at`, y `color`). `vox_prefabs.piece()` marca cada instancia y `parts_of`
@@ -129,7 +140,7 @@ hierba: la tierra sale en parches pequeños y las manchas dejaban algunos sin ni
 guijarros, setas), de pie en z = 0 de un volumen 1x1x1, y su render se compone encima del bloque
 con un desplazamiento de −(341 − 24) px del lienzo: un bloque menos los 6 vóxeles que el césped
 queda bajo el tope.
-Sus modelos quedan en `artifacts/vox/models/block_*.vox` y sus sprites sustituyen a las
+Sus modelos quedan en `lib/assets/grass/block_*/block.vox` y sus sprites sustituyen a las
 variantes del bloque.
 
 ### Sprite
@@ -138,7 +149,7 @@ variantes del bloque.
 plantilla, listo para meter junto al PNG que sustituye:
 
 ```sh
-blender -b -P artifacts/vox/clay/vox_render.py -- artifacts/vox/models/tree_7.vox \
+blender -b -P artifacts/vox/clay/vox_render.py -- lib/assets/tree/block_7/block.vox \
     lib/assets/tree/block_7.png
 ```
 
@@ -149,7 +160,7 @@ Sin Blender instalado vale el módulo de pip: `pip install bpy` y
 mide 341 sobre 512; sin sombra en el suelo, que la dibuja el juego.
 
 **Sin luz y con mapa de normales.** El sprite sale sin sol —solo un cielo blanco uniforme, o sea
-el color de paleta con la oclusión ambiental entre piezas— y junto a él `<sprite>.normal.png`, la
+el color de paleta con la oclusión ambiental entre piezas— y junto a él `normal.png` (`<sprite>.normal.png` si el PNG no está en una carpeta de asset), la
 misma vista con la normal de cada píxel como color (`rgb = normal * 0.5 + 0.5`, en los ejes del
 modelo: x hacia abajo a la derecha en pantalla, −y hacia abajo a la izquierda, z arriba, tras el
 aplastado) y el alfa del sprite. El juego pone la luz: el shader de la escena

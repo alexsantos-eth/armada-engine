@@ -29,6 +29,7 @@ import os
 import struct
 import sys
 
+import asset_tree
 from vox_buildings import MODELS as BUILT
 from vox_models import MODELS as NATURE
 
@@ -106,7 +107,7 @@ def main(args):
     models = {**NATURE, **BUILT}
     entries = []
     for name, (_, _, asset) in sorted(models.items()):
-        path = os.path.join(here, "..", "models", name + ".vox")
+        path = asset_tree.model(asset)
         if not os.path.exists(path):
             print("  no model for", name, "(run vox_models.py / vox_buildings.py first)")
             continue

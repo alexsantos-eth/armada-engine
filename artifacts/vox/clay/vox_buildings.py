@@ -2,7 +2,8 @@
 # vox_buildings.py — the game's built entities (standing stones, houses, buildings) assembled
 # from the stone and construction pieces of vox_prefabs.py (kits 2 and 3).
 #
-#   python3 vox_buildings.py                    → ../models/<name>.vox for every model
+#   python3 vox_buildings.py                    → block.vox, parts.json, data.json of every model, in its
+#                                                 asset's folder (asset_tree.py)
 #   python3 vox_buildings.py --render           → …and each one rendered onto its asset
 #   python3 vox_buildings.py --render smithy    only those
 #

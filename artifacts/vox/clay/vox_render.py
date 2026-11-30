@@ -375,7 +375,10 @@ def render_normals(model, target, samples=8):
 
 
 def normal_path(sprite):
-    """Where the normal map of `sprite` goes: `block.png` → `block.normal.png`."""
+    """Where the normal map of `sprite` goes: `tree/block/sprite.png` → `tree/block/normal.png` (an
+    asset's folder holds both), any other `block.png` → `block.normal.png`."""
+    if os.path.basename(sprite) == "sprite.png":
+        return os.path.join(os.path.dirname(sprite), "normal.png")
     return sprite[: -len(".png")] + ".normal.png"
 
 

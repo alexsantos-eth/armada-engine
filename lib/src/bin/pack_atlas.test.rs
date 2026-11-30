@@ -83,7 +83,7 @@ fn source_path_derives_the_json_from_the_file_name() {
 fn a_raster_asset_beats_the_json_sibling_it_was_made_from() {
     let dir = std::env::temp_dir().join("pack_atlas_source_path");
     let _ = fs::remove_dir_all(&dir);
-    fs::create_dir_all(dir.join("assets/house")).expect("make the asset tree");
+    fs::create_dir_all(dir.join("assets/house/block")).expect("make the asset tree");
     let root = dir.to_string_lossy().to_string();
     // With neither file there, a name is read as the JSON of the sheet it might be.
     assert_eq!(
@@ -95,8 +95,9 @@ fn a_raster_asset_beats_the_json_sibling_it_was_made_from() {
         source_path(&[root.as_str()], "house_block"),
         "/assets/house/block.json"
     );
-    // The plain raster wins while it is there, and the sidecar it came from stays.
-    fs::write(dir.join("assets/house/block.png"), []).expect("write the png");
+    // The raster in the asset's folder wins while it is there, and the sidecar it came from stays;
+    // the source is still the asset's own path, not the file inside its folder.
+    fs::write(dir.join("assets/house/block/sprite.png"), []).expect("write the png");
     assert_eq!(
         source_path(&[root.as_str()], "house_block"),
         "/assets/house/block.png"
@@ -108,7 +109,7 @@ fn a_raster_asset_beats_the_json_sibling_it_was_made_from() {
 fn raster_tiles_reads_the_json_sidecar_beside_the_image() {
     let dir = std::env::temp_dir().join("pack_atlas_sidecar_tiles");
     let _ = fs::remove_dir_all(&dir);
-    fs::create_dir_all(dir.join("assets/house")).expect("make the asset tree");
+    fs::create_dir_all(dir.join("assets/house/block_viking")).expect("make the asset tree");
     let root = dir.to_string_lossy().to_string();
     let source = "/assets/house/block_viking.png";
     assert_eq!(
@@ -116,9 +117,9 @@ fn raster_tiles_reads_the_json_sidecar_beside_the_image() {
         None,
         "nothing beside it yet"
     );
-    // A sidecar states the footprint of the raster beside it.
+    // The data.json in the asset's folder states the footprint of its raster.
     fs::write(
-        dir.join("assets/house/block_viking.json"),
+        dir.join("assets/house/block_viking/data.json"),
         r#"{"tiles": "2x1x2"}"#,
     )
     .expect("write the sidecar");

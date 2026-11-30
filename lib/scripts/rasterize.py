@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Rasterize the game's assets for the atlas packer.
 
-Every asset is a PNG already (the voxel renders and the fixed hand-made ones), so this script
-only: scales each `.png` asset it finds to the shared resolution (the packer then trims each to
+Every asset is a folder `<category>/<name>/` holding a PNG already (`sprite.png`, with its
+`normal.png` and `data.json`: the voxel renders and the fixed hand-made ones), so this script
+only: scales each asset's `sprite.png` it finds to the shared resolution (the packer then trims each to
 its ink), and cuts every painted sheet (`painted/<folder>_<sheet>.png`: the player's 3D-model
 renders, `player-16_*`, and the crab's clay renders, `crab_*`) cell by cell into
 `sheets/<folder>_<sheet>/<row>-<column>.png` — needing the cell geometry of each sheet, which
@@ -47,9 +48,10 @@ def template_canvas(tiles):
 
 
 def render_normals(path, out_dir, name, scale, tiles):
-    """The normal map beside a raster asset (`block.png` → `block.normal.png`), at the same size
-    as the asset, into `out_dir/normals/`: pack-normals.py reads it from there, not the packer."""
-    sidecar = path[: -len(".png")] + ".normal.png"
+    """The normal map beside a raster asset (`sprite.png` → `normal.png` in its folder), at the
+    same size as the asset, into `out_dir/normals/`: pack-normals.py reads it from there, not the
+    packer."""
+    sidecar = os.path.join(os.path.dirname(path), "normal.png")
     if not os.path.exists(sidecar):
         return 0
     image = Image.open(sidecar).convert("RGBA")       # Pillow resizes RGBA premultiplied: no dark fringe
@@ -78,8 +80,8 @@ def render_raster(path, out_dir, name, scale, tiles):
 
 
 def asset_tiles(path):
-    """The `data-tiles` of a raster asset, from the JSON sidecar beside it."""
-    sidecar = path[: -len(".png")] + ".json"
+    """The `data-tiles` of a raster asset, from the `data.json` in its folder."""
+    sidecar = os.path.join(os.path.dirname(path), "data.json")
     if not os.path.exists(sidecar):
         return None
     with open(sidecar, encoding="utf-8") as file:
@@ -131,9 +133,13 @@ def main():
 
     rasters = cells = sheets = maps = 0
     for path in sorted(glob.glob(os.path.join(svg_dir, "**", "*.png"), recursive=True)):
-        if path.endswith(".normal.png"):
+        if os.path.basename(path) == "normal.png":
             continue                                   # a normal map, read with its sprite
-        name = os.path.relpath(path, svg_dir).replace(os.sep, "_")[: -len(".png")]
+        if os.path.basename(path) != "sprite.png":
+            print("warning: %s is not a sprite.png, skipped" % path, file=sys.stderr)
+            continue
+        # An asset is a folder, `<category>/<name>/sprite.png`, named `<category>_<name>` here.
+        name = os.path.relpath(os.path.dirname(path), svg_dir).replace(os.sep, "_")
         try:
             rasters += render_raster(path, out_dir, name, scale, asset_tiles(path))
             maps += render_normals(path, out_dir, name, scale, asset_tiles(path))

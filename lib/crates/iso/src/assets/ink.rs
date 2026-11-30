@@ -113,7 +113,7 @@ pub fn data_tiles(svg: &str) -> Option<&str> {
     attribute(svg, "data-tiles")
 }
 
-/// The `data-tiles` of a raster asset, from the JSON written beside the image: a PNG has no
+/// The `data-tiles` of a raster asset, from the `data.json` in its folder: a PNG has no
 /// room for the attribute an SVG carries on its root element.
 pub fn sidecar_tiles(json: &str) -> Option<&str> {
     let tiles = json.split("\"tiles\"").nth(1)?.split('"').nth(1)?;

@@ -48,6 +48,7 @@ import tempfile
 
 from PIL import Image, ImageDraw
 
+import asset_tree
 import vox_lib
 from grass_clay import blender
 from vox_prefabs import (BOG, EARTH, EARTH_DARK, GRASS_DEEP, GRASS_TOP, GRAVEL, PALETTE, REED, ROCK,
@@ -567,16 +568,18 @@ def main():
             mask = top_mask(kind.floor)
             # The sprite and its normal map are laid up the same way: the bare cube under the
             # side render, and over both the top render inside the top face.
-            for stack, base, target in ((layers, "bare.png", name),
-                                        (maps, "bare.normal.png", name[:-len(".png")] + ".normal.png")):
+            asset = label                                # `grass/block_2`: its folder holds both
+            for stack, base, target in ((layers, "bare.png", asset_tree.sprite(asset)),
+                                        (maps, "bare.normal.png", asset_tree.normal(asset))):
                 out = Image.open(os.path.join(tmp, base)).convert("RGBA").resize(SIZE, Image.LANCZOS)
                 out.alpha_composite(stack[0])
                 top = stack[1].copy()                    # the top render, only inside the top face,
                 alpha = Image.composite(top.getchannel("A"), Image.new("L", SIZE, 0), mask)
                 top.putalpha(alpha)                      # and over the side render, which fills
                 out.alpha_composite(top)                 # wherever the top one is see-through
-                os.makedirs(os.path.join(ASSETS, kind.folder), exist_ok=True)
-                out.save(os.path.join(ASSETS, kind.folder, target))
+                os.makedirs(os.path.dirname(target), exist_ok=True)
+                out.save(target)
+            asset_tree.write_data(asset)
             print("ok", label)
 
 

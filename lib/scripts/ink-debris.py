@@ -14,7 +14,7 @@ the sprite a piece that really floats as a drop is drawn with (the p_ one, bare,
     WOBBLE   how far it strays from a true offset curve
 
 Run from anywhere: python3 lib/scripts/ink-debris.py [p_0123abcd …]   (needs Pillow, numpy)
-then lib/scripts/build-atlas.sh.
+then lib/scripts/build-atlas.sh. Each piece goes into its folder, lib/assets/debris/i_<hash>/.
 """
 
 import importlib.util
@@ -31,6 +31,8 @@ WOBBLE_CELL = 30
 MARGIN = round(OUTLINE + WOBBLE) + 4  # transparent border cropped around the piece for the line
 
 lib = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(lib.parent / "artifacts" / "vox" / "clay"))
+import asset_tree  # noqa: E402
 source = lib.parent / "artifacts" / "vox" / "debris"
 target = lib / "assets" / "debris"
 
@@ -61,12 +63,15 @@ def ink(path):
 def main(names):
     paths = [source / f"{n}.png" for n in names] or sorted(p for p in source.glob("*.png") if ".normal" not in p.name)
     for path in paths:
-        name = "i_" + path.name.removeprefix("p_")
-        ink(path).save(target / name, optimize=True)
+        asset = "debris/i_" + path.stem.removeprefix("p_")
+        folder = target / asset.split("/")[1]
+        folder.mkdir(parents=True, exist_ok=True)
+        ink(path).save(folder / "sprite.png", optimize=True)
         # the piece's normal map goes along as it is: the ink line, drawn outside the piece, has none
         normals = path.with_suffix(".normal.png")
         if normals.exists():
-            shutil.copyfile(normals, target / name.replace(".png", ".normal.png"))
+            shutil.copyfile(normals, folder / "normal.png")
+        asset_tree.write_data(asset)
     print(f"{len(paths)} pieces inked")
 
 

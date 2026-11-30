@@ -1,14 +1,17 @@
 #!/usr/bin/env bash
 # Builds the asset atlas from the asset tree:
-#   assets/         the terrain sprites, the player's (generated from the 3D model,
-#                   artifacts/vox/player/), and the fixed ones (clouds, shadows);
+#   assets/         one folder per sprite, assets/<category>/<name>/, holding its sprite.png, its
+#                   normal.png and its data.json (and, for an entity, the block.vox and the
+#                   parts.json it comes from): the terrain, the entities and the fixed sprites
+#                   (clouds, shadows). The player's sheets (generated from the 3D model,
+#                   artifacts/vox/player/) have their grid beside them as <folder>/<sheet>.json.
 #
 # Steps:
 #   1. Scale every PNG under the root to the shared resolution with PIL (and cut the player's
 #      painted sheets cell by cell).
 #   2. Compile and run the pack_atlas tool to pack them into content/images/atlas.png, one
 #      texture per sheet beside it, and generate content/json/assets.manifest.json.
-#   3. Pack the normal maps that sit beside the sprites (<name>.normal.png) into
+#   3. Pack the normal maps that sit beside the sprites (normal.png in each asset's folder) into
 #      content/images/atlas-normals.png, laid out like the atlas at half the size
 #      (scripts/pack-normals.py).
 #   4. Copy the baked cloud shadow pattern into content/images/cloud-shadow.png. It is not
@@ -75,6 +78,6 @@ echo "Packing the normal maps..."
 
 echo "Copying the cloud shadow pattern..."
 mkdir -p content/images
-cp "assets/cloud/cloud-shadow.png" content/images/cloud-shadow.png
+cp "assets/cloud/cloud-shadow/sprite.png" content/images/cloud-shadow.png
 
 echo "Done. Atlas: content/images/atlas.png, normals: content/images/atlas-normals.png, sheets: content/player_*.png, clouds: content/images/cloud-shadow.png, manifest: content/json/assets.manifest.json"
