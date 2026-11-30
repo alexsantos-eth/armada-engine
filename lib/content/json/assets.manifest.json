@@ -14,7 +14,7 @@
       "source": "/assets/animated/block_brazier.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2655,
+        "x": 2656,
         "y": 3214,
         "width": 166,
         "height": 138
@@ -214,7 +214,7 @@
       "source": "/assets/animated/block_torch_post.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1754,
+        "x": 1755,
         "y": 3214,
         "width": 164,
         "height": 144
@@ -389,7 +389,7 @@
       "source": "/assets/barren/block_dead_bush.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3523,
+        "x": 3524,
         "y": 3214,
         "width": 198,
         "height": 125
@@ -489,7 +489,7 @@
       "source": "/assets/barren/block_dry_thistle.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3019,
+        "x": 3020,
         "y": 3214,
         "width": 141,
         "height": 132
@@ -739,7 +739,7 @@
       "source": "/assets/barren/block_ground_grove_scrub_1x2.png",
       "dataTiles": "1x2x2",
       "frame": {
-        "x": 3167,
+        "x": 3168,
         "y": 1,
         "width": 351,
         "height": 351
@@ -764,7 +764,7 @@
       "source": "/assets/barren/block_ground_grove_scrub_2x1.png",
       "dataTiles": "2x1x2",
       "frame": {
-        "x": 3519,
+        "x": 3520,
         "y": 1,
         "width": 349,
         "height": 351
@@ -889,7 +889,7 @@
       "source": "/assets/barren/block_ore_vein.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1324,
+        "x": 1325,
         "y": 3214,
         "width": 214,
         "height": 147
@@ -914,7 +914,7 @@
       "source": "/assets/barren/block_ore_vein_amber.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1539,
+        "x": 1540,
         "y": 3214,
         "width": 214,
         "height": 147
@@ -989,7 +989,7 @@
       "source": "/assets/barren/block_rusty_chain.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2822,
+        "x": 2823,
         "y": 3214,
         "width": 196,
         "height": 135
@@ -1089,7 +1089,7 @@
       "source": "/assets/beach/block_anchor.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3161,
+        "x": 3162,
         "y": 3214,
         "width": 158,
         "height": 130
@@ -1191,7 +1191,7 @@
       "frame": {
         "x": 1026,
         "y": 3214,
-        "width": 139,
+        "width": 140,
         "height": 152
       },
       "frames": null,
@@ -1200,9 +1200,9 @@
         "y": 1.0
       },
       "ink": {
-        "x": -0.19375,
+        "x": -0.196875,
         "y": -0.339657,
-        "width": 0.434375,
+        "width": 0.4375,
         "height": 0.474222
       },
       "colorVariants": 1,
@@ -1239,7 +1239,7 @@
       "source": "/assets/beach/block_gull_post.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1919,
+        "x": 1920,
         "y": 3214,
         "width": 156,
         "height": 144
@@ -1539,7 +1539,7 @@
       "source": "/assets/beach/block_palm_tall.png",
       "dataTiles": "1x1x3",
       "frame": {
-        "x": 3869,
+        "x": 3870,
         "y": 1,
         "width": 198,
         "height": 344
@@ -1589,7 +1589,7 @@
       "source": "/assets/beach/block_rowboat.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2465,
+        "x": 2466,
         "y": 3214,
         "width": 189,
         "height": 140
@@ -1914,7 +1914,7 @@
       "source": "/assets/building/block_runestone_pair.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1166,
+        "x": 1167,
         "y": 3214,
         "width": 157,
         "height": 151
@@ -2064,7 +2064,7 @@
       "source": "/assets/bush/block.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3320,
+        "x": 3321,
         "y": 3214,
         "width": 202,
         "height": 130
@@ -9128,7 +9128,7 @@
       "source": "/assets/debris/p_561f473917.png",
       "dataTiles": "2x2x1",
       "frame": {
-        "x": 3722,
+        "x": 3723,
         "y": 3214,
         "width": 212,
         "height": 124
@@ -12228,7 +12228,7 @@
       "source": "/assets/field/block_mushrooms.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2297,
+        "x": 2298,
         "y": 3214,
         "width": 167,
         "height": 143
@@ -12278,7 +12278,7 @@
       "source": "/assets/field/block_peat_puddle.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2076,
+        "x": 2077,
         "y": 3214,
         "width": 220,
         "height": 144
@@ -31502,7 +31502,7 @@
       "frame": {
         "x": 2821,
         "y": 1,
-        "width": 345,
+        "width": 346,
         "height": 354
       },
       "frames": null,
@@ -31513,7 +31513,7 @@
       "ink": {
         "x": -0.89375,
         "y": -0.940954,
-        "width": 1.078125,
+        "width": 1.08125,
         "height": 1.106555
       },
       "colorVariants": 1,
