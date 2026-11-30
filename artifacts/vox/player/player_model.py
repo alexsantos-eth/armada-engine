@@ -9,8 +9,9 @@
 # is carried along, blended across the joints so it bends instead of tearing. It is then
 # drawn through the game's camera with one sun from the upper right.
 #
-# The model has no tail, so neither do the sheets. The SVG sheets stay the source of each
-# sheet's grid and poses; this writes one PNG per sheet for `lib/scripts/rasterize.py` to cut.
+# The model has no tail, so neither do the sheets. The JSON sidecar of each sheet is the
+# source of its grid, and the pose modules of its poses; this writes one PNG per sheet for
+# `lib/scripts/rasterize.py` to cut.
 #
 #   python3 player_model.py [sheet ...]      -> lib/assets/player-16/<sheet>.png
 #   python3 player_model.py --cell idle 11 0 out.png
@@ -30,8 +31,7 @@ import numpy as np
 from PIL import Image
 
 import monkey
-from iso_lib import CX, CY
-from player_render import poses_of, grid_of
+from player_render import CX, CY, poses_of, grid_of
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "clay"))     # vox_tools.py
@@ -102,10 +102,18 @@ def tool_mesh(tool_id):
     if tool_id in _tools:
         return _tools[tool_id]
     import vox_tools
+    mesh = box_mesh(vox_tools.TOOLS[tool_id]())
+    _tools[tool_id] = mesh
+    return mesh
+
+
+def box_mesh(boxes):
+    """Rounded boxes (`c` centre, `h` half sizes, `r` rounding, `color`) as one mesh: vertices,
+    normals, colours (0..1) and triangles, each box sampled on its subdivided cube."""
     k = TOOL_STEPS
     grid = np.linspace(-1.0, 1.0, k + 1)
     verts, norms, colours, faces = [], [], [], []
-    for box in vox_tools.TOOLS[tool_id]():
+    for box in boxes:
         h = np.array(box["h"], float)
         r = min(box["r"], *h) * 0.98
         colour = np.array([int(box["color"][i:i + 2], 16) / 255 for i in (1, 3, 5)], np.float32)
@@ -129,8 +137,17 @@ def tool_mesh(tool_id):
                         faces += [(p0, p0 + 1, p0 + k + 1), (p0 + 1, p0 + k + 2, p0 + k + 1)]
     mesh = (np.concatenate(verts).astype(np.float32), np.concatenate(norms).astype(np.float32),
             np.concatenate(colours), np.array(faces, np.int64))
-    _tools[tool_id] = mesh
     return mesh
+
+
+def jetpack_mesh(yaw):
+    """The jetpack of monkey.jetpack() on the standing figure turned to `yaw`, in the figure's world."""
+    boxes = [{"c": (cx, cy, z0 + hz), "h": (hx, hy, hz), "r": r, "color": color}
+             for cx, cy, z0, hx, hy, hz, color, r in monkey.jetpack()]
+    v, n, colour, faces = box_mesh(boxes)
+    c, s = math.cos(yaw), math.sin(yaw)
+    turn = np.array([[c, -s, 0], [s, c, 0], [0, 0, 1]], np.float32)
+    return v @ turn.T, n @ turn.T, colour, faces
 
 
 def hand_rest():
@@ -216,8 +233,9 @@ def motions(parts, yaw, ease_arms=False, ease_legs=False):
     return out
 
 
-def render(parts, yaw, cell, ease_arms=False, ease_legs=False, tool=None):
-    """`tool` is (tool id, handle direction) to put in the right hand, or None."""
+def render(parts, yaw, cell, ease_arms=False, ease_legs=False, tool=None, pack=False):
+    """`tool` is (tool id, handle direction) to put in the right hand, or None. With `pack` the
+    jetpack is worn and only it is returned, hidden wherever the body is in front of it."""
     p, n, tint, w, faces, rest_edge, _ = cloud()
     pos = np.zeros_like(p)
     nor = np.zeros_like(n)
@@ -227,8 +245,13 @@ def render(parts, yaw, cell, ease_arms=False, ease_legs=False, tool=None):
         pos += wb * (p @ turn.T + shift)
         nor += wb * (n @ turn.T)
     skin = len(pos)
+    extra = None
     if tool is not None:
-        tv, tn, tc, tf = held(tool[0], *moved[2], tool[1], yaw)
+        extra = held(tool[0], *moved[2], tool[1], yaw)
+    elif pack:
+        extra = jetpack_mesh(yaw)
+    if extra is not None:
+        tv, tn, tc, tf = extra
         pos = np.concatenate([pos, tv])
         nor = np.concatenate([nor, tn])
         tint = np.concatenate([tint, tc])
@@ -255,7 +278,7 @@ def render(parts, yaw, cell, ease_arms=False, ease_legs=False, tool=None):
     a, b, c = faces[whole, 0], faces[whole, 1], faces[whole, 2]
     area = ((sx[b] - sx[a]) * (sy[c] - sy[a]) - (sx[c] - sx[a]) * (sy[b] - sy[a])) / 2
     front = area * FRONT_SIGN > 0
-    if tool is not None:
+    if extra is not None:
         # The tool's triangles wind their own way: they face the camera when their normals do.
         mine = np.nonzero(whole)[0] >= len(faces) - len(tf)
         facing = (nor[a] + nor[b] + nor[c]) @ VIEW.astype(np.float32) > 0
@@ -268,7 +291,10 @@ def render(parts, yaw, cell, ease_arms=False, ease_legs=False, tool=None):
     u, v = rng.random(len(which), dtype=np.float32), rng.random(len(which), dtype=np.float32)
     over = u + v > 1
     u[over], v[over] = 1 - u[over], 1 - v[over]
-    a, b, c, inner = a[which], b[which], c[which], inner[which]
+    owner = np.zeros(len(a), np.float32)
+    if pack:
+        owner = (np.nonzero(whole)[0] >= len(faces) - len(tf)).astype(np.float32)
+    a, b, c, inner, owner = a[which], b[which], c[which], inner[which], owner[which]
     t = 1 - u - v
 
     def across(values):
@@ -278,7 +304,7 @@ def render(parts, yaw, cell, ease_arms=False, ease_legs=False, tool=None):
 
     px, py = np.floor(across(sx)).astype(np.int32), np.floor(across(sy)).astype(np.int32)
     inside = (px >= 0) & (px < nx) & (py >= 0) & (py < ny)
-    a, b, c, t, u, v, px, py, inner = (k[inside] for k in (a, b, c, t, u, v, px, py, inner))
+    a, b, c, t, u, v, px, py, inner, owner = (k[inside] for k in (a, b, c, t, u, v, px, py, inner, owner))
     depth = across(depth)
     nor = across(nor)
     nor /= np.maximum(np.linalg.norm(nor, axis=1, keepdims=True), 1e-6)
@@ -306,19 +332,21 @@ def render(parts, yaw, cell, ease_arms=False, ease_legs=False, tool=None):
         # The inside of the skin, where a gap opens, in its own colour in deep shade: a dark crease,
         # not a black hole.
         shaded[inner] = colour[inner] * INSIDE_SHADE
+    # The owner rides along as a fourth channel, so a sample's neighbours fill it like a colour.
+    shaded = np.concatenate([shaded, owner[:, None]], axis=1)
 
     def layer(mine):
         """The points of `mine` on the sample grid, the nearest winning, pinholes closed."""
         # Written far to near, so the last write to a sample is the nearest point.
         order = np.argsort(depth[mine], kind="stable")
         index = (py[mine] * nx + px[mine])[order]
-        image = np.zeros((ny * nx, 3), np.float32)
+        image = np.zeros((ny * nx, 4), np.float32)
         cover = np.zeros(ny * nx, np.float32)
         deep = np.full(ny * nx, -1e9, np.float32)
         image[index] = shaded[mine][order]
         cover[index] = 1.0
         deep[index] = depth[mine][order]
-        image, cover, deep = image.reshape(ny, nx, 3), cover.reshape(ny, nx), deep.reshape(ny, nx)
+        image, cover, deep = image.reshape(ny, nx, 4), cover.reshape(ny, nx), deep.reshape(ny, nx)
         # An empty sample with covered neighbours on three sides takes the nearest of them.
         for _ in range(2):
             pad_c, pad_d = np.pad(cover, 1), np.pad(deep, 1, constant_values=-1e9)
@@ -331,14 +359,25 @@ def render(parts, yaw, cell, ease_arms=False, ease_legs=False, tool=None):
             image[fill] = chosen[fill]
             deep[fill] = depths.max(axis=0)[fill]
             cover[fill] = 1.0
-        return image, cover
+        return image, cover, deep
 
-    # The skin's outside over its inside: the inside only shows where the outside has a gap.
-    image, cover = layer(~inner)
-    under, under_cover = layer(inner)
-    gap = (cover == 0) & (under_cover > 0)
-    image[gap] = under[gap]
-    cover[gap] = 1.0
+    if pack:
+        # The jetpack on its own, and the body on its own: the jetpack shows only where nothing of
+        # the body is nearer, so a pinhole in the skin does not let the tanks through.
+        image, cover, deep = layer(~inner & (owner > 0.5))
+        _, hide, near = layer(owner < 0.5)
+        near = np.where(hide > 0, near, -1e9)
+        grown = np.pad(near, 1, constant_values=-1e9)
+        near = np.max([grown[dy:dy + ny, dx:dx + nx] for dy in range(3) for dx in range(3)], axis=0)
+        cover = cover * ~(near >= deep)
+    else:
+        # The skin's outside over its inside: the inside only shows where the outside has a gap.
+        image, cover, _ = layer(~inner)
+        under, under_cover, _ = layer(inner)
+        gap = (cover == 0) & (under_cover > 0)
+        image[gap] = under[gap]
+        cover[gap] = 1.0
+    image = image[..., :3]
     alpha = cover.reshape(out_h, SUPER, out_w, SUPER).mean(axis=(1, 3))
     rgb = (image * cover[..., None]).reshape(out_h, SUPER, out_w, SUPER, 3).mean(axis=(1, 3))
     rgb = rgb / np.maximum(alpha[..., None], 1e-6)
@@ -355,7 +394,7 @@ def render_cell(job):
         tool = (name[len("chop_"):], player_chop.tool_dir(column, name))
     parts, yaw = poses_of("chop" if tool else name, frames)(row, column)
     return row, column, render(parts, yaw, cell, ease_arms=name == "idle", ease_legs=name in ("flip", "jump"),
-                               tool=tool)
+                               tool=tool, pack=name == "jetpack")
 
 
 def fit_sheet(name, sheet, frames, rows, w, h, box=None):

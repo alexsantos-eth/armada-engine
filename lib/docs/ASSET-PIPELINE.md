@@ -186,7 +186,7 @@ y las hojas del jugador (`player_model.py`), el conejo, el cangrejo y las gallin
 (`chicken_render.py`): esas hojas se dibujan sin luz y dejan al lado `<hoja>.normal.png`.
 `pack-normals.py` ensancha la textura de cada hoja que tiene mapa (color a la izquierda, normales a
 la derecha; el vértice lleva `normal.x = SHEET_NORMALS` y el shader lee en `uv + 0.5`). Lo que no
-tiene mapa (la hoja del jetpack) se dibuja como está (`normal.x = UNLIT`). Con `--lit` los scripts
+tiene mapa se dibuja como está (`normal.x = UNLIT`). Con `--lit` los scripts
 de hojas hornean el sol y no escriben mapa. `rasterize.py` lleva cada `.normal.png` a la resolución del atlas y `pack-normals.py` los
 empaqueta en `content/images/atlas-normals.png`, con la misma disposición que `atlas.png` pero a
 mitad de tamaño (cuesta una cuarta parte de memoria; el alfa 0 de un píxel dice «sin mapa»).
@@ -288,11 +288,12 @@ Las hojas del jugador son render 3D del modelo, no dibujo ni voxel:
 
 - El modelo vive en `artifacts/vox/player/model.npz` (extraido de `artifacts/vox/player/model.glb` con `build_player_model.py`, que corre dentro de Blender o con el módulo `bpy` y sin argumentos lee y escribe junto a sí mismo), con un color y una ponderación de seis huesos por vértice
   (cuerpo, cabeza, dos brazos, dos piernas).
-- `artifacts/vox/player/player_model.py` lo dibuja con Blender, hueso a hueso en su sitio:
-  compone el render de cada celda de cada hoja (walk, idle, jump, climb, flip, swim, jetpack) en
-  `lib/assets/player-16/<hoja>.png`, posiciones exactas de la rejilla.
-- Los generadores de poses (`player_walk.py`, `player_idle.py`, …) y `monkey.py` siguen en uso
-  como librería de poses y geometría: `player_model.py` y `player_render.py` los importan.
+- `artifacts/vox/player/player_model.py` lo dibuja con numpy y Pillow (sin Blender), hueso a hueso en su sitio:
+  compone el render de cada celda de cada hoja (walk, idle, jump, climb, flip, swim, jetpack, gather, chop) en
+  `lib/assets/player-16/<hoja>.png` y `<hoja>.normal.png`, posiciones exactas de la rejilla. La hoja del jetpack
+  dibuja la mochila de `monkey.jetpack()` sobre el cuerpo de pie y conserva solo lo que el cuerpo no tapa.
+- Los módulos de poses (`player_walk.py`, `player_idle.py`, …) y `monkey.py` son la librería de poses y
+  geometría: `player_model.py` y `player_render.py` los importan. No dibujan nada por sí mismos.
 - `scripts/rasterize.py` corta las celdas de cada hoja en `sheets/player-16_<hoja>/<fila>-<col>.png`
   dentro del directorio de trabajo del empaquetador, leyendo la rejilla de los `.json` de
   `assets/player-16/` (`cell`, `frames`, `facings`, `poses`).
@@ -332,8 +333,7 @@ y usa las rejillas del jugador, así que sus sidecars son los de `idle` y `walk`
 `lib/assets/chicken/{idle,walk}.png` (blanca, `NpcKind::Chicken`) y, con `--colour brown`,
 `lib/assets/hen/{idle,walk}.png` (marrón, `NpcKind::Hen`), más `lib/assets/{chicken,hen}/*.json`. En `idle` la
 cabeza baja a picotear el suelo (8 poses); en `walk` van las del jugador (columna 0 quieta y 8 zancadas).
-`--cell <hoja> <fila> <columna> out.png` dibuja una sola celda para mirarla (5 s). Necesita numpy, Pillow y
-shapely; tarda ~10 min por color en 4 núcleos. Se dibuja a la escala del jugador (`SCALE_RANGE` 1,1–1,3 de su hoja).
+`--cell <hoja> <fila> <columna> out.png` dibuja una sola celda para mirarla (5 s). Necesita numpy y Pillow; tarda ~10 min por color en 4 núcleos. Se dibuja a la escala del jugador (`SCALE_RANGE` 1,1–1,3 de su hoja).
 
 ### Decoración del campo abierto
 

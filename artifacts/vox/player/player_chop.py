@@ -14,8 +14,6 @@
 # with the walk sheet's cell, like the gather sheet.
 #
 #   python3 player_model.py chop_flint_axe  -> lib/assets/player-16/chop_flint_axe.png
-#
-# Requires shapely (see iso_lib.py).
 import math
 
 import monkey

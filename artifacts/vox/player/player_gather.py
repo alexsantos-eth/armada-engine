@@ -13,8 +13,6 @@
 #
 # Render it with player_model.py, the textured 3D model every live sheet comes from; player_render.py
 # draws the older clay boxes and is only where the poses are looked up.
-#
-# Requires shapely (see iso_lib.py).
 import json
 import math
 import os

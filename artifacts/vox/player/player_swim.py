@@ -1,25 +1,18 @@
-# player_swim.py — swim sheet of the player (monkey.py's monkey), one row per facing.
-# The facings are the walk sheet's (PLAYER_FACINGS, sixteen by default, PLAYER_FACINGS=8 for the
-# historical eight). The columns are: 0 the monkey treading water, upright with its head out and
-# its arms sculling; 1..FRAMES one cycle of a crawl, the body lying face down on the water with
-# the arms pulling one after the other and the legs fluttering; and the last column the monkey
-# under the surface, arms stretched forward, which is what a fall into the water is drawn with
-# until the water pushes it back up.
+# player_swim.py — the poses of the swim sheet. The columns are: 0 the monkey treading water,
+# upright with its head out and its arms sculling; 1..FRAMES one cycle of a crawl, the body lying
+# face down on the water with the arms pulling one after the other and the legs fluttering; and the
+# last column the monkey under the surface, arms stretched forward, which is what a fall into the
+# water is drawn with until the water pushes it back up.
 #
 # The engine floats the figure: it draws it with its feet at the water's top less the depth the
 # body has sunk to (`PlayerSwim::depth`), so a pose only has to lie about its own hips. Every pose
 # is a turn of the standing monkey's parts about the joints, like player_climb.py: the whole body
 # pitched forward about the hips, the arms about the shoulders, the legs about the hips and the
 # hands and feet about wrist and ankle.
-#
-# A swimmer lies across the tile instead of standing in it, so this sheet needs a wider, shorter
-# window than the standing sheets and carries its own `data-cell` (every sheet does; the engine
-# reads each one's own). Requires shapely (see iso_lib.py).
 import math
-import os
 import monkey
 from player_climb import ANKLE, WRIST
-from player_walk import CELL_STYLE, FACINGS, GAP, TOP, Part, draw_parts, facing_yaw, rot_pitch
+from player_walk import Part, rot_pitch
 
 
 def rot_roll(p, a):
@@ -75,10 +68,6 @@ KICK = 26                   # degrees each leg flutters either side of that
 LIFT = 30                   # units the whole figure rises, so the body lies on the waterline
 NECK = (0, monkey.HEAD)     # pivot of the head on the body (x forward, z up)
 
-# Window of the tile canvas each cell shows (x from the left, y from the top of the 1024 x 853
-# canvas), wide enough for every pose of this sheet at every facing and the same for all of them,
-# so the figure does not slide as the poses change. Measured by `python3 player_swim.py --measure`.
-CELL = (198, 252, 630, 456)
 
 
 def ease(u):
@@ -153,60 +142,3 @@ def pose(index):
         out = ("roll", 0, SHOULDER[1], math.radians(side * splay))
         parts += limb(monkey.arm(side), SHOULDER, arm, WRIST, hand, out, body)
     return parts
-
-
-def draw_sheet():
-    """Every cell's paths, row by row, and all of their screen points."""
-    rows, every = [], []
-    for r in range(len(FACINGS)):
-        yaw = facing_yaw(r)
-        row = []
-        for c in range(len(POSES)):
-            paths, points = draw_parts(pose(c), yaw)
-            row.append(paths)
-            every += points
-        rows.append(row)
-    return rows, every
-
-
-def main():
-    rows, every = draw_sheet()
-    xs, ys = [p[0] for p in every], [p[1] for p in every]
-    if "--measure" in os.sys.argv:
-        print(
-            "x %.1f..%.1f (%.1f wide), y %.1f..%.1f (%.1f tall), canvas top %d"
-            % (min(xs), max(xs), max(xs) - min(xs), min(ys), max(ys), max(ys) - min(ys), TOP)
-        )
-        return
-    x0, y0c, w, h = CELL
-    y0 = y0c + TOP
-    # every pose must fit this sheet's window
-    assert min(xs) >= x0 and max(xs) <= x0 + w, (min(xs), max(xs))
-    assert min(ys) >= y0 and max(ys) <= y0 + h, (min(ys), max(ys))
-    cols = len(POSES)
-    sheet_w, sheet_h = cols * (w + GAP) - GAP, len(FACINGS) * (h + GAP) - GAP
-    body = []
-    for r, row in enumerate(rows):
-        for c, paths in enumerate(row):
-            tx, ty = c * (w + GAP) - x0, r * (h + GAP) - y0
-            body.append(
-                f'<g id="{FACINGS[r]}-{c}" transform="translate({tx} {ty})" {CELL_STYLE}>\n    '
-                + "\n    ".join(paths)
-                + "\n  </g>"
-            )
-    svg = (
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="{sheet_w}" height="{sheet_h}" '
-        f'viewBox="0 0 {sheet_w} {sheet_h}" data-cell="{x0} {y0c} {w} {h}" data-gap="{GAP}" '
-        f'data-frames="{cols}" data-facings="{" ".join(FACINGS)}">\n  '
-        + "\n  ".join(body)
-        + "\n</svg>\n"
-    )
-    open("swim.svg", "w").write(svg)
-    print(
-        f"ok swim.svg {sheet_w}x{sheet_h}, cell x={x0} y={y0c} w={w} h={h}, gap {GAP}, "
-        f"{cols} columns x {len(FACINGS)} rows"
-    )
-
-
-if __name__ == "__main__":
-    main()
