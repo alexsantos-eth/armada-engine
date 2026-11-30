@@ -271,3 +271,7 @@ pub fn spawn<G: PlayerGround>(
     }
     born
 }
+
+#[cfg(test)]
+#[path = "basic.test.rs"]
+mod tests;

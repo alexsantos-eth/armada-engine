@@ -22,3 +22,7 @@ pub trait UiService {
     /// Pushes an event to the UI layer.
     fn push(&mut self, event: UiEvent);
 }
+
+#[cfg(test)]
+#[path = "ui.test.rs"]
+mod tests;
