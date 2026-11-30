@@ -20,7 +20,7 @@ pub(crate) use draw::{draw_clay_hud, draw_clay_stick};
 pub(crate) use frame::{ShopFrame, UiAction, UiFrame, UiGain, UiStack, UiTool};
 pub(crate) use hud::ClayHud;
 pub(crate) use layout::HudLayout;
-pub(crate) use loading::LoadingScreen;
+pub(crate) use loading::{BACKDROP, LoadingScreen, step};
 pub(crate) use menu_draw::draw_maker_menu;
 pub(crate) use pack::{PackLayout, PackTab};
 pub(crate) use shop::{draw_market_marks, draw_shop, draw_wallet};

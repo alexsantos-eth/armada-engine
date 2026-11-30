@@ -1,4 +1,4 @@
-use super::{backpack_hop, loading_layout};
+use super::{backpack_hop, cover_rect, loading_layout, step};
 
 #[test]
 fn the_pieces_are_centred_on_the_screen() {
@@ -26,5 +26,32 @@ fn the_backpack_only_hops_upwards() {
     for step in 0..100 {
         let hop = backpack_hop(f64::from(step) * 0.05);
         assert!((-8.0..=0.0).contains(&hop));
+    }
+}
+
+#[test]
+fn the_backdrop_covers_the_screen_whatever_its_shape() {
+    for (width, height) in [(1280.0, 720.0), (390.0, 844.0), (800.0, 800.0)] {
+        let cover = cover_rect(width, height, 16.0 / 9.0);
+        assert!(cover.x <= 0.01 && cover.y <= 0.01);
+        assert!(cover.x + cover.w >= width - 0.01 && cover.y + cover.h >= height - 0.01);
+        assert!((cover.w / cover.h - 16.0 / 9.0).abs() < 0.01);
+        assert!((cover.x + cover.w / 2.0 - width / 2.0).abs() < 0.01);
+    }
+}
+
+#[test]
+fn every_step_has_something_to_say() {
+    for message in [
+        step::START,
+        step::INTERFACE,
+        step::ART,
+        step::ANIMATIONS,
+        step::LIGHT,
+        step::TERRAIN,
+        step::SOUNDS,
+        step::READY,
+    ] {
+        assert!(!message.trim().is_empty());
     }
 }

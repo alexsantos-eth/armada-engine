@@ -1,12 +1,25 @@
-//! The loading screen: the kit's backpack above its progress bar, on the kit's brown.
+//! The loading screen: the kit's backpack above its progress bar and what is being loaded, over a
+//! blurred picture of the world (the kit's brown while that is not loaded).
 
 use macroquad::prelude::*;
 
 use super::draw::{draw_label, draw_piece, rgb, text_width};
 use super::skin::ClaySkin;
 
-/// The words under the bar.
-const LABEL: &str = "Cargando";
+/// Where the blurred picture of the world lives under `content/`.
+pub(crate) const BACKDROP: &str = "content/ui/loading_backdrop.png";
+
+/// What the screen says at each step of the boot, in the order they come.
+pub(crate) mod step {
+    pub(crate) const START: &str = "Preparando la aventura";
+    pub(crate) const INTERFACE: &str = "Cargando la interfaz";
+    pub(crate) const ART: &str = "Descargando el arte del mundo";
+    pub(crate) const ANIMATIONS: &str = "Despertando al mono y a los animales";
+    pub(crate) const LIGHT: &str = "Preparando la luz y las sombras";
+    pub(crate) const TERRAIN: &str = "Levantando el terreno";
+    pub(crate) const SOUNDS: &str = "Afinando los sonidos";
+    pub(crate) const READY: &str = "¡Listo!";
+}
 
 /// Side of the backpack, in logical pixels.
 const BACKPACK: f32 = 96.0;
@@ -58,19 +71,28 @@ pub(super) fn backpack_hop(seconds: f64) -> f32 {
 #[derive(Clone, Copy)]
 pub(crate) struct LoadingScreen<'a> {
     enabled: bool,
+    backdrop: Option<&'a Texture2D>,
     skin: Option<&'a ClaySkin>,
 }
 
 impl<'a> LoadingScreen<'a> {
-    pub(crate) fn new(enabled: bool, skin: Option<&'a ClaySkin>) -> Self {
-        Self { enabled, skin }
+    pub(crate) fn new(
+        enabled: bool,
+        backdrop: Option<&'a Texture2D>,
+        skin: Option<&'a ClaySkin>,
+    ) -> Self {
+        Self {
+            enabled,
+            backdrop,
+            skin,
+        }
     }
 
-    /// Shows one frame, `share` of the way done. A browser canvas keeps nothing between frames, so
-    /// every frame of a wait has to draw the screen again.
-    pub(crate) async fn show(&self, share: f32) {
+    /// Shows one frame, `share` of the way done, saying `message`. A browser canvas keeps nothing
+    /// between frames, so every frame of a wait has to draw the screen again.
+    pub(crate) async fn show(&self, share: f32, message: &str) {
         if self.enabled {
-            draw_loading(self.skin, share);
+            draw_loading(self.backdrop, self.skin, share, message);
             next_frame().await;
         }
     }
@@ -79,6 +101,7 @@ impl<'a> LoadingScreen<'a> {
     pub(crate) async fn during<T>(
         &self,
         share: f32,
+        message: &str,
         work: impl std::future::Future<Output = T>,
     ) -> T {
         if !self.enabled {
@@ -89,16 +112,44 @@ impl<'a> LoadingScreen<'a> {
             if let std::task::Poll::Ready(done) = futures::poll!(work.as_mut()) {
                 return done;
             }
-            self.show(share).await;
+            self.show(share, message).await;
         }
     }
 }
 
+/// The rectangle that covers a `width` by `height` screen with a picture of `aspect` (width over
+/// height), centred, cropping what spills over.
+pub(super) fn cover_rect(width: f32, height: f32, aspect: f32) -> Rect {
+    let (w, h) = if width / height > aspect {
+        (width, width / aspect)
+    } else {
+        (height * aspect, height)
+    };
+    Rect::new((width - w) / 2.0, (height - h) / 2.0, w, h)
+}
+
 /// Paints one frame of the loading screen. With no kit (not loaded yet, or missing) it paints the
-/// plain ground.
-fn draw_loading(skin: Option<&ClaySkin>, share: f32) {
+/// backdrop or the plain ground, and nothing else.
+fn draw_loading(backdrop: Option<&Texture2D>, skin: Option<&ClaySkin>, share: f32, message: &str) {
     let ground = skin.map_or(GROUND, |skin| skin.palette.umber);
     clear_background(rgb(ground, 1.0));
+    if let Some(backdrop) = backdrop {
+        let cover = cover_rect(
+            screen_width(),
+            screen_height(),
+            backdrop.width() / backdrop.height(),
+        );
+        draw_texture_ex(
+            backdrop,
+            cover.x,
+            cover.y,
+            WHITE,
+            DrawTextureParams {
+                dest_size: Some(vec2(cover.w, cover.h)),
+                ..Default::default()
+            },
+        );
+    }
     let Some(skin) = skin else { return };
     let layout = loading_layout(screen_width(), screen_height(), share);
     let mut backpack = layout.backpack;
@@ -109,10 +160,10 @@ fn draw_loading(skin: Option<&ClaySkin>, share: f32) {
         draw_piece(skin, "progress_fill", layout.fill, 1.0);
     }
     let size = 22.0;
-    let width = text_width(skin, LABEL, size);
+    let width = text_width(skin, message, size);
     draw_label(
         skin,
-        LABEL,
+        message,
         ((screen_width() - width) / 2.0, layout.label_top),
         size,
         rgb(skin.palette.cream, 1.0),
