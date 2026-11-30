@@ -9,15 +9,13 @@ use super::coords::{GridCoordOutOfRange, WorldCoord, WorldRect, assert_grid_coor
 /// A derived lookup of items that occupy one or more world columns.
 #[derive(Debug)]
 pub struct SpatialIndex<T: Eq + Hash + Clone> {
-    /// One slot per insertion, in order. `None` marks a removed item; [`Self::compact`] reclaims
-    /// the holes once they outnumber the live items.
+    /// One slot per insertion, in order.
     items: Vec<Option<T>>,
     /// Footprint of the item in the matching slot.
     cells: Vec<Vec<WorldCoord>>,
     /// Slots occupying each cell, in insertion order.
     by_cell: HashMap<WorldCoord, Vec<usize>>,
-    /// Slots whose item has this hash. Lookup by item hashes, then confirms by equality, which
-    /// is what lets the index find an item without keeping a copy of it as a key.
+    /// Slots whose item has this hash.
     slots_by_hash: HashMap<u64, Vec<usize>>,
     /// Live items, which is `items.len()` minus the holes.
     len: usize,
@@ -143,8 +141,8 @@ impl<T: Eq + Hash + Clone> SpatialIndex<T> {
         true
     }
 
-    /// Reclaims removed slots once they outnumber the live items, so an index that is moved
-    /// through repeatedly does not grow without bound. Insertion order is preserved.
+    /// Reclaims removed slots once they outnumber the live items, so an index that is moved through
+    /// repeatedly does not grow without bound.
     fn compact_if_sparse(&mut self) {
         if self.items.len() < 32 || self.len * 2 > self.items.len() {
             return;

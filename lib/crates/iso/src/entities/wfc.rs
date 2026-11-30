@@ -1,8 +1,4 @@
 //! Wave function collapse placement for the blueprints the biomes do not claim.
-//!
-//! The solver works per chunk and never looks at other chunks: every possibility an anchor may
-//! take is checked against the terrain itself, so a chunk comes out the same alone as beside its
-//! neighbours. The only global order that matters is catalog order, which the content owns.
 
 use std::collections::{HashMap, HashSet};
 
@@ -181,8 +177,8 @@ impl WfcCatalog {
     }
 }
 
-/// Parses and validates the wfc content against the entity catalogue it references, and against
-/// the biomes (when given) to demand a weight for every blueprint no biome claims.
+/// Parses and validates the wfc content against the entity catalogue it references, and against the
+/// biomes (when given) to demand a weight for every blueprint no biome claims.
 pub fn parse_wfc(
     json: &str,
     entities: &EntityCatalog,
@@ -289,8 +285,7 @@ pub fn parse_wfc(
     })
 }
 
-/// A direct index into a chunk's columns: a bounds-checked grid of slots, no hashing. The
-/// placement hot paths resolve cells through this, which a hashed map makes expensive.
+/// A direct index into a chunk's columns: a bounds-checked grid of slots, no hashing.
 struct Columns<'a> {
     columns: &'a [TerrainColumn],
     min_x: i32,
@@ -361,8 +356,7 @@ pub fn claimed_by_biomes(
 }
 
 /// Every column of the blueprint's footprint anchored on `at`, or `None` when it runs off the
-/// chunk's columns or hits a surface it does not admit. Writes into `out` (cleared first);
-/// the scratch-buffer variant so the per-cell build does not allocate one `Vec` per footprint.
+/// chunk's columns or hits a surface it does not admit.
 fn footprint_cells_into(
     columns: &Columns<'_>,
     at: WorldCoord,
@@ -492,10 +486,8 @@ fn near(point: WorldCoord, cells: &HashSet<WorldCoord>, gap: i32) -> bool {
     false
 }
 
-/// Whether placing `blueprint` anchored on `anchor` overlaps one of the `claimed` cells, or —
-/// when `candidate` is the blueprint that was placed — lands within the same-type gap of one.
-/// A candidate's footprint is immutable for a fixed anchor: it was valid when the cell joined
-/// the possibilities, and surfaces and bounds never change afterwards.
+/// Whether placing `blueprint` anchored on `anchor` overlaps one of the `claimed` cells, or — when
+/// `candidate` is the blueprint that was placed — lands within the same-type gap of one.
 fn footprint_hits(
     anchor: WorldCoord,
     blueprint: &EntityBlueprint,
@@ -527,8 +519,7 @@ fn footprint_hits(
 }
 
 /// Removes from every undecided cell the possibilities whose footprint touches `claimed`, or that
-/// sit within the same-type gap of a claimed blueprint. Only anchors within the longest footprint
-/// plus the same-type gap of the claim's box can interact with it, so cells beyond it are skipped.
+/// sit within the same-type gap of a claimed blueprint.
 fn eliminate(
     columns: &[TerrainColumn],
     catalog: &EntityCatalog,
@@ -604,8 +595,8 @@ fn roll(seed: u64, x: i32, y: i32) -> f64 {
     )
 }
 
-/// What the solver reads besides the terrain: the weights, the settlement zones that reshape
-/// them per column, and the seed its rolls come from.
+/// What the solver reads besides the terrain: the weights, the settlement zones that reshape them
+/// per column, and the seed its rolls come from.
 #[derive(Clone, Copy)]
 pub struct WfcContent<'a> {
     /// The weight of every blueprint and of nothing growing.
@@ -633,8 +624,8 @@ impl<'a> WfcContent<'a> {
     }
 }
 
-/// The weight of each blueprint on each column: the catalogue's weight times the multiplier of
-/// the zone covering the column. A weight of `0` keeps the blueprint out of that column.
+/// The weight of each blueprint on each column: the catalogue's weight times the multiplier of the
+/// zone covering the column.
 struct ZoneWeights {
     base: Vec<f64>,
     per_cell: Option<Vec<Vec<f64>>>,

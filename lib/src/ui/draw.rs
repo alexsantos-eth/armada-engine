@@ -1,8 +1,6 @@
-//! Paints the native HUD from the exported kit: the bar and its slots, the small work progress
-//! bar with the material it yields, just above the player, the desktop action
-//! button, the warning bubble and the flying gains. Macroquad calls only; the layout, the slicing
-//! and the motion are pure and tested next door, and the whole is checked by eye with
-//! `scenes/pr-harvest.json`.
+//! Paints the native HUD from the exported kit: the bar and its slots, the small work progress bar
+//! with the material it yields, just above the player, the desktop action button, the warning
+//! bubble and the flying gains.
 
 use macroquad::prelude::*;
 
@@ -99,8 +97,8 @@ pub(super) fn draw_icon(texture: &Texture2D, rect: Rect, alpha: f32) {
     );
 }
 
-/// The largest font size up to `size` at which `text` fits in `room` pixels, never below a
-/// readable minimum, so a long name shrinks instead of running under its neighbour.
+/// The largest font size up to `size` at which `text` fits in `room` pixels, never below a readable
+/// minimum, so a long name shrinks instead of running under its neighbour.
 pub(super) fn fit_size(skin: &ClaySkin, text: &str, size: f32, room: f32) -> f32 {
     let width = text_width(skin, text, size);
     if width <= room || width <= 0.0 {
@@ -217,9 +215,9 @@ fn draw_progress(skin: &ClaySkin, share: f32, name: Option<&str>, at: (f32, f32)
     }
 }
 
-/// The picture of a tool for the action button and the stick, and the room a drawing leaves
-/// around its shape, as a share of its side: a tool's own icon by id (`flint_axe`), else the kit's
-/// piece for it (the hand), whose padding hangs outside the square.
+/// The picture of a tool for the action button and the stick, and the room a drawing leaves around
+/// its shape, as a share of its side: a tool's own icon by id (`flint_axe`), else the kit's piece
+/// for it (the hand), whose padding hangs outside the square.
 fn tool_art<'a>(skin: &'a ClaySkin, tool: &str) -> Option<(&'a Texture2D, f32)> {
     if let Some(texture) = skin.items.get(tool) {
         return Some((texture, 0.0));
@@ -397,9 +395,8 @@ fn draw_backpack(skin: &ClaySkin, hud: &ClayHud, layout: &HudLayout) {
     draw_piece(skin, piece, *rect, 1.0);
 }
 
-/// Paints the floating touch stick with the kit: the base, the knob (red while running) and,
-/// when something is in reach, its tool on the knob, swinging while the held stick gathers.
-/// Invisible while the stick rests idle: the player sees it once they touch it.
+/// Paints the floating touch stick with the kit: the base, the knob (red while running) and, when
+/// something is in reach, its tool on the knob, swinging while the held stick gathers.
 pub(crate) fn draw_clay_stick(
     skin: &ClaySkin,
     view: &StickView,

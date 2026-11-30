@@ -6,11 +6,6 @@ use crate::grid::WorldCoord;
 use crate::projection::{ProjectionConfig, ScreenPoint, unproject_screen_delta};
 
 /// The column under `point`, or `None` when the point falls on no column.
-///
-/// Tops higher up the screen hide the ground behind them, so the search runs from the highest
-/// level of `levels` down: for each level the point is unprojected as if it lay on a top at
-/// that level, and the cell it lands in is a hit when `at` answers with that same level. `at`
-/// gives the elevation of a column, or `None` where the world holds none.
 pub fn pick_column(
     point: ScreenPoint,
     projection: ProjectionConfig,

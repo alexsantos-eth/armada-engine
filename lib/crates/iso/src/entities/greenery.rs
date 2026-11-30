@@ -1,10 +1,5 @@
-//! The greenery of a settlement: the patio behind each building and the scatter that fills the
-//! rest of its green ground.
-//!
-//! The pass runs after the buildings are standing, because both rules read where they are: a
-//! patio hangs off a building's back side, and the scatter tightens as it approaches a wall and
-//! refuses the columns in front of a façade, so nothing grows between the camera and a door.
-//! It only sees the chunk it is given, like every other placement pass.
+//! The greenery of a settlement: the patio behind each building and the scatter that fills the rest
+//! of its green ground.
 
 use crate::biomes::field::WorldBiomes;
 use crate::entities::blueprint::{EntityBlueprint, EntityCatalog, EntityLengthAxis};
@@ -59,8 +54,7 @@ impl Standing {
             .fold(f64::INFINITY, f64::min)
     }
 
-    /// Whether `at` stands in the clearing kept in front of a façade. The clearing is sorted by
-    /// column when it is built, so the answer is a binary search and not a sweep.
+    /// Whether `at` stands in the clearing kept in front of a façade.
     fn is_blocked(&self, at: WorldCoord) -> bool {
         self.blocked
             .binary_search_by_key(&(at.x, at.y), |cell| (cell.x, cell.y))
@@ -69,9 +63,6 @@ impl Standing {
 }
 
 /// The buildings standing in this chunk, with the clearing in front of each one.
-///
-/// A column's screen height falls as `x + y` grows, so a building's façade looks down the
-/// decreasing diagonal: the clearing is the columns at lower `x` and lower `y`.
 fn standing_of(entities: &[Entity], catalog: &EntityCatalog, front: i32) -> Standing {
     let mut cells = Vec::new();
     let mut blocked = Vec::new();
@@ -255,9 +246,7 @@ fn plant_patios(
     }
 }
 
-/// The grove blueprint to try at `at`, on whichever axis the roll picks. Any blueprint of the
-/// catalogue whose id starts with `grove_` and ends with the axis suffix is a candidate, so new
-/// forest compositions the content ships join the pick.
+/// The grove blueprint to try at `at`, on whichever axis the roll picks.
 fn grove_blueprint(catalog: &EntityCatalog, at: WorldCoord, streams: &Streams) -> Option<String> {
     let along_x = lattice_at(streams.species, i64::from(at.x), i64::from(at.y) + 57) < 0.5;
     let axes = if along_x {
@@ -284,8 +273,8 @@ fn grove_blueprint(catalog: &EntityCatalog, at: WorldCoord, streams: &Streams) -
     None
 }
 
-/// Plants the greenery of every settlement zone covering `columns`, patios first and the
-/// blue-noise scatter after, and returns what grew in planting order.
+/// Plants the greenery of every settlement zone covering `columns`, patios first and the blue-noise
+/// scatter after, and returns what grew in planting order.
 #[must_use = "the greenery is part of the chunk's entities"]
 pub fn plant_greens(
     columns: &[TerrainColumn],

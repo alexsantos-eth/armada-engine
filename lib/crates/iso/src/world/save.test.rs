@@ -286,8 +286,8 @@ fn a_column_survives_a_round_trip_through_one_saved_block() {
     }
 }
 
-/// Saves written before the format stopped storing the whole stack still load, and still
-/// give back the same column.
+/// Saves written before the format stopped storing the whole stack still load, and still give back
+/// the same column.
 #[test]
 fn a_save_carrying_the_whole_stack_still_loads() {
     let old = SavedColumn {

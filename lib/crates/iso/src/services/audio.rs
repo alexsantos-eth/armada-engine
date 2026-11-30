@@ -29,8 +29,8 @@ pub enum SoundEvent {
     RabbitHop,
     /// A crab sets a step down: a couple of clicks of its legs.
     CrabStep,
-    /// A bird in the trees around sings one short phrase; the number picks one of
-    /// [`BIRD_CALLS`] phrases.
+    /// A bird in the trees around sings one short phrase; the number picks one of [`BIRD_CALLS`]
+    /// phrases.
     BirdCall(u8),
 }
 
@@ -71,8 +71,8 @@ pub enum SoundLoop {
     Jetpack,
 }
 
-/// A bed of sound the world keeps under everything, each at its own volume: the client mixes
-/// all of them at once, apart from the player's own loop.
+/// A bed of sound the world keeps under everything, each at its own volume: the client mixes all of
+/// them at once, apart from the player's own loop.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum AmbientLoop {
     Wind,

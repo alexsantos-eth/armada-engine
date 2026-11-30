@@ -1,8 +1,4 @@
 //! What one stroke of the brush does to the chunk under it.
-//!
-//! A stroke reads the world, decides, and writes at most once: terrain through the chunk
-//! manager, dressing through the overrides, entities through the catalog's own placement rule.
-//! It answers what it changed, so the client knows whether to rebake the light.
 
 use crate::entities::{Entity, placement_by_hand};
 use crate::grid::{WorldCoord, to_chunk_coord};

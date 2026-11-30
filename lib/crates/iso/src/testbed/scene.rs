@@ -1,8 +1,4 @@
-//! What a scripted run is given: the world it opens, what it builds there, and the steps it
-//! takes.
-//!
-//! The scene is data, read from a `scene.json` the client hands over. Nothing here touches the
-//! world; `apply` performs the edits and `script` sequences the steps.
+//! What a scripted run is given: the world it opens, what it builds there, and the steps it takes.
 
 use serde::Deserialize;
 
@@ -171,8 +167,7 @@ pub enum SceneStep {
     Gather { frames: u32 },
     /// Runs a number of frames with no input at all.
     Wait { frames: u32 },
-    /// Runs frames until every chunk on screen is generated and its shadows are baked and
-    /// faded in. The run's frame budget still bounds it.
+    /// Runs frames until every chunk on screen is generated and its shadows are baked and faded in.
     Settle,
     /// Puts the player on a cell, with the camera already framing it.
     Teleport([i32; 2]),
@@ -189,8 +184,8 @@ pub enum SceneStep {
 }
 
 impl SceneStep {
-    /// Whether this step ends the frame it is taken in: anything that moves the player, lets
-    /// time pass, or captures what is on screen.
+    /// Whether this step ends the frame it is taken in: anything that moves the player, lets time
+    /// pass, or captures what is on screen.
     pub const fn ends_the_frame(&self) -> bool {
         matches!(
             self,
@@ -209,8 +204,8 @@ fn default_out() -> String {
     "shots".to_owned()
 }
 
-/// The most frames a run may take when the scene does not say: thirty seconds at the fixed
-/// step, enough for any settle and short enough that a stuck scene still ends.
+/// The most frames a run may take when the scene does not say: thirty seconds at the fixed step,
+/// enough for any settle and short enough that a stuck scene still ends.
 pub const DEFAULT_MAX_FRAMES: u32 = 600;
 
 /// How many frames a run may take when the scene does not say.
@@ -295,8 +290,8 @@ pub struct Scene {
     /// The coins the player has before the first step.
     #[serde(default)]
     pub wallet: u64,
-    /// Whether the touch controls are on, as on a phone: the inventory is then the backpack
-    /// and its panel.
+    /// Whether the touch controls are on, as on a phone: the inventory is then the backpack and its
+    /// panel.
     #[serde(default)]
     pub touch: bool,
     /// Opens the world editor's menus over the run, in the state this describes.
@@ -332,8 +327,7 @@ pub fn is_shot_name(name: &str) -> bool {
         && !name.contains("..")
 }
 
-/// Reads a scene, and says what is wrong with it rather than panicking. A scene with no steps
-/// is given the default ones, and every shot name is checked before a frame is drawn.
+/// Reads a scene, and says what is wrong with it rather than panicking.
 pub fn parse_scene(json: &str) -> Result<Scene, String> {
     let mut scene: Scene = serde_json::from_str(json).map_err(|err| err.to_string())?;
     if scene.steps.is_empty() {

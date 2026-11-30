@@ -64,8 +64,8 @@ pub fn swim_dive_pose(columns: i32) -> i32 {
     (columns - 1).max(0)
 }
 
-/// Swim column by distance swum: one cycle of the crawl every `stride` columns, over the
-/// columns between treading water (the first) and diving (the last).
+/// Swim column by distance swum: one cycle of the crawl every `stride` columns, over the columns
+/// between treading water (the first) and diving (the last).
 pub fn swim_pose(distance: f64, columns: i32, stride: f64) -> i32 {
     let strokes = (columns - 2).max(1);
     let cycle = (((distance / stride) % 1.0) + 1.0) % 1.0;

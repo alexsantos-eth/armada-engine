@@ -1,8 +1,4 @@
 //! Where a scripted run reads its scene from, and where it writes what it produces.
-//!
-//! The scene is a file on disk named by `--scene`, so the run is one command with no input of
-//! its own. Output paths are resolved against the scene's own directory, which keeps a scene
-//! and its shots together wherever it is kept.
 
 use std::path::{Path, PathBuf};
 
@@ -12,8 +8,7 @@ use iso::testbed::{Scene, is_shot_name, parse_scene};
 #[cfg(any(not(target_arch = "wasm32"), test))]
 pub(crate) const SCENE_FLAG: &str = "--scene";
 
-/// The scene named by `arguments`, if any: the value after `--scene`, or the tail of
-/// `--scene=…`.
+/// The scene named by `arguments`, if any: the value after `--scene`, or the tail of `--scene=…`.
 #[cfg(any(not(target_arch = "wasm32"), test))]
 pub(crate) fn scene_argument<'a>(arguments: impl Iterator<Item = &'a String>) -> Option<String> {
     let mut wanted = false;
@@ -30,8 +25,7 @@ pub(crate) fn scene_argument<'a>(arguments: impl Iterator<Item = &'a String>) ->
     None
 }
 
-/// The scene this process was asked to run, if it was asked to run one. The web build has no
-/// arguments, so it never runs a scene.
+/// The scene this process was asked to run, if it was asked to run one.
 pub(crate) fn scene_path() -> Option<PathBuf> {
     #[cfg(not(target_arch = "wasm32"))]
     {

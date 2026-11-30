@@ -99,9 +99,8 @@ impl Drops {
     }
 
     /// Leaves each of `plan`'s picks floating where its piece of `parts` comes to rest when the
-    /// blast of `seed` throws it over `ground`, carrying its units: it falls down to a lower
-    /// level, floats where there is water and is stopped by a taller column. The throw is
-    /// tempered so that on flat ground it lands within [`PIECE_SCATTER`] columns of the anchor.
+    /// blast of `seed` throws it over `ground`, carrying its units: it falls down to a lower level,
+    /// floats where there is water and is stopped by a taller column.
     pub fn spawn_pieces(
         &mut self,
         felled: Felled<'_>,
@@ -188,8 +187,8 @@ impl Drops {
     }
 
     /// Lets `ticks` fixed ticks pass, then picks up every heap within [`PICKUP_REACH`] of `feet`
-    /// that is done waiting into `inventory`, as much of each as fits; what does not fit stays
-    /// on the ground.
+    /// that is done waiting into `inventory`, as much of each as fits; what does not fit stays on
+    /// the ground.
     pub fn collect(
         &mut self,
         feet: Feet,
@@ -242,8 +241,7 @@ impl Drops {
     }
 }
 
-/// The inked twin of a piece's sprite: `debris/p_<hash>` → `debris/i_<hash>`. Only the pieces that
-/// float as drops wear the ink line; the same piece thrown as scrap keeps its bare sprite.
+/// The inked twin of a piece's sprite: `debris/p_<hash>` → `debris/i_<hash>`.
 pub fn inked_sprite(sprite: &str) -> String {
     match sprite.rsplit_once("/p_") {
         Some((dir, hash)) => format!("{dir}/i_{hash}"),
@@ -284,7 +282,8 @@ pub fn with_drops(mut systems: serde_json::Value, drops: &Drops) -> serde_json::
 }
 
 /// The drops a save's `systems` records, leaving out those of items the catalog no longer has and
-/// the plain heaps older saves wrote (they had no piece), or `None` when the save predates the part or carries a version this engine does not read.
+/// the plain heaps older saves wrote (they had no piece), or `None` when the save predates the part
+/// or carries a version this engine does not read.
 pub fn saved_drops(systems: &serde_json::Value, items: &ItemCatalog) -> Option<Drops> {
     let part: RawPart = serde_json::from_value(systems.get(DROPS_PART)?.clone()).ok()?;
     if part.version != DROPS_PART_VERSION {

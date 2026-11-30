@@ -20,8 +20,8 @@ fn remaining(ms: f64, duration: f64) -> f64 {
 /// How the voxels of a kind of puff of dust are scattered: how many, how far from the feet they
 /// start and drift outward (in columns), how big (in tiles), how high they start and rise (in
 /// blocks; a negative `rise` sinks), how far a kick pushes them (`kick`, in columns: back from
-/// where the player runs), the two tints their shades are mixed from (`colors`), how long the
-/// puff lasts (`ms`, real milliseconds) and how opaque it starts (`alpha`).
+/// where the player runs), the two tints their shades are mixed from (`colors`), how long the puff
+/// lasts (`ms`, real milliseconds) and how opaque it starts (`alpha`).
 #[derive(Clone, Copy, Debug)]
 pub struct DustShape {
     pub voxels: usize,
@@ -88,8 +88,8 @@ pub const WATER_COLORS: (u32, u32) = (0xffffff, 0x9ed6ef);
 /// Real milliseconds a spray of water lasts: longer than dust, because it falls back.
 pub const SPLASH_MS: f64 = 460.0;
 
-/// The crown of water a body throws up as it goes in: wider, higher and wetter than a
-/// landing's dust, and it grows with how hard the body hit the surface (see `splash_of`).
+/// The crown of water a body throws up as it goes in: wider, higher and wetter than a landing's
+/// dust, and it grows with how hard the body hit the surface (see `splash_of`).
 pub const SPLASH_DUST: DustShape = DustShape {
     voxels: 18,
     radius: (0.05, 0.22),
@@ -118,9 +118,8 @@ pub const RIPPLE_DUST: DustShape = DustShape {
     alpha: 0.45,
 };
 
-/// One crest of the V a swimmer drags behind it: it runs outwards and back along its own arm of
-/// the V, stays on the surface and fades slowly, so the two arms read as a wake and not as
-/// spray.
+/// One crest of the V a swimmer drags behind it: it runs outwards and back along its own arm of the
+/// V, stays on the surface and fades slowly, so the two arms read as a wake and not as spray.
 pub const WAKE_DUST: DustShape = DustShape {
     voxels: 4,
     radius: (0.0, 0.07),
@@ -155,8 +154,8 @@ pub const JET_FIRE: DustShape = DustShape {
 /// Shades of a jetpack's smoke: a mid grey to nearly black.
 pub const JET_SMOKE_COLORS: (u32, u32) = (0x9a9a9a, 0x3c3c3c);
 
-/// The smoke a jetpack leaves behind it while the player flies: big voxels that spread out and
-/// rise slowly, lasting about a second, pushed back off its nozzles (`kick`).
+/// The smoke a jetpack leaves behind it while the player flies: big voxels that spread out and rise
+/// slowly, lasting about a second, pushed back off its nozzles (`kick`).
 pub const JET_SMOKE: DustShape = DustShape {
     voxels: 3,
     radius: (0.02, 0.08),
@@ -177,8 +176,8 @@ pub const JET_NOZZLE_BACK: f64 = 0.12;
 pub const JET_NOZZLE_LIFT: f64 = 0.1;
 
 /// Where a jetpack's nozzles are, in columns from the feet, on the back of a player drawn in
-/// `facing` of `facings` screen directions (counter-clockwise from east, up the screen being
-/// `+x +y`): [`JET_NOZZLE_BACK`] columns the way the figure is not looking.
+/// `facing` of `facings` screen directions (counter-clockwise from east, up the screen being `+x
+/// +y`): [`JET_NOZZLE_BACK`] columns the way the figure is not looking.
 pub fn jet_nozzle(facing: usize, facings: usize) -> GridPoint {
     let angle = (facing as f64 / facings as f64) * std::f64::consts::TAU;
     let (up, across) = angle.sin_cos();
@@ -189,8 +188,8 @@ pub fn jet_nozzle(facing: usize, facings: usize) -> GridPoint {
 }
 
 /// How hard a body has to hit the water for the full crown of [`SPLASH_DUST`]: at this speed in
-/// blocks per tick, and above, the whole shape is thrown up; a slower entry scales down to a
-/// third of it.
+/// blocks per tick, and above, the whole shape is thrown up; a slower entry scales down to a third
+/// of it.
 pub const SPLASH_FULL_SPEED: f64 = 0.5;
 
 /// The splash a body going into the water at `sink` blocks per tick throws up: the crown of
@@ -255,11 +254,8 @@ pub fn mix_color(colors: (u32, u32), share: f64) -> u32 {
     color
 }
 
-/// A stream of numbers in `[0, 1)` from one seed, so that a puff raised with the same seed
-/// scatters the same way twice.
-///
-/// Two puffs raised one after another look unalike, and a replay of the same frame draws the same
-/// dust.
+/// A stream of numbers in `[0, 1)` from one seed, so that a puff raised with the same seed scatters
+/// the same way twice.
 #[derive(Clone, Copy, Debug)]
 pub struct DustRandom {
     state: u64,
@@ -286,8 +282,7 @@ impl DustRandom {
 
 /// The voxels of a puff of dust of `shape`, scattered by the stream of `seed`: spread round the
 /// feet at even angles, each turned, sized, lifted and shaded on its own, so no two puffs look
-/// alike. `kick`, a direction on the ground (unit or zero), shifts the puff that way and pushes
-/// it on as it drifts; `origin`, in columns from the feet, is where it rises.
+/// alike.
 pub fn get_dust_voxels(
     shape: DustShape,
     seed: u64,
@@ -332,9 +327,9 @@ pub struct DustVoxelState {
     pub size: f64,
 }
 
-/// Where `voxel` is `progress` of the way through its puff's life (`0` → `1`): in columns from
-/// the feet and blocks above them, drifting and rising fast at first and slowing down, and
-/// shrinking as it fades.
+/// Where `voxel` is `progress` of the way through its puff's life (`0` → `1`): in columns from the
+/// feet and blocks above them, drifting and rising fast at first and slowing down, and shrinking as
+/// it fades.
 pub fn get_dust_voxel_at(voxel: DustVoxel, progress: f64) -> DustVoxelState {
     let eased = 1.0 - (1.0 - progress) * (1.0 - progress);
     DustVoxelState {
@@ -351,16 +346,16 @@ pub struct DustColumn {
     pub x: i32,
     pub y: i32,
     pub elevation: f64,
-    /// Further from the camera than the feet (in their own column) or than the column's centre
-    /// (in any other): drawn before what stands there, else after.
+    /// Further from the camera than the feet (in their own column) or than the column's centre (in
+    /// any other): drawn before what stands there, else after.
     pub behind: bool,
 }
 
 /// The column a voxel of dust at `point` (on the ground, in columns) is drawn with, for feet at
-/// `feet` and `level` blocks up, `top_at` giving a column's elevation (`None` where there is
-/// none): the column it is over (the feet's own where there is none), at that column's top or,
-/// if the top is higher than the feet (a wall), at the block the feet are level with, so the
-/// blocks above hide the dust that drifts into the wall.
+/// `feet` and `level` blocks up, `top_at` giving a column's elevation (`None` where there is none):
+/// the column it is over (the feet's own where there is none), at that column's top or, if the top
+/// is higher than the feet (a wall), at the block the feet are level with, so the blocks above hide
+/// the dust that drifts into the wall.
 pub fn get_dust_column(
     point: GridPoint,
     feet: GridPoint,
@@ -389,8 +384,8 @@ pub fn get_dust_column(
     }
 }
 
-/// The three faces of a voxel seen from the camera, as four screen points each, clockwise from
-/// the one furthest from the camera.
+/// The three faces of a voxel seen from the camera, as four screen points each, clockwise from the
+/// one furthest from the camera.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct VoxelFaces {
     pub top: [(f64, f64); 4],
@@ -398,9 +393,9 @@ pub struct VoxelFaces {
     pub right: [(f64, f64); 4],
 }
 
-/// A small voxel standing on the ground, `size` tiles wide, its bottom centred on a point: its
-/// top and its two sides facing the camera, in screen pixels from that point, with the
-/// proportions of a terrain block, so a puff of dust looks like the world's own voxels.
+/// A small voxel standing on the ground, `size` tiles wide, its bottom centred on a point: its top
+/// and its two sides facing the camera, in screen pixels from that point, with the proportions of a
+/// terrain block, so a puff of dust looks like the world's own voxels.
 pub fn voxel_faces(size: f64, tile_width: f64, tile_height: f64, box_height: f64) -> VoxelFaces {
     let w = size * tile_width / 2.0;
     let t = size * tile_height / 2.0;

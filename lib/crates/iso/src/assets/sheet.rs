@@ -1,8 +1,4 @@
 //! The grid of a player sprite sheet, read from its JSON sidecar beside the artwork.
-//!
-//! The sidecar is the whole sheet declaration: `{"frames": 9, "gap": 48, "cell": [x, y, w, h],
-//! "facings": ["east", …], "poses": ["takeoff", …]}`. It is not the artwork; it says where
-//! every cell of it sits and what each row and column of the sheet is.
 
 use serde::Deserialize;
 
@@ -36,8 +32,8 @@ impl SheetGrid {
         self.facings.len()
     }
 
-    /// The id of the group holding the pose in `column` of `facing`'s row, as the artwork names
-    /// it: `east-0`, or `east-takeoff` for a sheet whose columns are named.
+    /// The id of the group holding the pose in `column` of `facing`'s row, as the artwork names it:
+    /// `east-0`, or `east-takeoff` for a sheet whose columns are named.
     pub fn cell_id(&self, facing: usize, column: usize) -> Option<String> {
         let facing = self.facings.get(facing)?;
         if self.poses.is_empty() {
@@ -51,10 +47,6 @@ impl SheetGrid {
 
     /// Where the artwork of every cell belongs over the ground the player stands on, in tile
     /// widths: the `data-cell` window, which is the same for every pose.
-    ///
-    /// A cell is a window on the character template, not a trimmed drawing, so this is the one
-    /// box for the whole sheet: the poses move inside it and the box stays still, which is what
-    /// keeps a walking figure from sliding about as its pose changes.
     pub fn ink(&self) -> InkBox {
         InkBox {
             x: (self.cell.x - TEMPLATE_ANCHOR.0) / TEMPLATE_TILE_WIDTH,

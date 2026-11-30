@@ -1,8 +1,5 @@
-//! The hotbar: the inventory slots along the bottom of the screen, the progress bar of a
-//! harvest under way and the note of what the last harvest gave.
-//!
-//! The layout, the labels and the progress are pure and tested in `hotbar.test.rs`; `draw_hotbar`
-//! only paints them with Macroquad and is checked by eye with a scene run (`scenes/pr-harvest.json`).
+//! The hotbar: the inventory slots along the bottom of the screen, the progress bar of a harvest
+//! under way and the note of what the last harvest gave.
 
 use iso::harvest::HarvestStatus;
 use iso::inventory::{Carried, ItemStack};

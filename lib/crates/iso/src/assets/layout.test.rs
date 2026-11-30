@@ -116,8 +116,8 @@ fn the_tile_width_scales_the_whole_rectangle() {
 }
 
 /// The measurement and the placement have to agree about the anchor, so this goes from a source
-/// asset's own coordinates all the way to pixels: a drawing covering the quarter tile north of
-/// the anchor lands exactly there.
+/// asset's own coordinates all the way to pixels: a drawing covering the quarter tile north of the
+/// anchor lands exactly there.
 #[test]
 fn a_measured_asset_lands_where_it_was_drawn() {
     let ink = InkBox {
@@ -137,16 +137,16 @@ fn a_measured_asset_lands_where_it_was_drawn() {
     assert_eq!(layout.y + layout.height, 200.0, "down to the ground centre");
 }
 
-/// A footprint along the engine's x: each cell is half a tile to the right and a quarter of
-/// one up the screen.
+/// A footprint along the engine's x: each cell is half a tile to the right and a quarter of one up
+/// the screen.
 const STEP_X: (f64, f64) = (TILE_WIDTH / 2.0, -TILE_WIDTH / 4.0);
 
 fn anchor() -> ScreenPoint {
     ScreenPoint { x: 0.0, y: 0.0 }
 }
 
-/// How far a point lies along the footprint, in cells, from the anchor cell's centre: the
-/// measure the cut is made in. The cuts fall on whole numbers, half a tile past each centre.
+/// How far a point lies along the footprint, in cells, from the anchor cell's centre: the measure
+/// the cut is made in.
 fn cells_along(p: (f64, f64)) -> f64 {
     (p.0 - anchor().x) / STEP_X.0
 }
@@ -155,8 +155,8 @@ fn band(layout: SpriteLayout, index: i32, cells: i32) -> SpriteBand {
     footprint_band(layout, anchor(), STEP_X, index, cells, 0.0).expect("a band")
 }
 
-/// A band holds the drawing over its own cell and no more: the stretch of screen between the
-/// cuts half a tile past its centre and half a tile past the one in front of it.
+/// A band holds the drawing over its own cell and no more: the stretch of screen between the cuts
+/// half a tile past its centre and half a tile past the one in front of it.
 #[test]
 fn a_band_holds_only_its_own_cell() {
     let layout = SpriteLayout {
@@ -185,8 +185,8 @@ fn a_band_holds_only_its_own_cell() {
     }
 }
 
-/// The cut is vertical, like strips cut out of a texture, and not slanted along the
-/// footprint's own axis.
+/// The cut is vertical, like strips cut out of a texture, and not slanted along the footprint's own
+/// axis.
 #[test]
 fn the_cut_falls_straight_down_the_screen() {
     let layout = SpriteLayout {
@@ -203,9 +203,8 @@ fn the_cut_falls_straight_down_the_screen() {
     }
 }
 
-/// A cut at the cell's own centre gave the cell behind the near cell's own corner, and the
-/// ground a row in front then painted over it. The corner of the anchor cell's ground diamond —
-/// half a tile right of its centre, a quarter of one down — must stay in band 0.
+/// A cut at the cell's own centre gave the cell behind the near cell's own corner, and the ground a
+/// row in front then painted over it.
 #[test]
 fn the_near_cell_keeps_its_own_corner() {
     let layout = SpriteLayout {
@@ -275,8 +274,8 @@ fn a_single_cell_sprite_is_not_cut() {
     assert!((area(&whole) - 30.0 * 40.0).abs() < 1e-9);
 }
 
-/// A footprint running along the engine's y goes the other way across the screen, so its cuts
-/// march the other way too — and the anchor cell is still the one nearest the camera.
+/// A footprint running along the engine's y goes the other way across the screen, so its cuts march
+/// the other way too — and the anchor cell is still the one nearest the camera.
 #[test]
 fn a_footprint_the_other_way_is_cut_the_other_way() {
     let layout = SpriteLayout {

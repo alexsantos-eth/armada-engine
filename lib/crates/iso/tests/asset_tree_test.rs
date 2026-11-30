@@ -1,8 +1,4 @@
 //! Integration test for the asset tree, `lib/assets/<category>/<name>/`.
-//! Every sprite is a folder with its `sprite.png` and the `data.json` that names it, and the game
-//! finds it by `/assets/<category>/<name>.png`: this checks that the folders, the manifest the
-//! packer made from them and the files an entity comes from (`block.vox`, `parts.json`) still
-//! agree.
 
 use std::collections::BTreeSet;
 use std::fs;

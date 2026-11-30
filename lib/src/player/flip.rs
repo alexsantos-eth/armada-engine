@@ -10,8 +10,7 @@ pub const FLIP_LANDING_MS: f64 = 110.0;
 /// What the player did since the frame before, as far as the somersault is concerned.
 #[derive(Clone, Copy, Debug)]
 pub struct FlipMoment {
-    /// Jumps the player has taken, which starts a somersault when the new one was taken in the
-    /// air.
+    /// Jumps the player has taken, which starts a somersault when the new one was taken in the air.
     pub jumps: i32,
     pub landings: i32,
     /// Whether the last jump counted was taken in the air: the only one that flips.

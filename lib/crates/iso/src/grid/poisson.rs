@@ -1,14 +1,4 @@
 //! Blue-noise scatter over the world's columns: a Poisson disk sampling that no order can change.
-//!
-//! The world is cut into blocks of `step` columns; every block carries one candidate column and
-//! one priority, both derived from its own coordinates. A candidate survives when no stronger
-//! candidate stands within the radius the caller asks for. Nothing depends on which area was
-//! asked for, so a chunk scatters the same alone as beside its neighbours.
-//!
-//! The radius is the distance the scatter keeps clear, not the distance it aims for: a kept
-//! sample is a local maximum of priority inside its own radius, so the samples thin out to
-//! roughly one per circle of that radius instead of packing against each other. That is the
-//! price of deciding every column on its own, and it is what keeps a chunk self-contained.
 
 use crate::grid::{WorldCoord, WorldRect};
 use crate::terrain::{derive_seed, noise::lattice_at};
@@ -30,8 +20,8 @@ struct Candidate {
 }
 
 impl PoissonScatter {
-    /// A scatter of the world of `seed` on the stream `label`, offering one candidate per block
-    /// of `step` columns and never letting a sample reach farther than `max_radius`.
+    /// A scatter of the world of `seed` on the stream `label`, offering one candidate per block of
+    /// `step` columns and never letting a sample reach farther than `max_radius`.
     pub fn new(seed: u64, label: &str, step: i32, max_radius: f64) -> Self {
         Self {
             candidate: derive_seed(seed, &format!("{label}:candidate")),
@@ -63,10 +53,7 @@ impl PoissonScatter {
         (other.priority, other.at.x, other.at.y) > (one.priority, one.at.x, one.at.y)
     }
 
-    /// Every column of `area` the scatter keeps, in block order. `radius_at` is the spacing the
-    /// caller demands around a column, or `None` for a column it refuses altogether: a refused
-    /// column is no candidate, so it neither stands nor pushes its neighbours away. A pair is
-    /// kept apart by the wider of their two radii, so the rule reads the same from either side.
+    /// Every column of `area` the scatter keeps, in block order.
     pub fn samples_in(
         &self,
         area: WorldRect,

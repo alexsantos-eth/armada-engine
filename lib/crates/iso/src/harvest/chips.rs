@@ -1,5 +1,5 @@
-//! The chips a blow knocks off what is being gathered: shapes of the player's dust, coloured by
-//! the item it yields, and where on the target they burst from.
+//! The chips a blow knocks off what is being gathered: shapes of the player's dust, coloured by the
+//! item it yields, and where on the target they burst from.
 
 use crate::grid::WorldCoord;
 use crate::player::{DUST_ALPHA, DUST_COLORS, DUST_MS, DustShape};

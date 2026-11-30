@@ -6,8 +6,7 @@ use super::wander::{Npc, step_npc};
 use crate::grid::{ChunkCoord, WorldCoord, to_chunk_coord};
 use crate::player::PlayerGround;
 
-/// The characters of the chunks that are live, in the order of their ids. They are not saved:
-/// a chunk that comes back gives birth to the same characters, at home again.
+/// The characters of the chunks that are live, in the order of their ids.
 #[derive(Clone, Debug, Default)]
 pub struct Npcs {
     list: Vec<Npc>,
@@ -17,9 +16,8 @@ pub struct Npcs {
 }
 
 impl Npcs {
-    /// Matches the crowd to the chunks in `live`: the characters at home in a chunk that left
-    /// are dropped, and `spawn` gives birth to those of a chunk that arrived. Returns whether
-    /// anybody was born or dropped.
+    /// Matches the crowd to the chunks in `live`: the characters at home in a chunk that left are
+    /// dropped, and `spawn` gives birth to those of a chunk that arrived.
     pub fn sync(
         &mut self,
         live: &[ChunkCoord],
@@ -48,14 +46,13 @@ impl Npcs {
         changed
     }
 
-    /// Tells the crowd where a running player is (`None` when nobody is running), for the
-    /// animals that bolt from one.
+    /// Tells the crowd where a running player is (`None` when nobody is running), for the animals
+    /// that bolt from one.
     pub fn set_threat(&mut self, threat: Option<WorldCoord>) {
         self.threat = threat;
     }
 
-    /// Steps everybody `ticks` ticks, in id order. Nobody walks into the cell of `player` nor
-    /// into a cell another character holds.
+    /// Steps everybody `ticks` ticks, in id order.
     pub fn step<G: PlayerGround>(&mut self, ground: &G, player: WorldCoord, ticks: u32) {
         for _ in 0..ticks {
             for index in 0..self.list.len() {

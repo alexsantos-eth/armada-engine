@@ -17,7 +17,7 @@ pub struct PlacementResult {
 }
 
 /// Minimum free blocks between instances of the same entity when the catalog does not say
-/// otherwise. Zero means instances may touch.
+/// otherwise.
 const DEFAULT_GAP: i32 = 1;
 
 /// Columns per instance of one blueprint, on average.
@@ -104,14 +104,8 @@ pub struct PlacementContent<'a> {
     pub seed: u64,
 }
 
-/// Places entities over `columns`: the biome pass first, then a building on every settlement
-/// lot, then the wfc solver for the rest, and last the greenery of any settlement covering them.
-///
-/// The biome pass keeps the bosquet picker of each biome in the wild, and skips
-/// every column a settlement covers: inside a village the greenery is not the biome's to plant,
-/// it is planted last, once the buildings stand, so it can hug their walls and keep their
-/// façades clear. With a wfc catalogue, every blueprint no biome claims grows out of the solver
-/// instead of the density roll. Every pass shares one spatial index, so nothing ever overlaps.
+/// Places entities over `columns`: the biome pass first, then a building on every settlement lot,
+/// then the wfc solver for the rest, and last the greenery of any settlement covering them.
 #[must_use = "place entities before discovering more chunks"]
 pub fn place_entities_with_content(
     columns: &[TerrainColumn],
@@ -274,11 +268,8 @@ pub fn place_entities_with_content(
     }
 }
 
-/// Validates one instance of `blueprint` anchored at `anchor` over `columns`, with `placed`
-/// already standing: what an editor asks before it puts an entity down by hand.
-///
-/// The surfaces, the level footing and the occupancy are the rules of a generated placement;
-/// the spacing between instances of one type is not, because a hand chooses where it builds.
+/// Validates one instance of `blueprint` anchored at `anchor` over `columns`, with `placed` already
+/// standing: what an editor asks before it puts an entity down by hand.
 pub fn placement_by_hand(
     anchor: WorldCoord,
     blueprint: &EntityBlueprint,

@@ -1,10 +1,4 @@
 //! The post-road decor: the small props that stand on a chunk once its roads are carved.
-//!
-//! Every other placement pass runs before the roads exist, so it can never see a path cell:
-//! a blueprint that lists a path (or any carved block) in `additionalSurfaces` anchors there
-//! only from here. The pass scatters the zero-collision blueprints — the small rocks — over
-//! their additional surfaces, skips any column something already occupies, and rolls from its
-//! own deterministic stream so it never correlates with the other passes.
 
 use crate::entities::blueprint::EntityCatalog;
 use crate::entities::entity::Entity;
@@ -37,9 +31,8 @@ fn decor_roll(id: &str, x: i32, y: i32) -> u64 {
     hash ^ (hash >> 31)
 }
 
-/// Places the zero-collision blueprints on their additional surfaces, over the columns as
-/// they stand after the roads are carved. `placed` carries everything already standing and
-/// receives the decor; returns the new entities in catalog order, then column order.
+/// Places the zero-collision blueprints on their additional surfaces, over the columns as they
+/// stand after the roads are carved.
 pub fn place_decor(
     columns: &[TerrainColumn],
     catalog: &EntityCatalog,

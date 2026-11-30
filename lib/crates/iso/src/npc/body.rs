@@ -1,5 +1,5 @@
-//! The body a character bumps the player with: a square that goes wherever the character goes,
-//! as tall as the character, and the ground that adds those bodies to the world's own.
+//! The body a character bumps the player with: a square that goes wherever the character goes, as
+//! tall as the character, and the ground that adds those bodies to the world's own.
 
 use super::crowd::Npcs;
 use super::look::npc_look;
@@ -74,9 +74,8 @@ impl Npcs {
     }
 }
 
-/// `ground` with the characters standing on it: the player bumps into their bodies wherever
-/// they are this tick. The characters themselves wander on the bare ground, which is how they
-/// keep out of each other's way (by the cells they hold) without blocking themselves.
+/// `ground` with the characters standing on it: the player bumps into their bodies wherever they
+/// are this tick.
 pub struct NpcGround<'a, G> {
     pub ground: G,
     pub npcs: &'a Npcs,

@@ -1,7 +1,7 @@
 use super::{InkBox, elevation_step, measure_ink, sidecar_tiles, template_canvas};
 
-/// A footprint of more than one cell is moved back onto the cells it covers, whichever axis it
-/// runs along, and only moved: never resized.
+/// A footprint of more than one cell is moved back onto the cells it covers, whichever axis it runs
+/// along, and only moved: never resized.
 #[test]
 fn a_footprint_is_moved_onto_the_cells_it_covers() {
     let measure = |tiles: &str| {
@@ -32,8 +32,8 @@ fn the_elevation_step_matches_the_block_body() {
     assert!((elevation_step(80.0) - 26.640625).abs() < 1e-9);
 }
 
-/// The manifest keeps six decimals of a tile width, which is a thousandth of a pixel on screen
-/// and the same whether the box came from the packer or from a later measurement.
+/// The manifest keeps six decimals of a tile width, which is a thousandth of a pixel on screen and
+/// the same whether the box came from the packer or from a later measurement.
 #[test]
 fn rounds_for_the_manifest() {
     let box_ = InkBox {

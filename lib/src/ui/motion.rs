@@ -1,6 +1,5 @@
-//! The kit's animations as pure curves, matching `web/ui/armada-ui.css` (`ac-pop`, `ac-out`,
-//! `ac-bump`, `ac-chop`) and the flight of `ArmadaUI.fly`. Times are milliseconds since the
-//! animation started; lengths are screen pixels. Keyframes are joined linearly.
+//! The kit's animations as pure curves, matching `web/ui/armada-ui.css` (`ac-pop`, `ac-out`, `ac-
+//! bump`, `ac-chop`) and the flight of `ArmadaUI.fly`.
 
 use macroquad::math::{Mat4, Vec3};
 
@@ -138,9 +137,9 @@ pub(crate) fn chop_angle(age_ms: f64) -> f32 {
     -22.0 * (0.5 - 0.5 * (phase * std::f32::consts::TAU).cos())
 }
 
-/// The screen-space matrix that draws around `pivot` scaled by `scale`, turned `turn_deg`
-/// clockwise and moved by `offset`, on a `screen` of that size; what a CSS transform does to an
-/// element with its origin at `pivot`.
+/// The screen-space matrix that draws around `pivot` scaled by `scale`, turned `turn_deg` clockwise
+/// and moved by `offset`, on a `screen` of that size; what a CSS transform does to an element with
+/// its origin at `pivot`.
 pub(crate) fn pose_matrix(
     screen: (f32, f32),
     pivot: (f32, f32),

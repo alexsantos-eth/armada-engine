@@ -8,8 +8,7 @@ pub const WINDOW_FRAMES: usize = 300;
 /// Two refreshes of a 60 Hz display. A frame over this dropped one, which is what reads as a stutter.
 pub const DROPPED_FRAME_MS: f64 = 33.4;
 
-/// One 60 Hz refresh spent purely on the loop's own CPU work. A frame is really dropped by this
-/// loop when it costs more than the display can repay while it waits.
+/// One 60 Hz refresh spent purely on the loop's own CPU work.
 pub const CPU_DROPPED_MS: f64 = 16.7;
 
 /// One frame's measurements, in milliseconds.
@@ -17,31 +16,28 @@ pub const CPU_DROPPED_MS: f64 = 16.7;
 pub struct FrameSample {
     /// Whole frame, including waiting for the display.
     pub frame_ms: f64,
-    /// Input, the fixed simulation steps, scene graph work, culling, streaming and saving. Streaming
-    /// and the shadow bake are inside this figure too, split out in `stream_ms` and `bake_ms`.
+    /// Input, the fixed simulation steps, scene graph work, culling, streaming and saving.
     pub simulation_ms: f64,
     /// Culling and building the sprite list.
     pub scene_ms: f64,
     /// Sorting the sprite list and issuing it.
     pub draw_ms: f64,
     /// Chunk lifecycle this frame: discovering and generating terrain, placing entities, connecting
-    /// roads, restoring from the archive and unloading. A slice of `simulation_ms`.
+    /// roads, restoring from the archive and unloading.
     pub stream_ms: f64,
-    /// Shadow bake this frame: re-baking chunks for a phase change or a stale neighbour, easing them
-    /// and uploading the maps to the atlas. A slice of `simulation_ms`.
+    /// Shadow bake this frame: re-baking chunks for a phase change or a stale neighbour, easing
+    /// them and uploading the maps to the atlas.
     pub bake_ms: f64,
     /// Sprites queued this frame.
     pub sprites: usize,
     /// Chunks drawn this frame.
     pub chunks: usize,
-    /// Chunks held in memory, drawn or not. Reported beside the drawn count because they are
-    /// different things: what is drawn is the camera's doing, what is held is the streamer's.
+    /// Chunks held in memory, drawn or not.
     pub chunks_alive: usize,
 }
 
 impl FrameSample {
-    /// What this loop spent on the CPU. The rest of `frame_ms` went to the GPU or to waiting
-    /// for the display, and no work removed from this loop can win it back.
+    /// What this loop spent on the CPU.
     pub fn cpu_ms(&self) -> f64 {
         self.simulation_ms + self.scene_ms + self.draw_ms
     }
@@ -59,8 +55,7 @@ impl Default for PerfLog {
     }
 }
 
-/// Value at `fraction` of the way through `values` once sorted, nearest rank. `values` is
-/// sorted in place, which is why this takes it by value from the caller's scratch buffer.
+/// Value at `fraction` of the way through `values` once sorted, nearest rank.
 fn percentile(sorted: &[f64], fraction: f64) -> f64 {
     if sorted.is_empty() {
         return 0.0;
@@ -92,8 +87,7 @@ impl PerfLog {
         self.samples.is_empty()
     }
 
-    /// The display rate the window implies: its frames over its own span. One stuttering frame
-    /// barely moves it, which is what a readout steady enough to watch wants.
+    /// The display rate the window implies: its frames over its own span.
     pub fn fps(&self) -> f64 {
         let span = self.span_seconds();
         if span > 0.0 {
@@ -103,8 +97,8 @@ impl PerfLog {
         }
     }
 
-    /// Seconds the window covers, taken from the frames themselves rather than a clock, so the
-    /// span always matches the frames counted.
+    /// Seconds the window covers, taken from the frames themselves rather than a clock, so the span
+    /// always matches the frames counted.
     pub fn span_seconds(&self) -> f64 {
         self.samples.iter().map(|s| s.frame_ms).sum::<f64>() / 1000.0
     }

@@ -12,8 +12,8 @@ pub fn seed_systems(seed: u64) -> serde_json::Value {
     })
 }
 
-/// The world seed recorded in a save's `systems`, or `None` when the save predates it or
-/// carries a part this engine does not understand.
+/// The world seed recorded in a save's `systems`, or `None` when the save predates it or carries a
+/// part this engine does not understand.
 pub fn saved_seed(systems: &serde_json::Value) -> Option<u64> {
     let part = systems.get(WORLD_PART)?;
     if part.get("version")?.as_u64()? != u64::from(WORLD_PART_VERSION) {
@@ -23,7 +23,7 @@ pub fn saved_seed(systems: &serde_json::Value) -> Option<u64> {
 }
 
 /// A world seed drawn from `entropy` the platform supplies (a clock, a random source), mixed so
-/// that close inputs give unrelated worlds. Pure: the same entropy always gives the same seed.
+/// that close inputs give unrelated worlds.
 pub fn fresh_seed(entropy: u64) -> u64 {
     let mut value = entropy.wrapping_add(0x9e37_79b9_7f4a_7c15);
     value = (value ^ (value >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);

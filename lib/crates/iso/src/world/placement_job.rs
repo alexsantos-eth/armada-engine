@@ -1,9 +1,4 @@
 //! The entity placement of a discovered chunk, computed off the frame's critical path.
-//!
-//! A chunk's entities and roads are deterministic functions of seed and terrain, so the work can
-//! happen on a thread that the frame does not wait for: the next ticks apply the outcome through
-//! `ChunkManager`'s job poll. On `wasm32` (and anywhere the placement is trivial) the same work
-//! runs inline, producing the identical outcome.
 
 #[cfg(not(target_arch = "wasm32"))]
 use std::thread::JoinHandle;
@@ -21,15 +16,15 @@ use crate::terrain::{TerrainColumn, TerrainMaterial, WORLD_SEED};
 use super::terrain_world::connect_roads_into;
 use crate::entities::decor::place_decor;
 
-/// The outcome of one chunk's placement: the columns with any roads materialized, and its
-/// entities in column order.
+/// The outcome of one chunk's placement: the columns with any roads materialized, and its entities
+/// in column order.
 pub(crate) struct PlacementOutcome {
     pub(crate) columns: Vec<TerrainColumn>,
     pub(crate) entities: Vec<Entity>,
 }
 
-/// The content one chunk's placement reads: the world's biomes, its wfc weights and the
-/// settlement zones that reshape them.
+/// The content one chunk's placement reads: the world's biomes, its wfc weights and the settlement
+/// zones that reshape them.
 #[derive(Clone)]
 pub(crate) struct ChunkContent {
     pub(crate) biomes: Option<WorldBiomes>,
@@ -50,8 +45,9 @@ fn turf(columns: &mut [TerrainColumn], blocks: &[bool]) -> usize {
     turfed
 }
 
-/// Turfs the bare ground of the settlement blocks and paves the settlement streets of `columns`, places entities on them and materializes the
-/// roads that join every building to the network, inline.
+/// Turfs the bare ground of the settlement blocks and paves the settlement streets of `columns`,
+/// places entities on them and materializes the roads that join every building to the network,
+/// inline.
 fn place(
     mut columns: Vec<TerrainColumn>,
     catalog: &EntityCatalog,
@@ -137,8 +133,7 @@ impl PlacementJob {
         }
     }
 
-    /// Takes the outcome if it is ready, waiting for threads when `wait` is set. A join failure
-    /// logs and yields no outcome — the chunk keeps its terrain and grows nothing.
+    /// Takes the outcome if it is ready, waiting for threads when `wait` is set.
     pub(crate) fn take_outcome(&mut self, wait: bool) -> Option<PlacementOutcome> {
         let _ = wait;
         let state = std::mem::replace(&mut self.state, State::Taken);

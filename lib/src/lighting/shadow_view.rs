@@ -23,8 +23,7 @@ use std::rc::Rc;
 use crate::assets::sprites::{ShadeLattice, SpriteDraw, ground_key};
 use crate::game::config::PHASE_TRANSITION_SECONDS;
 
-/// The solid shape of every entity model, written by `artifacts/vox/clay/vox_shadow.py`. The
-/// ground bake casts these instead of the sprites' cut-outs wherever an entity has one.
+/// The solid shape of every entity model, written by `artifacts/vox/clay/vox_shadow.py`.
 const SHADOW_VOLUMES: &[u8] = include_bytes!("../../content/volumes/shadow-volumes.bin");
 
 /// The shadow volumes, looked up by the artwork an entity draws.
@@ -35,8 +34,7 @@ pub struct ShadowVolumes {
 }
 
 impl ShadowVolumes {
-    /// Reads the volumes out of `bytes`; a file it cannot read leaves every entity on its
-    /// cut-out.
+    /// Reads the volumes out of `bytes`; a file it cannot read leaves every entity on its cut-out.
     pub fn read(bytes: &[u8]) -> Self {
         match parse_shadow_volumes(bytes) {
             Ok(entries) => {
@@ -97,11 +95,6 @@ pub const ENTITY_SHADE_ROWS: u32 = 10;
 struct Baked {
     /// Whether each column's top face carries any coverage at all, indexed as the chunk's own
     /// columns are.
-    ///
-    /// The shading itself lives in the chunk's slot of the shadow atlas, where the sampler reads
-    /// it, so all a frame needs from the CPU is whether there is anything to draw: most of a
-    /// bare chunk is in full sun, and this is what keeps a frame from drawing a transparent quad
-    /// per column.
     ground: Vec<bool>,
     /// The shadows falling on the chunk's own entities, by the cell each one stands on.
     shaded: HashMap<(i32, i32), ShadeGrid>,
@@ -121,12 +114,12 @@ pub struct ShadowScene {
     light: PhaseLight,
     masks: SilhouetteMasks,
     volumes: ShadowVolumes,
-    /// Each volume's shadow under the current light, laid the first time a bake asks for it
-    /// and copied into every map after that; a new phase forgets them all.
+    /// Each volume's shadow under the current light, laid the first time a bake asks for it and
+    /// copied into every map after that; a new phase forgets them all.
     stamps: RefCell<HashMap<u32, Rc<ShadowStamp>>>,
     chunks: HashMap<ChunkCoord, Baked>,
-    /// One map, reused by every bake: it is over a megabyte of texels and only one chunk bakes
-    /// at a time. While [`working`](Self::working) holds a job, the map belongs to that job.
+    /// One map, reused by every bake: it is over a megabyte of texels and only one chunk bakes at a
+    /// time.
     scratch: ShadowMap,
     /// The maps of the shown chunks, on the GPU: the texture the scene's material samples.
     atlas: ShadowAtlas,
@@ -235,8 +228,8 @@ impl ShadowScene {
         self.volumes.index_of(entity.texture_source())
     }
 
-    /// Plans the shadows `fires` throw on `casters` this frame and sends the new ones to the
-    /// strip under the atlas.
+    /// Plans the shadows `fires` throw on `casters` this frame and sends the new ones to the strip
+    /// under the atlas.
     pub fn plan_fire_shadows(
         &mut self,
         casters: &[crate::lighting::fire_shadow::FireCaster],
@@ -261,8 +254,8 @@ impl ShadowScene {
         self.fire_patches = patches;
     }
 
-    /// Queues this frame's fire shadows over the ground cells they cover, each at its own
-    /// column's level, to be sorted with the baked ones.
+    /// Queues this frame's fire shadows over the ground cells they cover, each at its own column's
+    /// level, to be sorted with the baked ones.
     pub fn collect_fire_shadows(
         &self,
         ground_level: impl Fn(i32, i32) -> Option<f64>,
@@ -325,17 +318,14 @@ impl ShadowScene {
         self.phase
     }
 
-    /// How far in a chunk's shadows have eased, `0.0` straight after its bake lands. Bakes that
-    /// landed outside a phase change report `1.0`. Chunks the scene does not hold yet report `0.0`.
+    /// How far in a chunk's shadows have eased, `0.0` straight after its bake lands.
     pub fn chunk_fade(&self, coord: ChunkCoord) -> f32 {
         self.chunks
             .get(&coord)
             .map_or(0.0, |baked| fade_of(baked.born))
     }
 
-    /// Selects a phase and discards every map derived from the previous light. Fresh bakes ease in
-    /// until an update pass finds nothing left to bake; streamed chunks landing after that ease in
-    /// never.
+    /// Selects a phase and discards every map derived from the previous light.
     pub fn set_phase(&mut self, phase: BakePhase) {
         if self.phase == phase {
             return;
@@ -374,9 +364,8 @@ impl ShadowScene {
     }
 
     /// Takes out of the bake the shadow of what was just removed from the world: the columns of
-    /// `stale` are baked again, a patch at a time, and copied over the maps of the chunks they
-    /// fall in, instead of baking those chunks whole. Their casters are read again first, so
-    /// the removed entity no longer shades the player or its neighbours' bakes.
+    /// `stale` are baked again, a patch at a time, and copied over the maps of the chunks they fall
+    /// in, instead of baking those chunks whole.
     pub fn erase(&mut self, manager: &ChunkManager, stale: iso::grid::WorldRect) {
         let reach = iso::grid::WorldRect {
             min_x: stale.min_x - iso::lighting::SHADOW_MAP_MARGIN,
@@ -493,7 +482,7 @@ impl ShadowScene {
 
     /// Spends up to [`BAKE_BUDGET_MS`] bringing the bake up to date for `shown`, forgets what the
     /// stream no longer holds, and eases the chunks baked for a phase change in with `dt_seconds`
-    /// of real time. Bakes landing outside a phase change appear whole.
+    /// of real time.
     pub fn update(&mut self, manager: &ChunkManager, shown: &[ChunkCoord], dt_seconds: f32) {
         let dropped: Vec<ChunkCoord> = self
             .chunks
@@ -571,8 +560,8 @@ impl ShadowScene {
         }
     }
 
-    /// The chunk most worth baking next: one that has no shadows at all before one that has
-    /// shadows baked against fewer neighbours than it has now.
+    /// The chunk most worth baking next: one that has no shadows at all before one that has shadows
+    /// baked against fewer neighbours than it has now.
     fn next_to_bake(&self, manager: &ChunkManager, shown: &[ChunkCoord]) -> Option<ChunkCoord> {
         let mut first_time = None;
         let mut again = None;
@@ -591,9 +580,8 @@ impl ShadowScene {
         first_time.or(again)
     }
 
-    /// Whether the bake has nothing left to do for `shown`: no job in hand, nothing left to
-    /// bake, and every chunk shown faded all the way in. A scripted run waits for it before it
-    /// captures a frame.
+    /// Whether the bake has nothing left to do for `shown`: no job in hand, nothing left to bake,
+    /// and every chunk shown faded all the way in.
     pub fn settled(&self, manager: &ChunkManager, shown: &[ChunkCoord]) -> bool {
         self.working.is_none()
             && self.patching.is_none()
@@ -744,14 +732,6 @@ impl ShadowScene {
 
     /// Reads back which of `count` columns from `from` carry any coverage at all, appends the
     /// answers to `out`, and says how many columns it got through — fewer at the chunk's end.
-    ///
-    /// Only the flag: the shading itself stays in the chunk's slot of the shadow atlas, where
-    /// the sampler reads it, so no lattice of corners is read back or pushed as vertices each
-    /// frame.
-    ///
-    /// The whole of a column's square is scanned, not just the corners its quad reads between: a
-    /// shadow that only clips the square's outer half texel draws a quad that shows almost
-    /// nothing, and that is cheaper than missing one that does show.
     fn ground_cover(
         &self,
         manager: &ChunkManager,
@@ -805,15 +785,6 @@ impl ShadowScene {
 
     /// One entity as casters: one per cell of its footprint, each standing on its own cell and
     /// owning the band of the artwork that rests there.
-    ///
-    /// On the ground, an entity with a volume casts that instead: the anchor's caster carries it
-    /// and the other cells' lay nothing, since the volume covers the whole footprint. The bands
-    /// still shade what the entity's shadow falls on (other entities, faces, the player).
-    ///
-    /// A single caster for the whole sprite would lay the far cells' artwork down from the
-    /// anchor cell's foot, so anything drawn away from the anchor — the far trees of a grove —
-    /// would throw its shadow where it does not stand. Empty when the atlas has no measured
-    /// artwork for the entity.
     fn casters_for(&self, entity: &Entity) -> Vec<ShadowCaster> {
         let Some(silhouette) = self.masks.index_of(entity.texture_source()) else {
             return Vec::new();
@@ -1075,18 +1046,6 @@ impl ShadowScene {
 
     /// Queues the ground shadow of every shaded column of `chunk`, to be sorted and drawn with
     /// everything else.
-    ///
-    /// One quad per column that carries any shadow, laid on that column's own top face at its
-    /// own level: the quad *is* the diamond, so a shadow cannot spill over the cliff beside it,
-    /// and it carries the column's own depth so the ground in front of it still covers it.
-    ///
-    /// The quad is the cell itself, at the level the column's top is drawn at, which is its
-    /// elevation, because every terrain block fills its whole cell. A narrower block would let a
-    /// quad on the cell overhang onto the one behind, where the two shadows would add up into a
-    /// seam.
-    ///
-    /// How dark it is comes from the lattice baked with the chunk, not from a texture, so the
-    /// quad is drawn out of the shared atlas and costs no draw call of its own.
     pub fn collect_ground(
         &self,
         coord: ChunkCoord,
@@ -1164,10 +1123,6 @@ impl ShadowScene {
 }
 
 /// Where a measured drawing is drawn around the ground point it stands on, in screen pixels.
-/// The band of the artwork the `index`-th cell of a footprint of `cells` owns, in screen pixels
-/// across, relative to that cell's own ground point. The cut lines are the ones
-/// [`iso::assets::footprint_band`] uses for drawing: half a tile apart, with the two ends open
-/// so nothing of the artwork is lost off the sides.
 fn band_of(index: i32, cells: i32, step_x: f64) -> Option<(f64, f64)> {
     if cells <= 1 || step_x == 0.0 {
         return None;
@@ -1218,14 +1173,12 @@ pub fn receiver_of(
 }
 
 /// A lattice ready to draw a sprite with, or `None` when nothing shades it after all — or when
-/// `fade` is zero, so a chunk straight out of its bake draws as one unshaded quad. The lattice
-/// is shared with every draw of the same sprite instead of copied into each of them.
+/// `fade` is zero, so a chunk straight out of its bake draws as one unshaded quad.
 pub fn lattice_of(grid: &ShadeGrid, fade: f32) -> Option<Rc<ShadeLattice>> {
     (fade > 0.0 && !grid.is_clear()).then(|| Rc::new(ShadeLattice::faded(grid, fade)))
 }
 
 /// The nine chunks around `coord`, itself included, in a fixed order.
-/// What laying a map needs from the scene: the shapes of the casters and the light.
 struct BakeTools<'a> {
     masks: &'a SilhouetteMasks,
     volumes: &'a ShadowVolumes,
@@ -1234,8 +1187,8 @@ struct BakeTools<'a> {
     metrics: BoxMetrics,
 }
 
-/// Does one piece of laying `casters` and `ground` into `map` with `bake`, and says whether any
-/// was left; a volume's stamp is laid the first time it is asked for under this light and kept.
+/// Does one piece of laying `casters` and `ground` into `map` with `bake`, and says whether any was
+/// left; a volume's stamp is laid the first time it is asked for under this light and kept.
 fn lay_step(
     tools: BakeTools<'_>,
     map: &mut ShadowMap,
@@ -1301,9 +1254,7 @@ fn neighbours_loaded(manager: &ChunkManager, coord: ChunkCoord) -> u16 {
         .fold(0, |bits, (at, _)| bits | 1 << at)
 }
 
-/// Whether a phase change still owes fresh bakes their ease-in. True from the moment the phase
-/// flips until an update pass finds no work left; outside it, fresh bakes land whole so streamed
-/// chunks appear with their shadows already on.
+/// Whether a phase change still owes fresh bakes their ease-in.
 #[derive(Default)]
 struct PhaseFade {
     active: bool,

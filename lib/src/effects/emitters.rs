@@ -1,11 +1,5 @@
 //! The animated entities: torch, brazier, hanging lantern, fly swarm, geyser, falling leaves and
-//! ritual candles. Each one's sprite stands still in the atlas; what moves is drawn here as
-//! voxels over it, like the campfire's flames (`fire.rs`), whose flames, fade and voxel helpers
-//! it reuses. View state: real time, never saved, and the world never sees it.
-//!
-//! What a spot draws on its own (flames, the lantern, the flies) is a pure function of the time
-//! and the spot, so it costs no state. What it throws off (sparks, smoke, steam, water, leaves)
-//! lives in one shared bag, capped at `MAX_MOTES`.
+//! ritual candles.
 
 use iso::entities::EntityEffect;
 use iso::projection::ProjectionConfig;
@@ -19,13 +13,13 @@ use crate::effects::fire::{
 /// Everything thrown off at once, across every animated entity in view.
 pub const MAX_MOTES: usize = 260;
 
-/// Model voxels per column and per block: the anchors below are measured in the `.vox` models
-/// of `artifacts/vox/clay/vox_buildings.py`, whose comments name the same points.
+/// Model voxels per column and per block: the anchors below are measured in the `.vox` models of
+/// `artifacts/vox/clay/vox_buildings.py`, whose comments name the same points.
 const VOX_PER_COLUMN: f64 = 128.0;
 const VOX_PER_BLOCK: f64 = 85.0;
 
-/// A point of a model, in voxels from its tile's foot, as columns and blocks from the cell
-/// centre and the ground.
+/// A point of a model, in voxels from its tile's foot, as columns and blocks from the cell centre
+/// and the ground.
 const fn anchor(x: f64, y: f64, z: f64) -> (f64, f64, f64) {
     (x / VOX_PER_COLUMN, y / VOX_PER_COLUMN, z / VOX_PER_BLOCK)
 }
@@ -157,9 +151,9 @@ impl Emitters {
         self.motes.len()
     }
 
-    /// Ages and moves every mote by `elapsed_ms` of real time, drops the spent ones and lets
-    /// each spot throw off its share of new ones at `time_ms` (the same clock `collect` draws
-    /// with, so a geyser bursts when its jet is drawn).
+    /// Ages and moves every mote by `elapsed_ms` of real time, drops the spent ones and lets each
+    /// spot throw off its share of new ones at `time_ms` (the same clock `collect` draws with, so a
+    /// geyser bursts when its jet is drawn).
     pub fn update(&mut self, elapsed_ms: f64, time_ms: f64, spots: &[EffectSpot]) {
         let elapsed = elapsed_ms.max(0.0);
         let dt = elapsed / 1000.0;
@@ -347,8 +341,8 @@ impl Emitters {
     }
 }
 
-/// How hard a geyser is blowing at `time_ms`: 0 while it is quiet, rising to 1 and falling
-/// back across the burst at the end of each cycle. Each geyser keeps its own beat.
+/// How hard a geyser is blowing at `time_ms`: 0 while it is quiet, rising to 1 and falling back
+/// across the burst at the end of each cycle.
 pub fn geyser_burst(time_ms: f64, phase: f64) -> f64 {
     let t = (time_ms + phase * GEYSER_CYCLE).rem_euclid(GEYSER_CYCLE);
     let into = t - (GEYSER_CYCLE - GEYSER_BURST);
@@ -391,7 +385,6 @@ struct Part {
 }
 
 /// The moving parts a spot draws on its own at `time_ms`: flames, the lantern, the flies.
-/// Pure: the same spot and time give the same parts.
 fn parts(spot: &EffectSpot, time_ms: f64) -> Vec<Part> {
     let at = spot.at;
     let phase = spot_phase(&at);
@@ -428,7 +421,7 @@ fn parts(spot: &EffectSpot, time_ms: f64) -> Vec<Part> {
 }
 
 /// The lantern on its chain, swinging across the arm (along y) under the hook, its glass
-/// flickering. Drawn from the bottom up, so the cap covers the glass and the glass the base.
+/// flickering.
 fn lantern(at: &FireSpot, time_ms: f64, phase: f64) -> Vec<Part> {
     let tau = std::f64::consts::TAU;
     let swing = LANTERN_SWING * ((time_ms / LANTERN_PERIOD + phase) * tau).sin();

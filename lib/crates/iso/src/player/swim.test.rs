@@ -1,8 +1,8 @@
 use super::*;
 use crate::player::physics::{PLAYER_MAX_CLIMB, PLAYER_RUN_SPEED, PLAYER_SPEED};
 
-/// The water holds the swimmer back: every pace in it is under the matching one on land, and a
-/// fast swim is still a swim.
+/// The water holds the swimmer back: every pace in it is under the matching one on land, and a fast
+/// swim is still a swim.
 #[test]
 fn swimming_is_slower_than_walking_and_running() {
     let speeds = [

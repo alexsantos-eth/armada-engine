@@ -1,6 +1,5 @@
-//! Paints the mobile inventory panel with the kit: the umber panel, the two tabs, the close
-//! button and then the slots or the tool rows. Only calls to Macroquad, no test: it is looked at
-//! in `scenes/pr-pack.json`; where things sit is pure and tested in `pack.test.rs`.
+//! Paints the mobile inventory panel with the kit: the umber panel, the two tabs, the close button
+//! and then the slots or the tool rows.
 
 use macroquad::prelude::*;
 
@@ -82,8 +81,7 @@ fn draw_tool_row(skin: &ClaySkin, tool: &super::frame::UiTool, rect: Rect) {
     );
 }
 
-/// Paints the open inventory panel for `frame`, in the middle of the screen. `draw_slots` is the
-/// HUD's own slot painter, handed the panel's slot rectangles.
+/// Paints the open inventory panel for `frame`, in the middle of the screen.
 pub(crate) fn draw_pack(
     skin: &ClaySkin,
     hud: &ClayHud,

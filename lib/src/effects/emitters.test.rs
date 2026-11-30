@@ -1,5 +1,5 @@
-//! Tests for the animated entities: what each one draws on its own, what it throws off and
-//! when the geyser blows.
+//! Tests for the animated entities: what each one draws on its own, what it throws off and when the
+//! geyser blows.
 
 use super::*;
 

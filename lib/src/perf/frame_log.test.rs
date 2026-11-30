@@ -25,8 +25,8 @@ fn percentiles_pick_the_ranked_value() {
     assert_eq!(percentile(&[7.0], 0.95), 7.0);
 }
 
-/// The window keeps the last frames and forgets the rest, so a stutter minutes ago does not
-/// still colour the reading.
+/// The window keeps the last frames and forgets the rest, so a stutter minutes ago does not still
+/// colour the reading.
 #[test]
 fn the_window_holds_only_the_last_frames() {
     let mut log = PerfLog::new(4);
@@ -60,8 +60,7 @@ fn reports_percentiles_the_worst_frame_and_dropped_frames() {
     );
 }
 
-/// The CPU figure is this loop's own work. When it is far below the frame time, the frame was
-/// waiting on something else, and that is the whole reason the two are reported apart.
+/// The CPU figure is this loop's own work.
 #[test]
 fn cpu_time_is_the_sum_of_the_phases() {
     let mut log = PerfLog::new(10);

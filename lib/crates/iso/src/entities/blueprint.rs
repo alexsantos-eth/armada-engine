@@ -12,7 +12,7 @@ pub enum EntityLengthAxis {
 }
 
 /// How an entity sways in the wind (a tree): its sprite is cut in two at `cut`, the trunk stays
-/// still and the canopy leans. Single-tile entities only.
+/// still and the canopy leans.
 #[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct EntitySway {
     /// Where the sprite is cut, as a fraction of its height from its top (`0`–`1`, both excluded).
@@ -24,8 +24,7 @@ pub struct EntitySway {
 }
 
 /// What the client animates over an entity's still sprite, in real time: flames, a swinging
-/// lantern, flies or falling leaves. The world never sees it; it is view state like the
-/// campfire's flames (`EntityAsset::fire`).
+/// lantern, flies or falling leaves.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum EntityEffect {
@@ -64,8 +63,8 @@ pub struct EntityAsset {
         rename = "contactShadow"
     )]
     pub contact_shadow: Option<bool>,
-    /// Ground decor that is always drawn under the player (the small rocks): the player's
-    /// sprite sorts just after it whenever they are close, so it never covers the player.
+    /// Ground decor that is always drawn under the player (the small rocks): the player's sprite
+    /// sorts just after it whenever they are close, so it never covers the player.
     #[serde(
         default,
         skip_serializing_if = "std::ops::Not::not",
@@ -111,9 +110,8 @@ pub struct EntityBlueprint {
     pub asset: EntityAsset,
     pub shape: EntityShape,
     pub placement: EntityPlacement,
-    /// The NPC logic that drives it, when it is a character that wanders rather than a thing
-    /// that is placed: `"npc": "basic"`. Without the key the entity has no NPC behaviour. An
-    /// entity with a logic is born by that logic, never grown by the placement or the wfc.
+    /// The NPC logic that drives it, when it is a character that wanders rather than a thing that
+    /// is placed: `"npc": "basic"`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub npc: Option<crate::npc::NpcLogic>,
 }

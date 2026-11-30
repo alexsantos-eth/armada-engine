@@ -1,17 +1,4 @@
 //! The touch controls' state machine: one floating stick and its gestures.
-//!
-//! The platform adapter feeds raw touches in. The first finger down becomes the stick and its
-//! base appears under it; dragging walks (and runs past the threshold) while the finger stays
-//! down. The same stick moves the player like the keyboard does, but analog: the walk vector
-//! scales with the deflection. While the stick moves the player, a new touch anywhere on the
-//! screen jumps, and a second one while still moving jumps again: the double jump. A jump
-//! touch stays held while the finger is down (`jump_held`, the variable jump, the touch
-//! counterpart of holding Space); the release is what makes the height vary. The game tells
-//! the controls where the inventory button sits; a touch in it neither jumps nor places the
-//! stick. Holding the stick still gathers. Other fingers are ignored while the stick is down,
-//! except the jump touches. Releasing the stick stops the walk right away. Drawing the plain
-//! fallback lives here too, as macroquad calls with no decisions; the rules are all in
-//! `update` and in the tests.
 
 use iso::projection::GridPoint;
 use macroquad::prelude::*;
@@ -94,8 +81,8 @@ const KNOB_IDLE: Color = Color::from_rgba(255, 255, 255, 170);
 const KNOB_RUN: Color = Color::from_rgba(255, 150, 60, 220);
 
 impl TouchControls {
-    /// `coarse_pointer` is the platform hint (false on the desktop); the first
-    /// touch flips it on for the rest of the process.
+    /// `coarse_pointer` is the platform hint (false on the desktop); the first touch flips it on
+    /// for the rest of the process.
     pub(crate) fn new(coarse_pointer: bool) -> Self {
         Self {
             visible: coarse_pointer,
@@ -108,20 +95,20 @@ impl TouchControls {
         }
     }
 
-    /// Whether the controls are shown: either the platform reports a coarse
-    /// pointer, or the player has touched the screen at least once.
+    /// Whether the controls are shown: either the platform reports a coarse pointer, or the player
+    /// has touched the screen at least once.
     pub(crate) fn visible(&self) -> bool {
         self.visible
     }
 
-    /// The rect the game paints the inventory button in: a touch inside it neither jumps nor
-    /// places the stick — the game's inventory toggle is what it is for.
+    /// The rect the game paints the inventory button in: a touch inside it neither jumps nor places
+    /// the stick — the game's inventory toggle is what it is for.
     pub(crate) fn set_jump_block(&mut self, rect: Option<Rect>) {
         self.jump_block = rect;
     }
 
-    /// The rectangles of the menus drawn over the game (the editor's): touches inside them
-    /// belong to the menu, never to the stick.
+    /// The rectangles of the menus drawn over the game (the editor's): touches inside them belong
+    /// to the menu, never to the stick.
     pub(crate) fn set_ui_blocks(&mut self, blocks: Vec<Rect>) {
         self.ui_blocks = blocks;
     }
@@ -134,8 +121,6 @@ impl TouchControls {
     }
 
     /// Advances the controls with this frame's touches at `now_ms` and returns what they ask for.
-    /// While the jump touch fired by them is down, the frame's `jump_held` is true: the
-    /// variable jump.
     pub(crate) fn update(
         &mut self,
         width: f32,
@@ -250,8 +235,7 @@ impl TouchControls {
         }
     }
 
-    /// Paints the plain stick, for when the UI kit is missing. Call it last, over the overlay;
-    /// no-op when hidden or while the stick rests idle.
+    /// Paints the plain stick, for when the UI kit is missing.
     pub(crate) fn draw(&self) {
         if !self.visible {
             return;

@@ -25,8 +25,8 @@ fn moment() -> PlayerMoment {
     }
 }
 
-/// Walking east: one step of the stride is one pose further through the cycle, and column zero
-/// is the standing pose, so a walk pose is never zero.
+/// Walking east: one step of the stride is one pose further through the cycle, and column zero is
+/// the standing pose, so a walk pose is never zero.
 #[test]
 fn advances_the_walk_cycle_with_the_distance_covered() {
     let mut animation = PlayerAnimation::default();
@@ -253,8 +253,8 @@ fn names_the_facing_it_turned_to() {
     assert_eq!(animation.facing_name(), "north-east");
 }
 
-/// The jump sheet's columns are found by name, so a sheet drawn in another order still shows
-/// the right phase; one that names nothing keeps the declared order.
+/// The jump sheet's columns are found by name, so a sheet drawn in another order still shows the
+/// right phase; one that names nothing keeps the declared order.
 #[test]
 fn reads_the_jump_columns_by_name() {
     let named: Vec<String> = ["apex", "takeoff", "landing", "rise", "fall"]
@@ -337,8 +337,8 @@ fn turns_the_short_way_at_a_steady_rate() {
     );
 }
 
-/// In the water the swim sheet is drawn from: treading water when it drifts, the crawl's cycle
-/// as it swims along, and the dive while its head is under.
+/// In the water the swim sheet is drawn from: treading water when it drifts, the crawl's cycle as
+/// it swims along, and the dive while its head is under.
 #[test]
 fn draws_the_swim_sheet_while_the_player_is_in_the_water() {
     let mut animation = PlayerAnimation::default();
@@ -433,8 +433,8 @@ fn falls_back_to_the_walk_sheet_when_there_is_no_swim_sheet() {
     assert_eq!(pose.sheet, PlayerSheet::Walk);
 }
 
-/// A somersault in the air is drawn from the flip sheet, at the column its turn has reached, and
-/// it wins over the jump poses of the same moment.
+/// A somersault in the air is drawn from the flip sheet, at the column its turn has reached, and it
+/// wins over the jump poses of the same moment.
 #[test]
 fn a_somersault_is_drawn_from_the_flip_sheet() {
     let mut animation = PlayerAnimation::default();

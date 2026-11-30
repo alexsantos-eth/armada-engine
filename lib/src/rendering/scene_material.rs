@@ -21,8 +21,7 @@ pub const UNLIT: f32 = 1.0;
 /// half of the texture: the shader reads it half a texture over (`u + 0.5`).
 pub const SHEET_NORMALS: f32 = 2.0;
 
-/// The name the shader gives the shadow atlas. `Texture` and `_ScreenTexture` are Macroquad's
-/// own and cannot be reused.
+/// The name the shader gives the shadow atlas.
 const SHADOW_MAP: &str = "ShadowMap";
 
 /// The name the shader gives the normal atlas, laid out like the sprite atlas at half the size.
@@ -32,12 +31,12 @@ const NORMAL_MAP: &str = "Normals";
 /// writes it beside the sprite atlas.
 pub const NORMAL_ATLAS_SOURCE: &str = "content/images/atlas-normals.png";
 
-/// What a face in shade is lit with, as a share of its colour: the sky the sprites are
-/// rendered under (`SKY` in `artifacts/vox/clay/vox_render.py`).
+/// What a face in shade is lit with, as a share of its colour: the sky the sprites are rendered
+/// under (`SKY` in `artifacts/vox/clay/vox_render.py`).
 pub const AMBIENT: f32 = 0.375;
 
-/// The lowest altitude, as `sun.z`, that the sun's strength is normalised at, so a face turned
-/// to a low sun does not come out brighter than the day's top face by more than the sun is.
+/// The lowest altitude, as `sun.z`, that the sun's strength is normalised at, so a face turned to a
+/// low sun does not come out brighter than the day's top face by more than the sun is.
 const SUN_FLOOR: f32 = 0.6;
 
 const VERTEX: &str = r#"#version 100
@@ -171,9 +170,8 @@ fn scene_pipeline() -> PipelineParams {
 /// The scene's material, bound for the whole sorted list and unbound after it.
 pub struct SceneMaterial {
     material: Material,
-    /// The normal atlas the material points at: the material only holds a weak copy, so this
-    /// owner keeps the GPU texture alive (a freed texture reads as zeros, and the sprites go
-    /// unshaded).
+    /// The normal atlas the material points at: the material only holds a weak copy, so this owner
+    /// keeps the GPU texture alive (a freed texture reads as zeros, and the sprites go unshaded).
     _normal_map: Texture2D,
 }
 
@@ -247,8 +245,8 @@ pub fn sun_uniform(toward: Vec3) -> Vec4 {
     direction.extend(gain)
 }
 
-/// One vertex of the scene: a point, where to read the bound texture, a colour, and the two
-/// things [`SceneMaterial`] reads out of `normal`.
+/// One vertex of the scene: a point, where to read the bound texture, a colour, and the two things
+/// [`SceneMaterial`] reads out of `normal`.
 pub fn vertex(
     position: (f32, f32),
     uv: (f32, f32),
@@ -264,8 +262,8 @@ pub fn vertex(
     }
 }
 
-/// How a sprite the player stands behind is thinned out: by the shader's screen-door when the
-/// scene material draws it, by plain transparency when it does not.
+/// How a sprite the player stands behind is thinned out: by the shader's screen-door when the scene
+/// material draws it, by plain transparency when it does not.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Veil {
     /// What the vertex colour's alpha is multiplied by.

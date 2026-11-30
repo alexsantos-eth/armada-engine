@@ -1,6 +1,5 @@
-//! The game's HUD, drawn with Macroquad from the UI kit: the pieces `scripts/export-ui.cjs`
-//! renders from `web/ui/armada-ui.css` into `content/ui/`, sliced, posed and animated. The same
-//! code draws it on every platform (native, web and the scripted runs behind the PR screenshots).
+//! The game's HUD, drawn with Macroquad from the UI kit: the pieces `scripts/export-ui.cjs` renders
+//! from `web/ui/armada-ui.css` into `content/ui/`, sliced, posed and animated.
 
 mod draw;
 mod frame;

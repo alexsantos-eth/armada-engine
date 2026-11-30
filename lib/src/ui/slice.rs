@@ -1,14 +1,11 @@
-//! Nine-slice: an exported panel stretched to any size with its corners kept whole. Pure; the
-//! HUD draws each (source, destination) pair as a texture part.
+//! Nine-slice: an exported panel stretched to any size with its corners kept whole.
 
 use macroquad::math::Rect;
 
 use super::skin::Piece;
 
-/// The (source in image pixels, destination on screen) pairs that draw `piece` around a shape
-/// at `shape` (screen pixels, without the room around it). A piece with no slice is one pair;
-/// otherwise nine, the corners at their exported size over `scale`, shrunk if the shape is
-/// smaller than two of them.
+/// The (source in image pixels, destination on screen) pairs that draw `piece` around a shape at
+/// `shape` (screen pixels, without the room around it).
 pub(crate) fn nine_slice(piece: &Piece, scale: f32, shape: Rect) -> Vec<(Rect, Rect)> {
     let room = piece.pad / scale;
     let dest = Rect::new(

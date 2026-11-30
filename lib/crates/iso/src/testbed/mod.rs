@@ -1,8 +1,5 @@
 //! The rules of a scripted run: what a scene describes, what its edits do, how its steps are
 //! sequenced, and what it answers with.
-//!
-//! This domain owns the decisions so they can be tested without a window; the client reads the
-//! scene file, carries the frames out and writes the shots.
 
 mod apply;
 mod report;

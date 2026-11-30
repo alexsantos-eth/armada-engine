@@ -1,10 +1,4 @@
 //! Depth of field by isometric depth: a scene-resolution depth pass the presentation reads.
-//!
-//! The pass redraws the sorted scene with [`DepthMaterial`] into [`DepthTarget`]; every draw
-//! carries a [`DepthStamp`] that says at which depth its pixels sit, so the blur of the grade
-//! follows `x + y` of the world and not the height on screen. The GPU half (the material and
-//! the target) is checked by eye with the `armada-visual-check` scenes; the arithmetic the two
-//! shaders run is mirrored on the CPU in `depth_of_field.test.rs` and tested there.
 
 use iso::player::physics::get_player_column;
 use iso::projection::{GridPoint, ProjectionConfig};
@@ -40,8 +34,8 @@ pub fn encode_depth(depth: f32) -> [u8; 2] {
     code.to_be_bytes()
 }
 
-/// What one frame's projection says about depth: where the ground of the camera's level
-/// sits on screen, and where the player stands.
+/// What one frame's projection says about depth: where the ground of the camera's level sits on
+/// screen, and where the player stands.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct DepthFrame {
     ground_origin: f64,
@@ -53,8 +47,8 @@ pub struct DepthFrame {
 }
 
 impl DepthFrame {
-    /// The depth frame of `projection` drawn at camera `level` on a screen `height` pixels
-    /// tall, focused on the player's `feet` (the cell-centred point, as `player_feet` projects).
+    /// The depth frame of `projection` drawn at camera `level` on a screen `height` pixels tall,
+    /// focused on the player's `feet` (the cell-centred point, as `player_feet` projects).
     pub fn new(projection: ProjectionConfig, level: f64, height: f32, feet: GridPoint) -> Self {
         let elevation_step = projection
             .elevation_step
@@ -111,8 +105,8 @@ impl DepthFrame {
     }
 }
 
-/// The depth a draw writes: `pixel_y + lift` as a share of the screen, held between `least`
-/// and `most`. A standing sprite has both bounds equal; a top face spans its cell.
+/// The depth a draw writes: `pixel_y + lift` as a share of the screen, held between `least` and
+/// `most`.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct DepthStamp {
     pub least: f32,
@@ -122,8 +116,8 @@ pub struct DepthStamp {
 }
 
 impl DepthStamp {
-    /// Lays the stamp over `vertex`: the two bounds in its colour, the lift in `normal.x`,
-    /// and the sharp flag in `normal.y`.
+    /// Lays the stamp over `vertex`: the two bounds in its colour, the lift in `normal.x`, and the
+    /// sharp flag in `normal.y`.
     pub fn over(&self, vertex: &mut Vertex) {
         let [a, b] = encode_depth(self.least);
         let [c, d] = encode_depth(self.most);
@@ -309,8 +303,8 @@ impl DepthTarget {
         &self.target.texture
     }
 
-    /// Clears the map and points following drawing at it through `material`, in the scene's
-    /// own pixel coordinates.
+    /// Clears the map and points following drawing at it through `material`, in the scene's own
+    /// pixel coordinates.
     pub fn begin(&self, material: &DepthMaterial, frame: &DepthFrame) {
         let mut camera =
             Camera2D::from_display_rect(Rect::new(0.0, 0.0, screen_width(), screen_height()));

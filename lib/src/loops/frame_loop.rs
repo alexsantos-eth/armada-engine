@@ -1,12 +1,4 @@
 //! The order of one frame: update the world, assemble the scene, draw it, paint the overlay.
-//!
-//! Nothing here decides anything; every step delegates to its domain. The loop exists so the
-//! frame's shape stays declarative and readable in one place. The overlay (HUD, border and
-//! messages) is route-gated through `gui::overlay_enabled` — `/` paints none of it on the
-//! web build — and the one decision it owns itself, the perf sample's arithmetic, is
-//! extracted and tested in `frame_loop.test.rs`; the rest is window/GPU sequencing whose
-//! steps all live in tested modules (`game::frame`, `game::scene`, `gui`), checked manually
-//! with `scripts/run-native.sh`.
 
 use iso::services::AudioService;
 use macroquad::prelude::*;
@@ -27,8 +19,8 @@ fn action_pressed(layout: &crate::ui::HudLayout) -> bool {
         })
 }
 
-/// How long a scripted frame counts as, whatever the window measured: one fixed step, so a
-/// scene's shots do not depend on how fast the machine drew them.
+/// How long a scripted frame counts as, whatever the window measured: one fixed step, so a scene's
+/// shots do not depend on how fast the machine drew them.
 const SCRIPTED_FRAME_MS: f64 = iso::simulation::STEP_MS;
 
 /// The instants the loop takes through a frame, in macroquad's seconds.
@@ -39,8 +31,8 @@ struct FrameMarks {
     after_draw: f64,
 }
 
-/// The frame's measurements for the perf log: each section's cost is the gap between two of
-/// the marks the loop took, in milliseconds.
+/// The frame's measurements for the perf log: each section's cost is the gap between two of the
+/// marks the loop took, in milliseconds.
 fn frame_sample(
     frame_ms: f64,
     marks: FrameMarks,

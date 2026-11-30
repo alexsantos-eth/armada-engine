@@ -1,7 +1,5 @@
 //! The blast: every piece of a gathered entity is thrown out from the middle of it, falls, bounces
-//! once and lies there until it fades. Everything is a closed-form function of the time since the
-//! blast, so the view needs no state beyond that clock, and the same entity always breaks the
-//! same way.
+//! once and lies there until it fades.
 
 use super::parts::{EntityParts, VOXELS_PER_BLOCK, VOXELS_PER_TILE, model_to_grid};
 use crate::player::DustRandom;
@@ -27,15 +25,14 @@ pub const DEBRIS_SLIDE: f64 = 0.4;
 /// Columns per second the pieces fly out at, slowest and fastest.
 pub const DEBRIS_SPEED: (f64, f64) = (0.8, 2.2);
 
-/// Blocks per second the pieces are thrown up at, lowest and highest; the higher a piece stood,
-/// the more it adds.
+/// Blocks per second the pieces are thrown up at, lowest and highest; the higher a piece stood, the
+/// more it adds.
 pub const DEBRIS_THROW: (f64, f64) = (2.4, 4.4);
 
 /// Blocks per second of throw added for each block of height a piece stood at.
 pub const DEBRIS_THROW_PER_BLOCK: f64 = 0.35;
 
-/// One piece of an entity in flight: where it stood and how it was thrown. Columns are measured
-/// from the centre of the entity's anchor tile, heights in blocks above its base.
+/// One piece of an entity in flight: where it stood and how it was thrown.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Fragment {
     /// The index of the piece in `EntityParts::parts`.
@@ -154,8 +151,8 @@ pub fn pose_at(fragment: &Fragment, ms: f64) -> Option<Pose> {
     Some(Pose { at, scale, alpha })
 }
 
-/// The share of its size a piece is drawn at and how opaque it is `ms` after the blast; `None`
-/// once it is gone.
+/// The share of its size a piece is drawn at and how opaque it is `ms` after the blast; `None` once
+/// it is gone.
 pub fn look_at(ms: f64) -> Option<(f64, f64)> {
     if !(0.0..DEBRIS_MS).contains(&ms) {
         return None;

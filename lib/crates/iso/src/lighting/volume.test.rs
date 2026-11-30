@@ -69,8 +69,8 @@ fn a_file_that_is_not_one_is_refused() {
     assert!(parse_shadow_volumes(&short).is_err());
 }
 
-/// A post one column wide and one block tall, standing on the middle of cell (0, 0), with the
-/// sun behind the camera.
+/// A post one column wide and one block tall, standing on the middle of cell (0, 0), with the sun
+/// behind the camera.
 #[test]
 fn a_volumes_shadow_starts_at_its_foot_and_reaches_as_far_as_its_top() {
     let light = ShadowProjection {
@@ -171,8 +171,8 @@ fn the_shipped_volumes_read_and_cover_the_trees() {
     );
 }
 
-/// The stamp is laid once on flat ground; on ground a block lower, the whole of it slides
-/// further down the light by the reach of that block.
+/// The stamp is laid once on flat ground; on ground a block lower, the whole of it slides further
+/// down the light by the reach of that block.
 #[test]
 fn a_stamp_on_lower_ground_slides_down_the_light_by_the_drop() {
     let light = ShadowProjection {

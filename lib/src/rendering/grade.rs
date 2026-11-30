@@ -1,8 +1,4 @@
 //! The grade applied when the offscreen scene is presented, per baked light phase.
-//!
-//! The scene is composited through a small GLSL material bound only for the presentation quad:
-//! it scales the colour (tint), shifts saturation around the luma and lifts the blacks, so the
-//! world reads dawn, day, dusk or night while the interface stays untouched on top of it.
 
 use iso::lighting::BakePhase;
 use macroquad::prelude::*;
@@ -111,8 +107,8 @@ fn grade_pipeline() -> PipelineParams {
     }
 }
 
-/// How one phase's presentation reads: the multiplier on the scene, the saturation shift around
-/// the luma, and the floor added to the blacks.
+/// How one phase's presentation reads: the multiplier on the scene, the saturation shift around the
+/// luma, and the floor added to the blacks.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct PhaseGrade {
     /// Multiplied into every scene texel. Day is the identity.
@@ -127,9 +123,6 @@ pub struct PhaseGrade {
 }
 
 /// The direction towards the sun that casts `shadow`, in the axes of the sprites' normal maps.
-/// A shadow falls along world `(dir_x, dir_y)`, which is `(−dir_y, dir_x)` there, and one tile of
-/// height throws it `stretch` tiles: the altitude is `atan(1 / stretch)`. The grades' `sun`s are
-/// this, written out because a `const` cannot take a square root; a test keeps them equal.
 #[cfg(test)]
 pub fn sun_toward(shadow: &iso::lighting::ShadowProjection) -> Vec3 {
     let reach = shadow.stretch.hypot(1.0);
@@ -170,11 +163,6 @@ pub fn lerp_grade(from: PhaseGrade, to: PhaseGrade, t: f32) -> PhaseGrade {
 }
 
 /// The crossfade between the presented grade and the one the world wants now.
-///
-/// The phase buttons rebake the shadows behind an untouched scene; presenting the grade of the
-/// selected phase straight away would cut the whole world warm or cold in a single frame. This
-/// keeps the presentation continuous instead: retargeting a settled transition restarts the
-/// crossfade from whatever grade is on screen.
 pub struct GradeTransition {
     current: PhaseGrade,
     from: PhaseGrade,
@@ -305,8 +293,9 @@ impl GradeMaterial {
         Ok(Self { material })
     }
 
-    /// Applies the presentation uniforms, with the depth of field focused at `focus` over
-    /// `depth` and everything blurred at least `menu_blur` pixels (an open menu's backdrop), and draws what follows with this material.
+    /// Applies the presentation uniforms, with the depth of field focused at `focus` over `depth`
+    /// and everything blurred at least `menu_blur` pixels (an open menu's backdrop), and draws what
+    /// follows with this material.
     pub fn bind(
         &self,
         grade: &PhaseGrade,

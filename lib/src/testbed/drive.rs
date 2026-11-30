@@ -1,10 +1,5 @@
 //! Carrying a scripted frame out: the world it changes, the player it moves and the shots it
 //! writes.
-//!
-//! Everything decided lives in `iso::testbed` and in [`crate::testbed::run`]; this file is the
-//! glue that reaches into the game, the screen and the disk, so it has no decisions of its own.
-//! What does not need a running game (the folders and the report on disk) is tested here; the
-//! rest is looked at through a real run (`scripts/run-scene.sh`).
 
 use std::path::{Path, PathBuf};
 
@@ -23,8 +18,8 @@ use crate::game::ground::ChunkGround;
 use crate::testbed::run::{ScriptRun, phase_name, shots_asked, summary};
 use crate::testbed::scene_file::{REPORT_FILE, shot_path};
 
-/// Opens the run `scene` describes: pins its light, frames its camera, builds what it asks for
-/// and puts the player where it wants it.
+/// Opens the run `scene` describes: pins its light, frames its camera, builds what it asks for and
+/// puts the player where it wants it.
 pub(crate) fn begin(game: &mut Game, scene: &Scene, out: PathBuf) {
     let mut run = ScriptRun::new(scene, out);
     if let Some(phase) = scene.phase {
@@ -58,8 +53,8 @@ pub(crate) fn begin(game: &mut Game, scene: &Scene, out: PathBuf) {
     game.script = Some(run);
 }
 
-/// The frame the script asks for, carried out: the world changed, the player placed, and the
-/// input the player is given this frame. `None` ends the process, with the report written.
+/// The frame the script asks for, carried out: the world changed, the player placed, and the input
+/// the player is given this frame.
 pub(crate) fn advance(game: &mut Game) -> Option<(NormalizedInput, Vec<String>)> {
     let mut run = game.script.take()?;
     let frame = run.frame(game.lit);
@@ -128,8 +123,8 @@ fn take_edit(game: &mut Game, run: &mut ScriptRun, edit: &SceneEdit) {
     }
 }
 
-/// Puts the player on the centre of a cell, with the camera already framing it so the next
-/// frame is not caught mid-pan.
+/// Puts the player on the centre of a cell, with the camera already framing it so the next frame is
+/// not caught mid-pan.
 fn place_player(game: &mut Game, at: [i32; 2]) {
     let [x, y] = at;
     let ground = ChunkGround {

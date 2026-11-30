@@ -30,12 +30,7 @@ impl TerrainWorld {
         }
     }
 
-    /// Injects a previously saved chunk's terrain, bypassing generation. Used when restoring
-    /// a save. Returns true only when the chunk was not already discovered.
-    ///
-    /// Saved terrain always wins over generated terrain: a chunk the generator already
-    /// materialized is replaced, because the save holds the player's edits and the generator
-    /// does not. Keeping the generated copy would silently discard those edits.
+    /// Injects a previously saved chunk's terrain, bypassing generation.
     pub fn load_chunk(&mut self, coord: ChunkCoord, columns: Vec<TerrainColumn>) -> bool {
         let newly_discovered = self.discovered.insert(coord, columns).is_none();
         self.visible.insert(coord);
@@ -48,11 +43,7 @@ impl TerrainWorld {
         self.discovered.remove(&coord)
     }
 
-    /// Materializes a chunk at most once, without showing it. Returns true only for first
-    /// discovery.
-    ///
-    /// This is what chunks loaded ahead of the camera use: their terrain exists so the edges of
-    /// shown chunks resolve, but they cost nothing to draw until they are shown.
+    /// Materializes a chunk at most once, without showing it.
     pub fn discover_chunk(&mut self, coord: ChunkCoord) -> bool {
         if self.discovered.contains_key(&coord) {
             return false;
@@ -175,9 +166,7 @@ impl TerrainWorld {
 
 /// Materializes road blocks for every road-enabled entity in `columns`, the same material chunks
 /// see after [`TerrainWorld::connect_roads`]: entries in the libraries around each footprint,
-/// joined into a stable tree that avoids water and occupied footprints. A zero-collision
-/// footprint (the small decor) never blocks the road: the carve goes through and the prop
-/// stays standing on the path it lands on.
+/// joined into a stable tree that avoids water and occupied footprints.
 pub(crate) fn connect_roads_into(columns: &mut [TerrainColumn], entities: &[Entity]) -> usize {
     let occupied: Vec<_> = entities
         .iter()

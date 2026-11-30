@@ -244,9 +244,8 @@ fn a_touch_while_the_stick_moves_the_player_jumps() {
     assert_eq!(jump.magnitude, walking.magnitude);
 }
 
-/// The jump touch is the touch counterpart of holding Space: while the jump finger is
-/// down the jump stays held, so the player rises at full height and the release cuts it
-/// (the variable jump). Releasing the finger is what makes the height vary.
+/// The jump touch is the touch counterpart of holding Space: while the jump finger is down the jump
+/// stays held, so the player rises at full height and the release cuts it (the variable jump).
 #[test]
 fn the_jump_touch_is_held_while_the_finger_is_down() {
     let mut controls = TouchControls::new(false);

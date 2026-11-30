@@ -50,8 +50,8 @@ pub struct ShadowProjection {
     pub dir_x: f64,
     /// Unit direction shadows fall along on the ground, world `y`.
     pub dir_y: f64,
-    /// Ground length (tiles) of the shadow of one tile of height: `1 / tan(altitude)`, capped
-    /// at [`MAX_SHADOW_STRETCH`].
+    /// Ground length (tiles) of the shadow of one tile of height: `1 / tan(altitude)`, capped at
+    /// [`MAX_SHADOW_STRETCH`].
     pub stretch: f64,
     /// Shadow opacity in `[0, 1]` before the phase's own strength.
     pub alpha: f64,
@@ -76,18 +76,8 @@ pub fn block_height_in_tiles(box_height: f64, tile_width: f64) -> f64 {
     (box_height / tile_width) * 2.5_f64.sqrt()
 }
 
-/// Lays a sprite's silhouette on the ground as its shadow: screen pixels relative to the
-/// sprite's ground point to world tiles on a ground plane.
-///
-/// The sprite is treated as an upright cut-out standing on its foot and turned to face the sun.
-/// A pixel across the sprite is laid across the shadow, perpendicular to it, at the sprite's own
-/// width; a pixel `h` px above the foot is laid `h` px of height × `stretch` away along the
-/// shadow direction. With the sun behind the camera this is the sprite seen as it is drawn.
-///
-/// * `foot` — world tiles (cell centre) of the point the sprite stands on.
-/// * `lift` — blocks between the caster's own ground and the plane the shadow falls on: `0` for
-///   its own ground, `2` where the receiving ground lies two blocks lower, so the shadow lands
-///   that much further away.
+/// Lays a sprite's silhouette on the ground as its shadow: screen pixels relative to the sprite's
+/// ground point to world tiles on a ground plane.
 pub fn silhouette_matrix(
     light: &ShadowProjection,
     foot: (f64, f64),
@@ -109,9 +99,7 @@ pub fn silhouette_matrix(
     }
 }
 
-/// How far down the shadow a plane `lift` blocks below the caster's own ground moves it, in
-/// tiles. The only part of [`silhouette_matrix`] a lift changes, so a bake that walks several
-/// receiving levels under one caster shifts the map instead of rebuilding it.
+/// How far down the shadow a plane `lift` blocks below the caster's own ground moves it, in tiles.
 pub fn lift_reach(light: &ShadowProjection, lift: f64, tile_width: f64, box_height: f64) -> f64 {
     light.stretch * lift * box_height * tiles_per_pixel_of_height(tile_width)
 }
@@ -138,16 +126,16 @@ pub fn cast_shadow_offset(
     ))
 }
 
-/// Farthest ground distance (tiles) the shadow of something `height` screen pixels tall can
-/// reach, `lift` blocks above the ground it falls on, with the sun as low as shadows ever get
-/// ([`MAX_SHADOW_STRETCH`]). Whatever stands further away is never shaded by it.
+/// Farthest ground distance (tiles) the shadow of something `height` screen pixels tall can reach,
+/// `lift` blocks above the ground it falls on, with the sun as low as shadows ever get
+/// ([`MAX_SHADOW_STRETCH`]).
 pub fn shadow_reach(height: f64, lift: f64, tile_width: f64, box_height: f64) -> f64 {
     (MAX_SHADOW_STRETCH * tiles_per_pixel_of_height(tile_width) * (height + lift * box_height))
         .max(0.0)
 }
 
-/// The artwork's box metrics: how wide a tile of world is, and how tall a block is, in
-/// screen pixels.
+/// The artwork's box metrics: how wide a tile of world is, and how tall a block is, in screen
+/// pixels.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct BoxMetrics {
     /// Width of one tile of world, in screen pixels.

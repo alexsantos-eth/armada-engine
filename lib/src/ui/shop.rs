@@ -1,7 +1,5 @@
-//! Paints the shop with the kit: the umber panel, the paper rows, the tabs, the coin and the
-//! comic bubbles that offer it and report a trade. Only calls to Macroquad, no test: it is looked
-//! at in `scenes/pr-shop.json` (the GPU exception of `FILE_STRUCTURE.md`); where things sit and
-//! what they say are pure and tested in `shop::layout`, `shop::rows` and `shop::session`.
+//! Paints the shop with the kit: the umber panel, the paper rows, the tabs, the coin and the comic
+//! bubbles that offer it and report a trade.
 
 use macroquad::prelude::*;
 
@@ -155,8 +153,8 @@ fn draw_row(skin: &ClaySkin, row: &ShopRow, rect: Rect, selected: bool) {
     coin_and_text(skin, &price, (right - width, top), COIN_SIDE, ink);
 }
 
-/// Paints the open shop over the game: a dim backdrop, the panel with its tabs, the visible
-/// rows, the wallet and, above or below the panel, what the last trade said.
+/// Paints the open shop over the game: a dim backdrop, the panel with its tabs, the visible rows,
+/// the wallet and, above or below the panel, what the last trade said.
 pub(crate) fn draw_shop(skin: &ClaySkin, frame: &ShopFrame, layout: &ShopLayout) {
     let ink = rgb(skin.palette.ink, 1.0);
     let cream = rgb(skin.palette.cream, 1.0);
