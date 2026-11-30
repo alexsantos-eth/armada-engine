@@ -1,9 +1,10 @@
-"""Turn the final monkey (Downloads/final_model/model.glb, no rig) into what player_model.py
+"""Turn the final monkey (model.glb, no rig, kept beside this script) into what player_model.py
 draws: the mesh in the figure's space, a colour and six bone weights per vertex.
 
-Runs inside Blender (it reads the GLB and its texture there):
+Runs inside Blender (it reads the GLB and its texture there), or as a plain script with the
+`bpy` module; with no arguments it reads model.glb and writes model.npz, both beside it:
 
-  Blender -b -noaudio --python build_player_model.py -- <model.glb> <out.npz>
+  Blender -b -noaudio --python build_player_model.py [-- <model.glb> <out.npz>]
 
 Figure space is monkey.py's: +x forward (the face), +y to its side, z up from the feet. In
 Blender the model stands on z = 0 with its face towards -y, so x = -Y, y = X, z = Z, scaled to
@@ -14,6 +15,7 @@ the sides; so the arms are first let down here, each turned about its shoulder u
 ARM_OUT degrees out from the body, and the mesh is kept in that rest pose.
 """
 import math
+import os
 import sys
 
 import bpy
@@ -100,7 +102,9 @@ def load(path):
 
 
 def main():
-    src, out = sys.argv[sys.argv.index("--") + 1:][:2]
+    here = os.path.dirname(os.path.abspath(__file__))
+    given = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    src, out = (given + [os.path.join(here, "model.glb"), os.path.join(here, "model.npz")][len(given):])[:2]
     co, nor, faces, colour = load(src)
     centre = (co[:, 1].max() + co[:, 1].min()) / 2
     co[:, 1] = centre + (co[:, 1] - centre) * DEPTH

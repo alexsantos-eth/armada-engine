@@ -268,8 +268,7 @@ recortados.
 
 Las hojas del jugador son render 3D del modelo, no dibujo ni voxel:
 
-- El modelo vive en `artifacts/vox/player/model.npz` (extraido del GLB de origen con `build_player_model.py`, que corre dentro de Blender;
-  ` UkHT1YhJiSHzediZLkBsP_model.glb`), con un color y una ponderación de seis huesos por vértice
+- El modelo vive en `artifacts/vox/player/model.npz` (extraido de `artifacts/vox/player/model.glb` con `build_player_model.py`, que corre dentro de Blender o con el módulo `bpy` y sin argumentos lee y escribe junto a sí mismo), con un color y una ponderación de seis huesos por vértice
   (cuerpo, cabeza, dos brazos, dos piernas).
 - `artifacts/vox/player/player_model.py` lo dibuja con Blender, hueso a hueso en su sitio:
   compone el render de cada celda de cada hoja (walk, idle, jump, climb, flip, swim, jetpack) en
