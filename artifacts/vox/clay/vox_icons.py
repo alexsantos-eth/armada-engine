@@ -2,8 +2,8 @@
 # vox_icons.py — renders the bare icons of the items and the tools with Blender, in the clay
 # finish of the entities themselves.
 #
-#   python3 vox_icons.py                 → ../models/icon_<id>.vox for every item and tool
-#   python3 vox_icons.py --render        → …and each one rendered onto artifacts/vox/icons/<id>.png
+#   python3 vox_icons.py                 → lib/assets/icon/<id>/block.vox for every item and tool
+#   python3 vox_icons.py --render        → …and each one rendered onto lib/assets/icon/<id>/bare.png
 #   python3 vox_icons.py --render wood   only those
 #
 # An item's icon is the voxel piece the game drops for it (the first `collect` piece of its
@@ -15,14 +15,13 @@ import json
 import os
 import sys
 
+import asset_tree
 from vox_models import render
 from vox_parts_pack import CONTENT, pieces, piece_sprite
 from vox_prefabs import SCALE, tile_volume, write
 from vox_tools import icons as tool_icons
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ASSETS = os.path.join(HERE, "..", "icons")
-MODELS = os.path.join(HERE, "..", "models")
 REACH = 40      # voxels an enlarged piece may reach from its middle along x or y
 HEIGHT = 56     # voxels it may rise
 # The piece that stands for an item when the first of its `pieces` is not the best face for it
@@ -94,13 +93,12 @@ def main(args):
     rendering = "--render" in args
     built = models()
     names = [a for a in args if not a.startswith("--")] or list(built)
-    os.makedirs(MODELS, exist_ok=True)
-    os.makedirs(ASSETS, exist_ok=True)
     for name in names:
-        path = os.path.join(MODELS, f"icon_{name}.vox")
+        os.makedirs(asset_tree.folder("icon/" + name), exist_ok=True)
+        path = asset_tree.model("icon/" + name)
         write(path, built[name](), bounds=tile_volume((1, 1, 1)))
         if rendering:
-            render(path, os.path.join(ASSETS, f"{name}.png"))
+            render(path, os.path.join(asset_tree.folder("icon/" + name), "bare.png"))
 
 
 if __name__ == "__main__":

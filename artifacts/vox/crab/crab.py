@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # crab.py — the beach crab NPC: its voxel model in every pose, and its two sprite sheets.
 #
-#   python3 artifacts/vox/crab/crab.py            writes the poses as .vox (artifacts/vox/models/crab/)
+#   python3 artifacts/vox/crab/crab.py            writes the poses as .vox (lib/assets/crab/states/)
 #   python3 artifacts/vox/crab/crab.py --render   …and renders the sheets with Blender (the `bpy` module)
 #
 # The crab is built from rounded boxes like every kit piece (vox_prefabs.box), in the palette of
@@ -34,7 +34,7 @@ from vox_prefabs import (BIRCH_MARK, PALETTE, RED, SCALE, STONE_CLAY, WHITE,  # 
                          box)
 
 ROOT = os.path.normpath(os.path.join(HERE, "..", "..", ".."))
-MODELS_OUT = os.path.join(HERE, "..", "models", "crab")
+MODELS_OUT = os.path.join(ROOT, "lib", "assets", "crab", "states")
 PAINTED = os.path.join(ROOT, "lib", "painted")
 SIDECARS = os.path.join(ROOT, "lib", "assets", "crab")
 

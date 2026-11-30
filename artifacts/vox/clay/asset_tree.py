@@ -6,6 +6,12 @@
 #   sprite.png   the colour, rendered without light          normal.png   its normal map
 #   data.json    id, name (what the maker shows) and tiles   block.vox    the model it is rendered from
 #   parts.json   the pieces it is assembled from (what blows apart when gathered)
+#   top.vox      terrain only: the top face on its own, laid over the side render
+#   bare.png     icons only (lib/assets/icon/<id>/): the bare render the UI icon is inked from
+#
+# Folders without a sprite.png are not sprites: lib/assets/icon/<id>/ (the items' and tools' icon
+# models), lib/assets/tool/<id>/ (the tools' own models) and lib/assets/<npc>/states/ (the crab's
+# and the rabbit's poses, one .vox each).
 #
 # The game still finds the sprite by `/assets/<category>/<name>.png` (the folder's own name and the
 # file inside it are the packer's business: `lib/src/bin/pack_atlas.rs`), so a generator names an
@@ -44,6 +50,11 @@ def data(asset):
 
 def model(asset):
     return os.path.join(folder(asset), "block.vox")
+
+
+def top(asset):
+    """Terrain blocks keep a second model, the top face alone, beside `block.vox`."""
+    return os.path.join(folder(asset), "top.vox")
 
 
 def parts(asset):

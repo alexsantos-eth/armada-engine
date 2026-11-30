@@ -18,7 +18,7 @@ Todas las entidades (naturaleza, piedras rúnicas, casas y edificios) están mig
 artifacts/vox/clay/vox_prefabs.py   las piezas del kit            → artifacts/vox/prefabs/*.vox
 artifacts/vox/clay/vox_models.py    naturaleza armada             → lib/assets/<tipo>/<nombre>/block.vox
 artifacts/vox/clay/vox_buildings.py piedras, casas y edificios    → lib/assets/<tipo>/<nombre>/block.vox
-artifacts/vox/clay/vox_icons.py     iconos desnudos de ítems y herramientas → artifacts/vox/icons/<id>.png
+artifacts/vox/clay/vox_icons.py     iconos desnudos de ítems y herramientas → lib/assets/icon/<id>/bare.png
 artifacts/vox/clay/vox_stairs.py    las cuatro gradas (terreno)   → lib/assets/stairs/block_*/
 artifacts/vox/clay/vox_render.py    Blender: modelo → sprite PNG  → lib/assets/<dir>/<asset>/sprite.png
 artifacts/vox/clay/vox_shadow.py    volúmenes de sombra de los .vox → lib/content/volumes/shadow-volumes.bin
@@ -492,7 +492,7 @@ Lo que cae al derribar algo son las **piezas voxel** de la entidad marcadas `col
 `vox_parts_pack.py`). El icono de un ítem (HUD, tienda) es esa misma pieza, ampliada para llenar la
 casilla; el de una herramienta, su modelo inclinado de `vox_tools.py`.
 `python3 artifacts/vox/clay/vox_icons.py --render [<id> …]` los deja **desnudos** en
-`artifacts/vox/icons/<id>.png` (`FACE` elige otra pieza si la primera de `pieces` no es buena cara).
+`lib/assets/icon/<id>/bare.png` (`FACE` elige otra pieza si la primera de `pieces` no es buena cara).
 El contorno de tinta no se hornea: `lib/scripts/build-ui-icons.py` lo dibuja igual para todos al
 recortar a `web/ui/items/`, y luego `node lib/scripts/export-ui.cjs` (ver `lib/docs/ASSET-PIPELINE.md`).
 
@@ -534,13 +534,13 @@ sitio, así que los dos encajan al píxel.
 Los adornos se quedan bajos y dentro de la silueta del bloque, de modo que la caja de tinta de
 cada variante es la del bloque llano: el atlas mide el adorno como el bloque y el terreno lo
 dibuja donde dibuja el bloque. Regenerar: `python3 artifacts/vox/clay/grass_clay.py` (escribe los
-`.vox` en `vox/models/block_*.vox` y los PNG sobre el bloque). Si cambian las piezas que un
+`.vox` en la carpeta de cada variante, `lib/assets/grass/<variante>/block.vox`, y los PNG sobre el bloque). Si cambian las piezas que un
 adorno usa, el kit o el render, se rehacen todos y el atlas se reconstruye igual que siempre.
 
 ## 10. Las gradas (terreno por la ruta voxel)
 
 `artifacts/vox/clay/vox_stairs.py` genera `lib/assets/stairs/block_{px,py,nx,ny}.png` (y
-`vox/models/stairs_*.vox`). Una grada es **terreno**, y eso cambia tres reglas de las entidades:
+`lib/assets/stairs/<grada>/block.vox`). Una grada es **terreno**, y eso cambia tres reglas de las entidades:
 
 - **Llena la casilla.** La masa son cajas de radio 0 de borde a borde (128 vóxeles), sin aire a
   los lados: con juntas, la columna enseñaría una ranura contra sus vecinas. Solo el adorno

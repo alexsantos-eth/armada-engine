@@ -133,8 +133,8 @@ def main():
 
     rasters = cells = sheets = maps = 0
     for path in sorted(glob.glob(os.path.join(svg_dir, "**", "*.png"), recursive=True)):
-        if os.path.basename(path) == "normal.png":
-            continue                                   # a normal map, read with its sprite
+        if os.path.basename(path) in ("normal.png", "bare.png"):
+            continue                                   # a normal map (read with its sprite), or an icon's bare render
         if os.path.basename(path) != "sprite.png":
             print("warning: %s is not a sprite.png, skipped" % path, file=sys.stderr)
             continue

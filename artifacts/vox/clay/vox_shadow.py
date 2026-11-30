@@ -6,7 +6,7 @@
 #   python3 vox_shadow.py                 → lib/content/volumes/shadow-volumes.bin
 #   python3 vox_shadow.py out.bin         → that file instead
 #
-# Reads the models already written to ../models/ (vox_models.py and vox_buildings.py write
+# Reads the models already written to lib/assets/<category>/<name>/block.vox (vox_models.py and vox_buildings.py write
 # them); run it again whenever a model changes. Standard library only.
 #
 # A model is cut into square columns of COLUMN voxels a side. Each column keeps at most

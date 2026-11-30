@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # rabbit.py — the meadow rabbit NPC: its voxel model in every pose, and its three sprite sheets.
 #
-#   python3 artifacts/vox/rabbit/rabbit.py             writes the poses as .vox (artifacts/vox/models/rabbit/)
+#   python3 artifacts/vox/rabbit/rabbit.py             writes the poses as .vox (lib/assets/rabbit/states/)
 #   python3 artifacts/vox/rabbit/rabbit.py --render    …and renders the sheets with Blender (the `bpy` module)
 #   python3 artifacts/vox/rabbit/rabbit.py --preview   …renders one facing (south-east) of every pose
 #                                                      into lib/target/rabbit-preview.png, to judge the model
@@ -37,7 +37,7 @@ import vox_lib  # noqa: E402
 from vox_prefabs import FUR, PALETTE, PINK, SCALE, SOOT, WHITE, box  # noqa: E402
 
 ROOT = os.path.normpath(os.path.join(HERE, "..", "..", ".."))
-MODELS_OUT = os.path.join(HERE, "..", "models", "rabbit")
+MODELS_OUT = os.path.join(ROOT, "lib", "assets", "rabbit", "states")
 PAINTED = os.path.join(ROOT, "lib", "painted")
 SIDECARS = os.path.join(ROOT, "lib", "assets", "rabbit")
 

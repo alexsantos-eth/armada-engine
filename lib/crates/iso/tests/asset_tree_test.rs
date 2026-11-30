@@ -122,3 +122,49 @@ fn an_entity_that_blows_apart_keeps_its_model_and_its_parts_in_its_folder() {
         );
     }
 }
+
+/// Every `.vox` under `dir`, as paths.
+fn vox_files(dir: &Path, found: &mut Vec<PathBuf>) {
+    for entry in fs::read_dir(dir).into_iter().flatten().flatten() {
+        let path = entry.path();
+        if path.is_dir() {
+            vox_files(&path, found);
+        } else if path.extension().is_some_and(|ext| ext == "vox") {
+            found.push(path);
+        }
+    }
+}
+
+#[test]
+fn the_only_models_left_outside_the_asset_tree_are_the_prefabs() {
+    let artifacts = assets().join("../../artifacts/vox");
+    let mut found = Vec::new();
+    vox_files(&artifacts, &mut found);
+    let strays: Vec<_> = found
+        .iter()
+        .filter(|path| !path.components().any(|part| part.as_os_str() == "prefabs"))
+        .collect();
+    assert!(strays.is_empty(), "models outside lib/assets: {strays:?}");
+}
+
+#[test]
+fn a_terrain_block_keeps_its_top_face_beside_its_model() {
+    for category in ["grass", "ground", "sand", "path"] {
+        let mut checked = 0;
+        for block in fs::read_dir(assets().join(category)).unwrap().flatten() {
+            let folder = block.path();
+            let name = block.file_name().to_string_lossy().into_owned();
+            let plain = name == "block"
+                || name.strip_prefix("block_").is_some_and(|rest| {
+                    rest.chars().all(|c| c.is_ascii_digit())
+                        || ["damp", "dark", "stones"].contains(&rest)
+                });
+            // The grass decor (flowers, leaves…) is a model of its own, with no top face.
+            if plain && folder.join("block.vox").exists() {
+                assert!(folder.join("top.vox").exists(), "{}", folder.display());
+                checked += 1;
+            }
+        }
+        assert!(checked > 0, "{category} has terrain models");
+    }
+}

@@ -34,10 +34,13 @@ sin luz), `normal.png` (su mapa de normales), `data.json` (`id`, `name` —lo qu
 (las piezas de las que se armó). El juego sigue buscando el sprite por `/assets/<tipo>/<nombre>.png`
 (la carpeta y `sprite.png` son cosa del empaquetador: `rasterize.py` y `pack_atlas.rs`), así que
 `entities.json` y el manifiesto no cambian. `artifacts/vox/clay/asset_tree.py` dice dónde va cada
-archivo; los generadores lo usan. Siguen fuera de las carpetas las hojas de animación (jugador, conejo,
-cangrejo, gallinas: solo su rejilla `<hoja>.json` junto al tipo), los modelos intermedios del terreno
-(`artifacts/vox/models/terrain_*.vox`, que son dos por sprite), los de los iconos y las herramientas y
-los cuadros de animación del conejo y el cangrejo.
+archivo; los generadores lo usan. Las hojas de animación (jugador, conejo,
+cangrejo, gallinas) no son carpetas de sprite: solo su rejilla `<hoja>.json` junto al tipo. El terreno
+guarda además `top.vox` (la cara de arriba) junto a su `block.vox`; los iconos viven en
+`lib/assets/icon/<id>/` (`block.vox` y el render `bare.png`), los modelos de las herramientas en
+`lib/assets/tool/<id>/block.vox` y los cuadros del conejo y el cangrejo en `lib/assets/<npc>/states/`.
+Fuera de `lib/assets` solo quedan los prefabs (`artifacts/vox/prefabs/`). Las carpetas sin `sprite.png`
+no son sprites: `rasterize.py` las ignora.
 
 Los sprites sin migrar a voxel (terreno, gradas, caminos, agua, sombra) son fijos por ahora:
 son el PNG que hay en `assets/`, y el PNG manda. Cuando uno migre a
@@ -108,7 +111,7 @@ añadir una entidad recolectable hay que regenerar todo; el test
 las tres casas y los edificios, los de dos casillas en sus dos orientaciones) con las piezas de
 piedra y de construcción: muros y tejados sobre el mismo módulo de 28.
 
-`artifacts/vox/clay/vox_icons.py` renderiza los iconos **desnudos** de cada ítem y herramienta a `artifacts/vox/icons/<id>.png`: el icono de un ítem es la pieza voxel que el juego suelta por él (la primera pieza `collect` de su `pieces` en `items.json`, ampliada hasta llenar la casilla; `FACE` fija otra si hace falta) y el de una herramienta su modelo inclinado (`vox_tools.py`). El **contorno de tinta** (`#1a120d`, el `--ac-ink` del kit) no se hornea en esos renders: `lib/scripts/build-ui-icons.py` lo dibuja al recortar, igual para todos (ítems y herramientas), con ancho y ondulación como constantes (`OUTLINE`, `WOBBLE`), así que cambiar la línea nunca obliga a volver a renderizar. Tras cambiar un icono o el contorno: `python3 lib/scripts/build-ui-icons.py` y `node lib/scripts/export-ui.cjs`.
+`artifacts/vox/clay/vox_icons.py` renderiza los iconos **desnudos** de cada ítem y herramienta a `lib/assets/icon/<id>/bare.png`: el icono de un ítem es la pieza voxel que el juego suelta por él (la primera pieza `collect` de su `pieces` en `items.json`, ampliada hasta llenar la casilla; `FACE` fija otra si hace falta) y el de una herramienta su modelo inclinado (`vox_tools.py`). El **contorno de tinta** (`#1a120d`, el `--ac-ink` del kit) no se hornea en esos renders: `lib/scripts/build-ui-icons.py` lo dibuja al recortar, igual para todos (ítems y herramientas), con ancho y ondulación como constantes (`OUTLINE`, `WOBBLE`), así que cambiar la línea nunca obliga a volver a renderizar. Tras cambiar un icono o el contorno: `python3 lib/scripts/build-ui-icons.py` y `node lib/scripts/export-ui.cjs`.
 
 `artifacts/vox/clay/terrain_clay.py` genera todo el terreno de suelo: hierba
 (`grass/block.png` y `block_2..4.png`), tierra (`ground/block.png`, `block_2..3.png`), arena
@@ -284,7 +287,7 @@ Las hojas del jugador son render 3D del modelo, no dibujo ni voxel:
 
 El cangrejo también va en hojas, pero por la ruta voxel: `artifacts/vox/crab/crab.py` lo arma
 con cajas del kit (`vox_prefabs.box`, paleta del kit, sin suelo propio), escribe cada pose como
-`.vox` en `artifacts/vox/models/crab/` y, con `--render` (Blender o el módulo `bpy`), renderiza
+`.vox` en `lib/assets/crab/states/` y, con `--render` (Blender o el módulo `bpy`), renderiza
 cada pose en las 16 direcciones con el acabado clay de `vox_render.py`, girando el modelo sobre
 su pie con el sol fijo. Salen `lib/painted/crab_{idle,walk}.png` y sus rejillas
 `lib/assets/crab/{idle,walk}.json`: `idle` (8 poses, pinzas y respiración) y `walk` (columna 0
@@ -297,7 +300,7 @@ Tarda ~2 min en 4 núcleos.
 
 El conejo sigue la ruta del cangrejo: `artifacts/vox/rabbit/rabbit.py` lo arma con cajas del kit
 (pelaje `FUR`, vientre blanco, orejas rosadas), escribe cada pose como `.vox` en
-`artifacts/vox/models/rabbit/` y, con `--render`, renderiza las 16 direcciones con el acabado clay.
+`lib/assets/rabbit/states/` y, con `--render`, renderiza las 16 direcciones con el acabado clay.
 `--preview` renderiza solo una dirección de cada pose en `lib/target/rabbit-preview.png` para juzgar
 el modelo en segundos. Salen `lib/painted/rabbit_{idle,walk,jump}.png` y sus rejillas
 `lib/assets/rabbit/*.json`: `idle` (8 poses, sentado: nariz, orejas, flancos), `walk` (columna 0 sentado y

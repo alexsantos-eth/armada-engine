@@ -4,7 +4,7 @@
 #
 #   python3 terrain_clay.py [only …]      e.g. grass, sand/block_2, path, path/block_5
 #
-#   → lib/assets/grass/block.png, block_2..4.png    (and ../models/terrain_*.vox)
+#   → lib/assets/grass/block.png, block_2..4.png    (and block.vox / top.vox in each folder)
 #     lib/assets/ground/block.png, block_2..3.png
 #     lib/assets/ground/block_dark.png, _stones, _damp   (the ground's own looks)
 #     lib/assets/sand/block.png, block_2..3.png
@@ -57,7 +57,6 @@ from vox_prefabs import (BOG, EARTH, EARTH_DARK, GRASS_DEEP, GRASS_TOP, GRAVEL, 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ASSETS = os.path.join(HERE, "..", "..", "..", "lib", "assets")
-MODELS = os.path.join(HERE, "..", "models")
 RENDER = os.path.join(HERE, "vox_render.py")
 SIZE = (512, 427)                 # a terrain sprite: the 1x1x1 template at half size
 
@@ -548,7 +547,6 @@ def jobs():
 
 def main():
     only = sys.argv[1:]
-    os.makedirs(MODELS, exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
         bare_png = None
         for kind, name, stem, features, finish in jobs():
@@ -557,7 +555,8 @@ def main():
                 continue
             layers, maps = [], []
             for around in (False, True):
-                model = os.path.join(MODELS, stem + ("_top" if around else "") + ".vox")
+                os.makedirs(asset_tree.folder(label), exist_ok=True)
+                model = asset_tree.top(label) if around else asset_tree.model(label)
                 voxels(model, kind.mass(MARGIN, around) + features, around, kind.surface, finish)
                 render(model, os.path.join(tmp, "clay.png"), "clay", MARGIN, around)
                 for sprite, stack in (("clay.png", layers), ("clay.normal.png", maps)):
