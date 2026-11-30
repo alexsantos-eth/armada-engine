@@ -259,7 +259,7 @@ recortados.
 2. Modelo: función + entrada en `MODELS` de `vox_models.py` o `vox_buildings.py`
    (`"nombre": (función, (x, y, bloques), "<tipo>/block_<nombre>.png")`); huellas `NxM` con N>1 llevan dos modelos, uno por eje.
 3. `python3 artifacts/vox/clay/vox_models.py --render <nombre>`: crea `lib/assets/<tipo>/block_<nombre>/` con
-   `block.vox`, `parts.json`, `data.json`, `sprite.png` y `normal.png`.
+   `block.vox`, `parts.json`, `data.json`, `sprite.png` y `normal.png` (este último entra solo en `atlas-normals.png` con `build-atlas.sh`).
 4. Blueprint en `lib/content/json/entities.json` (`id`, `asset.sprite`, `shape`, `placement`).
 5. Dónde crece: un bioma de `biomes.json` o un peso en `wfc.json` (obligatorio si ningún bioma la reclama); poblados en `settlements.json`.
 6. Si se recolecta: `harvest` e ítems en `items.json`, luego `vox_parts_pack.py`, `vox_debris.py`, `ink-debris.py` y, para un ítem nuevo, `vox_icons.py --render` + `build-ui-icons.py`.

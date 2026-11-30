@@ -499,7 +499,8 @@ Lista completa de lo que toca una entidad nueva (`mi_cosa`, tipo `beach`). Salta
    Sin suelo propio, piezas desde z = 0.
 3. **Generar y mirar**: `python3 artifacts/vox/clay/vox_models.py --render mi_cosa` (o `vox_buildings.py`).
    Crea la carpeta `lib/assets/beach/block_mi_cosa/` con `block.vox`, `parts.json`, `data.json`
-   (`id`, `name` para el maker, `tiles`), `sprite.png` y `normal.png`. Abre el PNG antes de seguir.
+   (`id`, `name` para el maker, `tiles`), `sprite.png` y `normal.png` (el mapa de normales: sin `--lit`, el render siempre lo escribe y `build-atlas.sh`
+   lo empaqueta en `atlas-normals.png`, así que la entidad recibe la luz del juego sin pasos extra). Abre el PNG antes de seguir.
 4. **Catálogo**: un blueprint en `lib/content/json/entities.json`:
    `{"id": "mi_cosa", "asset": {"sprite": "/assets/beach/block_mi_cosa.png"}, "shape": {"height": 1,
    "length": 1, "axis": "x", "collision": [1]}, "placement": {"surfaces": ["grass"]}}`. `height` en
