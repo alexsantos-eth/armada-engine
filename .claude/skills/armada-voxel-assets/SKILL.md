@@ -486,6 +486,46 @@ una pieza, se mueven los dos. Piezas: `torch_cup`, `bowl`, `rod` (se apila cada 
 `candle_tall`, `candle_short` (wax, red), `wax`, `sinter`/`sinter_small`, `hot_pool`,
 `fish_flat`; colores `WAX` `#f3e6c2`, `SINTER` `#d9d0b6`, `HOT_WATER` `#5fb8c8`.
 
+### Una entidad nueva, de principio a fin
+
+Lista completa de lo que toca una entidad nueva (`mi_cosa`, tipo `beach`). Salta los pasos que no apliquen.
+
+1. **Piezas** (solo si el kit no alcanza): constante de color al final de `PALETTE` y pieza en
+   `PIECES` de `vox_prefabs.py` (sección 4); `python3 artifacts/vox/clay/vox_prefabs.py` escribe
+   `lib/assets/prefabs/`. No toques el orden de la paleta: cambiaría todos los `.vox`.
+2. **Modelo**: una función que devuelve cajas y su entrada en `MODELS` de `vox_models.py` (naturaleza)
+   o `vox_buildings.py` (lo construido): `"mi_cosa": (mi_cosa, (1, 1, 1), "beach/block_mi_cosa.png")`.
+   Huella `NxM` con N>1 pide dos modelos, `_NxM` (eje `x`) y `_MxN` (eje `y`), generados, no espejados.
+   Sin suelo propio, piezas desde z = 0.
+3. **Generar y mirar**: `python3 artifacts/vox/clay/vox_models.py --render mi_cosa` (o `vox_buildings.py`).
+   Crea la carpeta `lib/assets/beach/block_mi_cosa/` con `block.vox`, `parts.json`, `data.json`
+   (`id`, `name` para el maker, `tiles`), `sprite.png` y `normal.png`. Abre el PNG antes de seguir.
+4. **Catálogo**: un blueprint en `lib/content/json/entities.json`:
+   `{"id": "mi_cosa", "asset": {"sprite": "/assets/beach/block_mi_cosa.png"}, "shape": {"height": 1,
+   "length": 1, "axis": "x", "collision": [1]}, "placement": {"surfaces": ["grass"]}}`. `height` en
+   bloques, `length` y `axis` salen de la huella, `collision` es la altura sólida por casilla.
+   Extras de `asset`: `sway` (árboles), `fire` o `effect` (animadas, ver más abajo).
+5. **Dónde crece**: o un bioma la reclama en `lib/content/json/biomes.json`, o recibe un peso en
+   `weights` de `lib/content/json/wfc.json` (obligatorio si ningún bioma la reclama: el test lo exige);
+   `families`/`maxPerChunk` limitan cuántas por chunk. Para los poblados, `settlements.json`.
+6. **Si se recolecta**: añade su blueprint a `harvest` en `lib/content/json/items.json` (herramienta,
+   `tier`, `ticks`, `yields`) y, si suelta un ítem nuevo, el ítem con sus `pieces`. Luego
+   `vox_models.py --parts` (y `vox_buildings.py --parts`), `vox_parts_pack.py`, `vox_debris.py`
+   (piezas nuevas) y `lib/scripts/ink-debris.py` (contorno de las `collect`). Un ítem nuevo
+   también necesita `vox_icons.py --render <id>` y `lib/scripts/build-ui-icons.py` (ver iconos).
+7. **Empaquetar**: `python3 artifacts/vox/clay/vox_shadow.py` (sombra de volumen),
+   `lib/scripts/build-atlas.sh`, y `cargo build --locked --bin iso-core`: el manifiesto va dentro del binario.
+8. **Verlo en el juego**: una escena en `lib/scenes/` que lo encuadre (skill `armada-visual-check`);
+   el PR la corre y comenta las capturas.
+9. **Tests y versión**: `cargo test --workspace --locked`. Contadores a mano que suben:
+   `entities_catalog_test.rs` (blueprints), `manifest.test.rs` (entradas del manifiesto) y
+   `wfc_catalog_test.rs` si cambian pesos. `asset_tree_test.rs` comprueba solo la carpeta (`data.json`,
+   `block.vox`, `parts.json`). Sube `version` en `lib/Cargo.toml` y actualiza esta skill y
+   `lib/docs/ASSET-PIPELINE.md` si cambia algo del flujo.
+
+Lo que **no** se hace: dibujar el sprite a mano o con un modelo de imagen, meter el `.vox` fuera de
+`lib/assets`, ni añadir ramas por entidad en `scene` o `render` (el contenido es datos).
+
 ### Los iconos de ítems y herramientas (`vox_icons.py`)
 
 Lo que cae al derribar algo son las **piezas voxel** de la entidad marcadas `collect` (ver

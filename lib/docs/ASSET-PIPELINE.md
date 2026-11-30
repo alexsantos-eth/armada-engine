@@ -253,6 +253,20 @@ El atlas y `content/` están commiteados: Netlify no regenera nada. Si cambias u
 binario lleva el manifiesto dentro, y con un atlas nuevo y un binario viejo los sprites salen
 recortados.
 
+### Una entidad nueva, de principio a fin
+
+1. Pieza nueva del kit, solo si hace falta: `vox_prefabs.py` (color al final de `PALETTE`), que escribe `lib/assets/prefabs/`.
+2. Modelo: función + entrada en `MODELS` de `vox_models.py` o `vox_buildings.py`
+   (`"nombre": (función, (x, y, bloques), "<tipo>/block_<nombre>.png")`); huellas `NxM` con N>1 llevan dos modelos, uno por eje.
+3. `python3 artifacts/vox/clay/vox_models.py --render <nombre>`: crea `lib/assets/<tipo>/block_<nombre>/` con
+   `block.vox`, `parts.json`, `data.json`, `sprite.png` y `normal.png`.
+4. Blueprint en `lib/content/json/entities.json` (`id`, `asset.sprite`, `shape`, `placement`).
+5. Dónde crece: un bioma de `biomes.json` o un peso en `wfc.json` (obligatorio si ningún bioma la reclama); poblados en `settlements.json`.
+6. Si se recolecta: `harvest` e ítems en `items.json`, luego `vox_parts_pack.py`, `vox_debris.py`, `ink-debris.py` y, para un ítem nuevo, `vox_icons.py --render` + `build-ui-icons.py`.
+7. `vox_shadow.py`, `build-atlas.sh` y recompilar `iso-core`.
+8. Escena en `lib/scenes/` para las capturas del PR, `cargo test --workspace --locked`, contadores a mano
+   (`entities_catalog_test.rs`, `manifest.test.rs`, `wfc_catalog_test.rs`) y subir `version` en `lib/Cargo.toml`.
+
 ## 5. Verificación
 
 - `cargo test --workspace --locked`: los contadores de `manifest.test.rs`,
