@@ -112,6 +112,7 @@ impl Game {
     /// Mixes the beds for this frame from the player's position and eases each one there over
     /// `frame_ms`.
     pub(crate) fn update_soundscape(&mut self, frame_ms: f64) {
+        self.audio.poll_ambient();
         let listener = GridPoint {
             x: self.player.x,
             y: self.player.y,

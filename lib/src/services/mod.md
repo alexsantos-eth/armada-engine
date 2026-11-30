@@ -26,14 +26,18 @@ Esta sección cubre las funciones y constantes internas de producción. Describe
   - MacroquadInput es ahora `pub struct MacroquadInput<'a> { pub touch: &'a mut TouchControls }`: el llamante (`game::frame::update`) presta su `TouchControls` a la pasada de entrada.
 
 - `SOUND_FILES`, `LOOP_FILES` y `AMBIENT_FILES` — Correspondencia fija evento/bucle/fondo → WAV generado en `content/sounds/` (16 sueltos, incluidos los dos toques de inventario y tres frases de pájaro `BirdCall(0..3)`; 9 bucles: andar y correr por cada `Footing` más el jetpack; 2 fondos: viento y géiser). Un test comprueba que cada WAV existe y tiene su `.strudel` en `music/`.
-- `load_sounds` — Carga una de esas listas; un archivo que no carga avisa y queda en silencio.
+- `load_sounds` — Carga una de esas listas a la vez (en grupos de `join_in_groups`); un archivo que no carga avisa y queda en silencio.
+- `beds_to_start` — Qué lechos ya debían sonar cuando su sonido llegó, y a qué nivel.
 - `AMBIENT_SILENCE` — Por debajo de este volumen un fondo se detiene en vez de sonar inaudible.
 - `EVENTS_KEPT` — Tope del registro `events`; al llenarse se tira la mitad más vieja.
 - [`sound_path`](macroquad_adapters.rs) — Resuelve la ruta de un sonido: `./content/…` en WASM y `app::asset_path` en nativo (desarrollo: ruta relativa al CWD; `.app`: `Contents/Resources`).
 
 - `ambient_level` — El volumen al que suena ahora un fondo; `0.0` si está parado. `Game::update_soundscape` lo usa como punto de partida del suavizado y el testbed lo escribe en `report.json` (`ambience`).
 - `set_ambient` — Arranca en bucle, ajusta o para el fondo según el volumen pedido; cada fondo es independiente y suena a la vez que el bucle del jugador.
-- [`load`](macroquad_adapters.rs) — Carga los veintisiete WAVs. Un archivo que no carga registra un aviso y ese evento queda en silencio, como antes.
+- [`load`](macroquad_adapters.rs) — Carga los efectos y los bucles a la vez; los lechos de ambiente (viento y géiser, los WAV más grandes) se bajan en segundo plano y los recoge `poll_ambient`. Un archivo que no carga registra un aviso y ese evento queda en silencio, como antes.
+  - Firma: `pub async fn load() -> Self {`
+- [`poll_ambient`](macroquad_adapters.rs) — Mete los lechos de ambiente cuando terminan de cargar y arranca los que ya debían sonar; se llama una vez por fotograma desde `update_soundscape`.
+  - Firma: `pub fn poll_ambient(&mut self) {`
   - Firma: `pub async fn load() -> Self {`
 - [`default`](macroquad_adapters.rs) — Implementación de `Default`: adaptador sin sonidos (eventos registrados, en silencio) para las pruebas.
   - Firma: `fn default() -> Self {`

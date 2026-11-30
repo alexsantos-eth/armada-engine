@@ -9,6 +9,7 @@ use iso::services::{
     UiEvent, UiService,
 };
 use macroquad::audio::Sound;
+use macroquad::experimental::coroutines::{Coroutine, start_coroutine};
 use macroquad::prelude::*;
 
 use crate::touch::{RawTouch, RawTouchPhase, TouchControls};
@@ -116,19 +117,35 @@ const AMBIENT_SILENCE: f64 = 0.005;
 /// session does not grow the record without end.
 const EVENTS_KEPT: usize = 4096;
 
-/// Loads `files` from `content/sounds/`, warning about and skipping any that cannot be loaded.
+/// Loads `files` from `content/sounds/` together, warning about and skipping any that cannot be
+/// loaded.
 async fn load_sounds<K: std::hash::Hash + Eq + Copy>(files: &[(K, &str)]) -> HashMap<K, Sound> {
-    let mut loaded = HashMap::new();
-    for (key, file) in files {
+    let loaded = crate::ui::join_in_groups(files.iter().map(|(key, file)| async move {
         let path = sound_path(&format!("content/sounds/{file}"));
-        match macroquad::audio::load_sound(&path).await {
+        (*key, *file, macroquad::audio::load_sound(&path).await)
+    }))
+    .await;
+    let mut sounds = HashMap::new();
+    for (key, file, result) in loaded {
+        match result {
             Ok(sound) => {
-                loaded.insert(*key, sound);
+                sounds.insert(key, sound);
             }
             Err(error) => eprintln!("[audio] {file} not loaded: {error}"),
         }
     }
-    loaded
+    sounds
+}
+
+/// The beds that were already audible when their sound arrived, with the level each plays at: the
+/// ones to start now.
+fn beds_to_start(
+    levels: &HashMap<AmbientLoop, f64>,
+    arrived: impl Iterator<Item = AmbientLoop>,
+) -> Vec<(AmbientLoop, f64)> {
+    arrived
+        .filter_map(|bed| levels.get(&bed).map(|level| (bed, *level)))
+        .collect()
 }
 
 /// Where a bundled sound is fetched from, as the world content does.
@@ -153,16 +170,43 @@ pub struct MacroquadAudio {
     ambient: HashMap<AmbientLoop, Sound>,
     /// The level each bed plays at; a bed missing or at zero is stopped.
     ambient_levels: HashMap<AmbientLoop, f64>,
+    /// The beds still loading: they start after the first frame, since the game does not need them
+    /// to begin.
+    late_ambient: Option<Coroutine<HashMap<AmbientLoop, Sound>>>,
 }
 
 impl MacroquadAudio {
-    /// Loads every bundled sound.
+    /// Loads the one-shots and the loops together; the ambient beds, the biggest files, are fetched
+    /// in the background and picked up by [`Self::poll_ambient`].
     pub async fn load() -> Self {
+        let (sounds, loops) = futures::join!(load_sounds(&SOUND_FILES), load_sounds(&LOOP_FILES));
         Self {
-            sounds: load_sounds(&SOUND_FILES).await,
-            loops: load_sounds(&LOOP_FILES).await,
-            ambient: load_sounds(&AMBIENT_FILES).await,
+            sounds,
+            loops,
+            late_ambient: Some(start_coroutine(async { load_sounds(&AMBIENT_FILES).await })),
             ..Self::default()
+        }
+    }
+
+    /// Takes the ambient beds in once they have loaded, starting any that was already meant to be
+    /// audible; call it once a frame.
+    pub fn poll_ambient(&mut self) {
+        let Some(beds) = self.late_ambient.as_ref().and_then(Coroutine::retrieve) else {
+            return;
+        };
+        self.late_ambient = None;
+        let arrived: Vec<AmbientLoop> = beds.keys().copied().collect();
+        self.ambient.extend(beds);
+        for (kind, level) in beds_to_start(&self.ambient_levels, arrived.into_iter()) {
+            if let Some(bed) = self.ambient.get(&kind) {
+                macroquad::audio::play_sound(
+                    bed,
+                    macroquad::audio::PlaySoundParams {
+                        looped: true,
+                        volume: self.effective_volume(level),
+                    },
+                );
+            }
         }
     }
 
@@ -203,6 +247,7 @@ impl Default for MacroquadAudio {
             current_loop: None,
             ambient: HashMap::new(),
             ambient_levels: HashMap::new(),
+            late_ambient: None,
         }
     }
 }

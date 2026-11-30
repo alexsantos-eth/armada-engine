@@ -119,3 +119,14 @@ fn every_bird_phrase_has_its_file() {
         );
     }
 }
+
+#[test]
+fn only_the_beds_that_were_already_audible_start_when_their_sound_arrives() {
+    let levels = HashMap::from([(AmbientLoop::Wind, 0.4)]);
+    let started = beds_to_start(
+        &levels,
+        [AmbientLoop::Wind, AmbientLoop::Geyser].into_iter(),
+    );
+    assert_eq!(started, vec![(AmbientLoop::Wind, 0.4)]);
+    assert!(beds_to_start(&HashMap::new(), [AmbientLoop::Wind].into_iter()).is_empty());
+}
