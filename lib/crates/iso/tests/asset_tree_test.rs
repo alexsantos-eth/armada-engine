@@ -141,7 +141,10 @@ fn no_model_is_left_outside_the_asset_tree() {
     let mut found = Vec::new();
     vox_files(&artifacts, &mut found);
     assert!(found.is_empty(), "models outside lib/assets: {found:?}");
-    assert!(assets().join("prefabs").is_dir(), "the kit pieces live in lib/assets/prefabs");
+    assert!(
+        assets().join("prefabs").is_dir(),
+        "the kit pieces live in lib/assets/prefabs"
+    );
 }
 
 #[test]
