@@ -233,19 +233,18 @@ scripts/build-atlas.sh
 ```
 
 El script solo necesita un Python con Pillow (el `.venv/` de `lib/` ya lo trae; `PYTHON=/ruta/a/python` sirve para elegir otro intérprete).
-No hay SVGs: todas las fuentes son PNG.
+Todas las fuentes son PNG.
 
 El script reescala los PNG a 320 px por tile de mundo (`scripts/rasterize.py`) y
 después compila y ejecuta `pack_atlas`, que empaqueta `content/images/atlas.png` (4096 px de ancho) con
 su `content/json/assets.manifest.json`. Las hojas de poses del jugador no caben en el atlas sin perder
 detalle, así que se cortan celda a celda y cada hoja recibe su textura,
-`content/images/player-16_<hoja>.png`, con su rejilla descrita en el manifiesto (esquema 2); se usan las
-de dieciséis orientaciones de `assets/player-16/`, no las de ocho.
+`content/images/player-16_<hoja>.png`, con su rejilla descrita en el manifiesto (esquema 2); las hojas son las
+de dieciséis orientaciones de `assets/player-16/`.
 El patrón de sombras de nubes no se empaqueta —el empaquetador recorta el borde transparente de
-cada sprite y un patrón recortado deja de repetir—, así que `content/images/cloud-shadow.png` se commitea horneado tal cual y `build-atlas.sh` solo lo copia. Los assets que ya están migrados a la ruta voxel se rehacen con su generador
-(`../artifacts/vox/clay/vox_models.py`, `../artifacts/vox/clay/grass_clay.py`) y se vuelven a empaquetar; los que
-heredamos del generador SVG anterior (terreno, gradas, tiles de camino, edificios) son sprites
-fijos: cambiarlos es reemplazar el PNG en `assets/` y volver a empaquetar.
+cada sprite y un patrón recortado deja de repetir—, así que `content/images/cloud-shadow.png` se commitea horneado tal cual y `build-atlas.sh` solo lo copia. Los assets voxel se rehacen con su generador
+(`../artifacts/vox/clay/vox_models.py`, `../artifacts/vox/clay/grass_clay.py`, `../artifacts/vox/clay/terrain_clay.py`) y se vuelven a empaquetar; los sprites fijos
+(agua, sombra blanca, patrón de nubes) se cambian reemplazando el PNG en `assets/` y volviendo a empaquetar.
 `build.rs` comprueba al compilar que el atlas y
 el manifiesto existen, y el cliente avisa por consola si falta
 `assets/shadow/white.png`, el cuadrado blanco del que se dibujan las sombras sin

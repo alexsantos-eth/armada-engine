@@ -159,7 +159,7 @@ pub struct MacroquadAudio {
 
 impl MacroquadAudio {
     /// Loads every bundled sound. A file that cannot be loaded logs a warning and its event
-    /// stays silent, like the previous silent adapter.
+    /// stays silent.
     pub async fn load() -> Self {
         Self {
             sounds: load_sounds(&SOUND_FILES).await,

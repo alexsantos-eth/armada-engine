@@ -1,4 +1,4 @@
-//! Fixed-step simulation timing; world systems will be added here.
+//! Fixed-step simulation timing.
 
 pub mod stepper;
 pub use stepper::*;

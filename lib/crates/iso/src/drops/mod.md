@@ -14,30 +14,30 @@ Los items del suelo no viven en los chunks ni en el catálogo de entidades: no s
 
 #### Funciones y métodos
 
-- [`Drops::list`](ground.rs#L81) — Los montones, del más viejo al más nuevo.
+- [`Drops::list`](ground.rs) — Los montones, del más viejo al más nuevo.
   - Firma: `pub fn list(&self) -> &[Drop] {`
-- [`Drops::collect`](ground.rs#L120) — Deja pasar `ticks` y recoge en el inventario los montones al alcance de los pies que ya no esperan, tanto de cada uno como quepa.
+- [`Drops::collect`](ground.rs) — Deja pasar `ticks` y recoge en el inventario los montones al alcance de los pies que ya no esperan, tanto de cada uno como quepa.
   - Firma: `pub fn collect( &mut self, feet: Feet, inventory: &mut Inventory, items: &ItemCatalog, ticks: u32, ) -> Collected {`
-- [`with_drops`](ground.rs#L185) — `systems` con la parte de los montones escrita; las demás partes quedan como estaban.
+- [`with_drops`](ground.rs) — `systems` con la parte de los montones escrita; las demás partes quedan como estaban.
   - Firma: `pub fn with_drops(mut systems: serde_json::Value, drops: &Drops) -> serde_json::Value {`
-- [`saved_drops`](ground.rs#L201) — Los montones que registra el guardado, o `None` si es anterior a la parte o de otra versión.
+- [`saved_drops`](ground.rs) — Los montones que registra el guardado, o `None` si es anterior a la parte o de otra versión.
   - Firma: `pub fn saved_drops(systems: &serde_json::Value, items: &ItemCatalog) -> Option<Drops> {`
 
 #### Constantes
 
   - Declaración: `pub const DROP_SCATTER: f64 = 0.35;`
-- [`PICKUP_REACH`](ground.rs#L15) — Distancia máxima de los pies a un montón para recogerlo.
+- [`PICKUP_REACH`](ground.rs) — Distancia máxima de los pies a un montón para recogerlo.
   - Declaración: `pub const PICKUP_REACH: f64 = 0.55;`
-- [`PICKUP_DELAY_TICKS`](ground.rs#L19) — Ticks que un montón nuevo espera en el suelo antes de poder recogerse: lo justo para verlo caer.
+- [`PICKUP_DELAY_TICKS`](ground.rs) — Ticks que un montón nuevo espera en el suelo antes de poder recogerse: lo justo para verlo caer.
   - Declaración: `pub const PICKUP_DELAY_TICKS: u32 = 10;`
-- [`PICKUP_LEVEL_REACH`](ground.rs#L22) — Bloques máximos entre un montón y los pies para recogerlo.
+- [`PICKUP_LEVEL_REACH`](ground.rs) — Bloques máximos entre un montón y los pies para recogerlo.
   - Declaración: `pub const PICKUP_LEVEL_REACH: f64 = 1.5;`
-- [`DROPS_PART`](ground.rs#L25) / [`DROPS_PART_VERSION`](ground.rs#L27) — Clave y versión de la parte de los montones dentro de `systems`.
+- [`DROPS_PART`](ground.rs) / [`DROPS_PART_VERSION`](ground.rs) — Clave y versión de la parte de los montones dentro de `systems`.
 
 #### Tipos
 
-- [`Drop`](ground.rs#L31) — Un objeto en el suelo o un montón de un guardado anterior: id, item, cantidad, dónde está, en qué bloque, de dónde salió y cuántos ticks le quedan de espera.
-- [`Felled`](ground.rs#L49) — Lo derribado, tal como lo necesita la caída: id de instancia, ancla y bloque.
-- [`StackGain`](ground.rs#L58) — El slot de destino, el ítem y las unidades depositadas durante la recogida de un montón.
-- [`Collected`](ground.rs#L66) — Los totales recogidos por tipo de objeto, los depósitos por slot y si algo al alcance quedó fuera.
-- [`Drops`](ground.rs#L74) — Todos los montones del suelo.
+- [`Drop`](ground.rs) — Un objeto en el suelo o un montón de un guardado anterior: id, item, cantidad, dónde está, en qué bloque, de dónde salió y cuántos ticks le quedan de espera.
+- [`Felled`](ground.rs) — Lo derribado, tal como lo necesita la caída: id de instancia, ancla y bloque.
+- [`StackGain`](ground.rs) — El slot de destino, el ítem y las unidades depositadas durante la recogida de un montón.
+- [`Collected`](ground.rs) — Los totales recogidos por tipo de objeto, los depósitos por slot y si algo al alcance quedó fuera.
+- [`Drops`](ground.rs) — Todos los montones del suelo.

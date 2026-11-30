@@ -15,11 +15,11 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 
 #### Funciones y métodos
 
-- [`project_block`](geometry.rs#L31) — Proyecta block desde coordenadas del mundo al espacio isométrico de pantalla.
+- [`project_block`](geometry.rs) — Proyecta block desde coordenadas del mundo al espacio isométrico de pantalla.
   - Firma: `pub fn project_block(point: GridPoint, elevation: f64, config: ProjectionConfig) -> ProjectedBlock {`
 
-- [`project_grid_point`](geometry.rs#L41) — Proyecta grid point desde coordenadas del mundo al espacio isométrico de pantalla.
+- [`project_grid_point`](geometry.rs) — Proyecta grid point desde coordenadas del mundo al espacio isométrico de pantalla.
   - Firma: `pub fn project_grid_point(point: GridPoint, config: ProjectionConfig) -> ScreenPoint {`
 
-- [`unproject_screen_delta`](geometry.rs#L48) — Invierte la proyección para convertir screen delta al espacio de rejilla.
+- [`unproject_screen_delta`](geometry.rs) — Invierte la proyección para convertir screen delta al espacio de rejilla.
   - Firma: `pub fn unproject_screen_delta(delta: ScreenPoint, config: ProjectionConfig) -> GridPoint {`

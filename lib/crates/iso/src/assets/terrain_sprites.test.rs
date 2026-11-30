@@ -83,7 +83,7 @@ fn every_land_material_has_reflection_artwork_in_the_shipped_atlas() {
 }
 
 fn elevation_step_to_tile_width() -> f64 {
-    crate::assets::SVG_BLOCK_HEIGHT / crate::assets::SVG_TILE_WIDTH
+    crate::assets::TEMPLATE_BLOCK_HEIGHT / crate::assets::TEMPLATE_TILE_WIDTH
 }
 
 #[test]

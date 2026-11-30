@@ -281,6 +281,7 @@ fn a_point_is_shaded_by_a_caster_standing_up_the_light_from_it() {
 }
 
 /// The ground reaches a point with no caster at all, which is what shades a cliff standing in
+/// another cliff's shadow.
 #[test]
 fn a_point_is_shaded_by_the_ground_alone() {
     let light = ShadowProjection {

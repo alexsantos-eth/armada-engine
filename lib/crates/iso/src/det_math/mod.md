@@ -14,14 +14,14 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 
 #### Funciones
 
-- [`sin`](trig.rs#L8) — Seno de `x` radianes, con los mismos bits en cualquier plataforma.
+- [`sin`](trig.rs) — Seno de `x` radianes, con los mismos bits en cualquier plataforma.
   - Firma: `pub fn sin(x: f64) -> f64 {`
 
-- [`cos`](trig.rs#L30) — Coseno de `x` radianes, con los mismos bits en cualquier plataforma.
+- [`cos`](trig.rs) — Coseno de `x` radianes, con los mismos bits en cualquier plataforma.
   - Firma: `pub fn cos(x: f64) -> f64 {`
 
-- [`atan`](trig.rs#L50) — Arcotangente de `x`, en `(-π/2, π/2)`.
+- [`atan`](trig.rs) — Arcotangente de `x`, en `(-π/2, π/2)`.
   - Firma: `pub fn atan(x: f64) -> f64 {`
 
-- [`atan2`](trig.rs#L71) — Ángulo del punto (`x`, `y`) respecto al eje x positivo, en `(-π, π]`.
+- [`atan2`](trig.rs) — Ángulo del punto (`x`, `y`) respecto al eje x positivo, en `(-π, π]`.
   - Firma: `pub fn atan2(y: f64, x: f64) -> f64 {`

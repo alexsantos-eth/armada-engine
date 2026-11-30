@@ -18,6 +18,10 @@ fn remaining(ms: f64, duration: f64) -> f64 {
 }
 
 /// How the voxels of a kind of puff of dust are scattered: how many, how far from the feet they
+/// start and drift outward (in columns), how big (in tiles), how high they start and rise (in
+/// blocks; a negative `rise` sinks), how far a kick pushes them (`kick`, in columns: back from
+/// where the player runs), the two tints their shades are mixed from (`colors`), how long the
+/// puff lasts (`ms`, real milliseconds) and how opaque it starts (`alpha`).
 #[derive(Clone, Copy, Debug)]
 pub struct DustShape {
     pub voxels: usize,
@@ -222,6 +226,9 @@ pub fn get_dust(ms: f64, duration: f64, alpha: f64) -> Option<DustLook> {
 }
 
 /// A voxel of a puff of dust: where it starts, in columns from the feet (`x`, `y`) and in blocks
+/// above them (`lift`), the columns it drifts (`drift_x`, `drift_y`) and blocks it rises (`rise`)
+/// over the puff's life, its size in tiles and its `shade`, a tint between its shape's two
+/// `colors`.
 #[derive(Clone, Copy, Debug)]
 pub struct DustVoxel {
     pub x: f64,
@@ -235,6 +242,7 @@ pub struct DustVoxel {
 }
 
 /// The colour `share` (`0` → `1`) of the way from `from` to `to`, channel by channel, rounded
+/// towards `from`.
 pub fn mix_color(colors: (u32, u32), share: f64) -> u32 {
     let (from, to) = colors;
     let mut color = 0u32;
@@ -248,6 +256,10 @@ pub fn mix_color(colors: (u32, u32), share: f64) -> u32 {
 }
 
 /// A stream of numbers in `[0, 1)` from one seed, so that a puff raised with the same seed
+/// scatters the same way twice.
+///
+/// Two puffs raised one after another look unalike, and a replay of the same frame draws the same
+/// dust.
 #[derive(Clone, Copy, Debug)]
 pub struct DustRandom {
     state: u64,
@@ -273,6 +285,9 @@ impl DustRandom {
 }
 
 /// The voxels of a puff of dust of `shape`, scattered by the stream of `seed`: spread round the
+/// feet at even angles, each turned, sized, lifted and shaded on its own, so no two puffs look
+/// alike. `kick`, a direction on the ground (unit or zero), shifts the puff that way and pushes
+/// it on as it drifts; `origin`, in columns from the feet, is where it rises.
 pub fn get_dust_voxels(
     shape: DustShape,
     seed: u64,
@@ -318,6 +333,8 @@ pub struct DustVoxelState {
 }
 
 /// Where `voxel` is `progress` of the way through its puff's life (`0` → `1`): in columns from
+/// the feet and blocks above them, drifting and rising fast at first and slowing down, and
+/// shrinking as it fades.
 pub fn get_dust_voxel_at(voxel: DustVoxel, progress: f64) -> DustVoxelState {
     let eased = 1.0 - (1.0 - progress) * (1.0 - progress);
     DustVoxelState {
@@ -335,10 +352,15 @@ pub struct DustColumn {
     pub y: i32,
     pub elevation: f64,
     /// Further from the camera than the feet (in their own column) or than the column's centre
+    /// (in any other): drawn before what stands there, else after.
     pub behind: bool,
 }
 
 /// The column a voxel of dust at `point` (on the ground, in columns) is drawn with, for feet at
+/// `feet` and `level` blocks up, `top_at` giving a column's elevation (`None` where there is
+/// none): the column it is over (the feet's own where there is none), at that column's top or,
+/// if the top is higher than the feet (a wall), at the block the feet are level with, so the
+/// blocks above hide the dust that drifts into the wall.
 pub fn get_dust_column(
     point: GridPoint,
     feet: GridPoint,
@@ -368,6 +390,7 @@ pub fn get_dust_column(
 }
 
 /// The three faces of a voxel seen from the camera, as four screen points each, clockwise from
+/// the one furthest from the camera.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct VoxelFaces {
     pub top: [(f64, f64); 4],
@@ -376,6 +399,8 @@ pub struct VoxelFaces {
 }
 
 /// A small voxel standing on the ground, `size` tiles wide, its bottom centred on a point: its
+/// top and its two sides facing the camera, in screen pixels from that point, with the
+/// proportions of a terrain block, so a puff of dust looks like the world's own voxels.
 pub fn voxel_faces(size: f64, tile_width: f64, tile_height: f64, box_height: f64) -> VoxelFaces {
     let w = size * tile_width / 2.0;
     let t = size * tile_height / 2.0;

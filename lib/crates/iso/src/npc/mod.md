@@ -31,96 +31,96 @@ No dibuja nada ni conoce sprites: la vista vive en el cliente (`src/npc`).
 
 #### Funciones y métodos
 
-- [`Npc::new`](wander.rs#L230) — Un personaje nacido en `home`, a `elevation`, con un primer descanso sacado de su propio flujo para que los vecinos no arranquen a la vez.
+- [`Npc::new`](wander.rs) — Un personaje nacido en `home`, a `elevation`, con un primer descanso sacado de su propio flujo para que los vecinos no arranquen a la vez.
 
-- [`Npc::pose`](wander.rs#L263) — Dónde tiene los pies ahora: punto de la rejilla, nivel del suelo o del peldaño que pisa y cuánto está su cuerpo por encima.
+- [`Npc::pose`](wander.rs) — Dónde tiene los pies ahora: punto de la rejilla, nivel del suelo o del peldaño que pisa y cuánto está su cuerpo por encima.
 
-- [`Npc::position`](wander.rs#L310) — Dónde está sobre el suelo, en las coordenadas del jugador.
+- [`Npc::position`](wander.rs) — Dónde está sobre el suelo, en las coordenadas del jugador.
 
-- [`Npc::render_pose`](wander.rs#L319) — Dónde se dibuja a `alpha` del camino entre el tick anterior y este; al pasar un borde el suelo cambia de golpe y los pies no.
+- [`Npc::render_pose`](wander.rs) — Dónde se dibuja a `alpha` del camino entre el tick anterior y este; al pasar un borde el suelo cambia de golpe y los pies no.
 
-- [`Npc::target`](wander.rs#L343) — La casilla a la que va, si hay un paso en curso.
+- [`Npc::target`](wander.rs) — La casilla a la que va, si hay un paso en curso.
 
-- [`Npc::claims`](wander.rs#L351) — Si ocupa `cell`: está en ella, va hacia ella o la está cruzando (la grada de un tramo).
+- [`Npc::claims`](wander.rs) — Si ocupa `cell`: está en ella, va hacia ella o la está cruzando (la grada de un tramo).
 
-- [`Npc::climbing`](wander.rs#L365) — Cuánto lleva del izado sobre un reborde, o `None` si no está en una pared.
+- [`Npc::climbing`](wander.rs) — Cuánto lleva del izado sobre un reborde, o `None` si no está en una pared.
 
-- [`Npc::motion`](wander.rs#L371) — Qué hace este tick: `Idle`, `Walking`, `Climbing` o `Falling`.
+- [`Npc::motion`](wander.rs) — Qué hace este tick: `Idle`, `Walking`, `Climbing` o `Falling`.
 
-- [`NpcStep::span`](wander.rs#L138) — Casillas que cubre el paso: dos por un tramo de gradas, una en los demás.
+- [`NpcStep::span`](wander.rs) — Casillas que cubre el paso: dos por un tramo de gradas, una en los demás.
 
-- [`get_npc_climb`](wander.rs#L171) — Una escalada a `progress` de su paso entero: parte de la casilla avanzada, parte del bloque subida y, mientras está en la pared, cuánto lleva del izado.
+- [`get_npc_climb`](wander.rs) — Una escalada a `progress` de su paso entero: parte de la casilla avanzada, parte del bloque subida y, mientras está en la pared, cuánto lleva del izado.
 
-- [`get_npc_fall`](wander.rs#L192) — Bloques que ha caído un cuerpo `ticks` ticks después de pasar un borde, uno como mucho.
+- [`get_npc_fall`](wander.rs) — Bloques que ha caído un cuerpo `ticks` ticks después de pasar un borde, uno como mucho.
 
-- [`can_npc_stand`](wander.rs#L406) — Si un personaje puede estar en `cell`: suelo seco, que no sea grada, sin nada sólido; con `level`, exactamente a ese nivel.
+- [`can_npc_stand`](wander.rs) — Si un personaje puede estar en `cell`: suelo seco, que no sea grada, sin nada sólido; con `level`, exactamente a ese nivel.
 
-- [`plan_npc_step`](wander.rs#L450) — El paso que `npc` daría hacia `heading` (caminar, gradas, escalar o caer), o `None` si ese lado está cerrado.
+- [`plan_npc_step`](wander.rs) — El paso que `npc` daría hacia `heading` (caminar, gradas, escalar o caer), o `None` si ese lado está cerrado.
 
-- [`step_npc`](wander.rs#L525) — Un tick de `npc`: descansa, arranca un paseo o continúa el paso en curso.
+- [`step_npc`](wander.rs) — Un tick de `npc`: descansa, arranca un paseo o continúa el paso en curso.
 
 #### Constantes
 
-- [`NPC_SPEED`](wander.rs#L16) — Velocidad de paseo, en columnas por segundo de simulación: más lenta que el caminar del jugador.
+- [`NPC_SPEED`](wander.rs) — Velocidad de paseo, en columnas por segundo de simulación: más lenta que el caminar del jugador.
   - Declaración: `pub const NPC_SPEED: f64 = 1.2;`
 
-- [`NPC_STEP`](wander.rs#L18) — Columnas que avanza por tick.
+- [`NPC_STEP`](wander.rs) — Columnas que avanza por tick.
   - Declaración: `pub const NPC_STEP: f64 = NPC_SPEED / TICKS_PER_SECOND as f64;`
 
-- [`NPC_LEASH`](wander.rs#L19) — Columnas que se aleja de su casa, en cada eje.
+- [`NPC_LEASH`](wander.rs) — Columnas que se aleja de su casa, en cada eje.
   - Declaración: `pub const NPC_LEASH: i32 = 6;`
 
-- [`NPC_REST_TICKS`](wander.rs#L21) — El descanso más corto y el más largo entre dos paseos, en ticks.
+- [`NPC_REST_TICKS`](wander.rs) — El descanso más corto y el más largo entre dos paseos, en ticks.
   - Declaración: `pub const NPC_REST_TICKS: (i32, i32) = (40, 160);`
 
-- [`NPC_STROLL_CELLS`](wander.rs#L23) — Las menos y las más casillas que cubre un paseo.
+- [`NPC_STROLL_CELLS`](wander.rs) — Las menos y las más casillas que cubre un paseo.
   - Declaración: `pub const NPC_STROLL_CELLS: (i32, i32) = (1, 4);`
 
-- [`NPC_BLOCKED_REST_TICKS`](wander.rs#L25) — El descanso de quien no tiene salida, antes de volver a intentarlo.
+- [`NPC_BLOCKED_REST_TICKS`](wander.rs) — El descanso de quien no tiene salida, antes de volver a intentarlo.
   - Declaración: `pub const NPC_BLOCKED_REST_TICKS: i32 = 20;`
 
-- [`NPC_CLIMB_APPROACH`](wander.rs#L28) — Parte de la casilla que camina hasta la pared antes de izarse.
+- [`NPC_CLIMB_APPROACH`](wander.rs) — Parte de la casilla que camina hasta la pared antes de izarse.
   - Declaración: `pub const NPC_CLIMB_APPROACH: f64 = 0.3;`
 
-- [`NPC_CLIMB_SETTLE`](wander.rs#L30) — Parte de la casilla que camina hasta el centro después del izado.
+- [`NPC_CLIMB_SETTLE`](wander.rs) — Parte de la casilla que camina hasta el centro después del izado.
   - Declaración: `pub const NPC_CLIMB_SETTLE: f64 = 0.25;`
 
-- [`NPC_DROP_EDGE`](wander.rs#L32) — Parte del paso en la que quien baja de un bloque deja el borde y cae.
+- [`NPC_DROP_EDGE`](wander.rs) — Parte del paso en la que quien baja de un bloque deja el borde y cae.
   - Declaración: `pub const NPC_DROP_EDGE: f64 = 0.6;`
 
 #### Tipos
 
-- [`NpcMotion`](wander.rs#L104) — Lo que hace un personaje, para quien lo dibuja.
+- [`NpcMotion`](wander.rs) — Lo que hace un personaje, para quien lo dibuja.
 
-- [`NpcMove`](wander.rs#L115) — Cómo llega un paso a la casilla siguiente: `Walk`, `Stairs`, `Climb` o `Drop`.
+- [`NpcMove`](wander.rs) — Cómo llega un paso a la casilla siguiente: `Walk`, `Stairs`, `Climb` o `Drop`.
 
-- [`NpcStep`](wander.rs#L128) — Un paso en curso: hacia dónde, de qué tipo y cuántos niveles gana.
+- [`NpcStep`](wander.rs) — Un paso en curso: hacia dónde, de qué tipo y cuántos niveles gana.
 
-- [`NpcPose`](wander.rs#L156) — Dónde están los pies: punto, nivel del suelo bajo ellos y altura del cuerpo sobre él.
+- [`NpcPose`](wander.rs) — Dónde están los pies: punto, nivel del suelo bajo ellos y altura del cuerpo sobre él.
 
-- [`Npc`](wander.rs#L200) — Un personaje: su casa, la casilla que pisa, su nivel, el paso en curso, hacia dónde mira, cuánto le queda de descanso y cuántos pasos lleva asentados (`footfalls`, que el cliente oye como pisadas).
+- [`Npc`](wander.rs) — Un personaje: su casa, la casilla que pisa, su nivel, el paso en curso, hacia dónde mira, cuánto le queda de descanso y cuántos pasos lleva asentados (`footfalls`, que el cliente oye como pisadas).
 
 ### `body.rs`
 
 #### Funciones y métodos
 
-- [`Npc::body`](body.rs#L47) — Su cuerpo este tick: un cuadrado centrado en sus pies, escalado por su aspecto, que lo sigue en cada paso, escalada y caída.
+- [`Npc::body`](body.rs) — Su cuerpo este tick: un cuadrado centrado en sus pies, escalado por su aspecto, que lo sigue en cada paso, escalada y caída.
 
 
-- [`NpcBody::covers`](body.rs#L65) — Si su cuadrado entra en `cell`.
+- [`NpcBody::covers`](body.rs) — Si su cuadrado entra en `cell`.
 
-- [`NpcBody::obstacle`](body.rs#L75) — El cuerpo como algo con lo que choca el jugador.
+- [`NpcBody::obstacle`](body.rs) — El cuerpo como algo con lo que choca el jugador.
 
-- [`Npcs::obstacles_at`](body.rs#L88) — Los cuerpos que entran en `cell`, como obstáculos del jugador.
+- [`Npcs::obstacles_at`](body.rs) — Los cuerpos que entran en `cell`, como obstáculos del jugador.
 
 #### Constantes
 
 
 #### Tipos
 
-- [`NpcBody`](body.rs#L23) — Dónde está el cuerpo de un personaje ahora y cuánto mide.
+- [`NpcBody`](body.rs) — Dónde está el cuerpo de un personaje ahora y cuánto mide.
 
-- [`NpcGround`](body.rs#L99) — Un suelo con los personajes encima: el jugador choca con sus cuerpos donde estén este tick.
+- [`NpcGround`](body.rs) — Un suelo con los personajes encima: el jugador choca con sus cuerpos donde estén este tick.
 
 ### `spawn.rs`
 
@@ -131,55 +131,55 @@ No dibuja nada ni conoce sprites: la vista vive en el cliente (`src/npc`).
 
 #### Constantes
 
-- [`NPC_SPAWN_TRIES`](spawn.rs#L22) — Casillas de un chunk que se prueban como casa.
+- [`NPC_SPAWN_TRIES`](spawn.rs) — Casillas de un chunk que se prueban como casa.
   - Declaración: `pub const NPC_SPAWN_TRIES: i32 = 96;`
 
-- [`NPC_VILLAGERS_PER_CHUNK`](spawn.rs#L24) — Tope de personajes que un chunk da dentro de un poblado.
+- [`NPC_VILLAGERS_PER_CHUNK`](spawn.rs) — Tope de personajes que un chunk da dentro de un poblado.
   - Declaración: `pub const NPC_VILLAGERS_PER_CHUNK: usize = 20;`
 
-- [`NPC_WANDERERS_PER_CHUNK`](spawn.rs#L26) — Tope de personajes que un chunk da fuera de un poblado.
+- [`NPC_WANDERERS_PER_CHUNK`](spawn.rs) — Tope de personajes que un chunk da fuera de un poblado.
   - Declaración: `pub const NPC_WANDERERS_PER_CHUNK: usize = 1;`
 
-- [`NPC_WANDERER_CHANCE`](spawn.rs#L28) — Parte de las casillas salvajes probadas que sí reciben un caminante.
+- [`NPC_WANDERER_CHANCE`](spawn.rs) — Parte de las casillas salvajes probadas que sí reciben un caminante.
   - Declaración: `pub const NPC_WANDERER_CHANCE: f64 = 0.05;`
 
 ### `crowd.rs`
 
 #### Funciones y métodos
 
-- [`Npcs::sync`](crowd.rs#L21) — Ajusta el conjunto a los chunks vivos: se van los de un chunk que salió y `spawn` da los de uno que llegó. Devuelve si cambió alguien.
+- [`Npcs::sync`](crowd.rs) — Ajusta el conjunto a los chunks vivos: se van los de un chunk que salió y `spawn` da los de uno que llegó. Devuelve si cambió alguien.
   - Firma: `pub fn sync( &mut self, live: &[ChunkCoord], mut spawn: impl FnMut(ChunkCoord) -> Vec<Npc>, ) -> bool {`
 
-- [`Npcs::step`](crowd.rs#L51) — Avanza a todos `ticks` ticks, en orden de id; nadie entra en la casilla de `player` ni en la de otro.
+- [`Npcs::step`](crowd.rs) — Avanza a todos `ticks` ticks, en orden de id; nadie entra en la casilla de `player` ni en la de otro.
   - Firma: `pub fn step<G: PlayerGround>(&mut self, ground: &G, player: WorldCoord, ticks: u32) {`
 
-- [`Npcs::iter`](crowd.rs#L69) — Todos, en orden de id.
+- [`Npcs::iter`](crowd.rs) — Todos, en orden de id.
   - Firma: `pub fn iter(&self) -> impl Iterator<Item = &Npc> {`
 
-- [`Npcs::len`](crowd.rs#L74) — Cuántos personajes hay vivos.
+- [`Npcs::len`](crowd.rs) — Cuántos personajes hay vivos.
   - Firma: `pub fn len(&self) -> usize {`
 
-- [`Npcs::is_empty`](crowd.rs#L79) — Si no hay nadie vivo.
+- [`Npcs::is_empty`](crowd.rs) — Si no hay nadie vivo.
   - Firma: `pub fn is_empty(&self) -> bool {`
 
 #### Tipos
 
-- [`Npcs`](crowd.rs#L12) — Los personajes de los chunks vivos, en orden de id. No se guardan.
+- [`Npcs`](crowd.rs) — Los personajes de los chunks vivos, en orden de id. No se guardan.
 
 ### `look.rs`
 
 #### Funciones y métodos
 
-- [`npc_look`](look.rs#L32) — El aspecto del personaje `id`: siempre el mismo para el mismo personaje.
+- [`npc_look`](look.rs) — El aspecto del personaje `id`: siempre el mismo para el mismo personaje.
   - Firma: `pub fn npc_look(id: u64) -> NpcLook {`
 
 #### Constantes
 
-- [`NPC_TINTS`](look.rs#L9) — Los tintes por los que se multiplica el dibujo, como `0xRRGGBB`: el mono tal cual y siete pelajes que lo oscurecen o lo entibian.
+- [`NPC_TINTS`](look.rs) — Los tintes por los que se multiplica el dibujo, como `0xRRGGBB`: el mono tal cual y siete pelajes que lo oscurecen o lo entibian.
 
-- [`NPC_SCALE_RANGE`](look.rs#L13) — Lo más pequeño y lo más grande que se dibuja un personaje, como parte del tamaño del jugador.
+- [`NPC_SCALE_RANGE`](look.rs) — Lo más pequeño y lo más grande que se dibuja un personaje, como parte del tamaño del jugador.
   - Declaración: `pub const NPC_SCALE_RANGE: (f64, f64) = (0.8, 1.15);`
 
 #### Tipos
 
-- [`NpcLook`](look.rs#L23) — Cómo se ve un personaje: su tinte y su tamaño.
+- [`NpcLook`](look.rs) — Cómo se ve un personaje: su tinte y su tamaño.

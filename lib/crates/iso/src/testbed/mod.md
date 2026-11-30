@@ -31,104 +31,104 @@ Tres decisiones que no son obvias:
 
 #### Reexportaciones
 
-- [`apply_edit`](mod.rs#L12) — Las ediciones de la escena sobre el mundo.
+- [`apply_edit`](mod.rs) — Las ediciones de la escena sobre el mundo.
   - Firma: `pub use apply::apply_edit;`
-- [`Report`, `ReportEntity`, `ReportPlayer`, `entities_in`, `player_of`, `refusal_note`](mod.rs#L13) — Con qué responde una corrida.
+- [`Report`, `ReportEntity`, `ReportPlayer`, `entities_in`, `player_of`, `refusal_note`](mod.rs) — Con qué responde una corrida.
   - Firma: `pub use report::{Report, ReportEntity, ReportPlayer, entities_in, player_of, refusal_note};`
-- [`Scene`, `SceneEdit`, `ScenePhase`, `SceneStep`, `SceneWorld`, …](mod.rs#L14) — El esquema de `scene.json`.
+- [`Scene`, `SceneEdit`, `ScenePhase`, `SceneStep`, `SceneWorld`, …](mod.rs) — El esquema de `scene.json`.
   - Firma: `pub use scene::{Scene, SceneEdit, ScenePhase, SceneStep, SceneWorld, is_shot_name, parse_scene};`
-- [`Script`, `ScriptFrame`](mod.rs#L15) — La máquina que decide qué hace cada fotograma.
+- [`Script`, `ScriptFrame`](mod.rs) — La máquina que decide qué hace cada fotograma.
   - Firma: `pub use script::{Script, ScriptFrame};`
 
 ### `scene.rs`
 
 #### Tipos
 
-- [`SceneWorld`](scene.rs#L15) — Lo que abre una corrida: `procedural` (el mundo transmitido) o `blank` (un chunk plano de hierba, como el editor).
+- [`SceneWorld`](scene.rs) — Lo que abre una corrida: `procedural` (el mundo transmitido) o `blank` (un chunk plano de hierba, como el editor).
   - Declaración: `pub enum SceneWorld { Procedural, Blank }`
-- [`ScenePhase`](scene.rs#L26) — Una fase del día a la que una escena fija la luz.
+- [`ScenePhase`](scene.rs) — Una fase del día a la que una escena fija la luz.
   - Declaración: `pub enum ScenePhase { Dawn, Day, Sunset, Night }`
-- [`SceneEdit`](scene.rs#L53) — Un cambio al mundo, en los términos de las siete herramientas del editor.
+- [`SceneEdit`](scene.rs) — Un cambio al mundo, en los términos de las siete herramientas del editor.
   - Declaración: `pub enum SceneEdit { Raise, Lower, Surface, Tint, Top, Place, Erase }`
-- [`SceneStep`](scene.rs#L144) — Un paso de la corrida.
+- [`SceneStep`](scene.rs) — Un paso de la corrida.
   - Declaración: `pub enum SceneStep { Walk, Jump, Jetpack, Gather, Wait, Settle, Teleport, Phase, Edit, Trade, Pack, Shot }`
 - [`ScenePack`](scene.rs) — Lo que el jugador hace con el panel de la mochila: `Open`, `Items`, `Tools`, `Close`.
-- [`SceneTrade`](scene.rs#L116) — Lo que el jugador hace en una tienda: `Open`, `Sell`, `Buy`, `Up`, `Down`, `Confirm`, `Close`.
-- [`SceneCarry`](scene.rs#L136) — Unidades de un item con que empieza el jugador.
-- [`Scene`](scene.rs#L208) — Una corrida completa, tal como la describe `scene.json`.
+- [`SceneTrade`](scene.rs) — Lo que el jugador hace en una tienda: `Open`, `Sell`, `Buy`, `Up`, `Down`, `Confirm`, `Close`.
+- [`SceneCarry`](scene.rs) — Unidades de un item con que empieza el jugador.
+- [`Scene`](scene.rs) — Una corrida completa, tal como la describe `scene.json`.
   - Declaración: `pub struct Scene { world, seed, centre, window, zoom, phase, player, carry, wallet, touch, edits, steps, out, max_frames }` (`carry`: items con que empieza el jugador; `wallet`: sus monedas)
 
 #### Funciones y métodos
 
-- [`bake`](scene.rs#L35) — La fase de horneado que nombra una fase de la escena.
+- [`bake`](scene.rs) — La fase de horneado que nombra una fase de la escena.
   - Firma: `pub const fn bake(self) -> BakePhase {`
-- [`at`](scene.rs#L92) — La celda sobre la que trabaja una edición.
+- [`at`](scene.rs) — La celda sobre la que trabaja una edición.
   - Firma: `pub const fn at(&self) -> [i32; 2] {`
-- [`times`](scene.rs#L105) — Cuántos trazos da una edición.
+- [`times`](scene.rs) — Cuántos trazos da una edición.
   - Firma: `pub const fn times(&self) -> u32 {`
-- [`ends_the_frame`](scene.rs#L178) — Si el paso termina el fotograma en el que se toma.
+- [`ends_the_frame`](scene.rs) — Si el paso termina el fotograma en el que se toma.
   - Firma: `pub const fn ends_the_frame(&self) -> bool {`
-- [`default_steps`](scene.rs#L251) — Los pasos de una escena sin pasos: esperar la luz y tomar una captura.
+- [`default_steps`](scene.rs) — Los pasos de una escena sin pasos: esperar la luz y tomar una captura.
   - Firma: `pub fn default_steps() -> Vec<SceneStep> {`
-- [`is_shot_name`](scene.rs#L257) — Si un nombre de captura es un nombre de archivo llano acabado en `.png`, sin carpeta propia.
+- [`is_shot_name`](scene.rs) — Si un nombre de captura es un nombre de archivo llano acabado en `.png`, sin carpeta propia.
   - Firma: `pub fn is_shot_name(name: &str) -> bool {`
-- [`parse_scene`](scene.rs#L268) — Lee una escena y dice qué tiene mal en vez de reventar; rechaza campos desconocidos y nombres de captura que se salgan de la carpeta de salida.
+- [`parse_scene`](scene.rs) — Lee una escena y dice qué tiene mal en vez de reventar; rechaza campos desconocidos y nombres de captura que se salgan de la carpeta de salida.
   - Firma: `pub fn parse_scene(json: &str) -> Result<Scene, String> {`
 
 #### Constantes
 
-- [`DEFAULT_MAX_FRAMES`](scene.rs#L198) — Presupuesto de fotogramas por defecto: 600, treinta segundos al paso fijo.
+- [`DEFAULT_MAX_FRAMES`](scene.rs) — Presupuesto de fotogramas por defecto: 600, treinta segundos al paso fijo.
   - Declaración: `pub const DEFAULT_MAX_FRAMES: u32 = 600;`
 
 ### `script.rs`
 
 #### Tipos
 
-- [`ScriptFrame`](script.rs#L13) — Lo que hace un fotograma guionizado: la entrada del jugador, la fase, el teletransporte, las ediciones, las capturas y si la corrida terminó.
+- [`ScriptFrame`](script.rs) — Lo que hace un fotograma guionizado: la entrada del jugador, la fase, el teletransporte, las ediciones, las capturas y si la corrida terminó.
   - Declaración: `pub struct ScriptFrame { input, phase, teleport, edits, shots, done, note }`
-- [`Script`](script.rs#L46) — Los pasos de una corrida y por dónde va.
+- [`Script`](script.rs) — Los pasos de una corrida y por dónde va.
   - Declaración: `pub struct Script { steps, at, left, frames, max_frames }`
 
 #### Funciones y métodos
 
-- [`new`](script.rs#L59) — Una corrida de `steps` que se rinde a los `max_frames`.
+- [`new`](script.rs) — Una corrida de `steps` que se rinde a los `max_frames`.
   - Firma: `pub fn new(steps: Vec<SceneStep>, max_frames: u32) -> Self {`
-- [`frames`](script.rs#L71) — Cuántos fotogramas lleva la corrida.
+- [`frames`](script.rs) — Cuántos fotogramas lleva la corrida.
   - Firma: `pub const fn frames(&self) -> u32 {`
-- [`step`](script.rs#L76) — En qué paso va, contando desde cero.
+- [`step`](script.rs) — En qué paso va, contando desde cero.
   - Firma: `pub const fn step(&self) -> usize {`
-- [`steps`](script.rs#L81) — Cuántos pasos tiene la corrida.
+- [`steps`](script.rs) — Cuántos pasos tiene la corrida.
   - Firma: `pub const fn steps(&self) -> usize {`
-- [`frame`](script.rs#L85) — El fotograma que toca ahora; `lit` dice si lo que hay en pantalla ya está generado y con la luz horneada.
+- [`frame`](script.rs) — El fotograma que toca ahora; `lit` dice si lo que hay en pantalla ya está generado y con la luz horneada.
   - Firma: `pub fn frame(&mut self, lit: bool) -> ScriptFrame {`
 
 ### `apply.rs`
 
 #### Funciones y métodos
 
-- [`blueprint_index`](apply.rs#L14) — Dónde está un blueprint en el catálogo, por el nombre con el que lo llama la escena, girado un cuarto de vuelta si lo pide.
+- [`blueprint_index`](apply.rs) — Dónde está un blueprint en el catálogo, por el nombre con el que lo llama la escena, girado un cuarto de vuelta si lo pide.
   - Firma: `pub fn blueprint_index(catalog: &EntityCatalog, id: &str, turned: bool) -> Result<usize, String> {`
-- [`brush_for`](apply.rs#L30) — El pincel que da una edición.
+- [`brush_for`](apply.rs) — El pincel que da una edición.
   - Firma: `pub fn brush_for(catalog: &EntityCatalog, edit: &SceneEdit) -> Result<MakerBrush, String> {`
-- [`apply_edit`](apply.rs#L77) — Aplica una edición tantas veces como pida y responde con el trazo más revelador; `Nothing` es que la celda la rechazó o ya estaba así, y un `Err` es que la escena está mal escrita.
+- [`apply_edit`](apply.rs) — Aplica una edición tantas veces como pida y responde con el trazo más revelador; `Nothing` es que la celda la rechazó o ya estaba así, y un `Err` es que la escena está mal escrita.
   - Firma: `pub fn apply_edit(manager: &mut ChunkManager, dressing: &mut Dressing, edit: &SceneEdit) -> Result<MakerStroke, String> {`
 
 ### `report.rs`
 
 #### Tipos
 
-- [`ReportPlayer`](report.rs#L15) — Dónde acabó el jugador, y en qué celda.
+- [`ReportPlayer`](report.rs) — Dónde acabó el jugador, y en qué celda.
   - Declaración: `pub struct ReportPlayer { x, y, elevation, cell }`
-- [`ReportEntity`](report.rs#L25) — Una entidad en pie al acabar la corrida.
+- [`ReportEntity`](report.rs) — Una entidad en pie al acabar la corrida.
   - Declaración: `pub struct ReportEntity { blueprint, cell, elevation }`
-- [`Report`](report.rs#L36) — Todo aquello con lo que responde una corrida.
+- [`Report`](report.rs) — Todo aquello con lo que responde una corrida.
   - Declaración: `pub struct Report { frames, steps_taken, steps, shots, phase, player, entities, notes }`
 
 #### Funciones y métodos
 
-- [`refusal_note`](report.rs#L62) — Lo que dice el informe de una edición que no cambió nada, con el estado de la celda (superficie, elevación y qué hay en pie) para poder corregir la escena sin abrir el juego.
+- [`refusal_note`](report.rs) — Lo que dice el informe de una edición que no cambió nada, con el estado de la celda (superficie, elevación y qué hay en pie) para poder corregir la escena sin abrir el juego.
   - Firma: `pub fn refusal_note(at: [i32; 2], column: Option<TerrainColumn>, standing: Option<&str>) -> String {`
-- [`player_of`](report.rs#L79) — La línea del jugador del informe.
+- [`player_of`](report.rs) — La línea del jugador del informe.
   - Firma: `pub fn player_of(x: f64, y: f64, elevation: f64) -> ReportPlayer {`
-- [`entities_in`](report.rs#L89) — Lo que hay en pie en unos chunks, ordenado por celda para que dos corridas de la misma escena respondan igual.
+- [`entities_in`](report.rs) — Lo que hay en pie en unos chunks, ordenado por celda para que dos corridas de la misma escena respondan igual.
   - Firma: `pub fn entities_in(manager: &ChunkManager, chunks: &[ChunkCoord]) -> Vec<ReportEntity> {`

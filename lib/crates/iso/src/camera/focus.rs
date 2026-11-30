@@ -5,12 +5,37 @@ use crate::player::{PLAYER_CLIMB_MS, PlayerMotionType, PlayerRenderPosition, get
 use crate::projection::{GridPoint, ProjectionConfig};
 
 /// Real milliseconds the camera takes to rise one block onto a higher top the player did not climb
+/// (a jump onto it): as long as a climb of one block, on the same curve.
 pub const CAMERA_RISE_MS_PER_BLOCK: f64 = PLAYER_CLIMB_MS;
 
 /// How long the level a camera shows takes to settle on the level it aims at, in real
+/// milliseconds: the time constant of a critically damped spring, so the motion has no corner at
+/// either end and none at a frame rate either. Zero is no spring at all, the level itself.
+///
+/// It only ever trades one roughness for the other. The level a camera aims at is as abrupt as the
+/// player's own feet, which accelerate under gravity and stop dead the frame it lands: the camera's
+/// vertical speed then changes by 180 px a second in one frame stepping up a block and 437 stepping
+/// down one, which reads as the view arriving with a knock. Smoothing takes that out, but the player
+/// is drawn against the level, so whatever the smoothing is behind by is the player moving on screen
+/// instead. The peak of each, measured over a step down, by the shape of the smoothing:
+///
+/// | smoothing            | player | sharpest knock |
+/// |----------------------|--------|----------------|
+/// | none                 | 0 px   | 437 px/s       |
+/// | 30 ms half-life      | 27 px  | 169 px/s       |
+/// | 45 ms half-life      | 40 px  | 124 px/s       |
+/// | 50 ms spring         | 33 px  | 140 px/s       |
+/// | 65 ms spring         | 43 px  | 116 px/s       |
+/// | 100 ms spring        | 62 px  |  73 px/s       |
+///
+/// A spring beats a half-life chase at every drift, because a chase answers a change at full speed
+/// and so puts a corner at the start of every move — which is what a short move is mostly made of.
+/// 65 ms is slow enough and holds the player's drift to a fifth of a block over it. A clamp on that
+/// drift is not the answer: clamping is itself a corner, and it took the knock back up to 430 px/s.
 pub const CAMERA_LEVEL_SMOOTH_MS: f64 = 65.0;
 
 /// Blocks under which the level a camera shows settles on the level it aims at, once it is barely
+/// moving: a fiftieth of an elevation step, well under a pixel at any zoom this view uses.
 const LEVEL_SNAP: f64 = 0.002;
 
 /// Blocks a second under which the spring counts as stopped, for the settle above.
@@ -52,21 +77,27 @@ impl CameraFocus {
     }
 
     /// The level it shows now, in blocks above elevation zero: what the last
+    /// [`advance`](Self::advance) returned.
     pub fn level(&self) -> f64 {
         self.shown
     }
 
     /// The level it is heading for, before any chase: the top under the player, its feet while they
+    /// are lower, or part way up a rise onto a higher top.
     pub fn aim_level(&self) -> f64 {
         self.eased
     }
 
     /// Whether it is still rising onto a higher top, so the camera has somewhere to go even on a
+    /// frame where the player itself did not move.
     pub fn rising(&self) -> bool {
         self.rise.is_some()
     }
 
     /// The level to show for the player at `at`, `elapsed_ms` real milliseconds after the last
+    /// frame, in blocks above elevation zero: the top it stands on, its feet while they are lower,
+    /// or part way up a rise onto a higher top, which this call advances, smoothed over
+    /// `smooth_ms` ([`CAMERA_LEVEL_SMOOTH_MS`]; zero, or no frame time, shows the level itself).
     pub fn advance(
         &mut self,
         at: &PlayerRenderPosition,
@@ -135,7 +166,8 @@ impl CameraFocus {
         self.shown
     }
 
-    /// [`Self::advance`] as the ground point the camera centres on: the
+    /// [`Self::advance`] as the ground point the camera centres on: the point on the ground at
+    /// the shown level that lands where the player's feet are on screen.
     pub fn ground(
         &mut self,
         at: &PlayerRenderPosition,

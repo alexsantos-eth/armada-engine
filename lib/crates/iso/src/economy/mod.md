@@ -31,39 +31,39 @@ El dominio no dibuja nada ni conoce teclas: la tienda vive en el cliente (`src/s
 
 ### `catalog.rs`
 
-- [`parse_economy`](catalog.rs#L116) — Parsea y valida la economía contra los items y las entidades que nombra.
+- [`parse_economy`](catalog.rs) — Parsea y valida la economía contra los items y las entidades que nombra.
   - Firma: `pub fn parse_economy( json: &str, items: &ItemCatalog, entities: &EntityCatalog, ) -> Result<EconomyCatalog, EconomyError> {`
-- [`EconomyCatalog`](catalog.rs#L79) — El contenido validado: `currency`, `is_merchant`, `base_price`, `goods` y `catalog_size`.
-- [`EconomyError`](catalog.rs#L42) — Todo lo que el contenido puede declarar mal.
-- [`Good`](catalog.rs#L17) — Una herramienta a la venta y su precio base.
-- [`Market::open`](catalog.rs#L216) — El mercado de la semilla en un día: porcentaje del planeta y estante.
+- [`EconomyCatalog`](catalog.rs) — El contenido validado: `currency`, `is_merchant`, `base_price`, `goods` y `catalog_size`.
+- [`EconomyError`](catalog.rs) — Todo lo que el contenido puede declarar mal.
+- [`Good`](catalog.rs) — Una herramienta a la venta y su precio base.
+- [`Market::open`](catalog.rs) — El mercado de la semilla en un día: porcentaje del planeta y estante.
   - Firma: `pub fn open(economy: &EconomyCatalog, seed: u64, day: u64) -> Self {`
-- [`Market::sell_price`](catalog.rs#L260) — Las monedas que da una unidad de un item, si las aldeas lo compran.
+- [`Market::sell_price`](catalog.rs) — Las monedas que da una unidad de un item, si las aldeas lo compran.
   - Firma: `pub fn sell_price(&self, economy: &EconomyCatalog, item: &str) -> Option<u32> {`
-- [`Market::offers`](catalog.rs#L250), [`Market::offer`](catalog.rs#L255), [`Market::percent`](catalog.rs#L240), [`Market::day`](catalog.rs#L245) — El estante (barato primero), una oferta por herramienta, el porcentaje del planeta y el día.
-- [`Offer`](catalog.rs#L194), [`Market`](catalog.rs#L202) — Una herramienta del estante con su precio y el mercado.
-- [`ECONOMY_SCHEMA_VERSION`](catalog.rs#L10), [`MAX_PLANET_SPREAD`](catalog.rs#L13) — La versión del esquema y la mayor variación de precios entre planetas (90 %).
+- [`Market::offers`](catalog.rs), [`Market::offer`](catalog.rs), [`Market::percent`](catalog.rs), [`Market::day`](catalog.rs) — El estante (barato primero), una oferta por herramienta, el porcentaje del planeta y el día.
+- [`Offer`](catalog.rs), [`Market`](catalog.rs) — Una herramienta del estante con su precio y el mercado.
+- [`ECONOMY_SCHEMA_VERSION`](catalog.rs), [`MAX_PLANET_SPREAD`](catalog.rs) — La versión del esquema y la mayor variación de precios entre planetas (90 %).
 
 ### `trade.rs`
 
-- [`Wallet`](trade.rs#L9) — Las monedas del jugador: `with`, `coins`, `earn` (satura) y `spend` (solo si alcanza).
-- [`sell_item`](trade.rs#L56) — Vende hasta `amount` unidades de un item y devuelve las monedas ganadas.
+- [`Wallet`](trade.rs) — Las monedas del jugador: `with`, `coins`, `earn` (satura) y `spend` (solo si alcanza).
+- [`sell_item`](trade.rs) — Vende hasta `amount` unidades de un item y devuelve las monedas ganadas.
   - Firma: `pub fn sell_item( inventory: &mut Inventory, wallet: &mut Wallet, market: &Market, economy: &EconomyCatalog, item: &str, amount: u32, ) -> Result<u64, TradeError> {`
-- [`buy_tool`](trade.rs#L77) — Compra una herramienta del estante y devuelve su precio.
+- [`buy_tool`](trade.rs) — Compra una herramienta del estante y devuelve su precio.
   - Firma: `pub fn buy_tool( toolbelt: &mut Toolbelt, wallet: &mut Wallet, market: &Market, items: &ItemCatalog, tool: &str, ) -> Result<u32, TradeError> {`
-- [`TradeError`](trade.rs#L43) — Por qué no hubo trato: `NothingToSell`, `NotOffered`, `TooPoor`.
+- [`TradeError`](trade.rs) — Por qué no hubo trato: `NothingToSell`, `NotOffered`, `TooPoor`.
 
 ### `merchant.rs`
 
-- [`pick_merchant`](merchant.rs#L27) — El comerciante más cercano a los pies dentro del alcance.
+- [`pick_merchant`](merchant.rs) — El comerciante más cercano a los pies dentro del alcance.
   - Firma: `pub fn pick_merchant<'a>( feet: Feet, entities: impl IntoIterator<Item = &'a Entity>, economy: &EconomyCatalog, ) -> Option<Merchant> {`
-- [`Merchant`](merchant.rs#L16) — Un comerciante al alcance: id, ancla, blueprint y distancia.
-- [`TRADE_REACH`](merchant.rs#L9), [`TRADE_LEVEL_REACH`](merchant.rs#L12) — 3 columnas y 2 bloques.
+- [`Merchant`](merchant.rs) — Un comerciante al alcance: id, ancla, blueprint y distancia.
+- [`TRADE_REACH`](merchant.rs), [`TRADE_LEVEL_REACH`](merchant.rs) — 3 columnas y 2 bloques.
 
 ### `part.rs`
 
-- [`with_wallet`](part.rs#L17) — `systems` con la parte de la cartera escrita; las demás quedan como estaban.
+- [`with_wallet`](part.rs) — `systems` con la parte de la cartera escrita; las demás quedan como estaban.
   - Firma: `pub fn with_wallet(mut systems: serde_json::Value, wallet: &Wallet) -> serde_json::Value {`
-- [`saved_wallet`](part.rs#L32) — La cartera que registra el guardado, o `None` si es anterior a la parte o de otra versión.
+- [`saved_wallet`](part.rs) — La cartera que registra el guardado, o `None` si es anterior a la parte o de otra versión.
   - Firma: `pub fn saved_wallet(systems: &serde_json::Value) -> Option<Wallet> {`
-- [`ECONOMY_PART`](part.rs#L6), [`ECONOMY_PART_VERSION`](part.rs#L8) — La clave de la parte y su versión.
+- [`ECONOMY_PART`](part.rs), [`ECONOMY_PART_VERSION`](part.rs) — La clave de la parte y su versión.

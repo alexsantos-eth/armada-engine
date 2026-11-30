@@ -14,37 +14,37 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 
 #### Reexportaciones
 
-- [`run`](frame_loop.rs#L67) — El bucle principal: corre el juego hasta que el jugador pide salir.
+- [`run`](frame_loop.rs) — El bucle principal: corre el juego hasta que el jugador pide salir.
   - Firma: `pub(crate) use frame_loop::run;`
 
 ### `frame_loop.rs`
 
 #### Funciones y métodos
 
-- [`run`](frame_loop.rs#L67) — El bucle: mide el frame, deja actualizar el mundo o salir, limpia el fondo, ensambla la escena, dibuja ordenada, pinta nubes, (si la ruta lo permite) el overlay, los controles táctiles y alimenta el `PerfLog`.
+- [`run`](frame_loop.rs) — El bucle: mide el frame, deja actualizar el mundo o salir, limpia el fondo, ensambla la escena, dibuja ordenada, pinta nubes, (si la ruta lo permite) el overlay, los controles táctiles y alimenta el `PerfLog`.
   - Firma: `pub(crate) async fn run(mut game: Game) {`
 
 ### `clock.rs`
 
 #### Constantes
 
-- [`DEFAULT_FRAME_MS`](clock.rs#L16) — Lo que dura un fotograma a sesenta: lo que el reloj reporta cuando la medición que recibe no es una duración.
+- [`DEFAULT_FRAME_MS`](clock.rs) — Lo que dura un fotograma a sesenta: lo que el reloj reporta cuando la medición que recibe no es una duración.
   - Firma: `pub(crate) const DEFAULT_FRAME_MS: f64 = 1000.0 / 60.0;`
-- [`MAX_FRAME_MS`](clock.rs#L18) — El fotograma más largo que el reloj reporta; más allá la página no estaba corriendo.
+- [`MAX_FRAME_MS`](clock.rs) — El fotograma más largo que el reloj reporta; más allá la página no estaba corriendo.
   - Firma: `pub(crate) const MAX_FRAME_MS: f64 = 250.0;`
 
 #### Funciones y métodos
 
-- [`frame_timestamp_seconds`](clock.rs#L37) — El instante que el navegador dio a esta actualización de render, en segundos, cuando la plataforma tiene uno; en nativo, `None`. Único `unsafe` del dominio: el import `iso_frame_timestamp` de la página (declarado en `web/adapter.js`).
+- [`frame_timestamp_seconds`](clock.rs) — El instante que el navegador dio a esta actualización de render, en segundos, cuando la plataforma tiene uno; en nativo, `None`. Único `unsafe` del dominio: el import `iso_frame_timestamp` de la página (declarado en `web/adapter.js`).
   - Firma: `pub(crate) fn frame_timestamp_seconds() -> Option<f64> {`
-- [`FrameClock::new`](clock.rs#L86) — Un reloj que todavía no ha visto ningún fotograma.
+- [`FrameClock::new`](clock.rs) — Un reloj que todavía no ha visto ningún fotograma.
   - Firma: `pub(crate) fn new() -> Self {`
-- [`FrameClock::tick`](clock.rs#L99) — Cuánto cuenta que duró este fotograma, en milisegundos: parte del timestamp del navegador cuando lo hay y de la medición de la ventana cuando no, y le aplica el marcado de paso.
+- [`FrameClock::tick`](clock.rs) — Cuánto cuenta que duró este fotograma, en milisegundos: parte del timestamp del navegador cuando lo hay y de la medición de la ventana cuando no, y le aplica el marcado de paso.
   - Firma: `pub(crate) fn tick(&mut self, timestamp_seconds: Option<f64>, fallback_ms: f64) -> f64 {`
 
 #### Tipos
 
-- [`FrameClock`](clock.rs#L76) — El reloj del fotograma: el instante anterior, la ventana de mediciones de la que sale la cadencia y el tiempo que un fotograma aplazado todavía debe.
+- [`FrameClock`](clock.rs) — El reloj del fotograma: el instante anterior, la ventana de mediciones de la que sale la cadencia y el tiempo que un fotograma aplazado todavía debe.
   - Firma: `pub(crate) struct FrameClock { last_seconds: Option<f64>, history: [f64; HISTORY_LEN], samples: usize, cursor: usize, debt_ms: f64 }`
 
 ## Detalles de implementación
@@ -53,36 +53,36 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 
 #### Constantes y funciones internas
 
-- [`HISTORY_LEN`](clock.rs#L20) — De cuántas mediciones es mediana la cadencia (11).
-- [`SNAP_TOLERANCE`](clock.rs#L22) — Cuánto puede alejarse una medición de un múltiplo entero de la cadencia y aun así redondearse a él (0,2 cadencias).
-- [`MAX_SNAP_MULTIPLE`](clock.rs#L24) — El múltiplo de cadencia más grande al que se redondea (4).
-- [`CATCH_UP_SHARE`](clock.rs#L26) — La fracción de cadencia que un fotograma puede durar de más o de menos mientras se devuelve el tiempo de un fotograma aplazado (0,25).
-- [`MAX_DEBT_MULTIPLE`](clock.rs#L28) — Cuánto tiempo, en cadencias, llega a deber el reloj antes de dar el resto por perdido (2).
-- [`sanitised_ms`](clock.rs#L50) — Una medición como duración: lo que no lo es pasa a `DEFAULT_FRAME_MS`, y lo que pasa de un cuarto de segundo se recorta a `MAX_FRAME_MS`.
+- [`HISTORY_LEN`](clock.rs) — De cuántas mediciones es mediana la cadencia (11).
+- [`SNAP_TOLERANCE`](clock.rs) — Cuánto puede alejarse una medición de un múltiplo entero de la cadencia y aun así redondearse a él (0,2 cadencias).
+- [`MAX_SNAP_MULTIPLE`](clock.rs) — El múltiplo de cadencia más grande al que se redondea (4).
+- [`CATCH_UP_SHARE`](clock.rs) — La fracción de cadencia que un fotograma puede durar de más o de menos mientras se devuelve el tiempo de un fotograma aplazado (0,25).
+- [`MAX_DEBT_MULTIPLE`](clock.rs) — Cuánto tiempo, en cadencias, llega a deber el reloj antes de dar el resto por perdido (2).
+- [`sanitised_ms`](clock.rs) — Una medición como duración: lo que no lo es pasa a `DEFAULT_FRAME_MS`, y lo que pasa de un cuarto de segundo se recorta a `MAX_FRAME_MS`.
   - Firma: `fn sanitised_ms(value: f64) -> f64 {`
-- [`snap_to_cadence`](clock.rs#L58) — La medición redondeada al múltiplo entero de cadencia más cercano, cuando está lo bastante cerca de uno.
+- [`snap_to_cadence`](clock.rs) — La medición redondeada al múltiplo entero de cadencia más cercano, cuando está lo bastante cerca de uno.
   - Firma: `fn snap_to_cadence(raw_ms: f64, cadence_ms: f64) -> f64 {`
-- [`FrameClock::measure_ms`](clock.rs#L110) — El hueco entre esta actualización de render y la anterior, con la medición de la ventana como respaldo.
+- [`FrameClock::measure_ms`](clock.rs) — El hueco entre esta actualización de render y la anterior, con la medición de la ventana como respaldo.
   - Firma: `fn measure_ms(&mut self, timestamp_seconds: Option<f64>, fallback_ms: f64) -> f64 {`
-- [`FrameClock::record`](clock.rs#L125) — Guarda la medición en la ventana rodante de la que sale la cadencia.
+- [`FrameClock::record`](clock.rs) — Guarda la medición en la ventana rodante de la que sale la cadencia.
   - Firma: `fn record(&mut self, raw_ms: f64) {`
-- [`FrameClock::cadence_ms`](clock.rs#L133) — La cadencia que el navegador entrega de verdad, una vez llena la ventana: la mediana de sus mediciones, para que un fotograma aplazado no la mueva.
+- [`FrameClock::cadence_ms`](clock.rs) — La cadencia que el navegador entrega de verdad, una vez llena la ventana: la mediana de sus mediciones, para que un fotograma aplazado no la mueva.
   - Firma: `fn cadence_ms(&self) -> Option<f64> {`
-- [`FrameClock::paced_ms`](clock.rs#L145) — La medición tal como la ve la simulación: un fotograma que duró de más entrega como mucho un cuarto de cadencia extra y queda a deber el resto; los siguientes lo devuelven a un cuarto de cadencia por fotograma.
+- [`FrameClock::paced_ms`](clock.rs) — La medición tal como la ve la simulación: un fotograma que duró de más entrega como mucho un cuarto de cadencia extra y queda a deber el resto; los siguientes lo devuelven a un cuarto de cadencia por fotograma.
   - Firma: `fn paced_ms(&mut self, raw_ms: f64, cadence_ms: f64) -> f64 {`
 
 ### `frame_loop.rs`
 
 #### Tipos y funciones internas
 
-- [`FrameMarks`](frame_loop.rs#L35) — Los instantes que el bucle toma en un frame (arranque, fin de simulación, fin de recogida, fin de dibujo), en segundos de macroquad.
+- [`FrameMarks`](frame_loop.rs) — Los instantes que el bucle toma en un frame (arranque, fin de simulación, fin de recogida, fin de dibujo), en segundos de macroquad.
   - Firma: `struct FrameMarks { frame_start: f64, after_simulation: f64, after_collect: f64, after_draw: f64 }`
-- [`frame_sample`](frame_loop.rs#L44) — La muestra del frame para el perf log: cada sección cuesta el hueco entre dos marcas, en milisegundos; lleva aparte los milisegundos de lifecycle de chunks (`stream_ms`) y de horneado de sombras (`bake_ms`) que `FrameView` midió.
+- [`frame_sample`](frame_loop.rs) — La muestra del frame para el perf log: cada sección cuesta el hueco entre dos marcas, en milisegundos; lleva aparte los milisegundos de lifecycle de chunks (`stream_ms`) y de horneado de sombras (`bake_ms`) que `FrameView` midió.
   - Firma: `fn frame_sample( frame_ms: f64, marks: FrameMarks, stream_ms: f64, bake_ms: f64, sprites: usize, chunks: usize, chunks_alive: usize, ) -> FrameSample {`
 
 ### `frame_loop.rs`
 
 #### Constantes internas
 
-- [`SCRIPTED_FRAME_MS`](frame_loop.rs#L32) — Cuánto vale un fotograma mientras hay un guion corriendo: un paso fijo de la simulación, en vez de lo que midiera la ventana, para que dos corridas de la misma escena den la misma imagen.
+- [`SCRIPTED_FRAME_MS`](frame_loop.rs) — Cuánto vale un fotograma mientras hay un guion corriendo: un paso fijo de la simulación, en vez de lo que midiera la ventana, para que dos corridas de la misma escena den la misma imagen.
   - Declaración: `const SCRIPTED_FRAME_MS: f64 = iso::simulation::STEP_MS;`

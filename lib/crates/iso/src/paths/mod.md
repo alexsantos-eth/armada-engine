@@ -15,12 +15,12 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 
 #### Funciones y métodos
 
-- [`find_path`](astar.rs#L47) — Encuentra un camino más barato por vecinos laterales dentro de un rectángulo inclusivo.
+- [`find_path`](astar.rs) — Encuentra un camino más barato por vecinos laterales dentro de un rectángulo inclusivo.
   - Firma: `pub fn find_path<G, C, H>( area: WorldRect, starts: &[WorldCoord], mut is_goal: G, mut cost: C, mut heuristic: H, ) -> Option<Vec<WorldCoord>> where G: FnMut(WorldCoord) -> bool, C: FnMut(WorldCoord, WorldCoord) -> f64, H: FnMut(WorldCoord) -> f64, {`
 
 #### Constantes
 
-- [`PATH_STEPS`](astar.rs#L9) — Vecinos laterales en el mismo orden que el contrato del juego: +x, +y, -x, -y.
+- [`PATH_STEPS`](astar.rs) — Vecinos laterales en el mismo orden que el contrato del juego: +x, +y, -x, -y.
   - Declaración: `pub const PATH_STEPS: [WorldCoord; 4] = [ WorldCoord { x: 1, y: 0 }, WorldCoord { x: 0, y: 1 }, WorldCoord { x: -1, y: 0 }, WorldCoord { x: 0, y: -1 }, ];`
 
 ### `roads.rs`
@@ -31,11 +31,11 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
   - Firma: `pub fn new(anchor: WorldCoord, access_cells: impl IntoIterator<Item = WorldCoord>) -> Self {`
 - [`access_cells`](roads.rs) — Devuelve las casillas candidatas para la entrada de camino de la estructura.
   - Firma: `pub fn access_cells(&self) -> &[WorldCoord] {`
-- [`connect_roads`](roads.rs#L38) — Materializa un árbol de caminos determinista entre conectores, sin cruzar agua, ocupación ni desniveles mayores a un bloque, y convierte en gradas cada bloque que queda un nivel por encima del camino contiguo. Todo camino ya pavimentado (las calles de un poblado) entra en la red desde el principio, así que un edificio que ya toca una calle no traza nada.
+- [`connect_roads`](roads.rs) — Materializa un árbol de caminos determinista entre conectores, sin cruzar agua, ocupación ni desniveles mayores a un bloque, y convierte en gradas cada bloque que queda un nivel por encima del camino contiguo. Todo camino ya pavimentado (las calles de un poblado) entra en la red desde el principio, así que un edificio que ya toca una calle no traza nada.
   - Firma: `pub fn connect_roads(columns: &mut [TerrainColumn], connectors: &[RoadConnector], occupied: &[WorldCoord]) -> usize {`
-- [`pave`](roads.rs#L110) — Pavimenta cada columna de tierra que `streets` marca, en orden de columna, y pone las gradas de sus cuestas; devuelve cuántas pavimentó. El agua y lo no transitable quedan como estaban.
+- [`pave`](roads.rs) — Pavimenta cada columna de tierra que `streets` marca, en orden de columna, y pone las gradas de sus cuestas; devuelve cuántas pavimentó. El agua y lo no transitable quedan como estaban.
   - Firma: `pub fn pave(columns: &mut [TerrainColumn], streets: &[bool]) -> usize {`
-- [`place_stairs`](roads.rs#L126) — Convierte en gradas todo bloque de camino que queda un nivel por encima del camino de al lado, y devuelve cuántas colocó. La regla es `terrain::stairs_direction`, leída sobre una instantánea del camino anterior a cualquier cambio, así que una cuesta de varios niveles sale igual en cualquier orden de recorrido.
+- [`place_stairs`](roads.rs) — Convierte en gradas todo bloque de camino que queda un nivel por encima del camino de al lado, y devuelve cuántas colocó. La regla es `terrain::stairs_direction`, leída sobre una instantánea del camino anterior a cualquier cambio, así que una cuesta de varios niveles sale igual en cualquier orden de recorrido.
   - Firma: `pub fn place_stairs(columns: &mut [TerrainColumn]) -> usize {`
 
 #### Tipos
@@ -52,11 +52,11 @@ Esta sección cubre las funciones y constantes internas de producción. Describe
 
 #### Funciones internas
 
-- [`eq`](astar.rs#L24) — Igualdad por coste/coordenada de la entrada en la cola.
+- [`eq`](astar.rs) — Igualdad por coste/coordenada de la entrada en la cola.
   - Firma: `fn eq(&self, other: &Self) -> bool {`
 
-- [`partial_cmp`](astar.rs#L32) — Orden parcial por coste para la cola (inverso del natural).
+- [`partial_cmp`](astar.rs) — Orden parcial por coste para la cola (inverso del natural).
   - Firma: `fn partial_cmp(&self, other: &Self) -> Option<Ordering> {`
 
-- [`cmp`](astar.rs#L38) — Orden total por coste para la cola (inverso del natural).
+- [`cmp`](astar.rs) — Orden total por coste para la cola (inverso del natural).
   - Firma: `fn cmp(&self, other: &Self) -> Ordering {`

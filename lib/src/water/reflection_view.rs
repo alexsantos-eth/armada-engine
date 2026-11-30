@@ -17,6 +17,7 @@ use crate::assets::sprites::{SpriteDraw, ground_key};
 pub const REFLECTION_ALPHA: f32 = 1.0;
 
 /// What the water multiplies the artwork by: a little darker and bluer than the real thing,
+/// `#c4dbe4`, at [`REFLECTION_ALPHA`], in one colour because the shader multiplies.
 pub const REFLECTION_TINT: Color = Color::new(
     0xc4 as f32 / 255.0,
     0xdb as f32 / 255.0,
@@ -25,6 +26,12 @@ pub const REFLECTION_TINT: Color = Color::new(
 );
 
 /// Reflections draw in the layer of the shadows baked on the ground: over the water's own block,
+/// under whatever stands on the water or in front of it, under the player.
+///
+/// They share the layer rather than taking one between the water and its shadows, because a
+/// water top and a reflection on it are never both dark: the sun is low and the shadows that
+/// reach open water are the long ones. What matters is that neither draws over what stands in
+/// front of it, and that is the depth, not the layer.
 pub const REFLECTION_LAYER: i32 = crate::lighting::shadow_view::GROUND_SHADOW_LAYER;
 
 /// How far from its drawing the water still shows of something, in blocks: the search window opens
@@ -46,6 +53,7 @@ pub enum Reflected {
     /// A sprite the scene drew standing up, which the water shows upside down.
     Standing { turn_at: Option<f64> },
     /// Artwork that is already drawn as the water shows it — an asset's own reflection, laid
+    /// where its generator put it. See [`iso::water::lay_on_water`].
     AsDrawn,
 }
 

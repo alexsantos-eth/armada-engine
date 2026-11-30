@@ -638,8 +638,8 @@ fn a_lift_over_ground_decor_stops_behind_a_tree_in_front() {
     assert_eq!(kept, lifted, "a tree behind leaves the lift alone");
 }
 
-/// Alex, 2026-11-20: down on the beach, with a rock on the sand in front, the player was drawn
-/// over the grass ledge one level up between them. The lift past the rock must stop at the
+/// Down on the beach, with a rock on the sand in front, the player must not be drawn
+/// over the grass ledge one level up between them. The lift past the rock stops at the
 /// ledge, like it stops at a tree; on level ground the lift still clears the rock.
 #[test]
 fn a_lift_over_ground_decor_stops_behind_a_higher_ledge_in_front() {

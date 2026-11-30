@@ -46,6 +46,7 @@ pub struct SpriteAtlas {
 pub struct SpriteAsset {
     pub frame: SpriteFrame,
     /// The artwork's place in the world, for everything the pipeline could measure. The few
+    /// assets it cannot measure (the multi-asset sheets) have none and are not drawn.
     pub ink: Option<InkBox>,
     /// Which of the atlas's textures the frame is cut from.
     pub texture: usize,
@@ -64,6 +65,7 @@ pub struct SheetAsset {
 
 impl SheetAsset {
     /// The frame of pose `pose` in `facing`'s row, with both wrapped into the grid: an
+    /// animation that runs past the last pose shows the first again rather than nothing.
     pub fn frame(&self, facing: usize, pose: usize) -> SpriteFrame {
         let (facing, pose) = (facing % self.rows, pose % self.columns);
         self.frames[facing * self.columns + pose]
@@ -75,6 +77,7 @@ impl SheetAsset {
     }
 
     /// The names the artwork gives its columns, where it names them (a jump's phases); empty
+    /// for a numbered cycle.
     pub fn poses(&self) -> &[String] {
         &self.poses
     }
@@ -82,6 +85,7 @@ impl SheetAsset {
 
 impl SpriteAtlas {
     /// Builds the lookup over the textures the manifest names: the shared atlas, and then the
+    /// sheet textures in `extra`, each under the path the manifest gave it.
     pub fn new(
         atlas: Texture2D,
         extra: Vec<(String, Texture2D)>,
@@ -184,6 +188,7 @@ impl SpriteAtlas {
     }
 
     /// Whether the atlas carries [`WHITE_PATCH`]. Without it the shadows still draw, but each
+    /// one binds a texture of its own and breaks the batch, so the client says so once.
     pub fn has_white_patch(&self) -> bool {
         self.white.is_some()
     }
@@ -198,6 +203,7 @@ impl SpriteAtlas {
     }
 
     /// The frame for something standing on `ground` and the rectangle to draw it into, or
+    /// `None` if the atlas has no such asset or the pipeline never measured it.
     pub fn standing(
         &self,
         source: &str,
@@ -458,6 +464,13 @@ impl SpriteAtlas {
     }
 
     /// Draws a shadow over the flat quad `corners`: a lattice of black, as opaque at each
+    /// corner as that corner is shaded, scaled by the phase's `opacity`.
+    ///
+    /// The projection is affine, so a lattice of `(along, down)` over the quad maps straight
+    /// onto the screen and the corners can be read between. The mesh samples the atlas's own
+    /// [`WHITE_PATCH`] rather than carrying no texture, so it joins the batch the ground is
+    /// drawn in; with no patch in the atlas it falls back to an untextured mesh, which draws
+    /// the same pixels but costs a draw call of its own.
     pub fn draw_face_shadow(
         &mut self,
         corners: &[(f64, f64); 4],
@@ -577,6 +590,10 @@ impl SpriteAtlas {
     }
 
     /// Draws `frame`'s artwork over the convex polygon `points`, each corner reading it at the
+    /// matching `uv` (in `[0, 1]`), multiplied by `colour`.
+    ///
+    /// The polygon is drawn as a fan from its first corner, which is exact because every polygon
+    /// that gets here is convex: a sprite's rectangle cut by straight lines.
     fn draw_polygon(
         &mut self,
         texture: usize,
@@ -757,6 +774,7 @@ impl ShadeLattice {
     }
 
     /// A lattice straight from coverage values, row by row, for a surface that has no artwork
+    /// of its own: the shadow on a vertical face of ground is worked out at its corners.
     pub fn from_coverage(columns: u32, rows: u32, coverage: Vec<f32>) -> Self {
         let light = coverage
             .into_iter()
@@ -770,6 +788,7 @@ impl ShadeLattice {
     }
 
     /// The light `along` across the lattice and `down` it, both in `[0, 1]`, read between the
+    /// corners around that point.
     pub(crate) fn light_in(&self, along: f32, down: f32) -> f32 {
         let place = |value: f32, count: u32| {
             let scaled = (value.clamp(0.0, 1.0)) * count as f32;
@@ -799,6 +818,7 @@ pub enum DrawKind {
         frame: SpriteFrame,
         layout: SpriteLayout,
         /// The piece of the drawing this draw shows, for a sprite cut up across its footprint;
+        /// `None` for everything drawn in one piece.
         band: Option<SpriteBand>,
         /// What the artwork is multiplied by: the colour zone the ground stands in, or [`WHITE`]
         tint: Color,
@@ -828,6 +848,10 @@ pub enum DrawKind {
         shade: Option<Rc<ShadeLattice>>,
     },
     /// The baked shadow on a column's top face: the flat quad of its own cell, shaded from the
+    /// chunk's square of the shadow atlas.
+    ///
+    /// Four vertices, because the shading is a texture lookup ([`crate::scene_material`]) and
+    /// not a lattice of corners read off the map on the CPU.
     GroundShadow {
         /// The quad's four corners on screen, from the one towards the camera, clockwise.
         corners: [(f64, f64); 4],
@@ -837,6 +861,10 @@ pub enum DrawKind {
         opacity: f32,
     },
     /// What the water shows of one sprite, on one cell of water: the artwork again, cut to that
+    /// cell and drawn in the water's own colour.
+    ///
+    /// Not baked either: a reflection follows whatever it mirrors, and the things that stand
+    /// around water walk about. See [`crate::reflection_view`].
     Reflection {
         texture: usize,
         frame: SpriteFrame,
@@ -850,8 +878,10 @@ pub enum DrawKind {
     /// One voxel of a puff of the player's dust: three flat-coloured faces of a small block.
     Voxel {
         /// Where the voxel's faces are on screen, from [`iso::player::voxel_faces`] offset to
+        /// the point it stands on.
         faces: VoxelFaces,
         /// The colour of the top, the left face and the right face, each already the voxel's
+        /// own shade and the puff's opacity.
         colours: [Color; 3],
     },
     /// The baked shadow on one exposed vertical face of the ground.
@@ -1338,6 +1368,24 @@ pub fn scene_key(x: f64, y: f64, elevation: f64, layer: i32, tile_height: f64) -
 }
 
 /// Depth key of a cell's surface: the terrain itself, and what is painted onto it — a baked
+/// shadow, the player's moving shadow, a reflection on the water. Not for what *stands* on a
+/// cell, which keys by its centre with [`scene_key`].
+///
+/// A column's top is drawn as a whole diamond, and half of that diamond lies nearer the camera
+/// than the cell's centre — the corner where four cells meet projects half a tile height below
+/// it. Keyed by its centre, like everything that stands on it, a tile towards the camera would
+/// sort **after** a player standing anywhere in the near half of its own cell and paint over
+/// it, at the cell's edges and corners.
+///
+/// So a tile sorts by the **far corner of its cell**, one whole cell further from the camera
+/// than its centre. It is then drawn before anything standing anywhere on it, and before
+/// anything standing on the cells towards it whose ground is level with it or lower, while a
+/// cell that rises above still sorts after it on the elevation term — a step in front of the
+/// player goes on hiding the player behind it. Terrain keeps its order among itself, because
+/// every block of it moves by the same one cell.
+///
+/// Everything lying **on** that surface moves with it, or it is left half a cell in front of
+/// the ground it belongs to and shows through the terrain drawn over that ground.
 pub fn ground_key(x: f64, y: f64, elevation: f64, layer: i32, tile_height: f64) -> DrawKey {
     let key = scene_key(x, y, elevation, layer, tile_height);
     DrawKey {

@@ -3,7 +3,7 @@
 //! These are data, not behaviour: the world, the projection and the sprite collection read them, and the
 //! composition in `main.rs` picks the values.
 
-use iso::assets::{SVG_BLOCK_HEIGHT, SVG_TILE_WIDTH};
+use iso::assets::{TEMPLATE_BLOCK_HEIGHT, TEMPLATE_TILE_WIDTH};
 use iso::grid::WorldCoord;
 use iso::world::ChunkRadii;
 
@@ -19,7 +19,8 @@ pub const PREVIEW_TILE_WIDTH: f64 = 280.0;
 /// How tall one tile is drawn, in screen pixels.
 pub const PREVIEW_TILE_HEIGHT: f64 = PREVIEW_TILE_WIDTH / 2.0;
 /// One level of elevation, in screen pixels.
-pub const PREVIEW_ELEVATION_STEP: f64 = PREVIEW_TILE_WIDTH * SVG_BLOCK_HEIGHT / SVG_TILE_WIDTH;
+pub const PREVIEW_ELEVATION_STEP: f64 =
+    PREVIEW_TILE_WIDTH * TEMPLATE_BLOCK_HEIGHT / TEMPLATE_TILE_WIDTH;
 /// How much of the reference tile a coarse-pointer platform draws: the scene pulled back a
 /// little, so a small touch screen shows more of the world.
 pub const MOBILE_ZOOM: f64 = 0.7;
@@ -68,7 +69,7 @@ impl SceneMetrics {
         Self {
             tile_width,
             tile_height: tile_width / 2.0,
-            elevation_step: tile_width * SVG_BLOCK_HEIGHT / SVG_TILE_WIDTH,
+            elevation_step: tile_width * TEMPLATE_BLOCK_HEIGHT / TEMPLATE_TILE_WIDTH,
         }
     }
 }

@@ -31,6 +31,7 @@ fn a_field_is_smooth_bounded_and_the_same_at_a_column_every_time() {
 }
 
 /// The second octave is what frays the edge of a clump; it must still land in range, and it must
+/// actually change the field, or a patch field would be as round as a tint zone.
 #[test]
 fn detail_frays_the_field_without_leaving_its_range() {
     let plain = NoiseField::new(SEED, "patches", 6.0, 0.0);
@@ -75,6 +76,7 @@ fn a_palette_needs_a_colour() {
 }
 
 /// The point of the zones: the plain middle colour is the common one and the extremes are accents,
+/// so a field of grass is grass with a dry corner rather than a patchwork.
 #[test]
 fn the_middle_zone_is_the_common_one_and_the_extremes_are_accents() {
     let zones = TintZones::new(SEED, "terrain-tints:grass", 10.0, &GRASS).expect("a palette");
@@ -94,6 +96,7 @@ fn the_middle_zone_is_the_common_one_and_the_extremes_are_accents() {
 }
 
 /// A zone is a region, not a speckle: a column almost always shares its colour with its
+/// neighbour, which is what makes the tint read as geography.
 #[test]
 fn a_tint_zone_is_a_region_rather_than_a_speckle() {
     let zones = TintZones::new(SEED, "terrain-tints:grass", 10.0, &GRASS).expect("a palette");
@@ -161,6 +164,7 @@ fn every_variant_covers_about_the_share_it_asked_for() {
 }
 
 /// Grouped, not sprinkled: a dressed column's neighbours are far likelier to be dressed too than
+/// the overall share would give, and far likelier to grow the same kind.
 #[test]
 fn the_variants_come_in_clumps_of_one_kind() {
     let picker = VariantPicker::new(SEED, "terrain-variants:grass", &CHANCES).expect("a picker");
@@ -209,6 +213,7 @@ fn a_clump_is_scattered_rather_than_solid() {
 }
 
 /// A single variant asked for more than the clumps can hold: it takes every clumped column rather
+/// than silently covering less than asked.
 #[test]
 fn one_variant_asked_for_everything_fills_every_clump() {
     let picker = VariantPicker::new(SEED, "terrain-variants:grass", &[1.0]).expect("a picker");

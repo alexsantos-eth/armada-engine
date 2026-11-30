@@ -43,7 +43,7 @@ cargo build                           el manifiesto va dentro del binario (inclu
 **Un asset es una carpeta.** `lib/assets/<tipo>/<nombre>/` guarda todo lo suyo: `sprite.png` (el color,
 sin luz), `normal.png` (su mapa de normales), `data.json` (`id`, `name` —lo que el maker enseña— y
 `tiles`, la huella, p. ej. `"2x1x2"`) y, si es una entidad armada, `block.vox` (el modelo) y `parts.json`
-(las piezas de las que se armó). El juego sigue buscando el sprite por `/assets/<tipo>/<nombre>.png`
+(las piezas de las que se armó). El juego busca el sprite por `/assets/<tipo>/<nombre>.png`
 (la carpeta y `sprite.png` son cosa del empaquetador: `rasterize.py` y `pack_atlas.rs`), así que
 `entities.json` y el manifiesto no cambian. `artifacts/vox/clay/asset_tree.py` dice dónde va cada
 archivo; los generadores lo usan. Las hojas de animación (jugador, conejo,
@@ -53,10 +53,7 @@ guarda además `top.vox` (la cara de arriba) junto a su `block.vox`; los iconos 
 No queda ningún `.vox` fuera de `lib/assets`: las piezas del kit viven en `lib/assets/prefabs/`. Las carpetas sin `sprite.png`
 no son sprites: `rasterize.py` las ignora.
 
-Los sprites sin migrar a voxel (terreno, gradas, caminos, agua, sombra) son fijos por ahora:
-son el PNG que hay en `assets/`, y el PNG manda. Cuando uno migre a
-voxel, su `.vox` pasa a ser la fuente y su PNG se regenera con `artifacts/vox/clay/vox_models.py --render`
-o `artifacts/vox/clay/grass_clay.py`.
+Los sprites que no salen de un `.vox` (el agua, la sombra blanca y el patrón de nubes) son fijos: el PNG que hay en `assets/` es la fuente y se cambia reemplazándolo. Los demás se regeneran desde su `.vox` con `artifacts/vox/clay/vox_models.py --render` o con su generador.
 
 ## 1. El lienzo de plantilla
 
@@ -182,7 +179,7 @@ aplastado) y el alfa del sprite. El juego pone la luz: el shader de la escena
 es el de la fase (el mismo que da la dirección de las sombras: `rendering::grade::PhaseGrade::sun`)
 y la ecuación está calibrada para que al mediodía salga lo que salía horneado (techo 1, cara
 derecha 0,93, izquierda 0,64); además las hogueras cercanas aclaran las caras que las miran y
-oscurecen las de atrás. `--lit` conserva el render horneado antiguo, sin normales. También
+oscurecen las de atrás. `--lit` hornea el sol en el sprite y no escribe normales. También
 llevan mapa el terreno (`terrain_clay.py`, `grass_clay.py`, `vox_stairs.py` componen el mapa igual
 que el color), los escombros y las piezas con contorno (`ink-debris.py` copia el mapa de la pieza),
 y las hojas del jugador (`player_model.py`), el conejo, el cangrejo y las gallinas
@@ -190,7 +187,7 @@ y las hojas del jugador (`player_model.py`), el conejo, el cangrejo y las gallin
 `pack-normals.py` ensancha la textura de cada hoja que tiene mapa (color a la izquierda, normales a
 la derecha; el vértice lleva `normal.x = SHEET_NORMALS` y el shader lee en `uv + 0.5`). Lo que no
 tiene mapa (la hoja del jetpack) se dibuja como está (`normal.x = UNLIT`). Con `--lit` los scripts
-de hojas conservan el render horneado antiguo. `rasterize.py` lleva cada `.normal.png` a la resolución del atlas y `pack-normals.py` los
+de hojas hornean el sol y no escriben mapa. `rasterize.py` lleva cada `.normal.png` a la resolución del atlas y `pack-normals.py` los
 empaqueta en `content/images/atlas-normals.png`, con la misma disposición que `atlas.png` pero a
 mitad de tamaño (cuesta una cuarta parte de memoria; el alfa 0 de un píxel dice «sin mapa»).
 `VOX_SAMPLES=N` fija las muestras de Cycles sin tocar el comando (por omisión 96).
@@ -211,17 +208,15 @@ manifiesto dentro, y con un atlas nuevo y un binario viejo los sprites salen rec
 
 ## 3. Los sprites: `assets/`
 
-**Ya no queda ningún SVG en el repositorio**: todos los sprites son PNG y la huella se declara
-en un `.json` al lado cuando no es 1x1x1. Todo vive en una sola carpeta:
+Todos los sprites son PNG y la huella se declara en un `.json` al lado cuando no es 1x1x1. Todo vive en una sola carpeta:
 
 - `lib/assets/` — el terreno (hierba, tierra, arena, caminos, agua), los sprites
   creados por la ruta voxel (árboles, arbusto, bosquecillos, el bloque de hierba y sus
-  variantes con adornos, y desde el 2026-11-16 también las piedras rúnicas, las casas y los
-  edificios, `artifacts/vox/clay/vox_buildings.py`, kits 2 y 3) y los dos sprites fijos que no
-  pasan por la ruta voxel: el patrón de nubes (`assets/cloud/cloud-shadow.png`) y el téxel
-  blanco que el agua y las sombras necesitan (`assets/shadow/white.png`). Desde el 2026-11-19 todo
-  el terreno de suelo (hierba, tierra, arena y caminos) también sale de la ruta voxel,
-  `artifacts/vox/clay/terrain_clay.py`.
+  variantes con adornos, las piedras rúnicas, las casas y los edificios,
+  `artifacts/vox/clay/vox_buildings.py`; el terreno de suelo —hierba, tierra, arena y caminos— sale de
+  `artifacts/vox/clay/terrain_clay.py`) y los dos sprites fijos que no pasan por la ruta voxel: el
+  patrón de nubes (`assets/cloud/cloud-shadow.png`) y el téxel blanco que el agua y las sombras
+  necesitan (`assets/shadow/white.png`).
 
 Las cuatro gradas (`assets/stairs/block_{px,py,nx,ny}.png`) salen de
 `artifacts/vox/clay/vox_stairs.py`. Son terreno, no entidad: la masa son prismas rectos de
@@ -229,10 +224,7 @@ borde a borde de la casilla (sin redondeo ni aire a los lados) y encima van piez
 sprite compone el render clay sobre el render de cubos duros de la masa sola, para que la
 silueta sea la casilla entera y los bloques empalmen.
 
-Migrar un asset a voxel es: armar su `.vox` en `artifacts/vox/clay/vox_models.py` (`vox_buildings.py` si es algo construido, o `artifacts/vox/clay/grass_clay.py`
-si es un adorno del techo de hierba), renderizarlo a un PNG con el mismo nombre en su carpeta y
-regenerar el atlas (`scripts/build-atlas.sh`) — sin borrar el PNG, que sigue siendo el sprite;
-lo que pasa a ser la fuente es el `.vox`.
+Un asset voxel se arma en su `.vox` con `artifacts/vox/clay/vox_models.py` (`vox_buildings.py` si es algo construido, `artifacts/vox/clay/grass_clay.py` si es un adorno del techo de hierba), se renderiza a un PNG en su carpeta y se regenera el atlas (`scripts/build-atlas.sh`). El `.vox` es la fuente y el PNG, su salida.
 
 Las reflexiones del terreno (`<material>/block_reflection.png`) son una excepción del lienzo:
 son sprites dibujados colgando de la línea de agua, no bloques, y su lado de huella no es una
@@ -360,7 +352,7 @@ no las listan, así que nunca salen dentro). Solo la hierba alta lleva `drawUnde
 `lib/assets/barren/` guarda las entidades que solo crecen en la superficie `ground` (la tierra
 desnuda): veta de mineral (hierro y ámbar), montón de huesos, mojón de losas, menhir (2 bloques),
 entrada de túmulo (2 casillas, bloquea), forja en ruinas, hoyo de excavación con pico, cardo
-seco, cadena oxidada y yelmo sobre cráneo; y desde 2026-11-20 árbol muerto (2 bloques), tocón
+seco, cadena oxidada y yelmo sobre cráneo, árbol muerto (2 bloques), tocón
 partido, matorral seco, hierba seca (dos), cascotes, lanzas de una batalla, madriguera y poste con
 cráneo de buey (2 bloques), en madera muerta (`dead` de los troncos, color `DEADWOOD`). Salen de
 `vox_models.py` (huesos, cardo, madera muerta y hierba seca) y
@@ -368,8 +360,8 @@ cráneo de buey (2 bloques), en madera muerta (`dead` de los troncos, color `DEA
 `skull`, `helmet`, `link`, `pickaxe`, `thistle`, `vein`, `flat_stone`, `menhir`, `ash`, `pit`…).
 Su blueprint pide `"surfaces": ["ground"]` y se colocan por las familias `thistle`, `remains`,
 `outcrop`, `diggings`, `barrow_entrance`, `deadwood` y `debris` de `wfc.json`, con multiplicador
-en `settlements.json` → `wilderness.weights`. Con los pesos de 2026-11-20 una casilla de tierra
-lleva entidad un 28 % de las veces (antes 18 %, y dos tercios eran piedritas genéricas). Todas
+en `settlements.json` → `wilderness.weights`. Con los pesos actuales una casilla de tierra
+lleva entidad un 28 % de las veces. Todas
 tienen colisión salvo la cadena oxidada y la hierba seca, que llevan `drawUnderPlayer` y
 colisión 0.
 

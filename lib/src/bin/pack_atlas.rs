@@ -3,12 +3,13 @@
 use image::RgbaImage;
 use iso::assets::{
     AssetEntry, AssetKind, AssetManifest, InkBox, MANIFEST_SCHEMA_VERSION, SheetLayout,
-    SpriteAnchor, SpriteFrame, parse_sheet, raster_ink,
+    SpriteAnchor, SpriteFrame, measure_ink, parse_sheet,
 };
 use std::fs;
 use std::path::{Path, PathBuf};
 
 /// Width of the atlas, in pixels. Both dimensions stay within the 4096 px a texture is safe at
+/// everywhere; the height grows with the shelves and is reported when the atlas is written.
 const ATLAS_WIDTH: u32 = 4096;
 
 /// Transparent border left around every sprite in the atlas.
@@ -18,7 +19,7 @@ fn main() {
     let args: Vec<String> = std::env::args().collect();
     if args.len() < 4 {
         eprintln!(
-            "Usage: {} <input_dir> <output_atlas> <output_manifest> [svg_root ...]",
+            "Usage: {} <input_dir> <output_atlas> <output_manifest> [asset_root ...]",
             args[0]
         );
         std::process::exit(1);
@@ -26,14 +27,14 @@ fn main() {
     let input_dir = Path::new(&args[1]);
     let output_atlas = Path::new(&args[2]);
     let output_manifest = &args[3];
-    let svg_roots: Vec<&str> = if args.len() > 4 {
+    let asset_roots: Vec<&str> = if args.len() > 4 {
         args[4..].iter().map(String::as_str).collect()
     } else {
         vec!["public"]
     };
 
     let mut entries = Vec::new();
-    let (atlas, atlas_size) = pack_assets(input_dir, &svg_roots, &mut entries);
+    let (atlas, atlas_size) = pack_assets(input_dir, &asset_roots, &mut entries);
     atlas.save(output_atlas).expect("save atlas");
     println!(
         "Atlas saved: {} ({}x{})",
@@ -41,7 +42,7 @@ fn main() {
         atlas_size.width,
         atlas_size.height
     );
-    pack_sheets(input_dir, output_atlas, &svg_roots, &mut entries);
+    pack_sheets(input_dir, output_atlas, &asset_roots, &mut entries);
 
     entries.sort_by(|a, b| a.id.cmp(&b.id));
     let manifest = AssetManifest {
@@ -62,7 +63,7 @@ fn main() {
 /// Packs every single-asset PNG into one atlas and appends an entry for each.
 fn pack_assets(
     input_dir: &Path,
-    svg_roots: &[&str],
+    asset_roots: &[&str],
     entries: &mut Vec<AssetEntry>,
 ) -> (RgbaImage, SpriteFrame) {
     // An asset drawn as a raster has no geometry to measure, so its ink comes from where its
@@ -72,10 +73,10 @@ fn pack_assets(
         .into_iter()
         .map(|(name, image)| {
             let canvas = (image.width(), image.height());
-            let source = source_path(svg_roots, &name);
-            let tiles = raster_tiles(svg_roots, &source);
+            let source = source_path(asset_roots, &name);
+            let tiles = raster_tiles(asset_roots, &source);
             let ink = opaque_bounds(&image)
-                .and_then(|bounds| raster_ink(canvas, bounds, tiles.as_deref()));
+                .and_then(|bounds| measure_ink(canvas, bounds, tiles.as_deref()));
             (name, trim(&image), ink.map(InkBox::rounded))
         })
         .collect();
@@ -95,8 +96,8 @@ fn pack_assets(
     let mut atlas = RgbaImage::new(ATLAS_WIDTH, height);
     for ((name, image, ink), (x, y)) in sprites.iter().zip(places) {
         image::imageops::replace(&mut atlas, image, i64::from(x), i64::from(y));
-        let source = source_path(svg_roots, name);
-        let tiles = raster_tiles(svg_roots, &source);
+        let source = source_path(asset_roots, name);
+        let tiles = raster_tiles(asset_roots, &source);
         entries.push(AssetEntry {
             id: name.clone(),
             kind: AssetKind::Entity,
@@ -144,7 +145,7 @@ fn pack_assets(
 fn pack_sheets(
     input_dir: &Path,
     output_atlas: &Path,
-    svg_roots: &[&str],
+    asset_roots: &[&str],
     entries: &mut Vec<AssetEntry>,
 ) {
     let sheets_dir = input_dir.join("sheets");
@@ -161,8 +162,8 @@ fn pack_sheets(
 
     for dir in dirs {
         let name = dir.file_name().unwrap().to_string_lossy().to_string();
-        let source = source_path(svg_roots, &name);
-        let sidecar = find_in_roots(svg_roots, &source);
+        let source = source_path(asset_roots, &name);
+        let sidecar = find_in_roots(asset_roots, &source);
         let Some(grid) = sidecar.as_deref().and_then(parse_sheet) else {
             eprintln!("warning: {source} is not a sprite sheet; its cells are skipped");
             continue;
@@ -296,6 +297,10 @@ fn trim(image: &RgbaImage) -> RgbaImage {
 }
 
 /// Where each sprite goes in an atlas [`ATLAS_WIDTH`] wide: left to right along a shelf, then a
+/// new shelf under the tallest sprite of the one before it.
+///
+/// The sprites come tallest first, so a shelf holds sprites of a similar height; the waste is
+/// the ragged right edge of each shelf and the strip under its shorter sprites.
 fn shelve(sizes: impl Iterator<Item = (u32, u32)>) -> Vec<(u32, u32)> {
     let (mut x, mut y, mut shelf) = (PADDING, PADDING, 0);
     sizes
@@ -320,7 +325,7 @@ fn shelve(sizes: impl Iterator<Item = (u32, u32)>) -> Vec<(u32, u32)> {
 /// sprite by, not the file inside the folder. The roots are the trees a sprite can come from (the
 /// terrain and fixed sprites, and the player's, which is generated from the model). A sheet has
 /// no folder: it names its sidecar `<category>/<sheet>.json`.
-fn source_path(svg_roots: &[&str], name: &str) -> String {
+fn source_path(asset_roots: &[&str], name: &str) -> String {
     let mut parts = name.splitn(2, '_');
     let directory = parts.next().unwrap_or(name);
     let stem = match parts.next() {
@@ -328,7 +333,7 @@ fn source_path(svg_roots: &[&str], name: &str) -> String {
         _ => format!("/assets/{directory}"),
     };
     let png = format!("{stem}.png");
-    if svg_roots
+    if asset_roots
         .iter()
         .any(|root| Path::new(&format!("{root}{stem}/sprite.png")).exists())
     {
@@ -341,9 +346,9 @@ fn source_path(svg_roots: &[&str], name: &str) -> String {
 /// The `data-tiles` of a raster asset: from the `data.json` in its folder, or `None` for a plain
 /// 1x1x1 asset — the same default a raster asset without a drawing already had. The file is looked
 /// up in every root, in order.
-fn raster_tiles(svg_roots: &[&str], source: &str) -> Option<String> {
+fn raster_tiles(asset_roots: &[&str], source: &str) -> Option<String> {
     let stem = source.strip_suffix(".png")?;
-    for root in svg_roots {
+    for root in asset_roots {
         if let Ok(json) = fs::read_to_string(format!("{root}{stem}/data.json"))
             && let Some(tiles) = iso::assets::sidecar_tiles(&json)
         {
@@ -354,14 +359,15 @@ fn raster_tiles(svg_roots: &[&str], source: &str) -> Option<String> {
 }
 
 /// The sheet declaration for a sprite sheet, from the first root that holds it, if any.
-fn find_in_roots(svg_roots: &[&str], source: &str) -> Option<String> {
-    svg_roots
+fn find_in_roots(asset_roots: &[&str], source: &str) -> Option<String> {
+    asset_roots
         .iter()
         .map(|root| fs::read_to_string(format!("{root}{source}")))
         .find_map(Result::ok)
 }
 
 /// A written file's path as the manifest records it: relative to the client root, with forward
+/// slashes, which is what the client passes to the loader.
 fn path_for_manifest(path: &Path) -> String {
     path.components()
         .map(|component| component.as_os_str().to_string_lossy())

@@ -17,6 +17,7 @@ use crate::water::reflection_view::{Reflected, ReflectionSprite, WaterCell, coll
 pub const TERRAIN_LAYER: i32 = 0;
 
 /// How far below its surface a column is ever stacked. A column beside a deep sea trench would
+/// otherwise queue a sprite per level of the drop, most of them off screen.
 const MAX_EXPOSED_BLOCKS: i32 = 10;
 
 /// The atlas frame for each terrain material and where its artwork sits, resolved once at
@@ -112,6 +113,12 @@ impl TerrainFrames {
     }
 
     /// How far the artwork of any of these materials reaches above and below the ground it
+    /// stands on, in screen pixels. The cull needs it: a column whose ground is just off the
+    /// bottom of the screen still shows the block standing on it.
+    ///
+    /// A dressed grass top ([`TerrainLook::top`]) is drawn on the plain block's own template and
+    /// measures the same, so it needs no margin of its own; artwork that grew out of that
+    /// template would have to be counted here.
     fn reach(&self, tile_width: f64) -> (f64, f64) {
         self.frames
             .iter()
@@ -326,6 +333,12 @@ pub fn collect_terrain_sprites<H, W, S>(
 }
 
 /// The lowest block of a column that still has to be drawn: as far down as the lowest of the
+/// columns in front of it, which is one block past the drop rather than level with it.
+///
+/// Past it, not level with it, because a stack that stops at the neighbour's own surface can
+/// leave a wedge of background showing at the foot of a cliff. On level ground the clamp makes
+/// this the one surface block, so it costs nothing where nothing is exposed; an unknown neighbour
+/// (a chunk still loading) counts as level ground rather than growing a wall.
 fn exposed_floor(elevation: i32, in_front: impl IntoIterator<Item = Option<i32>>) -> i32 {
     in_front
         .into_iter()

@@ -31,6 +31,11 @@ impl TerrainWorld {
     }
 
     /// Injects a previously saved chunk's terrain, bypassing generation. Used when restoring
+    /// a save. Returns true only when the chunk was not already discovered.
+    ///
+    /// Saved terrain always wins over generated terrain: a chunk the generator already
+    /// materialized is replaced, because the save holds the player's edits and the generator
+    /// does not. Keeping the generated copy would silently discard those edits.
     pub fn load_chunk(&mut self, coord: ChunkCoord, columns: Vec<TerrainColumn>) -> bool {
         let newly_discovered = self.discovered.insert(coord, columns).is_none();
         self.visible.insert(coord);
@@ -44,6 +49,10 @@ impl TerrainWorld {
     }
 
     /// Materializes a chunk at most once, without showing it. Returns true only for first
+    /// discovery.
+    ///
+    /// This is what chunks loaded ahead of the camera use: their terrain exists so the edges of
+    /// shown chunks resolve, but they cost nothing to draw until they are shown.
     pub fn discover_chunk(&mut self, coord: ChunkCoord) -> bool {
         if self.discovered.contains_key(&coord) {
             return false;

@@ -23,67 +23,67 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 
 #### Reexportaciones
 
-- [`TouchControls`](controls.rs#L78) — Los controles: visibilidad, el dedo del joystick y el bloqueo de saltos del inventario.
+- [`TouchControls`](controls.rs) — Los controles: visibilidad, el dedo del joystick y el bloqueo de saltos del inventario.
   - Firma: `pub(crate) use controls::{RawTouch, RawTouchPhase, StickView, TouchControls};`
-- [`StickView`](controls.rs#L58) — Dónde se dibuja el joystick este fotograma y qué hace.
+- [`StickView`](controls.rs) — Dónde se dibuja el joystick este fotograma y qué hace.
   - Firma: `pub(crate) use controls::{RawTouch, RawTouchPhase, StickView, TouchControls};`
-- [`RawTouch`](controls.rs#L37) — Un dedo tal y como lo ve la máquina de estados, en píxeles de pantalla.
+- [`RawTouch`](controls.rs) — Un dedo tal y como lo ve la máquina de estados, en píxeles de pantalla.
   - Firma: `pub(crate) use controls::{RawTouch, RawTouchPhase, StickView, TouchControls};`
-- [`RawTouchPhase`](controls.rs#L27) — La fase del ciclo de vida de un dedo (`Started`, `Stationary`, `Moved`, `Ended`, `Cancelled`).
+- [`RawTouchPhase`](controls.rs) — La fase del ciclo de vida de un dedo (`Started`, `Stationary`, `Moved`, `Ended`, `Cancelled`).
   - Firma: `pub(crate) use controls::{RawTouch, RawTouchPhase, StickView, TouchControls};`
-- [`coarse_pointer`](platform.rs#L14) — Pista de plataforma: `true` si el puntero principal es táctil (FFI en WASM; `false` nativo).
+- [`coarse_pointer`](platform.rs) — Pista de plataforma: `true` si el puntero principal es táctil (FFI en WASM; `false` nativo).
   - Firma: `pub(crate) use platform::coarse_pointer;`
 
 ### `layout.rs`
 
-- [`TouchLayout`](layout.rs#L9) — Dónde descansa el joystick (abajo a la derecha) y los radios de la base y el mando.
+- [`TouchLayout`](layout.rs) — Dónde descansa el joystick (abajo a la derecha) y los radios de la base y el mando.
   - Firma: `pub(crate) struct TouchLayout { pub(crate) rest: (f32, f32), pub(crate) radius: f32, pub(crate) knob_radius: f32 }`
-- [`TouchLayout::new`](layout.rs#L17) — La disposición para un viewport `width` × `height`: radios escalados con la altura (0.75–1.4).
+- [`TouchLayout::new`](layout.rs) — La disposición para un viewport `width` × `height`: radios escalados con la altura (0.75–1.4).
   - Firma: `pub(crate) fn new(width: f32, height: f32) -> Self {`
 
 ### `stick.rs`
 
 #### Constantes
 
-- [`DEADZONE`](stick.rs#L12) — Deflexión por debajo de la cual el joystick lee como parado.
+- [`DEADZONE`](stick.rs) — Deflexión por debajo de la cual el joystick lee como parado.
   - Declaración: `pub(crate) const DEADZONE: f64 = 0.18;`
-- [`RUN_THRESHOLD`](stick.rs#L14) — Deflexión a partir de la cual `run` se enciende, el equivalente a `Shift`.
+- [`RUN_THRESHOLD`](stick.rs) — Deflexión a partir de la cual `run` se enciende, el equivalente a `Shift`.
   - Declaración: `pub(crate) const RUN_THRESHOLD: f64 = 0.8;`
 
 #### Tipos y funciones
 
-- [`StickReading`](stick.rs#L18) — El resultado de una muestra del joystick: vector de caminar (longitud ≤ 1), magnitud analógica (0–1) y el flag `run`.
+- [`StickReading`](stick.rs) — El resultado de una muestra del joystick: vector de caminar (longitud ≤ 1), magnitud analógica (0–1) y el flag `run`.
   - Firma: `pub(crate) struct StickReading { pub(crate) walk: GridPoint, pub(crate) magnitude: f64, pub(crate) run: bool }`
-- [`stick_reading`](stick.rs#L26) — Traduce un desplazamiento en píxeles de pantalla respecto al centro a mundo: aplica la misma transformación que el teclado (`x = across + up`, `y = up - across`), normaliza y multiplica por la deflexión recortada a `radius`; `dy` crece hacia abajo, así que se invierte para `up`.
+- [`stick_reading`](stick.rs) — Traduce un desplazamiento en píxeles de pantalla respecto al centro a mundo: aplica la misma transformación que el teclado (`x = across + up`, `y = up - across`), normaliza y multiplica por la deflexión recortada a `radius`; `dy` crece hacia abajo, así que se invierte para `up`.
   - Firma: `pub(crate) fn stick_reading(dx: f64, dy: f64, radius: f64) -> StickReading {`
-- [`clamp_offset`](stick.rs#L56) — La posición del mando dibujada, recortada a `radius` para que no salga de la base.
+- [`clamp_offset`](stick.rs) — La posición del mando dibujada, recortada a `radius` para que no salga de la base.
   - Firma: `pub(crate) fn clamp_offset(dx: f64, dy: f64, radius: f64) -> (f64, f64) {`
 
 ### `controls.rs`
 
 #### Constantes
 
-- [`HOLD_MS`](controls.rs#L23) — Cuánto debe descansar el joystick en su zona muerta para recolectar (300 ms).
+- [`HOLD_MS`](controls.rs) — Cuánto debe descansar el joystick en su zona muerta para recolectar (300 ms).
 
 #### Tipos y funciones
 
-- [`RawTouchPhase`](controls.rs#L27) — La fase del ciclo de vida de un dedo.
+- [`RawTouchPhase`](controls.rs) — La fase del ciclo de vida de un dedo.
   - Firma: `pub(crate) enum RawTouchPhase { Started, Stationary, Moved, Ended, Cancelled }`
-- [`RawTouch`](controls.rs#L37) — Un dedo en píxeles de pantalla.
+- [`RawTouch`](controls.rs) — Un dedo en píxeles de pantalla.
   - Firma: `pub(crate) struct RawTouch { pub(crate) id: u64, pub(crate) phase: RawTouchPhase, pub(crate) x: f32, pub(crate) y: f32 }`
-- [`TouchFrame`](controls.rs#L46) — Lo que los controles piden este frame: `walk` analógico, `magnitude`, `run`, `jump_pressed` (flanco), `jump_held` (el salto variable: el dedo del salto sigue abajo) y `gather_held`.
-- [`StickView`](controls.rs#L58) — Centro de la base, posición del mando, radios, si hay dedo, si corre, si recolecta.
-- [`TouchControls::new`](controls.rs#L97) — Crea los controles; `coarse_pointer` los deja visibles desde el arranque en móviles.
+- [`TouchFrame`](controls.rs) — Lo que los controles piden este frame: `walk` analógico, `magnitude`, `run`, `jump_pressed` (flanco), `jump_held` (el salto variable: el dedo del salto sigue abajo) y `gather_held`.
+- [`StickView`](controls.rs) — Centro de la base, posición del mando, radios, si hay dedo, si corre, si recolecta.
+- [`TouchControls::new`](controls.rs) — Crea los controles; `coarse_pointer` los deja visibles desde el arranque en móviles.
   - Firma: `pub(crate) fn new(coarse_pointer: bool) -> Self {`
-- [`TouchControls::visible`](controls.rs#L110) — Si los controles se pintan: pista de plataforma o primer toque recibido.
+- [`TouchControls::visible`](controls.rs) — Si los controles se pintan: pista de plataforma o primer toque recibido.
   - Firma: `pub(crate) fn visible(&self) -> bool {`
-- [`TouchControls::set_jump_block`](controls.rs#L116) — El rectángulo del botón de inventario: un toque en él ni salta ni coloca el joystick.
+- [`TouchControls::set_jump_block`](controls.rs) — El rectángulo del botón de inventario: un toque en él ni salta ni coloca el joystick.
   - Firma: `pub(crate) fn set_jump_block(&mut self, rect: Option<Rect>) {`
-- [`TouchControls::update`](controls.rs#L129) — Avanza la máquina de estados con los dedos del frame en el instante `now_ms`: el primer `Started` sin joystick lo coloca bajo el dedo; el dedo arrastra la base; quieto `HOLD_MS` recolecta; al soltar el stick el jugador se detiene; mientras el stick mueve al jugador, un `Started` nuevo (fuera del rectángulo de inventario) publica `jump_pressed` (el doble salto con el segundo) y, mientras ese dedo siga abajo, `jump_held` (salto variable). Devuelve el `TouchFrame`.
+- [`TouchControls::update`](controls.rs) — Avanza la máquina de estados con los dedos del frame en el instante `now_ms`: el primer `Started` sin joystick lo coloca bajo el dedo; el dedo arrastra la base; quieto `HOLD_MS` recolecta; al soltar el stick el jugador se detiene; mientras el stick mueve al jugador, un `Started` nuevo (fuera del rectángulo de inventario) publica `jump_pressed` (el doble salto con el segundo) y, mientras ese dedo siga abajo, `jump_held` (salto variable). Devuelve el `TouchFrame`.
   - Firma: `pub(crate) fn update( &mut self, width: f32, height: f32, touches: &[RawTouch], now_ms: f64, ) -> TouchFrame {`
-- [`TouchControls::view`](controls.rs#L215) — Dónde se dibuja el joystick: bajo el dedo si hay uno, descansando en la esquina si no.
+- [`TouchControls::view`](controls.rs) — Dónde se dibuja el joystick: bajo el dedo si hay uno, descansando en la esquina si no.
   - Firma: `pub(crate) fn view(&self, width: f32, height: f32) -> StickView {`
-- [`TouchControls::draw`](controls.rs#L245) — Pinta el joystick simple (círculos; el mando naranja en carrera) para cuando falta el kit de UI; no se pinta mientras el stick descansa idle. No-op si no es visible.
+- [`TouchControls::draw`](controls.rs) — Pinta el joystick simple (círculos; el mando naranja en carrera) para cuando falta el kit de UI; no se pinta mientras el stick descansa idle. No-op si no es visible.
   - Firma: `pub(crate) fn draw(&self) {`
 
 ## Detalles de implementación

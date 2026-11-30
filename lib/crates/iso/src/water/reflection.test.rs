@@ -37,6 +37,7 @@ fn the_waterline_of_something_in_the_water_is_where_it_stands() {
 }
 
 /// On a bank the mirror hangs from the water, which is as far below the feet as the bank is
+/// high.
 #[test]
 fn the_waterline_of_something_on_a_bank_is_the_water_under_its_cell() {
     assert!((waterline(100.0, 3.0, 1.0, BOX_HEIGHT) - (100.0 + 2.0 * BOX_HEIGHT)).abs() < 1e-9);
@@ -61,6 +62,7 @@ fn a_mirrored_sprite_hangs_from_the_waterline_at_its_own_width() {
 }
 
 /// A footprint running over several cells is turned half a circle instead of flipped, about the
+/// middle of its own run: a flip alone would reverse the diagonal its row lies along.
 #[test]
 fn a_long_sprite_is_turned_about_the_middle_of_its_run() {
     let layout = SpriteLayout {
@@ -80,6 +82,7 @@ fn a_long_sprite_is_turned_about_the_middle_of_its_run() {
 }
 
 /// An asset that carries its own reflection is placed where its generator put it: the client has
+/// nothing to mirror and must not flip it.
 #[test]
 fn an_asset_drawn_as_the_water_shows_it_is_laid_where_it_is() {
     let layout = standing((0.0, 100.0), 60.0);
@@ -89,6 +92,7 @@ fn an_asset_drawn_as_the_water_shows_it_is_laid_where_it_is() {
 }
 
 /// A cell's top face is its own diamond: a tile across, half a tile down, around the point the
+/// projection puts its centre at.
 #[test]
 fn a_cells_top_is_the_diamond_the_projection_draws_it_as() {
     let corners = cell_top((0, 0), 0.0, projection());
@@ -108,6 +112,7 @@ fn a_cells_top_is_the_diamond_the_projection_draws_it_as() {
 }
 
 /// The reflection of something standing beside the water falls on the cells in front of it,
+/// which is where the water is: towards `−x` and `−y`, down the screen.
 #[test]
 fn a_reflection_falls_on_the_cells_in_front_of_what_casts_it() {
     let projection = projection();
@@ -189,6 +194,7 @@ fn a_projection_with_no_tile_has_no_cells() {
 }
 
 /// A cell under the middle of the mirrored drawing takes a piece of it, and that piece reads the
+/// artwork upside down: the part of it nearest the waterline is the top of the sprite.
 #[test]
 fn a_piece_reads_the_artwork_upside_down() {
     let projection = projection();
@@ -251,6 +257,7 @@ fn a_cell_the_drawing_only_grazes_is_dropped() {
 }
 
 /// The pieces a reflection is cut into tile it exactly: no cell takes a second copy of the same
+/// pixels, and nothing is lost between two cells.
 #[test]
 fn the_pieces_add_up_to_the_whole_reflection() {
     let projection = projection();

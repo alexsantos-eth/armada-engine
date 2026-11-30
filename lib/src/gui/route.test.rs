@@ -54,17 +54,13 @@ fn the_native_route_is_plain_unless_an_argument_asks_otherwise() {
         native_route(["iso-core".to_owned(), "--maker".to_owned()].iter()),
         Route::Maker
     );
-    assert_eq!(
-        native_route(["iso-core".to_owned(), "--plain".to_owned()].iter()),
-        Route::Plain
-    );
 }
 
 #[test]
 fn the_last_route_argument_is_the_one_that_counts() {
     let arguments = [
         "iso-core".to_owned(),
-        "--plain".to_owned(),
+        "--playground".to_owned(),
         "--maker".to_owned(),
     ];
     assert_eq!(native_route(arguments.iter()), Route::Maker);

@@ -12,6 +12,10 @@ pub const CLOUD_PERIOD_TILES: f64 = 12.0;
 pub const CLOUD_SHADOW_ALPHA: f32 = 0.18;
 
 /// How fast the clouds drift, as a fraction of a tile per real second: `x` across the screen,
+/// `y` down it.
+///
+/// It is a fraction of a tile rather than a length in pixels, so a cloud crosses the same amount
+/// of *world* per second whatever size the tile is drawn at.
 pub const CLOUD_DRIFT: (f64, f64) = (2.0 / 40.0, 0.5 / 20.0);
 
 /// The drifting pattern of cloud shadows, and the texture it is drawn from.
@@ -71,6 +75,12 @@ fn drift_after(drift: (f64, f64), elapsed_ms: f64) -> (f64, f64) {
 }
 
 /// Where each copy of the pattern goes to cover a `screen`-sized view, given one copy's top left
+/// corner at `anchor` and a period of `period` pixels.
+///
+/// The pattern repeats, so the copy that matters is the one nearest the view: the anchor is
+/// brought back to within a period of the top left corner and the copies walk from there. Drawing
+/// from the anchor itself works out the same but asks for a copy per period the camera has
+/// travelled, which after a walk across the world is thousands of them.
 pub fn cloud_copies(anchor: (f64, f64), period: (f64, f64), screen: (f64, f64)) -> Vec<(f64, f64)> {
     if !(period.0 > 0.0 && period.1 > 0.0) {
         return Vec::new();

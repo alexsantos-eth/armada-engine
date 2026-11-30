@@ -16,72 +16,72 @@ La hotbar, el globo de aviso, la nota y las ganancias los pinta el HUD de arcill
 
 #### Funciones y métodos
 
-- [`slot_rects`](hotbar.rs#L37) — Los cuadrados de `capacity` slots en una fila centrada abajo, encogidos si la fila no cabe entre los márgenes.
+- [`slot_rects`](hotbar.rs) — Los cuadrados de `capacity` slots en una fila centrada abajo, encogidos si la fila no cabe entre los márgenes.
   - Firma: `pub(crate) fn slot_rects(width: f32, height: f32, capacity: usize) -> Vec<SlotRect> {`
-- [`slot_label`](hotbar.rs#L56) — Nombre y cantidad de una pila tal como los escribe el slot.
+- [`slot_label`](hotbar.rs) — Nombre y cantidad de una pila tal como los escribe el slot.
   - Firma: `pub(crate) fn slot_label(stack: &ItemStack, items: &ItemCatalog) -> (String, String) {`
-- [`prompt`](hotbar.rs#L64) — La barra de progreso del harvest mientras está en marcha, con su fracción hecha.
+- [`prompt`](hotbar.rs) — La barra de progreso del harvest mientras está en marcha, con su fracción hecha.
   - Firma: `pub(crate) fn prompt(status: &HarvestStatus) -> Option<Prompt> {`
-- [`gain_text`](hotbar.rs#L83) — La nota de lo que dio una recolección, una entrada por rendimiento.
+- [`gain_text`](hotbar.rs) — La nota de lo que dio una recolección, una entrada por rendimiento.
   - Firma: `pub(crate) fn gain_text(yields: &[HarvestYield], items: &ItemCatalog) -> String {`
-- [`draw_hotbar`](hotbar.rs#L110) — Pinta los slots, la barra de progreso mientras se trabaja y la nota.
+- [`draw_hotbar`](hotbar.rs) — Pinta los slots, la barra de progreso mientras se trabaja y la nota.
   - Firma: `pub(crate) fn draw_hotbar( carried: &Carried, items: &ItemCatalog, prompt: Option<&Prompt>, note: Option<&str>, ) {`
 
 #### Constantes
 
-- [`SLOT_SIZE`](hotbar.rs#L19) — Lado máximo de un slot en píxeles. `pub(crate) const SLOT_SIZE: f32 = 54.0;`
-- [`SLOT_GAP`](hotbar.rs#L21) — Separación entre slots. `pub(crate) const SLOT_GAP: f32 = 6.0;`
-- [`SLOT_MARGIN`](hotbar.rs#L23) — Margen entre la barra y los bordes de la pantalla. `pub(crate) const SLOT_MARGIN: f32 = 24.0;`
-- [`FULL_NOTE`](hotbar.rs#L80) — La nota que deja una recogida cuando algo al alcance no cupo: «Inventario lleno».
-- [`GAIN_NOTE_MS`](hotbar.rs#L25) — Cuánto dura la nota de una recolección. `pub(crate) const GAIN_NOTE_MS: f64 = 1600.0;`
+- [`SLOT_SIZE`](hotbar.rs) — Lado máximo de un slot en píxeles. `pub(crate) const SLOT_SIZE: f32 = 54.0;`
+- [`SLOT_GAP`](hotbar.rs) — Separación entre slots. `pub(crate) const SLOT_GAP: f32 = 6.0;`
+- [`SLOT_MARGIN`](hotbar.rs) — Margen entre la barra y los bordes de la pantalla. `pub(crate) const SLOT_MARGIN: f32 = 24.0;`
+- [`FULL_NOTE`](hotbar.rs) — La nota que deja una recogida cuando algo al alcance no cupo: «Inventario lleno».
+- [`GAIN_NOTE_MS`](hotbar.rs) — Cuánto dura la nota de una recolección. `pub(crate) const GAIN_NOTE_MS: f64 = 1600.0;`
 
 #### Tipos
 
-- [`SlotRect`](hotbar.rs#L29) — El cuadrado de un slot en pantalla.
-- [`Prompt`](hotbar.rs#L14) — La barra de progreso del harvest mientras está en marcha (su fracción hecha).
+- [`SlotRect`](hotbar.rs) — El cuadrado de un slot en pantalla.
+- [`Prompt`](hotbar.rs) — La barra de progreso del harvest mientras está en marcha (su fracción hecha).
 
 ### `hud_frame.rs`
 
 Lo que el HUD sabe de la recolección. Puro; se prueba en `hud_frame.test.rs`.
 
-- [`hud_frame`](hud_frame.rs#L39) — El fotograma del HUD: cada slot con id, nombre y cantidad; la acción del `HarvestStatus` con herramienta (`Talar`/`axe`, `Picar`/`pickaxe`, `Atrapar`/`net`, `Recoger`/`hand`, según la regla); el progreso en centésimas mientras se trabaja, el punto arriba del jugador donde satan y el material que va a soltar (el primer rendimiento del target, nombre del `ItemDef`); de la nota solo pasa «Inventario lleno», porque las ganancias van aparte.
+- [`hud_frame`](hud_frame.rs) — El fotograma del HUD: cada slot con id, nombre y cantidad; la acción del `HarvestStatus` con herramienta (`Talar`/`axe`, `Picar`/`pickaxe`, `Atrapar`/`net`, `Recoger`/`hand`, según la regla); el progreso en centésimas mientras se trabaja, el punto arriba del jugador donde satan y el material que va a soltar (el primer rendimiento del target, nombre del `ItemDef`); de la nota solo pasa «Inventario lleno», porque las ganancias van aparte.
   - Firma: `pub(crate) fn hud_frame( carried: &Carried, items: &ItemCatalog, status: &HarvestStatus, note: Option<&str>, touch: bool, progress_at: Option<(f32, f32)>, ) -> UiFrame {`
-- [`gains`](hud_frame.rs#L98) — Una ganancia por depósito en un slot, con su índice, el ítem, la cantidad y el punto de salida.
+- [`gains`](hud_frame.rs) — Una ganancia por depósito en un slot, con su índice, el ítem, la cantidad y el punto de salida.
   - Firma: `pub(crate) fn gains(stacks: &[StackGain], items: &ItemCatalog, at: (f32, f32)) -> Vec<UiGain> {`
-- [`screen_share`](hud_frame.rs#L114) — Un punto de pantalla como fracción del ancho y el alto, recortado a la pantalla; el centro si la pantalla no tiene tamaño.
+- [`screen_share`](hud_frame.rs) — Un punto de pantalla como fracción del ancho y el alto, recortado a la pantalla; el centro si la pantalla no tiene tamaño.
   - Firma: `pub(crate) fn screen_share(x: f64, y: f64, width: f32, height: f32) -> (f32, f32) {`
 
 ### `impact.rs`
 
 Lo que un golpe hace a la vista. `Game::step_harvest` le pasa a `Impacts::notice` la cuenta de golpes del recolector, lo golpeado, lo derribado en ese paso y el color del item que da; un golpe nuevo sacude la entidad (`SHAKE_MS`, `SHAKE_AMPLITUDE` del ancho de la casilla, `SHAKE_SWINGS` vaivenes que se apagan) y deja una ráfaga pendiente; un derribo deja una ráfaga grande. `notice` devuelve el `Blow` que notó y `step_harvest` lo hace sonar (`HarvestHit` o `HarvestFell`). La escena corre el ancla de la entidad con `shake_of` al colocarla y entrega las ráfagas al polvo (`DustPuffs::chip`). Todo es puro y se prueba en `impact.test.rs`.
 
-- [`shake_offset`](impact.rs#L48) — Desplazamiento lateral de un sprite que se sacude, en partes del ancho de la casilla: un seno que empieza y acaba quieto y se apaga.
+- [`shake_offset`](impact.rs) — Desplazamiento lateral de un sprite que se sacude, en partes del ancho de la casilla: un seno que empieza y acaba quieto y se apaga.
   - Firma: `pub(crate) fn shake_offset(left_ms: f64) -> f64 {`
-- [`Impacts::notice`](impact.rs#L58) — Nota un golpe o un derribo nuevos: sacude el objetivo y deja la ráfaga pendiente.
+- [`Impacts::notice`](impact.rs) — Nota un golpe o un derribo nuevos: sacude el objetivo y deja la ráfaga pendiente.
   - Firma: `pub(crate) fn notice( &mut self, strikes: u64, struck: Option<&HarvestTarget>, felled: Option<&HarvestTarget>, color: Option<u32>, ) -> Option<Blow> {`
-- [`Impacts::advance`](impact.rs#L91) — Envejece la sacudida.
+- [`Impacts::advance`](impact.rs) — Envejece la sacudida.
   - Firma: `pub(crate) fn advance(&mut self, elapsed_ms: f64) {`
-- [`Impacts::shake_of`](impact.rs#L101) — El desplazamiento de una entidad mientras se sacude.
+- [`Impacts::shake_of`](impact.rs) — El desplazamiento de una entidad mientras se sacude.
   - Firma: `pub(crate) fn shake_of(&self, id: &str) -> Option<f64> {`
-- [`Impacts::take_bursts`](impact.rs#L109) — Las ráfagas pendientes, vaciadas.
+- [`Impacts::take_bursts`](impact.rs) — Las ráfagas pendientes, vaciadas.
   - Firma: `pub(crate) fn take_bursts(&mut self) -> Vec<Burst> {`
-- [`SHAKE_MS`](impact.rs#L12), [`SHAKE_AMPLITUDE`](impact.rs#L14), [`SHAKE_SWINGS`](impact.rs#L16) — Duración, amplitud y vaivenes de la sacudida.
-- [`Burst`](impact.rs#L20) — Una ráfaga pendiente: ancla, bloque, color y si es un derribo.
-- [`Blow`](impact.rs#L31) — Lo que hizo el golpe de un paso, para su sonido: `Strike` o `Felled`.
-- [`Impacts`](impact.rs#L40) — Sacudida y ráfagas en vuelo.
+- [`SHAKE_MS`](impact.rs), [`SHAKE_AMPLITUDE`](impact.rs), [`SHAKE_SWINGS`](impact.rs) — Duración, amplitud y vaivenes de la sacudida.
+- [`Burst`](impact.rs) — Una ráfaga pendiente: ancla, bloque, color y si es un derribo.
+- [`Blow`](impact.rs) — Lo que hizo el golpe de un paso, para su sonido: `Strike` o `Felled`.
+- [`Impacts`](impact.rs) — Sacudida y ráfagas en vuelo.
 
 ### `drop_view.rs`
 
 Cómo se ve una pieza-item en el suelo. Al aparecer vuela en arco desde lo que lo soltó hasta donde cae (`TOSS_MS`, `TOSS_HEIGHT`) hasta `PIECE_HOVER` sobre el suelo y luego sube y baja un poco (`BOB_LIFT`, `BOB_MS`, con una fase por id para que no floten todos a la vez). `DropViews` lleva cuánto lleva cada uno en el suelo; los que ya estaban al abrir la partida no vuelan (`DropViews::landed`). `Game::collect_drops` (`src/game/scene.rs`) dibuja cada pieza con su sprite de Blender (`Drop::piece`, el mismo `debris/p_<hash>` de la explosión) sobre una sombra pequeña (`DROP_SHADOW_SCALE` de la del jugador), ordenado con las figuras. Las reglas de movimiento son puras y se prueban en `drop_view.test.rs`.
 
-- [`toss`](drop_view.rs#L29) — Dónde se dibuja un montón y a qué altura, `age_ms` después de caer.
+- [`toss`](drop_view.rs) — Dónde se dibuja un montón y a qué altura, `age_ms` después de caer.
   - Firma: `pub(crate) fn toss(age_ms: f64, drop: &Drop) -> DropPose {`
-- [`DropViews::landed`](drop_view.rs#L56) — Vistas de montones que ya estaban en el suelo: ninguno vuela.
+- [`DropViews::landed`](drop_view.rs) — Vistas de montones que ya estaban en el suelo: ninguno vuela.
   - Firma: `pub(crate) fn landed(drops: &[Drop]) -> Self {`
-- [`DropViews::advance`](drop_view.rs#L65) — Envejece los montones; uno nuevo empieza a volar y uno que ya no está se olvida. Devuelve cuántos terminaron su vuelo en esa llamada, y `collect_drops` hace sonar `ItemDrop` si fue alguno.
+- [`DropViews::advance`](drop_view.rs) — Envejece los montones; uno nuevo empieza a volar y uno que ya no está se olvida. Devuelve cuántos terminaron su vuelo en esa llamada, y `collect_drops` hace sonar `ItemDrop` si fue alguno.
   - Firma: `pub(crate) fn advance(&mut self, elapsed_ms: f64, drops: &[Drop]) -> usize {`
-- [`DropViews::age`](drop_view.rs#L73) — Cuánto lleva un montón en el suelo.
+- [`DropViews::age`](drop_view.rs) — Cuánto lleva un montón en el suelo.
   - Firma: `pub(crate) fn age(&self, id: u64) -> f64 {`
-- [`TOSS_MS`](drop_view.rs#L13), [`TOSS_HEIGHT`](drop_view.rs#L15), [`BOB_LIFT`](drop_view.rs#L17), [`BOB_MS`](drop_view.rs#L19) — Duración y altura del lanzamiento, y altura y periodo del vaivén.
-- [`DropPose`](drop_view.rs#L23) — Dónde se dibuja un montón: su punto en el suelo y su altura.
-- [`DropViews`](drop_view.rs#L50) — Cuánto lleva cada montón en el suelo.
+- [`TOSS_MS`](drop_view.rs), [`TOSS_HEIGHT`](drop_view.rs), [`BOB_LIFT`](drop_view.rs), [`BOB_MS`](drop_view.rs) — Duración y altura del lanzamiento, y altura y periodo del vaivén.
+- [`DropPose`](drop_view.rs) — Dónde se dibuja un montón: su punto en el suelo y su altura.
+- [`DropViews`](drop_view.rs) — Cuánto lleva cada montón en el suelo.

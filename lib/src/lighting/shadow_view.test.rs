@@ -51,6 +51,10 @@ fn the_nine_chunks_around_one_include_it_once() {
 }
 
 /// A column's quad reads the map at the middle of the square's outermost texels and not at its
+/// edges, because an edge blends in half of the next column's texel — and that column stands at
+/// another level and is drawn somewhere else. The ground used to read the map through a lattice
+/// of corners and had the same rule for the same reason; now the sampler does it, and this is
+/// the arithmetic that still has to hold.
 #[test]
 fn a_columns_quad_reads_inside_its_own_square_of_the_map() {
     let per_tile = f64::from(SHADOW_MAP_PIXELS_PER_TILE);
@@ -62,6 +66,8 @@ fn a_columns_quad_reads_inside_its_own_square_of_the_map() {
 }
 
 /// Every shadow is drawn out of the shared atlas, so that binding it changes nothing and the
+/// ground and its shadows stay one batch. Without the patch each shadow would bind a texture of
+/// its own, which is a draw call per shadow and what this whole arrangement exists to avoid.
 #[test]
 fn the_atlas_carries_the_white_patch_the_shadows_are_drawn_from() {
     use iso::assets::AssetManifest;
@@ -156,6 +162,8 @@ fn a_clear_grid_asks_for_no_lattice() {
 }
 
 /// A shadow is laid on the cell itself, which only works while every terrain block is drawn at
+/// least a whole cell wide: a narrower block lets the grooves between blocks show through the
+/// shadow as light lines. The manifest has to say that every block is wide enough.
 #[test]
 fn every_terrain_block_is_drawn_at_least_a_whole_cell_wide() {
     use iso::assets::{AssetManifest, terrain_sprite_source};

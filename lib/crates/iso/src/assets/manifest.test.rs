@@ -150,6 +150,7 @@ fn rejects_duplicate_id() {
 }
 
 /// Version 1 held every sprite in the one atlas and gave the player's sheets no grid, so a
+/// manifest of that version cannot say where a pose is and is refused rather than guessed at.
 #[test]
 fn rejects_unsupported_schema() {
     let mut m = manifest();
@@ -165,6 +166,7 @@ fn rejects_unsupported_schema() {
 }
 
 /// A sheet of poses with a texture of its own: the frames are checked against that texture,
+/// not against the atlas, and its grid has to describe them.
 fn sheet_entry() -> AssetEntry {
     AssetEntry {
         id: "player_jump".to_owned(),

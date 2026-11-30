@@ -4,6 +4,7 @@ use iso::assets::AssetManifest;
 use crate::game::config::WORLD_SEED as SEED;
 
 /// The shipped atlas, read as the client reads it, so these checks fail when a top is dropped
+/// from the pipeline rather than when the ground quietly stops growing anything.
 fn shipped() -> AssetManifest {
     serde_json::from_str(include_str!("../../content/json/assets.manifest.json"))
         .expect("the asset manifest is valid JSON")
@@ -24,6 +25,7 @@ fn columns(side: i32) -> impl Iterator<Item = (i32, i32)> {
 }
 
 /// Every top the content asks for is in the shipped atlas and was measured. Dressing the ground
+/// costs no extra texture: these are packed with the plain block.
 #[test]
 fn every_grass_top_is_in_the_shipped_atlas() {
     let manifest = shipped();
@@ -34,6 +36,7 @@ fn every_grass_top_is_in_the_shipped_atlas() {
 }
 
 /// A top is a whole grass block with clutter painted on, so it occupies its cell exactly as the
+/// plain block does. If it did not, a dressed column would sit out of line with its neighbours.
 #[test]
 fn a_top_stands_in_its_cell_exactly_where_the_plain_block_does() {
     let manifest = shipped();
@@ -52,6 +55,7 @@ fn a_top_stands_in_its_cell_exactly_where_the_plain_block_does() {
 }
 
 /// The shares are content, and they have to leave most of the grass plain: dressing all of it
+/// would read as a texture rather than as meadows.
 #[test]
 fn the_tops_dress_about_a_third_of_the_grass() {
     let total: f64 = GRASS_TOPS.iter().map(|(_, chance)| chance).sum();
@@ -147,6 +151,7 @@ fn a_dressed_bare_ground_cell_stays_plain() {
 }
 
 /// A missing top is left out and the rest take its share, rather than the ground showing a hole
+/// or the grass going plain altogether.
 #[test]
 fn a_top_the_atlas_lacks_is_left_out_and_the_others_still_grow() {
     let manifest = shipped();
@@ -188,6 +193,7 @@ fn no_artwork_at_all_leaves_the_grass_plain() {
 }
 
 /// The materials that have no zones are drawn as painted; the ones that do are never drawn
+/// brighter than painted, because a zone is a multiplier.
 #[test]
 fn only_the_land_materials_are_tinted_and_never_brightened() {
     let manifest = shipped();
@@ -220,6 +226,7 @@ fn only_the_land_materials_are_tinted_and_never_brightened() {
 }
 
 /// A path is grass with earth trodden across it, so its grass edges have to take the colour of
+/// the meadow it crosses instead of being a stripe of some other zone.
 #[test]
 fn a_path_takes_the_colour_of_the_grass_it_crosses() {
     let manifest = shipped();
@@ -237,6 +244,7 @@ fn a_path_takes_the_colour_of_the_grass_it_crosses() {
 }
 
 /// The grass palette has to read through the baked shadows and the day's light, so its ends are
+/// a visible distance from plain white; the bare ground's is deliberately faint.
 #[test]
 fn the_grass_zones_read_and_the_ground_zones_whisper() {
     let (_, grass) = GRASS_TINTS;
@@ -259,6 +267,7 @@ fn the_grass_zones_read_and_the_ground_zones_whisper() {
 }
 
 /// Both halves follow the world seed, so a world always looks the way it looked, and two worlds
+/// do not share one set of meadows.
 #[test]
 fn the_dressing_follows_the_world_seed() {
     let manifest = shipped();
@@ -308,6 +317,7 @@ fn the_shipped_biomes_validate_against_the_entity_catalog() {
 }
 
 /// Every land biome paints its own grass over at least one column, and no two biomes agree on
+/// every column.
 #[test]
 fn each_shipped_biome_paints_the_grass_differently_somewhere() {
     let manifest = shipped();

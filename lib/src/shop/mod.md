@@ -14,26 +14,26 @@ La tienda abierta no se guarda: solo la cartera (`systems.economy`) y lo que cam
 
 ### `session.rs`
 
-- [`Shop`](session.rs#L36) — Una tienda abierta: pestaña, fila bajo el cursor y último mensaje. `open`, `press`, `clamp`, `say` y `advance`.
-- [`Tab`](session.rs#L8), [`ShopKey`](session.rs#L17), [`ShopEvent`](session.rs#L27) — Las pestañas, las teclas que entiende (venga del teclado, del puntero o de una escena) y lo que piden al juego.
-- [`MESSAGE_MS`](session.rs#L4) — Cuánto dura el mensaje de un trato.
+- [`Shop`](session.rs) — Una tienda abierta: pestaña, fila bajo el cursor y último mensaje. `open`, `press`, `clamp`, `say` y `advance`.
+- [`Tab`](session.rs), [`ShopKey`](session.rs), [`ShopEvent`](session.rs) — Las pestañas, las teclas que entiende (venga del teclado, del puntero o de una escena) y lo que piden al juego.
+- [`MESSAGE_MS`](session.rs) — Cuánto dura el mensaje de un trato.
 
 ### `rows.rs`
 
-- [`rows`](rows.rs#L56) — Las filas de una pestaña a partir de lo que lleva el jugador, su cartera y el mercado.
+- [`rows`](rows.rs) — Las filas de una pestaña a partir de lo que lleva el jugador, su cartera y el mercado.
   - Firma: `pub(crate) fn rows(tab: Tab, stock: &ShopStock<'_>) -> Vec<ShopRow> {`
-- [`trade`](rows.rs#L117) — Hace el trato de una fila y dice qué pasó con las palabras de la tienda.
+- [`trade`](rows.rs) — Hace el trato de una fila y dice qué pasó con las palabras de la tienda.
   - Firma: `pub(crate) fn trade( row: &ShopRow, carried: &mut Carried, wallet: &mut Wallet, market: &Market, economy: &EconomyCatalog, items: &ItemCatalog, ) -> Result<String, &'static str> {`
-- [`ShopRow`](rows.rs#L20), [`RowAction`](rows.rs#L11), [`ShopStock`](rows.rs#L37), [`tool_piece`](rows.rs#L46) — Una línea de la tienda, lo que hace, de dónde se lee todo y la pieza del kit de cada familia de herramienta.
+- [`ShopRow`](rows.rs), [`RowAction`](rows.rs), [`ShopStock`](rows.rs), [`tool_piece`](rows.rs) — Una línea de la tienda, lo que hace, de dónde se lee todo y la pieza del kit de cada familia de herramienta.
 
 ### `mark.rs`
 
-- [`MarketMark`](mark.rs#L18) — Un mercado en pantalla: dónde reposa su icono, su lado y si el jugador lo tiene al alcance.
-- [`mark_pose`](mark.rs#L42) — La pose del icono en un instante: sube y baja (`BOB_MS`), con fase propia por mercado, y late si está al alcance.
-- [`mark_side`](mark.rs#L36), [`mark_rect`](mark.rs#L56) — El lado según el ancho de casilla y el cuadrado que recibe el toque.
+- [`MarketMark`](mark.rs) — Un mercado en pantalla: dónde reposa su icono, su lado y si el jugador lo tiene al alcance.
+- [`mark_pose`](mark.rs) — La pose del icono en un instante: sube y baja (`BOB_MS`), con fase propia por mercado, y late si está al alcance.
+- [`mark_side`](mark.rs), [`mark_rect`](mark.rs) — El lado según el ancho de casilla y el cuadrado que recibe el toque.
 
 ### `layout.rs`
 
-- [`ShopLayout::new`](layout.rs#L59) — Panel centrado, pestañas, botón de cierre, filas visibles (hasta 6, con desplazamiento que sigue al cursor) y pie.
+- [`ShopLayout::new`](layout.rs) — Panel centrado, pestañas, botón de cierre, filas visibles (hasta 6, con desplazamiento que sigue al cursor) y pie.
   - Firma: `pub(crate) fn new(width: f32, height: f32, count: usize, cursor: usize) -> Self {`
-- [`ShopLayout::hit`](layout.rs#L119) — Sobre qué está un punto (`Hit`): pestaña, fila, cierre, panel o fuera.
+- [`ShopLayout::hit`](layout.rs) — Sobre qué está un punto (`Hit`): pestaña, fila, cierre, panel o fuera.

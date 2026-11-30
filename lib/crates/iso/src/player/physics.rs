@@ -109,6 +109,10 @@ pub const PLAYER_TAKEOFF_TICKS: i32 = 2;
 /// Vertical speed under which a jump is at its apex.
 pub const PLAYER_APEX_SPEED: f64 = PLAYER_GRAVITY;
 /// The facings the player is drawn in: the sixteen points of the compass, counter-clockwise on
+/// screen from east, which are the rows of its sheets of poses.
+///
+/// Sixteen facings turn the figure 22.5° from one row to the next, so a turn does not read as a
+/// snap. The sheets in `assets/player-16/` have one row per name here and in this order.
 pub const PLAYER_FACINGS: [&str; 16] = [
     "east",
     "east-north-east",
@@ -203,6 +207,7 @@ pub struct PlayerObstacle {
     pub height: Option<f64>,
     pub elevation: Option<f64>,
     /// Side of the square it blocks, as a fraction of the block, precomputed for the column
+    /// the obstacle stands on. Without it, the whole block blocks.
     pub collision_at: Option<f64>,
     /// Where that square is centred, for a body that moves (a character walking by). `None`
     /// centres it on the column that reports it, which is where a placed entity stands.

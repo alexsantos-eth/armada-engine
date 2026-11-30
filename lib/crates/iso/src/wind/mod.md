@@ -14,19 +14,19 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 
 #### Funciones
 
-- [`sway_phase`](sway.rs#L21) — Fase (radianes, en `[0, 2π)`) de la entidad con este `id` de instancia: un hash de él (`derive_seed(0, "sway@{id}")`), de modo que los vecinos no se mecen al unísono y la instancia se mece igual siempre que se muestra.
+- [`sway_phase`](sway.rs) — Fase (radianes, en `[0, 2π)`) de la entidad con este `id` de instancia: un hash de él (`derive_seed(0, "sway@{id}")`), de modo que los vecinos no se mecen al unísono y la instancia se mece igual siempre que se muestra.
   - Firma: `pub fn sway_phase(id: &str) -> f64 {`
 
-- [`sway_offset`](sway.rs#L30) — Desplazamiento horizontal de la punta del sprite (píxeles de mundo, positivo a la derecha) en el instante `time_ms`: una onda principal de `sway.period` más [`SWAY_GUST_WEIGHT`](sway.rs#L13) de otra onda [`SWAY_GUST_RATE`](sway.rs#L16) veces más rápida, desplazada por `phase` ([`sway_phase`](sway.rs#L21)), nunca más allá de `sway.amplitude × strength`.
+- [`sway_offset`](sway.rs) — Desplazamiento horizontal de la punta del sprite (píxeles de mundo, positivo a la derecha) en el instante `time_ms`: una onda principal de `sway.period` más [`SWAY_GUST_WEIGHT`](sway.rs) de otra onda [`SWAY_GUST_RATE`](sway.rs) veces más rápida, desplazada por `phase` ([`sway_phase`](sway.rs)), nunca más allá de `sway.amplitude × strength`.
   - Firma: `pub fn sway_offset(sway: &EntitySway, phase: f64, time_ms: f64, strength: f64) -> f64 {`
 
 #### Constantes
 
-- [`DEFAULT_WIND_STRENGTH`](sway.rs#L9) — La fuerza del viento cuando nada la dice (sin contenido de biomas): cada mece a su amplitud de autor por 1,5 (el antiguo default del cliente).
+- [`DEFAULT_WIND_STRENGTH`](sway.rs) — La fuerza del viento cuando nada la dice (sin contenido de biomas): cada mecimiento a su amplitud de autor por 1,5.
   - Declaración: `pub const DEFAULT_WIND_STRENGTH: f64 = 1.5;`
 
-- [`SWAY_GUST_WEIGHT`](sway.rs#L13) — Peso de la segunda onda, más rápida, en [`sway_offset`](sway.rs#L30): lo que impide que un mece marque el ritmo como un metrónomo.
+- [`SWAY_GUST_WEIGHT`](sway.rs) — Peso de la segunda onda, más rápida, en [`sway_offset`](sway.rs): lo que impide que un mece marque el ritmo como un metrónomo.
   - Declaración: `pub const SWAY_GUST_WEIGHT: f64 = 0.3;`
 
-- [`SWAY_GUST_RATE`](sway.rs#L16) — Cuántas veces es más rápida la segunda onda de [`sway_offset`](sway.rs#L30) que la primera.
+- [`SWAY_GUST_RATE`](sway.rs) — Cuántas veces es más rápida la segunda onda de [`sway_offset`](sway.rs) que la primera.
   - Declaración: `pub const SWAY_GUST_RATE: f64 = 2.3;`

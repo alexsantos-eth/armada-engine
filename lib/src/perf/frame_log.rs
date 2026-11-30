@@ -35,11 +35,13 @@ pub struct FrameSample {
     /// Chunks drawn this frame.
     pub chunks: usize,
     /// Chunks held in memory, drawn or not. Reported beside the drawn count because they are
+    /// different things: what is drawn is the camera's doing, what is held is the streamer's.
     pub chunks_alive: usize,
 }
 
 impl FrameSample {
     /// What this loop spent on the CPU. The rest of `frame_ms` went to the GPU or to waiting
+    /// for the display, and no work removed from this loop can win it back.
     pub fn cpu_ms(&self) -> f64 {
         self.simulation_ms + self.scene_ms + self.draw_ms
     }
@@ -58,6 +60,7 @@ impl Default for PerfLog {
 }
 
 /// Value at `fraction` of the way through `values` once sorted, nearest rank. `values` is
+/// sorted in place, which is why this takes it by value from the caller's scratch buffer.
 fn percentile(sorted: &[f64], fraction: f64) -> f64 {
     if sorted.is_empty() {
         return 0.0;
@@ -101,6 +104,7 @@ impl PerfLog {
     }
 
     /// Seconds the window covers, taken from the frames themselves rather than a clock, so the
+    /// span always matches the frames counted.
     pub fn span_seconds(&self) -> f64 {
         self.samples.iter().map(|s| s.frame_ms).sum::<f64>() / 1000.0
     }

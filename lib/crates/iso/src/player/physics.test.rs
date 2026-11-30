@@ -94,6 +94,7 @@ fn get_player_facing_east() {
 }
 
 /// The sixteen facings divide the turn evenly, counter-clockwise on screen from east, and a
+/// direction between two of them takes the nearer.
 #[test]
 fn get_player_facing_takes_the_nearest_of_sixteen() {
     let index = |x: f64, y: f64| PLAYER_FACINGS[get_player_facing(GridPoint { x, y }).unwrap()];
@@ -267,6 +268,7 @@ fn obstacle(side: f64) -> PlayerObstacle {
 }
 
 /// Walks the player straight along `+y` into the middle of `(1, 1)` and reports where it came
+/// to rest. Walking on one axis only keeps it from sliding around the obstacle.
 fn walk_into_centre(side: f64) -> GridPoint {
     let mut ground = ground_from(&["000", "000", "000"]);
     ground
@@ -341,6 +343,7 @@ fn walk_onto_stairs(ground: &mut CellGround) -> PlayerState {
 }
 
 /// A ledge is pulled up and stepped over; a flight of stairs is walked, so its rise and its
+/// advance happen together.
 #[test]
 fn a_climb_rises_before_it_advances_and_a_flight_does_both_at_once() {
     for progress in [0.25, 0.5, 0.75] {
@@ -355,6 +358,7 @@ fn a_climb_rises_before_it_advances_and_a_flight_does_both_at_once() {
 }
 
 /// Stepping onto a stairs block starts a flight: it crosses the whole block instead of just
+/// stepping over its edge.
 #[test]
 fn stepping_onto_a_stairs_block_starts_a_flight_across_it() {
     let mut ground = stairs_ground();
@@ -594,6 +598,7 @@ fn walking_off_a_plain_ledge_is_still_a_drop() {
 }
 
 /// A flight is taken one tread at a time: the feet lift onto a step and rest on it, instead of
+/// gliding up a ramp.
 #[test]
 fn a_flight_rises_one_tread_at_a_time() {
     let steps = f64::from(PLAYER_STAIRS_STEPS);
@@ -902,6 +907,7 @@ fn a_flight_is_a_wall_from_its_sides_at_the_top() {
 }
 
 /// A flight is taken from its foot, never over its sides: from the side it is a wall like any
+/// other block.
 #[test]
 fn a_flight_is_a_wall_from_its_sides() {
     let mut ground = flight_with_open_sides();

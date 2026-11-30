@@ -2,6 +2,7 @@ use super::*;
 use iso::assets::{AssetKind, SpriteAnchor};
 
 /// An image with one opaque square in the middle of a transparent field, four mask texels
+/// across, so a mask texel is one block of the source.
 fn chequered() -> Image {
     let (width, height) = (8u16, 8u16);
     let mut bytes = vec![0u8; usize::from(width) * usize::from(height) * 4];
@@ -140,7 +141,7 @@ fn an_unknown_silhouette_reads_nothing_instead_of_panicking() {
 #[test]
 fn a_sprite_sheet_is_not_a_silhouette() {
     let mut manifest = manifest(&[(
-        "/assets/player-16/walk.svg",
+        "/assets/player-16/walk.png",
         SpriteFrame {
             x: 0,
             y: 0,
@@ -151,7 +152,7 @@ fn a_sprite_sheet_is_not_a_silhouette() {
     manifest.entries[0].texture = Some("content/images/player-16_walk.png".into());
     let masks = SilhouetteMasks::from_image(&chequered(), &manifest);
 
-    assert_eq!(masks.index_of("/assets/player-16/walk.svg"), None);
+    assert_eq!(masks.index_of("/assets/player-16/walk.png"), None);
 }
 
 #[test]

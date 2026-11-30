@@ -1,7 +1,7 @@
 //! Build tool: write the geometry of an existing atlas back into its manifest.
 
 use image::RgbaImage;
-use iso::assets::{AssetManifest, SpriteFrame, raster_ink, sidecar_tiles};
+use iso::assets::{AssetManifest, SpriteFrame, measure_ink, sidecar_tiles};
 
 /// Bounding box of everything that is not fully transparent inside `frame`.
 fn opaque_bounds(atlas: &RgbaImage, frame: SpriteFrame) -> Option<SpriteFrame> {
@@ -28,11 +28,11 @@ fn opaque_bounds(atlas: &RgbaImage, frame: SpriteFrame) -> Option<SpriteFrame> {
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     if args.len() < 3 {
-        eprintln!("Usage: {} <manifest> <atlas> [svg_root]", args[0]);
+        eprintln!("Usage: {} <manifest> <atlas> [asset_root]", args[0]);
         std::process::exit(1);
     }
     let (manifest_path, atlas_path) = (&args[1], &args[2]);
-    let svg_root = args.get(3).map(String::as_str).unwrap_or("public");
+    let asset_root = args.get(3).map(String::as_str).unwrap_or(".");
 
     let json = std::fs::read_to_string(manifest_path).expect("read manifest");
     let mut manifest: AssetManifest = serde_json::from_str(&json).expect("parse manifest");
@@ -53,11 +53,11 @@ fn main() {
             // (`<stem>/sprite.png`), and its footprint comes from the `data.json` in it, or `None`
             // for a plain 1x1x1 asset — the same default `pack_atlas` uses.
             let stem = entry.source.trim_end_matches(".png");
-            let tiles = std::fs::read_to_string(format!("{svg_root}{stem}/data.json"))
+            let tiles = std::fs::read_to_string(format!("{asset_root}{stem}/data.json"))
                 .ok()
                 .and_then(|json| sidecar_tiles(&json).map(str::to_owned));
             entry.data_tiles = tiles.clone();
-            image::open(format!("{svg_root}{stem}/sprite.png"))
+            image::open(format!("{asset_root}{stem}/sprite.png"))
                 .ok()
                 .map(|source| source.to_rgba8())
                 .and_then(|source| {
@@ -70,7 +70,7 @@ fn main() {
                     };
                     let box_ = opaque_bounds(&source, whole)?;
                     let bounds = (box_.x, box_.y, box_.x + box_.width, box_.y + box_.height);
-                    raster_ink(canvas, bounds, tiles.as_deref())
+                    measure_ink(canvas, bounds, tiles.as_deref())
                 })
         } else {
             eprintln!(

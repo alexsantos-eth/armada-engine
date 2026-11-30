@@ -22,6 +22,7 @@ pub const UNLIT: f32 = 1.0;
 pub const SHEET_NORMALS: f32 = 2.0;
 
 /// The name the shader gives the shadow atlas. `Texture` and `_ScreenTexture` are Macroquad's
+/// own and cannot be reused.
 const SHADOW_MAP: &str = "ShadowMap";
 
 /// The name the shader gives the normal atlas, laid out like the sprite atlas at half the size.
@@ -31,8 +32,8 @@ const NORMAL_MAP: &str = "Normals";
 /// writes it beside the sprite atlas.
 pub const NORMAL_ATLAS_SOURCE: &str = "content/images/atlas-normals.png";
 
-/// What a face in shade is lit with, as a share of its colour: the sky of the renders the
-/// sprites used to be baked with (`SKY` in `artifacts/vox/clay/vox_render.py`).
+/// What a face in shade is lit with, as a share of its colour: the sky the sprites are
+/// rendered under (`SKY` in `artifacts/vox/clay/vox_render.py`).
 pub const AMBIENT: f32 = 0.375;
 
 /// The lowest altitude, as `sun.z`, that the sun's strength is normalised at, so a face turned
@@ -247,6 +248,7 @@ pub fn sun_uniform(toward: Vec3) -> Vec4 {
 }
 
 /// One vertex of the scene: a point, where to read the bound texture, a colour, and the two
+/// things [`SceneMaterial`] reads out of `normal`.
 pub fn vertex(
     position: (f32, f32),
     uv: (f32, f32),

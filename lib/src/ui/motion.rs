@@ -1,4 +1,4 @@
-//! The kit's animations as pure curves, ported from `web/ui/armada-ui.css` (`ac-pop`, `ac-out`,
+//! The kit's animations as pure curves, matching `web/ui/armada-ui.css` (`ac-pop`, `ac-out`,
 //! `ac-bump`, `ac-chop`) and the flight of `ArmadaUI.fly`. Times are milliseconds since the
 //! animation started; lengths are screen pixels. Keyframes are joined linearly.
 

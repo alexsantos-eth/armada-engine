@@ -51,10 +51,6 @@ const MAKER_FLAG: &str = "--maker";
 /// The argument that runs a native build with the overlay on from the first frame.
 #[cfg(any(not(target_arch = "wasm32"), test))]
 const PLAYGROUND_FLAG: &str = "--playground";
-/// The argument that runs a native build as the game is presented, with no overlay. It is what
-/// a native run does anyway; it stays so that old command lines keep working.
-#[cfg(any(not(target_arch = "wasm32"), test))]
-const PLAIN_FLAG: &str = "--plain";
 /// The argument that runs a scene file; the scene itself is read by `testbed::scene_path`.
 #[cfg(any(not(target_arch = "wasm32"), test))]
 const SCENE_FLAG: &str = "--scene";
@@ -105,9 +101,6 @@ fn native_route<'a>(arguments: impl Iterator<Item = &'a String>) -> Route {
         }
         if argument == PLAYGROUND_FLAG {
             route = Route::Playground;
-        }
-        if argument == PLAIN_FLAG {
-            route = Route::Plain;
         }
         if argument == SCENE_FLAG || argument.starts_with(&format!("{SCENE_FLAG}=")) {
             route = Route::Script;

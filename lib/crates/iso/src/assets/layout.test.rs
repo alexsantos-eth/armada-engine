@@ -1,5 +1,5 @@
 use super::{SpriteBand, SpriteLayout, footprint_band, ink_layout, sway_band};
-use crate::assets::ink::{InkBox, asset_ink};
+use crate::assets::ink::InkBox;
 use crate::projection::ScreenPoint;
 
 const TILE_WIDTH: f64 = 80.0;
@@ -11,6 +11,7 @@ fn ground() -> ScreenPoint {
 }
 
 /// A block drawn over the whole tile: a tile across, from half a tile height below the ground
+/// centre up over the block's body.
 #[test]
 fn a_full_block_covers_its_tile_and_stands_on_it() {
     let ink = InkBox {
@@ -33,6 +34,7 @@ fn a_full_block_covers_its_tile_and_stands_on_it() {
 }
 
 /// The reason this exists: a tree's drawing stops at the foot of its trunk, so it stands at the
+/// centre of its tile, not on the south corner the template reaches down to.
 #[test]
 fn a_tree_stands_at_the_centre_of_its_tile() {
     let tree = InkBox {
@@ -114,14 +116,16 @@ fn the_tile_width_scales_the_whole_rectangle() {
 }
 
 /// The measurement and the placement have to agree about the anchor, so this goes from a source
+/// asset's own coordinates all the way to pixels: a drawing covering the quarter tile north of
+/// the anchor lands exactly there.
 #[test]
 fn a_measured_asset_lands_where_it_was_drawn() {
-    let svg = concat!(
-        r#"<svg viewBox="0 -341 1024 853">"#,
-        r#"<path fill="transparent" d="M512.0,0.0 1024.0,256.0 512.0,512.0 0.0,256.0 Z" />"#,
-        r#"<path d="M256.0,0.0 768.0,0.0 768.0,256.0 256.0,256.0 Z" /></svg>"#,
-    );
-    let ink = asset_ink(svg).expect("measured");
+    let ink = InkBox {
+        x: -0.25,
+        y: -0.25,
+        width: 0.5,
+        height: 0.25,
+    };
     let layout = ink_layout(ScreenPoint { x: 100.0, y: 200.0 }, ink, TILE_WIDTH);
     assert_eq!(layout.x, 100.0 - 20.0, "a quarter tile left of the anchor");
     assert_eq!(layout.width, 40.0, "half a tile across");
@@ -134,6 +138,7 @@ fn a_measured_asset_lands_where_it_was_drawn() {
 }
 
 /// A footprint along the engine's x: each cell is half a tile to the right and a quarter of
+/// one up the screen.
 const STEP_X: (f64, f64) = (TILE_WIDTH / 2.0, -TILE_WIDTH / 4.0);
 
 fn anchor() -> ScreenPoint {
@@ -141,6 +146,7 @@ fn anchor() -> ScreenPoint {
 }
 
 /// How far a point lies along the footprint, in cells, from the anchor cell's centre: the
+/// measure the cut is made in. The cuts fall on whole numbers, half a tile past each centre.
 fn cells_along(p: (f64, f64)) -> f64 {
     (p.0 - anchor().x) / STEP_X.0
 }
@@ -150,6 +156,7 @@ fn band(layout: SpriteLayout, index: i32, cells: i32) -> SpriteBand {
 }
 
 /// A band holds the drawing over its own cell and no more: the stretch of screen between the
+/// cuts half a tile past its centre and half a tile past the one in front of it.
 #[test]
 fn a_band_holds_only_its_own_cell() {
     let layout = SpriteLayout {
@@ -178,7 +185,8 @@ fn a_band_holds_only_its_own_cell() {
     }
 }
 
-/// The cut is vertical, like strips cut out of a texture, and not
+/// The cut is vertical, like strips cut out of a texture, and not slanted along the
+/// footprint's own axis.
 #[test]
 fn the_cut_falls_straight_down_the_screen() {
     let layout = SpriteLayout {
@@ -196,6 +204,8 @@ fn the_cut_falls_straight_down_the_screen() {
 }
 
 /// A cut at the cell's own centre gave the cell behind the near cell's own corner, and the
+/// ground a row in front then painted over it. The corner of the anchor cell's ground diamond —
+/// half a tile right of its centre, a quarter of one down — must stay in band 0.
 #[test]
 fn the_near_cell_keeps_its_own_corner() {
     let layout = SpriteLayout {
@@ -266,6 +276,7 @@ fn a_single_cell_sprite_is_not_cut() {
 }
 
 /// A footprint running along the engine's y goes the other way across the screen, so its cuts
+/// march the other way too — and the anchor cell is still the one nearest the camera.
 #[test]
 fn a_footprint_the_other_way_is_cut_the_other_way() {
     let layout = SpriteLayout {
