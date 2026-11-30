@@ -120,6 +120,8 @@ pub struct PhaseGrade {
     /// Unit vector towards the sun in the sprites' normal-map axes (x right-down on screen, −y
     /// left-down, z up): the sun the shadows are cast from, see [`sun_toward`].
     pub sun: Vec3,
+    /// How much of its bumps' shading the top of a block of terrain keeps; `1.0` all of it.
+    pub relief: f32,
 }
 
 /// The direction towards the sun that casts `shadow`, in the axes of the sprites' normal maps.
@@ -159,6 +161,7 @@ pub fn lerp_grade(from: PhaseGrade, to: PhaseGrade, t: f32) -> PhaseGrade {
         saturation: lerp_channel(from.saturation, to.saturation, t),
         lift: lerp_colour(from.lift, to.lift, t),
         sun: from.sun * (1.0 - t) + to.sun * t,
+        relief: lerp_channel(from.relief, to.relief, t),
     }
 }
 
@@ -213,6 +216,7 @@ pub const DAWN_GRADE: PhaseGrade = PhaseGrade {
     saturation: 1.0,
     lift: Color::new(0.0, 0.0, 0.0, 1.0),
     sun: Vec3::new(0.3287, 0.7716, 0.5446),
+    relief: 0.35,
 };
 
 /// Midday: the scene untouched.
@@ -221,6 +225,7 @@ pub const DAY_GRADE: PhaseGrade = PhaseGrade {
     saturation: 1.0,
     lift: Color::new(0.0, 0.0, 0.0, 1.0),
     sun: Vec3::new(0.6049, 0.1562, 0.7809),
+    relief: 1.0,
 };
 
 /// Sunset: the amber hour, punchier than dawn.
@@ -229,6 +234,7 @@ pub const SUNSET_GRADE: PhaseGrade = PhaseGrade {
     saturation: 1.1,
     lift: Color::new(0.0, 0.0, 0.0, 1.0),
     sun: Vec3::new(-0.2935, -0.7856, 0.5446),
+    relief: 0.35,
 };
 
 /// Night: the moonlit scene, cool, desaturated and with lifted blacks.
@@ -237,6 +243,7 @@ pub const NIGHT_GRADE: PhaseGrade = PhaseGrade {
     saturation: 0.75,
     lift: Color::new(0.012, 0.018, 0.045, 1.0),
     sun: Vec3::new(0.4116, -0.3087, 0.8575),
+    relief: 1.0,
 };
 
 /// The grade a baked phase presents with.

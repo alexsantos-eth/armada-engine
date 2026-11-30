@@ -114,7 +114,7 @@ pub(crate) async fn run(mut game: Game) {
             view.projection.tile_height as f32,
         );
         if let Some(material) = game.material.as_ref() {
-            material.set_light(grade.sun, &lamps, tile);
+            material.set_light(grade.sun, grade.relief, &lamps, tile);
         }
 
         let after_collect = get_time();
