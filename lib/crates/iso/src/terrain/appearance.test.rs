@@ -95,8 +95,8 @@ fn the_middle_zone_is_the_common_one_and_the_extremes_are_accents() {
     assert!(counts.iter().all(|count| *count > 0), "{:?}", counts);
 }
 
-/// A zone is a region, not a speckle: a column almost always shares its colour with its
-/// neighbour, which is what makes the tint read as geography.
+/// A zone is a region, not a speckle: a column almost always shares its colour with its neighbour,
+/// which is what makes the tint read as geography.
 #[test]
 fn a_tint_zone_is_a_region_rather_than_a_speckle() {
     let zones = TintZones::new(SEED, "terrain-tints:grass", 10.0, &GRASS).expect("a palette");

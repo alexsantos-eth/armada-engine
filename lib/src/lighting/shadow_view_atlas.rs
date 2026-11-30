@@ -17,8 +17,8 @@ pub const SLOT_COUNT: usize = (SLOTS_ACROSS * SLOTS_ACROSS) as usize;
 /// The width of the atlas, and the height of the chunk slots, in texels.
 pub const ATLAS_TEXELS: u32 = SLOT_TEXELS * SLOTS_ACROSS;
 
-/// The side of a fire slot, in texels: the strip under the chunk slots holds the shadows that
-/// fires throw on the entities near them, one square each.
+/// The side of a fire slot, in texels: the strip under the chunk slots holds the shadows that fires
+/// throw on the entities near them, one square each.
 pub const FIRE_SLOT_TEXELS: u32 = 256;
 
 /// How many fire shadows the strip holds at once.
@@ -64,8 +64,8 @@ impl SlotMap {
         Some(slot)
     }
 
-    /// Gives `coord` a slot: the one it already has, else a free one, else the one whose chunk
-    /// was wanted longest ago. Returns the slot and the chunk turned out of it, if any.
+    /// Gives `coord` a slot: the one it already has, else a free one, else the one whose chunk was
+    /// wanted longest ago.
     pub fn claim(&mut self, coord: ChunkCoord) -> (usize, Option<ChunkCoord>) {
         self.clock += 1;
         if let Some(slot) = self.slot_of(coord) {
@@ -194,8 +194,8 @@ impl ShadowAtlas {
         turned_out
     }
 
-    /// Copies a patch over part of `coord`'s map in its slot, and says whether the slot was
-    /// there to take it.
+    /// Copies a patch over part of `coord`'s map in its slot, and says whether the slot was there
+    /// to take it.
     pub fn put_part(&mut self, coord: ChunkCoord, copy: &iso::lighting::PatchCopy) -> bool {
         let Some(slot) = self.slots.slot_of(coord) else {
             return false;
@@ -221,8 +221,8 @@ impl ShadowAtlas {
         true
     }
 
-    /// Writes a `width` by `height` shadow into fire slot `slot`, at its corner; a shadow that
-    /// does not fit the slot is left out.
+    /// Writes a `width` by `height` shadow into fire slot `slot`, at its corner; a shadow that does
+    /// not fit the slot is left out.
     pub fn put_fire(&mut self, slot: usize, width: u32, height: u32, alpha: &[u8]) -> bool {
         if slot >= FIRE_SLOT_COUNT
             || width > FIRE_SLOT_TEXELS

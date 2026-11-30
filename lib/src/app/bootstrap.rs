@@ -1,9 +1,4 @@
-//! The app's composition root: the window the game opens in and the boot call handed to
-//! Macroquad.
-//!
-//! `window_conf` fixes the title ([`GAME_TITLE`]) and the default size; `run` boots the world
-//! and hands control to the frame loop. Kept separate from the crate root so the window
-//! configuration is testable without an async `main`.
+//! The app's composition root: the window the game opens in and the boot call handed to Macroquad.
 
 use macroquad::prelude::*;
 
@@ -13,8 +8,7 @@ use crate::loops;
 /// The window a run with no scene opens in, in pixels.
 const DEFAULT_WINDOW: (i32, i32) = (960, 600);
 
-/// The window a scene asks for, in pixels, or the default when it asks for none. A size that
-/// does not fit a window is ignored rather than refused.
+/// The window a scene asks for, in pixels, or the default when it asks for none.
 fn window_size(asked: Option<[u32; 2]>) -> (i32, i32) {
     let Some([width, height]) = asked else {
         return DEFAULT_WINDOW;
@@ -25,9 +19,8 @@ fn window_size(asked: Option<[u32; 2]>) -> (i32, i32) {
     }
 }
 
-/// The window the game opens in: titled after the game, 960×600 unless a scene asks for
-/// another size. The icon is deferred to the OS bundle (`None`), so a macOS `.app` shows its
-/// `game.icns` instead of Miniquad's default logo.
+/// The window the game opens in: titled after the game, 960×600 unless a scene asks for another
+/// size.
 pub(crate) fn window_conf() -> Conf {
     let asked = crate::testbed::scene_path()
         .and_then(|path| crate::testbed::load_scene(&path).ok())
@@ -42,8 +35,7 @@ pub(crate) fn window_conf() -> Conf {
     }
 }
 
-/// Boots the game (artwork, world, save) and runs the frame loop until exit. The route decides
-/// what is booted: the streamed world, or the editor's one flat chunk.
+/// Boots the game (artwork, world, save) and runs the frame loop until exit.
 pub(crate) async fn run() {
     let route = crate::gui::current();
     let scene = match crate::testbed::scene_path() {

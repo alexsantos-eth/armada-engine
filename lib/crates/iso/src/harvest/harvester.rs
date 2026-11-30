@@ -176,9 +176,8 @@ impl Harvester {
     }
 }
 
-/// The tool the player swings at an entity of `blueprint`: the best carried of the kind its
-/// harvest rule asks for. `None` when it is gathered by hand, has no rule, or the tool is not
-/// carried.
+/// The tool the player swings at an entity of `blueprint`: the best carried of the kind its harvest
+/// rule asks for.
 pub fn tool_in_hand<'a>(
     blueprint: &str,
     carried: &Carried,

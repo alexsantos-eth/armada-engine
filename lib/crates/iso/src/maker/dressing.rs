@@ -1,10 +1,4 @@
 //! The dressing chosen by hand over a cell: the colour zone and the top it grows.
-//!
-//! The noise decides how the whole world is dressed; an override replaces that answer for one
-//! cell, so the maker can paint a meadow of flowers or a darker patch where the field would
-//! have said otherwise. An empty dressing answers nothing and the noise stands. The overrides
-//! live in the grid's own per-cell store, grouped by chunk, which is what a save of one edited
-//! chunk will walk.
 
 use crate::grid::{CellMap, WorldCoord};
 

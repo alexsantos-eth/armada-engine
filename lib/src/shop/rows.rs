@@ -41,8 +41,8 @@ pub(crate) struct ShopStock<'a> {
     pub(crate) items: &'a ItemCatalog,
 }
 
-/// The rows of `tab`: what the player can sell (items villages pay for, summed over the slots,
-/// in the catalog's id order) or what is on today's shelf (cheapest first).
+/// The rows of `tab`: what the player can sell (items villages pay for, summed over the slots, in
+/// the catalog's id order) or what is on today's shelf (cheapest first).
 pub(crate) fn rows(tab: Tab, stock: &ShopStock<'_>) -> Vec<ShopRow> {
     match tab {
         Tab::Sell => stock

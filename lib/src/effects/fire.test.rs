@@ -1,5 +1,5 @@
-//! Tests for the campfire effects: the flicker of the flames, what the fire throws off and
-//! how long it lasts.
+//! Tests for the campfire effects: the flicker of the flames, what the fire throws off and how long
+//! it lasts.
 
 use super::*;
 

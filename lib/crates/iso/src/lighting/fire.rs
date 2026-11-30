@@ -1,8 +1,4 @@
 //! The shadow a fire casts: a point of light on the ground, seen from an entity near it.
-//!
-//! The sun's shadows are baked once per phase. A fire is close enough that its light comes from
-//! a different side for every entity, so each caster near one gets a shadow of its own, laid with
-//! the same volume stamps as the sun's but along the line that runs away from the flames.
 
 use super::ShadowProjection;
 
@@ -25,8 +21,7 @@ const ANGLE_STEP: f64 = 0.052;
 const STRETCH_STEP: f64 = 0.1;
 
 /// How a fire at `fire` (cell-centre tiles) lays the shadow of a caster standing at `foot`, or
-/// `None` when the caster is out of its reach. Direction and length are rounded to coarse steps:
-/// two casters of one kind in nearly the same place share a stamp.
+/// `None` when the caster is out of its reach.
 pub fn fire_projection(foot: (f64, f64), fire: (f64, f64)) -> Option<ShadowProjection> {
     let (dx, dy) = (foot.0 - fire.0, foot.1 - fire.1);
     let distance = dx.hypot(dy);
@@ -50,8 +45,8 @@ pub fn fire_projection(foot: (f64, f64), fire: (f64, f64)) -> Option<ShadowProje
     })
 }
 
-/// How dark a fire's shadow is at `distance` tiles from the fire, `0.0..=1.0`: full over the
-/// inner half of its reach, gone at the edge.
+/// How dark a fire's shadow is at `distance` tiles from the fire, `0.0..=1.0`: full over the inner
+/// half of its reach, gone at the edge.
 pub fn fire_shadow_strength(distance: f64) -> f64 {
     let t = ((1.0 - distance / FIRE_SHADOW_REACH) * 1.8).clamp(0.0, 1.0);
     t * t * (3.0 - 2.0 * t)

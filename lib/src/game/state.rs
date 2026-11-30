@@ -1,11 +1,4 @@
 //! The game's state and its boot: world, player, camera, artwork and saves.
-//!
-//! `Game::new` composes everything the frame needs and nothing else; the frame itself is
-//! `game::frame` (update) and `game::scene` (view), driven by `loops`.
-//!
-//! No test boots the game: `Game::new` depends on textures and audio devices. The pure rule it
-//! owns (`client_path`) is tested in `state.test.rs`; the boot path is checked manually with
-//! `scripts/run-native.sh` by the FILE_STRUCTURE exception for GPU/IO-bound code.
 
 use iso::assets::{AssetManifest, validate_manifest};
 use iso::camera::{Camera, CameraFocus};
@@ -128,8 +121,8 @@ pub(crate) struct Game {
     pub(crate) touch: TouchControls,
     /// The logical world clock; only the fixed step advances it.
     pub(crate) clock: WorldClock,
-    /// A phase picked by hand from the playground HUD, overriding the clock until it is
-    /// unpicked; `None` means the phase follows the game clock.
+    /// A phase picked by hand from the playground HUD, overriding the clock until it is unpicked;
+    /// `None` means the phase follows the game clock.
     pub(crate) phase_override: Option<iso::lighting::BakePhase>,
     pub(crate) tile_metrics: SceneMetrics,
     /// The editing session, on the `/maker` route only; `None` plays the streamed world.
@@ -138,18 +131,17 @@ pub(crate) struct Game {
     pub(crate) show_overlay: bool,
     /// The scripted run in flight, when a scene file is driving the game; `None` reads input.
     pub(crate) script: Option<crate::testbed::ScriptRun>,
-    /// Whether the world streams around the player. A blank world holds one chunk and never
-    /// generates, places, unloads or saves.
+    /// Whether the world streams around the player.
     pub(crate) streams: bool,
     /// Whether this run loads and writes the player's save.
     pub(crate) persists: bool,
-    /// Whether what is on screen is generated and its shadows are baked and faded in, as of
-    /// the end of the last frame. A scripted settle waits for it.
+    /// Whether what is on screen is generated and its shadows are baked and faded in, as of the end
+    /// of the last frame.
     pub(crate) lit: bool,
     /// The chunks the last frame drew, so a scripted report lists what its shots show.
     pub(crate) shown: Vec<iso::grid::ChunkCoord>,
-    /// Whether the player is wearing the jetpack: equipment the development surfaces toggle,
-    /// until it is an item found in the world. Worn, a held jump key flies (`PlayerState`).
+    /// Whether the player is wearing the jetpack: equipment the development surfaces toggle, until
+    /// it is an item found in the world.
     pub(crate) jetpack: bool,
     /// What can be carried, the tools and which entities yield what (`data/items.json`).
     pub(crate) items: iso::items::ItemCatalog,
@@ -194,12 +186,12 @@ pub(crate) struct Game {
     pub(crate) drop_views: crate::harvest::drop_view::DropViews,
     /// The shake of what the player strikes and the bursts of chips due; view state.
     pub(crate) impacts: crate::harvest::impact::Impacts,
-    /// The pieces each gatherable entity is built from (`content/json/entity-parts.json`), and
-    /// the entities coming apart into them; view state.
+    /// The pieces each gatherable entity is built from (`content/json/entity-parts.json`), and the
+    /// entities coming apart into them; view state.
     pub(crate) entity_parts: iso::debris::PartsCatalog,
     pub(crate) debris: crate::harvest::debris_view::DebrisView,
-    /// Real time the wind has been blowing, for the sway of what reacts to it; accumulates
-    /// frame time like the clouds and the dust, independent of the fixed step.
+    /// Real time the wind has been blowing, for the sway of what reacts to it; accumulates frame
+    /// time like the clouds and the dust, independent of the fixed step.
     pub(crate) wind_ms: f64,
     /// Real time since a bird last sang, for the gap between calls.
     pub(crate) since_bird_call_ms: f64,
@@ -209,8 +201,7 @@ pub(crate) struct Game {
 
 impl Game {
     /// Boots the game: loads the catalog and the artwork, restores the save if there is one,
-    /// generates the spawn area and frames the player. Exits the process only through
-    /// `loops::run`; asset failures downgrade to warnings, never panic.
+    /// generates the spawn area and frames the player.
     pub(crate) async fn new(route: Route, scene: Option<&iso::testbed::Scene>) -> Self {
         let catalog_json = include_str!("../../data/entities.json");
 

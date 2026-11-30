@@ -32,9 +32,6 @@ impl RoadConnector {
 }
 
 /// Carves a stable road tree across `columns`, returning the number of connected structures.
-/// Every road already paved on them is part of the network from the start, so a structure
-/// beside a street only walks to the nearest one.
-/// Every carved block that ends one level over the road beside it becomes a flight of stairs.
 pub fn connect_roads(
     columns: &mut [TerrainColumn],
     connectors: &[RoadConnector],
@@ -105,8 +102,8 @@ pub fn connect_roads(
     connected
 }
 
-/// Paves every land column `streets` marks, in column order, and lays the stairs its climbs
-/// need; returns how many columns it paved. Water and unwalkable columns stay as they are.
+/// Paves every land column `streets` marks, in column order, and lays the stairs its climbs need;
+/// returns how many columns it paved.
 pub fn pave(columns: &mut [TerrainColumn], streets: &[bool]) -> usize {
     let mut paved = 0;
     for (column, &street) in columns.iter_mut().zip(streets) {
@@ -121,11 +118,7 @@ pub fn pave(columns: &mut [TerrainColumn], streets: &[bool]) -> usize {
 }
 
 /// Turns the road blocks that stand one level over the road beside them into flights of stairs,
-/// returning how many it laid. The rule is [`stairs_direction`], read off a snapshot of the road
-/// before any block changes. Two flights that touch must climb along the same axis: a candidate
-/// is skipped (it stays a plain road block) when a flight already laid beside it climbs along the
-/// other axis, so no L-shaped corner of crossed flights appears. Candidates are visited in
-/// coordinate order, so the result does not depend on the order of `columns`.
+/// returning how many it laid.
 pub fn place_stairs(columns: &mut [TerrainColumn]) -> usize {
     let roads: HashMap<_, _> = columns
         .iter()

@@ -1,8 +1,8 @@
 use super::*;
 use iso::assets::{AssetKind, SpriteAnchor};
 
-/// An image with one opaque square in the middle of a transparent field, four mask texels
-/// across, so a mask texel is one block of the source.
+/// An image with one opaque square in the middle of a transparent field, four mask texels across,
+/// so a mask texel is one block of the source.
 fn chequered() -> Image {
     let (width, height) = (8u16, 8u16);
     let mut bytes = vec![0u8; usize::from(width) * usize::from(height) * 4];

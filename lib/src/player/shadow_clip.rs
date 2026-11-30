@@ -1,19 +1,16 @@
 //! Clipping of the player's ground shadow to the top faces of the ground at its level, so the
-//! painted blob never spills onto the terrain's vertical faces. The blob is a soft fan — a core
-//! vertex with the caster's own alpha fading to a transparent rim — sheared onto the screen by
-//! the caller's `cast_matrix`; this module owns the fan's geometry and the top-face clip.
+//! painted blob never spills onto the terrain's vertical faces.
 
 use iso::projection::{GridPoint, ProjectionConfig, ScreenPoint, project_block};
 
-/// A convex piece of the screen: one cell's top face, or any quad the clip accepts. The corners
-/// may arrive in any consistent order — the clip works out the inside from the quad's centre.
+/// A convex piece of the screen: one cell's top face, or any quad the clip accepts.
 pub type ScreenQuad = [(f64, f64); 4];
 
 /// A vertex of the soft fan: where it lands on screen and how visible it is (the radial falloff).
 pub type ShadowVertex = ((f64, f64), f32);
 
-/// The ellipse as a convex polygon of `segments` points, centred at `centre`, radii `width / 2`
-/// by `height / 2`.
+/// The ellipse as a convex polygon of `segments` points, centred at `centre`, radii `width / 2` by
+/// `height / 2`.
 pub fn ellipse_polygon(
     centre: ScreenPoint,
     width: f64,
@@ -91,10 +88,8 @@ pub fn clip_convex_vertices(subject: &[ShadowVertex], clip: &ScreenQuad) -> Vec<
     output
 }
 
-/// The whole blob as triangles, clipped to the given top faces: the fan from the caster's own
-/// alpha at the centre to a transparent rim, one piece per cell the fan overlaps. Cells never
-/// overlap each other, so the pieces can be drawn in any order without darkening a seam twice.
-/// With no cells to clip against (`diamonds` empty), the full unclipped fan is returned.
+/// The whole blob as triangles, clipped to the given top faces: the fan from the caster's own alpha
+/// at the centre to a transparent rim, one piece per cell the fan overlaps.
 pub fn cast_pieces(
     centre: ScreenPoint,
     width: f64,
@@ -126,9 +121,9 @@ pub fn cast_pieces(
     pieces
 }
 
-/// The top faces of every cell whose footprint the blob could touch, given by `outline`, and
-/// whose own top lies at the shadow's level, projected onto the plane at `elevation`: the cells
-/// at the nearest whole level, so the clip stays anchored to the feet as the player steps.
+/// The top faces of every cell whose footprint the blob could touch, given by `outline`, and whose
+/// own top lies at the shadow's level, projected onto the plane at `elevation`: the cells at the
+/// nearest whole level, so the clip stays anchored to the feet as the player steps.
 pub fn ground_diamonds(
     outline: &[(f64, f64)],
     elevation: f64,

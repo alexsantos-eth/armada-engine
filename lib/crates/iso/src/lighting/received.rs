@@ -60,8 +60,8 @@ pub struct ShadeLatticeSpec {
     pub opacity: f64,
 }
 
-/// The shadows `casters` and the ground cast on `receiver`, as a lattice described by
-/// `lattice`, scaled by `metrics`.
+/// The shadows `casters` and the ground cast on `receiver`, as a lattice described by `lattice`,
+/// scaled by `metrics`.
 pub fn shade_grid(
     receiver: &ShadowReceiver,
     casters: &[ShadowCaster],

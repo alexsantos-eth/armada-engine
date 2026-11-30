@@ -1,5 +1,4 @@
 //! Integration test for the entity catalog.
-//! Loads the catalog the client ships (`data/entities.json`) and validates it.
 
 use iso::entities::{CATALOG_SCHEMA_VERSION, validate_catalog};
 

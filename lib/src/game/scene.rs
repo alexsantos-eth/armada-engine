@@ -1,8 +1,4 @@
 //! Scene assembly: from the world and the player to the queue of sprites to draw.
-//!
-//! This is the view half of the frame: it reads the world, the camera and the player, fills the
-//! reusable draw queue and projects the grid for the T-key debug view. It never mutates the
-//! world; simulation lives in `game::frame`.
 
 use iso::assets::{InkBox, SpriteFrame, SpriteLayout, footprint_band, ink_layout, sway_band};
 use iso::camera::Camera;
@@ -84,8 +80,7 @@ pub(crate) fn player_sheets(atlas: &SpriteAtlas) -> crate::player::player_view::
 }
 
 /// How many poses an animal's sheets hold, out of the atlas: a walk sheet whose first column
-/// stands, an idle cycle and, for one that hops, the five jump phases. It has nothing to climb,
-/// swim or flip with.
+/// stands, an idle cycle and, for one that hops, the five jump phases.
 pub(crate) fn npc_sheets(
     atlas: &SpriteAtlas,
     art: NpcArt,
@@ -106,9 +101,7 @@ pub(crate) fn npc_sheets(
 /// same one, until it shrinks and fades.
 const DROP_SHADOW_SCALE: f64 = 0.45;
 
-/// The player's depth key for this frame. It stands on its rounded column, but the key's
-/// elevation rides the feet, so climbing or descending a flight tilts the order gradually
-/// instead of snapping with the column's integer level.
+/// The player's depth key for this frame.
 pub(crate) fn player_key(
     column: WorldCoord,
     feet_elevation: f64,
@@ -126,8 +119,6 @@ pub(crate) fn player_key(
 
 /// Lifts the player's key just past every piece of ground decor (`drawUnderPlayer`, the small
 /// rocks) around it that would otherwise draw after it, so a rock never covers the player.
-/// `decor` gives each piece's anchor column and base elevation; only pieces at or below the
-/// player's feet count, so a rock up on a step in front still sorts with its step.
 pub(crate) fn lift_over_ground_decor(
     key: DrawKey,
     feet_elevation: f64,
@@ -159,17 +150,11 @@ pub(crate) fn lift_over_ground_decor(
 /// How many columns past its anchor the longest footprint reaches (a 2-tile grove: 1).
 pub(crate) const FOOTPRINT_REACH: i32 = 1;
 
-/// How far short of a covering cell's key a held figure stops: below the smallest real step
-/// between two keys (one column along `x`), above any `FIGURE_NUDGE`.
+/// How far short of a covering cell's key a held figure stops: below the smallest real step between
+/// two keys (one column along `x`), above any `FIGURE_NUDGE`.
 pub(crate) const COVER_GAP: f64 = 1e-5;
 
-/// Keeps a lift over ground decor from carrying the figure past what really stands in front
-/// of it. A rock two diagonals ahead sorts after the trees one diagonal ahead, so lifting the
-/// figure past the rock would also draw it over those trees (or one cell of a grove or palm
-/// grove), or over the ledge of a higher level in front (see `ledge_cover`). `cover` gives
-/// the key of everything around the figure that must keep covering it; the figure stops just
-/// short of the first one it would otherwise pass, never below `key`. A small rock may then
-/// overlap the figure, which beats a figure drawn over a tree or a cliff.
+/// Keeps a lift over ground decor from carrying the figure past what really stands in front of it.
 pub(crate) fn hold_behind_cover(
     key: DrawKey,
     lifted: DrawKey,
@@ -204,12 +189,9 @@ pub(crate) fn standing_cover(cell: WorldCoord, elevation: f64, tile_height: f64)
     )
 }
 
-/// The cover key of the column on `cell`, whose top is at `top`, against a figure whose feet
-/// are at `feet`: the lowest of its terrain blocks that rises above the feet, or `None` when
-/// the column is not higher than the feet. A figure down on the beach with a rock in front is
-/// lifted past the rock, which would also carry it past the grass ledge one level up between
-/// them; this keeps the ledge in front of it. Level ground never counts, so the lift still
-/// clears the rock there.
+/// The cover key of the column on `cell`, whose top is at `top`, against a figure whose feet are at
+/// `feet`: the lowest of its terrain blocks that rises above the feet, or `None` when the column is
+/// not higher than the feet.
 pub(crate) fn ledge_cover(
     cell: WorldCoord,
     top: i32,
@@ -228,13 +210,12 @@ pub(crate) fn ledge_cover(
     })
 }
 
-/// How far a figure's key moves per block it stands off its column's centre: far below every
-/// step between two real keys, so it only ever settles a tie between two figures.
+/// How far a figure's key moves per block it stands off its column's centre: far below every step
+/// between two real keys, so it only ever settles a tie between two figures.
 pub(crate) const FIGURE_NUDGE: f64 = 1e-6;
 
-/// Settles the order of two walking figures (the player, the NPCs) that share a column, and
-/// so its depth and layer: the one nearer the camera (the smaller `x + y`) draws after. A key
-/// lifted over ground decor only moves forward, so it never slips back behind the rock.
+/// Settles the order of two walking figures (the player, the NPCs) that share a column, and so its
+/// depth and layer: the one nearer the camera (the smaller `x + y`) draws after.
 pub(crate) fn nudge_figure_key(
     key: DrawKey,
     position: GridPoint,
@@ -294,8 +275,8 @@ pub(crate) fn scale_player_layout(
     }
 }
 
-/// An entity's sprite as the scene lays it out: the rectangle of its artwork and the cells of
-/// its footprint, each drawn as a band with a key of its own.
+/// An entity's sprite as the scene lays it out: the rectangle of its artwork and the cells of its
+/// footprint, each drawn as a band with a key of its own.
 #[derive(Clone, Copy)]
 pub(crate) struct StandingSprite<'a> {
     pub(crate) layout: SpriteLayout,
@@ -322,9 +303,8 @@ impl StandingSprite<'_> {
         }
     }
 
-    /// Whether this sprite hides `player`: one of its cells is drawn after the player and the
-    /// part of the artwork standing on that cell lies over the player's box. Without a mask
-    /// the artwork is taken to fill its rectangle.
+    /// Whether this sprite hides `player`: one of its cells is drawn after the player and the part
+    /// of the artwork standing on that cell lies over the player's box.
     pub(crate) fn hides(&self, player: &Occludee, tile_height: f64) -> bool {
         if cover_share(player.area, self.layout) <= 0.0 {
             return false;
@@ -398,8 +378,8 @@ fn draw_grid(projection: ProjectionConfig, centre: WorldCoord) {
     }
 }
 
-/// The origin of the projection for this frame, from the camera, its current level and the
-/// scene's tile metrics.
+/// The origin of the projection for this frame, from the camera, its current level and the scene's
+/// tile metrics.
 pub(crate) fn frame_projection(
     camera: Camera,
     level: f64,
@@ -429,8 +409,8 @@ impl Game {
         }
     }
 
-    /// This frame's sprites: terrain and baked shadows, entities and their reflections, the
-    /// player and the dust. Reuses the draw queue; nothing here touches the world.
+    /// This frame's sprites: terrain and baked shadows, entities and their reflections, the player
+    /// and the dust.
     pub(crate) fn collect_scene(&mut self, view: &FrameView) -> SceneStats {
         let projection = view.projection;
 
@@ -474,9 +454,8 @@ impl Game {
         }
     }
 
-    /// What has to stay visible this frame: the player's box at rest, standing where it is
-    /// drawn, and the key it sorts by. The box is the idle pose's whatever pose is showing,
-    /// so a stride or a lean never flickers what fades.
+    /// What has to stay visible this frame: the player's box at rest, standing where it is drawn,
+    /// and the key it sorts by.
     fn player_cover(&self, view: &FrameView) -> Option<Occludee> {
         let projection = view.projection;
         let rp = &view.rp;
@@ -518,10 +497,10 @@ impl Game {
         )
     }
 
-    /// The key a walking figure (the player or an NPC) sorts by: its column and half, lifted
-    /// past the ground decor around it (see `lift_over_ground_decor`), so a small rock never
-    /// covers it, and nudged by where it stands in its column (see `nudge_figure_key`), so two
-    /// figures side by side draw in the order they stand in.
+    /// The key a walking figure (the player or an NPC) sorts by: its column and half, lifted past
+    /// the ground decor around it (see `lift_over_ground_decor`), so a small rock never covers it,
+    /// and nudged by where it stands in its column (see `nudge_figure_key`), so two figures side by
+    /// side draw in the order they stand in.
     fn figure_draw_key(&self, position: GridPoint, elevation: f64, tile_height: f64) -> DrawKey {
         let column = get_player_column(position);
         let key = player_key(
@@ -602,8 +581,6 @@ impl Game {
     }
 
     /// Terrain and baked shadows of the visible chunks, then entities and their reflections.
-    /// An entity's sprite that hides `player` is thinned out. Returns how many chunks were
-    /// drawn.
     fn collect_world(
         &mut self,
         view: &FrameView,
@@ -853,8 +830,8 @@ impl Game {
         chunks_drawn
     }
 
-    /// The player's sprite: depth key, pose, artwork or fallback, its reflection and the
-    /// shadow falling on it. Returns how far it moved this frame.
+    /// The player's sprite: depth key, pose, artwork or fallback, its reflection and the shadow
+    /// falling on it.
     fn collect_player(&mut self, view: &FrameView, water: &WaterField) -> f64 {
         let projection = view.projection;
         let rp = &view.rp;
@@ -1112,13 +1089,8 @@ impl Game {
         moved
     }
 
-    /// The characters on show: each one's ground shadow, its pose off the walk, idle, climb
-    /// or jump sheet, the shadows falling on it and its reflection, laid out like the player's.
-    /// The heaps of items on the ground: each one tossed out of what dropped it, then bobbing
-    /// over a small shadow of its own, sorted with the figures by where it lies.
-    /// A small shadow on the ground under a loose piece: `ground` is the spot on the screen under
-    /// it, `elevation` the level it stands over and `lift` the blocks it floats above that.
-    /// `scale` is the size of the shadow against the player's and the share of its strength.
+    /// The characters on show: each one's ground shadow, its pose off the walk, idle, climb or jump
+    /// sheet, the shadows falling on it and its reflection, laid out like the player's.
     #[allow(clippy::too_many_arguments)]
     fn push_piece_shadow(
         manager: &iso::world::ChunkManager,
@@ -1392,8 +1364,8 @@ impl Game {
         self.collect_debris_shadows(projection);
     }
 
-    /// The shadow under every loose voxel of an entity coming apart, like the one under a drop,
-    /// so the scrap that fades does not float shadowless beside the pieces that stay.
+    /// The shadow under every loose voxel of an entity coming apart, like the one under a drop, so
+    /// the scrap that fades does not float shadowless beside the pieces that stay.
     fn collect_debris_shadows(&mut self, projection: ProjectionConfig) {
         let light = self
             .shadows
@@ -1433,9 +1405,8 @@ impl Game {
     }
 
     /// The fires that light the view and the entities that can take their shadows, gathered from
-    /// the chunks on show and the ring around them, and kept while they are off screen by as far
-    /// as a fire's light reaches. A fire or a tree that left the screen still lights and shades
-    /// what is on it, so it must not stop counting the frame its sprite does.
+    /// the chunks on show and the ring around them, and kept while they are off screen by as far as
+    /// a fire's light reaches.
     fn collect_light_sources(&mut self, view: &FrameView) {
         use crate::lighting::fire_light::near_view;
         self.lit_fires.clear();
@@ -1540,8 +1511,8 @@ impl Game {
         );
     }
 
-    /// The motes and fireflies adrift over the world, spawned and drawn like the dust:
-    /// the phase and the ground decide what is airborne, the wind decides where it goes.
+    /// The motes and fireflies adrift over the world, spawned and drawn like the dust: the phase
+    /// and the ground decide what is airborne, the wind decides where it goes.
     fn collect_particles(&mut self, view: &FrameView) {
         let phase = self
             .phase_override

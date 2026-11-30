@@ -1,5 +1,5 @@
 //! Campfire effects: flickering flame voxels over the fire's coals, sparks that fly off it and
-//! smoke that climbs away. View state like the ambient particles: real time, never saved.
+//! smoke that climbs away.
 
 use iso::player::{VoxelFaces, voxel_faces};
 use iso::projection::{GridPoint, ProjectionConfig, project_grid_point};
@@ -108,8 +108,8 @@ impl Fire {
         self.embers.len()
     }
 
-    /// Ages every spark and wisp by `elapsed_ms` of real time, drops the spent ones and lets
-    /// each fire in `spots` throw off its share of new ones.
+    /// Ages every spark and wisp by `elapsed_ms` of real time, drops the spent ones and lets each
+    /// fire in `spots` throw off its share of new ones.
     pub fn update(&mut self, elapsed_ms: f64, spots: &[FireSpot]) {
         let elapsed = elapsed_ms.max(0.0);
         let dt = elapsed / 1000.0;
@@ -134,8 +134,8 @@ impl Fire {
         }
     }
 
-    /// Queues the flames of every fire in `spots` and every spark and wisp as voxels in the
-    /// scene's depth order, so they sort with the campfire sprite they belong to.
+    /// Queues the flames of every fire in `spots` and every spark and wisp as voxels in the scene's
+    /// depth order, so they sort with the campfire sprite they belong to.
     pub fn collect(
         &self,
         spots: &[FireSpot],
@@ -249,8 +249,7 @@ impl Fire {
     }
 }
 
-/// The flames of a fire at `time_ms`, from a broad red base to a yellow tip. `phase` keeps two
-/// fires from flickering in step. Pure: the same time and phase give the same flames.
+/// The flames of a fire at `time_ms`, from a broad red base to a yellow tip.
 pub fn flames(time_ms: f64, phase: f64) -> [Flame; 6] {
     let tau = std::f64::consts::TAU;
     let t = time_ms + phase * 9000.0;
@@ -311,8 +310,8 @@ pub(crate) fn spot_phase(spot: &FireSpot) -> f64 {
     hash - hash.floor()
 }
 
-/// Moves one ember over `dt` seconds: sparks climb quickly and waver, smoke climbs slowly and
-/// leans downwind.
+/// Moves one ember over `dt` seconds: sparks climb quickly and waver, smoke climbs slowly and leans
+/// downwind.
 fn rise(ember: &mut Ember, dt: f64) {
     match ember.kind {
         EmberKind::Spark => {
@@ -370,9 +369,7 @@ pub(crate) fn voxel_draw(
 }
 
 /// The depth key every flame, spark and wisp of a fire shares: exactly the sprite's own, so the
-/// stable sort keeps them just after it. The player in front of the fire, on any column
-/// of it, draws over them, and the player behind it, under. Any lift in height would push them
-/// past a player standing in the fire's own column.
+/// stable sort keeps them just after it.
 pub(crate) fn sort_key(spot: &FireSpot, projection: ProjectionConfig) -> DrawKey {
     scene_key(
         spot.x,

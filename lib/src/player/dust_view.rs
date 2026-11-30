@@ -12,9 +12,9 @@ use macroquad::prelude::Color;
 
 use crate::assets::sprites::SpriteDraw;
 
-/// Where a puff starts from and how it is thrown: `origin` is the start in world columns and
-/// `kick` flings the voxels away from the player's velocity; pass a zero `kick` for anything
-/// that erupts in place.
+/// Where a puff starts from and how it is thrown: `origin` is the start in world columns and `kick`
+/// flings the voxels away from the player's velocity; pass a zero `kick` for anything that erupts
+/// in place.
 #[derive(Clone, Copy, Debug)]
 struct DustEmission {
     origin: GridPoint,
@@ -26,24 +26,16 @@ pub const DUST_TOP: u32 = 0xfbf9f4;
 pub const DUST_LEFT: u32 = 0xe6e2d8;
 pub const DUST_RIGHT: u32 = 0xcfcabd;
 
-/// The layer dust drawn behind what stands on its column goes in: the one a column's top wears
-/// its shadows in, under the player and under whatever grows there.
-///
-/// It is shared with the baked ground shadows on purpose: a cube of dust is queued after them,
-/// and the sort is stable, so the dust lies over the shadow it drifts across.
+/// The layer dust drawn behind what stands on its column goes in: the one a column's top wears its
+/// shadows in, under the player and under whatever grows there.
 pub const DUST_BEHIND_LAYER: i32 = crate::lighting::shadow_view::GROUND_SHADOW_LAYER;
 
-/// Depth added to a cube of dust in front of the feet, so it draws after the column it is over
-/// and after everything standing on it, the player included.
-///
-/// A nudge rather than a layer, because there is no layer above the player's front one; it is
-/// far below the step between two columns' depths (half a tile) and below what a block of
-/// elevation adds (`0.001` in [`iso::scene_order::get_draw_depth`]), so it can only ever
-/// reorder things sharing one cell.
+/// Depth added to a cube of dust in front of the feet, so it draws after the column it is over and
+/// after everything standing on it, the player included.
 pub const DUST_FRONT_DEPTH: f64 = 0.00001;
 
 /// Columns a swimmer covers between two crests of its wake: more often than a runner's dust,
-/// because the water closes behind it. Each one is a pair, one crest to each side.
+/// because the water closes behind it.
 pub const SWIM_WAKE_EVERY: f64 = 0.4;
 
 /// How far out from straight behind the swimmer each arm of its wake runs, in radians: the two
@@ -60,8 +52,8 @@ pub const SWIM_RIPPLE_MS: f64 = 1400.0;
 /// Columns a running player covers between two puffs of dust.
 pub const RUN_DUST_EVERY: f64 = 0.7;
 
-/// Columns a skidding player slides between two puffs: more often than running, because a skid
-/// is shorter and should still leave a trail.
+/// Columns a skidding player slides between two puffs: more often than running, because a skid is
+/// shorter and should still leave a trail.
 pub const SKID_DUST_EVERY: f64 = 0.2;
 
 /// Puffs of running or skidding dust alive at once, reused in turn.
@@ -111,8 +103,7 @@ pub const CHIP_PUFFS: usize = 4;
 const CHIP_PUFF: usize = JET_SMOKE_PUFF + JET_SMOKE_PUFFS;
 
 /// The whole pool: a take-off, a landing, a splash, a ring, a bump, the trail, the jetpack's flame
-/// and smoke, and the chips of the blows. A swimmer's wake takes the trail's slots in pairs, so
-/// [`RUN_PUFFS`] has to be even for both arms of a V to live as long as each other.
+/// and smoke, and the chips of the blows.
 const PUFFS: usize = CHIP_PUFF + CHIP_PUFFS;
 
 /// Where the player's dust rises from this frame, and how far it has come since the last.
@@ -128,8 +119,8 @@ pub struct DustGround {
     pub ground: f64,
     /// Columns covered since the last frame, which is what paces the running trail.
     pub moved: f64,
-    /// The facing the figure is drawn in, an index into `PLAYER_FACINGS`: the jetpack's nozzles
-    /// are on the back of that.
+    /// The facing the figure is drawn in, an index into `PLAYER_FACINGS`: the jetpack's nozzles are
+    /// on the back of that.
     pub facing: usize,
     /// The view's tile height, for the depth each cube sorts at.
     pub tile_height: f64,
@@ -140,9 +131,9 @@ pub struct DustGround {
 struct Puff {
     shape: DustShape,
     voxels: Vec<DustVoxel>,
-    /// Where each voxel sorts in the scene, worked out once when the puff rose from the column
-    /// the voxel drifts over halfway through its life, so a cube does not hop between a
-    /// tree's front and its back as it drifts.
+    /// Where each voxel sorts in the scene, worked out once when the puff rose from the column the
+    /// voxel drifts over halfway through its life, so a cube does not hop between a tree's front
+    /// and its back as it drifts.
     keys: Vec<DrawKey>,
     /// The feet it rose from, in columns, and the blocks above `0` they were.
     feet: GridPoint,
@@ -167,8 +158,8 @@ pub struct DustPuffs {
     rippled_ms: f64,
     /// The puff of the trail to reuse next.
     run_puff: usize,
-    /// Real milliseconds flown since the last puff of flame and of smoke; infinite on the
-    /// ground, so the first frame of a flight burns at once.
+    /// Real milliseconds flown since the last puff of flame and of smoke; infinite on the ground,
+    /// so the first frame of a flight burns at once.
     jet_fire_ms: f64,
     jet_smoke_ms: f64,
     /// The puffs of flame and of smoke to reuse next.
@@ -213,12 +204,10 @@ impl DustPuffs {
             .count()
     }
 
-    /// Notices what the player has done since the last frame and raises the dust for it: a puff
-    /// at a take-off (`feedback.jumps`), a puff at a landing hard enough to raise one
+    /// Notices what the player has done since the last frame and raises the dust for it: a puff at
+    /// a take-off (`feedback.jumps`), a puff at a landing hard enough to raise one
     /// (`feedback.landings` and [`DUST_MIN_IMPACT`]), and a small puff behind the feet every
     /// stretch of ground run or slid ([`DustGround::moved`]).
-    ///
-    /// `top_at` gives a column's elevation, for the depth each cube sorts at.
     pub fn react(
         &mut self,
         player: &PlayerState,
@@ -301,8 +290,7 @@ impl DustPuffs {
     }
 
     /// The trail a running or skidding player kicks up behind its feet, a puff every stretch of
-    /// ground covered. Walking raises none, and the distance it has banked is dropped so that
-    /// the next run starts its trail from nothing.
+    /// ground covered.
     fn kick(
         &mut self,
         player: &PlayerState,
@@ -360,9 +348,8 @@ impl DustPuffs {
         }
     }
 
-    /// The rings a swimmer floating in place spreads around itself, one every
-    /// [`SWIM_RIPPLE_MS`]: the water answering a body that is not going anywhere. A swimmer on
-    /// the move leaves its wake instead, and nothing on land ever ripples.
+    /// The rings a swimmer floating in place spreads around itself, one every [`SWIM_RIPPLE_MS`]:
+    /// the water answering a body that is not going anywhere.
     fn ripple(
         &mut self,
         player: &PlayerState,
@@ -396,10 +383,10 @@ impl DustPuffs {
         );
     }
 
-    /// The flame and the smoke a jetpack burns out of its nozzles while the player flies: both
-    /// rise from the nozzles on its back rather than from its feet, so they are drawn behind
-    /// the body or in front of it by where they drift, and both are paced in real time, because
-    /// it is an engine burning and not a step being taken. On the ground nothing burns.
+    /// The flame and the smoke a jetpack burns out of its nozzles while the player flies: both rise
+    /// from the nozzles on its back rather than from its feet, so they are drawn behind the body or
+    /// in front of it by where they drift, and both are paced in real time, because it is an engine
+    /// burning and not a step being taken.
     fn burn(
         &mut self,
         player: &PlayerState,
@@ -457,9 +444,9 @@ impl DustPuffs {
         }
     }
 
-    /// Raises the puff in slot `index`, replacing whatever was there: a fresh scatter of
-    /// `shape`'s voxels from `feet`, `level` blocks up, pushed by `kick` and rising from
-    /// `origin` (in columns from the feet).
+    /// Raises the puff in slot `index`, replacing whatever was there: a fresh scatter of `shape`'s
+    /// voxels from `feet`, `level` blocks up, pushed by `kick` and rising from `origin` (in columns
+    /// from the feet).
     fn raise(
         &mut self,
         index: usize,
@@ -513,8 +500,8 @@ impl DustPuffs {
         }
     }
 
-    /// Queues every live cube of dust into `draws`, each at the depth it took when its puff
-    /// rose and at the place, size and opacity it has now.
+    /// Queues every live cube of dust into `draws`, each at the depth it took when its puff rose
+    /// and at the place, size and opacity it has now.
     pub fn collect(&self, projection: ProjectionConfig, draws: &mut Vec<SpriteDraw>) {
         let box_height = projection.elevation_step.unwrap_or(projection.tile_height);
         for puff in self.puffs.iter().flatten() {
@@ -580,8 +567,8 @@ fn behind(player: &PlayerState) -> GridPoint {
     }
 }
 
-/// Where a cube of dust sorts in the scene: the column it is over halfway through its life, and
-/// the side of it the cube is on.
+/// Where a cube of dust sorts in the scene: the column it is over halfway through its life, and the
+/// side of it the cube is on.
 fn voxel_key(
     voxel: DustVoxel,
     feet: GridPoint,
@@ -622,8 +609,8 @@ fn offset(faces: VoxelFaces, x: f64, y: f64) -> VoxelFaces {
     }
 }
 
-/// The three faces' colours for a cube of `shade` at `alpha`: each face's own near-white
-/// multiplied by the cube's shade.
+/// The three faces' colours for a cube of `shade` at `alpha`: each face's own near-white multiplied
+/// by the cube's shade.
 fn colours(shade: u32, alpha: f64) -> [Color; 3] {
     [DUST_TOP, DUST_LEFT, DUST_RIGHT].map(|face| {
         let channel = |shift: u32| {

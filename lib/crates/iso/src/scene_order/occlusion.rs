@@ -1,5 +1,5 @@
-//! Seeing the player through what stands in front of it: which sprites hide it, and how each
-//! one fades out of the way and back.
+//! Seeing the player through what stands in front of it: which sprites hide it, and how each one
+//! fades out of the way and back.
 
 use std::cmp::Ordering;
 
@@ -29,8 +29,8 @@ pub struct Occludee {
 }
 
 impl Occludee {
-    /// Whether a sprite drawn with `key` and lying over `share` of this hides it: it is drawn
-    /// later and covers at least [`OCCLUSION_MIN_COVER`].
+    /// Whether a sprite drawn with `key` and lying over `share` of this hides it: it is drawn later
+    /// and covers at least [`OCCLUSION_MIN_COVER`].
     pub fn hidden_by(&self, key: DrawKey, share: f64) -> bool {
         compare_draw_keys(&key, &self.key) == Ordering::Greater && share >= OCCLUSION_MIN_COVER
     }
@@ -68,8 +68,8 @@ pub fn bounding_layout(points: &[(f64, f64)]) -> Option<SpriteLayout> {
     })
 }
 
-/// Where a sprite's artwork is solid, on a coarse grid over its frame: what its rectangle
-/// alone cannot say about a canopy's corners or the slope of a roof.
+/// Where a sprite's artwork is solid, on a coarse grid over its frame: what its rectangle alone
+/// cannot say about a canopy's corners or the slope of a roof.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct CoverMask {
     columns: u32,
@@ -78,8 +78,8 @@ pub struct CoverMask {
 }
 
 impl CoverMask {
-    /// Reads the mask of a frame `width` by `height` pixels whose alpha is `alpha_at(x, y)`:
-    /// a cell is solid when most of the nine pixels probed in it are more opaque than not.
+    /// Reads the mask of a frame `width` by `height` pixels whose alpha is `alpha_at(x, y)`: a cell
+    /// is solid when most of the nine pixels probed in it are more opaque than not.
     pub fn from_alpha(width: u32, height: u32, alpha_at: impl Fn(u32, u32) -> u8) -> Self {
         let columns = width.min(COVER_MASK_CELLS);
         let rows = height.min(COVER_MASK_CELLS);
@@ -118,8 +118,8 @@ impl CoverMask {
         self.solid[(row * self.columns + column) as usize]
     }
 
-    /// The share of `subject` this artwork lies over when it is drawn into `sprite`, counting
-    /// only the part of it inside `within`: the band of it standing on one cell.
+    /// The share of `subject` this artwork lies over when it is drawn into `sprite`, counting only
+    /// the part of it inside `within`: the band of it standing on one cell.
     pub fn share_over(
         &self,
         subject: SpriteLayout,
@@ -168,8 +168,8 @@ pub struct OcclusionFades {
 }
 
 impl OcclusionFades {
-    /// Opens a frame `elapsed_ms` after the last: forgets what was not drawn in it and what
-    /// has fully come back.
+    /// Opens a frame `elapsed_ms` after the last: forgets what was not drawn in it and what has
+    /// fully come back.
     pub fn begin(&mut self, elapsed_ms: f64) {
         self.fades.retain(|fade| fade.seen && fade.amount > 0.0);
         for fade in &mut self.fades {
@@ -182,9 +182,8 @@ impl OcclusionFades {
         };
     }
 
-    /// How opaque the sprite `id` is drawn this frame, moving it towards
-    /// [`OCCLUDER_OPACITY`] while it is `covering` the player and back to `1.0` when not.
-    /// Call it once per sprite per frame.
+    /// How opaque the sprite `id` is drawn this frame, moving it towards [`OCCLUDER_OPACITY`] while
+    /// it is `covering` the player and back to `1.0` when not.
     pub fn opacity(&mut self, id: &str, covering: bool) -> f64 {
         let index = match self.fades.iter().position(|fade| fade.id == id) {
             Some(index) => index,

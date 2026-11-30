@@ -34,7 +34,7 @@ impl NoiseField {
 }
 
 /// A stream of its own for `label` in the world of `seed`: FNV-1a over the label, mixed into the
-/// seed. Two labels never share a stream, and a label keeps its stream across runs and platforms.
+/// seed.
 pub fn derive_seed(seed: u64, label: &str) -> u64 {
     let mut value: u64 = 0xcbf2_9ce4_8422_2325;
     for byte in label.as_bytes() {
@@ -48,12 +48,6 @@ pub fn derive_seed(seed: u64, label: &str) -> u64 {
 
 /// Colour zones laid over the world by one broad field: which multiplier a column's material is
 /// drawn with.
-///
-/// The colours are ordered from the lowest value of the field to the highest, so neighbouring
-/// zones blend: a lush dark lawn gives way to plain grass and then to dry yellow, never from dark
-/// straight to yellow. The value is cut into equal shares of its range, which over this noise
-/// lands at roughly 9/26/31/25/9 per cent for five colours — the middle zone is the common one and
-/// the extremes are accents.
 #[derive(Clone, Debug, PartialEq)]
 pub struct TintZones {
     field: NoiseField,
@@ -125,9 +119,7 @@ pub struct VariantPicker {
 }
 
 impl VariantPicker {
-    /// `chances` is the share of all columns each variant should cover, in order. `None` when
-    /// nothing is asked for, so the caller skips the lookup entirely rather than calling a picker
-    /// that always answers nothing.
+    /// `chances` is the share of all columns each variant should cover, in order.
     pub fn new(seed: u64, label: &str, chances: &[f64]) -> Option<Self> {
         let total: f64 = chances.iter().filter(|chance| **chance > 0.0).sum();
         if total <= 0.0 {

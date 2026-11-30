@@ -1,5 +1,4 @@
-//! The icon that floats over a market: where it sits, how big it is and how it bobs. No text:
-//! it only says "here is a market". Pure; tested in `mark.test.rs`.
+//! The icon that floats over a market: where it sits, how big it is and how it bobs.
 
 use macroquad::math::Rect;
 
@@ -37,8 +36,8 @@ pub(crate) fn mark_side(tile_width: f32) -> f32 {
     (tile_width * SIDE_OF_TILE).clamp(SIDE_LIMITS.0, SIDE_LIMITS.1)
 }
 
-/// The icon's pose `clock_ms` into the game; `phase` (any number) keeps two markets from
-/// bobbing together. Near the market it bobs faster and pulses.
+/// The icon's pose `clock_ms` into the game; `phase` (any number) keeps two markets from bobbing
+/// together.
 pub(crate) fn mark_pose(clock_ms: f64, phase: f32, near: bool) -> MarkPose {
     let speed = if near { 1.8 } else { 1.0 };
     let turn = (clock_ms * speed / BOB_MS) as f32 * std::f32::consts::TAU + phase;

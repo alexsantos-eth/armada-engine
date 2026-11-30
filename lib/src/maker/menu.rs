@@ -1,13 +1,4 @@
 //! The maker's menus: what is on screen, where, and what a press on each piece asks for.
-//!
-//! Everything is hidden until the player opens it. A closed editor shows one gear button (and,
-//! once a tool is in hand, a small bar with that tool, undo and turn); the gear opens a panel
-//! with two tabs, the tools and the settings. The tool list opens the entity picker for the
-//! placing tool: a search field, the categories and a grid of previews, paged instead of
-//! scrolled so a thumb can drive it, with an on-screen keyboard on touch screens.
-//!
-//! The layout is a pure function of the state, the content and the screen, so the frame lays it
-//! out while it reads the pointer and paints it later from the same widgets (`ui::menu_draw`).
 
 use iso::entities::EntityCatalog;
 use iso::lighting::BakePhase;
@@ -304,8 +295,8 @@ struct Flow {
 }
 
 impl Flow {
-    /// A row of `count` equal cells of `height`, one under the other; leaves the cursor under
-    /// the last row.
+    /// A row of `count` equal cells of `height`, one under the other; leaves the cursor under the
+    /// last row.
     fn grid(&mut self, count: usize, columns: usize, height: f32) -> Vec<Rect> {
         let columns = columns.max(1);
         let cell = (self.width - GAP * (columns as f32 - 1.0)) / columns as f32;
@@ -338,8 +329,8 @@ fn is_docked(width: f32, height: f32) -> bool {
     width >= DOCK_MIN_WIDTH && width > height
 }
 
-/// The panel's rectangle for a window: docked to the right on a wide one, a sheet from the
-/// bottom on a narrow or tall one.
+/// The panel's rectangle for a window: docked to the right on a wide one, a sheet from the bottom
+/// on a narrow or tall one.
 pub(crate) fn panel_rect(width: f32, height: f32) -> Rect {
     if is_docked(width, height) {
         let panel_width = (width * 0.38).clamp(340.0, 460.0);
@@ -698,8 +689,8 @@ fn settings(
     }
 }
 
-/// The entity picker: the search field, the categories, the previews and their pager, or the
-/// field over the on-screen keyboard while it is up. Answers with how many pages there are.
+/// The entity picker: the search field, the categories, the previews and their pager, or the field
+/// over the on-screen keyboard while it is up.
 fn picker(
     widgets: &mut Vec<Widget>,
     menu: &Menu,
@@ -901,8 +892,8 @@ pub(crate) fn widget_at(widgets: &[Widget], x: f32, y: f32) -> Option<&Widget> {
         .find(|widget| widget.rect.contains(macroquad::math::vec2(x, y)))
 }
 
-/// Whether the pointer is over any piece of the menu, backing included: what the world must
-/// not be painted through, however long the button is held down.
+/// Whether the pointer is over any piece of the menu, backing included: what the world must not be
+/// painted through, however long the button is held down.
 pub(crate) fn covers(widgets: &[Widget], x: f32, y: f32) -> bool {
     widget_at(widgets, x, y).is_some()
 }

@@ -1,8 +1,5 @@
-//! How the characters are animated: each one keeps the player's animation bookkeeping, fed
-//! with what a character does: walking, standing, climbing a block and falling off one.
-//!
-//! Queuing their sprites needs the atlas and the baked shadows, so it lives in `game::scene`
-//! (`collect_npcs`) and is checked by eye with a scripted run on the procedural world.
+//! How the characters are animated: each one keeps the player's animation bookkeeping, fed with
+//! what a character does: walking, standing, climbing a block and falling off one.
 
 use std::collections::HashMap;
 
@@ -28,8 +25,8 @@ pub struct NpcViews {
     views: HashMap<u64, NpcView>,
 }
 
-/// What one frame of `npc` is to the player's animation: a walk or a rest on the ground, the
-/// pull over a ledge, the fall off a block or a hop over level ground. Never a swim or a run.
+/// What one frame of `npc` is to the player's animation: a walk or a rest on the ground, the pull
+/// over a ledge, the fall off a block or a hop over level ground.
 pub fn npc_moment(npc: &Npc, moved: f64, elapsed_ms: f64) -> PlayerMoment {
     let motion = npc.motion();
     PlayerMoment {
@@ -70,8 +67,8 @@ pub fn hop_phase(at: f64) -> PlayerJumpPhase {
     }
 }
 
-/// The sheets a character is drawn from: the walk, the idle and the climb ones, and the jump
-/// sheet for its falling pose. It has no use for the swim and the flip ones.
+/// The sheets a character is drawn from: the walk, the idle and the climb ones, and the jump sheet
+/// for its falling pose.
 pub fn npc_sheets(sheets: PlayerSheets) -> PlayerSheets {
     PlayerSheets {
         swim_poses: None,
@@ -86,8 +83,8 @@ pub fn coat_color(tint: u32) -> macroquad::color::Color {
     macroquad::color::Color::new(channel(16), channel(8), channel(0), 1.0)
 }
 
-/// The ground shadow of a character `scale` times the player's size: as wide and as deep as
-/// its body, cast from the same spot.
+/// The ground shadow of a character `scale` times the player's size: as wide and as deep as its
+/// body, cast from the same spot.
 pub fn scaled_shadow(shadow: PlayerShadow, scale: f64) -> PlayerShadow {
     PlayerShadow {
         width: shadow.width * scale,

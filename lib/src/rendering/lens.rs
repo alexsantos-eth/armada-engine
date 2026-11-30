@@ -1,11 +1,4 @@
 //! The lens of the miniature look: a disc bokeh, the tone of the focus and a vignette.
-//!
-//! The presentation pass includes [`lens_glsl`]: [`BOKEH_TAPS`] taps on a Vogel spiral (golden
-//! angle, equal-area radii) blur with a round kernel, so the corners of an out-of-focus block go
-//! round like clay instead of washing out; bright taps weigh more, so highlights keep their disc.
-//! Where the scene is in focus saturation rises a little, and a soft vignette draws
-//! the eye to the middle. The shader half is
-//! checked by eye with `armada-visual-check`; its arithmetic is mirrored in `lens.test.rs`.
 
 /// How many taps the bokeh disc reads.
 pub const BOKEH_TAPS: usize = 16;

@@ -135,8 +135,8 @@ impl TerrainGenerator {
     }
 }
 
-/// A chunk of flat columns at one level, all of the same surface: the ground the maker starts
-/// from, laid out in the same x-major order the generator produces.
+/// A chunk of flat columns at one level, all of the same surface: the ground the maker starts from,
+/// laid out in the same x-major order the generator produces.
 pub fn flat_chunk(
     chunk: ChunkCoord,
     elevation: i32,

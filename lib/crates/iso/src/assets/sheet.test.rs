@@ -42,8 +42,8 @@ fn names_the_group_of_each_cell() {
     assert_eq!(jump.poses.len(), 5);
 }
 
-/// The whole sheet shares one box, and it has to agree with the still figure's own: `block.png`
-/// is drawn from the same template.
+/// The whole sheet shares one box, and it has to agree with the still figure's own: `block.png` is
+/// drawn from the same template.
 #[test]
 fn places_every_cell_by_the_window_it_shows() {
     let ink = parse_sheet(WALK).expect("sheet").ink();

@@ -1,8 +1,6 @@
-//! Paints the maker's menus with the kit: the gear, the umber panel, the paper chips, the
-//! gold-lit tiles with the sprite of what they stand for, the search field, the switches and the
-//! on-screen keys. Only calls to Macroquad, no test: it is looked at in `scenes/pr-maker-*.json`
-//! (the GPU exception of `FILE_STRUCTURE.md`); where things sit and what they do are pure and
-//! tested in `maker::menu`.
+//! Paints the maker's menus with the kit: the gear, the umber panel, the paper chips, the gold-lit
+//! tiles with the sprite of what they stand for, the search field, the switches and the on-screen
+//! keys.
 
 use iso::assets::SpriteLayout;
 use macroquad::prelude::*;

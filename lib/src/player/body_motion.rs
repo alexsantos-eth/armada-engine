@@ -72,9 +72,8 @@ pub fn screen_drift(velocity: GridPoint) -> f64 {
     (velocity.x - velocity.y) / std::f64::consts::SQRT_2
 }
 
-/// The angle the body leans towards on the ground: forward with its speed, further while it
-/// speeds up and back while it brakes, never past [`MAX_LEAN`]. Skidding it leans back against
-/// its slide instead of into it.
+/// The angle the body leans towards on the ground: forward with its speed, further while it speeds
+/// up and back while it brakes, never past [`MAX_LEAN`].
 pub fn lean_target(velocity: GridPoint, acceleration: GridPoint, skidding: bool) -> f64 {
     let per_speed = if skidding {
         -SKID_LEAN_PER_SPEED
@@ -85,8 +84,8 @@ pub fn lean_target(velocity: GridPoint, acceleration: GridPoint, skidding: bool)
     target.clamp(-MAX_LEAN, MAX_LEAN)
 }
 
-/// The angle the whole body turns towards while it flies: head first into where it goes across
-/// the screen, its feet rising behind it, never past [`MAX_FLY_ROLL`]; upright standing still.
+/// The angle the whole body turns towards while it flies: head first into where it goes across the
+/// screen, its feet rising behind it, never past [`MAX_FLY_ROLL`]; upright standing still.
 pub fn roll_target(velocity: GridPoint, acceleration: GridPoint) -> f64 {
     let target = FLY_ROLL_PER_SPEED * screen_drift(velocity)
         + FLY_ROLL_PER_ACCEL * screen_drift(acceleration);
@@ -94,8 +93,7 @@ pub fn roll_target(velocity: GridPoint, acceleration: GridPoint) -> f64 {
 }
 
 /// Moves `lean` towards `target` for `ms` of real time along the damped `spring`, in steps of at
-/// most [`LEAN_STEP_MS`] so that a long frame does not blow it up. Once it rests on a target of
-/// `0` it is exactly `0`, so an upright body stops costing anything.
+/// most [`LEAN_STEP_MS`] so that a long frame does not blow it up.
 pub fn step_body_lean(lean: &mut BodyLean, target: f64, ms: f64, spring: LeanSpring) {
     let mut left = ms.max(0.0);
     while left > 0.0 {
@@ -113,9 +111,9 @@ pub fn step_body_lean(lean: &mut BodyLean, target: f64, ms: f64, spring: LeanSpr
 }
 
 /// The four screen corners the body's artwork is drawn into, clockwise from its top left: the
-/// rectangle `layout`, leant `tilt` radians about the line its feet stand on (the head to the
-/// right when positive) and then turned `turned` radians about the middle of the body,
-/// [`ROLL_PIVOT`] blocks of `box_height` over `feet`.
+/// rectangle `layout`, leant `tilt` radians about the line its feet stand on (the head to the right
+/// when positive) and then turned `turned` radians about the middle of the body, [`ROLL_PIVOT`]
+/// blocks of `box_height` over `feet`.
 pub fn body_quad(
     layout: SpriteLayout,
     feet: (f64, f64),
@@ -182,8 +180,8 @@ pub struct BodyMotion {
     roll: BodyLean,
 }
 
-/// How the body is drawn this frame: its scale about its feet, the lean about the line it
-/// stands on and the roll about the middle of its body.
+/// How the body is drawn this frame: its scale about its feet, the lean about the line it stands on
+/// and the roll about the middle of its body.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct BodyPose {
     pub scale: BodyScale,
@@ -206,9 +204,8 @@ impl Default for BodyMotion {
 }
 
 impl BodyMotion {
-    /// Advances the visual pulses and the two leans, and answers with how the body is drawn
-    /// this frame. Flying, the whole body turns into where it goes instead of leaning, and the
-    /// lean lets go; out of the air it turns back upright, each along its own spring.
+    /// Advances the visual pulses and the two leans, and answers with how the body is drawn this
+    /// frame.
     pub fn advance(&mut self, moment: BodyMoment) -> BodyPose {
         let elapsed_ms = moment.elapsed_ms.max(0.0);
         self.since_takeoff += elapsed_ms;

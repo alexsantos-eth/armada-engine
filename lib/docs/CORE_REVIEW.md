@@ -21,7 +21,7 @@ La revisión comprueba cada punto con archivo y línea antes de cerrarlo:
 - **Datos.** Entidades, biomas, ítems, economía, poblados y WFC son contenido validado al cargar, con errores que dicen qué se encontró. Añadir contenido no toca escena ni render.
 - **Persistencia.** Se guarda semilla más deltas (chunks descubiertos, entidades con estado, jugador, inventario); lo derivable (texturas, sombras, sprites) se reconstruye.
 - **Render.** Macroquad ya agrupa en lotes: la escena se ordena por clave de profundidad estable (`iso::scene_order`) y se descartan las columnas fuera de cuadro antes de proyectarlas. No se adopta wgpu (medido: la escena cabe en 1 a 3 lotes).
-- **Código y docs.** El código describe el estado actual con comentarios mínimos (`///` donde la API no se explica sola); lo que explica el porqué, las cifras y los contratos vive en `docs/` y en los `mod.md`.
+- **Código y docs.** El código describe el estado actual con comentarios mínimos: una frase por `///` o `//!` y solo donde la API no se explica sola. El porqué, las cifras, los contratos y los casos límite viven en `docs/` y, con todo detalle, en el `mod.md` de cada dominio.
 
 ## Revisión 2026-11-30 — limpieza de legado
 

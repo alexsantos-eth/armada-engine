@@ -25,8 +25,8 @@ pub const WHITE_PATCH: &str = "/assets/shadow/white.png";
 pub struct SpriteAtlas {
     /// Every texture the manifest names, the shared atlas first.
     textures: Vec<Texture2D>,
-    /// Which of those textures carry their normal map on the right half (`pack-normals.py` widens
-    /// a sheet that has one to twice its width): the shader reads it half a texture over.
+    /// Which of those textures carry their normal map on the right half (`pack-normals.py` widens a
+    /// sheet that has one to twice its width): the shader reads it half a texture over.
     sheet_normals: Vec<bool>,
     by_artwork: HashMap<String, SpriteAsset>,
     sheets: HashMap<String, SheetAsset>,
@@ -34,8 +34,8 @@ pub struct SpriteAtlas {
     white: Option<(f32, f32)>,
     /// Where each sprite of the shared atlas is solid, by [`artwork_key`].
     masks: HashMap<String, CoverMask>,
-    /// The one mesh every draw is built in: Macroquad copies its vertices into the batch, so
-    /// the same buffers are cleared and filled again instead of allocated for each draw.
+    /// The one mesh every draw is built in: Macroquad copies its vertices into the batch, so the
+    /// same buffers are cleared and filled again instead of allocated for each draw.
     scratch: Mesh,
     /// The depth the draw in hand writes, while the depth pass is drawing.
     stamp: Option<DepthStamp>,
@@ -45,8 +45,7 @@ pub struct SpriteAtlas {
 #[derive(Clone, Copy)]
 pub struct SpriteAsset {
     pub frame: SpriteFrame,
-    /// The artwork's place in the world, for everything the pipeline could measure. The few
-    /// assets it cannot measure (the multi-asset sheets) have none and are not drawn.
+    /// The artwork's place in the world, for everything the pipeline could measure.
     pub ink: Option<InkBox>,
     /// Which of the atlas's textures the frame is cut from.
     pub texture: usize,
@@ -64,8 +63,8 @@ pub struct SheetAsset {
 }
 
 impl SheetAsset {
-    /// The frame of pose `pose` in `facing`'s row, with both wrapped into the grid: an
-    /// animation that runs past the last pose shows the first again rather than nothing.
+    /// The frame of pose `pose` in `facing`'s row, with both wrapped into the grid: an animation
+    /// that runs past the last pose shows the first again rather than nothing.
     pub fn frame(&self, facing: usize, pose: usize) -> SpriteFrame {
         let (facing, pose) = (facing % self.rows, pose % self.columns);
         self.frames[facing * self.columns + pose]
@@ -76,16 +75,16 @@ impl SheetAsset {
         self.columns
     }
 
-    /// The names the artwork gives its columns, where it names them (a jump's phases); empty
-    /// for a numbered cycle.
+    /// The names the artwork gives its columns, where it names them (a jump's phases); empty for a
+    /// numbered cycle.
     pub fn poses(&self) -> &[String] {
         &self.poses
     }
 }
 
 impl SpriteAtlas {
-    /// Builds the lookup over the textures the manifest names: the shared atlas, and then the
-    /// sheet textures in `extra`, each under the path the manifest gave it.
+    /// Builds the lookup over the textures the manifest names: the shared atlas, and then the sheet
+    /// textures in `extra`, each under the path the manifest gave it.
     pub fn new(
         atlas: Texture2D,
         extra: Vec<(String, Texture2D)>,
@@ -168,8 +167,8 @@ impl SpriteAtlas {
         }
     }
 
-    /// Measures where every sprite of the shared atlas is solid, out of the atlas's own
-    /// pixels: `width` by `height` of them, four bytes each, row by row.
+    /// Measures where every sprite of the shared atlas is solid, out of the atlas's own pixels:
+    /// `width` by `height` of them, four bytes each, row by row.
     pub fn measure_cover(&mut self, width: u32, height: u32, rgba: &[u8]) {
         self.masks = cover_masks(
             self.by_artwork
@@ -187,8 +186,7 @@ impl SpriteAtlas {
         self.masks.get(artwork_key(source))
     }
 
-    /// Whether the atlas carries [`WHITE_PATCH`]. Without it the shadows still draw, but each
-    /// one binds a texture of its own and breaks the batch, so the client says so once.
+    /// Whether the atlas carries [`WHITE_PATCH`].
     pub fn has_white_patch(&self) -> bool {
         self.white.is_some()
     }
@@ -202,8 +200,8 @@ impl SpriteAtlas {
         self.sheets.get(artwork_key(source))
     }
 
-    /// The frame for something standing on `ground` and the rectangle to draw it into, or
-    /// `None` if the atlas has no such asset or the pipeline never measured it.
+    /// The frame for something standing on `ground` and the rectangle to draw it into, or `None` if
+    /// the atlas has no such asset or the pipeline never measured it.
     pub fn standing(
         &self,
         source: &str,
@@ -275,8 +273,8 @@ impl SpriteAtlas {
         );
     }
 
-    /// Draws one frame of `texture` into the rectangle `layout` describes, multiplied by `tint`
-    /// and thinned by `veil`: the whole sprite the player stands behind.
+    /// Draws one frame of `texture` into the rectangle `layout` describes, multiplied by `tint` and
+    /// thinned by `veil`: the whole sprite the player stands behind.
     pub fn draw_veiled(
         &mut self,
         texture: usize,
@@ -308,9 +306,8 @@ impl SpriteAtlas {
         self.submit();
     }
 
-    /// Draws the part of a frame that falls inside `band`, which is a piece of the same
-    /// artwork: one vertex per corner at the band's un-sheared read of it, fanned from the
-    /// first corner.
+    /// Draws the part of a frame that falls inside `band`, which is a piece of the same artwork:
+    /// one vertex per corner at the band's un-sheared read of it, fanned from the first corner.
     pub fn draw_band(
         &mut self,
         texture: usize,
@@ -352,10 +349,6 @@ impl SpriteAtlas {
     }
 
     /// Draws one frame as a lattice of quads, each corner darkened by the shadows falling on it.
-    /// Draws one frame of `texture` into the quad `corners` (clockwise from its top left), as
-    /// one mesh: the artwork is carried along with the quad, so a leant or turned body keeps
-    /// its own shape. `shade`, when there is one, darkens it corner by corner as
-    /// [`Self::draw_shaded`] does; without one the artwork is drawn as it is.
     pub fn draw_quad(
         &mut self,
         texture: usize,
@@ -463,14 +456,8 @@ impl SpriteAtlas {
         self.submit();
     }
 
-    /// Draws a shadow over the flat quad `corners`: a lattice of black, as opaque at each
-    /// corner as that corner is shaded, scaled by the phase's `opacity`.
-    ///
-    /// The projection is affine, so a lattice of `(along, down)` over the quad maps straight
-    /// onto the screen and the corners can be read between. The mesh samples the atlas's own
-    /// [`WHITE_PATCH`] rather than carrying no texture, so it joins the batch the ground is
-    /// drawn in; with no patch in the atlas it falls back to an untextured mesh, which draws
-    /// the same pixels but costs a draw call of its own.
+    /// Draws a shadow over the flat quad `corners`: a lattice of black, as opaque at each corner as
+    /// that corner is shaded, scaled by the phase's `opacity`.
     pub fn draw_face_shadow(
         &mut self,
         corners: &[(f64, f64); 4],
@@ -591,9 +578,6 @@ impl SpriteAtlas {
 
     /// Draws `frame`'s artwork over the convex polygon `points`, each corner reading it at the
     /// matching `uv` (in `[0, 1]`), multiplied by `colour`.
-    ///
-    /// The polygon is drawn as a fan from its first corner, which is exact because every polygon
-    /// that gets here is convex: a sprite's rectangle cut by straight lines.
     fn draw_polygon(
         &mut self,
         texture: usize,
@@ -653,8 +637,8 @@ impl SpriteAtlas {
         self.submit();
     }
 
-    /// Hands the scratch mesh to Macroquad; during the depth pass every vertex first carries
-    /// the depth stamp of the draw instead of its colour.
+    /// Hands the scratch mesh to Macroquad; during the depth pass every vertex first carries the
+    /// depth stamp of the draw instead of its colour.
     fn submit(&mut self) {
         if let Some(stamp) = self.stamp {
             for vertex in &mut self.scratch.vertices {
@@ -719,7 +703,6 @@ impl SpriteAtlas {
 }
 
 /// The mask of each of `frames`, read from an image `width` by `height` pixels of four bytes.
-/// A frame that reaches outside the image gets no mask.
 pub(crate) fn cover_masks<'a>(
     frames: impl Iterator<Item = (&'a str, SpriteFrame)>,
     width: u32,
@@ -754,9 +737,8 @@ pub struct ShadeLattice {
 }
 
 impl ShadeLattice {
-    /// The lattice that draws `grid` faded by `fade`: a corner shaded `v` keeps `1 − v · fade`
-    /// of its colour, so `0.0` lifts every corner to lit and `1.0` keeps the grid's own shadows.
-    /// The whole lattice is built in this one pass, without a second copy to scale.
+    /// The lattice that draws `grid` faded by `fade`: a corner shaded `v` keeps `1 − v · fade` of
+    /// its colour, so `0.0` lifts every corner to lit and `1.0` keeps the grid's own shadows.
     pub fn faded(grid: &ShadeGrid, fade: f32) -> Self {
         let fade = fade.clamp(0.0, 1.0);
         let (columns, rows) = (grid.columns(), grid.rows());
@@ -773,8 +755,8 @@ impl ShadeLattice {
         }
     }
 
-    /// A lattice straight from coverage values, row by row, for a surface that has no artwork
-    /// of its own: the shadow on a vertical face of ground is worked out at its corners.
+    /// A lattice straight from coverage values, row by row, for a surface that has no artwork of
+    /// its own: the shadow on a vertical face of ground is worked out at its corners.
     pub fn from_coverage(columns: u32, rows: u32, coverage: Vec<f32>) -> Self {
         let light = coverage
             .into_iter()
@@ -838,8 +820,8 @@ pub enum DrawKind {
         /// How much of itself it keeps, as in [`DrawKind::Sprite`].
         opacity: f32,
     },
-    /// A sprite drawn into a quad of its own instead of an upright rectangle: the player's
-    /// body, leant into where it walks or turned over while it flies.
+    /// A sprite drawn into a quad of its own instead of an upright rectangle: the player's body,
+    /// leant into where it walks or turned over while it flies.
     Leaning {
         texture: usize,
         frame: SpriteFrame,
@@ -849,9 +831,6 @@ pub enum DrawKind {
     },
     /// The baked shadow on a column's top face: the flat quad of its own cell, shaded from the
     /// chunk's square of the shadow atlas.
-    ///
-    /// Four vertices, because the shading is a texture lookup ([`crate::scene_material`]) and
-    /// not a lattice of corners read off the map on the CPU.
     GroundShadow {
         /// The quad's four corners on screen, from the one towards the camera, clockwise.
         corners: [(f64, f64); 4],
@@ -862,9 +841,6 @@ pub enum DrawKind {
     },
     /// What the water shows of one sprite, on one cell of water: the artwork again, cut to that
     /// cell and drawn in the water's own colour.
-    ///
-    /// Not baked either: a reflection follows whatever it mirrors, and the things that stand
-    /// around water walk about. See [`crate::reflection_view`].
     Reflection {
         texture: usize,
         frame: SpriteFrame,
@@ -877,11 +853,11 @@ pub enum DrawKind {
     },
     /// One voxel of a puff of the player's dust: three flat-coloured faces of a small block.
     Voxel {
-        /// Where the voxel's faces are on screen, from [`iso::player::voxel_faces`] offset to
-        /// the point it stands on.
+        /// Where the voxel's faces are on screen, from [`iso::player::voxel_faces`] offset to the
+        /// point it stands on.
         faces: VoxelFaces,
-        /// The colour of the top, the left face and the right face, each already the voxel's
-        /// own shade and the puff's opacity.
+        /// The colour of the top, the left face and the right face, each already the voxel's own
+        /// shade and the puff's opacity.
         colours: [Color; 3],
     },
     /// The baked shadow on one exposed vertical face of the ground.
@@ -902,8 +878,7 @@ pub enum DrawKind {
         alpha: f32,
         /// The screen-space anisotropy of the unsheared ground blob.
         shear: [[f64; 2]; 2],
-        /// The top faces of the cells at the blob's own level: where it may show. Empty means
-        /// no ground was found at that level and the full blob paints, as a fallback.
+        /// The top faces of the cells at the blob's own level: where it may show.
         clip: Vec<[(f64, f64); 4]>,
     },
 }
@@ -916,19 +891,19 @@ pub struct SpriteDraw {
     pub kind: DrawKind,
 }
 
-/// How the depth-of-field pass places a draw in depth, so the blur follows the isometric
-/// depth (the cell's `x + y`, the same coordinate the draws sort by) and not the height on
-/// screen: everything standing on one cell is exactly as sharp as that cell's ground.
+/// How the depth-of-field pass places a draw in depth, so the blur follows the isometric depth (the
+/// cell's `x + y`, the same coordinate the draws sort by) and not the height on screen: everything
+/// standing on one cell is exactly as sharp as that cell's ground.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Focus {
-    /// Something upright on its cell (an entity or a building's band): the whole
-    /// artwork reads at its key's depth, so the crown of a tall tree is as sharp as its trunk.
+    /// Something upright on its cell (an entity or a building's band): the whole artwork reads at
+    /// its key's depth, so the crown of a tall tree is as sharp as its trunk.
     Standing,
     /// A player sprite whose visible pixels always bypass the depth blur.
     Player,
-    /// A block of terrain whose column's top face is at `top`: each pixel of that face reads
-    /// at the ground it shows, so a flat field blurs as a smooth gradient and not tile by tile;
-    /// the sides below it read at the cell's near corner.
+    /// A block of terrain whose column's top face is at `top`: each pixel of that face reads at the
+    /// ground it shows, so a flat field blurs as a smooth gradient and not tile by tile; the sides
+    /// below it read at the cell's near corner.
     Surface { top: f64 },
 }
 
@@ -967,7 +942,6 @@ impl SpriteDraw {
     }
 
     /// The same draw keeping `opacity` of itself: an entity's sprite the player stands behind.
-    /// Only sprites thin out; every other kind of draw is returned as it is.
     pub fn see_through(mut self, opacity: f32) -> Self {
         if let DrawKind::Sprite { opacity: own, .. } | DrawKind::Shaded { opacity: own, .. } =
             &mut self.kind
@@ -977,8 +951,7 @@ impl SpriteDraw {
         self
     }
 
-    /// The same draw multiplied by `tint`: a character's own coat. Only a sprite drawn whole,
-    /// lit or shaded, takes it; every other kind of draw is returned as it is.
+    /// The same draw multiplied by `tint`: a character's own coat.
     pub fn tinted_by(mut self, tint: Color) -> Self {
         if let DrawKind::Sprite { tint: own, .. } | DrawKind::Shaded { tint: own, .. } =
             &mut self.kind
@@ -1034,7 +1007,6 @@ impl SpriteDraw {
     }
 
     /// One band of a sprite that spans several cells, darkened by the shadows falling on it.
-    /// A sprite drawn into the quad `corners` (clockwise from its top left), shaded or not.
     pub fn leaning(
         key: DrawKey,
         texture: usize,
@@ -1144,8 +1116,8 @@ impl SpriteDraw {
         }
     }
 
-    /// A soft cast shadow on the ground: a core fading to a transparent rim, sheared by `shear`
-    /// and cut to the top faces of the cells it may land on. An empty `clip` paints it whole.
+    /// A soft cast shadow on the ground: a core fading to a transparent rim, sheared by `shear` and
+    /// cut to the top faces of the cells it may land on.
     pub fn ground_ellipse(
         key: DrawKey,
         centre: ScreenPoint,
@@ -1185,9 +1157,9 @@ pub fn draw_sorted(
     }
 }
 
-/// Redraws the sorted `draws` as depths for the depth of field, with the depth material bound
-/// by the caller: only what is solid and stands in the scene, never a shadow, a reflection or
-/// a sprite the player is seen through.
+/// Redraws the sorted `draws` as depths for the depth of field, with the depth material bound by
+/// the caller: only what is solid and stands in the scene, never a shadow, a reflection or a sprite
+/// the player is seen through.
 pub fn draw_depth(atlas: &mut SpriteAtlas, draws: &[SpriteDraw], frame: &DepthFrame) {
     let plain = Veil::of(1.0, false);
     for draw in draws {
@@ -1367,25 +1339,8 @@ pub fn scene_key(x: f64, y: f64, elevation: f64, layer: i32, tile_height: f64) -
     }
 }
 
-/// Depth key of a cell's surface: the terrain itself, and what is painted onto it — a baked
-/// shadow, the player's moving shadow, a reflection on the water. Not for what *stands* on a
-/// cell, which keys by its centre with [`scene_key`].
-///
-/// A column's top is drawn as a whole diamond, and half of that diamond lies nearer the camera
-/// than the cell's centre — the corner where four cells meet projects half a tile height below
-/// it. Keyed by its centre, like everything that stands on it, a tile towards the camera would
-/// sort **after** a player standing anywhere in the near half of its own cell and paint over
-/// it, at the cell's edges and corners.
-///
-/// So a tile sorts by the **far corner of its cell**, one whole cell further from the camera
-/// than its centre. It is then drawn before anything standing anywhere on it, and before
-/// anything standing on the cells towards it whose ground is level with it or lower, while a
-/// cell that rises above still sorts after it on the elevation term — a step in front of the
-/// player goes on hiding the player behind it. Terrain keeps its order among itself, because
-/// every block of it moves by the same one cell.
-///
-/// Everything lying **on** that surface moves with it, or it is left half a cell in front of
-/// the ground it belongs to and shows through the terrain drawn over that ground.
+/// Depth key of a cell's surface: the terrain itself, and what is painted onto it — a baked shadow,
+/// the player's moving shadow, a reflection on the water.
 pub fn ground_key(x: f64, y: f64, elevation: f64, layer: i32, tile_height: f64) -> DrawKey {
     let key = scene_key(x, y, elevation, layer, tile_height);
     DrawKey {

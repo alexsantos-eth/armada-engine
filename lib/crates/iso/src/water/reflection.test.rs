@@ -36,8 +36,7 @@ fn the_waterline_of_something_in_the_water_is_where_it_stands() {
     assert_eq!(waterline(100.0, 2.0, 2.0, BOX_HEIGHT), 100.0);
 }
 
-/// On a bank the mirror hangs from the water, which is as far below the feet as the bank is
-/// high.
+/// On a bank the mirror hangs from the water, which is as far below the feet as the bank is high.
 #[test]
 fn the_waterline_of_something_on_a_bank_is_the_water_under_its_cell() {
     assert!((waterline(100.0, 3.0, 1.0, BOX_HEIGHT) - (100.0 + 2.0 * BOX_HEIGHT)).abs() < 1e-9);
@@ -111,8 +110,8 @@ fn a_cells_top_is_the_diamond_the_projection_draws_it_as() {
     );
 }
 
-/// The reflection of something standing beside the water falls on the cells in front of it,
-/// which is where the water is: towards `−x` and `−y`, down the screen.
+/// The reflection of something standing beside the water falls on the cells in front of it, which
+/// is where the water is: towards `−x` and `−y`, down the screen.
 #[test]
 fn a_reflection_falls_on_the_cells_in_front_of_what_casts_it() {
     let projection = projection();
@@ -321,8 +320,8 @@ fn the_smear_stops_growing() {
     assert!(blur_radius(100_000.0).is_finite());
 }
 
-/// The copies a reflection is drawn as: the first is the reflection itself, at full strength and
-/// in its own place, and the rest hang below it, each a little fainter over what came before.
+/// The copies a reflection is drawn as: the first is the reflection itself, at full strength and in
+/// its own place, and the rest hang below it, each a little fainter over what came before.
 #[test]
 fn the_first_copy_of_a_smear_is_the_reflection_itself() {
     let taps = blur_taps(12.0);
@@ -380,8 +379,8 @@ fn the_copies_of_a_smear_weigh_like_a_blur() {
     );
 }
 
-/// A smear only as wide as the surface's own blur is drawn with fewer copies than a deep one:
-/// the water pays for the blur only where it shows.
+/// A smear only as wide as the surface's own blur is drawn with fewer copies than a deep one: the
+/// water pays for the blur only where it shows.
 #[test]
 fn a_narrow_smear_takes_fewer_copies_than_a_wide_one() {
     let drawn = |radius: f64| {

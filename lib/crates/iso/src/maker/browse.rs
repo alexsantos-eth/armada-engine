@@ -1,5 +1,5 @@
-//! Finding a blueprint among the catalog's hundred and more: the categories the menu groups
-//! them in, how a search matches, and which entries a browser lists.
+//! Finding a blueprint among the catalog's hundred and more: the categories the menu groups them
+//! in, how a search matches, and which entries a browser lists.
 
 use super::brush::turned_blueprint;
 use crate::entities::{EntityBlueprint, EntityCatalog};
@@ -98,9 +98,8 @@ pub fn listed_index(catalog: &EntityCatalog, index: usize) -> usize {
         .unwrap_or(index)
 }
 
-/// The blueprints a browser lists for `query` inside `category` (every one when `None`), as
-/// catalog indices in catalog order. The query is split on spaces and underscores; every word
-/// has to appear in the id or in the category's label, ignoring case.
+/// The blueprints a browser lists for `query` inside `category` (every one when `None`), as catalog
+/// indices in catalog order.
 pub fn browse_entities(
     catalog: &EntityCatalog,
     query: &str,

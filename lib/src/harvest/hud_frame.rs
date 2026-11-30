@@ -1,6 +1,5 @@
-//! What the HUD is told about the harvest: the slots, the work progress while it is under way
-//! and where it sits (above the player), the desktop action button and the full-inventory note.
-//! Pure; tested in `hud_frame.test.rs`.
+//! What the HUD is told about the harvest: the slots, the work progress while it is under way and
+//! where it sits (above the player), the desktop action button and the full-inventory note.
 
 use crate::ui::{UiAction, UiFrame, UiGain, UiStack, UiTool};
 use iso::drops::StackGain;
@@ -8,9 +7,7 @@ use iso::harvest::{HarvestStatus, HarvestTarget};
 use iso::inventory::Carried;
 use iso::items::{ItemCatalog, ToolKind};
 
-/// The tool and the verb of holding a blueprint's harvest. The tool is named by id: the best one
-/// carried of the family the harvest asks for, or the family's simplest one when none is carried
-/// (the button still shows what is needed); `hand` for what is gathered by hand.
+/// The tool and the verb of holding a blueprint's harvest.
 fn action_of(blueprint: &str, carried: &Carried, items: &ItemCatalog) -> UiAction {
     let tool = items.harvest_rule(blueprint).and_then(|rule| rule.tool);
     let verb = match tool {
@@ -50,10 +47,8 @@ fn yield_name(target: &HarvestTarget, items: &ItemCatalog) -> Option<String> {
         .map(|def| def.name.clone())
 }
 
-/// The HUD frame for what the player carries, the harvest's `status`, the hotbar's `note` (only
-/// the full-inventory one goes out) and whether the touch controls are on screen. `progress_at`
-/// is where the progress bar sits when work is under way: just above the player;
-/// `progress_name` is the material it will yield.
+/// The HUD frame for what the player carries, the harvest's `status`, the hotbar's `note` (only the
+/// full-inventory one goes out) and whether the touch controls are on screen.
 pub(crate) fn hud_frame(
     carried: &Carried,
     items: &ItemCatalog,

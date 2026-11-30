@@ -1,5 +1,5 @@
-//! What the HUD shows each frame and what was picked up: the data `harvest::hud_frame` builds
-//! from the game and `ClayHud` and `draw_clay_hud` animates and paints.
+//! What the HUD shows each frame and what was picked up: the data `harvest::hud_frame` builds from
+//! the game and `ClayHud` and `draw_clay_hud` animates and paints.
 
 /// One stack in a slot, as the kit shows it.
 #[derive(Clone, Debug, PartialEq)]

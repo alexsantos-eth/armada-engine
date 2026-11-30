@@ -112,8 +112,8 @@ fn kind_name(kind: &DrawKind) -> &'static str {
     }
 }
 
-/// Something standing in the water is mirrored in it, in several pieces, each a convex polygon
-/// in the reflections' own layer.
+/// Something standing in the water is mirrored in it, in several pieces, each a convex polygon in
+/// the reflections' own layer.
 #[test]
 fn something_standing_in_the_water_is_mirrored_in_it() {
     let draws = collect((0, 0), 0.0, Reflected::Standing { turn_at: None }, sea(0.0));
@@ -176,8 +176,8 @@ fn topmost(draws: &[SpriteDraw]) -> f64 {
         .fold(f64::INFINITY, f64::min)
 }
 
-/// Something on a bank is still mirrored, hanging from the same waterline as the water itself:
-/// the reflection stays flush with the shore no matter how high above the water it stands.
+/// Something on a bank is still mirrored, hanging from the same waterline as the water itself: the
+/// reflection stays flush with the shore no matter how high above the water it stands.
 #[test]
 fn something_on_a_bank_hangs_flush_with_the_waterline() {
     let on_water = collect((0, 0), 0.0, Reflected::Standing { turn_at: None }, sea(0.0));
@@ -193,8 +193,8 @@ fn something_on_a_bank_hangs_flush_with_the_waterline() {
     );
 }
 
-/// A sprite drawn above the ground it stands on — a jump — is mirrored the same lift deeper in
-/// the water: the reflection arcs with the jump instead of sliding along the surface.
+/// A sprite drawn above the ground it stands on — a jump — is mirrored the same lift deeper in the
+/// water: the reflection arcs with the jump instead of sliding along the surface.
 #[test]
 fn a_jumping_sprite_sinks_its_reflection_by_the_lift() {
     let grounded = collect((0, 0), 0.0, Reflected::Standing { turn_at: None }, sea(0.0));
@@ -269,8 +269,8 @@ fn a_piece_sorts_by_the_water_it_lies_on() {
     );
 }
 
-/// Only what the water mirrors is drawn, in the water's colour: the artwork is read a second
-/// time rather than rendered again, so what the water shows is what the scene drew.
+/// Only what the water mirrors is drawn, in the water's colour: the artwork is read a second time
+/// rather than rendered again, so what the water shows is what the scene drew.
 #[test]
 fn the_pieces_read_the_casters_own_artwork_in_the_waters_colour() {
     let draws = collect((0, 0), 0.0, Reflected::Standing { turn_at: None }, sea(0.0));
@@ -320,8 +320,8 @@ fn top_of(draw: &SpriteDraw) -> f64 {
     }
 }
 
-/// The water is never a mirror: every cell draws what it shows as a smear, the reflection itself
-/// at full strength and copies of it hanging deeper, each fainter than the one above.
+/// The water is never a mirror: every cell draws what it shows as a smear, the reflection itself at
+/// full strength and copies of it hanging deeper, each fainter than the one above.
 #[test]
 fn the_water_smears_what_it_mirrors() {
     let draws = collect((0, 0), 0.0, Reflected::Standing { turn_at: None }, sea(0.0));
@@ -355,8 +355,8 @@ fn the_water_smears_what_it_mirrors() {
     );
 }
 
-/// The smear widens with depth: a reflection far below the surface is drawn out of more copies
-/// than one on the surface itself, so the far end of it reads softer.
+/// The smear widens with depth: a reflection far below the surface is drawn out of more copies than
+/// one on the surface itself, so the far end of it reads softer.
 #[test]
 fn a_deeper_reflection_is_smeared_wider() {
     let draws = collect((0, 0), 0.0, Reflected::Standing { turn_at: None }, sea(0.0));
@@ -428,8 +428,8 @@ fn a_sprite_with_no_area_mirrors_nothing() {
     assert!(out.is_empty());
 }
 
-/// A projection with no tile height still answers, rather than dividing by zero when it widens
-/// the search for lower water.
+/// A projection with no tile height still answers, rather than dividing by zero when it widens the
+/// search for lower water.
 #[test]
 fn a_projection_with_no_tile_height_mirrors_nothing() {
     let at = ScreenPoint { x: 0.0, y: 0.0 };

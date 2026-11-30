@@ -1,14 +1,4 @@
-//! The `basic` logic: a simple animal. It wanders over level ground near where it was born,
-//! never climbs nor takes a flight of stairs, and turns back at a wall. Which animal it is
-//! ([`NpcKind`]) sets the rest: its pace, its body, its coat, where it is born, whether it walks
-//! sideways, drops off a block or hops now and then.
-//!
-//! - [`crab`]: scuttles sideways on the dry sand where the land meets the water, and drops off a
-//!   block like anybody.
-//! - [`rabbit`]: hops about the grass, now and then with a bigger hop off the ground, but never
-//!   leaves its own level: a block up or down closes its way.
-//! - [`chicken`]: the white chicken and the brown hen of the villages: they stroll about the
-//!   streets and gardens, stand pecking the ground and bolt from a player who runs by.
+//! The `basic` logic: a simple animal.
 
 use crate::ai::{NpcFlee, NpcGait, NpcHop, NpcKind};
 use crate::grid::{CHUNK_SIZE, ChunkCoord, LocalCoord, cell_key, to_world_coord};
@@ -106,9 +96,8 @@ pub mod rabbit {
     pub const REST_TICKS: (i32, i32) = (30, 150);
     /// The fewest and the most cells one run covers.
     pub const STROLL_CELLS: (i32, i32) = (1, 4);
-    /// The bigger hop: the share of the steps over level ground it takes off on, and how high
-    /// its feet go, in blocks. Only for show: it lands on the cell it was heading for, on the
-    /// same level, and a block up or down stays closed to it.
+    /// The bigger hop: the share of the steps over level ground it takes off on, and how high its
+    /// feet go, in blocks.
     pub const HOP: NpcHop = NpcHop {
         chance: 0.3,
         height: 0.2,
@@ -217,9 +206,8 @@ pub mod chicken {
     pub const HEN: Animal = animal("npc-hen-spawn", HEN_ID_BIT);
 }
 
-/// The animals of `kind` born in `chunk`: a few, on their ground (the ones of the villages, in
-/// a settlement, as `in_village` says). Drawn from a stream of their
-/// own, so that other animals' births do not change with them.
+/// The animals of `kind` born in `chunk`: a few, on their ground (the ones of the villages, in a
+/// settlement, as `in_village` says).
 pub fn spawn<G: PlayerGround>(
     seed: u64,
     chunk: ChunkCoord,

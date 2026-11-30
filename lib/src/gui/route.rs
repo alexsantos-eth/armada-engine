@@ -1,10 +1,4 @@
 //! Which web route the page is served from, and what that route runs.
-//!
-//! `/` is the clean presentation and paints no GUI at all; `/playground` is the development
-//! surface with the overlay the HUD has always drawn; `/maker` is the world editor, which
-//! starts with every panel put away and edits one chunk instead of streaming the procedural world. The
-//! native build has no route and takes it from its arguments (`--maker`, `--playground`,
-//! `--scene <file>`); with none it is the plain presentation, like `/`. The decision is taken once per process, before the loop starts.
 
 /// What this process runs.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -15,8 +9,7 @@ pub(crate) enum Route {
     Playground,
     /// The world editor over one flat chunk.
     Maker,
-    /// A scripted run over the world a scene file describes, with no input of its own. Native
-    /// only: a page has no arguments to name a scene with.
+    /// A scripted run over the world a scene file describes, with no input of its own.
     #[cfg_attr(target_arch = "wasm32", allow(dead_code, reason = "native only"))]
     Script,
 }
@@ -27,14 +20,12 @@ impl Route {
         matches!(self, Self::Playground)
     }
 
-    /// Whether the player can show or hide the overlay with the `H` key. The editor always has
-    /// it, and a scripted run never does.
+    /// Whether the player can show or hide the overlay with the `H` key.
     pub(crate) fn toggles_overlay(self) -> bool {
         matches!(self, Self::Plain | Self::Playground)
     }
 
-    /// Whether this route loads and writes the player's save. A scripted run and the editor
-    /// both work on a world of their own, so neither touches it.
+    /// Whether this route loads and writes the player's save.
     pub(crate) fn keeps_the_save(self) -> bool {
         matches!(self, Self::Plain | Self::Playground)
     }
@@ -62,9 +53,6 @@ unsafe extern "C" {
 }
 
 /// The path the browser serves the page at, or `None` when it cannot be read.
-///
-/// The host writes at most `OUTPUT_CAPACITY` bytes and reports how many; the buffer is only
-/// read up to that reported length.
 #[cfg(target_arch = "wasm32")]
 fn browser_path() -> Option<String> {
     const OUTPUT_CAPACITY: usize = 4 * 1024;
@@ -79,8 +67,8 @@ fn browser_path() -> Option<String> {
     String::from_utf8(output).ok()
 }
 
-/// The route rule: `/playground` is the development surface, `/maker` the editor, optionally
-/// with a trailing slash; everything else is the plain presentation.
+/// The route rule: `/playground` is the development surface, `/maker` the editor, optionally with a
+/// trailing slash; everything else is the plain presentation.
 #[cfg(any(target_arch = "wasm32", test))]
 fn route_for_path(path: &str) -> Route {
     match path.trim_end_matches('/') {

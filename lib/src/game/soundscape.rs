@@ -1,10 +1,5 @@
-//! The beds of the world, mixed once a frame from where the player stands: the wind of the
-//! biome and the geysers on screen. Each bed eases to its level
-//! (`iso::services::soundscape`), so sources coming into view swell in. The birds are not a bed:
-//! now and then, minutes apart, one in the trees around sings a short phrase.
-//!
-//! The levels are pure and tested in `soundscape.test.rs`; `Game::update_soundscape` gathers
-//! the sources and hands the levels to the audio service.
+//! The beds of the world, mixed once a frame from where the player stands: the wind of the biome
+//! and the geysers on screen.
 
 use iso::entities::EntityEffect;
 use iso::projection::GridPoint;
@@ -26,8 +21,8 @@ fn point_of(spot: &FireSpot) -> GridPoint {
     }
 }
 
-/// The steam of the geysers in `effects`, heard from `listener` at `time_ms` of the wind clock
-/// the jets are drawn by, so the sound swells with the burst on screen.
+/// The steam of the geysers in `effects`, heard from `listener` at `time_ms` of the wind clock the
+/// jets are drawn by, so the sound swells with the burst on screen.
 pub(crate) fn geyser_level_at(listener: GridPoint, effects: &[EffectSpot], time_ms: f64) -> f64 {
     combined(
         effects
@@ -40,8 +35,8 @@ pub(crate) fn geyser_level_at(listener: GridPoint, effects: &[EffectSpot], time_
     )
 }
 
-/// The birdsong of trees at `trees` (cell centres), heard from `listener`, scaled by how much
-/// birds sing in this phase (`phase_level`, from `bird_level`).
+/// The birdsong of trees at `trees` (cell centres), heard from `listener`, scaled by how much birds
+/// sing in this phase (`phase_level`, from `bird_level`).
 pub(crate) fn birds_level(listener: GridPoint, trees: &[GridPoint], phase_level: f64) -> f64 {
     phase_level
         * combined(
@@ -86,8 +81,8 @@ impl Game {
     }
 
     /// Now and then a bird in the trees around sings one phrase, at the volume of the birdsong
-    /// there: never within `BIRD_CALL_GAP_MS` of the last one, and rarer with fewer trees or
-    /// less light. The trees are only looked for once the gap is over.
+    /// there: never within `BIRD_CALL_GAP_MS` of the last one, and rarer with fewer trees or less
+    /// light.
     fn maybe_call_a_bird(
         &mut self,
         listener: GridPoint,
@@ -115,7 +110,7 @@ impl Game {
     }
 
     /// Mixes the beds for this frame from the player's position and eases each one there over
-    /// `frame_ms`. Runs after the effects are gathered, so it hears the geysers on screen.
+    /// `frame_ms`.
     pub(crate) fn update_soundscape(&mut self, frame_ms: f64) {
         let listener = GridPoint {
             x: self.player.x,

@@ -1,6 +1,5 @@
 //! Trigonometry built from `+ - * /`, `sqrt` and `round` alone, the operations IEEE 754 fixes to
-//! the last bit. `f64::sin` and friends call the platform's libm, which differs between native
-//! and WebAssembly, so anything the simulation decides with must use these instead.
+//! the last bit.
 
 use std::f64::consts::{FRAC_PI_2, PI, TAU};
 

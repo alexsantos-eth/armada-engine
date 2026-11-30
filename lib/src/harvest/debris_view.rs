@@ -1,11 +1,5 @@
 //! How a gathered entity is shown going: its pieces, the ones it was assembled from, thrown apart
-//! and falling over the spot where it stood. View state only: nothing here is saved or reaches
-//! the simulation.
-//!
-//! What every piece does is `iso::debris` (the blast); this puts each piece's sprite (the same
-//! clay render as the entities, `artifacts/vox/clay/vox_debris.py`) on the screen where the blast
-//! has taken it, and keeps the clocks. The placing is pure and tested in `debris_view.test.rs`;
-//! `DebrisView::collect` only turns it into draws.
+//! and falling over the spot where it stood.
 
 use iso::debris::{Body, DEBRIS_MS, EntityParts, FALL_STEP, Floor, blast, look_at, model_to_grid};
 use iso::grid::WorldCoord;
@@ -25,8 +19,8 @@ pub(crate) const MAX_BLASTS: usize = 6;
 pub(crate) struct Placed {
     /// The piece's sprite, `debris/p_<hash>`.
     pub(crate) sprite: String,
-    /// Columns (x, y) of the piece's origin and blocks above sea level (the entity's base plus
-    /// the piece's height).
+    /// Columns (x, y) of the piece's origin and blocks above sea level (the entity's base plus the
+    /// piece's height).
     pub(crate) at: [f64; 3],
     /// Share of its size it is drawn at.
     pub(crate) scale: f64,
@@ -95,8 +89,7 @@ impl Blast {
 
 impl DebrisView {
     /// Starts the blast of an entity of `parts` that stood on the tile `anchor`, on the block
-    /// `elevation`. `seed` scatters the pieces: the same one breaks the same way. The pieces
-    /// listed in `kept` do not fade with the rest: they stay as the items to pick up.
+    /// `elevation`.
     pub(crate) fn spawn(
         &mut self,
         parts: &EntityParts,
@@ -149,8 +142,7 @@ impl DebrisView {
         self.blasts.iter().flat_map(Blast::placed).collect()
     }
 
-    /// Queues every piece in flight into `draws`, each sorted where it is. A piece whose sprite
-    /// the atlas does not have is skipped.
+    /// Queues every piece in flight into `draws`, each sorted where it is.
     pub(crate) fn collect(
         &self,
         projection: ProjectionConfig,

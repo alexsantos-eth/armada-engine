@@ -1,7 +1,4 @@
-//! The fall: a piece of a gathered entity as a body that obeys the terrain. It is thrown, falls
-//! with gravity, bounces off the top of the column it lands on (a lower level, the sand, the
-//! water), is turned back by a column taller than where it flies, and comes to rest. Stepped at a
-//! fixed rate, so the same blast over the same ground always ends the same way.
+//! The fall: a piece of a gathered entity as a body that obeys the terrain.
 
 use super::blast::{DEBRIS_BOUNCE, DEBRIS_GRAVITY, DEBRIS_SLIDE, Fragment};
 

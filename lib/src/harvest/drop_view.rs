@@ -1,8 +1,5 @@
 //! How a heap on the ground is shown: tossed out of what dropped it in a short arc, then bobbing
-//! over its shadow until it is picked up. View state only; the heaps themselves are
-//! `iso::drops`.
-//!
-//! The motion is pure and tested in `drop_view.test.rs`; `Game::collect_drops` draws it.
+//! over its shadow until it is picked up.
 
 use std::collections::HashMap;
 
@@ -64,8 +61,7 @@ impl DropViews {
     }
 
     /// Ages the heaps in `drops` by `elapsed_ms`; a new one starts its toss, a gone one is
-    /// forgotten. Returns how many heaps ended their toss on the ground in this call, for the
-    /// sound of them landing.
+    /// forgotten.
     pub(crate) fn advance(&mut self, elapsed_ms: f64, drops: &[Drop]) -> usize {
         self.ages
             .retain(|id, _| drops.iter().any(|drop| drop.id == *id));

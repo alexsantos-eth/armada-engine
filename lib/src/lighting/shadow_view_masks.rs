@@ -17,22 +17,17 @@ pub struct SilhouetteMasks {
     alpha: Vec<u8>,
     /// Each silhouette's frame in the atlas, in atlas texels.
     frames: Vec<SpriteFrame>,
-    /// Where each silhouette's artwork belongs around the ground it stands on, straight out of
-    /// the manifest: what turns a frame into a caster.
+    /// Where each silhouette's artwork belongs around the ground it stands on, straight out of the
+    /// manifest: what turns a frame into a caster.
     inks: Vec<Option<InkBox>>,
-    /// Every silhouette by [`artwork_key`], so a repainted asset is found under the
-    /// drawing it overrides, which is the name the rest of the engine knows it by.
+    /// Every silhouette by [`artwork_key`], so a repainted asset is found under the drawing it
+    /// overrides, which is the name the rest of the engine knows it by.
     by_artwork: HashMap<String, u32>,
 }
 
 impl SilhouetteMasks {
     /// Loads the atlas image at `path` and reduces it to coverage, one silhouette per manifest
     /// entry drawn out of the shared atlas.
-    ///
-    /// The sheets of player poses are left out: they have textures of their own and only the
-    /// player is drawn from them, and the player is a receiver here, never a caster.
-    ///
-    /// `None` when the image cannot be read, which costs the scene its shadows and nothing else.
     pub async fn load(path: &str, manifest: &AssetManifest) -> Option<Self> {
         let image = load_image(path).await.ok()?;
         Some(Self::from_image(&image, manifest))

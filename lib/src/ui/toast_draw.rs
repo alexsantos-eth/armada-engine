@@ -1,6 +1,5 @@
-//! Paints the toasts: a cream (or red) rounded tag with its icon, its text and, when coins
-//! moved, the coin and the amount. Only calls to Macroquad, no test: it is looked at in
-//! `scenes/pr-shop.json`; the timing and the queue are pure and tested in `toast.test.rs`.
+//! Paints the toasts: a cream (or red) rounded tag with its icon, its text and, when coins moved,
+//! the coin and the amount.
 
 use macroquad::prelude::*;
 

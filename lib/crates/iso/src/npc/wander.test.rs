@@ -4,8 +4,8 @@ use super::*;
 use crate::player::PlayerObstacle;
 use crate::terrain::TerrainColumn;
 
-/// A gait that walks, takes stairs and climbs, and looks where it goes: what the logics of
-/// the engine's tests need to exercise every kind of step.
+/// A gait that walks, takes stairs and climbs, and looks where it goes: what the logics of the
+/// engine's tests need to exercise every kind of step.
 pub(crate) fn walker_gait() -> NpcGait {
     NpcGait {
         step: NPC_STEP,
@@ -44,8 +44,8 @@ impl PlayerGround for CellGround {
     }
 }
 
-/// Ground from rows of characters: a digit is grass at that level, `~` water, `s` stairs,
-/// `.` sand at level 0, `T` grass with a tree on it and a space no ground at all.
+/// Ground from rows of characters: a digit is grass at that level, `~` water, `s` stairs, `.` sand
+/// at level 0, `T` grass with a tree on it and a space no ground at all.
 pub(crate) fn ground_from(rows: &[&str]) -> CellGround {
     let mut ground = CellGround::default();
     for (y, row) in rows.iter().enumerate() {

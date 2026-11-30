@@ -1,7 +1,4 @@
 //! The light a campfire throws: where it is on screen, how far it reaches and how it flickers.
-//!
-//! The presentation pass paints it (see `rendering::grade`): a warm wash over the scene and a
-//! glow at the flames. This module only decides the lamps: pure arithmetic, no GPU.
 
 use iso::projection::{GridPoint, ProjectionConfig, project_grid_point};
 
@@ -20,8 +17,7 @@ pub const FIRE_LIGHT_HEIGHT: f64 = 0.28;
 /// How much of the light a fire throws by day, next to the night's `1.0`.
 pub const DAY_RESPONSE: f32 = 0.12;
 
-/// How much of its full light a fire throws at night: the loudest it ever gets. Everything else
-/// scales with it, so the glow and the shadows ease together.
+/// How much of its full light a fire throws at night: the loudest it ever gets.
 pub const NIGHT_RESPONSE: f32 = 0.3;
 
 /// How far past the screen a fire or a tree still counts for the light, in tiles: a bit more than
@@ -51,14 +47,14 @@ pub struct FireLight {
 }
 
 /// How strongly a lamp reads under `grade`: faint by day, strongest at night, in between at dusk
-/// and dawn. Read from the grade's tint, so it crossfades with the phase for free.
+/// and dawn.
 pub fn light_response(grade: &PhaseGrade) -> f32 {
     let luma = 0.299 * grade.tint.r + 0.587 * grade.tint.g + 0.114 * grade.tint.b;
     (DAY_RESPONSE + (1.0 - luma) * 1.7).clamp(DAY_RESPONSE, 1.0) * NIGHT_RESPONSE
 }
 
-/// The flicker of a fire at `time_ms`: two slow sines of different pace, never below `0.8`
-/// or above `1.2`. `phase` keeps neighbouring fires from beating together.
+/// The flicker of a fire at `time_ms`: two slow sines of different pace, never below `0.8` or above
+/// `1.2`.
 pub fn flicker(time_ms: f64, phase: f64) -> f32 {
     let t = time_ms / 1000.0;
     let slow = (t * 2.7 * std::f64::consts::TAU / 3.0 + phase * std::f64::consts::TAU).sin();
@@ -66,8 +62,8 @@ pub fn flicker(time_ms: f64, phase: f64) -> f32 {
     (1.0 + 0.12 * slow + 0.08 * fast) as f32
 }
 
-/// The lamps of the fires in `spots`, brightest first and at most [`MAX_FIRE_LIGHTS`], for a
-/// scene whose `focus` (the player's screen position) breaks ties towards the nearest.
+/// The lamps of the fires in `spots`, brightest first and at most [`MAX_FIRE_LIGHTS`], for a scene
+/// whose `focus` (the player's screen position) breaks ties towards the nearest.
 pub fn fire_lights(
     spots: &[FireSpot],
     time_ms: f64,

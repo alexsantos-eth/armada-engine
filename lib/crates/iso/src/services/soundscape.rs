@@ -1,6 +1,6 @@
-//! How loud the world sounds from where the player stands: the fall-off with distance, the
-//! mixing of several sources of one kind, the easing of a bed from one level to the next, and
-//! the levels of the wind and the birds. Pure: the client gathers the sources and plays them.
+//! How loud the world sounds from where the player stands: the fall-off with distance, the mixing
+//! of several sources of one kind, the easing of a bed from one level to the next, and the levels
+//! of the wind and the birds.
 
 use crate::ai::NpcKind;
 use crate::lighting::BakePhase;
@@ -13,18 +13,17 @@ use super::audio::SoundEvent;
 pub const HEARING_NEAR: f64 = 1.5;
 /// Columns beyond which a source is not heard at all.
 pub const HEARING_FAR: f64 = 12.0;
-/// Real milliseconds a bed takes to cover half the way to a new level, so that sources coming
-/// on screen or a gust swell in instead of jumping.
+/// Real milliseconds a bed takes to cover half the way to a new level, so that sources coming on
+/// screen or a gust swell in instead of jumping.
 pub const AMBIENT_EASE_HALF_LIFE_MS: f64 = 180.0;
-/// What one tree adds to the birdsong at its full volume: a stand of trees sings, one tree
-/// barely does.
+/// What one tree adds to the birdsong at its full volume: a stand of trees sings, one tree barely
+/// does.
 pub const BIRDS_PER_TREE: f64 = 0.22;
-/// Least real time between two bird calls, however many trees there are: two minutes, so a
-/// call is an event and not a bed.
+/// Least real time between two bird calls, however many trees there are: two minutes, so a call is
+/// an event and not a bed.
 pub const BIRD_CALL_GAP_MS: f64 = 120_000.0;
 /// Chance a minute, past the gap and at full birdsong (a grove close by at dawn), that a bird
-/// sings: with fewer trees or less light it waits longer. At full song a call comes about
-/// every three minutes.
+/// sings: with fewer trees or less light it waits longer.
 pub const BIRD_CALLS_PER_MINUTE: f64 = 1.0;
 
 /// Geyser level while it only steams, as a share of its level at the height of a burst.
@@ -48,9 +47,9 @@ pub fn distance(a: GridPoint, b: GridPoint) -> f64 {
     (a.x - b.x).hypot(a.y - b.y)
 }
 
-/// The level of several sources of one kind heard together: each adds to the rest without the
-/// sum ever passing `1.0` (`1 - Π(1 - g)`), so two fires are louder than one but ten are not
-/// ten times louder.
+/// The level of several sources of one kind heard together: each adds to the rest without the sum
+/// ever passing `1.0` (`1 - Π(1 - g)`), so two fires are louder than one but ten are not ten times
+/// louder.
 pub fn combined(gains: impl IntoIterator<Item = f64>) -> f64 {
     1.0 - gains
         .into_iter()
@@ -72,8 +71,8 @@ pub fn wind_level(strength: f64, time_ms: f64) -> f64 {
     (base * (0.6 + 0.6 * gust)).clamp(0.0, 1.0)
 }
 
-/// How much the birds sing in `phase`: most at dawn, less through the day, a few at sunset and
-/// none at night.
+/// How much the birds sing in `phase`: most at dawn, less through the day, a few at sunset and none
+/// at night.
 pub fn bird_level(phase: BakePhase) -> f64 {
     match phase {
         BakePhase::Dawn => 1.0,
@@ -83,9 +82,9 @@ pub fn bird_level(phase: BakePhase) -> f64 {
     }
 }
 
-/// Whether a bird sings now: never within [`BIRD_CALL_GAP_MS`] of the last call
-/// (`since_last_ms`), and past it with a chance over `elapsed_ms` that grows with `level` up
-/// to [`BIRD_CALLS_PER_MINUTE`]. `roll` is a draw in `[0, 1)`.
+/// Whether a bird sings now: never within [`BIRD_CALL_GAP_MS`] of the last call (`since_last_ms`),
+/// and past it with a chance over `elapsed_ms` that grows with `level` up to
+/// [`BIRD_CALLS_PER_MINUTE`].
 pub fn bird_call_due(level: f64, elapsed_ms: f64, since_last_ms: f64, roll: f64) -> bool {
     if since_last_ms < BIRD_CALL_GAP_MS || level <= 0.0 {
         return false;
@@ -100,7 +99,6 @@ pub fn geyser_level(gain: f64, blow: f64) -> f64 {
 }
 
 /// The sound an animal of `kind` makes when it sets a step down.
-/// The village chickens make none.
 pub fn footfall_of(kind: NpcKind) -> Option<SoundEvent> {
     match kind {
         NpcKind::Rabbit => Some(SoundEvent::RabbitHop),
@@ -111,7 +109,7 @@ pub fn footfall_of(kind: NpcKind) -> Option<SoundEvent> {
 
 /// The footfalls of the animals that set a step down since `before` (their ids and
 /// [`Npc::footfalls`] then), heard from `listener`: one sound per kind, at the volume of the
-/// nearest, so a crowd does not stack up into a roar. Ones out of hearing are left out.
+/// nearest, so a crowd does not stack up into a roar.
 pub fn footfall_sounds<'a>(
     before: &[(u64, u32)],
     npcs: impl IntoIterator<Item = &'a Npc>,

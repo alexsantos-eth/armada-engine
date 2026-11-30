@@ -1,7 +1,4 @@
 //! What a scene's edits do to the world: the same strokes the editor's brush takes.
-//!
-//! A scripted run builds with the maker's rules rather than rules of its own, so what a scene
-//! describes and what a hand builds on the `/maker` route land the same way.
 
 use crate::entities::EntityCatalog;
 use crate::grid::WorldCoord;
@@ -71,9 +68,8 @@ fn stronger(left: MakerStroke, right: MakerStroke) -> MakerStroke {
     }
 }
 
-/// Applies `edit` to the world, as many times as it asks, and answers with the most telling of
-/// its strokes. `Nothing` means the world was already as the edit wanted it, or the cell refused
-/// it; an `Err` means the scene itself is wrong.
+/// Applies `edit` to the world, as many times as it asks, and answers with the most telling of its
+/// strokes.
 pub fn apply_edit(
     manager: &mut ChunkManager,
     dressing: &mut Dressing,

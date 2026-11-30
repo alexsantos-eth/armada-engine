@@ -8,8 +8,7 @@ use iso::assets::{
 use std::fs;
 use std::path::{Path, PathBuf};
 
-/// Width of the atlas, in pixels. Both dimensions stay within the 4096 px a texture is safe at
-/// everywhere; the height grows with the shelves and is reported when the atlas is written.
+/// Width of the atlas, in pixels.
 const ATLAS_WIDTH: u32 = 4096;
 
 /// Transparent border left around every sprite in the atlas.
@@ -270,8 +269,8 @@ fn read_pngs(dir: &Path) -> Vec<(String, RgbaImage)> {
         .collect()
 }
 
-/// The box of the image's opaque pixels, as `(min_x, min_y, max_x, max_y)` with the maxima one
-/// past the last opaque column and row, or `None` if nothing in it is opaque.
+/// The box of the image's opaque pixels, as `(min_x, min_y, max_x, max_y)` with the maxima one past
+/// the last opaque column and row, or `None` if nothing in it is opaque.
 fn opaque_bounds(image: &RgbaImage) -> Option<(u32, u32, u32, u32)> {
     let (mut min_x, mut min_y) = (image.width(), image.height());
     let (mut max_x, mut max_y) = (0u32, 0u32);
@@ -296,11 +295,8 @@ fn trim(image: &RgbaImage) -> RgbaImage {
     image::imageops::crop_imm(image, min_x, min_y, max_x - min_x, max_y - min_y).to_image()
 }
 
-/// Where each sprite goes in an atlas [`ATLAS_WIDTH`] wide: left to right along a shelf, then a
-/// new shelf under the tallest sprite of the one before it.
-///
-/// The sprites come tallest first, so a shelf holds sprites of a similar height; the waste is
-/// the ragged right edge of each shelf and the strip under its shorter sprites.
+/// Where each sprite goes in an atlas [`ATLAS_WIDTH`] wide: left to right along a shelf, then a new
+/// shelf under the tallest sprite of the one before it.
 fn shelve(sizes: impl Iterator<Item = (u32, u32)>) -> Vec<(u32, u32)> {
     let (mut x, mut y, mut shelf) = (PADDING, PADDING, 0);
     sizes
@@ -318,13 +314,8 @@ fn shelve(sizes: impl Iterator<Item = (u32, u32)>) -> Vec<(u32, u32)> {
         .collect()
 }
 
-/// The asset source path a rasterized file's name came from: only the first underscore
-/// splits the category from the asset, so `grass_block_flowers` is `grass/block_flowers`.
-/// An asset is a folder, `<category>/<name>/`, that holds its `sprite.png`; the source stays the
-/// asset's own path with `.png` (`/assets/grass/block_flowers.png`), the key the game finds its
-/// sprite by, not the file inside the folder. The roots are the trees a sprite can come from (the
-/// terrain and fixed sprites, and the player's, which is generated from the model). A sheet has
-/// no folder: it names its sidecar `<category>/<sheet>.json`.
+/// The asset source path a rasterized file's name came from: only the first underscore splits the
+/// category from the asset, so `grass_block_flowers` is `grass/block_flowers`.
 fn source_path(asset_roots: &[&str], name: &str) -> String {
     let mut parts = name.splitn(2, '_');
     let directory = parts.next().unwrap_or(name);
@@ -344,8 +335,7 @@ fn source_path(asset_roots: &[&str], name: &str) -> String {
 }
 
 /// The `data-tiles` of a raster asset: from the `data.json` in its folder, or `None` for a plain
-/// 1x1x1 asset — the same default a raster asset without a drawing already had. The file is looked
-/// up in every root, in order.
+/// 1x1x1 asset — the same default a raster asset without a drawing already had.
 fn raster_tiles(asset_roots: &[&str], source: &str) -> Option<String> {
     let stem = source.strip_suffix(".png")?;
     for root in asset_roots {

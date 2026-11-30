@@ -1,14 +1,12 @@
-//! Game configuration for the demo scene: the world seed, tile metrics, layering and streaming knobs.
-//!
-//! These are data, not behaviour: the world, the projection and the sprite collection read them, and the
-//! composition in `main.rs` picks the values.
+//! Game configuration for the demo scene: the world seed, tile metrics, layering and streaming
+//! knobs.
 
 use iso::assets::{TEMPLATE_BLOCK_HEIGHT, TEMPLATE_TILE_WIDTH};
 use iso::grid::WorldCoord;
 use iso::world::ChunkRadii;
 
-/// The game's display name: window title, the `.app` bundle name and the per-user support
-/// directory on macOS. This is the single place to change to rename the game everywhere.
+/// The game's display name: window title, the `.app` bundle name and the per-user support directory
+/// on macOS.
 pub const GAME_TITLE: &str = "Yorch Adventure";
 /// Diagnostic centre of the world; the player spawns near here.
 pub const PREVIEW_CENTRE: WorldCoord = WorldCoord { x: -120, y: -72 };
@@ -21,16 +19,12 @@ pub const PREVIEW_TILE_HEIGHT: f64 = PREVIEW_TILE_WIDTH / 2.0;
 /// One level of elevation, in screen pixels.
 pub const PREVIEW_ELEVATION_STEP: f64 =
     PREVIEW_TILE_WIDTH * TEMPLATE_BLOCK_HEIGHT / TEMPLATE_TILE_WIDTH;
-/// How much of the reference tile a coarse-pointer platform draws: the scene pulled back a
-/// little, so a small touch screen shows more of the world.
+/// How much of the reference tile a coarse-pointer platform draws: the scene pulled back a little,
+/// so a small touch screen shows more of the world.
 pub const MOBILE_ZOOM: f64 = 0.7;
-/// The zoom the scene starts with, on every platform: how the reference tile metrics
-/// scale. One keeps the reference view; below one the world is pulled back and more of it
-/// fits on screen, above one it is pushed in; a coarse pointer applies `MOBILE_ZOOM` on top.
+/// The zoom the scene starts with, on every platform: how the reference tile metrics scale.
 pub const DEFAULT_ZOOM: f64 = 0.9;
-/// Most simulation milliseconds a single frame may advance the fixed step. One tick's worth:
-/// the game slows down after a hitch (GC, GPU stall, chunk bake) instead of teleporting the
-/// player forward several ticks in one frame, which is what the eye catches as a jolt.
+/// Most simulation milliseconds a single frame may advance the fixed step.
 pub(crate) const MAX_FRAME_MS: f64 = iso::simulation::STEP_MS;
 
 /// One scene's tile metrics, in screen pixels: the tile, and one level of elevation.
@@ -58,9 +52,8 @@ impl SceneMetrics {
         Self::REFERENCE.scaled(MOBILE_ZOOM)
     }
 
-    /// These metrics at `zoom`: below one the scene is pulled back and more world fits on
-    /// screen, above one it is pushed in. A zoom that is not a positive number changes
-    /// nothing.
+    /// These metrics at `zoom`: below one the scene is pulled back and more world fits on screen,
+    /// above one it is pushed in.
     pub fn scaled(self, zoom: f64) -> Self {
         if !zoom.is_finite() || zoom <= 0.0 {
             return self;
@@ -85,13 +78,13 @@ pub const PLAYER_BEHIND_LAYER: i32 = 2;
 pub const PLAYER_FRONT_LAYER: i32 = 4;
 /// How big the player is drawn, as a fraction of the size its artwork was drawn at.
 pub const PLAYER_SCALE: f64 = 0.75;
-/// Whether an entity's sprite that hides the player thins out to show it; `false` draws
-/// every sprite solid, as before.
+/// Whether an entity's sprite that hides the player thins out to show it; `false` draws every
+/// sprite solid, as before.
 pub const PLAYER_XRAY: bool = true;
 /// Source path of the player's still figure in the asset manifest, drawn if a sheet is missing.
 pub const PLAYER_SPRITE: &str = "/assets/player/block.png";
-/// The player's sheets of poses, in the manifest: walking, standing, jumping, climbing,
-/// swimming and the somersault of a second jump.
+/// The player's sheets of poses, in the manifest: walking, standing, jumping, climbing, swimming
+/// and the somersault of a second jump.
 pub const PLAYER_WALK_SHEET: &str = "/assets/player-16/walk.png";
 pub const PLAYER_IDLE_SHEET: &str = "/assets/player-16/idle.png";
 pub const PLAYER_JUMP_SHEET: &str = "/assets/player-16/jump.png";
@@ -100,18 +93,17 @@ pub const PLAYER_SWIM_SHEET: &str = "/assets/player-16/swim.png";
 pub const PLAYER_FLIP_SHEET: &str = "/assets/player-16/flip.png";
 /// The blow of a gathering player, both hands brought down on what is in reach.
 pub const PLAYER_GATHER_SHEET: &str = "/assets/player-16/gather.png";
-/// The sheet of a player chopping with tool `tool` (an id of `items.json`): the same overhead
-/// blow for every tool, one column per step of it, with the tool drawn in the right hand
+/// The sheet of a player chopping with tool `tool` (an id of `items.json`): the same overhead blow
+/// for every tool, one column per step of it, with the tool drawn in the right hand
 /// (`artifacts/vox/player/player_chop.py`, one sheet per tool).
 pub fn chop_sheet(tool: &str) -> String {
     format!("/assets/player-16/chop_{tool}.png")
 }
-/// The jetpack on the player's back: one column per facing, cut where the standing body hides
-/// it, so it is drawn over whatever pose the body is in.
+/// The jetpack on the player's back: one column per facing, cut where the standing body hides it,
+/// so it is drawn over whatever pose the body is in.
 pub const PLAYER_JETPACK_SHEET: &str = "/assets/player-16/jetpack.png";
 /// The sheets an animal NPC is drawn from, in the manifest, and how wide its ground shadow is
-/// against the player's. Its cells are clay renders at the world's own scale, so it is drawn at
-/// its sheet's size (not at `PLAYER_SCALE`).
+/// against the player's.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct NpcArt {
     pub walk: &'static str,
@@ -175,9 +167,8 @@ pub const CHUNK_RADII: ChunkRadii = ChunkRadii {
     prefetch: 1,
     keep: 2,
 };
-/// Finite bounds for the exponential follow of an unbounded world: wide enough that the clamp
-/// never engages, narrow enough to stay in range everywhere. The zoom window mirrors the
-/// demo's working range.
+/// Finite bounds for the exponential follow of an unbounded world: wide enough that the clamp never
+/// engages, narrow enough to stay in range everywhere.
 pub(crate) const UNBOUNDED_CAMERA_LIMITS: iso::camera::CameraLimits = iso::camera::CameraLimits {
     min_zoom: 0.5,
     max_zoom: 4.0,
@@ -191,8 +182,8 @@ pub(crate) const UNBOUNDED_CAMERA_LIMITS: iso::camera::CameraLimits = iso::camer
 
 /// The seed the world generates from; the domain default and the tests pin the same value.
 pub const WORLD_SEED: u64 = iso::terrain::WORLD_SEED;
-/// Seconds a phase change takes end to end: the presentation grade crossfades and each chunk
-/// re-baked for the new phase eases its shadows in, both over this one value.
+/// Seconds a phase change takes end to end: the presentation grade crossfades and each chunk re-
+/// baked for the new phase eases its shadows in, both over this one value.
 pub const PHASE_TRANSITION_SECONDS: f32 = 0.6;
 
 #[cfg(test)]

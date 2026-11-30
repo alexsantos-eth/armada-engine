@@ -11,8 +11,8 @@ const FRESH_SEED_KEY: &str = "saves/iso_fresh_seed";
 /// The argument that starts a native run on a fresh world: no save, a new seed.
 #[cfg(any(not(target_arch = "wasm32"), test))]
 const FRESH_FLAG: &str = "--fresh";
-/// The environment variable that keeps a run in fresh mode forever: the save is neither loaded
-/// nor written, whatever the route says.
+/// The environment variable that keeps a run in fresh mode forever: the save is neither loaded nor
+/// written, whatever the route says.
 const FLUSH_VAR: &str = "FLUSH";
 
 #[cfg(target_arch = "wasm32")]
@@ -85,8 +85,8 @@ pub fn restore_archive(save: Option<WorldSave>) -> ChunkArchive {
     }
 }
 
-/// The systems a save carries besides the world's seed: what the player carries and the heaps
-/// on the ground.
+/// The systems a save carries besides the world's seed: what the player carries and the heaps on
+/// the ground.
 #[derive(Clone, Copy)]
 pub struct SavedSystems<'a> {
     pub carried: &'a iso::inventory::Carried,
@@ -115,8 +115,8 @@ pub fn snapshot_of(
     archive.snapshot(serde_json::json!({}), systems)
 }
 
-/// The seed a world boots with: a scene's own, else one freshly drawn for `?fresh`, else the
-/// one the save recorded, else the default world's.
+/// The seed a world boots with: a scene's own, else one freshly drawn for `?fresh`, else the one
+/// the save recorded, else the default world's.
 pub fn boot_seed(scene: Option<u64>, fresh: Option<u64>, saved: Option<u64>, default: u64) -> u64 {
     scene.or(fresh).or(saved).unwrap_or(default)
 }
@@ -126,8 +126,8 @@ fn flush_variable_set(variable: Option<std::ffi::OsString>) -> bool {
     variable.is_some()
 }
 
-/// Whether the FLUSH environment variable asks for a run that never saves: the game boots a
-/// fresh world and writes nothing, whatever the route says.
+/// Whether the FLUSH environment variable asks for a run that never saves: the game boots a fresh
+/// world and writes nothing, whatever the route says.
 pub fn flush_requested() -> bool {
     flush_variable_set(std::env::var_os(FLUSH_VAR))
 }
@@ -148,8 +148,7 @@ pub(crate) fn asks_for_fresh<'a>(mut arguments: impl Iterator<Item = &'a String>
 }
 
 /// A freshly drawn seed when this run starts a fresh world, wiping the save it would otherwise
-/// reopen. On the web the page draws it for `?fresh` and leaves it in storage, read and cleared
-/// here; natively `--fresh` deletes the save file and draws it from the clock.
+/// reopen.
 pub fn take_fresh_seed() -> Option<u64> {
     #[cfg(not(target_arch = "wasm32"))]
     {
@@ -199,8 +198,8 @@ pub fn save_archive(archive: &ChunkArchive, seed: u64, parts: SavedSystems<'_>) 
     }
 }
 
-/// Syncs discovered chunks from a `ChunkManager` into a `ChunkArchive`, replacing any
-/// previously stored copy of the same chunk.
+/// Syncs discovered chunks from a `ChunkManager` into a `ChunkArchive`, replacing any previously
+/// stored copy of the same chunk.
 pub fn sync_manager_to_archive(manager: &mut ChunkManager, archive: &mut ChunkArchive) {
     for saved in manager.save_all() {
         archive.put(saved);

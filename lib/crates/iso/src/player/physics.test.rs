@@ -267,8 +267,8 @@ fn obstacle(side: f64) -> PlayerObstacle {
     }
 }
 
-/// Walks the player straight along `+y` into the middle of `(1, 1)` and reports where it came
-/// to rest. Walking on one axis only keeps it from sliding around the obstacle.
+/// Walks the player straight along `+y` into the middle of `(1, 1)` and reports where it came to
+/// rest.
 fn walk_into_centre(side: f64) -> GridPoint {
     let mut ground = ground_from(&["000", "000", "000"]);
     ground
@@ -342,8 +342,8 @@ fn walk_onto_stairs(ground: &mut CellGround) -> PlayerState {
     player
 }
 
-/// A ledge is pulled up and stepped over; a flight of stairs is walked, so its rise and its
-/// advance happen together.
+/// A ledge is pulled up and stepped over; a flight of stairs is walked, so its rise and its advance
+/// happen together.
 #[test]
 fn a_climb_rises_before_it_advances_and_a_flight_does_both_at_once() {
     for progress in [0.25, 0.5, 0.75] {
@@ -388,8 +388,8 @@ fn stepping_onto_a_plain_block_keeps_the_ledge_climb() {
     assert_eq!(climb.ticks, PLAYER_CLIMB_TICKS);
 }
 
-/// A flight whose far end is closed by an entity in the next block ends as far along
-/// the flight as the body fits, not back at its foot.
+/// A flight whose far end is closed by an entity in the next block ends as far along the flight as
+/// the body fits, not back at its foot.
 #[test]
 fn a_flight_ends_next_to_the_entity_at_its_far_end() {
     let mut ground = stairs_ground();
@@ -672,9 +672,9 @@ fn walk_into_flight_side(ground: &mut CellGround) -> PlayerState {
     player
 }
 
-/// Falling onto a corner with a fat obstacle in the lateral block must not wedge the player:
-/// it lands (the rounded cell is clear), the overlap it fell into may not deepen further
-/// in any axis, but sliding or stepping out must pass, otherwise it is frozen for good.
+/// Falling onto a corner with a fat obstacle in the lateral block must not wedge the player: it
+/// lands (the rounded cell is clear), the overlap it fell into may not deepen further in any axis,
+/// but sliding or stepping out must pass, otherwise it is frozen for good.
 #[test]
 fn a_player_dropped_at_a_corner_beside_an_obstacle_walks_out_of_it() {
     let mut ground = ground_from(&["00000", "00000", "00000"]);
@@ -712,10 +712,8 @@ fn a_player_dropped_at_a_corner_beside_an_obstacle_walks_out_of_it() {
     assert_eq!(player.elevation, 0.0);
 }
 
-/// The corner where the foot's low side meets the flight: falling straight into it leaves the
-/// body overlapping the flight below its rim, which the side wall forbids the body from
-/// entering. The overlap must not be allowed to grow, not to freeze the player for good —
-/// every move that slides out or away must pass.
+/// The corner where the foot's low side meets the flight: falling straight into it leaves the body
+/// overlapping the flight below its rim, which the side wall forbids the body from entering.
 #[test]
 fn a_player_dropped_on_a_flights_corner_walks_back_off_it() {
     let mut ground = ground_from(&["00000", "01000", "00000"]);
@@ -777,9 +775,9 @@ fn a_player_dropped_on_a_flights_corner_walks_back_off_it() {
     assert_eq!(player.elevation, 0.0);
 }
 
-/// Entering a flight off to the side, the sideways slide onto its centreline is walked like
-/// any other part of the steps — mostly in the first stretch of the flight — and the rest of
-/// it is taken on the centre.
+/// Entering a flight off to the side, the sideways slide onto its centreline is walked like any
+/// other part of the steps — mostly in the first stretch of the flight — and the rest of it is
+/// taken on the centre.
 #[test]
 fn a_player_entering_a_flight_off_centre_walks_onto_its_centreline() {
     let mut ground = stairs_ground();
@@ -805,8 +803,8 @@ fn a_player_entering_a_flight_off_centre_walks_onto_its_centreline() {
     );
 }
 
-/// Coming down the top, the same sideways slide is walked back onto the centreline in the
-/// first stretch of the descent, so the rest is taken on the centre.
+/// Coming down the top, the same sideways slide is walked back onto the centreline in the first
+/// stretch of the descent, so the rest is taken on the centre.
 #[test]
 fn a_player_descending_a_flight_off_centre_walks_onto_its_centreline() {
     let mut ground = stairs_ground();
@@ -833,9 +831,9 @@ fn a_player_descending_a_flight_off_centre_walks_onto_its_centreline() {
     );
 }
 
-/// A player who lands on a flight and stands still, floating above its steps, is pushed off
-/// toward its foot: the game walks him there as a shove — never as a stairs descent — and he
-/// drops off the far ledge of the flight as a fall onto the lower path.
+/// A player who lands on a flight and stands still, floating above its steps, is pushed off toward
+/// its foot: the game walks him there as a shove — never as a stairs descent — and he drops off the
+/// far ledge of the flight as a fall onto the lower path.
 #[test]
 fn a_player_floating_on_a_flight_is_pushed_off_as_a_fall() {
     let mut ground = stairs_ground();
@@ -858,8 +856,8 @@ fn a_player_floating_on_a_flight_is_pushed_off_as_a_fall() {
     assert_eq!(player.vertical_speed, None);
 }
 
-/// Standing on the last tread flush with the top is the normal place to stand: the player is
-/// not floating there, and the game leaves him alone no matter how long he waits.
+/// Standing on the last tread flush with the top is the normal place to stand: the player is not
+/// floating there, and the game leaves him alone no matter how long he waits.
 #[test]
 fn a_player_standing_on_the_last_tread_is_not_pushed() {
     let mut ground = stairs_ground();
@@ -877,8 +875,8 @@ fn a_player_standing_on_the_last_tread_is_not_pushed() {
     );
 }
 
-/// What the foot is for going up, the descent edge is for coming down, all at the top:
-/// a flight is only ever entered along its axis, never from a side, at any height.
+/// What the foot is for going up, the descent edge is for coming down, all at the top: a flight is
+/// only ever entered along its axis, never from a side, at any height.
 #[test]
 fn a_flight_is_a_wall_from_its_sides_at_the_top() {
     let mut ground = stairs_ground();
@@ -906,8 +904,8 @@ fn a_flight_is_a_wall_from_its_sides_at_the_top() {
     );
 }
 
-/// A flight is taken from its foot, never over its sides: from the side it is a wall like any
-/// other block.
+/// A flight is taken from its foot, never over its sides: from the side it is a wall like any other
+/// block.
 #[test]
 fn a_flight_is_a_wall_from_its_sides() {
     let mut ground = flight_with_open_sides();

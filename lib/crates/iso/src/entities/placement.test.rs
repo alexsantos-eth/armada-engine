@@ -53,8 +53,8 @@ fn blueprint(id: &str, length: i32, surfaces: Vec<TerrainMaterial>) -> EntityBlu
     }
 }
 
-/// Every instance the validity rules allow, which is what these tests are about; the
-/// world's own density and gap are covered by their own tests.
+/// Every instance the validity rules allow, which is what these tests are about; the world's own
+/// density and gap are covered by their own tests.
 fn dense() -> PlacementRules {
     PlacementRules { gap: 0, density: 1 }
 }
@@ -102,9 +102,9 @@ fn places_one_entity_per_eligible_column() {
     assert!(!result.index.is_occupied(WorldCoord { x: 0, y: 1 }));
 }
 
-/// The returned index is the one built during the pass rather than a second one rebuilt from
-/// the entities, so it has to cover every entity over its whole footprint — including the
-/// multi-cell ones, where the two could most easily disagree.
+/// The returned index is the one built during the pass rather than a second one rebuilt from the
+/// entities, so it has to cover every entity over its whole footprint — including the multi-cell
+/// ones, where the two could most easily disagree.
 #[test]
 fn the_returned_index_covers_every_entity_footprint() {
     let columns = vec![
@@ -208,8 +208,8 @@ fn entity_id_matches_blueprint_and_anchor() {
     assert_eq!(result.entities[0].id(), "tree@5,-3");
 }
 
-/// The density rule thins placement without making it random: the same blueprint and column
-/// decide the same way on every run, and the rate is roughly what was asked for.
+/// The density rule thins placement without making it random: the same blueprint and column decide
+/// the same way on every run, and the rate is roughly what was asked for.
 #[test]
 fn density_thins_placement_deterministically() {
     let columns: Vec<TerrainColumn> = (0..64)
@@ -247,8 +247,8 @@ fn density_thins_placement_deterministically() {
     assert!(denser.entities.len() > result.entities.len());
 }
 
-/// The default rules leave room between instances of a type, so a forest cannot grow into a
-/// solid block of trunks.
+/// The default rules leave room between instances of a type, so a forest cannot grow into a solid
+/// block of trunks.
 #[test]
 fn the_default_gap_keeps_instances_of_a_type_apart() {
     let columns: Vec<TerrainColumn> = (0..32)

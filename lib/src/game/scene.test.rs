@@ -129,8 +129,7 @@ fn the_player_and_what_stands_on_its_column_sort_by_the_same_point() {
     );
 }
 
-/// Ground level with the player towards the camera is drawn under it; a step up still covers
-/// it.
+/// Ground level with the player towards the camera is drawn under it; a step up still covers it.
 #[test]
 fn level_ground_towards_the_camera_never_covers_the_player_and_a_step_still_does() {
     use std::cmp::Ordering;
@@ -167,9 +166,9 @@ fn level_ground_towards_the_camera_never_covers_the_player_and_a_step_still_does
     }
 }
 
-/// Walking up a flight, the ledge above it must keep covering the player until the feet
-/// pass its top: the key's elevation rides the feet, so the order tilts gradually instead
-/// of snapping with the rounded column to the flight's top level.
+/// Walking up a flight, the ledge above it must keep covering the player until the feet pass its
+/// top: the key's elevation rides the feet, so the order tilts gradually instead of snapping with
+/// the rounded column to the flight's top level.
 #[test]
 fn climbing_tilts_the_order_against_the_ledge_with_the_feet() {
     use std::cmp::Ordering;
@@ -206,8 +205,8 @@ fn climbing_tilts_the_order_against_the_ledge_with_the_feet() {
     );
 }
 
-/// A flight stepped down still orders against its foot: below the lower ground's top
-/// face nothing covers the player, whatever the rounded column holds.
+/// A flight stepped down still orders against its foot: below the lower ground's top face nothing
+/// covers the player, whatever the rounded column holds.
 #[test]
 fn the_key_tracks_the_feet_not_the_columns_integer_level() {
     use std::cmp::Ordering;
@@ -263,8 +262,8 @@ fn the_cell_across_the_corner_only_ever_touches_the_players_feet() {
     );
 }
 
-/// A shadow is painted on a cell's top, so it sorts with the ground it lies on and never
-/// covers the player walking over it.
+/// A shadow is painted on a cell's top, so it sorts with the ground it lies on and never covers the
+/// player walking over it.
 #[test]
 fn what_is_painted_on_the_ground_sorts_with_the_ground_it_lies_on() {
     use std::cmp::Ordering;
@@ -315,8 +314,7 @@ fn player_shadow_is_below_the_player_on_its_supporting_column() {
     assert_eq!(compare_draw_keys(&shadow, &player), Ordering::Less);
 }
 
-/// Moving every block of the terrain back by the same cell cannot change its order among
-/// itself.
+/// Moving every block of the terrain back by the same cell cannot change its order among itself.
 #[test]
 fn the_terrain_keeps_its_order_among_itself() {
     let cells = [
@@ -367,8 +365,8 @@ fn the_player_passes_behind_what_stands_on_the_far_half_of_its_column() {
     }
 }
 
-/// The shadow atlas feeds the zoomed-out touch view too: a large coarse-pointer screen may
-/// not ask for more chunks than it holds.
+/// The shadow atlas feeds the zoomed-out touch view too: a large coarse-pointer screen may not ask
+/// for more chunks than it holds.
 #[test]
 fn the_atlas_holds_more_chunks_than_a_coarse_pointer_screen_can_show() {
     let viewport = ScreenSize {
@@ -519,9 +517,8 @@ fn a_sprite_whose_artwork_is_elsewhere_in_its_rectangle_hides_nothing() {
     assert!(tree.hides(&player, tile_height));
 }
 
-/// A small rock (`drawUnderPlayer`) in front of the player never covers it: the player's key
-/// is lifted just past the rock's. A rock up on a step above the feet keeps its normal order,
-/// and a rock behind the player never pulls the key back.
+/// A small rock (`drawUnderPlayer`) in front of the player never covers it: the player's key is
+/// lifted just past the rock's.
 #[test]
 fn ground_decor_in_front_of_the_player_draws_under_it() {
     use std::cmp::Ordering;
@@ -590,8 +587,7 @@ fn two_figures_on_one_column_draw_in_the_order_they_stand() {
 }
 
 /// A rock two diagonals ahead lifts the player, but never past a tree (or one cell of a grove)
-/// standing one diagonal ahead: the player stays behind the tree. With nothing in between, the
-/// lift over the rock is kept.
+/// standing one diagonal ahead: the player stays behind the tree.
 #[test]
 fn a_lift_over_ground_decor_stops_behind_a_tree_in_front() {
     use std::cmp::Ordering;
@@ -638,9 +634,8 @@ fn a_lift_over_ground_decor_stops_behind_a_tree_in_front() {
     assert_eq!(kept, lifted, "a tree behind leaves the lift alone");
 }
 
-/// Down on the beach, with a rock on the sand in front, the player must not be drawn
-/// over the grass ledge one level up between them. The lift past the rock stops at the
-/// ledge, like it stops at a tree; on level ground the lift still clears the rock.
+/// Down on the beach, with a rock on the sand in front, the player must not be drawn over the grass
+/// ledge one level up between them.
 #[test]
 fn a_lift_over_ground_decor_stops_behind_a_higher_ledge_in_front() {
     use std::cmp::Ordering;
@@ -696,8 +691,8 @@ fn a_lift_over_ground_decor_stops_behind_a_higher_ledge_in_front() {
     }
 }
 
-/// Halfway up a climb the feet sit between two levels: the ledge's block above the feet
-/// still counts, the one the feet have passed does not.
+/// Halfway up a climb the feet sit between two levels: the ledge's block above the feet still
+/// counts, the one the feet have passed does not.
 #[test]
 fn a_ledge_covers_from_its_lowest_block_above_the_feet() {
     let cell = WorldCoord { x: 11, y: 6 };

@@ -42,10 +42,7 @@ pub(crate) const REQUIRED_PIECES: &[&str] = &[
     "key_accent",
 ];
 
-/// Waits for all of `futures`, at most `JOIN_GROUP` at a time. `futures::future::join_all` swaps
-/// to a waker-driven set above thirty futures, and Macroquad's executor panics if anything wakes
-/// it: with thirty-one pieces in the kit the page died on load. Grouping keeps the loads parallel
-/// and under that line.
+/// Waits for all of `futures`, at most `JOIN_GROUP` at a time.
 pub(crate) async fn join_in_groups<F: std::future::Future>(
     futures: impl Iterator<Item = F>,
 ) -> Vec<F::Output> {
@@ -62,8 +59,8 @@ pub(crate) async fn join_in_groups<F: std::future::Future>(
 /// Where the manifest lives under `content/`.
 pub(crate) const MANIFEST_PATH: &str = "content/ui/ui.json";
 
-/// One exported piece: its PNG, its size in image pixels, the transparent room around the
-/// shape and the nine-slice border measured from the shape's edge.
+/// One exported piece: its PNG, its size in image pixels, the transparent room around the shape and
+/// the nine-slice border measured from the shape's edge.
 #[derive(Clone, Debug, PartialEq, serde::Deserialize)]
 pub(crate) struct Piece {
     pub(crate) file: String,
@@ -153,8 +150,8 @@ pub(crate) struct ClaySkin {
 }
 
 impl ClaySkin {
-    /// Loads the exported kit through `path_of` (the client's content path), with an icon for
-    /// each of `item_ids`; `None` (with a warning) when the manifest, a piece or the face is missing.
+    /// Loads the exported kit through `path_of` (the client's content path), with an icon for each
+    /// of `item_ids`; `None` (with a warning) when the manifest, a piece or the face is missing.
     pub(crate) async fn load(
         path_of: impl Fn(&str) -> String,
         item_ids: impl Iterator<Item = String>,

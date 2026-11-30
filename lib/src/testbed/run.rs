@@ -1,7 +1,4 @@
 //! A scripted run in flight: the steps left, where its output goes, and what it has to say.
-//!
-//! The run keeps the bookkeeping the report is built from. Carrying a frame out is
-//! [`crate::testbed::drive`]'s job, because that reaches into the world and the screen.
 
 use std::path::{Path, PathBuf};
 
@@ -91,8 +88,7 @@ impl ScriptRun {
     }
 }
 
-/// The one line a finished run prints, so a terminal says what happened without opening the
-/// report.
+/// The one line a finished run prints, so a terminal says what happened without opening the report.
 pub(crate) fn summary(report: &Report) -> String {
     format!(
         "scene: {} of {} steps in {} frames, {} shot(s), {} note(s)",

@@ -1,6 +1,6 @@
-//! Patching part of a chunk's baked shadow map: when something is taken out of the world, only
-//! the columns its shadow could reach are baked again, over a small map, and copied over the
-//! chunk's map in place, instead of baking the whole chunk.
+//! Patching part of a chunk's baked shadow map: when something is taken out of the world, only the
+//! columns its shadow could reach are baked again, over a small map, and copied over the chunk's
+//! map in place, instead of baking the whole chunk.
 
 use crate::grid::{CHUNK_SIZE, ChunkCoord, WorldRect};
 use crate::lighting::{MapArea, SHADOW_MAP_MARGIN, ShadowMap};
@@ -16,8 +16,8 @@ pub struct MapPatch {
     pub baked: MapArea,
 }
 
-/// Texels to copy over a chunk's map: `width` × `height` of them, row by row, landing at
-/// `(x, y)` of the chunk's map.
+/// Texels to copy over a chunk's map: `width` × `height` of them, row by row, landing at `(x, y)`
+/// of the chunk's map.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct PatchCopy {
     pub x: u32,
@@ -59,8 +59,8 @@ pub fn patch_of(coord: ChunkCoord, stale: WorldRect) -> Option<MapPatch> {
     })
 }
 
-/// The texels of `inner` out of `map` (baked over a larger area), and where they land in a
-/// chunk map covering `chunk_map`.
+/// The texels of `inner` out of `map` (baked over a larger area), and where they land in a chunk
+/// map covering `chunk_map`.
 pub fn copy_patch(map: &ShadowMap, inner: MapArea, chunk_map: MapArea) -> PatchCopy {
     let per_tile = map.pixels_per_tile;
     let width = inner.columns().max(0) as u32 * per_tile;

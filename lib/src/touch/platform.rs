@@ -1,8 +1,4 @@
 //! The platform hint for touch controls: whether the primary pointer is coarse.
-//!
-//! The web build asks the browser through the `iso_pointer_coarse` import (the
-//! same FFI pattern as `gui::route` and `save::persistence`); native builds
-//! report `false` and reveal the controls on the first touch instead.
 
 #[cfg(target_arch = "wasm32")]
 #[link(wasm_import_module = "env")]

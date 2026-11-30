@@ -70,8 +70,8 @@ impl Inventory {
             .sum()
     }
 
-    /// Puts up to `amount` units of `item` away, topping up its stacks before opening empty
-    /// slots, and returns the units that did not fit. An item the catalog lacks never fits.
+    /// Puts up to `amount` units of `item` away, topping up its stacks before opening empty slots,
+    /// and returns the units that did not fit.
     pub fn add(&mut self, item: &str, amount: u32, items: &ItemCatalog) -> u32 {
         self.add_with_slots(item, amount, items, |_, _| {})
     }
