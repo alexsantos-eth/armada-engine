@@ -23,7 +23,7 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
   - Firma: `pub fn take_fresh_seed() -> Option<u64> {`
 - [`clock_seed`](persistence.rs) — Una semilla nueva sacada del reloj; la usa una ejecución con `FLUSH` para arrancar un mundo distinto cada vez en vez del por defecto.
   - Firma: `pub fn clock_seed() -> u64 {`
-- [`flush_requested`](persistence.rs) — Si la variable de entorno `FLUSH` está puesta (cualquier valor), la ejecución arranca en modo "fresh": el cliente no carga ni escribe partida, sin importar la ruta (ver `game::state`, que usa `flush_requested` para decidir `keeps_save`).
+- [`flush_requested`](persistence.rs) — Si la ejecución está en modo "fresh", que es el de por defecto: el cliente no carga ni escribe partida y arranca un mundo nuevo, sin importar la ruta (ver `game::state`). Nativo lo apaga con `FLUSH=0`; la web, con `?keep` (nota `saves/iso_flush` de `adapter.js`).
   - Firma: `pub fn flush_requested() -> bool {`
 - [`save_archive`](persistence.rs) — Escribe la partida de un mundo de `seed`, con lo que lleva el jugador y los montones del suelo, en disco o, en WASM, en `localStorage`.
   - Firma: `pub fn save_archive(archive: &ChunkArchive, seed: u64, parts: SavedSystems<'_>) {`
@@ -68,7 +68,7 @@ Esta sección cubre las funciones y constantes internas de producción. Describe
 
 - [`STORAGE_KEY`](persistence.rs) — Clave del almacenamiento local en WASM (solo build WASM); conserva el mismo nombre relativo que el archivo de desarrollo. En nativo no se usa: la ruta la resuelve `crate::app::save_path()` (ver `src/app/bundle.rs`). En WASM, `web/adapter.js` borra esta misma clave al cargar la página cuando la URL lleva `?fresh` y deja una semilla aleatoria en `saves/iso_fresh_seed` (en `/maker` no se toca); ver `lib/README.md`.
 
-- [`FLUSH_VAR`](persistence.rs) — Variable de entorno que hace que una ejecución nunca guarde: `flush_requested` devuelve `true` cuando está puesta, y `game::state` lo usa para decidir el modo "fresh" sin importar la ruta.
+- [`FLUSH_VAR`](persistence.rs) — Variable de entorno de nativo: con `0`, `false`, `off` o `no` apaga el modo "fresh"; sin ella o con otro valor, sigue encendido.
   - Declaración: `const FLUSH_VAR: &str = "FLUSH";`
   - Declaración: `const STORAGE_KEY: &str = "saves/iso_save.json";`
 
