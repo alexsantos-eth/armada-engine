@@ -198,3 +198,24 @@ fn every_sheet_has_its_grid_beside_it_and_the_other_way_round() {
     }
     assert!(sheets >= 24, "the sheets are beside their grids: {sheets}");
 }
+
+#[test]
+fn every_loose_piece_carries_its_normal_map() {
+    // A piece with no normal map is drawn as it was baked, so its light would not follow the sun.
+    let mut pieces = 0;
+    for entry in fs::read_dir(assets().join("debris")).unwrap().flatten() {
+        let folder = entry.path();
+        for file in ["sprite.png", "normal.png"] {
+            assert!(
+                folder.join(file).exists(),
+                "{} has no {file}",
+                folder.display()
+            );
+        }
+        pieces += 1;
+    }
+    assert!(
+        pieces >= 250,
+        "the loose pieces are in lib/assets/debris: {pieces}"
+    );
+}
