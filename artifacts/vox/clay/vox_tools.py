@@ -3,7 +3,7 @@
 #
 #   python3 vox_tools.py            → lib/assets/item/<id>/hand.vox for every tool
 #
-# One model per tool, in the TOOL frame the in-hand renderer (../player/player_rig.py) holds it
+# One model per tool, in the TOOL frame the in-hand renderer (../player/player_model.py) holds it
 # in: the handle runs up the z axis from its butt at z = 0, the head sits on top and its working
 # edge (an axe's blade, a pick's point) faces +x, y is across the head. The grip is GRIP voxels up the handle (where the fist
 # closes). Sizes are in voxels, as in vox_prefabs.py (1 voxel = 4 canvas units; the monkey is 62
