@@ -4,6 +4,7 @@ use crate::entities::blueprint::{EntityBlueprint, EntityEffect, EntityLengthAxis
 use crate::grid::WorldCoord;
 
 /// How an entity blocks movement, block by block: a single fraction for the whole footprint, or
+/// one fraction per occupied cell along the footprint axis.
 #[derive(Clone, Debug, PartialEq)]
 pub enum EntityCollision {
     /// Same fraction for every occupied cell.
@@ -182,6 +183,7 @@ impl Entity {
     }
 
     /// Side of the square, centred on column `(x, y)`, the entity blocks movement in, as a
+    /// fraction of the block. `0` off the footprint or where it does not block.
     pub fn collision_at(&self, x: i32, y: i32) -> f64 {
         let along_x = self.data.length_axis != Some(EntityLengthAxis::Y);
         let index = if along_x { x - self.x } else { y - self.y };

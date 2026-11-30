@@ -127,6 +127,7 @@ fn save_and_restore_round_trip() {
 }
 
 /// Streaming reaches past the load radius so the ground is generated before the camera gets
+/// there, which is what `CHUNK_PREFETCH_RADIUS` is for.
 #[test]
 fn loads_ahead_up_to_the_prefetch_radius() {
     let mut manager = ChunkManager::new(generator(), catalog());
@@ -145,6 +146,7 @@ fn loads_ahead_up_to_the_prefetch_radius() {
 }
 
 /// The nearest missing chunk is always generated first, so the ground under the camera never
+/// waits behind one loaded ahead of it.
 #[test]
 fn loads_the_nearest_missing_chunk_first() {
     let mut manager = ChunkManager::new(generator(), catalog());
@@ -189,6 +191,7 @@ fn unloading_an_undiscovered_chunk_returns_none() {
 }
 
 /// The client asks for one candidate a frame, so it uses the allocation-free form; it has
+/// to agree with the list, including when a focus moves and the distances change.
 #[test]
 fn the_next_candidate_is_the_first_of_the_list() {
     let mut manager = ChunkManager::new(generator(), catalog());
@@ -212,6 +215,7 @@ fn the_next_candidate_is_the_first_of_the_list() {
 }
 
 /// A chunk kept near a focus is never offered for unloading, which is the hysteresis that
+/// stops a focus crossing a chunk edge from unloading and regenerating the same ground.
 #[test]
 fn chunks_within_the_keep_radius_are_never_unload_candidates() {
     let mut manager = ChunkManager::new(generator(), catalog());
@@ -226,6 +230,7 @@ fn chunks_within_the_keep_radius_are_never_unload_candidates() {
 }
 
 /// Unloading then restoring from the archive must give back the same ground, which is the
+/// whole point of persisting a chunk before dropping it.
 #[test]
 fn an_unloaded_chunk_comes_back_unchanged_from_its_archive() {
     let mut manager = ChunkManager::new(generator(), catalog());
@@ -252,6 +257,7 @@ fn an_unloaded_chunk_comes_back_unchanged_from_its_archive() {
 }
 
 /// Saved terrain has to win over generated terrain, or restoring a save over a chunk the
+/// generator already touched would silently throw the save away.
 #[test]
 fn a_save_replaces_terrain_the_generator_already_produced() {
     let mut manager = ChunkManager::new(generator(), catalog());
@@ -308,6 +314,7 @@ fn restoring_reports_blueprints_the_catalog_does_not_define() {
 }
 
 /// An entity's colour variation and metadata have to survive a save, because the restore
+/// path reads them back out of the saved state.
 #[test]
 fn entity_state_survives_a_save_round_trip() {
     let mut manager = ChunkManager::new(generator(), catalog());
@@ -343,6 +350,7 @@ fn entity_state_survives_a_save_round_trip() {
 }
 
 /// A client that draws a small view can stream less than the shared defaults, and then no
+/// chunk is discovered past the radius it asked for.
 #[test]
 fn streams_only_as_far_as_the_requested_radii() {
     let radii = ChunkRadii {
@@ -361,6 +369,7 @@ fn streams_only_as_far_as_the_requested_radii() {
 }
 
 /// Whatever a client asks for, the radii still grow outwards: a keep radius under the
+/// prefetch radius would unload a chunk the streamer is still asking for every frame.
 #[test]
 fn radii_are_clamped_so_they_grow_outwards() {
     assert_eq!(

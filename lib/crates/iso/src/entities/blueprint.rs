@@ -12,6 +12,7 @@ pub enum EntityLengthAxis {
 }
 
 /// How an entity sways in the wind (a tree): its sprite is cut in two at `cut`, the trunk stays
+/// still and the canopy leans. Single-tile entities only.
 #[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct EntitySway {
     /// Where the sprite is cut, as a fraction of its height from its top (`0`–`1`, both excluded).

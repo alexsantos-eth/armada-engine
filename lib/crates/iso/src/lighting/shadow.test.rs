@@ -1,6 +1,7 @@
 use super::*;
 
 /// A sun straight behind the camera: shadows run up the screen along `+x +y`, which is the one
+/// case where the silhouette on the ground is the sprite exactly as it is drawn.
 fn behind_the_camera() -> ShadowProjection {
     let half = std::f64::consts::FRAC_1_SQRT_2;
     ShadowProjection {

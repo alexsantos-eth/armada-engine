@@ -40,6 +40,13 @@ pub enum AssetKind {
 }
 
 /// The grid of a sprite sheet packed into a texture of its own: one row per facing, one column
+/// per pose.
+///
+/// The player's poses come as sheets of 8 facings by several poses, and fitting a whole sheet
+/// into one atlas cell left a pose about sixteen pixels across. Each sheet is packed into its
+/// own texture instead, at the same resolution as everything else, and this says how to read
+/// it: [`frames`](AssetEntry::frames) holds one frame per cell, row by row, so the frame of a
+/// pose is `facing * columns + pose`.
 #[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct SheetLayout {
     pub columns: u32,
@@ -47,6 +54,7 @@ pub struct SheetLayout {
     /// The facings, in the order their rows appear: counter-clockwise on screen from east.
     pub facings: Vec<String>,
     /// The names of the columns, where the artwork names them (a jump's phases); empty when the
+    /// columns are a numbered cycle.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub poses: Vec<String>,
 }
@@ -66,9 +74,11 @@ pub struct AssetEntry {
     #[serde(default)]
     pub frames: Option<Vec<SpriteFrame>>,
     /// The texture this entry's frames are cut from, when it is not the shared atlas: a path
+    /// like `content/player_walk.png`, relative to the client root.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub texture: Option<String>,
     /// The size of that texture, so that frames can be validated and sampled without opening
+    /// it.
     #[serde(
         default,
         rename = "textureSize",
@@ -80,6 +90,11 @@ pub struct AssetEntry {
     pub sheet: Option<SheetLayout>,
     pub anchor: SpriteAnchor,
     /// Where the artwork in the frame belongs in the world: its bounding box in tile widths,
+    /// relative to the ground centre of the cell the asset stands on. See
+    /// [`crate::assets::ink`] for why the frame alone cannot say.
+    ///
+    /// Absent for sprite sheets and anything else the pipeline could not measure, which the
+    /// client places by [`anchor`](Self::anchor) instead.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub ink: Option<InkBox>,
     #[serde(default, rename = "colorVariants")]
@@ -109,6 +124,7 @@ impl AssetEntry {
     }
 
     /// The size of the texture this entry's frames are cut from, which is the atlas unless the
+    /// entry carries a texture of its own.
     pub fn texture_size(&self, atlas: SpriteFrame) -> SpriteFrame {
         self.texture_size.unwrap_or(atlas)
     }

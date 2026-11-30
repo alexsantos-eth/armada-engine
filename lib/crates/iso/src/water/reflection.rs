@@ -41,6 +41,13 @@ pub struct ReflectedSprite {
 }
 
 /// The reflection of the sprite drawn into `layout`: the same drawing upside down about
+/// `waterline`, as wide as it is and straight below it.
+///
+/// `turn_at` turns it left to right as well, about that screen `x`, which together with the flip
+/// is a **half turn** rather than a mirror. Only a sprite whose footprint runs over several cells
+/// needs it: a flip alone reverses the diagonal its row runs along, so a long building's
+/// reflection would lean the wrong way across the water. The turn point is the anchor's screen
+/// `x` plus half the footprint's own run.
 pub fn mirror_sprite(
     layout: SpriteLayout,
     waterline: f64,
@@ -85,6 +92,13 @@ pub fn cell_top(cell: (i32, i32), level: f64, projection: ProjectionConfig) -> [
 }
 
 /// The cells whose tops a reflection could fall on, as inclusive `((min_x, min_y), (max_x,
+/// max_y))`, or `None` when it falls nowhere a cell could be.
+///
+/// The client has to offer the surfaces, so it needs the range before the pieces. The reflection
+/// lies in
+/// the water's own plane, so its rectangle's four corners unproject onto that plane exactly, and
+/// the box around them covers every cell any part of it touches. The range is clamped to
+/// [`MAX_REFLECTION_CELLS`] from the first cell along either axis.
 pub fn reflection_cells(
     sprite: &ReflectedSprite,
     level: f64,

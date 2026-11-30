@@ -14,122 +14,122 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 
 #### Reexportaciones
 
-- [`Game`](state.rs#L68) — El juego compuesto: mundo, jugador, cámara, arte y guardado.
+- [`Game`](state.rs) — El juego compuesto: mundo, jugador, cámara, arte y guardado.
   - Firma: `pub(crate) use state::Game;`
 
 ### `config.rs`
 
 #### Constantes
 
-- [`GAME_TITLE`](config.rs#L12) — Nombre visible del juego: título de la ventana, nombre del `.app` y carpeta de soporte en macOS. Es el único sitio donde renombrar el juego.
+- [`GAME_TITLE`](config.rs) — Nombre visible del juego: título de la ventana, nombre del `.app` y carpeta de soporte en macOS. Es el único sitio donde renombrar el juego.
   - Declaración: `pub const GAME_TITLE: &str = "Yorch Adventure";`
-- [`PREVIEW_CENTRE`](config.rs#L14) — Centro de diagnóstico del mundo; el jugador nace cerca de él.
+- [`PREVIEW_CENTRE`](config.rs) — Centro de diagnóstico del mundo; el jugador nace cerca de él.
   - Declaración: `pub const PREVIEW_CENTRE: WorldCoord = WorldCoord { x: -120, y: -72 };`
-- [`MAKER_CHUNK`](config.rs#L16) — El único chunk que el editor de mundo carga plano y edita; la ruta `/maker` empieza ahí.
+- [`MAKER_CHUNK`](config.rs) — El único chunk que el editor de mundo carga plano y edita; la ruta `/maker` empieza ahí.
   - Declaración: `pub const MAKER_CHUNK: iso::grid::ChunkCoord = iso::grid::ChunkCoord { cx: 0, cy: 0 };`
-- [`PREVIEW_TILE_WIDTH`](config.rs#L18) — Zoom de la escena: ancho de una casilla en píxeles de pantalla.
+- [`PREVIEW_TILE_WIDTH`](config.rs) — Zoom de la escena: ancho de una casilla en píxeles de pantalla.
   - Declaración: `pub const PREVIEW_TILE_WIDTH: f64 = 280.0;`
-- [`PREVIEW_TILE_HEIGHT`](config.rs#L20) — Alto de una casilla en píxeles.
+- [`PREVIEW_TILE_HEIGHT`](config.rs) — Alto de una casilla en píxeles.
   - Declaración: `pub const PREVIEW_TILE_HEIGHT: f64 = PREVIEW_TILE_WIDTH / 2.0;`
-- [`PREVIEW_ELEVATION_STEP`](config.rs#L22) — Altura de un nivel de elevación en píxeles.
-  - Declaración: `pub const PREVIEW_ELEVATION_STEP: f64 = PREVIEW_TILE_WIDTH * SVG_BLOCK_HEIGHT / SVG_TILE_WIDTH;`
-- [`MOBILE_ZOOM`](config.rs#L25) — Fracción de la casilla de referencia que dibuja una plataforma de puntero grueso: la escena alejada un poco para ver más mundo en una pantalla táctil pequeña.
+- [`PREVIEW_ELEVATION_STEP`](config.rs) — Altura de un nivel de elevación en píxeles.
+  - Declaración: `pub const PREVIEW_ELEVATION_STEP: f64 = PREVIEW_TILE_WIDTH * TEMPLATE_BLOCK_HEIGHT / TEMPLATE_TILE_WIDTH;`
+- [`MOBILE_ZOOM`](config.rs) — Fracción de la casilla de referencia que dibuja una plataforma de puntero grueso: la escena alejada un poco para ver más mundo en una pantalla táctil pequeña.
   - Declaración: `pub const MOBILE_ZOOM: f64 = 0.7;`
-- [`DEFAULT_ZOOM`](config.rs#L29) — El zoom por defecto de la escena, en cualquier plataforma: escala las métricas de casilla de referencia (`SceneMetrics`); uno es la vista de referencia, por debajo uno se aleja y cabe más mundo, por encima uno se acerca. Se compone multiplicativamente con `MOBILE_ZOOM` (puntero grueso) y con el `zoom` de una escena guionizada.
+- [`DEFAULT_ZOOM`](config.rs) — El zoom por defecto de la escena, en cualquier plataforma: escala las métricas de casilla de referencia (`SceneMetrics`); uno es la vista de referencia, por debajo uno se aleja y cabe más mundo, por encima uno se acerca. Se compone multiplicativamente con `MOBILE_ZOOM` (puntero grueso) y con el `zoom` de una escena guionizada.
   - Declaración: `pub const DEFAULT_ZOOM: f64 = 0.9;`
-- [`MAX_FRAME_MS`](config.rs#L33) — Milisegundos de simulación que un fotograma puede avanzar, uno por tick: tras un bloqueo (GC, GPU, horneado) el juego se ralentiza en vez de saltar varios ticks de golpe.
+- [`MAX_FRAME_MS`](config.rs) — Milisegundos de simulación que un fotograma puede avanzar, uno por tick: tras un bloqueo (GC, GPU, horneado) el juego se ralentiza en vez de saltar varios ticks de golpe.
   - Declaración: `pub(crate) const MAX_FRAME_MS: f64 = iso::simulation::STEP_MS;`
 
-- [`BAND_BLEED`](config.rs#L77) — Cuánto alcanza cada banda de un sprite multi-casilla más allá de su corte.
+- [`BAND_BLEED`](config.rs) — Cuánto alcanza cada banda de un sprite multi-casilla más allá de su corte.
   - Declaración: `pub const BAND_BLEED: f64 = 0.5;`
-- [`ENTITY_LAYER`](config.rs#L80) — Capa de dibujo de las entidades.
+- [`ENTITY_LAYER`](config.rs) — Capa de dibujo de las entidades.
   - Declaración: `pub const ENTITY_LAYER: i32 = 3;`
-- [`PLAYER_BEHIND_LAYER`](config.rs#L82) — Capa del jugador en la mitad lejana de su casilla.
+- [`PLAYER_BEHIND_LAYER`](config.rs) — Capa del jugador en la mitad lejana de su casilla.
   - Declaración: `pub const PLAYER_BEHIND_LAYER: i32 = 2;`
-- [`PLAYER_FRONT_LAYER`](config.rs#L84) — Capa del jugador en la mitad cercana de su casilla.
+- [`PLAYER_FRONT_LAYER`](config.rs) — Capa del jugador en la mitad cercana de su casilla.
   - Declaración: `pub const PLAYER_FRONT_LAYER: i32 = 4;`
-- [`PLAYER_SCALE`](config.rs#L86) — Tamaño del jugador como fracción del que tiene su arte.
+- [`PLAYER_SCALE`](config.rs) — Tamaño del jugador como fracción del que tiene su arte.
   - Declaración: `pub const PLAYER_SCALE: f64 = 0.75;`
 
-- [`PLAYER_XRAY`](config.rs#L89) — Interruptor de la oclusión X-Ray: con `true` el sprite de una entidad que tapa al jugador se aclara para dejarlo ver; con `false` todo se dibuja sólido, como antes.
+- [`PLAYER_XRAY`](config.rs) — Interruptor de la oclusión X-Ray: con `true` el sprite de una entidad que tapa al jugador se aclara para dejarlo ver; con `false` todo se dibuja sólido, como antes.
   - Declaración: `pub const PLAYER_XRAY: bool = true;`
-- [`PLAYER_SPRITE`](config.rs#L91) — Ruta del manifiesto de la figura quieta del jugador.
+- [`PLAYER_SPRITE`](config.rs) — Ruta del manifiesto de la figura quieta del jugador.
   - Declaración: `pub const PLAYER_SPRITE: &str = "/assets/player/block.png";`
-- [`PLAYER_WALK_SHEET`](config.rs#L94) — Hoja de poses al andar.
+- [`PLAYER_WALK_SHEET`](config.rs) — Hoja de poses al andar.
   - Declaración: `pub const PLAYER_WALK_SHEET: &str = "/assets/player-16/walk.png";`
-- [`PLAYER_IDLE_SHEET`](config.rs#L95) — Hoja de poses en reposo.
+- [`PLAYER_IDLE_SHEET`](config.rs) — Hoja de poses en reposo.
   - Declaración: `pub const PLAYER_IDLE_SHEET: &str = "/assets/player-16/idle.png";`
-- [`PLAYER_JUMP_SHEET`](config.rs#L96) — Hoja de poses de salto.
+- [`PLAYER_JUMP_SHEET`](config.rs) — Hoja de poses de salto.
   - Declaración: `pub const PLAYER_JUMP_SHEET: &str = "/assets/player-16/jump.png";`
-- [`PLAYER_CLIMB_SHEET`](config.rs#L97) — Hoja de poses de escalada.
+- [`PLAYER_CLIMB_SHEET`](config.rs) — Hoja de poses de escalada.
   - Declaración: `pub const PLAYER_CLIMB_SHEET: &str = "/assets/player-16/climb.png";`
-- [`PLAYER_SWIM_SHEET`](config.rs#L98) — Hoja de poses nadando.
+- [`PLAYER_SWIM_SHEET`](config.rs) — Hoja de poses nadando.
   - Declaración: `pub const PLAYER_SWIM_SHEET: &str = "/assets/player-16/swim.png";`
-- [`PLAYER_FLIP_SHEET`](config.rs#L99) — Hoja del mortal del segundo salto.
+- [`PLAYER_FLIP_SHEET`](config.rs) — Hoja del mortal del segundo salto.
   - Declaración: `pub const PLAYER_FLIP_SHEET: &str = "/assets/player-16/flip.png";`
-- [`PLAYER_GATHER_SHEET`](config.rs#L101) — Hoja del golpe con las dos manos del jugador que recolecta (`artifacts/vox/player/player_gather.py`).
+- [`PLAYER_GATHER_SHEET`](config.rs) — Hoja del golpe con las dos manos del jugador que recolecta (`artifacts/vox/player/player_gather.py`).
   - Declaración: `pub const PLAYER_GATHER_SHEET: &str = "/assets/player-16/gather.png";`
-- [`chop_sheet`](config.rs#L105) — Hoja del jugador talando con una herramienta (`player-16/chop_<id>.png`, una por herramienta de `items.json`): el mismo golpe por encima de la cabeza con la herramienta en la mano derecha (`artifacts/vox/player/player_chop.py`).
+- [`chop_sheet`](config.rs) — Hoja del jugador talando con una herramienta (`player-16/chop_<id>.png`, una por herramienta de `items.json`): el mismo golpe por encima de la cabeza con la herramienta en la mano derecha (`artifacts/vox/player/player_chop.py`).
   - Firma: `pub fn chop_sheet(tool: &str) -> String {`
-- [`PLAYER_JETPACK_SHEET`](config.rs#L104) — El jetpack de la espalda: una columna por orientación, recortado donde el cuerpo de pie lo tapa, así que se dibuja sobre cualquier pose.
+- [`PLAYER_JETPACK_SHEET`](config.rs) — El jetpack de la espalda: una columna por orientación, recortado donde el cuerpo de pie lo tapa, así que se dibuja sobre cualquier pose.
   - Declaración: `pub const PLAYER_JETPACK_SHEET: &str = "/assets/player-16/jetpack.png";`
-- [`PLAYER_JETPACK_DEPTH`](config.rs#L141) — Profundidad que se suma al jetpack sobre el cuerpo, para que la mochila se dibuje justo después de él.
+- [`PLAYER_JETPACK_DEPTH`](config.rs) — Profundidad que se suma al jetpack sobre el cuerpo, para que la mochila se dibuje justo después de él.
   - Declaración: `pub const PLAYER_JETPACK_DEPTH: f64 = 0.00001;`
-- [`LAND_SOUND_MIN_IMPACT`](config.rs#L143) — Fuerza mínima del impacto de un aterrizaje, en bloques por tick, para que haga sonido; el volumen crece con la fuerza.
+- [`LAND_SOUND_MIN_IMPACT`](config.rs) — Fuerza mínima del impacto de un aterrizaje, en bloques por tick, para que haga sonido; el volumen crece con la fuerza.
   - Declaración: `pub const LAND_SOUND_MIN_IMPACT: f64 = 0.1;`
-- [`CHUNK_CULL_MARGIN`](config.rs#L145) — Margen extra de visibilidad de chunks alrededor de la pantalla.
+- [`CHUNK_CULL_MARGIN`](config.rs) — Margen extra de visibilidad de chunks alrededor de la pantalla.
   - Declaración: `pub const CHUNK_CULL_MARGIN: f64 = 0.0;`
-- [`CHUNK_RADII`](config.rs#L148) — Radios de carga/predescarga/conservación de este cliente (1 / 1 / 2).
+- [`CHUNK_RADII`](config.rs) — Radios de carga/predescarga/conservación de este cliente (1 / 1 / 2).
   - Declaración: `pub const CHUNK_RADII: ChunkRadii = ChunkRadii { ... };`
-- [`UNBOUNDED_CAMERA_LIMITS`](config.rs#L156) — Límites finitos para el seguimiento exponencial de un mundo sin fronteras: tan anchos que la pinza nunca se aplica; solo los exige `follow_camera`.
+- [`UNBOUNDED_CAMERA_LIMITS`](config.rs) — Límites finitos para el seguimiento exponencial de un mundo sin fronteras: tan anchos que la pinza nunca se aplica; solo los exige `follow_camera`.
   - Declaración: `pub(crate) const UNBOUNDED_CAMERA_LIMITS: iso::camera::CameraLimits = iso::camera::CameraLimits { ... };`
-- [`WORLD_SEED`](config.rs#L168) — La semilla con la que genera el mundo; el valor por defecto del dominio (`iso::terrain::WORLD_SEED`) y los tests la comparten.
+- [`WORLD_SEED`](config.rs) — La semilla con la que genera el mundo; el valor por defecto del dominio (`iso::terrain::WORLD_SEED`) y los tests la comparten.
   - Declaración: `pub const WORLD_SEED: u64 = iso::terrain::WORLD_SEED;`
-- [`PHASE_TRANSITION_SECONDS`](config.rs#L171) — Segundos que dura el cambio de fase de punta a punta: el crossfade del grado y el fade-in de sombras de los chunks rehorneados para la nueva fase.
+- [`PHASE_TRANSITION_SECONDS`](config.rs) — Segundos que dura el cambio de fase de punta a punta: el crossfade del grado y el fade-in de sombras de los chunks rehorneados para la nueva fase.
   - Declaración: `pub const PHASE_TRANSITION_SECONDS: f32 = 0.6;`
 
 #### Tipos
 
-- [`SceneMetrics`](config.rs#L37) — Las métricas de la casilla de una escena, en píxeles de pantalla: casilla y nivel de elevación.
+- [`SceneMetrics`](config.rs) — Las métricas de la casilla de una escena, en píxeles de pantalla: casilla y nivel de elevación.
   - Firma: `pub struct SceneMetrics { pub tile_width: f64, pub tile_height: f64, pub elevation_step: f64 }`
 
 #### Funciones y métodos
 
-- [`SceneMetrics::REFERENCE`](config.rs#L45) — Las métricas de referencia que dibuja una plataforma de puntero fino (escritorio).
+- [`SceneMetrics::REFERENCE`](config.rs) — Las métricas de referencia que dibuja una plataforma de puntero fino (escritorio).
   - Declaración: `pub const REFERENCE: Self = Self { ... };`
-- [`SceneMetrics::for_pointer`](config.rs#L53) — Las métricas para `coarse`: la referencia en escritorio, la escena alejada un poco (`MOBILE_ZOOM`) en plataformas táctiles.
+- [`SceneMetrics::for_pointer`](config.rs) — Las métricas para `coarse`: la referencia en escritorio, la escena alejada un poco (`MOBILE_ZOOM`) en plataformas táctiles.
   - Firma: `pub fn for_pointer(coarse: bool) -> Self {`
-- [`SceneMetrics::scaled`](config.rs#L63) — Estas métricas a un zoom dado: por debajo de uno la escena se aleja y cabe más mundo, por encima se acerca. Lo usa el `zoom` de una escena guionizada; un zoom que no sea un número positivo no cambia nada.
+- [`SceneMetrics::scaled`](config.rs) — Estas métricas a un zoom dado: por debajo de uno la escena se aleja y cabe más mundo, por encima se acerca. Lo usa el `zoom` de una escena guionizada; un zoom que no sea un número positivo no cambia nada.
   - Firma: `pub fn scaled(self, zoom: f64) -> Self {`
 
 ### `ground.rs`
 
 #### Tipos
 
-- [`ChunkGround`](ground.rs#L13) — Envuelve un `ChunkManager` para que satisfaga `PlayerGround` en la locomoción.
+- [`ChunkGround`](ground.rs) — Envuelve un `ChunkManager` para que satisfaga `PlayerGround` en la locomoción.
   - Firma: `pub(crate) struct ChunkGround<'a> { pub(crate) manager: &'a ChunkManager }`
 
 #### Funciones y métodos
 
-- [`WaterField`](ground.rs#L72) — Índice de las casillas de agua de los chunks visibles del fotograma. Responde a terreno y reflejos sin volver a consultar el mundo por cada celda; si está vacío, la escena omite por completo la pasada de reflejos.
+- [`WaterField`](ground.rs) — Índice de las casillas de agua de los chunks visibles del fotograma. Responde a terreno y reflejos sin volver a consultar el mundo por cada celda; si está vacío, la escena omite por completo la pasada de reflejos.
   - Declaración: `pub(crate) struct WaterField { cells: HashMap<(i32, i32), WaterCell> }`
 
 ### `frame.rs`
 
 #### Tipos
 
-- [`FrameView`](frame.rs#L104) — Lo que la mitad de vista del fotograma necesita tras la actualización: posición de render, proyección, chunks cullados, `frame_ms`, el instante en que la simulación terminó, los dos costes que el perf log desglosa — `stream_ms` (generación del chunk: terreno, entidades, carreteras, archive y descarga) y `bake_ms` (horneado de sombras y subida al atlas) — y las capturas que una corrida guionizada pide de este fotograma (`shots`).
+- [`FrameView`](frame.rs) — Lo que la mitad de vista del fotograma necesita tras la actualización: posición de render, proyección, chunks cullados, `frame_ms`, el instante en que la simulación terminó, los dos costes que el perf log desglosa — `stream_ms` (generación del chunk: terreno, entidades, carreteras, archive y descarga) y `bake_ms` (horneado de sombras y subida al atlas) — y las capturas que una corrida guionizada pide de este fotograma (`shots`).
   - Firma: `pub(crate) struct FrameView { ... }`
 
 #### Funciones y métodos
 
-- [`struck_target`](frame.rs#L156) — Lo que golpea el jugador: el objetivo de la recolección mientras está en el estado `Gathering`, para la orientación del golpe, el balanceo y la sacudida.
+- [`struck_target`](frame.rs) — Lo que golpea el jugador: el objetivo de la recolección mientras está en el estado `Gathering`, para la orientación del golpe, el balanceo y la sacudida.
   - Firma: `pub(crate) fn struck_target(&self) -> Option<iso::harvest::HarvestTarget> {`
-- [`step_harvest`](frame.rs#L165) — La parte de la recolección en el paso fijo: elige lo que está al alcance en los chunks alrededor del jugador (`iso::harvest::pick_harvest_target`), avanza el trabajo mientras se mantiene `E`, pasa a `Impacts` los golpes nuevos y, al terminar, quita la entidad del mundo, deja caer su rendimiento al suelo (`iso::drops`), recoge los montones al alcance de los pies (`pick_up_drops`) y marca la partida como no guardada. Solo corre si el mundo se transmite (no en `/maker`).
+- [`step_harvest`](frame.rs) — La parte de la recolección en el paso fijo: elige lo que está al alcance en los chunks alrededor del jugador (`iso::harvest::pick_harvest_target`), avanza el trabajo mientras se mantiene `E`, pasa a `Impacts` los golpes nuevos y, al terminar, quita la entidad del mundo, deja caer su rendimiento al suelo (`iso::drops`), recoge los montones al alcance de los pies (`pick_up_drops`) y marca la partida como no guardada. Solo corre si el mundo se transmite (no en `/maker`).
   - Firma: `fn step_harvest(&mut self, held: bool, ticks: u32) {`
-- [`toggle_jetpack`](frame.rs#L123) — Se pone o se quita el jetpack en cualquier ruta. Devuelve si queda puesto. Lo llaman la tecla `J` de la entrada y el interruptor del HUD.
+- [`toggle_jetpack`](frame.rs) — Se pone o se quita el jetpack en cualquier ruta. Devuelve si queda puesto. Lo llaman la tecla `J` de la entrada y el interruptor del HUD.
   - Firma: `pub(crate) fn toggle_jetpack(&mut self) -> bool {`
-- [`update`](frame.rs#L261) — Entrada, ticks fijos, reloj del mundo (avanza solo en el paso fijo), fase efectiva de sombras (override o `phase_at` del reloj), streaming de chunks, sonido ligado al movimiento y guardado de un fotograma. `None` si el jugador pidió salir (tras volcar el guardado si hacía falta).
+- [`update`](frame.rs) — Entrada, ticks fijos, reloj del mundo (avanza solo en el paso fijo), fase efectiva de sombras (override o `phase_at` del reloj), streaming de chunks, sonido ligado al movimiento y guardado de un fotograma. `None` si el jugador pidió salir (tras volcar el guardado si hacía falta).
   - Firma: `pub(crate) fn update(&mut self, frame_ms: f64) -> Option<FrameView> {`
 
 ### `soundscape.rs`
@@ -148,55 +148,55 @@ Las pisadas de los NPCs suenan en `step_npcs` (`frame.rs`): guarda `Npc::footfal
 
 #### Funciones y métodos
 
-- [`preview_projection`](scene.rs#L44) — La proyección de esta vista con su origen en `(origin_x, origin_y)`: las métricas de casilla son las de la escena, el origen sigue a la cámara.
+- [`preview_projection`](scene.rs) — La proyección de esta vista con su origen en `(origin_x, origin_y)`: las métricas de casilla son las de la escena, el origen sigue a la cámara.
   - Firma: `pub(crate) fn preview_projection(origin_x: f64, origin_y: f64, metrics: SceneMetrics) -> ProjectionConfig {`
-- [`player_sheets`](scene.rs#L68) — Cuántas poses trae cada hoja del jugador en el atlas.
+- [`player_sheets`](scene.rs) — Cuántas poses trae cada hoja del jugador en el atlas.
   - Firma: `pub(crate) fn player_sheets(atlas: &SpriteAtlas) -> crate::player::player_view::PlayerSheets {`
-- [`player_key`](scene.rs#L108) — La clave de profundidad del jugador y de su sombra: la casilla redondeada, pero la elevación de los pies, para que el orden frente a quien lo tapa cambie gradualmente al subir o bajar gradas.
+- [`player_key`](scene.rs) — La clave de profundidad del jugador y de su sombra: la casilla redondeada, pero la elevación de los pies, para que el orden frente a quien lo tapa cambie gradualmente al subir o bajar gradas.
   - Firma: `pub(crate) fn player_key(column: WorldCoord, feet_elevation: f64, layer: i32, tile_height: f64) -> DrawKey {`
-- [`nudge_figure_key`](scene.rs#L234) — Desempata a dos figuras (el jugador, los NPCs) que comparten casilla, y por tanto profundidad y capa: la más cercana a la cámara (menor `x + y`) se dibuja después. Una clave levantada sobre decoración del suelo solo avanza, para no volver detrás de la roca.
+- [`nudge_figure_key`](scene.rs) — Desempata a dos figuras (el jugador, los NPCs) que comparten casilla, y por tanto profundidad y capa: la más cercana a la cámara (menor `x + y`) se dibuja después. Una clave levantada sobre decoración del suelo solo avanza, para no volver detrás de la roca.
   - Firma: `pub(crate) fn nudge_figure_key( key: DrawKey, position: GridPoint, column: WorldCoord, lifted: bool, ) -> DrawKey {`
 
-- [`player_layer`](scene.rs#L249) — Qué capa ocupa el jugador sobre la casilla que pisa.
+- [`player_layer`](scene.rs) — Qué capa ocupa el jugador sobre la casilla que pisa.
   - Firma: `pub(crate) fn player_layer(position: GridPoint, column: WorldCoord) -> i32 {`
-- [`player_feet`](scene.rs#L258) — Proyecta el punto donde los pies del jugador tocan la cima de su casilla.
+- [`player_feet`](scene.rs) — Proyecta el punto donde los pies del jugador tocan la cima de su casilla.
   - Firma: `pub(crate) fn player_feet(position: GridPoint, elevation: f64, projection: ProjectionConfig) -> ScreenPoint {`
-- [`cell_at`](scene.rs#L313) — Centro, en la rejilla, de la casilla `index` de la huella de un `StandingSprite`.
+- [`cell_at`](scene.rs) — Centro, en la rejilla, de la casilla `index` de la huella de un `StandingSprite`.
   - Firma: `pub(crate) fn cell_at(&self, index: i32) -> (f64, f64) {`
 
-- [`hides`](scene.rs#L324) — Si el sprite de una entidad tapa al jugador: alguna de sus casillas se dibuja después y la parte del arte apoyada en ella cae sobre la caja del jugador (con la `CoverMask` del atlas si la hay; sin ella, el rectángulo).
+- [`hides`](scene.rs) — Si el sprite de una entidad tapa al jugador: alguna de sus casillas se dibuja después y la parte del arte apoyada en ella cae sobre la caja del jugador (con la `CoverMask` del atlas si la hay; sin ella, el rectángulo).
   - Firma: `pub(crate) fn hides(&self, player: &Occludee, tile_height: f64) -> bool {`
 
-- [`scale_player_layout`](scene.rs#L278) — Escala el arte del jugador alrededor de sus pies sin deslizar su punto de contacto.
+- [`scale_player_layout`](scene.rs) — Escala el arte del jugador alrededor de sus pies sin deslizar su punto de contacto.
   - Firma: `pub(crate) fn scale_player_layout(layout: SpriteLayout, feet: ScreenPoint, scale: BodyScale) -> SpriteLayout {`
-- [`frame_projection`](scene.rs#L399) — El origen de la proyección del fotograma a partir de la cámara, su nivel y las métricas de casilla de la escena.
+- [`frame_projection`](scene.rs) — El origen de la proyección del fotograma a partir de la cámara, su nivel y las métricas de casilla de la escena.
   - Firma: `pub(crate) fn frame_projection(camera: Camera, level: f64, width: f32, height: f32, metrics: SceneMetrics) -> ProjectionConfig {`
-- [`draw_clouds`](scene.rs#L417) — Dibuja las sombras de nubes sobre la escena terminada, bajo el HUD.
+- [`draw_clouds`](scene.rs) — Dibuja las sombras de nubes sobre la escena terminada, bajo el HUD.
   - Firma: `pub(crate) fn draw_clouds(&mut self, frame_ms: f64, projection: &ProjectionConfig) {`
-- [`collect_scene`](scene.rs#L430) — Los sprites del fotograma: terreno y sombras horneadas, entidades y reflejos, jugador y polvo. Reutiliza la cola de dibujo.
+- [`collect_scene`](scene.rs) — Los sprites del fotograma: terreno y sombras horneadas, entidades y reflejos, jugador y polvo. Reutiliza la cola de dibujo.
   - Firma: `pub(crate) fn collect_scene(&mut self, view: &FrameView) -> SceneStats {`
 
 #### Tipos
 
-- [`StandingSprite`](scene.rs#L296) — El sprite de una entidad tal como lo coloca la escena: el rectángulo de su arte, su máscara de cobertura y las casillas de su huella, cada una dibujada como una banda con clave propia.
+- [`StandingSprite`](scene.rs) — El sprite de una entidad tal como lo coloca la escena: el rectángulo de su arte, su máscara de cobertura y las casillas de su huella, cada una dibujada como una banda con clave propia.
   - Declaración: `pub(crate) struct StandingSprite<'a> {`
 
-- [`PlayerSprite`](scene.rs#L60) — El arte del jugador: su frame en el atlas y dónde pertenece sobre el suelo.
+- [`PlayerSprite`](scene.rs) — El arte del jugador: su frame en el atlas y dónde pertenece sobre el suelo.
   - Firma: `pub(crate) struct PlayerSprite { pub(crate) frame: SpriteFrame, pub(crate) ink: InkBox, pub(crate) texture: usize }`
-- [`SceneStats`](scene.rs#L356) — Lo que la pasada de escena midió: chunks dibujados y sprites en cola.
+- [`SceneStats`](scene.rs) — Lo que la pasada de escena midió: chunks dibujados y sprites en cola.
   - Firma: `pub(crate) struct SceneStats { pub(crate) chunks_drawn: usize, pub(crate) sprites: usize }`
 
 ### `state.rs`
 
 #### Tipos
 
-- [`Game`](state.rs#L68) — El juego compuesto: manager, archivo de guardado, jugador, cámara, stepper, reloj del mundo (`clock`), override de fase (`phase_override`), arte, sombras, polvo, cola de dibujo, servicios (audio, UI, perf), los controles táctiles (`touch`), las métricas de casilla (`tile_metrics`), el jetpack (`jetpack`, si lo lleva puesto), el catálogo de items (`items`), lo que lleva el jugador (`carried`, guardado en `systems.inventory`), la recolección en curso (`harvester`, `harvest_status`, `gain_note`, `impacts`), los montones del suelo (`drops`, guardados en `systems.drops`, y su vista `drop_views`) y la sesión de edición (`maker`, solo en la ruta del editor).
+- [`Game`](state.rs) — El juego compuesto: manager, archivo de guardado, jugador, cámara, stepper, reloj del mundo (`clock`), override de fase (`phase_override`), arte, sombras, polvo, cola de dibujo, servicios (audio, UI, perf), los controles táctiles (`touch`), las métricas de casilla (`tile_metrics`), el jetpack (`jetpack`, si lo lleva puesto), el catálogo de items (`items`), lo que lleva el jugador (`carried`, guardado en `systems.inventory`), la recolección en curso (`harvester`, `harvest_status`, `gain_note`, `impacts`), los montones del suelo (`drops`, guardados en `systems.drops`, y su vista `drop_views`) y la sesión de edición (`maker`, solo en la ruta del editor).
   - Audio: `MacroquadAudio` carga los veinticuatro WAVs de `content/sounds/` al arrancar (catorce sueltos, nueve bucles del jugador y dos fondos); `last_motion` es la memoria de una pasada por fotograma para los bucles.
   - Firma: `pub(crate) struct Game { ... }`
 
 #### Funciones y métodos
 
-- [`Game::new`](state.rs#L171) — Arranque: carga catálogo, manifiesto y sonidos, restaura el guardado si existe, genera la zona de aparición y encuadra al jugador. En la ruta del editor no toca el guardado y, en vez de generar, inyecta `MAKER_CHUNK` plano y abre la sesión de edición. Una escena guionizada (`scene`) decide además semilla, centro, zoom y si el mundo es plano o procedural. Los fallos de assets degradan a avisos, nunca entran en pánico.
+- [`Game::new`](state.rs) — Arranque: carga catálogo, manifiesto y sonidos, restaura el guardado si existe, genera la zona de aparición y encuadra al jugador. En la ruta del editor no toca el guardado y, en vez de generar, inyecta `MAKER_CHUNK` plano y abre la sesión de edición. Una escena guionizada (`scene`) decide además semilla, centro, zoom y si el mundo es plano o procedural. Los fallos de assets degradan a avisos, nunca entran en pánico.
   - Firma: `pub(crate) async fn new(route: Route, scene: Option<&iso::testbed::Scene>) -> Self {`
 
 ## Detalles de implementación
@@ -205,51 +205,51 @@ Las pisadas de los NPCs suenan en `step_npcs` (`frame.rs`): guarda `Npc::footfal
 
 #### Funciones internas
 
-- [`water_cell_of`](ground.rs#L58) — La regla pura: columna con agua → `WaterCell` con su propio nivel y elevación; cualquier otro material o ninguna columna → `None`. `WaterField` la aplica una vez al construir el índice del fotograma.
+- [`water_cell_of`](ground.rs) — La regla pura: columna con agua → `WaterCell` con su propio nivel y elevación; cualquier otro material o ninguna columna → `None`. `WaterField` la aplica una vez al construir el índice del fotograma.
   - Firma: `fn water_cell_of(column: Option<TerrainColumn>) -> Option<WaterCell> {`
 
 ### `frame.rs`
 
 #### Funciones internas
 
-- [`frame_ticks`](frame.rs#L32) — Ticks a simular este fotograma, saturando en `u32::MAX` en vez de envolver.
+- [`frame_ticks`](frame.rs) — Ticks a simular este fotograma, saturando en `u32::MAX` en vez de envolver.
   - Firma: `fn frame_ticks(consumed: u64) -> u32 {`
-- [`camera_after_follow`](frame.rs#L39) — La traslación de la cámara un fotograma después, siguiendo a `target` con la semivida del seguimiento: filtra las esquinas de velocidad de los ticks de 50 ms para que no lleguen a la pantalla; el zoom nunca cambia.
+- [`camera_after_follow`](frame.rs) — La traslación de la cámara un fotograma después, siguiendo a `target` con la semivida del seguimiento: filtra las esquinas de velocidad de los ticks de 50 ms para que no lleguen a la pantalla; el zoom nunca cambia.
   - Firma: `fn camera_after_follow(camera: Camera, target: GridPoint, elapsed_ms: f64) -> Camera {`
-- [`loop_for_motion`](frame.rs#L50) — El bucle que quiere el estado de movimiento sobre `footing`: andar o correr con las pisadas de ese suelo, o volar con el jetpack; `None` en cualquier otro (incluido estar quieto).
+- [`loop_for_motion`](frame.rs) — El bucle que quiere el estado de movimiento sobre `footing`: andar o correr con las pisadas de ese suelo, o volar con el jetpack; `None` en cualquier otro (incluido estar quieto).
   - Firma: `fn loop_for_motion(motion: PlayerMotionType, footing: Footing) -> Option<SoundLoop> {`
 - `footing_under` — Lo que pisa el jugador: la superficie de la columna bajo sus pies (`Footing::of`), tierra si no se conoce o es agua.
-- [`shot_for_entering`](frame.rs#L60) — El sonido de un solo disparo que quiere el estado al entrar en él: `Skid` al patinar, `Climb` al trepar; `None` en el resto.
+- [`shot_for_entering`](frame.rs) — El sonido de un solo disparo que quiere el estado al entrar en él: `Skid` al patinar, `Climb` al trepar; `None` en el resto.
   - Firma: `fn shot_for_entering(motion: PlayerMotionType) -> Option<SoundEvent> {`
-- [`update_motion_audio`](frame.rs#L70) — Una pasada por fotograma del sonido ligado al movimiento: dispara el sonido al entrar en patinazo/escalada (desde `last_motion`) y pide cada fotograma el bucle de `PlayerMotionType` y el suelo bajo los pies; el servicio ignora el bucle que ya suena, así que cambiar de hierba a arena cambia las pisadas sin cortar nada más.
+- [`update_motion_audio`](frame.rs) — Una pasada por fotograma del sonido ligado al movimiento: dispara el sonido al entrar en patinazo/escalada (desde `last_motion`) y pide cada fotograma el bucle de `PlayerMotionType` y el suelo bajo los pies; el servicio ignora el bucle que ya suena, así que cambiar de hierba a arena cambia las pisadas sin cortar nada más.
   - Firma: `fn update_motion_audio(game: &mut Game) {`
-- [`should_save_on_quit`](frame.rs#L84) — El respaldo al salir: solo con cambios sin guardar. El guardado es manual (F5 / Ctrl+S); no hay temporizador de autoguardado.
+- [`should_save_on_quit`](frame.rs) — El respaldo al salir: solo con cambios sin guardar. El guardado es manual (F5 / Ctrl+S); no hay temporizador de autoguardado.
   - Firma: `fn should_save_on_quit(unsaved_changes: bool, quitting: bool) -> bool {`
-- [`EditedFrame`](frame.rs#L90) — Lo que un fotograma de edición entrega a su vista: las mismas medidas que toma un fotograma normal, recogidas donde las tiene el camino del editor.
+- [`EditedFrame`](frame.rs) — Lo que un fotograma de edición entrega a su vista: las mismas medidas que toma un fotograma normal, recogidas donde las tiene el camino del editor.
   - Declaración: `struct EditedFrame { rp: PlayerRenderPosition, projection: ProjectionConfig, width: f32, height: f32, frame_ms: f64, stream_start: f64 }`
-- [`editing_view`](frame.rs#L500) — La vista de un fotograma de edición: el único chunk en la mano, su luz horneada otra vez cuando un trazo la cambió, y ningún streaming, guardado ni descarga.
+- [`editing_view`](frame.rs) — La vista de un fotograma de edición: el único chunk en la mano, su luz horneada otra vez cuando un trazo la cambió, y ningún streaming, guardado ni descarga.
   - Firma: `fn editing_view(&mut self, frame: EditedFrame) -> FrameView {`
-- [`settled`](frame.rs#L545) — Si lo que hay en pantalla está listo para mirarse: cada chunk mostrado generado y con sus sombras horneadas para la fase en curso y fundidas del todo. Sin sombras horneadas no hay nada que esperar, así que responde que sí. De ahí sale `Game::lit`, que espera el paso `settle` de una corrida guionizada.
+- [`settled`](frame.rs) — Si lo que hay en pantalla está listo para mirarse: cada chunk mostrado generado y con sus sombras horneadas para la fase en curso y fundidas del todo. Sin sombras horneadas no hay nada que esperar, así que responde que sí. De ahí sale `Game::lit`, que espera el paso `settle` de una corrida guionizada.
   - Firma: `fn settled(&self, culled: &[iso::grid::ChunkCoord]) -> bool {`
 
 ### `scene.rs`
 
 #### Funciones internas
 
-- [`screen_point`](scene.rs#L361) — Proyecta un `GridPoint` a `Vec2` de macroquad.
+- [`screen_point`](scene.rs) — Proyecta un `GridPoint` a `Vec2` de macroquad.
   - Firma: `fn screen_point(point: GridPoint, projection: ProjectionConfig) -> Vec2 {`
-- [`draw_grid`](scene.rs#L366) — La rejilla de depuración que se dibuja cuando el terreno está oculto (T).
+- [`draw_grid`](scene.rs) — La rejilla de depuración que se dibuja cuando el terreno está oculto (T).
   - Firma: `fn draw_grid(projection: ProjectionConfig, centre: WorldCoord) {`
-- [`collect_world`](scene.rs#L585) — Terreno y sombras horneadas de los chunks visibles, luego entidades y sus reflejos. Devuelve cuántos chunks se dibujaron.
+- [`collect_world`](scene.rs) — Terreno y sombras horneadas de los chunks visibles, luego entidades y sus reflejos. Devuelve cuántos chunks se dibujaron.
   - Firma: `fn collect_world(&mut self, view: &FrameView) -> usize {`
-- [`collect_player`](scene.rs#L838) — El sprite del jugador: clave de profundidad, pose, arte o figura quieta, el jetpack sobre el cuerpo cuando lo lleva puesto (su propia hoja y su propia tinta, un pelo por delante en profundidad; nadando no se dibuja), su reflejo y la sombra que le cae encima. El cuerpo y el jetpack se marcan como nítidos en la pasada de profundidad. Devuelve cuánto se movió.
+- [`collect_player`](scene.rs) — El sprite del jugador: clave de profundidad, pose, arte o figura quieta, el jetpack sobre el cuerpo cuando lo lleva puesto (su propia hoja y su propia tinta, un pelo por delante en profundidad; nadando no se dibuja), su reflejo y la sombra que le cae encima. El cuerpo y el jetpack se marcan como nítidos en la pasada de profundidad. Devuelve cuánto se movió.
   - Firma: `fn collect_player(&mut self, view: &FrameView, water: &WaterField) -> f64 {`
-- [`collect_dust`](scene.rs#L1250) — El polvo levantado por el movimiento del jugador.
+- [`collect_dust`](scene.rs) — El polvo levantado por el movimiento del jugador.
   - Firma: `fn collect_dust(&mut self, view: &FrameView, moved: f64) {`
 
 ### `state.rs`
 
 #### Funciones internas
 
-- [`client_path`](state.rs#L57) — De dónde se pide el manifiesto, según la plataforma (dos definiciones con `#[cfg]`): `./` en WASM; en nativo, la ruta tal cual si existe junto al CWD (desarrollo), y desde `Contents/Resources` del bundle cuando corre dentro de un `.app` (`crate::app`).
+- [`client_path`](state.rs) — De dónde se pide el manifiesto, según la plataforma (dos definiciones con `#[cfg]`): `./` en WASM; en nativo, la ruta tal cual si existe junto al CWD (desarrollo), y desde `Contents/Resources` del bundle cuando corre dentro de un `.app` (`crate::app`).
   - Firma: `fn client_path(path: &str) -> String {`

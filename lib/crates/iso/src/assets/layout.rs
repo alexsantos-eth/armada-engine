@@ -15,6 +15,10 @@ pub struct SpriteLayout {
 }
 
 /// Places an asset's artwork so that it lands where it was drawn, relative to `ground`: the
+/// projected centre of the top face of the cell the asset stands on.
+///
+/// Both axes scale by the tile *width*, because the artwork is drawn in the same 2:1 screen
+/// space the projection uses.
 pub fn ink_layout(ground: ScreenPoint, ink: InkBox, tile_width: f64) -> SpriteLayout {
     SpriteLayout {
         x: ground.x + ink.x * tile_width,

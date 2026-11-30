@@ -36,7 +36,7 @@ pub struct ShadowVolumes {
 
 impl ShadowVolumes {
     /// Reads the volumes out of `bytes`; a file it cannot read leaves every entity on its
-    /// cut-out, which is what the bake did before there were volumes.
+    /// cut-out.
     pub fn read(bytes: &[u8]) -> Self {
         match parse_shadow_volumes(bytes) {
             Ok(entries) => {
@@ -96,6 +96,12 @@ pub const ENTITY_SHADE_ROWS: u32 = 10;
 /// What one shown chunk's shadows amount to.
 struct Baked {
     /// Whether each column's top face carries any coverage at all, indexed as the chunk's own
+    /// columns are.
+    ///
+    /// The shading itself lives in the chunk's slot of the shadow atlas, where the sampler reads
+    /// it, so all a frame needs from the CPU is whether there is anything to draw: most of a
+    /// bare chunk is in full sun, and this is what keeps a frame from drawing a transparent quad
+    /// per column.
     ground: Vec<bool>,
     /// The shadows falling on the chunk's own entities, by the cell each one stands on.
     shaded: HashMap<(i32, i32), ShadeGrid>,
@@ -120,6 +126,7 @@ pub struct ShadowScene {
     stamps: RefCell<HashMap<u32, Rc<ShadowStamp>>>,
     chunks: HashMap<ChunkCoord, Baked>,
     /// One map, reused by every bake: it is over a megabyte of texels and only one chunk bakes
+    /// at a time. While [`working`](Self::working) holds a job, the map belongs to that job.
     scratch: ShadowMap,
     /// The maps of the shown chunks, on the GPU: the texture the scene's material samples.
     atlas: ShadowAtlas,
@@ -565,6 +572,7 @@ impl ShadowScene {
     }
 
     /// The chunk most worth baking next: one that has no shadows at all before one that has
+    /// shadows baked against fewer neighbours than it has now.
     fn next_to_bake(&self, manager: &ChunkManager, shown: &[ChunkCoord]) -> Option<ChunkCoord> {
         let mut first_time = None;
         let mut again = None;
@@ -735,6 +743,15 @@ impl ShadowScene {
     }
 
     /// Reads back which of `count` columns from `from` carry any coverage at all, appends the
+    /// answers to `out`, and says how many columns it got through — fewer at the chunk's end.
+    ///
+    /// Only the flag: the shading itself stays in the chunk's slot of the shadow atlas, where
+    /// the sampler reads it, so no lattice of corners is read back or pushed as vertices each
+    /// frame.
+    ///
+    /// The whole of a column's square is scanned, not just the corners its quad reads between: a
+    /// shadow that only clips the square's outer half texel draws a quad that shows almost
+    /// nothing, and that is cheaper than missing one that does show.
     fn ground_cover(
         &self,
         manager: &ChunkManager,
@@ -1057,6 +1074,19 @@ impl ShadowScene {
     }
 
     /// Queues the ground shadow of every shaded column of `chunk`, to be sorted and drawn with
+    /// everything else.
+    ///
+    /// One quad per column that carries any shadow, laid on that column's own top face at its
+    /// own level: the quad *is* the diamond, so a shadow cannot spill over the cliff beside it,
+    /// and it carries the column's own depth so the ground in front of it still covers it.
+    ///
+    /// The quad is the cell itself, at the level the column's top is drawn at, which is its
+    /// elevation, because every terrain block fills its whole cell. A narrower block would let a
+    /// quad on the cell overhang onto the one behind, where the two shadows would add up into a
+    /// seam.
+    ///
+    /// How dark it is comes from the lattice baked with the chunk, not from a texture, so the
+    /// quad is drawn out of the shared atlas and costs no draw call of its own.
     pub fn collect_ground(
         &self,
         coord: ChunkCoord,
@@ -1262,6 +1292,7 @@ fn around(coord: ChunkCoord) -> [ChunkCoord; 9] {
 }
 
 /// Which of the nine chunks around `coord` the stream has, as one bit each: what a bake was made
+/// against, so it can be made again when a neighbour arrives.
 fn neighbours_loaded(manager: &ChunkManager, coord: ChunkCoord) -> u16 {
     around(coord)
         .iter()

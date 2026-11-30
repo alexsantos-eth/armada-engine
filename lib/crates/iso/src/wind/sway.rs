@@ -5,7 +5,7 @@ use crate::entities::EntitySway;
 use crate::terrain::derive_seed;
 
 /// Strength of the wind when nothing else says (no biomes content loaded): every sway at its
-/// authored amplitude amplified like the old default (1.5×).
+/// authored amplitude amplified by 1.5.
 pub const DEFAULT_WIND_STRENGTH: f64 = 1.5;
 
 /// Weight of the second, faster wave in [`sway_offset`]: what keeps a sway from ticking like

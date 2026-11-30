@@ -65,6 +65,7 @@ impl SlotMap {
     }
 
     /// Gives `coord` a slot: the one it already has, else a free one, else the one whose chunk
+    /// was wanted longest ago. Returns the slot and the chunk turned out of it, if any.
     pub fn claim(&mut self, coord: ChunkCoord) -> (usize, Option<ChunkCoord>) {
         self.clock += 1;
         if let Some(slot) = self.slot_of(coord) {

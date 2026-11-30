@@ -17,6 +17,7 @@ pub struct PlacementResult {
 }
 
 /// Minimum free blocks between instances of the same entity when the catalog does not say
+/// otherwise. Zero means instances may touch.
 const DEFAULT_GAP: i32 = 1;
 
 /// Columns per instance of one blueprint, on average.

@@ -12,9 +12,11 @@ use macroquad::prelude::{Color, WHITE};
 use crate::terrain::terrain_view::{MATERIAL_SLOTS, slot};
 
 /// Grass zones, from the lowest noise to the highest: lush and darker, slightly darker, plain,
+/// yellowish, dry yellow. Ordered so that neighbouring zones blend instead of clashing.
 const GRASS_TINTS: (f64, &[u32]) = (10.0, &[0xbfd5bd, 0xdde9d4, 0xffffff, 0xfff0c0, 0xffe49c]);
 
 /// Bare ground and the broader land tones: much subtler than the grass, because dirt has no
+/// season. The sand and the water keep their own colour.
 const LAND_TINTS: (f64, &[u32]) = (11.0, &[0xffffff, 0xfffbea, 0xf4f9df, 0xf2f5d6]);
 
 /// Scale of the grass and path colour zones, in world columns.

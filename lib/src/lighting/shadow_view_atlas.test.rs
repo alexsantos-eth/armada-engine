@@ -139,6 +139,7 @@ fn a_default_slot_map_is_empty() {
 }
 
 /// The whole point of asking the area rather than computing the arithmetic twice: a column's
+/// square inside a slot is the same square the bake laid it in.
 #[test]
 fn a_columns_square_is_the_one_the_bake_laid_it_in() {
     let coord = chunk(2, -3);

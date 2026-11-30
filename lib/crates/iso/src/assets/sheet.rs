@@ -6,12 +6,12 @@
 
 use serde::Deserialize;
 
-use super::ink::{InkBox, SVG_ANCHOR, SVG_BLOCK_HEIGHT, SVG_TILE_WIDTH};
+use super::ink::{InkBox, TEMPLATE_ANCHOR, TEMPLATE_BLOCK_HEIGHT, TEMPLATE_TILE_WIDTH};
 
-/// Top of the character template's canvas in the sidecar's own units.
-pub const SVG_CANVAS_TOP: f64 = -SVG_BLOCK_HEIGHT;
+/// Top of the character template's canvas in the template's own units.
+pub const TEMPLATE_CANVAS_TOP: f64 = -TEMPLATE_BLOCK_HEIGHT;
 
-/// A rectangle of the character's canvas, in the sidecar's own units.
+/// A rectangle of the character's canvas, in the template's own units.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct SheetCell {
     pub x: f64,
@@ -37,6 +37,7 @@ impl SheetGrid {
     }
 
     /// The id of the group holding the pose in `column` of `facing`'s row, as the artwork names
+    /// it: `east-0`, or `east-takeoff` for a sheet whose columns are named.
     pub fn cell_id(&self, facing: usize, column: usize) -> Option<String> {
         let facing = self.facings.get(facing)?;
         if self.poses.is_empty() {
@@ -49,12 +50,17 @@ impl SheetGrid {
     }
 
     /// Where the artwork of every cell belongs over the ground the player stands on, in tile
+    /// widths: the `data-cell` window, which is the same for every pose.
+    ///
+    /// A cell is a window on the character template, not a trimmed drawing, so this is the one
+    /// box for the whole sheet: the poses move inside it and the box stays still, which is what
+    /// keeps a walking figure from sliding about as its pose changes.
     pub fn ink(&self) -> InkBox {
         InkBox {
-            x: (self.cell.x - SVG_ANCHOR.0) / SVG_TILE_WIDTH,
-            y: (self.cell.y + SVG_CANVAS_TOP - SVG_ANCHOR.1) / SVG_TILE_WIDTH,
-            width: self.cell.width / SVG_TILE_WIDTH,
-            height: self.cell.height / SVG_TILE_WIDTH,
+            x: (self.cell.x - TEMPLATE_ANCHOR.0) / TEMPLATE_TILE_WIDTH,
+            y: (self.cell.y + TEMPLATE_CANVAS_TOP - TEMPLATE_ANCHOR.1) / TEMPLATE_TILE_WIDTH,
+            width: self.cell.width / TEMPLATE_TILE_WIDTH,
+            height: self.cell.height / TEMPLATE_TILE_WIDTH,
         }
     }
 }

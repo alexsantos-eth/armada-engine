@@ -1,4 +1,5 @@
 //! Tests for the pool of puffs: what raises dust, what reuses a slot, how a cube sorts and
+//! what it is drawn in.
 
 use super::*;
 use iso::grid::WorldCoord;

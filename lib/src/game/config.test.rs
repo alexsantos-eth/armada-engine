@@ -1,5 +1,5 @@
 use super::*;
-use iso::assets::{SVG_BLOCK_HEIGHT, SVG_TILE_WIDTH};
+use iso::assets::{TEMPLATE_BLOCK_HEIGHT, TEMPLATE_TILE_WIDTH};
 
 #[test]
 fn a_fine_pointer_draws_the_reference_metrics() {
@@ -19,7 +19,8 @@ fn a_coarse_pointer_draws_the_scene_zoomed_out_a_little() {
     );
     assert_eq!(metrics.tile_height, metrics.tile_width / 2.0);
     assert!(
-        (metrics.elevation_step - metrics.tile_width * SVG_BLOCK_HEIGHT / SVG_TILE_WIDTH).abs()
+        (metrics.elevation_step - metrics.tile_width * TEMPLATE_BLOCK_HEIGHT / TEMPLATE_TILE_WIDTH)
+            .abs()
             < 1e-9,
         "one level of elevation keeps the block ratio of the artwork"
     );

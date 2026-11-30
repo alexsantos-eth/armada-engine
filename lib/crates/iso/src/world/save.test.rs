@@ -264,6 +264,7 @@ fn rejects_a_non_object_entity_state() {
 }
 
 /// A column is written as one block and comes back whole: the save stores what a column is
+/// (elevation, surface, walkable) and the stack under it is derived, not stored.
 #[test]
 fn a_column_survives_a_round_trip_through_one_saved_block() {
     for (elevation, surface, walkable) in [
@@ -286,6 +287,7 @@ fn a_column_survives_a_round_trip_through_one_saved_block() {
 }
 
 /// Saves written before the format stopped storing the whole stack still load, and still
+/// give back the same column.
 #[test]
 fn a_save_carrying_the_whole_stack_still_loads() {
     let old = SavedColumn {

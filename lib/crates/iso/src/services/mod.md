@@ -20,7 +20,7 @@ Esta sección cubre las funciones y constantes internas de producción. Describe
 
 #### Funciones internas
 
-- [`play`](audio.rs#L86) — Reproduce un sonido de una sola vez.
+- [`play`](audio.rs) — Reproduce un sonido de una sola vez.
   - Firma: `fn play(&mut self, event: SoundEvent);`
 
 - `play_with_volume` — Reproduce un sonido de una sola vez escalado a `volume` (0.0..=1.0). La implementación por defecto ignora el volumen y delega en `play`.
@@ -56,7 +56,7 @@ Lo fuerte que suena el mundo desde donde está el jugador. Puro; el cliente junt
 
 #### Funciones internas
 
-- [`poll`](input.rs#L22) — Sondea el estado actual de la entrada. Se llama una vez por fotograma.
+- [`poll`](input.rs) — Sondea el estado actual de la entrada. Se llama una vez por fotograma.
   - Firma: `fn poll(&mut self) -> NormalizedInput;`
   - `NormalizedInput` lleva `walk`, `jump_pressed`, `jump_held`, `run` `jetpack_pressed` y `gather_held` (la tecla de recolectar mantenida: el trabajo sobre lo que está al alcance avanza mientras se mantiene). `jetpack_pressed` es la pulsación de la tecla que se pone el jetpack, no un mantenido: el cliente alterna el equipo con ella, y volar es mantener la tecla de salto.
 
@@ -64,5 +64,5 @@ Lo fuerte que suena el mundo desde donde está el jugador. Puro; el cliente junt
 
 #### Funciones internas
 
-- [`push`](ui.rs#L23) — Envía un evento a la capa de UI.
+- [`push`](ui.rs) — Envía un evento a la capa de UI.
   - Firma: `fn push(&mut self, event: UiEvent);`

@@ -33,7 +33,7 @@ fn test_frames() -> TerrainFrames {
         x: -0.5,
         y: 0.0,
         width: 1.0,
-        height: iso::assets::SVG_BLOCK_HEIGHT / iso::assets::SVG_TILE_WIDTH,
+        height: iso::assets::TEMPLATE_BLOCK_HEIGHT / iso::assets::TEMPLATE_TILE_WIDTH,
     };
     let mut frames = [Some((frame, block)); MATERIAL_SLOTS];
     frames[crate::terrain::terrain_view::slot(TerrainMaterial::Path)] =
@@ -73,6 +73,7 @@ fn level_ground_draws_only_its_surface() {
 }
 
 /// The corner case: both columns in front are level, and only the one across the corner is
+/// lower, so the diagonal has to count towards the exposed floor as well.
 #[test]
 fn a_lower_column_across_the_corner_opens_the_stack() {
     assert_eq!(exposed_floor(3, [Some(3), Some(3), Some(1)]), 1);

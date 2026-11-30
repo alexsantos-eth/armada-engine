@@ -15,30 +15,30 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 
 #### Funciones y métodos
 
-- [`new`](clock.rs#L22) — Construye una instancia nueva con los valores iniciales indicados por los parámetros.
+- [`new`](clock.rs) — Construye una instancia nueva con los valores iniciales indicados por los parámetros.
   - Firma: `pub fn new(tick: u64) -> Self {`
 
-- [`advance`](clock.rs#L27) — Avanza atómicamente; el desbordamiento deja el reloj sin cambios.
+- [`advance`](clock.rs) — Avanza atómicamente; el desbordamiento deja el reloj sin cambios.
   - Firma: `pub fn advance(&mut self, ticks: u64) -> Result<u64, ClockOverflow> {`
 
-- [`clock_time`](clock.rs#L43) — Hora del día (`ClockTime`) correspondiente a `tick`.
+- [`clock_time`](clock.rs) — Hora del día (`ClockTime`) correspondiente a `tick`.
   - Firma: `pub fn clock_time(tick: u64) -> ClockTime {`
 
-- [`format_clock_time`](clock.rs#L53) — Formatea `time` como `HH:MM` (24 h).
+- [`format_clock_time`](clock.rs) — Formatea `time` como `HH:MM` (24 h).
   - Firma: `pub fn format_clock_time(time: ClockTime) -> String {`
 
 #### Constantes
 
-- [`TICKS_PER_SECOND`](clock.rs#L3) — Define la frecuencia base del reloj lógico en ticks por segundo.
+- [`TICKS_PER_SECOND`](clock.rs) — Define la frecuencia base del reloj lógico en ticks por segundo.
   - Declaración: `pub const TICKS_PER_SECOND: u64 = 20;`
 
-- [`TICKS_PER_DAY`](clock.rs#L4) — Define cuántos ticks lógicos forman un día de juego.
+- [`TICKS_PER_DAY`](clock.rs) — Define cuántos ticks lógicos forman un día de juego.
   - Declaración: `pub const TICKS_PER_DAY: u64 = 20 * 60 * TICKS_PER_SECOND;`
 
-- [`TICKS_PER_HOUR`](clock.rs#L5) — Define cuántos ticks lógicos forman una hora de juego.
+- [`TICKS_PER_HOUR`](clock.rs) — Define cuántos ticks lógicos forman una hora de juego.
   - Declaración: `pub const TICKS_PER_HOUR: u64 = TICKS_PER_DAY / 24;`
 
-- [`WORLD_START_TICK`](clock.rs#L6) — Define el tick lógico desde el que comienza un mundo nuevo.
+- [`WORLD_START_TICK`](clock.rs) — Define el tick lógico desde el que comienza un mundo nuevo.
   - Declaración: `pub const WORLD_START_TICK: u64 = 8 * TICKS_PER_HOUR;`
 
 
@@ -50,5 +50,5 @@ Esta sección cubre las funciones y constantes internas de producción. Describe
 
 #### Funciones internas
 
-- [`default`](clock.rs#L14) — Implementación de `Default`: el reloj arranca en `WORLD_START_TICK`.
+- [`default`](clock.rs) — Implementación de `Default`: el reloj arranca en `WORLD_START_TICK`.
   - Firma: `fn default() -> Self {`

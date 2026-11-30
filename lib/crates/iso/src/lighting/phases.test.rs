@@ -2,6 +2,7 @@ use super::*;
 use crate::time::{TICKS_PER_DAY, TICKS_PER_HOUR, WORLD_START_TICK};
 
 /// Every phase's direction is written out as two constants, so the one thing to check is that
+/// they still describe a direction.
 #[test]
 fn shadow_direction_is_a_unit_vector() {
     for (name, phase) in [

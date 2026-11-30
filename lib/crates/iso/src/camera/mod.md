@@ -15,64 +15,64 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 
 #### Funciones y métodos
 
-- [`new`](focus.rs#L43) — Un foco ya asentado sobre la cara superior sobre la que se alza `at`, para que la sesión no comience con un barrido.
+- [`new`](focus.rs) — Un foco ya asentado sobre la cara superior sobre la que se alza `at`, para que la sesión no comience con un barrido.
   - Firma: `pub fn new(at: &PlayerRenderPosition) -> Self {`
 
-- [`level`](focus.rs#L55) — El nivel que muestra ahora, en bloques por encima de la elevación cero: lo que la última
+- [`level`](focus.rs) — El nivel que muestra ahora, en bloques por encima de la elevación cero.
   - Firma: `pub fn level(&self) -> f64 {`
 
-- [`aim_level`](focus.rs#L60) — El nivel hacia el que se dirige, antes de cualquier persecución: la cara superior bajo el jugador, su altura de pies mientras
+- [`aim_level`](focus.rs) — El nivel hacia el que se dirige, antes de cualquier persecución: la cara superior bajo el jugador.
   - Firma: `pub fn aim_level(&self) -> f64 {`
 
-- [`rising`](focus.rs#L65) — Si aún está ascendiendo hacia una cara superior más alta, para que la cámara tenga adónde ir incluso en un
+- [`rising`](focus.rs) — Si aún está ascendiendo hacia una cara superior más alta.
   - Firma: `pub fn rising(&self) -> bool {`
 
-- [`advance`](focus.rs#L70) — El nivel que mostrar para el jugador en `at`, `elapsed_ms` milisegundos reales después de la última
+- [`advance`](focus.rs) — El nivel que mostrar para el jugador en `at`.
   - Firma: `pub fn advance( &mut self, at: &PlayerRenderPosition, motion: PlayerMotionType, elapsed_ms: f64, smooth_ms: f64, ) -> f64 {`
 
-- [`ground`](focus.rs#L139) — [`Self::advance`] como el punto de suelo en el que la cámara se centra: el
+- [`ground`](focus.rs) — [`Self::advance`] como el punto de suelo en el que la cámara se centra.
   - Firma: `pub fn ground( &mut self, at: &PlayerRenderPosition, motion: PlayerMotionType, elapsed_ms: f64, projection: ProjectionConfig, ) -> GridPoint {`
 
 #### Constantes
 
-- [`CAMERA_RISE_MS_PER_BLOCK`](focus.rs#L8) — Milisegundos reales que tarda la cámara en ascender un bloque hacia una cara superior más alta a la que el jugador no trepó
+- [`CAMERA_RISE_MS_PER_BLOCK`](focus.rs) — Milisegundos reales que tarda la cámara en ascender un bloque hacia una cara superior más alta a la que el jugador no trepó.
   - Declaración: `pub const CAMERA_RISE_MS_PER_BLOCK: f64 = PLAYER_CLIMB_MS;`
 
-- [`CAMERA_LEVEL_SMOOTH_MS`](focus.rs#L11) — Cuánto tarda el nivel que muestra una cámara en asentarse en el nivel al que apunta, en
+- [`CAMERA_LEVEL_SMOOTH_MS`](focus.rs) — Cuánto tarda el nivel que muestra una cámara en asentarse en el nivel al que apunta.
   - Declaración: `pub const CAMERA_LEVEL_SMOOTH_MS: f64 = 65.0;`
 
 ### `geometry.rs`
 
 #### Funciones y métodos
 
-- [`screen_to_ground`](geometry.rs#L67) — Proyecta `point` de pantalla al plano del suelo a través de la cámara.
+- [`screen_to_ground`](geometry.rs) — Proyecta `point` de pantalla al plano del suelo a través de la cámara.
   - Firma: `pub fn screen_to_ground( camera: Camera, viewport: ScreenSize, point: ScreenPoint, projection: ProjectionConfig, ) -> GridPoint {`
 
-- [`camera_transform`](geometry.rs#L83) — Transformación mundo→pantalla completa (proyección × cámara) para `viewport`.
+- [`camera_transform`](geometry.rs) — Transformación mundo→pantalla completa (proyección × cámara) para `viewport`.
   - Firma: `pub fn camera_transform( camera: Camera, viewport: ScreenSize, projection: ProjectionConfig, ) -> CameraTransform {`
 
-- [`ground_point_below`](geometry.rs#L103) — Punto de suelo mostrado a la misma altura de pantalla que un punto elevado por encima de la elevación cero.
+- [`ground_point_below`](geometry.rs) — Punto de suelo mostrado a la misma altura de pantalla que un punto elevado por encima de la elevación cero.
   - Firma: `pub fn ground_point_below( point: GridPoint, elevation: f64, projection: ProjectionConfig, ) -> GridPoint {`
 
-- [`follow_camera`](geometry.rs#L119) — Sigue a `target` con la semivida `CAMERA_FOLLOW_HALF_LIFE_MS` (`elapsed_ms`), sin snaps.
+- [`follow_camera`](geometry.rs) — Sigue a `target` con la semivida `CAMERA_FOLLOW_HALF_LIFE_MS` (`elapsed_ms`), sin snaps.
   - Firma: `pub fn follow_camera( camera: Camera, target: GridPoint, elapsed_ms: f64, limits: CameraLimits, half_life_ms: f64, ) -> Camera {`
 
 #### Constantes
 
-- [`CAMERA_FOLLOW_HALF_LIFE_MS`](geometry.rs#L7) — Define la semivida, en milisegundos, usada al suavizar el seguimiento de la cámara.
+- [`CAMERA_FOLLOW_HALF_LIFE_MS`](geometry.rs) — Define la semivida, en milisegundos, usada al suavizar el seguimiento de la cámara.
   - Declaración: `pub const CAMERA_FOLLOW_HALF_LIFE_MS: f64 = 90.0;`
 
 ### `visibility.rs`
 
 #### Funciones y métodos
 
-- [`cull_rect`](visibility.rs#L18) — Rectángulo útil de dibujo: el viewport ampliado `margin` (fracción) por cada lado.
+- [`cull_rect`](visibility.rs) — Rectángulo útil de dibujo: el viewport ampliado `margin` (fracción) por cada lado.
   - Firma: `pub fn cull_rect(viewport: ScreenSize, margin: f64) -> ScreenRect {`
 
-- [`needs_cull`](visibility.rs#L29) — Si hay que recomputar el recorte: primer encuadre, cambio de zoom o cámara desplazada más allá del margen.
+- [`needs_cull`](visibility.rs) — Si hay que recomputar el recorte: primer encuadre, cambio de zoom o cámara desplazada más allá del margen.
   - Firma: `pub fn needs_cull( previous: Option<Camera>, camera: Camera, viewport: ScreenSize, projection: ProjectionConfig, margin: f64, ) -> bool {`
 
-- [`visible_chunks`](visibility.rs#L61) — Chunks que intersectan la vista, incluidos terreno/entidades elevados y agua baja.
+- [`visible_chunks`](visibility.rs) — Chunks que intersectan la vista, incluidos terreno/entidades elevados y agua baja.
   - Firma: `pub fn visible_chunks( camera: Camera, viewport: ScreenSize, projection: ProjectionConfig, margin: f64, ) -> Vec<ChunkCoord> {`
 
 #### Constantes
@@ -86,33 +86,33 @@ Esta sección cubre las funciones y constantes internas de producción. Describe
 
 #### Constantes internas
 
-- [`LEVEL_SNAP`](focus.rs#L14) — Bloques por debajo de los cuales el nivel que muestra la cámara se asienta en el nivel al que apunta, una vez que apenas
+- [`LEVEL_SNAP`](focus.rs) — Bloques por debajo de los cuales el nivel que muestra la cámara se asienta en el nivel al que apunta.
   - Declaración: `const LEVEL_SNAP: f64 = 0.002;`
 
-- [`LEVEL_SNAP_SPEED`](focus.rs#L17) — Bloques por segundo por debajo de los cuales el muelle cuenta como detenido, para el asentamiento anterior.
+- [`LEVEL_SNAP_SPEED`](focus.rs) — Bloques por segundo por debajo de los cuales el muelle cuenta como detenido, para el asentamiento anterior.
   - Declaración: `const LEVEL_SNAP_SPEED: f64 = 0.05;`
 
 ### `geometry.rs`
 
 #### Funciones internas
 
-- [`clamp_camera`](geometry.rs#L45) — Recorta `camera` a los límites (posición y zoom).
+- [`clamp_camera`](geometry.rs) — Recorta `camera` a los límites (posición y zoom).
   - Firma: `fn clamp_camera(camera: Camera, limits: CameraLimits) -> Camera {`
 
-- [`offset_on_ground`](geometry.rs#L53) — Desplaza un punto del suelo a partir de un delta de pantalla bajo `camera`.
+- [`offset_on_ground`](geometry.rs) — Desplaza un punto del suelo a partir de un delta de pantalla bajo `camera`.
   - Firma: `fn offset_on_ground(camera: Camera, delta: ScreenPoint, projection: ProjectionConfig) -> GridPoint {`
 
 #### Constantes internas
 
-- [`FOLLOW_SNAP_DISTANCE`](geometry.rs#L8) — Distancia de imán para enganchar la cámara al objetivo durante el seguimiento.
+- [`FOLLOW_SNAP_DISTANCE`](geometry.rs) — Distancia de imán para enganchar la cámara al objetivo durante el seguimiento.
   - Declaración: `const FOLLOW_SNAP_DISTANCE: f64 = 1e-3;`
 
 ### `visibility.rs`
 
 #### Constantes internas
 
-- [`CHUNK_VIEW_RISE`](visibility.rs#L7) — Ascenso de la ventana visible de chunks respecto al foco de cámara.
+- [`CHUNK_VIEW_RISE`](visibility.rs) — Ascenso de la ventana visible de chunks respecto al foco de cámara.
   - Declaración: `const CHUNK_VIEW_RISE: f64 = 10.0;`
 
-- [`CHUNK_VIEW_DROP`](visibility.rs#L8) — Descenso de la ventana visible de chunks respecto al foco de cámara.
+- [`CHUNK_VIEW_DROP`](visibility.rs) — Descenso de la ventana visible de chunks respecto al foco de cámara.
   - Declaración: `const CHUNK_VIEW_DROP: f64 = 4.0;`

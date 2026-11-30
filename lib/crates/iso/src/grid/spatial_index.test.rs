@@ -60,6 +60,7 @@ fn move_and_remove_update_order_and_occupancy() {
 }
 
 /// Items are found by hashing and then confirming by equality, so two items that hash alike must
+/// still be told apart.
 #[test]
 fn distinguishes_items_whose_hashes_collide() {
     #[derive(Clone, PartialEq, Eq, Debug)]
@@ -89,6 +90,7 @@ fn distinguishes_items_whose_hashes_collide() {
 }
 
 /// Removed slots are reclaimed once they outnumber the live items, and the survivors keep their
+/// order, their footprints and their occupancy across that rebuild.
 #[test]
 fn reclaims_removed_slots_without_disturbing_the_survivors() {
     let mut index = SpatialIndex::new();

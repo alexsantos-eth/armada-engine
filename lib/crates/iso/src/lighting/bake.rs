@@ -9,6 +9,7 @@ use std::rc::Rc;
 pub const SHADOW_MAP_PIXELS_PER_TILE: u32 = 36;
 
 /// Tiles a chunk's map reaches past the chunk on every side, so the blur of a shadow crossing a
+/// chunk edge does not fade at the edge of the map.
 pub const SHADOW_MAP_MARGIN: i32 = 1;
 
 /// Radius of the box blur the bake finishes with, in texels: the penumbra.
@@ -39,6 +40,12 @@ impl MapArea {
     }
 
     /// The texel square of column `(x, y)` within an area drawn at `pixels_per_tile`, as
+    /// `(x, y)` of its corner counted from the area's own corner. `None` outside the area.
+    ///
+    /// The map owns one such square per column and so does the client's shadow atlas, which
+    /// holds a chunk's map in a slot of a texture. Both read it from here, because a client
+    /// computing the same arithmetic itself is a second source of truth for where a column's
+    /// shadow lives, and the two drifting apart moves every shadow by a texel.
     pub fn square_of(&self, x: i32, y: i32, pixels_per_tile: u32) -> Option<(u32, u32)> {
         if x < self.min_x || x > self.max_x || y < self.min_y || y > self.max_y {
             return None;
@@ -55,6 +62,10 @@ impl MapArea {
 }
 
 /// The rectangle a sprite's artwork covers, in screen pixels relative to the ground point it
+/// stands on: `x` right and `y` down, so a drawing standing on the ground has a negative `top`.
+///
+/// It is [`crate::assets::InkBox`] scaled by the tile width, which is exactly what
+/// [`crate::assets::ink_layout`] draws the sprite into.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct SpriteExtent {
     pub left: f64,
@@ -124,6 +135,7 @@ impl ShadowMap {
     }
 
     /// Clears every texel, keeping the buffer: a chunk rebakes when a neighbour appears, and the
+    /// map is the largest allocation the shadows make.
     pub fn clear(&mut self) {
         self.alpha.fill(0);
     }
@@ -143,6 +155,7 @@ impl ShadowMap {
     }
 
     /// The texel square of one column, as `(x, y)` of its corner in texels. `None` outside the
+    /// area.
     pub fn square_of(&self, x: i32, y: i32) -> Option<(u32, u32)> {
         self.area.square_of(x, y, self.pixels_per_tile)
     }
@@ -172,6 +185,7 @@ pub struct Silhouette<'a> {
 
 impl Silhouette<'_> {
     /// Coverage in `[0, 1]` at `(u, v)`, both in `[0, 1]` over the artwork, `(0, 0)` being its
+    /// top left corner. Zero outside it.
     pub fn at(&self, u: f64, v: f64) -> f64 {
         if !(0.0..=1.0).contains(&u) || !(0.0..=1.0).contains(&v) {
             return 0.0;
@@ -183,6 +197,7 @@ impl Silhouette<'_> {
     }
 
     /// Coverage at a place already in plane texels, which is how the bake walks it: the place
+    /// moves by a fixed step per texel of map, so it is carried rather than worked out again.
     pub fn at_texel(&self, x: f64, y: f64) -> f64 {
         let (x, y) = (x.floor(), y.floor());
         if x < 0.0 || y < 0.0 {
@@ -379,6 +394,7 @@ impl GroundBake {
 }
 
 /// The steps `0..=steps` of a walk starting at `from` and moving by `step` that stay in
+/// `[low, high]`, or `None` when none of them do.
 fn within(from: f64, step: f64, low: f64, high: f64, steps: u32) -> Option<(u32, u32)> {
     if step == 0.0 {
         return (from >= low && from <= high).then_some((0, steps));
@@ -438,6 +454,7 @@ fn horizon_rows(
 }
 
 /// Lays the ground's own shadow over `rows` rows of columns, starting at the row `from` of the
+/// map's area. Gives how many rows it did.
 fn lay_terrain_rows(
     map: &mut ShadowMap,
     lattice: &[Horizon],
@@ -571,6 +588,7 @@ fn clear_columns_without_ground(map: &mut ShadowMap, levels: &LevelCache) {
 }
 
 /// The receiving level of every column of the area, read once: a caster walks the texels of its
+/// own shadow and asks for the same columns again and again.
 struct LevelCache {
     area: MapArea,
     levels: Vec<Option<f64>>,

@@ -15,24 +15,24 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 
 #### Funciones y métodos
 
-- [`new`](stepper.rs#L38) — Construye una instancia nueva con los valores iniciales indicados por los parámetros.
+- [`new`](stepper.rs) — Construye una instancia nueva con los valores iniciales indicados por los parámetros.
   - Firma: `pub fn new(options: StepperOptions) -> Result<Self, InvalidStepperOptions> {`
 
-- [`consume_frame`](stepper.rs#L57) — Acumula `elapsed_ms` y devuelve cuántos ticks debe ejecutar ahora el bucle.
+- [`consume_frame`](stepper.rs) — Acumula `elapsed_ms` y devuelve cuántos ticks debe ejecutar ahora el bucle.
   - Firma: `pub fn consume_frame(&mut self, elapsed_ms: f64) -> u64 {`
 
-- [`interpolation_alpha`](stepper.rs#L74) — Fracción (`0..1`) del avance dentro del tick actual, para interpolar en el render.
+- [`interpolation_alpha`](stepper.rs) — Fracción (`0..1`) del avance dentro del tick actual, para interpolar en el render.
   - Firma: `pub fn interpolation_alpha(&self) -> f64 {`
 
-- [`set_time_scale`](stepper.rs#L78) — Fija la escala temporal (`1.0` = tiempo real); `InvalidStepperOptions` si no es finita o positiva.
+- [`set_time_scale`](stepper.rs) — Fija la escala temporal (`1.0` = tiempo real); `InvalidStepperOptions` si no es finita o positiva.
   - Firma: `pub fn set_time_scale(&mut self, scale: f64) -> Result<(), InvalidStepperOptions> {`
 
 #### Constantes
 
-- [`STEP_MS`](stepper.rs#L5) — Define la duración de un paso fijo de simulación en milisegundos.
+- [`STEP_MS`](stepper.rs) — Define la duración de un paso fijo de simulación en milisegundos.
   - Declaración: `pub const STEP_MS: f64 = 1000.0 / TICKS_PER_SECOND as f64;`
 
-- [`DEFAULT_MAX_FRAME_MS`](stepper.rs#L6) — Define el máximo intervalo de fotograma que el acumulador acepta antes de limitarlo.
+- [`DEFAULT_MAX_FRAME_MS`](stepper.rs) — Define el máximo intervalo de fotograma que el acumulador acepta antes de limitarlo.
   - Declaración: `pub const DEFAULT_MAX_FRAME_MS: f64 = 250.0;`
 
 
@@ -44,8 +44,8 @@ Esta sección cubre las funciones y constantes internas de producción. Describe
 
 #### Funciones internas
 
-- [`default`](stepper.rs#L16) — Implementación de `Default`: el stepper por defecto (`max_frame_ms` de 250, sin escala).
+- [`default`](stepper.rs) — Implementación de `Default`: el stepper por defecto (`max_frame_ms` de 250, sin escala).
   - Firma: `fn default() -> Self {`
 
-- [`default`](stepper.rs#L88) — Implementación de `Default`: el stepper por defecto (`max_frame_ms` de 250, sin escala).
+- [`default`](stepper.rs) — Implementación de `Default`: el stepper por defecto (`max_frame_ms` de 250, sin escala).
   - Firma: `fn default() -> Self {`

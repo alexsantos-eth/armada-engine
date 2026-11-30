@@ -12,6 +12,7 @@ pub struct PhaseLight {
 
 impl PhaseLight {
     /// The opacity its shadows are drawn at, which is all the two numbers are ever used for
+    /// together.
     pub fn opacity(&self) -> f64 {
         self.shadow.alpha * self.shadow_strength
     }

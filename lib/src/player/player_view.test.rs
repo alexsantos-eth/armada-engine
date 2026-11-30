@@ -26,6 +26,7 @@ fn moment() -> PlayerMoment {
 }
 
 /// Walking east: one step of the stride is one pose further through the cycle, and column zero
+/// is the standing pose, so a walk pose is never zero.
 #[test]
 fn advances_the_walk_cycle_with_the_distance_covered() {
     let mut animation = PlayerAnimation::default();
@@ -253,6 +254,7 @@ fn names_the_facing_it_turned_to() {
 }
 
 /// The jump sheet's columns are found by name, so a sheet drawn in another order still shows
+/// the right phase; one that names nothing keeps the declared order.
 #[test]
 fn reads_the_jump_columns_by_name() {
     let named: Vec<String> = ["apex", "takeoff", "landing", "rise", "fall"]
@@ -278,6 +280,8 @@ fn reads_the_jump_columns_by_name() {
 }
 
 /// Turning goes through the facings between, one every `TURN_MS_PER_FACING`, which is what the
+/// sixteen rows are for: the controls only point in eight directions, so a turn that jumped
+/// straight to its target would never show an intermediate row.
 #[test]
 fn turns_through_the_facings_between() {
     let mut animation = PlayerAnimation::default();

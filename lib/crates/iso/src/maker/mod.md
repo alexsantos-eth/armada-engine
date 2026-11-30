@@ -24,105 +24,105 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 
 #### Tipos y constantes
 
-- [`MakerTool`](brush.rs#L8) — La herramienta de un trazo: `Raise`, `Lower`, `Surface`, `Tint`, `Top`, `Place`, `Erase`.
+- [`MakerTool`](brush.rs) — La herramienta de un trazo: `Raise`, `Lower`, `Surface`, `Tint`, `Top`, `Place`, `Erase`.
   - Declaración: `pub enum MakerTool { Raise, Lower, Surface, Tint, Top, Place, Erase }`
-- [`MAKER_TOOLS`](brush.rs#L26) — Las herramientas en el orden en que el panel las lista.
+- [`MAKER_TOOLS`](brush.rs) — Las herramientas en el orden en que el panel las lista.
   - Firma: `pub const MAKER_TOOLS: [MakerTool; 7]`
-- [`MAKER_SURFACES`](brush.rs#L37) — Los materiales que puede pintar un trazo, en el orden del panel.
+- [`MAKER_SURFACES`](brush.rs) — Los materiales que puede pintar un trazo, en el orden del panel.
   - Firma: `pub const MAKER_SURFACES: [TerrainMaterial; 6]`
-- [`MakerBrush`](brush.rs#L48) — La herramienta en la mano y sus elecciones: material, zona de tinte, variante de hierba e índice de blueprint.
+- [`MakerBrush`](brush.rs) — La herramienta en la mano y sus elecciones: material, zona de tinte, variante de hierba e índice de blueprint.
   - Declaración: `pub struct MakerBrush { pub tool: MakerTool, pub surface: TerrainMaterial, pub tint: usize, pub top: Option<usize>, pub blueprint: usize }`
 
 #### Funciones y métodos
 
-- [`turn`](brush.rs#L75) — Mueve el blueprint en la mano a su hermano del otro eje; indica si el catálogo tenía uno.
+- [`turn`](brush.rs) — Mueve el blueprint en la mano a su hermano del otro eje; indica si el catálogo tenía uno.
   - Firma: `pub fn turn(&mut self, catalog: &EntityCatalog) -> bool {`
-- [`turned_blueprint`](brush.rs#L97) — El nombre con su segmento de eje cambiado (`mead_hall_x` → `mead_hall_y`); `None` si no lleva eje.
+- [`turned_blueprint`](brush.rs) — El nombre con su segmento de eje cambiado (`mead_hall_x` → `mead_hall_y`); `None` si no lleva eje.
   - Firma: `pub fn turned_blueprint(id: &str) -> Option<String> {`
 
 ### `dressing.rs`
 
 #### Tipos
 
-- [`Dressing`](dressing.rs#L29) — Las excepciones de vestido por casilla: zona de color y variante de hierba elegidas a mano.
+- [`Dressing`](dressing.rs) — Las excepciones de vestido por casilla: zona de color y variante de hierba elegidas a mano.
   - Declaración: `pub struct Dressing { cells: CellMap<CellDressing> }`
 
 #### Funciones y métodos
 
-- [`is_empty`](dressing.rs#L22) — Si no se ha sobrescrito nada, de modo que todo lo decide el ruido.
+- [`is_empty`](dressing.rs) — Si no se ha sobrescrito nada, de modo que todo lo decide el ruido.
   - Firma: `pub fn is_empty(&self) -> bool {`
-- [`tint`](dressing.rs#L59) — La zona de color elegida para la casilla, o `None` si sigue mandando el ruido.
+- [`tint`](dressing.rs) — La zona de color elegida para la casilla, o `None` si sigue mandando el ruido.
   - Firma: `pub fn tint(&self, cell: WorldCoord) -> Option<usize> {`
-- [`set_tint`](dressing.rs#L64) — Elige la zona de color de la casilla; `None` la devuelve al ruido.
+- [`set_tint`](dressing.rs) — Elige la zona de color de la casilla; `None` la devuelve al ruido.
   - Firma: `pub fn set_tint(&mut self, cell: WorldCoord, zone: Option<usize>) {`
-- [`top`](dressing.rs#L72) — Qué crece en la casilla: `None` lo decide el ruido, `Some(None)` es bloque plano, `Some(Some(top))` la variante elegida.
+- [`top`](dressing.rs) — Qué crece en la casilla: `None` lo decide el ruido, `Some(None)` es bloque plano, `Some(Some(top))` la variante elegida.
   - Firma: `pub fn top(&self, cell: WorldCoord) -> Option<Option<usize>> {`
-- [`set_top`](dressing.rs#L77) — Elige qué crece en la casilla; `None` la devuelve al ruido.
+- [`set_top`](dressing.rs) — Elige qué crece en la casilla; `None` la devuelve al ruido.
   - Firma: `pub fn set_top(&mut self, cell: WorldCoord, top: Option<Option<usize>>) {`
-- [`clear`](dressing.rs#L84) — Borra todas las excepciones de la casilla e indica si tenía alguna.
+- [`clear`](dressing.rs) — Borra todas las excepciones de la casilla e indica si tenía alguna.
   - Firma: `pub fn clear(&mut self, cell: WorldCoord) -> bool {`
 
 ### `edit.rs`
 
 #### Tipos y constantes
 
-- [`MAKER_MIN_ELEVATION`](edit.rs#L15) — Nivel más bajo al que un trazo puede hundir una columna (−3).
+- [`MAKER_MIN_ELEVATION`](edit.rs) — Nivel más bajo al que un trazo puede hundir una columna (−3).
   - Firma: `pub const MAKER_MIN_ELEVATION: i32 = -3;`
-- [`MAKER_MAX_ELEVATION`](edit.rs#L17) — Nivel más alto al que un trazo puede subir una columna (8).
+- [`MAKER_MAX_ELEVATION`](edit.rs) — Nivel más alto al que un trazo puede subir una columna (8).
   - Firma: `pub const MAKER_MAX_ELEVATION: i32 = 8;`
-- [`MakerStroke`](edit.rs#L21) — Qué cambió un trazo: `Nothing`, `Terrain`, `Dressing` o `Entities`.
+- [`MakerStroke`](edit.rs) — Qué cambió un trazo: `Nothing`, `Terrain`, `Dressing` o `Entities`.
   - Declaración: `pub enum MakerStroke { Nothing, Terrain, Dressing, Entities }`
 
 #### Funciones y métodos
 
-- [`apply_brush`](edit.rs#L43) — Aplica el pincel a una casilla y responde qué cambió; una casilla sin columna no cambia nada.
+- [`apply_brush`](edit.rs) — Aplica el pincel a una casilla y responde qué cambió; una casilla sin columna no cambia nada.
   - Firma: `pub fn apply_brush( manager: &mut ChunkManager, dressing: &mut Dressing, brush: &MakerBrush, at: WorldCoord, ) -> MakerStroke {`
 
 ### `history.rs`
 
 #### Tipos
 
-- [`ChunkSnapshot`](history.rs#L11) — Todo lo que guarda un chunk editado: columnas, entidades y vestido.
+- [`ChunkSnapshot`](history.rs) — Todo lo que guarda un chunk editado: columnas, entidades y vestido.
   - Declaración: `pub struct ChunkSnapshot { columns: Vec<TerrainColumn>, entities: Vec<Entity>, dressing: Dressing }`
-- [`History`](history.rs#L47) — Los pasos dados, el más nuevo al final, hasta un límite.
+- [`History`](history.rs) — Los pasos dados, el más nuevo al final, hasta un límite.
   - Declaración: `pub struct History { steps: Vec<ChunkSnapshot>, limit: usize }`
 
 #### Funciones y métodos
 
-- [`snapshot`](history.rs#L18) — Lee el estado de un chunk, o `None` si el mundo nunca lo cargó.
+- [`snapshot`](history.rs) — Lee el estado de un chunk, o `None` si el mundo nunca lo cargó.
   - Firma: `pub fn snapshot( manager: &ChunkManager, dressing: &Dressing, coord: ChunkCoord, ) -> Option<ChunkSnapshot> {`
-- [`restore`](history.rs#L31) — Vuelve a escribir un paso sobre el chunk e indica si el mundo seguía teniéndolo.
+- [`restore`](history.rs) — Vuelve a escribir un paso sobre el chunk e indica si el mundo seguía teniéndolo.
   - Firma: `pub fn restore( manager: &mut ChunkManager, dressing: &mut Dressing, coord: ChunkCoord, step: ChunkSnapshot, ) -> bool {`
-- [`new`](history.rs#L54) — Un historial que conserva como máximo `limit` pasos.
+- [`new`](history.rs) — Un historial que conserva como máximo `limit` pasos.
   - Firma: `pub fn new(limit: usize) -> Self {`
-- [`record`](history.rs#L62) — Guarda un paso y olvida el más antiguo al llegar al límite.
+- [`record`](history.rs) — Guarda un paso y olvida el más antiguo al llegar al límite.
   - Firma: `pub fn record(&mut self, step: ChunkSnapshot) {`
-- [`undo`](history.rs#L73) — Saca el paso más nuevo, o `None` si no queda nada que deshacer.
+- [`undo`](history.rs) — Saca el paso más nuevo, o `None` si no queda nada que deshacer.
   - Firma: `pub fn undo(&mut self) -> Option<ChunkSnapshot> {`
-- [`len`](history.rs#L78) — Cuántos pasos se pueden deshacer todavía.
+- [`len`](history.rs) — Cuántos pasos se pueden deshacer todavía.
   - Firma: `pub fn len(&self) -> usize {`
-- [`is_empty`](history.rs#L83) — Si no queda nada que deshacer.
+- [`is_empty`](history.rs) — Si no queda nada que deshacer.
   - Firma: `pub fn is_empty(&self) -> bool {`
 
 ### `picking.rs`
 
 #### Funciones y métodos
 
-- [`pick_column`](picking.rs#L14) — La columna bajo un punto de pantalla: busca del nivel más alto al más bajo, porque las cimas altas tapan el suelo que tienen detrás.
+- [`pick_column`](picking.rs) — La columna bajo un punto de pantalla: busca del nivel más alto al más bajo, porque las cimas altas tapan el suelo que tienen detrás.
   - Firma: `pub fn pick_column( point: ScreenPoint, projection: ProjectionConfig, levels: RangeInclusive<i32>, at: impl Fn(WorldCoord) -> Option<i32>, ) -> Option<WorldCoord> {`
 
 ### `browse.rs`
 
 La búsqueda en el catálogo para el selector de entidades del editor: unas 150 entradas se encuentran por nombre o por categoría, y los pares de ejes (`mead_hall_x` / `mead_hall_y`) salen una sola vez.
 
-- [`ENTITY_CATEGORIES`](browse.rs#L25) — Las seis categorías del selector (Casas, Árboles, Playa, Campo, Páramo, Animados), cada una con las carpetas de arte que agrupa.
-- [`category_of`](browse.rs#L52) — La categoría de un blueprint, por la carpeta de su sprite.
+- [`ENTITY_CATEGORIES`](browse.rs) — Las seis categorías del selector (Casas, Árboles, Playa, Campo, Páramo, Animados), cada una con las carpetas de arte que agrupa.
+- [`category_of`](browse.rs) — La categoría de un blueprint, por la carpeta de su sprite.
   - Firma: `pub fn category_of(blueprint: &EntityBlueprint) -> usize {`
-- [`display_name`](browse.rs#L68) — Un id escrito para leerse: `hut_moss` → `Hut moss`.
+- [`display_name`](browse.rs) — Un id escrito para leerse: `hut_moss` → `Hut moss`.
   - Firma: `pub fn display_name(id: &str) -> String {`
-- [`listed_index`](browse.rs#L92) — La entrada de la lista que representa un blueprint: el primer eje de su par, para que la elección en mano se ilumine girada o no.
+- [`listed_index`](browse.rs) — La entrada de la lista que representa un blueprint: el primer eje de su par, para que la elección en mano se ilumine girada o no.
   - Firma: `pub fn listed_index(catalog: &EntityCatalog, index: usize) -> usize {`
-- [`browse_entities`](browse.rs#L108) — Los blueprints que lista el selector para una búsqueda y una categoría: cada palabra (separada por espacios o `_`) debe estar en el id o en la etiqueta de la categoría, sin distinguir mayúsculas.
+- [`browse_entities`](browse.rs) — Los blueprints que lista el selector para una búsqueda y una categoría: cada palabra (separada por espacios o `_`) debe estar en el id o en la etiqueta de la categoría, sin distinguir mayúsculas.
   - Firma: `pub fn browse_entities( catalog: &EntityCatalog, query: &str, category: Option<usize>, ) -> Vec<usize> {`
 
 ## Detalles de implementación
@@ -131,12 +131,12 @@ La búsqueda en el catálogo para el selector de entidades del editor: unas 150 
 
 #### Tipos internos
 
-- [`CellDressing`](dressing.rs#L13) — Con qué se vistió una casilla a mano: su zona de color y lo que crece; una entrada vacía se borra del mapa.
+- [`CellDressing`](dressing.rs) — Con qué se vistió una casilla a mano: su zona de color y lo que crece; una entrada vacía se borra del mapa.
   - Declaración: `struct CellDressing { tint: Option<usize>, top: Option<Option<usize>> }`
 
 ### `edit.rs`
 
 #### Funciones internas
 
-- [`surface_at`](edit.rs#L34) — La superficie que admite una columna en un nivel: agua por debajo de la orilla, arena cuando se pide agua en seco, el material pedido en el resto.
+- [`surface_at`](edit.rs) — La superficie que admite una columna en un nivel: agua por debajo de la orilla, arena cuando se pide agua en seco, el material pedido en el resto.
   - Firma: `fn surface_at(elevation: i32, asked: TerrainMaterial) -> TerrainMaterial {`

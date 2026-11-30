@@ -14,6 +14,7 @@ fn metrics() -> BoxMetrics {
 }
 
 /// Shadows straight up the screen, one tile of ground per tile of height: the easiest sun to
+/// reason about on paper.
 fn behind_the_camera() -> ShadowProjection {
     let half = std::f64::consts::FRAC_1_SQRT_2;
     ShadowProjection {
@@ -641,6 +642,7 @@ fn noisy_map(area: MapArea, per_tile: u32) -> ShadowMap {
 }
 
 /// The mean of `line` over `at ± span`, cut at `cut`: the plainest reading of the blur, one
+/// texel at a time, for the fast paths to be measured against.
 fn mean_cut_at(
     line: &[u8],
     at: usize,

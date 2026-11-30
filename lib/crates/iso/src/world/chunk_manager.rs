@@ -38,6 +38,8 @@ impl Default for ChunkRadii {
 
 impl ChunkRadii {
     /// Clamps the radii so they still grow outwards, whatever a caller asked for: a keep radius
+    /// below the prefetch radius would unload a chunk the streamer is still asking for, and the
+    /// two would fight every frame.
     pub fn normalized(self) -> Self {
         let load = self.load.max(1);
         let prefetch = self.prefetch.max(load);
@@ -50,6 +52,7 @@ impl ChunkRadii {
 }
 
 /// Manages which chunks are discovered, visible and unloaded, plus the entities living on
+/// discovered chunks.
 pub struct ChunkManager {
     world: TerrainWorld,
     catalog: EntityCatalog,
@@ -60,6 +63,7 @@ pub struct ChunkManager {
     jobs: Vec<PlacementJob>,
     radii: ChunkRadii,
     /// Cached, distance-sorted stream targets. They only change when the camera crosses a chunk
+    /// boundary, not on every rendered frame.
     wanted_loaded: Vec<ChunkCoord>,
     wanted_prefetch: Vec<ChunkCoord>,
     /// The biomes of the world, when the content shipped them; `None` grows biome-agnostic chunks.
@@ -132,6 +136,7 @@ impl ChunkManager {
     }
 
     /// Sets the focus chunks (typically around the camera/player). The streamer keeps chunks
+    /// around them loaded and visible, within the per-frame budgets.
     pub fn set_focus(&mut self, focus: Vec<ChunkCoord>) {
         if self.focus == focus {
             return;
@@ -297,6 +302,7 @@ impl ChunkManager {
     }
 
     /// Terrain column at an absolute world coordinate, or `None` when its chunk was never
+    /// discovered.
     pub fn column_at(&self, x: i32, y: i32) -> Option<crate::terrain::TerrainColumn> {
         let coord = crate::grid::to_chunk_coord(crate::grid::WorldCoord { x, y });
         let chunk = self.world.chunk(coord)?;
@@ -478,6 +484,9 @@ impl ChunkManager {
     }
 
     /// The one chunk [`Self::unload_candidates`] would hand back first, without building the
+    /// list. A client calls this every frame, and the list costs two allocations and a sort.
+    ///
+    /// Ties break on coordinates, so the choice does not depend on hash order.
     pub fn next_unload_candidate(&self) -> Option<ChunkCoord> {
         self.world
             .discovered_chunks_unordered()
@@ -566,6 +575,7 @@ impl ChunkManager {
 }
 
 /// The per-instance state a save has to carry: everything `Entity::restore` cannot rebuild from
+/// the blueprint. An entity with no state of its own saves as an empty object.
 fn saved_entity_state(entity: &Entity) -> serde_json::Value {
     let mut state = match entity.metadata().clone() {
         serde_json::Value::Object(map) => map,

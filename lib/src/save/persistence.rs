@@ -200,6 +200,7 @@ pub fn save_archive(archive: &ChunkArchive, seed: u64, parts: SavedSystems<'_>) 
 }
 
 /// Syncs discovered chunks from a `ChunkManager` into a `ChunkArchive`, replacing any
+/// previously stored copy of the same chunk.
 pub fn sync_manager_to_archive(manager: &mut ChunkManager, archive: &mut ChunkArchive) {
     for saved in manager.save_all() {
         archive.put(saved);
