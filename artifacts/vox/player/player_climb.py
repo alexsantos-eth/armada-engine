@@ -1,17 +1,13 @@
-# player_climb.py — climb sheet of the player (monkey.py's monkey), in 8 facings.
-# One row per facing, in the walk sheet's order (east, north-east, north, north-west, west,
-# south-west, south, south-east); FRAMES columns of one climb onto a block one higher, from
-# reaching up to standing on top. The engine raises the feet (the climb's height in the
-# simulation), so every pose keeps its feet where the walk sheet's are: the figure grabs the edge
-# of the block with both hands, hooked over it, and hangs from them, feet down; pulls itself up
+# player_climb.py — the poses of the climb sheet: FRAMES columns of one climb onto a block one
+# higher, from reaching up to standing on top. The engine raises the feet (the climb's height in
+# the simulation), so every pose keeps its feet where the walk sheet's are: the figure grabs the
+# edge of the block with both hands, hooked over it, and hangs from them, feet down; pulls itself up
 # with its chest to the edge; brings its hands down to the middle of its body, flat on the top, and
 # pushes itself up on them, a knee over the top while the other foot pushes off; and stands up.
 # Hands bend at the wrists and feet at the ankles.
-# Every cell is the walk sheet's window (CELL, GAP), so the engine draws all the sheets with the same
-# cell and the feet never move. Requires shapely (see iso_lib.py).
 import math
 import monkey
-from player_walk import CELL, CELL_STYLE, FACINGS, GAP, TOP, Part, draw_parts, facing_yaw, rot_pitch
+from player_walk import Part, rot_pitch
 
 HIP = monkey.HIP            # pivot of the legs and of the body leaning in (x forward, z up)
 SHOULDER = monkey.SHOULDER  # pivot of the arms
@@ -98,30 +94,3 @@ def pose(index):
     for side, arm, hand in ((-1, arm_l, hand_l), (1, arm_r, hand_r)):
         parts += limb(monkey.arm(side), SHOULDER, arm, WRIST, hand, body)
     return parts
-
-
-def main():
-    x0, y0c, w, h = CELL
-    y0 = y0c + TOP
-    body, every = [], []
-    for r, facing in enumerate(FACINGS):
-        yaw = facing_yaw(r)
-        for c in range(FRAMES):
-            paths, points = draw_parts(pose(c), yaw)
-            every += points
-            tx, ty = c * (w + GAP) - x0, r * (h + GAP) - y0
-            body.append(f'<g id="{facing}-{c}" transform="translate({tx} {ty})" {CELL_STYLE}>\n    ' + "\n    ".join(paths) + "\n  </g>")
-    # every pose must fit the walk sheet's window
-    xs, ys = [p[0] for p in every], [p[1] for p in every]
-    assert min(xs) >= x0 and max(xs) <= x0 + w, (min(xs), max(xs))
-    assert min(ys) >= y0 and max(ys) <= y0 + h, (min(ys), max(ys))
-    sheet_w, sheet_h = FRAMES * (w + GAP) - GAP, len(FACINGS) * (h + GAP) - GAP
-    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{sheet_w}" height="{sheet_h}" '
-           f'viewBox="0 0 {sheet_w} {sheet_h}" data-cell="{x0} {y0c} {w} {h}" data-gap="{GAP}" '
-           f'data-frames="{FRAMES}" data-facings="{" ".join(FACINGS)}">\n  ' + "\n  ".join(body) + "\n</svg>\n")
-    open("climb.svg", "w").write(svg)
-    print(f"ok climb.svg {sheet_w}x{sheet_h}, cell x={x0} y={y0c} w={w} h={h}, gap {GAP}, {FRAMES} columns x {len(FACINGS)} rows")
-
-
-if __name__ == "__main__":
-    main()

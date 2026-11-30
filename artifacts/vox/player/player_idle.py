@@ -1,19 +1,15 @@
-# player_idle.py — idle sheet of the player (monkey.py's monkey, as player_walk.py draws it), in 8 facings:
-# the monkey dancing while it stands still.
-# One row per facing, in the walk sheet's order (east, north-east, north, north-west, west,
-# south-west, south, south-east); FRAMES columns of one cycle, column 0 the walk sheet's standing
-# pose, so the figure starts dancing from where it stopped. Every cell is the walk sheet's window
-# (CELL, GAP), so the engine draws both sheets with the same cell and the feet never move.
-# A cycle is two beats of the engine's dance (PLAYER_DANCE in content/player.ts; the period there is
-# two beats): it starts upright between beats; on the first beat its weight lands on the foot on the
-# right of the screen and on the second on the left one, while the engine leans and dips the whole
-# sprite that way. The free foot taps straight up, the arm on its side lifts out to its side over
-# the head and the tail swings away from the foot it stands on. Nothing moves forward and the head
-# keeps still, so the figure never seems to bow.
-# Requires shapely (see iso_lib.py).
+# player_idle.py — the poses of the idle sheet: the monkey dancing while it stands still.
+#
+# `pose(phase, yaw)` gives FRAMES poses of one cycle, column 0 being the walk sheet's standing pose
+# so the figure starts dancing from where it stopped. A cycle is two beats of the engine's dance
+# (PLAYER_DANCE): it starts upright between beats; on the first beat its weight lands on the foot on
+# the right of the screen and on the second on the left one, while the engine leans and dips the
+# whole sprite that way. The free foot taps straight up, the arm on its side lifts out to its side
+# over the head and the tail swings away from the foot it stands on. Nothing moves forward and the
+# head keeps still, so the figure never seems to bow.
 import math
 import monkey
-from player_walk import CELL, CELL_STYLE, FACINGS, GAP, TOP, Part, draw_parts, facing_yaw
+from player_walk import Part
 
 FRAMES = 8              # poses per cycle of two beats (column 0 standing)
 FOOT_TAP = 24           # units the free foot lifts on a beat
@@ -59,7 +55,7 @@ class IdlePart(Part):
 
 def screen_right(yaw):
     """Which side of the figure (−1 or 1, its −y or +y) is on the right of the screen when it faces
-    `yaw`: iso_lib's screen right is x − y. Facing straight across the screen, +y."""
+    `yaw`: screen right is x − y. Facing straight across the screen, +y."""
     across = -math.sin(yaw) - math.cos(yaw)
     return -1 if across < -1e-9 else 1
 
@@ -92,30 +88,3 @@ def pose(phase, yaw):
         joint = (s * SHOULDER_Y, monkey.SHOULDER[1])
         parts += [part(p, shoulder=joint, raise_by=out, lift=ARM_RISE * f) for p in monkey.arm(s)]
     return parts
-
-
-def main():
-    x0, y0c, w, h = CELL
-    y0 = y0c + TOP
-    body, every = [], []
-    for r, facing in enumerate(FACINGS):
-        yaw = facing_yaw(r)
-        for c in range(FRAMES):
-            paths, points = draw_parts(pose(c / FRAMES, yaw), yaw)
-            every += points
-            tx, ty = c * (w + GAP) - x0, r * (h + GAP) - y0
-            body.append(f'<g id="{facing}-{c}" transform="translate({tx} {ty})" {CELL_STYLE}>\n    ' + "\n    ".join(paths) + "\n  </g>")
-    # every pose must fit the walk sheet's window
-    xs, ys = [p[0] for p in every], [p[1] for p in every]
-    assert min(xs) >= x0 and max(xs) <= x0 + w, (min(xs), max(xs))
-    assert min(ys) >= y0 and max(ys) <= y0 + h, (min(ys), max(ys))
-    sheet_w, sheet_h = FRAMES * (w + GAP) - GAP, len(FACINGS) * (h + GAP) - GAP
-    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{sheet_w}" height="{sheet_h}" '
-           f'viewBox="0 0 {sheet_w} {sheet_h}" data-cell="{x0} {y0c} {w} {h}" data-gap="{GAP}" '
-           f'data-frames="{FRAMES}" data-facings="{" ".join(FACINGS)}">\n  ' + "\n  ".join(body) + "\n</svg>\n")
-    open("idle.svg", "w").write(svg)
-    print(f"ok idle.svg {sheet_w}x{sheet_h}, cell x={x0} y={y0c} w={w} h={h}, gap {GAP}, {FRAMES} columns x {len(FACINGS)} rows")
-
-
-if __name__ == "__main__":
-    main()

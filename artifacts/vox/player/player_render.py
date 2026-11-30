@@ -5,9 +5,8 @@
 # player_swim.py, player_gather.py) already poses those boxes for each cell. This takes the very same poses and
 # draws them as one smooth clay toy: the boxes are blended into each other where they meet, lit
 # by one warm sun from the upper right with soft occlusion in the creases, and given a tuft of
-# hair on the head. The look was approved by Alex on 2026-11-15 from an AI repaint of one pose;
-# drawing it here instead keeps every frame the same character in exactly the pose the sheet
-# asks for, at no cost per frame.
+# hair on the head. Drawing it keeps every frame the same character in exactly the pose the sheet
+# asks for.
 #
 # The JSON sidecars beside the sheets are the source of the grid geometry (`cell`, `frames`,
 # `facings`, `poses`) and of the poses; this writes one PNG per sheet, a plain grid of cells
@@ -16,7 +15,7 @@
 #   python3 player_render.py [sheet ...]      -> lib/assets/player-16/<sheet>.png
 #   python3 player_render.py --cell idle 11 0 out.png      one cell, for looking at
 #
-# Requires numpy and Pillow, and shapely only because the pose modules import it.
+# Requires numpy and Pillow.
 import math
 import json
 import os
@@ -35,11 +34,11 @@ import player_flip
 import player_swim
 import player_gather
 import player_chop
-from iso_lib import CX, CY
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SHEETS = os.path.join(HERE, "..", "..", "..", "lib", "assets", "player-16")
 CANVAS_TOP = -341
+CX, CY = 512, 256       # the ground centre of the anchor cell on the template canvas
 OUT_SCALE = 0.5         # pixels per canvas unit in the PNG: 1.6 times what the atlas stores
 SUPER = 2               # rays per pixel side, averaged down: the edge's anti-aliasing
 
@@ -88,7 +87,8 @@ def poses_of(name, frames):
 
     return {"walk": walk, "idle": idle, "jump": by_index(player_jump), "climb": by_index(player_climb),
             "flip": by_index(player_flip), "swim": by_index(player_swim),
-            "gather": by_index(player_gather), "chop": by_index(player_chop)}[name]
+            "gather": by_index(player_gather), "chop": by_index(player_chop),
+            "jetpack": lambda r, c: (player_walk.pose(0.0, False), player_walk.facing_yaw(r))}[name]
 
 
 def boxes(parts, yaw):
