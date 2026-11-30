@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # vox_tools.py — the player's tools (items.json "tools"), assembled from rounded voxel boxes.
 #
-#   python3 vox_tools.py            → lib/assets/tool/<id>/block.vox for every tool
+#   python3 vox_tools.py            → lib/assets/item/<id>/hand.vox for every tool
 #
 # One model per tool, in the TOOL frame the in-hand renderer (../player/player_rig.py) holds it
 # in: the handle runs up the z axis from its butt at z = 0, the head sits on top and its working
@@ -162,11 +162,11 @@ def icons():
 
 
 def main(names):
-    """The tools' own models (`lib/assets/tool/<id>/block.vox`, in the hand's frame). Their icons are rendered by
+    """The tools' own models (`lib/assets/item/<id>/hand.vox`, in the hand's frame). Their icons are rendered by
     `vox_icons.py --render`."""
     for name in names or TOOLS:
-        os.makedirs(asset_tree.folder("tool/" + name), exist_ok=True)
-        write(asset_tree.model("tool/" + name), TOOLS[name](), bounds=tile_volume((1, 1, 1)))
+        os.makedirs(asset_tree.folder("item/" + name), exist_ok=True)
+        write(os.path.join(asset_tree.folder("item/" + name), "hand.vox"), TOOLS[name](), bounds=tile_volume((1, 1, 1)))
 
 
 if __name__ == "__main__":

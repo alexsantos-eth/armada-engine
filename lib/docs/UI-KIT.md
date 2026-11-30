@@ -14,7 +14,7 @@ con sacudida y números con contorno que vuelan en arco hasta su slot.
 | [`web/ui/armada-ui.js`](../web/ui/armada-ui.js) | `window.ArmadaUI`: construye componentes y lanza las animaciones (catálogo y exportación). Script plano, sin build. |
 | [`content/ui/items/<id>.png`](../content/ui/items/) | Iconos de los ítems: el sprite que el juego usa para el montón en el suelo, recortado y centrado en 128 px. |
 | [`web/ui/index.html`](../web/ui/index.html) | Catálogo vivo: la muestra interactiva del HUD y cada componente con sus clases. Se publica en `/ui/`. |
-| [`scripts/build-ui-icons.py`](../scripts/build-ui-icons.py) | Recorta los iconos desnudos de `lib/assets/icon/<id>/bare.png` y les dibuja el contorno de tinta, igual para ítems y herramientas (necesita Pillow y numpy). |
+| [`scripts/build-ui-icons.py`](../scripts/build-ui-icons.py) | Recorta los iconos desnudos de `lib/assets/item/<id>/bare.png` y les dibuja el contorno de tinta, igual para ítems y herramientas (necesita Pillow y numpy). |
 
 `build-web.sh` copia `web/ui/` tal cual a `dist/ui/` para servir el catálogo (sus iconos salen de `content/ui/items/`, la única copia, que el catálogo lee como `../content/ui/items/`); no hay paso de
 compilación. La página del juego (`web/index.html`) no carga el kit. El CSS es la única fuente del
@@ -121,7 +121,7 @@ PR muestran el HUD tal como se juega. `ClaySkin::load` devuelve `None` (con un a
 **Regenerar tras cambiar el CSS o los iconos:**
 
 ```bash
-python3 scripts/build-ui-icons.py     # si cambiaron los iconos de lib/assets/icon/ o el contorno
+python3 scripts/build-ui-icons.py     # si cambiaron los iconos de lib/assets/item/ o el contorno
 node scripts/export-ui.cjs            # necesita Playwright con Chromium
 ```
 

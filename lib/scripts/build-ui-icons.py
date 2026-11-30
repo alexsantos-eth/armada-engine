@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Builds the square icons of the items and the tools the UI kit shows, with their ink outline.
 
-The sources are the BARE clay renders of lib/assets/icon/<id>/bare.png (artifacts/vox/clay/vox_icons.py:
+The sources are the BARE clay renders of lib/assets/item/<id>/bare.png (artifacts/vox/clay/vox_icons.py:
 an item is the voxel piece the game drops for it, a tool its leaned model; each one drawn small in
 the middle of a 1024 x 853 canvas). This script crops the icon, fits it to a transparent square and
 draws the ink line around it, the same way for every icon, so an item and a tool always carry the
@@ -33,7 +33,7 @@ SUPER = 2  # the line is drawn at SUPER x SIZE and shrunk, to keep its edge smoo
 MARGIN = round(OUTLINE + WOBBLE) + 3  # transparent border kept clear for the line
 
 lib = Path(__file__).resolve().parent.parent
-source = lib / "assets" / "icon"
+source = lib / "assets" / "item"
 target = lib / "content" / "ui" / "items"
 
 

@@ -70,7 +70,7 @@ el dominio o el cliente, sigue además `armada-engine-dev`; esta skill manda en 
    y abre `/ui/`; captura con Playwright (Chromium está preinstalado) si no hay navegador.
 
 Un icono de ítem o herramienta nuevo se renderiza desnudo con `artifacts/vox/clay/vox_icons.py
---render <id>` (`lib/assets/icon/<id>/bare.png`: la pieza voxel que cae por el ítem, o el modelo de la
+--render <id>` (`lib/assets/item/<id>/bare.png`: la pieza voxel que cae por el ítem, o el modelo de la
 herramienta) y `python3 scripts/build-ui-icons.py` (Pillow, numpy) lo recorta y le dibuja el mismo
 contorno de tinta que a todos, a `content/ui/items/<id>.png`; el contorno vive solo en ese script. Los de herramienta son símbolos SVG
 del kit (`ArmadaUI.toolIcon`).

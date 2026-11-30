@@ -18,7 +18,7 @@ Todas las entidades (naturaleza, piedras rúnicas, casas y edificios) están mig
 artifacts/vox/clay/vox_prefabs.py   las piezas del kit            → artifacts/vox/prefabs/*.vox
 artifacts/vox/clay/vox_models.py    naturaleza armada             → lib/assets/<tipo>/<nombre>/block.vox
 artifacts/vox/clay/vox_buildings.py piedras, casas y edificios    → lib/assets/<tipo>/<nombre>/block.vox
-artifacts/vox/clay/vox_icons.py     iconos desnudos de ítems y herramientas → lib/assets/icon/<id>/bare.png
+artifacts/vox/clay/vox_icons.py     iconos desnudos de ítems y herramientas → lib/assets/item/<id>/bare.png
 artifacts/vox/clay/vox_stairs.py    las cuatro gradas (terreno)   → lib/assets/stairs/block_*/
 artifacts/vox/clay/vox_render.py    Blender: modelo → sprite PNG  → lib/assets/<dir>/<asset>/sprite.png
 artifacts/vox/clay/vox_shadow.py    volúmenes de sombra de los .vox → lib/content/volumes/shadow-volumes.bin
@@ -492,7 +492,7 @@ Lo que cae al derribar algo son las **piezas voxel** de la entidad marcadas `col
 `vox_parts_pack.py`). El icono de un ítem (HUD, tienda) es esa misma pieza, ampliada para llenar la
 casilla; el de una herramienta, su modelo inclinado de `vox_tools.py`.
 `python3 artifacts/vox/clay/vox_icons.py --render [<id> …]` los deja **desnudos** en
-`lib/assets/icon/<id>/bare.png` (`FACE` elige otra pieza si la primera de `pieces` no es buena cara).
+`lib/assets/item/<id>/bare.png` (`FACE` elige otra pieza si la primera de `pieces` no es buena cara).
 El contorno de tinta no se hornea: `lib/scripts/build-ui-icons.py` lo dibuja igual para todos al
 recortar a `content/ui/items/`, y luego `node lib/scripts/export-ui.cjs` (ver `lib/docs/ASSET-PIPELINE.md`).
 

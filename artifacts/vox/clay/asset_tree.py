@@ -7,10 +7,10 @@
 #   data.json    id, name (what the maker shows) and tiles   block.vox    the model it is rendered from
 #   parts.json   the pieces it is assembled from (what blows apart when gathered)
 #   top.vox      terrain only: the top face on its own, laid over the side render
-#   bare.png     icons only (lib/assets/icon/<id>/): the bare render the UI icon is inked from
+#   bare.png     icons only (lib/assets/item/<id>/): the bare render the UI icon is inked from
 #
-# Folders without a sprite.png are not sprites: lib/assets/icon/<id>/ (the items' and tools' icon
-# models), lib/assets/tool/<id>/ (the tools' own models) and lib/assets/<npc>/states/ (the crab's
+# Folders without a sprite.png are not sprites: lib/assets/item/<id>/ (an item's or tool's icon:
+# block.vox, bare.png, data.json, and hand.vox for a tool's own model) and lib/assets/<npc>/states/ (the crab's
 # and the rabbit's poses, one .vox each).
 #
 # The game still finds the sprite by `/assets/<category>/<name>.png` (the folder's own name and the
@@ -68,6 +68,8 @@ def display_name(category, stem):
         return "Piece " + stem[2:]
     if stem.startswith("i_"):
         return "Item piece " + stem[2:]
+    if category == "item":
+        return stem.replace("_", " ").capitalize()
     tokens = stem.replace("-", "_").split("_")
     if tokens[0] == "block":
         tokens = tokens[1:]
@@ -77,20 +79,24 @@ def display_name(category, stem):
     return words[:1].upper() + words[1:]
 
 
-def write_data(asset, tiles=None):
+def write_data(asset, tiles=None, name=None, **extra):
     """`data.json` of an asset: its id (the one the manifest gives it), its name and its footprint
-    `tiles` ("2x1x2"; without it the footprint the file already has, or one tile). Anything else the
-    file already says is kept."""
+    `tiles` ("2x1x2"; without it the footprint the file already has, or one tile; `False` for what
+    has no footprint, an item's icon). `name` replaces the name made from the path, `extra` adds
+    keys (where an item's icon comes from). Anything else the file already says is kept."""
     path = data(asset)
     document = {}
     if os.path.exists(path):
         with open(path, encoding="utf-8") as file:
             document = json.load(file)
     category, _, stem = key(asset).partition("/")
-    document.update(id=f"{category}_{stem}", name=document.get("name") or display_name(category, stem),
-                    tiles=document.get("tiles", "1x1x1") if tiles is None
-                    else tiles if isinstance(tiles, str) else "x".join(str(n) for n in tiles))
-    ordered = {k: document[k] for k in ("id", "name", "tiles")}
+    document.update(id=f"{category}_{stem}", name=name or document.get("name") or display_name(category, stem), **extra)
+    order = ["id", "name"]
+    if tiles is not False:
+        document["tiles"] = (document.get("tiles", "1x1x1") if tiles is None
+                             else tiles if isinstance(tiles, str) else "x".join(str(n) for n in tiles))
+        order.append("tiles")
+    ordered = {k: document[k] for k in order}
     ordered.update({k: v for k, v in document.items() if k not in ordered})
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8") as file:

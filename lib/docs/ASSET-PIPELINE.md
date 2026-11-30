@@ -37,8 +37,7 @@ sin luz), `normal.png` (su mapa de normales), `data.json` (`id`, `name` —lo qu
 archivo; los generadores lo usan. Las hojas de animación (jugador, conejo,
 cangrejo, gallinas) no son carpetas de sprite: solo su rejilla `<hoja>.json` junto al tipo. El terreno
 guarda además `top.vox` (la cara de arriba) junto a su `block.vox`; los iconos viven en
-`lib/assets/icon/<id>/` (`block.vox` y el render `bare.png`), los modelos de las herramientas en
-`lib/assets/tool/<id>/block.vox` y los cuadros del conejo y el cangrejo en `lib/assets/<npc>/states/`.
+`lib/assets/item/<id>/` (`block.vox`, el modelo del icono; `bare.png`, su render desnudo; `data.json`, con la pieza de la que sale; y `hand.vox`, el modelo de la herramienta en la mano) y los cuadros del conejo y el cangrejo en `lib/assets/<npc>/states/`.
 Fuera de `lib/assets` solo quedan los prefabs (`artifacts/vox/prefabs/`). Las carpetas sin `sprite.png`
 no son sprites: `rasterize.py` las ignora.
 
@@ -111,7 +110,7 @@ añadir una entidad recolectable hay que regenerar todo; el test
 las tres casas y los edificios, los de dos casillas en sus dos orientaciones) con las piezas de
 piedra y de construcción: muros y tejados sobre el mismo módulo de 28.
 
-`artifacts/vox/clay/vox_icons.py` renderiza los iconos **desnudos** de cada ítem y herramienta a `lib/assets/icon/<id>/bare.png`: el icono de un ítem es la pieza voxel que el juego suelta por él (la primera pieza `collect` de su `pieces` en `items.json`, ampliada hasta llenar la casilla; `FACE` fija otra si hace falta) y el de una herramienta su modelo inclinado (`vox_tools.py`). El **contorno de tinta** (`#1a120d`, el `--ac-ink` del kit) no se hornea en esos renders: `lib/scripts/build-ui-icons.py` lo dibuja al recortar, igual para todos (ítems y herramientas), con ancho y ondulación como constantes (`OUTLINE`, `WOBBLE`), así que cambiar la línea nunca obliga a volver a renderizar. Tras cambiar un icono o el contorno: `python3 lib/scripts/build-ui-icons.py` y `node lib/scripts/export-ui.cjs`.
+`artifacts/vox/clay/vox_icons.py` renderiza los iconos **desnudos** de cada ítem y herramienta a `lib/assets/item/<id>/bare.png`: el icono de un ítem es la pieza voxel que el juego suelta por él (la primera pieza `collect` de su `pieces` en `items.json`, ampliada hasta llenar la casilla; `FACE` fija otra si hace falta) y el de una herramienta su modelo inclinado (`vox_tools.py`). El **contorno de tinta** (`#1a120d`, el `--ac-ink` del kit) no se hornea en esos renders: `lib/scripts/build-ui-icons.py` lo dibuja al recortar, igual para todos (ítems y herramientas), con ancho y ondulación como constantes (`OUTLINE`, `WOBBLE`), así que cambiar la línea nunca obliga a volver a renderizar. Tras cambiar un icono o el contorno: `python3 lib/scripts/build-ui-icons.py` y `node lib/scripts/export-ui.cjs`.
 
 `artifacts/vox/clay/terrain_clay.py` genera todo el terreno de suelo: hierba
 (`grass/block.png` y `block_2..4.png`), tierra (`ground/block.png`, `block_2..3.png`), arena

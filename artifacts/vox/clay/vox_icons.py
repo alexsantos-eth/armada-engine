@@ -2,8 +2,8 @@
 # vox_icons.py — renders the bare icons of the items and the tools with Blender, in the clay
 # finish of the entities themselves.
 #
-#   python3 vox_icons.py                 → lib/assets/icon/<id>/block.vox for every item and tool
-#   python3 vox_icons.py --render        → …and each one rendered onto lib/assets/icon/<id>/bare.png
+#   python3 vox_icons.py                 → lib/assets/item/<id>/block.vox for every item and tool
+#   python3 vox_icons.py --render        → …and each one rendered onto lib/assets/item/<id>/bare.png
 #   python3 vox_icons.py --render wood   only those
 #
 # An item's icon is the voxel piece the game drops for it (the first `collect` piece of its
@@ -41,21 +41,27 @@ def mean_color(boxes):
     return tuple(v / weight for v in total)
 
 
-def item_boxes(item, shapes):
-    """The enlarged boxes of the piece that stands for `item`, centred on the origin."""
+def item_piece(item, shapes):
+    """(sprite, boxes) of the piece that stands for `item`: the colour variant of its face piece
+    nearest to the item's own colour."""
     want = tuple(int(item["color"][2 * i:2 * i + 2], 16) for i in range(3))
     best = None
     for name in [FACE[item["id"]]] if item["id"] in FACE else item["pieces"]:
-        for boxes in shapes.get(name, []):
+        for sprite, boxes in shapes.get(name, {}).items():
             mean = mean_color(boxes)
             distance = sum((a - b) ** 2 for a, b in zip(mean, want))
             if best is None or distance < best[0]:
-                best = (distance, boxes)
+                best = (distance, sprite, boxes)
         if best is not None:
             break       # the first piece that exists is the item's face
     if best is None:
         raise SystemExit(f"{item['id']}: none of its pieces is a collectable piece of an entity")
-    boxes = best[1]
+    return best[1], best[2]
+
+
+def item_boxes(item, shapes):
+    """The enlarged boxes of the piece that stands for `item`, centred on the origin."""
+    boxes = item_piece(item, shapes)[1]
     reach = max(max(abs(b["c"][a]) + b["h"][a] for b in boxes) for a in (0, 1))
     height = max(b["c"][2] + b["h"][2] for b in boxes)
     f = min(REACH / reach, HEIGHT / height)
@@ -76,7 +82,7 @@ def collectable_shapes():
             if p.get("collect") and p["sprite"] in every:
                 named.setdefault(p["piece"], {})[p["sprite"]] = every[p["sprite"]]
     assert collect
-    return {name: list(by_sprite.values()) for name, by_sprite in named.items()}
+    return named
 
 
 def models():
@@ -89,16 +95,29 @@ def models():
     return out
 
 
+def tool_icons_names():
+    return {key[len("tool_"):] for key in tool_icons()}
+
+
 def main(args):
     rendering = "--render" in args
     built = models()
     names = [a for a in args if not a.startswith("--")] or list(built)
+    with open(os.path.join(CONTENT, "items.json")) as source:
+        listed = {item["id"]: item for item in json.load(source)["items"]}
+    shapes = collectable_shapes()
     for name in names:
-        os.makedirs(asset_tree.folder("icon/" + name), exist_ok=True)
-        path = asset_tree.model("icon/" + name)
+        asset = "item/" + name
+        os.makedirs(asset_tree.folder(asset), exist_ok=True)
+        path = asset_tree.model(asset)
         write(path, built[name](), bounds=tile_volume((1, 1, 1)))
+        # Where the icon comes from: the voxel piece an item stands for, or the tool's own model.
+        item = listed.get(name)
+        extra = ({"piece": item_piece(item, shapes)[0]} if item and name not in tool_icons_names()
+                 else {"tool": True})
+        asset_tree.write_data(asset, False, name=(item or {}).get("name"), **extra)
         if rendering:
-            render(path, os.path.join(asset_tree.folder("icon/" + name), "bare.png"))
+            render(path, os.path.join(asset_tree.folder(asset), "bare.png"))
 
 
 if __name__ == "__main__":
