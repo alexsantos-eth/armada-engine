@@ -213,7 +213,8 @@ como un tirón, y de eso se encargan las dos piezas que `adapter.js` añade al b
 - **Siempre 'fresh' (`FLUSH`, nativo).** Si la variable de entorno `FLUSH` está puesta (cualquier
   valor), el juego nunca carga ni guarda partida: arranque siempre en modo 'fresh', sin importar la
   ruta —lo que se asienta en `save::flush_requested` y en el `keeps_save` del arranque de
-  `game::state`.
+  `game::state`. Cada ejecución con `FLUSH` toma una semilla nueva del reloj (`save::clock_seed`), no la
+  del mundo por defecto.
 
 ## Preparar despliegue
 

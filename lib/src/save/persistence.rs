@@ -147,6 +147,26 @@ pub(crate) fn asks_for_fresh<'a>(mut arguments: impl Iterator<Item = &'a String>
     arguments.any(|argument| argument == FRESH_FLAG)
 }
 
+/// The seed a world of `nanos` since the epoch, started by process `process`, boots with.
+pub(crate) fn seed_from_clock(nanos: u64, process: u32) -> u64 {
+    iso::world::fresh_seed(nanos ^ u64::from(process))
+}
+
+/// A new seed drawn from the clock: each run of a `FLUSH` or `--fresh` game gets its own world.
+#[cfg(not(target_arch = "wasm32"))]
+pub fn clock_seed() -> u64 {
+    let nanos = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |elapsed| elapsed.as_nanos() as u64);
+    seed_from_clock(nanos, std::process::id())
+}
+
+/// A new seed drawn from the clock (the browser has no process id; the page's seed is the clock).
+#[cfg(target_arch = "wasm32")]
+pub fn clock_seed() -> u64 {
+    seed_from_clock((macroquad::miniquad::date::now() * 1e9) as u64, 0)
+}
+
 /// A freshly drawn seed when this run starts a fresh world, wiping the save it would otherwise
 /// reopen.
 pub fn take_fresh_seed() -> Option<u64> {
@@ -157,12 +177,7 @@ pub fn take_fresh_seed() -> Option<u64> {
             return None;
         }
         let _ = std::fs::remove_file(crate::app::save_path());
-        let nanos = std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .map_or(0, |elapsed| elapsed.as_nanos() as u64);
-        Some(iso::world::fresh_seed(
-            nanos ^ u64::from(std::process::id()),
-        ))
+        Some(clock_seed())
     }
     #[cfg(target_arch = "wasm32")]
     {

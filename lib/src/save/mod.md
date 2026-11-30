@@ -21,6 +21,8 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
   - Firma: `pub fn boot_seed( scene: Option<u64>, fresh: Option<u64>, saved: Option<u64>, default: u64, ) -> u64 {`
 - [`take_fresh_seed`](persistence.rs) — Una semilla nueva cuando esta ejecución arranca un mundo fresco: en web lee y borra la nota `saves/iso_fresh_seed` que deja `adapter.js`; en nativo, con `--fresh`, borra el archivo de partida y la tira del reloj (la mezcla `iso::world::fresh_seed`).
   - Firma: `pub fn take_fresh_seed() -> Option<u64> {`
+- [`clock_seed`](persistence.rs) — Una semilla nueva sacada del reloj; la usa una ejecución con `FLUSH` para arrancar un mundo distinto cada vez en vez del por defecto.
+  - Firma: `pub fn clock_seed() -> u64 {`
 - [`flush_requested`](persistence.rs) — Si la variable de entorno `FLUSH` está puesta (cualquier valor), la ejecución arranca en modo "fresh": el cliente no carga ni escribe partida, sin importar la ruta (ver `game::state`, que usa `flush_requested` para decidir `keeps_save`).
   - Firma: `pub fn flush_requested() -> bool {`
 - [`save_archive`](persistence.rs) — Escribe la partida de un mundo de `seed`, con lo que lleva el jugador y los montones del suelo, en disco o, en WASM, en `localStorage`.

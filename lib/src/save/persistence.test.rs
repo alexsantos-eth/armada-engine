@@ -140,3 +140,9 @@ fn a_run_with_the_flush_variable_set_is_a_run_that_never_saves() {
     unsafe { std::env::remove_var(FLUSH_VAR) };
     assert!(!flush_requested());
 }
+
+#[test]
+fn a_seed_from_the_clock_changes_with_the_time_and_the_process() {
+    assert_ne!(seed_from_clock(1, 7), seed_from_clock(2, 7));
+    assert_ne!(seed_from_clock(1, 7), seed_from_clock(1, 8));
+}

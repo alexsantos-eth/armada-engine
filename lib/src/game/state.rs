@@ -385,8 +385,12 @@ impl Game {
                 );
             }
         }
-        let keeps_save = route.keeps_the_save() && !crate::save::flush_requested();
-        let (fresh, save) = if keeps_save {
+        let flushed = crate::save::flush_requested();
+        let keeps_save = route.keeps_the_save() && !flushed;
+        let (fresh, save) = if route.keeps_the_save() && flushed {
+            // `FLUSH` asks for a world that is never saved, not for the default one.
+            (Some(crate::save::clock_seed()), None)
+        } else if keeps_save {
             let fresh = take_fresh_seed();
             let save = if fresh.is_some() {
                 None
