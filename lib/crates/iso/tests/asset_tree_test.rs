@@ -92,7 +92,7 @@ fn the_manifest_names_every_sprite_folder_by_its_path_without_the_folder_file() 
 #[test]
 fn every_still_sprite_of_the_entity_catalog_is_a_folder() {
     let folders = sprite_folders();
-    let entities = json(&assets().join("../content/json/entities.json"));
+    let entities = json(&assets().join("../data/entities.json"));
     for entity in entities["entities"].as_array().expect("entities") {
         let sprite = entity["asset"]["sprite"].as_str().expect("a sprite");
         if sprite.ends_with(".json") {
@@ -136,15 +136,15 @@ fn vox_files(dir: &Path, found: &mut Vec<PathBuf>) {
 }
 
 #[test]
-fn the_only_models_left_outside_the_asset_tree_are_the_prefabs() {
+fn no_model_is_left_outside_the_asset_tree() {
     let artifacts = assets().join("../../artifacts/vox");
     let mut found = Vec::new();
     vox_files(&artifacts, &mut found);
-    let strays: Vec<_> = found
-        .iter()
-        .filter(|path| !path.components().any(|part| part.as_os_str() == "prefabs"))
-        .collect();
-    assert!(strays.is_empty(), "models outside lib/assets: {strays:?}");
+    assert!(found.is_empty(), "models outside lib/assets: {found:?}");
+    assert!(
+        assets().join("prefabs").is_dir(),
+        "the kit pieces live in lib/assets/prefabs"
+    );
 }
 
 #[test]
@@ -197,4 +197,25 @@ fn every_sheet_has_its_grid_beside_it_and_the_other_way_round() {
         }
     }
     assert!(sheets >= 24, "the sheets are beside their grids: {sheets}");
+}
+
+#[test]
+fn every_loose_piece_carries_its_normal_map() {
+    // A piece with no normal map is drawn as it was baked, so its light would not follow the sun.
+    let mut pieces = 0;
+    for entry in fs::read_dir(assets().join("debris")).unwrap().flatten() {
+        let folder = entry.path();
+        for file in ["sprite.png", "normal.png"] {
+            assert!(
+                folder.join(file).exists(),
+                "{} has no {file}",
+                folder.display()
+            );
+        }
+        pieces += 1;
+    }
+    assert!(
+        pieces >= 250,
+        "the loose pieces are in lib/assets/debris: {pieces}"
+    );
 }

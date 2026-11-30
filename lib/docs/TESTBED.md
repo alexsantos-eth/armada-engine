@@ -77,7 +77,7 @@ rechazaría también lo rechaza una escena.
 { "erase":   { "at": [x, y] } }
 ```
 
-`blueprint` es el `id` tal como aparece en `content/json/entities.json`. `turned: true` coge el
+`blueprint` es el `id` tal como aparece en `data/entities.json`. `turned: true` coge el
 hermano del otro eje (`mead_hall_x` → `mead_hall_y`); un blueprint sin eje en el nombre no gira, y
 la escena lo dice.
 

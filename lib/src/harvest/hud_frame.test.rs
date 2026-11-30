@@ -8,8 +8,8 @@ use iso::items::{ItemCatalog, ToolKind};
 
 fn items() -> ItemCatalog {
     let entities: iso::entities::EntityCatalog =
-        serde_json::from_str(include_str!("../../content/json/entities.json")).unwrap();
-    iso::items::parse_items(include_str!("../../content/json/items.json"), &entities).unwrap()
+        serde_json::from_str(include_str!("../../data/entities.json")).unwrap();
+    iso::items::parse_items(include_str!("../../data/items.json"), &entities).unwrap()
 }
 
 fn target(blueprint: &str) -> HarvestTarget {

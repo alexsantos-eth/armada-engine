@@ -80,7 +80,7 @@ del juego), `seed`, `centre`, `window`, `zoom` (por debajo de 1 cabe más mundo)
 
 Ediciones, las siete herramientas del editor con sus mismas reglas: `raise`, `lower`, `surface`
 (`grass|sand|ground|path|stairs|water`), `tint`, `top`, `place` (`blueprint` es el `id` de
-`content/json/entities.json`, con `"turned": true` para el hermano del otro eje) y `erase`.
+`data/entities.json`, con `"turned": true` para el hermano del otro eje) y `erase`.
 
 Pasos: `"settle"`, `"jump"`, `"jetpack"`, `{"wait": {...}}`, `{"walk": {"dir": [x, y], "frames":
 n, "run": bool}}`, `{"teleport": [x, y]}`, `{"phase": "..."}`, `{"edit": {...}}` y

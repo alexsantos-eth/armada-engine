@@ -9,8 +9,20 @@ renderiza a sprite. No llama a ningún modelo de imagen y no cuesta nada. Lo ún
 por esa ruta son dos sprites fijos —el patrón de nubes y el téxel blanco de las sombras— y
 viven en `assets/` como cualquier otro sprite.
 
+## Dónde vive cada cosa
+
+- **`lib/assets/` es la fuente de todo asset**: sprites, normales, modelos `.vox`, `parts.json`, `data.json`,
+  hojas de animación, iconos de ítems, los prefabs y la tipografía (`assets/fonts/`). Se edita aquí (o
+  con los generadores de `artifacts/`) y nunca a mano en `content/`.
+- **`lib/data/` son los catálogos del juego, escritos a mano**: `entities.json`, `biomes.json`, `items.json`,
+  `economy.json`, `settlements.json` y `wfc.json`. El motor los incluye con `include_str!`.
+- **`lib/content/` solo tiene empaquetados y salidas**, todo regenerable y commiteado (Netlify no regenera
+  nada): `images/` (atlas, normales, hojas, `cloud-shadow.png`), `json/` (`assets.manifest.json` y
+  `entity-parts.json`), `volumes/`, `ui/` (`export-ui.cjs`), `sounds/` (`tools/sound-export`) y `fonts/`
+  (copia de `assets/fonts/`). No se edita: se vuelve a generar.
+
 ```
-artifacts/vox/clay/vox_prefabs.py              las piezas del kit            → artifacts/vox/prefabs/*.vox
+artifacts/vox/clay/vox_prefabs.py              las piezas del kit            → lib/assets/prefabs/*.vox
 artifacts/vox/clay/vox_models.py               las entidades armadas         → lib/assets/<tipo>/<nombre>/block.vox
 artifacts/vox/clay/terrain_clay.py             hierba, tierra, arena, caminos → lib/assets/{grass,ground,sand,path}/block*/sprite.png
 artifacts/vox/clay/grass_clay.py               adornos Clay sobre la hierba  → lib/assets/grass/block_*/block.vox
@@ -38,7 +50,7 @@ archivo; los generadores lo usan. Las hojas de animación (jugador, conejo,
 cangrejo, gallinas) no son carpetas de sprite: solo su rejilla `<hoja>.json` junto al tipo. El terreno
 guarda además `top.vox` (la cara de arriba) junto a su `block.vox`; los iconos viven en
 `lib/assets/item/<id>/` (`block.vox`, el modelo del icono; `bare.png`, su render desnudo; `data.json`, con la pieza de la que sale; y `hand.vox`, el modelo de la herramienta en la mano) y los cuadros del conejo y el cangrejo en `lib/assets/<npc>/states/`.
-Fuera de `lib/assets` solo quedan los prefabs (`artifacts/vox/prefabs/`). Las carpetas sin `sprite.png`
+No queda ningún `.vox` fuera de `lib/assets`: las piezas del kit viven en `lib/assets/prefabs/`. Las carpetas sin `sprite.png`
 no son sprites: `rasterize.py` las ignora.
 
 Los sprites sin migrar a voxel (terreno, gradas, caminos, agua, sombra) son fijos por ahora:
@@ -74,7 +86,7 @@ la skill `armada-voxel-assets`; aquí va el resumen operativo.
 
 ### Piezas
 
-`artifacts/vox/clay/vox_prefabs.py` escribe `artifacts/vox/prefabs/*.vox`: bloque de hoja, tronco, rama,
+`artifacts/vox/clay/vox_prefabs.py` escribe `lib/assets/prefabs/*.vox`: bloque de hoja, tronco, rama,
 fruta, flor… Un vóxel son 4 unidades de plantilla (una casilla, 128 vóxeles; un bloque de alto,
 85), las piezas encajan en un módulo de 28 vóxeles y dejan 1 vóxel de aire por lado, y todos los
 archivos llevan la misma paleta (un color por material, plano, sin luz horneada).
@@ -252,6 +264,20 @@ El atlas y `content/` están commiteados: Netlify no regenera nada. Si cambias u
 `.vox`, regenera el atlas, commitea `atlas.png` + manifiesto y recompila (`cargo build`): el
 binario lleva el manifiesto dentro, y con un atlas nuevo y un binario viejo los sprites salen
 recortados.
+
+### Una entidad nueva, de principio a fin
+
+1. Pieza nueva del kit, solo si hace falta: `vox_prefabs.py` (color al final de `PALETTE`), que escribe `lib/assets/prefabs/`.
+2. Modelo: función + entrada en `MODELS` de `vox_models.py` o `vox_buildings.py`
+   (`"nombre": (función, (x, y, bloques), "<tipo>/block_<nombre>.png")`); huellas `NxM` con N>1 llevan dos modelos, uno por eje.
+3. `python3 artifacts/vox/clay/vox_models.py --render <nombre>`: crea `lib/assets/<tipo>/block_<nombre>/` con
+   `block.vox`, `parts.json`, `data.json`, `sprite.png` y `normal.png` (este último entra solo en `atlas-normals.png` con `build-atlas.sh`).
+4. Blueprint en `lib/data/entities.json` (`id`, `asset.sprite`, `shape`, `placement`).
+5. Dónde crece: un bioma de `biomes.json` o un peso en `wfc.json` (obligatorio si ningún bioma la reclama); poblados en `settlements.json`.
+6. Si se recolecta: `harvest` e ítems en `items.json`, luego `vox_parts_pack.py`, `vox_debris.py`, `ink-debris.py` y, para un ítem nuevo, `vox_icons.py --render` + `build-ui-icons.py`.
+7. `vox_shadow.py`, `build-atlas.sh` y recompilar `iso-core`.
+8. Escena en `lib/scenes/` para las capturas del PR, `cargo test --workspace --locked`, contadores a mano
+   (`entities_catalog_test.rs`, `manifest.test.rs`, `wfc_catalog_test.rs`) y subir `version` en `lib/Cargo.toml`.
 
 ## 5. Verificación
 

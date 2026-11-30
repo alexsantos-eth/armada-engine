@@ -1,6 +1,6 @@
 # Items
 
-Este dominio declara lo que el jugador puede cargar (items), las herramientas que recolectan y las reglas que dicen qué entidad del mundo da qué al recolectarla. Es el contenido de `content/json/items.json` (`schemaVersion` 1), validado contra el catálogo de entidades al cargar: un blueprint que el catálogo no tiene, un blueprint en dos reglas, un personaje (`npc`) como objetivo o un item que no está declarado son errores de carga.
+Este dominio declara lo que el jugador puede cargar (items), las herramientas que recolectan y las reglas que dicen qué entidad del mundo da qué al recolectarla. Es el contenido de `data/items.json` (`schemaVersion` 1), validado contra el catálogo de entidades al cargar: un blueprint que el catálogo no tiene, un blueprint en dos reglas, un personaje (`npc`) como objetivo o un item que no está declarado son errores de carga.
 
 Las herramientas siguen la tabla de niveles del GDD (`TOOL_SPEED_TENTHS`: x1, x2, x3.5, x6, x10, x18, x35, x60, x100, x500). Una regla con `tool` pide una herramienta de ese tipo de nivel `tier` o mayor; una regla sin `tool` se recolecta a mano (nivel 0, velocidad x1). La velocidad se expresa en décimas enteras para que la simulación siga siendo determinista sin flotantes.
 

@@ -47,7 +47,7 @@ el dominio o el cliente, sigue además `armada-engine-dev`; esta skill manda en 
   `#ac-wobble`; sombra sólida desplazada; formas irregulares (`--ac-blob*`).
 - **Las animaciones se diseñan en CSS y se portan con las mismas curvas y duraciones** a
   `src/gui/clay/motion.rs` (`POP_MS`, `BUMP_MS`, `FLY_MS`, `CHOP_MS`…), puras y con test.
-- **Fuente**: Fredoka (`content/fonts/Fredoka-Bold.ttf`, `DISPLAY_FONT`) para todo lo que el juego
+- **Fuente**: Fredoka (fuente en `lib/assets/fonts/Fredoka-Bold.ttf`, copiada a `content/fonts/` por `build-atlas.sh`; `DISPLAY_FONT`) para todo lo que el juego
   escribe en el HUD.
 - **Táctil**: con los controles táctiles visibles no hay botón de acción; el joystick flotante
   (`src/touch/`) se dibuja con las piezas `stick_*` (`draw_clay_stick`). Las posiciones táctiles
