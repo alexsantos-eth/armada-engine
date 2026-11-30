@@ -47,8 +47,7 @@ fn a_saved_archive_records_the_world_seed() {
 fn a_saved_archive_records_what_the_player_carries_and_the_heaps_on_the_ground() {
     let entities: iso::entities::EntityCatalog =
         serde_json::from_str(include_str!("../../data/entities.json")).unwrap();
-    let items =
-        iso::items::parse_items(include_str!("../../data/items.json"), &entities).unwrap();
+    let items = iso::items::parse_items(include_str!("../../data/items.json"), &entities).unwrap();
     let mut carried = iso::inventory::Carried::starting(4, &items);
     carried.inventory.add("wood", 3, &items);
     let mut drops = iso::drops::Drops::default();

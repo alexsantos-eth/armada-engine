@@ -8,9 +8,8 @@ fn entities() -> iso::entities::EntityCatalog {
 }
 
 fn wfc(entities: &iso::entities::EntityCatalog) -> iso::entities::wfc::WfcCatalog {
-    let biomes =
-        iso::biomes::parse_biomes(include_str!("../../../data/biomes.json"), entities)
-            .expect("the shipped biomes content validates");
+    let biomes = iso::biomes::parse_biomes(include_str!("../../../data/biomes.json"), entities)
+        .expect("the shipped biomes content validates");
     iso::entities::wfc::parse_wfc(
         include_str!("../../../data/wfc.json"),
         entities,

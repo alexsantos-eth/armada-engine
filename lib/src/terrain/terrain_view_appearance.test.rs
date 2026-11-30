@@ -285,9 +285,8 @@ fn shipped_biomes() -> iso::biomes::WorldBiomes {
     let entities: iso::entities::EntityCatalog =
         serde_json::from_str(include_str!("../../data/entities.json"))
             .expect("the entity catalog is valid JSON");
-    let catalog =
-        iso::biomes::parse_biomes(include_str!("../../data/biomes.json"), &entities)
-            .expect("the biomes content validates");
+    let catalog = iso::biomes::parse_biomes(include_str!("../../data/biomes.json"), &entities)
+        .expect("the biomes content validates");
     iso::biomes::WorldBiomes::new(SEED, &catalog)
 }
 
@@ -364,9 +363,8 @@ fn the_biome_regions_follow_the_world_seed() {
     let entities: iso::entities::EntityCatalog =
         serde_json::from_str(include_str!("../../data/entities.json"))
             .expect("the entity catalog is valid JSON");
-    let catalog =
-        iso::biomes::parse_biomes(include_str!("../../data/biomes.json"), &entities)
-            .expect("the biomes content validates");
+    let catalog = iso::biomes::parse_biomes(include_str!("../../data/biomes.json"), &entities)
+        .expect("the biomes content validates");
     let other = iso::biomes::WorldBiomes::new(SEED + 1, &catalog);
     let same: Vec<_> = [(0, 0), (17, -9), (-300, 250), (1024, 1024)]
         .into_iter()

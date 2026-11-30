@@ -18,9 +18,8 @@ fn catalog() -> EntityCatalog {
 /// A manager built the way the client builds it, with every shipped content layer.
 fn manager(seed: u64) -> ChunkManager {
     let entities = catalog();
-    let biomes =
-        iso::biomes::parse_biomes(include_str!("../../../data/biomes.json"), &entities)
-            .expect("biomes validate");
+    let biomes = iso::biomes::parse_biomes(include_str!("../../../data/biomes.json"), &entities)
+        .expect("biomes validate");
     let wfc = iso::entities::wfc::parse_wfc(
         include_str!("../../../data/wfc.json"),
         &entities,

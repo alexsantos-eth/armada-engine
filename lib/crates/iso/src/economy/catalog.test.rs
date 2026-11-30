@@ -68,11 +68,7 @@ fn the_fixture_parses() {
 fn the_shipped_content_validates() {
     let entities: EntityCatalog =
         serde_json::from_str(include_str!("../../../../data/entities.json")).unwrap();
-    let items = parse_items(
-        include_str!("../../../../data/items.json"),
-        &entities,
-    )
-    .unwrap();
+    let items = parse_items(include_str!("../../../../data/items.json"), &entities).unwrap();
     let economy = parse_economy(
         include_str!("../../../../data/economy.json"),
         &items,

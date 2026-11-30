@@ -25,9 +25,8 @@ fn grass_columns(side: i32) -> Vec<iso::terrain::TerrainColumn> {
 #[test]
 fn shipped_wfc_content_validates_against_entities_and_biomes() {
     let entities = entities();
-    let biomes =
-        iso::biomes::parse_biomes(include_str!("../../../data/biomes.json"), &entities)
-            .expect("the shipped biomes content validates");
+    let biomes = iso::biomes::parse_biomes(include_str!("../../../data/biomes.json"), &entities)
+        .expect("the shipped biomes content validates");
     let wfc = iso::entities::wfc::parse_wfc(
         include_str!("../../../data/wfc.json"),
         &entities,
@@ -54,9 +53,8 @@ fn shipped_wfc_content_validates_against_entities_and_biomes() {
 #[test]
 fn shipped_wfc_content_grows_deterministically_on_a_grass_chunk() {
     let entities = entities();
-    let biomes =
-        iso::biomes::parse_biomes(include_str!("../../../data/biomes.json"), &entities)
-            .expect("the shipped biomes content validates");
+    let biomes = iso::biomes::parse_biomes(include_str!("../../../data/biomes.json"), &entities)
+        .expect("the shipped biomes content validates");
     let wfc = iso::entities::wfc::parse_wfc(
         include_str!("../../../data/wfc.json"),
         &entities,
