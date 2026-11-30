@@ -10,7 +10,7 @@ very same outline and changing the line never means rendering anything again:
     OUTLINE  the line's width, in pixels of a SIZE x SIZE icon (the kit's `--ac-line` is 4)
     WOBBLE   how far it strays from a true offset curve (the kit's `#ac-wobble` filter)
 
-The icons are committed (web/ui/items/<id>.png) so build-web.sh stays free of Python; run this
+The icons are committed (content/ui/items/<id>.png, the one copy: the game loads them from there and the catalogue too) so build-web.sh stays free of Python; run this
 again whenever an icon source or the outline changes, then `node lib/scripts/export-ui.cjs`.
 
 Run from anywhere: python3 lib/scripts/build-ui-icons.py [wood stone_pickaxe …]   (needs Pillow, numpy)
@@ -34,7 +34,7 @@ MARGIN = round(OUTLINE + WOBBLE) + 3  # transparent border kept clear for the li
 
 lib = Path(__file__).resolve().parent.parent
 source = lib / "assets" / "icon"
-target = lib / "web" / "ui" / "items"
+target = lib / "content" / "ui" / "items"
 
 
 def wobble(shape, cell, seed):

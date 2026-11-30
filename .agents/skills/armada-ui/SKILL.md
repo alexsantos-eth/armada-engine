@@ -15,7 +15,7 @@ web/ui/armada-ui.css      tokens --ac-*, componentes .ac-*, animaciones     (dis
 web/ui/armada-ui.js       window.ArmadaUI: construye y anima componentes    (catálogo y export)
 web/ui/index.html         catálogo vivo, servido en /ui/                    (ver y probar)
 web/ui/export.html        un [data-piece] por pieza que el juego dibuja     (qué se exporta)
-web/ui/items/<id>.png     iconos de ítems (scripts/build-ui-icons.py)
+content/ui/items/<id>.png iconos de ítems (scripts/build-ui-icons.py): la única copia
         │  node scripts/export-ui.cjs  (Playwright + Chromium, escala 2)
         ▼
 content/ui/<pieza>.png + ui.json   (commiteados; nunca a mano)
@@ -72,7 +72,7 @@ el dominio o el cliente, sigue además `armada-engine-dev`; esta skill manda en 
 Un icono de ítem o herramienta nuevo se renderiza desnudo con `artifacts/vox/clay/vox_icons.py
 --render <id>` (`lib/assets/icon/<id>/bare.png`: la pieza voxel que cae por el ítem, o el modelo de la
 herramienta) y `python3 scripts/build-ui-icons.py` (Pillow, numpy) lo recorta y le dibuja el mismo
-contorno de tinta que a todos, a `web/ui/items/<id>.png`; el contorno vive solo en ese script. Los de herramienta son símbolos SVG
+contorno de tinta que a todos, a `content/ui/items/<id>.png`; el contorno vive solo en ese script. Los de herramienta son símbolos SVG
 del kit (`ArmadaUI.toolIcon`).
 
 ### 2. Declarar las piezas que el juego dibuja

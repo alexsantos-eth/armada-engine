@@ -494,7 +494,7 @@ casilla; el de una herramienta, su modelo inclinado de `vox_tools.py`.
 `python3 artifacts/vox/clay/vox_icons.py --render [<id> …]` los deja **desnudos** en
 `lib/assets/icon/<id>/bare.png` (`FACE` elige otra pieza si la primera de `pieces` no es buena cara).
 El contorno de tinta no se hornea: `lib/scripts/build-ui-icons.py` lo dibuja igual para todos al
-recortar a `web/ui/items/`, y luego `node lib/scripts/export-ui.cjs` (ver `lib/docs/ASSET-PIPELINE.md`).
+recortar a `content/ui/items/`, y luego `node lib/scripts/export-ui.cjs` (ver `lib/docs/ASSET-PIPELINE.md`).
 
 ## 8. Antes de entregar
 

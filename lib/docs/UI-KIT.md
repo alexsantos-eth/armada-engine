@@ -12,11 +12,11 @@ con sacudida y números con contorno que vuelan en arco hasta su slot.
 | --- | --- |
 | [`web/ui/armada-ui.css`](../web/ui/armada-ui.css) | Tokens (`--ac-*`), componentes (`.ac-*`), animaciones. |
 | [`web/ui/armada-ui.js`](../web/ui/armada-ui.js) | `window.ArmadaUI`: construye componentes y lanza las animaciones (catálogo y exportación). Script plano, sin build. |
-| [`web/ui/items/<id>.png`](../web/ui/items/) | Iconos de los ítems: el sprite que el juego usa para el montón en el suelo, recortado y centrado en 128 px. |
+| [`content/ui/items/<id>.png`](../content/ui/items/) | Iconos de los ítems: el sprite que el juego usa para el montón en el suelo, recortado y centrado en 128 px. |
 | [`web/ui/index.html`](../web/ui/index.html) | Catálogo vivo: la muestra interactiva del HUD y cada componente con sus clases. Se publica en `/ui/`. |
 | [`scripts/build-ui-icons.py`](../scripts/build-ui-icons.py) | Recorta los iconos desnudos de `lib/assets/icon/<id>/bare.png` y les dibuja el contorno de tinta, igual para ítems y herramientas (necesita Pillow y numpy). |
 
-`build-web.sh` copia `web/ui/` tal cual a `dist/ui/` para servir el catálogo; no hay paso de
+`build-web.sh` copia `web/ui/` tal cual a `dist/ui/` para servir el catálogo (sus iconos salen de `content/ui/items/`, la única copia, que el catálogo lee como `../content/ui/items/`); no hay paso de
 compilación. La página del juego (`web/index.html`) no carga el kit. El CSS es la única fuente del
 aspecto: nada se redibuja a mano en Rust, todo sale de las piezas exportadas.
 
@@ -38,7 +38,7 @@ dibujar en el cliente, con cómo comprobarlo) está en la skill `armada-ui`
 - **Tipografía**: Fredoka (`--ac-display`) para cifras, botones, títulos y globos; Nunito Black
   (`--ac-body`) para texto corrido. Los números sobre fondo cambiante llevan contorno
   (`.ac-outlined`, `--ac-number-stroke`).
-- **Iconos**: los de ítems son los PNG de `web/ui/items/` (`ArmadaUI.icon(id)`), con
+- **Iconos**: los de ítems son los PNG de `content/ui/items/` (`ArmadaUI.icon(id)`), con
   `drop-shadow` de tinta (`--ac-icon-shadow`). Los de herramienta (hacha, pico, red, mano) son
   símbolos SVG del kit (`ArmadaUI.toolIcon(kind)`).
 - **Movimiento con propósito**: pop con sacudida para lo que se gana, rebote para lo que cambia,
@@ -93,7 +93,7 @@ soltar el dedo.
 
 | Pieza | Qué es |
 | --- | --- |
-| [`scripts/export-ui.cjs`](../scripts/export-ui.cjs) | Node + Playwright: abre `web/ui/export.html`, fotografía cada `[data-piece]` a un PNG transparente a 2× y escribe `content/ui/ui.json` (tamaño, margen alrededor de la forma, borde de troquelado y los colores de los tokens). Copia los iconos a `content/ui/items/`. |
+| [`scripts/export-ui.cjs`](../scripts/export-ui.cjs) | Node + Playwright: abre `web/ui/export.html`, fotografía cada `[data-piece]` a un PNG transparente a 2× y escribe `content/ui/ui.json` (tamaño, margen alrededor de la forma, borde de troquelado y los colores de los tokens). |
 | [`web/ui/export.html`](../web/ui/export.html) | Un `[data-piece]` por pieza, pintado con el CSS real. `data-slice` marca el borde para el nine-slice (0 = estirar entero). |
 | [`content/ui/`](../content/ui/) | La salida commiteada: PNG por pieza, `ui.json`, `items/<id>.png`. Se regenera con el script, no a mano. |
 | `content/fonts/Fredoka-Bold.ttf` | La fuente display del kit para Macroquad (descargada de Google Fonts). |
