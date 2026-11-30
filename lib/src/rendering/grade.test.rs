@@ -211,7 +211,7 @@ fn the_midday_sun_matches_the_one_the_sprites_were_lit_with() {
 
 #[test]
 fn only_dawn_softens_the_relief_of_the_terrain() {
-    assert!(DAWN_GRADE.relief < 1.0);
+    assert!(grade_for(BakePhase::Dawn).relief < 1.0);
     for phase in [BakePhase::Day, BakePhase::Sunset, BakePhase::Night] {
         assert_eq!(grade_for(phase).relief, 1.0);
     }
