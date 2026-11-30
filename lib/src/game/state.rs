@@ -206,13 +206,37 @@ impl Game {
     /// generates the spawn area and frames the player.
     pub(crate) async fn new(route: Route, scene: Option<&iso::testbed::Scene>) -> Self {
         let catalog_json = include_str!("../../data/entities.json");
+        let catalog: EntityCatalog =
+            serde_json::from_str(catalog_json).expect("entity catalog is valid JSON");
+        validate_catalog(&catalog).expect("entity catalog validates");
+        let items_json = include_str!("../../data/items.json");
+        let items = iso::items::parse_items(items_json, &catalog).expect("item content validates");
+        // The loading screen is drawn with the kit, so the kit loads first; a scripted scene is
+        // captured, not watched, and skips the screen.
+        let bare = crate::ui::LoadingScreen::new(scene.is_none(), None);
+        let clay_skin = bare
+            .during(
+                0.0,
+                crate::ui::ClaySkin::load(
+                    client_path,
+                    items
+                        .item_ids()
+                        .into_iter()
+                        .chain(items.tool_ids())
+                        .map(str::to_owned),
+                ),
+            )
+            .await;
+        let screen = crate::ui::LoadingScreen::new(scene.is_none(), clay_skin.as_ref());
+        screen.show(0.05).await;
 
         let manifest_json = include_str!("../../content/json/assets.manifest.json");
         let manifest: AssetManifest =
             serde_json::from_str(manifest_json).expect("asset manifest is valid JSON");
         validate_manifest(&manifest).expect("asset manifest validates");
         let atlas_path = client_path(&manifest.atlas);
-        let atlas_image = load_image(&atlas_path)
+        let atlas_image = screen
+            .during(0.1, load_image(&atlas_path))
             .await
             .unwrap_or_else(|err| panic!("could not load the atlas at {atlas_path}: {err}"));
         let texture = Texture2D::from_image(&atlas_image);
@@ -236,18 +260,23 @@ impl Game {
                 .collect()
         };
         sheet_paths.retain(|path| !late_paths.contains(path));
-        let sheets_loaded = crate::ui::join_in_groups(sheet_paths.iter().map(|path| {
-            let path = path.clone();
-            let full_path = client_path(&path);
-            async move { (path, load_texture(&full_path).await) }
-        }))
-        .await;
+        let sheets_loaded = screen
+            .during(
+                0.2,
+                crate::ui::join_in_groups(sheet_paths.iter().map(|path| {
+                    let path = path.clone();
+                    let full_path = client_path(&path);
+                    async move { (path, load_texture(&full_path).await) }
+                })),
+            )
+            .await;
         for (path, loaded) in sheets_loaded {
             match loaded {
                 Ok(texture) => sheet_textures.push((path, texture)),
                 Err(err) => eprintln!("warning: could not load the sheet at {path}: {err}"),
             }
         }
+        screen.show(0.4).await;
         let mut atlas = SpriteAtlas::new(texture, sheet_textures, &manifest);
         atlas.measure_cover(
             u32::from(atlas_image.width),
@@ -266,7 +295,10 @@ impl Game {
                 })
                 .collect(),
         );
-        let clouds = match load_texture(&client_path(CLOUD_SHADOW_SOURCE)).await {
+        let clouds = match screen
+            .during(0.45, load_texture(&client_path(CLOUD_SHADOW_SOURCE)))
+            .await
+        {
             Ok(texture) => Some(CloudShadows::new(texture)),
             Err(err) => {
                 eprintln!(
@@ -283,7 +315,10 @@ impl Game {
             );
         }
         let shadow_atlas = ShadowAtlas::new();
-        let normal_map = match load_texture(&client_path(NORMAL_ATLAS_SOURCE)).await {
+        let normal_map = match screen
+            .during(0.55, load_texture(&client_path(NORMAL_ATLAS_SOURCE)))
+            .await
+        {
             Ok(texture) => texture,
             Err(err) => {
                 eprintln!(
@@ -293,6 +328,7 @@ impl Game {
                 Texture2D::from_rgba8(1, 1, &[0, 0, 0, 0])
             }
         };
+        screen.show(0.6).await;
         let material = match SceneMaterial::load(shadow_atlas.texture(), normal_map) {
             Ok(material) => Some(material),
             Err(reason) => {
@@ -373,24 +409,10 @@ impl Game {
             ..TerrainConfig::default()
         };
         let world_seed = terrain_config.seed;
-        let catalog: EntityCatalog =
-            serde_json::from_str(catalog_json).expect("entity catalog is valid JSON");
-        validate_catalog(&catalog).expect("entity catalog validates");
 
-        let items_json = include_str!("../../data/items.json");
-        let items = iso::items::parse_items(items_json, &catalog).expect("item content validates");
         let entity_parts =
             iso::debris::parse_parts(include_str!("../../content/json/entity-parts.json"))
                 .expect("entity parts validate");
-        let clay_skin = crate::ui::ClaySkin::load(
-            client_path,
-            items
-                .item_ids()
-                .into_iter()
-                .chain(items.tool_ids())
-                .map(str::to_owned),
-        )
-        .await;
         let carried = match saved_systems.as_ref().and_then(|systems| {
             iso::inventory::saved_carried(systems, iso::inventory::STARTING_SLOTS, &items)
         }) {
@@ -552,6 +574,8 @@ impl Game {
             }
         });
 
+        let audio = screen.during(0.8, MacroquadAudio::load()).await;
+        screen.show(1.0).await;
         Self {
             manager,
             archive,
@@ -600,7 +624,7 @@ impl Game {
             effect_spots: Vec::new(),
             draws: Vec::new(),
             perf: PerfLog::default(),
-            audio: MacroquadAudio::load().await,
+            audio,
             last_motion: None,
             ui: MacroquadUi::default(),
             touch: TouchControls::new(coarse_pointer()),

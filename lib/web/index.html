@@ -8,7 +8,7 @@
     />
     <base href="/" />
     <title>Yorch Adventure</title>
-    <meta name="theme-color" content="#122034" />
+    <meta name="theme-color" content="#4b3324" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Yorch" />
@@ -29,46 +29,9 @@
             height: 100%;
             overflow: hidden;
             position: absolute;
-            background: black;
+            background: #4b3324; /* --ac-umber, the loading screen's ground */
             z-index: 0;
         }
-      #boot {
-        position: fixed;
-        inset: 0;
-        z-index: 10;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 18px;
-        background: #122034;
-        color: #f4e9d2;
-        font-family: system-ui, sans-serif;
-        transition: opacity 0.35s ease;
-      }
-      #boot.done {
-        opacity: 0;
-        pointer-events: none;
-      }
-      #boot .title {
-        font-size: 28px;
-        font-weight: 700;
-        letter-spacing: 0.04em;
-      }
-      #boot .bar {
-        width: min(280px, 70vw);
-        height: 10px;
-        border-radius: 5px;
-        background: rgba(255, 255, 255, 0.15);
-        overflow: hidden;
-      }
-      #boot .fill {
-        width: 4%;
-        height: 100%;
-        border-radius: 5px;
-        background: #f2b84b;
-        transition: width 0.25s ease;
-      }
       /* Everything in the game is pixels: no element is selectable text. */
       * {
         user-select: none;
@@ -87,33 +50,6 @@
   </head>
   <body>
     <canvas id="glcanvas" tabindex="0"></canvas>
-    <div id="boot" role="status" aria-live="polite">
-      <div class="title">Yorch Adventure</div>
-      <div class="bar"><div class="fill" id="boot-fill"></div></div>
-    </div>
-    <script>
-      (() => {
-        // The bytes the first frame downloads, give or take: the bar fills as the files arrive and
-        // waits at 95 % for the world to be generated.
-        const EXPECTED_BYTES = 30e6;
-        const fill = document.getElementById("boot-fill");
-        let loaded = 0;
-        try {
-          new PerformanceObserver((list) => {
-            for (const entry of list.getEntries()) {
-              loaded += entry.encodedBodySize || 0;
-            }
-            fill.style.width = Math.max(4, Math.min(95, (loaded / EXPECTED_BYTES) * 100)) + "%";
-          }).observe({ type: "resource", buffered: true });
-        } catch {}
-        window.isoBootDone = () => {
-          fill.style.width = "100%";
-          const boot = document.getElementById("boot");
-          boot.classList.add("done");
-          setTimeout(() => boot.remove(), 500);
-        };
-      })();
-    </script>
     <script src="./mq_js_bundle.js?v=4"></script>
     <script src="./adapter.js?v=4"></script>
     <script>
