@@ -36,7 +36,7 @@ alterna entre terreno y rejilla. En cualquier ruta, `J` (o el interruptor del HU
 que sigue a los botones de fase) le pone y le quita el jetpack: con él puesto, mantener la tecla
 de salto en el aire vuela. Mantener `E` junto a un árbol, una roca o una planta la recolecta:
 la barra de slots de abajo muestra el inventario y, encima, qué hay al alcance, qué herramienta falta
-o el progreso (los recursos y las reglas viven en `content/json/items.json`). En dispositivos táctiles hay un único joystick analógico
+o el progreso (los recursos y las reglas viven en `data/items.json`). En dispositivos táctiles hay un único joystick analógico
 flotante: el primer toque lo coloca bajo el pulgar (sin dedo descansa abajo a la derecha); a media
 deflexión se camina a media velocidad y a tope enciende la carrera, el equivalente a `Shift`.
 Mantenerlo quieto recolecta; mientras te mueves, tocar la pantalla salta y otro toque mientras

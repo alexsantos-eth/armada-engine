@@ -23,7 +23,8 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 LIB = os.path.join(HERE, "..", "..", "..", "lib")
 ASSETS = os.path.join(LIB, "assets")
-CONTENT = os.path.join(LIB, "content", "json")
+CONTENT = os.path.join(LIB, "content", "json")   # what it packs: entity-parts.json
+DATA = os.path.join(LIB, "data")                  # the hand-written catalogues it reads
 
 
 def sprite_key(sprite):
@@ -69,9 +70,9 @@ def packed_parts(model):
 
 def gathered_models():
     """{sprite key: model} of the entities with a harvest rule, from their `parts.json`."""
-    with open(os.path.join(CONTENT, "items.json")) as source:
+    with open(os.path.join(DATA, "items.json")) as source:
         gathered = {b for rule in json.load(source)["harvest"] for b in rule["blueprints"]}
-    with open(os.path.join(CONTENT, "entities.json")) as source:
+    with open(os.path.join(DATA, "entities.json")) as source:
         entities = json.load(source)["entities"]
     wanted = {sprite_key(e["asset"]["sprite"]): e["id"] for e in entities if e["id"] in gathered}
     models = {}

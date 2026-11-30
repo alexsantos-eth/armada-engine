@@ -47,3 +47,15 @@ Formato obligatorio, tanto para el título del PR como para el asunto de **cada*
   `fix(terrain): remove cracked ground variant`.
 - Lo valida `.github/workflows/pr-format.yml` (check `Format`), con las reglas de
   `.github/scripts/check-pr-format.sh`. Detalle y flujo completo en la skill `armada-pull-request`.
+
+# Dónde vive cada cosa
+
+- `lib/assets/` es la **fuente de todo asset**: sprites, normales, modelos `.vox`, `parts.json`, `data.json`,
+  hojas de animación, iconos de ítems, prefabs y tipografía. Se edita aquí (o con los generadores de
+  `artifacts/`).
+- `lib/data/` son los **catálogos del juego**, escritos a mano (`entities`, `biomes`, `items`, `economy`,
+  `settlements`, `wfc`).
+- `lib/content/` **solo tiene empaquetados y salidas** regenerables (atlas, manifiesto, `entity-parts.json`,
+  sombras de volumen, `ui/`, `sounds/`, `fonts/`). Nunca se edita a mano: se vuelve a generar
+  (`build-atlas.sh`, `export-ui.cjs`, `sound-export`, `vox_parts_pack.py`, `vox_shadow.py`).
+- Ningún `.vox` vive fuera de `lib/assets`.

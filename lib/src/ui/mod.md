@@ -23,7 +23,7 @@ Todo es puro y se prueba (`skin`, `slice`, `layout`, `motion`, `hud`) salvo `dra
 
 - [`REQUIRED_PIECES`](skin.rs#L9) — Las piezas que el HUD dibuja; el manifest debe traerlas todas.
 - [`MANIFEST_PATH`](skin.rs#L40) — `content/ui/ui.json`.
-- [`DISPLAY_FONT`](skin.rs#L207) — `content/fonts/Fredoka-Bold.ttf`, la fuente display del kit.
+- [`DISPLAY_FONT`](skin.rs#L207) — `content/fonts/Fredoka-Bold.ttf`, la fuente display del kit (copia de `assets/fonts/`).
 - [`Piece`](skin.rs#L45) — Una pieza exportada: PNG, tamaño en píxeles de imagen, margen alrededor de la forma y borde de nine-slice.
 - [`UiManifest`](skin.rs#L56) — El manifest exportado: versión, escala, carpeta de iconos, colores y piezas.
 - [`Palette`](skin.rs#L66) — Los colores del kit que el HUD pinta a mano (tinta, crema, marrón, rojo, verde).

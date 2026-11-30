@@ -152,11 +152,11 @@ pub(crate) struct Game {
     /// Whether the player is wearing the jetpack: equipment the development surfaces toggle,
     /// until it is an item found in the world. Worn, a held jump key flies (`PlayerState`).
     pub(crate) jetpack: bool,
-    /// What can be carried, the tools and which entities yield what (`content/json/items.json`).
+    /// What can be carried, the tools and which entities yield what (`data/items.json`).
     pub(crate) items: iso::items::ItemCatalog,
     /// The player's slots and tools; saved in the save's `systems`.
     pub(crate) carried: iso::inventory::Carried,
-    /// What merchants pay and charge (`content/json/economy.json`).
+    /// What merchants pay and charge (`data/economy.json`).
     pub(crate) economy: iso::economy::EconomyCatalog,
     /// The player's coins; saved in the save's `systems`.
     pub(crate) wallet: iso::economy::Wallet,
@@ -213,7 +213,7 @@ impl Game {
     /// generates the spawn area and frames the player. Exits the process only through
     /// `loops::run`; asset failures downgrade to warnings, never panic.
     pub(crate) async fn new(route: Route, scene: Option<&iso::testbed::Scene>) -> Self {
-        let catalog_json = include_str!("../../content/json/entities.json");
+        let catalog_json = include_str!("../../data/entities.json");
 
         let manifest_json = include_str!("../../content/json/assets.manifest.json");
         let manifest: AssetManifest =
@@ -368,7 +368,7 @@ impl Game {
             serde_json::from_str(catalog_json).expect("entity catalog is valid JSON");
         validate_catalog(&catalog).expect("entity catalog validates");
 
-        let items_json = include_str!("../../content/json/items.json");
+        let items_json = include_str!("../../data/items.json");
         let items = iso::items::parse_items(items_json, &catalog).expect("item content validates");
         let entity_parts =
             iso::debris::parse_parts(include_str!("../../content/json/entity-parts.json"))
@@ -394,7 +394,7 @@ impl Game {
             None => iso::inventory::Carried::starting(iso::inventory::STARTING_SLOTS, &items),
         };
 
-        let economy_json = include_str!("../../content/json/economy.json");
+        let economy_json = include_str!("../../data/economy.json");
         let economy = iso::economy::parse_economy(economy_json, &items, &catalog)
             .expect("economy content validates");
         let wallet = saved_systems
@@ -407,14 +407,14 @@ impl Game {
             .and_then(|systems| iso::drops::saved_drops(systems, &items))
             .unwrap_or_default();
 
-        let biomes_json = include_str!("../../content/json/biomes.json");
+        let biomes_json = include_str!("../../data/biomes.json");
         let biomes_catalog =
             iso::biomes::parse_biomes(biomes_json, &catalog).expect("biomes content validates");
-        let wfc_json = include_str!("../../content/json/wfc.json");
+        let wfc_json = include_str!("../../data/wfc.json");
         let wfc_catalog = iso::entities::wfc::parse_wfc(wfc_json, &catalog, Some(&biomes_catalog))
             .expect("wfc content validates");
         let world_biomes = iso::biomes::WorldBiomes::new(terrain_config.seed, &biomes_catalog);
-        let settlements_json = include_str!("../../content/json/settlements.json");
+        let settlements_json = include_str!("../../data/settlements.json");
         let settlements_catalog =
             iso::settlements::parse_settlements(settlements_json, &catalog, &wfc_catalog)
                 .expect("settlements content validates");

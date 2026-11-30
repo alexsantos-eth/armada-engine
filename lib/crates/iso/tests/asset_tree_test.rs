@@ -92,7 +92,7 @@ fn the_manifest_names_every_sprite_folder_by_its_path_without_the_folder_file() 
 #[test]
 fn every_still_sprite_of_the_entity_catalog_is_a_folder() {
     let folders = sprite_folders();
-    let entities = json(&assets().join("../content/json/entities.json"));
+    let entities = json(&assets().join("../data/entities.json"));
     for entity in entities["entities"].as_array().expect("entities") {
         let sprite = entity["asset"]["sprite"].as_str().expect("a sprite");
         if sprite.ends_with(".json") {

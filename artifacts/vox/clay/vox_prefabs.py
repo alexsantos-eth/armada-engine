@@ -690,7 +690,7 @@ _PLACED = {}
 def _collectable():
     """The pieces some item of items.json is made of: the ones a piece of an entity is collectable
     as by default."""
-    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "lib", "content", "json", "items.json")
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "lib", "data", "items.json")
     with open(path) as source:
         return {name for item in json.load(source)["items"] for name in item.get("pieces", [])}
 

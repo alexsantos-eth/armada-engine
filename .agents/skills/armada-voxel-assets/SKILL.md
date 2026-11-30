@@ -14,6 +14,12 @@ Este flujo es el oficial. El flujo antiguo (SVG dibujado + pintado fal.ai, skill
 se retiró del repo; no uses nada de él para un asset nuevo.
 Todas las entidades (naturaleza, piedras rúnicas, casas y edificios) están migradas y viven en `lib/assets/`, junto con el terreno y los dos sprites fijos —el patrón de nubes y el téxel blanco— (ver `lib/docs/ASSET-PIPELINE.md`).
 
+**Dónde vive cada cosa:** `lib/assets/` es la fuente de todo asset (sprites, normales, `.vox`, `parts.json`,
+`data.json`, hojas, iconos, prefabs, tipografía). `lib/data/` son los catálogos del juego escritos a mano
+(`entities`, `biomes`, `items`, `economy`, `settlements`, `wfc`). `lib/content/` solo tiene empaquetados y
+salidas regenerables (atlas, manifiesto, `entity-parts.json`, sombras, `ui/`, `sounds/`, `fonts/`): nunca se
+edita a mano, se vuelve a generar.
+
 ```
 artifacts/vox/clay/vox_prefabs.py   las piezas del kit            → lib/assets/prefabs/*.vox
 artifacts/vox/clay/vox_models.py    naturaleza armada             → lib/assets/<tipo>/<nombre>/block.vox
@@ -457,7 +463,7 @@ bulto sin junta) o que flotan sin apoyo (un techo por encima de sus postes).
 1. Un asset es una carpeta, `lib/assets/<tipo>/<nombre>/`: `sprite.png`, `normal.png`, `data.json`
    (`id`, `name` para el maker y `tiles`, la huella, p. ej. `"1x1x2"`), `block.vox` y `parts.json`
    (`asset_tree.py` dice dónde va cada uno; los generadores los escriben). Su entrada en
-   `lib/content/json/entities.json` declara el sprite `/assets/<tipo>/<nombre>.png`: la carpeta no
+   `lib/data/entities.json` declara el sprite `/assets/<tipo>/<nombre>.png`: la carpeta no
    cambia esa ruta.
 2. `lib/scripts/build-atlas.sh`.
    Y `python3 artifacts/vox/clay/vox_shadow.py`: la sombra que la entidad proyecta en el suelo
@@ -501,15 +507,15 @@ Lista completa de lo que toca una entidad nueva (`mi_cosa`, tipo `beach`). Salta
    Crea la carpeta `lib/assets/beach/block_mi_cosa/` con `block.vox`, `parts.json`, `data.json`
    (`id`, `name` para el maker, `tiles`), `sprite.png` y `normal.png` (el mapa de normales: sin `--lit`, el render siempre lo escribe y `build-atlas.sh`
    lo empaqueta en `atlas-normals.png`, así que la entidad recibe la luz del juego sin pasos extra). Abre el PNG antes de seguir.
-4. **Catálogo**: un blueprint en `lib/content/json/entities.json`:
+4. **Catálogo**: un blueprint en `lib/data/entities.json`:
    `{"id": "mi_cosa", "asset": {"sprite": "/assets/beach/block_mi_cosa.png"}, "shape": {"height": 1,
    "length": 1, "axis": "x", "collision": [1]}, "placement": {"surfaces": ["grass"]}}`. `height` en
    bloques, `length` y `axis` salen de la huella, `collision` es la altura sólida por casilla.
    Extras de `asset`: `sway` (árboles), `fire` o `effect` (animadas, ver más abajo).
-5. **Dónde crece**: o un bioma la reclama en `lib/content/json/biomes.json`, o recibe un peso en
-   `weights` de `lib/content/json/wfc.json` (obligatorio si ningún bioma la reclama: el test lo exige);
+5. **Dónde crece**: o un bioma la reclama en `lib/data/biomes.json`, o recibe un peso en
+   `weights` de `lib/data/wfc.json` (obligatorio si ningún bioma la reclama: el test lo exige);
    `families`/`maxPerChunk` limitan cuántas por chunk. Para los poblados, `settlements.json`.
-6. **Si se recolecta**: añade su blueprint a `harvest` en `lib/content/json/items.json` (herramienta,
+6. **Si se recolecta**: añade su blueprint a `harvest` en `lib/data/items.json` (herramienta,
    `tier`, `ticks`, `yields`) y, si suelta un ítem nuevo, el ítem con sus `pieces`. Luego
    `vox_models.py --parts` (y `vox_buildings.py --parts`), `vox_parts_pack.py`, `vox_debris.py`
    (piezas nuevas) y `lib/scripts/ink-debris.py` (contorno de las `collect`). Un ítem nuevo

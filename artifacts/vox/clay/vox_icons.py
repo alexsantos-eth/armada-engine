@@ -17,7 +17,7 @@ import sys
 
 import asset_tree
 from vox_models import render
-from vox_parts_pack import CONTENT, pieces, piece_sprite
+from vox_parts_pack import CONTENT, DATA, pieces, piece_sprite
 from vox_prefabs import SCALE, tile_volume, write
 from vox_tools import icons as tool_icons
 
@@ -86,7 +86,7 @@ def collectable_shapes():
 
 
 def models():
-    with open(os.path.join(CONTENT, "items.json")) as source:
+    with open(os.path.join(DATA, "items.json")) as source:
         items = json.load(source)["items"]
     shapes = collectable_shapes()
     out = {item["id"]: (lambda item=item: item_boxes(item, shapes)) for item in items}
@@ -103,7 +103,7 @@ def main(args):
     rendering = "--render" in args
     built = models()
     names = [a for a in args if not a.startswith("--")] or list(built)
-    with open(os.path.join(CONTENT, "items.json")) as source:
+    with open(os.path.join(DATA, "items.json")) as source:
         listed = {item["id"]: item for item in json.load(source)["items"]}
     shapes = collectable_shapes()
     for name in names:

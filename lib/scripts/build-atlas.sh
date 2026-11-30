@@ -17,6 +17,7 @@
 #   4. Copy the baked cloud shadow pattern into content/images/cloud-shadow.png. It is not
 #      packed as anything the artwork asks for; the packer trims every sprite's transparent
 #      border, and a trimmed pattern no longer tiles (see src/cloud_shadows.rs).
+#   5. Copy the display font (assets/fonts/) into content/fonts/, where the game loads it from.
 #
 # Requires: a Python with Pillow and NumPy. Point PYTHON=/path/to/python at one if yours is not on
 # the list. Run from anywhere: lib/scripts/build-atlas.sh
@@ -79,5 +80,9 @@ echo "Packing the normal maps..."
 echo "Copying the cloud shadow pattern..."
 mkdir -p content/images
 cp "assets/cloud/cloud-shadow/sprite.png" content/images/cloud-shadow.png
+
+echo "Copying the display font..."
+mkdir -p content/fonts
+cp assets/fonts/Fredoka-Bold.ttf content/fonts/Fredoka-Bold.ttf
 
 echo "Done. Atlas: content/images/atlas.png, normals: content/images/atlas-normals.png, sheets: content/player_*.png, clouds: content/images/cloud-shadow.png, manifest: content/json/assets.manifest.json"

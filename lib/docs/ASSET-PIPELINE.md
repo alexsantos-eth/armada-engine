@@ -9,6 +9,18 @@ renderiza a sprite. No llama a ningún modelo de imagen y no cuesta nada. Lo ún
 por esa ruta son dos sprites fijos —el patrón de nubes y el téxel blanco de las sombras— y
 viven en `assets/` como cualquier otro sprite.
 
+## Dónde vive cada cosa
+
+- **`lib/assets/` es la fuente de todo asset**: sprites, normales, modelos `.vox`, `parts.json`, `data.json`,
+  hojas de animación, iconos de ítems, los prefabs y la tipografía (`assets/fonts/`). Se edita aquí (o
+  con los generadores de `artifacts/`) y nunca a mano en `content/`.
+- **`lib/data/` son los catálogos del juego, escritos a mano**: `entities.json`, `biomes.json`, `items.json`,
+  `economy.json`, `settlements.json` y `wfc.json`. El motor los incluye con `include_str!`.
+- **`lib/content/` solo tiene empaquetados y salidas**, todo regenerable y commiteado (Netlify no regenera
+  nada): `images/` (atlas, normales, hojas, `cloud-shadow.png`), `json/` (`assets.manifest.json` y
+  `entity-parts.json`), `volumes/`, `ui/` (`export-ui.cjs`), `sounds/` (`tools/sound-export`) y `fonts/`
+  (copia de `assets/fonts/`). No se edita: se vuelve a generar.
+
 ```
 artifacts/vox/clay/vox_prefabs.py              las piezas del kit            → lib/assets/prefabs/*.vox
 artifacts/vox/clay/vox_models.py               las entidades armadas         → lib/assets/<tipo>/<nombre>/block.vox
@@ -260,7 +272,7 @@ recortados.
    (`"nombre": (función, (x, y, bloques), "<tipo>/block_<nombre>.png")`); huellas `NxM` con N>1 llevan dos modelos, uno por eje.
 3. `python3 artifacts/vox/clay/vox_models.py --render <nombre>`: crea `lib/assets/<tipo>/block_<nombre>/` con
    `block.vox`, `parts.json`, `data.json`, `sprite.png` y `normal.png` (este último entra solo en `atlas-normals.png` con `build-atlas.sh`).
-4. Blueprint en `lib/content/json/entities.json` (`id`, `asset.sprite`, `shape`, `placement`).
+4. Blueprint en `lib/data/entities.json` (`id`, `asset.sprite`, `shape`, `placement`).
 5. Dónde crece: un bioma de `biomes.json` o un peso en `wfc.json` (obligatorio si ningún bioma la reclama); poblados en `settlements.json`.
 6. Si se recolecta: `harvest` e ítems en `items.json`, luego `vox_parts_pack.py`, `vox_debris.py`, `ink-debris.py` y, para un ítem nuevo, `vox_icons.py --render` + `build-ui-icons.py`.
 7. `vox_shadow.py`, `build-atlas.sh` y recompilar `iso-core`.

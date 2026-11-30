@@ -1,4 +1,4 @@
-//! The economy content (`content/json/economy.json`) and the prices a planet and a day make of it.
+//! The economy content (`data/economy.json`) and the prices a planet and a day make of it.
 
 use std::collections::{BTreeMap, HashSet};
 

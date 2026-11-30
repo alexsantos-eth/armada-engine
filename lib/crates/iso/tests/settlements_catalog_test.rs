@@ -1,18 +1,18 @@
 //! Integration test for the settlement catalogue.
-//! Loads `content/json/settlements.json` together with the entity and wfc catalogues, the way
+//! Loads `data/settlements.json` together with the entity and wfc catalogues, the way
 //! the client does, and checks that the shipped zones grow a village and leave the wild alone.
 
 fn entities() -> iso::entities::EntityCatalog {
-    serde_json::from_str(include_str!("../../../content/json/entities.json"))
+    serde_json::from_str(include_str!("../../../data/entities.json"))
         .expect("the entity catalog is valid JSON")
 }
 
 fn wfc(entities: &iso::entities::EntityCatalog) -> iso::entities::wfc::WfcCatalog {
     let biomes =
-        iso::biomes::parse_biomes(include_str!("../../../content/json/biomes.json"), entities)
+        iso::biomes::parse_biomes(include_str!("../../../data/biomes.json"), entities)
             .expect("the shipped biomes content validates");
     iso::entities::wfc::parse_wfc(
-        include_str!("../../../content/json/wfc.json"),
+        include_str!("../../../data/wfc.json"),
         entities,
         Some(&biomes),
     )
@@ -23,7 +23,7 @@ fn settlements() -> iso::settlements::SettlementCatalog {
     let entities = entities();
     let wfc = wfc(&entities);
     iso::settlements::parse_settlements(
-        include_str!("../../../content/json/settlements.json"),
+        include_str!("../../../data/settlements.json"),
         &entities,
         &wfc,
     )

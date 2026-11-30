@@ -11,7 +11,7 @@ use iso::terrain::{TerrainColumn, TerrainConfig, TerrainGenerator};
 use iso::world::ChunkManager;
 
 fn catalog() -> EntityCatalog {
-    serde_json::from_str(include_str!("../../../content/json/entities.json"))
+    serde_json::from_str(include_str!("../../../data/entities.json"))
         .expect("the entity catalog is valid JSON")
 }
 
@@ -19,17 +19,17 @@ fn catalog() -> EntityCatalog {
 fn manager(seed: u64) -> ChunkManager {
     let entities = catalog();
     let biomes =
-        iso::biomes::parse_biomes(include_str!("../../../content/json/biomes.json"), &entities)
+        iso::biomes::parse_biomes(include_str!("../../../data/biomes.json"), &entities)
             .expect("biomes validate");
     let wfc = iso::entities::wfc::parse_wfc(
-        include_str!("../../../content/json/wfc.json"),
+        include_str!("../../../data/wfc.json"),
         &entities,
         Some(&biomes),
     )
     .expect("wfc validates");
     let world_biomes = iso::biomes::WorldBiomes::new(seed, &biomes);
     let settlements = iso::settlements::parse_settlements(
-        include_str!("../../../content/json/settlements.json"),
+        include_str!("../../../data/settlements.json"),
         &entities,
         &wfc,
     )

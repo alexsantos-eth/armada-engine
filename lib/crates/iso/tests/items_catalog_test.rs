@@ -1,5 +1,5 @@
 //! Integration test for the item catalogue.
-//! Loads `content/json/items.json` against the shipped entity catalogue, the way the client does,
+//! Loads `data/items.json` against the shipped entity catalogue, the way the client does,
 //! and checks the first loop of the game: a new player can fell a tree and break a rock.
 
 use iso::harvest::{HarvestInput, HarvestStatus, HarvestTarget, Harvester};
@@ -8,9 +8,9 @@ use iso::items::{ItemCatalog, parse_items};
 
 fn items() -> ItemCatalog {
     let entities: iso::entities::EntityCatalog =
-        serde_json::from_str(include_str!("../../../content/json/entities.json"))
+        serde_json::from_str(include_str!("../../../data/entities.json"))
             .expect("the entity catalog is valid JSON");
-    parse_items(include_str!("../../../content/json/items.json"), &entities)
+    parse_items(include_str!("../../../data/items.json"), &entities)
         .expect("the shipped item content validates")
 }
 
@@ -77,7 +77,7 @@ fn ore_and_large_groves_wait_for_better_tools() {
 #[test]
 fn every_gatherable_entity_has_a_collectable_piece_for_each_item_it_yields() {
     let entities: iso::entities::EntityCatalog =
-        serde_json::from_str(include_str!("../../../content/json/entities.json")).unwrap();
+        serde_json::from_str(include_str!("../../../data/entities.json")).unwrap();
     let items = items();
     let parts =
         iso::debris::parse_parts(include_str!("../../../content/json/entity-parts.json")).unwrap();

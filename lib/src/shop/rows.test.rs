@@ -5,11 +5,11 @@ use iso::economy::parse_economy;
 
 fn world() -> (ItemCatalog, EconomyCatalog) {
     let entities: iso::entities::EntityCatalog =
-        serde_json::from_str(include_str!("../../content/json/entities.json")).unwrap();
+        serde_json::from_str(include_str!("../../data/entities.json")).unwrap();
     let items =
-        iso::items::parse_items(include_str!("../../content/json/items.json"), &entities).unwrap();
+        iso::items::parse_items(include_str!("../../data/items.json"), &entities).unwrap();
     let economy = parse_economy(
-        include_str!("../../content/json/economy.json"),
+        include_str!("../../data/economy.json"),
         &items,
         &entities,
     )

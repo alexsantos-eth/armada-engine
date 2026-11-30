@@ -64,7 +64,7 @@ fn a_stroke_says_what_it_did_and_a_refused_one_says_why() {
 }
 
 fn catalog() -> iso::entities::EntityCatalog {
-    let content = include_str!("../../content/json/entities.json");
+    let content = include_str!("../../data/entities.json");
     serde_json::from_str(content).expect("the committed catalog parses")
 }
 
