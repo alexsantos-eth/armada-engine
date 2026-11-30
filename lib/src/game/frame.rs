@@ -311,6 +311,12 @@ impl Game {
 
     /// Input, ticks and streaming for one frame.
     pub(crate) fn update(&mut self, frame_ms: f64) -> Option<FrameView> {
+        if let Some(sheets) = self.deferred.as_mut() {
+            sheets.poll(&mut self.atlas);
+            if sheets.is_done() {
+                self.deferred = None;
+            }
+        }
         let typing = self.maker.as_ref().is_some_and(|session| session.typing());
         if is_key_pressed(KeyCode::T) && !typing {
             self.show_terrain = !self.show_terrain;

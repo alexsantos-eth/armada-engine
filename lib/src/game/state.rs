@@ -75,6 +75,8 @@ pub(crate) struct Game {
     pub(crate) last_save: f64,
     pub(crate) unsaved_changes: bool,
     pub(crate) atlas: SpriteAtlas,
+    /// The sheets that load after the first frame; `None` once they have all arrived.
+    pub(crate) deferred: Option<crate::assets::deferred::DeferredSheets>,
     pub(crate) clouds: Option<CloudShadows>,
     pub(crate) shadows: Option<ShadowScene>,
     pub(crate) material: Option<SceneMaterial>,
@@ -222,6 +224,18 @@ impl Game {
             .collect();
         sheet_paths.sort();
         sheet_paths.dedup();
+        // A scripted scene is captured at once, so it waits for every sheet; played, the rarer
+        // poses arrive after the first frame.
+        let late_paths: Vec<String> = if scene.is_some() {
+            Vec::new()
+        } else {
+            sheet_paths
+                .iter()
+                .filter(|path| crate::assets::deferred::is_deferred(path))
+                .cloned()
+                .collect()
+        };
+        sheet_paths.retain(|path| !late_paths.contains(path));
         let sheets_loaded = crate::ui::join_in_groups(sheet_paths.iter().map(|path| {
             let path = path.clone();
             let full_path = client_path(&path);
@@ -240,7 +254,18 @@ impl Game {
             u32::from(atlas_image.height),
             &atlas_image.bytes,
         );
+        let masks = SilhouetteMasks::from_image(&atlas_image, &manifest);
         drop(atlas_image);
+        let deferred = crate::assets::deferred::DeferredSheets::new(
+            manifest.clone(),
+            late_paths
+                .into_iter()
+                .map(|path| {
+                    let url = client_path(&path);
+                    (path, url)
+                })
+                .collect(),
+        );
         let clouds = match load_texture(&client_path(CLOUD_SHADOW_SOURCE)).await {
             Ok(texture) => Some(CloudShadows::new(texture)),
             Err(err) => {
@@ -250,12 +275,6 @@ impl Game {
                 None
             }
         };
-        let masks = SilhouetteMasks::load(&atlas_path, &manifest).await;
-        if masks.is_none() {
-            eprintln!(
-                "warning: could not read {atlas_path} for the shadow silhouettes; no shadows"
-            );
-        }
         if !atlas.has_white_patch() {
             eprintln!(
                 "warning: the atlas has no {}; the shadows still draw, but each one binds a texture \
@@ -300,7 +319,7 @@ impl Game {
             Some(zoom) => metrics.scaled(zoom),
             None => metrics,
         };
-        let shadows = masks.filter(|_| material.is_some()).map(|masks| {
+        let shadows = material.is_some().then_some(masks).map(|masks| {
             ShadowScene::new(
                 phase_at(iso::time::WORLD_START_TICK),
                 masks,
@@ -552,6 +571,7 @@ impl Game {
             last_save: get_time(),
             unsaved_changes: false,
             atlas,
+            deferred: (!deferred.is_done()).then_some(deferred),
             clouds,
             shadows,
             material,

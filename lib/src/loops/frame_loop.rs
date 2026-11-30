@@ -68,6 +68,7 @@ pub(crate) async fn run(mut game: Game) {
         crate::rendering::grade::grade_for(initial_phase),
     );
     let mut clock = FrameClock::new();
+    let mut first_frame = true;
     loop {
         let frame_start = get_time();
         let frame_ms = if scripted {
@@ -292,6 +293,9 @@ pub(crate) async fn run(mut game: Game) {
         }
 
         next_frame().await;
+        if std::mem::take(&mut first_frame) {
+            crate::app::splash::hide();
+        }
     }
 }
 

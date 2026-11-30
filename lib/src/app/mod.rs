@@ -4,6 +4,7 @@
 mod bootstrap;
 #[cfg(not(target_arch = "wasm32"))]
 mod bundle;
+pub(crate) mod splash;
 
 pub(crate) use bootstrap::{run, window_conf};
 #[cfg(not(target_arch = "wasm32"))]
