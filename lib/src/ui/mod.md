@@ -4,7 +4,7 @@ El kit de UI de arcilla y cómic (`web/ui/`, ver [`docs/UI-KIT.md`](../../docs/U
 
 Es el único HUD del juego: se usa igual en nativo, en web y en las corridas guionizadas (por eso las capturas de los PR muestran el HUD tal como se juega). Si falta `content/ui/` o la fuente, `ClaySkin::load` devuelve `None` y el cliente pinta la hotbar simple de `harvest::hotbar`.
 
-La pantalla de carga (`loading.rs`) usa piezas del kit —la mochila, la barra de progreso y la fuente Fredoka— sobre el marrón `--ac-umber`: `Game::new` carga el kit primero y redibuja la pantalla cada fotograma mientras espera el atlas, las hojas y los sonidos (un canvas web no conserva nada entre fotogramas). Antes de que cargue el wasm, la página solo pinta ese mismo marrón. Las escenas guionizadas no la muestran.
+La pantalla de carga (`loading.rs`) dibuja una foto del mundo desenfocada (`content/ui/loading_backdrop.png`) con piezas del kit —la mochila, la barra de progreso y la fuente Fredoka— y el mensaje de la etapa del arranque (`step`: «Descargando el arte del mundo», «Preparando la luz y las sombras»…). `Game::new` carga primero la foto y el kit y redibuja la pantalla cada fotograma mientras espera el atlas, las hojas y los sonidos (un canvas web no conserva nada entre fotogramas). La foto sale de `scenes/pr-loading-backdrop.json` (recortada en `assets/ui/loading-backdrop/capture.png`) con `python3 scripts/build-loading-backdrop.py`. Antes de que cargue el wasm, la página solo pinta el color medio de la foto. Las escenas guionizadas no la muestran.
 
 Todo es puro y se prueba (`skin`, `slice`, `layout`, `motion`, `hud`) salvo `draw.rs`, que solo llama a Macroquad y se comprueba con `scenes/pr-harvest.json` (excepción de GPU de `FILE_STRUCTURE.md`). Las rotaciones y escalas se aplican con una cámara de matriz propia (`pose_matrix`), como un `transform` de CSS con su origen en el pivote.
 
@@ -23,8 +23,8 @@ Todo es puro y se prueba (`skin`, `slice`, `layout`, `motion`, `hud`) salvo `dra
 
 ### `loading.rs`
 
-- [`LoadingScreen`](loading.rs) — La pantalla de carga: `show` dibuja un fotograma con el avance dado y `during` ejecuta una espera dibujándola cada fotograma. Apagada para las escenas guionizadas.
-  - Firma: `pub(crate) fn new(enabled: bool, skin: Option<&'a ClaySkin>) -> Self {`
+- [`LoadingScreen`](loading.rs) — La pantalla de carga: `show` dibuja un fotograma con el avance y el mensaje dados y `during` ejecuta una espera dibujándola cada fotograma. Apagada para las escenas guionizadas.
+  - Firma: `pub(crate) fn new( enabled: bool, backdrop: Option<&'a Texture2D>, skin: Option<&'a ClaySkin>, ) -> Self {`
 
 ### `skin.rs`
 
