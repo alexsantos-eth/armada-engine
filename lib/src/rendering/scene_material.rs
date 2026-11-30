@@ -21,6 +21,10 @@ pub const UNLIT: f32 = 1.0;
 /// half of the texture: the shader reads it half a texture over (`u + 0.5`).
 pub const SHEET_NORMALS: f32 = 2.0;
 
+/// `normal.x` of a vertex of a block of terrain drawn from the shared atlas: its normals are the
+/// normal atlas's, and the shader softens the relief of its top faces by the `Relief` uniform.
+pub const TERRAIN: f32 = 3.0;
+
 /// The name the shader gives the shadow atlas.
 const SHADOW_MAP: &str = "ShadowMap";
 
@@ -88,6 +92,8 @@ uniform sampler2D Normals;
 // face that looks straight at it (w); the share the sky gives every face is AMBIENT.
 uniform vec4 Sun;
 uniform vec2 LightAxes;
+// How much of its relief the top of a block of terrain keeps: 1 all of it, 0 none.
+uniform float Relief;
 uniform float LightCount;
 uniform vec4 FireLights[8];
 
@@ -101,13 +107,19 @@ const float FIRE_SHAPING = 3.0;
 // The sprite shaded by its normal: the sun of the phase and the fires near it. Sprites are drawn
 // without light and carry their surface normals in a second atlas; where that has no map (alpha 0)
 // the sprite is left as drawn.
-vec3 shade(vec3 colour, vec2 at, bool sheet) {
+vec3 shade(vec3 colour, vec2 at, bool sheet, bool terrain) {
     vec4 map = sheet ? texture2D(Texture, at + vec2(0.5, 0.0)) : texture2D(Normals, at);
     if (map.a < 0.5) {
         return colour;
     }
     vec3 n = normalize(map.rgb * 2.0 - 1.0);
     float light = AMBIENT + Sun.w * max(dot(n, Sun.xyz), 0.0);
+    if (terrain) {
+        // The bumps on a top face read as many small shadows under a low sun: pull them towards
+        // the light of flat ground, leaving the sides of a block as they are.
+        float flat_light = AMBIENT + Sun.w * max(Sun.z, 0.0);
+        light = mix(light, flat_light, (1.0 - Relief) * smoothstep(0.2, 0.5, n.z));
+    }
     float facing = 0.0;
     for (int i = 0; i < 8; i++) {
         if (float(i) >= LightCount) {
@@ -146,7 +158,7 @@ void main() {
         // data.x says where the sprite's normals are: 0 in the normal atlas, UNLIT (1) nowhere (a
         // sheet without a map: the normal atlas does not describe its UVs), SHEET_NORMALS (2) in
         // the right half of its own texture.
-        vec3 lit = data.x > 0.5 && data.x < 1.5 ? sprite.rgb : shade(sprite.rgb, uv, data.x > 1.5);
+        vec3 lit = data.x > 0.5 && data.x < 1.5 ? sprite.rgb : shade(sprite.rgb, uv, data.x > 1.5 && data.x < 2.5, data.x > 2.5);
         gl_FragColor = vec4(lit, sprite.a);
     }
 }"#;
@@ -197,6 +209,7 @@ impl SceneMaterial {
                     UniformDesc::new("Sun", UniformType::Float4),
                     UniformDesc::new("LightAxes", UniformType::Float2),
                     UniformDesc::new("LightCount", UniformType::Float1),
+                    UniformDesc::new("Relief", UniformType::Float1),
                     UniformDesc::new("FireLights", UniformType::Float4).array(MAX_FIRE_LIGHTS),
                 ],
             },
@@ -212,13 +225,14 @@ impl SceneMaterial {
 
     /// Sets the light the next draws are shaded with: the `sun` (towards it, unit length, in the
     /// normal map's axes), the fires' `lamps` and the `tile` size on screen.
-    pub fn set_light(&self, sun: Vec3, lamps: &[FireLight], tile: (f32, f32)) {
+    pub fn set_light(&self, sun: Vec3, relief: f32, lamps: &[FireLight], tile: (f32, f32)) {
         let mut packed = [Vec4::ZERO; MAX_FIRE_LIGHTS];
         for (slot, light) in packed.iter_mut().zip(lamps) {
             *slot = vec4(light.x, light.y, light.intensity, light.radius);
         }
         let root = std::f32::consts::FRAC_1_SQRT_2;
         self.material.set_uniform("Sun", sun_uniform(sun));
+        self.material.set_uniform("Relief", relief);
         self.material
             .set_uniform("LightAxes", vec2(tile.0 * root, tile.1 * root));
         self.material

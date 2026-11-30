@@ -288,6 +288,34 @@ impl SpriteAtlas {
         );
     }
 
+    /// Draws one frame of the shared atlas as a block of terrain: the same quad as [`Self::draw`],
+    /// but its vertices say so (see `scene_material::TERRAIN`), so the shader can soften its relief.
+    pub fn draw_terrain(&mut self, frame: SpriteFrame, layout: SpriteLayout, tint: Color) {
+        let source = self.source(frame);
+        let texture = self.texture(ATLAS_TEXTURE).clone();
+        let (width, height) = (texture.width(), texture.height());
+        let mesh = self.begin_mesh(Some(texture));
+        for &(along, down) in [(0.0f32, 0.0f32), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0)].iter() {
+            let mut corner = vertex(
+                (
+                    layout.x as f32 + along * layout.width as f32,
+                    layout.y as f32 + down * layout.height as f32,
+                ),
+                (
+                    (source.x + along * source.w) / width,
+                    (source.y + down * source.h) / height,
+                ),
+                tint,
+                (0.0, 0.0),
+                crate::rendering::scene_material::SPRITE,
+            );
+            corner.normal.x = crate::rendering::scene_material::TERRAIN;
+            mesh.vertices.push(corner);
+        }
+        mesh.indices.extend_from_slice(&[0, 1, 2, 0, 2, 3]);
+        self.submit();
+    }
+
     /// Draws one frame of `texture` into the rectangle `layout` describes, multiplied by `tint` and
     /// thinned by `veil`: the whole sprite the player stands behind.
     pub fn draw_veiled(
@@ -1251,6 +1279,11 @@ fn draw_queue(atlas: &mut SpriteAtlas, draws: &mut [SpriteDraw], dithered: bool)
                         *tint,
                         Veil::of(*opacity, dithered),
                     );
+                } else if dithered
+                    && *texture == ATLAS_TEXTURE
+                    && matches!(draw.focus, Focus::Surface { .. })
+                {
+                    atlas.draw_terrain(*frame, *layout, *tint);
                 } else {
                     atlas.draw(*texture, *frame, *layout, *tint);
                 }
