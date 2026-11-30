@@ -3,7 +3,7 @@
 use iso::assets::artwork_key;
 use iso::assets::{AssetManifest, InkBox, SpriteFrame};
 use iso::lighting::Silhouette;
-use macroquad::prelude::{Image, load_image};
+use macroquad::prelude::Image;
 use std::collections::HashMap;
 
 /// How many atlas texels go into one texel of a mask, on each axis.
@@ -26,13 +26,6 @@ pub struct SilhouetteMasks {
 }
 
 impl SilhouetteMasks {
-    /// Loads the atlas image at `path` and reduces it to coverage, one silhouette per manifest
-    /// entry drawn out of the shared atlas.
-    pub async fn load(path: &str, manifest: &AssetManifest) -> Option<Self> {
-        let image = load_image(path).await.ok()?;
-        Some(Self::from_image(&image, manifest))
-    }
-
     /// Reduces `image` to coverage and indexes the manifest's own frames against it.
     pub fn from_image(image: &Image, manifest: &AssetManifest) -> Self {
         let (width, height) = (

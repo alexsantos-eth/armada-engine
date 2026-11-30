@@ -11,9 +11,13 @@ const FRESH_SEED_KEY: &str = "saves/iso_fresh_seed";
 /// The argument that starts a native run on a fresh world: no save, a new seed.
 #[cfg(any(not(target_arch = "wasm32"), test))]
 const FRESH_FLAG: &str = "--fresh";
-/// The environment variable that keeps a run in fresh mode forever: the save is neither loaded nor
-/// written, whatever the route says.
+/// The environment variable that turns fresh mode off for a native run (`FLUSH=0`); by default every
+/// run is fresh: the save is neither loaded nor written, whatever the route says.
+#[cfg(any(not(target_arch = "wasm32"), test))]
 const FLUSH_VAR: &str = "FLUSH";
+/// Where `web/adapter.js` leaves `0` when the page asked to keep the save (`?keep`), `1` otherwise.
+#[cfg(target_arch = "wasm32")]
+const FLUSH_KEY: &str = "saves/iso_flush";
 
 #[cfg(target_arch = "wasm32")]
 #[link(wasm_import_module = "env")]
@@ -121,15 +125,28 @@ pub fn boot_seed(scene: Option<u64>, fresh: Option<u64>, saved: Option<u64>, def
     scene.or(fresh).or(saved).unwrap_or(default)
 }
 
-/// Whether the variable that asks for a run that never saves is set; only its presence matters.
-fn flush_variable_set(variable: Option<std::ffi::OsString>) -> bool {
-    variable.is_some()
+/// Whether a flush setting leaves fresh mode on: everything but an explicit `0`, `false`, `off` or
+/// `no` does, and so does no setting at all.
+fn flush_setting(value: Option<&str>) -> bool {
+    !matches!(
+        value
+            .map(|value| value.trim().to_ascii_lowercase())
+            .as_deref(),
+        Some("0" | "false" | "off" | "no")
+    )
 }
 
-/// Whether the FLUSH environment variable asks for a run that never saves: the game boots a fresh
-/// world and writes nothing, whatever the route says.
+/// Whether the run is in fresh mode, which is the default: the game boots a new world and writes
+/// nothing, whatever the route says. Native turns it off with `FLUSH=0`, the browser with `?keep`.
 pub fn flush_requested() -> bool {
-    flush_variable_set(std::env::var_os(FLUSH_VAR))
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        flush_setting(std::env::var(FLUSH_VAR).ok().as_deref())
+    }
+    #[cfg(target_arch = "wasm32")]
+    {
+        flush_setting(local_storage_get(FLUSH_KEY).as_deref())
+    }
 }
 
 /// Reads the seed note `web/adapter.js` leaves for `?fresh`: a decimal `u64`, or nothing.
@@ -147,6 +164,26 @@ pub(crate) fn asks_for_fresh<'a>(mut arguments: impl Iterator<Item = &'a String>
     arguments.any(|argument| argument == FRESH_FLAG)
 }
 
+/// The seed a world of `nanos` since the epoch, started by process `process`, boots with.
+pub(crate) fn seed_from_clock(nanos: u64, process: u32) -> u64 {
+    iso::world::fresh_seed(nanos ^ u64::from(process))
+}
+
+/// A new seed drawn from the clock: each run of a `FLUSH` or `--fresh` game gets its own world.
+#[cfg(not(target_arch = "wasm32"))]
+pub fn clock_seed() -> u64 {
+    let nanos = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |elapsed| elapsed.as_nanos() as u64);
+    seed_from_clock(nanos, std::process::id())
+}
+
+/// A new seed drawn from the clock (the browser has no process id; the page's seed is the clock).
+#[cfg(target_arch = "wasm32")]
+pub fn clock_seed() -> u64 {
+    seed_from_clock((macroquad::miniquad::date::now() * 1e9) as u64, 0)
+}
+
 /// A freshly drawn seed when this run starts a fresh world, wiping the save it would otherwise
 /// reopen.
 pub fn take_fresh_seed() -> Option<u64> {
@@ -157,12 +194,7 @@ pub fn take_fresh_seed() -> Option<u64> {
             return None;
         }
         let _ = std::fs::remove_file(crate::app::save_path());
-        let nanos = std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .map_or(0, |elapsed| elapsed.as_nanos() as u64);
-        Some(iso::world::fresh_seed(
-            nanos ^ u64::from(std::process::id()),
-        ))
+        Some(clock_seed())
     }
     #[cfg(target_arch = "wasm32")]
     {

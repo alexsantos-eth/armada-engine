@@ -174,8 +174,6 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 
 #### Funciones y métodos
 
-- [`load`](shadow_view_masks.rs) — Carga la imagen del atlas en `path` y la reduce a cobertura.
-  - Firma: `pub async fn load(path: &str, manifest: &AssetManifest) -> Option<Self> {`
 
 - [`from_image`](shadow_view_masks.rs) — Reduce `image` a cobertura e indexa los frames propios del manifiesto contra ella.
   - Firma: `pub fn from_image(image: &Image, manifest: &AssetManifest) -> Self {`

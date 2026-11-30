@@ -84,79 +84,21 @@ impl SheetAsset {
 
 impl SpriteAtlas {
     /// Builds the lookup over the textures the manifest names: the shared atlas, and then the sheet
-    /// textures in `extra`, each under the path the manifest gave it.
+    /// textures in `extra`, each under the path the manifest gave it. A sheet the manifest names
+    /// that is not in `extra` is left out until [`Self::add_sheets`] brings it.
     pub fn new(
         atlas: Texture2D,
         extra: Vec<(String, Texture2D)>,
         manifest: &AssetManifest,
     ) -> Self {
-        let mut textures = vec![atlas];
         debug_assert_eq!(ATLAS_TEXTURE, 0, "the shared atlas is the first texture");
-        let mut indices: HashMap<&str, usize> = HashMap::new();
-        for (path, texture) in &extra {
-            indices.insert(path.as_str(), textures.len());
-            textures.push(texture.clone());
-        }
-        let index = |entry: &AssetEntry| match &entry.texture {
-            Some(path) => indices.get(path.as_str()).copied(),
-            None => Some(0),
-        };
-        let mut sheet_normals = vec![false; textures.len()];
-        for entry in &manifest.entries {
-            if let (Some(i), Some(size)) = (index(entry), entry.texture_size)
-                && i != ATLAS_TEXTURE
-            {
-                sheet_normals[i] = textures[i].width() >= 2.0 * size.width as f32;
-            }
-        }
-        let mut by_artwork = HashMap::new();
-        let mut sheets = HashMap::new();
-        for entry in &manifest.entries {
-            let Some(texture) = index(entry) else {
-                continue;
-            };
-            if let (Some(sheet), Some(frames)) = (&entry.sheet, &entry.frames)
-                && let Some(ink) = entry.ink
-            {
-                sheets.insert(
-                    artwork_key(&entry.source).to_owned(),
-                    SheetAsset {
-                        ink,
-                        texture,
-                        columns: sheet.columns as usize,
-                        rows: sheet.rows as usize,
-                        frames: frames.clone(),
-                        poses: sheet.poses.clone(),
-                    },
-                );
-            }
-            if let Some(frame) = entry.primary_frame() {
-                by_artwork.insert(
-                    artwork_key(&entry.source).to_owned(),
-                    SpriteAsset {
-                        frame,
-                        ink: entry.ink,
-                        texture,
-                    },
-                );
-            }
-        }
-        let white = by_artwork
-            .get(artwork_key(WHITE_PATCH))
-            .filter(|asset| asset.texture == ATLAS_TEXTURE)
-            .map(|asset| {
-                let texture = &textures[ATLAS_TEXTURE];
-                (
-                    (asset.frame.x as f32 + asset.frame.width as f32 / 2.0) / texture.width(),
-                    (asset.frame.y as f32 + asset.frame.height as f32 / 2.0) / texture.height(),
-                )
-            });
-        Self {
-            textures,
-            sheet_normals,
-            by_artwork,
-            sheets,
-            white,
+        let white_texture = atlas.clone();
+        let mut this = Self {
+            textures: vec![atlas],
+            sheet_normals: vec![false],
+            by_artwork: HashMap::new(),
+            sheets: HashMap::new(),
+            white: None,
             masks: HashMap::new(),
             stamp: None,
             scratch: Mesh {
@@ -164,6 +106,79 @@ impl SpriteAtlas {
                 indices: Vec::new(),
                 texture: None,
             },
+        };
+        for entry in manifest
+            .entries
+            .iter()
+            .filter(|entry| entry.texture.is_none())
+        {
+            this.register(entry, ATLAS_TEXTURE);
+        }
+        this.white = this
+            .by_artwork
+            .get(artwork_key(WHITE_PATCH))
+            .filter(|asset| asset.texture == ATLAS_TEXTURE)
+            .map(|asset| {
+                (
+                    (asset.frame.x as f32 + asset.frame.width as f32 / 2.0) / white_texture.width(),
+                    (asset.frame.y as f32 + asset.frame.height as f32 / 2.0)
+                        / white_texture.height(),
+                )
+            });
+        this.add_sheets(extra, manifest);
+        this
+    }
+
+    /// Brings sheet textures that were left out of [`Self::new`], each under the path the manifest
+    /// gave it; from then on the sheets and sprites drawn out of them are found.
+    pub fn add_sheets(&mut self, extra: Vec<(String, Texture2D)>, manifest: &AssetManifest) {
+        let mut added = Vec::new();
+        for (path, texture) in extra {
+            let index = self.textures.len();
+            self.textures.push(texture);
+            self.sheet_normals.push(false);
+            added.push((path, index));
+        }
+        for entry in &manifest.entries {
+            let Some(path) = &entry.texture else {
+                continue;
+            };
+            let Some(&(_, index)) = added.iter().find(|(added, _)| added == path) else {
+                continue;
+            };
+            if let Some(size) = entry.texture_size {
+                self.sheet_normals[index] = self.textures[index].width() >= 2.0 * size.width as f32;
+            }
+            self.register(entry, index);
+        }
+    }
+
+    /// Records the sheet and the sprite `entry` describes as cut from texture `texture`.
+    fn register(&mut self, entry: &AssetEntry, texture: usize) {
+        if let (Some(sheet), Some(frames)) = (&entry.sheet, &entry.frames)
+            && let Some(ink) = entry.ink
+        {
+            self.sheets.insert(
+                artwork_key(&entry.source).to_owned(),
+                SheetAsset {
+                    ink,
+                    texture,
+                    columns: sheet.columns as usize,
+                    rows: sheet.rows as usize,
+                    frames: frames.clone(),
+                    poses: sheet.poses.clone(),
+                },
+            );
+        }
+        if let Some(frame) = entry.primary_frame() {
+            self.by_artwork.insert(
+                artwork_key(&entry.source).to_owned(),
+                SpriteAsset {
+                    frame,
+                    ink: entry.ink,
+                    texture,
+                },
+            );
         }
     }
 
