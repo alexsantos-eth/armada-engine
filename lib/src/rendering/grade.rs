@@ -234,7 +234,7 @@ pub const SUNSET_GRADE: PhaseGrade = PhaseGrade {
     saturation: 1.1,
     lift: Color::new(0.0, 0.0, 0.0, 1.0),
     sun: Vec3::new(-0.2935, -0.7856, 0.5446),
-    relief: 1.0,
+    relief: 0.35,
 };
 
 /// Night: the moonlit scene, cool, desaturated and with lifted blacks.
