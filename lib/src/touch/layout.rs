@@ -1,8 +1,4 @@
 //! Where the floating stick rests and how big it is.
-//!
-//! The stick has no fixed place while it is used: the first touch puts its base under the
-//! thumb. When no finger is down it rests in the bottom-right corner, as a hint of where it
-//! will be. Sizes scale with the screen height and stay inside small landscape viewports.
 
 /// Screen geometry for one frame: where the stick rests and its radii, in screen pixels.
 #[derive(Clone, Copy, Debug, PartialEq)]

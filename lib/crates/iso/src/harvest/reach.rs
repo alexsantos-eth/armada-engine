@@ -10,12 +10,12 @@ use crate::projection::GridPoint;
 /// beyond [`HARVEST_CONTACT_SLACK`] the player walks up to it before it strikes.
 pub const HARVEST_SIGHT: f64 = 3.5;
 
-/// Columns of gap left between the player's body and the entity's at which it strikes: as close
-/// as the collision lets it come, give or take what one tick of a slow walk covers.
+/// Columns of gap left between the player's body and the entity's at which it strikes: as close as
+/// the collision lets it come, give or take what one tick of a slow walk covers.
 pub const HARVEST_CONTACT_SLACK: f64 = 0.08;
 
-/// Gap, in columns, over which the approach slows from a full walk down to a creep, so the
-/// player arrives instead of walking into the entity and bouncing off it.
+/// Gap, in columns, over which the approach slows from a full walk down to a creep, so the player
+/// arrives instead of walking into the entity and bouncing off it.
 pub const HARVEST_APPROACH_EASE: f64 = 0.6;
 
 /// Slowest share of a full walk the approach eases down to.
@@ -47,8 +47,8 @@ pub struct HarvestTarget {
     pub elevation: i32,
     /// Its footprint cell nearest the feet, the one the player walks towards.
     pub nearest: WorldCoord,
-    /// Columns left between the player's body and that cell's collision square before they
-    /// touch, measured along the axis they are farthest apart on, as the collision is.
+    /// Columns left between the player's body and that cell's collision square before they touch,
+    /// measured along the axis they are farthest apart on, as the collision is.
     pub gap: f64,
     /// Whether the gap is within [`HARVEST_CONTACT_SLACK`], so the player strikes from where it is.
     pub in_reach: bool,
@@ -104,8 +104,8 @@ pub fn pick_harvest_target<'a>(
     })
 }
 
-/// Columns left between a player with feet at `at` and the collision square `entity` has on
-/// `cell`, along the axis they are farthest apart on; negative when they overlap.
+/// Columns left between a player with feet at `at` and the collision square `entity` has on `cell`,
+/// along the axis they are farthest apart on; negative when they overlap.
 fn gap_to(entity: &Entity, cell: WorldCoord, at: GridPoint) -> f64 {
     let side = if entity.walkable() {
         0.0
@@ -118,8 +118,8 @@ fn gap_to(entity: &Entity, cell: WorldCoord, at: GridPoint) -> f64 {
     apart - PLAYER_RADIUS - side / 2.0
 }
 
-/// The walk that takes a player whose feet are at `feet` straight towards `target`'s nearest
-/// cell: a full walk while far, easing down to [`HARVEST_APPROACH_CREEP`] over the last
+/// The walk that takes a player whose feet are at `feet` straight towards `target`'s nearest cell:
+/// a full walk while far, easing down to [`HARVEST_APPROACH_CREEP`] over the last
 /// [`HARVEST_APPROACH_EASE`] of the gap; still when it is already there.
 pub fn approach_walk(target: &HarvestTarget, feet: GridPoint) -> GridPoint {
     let x = f64::from(target.nearest.x) - feet.x;
@@ -135,8 +135,8 @@ pub fn approach_walk(target: &HarvestTarget, feet: GridPoint) -> GridPoint {
     }
 }
 
-/// The columns around a harvested entity at `anchor` its baked shadow may have fallen on: the
-/// area whose bake is stale once it is gone.
+/// The columns around a harvested entity at `anchor` its baked shadow may have fallen on: the area
+/// whose bake is stale once it is gone.
 pub fn shadow_area(anchor: WorldCoord) -> crate::grid::WorldRect {
     crate::grid::WorldRect {
         min_x: anchor.x - HARVEST_SHADOW_SPAN,

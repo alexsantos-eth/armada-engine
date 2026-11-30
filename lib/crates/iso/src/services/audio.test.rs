@@ -3,7 +3,6 @@
 use super::*;
 
 /// A client that implements only the required methods, recording what it is asked to do.
-/// It compiles precisely because the default methods exist.
 #[derive(Default)]
 struct RecordingAudio {
     events: Vec<SoundEvent>,

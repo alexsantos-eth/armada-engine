@@ -1,9 +1,4 @@
 //! The shadows a campfire throws on the entities around it.
-//!
-//! The sun's shadows are baked per chunk and a fire is nothing like the sun: every caster near
-//! one is lit from its own side. So each caster in reach gets a stamp of its own volume laid
-//! away from the flames (`iso::lighting::fire`), kept in the strip under the shadow atlas and
-//! drawn over the ground cells it covers, in the order the baked shadows are.
 
 use std::collections::HashMap;
 use std::rc::Rc;
@@ -15,16 +10,15 @@ use iso::lighting::{
 use crate::lighting::shadow_view::ShadowVolumes;
 use crate::lighting::shadow_view_atlas::{FIRE_SLOT_COUNT, FIRE_SLOT_TEXELS};
 
-/// Texels per tile of a fire shadow: coarser than the baked ones (36), because the strip is
-/// small and the edge of a firelit shadow is soft anyway.
+/// Texels per tile of a fire shadow: coarser than the baked ones (36), because the strip is small
+/// and the edge of a firelit shadow is soft anyway.
 pub const FIRE_STAMP_PIXELS_PER_TILE: u32 = 24;
 
-/// The darkest a fire's shadow gets before the fire's own brightness scales it. Under the
-/// sun's at its darkest: a fire's shadow is a hint, not a second sun.
+/// The darkest a fire's shadow gets before the fire's own brightness scales it.
 pub const FIRE_SHADOW_OPACITY: f32 = 0.7;
 
-/// Seconds a fire's shadow takes to ease in when its caster comes into the fire's reach, the
-/// way the baked ones do after a bake lands.
+/// Seconds a fire's shadow takes to ease in when its caster comes into the fire's reach, the way
+/// the baked ones do after a bake lands.
 pub const FIRE_SHADOW_FADE_SECONDS: f32 = crate::game::config::PHASE_TRANSITION_SECONDS;
 
 /// Radius of the box blur that rounds a stamp's corners, in texels (under a tenth of a tile): a swept square is a hard parallelogram, and the baked shadows are not.
@@ -70,8 +64,7 @@ pub struct FirePatch {
 
 impl FirePatch {
     /// The cells it covers, and for each the texel square of the stamp it reads: `(cell, x, y)`
-    /// with `x` and `y` the square's corner in the slot, in texels. Cells with no shadow in them
-    /// are left out.
+    /// with `x` and `y` the square's corner in the slot, in texels.
     pub fn cells(&self) -> Vec<((i32, i32), u32, u32)> {
         let stamp = &*self.stamp;
         let per = stamp.pixels_per_tile;
@@ -125,7 +118,7 @@ pub struct SlotWrite {
 
 impl FireShadows {
     /// Plans this frame's patches for `casters` lit by `fires`: the nearest `FIRE_SLOT_COUNT`
-    /// casters in reach win a slot. Returns the patches and the strip writes they need.
+    /// casters in reach win a slot.
     pub fn plan(
         &mut self,
         casters: &[FireCaster],

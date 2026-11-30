@@ -1,7 +1,4 @@
 //! The rules of the world editor: the brush, what a stroke changes, and how to take it back.
-//!
-//! This domain owns the editing rules, not the overlay: the client reads the pointer and paints
-//! the panel, and every decision a stroke takes lives here, testable without a window.
 
 mod browse;
 mod brush;

@@ -174,13 +174,8 @@ pub struct ShadowPoint {
     pub elevation: f64,
 }
 
-/// Where a pixel of an upright sprite is in the world, so the ground's horizon can be asked
-/// about it.
-///
-/// The sprite is the same cut-out [`super::shadow::silhouette_matrix`] lays down: it stands on
-/// `foot`, faces the sun, and a pixel across it moves across the light, not along world `x`. A
-/// pixel above the sprite's own ground point is that much higher in blocks; one below it is on
-/// the ground, since artwork drawn under the foot is the part resting on it.
+/// Where a pixel of an upright sprite is in the world, so the ground's horizon can be asked about
+/// it.
 pub fn receiver_point(
     foot: ShadowPoint,
     screen_foot: (f64, f64),

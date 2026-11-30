@@ -49,8 +49,7 @@ pub enum TradeError {
     TooPoor,
 }
 
-/// Sells up to `amount` units of `item` at this market and returns the coins earned. Selling
-/// less than asked is fine when the player carries less; selling nothing is an error.
+/// Sells up to `amount` units of `item` at this market and returns the coins earned.
 pub fn sell_item(
     inventory: &mut Inventory,
     wallet: &mut Wallet,
@@ -71,8 +70,7 @@ pub fn sell_item(
     Ok(coins)
 }
 
-/// Buys one `tool` off today's shelf into the belt and returns its price. A tool already owned
-/// can be bought again: the belt counts the units.
+/// Buys one `tool` off today's shelf into the belt and returns its price.
 pub fn buy_tool(
     toolbelt: &mut Toolbelt,
     wallet: &mut Wallet,

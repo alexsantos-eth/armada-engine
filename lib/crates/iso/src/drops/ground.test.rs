@@ -1,5 +1,5 @@
-//! Tests for the items lying on the ground: where a felling drops them, picking them up and
-//! their part of a save.
+//! Tests for the items lying on the ground: where a felling drops them, picking them up and their
+//! part of a save.
 
 use super::*;
 use crate::drops::plan_pieces;

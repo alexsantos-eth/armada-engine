@@ -1,6 +1,4 @@
 //! An offscreen scene pass that is composited before the interface.
-//!
-//! Its GPU path requires manual verification in native and WASM runs.
 
 use macroquad::prelude::*;
 
@@ -65,10 +63,8 @@ impl SceneTarget {
         set_camera(&camera);
     }
 
-    /// Returns to the framebuffer and composites the completed scene at native resolution,
-    /// applying `grade` through `material` when the grade shader loaded; untouched otherwise.
-    /// The depth of field reads `depth`, focused at `focus`; `menu_blur` pixels of blur cover the
-    /// whole scene behind an open menu. `lamps` are the fires' lights and the tile's size in pixels.
+    /// Returns to the framebuffer and composites the completed scene at native resolution, applying
+    /// `grade` through `material` when the grade shader loaded; untouched otherwise.
     pub fn present(
         &self,
         material: Option<&GradeMaterial>,

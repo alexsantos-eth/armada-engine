@@ -1,7 +1,4 @@
-//! What the water shows of the scene: the reflections of the things standing around it. A sprite
-//! drawn above its ground (a jump) is mirrored the same lift deeper in the water, so the arc
-//! reads in the reflection too. The surface is never a mirror: every reflection is drawn as a
-//! smear of copies hanging deeper, wider the further below the surface it hangs.
+//! What the water shows of the scene: the reflections of the things standing around it.
 
 use iso::assets::{SpriteFrame, SpriteLayout};
 use iso::projection::{ProjectionConfig, ScreenPoint};
@@ -27,11 +24,6 @@ pub const REFLECTION_TINT: Color = Color::new(
 
 /// Reflections draw in the layer of the shadows baked on the ground: over the water's own block,
 /// under whatever stands on the water or in front of it, under the player.
-///
-/// They share the layer rather than taking one between the water and its shadows, because a
-/// water top and a reflection on it are never both dark: the sun is low and the shadows that
-/// reach open water are the long ones. What matters is that neither draws over what stands in
-/// front of it, and that is the depth, not the layer.
 pub const REFLECTION_LAYER: i32 = crate::lighting::shadow_view::GROUND_SHADOW_LAYER;
 
 /// How far from its drawing the water still shows of something, in blocks: the search window opens
@@ -52,14 +44,14 @@ pub struct WaterCell {
 pub enum Reflected {
     /// A sprite the scene drew standing up, which the water shows upside down.
     Standing { turn_at: Option<f64> },
-    /// Artwork that is already drawn as the water shows it — an asset's own reflection, laid
-    /// where its generator put it. See [`iso::water::lay_on_water`].
+    /// Artwork that is already drawn as the water shows it — an asset's own reflection, laid where
+    /// its generator put it.
     AsDrawn,
 }
 
 /// The sprite being mirrored and the ground it stands on: the atlas slot it draws from, the
-/// artwork's place on screen, and where its feet are, in blocks above the ground — `lift`
-/// included for a jump, whose arc the water shows too.
+/// artwork's place on screen, and where its feet are, in blocks above the ground — `lift` included
+/// for a jump, whose arc the water shows too.
 #[derive(Clone, Copy, Debug)]
 pub struct ReflectionSprite {
     /// Atlas texture the artwork is cut from.
@@ -86,10 +78,6 @@ fn smeared_tint(alpha: f64) -> Color {
 }
 
 /// Queues what the water shows of `sprite`, cut to the water cells it falls on.
-///
-/// `sprite`'s `lift` is how many blocks the caster is above the ground it stands on. The
-/// waterline does not rise with the jump — the reflection hangs from it — but the mirrored
-/// artwork sinks below it by the same lift, so the arc reads in the water too.
 pub fn collect_reflection(
     sprite: ReflectionSprite,
     reflected: Reflected,

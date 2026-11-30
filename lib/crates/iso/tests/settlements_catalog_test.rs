@@ -1,6 +1,4 @@
 //! Integration test for the settlement catalogue.
-//! Loads `data/settlements.json` together with the entity and wfc catalogues, the way
-//! the client does, and checks that the shipped zones grow a village and leave the wild alone.
 
 fn entities() -> iso::entities::EntityCatalog {
     serde_json::from_str(include_str!("../../../data/entities.json"))

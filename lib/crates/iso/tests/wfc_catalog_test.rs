@@ -1,6 +1,4 @@
 //! Integration test for the wfc catalogue.
-//! Loads `data/wfc.json` together with the biomes and the entity catalogues, the way the
-//! client does, and checks that the shipped content can grow the rest of the world.
 
 fn entities() -> iso::entities::EntityCatalog {
     serde_json::from_str(include_str!("../../../data/entities.json"))

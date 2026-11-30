@@ -10,12 +10,11 @@ use iso::scene_order::{
 /// Columns walked per cycle of the walk sheet:
 pub const WALK_STRIDE: f64 = 1.4;
 
-/// Columns swum per cycle of the crawl: one pull of each arm. Shorter than [`WALK_STRIDE`],
-/// because a swimmer covers less ground per stroke than a walker does per step.
+/// Columns swum per cycle of the crawl: one pull of each arm.
 pub const SWIM_STRIDE: f64 = 0.75;
 
-/// Columns per frame under which a swimmer counts as floating still rather than swimming along,
-/// so that drifting to a stop settles into treading water.
+/// Columns per frame under which a swimmer counts as floating still rather than swimming along, so
+/// that drifting to a stop settles into treading water.
 pub const SWIM_MOVING: f64 = 0.0005;
 
 /// Real milliseconds one cycle of the idle sheet lasts: two beats of the monkey's dance.
@@ -28,19 +27,19 @@ pub const IDLE_DELAY_MS: f64 = 300.0;
 /// The walk pose used in the air when there is no jump sheet: the legs furthest apart, a leap.
 pub const AIR_POSE: i32 = 3;
 
-/// How fast the feet pedal while the player skids: twice walking pace, and backwards when it
-/// has let go of the controls and is only sliding.
+/// How fast the feet pedal while the player skids: twice walking pace, and backwards when it has
+/// let go of the controls and is only sliding.
 pub const SKID_PEDAL: f64 = 2.0;
 
-/// The facing the player starts with, before it has walked anywhere: towards the camera, which
-/// is `south` in [`PLAYER_FACINGS`].
+/// The facing the player starts with, before it has walked anywhere: towards the camera, which is
+/// `south` in [`PLAYER_FACINGS`].
 pub const START_FACING: usize = 12;
 
 /// Real milliseconds the figure spends on each facing it passes through while it turns.
 pub const TURN_MS_PER_FACING: f64 = 35.0;
 
-/// What one frame does to the animation: where the player is going, what it is doing, and how
-/// far it moved since the frame before.
+/// What one frame does to the animation: where the player is going, what it is doing, and how far
+/// it moved since the frame before.
 #[derive(Clone, Copy, Debug)]
 pub struct PlayerMoment {
     /// How far into a climb the player is, or `None` if it is not climbing.
@@ -215,10 +214,6 @@ impl PlayerAnimation {
 
     /// Steps the facing towards `target` by the shorter way round, one facing per
     /// [`TURN_MS_PER_FACING`].
-    ///
-    /// Time that does not add up to a whole step is kept for the next frame, so the turn takes
-    /// the same time however often this is called; arriving clears it, so a figure that has
-    /// stood still does not snap a facing the instant it is asked to turn.
     fn turn_towards(&mut self, target: usize, elapsed_ms: f64) {
         let facings = PLAYER_FACINGS.len();
         if target == self.facing {
@@ -240,8 +235,8 @@ impl PlayerAnimation {
         }
     }
 
-    /// The facing the player is drawn in, an index into [`PLAYER_FACINGS`]: what is on its
-    /// back (the jetpack's nozzles) is worked out from this.
+    /// The facing the player is drawn in, an index into [`PLAYER_FACINGS`]: what is on its back
+    /// (the jetpack's nozzles) is worked out from this.
     pub fn facing(&self) -> usize {
         self.facing
     }
@@ -265,8 +260,8 @@ impl PlayerAnimation {
     }
 }
 
-/// Which of the five jump columns a phase uses; `Ground` never reaches here and takes the
-/// first, the same column a take-off shows.
+/// Which of the five jump columns a phase uses; `Ground` never reaches here and takes the first,
+/// the same column a take-off shows.
 fn phase_column(phase: PlayerJumpPhase) -> usize {
     match phase {
         PlayerJumpPhase::Ground | PlayerJumpPhase::Takeoff => 0,

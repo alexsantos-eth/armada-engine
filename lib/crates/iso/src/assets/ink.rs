@@ -54,8 +54,8 @@ impl InkBox {
 }
 
 /// One measured box, in the template's own units, as the manifest records it: relative to the
-/// anchor cell's ground centre, and shifted back along the footprint so that a multi-cell
-/// asset is placed from the cell it is anchored to.
+/// anchor cell's ground centre, and shifted back along the footprint so that a multi-cell asset is
+/// placed from the cell it is anchored to.
 fn ink_box(left: f64, top: f64, width: f64, height: f64, footprint: (i32, bool)) -> InkBox {
     let (run, along_drawing_x) = footprint;
     let steps = f64::from(run - 1);
@@ -68,8 +68,8 @@ fn ink_box(left: f64, top: f64, width: f64, height: f64, footprint: (i32, bool))
     }
 }
 
-/// The footprint declared by an asset's `data.json`, `"3x1x5"`: cells along x, cells along y
-/// and blocks tall. A PNG has no room for it, so it sits in the sidecar beside the image.
+/// The footprint declared by an asset's `data.json`, `"3x1x5"`: cells along x, cells along y and
+/// blocks tall.
 pub fn sidecar_tiles(json: &str) -> Option<&str> {
     let tiles = json.split("\"tiles\"").nth(1)?.split('"').nth(1)?;
     (!tiles.is_empty()).then_some(tiles)
@@ -78,7 +78,6 @@ pub fn sidecar_tiles(json: &str) -> Option<&str> {
 /// The template canvas `tiles` implies, as `(x, y, width, height)` in the template's own units: the
 /// canvas `artifacts/vox/clay/vox_render.py` draws an asset of that footprint on, so that its
 /// pixels map back to the template by it.
-/// Assets that reach below the ground plane (the pier) are not described by it.
 pub fn template_canvas(tiles: Option<&str>) -> (f64, f64, f64, f64) {
     let (along, across, high) = tile_counts(tiles);
     let half_tile = TEMPLATE_TILE_WIDTH / 2.0;
@@ -91,10 +90,6 @@ pub fn template_canvas(tiles: Option<&str>) -> (f64, f64, f64, f64) {
 }
 
 /// The artwork's bounding box, from the opaque pixels of an asset drawn on its template canvas.
-///
-/// `canvas` is the size in pixels of the whole template canvas the image was drawn on, and
-/// `bounds` the box of its opaque pixels as `(min_x, min_y, max_x, max_y)`, the maxima being
-/// one past the last opaque row and column. The box is in tile widths, relative to the anchor.
 pub fn measure_ink(
     canvas: (u32, u32),
     bounds: (u32, u32, u32, u32),
@@ -142,8 +137,8 @@ fn footprint_of(tiles: Option<&str>) -> (i32, bool) {
     }
 }
 
-/// The three counts of a footprint string, each at least one: cells along the drawing's x
-/// axis, cells along its y axis, and blocks tall.
+/// The three counts of a footprint string, each at least one: cells along the drawing's x axis,
+/// cells along its y axis, and blocks tall.
 fn tile_counts(tiles: Option<&str>) -> (i32, i32, i32) {
     let Some(tiles) = tiles else {
         return (1, 1, 1);

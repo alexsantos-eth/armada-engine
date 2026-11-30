@@ -44,8 +44,7 @@ pub enum PlayerMotionEvent {
     Swim,
     /// In the water with its head under.
     Sink,
-    /// On the ground, pushed back by a body it walked into. Only sent with the feet down, so
-    /// from the air or the water it means the player came down or out still being pushed.
+    /// On the ground, pushed back by a body it walked into.
     Bump,
     /// On the ground and still, with the gather key held on something in reach.
     Gather,

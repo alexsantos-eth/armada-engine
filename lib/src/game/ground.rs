@@ -66,9 +66,8 @@ fn water_cell_of(column: Option<TerrainColumn>) -> Option<WaterCell> {
     })
 }
 
-/// The water of every cell drawn this frame, by absolute cell: what the reflections and the
-/// terrain ask instead of walking the world cell by cell. A frame that shows no water holds
-/// nothing, and its reflections are skipped whole.
+/// The water of every cell drawn this frame, by absolute cell: what the reflections and the terrain
+/// ask instead of walking the world cell by cell.
 pub(crate) struct WaterField {
     cells: HashMap<(i32, i32), WaterCell>,
 }

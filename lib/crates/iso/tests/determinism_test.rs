@@ -1,7 +1,5 @@
-//! Determinism contract: the same seed gives the same world and the same crowd, whatever the
-//! thread timing, the `HashMap` iteration order of a run or the order chunks are asked for.
-//! This is the base lockstep multiplayer builds on; the engine draws no number from the OS or the
-//! clock, so every random thing must be a pure function of `(seed, coordinates, tick)`.
+//! Determinism contract: the same seed gives the same world and the same crowd, whatever the thread
+//! timing, the `HashMap` iteration order of a run or the order chunks are asked for.
 
 use iso::entities::EntityCatalog;
 use iso::grid::{ChunkCoord, WorldCoord};

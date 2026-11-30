@@ -1,11 +1,5 @@
 //! The editing session: the brush in hand, the menu, the pointer over the chunk and the strokes
 //! taken.
-//!
-//! The session reads the pointer and the keyboard, asks the menu what was pressed and hands
-//! every decision to `iso::maker`. What it cannot test without a window — the pointer, the
-//! keyboard and the painting — is a thin pass over the rules checked in `session.test.rs` and
-//! in the domain; it is looked at by hand with `scripts/run-native.sh run --locked -- --maker`
-//! or, without a person, with `scenes/pr-maker-*.json`.
 
 use iso::grid::{CHUNK_SIZE, ChunkCoord, WorldCoord, to_chunk_coord, to_world_coord};
 use iso::lighting::BakePhase;
@@ -74,8 +68,8 @@ fn note_for(stroke: MakerStroke, tool: MakerTool) -> &'static str {
     }
 }
 
-/// Whether any of the presses of this frame lands on a piece of the menu, laid out as it was
-/// when the press happened (before the press changed it).
+/// Whether any of the presses of this frame lands on a piece of the menu, laid out as it was when
+/// the press happened (before the press changed it).
 fn press_lands_on_menu(widgets: &[crate::maker::menu::Widget], taps: &[(f32, f32)]) -> bool {
     taps.iter().any(|(x, y)| covers(widgets, *x, *y))
 }
@@ -125,8 +119,7 @@ pub(crate) struct MakerSession {
     /// Whether a finger paints the world on a touch screen instead of walking.
     finger_paints: bool,
     hovered: Option<WorldCoord>,
-    /// Whether the press in progress began on the menu. It never turns into a stroke, even when
-    /// the press closes the menu and leaves the world under the finger.
+    /// Whether the press in progress began on the menu.
     pressed_menu: bool,
     /// The cell this drag has already painted, so holding the button does not stack strokes.
     painted: Option<WorldCoord>,
@@ -156,8 +149,7 @@ impl MakerSession {
         }
     }
 
-    /// A session that starts as a scene file describes: its menu open, its tool in hand. Only a
-    /// scripted run asks for this; the editor itself opens with everything put away.
+    /// A session that starts as a scene file describes: its menu open, its tool in hand.
     pub(crate) fn opened_by(
         mut self,
         scene: &iso::testbed::SceneMaker,
@@ -202,8 +194,8 @@ impl MakerSession {
         self.menu.typing
     }
 
-    /// The rectangles a touch must not turn into walking or jumping: the menu where a finger is
-    /// on it, and the whole screen when fingers paint.
+    /// The rectangles a touch must not turn into walking or jumping: the menu where a finger is on
+    /// it, and the whole screen when fingers paint.
     pub(crate) fn touch_blocks(&self, touch: bool) -> Vec<Rect> {
         if touch && self.finger_paints {
             return vec![Rect::new(0.0, 0.0, screen_width(), screen_height())];
@@ -217,8 +209,8 @@ impl MakerSession {
         self.note_left = if note.is_empty() { 0.0 } else { NOTE_MS };
     }
 
-    /// The centre cell of the edited chunk: where the menu reads how many choices the world
-    /// offers, so the palettes it lists are the ones this chunk is painted from.
+    /// The centre cell of the edited chunk: where the menu reads how many choices the world offers,
+    /// so the palettes it lists are the ones this chunk is painted from.
     fn centre(&self) -> WorldCoord {
         to_world_coord(
             self.chunk,

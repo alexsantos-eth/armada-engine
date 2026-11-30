@@ -1,5 +1,5 @@
-//! Ambient particles: motes of pollen on bright days and fireflies on dark nights, drifting
-//! where the wind takes them.
+//! Ambient particles: motes of pollen on bright days and fireflies on dark nights, drifting where
+//! the wind takes them.
 
 use iso::lighting::BakePhase;
 use iso::player::voxel_faces;
@@ -167,8 +167,8 @@ impl AmbientParticles {
         self.particles.len()
     }
 
-    /// Ages every particle by `elapsed_ms` of real time, spawns whatever the phase and the
-    /// ground allow, and drops whatever wandered out of the world.
+    /// Ages every particle by `elapsed_ms` of real time, spawns whatever the phase and the ground
+    /// allow, and drops whatever wandered out of the world.
     pub fn update(&mut self, elapsed_ms: f64, env: &SpawnEnv) {
         let elapsed = elapsed_ms.max(0.0);
         let dt = elapsed / 1000.0;
@@ -247,8 +247,8 @@ impl AmbientParticles {
         }
     }
 
-    /// Attempts one spawn of `kind` somewhere in the disc around the centre; if the ground is
-    /// not generated there or the kind does not belong to this patch, nothing comes of it.
+    /// Attempts one spawn of `kind` somewhere in the disc around the centre; if the ground is not
+    /// generated there or the kind does not belong to this patch, nothing comes of it.
     fn spawn_one(&mut self, kind: AmbientKind, env: &SpawnEnv) {
         if self.particles.len() >= MAX_PARTICLES {
             return;
@@ -356,8 +356,8 @@ fn bob(particle: &Particle) -> f64 {
     }
 }
 
-/// How hard the wind blows right now, from `time_ms`: a slow swell with a quicker chop on it,
-/// so the drift never feels metronomic.
+/// How hard the wind blows right now, from `time_ms`: a slow swell with a quicker chop on it, so
+/// the drift never feels metronomic.
 fn gust(time_ms: f64) -> f64 {
     0.72 + 0.28 * (time_ms / 1800.0).sin() * (time_ms / 460.0 + 1.3).sin()
 }

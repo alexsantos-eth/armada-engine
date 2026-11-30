@@ -12,8 +12,8 @@ pub const SETTLEMENTS_SCHEMA_VERSION: u32 = 2;
 /// building its lots raise, and how thickly the village greenery fills it.
 #[derive(Clone, Debug, PartialEq)]
 pub struct ZoneProfile {
-    /// Density of village greenery here: `0` plants none, `1` keeps the catalogue's spacing,
-    /// and a larger number tightens it, so a park grows thicker than a back lane.
+    /// Density of village greenery here: `0` plants none, `1` keeps the catalogue's spacing, and a
+    /// larger number tightens it, so a park grows thicker than a back lane.
     pub greens: f64,
     multipliers: Vec<f64>,
     lots: Vec<f64>,
@@ -45,9 +45,9 @@ pub enum ZoneRole {
     Edge,
     /// The streets between the blocks and the exits into the wild.
     Street,
-    /// Optional: the rim of a block that stands right in front of a street, seen from the
-    /// camera (its `+x` or `+y` neighbour is a street), kept to low decor so nothing tall hides
-    /// a player walking that street. Without a verge zone the rim keeps its block's zone.
+    /// Optional: the rim of a block that stands right in front of a street, seen from the camera
+    /// (its `+x` or `+y` neighbour is a street), kept to low decor so nothing tall hides a player
+    /// walking that street.
     Verge,
 }
 
@@ -70,8 +70,8 @@ impl ZoneRole {
     }
 }
 
-/// One semantic zone of a settlement: its role in the block grid, how often it wins a block
-/// against the other zones of its kind (`share`), and what it grows.
+/// One semantic zone of a settlement: its role in the block grid, how often it wins a block against
+/// the other zones of its kind (`share`), and what it grows.
 #[derive(Clone, Debug, PartialEq)]
 pub struct SettlementZone {
     /// Stable identifier used by the engine and the content (`center`, `residential`…).
@@ -80,8 +80,8 @@ pub struct SettlementZone {
     pub role: ZoneRole,
     /// Relative weight against the other residential and park zones when a block is dealt.
     pub share: f64,
-    /// Whether every lot of one block raises the same building, so a block reads as a market
-    /// or a row of one trade instead of a mix.
+    /// Whether every lot of one block raises the same building, so a block reads as a market or a
+    /// row of one trade instead of a mix.
     pub uniform: bool,
     /// What this zone grows.
     pub profile: ZoneProfile,
@@ -110,26 +110,26 @@ pub struct LayoutRules {
     pub lots_min: u32,
     /// Most lots on a block; never more than [`LayoutRules::slots`] holds.
     pub lots_max: u32,
-    /// Whether a residential block also raises lots inside its rim, a second row behind the
-    /// ones beside the street, once those are taken.
+    /// Whether a residential block also raises lots inside its rim, a second row behind the ones
+    /// beside the street, once those are taken.
     pub inner_lots: bool,
     /// How often a block breaks the square: notched, shrunk or merged with a neighbour.
     pub shapes: ShapeShares,
 }
 
-/// The share of blocks that leave the plain square, each in `[0, 1]` and together no more
-/// than one: the rest stay square.
+/// The share of blocks that leave the plain square, each in `[0, 1]` and together no more than one:
+/// the rest stay square.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct ShapeShares {
     /// Share of blocks that lose a corner square of half their side to the street.
     pub notch: f64,
     /// Share of blocks that lose one whole side row to the street.
     pub shrink: f64,
-    /// Share of blocks that swallow the street towards their `+x` or `+y` neighbour and grow
-    /// into one double block with it.
+    /// Share of blocks that swallow the street towards their `+x` or `+y` neighbour and grow into
+    /// one double block with it.
     pub merge: f64,
-    /// Share of blocks cut in two by an alley through their middle, joining the streets on
-    /// either side.
+    /// Share of blocks cut in two by an alley through their middle, joining the streets on either
+    /// side.
     pub split: f64,
 }
 
@@ -144,8 +144,8 @@ impl LayoutRules {
         self.edge.max(self.exit)
     }
 
-    /// The cells of a block that may hold a lot, as offsets from its low corner: every other
-    /// cell of its rim, so each lot touches a street and no two lots touch, front first; with
+    /// The cells of a block that may hold a lot, as offsets from its low corner: every other cell
+    /// of its rim, so each lot touches a street and no two lots touch, front first; with
     /// `inner_lots`, every other cell of the whole block.
     pub fn slots(&self) -> Vec<(i32, i32)> {
         let last = self.block - 1;
@@ -198,8 +198,8 @@ pub struct PatioRules {
     pub grove_chance: f64,
 }
 
-/// The validated settlement content: the field that lays settlements down, the block grid each
-/// one is cut into and the zones that fill it.
+/// The validated settlement content: the field that lays settlements down, the block grid each one
+/// is cut into and the zones that fill it.
 #[derive(Clone, Debug, PartialEq)]
 pub struct SettlementCatalog {
     /// The schema the file declared; always [`SETTLEMENTS_SCHEMA_VERSION`] after validation.
@@ -297,8 +297,8 @@ pub enum SettlementError {
     },
     /// A greenery rule was not a finite, positive, ascending set of distances.
     InvalidGreensRules,
-    /// A patio rule was out of range: shares outside `[0, 1]`, a descending count or a
-    /// reach of no columns at all.
+    /// A patio rule was out of range: shares outside `[0, 1]`, a descending count or a reach of no
+    /// columns at all.
     InvalidPatio,
     /// A default multiplier was not finite and non-negative.
     InvalidDefault {
@@ -569,8 +569,8 @@ fn greens_of(raw: &RawGreens) -> Result<GreensRules, SettlementError> {
     })
 }
 
-/// Resolves one weight map against the entity catalogue, expanding wfc families onto their
-/// members; a blueprint key wins over the family it belongs to.
+/// Resolves one weight map against the entity catalogue, expanding wfc families onto their members;
+/// a blueprint key wins over the family it belongs to.
 fn weights_of(
     raw: &HashMap<String, f64>,
     default: f64,
@@ -661,8 +661,8 @@ fn check_roles(zones: &[SettlementZone]) -> Result<(), SettlementError> {
     Ok(())
 }
 
-/// Parses and validates the settlement content against the entity catalogue it places and the
-/// wfc catalogue whose families and weights its zones reshape.
+/// Parses and validates the settlement content against the entity catalogue it places and the wfc
+/// catalogue whose families and weights its zones reshape.
 pub fn parse_settlements(
     json: &str,
     entities: &EntityCatalog,

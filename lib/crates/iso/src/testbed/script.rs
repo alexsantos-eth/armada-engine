@@ -1,8 +1,4 @@
 //! The run's clockwork: which step a scripted frame is on, and what that frame does.
-//!
-//! One call per frame. Steps that only change the world are taken on the spot and the machine
-//! moves on within the same frame; steps that move the player, let time pass or capture the
-//! screen end it. A settle holds the frame until the client says the light is up to date.
 
 use crate::lighting::BakePhase;
 use crate::services::NormalizedInput;
@@ -84,8 +80,7 @@ impl Script {
         self.steps.len()
     }
 
-    /// The frame to take now. `lit` is whether the client has the world on screen generated and
-    /// its light baked; a settle waits for it.
+    /// The frame to take now.
     pub fn frame(&mut self, lit: bool) -> ScriptFrame {
         let frame = self.next_frame(lit);
         self.gathering = frame.input.gather_held;
@@ -186,8 +181,8 @@ impl Script {
         }
     }
 
-    /// Spends one of the `frames` the step in hand owes, and says whether it owed none left, so
-    /// the machine moves on to the next step.
+    /// Spends one of the `frames` the step in hand owes, and says whether it owed none left, so the
+    /// machine moves on to the next step.
     fn spend(&mut self, frames: u32) -> bool {
         if self.left == 0 {
             self.left = frames;

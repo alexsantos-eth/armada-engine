@@ -1,16 +1,4 @@
 //! How long the last frame took, measured on the browser's rendering-update timestamp.
-//!
-//! The web build reads the instant `requestAnimationFrame` hands its callback through the
-//! `iso_frame_timestamp` import (the same FFI pattern as `touch::platform`), instead of the
-//! wall clock macroquad samples when the frame body starts. The wall clock moves with event
-//! dispatch and is quantised to the millisecond, so on iOS Safari a touch turned a steady
-//! cadence into a visibly uneven one; the rendering-update timestamp does not move with it.
-//! Native builds have no such import and keep using the window's own measurement.
-//!
-//! On top of that the clock paces what it reports: it learns the delivered cadence, snaps a
-//! measurement that is within `SNAP_TOLERANCE` of a whole number of cadences onto it, and
-//! spreads a frame the browser deferred over the frames that follow instead of handing the
-//! whole gap to the simulation at once.
 
 /// One frame at sixty, for a measurement that is not a duration.
 pub(crate) const DEFAULT_FRAME_MS: f64 = 1000.0 / 60.0;
@@ -45,8 +33,8 @@ pub(crate) fn frame_timestamp_seconds() -> Option<f64> {
     }
 }
 
-/// A measurement as a duration: anything that is not one becomes a frame at sixty, and
-/// anything longer than a quarter second is clamped to it.
+/// A measurement as a duration: anything that is not one becomes a frame at sixty, and anything
+/// longer than a quarter second is clamped to it.
 fn sanitised_ms(value: f64) -> f64 {
     if !value.is_finite() || value <= 0.0 {
         return DEFAULT_FRAME_MS;
@@ -71,8 +59,8 @@ fn snap_to_cadence(raw_ms: f64, cadence_ms: f64) -> f64 {
     }
 }
 
-/// The frame clock: the previous rendering-update instant, the measurements the cadence is
-/// read from, and the time a deferred frame still owes.
+/// The frame clock: the previous rendering-update instant, the measurements the cadence is read
+/// from, and the time a deferred frame still owes.
 pub(crate) struct FrameClock {
     last_seconds: Option<f64>,
     history: [f64; HISTORY_LEN],
@@ -93,9 +81,7 @@ impl FrameClock {
         }
     }
 
-    /// How long this frame should count as, in milliseconds. `timestamp_seconds` is the
-    /// browser's rendering-update instant when the platform has one, and `fallback_ms` is
-    /// what the window measured, used until there are two timestamps to subtract.
+    /// How long this frame should count as, in milliseconds.
     pub(crate) fn tick(&mut self, timestamp_seconds: Option<f64>, fallback_ms: f64) -> f64 {
         let raw_ms = self.measure_ms(timestamp_seconds, fallback_ms);
         self.record(raw_ms);
@@ -105,8 +91,8 @@ impl FrameClock {
         }
     }
 
-    /// The gap between this rendering update and the previous one, falling back to the
-    /// window's measurement when there is no usable pair of timestamps.
+    /// The gap between this rendering update and the previous one, falling back to the window's
+    /// measurement when there is no usable pair of timestamps.
     fn measure_ms(&mut self, timestamp_seconds: Option<f64>, fallback_ms: f64) -> f64 {
         let fallback_ms = sanitised_ms(fallback_ms);
         let Some(now_seconds) = timestamp_seconds.filter(|value| value.is_finite() && *value > 0.0)
@@ -128,8 +114,8 @@ impl FrameClock {
         self.samples = self.samples.saturating_add(1);
     }
 
-    /// The cadence the browser is actually delivering, once the window has filled: the median
-    /// of its measurements, so one deferred frame does not move it.
+    /// The cadence the browser is actually delivering, once the window has filled: the median of
+    /// its measurements, so one deferred frame does not move it.
     fn cadence_ms(&self) -> Option<f64> {
         if self.samples < HISTORY_LEN {
             return None;
@@ -139,9 +125,9 @@ impl FrameClock {
         Some(sorted[HISTORY_LEN / 2])
     }
 
-    /// The measurement as the simulation sees it: a frame that ran long hands over no more
-    /// than a quarter cadence of extra time and owes the rest, and the frames that follow pay
-    /// that back a quarter cadence at a time.
+    /// The measurement as the simulation sees it: a frame that ran long hands over no more than a
+    /// quarter cadence of extra time and owes the rest, and the frames that follow pay that back a
+    /// quarter cadence at a time.
     fn paced_ms(&mut self, raw_ms: f64, cadence_ms: f64) -> f64 {
         let snapped_ms = snap_to_cadence(raw_ms, cadence_ms);
         let ceiling_ms = cadence_ms * (1.0 + CATCH_UP_SHARE);

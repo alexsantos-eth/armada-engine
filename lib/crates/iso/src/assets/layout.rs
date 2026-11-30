@@ -16,9 +16,6 @@ pub struct SpriteLayout {
 
 /// Places an asset's artwork so that it lands where it was drawn, relative to `ground`: the
 /// projected centre of the top face of the cell the asset stands on.
-///
-/// Both axes scale by the tile *width*, because the artwork is drawn in the same 2:1 screen
-/// space the projection uses.
 pub fn ink_layout(ground: ScreenPoint, ink: InkBox, tile_width: f64) -> SpriteLayout {
     SpriteLayout {
         x: ground.x + ink.x * tile_width,
@@ -41,8 +38,8 @@ impl SpriteBand {
         &self.corners[..self.len]
     }
 
-    /// Where each corner reads the whole artwork, as `(along, down)` fractions of the
-    /// layout's width and height; a sheared band keeps these un-sheared.
+    /// Where each corner reads the whole artwork, as `(along, down)` fractions of the layout's
+    /// width and height; a sheared band keeps these un-sheared.
     pub fn uvs(&self) -> &[(f64, f64)] {
         &self.uvs[..self.len]
     }
@@ -97,9 +94,7 @@ pub fn footprint_band(
 
 /// The piece of `layout` above (`top`) or below the horizontal line at `cut`, `cut` being a
 /// fraction of the height from the top, clamped to `(0, 1)`; `None` when the cut splits off
-/// nothing. The piece's far edge sits `shear` pixels to the right of where it would sit, the
-/// edge on the cut line does not move, so the top piece leans around the cut; the bottom piece
-/// (`top: false`) ignores `shear` and never moves.
+/// nothing.
 pub fn sway_band(layout: SpriteLayout, cut: f64, shear: f64, top: bool) -> Option<SpriteBand> {
     if !cut.is_finite() {
         return None;

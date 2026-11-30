@@ -6,13 +6,8 @@ use crate::terrain::TerrainMaterial;
 /// The sides of a column, in the order the game's contract reads them: +x, +y, -x, -y.
 const SIDES: [(i32, i32); 4] = [(1, 0), (0, 1), (-1, 0), (0, -1)];
 
-/// The side `coord` climbs toward, when the road on it steps up a whole block from the road on
-/// one of its sides: the direction away from that lower neighbour, as a unit step.
-/// `None` where the road stays level, drops more than one block, or only borders plain ground.
-/// Sides are read in the contract order (+x, +y, -x, -y) from `at`, which answers with the
-/// surface and the elevation of the column at another coordinate, or `None` when there is none.
-/// The rule reads the terrain alone, so the world materializes a flight and the view dresses it
-/// with the same answer.
+/// The side `coord` climbs toward, when the road on it steps up a whole block from the road on one
+/// of its sides: the direction away from that lower neighbour, as a unit step.
 pub fn stairs_direction(
     coord: WorldCoord,
     elevation: i32,

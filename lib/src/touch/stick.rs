@@ -1,10 +1,4 @@
 //! The virtual stick's analog math.
-//!
-//! Turns a screen-space offset into the world-space `walk` vector the player physics
-//! expects: the horizontal screen axis and the inverted vertical screen axis feed the
-//! same `x = across + up, y = up - across` map the keyboard uses, the result is
-//! normalised and multiplied by the clamped deflection, so a full push walks (or, past
-//! the run threshold, runs) at full speed.
 
 use iso::projection::GridPoint;
 
@@ -22,7 +16,6 @@ pub(crate) struct StickReading {
 }
 
 /// Reads the stick at `(dx, dy)` screen pixels from the base centre, clamped to `radius`.
-/// Screen `dy` grows downward; the world map needs `up` to grow upward.
 pub(crate) fn stick_reading(dx: f64, dy: f64, radius: f64) -> StickReading {
     let idle = StickReading {
         walk: GridPoint { x: 0.0, y: 0.0 },

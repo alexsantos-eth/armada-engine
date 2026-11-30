@@ -1,6 +1,5 @@
-//! Toasts: short notes with an icon that slide in at the top of the screen, stay a moment and
-//! fade away by themselves. Any part of the game can push one (the shop does when it trades).
-//! Pure; `toast_draw.rs` paints them and `toast.test.rs` tests the timing.
+//! Toasts: short notes with an icon that slide in at the top of the screen, stay a moment and fade
+//! away by themselves.
 
 /// How long a toast lives, in milliseconds.
 pub(crate) const LIFE_MS: f64 = 2800.0;

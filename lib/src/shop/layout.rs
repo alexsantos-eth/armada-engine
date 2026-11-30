@@ -1,6 +1,5 @@
-//! Where the shop puts its pieces on a screen: the panel in the middle, the two tabs and the
-//! close button along its top, the visible rows under them and the prompt that opens it. Pure;
-//! tested in `layout.test.rs`.
+//! Where the shop puts its pieces on a screen: the panel in the middle, the two tabs and the close
+//! button along its top, the visible rows under them and the prompt that opens it.
 
 use macroquad::math::Rect;
 
@@ -54,8 +53,8 @@ pub(crate) struct ShopLayout {
 }
 
 impl ShopLayout {
-    /// The layout of a list of `count` rows with the cursor on `cursor`, on a `width` ×
-    /// `height` screen.
+    /// The layout of a list of `count` rows with the cursor on `cursor`, on a `width` × `height`
+    /// screen.
     pub(crate) fn new(width: f32, height: f32, count: usize, cursor: usize) -> Self {
         let panel_width = (width - 2.0 * SCREEN_MARGIN).clamp(260.0, PANEL_MAX_WIDTH);
         let head = PAD + TAB_HEIGHT + PAD;

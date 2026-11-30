@@ -69,8 +69,7 @@ impl InputService for MacroquadInput<'_> {
     }
 }
 
-/// Sounds the client bundles, as one statically-generated WAV per semantic name. The files are
-/// rendered from the `.strudel` sources with the superdough engine (see `tools/sound-export/`).
+/// Sounds the client bundles, as one statically-generated WAV per semantic name.
 const SOUND_FILES: [(SoundEvent, &str); 16] = [
     (SoundEvent::Jump, "jump.wav"),
     (SoundEvent::AirJump, "air-jump.wav"),
@@ -113,8 +112,8 @@ const AMBIENT_FILES: [(AmbientLoop, &str); 2] = [
 /// Below this a bed is stopped rather than played inaudibly.
 const AMBIENT_SILENCE: f64 = 0.005;
 
-/// Most one-shots kept in [`MacroquadAudio::events`]; past it the oldest half is dropped, so a
-/// long session does not grow the record without end.
+/// Most one-shots kept in [`MacroquadAudio::events`]; past it the oldest half is dropped, so a long
+/// session does not grow the record without end.
 const EVENTS_KEPT: usize = 4096;
 
 /// Loads `files` from `content/sounds/`, warning about and skipping any that cannot be loaded.
@@ -144,8 +143,7 @@ fn sound_path(path: &str) -> String {
     crate::app::asset_path(path)
 }
 
-/// Audio service. Plays the bundled WAVs through macroquad's audio; events are recorded so
-/// tests (and the silent adapter, which is what `Default` gives) can observe them.
+/// Audio service.
 pub struct MacroquadAudio {
     pub volume: f64,
     pub events: Vec<SoundEvent>,
@@ -158,8 +156,7 @@ pub struct MacroquadAudio {
 }
 
 impl MacroquadAudio {
-    /// Loads every bundled sound. A file that cannot be loaded logs a warning and its event
-    /// stays silent.
+    /// Loads every bundled sound.
     pub async fn load() -> Self {
         Self {
             sounds: load_sounds(&SOUND_FILES).await,

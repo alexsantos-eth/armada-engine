@@ -1,8 +1,4 @@
 //! The heads-up display: title, world readout, performance panel and transient messages.
-//!
-//! Everything here is read-only over the game state plus the macroquad overlay pass: it draws
-//! panels and text, it never touches the world. The loop pushes a `HudUpdate` first; `draw_hud`
-//! then renders whatever the UI service holds.
 
 use iso::lighting::BakePhase;
 use iso::player::physics::PlayerState;
@@ -57,8 +53,8 @@ fn draw_phase_buttons(selected: BakePhase) -> Option<BakePhase> {
         .flatten()
 }
 
-/// Paints one button of the row at `left`: filled when `active`, lit when the pointer is over
-/// it, and labelled `label`.
+/// Paints one button of the row at `left`: filled when `active`, lit when the pointer is over it,
+/// and labelled `label`.
 fn draw_row_button(left: f32, label: &str, active: bool, mouse: (f32, f32)) {
     let fill = if active {
         Color::from_rgba(63, 116, 153, 235)
@@ -93,10 +89,10 @@ fn draw_jetpack_button(worn: bool) -> bool {
     is_mouse_button_pressed(MouseButton::Left) && button_hit(JETPACK_BUTTON_X, mouse.0, mouse.1)
 }
 
-/// What the overlay says about the world this frame: `touch_visible` swaps the help line to
-/// the touch controls when they are on screen; `phase` is `None` when no shadow scene exists,
-/// so the phase buttons stay out; `jetpack` is whether the player wears one, which the toggle
-/// beside those buttons shows and flips; `clock` is the world clock as `HH:MM`, read-only.
+/// What the overlay says about the world this frame: `touch_visible` swaps the help line to the
+/// touch controls when they are on screen; `phase` is `None` when no shadow scene exists, so the
+/// phase buttons stay out; `jetpack` is whether the player wears one, which the toggle beside those
+/// buttons shows and flips; `clock` is the world clock as `HH:MM`, read-only.
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct HudWorld<'a> {
     pub touch_visible: bool,
@@ -151,8 +147,8 @@ fn readout_colour(frame_max: f64) -> Color {
     }
 }
 
-/// The controls line in the title panel: keyboard hints, or the touch hints
-/// once the touch controls are on screen.
+/// The controls line in the title panel: keyboard hints, or the touch hints once the touch controls
+/// are on screen.
 fn help_line(touch_visible: bool) -> &'static str {
     if touch_visible {
         "Joystick: mover, a tope correr, mas alla: correr fijo | Mantener quieto: recolectar | Toco: saltar"
@@ -197,7 +193,6 @@ pub(crate) struct PerfCounts {
 }
 
 /// The overlay: title, help, world readout, performance readout and messages.
-/// Returns what was clicked.
 pub(crate) fn draw_hud(
     ui: &mut MacroquadUi,
     perf: &PerfLog,

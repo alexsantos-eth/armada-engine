@@ -1,5 +1,4 @@
 //! One character and its wander: rest, pick a neighbouring cell, stroll to it, rest again.
-//! The way there is a walk, a flight of stairs, a climb or a drop, as the ground asks.
 
 use crate::ai::{NpcGait, NpcKind};
 use crate::grid::WorldCoord;
@@ -11,8 +10,8 @@ use crate::projection::GridPoint;
 use crate::terrain::{TerrainMaterial, stairs_direction};
 use crate::time::TICKS_PER_SECOND;
 
-/// Reference walking pace, in columns per simulated second: the pace the timing of a climb is
-/// built on. Each logic sets its own in its [`NpcGait`].
+/// Reference walking pace, in columns per simulated second: the pace the timing of a climb is built
+/// on.
 pub const NPC_SPEED: f64 = 1.2;
 /// Columns a character advances per tick at the reference pace.
 pub const NPC_STEP: f64 = NPC_SPEED / TICKS_PER_SECOND as f64;
@@ -94,8 +93,8 @@ impl NpcStep {
     }
 }
 
-/// Where a character's feet are: its point of the grid, the level of the ground or the tread
-/// under it, and how far above that its body is.
+/// Where a character's feet are: its point of the grid, the level of the ground or the tread under
+/// it, and how far above that its body is.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct NpcPose {
     pub x: f64,
@@ -104,14 +103,14 @@ pub struct NpcPose {
     pub height: f64,
 }
 
-/// Ticks a climb takes from one centre to the next: the walk to the wall, the pull over the
-/// ledge at the player's pace, and the walk on to the centre.
+/// Ticks a climb takes from one centre to the next: the walk to the wall, the pull over the ledge
+/// at the player's pace, and the walk on to the centre.
 fn climb_ticks() -> f64 {
     (NPC_CLIMB_APPROACH + NPC_CLIMB_SETTLE) / NPC_STEP + f64::from(PLAYER_CLIMB_TICKS)
 }
 
-/// A climb at `progress` (0–1) of its whole step: the share of the cell advanced, the share of
-/// the block risen and, while the body is on the wall, how far into the pull it is.
+/// A climb at `progress` (0–1) of its whole step: the share of the cell advanced, the share of the
+/// block risen and, while the body is on the wall, how far into the pull it is.
 pub fn get_npc_climb(progress: f64) -> (f64, f64, Option<f64>) {
     let ticks = progress.clamp(0.0, 1.0) * climb_ticks();
     let approach = NPC_CLIMB_APPROACH / NPC_STEP;
@@ -137,10 +136,7 @@ pub fn get_npc_fall(ticks: f64) -> f64 {
     (PLAYER_GRAVITY * ticks.max(0.0).powi(2) / 2.0).min(1.0)
 }
 
-/// One character. It stands on the centre of `cell` or is on its way to another one. It walks
-/// level ground (hopping it now and then, if its gait hops), takes a flight of stairs and climbs
-/// a block one higher (if its gait climbs) and drops off a block onto ground one lower (if its
-/// gait drops); it never jumps a block, swims or runs.
+/// One character.
 #[derive(Clone, Copy, Debug)]
 pub struct Npc {
     /// Stable identity, derived from the home cell.
@@ -171,14 +167,13 @@ pub struct Npc {
     /// Steps set down since it was born, wrapping: the client hears a new one as a footfall.
     pub footfalls: u32,
     /// The running player it is bolting from, while it is near enough and the gait is skittish.
-    /// Set by whoever steps the crowd (`Npcs::step`) before each tick.
     pub fright: Option<WorldCoord>,
     random: DustRandom,
 }
 
 impl Npc {
-    /// A character of `kind` born on `home`, at `elevation`, resting for a first while drawn from its
-    /// own stream so that neighbours do not set off together.
+    /// A character of `kind` born on `home`, at `elevation`, resting for a first while drawn from
+    /// its own stream so that neighbours do not set off together.
     pub fn new(kind: NpcKind, id: u64, home: WorldCoord, elevation: i32) -> Self {
         let mut random = DustRandom::new(id);
         let facing = HEADINGS[pick(&mut random, 0, HEADINGS.len() as i32 - 1) as usize];
@@ -332,7 +327,7 @@ impl Npc {
     }
 
     /// How far into the hop it is in the air on (`0` takes off, `1` lands), or `None` when it is
-    /// not hopping. A hopped step is cut into the gait's `per_step` hops.
+    /// not hopping.
     pub fn hopping(&self) -> Option<f64> {
         let hop = self.gait.hop?;
         self.step
@@ -343,8 +338,8 @@ impl Npc {
             })
     }
 
-    /// How high a hop has its feet this tick: a parabola from the ground to the gait's height
-    /// and back over each hop of the step.
+    /// How high a hop has its feet this tick: a parabola from the ground to the gait's height and
+    /// back over each hop of the step.
     fn hop_height(&self) -> f64 {
         match (self.hopping(), self.gait.hop) {
             (Some(at), Some(hop)) => hop.height * 4.0 * at * (1.0 - at),
@@ -387,8 +382,8 @@ fn pick(random: &mut DustRandom, low: i32, high: i32) -> i32 {
     low + ((random.roll() * span) as i32).min(high - low)
 }
 
-/// Whether a character can stand on `cell`: dry ground that is not a flight of stairs, with
-/// nothing solid on it. With `level`, the ground must be at exactly that level.
+/// Whether a character can stand on `cell`: dry ground that is not a flight of stairs, with nothing
+/// solid on it.
 pub fn can_npc_stand<G: PlayerGround>(ground: &G, cell: WorldCoord, level: Option<i32>) -> bool {
     let Some(column) = ground.column_at(cell.x, cell.y) else {
         return false;
@@ -426,14 +421,7 @@ fn flight_up<G: PlayerGround>(ground: &G, cell: WorldCoord, elevation: i32) -> O
     .map(|up| (up.x, up.y))
 }
 
-/// The step `npc` would take from its cell towards `heading`, or `None` when that way is
-/// closed. Level ground is walked in any of the eight directions, without cutting a closed
-/// corner. Straight ahead only: a flight of stairs is taken along its axis through to the cell
-/// beyond it, a block exactly one higher is climbed and ground exactly one lower is dropped
-/// onto. A gait that does not climb takes neither stairs nor a block one higher, and one
-/// that does not drop never walks off a block: one that does neither keeps to its own level.
-/// The step is never hopped here; `step_npc` decides that. The cell it ends on is within its leash, standable and
-/// not `taken`.
+/// The step `npc` would take from its cell towards `heading`, or `None` when that way is closed.
 pub fn plan_npc_step<G: PlayerGround>(
     npc: &Npc,
     heading: (i32, i32),
@@ -509,8 +497,7 @@ pub fn plan_npc_step<G: PlayerGround>(
     })
 }
 
-/// One tick of `npc`: rest, or set off on a stroll, or carry the step in flight on. `taken`
-/// answers whether somebody else holds a cell.
+/// One tick of `npc`: rest, or set off on a stroll, or carry the step in flight on.
 pub fn step_npc<G: PlayerGround>(npc: &mut Npc, ground: &G, taken: impl Fn(WorldCoord) -> bool) {
     npc.previous = npc.pose();
     let Some(step) = npc.step else {
@@ -575,8 +562,8 @@ pub fn step_npc<G: PlayerGround>(npc: &mut Npc, ground: &G, taken: impl Fn(World
     npc.rest_ticks = pick(&mut npc.random, gait.rest_ticks.0, gait.rest_ticks.1);
 }
 
-/// The step of `npc` that takes it furthest from `threat`: the open neighbour whose heading
-/// points most away from it, never one that points towards it. `None` when it is cornered.
+/// The step of `npc` that takes it furthest from `threat`: the open neighbour whose heading points
+/// most away from it, never one that points towards it.
 fn flee_step<G: PlayerGround>(
     npc: &Npc,
     threat: WorldCoord,
@@ -619,9 +606,7 @@ fn set_off<G: PlayerGround>(npc: &mut Npc, ground: &G, taken: impl Fn(WorldCoord
     }
 }
 
-/// `step`, hopped if `npc`'s gait hops, the step crosses level ground and its own stream says
-/// so. A gait without a hop draws nothing, so the stream of an animal that never hops is the
-/// same as before hops existed.
+/// `step`, hopped if `npc`'s gait hops, the step crosses level ground and its own stream says so.
 fn with_hop(npc: &mut Npc, step: NpcStep) -> NpcStep {
     let Some(hop) = npc.gait.hop else {
         return step;
@@ -635,10 +620,7 @@ fn with_hop(npc: &mut Npc, step: NpcStep) -> NpcStep {
     }
 }
 
-/// The way a character of `gait` faces while it heads for `heading`, having faced `before`. One
-/// that does not walk sideways looks where it goes. One that does faces across its way, on the side it
-/// already faced so that it does not spin round, and towards the camera when both sides are
-/// as near (the camera looks from where `x + y` falls).
+/// The way a character of `gait` faces while it heads for `heading`, having faced `before`.
 pub fn facing_for(gait: NpcGait, heading: (i32, i32), before: GridPoint) -> GridPoint {
     if !gait.sideways {
         return unit(heading);

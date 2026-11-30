@@ -145,9 +145,8 @@ impl PartsCatalog {
     }
 }
 
-/// Where a point of the model, `(x, y)` voxels from the anchor tile's foot, lies on the ground,
-/// in columns from the anchor's centre. The model's x runs down-right on screen and its y
-/// down-left, the opposite way round to the grid's, so both flip and swap.
+/// Where a point of the model, `(x, y)` voxels from the anchor tile's foot, lies on the ground, in
+/// columns from the anchor's centre.
 pub fn model_to_grid(x: f64, y: f64) -> GridPoint {
     GridPoint {
         x: -y / VOXELS_PER_TILE,

@@ -18,8 +18,7 @@ pub struct PiecePick {
     pub amount: u32,
 }
 
-/// The pieces that stay as items. What no collectable piece stands for is not dropped: the
-/// shipped content is tested to give every harvestable entity a piece for each item it yields.
+/// The pieces that stay as items.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct PiecePlan {
     pub picks: Vec<PiecePick>,
@@ -33,8 +32,9 @@ impl PiecePlan {
 }
 
 /// Picks, for each item of `yields`, up to as many pieces of `parts` as it has units (never more
-/// than [`MAX_PIECE_DROPS`] in all) among the collectable ones (`Part::collect`) the item's `pieces` name, chosen by the stream
-/// of `seed`; each is one unit, so the parts cap what an entity gives.
+/// than [`MAX_PIECE_DROPS`] in all) among the collectable ones (`Part::collect`) the item's
+/// `pieces` name, chosen by the stream of `seed`; each is one unit, so the parts cap what an entity
+/// gives.
 pub fn plan_pieces(
     parts: &EntityParts,
     yields: &[HarvestYield],

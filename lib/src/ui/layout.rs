@@ -1,7 +1,7 @@
 //! Where the HUD puts its pieces on every platform: one bottom row and the action button in the
-//! corner on a desktop; with the touch controls on screen, the bar at the top (one slim row when
-//! it fits, as on a landscape phone, else rows of six) and no action button (holding the stick
-//! gathers). Pure; tested in `layout.test.rs`.
+//! corner on a desktop; with the touch controls on screen, the bar at the top (one slim row when it
+//! fits, as on a landscape phone, else rows of six) and no action button (holding the stick
+//! gathers).
 
 use macroquad::math::{Rect, Vec2};
 
@@ -17,8 +17,8 @@ pub(crate) const SLOT_GAP: f32 = 8.0;
 const PANEL_PAD: (f32, f32, f32) = (12.0, 10.0, 12.0);
 /// A slot is this much taller than wide.
 pub(crate) const SLOT_ASPECT: f32 = 1.06;
-/// The smallest and largest slot side of a single top row with touch controls; below the
-/// smallest the bar wraps into rows of six.
+/// The smallest and largest slot side of a single top row with touch controls; below the smallest
+/// the bar wraps into rows of six.
 const TOUCH_ROW_SLOT: (f32, f32) = (34.0, 44.0);
 /// The action button's side on a desktop.
 const ACTION_SIZE: f32 = 104.0;

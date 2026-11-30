@@ -1,9 +1,4 @@
 //! The client side of the economy: the shop a merchant opens, its rows and where they sit.
-//!
-//! The rules (prices, the shelf, the trades) live in `iso::economy`; this folder turns them into
-//! rows a player can pick (`rows.rs`), keeps what the open shop remembers (`session.rs`) and
-//! places its pieces on every screen size (`layout.rs`). `ui::draw_shop` paints them with the UI
-//! kit. Texts go without accents: the default Macroquad font does not draw them.
 
 pub(crate) mod layout;
 pub(crate) mod mark;

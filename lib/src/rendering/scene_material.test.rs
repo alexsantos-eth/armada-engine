@@ -31,16 +31,15 @@ fn a_shadow_vertex_carries_where_to_read_the_map() {
     assert_eq!(v.color[3], 127);
 }
 
-/// The names Macroquad reserves. Passing either as a material texture panics inside
-/// `make_pipeline`, so this is the test that the one we chose is not one of them.
+/// The names Macroquad reserves.
 #[test]
 fn the_shadow_map_does_not_use_a_reserved_texture_name() {
     assert_ne!(SHADOW_MAP, "Texture");
     assert_ne!(SHADOW_MAP, "_ScreenTexture");
 }
 
-/// Both stages have to declare the same varyings, and the fragment stage has to sample the
-/// texture the material binds by the name the material gives it.
+/// Both stages have to declare the same varyings, and the fragment stage has to sample the texture
+/// the material binds by the name the material gives it.
 #[test]
 fn the_two_stages_agree_on_what_they_pass_between_them() {
     assert!(VERTEX.contains("varying vec4 data;"));
@@ -98,8 +97,8 @@ fn without_the_scene_material_the_veil_is_plain_transparency() {
     assert_eq!(v.color[3], 128);
 }
 
-/// The dither threshold is read per screen pixel and only on the sprite branch, so a shadow's
-/// map coordinate in `data.xy` never meets it.
+/// The dither threshold is read per screen pixel and only on the sprite branch, so a shadow's map
+/// coordinate in `data.xy` never meets it.
 #[test]
 fn the_fragment_stage_drops_pixels_by_screen_position_from_normal_w() {
     assert!(FRAGMENT.contains("bayer4(gl_FragCoord.xy) < data.w"));
@@ -127,8 +126,8 @@ fn the_top_face_of_a_low_sun_stays_a_little_in_shade() {
     assert!(AMBIENT + sun.w * sun.z < 1.0);
 }
 
-/// The sprites that used to be baked with the sun at `SUN_FROM`, and the shades the old render
-/// gave their faces (the header of `vox_render.py`): 1.0 on top, 0.93 right, 0.64 left.
+/// The sprites that used to be baked with the sun at `SUN_FROM`, and the shades the old render gave
+/// their faces (the header of `vox_render.py`): 1.0 on top, 0.93 right, 0.64 left.
 #[test]
 fn the_midday_shade_reproduces_what_the_baked_sprites_showed() {
     let sun = sun_uniform(vec3(0.475, -0.05, 0.625));
@@ -160,8 +159,8 @@ fn the_normal_atlas_is_the_sprite_atlas_at_half_the_size() {
     assert_eq!(normals, (width.div_ceil(2), height.div_ceil(2)));
 }
 
-/// The shader tests `normal.x` against one half to skip the normal map, and an atlas sprite
-/// carries 0 there.
+/// The shader tests `normal.x` against one half to skip the normal map, and an atlas sprite carries
+/// 0 there.
 #[test]
 fn the_unlit_flag_falls_above_the_shaders_cut_and_a_sprite_default_below() {
     const { assert!(UNLIT > 0.5) };

@@ -15,9 +15,8 @@ pub struct NpcLook {
     pub scale: f64,
 }
 
-/// The look of the character `id` of `kind`: always the same for the same character, so it
-/// comes back looking as it did when its chunk is born again. The tints and the size range are
-/// its kind's.
+/// The look of the character `id` of `kind`: always the same for the same character, so it comes
+/// back looking as it did when its chunk is born again.
 pub fn npc_look(kind: NpcKind, id: u64) -> NpcLook {
     let rule = kind.look_rule();
     let (small, large) = rule.scale;

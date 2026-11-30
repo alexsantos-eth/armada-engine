@@ -1,5 +1,5 @@
-//! Tests for the harvest machine: work accumulates while the key is held on one target, the
-//! tool decides whether and how fast, and a full inventory refuses.
+//! Tests for the harvest machine: work accumulates while the key is held on one target, the tool
+//! decides whether and how fast, and a full inventory refuses.
 
 use super::*;
 use crate::grid::WorldCoord;

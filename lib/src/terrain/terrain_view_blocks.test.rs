@@ -12,9 +12,7 @@ use crate::terrain::terrain_view::MATERIAL_SLOTS;
 use crate::terrain::terrain_view_appearance::TerrainLook;
 use crate::water::reflection_view::WaterCell;
 
-/// Frames for every material, one plain block each: the fixture the tests draw with. The
-/// reflection hangs one elevation step below the anchor, as the shipped reflection art does.
-/// The path variants carry `x = 1000 + mask` so tests can tell them apart.
+/// Frames for every material, one plain block each: the fixture the tests draw with.
 fn test_frames() -> TerrainFrames {
     let frame = SpriteFrame {
         x: 0,
@@ -72,8 +70,8 @@ fn level_ground_draws_only_its_surface() {
     assert_eq!(exposed_floor(3, [None, None, None]), 3);
 }
 
-/// The corner case: both columns in front are level, and only the one across the corner is
-/// lower, so the diagonal has to count towards the exposed floor as well.
+/// The corner case: both columns in front are level, and only the one across the corner is lower,
+/// so the diagonal has to count towards the exposed floor as well.
 #[test]
 fn a_lower_column_across_the_corner_opens_the_stack() {
     assert_eq!(exposed_floor(3, [Some(3), Some(3), Some(1)]), 1);
@@ -131,8 +129,7 @@ fn piece_area(draw: &SpriteDraw) -> f64 {
     sum / 2.0
 }
 
-/// Reflection pieces grouped by the key of the water cell they painted, in draw order. The test
-/// discovers the shared cells from the draws instead of recomputing the keys.
+/// Reflection pieces grouped by the key of the water cell they painted, in draw order.
 fn reflection_pieces_by_cell(draws: &[SpriteDraw]) -> HashMap<u64, Vec<f64>> {
     let mut cells: HashMap<u64, Vec<f64>> = HashMap::new();
     for draw in draws {
@@ -147,7 +144,6 @@ fn reflection_pieces_by_cell(draws: &[SpriteDraw]) -> HashMap<u64, Vec<f64>> {
 }
 
 /// The draws of `columns` over `water_at`, with `height_at` answering the streaming height query.
-/// `surface_at` answers the surface of any column at any coordinate, defaulting to the slice.
 fn collected(
     columns: &[TerrainColumn],
     height_at: impl Fn(WorldCoord) -> Option<i32>,
@@ -195,8 +191,8 @@ fn collected_over_a_flat_sea(
     collected(columns, |_| Some(0), water_at)
 }
 
-/// A shore: `columns` rise above a sea at level `0.0`; every other cell is water, one
-/// block under the shore, as the world generates it.
+/// A shore: `columns` rise above a sea at level `0.0`; every other cell is water, one block under
+/// the shore, as the world generates it.
 fn shore(columns: &[TerrainColumn]) -> Vec<SpriteDraw> {
     let elevations: HashMap<(i32, i32), i32> = columns
         .iter()
@@ -231,8 +227,6 @@ fn reflections(draws: &[SpriteDraw]) -> usize {
 }
 
 /// A straight run of wall: the two blocks cast on the same water cell in front of them.
-/// The block in front paints over the sliver of the block behind, so the behind's piece
-/// queues first, whatever order the columns arrived in.
 #[test]
 fn the_back_block_reflects_before_the_front_block_on_their_shared_cell() {
     let back = column(1, 0, 1);
@@ -260,9 +254,9 @@ fn a_rise_above_the_water_reflects_in_it() {
     );
 }
 
-/// A column set one cell back between two columns of the same height is hemmed in: the
-/// wings cover the wedge of water its reflection would fall on, so the water shows nothing
-/// of it — the sliver it leaves drags on screen as a stray triangle at the inside corner.
+/// A column set one cell back between two columns of the same height is hemmed in: the wings cover
+/// the wedge of water its reflection would fall on, so the water shows nothing of it — the sliver
+/// it leaves drags on screen as a stray triangle at the inside corner.
 #[test]
 fn a_hemmed_in_middle_column_reflects_nothing() {
     let middle = column(1, 1, 1);
@@ -283,8 +277,8 @@ fn a_hemmed_in_middle_column_reflects_nothing() {
     );
 }
 
-/// Only both flanks together hem a column in: with one side open to the water, its
-/// reflection reaches the open sea and is drawn.
+/// Only both flanks together hem a column in: with one side open to the water, its reflection
+/// reaches the open sea and is drawn.
 #[test]
 fn one_open_flank_keeps_the_middle_reflection() {
     let middle = column(1, 1, 1);
@@ -320,8 +314,8 @@ fn path_column(x: i32, y: i32) -> TerrainColumn {
     }
 }
 
-/// The path frames drawn, counted per connection mask (`x = 1000 + mask`), ignoring everything
-/// else the pass draws (reflections included).
+/// The path frames drawn, counted per connection mask (`x = 1000 + mask`), ignoring everything else
+/// the pass draws (reflections included).
 fn path_variant_counts(draws: &[SpriteDraw]) -> [usize; 16] {
     let mut counts = [0; 16];
     for draw in draws {
@@ -475,8 +469,8 @@ fn a_stairs_block_draws_the_side_its_flight_climbs_toward() {
     }
 }
 
-/// With no road one level below it, a flight has no side to face and falls back to its plain
-/// block instead of vanishing.
+/// With no road one level below it, a flight has no side to face and falls back to its plain block
+/// instead of vanishing.
 #[test]
 fn a_flight_with_nothing_below_it_falls_back_to_the_plain_block() {
     let flight = TerrainColumn {

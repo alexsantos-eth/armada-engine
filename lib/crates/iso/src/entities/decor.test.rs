@@ -1,5 +1,5 @@
-//! Tests for the post-road decor: the zero-collision props scattered on the surfaces the
-//! pre-road passes never see (the carved path cells among them).
+//! Tests for the post-road decor: the zero-collision props scattered on the surfaces the pre-road
+//! passes never see (the carved path cells among them).
 
 use super::*;
 use crate::entities::blueprint::{EntityAsset, EntityLengthAxis, EntityPlacement, EntityShape};

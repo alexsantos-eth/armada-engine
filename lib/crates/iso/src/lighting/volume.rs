@@ -1,10 +1,5 @@
-//! An entity's solid shape, as the ground bake casts it: columns of its footprint and the
-//! heights each one is solid between, read off the voxel model the sprite was rendered from.
-//!
-//! The cut-out a sprite leaves on screen mixes depth with height and has no idea which side of
-//! the entity a branch stands on, so a shadow laid from it slides off the entity that casts it
-//! (see `lighting/mod.md`). A volume knows where every column stands on the ground, so its
-//! shadow lands where the sun would put it.
+//! An entity's solid shape, as the ground bake casts it: columns of its footprint and the heights
+//! each one is solid between, read off the voxel model the sprite was rendered from.
 
 use super::shadow::{ShadowProjection, lift_reach};
 
@@ -67,11 +62,8 @@ impl ShadowVolume {
         }
     }
 
-    /// The box, in world tiles, that this volume's shadow can cover when it stands on `foot`
-    /// and the ground it falls on lies at most `deepest` blocks below that foot.
-    ///
-    /// Every solid point above the receiving ground reaches somewhere between the column it
-    /// stands on and the top's reach, so the box is the footprint swept that far down the light.
+    /// The box, in world tiles, that this volume's shadow can cover when it stands on `foot` and
+    /// the ground it falls on lies at most `deepest` blocks below that foot.
     pub fn shadow_box(
         &self,
         foot: (f64, f64),
@@ -92,13 +84,8 @@ impl ShadowVolume {
     }
 }
 
-/// Reads the shadow volumes `artifacts/vox/clay/vox_shadow.py` writes, keyed by the sprite's
-/// source path as the entity catalogue names it.
-///
-/// The model's axes are not the world's: model `x` runs down-right on screen, which is world
-/// `−y`, model `y` runs down-left, world `−x`, and the anchor cell is the model's last tile
-/// along each axis (`grove_x` stands on its anchor and the cell at `+x`, which is the model's
-/// first tile along `y`).
+/// Reads the shadow volumes `artifacts/vox/clay/vox_shadow.py` writes, keyed by the sprite's source
+/// path as the entity catalogue names it.
 pub fn parse_shadow_volumes(bytes: &[u8]) -> Result<Vec<(String, ShadowVolume)>, String> {
     let mut read = Reader { bytes, at: 0 };
     if read.take(4)? != b"ASVL" {

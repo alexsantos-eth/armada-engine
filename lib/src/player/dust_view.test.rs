@@ -1,5 +1,5 @@
-//! Tests for the pool of puffs: what raises dust, what reuses a slot, how a cube sorts and
-//! what it is drawn in.
+//! Tests for the pool of puffs: what raises dust, what reuses a slot, how a cube sorts and what it
+//! is drawn in.
 
 use super::*;
 use iso::grid::WorldCoord;
@@ -303,8 +303,8 @@ fn the_dust_layer_sits_between_the_ground_and_the_player() {
     };
 }
 
-/// A swimmer in water topped at the ground level, sunk by its float depth, as the view sees it:
-/// its feet are under the surface and its wake and splash break that surface.
+/// A swimmer in water topped at the ground level, sunk by its float depth, as the view sees it: its
+/// feet are under the surface and its wake and splash break that surface.
 fn swim_react(dust: &mut DustPuffs, player: &PlayerState, moved: f64) {
     let at = DustGround {
         feet: GridPoint {
@@ -379,8 +379,8 @@ fn swimming_along_leaves_a_wake_of_two_crests_behind() {
     );
 }
 
-/// The two crests of a wake run out to opposite sides of the way the swimmer came, and both
-/// stay behind it.
+/// The two crests of a wake run out to opposite sides of the way the swimmer came, and both stay
+/// behind it.
 #[test]
 fn the_crests_of_a_wake_spread_to_both_sides() {
     let arms: Vec<GridPoint> = [-1.0, 1.0]
@@ -397,8 +397,7 @@ fn the_crests_of_a_wake_spread_to_both_sides() {
     }
 }
 
-/// Floating in place, the water rings around the swimmer every so often instead of leaving a
-/// wake. Nothing of the sort happens on land.
+/// Floating in place, the water rings around the swimmer every so often instead of leaving a wake.
 #[test]
 fn a_swimmer_floating_in_place_rings_the_water_around_it() {
     let mut dust = DustPuffs::new();

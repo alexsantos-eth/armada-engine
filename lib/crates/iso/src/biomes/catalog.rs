@@ -27,8 +27,8 @@ pub struct Biome {
     pub tree_coverage: f64,
     /// The species eligible here, lightest first; an empty list is a treeless biome.
     pub trees: Vec<BiomeTree>,
-    /// Multiplier applied to swaying sprites' amplitude here; `0` is still air, `1` the
-    /// authored amplitude. Only validates finite and non-negative.
+    /// Multiplier applied to swaying sprites' amplitude here; `0` is still air, `1` the authored
+    /// amplitude.
     pub wind_strength: f64,
     /// Grass and path multipliers `0xRRGGBB`, ordered dark to light.
     pub grass_tints: Vec<u32>,
@@ -188,9 +188,6 @@ struct RawBiomeCatalog {
 }
 
 /// Parses and validates the biomes content against the entity catalogue it references.
-///
-/// Cross-validation is the point: a biome may only name blueprints the entity catalogue has, so a
-/// typo fails loudly at load instead of silently growing nothing.
 pub fn parse_biomes(json: &str, entities: &EntityCatalog) -> Result<BiomeCatalog, BiomeError> {
     let raw: RawBiomeCatalog =
         serde_json::from_str(json).map_err(|err| BiomeError::Json(err.to_string()))?;

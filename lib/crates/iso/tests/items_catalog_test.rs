@@ -1,6 +1,4 @@
 //! Integration test for the item catalogue.
-//! Loads `data/items.json` against the shipped entity catalogue, the way the client does,
-//! and checks the first loop of the game: a new player can fell a tree and break a rock.
 
 use iso::harvest::{HarvestInput, HarvestStatus, HarvestTarget, Harvester};
 use iso::inventory::{Carried, STARTING_SLOTS};

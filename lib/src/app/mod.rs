@@ -1,8 +1,5 @@
-//! The app domain: the client's composition root (window and boot) and the macOS `.app`
-//! bundle layout (where assets and saves live inside one).
-//!
-//! Everything that behaves lives in a domain module; this domain only picks the window, hands
-//! control to the loop and resolves the paths a bundle relocates.
+//! The app domain: the client's composition root (window and boot) and the macOS `.app` bundle
+//! layout (where assets and saves live inside one).
 
 mod bootstrap;
 #[cfg(not(target_arch = "wasm32"))]

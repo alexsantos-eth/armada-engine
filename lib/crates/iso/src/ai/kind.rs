@@ -7,13 +7,12 @@ use serde::{Deserialize, Serialize};
 #[serde(rename_all = "snake_case")]
 pub enum NpcLogic {
     /// A simple animal: wanders over level ground near home, never climbs nor takes stairs and
-    /// turns back at a wall. Which animal ([`NpcKind`]) decides the rest.
+    /// turns back at a wall.
     #[default]
     Basic,
 }
 
-/// How a logic moves: its pace, its leash, its rests and its strolls, and what ground it may
-/// take.
+/// How a logic moves: its pace, its leash, its rests and its strolls, and what ground it may take.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct NpcGait {
     /// Columns advanced per tick.
@@ -21,8 +20,8 @@ pub struct NpcGait {
     pub leash: i32,
     pub rest_ticks: (i32, i32),
     pub stroll_cells: (i32, i32),
-    /// Whether it climbs a block one higher or takes a flight of stairs: only ground of its
-    /// own level or lower is open to one that cannot.
+    /// Whether it climbs a block one higher or takes a flight of stairs: only ground of its own
+    /// level or lower is open to one that cannot.
     pub climbs: bool,
     /// Whether it walks off a block onto ground one lower.
     pub drops: bool,

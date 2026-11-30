@@ -1,9 +1,4 @@
 //! The lots of a settlement: one building raised on every plot the block grid lays out.
-//!
-//! The pass runs right after the biome pass and before the wfc solver, so every block of a
-//! village is filled with what its zone raises (houses, stalls, groves) before the solver adds
-//! decor around it. A uniform zone keys its pick on the block, so a whole block raises one type. It only sees the chunk it is given: a lot belongs to the chunk holding its
-//! anchor, and a building that would reach past that chunk gives way to the next candidate.
 
 use crate::entities::blueprint::EntityCatalog;
 use crate::entities::entity::{Entity, get_entity_footprint};
@@ -46,8 +41,7 @@ fn area_of(columns: &[TerrainColumn]) -> Option<WorldRect> {
 }
 
 /// Raises one building on every lot whose anchor lies in `columns`, picked by its zone's lot
-/// weights; a pick that does not fit gives way to the next one until none is left. `placed`
-/// carries everything already standing and receives the buildings, returned in lot order.
+/// weights; a pick that does not fit gives way to the next one until none is left.
 pub fn raise_lots(
     columns: &[TerrainColumn],
     catalog: &EntityCatalog,

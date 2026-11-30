@@ -1,7 +1,4 @@
 //! One frame of update: input, fixed-step simulation, chunk streaming and saving.
-//!
-//! This is the rule half of the frame: it mutates the world, the player and the save. Anything
-//! that only draws lives in `game::scene`; the order of the halves is the loop's to decide.
 
 use iso::camera::{
     CAMERA_FOLLOW_HALF_LIFE_MS, CAMERA_LEVEL_SMOOTH_MS, Camera, ScreenSize, follow_camera,
@@ -33,9 +30,8 @@ fn frame_ticks(consumed: u64) -> u32 {
     u32::try_from(consumed).unwrap_or(u32::MAX)
 }
 
-/// The translation of `camera` a frame after `elapsed_ms`, chasing `target` with the follow
-/// half-life. The world bounds never bind; the filter exists so the 50 ms corners of the
-/// movement do not reach the screen.
+/// The translation of `camera` a frame after `elapsed_ms`, chasing `target` with the follow half-
+/// life.
 fn camera_after_follow(camera: Camera, target: GridPoint, elapsed_ms: f64) -> Camera {
     follow_camera(
         camera,
@@ -65,8 +61,8 @@ fn shot_for_entering(motion: PlayerMotionType) -> Option<SoundEvent> {
     }
 }
 
-/// What the player's feet are on: the surface of the column under them, bare earth where it
-/// is not known (or is water).
+/// What the player's feet are on: the surface of the column under them, bare earth where it is not
+/// known (or is water).
 fn footing_under(game: &Game) -> Footing {
     let cell = iso::player::physics::get_player_column(GridPoint {
         x: game.player.x,
@@ -79,8 +75,7 @@ fn footing_under(game: &Game) -> Footing {
 }
 
 /// Fires the skid and climb shots and keeps the loop bound to the player's motion state and the
-/// ground under the feet. One call per frame; `last_motion` on `Game` is all the memory the
-/// shots need, and the audio service ignores a loop it is already playing.
+/// ground under the feet.
 fn update_motion_audio(game: &mut Game) {
     let motion = game.player.motion;
     if game.last_motion != Some(motion) {
@@ -93,14 +88,13 @@ fn update_motion_audio(game: &mut Game) {
     game.audio.play_loop(loop_for_motion(motion, footing));
 }
 
-/// Whether the save should fire now: only with unsaved changes, and only on quit. Players save
-/// manually with F5 or Ctrl+S; nothing saves on a timer.
+/// Whether the save should fire now: only with unsaved changes, and only on quit.
 fn should_save_on_quit(unsaved_changes: bool, quitting: bool) -> bool {
     unsaved_changes && quitting
 }
 
-/// What a frame spent editing hands to its view: the same measurements an ordinary frame
-/// takes, gathered where the editor's own path has them.
+/// What a frame spent editing hands to its view: the same measurements an ordinary frame takes,
+/// gathered where the editor's own path has them.
 struct EditedFrame {
     rp: iso::player::physics::PlayerRenderPosition,
     projection: ProjectionConfig,
@@ -139,8 +133,9 @@ impl Game {
         self.jetpack
     }
 
-    /// The characters' share of the fixed step: whoever the catalog's NPC entities give birth to in a
-    /// chunk on show with its entities placed is alive, and everybody alive wanders `ticks` ticks.
+    /// The characters' share of the fixed step: whoever the catalog's NPC entities give birth to in
+    /// a chunk on show with its entities placed is alive, and everybody alive wanders `ticks`
+    /// ticks.
     fn step_npcs(&mut self, ticks: u32) {
         // A chunk on show gives birth to its characters this tick, not whenever its placement
         // thread finishes: the crowd is a function of the seed and the tick, never of timing.
@@ -285,8 +280,8 @@ impl Game {
         self.pick_up_drops(ticks);
     }
 
-    /// Picks up the heaps the player stands on: what fits goes to the inventory with a note of
-    /// it, and what does not stays on the ground with a note that the inventory is full.
+    /// Picks up the heaps the player stands on: what fits goes to the inventory with a note of it,
+    /// and what does not stays on the ground with a note that the inventory is full.
     fn pick_up_drops(&mut self, ticks: u32) {
         let feet = iso::harvest::Feet {
             at: GridPoint {
@@ -314,8 +309,7 @@ impl Game {
         }
     }
 
-    /// Input, ticks and streaming for one frame. Returns `None` when the player asked to quit
-    /// (flushing the save first if there is anything unsaved).
+    /// Input, ticks and streaming for one frame.
     pub(crate) fn update(&mut self, frame_ms: f64) -> Option<FrameView> {
         let typing = self.maker.as_ref().is_some_and(|session| session.typing());
         if is_key_pressed(KeyCode::T) && !typing {
@@ -652,8 +646,7 @@ impl Game {
     }
 
     /// Whether what is on screen is ready to be looked at: every chunk shown generated, and its
-    /// shadows baked for the phase in hand and faded all the way in. With no baked shadows at
-    /// all there is nothing to wait for, so it answers yes.
+    /// shadows baked for the phase in hand and faded all the way in.
     fn settled(&self, culled: &[iso::grid::ChunkCoord]) -> bool {
         if !culled.iter().all(|coord| self.manager.is_visible(*coord)) {
             return false;

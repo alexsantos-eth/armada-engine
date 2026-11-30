@@ -2,8 +2,7 @@
 
 use crate::items::{ItemCatalog, ToolDef, ToolKind};
 
-/// The carried tools, one id per unit, in the order they were gained. A tool can be bought
-/// again: each unit is one more entry, and `owned` counts them like an item's stack.
+/// The carried tools, one id per unit, in the order they were gained.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Toolbelt {
     tools: Vec<String>,

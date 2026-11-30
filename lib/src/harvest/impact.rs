@@ -1,9 +1,5 @@
-//! What a blow does to the view: the struck entity shakes for a moment, and chips burst where
-//! the hands land; a felling throws a bigger burst. View state only: nothing here is saved or
-//! reaches the simulation.
-//!
-//! Everything here is pure and tested in `impact.test.rs`; the scene reads the shake when it lays
-//! the entities out and hands the bursts to the dust (`DustPuffs::chip`).
+//! What a blow does to the view: the struck entity shakes for a moment, and chips burst where the
+//! hands land; a felling throws a bigger burst.
 
 use iso::grid::WorldCoord;
 use iso::harvest::HarvestTarget;
@@ -43,8 +39,8 @@ pub(crate) struct Impacts {
     bursts: Vec<Burst>,
 }
 
-/// Sideways offset of a shaking sprite with `left_ms` of its shake to go, as a share of the
-/// tile's width: a sine that starts and ends still and dies away as it goes.
+/// Sideways offset of a shaking sprite with `left_ms` of its shake to go, as a share of the tile's
+/// width: a sine that starts and ends still and dies away as it goes.
 pub(crate) fn shake_offset(left_ms: f64) -> f64 {
     let left = (left_ms / SHAKE_MS).clamp(0.0, 1.0);
     let gone = 1.0 - left;
@@ -52,9 +48,8 @@ pub(crate) fn shake_offset(left_ms: f64) -> f64 {
 }
 
 impl Impacts {
-    /// Takes the harvester's count of blows landed, what is being struck, what was felled this
-    /// step and the colour of what it yields; a new blow shakes the target and queues a burst.
-    /// Returns the blow it noticed, if any.
+    /// Takes the harvester's count of blows landed, what is being struck, what was felled this step
+    /// and the colour of what it yields; a new blow shakes the target and queues a burst.
     pub(crate) fn notice(
         &mut self,
         strikes: u64,

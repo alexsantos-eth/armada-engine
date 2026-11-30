@@ -38,8 +38,8 @@ impl Default for ChunkRadii {
 
 impl ChunkRadii {
     /// Clamps the radii so they still grow outwards, whatever a caller asked for: a keep radius
-    /// below the prefetch radius would unload a chunk the streamer is still asking for, and the
-    /// two would fight every frame.
+    /// below the prefetch radius would unload a chunk the streamer is still asking for, and the two
+    /// would fight every frame.
     pub fn normalized(self) -> Self {
         let load = self.load.max(1);
         let prefetch = self.prefetch.max(load);
@@ -62,8 +62,7 @@ pub struct ChunkManager {
     pending_entities: Vec<ChunkCoord>,
     jobs: Vec<PlacementJob>,
     radii: ChunkRadii,
-    /// Cached, distance-sorted stream targets. They only change when the camera crosses a chunk
-    /// boundary, not on every rendered frame.
+    /// Cached, distance-sorted stream targets.
     wanted_loaded: Vec<ChunkCoord>,
     wanted_prefetch: Vec<ChunkCoord>,
     /// The biomes of the world, when the content shipped them; `None` grows biome-agnostic chunks.
@@ -106,20 +105,17 @@ impl ChunkManager {
         self.radii
     }
 
-    /// Hands the manager the world's biomes. Called once at boot, before the first discovery;
-    /// the entities of chunks already placed keep their biomes until they are unloaded.
+    /// Hands the manager the world's biomes.
     pub fn set_biomes(&mut self, biomes: WorldBiomes) {
         self.biomes = Some(biomes);
     }
 
-    /// Hands the manager the world's wfc catalogue. Called once at boot, before the first
-    /// discovery; chunks already placed keep their entities until they are unloaded.
+    /// Hands the manager the world's wfc catalogue.
     pub fn set_wfc(&mut self, wfc: WfcCatalog) {
         self.wfc = Some(wfc);
     }
 
-    /// Hands the manager the world's settlements. Called once at boot, before the first
-    /// discovery; the entities of chunks already placed keep the zones they grew under.
+    /// Hands the manager the world's settlements.
     pub fn set_settlements(&mut self, settlements: WorldSettlements) {
         self.settlements = Some(settlements);
     }
@@ -129,14 +125,13 @@ impl ChunkManager {
         self.settlements.as_ref()
     }
 
-    /// The world's biomes, when the content shipped them: views read them to dress or move
-    /// what grows there (soil palette, sway strength) without owning their own copy.
+    /// The world's biomes, when the content shipped them: views read them to dress or move what
+    /// grows there (soil palette, sway strength) without owning their own copy.
     pub fn biomes(&self) -> Option<&WorldBiomes> {
         self.biomes.as_ref()
     }
 
-    /// Sets the focus chunks (typically around the camera/player). The streamer keeps chunks
-    /// around them loaded and visible, within the per-frame budgets.
+    /// Sets the focus chunks (typically around the camera/player).
     pub fn set_focus(&mut self, focus: Vec<ChunkCoord>) {
         if self.focus == focus {
             return;
@@ -224,8 +219,7 @@ impl ChunkManager {
         newly_discovered
     }
 
-    /// Applies the outcome of jobs that are ready, in spawn order. A job whose chunk a save has
-    /// since replaced, or whose chunk was unloaded meanwhile, is dropped instead of applied.
+    /// Applies the outcome of jobs that are ready, in spawn order.
     fn poll_jobs(&mut self) {
         let jobs = std::mem::take(&mut self.jobs);
         let mut still_running = Vec::with_capacity(jobs.len());
@@ -242,9 +236,7 @@ impl ChunkManager {
         self.jobs = still_running;
     }
 
-    /// Waits for every in-flight job and applies them in spawn order. Called before a save or an
-    /// unload, so those carry the freshly placed entities as well; a job whose chunk a save has
-    /// replaced, or whose chunk is gone, is dropped instead of applied.
+    /// Waits for every in-flight job and applies them in spawn order.
     pub fn settle(&mut self) {
         let jobs = std::mem::take(&mut self.jobs);
         for mut job in jobs {
@@ -255,9 +247,8 @@ impl ChunkManager {
         }
     }
 
-    /// Makes sure the entities of a discovered `coord` are placed, waiting for its placement
-    /// job if one is still running. What the simulation reads (NPC births) must not depend on
-    /// how fast a thread happened to finish, so it asks for the chunk instead of polling.
+    /// Makes sure the entities of a discovered `coord` are placed, waiting for its placement job if
+    /// one is still running.
     pub fn ensure_entities(&mut self, coord: ChunkCoord) {
         self.drain_job(coord);
     }
@@ -483,10 +474,7 @@ impl ChunkManager {
         stale
     }
 
-    /// The one chunk [`Self::unload_candidates`] would hand back first, without building the
-    /// list. A client calls this every frame, and the list costs two allocations and a sort.
-    ///
-    /// Ties break on coordinates, so the choice does not depend on hash order.
+    /// The one chunk [`Self::unload_candidates`] would hand back first, without building the list.
     pub fn next_unload_candidate(&self) -> Option<ChunkCoord> {
         self.world
             .discovered_chunks_unordered()
@@ -512,7 +500,7 @@ impl ChunkManager {
     }
 
     /// Injects a chunk's terrain, bypassing generation, with no entities on it: the ground an
-    /// editor starts from. Replaces whatever the chunk held.
+    /// editor starts from.
     pub fn load_columns(&mut self, coord: ChunkCoord, columns: Vec<crate::terrain::TerrainColumn>) {
         self.drain_job(coord);
         self.world.load_chunk(coord, columns);
@@ -574,8 +562,8 @@ impl ChunkManager {
     }
 }
 
-/// The per-instance state a save has to carry: everything `Entity::restore` cannot rebuild from
-/// the blueprint. An entity with no state of its own saves as an empty object.
+/// The per-instance state a save has to carry: everything `Entity::restore` cannot rebuild from the
+/// blueprint.
 fn saved_entity_state(entity: &Entity) -> serde_json::Value {
     let mut state = match entity.metadata().clone() {
         serde_json::Value::Object(map) => map,
