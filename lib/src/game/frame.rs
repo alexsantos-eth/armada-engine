@@ -312,7 +312,10 @@ impl Game {
     /// Input, ticks and streaming for one frame.
     pub(crate) fn update(&mut self, frame_ms: f64) -> Option<FrameView> {
         if let Some(sheets) = self.deferred.as_mut() {
-            sheets.poll(&mut self.atlas);
+            if sheets.poll(&mut self.atlas) {
+                // The pose counts were read at boot, before this sheet existed.
+                self.sheets = crate::game::scene::player_sheets(&self.atlas);
+            }
             if sheets.is_done() {
                 self.deferred = None;
             }

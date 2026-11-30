@@ -45,14 +45,19 @@ impl DeferredSheets {
         self.queue.is_empty() && self.current.is_none()
     }
 
-    /// Hands a finished sheet to `atlas` and starts the next one; call it once a frame.
-    pub(crate) fn poll(&mut self, atlas: &mut SpriteAtlas) {
+    /// Hands a finished sheet to `atlas` and starts the next one; call it once a frame. Returns
+    /// whether a sheet arrived, so whatever read the atlas's sheets at boot can read them again.
+    pub(crate) fn poll(&mut self, atlas: &mut SpriteAtlas) -> bool {
+        let mut arrived = false;
         if let Some((path, loading)) = &self.current {
             let Some(result) = loading.retrieve() else {
-                return;
+                return false;
             };
             match result {
-                Ok(texture) => atlas.add_sheets(vec![(path.clone(), texture)], &self.manifest),
+                Ok(texture) => {
+                    atlas.add_sheets(vec![(path.clone(), texture)], &self.manifest);
+                    arrived = true;
+                }
                 Err(err) => eprintln!("warning: could not load the sheet at {path}: {err}"),
             }
             self.current = None;
@@ -63,6 +68,7 @@ impl DeferredSheets {
                 start_coroutine(async move { load_texture(&url).await }),
             ));
         }
+        arrived
     }
 }
 
