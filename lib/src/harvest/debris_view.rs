@@ -144,6 +144,11 @@ impl DebrisView {
         self.blasts.len()
     }
 
+    /// Every piece still in flight, put where its fall has taken it.
+    pub(crate) fn pieces(&self) -> Vec<Placed> {
+        self.blasts.iter().flat_map(Blast::placed).collect()
+    }
+
     /// Queues every piece in flight into `draws`, each sorted where it is. A piece whose sprite
     /// the atlas does not have is skipped.
     pub(crate) fn collect(

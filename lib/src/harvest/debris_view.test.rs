@@ -159,3 +159,13 @@ fn the_pieces_fall_to_the_level_below_and_into_the_water() {
         assert_eq!(body.afloat, body.at[0] >= 5.0);
     }
 }
+
+#[test]
+fn every_piece_in_flight_is_listed_for_its_shadow() {
+    let mut view = spawned();
+    assert_eq!(view.pieces(), view.blasts[0].placed());
+    view.spawn(&tree(), WorldCoord { x: 9, y: 9 }, 0, 5, &[]);
+    assert_eq!(view.pieces().len(), 4);
+    view.advance(DEBRIS_MS + 100.0, &level);
+    assert!(view.pieces().is_empty());
+}
