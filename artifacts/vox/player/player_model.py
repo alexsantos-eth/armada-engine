@@ -2,7 +2,7 @@
 #
 # The model is a single textured mesh in a rest pose (standing, arms at its sides), kept with
 # a colour and a weight for each of six bones per vertex: body, head, two arms, two legs
-# (`player_model/model.npz`, made from the GLB by `player_model/build.py`). The sheet
+# (`model.npz`, made from the GLB by `build_player_model.py`). The sheet
 # generators (player_walk.py, player_idle.py, …) already pose monkey.py's boxes for every
 # cell; here each bone takes the motion of the box that stands for it — the body box, the
 # head box, each arm's and each thigh's — turning about the model's own joints, and the skin
@@ -35,7 +35,7 @@ from player_render import poses_of, grid_of
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "clay"))     # vox_tools.py
-MODEL = os.path.join(HERE, "player_model", "model.npz")
+MODEL = os.path.join(HERE, "model.npz")
 SIDECARS = os.path.join(HERE, "..", "..", "..", "lib", "assets", "player-16")
 CANVAS_TOP = -341
 DENSITY = 3.0           # points drawn per sample of screen a triangle covers

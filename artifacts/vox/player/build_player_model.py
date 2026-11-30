@@ -3,7 +3,7 @@ draws: the mesh in the figure's space, a colour and six bone weights per vertex.
 
 Runs inside Blender (it reads the GLB and its texture there):
 
-  Blender -b -noaudio --python build_final.py -- <model.glb> <out.npz>
+  Blender -b -noaudio --python build_player_model.py -- <model.glb> <out.npz>
 
 Figure space is monkey.py's: +x forward (the face), +y to its side, z up from the feet. In
 Blender the model stands on z = 0 with its face towards -y, so x = -Y, y = X, z = Z, scaled to
