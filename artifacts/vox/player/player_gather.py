@@ -1,7 +1,6 @@
 # player_gather.py — gather sheet of the player (monkey.py's monkey): a punch.
 # One row per facing, in the walk sheet's order and count; FRAMES columns of one blow, a loop. The
-# blow is Mixamo's "Standing Melee Punch" (a left hook from a crouched guard), read off its rig by
-# player_punch_extract.py into player_punch.json: per frame, the chest's and the head's turn, the
+# blow is a left hook from a crouched guard, kept in player_punch.json: per frame, the chest's and the head's turn, the
 # direction of each arm (shoulder to hand) and leg (hip to ankle), and how far the hips sank. The
 # player model has no rig, only the parts monkey.py's boxes stand for, so each box takes the turn
 # of what it stands for; the clip is timed so its impact (the hand reaching furthest) lands at
