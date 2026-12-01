@@ -1,0 +1,25 @@
+{
+  "world": "procedural",
+  "window": [
+    1400,
+    900
+  ],
+  "zoom": 0.5,
+  "phase": "day",
+  "centre": [
+    0,
+    0
+  ],
+  "player": [
+    0,
+    0
+  ],
+  "steps": [
+    "settle",
+    {
+      "shot": "bush-clumps.png"
+    }
+  ],
+  "out": "shots",
+  "maxFrames": 1200
+}
