@@ -38,7 +38,7 @@
         html,
         body,
         canvas {
-          height: 100dvh;
+          height: var(--app-h, 100dvh);
         }
       }
       /* Everything in the game is pixels: no element is selectable text. */
@@ -49,6 +49,29 @@
       }
     </style>
     <script>
+      // iOS standalone (home-screen) reports an innerHeight that stops short of the
+      // bottom safe area, leaving a strip of page background. There the app owns the
+      // whole screen, so size the page from screen.* (orientation-aware) instead.
+      (() => {
+        const root = document.documentElement;
+        const fit = () => {
+          const standalone = navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
+          let h = Math.max(window.innerHeight, window.visualViewport ? window.visualViewport.height : 0);
+          if (standalone) {
+            const long = Math.max(screen.width, screen.height);
+            const short = Math.min(screen.width, screen.height);
+            h = Math.max(h, window.innerWidth > window.innerHeight ? short : long);
+          }
+          root.style.setProperty("--app-h", h + "px");
+        };
+        fit();
+        for (const target of [window, window.visualViewport]) {
+          if (target) for (const type of ["resize", "orientationchange"]) target.addEventListener(type, fit);
+        }
+        // Orientation changes report stale sizes for a moment.
+        window.addEventListener("orientationchange", () => [100, 400, 1000].forEach((ms) => setTimeout(fit, ms)));
+        window.addEventListener("pageshow", fit);
+      })();
       (() => {
         const stop = (event) => event.preventDefault();
         for (const type of ["touchstart", "touchmove", "pointerdown", "mousedown", "contextmenu", "selectstart"]) {
@@ -59,8 +82,8 @@
   </head>
   <body>
     <canvas id="glcanvas" tabindex="0"></canvas>
-    <script src="./mq_js_bundle.js?v=5"></script>
-    <script src="./adapter.js?v=5"></script>
+    <script src="./mq_js_bundle.js?v=6"></script>
+    <script src="./adapter.js?v=6"></script>
     <script>
       if ("serviceWorker" in navigator) {
         window.addEventListener("load", () => {
