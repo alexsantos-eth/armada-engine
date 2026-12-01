@@ -1,0 +1,124 @@
+{
+  "world": "blank",
+  "window": [
+    900,
+    560
+  ],
+  "zoom": 1.8,
+  "phase": "day",
+  "centre": [
+    17,
+    19
+  ],
+  "player": [
+    17,
+    19
+  ],
+  "edits": [
+    {
+      "surface": {
+        "at": [
+          14,
+          21
+        ],
+        "material": "ground"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          20,
+          21
+        ],
+        "material": "ground"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          16,
+          20
+        ],
+        "blueprint": "tall_grass"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          18,
+          20
+        ],
+        "blueprint": "tall_grass_2"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          17,
+          21
+        ],
+        "blueprint": "tall_grass_3"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          15,
+          19
+        ],
+        "blueprint": "tall_grass_4"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          19,
+          19
+        ],
+        "blueprint": "tall_grass_5"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          14,
+          21
+        ],
+        "blueprint": "dry_grass"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          20,
+          21
+        ],
+        "blueprint": "dry_grass_2"
+      }
+    }
+  ],
+  "steps": [
+    "settle",
+    {
+      "shot": "grass-sway-0.png"
+    },
+    {
+      "wait": {
+        "frames": 45
+      }
+    },
+    {
+      "shot": "grass-sway-1.png"
+    },
+    {
+      "wait": {
+        "frames": 45
+      }
+    },
+    {
+      "shot": "grass-sway-2.png"
+    }
+  ],
+  "out": "shots",
+  "maxFrames": 2000
+}

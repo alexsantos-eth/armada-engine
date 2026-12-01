@@ -995,12 +995,7 @@
     {
       "id": "palm_tall",
       "asset": {
-        "sprite": "/assets/beach/block_palm_tall.png",
-        "sway": {
-          "cut": 0.8,
-          "amplitude": 3.0,
-          "period": 5200
-        }
+        "sprite": "/assets/beach/block_palm_tall.png", "sway": {"cut": 0.8, "amplitude": 3.0, "period": 5200}
       },
       "shape": {
         "height": 3,
@@ -1019,12 +1014,7 @@
     {
       "id": "palm",
       "asset": {
-        "sprite": "/assets/beach/block_palm.png",
-        "sway": {
-          "cut": 0.72,
-          "amplitude": 2.4,
-          "period": 4600
-        }
+        "sprite": "/assets/beach/block_palm.png", "sway": {"cut": 0.72, "amplitude": 2.4, "period": 4600}
       },
       "shape": {
         "height": 2,
@@ -1043,12 +1033,7 @@
     {
       "id": "palm_bent",
       "asset": {
-        "sprite": "/assets/beach/block_palm_bent.png",
-        "sway": {
-          "cut": 0.7,
-          "amplitude": 2.8,
-          "period": 5000
-        }
+        "sprite": "/assets/beach/block_palm_bent.png", "sway": {"cut": 0.7, "amplitude": 2.8, "period": 5000}
       },
       "shape": {
         "height": 2,
@@ -1966,6 +1951,7 @@
     {
       "id": "rock_small_4",
       "asset": {
+        "drawUnderPlayer": true,
         "sprite": "/assets/rock/block_6.png"
       },
       "shape": {
@@ -1973,7 +1959,7 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          0.2
+          0
         ]
       },
       "placement": {
@@ -1990,6 +1976,7 @@
     {
       "id": "rock_small_5",
       "asset": {
+        "drawUnderPlayer": true,
         "sprite": "/assets/rock/block_7.png"
       },
       "shape": {
@@ -1997,7 +1984,7 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          0.3
+          0
         ]
       },
       "placement": {
@@ -2062,6 +2049,7 @@
     {
       "id": "rock_sand",
       "asset": {
+        "drawUnderPlayer": true,
         "sprite": "/assets/rock/block_sand.png"
       },
       "shape": {
@@ -2069,7 +2057,7 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          0.2
+          0
         ]
       },
       "placement": {
@@ -2084,6 +2072,7 @@
     {
       "id": "rock_sand_2",
       "asset": {
+        "drawUnderPlayer": true,
         "sprite": "/assets/rock/block_sand_2.png"
       },
       "shape": {
@@ -2091,7 +2080,7 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          0.3
+          0
         ]
       },
       "placement": {
@@ -2252,7 +2241,12 @@
       "id": "tall_grass",
       "asset": {
         "drawUnderPlayer": true,
-        "sprite": "/assets/field/block_tall_grass.png"
+        "sprite": "/assets/field/block_tall_grass.png",
+        "sway": {
+          "cut": 0.45,
+          "amplitude": 1.3,
+          "period": 2600
+        }
       },
       "shape": {
         "height": 1,
@@ -2275,7 +2269,12 @@
       "id": "tall_grass_2",
       "asset": {
         "drawUnderPlayer": true,
-        "sprite": "/assets/field/block_tall_grass_2.png"
+        "sprite": "/assets/field/block_tall_grass_2.png",
+        "sway": {
+          "cut": 0.45,
+          "amplitude": 1.2,
+          "period": 2900
+        }
       },
       "shape": {
         "height": 1,
@@ -2298,7 +2297,12 @@
       "id": "tall_grass_3",
       "asset": {
         "drawUnderPlayer": true,
-        "sprite": "/assets/field/block_tall_grass_3.png"
+        "sprite": "/assets/field/block_tall_grass_3.png",
+        "sway": {
+          "cut": 0.45,
+          "amplitude": 1.3,
+          "period": 2400
+        }
       },
       "shape": {
         "height": 1,
@@ -2321,7 +2325,12 @@
       "id": "tall_grass_4",
       "asset": {
         "drawUnderPlayer": true,
-        "sprite": "/assets/field/block_tall_grass_4.png"
+        "sprite": "/assets/field/block_tall_grass_4.png",
+        "sway": {
+          "cut": 0.45,
+          "amplitude": 1.1,
+          "period": 3100
+        }
       },
       "shape": {
         "height": 1,
@@ -2344,7 +2353,12 @@
       "id": "tall_grass_5",
       "asset": {
         "drawUnderPlayer": true,
-        "sprite": "/assets/field/block_tall_grass_5.png"
+        "sprite": "/assets/field/block_tall_grass_5.png",
+        "sway": {
+          "cut": 0.45,
+          "amplitude": 1.2,
+          "period": 2700
+        }
       },
       "shape": {
         "height": 1,
@@ -2941,7 +2955,12 @@
       "id": "dry_grass",
       "asset": {
         "drawUnderPlayer": true,
-        "sprite": "/assets/barren/block_dry_grass.png"
+        "sprite": "/assets/barren/block_dry_grass.png",
+        "sway": {
+          "cut": 0.45,
+          "amplitude": 1.0,
+          "period": 3000
+        }
       },
       "shape": {
         "height": 1,
@@ -2961,7 +2980,12 @@
       "id": "dry_grass_2",
       "asset": {
         "drawUnderPlayer": true,
-        "sprite": "/assets/barren/block_dry_grass_2.png"
+        "sprite": "/assets/barren/block_dry_grass_2.png",
+        "sway": {
+          "cut": 0.45,
+          "amplitude": 1.0,
+          "period": 3300
+        }
       },
       "shape": {
         "height": 1,
