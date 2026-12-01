@@ -108,12 +108,6 @@ fn validate_blueprint(blueprint: &EntityBlueprint) -> Result<(), CatalogError> {
         });
     }
     if let Some(sway) = &blueprint.asset.sway {
-        if blueprint.shape.length != 1 {
-            return Err(CatalogError::InvalidAsset {
-                id: blueprint.id.clone(),
-                reason: "sway is for single-tile entities only".to_owned(),
-            });
-        }
         if !sway.cut.is_finite() || sway.cut <= 0.0 || sway.cut >= 1.0 {
             return Err(CatalogError::InvalidAsset {
                 id: blueprint.id.clone(),

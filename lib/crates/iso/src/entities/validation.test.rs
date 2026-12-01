@@ -162,7 +162,7 @@ fn accepts_a_valid_sway_on_a_single_tile_entity() {
 }
 
 #[test]
-fn rejects_a_sway_on_a_multi_tile_entity() {
+fn accepts_a_sway_on_a_multi_tile_entity() {
     let bp = with_sway(
         "house",
         2,
@@ -173,8 +173,7 @@ fn rejects_a_sway_on_a_multi_tile_entity() {
         },
     );
     let catalog = catalog(vec![bp]);
-    let err = validate_catalog(&catalog).unwrap_err();
-    assert!(matches!(err, CatalogError::InvalidAsset { id, .. } if id == "house"));
+    assert!(validate_catalog(&catalog).is_ok());
 }
 
 #[test]

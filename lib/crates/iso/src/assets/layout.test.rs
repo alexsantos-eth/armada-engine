@@ -1,4 +1,4 @@
-use super::{SpriteBand, SpriteLayout, footprint_band, ink_layout, sway_band};
+use super::{SpriteBand, SpriteLayout, footprint_band, ink_layout, sway_band, sway_cut};
 use crate::assets::ink::InkBox;
 use crate::projection::ScreenPoint;
 
@@ -422,4 +422,55 @@ fn the_canopy_leans_in_both_directions_by_the_shear_given() {
         (mean(&right) - mean(&left) - SHEAR).abs() < 1e-9,
         "only the top two corners move, so the mean shifts by exactly SHEAR"
     );
+}
+
+#[test]
+fn cutting_a_whole_sprite_matches_the_single_cell_bands() {
+    let layout = sway_layout();
+    let whole = footprint_band(
+        layout,
+        ScreenPoint { x: 50.0, y: 100.0 },
+        (40.0, -20.0),
+        0,
+        1,
+        0.0,
+    )
+    .expect("a band");
+    for (top, shear) in [(true, SHEAR), (false, 0.0)] {
+        let cut = sway_cut(whole, layout, CUT, shear, top).expect("a band");
+        let single = sway_band(layout, CUT, shear, top).expect("a band");
+        assert!((area(&cut) - area(&single)).abs() < 1e-9);
+    }
+}
+
+#[test]
+fn a_multi_cell_canopy_leans_the_same_in_every_slice() {
+    let layout = sway_layout();
+    let centre = ScreenPoint { x: 10.0, y: 100.0 };
+    for index in 0..2 {
+        let slice = footprint_band(layout, centre, (40.0, -20.0), index, 2, 0.0).expect("a band");
+        let leaning = sway_cut(slice, layout, CUT, SHEAR, true).expect("a band");
+        let at_rest = sway_cut(slice, layout, CUT, 0.0, true).expect("a band");
+        for (a, b) in leaning.corners().iter().zip(at_rest.corners()) {
+            let reach = (layout.y + layout.height * CUT - b.1) / (layout.height * CUT);
+            assert!((a.0 - b.0 - SHEAR * reach).abs() < 1e-9);
+            assert!((a.1 - b.1).abs() < 1e-9);
+        }
+    }
+}
+
+#[test]
+fn a_cut_outside_the_sprite_splits_nothing() {
+    let layout = sway_layout();
+    let whole = footprint_band(
+        layout,
+        ScreenPoint { x: 50.0, y: 100.0 },
+        (40.0, -20.0),
+        0,
+        1,
+        0.0,
+    )
+    .expect("a band");
+    assert!(sway_cut(whole, layout, 0.0, 1.0, true).is_none());
+    assert!(sway_cut(whole, layout, f64::NAN, 1.0, false).is_none());
 }

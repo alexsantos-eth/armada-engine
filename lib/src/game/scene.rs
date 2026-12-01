@@ -1,6 +1,6 @@
 //! Scene assembly: from the world and the player to the queue of sprites to draw.
 
-use iso::assets::{InkBox, SpriteFrame, SpriteLayout, footprint_band, ink_layout, sway_band};
+use iso::assets::{InkBox, SpriteFrame, SpriteLayout, footprint_band, ink_layout, sway_cut};
 use iso::camera::Camera;
 use iso::entities::EntityLengthAxis;
 use iso::grid::WorldCoord;
@@ -700,7 +700,7 @@ impl Game {
                     x: ground.screen_x,
                     y: ground.screen_y,
                 };
-                let sway_lean = (cells == 1).then(|| entity.sway()).flatten().map(|sway| {
+                let sway_lean = entity.sway().map(|sway| {
                     let strength = self
                         .manager
                         .biomes()
@@ -740,10 +740,14 @@ impl Game {
                         ENTITY_LAYER,
                         projection.tile_height,
                     );
+                    let Some(band) = footprint_band(layout, anchor, step, index, cells, BAND_BLEED)
+                    else {
+                        continue;
+                    };
                     if let Some((cut, offset)) = sway_lean {
                         for piece in [
-                            sway_band(layout, cut, 0.0, false),
-                            sway_band(layout, cut, offset, true),
+                            sway_cut(band, layout, cut, 0.0, false),
+                            sway_cut(band, layout, cut, offset, true),
                         ] {
                             let Some(piece) = piece else { continue };
                             let draw = match &shade {
@@ -767,10 +771,6 @@ impl Game {
                         }
                         continue;
                     }
-                    let Some(band) = footprint_band(layout, anchor, step, index, cells, BAND_BLEED)
-                    else {
-                        continue;
-                    };
                     let draw = match (&shade, cells > 1) {
                         (Some(shade), false) => {
                             SpriteDraw::shaded(key, entity_texture, frame, layout, shade.clone())
