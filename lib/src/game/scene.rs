@@ -1198,8 +1198,21 @@ impl Game {
                 projection,
             );
             let key = self.figure_draw_key(pose.at, level, projection.tile_height);
-            // The ghosts of where the magnet has just drawn it from, fainter the older they are.
-            for (index, (was, was_elevation)) in self.drop_views.trail(drop.id).enumerate() {
+            // The ghosts of where the magnet has just drawn it from: more and stronger for the pieces
+            // of big things, fainter the older they are.
+            let weight = self
+                .atlas
+                .asset(sprite)
+                .and_then(|asset| asset.ink)
+                .map_or(1.0, |ink| {
+                    crate::harvest::drop_view::trail_weight((ink.width * ink.height).sqrt())
+                });
+            let ghosts = ((crate::harvest::drop_view::TRAIL_LEN as f64 * weight).round() as usize)
+                .clamp(2, crate::harvest::drop_view::TRAIL_MAX);
+            let first = (0.3 + 0.2 * weight).min(0.8) as f32;
+            for (index, (was, was_elevation)) in
+                self.drop_views.trail(drop.id).take(ghosts).enumerate()
+            {
                 let behind = player_feet(
                     GridPoint {
                         x: was.x - piece.shift[0],
@@ -1212,7 +1225,7 @@ impl Game {
                     self.atlas.standing(sprite, behind, projection.tile_width)
                 {
                     ghost.y -= pose.lift * box_height;
-                    let fade = 0.5 - 0.15 * index as f32;
+                    let fade = first * (1.0 - index as f32 / (ghosts as f32 + 1.0));
                     self.draws.push(
                         SpriteDraw::whole(key, texture, ghost_frame, ghost).see_through(fade),
                     );

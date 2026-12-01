@@ -94,3 +94,19 @@ fn a_struck_entity_flashes_white_and_the_flash_fades_before_the_shake_ends() {
     assert_eq!(impacts.flash_of("tree@1,0"), None);
     assert!(impacts.shake_of("tree@1,0").is_some());
 }
+
+#[test]
+fn the_shake_of_a_heavy_target_throws_further() {
+    let (mut light, mut heavy) = (Impacts::default(), Impacts::default());
+    light.weigh(0.5);
+    heavy.weigh(1.8);
+    light.notice(1, Some(&tree()), None, None);
+    heavy.notice(1, Some(&tree()), None, None);
+    light.advance(SHAKE_MS / 8.0);
+    heavy.advance(SHAKE_MS / 8.0);
+    let (l, h) = (
+        light.shake_of("tree@1,0").unwrap(),
+        heavy.shake_of("tree@1,0").unwrap(),
+    );
+    assert!(h.abs() > l.abs() && l.abs() > 0.0);
+}

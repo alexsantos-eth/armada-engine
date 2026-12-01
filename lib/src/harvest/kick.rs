@@ -14,6 +14,20 @@ pub(crate) const KICK_STRIKE: f64 = 0.018;
 /// Widest jolt of a felling, as a share of the tile's width.
 pub(crate) const KICK_FELL: f64 = 0.05;
 
+/// Ink size (the root of the artwork's width times height, in tile widths) that weighs `1.0`.
+pub(crate) const WEIGHT_SIZE: f64 = 0.45;
+/// Lightest and heaviest an entity weighs: a pebble still shakes, a grove does not shake the world.
+pub(crate) const WEIGHT_RANGE: (f64, f64) = (0.5, 1.8);
+
+/// How hard the blows on something of ink size `size` land, `1.0` for a middling tree: small
+/// things shake little and big ones a lot.
+pub(crate) fn weight_of(size: f64) -> f64 {
+    if !size.is_finite() {
+        return 1.0;
+    }
+    (size / WEIGHT_SIZE).clamp(WEIGHT_RANGE.0, WEIGHT_RANGE.1)
+}
+
 /// The camera jolt and the stillness in flight.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub(crate) struct Kick {
@@ -24,13 +38,15 @@ pub(crate) struct Kick {
 }
 
 impl Kick {
-    /// A blow lands (`felled`: the one that gives way): jolts the camera and holds the world.
-    pub(crate) fn blow(&mut self, felled: bool) {
+    /// A blow lands (`felled`: the one that gives way) on something of `weight` (see [`weight_of`]):
+    /// jolts the camera and holds the world, harder the heavier it is.
+    pub(crate) fn blow(&mut self, felled: bool, weight: f64) {
         let (strength, ms, hold) = if felled {
             (KICK_FELL, KICK_FELL_MS, HITSTOP_FELL_MS)
         } else {
             (KICK_STRIKE, KICK_STRIKE_MS, HITSTOP_STRIKE_MS)
         };
+        let (strength, hold) = (strength * weight, hold * weight);
         if strength * (ms) >= self.strength * self.left_ms {
             self.strength = strength;
             self.left_ms = ms;

@@ -191,6 +191,20 @@ impl Game {
             .flatten()
     }
 
+    /// How hard blows land on `target`, from the size of its artwork: a rock is light, a big tree
+    /// heavy.
+    fn weight_of_target(&self, target: &iso::harvest::HarvestTarget) -> f64 {
+        let coord = to_chunk_coord(target.anchor);
+        self.manager
+            .entities_chunk(coord)
+            .and_then(|entities| entities.iter().find(|entity| entity.id() == target.id))
+            .and_then(|entity| self.atlas.asset(entity.texture_source()))
+            .and_then(|asset| asset.ink)
+            .map_or(1.0, |ink| {
+                crate::harvest::kick::weight_of((ink.width * ink.height).sqrt())
+            })
+    }
+
     /// The harvest's share of the fixed step: picks what is in reach from the chunks around the
     /// player, works on it `ticks` ticks while `held`, and when it is gathered takes it out of the
     /// world and puts its yields away.
@@ -230,6 +244,10 @@ impl Game {
             .and_then(|rule| rule.yields.first())
             .and_then(|first| self.items.item(&first.item))
             .and_then(iso::items::ItemDef::color);
+        let weight = status
+            .target()
+            .map_or(1.0, |target| self.weight_of_target(target));
+        self.impacts.weigh(weight);
         let mut felled = None;
         if let iso::harvest::HarvestStatus::Done { target, yields } = &status
             && let Some(taken) = self
@@ -270,11 +288,11 @@ impl Game {
         match blow {
             Some(crate::harvest::impact::Blow::Strike) => {
                 self.audio.play(SoundEvent::HarvestHit);
-                self.kick.blow(false);
+                self.kick.blow(false, weight);
             }
             Some(crate::harvest::impact::Blow::Felled) => {
                 self.audio.play(SoundEvent::HarvestFell);
-                self.kick.blow(true);
+                self.kick.blow(true, weight);
             }
             None => {}
         }

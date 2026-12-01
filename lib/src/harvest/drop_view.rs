@@ -17,8 +17,22 @@ pub(crate) const BOB_MS: f64 = 1400.0;
 /// Blocks a floating voxel piece hovers above the ground: the toss ends at this height.
 pub(crate) const PIECE_HOVER: f64 = 0.3;
 
-/// Frames of trail a heap the magnet draws in leaves behind it.
+/// Frames of trail a heap the magnet draws in leaves behind it, for a middling piece.
 pub(crate) const TRAIL_LEN: usize = 3;
+/// Most frames of trail a heap keeps, for the biggest pieces.
+pub(crate) const TRAIL_MAX: usize = 7;
+/// Ink size (root of width times height, in tile widths) of a piece that leaves [`TRAIL_LEN`].
+pub(crate) const PIECE_SIZE: f64 = 0.15;
+
+/// How strong the trail of a piece of ink size `size` is: `1.0` for a middling piece, more for the
+/// pieces of big things.
+pub(crate) fn trail_weight(size: f64) -> f64 {
+    if size.is_finite() {
+        (size / PIECE_SIZE).clamp(0.6, 2.0)
+    } else {
+        1.0
+    }
+}
 
 /// Where a heap is drawn: its point on the ground and how far above it.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -109,13 +123,14 @@ impl DropViews {
     /// Notes where a landed heap is: while the magnet moves it the trail grows, and once it rests
     /// the trail drains.
     fn follow(&mut self, id: u64, now: GridPoint, elevation: f64) {
+        let keep = TRAIL_MAX + 1;
         let trail = self.trails.entry(id).or_default();
         let moved = trail
             .front()
             .is_none_or(|(at, _)| (at.x - now.x).hypot(at.y - now.y) > 1e-3);
         if moved {
             trail.push_front((now, elevation));
-            trail.truncate(TRAIL_LEN + 1);
+            trail.truncate(keep);
         } else {
             trail.pop_back();
         }

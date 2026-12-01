@@ -40,6 +40,10 @@ pub(crate) enum Blow {
 pub(crate) struct Impacts {
     seen_strikes: u64,
     shake: Option<(String, f64)>,
+    /// How hard the blows land on what is struck, set by [`Self::weigh`]; `1.0` until then.
+    weight: Option<f64>,
+    /// The weight the running shake began with.
+    shake_weight: f64,
     bursts: Vec<Burst>,
 }
 
@@ -75,6 +79,7 @@ impl Impacts {
         }
         if let (true, Some(target)) = (landed, struck) {
             self.shake = Some((target.id.clone(), SHAKE_MS));
+            self.shake_weight = self.weight.unwrap_or(1.0);
             self.bursts.push(Burst {
                 anchor: target.anchor,
                 elevation: target.elevation,
@@ -84,6 +89,11 @@ impl Impacts {
             return Some(Blow::Strike);
         }
         None
+    }
+
+    /// Sets how hard the next blows land, from the weight of what is being struck.
+    pub(crate) fn weigh(&mut self, weight: f64) {
+        self.weight = Some(weight);
     }
 
     /// Ages the shake by `elapsed_ms` of real time.
@@ -101,7 +111,7 @@ impl Impacts {
         self.shake
             .as_ref()
             .filter(|(shaking, _)| shaking == id)
-            .map(|(_, left)| shake_offset(*left))
+            .map(|(_, left)| shake_offset(*left) * self.shake_weight)
     }
 
     /// How far to white entity `id` is washed while it flashes from a blow: the most at the blow,
