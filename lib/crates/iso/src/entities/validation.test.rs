@@ -11,6 +11,7 @@ fn asset(sprite: &str) -> EntityAsset {
         draw_under_player: false,
         fire: false,
         effect: None,
+        light: None,
     }
 }
 

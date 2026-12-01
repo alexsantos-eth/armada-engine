@@ -668,6 +668,7 @@ impl Game {
                         x,
                         y,
                         ground: elevation,
+                        light: 1.0,
                     });
                 }
                 if let Some(kind) = entity.effect() {
@@ -677,6 +678,7 @@ impl Game {
                             x,
                             y,
                             ground: elevation,
+                            light: 1.0,
                         },
                     });
                 }
@@ -1468,7 +1470,10 @@ impl Game {
                     .shadows
                     .as_ref()
                     .and_then(|shadows| shadows.volume_of(entity));
-                if volume.is_none() && !entity.fire() {
+                let flame = entity
+                    .effect()
+                    .and_then(crate::effects::emitters::flame_height);
+                if volume.is_none() && !entity.fire() && flame.is_none() {
                     continue;
                 }
                 let (x, y) = (f64::from(entity.x()) + 0.5, f64::from(entity.y()) + 0.5);
@@ -1477,11 +1482,17 @@ impl Game {
                 if !near_view((ground.screen_x, ground.screen_y), screen, margin) {
                     continue;
                 }
-                if entity.fire() {
+                if entity.fire() || flame.is_some() {
+                    // A fire's light sits a little above its coals; a torch's or a lantern's at
+                    // its own flame.
+                    let lift = flame.map_or(0.0, |height| {
+                        height - crate::lighting::fire_light::FIRE_LIGHT_HEIGHT
+                    });
                     self.lit_fires.push(FireSpot {
                         x,
                         y,
-                        ground: elevation,
+                        ground: elevation + lift,
+                        light: entity.light() as f32,
                     });
                 }
                 if let Some(volume) = volume {

@@ -2103,6 +2103,7 @@
       "id": "campfire",
       "asset": {
         "fire": true,
+        "light": 1,
         "sprite": "/assets/building/block_campfire.png"
       },
       "shape": {
@@ -3015,7 +3016,8 @@
       "id": "torch_post",
       "asset": {
         "sprite": "/assets/animated/block_torch_post.png",
-        "effect": "torch"
+        "effect": "torch",
+        "light": 0.8
       },
       "shape": {
         "height": 1,
@@ -3039,7 +3041,8 @@
       "id": "brazier",
       "asset": {
         "sprite": "/assets/animated/block_brazier.png",
-        "effect": "brazier"
+        "effect": "brazier",
+        "light": 1
       },
       "shape": {
         "height": 1,
@@ -3062,7 +3065,8 @@
       "id": "hanging_lantern",
       "asset": {
         "sprite": "/assets/animated/block_hanging_lantern.png",
-        "effect": "lantern"
+        "effect": "lantern",
+        "light": 0.8
       },
       "shape": {
         "height": 1,
@@ -3189,7 +3193,8 @@
       "id": "ritual_candles",
       "asset": {
         "sprite": "/assets/animated/block_ritual_candles.png",
-        "effect": "candles"
+        "effect": "candles",
+        "light": 0.4
       },
       "shape": {
         "height": 1,

@@ -83,6 +83,21 @@ const LEAF_REACH: f64 = 0.45;
 /// Milliseconds a leaf lies on the ground before it fades.
 const LEAF_REST: f64 = 1600.0;
 
+/// How strongly the scene's light shades the voxels of the effects.
+const VOXEL_LIGHT: f32 = 2.0;
+
+/// Blocks over the ground the flame of an entity that burns is at, if it does: where its light
+/// shines from.
+pub fn flame_height(kind: EntityEffect) -> Option<f64> {
+    match kind {
+        EntityEffect::Torch => Some(TORCH_CUP.2),
+        EntityEffect::Brazier => Some(BRAZIER_BOWL.2),
+        EntityEffect::Lantern => Some(LANTERN_HOOK.2 - LANTERN_DROP / VOX_PER_BLOCK),
+        EntityEffect::Candles => Some(CANDLE_WICKS[0].2),
+        EntityEffect::Flies | EntityEffect::Geyser | EntityEffect::Leaves => None,
+    }
+}
+
 /// An animated entity on screen: what it does and where it stands.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct EffectSpot {
@@ -99,6 +114,13 @@ enum MoteKind {
     Drop,
     Steam,
     Leaf,
+}
+
+impl MoteKind {
+    /// Whether the scene's light shades it: everything but the sparks, which glow.
+    fn lit(self) -> bool {
+        self != MoteKind::Spark
+    }
 }
 
 /// A spark, a wisp, a drop of water, a puff of steam or a leaf, in world columns.
@@ -207,19 +229,30 @@ impl Emitters {
         draws: &mut Vec<SpriteDraw>,
     ) {
         let box_height = projection.elevation_step.unwrap_or(projection.tile_height);
-        let mut push = |source: &FireSpot, at: VoxelAt, size: f64, colours: [Color; 3]| {
-            draws.push(voxel_draw(
-                at,
-                sort_key(source, projection),
-                size,
-                colours,
-                projection,
-                box_height,
-            ));
-        };
+        let mut push =
+            |source: &FireSpot, at: VoxelAt, size: f64, colours: [Color; 3], lit: Option<f32>| {
+                let draw = voxel_draw(
+                    at,
+                    sort_key(source, projection),
+                    size,
+                    colours,
+                    projection,
+                    box_height,
+                );
+                draws.push(match lit {
+                    Some(strength) => draw.lit(strength),
+                    None => draw,
+                });
+            };
         for spot in spots {
             for part in parts(spot, time_ms) {
-                push(&spot.at, part.at, part.size, part.colours);
+                push(
+                    &spot.at,
+                    part.at,
+                    part.size,
+                    part.colours,
+                    part.lit.then_some(VOXEL_LIGHT),
+                );
             }
         }
         for mote in &self.motes {
@@ -229,7 +262,13 @@ impl Emitters {
                 y: mote.y,
                 height: mote.height,
             };
-            push(&mote.source, at, size, colours);
+            push(
+                &mote.source,
+                at,
+                size,
+                colours,
+                mote.kind.lit().then_some(VOXEL_LIGHT),
+            );
         }
     }
 
@@ -382,6 +421,9 @@ struct Part {
     at: VoxelAt,
     size: f64,
     colours: [Color; 3],
+    /// Whether the light of the scene shades it (a fly, the lantern's iron) or it gives its own
+    /// (a flame, the lantern's glass).
+    lit: bool,
 }
 
 /// The moving parts a spot draws on its own at `time_ms`: flames, the lantern, the flies.
@@ -400,6 +442,7 @@ fn parts(spot: &EffectSpot, time_ms: f64) -> Vec<Part> {
                 },
                 size: flame.size * across,
                 colours: opaque(flame.colours),
+                lit: false,
             })
     };
     match spot.kind {
@@ -450,27 +493,32 @@ fn lantern(at: &FireSpot, time_ms: f64, phase: f64) -> Vec<Part> {
         at: below(hang(LANTERN_DROP), 0.16),
         size: 0.075,
         colours: iron,
+        lit: true,
     });
     out.push(Part {
         at: below(hang(LANTERN_DROP), 0.12),
         size: 0.06,
         colours: glow,
+        lit: false,
     });
     out.push(Part {
         at: below(hang(LANTERN_DROP), 0.05),
         size: 0.08,
         colours: iron,
+        lit: true,
     });
     out.push(Part {
         at: below(ring, 0.022),
         size: 0.024,
         colours: iron,
+        lit: true,
     });
     for link in [5.0, 10.0, 15.0] {
         out.push(Part {
             at: below(hang(link), 0.012),
             size: 0.014,
             colours: iron,
+            lit: true,
         });
     }
     out
@@ -502,6 +550,7 @@ fn flies(at: &FireSpot, time_ms: f64, phase: f64) -> Vec<Part> {
                 },
                 size: 0.016,
                 colours: dark,
+                lit: true,
             }
         })
         .collect()
@@ -525,6 +574,7 @@ fn candles(at: &FireSpot, time_ms: f64, phase: f64) -> Vec<Part> {
             at: base,
             size: 0.02 + 0.003 * wave(120.0, 1.0),
             colours: ORANGE.map(|c| colour(c, 1.0)),
+            lit: false,
         });
         out.push(Part {
             at: VoxelAt {
@@ -534,6 +584,7 @@ fn candles(at: &FireSpot, time_ms: f64, phase: f64) -> Vec<Part> {
             },
             size: 0.012 + 0.003 * wave(75.0, 3.0),
             colours: YELLOW.map(|c| colour(c, 1.0)),
+            lit: false,
         });
     }
     out

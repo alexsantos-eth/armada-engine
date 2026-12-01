@@ -3,7 +3,12 @@
 use super::*;
 
 fn spot(x: f64, y: f64) -> FireSpot {
-    FireSpot { x, y, ground: 0.0 }
+    FireSpot {
+        x,
+        y,
+        ground: 0.0,
+        light: 1.0,
+    }
 }
 
 fn effect(kind: EntityEffect, x: f64, y: f64) -> EffectSpot {

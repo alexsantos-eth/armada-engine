@@ -38,6 +38,7 @@ fn blueprint(id: &str, length: i32, surfaces: Vec<TerrainMaterial>) -> EntityBlu
             draw_under_player: false,
             fire: false,
             effect: None,
+            light: None,
         },
         shape: crate::entities::blueprint::EntityShape {
             height: 1,
@@ -521,6 +522,7 @@ mod by_hand {
                 draw_under_player: false,
                 fire: false,
                 effect: None,
+                light: None,
             },
             shape: EntityShape {
                 height: 1,

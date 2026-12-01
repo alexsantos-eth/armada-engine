@@ -15,6 +15,7 @@ fn blueprint(id: &str, length: i32, surface: TerrainMaterial) -> EntityBlueprint
             draw_under_player: false,
             fire: false,
             effect: None,
+            light: None,
         },
         shape: crate::entities::blueprint::EntityShape {
             height: 1,
@@ -90,4 +91,16 @@ fn index_entities_occupies_whole_footprint() {
     assert!(index.is_occupied(WorldCoord { x: 0, y: 0 }));
     assert!(!index.is_occupied(WorldCoord { x: 1, y: 0 }));
     assert!(index.contains(&entity));
+}
+
+#[test]
+fn an_entitys_light_defaults_to_one_and_is_capped() {
+    let mut bp = blueprint("lamp", 1, TerrainMaterial::Grass);
+    assert_eq!(Entity::new(0, 0, &bp, 0).light(), 1.0);
+    bp.asset.light = Some(4.0);
+    assert_eq!(Entity::new(0, 0, &bp, 0).light(), 4.0);
+    bp.asset.light = Some(99.0);
+    assert_eq!(Entity::new(0, 0, &bp, 0).light(), MAX_LIGHT);
+    bp.asset.light = Some(-2.0);
+    assert_eq!(Entity::new(0, 0, &bp, 0).light(), 0.0);
 }

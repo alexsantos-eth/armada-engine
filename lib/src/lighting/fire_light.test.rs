@@ -13,7 +13,12 @@ fn projection() -> ProjectionConfig {
 }
 
 fn spot(x: f64, y: f64) -> FireSpot {
-    FireSpot { x, y, ground: 0.0 }
+    FireSpot {
+        x,
+        y,
+        ground: 0.0,
+        light: 1.0,
+    }
 }
 
 #[test]
@@ -73,4 +78,17 @@ fn the_margin_reaches_further_than_the_light_does() {
     // The light reaches `FIRE_RADIUS_TILES` over the ground, at most that many tiles of width
     // across the screen.
     const { assert!(LIGHT_MARGIN_TILES > FIRE_RADIUS_TILES as f64) };
+}
+
+#[test]
+fn a_stronger_light_burns_brighter_and_reaches_further() {
+    let projection = projection();
+    let at = |light| FireSpot {
+        light,
+        ..spot(4.0, 2.0)
+    };
+    let base = fire_lights(&[at(1.0)], 0.0, projection, 1.0, (0.0, 0.0))[0];
+    let strong = fire_lights(&[at(2.0)], 0.0, projection, 1.0, (0.0, 0.0))[0];
+    assert!((strong.intensity - 2.0 * base.intensity).abs() < 1e-5);
+    assert!(strong.radius > base.radius);
 }

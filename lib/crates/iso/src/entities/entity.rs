@@ -44,6 +44,8 @@ pub struct EntityData {
     pub fire: bool,
     /// What the client animates over the sprite, if anything.
     pub effect: Option<EntityEffect>,
+    /// How strongly it lights its surroundings; unset is 1, a campfire's.
+    pub light: Option<f64>,
     /// Per-cell or whole-footprint collision fraction.
     pub collision: Option<EntityCollision>,
     /// Sprite reflected in water, multi-tile entities only.
@@ -77,6 +79,9 @@ impl std::hash::Hash for Entity {
     }
 }
 
+/// The most an entity's light can be raised to, as a share of a campfire's.
+pub const MAX_LIGHT: f64 = 7.0;
+
 impl Entity {
     /// Creates a standing entity anchored at `(x, y)` on `elevation`, from a validated blueprint.
     pub fn new(x: i32, y: i32, blueprint: &EntityBlueprint, elevation: i32) -> Self {
@@ -99,6 +104,7 @@ impl Entity {
             draw_under_player: blueprint.asset.draw_under_player,
             fire: blueprint.asset.fire,
             effect: blueprint.asset.effect,
+            light: blueprint.asset.light,
             collision,
             reflection_source: blueprint.asset.reflection.clone(),
             metadata: serde_json::Value::Object(Default::default()),
@@ -174,6 +180,10 @@ impl Entity {
     /// What the client animates over the sprite: flames, a lantern, flies, steam or leaves.
     pub fn effect(&self) -> Option<EntityEffect> {
         self.data.effect
+    }
+    /// How strongly it lights its surroundings, as a share of a campfire's.
+    pub fn light(&self) -> f64 {
+        self.data.light.unwrap_or(1.0).clamp(0.0, MAX_LIGHT)
     }
     pub fn reflection_source(&self) -> Option<&str> {
         self.data.reflection_source.as_deref()

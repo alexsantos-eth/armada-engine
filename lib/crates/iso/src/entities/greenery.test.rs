@@ -16,6 +16,7 @@ fn blueprint(id: &str, length: i32, axis: EntityLengthAxis, road_access: bool) -
             draw_under_player: false,
             fire: false,
             effect: None,
+            light: None,
         },
         shape: EntityShape {
             height: 2,

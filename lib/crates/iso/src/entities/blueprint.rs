@@ -77,6 +77,11 @@ pub struct EntityAsset {
     /// What the client animates over the sprite (`"effect": "torch"`), if anything.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub effect: Option<EntityEffect>,
+    /// How strongly it lights its surroundings when it burns (`fire` or an `effect` that does:
+    /// torch, brazier, lantern, candles), as a share of a campfire's: radius and brightness.
+    /// Unset is 1.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub light: Option<f64>,
 }
 
 /// Physical footprint of an entity: one collision size per occupied cell.
