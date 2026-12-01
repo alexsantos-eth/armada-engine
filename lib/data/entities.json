@@ -2103,6 +2103,7 @@
       "id": "campfire",
       "asset": {
         "fire": true,
+        "light": 1,
         "sprite": "/assets/building/block_campfire.png"
       },
       "shape": {
