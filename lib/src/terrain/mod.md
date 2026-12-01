@@ -52,13 +52,10 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 
 #### Funciones y métodos
 
-- [`collect_relief`](terrain_relief.rs) — Encola las pistas de altura de los bordes de los que la cámara no ve la cara lateral (el lado trasero de un escalón): una sombra de contacto sobre el suelo bajo, al pie del vecino más alto que tiene delante, y un labio claro en el borde lejano de la casilla alta. Los bordes de frente, que ya enseñan su cara, no se tocan. No dibuja sobre escaleras ni agua.
+- [`collect_relief`](terrain_relief.rs) — Encola un labio claro en el borde lejano de una casilla que cae por detrás, el borde del que la cámara no ve la cara lateral. Los bordes de frente, que ya enseñan su cara, no se tocan. No dibuja sobre escaleras ni agua.
   - Firma: `pub fn collect_relief<H, S>( columns: &[TerrainColumn], projection: ProjectionConfig, height_at: &H, surface_at: &S, screen: (f64, f64), out: &mut Vec<SpriteDraw>, )`
 
-- [`contact_coverage`](terrain_relief.rs) — Oscuridad de la sombra de contacto a lo largo de la casilla baja: máxima donde reaparece el suelo tras el vecino alto y se desvanece con la distancia.
-  - Firma: `pub fn contact_coverage(along: f64, rise: i32, hidden_per_level: f64) -> f32 {`
-
-- [`lip_coverage`](terrain_relief.rs) — Brillo del labio claro en el borde lejano de una casilla que cae por detrás.
+- [`lip_coverage`](terrain_relief.rs) — Brillo del labio claro a lo largo de la casilla: máximo en el borde lejano y nulo si no hay caída.
   - Firma: `pub fn lip_coverage(along: f64, drop: i32) -> f32 {`
 
 ### `terrain_view_blocks.rs`

@@ -9,26 +9,10 @@ use crate::lighting::shadow_view::GROUND_SHADOW_LAYER;
 
 /// Subdivisions of a tile's lattice per side.
 const STEPS: u32 = 8;
-/// Darkest coverage of the contact shadow, at the foot of the taller neighbour.
-const CONTACT_STRENGTH: f32 = 0.40;
-/// How far the contact shadow fades out across the lower tile, as a fraction of a tile.
-const CONTACT_REACH: f64 = 0.55;
 /// Brightest coverage of the lip, right on the edge.
 const LIP_STRENGTH: f32 = 0.35;
 /// Width of the lip, as a fraction of a tile.
 const LIP_WIDTH: f64 = 0.16;
-
-/// Contact shadow at `along` a tile, `0` on the edge shared with a neighbour `rise` levels taller.
-///
-/// The first `hidden` of the tile sits behind that neighbour, so the fade starts where the
-/// ground reappears.
-pub fn contact_coverage(along: f64, rise: i32, hidden_per_level: f64) -> f32 {
-    if rise <= 0 {
-        return 0.0;
-    }
-    let seen = (along - f64::from(rise) * hidden_per_level).max(0.0);
-    CONTACT_STRENGTH * (1.0 - seen / CONTACT_REACH).clamp(0.0, 1.0).powi(2) as f32
-}
 
 /// Lip brightness at `along` a tile whose far edge is `drop` levels above its neighbour.
 pub fn lip_coverage(along: f64, drop: i32) -> f32 {
@@ -52,9 +36,8 @@ fn lattice(coverage: impl Fn(f64, f64) -> f32, bright: bool) -> Rc<ShadeLattice>
     Rc::new(lattice)
 }
 
-/// Queues the relief cues for the edges the camera sees no side face of: a shadow on the lower
-/// ground at the foot of a taller neighbour in front of it, and a pale lip on the taller tile's
-/// far edge. They give back the sense of height that the hidden face would have carried.
+/// Queues a pale lip on the far edge of a tile that drops away behind it, the edge the camera sees
+/// no side face of. It gives back the sense of height that the hidden face would have carried.
 pub fn collect_relief<H, S>(
     columns: &[TerrainColumn],
     projection: ProjectionConfig,
@@ -66,10 +49,6 @@ pub fn collect_relief<H, S>(
     H: Fn(WorldCoord) -> Option<i32>,
     S: Fn(WorldCoord) -> Option<TerrainMaterial>,
 {
-    let step = projection
-        .elevation_step
-        .unwrap_or(projection.tile_height / 2.0);
-    let hidden_per_level = step / projection.tile_height;
     let solid = |x: i32, y: i32| {
         let at = WorldCoord { x, y };
         match surface_at(at) {
@@ -85,11 +64,9 @@ pub fn collect_relief<H, S>(
             continue;
         }
         let (x, y, level) = (column.coord.x, column.coord.y, column.elevation);
-        let rise_x = solid(x - 1, y).map_or(0, |h| (h - level).max(0));
-        let rise_y = solid(x, y - 1).map_or(0, |h| (h - level).max(0));
         let drop_x = solid(x + 1, y).map_or(0, |h| (level - h).max(0));
         let drop_y = solid(x, y + 1).map_or(0, |h| (level - h).max(0));
-        if rise_x + rise_y + drop_x + drop_y == 0 {
+        if drop_x + drop_y == 0 {
             continue;
         }
         let corner = |dx: f64, dy: f64| {
@@ -129,19 +106,6 @@ pub fn collect_relief<H, S>(
             GROUND_SHADOW_LAYER,
             projection.tile_height,
         );
-        if rise_x + rise_y > 0 {
-            let shade = lattice(
-                |u, v| {
-                    contact_coverage(u, rise_x, hidden_per_level).max(contact_coverage(
-                        v,
-                        rise_y,
-                        hidden_per_level,
-                    ))
-                },
-                false,
-            );
-            out.push(SpriteDraw::face_shadow(key, corners, shade, 1.0));
-        }
         if drop_x + drop_y > 0 {
             let shade = lattice(
                 |u, v| lip_coverage(u, drop_x).max(lip_coverage(v, drop_y)),
