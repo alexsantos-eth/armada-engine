@@ -167,3 +167,11 @@ fn the_unlit_flag_falls_above_the_shaders_cut_and_a_sprite_default_below() {
     let v = vertex((0.0, 0.0), (0.0, 0.0), WHITE, (0.0, 0.0), SPRITE);
     assert!(v.normal.x < 0.5);
 }
+
+/// The shader branches on `normal.x` above 3.5 for a flat voxel, which must not read as the
+/// terrain (2.5 to 3.5), a sheet's map or the unlit flag.
+#[test]
+fn the_voxel_flag_is_above_every_other_map_flag() {
+    const { assert!(VOXEL > 3.5 && TERRAIN < 3.5 && TERRAIN > 2.5) };
+    const { assert!(VOXEL > SHEET_NORMALS && VOXEL > UNLIT) };
+}

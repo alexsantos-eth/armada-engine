@@ -554,20 +554,33 @@ impl SpriteAtlas {
     }
 
     /// Draws one voxel of dust: its three visible faces in flat colour, as one mesh.
-    pub fn draw_voxel(&mut self, faces: &VoxelFaces, colours: &[Color; 3]) {
+    ///
+    /// A `lit` voxel is albedo: its top colour on all three faces, shaded by the scene's light
+    /// from the normal of each face (see [`scene_material::VOXEL`]); the others keep the colours
+    /// they were given.
+    pub fn draw_voxel(&mut self, faces: &VoxelFaces, colours: &[Color; 3], lit: bool) {
         let (u, v) = self.white.unwrap_or((0.0, 0.0));
         let texture = self.white.map(|_| self.textures[ATLAS_TEXTURE].clone());
         let mesh = self.begin_mesh(texture);
-        for (face, colour) in [faces.top, faces.left, faces.right].iter().zip(colours) {
+        for (side, (face, colour)) in [faces.top, faces.left, faces.right]
+            .iter()
+            .zip(colours)
+            .enumerate()
+        {
             let corner = mesh.vertices.len() as u16;
             for point in face {
-                mesh.vertices.push(vertex(
+                let mut at = vertex(
                     (point.0 as f32, point.1 as f32),
                     (u, v),
-                    *colour,
+                    if lit { colours[0] } else { *colour },
                     (0.0, 0.0),
                     crate::rendering::scene_material::SPRITE,
-                ));
+                );
+                if lit {
+                    at.normal.x = crate::rendering::scene_material::VOXEL;
+                    at.normal.y = side as f32;
+                }
+                mesh.vertices.push(at);
             }
             mesh.indices.extend_from_slice(&[
                 corner,
@@ -902,6 +915,8 @@ pub enum DrawKind {
         /// The colour of the top, the left face and the right face, each already the voxel's own
         /// shade and the puff's opacity.
         colours: [Color; 3],
+        /// Whether the scene's light shades it from its faces' normals; if not it is drawn as is.
+        lit: bool,
     },
     /// The baked shadow on one exposed vertical face of the ground.
     FaceShadow {
@@ -1137,8 +1152,21 @@ impl SpriteDraw {
         Self {
             key,
             focus: Focus::Standing,
-            kind: DrawKind::Voxel { faces, colours },
+            kind: DrawKind::Voxel {
+                faces,
+                colours,
+                lit: false,
+            },
         }
+    }
+
+    /// This draw, if it is a voxel, shaded by the scene's light instead of drawn as is: for a
+    /// thing that is lit (a leaf, a puff of steam), not one that glows (a flame, a spark).
+    pub fn lit(mut self) -> Self {
+        if let DrawKind::Voxel { lit, .. } = &mut self.kind {
+            *lit = true;
+        }
+        self
     }
 
     /// A shadow on one exposed vertical face of the ground.
@@ -1243,7 +1271,11 @@ pub fn draw_depth(atlas: &mut SpriteAtlas, draws: &[SpriteDraw], frame: &DepthFr
                 corners,
                 ..
             } => atlas.draw_quad(*texture, *frame, corners, None),
-            DrawKind::Voxel { faces, colours } => atlas.draw_voxel(faces, colours),
+            DrawKind::Voxel {
+                faces,
+                colours,
+                lit,
+            } => atlas.draw_voxel(faces, colours, *lit),
             _ => {}
         }
     }
@@ -1345,8 +1377,12 @@ fn draw_queue(atlas: &mut SpriteAtlas, draws: &mut [SpriteDraw], dithered: bool)
             } => {
                 atlas.draw_reflection(*texture, *frame, points, uv, *colour);
             }
-            DrawKind::Voxel { faces, colours } => {
-                atlas.draw_voxel(faces, colours);
+            DrawKind::Voxel {
+                faces,
+                colours,
+                lit,
+            } => {
+                atlas.draw_voxel(faces, colours, *lit);
             }
             DrawKind::FaceShadow {
                 corners,

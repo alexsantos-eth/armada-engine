@@ -81,7 +81,7 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
   - Firma: `pub fn draw_face_shadow(&mut self, corners: &[(f64, f64); 4], shade: &ShadeLattice, opacity: f32) {`
 
 - [`draw_voxel`](sprites.rs) — Dibuja un voxel de polvo: sus tres caras visibles en color plano, como una única malla.
-  - Firma: `pub fn draw_voxel(&mut self, faces: &VoxelFaces, colours: &[Color; 3]) {`
+  - Firma: `pub fn draw_voxel(&mut self, faces: &VoxelFaces, colours: &[Color; 3], lit: bool) {`
 
 - [`draw_ground_shadow`](sprites.rs) — Dibuja la sombra horneada en la cara superior de una columna: un quad, sombreado por el atlas de sombras.
   - Firma: `pub fn draw_ground_shadow( &mut self, corners: &[(f64, f64); 4], map_uv: &[(f32, f32); 4], opacity: f32, ) {`

@@ -205,7 +205,7 @@ fn a_cube_is_drawn_white_and_fades_with_its_puff() {
     let mut draws = Vec::new();
     dust.collect(projection, &mut draws);
     let first = match &draws[0].kind {
-        crate::assets::sprites::DrawKind::Voxel { colours, faces } => (*colours, *faces),
+        crate::assets::sprites::DrawKind::Voxel { colours, faces, .. } => (*colours, *faces),
         _ => panic!("dust is queued as voxels"),
     };
     let (colours, faces) = first;

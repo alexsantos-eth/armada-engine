@@ -25,6 +25,11 @@ pub const SHEET_NORMALS: f32 = 2.0;
 /// normal atlas's, and the shader softens the relief of its top faces by the `Relief` uniform.
 pub const TERRAIN: f32 = 3.0;
 
+/// `normal.x` of a vertex of a voxel drawn flat (a leaf, a drop of water, a fly): it has no map, so
+/// the shader takes its normal from the face the vertex is on, said in `normal.y` (0 the top, 1 the
+/// left face, 2 the right one), and lights it like a sprite.
+pub const VOXEL: f32 = 4.0;
+
 /// The name the shader gives the shadow atlas.
 const SHADOW_MAP: &str = "ShadowMap";
 
@@ -104,15 +109,8 @@ const float FIRE_HEIGHT = 0.4;
 // How much a fire's light moves the shade of a face: lit sides up, backs down.
 const float FIRE_SHAPING = 3.0;
 
-// The sprite shaded by its normal: the sun of the phase and the fires near it. Sprites are drawn
-// without light and carry their surface normals in a second atlas; where that has no map (alpha 0)
-// the sprite is left as drawn.
-vec3 shade(vec3 colour, vec2 at, bool sheet, bool terrain) {
-    vec4 map = sheet ? texture2D(Texture, at + vec2(0.5, 0.0)) : texture2D(Normals, at);
-    if (map.a < 0.5) {
-        return colour;
-    }
-    vec3 n = normalize(map.rgb * 2.0 - 1.0);
+// The colour of a face with normal `n` under the sun of the phase and the fires near it.
+vec3 light_by(vec3 colour, vec3 n, bool terrain) {
     float light = AMBIENT + Sun.w * max(dot(n, Sun.xyz), 0.0);
     if (terrain) {
         // The bumps on a top face read as many small shadows under a low sun: pull them towards
@@ -137,6 +135,16 @@ vec3 shade(vec3 colour, vec2 at, bool sheet, bool terrain) {
     return colour * pow(clamp(light, 0.0, 1.8), 0.4545);
 }
 
+// The sprite shaded by its normal. Sprites are drawn without light and carry their surface normals
+// in a second atlas; where that has no map (alpha 0) the sprite is left as drawn.
+vec3 shade(vec3 colour, vec2 at, bool sheet, bool terrain) {
+    vec4 map = sheet ? texture2D(Texture, at + vec2(0.5, 0.0)) : texture2D(Normals, at);
+    if (map.a < 0.5) {
+        return colour;
+    }
+    return light_by(colour, normalize(map.rgb * 2.0 - 1.0), terrain);
+}
+
 float bayer2(vec2 cell) {
     cell = mod(floor(cell), 2.0);
     return fract(cell.x / 2.0 + cell.y * cell.y * 0.75);
@@ -157,8 +165,18 @@ void main() {
         vec4 sprite = color * texture2D(Texture, uv);
         // data.x says where the sprite's normals are: 0 in the normal atlas, UNLIT (1) nowhere (a
         // sheet without a map: the normal atlas does not describe its UVs), SHEET_NORMALS (2) in
-        // the right half of its own texture.
-        vec3 lit = data.x > 0.5 && data.x < 1.5 ? sprite.rgb : shade(sprite.rgb, uv, data.x > 1.5 && data.x < 2.5, data.x > 2.5);
+        // the right half of its own texture, TERRAIN (3) in the normal atlas with softer relief, VOXEL (4)
+        // nowhere: the face's own.
+        vec3 lit;
+        if (data.x > 3.5) {
+            // A flat voxel: the normal of its face, 0 the top, 1 the left face, 2 the right one.
+            vec3 n = data.y < 0.5 ? vec3(0.0, 0.0, 1.0) : data.y < 1.5 ? vec3(0.0, -1.0, 0.0) : vec3(1.0, 0.0, 0.0);
+            lit = light_by(sprite.rgb, n, false);
+        } else if (data.x > 0.5 && data.x < 1.5) {
+            lit = sprite.rgb;
+        } else {
+            lit = shade(sprite.rgb, uv, data.x > 1.5 && data.x < 2.5, data.x > 2.5);
+        }
         gl_FragColor = vec4(lit, sprite.a);
     }
 }"#;
