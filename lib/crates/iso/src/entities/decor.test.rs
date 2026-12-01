@@ -50,6 +50,7 @@ fn rock(
             surfaces: vec![TerrainMaterial::Grass],
             additional_surfaces: additional,
             road_access: false,
+            excluded_surfaces: vec![],
         },
     }
 }
@@ -110,6 +111,7 @@ fn the_decor_never_covers_what_already_stands() {
             surfaces: vec![TerrainMaterial::Grass],
             additional_surfaces: vec![],
             road_access: false,
+            excluded_surfaces: vec![],
         },
     };
     let house = Entity::new(8, 8, &house, 2);

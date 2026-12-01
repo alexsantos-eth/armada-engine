@@ -898,6 +898,9 @@
       "placement": {
         "surfaces": [
           "grass"
+        ],
+        "excludedSurfaces": [
+          "stairs"
         ]
       }
     },
@@ -917,6 +920,9 @@
       "placement": {
         "surfaces": [
           "grass"
+        ],
+        "excludedSurfaces": [
+          "stairs"
         ]
       }
     },
@@ -936,6 +942,9 @@
       "placement": {
         "surfaces": [
           "grass"
+        ],
+        "excludedSurfaces": [
+          "stairs"
         ]
       }
     },
@@ -955,6 +964,9 @@
       "placement": {
         "surfaces": [
           "grass"
+        ],
+        "excludedSurfaces": [
+          "stairs"
         ]
       }
     },
@@ -974,6 +986,9 @@
       "placement": {
         "surfaces": [
           "grass"
+        ],
+        "excludedSurfaces": [
+          "stairs"
         ]
       }
     },
@@ -2239,6 +2254,9 @@
       "placement": {
         "surfaces": [
           "grass"
+        ],
+        "excludedSurfaces": [
+          "stairs"
         ]
       }
     },
@@ -2259,6 +2277,9 @@
       "placement": {
         "surfaces": [
           "grass"
+        ],
+        "excludedSurfaces": [
+          "stairs"
         ]
       }
     },
@@ -2279,6 +2300,9 @@
       "placement": {
         "surfaces": [
           "grass"
+        ],
+        "excludedSurfaces": [
+          "stairs"
         ]
       }
     },
@@ -2299,6 +2323,9 @@
       "placement": {
         "surfaces": [
           "grass"
+        ],
+        "excludedSurfaces": [
+          "stairs"
         ]
       }
     },
@@ -2319,6 +2346,9 @@
       "placement": {
         "surfaces": [
           "grass"
+        ],
+        "excludedSurfaces": [
+          "stairs"
         ]
       }
     },

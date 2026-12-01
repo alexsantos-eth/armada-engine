@@ -28,6 +28,7 @@ fn blueprint(id: &str) -> EntityBlueprint {
             surfaces: vec![TerrainMaterial::Grass],
             additional_surfaces: vec![],
             road_access: false,
+            excluded_surfaces: vec![],
         },
     }
 }
