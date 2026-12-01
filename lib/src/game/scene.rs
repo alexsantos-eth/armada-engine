@@ -23,7 +23,7 @@ use crate::game::config::{
     PLAYER_WALK_SHEET, PLAYER_XRAY, SceneMetrics, chop_sheet,
 };
 use crate::game::frame::FrameView;
-use crate::game::grass_view::{GRASS_SWAY, SINK, Warp};
+use crate::game::grass_view::{GRASS_SWAY, Warp};
 use crate::game::ground::WaterField;
 use crate::game::state::Game;
 use crate::lighting::shadow_view;
@@ -590,7 +590,6 @@ impl Game {
     ) -> usize {
         let projection = view.projection;
         self.wind_ms += view.frame_ms;
-        self.grass.pressed = 0.0;
         let mut chunks_drawn = 0usize;
         for &coord in &view.culled {
             if !self.manager.is_visible(coord) {
@@ -760,7 +759,6 @@ impl Game {
                         iso::wind::TrampleTarget::default()
                     };
                     let bend = self.grass.bend(entity.id(), target, view.frame_ms);
-                    self.grass.pressed = self.grass.pressed.max(bend.press);
                     let strength = self
                         .manager
                         .biomes()
@@ -908,16 +906,11 @@ impl Game {
         let rp = &view.rp;
         let frame_ms = view.frame_ms;
 
-        let mut feet = player_feet(
+        let feet = player_feet(
             GridPoint { x: rp.x, y: rp.y },
             rp.elevation + rp.height,
             projection,
         );
-        // Standing in grass, the player sinks into it; in the air it does not.
-        feet.y += self.grass.pressed.clamp(0.0, 1.0)
-            * (1.0 - (rp.height / 0.5).clamp(0.0, 1.0))
-            * projection.tile_width
-            * SINK;
         let column = get_player_column(GridPoint { x: rp.x, y: rp.y });
         let key = self.player_draw_key(view);
         let ground_feet = player_feet(GridPoint { x: rp.x, y: rp.y }, rp.elevation, projection);
