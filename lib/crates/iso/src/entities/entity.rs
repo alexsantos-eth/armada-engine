@@ -44,7 +44,7 @@ pub struct EntityData {
     pub fire: bool,
     /// What the client animates over the sprite, if anything.
     pub effect: Option<EntityEffect>,
-    /// How strongly the light shades the voxels of its effect; unset is 1.
+    /// How strongly it lights its surroundings; unset is 1, a campfire's.
     pub light: Option<f64>,
     /// Per-cell or whole-footprint collision fraction.
     pub collision: Option<EntityCollision>,
@@ -79,7 +79,7 @@ impl std::hash::Hash for Entity {
     }
 }
 
-/// The most the light of an entity's effect can be raised to (the shader packs it in an eighth).
+/// The most an entity's light can be raised to, as a share of a campfire's.
 pub const MAX_LIGHT: f64 = 7.0;
 
 impl Entity {
@@ -181,7 +181,7 @@ impl Entity {
     pub fn effect(&self) -> Option<EntityEffect> {
         self.data.effect
     }
-    /// How strongly the sun and the fires shade the voxels of its effect: 1 as a sprite is shaded.
+    /// How strongly it lights its surroundings, as a share of a campfire's.
     pub fn light(&self) -> f64 {
         self.data.light.unwrap_or(1.0).clamp(0.0, MAX_LIGHT)
     }

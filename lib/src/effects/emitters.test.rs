@@ -6,11 +6,11 @@ use super::*;
 fn spot(kind: EntityEffect) -> EffectSpot {
     EffectSpot {
         kind,
-        light: 1.0,
         at: FireSpot {
             x: 4.5,
             y: 7.5,
             ground: 2.0,
+            light: 1.0,
         },
     }
 }
@@ -221,4 +221,23 @@ fn a_motes_draw_is_lit_unless_it_glows() {
     assert!(draws.iter().any(lit));
     assert!(emitters.motes.iter().any(|m| m.kind == MoteKind::Spark));
     assert!(draws.iter().any(|d| !lit(d)));
+}
+
+#[test]
+fn only_what_burns_has_a_flame_to_light_from() {
+    for kind in [
+        EntityEffect::Torch,
+        EntityEffect::Brazier,
+        EntityEffect::Lantern,
+        EntityEffect::Candles,
+    ] {
+        assert!(flame_height(kind).is_some_and(|h| h > 0.0), "{kind:?}");
+    }
+    for kind in [
+        EntityEffect::Flies,
+        EntityEffect::Geyser,
+        EntityEffect::Leaves,
+    ] {
+        assert_eq!(flame_height(kind), None, "{kind:?}");
+    }
 }

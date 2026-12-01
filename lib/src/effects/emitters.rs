@@ -83,12 +83,25 @@ const LEAF_REACH: f64 = 0.45;
 /// Milliseconds a leaf lies on the ground before it fades.
 const LEAF_REST: f64 = 1600.0;
 
+/// How strongly the scene's light shades the voxels of the effects.
+const VOXEL_LIGHT: f32 = 2.0;
+
+/// Blocks over the ground the flame of an entity that burns is at, if it does: where its light
+/// shines from.
+pub fn flame_height(kind: EntityEffect) -> Option<f64> {
+    match kind {
+        EntityEffect::Torch => Some(TORCH_CUP.2),
+        EntityEffect::Brazier => Some(BRAZIER_BOWL.2),
+        EntityEffect::Lantern => Some(LANTERN_HOOK.2 - LANTERN_DROP / VOX_PER_BLOCK),
+        EntityEffect::Candles => Some(CANDLE_WICKS[0].2),
+        EntityEffect::Flies | EntityEffect::Geyser | EntityEffect::Leaves => None,
+    }
+}
+
 /// An animated entity on screen: what it does and where it stands.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct EffectSpot {
     pub kind: EntityEffect,
-    /// How strongly the light shades its voxels (`light` in the blueprint).
-    pub light: f32,
     /// The cell centre and the ground under it, as for a fire.
     pub at: FireSpot,
 }
@@ -114,8 +127,6 @@ impl MoteKind {
 #[derive(Clone, Copy, Debug)]
 struct Mote {
     kind: MoteKind,
-    /// How strongly the light shades it, from the spot it came from.
-    light: f32,
     /// The spot it came from; it sorts in depth as that spot does, wherever it drifts.
     source: FireSpot,
     x: f64,
@@ -240,7 +251,7 @@ impl Emitters {
                     part.at,
                     part.size,
                     part.colours,
-                    part.lit.then_some(spot.light),
+                    part.lit.then_some(VOXEL_LIGHT),
                 );
             }
         }
@@ -256,7 +267,7 @@ impl Emitters {
                 at,
                 size,
                 colours,
-                mote.kind.lit().then_some(mote.light),
+                mote.kind.lit().then_some(VOXEL_LIGHT),
             );
         }
     }
@@ -271,7 +282,6 @@ impl Emitters {
         let angle = self.unit() * std::f64::consts::TAU;
         let mut mote = Mote {
             kind,
-            light: spot.light,
             source: at,
             x: at.x,
             y: at.y,

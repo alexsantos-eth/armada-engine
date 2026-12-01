@@ -161,14 +161,6 @@
       "shot": "lit-day.png"
     },
     {
-      "wait": {
-        "frames": 30
-      }
-    },
-    {
-      "shot": "lit-day-2.png"
-    },
-    {
       "phase": "sunset"
     },
     {

@@ -3016,7 +3016,7 @@
       "asset": {
         "sprite": "/assets/animated/block_torch_post.png",
         "effect": "torch",
-        "light": 4
+        "light": 1.2
       },
       "shape": {
         "height": 1,
@@ -3041,7 +3041,7 @@
       "asset": {
         "sprite": "/assets/animated/block_brazier.png",
         "effect": "brazier",
-        "light": 4
+        "light": 1.5
       },
       "shape": {
         "height": 1,
@@ -3065,7 +3065,7 @@
       "asset": {
         "sprite": "/assets/animated/block_hanging_lantern.png",
         "effect": "lantern",
-        "light": 4
+        "light": 0.8
       },
       "shape": {
         "height": 1,
@@ -3089,7 +3089,6 @@
       "asset": {
         "sprite": "/assets/animated/block_fly_swarm.png",
         "effect": "flies",
-        "light": 4,
         "drawUnderPlayer": true
       },
       "shape": {
@@ -3111,7 +3110,6 @@
       "asset": {
         "sprite": "/assets/animated/block_fly_swarm_bones.png",
         "effect": "flies",
-        "light": 4,
         "drawUnderPlayer": true
       },
       "shape": {
@@ -3133,7 +3131,6 @@
       "asset": {
         "sprite": "/assets/animated/block_fly_swarm_sand.png",
         "effect": "flies",
-        "light": 4,
         "drawUnderPlayer": true
       },
       "shape": {
@@ -3154,8 +3151,7 @@
       "id": "geyser",
       "asset": {
         "sprite": "/assets/animated/block_geyser.png",
-        "effect": "geyser",
-        "light": 4
+        "effect": "geyser"
       },
       "shape": {
         "height": 1,
@@ -3176,7 +3172,6 @@
       "asset": {
         "sprite": "/assets/animated/block_leaf_emitter.png",
         "effect": "leaves",
-        "light": 4,
         "drawUnderPlayer": true
       },
       "shape": {
@@ -3197,7 +3192,8 @@
       "id": "ritual_candles",
       "asset": {
         "sprite": "/assets/animated/block_ritual_candles.png",
-        "effect": "candles"
+        "effect": "candles",
+        "light": 0.5
       },
       "shape": {
         "height": 1,
