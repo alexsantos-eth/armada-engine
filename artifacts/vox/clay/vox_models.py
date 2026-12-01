@@ -19,8 +19,7 @@ import subprocess
 import sys
 
 import asset_tree
-from vox_prefabs import (BIRCH, CHAR, DEADWOOD, WOOD, MODULE, SCALE, _PLACED, box, moved, parts_of, piece, spun,
-                         tile_volume, turned, write)
+from vox_prefabs import BIRCH, CHAR, DEADWOOD, WOOD, MODULE, box, moved, parts_of, piece, spun, tile_volume, turned, write
 
 M = MODULE
 RING = [(-1, -1), (0, -1), (1, -1), (-1, 0), (0, 0), (1, 0), (-1, 1), (0, 1)]   # 3x3 without the front cell
@@ -1030,44 +1029,6 @@ MODELS = {
 }
 
 
-# The grass the player walks through is drawn twice: the whole model under the player, and its front
-# layer (the plants that stand in front of the cell's middle, x + y past FRONT_FROM voxels) again
-# after the player, so the player stands inside the clump and not on top of it. The front layer is
-# an asset of its own beside the model's: `<name>_front`; what stays behind is `<name>_back`, which the
-# game draws under the player in place of the whole model.
-GRASS_PLANTS = {"grass_tuft", "reed", "wildflower", "sprout", "thistle_short"}
-FRONT_FROM = -2
-LAYERED = ["tall_grass", "tall_grass_2", "tall_grass_3", "tall_grass_4", "tall_grass_5", "dry_grass", "dry_grass_2"]
-
-
-def front_layer(boxes):
-    """The boxes of the plants of a model that stand in front of the middle of its cell."""
-    keep = []
-    for key in dict.fromkeys(b["part"] for b in boxes if "part" in b):
-        group = [b for b in boxes if b.get("part") == key]
-        if _PLACED[key][0] not in GRASS_PLANTS:
-            continue
-        x = sum(b["c"][0] for b in group) / len(group) / SCALE
-        y = sum(b["c"][1] for b in group) / len(group) / SCALE
-        if x + y >= FRONT_FROM:
-            keep += group
-    return keep
-
-
-def back_layer(boxes):
-    """What `front_layer` leaves: the plants behind the middle of the cell, and the stones."""
-    front = {id(b) for b in front_layer(boxes)}
-    return [b for b in boxes if id(b) not in front]
-
-
-def front_asset(asset):
-    return asset.replace(".png", "_front.png")
-
-
-def back_asset(asset):
-    return asset.replace(".png", "_back.png")
-
-
 def render(model, sprite):
     script = os.path.join(os.path.dirname(os.path.abspath(__file__)), "vox_render.py")
     blender = shutil.which("blender")
@@ -1106,19 +1067,6 @@ def run(models, args):
         write_parts(asset_tree.parts(asset), name, tiles, asset, boxes)
         if rendering and not parts_only:
             render(path, asset_tree.sprite(asset))
-        if name in LAYERED and not parts_only:
-            front = front_asset(asset)
-            os.makedirs(os.path.dirname(asset_tree.model(front)), exist_ok=True)
-            write(asset_tree.model(front), front_layer(boxes), bounds=tile_volume(tiles))
-            asset_tree.write_data(front, tiles, name=asset_tree.display_name(*asset_tree.key(asset).split("/")) + " front")
-            if rendering:
-                render(asset_tree.model(front), asset_tree.sprite(front))
-            back = back_asset(asset)
-            os.makedirs(os.path.dirname(asset_tree.model(back)), exist_ok=True)
-            write(asset_tree.model(back), back_layer(boxes), bounds=tile_volume(tiles))
-            asset_tree.write_data(back, tiles, name=asset_tree.display_name(*asset_tree.key(asset).split("/")) + " back")
-            if rendering:
-                render(asset_tree.model(back), asset_tree.sprite(back))
 
 
 if __name__ == "__main__":

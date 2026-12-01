@@ -2241,7 +2241,12 @@
       "id": "tall_grass",
       "asset": {
         "drawUnderPlayer": true,
-        "sprite": "/assets/field/block_tall_grass.png"
+        "sprite": "/assets/field/block_tall_grass.png",
+        "sway": {
+          "cut": 0.45,
+          "amplitude": 1.3,
+          "period": 2600
+        }
       },
       "shape": {
         "height": 1,
@@ -2264,7 +2269,12 @@
       "id": "tall_grass_2",
       "asset": {
         "drawUnderPlayer": true,
-        "sprite": "/assets/field/block_tall_grass_2.png"
+        "sprite": "/assets/field/block_tall_grass_2.png",
+        "sway": {
+          "cut": 0.45,
+          "amplitude": 1.2,
+          "period": 2900
+        }
       },
       "shape": {
         "height": 1,
@@ -2287,7 +2297,12 @@
       "id": "tall_grass_3",
       "asset": {
         "drawUnderPlayer": true,
-        "sprite": "/assets/field/block_tall_grass_3.png"
+        "sprite": "/assets/field/block_tall_grass_3.png",
+        "sway": {
+          "cut": 0.45,
+          "amplitude": 1.3,
+          "period": 2400
+        }
       },
       "shape": {
         "height": 1,
@@ -2310,7 +2325,12 @@
       "id": "tall_grass_4",
       "asset": {
         "drawUnderPlayer": true,
-        "sprite": "/assets/field/block_tall_grass_4.png"
+        "sprite": "/assets/field/block_tall_grass_4.png",
+        "sway": {
+          "cut": 0.45,
+          "amplitude": 1.1,
+          "period": 3100
+        }
       },
       "shape": {
         "height": 1,
@@ -2333,7 +2353,12 @@
       "id": "tall_grass_5",
       "asset": {
         "drawUnderPlayer": true,
-        "sprite": "/assets/field/block_tall_grass_5.png"
+        "sprite": "/assets/field/block_tall_grass_5.png",
+        "sway": {
+          "cut": 0.45,
+          "amplitude": 1.2,
+          "period": 2700
+        }
       },
       "shape": {
         "height": 1,
@@ -2930,7 +2955,12 @@
       "id": "dry_grass",
       "asset": {
         "drawUnderPlayer": true,
-        "sprite": "/assets/barren/block_dry_grass.png"
+        "sprite": "/assets/barren/block_dry_grass.png",
+        "sway": {
+          "cut": 0.45,
+          "amplitude": 1.0,
+          "period": 3000
+        }
       },
       "shape": {
         "height": 1,
@@ -2950,7 +2980,12 @@
       "id": "dry_grass_2",
       "asset": {
         "drawUnderPlayer": true,
-        "sprite": "/assets/barren/block_dry_grass_2.png"
+        "sprite": "/assets/barren/block_dry_grass_2.png",
+        "sway": {
+          "cut": 0.45,
+          "amplitude": 1.0,
+          "period": 3300
+        }
       },
       "shape": {
         "height": 1,

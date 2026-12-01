@@ -10,15 +10,6 @@ No conoce texturas, sprites ni Macroquad: el cliente traduce el desplazamiento a
 
 Este catálogo documenta las funciones, métodos y constantes exportados por este dominio. Incluye la firma y un enlace a la implementación; los helpers privados se mantienen junto a su código porque no forman parte del contrato estable.
 
-### `trample.rs`
-
-La hierba bajo los pies: el objetivo que le pone el jugador y el muelle con que llega y vuelve.
-
-- [`trample_target`](trample.rs) — Objetivo de una mata en `grass` con el jugador en `player`: empujada en sentido contrario (`push`, en celdas) y aplastada (`press`, `0..=1`), con caída suave hasta `TRAMPLE_REACH`; nada si el jugador está a otro nivel (`TRAMPLE_RISE`).
-  - Firma: `pub fn trample_target(grass: (f64, f64), grass_ground: f64, player: (f64, f64), player_ground: f64) -> TrampleTarget {`
-- [`Trample`](trample.rs) — El doblez de una mata: posición y velocidad de un muelle subamortiguado, así que al soltarla pasa de largo y se asienta con un pequeño rebote. `step(target, dt_ms)` lo avanza; `at_rest()` dice cuándo ya no hace falta.
-  - Declaración: `pub struct Trample { pub push: (f64, f64), pub press: f64, /* velocidades privadas */ }`
-
 ### `sway.rs`
 
 #### Funciones

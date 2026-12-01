@@ -347,19 +347,6 @@ manchas de hierba alta, charco de turba con cañas, tronco caído (2 casillas), 
 `wfc.json`, con multiplicador en `settlements.json` → `wilderness.weights` (las zonas de poblado
 no las listan, así que nunca salen dentro). Solo la hierba alta lleva `drawUnderPlayer` y colisión 0.
 
-**Hierba en dos capas.** Las siete matas (`tall_grass`…`tall_grass_5`, `dry_grass`, `dry_grass_2`) se
-renderizan además como capa delantera: `vox_models.py` separa las plantas (`grass_tuft`, `reed`,
-`wildflower`, `sprout`, `thistle_short`) cuyo centro queda por delante del medio de la casilla
-(`x + y ≥ FRONT_FROM` en vóxeles) y las escribe como un asset propio, `<nombre>_front`
-(`field/block_tall_grass_front`…), con el mismo lienzo, y lo demás (plantas de atrás y piedras) como
-`<nombre>_back`. El cliente no lo declara en el catálogo: si el atlas tiene `_back` y `_front`, la
-entidad dibuja la trasera bajo el jugador y la delantera después de él (`GRASS_FRONT_LAYER`); cuando
-el jugador está dentro de la mata, las dos capas se acercan a él (la delantera casi hasta sus pies)
-y crecen un poco, así queda entre las hojas y no encima. La mata también se dobla al pisarla y con
-el viento (`src/game/grass_view.rs`, `iso::wind::trample`). El sprite entero (`sprite.png`) sigue
-siendo la fuente de la sombra y de los restos al recolectar. Una mata nueva hereda todo eso añadiéndola a
-`LAYERED` en `vox_models.py`.
-
 ### Decoración del suelo de tierra
 
 `lib/assets/barren/` guarda las entidades que solo crecen en la superficie `ground` (la tierra

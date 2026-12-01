@@ -76,8 +76,6 @@ pub const ENTITY_LAYER: i32 = 3;
 pub const PLAYER_BEHIND_LAYER: i32 = 2;
 /// The player on the half of its column nearest the camera.
 pub const PLAYER_FRONT_LAYER: i32 = 4;
-/// The front layer of a clump of grass: after the player standing in or beside its cell.
-pub const GRASS_FRONT_LAYER: i32 = PLAYER_FRONT_LAYER + 1;
 /// How big the player is drawn, as a fraction of the size its artwork was drawn at.
 pub const PLAYER_SCALE: f64 = 0.75;
 /// Whether an entity's sprite that hides the player thins out to show it; `false` draws every
