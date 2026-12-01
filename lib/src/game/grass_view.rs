@@ -15,10 +15,10 @@ pub(crate) const GRASS_SWAY: EntitySway = EntitySway {
 };
 
 /// How far the top of a clump leans along the ground for a full push, as a share of a tile's width.
-const LEAN: f64 = 0.02;
+const LEAN: f64 = 0.03;
 
 /// How much of its height a fully pressed clump loses.
-const FLATTEN: f64 = 0.02;
+const FLATTEN: f64 = 0.03;
 
 /// What the grass draws from: the front layers it has found in the atlas and the bend of every
 /// clump that is not at rest.
