@@ -8,7 +8,9 @@ use iso::grid::WorldCoord;
 use iso::projection::{GridPoint, ProjectionConfig, ScreenPoint, project_block};
 use iso::terrain::{TerrainColumn, TerrainMaterial, connection_mask, stairs_direction};
 
-use crate::assets::sprites::{ATLAS_TEXTURE, SpriteAtlas, SpriteDraw, ground_key};
+use crate::assets::sprites::{ATLAS_TEXTURE, ShadeLattice, SpriteAtlas, SpriteDraw, ground_key};
+use crate::lighting::shadow_view::GROUND_SHADOW_LAYER;
+use std::rc::Rc;
 use crate::terrain::terrain_view::{MATERIAL_SLOTS, MATERIALS, slot};
 use crate::terrain::terrain_view_appearance::TerrainLook;
 use crate::water::reflection_view::{Reflected, ReflectionSprite, WaterCell, collect_reflection};
@@ -296,6 +298,13 @@ pub fn collect_terrain_sprites<H, W, S>(
             }
         }
     }
+    let mode: u32 = std::env::var("RELIEF")
+        .ok()
+        .and_then(|v| v.parse().ok())
+        .unwrap_or(0);
+    if mode > 0 {
+        collect_relief(columns, projection, mode, &height_at, &surface_at, screen, out);
+    }
     reflection_jobs.sort_by_key(|job| std::cmp::Reverse(job.depth));
     for job in reflection_jobs {
         collect_reflection(
@@ -312,6 +321,110 @@ pub fn collect_terrain_sprites<H, W, S>(
             &water_at,
             out,
         );
+    }
+}
+
+const RELIEF_STEPS: u32 = 8;
+
+fn collect_relief<H, S>(
+    columns: &[TerrainColumn],
+    projection: ProjectionConfig,
+    mode: u32,
+    height_at: &H,
+    surface_at: &S,
+    screen: (f64, f64),
+    out: &mut Vec<SpriteDraw>,
+) where
+    H: Fn(WorldCoord) -> Option<i32>,
+    S: Fn(WorldCoord) -> Option<TerrainMaterial>,
+{
+    let step = projection
+        .elevation_step
+        .unwrap_or(projection.tile_height / 2.0);
+    let solid = |x: i32, y: i32| {
+        let at = WorldCoord { x, y };
+        match surface_at(at) {
+            Some(TerrainMaterial::Stairs | TerrainMaterial::Water) | None => None,
+            Some(_) => height_at(at),
+        }
+    };
+    let ao_strength: f32 = std::env::var("AO").ok().and_then(|v| v.parse().ok()).unwrap_or(0.40);
+    let ao_width: f64 = std::env::var("AOW").ok().and_then(|v| v.parse().ok()).unwrap_or(0.55);
+    let rim_strength: f32 = std::env::var("RIM").ok().and_then(|v| v.parse().ok()).unwrap_or(0.35);
+    let rim_width: f64 = 0.16;
+    for &column in columns {
+        if matches!(column.surface, TerrainMaterial::Stairs | TerrainMaterial::Water) {
+            continue;
+        }
+        let (x, y, e) = (column.coord.x, column.coord.y, column.elevation);
+        let corner = |dx: f64, dy: f64| {
+            let p = project_block(
+                GridPoint { x: f64::from(x) + dx, y: f64::from(y) + dy },
+                f64::from(e),
+                projection,
+            );
+            (p.screen_x, p.screen_y)
+        };
+        let corners = [corner(0.0, 0.0), corner(1.0, 0.0), corner(1.0, 1.0), corner(0.0, 1.0)];
+        let (l, r) = corners.iter().fold((f64::INFINITY, f64::NEG_INFINITY), |a, c| (a.0.min(c.0), a.1.max(c.0)));
+        let (t, b) = corners.iter().fold((f64::INFINITY, f64::NEG_INFINITY), |a, c| (a.0.min(c.1), a.1.max(c.1)));
+        if r < 0.0 || l > screen.0 || b < 0.0 || t > screen.1 {
+            continue;
+        }
+        let key = ground_key(
+            f64::from(x) + 0.5,
+            f64::from(y) + 0.5,
+            f64::from(e),
+            GROUND_SHADOW_LAYER,
+            projection.tile_height,
+        );
+        let hidden = |drop: i32| f64::from(drop) * step / projection.tile_height;
+        // Lower tile: shade along the edges where a taller neighbour stands in front.
+        let rise_x = solid(x - 1, y).map_or(0, |h| (h - e).max(0));
+        let rise_y = solid(x, y - 1).map_or(0, |h| (h - e).max(0));
+        if mode & 1 != 0 && (rise_x > 0 || rise_y > 0) {
+            let mut grid = Vec::new();
+            for row in 0..=RELIEF_STEPS {
+                for col in 0..=RELIEF_STEPS {
+                    let (u, v) = (f64::from(col) / f64::from(RELIEF_STEPS), f64::from(row) / f64::from(RELIEF_STEPS));
+                    let falloff = |d: f64, rise: i32| {
+                        if rise == 0 {
+                            return 0.0;
+                        }
+                        let dist = (d - hidden(rise)).max(0.0);
+                        (1.0 - dist / ao_width).clamp(0.0, 1.0).powi(2)
+                    };
+                    grid.push(ao_strength * falloff(u, rise_x).max(falloff(v, rise_y)) as f32);
+                }
+            }
+            out.push(SpriteDraw::face_shadow(
+                key,
+                corners,
+                Rc::new(ShadeLattice::from_coverage(RELIEF_STEPS, RELIEF_STEPS, grid)),
+                1.0,
+            ));
+        }
+        // Upper tile: a pale lip along the far edges that drop away behind it.
+        let drop_x = solid(x + 1, y).map_or(0, |h| (e - h).max(0));
+        let drop_y = solid(x, y + 1).map_or(0, |h| (e - h).max(0));
+        if mode & 2 != 0 && (drop_x > 0 || drop_y > 0) {
+            let mut grid = Vec::new();
+            for row in 0..=RELIEF_STEPS {
+                for col in 0..=RELIEF_STEPS {
+                    let (u, v) = (f64::from(col) / f64::from(RELIEF_STEPS), f64::from(row) / f64::from(RELIEF_STEPS));
+                    let lip = |d: f64, drop: i32| {
+                        if drop == 0 {
+                            return 0.0;
+                        }
+                        ((d - (1.0 - rim_width)) / rim_width).clamp(0.0, 1.0)
+                    };
+                    grid.push(rim_strength * lip(u, drop_x).max(lip(v, drop_y)) as f32);
+                }
+            }
+            let mut lattice = ShadeLattice::from_coverage(RELIEF_STEPS, RELIEF_STEPS, grid);
+            lattice.bright = true;
+            out.push(SpriteDraw::face_shadow(key, corners, Rc::new(lattice), 1.0));
+        }
     }
 }
 

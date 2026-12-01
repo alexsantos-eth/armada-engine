@@ -530,7 +530,11 @@ impl SpriteAtlas {
                         (top.1 + (bottom.1 - top.1) * down) as f32,
                     ),
                     (u, v),
-                    Color::new(0.0, 0.0, 0.0, alpha),
+                    if shade.bright {
+                        Color::new(1.0, 1.0, 0.9, alpha)
+                    } else {
+                        Color::new(0.0, 0.0, 0.0, alpha)
+                    },
                     (0.0, 0.0),
                     crate::rendering::scene_material::SPRITE,
                 ));
@@ -790,6 +794,8 @@ pub struct ShadeLattice {
     rows: u32,
     /// One factor to multiply the artwork by per corner, row by row from its top left.
     light: Vec<f32>,
+    /// Paint white instead of black (mockup only).
+    pub bright: bool,
 }
 
 impl ShadeLattice {
@@ -808,6 +814,7 @@ impl ShadeLattice {
             columns,
             rows,
             light,
+            bright: false,
         }
     }
 
@@ -822,6 +829,7 @@ impl ShadeLattice {
             columns,
             rows,
             light,
+            bright: false,
         }
     }
 
