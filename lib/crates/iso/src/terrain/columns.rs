@@ -15,6 +15,14 @@ pub enum TerrainMaterial {
     Stairs,
 }
 
+impl TerrainMaterial {
+    /// Whether anything may stand on a block of this material. Stairs carry only whoever walks them,
+    /// so no entity is ever placed on one.
+    pub fn bears_entities(self) -> bool {
+        self != TerrainMaterial::Stairs
+    }
+}
+
 /// Top of one terrain column. Elevation zero is the sea-level shore.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct TerrainColumn {

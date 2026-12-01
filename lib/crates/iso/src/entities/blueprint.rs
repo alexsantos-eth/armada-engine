@@ -106,6 +106,21 @@ pub struct EntityPlacement {
     pub additional_surfaces: Vec<TerrainMaterial>,
     #[serde(default, rename = "roadAccess")]
     pub road_access: bool,
+    /// Surfaces the entity never stands on, whatever the lists above admit.
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        rename = "excludedSurfaces"
+    )]
+    pub excluded_surfaces: Vec<TerrainMaterial>,
+}
+
+impl EntityPlacement {
+    /// Whether the entity may stand on `material`: the terrain must bear entities and the
+    /// blueprint must not exclude it.
+    pub fn allows_on(&self, material: TerrainMaterial) -> bool {
+        material.bears_entities() && !self.excluded_surfaces.contains(&material)
+    }
 }
 
 /// One entry of the versioned entity catalog.

@@ -26,6 +26,7 @@ fn blueprint(id: &str, folder: &str) -> EntityBlueprint {
             surfaces: vec![],
             additional_surfaces: vec![],
             road_access: false,
+            excluded_surfaces: vec![],
         },
     }
 }

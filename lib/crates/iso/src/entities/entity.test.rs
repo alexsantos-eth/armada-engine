@@ -27,6 +27,7 @@ fn blueprint(id: &str, length: i32, surface: TerrainMaterial) -> EntityBlueprint
             surfaces: vec![surface],
             additional_surfaces: vec![],
             road_access: false,
+            excluded_surfaces: vec![],
         },
     }
 }
