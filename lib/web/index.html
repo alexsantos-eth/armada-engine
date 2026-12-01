@@ -58,6 +58,19 @@
       }
     </style>
     <script>
+      // miniquad only resizes the canvas buffer on window "resize", and iOS Safari can fire that
+      // before the new layout settles after a rotation, leaving the old buffer stretched.
+      // Poke it again once the layout has settled.
+      (() => {
+        let timers = [];
+        const settle = () => {
+          timers.forEach(clearTimeout);
+          timers = [100, 350, 800, 1500].map((ms) => setTimeout(() => window.dispatchEvent(new Event("resize")), ms));
+        };
+        window.addEventListener("orientationchange", settle);
+        if (screen.orientation) screen.orientation.addEventListener("change", settle);
+        if (window.visualViewport) window.visualViewport.addEventListener("resize", settle);
+      })();
       (() => {
         const stop = (event) => event.preventDefault();
         for (const type of ["touchstart", "touchmove", "pointerdown", "mousedown", "contextmenu", "selectstart"]) {
@@ -68,8 +81,8 @@
   </head>
   <body>
     <canvas id="glcanvas" tabindex="0"></canvas>
-    <script src="./mq_js_bundle.js?v=9"></script>
-    <script src="./adapter.js?v=9"></script>
+    <script src="./mq_js_bundle.js?v=10"></script>
+    <script src="./adapter.js?v=10"></script>
     <script>
       if ("serviceWorker" in navigator) {
         window.addEventListener("load", () => {
