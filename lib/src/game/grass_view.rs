@@ -17,6 +17,9 @@ pub(crate) const GRASS_SWAY: EntitySway = EntitySway {
 /// How far the top of a clump leans along the ground for a full push, as a share of a tile's width.
 const LEAN: f64 = 0.03;
 
+/// How far a player standing in the grass sinks into it, as a share of a tile's width.
+pub(crate) const SINK: f64 = 0.16;
+
 /// How much of its height a fully pressed clump loses.
 const FLATTEN: f64 = 0.03;
 
@@ -26,6 +29,8 @@ const FLATTEN: f64 = 0.03;
 pub(crate) struct GrassView {
     fronts: HashMap<String, Option<String>>,
     bends: HashMap<String, Trample>,
+    /// How deep in the grass the player stands this frame, `0..=1`: the most pressed clump near it.
+    pub(crate) pressed: f64,
 }
 
 impl GrassView {
