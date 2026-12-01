@@ -1951,7 +1951,6 @@
     {
       "id": "rock_small_4",
       "asset": {
-        "drawUnderPlayer": true,
         "sprite": "/assets/rock/block_6.png"
       },
       "shape": {
@@ -1959,7 +1958,7 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          0
+          0.2
         ]
       },
       "placement": {
@@ -1976,7 +1975,6 @@
     {
       "id": "rock_small_5",
       "asset": {
-        "drawUnderPlayer": true,
         "sprite": "/assets/rock/block_7.png"
       },
       "shape": {
@@ -1984,7 +1982,7 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          0
+          0.3
         ]
       },
       "placement": {
@@ -2049,7 +2047,6 @@
     {
       "id": "rock_sand",
       "asset": {
-        "drawUnderPlayer": true,
         "sprite": "/assets/rock/block_sand.png"
       },
       "shape": {
@@ -2057,7 +2054,7 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          0
+          0.2
         ]
       },
       "placement": {
@@ -2072,7 +2069,6 @@
     {
       "id": "rock_sand_2",
       "asset": {
-        "drawUnderPlayer": true,
         "sprite": "/assets/rock/block_sand_2.png"
       },
       "shape": {
@@ -2080,7 +2076,7 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          0
+          0.3
         ]
       },
       "placement": {
