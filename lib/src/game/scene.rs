@@ -629,14 +629,7 @@ impl Game {
                 let x = f64::from(entity.x()) + 0.5;
                 let y = f64::from(entity.y()) + 0.5;
                 let elevation = f64::from(entity.elevation());
-                let mut ground = project_block(GridPoint { x, y }, elevation, projection);
-                if let Some(shake) = self
-                    .impacts
-                    .shake_of(entity.id())
-                    .filter(|_| crate::harvest::kick::ENTITY_SHAKE_ON)
-                {
-                    ground.screen_x += shake * projection.tile_width;
-                }
+                let ground = project_block(GridPoint { x, y }, elevation, projection);
                 let entity_texture = self
                     .atlas
                     .asset(entity.texture_source())
@@ -733,7 +726,6 @@ impl Game {
                         .as_ref()
                         .is_some_and(|player| standing.hides(player, projection.tile_height));
                 let opacity = self.occlusion.opacity(entity.id(), covering) as f32;
-                let first_draw = self.draws.len();
                 for index in 0..cells {
                     let (cell_x, cell_y) = standing.cell_at(index);
                     let key = scene_key(
@@ -795,15 +787,6 @@ impl Game {
                         ),
                     };
                     self.draws.push(draw.see_through(opacity));
-                }
-                if let Some(flash) = self
-                    .impacts
-                    .flash_of(entity.id())
-                    .filter(|_| crate::harvest::kick::HIT_FLASH_ON)
-                {
-                    for draw in &mut self.draws[first_draw..] {
-                        draw.flash = flash;
-                    }
                 }
                 let mirrored = entity
                     .reflection_source()
@@ -1206,20 +1189,12 @@ impl Game {
                 projection,
             );
             let key = self.figure_draw_key(pose.at, level, projection.tile_height);
-            // The ghosts of where the magnet has just drawn it from: more and stronger for the pieces
-            // of big things, fainter the older they are.
-            let weight = self
-                .atlas
-                .asset(sprite)
-                .and_then(|asset| asset.ink)
-                .map_or(1.0, |ink| {
-                    crate::harvest::drop_view::trail_weight((ink.width * ink.height).sqrt())
-                });
-            let ghosts = ((crate::harvest::drop_view::TRAIL_LEN as f64 * weight).round() as usize)
-                .clamp(2, crate::harvest::drop_view::TRAIL_MAX);
-            let first = (0.3 + 0.2 * weight).min(0.8) as f32;
-            for (index, (was, was_elevation)) in
-                self.drop_views.trail(drop.id).take(ghosts).enumerate()
+            // The ghosts of where the magnet has just drawn it from, fainter the older they are.
+            for (index, (was, was_elevation)) in self
+                .drop_views
+                .trail(drop.id)
+                .take(crate::harvest::drop_view::TRAIL_LEN)
+                .enumerate()
             {
                 let behind = player_feet(
                     GridPoint {
@@ -1233,7 +1208,9 @@ impl Game {
                     self.atlas.standing(sprite, behind, projection.tile_width)
                 {
                     ghost.y -= pose.lift * box_height;
-                    let fade = first * (1.0 - index as f32 / (ghosts as f32 + 1.0));
+                    let fade = crate::harvest::drop_view::TRAIL_ALPHA
+                        * (1.0
+                            - index as f32 / (crate::harvest::drop_view::TRAIL_LEN as f32 + 1.0));
                     self.draws.push(
                         SpriteDraw::whole(key, texture, ghost_frame, ghost).see_through(fade),
                     );
@@ -1376,7 +1353,6 @@ impl Game {
             },
             &elevation_at,
         );
-        self.impacts.advance(frame_ms);
         for burst in self.impacts.take_bursts() {
             let color = burst.color;
             let shape = match (burst.felled, color) {

@@ -1,6 +1,6 @@
 # Harvest (cliente)
 
-La vista de la recolección: las piezas-item en el suelo, lanzadas desde lo derribado y flotando sobre su sombra (`drop_view.rs`), la sacudida de lo golpeado y las ráfagas de astillas (`impact.rs`), las piezas que salen despedidas cuando lo golpeado cae (`debris_view.rs`), la barra de slots del inventario (abajo en el centro; con controles táctiles, un icono de mochila arriba), la barra de progreso mientras se trabaja, encima de la entidad que se está cosechando, y la nota de lo ganado (`+3 Madera`) durante `GAIN_NOTE_MS`.
+La vista de la recolección: las piezas-item en el suelo, lanzadas desde lo derribado y flotando sobre su sombra (`drop_view.rs`), las ráfagas de astillas (`impact.rs`), las piezas que salen despedidas cuando lo golpeado cae (`debris_view.rs`), la barra de slots del inventario (abajo en el centro; con controles táctiles, un icono de mochila arriba), la barra de progreso mientras se trabaja, encima de la entidad que se está cosechando, y la nota de lo ganado (`+3 Madera`) durante `GAIN_NOTE_MS`.
 
 Las reglas viven en `iso::harvest`, `iso::inventory` e `iso::items`; el paso fijo que las corre es `Game::step_harvest` (`src/game/frame.rs`) y el guardado de lo que lleva el jugador es `save::snapshot_of`. Esta carpeta solo traduce el estado a pantalla. Es entrada de juego, no overlay: se pinta en todas las rutas que juegan el mundo (también `/` y las corridas guionizadas, antes de escribir las capturas) y no en `/maker`. Los textos van sin tildes porque la fuente por defecto de Macroquad no las dibuja.
 
@@ -10,7 +10,7 @@ La hotbar, el globo de aviso, la nota y las ganancias los pinta el HUD de arcill
 
 **Explosión** (`debris_view.rs`): al caer una entidad, `Game::step_harvest` busca sus piezas por su sprite (`Game::entity_parts`, de `content/json/entity-parts.json`) y llama a `DebrisView::spawn`; `Game::collect_dust` la envejece con el tiempo real del fotograma y encola el sprite de cada pieza (`SpriteDraw::whole` con el alfa de la pose, encogido sobre su pie, ordenado por `scene_key` donde está en ese momento; si el atlas no tiene el sprite, se salta). El movimiento es de `iso::debris`; aquí solo se colocan las piezas (`Blast::placed`, pura y probada en `debris_view.test.rs`) y se dibujan. Hasta `MAX_BLASTS` entidades a la vez. El suelo de las piezas es la base de la entidad: si caen sobre un terreno a otro nivel se ven a la altura de esa base.
 
-**Jugo de la recolección:** `kick.rs` (sacudida de cámara y *hitstop*: un golpe detiene el mundo `HITSTOP_STRIKE_MS`, el derribo `HITSTOP_FELL_MS`; `Game::update` le pide `thaw` el tiempo que deja correr a la simulación y suma `offset` al origen de la proyección), `combo.rs` (cada recogida sube el chime por la escala `LADDER`; tras `COMBO_WINDOW_MS` sin recoger vuelve al tono base; `AudioService::play_pitched`, con copias remuestreadas del WAV en `services/pitch.rs` al cargar, porque Macroquad no tiene velocidad de reproducción), el destello blanco de lo golpeado (`Impacts::flash_of` → `SpriteDraw::flash` → `Veil::flash` en `normal.y` → el shader mezcla a blanco) y el imán de los drops (`iso::drops::MAGNET_REACH`, `draw_in`) con la estela de fantasmas de `DropViews::trail`. El tamaño manda: `kick::weight_of` (de la tinta del sprite de lo golpeado, `Game::weight_of_target`) escala la sacudida de cámara, el hitstop y la sacudida del objeto (`Impacts::weigh`); `drop_view::trail_weight` (tinta de la pieza) alarga y refuerza la estela. Por ahora la sacudida de cámara, la del objeto y el flash están apagados con `CAMERA_JOLT_ON`, `ENTITY_SHAKE_ON` y `HIT_FLASH_ON` (`kick.rs`); el hitstop, el combo y el imán siguen. Escena: `scenes/pr-harvest-juice.json`.
+**Jugo de la recolección:** `combo.rs` (cada recogida sube el chime por la escala `LADDER`; tras `COMBO_WINDOW_MS` sin recoger vuelve al tono base; `AudioService::play_pitched`, con copias remuestreadas del WAV en `services/pitch.rs` al cargar, porque Macroquad no tiene velocidad de reproducción) y el imán de los drops (`iso::drops::MAGNET_REACH`, `draw_in`), que `DropViews` suaviza al dibujar (`GLIDE_MS`) con una estela constante de `TRAIL_LEN` fantasmas. Escena: `scenes/pr-harvest-juice.json`.
 
 ## Catálogo de API pública
 
@@ -55,22 +55,15 @@ Lo que el HUD sabe de la recolección. Puro; se prueba en `hud_frame.test.rs`.
 
 ### `impact.rs`
 
-Lo que un golpe hace a la vista. `Game::step_harvest` le pasa a `Impacts::notice` la cuenta de golpes del recolector, lo golpeado, lo derribado en ese paso y el color del item que da; un golpe nuevo sacude la entidad (`SHAKE_MS`, `SHAKE_AMPLITUDE` del ancho de la casilla, `SHAKE_SWINGS` vaivenes que se apagan) y deja una ráfaga pendiente; un derribo deja una ráfaga grande. `notice` devuelve el `Blow` que notó y `step_harvest` lo hace sonar (`HarvestHit` o `HarvestFell`). La escena corre el ancla de la entidad con `shake_of` al colocarla y entrega las ráfagas al polvo (`DustPuffs::chip`). Todo es puro y se prueba en `impact.test.rs`.
+Lo que un golpe hace a la vista. `Game::step_harvest` le pasa a `Impacts::notice` la cuenta de golpes del recolector, lo golpeado, lo derribado en ese paso y el color del item que da; un golpe nuevo deja una ráfaga pendiente; un derribo deja una ráfaga grande. `notice` devuelve el `Blow` que notó y `step_harvest` lo hace sonar (`HarvestHit` o `HarvestFell`). La escena entrega las ráfagas al polvo (`DustPuffs::chip`). Todo es puro y se prueba en `impact.test.rs`.
 
-- [`shake_offset`](impact.rs) — Desplazamiento lateral de un sprite que se sacude, en partes del ancho de la casilla: un seno que empieza y acaba quieto y se apaga.
-  - Firma: `pub(crate) fn shake_offset(left_ms: f64) -> f64 {`
-- [`Impacts::notice`](impact.rs) — Nota un golpe o un derribo nuevos: sacude el objetivo y deja la ráfaga pendiente.
+- [`Impacts::notice`](impact.rs) — Nota un golpe o un derribo nuevos y deja la ráfaga pendiente.
   - Firma: `pub(crate) fn notice( &mut self, strikes: u64, struck: Option<&HarvestTarget>, felled: Option<&HarvestTarget>, color: Option<u32>, ) -> Option<Blow> {`
-- [`Impacts::advance`](impact.rs) — Envejece la sacudida.
-  - Firma: `pub(crate) fn advance(&mut self, elapsed_ms: f64) {`
-- [`Impacts::shake_of`](impact.rs) — El desplazamiento de una entidad mientras se sacude.
-  - Firma: `pub(crate) fn shake_of(&self, id: &str) -> Option<f64> {`
 - [`Impacts::take_bursts`](impact.rs) — Las ráfagas pendientes, vaciadas.
   - Firma: `pub(crate) fn take_bursts(&mut self) -> Vec<Burst> {`
-- [`SHAKE_MS`](impact.rs), [`SHAKE_AMPLITUDE`](impact.rs), [`SHAKE_SWINGS`](impact.rs) — Duración, amplitud y vaivenes de la sacudida.
 - [`Burst`](impact.rs) — Una ráfaga pendiente: ancla, bloque, color y si es un derribo.
 - [`Blow`](impact.rs) — Lo que hizo el golpe de un paso, para su sonido: `Strike` o `Felled`.
-- [`Impacts`](impact.rs) — Sacudida y ráfagas en vuelo.
+- [`Impacts`](impact.rs) — Ráfagas en vuelo.
 
 ### `drop_view.rs`
 

@@ -84,7 +84,7 @@ fn a_heap_the_magnet_moves_leaves_a_trail_that_drains_when_it_rests() {
         drop.at.x += 0.1 * f64::from(step + 1);
         views.advance(16.0, std::slice::from_ref(&drop));
     }
-    assert!(views.trail(drop.id).count() >= TRAIL_LEN);
+    assert_eq!(views.trail(drop.id).count(), TRAIL_LEN);
     for _ in 0..80 {
         views.advance(16.0, std::slice::from_ref(&drop));
     }
@@ -105,11 +105,4 @@ fn a_heap_the_magnet_jumps_is_drawn_gliding_to_it() {
         views.advance(16.0, std::slice::from_ref(&drop));
     }
     assert!((views.shown(&drop).0.x - drop.at.x).abs() < 1e-3);
-}
-
-#[test]
-fn the_pieces_of_big_things_leave_a_stronger_trail() {
-    assert!(trail_weight(0.3) > trail_weight(0.06));
-    assert_eq!(trail_weight(f64::NAN), 1.0);
-    assert!((trail_weight(PIECE_SIZE) - 1.0).abs() < 1e-9);
 }

@@ -184,25 +184,11 @@ impl Game {
     }
 
     /// What the player is striking: the harvest's target while the player is in the gathering
-    /// state, for the blow's facing, the swing and the shake.
+    /// state, for the blow's facing and the swing.
     pub(crate) fn struck_target(&self) -> Option<iso::harvest::HarvestTarget> {
         (self.player.motion == iso::player::PlayerMotionType::Gathering)
             .then(|| self.harvest_status.target().cloned())
             .flatten()
-    }
-
-    /// How hard blows land on `target`, from the size of its artwork: a rock is light, a big tree
-    /// heavy.
-    fn weight_of_target(&self, target: &iso::harvest::HarvestTarget) -> f64 {
-        let coord = to_chunk_coord(target.anchor);
-        self.manager
-            .entities_chunk(coord)
-            .and_then(|entities| entities.iter().find(|entity| entity.id() == target.id))
-            .and_then(|entity| self.atlas.asset(entity.texture_source()))
-            .and_then(|asset| asset.ink)
-            .map_or(1.0, |ink| {
-                crate::harvest::kick::weight_of((ink.width * ink.height).sqrt())
-            })
     }
 
     /// The harvest's share of the fixed step: picks what is in reach from the chunks around the
@@ -244,10 +230,6 @@ impl Game {
             .and_then(|rule| rule.yields.first())
             .and_then(|first| self.items.item(&first.item))
             .and_then(iso::items::ItemDef::color);
-        let weight = status
-            .target()
-            .map_or(1.0, |target| self.weight_of_target(target));
-        self.impacts.weigh(weight);
         let mut felled = None;
         if let iso::harvest::HarvestStatus::Done { target, yields } = &status
             && let Some(taken) = self
@@ -288,11 +270,9 @@ impl Game {
         match blow {
             Some(crate::harvest::impact::Blow::Strike) => {
                 self.audio.play(SoundEvent::HarvestHit);
-                self.kick.blow(false, weight);
             }
             Some(crate::harvest::impact::Blow::Felled) => {
                 self.audio.play(SoundEvent::HarvestFell);
-                self.kick.blow(true, weight);
             }
             None => {}
         }
@@ -452,8 +432,7 @@ impl Game {
         }
 
         self.combo.advance(frame_ms);
-        self.kick.advance(frame_ms);
-        let ticks = frame_ticks(self.stepper.consume_frame(self.kick.thaw(frame_ms)));
+        let ticks = frame_ticks(self.stepper.consume_frame(frame_ms));
         if ticks > 0 {
             let _ = self.clock.advance(u64::from(ticks));
             let jumps_before = self.player.feedback.jumps;
@@ -505,14 +484,7 @@ impl Game {
         let level =
             self.camera_focus
                 .advance(&rp, self.player.motion, frame_ms, CAMERA_LEVEL_SMOOTH_MS);
-        let mut projection = frame_projection(self.camera, level, width, height, self.tile_metrics);
-        let jolt = if crate::harvest::kick::CAMERA_JOLT_ON {
-            self.kick.offset()
-        } else {
-            (0.0, 0.0)
-        };
-        projection.origin_x += jolt.0 * projection.tile_width;
-        projection.origin_y += jolt.1 * projection.tile_width;
+        let projection = frame_projection(self.camera, level, width, height, self.tile_metrics);
         let feet = GridPoint {
             x: rp.x + 0.5,
             y: rp.y + 0.5,

@@ -65,7 +65,6 @@ fn an_opaque_sprite_wears_no_veil() {
     let none = Veil {
         alpha: 1.0,
         dither: 0.0,
-        flash: 0.0,
     };
     assert_eq!(Veil::of(1.0, true), none);
     assert_eq!(Veil::of(1.0, false), none);
@@ -167,11 +166,4 @@ fn the_unlit_flag_falls_above_the_shaders_cut_and_a_sprite_default_below() {
     const { assert!(UNLIT > 0.5) };
     let v = vertex((0.0, 0.0), (0.0, 0.0), WHITE, (0.0, 0.0), SPRITE);
     assert!(v.normal.x < 0.5);
-}
-
-#[test]
-fn a_flash_rides_in_the_vertex_normal() {
-    let plain = vertex((1.0, 2.0), (0.5, 0.5), WHITE, (0.0, 0.0), SPRITE);
-    let lit = Veil::of(1.0, true).flashed(0.6).over(plain);
-    assert_eq!(lit.normal.y, 0.6);
 }

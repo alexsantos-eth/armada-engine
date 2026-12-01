@@ -177,8 +177,6 @@ pub(crate) struct Game {
     pub(crate) gain_note: Option<(String, f64)>,
     /// The run of pickups the chime climbs with; view state.
     pub(crate) combo: crate::harvest::combo::PickupCombo,
-    /// The camera jolt and hitstop of the blows; view state.
-    pub(crate) kick: crate::harvest::kick::Kick,
     /// What the player picked up since the last frame was drawn, for the HUD's flights.
     pub(crate) pending_gains: Vec<iso::drops::StackGain>,
     /// The exported UI kit the HUD draws with; `None` when `content/ui/` cannot be loaded (the
@@ -190,7 +188,7 @@ pub(crate) struct Game {
     pub(crate) drops: iso::drops::Drops,
     /// How long each heap has been on the ground, for its toss and bob; view state.
     pub(crate) drop_views: crate::harvest::drop_view::DropViews,
-    /// The shake of what the player strikes and the bursts of chips due; view state.
+    /// The bursts of chips due; view state.
     pub(crate) impacts: crate::harvest::impact::Impacts,
     /// The pieces each gatherable entity is built from (`content/json/entity-parts.json`), and the
     /// entities coming apart into them; view state.
@@ -696,7 +694,6 @@ impl Game {
             harvest_status: iso::harvest::HarvestStatus::Idle,
             gain_note: None,
             combo: crate::harvest::combo::PickupCombo::default(),
-            kick: crate::harvest::kick::Kick::default(),
             pending_gains: Vec::new(),
             clay_skin,
             clay_hud: crate::ui::ClayHud::default(),
