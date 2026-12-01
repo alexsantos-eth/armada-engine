@@ -28,10 +28,19 @@
             width: 100%;
             height: 100%;
             overflow: hidden;
-            position: absolute;
+            position: fixed;
+            inset: 0;
             background: #4b6d16; /* the average of content/ui/loading_backdrop.png, until it loads */
             z-index: 0;
         }
+      /* iOS Safari: 100% can stop short of the home-indicator area; fixed + dvh fills the screen. */
+      @supports (height: 100dvh) {
+        html,
+        body,
+        canvas {
+          height: 100dvh;
+        }
+      }
       /* Everything in the game is pixels: no element is selectable text. */
       * {
         user-select: none;
@@ -50,8 +59,8 @@
   </head>
   <body>
     <canvas id="glcanvas" tabindex="0"></canvas>
-    <script src="./mq_js_bundle.js?v=4"></script>
-    <script src="./adapter.js?v=4"></script>
+    <script src="./mq_js_bundle.js?v=5"></script>
+    <script src="./adapter.js?v=5"></script>
     <script>
       if ("serviceWorker" in navigator) {
         window.addEventListener("load", () => {
