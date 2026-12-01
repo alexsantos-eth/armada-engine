@@ -15,6 +15,15 @@ pub const PIECE_SCATTER: f64 = 1.3;
 /// Farthest the player's feet may be from a heap, in columns, to pick it up.
 pub const PICKUP_REACH: f64 = 0.55;
 
+/// Columns from the player's feet within which a heap that is done waiting is drawn in.
+pub const MAGNET_REACH: f64 = 1.6;
+
+/// Columns a heap at the edge of the magnet moves per tick; it grows to [`MAGNET_PEAK`] at the feet.
+pub const MAGNET_PULL: f64 = 0.04;
+
+/// Columns per tick a heap moves right by the feet.
+pub const MAGNET_PEAK: f64 = 0.22;
+
 /// Fixed ticks a new heap lies on the ground before it can be picked up: long enough to see it
 /// land, so a player standing by what it felled does not take it out of the air.
 pub const PICKUP_DELAY_TICKS: u32 = 10;
@@ -202,6 +211,7 @@ impl Drops {
             if drop.wait > 0 {
                 continue;
             }
+            draw_in(drop, feet, ticks);
             let near = (drop.at.x - feet.at.x).hypot(drop.at.y - feet.at.y) <= PICKUP_REACH
                 && (drop.elevation - feet.elevation).abs() <= PICKUP_LEVEL_REACH;
             if !near {
@@ -239,6 +249,26 @@ impl Drops {
         self.list.retain(|drop| drop.amount > 0);
         collected
     }
+}
+
+/// Pulls `drop` towards `feet` when it lies within the magnet's reach: the closer, the faster, so
+/// it always arrives.
+fn draw_in(drop: &mut Drop, feet: Feet, ticks: u32) {
+    let (dx, dy) = (feet.at.x - drop.at.x, feet.at.y - drop.at.y);
+    let distance = dx.hypot(dy);
+    if distance <= PICKUP_REACH * 0.5
+        || distance > MAGNET_REACH
+        || (drop.elevation - feet.elevation).abs() > PICKUP_LEVEL_REACH
+    {
+        return;
+    }
+    let closeness = 1.0 - distance / MAGNET_REACH;
+    let speed = MAGNET_PULL + (MAGNET_PEAK - MAGNET_PULL) * closeness * closeness;
+    let step = (speed * f64::from(ticks)).min(distance);
+    let share = step / distance;
+    drop.at.x += dx * share;
+    drop.at.y += dy * share;
+    drop.elevation += (feet.elevation - drop.elevation) * share;
 }
 
 /// The inked twin of a piece's sprite: `debris/p_<hash>` → `debris/i_<hash>`.

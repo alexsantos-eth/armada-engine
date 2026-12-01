@@ -1,0 +1,149 @@
+{
+  "world": "procedural",
+  "window": [
+    1280,
+    800
+  ],
+  "zoom": 2.2,
+  "phase": "day",
+  "centre": [
+    -12,
+    142
+  ],
+  "player": [
+    -12,
+    142
+  ],
+  "edits": [
+    {
+      "surface": {
+        "at": [
+          -9,
+          142
+        ],
+        "material": "grass"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          -9,
+          142
+        ],
+        "blueprint": "tree"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          -13,
+          147
+        ],
+        "blueprint": "rock_small"
+      }
+    }
+  ],
+  "steps": [
+    "settle",
+    {
+      "gather": {
+        "frames": 14
+      }
+    },
+    {
+      "gather": {
+        "frames": 1
+      }
+    },
+    {
+      "shot": "juice-0.png"
+    },
+    {
+      "gather": {
+        "frames": 1
+      }
+    },
+    {
+      "shot": "juice-1.png"
+    },
+    {
+      "gather": {
+        "frames": 1
+      }
+    },
+    {
+      "shot": "juice-2.png"
+    },
+    {
+      "gather": {
+        "frames": 1
+      }
+    },
+    {
+      "shot": "juice-3.png"
+    },
+    {
+      "gather": {
+        "frames": 1
+      }
+    },
+    {
+      "shot": "juice-4.png"
+    },
+    {
+      "gather": {
+        "frames": 1
+      }
+    },
+    {
+      "shot": "juice-5.png"
+    },
+    {
+      "gather": {
+        "frames": 50
+      }
+    },
+    {
+      "wait": {
+        "frames": 3
+      }
+    },
+    {
+      "shot": "juice-drops-0.png"
+    },
+    {
+      "wait": {
+        "frames": 3
+      }
+    },
+    {
+      "shot": "juice-drops-1.png"
+    },
+    {
+      "wait": {
+        "frames": 3
+      }
+    },
+    {
+      "shot": "juice-drops-2.png"
+    },
+    {
+      "wait": {
+        "frames": 3
+      }
+    },
+    {
+      "shot": "juice-drops-3.png"
+    },
+    {
+      "wait": {
+        "frames": 3
+      }
+    },
+    {
+      "shot": "juice-drops-4.png"
+    }
+  ],
+  "out": "shots",
+  "maxFrames": 1600
+}
