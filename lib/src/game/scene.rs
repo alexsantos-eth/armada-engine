@@ -729,6 +729,7 @@ impl Game {
                         .as_ref()
                         .is_some_and(|player| standing.hides(player, projection.tile_height));
                 let opacity = self.occlusion.opacity(entity.id(), covering) as f32;
+                let first_draw = self.draws.len();
                 for index in 0..cells {
                     let (cell_x, cell_y) = standing.cell_at(index);
                     let key = scene_key(
@@ -790,6 +791,11 @@ impl Game {
                         ),
                     };
                     self.draws.push(draw.see_through(opacity));
+                }
+                if let Some(flash) = self.impacts.flash_of(entity.id()) {
+                    for draw in &mut self.draws[first_draw..] {
+                        draw.flash = flash;
+                    }
                 }
                 let mirrored = entity
                     .reflection_source()
@@ -1188,6 +1194,26 @@ impl Game {
                 projection,
             );
             let key = self.figure_draw_key(pose.at, drop.elevation, projection.tile_height);
+            // The ghosts of where the magnet has just drawn it from, fainter the older they are.
+            for (index, (was, was_elevation)) in self.drop_views.trail(drop.id).enumerate() {
+                let behind = player_feet(
+                    GridPoint {
+                        x: was.x - piece.shift[0],
+                        y: was.y - piece.shift[1],
+                    },
+                    *was_elevation,
+                    projection,
+                );
+                if let Some((ghost_frame, mut ghost)) =
+                    self.atlas.standing(sprite, behind, projection.tile_width)
+                {
+                    ghost.y -= pose.lift * box_height;
+                    let fade = 0.5 - 0.15 * index as f32;
+                    self.draws.push(
+                        SpriteDraw::whole(key, texture, ghost_frame, ghost).see_through(fade),
+                    );
+                }
+            }
             self.draws
                 .push(SpriteDraw::whole(key, texture, frame, layout));
         }

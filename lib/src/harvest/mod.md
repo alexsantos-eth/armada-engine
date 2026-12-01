@@ -10,6 +10,8 @@ La hotbar, el globo de aviso, la nota y las ganancias los pinta el HUD de arcill
 
 **Explosión** (`debris_view.rs`): al caer una entidad, `Game::step_harvest` busca sus piezas por su sprite (`Game::entity_parts`, de `content/json/entity-parts.json`) y llama a `DebrisView::spawn`; `Game::collect_dust` la envejece con el tiempo real del fotograma y encola el sprite de cada pieza (`SpriteDraw::whole` con el alfa de la pose, encogido sobre su pie, ordenado por `scene_key` donde está en ese momento; si el atlas no tiene el sprite, se salta). El movimiento es de `iso::debris`; aquí solo se colocan las piezas (`Blast::placed`, pura y probada en `debris_view.test.rs`) y se dibujan. Hasta `MAX_BLASTS` entidades a la vez. El suelo de las piezas es la base de la entidad: si caen sobre un terreno a otro nivel se ven a la altura de esa base.
 
+**Jugo de la recolección:** `kick.rs` (sacudida de cámara y *hitstop*: un golpe detiene el mundo `HITSTOP_STRIKE_MS`, el derribo `HITSTOP_FELL_MS`; `Game::update` le pide `thaw` el tiempo que deja correr a la simulación y suma `offset` al origen de la proyección), `combo.rs` (cada recogida sube el chime por la escala `LADDER`; tras `COMBO_WINDOW_MS` sin recoger vuelve al tono base; `AudioService::play_pitched`, con copias remuestreadas del WAV en `services/pitch.rs` al cargar, porque Macroquad no tiene velocidad de reproducción), el destello blanco de lo golpeado (`Impacts::flash_of` → `SpriteDraw::flash` → `Veil::flash` en `normal.y` → el shader mezcla a blanco) y el imán de los drops (`iso::drops::MAGNET_REACH`, `draw_in`) con la estela de fantasmas de `DropViews::trail`. Escena: `scenes/pr-harvest-juice.json`.
+
 ## Catálogo de API pública
 
 ### `hotbar.rs`

@@ -8,6 +8,10 @@ use iso::harvest::HarvestTarget;
 pub(crate) const SHAKE_MS: f64 = 260.0;
 /// Widest the shake throws the sprite sideways, as a share of the tile's width.
 pub(crate) const SHAKE_AMPLITUDE: f64 = 0.05;
+/// Real milliseconds a struck entity stays washed to white at the start of its shake.
+pub(crate) const FLASH_MS: f64 = 110.0;
+/// How far to white a struck entity goes at the moment of the blow.
+pub(crate) const FLASH_PEAK: f32 = 0.85;
 /// Swings to and fro the shake makes before it dies.
 pub(crate) const SHAKE_SWINGS: f64 = 3.0;
 
@@ -98,6 +102,17 @@ impl Impacts {
             .as_ref()
             .filter(|(shaking, _)| shaking == id)
             .map(|(_, left)| shake_offset(*left))
+    }
+
+    /// How far to white entity `id` is washed while it flashes from a blow: the most at the blow,
+    /// fading to nothing within [`FLASH_MS`].
+    pub(crate) fn flash_of(&self, id: &str) -> Option<f32> {
+        let (_, left) = self.shake.as_ref().filter(|(shaking, _)| shaking == id)?;
+        let since = SHAKE_MS - left;
+        (since < FLASH_MS).then(|| {
+            let fade = (1.0 - since.max(0.0) / FLASH_MS) as f32;
+            FLASH_PEAK * fade * fade
+        })
     }
 
     /// The bursts due, emptied out.

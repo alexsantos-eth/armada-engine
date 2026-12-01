@@ -175,6 +175,10 @@ pub(crate) struct Game {
     pub(crate) harvest_status: iso::harvest::HarvestStatus,
     /// The note of the last harvest and how long it stays up, in milliseconds.
     pub(crate) gain_note: Option<(String, f64)>,
+    /// The run of pickups the chime climbs with; view state.
+    pub(crate) combo: crate::harvest::combo::PickupCombo,
+    /// The camera jolt and hitstop of the blows; view state.
+    pub(crate) kick: crate::harvest::kick::Kick,
     /// What the player picked up since the last frame was drawn, for the HUD's flights.
     pub(crate) pending_gains: Vec<iso::drops::StackGain>,
     /// The exported UI kit the HUD draws with; `None` when `content/ui/` cannot be loaded (the
@@ -691,6 +695,8 @@ impl Game {
             harvester: iso::harvest::Harvester::default(),
             harvest_status: iso::harvest::HarvestStatus::Idle,
             gain_note: None,
+            combo: crate::harvest::combo::PickupCombo::default(),
+            kick: crate::harvest::kick::Kick::default(),
             pending_gains: Vec::new(),
             clay_skin,
             clay_hud: crate::ui::ClayHud::default(),

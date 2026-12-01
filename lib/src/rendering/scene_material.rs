@@ -159,7 +159,7 @@ void main() {
         // sheet without a map: the normal atlas does not describe its UVs), SHEET_NORMALS (2) in
         // the right half of its own texture.
         vec3 lit = data.x > 0.5 && data.x < 1.5 ? sprite.rgb : shade(sprite.rgb, uv, data.x > 1.5 && data.x < 2.5, data.x > 2.5);
-        gl_FragColor = vec4(lit, sprite.a);
+        gl_FragColor = vec4(mix(lit, vec3(1.0), data.y), sprite.a);
     }
 }"#;
 
@@ -284,6 +284,8 @@ pub struct Veil {
     pub alpha: f32,
     /// The share of the sprite's pixels the shader drops, carried in `normal.w`.
     pub dither: f32,
+    /// How far the shader washes the sprite to white, carried in `normal.y`.
+    pub flash: f32,
 }
 
 impl Veil {
@@ -299,18 +301,27 @@ impl Veil {
             Self {
                 alpha: 1.0,
                 dither: 1.0 - opacity,
+                flash: 0.0,
             }
         } else {
             Self {
                 alpha: opacity,
                 dither: 0.0,
+                flash: 0.0,
             }
         }
+    }
+
+    /// This veil that also washes the sprite `flash` of the way to white.
+    pub fn flashed(mut self, flash: f32) -> Self {
+        self.flash = flash;
+        self
     }
 
     /// `vertex` with this veil laid over it.
     pub fn over(self, mut vertex: Vertex) -> Vertex {
         vertex.normal.w = self.dither;
+        vertex.normal.y = self.flash;
         vertex.color[3] = (f32::from(vertex.color[3]) * self.alpha).round() as u8;
         vertex
     }

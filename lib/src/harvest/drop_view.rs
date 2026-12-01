@@ -1,7 +1,7 @@
 //! How a heap on the ground is shown: tossed out of what dropped it in a short arc, then bobbing
 //! over its shadow until it is picked up.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, VecDeque};
 
 use iso::drops::Drop;
 use iso::projection::GridPoint;
@@ -16,6 +16,9 @@ pub(crate) const BOB_LIFT: f64 = 0.08;
 pub(crate) const BOB_MS: f64 = 1400.0;
 /// Blocks a floating voxel piece hovers above the ground: the toss ends at this height.
 pub(crate) const PIECE_HOVER: f64 = 0.3;
+
+/// Frames of trail a heap the magnet draws in leaves behind it.
+pub(crate) const TRAIL_LEN: usize = 3;
 
 /// Where a heap is drawn: its point on the ground and how far above it.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -50,6 +53,8 @@ pub(crate) fn toss(age_ms: f64, drop: &Drop) -> DropPose {
 #[derive(Clone, Debug, Default)]
 pub(crate) struct DropViews {
     ages: HashMap<u64, f64>,
+    /// Where each heap that is moving on the ground was, newest first, with its elevation.
+    trails: HashMap<u64, VecDeque<(GridPoint, f64)>>,
 }
 
 impl DropViews {
@@ -57,6 +62,7 @@ impl DropViews {
     pub(crate) fn landed(drops: &[Drop]) -> Self {
         Self {
             ages: drops.iter().map(|drop| (drop.id, TOSS_MS)).collect(),
+            trails: HashMap::new(),
         }
     }
 
@@ -64,6 +70,8 @@ impl DropViews {
     /// forgotten.
     pub(crate) fn advance(&mut self, elapsed_ms: f64, drops: &[Drop]) -> usize {
         self.ages
+            .retain(|id, _| drops.iter().any(|drop| drop.id == *id));
+        self.trails
             .retain(|id, _| drops.iter().any(|drop| drop.id == *id));
         let mut landed = 0;
         for drop in drops {
@@ -73,8 +81,34 @@ impl DropViews {
             if before < TOSS_MS && *age >= TOSS_MS {
                 landed += 1;
             }
+            if before >= TOSS_MS {
+                self.follow(drop);
+            }
         }
         landed
+    }
+
+    /// Notes where a landed heap is: while the magnet moves it the trail grows, and once it rests
+    /// the trail drains.
+    fn follow(&mut self, drop: &Drop) {
+        let trail = self.trails.entry(drop.id).or_default();
+        let moved = trail
+            .front()
+            .is_none_or(|(at, _)| (at.x - drop.at.x).hypot(at.y - drop.at.y) > 1e-6);
+        if moved {
+            trail.push_front((drop.at, drop.elevation));
+            trail.truncate(TRAIL_LEN + 1);
+        } else {
+            trail.pop_back();
+        }
+    }
+
+    /// Where heap `id` just was, newest first, excluding where it is now: the ghosts of its trail.
+    pub(crate) fn trail(&self, id: u64) -> impl Iterator<Item = &(GridPoint, f64)> {
+        self.trails
+            .get(&id)
+            .into_iter()
+            .flat_map(|trail| trail.iter().skip(1))
     }
 
     /// How long heap `id` has been on the ground; `0.0` for one it does not hold.

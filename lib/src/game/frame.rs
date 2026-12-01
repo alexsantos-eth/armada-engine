@@ -270,9 +270,11 @@ impl Game {
         match blow {
             Some(crate::harvest::impact::Blow::Strike) => {
                 self.audio.play(SoundEvent::HarvestHit);
+                self.kick.blow(false);
             }
             Some(crate::harvest::impact::Blow::Felled) => {
                 self.audio.play(SoundEvent::HarvestFell);
+                self.kick.blow(true);
             }
             None => {}
         }
@@ -294,7 +296,8 @@ impl Game {
             .drops
             .collect(feet, &mut self.carried.inventory, &self.items, ticks);
         if !collected.gained.is_empty() {
-            self.audio.play(SoundEvent::ItemCollect);
+            let raised = self.combo.pick();
+            self.audio.play_pitched(SoundEvent::ItemCollect, raised);
             self.pending_gains.extend(collected.stacks);
             self.gain_note = Some((
                 crate::harvest::hotbar::gain_text(&collected.gained, &self.items),
@@ -430,7 +433,9 @@ impl Game {
             self.manager.set_single_focus(focus);
         }
 
-        let ticks = frame_ticks(self.stepper.consume_frame(frame_ms));
+        self.combo.advance(frame_ms);
+        self.kick.advance(frame_ms);
+        let ticks = frame_ticks(self.stepper.consume_frame(self.kick.thaw(frame_ms)));
         if ticks > 0 {
             let _ = self.clock.advance(u64::from(ticks));
             let jumps_before = self.player.feedback.jumps;
@@ -482,7 +487,10 @@ impl Game {
         let level =
             self.camera_focus
                 .advance(&rp, self.player.motion, frame_ms, CAMERA_LEVEL_SMOOTH_MS);
-        let projection = frame_projection(self.camera, level, width, height, self.tile_metrics);
+        let mut projection = frame_projection(self.camera, level, width, height, self.tile_metrics);
+        let jolt = self.kick.offset();
+        projection.origin_x += jolt.0 * projection.tile_width;
+        projection.origin_y += jolt.1 * projection.tile_width;
         let feet = GridPoint {
             x: rp.x + 0.5,
             y: rp.y + 0.5,

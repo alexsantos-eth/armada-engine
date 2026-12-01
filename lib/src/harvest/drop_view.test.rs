@@ -75,3 +75,18 @@ fn a_heap_is_counted_once_when_its_toss_ends() {
     }
     assert_eq!(landings, 2, "heaps 2 and 3 land once each");
 }
+
+#[test]
+fn a_heap_the_magnet_moves_leaves_a_trail_that_drains_when_it_rests() {
+    let mut drop = drop_at(1);
+    let mut views = DropViews::landed(std::slice::from_ref(&drop));
+    for step in 0..5 {
+        drop.at.x += 0.1 * f64::from(step + 1);
+        views.advance(16.0, std::slice::from_ref(&drop));
+    }
+    assert_eq!(views.trail(drop.id).count(), TRAIL_LEN);
+    for _ in 0..6 {
+        views.advance(16.0, std::slice::from_ref(&drop));
+    }
+    assert_eq!(views.trail(drop.id).count(), 0);
+}

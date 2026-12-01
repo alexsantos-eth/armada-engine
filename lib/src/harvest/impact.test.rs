@@ -80,3 +80,17 @@ fn the_offset_starts_still_swings_and_fades() {
         .max(shake_offset(SHAKE_MS * 0.15).abs());
     assert!(early > late);
 }
+
+#[test]
+fn a_struck_entity_flashes_white_and_the_flash_fades_before_the_shake_ends() {
+    let mut impacts = Impacts::default();
+    impacts.notice(1, Some(&tree()), None, None);
+    assert_eq!(impacts.flash_of("tree@1,0"), Some(FLASH_PEAK));
+    assert_eq!(impacts.flash_of("rock-9"), None);
+    impacts.advance(FLASH_MS / 2.0);
+    let half = impacts.flash_of("tree@1,0").unwrap();
+    assert!(half > 0.0 && half < FLASH_PEAK);
+    impacts.advance(FLASH_MS);
+    assert_eq!(impacts.flash_of("tree@1,0"), None);
+    assert!(impacts.shake_of("tree@1,0").is_some());
+}

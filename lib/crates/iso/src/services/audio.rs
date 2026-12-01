@@ -89,6 +89,11 @@ pub trait AudioService {
         let _ = volume;
         self.play(event);
     }
+    /// Plays a one-shot sound raised by `semitones`; a client that cannot shift it plays it as is.
+    fn play_pitched(&mut self, event: SoundEvent, semitones: i32) {
+        let _ = semitones;
+        self.play(event);
+    }
     /// Plays `sound` in a loop instead of the current one, or stops looping when `None`.
     fn play_loop(&mut self, sound: Option<SoundLoop>) {
         let _ = sound;

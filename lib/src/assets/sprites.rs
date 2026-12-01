@@ -931,6 +931,8 @@ pub struct SpriteDraw {
     pub key: DrawKey,
     /// What depth of field reads this draw at: see [`Focus`].
     pub focus: Focus,
+    /// How much of the draw is washed to white, `0.0..=1.0`: the flash of what a blow struck.
+    pub flash: f32,
     pub kind: DrawKind,
 }
 
@@ -973,6 +975,7 @@ impl SpriteDraw {
         Self {
             key,
             focus: Focus::Standing,
+            flash: 0.0,
             kind: DrawKind::Sprite {
                 texture,
                 frame,
@@ -1015,6 +1018,7 @@ impl SpriteDraw {
         Self {
             key,
             focus: Focus::Standing,
+            flash: 0.0,
             kind: DrawKind::Sprite {
                 texture,
                 frame,
@@ -1037,6 +1041,7 @@ impl SpriteDraw {
         Self {
             key,
             focus: Focus::Standing,
+            flash: 0.0,
             kind: DrawKind::Shaded {
                 texture,
                 frame,
@@ -1060,6 +1065,7 @@ impl SpriteDraw {
         Self {
             key,
             focus: Focus::Standing,
+            flash: 0.0,
             kind: DrawKind::Leaning {
                 texture,
                 frame,
@@ -1080,6 +1086,7 @@ impl SpriteDraw {
         Self {
             key,
             focus: Focus::Standing,
+            flash: 0.0,
             kind: DrawKind::Shaded {
                 texture,
                 frame,
@@ -1102,6 +1109,7 @@ impl SpriteDraw {
         Self {
             key,
             focus: Focus::Standing,
+            flash: 0.0,
             kind: DrawKind::GroundShadow {
                 corners,
                 map_uv,
@@ -1122,6 +1130,7 @@ impl SpriteDraw {
         Self {
             key,
             focus: Focus::Standing,
+            flash: 0.0,
             kind: DrawKind::Reflection {
                 texture,
                 frame,
@@ -1137,6 +1146,7 @@ impl SpriteDraw {
         Self {
             key,
             focus: Focus::Standing,
+            flash: 0.0,
             kind: DrawKind::Voxel { faces, colours },
         }
     }
@@ -1151,6 +1161,7 @@ impl SpriteDraw {
         Self {
             key,
             focus: Focus::Standing,
+            flash: 0.0,
             kind: DrawKind::FaceShadow {
                 corners,
                 shade,
@@ -1173,6 +1184,7 @@ impl SpriteDraw {
         Self {
             key,
             focus: Focus::Standing,
+            flash: 0.0,
             kind: DrawKind::GroundEllipse {
                 centre,
                 width,
@@ -1261,7 +1273,13 @@ fn draw_queue(atlas: &mut SpriteAtlas, draws: &mut [SpriteDraw], dithered: bool)
                 opacity,
                 ..
             } => {
-                atlas.draw_band(*texture, *frame, band, None, Veil::of(*opacity, dithered));
+                atlas.draw_band(
+                    *texture,
+                    *frame,
+                    band,
+                    None,
+                    Veil::of(*opacity, dithered).flashed(draw.flash),
+                );
             }
             DrawKind::Sprite {
                 texture,
@@ -1271,13 +1289,13 @@ fn draw_queue(atlas: &mut SpriteAtlas, draws: &mut [SpriteDraw], dithered: bool)
                 tint,
                 opacity,
             } => {
-                if *opacity < 1.0 || draw.focus == Focus::Player {
+                if *opacity < 1.0 || draw.flash > 0.0 || draw.focus == Focus::Player {
                     atlas.draw_veiled(
                         *texture,
                         *frame,
                         *layout,
                         *tint,
-                        Veil::of(*opacity, dithered),
+                        Veil::of(*opacity, dithered).flashed(draw.flash),
                     );
                 } else if dithered
                     && *texture == ATLAS_TEXTURE
@@ -1301,7 +1319,7 @@ fn draw_queue(atlas: &mut SpriteAtlas, draws: &mut [SpriteDraw], dithered: bool)
                     *frame,
                     band,
                     Some(shade.as_ref()),
-                    Veil::of(*opacity, dithered),
+                    Veil::of(*opacity, dithered).flashed(draw.flash),
                 );
             }
             DrawKind::Shaded {
@@ -1318,7 +1336,7 @@ fn draw_queue(atlas: &mut SpriteAtlas, draws: &mut [SpriteDraw], dithered: bool)
                     *frame,
                     *layout,
                     (shade.as_ref(), *tint),
-                    Veil::of(*opacity, dithered),
+                    Veil::of(*opacity, dithered).flashed(draw.flash),
                 );
             }
             DrawKind::Leaning {
