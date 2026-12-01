@@ -1,0 +1,650 @@
+{
+  "world": "blank",
+  "window": [
+    900,
+    560
+  ],
+  "zoom": 1.0,
+  "phase": "day",
+  "centre": [
+    16,
+    21
+  ],
+  "player": [
+    16,
+    21
+  ],
+  "edits": [
+    {
+      "surface": {
+        "at": [
+          12,
+          21
+        ],
+        "material": "sand"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          12,
+          22
+        ],
+        "material": "sand"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          12,
+          23
+        ],
+        "material": "sand"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          12,
+          24
+        ],
+        "material": "sand"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          12,
+          25
+        ],
+        "material": "sand"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          13,
+          21
+        ],
+        "material": "sand"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          13,
+          22
+        ],
+        "material": "sand"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          13,
+          23
+        ],
+        "material": "sand"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          13,
+          24
+        ],
+        "material": "sand"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          13,
+          25
+        ],
+        "material": "sand"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          14,
+          21
+        ],
+        "material": "sand"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          14,
+          22
+        ],
+        "material": "sand"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          14,
+          23
+        ],
+        "material": "sand"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          14,
+          24
+        ],
+        "material": "sand"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          14,
+          25
+        ],
+        "material": "sand"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          15,
+          21
+        ],
+        "material": "sand"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          15,
+          22
+        ],
+        "material": "sand"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          15,
+          23
+        ],
+        "material": "sand"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          15,
+          24
+        ],
+        "material": "sand"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          15,
+          25
+        ],
+        "material": "sand"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          16,
+          21
+        ],
+        "material": "sand"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          16,
+          22
+        ],
+        "material": "sand"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          16,
+          23
+        ],
+        "material": "sand"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          16,
+          24
+        ],
+        "material": "sand"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          16,
+          25
+        ],
+        "material": "sand"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          17,
+          21
+        ],
+        "material": "sand"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          17,
+          22
+        ],
+        "material": "sand"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          17,
+          23
+        ],
+        "material": "sand"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          17,
+          24
+        ],
+        "material": "sand"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          17,
+          25
+        ],
+        "material": "sand"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          18,
+          21
+        ],
+        "material": "sand"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          18,
+          22
+        ],
+        "material": "sand"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          18,
+          23
+        ],
+        "material": "sand"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          18,
+          24
+        ],
+        "material": "sand"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          18,
+          25
+        ],
+        "material": "sand"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          19,
+          21
+        ],
+        "material": "sand"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          19,
+          22
+        ],
+        "material": "sand"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          19,
+          23
+        ],
+        "material": "sand"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          19,
+          24
+        ],
+        "material": "sand"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          19,
+          25
+        ],
+        "material": "sand"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          20,
+          21
+        ],
+        "material": "sand"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          20,
+          22
+        ],
+        "material": "sand"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          20,
+          23
+        ],
+        "material": "sand"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          20,
+          24
+        ],
+        "material": "sand"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          20,
+          25
+        ],
+        "material": "sand"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          21,
+          21
+        ],
+        "material": "sand"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          21,
+          22
+        ],
+        "material": "sand"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          21,
+          23
+        ],
+        "material": "sand"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          21,
+          24
+        ],
+        "material": "sand"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          21,
+          25
+        ],
+        "material": "sand"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          22,
+          21
+        ],
+        "material": "sand"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          22,
+          22
+        ],
+        "material": "sand"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          22,
+          23
+        ],
+        "material": "sand"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          22,
+          24
+        ],
+        "material": "sand"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          22,
+          25
+        ],
+        "material": "sand"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          23,
+          21
+        ],
+        "material": "sand"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          23,
+          22
+        ],
+        "material": "sand"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          23,
+          23
+        ],
+        "material": "sand"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          23,
+          24
+        ],
+        "material": "sand"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          23,
+          25
+        ],
+        "material": "sand"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          14,
+          17
+        ],
+        "blueprint": "grove_x"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          17,
+          17
+        ],
+        "blueprint": "grove_pine_y"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          20,
+          18
+        ],
+        "blueprint": "grove_birch_x"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          15,
+          22
+        ],
+        "blueprint": "palm_grove_x"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          19,
+          22
+        ],
+        "blueprint": "palm_grove_y"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          17,
+          21
+        ],
+        "blueprint": "tree"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          22,
+          18
+        ],
+        "blueprint": "palm"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "wait": {
+        "frames": 150
+      }
+    },
+    {
+      "shot": "forest-sway-0.png"
+    },
+    {
+      "wait": {
+        "frames": 50
+      }
+    },
+    {
+      "shot": "forest-sway-1.png"
+    },
+    {
+      "wait": {
+        "frames": 50
+      }
+    },
+    {
+      "shot": "forest-sway-2.png"
+    }
+  ],
+  "out": "shots",
+  "maxFrames": 3000
+}
