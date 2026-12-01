@@ -41,6 +41,12 @@
           height: var(--app-h, 100dvh);
         }
       }
+      /* iOS standalone leaves a bottom gap about as tall as the top safe area (WebKit 237961):
+         pull the canvas up by that much so it reaches the bottom; the top crops under the status bar. */
+      html.standalone canvas {
+        top: calc(-1 * env(safe-area-inset-top, 0px));
+        height: calc(var(--app-h, 100dvh) + env(safe-area-inset-top, 0px));
+      }
       /* Everything in the game is pixels: no element is selectable text. */
       * {
         user-select: none;
@@ -57,6 +63,7 @@
         const fit = () => {
           const standalone = navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
           let h = Math.max(window.innerHeight, window.visualViewport ? window.visualViewport.height : 0);
+          root.classList.toggle("standalone", standalone);
           if (standalone) {
             const long = Math.max(screen.width, screen.height);
             const short = Math.min(screen.width, screen.height);
@@ -82,8 +89,8 @@
   </head>
   <body>
     <canvas id="glcanvas" tabindex="0"></canvas>
-    <script src="./mq_js_bundle.js?v=6"></script>
-    <script src="./adapter.js?v=6"></script>
+    <script src="./mq_js_bundle.js?v=7"></script>
+    <script src="./adapter.js?v=7"></script>
     <script>
       if ("serviceWorker" in navigator) {
         window.addEventListener("load", () => {
