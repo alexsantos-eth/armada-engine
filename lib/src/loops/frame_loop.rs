@@ -137,12 +137,16 @@ pub(crate) async fn run(mut game: Game) {
             game.grade.as_ref(),
             &grade,
             (game.depth_target.texture(), view.depth.focus()),
-            game.menu_blur,
+            game.menu_blur.max(game.veil.blur()),
             (&lamps, tile),
         );
         let picked = std::mem::take(&mut game.pending_gains);
         let mut stick_tool = None;
-        if let Some(skin) = game.clay_skin.as_ref().filter(|_| game.streams) {
+        if let Some(skin) = game
+            .clay_skin
+            .as_ref()
+            .filter(|_| game.streams && !game.veil.active())
+        {
             let chest = game.player_chest(&view);
             let at = crate::harvest::hud_frame::screen_share(chest.x, chest.y, width, height);
             // The work progress appears just above the player while they harvest.
@@ -192,7 +196,7 @@ pub(crate) async fn run(mut game: Game) {
             game.toasts.advance(frame_ms);
             game.draw_economy(skin);
             stick_tool = frame.action.as_ref().map(|action| action.tool.clone());
-        } else if game.streams {
+        } else if game.streams && !game.veil.active() {
             let prompt = crate::harvest::hotbar::prompt(&game.harvest_status);
             crate::harvest::hotbar::draw_hotbar(
                 &game.carried,
@@ -277,9 +281,18 @@ pub(crate) async fn run(mut game: Game) {
             );
             game.maker = Some(session);
         }
+        if let (true, Some(skin)) = (game.veil.active(), game.clay_skin.as_ref()) {
+            crate::ui::draw_veil(
+                skin,
+                game.veil.share(),
+                crate::ui::step::ART,
+                game.veil.alpha(),
+            );
+        }
+
         crate::testbed::write_shots(&mut game, &view.shots);
 
-        if game.touch.visible() && !game.menu_open() {
+        if game.touch.visible() && !game.menu_open() && !game.veil.active() {
             match game.clay_skin.as_ref() {
                 Some(skin) => crate::ui::draw_clay_stick(
                     skin,
