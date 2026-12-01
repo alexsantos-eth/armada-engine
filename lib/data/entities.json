@@ -3017,7 +3017,7 @@
       "asset": {
         "sprite": "/assets/animated/block_torch_post.png",
         "effect": "torch",
-        "light": 1.2
+        "light": 0.8
       },
       "shape": {
         "height": 1,
@@ -3042,7 +3042,7 @@
       "asset": {
         "sprite": "/assets/animated/block_brazier.png",
         "effect": "brazier",
-        "light": 1.5
+        "light": 1
       },
       "shape": {
         "height": 1,
@@ -3194,7 +3194,7 @@
       "asset": {
         "sprite": "/assets/animated/block_ritual_candles.png",
         "effect": "candles",
-        "light": 0.5
+        "light": 0.4
       },
       "shape": {
         "height": 1,
