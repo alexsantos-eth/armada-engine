@@ -1033,7 +1033,8 @@ MODELS = {
 # The grass the player walks through is drawn twice: the whole model under the player, and its front
 # layer (the plants that stand in front of the cell's middle, x + y past FRONT_FROM voxels) again
 # after the player, so the player stands inside the clump and not on top of it. The front layer is
-# an asset of its own beside the model's: `<name>_front`.
+# an asset of its own beside the model's: `<name>_front`; what stays behind is `<name>_back`, which the
+# game draws under the player in place of the whole model.
 GRASS_PLANTS = {"grass_tuft", "reed", "wildflower", "sprout", "thistle_short"}
 FRONT_FROM = -2
 LAYERED = ["tall_grass", "tall_grass_2", "tall_grass_3", "tall_grass_4", "tall_grass_5", "dry_grass", "dry_grass_2"]
@@ -1053,8 +1054,18 @@ def front_layer(boxes):
     return keep
 
 
+def back_layer(boxes):
+    """What `front_layer` leaves: the plants behind the middle of the cell, and the stones."""
+    front = {id(b) for b in front_layer(boxes)}
+    return [b for b in boxes if id(b) not in front]
+
+
 def front_asset(asset):
     return asset.replace(".png", "_front.png")
+
+
+def back_asset(asset):
+    return asset.replace(".png", "_back.png")
 
 
 def render(model, sprite):
@@ -1102,6 +1113,12 @@ def run(models, args):
             asset_tree.write_data(front, tiles, name=asset_tree.display_name(*asset_tree.key(asset).split("/")) + " front")
             if rendering:
                 render(asset_tree.model(front), asset_tree.sprite(front))
+            back = back_asset(asset)
+            os.makedirs(os.path.dirname(asset_tree.model(back)), exist_ok=True)
+            write(asset_tree.model(back), back_layer(boxes), bounds=tile_volume(tiles))
+            asset_tree.write_data(back, tiles, name=asset_tree.display_name(*asset_tree.key(asset).split("/")) + " back")
+            if rendering:
+                render(asset_tree.model(back), asset_tree.sprite(back))
 
 
 if __name__ == "__main__":

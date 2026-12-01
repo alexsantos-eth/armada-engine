@@ -23,7 +23,7 @@ use crate::game::config::{
     PLAYER_WALK_SHEET, PLAYER_XRAY, SceneMetrics, chop_sheet,
 };
 use crate::game::frame::FrameView;
-use crate::game::grass_view::{GRASS_SWAY, Warp};
+use crate::game::grass_view::{GATHER_BACK, GATHER_FRONT, GRASS_SWAY, GROW, Warp};
 use crate::game::ground::WaterField;
 use crate::game::state::Game;
 use crate::lighting::shadow_view;
@@ -732,22 +732,26 @@ impl Game {
                         .as_ref()
                         .is_some_and(|player| standing.hides(player, projection.tile_height));
                 let opacity = self.occlusion.opacity(entity.id(), covering) as f32;
-                // Grass has a front layer: it bends under the player and in the wind, and its
-                // front plants draw again after the player.
-                let mut front = None;
+                // Grass comes in two layers: the back one under the player and the front one after
+                // him, gathered round him when he stands in it, so he is among the blades. It also
+                // bends under the player and in the wind.
+                let mut layers = None;
                 if cells == 1 {
                     let atlas = &self.atlas;
-                    if let Some(source) = self
+                    if let Some((back, front)) = self
                         .grass
-                        .front_of(entity.texture_source(), |name| atlas.asset(name).is_some())
+                        .layers_of(entity.texture_source(), |name| atlas.asset(name).is_some())
                     {
-                        let texture = atlas.asset(source).map_or(0, |asset| asset.texture);
-                        front = atlas
-                            .standing(source, anchor, projection.tile_width)
-                            .map(|(frame, layout)| (texture, frame, layout));
+                        let load = |source: &str| {
+                            let texture = atlas.asset(source).map_or(0, |asset| asset.texture);
+                            atlas
+                                .standing(source, anchor, projection.tile_width)
+                                .map(|(frame, layout)| (texture, frame, layout))
+                        };
+                        layers = load(back).zip(load(front));
                     }
                 }
-                let warp = front.map(|_| {
+                let warps = layers.map(|_| {
                     let target = if player.is_some() {
                         iso::wind::trample_target(
                             (f64::from(entity.x()), f64::from(entity.y())),
@@ -771,7 +775,22 @@ impl Game {
                         self.wind_ms,
                         strength,
                     );
-                    Warp::of(&bend, wind, projection.tile_width, anchor.y, layout.height)
+                    let warp =
+                        Warp::of(&bend, wind, projection.tile_width, anchor.y, layout.height);
+                    let near = bend.press.clamp(0.0, 1.0);
+                    let feet = player_feet(
+                        GridPoint {
+                            x: view.rp.x,
+                            y: view.rp.y,
+                        },
+                        view.rp.elevation,
+                        projection,
+                    );
+                    let (about, towards) = ((anchor.x, anchor.y), (feet.x, feet.y));
+                    (
+                        warp.gathered(about, towards, GATHER_BACK * near, GROW * near),
+                        warp.gathered(about, towards, GATHER_FRONT * near, GROW * near),
+                    )
                 });
                 for index in 0..cells {
                     let (cell_x, cell_y) = standing.cell_at(index);
@@ -782,14 +801,12 @@ impl Game {
                         ENTITY_LAYER,
                         projection.tile_height,
                     );
-                    if let (Some((front_texture, front_frame, front_layout)), Some(warp)) =
-                        (front, warp)
-                    {
+                    if let (Some((back, front)), Some((back_warp, front_warp))) = (layers, warps) {
                         self.draws.push(SpriteDraw::leaning(
                             key,
-                            entity_texture,
-                            frame,
-                            warp.corners(layout),
+                            back.0,
+                            back.1,
+                            back_warp.corners(back.2),
                             shade.clone(),
                         ));
                         self.draws.push(SpriteDraw::leaning(
@@ -800,9 +817,9 @@ impl Game {
                                 GRASS_FRONT_LAYER,
                                 projection.tile_height,
                             ),
-                            front_texture,
-                            front_frame,
-                            warp.corners(front_layout),
+                            front.0,
+                            front.1,
+                            front_warp.corners(front.2),
                             shade.clone(),
                         ));
                         continue;

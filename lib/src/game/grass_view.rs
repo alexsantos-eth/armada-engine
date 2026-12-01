@@ -17,6 +17,12 @@ pub(crate) const GRASS_SWAY: EntitySway = EntitySway {
 /// How far the top of a clump leans along the ground for a full push, as a share of a tile's width.
 const LEAN: f64 = 0.03;
 
+/// How much of the way to the player the back and the front layer of a clump gather round him when
+/// he stands in it, and how much they grow doing it.
+pub(crate) const GATHER_BACK: f64 = 0.25;
+pub(crate) const GATHER_FRONT: f64 = 0.85;
+pub(crate) const GROW: f64 = 0.25;
+
 /// How much of its height a fully pressed clump loses.
 const FLATTEN: f64 = 0.03;
 
@@ -24,26 +30,27 @@ const FLATTEN: f64 = 0.03;
 /// clump that is not at rest.
 #[derive(Default)]
 pub(crate) struct GrassView {
-    fronts: HashMap<String, Option<String>>,
+    layers: HashMap<String, Option<(String, String)>>,
     bends: HashMap<String, Trample>,
 }
 
 impl GrassView {
-    /// The sprite of the front layer of the entity drawn from `source`: the same name with
-    /// `_front` before the extension, if the atlas has it. What has none is no grass.
-    pub(crate) fn front_of(
+    /// The back and front layers of the entity drawn from `source`: the same name with `_back` and
+    /// `_front` before the extension, if the atlas has both. What has none is no grass.
+    pub(crate) fn layers_of(
         &mut self,
         source: &str,
-        has: impl FnOnce(&str) -> bool,
-    ) -> Option<&str> {
-        if !self.fronts.contains_key(source) {
-            let front = source
-                .strip_suffix(".png")
-                .map(|stem| format!("{stem}_front.png"))
-                .filter(|front| has(front));
-            self.fronts.insert(source.to_owned(), front);
+        has: impl Fn(&str) -> bool,
+    ) -> Option<(&str, &str)> {
+        if !self.layers.contains_key(source) {
+            let layers = source.strip_suffix(".png").and_then(|stem| {
+                let (back, front) = (format!("{stem}_back.png"), format!("{stem}_front.png"));
+                (has(&back) && has(&front)).then_some((back, front))
+            });
+            self.layers.insert(source.to_owned(), layers);
         }
-        self.fronts.get(source)?.as_deref()
+        let (back, front) = self.layers.get(source)?.as_ref()?;
+        Some((back, front))
     }
 
     /// The bend of the clump `id` after `dt_ms` more towards `target`; a clump that is at rest and
@@ -70,6 +77,10 @@ pub(crate) struct Warp {
     pub(crate) height: f64,
     pub(crate) lean: (f64, f64),
     pub(crate) flatten: f64,
+    /// Where a layer is moved to, on screen, and how much it grows about `about` on the way.
+    pub(crate) shift: (f64, f64),
+    pub(crate) grow: f64,
+    pub(crate) about: (f64, f64),
 }
 
 impl Warp {
@@ -91,15 +102,39 @@ impl Warp {
                 (px + py) * tile_width * 0.25 * LEAN * 2.0,
             ),
             flatten: bend.press * FLATTEN,
+            shift: (0.0, 0.0),
+            grow: 0.0,
+            about: (0.0, ground_y),
+        }
+    }
+
+    /// The same warp with the layer pulled `share` of the way from the clump's foot `about` to
+    /// `towards` (where the player stands) and grown by `grow`: the grass gathers round the player.
+    pub(crate) fn gathered(
+        self,
+        about: (f64, f64),
+        towards: (f64, f64),
+        share: f64,
+        grow: f64,
+    ) -> Self {
+        Self {
+            shift: ((towards.0 - about.0) * share, (towards.1 - about.1) * share),
+            grow,
+            about,
+            ..self
         }
     }
 
     /// Where a point of the artwork goes: the higher it is above the ground the further it moves.
     fn point(&self, (x, y): (f64, f64)) -> (f64, f64) {
         let rise = ((self.ground_y - y) / self.height).clamp(0.0, 1.5);
-        (
+        let (x, y) = (
             x + self.lean.0 * rise,
             y + self.lean.1 * rise + (self.ground_y - y).max(0.0) * self.flatten,
+        );
+        (
+            self.about.0 + (x - self.about.0) * (1.0 + self.grow) + self.shift.0,
+            self.about.1 + (y - self.about.1) * (1.0 + self.grow) + self.shift.1,
         )
     }
 

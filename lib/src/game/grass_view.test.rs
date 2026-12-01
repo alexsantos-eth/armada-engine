@@ -34,7 +34,7 @@ fn both_layers_move_by_the_same_rule() {
         ground_y: 100.0,
         height: 100.0,
         lean: (10.0, 0.0),
-        flatten: 0.0,
+        ..Warp::default()
     };
     let half = SpriteLayout {
         y: 50.0,
@@ -46,19 +46,44 @@ fn both_layers_move_by_the_same_rule() {
 }
 
 #[test]
-fn the_front_layer_is_the_front_sprite_when_the_atlas_has_it() {
+fn the_layers_are_the_back_and_front_sprites_when_the_atlas_has_both() {
     let mut grass = GrassView::default();
-    let asked = |name: &str| name == "/assets/field/block_tall_grass_front.png";
+    let both = |name: &str| {
+        name == "/assets/field/block_tall_grass_back.png"
+            || name == "/assets/field/block_tall_grass_front.png"
+    };
     assert_eq!(
-        grass.front_of("/assets/field/block_tall_grass.png", asked),
-        Some("/assets/field/block_tall_grass_front.png")
+        grass.layers_of("/assets/field/block_tall_grass.png", both),
+        Some((
+            "/assets/field/block_tall_grass_back.png",
+            "/assets/field/block_tall_grass_front.png"
+        ))
     );
-    assert_eq!(grass.front_of("/assets/rock/block.png", asked), None);
+    assert_eq!(grass.layers_of("/assets/rock/block.png", both), None);
     assert_eq!(
-        grass.front_of("/assets/rock/block.png", |_| true),
+        grass.layers_of("/assets/rock/block.png", |_| true),
         None,
         "the answer is remembered"
     );
+    assert_eq!(
+        grass.layers_of("/assets/field/block_tall_grass_2.png", |name| name
+            .ends_with("_front.png")),
+        None,
+        "a clump with only one layer is not layered"
+    );
+}
+
+#[test]
+fn a_gathered_layer_moves_towards_the_player_and_grows_about_its_foot() {
+    let warp = Warp::of(&Trample::default(), 0.0, 128.0, 100.0, 100.0).gathered(
+        (50.0, 100.0),
+        (70.0, 120.0),
+        0.5,
+        0.2,
+    );
+    let corners = warp.corners(LAYOUT);
+    assert_eq!(corners[3], (50.0 - 50.0 * 1.2 + 10.0, 100.0 + 10.0));
+    assert_eq!(corners[0].1, 100.0 - 100.0 * 1.2 + 10.0);
 }
 
 #[test]
