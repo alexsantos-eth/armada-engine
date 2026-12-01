@@ -11,7 +11,7 @@ pub(crate) const SHAKE_AMPLITUDE: f64 = 0.05;
 /// Real milliseconds a struck entity stays washed to white at the start of its shake.
 pub(crate) const FLASH_MS: f64 = 110.0;
 /// How far to white a struck entity goes at the moment of the blow.
-pub(crate) const FLASH_PEAK: f32 = 0.85;
+pub(crate) const FLASH_PEAK: f32 = 0.45;
 /// Swings to and fro the shake makes before it dies.
 pub(crate) const SHAKE_SWINGS: f64 = 3.0;
 
