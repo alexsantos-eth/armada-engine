@@ -794,8 +794,8 @@ pub struct ShadeLattice {
     rows: u32,
     /// One factor to multiply the artwork by per corner, row by row from its top left.
     light: Vec<f32>,
-    /// Paint white instead of black (mockup only).
-    pub bright: bool,
+    /// Paints the shade white, a highlight, instead of black.
+    bright: bool,
 }
 
 impl ShadeLattice {
@@ -816,6 +816,11 @@ impl ShadeLattice {
             light,
             bright: false,
         }
+    }
+
+    /// Makes the lattice a highlight (white) instead of a shadow (black).
+    pub fn set_bright(&mut self, bright: bool) {
+        self.bright = bright;
     }
 
     /// A lattice straight from coverage values, row by row, for a surface that has no artwork of
