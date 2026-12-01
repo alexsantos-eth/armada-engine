@@ -184,7 +184,7 @@ impl Game {
     }
 
     /// What the player is striking: the harvest's target while the player is in the gathering
-    /// state, for the blow's facing and the swing.
+    /// state, for the blow's facing, the swing and the shake.
     pub(crate) fn struck_target(&self) -> Option<iso::harvest::HarvestTarget> {
         (self.player.motion == iso::player::PlayerMotionType::Gathering)
             .then(|| self.harvest_status.target().cloned())

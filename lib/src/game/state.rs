@@ -188,7 +188,7 @@ pub(crate) struct Game {
     pub(crate) drops: iso::drops::Drops,
     /// How long each heap has been on the ground, for its toss and bob; view state.
     pub(crate) drop_views: crate::harvest::drop_view::DropViews,
-    /// The bursts of chips due; view state.
+    /// The shake of what the player strikes and the bursts of chips due; view state.
     pub(crate) impacts: crate::harvest::impact::Impacts,
     /// The pieces each gatherable entity is built from (`content/json/entity-parts.json`), and the
     /// entities coming apart into them; view state.

@@ -1,7 +1,15 @@
-//! What a blow does to the view: chips burst where the hands land; a felling throws a bigger burst.
+//! What a blow does to the view: the struck entity shakes for a moment, and chips burst where the
+//! hands land; a felling throws a bigger burst.
 
 use iso::grid::WorldCoord;
 use iso::harvest::HarvestTarget;
+
+/// Real milliseconds a struck entity shakes for.
+pub(crate) const SHAKE_MS: f64 = 260.0;
+/// Widest the shake throws the sprite sideways, as a share of the tile's width.
+pub(crate) const SHAKE_AMPLITUDE: f64 = 0.05;
+/// Swings to and fro the shake makes before it dies.
+pub(crate) const SHAKE_SWINGS: f64 = 3.0;
 
 /// A burst of chips the dust is due to raise.
 #[derive(Clone, Debug, PartialEq)]
@@ -23,16 +31,25 @@ pub(crate) enum Blow {
     Felled,
 }
 
-/// The bursts in flight.
+/// The shakes and bursts in flight.
 #[derive(Clone, Debug, Default)]
 pub(crate) struct Impacts {
     seen_strikes: u64,
+    shake: Option<(String, f64)>,
     bursts: Vec<Burst>,
+}
+
+/// Sideways offset of a shaking sprite with `left_ms` of its shake to go, as a share of the tile's
+/// width: a sine that starts and ends still and dies away as it goes.
+pub(crate) fn shake_offset(left_ms: f64) -> f64 {
+    let left = (left_ms / SHAKE_MS).clamp(0.0, 1.0);
+    let gone = 1.0 - left;
+    SHAKE_AMPLITUDE * left * (gone * SHAKE_SWINGS * std::f64::consts::TAU).sin()
 }
 
 impl Impacts {
     /// Takes the harvester's count of blows landed, what is being struck, what was felled this step
-    /// and the colour of what it yields; a new blow queues a burst.
+    /// and the colour of what it yields; a new blow shakes the target and queues a burst.
     pub(crate) fn notice(
         &mut self,
         strikes: u64,
@@ -49,9 +66,11 @@ impl Impacts {
                 color,
                 felled: true,
             });
+            self.shake = None;
             return Some(Blow::Felled);
         }
         if let (true, Some(target)) = (landed, struck) {
+            self.shake = Some((target.id.clone(), SHAKE_MS));
             self.bursts.push(Burst {
                 anchor: target.anchor,
                 elevation: target.elevation,
@@ -61,6 +80,24 @@ impl Impacts {
             return Some(Blow::Strike);
         }
         None
+    }
+
+    /// Ages the shake by `elapsed_ms` of real time.
+    pub(crate) fn advance(&mut self, elapsed_ms: f64) {
+        if let Some((_, left)) = self.shake.as_mut() {
+            *left -= elapsed_ms.max(0.0);
+        }
+        if self.shake.as_ref().is_some_and(|(_, left)| *left <= 0.0) {
+            self.shake = None;
+        }
+    }
+
+    /// The sideways offset of entity `id`, as a share of the tile's width, while it shakes.
+    pub(crate) fn shake_of(&self, id: &str) -> Option<f64> {
+        self.shake
+            .as_ref()
+            .filter(|(shaking, _)| shaking == id)
+            .map(|(_, left)| shake_offset(*left))
     }
 
     /// The bursts due, emptied out.

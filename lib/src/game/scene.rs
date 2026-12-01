@@ -629,7 +629,10 @@ impl Game {
                 let x = f64::from(entity.x()) + 0.5;
                 let y = f64::from(entity.y()) + 0.5;
                 let elevation = f64::from(entity.elevation());
-                let ground = project_block(GridPoint { x, y }, elevation, projection);
+                let mut ground = project_block(GridPoint { x, y }, elevation, projection);
+                if let Some(shake) = self.impacts.shake_of(entity.id()) {
+                    ground.screen_x += shake * projection.tile_width;
+                }
                 let entity_texture = self
                     .atlas
                     .asset(entity.texture_source())
@@ -1353,6 +1356,7 @@ impl Game {
             },
             &elevation_at,
         );
+        self.impacts.advance(frame_ms);
         for burst in self.impacts.take_bursts() {
             let color = burst.color;
             let shape = match (burst.felled, color) {
