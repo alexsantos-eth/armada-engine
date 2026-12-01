@@ -35,6 +35,22 @@ pub const PATH_BLOCK_SOURCES: [&str; 16] = [
     "/assets/path/block_15.png",
 ];
 
+/// Source paths of the grass block whose far edges drop away, by ledge mask: bit `1` is a drop at
+/// +x and `2` at +y, so the index is the mask less one (see `ledge_mask`).
+pub const LEDGE_BLOCK_SOURCES: [&str; 3] = [
+    "/assets/grass/ledge_1.png",
+    "/assets/grass/ledge_2.png",
+    "/assets/grass/ledge_3.png",
+];
+
+/// Source path of the grass block for ledge `mask` (only the low two bits count), or `None` when
+/// no side drops.
+pub fn ledge_sprite_source(mask: u8) -> Option<&'static str> {
+    LEDGE_BLOCK_SOURCES
+        .get(usize::from(mask & 0b11).checked_sub(1)?)
+        .copied()
+}
+
 /// Source path of the stairs block for every direction a flight climbs toward, in the contract
 /// order (+x, +y, -x, -y).
 pub const STAIRS_BLOCK_SOURCES: [(WorldCoord, &str); 4] = [

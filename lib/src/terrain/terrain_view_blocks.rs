@@ -1,15 +1,14 @@
 //! Terrain drawn with the atlas block sprites.
 
 use iso::assets::{
-    InkBox, STAIRS_BLOCK_SOURCES, SpriteFrame, SpriteLayout, ink_layout, path_sprite_source,
-    terrain_reflection_source, terrain_sprite_source,
+    InkBox, STAIRS_BLOCK_SOURCES, SpriteFrame, SpriteLayout, ink_layout, ledge_sprite_source,
+    path_sprite_source, terrain_reflection_source, terrain_sprite_source,
 };
 use iso::grid::WorldCoord;
 use iso::projection::{GridPoint, ProjectionConfig, ScreenPoint, project_block};
-use iso::terrain::{TerrainColumn, TerrainMaterial, connection_mask, stairs_direction};
+use iso::terrain::{TerrainColumn, TerrainMaterial, connection_mask, ledge_mask, stairs_direction};
 
 use crate::assets::sprites::{ATLAS_TEXTURE, SpriteAtlas, SpriteDraw, ground_key};
-use crate::terrain::terrain_relief::collect_relief;
 use crate::terrain::terrain_view::{MATERIAL_SLOTS, MATERIALS, slot};
 use crate::terrain::terrain_view_appearance::TerrainLook;
 use crate::water::reflection_view::{Reflected, ReflectionSprite, WaterCell, collect_reflection};
@@ -25,6 +24,7 @@ pub struct TerrainFrames {
     frames: [Option<(SpriteFrame, InkBox)>; MATERIAL_SLOTS],
     reflections: [Option<(SpriteFrame, InkBox)>; MATERIAL_SLOTS],
     path_frames: [Option<(SpriteFrame, InkBox)>; 16],
+    ledge_frames: [Option<(SpriteFrame, InkBox)>; 3],
     stairs_frames: [Option<(SpriteFrame, InkBox)>; STAIRS_BLOCK_SOURCES.len()],
 }
 
@@ -66,6 +66,12 @@ impl TerrainFrames {
                 None => missing_paths.push(mask),
             }
         }
+        let mut ledge_frames = [None; 3];
+        for (index, frame) in ledge_frames.iter_mut().enumerate() {
+            *frame = ledge_sprite_source(index as u8 + 1)
+                .and_then(|source| atlas.asset(source))
+                .and_then(|asset| Some((asset.frame, asset.ink?)));
+        }
         let mut stairs_frames = [None; STAIRS_BLOCK_SOURCES.len()];
         for (index, (_, source)) in STAIRS_BLOCK_SOURCES.iter().enumerate() {
             stairs_frames[index] = atlas
@@ -77,6 +83,7 @@ impl TerrainFrames {
                 frames,
                 reflections,
                 path_frames,
+                ledge_frames,
                 stairs_frames,
             },
             missing,
@@ -92,6 +99,11 @@ impl TerrainFrames {
     /// The path block artwork whose strips join the sides of connection mask `mask`.
     pub fn path(&self, mask: u8) -> Option<(SpriteFrame, InkBox)> {
         self.path_frames[usize::from(mask & 0b1111)]
+    }
+
+    /// The grass block artwork whose far edges drop away, for ledge `mask`.
+    pub fn ledge(&self, mask: u8) -> Option<(SpriteFrame, InkBox)> {
+        self.ledge_frames[usize::from(mask & 0b11).checked_sub(1)?]
     }
 
     /// The stairs block artwork whose flight climbs toward `direction`.
@@ -243,6 +255,15 @@ pub fn collect_terrain_sprites<H, W, S>(
             } else if on_top && block.material == TerrainMaterial::Path {
                 let mask = connection_mask(column.coord, &surface_at);
                 frames.path(mask).unwrap_or((frame, ink))
+            } else if let Some(ledge) = (on_top && block.material == TerrainMaterial::Grass)
+                .then(|| {
+                    ledge_mask(column.coord, column.elevation, |at| {
+                        Some((surface_at(at)?, height_at(at)?))
+                    })
+                })
+                .and_then(|mask| frames.ledge(mask))
+            {
+                ledge
             } else {
                 let (x, y) = (column.coord.x, column.coord.y);
                 on_top
@@ -297,7 +318,6 @@ pub fn collect_terrain_sprites<H, W, S>(
             }
         }
     }
-    collect_relief(columns, projection, &height_at, &surface_at, screen, out);
     reflection_jobs.sort_by_key(|job| std::cmp::Reverse(job.depth));
     for job in reflection_jobs {
         collect_reflection(

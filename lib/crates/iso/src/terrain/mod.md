@@ -76,6 +76,13 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 - [`connection_mask`](connection_mask.rs) — Las caras de `coord` que unen camino: máscara de cuatro bits con el mismo orden que la lámina de bloques de camino (`1` +x, `2` +y, `4` −x, `8` −y); una grada une como cualquier otro bloque de camino, y un vecino ausente o sin camino no une.
   - Firma: `pub fn connection_mask( coord: WorldCoord, at: impl Fn(WorldCoord) -> Option<TerrainMaterial>, ) -> u8 {`
 
+### `ledge_mask.rs`
+
+#### Funciones y métodos
+
+- [`ledge_mask`](ledge_mask.rs) — Los lados de un bloque de hierba que caen a suelo seco más bajo, como máscara de dos bits (`1` +x, `2` +y): son los lados de los que la cámara no ve la cara, así que el borde del propio bloque tiene que enseñar la caída. El agua y las gradas no cuentan, y un vecino ausente no cae.
+  - Firma: `pub fn ledge_mask( coord: WorldCoord, elevation: i32, at: impl Fn(WorldCoord) -> Option<(TerrainMaterial, i32)>, ) -> u8 {`
+
 ### `stairs.rs`
 
 #### Funciones y métodos

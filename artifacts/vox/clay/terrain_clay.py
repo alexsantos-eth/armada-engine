@@ -9,6 +9,7 @@
 #     lib/assets/ground/block_dark.png, _stones, _damp   (the ground's own looks)
 #     lib/assets/sand/block.png, block_2..3.png
 #     lib/assets/path/block_0..15.png               (one per connection mask)
+#     lib/assets/grass/ledge_1..3.png               (grass whose +x / +y / both edges drop away)
 #
 # A ground block is terrain, so like the stairs it **fills its whole cell**: the mass is square
 # prisms from edge to edge of the 128-voxel tile. What makes it clay is what lies on and over
@@ -188,6 +189,42 @@ class Grass:
 
 
 GRASS_SEEDS = (11, 23, 37, 52)    # the inside of each grass look (the paths borrow the first)
+
+
+# The ledge looks: a grass block whose far edge drops to lower ground. The camera sees no side face
+# there, so nothing would say the ground ends; the block's own edge does it instead, with a roll of
+# turf along the lip that stands a little over the lawn (and is rounded, like all clay). Engine bit
+# 1 is a drop at +x (the model's −y edge), bit 2 a drop at +y (the model's −x edge), as in the paths.
+# The roll is periodic along the edge, so two ledge blocks side by side run into one roll.
+LEDGE_EDGES = {1: "y", 2: "x"}
+ROLL_STEP, ROLL_SIZE, ROLL_IN = 16, 26, 10
+
+
+def roll(axis):
+    """A roll of overlapping lumps along the −x edge (`axis` "x") or the −y edge (`axis` "y")."""
+    out = []
+    for k in range(CELL // ROLL_STEP):
+        along = -HALF + ROLL_STEP / 2 + k * ROLL_STEP
+        at = -HALF + ROLL_IN
+        x, y = (at, along) if axis == "x" else (along, at)
+        stretch = (1.0, 1.5) if axis == "x" else (1.5, 1.0)
+        out.append(lump(x, y, TOP - (k % 2), ROLL_SIZE, GRASS_TOP,
+                        stretch=stretch))
+    return out
+
+
+def ledge(mask, seed):
+    """The features of the grass look `seed` with a roll along every edge `mask` drops at: the
+    tufts that crossed those edges give way to the roll."""
+    out = wrapped(Grass.edges()) + Grass.inside(seed)
+    for bit, axis in LEDGE_EDGES.items():
+        if mask & bit:
+            def crosses(b, axis=axis):
+                x, y = b["c"][0] / SCALE, b["c"][1] / SCALE
+                near = x if axis == "x" else y
+                return b.get("surface") and near < -HALF + 22
+            out = [b for b in out if not crosses(b)] + roll(axis)
+    return out
 
 
 class Ground:
@@ -532,6 +569,8 @@ def jobs():
         for n, seed in enumerate(seeds):
             name = "block.png" if n == 0 else f"block_{n + 1}.png"
             yield kind, name, f"terrain_{kind.folder}_{n + 1}", edges + kind.inside(seed), None
+    for mask in (1, 2, 3):
+        yield Grass, f"ledge_{mask}.png", f"terrain_grass_ledge_{mask}", ledge(mask, GRASS_SEEDS[0]), None
     ground_edges = wrapped(Ground.edges())
     for name, build, seed in GROUND_TOPS:
         features, finish = build(seed)

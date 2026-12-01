@@ -48,16 +48,6 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 - [`top`](terrain_view_appearance.rs) — El artwork de la cara superior que la columna `(x, y)` hace crecer, si su material hace crecer algo ahí. Una casilla vestida a mano crece lo que se le dio, o se queda plana; el resto siguen al ruido.
   - Firma: `pub fn top(&self, material: TerrainMaterial, x: i32, y: i32) -> Option<(SpriteFrame, InkBox)> {`
 
-### `terrain_relief.rs`
-
-#### Funciones y métodos
-
-- [`collect_relief`](terrain_relief.rs) — Encola un labio claro en el borde lejano de una casilla que cae por detrás, el borde del que la cámara no ve la cara lateral. Los bordes de frente, que ya enseñan su cara, no se tocan. No dibuja sobre escaleras ni agua.
-  - Firma: `pub fn collect_relief<H, S>( columns: &[TerrainColumn], projection: ProjectionConfig, height_at: &H, surface_at: &S, screen: (f64, f64), out: &mut Vec<SpriteDraw>, )`
-
-- [`lip_coverage`](terrain_relief.rs) — Brillo del labio claro a lo largo de la casilla: máximo en el borde lejano y nulo si no hay caída.
-  - Firma: `pub fn lip_coverage(along: f64, drop: i32) -> f32 {`
-
 ### `terrain_view_blocks.rs`
 
 #### Funciones y métodos

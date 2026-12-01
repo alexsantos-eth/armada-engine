@@ -27,6 +27,23 @@ fn every_path_connection_mask_has_artwork_in_the_shipped_atlas() {
     }
 }
 
+#[test]
+fn every_ledge_mask_has_artwork_in_the_shipped_atlas() {
+    let json = include_str!("../../../../content/json/assets.manifest.json");
+    let manifest: AssetManifest = serde_json::from_str(json).expect("manifest deserializes");
+    for mask in 1..4u8 {
+        let source = ledge_sprite_source(mask).expect("every drop has a block");
+        assert_asset_has_measured_artwork(&manifest, source);
+    }
+}
+
+#[test]
+fn a_block_with_no_drop_has_no_ledge_artwork() {
+    assert_eq!(ledge_sprite_source(0), None);
+    assert_eq!(ledge_sprite_source(0b100), None);
+    assert_eq!(ledge_sprite_source(3), Some("/assets/grass/ledge_3.png"));
+}
+
 fn assert_asset_has_measured_artwork(manifest: &AssetManifest, source: &str) {
     let entry = manifest
         .entries

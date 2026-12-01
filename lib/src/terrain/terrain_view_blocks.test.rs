@@ -50,6 +50,17 @@ fn test_frames() -> TerrainFrames {
                 block,
             ))
         }),
+        ledge_frames: std::array::from_fn(|index| {
+            Some((
+                SpriteFrame {
+                    x: 3000 + index as u32,
+                    y: 0,
+                    width: 32,
+                    height: 32,
+                },
+                block,
+            ))
+        }),
         stairs_frames: std::array::from_fn(|side| {
             Some((
                 SpriteFrame {
@@ -481,4 +492,84 @@ fn a_flight_with_nothing_below_it_falls_back_to_the_plain_block() {
     };
     let draws = collected(&[flight], |_| Some(2), |_, _| None);
     assert_eq!(stairs_side_counts(&draws).iter().sum::<usize>(), 0);
+}
+
+/// The ledge frames drawn, counted per mask less one (`x = 3000 + index`).
+fn ledge_counts(draws: &[SpriteDraw]) -> [usize; 3] {
+    let mut counts = [0; 3];
+    for draw in draws {
+        if let DrawKind::Sprite { frame, .. } = &draw.kind
+            && (3000..3003).contains(&frame.x)
+        {
+            counts[(frame.x - 3000) as usize] += 1;
+        }
+    }
+    counts
+}
+
+/// A grass block at the origin on elevation 2 whose neighbours stand at `heights`: the ones the
+/// map names, level with it otherwise.
+fn ledge_draws(heights: &[((i32, i32), i32)], surface: TerrainMaterial) -> Vec<SpriteDraw> {
+    collected_with(
+        &[grass_column(2)],
+        |at| {
+            Some(
+                heights
+                    .iter()
+                    .find(|((x, y), _)| *x == at.x && *y == at.y)
+                    .map_or(2, |(_, height)| *height),
+            )
+        },
+        |_, _| None,
+        |at| {
+            (at != WorldCoord { x: 0, y: 0 })
+                .then_some(surface)
+                .or(Some(TerrainMaterial::Grass))
+        },
+    )
+}
+
+#[test]
+fn a_drop_behind_a_grass_block_draws_its_ledge_variant() {
+    assert_eq!(
+        ledge_counts(&ledge_draws(&[((1, 0), 1)], TerrainMaterial::Grass)),
+        [1, 0, 0]
+    );
+    assert_eq!(
+        ledge_counts(&ledge_draws(&[((0, 1), 1)], TerrainMaterial::Grass)),
+        [0, 1, 0]
+    );
+    assert_eq!(
+        ledge_counts(&ledge_draws(
+            &[((1, 0), 1), ((0, 1), 0)],
+            TerrainMaterial::Grass
+        )),
+        [0, 0, 1]
+    );
+}
+
+#[test]
+fn a_drop_in_front_leaves_the_plain_block() {
+    let draws = ledge_draws(&[((-1, 0), 1), ((0, -1), 1)], TerrainMaterial::Grass);
+    assert_eq!(ledge_counts(&draws), [0, 0, 0]);
+}
+
+#[test]
+fn a_drop_to_water_is_not_a_ledge() {
+    let draws = ledge_draws(&[((1, 0), 1)], TerrainMaterial::Water);
+    assert_eq!(ledge_counts(&draws), [0, 0, 0]);
+}
+
+#[test]
+fn only_grass_gets_a_ledge_variant() {
+    let column = TerrainColumn {
+        surface: TerrainMaterial::Sand,
+        ..grass_column(2)
+    };
+    let draws = collected(
+        &[column],
+        |at| Some(if at.x == 1 { 1 } else { 2 }),
+        |_, _| None,
+    );
+    assert_eq!(ledge_counts(&draws), [0, 0, 0]);
 }
