@@ -19,7 +19,7 @@ Cada manzana recibe una zona por su **rol** (`zones[].role`):
 - Cada esquina de una rejilla de 3 × 3 o más se recorta con probabilidad `trim`, de modo que el contorno no sale cuadrado. Las calles rodean toda manzana que queda en pie.
 - `layout.shapes` rompe la monotonía: una manzana pierde una esquina de medio lado (`notch`), una fila entera (`shrink`), se traga la calle hacia su vecina de `+x` o `+y` para formar una manzana doble (`merge`) o se parte en dos con un callejón (`split`). Lo que pierde pasa a calle, y la plaza central siempre queda cuadrada.
 
-**Nada tapa una calle.** La cámara mira desde `x`/`y` bajas, así que lo que está en el `-x`/`-y` de una calle se dibuja delante de ella. Toda casilla de manzana cuyo vecino `+x` o `+y` es calle pasa a la zona `verge` (`ZoneRole::Verge`), que solo admite decoración baja (arbustos, rocas, runas, fogatas; altura 1), sin lotes ni árboles.
+**Nada tapa una calle.** La cámara mira desde `x`/`y` bajas, así que lo que está en el `-x`/`-y` de una calle se dibuja delante de ella. Toda casilla de manzana cuyo vecino `+x` o `+y` es calle pasa a la zona `verge` (`ZoneRole::Verge`), que solo admite decoración baja (arbustos, rocas, runas, fogatas; altura 1), sin lotes ni árboles. Es también donde más faroles colgantes (`hanging_lantern`) salen, para alumbrar la orilla de las calles; llevan su propio techo `maxPerChunk` (10), fuera de la familia `lights`.
 
 ## Zonas del contenido
 
