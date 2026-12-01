@@ -55,7 +55,13 @@ pub(crate) struct DropViews {
     ages: HashMap<u64, f64>,
     /// Where each heap that is moving on the ground was, newest first, with its elevation.
     trails: HashMap<u64, VecDeque<(GridPoint, f64)>>,
+    /// Where each landed heap is drawn: it chases the simulation's place by real time, so what the
+    /// magnet moves in fixed ticks glides on screen instead of hopping.
+    shown: HashMap<u64, (GridPoint, f64)>,
 }
+
+/// Real milliseconds a drawn heap takes to close most of the gap to its simulated place.
+pub(crate) const GLIDE_MS: f64 = 45.0;
 
 impl DropViews {
     /// Views of heaps that were already lying there (a save reopened): none of them flies in.
@@ -63,6 +69,7 @@ impl DropViews {
         Self {
             ages: drops.iter().map(|drop| (drop.id, TOSS_MS)).collect(),
             trails: HashMap::new(),
+            shown: HashMap::new(),
         }
     }
 
@@ -73,6 +80,8 @@ impl DropViews {
             .retain(|id, _| drops.iter().any(|drop| drop.id == *id));
         self.trails
             .retain(|id, _| drops.iter().any(|drop| drop.id == *id));
+        self.shown
+            .retain(|id, _| drops.iter().any(|drop| drop.id == *id));
         let mut landed = 0;
         for drop in drops {
             let age = self.ages.entry(drop.id).or_insert(-elapsed_ms);
@@ -82,7 +91,16 @@ impl DropViews {
                 landed += 1;
             }
             if before >= TOSS_MS {
-                self.follow(drop);
+                let share = 1.0 - (-elapsed_ms.max(0.0) / GLIDE_MS).exp();
+                let seen = self
+                    .shown
+                    .entry(drop.id)
+                    .or_insert((drop.at, drop.elevation));
+                seen.0.x += (drop.at.x - seen.0.x) * share;
+                seen.0.y += (drop.at.y - seen.0.y) * share;
+                seen.1 += (drop.elevation - seen.1) * share;
+                let (at, elevation) = *seen;
+                self.follow(drop.id, at, elevation);
             }
         }
         landed
@@ -90,17 +108,25 @@ impl DropViews {
 
     /// Notes where a landed heap is: while the magnet moves it the trail grows, and once it rests
     /// the trail drains.
-    fn follow(&mut self, drop: &Drop) {
-        let trail = self.trails.entry(drop.id).or_default();
+    fn follow(&mut self, id: u64, now: GridPoint, elevation: f64) {
+        let trail = self.trails.entry(id).or_default();
         let moved = trail
             .front()
-            .is_none_or(|(at, _)| (at.x - drop.at.x).hypot(at.y - drop.at.y) > 1e-6);
+            .is_none_or(|(at, _)| (at.x - now.x).hypot(at.y - now.y) > 1e-3);
         if moved {
-            trail.push_front((drop.at, drop.elevation));
+            trail.push_front((now, elevation));
             trail.truncate(TRAIL_LEN + 1);
         } else {
             trail.pop_back();
         }
+    }
+
+    /// Where a landed `drop` is drawn, and at what elevation: its simulated place, glided to.
+    pub(crate) fn shown(&self, drop: &Drop) -> (GridPoint, f64) {
+        self.shown
+            .get(&drop.id)
+            .copied()
+            .unwrap_or((drop.at, drop.elevation))
     }
 
     /// Where heap `id` just was, newest first, excluding where it is now: the ghosts of its trail.

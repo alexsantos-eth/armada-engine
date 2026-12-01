@@ -1161,15 +1161,19 @@ impl Game {
             let piece = &drop.piece;
             let source = format!("/assets/{}.png", piece.sprite);
             let sprite = source.as_str();
-            let pose = crate::harvest::drop_view::toss(self.drop_views.age(drop.id), drop);
-            let ground = player_feet(pose.at, drop.elevation, projection);
+            let mut pose = crate::harvest::drop_view::toss(self.drop_views.age(drop.id), drop);
+            let mut level = drop.elevation;
+            if self.drop_views.age(drop.id) >= crate::harvest::drop_view::TOSS_MS {
+                (pose.at, level) = self.drop_views.shown(drop);
+            }
+            let ground = player_feet(pose.at, level, projection);
             // A wide piece's sprite was rendered moved off its foot: its foot goes back by that.
             let foot = player_feet(
                 GridPoint {
                     x: pose.at.x - piece.shift[0],
                     y: pose.at.y - piece.shift[1],
                 },
-                drop.elevation,
+                level,
                 projection,
             );
             let Some((frame, mut layout)) =
@@ -1187,13 +1191,13 @@ impl Game {
                 &mut self.draws,
                 column,
                 ground,
-                drop.elevation,
+                level,
                 pose.lift,
                 (DROP_SHADOW_SCALE, 1.0),
                 light,
                 projection,
             );
-            let key = self.figure_draw_key(pose.at, drop.elevation, projection.tile_height);
+            let key = self.figure_draw_key(pose.at, level, projection.tile_height);
             // The ghosts of where the magnet has just drawn it from, fainter the older they are.
             for (index, (was, was_elevation)) in self.drop_views.trail(drop.id).enumerate() {
                 let behind = player_feet(
