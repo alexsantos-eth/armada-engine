@@ -72,8 +72,10 @@
         if (window.visualViewport) window.visualViewport.addEventListener("resize", settle);
       })();
       (() => {
+        // Not "pointerdown": cancelling it suppresses the compatibility mousedown/mouseup that
+        // miniquad listens to, so desktop clicks would never reach the game.
         const stop = (event) => event.preventDefault();
-        for (const type of ["touchstart", "touchmove", "pointerdown", "mousedown", "contextmenu", "selectstart"]) {
+        for (const type of ["touchstart", "touchmove", "mousedown", "contextmenu", "selectstart"]) {
           document.addEventListener(type, stop, { passive: false, capture: true });
         }
       })();
