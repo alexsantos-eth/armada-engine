@@ -41,11 +41,12 @@
           height: var(--app-h, 100dvh);
         }
       }
-      /* iOS standalone leaves a bottom gap about as tall as the top safe area (WebKit 237961):
-         pull the canvas up by that much so it reaches the bottom; the top crops under the status bar. */
+      /* iOS standalone (WebKit 237961) leaves a bottom gap about as tall as the top safe area and
+         the page can sit under the status bar: start the canvas below the safe area so the HUD's top
+         icons (backpack) stay visible; the bar area shows the page background. */
       html.standalone canvas {
-        top: calc(-1 * env(safe-area-inset-top, 0px));
-        height: calc(var(--app-h, 100dvh) + env(safe-area-inset-top, 0px));
+        top: env(safe-area-inset-top, 0px);
+        height: calc(var(--app-h, 100dvh) - env(safe-area-inset-top, 0px));
       }
       /* Everything in the game is pixels: no element is selectable text. */
       * {
@@ -89,8 +90,8 @@
   </head>
   <body>
     <canvas id="glcanvas" tabindex="0"></canvas>
-    <script src="./mq_js_bundle.js?v=7"></script>
-    <script src="./adapter.js?v=7"></script>
+    <script src="./mq_js_bundle.js?v=8"></script>
+    <script src="./adapter.js?v=8"></script>
     <script>
       if ("serviceWorker" in navigator) {
         window.addEventListener("load", () => {
