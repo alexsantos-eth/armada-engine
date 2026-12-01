@@ -78,6 +78,17 @@
         for (const type of ["touchstart", "touchmove", "mousedown", "contextmenu", "selectstart"]) {
           document.addEventListener(type, stop, { passive: false, capture: true });
         }
+        // miniquad reads the keyboard from the canvas, and cancelling mousedown keeps the browser
+        // from moving focus there: give it back on every press so a click never drops the controls.
+        const refocus = () => {
+          const canvas = document.getElementById("glcanvas");
+          if (canvas && document.activeElement !== canvas) canvas.focus({ preventScroll: true });
+        };
+        for (const type of ["mousedown", "touchstart"]) {
+          document.addEventListener(type, refocus, { capture: true });
+        }
+        window.addEventListener("focus", refocus);
+        window.addEventListener("load", refocus);
       })();
     </script>
   </head>
