@@ -759,7 +759,12 @@
     {
       "id": "grove_x",
       "asset": {
-        "sprite": "/assets/tree/block_grove_1x2.png"
+        "sprite": "/assets/tree/block_grove_1x2.png",
+        "sway": {
+          "cut": 0.58,
+          "amplitude": 1.5,
+          "period": 3600
+        }
       },
       "shape": {
         "height": 2,
@@ -780,7 +785,12 @@
     {
       "id": "grove_y",
       "asset": {
-        "sprite": "/assets/tree/block_grove_2x1.png"
+        "sprite": "/assets/tree/block_grove_2x1.png",
+        "sway": {
+          "cut": 0.58,
+          "amplitude": 1.5,
+          "period": 3600
+        }
       },
       "shape": {
         "height": 2,
@@ -801,7 +811,12 @@
     {
       "id": "grove_autumn_x",
       "asset": {
-        "sprite": "/assets/tree/block_grove_autumn_1x2.png"
+        "sprite": "/assets/tree/block_grove_autumn_1x2.png",
+        "sway": {
+          "cut": 0.58,
+          "amplitude": 1.5,
+          "period": 3500
+        }
       },
       "shape": {
         "height": 2,
@@ -822,7 +837,12 @@
     {
       "id": "grove_autumn_y",
       "asset": {
-        "sprite": "/assets/tree/block_grove_autumn_2x1.png"
+        "sprite": "/assets/tree/block_grove_autumn_2x1.png",
+        "sway": {
+          "cut": 0.58,
+          "amplitude": 1.5,
+          "period": 3500
+        }
       },
       "shape": {
         "height": 2,
@@ -843,7 +863,12 @@
     {
       "id": "grove_pine_x",
       "asset": {
-        "sprite": "/assets/tree/block_grove_pine_1x2.png"
+        "sprite": "/assets/tree/block_grove_pine_1x2.png",
+        "sway": {
+          "cut": 0.62,
+          "amplitude": 1.2,
+          "period": 3200
+        }
       },
       "shape": {
         "height": 2,
@@ -864,7 +889,12 @@
     {
       "id": "grove_pine_y",
       "asset": {
-        "sprite": "/assets/tree/block_grove_pine_2x1.png"
+        "sprite": "/assets/tree/block_grove_pine_2x1.png",
+        "sway": {
+          "cut": 0.62,
+          "amplitude": 1.2,
+          "period": 3200
+        }
       },
       "shape": {
         "height": 2,
@@ -1246,7 +1276,12 @@
     {
       "id": "palm_grove_x",
       "asset": {
-        "sprite": "/assets/beach/block_palm_grove_1x2.png"
+        "sprite": "/assets/beach/block_palm_grove_1x2.png",
+        "sway": {
+          "cut": 0.7,
+          "amplitude": 2.4,
+          "period": 4800
+        }
       },
       "shape": {
         "height": 3,
@@ -1267,7 +1302,12 @@
     {
       "id": "palm_grove_y",
       "asset": {
-        "sprite": "/assets/beach/block_palm_grove_2x1.png"
+        "sprite": "/assets/beach/block_palm_grove_2x1.png",
+        "sway": {
+          "cut": 0.7,
+          "amplitude": 2.4,
+          "period": 4800
+        }
       },
       "shape": {
         "height": 3,
@@ -1576,7 +1616,12 @@
     {
       "id": "grove_birch_x",
       "asset": {
-        "sprite": "/assets/tree/block_grove_birch_1x2.png"
+        "sprite": "/assets/tree/block_grove_birch_1x2.png",
+        "sway": {
+          "cut": 0.58,
+          "amplitude": 1.6,
+          "period": 3300
+        }
       },
       "shape": {
         "height": 2,
@@ -1597,7 +1642,12 @@
     {
       "id": "grove_birch_y",
       "asset": {
-        "sprite": "/assets/tree/block_grove_birch_2x1.png"
+        "sprite": "/assets/tree/block_grove_birch_2x1.png",
+        "sway": {
+          "cut": 0.58,
+          "amplitude": 1.6,
+          "period": 3300
+        }
       },
       "shape": {
         "height": 2,
@@ -1618,7 +1668,12 @@
     {
       "id": "palm_grove_2_x",
       "asset": {
-        "sprite": "/assets/beach/block_palm_grove_2_1x2.png"
+        "sprite": "/assets/beach/block_palm_grove_2_1x2.png",
+        "sway": {
+          "cut": 0.7,
+          "amplitude": 2.4,
+          "period": 4700
+        }
       },
       "shape": {
         "height": 3,
@@ -1639,7 +1694,12 @@
     {
       "id": "palm_grove_2_y",
       "asset": {
-        "sprite": "/assets/beach/block_palm_grove_2_2x1.png"
+        "sprite": "/assets/beach/block_palm_grove_2_2x1.png",
+        "sway": {
+          "cut": 0.7,
+          "amplitude": 2.4,
+          "period": 4700
+        }
       },
       "shape": {
         "height": 3,
@@ -3430,7 +3490,12 @@
     {
       "id": "ground_grove_scrub_x",
       "asset": {
-        "sprite": "/assets/barren/block_ground_grove_scrub_1x2.png"
+        "sprite": "/assets/barren/block_ground_grove_scrub_1x2.png",
+        "sway": {
+          "cut": 0.6,
+          "amplitude": 1.0,
+          "period": 3000
+        }
       },
       "shape": {
         "height": 2,
@@ -3451,7 +3516,12 @@
     {
       "id": "ground_grove_scrub_y",
       "asset": {
-        "sprite": "/assets/barren/block_ground_grove_scrub_2x1.png"
+        "sprite": "/assets/barren/block_ground_grove_scrub_2x1.png",
+        "sway": {
+          "cut": 0.6,
+          "amplitude": 1.0,
+          "period": 3000
+        }
       },
       "shape": {
         "height": 2,

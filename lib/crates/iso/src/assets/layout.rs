@@ -137,6 +137,30 @@ pub fn sway_band(layout: SpriteLayout, cut: f64, shear: f64, top: bool) -> Optio
     Some(band)
 }
 
+/// The part of `band`, a piece of `layout`, above (`top`) or below the horizontal line at `cut`
+/// (a fraction of the layout's height from its top). The top part leans sideways by up to `shear`
+/// pixels, none at the cut and all of it at the layout's top, so a multi-cell sprite sways whole.
+pub fn sway_cut(
+    band: SpriteBand,
+    layout: SpriteLayout,
+    cut: f64,
+    shear: f64,
+    top: bool,
+) -> Option<SpriteBand> {
+    if !cut.is_finite() || cut <= 0.0 || cut >= 1.0 {
+        return None;
+    }
+    let cut_y = layout.y + layout.height * cut;
+    let mut out = clip(band, |p| if top { cut_y - p.1 } else { p.1 - cut_y })?;
+    if top {
+        let reach = cut_y - layout.y;
+        for corner in &mut out.corners[..out.len] {
+            corner.0 += shear * ((cut_y - corner.1) / reach).clamp(0.0, 1.0);
+        }
+    }
+    Some(out)
+}
+
 /// Sutherland–Hodgman: the part of a convex polygon where `inside` is not negative.
 fn clip(band: SpriteBand, inside: impl Fn((f64, f64)) -> f64) -> Option<SpriteBand> {
     let mut out = SpriteBand {

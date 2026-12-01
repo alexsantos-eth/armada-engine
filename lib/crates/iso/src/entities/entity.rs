@@ -36,7 +36,7 @@ pub struct EntityData {
     pub texture_source: String,
     /// Chosen color variation index, kept in the data so it survives saves.
     pub color_variant: Option<u32>,
-    /// Wind sway parameters, single-tile entities only.
+    /// Wind sway parameters.
     pub sway: Option<EntitySway>,
     /// Whether the sprite is ground decor, always drawn under the player.
     pub draw_under_player: bool,
