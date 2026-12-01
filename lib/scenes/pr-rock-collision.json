@@ -1,0 +1,139 @@
+{
+  "world": "blank",
+  "window": [
+    1200,
+    760
+  ],
+  "zoom": 1.1,
+  "phase": "day",
+  "centre": [
+    15,
+    15
+  ],
+  "player": [
+    14,
+    17
+  ],
+  "edits": [
+    {
+      "surface": {
+        "at": [
+          15,
+          15
+        ],
+        "material": "sand"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          16,
+          15
+        ],
+        "material": "sand"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          17,
+          15
+        ],
+        "material": "sand"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          18,
+          15
+        ],
+        "material": "sand"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          11,
+          15
+        ],
+        "blueprint": "rock_small"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          12,
+          15
+        ],
+        "blueprint": "rock_small_4"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          13,
+          15
+        ],
+        "blueprint": "rock_small_5"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          14,
+          15
+        ],
+        "blueprint": "rock_medium"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          15,
+          15
+        ],
+        "blueprint": "rock_medium_3"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          16,
+          15
+        ],
+        "blueprint": "rock_sand_3"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          17,
+          15
+        ],
+        "blueprint": "rock_sand"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          18,
+          15
+        ],
+        "blueprint": "rock_sand_2"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "wait": {
+        "frames": 300
+      }
+    },
+    {
+      "shot": "rocks.png"
+    }
+  ],
+  "out": "shots",
+  "maxFrames": 900
+}

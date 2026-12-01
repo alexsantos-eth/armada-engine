@@ -995,7 +995,12 @@
     {
       "id": "palm_tall",
       "asset": {
-        "sprite": "/assets/beach/block_palm_tall.png", "sway": {"cut": 0.8, "amplitude": 3.0, "period": 5200}
+        "sprite": "/assets/beach/block_palm_tall.png",
+        "sway": {
+          "cut": 0.8,
+          "amplitude": 3.0,
+          "period": 5200
+        }
       },
       "shape": {
         "height": 3,
@@ -1014,7 +1019,12 @@
     {
       "id": "palm",
       "asset": {
-        "sprite": "/assets/beach/block_palm.png", "sway": {"cut": 0.72, "amplitude": 2.4, "period": 4600}
+        "sprite": "/assets/beach/block_palm.png",
+        "sway": {
+          "cut": 0.72,
+          "amplitude": 2.4,
+          "period": 4600
+        }
       },
       "shape": {
         "height": 2,
@@ -1033,7 +1043,12 @@
     {
       "id": "palm_bent",
       "asset": {
-        "sprite": "/assets/beach/block_palm_bent.png", "sway": {"cut": 0.7, "amplitude": 2.8, "period": 5000}
+        "sprite": "/assets/beach/block_palm_bent.png",
+        "sway": {
+          "cut": 0.7,
+          "amplitude": 2.8,
+          "period": 5000
+        }
       },
       "shape": {
         "height": 2,
@@ -1951,7 +1966,6 @@
     {
       "id": "rock_small_4",
       "asset": {
-        "drawUnderPlayer": true,
         "sprite": "/assets/rock/block_6.png"
       },
       "shape": {
@@ -1959,7 +1973,7 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          0
+          0.2
         ]
       },
       "placement": {
@@ -1976,7 +1990,6 @@
     {
       "id": "rock_small_5",
       "asset": {
-        "drawUnderPlayer": true,
         "sprite": "/assets/rock/block_7.png"
       },
       "shape": {
@@ -1984,7 +1997,7 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          0
+          0.3
         ]
       },
       "placement": {
@@ -2049,7 +2062,6 @@
     {
       "id": "rock_sand",
       "asset": {
-        "drawUnderPlayer": true,
         "sprite": "/assets/rock/block_sand.png"
       },
       "shape": {
@@ -2057,7 +2069,7 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          0
+          0.2
         ]
       },
       "placement": {
@@ -2072,7 +2084,6 @@
     {
       "id": "rock_sand_2",
       "asset": {
-        "drawUnderPlayer": true,
         "sprite": "/assets/rock/block_sand_2.png"
       },
       "shape": {
@@ -2080,7 +2091,7 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          0
+          0.3
         ]
       },
       "placement": {
