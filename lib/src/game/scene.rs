@@ -17,12 +17,13 @@ use crate::effects::ambient::SpawnEnv;
 use crate::effects::emitters::EffectSpot;
 use crate::effects::fire::FireSpot;
 use crate::game::config::{
-    BAND_BLEED, ENTITY_LAYER, NpcArt, PLAYER_BEHIND_LAYER, PLAYER_CLIMB_SHEET, PLAYER_FLIP_SHEET,
-    PLAYER_FRONT_LAYER, PLAYER_GATHER_SHEET, PLAYER_IDLE_SHEET, PLAYER_JETPACK_DEPTH,
-    PLAYER_JETPACK_SHEET, PLAYER_JUMP_SHEET, PLAYER_SCALE, PLAYER_SWIM_SHEET, PLAYER_WALK_SHEET,
-    PLAYER_XRAY, SceneMetrics, chop_sheet,
+    BAND_BLEED, ENTITY_LAYER, GRASS_FRONT_LAYER, NpcArt, PLAYER_BEHIND_LAYER, PLAYER_CLIMB_SHEET,
+    PLAYER_FLIP_SHEET, PLAYER_FRONT_LAYER, PLAYER_GATHER_SHEET, PLAYER_IDLE_SHEET,
+    PLAYER_JETPACK_DEPTH, PLAYER_JETPACK_SHEET, PLAYER_JUMP_SHEET, PLAYER_SCALE, PLAYER_SWIM_SHEET,
+    PLAYER_WALK_SHEET, PLAYER_XRAY, SceneMetrics, chop_sheet,
 };
 use crate::game::frame::FrameView;
+use crate::game::grass_view::{GRASS_SWAY, Warp};
 use crate::game::ground::WaterField;
 use crate::game::state::Game;
 use crate::lighting::shadow_view;
@@ -731,6 +732,47 @@ impl Game {
                         .as_ref()
                         .is_some_and(|player| standing.hides(player, projection.tile_height));
                 let opacity = self.occlusion.opacity(entity.id(), covering) as f32;
+                // Grass has a front layer: it bends under the player and in the wind, and its
+                // front plants draw again after the player.
+                let mut front = None;
+                if cells == 1 {
+                    let atlas = &self.atlas;
+                    if let Some(source) = self
+                        .grass
+                        .front_of(entity.texture_source(), |name| atlas.asset(name).is_some())
+                    {
+                        let texture = atlas.asset(source).map_or(0, |asset| asset.texture);
+                        front = atlas
+                            .standing(source, anchor, projection.tile_width)
+                            .map(|(frame, layout)| (texture, frame, layout));
+                    }
+                }
+                let warp = front.map(|_| {
+                    let target = if player.is_some() {
+                        iso::wind::trample_target(
+                            (f64::from(entity.x()), f64::from(entity.y())),
+                            elevation,
+                            (view.rp.x, view.rp.y),
+                            view.rp.elevation,
+                        )
+                    } else {
+                        iso::wind::TrampleTarget::default()
+                    };
+                    let bend = self.grass.bend(entity.id(), target, view.frame_ms);
+                    let strength = self
+                        .manager
+                        .biomes()
+                        .map_or(iso::wind::DEFAULT_WIND_STRENGTH, |world| {
+                            world.biome(entity.x(), entity.y()).wind_strength
+                        });
+                    let wind = iso::wind::sway_offset(
+                        &GRASS_SWAY,
+                        iso::wind::sway_phase(entity.id()),
+                        self.wind_ms,
+                        strength,
+                    );
+                    Warp::of(&bend, wind, projection.tile_width, anchor.y, layout.height)
+                });
                 for index in 0..cells {
                     let (cell_x, cell_y) = standing.cell_at(index);
                     let key = scene_key(
@@ -740,6 +782,31 @@ impl Game {
                         ENTITY_LAYER,
                         projection.tile_height,
                     );
+                    if let (Some((front_texture, front_frame, front_layout)), Some(warp)) =
+                        (front, warp)
+                    {
+                        self.draws.push(SpriteDraw::leaning(
+                            key,
+                            entity_texture,
+                            frame,
+                            warp.corners(layout),
+                            shade.clone(),
+                        ));
+                        self.draws.push(SpriteDraw::leaning(
+                            scene_key(
+                                cell_x,
+                                cell_y,
+                                elevation,
+                                GRASS_FRONT_LAYER,
+                                projection.tile_height,
+                            ),
+                            front_texture,
+                            front_frame,
+                            warp.corners(front_layout),
+                            shade.clone(),
+                        ));
+                        continue;
+                    }
                     if let Some((cut, offset)) = sway_lean {
                         for piece in [
                             sway_band(layout, cut, 0.0, false),

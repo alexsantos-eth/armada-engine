@@ -2,6 +2,7 @@
 
 pub(crate) mod config;
 mod frame;
+pub(crate) mod grass_view;
 pub(crate) mod ground;
 mod scene;
 pub(crate) mod shop;

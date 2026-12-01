@@ -197,6 +197,8 @@ pub(crate) struct Game {
     /// Real time the wind has been blowing, for the sway of what reacts to it; accumulates frame
     /// time like the clouds and the dust, independent of the fixed step.
     pub(crate) wind_ms: f64,
+    /// The front layers of the grass and how each clump bends; view state.
+    pub(crate) grass: crate::game::grass_view::GrassView,
     /// Real time since a bird last sang, for the gap between calls.
     pub(crate) since_bird_call_ms: f64,
     /// The draws that decide when a bird sings and which phrase.
@@ -672,6 +674,7 @@ impl Game {
             shown: Vec::new(),
             phase_override: None,
             wind_ms: 0.0,
+            grass: crate::game::grass_view::GrassView::default(),
             since_bird_call_ms: 0.0,
             bird_random: iso::player::DustRandom::new(world_seed),
             market: iso::economy::Market::open(

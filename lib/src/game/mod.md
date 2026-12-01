@@ -102,6 +102,10 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 - [`SceneMetrics::scaled`](config.rs) — Estas métricas a un zoom dado: por debajo de uno la escena se aleja y cabe más mundo, por encima se acerca. Lo usa el `zoom` de una escena guionizada; un zoom que no sea un número positivo no cambia nada.
   - Firma: `pub fn scaled(self, zoom: f64) -> Self {`
 
+### `grass_view.rs`
+
+La hierba en capas y bajo los pies: qué entidades tienen capa delantera (`GrassView::front_of`: el sprite `<nombre>_front` en el atlas), cuánto se dobla cada mata (`GrassView::bend`, un `iso::wind::Trample` por mata mientras no esté en reposo) y adónde van las esquinas de sus sprites (`Warp`, que mueve igual las dos capas: la punta se inclina y baja, el pie no se mueve; suma el viento de `GRASS_SWAY`). `scene.rs` dibuja cada mata como dos quads: la entera en la capa de las entidades y la delantera en `GRASS_FRONT_LAYER`, después del jugador de su casilla.
+
 ### `ground.rs`
 
 #### Tipos
