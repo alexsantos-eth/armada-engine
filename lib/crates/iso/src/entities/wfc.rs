@@ -450,6 +450,9 @@ fn footprint_cells_into(
         let Some(column) = columns.column(x, y) else {
             return false;
         };
+        if !blueprint.placement.allows_on(column.surface) {
+            return false;
+        }
         let required = surfaces.get(index as usize).copied().unwrap_or(surfaces[0]);
         let stands_on_anchor = index == 0
             && blueprint

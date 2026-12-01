@@ -301,6 +301,9 @@ pub(crate) fn find_placement(
     let surfaces = &blueprint.placement.surfaces;
 
     let anchor_cell = context.column(anchor.x, anchor.y)?;
+    if !blueprint.placement.allows_on(anchor_cell.surface) {
+        return None;
+    }
     if anchor_cell.surface != surfaces[0]
         && !blueprint
             .placement
@@ -330,6 +333,9 @@ pub(crate) fn find_placement(
             anchor.y + index as i32
         };
         let cell = context.column(x, y)?;
+        if !blueprint.placement.allows_on(cell.surface) {
+            return None;
+        }
         let required = surfaces.get(index).copied().unwrap_or(surfaces[0]);
         let stands_on_anchor = index == 0
             && blueprint

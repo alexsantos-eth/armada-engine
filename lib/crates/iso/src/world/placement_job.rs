@@ -15,6 +15,7 @@ use crate::terrain::{TerrainColumn, TerrainMaterial, WORLD_SEED};
 
 use super::terrain_world::connect_roads_into;
 use crate::entities::decor::place_decor;
+use crate::entities::eviction::evict_unsupported;
 
 /// The outcome of one chunk's placement: the columns with any roads materialized, and its entities
 /// in column order.
@@ -72,6 +73,7 @@ fn place(
     let _ = connect_roads_into(&mut columns, &result.entities);
     let mut entities = result.entities;
     let mut index = result.index;
+    let _ = evict_unsupported(&columns, &mut entities, &mut index);
     entities.append(&mut place_decor(&columns, catalog, &mut index));
     PlacementOutcome { columns, entities }
 }

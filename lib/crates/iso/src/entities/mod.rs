@@ -3,6 +3,7 @@
 pub mod blueprint;
 pub mod decor;
 pub mod entity;
+pub mod eviction;
 pub mod greenery;
 pub mod lots;
 pub mod placement;
@@ -11,6 +12,7 @@ pub mod wfc;
 
 pub use blueprint::*;
 pub use entity::*;
+pub use eviction::*;
 pub use greenery::*;
 pub use lots::*;
 pub use placement::*;

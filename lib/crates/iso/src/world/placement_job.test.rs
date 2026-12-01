@@ -52,6 +52,7 @@ fn catalog() -> EntityCatalog {
                     surfaces: vec![TerrainMaterial::Grass],
                     additional_surfaces: vec![],
                     road_access: false,
+                    excluded_surfaces: vec![],
                 },
             },
             EntityBlueprint {
@@ -78,6 +79,7 @@ fn catalog() -> EntityCatalog {
                     surfaces: vec![TerrainMaterial::Grass],
                     additional_surfaces: vec![],
                     road_access: true,
+                    excluded_surfaces: vec![],
                 },
             },
         ],

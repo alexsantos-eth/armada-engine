@@ -58,3 +58,17 @@ fn a_dry_sand_column_has_a_ground_support() {
     assert_eq!(column.material_at(0), Some(TerrainMaterial::Sand));
     assert_eq!(column.material_at(-1), Some(TerrainMaterial::Ground));
 }
+
+#[test]
+fn only_stairs_refuse_to_bear_entities() {
+    for material in [
+        TerrainMaterial::Water,
+        TerrainMaterial::Sand,
+        TerrainMaterial::Ground,
+        TerrainMaterial::Grass,
+        TerrainMaterial::Path,
+    ] {
+        assert!(material.bears_entities(), "{material:?}");
+    }
+    assert!(!TerrainMaterial::Stairs.bears_entities());
+}
