@@ -14,6 +14,7 @@ fn blueprint(id: &str, folder: &str) -> EntityBlueprint {
             draw_under_player: false,
             fire: false,
             effect: None,
+            light: None,
         },
         shape: EntityShape {
             height: 2,

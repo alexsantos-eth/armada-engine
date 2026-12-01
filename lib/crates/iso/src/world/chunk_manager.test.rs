@@ -20,6 +20,7 @@ fn catalog() -> EntityCatalog {
                 draw_under_player: false,
                 fire: false,
                 effect: None,
+                light: None,
             },
             shape: EntityShape {
                 height: 2,
@@ -512,6 +513,7 @@ mod editing {
                 draw_under_player: false,
                 fire: false,
                 effect: None,
+                light: None,
             },
             shape: crate::entities::EntityShape {
                 height: 1,
@@ -551,6 +553,7 @@ mod editing {
                 draw_under_player: false,
                 fire: false,
                 effect: None,
+                light: None,
             },
             shape: crate::entities::EntityShape {
                 height: 1,

@@ -77,6 +77,10 @@ pub struct EntityAsset {
     /// What the client animates over the sprite (`"effect": "torch"`), if anything.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub effect: Option<EntityEffect>,
+    /// How strongly the sun and the fires shade the voxels of its effect (leaves, flies, steam):
+    /// `1.0` as a sprite is shaded, more makes the light and the shade read stronger. Unset is 1.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub light: Option<f64>,
 }
 
 /// Physical footprint of an entity: one collision size per occupied cell.

@@ -87,6 +87,8 @@ const LEAF_REST: f64 = 1600.0;
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct EffectSpot {
     pub kind: EntityEffect,
+    /// How strongly the light shades its voxels (`light` in the blueprint).
+    pub light: f32,
     /// The cell centre and the ground under it, as for a fire.
     pub at: FireSpot,
 }
@@ -112,6 +114,8 @@ impl MoteKind {
 #[derive(Clone, Copy, Debug)]
 struct Mote {
     kind: MoteKind,
+    /// How strongly the light shades it, from the spot it came from.
+    light: f32,
     /// The spot it came from; it sorts in depth as that spot does, wherever it drifts.
     source: FireSpot,
     x: f64,
@@ -215,7 +219,7 @@ impl Emitters {
     ) {
         let box_height = projection.elevation_step.unwrap_or(projection.tile_height);
         let mut push =
-            |source: &FireSpot, at: VoxelAt, size: f64, colours: [Color; 3], lit: bool| {
+            |source: &FireSpot, at: VoxelAt, size: f64, colours: [Color; 3], lit: Option<f32>| {
                 let draw = voxel_draw(
                     at,
                     sort_key(source, projection),
@@ -224,11 +228,20 @@ impl Emitters {
                     projection,
                     box_height,
                 );
-                draws.push(if lit { draw.lit() } else { draw });
+                draws.push(match lit {
+                    Some(strength) => draw.lit(strength),
+                    None => draw,
+                });
             };
         for spot in spots {
             for part in parts(spot, time_ms) {
-                push(&spot.at, part.at, part.size, part.colours, part.lit);
+                push(
+                    &spot.at,
+                    part.at,
+                    part.size,
+                    part.colours,
+                    part.lit.then_some(spot.light),
+                );
             }
         }
         for mote in &self.motes {
@@ -238,7 +251,13 @@ impl Emitters {
                 y: mote.y,
                 height: mote.height,
             };
-            push(&mote.source, at, size, colours, mote.kind.lit());
+            push(
+                &mote.source,
+                at,
+                size,
+                colours,
+                mote.kind.lit().then_some(mote.light),
+            );
         }
     }
 
@@ -252,6 +271,7 @@ impl Emitters {
         let angle = self.unit() * std::f64::consts::TAU;
         let mut mote = Mote {
             kind,
+            light: spot.light,
             source: at,
             x: at.x,
             y: at.y,

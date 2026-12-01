@@ -558,7 +558,7 @@ impl SpriteAtlas {
     /// A `lit` voxel is albedo: its top colour on all three faces, shaded by the scene's light
     /// from the normal of each face (see [`scene_material::VOXEL`]); the others keep the colours
     /// they were given.
-    pub fn draw_voxel(&mut self, faces: &VoxelFaces, colours: &[Color; 3], lit: bool) {
+    pub fn draw_voxel(&mut self, faces: &VoxelFaces, colours: &[Color; 3], lit: Option<f32>) {
         let (u, v) = self.white.unwrap_or((0.0, 0.0));
         let texture = self.white.map(|_| self.textures[ATLAS_TEXTURE].clone());
         let mesh = self.begin_mesh(texture);
@@ -572,13 +572,13 @@ impl SpriteAtlas {
                 let mut at = vertex(
                     (point.0 as f32, point.1 as f32),
                     (u, v),
-                    if lit { colours[0] } else { *colour },
+                    if lit.is_some() { colours[0] } else { *colour },
                     (0.0, 0.0),
                     crate::rendering::scene_material::SPRITE,
                 );
-                if lit {
+                if let Some(strength) = lit {
                     at.normal.x = crate::rendering::scene_material::VOXEL;
-                    at.normal.y = side as f32;
+                    at.normal.y = crate::rendering::scene_material::voxel_face(side, strength);
                 }
                 mesh.vertices.push(at);
             }
@@ -915,8 +915,9 @@ pub enum DrawKind {
         /// The colour of the top, the left face and the right face, each already the voxel's own
         /// shade and the puff's opacity.
         colours: [Color; 3],
-        /// Whether the scene's light shades it from its faces' normals; if not it is drawn as is.
-        lit: bool,
+        /// How strongly the scene's light shades it from its faces' normals (1 as a sprite is);
+        /// `None` draws it as is.
+        lit: Option<f32>,
     },
     /// The baked shadow on one exposed vertical face of the ground.
     FaceShadow {
@@ -1155,16 +1156,16 @@ impl SpriteDraw {
             kind: DrawKind::Voxel {
                 faces,
                 colours,
-                lit: false,
+                lit: None,
             },
         }
     }
 
     /// This draw, if it is a voxel, shaded by the scene's light instead of drawn as is: for a
     /// thing that is lit (a leaf, a puff of steam), not one that glows (a flame, a spark).
-    pub fn lit(mut self) -> Self {
+    pub fn lit(mut self, strength: f32) -> Self {
         if let DrawKind::Voxel { lit, .. } = &mut self.kind {
-            *lit = true;
+            *lit = Some(strength);
         }
         self
     }

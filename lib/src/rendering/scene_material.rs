@@ -27,8 +27,15 @@ pub const TERRAIN: f32 = 3.0;
 
 /// `normal.x` of a vertex of a voxel drawn flat (a leaf, a drop of water, a fly): it has no map, so
 /// the shader takes its normal from the face the vertex is on, said in `normal.y` (0 the top, 1 the
-/// left face, 2 the right one), and lights it like a sprite.
+/// left face, 2 the right one) plus an eighth of the strength of its light in the fraction, and
+/// lights it like a sprite.
 pub const VOXEL: f32 = 4.0;
+
+/// The `normal.y` of a vertex of a flat voxel's face `side` (0 top, 1 left, 2 right) lit with
+/// `strength` (clamped to 0..=7): the face and an eighth of the strength.
+pub fn voxel_face(side: usize, strength: f32) -> f32 {
+    side as f32 + strength.clamp(0.0, 7.0) / 8.0
+}
 
 /// The name the shader gives the shadow atlas.
 const SHADOW_MAP: &str = "ShadowMap";
@@ -110,7 +117,7 @@ const float FIRE_HEIGHT = 0.4;
 const float FIRE_SHAPING = 3.0;
 
 // The colour of a face with normal `n` under the sun of the phase and the fires near it.
-vec3 light_by(vec3 colour, vec3 n, bool terrain) {
+vec3 light_by(vec3 colour, vec3 n, bool terrain, float gain) {
     float light = AMBIENT + Sun.w * max(dot(n, Sun.xyz), 0.0);
     if (terrain) {
         // The bumps on a top face read as many small shadows under a low sun: pull them towards
@@ -131,6 +138,8 @@ vec3 light_by(vec3 colour, vec3 n, bool terrain) {
         facing += fall * fall * lamp.z * dot(n, to);
     }
     light *= clamp(1.0 + facing * FIRE_SHAPING, 0.4, 1.8);
+    // How strongly it reads: more than 1 pushes the shade and the light further from plain colour.
+    light = max(1.0 + (light - 1.0) * gain, 0.0);
     // The light adds in linear space, the sprite's colour is encoded: 1 / 2.2 brings it back.
     return colour * pow(clamp(light, 0.0, 1.8), 0.4545);
 }
@@ -142,7 +151,7 @@ vec3 shade(vec3 colour, vec2 at, bool sheet, bool terrain) {
     if (map.a < 0.5) {
         return colour;
     }
-    return light_by(colour, normalize(map.rgb * 2.0 - 1.0), terrain);
+    return light_by(colour, normalize(map.rgb * 2.0 - 1.0), terrain, 1.0);
 }
 
 float bayer2(vec2 cell) {
@@ -169,9 +178,11 @@ void main() {
         // nowhere: the face's own.
         vec3 lit;
         if (data.x > 3.5) {
-            // A flat voxel: the normal of its face, 0 the top, 1 the left face, 2 the right one.
-            vec3 n = data.y < 0.5 ? vec3(0.0, 0.0, 1.0) : data.y < 1.5 ? vec3(0.0, -1.0, 0.0) : vec3(1.0, 0.0, 0.0);
-            lit = light_by(sprite.rgb, n, false);
+            // A flat voxel: normal.y is its face (0 the top, 1 the left face, 2 the right one) and
+            // an eighth of how strongly it is lit in the fraction.
+            float face = floor(data.y + 0.01);
+            vec3 n = face < 0.5 ? vec3(0.0, 0.0, 1.0) : face < 1.5 ? vec3(0.0, -1.0, 0.0) : vec3(1.0, 0.0, 0.0);
+            lit = light_by(sprite.rgb, n, false, (data.y - face) * 8.0);
         } else if (data.x > 0.5 && data.x < 1.5) {
             lit = sprite.rgb;
         } else {

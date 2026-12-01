@@ -673,6 +673,7 @@ impl Game {
                 if let Some(kind) = entity.effect() {
                     self.effect_spots.push(EffectSpot {
                         kind,
+                        light: entity.light() as f32,
                         at: FireSpot {
                             x,
                             y,

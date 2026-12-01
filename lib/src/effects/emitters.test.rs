@@ -6,6 +6,7 @@ use super::*;
 fn spot(kind: EntityEffect) -> EffectSpot {
     EffectSpot {
         kind,
+        light: 1.0,
         at: FireSpot {
             x: 4.5,
             y: 7.5,
@@ -214,7 +215,7 @@ fn a_motes_draw_is_lit_unless_it_glows() {
     let lit = |draw: &SpriteDraw| {
         matches!(
             draw.kind,
-            crate::assets::sprites::DrawKind::Voxel { lit: true, .. }
+            crate::assets::sprites::DrawKind::Voxel { lit: Some(_), .. }
         )
     };
     assert!(draws.iter().any(lit));

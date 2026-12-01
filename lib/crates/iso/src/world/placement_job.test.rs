@@ -40,6 +40,7 @@ fn catalog() -> EntityCatalog {
                     draw_under_player: false,
                     fire: false,
                     effect: None,
+                    light: None,
                 },
                 shape: EntityShape {
                     height: 2,
@@ -65,6 +66,7 @@ fn catalog() -> EntityCatalog {
                     draw_under_player: false,
                     fire: false,
                     effect: None,
+                    light: None,
                 },
                 shape: EntityShape {
                     height: 1,

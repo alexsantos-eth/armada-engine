@@ -38,6 +38,7 @@ fn rock(
             draw_under_player: false,
             fire: false,
             effect: None,
+            light: None,
         },
         shape: EntityShape {
             height: 1,
@@ -97,6 +98,7 @@ fn the_decor_never_covers_what_already_stands() {
             draw_under_player: false,
             fire: false,
             effect: None,
+            light: None,
         },
         shape: EntityShape {
             height: 1,

@@ -9,6 +9,7 @@ fn spot(x: f64, y: f64) -> FireSpot {
 fn effect(kind: EntityEffect, x: f64, y: f64) -> EffectSpot {
     EffectSpot {
         kind,
+        light: 1.0,
         at: spot(x, y),
     }
 }

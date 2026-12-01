@@ -3015,7 +3015,8 @@
       "id": "torch_post",
       "asset": {
         "sprite": "/assets/animated/block_torch_post.png",
-        "effect": "torch"
+        "effect": "torch",
+        "light": 4
       },
       "shape": {
         "height": 1,
@@ -3039,7 +3040,8 @@
       "id": "brazier",
       "asset": {
         "sprite": "/assets/animated/block_brazier.png",
-        "effect": "brazier"
+        "effect": "brazier",
+        "light": 4
       },
       "shape": {
         "height": 1,
@@ -3062,7 +3064,8 @@
       "id": "hanging_lantern",
       "asset": {
         "sprite": "/assets/animated/block_hanging_lantern.png",
-        "effect": "lantern"
+        "effect": "lantern",
+        "light": 4
       },
       "shape": {
         "height": 1,
@@ -3086,6 +3089,7 @@
       "asset": {
         "sprite": "/assets/animated/block_fly_swarm.png",
         "effect": "flies",
+        "light": 4,
         "drawUnderPlayer": true
       },
       "shape": {
@@ -3107,6 +3111,7 @@
       "asset": {
         "sprite": "/assets/animated/block_fly_swarm_bones.png",
         "effect": "flies",
+        "light": 4,
         "drawUnderPlayer": true
       },
       "shape": {
@@ -3128,6 +3133,7 @@
       "asset": {
         "sprite": "/assets/animated/block_fly_swarm_sand.png",
         "effect": "flies",
+        "light": 4,
         "drawUnderPlayer": true
       },
       "shape": {
@@ -3148,7 +3154,8 @@
       "id": "geyser",
       "asset": {
         "sprite": "/assets/animated/block_geyser.png",
-        "effect": "geyser"
+        "effect": "geyser",
+        "light": 4
       },
       "shape": {
         "height": 1,
@@ -3169,6 +3176,7 @@
       "asset": {
         "sprite": "/assets/animated/block_leaf_emitter.png",
         "effect": "leaves",
+        "light": 4,
         "drawUnderPlayer": true
       },
       "shape": {

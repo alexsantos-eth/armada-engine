@@ -175,3 +175,12 @@ fn the_voxel_flag_is_above_every_other_map_flag() {
     const { assert!(VOXEL > 3.5 && TERRAIN < 3.5 && TERRAIN > 2.5) };
     const { assert!(VOXEL > SHEET_NORMALS && VOXEL > UNLIT) };
 }
+
+#[test]
+fn a_voxel_face_carries_its_side_and_an_eighth_of_its_strength() {
+    assert_eq!(voxel_face(0, 0.0), 0.0);
+    assert_eq!(voxel_face(2, 4.0), 2.5);
+    // the fraction never reaches the next face, whatever the strength
+    assert!(voxel_face(1, 100.0) < 2.0);
+    assert_eq!(voxel_face(1, -3.0), 1.0);
+}
