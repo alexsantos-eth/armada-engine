@@ -630,7 +630,11 @@ impl Game {
                 let y = f64::from(entity.y()) + 0.5;
                 let elevation = f64::from(entity.elevation());
                 let mut ground = project_block(GridPoint { x, y }, elevation, projection);
-                if let Some(shake) = self.impacts.shake_of(entity.id()) {
+                if let Some(shake) = self
+                    .impacts
+                    .shake_of(entity.id())
+                    .filter(|_| crate::harvest::kick::ENTITY_SHAKE_ON)
+                {
                     ground.screen_x += shake * projection.tile_width;
                 }
                 let entity_texture = self
@@ -792,7 +796,11 @@ impl Game {
                     };
                     self.draws.push(draw.see_through(opacity));
                 }
-                if let Some(flash) = self.impacts.flash_of(entity.id()) {
+                if let Some(flash) = self
+                    .impacts
+                    .flash_of(entity.id())
+                    .filter(|_| crate::harvest::kick::HIT_FLASH_ON)
+                {
                     for draw in &mut self.draws[first_draw..] {
                         draw.flash = flash;
                     }

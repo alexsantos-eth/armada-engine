@@ -506,7 +506,11 @@ impl Game {
             self.camera_focus
                 .advance(&rp, self.player.motion, frame_ms, CAMERA_LEVEL_SMOOTH_MS);
         let mut projection = frame_projection(self.camera, level, width, height, self.tile_metrics);
-        let jolt = self.kick.offset();
+        let jolt = if crate::harvest::kick::CAMERA_JOLT_ON {
+            self.kick.offset()
+        } else {
+            (0.0, 0.0)
+        };
         projection.origin_x += jolt.0 * projection.tile_width;
         projection.origin_y += jolt.1 * projection.tile_width;
         let feet = GridPoint {

@@ -1,6 +1,13 @@
 //! What a blow does to the screen and the clock: the camera jolts for a moment and the world holds
 //! still for a couple of frames, so a hit reads as heavy.
 
+/// Whether a blow jolts the camera. Off for now.
+pub(crate) const CAMERA_JOLT_ON: bool = false;
+/// Whether a struck entity shakes sideways. Off for now.
+pub(crate) const ENTITY_SHAKE_ON: bool = false;
+/// Whether a struck entity flashes white. Off for now.
+pub(crate) const HIT_FLASH_ON: bool = false;
+
 /// Real milliseconds the world holds still on a blow.
 pub(crate) const HITSTOP_STRIKE_MS: f64 = 45.0;
 /// Real milliseconds the world holds still on the blow that fells.
