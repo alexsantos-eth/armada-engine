@@ -33,6 +33,7 @@ Una zona de poblado multiplica el peso de cada blueprint en sus columnas (un `0`
 - `emptyWeight`: cuánto pesa dejar la casilla vacía; fija la densidad general.
 - `families`: grupos de blueprints que comparten techo (por ejemplo `mead_hall` junta `mead_hall_x` y `mead_hall_y`). Una familia no puede repetir el id de un blueprint.
 - `maxPerChunk`: techo por chunk, por blueprint o por familia; finito y mayor que cero.
+- `clusters` (opcional): reglas de agrupación por nombre. Cada una lista `members` (blueprints que crecen en los mismos grupos), `scale` (celdas por ciclo del ruido: el tamaño del grupo), `threshold` (valor de ruido a partir del cual la celda está dentro de un grupo, en `[0, 1]`), `inside` y `outside` (multiplicadores del peso dentro de un grupo y entre grupos). Los miembros comparten un campo de ruido, así que arbustos y hierba salen en grupos pequeños mezclados en vez de repartidos por igual.
 
 `parse_wfc` valida el contenido contra el catálogo de entidades y los biomas con las mismas puertas que `biomes.json`: pesos finitos y positivos, blueprints citados existentes, claves conocidas y un peso para cada blueprint no reclamado, de modo que nada quede fuera del mundo en silencio. La superficie y la elevación viven en el catálogo de entidades y no se duplican aquí.
 

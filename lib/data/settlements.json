@@ -59,7 +59,18 @@
       "ritual_candles": 1.0,
       "deadwood": 3.0,
       "debris": 3.0,
-      "ground_grove": 4.0
+      "ground_grove": 4.0,
+      "bush_2": 3.0,
+      "bush_3": 3.0,
+      "bush_4": 3.0,
+      "bush_7": 3.0,
+      "rock_small_4": 3.0,
+      "rock_small_5": 3.0,
+      "rock_medium_3": 3.0,
+      "rock_medium_4": 3.0,
+      "rock_sand": 3.0,
+      "rock_sand_2": 3.0,
+      "rock_sand_3": 3.0
     },
     "greens": 0.0
   },
@@ -94,7 +105,11 @@
         "totem_stub": 2.0,
         "hanging_lantern": 2.0,
         "buried_chest": 0.5,
-        "village_menhir": 1.0
+        "village_menhir": 1.0,
+        "bush_2": 2.0,
+        "bush_3": 2.0,
+        "bush_4": 2.0,
+        "bush_7": 2.0
       },
       "lots": {
         "mead_hall": 12.0,
@@ -124,7 +139,16 @@
         "cart": 0.8,
         "tall_grass": 1.0,
         "mushrooms": 0.5,
-        "old_well": 0.5
+        "old_well": 0.5,
+        "bush_2": 2.0,
+        "bush_3": 2.0,
+        "bush_4": 2.0,
+        "bush_7": 2.0,
+        "tall_grass_3": 1.0,
+        "tall_grass_4": 1.0,
+        "tall_grass_5": 1.0,
+        "rock_small_4": 1.0,
+        "rock_small_5": 1.0
       },
       "lots": {
         "hut_moss": 10.0,
@@ -150,7 +174,14 @@
         "rock_small": 1.0,
         "torch_post": 1.0,
         "hanging_lantern": 1.0,
-        "tall_grass": 1.0
+        "tall_grass": 1.0,
+        "bush_2": 2.0,
+        "bush_3": 2.0,
+        "bush_4": 2.0,
+        "bush_7": 2.0,
+        "tall_grass_3": 1.0,
+        "tall_grass_4": 1.0,
+        "tall_grass_5": 1.0
       },
       "lots": {
         "hut_moss": 1.0,
@@ -179,7 +210,11 @@
         "brazier": 1.5,
         "buried_chest": 1.0,
         "cart": 1.0,
-        "old_well": 1.0
+        "old_well": 1.0,
+        "bush_2": 3.0,
+        "bush_3": 3.0,
+        "bush_4": 3.0,
+        "bush_7": 3.0
       },
       "lots": {
         "market_stall": 1.0
@@ -200,7 +235,11 @@
         "torch_post": 1.5,
         "hanging_lantern": 1.0,
         "cart": 2.0,
-        "buried_chest": 1.0
+        "buried_chest": 1.0,
+        "bush_2": 1.0,
+        "bush_3": 1.0,
+        "bush_4": 1.0,
+        "bush_7": 1.0
       },
       "lots": {
         "smithy": 1.0,
@@ -230,7 +269,14 @@
         "village_menhir": 1.5,
         "totem_stub": 1.5,
         "buried_chest": 0.5,
-        "torch_post": 0.5
+        "torch_post": 0.5,
+        "bush_2": 4.0,
+        "bush_3": 4.0,
+        "bush_4": 4.0,
+        "bush_7": 4.0,
+        "tall_grass_3": 3.0,
+        "tall_grass_4": 3.0,
+        "tall_grass_5": 3.0
       },
       "lots": {
         "grove": 10.0,
@@ -282,7 +328,14 @@
         "tall_grass": 2.0,
         "mushrooms": 1.0,
         "cart": 1.0,
-        "totem_stub": 1.0
+        "totem_stub": 1.0,
+        "bush_2": 3.0,
+        "bush_3": 3.0,
+        "bush_4": 3.0,
+        "bush_7": 3.0,
+        "tall_grass_3": 2.0,
+        "tall_grass_4": 2.0,
+        "tall_grass_5": 2.0
       },
       "greens": 0.9
     },
@@ -311,7 +364,16 @@
         "mushrooms": 6.0,
         "village_cairn": 6.0,
         "buried_chest": 2.0,
-        "brazier": 3.0
+        "brazier": 3.0,
+        "bush_2": 30.0,
+        "bush_3": 30.0,
+        "bush_4": 30.0,
+        "bush_7": 30.0,
+        "tall_grass_3": 10.0,
+        "tall_grass_4": 10.0,
+        "tall_grass_5": 10.0,
+        "rock_small_4": 20.0,
+        "rock_small_5": 20.0
       },
       "greens": 0.0
     }

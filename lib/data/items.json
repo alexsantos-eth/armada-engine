@@ -300,6 +300,10 @@
         "rock_small",
         "rock_small_2",
         "rock_small_3",
+        "rock_small_4",
+        "rock_small_5",
+        "rock_sand",
+        "rock_sand_2",
         "beach_rocks",
         "rubble"
       ],
@@ -316,7 +320,10 @@
     {
       "blueprints": [
         "rock_medium",
-        "rock_medium_2"
+        "rock_medium_2",
+        "rock_medium_3",
+        "rock_medium_4",
+        "rock_sand_3"
       ],
       "tool": "pickaxe",
       "tier": 1,
@@ -368,6 +375,9 @@
       "blueprints": [
         "tall_grass",
         "tall_grass_2",
+        "tall_grass_3",
+        "tall_grass_4",
+        "tall_grass_5",
         "dry_grass",
         "dry_grass_2",
         "dry_thistle"
@@ -382,7 +392,11 @@
     },
     {
       "blueprints": [
-        "bush"
+        "bush",
+        "bush_2",
+        "bush_3",
+        "bush_4",
+        "bush_7"
       ],
       "ticks": 15,
       "yields": [

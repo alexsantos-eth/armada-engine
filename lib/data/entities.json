@@ -902,6 +902,82 @@
       }
     },
     {
+      "id": "bush_2",
+      "asset": {
+        "sprite": "/assets/bush/block_2.png"
+      },
+      "shape": {
+        "height": 1,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0.5
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ]
+      }
+    },
+    {
+      "id": "bush_3",
+      "asset": {
+        "sprite": "/assets/bush/block_3.png"
+      },
+      "shape": {
+        "height": 1,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0.5
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ]
+      }
+    },
+    {
+      "id": "bush_4",
+      "asset": {
+        "sprite": "/assets/bush/block_4.png"
+      },
+      "shape": {
+        "height": 1,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0.5
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ]
+      }
+    },
+    {
+      "id": "bush_7",
+      "asset": {
+        "sprite": "/assets/bush/block_7.png"
+      },
+      "shape": {
+        "height": 1,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          1
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ]
+      }
+    },
+    {
       "id": "palm_tall",
       "asset": {
         "sprite": "/assets/beach/block_palm_tall.png", "sway": {"cut": 0.8, "amplitude": 3.0, "period": 5200}
@@ -1858,6 +1934,172 @@
       }
     },
     {
+      "id": "rock_small_4",
+      "asset": {
+        "drawUnderPlayer": true,
+        "sprite": "/assets/rock/block_6.png"
+      },
+      "shape": {
+        "height": 1,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ],
+        "additionalSurfaces": [
+          "ground",
+          "sand",
+          "path"
+        ]
+      }
+    },
+    {
+      "id": "rock_small_5",
+      "asset": {
+        "drawUnderPlayer": true,
+        "sprite": "/assets/rock/block_7.png"
+      },
+      "shape": {
+        "height": 1,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ],
+        "additionalSurfaces": [
+          "ground",
+          "sand",
+          "path"
+        ]
+      }
+    },
+    {
+      "id": "rock_medium_3",
+      "asset": {
+        "sprite": "/assets/rock/block_8.png"
+      },
+      "shape": {
+        "height": 1,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0.2
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ],
+        "additionalSurfaces": [
+          "ground",
+          "sand",
+          "path"
+        ]
+      }
+    },
+    {
+      "id": "rock_medium_4",
+      "asset": {
+        "sprite": "/assets/rock/block_9.png"
+      },
+      "shape": {
+        "height": 1,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0.2
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ],
+        "additionalSurfaces": [
+          "ground",
+          "sand",
+          "path"
+        ]
+      }
+    },
+    {
+      "id": "rock_sand",
+      "asset": {
+        "drawUnderPlayer": true,
+        "sprite": "/assets/rock/block_sand.png"
+      },
+      "shape": {
+        "height": 1,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "sand"
+        ],
+        "additionalSurfaces": [
+          "path"
+        ]
+      }
+    },
+    {
+      "id": "rock_sand_2",
+      "asset": {
+        "drawUnderPlayer": true,
+        "sprite": "/assets/rock/block_sand_2.png"
+      },
+      "shape": {
+        "height": 1,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "sand"
+        ],
+        "additionalSurfaces": [
+          "path"
+        ]
+      }
+    },
+    {
+      "id": "rock_sand_3",
+      "asset": {
+        "sprite": "/assets/rock/block_sand_3.png"
+      },
+      "shape": {
+        "height": 1,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0.3
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "sand"
+        ],
+        "additionalSurfaces": [
+          "path"
+        ]
+      }
+    },
+    {
       "id": "campfire",
       "asset": {
         "fire": true,
@@ -2011,6 +2253,66 @@
         "axis": "x",
         "collision": [
           0.0
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ]
+      }
+    },
+    {
+      "id": "tall_grass_3",
+      "asset": {
+        "drawUnderPlayer": true,
+        "sprite": "/assets/field/block_tall_grass_3.png"
+      },
+      "shape": {
+        "height": 1,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ]
+      }
+    },
+    {
+      "id": "tall_grass_4",
+      "asset": {
+        "drawUnderPlayer": true,
+        "sprite": "/assets/field/block_tall_grass_4.png"
+      },
+      "shape": {
+        "height": 1,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ]
+      }
+    },
+    {
+      "id": "tall_grass_5",
+      "asset": {
+        "drawUnderPlayer": true,
+        "sprite": "/assets/field/block_tall_grass_5.png"
+      },
+      "shape": {
+        "height": 1,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0
         ]
       },
       "placement": {
