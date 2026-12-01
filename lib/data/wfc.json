@@ -6,8 +6,6 @@
     "bush_2": 4.0,
     "bush_3": 3.5,
     "bush_4": 3.0,
-    "bush_5": 2.5,
-    "bush_6": 2.5,
     "bush_7": 2.0,
     "hut_moss": 7.0,
     "hut_thatch": 7.0,
@@ -295,7 +293,7 @@
   },
   "clusters": {
     "shrubs": {
-      "members": ["bush", "bush_2", "bush_3", "bush_4", "bush_5", "bush_6", "bush_7", "dead_bush"],
+      "members": ["bush", "bush_2", "bush_3", "bush_4", "bush_7", "dead_bush"],
       "scale": 5.0,
       "threshold": 0.58,
       "inside": 5.0,

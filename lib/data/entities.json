@@ -959,44 +959,6 @@
       }
     },
     {
-      "id": "bush_5",
-      "asset": {
-        "sprite": "/assets/bush/block_5.png"
-      },
-      "shape": {
-        "height": 1,
-        "length": 1,
-        "axis": "x",
-        "collision": [
-          0.9
-        ]
-      },
-      "placement": {
-        "surfaces": [
-          "grass"
-        ]
-      }
-    },
-    {
-      "id": "bush_6",
-      "asset": {
-        "sprite": "/assets/bush/block_6.png"
-      },
-      "shape": {
-        "height": 1,
-        "length": 1,
-        "axis": "x",
-        "collision": [
-          0.9
-        ]
-      },
-      "placement": {
-        "surfaces": [
-          "grass"
-        ]
-      }
-    },
-    {
       "id": "bush_7",
       "asset": {
         "sprite": "/assets/bush/block_7.png"

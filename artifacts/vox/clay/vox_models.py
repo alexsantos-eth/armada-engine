@@ -864,21 +864,6 @@ def bush_small_3():
             + put("wildflower", -40, 12, 0, "white"))
 
 
-def bush_medium():
-    """bush_5: a medium blossom bush, a pink dome of blocks over a ring of leaves."""
-    c = -4
-    return (layer(RING, c, c, 0, "green") + layer(PLUS, c, c, 28, "blossom")
-            + put("leaf_block_small", c, c, 54, "blossom") + put("fallen_leaf", c + 44, c + 30, 0, "rust"))
-
-
-def bush_medium_2():
-    """bush_6: a medium autumn bush, gold blocks over a rust-coloured ring with fallen leaves."""
-    c = -4
-    return (layer(RING, c, c, 0, "autumn") + layer(PLUS, c, c, 28, "autumn")
-            + put("leaf_tuft", c, c, 56, "autumn")
-            + put("fallen_leaf", c + 46, c - 20, 0, "ochre") + put("fallen_leaf", c - 40, c + 40, 0, "rust"))
-
-
 def bush_medium_3():
     """bush_7: a wide medium dark bush, two layers of blocks with red berries on its front."""
     c = -4
@@ -957,8 +942,6 @@ MODELS = {
     "bush_2": (bush_small, (1, 1, 1), "bush/block_2.png"),
     "bush_3": (bush_small_2, (1, 1, 1), "bush/block_3.png"),
     "bush_4": (bush_small_3, (1, 1, 1), "bush/block_4.png"),
-    "bush_5": (bush_medium, (1, 1, 1), "bush/block_5.png"),
-    "bush_6": (bush_medium_2, (1, 1, 1), "bush/block_6.png"),
     "bush_7": (bush_medium_3, (1, 1, 1), "bush/block_7.png"),
     "rock_small": (rock_small, (1, 1, 1), "rock/block.png"),
     "rock_small_2": (rock_small_2, (1, 1, 1), "rock/block_2.png"),
