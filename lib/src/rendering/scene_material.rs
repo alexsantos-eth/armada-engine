@@ -214,7 +214,7 @@ vec3 water_colour(vec2 p, float shore) {
             float reach = 0.35 + 1.1 * w.z;
             float fall = 1.0 - smoothstep(0.0, reach, r);
             q += away / max(r, 0.01) * fall * fall * w.z * 0.30 * sin(r * 11.0 - t * 5.0);
-            stir = max(stir, w.z * (0.40 + 0.50 * w.z) - r + 0.10 * (vnoise(p * 6.0 + t * 0.4) - 0.5));
+            stir = max(stir, 0.09 + 0.17 * w.z - r + 0.10 * (vnoise(p * 6.0 + t * 0.4) - 0.5));
         }
     }
     // A slower, wider bend on top rounds the straight borders into curves.
@@ -233,7 +233,7 @@ vec3 water_colour(vec2 p, float shore) {
     // Foam: a band along the shore whose edge swells and recedes, broken into bubbles and lace.
     float swell = vnoise(p * 2.1 + vec2(t * 0.07, -t * 0.05)) - 0.5;
     float reach = 0.50 + 0.08 * sin(t * 0.9 + swell * 7.0) + 0.35 * swell;
-    float band = max(reach - shore, min(stir, 0.30)) / 0.4;
+    float band = max(reach - shore, min(stir, 0.16)) / 0.4;
     // Warped by noise and sized by cell, so the bubbles are lumpy and uneven, never round.
     vec2 lump = vec2(vnoise(q * 4.7 + 3.0), vnoise(q * 4.7 + 17.0)) - 0.5;
     vec3 bubbles = cells(q * 3.2 + vec2(3.1, 9.4) + 0.55 * lump, t * 0.35);
