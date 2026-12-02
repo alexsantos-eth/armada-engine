@@ -55,6 +55,7 @@ la terminal cada captura que escribe y una línea de resumen al acabar.
 | `player` | La celda en la que aparece el jugador, con la cámara ya encuadrada. |
 | `carry` | Items con que empieza el jugador, `[{ "item": "wood", "amount": 14 }]`; para encuadrar una tienda con algo que vender. |
 | `wallet` | Las monedas con que empieza el jugador. |
+| `downloading` | Mantiene la pantalla de descarga sobre el mundo desenfocado, con ese avance (0 a 1). |
 | `touch` | `true` enciende los controles táctiles, como en un móvil (el stick flotante en vez del botón de acción). |
 | `maker` | Abre los menús del editor `/maker` sobre la corrida, en el estado que diga: `menu` (`closed`, `tools`, `picker`, `settings`), `tool` (`raise`, `lower`, `surface`, `tint`, `top`, `place`, `erase`), `blueprint`, `search`, `category`, `page`, `typing` (con `touch`, saca el teclado en pantalla) y `overlay`. Sin `tool`, el editor queda sin herramienta, como al abrirlo. |
 | `edits` | Lo que se construye antes del primer paso (ver abajo). |

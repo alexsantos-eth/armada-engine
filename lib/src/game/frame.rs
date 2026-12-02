@@ -321,6 +321,11 @@ impl Game {
                 self.deferred = None;
             }
         }
+        let download = self
+            .deferred
+            .as_ref()
+            .map(crate::assets::deferred::DeferredSheets::share);
+        self.veil.advance(self.held_share.or(download), frame_ms);
         let typing = self.maker.as_ref().is_some_and(|session| session.typing());
         if is_key_pressed(KeyCode::T) && !typing {
             self.show_terrain = !self.show_terrain;
@@ -383,8 +388,8 @@ impl Game {
             input = NormalizedInput::default();
         }
         self.update_shop(&mut input);
-        if self.clay_hud.inventory_open {
-            // An open inventory is an overlay: nothing moves or acts under it.
+        if self.clay_hud.inventory_open || self.veil.active() {
+            // An open inventory or the download screen is an overlay: nothing moves or acts under it.
             input = NormalizedInput::default();
         }
         self.player.walk = input.walk;
