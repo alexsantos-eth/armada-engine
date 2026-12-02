@@ -13,6 +13,8 @@ const WAKE_FULL_SPEED: f32 = 3.5;
 const WAKE_STILL: f32 = 0.35;
 /// How fast the swimmer's own point fades once it leaves the water, per millisecond.
 const WAKE_FADE: f32 = 1.0 / 400.0;
+/// Columns behind the swimmer's feet the wake starts, so it leaves from behind its legs.
+const WAKE_BEHIND: f32 = 0.3;
 
 /// One point the wake has left behind.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -28,6 +30,7 @@ struct Trail {
 #[derive(Clone, Debug, Default)]
 pub struct Wake {
     head: Option<(f32, f32)>,
+    heading: (f32, f32),
     head_power: f32,
     last: Option<(f32, f32)>,
     trail: VecDeque<Trail>,
@@ -58,7 +61,24 @@ impl Wake {
         let target = WAKE_STILL + (1.0 - WAKE_STILL) * swimming;
         // The point eases towards what the swimmer is doing, so a stroke does not flicker it.
         self.head_power += (target - self.head_power) * 0.2;
+        if let Some((hx, hy)) = self.head {
+            let (dx, dy) = (x - hx, y - hy);
+            let length = dx.hypot(dy);
+            if length > 1e-4 {
+                // The heading eases, so a turn bends the wake instead of kinking it.
+                let (nx, ny) = (
+                    self.heading.0 * 0.9 + dx / length * 0.1,
+                    self.heading.1 * 0.9 + dy / length * 0.1,
+                );
+                let norm = nx.hypot(ny).max(1e-4);
+                self.heading = (nx / norm, ny / norm);
+            }
+        }
         self.head = Some((x, y));
+        let (x, y) = (
+            x - self.heading.0 * WAKE_BEHIND,
+            y - self.heading.1 * WAKE_BEHIND,
+        );
         let from = *self.last.get_or_insert((x, y));
         if (x - from.0).hypot(y - from.1) >= WAKE_SPACING {
             self.last = Some((x, y));
@@ -79,6 +99,10 @@ impl Wake {
     pub fn points(&self) -> [[f32; 4]; WAKE_POINTS] {
         let mut out = [[0.0; 4]; WAKE_POINTS];
         if let Some((x, y)) = self.head {
+            let (x, y) = (
+                x - self.heading.0 * WAKE_BEHIND,
+                y - self.heading.1 * WAKE_BEHIND,
+            );
             out[0] = [x, y, self.head_power, 0.0];
         }
         for (slot, point) in out[1..].iter_mut().zip(self.trail.iter().rev()) {

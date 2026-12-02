@@ -208,7 +208,7 @@ vec3 water_colour(vec2 p, float shore) {
     float stir = -1.0;
     // The wake is read as a line through its points, so the swell and the foam run on unbroken. The
     // line is itself bent by the swell, and as it dies it spreads wide while it fades.
-    vec2 pw = p + 0.16 * vec2(sin(p.y * 4.3 + t * 1.3), cos(p.x * 3.7 - t * 1.1)) + 0.07 * vec2(sin(p.y * 9.0 - t * 2.0), cos(p.x * 8.0 + t * 1.7));
+    vec2 pw = p + 0.11 * vec2(sin(p.y * 3.1 + t * 0.7), cos(p.x * 2.7 - t * 0.6));
     float lace_fade = 0.0;
     for (int i = 0; i < 5; i++) {
         vec4 a = Wake[i];
@@ -227,7 +227,7 @@ vec3 water_colour(vec2 p, float shore) {
             float fall = 1.0 - smoothstep(0.0, reach, r);
             q += away / max(r, 0.01) * fall * fall * strength * 0.30 * sin(r * 11.0 - t * 5.0);
             float width = 0.04 + 0.07 * strength + 0.34 * age;
-            float edge = width - r + 0.10 * (vnoise(p * 6.0 + t * 0.4) - 0.5);
+            float edge = width - r + 0.08 * (vnoise(pw * 5.0 + t * 0.05) - 0.5);
             if (edge > stir) {
                 stir = edge;
                 lace_fade = strength;
@@ -260,7 +260,7 @@ vec3 water_colour(vec2 p, float shore) {
     float foam = smoothstep(0.0, 0.25, band) * mix(hole, 1.0, dense);
     float lace = (1.0 - smoothstep(0.03 + 0.04 * fine.z, 0.07 + 0.06 * fine.z, fine.x + 0.05 * (vnoise(q * 11.0) - 0.5))) * smoothstep(-0.45, -0.05, band) * step(band, 0.0);
     foam = max(foam, lace * 0.9);
-    float trail = smoothstep(0.0, 0.07, stir) * mix(hole, 1.0, 0.25);
+    float trail = smoothstep(0.0, 0.07, stir) * mix(smoothstep(0.35, 0.6, vnoise(pw * 7.0 + t * 0.04)), 1.0, 0.45);
     foam = max(foam, trail * min(lace_fade * 2.5, 0.85));
     vec3 white = vec3(0.97, 0.99, 1.0);
     return mix(colour, white, clamp(foam, 0.0, 1.0) * mix(0.62, 0.97, dense));
