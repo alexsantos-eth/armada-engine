@@ -137,34 +137,51 @@ pub fn sway_band(layout: SpriteLayout, cut: f64, shear: f64, top: bool) -> Optio
     Some(band)
 }
 
-/// The piece of the quad `corners` (top-left, top-right, bottom-right, bottom-left, as a leant or
-/// turned body is drawn) above (`top`) or below the line `cut` of the way down it; `None` when the
-/// cut splits off nothing.
-pub fn quad_band(corners: [(f64, f64); 4], cut: f64, top: bool) -> Option<SpriteBand> {
-    if !cut.is_finite() || cut <= 0.0 || cut >= 1.0 {
-        return None;
-    }
-    let lerp = |a: (f64, f64), b: (f64, f64)| (a.0 + (b.0 - a.0) * cut, a.1 + (b.1 - a.1) * cut);
-    let (left, right) = (lerp(corners[0], corners[3]), lerp(corners[1], corners[2]));
-    let (points, uvs) = if top {
+/// The quad `corners` (top-left, top-right, bottom-right, bottom-left, as a leant or turned body is drawn) cut along a wavy line into thin vertical strips, the
+/// pieces above (`top`) or below it. The line sits `cut` of the way down, rising and falling by up to
+/// `amplitude` (a fraction of the height) as a wave of `waves` crests across, shifted by `phase`.
+pub fn wavy_bands(
+    corners: [(f64, f64); 4],
+    cut: f64,
+    wave: (f64, f64, f64),
+    strips: usize,
+    top: bool,
+) -> Vec<SpriteBand> {
+    let (amplitude, waves, phase) = wave;
+    let at = |u: f64, v: f64| {
+        let upper = (
+            corners[0].0 + (corners[1].0 - corners[0].0) * u,
+            corners[0].1 + (corners[1].1 - corners[0].1) * u,
+        );
+        let lower = (
+            corners[3].0 + (corners[2].0 - corners[3].0) * u,
+            corners[3].1 + (corners[2].1 - corners[3].1) * u,
+        );
         (
-            [corners[0], corners[1], right, left],
-            [(0.0, 0.0), (1.0, 0.0), (1.0, cut), (0.0, cut)],
-        )
-    } else {
-        (
-            [left, right, corners[2], corners[3]],
-            [(0.0, cut), (1.0, cut), (1.0, 1.0), (0.0, 1.0)],
+            upper.0 + (lower.0 - upper.0) * v,
+            upper.1 + (lower.1 - upper.1) * v,
         )
     };
-    let mut band = SpriteBand {
-        corners: [(0.0, 0.0); 8],
-        uvs: [(0.0, 0.0); 8],
-        len: 4,
+    let line = |u: f64| {
+        (cut + amplitude * (u * waves * std::f64::consts::TAU + phase).sin()).clamp(0.02, 0.98)
     };
-    band.corners[..4].copy_from_slice(&points);
-    band.uvs[..4].copy_from_slice(&uvs);
-    Some(band)
+    (0..strips)
+        .map(|i| {
+            let (u0, u1) = (i as f64 / strips as f64, (i + 1) as f64 / strips as f64);
+            let (c0, c1) = (line(u0), line(u1));
+            let (v0, v1) = if top { (0.0, 0.0) } else { (c0, c1) };
+            let (w0, w1) = if top { (c0, c1) } else { (1.0, 1.0) };
+            let points = [at(u0, v0), at(u1, v1), at(u1, w1), at(u0, w0)];
+            let mut band = SpriteBand {
+                corners: [(0.0, 0.0); 8],
+                uvs: [(0.0, 0.0); 8],
+                len: 4,
+            };
+            band.corners[..4].copy_from_slice(&points);
+            band.uvs[..4].copy_from_slice(&[(u0, v0), (u1, v1), (u1, w1), (u0, w0)]);
+            band
+        })
+        .collect()
 }
 
 /// The part of `band`, a piece of `layout`, above (`top`) or below the horizontal line at `cut`

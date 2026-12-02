@@ -745,9 +745,9 @@ fn a_swimmer_is_drawn_over_the_water_in_front_of_it_unless_that_water_is_higher(
     assert_eq!(draws[3].key.depth, 8.0);
 }
 
-/// Under the water line a swimmer is drawn dark, above it as it is.
+/// Under the water line a swimmer is drawn dark, above it as it is, the line itself rippling.
 #[test]
-fn a_swimmer_is_drawn_in_two_halves_the_lower_one_darkened() {
+fn a_swimmer_is_drawn_in_two_parts_the_lower_one_darkened() {
     let key = DrawKey {
         depth: 1.0,
         layer: PLAYER_FRONT_LAYER,
@@ -766,12 +766,28 @@ fn a_swimmer_is_drawn_in_two_halves_the_lower_one_darkened() {
         height: 10,
     };
 
-    let [above, below] = submerged_halves(key, 0, frame, layout, body).expect("two halves");
+    let still = submerged_halves(key, 0, frame, layout, body, 0.0);
+    let later = submerged_halves(key, 0, frame, layout, body, 400.0);
 
-    let tint = |draw: &SpriteDraw| match &draw.kind {
-        DrawKind::Sprite { tint, band, .. } => (*tint, band.is_some()),
-        _ => panic!("a sprite"),
+    let tints: Vec<Color> = still
+        .iter()
+        .map(|draw| match &draw.kind {
+            DrawKind::Sprite { tint, .. } => *tint,
+            _ => panic!("a sprite"),
+        })
+        .collect();
+    assert_eq!(tints.len(), 2 * SUBMERGED_STRIPS);
+    assert!(tints[..SUBMERGED_STRIPS].iter().all(|t| *t == WHITE));
+    assert!(
+        tints[SUBMERGED_STRIPS..]
+            .iter()
+            .all(|t| *t == SUBMERGED_TINT)
+    );
+    let line = |draws: &[SpriteDraw]| match &draws[SUBMERGED_STRIPS].kind {
+        DrawKind::Sprite {
+            band: Some(band), ..
+        } => band.corners()[0].1,
+        _ => panic!("a band"),
     };
-    assert_eq!(tint(&above), (WHITE, true));
-    assert_eq!(tint(&below), (SUBMERGED_TINT, true));
+    assert_ne!(line(&still), line(&later));
 }

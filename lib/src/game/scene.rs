@@ -1,7 +1,7 @@
 //! Scene assembly: from the world and the player to the queue of sprites to draw.
 
 use iso::assets::{
-    InkBox, SpriteFrame, SpriteLayout, footprint_band, ink_layout, quad_band, sway_cut,
+    InkBox, SpriteFrame, SpriteLayout, footprint_band, ink_layout, sway_cut, wavy_bands,
 };
 use iso::camera::Camera;
 use iso::entities::EntityLengthAxis;
@@ -139,26 +139,44 @@ pub(crate) fn keep_swimmer_over_water(draws: &mut [SpriteDraw], key: DrawKey, le
 
 /// Where the water line cuts a swimmer's drawing, as a fraction of its height from the top.
 const SUBMERGED_CUT: f64 = 0.5;
+/// How far the water line rises and falls (a fraction of the height), its crests across the body,
+/// and how fast it travels (radians per millisecond).
+const SUBMERGED_WAVE: (f64, f64) = (0.05, 1.5);
+const SUBMERGED_SPEED: f64 = 0.004;
+/// Thin vertical strips the wavy line is cut into.
+const SUBMERGED_STRIPS: usize = 12;
 /// What the part of a swimmer under the water is multiplied by: a deep, dark blue.
 const SUBMERGED_TINT: Color = Color::new(0.16, 0.27, 0.47, 1.0);
 
-/// A swimmer's drawing in two pieces: the half above the water as it is, the half below it
-/// darkened as if the water covered it.
+/// A swimmer's drawing in two parts: the half above the water as it is, the half below it darkened
+/// as if the water covered it, the line between them rippling with `time_ms`.
 pub(crate) fn submerged_halves(
     key: DrawKey,
     texture: usize,
     frame: SpriteFrame,
     layout: SpriteLayout,
     body: [(f64, f64); 4],
-) -> Option<[SpriteDraw; 2]> {
-    let above = quad_band(body, SUBMERGED_CUT, true)?;
-    let below = quad_band(body, SUBMERGED_CUT, false)?;
-    let half = |band| {
-        let mut draw = SpriteDraw::band(key, texture, frame, layout, Some(band));
-        draw.focus = Focus::Player;
-        draw
+    time_ms: f64,
+) -> Vec<SpriteDraw> {
+    let wave = (
+        SUBMERGED_WAVE.0,
+        SUBMERGED_WAVE.1,
+        time_ms * SUBMERGED_SPEED,
+    );
+    let piece = |top: bool| {
+        wavy_bands(body, SUBMERGED_CUT, wave, SUBMERGED_STRIPS, top)
+            .into_iter()
+            .map(move |band| {
+                let mut draw = SpriteDraw::band(key, texture, frame, layout, Some(band));
+                draw.focus = Focus::Player;
+                if top {
+                    draw
+                } else {
+                    draw.tinted_by(SUBMERGED_TINT)
+                }
+            })
     };
-    Some([half(above), half(below).tinted_by(SUBMERGED_TINT)])
+    piece(true).chain(piece(false)).collect()
 }
 
 /// Lifts the player's key just past every piece of ground decor (`drawUnderPlayer`, the small
@@ -1094,11 +1112,17 @@ impl Game {
                     _ => SpriteDraw::leaning(key, texture, frame, quad, shade.clone()),
                 };
                 sprite.focus = Focus::Player;
-                match submerged_halves(key, texture, frame, layout, quad)
-                    .filter(|_| self.player.swim.is_some())
-                {
-                    Some(halves) => self.draws.extend(halves),
-                    None => self.draws.push(sprite),
+                if self.player.swim.is_some() {
+                    self.draws.extend(submerged_halves(
+                        key,
+                        texture,
+                        frame,
+                        layout,
+                        quad,
+                        self.wind_ms,
+                    ));
+                } else {
+                    self.draws.push(sprite);
                 }
                 // The jetpack on its back, from its own sheet: one column, laid out from its own
                 // ink so it lands right whatever sheet the body is drawn from, and drawn just
