@@ -619,42 +619,30 @@ impl SpriteAtlas {
         self.submit();
     }
 
-    /// Draws the top of a cell of water: the quad `corners`, grown a little so that neighbours
-    /// overlap and no seam shows between them, each corner carrying its world position (read by the
-    /// shader as `uv`) and its distance from the shore (in `normal.y`).
+    /// Draws the top of a cell of water: the quad `corners`, each corner carrying its world
+    /// position (read by the shader as `uv`) and its distance from the shore (in `normal.y`).
+    /// Neighbouring cells compute the corners they share the same way, so the rasteriser leaves no
+    /// seam between them.
     pub fn draw_water(
         &mut self,
         corners: &[(f64, f64); 4],
         world: &[(f32, f32); 4],
         shore: &[f32; 4],
     ) {
-        const GROW: f32 = 1.03;
         let texture = self.textures[ATLAS_TEXTURE].clone();
-        let mean = |values: [f32; 4]| values.iter().sum::<f32>() / 4.0;
-        let centre = (
-            mean(corners.map(|c| c.0 as f32)),
-            mean(corners.map(|c| c.1 as f32)),
-        );
-        let middle = (mean(world.map(|c| c.0)), mean(world.map(|c| c.1)));
-        let mean_shore = mean(*shore);
+        // The depth pass reads the atlas's alpha at `uv`, so it is pointed at a solid pixel.
+        let solid = self.white.filter(|_| self.stamp.is_some());
         let mesh = self.begin_mesh(Some(texture));
         for corner in 0..4 {
-            let grow = |value: f32, centre: f32| centre + (value - centre) * GROW;
             let mut point = vertex(
-                (
-                    grow(corners[corner].0 as f32, centre.0),
-                    grow(corners[corner].1 as f32, centre.1),
-                ),
-                (
-                    grow(world[corner].0, middle.0),
-                    grow(world[corner].1, middle.1),
-                ),
+                (corners[corner].0 as f32, corners[corner].1 as f32),
+                solid.unwrap_or(world[corner]),
                 WHITE,
                 (0.0, 0.0),
                 crate::rendering::scene_material::SPRITE,
             );
             point.normal.x = crate::rendering::scene_material::WATER;
-            point.normal.y = grow(shore[corner], mean_shore).max(0.0);
+            point.normal.y = shore[corner];
             mesh.vertices.push(point);
         }
         mesh.indices.extend_from_slice(&[0, 1, 2, 0, 2, 3]);
@@ -1354,6 +1342,11 @@ pub fn draw_depth(atlas: &mut SpriteAtlas, draws: &[SpriteDraw], frame: &DepthFr
                 corners,
                 ..
             } => atlas.draw_quad(*texture, *frame, corners, None),
+            DrawKind::Water {
+                corners,
+                world,
+                shore,
+            } => atlas.draw_water(corners, world, shore),
             DrawKind::Voxel {
                 faces,
                 colours,

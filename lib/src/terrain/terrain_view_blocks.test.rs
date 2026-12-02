@@ -536,3 +536,29 @@ fn dry_ground_gets_no_water_top() {
             .any(|draw| matches!(draw.kind, DrawKind::Water { .. }))
     );
 }
+
+#[test]
+fn a_water_top_hides_the_blocks_own_sprite_unless_its_sides_show() {
+    let columns = [TerrainColumn {
+        coord: WorldCoord { x: 3, y: 4 },
+        elevation: -1,
+        surface: TerrainMaterial::Water,
+        walkable: false,
+    }];
+    let water = |_, _| {
+        Some(WaterCell {
+            level: -1.0,
+            elevation: -1.0,
+            shore: [1.0; 4],
+        })
+    };
+    let sprites = |height: i32| {
+        collected(&columns, move |_| Some(height), water)
+            .iter()
+            .filter(|draw| matches!(draw.kind, DrawKind::Sprite { .. }))
+            .count()
+    };
+
+    assert_eq!(sprites(-1), 0, "level neighbours cover its sides");
+    assert!(sprites(-3) > 0, "a lower neighbour shows them");
+}
