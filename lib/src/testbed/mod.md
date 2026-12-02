@@ -33,6 +33,8 @@ Cuatro decisiones que no son obvias:
 
 - [`advance`, `begin`, `write_shots`](mod.rs) — Abrir la corrida, llevar un fotograma a cabo y escribir sus capturas.
   - Firma: `pub(crate) use drive::{advance, begin, write_shots};`
+- [`Turn`, `advance_space`, `begin_space`](space_drive.rs) — Una escena de espacio: coloca la nave y lleva cada fotograma del vuelo.
+  - Firma: `pub(crate) use space_drive::{Turn, advance_space, begin_space};`
 - [`ScriptInput`](input.rs) — La entrada de un fotograma guionizado.
   - Firma: `pub(crate) use input::ScriptInput;`
 - [`ScriptRun`](run.rs) — La corrida en vuelo.
@@ -97,6 +99,15 @@ Cuatro decisiones que no son obvias:
 - [`shots_asked`](run.rs) — Las capturas que pide una escena, para anunciarlas antes de correr.
   - Firma: `pub(crate) fn shots_asked(scene: &Scene) -> Vec<String> {`
 
+### `space_drive.rs`
+
+Pegamento del vuelo (la sesión se carga con GPU), con la decisión pura `turn_after` probada aparte. `app::run` mira primero si la escena trae `space`: si la trae, `loops::run_space_scripted` vuela el guion y, si `land` aterriza la nave, entrega la `ScriptRun` ya empezada a `begin_with` para que el resto de pasos corra en el mundo del planeta (los fotogramas y los pasos cuentan juntos).
+
+- [`begin_space`](space_drive.rs) — Enciende o apaga el táctil, pone el sistema, el reloj y la nave que pide `space` y anota lo que no se pudo cumplir.
+  - Firma: `pub(crate) fn begin_space(session: &mut SpaceSession, scene: &Scene, setup: &SceneSpace, out: PathBuf) -> ScriptRun {`
+- [`advance_space`](space_drive.rs) — Toma el fotograma que toca: avanza el vuelo con lo que sostiene el guion y dice si hay que dibujarlo (`Frame`, con sus capturas), si aterrizó (`Landed`) o si el guion acabó en el espacio (`Over`, con el informe escrito).
+  - Firma: `pub(crate) fn advance_space(session: &mut SpaceSession, run: &mut ScriptRun) -> Turn {`
+
 ### `drive.rs`
 
 Pegamento con la ventana, el mundo y el disco: sin decisiones propias, se comprueba con una
@@ -109,5 +120,9 @@ y E/S.
   - Firma: `pub(crate) fn begin(game: &mut Game, scene: &Scene, out: PathBuf) {`
 - [`advance`](drive.rs) — Lleva a cabo el fotograma que pide el guion y devuelve la entrada del jugador; `None` termina el proceso con el informe escrito.
   - Firma: `pub(crate) fn advance(game: &mut Game) -> Option<(NormalizedInput, Vec<String>)> {`
+- [`begin_with`](drive.rs) — Como `begin`, con una corrida que ya dio sus primeros pasos en el espacio.
+  - Firma: `pub(crate) fn begin_with(game: &mut Game, scene: &Scene, run: ScriptRun) {`
 - [`write_shots`](drive.rs) — Escribe las capturas que pidió este fotograma, ya con él en pantalla.
   - Firma: `pub(crate) fn write_shots(game: &mut Game, names: &[String]) {`
+- [`write_run_shots`](drive.rs) — Lo mismo para una corrida suelta (la del vuelo).
+  - Firma: `pub(crate) fn write_run_shots(run: &mut ScriptRun, names: &[String]) {`

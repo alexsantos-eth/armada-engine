@@ -8,4 +8,4 @@ pub(crate) mod shop;
 mod soundscape;
 mod state;
 
-pub(crate) use state::Game;
+pub(crate) use state::{Game, client_path};

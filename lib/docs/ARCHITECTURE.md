@@ -98,6 +98,17 @@ El reparto es el de siempre: las reglas en el dominio portable [`iso::testbed`](
 
 Una corrida guionizada no lee ni escribe la partida (`Route::keeps_the_save`) y no pinta overlay. Necesita una ventana con GL pero no necesita a nadie mirándola: en Linux corre bajo `xvfb-run`, que es como se comprueba desde un contenedor sin pantalla.
 
+Una escena con el campo `space` corre el minijuego espacial en vez del mundo (la misma ventana, el mismo paso fijo y las mismas capturas): coloca la nave (`iso::testbed::stage_space`), admite los pasos `fly` y `land` y, si `land` aterriza, el resto de pasos sigue en el mundo del planeta. Ver «Minijuego espacial».
+
+## Minijuego espacial
+
+Una quinta ruta, `Route::Space` (`/space` en web, `--space` en nativo; `/` no cambia), corre antes que el juego un vuelo en tercera persona por los sistemas solares de una galaxia generada desde la semilla (diseño en [ESPACIO.md](ESPACIO.md)). El reparto es el de siempre:
+
+- **Dominio** [`iso::space`](../crates/iso/src/space/mod.md), sin gráficos y determinista: `Galaxy` y `StarSystem` (estrella, planetas en órbita, cinturones, portal), la `Ship` con su vuelo suavizado, el campo de meteoros sembrado por celdas 3D, choques, aproximación y `SpaceState::step`, que devuelve `SpaceEvent` (`Approach`, `Land`, `Jump`, `Hit`, `Respawn`). `landing::world_seed_for` es el único punto donde un planeta decide el mundo: hoy da la semilla del juego a todos.
+- **Cliente** [`src/space/`](../src/space/mod.md): mallas `.mesh` horneadas en Blender (`artifacts/vox/space/`, salida en `content/space/`), un shader 3D propio y otro aditivo para los brillos, cámara de persecución con muelles, cielo, vista y `SpaceSession`. Todo se dibuja con origen en la nave para que ninguna coordenada grande llegue a una matriz `f32`.
+- **Bucle** `loops::run_space`: vuela hasta `SpaceExit::Land { world_seed }`; `app::run` crea entonces el `Game` con esa semilla y entra al bucle de siempre (la pantalla de carga cubre la espera).
+- **HUD** con el kit clay (`src/ui/space*.rs`): casco, nombre del sistema y el botón de acción «Aterrizar»/«Saltar», que en táctil se toca (el stick flotante hace el resto). Sin HTML ni formas propias en Rust.
+
 ## Cómo funciona el juego
 
 ### Generación de terreno

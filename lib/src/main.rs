@@ -16,6 +16,7 @@ mod rendering;
 mod save;
 mod services;
 mod shop;
+mod space;
 mod terrain;
 mod testbed;
 mod touch;

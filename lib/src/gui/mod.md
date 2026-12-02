@@ -2,7 +2,7 @@
 
 Este dominio de cliente pinta el overlay sobre la escena: el título y la ayuda de controles, los botones de fase de sombras (solo cuando hay una escena de sombras), la lectura del mundo en pantalla (posición, movimiento, chunks y la hora `HH:MM` del reloj del mundo), el panel de rendimiento y los mensajes transitorios. El HUD no toca el mundo ni la cámara: devuelve una fase elegida para que el bucle la aplique a la vista de sombras. En la raíz web (`/`) la fase sigue siempre al reloj; en `/playground` los botones fijan un override manual (volver a pulsar el activo devuelve el control al ciclo).
 
-El overlay está **condicionado por la ruta** en la build web: `/` no pinta nada (ni borde ni HUD), y `/playground` y `/maker` pintan el overlay completo de siempre. La ruta decide además **qué se arranca**: `/maker` carga un único chunk plano y abre el editor de mundo (ver [`src/maker/`](../maker/mod.md)) en vez de transmitir el mundo procedural. La build nativa no tiene ruta y la toma de sus argumentos: `--maker` abre el editor, `--playground` arranca con el overlay visible (sin argumentos corre el juego tal como se presenta, sin overlay; la tecla `H` lo muestra u oculta en `Plain` y `Playground`), y `--scene <archivo>` corre una escena guionizada (ver [`src/testbed/`](../testbed/mod.md)), que tampoco pinta overlay ni toca la partida guardada. La regla vive en `route.rs` y se consulta una vez por proceso, antes de que arranque el bucle.
+El overlay está **condicionado por la ruta** en la build web: `/` no pinta nada (ni borde ni HUD), y `/playground` y `/maker` pintan el overlay completo de siempre. La ruta decide además **qué se arranca**: `/maker` carga un único chunk plano y abre el editor de mundo (ver [`src/maker/`](../maker/mod.md)) en vez de transmitir el mundo procedural. La build nativa no tiene ruta y la toma de sus argumentos: `--maker` abre el editor, `--playground` arranca con el overlay visible (sin argumentos corre el juego tal como se presenta, sin overlay; la tecla `H` lo muestra u oculta en `Plain` y `Playground`), `--space` abre el minijuego espacial (ver [`src/space/`](../space/mod.md); `/space` en web), que al aterrizar entrega el control al juego normal, y `--scene <archivo>` corre una escena guionizada (ver [`src/testbed/`](../testbed/mod.md)), que tampoco pinta overlay ni toca la partida guardada. La regla vive en `route.rs` y se consulta una vez por proceso, antes de que arranque el bucle.
 
 El **jetpack** vale en cualquier ruta. Se alterna con la tecla `J` o, con el overlay visible, con el botón que sigue a los de fase, y el estado vive en `game::state::Game` (`jetpack`), que el bucle pasa al HUD y `game::frame` baja al jugador con `iso::player::set_player_jetpack`. Llevarlo puesto no vuela por sí solo: volar es mantener la tecla de salto en el aire.
 
@@ -22,7 +22,7 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
   - Firma: `pub(crate) use hud::{PerfCounts, draw_hud, push_hud_update};`
 - [`push_hud_update`](hud.rs) — Publica la lectura de este fotograma (posición, elevación, movimiento, chunks) al servicio de UI.
   - Firma: `pub(crate) use hud::{draw_hud, push_hud_update};`
-- [`Route`](route.rs) — Lo que corre este proceso: `Plain`, `Playground`, `Maker` o `Script`.
+- [`Route`](route.rs) — Lo que corre este proceso: `Plain`, `Playground`, `Maker`, `Script` o `Space`.
   - Firma: `pub(crate) use route::{Route, current};`
 - [`current`](route.rs) — La ruta de este proceso: el camino de la página en web, los argumentos en nativo.
   - Firma: `pub(crate) use route::{Route, current};`
@@ -31,13 +31,16 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 
 #### Tipos
 
-- [`Route`](route.rs) — La ruta de este proceso: `Plain` (sin overlay), `Playground` (overlay), `Maker` (overlay y editor) o `Script` (corrida guionizada, solo nativa).
-  - Declaración: `pub(crate) enum Route { Plain, Playground, Maker, Script }`
+- [`Route`](route.rs) — La ruta de este proceso: `Plain` (sin overlay), `Playground` (overlay), `Maker` (overlay y editor) `Script` (corrida guionizada, solo nativa) o `Space` (minijuego espacial; no pinta overlay ni toca la partida).
+  - Declaración: `pub(crate) enum Route { Plain, Playground, Maker, Script, Space }`
 
 #### Funciones y métodos
 
 - [`shows_overlay`](route.rs) — Si esta ruta pinta el overlay: `Playground` y `Maker` sí, `Plain` no.
   - Firma: `pub(crate) fn shows_overlay(self) -> bool {`
+- [`starts_in_space`](route.rs) — Si esta ruta arranca en el espacio y aterriza en el juego normal: solo `Space`.
+  - Firma: `pub(crate) fn starts_in_space(self) -> bool {`
+
 - [`keeps_the_save`](route.rs) — Si esta ruta carga y escribe la partida del jugador: `Plain` y `Playground` sí; el editor y una corrida guionizada trabajan sobre un mundo propio y no la tocan.
   - Firma: `pub(crate) fn keeps_the_save(self) -> bool {`
 - [`edits_the_world`](route.rs) — Si esta ruta edita un chunk a mano en vez de transmitir el mundo.

@@ -28,6 +28,8 @@ pub(crate) const REQUIRED_PIECES: &[&str] = &[
     "stick_knob",
     "stick_knob_run",
     "badge",
+    "hull_pip",
+    "hull_pip_empty",
     "tool_hand",
     "backpack_closed",
     "backpack_open",

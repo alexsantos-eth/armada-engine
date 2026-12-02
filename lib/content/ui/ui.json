@@ -233,6 +233,20 @@
       "pad": 24,
       "slice": 28
     },
+    "hull_pip": {
+      "file": "ui/hull_pip.png",
+      "width": 108,
+      "height": 96,
+      "pad": 24,
+      "slice": 0
+    },
+    "hull_pip_empty": {
+      "file": "ui/hull_pip_empty.png",
+      "width": 108,
+      "height": 96,
+      "pad": 24,
+      "slice": 0
+    },
     "badge": {
       "file": "ui/badge.png",
       "width": 100,

@@ -111,3 +111,28 @@ fn only_the_player_routes_toggle_the_overlay() {
     assert!(!Route::Maker.toggles_overlay());
     assert!(!Route::Script.toggles_overlay());
 }
+
+#[test]
+fn the_space_route_starts_in_space_and_is_not_the_world() {
+    assert_eq!(route_for_path("/space"), Route::Space);
+    assert_eq!(route_for_path("/space/"), Route::Space);
+    assert!(Route::Space.starts_in_space());
+    assert!(!Route::Plain.starts_in_space());
+    assert!(!Route::Space.shows_overlay());
+    assert!(!Route::Space.toggles_overlay());
+    assert!(!Route::Space.keeps_the_save());
+    assert!(!Route::Space.edits_the_world());
+}
+
+#[test]
+fn a_path_that_only_looks_like_space_is_plain() {
+    for path in ["/spaces", "/space/extra", "/Space", "/spacex/"] {
+        assert_eq!(route_for_path(path), Route::Plain, "{path}");
+    }
+}
+
+#[test]
+fn the_space_flag_opens_the_native_minigame() {
+    let arguments = ["iso-core".to_owned(), "--space".to_owned()];
+    assert_eq!(native_route(arguments.iter()), Route::Space);
+}

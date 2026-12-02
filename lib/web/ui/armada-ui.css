@@ -43,6 +43,7 @@
   --ac-coin: 34px;
   --ac-mark: 64px;
   --ac-action: 104px;
+  --ac-hull-pip: 30px;
   --ac-stick: 120px;
   --ac-stick-knob: 56px;
   --ac-gear: 56px;
@@ -268,6 +269,30 @@ button.ac-slot:hover { transform: translateY(-3px) rotate(-1.5deg); }
   border-radius: 50%;
   opacity: 0.45;
 }
+
+/* ---------- hull pip: one point of the ship's hull in the space HUD ---------- */
+
+.ac-hull-pip {
+  --ac-fill: var(--ac-red);
+  position: relative;
+  isolation: isolate;
+  width: var(--ac-hull-pip);
+  height: calc(var(--ac-hull-pip) * 0.8);
+}
+.ac-hull-pip::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border: var(--ac-line-thin) solid var(--ac-ink);
+  border-radius: var(--ac-blob-small);
+  box-shadow: 2px 3px 0 var(--ac-ink);
+  background: var(--ac-noise), var(--ac-fill);
+  background-blend-mode: multiply;
+  filter: url(#ac-wobble);
+}
+.ac-hull-pip.is-empty { --ac-fill: var(--ac-paper-shade); }
+.ac-hull-pip.is-empty::before { box-shadow: 1px 2px 0 var(--ac-ink); opacity: 0.55; }
 
 /* ---------- market mark: the icon floating over a market ---------- */
 

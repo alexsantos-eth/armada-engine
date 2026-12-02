@@ -25,6 +25,7 @@ pub mod scene_order;
 pub mod services;
 pub mod settlements;
 pub mod simulation;
+pub mod space;
 pub mod terrain;
 pub mod testbed;
 pub mod time;

@@ -117,6 +117,7 @@ fn the_summary_says_what_happened_in_one_line() {
         shots: vec!["a.png".to_owned()],
         phase: "dawn".to_owned(),
         player: None,
+        space: None,
         entities: Vec::new(),
         notes: vec!["a note".to_owned()],
         sounds: Vec::new(),

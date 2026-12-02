@@ -57,6 +57,7 @@ la terminal cada captura que escribe y una línea de resumen al acabar.
 | `wallet` | Las monedas con que empieza el jugador. |
 | `downloading` | Mantiene la pantalla de descarga sobre el mundo desenfocado, con ese avance (0 a 1). |
 | `touch` | `true` enciende los controles táctiles, como en un móvil (el stick flotante en vez del botón de acción). |
+| `space` | Hace que la corrida **empiece en el espacio**, como el minijuego de `/space`, y no en el mundo (ver «Escenas de espacio»). |
 | `maker` | Abre los menús del editor `/maker` sobre la corrida, en el estado que diga: `menu` (`closed`, `tools`, `picker`, `settings`), `tool` (`raise`, `lower`, `surface`, `tint`, `top`, `place`, `erase`), `blueprint`, `search`, `category`, `page`, `typing` (con `touch`, saca el teclado en pantalla) y `overlay`. Sin `tool`, el editor queda sin herramienta, como al abrirlo. |
 | `edits` | Lo que se construye antes del primer paso (ver abajo). |
 | `steps` | Los pasos de la corrida. Sin pasos: esperar la luz y tomar `scene.png`. |
@@ -99,6 +100,8 @@ la escena lo dice.
 { "trade": "open" }                            // la tienda del comerciante al alcance: "open", "sell",
                                                // "buy", "up", "down", "confirm" o "close"
 { "pack": "open" }                             // el panel de la mochila: "open", "items", "tools", "close"
+{ "fly": { "yaw": 0.5, "pitch": 0, "boost": true, "frames": 30 } }  // en el espacio: gira, cabecea e impulsa
+"land"                                         // en el espacio: pulsa la acción (aterrizar o saltar)
 { "shot": "nombre.png" }                       // escribe el fotograma
 ```
 
@@ -113,6 +116,45 @@ el informe lo dice.
 
 Un `shot` termina su fotograma, así que lo que venga después (un `teleport`, otra fase) no
 contamina la imagen que acaba de salir.
+
+## Escenas de espacio
+
+Con el campo `space` la corrida **vuela** en vez de andar: abre el minijuego (`SpaceSession`), coloca la nave y ejecuta los mismos pasos de siempre (`wait`, `settle`, `shot`…) con el mismo paso fijo por fotograma, así que dos corridas dan la misma imagen. `touch: true` enciende los controles táctiles (el botón de acción sale más grande y sin tecla), y `window` y `seed` valen igual (la semilla es la de la galaxia).
+
+```json
+{
+  "window": [1280, 800],
+  "space": { "system": 0, "t": 12.0, "approach": true, "planet": 0 },
+  "steps": [
+    { "wait": { "frames": 8 } },
+    { "shot": "planeta.png" },
+    { "fly": { "yaw": 0.4, "boost": true, "frames": 30 } },
+    "land",
+    "settle",
+    { "shot": "mundo.png" }
+  ]
+}
+```
+
+| Campo de `space` | Qué hace |
+| --- | --- |
+| `system` | El sistema solar, contando desde 0 (el natal por defecto). El HUD lo llama «Sistema N+1». |
+| `t` | Segundos desde que empezó el vuelo: dónde están los planetas en sus órbitas (0 por defecto). |
+| `ship` | Dónde está la nave, `[x, y, z]` en unidades del mundo. Sin ella, en la aparición del sistema. |
+| `facing` | El rumbo, `[guiñada, cabeceo]` en radianes. Gana sobre el que elija la colocación. |
+| `approach` | `true` pone la nave dentro del radio de aproximación del planeta `planet` (índice, 0 por defecto), pasándole al lado y con el aviso «Aterrizar» ya puesto. |
+| `gate` | `true` pone la nave a tiro del portal de salto («Saltar»). |
+| `belt` | El índice de un cinturón de meteoros: la nave aparece en medio, volando a lo largo. |
+
+Gana el primero que esté puesto de `approach`, `gate`, `belt` y `ship`. Un planeta o cinturón que no existe no rompe la escena: la nave se queda en la aparición y el informe lo anota.
+
+Los pasos del vuelo son `fly` (mantiene guiñada y cabeceo de −1 a 1, y `boost`, durante `frames` fotogramas) y `land`, que pulsa la acción un fotograma: sobre un planeta aproximado **aterriza**, y la corrida **sigue en el mundo** de ese planeta con el resto de pasos (`settle` y `shot` ya miran el mundo; `phase`, `edits`, `player`, `carry` y `zoom` de la cabecera se aplican entonces). Junto al portal, `land` salta al sistema siguiente y se queda en el espacio. Si no había nada a tiro el informe dice «land did nothing». Los pasos de andar (`walk`, `jump`…) no hacen nada en el espacio.
+
+El informe de una corrida que acaba en el espacio lleva `"phase": "space"` y un objeto `space` con el sistema, la posición de la nave, el casco, el verbo del botón de acción y el tiempo:
+
+```json
+"space": { "system": 0, "ship": [334.6, 0.0, 636.9], "hull": 5, "prompt": "Aterrizar", "time": 14.55 }
+```
 
 ## El informe
 
@@ -154,6 +196,7 @@ En `lib/scenes/` viven las escenas que sirven para comprobar algo más de una ve
 
 - `scene.json` — el ejemplo del formato, sobre un chunk plano.
 - `village-greens.json` — un poblado completo con su vegetación: zona central limpia, patios detrás de las casas y el cinturón de arboleda. Centrada en `(267, 204)` con la semilla del juego, `zoom` 0,45 para que entren varios chunks. Es la escena con la que se miran los cambios de `iso::settlements` y de `iso::entities::greenery`.
+- `pr-space-cruise.json`, `pr-space-planet.json`, `pr-space-belt.json`, `pr-space-gate.json`, `pr-space-touch.json` y `pr-space-land.json` — el minijuego espacial: crucero, planeta con «Aterrizar», cinturón de meteoros con impulso, portal con «Saltar», el HUD táctil y la llegada al mundo tras aterrizar. Se corren con `xvfb-run -s "-screen 0 1200x800x24" scripts/run-scene.sh scenes/pr-space-planet.json`.
 - `pr-spawn.json` y `pr-village.json` — las que corre el workflow de capturas en cada PR (ver más abajo).
 
 ```sh
@@ -184,6 +227,7 @@ Así es como se comprueba desde un contenedor sin pantalla. En macOS se corre co
 
 ## Límites conocidos
 
+- En una escena de espacio la cabecera del mundo (`world`, `centre`, `edits`…) no se usa hasta que `land` abre el mundo; `zoom` y `phase` tampoco afectan al vuelo.
 - Es solo nativo: la build web no tiene argumentos con los que nombrar una escena.
 - Una corrida guionizada no lee ni escribe la partida guardada, y tampoco pinta el overlay.
 - En `blank` se aplana un único chunk (32 × 32 celdas); una celda fuera de él no existe y la

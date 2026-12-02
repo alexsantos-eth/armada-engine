@@ -258,3 +258,57 @@ fn a_scene_can_hold_a_phone_and_open_its_inventory_panel() {
     assert!(!parse_scene("{}").unwrap().touch);
     assert!(parse_scene(r#"{ "steps": [{ "pack": "shake" }] }"#).is_err());
 }
+
+#[test]
+fn a_space_header_and_the_flight_steps_parse() {
+    let scene = parse_scene(
+        r#"{
+            "space": { "system": 2, "ship": [1, 2, 3], "facing": [0.5, 0.1], "t": 12.0, "approach": true, "planet": 1 },
+            "steps": [
+                { "fly": { "yaw": 0.5, "boost": true, "frames": 30 } },
+                "land",
+                { "shot": "a.png" }
+            ]
+        }"#,
+    )
+    .unwrap();
+    let space = scene.space.unwrap();
+    assert_eq!(space.system, 2);
+    assert_eq!(space.ship, Some([1.0, 2.0, 3.0]));
+    assert_eq!(space.facing, Some([0.5, 0.1]));
+    assert_eq!(space.t, 12.0);
+    assert!(space.approach && !space.gate);
+    assert_eq!(space.planet, 1);
+    assert_eq!(
+        scene.steps[0],
+        SceneStep::Fly(SceneFly {
+            yaw: 0.5,
+            pitch: 0.0,
+            boost: true,
+            frames: 30
+        })
+    );
+    assert_eq!(scene.steps[1], SceneStep::Land);
+}
+
+#[test]
+fn a_scene_without_a_space_header_runs_in_the_world() {
+    assert_eq!(parse_scene("{}").unwrap().space, None);
+}
+
+#[test]
+fn a_space_header_with_an_unknown_field_is_refused() {
+    assert!(parse_scene(r#"{ "space": { "plant": 1 } }"#).is_err());
+}
+
+#[test]
+fn the_flight_steps_end_their_frame() {
+    assert!(SceneStep::Land.ends_the_frame());
+    assert!(
+        SceneStep::Fly(SceneFly {
+            frames: 1,
+            ..SceneFly::default()
+        })
+        .ends_the_frame()
+    );
+}

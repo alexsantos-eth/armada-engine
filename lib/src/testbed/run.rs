@@ -80,6 +80,7 @@ impl ScriptRun {
             shots: self.written.clone(),
             phase: phase_name(phase).to_owned(),
             player,
+            space: None,
             entities,
             notes,
             sounds: Vec::new(),

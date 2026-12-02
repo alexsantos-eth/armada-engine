@@ -1,0 +1,10 @@
+{
+  "window": [1280, 800],
+  "space": { "system": 0, "t": 12.0, "approach": true, "planet": 0 },
+  "steps": [
+    { "wait": { "frames": 8 } },
+    { "shot": "space-planet.png" }
+  ],
+  "out": "shots",
+  "maxFrames": 300
+}

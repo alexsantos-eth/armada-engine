@@ -12,7 +12,7 @@ Todo es puro y se prueba (`skin`, `slice`, `layout`, `motion`, `hud`) salvo `dra
 
 ### `mod.rs`
 
-- Reexporta `draw_clay_hud`, `draw_clay_stick`, `UiFrame`, `UiGain`, `UiAction`, `UiStack`, `ClayHud`, `HudLayout` y `ClaySkin`.
+- Reexporta `draw_clay_hud`, `draw_clay_stick`, `draw_space_hud`, `space_layout`, `SpaceLayout`, `UiSpace`, `UiFrame`, `UiGain`, `UiAction`, `UiStack`, `ClayHud`, `HudLayout` y `ClaySkin`.
 
 ### `frame.rs`
 
@@ -20,6 +20,16 @@ Todo es puro y se prueba (`skin`, `slice`, `layout`, `motion`, `hud`) salvo `dra
 - [`UiAction`](frame.rs) — El botón de acción del HUD: la herramienta y el verbo del harvest.
 - [`UiFrame`](frame.rs) — Lo que muestra el HUD este fotograma: visible, controles táctiles en pantalla, slots, progreso (0–1), el punto arriba del jugador dónde satan, el material que va a soltar y nota; acción del botón de acción.
 - [`UiGain`](frame.rs) — Un depósito de la recogida con su slot, ítem, nombre, cantidad y punto de salida en fracciones de pantalla.
+
+### `space.rs` y `space_draw.rs`
+
+El HUD del minijuego espacial, con las piezas del kit (no inventa formas ni colores): una etiqueta `toast` arriba a la izquierda con tantos puntos de casco como casco máximo (`hull_pip` llenos y `hull_pip_empty` los perdidos), otra arriba en el centro con el nombre del sistema (texto Fredoka en tinta) y, abajo a la derecha, el botón redondo `action` con el verbo («Aterrizar», «Saltar») que late un poco, se hunde al pulsarlo y lleva la tecla `E` salvo en táctil, donde es un 15 % más grande. `SpaceLayout` es geometría pura (`action_hit` para el clic o el toque); `draw_space_hud` solo pinta.
+
+- [`UiSpace`](space.rs) — Lo que muestra el HUD del espacio: casco, casco máximo, verbo del botón (si hay algo que hacer), nombre del sistema y si el táctil está encendido.
+- [`SpaceLayout`](space.rs) — Dónde va cada pieza para un tamaño de pantalla: la etiqueta del casco y sus puntos, la del nombre (que se estrecha antes de pisar el casco) y el botón.
+  - Firma: `pub(crate) fn new(width: f32, height: f32, max_hull: u8, name_width: f32, touch: bool) -> Self {`
+- [`space_layout`, `draw_space_hud`](space_draw.rs) — El layout con la anchura real del nombre y el pintado de todo el HUD.
+  - Firma: `pub(crate) fn draw_space_hud(skin: &ClaySkin, ui: &UiSpace, layout: &SpaceLayout, clock_ms: f64, held: bool) {`
 
 ### `veil.rs`
 
