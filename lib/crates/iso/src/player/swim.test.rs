@@ -169,3 +169,13 @@ fn a_body_still_plunging_does_not_bob() {
         0.0
     );
 }
+
+#[test]
+fn a_body_is_not_submerged_afloat_and_wholly_so_once_it_sinks_a_little_more() {
+    assert_eq!(submersion(0.0), 0.0);
+    assert_eq!(submersion(PLAYER_FLOAT_DEPTH), 0.0);
+    let half = submersion(PLAYER_FLOAT_DEPTH + PLAYER_UNDER_DEPTH / 2.0);
+    assert!((half - 0.5).abs() < 1e-9);
+    assert_eq!(submersion(PLAYER_FLOAT_DEPTH + PLAYER_UNDER_DEPTH), 1.0);
+    assert_eq!(submersion(5.0), 1.0);
+}

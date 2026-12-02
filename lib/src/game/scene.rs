@@ -8,6 +8,7 @@ use iso::entities::EntityLengthAxis;
 use iso::grid::WorldCoord;
 use iso::player::get_player_jump_phase;
 use iso::player::physics::{get_player_climb_progress, get_player_column};
+use iso::player::swim::submersion;
 use iso::projection::{
     GridPoint, ProjectionConfig, ScreenPoint, project_block, project_grid_point,
 };
@@ -156,26 +157,34 @@ pub(crate) fn submerged_halves(
     frame: SpriteFrame,
     layout: SpriteLayout,
     body: [(f64, f64); 4],
-    time_ms: f64,
+    (time_ms, sunk): (f64, f64),
 ) -> Vec<SpriteDraw> {
+    // Sinking, the water line climbs the body until all of it is under and as dark as can be.
+    let cut = SUBMERGED_CUT * (1.0 - sunk);
+    let keep = (1.0 - sunk) as f32;
+    let tint = Color::new(
+        SUBMERGED_TINT.r * keep,
+        SUBMERGED_TINT.g * keep,
+        SUBMERGED_TINT.b * keep,
+        SUBMERGED_TINT.a + (1.0 - SUBMERGED_TINT.a) * (1.0 - keep),
+    );
     let wave = (
         SUBMERGED_WAVE.0,
         SUBMERGED_WAVE.1,
         time_ms * SUBMERGED_SPEED,
     );
     let piece = |top: bool| {
-        wavy_bands(body, SUBMERGED_CUT, wave, SUBMERGED_STRIPS, top)
+        wavy_bands(body, cut, wave, SUBMERGED_STRIPS, top)
             .into_iter()
             .map(move |band| {
                 let mut draw = SpriteDraw::band(key, texture, frame, layout, Some(band));
                 draw.focus = Focus::Player;
-                if top {
-                    draw
-                } else {
-                    draw.tinted_by(SUBMERGED_TINT)
-                }
+                if top { draw } else { draw.tinted_by(tint) }
             })
     };
+    if sunk >= 1.0 {
+        return piece(false).collect();
+    }
     piece(true).chain(piece(false)).collect()
 }
 
@@ -1112,14 +1121,14 @@ impl Game {
                     _ => SpriteDraw::leaning(key, texture, frame, quad, shade.clone()),
                 };
                 sprite.focus = Focus::Player;
-                if self.player.swim.is_some() {
+                if let Some(depth) = self.player.swim.as_ref().map(|swim| swim.depth) {
                     self.draws.extend(submerged_halves(
                         key,
                         texture,
                         frame,
                         layout,
                         quad,
-                        self.wind_ms,
+                        (self.wind_ms, submersion(depth)),
                     ));
                 } else {
                     self.draws.push(sprite);

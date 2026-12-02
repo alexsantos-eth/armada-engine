@@ -766,8 +766,8 @@ fn a_swimmer_is_drawn_in_two_parts_the_lower_one_darkened() {
         height: 10,
     };
 
-    let still = submerged_halves(key, 0, frame, layout, body, 0.0);
-    let later = submerged_halves(key, 0, frame, layout, body, 400.0);
+    let still = submerged_halves(key, 0, frame, layout, body, (0.0, 0.0));
+    let later = submerged_halves(key, 0, frame, layout, body, (400.0, 0.0));
 
     let tints: Vec<Color> = still
         .iter()
@@ -790,4 +790,34 @@ fn a_swimmer_is_drawn_in_two_parts_the_lower_one_darkened() {
         _ => panic!("a band"),
     };
     assert_ne!(line(&still), line(&later));
+}
+
+/// Sunk all the way, the swimmer is drawn only in the dark tint, none of it left above the water.
+#[test]
+fn a_swimmer_that_has_sunk_is_wholly_dark() {
+    let key = DrawKey {
+        depth: 1.0,
+        layer: PLAYER_FRONT_LAYER,
+    };
+    let layout = SpriteLayout {
+        x: 0.0,
+        y: 0.0,
+        width: 10.0,
+        height: 10.0,
+    };
+    let body = [(0.0, 0.0), (10.0, 0.0), (10.0, 10.0), (0.0, 10.0)];
+    let frame = SpriteFrame {
+        x: 0,
+        y: 0,
+        width: 10,
+        height: 10,
+    };
+
+    let sunk = submerged_halves(key, 0, frame, layout, body, (0.0, 1.0));
+
+    assert_eq!(sunk.len(), SUBMERGED_STRIPS);
+    assert!(sunk.iter().all(|draw| matches!(
+        &draw.kind,
+        DrawKind::Sprite { tint, .. } if tint.a == 1.0 && tint.r == 0.0 && tint.g == 0.0 && tint.b == 0.0
+    )));
 }

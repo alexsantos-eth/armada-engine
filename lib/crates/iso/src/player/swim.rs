@@ -119,6 +119,12 @@ pub fn is_under(depth: f64) -> bool {
     depth > PLAYER_FLOAT_DEPTH + PLAYER_UNDER_DEPTH
 }
 
+/// How far under the water a body `depth` blocks down is, from `0` floating at the surface to `1`
+/// once it is [`is_under`] by [`PLAYER_UNDER_DEPTH`] more: what the swimmer's drawing darkens by.
+pub fn submersion(depth: f64) -> f64 {
+    ((depth - PLAYER_FLOAT_DEPTH) / PLAYER_UNDER_DEPTH).clamp(0.0, 1.0)
+}
+
 /// Most columns per tick a swimmer covers: its cruising speed, fast with the run key held, and cut
 /// to [`PLAYER_UNDER_SPEED`] of it while it is still under the surface.
 pub fn swim_step(fast: bool, depth: f64) -> f64 {
