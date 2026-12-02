@@ -228,10 +228,11 @@ vec3 water_colour(vec2 p, float shore) {
             q += away / max(r, 0.01) * fall * fall * strength * 0.30 * sin(r * 11.0 - t * 5.0);
             float width = 0.04 + 0.07 * strength + 0.34 * age;
             float edge = width - r + 0.08 * (vnoise(pw * 5.0 + t * 0.05) - 0.5);
-            if (edge > stir) {
-                stir = edge;
-                lace_fade = strength;
-            }
+            // Segments blend into each other (a smooth max), so the joints round off instead of
+            // meeting at a corner.
+            float join = clamp(0.5 + 0.5 * (edge - stir) / 0.09, 0.0, 1.0);
+            stir = mix(stir, edge, join) + 0.09 * join * (1.0 - join);
+            lace_fade = mix(lace_fade, strength, join);
         }
     }
     // A slower, wider bend on top rounds the straight borders into curves.
