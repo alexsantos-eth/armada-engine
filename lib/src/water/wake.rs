@@ -14,6 +14,8 @@ const WAKE_STILL: f32 = 0.35;
 /// How fast the swimmer's own point fades once it leaves the water, per millisecond.
 const WAKE_FADE: f32 = 1.0 / 400.0;
 /// Columns behind the swimmer's feet the wake starts, so it leaves from behind its legs.
+/// Strength a live point never falls below, so a segment ending on it is still drawn.
+const MIN_STRENGTH: f32 = 0.001;
 /// Cells the wake sits towards the camera, so it leaves from behind the legs nearest the camera
 /// and not from behind the head, which lies further back.
 const WAKE_NEAR: f32 = 0.15;
@@ -116,12 +118,16 @@ impl Wake {
             let (x, y) = (x - back_x, y - back_y);
             out[0] = [x, y, self.head_power, 0.0];
         }
-        for (slot, point) in out[1..].iter_mut().zip(self.trail.iter().rev()) {
+        let last = (WAKE_POINTS - 2) as f32;
+        for (at, (slot, point)) in out[1..].iter_mut().zip(self.trail.iter().rev()).enumerate() {
             let left = 1.0 - point.age_ms / WAKE_LIFE_MS;
+            // The far end tapers to nothing, so the oldest stretch fades out instead of dropping
+            // off at full strength; it never reaches `0`, which would read as an empty slot.
+            let taper = (1.0 - at as f32 / last).max(0.0).sqrt();
             *slot = [
                 point.x,
                 point.y,
-                point.power * left * left.sqrt(),
+                (point.power * left * left.sqrt() * taper).max(MIN_STRENGTH),
                 1.0 - left,
             ];
         }
