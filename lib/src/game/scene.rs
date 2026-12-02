@@ -877,12 +877,6 @@ impl Game {
         if let Some(swim) = &self.player.swim {
             keep_swimmer_over_water(&mut self.draws, key, swim.level);
         }
-        let swimmer = self
-            .player
-            .swim
-            .is_some()
-            .then_some(((rp.x + 0.5) as f32, (rp.y + 0.5) as f32));
-        self.wake.advance(frame_ms as f32, swimmer);
         let ground_feet = player_feet(GridPoint { x: rp.x, y: rp.y }, rp.elevation, projection);
         let phase = self
             .shadows
@@ -1023,6 +1017,13 @@ impl Game {
                     feet,
                     body.scale,
                 );
+                // The wake rises under the middle of the body, which lies to one side of the feet
+                // the artwork is placed from: slide it along the screen's horizontal to match.
+                let swimmer = self.player.swim.is_some().then(|| {
+                    let aside = (layout.x + layout.width / 2.0 - feet.x) / projection.tile_width;
+                    ((rp.x + 0.5 + aside) as f32, (rp.y + 0.5 - aside) as f32)
+                });
+                self.wake.advance(frame_ms as f32, swimmer);
                 let box_height = projection.elevation_step.unwrap_or(projection.tile_height);
                 // Upright, the body is the rectangle it has always been; leant or turned, it is
                 // drawn into a quad of its own, which costs a mesh instead of a textured rect.
