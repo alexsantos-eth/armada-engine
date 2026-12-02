@@ -150,27 +150,35 @@ float vnoise(vec2 p) {
 }
 
 // Cellular noise whose points drift with `phase`: x is the distance to the nearest point, y the
-// distance to the second nearest. Their gap is small along the borders between cells.
-vec2 cells(vec2 p, float phase) {
+// distance to the second nearest (their gap is small along the borders between cells), and z a
+// random number in 0..1 that belongs to the border between those two cells, the same seen from
+// either side.
+vec3 cells(vec2 p, float phase) {
     vec2 n = floor(p);
     vec2 f = fract(p);
     float d1 = 8.0;
     float d2 = 8.0;
+    float s1 = 0.0;
+    float s2 = 0.0;
     for (int j = -1; j <= 1; j++) {
         for (int i = -1; i <= 1; i++) {
             vec2 g = vec2(float(i), float(j));
-            vec2 o = 0.5 + 0.42 * sin(phase + 6.2831 * hash2(n + g));
+            vec2 h = hash2(n + g);
+            vec2 o = 0.5 + 0.42 * sin(phase + 6.2831 * h);
             vec2 r = g + o - f;
             float d = dot(r, r);
             if (d < d1) {
                 d2 = d1;
+                s2 = s1;
                 d1 = d;
+                s1 = h.x + h.y;
             } else if (d < d2) {
                 d2 = d;
+                s2 = h.x + h.y;
             }
         }
     }
-    return vec2(sqrt(d1), sqrt(d2));
+    return vec3(sqrt(d1), sqrt(d2), fract((s1 + s2) * 7.31));
 }
 
 // The colour of the water at world position `p` (cells), `shore` cells from the shore: a gradient
@@ -184,21 +192,22 @@ vec3 water_colour(vec2 p, float shore) {
 
     // The swell bends the net a little, so it breathes instead of sliding.
     vec2 q = p + 0.10 * vec2(sin(p.y * 1.9 + t * 0.9), cos(p.x * 1.7 + t * 0.8));
-    vec2 net = cells(q * 2.0 + vec2(0.0, t * 0.05), t * 0.55);
+    vec3 net = cells(q * 2.0 + vec2(0.0, t * 0.05), t * 0.55);
+    vec3 fine = cells(q * 4.3 + vec2(7.3, 1.7 - t * 0.04), t * 0.8 + 2.0);
+    // Only some borders carry light, and each fades in and out on its own slow beat.
+    float lit_net = smoothstep(0.42, 0.54, fract(net.z + t * 0.025));
+    float lit_fine = smoothstep(0.62, 0.74, fract(fine.z + t * 0.03));
     float gap = net.y - net.x;
-    float lines = (1.0 - smoothstep(0.0, 0.045, gap)) * 0.6 + (1.0 - smoothstep(0.0, 0.26, gap)) * 0.16;
-    vec2 fine = cells(q * 4.3 + vec2(7.3, 1.7 - t * 0.04), t * 0.8 + 2.0);
+    float lines = ((1.0 - smoothstep(0.0, 0.045, gap)) * 0.6 + (1.0 - smoothstep(0.0, 0.26, gap)) * 0.16) * lit_net;
     float fine_gap = fine.y - fine.x;
-    float fine_lines = (1.0 - smoothstep(0.0, 0.04, fine_gap)) * 0.22 + (1.0 - smoothstep(0.0, 0.2, fine_gap)) * 0.08;
+    float fine_lines = ((1.0 - smoothstep(0.0, 0.04, fine_gap)) * 0.22 + (1.0 - smoothstep(0.0, 0.2, fine_gap)) * 0.08) * lit_fine;
     colour += vec3(0.55, 0.98, 1.0) * (lines + fine_lines) * mix(0.85, 0.45, deep);
-    // The middle of each cell is a touch darker than its borders.
-    colour *= 1.0 - 0.10 * smoothstep(0.1, 0.6, net.x);
 
     // Foam: a band along the shore whose edge swells and recedes, broken into bubbles and lace.
     float swell = vnoise(p * 2.1 + vec2(t * 0.07, -t * 0.05)) - 0.5;
     float reach = 0.50 + 0.08 * sin(t * 0.9 + swell * 7.0) + 0.35 * swell;
     float band = (reach - shore) / 0.4;
-    vec2 bubbles = cells(q * 3.2 + vec2(3.1, 9.4), t * 0.35);
+    vec3 bubbles = cells(q * 3.2 + vec2(3.1, 9.4), t * 0.35);
     float hole = smoothstep(0.17, 0.23, bubbles.x);
     float dense = smoothstep(0.55, 1.0, band);
     float foam = smoothstep(0.0, 0.25, band) * mix(hole, 1.0, dense);
