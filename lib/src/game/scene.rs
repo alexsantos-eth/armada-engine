@@ -1,6 +1,8 @@
 //! Scene assembly: from the world and the player to the queue of sprites to draw.
 
-use iso::assets::{InkBox, SpriteFrame, SpriteLayout, footprint_band, ink_layout, sway_cut};
+use iso::assets::{
+    InkBox, SpriteFrame, SpriteLayout, footprint_band, ink_layout, quad_band, sway_cut,
+};
 use iso::camera::Camera;
 use iso::entities::EntityLengthAxis;
 use iso::grid::WorldCoord;
@@ -133,6 +135,30 @@ pub(crate) fn keep_swimmer_over_water(draws: &mut [SpriteDraw], key: DrawKey, le
             };
         }
     }
+}
+
+/// Where the water line cuts a swimmer's drawing, as a fraction of its height from the top.
+const SUBMERGED_CUT: f64 = 0.5;
+/// What the part of a swimmer under the water is multiplied by: a deep, dark blue.
+const SUBMERGED_TINT: Color = Color::new(0.16, 0.27, 0.47, 1.0);
+
+/// A swimmer's drawing in two pieces: the half above the water as it is, the half below it
+/// darkened as if the water covered it.
+pub(crate) fn submerged_halves(
+    key: DrawKey,
+    texture: usize,
+    frame: SpriteFrame,
+    layout: SpriteLayout,
+    body: [(f64, f64); 4],
+) -> Option<[SpriteDraw; 2]> {
+    let above = quad_band(body, SUBMERGED_CUT, true)?;
+    let below = quad_band(body, SUBMERGED_CUT, false)?;
+    let half = |band| {
+        let mut draw = SpriteDraw::band(key, texture, frame, layout, Some(band));
+        draw.focus = Focus::Player;
+        draw
+    };
+    Some([half(above), half(below).tinted_by(SUBMERGED_TINT)])
 }
 
 /// Lifts the player's key just past every piece of ground decor (`drawUnderPlayer`, the small
@@ -1068,7 +1094,12 @@ impl Game {
                     _ => SpriteDraw::leaning(key, texture, frame, quad, shade.clone()),
                 };
                 sprite.focus = Focus::Player;
-                self.draws.push(sprite);
+                match submerged_halves(key, texture, frame, layout, quad)
+                    .filter(|_| self.player.swim.is_some())
+                {
+                    Some(halves) => self.draws.extend(halves),
+                    None => self.draws.push(sprite),
+                }
                 // The jetpack on its back, from its own sheet: one column, laid out from its own
                 // ink so it lands right whatever sheet the body is drawn from, and drawn just
                 // after the body. Swimming it is hidden: the pack has no pose lying down.

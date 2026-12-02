@@ -357,6 +357,7 @@ impl SpriteAtlas {
         frame: SpriteFrame,
         band: &SpriteBand,
         shade: Option<&ShadeLattice>,
+        tint: Color,
         veil: Veil,
     ) {
         let source = self.source(frame);
@@ -368,7 +369,7 @@ impl SpriteAtlas {
         for (&(x, y), &(along, down)) in corners.iter().zip(uvs.iter()) {
             let (along, down) = (along as f32, down as f32);
             let colour = match shade {
-                None => WHITE,
+                None => tint,
                 Some(shade) => {
                     let light = shade.light_in(along, down);
                     Color::new(light, light, light, 1.0)
@@ -1333,7 +1334,7 @@ pub fn draw_depth(atlas: &mut SpriteAtlas, draws: &[SpriteDraw], frame: &DepthFr
                 opacity,
                 ..
             } if *opacity >= 1.0 => match band {
-                Some(band) => atlas.draw_band(*texture, *frame, band, None, plain),
+                Some(band) => atlas.draw_band(*texture, *frame, band, None, WHITE, plain),
                 None => atlas.draw_veiled(*texture, *frame, *layout, WHITE, plain),
             },
             DrawKind::Leaning {
@@ -1366,10 +1367,18 @@ fn draw_queue(atlas: &mut SpriteAtlas, draws: &mut [SpriteDraw], dithered: bool)
                 texture,
                 frame,
                 band: Some(band),
+                tint,
                 opacity,
                 ..
             } => {
-                atlas.draw_band(*texture, *frame, band, None, Veil::of(*opacity, dithered));
+                atlas.draw_band(
+                    *texture,
+                    *frame,
+                    band,
+                    None,
+                    *tint,
+                    Veil::of(*opacity, dithered),
+                );
             }
             DrawKind::Sprite {
                 texture,
@@ -1409,6 +1418,7 @@ fn draw_queue(atlas: &mut SpriteAtlas, draws: &mut [SpriteDraw], dithered: bool)
                     *frame,
                     band,
                     Some(shade.as_ref()),
+                    WHITE,
                     Veil::of(*opacity, dithered),
                 );
             }

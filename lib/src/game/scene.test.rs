@@ -744,3 +744,34 @@ fn a_swimmer_is_drawn_over_the_water_in_front_of_it_unless_that_water_is_higher(
     assert!(!behind(&draws[2]));
     assert_eq!(draws[3].key.depth, 8.0);
 }
+
+/// Under the water line a swimmer is drawn dark, above it as it is.
+#[test]
+fn a_swimmer_is_drawn_in_two_halves_the_lower_one_darkened() {
+    let key = DrawKey {
+        depth: 1.0,
+        layer: PLAYER_FRONT_LAYER,
+    };
+    let layout = SpriteLayout {
+        x: 0.0,
+        y: 0.0,
+        width: 10.0,
+        height: 10.0,
+    };
+    let body = [(0.0, 0.0), (10.0, 0.0), (10.0, 10.0), (0.0, 10.0)];
+    let frame = SpriteFrame {
+        x: 0,
+        y: 0,
+        width: 10,
+        height: 10,
+    };
+
+    let [above, below] = submerged_halves(key, 0, frame, layout, body).expect("two halves");
+
+    let tint = |draw: &SpriteDraw| match &draw.kind {
+        DrawKind::Sprite { tint, band, .. } => (*tint, band.is_some()),
+        _ => panic!("a sprite"),
+    };
+    assert_eq!(tint(&above), (WHITE, true));
+    assert_eq!(tint(&below), (SUBMERGED_TINT, true));
+}

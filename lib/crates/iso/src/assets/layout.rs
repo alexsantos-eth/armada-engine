@@ -137,6 +137,36 @@ pub fn sway_band(layout: SpriteLayout, cut: f64, shear: f64, top: bool) -> Optio
     Some(band)
 }
 
+/// The piece of the quad `corners` (top-left, top-right, bottom-right, bottom-left, as a leant or
+/// turned body is drawn) above (`top`) or below the line `cut` of the way down it; `None` when the
+/// cut splits off nothing.
+pub fn quad_band(corners: [(f64, f64); 4], cut: f64, top: bool) -> Option<SpriteBand> {
+    if !cut.is_finite() || cut <= 0.0 || cut >= 1.0 {
+        return None;
+    }
+    let lerp = |a: (f64, f64), b: (f64, f64)| (a.0 + (b.0 - a.0) * cut, a.1 + (b.1 - a.1) * cut);
+    let (left, right) = (lerp(corners[0], corners[3]), lerp(corners[1], corners[2]));
+    let (points, uvs) = if top {
+        (
+            [corners[0], corners[1], right, left],
+            [(0.0, 0.0), (1.0, 0.0), (1.0, cut), (0.0, cut)],
+        )
+    } else {
+        (
+            [left, right, corners[2], corners[3]],
+            [(0.0, cut), (1.0, cut), (1.0, 1.0), (0.0, 1.0)],
+        )
+    };
+    let mut band = SpriteBand {
+        corners: [(0.0, 0.0); 8],
+        uvs: [(0.0, 0.0); 8],
+        len: 4,
+    };
+    band.corners[..4].copy_from_slice(&points);
+    band.uvs[..4].copy_from_slice(&uvs);
+    Some(band)
+}
+
 /// The part of `band`, a piece of `layout`, above (`top`) or below the horizontal line at `cut`
 /// (a fraction of the layout's height from its top). The top part leans sideways by up to `shear`
 /// pixels, none at the cut and all of it at the layout's top, so a multi-cell sprite sways whole.

@@ -1,4 +1,4 @@
-use super::{SpriteBand, SpriteLayout, footprint_band, ink_layout, sway_band, sway_cut};
+use super::{SpriteBand, SpriteLayout, footprint_band, ink_layout, quad_band, sway_band, sway_cut};
 use crate::assets::ink::InkBox;
 use crate::projection::ScreenPoint;
 
@@ -473,4 +473,18 @@ fn a_cut_outside_the_sprite_splits_nothing() {
     .expect("a band");
     assert!(sway_cut(whole, layout, 0.0, 1.0, true).is_none());
     assert!(sway_cut(whole, layout, f64::NAN, 1.0, false).is_none());
+}
+
+#[test]
+fn a_quad_band_follows_the_leant_body_and_reads_its_own_part_of_the_artwork() {
+    let leant = [(2.0, 0.0), (12.0, 0.0), (10.0, 10.0), (0.0, 10.0)];
+
+    let above = quad_band(leant, 0.5, true).expect("above");
+    let below = quad_band(leant, 0.5, false).expect("below");
+
+    assert_eq!(above.corners()[2], (11.0, 5.0));
+    assert_eq!(below.corners()[0], (1.0, 5.0));
+    assert_eq!(above.uvs()[2], (1.0, 0.5));
+    assert_eq!(below.uvs()[0], (0.0, 0.5));
+    assert!(quad_band(leant, 1.0, true).is_none());
 }
