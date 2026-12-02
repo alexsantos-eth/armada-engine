@@ -206,15 +206,23 @@ vec3 water_colour(vec2 p, float shore) {
     // A swimmer pushes rings out through the net, and the closer to it the more it is bent; its
     // foam gathers within the same reach, shrinking as the wake behind it fades.
     float stir = -1.0;
-    for (int i = 0; i < 6; i++) {
-        vec4 w = Wake[i];
-        if (w.z > 0.0) {
-            vec2 away = p - w.xy;
+    // The wake is read as a line through its points, so the swell and the foam run on unbroken.
+    for (int i = 0; i < 5; i++) {
+        vec4 a = Wake[i];
+        vec4 b = Wake[i + 1];
+        if (a.z > 0.0) {
+            if (b.z <= 0.0) {
+                b = a;
+            }
+            vec2 along = b.xy - a.xy;
+            float h = clamp(dot(p - a.xy, along) / max(dot(along, along), 0.0001), 0.0, 1.0);
+            vec2 away = p - (a.xy + along * h);
+            float strength = mix(a.z, b.z, h);
             float r = length(away);
-            float reach = 0.35 + 1.1 * w.z;
+            float reach = 0.35 + 1.1 * strength;
             float fall = 1.0 - smoothstep(0.0, reach, r);
-            q += away / max(r, 0.01) * fall * fall * w.z * 0.30 * sin(r * 11.0 - t * 5.0);
-            stir = max(stir, 0.09 + 0.17 * w.z - r + 0.10 * (vnoise(p * 6.0 + t * 0.4) - 0.5));
+            q += away / max(r, 0.01) * fall * fall * strength * 0.30 * sin(r * 11.0 - t * 5.0);
+            stir = max(stir, 0.07 + 0.13 * strength - r + 0.10 * (vnoise(p * 6.0 + t * 0.4) - 0.5));
         }
     }
     // A slower, wider bend on top rounds the straight borders into curves.
