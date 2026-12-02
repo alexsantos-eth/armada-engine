@@ -1,0 +1,14 @@
+{
+  "window": [1280, 800],
+  "phase": "day",
+  "zoom": 0.7,
+  "space": { "system": 0, "t": 12.0, "approach": true, "planet": 0 },
+  "steps": [
+    { "wait": { "frames": 4 } },
+    "land",
+    "settle",
+    { "shot": "space-landed.png" }
+  ],
+  "out": "shots",
+  "maxFrames": 900
+}

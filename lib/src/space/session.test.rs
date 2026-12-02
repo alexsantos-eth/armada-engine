@@ -48,3 +48,9 @@ fn flying_up_to_a_planet_and_acting_lands_on_it() {
     }
     assert_eq!(exit, Some(SpaceExit::Land { world_seed: 7 }));
 }
+
+#[test]
+fn the_buttons_speak_spanish() {
+    assert_eq!(Prompt::Land.verb(), "Aterrizar");
+    assert_eq!(Prompt::Jump.verb(), "Saltar");
+}

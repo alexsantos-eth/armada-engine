@@ -9,7 +9,7 @@ use iso::player::physics::{create_player, get_player_render_position};
 use iso::projection::GridPoint;
 use iso::services::NormalizedInput;
 use iso::testbed::{
-    Scene, SceneEdit, ScriptFrame, apply_edit, entities_in, player_of, refusal_note,
+    Report, Scene, SceneEdit, ScriptFrame, apply_edit, entities_in, player_of, refusal_note,
 };
 use macroquad::prelude::*;
 
@@ -21,7 +21,11 @@ use crate::testbed::scene_file::{REPORT_FILE, shot_path};
 /// Opens the run `scene` describes: pins its light, frames its camera, builds what it asks for and
 /// puts the player where it wants it.
 pub(crate) fn begin(game: &mut Game, scene: &Scene, out: PathBuf) {
-    let mut run = ScriptRun::new(scene, out);
+    begin_with(game, scene, ScriptRun::new(scene, out));
+}
+
+/// Opens the world part of `run`, which may already have taken its first steps in space.
+pub(crate) fn begin_with(game: &mut Game, scene: &Scene, mut run: ScriptRun) {
     if let Some(phase) = scene.phase {
         game.phase_override = Some(phase.bake());
     }
@@ -152,6 +156,12 @@ pub(crate) fn write_shots(game: &mut Game, names: &[String]) {
     let Some(mut run) = game.script.take() else {
         return;
     };
+    write_run_shots(&mut run, names);
+    game.script = Some(run);
+}
+
+/// Writes the shots `names` of `run`, now that the frame is on screen.
+pub(crate) fn write_run_shots(run: &mut ScriptRun, names: &[String]) {
     for name in names {
         match shot_path(run.out(), name).map(|path| write_png(&path)) {
             Some(Ok(())) => run.wrote(name),
@@ -159,7 +169,6 @@ pub(crate) fn write_shots(game: &mut Game, names: &[String]) {
             None => run.note(format!("{name} is not a shot name")),
         }
     }
-    game.script = Some(run);
 }
 
 /// Writes what is on screen to `path`.
@@ -198,13 +207,18 @@ fn finish(game: &Game, run: &ScriptRun) {
     .map(|bed| (format!("{bed:?}"), game.audio.ambient_level(bed)))
     .filter(|(_, level)| *level > 0.0)
     .collect();
+    conclude(run, &report);
+    println!("phase: {}", phase_name(phase));
+}
+
+/// Writes the report of a finished run and says in one line what happened.
+pub(crate) fn conclude(run: &ScriptRun, report: &Report) {
     let path = run.out().join(REPORT_FILE);
-    match serde_json::to_string_pretty(&report) {
+    match serde_json::to_string_pretty(report) {
         Ok(json) => write_report(&path, &json),
         Err(err) => eprintln!("warning: could not write the report: {err}"),
     }
-    println!("{}", summary(&report));
-    println!("phase: {}", phase_name(phase));
+    println!("{}", summary(report));
 }
 
 /// Makes the folder `path` goes into, if it has one.

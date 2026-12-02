@@ -15,8 +15,6 @@ pub struct PlanetId {
     pub index: u8,
 }
 
-/// Radius of the unit planet mesh in world units; `Planet::scale` is `radius / this`.
-pub const PLANET_MESH_RADIUS: f32 = 10.0;
 /// Radius of the jump gate trigger sphere.
 pub const GATE_TRIGGER_RADIUS: f32 = 40.0;
 const FIRST_ORBIT_GAP: f32 = 180.0;
@@ -59,8 +57,6 @@ pub struct Planet {
     /// Axial spin in rad/s.
     pub spin: f32,
     pub tint: [u8; 3],
-    /// Mesh scale: `radius / PLANET_MESH_RADIUS`.
-    pub scale: f32,
     /// Distance from the centre at which landing is offered.
     pub approach_radius: f32,
 }
@@ -149,7 +145,6 @@ impl StarSystem {
                         radius,
                         spin: rng.range(0.1, 0.5),
                         tint: PLANET_TINTS[rng.below(PLANET_TINTS.len() as u32) as usize],
-                        scale: radius / PLANET_MESH_RADIUS,
                         approach_radius,
                     });
                 }

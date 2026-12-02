@@ -236,3 +236,40 @@ fn inventory_panel_steps_ride_along_with_the_frame_that_takes_the_next_step() {
     assert_eq!(frame.pack, [ScenePack::Open, ScenePack::Tools]);
     assert_eq!(frame.shots, ["pack.png"]);
 }
+
+#[test]
+fn fly_holds_the_steering_for_its_frames_then_moves_on() {
+    use crate::testbed::scene::SceneFly;
+    let mut run = script(vec![
+        SceneStep::Fly(SceneFly {
+            yaw: 0.5,
+            pitch: -0.25,
+            boost: true,
+            frames: 2,
+        }),
+        SceneStep::Wait { frames: 1 },
+    ]);
+
+    for _ in 0..2 {
+        let frame = run.frame(true);
+        assert_eq!(
+            (frame.ship.yaw, frame.ship.pitch, frame.ship.boost),
+            (0.5, -0.25, true)
+        );
+    }
+    let frame = run.frame(true);
+    assert!(!frame.ship.boost && !frame.land);
+    assert_eq!(run.frames(), 3);
+}
+
+#[test]
+fn land_presses_the_action_for_one_frame() {
+    let mut run = script(vec![SceneStep::Land, SceneStep::Shot("w.png".to_owned())]);
+
+    let frame = run.frame(true);
+    assert!(frame.land);
+    assert!(frame.shots.is_empty());
+    let frame = run.frame(true);
+    assert!(!frame.land);
+    assert_eq!(frame.shots, ["w.png"]);
+}

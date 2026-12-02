@@ -1,10 +1,13 @@
 //! The space session: the domain state, the picture and the controls, advanced one frame at a
 //! time until the player lands.
 
+use crate::ui::{ClaySkin, SpaceLayout, UiSpace, draw_clay_stick, draw_space_hud, space_layout};
 use iso::space::{PlanetId, SpaceEvent, SpaceState, SystemId, world_seed_for};
 
-use super::input::SpaceInput;
+use super::input::{SpaceInput, button_held};
 use super::view::SpaceView;
+use iso::space::ShipInput;
+use iso::testbed::ReportSpace;
 
 /// Why a session ends.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -14,15 +17,23 @@ pub(crate) enum SpaceExit {
 }
 
 /// The action the HUD offers.
-#[allow(dead_code, reason = "the clay HUD of the next phase reads it")]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Prompt {
     Land,
     Jump,
 }
 
-/// What the HUD shows: the hook the clay HUD draws from.
-#[allow(dead_code, reason = "the clay HUD of the next phase reads it")]
+impl Prompt {
+    /// The verb on the action button.
+    pub(crate) const fn verb(self) -> &'static str {
+        match self {
+            Self::Land => "Aterrizar",
+            Self::Jump => "Saltar",
+        }
+    }
+}
+
+/// What the HUD shows, before it is turned into the kit's frame.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct SpaceHud {
     pub(crate) hull: u8,
@@ -32,7 +43,6 @@ pub(crate) struct SpaceHud {
 }
 
 /// The name a system goes by until the galaxy names them: its number, from 1.
-#[allow(dead_code, reason = "the clay HUD of the next phase reads it")]
 pub(crate) fn system_name(id: SystemId) -> String {
     format!("Sistema {}", id.0 + 1)
 }
@@ -57,6 +67,9 @@ pub(crate) struct SpaceSession {
     view: SpaceView,
     input: SpaceInput,
     game_seed: u64,
+    skin: Option<ClaySkin>,
+    /// Time since the flight began, for the HUD's idle motion.
+    clock_ms: f64,
 }
 
 impl SpaceSession {
@@ -65,19 +78,48 @@ impl SpaceSession {
     pub(crate) async fn load(game_seed: u64) -> Result<Self, String> {
         let state = SpaceState::new(game_seed);
         let view = SpaceView::load(game_seed, &state.ship.pose).await?;
+        let skin = ClaySkin::load(crate::game::client_path, std::iter::empty()).await;
         Ok(Self {
             state,
             view,
             input: SpaceInput::new(),
             game_seed,
+            skin,
+            clock_ms: 0.0,
         })
+    }
+
+    /// Makes the controls those of a phone (`true`) or a desktop (`false`): scripted runs.
+    pub(crate) fn set_touch(&mut self, touch: bool) {
+        self.input = SpaceInput::with_touch(touch);
+    }
+
+    /// Runs `stage` on the state and puts the camera straight behind the ship it leaves.
+    pub(crate) fn stage(&mut self, stage: impl FnOnce(&mut SpaceState)) {
+        stage(&mut self.state);
+        self.view.snap(&self.state);
     }
 
     /// Advances the flight by one frame of `frame_ms` milliseconds; `Some` when it is over.
     pub(crate) fn update(&mut self, frame_ms: f64) -> Option<SpaceExit> {
+        let layout = self.layout();
+        let controls = self
+            .input
+            .poll(layout.as_ref().filter(|_| self.ui().verb.is_some()));
+        self.update_with(frame_ms, controls.ship, controls.action)
+    }
+
+    /// Advances the flight by one frame of `frame_ms` milliseconds with the given steering and
+    /// action, instead of reading them: scripted runs.
+    pub(crate) fn update_with(
+        &mut self,
+        frame_ms: f64,
+        ship: ShipInput,
+        action: bool,
+    ) -> Option<SpaceExit> {
         let dt = (frame_ms / 1000.0) as f32;
-        let controls = self.input.poll();
-        let events = self.state.step(controls.ship, controls.action, dt);
+        self.clock_ms += frame_ms;
+        let events = self.state.step(ship, action, dt);
         self.view.update(&self.state, &events, dt);
         exit_for(&events, self.game_seed)
     }
@@ -85,11 +127,20 @@ impl SpaceSession {
     /// Paints the frame.
     pub(crate) fn draw(&self) {
         self.view.draw(&self.state);
-        self.input.draw();
+        let Some(skin) = &self.skin else {
+            self.input.draw();
+            return;
+        };
+        let ui = self.ui();
+        let layout = space_layout(skin, &ui);
+        let held = ui.verb.is_some() && button_held(&layout);
+        draw_space_hud(skin, &ui, &layout, self.clock_ms, held);
+        if self.input.touch_visible() {
+            draw_clay_stick(skin, &self.input.stick_view(), None, self.clock_ms);
+        }
     }
 
     /// What the HUD shows now.
-    #[allow(dead_code, reason = "the clay HUD of the next phase reads it")]
     pub(crate) fn hud_state(&self) -> SpaceHud {
         let prompt = if self.state.approached().is_some() {
             Some(Prompt::Land)
@@ -104,6 +155,37 @@ impl SpaceSession {
             prompt,
             system_name: system_name(self.state.system_id()),
         }
+    }
+
+    /// Where the flight stands, for a scripted run's report.
+    pub(crate) fn report(&self) -> ReportSpace {
+        let hud = self.hud_state();
+        ReportSpace {
+            system: self.state.system_id().0,
+            ship: self.state.ship.pose.position.to_array(),
+            hull: hud.hull,
+            prompt: hud.prompt.map(|prompt| prompt.verb().to_owned()),
+            time: self.state.time,
+        }
+    }
+
+    /// The kit's frame of the HUD.
+    fn ui(&self) -> UiSpace {
+        let hud = self.hud_state();
+        UiSpace {
+            hull: hud.hull,
+            max_hull: hud.max_hull,
+            verb: hud.prompt.map(|prompt| prompt.verb().to_owned()),
+            system_name: hud.system_name,
+            touch: self.input.touch_visible(),
+        }
+    }
+
+    /// Where the HUD puts its pieces on this screen, when the kit is loaded.
+    fn layout(&self) -> Option<SpaceLayout> {
+        self.skin
+            .as_ref()
+            .map(|skin| space_layout(skin, &self.ui()))
     }
 }
 

@@ -47,13 +47,13 @@ use crate::touch::{TouchControls, coarse_pointer};
 
 /// Where a manifest path is fetched from.
 #[cfg(target_arch = "wasm32")]
-fn client_path(path: &str) -> String {
+pub(crate) fn client_path(path: &str) -> String {
     format!("./{path}")
 }
 
 /// Where a manifest path is fetched from.
 #[cfg(not(target_arch = "wasm32"))]
-fn client_path(path: &str) -> String {
+pub(crate) fn client_path(path: &str) -> String {
     crate::app::asset_path(path)
 }
 

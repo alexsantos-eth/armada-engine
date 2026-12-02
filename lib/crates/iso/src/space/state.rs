@@ -94,15 +94,26 @@ impl SpaceState {
 
     fn jump(&mut self, events: &mut Vec<SpaceEvent>) {
         let next = self.galaxy.next(self.system.id);
-        self.system = self.galaxy.system(next);
+        self.enter(next);
+        self.approach.update(None, events);
+        events.push(SpaceEvent::Jump(next));
+    }
+
+    /// Moves the ship to the spawn of system `id`, keeping its hull.
+    pub fn enter(&mut self, id: SystemId) {
+        self.system = self.galaxy.system(id);
         let hull = self.ship.hull;
         self.ship.respawn(self.system.spawn);
         self.ship.hull = hull;
         self.meteors.clear();
         self.meteors
             .update(self.ship.pose.position, &self.system, self.time, 0.0);
-        self.approach.update(None, events);
-        events.push(SpaceEvent::Jump(next));
+    }
+
+    /// Sets the clock (tests, testbed scenes): the planets move to where they are at `seconds`.
+    pub fn set_time(&mut self, seconds: f64) {
+        self.time = seconds;
+        self.refresh_meteors();
     }
 
     /// Places the ship (tests, testbed scenes); keeps the system unchanged.
@@ -111,6 +122,13 @@ impl SpaceState {
         self.ship.pose.yaw = yaw;
         self.ship.pose.pitch = pitch;
         self.ship.velocity = self.ship.pose.forward() * self.ship.velocity.length();
+        self.refresh_meteors();
+    }
+
+    /// Seeds the meteors around the ship's place at the current time.
+    fn refresh_meteors(&mut self) {
+        self.meteors
+            .update(self.ship.pose.position, &self.system, self.time, 0.0);
     }
 }
 

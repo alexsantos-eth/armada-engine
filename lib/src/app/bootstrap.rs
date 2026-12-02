@@ -49,13 +49,6 @@ fn after_space(exit: SpaceExit) -> (Route, Option<u64>) {
 /// minigame runs first, and the game starts when the ship lands.
 pub(crate) async fn run() {
     let mut route = crate::gui::current();
-    let mut landed = None;
-    if route.starts_in_space() {
-        let Some(exit) = loops::run_space().await else {
-            return;
-        };
-        (route, landed) = after_space(exit);
-    }
     let scene = match crate::testbed::scene_path() {
         Some(path) => match crate::testbed::load_scene(&path) {
             Ok(scene) => Some((path, scene)),
@@ -66,10 +59,38 @@ pub(crate) async fn run() {
         },
         None => None,
     };
+    let mut landed = None;
+    let mut resumed = None;
+    match scene.as_ref().and_then(|(path, scene)| {
+        scene
+            .space
+            .as_ref()
+            .map(|setup| (scene, setup, crate::testbed::out_dir(path, &scene.out)))
+    }) {
+        Some((scene, setup, out)) => {
+            let Some((exit, script)) = loops::run_space_scripted(scene, setup, out).await else {
+                return;
+            };
+            (route, landed) = after_space(exit);
+            resumed = Some(script);
+        }
+        None if route.starts_in_space() => {
+            let Some(exit) = loops::run_space().await else {
+                return;
+            };
+            (route, landed) = after_space(exit);
+        }
+        None => {}
+    }
     let mut game = Game::new(route, scene.as_ref().map(|(_, scene)| scene), landed).await;
     if let Some((path, scene)) = &scene {
-        let out = crate::testbed::out_dir(path, &scene.out);
-        crate::testbed::begin(&mut game, scene, out);
+        match resumed {
+            Some(script) => crate::testbed::begin_with(&mut game, scene, script),
+            None => {
+                let out = crate::testbed::out_dir(path, &scene.out);
+                crate::testbed::begin(&mut game, scene, out);
+            }
+        }
     }
     loops::run(game, route).await;
 }

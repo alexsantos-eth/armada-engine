@@ -2,13 +2,14 @@
 //!
 //! Keyboard: WASD or the arrows steer (left/right yaw, up/down pitch), Shift boosts, E or Space is
 //! the action. Touch: the stick's x is yaw, its y pitch, and pushing it to the edge (the run lock
-//! on foot) is boost; a second finger tapped while steering stands in for the action until the
-//! HUD has its button.
+//! on foot) is boost. The action is also the HUD's round button, clicked or tapped (a finger on it
+//! never starts the stick).
 
 use iso::space::ShipInput;
 use macroquad::prelude::*;
 
 use crate::touch::{RawTouch, RawTouchPhase, TouchControls, coarse_pointer};
+use crate::ui::SpaceLayout;
 
 /// How much of the stick's travel counts as full turn: less than the whole, so the thumb need not
 /// reach the rim.
@@ -85,7 +86,27 @@ const fn touch_phase(phase: TouchPhase) -> RawTouchPhase {
     }
 }
 
-/// Reads the keyboard and the touch stick.
+/// Whether the mouse or a finger is down on the action button.
+pub(crate) fn button_held(layout: &SpaceLayout) -> bool {
+    let (mx, my) = mouse_position();
+    (is_mouse_button_down(MouseButton::Left) && layout.action_hit(mx, my))
+        || touches().iter().any(|touch| {
+            !matches!(touch.phase, TouchPhase::Ended | TouchPhase::Cancelled)
+                && layout.action_hit(touch.position.x, touch.position.y)
+        })
+}
+
+/// Whether the mouse or a finger went down on the action button this frame.
+fn button_pressed(layout: &SpaceLayout) -> bool {
+    let (mx, my) = mouse_position();
+    (is_mouse_button_pressed(MouseButton::Left) && layout.action_hit(mx, my))
+        || touches().iter().any(|touch| {
+            touch.phase == TouchPhase::Started
+                && layout.action_hit(touch.position.x, touch.position.y)
+        })
+}
+
+/// Reads the keyboard, the touch stick and the action button.
 pub(crate) struct SpaceInput {
     touch: TouchControls,
 }
@@ -97,8 +118,22 @@ impl SpaceInput {
         }
     }
 
-    /// This frame's controls.
-    pub(crate) fn poll(&mut self) -> Controls {
+    /// Input as on a phone (`true`) or a desktop (`false`), for scripted runs.
+    pub(crate) fn with_touch(touch: bool) -> Self {
+        Self {
+            touch: TouchControls::new(touch),
+        }
+    }
+
+    /// Whether the touch controls are on.
+    pub(crate) fn touch_visible(&self) -> bool {
+        self.touch.visible()
+    }
+
+    /// This frame's controls; `button` is the action button when the HUD offers one.
+    pub(crate) fn poll(&mut self, button: Option<&SpaceLayout>) -> Controls {
+        self.touch
+            .set_ui_blocks(button.map(|layout| layout.action).into_iter().collect());
         let raw: Vec<RawTouch> = touches()
             .iter()
             .map(|touch| RawTouch {
@@ -124,11 +159,16 @@ impl SpaceInput {
             ship: merge(keyboard_ship(&held_keys()), stick),
             action: is_key_pressed(KeyCode::E)
                 || is_key_pressed(KeyCode::Space)
-                || frame.jump_pressed,
+                || button.is_some_and(button_pressed),
         }
     }
 
-    /// Paints the stick while a finger drives it.
+    /// The stick as it is drawn this frame.
+    pub(crate) fn stick_view(&self) -> crate::touch::StickView {
+        self.touch.view(screen_width(), screen_height())
+    }
+
+    /// Paints the plain stick while a finger drives it, when the kit is not loaded.
     pub(crate) fn draw(&self) {
         self.touch.draw();
     }

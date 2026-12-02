@@ -6,6 +6,20 @@ planetas para aterrizar. De momento **todo planeta lleva al mismo mundo** que ya
 El plan de planetas distintos (`PLANETAS.md`, PR #115) queda para después y este minijuego le deja
 el enchufe preparado (`PlanetId` → semilla del mundo).
 
+## 0. Estado de v1
+
+Implementado en esta rama (fases 1 a 5):
+
+- **Dominio** `iso::space` completo (galaxia, sistemas, nave, meteoros, choques, aproximación, aterrizaje, salto), con tests.
+- **Assets**: nave, 4 meteoros, planeta, nubes, estrella y portal como `.vox` en `lib/assets/space/` y mallas en `lib/content/space/`. Las nubes son pocas bolsas pequeñas para que el planeta se vea.
+- **Render 3D** en Macroquad, cámara de persecución, cielo, llama del propulsor (columna continua desde las dos toberas) y nave a un cuarto del ancho de la pantalla.
+- **Juego**: meteoros y choques (casco 5), aproximación, aterrizaje en el mundo y portal de salto al sistema siguiente; ruta `/space` y `--space`.
+- **HUD clay** por el kit: casco (`hull_pip`), nombre «Sistema N», botón «Aterrizar»/«Saltar» (clic, toque o E/Espacio). Sin sonido todavía (3.5 sigue abierto).
+- **Testbed**: cabecera `space` y pasos `fly` y `land` ([TESTBED.md](TESTBED.md)); escenas `pr-space-*.json`.
+- Cambios sobre el plan: `Planet::scale` y `PLANET_MESH_RADIUS` se quitaron (el cliente escala por la malla real); `hud.rs` es `src/ui/space.rs` y `space_draw.rs`; la esfera de choque de la nave pasó de 2 a 3 unidades al hacerla más grande.
+
+Queda para después lo de la sección 7.
+
 ## 1. Decisiones de fondo
 
 | Decisión | Elección | Por qué |
@@ -84,7 +98,7 @@ Determinista, con tests en `.test.rs` separados y `mod.md` por carpeta (reglas d
   llama del propulsor de partículas clay).
 - `input.rs` — teclado y el stick flotante de `touch` → `ShipInput`.
 - `session.rs` — `SpaceSession` dueño del estado; `update(frame_ms) -> Option<SpaceExit>`.
-- `hud.rs` — el HUD clay del espacio (ver 3.4).
+- El HUD clay del espacio vive en `src/ui/space.rs` y `space_draw.rs` (ver 3.4).
 
 `app::run`: si la ruta es `Route::Space`, corre el bucle de `space` hasta `SpaceExit::Land`,
 entonces construye `Game` con la semilla de `landing::world_seed_for` y entra al bucle de siempre
@@ -120,8 +134,9 @@ mano: se regenera con este script.
 
 Nada de formas o colores inventados en Rust. Se extiende el kit `lib/web/ui/`:
 
-- Barra de casco (corazones o segmentos clay), nombre del sistema, aviso «Aterrizar» /
-  «Saltar» (reutiliza el botón de acción), retícula suave al centro.
+- Barra de casco (5 puntos clay `hull_pip` sobre una etiqueta `toast`), nombre del sistema (otra
+  etiqueta `toast`), aviso «Aterrizar» / «Saltar» (reutiliza el botón de acción `action`, tocable en
+  táctil). La retícula del plan no se hizo.
 - `export-ui.cjs` → `lib/content/ui/`; se dibuja con `src/gui/clay/` / `ui::draw`.
 
 ### 3.5 Sonido (opcional en v1)
@@ -134,8 +149,8 @@ Zumbido del motor que sube con el impulso, golpe de meteoro, «whoosh» de salto
 - Tests de dominio: galaxia determinista por semilla, planetas sin solaparse con la estrella ni
   entre sí, cinturones fuera de las órbitas de aterrizaje, nave que no atraviesa planetas,
   meteoros sembrados igual dos veces, `world_seed_for` igual para todos.
-- Testbed: campo `"space": { "system": 0, "ship": [x,y,z], "facing": [yaw, pitch], "t": 12.0 }`
-  en `scene.json` (formato añadido a `TESTBED.md`) para encuadrar.
+- Testbed: campo `"space": { "system": 0, "ship": [x,y,z], "facing": [yaw, pitch], "t": 12.0,
+  "approach": true }` en `scene.json` y pasos `fly` y `land` (formato en `TESTBED.md`) para encuadrar.
 - Escenas `lib/scenes/pr-space-*.json`: crucero hacia un planeta, cinturón de meteoros, aviso de
   aterrizar, portal y la llegada al mundo tras aterrizar.
 

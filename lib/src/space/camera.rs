@@ -8,17 +8,20 @@ use iso::space::{Pose, Vec3 as DomainVec3, forward_from};
 use macroquad::prelude::*;
 
 /// Distance behind the ship at cruise, in world units.
-pub(crate) const DISTANCE: f32 = 15.0;
+pub(crate) const DISTANCE: f32 = 18.0;
 /// Extra distance behind the ship under boost.
-pub(crate) const BOOST_DISTANCE: f32 = 4.0;
+pub(crate) const BOOST_DISTANCE: f32 = 5.0;
 /// Height above the ship's line of flight.
-pub(crate) const HEIGHT: f32 = 4.6;
+pub(crate) const HEIGHT: f32 = 7.5;
 /// How far ahead of the ship the camera looks.
-pub(crate) const LOOK_AHEAD: f32 = 32.0;
+pub(crate) const LOOK_AHEAD: f32 = 38.0;
+/// How far below the ship's line of flight the camera aims, which lifts the ship up the screen so
+/// its flame stays in view.
+pub(crate) const LOOK_DROP: f32 = 7.0;
 /// Field of view at cruise, radians.
-pub(crate) const FOV: f32 = 1.05;
+pub(crate) const FOV: f32 = 0.9;
 /// Field of view under boost, radians.
-pub(crate) const BOOST_FOV: f32 = 1.22;
+pub(crate) const BOOST_FOV: f32 = 1.06;
 /// Natural frequency of the heading spring (1/s): higher follows tighter.
 pub(crate) const TURN_OMEGA: f32 = 6.5;
 /// Natural frequency of the distance and field-of-view springs (1/s).
@@ -116,7 +119,7 @@ impl ChaseCamera {
         let up = glam_of(up);
         CameraView {
             eye: -behind * self.distance + up * HEIGHT,
-            target: glam_of(forward_from(pose.yaw, pose.pitch)) * LOOK_AHEAD,
+            target: glam_of(forward_from(pose.yaw, pose.pitch)) * LOOK_AHEAD - up * LOOK_DROP,
             up,
             fov: self.fov,
         }

@@ -148,6 +148,55 @@ pub struct SceneCarry {
     pub amount: u32,
 }
 
+/// Where a scene starts a flight through space: the system, the ship's pose and the clock.
+///
+/// The ship goes where `approach`, `gate` or `belt` say (the first one set wins) and otherwise to
+/// `ship`; `facing` overrides the heading that placement picked.
+#[derive(Clone, Debug, Default, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SceneSpace {
+    /// The star system, by number from zero; the home system by default.
+    #[serde(default)]
+    pub system: u32,
+    /// Where the ship is, in world units.
+    #[serde(default)]
+    pub ship: Option<[f32; 3]>,
+    /// The heading, `[yaw, pitch]` in radians.
+    #[serde(default)]
+    pub facing: Option<[f32; 2]>,
+    /// Seconds since the flight began: where the planets are on their orbits.
+    #[serde(default)]
+    pub t: f64,
+    /// Puts the ship inside the approach radius of `planet`, with the landing prompt up.
+    #[serde(default)]
+    pub approach: bool,
+    /// The planet `approach` is about, by index in its system.
+    #[serde(default)]
+    pub planet: usize,
+    /// Puts the ship in range of the jump gate.
+    #[serde(default)]
+    pub gate: bool,
+    /// Puts the ship in the middle of the belt with this index, flying along it.
+    #[serde(default)]
+    pub belt: Option<usize>,
+}
+
+/// Steering held for a number of frames of a flight.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SceneFly {
+    /// Turn to the right (positive) or left, from -1 to 1.
+    #[serde(default)]
+    pub yaw: f32,
+    /// Nose up (positive) or down, from -1 to 1.
+    #[serde(default)]
+    pub pitch: f32,
+    /// Holds the boost.
+    #[serde(default)]
+    pub boost: bool,
+    pub frames: u32,
+}
+
 /// One step of a run, in the order the scene lists them.
 #[derive(Clone, Debug, PartialEq, Deserialize)]
 #[serde(rename_all = "lowercase", deny_unknown_fields)]
@@ -179,6 +228,11 @@ pub enum SceneStep {
     Trade(SceneTrade),
     /// Does something with the inventory panel.
     Pack(ScenePack),
+    /// Steers the ship of a flight for a number of frames.
+    Fly(SceneFly),
+    /// Presses the action button of a flight for one frame: lands on the planet in range or jumps
+    /// through the gate in range.
+    Land,
     /// Writes the frame as a PNG under the run's output directory.
     Shot(String),
 }
@@ -194,6 +248,8 @@ impl SceneStep {
                 | Self::Jetpack
                 | Self::Gather { .. }
                 | Self::Wait { .. }
+                | Self::Fly(_)
+                | Self::Land
                 | Self::Shot(_)
         )
     }
@@ -301,6 +357,10 @@ pub struct Scene {
     /// Opens the world editor's menus over the run, in the state this describes.
     #[serde(default)]
     pub maker: Option<SceneMaker>,
+    /// Starts the run in space, as the minigame at `/space` does, instead of in the world; a `land`
+    /// step then goes on to the world of the planet.
+    #[serde(default)]
+    pub space: Option<SceneSpace>,
     /// What is built before the first step.
     #[serde(default)]
     pub edits: Vec<SceneEdit>,
@@ -348,6 +408,11 @@ pub fn parse_scene(json: &str) -> Result<Scene, String> {
                 "{name} is not a shot name: it has to be a plain file name ending in .png"
             ));
         }
+    }
+    if let Some(space) = &scene.space
+        && !space.t.is_finite()
+    {
+        return Err("space.t has to be a finite number of seconds".to_owned());
     }
     for edit in &scene.edits {
         if edit.times() == 0 {

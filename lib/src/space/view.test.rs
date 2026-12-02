@@ -86,7 +86,6 @@ fn planet() -> Planet {
         radius: 12.0,
         spin: 0.3,
         tint: [255, 255, 255],
-        scale: 1.2,
         approach_radius: 50.0,
     }
 }

@@ -1,0 +1,10 @@
+{
+  "window": [1280, 800],
+  "space": { "system": 0, "t": 12.0, "gate": true },
+  "steps": [
+    { "wait": { "frames": 6 } },
+    { "shot": "space-gate.png" }
+  ],
+  "out": "shots",
+  "maxFrames": 300
+}

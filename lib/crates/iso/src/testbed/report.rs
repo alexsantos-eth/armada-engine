@@ -27,6 +27,19 @@ pub struct ReportEntity {
     pub elevation: i32,
 }
 
+/// Where a flight through space ended.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct ReportSpace {
+    /// The star system, by number from zero.
+    pub system: u32,
+    pub ship: [f32; 3],
+    pub hull: u8,
+    /// The verb the action button offered, if it offered one.
+    pub prompt: Option<String>,
+    /// Seconds since the flight began.
+    pub time: f64,
+}
+
 /// Everything a run answers with.
 #[derive(Clone, Debug, Default, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -43,6 +56,9 @@ pub struct Report {
     pub phase: String,
     /// Where the player ended; absent when the run ended before the player was placed.
     pub player: Option<ReportPlayer>,
+    /// Where the ship ended, when the run flew through space.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub space: Option<ReportSpace>,
     /// What stands in the chunks the run had loaded.
     pub entities: Vec<ReportEntity>,
     /// Anything worth knowing: an edit that changed nothing, a budget that ran out.

@@ -29,7 +29,7 @@ pub const VELOCITY_SMOOTHING: f32 = 2.5;
 /// Seconds of invulnerability after a hit or a respawn.
 pub const INVULNERABILITY_SECS: f32 = 1.5;
 /// Collision sphere radius of the ship.
-pub const SHIP_RADIUS: f32 = 2.0;
+pub const SHIP_RADIUS: f32 = 3.0;
 
 /// Steering input. `yaw` positive turns right, `pitch` positive pitches the nose up; both in -1..1.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]

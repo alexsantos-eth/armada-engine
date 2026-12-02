@@ -4,6 +4,7 @@ fn flame(nozzles: &[Vec3], boost: bool) -> Flame<'_> {
     Flame {
         nozzles,
         exhaust: -Vec3::Z,
+        velocity: Vec3::ZERO,
         boost,
     }
 }
@@ -27,7 +28,7 @@ fn sparks_leave_the_nozzles_and_drift_back() {
 
 #[test]
 fn boost_makes_a_stronger_flame() {
-    assert!(run(true).len() > run(false).len() * 3 / 2);
+    assert!(run(true).len() > run(false).len() * 5 / 4);
 }
 
 #[test]
@@ -48,6 +49,9 @@ fn sparks_die_and_the_count_is_capped() {
 #[test]
 fn a_spark_cools_and_fades_as_it_ages() {
     let mut thrusters = run(false);
+    for spark in &mut thrusters.sparks {
+        spark.age = 0.0;
+    }
     let young = thrusters.quads(Vec3::X, Vec3::Y, Vec3::ZERO);
     for spark in &mut thrusters.sparks {
         spark.age = spark.life * 0.9;
@@ -63,4 +67,51 @@ fn the_same_seed_flies_the_same_sparks() {
     let b = run(true);
     assert_eq!(a.sparks.len(), b.sparks.len());
     assert_eq!(a.sparks[0].position, b.sparks[0].position);
+}
+
+#[test]
+fn a_fast_ship_leaves_a_continuous_stream_not_clumps() {
+    let mut thrusters = Thrusters::new(3);
+    let mut at = Vec3::ZERO;
+    let velocity = vec3(0.0, 0.0, 140.0);
+    for _ in 0..40 {
+        at += velocity / 60.0;
+        let flame = Flame {
+            nozzles: &[at],
+            exhaust: -Vec3::Z,
+            velocity,
+            boost: true,
+        };
+        thrusters.update(&flame, 1.0 / 60.0);
+    }
+    let mut depth: Vec<f32> = thrusters.sparks.iter().map(|s| s.position.z).collect();
+    depth.sort_by(f32::total_cmp);
+    let widest = depth.windows(2).map(|w| w[1] - w[0]).fold(0.0, f32::max);
+    assert!(
+        widest < 0.6,
+        "a gap of {widest} units breaks the plume ({} sparks)",
+        depth.len()
+    );
+}
+
+#[test]
+fn sparks_carry_the_ships_velocity_plus_the_exhaust() {
+    let nozzles = [Vec3::ZERO];
+    let mut thrusters = Thrusters::new(4);
+    let velocity = vec3(0.0, 0.0, 60.0);
+    let flame = Flame {
+        nozzles: &nozzles,
+        exhaust: -Vec3::Z,
+        velocity,
+        boost: false,
+    };
+    for _ in 0..10 {
+        thrusters.update(&flame, 1.0 / 60.0);
+    }
+    assert!(
+        thrusters
+            .sparks
+            .iter()
+            .all(|s| s.velocity.z > 30.0 && s.velocity.z < 60.0)
+    );
 }

@@ -13,7 +13,6 @@ fn counts_are_in_range() {
         assert!((1..=2).contains(&s.belts.len()));
         for (i, p) in s.planets.iter().enumerate() {
             assert_eq!(p.id.index as usize, i);
-            assert!((p.scale * PLANET_MESH_RADIUS - p.radius).abs() < 1e-4);
         }
     }
 }

@@ -14,14 +14,15 @@ use super::mesh_asset::{self, SpaceMesh};
 use super::sky::{GRADIENT_TOP, Sky, draw_backdrop};
 use super::thrusters::{Flame, Thrusters};
 
-/// The ship's mesh scale: its 42-unit hull becomes a ship a little over four units long.
-pub(crate) const SHIP_SCALE: f32 = 0.11;
+/// The ship's mesh scale: its 42-unit hull becomes a ship a little under nine units long, about a
+/// quarter of the screen wide from the chase camera.
+pub(crate) const SHIP_SCALE: f32 = 0.21;
 /// How much bigger than a meteor's collision radius its rock is drawn.
 pub(crate) const METEOR_FIT: f32 = 1.1;
 /// Seconds a hit wobbles the ship.
 pub(crate) const WOBBLE_SECS: f32 = 0.7;
 /// Where the thruster nozzles are in ship-mesh units.
-const NOZZLES: [Vec3; 2] = [vec3(-21.0, -2.5, 6.5), vec3(-21.0, -2.5, -6.5)];
+const NOZZLES: [Vec3; 2] = [vec3(-21.0, -3.0, 4.5), vec3(-21.0, -3.0, -4.5)];
 /// Axial tilt of the planets, radians.
 const PLANET_TILT: f32 = 0.35;
 /// How fast the cloud shell turns compared to the planet.
@@ -215,10 +216,16 @@ impl SpaceView {
             &Flame {
                 nozzles: &nozzles,
                 exhaust: -glam_of(pose.forward()),
+                velocity: glam_of(state.ship.velocity),
                 boost: state.ship.boost,
             },
             dt,
         );
+    }
+
+    /// Puts the camera and the flame straight behind the ship of `state`, as after a jump.
+    pub(crate) fn snap(&mut self, state: &SpaceState) {
+        self.camera.snap(&state.ship.pose);
     }
 
     /// The camera of the frame, relative to the ship.
@@ -351,7 +358,7 @@ impl SpaceView {
         self.glow
             .draw(&mesh_of(&halo), Mat4::IDENTITY, Falloff::Soft);
         self.glow
-            .draw(&mesh_of(&sparks), Mat4::IDENTITY, Falloff::Sharp);
+            .draw(&mesh_of(&sparks), Mat4::IDENTITY, Falloff::Soft);
         self.glow.release();
     }
 }

@@ -2,6 +2,7 @@
 
 use crate::lighting::BakePhase;
 use crate::services::NormalizedInput;
+use crate::space::ShipInput;
 use crate::testbed::scene::{SceneEdit, ScenePack, SceneStep, SceneTrade};
 
 /// What one scripted frame does, for the client to carry out.
@@ -19,6 +20,10 @@ pub struct ScriptFrame {
     pub trade: Vec<SceneTrade>,
     /// What the player does with the mobile inventory panel this frame, in order.
     pub pack: Vec<ScenePack>,
+    /// The steering held this frame of a flight.
+    pub ship: ShipInput,
+    /// Whether the action button is pressed this frame of a flight.
+    pub land: bool,
     /// The shots written after this frame is drawn.
     pub shots: Vec<String>,
     /// Whether the run is over: every step was taken, or the frame budget ran out.
@@ -165,6 +170,24 @@ impl Script {
                     if self.spend(frames) {
                         continue;
                     }
+                    self.frames += 1;
+                    return frame;
+                }
+                SceneStep::Fly(fly) => {
+                    if self.spend(fly.frames) {
+                        continue;
+                    }
+                    frame.ship = ShipInput {
+                        yaw: fly.yaw,
+                        pitch: fly.pitch,
+                        boost: fly.boost,
+                    };
+                    self.frames += 1;
+                    return frame;
+                }
+                SceneStep::Land => {
+                    frame.land = true;
+                    self.at += 1;
                     self.frames += 1;
                     return frame;
                 }

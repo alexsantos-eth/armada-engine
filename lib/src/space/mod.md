@@ -4,13 +4,17 @@ Este dominio de cliente dibuja y maneja el minijuego de exploración espacial: l
 
 La ruta `Route::Space` (`--space` en nativo, `/space` en web) corre `loops::run_space` antes que el juego: la sesión vuela hasta que llega `SpaceEvent::Land`, y `SpaceExit::Land { world_seed }` (con `world_seed_for(planeta, semilla del juego)`) hace que `app::run` cree el `Game` normal con esa semilla y la ruta `Plain`. Mientras dura el vuelo se amplía la capacidad de las llamadas de dibujo de Macroquad (las mallas llegan a 6 000 vértices y 36 000 índices) y se restaura al aterrizar.
 
-Las mallas son las de `content/space/*.mesh` (nunca se editan a mano; las genera `artifacts/vox/space/space_mesh.py`). `mesh_asset` las parte en trozos de ≤ 3 000 vértices y ≤ 9 000 índices para que quepan en una llamada de dibujo. El modelo mira a +x (morro), +y arriba, +z el ala derecha; el dominio mira a +z con yaw 0, así que `view::pose_matrix` arma la matriz con las columnas (adelante, arriba, derecha) de `Pose::axes()`. La escala de cada cuerpo sale de la malla cargada (`radius`, `body_radius`) y no de `Planet::scale`: `PLANET_MESH_RADIUS` del dominio vale 10 y la malla real mide ~27.
+Las mallas son las de `content/space/*.mesh` (nunca se editan a mano; las genera `artifacts/vox/space/space_mesh.py`). `mesh_asset` las parte en trozos de ≤ 3 000 vértices y ≤ 9 000 índices para que quepan en una llamada de dibujo. El modelo mira a +x (morro), +y arriba, +z el ala derecha; el dominio mira a +z con yaw 0, así que `view::pose_matrix` arma la matriz con las columnas (adelante, arriba, derecha) de `Pose::axes()`. La escala de cada cuerpo sale de la malla cargada (`radius`, `body_radius`) (el dominio no guarda escala de malla).
 
 Todo se dibuja con origen en la nave (restando su posición en la CPU) para que ninguna coordenada grande llegue a una matriz `f32`. La matriz del modelo es el uniforme `Model` de Macroquad (`push_model_matrix` por instancia); la luz va en uniformes propios (`SunDir` hacia la estrella desde cada objeto, `SunColor`, `AmbientTop`/`AmbientBottom`, `Rim`, `Tint`, `Emissive`). El sombreado es lambert envuelto, ambiente hemisférico y un borde suave, sin contraste extra. El framebuffer por defecto ya trae profundidad; `clear_background` la limpia cada fotograma. El material no hace nada con el grado del mundo.
 
 El brillo aditivo (halo de la estrella, nebulosa, estrellas del cielo, chispas del propulsor) usa un segundo shader (`glow`) con prueba de profundidad pero sin escritura, así que un planeta tapa lo que tiene detrás. La cámara no tiembla nunca: el golpe de un meteoro solo hace temblar y alabear la nave (`view::Wobble`).
 
-`SpaceSession::hud_state` es el enchufe del HUD clay de la fase siguiente (casco, aviso `Land`/`Jump`, nombre del sistema); de momento no se dibuja ningún texto. El toque de un segundo dedo con el stick activo hace de acción hasta que el HUD tenga su botón.
+El HUD es del kit clay y vive en [`src/ui/`](../ui/mod.md) (`space.rs`, `space_draw.rs`): `SpaceSession::hud_state` da casco, aviso `Land`/`Jump` y nombre del sistema; la sesión lo convierte en un `UiSpace` y lo dibuja con las piezas del kit (etiquetas `toast` con los puntos de casco `hull_pip`/`hull_pip_empty` y el nombre «Sistema N», y el botón redondo `action` con el verbo «Aterrizar» o «Saltar»; con el kit sin cargar no hay HUD). La acción es también ese botón, con ratón o con el dedo (`SpaceInput::poll` recibe su `SpaceLayout`): un toque sobre él nunca coloca el stick, y se mantiene E y Espacio. En táctil el botón es más grande y no lleva la tecla; el stick se dibuja con las piezas `stick_*` (`draw_clay_stick`).
+
+La nave se dibuja a `SHIP_SCALE` 0,21 (un cuarto del ancho de la pantalla desde la cámara; su esfera de choque sube a 3 unidades para que los meteoros no atraviesen las alas) y la cámara apunta algo por debajo de la línea de vuelo (`LOOK_DROP`) para que la nave quede en el tercio inferior con su llama a la vista. La llama (`thrusters.rs`) sale de las dos toberas medidas en la malla (`NOZZLES`, −21 en x, ±4,5 en z): cientos de brillos suaves por segundo que nacen a mitad de fotograma y heredan la velocidad de la nave, así que se solapan en una columna continua que se encoge y se enfría con la edad (más larga con el impulso). Las nubes de los planetas (`planet_clouds`) son pocas bolsas pequeñas sobre el cuerpo para que el planeta se vea.
+
+Las corridas guionizadas con `space` (ver [`src/testbed/`](../testbed/mod.md)) conducen la sesión con `stage`, `set_touch` y `update_with`, y leen su `report`.
 
 ## Catálogo de API pública
 
@@ -33,6 +37,12 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
   - Firma: `pub(crate) fn update(&mut self, frame_ms: f64) -> Option<SpaceExit> {`
 - [`SpaceSession::draw`](session.rs) — Pinta el fotograma.
   - Firma: `pub(crate) fn draw(&self) {`
+- [`SpaceSession::update_with`](session.rs) — Un fotograma con la guiñada, el cabeceo, el impulso y la acción dados en vez de leídos (corridas guionizadas).
+  - Firma: `pub(crate) fn update_with(&mut self, frame_ms: f64, ship: ShipInput, action: bool) -> Option<SpaceExit> {`
+- [`SpaceSession::stage / set_touch / report`](session.rs) — Colocar la nave y poner la cámara tras ella, encender el táctil y dar el `ReportSpace` de la corrida.
+  - Firma: `pub(crate) fn stage(&mut self, stage: impl FnOnce(&mut SpaceState)) {` / `pub(crate) fn set_touch(&mut self, touch: bool) {` / `pub(crate) fn report(&self) -> ReportSpace {`
+- [`Prompt::verb`](session.rs) — El verbo del botón de acción: «Aterrizar» o «Saltar».
+  - Firma: `pub(crate) const fn verb(self) -> &'static str {`
 - [`SpaceSession::hud_state`](session.rs) — Lo que el HUD enseña: `SpaceHud { hull, max_hull, prompt: Option<Prompt::{Land, Jump}>, system_name }`.
   - Firma: `pub(crate) fn hud_state(&self) -> SpaceHud {`
 - [`exit_for`](session.rs) — La salida que piden los eventos de un paso: `Land(planeta)` abre el mundo de `world_seed_for`.
@@ -79,7 +89,7 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 
 ### `thrusters.rs`
 
-- [`Thrusters`](thrusters.rs) — Las chispas naranja arcilla del propulsor, más y más calientes con el impulso.
+- [`Thrusters`](thrusters.rs) — La columna de brillos naranja arcilla del propulsor: nacen en las toberas con la velocidad de la nave y se encogen al envejecer; más largos y calientes con el impulso.
   - Firma: `pub(crate) struct Thrusters { .. }`
 
 ### `view.rs`
@@ -93,5 +103,5 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 
 ### `input.rs`
 
-- [`SpaceInput::poll`](input.rs) — Teclado (WASD/flechas, Mayúsculas impulso, E/Espacio acción) y el stick flotante de `touch` (x guiñada, y cabeceo, borde = impulso) como `Controls`.
+- [`SpaceInput::poll`](input.rs) — Teclado (WASD/flechas, Mayúsculas impulso, E/Espacio acción), el stick flotante de `touch` (x guiñada, y cabeceo, borde = impulso) y el botón de acción del HUD (clic o toque sobre su `SpaceLayout`, que además queda fuera del stick) como `Controls`.
   - Firma: `pub(crate) fn poll(&mut self) -> Controls {`

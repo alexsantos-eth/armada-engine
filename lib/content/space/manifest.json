@@ -33,17 +33,17 @@
     },
     {
       "name": "planet_clouds",
-      "vertices": 2031,
-      "indices": 11994,
-      "triangles": 3998,
-      "radius": 30.275,
+      "vertices": 2020,
+      "indices": 12000,
+      "triangles": 4000,
+      "radius": 31.859,
       "extent": [
-        57.97,
-        55.96,
-        56.98
+        53.79,
+        54.94,
+        55.86
       ],
-      "bytes": 64624,
-      "skin_triangles": 25824
+      "bytes": 64416,
+      "skin_triangles": 7496
     },
     {
       "name": "star",

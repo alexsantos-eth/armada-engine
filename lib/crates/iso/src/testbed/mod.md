@@ -37,6 +37,8 @@ Tres decisiones que no son obvias:
   - Firma: `pub use report::{Report, ReportEntity, ReportPlayer, entities_in, player_of, refusal_note};`
 - [`Scene`, `SceneEdit`, `ScenePhase`, `SceneStep`, `SceneWorld`, …](mod.rs) — El esquema de `scene.json`.
   - Firma: `pub use scene::{Scene, SceneEdit, ScenePhase, SceneStep, SceneWorld, is_shot_name, parse_scene};`
+- [`SceneSpace`, `SceneFly`, `stage_space`, `ReportSpace`](mod.rs) — La cabecera `space` de una escena, el paso `fly`, la colocación de la nave y la parte del informe que habla del vuelo.
+  - Firma: `pub use space::stage_space;`
 - [`Script`, `ScriptFrame`](mod.rs) — La máquina que decide qué hace cada fotograma.
   - Firma: `pub use script::{Script, ScriptFrame};`
 
@@ -51,12 +53,14 @@ Tres decisiones que no son obvias:
 - [`SceneEdit`](scene.rs) — Un cambio al mundo, en los términos de las siete herramientas del editor.
   - Declaración: `pub enum SceneEdit { Raise, Lower, Surface, Tint, Top, Place, Erase }`
 - [`SceneStep`](scene.rs) — Un paso de la corrida.
-  - Declaración: `pub enum SceneStep { Walk, Jump, Jetpack, Gather, Wait, Settle, Teleport, Phase, Edit, Trade, Pack, Shot }`
+  - Declaración: `pub enum SceneStep { Walk, Jump, Jetpack, Gather, Wait, Settle, Teleport, Phase, Edit, Trade, Pack, Fly, Land, Shot }`
 - [`ScenePack`](scene.rs) — Lo que el jugador hace con el panel de la mochila: `Open`, `Items`, `Tools`, `Close`.
 - [`SceneTrade`](scene.rs) — Lo que el jugador hace en una tienda: `Open`, `Sell`, `Buy`, `Up`, `Down`, `Confirm`, `Close`.
+- [`SceneSpace`](scene.rs) — La cabecera `space`: sistema, nave, rumbo, reloj y qué colocación pedir (`approach`/`planet`, `gate`, `belt`).
+- [`SceneFly`](scene.rs) — El paso `fly`: guiñada, cabeceo, impulso y fotogramas.
 - [`SceneCarry`](scene.rs) — Unidades de un item con que empieza el jugador.
 - [`Scene`](scene.rs) — Una corrida completa, tal como la describe `scene.json`.
-  - Declaración: `pub struct Scene { world, seed, centre, window, zoom, phase, player, carry, wallet, touch, edits, steps, out, max_frames }` (`carry`: items con que empieza el jugador; `wallet`: sus monedas)
+  - Declaración: `pub struct Scene { world, seed, centre, window, zoom, phase, player, carry, wallet, touch, edits, steps, out, max_frames }` (`carry`: items con que empieza el jugador; `wallet`: sus monedas; `space`: la cabecera de una escena de espacio)
 
 #### Funciones y métodos
 
@@ -80,12 +84,17 @@ Tres decisiones que no son obvias:
 - [`DEFAULT_MAX_FRAMES`](scene.rs) — Presupuesto de fotogramas por defecto: 600, treinta segundos al paso fijo.
   - Declaración: `pub const DEFAULT_MAX_FRAMES: u32 = 600;`
 
+### `space.rs`
+
+- [`stage_space`](space.rs) — Deja el `SpaceState` como pide la cabecera `space`: el sistema, el reloj y la nave (`approach`, `gate`, `belt` o `ship`, con `facing` encima). Devuelve las notas de lo que no pudo cumplir (un planeta o un cinturón que no existe).
+  - Firma: `pub fn stage_space(state: &mut SpaceState, setup: &SceneSpace) -> Vec<String> {`
+
 ### `script.rs`
 
 #### Tipos
 
-- [`ScriptFrame`](script.rs) — Lo que hace un fotograma guionizado: la entrada del jugador, la fase, el teletransporte, las ediciones, las capturas y si la corrida terminó.
-  - Declaración: `pub struct ScriptFrame { input, phase, teleport, edits, shots, done, note }`
+- [`ScriptFrame`](script.rs) — Lo que hace un fotograma guionizado: la entrada del jugador, la fase, el teletransporte, las ediciones, el rumbo y la acción de un vuelo (`ship`, `land`), las capturas y si la corrida terminó.
+  - Declaración: `pub struct ScriptFrame { input, phase, teleport, edits, trade, pack, ship, land, shots, done, note }`
 - [`Script`](script.rs) — Los pasos de una corrida y por dónde va.
   - Declaración: `pub struct Script { steps, at, left, frames, max_frames }`
 
@@ -117,6 +126,7 @@ Tres decisiones que no son obvias:
 
 #### Tipos
 
+- [`ReportSpace`](report.rs) — Dónde acabó la nave de un vuelo: sistema, posición, casco, verbo del botón de acción y tiempo. Solo sale en las corridas que volaron.
 - [`ReportPlayer`](report.rs) — Dónde acabó el jugador, y en qué celda.
   - Declaración: `pub struct ReportPlayer { x, y, elevation, cell }`
 - [`ReportEntity`](report.rs) — Una entidad en pie al acabar la corrida.

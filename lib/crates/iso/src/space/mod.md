@@ -68,7 +68,7 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 - [`Belt::contains`](system.rs) — Si `p` cae dentro del cinturón ensanchado `pad`.
   - Firma: `pub fn contains(&self, p: Vec3, pad: f32) -> bool {`
 
-- [`Tipos`](system.rs) — `Star { radius, color }`, `Planet { id, orbit_radius, orbit_speed, phase, height, radius, spin, tint, scale, approach_radius }`, `Belt { inner_radius, outer_radius, thickness, density }`, `Gate { position, radius, trigger_radius }`, `StarSystem { id, seed, star, planets, belts, gate, spawn }`, `PlanetId { system, index }`.
+- [`Tipos`](system.rs) — `Star { radius, color }`, `Planet { id, orbit_radius, orbit_speed, phase, height, radius, spin, tint, approach_radius }`, `Belt { inner_radius, outer_radius, thickness, density }`, `Gate { position, radius, trigger_radius }`, `StarSystem { id, seed, star, planets, belts, gate, spawn }`, `PlanetId { system, index }`.
   - Firma: `pub struct Star / Planet / Belt / Gate / StarSystem / PlanetId`
 
 
@@ -143,6 +143,9 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 - [`SpaceState::step`](state.rs) — Vuelo, meteoros, choques (daño y reaparición), aproximación y acción: `Land` sobre el planeta aproximado, `Jump` junto al portal. `dt` se limita a `MAX_STEP_SECS`.
   - Firma: `pub fn step(&mut self, input: ShipInput, action_pressed: bool, dt: f32) -> Vec<SpaceEvent> {`
 
-- [`approached / near_gate / system_id / place_ship`](state.rs) — Consultas para el HUD y colocación de la nave (testbed).
+- [`enter / set_time`](state.rs) — Cambian de sistema (la nave en su aparición, con su casco) y ponen el reloj; sirven al salto y al testbed.
+  - Firma: `pub fn enter(&mut self, id: SystemId) {` / `pub fn set_time(&mut self, seconds: f64) {`
+
+- [`approached / near_gate / system_id / place_ship`](state.rs) — Consultas para el HUD y colocación de la nave (testbed; `place_ship` vuelve a sembrar los meteoros a su alrededor).
   - Firma: `pub fn approached(&self) -> Option<PlanetId> {` / `pub fn near_gate(&self) -> bool {` / `pub fn system_id(&self) -> SystemId {` / `pub fn place_ship(&mut self, position: Vec3, yaw: f32, pitch: f32) {`
 

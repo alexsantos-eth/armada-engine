@@ -277,21 +277,21 @@ def build_planet(radius=24, seed=7):
     return cells
 
 
-def build_clouds(radius=27, seed=3):
+def build_clouds(radius=28, seed=3):
     rnd = random.Random(seed)
     cells = {}
-    n_blobs = 15
+    n_blobs = 9
     for n in range(n_blobs):                 # fibonacci sphere → spread, then jitter
         z = 1 - 2 * (n + .5) / n_blobs
         a = n * math.pi * (3 - math.sqrt(5)) + rnd.uniform(-.4, .4)
         r = math.sqrt(1 - z * z)
         c = (r * math.cos(a), r * math.sin(a), z)
-        for _ in range(rnd.choice((2, 3, 3, 4))):          # puffs of one cloud
+        for _ in range(rnd.choice((1, 2, 2, 3))):          # puffs of one cloud
             v = [rnd.gauss(0, 1) for _ in range(3)]
             d = [c[i] + v[i] * .13 for i in range(3)]
             m = math.sqrt(sum(q * q for q in d))
             nrm = [q / m for q in d]
-            rt, rr = rnd.uniform(3.2, 5.2), rnd.uniform(1.7, 2.4)
+            rt, rr = rnd.uniform(2.2, 3.6), rnd.uniform(1.2, 1.7)
             span = math.ceil(rt) + 3
             cx, cy, cz = [q * radius for q in nrm]
             for i in range(round(cx) - span, round(cx) + span + 1):

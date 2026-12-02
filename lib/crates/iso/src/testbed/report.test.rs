@@ -113,6 +113,7 @@ fn a_report_serialises_its_fields_in_camel_case() {
         shots: vec!["antes.png".to_owned()],
         phase: "dawn".to_owned(),
         player: Some(player_of(1.5, 2.5, 0.0)),
+        space: None,
         entities: Vec::new(),
         notes: vec!["nothing changed".to_owned()],
         sounds: vec!["HarvestHit".to_owned()],
@@ -150,4 +151,23 @@ fn a_refusal_outside_the_loaded_world_says_so() {
     let note = refusal_note([9000, 9000], None, None);
 
     assert!(note.contains("outside the loaded world"), "{note}");
+}
+
+#[test]
+fn a_flight_report_carries_the_ship_and_a_world_one_leaves_it_out() {
+    let flight = Report {
+        space: Some(ReportSpace {
+            system: 2,
+            ship: [1.0, 0.0, -4.5],
+            hull: 4,
+            prompt: Some("Aterrizar".to_owned()),
+            time: 12.5,
+        }),
+        ..Report::default()
+    };
+    let json = serde_json::to_string(&flight).expect("a report serialises");
+    assert!(json.contains("\"space\":{\"system\":2"), "{json}");
+    assert!(json.contains("\"prompt\":\"Aterrizar\""), "{json}");
+    let world = serde_json::to_string(&Report::default()).expect("a report serialises");
+    assert!(!world.contains("space"), "{world}");
 }
