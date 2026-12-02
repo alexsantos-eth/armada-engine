@@ -15,6 +15,8 @@ const WAKE_STILL: f32 = 0.35;
 const WAKE_FADE: f32 = 1.0 / 400.0;
 /// Columns behind the swimmer's feet the wake starts, so it leaves from behind its legs.
 const WAKE_BEHIND: f32 = 0.25;
+/// Share of the set-back kept when swimming across the screen.
+const WAKE_ACROSS: f32 = 0.3;
 
 /// One point the wake has left behind.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -75,10 +77,8 @@ impl Wake {
             }
         }
         self.head = Some((x, y));
-        let (x, y) = (
-            x - self.heading.0 * WAKE_BEHIND,
-            y - self.heading.1 * WAKE_BEHIND,
-        );
+        let (back_x, back_y) = self.behind();
+        let (x, y) = (x - back_x, y - back_y);
         let from = *self.last.get_or_insert((x, y));
         if (x - from.0).hypot(y - from.1) >= WAKE_SPACING {
             self.last = Some((x, y));
@@ -94,15 +94,22 @@ impl Wake {
         }
     }
 
+    /// How far behind the swimmer the wake starts, in world cells. A cell is twice as wide across
+    /// the screen as it is tall, so the sideways part of the set-back is shortened to look as far
+    /// back swimming across as swimming towards or away from the camera.
+    fn behind(&self) -> (f32, f32) {
+        let (x, y) = (self.heading.0 * WAKE_BEHIND, self.heading.1 * WAKE_BEHIND);
+        let (depth, across) = ((x + y) / 2.0, (x - y) / 2.0 * WAKE_ACROSS);
+        (depth + across, depth - across)
+    }
+
     /// The points for the shader, `(x, y, strength, age)` each, the age going from `0` to `1` as the point dies out; a strength of
     /// `0` is an empty slot.
     pub fn points(&self) -> [[f32; 4]; WAKE_POINTS] {
         let mut out = [[0.0; 4]; WAKE_POINTS];
         if let Some((x, y)) = self.head {
-            let (x, y) = (
-                x - self.heading.0 * WAKE_BEHIND,
-                y - self.heading.1 * WAKE_BEHIND,
-            );
+            let (back_x, back_y) = self.behind();
+            let (x, y) = (x - back_x, y - back_y);
             out[0] = [x, y, self.head_power, 0.0];
         }
         for (slot, point) in out[1..].iter_mut().zip(self.trail.iter().rev()) {
