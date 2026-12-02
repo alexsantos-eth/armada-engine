@@ -708,3 +708,39 @@ fn a_ledge_covers_from_its_lowest_block_above_the_feet() {
     );
     assert_eq!(ledge_cover(cell, 3, 3.0, PREVIEW_TILE_HEIGHT), None);
 }
+
+fn water_top(depth: f64, level: f64) -> SpriteDraw {
+    SpriteDraw::water(
+        DrawKey {
+            depth,
+            layer: TERRAIN_LAYER,
+        },
+        [(0.0, 0.0); 4],
+        [(0.0, 0.0); 4],
+        [1.0; 4],
+    )
+    .on_surface(level)
+}
+
+/// A swimmer hangs below its cell, so the water of the cells in front of it at its own level or
+/// lower must draw before it, while a higher pool still covers it.
+#[test]
+fn a_swimmer_is_drawn_over_the_water_in_front_of_it_unless_that_water_is_higher() {
+    let swimmer = DrawKey {
+        depth: 10.0,
+        layer: PLAYER_FRONT_LAYER,
+    };
+    let mut draws = vec![
+        water_top(12.0, 3.0),
+        water_top(12.0, 2.0),
+        water_top(12.0, 4.0),
+        water_top(8.0, 3.0),
+    ];
+
+    keep_swimmer_over_water(&mut draws, swimmer, 3.0);
+
+    let behind = |draw: &SpriteDraw| compare_draw_keys(&draw.key, &swimmer).is_lt();
+    assert!(behind(&draws[0]) && behind(&draws[1]) && behind(&draws[3]));
+    assert!(!behind(&draws[2]));
+    assert_eq!(draws[3].key.depth, 8.0);
+}

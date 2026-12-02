@@ -6,6 +6,7 @@ use miniquad::{
 };
 
 use crate::lighting::fire_light::{FireLight, MAX_FIRE_LIGHTS};
+use crate::water::wake::WAKE_POINTS;
 
 /// `normal.z` of a vertex drawn from the bound texture, which is every sprite.
 pub const SPRITE: f32 = 0.0;
@@ -119,6 +120,7 @@ uniform float LightCount;
 uniform vec4 FireLights[8];
 // Seconds the water has been moving for.
 uniform float Time;
+uniform vec4 Wake[6];
 
 const float AMBIENT = 0.375;
 // How high the fires hang over the ground, in tiles: a face turned away from one stays dark and a
@@ -201,6 +203,38 @@ vec3 water_colour(vec2 p, float shore) {
 
     // The swell bends the net a little, so it breathes instead of sliding.
     vec2 q = p + 0.10 * vec2(sin(p.y * 1.9 + t * 0.9), cos(p.x * 1.7 + t * 0.8));
+    // A swimmer pushes rings out through the net, and the closer to it the more it is bent; its
+    // foam gathers within the same reach, shrinking as the wake behind it fades.
+    float stir = -1.0;
+    // The wake is read as a line through its points, so the swell and the foam run on unbroken. The
+    // line is itself bent by the swell, and as it dies it spreads wide while it fades.
+    vec2 pw = p + 0.11 * vec2(sin(p.y * 3.1 + t * 0.7), cos(p.x * 2.7 - t * 0.6));
+    float lace_fade = 0.0;
+    for (int i = 0; i < 5; i++) {
+        vec4 a = Wake[i];
+        vec4 b = Wake[i + 1];
+        if (a.z > 0.0) {
+            if (b.z <= 0.0) {
+                b = a;
+            }
+            vec2 along = b.xy - a.xy;
+            float h = clamp(dot(pw - a.xy, along) / max(dot(along, along), 0.0001), 0.0, 1.0);
+            vec2 away = pw - (a.xy + along * h);
+            float strength = mix(a.z, b.z, h);
+            float age = mix(a.w, b.w, h);
+            float r = length(away);
+            float reach = 0.35 + 1.1 * strength + 0.5 * age;
+            float fall = 1.0 - smoothstep(0.0, reach, r);
+            q += away / max(r, 0.01) * fall * fall * strength * 0.30 * sin(r * 11.0 - t * 5.0);
+            float width = 0.04 + 0.07 * strength + 0.34 * age;
+            float edge = width - r + 0.08 * (vnoise(pw * 5.0 + t * 0.05) - 0.5);
+            // Segments blend into each other (a smooth max), so the joints round off instead of
+            // meeting at a corner.
+            float join = clamp(0.5 + 0.5 * (edge - stir) / 0.09, 0.0, 1.0);
+            stir = mix(stir, edge, join) + 0.09 * join * (1.0 - join);
+            lace_fade = mix(lace_fade, strength, join);
+        }
+    }
     // A slower, wider bend on top rounds the straight borders into curves.
     q += 0.28 * vec2(sin(p.y * 0.9 + p.x * 0.6 + t * 0.3), cos(p.x * 1.1 - p.y * 0.5 + t * 0.25));
     vec3 net = cells(q * 2.0 + vec2(0.0, t * 0.05), t * 0.55);
@@ -227,6 +261,8 @@ vec3 water_colour(vec2 p, float shore) {
     float foam = smoothstep(0.0, 0.25, band) * mix(hole, 1.0, dense);
     float lace = (1.0 - smoothstep(0.03 + 0.04 * fine.z, 0.07 + 0.06 * fine.z, fine.x + 0.05 * (vnoise(q * 11.0) - 0.5))) * smoothstep(-0.45, -0.05, band) * step(band, 0.0);
     foam = max(foam, lace * 0.9);
+    float trail = smoothstep(0.0, 0.07, stir) * mix(smoothstep(0.35, 0.6, vnoise(pw * 7.0 + t * 0.04)), 1.0, 0.45);
+    foam = max(foam, trail * min(lace_fade * 2.5, 0.85));
     vec3 white = vec3(0.97, 0.99, 1.0);
     return mix(colour, white, clamp(foam, 0.0, 1.0) * mix(0.62, 0.97, dense));
 }
@@ -366,6 +402,7 @@ impl SceneMaterial {
                     UniformDesc::new("LightCount", UniformType::Float1),
                     UniformDesc::new("Relief", UniformType::Float1),
                     UniformDesc::new("Time", UniformType::Float1),
+                    UniformDesc::new("Wake", UniformType::Float4).array(WAKE_POINTS),
                     UniformDesc::new("FireLights", UniformType::Float4).array(MAX_FIRE_LIGHTS),
                 ],
             },
@@ -399,6 +436,12 @@ impl SceneMaterial {
     /// Sets how long the water has been moving for, in seconds.
     pub fn set_time(&self, seconds: f32) {
         self.material.set_uniform("Time", seconds);
+    }
+
+    /// Sets the points the swimmer stirs the water at: `(x, y, strength, age)` in world cells.
+    pub fn set_wake(&self, points: &[[f32; 4]; WAKE_POINTS]) {
+        let packed = points.map(|p| vec4(p[0], p[1], p[2], p[3]));
+        self.material.set_uniform_array("Wake", &packed[..]);
     }
 
     /// Draws everything that follows with this material.

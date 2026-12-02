@@ -1,0 +1,20 @@
+{
+ "world": "procedural",
+ "window": [1280, 800],
+ "zoom": 1.6,
+ "phase": "day",
+ "centre": [-173, 142],
+ "player": [-172, 142],
+ "steps": [
+  "settle",
+  { "walk": { "dir": [-1, 0], "frames": 70 } },
+  { "wait": { "frames": 60 } },
+  { "shot": "swim-0-floating.png" },
+  { "walk": { "dir": [0, 1], "frames": 50 } },
+  { "shot": "swim-1-wake.png" },
+  { "walk": { "dir": [-1, -1], "frames": 30 } },
+  { "shot": "swim-2-open-water.png" }
+ ],
+ "out": "shots",
+ "maxFrames": 1600
+}
