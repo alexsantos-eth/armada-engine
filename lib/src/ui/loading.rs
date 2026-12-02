@@ -151,13 +151,23 @@ fn draw_loading(backdrop: Option<&Texture2D>, skin: Option<&ClaySkin>, share: f3
         );
     }
     let Some(skin) = skin else { return };
+    draw_pieces(skin, share, message, 1.0);
+}
+
+/// The download screen over the world: the same pieces as the loading screen, `alpha` opaque, on
+/// top of the blurred scene instead of the backdrop.
+pub(crate) fn draw_veil(skin: &ClaySkin, share: f32, message: &str, alpha: f32) {
+    draw_pieces(skin, share, message, alpha);
+}
+
+fn draw_pieces(skin: &ClaySkin, share: f32, message: &str, alpha: f32) {
     let layout = loading_layout(screen_width(), screen_height(), share);
     let mut backpack = layout.backpack;
     backpack.y += backpack_hop(get_time());
-    draw_piece(skin, "backpack_closed", backpack, 1.0);
-    draw_piece(skin, "progress", layout.bar, 1.0);
+    draw_piece(skin, "backpack_closed", backpack, alpha);
+    draw_piece(skin, "progress", layout.bar, alpha);
     if layout.fill.w > 0.0 {
-        draw_piece(skin, "progress_fill", layout.fill, 1.0);
+        draw_piece(skin, "progress_fill", layout.fill, alpha);
     }
     let size = 22.0;
     let width = text_width(skin, message, size);
@@ -166,8 +176,8 @@ fn draw_loading(backdrop: Option<&Texture2D>, skin: Option<&ClaySkin>, share: f3
         message,
         ((screen_width() - width) / 2.0, layout.label_top),
         size,
-        rgb(skin.palette.cream, 1.0),
-        rgb(skin.palette.ink, 1.0),
+        rgb(skin.palette.cream, alpha),
+        rgb(skin.palette.ink, alpha),
         2.5,
     );
 }
