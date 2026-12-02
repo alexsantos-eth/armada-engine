@@ -218,11 +218,14 @@ vec3 water_colour(vec2 p, float shore) {
     float swell = vnoise(p * 2.1 + vec2(t * 0.07, -t * 0.05)) - 0.5;
     float reach = 0.50 + 0.08 * sin(t * 0.9 + swell * 7.0) + 0.35 * swell;
     float band = (reach - shore) / 0.4;
-    vec3 bubbles = cells(q * 3.2 + vec2(3.1, 9.4), t * 0.35);
-    float hole = smoothstep(0.17, 0.23, bubbles.x);
+    // Warped by noise and sized by cell, so the bubbles are lumpy and uneven, never round.
+    vec2 lump = vec2(vnoise(q * 4.7 + 3.0), vnoise(q * 4.7 + 17.0)) - 0.5;
+    vec3 bubbles = cells(q * 3.2 + vec2(3.1, 9.4) + 0.55 * lump, t * 0.35);
+    float bubble_size = 0.09 + 0.17 * bubbles.z;
+    float hole = smoothstep(bubble_size, bubble_size + 0.05, bubbles.x + 0.10 * (vnoise(q * 9.0) - 0.5));
     float dense = smoothstep(0.55, 1.0, band);
     float foam = smoothstep(0.0, 0.25, band) * mix(hole, 1.0, dense);
-    float lace = (1.0 - smoothstep(0.05, 0.10, fine.x)) * smoothstep(-0.45, -0.05, band) * step(band, 0.0);
+    float lace = (1.0 - smoothstep(0.03 + 0.04 * fine.z, 0.07 + 0.06 * fine.z, fine.x + 0.05 * (vnoise(q * 11.0) - 0.5))) * smoothstep(-0.45, -0.05, band) * step(band, 0.0);
     foam = max(foam, lace * 0.9);
     vec3 white = vec3(0.97, 0.99, 1.0);
     return mix(colour, white, clamp(foam, 0.0, 1.0) * mix(0.62, 0.97, dense));
