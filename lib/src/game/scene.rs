@@ -1020,7 +1020,8 @@ impl Game {
                 // The wake rises under the middle of the body, which lies to one side of the feet
                 // the artwork is placed from: slide it along the screen's horizontal to match.
                 let swimmer = self.player.swim.is_some().then(|| {
-                    let aside = (layout.x + layout.width / 2.0 - feet.x) / projection.tile_width;
+                    let aside =
+                        (layout.x + layout.width / 2.0 - feet.x) / projection.tile_width - 0.06;
                     ((rp.x + 0.5 + aside) as f32, (rp.y + 0.5 - aside) as f32)
                 });
                 self.wake.advance(frame_ms as f32, swimmer);

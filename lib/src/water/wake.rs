@@ -14,7 +14,7 @@ const WAKE_STILL: f32 = 0.35;
 /// How fast the swimmer's own point fades once it leaves the water, per millisecond.
 const WAKE_FADE: f32 = 1.0 / 400.0;
 /// Columns behind the swimmer's feet the wake starts, so it leaves from behind its legs.
-const WAKE_BEHIND: f32 = 0.0;
+const WAKE_BEHIND: f32 = 0.25;
 
 /// One point the wake has left behind.
 #[derive(Clone, Copy, Debug, PartialEq)]
