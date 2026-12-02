@@ -128,6 +128,9 @@ const float FIRE_HEIGHT = 0.4;
 const float FIRE_SHAPING = 3.0;
 
 
+// How sharply the cells' borders are blended together: higher is closer to straight edges.
+const float SOFT = 6.0;
+
 // Random point of a lattice cell, in 0..1 on both axes. The lattice repeats every 64 cells so the
 // arguments stay small.
 vec2 hash2(vec2 cell) {
@@ -160,13 +163,15 @@ vec3 cells(vec2 p, float phase) {
     float d2 = 8.0;
     float s1 = 0.0;
     float s2 = 0.0;
+    float total = 0.0;
     for (int j = -1; j <= 1; j++) {
         for (int i = -1; i <= 1; i++) {
             vec2 g = vec2(float(i), float(j));
             vec2 h = hash2(n + g);
             vec2 o = 0.5 + 0.42 * sin(phase + 6.2831 * h);
             vec2 r = g + o - f;
-            float d = dot(r, r);
+            float d = length(r);
+            total += exp(-SOFT * d);
             if (d < d1) {
                 d2 = d1;
                 s2 = s1;
@@ -178,7 +183,11 @@ vec3 cells(vec2 p, float phase) {
             }
         }
     }
-    return vec3(sqrt(d1), sqrt(d2), fract((s1 + s2) * 7.31));
+    // The gap between the nearest point and all the others blended: it closes along a border like
+    // the plain difference of distances, but rounds off where three cells meet.
+    float nearest = exp(-SOFT * d1);
+    float gap = log(nearest / max(total - nearest, 0.0001)) / SOFT;
+    return vec3(d1, d1 + max(gap, 0.0), fract((s1 + s2) * 7.31));
 }
 
 // The colour of the water at world position `p` (cells), `shore` cells from the shore: a gradient
@@ -192,15 +201,17 @@ vec3 water_colour(vec2 p, float shore) {
 
     // The swell bends the net a little, so it breathes instead of sliding.
     vec2 q = p + 0.10 * vec2(sin(p.y * 1.9 + t * 0.9), cos(p.x * 1.7 + t * 0.8));
+    // A slower, wider bend on top rounds the straight borders into curves.
+    q += 0.28 * vec2(sin(p.y * 0.9 + p.x * 0.6 + t * 0.3), cos(p.x * 1.1 - p.y * 0.5 + t * 0.25));
     vec3 net = cells(q * 2.0 + vec2(0.0, t * 0.05), t * 0.55);
     vec3 fine = cells(q * 4.3 + vec2(7.3, 1.7 - t * 0.04), t * 0.8 + 2.0);
-    // Only some borders carry light, and each fades in and out on its own slow beat.
-    float lit_net = smoothstep(0.42, 0.54, fract(net.z + t * 0.025));
-    float lit_fine = smoothstep(0.62, 0.74, fract(fine.z + t * 0.03));
+    // Only some borders carry light, and each swells and fades out on its own slow beat.
+    float lit_net = smoothstep(0.5, 0.95, 0.5 + 0.5 * sin(6.2831 * (net.z + t * 0.03)));
+    float lit_fine = smoothstep(0.6, 0.97, 0.5 + 0.5 * sin(6.2831 * (fine.z + t * 0.04)));
     float gap = net.y - net.x;
-    float lines = ((1.0 - smoothstep(0.0, 0.045, gap)) * 0.6 + (1.0 - smoothstep(0.0, 0.26, gap)) * 0.16) * lit_net;
+    float lines = ((1.0 - smoothstep(0.0, 0.03, gap)) * 0.6 + (1.0 - smoothstep(0.0, 0.14, gap)) * 0.16) * lit_net;
     float fine_gap = fine.y - fine.x;
-    float fine_lines = ((1.0 - smoothstep(0.0, 0.04, fine_gap)) * 0.22 + (1.0 - smoothstep(0.0, 0.2, fine_gap)) * 0.08) * lit_fine;
+    float fine_lines = ((1.0 - smoothstep(0.0, 0.03, fine_gap)) * 0.22 + (1.0 - smoothstep(0.0, 0.12, fine_gap)) * 0.08) * lit_fine;
     colour += vec3(0.55, 0.98, 1.0) * (lines + fine_lines) * mix(0.85, 0.45, deep);
 
     // Foam: a band along the shore whose edge swells and recedes, broken into bubbles and lace.
