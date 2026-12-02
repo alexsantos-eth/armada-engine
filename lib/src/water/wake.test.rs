@@ -38,3 +38,23 @@ fn the_wake_dies_away_once_the_player_leaves_the_water() {
 
     assert!(wake.points().iter().all(|p| p[2] == 0.0));
 }
+
+#[test]
+fn the_far_end_of_the_trail_fades_without_hopping_when_a_point_is_dropped() {
+    let mut wake = Wake::default();
+    swim(&mut wake, 200, 0.06);
+    let mut before = wake.points();
+    let mut worst = 0.0f32;
+    for i in 200..400 {
+        wake.advance(16.0, Some((i as f32 * 0.06, 0.0)));
+        let now = wake.points();
+        // A point moves one slot down the trail when a new one is dropped: follow it by position.
+        for point in &now[1..] {
+            if let Some(old) = before[1..].iter().find(|o| (o[0] - point[0]).abs() < 1e-3) {
+                worst = worst.max((point[2] - old[2]).abs());
+            }
+        }
+        before = now;
+    }
+    assert!(worst < 0.06, "the tail hopped by {worst}");
+}

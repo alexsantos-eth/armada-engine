@@ -40,6 +40,8 @@ pub struct Wake {
     heading: (f32, f32),
     head_power: f32,
     last: Option<(f32, f32)>,
+    /// How far the swimmer is towards dropping the next trail point, `0..1`.
+    progress: f32,
     trail: VecDeque<Trail>,
 }
 
@@ -55,6 +57,7 @@ impl Wake {
         }
         let Some((x, y)) = swimmer else {
             self.last = None;
+            self.progress = 0.0;
             self.head_power = (self.head_power - frame_ms * WAKE_FADE).max(0.0);
             if self.head_power == 0.0 {
                 self.head = None;
@@ -86,15 +89,17 @@ impl Wake {
         let (back_x, back_y) = self.behind();
         let (x, y) = (x - back_x, y - back_y);
         let from = *self.last.get_or_insert((x, y));
+        self.progress = ((x - from.0).hypot(y - from.1) / WAKE_SPACING).min(1.0);
         if (x - from.0).hypot(y - from.1) >= WAKE_SPACING {
             self.last = Some((x, y));
+            self.progress = 0.0;
             self.trail.push_back(Trail {
                 x,
                 y,
                 power: self.head_power,
                 age_ms: 0.0,
             });
-            while self.trail.len() >= WAKE_POINTS {
+            while self.trail.len() > WAKE_POINTS {
                 self.trail.pop_front();
             }
         }
@@ -121,9 +126,9 @@ impl Wake {
         let last = (WAKE_POINTS - 2) as f32;
         for (at, (slot, point)) in out[1..].iter_mut().zip(self.trail.iter().rev()).enumerate() {
             let left = 1.0 - point.age_ms / WAKE_LIFE_MS;
-            // The far end tapers to nothing, so the oldest stretch fades out instead of dropping
-            // off at full strength; it never reaches `0`, which would read as an empty slot.
-            let taper = (1.0 - at as f32 / last).max(0.0).sqrt();
+            // The far end tapers to nothing, by how far along the trail each point is (smoothly, as
+            // the next point nears), so the end fades out and never hops; it never reaches `0`, which would read as an empty slot.
+            let taper = (1.0 - (at as f32 + self.progress) / last).max(0.0);
             *slot = [
                 point.x,
                 point.y,
