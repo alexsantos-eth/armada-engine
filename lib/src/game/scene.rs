@@ -138,15 +138,15 @@ pub(crate) fn keep_swimmer_over_water(draws: &mut [SpriteDraw], key: DrawKey, le
 }
 
 /// Where the water line cuts a swimmer's drawing, as a fraction of its height from the top.
-const SUBMERGED_CUT: f64 = 0.5;
+const SUBMERGED_CUT: f64 = 0.63;
 /// How far the water line rises and falls (a fraction of the height), its crests across the body,
 /// and how fast it travels (radians per millisecond).
-const SUBMERGED_WAVE: (f64, f64) = (0.05, 1.5);
+const SUBMERGED_WAVE: (f64, f64) = (0.035, 1.5);
 const SUBMERGED_SPEED: f64 = 0.004;
 /// Thin vertical strips the wavy line is cut into.
 const SUBMERGED_STRIPS: usize = 12;
 /// What the part of a swimmer under the water is multiplied by: a deep, dark blue.
-const SUBMERGED_TINT: Color = Color::new(0.16, 0.27, 0.47, 1.0);
+const SUBMERGED_TINT: Color = Color::new(0.16, 0.27, 0.47, 0.3);
 
 /// A swimmer's drawing in two parts: the half above the water as it is, the half below it darkened
 /// as if the water covered it, the line between them rippling with `time_ms`.
