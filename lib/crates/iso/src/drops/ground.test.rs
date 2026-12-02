@@ -306,3 +306,49 @@ fn a_piece_drop_is_saved_and_read_back_and_an_old_heap_still_loads() {
         drops.list()
     );
 }
+
+#[test]
+fn a_heap_within_the_magnet_is_drawn_to_the_feet_and_picked_up() {
+    let items = items();
+    let mut drops = Drops::default();
+    lay(&mut drops, &yields(&[("wood", 1)]));
+    let at = drops.list()[0].at;
+    let feet = Feet {
+        at: GridPoint {
+            x: at.x + 1.2,
+            y: at.y,
+        },
+        elevation: 2.0,
+    };
+    let mut inventory = Inventory::new(4);
+    let mut closest = f64::MAX;
+    for _ in 0..40 {
+        let taken = drops.collect(feet, &mut inventory, &items, PICKUP_DELAY_TICKS);
+        if let Some(drop) = drops.list().first() {
+            let gap = (feet.at.x - drop.at.x).hypot(feet.at.y - drop.at.y);
+            assert!(gap <= closest);
+            closest = gap;
+        }
+        if !taken.gained.is_empty() {
+            break;
+        }
+    }
+    assert_eq!(inventory.count("wood"), 1);
+}
+
+#[test]
+fn a_heap_beyond_the_magnet_stays_put() {
+    let items = items();
+    let mut drops = Drops::default();
+    lay(&mut drops, &yields(&[("wood", 1)]));
+    let before = drops.list()[0].at;
+    let feet = Feet {
+        at: GridPoint {
+            x: before.x + MAGNET_REACH + 0.5,
+            y: before.y,
+        },
+        elevation: 2.0,
+    };
+    drops.collect(feet, &mut Inventory::new(4), &items, PICKUP_DELAY_TICKS);
+    assert_eq!(drops.list()[0].at, before);
+}

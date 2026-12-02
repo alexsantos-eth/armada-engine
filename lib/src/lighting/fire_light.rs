@@ -86,8 +86,8 @@ pub fn fire_lights(
             FireLight {
                 x: screen.x as f32,
                 y: (screen.y - (spot.ground + FIRE_LIGHT_HEIGHT) * box_height) as f32,
-                intensity: response * flick,
-                radius: FIRE_RADIUS_TILES * (0.96 + 0.04 * flick),
+                intensity: response * flick * spot.light,
+                radius: FIRE_RADIUS_TILES * (0.96 + 0.04 * flick) * spot.light.max(0.0).sqrt(),
             }
         })
         .collect();

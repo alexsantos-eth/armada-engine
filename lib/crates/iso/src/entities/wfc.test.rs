@@ -18,6 +18,7 @@ fn entities() -> EntityCatalog {
             draw_under_player: false,
             fire: false,
             effect: None,
+            light: None,
         },
         shape: EntityShape {
             height: 1,
@@ -29,6 +30,7 @@ fn entities() -> EntityCatalog {
             surfaces: vec![TerrainMaterial::Grass],
             additional_surfaces: vec![],
             road_access: false,
+            excluded_surfaces: vec![],
         },
     };
     EntityCatalog {
@@ -384,6 +386,7 @@ fn a_pier_grows_at_the_water_edge() {
                 draw_under_player: false,
                 fire: false,
                 effect: None,
+                light: None,
             },
             shape: EntityShape {
                 height: 1,
@@ -399,6 +402,7 @@ fn a_pier_grows_at_the_water_edge() {
                 ],
                 additional_surfaces: vec![],
                 road_access: false,
+                excluded_surfaces: vec![],
             },
         }],
     };
@@ -695,6 +699,7 @@ fn a_blueprint_grows_on_an_additional_surface() {
                 draw_under_player: false,
                 fire: false,
                 effect: None,
+                light: None,
             },
             shape: EntityShape {
                 height: 1,
@@ -706,6 +711,7 @@ fn a_blueprint_grows_on_an_additional_surface() {
                 surfaces: vec![TerrainMaterial::Grass],
                 additional_surfaces: vec![TerrainMaterial::Path],
                 road_access: false,
+                excluded_surfaces: vec![],
             },
         }],
     };
@@ -739,4 +745,103 @@ fn a_blueprint_grows_on_an_additional_surface() {
             .expect("the anchor is inside the chunk");
         assert_eq!(anchor.surface, TerrainMaterial::Path);
     }
+}
+
+const CLUSTER_JSON: &str = r#"{ "schemaVersion": 2, "emptyWeight": 40.0,
+    "weights": { "bush": 3.0 },
+    "clusters": { "shrubs": { "members": ["bush"], "scale": 4.0, "threshold": 0.5,
+                              "inside": 6.0, "outside": 0.05 } } }"#;
+
+#[test]
+fn a_cluster_rule_parses_and_rejects_bad_content() {
+    let entities = entities();
+    let wfc = parse_wfc(CLUSTER_JSON, &entities, None).expect("valid cluster rule");
+    assert_eq!(wfc.clusters["shrubs"].members, vec!["bush".to_owned()]);
+    for (patch, expected) in [
+        (r#""members": ["nothing"]"#, "UnknownClusterMember"),
+        (r#""members": []"#, "InvalidCluster"),
+        (r#""scale": 0.0"#, "InvalidCluster"),
+        (r#""threshold": 1.5"#, "InvalidCluster"),
+    ] {
+        let key = patch.split(':').next().expect("key");
+        let start = CLUSTER_JSON.find(key).expect("key present");
+        let end = CLUSTER_JSON[start..]
+            .find(&[',', '}'][..])
+            .map(|at| start + at)
+            .expect("end");
+        let (head, tail) = CLUSTER_JSON.split_at(start);
+        let json = format!("{head}{patch}{}", &tail[end - start..]);
+        let error = parse_wfc(&json, &entities, None).expect_err("rejected");
+        assert!(
+            format!("{error:?}").contains(expected),
+            "{patch}: {error:?}"
+        );
+    }
+}
+
+#[test]
+fn clustered_blueprints_grow_in_clumps_instead_of_evenly() {
+    let entities = entities();
+    let plain = parse_wfc(
+        r#"{ "schemaVersion": 2, "emptyWeight": 40.0, "weights": { "bush": 3.0 } }"#,
+        &entities,
+        None,
+    )
+    .expect("valid wfc content");
+    let clumped = parse_wfc(CLUSTER_JSON, &entities, None).expect("valid wfc content");
+    let claimed = claimed_tree_mask(&entities);
+    let columns = grass_columns(32);
+    let grown = |wfc: &WfcCatalog| {
+        solve_chunk(
+            &columns,
+            &entities,
+            WfcContent::new(wfc, 7),
+            &claimed,
+            &mut crate::grid::SpatialIndex::new(),
+        )
+    };
+    let neighbours = |bushes: &[Entity]| {
+        bushes
+            .iter()
+            .map(|a| {
+                bushes
+                    .iter()
+                    .filter(|b| {
+                        let d = (a.x() - b.x()).abs().max((a.y() - b.y()).abs());
+                        d > 0 && d <= 3
+                    })
+                    .count()
+            })
+            .sum::<usize>()
+    };
+    let (even, grouped) = (grown(&plain), grown(&clumped));
+    assert!(!grouped.is_empty());
+    let crowding = |bushes: &[Entity]| neighbours(bushes) as f64 / bushes.len().max(1) as f64;
+    assert!(
+        crowding(&grouped) > crowding(&even),
+        "clustered bushes crowd {} vs {} when even",
+        crowding(&grouped),
+        crowding(&even)
+    );
+}
+
+#[test]
+fn clusters_are_deterministic() {
+    let entities = entities();
+    let wfc = parse_wfc(CLUSTER_JSON, &entities, None).expect("valid wfc content");
+    let claimed = claimed_tree_mask(&entities);
+    let columns = grass_columns(24);
+    let run = || {
+        solve_chunk(
+            &columns,
+            &entities,
+            WfcContent::new(&wfc, 5),
+            &claimed,
+            &mut crate::grid::SpatialIndex::new(),
+        )
+        .iter()
+        .map(|entity| (entity.x(), entity.y()))
+        .collect::<Vec<_>>()
+    };
+    assert_eq!(run(), run());
 }

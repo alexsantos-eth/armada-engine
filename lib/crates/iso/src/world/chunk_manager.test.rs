@@ -20,6 +20,7 @@ fn catalog() -> EntityCatalog {
                 draw_under_player: false,
                 fire: false,
                 effect: None,
+                light: None,
             },
             shape: EntityShape {
                 height: 2,
@@ -31,6 +32,7 @@ fn catalog() -> EntityCatalog {
                 surfaces: vec![TerrainMaterial::Grass],
                 additional_surfaces: vec![],
                 road_access: false,
+                excluded_surfaces: vec![],
             },
         }],
     }
@@ -512,6 +514,7 @@ mod editing {
                 draw_under_player: false,
                 fire: false,
                 effect: None,
+                light: None,
             },
             shape: crate::entities::EntityShape {
                 height: 1,
@@ -523,6 +526,7 @@ mod editing {
                 surfaces: vec![TerrainMaterial::Grass, TerrainMaterial::Grass],
                 additional_surfaces: vec![],
                 road_access: false,
+                excluded_surfaces: vec![],
             },
         };
         let entity = crate::entities::Entity::new(5, 6, &blueprint, 0);
@@ -551,6 +555,7 @@ mod editing {
                 draw_under_player: false,
                 fire: false,
                 effect: None,
+                light: None,
             },
             shape: crate::entities::EntityShape {
                 height: 1,
@@ -562,6 +567,7 @@ mod editing {
                 surfaces: vec![TerrainMaterial::Grass],
                 additional_surfaces: vec![],
                 road_access: false,
+                excluded_surfaces: vec![],
             },
         };
         assert!(!manager.put_entity(crate::entities::Entity::new(0, 0, &blueprint, 0)));

@@ -35,6 +35,9 @@ pub struct FireSpot {
     pub y: f64,
     /// Blocks above elevation zero the fire stands on.
     pub ground: f64,
+    /// How strongly it lights its surroundings, as a share of a campfire's (`light` in the
+    /// blueprint).
+    pub light: f32,
 }
 
 /// One tongue of flame: where it stands in the cell, how it is drawn.

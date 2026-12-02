@@ -90,6 +90,10 @@ const SOUND_FILES: [(SoundEvent, &str); 16] = [
     (SoundEvent::BirdCall(2), "bird-call-3.wav"),
 ];
 
+/// The pickup chime and the semitones it is bundled raised by: one resampled copy for each pitch the
+/// pickup combo reaches (see `harvest::combo::LADDER`).
+const PITCHED_STEPS: [i32; 9] = [2, 4, 5, 7, 9, 11, 12, 14, 16];
+
 /// Looping sounds the client bundles; see [`SOUND_FILES`].
 const LOOP_FILES: [(SoundLoop, &str); 9] = [
     (SoundLoop::Walk(Footing::Grass), "walk-grass.wav"),
@@ -137,6 +141,23 @@ async fn load_sounds<K: std::hash::Hash + Eq + Copy>(files: &[(K, &str)]) -> Has
     sounds
 }
 
+/// Raised copies of the pickup chime, made from its file; none if it cannot be read.
+async fn load_pitched() -> HashMap<i32, Sound> {
+    let path = sound_path("content/sounds/item-collect.wav");
+    let Ok(bytes) = macroquad::file::load_file(&path).await else {
+        return HashMap::new();
+    };
+    let mut copies = HashMap::new();
+    for semitones in PITCHED_STEPS {
+        if let Some(wav) = super::pitch::pitched_wav(&bytes, semitones)
+            && let Ok(sound) = macroquad::audio::load_sound_from_bytes(&wav).await
+        {
+            copies.insert(semitones, sound);
+        }
+    }
+    copies
+}
+
 /// The beds that were already audible when their sound arrived, with the level each plays at: the
 /// ones to start now.
 fn beds_to_start(
@@ -165,6 +186,8 @@ pub struct MacroquadAudio {
     pub volume: f64,
     pub events: Vec<SoundEvent>,
     sounds: HashMap<SoundEvent, Sound>,
+    /// Raised copies of the pickup chime, by semitones.
+    pitched: HashMap<i32, Sound>,
     loops: HashMap<SoundLoop, Sound>,
     current_loop: Option<SoundLoop>,
     ambient: HashMap<AmbientLoop, Sound>,
@@ -180,8 +203,10 @@ impl MacroquadAudio {
     /// in the background and picked up by [`Self::poll_ambient`].
     pub async fn load() -> Self {
         let (sounds, loops) = futures::join!(load_sounds(&SOUND_FILES), load_sounds(&LOOP_FILES));
+        let pitched = load_pitched().await;
         Self {
             sounds,
+            pitched,
             loops,
             late_ambient: Some(start_coroutine(async { load_sounds(&AMBIENT_FILES).await })),
             ..Self::default()
@@ -243,6 +268,7 @@ impl Default for MacroquadAudio {
             volume: 1.0,
             events: Vec::new(),
             sounds: HashMap::new(),
+            pitched: HashMap::new(),
             loops: HashMap::new(),
             current_loop: None,
             ambient: HashMap::new(),
@@ -277,6 +303,21 @@ impl AudioService for MacroquadAudio {
                 },
             );
         }
+    }
+
+    fn play_pitched(&mut self, event: SoundEvent, semitones: i32) {
+        if event != SoundEvent::ItemCollect || !self.pitched.contains_key(&semitones) {
+            self.play(event);
+            return;
+        }
+        self.record(event);
+        macroquad::audio::play_sound(
+            &self.pitched[&semitones],
+            macroquad::audio::PlaySoundParams {
+                looped: false,
+                volume: self.effective_volume(1.0),
+            },
+        );
     }
 
     fn play_loop(&mut self, sound: Option<SoundLoop>) {

@@ -15,6 +15,7 @@ fn blueprint(id: &str) -> EntityBlueprint {
             draw_under_player: false,
             fire: false,
             effect: None,
+            light: None,
         },
         shape: EntityShape {
             height: 1,
@@ -26,6 +27,7 @@ fn blueprint(id: &str) -> EntityBlueprint {
             surfaces: vec![TerrainMaterial::Grass],
             additional_surfaces: vec![],
             road_access: false,
+            excluded_surfaces: vec![],
         },
     }
 }

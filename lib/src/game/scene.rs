@@ -1,6 +1,6 @@
 //! Scene assembly: from the world and the player to the queue of sprites to draw.
 
-use iso::assets::{InkBox, SpriteFrame, SpriteLayout, footprint_band, ink_layout, sway_band};
+use iso::assets::{InkBox, SpriteFrame, SpriteLayout, footprint_band, ink_layout, sway_cut};
 use iso::camera::Camera;
 use iso::entities::EntityLengthAxis;
 use iso::grid::WorldCoord;
@@ -668,6 +668,7 @@ impl Game {
                         x,
                         y,
                         ground: elevation,
+                        light: 1.0,
                     });
                 }
                 if let Some(kind) = entity.effect() {
@@ -677,6 +678,7 @@ impl Game {
                             x,
                             y,
                             ground: elevation,
+                            light: 1.0,
                         },
                     });
                 }
@@ -698,7 +700,7 @@ impl Game {
                     x: ground.screen_x,
                     y: ground.screen_y,
                 };
-                let sway_lean = (cells == 1).then(|| entity.sway()).flatten().map(|sway| {
+                let sway_lean = entity.sway().map(|sway| {
                     let strength = self
                         .manager
                         .biomes()
@@ -738,10 +740,14 @@ impl Game {
                         ENTITY_LAYER,
                         projection.tile_height,
                     );
+                    let Some(band) = footprint_band(layout, anchor, step, index, cells, BAND_BLEED)
+                    else {
+                        continue;
+                    };
                     if let Some((cut, offset)) = sway_lean {
                         for piece in [
-                            sway_band(layout, cut, 0.0, false),
-                            sway_band(layout, cut, offset, true),
+                            sway_cut(band, layout, cut, 0.0, false),
+                            sway_cut(band, layout, cut, offset, true),
                         ] {
                             let Some(piece) = piece else { continue };
                             let draw = match &shade {
@@ -765,10 +771,6 @@ impl Game {
                         }
                         continue;
                     }
-                    let Some(band) = footprint_band(layout, anchor, step, index, cells, BAND_BLEED)
-                    else {
-                        continue;
-                    };
                     let draw = match (&shade, cells > 1) {
                         (Some(shade), false) => {
                             SpriteDraw::shaded(key, entity_texture, frame, layout, shade.clone())
@@ -1155,15 +1157,19 @@ impl Game {
             let piece = &drop.piece;
             let source = format!("/assets/{}.png", piece.sprite);
             let sprite = source.as_str();
-            let pose = crate::harvest::drop_view::toss(self.drop_views.age(drop.id), drop);
-            let ground = player_feet(pose.at, drop.elevation, projection);
+            let mut pose = crate::harvest::drop_view::toss(self.drop_views.age(drop.id), drop);
+            let mut level = drop.elevation;
+            if self.drop_views.age(drop.id) >= crate::harvest::drop_view::TOSS_MS {
+                (pose.at, level) = self.drop_views.shown(drop);
+            }
+            let ground = player_feet(pose.at, level, projection);
             // A wide piece's sprite was rendered moved off its foot: its foot goes back by that.
             let foot = player_feet(
                 GridPoint {
                     x: pose.at.x - piece.shift[0],
                     y: pose.at.y - piece.shift[1],
                 },
-                drop.elevation,
+                level,
                 projection,
             );
             let Some((frame, mut layout)) =
@@ -1181,13 +1187,40 @@ impl Game {
                 &mut self.draws,
                 column,
                 ground,
-                drop.elevation,
+                level,
                 pose.lift,
                 (DROP_SHADOW_SCALE, 1.0),
                 light,
                 projection,
             );
-            let key = self.figure_draw_key(pose.at, drop.elevation, projection.tile_height);
+            let key = self.figure_draw_key(pose.at, level, projection.tile_height);
+            // The ghosts of where the magnet has just drawn it from, fainter the older they are.
+            for (index, (was, was_elevation)) in self
+                .drop_views
+                .trail(drop.id)
+                .take(crate::harvest::drop_view::TRAIL_LEN)
+                .enumerate()
+            {
+                let behind = player_feet(
+                    GridPoint {
+                        x: was.x - piece.shift[0],
+                        y: was.y - piece.shift[1],
+                    },
+                    *was_elevation,
+                    projection,
+                );
+                if let Some((ghost_frame, mut ghost)) =
+                    self.atlas.standing(sprite, behind, projection.tile_width)
+                {
+                    ghost.y -= pose.lift * box_height;
+                    let fade = crate::harvest::drop_view::TRAIL_ALPHA
+                        * (1.0
+                            - index as f32 / (crate::harvest::drop_view::TRAIL_LEN as f32 + 1.0));
+                    self.draws.push(
+                        SpriteDraw::whole(key, texture, ghost_frame, ghost).see_through(fade),
+                    );
+                }
+            }
             self.draws
                 .push(SpriteDraw::whole(key, texture, frame, layout));
         }
@@ -1437,7 +1470,10 @@ impl Game {
                     .shadows
                     .as_ref()
                     .and_then(|shadows| shadows.volume_of(entity));
-                if volume.is_none() && !entity.fire() {
+                let flame = entity
+                    .effect()
+                    .and_then(crate::effects::emitters::flame_height);
+                if volume.is_none() && !entity.fire() && flame.is_none() {
                     continue;
                 }
                 let (x, y) = (f64::from(entity.x()) + 0.5, f64::from(entity.y()) + 0.5);
@@ -1446,11 +1482,17 @@ impl Game {
                 if !near_view((ground.screen_x, ground.screen_y), screen, margin) {
                     continue;
                 }
-                if entity.fire() {
+                if entity.fire() || flame.is_some() {
+                    // A fire's light sits a little above its coals; a torch's or a lantern's at
+                    // its own flame.
+                    let lift = flame.map_or(0.0, |height| {
+                        height - crate::lighting::fire_light::FIRE_LIGHT_HEIGHT
+                    });
                     self.lit_fires.push(FireSpot {
                         x,
                         y,
-                        ground: elevation,
+                        ground: elevation + lift,
+                        light: entity.light() as f32,
                     });
                 }
                 if let Some(volume) = volume {

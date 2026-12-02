@@ -294,7 +294,8 @@ impl Game {
             .drops
             .collect(feet, &mut self.carried.inventory, &self.items, ticks);
         if !collected.gained.is_empty() {
-            self.audio.play(SoundEvent::ItemCollect);
+            let raised = self.combo.pick();
+            self.audio.play_pitched(SoundEvent::ItemCollect, raised);
             self.pending_gains.extend(collected.stacks);
             self.gain_note = Some((
                 crate::harvest::hotbar::gain_text(&collected.gained, &self.items),
@@ -320,6 +321,11 @@ impl Game {
                 self.deferred = None;
             }
         }
+        let download = self
+            .deferred
+            .as_ref()
+            .map(crate::assets::deferred::DeferredSheets::share);
+        self.veil.advance(self.held_share.or(download), frame_ms);
         let typing = self.maker.as_ref().is_some_and(|session| session.typing());
         if is_key_pressed(KeyCode::T) && !typing {
             self.show_terrain = !self.show_terrain;
@@ -382,8 +388,8 @@ impl Game {
             input = NormalizedInput::default();
         }
         self.update_shop(&mut input);
-        if self.clay_hud.inventory_open {
-            // An open inventory is an overlay: nothing moves or acts under it.
+        if self.clay_hud.inventory_open || self.veil.active() {
+            // An open inventory or the download screen is an overlay: nothing moves or acts under it.
             input = NormalizedInput::default();
         }
         self.player.walk = input.walk;
@@ -430,6 +436,7 @@ impl Game {
             self.manager.set_single_focus(focus);
         }
 
+        self.combo.advance(frame_ms);
         let ticks = frame_ticks(self.stepper.consume_frame(frame_ms));
         if ticks > 0 {
             let _ = self.clock.advance(u64::from(ticks));

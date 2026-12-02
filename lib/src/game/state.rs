@@ -159,6 +159,10 @@ pub(crate) struct Game {
     pub(crate) shop: Option<crate::shop::Shop>,
     /// Pixels of blur behind an open menu this frame (see `rendering::backdrop`).
     pub(crate) menu_blur: f32,
+    /// The download screen over the world while the last sheets arrive.
+    pub(crate) veil: crate::ui::Veil,
+    /// A scripted scene's download share, held so the screen can be photographed.
+    pub(crate) held_share: Option<f32>,
     /// The toasts on screen.
     pub(crate) toasts: crate::ui::Toasts,
     /// Whether the gather action was held last frame, to tell a new press from a held one.
@@ -175,6 +179,8 @@ pub(crate) struct Game {
     pub(crate) harvest_status: iso::harvest::HarvestStatus,
     /// The note of the last harvest and how long it stays up, in milliseconds.
     pub(crate) gain_note: Option<(String, f64)>,
+    /// The run of pickups the chime climbs with; view state.
+    pub(crate) combo: crate::harvest::combo::PickupCombo,
     /// What the player picked up since the last frame was drawn, for the HUD's flights.
     pub(crate) pending_gains: Vec<iso::drops::StackGain>,
     /// The exported UI kit the HUD draws with; `None` when `content/ui/` cannot be loaded (the
@@ -604,6 +610,8 @@ impl Game {
             .during(0.8, crate::ui::step::SOUNDS, MacroquadAudio::load())
             .await;
         screen.show(1.0, crate::ui::step::READY).await;
+        let held_share = scene.and_then(|scene| scene.downloading);
+        let downloading = !deferred.is_done() || held_share.is_some();
         Self {
             manager,
             archive,
@@ -681,6 +689,8 @@ impl Game {
             wallet,
             shop: None,
             menu_blur: 0.0,
+            veil: crate::ui::Veil::new(downloading),
+            held_share,
             toasts: crate::ui::Toasts::default(),
             gather_was_held: false,
             merchant: None,
@@ -691,6 +701,7 @@ impl Game {
             harvester: iso::harvest::Harvester::default(),
             harvest_status: iso::harvest::HarvestStatus::Idle,
             gain_note: None,
+            combo: crate::harvest::combo::PickupCombo::default(),
             pending_gains: Vec::new(),
             clay_skin,
             clay_hud: crate::ui::ClayHud::default(),

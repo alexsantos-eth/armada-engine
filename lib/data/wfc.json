@@ -3,6 +3,10 @@
   "emptyWeight": 380.0,
   "weights": {
     "bush": 4.0,
+    "bush_2": 4.0,
+    "bush_3": 3.5,
+    "bush_4": 3.0,
+    "bush_7": 2.0,
     "hut_moss": 7.0,
     "hut_thatch": 7.0,
     "cottage_tile": 6.0,
@@ -61,10 +65,20 @@
     "rock_small_3": 1.5,
     "rock_medium": 1.5,
     "rock_medium_2": 1.0,
+    "rock_small_4": 2.0,
+    "rock_small_5": 1.5,
+    "rock_medium_3": 1.5,
+    "rock_medium_4": 1.0,
+    "rock_sand": 10.0,
+    "rock_sand_2": 8.0,
+    "rock_sand_3": 6.0,
     "campfire": 0.8,
     "mushrooms": 3.0,
     "tall_grass": 4.0,
     "tall_grass_2": 4.0,
+    "tall_grass_3": 4.0,
+    "tall_grass_4": 3.0,
+    "tall_grass_5": 4.0,
     "fallen_log_x": 1.0,
     "fallen_log_y": 1.0,
     "peat_puddle": 1.5,
@@ -93,7 +107,7 @@
     "barrow_entrance_y": 0.3,
     "torch_post": 1.0,
     "brazier": 0.6,
-    "hanging_lantern": 0.6,
+    "hanging_lantern": 1.5,
     "fly_swarm": 1.0,
     "fly_swarm_bones": 1.2,
     "fly_swarm_sand": 0.8,
@@ -175,6 +189,9 @@
       "mushrooms",
       "tall_grass",
       "tall_grass_2",
+      "tall_grass_3",
+      "tall_grass_4",
+      "tall_grass_5",
       "fallen_log_x",
       "fallen_log_y",
       "peat_puddle"
@@ -221,8 +238,7 @@
     ],
     "lights": [
       "torch_post",
-      "brazier",
-      "hanging_lantern"
+      "brazier"
     ],
     "flies": [
       "fly_swarm",
@@ -269,9 +285,33 @@
     "outcrop": 6,
     "geyser": 1,
     "lights": 3,
+    "hanging_lantern": 10,
     "flies": 2,
     "ritual_candles": 1,
     "leaf_emitter": 4,
     "deadwood": 8
+  },
+  "clusters": {
+    "shrubs": {
+      "members": ["bush", "bush_2", "bush_3", "bush_4", "bush_7", "dead_bush"],
+      "scale": 5.0,
+      "threshold": 0.58,
+      "inside": 5.0,
+      "outside": 0.1
+    },
+    "dune_rocks": {
+      "members": ["rock_sand", "rock_sand_2", "rock_sand_3"],
+      "scale": 6.0,
+      "threshold": 0.5,
+      "inside": 8.0,
+      "outside": 0.5
+    },
+    "grasses": {
+      "members": ["tall_grass", "tall_grass_2", "tall_grass_3", "tall_grass_4", "tall_grass_5", "dry_grass", "dry_grass_2"],
+      "scale": 4.0,
+      "threshold": 0.56,
+      "inside": 5.0,
+      "outside": 0.1
+    }
   }
 }

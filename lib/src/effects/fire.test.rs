@@ -8,6 +8,7 @@ fn spot() -> FireSpot {
         x: 4.5,
         y: 7.5,
         ground: 2.0,
+        light: 1.0,
     }
 }
 

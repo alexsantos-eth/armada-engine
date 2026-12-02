@@ -837,6 +837,98 @@ def ground_grove(kind, axis):
     return out + lay("pebble_l", 88, -40, 0) + lay("pebble_s", -88, 40, 0) + lay("rock_s", 100, 40, 0)
 
 
+# ------------------------------------------------------- more bushes, rocks and grass
+
+TUFT = 21       # cell of a row of leaf_tuft
+
+
+def bush_small():
+    """bush_2: a small mound of three round green domes around a sprout."""
+    return (put("leaf_dome", -14, -10, 0, "green") + put("leaf_dome", 16, -4, 0, "green")
+            + put("leaf_dome", 0, 18, 0, "green") + put("leaf_tuft", 0, 2, 14, "green")
+            + put("sprout", 34, 34, 0))
+
+
+def bush_small_2():
+    """bush_3: a low dark-green clump of four domes with a pebble and a stone beside it."""
+    return (put("leaf_dome", -16, -12, 0, "dark") + put("leaf_dome", 14, -14, 0, "dark")
+            + put("leaf_dome", 16, 14, 0, "dark") + put("leaf_dome", -14, 16, 0, "dark")
+            + put("leaf_tuft", 0, 0, 14, "dark") + put("pebble_l", -42, 40, 0) + put("rock_s", 44, -36, 0))
+
+
+def bush_small_3():
+    """bush_4: a small flowering bush: green domes studded with white and yellow flowers."""
+    return (put("leaf_dome", -12, -8, 0, "green") + put("leaf_dome", 16, 6, 0, "green")
+            + put("leaf_tuft", -2, 4, 14, "green")
+            + put("flower_big", -12, 38, 0, "white") + put("flower_big", 40, -22, 0, "yellow")
+            + put("wildflower", -40, 12, 0, "white"))
+
+
+def bush_medium_3():
+    """bush_7: a wide medium dark bush, two layers of blocks with red berries on its front."""
+    c = -4
+    return (layer(FULL, c, c, 0, "dark") + layer(RING, c, c, 28, "dark")
+            + fruits([(c + 41, c - 6, 12), (c - 12, c + 41, 10), (c + 41, c + 24, 36), (c + 12, c + 41, 38)]))
+
+
+def rock_small_4():
+    """rock_small_4: a little cairn: a flat grey stone, a dark one on top and two pebbles."""
+    return (put("stone_half", 0, 0, 0, "grey") + put("stone_small", 2, 2, 12, "dark")
+            + put("pebble_l", 30, -26, 0) + put("pebble_s", -30, 26, 0))
+
+
+def rock_small_5():
+    """rock_small_5: a flat slab lying in the grass with two pebbles and a bit of moss."""
+    return (put("stone_lying", 0, -2, 0, "grey") + put("pebble_m", 34, 28, 0)
+            + put("pebble_s", -30, 26, 0) + put("moss_patch", -10, 12, 10))
+
+
+def rock_medium_3():
+    """rock_medium_3: a rounded grey boulder with a small stone against its side."""
+    return (put("beach_rock", -4, -4, 0, "grey") + put("stone_small", 32, 28, 0, "dark")
+            + put("pebble_m", -34, 30, 0))
+
+
+def rock_medium_4():
+    """rock_medium_4: two boulders, a small one resting on the back of a big one."""
+    return put("rock_l", -4, -4, 0) + put("rock_s", -6, -6, 20) + put("pebble_l", 28, 20, 0)
+
+
+def rock_sand():
+    """rock_sand: a small sand-coloured stone pile with pale pebbles, for beaches."""
+    return (put("stone_half", 0, -2, 0, "sand") + put("stone_small", 4, 0, 12, "sand")
+            + put("stone_small", 30, 24, 0, "sand") + put("pebble_s", -28, 22, 0))
+
+
+def rock_sand_2():
+    """rock_sand_2: a sandstone slab leaning on a small block, with a pebble."""
+    return (put("stone_lying", 0, -4, 0, "sand") + put("stone_half", -10, 8, 10, "sand")
+            + put("pebble_m", 36, 24, 0))
+
+
+def rock_sand_3():
+    """rock_sand_3: a big pale boulder with a smaller one behind it."""
+    return put("beach_rock", 10, 8, 0, "sand") + put("stone_small", -26, -28, 0, "sand")
+
+
+def tall_grass_3():
+    """tall_grass_3: one big fresh tuft with a sprout and a small dry one."""
+    return (put("grass_tuft", -4, -4, 0, "light") + put("grass_tuft", 26, 22, 0, "dry")
+            + put("sprout", -24, 22, 0))
+
+
+def tall_grass_4():
+    """tall_grass_4: four reeds in a bunch with a green tuft in front."""
+    return ([b for x, y in ((-18, -16), (-4, -26), (10, -12), (-8, 2)) for b in put("reed", x, y, 0)]
+            + put("grass_tuft", 18, 24, 0, "green"))
+
+
+def tall_grass_5():
+    """tall_grass_5: a meadow patch: two light tufts, a white and a red wildflower."""
+    return (put("grass_tuft", -22, -8, 0, "light") + put("grass_tuft", 18, -18, 0, "green")
+            + put("wildflower", 4, 24, 0, "white") + put("wildflower", -26, 26, 0, "red"))
+
+
 MODELS = {
     "tree": (fruit_tree, (1, 1, 2), "tree/block.png"),
     "tree_2": (leafy, (1, 1, 2), "tree/block_2.png"),
@@ -847,11 +939,22 @@ MODELS = {
     "tree_7": (cypress, (1, 1, 2), "tree/block_7.png"),
     "tree_8": (birch, (1, 1, 2), "tree/block_8.png"),
     "bush": (bush, (1, 1, 1), "bush/block.png"),
+    "bush_2": (bush_small, (1, 1, 1), "bush/block_2.png"),
+    "bush_3": (bush_small_2, (1, 1, 1), "bush/block_3.png"),
+    "bush_4": (bush_small_3, (1, 1, 1), "bush/block_4.png"),
+    "bush_7": (bush_medium_3, (1, 1, 1), "bush/block_7.png"),
     "rock_small": (rock_small, (1, 1, 1), "rock/block.png"),
     "rock_small_2": (rock_small_2, (1, 1, 1), "rock/block_2.png"),
     "rock_small_3": (rock_small_3, (1, 1, 1), "rock/block_3.png"),
     "rock_medium": (rock_medium, (1, 1, 1), "rock/block_4.png"),
     "rock_medium_2": (rock_medium_2, (1, 1, 1), "rock/block_5.png"),
+    "rock_small_4": (rock_small_4, (1, 1, 1), "rock/block_6.png"),
+    "rock_small_5": (rock_small_5, (1, 1, 1), "rock/block_7.png"),
+    "rock_medium_3": (rock_medium_3, (1, 1, 1), "rock/block_8.png"),
+    "rock_medium_4": (rock_medium_4, (1, 1, 1), "rock/block_9.png"),
+    "rock_sand": (rock_sand, (1, 1, 1), "rock/block_sand.png"),
+    "rock_sand_2": (rock_sand_2, (1, 1, 1), "rock/block_sand_2.png"),
+    "rock_sand_3": (rock_sand_3, (1, 1, 1), "rock/block_sand_3.png"),
     "grove_2x1": (lambda: grove("x"), (2, 1, 2), "tree/block_grove_2x1.png"),
     "grove_1x2": (lambda: grove("y"), (1, 2, 2), "tree/block_grove_1x2.png"),
     "tree_9": (willow, (1, 1, 2), "tree/block_9.png"),
@@ -897,6 +1000,9 @@ MODELS = {
     "mushrooms": (mushrooms, (1, 1, 1), "field/block_mushrooms.png"),
     "tall_grass": (tall_grass, (1, 1, 1), "field/block_tall_grass.png"),
     "tall_grass_2": (tall_grass_2, (1, 1, 1), "field/block_tall_grass_2.png"),
+    "tall_grass_3": (tall_grass_3, (1, 1, 1), "field/block_tall_grass_3.png"),
+    "tall_grass_4": (tall_grass_4, (1, 1, 1), "field/block_tall_grass_4.png"),
+    "tall_grass_5": (tall_grass_5, (1, 1, 1), "field/block_tall_grass_5.png"),
     "fallen_log_2x1": (lambda: fallen_log("x"), (2, 1, 1), "field/block_fallen_log_2x1.png"),
     "fallen_log_1x2": (lambda: fallen_log("y"), (1, 2, 1), "field/block_fallen_log_1x2.png"),
     "peat_puddle": (peat_puddle, (1, 1, 1), "field/block_peat_puddle.png"),

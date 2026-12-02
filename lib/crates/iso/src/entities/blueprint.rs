@@ -77,6 +77,11 @@ pub struct EntityAsset {
     /// What the client animates over the sprite (`"effect": "torch"`), if anything.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub effect: Option<EntityEffect>,
+    /// How strongly it lights its surroundings when it burns (`fire` or an `effect` that does:
+    /// torch, brazier, lantern, candles), as a share of a campfire's: radius and brightness.
+    /// Unset is 1.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub light: Option<f64>,
 }
 
 /// Physical footprint of an entity: one collision size per occupied cell.
@@ -101,6 +106,21 @@ pub struct EntityPlacement {
     pub additional_surfaces: Vec<TerrainMaterial>,
     #[serde(default, rename = "roadAccess")]
     pub road_access: bool,
+    /// Surfaces the entity never stands on, whatever the lists above admit.
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        rename = "excludedSurfaces"
+    )]
+    pub excluded_surfaces: Vec<TerrainMaterial>,
+}
+
+impl EntityPlacement {
+    /// Whether the entity may stand on `material`: the terrain must bear entities and the
+    /// blueprint must not exclude it.
+    pub fn allows_on(&self, material: TerrainMaterial) -> bool {
+        material.bears_entities() && !self.excluded_surfaces.contains(&material)
+    }
 }
 
 /// One entry of the versioned entity catalog.

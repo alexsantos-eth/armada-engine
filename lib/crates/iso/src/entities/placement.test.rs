@@ -38,6 +38,7 @@ fn blueprint(id: &str, length: i32, surfaces: Vec<TerrainMaterial>) -> EntityBlu
             draw_under_player: false,
             fire: false,
             effect: None,
+            light: None,
         },
         shape: crate::entities::blueprint::EntityShape {
             height: 1,
@@ -49,6 +50,7 @@ fn blueprint(id: &str, length: i32, surfaces: Vec<TerrainMaterial>) -> EntityBlu
             surfaces,
             additional_surfaces: vec![],
             road_access: false,
+            excluded_surfaces: vec![],
         },
     }
 }
@@ -521,6 +523,7 @@ mod by_hand {
                 draw_under_player: false,
                 fire: false,
                 effect: None,
+                light: None,
             },
             shape: EntityShape {
                 height: 1,
@@ -532,6 +535,7 @@ mod by_hand {
                 surfaces: vec![TerrainMaterial::Grass; length as usize],
                 additional_surfaces: vec![],
                 road_access: false,
+                excluded_surfaces: vec![],
             },
         }
     }
@@ -744,4 +748,48 @@ fn an_additional_surface_does_not_replace_the_footprint_requirements() {
 
     let placed = placement_by_hand(WorldCoord { x: 0, y: 0 }, &rock, &columns, &[]);
     assert!(placed.is_none());
+}
+
+#[test]
+fn nothing_is_placed_on_stairs_even_when_the_blueprint_lists_them() {
+    let stand = blueprint("plant", 1, vec![TerrainMaterial::Stairs]);
+    let columns = [column(0, 0, TerrainMaterial::Stairs, 1)];
+    let mut placed = SpatialIndex::new();
+    let map = map_of(&columns);
+    let mut context = PlacementContext::new(&map, &mut placed);
+    assert!(find_placement(WorldCoord { x: 0, y: 0 }, &stand, &mut context, 0).is_none());
+}
+
+#[test]
+fn a_multi_cell_footprint_cannot_reach_over_stairs() {
+    let mut beam = blueprint("beam", 2, vec![grass(), grass()]);
+    beam.placement.additional_surfaces = vec![TerrainMaterial::Stairs];
+    let columns = [
+        column(0, 0, grass(), 1),
+        column(1, 0, TerrainMaterial::Stairs, 1),
+    ];
+    let mut placed = SpatialIndex::new();
+    let map = map_of(&columns);
+    let mut context = PlacementContext::new(&map, &mut placed);
+    assert!(find_placement(WorldCoord { x: 0, y: 0 }, &beam, &mut context, 0).is_none());
+}
+
+#[test]
+fn an_excluded_surface_is_refused_even_when_listed_as_additional() {
+    let mut weed = blueprint("weed", 1, vec![grass()]);
+    weed.placement.additional_surfaces = vec![TerrainMaterial::Sand];
+    weed.placement.excluded_surfaces = vec![TerrainMaterial::Sand];
+    let columns = [column(0, 0, TerrainMaterial::Sand, 1)];
+    let mut placed = SpatialIndex::new();
+    let map = map_of(&columns);
+    let mut context = PlacementContext::new(&map, &mut placed);
+    assert!(find_placement(WorldCoord { x: 0, y: 0 }, &weed, &mut context, 0).is_none());
+}
+
+fn map_of(columns: &[TerrainColumn]) -> CellMap<TerrainColumn> {
+    let mut map = CellMap::new();
+    for column in columns {
+        let _ = map.insert(column.coord, *column);
+    }
+    map
 }

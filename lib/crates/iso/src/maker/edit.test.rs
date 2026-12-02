@@ -22,6 +22,7 @@ fn blueprint(id: &str, length: i32, axis: EntityLengthAxis) -> EntityBlueprint {
             draw_under_player: false,
             fire: false,
             effect: None,
+            light: None,
         },
         shape: EntityShape {
             height: 1,
@@ -33,6 +34,7 @@ fn blueprint(id: &str, length: i32, axis: EntityLengthAxis) -> EntityBlueprint {
             surfaces: vec![TerrainMaterial::Grass; length as usize],
             additional_surfaces: vec![],
             road_access: false,
+            excluded_surfaces: vec![],
         },
     }
 }

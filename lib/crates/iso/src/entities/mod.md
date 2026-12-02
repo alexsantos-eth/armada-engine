@@ -295,3 +295,5 @@ Esta sección cubre las funciones y constantes internas de producción. Describe
 
 - [`validate_blueprint`](validation.rs) — Valida un único blueprint.
   - Firma: `fn validate_blueprint(blueprint: &EntityBlueprint) -> Result<(), CatalogError> {`
+
+`EntityPlacement` incluye además `excluded_surfaces` (serializado como `excludedSurfaces`): superficies sobre las que el blueprint nunca se coloca, aunque `surfaces` o `additionalSurfaces` las admitan; la hierba y los arbustos excluyen `stairs`. Independiente del blueprint, `TerrainMaterial::bears_entities` es la regla del terreno: las gradas no sostienen ningún objeto, y `find_placement`, el solver wfc y el editor la aplican a cada casilla de la huella. Como los caminos y las gradas se tallan después de colocar, `evict_unsupported` (`eviction.rs`) retira las entidades que quedan sobre una casilla que ya no las sostiene.

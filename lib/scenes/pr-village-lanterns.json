@@ -1,0 +1,26 @@
+{
+  "world": "procedural",
+  "window": [
+    1400,
+    900
+  ],
+  "zoom": 0.7,
+  "phase": "night",
+  "centre": [
+    -207,
+    -163
+  ],
+  "player": [
+    -207,
+    -163
+  ],
+  "steps": [
+    "settle",
+    {
+      "shot": "village-lanterns.png"
+    }
+  ],
+  "out": "shots",
+  "maxFrames": 1200,
+  "seed": 7
+}

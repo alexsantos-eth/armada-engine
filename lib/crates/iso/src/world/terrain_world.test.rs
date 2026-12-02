@@ -94,6 +94,7 @@ fn road_enabled_structures_materialize_paths_without_overwriting_their_footprint
             draw_under_player: false,
             fire: false,
             effect: None,
+            light: None,
         },
         shape: EntityShape {
             height: 1,
@@ -105,6 +106,7 @@ fn road_enabled_structures_materialize_paths_without_overwriting_their_footprint
             surfaces: vec![TerrainMaterial::Grass],
             additional_surfaces: vec![],
             road_access: true,
+            excluded_surfaces: vec![],
         },
     };
     let entities = [
@@ -161,6 +163,7 @@ fn the_road_carves_through_a_zero_collision_prop_and_keeps_it_on_the_path() {
             draw_under_player: false,
             fire: false,
             effect: None,
+            light: None,
         },
         shape: EntityShape {
             height: 1,
@@ -172,6 +175,7 @@ fn the_road_carves_through_a_zero_collision_prop_and_keeps_it_on_the_path() {
             surfaces: vec![TerrainMaterial::Grass],
             additional_surfaces: vec![],
             road_access: true,
+            excluded_surfaces: vec![],
         },
     };
     let rock = EntityBlueprint {
@@ -186,6 +190,7 @@ fn the_road_carves_through_a_zero_collision_prop_and_keeps_it_on_the_path() {
             draw_under_player: false,
             fire: false,
             effect: None,
+            light: None,
         },
         shape: EntityShape {
             height: 1,
@@ -197,6 +202,7 @@ fn the_road_carves_through_a_zero_collision_prop_and_keeps_it_on_the_path() {
             surfaces: vec![TerrainMaterial::Grass],
             additional_surfaces: vec![TerrainMaterial::Path],
             road_access: false,
+            excluded_surfaces: vec![],
         },
     };
     let entities = [

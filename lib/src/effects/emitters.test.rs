@@ -10,6 +10,7 @@ fn spot(kind: EntityEffect) -> EffectSpot {
             x: 4.5,
             y: 7.5,
             ground: 2.0,
+            light: 1.0,
         },
     }
 }
@@ -174,4 +175,69 @@ fn the_brazier_burns_wider_than_the_torch() {
         xs.iter().cloned().fold(f64::MIN, f64::max) - xs.iter().cloned().fold(f64::MAX, f64::min)
     };
     assert!(width(EntityEffect::Brazier) > width(EntityEffect::Torch));
+}
+
+#[test]
+fn what_glows_is_not_lit_and_what_does_not_is() {
+    assert!(!MoteKind::Spark.lit());
+    for kind in [
+        MoteKind::Smoke,
+        MoteKind::Drop,
+        MoteKind::Steam,
+        MoteKind::Leaf,
+    ] {
+        assert!(kind.lit(), "{kind:?}");
+    }
+    let lit = |kind, time| parts(&spot(kind), time).iter().filter(|p| p.lit).count();
+    assert_eq!(lit(EntityEffect::Torch, 100.0), 0);
+    assert_eq!(lit(EntityEffect::Brazier, 100.0), 0);
+    assert_eq!(lit(EntityEffect::Candles, 100.0), 0);
+    assert_eq!(lit(EntityEffect::Flies, 100.0), FLIES);
+    // the lantern's iron is lit and its glass glows
+    let lantern = parts(&spot(EntityEffect::Lantern), 100.0);
+    assert_eq!(lantern.iter().filter(|p| !p.lit).count(), 1);
+    assert!(lantern.iter().filter(|p| p.lit).count() > 1);
+}
+
+#[test]
+fn a_motes_draw_is_lit_unless_it_glows() {
+    let projection = ProjectionConfig {
+        tile_width: 128.0,
+        tile_height: 64.0,
+        elevation_step: None,
+        origin_x: 0.0,
+        origin_y: 0.0,
+    };
+    let mut emitters = Emitters::new(5);
+    run(&mut emitters, 0.0, 4.0, &[spot(EntityEffect::Torch)]);
+    let mut draws = Vec::new();
+    emitters.collect(&[spot(EntityEffect::Torch)], 4000.0, projection, &mut draws);
+    let lit = |draw: &SpriteDraw| {
+        matches!(
+            draw.kind,
+            crate::assets::sprites::DrawKind::Voxel { lit: Some(_), .. }
+        )
+    };
+    assert!(draws.iter().any(lit));
+    assert!(emitters.motes.iter().any(|m| m.kind == MoteKind::Spark));
+    assert!(draws.iter().any(|d| !lit(d)));
+}
+
+#[test]
+fn only_what_burns_has_a_flame_to_light_from() {
+    for kind in [
+        EntityEffect::Torch,
+        EntityEffect::Brazier,
+        EntityEffect::Lantern,
+        EntityEffect::Candles,
+    ] {
+        assert!(flame_height(kind).is_some_and(|h| h > 0.0), "{kind:?}");
+    }
+    for kind in [
+        EntityEffect::Flies,
+        EntityEffect::Geyser,
+        EntityEffect::Leaves,
+    ] {
+        assert_eq!(flame_height(kind), None, "{kind:?}");
+    }
 }

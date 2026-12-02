@@ -14,6 +14,9 @@ pub const WFC_SCHEMA_VERSION: u32 = 2;
 /// A namespaced tape for the rolls of one chunk.
 const ROLL_LABEL: &str = "wfc-placement:roll";
 
+/// A namespaced tape for the clump noise of each `clusters` key.
+const CLUSTER_LABEL: &str = "wfc-placement:cluster";
+
 /// Validation of the `data/wfc.json` catalogue.
 #[derive(Clone, Debug, PartialEq)]
 pub enum WfcError {
@@ -77,6 +80,19 @@ pub enum WfcError {
         /// The offending id.
         family: String,
     },
+    /// A `clusters` rule lists a member the entity catalogue does not have.
+    UnknownClusterMember {
+        /// The cluster the member was listed in.
+        key: String,
+        /// The missing blueprint.
+        blueprint: String,
+    },
+    /// A `clusters` rule has no members, a scale or multiplier that is not positive and finite,
+    /// or a threshold outside `[0, 1]`.
+    InvalidCluster {
+        /// The key the rule was declared under.
+        key: String,
+    },
 }
 
 impl std::fmt::Display for WfcError {
@@ -119,6 +135,14 @@ impl std::fmt::Display for WfcError {
                     "maxPerChunk cap for {key} must be a positive, finite number, got {found}"
                 )
             }
+            WfcError::UnknownClusterMember { key, blueprint } => write!(
+                f,
+                "cluster {key} lists {blueprint}, which the entity catalogue does not have"
+            ),
+            WfcError::InvalidCluster { key } => write!(
+                f,
+                "cluster {key} needs members, a positive scale, inside and outside, and a threshold in [0, 1]"
+            ),
             WfcError::EmptyFamily { family } => {
                 write!(
                     f,
@@ -142,6 +166,33 @@ impl std::fmt::Display for WfcError {
 
 impl std::error::Error for WfcError {}
 
+/// Where one key grows in clumps: its weight follows a smooth noise field, `inside` the clumps
+/// and `outside` between them.
+#[derive(Clone, Debug, PartialEq, serde::Deserialize)]
+pub struct ClusterRule {
+    /// The blueprints that grow in the same clumps.
+    pub members: Vec<String>,
+    /// Cells per cycle of the noise: the clump size.
+    pub scale: f64,
+    /// The noise value above which a cell is in a clump, in `[0, 1]`.
+    pub threshold: f64,
+    /// The weight multiplier inside a clump.
+    pub inside: f64,
+    /// The weight multiplier between clumps.
+    pub outside: f64,
+}
+
+/// How wide the blend between "outside" and "inside" is, in noise units.
+const CLUSTER_EDGE: f64 = 0.12;
+
+impl ClusterRule {
+    /// The weight multiplier given the noise value of a cell.
+    fn factor(&self, noise: f64) -> f64 {
+        let t = ((noise - self.threshold) / CLUSTER_EDGE * 0.5 + 0.5).clamp(0.0, 1.0);
+        self.outside + (self.inside - self.outside) * t * t * (3.0 - 2.0 * t)
+    }
+}
+
 #[derive(serde::Deserialize)]
 struct RawWfcCatalog {
     #[serde(rename = "schemaVersion")]
@@ -153,6 +204,8 @@ struct RawWfcCatalog {
     families: HashMap<String, Vec<String>>,
     #[serde(default, rename = "maxPerChunk")]
     max_per_chunk: HashMap<String, f64>,
+    #[serde(default)]
+    clusters: HashMap<String, ClusterRule>,
 }
 
 /// The versioned wfc content catalogue: what may grow, and how often nothing does.
@@ -168,6 +221,8 @@ pub struct WfcCatalog {
     pub families: HashMap<String, Vec<String>>,
     /// The most entities one chunk may grow of each key, keyed by family id or blueprint id.
     pub max_per_chunk: HashMap<String, f64>,
+    /// The clump rules by name; the members of one rule share a noise field, so they clump together.
+    pub clusters: HashMap<String, ClusterRule>,
 }
 
 impl WfcCatalog {
@@ -276,12 +331,34 @@ pub fn parse_wfc(
             });
         }
     }
+    for (key, rule) in &raw.clusters {
+        if let Some(member) = rule
+            .members
+            .iter()
+            .find(|member| !blueprint_ids.contains(member.as_str()))
+        {
+            return Err(WfcError::UnknownClusterMember {
+                key: key.clone(),
+                blueprint: member.clone(),
+            });
+        }
+        let positive = |value: f64| value.is_finite() && value > 0.0;
+        if rule.members.is_empty()
+            || !positive(rule.scale)
+            || !positive(rule.inside)
+            || !positive(rule.outside)
+            || !(0.0..=1.0).contains(&rule.threshold)
+        {
+            return Err(WfcError::InvalidCluster { key: key.clone() });
+        }
+    }
     Ok(WfcCatalog {
         schema_version: raw.schema_version,
         empty_weight: raw.empty_weight,
         weights: raw.weights,
         families: raw.families,
         max_per_chunk: raw.max_per_chunk,
+        clusters: raw.clusters,
     })
 }
 
@@ -373,6 +450,9 @@ fn footprint_cells_into(
         let Some(column) = columns.column(x, y) else {
             return false;
         };
+        if !blueprint.placement.allows_on(column.surface) {
+            return false;
+        }
         let required = surfaces.get(index as usize).copied().unwrap_or(surfaces[0]);
         let stands_on_anchor = index == 0
             && blueprint
@@ -625,10 +705,12 @@ impl<'a> WfcContent<'a> {
 }
 
 /// The weight of each blueprint on each column: the catalogue's weight times the multiplier of the
-/// zone covering the column.
+/// zone covering the column and the clump field of its key.
 struct ZoneWeights {
     base: Vec<f64>,
     per_cell: Option<Vec<Vec<f64>>>,
+    clumps: Vec<Vec<f64>>,
+    clump_of: Vec<Option<usize>>,
 }
 
 impl ZoneWeights {
@@ -652,15 +734,62 @@ impl ZoneWeights {
                 })
                 .collect()
         });
-        Self { base, per_cell }
+        let (clumps, clump_of) = clump_fields(columns, catalog, content);
+        Self {
+            base,
+            per_cell,
+            clumps,
+            clump_of,
+        }
     }
 
     fn at(&self, cell: usize, blueprint: usize) -> f64 {
-        match &self.per_cell {
+        let weight = match &self.per_cell {
             Some(weights) => weights[cell][blueprint],
             None => self.base[blueprint],
+        };
+        match self.clump_of[blueprint] {
+            Some(rule) => weight * self.clumps[rule][cell],
+            None => weight,
         }
     }
+}
+
+/// The multiplier of every clump rule on every column, and which rule each blueprint follows.
+fn clump_fields(
+    columns: &[TerrainColumn],
+    catalog: &EntityCatalog,
+    content: WfcContent<'_>,
+) -> (Vec<Vec<f64>>, Vec<Option<usize>>) {
+    let wfc = content.wfc;
+    let mut keys: Vec<&String> = wfc.clusters.keys().collect();
+    keys.sort();
+    let mut clump_of = vec![None; catalog.entities.len()];
+    let mut fields = Vec::with_capacity(keys.len());
+    for (index, key) in keys.into_iter().enumerate() {
+        let rule = &wfc.clusters[key];
+        for (bp, blueprint) in catalog.entities.iter().enumerate() {
+            if rule.members.contains(&blueprint.id) {
+                clump_of[bp] = Some(index);
+            }
+        }
+        let stream = crate::terrain::derive_seed(content.seed, &format!("{CLUSTER_LABEL}:{key}"));
+        fields.push(
+            columns
+                .iter()
+                .map(|column| {
+                    let noise = crate::terrain::noise::value_noise(
+                        stream,
+                        f64::from(column.coord.x),
+                        f64::from(column.coord.y),
+                        rule.scale,
+                    );
+                    rule.factor(noise)
+                })
+                .collect(),
+        );
+    }
+    (fields, clump_of)
 }
 
 /// Solves one chunk and returns the entities it grows, in column order.

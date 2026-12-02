@@ -28,10 +28,28 @@
             width: 100%;
             height: 100%;
             overflow: hidden;
-            position: absolute;
+            position: fixed;
+            inset: 0;
             background: #4b6d16; /* the average of content/ui/loading_backdrop.png, until it loads */
             z-index: 0;
         }
+      /* iOS Safari: 100% can stop short of the home-indicator area; fixed + dvh fills the screen. */
+      @supports (height: 100dvh) {
+        html,
+        body,
+        canvas {
+          height: 100dvh;
+        }
+      }
+      /* iOS standalone (WebKit 237961) leaves a bottom gap about as tall as the top safe area and
+         the page can sit under the status bar: start the canvas below the safe area so the HUD's top
+         icons (backpack) stay visible; the bar area shows the page background. */
+      @media (display-mode: standalone) {
+        canvas {
+          top: env(safe-area-inset-top, 0px);
+          height: calc(100dvh - env(safe-area-inset-top, 0px));
+        }
+      }
       /* Everything in the game is pixels: no element is selectable text. */
       * {
         user-select: none;
@@ -40,18 +58,44 @@
       }
     </style>
     <script>
+      // miniquad only resizes the canvas buffer on window "resize", and iOS Safari can fire that
+      // before the new layout settles after a rotation, leaving the old buffer stretched.
+      // Poke it again once the layout has settled.
       (() => {
+        let timers = [];
+        const settle = () => {
+          timers.forEach(clearTimeout);
+          timers = [100, 350, 800, 1500].map((ms) => setTimeout(() => window.dispatchEvent(new Event("resize")), ms));
+        };
+        window.addEventListener("orientationchange", settle);
+        if (screen.orientation) screen.orientation.addEventListener("change", settle);
+        if (window.visualViewport) window.visualViewport.addEventListener("resize", settle);
+      })();
+      (() => {
+        // Not "pointerdown": cancelling it suppresses the compatibility mousedown/mouseup that
+        // miniquad listens to, so desktop clicks would never reach the game.
         const stop = (event) => event.preventDefault();
-        for (const type of ["touchstart", "touchmove", "pointerdown", "mousedown", "contextmenu", "selectstart"]) {
+        for (const type of ["touchstart", "touchmove", "mousedown", "contextmenu", "selectstart"]) {
           document.addEventListener(type, stop, { passive: false, capture: true });
         }
+        // miniquad reads the keyboard from the canvas, and cancelling mousedown keeps the browser
+        // from moving focus there: give it back on every press so a click never drops the controls.
+        const refocus = () => {
+          const canvas = document.getElementById("glcanvas");
+          if (canvas && document.activeElement !== canvas) canvas.focus({ preventScroll: true });
+        };
+        for (const type of ["mousedown", "touchstart"]) {
+          document.addEventListener(type, refocus, { capture: true });
+        }
+        window.addEventListener("focus", refocus);
+        window.addEventListener("load", refocus);
       })();
     </script>
   </head>
   <body>
     <canvas id="glcanvas" tabindex="0"></canvas>
-    <script src="./mq_js_bundle.js?v=4"></script>
-    <script src="./adapter.js?v=4"></script>
+    <script src="./mq_js_bundle.js?v=10"></script>
+    <script src="./adapter.js?v=10"></script>
     <script>
       if ("serviceWorker" in navigator) {
         window.addEventListener("load", () => {

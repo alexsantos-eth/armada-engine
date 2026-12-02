@@ -18,6 +18,7 @@ pub(crate) fn entities() -> EntityCatalog {
             draw_under_player: false,
             fire: false,
             effect: None,
+            light: None,
         },
         shape: EntityShape {
             height: 1,
@@ -29,6 +30,7 @@ pub(crate) fn entities() -> EntityCatalog {
             surfaces: vec![TerrainMaterial::Grass],
             additional_surfaces: vec![],
             road_access: false,
+            excluded_surfaces: vec![],
         },
     };
     EntityCatalog {

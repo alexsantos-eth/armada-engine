@@ -20,6 +20,7 @@ fn catalog() -> BiomeCatalog {
                     draw_under_player: false,
                     fire: false,
                     effect: None,
+                    light: None,
                 },
                 shape: crate::entities::blueprint::EntityShape {
                     height: 2,
@@ -31,6 +32,7 @@ fn catalog() -> BiomeCatalog {
                     surfaces: vec![crate::terrain::TerrainMaterial::Grass],
                     additional_surfaces: vec![],
                     road_access: false,
+                    excluded_surfaces: vec![],
                 },
             })
             .collect(),

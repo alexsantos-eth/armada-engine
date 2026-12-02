@@ -4,7 +4,7 @@ El kit de UI de arcilla y cómic (`web/ui/`, ver [`docs/UI-KIT.md`](../../docs/U
 
 Es el único HUD del juego: se usa igual en nativo, en web y en las corridas guionizadas (por eso las capturas de los PR muestran el HUD tal como se juega). Si falta `content/ui/` o la fuente, `ClaySkin::load` devuelve `None` y el cliente pinta la hotbar simple de `harvest::hotbar`.
 
-La pantalla de carga (`loading.rs`) dibuja una foto del mundo desenfocada (`content/ui/loading_backdrop.png`) con piezas del kit —la mochila, la barra de progreso y la fuente Fredoka— y el mensaje de la etapa del arranque (`step`: «Descargando el arte del mundo», «Preparando la luz y las sombras»…). `Game::new` carga primero la foto y el kit y redibuja la pantalla cada fotograma mientras espera el atlas, las hojas y los sonidos (un canvas web no conserva nada entre fotogramas). La foto sale de `scenes/pr-loading-backdrop.json` (recortada en `assets/ui/loading-backdrop/capture.png`) con `python3 scripts/build-loading-backdrop.py`. Antes de que cargue el wasm, la página solo pinta el color medio de la foto. Las escenas guionizadas no la muestran.
+La pantalla de carga (`loading.rs`) dibuja una foto del mundo desenfocada (`content/ui/loading_backdrop.png`) con piezas del kit —la mochila, la barra de progreso y la fuente Fredoka— y el mensaje de la etapa del arranque (`step`: «Descargando el arte del mundo», «Preparando la luz y las sombras»…). `Game::new` carga primero la foto y el kit y redibuja la pantalla cada fotograma mientras espera el atlas, las hojas y los sonidos (un canvas web no conserva nada entre fotogramas). La foto sale de `scenes/pr-loading-backdrop.json` (recortada en `assets/ui/loading-backdrop/capture.png`) con `python3 scripts/build-loading-backdrop.py`. Antes de que cargue el wasm, la página solo pinta el color medio de la foto. Las escenas guionizadas no la muestran. Al terminar el arranque aún pueden faltar hojas del jugador (`assets::deferred`): mientras llegan, `Veil` (`veil.rs`) mantiene la mochila, la barra y el mensaje de descarga sobre el mundo ya dibujado, desenfocado con el blur de los menús (`VEIL_BLUR_PX`), y el jugador no actúa. Al llegar la última, las piezas se desvanecen y el blur se aclara en ~0,8 s (`draw_veil`). La escena `pr-download-blur.json` (`"downloading": 0.6`) la fotografía.
 
 Todo es puro y se prueba (`skin`, `slice`, `layout`, `motion`, `hud`) salvo `draw.rs`, que solo llama a Macroquad y se comprueba con `scenes/pr-harvest.json` (excepción de GPU de `FILE_STRUCTURE.md`). Las rotaciones y escalas se aplican con una cámara de matriz propia (`pose_matrix`), como un `transform` de CSS con su origen en el pivote.
 
@@ -20,6 +20,10 @@ Todo es puro y se prueba (`skin`, `slice`, `layout`, `motion`, `hud`) salvo `dra
 - [`UiAction`](frame.rs) — El botón de acción del HUD: la herramienta y el verbo del harvest.
 - [`UiFrame`](frame.rs) — Lo que muestra el HUD este fotograma: visible, controles táctiles en pantalla, slots, progreso (0–1), el punto arriba del jugador dónde satan, el material que va a soltar y nota; acción del botón de acción.
 - [`UiGain`](frame.rs) — Un depósito de la recogida con su slot, ítem, nombre, cantidad y punto de salida en fracciones de pantalla.
+
+### `veil.rs`
+
+- [`Veil`](veil.rs) — La pantalla de descarga sobre el mundo: `advance` la mantiene mientras hay avance y la suelta al terminar; `blur`, `alpha` y `share` dicen cómo dibujarla.
 
 ### `loading.rs`
 

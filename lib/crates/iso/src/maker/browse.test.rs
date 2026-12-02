@@ -14,6 +14,7 @@ fn blueprint(id: &str, folder: &str) -> EntityBlueprint {
             draw_under_player: false,
             fire: false,
             effect: None,
+            light: None,
         },
         shape: EntityShape {
             height: 1,
@@ -25,6 +26,7 @@ fn blueprint(id: &str, folder: &str) -> EntityBlueprint {
             surfaces: vec![],
             additional_surfaces: vec![],
             road_access: false,
+            excluded_surfaces: vec![],
         },
     }
 }

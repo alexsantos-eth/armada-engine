@@ -376,6 +376,8 @@ el cono de sínter con su poza—; las llamas, la farola, las moscas, el vapor, 
 los dibuja el cliente (`src/effects/emitters.rs`) según `"effect"` en el blueprint (`torch`,
 `brazier`, `lantern`, `flies`, `geyser`, `leaves`, `candles`). Los anclajes de cada efecto están
 escritos junto a cada modelo y repetidos en `emitters.rs`: si se mueve uno, se mueve el otro.
+`"light"` (por defecto 1, el de una fogata; hasta 7) dice cuánto ilumina el entorno una entidad que arde
+(`torch`, `brazier`, `lantern`, `candles` y `fire`): alcance y brillo de su luz de noche.
 Piezas nuevas: `torch_cup`, `bowl`, `rod`, `candle*`, `wax`, `sinter*`, `hot_pool`, `fish_flat`;
 colores `WAX`, `SINTER`, `HOT_WATER`. Se colocan por las familias `lights` y `flies` de
 `wfc.json` (más `geyser`, `leaf_emitter`, `ritual_candles`), en `wilderness.weights` y en las

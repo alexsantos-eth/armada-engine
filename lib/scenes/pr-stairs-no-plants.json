@@ -1,0 +1,443 @@
+{
+  "world": "blank",
+  "window": [
+    1200,
+    760
+  ],
+  "zoom": 1.15,
+  "phase": "day",
+  "centre": [
+    16,
+    15
+  ],
+  "player": [
+    16,
+    12
+  ],
+  "edits": [
+    {
+      "surface": {
+        "at": [
+          14,
+          13
+        ],
+        "material": "path"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          15,
+          13
+        ],
+        "material": "path"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          16,
+          13
+        ],
+        "material": "path"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          17,
+          13
+        ],
+        "material": "path"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          18,
+          13
+        ],
+        "material": "path"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          14,
+          14
+        ],
+        "material": "path"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          15,
+          14
+        ],
+        "material": "path"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          16,
+          14
+        ],
+        "material": "path"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          17,
+          14
+        ],
+        "material": "path"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          18,
+          14
+        ],
+        "material": "path"
+      }
+    },
+    {
+      "raise": {
+        "at": [
+          14,
+          15
+        ],
+        "times": 1
+      }
+    },
+    {
+      "raise": {
+        "at": [
+          15,
+          15
+        ],
+        "times": 1
+      }
+    },
+    {
+      "raise": {
+        "at": [
+          16,
+          15
+        ],
+        "times": 1
+      }
+    },
+    {
+      "raise": {
+        "at": [
+          17,
+          15
+        ],
+        "times": 1
+      }
+    },
+    {
+      "raise": {
+        "at": [
+          18,
+          15
+        ],
+        "times": 1
+      }
+    },
+    {
+      "raise": {
+        "at": [
+          14,
+          16
+        ],
+        "times": 1
+      }
+    },
+    {
+      "raise": {
+        "at": [
+          15,
+          16
+        ],
+        "times": 1
+      }
+    },
+    {
+      "raise": {
+        "at": [
+          16,
+          16
+        ],
+        "times": 1
+      }
+    },
+    {
+      "raise": {
+        "at": [
+          17,
+          16
+        ],
+        "times": 1
+      }
+    },
+    {
+      "raise": {
+        "at": [
+          18,
+          16
+        ],
+        "times": 1
+      }
+    },
+    {
+      "raise": {
+        "at": [
+          14,
+          17
+        ],
+        "times": 1
+      }
+    },
+    {
+      "raise": {
+        "at": [
+          15,
+          17
+        ],
+        "times": 1
+      }
+    },
+    {
+      "raise": {
+        "at": [
+          16,
+          17
+        ],
+        "times": 1
+      }
+    },
+    {
+      "raise": {
+        "at": [
+          17,
+          17
+        ],
+        "times": 1
+      }
+    },
+    {
+      "raise": {
+        "at": [
+          18,
+          17
+        ],
+        "times": 1
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          14,
+          15
+        ],
+        "material": "stairs"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          14,
+          16
+        ],
+        "material": "path"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          15,
+          15
+        ],
+        "material": "stairs"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          15,
+          16
+        ],
+        "material": "path"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          16,
+          15
+        ],
+        "material": "stairs"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          16,
+          16
+        ],
+        "material": "path"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          17,
+          15
+        ],
+        "material": "stairs"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          17,
+          16
+        ],
+        "material": "path"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          18,
+          15
+        ],
+        "material": "stairs"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          18,
+          16
+        ],
+        "material": "path"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          14,
+          15
+        ],
+        "blueprint": "bush"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          14,
+          17
+        ],
+        "blueprint": "tall_grass"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          15,
+          15
+        ],
+        "blueprint": "bush"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          15,
+          17
+        ],
+        "blueprint": "tall_grass"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          16,
+          15
+        ],
+        "blueprint": "bush"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          16,
+          17
+        ],
+        "blueprint": "tall_grass"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          17,
+          15
+        ],
+        "blueprint": "bush"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          17,
+          17
+        ],
+        "blueprint": "tall_grass"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          18,
+          15
+        ],
+        "blueprint": "bush"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          18,
+          17
+        ],
+        "blueprint": "tall_grass"
+      }
+    }
+  ],
+  "steps": [
+    "settle",
+    {
+      "teleport": [
+        17,
+        13
+      ]
+    },
+    {
+      "wait": {
+        "frames": 10
+      }
+    },
+    {
+      "shot": "stairs-no-plants.png"
+    }
+  ],
+  "out": "shots",
+  "maxFrames": 900
+}

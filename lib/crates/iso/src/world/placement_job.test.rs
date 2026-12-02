@@ -40,6 +40,7 @@ fn catalog() -> EntityCatalog {
                     draw_under_player: false,
                     fire: false,
                     effect: None,
+                    light: None,
                 },
                 shape: EntityShape {
                     height: 2,
@@ -51,6 +52,7 @@ fn catalog() -> EntityCatalog {
                     surfaces: vec![TerrainMaterial::Grass],
                     additional_surfaces: vec![],
                     road_access: false,
+                    excluded_surfaces: vec![],
                 },
             },
             EntityBlueprint {
@@ -65,6 +67,7 @@ fn catalog() -> EntityCatalog {
                     draw_under_player: false,
                     fire: false,
                     effect: None,
+                    light: None,
                 },
                 shape: EntityShape {
                     height: 1,
@@ -76,6 +79,7 @@ fn catalog() -> EntityCatalog {
                     surfaces: vec![TerrainMaterial::Grass],
                     additional_surfaces: vec![],
                     road_access: true,
+                    excluded_surfaces: vec![],
                 },
             },
         ],
