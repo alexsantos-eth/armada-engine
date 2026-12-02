@@ -37,6 +37,9 @@ pub struct WaterCell {
     pub level: f64,
     /// The elevation it sorts by, in blocks: the column's own, like its terrain and its shadows.
     pub elevation: f64,
+    /// How far each corner of its top lies from the shore, in cells, from the corner towards the
+    /// camera, clockwise: what the water's colour and foam read, so they carry across cells.
+    pub shore: [f32; 4],
 }
 
 /// What the water is being shown.

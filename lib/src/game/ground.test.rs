@@ -15,11 +15,8 @@ fn open_water_answers_with_its_own_level_and_elevation() {
     let cell = water_cell_of(Some(column(TerrainMaterial::Water, 2))).expect("water cell");
 
     assert_eq!(
-        cell,
-        WaterCell {
-            level: 2.0,
-            elevation: 2.0,
-        },
+        (cell.level, cell.elevation),
+        (2.0, 2.0),
         "a reflection mirrors in the surface plane of the column it stands on",
     );
 }
@@ -63,22 +60,16 @@ fn the_water_field_keeps_only_the_water_of_every_chunk() {
     ];
     let second = vec![cell(40, 2, TerrainMaterial::Water, -3)];
 
-    let field = WaterField::from_chunks([first.as_slice(), second.as_slice()].into_iter());
+    let field = WaterField::from_chunks([first.as_slice(), second.as_slice()].into_iter(), []);
 
     assert_eq!(
-        field.at(1, 2),
-        Some(WaterCell {
-            level: -1.0,
-            elevation: -1.0,
-        })
+        field.at(1, 2).map(|water| (water.level, water.elevation)),
+        Some((-1.0, -1.0))
     );
     assert_eq!(field.at(1, 3), None, "dry ground mirrors nothing");
     assert_eq!(
-        field.at(40, 2),
-        Some(WaterCell {
-            level: -3.0,
-            elevation: -3.0,
-        }),
+        field.at(40, 2).map(|water| (water.level, water.elevation)),
+        Some((-3.0, -3.0)),
         "the field spans every chunk it was built from"
     );
     assert_eq!(field.at(1, 4).map(|water| water.level), Some(-2.0));
@@ -91,8 +82,53 @@ fn a_frame_without_water_holds_an_empty_field() {
         cell(1, 3, TerrainMaterial::Sand, 0),
     ];
 
-    let field = WaterField::from_chunks([land.as_slice()].into_iter());
+    let field = WaterField::from_chunks([land.as_slice()].into_iter(), []);
 
     assert!(field.is_empty());
     assert_eq!(field.at(1, 2), None);
+}
+
+#[test]
+fn the_shore_lies_where_the_water_meets_land() {
+    let columns: Vec<_> = (0..6)
+        .flat_map(|x| {
+            (0..9).map(move |y| match y {
+                0 => cell(x, y, TerrainMaterial::Sand, 0),
+                _ => cell(x, y, TerrainMaterial::Water, -1),
+            })
+        })
+        .collect();
+
+    let field = WaterField::from_chunks([columns.as_slice()].into_iter(), []);
+
+    let beside = field.at(2, 1).expect("water").shore;
+    let far = field.at(2, 8).expect("water").shore;
+    assert_eq!(
+        beside[0], 0.0,
+        "the corner on the waterline is on the shore"
+    );
+    assert!(beside[3] > 0.0, "and the one across the cell is not");
+    assert!(far[3] > beside[3], "the shore recedes into the water");
+}
+
+#[test]
+fn an_obstacle_in_the_water_is_shore_for_the_water_around_it() {
+    let columns: Vec<_> = (0..9)
+        .flat_map(|x| (0..9).map(move |y| cell(x, y, TerrainMaterial::Water, -1)))
+        .collect();
+    let open = WaterField::from_chunks([columns.as_slice()].into_iter(), []);
+    let blocked = WaterField::from_chunks([columns.as_slice()].into_iter(), [(4, 4)]);
+
+    let next_to = |field: &WaterField| field.at(5, 4).expect("water").shore;
+    assert!(next_to(&blocked).iter().sum::<f32>() < next_to(&open).iter().sum::<f32>());
+}
+
+#[test]
+fn an_obstacle_on_dry_ground_leaves_the_water_alone() {
+    let mut columns = vec![cell(0, 0, TerrainMaterial::Sand, 0)];
+    columns.extend((1..=3).map(|y| cell(0, y, TerrainMaterial::Water, -1)));
+    let plain = WaterField::from_chunks([columns.as_slice()].into_iter(), []);
+    let with = WaterField::from_chunks([columns.as_slice()].into_iter(), [(0, 0), (9, 9)]);
+
+    assert_eq!(plain.at(0, 2), with.at(0, 2));
 }

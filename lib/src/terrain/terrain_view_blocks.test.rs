@@ -204,6 +204,7 @@ fn shore(columns: &[TerrainColumn]) -> Vec<SpriteDraw> {
         (!elevations.contains_key(&(x, y))).then_some(WaterCell {
             level: 0.0,
             elevation: 0.0,
+            shore: [0.0; 4],
         })
     };
     collected(columns, height_at, water_at)
@@ -215,6 +216,7 @@ fn sea(level: f64) -> impl Fn(i32, i32) -> Option<WaterCell> {
         Some(WaterCell {
             level,
             elevation: level,
+            shore: [0.0; 4],
         })
     }
 }
@@ -481,4 +483,82 @@ fn a_flight_with_nothing_below_it_falls_back_to_the_plain_block() {
     };
     let draws = collected(&[flight], |_| Some(2), |_, _| None);
     assert_eq!(stairs_side_counts(&draws).iter().sum::<usize>(), 0);
+}
+
+#[test]
+fn a_cell_of_water_gets_its_top_painted_with_the_shore_of_its_corners() {
+    let columns = [TerrainColumn {
+        coord: WorldCoord { x: 3, y: 4 },
+        elevation: -1,
+        surface: TerrainMaterial::Water,
+        walkable: false,
+    }];
+    let shore = [0.0, 1.0, 2.0, 3.0];
+    let draws = collected(
+        &columns,
+        |_| Some(-1),
+        |_, _| {
+            Some(WaterCell {
+                level: -1.0,
+                elevation: -1.0,
+                shore,
+            })
+        },
+    );
+
+    let tops: Vec<_> = draws
+        .iter()
+        .filter_map(|draw| match &draw.kind {
+            DrawKind::Water { world, shore, .. } => Some((*world, *shore)),
+            _ => None,
+        })
+        .collect();
+
+    assert_eq!(tops.len(), 1, "one top per cell of water");
+    assert_eq!(tops[0].1, shore);
+    assert_eq!(tops[0].0[0], (3.0, 4.0), "the corner towards the camera");
+    assert_eq!(tops[0].0[2], (4.0, 5.0));
+}
+
+#[test]
+fn dry_ground_gets_no_water_top() {
+    let columns = [TerrainColumn {
+        coord: WorldCoord { x: 3, y: 4 },
+        elevation: 0,
+        surface: TerrainMaterial::Sand,
+        walkable: true,
+    }];
+    let draws = collected(&columns, |_| Some(0), |_, _| None);
+
+    assert!(
+        !draws
+            .iter()
+            .any(|draw| matches!(draw.kind, DrawKind::Water { .. }))
+    );
+}
+
+#[test]
+fn a_water_top_hides_the_blocks_own_sprite_unless_its_sides_show() {
+    let columns = [TerrainColumn {
+        coord: WorldCoord { x: 3, y: 4 },
+        elevation: -1,
+        surface: TerrainMaterial::Water,
+        walkable: false,
+    }];
+    let water = |_, _| {
+        Some(WaterCell {
+            level: -1.0,
+            elevation: -1.0,
+            shore: [1.0; 4],
+        })
+    };
+    let sprites = |height: i32| {
+        collected(&columns, move |_| Some(height), water)
+            .iter()
+            .filter(|draw| matches!(draw.kind, DrawKind::Sprite { .. }))
+            .count()
+    };
+
+    assert_eq!(sprites(-1), 0, "level neighbours cover its sides");
+    assert!(sprites(-3) > 0, "a lower neighbour shows them");
 }

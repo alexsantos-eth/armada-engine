@@ -1,10 +1,11 @@
 //! Adapters from the world to locomotion and to reflections.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use iso::entities::EntityLengthAxis;
 use iso::player::physics::{PlayerGround, PlayerObstacle};
 use iso::terrain::{TerrainColumn, TerrainMaterial};
+use iso::water::ShoreField;
 use iso::world::ChunkManager;
 
 use crate::water::reflection_view::WaterCell;
@@ -63,6 +64,7 @@ fn water_cell_of(column: Option<TerrainColumn>) -> Option<WaterCell> {
     Some(WaterCell {
         level: f64::from(column.elevation),
         elevation: f64::from(column.elevation),
+        shore: [iso::water::SHORE_REACH; 4],
     })
 }
 
@@ -73,14 +75,37 @@ pub(crate) struct WaterField {
 }
 
 impl WaterField {
-    /// The water among `chunks`, the columns of every chunk on screen.
-    pub(crate) fn from_chunks<'a>(chunks: impl Iterator<Item = &'a [TerrainColumn]>) -> Self {
+    /// The water among `chunks`, the columns of every chunk on screen, with each cell told how far
+    /// its corners lie from the shore: land, and the cells of `obstacles` standing in the water,
+    /// are shore.
+    pub(crate) fn from_chunks<'a>(
+        chunks: impl Iterator<Item = &'a [TerrainColumn]>,
+        obstacles: impl IntoIterator<Item = (i32, i32)>,
+    ) -> Self {
         let mut cells = HashMap::new();
+        let mut land = HashSet::new();
+        let mut bounds: Option<((i32, i32), (i32, i32))> = None;
         for columns in chunks {
             for column in columns {
+                let at = (column.coord.x, column.coord.y);
+                bounds = Some(bounds.map_or((at, at), |(min, max)| {
+                    (
+                        (min.0.min(at.0), min.1.min(at.1)),
+                        (max.0.max(at.0), max.1.max(at.1)),
+                    )
+                }));
                 if let Some(cell) = water_cell_of(Some(*column)) {
-                    cells.insert((column.coord.x, column.coord.y), cell);
+                    cells.insert(at, cell);
+                } else {
+                    land.insert(at);
                 }
+            }
+        }
+        if let Some((min, max)) = bounds.filter(|_| !cells.is_empty()) {
+            land.extend(obstacles.into_iter().filter(|at| cells.contains_key(at)));
+            let shore = ShoreField::new(min, max, |x, y| !land.contains(&(x, y)));
+            for (&(x, y), cell) in &mut cells {
+                cell.shore = shore.corners(x, y);
             }
         }
         Self { cells }

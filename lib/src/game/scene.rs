@@ -433,6 +433,16 @@ impl Game {
                 .iter()
                 .filter(|coord| self.manager.is_visible(**coord))
                 .filter_map(|coord| self.manager.terrain_chunk(*coord)),
+            view.culled
+                .iter()
+                .filter(|coord| self.manager.is_visible(**coord))
+                .filter_map(|coord| self.manager.entities_chunk(*coord))
+                .flatten()
+                .flat_map(|entity| {
+                    iso::entities::get_entity_footprint_for(entity)
+                        .into_iter()
+                        .map(|cell| (cell.x, cell.y))
+                }),
         );
         self.fire_spots.clear();
         self.effect_spots.clear();
