@@ -16,10 +16,10 @@ const WAKE_FADE: f32 = 1.0 / 400.0;
 /// Columns behind the swimmer's feet the wake starts, so it leaves from behind its legs.
 /// Cells the wake sits towards the camera, so it leaves from behind the legs nearest the camera
 /// and not from behind the head, which lies further back.
-const WAKE_NEAR: f32 = 0.25;
-const WAKE_BEHIND: f32 = 0.25;
+const WAKE_NEAR: f32 = 0.15;
+const WAKE_BEHIND: f32 = 0.2;
 /// Share of the set-back kept when swimming across the screen.
-const WAKE_ACROSS: f32 = 0.3;
+const WAKE_ACROSS: f32 = 0.4;
 
 /// One point the wake has left behind.
 #[derive(Clone, Copy, Debug, PartialEq)]
