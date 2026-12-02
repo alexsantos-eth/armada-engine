@@ -12,6 +12,7 @@ use crate::assets::sprites::{ATLAS_TEXTURE, SpriteAtlas, SpriteDraw, ground_key}
 use crate::terrain::terrain_view::{MATERIAL_SLOTS, MATERIALS, slot};
 use crate::terrain::terrain_view_appearance::TerrainLook;
 use crate::water::reflection_view::{Reflected, ReflectionSprite, WaterCell, collect_reflection};
+use iso::water::cell_top;
 
 /// Terrain draws below everything that stands on it.
 pub const TERRAIN_LAYER: i32 = 0;
@@ -270,6 +271,18 @@ pub fn collect_terrain_sprites<H, W, S>(
                 SpriteDraw::tinted(key, ATLAS_TEXTURE, frame, layout, tint)
                     .on_surface(f64::from(column.elevation)),
             );
+            if on_top
+                && block.material == TerrainMaterial::Water
+                && let Some(water) = water_at(column.coord.x, column.coord.y)
+            {
+                let (x, y) = (column.coord.x as f32, column.coord.y as f32);
+                out.push(SpriteDraw::water(
+                    key,
+                    cell_top((column.coord.x, column.coord.y), water.level, projection),
+                    [(x, y), (x + 1.0, y), (x + 1.0, y + 1.0), (x, y + 1.0)],
+                    water.shore,
+                ));
+            }
             if let (Some(level), Some(water_line)) = (water_level, water_line) {
                 let block_level = f64::from(block.elevation);
                 let walled_in = flank

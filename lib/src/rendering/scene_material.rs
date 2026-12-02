@@ -37,6 +37,15 @@ pub fn voxel_face(side: usize, strength: f32) -> f32 {
     side as f32 + strength.clamp(0.0, 7.0) / 8.0
 }
 
+/// `normal.x` of a vertex of the top of a cell of water: the shader paints it whole, from `uv`, which
+/// holds the vertex's world position in cells, and `normal.y`, its distance from the shore in cells.
+pub const WATER: f32 = 5.0;
+
+/// Where `normal.y` of a sprite vertex starts when it is a reflection: what the water mirrors is
+/// shaken sideways by the waves, and the fraction above this is how far, in the texture's own
+/// `u`.
+pub const WOBBLE: f32 = 10.0;
+
 /// The name the shader gives the shadow atlas.
 const SHADOW_MAP: &str = "ShadowMap";
 
@@ -108,6 +117,8 @@ uniform vec2 LightAxes;
 uniform float Relief;
 uniform float LightCount;
 uniform vec4 FireLights[8];
+// Seconds the water has been moving for.
+uniform float Time;
 
 const float AMBIENT = 0.375;
 // How high the fires hang over the ground, in tiles: a face turned away from one stays dark and a
@@ -115,6 +126,87 @@ const float AMBIENT = 0.375;
 const float FIRE_HEIGHT = 0.4;
 // How much a fire's light moves the shade of a face: lit sides up, backs down.
 const float FIRE_SHAPING = 3.0;
+
+
+// Random point of a lattice cell, in 0..1 on both axes. The lattice repeats every 64 cells so the
+// arguments stay small.
+vec2 hash2(vec2 cell) {
+    cell = mod(cell, 64.0);
+    vec2 h = vec2(dot(cell, vec2(127.1, 311.7)), dot(cell, vec2(269.5, 183.3)));
+    return fract(sin(h) * 43758.5453);
+}
+
+float hash1(vec2 cell) {
+    return hash2(cell).x;
+}
+
+// Smooth noise in 0..1.
+float vnoise(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(hash1(i), hash1(i + vec2(1.0, 0.0)), f.x),
+               mix(hash1(i + vec2(0.0, 1.0)), hash1(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+
+// Cellular noise whose points drift with `phase`: x is the distance to the nearest point, y the
+// distance to the second nearest. Their gap is small along the borders between cells.
+vec2 cells(vec2 p, float phase) {
+    vec2 n = floor(p);
+    vec2 f = fract(p);
+    float d1 = 8.0;
+    float d2 = 8.0;
+    for (int j = -1; j <= 1; j++) {
+        for (int i = -1; i <= 1; i++) {
+            vec2 g = vec2(float(i), float(j));
+            vec2 o = 0.5 + 0.42 * sin(phase + 6.2831 * hash2(n + g));
+            vec2 r = g + o - f;
+            float d = dot(r, r);
+            if (d < d1) {
+                d2 = d1;
+                d1 = d;
+            } else if (d < d2) {
+                d2 = d;
+            }
+        }
+    }
+    return vec2(sqrt(d1), sqrt(d2));
+}
+
+// The colour of the water at world position `p` (cells), `shore` cells from the shore: a gradient
+// from turquoise in the shallows to deep blue, the light of a drifting cellular net on it, and the
+// foam that lies along the shore and round whatever stands in the water.
+vec3 water_colour(vec2 p, float shore) {
+    float t = Time;
+    float deep = smoothstep(0.0, 5.0, shore);
+    vec3 colour = mix(vec3(0.30, 0.82, 0.82), vec3(0.12, 0.62, 0.88), smoothstep(0.0, 0.45, deep));
+    colour = mix(colour, vec3(0.06, 0.34, 0.78), smoothstep(0.35, 1.0, deep));
+
+    // The swell bends the net a little, so it breathes instead of sliding.
+    vec2 q = p + 0.10 * vec2(sin(p.y * 1.9 + t * 0.9), cos(p.x * 1.7 + t * 0.8));
+    vec2 net = cells(q * 2.0 + vec2(0.0, t * 0.05), t * 0.55);
+    float gap = net.y - net.x;
+    float lines = (1.0 - smoothstep(0.0, 0.045, gap)) * 0.6 + (1.0 - smoothstep(0.0, 0.26, gap)) * 0.16;
+    vec2 fine = cells(q * 4.3 + vec2(7.3, 1.7 - t * 0.04), t * 0.8 + 2.0);
+    float fine_gap = fine.y - fine.x;
+    float fine_lines = (1.0 - smoothstep(0.0, 0.04, fine_gap)) * 0.22 + (1.0 - smoothstep(0.0, 0.2, fine_gap)) * 0.08;
+    colour += vec3(0.55, 0.98, 1.0) * (lines + fine_lines) * mix(0.85, 0.45, deep);
+    // The middle of each cell is a touch darker than its borders.
+    colour *= 1.0 - 0.10 * smoothstep(0.1, 0.6, net.x);
+
+    // Foam: a band along the shore whose edge swells and recedes, broken into bubbles and lace.
+    float swell = vnoise(p * 2.1 + vec2(t * 0.07, -t * 0.05)) - 0.5;
+    float reach = 0.50 + 0.08 * sin(t * 0.9 + swell * 7.0) + 0.35 * swell;
+    float band = (reach - shore) / 0.4;
+    vec2 bubbles = cells(q * 3.2 + vec2(3.1, 9.4), t * 0.35);
+    float hole = smoothstep(0.17, 0.23, bubbles.x);
+    float dense = smoothstep(0.55, 1.0, band);
+    float foam = smoothstep(0.0, 0.25, band) * mix(hole, 1.0, dense);
+    float lace = (1.0 - smoothstep(0.05, 0.10, fine.x)) * smoothstep(-0.45, -0.05, band) * step(band, 0.0);
+    foam = max(foam, lace * 0.9);
+    vec3 white = vec3(0.97, 0.99, 1.0);
+    return mix(colour, white, clamp(foam, 0.0, 1.0) * mix(0.62, 0.97, dense));
+}
 
 // The colour of a face with normal `n` under the sun of the phase and the fires near it.
 vec3 light_by(vec3 colour, vec3 n, bool terrain, float gain) {
@@ -171,7 +263,18 @@ void main() {
         if (data.w > 0.0 && bayer4(gl_FragCoord.xy) < data.w) {
             discard;
         }
-        vec4 sprite = color * texture2D(Texture, uv);
+        if (data.x > 4.5 && data.x < 5.5) {
+            vec3 paint = water_colour(uv, data.y);
+            gl_FragColor = vec4(light_by(paint, vec3(0.0, 0.0, 1.0), false, 1.0), 1.0);
+            return;
+        }
+        vec2 at = uv;
+        if (data.x < 3.5 && data.y > 9.5) {
+            // A reflection: the waves shake it sideways, more the further down it hangs.
+            float ripple = sin(screen.y * 0.30 + Time * 2.3) + 0.6 * sin(screen.y * 0.71 - Time * 3.1 + screen.x * 0.05);
+            at.x += ripple * (data.y - 10.0);
+        }
+        vec4 sprite = color * texture2D(Texture, at);
         // data.x says where the sprite's normals are: 0 in the normal atlas, UNLIT (1) nowhere (a
         // sheet without a map: the normal atlas does not describe its UVs), SHEET_NORMALS (2) in
         // the right half of its own texture, TERRAIN (3) in the normal atlas with softer relief, VOXEL (4)
@@ -186,7 +289,7 @@ void main() {
         } else if (data.x > 0.5 && data.x < 1.5) {
             lit = sprite.rgb;
         } else {
-            lit = shade(sprite.rgb, uv, data.x > 1.5 && data.x < 2.5, data.x > 2.5);
+            lit = shade(sprite.rgb, uv, data.x > 1.5 && data.x < 2.5, data.x > 2.5 && data.x < 3.5);
         }
         gl_FragColor = vec4(lit, sprite.a);
     }
@@ -239,6 +342,7 @@ impl SceneMaterial {
                     UniformDesc::new("LightAxes", UniformType::Float2),
                     UniformDesc::new("LightCount", UniformType::Float1),
                     UniformDesc::new("Relief", UniformType::Float1),
+                    UniformDesc::new("Time", UniformType::Float1),
                     UniformDesc::new("FireLights", UniformType::Float4).array(MAX_FIRE_LIGHTS),
                 ],
             },
@@ -267,6 +371,11 @@ impl SceneMaterial {
         self.material
             .set_uniform("LightCount", lamps.len().min(MAX_FIRE_LIGHTS) as f32);
         self.material.set_uniform_array("FireLights", &packed[..]);
+    }
+
+    /// Sets how long the water has been moving for, in seconds.
+    pub fn set_time(&self, seconds: f32) {
+        self.material.set_uniform("Time", seconds);
     }
 
     /// Draws everything that follows with this material.

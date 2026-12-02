@@ -4,6 +4,8 @@ Este dominio de cliente construye las vistas de reflejos de agua a partir de la 
 
 El agua nunca es un espejo: cada pieza se encola como un barrido de copias (`iso::water::blur_taps`) con la clave de dibujo de su casilla, la propia a opacidad plena y las de debajo cada vez más tenues sobre ella; el radio lo da la profundidad a la que cuelga esa pieza (`piece_depth`, `blur_radius`), así que una pieza pegada a la línea de agua gasta una o dos copias y el extremo hundido hasta `BLUR_TAPS`. El orden de encolado importa: `draw_sorted` ordena de forma estable, así que las copias se componen en el orden en que se añaden.
 
+La superficie del agua la pinta el shader de la escena (`scene_material::WATER`): cada casilla de agua es un cuarto de pantalla propio (`DrawKind::Water`, un poco más grande que la casilla para que las vecinas se solapen y no queden costuras) cuyas esquinas llevan su posición en el mundo y su distancia a la orilla (`iso::water::ShoreField`, calculada por fotograma en `WaterField`, con la tierra y lo que se alza en el agua como orilla). Con eso el shader dibuja el degradado turquesa → azul profundo, la red cáustica animada tipo Voronoi, y la espuma con burbujas pegada a la orilla y alrededor de lo que está en el agua. Los reflejos se agitan de lado con el oleaje (`WOBBLE` en `normal.y` del vértice).
+
 Debe consumir la geometría de dominio sin recalcular sus reglas de recorte. Los detalles del backend, como render targets o materiales, se encapsulan para que no afecten al núcleo.
 
 No determina dónde existe agua ni qué puede reflejarse. Esas decisiones se obtienen del mundo y del dominio `iso::water`.
@@ -21,6 +23,8 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
   - Firma: `pub struct WaterCell { pub level: f64, pub elevation: f64, }`
 - [`Reflected`](reflection_view.rs) — Qué está mostrando el agua. `Standing` voltea un sprite de pie; `AsDrawn` lo coloca tal como está dibujado (el sprite de reflejo del terreno, pensado para colgar de la línea de agua).
   - Firma: `pub enum Reflected { Standing { turn_at: Option<f64> }, AsDrawn, }`
+
+- [`WaterCell::shore`](reflection_view.rs) — Distancia a la orilla, en casillas, de cada esquina de la casilla de agua, desde la más cercana a la cámara y en sentido horario.
 
 - [`ReflectionSprite`](reflection_view.rs) — El sprite que se está reflejando y el terreno sobre el que está: el slot del atlas del que sale el dibujo, el sitio del artwork en pantalla y dónde están sus pies, en bloques sobre el suelo — `lift` incluido para un salto, cuyo arco también muestra el agua.
   - Firma: `pub struct ReflectionSprite { pub texture: usize, pub frame: SpriteFrame, pub layout: SpriteLayout, pub feet: ScreenPoint, pub elevation: f64, pub lift: f64, }`

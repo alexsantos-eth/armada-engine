@@ -84,6 +84,7 @@ fn sea(level: f64) -> impl Fn(i32, i32) -> Option<WaterCell> {
         Some(WaterCell {
             level,
             elevation: level,
+            shore: [0.0; 4],
         })
     }
 }
@@ -106,6 +107,7 @@ fn kind_name(kind: &DrawKind) -> &'static str {
         DrawKind::Leaning { .. } => "a leant sprite",
         DrawKind::GroundShadow { .. } => "a ground shadow",
         DrawKind::Reflection { .. } => "a reflection",
+        DrawKind::Water { .. } => "a water top",
         DrawKind::Voxel { .. } => "a voxel",
         DrawKind::FaceShadow { .. } => "a face shadow",
         DrawKind::GroundEllipse { .. } => "a ground ellipse",

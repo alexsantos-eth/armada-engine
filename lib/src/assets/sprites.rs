@@ -619,6 +619,48 @@ impl SpriteAtlas {
         self.submit();
     }
 
+    /// Draws the top of a cell of water: the quad `corners`, grown a little so that neighbours
+    /// overlap and no seam shows between them, each corner carrying its world position (read by the
+    /// shader as `uv`) and its distance from the shore (in `normal.y`).
+    pub fn draw_water(
+        &mut self,
+        corners: &[(f64, f64); 4],
+        world: &[(f32, f32); 4],
+        shore: &[f32; 4],
+    ) {
+        const GROW: f32 = 1.03;
+        let texture = self.textures[ATLAS_TEXTURE].clone();
+        let mean = |values: [f32; 4]| values.iter().sum::<f32>() / 4.0;
+        let centre = (
+            mean(corners.map(|c| c.0 as f32)),
+            mean(corners.map(|c| c.1 as f32)),
+        );
+        let middle = (mean(world.map(|c| c.0)), mean(world.map(|c| c.1)));
+        let mean_shore = mean(*shore);
+        let mesh = self.begin_mesh(Some(texture));
+        for corner in 0..4 {
+            let grow = |value: f32, centre: f32| centre + (value - centre) * GROW;
+            let mut point = vertex(
+                (
+                    grow(corners[corner].0 as f32, centre.0),
+                    grow(corners[corner].1 as f32, centre.1),
+                ),
+                (
+                    grow(world[corner].0, middle.0),
+                    grow(world[corner].1, middle.1),
+                ),
+                WHITE,
+                (0.0, 0.0),
+                crate::rendering::scene_material::SPRITE,
+            );
+            point.normal.x = crate::rendering::scene_material::WATER;
+            point.normal.y = grow(shore[corner], mean_shore).max(0.0);
+            mesh.vertices.push(point);
+        }
+        mesh.indices.extend_from_slice(&[0, 1, 2, 0, 2, 3]);
+        self.submit();
+    }
+
     /// Draws a sprite's artwork as the water shows it: the polygon `points` on a water top, each
     /// read at its own `uv`.
     pub fn draw_reflection(
@@ -629,7 +671,15 @@ impl SpriteAtlas {
         uv: &[(f64, f64)],
         colour: Color,
     ) {
-        self.draw_polygon(texture, frame, points, uv, colour);
+        let wobble = REFLECTION_WOBBLE / self.texture(texture).width();
+        self.draw_polygon(
+            texture,
+            frame,
+            points,
+            uv,
+            colour,
+            crate::rendering::scene_material::WOBBLE + wobble,
+        );
     }
 
     /// Draws `frame`'s artwork over the convex polygon `points`, each corner reading it at the
@@ -641,6 +691,7 @@ impl SpriteAtlas {
         points: &[(f64, f64)],
         uv: &[(f64, f64)],
         colour: Color,
+        mark: f32,
     ) {
         if points.len() < 3 || points.len() != uv.len() {
             return;
@@ -657,7 +708,7 @@ impl SpriteAtlas {
                     (source.y + read.1 as f32 * source.h) / height,
                 ),
                 colour,
-                (0.0, 0.0),
+                (0.0, mark),
                 crate::rendering::scene_material::SPRITE,
             ));
         }
@@ -847,6 +898,9 @@ impl ShadeLattice {
     }
 }
 
+/// How far the waves shake a reflection sideways at most, in texels of what it mirrors.
+const REFLECTION_WOBBLE: f32 = 1.6;
+
 /// What one queued draw puts on screen.
 pub enum DrawKind {
     /// An atlas sprite, whole or cut to the band of its footprint standing on one cell.
@@ -906,6 +960,16 @@ pub enum DrawKind {
         uv: Vec<(f64, f64)>,
         /// The tint and opacity the water lays over what it mirrors.
         colour: Color,
+    },
+    /// The top of one cell of water, painted by the shader: a flat quad carrying where it lies in
+    /// the world and how far each corner is from the shore.
+    Water {
+        /// The quad's four corners on screen, from the one towards the camera, clockwise.
+        corners: [(f64, f64); 4],
+        /// The world position of each corner, in cells.
+        world: [(f32, f32); 4],
+        /// How far each corner lies from the shore, in cells.
+        shore: [f32; 4],
     },
     /// One voxel of a puff of the player's dust: three flat-coloured faces of a small block.
     Voxel {
@@ -1104,6 +1168,24 @@ impl SpriteDraw {
                 band: Some(band),
                 tint: WHITE,
                 opacity: 1.0,
+            },
+        }
+    }
+
+    /// The top of a cell of water, painted by the scene shader over `corners`.
+    pub fn water(
+        key: DrawKey,
+        corners: [(f64, f64); 4],
+        world: [(f32, f32); 4],
+        shore: [f32; 4],
+    ) -> Self {
+        Self {
+            key,
+            focus: Focus::Standing,
+            kind: DrawKind::Water {
+                corners,
+                world,
+                shore,
             },
         }
     }
@@ -1377,6 +1459,15 @@ fn draw_queue(atlas: &mut SpriteAtlas, draws: &mut [SpriteDraw], dithered: bool)
                 colour,
             } => {
                 atlas.draw_reflection(*texture, *frame, points, uv, *colour);
+            }
+            DrawKind::Water {
+                corners,
+                world,
+                shore,
+            } => {
+                if dithered {
+                    atlas.draw_water(corners, world, shore);
+                }
             }
             DrawKind::Voxel {
                 faces,

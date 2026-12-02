@@ -6,10 +6,18 @@ Las operaciones deben mantenerse independientes de texturas y render targets, y 
 
 El barrido (blur) del reflejo también es geometría: el dominio dice en cuántas copias se parte, cuánto baja cada una y con qué opacidad se compone, y el cliente solo las dibuja.
 
+La distancia a la orilla (`ShoreField`) también vive aquí: una transformada de distancia sobre las casillas visibles, de la que el cliente toma el degradado de profundidad y el borde de la espuma.
+
 No crea efectos de shader ni vistas de reflejo. El cliente convierte las geometrías calculadas en recursos visuales.
 
 
 ## Catálogo de API pública
+
+### `shore.rs`
+
+- [`ShoreField`](shore.rs) — La distancia a la orilla de cada casilla de un rectángulo del mundo; `ShoreField::new(min, max, open)`, `cell(x, y)`, `corner(x, y)` (0 en la línea de agua, con tope en `SHORE_REACH`) y `corners(x, y)` (las cuatro esquinas de una casilla).
+- [`SHORE_REACH`](shore.rs) — Hasta dónde llega la distancia: pasada, el agua es profunda y lisa (6 casillas).
+
 
 Este catálogo documenta las funciones, métodos y constantes exportados por este dominio. Incluye la firma y un enlace a la implementación; los helpers privados se mantienen junto a su código porque no forman parte del contrato estable.
 

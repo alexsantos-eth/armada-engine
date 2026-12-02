@@ -1,0 +1,22 @@
+{
+ "world": "procedural",
+ "window": [1280, 800],
+ "zoom": 0.9,
+ "phase": "day",
+ "centre": [-173, 142],
+ "player": [-172, 142],
+ "steps": [
+  "settle",
+  { "shot": "water-0-day.png" },
+  { "wait": { "frames": 90 } },
+  { "shot": "water-1-later.png" },
+  { "phase": "sunset" },
+  "settle",
+  { "shot": "water-2-sunset.png" },
+  { "phase": "night" },
+  "settle",
+  { "shot": "water-3-night.png" }
+ ],
+ "out": "shots",
+ "maxFrames": 1600
+}
