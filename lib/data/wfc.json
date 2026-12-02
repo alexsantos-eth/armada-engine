@@ -107,7 +107,7 @@
     "barrow_entrance_y": 0.3,
     "torch_post": 1.0,
     "brazier": 0.6,
-    "hanging_lantern": 0.6,
+    "hanging_lantern": 1.5,
     "fly_swarm": 1.0,
     "fly_swarm_bones": 1.2,
     "fly_swarm_sand": 0.8,
@@ -238,8 +238,7 @@
     ],
     "lights": [
       "torch_post",
-      "brazier",
-      "hanging_lantern"
+      "brazier"
     ],
     "flies": [
       "fly_swarm",
@@ -286,6 +285,7 @@
     "outcrop": 6,
     "geyser": 1,
     "lights": 3,
+    "hanging_lantern": 10,
     "flies": 2,
     "ritual_candles": 1,
     "leaf_emitter": 4,
