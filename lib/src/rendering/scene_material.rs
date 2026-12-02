@@ -6,6 +6,7 @@ use miniquad::{
 };
 
 use crate::lighting::fire_light::{FireLight, MAX_FIRE_LIGHTS};
+use crate::water::wake::WAKE_POINTS;
 
 /// `normal.z` of a vertex drawn from the bound texture, which is every sprite.
 pub const SPRITE: f32 = 0.0;
@@ -119,6 +120,7 @@ uniform float LightCount;
 uniform vec4 FireLights[8];
 // Seconds the water has been moving for.
 uniform float Time;
+uniform vec4 Wake[6];
 
 const float AMBIENT = 0.375;
 // How high the fires hang over the ground, in tiles: a face turned away from one stays dark and a
@@ -201,6 +203,20 @@ vec3 water_colour(vec2 p, float shore) {
 
     // The swell bends the net a little, so it breathes instead of sliding.
     vec2 q = p + 0.10 * vec2(sin(p.y * 1.9 + t * 0.9), cos(p.x * 1.7 + t * 0.8));
+    // A swimmer pushes rings out through the net, and the closer to it the more it is bent; its
+    // foam gathers within the same reach, shrinking as the wake behind it fades.
+    float stir = -1.0;
+    for (int i = 0; i < 6; i++) {
+        vec4 w = Wake[i];
+        if (w.z > 0.0) {
+            vec2 away = p - w.xy;
+            float r = length(away);
+            float reach = 0.35 + 1.1 * w.z;
+            float fall = 1.0 - smoothstep(0.0, reach, r);
+            q += away / max(r, 0.01) * fall * fall * w.z * 0.30 * sin(r * 11.0 - t * 5.0);
+            stir = max(stir, w.z * (0.40 + 0.50 * w.z) - r + 0.10 * (vnoise(p * 6.0 + t * 0.4) - 0.5));
+        }
+    }
     // A slower, wider bend on top rounds the straight borders into curves.
     q += 0.28 * vec2(sin(p.y * 0.9 + p.x * 0.6 + t * 0.3), cos(p.x * 1.1 - p.y * 0.5 + t * 0.25));
     vec3 net = cells(q * 2.0 + vec2(0.0, t * 0.05), t * 0.55);
@@ -217,7 +233,7 @@ vec3 water_colour(vec2 p, float shore) {
     // Foam: a band along the shore whose edge swells and recedes, broken into bubbles and lace.
     float swell = vnoise(p * 2.1 + vec2(t * 0.07, -t * 0.05)) - 0.5;
     float reach = 0.50 + 0.08 * sin(t * 0.9 + swell * 7.0) + 0.35 * swell;
-    float band = (reach - shore) / 0.4;
+    float band = max(reach - shore, min(stir, 0.30)) / 0.4;
     // Warped by noise and sized by cell, so the bubbles are lumpy and uneven, never round.
     vec2 lump = vec2(vnoise(q * 4.7 + 3.0), vnoise(q * 4.7 + 17.0)) - 0.5;
     vec3 bubbles = cells(q * 3.2 + vec2(3.1, 9.4) + 0.55 * lump, t * 0.35);
@@ -366,6 +382,7 @@ impl SceneMaterial {
                     UniformDesc::new("LightCount", UniformType::Float1),
                     UniformDesc::new("Relief", UniformType::Float1),
                     UniformDesc::new("Time", UniformType::Float1),
+                    UniformDesc::new("Wake", UniformType::Float4).array(WAKE_POINTS),
                     UniformDesc::new("FireLights", UniformType::Float4).array(MAX_FIRE_LIGHTS),
                 ],
             },
@@ -399,6 +416,12 @@ impl SceneMaterial {
     /// Sets how long the water has been moving for, in seconds.
     pub fn set_time(&self, seconds: f32) {
         self.material.set_uniform("Time", seconds);
+    }
+
+    /// Sets the points the swimmer stirs the water at: `(x, y, strength, 0)` in world cells.
+    pub fn set_wake(&self, points: &[[f32; 4]; WAKE_POINTS]) {
+        let packed = points.map(|p| vec4(p[0], p[1], p[2], p[3]));
+        self.material.set_uniform_array("Wake", &packed[..]);
     }
 
     /// Draws everything that follows with this material.

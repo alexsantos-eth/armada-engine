@@ -115,6 +115,7 @@ pub(crate) async fn run(mut game: Game, route: Route) {
         if let Some(material) = game.material.as_ref() {
             material.set_light(grade.sun, grade.relief, &lamps, tile);
             material.set_time((game.wind_ms / 1000.0) as f32);
+            material.set_wake(&game.wake.points());
         }
 
         let after_collect = get_time();

@@ -1,0 +1,93 @@
+use std::collections::VecDeque;
+
+/// Wake points the water shader takes: the swimmer itself and the trail behind it.
+pub const WAKE_POINTS: usize = 6;
+
+/// How long a stretch of wake lasts, in milliseconds.
+const WAKE_LIFE_MS: f32 = 2400.0;
+/// Columns the swimmer has to move for the wake to leave another point behind.
+const WAKE_SPACING: f32 = 0.42;
+/// Swim speed, in columns per second, at which the wake is at its fullest.
+const WAKE_FULL_SPEED: f32 = 3.5;
+/// Strength of a swimmer floating still: a small ring of foam and swell.
+const WAKE_STILL: f32 = 0.35;
+/// How fast the swimmer's own point fades once it leaves the water, per millisecond.
+const WAKE_FADE: f32 = 1.0 / 400.0;
+
+/// One point the wake has left behind.
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct Trail {
+    x: f32,
+    y: f32,
+    power: f32,
+    age_ms: f32,
+}
+
+/// The swell and foam a swimmer stirs up: its own point, which breathes with how fast it swims, and
+/// the trail it leaves, fading out behind it. The shader bends the water's net round each point.
+#[derive(Clone, Debug, Default)]
+pub struct Wake {
+    head: Option<(f32, f32)>,
+    head_power: f32,
+    last: Option<(f32, f32)>,
+    trail: VecDeque<Trail>,
+}
+
+impl Wake {
+    /// Moves the wake on by `frame_ms`; `swimmer` is where the player swims (world cells), if it does.
+    pub fn advance(&mut self, frame_ms: f32, swimmer: Option<(f32, f32)>) {
+        for point in &mut self.trail {
+            point.age_ms += frame_ms;
+        }
+        while self.trail.front().is_some_and(|p| p.age_ms >= WAKE_LIFE_MS) {
+            self.trail.pop_front();
+        }
+        let Some((x, y)) = swimmer else {
+            self.last = None;
+            self.head_power = (self.head_power - frame_ms * WAKE_FADE).max(0.0);
+            if self.head_power == 0.0 {
+                self.head = None;
+            }
+            return;
+        };
+        let speed = self
+            .head
+            .filter(|_| frame_ms > 0.0)
+            .map_or(0.0, |(hx, hy)| (x - hx).hypot(y - hy) / frame_ms * 1000.0);
+        let swimming = (speed / WAKE_FULL_SPEED).clamp(0.0, 1.0);
+        let target = WAKE_STILL + (1.0 - WAKE_STILL) * swimming;
+        // The point eases towards what the swimmer is doing, so a stroke does not flicker it.
+        self.head_power += (target - self.head_power) * 0.2;
+        self.head = Some((x, y));
+        let from = *self.last.get_or_insert((x, y));
+        if (x - from.0).hypot(y - from.1) >= WAKE_SPACING {
+            self.last = Some((x, y));
+            self.trail.push_back(Trail {
+                x,
+                y,
+                power: self.head_power,
+                age_ms: 0.0,
+            });
+            while self.trail.len() >= WAKE_POINTS {
+                self.trail.pop_front();
+            }
+        }
+    }
+
+    /// The points for the shader, `(x, y, strength, 0)` each; a strength of `0` is an empty slot.
+    pub fn points(&self) -> [[f32; 4]; WAKE_POINTS] {
+        let mut out = [[0.0; 4]; WAKE_POINTS];
+        if let Some((x, y)) = self.head {
+            out[0] = [x, y, self.head_power, 0.0];
+        }
+        for (slot, point) in out[1..].iter_mut().zip(self.trail.iter().rev()) {
+            let left = 1.0 - point.age_ms / WAKE_LIFE_MS;
+            *slot = [point.x, point.y, point.power * left * left, 0.0];
+        }
+        out
+    }
+}
+
+#[cfg(test)]
+#[path = "wake.test.rs"]
+mod tests;

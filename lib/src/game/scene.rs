@@ -12,7 +12,7 @@ use iso::projection::{
 use iso::scene_order::{CoverMask, DrawKey, Occludee, PlayerSheet, bounding_layout, cover_share};
 use macroquad::prelude::*;
 
-use crate::assets::sprites::{Focus, SpriteAtlas, SpriteDraw, ground_key, scene_key};
+use crate::assets::sprites::{DrawKind, Focus, SpriteAtlas, SpriteDraw, ground_key, scene_key};
 use crate::effects::ambient::SpawnEnv;
 use crate::effects::emitters::EffectSpot;
 use crate::effects::fire::FireSpot;
@@ -115,6 +115,24 @@ pub(crate) fn player_key(
         layer,
         tile_height,
     )
+}
+
+/// A swimmer rides under the surface, so its body hangs below its feet's cell: the water tops of the
+/// cells around it, at its own level or lower, are drawn before it instead of cutting it off.
+pub(crate) fn keep_swimmer_over_water(draws: &mut [SpriteDraw], key: DrawKey, level: f64) {
+    for draw in draws {
+        let Focus::Surface { top } = draw.focus else {
+            continue;
+        };
+        let after = draw.key.depth > key.depth
+            || (draw.key.depth == key.depth && draw.key.layer >= key.layer);
+        if matches!(draw.kind, DrawKind::Water { .. }) && top <= level + 1e-6 && after {
+            draw.key = DrawKey {
+                depth: key.depth - 1e-6,
+                layer: draw.key.layer,
+            };
+        }
+    }
 }
 
 /// Lifts the player's key just past every piece of ground decor (`drawUnderPlayer`, the small
@@ -856,6 +874,15 @@ impl Game {
         );
         let column = get_player_column(GridPoint { x: rp.x, y: rp.y });
         let key = self.player_draw_key(view);
+        if let Some(swim) = &self.player.swim {
+            keep_swimmer_over_water(&mut self.draws, key, swim.level);
+        }
+        let swimmer = self
+            .player
+            .swim
+            .is_some()
+            .then_some(((rp.x + 0.5) as f32, (rp.y + 0.5) as f32));
+        self.wake.advance(frame_ms as f32, swimmer);
         let ground_feet = player_feet(GridPoint { x: rp.x, y: rp.y }, rp.elevation, projection);
         let phase = self
             .shadows
