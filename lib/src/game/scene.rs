@@ -877,13 +877,11 @@ impl Game {
         if let Some(swim) = &self.player.swim {
             keep_swimmer_over_water(&mut self.draws, key, swim.level);
         }
-        let swimmer = self.player.swim.is_some().then_some({
-            // The body rides `-height` blocks under the surface, so the point on the water
-            // that lines up with its feet is that much nearer the camera.
-            let step = projection.elevation_step.unwrap_or(projection.tile_height);
-            let near = (-rp.height).max(0.0) * step / projection.tile_height;
-            ((rp.x + 0.5 + near) as f32, (rp.y + 0.5 + near) as f32)
-        });
+        let swimmer = self
+            .player
+            .swim
+            .is_some()
+            .then_some(((rp.x + 0.5) as f32, (rp.y + 0.5) as f32));
         self.wake.advance(frame_ms as f32, swimmer);
         let ground_feet = player_feet(GridPoint { x: rp.x, y: rp.y }, rp.elevation, projection);
         let phase = self
