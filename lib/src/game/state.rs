@@ -209,8 +209,13 @@ pub(crate) struct Game {
 
 impl Game {
     /// Boots the game: loads the catalog and the artwork, restores the save if there is one,
-    /// generates the spawn area and frames the player.
-    pub(crate) async fn new(route: Route, scene: Option<&iso::testbed::Scene>) -> Self {
+    /// generates the spawn area and frames the player. `landed` is the seed of the world a ship
+    /// landed on: it wins over a fresh or saved seed, and a save of another world is not restored.
+    pub(crate) async fn new(
+        route: Route,
+        scene: Option<&iso::testbed::Scene>,
+        landed: Option<u64>,
+    ) -> Self {
         let catalog_json = include_str!("../../data/entities.json");
         let catalog: EntityCatalog =
             serde_json::from_str(catalog_json).expect("entity catalog is valid JSON");
@@ -428,11 +433,14 @@ impl Game {
         } else {
             (None, None)
         };
+        let save = save.filter(|save| {
+            landed.is_none_or(|seed| iso::world::saved_seed(&save.systems) == Some(seed))
+        });
         screen.show(0.7, crate::ui::step::TERRAIN).await;
         let saved_systems = save.as_ref().map(|save| save.systems.clone());
         let terrain_config = TerrainConfig {
             seed: boot_seed(
-                scene.and_then(|scene| scene.seed),
+                scene.and_then(|scene| scene.seed).or(landed),
                 fresh,
                 save.as_ref()
                     .and_then(|save| iso::world::saved_seed(&save.systems)),

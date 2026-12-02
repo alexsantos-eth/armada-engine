@@ -1,0 +1,66 @@
+use super::*;
+
+fn flame(nozzles: &[Vec3], boost: bool) -> Flame<'_> {
+    Flame {
+        nozzles,
+        exhaust: -Vec3::Z,
+        boost,
+    }
+}
+
+fn run(boost: bool) -> Thrusters {
+    let nozzles = [vec3(-1.0, 0.0, 0.0), vec3(1.0, 0.0, 0.0)];
+    let mut thrusters = Thrusters::new(1);
+    for _ in 0..30 {
+        thrusters.update(&flame(&nozzles, boost), 1.0 / 60.0);
+    }
+    thrusters
+}
+
+#[test]
+fn sparks_leave_the_nozzles_and_drift_back() {
+    let thrusters = run(false);
+    assert!(thrusters.len() > 5);
+    assert!(thrusters.sparks.iter().all(|s| s.velocity.z < 0.0));
+    assert!(thrusters.sparks.iter().any(|s| s.position.z < -0.5));
+}
+
+#[test]
+fn boost_makes_a_stronger_flame() {
+    assert!(run(true).len() > run(false).len() * 3 / 2);
+}
+
+#[test]
+fn sparks_die_and_the_count_is_capped() {
+    let nozzles = [Vec3::ZERO];
+    let mut thrusters = Thrusters::new(2);
+    for _ in 0..2000 {
+        thrusters.update(&flame(&nozzles, true), 1.0 / 30.0);
+        assert!(thrusters.len() <= MAX_SPARKS);
+    }
+    let none: [Vec3; 0] = [];
+    for _ in 0..120 {
+        thrusters.update(&flame(&none, false), 1.0 / 30.0);
+    }
+    assert_eq!(thrusters.len(), 0);
+}
+
+#[test]
+fn a_spark_cools_and_fades_as_it_ages() {
+    let mut thrusters = run(false);
+    let young = thrusters.quads(Vec3::X, Vec3::Y, Vec3::ZERO);
+    for spark in &mut thrusters.sparks {
+        spark.age = spark.life * 0.9;
+    }
+    let old = thrusters.quads(Vec3::X, Vec3::Y, Vec3::ZERO);
+    assert!(old[0][0].color[3] < young[0][0].color[3]);
+    assert!(old[0][0].color[1] < 160);
+}
+
+#[test]
+fn the_same_seed_flies_the_same_sparks() {
+    let a = run(true);
+    let b = run(true);
+    assert_eq!(a.sparks.len(), b.sparks.len());
+    assert_eq!(a.sparks[0].position, b.sparks[0].position);
+}

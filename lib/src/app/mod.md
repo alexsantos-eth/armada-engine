@@ -14,7 +14,7 @@ Este catálogo documenta las funciones y reexportaciones del dominio, con su fir
 
 #### Reexportaciones
 
-- [`run`](bootstrap.rs) — Arranque completo del cliente: crea el juego y cede el control al bucle de frames.
+- [`run`](bootstrap.rs) — Arranque completo del cliente: en la ruta `Space` corre antes el minijuego espacial (`loops::run_space`) y, al aterrizar, crea el juego con la semilla del planeta y la ruta `Plain`; después cede el control al bucle de frames.
   - Declaración: `pub(crate) use bootstrap::{run, window_conf};`
 - [`window_conf`](bootstrap.rs) — Configuración de la ventana del juego: 960 × 600 salvo que una escena guionizada pida otro tamaño (`Scene::window`).
   - Declaración: `pub(crate) use bootstrap::{run, window_conf};`

@@ -12,6 +12,8 @@ pub(crate) enum Route {
     /// A scripted run over the world a scene file describes, with no input of its own.
     #[cfg_attr(target_arch = "wasm32", allow(dead_code, reason = "native only"))]
     Script,
+    /// The space-exploration minigame, which hands over to the plain game when the ship lands.
+    Space,
 }
 
 impl Route {
@@ -30,6 +32,11 @@ impl Route {
         matches!(self, Self::Plain | Self::Playground)
     }
 
+    /// Whether this route starts in space and lands in the plain game.
+    pub(crate) fn starts_in_space(self) -> bool {
+        matches!(self, Self::Space)
+    }
+
     /// Whether this route edits one chunk by hand instead of streaming the world.
     pub(crate) fn edits_the_world(self) -> bool {
         matches!(self, Self::Maker)
@@ -42,6 +49,9 @@ const MAKER_FLAG: &str = "--maker";
 /// The argument that runs a native build with the overlay on from the first frame.
 #[cfg(any(not(target_arch = "wasm32"), test))]
 const PLAYGROUND_FLAG: &str = "--playground";
+/// The argument that opens the space minigame on a native build.
+#[cfg(any(not(target_arch = "wasm32"), test))]
+const SPACE_FLAG: &str = "--space";
 /// The argument that runs a scene file; the scene itself is read by `testbed::scene_path`.
 #[cfg(any(not(target_arch = "wasm32"), test))]
 const SCENE_FLAG: &str = "--scene";
@@ -67,19 +77,20 @@ fn browser_path() -> Option<String> {
     String::from_utf8(output).ok()
 }
 
-/// The route rule: `/playground` is the development surface, `/maker` the editor, optionally with a
-/// trailing slash; everything else is the plain presentation.
+/// The route rule: `/playground` is the development surface, `/maker` the editor, `/space` the
+/// space minigame, optionally with a trailing slash; everything else is the plain presentation.
 #[cfg(any(target_arch = "wasm32", test))]
 fn route_for_path(path: &str) -> Route {
     match path.trim_end_matches('/') {
         "/playground" => Route::Playground,
         "/maker" => Route::Maker,
+        "/space" => Route::Space,
         _ => Route::Plain,
     }
 }
 
 /// The route a native run takes: the game as it is presented, unless its arguments ask for the
-/// editor, for the overlay on from the start, or for a scripted scene.
+/// editor, for the overlay on from the start, for the space minigame, or for a scripted scene.
 #[cfg(any(not(target_arch = "wasm32"), test))]
 fn native_route<'a>(arguments: impl Iterator<Item = &'a String>) -> Route {
     let mut route = Route::Plain;
@@ -89,6 +100,9 @@ fn native_route<'a>(arguments: impl Iterator<Item = &'a String>) -> Route {
         }
         if argument == PLAYGROUND_FLAG {
             route = Route::Playground;
+        }
+        if argument == SPACE_FLAG {
+            route = Route::Space;
         }
         if argument == SCENE_FLAG || argument.starts_with(&format!("{SCENE_FLAG}=")) {
             route = Route::Script;

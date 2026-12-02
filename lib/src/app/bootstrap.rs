@@ -3,7 +3,9 @@
 use macroquad::prelude::*;
 
 use crate::game::{Game, config::GAME_TITLE};
+use crate::gui::Route;
 use crate::loops;
+use crate::space::SpaceExit;
 
 /// The window a run with no scene opens in, in pixels.
 const DEFAULT_WINDOW: (i32, i32) = (960, 600);
@@ -35,9 +37,25 @@ pub(crate) fn window_conf() -> Conf {
     }
 }
 
-/// Boots the game (artwork, world, save) and runs the frame loop until exit.
+/// The route and world seed the game boots with once the space minigame ends: landing opens the
+/// plain game on the world of the planet.
+fn after_space(exit: SpaceExit) -> (Route, Option<u64>) {
+    match exit {
+        SpaceExit::Land { world_seed } => (Route::Plain, Some(world_seed)),
+    }
+}
+
+/// Boots the game (artwork, world, save) and runs the frame loop until exit. On the space route the
+/// minigame runs first, and the game starts when the ship lands.
 pub(crate) async fn run() {
-    let route = crate::gui::current();
+    let mut route = crate::gui::current();
+    let mut landed = None;
+    if route.starts_in_space() {
+        let Some(exit) = loops::run_space().await else {
+            return;
+        };
+        (route, landed) = after_space(exit);
+    }
     let scene = match crate::testbed::scene_path() {
         Some(path) => match crate::testbed::load_scene(&path) {
             Ok(scene) => Some((path, scene)),
@@ -48,12 +66,12 @@ pub(crate) async fn run() {
         },
         None => None,
     };
-    let mut game = Game::new(route, scene.as_ref().map(|(_, scene)| scene)).await;
+    let mut game = Game::new(route, scene.as_ref().map(|(_, scene)| scene), landed).await;
     if let Some((path, scene)) = &scene {
         let out = crate::testbed::out_dir(path, &scene.out);
         crate::testbed::begin(&mut game, scene, out);
     }
-    loops::run(game).await;
+    loops::run(game, route).await;
 }
 
 #[cfg(test)]

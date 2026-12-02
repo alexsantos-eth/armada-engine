@@ -21,8 +21,15 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 
 #### Funciones y métodos
 
-- [`run`](frame_loop.rs) — El bucle: mide el frame, deja actualizar el mundo o salir, limpia el fondo, ensambla la escena, dibuja ordenada, pinta nubes, (si la ruta lo permite) el overlay, los controles táctiles y alimenta el `PerfLog`.
-  - Firma: `pub(crate) async fn run(mut game: Game) {`
+- [`run`](frame_loop.rs) — El bucle (con la ruta con la que arrancó el juego, que decide si `H` alterna el overlay): mide el frame, deja actualizar el mundo o salir, limpia el fondo, ensambla la escena, dibuja ordenada, pinta nubes, (si la ruta lo permite) el overlay, los controles táctiles y alimenta el `PerfLog`.
+  - Firma: `pub(crate) async fn run(mut game: Game, route: Route) {`
+
+### `space_loop.rs`
+
+#### Funciones
+
+- [`run_space`](space_loop.rs) — El bucle del minijuego espacial: sube la capacidad de las llamadas de dibujo de Macroquad (las mallas están troceadas para caber), corre `SpaceSession` hasta que la nave aterriza y devuelve el `SpaceExit`; `None` si la sesión no pudo arrancar (mallas o shaders). Es pegamento de ventana y GPU sin lógica propia, por eso no lleva `.test.rs`: las reglas son de `iso::space` y el trabajo de cada fotograma de `SpaceSession`.
+  - Firma: `pub(crate) async fn run() -> Option<SpaceExit> {` (reexportada como `run_space`)
 
 ### `clock.rs`
 

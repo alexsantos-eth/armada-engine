@@ -5,7 +5,7 @@ use macroquad::prelude::*;
 
 use crate::assets::sprites::{draw_depth, draw_sorted};
 use crate::game::Game;
-use crate::gui::{draw_hud, push_hud_update};
+use crate::gui::{Route, draw_hud, push_hud_update};
 use crate::loops::clock::{FrameClock, frame_timestamp_seconds};
 use crate::perf::FrameSample;
 
@@ -56,8 +56,7 @@ fn frame_sample(
 }
 
 /// Runs the game until the player quits.
-pub(crate) async fn run(mut game: Game) {
-    let route = crate::gui::current();
+pub(crate) async fn run(mut game: Game, route: Route) {
     let scripted = game.script.is_some();
     let initial_phase = game
         .shadows

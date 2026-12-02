@@ -1,0 +1,133 @@
+{
+  "format": "AMSH",
+  "version": 1,
+  "axes": "x forward, y up, z right",
+  "meshes": [
+    {
+      "name": "ship",
+      "vertices": 3002,
+      "indices": 18000,
+      "triangles": 6000,
+      "radius": 22.332,
+      "extent": [
+        41.93,
+        13.0,
+        32.0
+      ],
+      "bytes": 96056,
+      "skin_triangles": 10220
+    },
+    {
+      "name": "planet_home",
+      "vertices": 6002,
+      "indices": 36000,
+      "triangles": 12000,
+      "radius": 28.055,
+      "extent": [
+        53.35,
+        49.97,
+        52.69
+      ],
+      "bytes": 192056,
+      "skin_triangles": 40700
+    },
+    {
+      "name": "planet_clouds",
+      "vertices": 2031,
+      "indices": 11994,
+      "triangles": 3998,
+      "radius": 30.275,
+      "extent": [
+        57.97,
+        55.96,
+        56.98
+      ],
+      "bytes": 64624,
+      "skin_triangles": 25824
+    },
+    {
+      "name": "star",
+      "vertices": 2002,
+      "indices": 12000,
+      "triangles": 4000,
+      "radius": 20.721,
+      "extent": [
+        40.58,
+        40.58,
+        40.58
+      ],
+      "bytes": 64056,
+      "skin_triangles": 24180
+    },
+    {
+      "name": "meteor_a",
+      "vertices": 752,
+      "indices": 4500,
+      "triangles": 1500,
+      "radius": 16.823,
+      "extent": [
+        31.97,
+        19.95,
+        28.0
+      ],
+      "bytes": 24056,
+      "skin_triangles": 11116
+    },
+    {
+      "name": "meteor_b",
+      "vertices": 752,
+      "indices": 4500,
+      "triangles": 1500,
+      "radius": 28.434,
+      "extent": [
+        56.69,
+        30.84,
+        41.94
+      ],
+      "bytes": 24056,
+      "skin_triangles": 27960
+    },
+    {
+      "name": "meteor_c",
+      "vertices": 754,
+      "indices": 4500,
+      "triangles": 1500,
+      "radius": 27.888,
+      "extent": [
+        54.69,
+        26.02,
+        39.89
+      ],
+      "bytes": 24096,
+      "skin_triangles": 24840
+    },
+    {
+      "name": "meteor_d",
+      "vertices": 752,
+      "indices": 4500,
+      "triangles": 1500,
+      "radius": 20.869,
+      "extent": [
+        37.8,
+        22.98,
+        33.87
+      ],
+      "bytes": 24056,
+      "skin_triangles": 15144
+    },
+    {
+      "name": "gate",
+      "vertices": 2500,
+      "indices": 15000,
+      "triangles": 5000,
+      "radius": 24.279,
+      "extent": [
+        8.01,
+        47.98,
+        45.0
+      ],
+      "bytes": 80016,
+      "skin_triangles": 15640
+    }
+  ]
+}

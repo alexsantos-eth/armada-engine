@@ -2,5 +2,7 @@
 
 mod clock;
 mod frame_loop;
+mod space_loop;
 
 pub(crate) use frame_loop::run;
+pub(crate) use space_loop::run as run_space;

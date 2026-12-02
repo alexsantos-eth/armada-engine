@@ -34,3 +34,11 @@ fn a_window_size_that_is_no_window_falls_back_to_the_default() {
     assert_eq!(window_size(Some([960, 0])), DEFAULT_WINDOW);
     assert_eq!(window_size(Some([u32::MAX, 600])), DEFAULT_WINDOW);
 }
+
+#[test]
+fn landing_opens_the_plain_game_on_the_planets_world() {
+    assert_eq!(
+        after_space(SpaceExit::Land { world_seed: 99 }),
+        (Route::Plain, Some(99))
+    );
+}
