@@ -4,7 +4,7 @@ use std::collections::VecDeque;
 pub const WAKE_POINTS: usize = 6;
 
 /// How long a stretch of wake lasts, in milliseconds.
-const WAKE_LIFE_MS: f32 = 2400.0;
+const WAKE_LIFE_MS: f32 = 3200.0;
 /// Columns the swimmer has to move for the wake to leave another point behind.
 const WAKE_SPACING: f32 = 0.42;
 /// Swim speed, in columns per second, at which the wake is at its fullest.
@@ -74,7 +74,8 @@ impl Wake {
         }
     }
 
-    /// The points for the shader, `(x, y, strength, 0)` each; a strength of `0` is an empty slot.
+    /// The points for the shader, `(x, y, strength, age)` each, the age going from `0` to `1` as the point dies out; a strength of
+    /// `0` is an empty slot.
     pub fn points(&self) -> [[f32; 4]; WAKE_POINTS] {
         let mut out = [[0.0; 4]; WAKE_POINTS];
         if let Some((x, y)) = self.head {
@@ -82,7 +83,12 @@ impl Wake {
         }
         for (slot, point) in out[1..].iter_mut().zip(self.trail.iter().rev()) {
             let left = 1.0 - point.age_ms / WAKE_LIFE_MS;
-            *slot = [point.x, point.y, point.power * left * left, 0.0];
+            *slot = [
+                point.x,
+                point.y,
+                point.power * left * left.sqrt(),
+                1.0 - left,
+            ];
         }
         out
     }

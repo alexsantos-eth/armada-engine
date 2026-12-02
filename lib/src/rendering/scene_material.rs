@@ -206,7 +206,10 @@ vec3 water_colour(vec2 p, float shore) {
     // A swimmer pushes rings out through the net, and the closer to it the more it is bent; its
     // foam gathers within the same reach, shrinking as the wake behind it fades.
     float stir = -1.0;
-    // The wake is read as a line through its points, so the swell and the foam run on unbroken.
+    // The wake is read as a line through its points, so the swell and the foam run on unbroken. The
+    // line is itself bent by the swell, and as it dies it spreads wide while it fades.
+    vec2 pw = p + 0.16 * vec2(sin(p.y * 4.3 + t * 1.3), cos(p.x * 3.7 - t * 1.1)) + 0.07 * vec2(sin(p.y * 9.0 - t * 2.0), cos(p.x * 8.0 + t * 1.7));
+    float lace_fade = 0.0;
     for (int i = 0; i < 5; i++) {
         vec4 a = Wake[i];
         vec4 b = Wake[i + 1];
@@ -215,14 +218,20 @@ vec3 water_colour(vec2 p, float shore) {
                 b = a;
             }
             vec2 along = b.xy - a.xy;
-            float h = clamp(dot(p - a.xy, along) / max(dot(along, along), 0.0001), 0.0, 1.0);
-            vec2 away = p - (a.xy + along * h);
+            float h = clamp(dot(pw - a.xy, along) / max(dot(along, along), 0.0001), 0.0, 1.0);
+            vec2 away = pw - (a.xy + along * h);
             float strength = mix(a.z, b.z, h);
+            float age = mix(a.w, b.w, h);
             float r = length(away);
-            float reach = 0.35 + 1.1 * strength;
+            float reach = 0.35 + 1.1 * strength + 0.5 * age;
             float fall = 1.0 - smoothstep(0.0, reach, r);
             q += away / max(r, 0.01) * fall * fall * strength * 0.30 * sin(r * 11.0 - t * 5.0);
-            stir = max(stir, 0.07 + 0.13 * strength - r + 0.10 * (vnoise(p * 6.0 + t * 0.4) - 0.5));
+            float width = 0.04 + 0.07 * strength + 0.34 * age;
+            float edge = width - r + 0.10 * (vnoise(p * 6.0 + t * 0.4) - 0.5);
+            if (edge > stir) {
+                stir = edge;
+                lace_fade = strength;
+            }
         }
     }
     // A slower, wider bend on top rounds the straight borders into curves.
@@ -241,7 +250,7 @@ vec3 water_colour(vec2 p, float shore) {
     // Foam: a band along the shore whose edge swells and recedes, broken into bubbles and lace.
     float swell = vnoise(p * 2.1 + vec2(t * 0.07, -t * 0.05)) - 0.5;
     float reach = 0.50 + 0.08 * sin(t * 0.9 + swell * 7.0) + 0.35 * swell;
-    float band = max(reach - shore, min(stir, 0.16)) / 0.4;
+    float band = (reach - shore) / 0.4;
     // Warped by noise and sized by cell, so the bubbles are lumpy and uneven, never round.
     vec2 lump = vec2(vnoise(q * 4.7 + 3.0), vnoise(q * 4.7 + 17.0)) - 0.5;
     vec3 bubbles = cells(q * 3.2 + vec2(3.1, 9.4) + 0.55 * lump, t * 0.35);
@@ -251,6 +260,8 @@ vec3 water_colour(vec2 p, float shore) {
     float foam = smoothstep(0.0, 0.25, band) * mix(hole, 1.0, dense);
     float lace = (1.0 - smoothstep(0.03 + 0.04 * fine.z, 0.07 + 0.06 * fine.z, fine.x + 0.05 * (vnoise(q * 11.0) - 0.5))) * smoothstep(-0.45, -0.05, band) * step(band, 0.0);
     foam = max(foam, lace * 0.9);
+    float trail = smoothstep(0.0, 0.07, stir) * mix(hole, 1.0, 0.25);
+    foam = max(foam, trail * min(lace_fade * 2.5, 0.85));
     vec3 white = vec3(0.97, 0.99, 1.0);
     return mix(colour, white, clamp(foam, 0.0, 1.0) * mix(0.62, 0.97, dense));
 }
@@ -426,7 +437,7 @@ impl SceneMaterial {
         self.material.set_uniform("Time", seconds);
     }
 
-    /// Sets the points the swimmer stirs the water at: `(x, y, strength, 0)` in world cells.
+    /// Sets the points the swimmer stirs the water at: `(x, y, strength, age)` in world cells.
     pub fn set_wake(&self, points: &[[f32; 4]; WAKE_POINTS]) {
         let packed = points.map(|p| vec4(p[0], p[1], p[2], p[3]));
         self.material.set_uniform_array("Wake", &packed[..]);
