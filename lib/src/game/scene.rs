@@ -431,15 +431,6 @@ impl StandingSprite<'_> {
         strip_count(self.size)
     }
 
-    /// The centre of the cell that keys the `index`-th strip, in the grid.
-    pub(crate) fn cell_at(&self, index: i32) -> (f64, f64) {
-        let (dx, dy) = strip_cells(self.size, !self.along_y, index)
-            .last()
-            .copied()
-            .unwrap_or((0, 0));
-        (self.cell.0 + f64::from(dx), self.cell.1 + f64::from(dy))
-    }
-
     /// Where the first strip's column is on screen: the ground of the footprint's leftmost cell
     /// (rightmost, for strips that run leftwards).
     pub(crate) fn strip_centre(&self) -> ScreenPoint {
