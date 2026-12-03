@@ -412,14 +412,21 @@ void main() {
             // read from the artwork's own rows, not from the screen, so moving does not make it
             // shimmer, and its waves are long enough to bend the sprite, not to cut it in strips.
             float ripple = sin(at.y * 300.0 + Time * 1.6) + 0.5 * sin(at.y * 710.0 - Time * 2.1);
-            at.x += ripple * (data.y - 10.0);
+            float shove = ripple * (data.y - 10.0);
             // Where the swimmer stirs the water the picture is shoved the way the water is: the
             // push, in cells, is read on the water's plane under this pixel and turned into the
             // screen's own sideways pixels, which `data.y` turns into the artwork's `u`.
             vec2 span = (screen - Plane.xy) / Plane.zw;
             vec2 cell = vec2(span.x - span.y, -span.x - span.y) * 0.5;
             vec2 push = wake_push(cell);
-            at.x += (push.x - push.y) * Plane.z * (data.y - 10.0) / WOBBLE_PX * WAKE_REFLECTION_GAIN;
+            shove += (push.x - push.y) * Plane.z * (data.y - 10.0) / WOBBLE_PX * WAKE_REFLECTION_GAIN;
+            // A reflection carries where its artwork starts (`data.z`) and ends (`-data.w`) in the
+            // atlas; the shove dies out towards those edges, so it never reads past them and cuts
+            // the picture off in a straight line.
+            float left = data.z * 2.0;
+            float right = -data.w;
+            float room = min(uv.x - left, right - uv.x) / max(right - left, 0.0001);
+            at.x += shove * smoothstep(0.0, 0.2, room);
         }
         vec4 sprite = color * texture2D(Texture, at);
         // data.x says where the sprite's normals are: 0 in the normal atlas, UNLIT (1) nowhere (a

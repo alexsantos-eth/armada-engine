@@ -730,7 +730,7 @@ impl SpriteAtlas {
         let (width, height) = (texture.width(), texture.height());
         let mesh = self.begin_mesh(Some(texture));
         for (point, read) in points.iter().zip(uv) {
-            mesh.vertices.push(vertex(
+            let mut corner = vertex(
                 (point.0 as f32, point.1 as f32),
                 (
                     (source.x + read.0 as f32 * source.w) / width,
@@ -739,7 +739,14 @@ impl SpriteAtlas {
                 colour,
                 (0.0, mark),
                 crate::rendering::scene_material::SPRITE,
-            ));
+            );
+            if mark >= crate::rendering::scene_material::WOBBLE {
+                // A reflection also carries where its artwork starts and ends in the atlas, in `u`,
+                // so the shader can keep what it shoves sideways inside it.
+                corner.normal.z = source.x / width * 0.5;
+                corner.normal.w = -(source.x + source.w) / width;
+            }
+            mesh.vertices.push(corner);
         }
         for corner in 1..points.len() - 1 {
             let corner = corner as u16;
