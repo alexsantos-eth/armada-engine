@@ -329,8 +329,10 @@ void main() {
         }
         vec2 at = uv;
         if (data.x < 3.5 && data.y > 9.5) {
-            // A reflection: the waves shake it sideways, more the further down it hangs.
-            float ripple = sin(screen.y * 0.30 + Time * 2.3) + 0.6 * sin(screen.y * 0.71 - Time * 3.1 + screen.x * 0.05);
+            // A reflection: a slow swell runs down the whole picture and sways it sideways. It is
+            // read from the artwork's own rows, not from the screen, so moving does not make it
+            // shimmer, and its waves are long enough to bend the sprite, not to cut it in strips.
+            float ripple = sin(at.y * 300.0 + Time * 1.6) + 0.5 * sin(at.y * 710.0 - Time * 2.1);
             at.x += ripple * (data.y - 10.0);
         }
         vec4 sprite = color * texture2D(Texture, at);
