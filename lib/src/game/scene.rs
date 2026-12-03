@@ -1,11 +1,14 @@
 //! Scene assembly: from the world and the player to the queue of sprites to draw.
 
-use iso::assets::{InkBox, SpriteFrame, SpriteLayout, footprint_band, ink_layout, sway_cut};
+use iso::assets::{
+    InkBox, SpriteFrame, SpriteLayout, footprint_band, ink_layout, sway_cut, wavy_bands,
+};
 use iso::camera::Camera;
 use iso::entities::EntityLengthAxis;
 use iso::grid::WorldCoord;
 use iso::player::get_player_jump_phase;
 use iso::player::physics::{get_player_climb_progress, get_player_column};
+use iso::player::swim::submersion;
 use iso::projection::{
     GridPoint, ProjectionConfig, ScreenPoint, project_block, project_grid_point,
 };
@@ -133,6 +136,58 @@ pub(crate) fn keep_swimmer_over_water(draws: &mut [SpriteDraw], key: DrawKey, le
             };
         }
     }
+}
+
+/// Where the water line cuts a swimmer's drawing, as a fraction of its height from the top.
+const SUBMERGED_CUT: f64 = 0.63;
+/// How far the water line rises and falls (a fraction of the height), its crests across the body,
+/// and how fast it travels (radians per millisecond).
+const SUBMERGED_WAVE: (f64, f64) = (0.035, 1.5);
+const SUBMERGED_SPEED: f64 = 0.004;
+/// Thin vertical strips the wavy line is cut into.
+const SUBMERGED_STRIPS: usize = 12;
+/// What the part of a swimmer under the water is multiplied by: a deep, dark blue.
+const SUBMERGED_TINT: Color = Color::new(0.16, 0.27, 0.47, 0.3);
+/// What it is multiplied by once the swimmer has sunk all the way under; between the two it blends.
+const SUNK_TINT: Color = SUBMERGED_TINT;
+
+/// A swimmer's drawing in two parts: the half above the water as it is, the half below it darkened
+/// as if the water covered it, the line between them rippling with `time_ms`.
+pub(crate) fn submerged_halves(
+    key: DrawKey,
+    texture: usize,
+    frame: SpriteFrame,
+    layout: SpriteLayout,
+    body: [(f64, f64); 4],
+    (time_ms, sunk): (f64, f64),
+) -> Vec<SpriteDraw> {
+    // Sinking, the water line climbs the body until all of it is under, tinted [`SUNK_TINT`].
+    let cut = SUBMERGED_CUT * (1.0 - sunk);
+    let mix = |from: f32, to: f32| from + (to - from) * sunk as f32;
+    let tint = Color::new(
+        mix(SUBMERGED_TINT.r, SUNK_TINT.r),
+        mix(SUBMERGED_TINT.g, SUNK_TINT.g),
+        mix(SUBMERGED_TINT.b, SUNK_TINT.b),
+        mix(SUBMERGED_TINT.a, SUNK_TINT.a),
+    );
+    let wave = (
+        SUBMERGED_WAVE.0,
+        SUBMERGED_WAVE.1,
+        time_ms * SUBMERGED_SPEED,
+    );
+    let piece = |top: bool| {
+        wavy_bands(body, cut, wave, SUBMERGED_STRIPS, top)
+            .into_iter()
+            .map(move |band| {
+                let mut draw = SpriteDraw::band(key, texture, frame, layout, Some(band));
+                draw.focus = Focus::Player;
+                if top { draw } else { draw.tinted_by(tint) }
+            })
+    };
+    if sunk >= 1.0 {
+        return piece(false).collect();
+    }
+    piece(true).chain(piece(false)).collect()
 }
 
 /// Lifts the player's key just past every piece of ground decor (`drawUnderPlayer`, the small
@@ -1068,7 +1123,18 @@ impl Game {
                     _ => SpriteDraw::leaning(key, texture, frame, quad, shade.clone()),
                 };
                 sprite.focus = Focus::Player;
-                self.draws.push(sprite);
+                if let Some(depth) = self.player.swim.as_ref().map(|swim| swim.depth) {
+                    self.draws.extend(submerged_halves(
+                        key,
+                        texture,
+                        frame,
+                        layout,
+                        quad,
+                        (self.wind_ms, submersion(depth)),
+                    ));
+                } else {
+                    self.draws.push(sprite);
+                }
                 // The jetpack on its back, from its own sheet: one column, laid out from its own
                 // ink so it lands right whatever sheet the body is drawn from, and drawn just
                 // after the body. Swimming it is hidden: the pack has no pose lying down.

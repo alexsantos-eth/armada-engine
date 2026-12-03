@@ -1,4 +1,6 @@
-use super::{SpriteBand, SpriteLayout, footprint_band, ink_layout, sway_band, sway_cut};
+use super::{
+    SpriteBand, SpriteLayout, footprint_band, ink_layout, sway_band, sway_cut, wavy_bands,
+};
 use crate::assets::ink::InkBox;
 use crate::projection::ScreenPoint;
 
@@ -473,4 +475,19 @@ fn a_cut_outside_the_sprite_splits_nothing() {
     .expect("a band");
     assert!(sway_cut(whole, layout, 0.0, 1.0, true).is_none());
     assert!(sway_cut(whole, layout, f64::NAN, 1.0, false).is_none());
+}
+
+#[test]
+fn a_wavy_cut_makes_strips_that_meet_edge_to_edge_and_follow_the_wave() {
+    let body = [(0.0, 0.0), (10.0, 0.0), (10.0, 10.0), (0.0, 10.0)];
+
+    let above = wavy_bands(body, 0.5, (0.1, 1.0, 0.0), 4, true);
+    let below = wavy_bands(body, 0.5, (0.1, 1.0, 0.0), 4, false);
+
+    assert_eq!((above.len(), below.len()), (4, 4));
+    // Strips share their sides, and what is above a strip's bottom edge is what is below it.
+    assert_eq!(above[0].corners()[1].0, above[1].corners()[0].0);
+    assert_eq!(above[1].corners()[2], below[1].corners()[1]);
+    // The line is a wave, not straight: its height changes along the body.
+    assert_ne!(above[0].corners()[2].1, above[1].corners()[2].1);
 }

@@ -744,3 +744,80 @@ fn a_swimmer_is_drawn_over_the_water_in_front_of_it_unless_that_water_is_higher(
     assert!(!behind(&draws[2]));
     assert_eq!(draws[3].key.depth, 8.0);
 }
+
+/// Under the water line a swimmer is drawn dark, above it as it is, the line itself rippling.
+#[test]
+fn a_swimmer_is_drawn_in_two_parts_the_lower_one_darkened() {
+    let key = DrawKey {
+        depth: 1.0,
+        layer: PLAYER_FRONT_LAYER,
+    };
+    let layout = SpriteLayout {
+        x: 0.0,
+        y: 0.0,
+        width: 10.0,
+        height: 10.0,
+    };
+    let body = [(0.0, 0.0), (10.0, 0.0), (10.0, 10.0), (0.0, 10.0)];
+    let frame = SpriteFrame {
+        x: 0,
+        y: 0,
+        width: 10,
+        height: 10,
+    };
+
+    let still = submerged_halves(key, 0, frame, layout, body, (0.0, 0.0));
+    let later = submerged_halves(key, 0, frame, layout, body, (400.0, 0.0));
+
+    let tints: Vec<Color> = still
+        .iter()
+        .map(|draw| match &draw.kind {
+            DrawKind::Sprite { tint, .. } => *tint,
+            _ => panic!("a sprite"),
+        })
+        .collect();
+    assert_eq!(tints.len(), 2 * SUBMERGED_STRIPS);
+    assert!(tints[..SUBMERGED_STRIPS].iter().all(|t| *t == WHITE));
+    assert!(
+        tints[SUBMERGED_STRIPS..]
+            .iter()
+            .all(|t| *t == SUBMERGED_TINT)
+    );
+    let line = |draws: &[SpriteDraw]| match &draws[SUBMERGED_STRIPS].kind {
+        DrawKind::Sprite {
+            band: Some(band), ..
+        } => band.corners()[0].1,
+        _ => panic!("a band"),
+    };
+    assert_ne!(line(&still), line(&later));
+}
+
+/// Sunk all the way, the swimmer is drawn only in the sunk tint, none of it left above the water.
+#[test]
+fn a_swimmer_that_has_sunk_is_wholly_in_the_sunk_tint() {
+    let key = DrawKey {
+        depth: 1.0,
+        layer: PLAYER_FRONT_LAYER,
+    };
+    let layout = SpriteLayout {
+        x: 0.0,
+        y: 0.0,
+        width: 10.0,
+        height: 10.0,
+    };
+    let body = [(0.0, 0.0), (10.0, 0.0), (10.0, 10.0), (0.0, 10.0)];
+    let frame = SpriteFrame {
+        x: 0,
+        y: 0,
+        width: 10,
+        height: 10,
+    };
+
+    let sunk = submerged_halves(key, 0, frame, layout, body, (0.0, 1.0));
+
+    assert_eq!(sunk.len(), SUBMERGED_STRIPS);
+    assert!(sunk.iter().all(|draw| matches!(
+        &draw.kind,
+        DrawKind::Sprite { tint, .. } if *tint == SUNK_TINT
+    )));
+}
