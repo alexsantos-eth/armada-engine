@@ -1117,6 +1117,13 @@ impl SpriteDraw {
         self
     }
 
+    /// A reflection drawn at `share` of its opacity; any other draw is left as it is.
+    pub fn fade_reflection(&mut self, share: f32) {
+        if let DrawKind::Reflection { colour, .. } = &mut self.kind {
+            colour.a *= share;
+        }
+    }
+
     /// The same draw multiplied by `tint`: a character's own coat.
     pub fn tinted_by(mut self, tint: Color) -> Self {
         if let DrawKind::Sprite { tint: own, .. } | DrawKind::Shaded { tint: own, .. } =

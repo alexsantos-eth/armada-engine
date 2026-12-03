@@ -41,6 +41,9 @@ use crate::water::reflection_view::{
 };
 
 /// Tile heights above a market's ground point at which its icon floats.
+/// Milliseconds the player's reflection takes to come back after a climb.
+const REFLECTION_FADE_MS: f32 = 350.0;
+
 const MARK_HEIGHT: f64 = 1.05;
 
 /// This view's projection with its origin at `(origin_x, origin_y)`: the tile metrics are the
@@ -1148,14 +1151,13 @@ impl Game {
                         .shade_moving(&self.manager, &receiver)
                         .and_then(|grid| shadow_view::lattice_of(&grid, fade))
                 });
-                let swimming = self.player.swim.is_some();
-                if swimming {
-                    self.out_of_water = false;
-                } else if self.was_swimming {
-                    self.out_of_water = true;
-                }
-                self.was_swimming = swimming;
-                if !water.is_empty() && !self.out_of_water {
+                self.reflection_fade = if climbing.is_some() {
+                    0.0
+                } else {
+                    (self.reflection_fade + frame_ms as f32 / REFLECTION_FADE_MS).min(1.0)
+                };
+                if !water.is_empty() && self.reflection_fade > 0.0 {
+                    let first = self.draws.len();
                     collect_reflection(
                         ReflectionSprite {
                             texture,
@@ -1170,6 +1172,9 @@ impl Game {
                         |x, y| water.at(x, y),
                         &mut self.draws,
                     );
+                    for draw in &mut self.draws[first..] {
+                        draw.fade_reflection(self.reflection_fade);
+                    }
                 }
                 let mut sprite = match (&shade, upright) {
                     (Some(shade), true) => {
