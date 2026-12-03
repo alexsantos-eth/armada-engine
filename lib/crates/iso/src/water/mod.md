@@ -31,8 +31,8 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 - [`mirror_sprite`](reflection.rs) — El reflejo del sprite dibujado en `layout`.
   - Firma: `pub fn mirror_sprite( layout: SpriteLayout, waterline: f64, turn_at: Option<f64>, ) -> ReflectedSprite {`
 
-- [`lay_on_water`](reflection.rs) — Un sprite ya dibujado tal como lo muestra el agua: colocado donde se puso, sin voltear.
-  - Firma: `pub fn lay_on_water(layout: SpriteLayout) -> ReflectedSprite {`
+- [`lay_on_water`](reflection.rs) — Un sprite ya dibujado tal como lo muestra el agua: sin voltear, con los pies donde los del objeto y `drop` más abajo (hasta la línea de agua).
+  - Firma: `pub fn lay_on_water(layout: SpriteLayout, drop: f64) -> ReflectedSprite {`
 
 - [`cell_top`](reflection.rs) — Las cuatro esquinas de la cara superior de una casilla en pantalla, desde la esquina hacia la cámara.
   - Firma: `pub fn cell_top(cell: (i32, i32), level: f64, projection: ProjectionConfig) -> [(f64, f64); 4] {`

@@ -1,0 +1,1238 @@
+{
+ "world": "blank",
+ "window": [
+  1280,
+  800
+ ],
+ "zoom": 1.0,
+ "phase": "day",
+ "centre": [
+  16,
+  16
+ ],
+ "player": [
+  16,
+  16
+ ],
+ "edits": [
+  {
+   "surface": {
+    "at": [
+     6,
+     8
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     6,
+     9
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     6,
+     10
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     6,
+     11
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     6,
+     12
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     6,
+     13
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     6,
+     14
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     6,
+     15
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     6,
+     16
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     6,
+     17
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     6,
+     18
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     6,
+     19
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     6,
+     20
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     6,
+     21
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     6,
+     22
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     6,
+     23
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     7,
+     8
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     7,
+     9
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     7,
+     10
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     7,
+     11
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     7,
+     12
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     7,
+     13
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     7,
+     14
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     7,
+     15
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     7,
+     16
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     7,
+     17
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     7,
+     18
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     7,
+     19
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     7,
+     20
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     7,
+     21
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     7,
+     22
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     7,
+     23
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     8,
+     8
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     8,
+     9
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     8,
+     10
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     8,
+     11
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     8,
+     12
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     8,
+     13
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     8,
+     14
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     8,
+     15
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     8,
+     16
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     8,
+     17
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     8,
+     18
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     8,
+     19
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     8,
+     20
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     8,
+     21
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     8,
+     22
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     8,
+     23
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     9,
+     8
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     9,
+     9
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     9,
+     10
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     9,
+     11
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     9,
+     12
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     9,
+     13
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     9,
+     14
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     9,
+     15
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     9,
+     16
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     9,
+     17
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     9,
+     18
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     9,
+     19
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     9,
+     20
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     9,
+     21
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     9,
+     22
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     9,
+     23
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     10,
+     8
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     10,
+     9
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     10,
+     10
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     10,
+     11
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     10,
+     12
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     10,
+     13
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     10,
+     14
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     10,
+     15
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     10,
+     16
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     10,
+     17
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     10,
+     18
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     10,
+     19
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     10,
+     20
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     10,
+     21
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     10,
+     22
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     10,
+     23
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     11,
+     8
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     11,
+     9
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     11,
+     10
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     11,
+     11
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     11,
+     12
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     11,
+     13
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     11,
+     14
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     11,
+     15
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     11,
+     16
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     11,
+     17
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     11,
+     18
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     11,
+     19
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     11,
+     20
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     11,
+     21
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     11,
+     22
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     11,
+     23
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     12,
+     8
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     12,
+     9
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     12,
+     10
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     12,
+     11
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     12,
+     12
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     12,
+     13
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     12,
+     14
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     12,
+     15
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     12,
+     16
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     12,
+     17
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     12,
+     18
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     12,
+     19
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     12,
+     20
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     12,
+     21
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     12,
+     22
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     12,
+     23
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     13,
+     8
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     13,
+     9
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     13,
+     10
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     13,
+     11
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     13,
+     12
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     13,
+     13
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     13,
+     14
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     13,
+     15
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     13,
+     16
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     13,
+     17
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     13,
+     18
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     13,
+     19
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     13,
+     20
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     13,
+     21
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     13,
+     22
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "surface": {
+    "at": [
+     13,
+     23
+    ],
+    "material": "water"
+   }
+  },
+  {
+   "place": {
+    "at": [
+     14,
+     13
+    ],
+    "blueprint": "tree_10"
+   }
+  },
+  {
+   "place": {
+    "at": [
+     14,
+     15
+    ],
+    "blueprint": "palm_tall"
+   }
+  },
+  {
+   "place": {
+    "at": [
+     14,
+     17
+    ],
+    "blueprint": "house_thatch"
+   }
+  },
+  {
+   "place": {
+    "at": [
+     14,
+     19
+    ],
+    "blueprint": "tree_14"
+   }
+  },
+  {
+   "place": {
+    "at": [
+     14,
+     21
+    ],
+    "blueprint": "palm_bent"
+   }
+  }
+ ],
+ "steps": [
+  "settle",
+  {
+   "teleport": [
+    15,
+    17
+   ]
+  },
+  "settle",
+  {
+   "shot": "underside-0-day.png"
+  },
+  {
+   "phase": "sunset"
+  },
+  "settle",
+  {
+   "shot": "underside-1-sunset.png"
+  }
+ ],
+ "out": "shots",
+ "maxFrames": 1500
+}

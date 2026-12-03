@@ -2,7 +2,7 @@
 # vox_render.py — renders a MagicaVoxel .vox model into a game sprite with Blender (Cycles).
 #
 #   blender -b -P vox_render.py -- model.vox sprite.png [--style clay|voxel] [--samples 96]
-#                                  [--margin N [--around]]
+#                                  [--margin N [--around]] [--lit] [--below]
 #   python3 vox_render.py model.vox sprite.png            (with the `bpy` pip module instead)
 #
 # The sprite comes out on the asset's template canvas, one pixel per skill unit, so it drops
@@ -28,6 +28,9 @@
 # after the height squeeze) and the sprite's own alpha. The game lights the sprite from those
 # two, per phase, so the shade of a face follows the sun and the fires (src/rendering/scene_material.rs).
 # --lit keeps the old single baked render, with no normal map.
+# --below renders what the water shows of the model: the model turned over on its footing (z → height
+# − z) and seen by the same camera, which is exactly the view of its underside from a camera under
+# the water line. The canvas is the asset's own; the packer hangs it below the line (pack_atlas.rs).
 # Finish: `clay` (the default) melts the voxel steps into round edges, adds the slight
 # unevenness of hand-pressed clay, and shades it as soft matte clay; `voxel` keeps the hard
 # cubes with flat matte paint. A colour marked as emissive in MagicaVoxel glows in both.
@@ -391,6 +394,9 @@ def main():
     lit = "--lit" in args
     if lit:
         args.remove("--lit")
+    below = "--below" in args
+    if below:
+        args.remove("--below")
     for name in options:
         if name in args:
             at = args.index(name)
@@ -398,11 +404,13 @@ def main():
             del args[at:at + 2]
     samples, clay, margin = int(options["--samples"]), options["--style"] == "clay", int(options["--margin"])
     assert options["--style"] in ("clay", "voxel") and len(args) == 2, \
-        "usage: vox_render.py model.vox sprite.png [--style clay|voxel] [--samples N] [--margin N] [--around] [--lit]"
+        "usage: vox_render.py model.vox sprite.png [--style clay|voxel] [--samples N] [--margin N] [--around] [--lit] [--below]"
     source, target = args
 
     bpy.ops.wm.read_factory_settings(use_empty=True)
     size, voxels, palette, glow = read_vox(source)
+    if below:
+        voxels = [(x, y, size[2] - 1 - z, i) for x, y, z, i in voxels]
     nx, ny, nz = tiles_of(size, margin * (2 if around else 1))
     model, filled, slots = build_mesh(size, voxels, palette, glow, ny, clay)
     if margin:

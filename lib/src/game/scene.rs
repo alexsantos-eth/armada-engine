@@ -1,7 +1,8 @@
 //! Scene assembly: from the world and the player to the queue of sprites to draw.
 
 use iso::assets::{
-    InkBox, SpriteFrame, SpriteLayout, footprint_band, ink_layout, sway_cut, wavy_bands,
+    InkBox, SpriteFrame, SpriteLayout, footprint_band, ink_layout, reflection_asset, sway_cut,
+    wavy_bands,
 };
 use iso::camera::Camera;
 use iso::entities::EntityLengthAxis;
@@ -162,9 +163,12 @@ fn reflect_entity(
     let step_x = projection.tile_width / 2.0;
     let along_y = entity.length_axis() == Some(EntityLengthAxis::Y);
     let step_x = if along_y { -step_x } else { step_x };
+    let own = reflection_asset(entity.texture_source());
     let mirrored = entity
         .reflection_source()
-        .and_then(|source| {
+        .into_iter()
+        .chain(Some(own.as_str()))
+        .find_map(|source| {
             let (drawn, laid) = atlas.standing(source, anchor, projection.tile_width)?;
             let texture = atlas.asset(source).map_or(0, |asset| asset.texture);
             Some((texture, drawn, laid, Reflected::AsDrawn))
