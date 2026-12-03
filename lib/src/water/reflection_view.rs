@@ -11,7 +11,7 @@ use macroquad::prelude::Color;
 use crate::assets::sprites::{SpriteDraw, ground_key};
 
 /// How opaque what the water mirrors is drawn.
-pub const REFLECTION_ALPHA: f32 = 1.0;
+pub const REFLECTION_ALPHA: f32 = 0.8;
 
 /// What the water multiplies the artwork by: a little darker and bluer than the real thing,
 /// `#c4dbe4`, at [`REFLECTION_ALPHA`], in one colour because the shader multiplies.
