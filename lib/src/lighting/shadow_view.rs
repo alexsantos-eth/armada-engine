@@ -873,10 +873,16 @@ impl ShadowScene {
                 elevation: f64::from(entity.elevation()),
                 extent,
             };
+            // Its own strips stand on every cell of its footprint and must not shade it.
+            let cells = iso::entities::get_entity_footprint_for(entity);
             let others: Vec<ShadowCaster> = casters
                 .iter()
                 .copied()
-                .filter(|caster| caster.foot != receiver.foot)
+                .filter(|caster| {
+                    !cells.iter().any(|cell| {
+                        caster.foot == (f64::from(cell.x) + 0.5, f64::from(cell.y) + 0.5)
+                    })
+                })
                 .collect();
             if let Some(grid) = shade_grid(
                 &receiver,
