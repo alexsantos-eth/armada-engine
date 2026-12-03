@@ -124,9 +124,6 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 - [`stairs_sprite_source`](terrain_sprites.rs) — Ruta del bloque de gradas cuya subida va hacia `direction`, o `None` si no es una de las cuatro caras.
   - Firma: `pub fn stairs_sprite_source(direction: WorldCoord) -> Option<&'static str> {`
 
-- [`terrain_reflection_source`](terrain_sprites.rs) — Ruta de origen del asset de reflexión de `material`, dibujado como lo muestra el agua, o `None` para el propio agua.
-  - Firma: `pub fn terrain_reflection_source(material: TerrainMaterial) -> Option<&'static str> {`
-
 #### Constantes
 
 - [`PATH_BLOCK_SOURCES`](terrain_sprites.rs) — Las dieciséis rutas de origen de los bloques de camino, una por máscara de conexión: el índice es la máscara (bit `1` se une a +x, `2` a +y, `4` a −x, `8` a −y).

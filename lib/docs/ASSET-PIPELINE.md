@@ -226,13 +226,6 @@ silueta sea la casilla entera y los bloques empalmen.
 
 Un asset voxel se arma en su `.vox` con `artifacts/vox/clay/vox_models.py` (`vox_buildings.py` si es algo construido, `artifacts/vox/clay/grass_clay.py` si es un adorno del techo de hierba), se renderiza a un PNG en su carpeta y se regenera el atlas (`scripts/build-atlas.sh`). El `.vox` es la fuente y el PNG, su salida.
 
-Las reflexiones del terreno (`<material>/block_reflection.png`) son una excepción del lienzo:
-son sprites dibujados colgando de la línea de agua, no bloques, y su lado de huella no es una
-casilla entera. Su `.json` declara `{"tiles": "reflection"}`, que el empaquetador entiende
-como una huella de una casilla cuyo `InkBox` se mide desde el borde superior de la obra en vez
-de desde el pie del bloque: por eso cuelgan exactamente una altura de bloque bajo la línea de
-agua, y nada más.
-
 ## 4. Entrada al motor
 
 ```sh

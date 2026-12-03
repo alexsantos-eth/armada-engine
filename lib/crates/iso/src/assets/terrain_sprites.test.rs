@@ -51,42 +51,6 @@ fn assert_asset_has_measured_artwork(manifest: &AssetManifest, source: &str) {
 }
 
 #[test]
-fn every_land_material_has_reflection_artwork_in_the_shipped_atlas() {
-    let json = include_str!("../../../../content/json/assets.manifest.json");
-    let manifest: AssetManifest = serde_json::from_str(json).expect("manifest deserializes");
-    for material in [
-        TerrainMaterial::Sand,
-        TerrainMaterial::Ground,
-        TerrainMaterial::Grass,
-        TerrainMaterial::Path,
-    ] {
-        let source =
-            terrain_reflection_source(material).expect("a land material has reflection art");
-        let entry = manifest
-            .entries
-            .iter()
-            .find(|entry| artwork_key(&entry.source) == artwork_key(source))
-            .unwrap_or_else(|| panic!("{material:?} has no reflection asset at {source}"));
-        assert!(
-            entry.primary_frame().is_some(),
-            "{source} has no frame in the atlas"
-        );
-        let ink = entry
-            .ink
-            .unwrap_or_else(|| panic!("{source} was never measured; re-run remeasure_atlas"));
-        assert!(
-            (ink.y - 0.0).abs() < 1e-6
-                && (ink.height - elevation_step_to_tile_width()).abs() < 1e-6,
-            "{source} does not hang one elevation step below its anchor: {ink:?}"
-        );
-    }
-}
-
-fn elevation_step_to_tile_width() -> f64 {
-    crate::assets::TEMPLATE_BLOCK_HEIGHT / crate::assets::TEMPLATE_TILE_WIDTH
-}
-
-#[test]
 fn every_side_a_flight_climbs_toward_has_artwork_in_the_shipped_atlas() {
     let json = include_str!("../../../../content/json/assets.manifest.json");
     let manifest: AssetManifest = serde_json::from_str(json).expect("manifest deserializes");

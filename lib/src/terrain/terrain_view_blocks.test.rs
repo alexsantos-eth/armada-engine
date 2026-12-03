@@ -27,18 +27,11 @@ fn test_frames() -> TerrainFrames {
         width: 1.0,
         height: 1.0,
     };
-    let reflection = InkBox {
-        x: -0.5,
-        y: 0.0,
-        width: 1.0,
-        height: iso::assets::TEMPLATE_BLOCK_HEIGHT / iso::assets::TEMPLATE_TILE_WIDTH,
-    };
     let mut frames = [Some((frame, block)); MATERIAL_SLOTS];
     frames[crate::terrain::terrain_view::slot(TerrainMaterial::Path)] =
         Some((path_fallback, block));
     TerrainFrames {
         frames,
-        reflections: [Some((frame, reflection)); MATERIAL_SLOTS],
         path_frames: std::array::from_fn(|mask| {
             Some((
                 SpriteFrame {
@@ -116,33 +109,6 @@ fn column(x: i32, y: i32, elevation: i32) -> TerrainColumn {
     }
 }
 
-/// Polygon area of a reflection piece.
-fn piece_area(draw: &SpriteDraw) -> f64 {
-    let DrawKind::Reflection { points, .. } = &draw.kind else {
-        return 0.0;
-    };
-    let mut sum = 0.0;
-    for index in 0..points.len() {
-        let (a, b) = (points[index], points[(index + 1) % points.len()]);
-        sum += a.0 * b.1 - b.0 * a.1;
-    }
-    sum / 2.0
-}
-
-/// Reflection pieces grouped by the key of the water cell they painted, in draw order.
-fn reflection_pieces_by_cell(draws: &[SpriteDraw]) -> HashMap<u64, Vec<f64>> {
-    let mut cells: HashMap<u64, Vec<f64>> = HashMap::new();
-    for draw in draws {
-        if matches!(&draw.kind, DrawKind::Reflection { .. }) {
-            cells
-                .entry(draw.key.depth.to_bits())
-                .or_default()
-                .push(piece_area(draw).abs());
-        }
-    }
-    cells
-}
-
 /// The draws of `columns` over `water_at`, with `height_at` answering the streaming height query.
 fn collected(
     columns: &[TerrainColumn],
@@ -210,101 +176,84 @@ fn shore(columns: &[TerrainColumn]) -> Vec<SpriteDraw> {
     collected(columns, height_at, water_at)
 }
 
-/// A sea at one level: every cell of it is water, and nothing else is.
-fn sea(level: f64) -> impl Fn(i32, i32) -> Option<WaterCell> {
-    move |_, _| {
-        Some(WaterCell {
-            level,
-            elevation: level,
+/// The draws of one kind, counted.
+fn drawn(draws: &[SpriteDraw], kind: fn(&DrawKind) -> bool) -> usize {
+    draws.iter().filter(|draw| kind(&draw.kind)).count()
+}
+
+/// A water column at `(x, y)` beside which `bank` rises, drawn over a sea at level `0.0`.
+fn bank_beside_water(bank: TerrainColumn, water: (i32, i32)) -> Vec<SpriteDraw> {
+    let columns = [
+        bank,
+        TerrainColumn {
+            coord: WorldCoord {
+                x: water.0,
+                y: water.1,
+            },
+            elevation: 0,
+            surface: TerrainMaterial::Water,
+            walkable: false,
+        },
+    ];
+    let height_at = |coord: WorldCoord| {
+        columns
+            .iter()
+            .find(|column| column.coord == coord)
+            .map(|column| column.elevation)
+            .or(Some(-1))
+    };
+    let water_at = |x, y| {
+        ((x, y) == water).then_some(WaterCell {
+            level: 0.0,
+            elevation: 0.0,
             shore: [0.0; 4],
         })
-    }
+    };
+    collected(&columns, height_at, water_at)
 }
 
-fn reflections(draws: &[SpriteDraw]) -> usize {
-    draws
-        .iter()
-        .filter(|draw| matches!(&draw.kind, DrawKind::Reflection { .. }))
-        .count()
-}
-
-/// A straight run of wall: the two blocks cast on the same water cell in front of them.
+/// A bank rising from the water carries the lap of the waves on its face, and the shore's foam
+/// over the water beside it.
 #[test]
-fn the_back_block_reflects_before_the_front_block_on_their_shared_cell() {
-    let back = column(1, 0, 1);
-    let front = column(0, 0, 1);
-    for columns in [&[back, front][..], &[front, back][..]] {
-        let cells = reflection_pieces_by_cell(&shore(columns));
-        let shared: Vec<&Vec<f64>> = cells.values().filter(|areas| areas.len() == 2).collect();
-        assert!(!shared.is_empty(), "the two blocks share a cell");
-        for areas in shared {
-            assert!(
-                areas[0] < areas[1],
-                "the sliver of the back block paints before the front block's band"
-            );
-        }
-    }
+fn a_bank_over_the_water_carries_foam_on_its_face() {
+    let draws = bank_beside_water(column(1, 1, 1), (1, 0));
+    assert!(drawn(&draws, |kind| matches!(kind, DrawKind::WallFoam { .. })) > 0);
+    assert!(drawn(&draws, |kind| matches!(kind, DrawKind::Foam { .. })) > 0);
 }
 
-/// A rise above the water reflects in it, so the shore does not look pasted onto the sea.
+/// Where no bank rises from the water there is no wall to lap, and dry land has no foam at all.
 #[test]
-fn a_rise_above_the_water_reflects_in_it() {
-    let draws = collected_over_a_flat_sea(&[grass_column(2)], sea(0.0));
-    assert!(
-        reflections(&draws) > 0,
-        "the water shows the blocks of the shore"
-    );
-}
-
-/// A column set one cell back between two columns of the same height is hemmed in: the wings cover
-/// the wedge of water its reflection would fall on, so the water shows nothing of it — the sliver
-/// it leaves drags on screen as a stray triangle at the inside corner.
-#[test]
-fn a_hemmed_in_middle_column_reflects_nothing() {
-    let middle = column(1, 1, 1);
-    let wings = [column(0, 1, 1), column(1, 0, 1)];
-    let wings_only = reflection_pieces_by_cell(&shore(&wings));
-    let wing_count: usize = wings_only.values().map(Vec::len).sum();
-    assert!(wing_count > 0, "the wings cast on the wedge of water");
-    let lone_middle = reflection_pieces_by_cell(&shore(&[middle]));
-    let lone_count: usize = lone_middle.values().map(Vec::len).sum();
-    assert!(
-        lone_count > 0,
-        "a lone middle column casts on the wedge of water"
-    );
-    let formation = reflection_pieces_by_cell(&shore(&[middle, wings[0], wings[1]]));
+fn no_wall_foam_without_a_bank_or_without_water() {
+    let level = bank_beside_water(column(1, 1, 0), (1, 0));
     assert_eq!(
-        formation, wings_only,
-        "a recessed middle column adds no reflection between same-height wings"
+        drawn(&level, |kind| matches!(kind, DrawKind::WallFoam { .. })),
+        0
+    );
+    let dry = collected_over_a_flat_sea(&[grass_column(2)], |_, _| None);
+    assert_eq!(
+        drawn(&dry, |kind| matches!(
+            kind,
+            DrawKind::WallFoam { .. } | DrawKind::Foam { .. }
+        )),
+        0
     );
 }
 
-/// Only both flanks together hem a column in: with one side open to the water, its reflection
-/// reaches the open sea and is drawn.
+/// The blocks of a bank that the water in front covers are not drawn over it.
 #[test]
-fn one_open_flank_keeps_the_middle_reflection() {
-    let middle = column(1, 1, 1);
-    let wing = column(1, 0, 1);
-    let formation = shore(&[middle, wing]);
-    let wing_alone = shore(&[wing]);
+fn the_blocks_the_water_covers_are_not_drawn() {
+    let covered = shore(&[column(1, 1, 3)]).len();
+    let high = shore(&[column(1, 1, 1)]).len();
+    assert!(covered > high, "a taller bank draws more of itself");
+    let blocks = |elevation| {
+        drawn(&shore(&[column(1, 1, elevation)]), |kind| {
+            matches!(kind, DrawKind::Sprite { .. })
+        })
+    };
     assert!(
-        reflections(&formation) > reflections(&wing_alone),
-        "a column with one open flank reflects onto the open water"
+        blocks(3) <= blocks(1) + 2,
+        "the blocks under the water add nothing"
     );
-}
-
-/// Dry land mirrors nothing, whatever stands on it.
-#[test]
-fn dry_land_reflects_nothing() {
-    let draws = collected_over_a_flat_sea(&[grass_column(2)], |_, _| None);
-    assert_eq!(reflections(&draws), 0);
-}
-
-/// A column whose blocks all sit below the water hides in it: the water shows nothing of them.
-#[test]
-fn a_column_below_the_water_reflects_nothing() {
-    let draws = collected_over_a_flat_sea(&[grass_column(0)], sea(2.0));
-    assert_eq!(reflections(&draws), 0);
 }
 
 fn path_column(x: i32, y: i32) -> TerrainColumn {
@@ -317,7 +266,7 @@ fn path_column(x: i32, y: i32) -> TerrainColumn {
 }
 
 /// The path frames drawn, counted per connection mask (`x = 1000 + mask`), ignoring everything else
-/// the pass draws (reflections included).
+/// the pass draws.
 fn path_variant_counts(draws: &[SpriteDraw]) -> [usize; 16] {
     let mut counts = [0; 16];
     for draw in draws {

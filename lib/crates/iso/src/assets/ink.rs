@@ -99,20 +99,6 @@ pub fn measure_ink(
     if canvas.0 == 0 || canvas.1 == 0 || min_x >= max_x || min_y >= max_y {
         return None;
     }
-    // Reflections are drawn to hang from the waterline, not to fill a block: their anchor is
-    // the top edge of the artwork, and they ignore the 1x1x1 template the map uses. Their
-    // sidecar declares `"tiles": "reflection"`, and their ink box is measured from the raw
-    // opaque bounds with the anchor at (TEMPLATE_ANCHOR.1, y) on the artwork's own view box.
-    if tiles == Some("reflection") {
-        let scale = f64::from(canvas.0) / TEMPLATE_TILE_WIDTH;
-        let to_px = |value: f64| value / scale;
-        return Some(InkBox {
-            x: (to_px(f64::from(min_x)) - TEMPLATE_ANCHOR.0) / TEMPLATE_TILE_WIDTH,
-            y: (to_px(f64::from(min_y)) - TEMPLATE_ANCHOR.1) / TEMPLATE_TILE_WIDTH,
-            width: to_px(f64::from(max_x - min_x)) / TEMPLATE_TILE_WIDTH,
-            height: to_px(f64::from(max_y - min_y)) / TEMPLATE_TILE_WIDTH,
-        });
-    }
     let (view_x, view_y, view_width, view_height) = template_canvas(tiles);
     let across = view_width / f64::from(canvas.0);
     let down = view_height / f64::from(canvas.1);

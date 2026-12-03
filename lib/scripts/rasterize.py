@@ -66,15 +66,8 @@ def render_raster(path, out_dir, name, scale, tiles):
     """Copies a raster asset in at the shared resolution, leaving its canvas untouched."""
     image = Image.open(path).convert("RGBA")
     out = os.path.join(out_dir, "%s.png" % name)
-    if tiles == "reflection":
-        # Reflections are drawn on the face of the ground plane, not on the block's own
-        # template: they keep their native 1024-wide canvas, and the packer measures their
-        # ink exactly like the reflection assets always did. Nearest scaling keeps the hard polygon
-        # edges hard so the measured box is exactly one elevation step tall.
-        image.resize((1024, round(image.height * 1024 / image.width)), Image.NEAREST).save(out)
-    else:
-        width, height = template_canvas(tiles)
-        image.resize((pixels(width, scale), pixels(height, scale)), Image.LANCZOS).save(out)
+    width, height = template_canvas(tiles)
+    image.resize((pixels(width, scale), pixels(height, scale)), Image.LANCZOS).save(out)
     return 1
 
 

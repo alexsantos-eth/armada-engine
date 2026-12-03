@@ -106,6 +106,8 @@ pub(crate) struct Game {
     pub(crate) fire_spots: Vec<FireSpot>,
     /// The swell and foam the swimming player stirs in the water; view state like the dust.
     pub(crate) wake: crate::water::wake::Wake,
+    /// How much of the player's reflection shows, 0 to 1: gone while climbing, fading back after.
+    pub(crate) reflection_fade: f32,
     /// The fires that light the view, on screen or just off it, for the light and the shadows.
     pub(crate) lit_fires: Vec<FireSpot>,
     /// The entities in view whose volume a fire can throw a shadow from, gathered with the fires.
@@ -398,15 +400,9 @@ impl Game {
                 tile_metrics.elevation_step,
             )
         });
-        let (terrain_frames, missing_terrain, missing_reflections, missing_paths) =
-            TerrainFrames::new(&atlas);
+        let (terrain_frames, missing_terrain, missing_paths) = TerrainFrames::new(&atlas);
         for material in &missing_terrain {
             eprintln!("warning: the atlas has no block for {material:?}; it will not be drawn");
-        }
-        for material in &missing_reflections {
-            eprintln!(
-                "warning: the atlas has no reflection sprite for {material:?}; it will not be reflected"
-            );
         }
         for mask in &missing_paths {
             if *mask == 0 {
@@ -664,6 +660,7 @@ impl Game {
             fire: Fire::default(),
             fire_spots: Vec::new(),
             wake: crate::water::wake::Wake::default(),
+            reflection_fade: 1.0,
             lit_fires: Vec::new(),
             fire_casters: Vec::new(),
             fire_response: crate::lighting::fire_light::DAY_RESPONSE,

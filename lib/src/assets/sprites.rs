@@ -653,6 +653,16 @@ impl SpriteAtlas {
         );
     }
 
+    /// Draws the foam of a wave climbing the face of the bank.
+    pub fn draw_wall_foam(&mut self, corners: &[(f64, f64); 4], along: &[(f32, f32); 4]) {
+        self.draw_water_as(
+            crate::rendering::scene_material::WALL_FOAM,
+            corners,
+            along,
+            &[0.0; 4],
+        );
+    }
+
     fn draw_water_as(
         &mut self,
         kind: f32,
@@ -998,6 +1008,12 @@ pub enum DrawKind {
         world: [(f32, f32); 4],
         shore: [f32; 4],
     },
+    /// The foam of a wave on the vertical face of the bank at the waterline: a quad over the face,
+    /// whose vertices carry how far along it they lie and how high above the water.
+    WallFoam {
+        corners: [(f64, f64); 4],
+        along: [(f32, f32); 4],
+    },
     /// One voxel of a puff of the player's dust: three flat-coloured faces of a small block.
     Voxel {
         /// Where the voxel's faces are on screen, from [`iso::player::voxel_faces`] offset to the
@@ -1099,6 +1115,13 @@ impl SpriteDraw {
             *own = opacity;
         }
         self
+    }
+
+    /// A reflection drawn at `share` of its opacity; any other draw is left as it is.
+    pub fn fade_reflection(&mut self, share: f32) {
+        if let DrawKind::Reflection { colour, .. } = &mut self.kind {
+            colour.a *= share;
+        }
     }
 
     /// The same draw multiplied by `tint`: a character's own coat.
@@ -1232,6 +1255,15 @@ impl SpriteDraw {
                 world,
                 shore,
             },
+        }
+    }
+
+    /// The foam of a wave on the vertical face of the bank, over its reflections.
+    pub fn wall_foam(key: DrawKey, corners: [(f64, f64); 4], along: [(f32, f32); 4]) -> Self {
+        Self {
+            key,
+            focus: Focus::Standing,
+            kind: DrawKind::WallFoam { corners, along },
         }
     }
 
@@ -1535,6 +1567,11 @@ fn draw_queue(atlas: &mut SpriteAtlas, draws: &mut [SpriteDraw], dithered: bool)
             } => {
                 if dithered {
                     atlas.draw_foam(corners, world, shore);
+                }
+            }
+            DrawKind::WallFoam { corners, along } => {
+                if dithered {
+                    atlas.draw_wall_foam(corners, along);
                 }
             }
             DrawKind::Voxel {
