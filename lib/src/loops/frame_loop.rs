@@ -116,6 +116,20 @@ pub(crate) async fn run(mut game: Game, route: Route) {
             material.set_light(grade.sun, grade.relief, &lamps, tile);
             material.set_time((game.wind_ms / 1000.0) as f32);
             material.set_wake(&game.wake.points());
+            let projection = view.projection;
+            let step = projection
+                .elevation_step
+                .unwrap_or(projection.tile_height / 2.0);
+            material.set_water_plane(
+                (
+                    projection.origin_x as f32,
+                    (projection.origin_y - f64::from(iso::terrain::WATER_LEVEL) * step) as f32,
+                ),
+                (
+                    (projection.tile_width / 2.0) as f32,
+                    (projection.tile_height / 2.0) as f32,
+                ),
+            );
         }
 
         let after_collect = get_time();

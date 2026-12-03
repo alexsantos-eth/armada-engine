@@ -1,0 +1,43 @@
+{
+ "world": "procedural",
+ "window": [
+  1280,
+  800
+ ],
+ "zoom": 2.2,
+ "phase": "day",
+ "centre": [
+  -173,
+  142
+ ],
+ "player": [
+  -172,
+  142
+ ],
+ "steps": [
+  "settle",
+  {
+   "walk": {
+    "dir": [
+     -1,
+     0
+    ],
+    "frames": 19
+   }
+  },
+  {
+   "walk": {
+    "dir": [
+     0,
+     1
+    ],
+    "frames": 58
+   }
+  },
+  {
+   "shot": "water-wake-reflections.png"
+  }
+ ],
+ "out": "shots",
+ "maxFrames": 1600
+}
