@@ -24,6 +24,8 @@ pub const TERRAIN_LAYER: i32 = 0;
 const MAX_EXPOSED_BLOCKS: i32 = 10;
 /// How near the shore a corner of water lies, in cells, for its cell to carry foam.
 const FOAM_REACH: f32 = 1.0;
+/// How high up the bank's face a wave's foam can climb, in blocks.
+const WALL_FOAM_HEIGHT: f64 = 0.55;
 
 /// The atlas frame for each terrain material and where its artwork sits, resolved once at startup.
 pub struct TerrainFrames {
@@ -312,6 +314,57 @@ pub fn collect_terrain_sprites<H, W, S>(
                     )
                     .on_surface(f64::from(column.elevation)),
                 );
+                // Where the bank rises from the water, its face carries the lap of the waves.
+                let foam_key = DrawKey {
+                    layer: REFLECTION_LAYER + 1,
+                    ..ground_key(
+                        centre.x,
+                        centre.y,
+                        water.elevation,
+                        REFLECTION_LAYER,
+                        projection.tile_height,
+                    )
+                };
+                for (edge, offset) in [
+                    (((0.0, 1.0), (1.0, 1.0)), (0, 1)),
+                    (((1.0, 0.0), (1.0, 1.0)), (1, 0)),
+                ] {
+                    let bank = WorldCoord {
+                        x: column.coord.x + offset.0,
+                        y: column.coord.y + offset.1,
+                    };
+                    if height_at(bank).is_none_or(|height| f64::from(height) <= water.elevation) {
+                        continue;
+                    }
+                    let [(ax, ay), (bx, by)] = [edge.0, edge.1].map(|(dx, dy)| {
+                        let at = project_block(
+                            GridPoint {
+                                x: f64::from(column.coord.x) + dx,
+                                y: f64::from(column.coord.y) + dy,
+                            },
+                            water.level,
+                            projection,
+                        );
+                        (at.screen_x, at.screen_y)
+                    });
+                    let rise = WALL_FOAM_HEIGHT * step;
+                    // Run along the bank by x on one face and by y on the other, a phase apart.
+                    let (s0, s1) = if offset.1 == 1 {
+                        (x, x + 1.0)
+                    } else {
+                        (y + 37.0, y + 38.0)
+                    };
+                    out.push(SpriteDraw::wall_foam(
+                        foam_key,
+                        [(ax, ay), (bx, by), (bx, by - rise), (ax, ay - rise)],
+                        [
+                            (s0, 0.0),
+                            (s1, 0.0),
+                            (s1, WALL_FOAM_HEIGHT as f32),
+                            (s0, WALL_FOAM_HEIGHT as f32),
+                        ],
+                    ));
+                }
                 if water.shore.iter().any(|&reach| reach < FOAM_REACH) {
                     // Laid after what the water mirrors, so the reflection ends under the foam.
                     out.push(

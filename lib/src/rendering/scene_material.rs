@@ -46,6 +46,10 @@ pub const WATER: f32 = 5.0;
 /// same vertices as [`WATER`], and the shader paints only the foam, with its own alpha.
 pub const FOAM: f32 = 6.0;
 
+/// `normal.x` of the foam that climbs the vertical face of the bank at the water's edge: `uv` holds
+/// where the vertex lies along the bank, in cells, and how high up the face, in blocks.
+pub const WALL_FOAM: f32 = 7.0;
+
 /// Where `normal.y` of a sprite vertex starts when it is a reflection: what the water mirrors is
 /// shaken sideways by the waves, and the fraction above this is how far, in the texture's own
 /// `u`.
@@ -273,6 +277,28 @@ vec4 water_paint(vec2 p, float shore) {
     return vec4(mix(colour, white, clamp(trail_foam, 0.0, 1.0) * body), clamp(shore_foam, 0.0, 1.0) * body);
 }
 
+// The foam of a wave lapping a vertical face: `s` runs along the face, in cells, and `h` is the
+// height above the waterline, in blocks. The crest swells and recedes, its edge is lumpy, bubbles
+// open holes in the body and droplets fly above it. Returns the foam's alpha.
+float wall_foam(float s, float h) {
+    float t = Time;
+    float lap = 0.5 + 0.5 * sin(t * 0.9 + s * 0.7);
+    float crest = 0.10 + 0.06 * sin(s * 6.0 + t * 1.3) + 0.035 * sin(s * 13.0 - t * 1.9)
+        + 0.07 * (vnoise(vec2(s * 2.5, t * 0.35)) - 0.5);
+    crest = max(crest * (0.55 + 0.45 * lap) + 0.10 * lap, 0.02);
+    vec3 bubbles = cells(vec2(s * 4.0, h * 8.0) + vec2(3.0, 1.0), t * 0.4);
+    float size = 0.10 + 0.18 * bubbles.z;
+    float hole = smoothstep(size, size + 0.06, bubbles.x + 0.08 * (vnoise(vec2(s * 9.0, h * 14.0)) - 0.5));
+    float body = 1.0 - smoothstep(crest - 0.06, crest + 0.015, h + 0.02 * sin(s * 21.0 + t * 2.0));
+    float dense = smoothstep(crest * 0.7, 0.0, h);
+    float foam = body * mix(hole, 1.0, dense);
+    // Droplets thrown above the crest, each one round.
+    vec3 spray = cells(vec2(s * 2.5, h * 5.0 - t * 0.3) + vec2(9.0, 4.0), t * 0.7);
+    float drop = (1.0 - smoothstep(0.14, 0.22, spray.x)) * step(0.75, spray.z)
+        * smoothstep(crest + 0.30, crest + 0.04, h) * step(crest, h);
+    return clamp(max(foam, drop), 0.0, 1.0);
+}
+
 // The colour of a face with normal `n` under the sun of the phase and the fires near it.
 vec3 light_by(vec3 colour, vec3 n, bool terrain, float gain) {
     float light = AMBIENT + Sun.w * max(dot(n, Sun.xyz), 0.0);
@@ -331,6 +357,14 @@ void main() {
         if (data.x > 4.5 && data.x < 5.5) {
             vec3 paint = water_paint(uv, data.y).rgb;
             gl_FragColor = vec4(light_by(paint, vec3(0.0, 0.0, 1.0), false, 1.0), 1.0);
+            return;
+        }
+        if (data.x > 6.5 && data.x < 7.5) {
+            float foam = wall_foam(uv.x, uv.y);
+            // The body of the wave is tinted by the water behind it, brightest at its crest.
+            float tint = 0.35 * (1.0 - smoothstep(0.0, 0.3, uv.y)) + 0.12 * vnoise(vec2(uv.x * 6.0, uv.y * 9.0 + Time * 0.3));
+            vec3 white = mix(vec3(0.97, 0.99, 1.0), vec3(0.62, 0.84, 0.92), tint);
+            gl_FragColor = vec4(light_by(white, vec3(0.0, 0.0, 1.0), false, 1.0), foam * 0.95);
             return;
         }
         if (data.x > 5.5 && data.x < 6.5) {
