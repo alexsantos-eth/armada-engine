@@ -129,6 +129,9 @@ uniform vec4 FireLights[8];
 // Seconds the water has been moving for.
 uniform float Time;
 uniform vec4 Wake[6];
+// Screen position of the world's origin on the water's plane (xy) and half a cell's width and height
+// on screen (zw): reads a point of the screen as a point of the water, in cells.
+uniform vec4 Plane;
 
 const float AMBIENT = 0.375;
 // How high the fires hang over the ground, in tiles: a face turned away from one stays dark and a
@@ -140,6 +143,10 @@ const float FIRE_SHAPING = 3.0;
 
 // How sharply the cells' borders are blended together: higher is closer to straight edges.
 const float SOFT = 6.0;
+// The wobble, in pixels, that `data.y` carries as a share of the artwork's width.
+const float WOBBLE_PX = 3.5;
+// How much more than the water itself the wake moves what it mirrors.
+const float WAKE_REFLECTION_GAIN = 3.0;
 
 // Random point of a lattice cell, in 0..1 on both axes. The lattice repeats every 64 cells so the
 // arguments stay small.
@@ -277,6 +284,33 @@ vec4 water_paint(vec2 p, float shore) {
     return vec4(mix(colour, white, clamp(trail_foam, 0.0, 1.0) * body), clamp(shore_foam, 0.0, 1.0) * body);
 }
 
+// How far the swimmer's wake pushes the water at world position `p` (cells): the same rings that
+// bend the water's net, so what it mirrors moves with it.
+vec2 wake_push(vec2 p) {
+    float t = Time;
+    vec2 pw = p + 0.11 * vec2(sin(p.y * 3.1 + t * 0.7), cos(p.x * 2.7 - t * 0.6));
+    vec2 push = vec2(0.0);
+    for (int i = 0; i < 5; i++) {
+        vec4 a = Wake[i];
+        vec4 b = Wake[i + 1];
+        if (a.z > 0.0) {
+            if (b.z <= 0.0) {
+                b = a;
+            }
+            vec2 along = b.xy - a.xy;
+            float h = clamp(dot(pw - a.xy, along) / max(dot(along, along), 0.0001), 0.0, 1.0);
+            vec2 away = pw - (a.xy + along * h);
+            float strength = mix(a.z, b.z, h);
+            float age = mix(a.w, b.w, h);
+            float r = length(away);
+            float reach = 0.35 + 1.1 * strength + 0.5 * age;
+            float fall = 1.0 - smoothstep(0.0, reach, r);
+            push += away / max(r, 0.01) * fall * fall * strength * 0.30 * sin(r * 11.0 - t * 5.0);
+        }
+    }
+    return push;
+}
+
 // The foam of a wave lapping a vertical face: `s` runs along the face, in cells, and `h` is the
 // height above the waterline, in blocks. The crest swells and recedes, its edge is lumpy, bubbles
 // open holes in the body. Returns the foam's alpha.
@@ -379,6 +413,13 @@ void main() {
             // shimmer, and its waves are long enough to bend the sprite, not to cut it in strips.
             float ripple = sin(at.y * 300.0 + Time * 1.6) + 0.5 * sin(at.y * 710.0 - Time * 2.1);
             at.x += ripple * (data.y - 10.0);
+            // Where the swimmer stirs the water the picture is shoved the way the water is: the
+            // push, in cells, is read on the water's plane under this pixel and turned into the
+            // screen's own sideways pixels, which `data.y` turns into the artwork's `u`.
+            vec2 span = (screen - Plane.xy) / Plane.zw;
+            vec2 cell = vec2(span.x - span.y, -span.x - span.y) * 0.5;
+            vec2 push = wake_push(cell);
+            at.x += (push.x - push.y) * Plane.z * (data.y - 10.0) / WOBBLE_PX * WAKE_REFLECTION_GAIN;
         }
         vec4 sprite = color * texture2D(Texture, at);
         // data.x says where the sprite's normals are: 0 in the normal atlas, UNLIT (1) nowhere (a
@@ -450,6 +491,7 @@ impl SceneMaterial {
                     UniformDesc::new("Relief", UniformType::Float1),
                     UniformDesc::new("Time", UniformType::Float1),
                     UniformDesc::new("Wake", UniformType::Float4).array(WAKE_POINTS),
+                    UniformDesc::new("Plane", UniformType::Float4),
                     UniformDesc::new("FireLights", UniformType::Float4).array(MAX_FIRE_LIGHTS),
                 ],
             },
@@ -489,6 +531,14 @@ impl SceneMaterial {
     pub fn set_wake(&self, points: &[[f32; 4]; WAKE_POINTS]) {
         let packed = points.map(|p| vec4(p[0], p[1], p[2], p[3]));
         self.material.set_uniform_array("Wake", &packed[..]);
+    }
+
+    /// Sets where the water's plane lies on screen: the world's origin there and half a cell's
+    /// width and height, which is how the shader reads a pixel of a reflection as a point of the
+    /// water.
+    pub fn set_water_plane(&self, origin: (f32, f32), half_cell: (f32, f32)) {
+        self.material
+            .set_uniform("Plane", vec4(origin.0, origin.1, half_cell.0, half_cell.1));
     }
 
     /// Draws everything that follows with this material.

@@ -23,7 +23,7 @@ fn generator_has_varied_heights_and_all_fundamental_materials() {
             }
         }
     }
-    assert!(elevations.len() >= 4, "heights must vary");
+    assert!(elevations.len() >= 3, "heights must vary");
     for material in [
         TerrainMaterial::Sand,
         TerrainMaterial::Water,
@@ -166,4 +166,21 @@ fn a_flat_chunk_is_level_and_walkable_on_dry_land() {
 fn a_flat_chunk_of_water_is_not_walkable() {
     let flat = flat_chunk(ChunkCoord { cx: 0, cy: 0 }, -1, TerrainMaterial::Water);
     assert!(flat.iter().all(|column| !column.walkable));
+}
+
+#[test]
+fn all_the_water_lies_at_one_level() {
+    let generator = TerrainGenerator::new(TerrainConfig::default()).unwrap();
+    let mut water = 0;
+    for cx in -3..=3 {
+        for cy in -3..=3 {
+            for column in generator.generate_chunk(ChunkCoord { cx, cy }) {
+                if column.surface == TerrainMaterial::Water {
+                    water += 1;
+                    assert_eq!(column.elevation, WATER_LEVEL);
+                }
+            }
+        }
+    }
+    assert!(water > 0, "the sampled world has water");
 }

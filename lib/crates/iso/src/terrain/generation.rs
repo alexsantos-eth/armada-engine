@@ -4,6 +4,10 @@ use super::columns::{TerrainColumn, TerrainMaterial};
 use super::noise::value_noise;
 use crate::grid::{ChunkCoord, WorldCoord, chunk_rect};
 
+/// The elevation of every column of water: the world has a single level of it, however deep the
+/// noise would dig.
+pub const WATER_LEVEL: i32 = -1;
+
 /// The seed of the world the game boots with: the domain default and the client's configuration pin it.
 pub const WORLD_SEED: u64 = 937516841;
 
@@ -83,10 +87,15 @@ impl TerrainGenerator {
         );
         let value = (0.76 * broad + 0.24 * detail).clamp(0.0, 1.0);
         let span = f64::from(self.config.max_elevation - self.config.min_elevation + 1);
-        (f64::from(self.config.min_elevation) + (value * span).floor()).clamp(
+        let elevation = (f64::from(self.config.min_elevation) + (value * span).floor()).clamp(
             f64::from(self.config.min_elevation),
             f64::from(self.config.max_elevation),
-        ) as i32
+        ) as i32;
+        if elevation < 0 {
+            WATER_LEVEL
+        } else {
+            elevation
+        }
     }
 
     pub fn column_at(&self, coord: WorldCoord) -> TerrainColumn {
