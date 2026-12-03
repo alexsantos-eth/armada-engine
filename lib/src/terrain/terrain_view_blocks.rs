@@ -1,8 +1,8 @@
 //! Terrain drawn with the atlas block sprites.
 
 use iso::assets::{
-    InkBox, STAIRS_BLOCK_SOURCES, SpriteFrame, SpriteLayout, ink_layout, path_sprite_source,
-    terrain_reflection_source, terrain_sprite_source,
+    InkBox, STAIRS_BLOCK_SOURCES, SpriteFrame, ink_layout, path_sprite_source,
+    terrain_sprite_source,
 };
 use iso::grid::WorldCoord;
 use iso::projection::{GridPoint, ProjectionConfig, ScreenPoint, project_block};
@@ -11,9 +11,7 @@ use iso::terrain::{TerrainColumn, TerrainMaterial, connection_mask, stairs_direc
 use crate::assets::sprites::{ATLAS_TEXTURE, SpriteAtlas, SpriteDraw, ground_key};
 use crate::terrain::terrain_view::{MATERIAL_SLOTS, MATERIALS, slot};
 use crate::terrain::terrain_view_appearance::TerrainLook;
-use crate::water::reflection_view::{
-    REFLECTION_LAYER, Reflected, ReflectionSprite, WaterCell, collect_reflection,
-};
+use crate::water::reflection_view::{REFLECTION_LAYER, WaterCell};
 use iso::scene_order::DrawKey;
 use iso::water::cell_top;
 
@@ -30,18 +28,15 @@ const WALL_FOAM_HEIGHT: f64 = 0.55;
 /// The atlas frame for each terrain material and where its artwork sits, resolved once at startup.
 pub struct TerrainFrames {
     frames: [Option<(SpriteFrame, InkBox)>; MATERIAL_SLOTS],
-    reflections: [Option<(SpriteFrame, InkBox)>; MATERIAL_SLOTS],
     path_frames: [Option<(SpriteFrame, InkBox)>; 16],
     stairs_frames: [Option<(SpriteFrame, InkBox)>; STAIRS_BLOCK_SOURCES.len()],
 }
 
 impl TerrainFrames {
     /// Resolves every material against the atlas.
-    pub fn new(atlas: &SpriteAtlas) -> (Self, Vec<TerrainMaterial>, Vec<TerrainMaterial>, Vec<u8>) {
+    pub fn new(atlas: &SpriteAtlas) -> (Self, Vec<TerrainMaterial>, Vec<u8>) {
         let mut frames = [None; MATERIAL_SLOTS];
-        let mut reflections = [None; MATERIAL_SLOTS];
         let mut missing = Vec::new();
-        let mut missing_reflections = Vec::new();
         for material in MATERIALS {
             match atlas
                 .asset(terrain_sprite_source(material))
@@ -50,16 +45,6 @@ impl TerrainFrames {
                 Some((frame, ink)) => frames[slot(material)] = Some((frame, ink)),
                 None => missing.push(material),
             }
-            if let Some(source) = terrain_reflection_source(material) {
-                match atlas
-                    .asset(source)
-                    .and_then(|asset| Some((asset.frame, asset.ink?)))
-                {
-                    Some((frame, ink)) => reflections[slot(material)] = Some((frame, ink)),
-                    None => missing_reflections.push(material),
-                }
-            }
-            // The water has no reflection of its own: nothing to look up, nothing to warn about.
         }
         let mut path_frames = [None; 16];
         let mut missing_paths = Vec::new();
@@ -82,12 +67,10 @@ impl TerrainFrames {
         (
             Self {
                 frames,
-                reflections,
                 path_frames,
                 stairs_frames,
             },
             missing,
-            missing_reflections,
             missing_paths,
         )
     }
@@ -109,11 +92,6 @@ impl TerrainFrames {
         self.stairs_frames[index]
     }
 
-    /// The reflection sprite the water draws of `material`, hung from the waterline under it.
-    pub fn reflection(&self, material: TerrainMaterial) -> Option<(SpriteFrame, InkBox)> {
-        self.reflections[slot(material)]
-    }
-
     /// How far the artwork of any of these materials reaches above and below the ground it stands
     /// on, in screen pixels.
     fn reach(&self, tile_width: f64) -> (f64, f64) {
@@ -127,16 +105,6 @@ impl TerrainFrames {
                 )
             })
     }
-}
-
-/// One queued terrain reflection, flushed after every column has been laid.
-struct ReflectionJob {
-    /// Depth of the casting block on the view axis: larger `coord.x + coord.y` is further back.
-    depth: i32,
-    frame: SpriteFrame,
-    layout: SpriteLayout,
-    feet: ScreenPoint,
-    level: f64,
 }
 
 /// How the world answers about the cells around a column: their streaming height, the water, if
@@ -182,7 +150,6 @@ pub fn collect_terrain_sprites<H, W, S>(
     let half_tile = projection.tile_width / 2.0;
     let (above, below) = frames.reach(projection.tile_width);
     let below = below + f64::from(MAX_EXPOSED_BLOCKS) * step;
-    let mut reflection_jobs = Vec::new();
 
     for &column in columns {
         let centre = GridPoint {
@@ -198,27 +165,6 @@ pub fn collect_terrain_sprites<H, W, S>(
             continue;
         }
 
-        let water_level = [
-            (column.coord.x, column.coord.y.saturating_sub(1)),
-            (column.coord.x.saturating_sub(1), column.coord.y),
-            (
-                column.coord.x.saturating_sub(1),
-                column.coord.y.saturating_sub(1),
-            ),
-            (column.coord.x, column.coord.y.saturating_add(1)),
-            (column.coord.x.saturating_add(1), column.coord.y),
-            (
-                column.coord.x.saturating_add(1),
-                column.coord.y.saturating_add(1),
-            ),
-            (
-                column.coord.x.saturating_sub(1),
-                column.coord.y.saturating_add(1),
-            ),
-        ]
-        .into_iter()
-        .find_map(|(x, y)| water_at(x, y).map(|cell| cell.level))
-        .filter(|_| column.surface != TerrainMaterial::Water);
         let flank_y = height_at(WorldCoord {
             x: column.coord.x,
             y: column.coord.y.saturating_sub(1),
@@ -231,10 +177,7 @@ pub fn collect_terrain_sprites<H, W, S>(
             x: column.coord.x.saturating_sub(1),
             y: column.coord.y.saturating_sub(1),
         });
-        let water_line = water_level.map(|level| project_block(centre, level, projection).screen_y);
         let floor = exposed_floor(column.elevation, [flank_y, flank_x, across]);
-        let flank = [flank_y, flank_x];
-        let mut above_water = 0i32;
 
         // What the water in front covers of this column's side: the sprite of a block that far down
         // would be drawn over the water instead of under it.
@@ -387,48 +330,7 @@ pub fn collect_terrain_sprites<H, W, S>(
                     );
                 }
             }
-            if let (Some(level), Some(water_line)) = (water_level, water_line) {
-                let block_level = f64::from(block.elevation);
-                let walled_in = flank
-                    .iter()
-                    .all(|flank| flank.is_some_and(|height| height >= block.elevation));
-                if block_level > level
-                    && !walled_in
-                    && let Some((reflection_frame, reflection_ink)) =
-                        frames.reflection(block.material)
-                {
-                    let feet = ScreenPoint {
-                        x: top.screen_x,
-                        y: water_line + f64::from(above_water) * step,
-                    };
-                    reflection_jobs.push(ReflectionJob {
-                        depth: column.coord.x + column.coord.y,
-                        frame: reflection_frame,
-                        layout: ink_layout(feet, reflection_ink, projection.tile_width),
-                        feet,
-                        level: block_level,
-                    });
-                    above_water += 1;
-                }
-            }
         }
-    }
-    reflection_jobs.sort_by_key(|job| std::cmp::Reverse(job.depth));
-    for job in reflection_jobs {
-        collect_reflection(
-            ReflectionSprite {
-                texture: ATLAS_TEXTURE,
-                frame: job.frame,
-                layout: job.layout,
-                feet: job.feet,
-                elevation: job.level,
-                lift: 0.0,
-            },
-            Reflected::AsDrawn,
-            projection,
-            &water_at,
-            out,
-        );
     }
 }
 

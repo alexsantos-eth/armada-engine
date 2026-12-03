@@ -58,20 +58,6 @@ pub fn path_sprite_source(mask: u8) -> &'static str {
     PATH_BLOCK_SOURCES[usize::from(mask & 0b1111)]
 }
 
-/// Source path of the reflection asset drawn exactly as the water shows `material`, or `None` for
-/// the water itself.
-pub fn terrain_reflection_source(material: TerrainMaterial) -> Option<&'static str> {
-    match material {
-        TerrainMaterial::Water => None,
-        TerrainMaterial::Sand => Some("/assets/sand/block_reflection.png"),
-        TerrainMaterial::Ground => Some("/assets/ground/block_reflection.png"),
-        TerrainMaterial::Grass => Some("/assets/grass/block_reflection.png"),
-        TerrainMaterial::Path | TerrainMaterial::Stairs => {
-            Some("/assets/path/block_reflection.png")
-        }
-    }
-}
-
 #[cfg(test)]
 #[path = "terrain_sprites.test.rs"]
 mod tests;

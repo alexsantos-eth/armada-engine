@@ -398,15 +398,9 @@ impl Game {
                 tile_metrics.elevation_step,
             )
         });
-        let (terrain_frames, missing_terrain, missing_reflections, missing_paths) =
-            TerrainFrames::new(&atlas);
+        let (terrain_frames, missing_terrain, missing_paths) = TerrainFrames::new(&atlas);
         for material in &missing_terrain {
             eprintln!("warning: the atlas has no block for {material:?}; it will not be drawn");
-        }
-        for material in &missing_reflections {
-            eprintln!(
-                "warning: the atlas has no reflection sprite for {material:?}; it will not be reflected"
-            );
         }
         for mask in &missing_paths {
             if *mask == 0 {
