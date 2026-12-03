@@ -11,7 +11,10 @@ use iso::terrain::{TerrainColumn, TerrainMaterial, connection_mask, stairs_direc
 use crate::assets::sprites::{ATLAS_TEXTURE, SpriteAtlas, SpriteDraw, ground_key};
 use crate::terrain::terrain_view::{MATERIAL_SLOTS, MATERIALS, slot};
 use crate::terrain::terrain_view_appearance::TerrainLook;
-use crate::water::reflection_view::{Reflected, ReflectionSprite, WaterCell, collect_reflection};
+use crate::water::reflection_view::{
+    REFLECTION_LAYER, Reflected, ReflectionSprite, WaterCell, collect_reflection,
+};
+use iso::scene_order::DrawKey;
 use iso::water::cell_top;
 
 /// Terrain draws below everything that stands on it.
@@ -19,6 +22,8 @@ pub const TERRAIN_LAYER: i32 = 0;
 
 /// How far below its surface a column is ever stacked.
 const MAX_EXPOSED_BLOCKS: i32 = 10;
+/// How near the shore a corner of water lies, in cells, for its cell to carry foam.
+const FOAM_REACH: f32 = 1.0;
 
 /// The atlas frame for each terrain material and where its artwork sits, resolved once at startup.
 pub struct TerrainFrames {
@@ -229,7 +234,20 @@ pub fn collect_terrain_sprites<H, W, S>(
         let flank = [flank_y, flank_x];
         let mut above_water = 0i32;
 
+        // What the water in front covers of this column's side: the sprite of a block that far down
+        // would be drawn over the water instead of under it.
+        let covered = [
+            (column.coord.x, column.coord.y.saturating_sub(1)),
+            (column.coord.x.saturating_sub(1), column.coord.y),
+        ]
+        .into_iter()
+        .filter_map(|(x, y)| water_at(x, y))
+        .map(|water| water.elevation)
+        .fold(f64::NEG_INFINITY, f64::max);
         for block in column.blocks_from(floor) {
+            if column.surface != TerrainMaterial::Water && f64::from(block.elevation) <= covered {
+                continue;
+            }
             let Some((frame, ink)) = frames.frame(block.material) else {
                 continue;
             };
@@ -294,6 +312,27 @@ pub fn collect_terrain_sprites<H, W, S>(
                     )
                     .on_surface(f64::from(column.elevation)),
                 );
+                if water.shore.iter().any(|&reach| reach < FOAM_REACH) {
+                    // Laid after what the water mirrors, so the reflection ends under the foam.
+                    out.push(
+                        SpriteDraw::foam(
+                            DrawKey {
+                                layer: REFLECTION_LAYER + 1,
+                                ..ground_key(
+                                    centre.x,
+                                    centre.y,
+                                    water.elevation,
+                                    REFLECTION_LAYER,
+                                    projection.tile_height,
+                                )
+                            },
+                            cell_top((column.coord.x, column.coord.y), water.level, projection),
+                            [(x, y), (x + 1.0, y), (x + 1.0, y + 1.0), (x, y + 1.0)],
+                            water.shore,
+                        )
+                        .on_surface(f64::from(column.elevation)),
+                    );
+                }
             }
             if let (Some(level), Some(water_line)) = (water_level, water_line) {
                 let block_level = f64::from(block.elevation);

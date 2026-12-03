@@ -36,7 +36,9 @@ use crate::player::player_shadow::player_shadow;
 use crate::player::player_view::{PlayerMoment, jump_poses};
 use crate::player::shadow_clip;
 use crate::terrain::terrain_view_blocks::{Surroundings, TERRAIN_LAYER, collect_terrain_sprites};
-use crate::water::reflection_view::{Reflected, ReflectionSprite, collect_reflection};
+use crate::water::reflection_view::{
+    Reflected, ReflectionSprite, collect_reflection, reflection_may_show,
+};
 
 /// Tile heights above a market's ground point at which its icon floats.
 const MARK_HEIGHT: f64 = 1.05;
@@ -136,6 +138,52 @@ pub(crate) fn keep_swimmer_over_water(draws: &mut [SpriteDraw], key: DrawKey, le
             };
         }
     }
+}
+
+/// Queues what the water shows of `entity`, drawn from `art` (atlas texture, frame and place),
+/// standing at `stand` (its feet on screen and its elevation).
+fn reflect_entity(
+    atlas: &SpriteAtlas,
+    draws: &mut Vec<SpriteDraw>,
+    entity: &iso::entities::Entity,
+    art: (usize, SpriteFrame, SpriteLayout),
+    stand: (ScreenPoint, f64),
+    (projection, water): (ProjectionConfig, &WaterField),
+) {
+    if water.is_empty() {
+        return;
+    }
+    let (texture, frame, layout) = art;
+    let (anchor, elevation) = stand;
+    let cells = entity.length().max(1);
+    let step_x = projection.tile_width / 2.0;
+    let along_y = entity.length_axis() == Some(EntityLengthAxis::Y);
+    let step_x = if along_y { -step_x } else { step_x };
+    let mirrored = entity
+        .reflection_source()
+        .and_then(|source| {
+            let (drawn, laid) = atlas.standing(source, anchor, projection.tile_width)?;
+            let texture = atlas.asset(source).map_or(0, |asset| asset.texture);
+            Some((texture, drawn, laid, Reflected::AsDrawn))
+        })
+        .unwrap_or_else(|| {
+            let turn_at = (cells > 1).then(|| anchor.x + step_x * f64::from(cells - 1) / 2.0);
+            (texture, frame, layout, Reflected::Standing { turn_at })
+        });
+    collect_reflection(
+        ReflectionSprite {
+            texture: mirrored.0,
+            frame: mirrored.1,
+            layout: mirrored.2,
+            feet: anchor,
+            elevation,
+            lift: 0.0,
+        },
+        mirrored.3,
+        projection,
+        |x, y| water.at(x, y),
+        draws,
+    );
 }
 
 /// Where the water line cuts a swimmer's drawing, as a fraction of its height from the top.
@@ -731,6 +779,33 @@ impl Game {
                     continue;
                 };
                 if !SpriteAtlas::on_screen(layout) {
+                    // Its picture is off screen, but what the water shows of it may not be: it
+                    // hangs below the waterline, which can be far below a tall bank.
+                    let box_height = projection
+                        .elevation_step
+                        .unwrap_or(projection.tile_height / 2.0);
+                    if !reflection_may_show(
+                        layout,
+                        ground.screen_y,
+                        box_height,
+                        (screen_width(), screen_height()),
+                    ) {
+                        continue;
+                    }
+                    reflect_entity(
+                        &self.atlas,
+                        &mut self.draws,
+                        entity,
+                        (entity_texture, frame, layout),
+                        (
+                            ScreenPoint {
+                                x: ground.screen_x,
+                                y: ground.screen_y,
+                            },
+                            elevation,
+                        ),
+                        (projection, water),
+                    );
                     continue;
                 }
                 if self.economy.is_merchant(entity.type_()) {
@@ -876,40 +951,14 @@ impl Game {
                     };
                     self.draws.push(draw.see_through(opacity));
                 }
-                let mirrored = entity
-                    .reflection_source()
-                    .and_then(|source| {
-                        let (drawn, laid) =
-                            self.atlas.standing(source, anchor, projection.tile_width)?;
-                        let texture = self.atlas.asset(source).map_or(0, |asset| asset.texture);
-                        Some((texture, drawn, laid, Reflected::AsDrawn))
-                    })
-                    .unwrap_or_else(|| {
-                        let turn_at =
-                            (cells > 1).then(|| anchor.x + step.0 * f64::from(cells - 1) / 2.0);
-                        (
-                            entity_texture,
-                            frame,
-                            layout,
-                            Reflected::Standing { turn_at },
-                        )
-                    });
-                if !water.is_empty() {
-                    collect_reflection(
-                        ReflectionSprite {
-                            texture: mirrored.0,
-                            frame: mirrored.1,
-                            layout: mirrored.2,
-                            feet: anchor,
-                            elevation,
-                            lift: 0.0,
-                        },
-                        mirrored.3,
-                        projection,
-                        |x, y| water.at(x, y),
-                        &mut self.draws,
-                    );
-                }
+                reflect_entity(
+                    &self.atlas,
+                    &mut self.draws,
+                    entity,
+                    (entity_texture, frame, layout),
+                    (anchor, elevation),
+                    (projection, water),
+                );
             }
         }
         chunks_drawn
