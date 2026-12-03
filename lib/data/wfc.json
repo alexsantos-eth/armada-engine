@@ -15,6 +15,8 @@
     "house_annex": 5.0,
     "house_twowood": 6.0,
     "house_garden": 2.0,
+    "house_garden_stone": 1.0,
+    "house_garden_wood": 1.0,
     "smithy": 2.5,
     "market_stall": 3.0,
     "healer_hut": 1.5,

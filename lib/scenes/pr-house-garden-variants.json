@@ -1,0 +1,65 @@
+{
+  "world": "blank",
+  "window": [
+    1280,
+    800
+  ],
+  "zoom": 0.8,
+  "phase": "day",
+  "centre": [
+    15,
+    15
+  ],
+  "player": [
+    15,
+    15
+  ],
+  "edits": [
+    {
+      "place": {
+        "at": [
+          11,
+          14
+        ],
+        "blueprint": "house_garden"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          14,
+          14
+        ],
+        "blueprint": "house_garden_stone"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          17,
+          14
+        ],
+        "blueprint": "house_garden_wood"
+      }
+    }
+  ],
+  "steps": [
+    "settle",
+    {
+      "teleport": [
+        14,
+        12
+      ]
+    },
+    {
+      "wait": {
+        "frames": 12
+      }
+    },
+    {
+      "shot": "house-garden-variants.png"
+    }
+  ],
+  "out": "shots",
+  "maxFrames": 1500
+}

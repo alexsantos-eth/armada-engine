@@ -160,7 +160,9 @@
         "house_stone": 6.0,
         "house_annex": 6.0,
         "house_twowood": 8.0,
-        "house_garden": 3.0
+        "house_garden": 3.0,
+        "house_garden_stone": 3.0,
+        "house_garden_wood": 3.0
       },
       "greens": 1.6
     },
@@ -192,7 +194,9 @@
         "house_stone": 1.0,
         "house_annex": 1.0,
         "house_twowood": 1.0,
-        "house_garden": 1.0
+        "house_garden": 1.0,
+        "house_garden_stone": 1.0,
+        "house_garden_wood": 1.0
       },
       "greens": 1.4
     },

@@ -304,6 +304,67 @@ def house_garden():
     return out
 
 
+def garden_beds(rows, x0=96, x1=164, y0=40, y1=150):
+    """Rows of one flower each between the path and the shaded side: `rows` is a list of the
+    (piece, variant) every row repeats, laid along y from y0 to y1 and spread along x."""
+    out = []
+    for r, (name, variant) in enumerate(rows):
+        x = x0 + (x1 - x0) * r / max(len(rows) - 1, 1)
+        for k in range(5):
+            out += put(name, x, y0 + (y1 - y0) * k / 4 + (8 if r % 2 else 0), 0, variant)
+    return out
+
+
+def house_garden_stone():
+    """house_garden_stone: a masonry cottage under a turf gable with a stone chimney, a rail fence
+    along the front with a gate, and rows of flowers in beds behind a berry hedge on the shaded
+    side."""
+    top = 2 * M
+    cottage = walls(4, 4, 0, 2, "grey", name="stone_block")
+    cottage += gable(4, 4, top - 4, "turf", fill="timber")
+    cottage += stack("stone_small", -30, -34, top + 16, 4, "dark", 14)
+    cottage += face_x("door", side(4), 8, 0) + face_y("window", -20, side(4), 26, "dark")
+    cottage += face_x("window", side(4), -34, 30, "dark")
+    cottage += put("moss_patch", 40, side(4) + 2, 30) + put("moss_patch", -46, 20, 26)
+    out = moved(cottage, 8, 8, 0)
+    out += fence_row(176, -46, 176, 4) + fence_row(176, 60, 176, 176)   # the front, a gate at y 4..60
+    out += hedge_row(-50, 166, 150, 166)                                  # the shaded side
+    for x, y in ((78, 30), (104, 32), (130, 30), (156, 30)):               # the path to the gate
+        out += put("flat_stone_small", x, y, 0, "sand")
+    out += garden_beds([("flower_big", "red"), ("wildflower", "white"), ("flower_big", "yellow"),
+                        ("wildflower", "red"), ("flower_big", "pink")], 96, 160, 70, 156)
+    out += put("bucket", 40, 150, 0) + put("barrel", 70, 150, 0) + put("leaf_tuft", 70, 150, 14, "green")
+    out += put("sunflower", 150, 56, 0) + put("sunflower", 120, 60, 0)
+    return out + put("firewood", 86, -44, 0, turn=True) + put("crate", 60, -48, 0)
+
+
+def house_garden_wood():
+    """house_garden_wood: a two-tone timber house under a dark shingle gable, a shield over its
+    door, a berry hedge round the front and the shaded side with a gate, sunflowers and bushes
+    with fruit in the yard and a woodpile at the back."""
+    top = 2 * M
+    cottage = walls(4, 4, 0, 1, "plank") + walls(4, 4, M, 1, "timber")
+    for x, y in ((55, 55), (55, -55), (-55, 55), (-55, -55)):
+        cottage += stack("trunk_thin", x, y, 0, 2, "timber", M)
+    cottage += gable(4, 4, top - 4, "dark", fill="plank", ridge="plank")
+    cottage += face_x("door", side(4), 8, 0) + face_x("shield", side(4), 8, 40, "white")
+    cottage += face_y("window", -20, side(4), 30, "lit") + face_x("window", side(4), -40, 30, "lit")
+    cottage += put("dragon", 62, 0, gable_top(4, top - 4) - 4, "plank")
+    out = moved(cottage, 8, 8, 0)
+    out += hedge_row(176, -46, 176, 176, skip=[(176, 8)])                 # the front, a gate at y 8
+    out += hedge_row(-50, 166, 150, 166, skip=[(30, 166)])                # the shaded side
+    for x, y in ((78, 8), (104, 4), (130, 8), (156, 4)):
+        out += put("flat_stone_small", x, y, 0, "sand")
+    for x, y in ((100, 70), (130, 56), (160, 90), (100, 150), (150, 150), (60, 150), (150, 40)):
+        out += put("sunflower", x, y, 0)
+    for k, (x, y) in enumerate(((120, 130), (84, 90), (150, 120), (70, 130), (130, 90))):
+        out += put("leaf_block", x, y, 0, "green" if k % 2 else "dark") + put("fruit", x + 8, y + 6, 20)
+    for k, (x, y) in enumerate(((60, 80), (96, 120), (160, 64), (40, 110), (110, 56), (150, 100))):
+        out += put("flower_big", x, y, 0, ("red", "white", "yellow", "pink")[k % 4])
+    out += put("firewood", 86, -44, 0, turn=True) + put("firewood", 86, -44, 12, turn=True)
+    return out + put("barrel", 40, 150, 0) + put("crate", 60, -48, 0)
+
+
 # ------------------------------------------------------------------------------ buildings
 
 def healer_hut():
@@ -821,6 +882,8 @@ MODELS = {
     "house_annex": (house_annex, (1, 1, 2), "house/block_house_annex.png"),
     "house_twowood": (house_twowood, (1, 1, 2), "house/block_house_twowood.png"),
     "house_garden": (house_garden, (2, 2, 2), "house/block_house_garden.png"),
+    "house_garden_stone": (house_garden_stone, (2, 2, 2), "house/block_house_garden_stone.png"),
+    "house_garden_wood": (house_garden_wood, (2, 2, 2), "house/block_house_garden_wood.png"),
     "healer_hut": (healer_hut, (1, 1, 2), "building/block_healer_hut.png"),
     "smithy": (smithy, (1, 1, 2), "building/block_smithy.png"),
     "market_stall": (market_stall, (1, 1, 1), "building/block_market_stall.png"),

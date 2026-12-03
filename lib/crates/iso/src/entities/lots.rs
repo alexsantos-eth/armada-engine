@@ -4,7 +4,7 @@ use crate::entities::blueprint::EntityCatalog;
 use crate::entities::entity::{Entity, get_shape_footprint};
 use crate::entities::placement::{PlacementContext, find_placement};
 use crate::grid::{CellMap, SpatialIndex, WorldRect};
-use crate::settlements::WorldSettlements;
+use crate::settlements::{Lot, WorldSettlements};
 use crate::terrain::{TerrainColumn, derive_seed, noise::lattice_at};
 
 /// Label for the stream that picks the building every lot raises.
@@ -40,6 +40,24 @@ fn area_of(columns: &[TerrainColumn]) -> Option<WorldRect> {
     ))
 }
 
+/// Whether `lot` is the one of its block nearest the camera, the lowest `x + y` anchor: the only
+/// plot a building with a garden may take, so nothing of its own block stands in front of it.
+fn is_front_lot(lot: &Lot, settlements: &WorldSettlements) -> bool {
+    let reach = 3 * settlements.catalog().layout.block + 2;
+    let area = WorldRect {
+        min_x: lot.block.x,
+        min_y: lot.block.y,
+        max_x: lot.block.x + reach,
+        max_y: lot.block.y + reach,
+    };
+    let rank = |other: &Lot| (other.anchor.x + other.anchor.y, other.anchor.x);
+    settlements
+        .lots_in(area)
+        .iter()
+        .filter(|other| other.block == lot.block && other.zone == lot.zone)
+        .all(|other| rank(other) >= rank(lot))
+}
+
 /// Raises one building on every lot whose anchor lies in `columns`, picked by its zone's lot
 /// weights; a pick that does not fit gives way to the next one until none is left.
 pub fn raise_lots(
@@ -73,6 +91,7 @@ pub fn raise_lots(
         } else {
             lot.anchor
         };
+        let front = is_front_lot(&lot, content.settlements);
         let mut attempt = 0;
         while !candidates.is_empty() {
             let total: f64 = candidates.iter().map(|(_, weight)| weight).sum();
@@ -92,6 +111,9 @@ pub fn raise_lots(
             let (index, _) = candidates.remove(pick);
             attempt += 1;
             let blueprint = &catalog.entities[index];
+            if blueprint.shape.width > 1 && !front {
+                continue;
+            }
             let mut context = PlacementContext::new(&columns_map, placed);
             let Some(placement) = find_placement(lot.anchor, blueprint, &mut context, 0) else {
                 continue;
