@@ -42,6 +42,10 @@ pub fn voxel_face(side: usize, strength: f32) -> f32 {
 /// holds the vertex's world position in cells, and `normal.y`, its distance from the shore in cells.
 pub const WATER: f32 = 5.0;
 
+/// `normal.x` of the foam the shore lays over a cell of water, after what the water mirrors: the
+/// same vertices as [`WATER`], and the shader paints only the foam, with its own alpha.
+pub const FOAM: f32 = 6.0;
+
 /// Where `normal.y` of a sprite vertex starts when it is a reflection: what the water mirrors is
 /// shaken sideways by the waves, and the fraction above this is how far, in the texture's own
 /// `u`.
@@ -195,7 +199,7 @@ vec3 cells(vec2 p, float phase) {
 // The colour of the water at world position `p` (cells), `shore` cells from the shore: a gradient
 // from turquoise in the shallows to deep blue, the light of a drifting cellular net on it, and the
 // foam that lies along the shore and round whatever stands in the water.
-vec3 water_colour(vec2 p, float shore) {
+vec4 water_paint(vec2 p, float shore) {
     float t = Time;
     float deep = smoothstep(0.0, 5.0, shore);
     vec3 colour = mix(vec3(0.30, 0.82, 0.82), vec3(0.12, 0.62, 0.88), smoothstep(0.0, 0.45, deep));
@@ -260,11 +264,13 @@ vec3 water_colour(vec2 p, float shore) {
     float dense = smoothstep(0.55, 1.0, band);
     float foam = smoothstep(0.0, 0.25, band) * mix(hole, 1.0, dense);
     float lace = (1.0 - smoothstep(0.03 + 0.04 * fine.z, 0.07 + 0.06 * fine.z, fine.x + 0.05 * (vnoise(q * 11.0) - 0.5))) * smoothstep(-0.45, -0.05, band) * step(band, 0.0);
-    foam = max(foam, lace * 0.9);
+    float shore_foam = max(foam, lace * 0.9);
     float trail = smoothstep(0.0, 0.07, stir) * mix(smoothstep(0.35, 0.6, vnoise(pw * 7.0 + t * 0.04)), 1.0, 0.45);
-    foam = max(foam, trail * min(lace_fade * 2.5, 0.85));
+    float trail_foam = trail * min(lace_fade * 2.5, 0.85);
     vec3 white = vec3(0.97, 0.99, 1.0);
-    return mix(colour, white, clamp(foam, 0.0, 1.0) * mix(0.62, 0.97, dense));
+    float body = mix(0.62, 0.97, dense);
+    // The shore's foam is returned apart, to be laid over what the water mirrors.
+    return vec4(mix(colour, white, clamp(trail_foam, 0.0, 1.0) * body), clamp(shore_foam, 0.0, 1.0) * body);
 }
 
 // The colour of a face with normal `n` under the sun of the phase and the fires near it.
@@ -323,8 +329,13 @@ void main() {
             discard;
         }
         if (data.x > 4.5 && data.x < 5.5) {
-            vec3 paint = water_colour(uv, data.y);
+            vec3 paint = water_paint(uv, data.y).rgb;
             gl_FragColor = vec4(light_by(paint, vec3(0.0, 0.0, 1.0), false, 1.0), 1.0);
+            return;
+        }
+        if (data.x > 5.5 && data.x < 6.5) {
+            float foam = water_paint(uv, data.y).a;
+            gl_FragColor = vec4(light_by(vec3(0.97, 0.99, 1.0), vec3(0.0, 0.0, 1.0), false, 1.0), foam);
             return;
         }
         vec2 at = uv;

@@ -630,6 +630,36 @@ impl SpriteAtlas {
         world: &[(f32, f32); 4],
         shore: &[f32; 4],
     ) {
+        self.draw_water_as(
+            crate::rendering::scene_material::WATER,
+            corners,
+            world,
+            shore,
+        );
+    }
+
+    /// Draws the foam of the shore over a cell of water: what `draw_water` paints, but only the foam.
+    pub fn draw_foam(
+        &mut self,
+        corners: &[(f64, f64); 4],
+        world: &[(f32, f32); 4],
+        shore: &[f32; 4],
+    ) {
+        self.draw_water_as(
+            crate::rendering::scene_material::FOAM,
+            corners,
+            world,
+            shore,
+        );
+    }
+
+    fn draw_water_as(
+        &mut self,
+        kind: f32,
+        corners: &[(f64, f64); 4],
+        world: &[(f32, f32); 4],
+        shore: &[f32; 4],
+    ) {
         let texture = self.textures[ATLAS_TEXTURE].clone();
         // The depth pass reads the atlas's alpha at `uv`, so it is pointed at a solid pixel.
         let solid = self.white.filter(|_| self.stamp.is_some());
@@ -642,7 +672,7 @@ impl SpriteAtlas {
                 (0.0, 0.0),
                 crate::rendering::scene_material::SPRITE,
             );
-            point.normal.x = crate::rendering::scene_material::WATER;
+            point.normal.x = kind;
             point.normal.y = shore[corner];
             mesh.vertices.push(point);
         }
@@ -961,6 +991,13 @@ pub enum DrawKind {
         /// How far each corner lies from the shore, in cells.
         shore: [f32; 4],
     },
+    /// The foam of the shore over one cell of water, laid after the reflections: the same quad as
+    /// `Water`.
+    Foam {
+        corners: [(f64, f64); 4],
+        world: [(f32, f32); 4],
+        shore: [f32; 4],
+    },
     /// One voxel of a puff of the player's dust: three flat-coloured faces of a small block.
     Voxel {
         /// Where the voxel's faces are on screen, from [`iso::player::voxel_faces`] offset to the
@@ -1173,6 +1210,24 @@ impl SpriteDraw {
             key,
             focus: Focus::Standing,
             kind: DrawKind::Water {
+                corners,
+                world,
+                shore,
+            },
+        }
+    }
+
+    /// The foam along the shore of a cell of water, painted over its reflections.
+    pub fn foam(
+        key: DrawKey,
+        corners: [(f64, f64); 4],
+        world: [(f32, f32); 4],
+        shore: [f32; 4],
+    ) -> Self {
+        Self {
+            key,
+            focus: Focus::Standing,
+            kind: DrawKind::Foam {
                 corners,
                 world,
                 shore,
@@ -1471,6 +1526,15 @@ fn draw_queue(atlas: &mut SpriteAtlas, draws: &mut [SpriteDraw], dithered: bool)
             } => {
                 if dithered {
                     atlas.draw_water(corners, world, shore);
+                }
+            }
+            DrawKind::Foam {
+                corners,
+                world,
+                shore,
+            } => {
+                if dithered {
+                    atlas.draw_foam(corners, world, shore);
                 }
             }
             DrawKind::Voxel {
