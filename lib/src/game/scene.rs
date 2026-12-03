@@ -131,10 +131,7 @@ pub(crate) fn keep_swimmer_over_water(draws: &mut [SpriteDraw], key: DrawKey, le
         };
         let after = draw.key.depth > key.depth
             || (draw.key.depth == key.depth && draw.key.layer >= key.layer);
-        if matches!(draw.kind, DrawKind::Water { .. } | DrawKind::Foam { .. })
-            && top <= level + 1e-6
-            && after
-        {
+        if matches!(draw.kind, DrawKind::Water { .. }) && top <= level + 1e-6 && after {
             draw.key = DrawKey {
                 depth: key.depth - 1e-6,
                 layer: draw.key.layer,
