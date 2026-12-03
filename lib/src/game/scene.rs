@@ -1148,7 +1148,14 @@ impl Game {
                         .shade_moving(&self.manager, &receiver)
                         .and_then(|grid| shadow_view::lattice_of(&grid, fade))
                 });
-                if !water.is_empty() {
+                let swimming = self.player.swim.is_some();
+                if swimming {
+                    self.out_of_water = false;
+                } else if self.was_swimming {
+                    self.out_of_water = true;
+                }
+                self.was_swimming = swimming;
+                if !water.is_empty() && !self.out_of_water {
                     collect_reflection(
                         ReflectionSprite {
                             texture,

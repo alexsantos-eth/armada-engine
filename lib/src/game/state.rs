@@ -106,6 +106,10 @@ pub(crate) struct Game {
     pub(crate) fire_spots: Vec<FireSpot>,
     /// The swell and foam the swimming player stirs in the water; view state like the dust.
     pub(crate) wake: crate::water::wake::Wake,
+    /// Whether the player has come out of the water and not yet gone back in: no reflection then.
+    pub(crate) out_of_water: bool,
+    /// Whether the player was swimming last frame, to catch the moment they leave the water.
+    pub(crate) was_swimming: bool,
     /// The fires that light the view, on screen or just off it, for the light and the shadows.
     pub(crate) lit_fires: Vec<FireSpot>,
     /// The entities in view whose volume a fire can throw a shadow from, gathered with the fires.
@@ -658,6 +662,8 @@ impl Game {
             fire: Fire::default(),
             fire_spots: Vec::new(),
             wake: crate::water::wake::Wake::default(),
+            out_of_water: false,
+            was_swimming: false,
             lit_fires: Vec::new(),
             fire_casters: Vec::new(),
             fire_response: crate::lighting::fire_light::DAY_RESPONSE,
