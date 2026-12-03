@@ -887,8 +887,9 @@ impl ShadeLattice {
     }
 }
 
-/// How far the waves shake a reflection sideways at most, in texels of what it mirrors.
-const REFLECTION_WOBBLE: f32 = 1.6;
+/// How far the waves shake a reflection sideways at most, in texels of what it mirrors: enough to
+/// see it ripple, not so much that it tears.
+const REFLECTION_WOBBLE: f32 = 6.0;
 
 /// What one queued draw puts on screen.
 pub enum DrawKind {
