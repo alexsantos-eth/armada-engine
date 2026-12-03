@@ -234,7 +234,20 @@ pub fn collect_terrain_sprites<H, W, S>(
         let flank = [flank_y, flank_x];
         let mut above_water = 0i32;
 
+        // What the water in front covers of this column's side: the sprite of a block that far down
+        // would be drawn over the water instead of under it.
+        let covered = [
+            (column.coord.x, column.coord.y.saturating_sub(1)),
+            (column.coord.x.saturating_sub(1), column.coord.y),
+        ]
+        .into_iter()
+        .filter_map(|(x, y)| water_at(x, y))
+        .map(|water| water.elevation)
+        .fold(f64::NEG_INFINITY, f64::max);
         for block in column.blocks_from(floor) {
+            if column.surface != TerrainMaterial::Water && f64::from(block.elevation) <= covered {
+                continue;
+            }
             let Some((frame, ink)) = frames.frame(block.material) else {
                 continue;
             };
