@@ -68,6 +68,14 @@ fn ink_box(left: f64, top: f64, width: f64, height: f64, footprint: (i32, bool))
     }
 }
 
+/// The asset that holds what the water shows of `source`, the view of its underside:
+/// `/assets/tree/block_10.png` → `/assets/tree/block_10-reflection.png`. It exists for the entities
+/// that have a `block.vox`; the packer names it so (`pack_atlas.rs`).
+pub fn reflection_asset(source: &str) -> String {
+    let stem = source.rsplit_once('.').map_or(source, |(stem, _)| stem);
+    format!("{stem}-reflection.png")
+}
+
 /// The footprint declared by an asset's `data.json`, `"3x1x5"`: cells along x, cells along y and
 /// blocks tall.
 pub fn sidecar_tiles(json: &str) -> Option<&str> {
@@ -125,7 +133,7 @@ fn footprint_of(tiles: Option<&str>) -> (i32, bool) {
 
 /// The three counts of a footprint string, each at least one: cells along the drawing's x axis,
 /// cells along its y axis, and blocks tall.
-fn tile_counts(tiles: Option<&str>) -> (i32, i32, i32) {
+pub fn tile_counts(tiles: Option<&str>) -> (i32, i32, i32) {
     let Some(tiles) = tiles else {
         return (1, 1, 1);
     };

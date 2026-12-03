@@ -61,10 +61,14 @@ pub fn mirror_sprite(
     }
 }
 
-/// A sprite that is already drawn as the water shows it: laid where it was placed, unflipped.
-pub fn lay_on_water(layout: SpriteLayout) -> ReflectedSprite {
+/// A sprite that is already drawn as the water shows it, unflipped: its feet at the caster's, then
+/// `drop` lower, the distance from the caster's feet down to the water line.
+pub fn lay_on_water(layout: SpriteLayout, drop: f64) -> ReflectedSprite {
     ReflectedSprite {
-        rect: layout,
+        rect: SpriteLayout {
+            y: layout.y + drop,
+            ..layout
+        },
         flip_u: false,
         flip_v: false,
     }

@@ -1,4 +1,6 @@
-use super::{InkBox, elevation_step, measure_ink, sidecar_tiles, template_canvas};
+use super::{
+    InkBox, elevation_step, measure_ink, reflection_asset, sidecar_tiles, template_canvas,
+};
 
 /// A footprint of more than one cell is moved back onto the cells it covers, whichever axis it runs
 /// along, and only moved: never resized.
@@ -113,4 +115,16 @@ fn sidecar_tiles_reads_the_json_beside_a_raster_asset() {
     assert_eq!(sidecar_tiles(r#"{"tiles": ""}"#), None);
     assert_eq!(sidecar_tiles("{}"), None);
     assert_eq!(sidecar_tiles(""), None);
+}
+
+#[test]
+fn the_reflection_of_an_asset_is_named_after_it() {
+    assert_eq!(
+        reflection_asset("/assets/tree/block_10.png"),
+        "/assets/tree/block_10-reflection.png"
+    );
+    assert_eq!(
+        reflection_asset("/assets/tree/block_10"),
+        "/assets/tree/block_10-reflection.png"
+    );
 }

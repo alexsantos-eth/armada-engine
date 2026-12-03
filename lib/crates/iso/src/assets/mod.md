@@ -24,6 +24,8 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 - [`scaled`](ink.rs) — El mismo dibujo escalado en torno al suelo sobre el que se apoya, de modo que permanezca en su sitio.
   - Firma: `pub fn scaled(self, by: f64) -> Self {`
 
+- [`reflection_asset`](ink.rs) — El asset con lo que el agua muestra de `source`, la vista de su parte de abajo: `/assets/tree/block_10.png` → `/assets/tree/block_10-reflection.png`.
+  - Firma: `pub fn reflection_asset(source: &str) -> String {`
 - [`sidecar_tiles`](ink.rs) — La huella declarada en el `data.json` de un asset, `"3x1x5"`: casillas a lo largo de x, casillas a lo largo de y y bloques de alto. Un PNG no tiene sitio para ella, así que vive en el sidecar junto a la imagen.
   - Firma: `pub fn sidecar_tiles(json: &str) -> Option<&str> {`
 

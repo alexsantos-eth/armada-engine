@@ -46,11 +46,11 @@ def template_canvas(tiles):
     return (512 * (along + across), 256 * (along + across) + 341 * high)
 
 
-def render_normals(path, out_dir, name, scale, tiles):
+def render_normals(path, out_dir, name, scale, tiles, sidecar_name="normal.png"):
     """The normal map beside a raster asset (`sprite.png` → `normal.png` in its folder), at the
     same size as the asset, into `out_dir/normals/`: pack-normals.py reads it from there, not the
     packer."""
-    sidecar = os.path.join(os.path.dirname(path), "normal.png")
+    sidecar = os.path.join(os.path.dirname(path), sidecar_name)
     if not os.path.exists(sidecar):
         return 0
     image = Image.open(sidecar).convert("RGBA")       # Pillow resizes RGBA premultiplied: no dark fringe
@@ -130,9 +130,20 @@ def main():
                    if not path.endswith(".normal.png")
                    and os.path.exists(path[: -len(".png")] + ".json")}
     for path in sorted(glob.glob(os.path.join(svg_dir, "**", "*.png"), recursive=True)):
-        if os.path.basename(path) in ("normal.png", "bare.png") or path.endswith(".normal.png") \
-                or path in sheet_paths:
+        if os.path.basename(path) in ("normal.png", "bare.png", "reflection.normal.png") \
+                or path.endswith(".normal.png") or path in sheet_paths:
             continue                                   # a map, an icon's bare render, or a sheet (below)
+        if os.path.basename(path) == "reflection.png":
+            # What the water shows of the asset: its own entry, `<category>_<name>-reflection`, on
+            # the asset's canvas (the packer hangs it below the water line).
+            name = os.path.relpath(os.path.dirname(path), svg_dir).replace(os.sep, "_") + "-reflection"
+            try:
+                rasters += render_raster(path, out_dir, name, scale, asset_tiles(path))
+                maps += render_normals(path, out_dir, name, scale, asset_tiles(path),
+                                       "reflection.normal.png")
+            except Exception as error:
+                print("warning: failed to rasterize %s: %s" % (path, error), file=sys.stderr)
+            continue
         if os.path.basename(path) != "sprite.png":
             print("warning: %s is not a sprite.png, skipped" % path, file=sys.stderr)
             continue

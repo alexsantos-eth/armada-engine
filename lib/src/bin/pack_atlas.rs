@@ -75,7 +75,8 @@ fn pack_assets(
             let source = source_path(asset_roots, &name);
             let tiles = raster_tiles(asset_roots, &source);
             let ink = opaque_bounds(&image)
-                .and_then(|bounds| measure_ink(canvas, bounds, tiles.as_deref()));
+                .and_then(|bounds| measure_ink(canvas, bounds, tiles.as_deref()))
+                .map(|ink| hang_below(ink, &source, tiles.as_deref()));
             (name, trim(&image), ink.map(InkBox::rounded))
         })
         .collect();
@@ -314,6 +315,26 @@ fn shelve(sizes: impl Iterator<Item = (u32, u32)>) -> Vec<(u32, u32)> {
         .collect()
 }
 
+/// What `rasterize.py` appends to the name of an asset's `reflection.png`: what the water shows of it
+/// is its own asset, `/assets/<category>/<name>-reflection.png`, with the footprint of the asset.
+const REFLECTION_SUFFIX: &str = "-reflection";
+
+/// A reflection is rendered on its asset's canvas, the model turned over and standing on the same
+/// footing, so its ink lies where the model would stand. It hangs from the water line instead, one
+/// asset height lower: the box moves down by as much, and anything else is left alone.
+fn hang_below(ink: InkBox, source: &str, tiles: Option<&str>) -> InkBox {
+    if !source.ends_with(&format!("{REFLECTION_SUFFIX}.png")) {
+        return ink;
+    }
+    let (_, _, high) = iso::assets::tile_counts(tiles);
+    InkBox {
+        y: ink.y
+            + f64::from(high) * iso::assets::TEMPLATE_BLOCK_HEIGHT
+                / iso::assets::TEMPLATE_TILE_WIDTH,
+        ..ink
+    }
+}
+
 /// The asset source path a rasterized file's name came from: only the first underscore splits the
 /// category from the asset, so `grass_block_flowers` is `grass/block_flowers`.
 fn source_path(asset_roots: &[&str], name: &str) -> String {
@@ -324,9 +345,13 @@ fn source_path(asset_roots: &[&str], name: &str) -> String {
         _ => format!("/assets/{directory}"),
     };
     let png = format!("{stem}.png");
+    let (folder, file) = match stem.strip_suffix(REFLECTION_SUFFIX) {
+        Some(folder) => (folder, "reflection"),
+        None => (stem.as_str(), "sprite"),
+    };
     if asset_roots
         .iter()
-        .any(|root| Path::new(&format!("{root}{stem}/sprite.png")).exists())
+        .any(|root| Path::new(&format!("{root}{folder}/{file}.png")).exists())
     {
         png
     } else {
@@ -338,6 +363,7 @@ fn source_path(asset_roots: &[&str], name: &str) -> String {
 /// 1x1x1 asset — the same default a raster asset without a drawing already had.
 fn raster_tiles(asset_roots: &[&str], source: &str) -> Option<String> {
     let stem = source.strip_suffix(".png")?;
+    let stem = stem.strip_suffix(REFLECTION_SUFFIX).unwrap_or(stem);
     for root in asset_roots {
         if let Ok(json) = fs::read_to_string(format!("{root}{stem}/data.json"))
             && let Some(tiles) = iso::assets::sidecar_tiles(&json)

@@ -80,14 +80,17 @@ fn a_long_sprite_is_turned_about_the_middle_of_its_run() {
     assert!(turned.flip_u && turned.flip_v, "a half turn is both");
 }
 
-/// An asset that carries its own reflection is placed where its generator put it: the client has
-/// nothing to mirror and must not flip it.
+/// An asset that carries its own reflection is laid as it is, only lowered to the water line: the
+/// client has nothing to mirror and must not flip it.
 #[test]
 fn an_asset_drawn_as_the_water_shows_it_is_laid_where_it_is() {
     let layout = standing((0.0, 100.0), 60.0);
-    let laid = lay_on_water(layout);
+    let laid = lay_on_water(layout, 0.0);
     assert_eq!(laid.rect, layout);
     assert!(!laid.flip_u && !laid.flip_v);
+    let lowered = lay_on_water(layout, 30.0);
+    assert_eq!(lowered.rect.y, layout.y + 30.0);
+    assert_eq!(lowered.rect.height, layout.height);
 }
 
 /// A cell's top face is its own diamond: a tile across, half a tile down, around the point the

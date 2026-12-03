@@ -250,6 +250,16 @@ El atlas y `content/` están commiteados: Netlify no regenera nada. Si cambias u
 binario lleva el manifiesto dentro, y con un atlas nuevo y un binario viejo los sprites salen
 recortados.
 
+### El reflejo en el agua
+
+Cada entidad colocada con `block.vox` lleva en su carpeta `reflection.png` y `reflection.normal.png`: la vista de
+su parte de abajo, que es lo que muestra el agua. Salen de `python3 artifacts/vox/clay/vox_reflections.py`
+(`vox_render.py --below`: el modelo vuelto del revés sobre su base y visto por la misma cámara, sobre el lienzo del
+propio asset). `rasterize.py` los empaqueta como un asset aparte, `<tipo>/<nombre>-reflection`, con la huella del
+original, y `pack_atlas` baja su caja de tinta una altura de asset para que cuelgue de la línea de agua. El juego
+dibuja ese sprite (`reflect_entity`) y, si una entidad no lo tiene (jugador, animales, NPCs), vuelve a voltear el sprite.
+Al cambiar un `block.vox`, vuelve a correr `vox_reflections.py <tipo>/<nombre> --force`.
+
 ### Una entidad nueva, de principio a fin
 
 1. Pieza nueva del kit, solo si hace falta: `vox_prefabs.py` (color al final de `PALETTE`), que escribe `lib/assets/prefabs/`.

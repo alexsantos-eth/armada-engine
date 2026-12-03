@@ -151,3 +151,41 @@ fn path_for_manifest_joins_components_with_forward_slashes() {
         "content/images/sheets/player-16_walk.png"
     );
 }
+
+#[test]
+fn a_reflection_is_an_asset_of_its_own_with_its_assets_footprint() {
+    let dir = std::env::temp_dir().join("pack_atlas_reflection");
+    let _ = fs::remove_dir_all(&dir);
+    fs::create_dir_all(dir.join("assets/tree/block_10")).expect("make the asset tree");
+    let root = dir.to_string_lossy().to_string();
+    fs::write(dir.join("assets/tree/block_10/reflection.png"), []).expect("write the png");
+    fs::write(
+        dir.join("assets/tree/block_10/data.json"),
+        r#"{"tiles": "1x1x2"}"#,
+    )
+    .expect("write the sidecar");
+    let source = source_path(&[root.as_str()], "tree_block_10-reflection");
+    assert_eq!(source, "/assets/tree/block_10-reflection.png");
+    assert_eq!(
+        raster_tiles(&[root.as_str()], &source).as_deref(),
+        Some("1x1x2")
+    );
+    let _ = fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn a_reflection_hangs_one_asset_height_below_where_its_model_stands() {
+    let ink = InkBox {
+        x: -0.5,
+        y: -0.7,
+        width: 1.0,
+        height: 0.9,
+    };
+    let hung = hang_below(ink, "/assets/tree/block_10-reflection.png", Some("1x1x2"));
+    assert!((hung.y - (-0.7 + 2.0 * 341.0 / 1024.0)).abs() < 1e-9);
+    assert_eq!((hung.x, hung.width, hung.height), (-0.5, 1.0, 0.9));
+    assert_eq!(
+        hang_below(ink, "/assets/tree/block_10.png", Some("1x1x2")),
+        ink
+    );
+}
