@@ -4,7 +4,7 @@
     1280,
     800
   ],
-  "zoom": 1.2,
+  "zoom": 1.4,
   "phase": "day",
   "centre": [
     15,
@@ -45,6 +45,20 @@
   ],
   "steps": [
     "settle",
+    {
+      "teleport": [
+        12,
+        12
+      ]
+    },
+    {
+      "wait": {
+        "frames": 12
+      }
+    },
+    {
+      "shot": "house-garden-corner.png"
+    },
     {
       "teleport": [
         13,

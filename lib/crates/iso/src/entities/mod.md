@@ -100,6 +100,9 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 - [`strip_origin`](entity.rs) — La casilla (desplazamiento desde el ancla) en cuya columna de pantalla empieza la primera franja.
   - Firma: `pub fn strip_origin(size: (i32, i32), from_left: bool) -> (i32, i32) {`
 
+- [`strip_cells`](entity.rs) — Todas las casillas de la huella (desplazamientos desde el ancla) en la columna de pantalla de la franja `index`, de la más cercana a la cámara a la más lejana; el dibujo de la columna se corta donde se tocan.
+  - Firma: `pub fn strip_cells(size: (i32, i32), from_left: bool, index: i32) -> Vec<(i32, i32)> {`
+
 - [`strip_cell`](entity.rs) — La casilla (desplazamiento desde el ancla) que da la clave de profundidad de la franja `index`: la más lejana de su columna, de modo que lo que está dentro de la huella se dibuja sobre las franjas a su altura o delante, y lo de fuera ordena contra la huella entera.
   - Firma: `pub fn strip_cell(size: (i32, i32), from_left: bool, index: i32) -> (i32, i32) {`
 

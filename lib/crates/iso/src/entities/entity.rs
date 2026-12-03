@@ -273,13 +273,24 @@ pub fn strip_origin(size: (i32, i32), from_left: bool) -> (i32, i32) {
 /// with or behind, and whatever stands outside sorts against the footprint as a whole. For a
 /// one-row footprint this is simply the cell the strip stands on.
 pub fn strip_cell(size: (i32, i32), from_left: bool, index: i32) -> (i32, i32) {
+    strip_cells(size, from_left, index)
+        .last()
+        .copied()
+        .unwrap_or((0, 0))
+}
+
+/// Every footprint cell (offsets from the anchor) in the screen column of the `index`-th strip, from
+/// the one nearest the camera to the farthest. The drawing of a column is cut across where these
+/// cells meet, so each part takes the key of the cell it stands on.
+pub fn strip_cells(size: (i32, i32), from_left: bool, index: i32) -> Vec<(i32, i32)> {
     let column = if from_left {
         index - (size.1 - 1)
     } else {
         (size.0 - 1) - index
     };
-    let along_x = (size.0 - 1).min(column + size.1 - 1);
-    (along_x, along_x - column)
+    let first = column.max(0);
+    let last = (size.0 - 1).min(column + size.1 - 1);
+    (first..=last).map(|i| (i, i - column)).collect()
 }
 
 /// Columns covered by a one-row footprint of `length` blocks anchored at `anchor`, along `axis`.

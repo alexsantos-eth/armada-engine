@@ -177,3 +177,12 @@ fn a_footprint_is_drawn_in_one_strip_per_screen_column() {
     assert_eq!(strip_cell((2, 2), false, 1), (1, 1));
     assert_eq!(strip_cell((2, 2), false, 2), (0, 1));
 }
+
+#[test]
+fn a_screen_column_lists_its_cells_from_the_nearest() {
+    assert_eq!(strip_cells((2, 2), true, 1), vec![(0, 0), (1, 1)]);
+    assert_eq!(strip_cells((2, 2), true, 0), vec![(0, 1)]);
+    assert_eq!(strip_cells((2, 2), false, 2), vec![(0, 1)]);
+    assert_eq!(strip_cells((3, 1), true, 2), vec![(2, 0)]);
+    assert_eq!(strip_cell((2, 2), true, 1), (1, 1));
+}
