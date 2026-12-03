@@ -146,7 +146,7 @@ const float SOFT = 6.0;
 // The wobble, in pixels, that `data.y` carries as a share of the artwork's width.
 const float WOBBLE_PX = 3.5;
 // How much more than the water itself the wake moves what it mirrors.
-const float WAKE_REFLECTION_GAIN = 3.0;
+const float WAKE_REFLECTION_GAIN = 1.0;
 
 // Random point of a lattice cell, in 0..1 on both axes. The lattice repeats every 64 cells so the
 // arguments stay small.
