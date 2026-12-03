@@ -36,7 +36,9 @@ use crate::player::player_shadow::player_shadow;
 use crate::player::player_view::{PlayerMoment, jump_poses};
 use crate::player::shadow_clip;
 use crate::terrain::terrain_view_blocks::{Surroundings, TERRAIN_LAYER, collect_terrain_sprites};
-use crate::water::reflection_view::{Reflected, ReflectionSprite, collect_reflection};
+use crate::water::reflection_view::{
+    Reflected, ReflectionSprite, collect_reflection, reflection_may_show,
+};
 
 /// Tile heights above a market's ground point at which its icon floats.
 const MARK_HEIGHT: f64 = 1.05;
@@ -779,6 +781,17 @@ impl Game {
                 if !SpriteAtlas::on_screen(layout) {
                     // Its picture is off screen, but what the water shows of it may not be: it
                     // hangs below the waterline, which can be far below a tall bank.
+                    let box_height = projection
+                        .elevation_step
+                        .unwrap_or(projection.tile_height / 2.0);
+                    if !reflection_may_show(
+                        layout,
+                        ground.screen_y,
+                        box_height,
+                        (screen_width(), screen_height()),
+                    ) {
+                        continue;
+                    }
                     reflect_entity(
                         &self.atlas,
                         &mut self.draws,

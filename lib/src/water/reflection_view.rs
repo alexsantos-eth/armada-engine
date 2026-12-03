@@ -81,6 +81,21 @@ fn smeared_tint(alpha: f64) -> Color {
 }
 
 /// Queues what the water shows of `sprite`, cut to the water cells it falls on.
+/// Whether the reflection of a sprite laid out as `layout`, its feet at `feet_y`, can reach a
+/// screen of `screen` pixels: it hangs at most [`MAX_REFLECTION_DROP`] blocks below the feet.
+pub fn reflection_may_show(
+    layout: SpriteLayout,
+    feet_y: f64,
+    box_height: f64,
+    screen: (f32, f32),
+) -> bool {
+    let reach = MAX_REFLECTION_DROP * box_height + layout.height;
+    layout.x + layout.width >= 0.0
+        && layout.x <= f64::from(screen.0)
+        && feet_y <= f64::from(screen.1)
+        && feet_y + reach >= 0.0
+}
+
 pub fn collect_reflection(
     sprite: ReflectionSprite,
     reflected: Reflected,

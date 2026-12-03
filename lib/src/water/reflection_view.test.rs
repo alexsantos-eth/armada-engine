@@ -487,3 +487,22 @@ fn a_long_sprite_is_turned_rather_than_flipped() {
         span(&flipped),
     );
 }
+
+#[test]
+fn reflections_reach_only_the_screen_below_their_feet() {
+    let layout = SpriteLayout {
+        x: 100.0,
+        y: -300.0,
+        width: 64.0,
+        height: 128.0,
+    };
+    let screen = (800.0, 600.0);
+    // Feet just above the screen: the reflection hangs down into it.
+    assert!(reflection_may_show(layout, -10.0, 32.0, screen));
+    // Feet far above, beyond the reach of the drop.
+    assert!(!reflection_may_show(layout, -500.0, 32.0, screen));
+    // Feet below the screen, or the sprite to its side, show nothing.
+    assert!(!reflection_may_show(layout, 700.0, 32.0, screen));
+    let beside = SpriteLayout { x: 900.0, ..layout };
+    assert!(!reflection_may_show(beside, 100.0, 32.0, screen));
+}
