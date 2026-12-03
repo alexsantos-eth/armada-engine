@@ -73,6 +73,17 @@ una banda bajo la línea de agua — ver sección 4.)
 La huella se declara en un `<nombre>.json` junto al fichero: `{"tiles": "2x1x2"}`. Obligatorio
 cuando la huella no es 1x1x1 (o cuando la huella declara `reflection`).
 
+**Huellas de n×m casillas.** Una entidad puede ocupar un rectángulo: `shape.length` casillas a lo largo
+de `axis` por `shape.width` filas a lo ancho (hacia `+y` con el eje `x`, hacia `+x` con el eje `y`),
+con la casilla ancla en una esquina. `collision` y `placement.surfaces` traen un valor por casilla a
+lo largo del eje (se repite en cada fila) o uno por casilla de toda la huella, fila a fila desde la
+del ancla (la casa con jardín: `[1, 0, 1, 1]` deja pisable la casilla del portillo). El `tiles` del
+sprite es `<casillas en y>x<casillas en x>x<alto>` (`3x2x2` = 2 en x, 3 en y); el lienzo y el
+modelo se dibujan desde la esquina lejana (`x+nx-1, y+ny-1`), y el motor corta el dibujo en una
+franja por columna de pantalla que cubre la huella (`nx + ny - 1`), cada una con la clave de
+profundidad de la casilla más lejana de esa columna. Un `.vox` guarda como mucho 256 vóxeles por
+eje, así que de momento una huella no pasa de 2 casillas por lado.
+
 ## 2. La ruta voxel (el flujo oficial)
 
 Una entidad no se dibuja: **se arma con piezas voxel reutilizables** (un bloque de hoja, un

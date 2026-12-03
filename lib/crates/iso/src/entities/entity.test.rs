@@ -20,6 +20,7 @@ fn blueprint(id: &str, length: i32, surface: TerrainMaterial) -> EntityBlueprint
         shape: crate::entities::blueprint::EntityShape {
             height: 1,
             length,
+            width: 1,
             axis: EntityLengthAxis::X,
             collision: vec![1.0; length as usize],
         },
@@ -104,4 +105,75 @@ fn an_entitys_light_defaults_to_one_and_is_capped() {
     assert_eq!(Entity::new(0, 0, &bp, 0).light(), MAX_LIGHT);
     bp.asset.light = Some(-2.0);
     assert_eq!(Entity::new(0, 0, &bp, 0).light(), 0.0);
+}
+
+fn plot(length: i32, width: i32, axis: EntityLengthAxis, collision: Vec<f64>) -> EntityBlueprint {
+    let mut bp = blueprint("plot", length, TerrainMaterial::Grass);
+    bp.shape.width = width;
+    bp.shape.axis = axis;
+    bp.shape.collision = collision;
+    bp
+}
+
+#[test]
+fn a_wide_footprint_covers_every_row_from_the_anchor() {
+    let bp = plot(3, 2, EntityLengthAxis::X, vec![1.0]);
+    let entity = Entity::new(10, 20, &bp, 0);
+    assert_eq!(entity.size(), (3, 2));
+    let cells = get_entity_footprint_for(&entity);
+    assert_eq!(cells.len(), 6);
+    assert_eq!(cells[0], WorldCoord { x: 10, y: 20 });
+    assert!(cells.contains(&WorldCoord { x: 12, y: 21 }));
+    assert!(!cells.contains(&WorldCoord { x: 13, y: 20 }));
+}
+
+#[test]
+fn the_width_of_a_y_axis_footprint_runs_along_x() {
+    let bp = plot(3, 2, EntityLengthAxis::Y, vec![1.0]);
+    let entity = Entity::new(0, 0, &bp, 0);
+    assert_eq!(entity.size(), (2, 3));
+    let cells = get_entity_footprint_for(&entity);
+    assert!(cells.contains(&WorldCoord { x: 1, y: 2 }));
+    assert!(!cells.contains(&WorldCoord { x: 2, y: 0 }));
+}
+
+#[test]
+fn collision_repeats_across_rows_or_reads_the_whole_footprint() {
+    let per_axis = Entity::new(0, 0, &plot(2, 2, EntityLengthAxis::X, vec![1.0, 0.5]), 0);
+    assert_eq!(per_axis.collision_at(0, 0), 1.0);
+    assert_eq!(per_axis.collision_at(1, 1), 0.5);
+    assert_eq!(per_axis.collision_at(2, 0), 0.0);
+
+    let whole = Entity::new(
+        0,
+        0,
+        &plot(2, 2, EntityLengthAxis::X, vec![1.0, 0.0, 0.25, 0.5]),
+        0,
+    );
+    assert_eq!(whole.collision_at(0, 0), 1.0);
+    assert_eq!(whole.collision_at(1, 0), 0.0);
+    assert_eq!(whole.collision_at(0, 1), 0.25);
+    assert_eq!(whole.collision_at(1, 1), 0.5);
+    assert_eq!(whole.collision_at(0, 2), 0.0);
+}
+
+#[test]
+fn a_footprint_is_drawn_in_one_strip_per_screen_column() {
+    assert_eq!(strip_count((1, 1)), 1);
+    assert_eq!(strip_count((3, 1)), 3);
+    assert_eq!(strip_count((2, 2)), 3);
+    // One row: each strip stands on its own cell, whichever way the strips run.
+    assert_eq!(strip_cell((3, 1), true, 2), (2, 0));
+    assert_eq!(strip_cell((1, 3), false, 1), (0, 1));
+    // 2 x 2 from the left: the leftmost column holds one cell, the middle one two (the farther
+    // keys the strip) and the rightmost one.
+    assert_eq!(strip_origin((2, 2), true), (0, 1));
+    assert_eq!(strip_cell((2, 2), true, 0), (0, 1));
+    assert_eq!(strip_cell((2, 2), true, 1), (1, 1));
+    assert_eq!(strip_cell((2, 2), true, 2), (1, 0));
+    // …and from the right the same columns in the opposite order.
+    assert_eq!(strip_origin((2, 2), false), (1, 0));
+    assert_eq!(strip_cell((2, 2), false, 0), (1, 0));
+    assert_eq!(strip_cell((2, 2), false, 1), (1, 1));
+    assert_eq!(strip_cell((2, 2), false, 2), (0, 1));
 }

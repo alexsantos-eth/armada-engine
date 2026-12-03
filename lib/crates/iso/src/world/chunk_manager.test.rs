@@ -25,6 +25,7 @@ fn catalog() -> EntityCatalog {
             shape: EntityShape {
                 height: 2,
                 length: 1,
+                width: 1,
                 axis: EntityLengthAxis::X,
                 collision: vec![0.15],
             },
@@ -519,6 +520,7 @@ mod editing {
             shape: crate::entities::EntityShape {
                 height: 1,
                 length: 2,
+                width: 1,
                 axis: crate::entities::EntityLengthAxis::X,
                 collision: vec![0.5, 0.5],
             },
@@ -560,6 +562,7 @@ mod editing {
             shape: crate::entities::EntityShape {
                 height: 1,
                 length: 1,
+                width: 1,
                 axis: crate::entities::EntityLengthAxis::X,
                 collision: vec![0.5],
             },

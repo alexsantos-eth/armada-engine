@@ -821,10 +821,15 @@ fn picker(
             .get(content.brush.blueprint)
             .map_or_else(String::new, |blueprint| {
                 format!(
-                    "{} · alto {} · largo {}",
+                    "{} · alto {} · largo {}{}",
                     ENTITY_CATEGORIES[category_of(blueprint)].label,
                     blueprint.shape.height,
-                    blueprint.shape.length
+                    blueprint.shape.length,
+                    if blueprint.shape.width > 1 {
+                        format!(" · ancho {}", blueprint.shape.width)
+                    } else {
+                        String::new()
+                    }
                 )
             });
         widgets.push(

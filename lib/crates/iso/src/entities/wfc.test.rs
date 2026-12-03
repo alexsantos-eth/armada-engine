@@ -23,6 +23,7 @@ fn entities() -> EntityCatalog {
         shape: EntityShape {
             height: 1,
             length: 1,
+            width: 1,
             axis: EntityLengthAxis::X,
             collision: vec![0.15],
         },
@@ -391,6 +392,7 @@ fn a_pier_grows_at_the_water_edge() {
             shape: EntityShape {
                 height: 1,
                 length: 3,
+                width: 1,
                 axis: EntityLengthAxis::X,
                 collision: vec![1.0, 1.0, 1.0],
             },
@@ -704,6 +706,7 @@ fn a_blueprint_grows_on_an_additional_surface() {
             shape: EntityShape {
                 height: 1,
                 length: 1,
+                width: 1,
                 axis: EntityLengthAxis::X,
                 collision: vec![0.0],
             },

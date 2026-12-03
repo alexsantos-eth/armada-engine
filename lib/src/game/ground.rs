@@ -2,7 +2,6 @@
 
 use std::collections::{HashMap, HashSet};
 
-use iso::entities::EntityLengthAxis;
 use iso::player::physics::{PlayerGround, PlayerObstacle};
 use iso::terrain::{TerrainColumn, TerrainMaterial};
 use iso::water::ShoreField;
@@ -27,16 +26,8 @@ impl PlayerGround for ChunkGround<'_> {
         entities
             .iter()
             .filter(|entity| {
-                let axis = entity.length_axis().unwrap_or(EntityLengthAxis::X);
-                let length = entity.length().max(1);
-                (0..length).any(|i| {
-                    let (cx, cy) = if axis == EntityLengthAxis::X {
-                        (entity.x() + i, entity.y())
-                    } else {
-                        (entity.x(), entity.y() + i)
-                    };
-                    cx == x && cy == y
-                })
+                iso::entities::get_entity_footprint_for(entity)
+                    .contains(&iso::grid::WorldCoord { x, y })
             })
             .map(|entity| {
                 let collision = entity.collision_at(x, y);

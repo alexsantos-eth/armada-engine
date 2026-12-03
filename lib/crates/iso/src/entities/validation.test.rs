@@ -23,6 +23,7 @@ fn blueprint(id: &str, length: i32, surfaces: Vec<TerrainMaterial>) -> EntityBlu
         shape: EntityShape {
             height: 2,
             length,
+            width: 1,
             axis: EntityLengthAxis::X,
             collision: vec![0.15; length as usize],
         },
@@ -304,4 +305,27 @@ fn every_catalog_error_prints_what_was_found() {
         .to_string()
         .contains("tree")
     );
+}
+
+#[test]
+fn a_wide_footprint_takes_a_value_per_axis_cell_or_per_footprint_cell() {
+    let mut plot = blueprint("plot", 2, vec![TerrainMaterial::Grass; 2]);
+    plot.shape.width = 2;
+    plot.shape.collision = vec![1.0; 2];
+    assert!(validate_catalog(&catalog(vec![plot.clone()])).is_ok());
+
+    plot.shape.collision = vec![1.0, 0.0, 1.0, 1.0];
+    plot.placement.surfaces = vec![TerrainMaterial::Grass; 4];
+    assert!(validate_catalog(&catalog(vec![plot.clone()])).is_ok());
+
+    plot.shape.collision = vec![1.0; 3];
+    assert!(validate_catalog(&catalog(vec![plot.clone()])).is_err());
+
+    plot.shape.collision = vec![1.0; 4];
+    plot.placement.surfaces = vec![TerrainMaterial::Grass; 3];
+    assert!(validate_catalog(&catalog(vec![plot.clone()])).is_err());
+
+    plot.placement.surfaces = vec![TerrainMaterial::Grass; 4];
+    plot.shape.width = 0;
+    assert!(validate_catalog(&catalog(vec![plot])).is_err());
 }

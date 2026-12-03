@@ -50,6 +50,15 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 - [`length`](entity.rs) — Longitud de la huella en bloques.
   - Firma: `pub fn length(&self) -> i32 {`
 
+- [`width`](entity.rs) — Filas de la huella a lo ancho del eje (`1` = una sola fila); crecen hacia `+y` con el eje `x` y hacia `+x` con el eje `y`.
+  - Firma: `pub fn width(&self) -> i32 {`
+
+- [`size`](entity.rs) — Casillas que cubre la huella a lo largo de `x` y de `y`, `(nx, ny)`.
+  - Firma: `pub fn size(&self) -> (i32, i32) {`
+
+- [`strips_from_left`](entity.rs) — Si el dibujo se corta en franjas de izquierda a derecha de la pantalla (eje `x`) o de derecha a izquierda (eje `y`).
+  - Firma: `pub fn strips_from_left(&self) -> bool {`
+
 - [`length_axis`](entity.rs) — Eje a lo largo del cual se mide `length` (`None` = una casilla).
   - Firma: `pub fn length_axis(&self) -> Option<EntityLengthAxis> {`
 
@@ -73,11 +82,26 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 - [`metadata`](entity.rs) — Datos de juego de la instancia (opacos al motor).
   - Firma: `pub fn metadata(&self) -> &serde_json::Value {`
 
-- [`collision_at`](entity.rs) — Lado del cuadrado, centrado en la columna `(x, y)`, en el que la entidad bloquea el movimiento.
+- [`collision_at`](entity.rs) — Lado del cuadrado, centrado en la columna `(x, y)`, en el que la entidad bloquea el movimiento. Con `width > 1`, `collision` trae un valor por casilla a lo largo del eje (se repite en cada fila) o uno por casilla de toda la huella, fila a fila desde la del ancla.
   - Firma: `pub fn collision_at(&self, x: i32, y: i32) -> f64 {`
 
-- [`get_entity_footprint`](entity.rs) — Columnas cubiertas por una huella de `length` bloques anclada en `anchor`, a lo largo de `lengthAxis`
+- [`get_entity_footprint`](entity.rs) — Columnas cubiertas por una huella de una fila de `length` bloques anclada en `anchor`, a lo largo de `lengthAxis`
   - Firma: `pub fn get_entity_footprint( anchor: WorldCoord, length: i32, axis: EntityLengthAxis, ) -> Vec<WorldCoord> {`
+
+- [`get_area_footprint`](entity.rs) — Columnas de una huella de `length` bloques a lo largo del eje y `width` filas a lo ancho, anclada en `anchor`, fila a fila (la del ancla primero).
+  - Firma: `pub fn get_area_footprint( anchor: WorldCoord, length: i32, width: i32, axis: EntityLengthAxis, ) -> Vec<WorldCoord> {`
+
+- [`get_shape_footprint`](entity.rs) — Columnas que cubre una `EntityShape` anclada en `anchor`.
+  - Firma: `pub fn get_shape_footprint(anchor: WorldCoord, shape: &EntityShape) -> Vec<WorldCoord> {`
+
+- [`strip_count`](entity.rs) — Franjas en que se dibuja una huella `(nx, ny)`: una por columna de pantalla que cubre, `nx + ny - 1`.
+  - Firma: `pub fn strip_count(size: (i32, i32)) -> i32 {`
+
+- [`strip_origin`](entity.rs) — La casilla (desplazamiento desde el ancla) en cuya columna de pantalla empieza la primera franja.
+  - Firma: `pub fn strip_origin(size: (i32, i32), from_left: bool) -> (i32, i32) {`
+
+- [`strip_cell`](entity.rs) — La casilla (desplazamiento desde el ancla) que da la clave de profundidad de la franja `index`: la más lejana de su columna, de modo que lo que está dentro de la huella se dibuja sobre las franjas a su altura o delante, y lo de fuera ordena contra la huella entera.
+  - Firma: `pub fn strip_cell(size: (i32, i32), from_left: bool, index: i32) -> (i32, i32) {`
 
 - [`get_entity_footprint_for`](entity.rs) — Columnas cubiertas por una entidad.
   - Firma: `pub fn get_entity_footprint_for(entity: &Entity) -> Vec<WorldCoord> {`

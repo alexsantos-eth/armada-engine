@@ -1,7 +1,7 @@
 //! The lots of a settlement: one building raised on every plot the block grid lays out.
 
 use crate::entities::blueprint::EntityCatalog;
-use crate::entities::entity::{Entity, get_entity_footprint};
+use crate::entities::entity::{Entity, get_shape_footprint};
 use crate::entities::placement::{PlacementContext, find_placement};
 use crate::grid::{CellMap, SpatialIndex, WorldRect};
 use crate::settlements::WorldSettlements;
@@ -97,8 +97,7 @@ pub fn raise_lots(
                 continue;
             };
             let entity = Entity::new(lot.anchor.x, lot.anchor.y, blueprint, placement.elevation);
-            let footprint =
-                get_entity_footprint(lot.anchor, blueprint.shape.length, blueprint.shape.axis);
+            let footprint = get_shape_footprint(lot.anchor, &blueprint.shape);
             if placed.insert(entity.clone(), &footprint).is_err() {
                 continue;
             }

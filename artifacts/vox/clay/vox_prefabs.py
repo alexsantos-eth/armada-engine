@@ -109,6 +109,14 @@ def wildflower(petal):
     return out + [box(0, 0, 13, 3, 3, 3, YELLOW, 1.2)]
 
 
+def sunflower(petal):
+    """A tall stem with a broad leaf and a head turned to the camera: a ring of petals and a dark
+    seed disc pushed toward +x and +y, the faces the sprite shows."""
+    return [box(0, 0, 0, 3, 3, 23, ROSETTE, 1.2), box(4, 0, 8, 8, 3, 3, ROSETTE, 1.2),
+            box(-3, 1, 14, 3, 7, 3, ROSETTE, 1.2), box(0, 0, 20, 13, 13, 12, petal, 5),
+            box(3, 3, 22, 8, 8, 8, BARK, 3.2)]
+
+
 def stone(sx, sy, sz, r, moss=False):
     """A stone that takes any of the stone colours, with an optional slab of moss on top."""
     def build(color):
@@ -546,6 +554,7 @@ PIECES = {
     "flower_big": (lambda c: [box(0, 0, 0, 17, 17, 4, ROSETTE, 2), box(0, 0, 4, 10, 10, 7, c, 3.5)],
                    dict(white=WHITE, red=RED, yellow=YELLOW, pink=PINK)),
     "wildflower": (wildflower, dict(red=RED, white=WHITE)),
+    "sunflower": (sunflower, {"": YELLOW}),                     # 13 x 13 x 32, a garden flower
     "mushroom": (lambda c: [box(0, 0, 0, 4, 4, 8, STEM, 1.5), box(0, 0, 5, 10, 9, 5, c, 2.4),
                             box(-2, 1, 9, 2, 2, 2, DOT, 0.9)], {"": CAP}),
     "sprout": (lambda c: [box(0, 0, 0, 8, 8, 13, c, 3.5), box(7, 2, 0, 6, 6, 9, c, 3),

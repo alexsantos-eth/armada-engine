@@ -1,0 +1,114 @@
+{
+  "world": "blank",
+  "window": [
+    1280,
+    800
+  ],
+  "zoom": 1.2,
+  "phase": "day",
+  "centre": [
+    15,
+    15
+  ],
+  "player": [
+    15,
+    15
+  ],
+  "edits": [
+    {
+      "place": {
+        "at": [
+          14,
+          14
+        ],
+        "blueprint": "house_garden"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          17,
+          15
+        ],
+        "blueprint": "tree_3"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          12,
+          16
+        ],
+        "blueprint": "bush"
+      }
+    }
+  ],
+  "steps": [
+    "settle",
+    {
+      "teleport": [
+        13,
+        10
+      ]
+    },
+    {
+      "wait": {
+        "frames": 12
+      }
+    },
+    {
+      "shot": "house-garden-0.png"
+    },
+    {
+      "teleport": [
+        14,
+        13
+      ]
+    },
+    {
+      "wait": {
+        "frames": 12
+      }
+    },
+    {
+      "shot": "house-garden-gate.png"
+    },
+    {
+      "teleport": [
+        16,
+        17
+      ]
+    },
+    {
+      "wait": {
+        "frames": 12
+      }
+    },
+    {
+      "shot": "house-garden-behind.png"
+    },
+    {
+      "teleport": [
+        12,
+        15
+      ]
+    },
+    {
+      "wait": {
+        "frames": 12
+      }
+    },
+    {
+      "shot": "house-garden-side.png"
+    },
+    {
+      "phase": "sunset"
+    },
+    "settle",
+    {
+      "shot": "house-garden-sunset.png"
+    }
+  ],
+  "out": "shots",
+  "maxFrames": 1500
+}

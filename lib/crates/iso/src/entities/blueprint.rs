@@ -84,14 +84,68 @@ pub struct EntityAsset {
     pub light: Option<f64>,
 }
 
-/// Physical footprint of an entity: one collision size per occupied cell.
+/// Physical footprint of an entity: `length` cells along `axis` times `width` cells across it
+/// (towards `+y` for an `x` axis, towards `+x` for a `y` axis), one collision size per occupied
+/// cell. `collision` (and the placement `surfaces`) hold either one value per cell along the axis,
+/// shared by every row, or one per cell of the whole footprint, row by row from the anchor's row.
 #[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct EntityShape {
     pub height: i32,
     pub length: i32,
+    /// Rows of the footprint across the axis; `1` is the single line every entity used to be.
+    #[serde(default = "one_row", skip_serializing_if = "is_one_row")]
+    pub width: i32,
     #[serde(default)]
     pub axis: EntityLengthAxis,
     pub collision: Vec<f64>,
+}
+
+fn one_row() -> i32 {
+    1
+}
+
+fn is_one_row(width: &i32) -> bool {
+    *width == 1
+}
+
+impl EntityShape {
+    /// Cells the footprint covers along grid `x` and along grid `y`.
+    pub fn size(&self) -> (i32, i32) {
+        footprint_size(self.length, self.width, self.axis)
+    }
+
+    /// Cells of the whole footprint.
+    pub fn cell_count(&self) -> usize {
+        (self.length.max(1) * self.width.max(1)) as usize
+    }
+
+    /// Where the cell at (`along`, `across`) of the footprint sits from the anchor, in grid cells.
+    pub fn offset_of(&self, along: i32, across: i32) -> (i32, i32) {
+        match self.axis {
+            EntityLengthAxis::X => (along, across),
+            EntityLengthAxis::Y => (across, along),
+        }
+    }
+
+    /// Which entry of a per-cell list (`collision`, `surfaces`) of `entries` values belongs to the
+    /// cell at (`along`, `across`): the whole-footprint list is read row by row, a per-axis list
+    /// repeats across the rows.
+    pub fn slot_of(&self, entries: usize, along: i32, across: i32) -> usize {
+        if entries > self.length.max(1) as usize {
+            (across * self.length.max(1) + along) as usize
+        } else {
+            along as usize
+        }
+    }
+}
+
+/// Cells along grid `x` and along grid `y` of a footprint of `length` by `width` cells.
+pub fn footprint_size(length: i32, width: i32, axis: EntityLengthAxis) -> (i32, i32) {
+    let (length, width) = (length.max(1), width.max(1));
+    match axis {
+        EntityLengthAxis::X => (length, width),
+        EntityLengthAxis::Y => (width, length),
+    }
 }
 
 /// Placement rule: the surface required beneath each footprint cell, starting at the anchor.

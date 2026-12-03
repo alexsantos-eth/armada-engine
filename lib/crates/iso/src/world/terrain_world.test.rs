@@ -99,6 +99,7 @@ fn road_enabled_structures_materialize_paths_without_overwriting_their_footprint
         shape: EntityShape {
             height: 1,
             length: 1,
+            width: 1,
             axis: EntityLengthAxis::X,
             collision: vec![1.0],
         },
@@ -168,6 +169,7 @@ fn the_road_carves_through_a_zero_collision_prop_and_keeps_it_on_the_path() {
         shape: EntityShape {
             height: 1,
             length: 1,
+            width: 1,
             axis: EntityLengthAxis::X,
             collision: vec![1.0],
         },
@@ -195,6 +197,7 @@ fn the_road_carves_through_a_zero_collision_prop_and_keeps_it_on_the_path() {
         shape: EntityShape {
             height: 1,
             length: 1,
+            width: 1,
             axis: EntityLengthAxis::X,
             collision: vec![0.0],
         },

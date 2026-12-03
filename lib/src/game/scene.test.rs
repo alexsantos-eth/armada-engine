@@ -427,7 +427,7 @@ fn occlusion_sprite(cell: (f64, f64), cells: i32, along_y: bool) -> StandingSpri
         } else {
             (half, -quarter)
         },
-        cells,
+        size: if along_y { (1, cells) } else { (cells, 1) },
         along_y,
     }
 }

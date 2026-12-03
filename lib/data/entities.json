@@ -142,6 +142,31 @@
       }
     },
     {
+      "id": "house_garden",
+      "asset": {
+        "sprite": "/assets/house/block_house_garden.png"
+      },
+      "shape": {
+        "height": 2,
+        "length": 2,
+        "width": 2,
+        "axis": "x",
+        "collision": [
+          1,
+          0,
+          1,
+          1
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass",
+          "grass"
+        ],
+        "roadAccess": true
+      }
+    },
+    {
       "id": "smithy",
       "asset": {
         "sprite": "/assets/building/block_smithy.png"

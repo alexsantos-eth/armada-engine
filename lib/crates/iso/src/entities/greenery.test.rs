@@ -21,6 +21,7 @@ fn blueprint(id: &str, length: i32, axis: EntityLengthAxis, road_access: bool) -
         shape: EntityShape {
             height: 2,
             length,
+            width: 1,
             axis,
             collision: vec![0.5; length as usize],
         },
