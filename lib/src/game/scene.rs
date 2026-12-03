@@ -148,6 +148,8 @@ const SUBMERGED_SPEED: f64 = 0.004;
 const SUBMERGED_STRIPS: usize = 12;
 /// What the part of a swimmer under the water is multiplied by: a deep, dark blue.
 const SUBMERGED_TINT: Color = Color::new(0.16, 0.27, 0.47, 0.3);
+/// What it is multiplied by once the swimmer has sunk all the way under; between the two it blends.
+const SUNK_TINT: Color = SUBMERGED_TINT;
 
 /// A swimmer's drawing in two parts: the half above the water as it is, the half below it darkened
 /// as if the water covered it, the line between them rippling with `time_ms`.
@@ -159,14 +161,14 @@ pub(crate) fn submerged_halves(
     body: [(f64, f64); 4],
     (time_ms, sunk): (f64, f64),
 ) -> Vec<SpriteDraw> {
-    // Sinking, the water line climbs the body until all of it is under and as dark as can be.
+    // Sinking, the water line climbs the body until all of it is under, tinted [`SUNK_TINT`].
     let cut = SUBMERGED_CUT * (1.0 - sunk);
-    let keep = (1.0 - sunk) as f32;
+    let mix = |from: f32, to: f32| from + (to - from) * sunk as f32;
     let tint = Color::new(
-        SUBMERGED_TINT.r * keep,
-        SUBMERGED_TINT.g * keep,
-        SUBMERGED_TINT.b * keep,
-        SUBMERGED_TINT.a + (1.0 - SUBMERGED_TINT.a) * (1.0 - keep),
+        mix(SUBMERGED_TINT.r, SUNK_TINT.r),
+        mix(SUBMERGED_TINT.g, SUNK_TINT.g),
+        mix(SUBMERGED_TINT.b, SUNK_TINT.b),
+        mix(SUBMERGED_TINT.a, SUNK_TINT.a),
     );
     let wave = (
         SUBMERGED_WAVE.0,

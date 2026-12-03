@@ -792,9 +792,9 @@ fn a_swimmer_is_drawn_in_two_parts_the_lower_one_darkened() {
     assert_ne!(line(&still), line(&later));
 }
 
-/// Sunk all the way, the swimmer is drawn only in the dark tint, none of it left above the water.
+/// Sunk all the way, the swimmer is drawn only in the sunk tint, none of it left above the water.
 #[test]
-fn a_swimmer_that_has_sunk_is_wholly_dark() {
+fn a_swimmer_that_has_sunk_is_wholly_in_the_sunk_tint() {
     let key = DrawKey {
         depth: 1.0,
         layer: PLAYER_FRONT_LAYER,
@@ -818,6 +818,6 @@ fn a_swimmer_that_has_sunk_is_wholly_dark() {
     assert_eq!(sunk.len(), SUBMERGED_STRIPS);
     assert!(sunk.iter().all(|draw| matches!(
         &draw.kind,
-        DrawKind::Sprite { tint, .. } if tint.a == 1.0 && tint.r == 0.0 && tint.g == 0.0 && tint.b == 0.0
+        DrawKind::Sprite { tint, .. } if *tint == SUNK_TINT
     )));
 }
