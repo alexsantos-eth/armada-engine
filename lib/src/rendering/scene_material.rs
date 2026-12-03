@@ -279,24 +279,24 @@ vec4 water_paint(vec2 p, float shore) {
 
 // The foam of a wave lapping a vertical face: `s` runs along the face, in cells, and `h` is the
 // height above the waterline, in blocks. The crest swells and recedes, its edge is lumpy, bubbles
-// open holes in the body and droplets fly above it. Returns the foam's alpha.
+// open holes in the body. Returns the foam's alpha.
 float wall_foam(float s, float h) {
     float t = Time;
     float lap = 0.5 + 0.5 * sin(t * 0.9 + s * 0.7);
     float crest = 0.10 + 0.06 * sin(s * 6.0 + t * 1.3) + 0.035 * sin(s * 13.0 - t * 1.9)
         + 0.07 * (vnoise(vec2(s * 2.5, t * 0.35)) - 0.5);
     crest = max(crest * (0.55 + 0.45 * lap) + 0.10 * lap, 0.02);
-    vec3 bubbles = cells(vec2(s * 4.0, h * 8.0) + vec2(3.0, 1.0), t * 0.4);
-    float size = 0.10 + 0.18 * bubbles.z;
-    float hole = smoothstep(size, size + 0.06, bubbles.x + 0.08 * (vnoise(vec2(s * 9.0, h * 14.0)) - 0.5));
+    // Holes as lumpy and uneven as the foam on the water: the cells are warped by noise and each
+    // is sized on its own. A block is shorter on screen than a cell is long, so `h` is stretched.
+    vec2 q = vec2(s * 3.2, h * 5.2);
+    vec2 lump = vec2(vnoise(q * 1.5 + 3.0), vnoise(q * 1.5 + 17.0)) - 0.5;
+    vec3 bubbles = cells(q + vec2(3.1, 9.4) + 0.55 * lump, t * 0.35);
+    float size = 0.09 + 0.17 * bubbles.z;
+    float hole = smoothstep(size, size + 0.05, bubbles.x + 0.10 * (vnoise(q * 3.0) - 0.5));
     float body = 1.0 - smoothstep(crest - 0.06, crest + 0.015, h + 0.02 * sin(s * 21.0 + t * 2.0));
     float dense = smoothstep(crest * 0.7, 0.0, h);
     float foam = body * mix(hole, 1.0, dense);
-    // Droplets thrown above the crest, each one round.
-    vec3 spray = cells(vec2(s * 2.5, h * 5.0 - t * 0.3) + vec2(9.0, 4.0), t * 0.7);
-    float drop = (1.0 - smoothstep(0.14, 0.22, spray.x)) * step(0.75, spray.z)
-        * smoothstep(crest + 0.30, crest + 0.04, h) * step(crest, h);
-    return clamp(max(foam, drop), 0.0, 1.0);
+    return clamp(foam, 0.0, 1.0);
 }
 
 // The colour of a face with normal `n` under the sun of the phase and the fires near it.
