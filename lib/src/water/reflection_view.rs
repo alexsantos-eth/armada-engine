@@ -13,12 +13,12 @@ use crate::assets::sprites::{SpriteDraw, ground_key};
 /// How opaque what the water mirrors is drawn.
 pub const REFLECTION_ALPHA: f32 = 1.0;
 
-/// What the water multiplies the artwork by: a subtle blue cast, `#7b9ecc`, at
+/// What the water multiplies the artwork by: a subtle blue cast, `#9ac6ff`, at
 /// [`REFLECTION_ALPHA`], in one colour because the shader multiplies.
 pub const REFLECTION_TINT: Color = Color::new(
-    0x7b as f32 / 255.0,
-    0x9e as f32 / 255.0,
-    0xcc as f32 / 255.0,
+    0x9a as f32 / 255.0,
+    0xc6 as f32 / 255.0,
+    0xff as f32 / 255.0,
     REFLECTION_ALPHA,
 );
 
