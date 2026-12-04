@@ -18,8 +18,8 @@ use iso::services::{
 use macroquad::prelude::*;
 
 use crate::game::config::{
-    BUMP_LOUD_SPEED, BUMP_MIN_VOLUME, CHUNK_CULL_MARGIN, LAND_SOUND_MIN_IMPACT, SPLASH_LOUD_SPEED,
-    SPLASH_MIN_VOLUME, UNBOUNDED_CAMERA_LIMITS,
+    BUMP_LOUD_SPEED, BUMP_MIN_VOLUME, CHUNK_CULL_MARGIN, LAND_SOUND_MIN_IMPACT,
+    UNBOUNDED_CAMERA_LIMITS,
 };
 use crate::game::ground::ChunkGround;
 use crate::game::scene::frame_projection;
@@ -51,7 +51,6 @@ fn loop_for_motion(motion: PlayerMotionType, footing: Footing) -> Option<SoundLo
         PlayerMotionType::Walking => Some(SoundLoop::Walk(footing)),
         PlayerMotionType::Running => Some(SoundLoop::Run(footing)),
         PlayerMotionType::Flying => Some(SoundLoop::Jetpack),
-        PlayerMotionType::Swimming => Some(SoundLoop::Swim),
         _ => None,
     }
 }
@@ -468,7 +467,6 @@ impl Game {
             let _ = self.clock.advance(u64::from(ticks));
             let jumps_before = self.player.feedback.jumps;
             let landings_before = self.player.feedback.landings;
-            let splashes_before = self.player.feedback.splashes;
             let bumps_before = self.player.feedback.bumps;
             let mut ground = iso::npc::NpcGround {
                 ground: ChunkGround {
@@ -488,13 +486,6 @@ impl Game {
                 } else {
                     SoundEvent::Jump
                 });
-            }
-            if self.player.feedback.splashes > splashes_before {
-                let speed = self.player.feedback.splash_impact;
-                self.audio.play_with_volume(
-                    SoundEvent::Splash,
-                    (speed / SPLASH_LOUD_SPEED).clamp(SPLASH_MIN_VOLUME, 1.0),
-                );
             }
             if self.player.feedback.bumps > bumps_before {
                 let hit = self.player.feedback.bump_impact;

@@ -4,9 +4,9 @@
 use iso::entities::EntityEffect;
 use iso::projection::GridPoint;
 use iso::services::soundscape::{
-    BIRD_CALL_GAP_MS, BIRDS_PER_TREE, HEARING_FAR, WAVES_REACH, bird_call_due, bird_level,
-    combined, cricket_level, distance, distance_gain, ease_volume, flies_level, geyser_level,
-    waves_level, wind_level,
+    BIRD_CALL_GAP_MS, BIRDS_PER_TREE, CRICKET_CALL_GAP_MS, HEARING_FAR, WAVES_REACH, bird_call_due,
+    bird_level, combined, cricket_call_due, crickets_sing, distance, distance_gain, ease_volume,
+    flies_level, geyser_level, waves_level, wind_level,
 };
 use iso::services::{AmbientLoop, AudioService, BIRD_CALLS, SoundEvent};
 
@@ -165,6 +165,31 @@ impl Game {
             .play_with_volume(SoundEvent::BirdCall(phrase.min(BIRD_CALLS - 1)), level);
     }
 
+    /// Now and then, at night on grass, a cricket chirps one phrase: more often than the birds
+    /// call, never within `CRICKET_CALL_GAP_MS` of the last one.
+    fn maybe_chirp_a_cricket(
+        &mut self,
+        listener: GridPoint,
+        phase: iso::lighting::BakePhase,
+        frame_ms: f64,
+    ) {
+        self.since_cricket_call_ms += frame_ms.max(0.0);
+        if !crickets_sing(phase) || self.since_cricket_call_ms < CRICKET_CALL_GAP_MS {
+            return;
+        }
+        if !self.on_cricket_ground(listener)
+            || !cricket_call_due(
+                frame_ms,
+                self.since_cricket_call_ms,
+                self.bird_random.roll(),
+            )
+        {
+            return;
+        }
+        self.since_cricket_call_ms = 0.0;
+        self.audio.play(SoundEvent::CricketCall);
+    }
+
     /// Mixes the beds for this frame from the player's position and eases each one there over
     /// `frame_ms`.
     pub(crate) fn update_soundscape(&mut self, frame_ms: f64) {
@@ -184,11 +209,7 @@ impl Game {
                 world.biome(cell.x, cell.y).wind_strength
             });
         self.maybe_call_a_bird(listener, phase, frame_ms);
-        let crickets = if self.on_cricket_ground(listener) {
-            cricket_level(phase)
-        } else {
-            0.0
-        };
+        self.maybe_chirp_a_cricket(listener, phase, frame_ms);
         let targets = [
             (AmbientLoop::Wind, wind_level(strength, self.wind_ms)),
             (
@@ -199,7 +220,6 @@ impl Game {
                 AmbientLoop::Waves,
                 waves_level(self.nearest_water(listener)),
             ),
-            (AmbientLoop::Crickets, crickets),
             (
                 AmbientLoop::Flies,
                 flies_level_at(listener, &self.effect_spots),

@@ -28,12 +28,12 @@ committing.
 
 | File           | Kind   | Cycles @ CPS 1 | Why |
 |----------------|--------|----------------|-----|
-| `jump`, `air-jump`, `land`, `skid`, `climb`, `harvest-hit`, `harvest-fell`, `item-drop`, `item-collect`, `rabbit-hop`, `crab-step`, `bird-call-1..3`, `splash`, `bump`, `inventory-full`, `jetpack-on`, `jetpack-off`, `save`, `shop-buy`, `shop-sell` | one-shot | 1 | The engine plays events whose onset is inside the first cycle; everything sounds in the first octave. |
+| `jump`, `air-jump`, `land`, `skid`, `climb`, `harvest-hit`, `harvest-fell`, `item-drop`, `item-collect`, `rabbit-hop`, `crab-step`, `bird-call-1..3`, `crickets`, `bump`, `inventory-full`, `jetpack-on`, `jetpack-off`, `save`, `shop-buy`, `shop-sell` | one-shot | 1 | The engine plays events whose onset is inside the first cycle; everything sounds in the first octave. |
 | `walk-*`, `run-*` (`dirt`, `grass`, `sand`, `stone`), `jetpack` | loop | 1 | Exactly one cycle, so Macroquad can loop the file seamlessly (`looped: true`). |
-| `walk-ice`, `run-ice`, `swim` | loop | 1 | Same, for skating on ice and swimming strokes. |
+| `walk-ice`, `run-ice` | loop | 1 | Same, for footsteps on ice. |
 | `wind` | ambient loop | 4 | A longer bed so the repeat is not heard. The client sets its volume every frame (biome, gusts). |
 | `waves` | ambient loop | 8 | Two swells of surf; the client fades it with the distance to the water. |
-| `crickets`, `flies` | ambient loop | 2 | Night crickets on grass and the buzz around fly spots. |
+| `flies` | ambient loop | 2 | The buzz around fly spots. |
 | `geyser` | ambient loop | 2 | Same; the geyser's volume follows its burst in the client, so the file is only the steam. |
 
 Sample rate is 48000 Hz, stereo 16-bit PCM. A render fails loudly (non-zero

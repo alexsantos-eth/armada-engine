@@ -183,13 +183,28 @@ fn the_surf_is_loudest_at_the_edge_and_gone_far_from_the_water() {
 }
 
 #[test]
-fn crickets_sing_at_night_and_not_by_day() {
-    assert!(cricket_level(BakePhase::Night) > cricket_level(BakePhase::Dawn));
-    assert_eq!(cricket_level(BakePhase::Day), 0.0);
-    assert_eq!(
-        cricket_level(BakePhase::Dawn),
-        cricket_level(BakePhase::Sunset)
-    );
+fn crickets_sing_only_at_night_and_not_back_to_back() {
+    assert!(crickets_sing(BakePhase::Night));
+    for phase in [BakePhase::Dawn, BakePhase::Day, BakePhase::Sunset] {
+        assert!(!crickets_sing(phase));
+    }
+    assert!(!cricket_call_due(16.0, CRICKET_CALL_GAP_MS / 2.0, 0.0));
+    assert!(cricket_call_due(16.0, CRICKET_CALL_GAP_MS, 0.0));
+    assert!(!cricket_call_due(16.0, CRICKET_CALL_GAP_MS, 0.9));
+    // A call every gap plus about 40 s: more often than the birds' two to four minutes.
+    let mut random = crate::player::DustRandom::new(5);
+    let frame = 16.0;
+    let mut since = CRICKET_CALL_GAP_MS;
+    let mut calls = 0;
+    for _ in 0..(60.0 * 60_000.0 / frame) as u32 {
+        since += frame;
+        if cricket_call_due(frame, since, random.roll()) {
+            calls += 1;
+            since = 0.0;
+        }
+    }
+    let seconds_apart = 3600.0 / f64::from(calls);
+    assert!((60.0..=100.0).contains(&seconds_apart), "{seconds_apart} s");
 }
 
 #[test]

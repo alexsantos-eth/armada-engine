@@ -158,10 +158,6 @@ pub fn npc_art(kind: iso::npc::NpcKind) -> NpcArt {
 pub const PLAYER_JETPACK_DEPTH: f64 = 0.00001;
 /// How hard a landing must hit, in blocks per tick of impact, before it makes a sound.
 pub const LAND_SOUND_MIN_IMPACT: f64 = 0.1;
-/// Blocks per tick into the water at which the splash sounds at full volume.
-pub const SPLASH_LOUD_SPEED: f64 = iso::player::dust::SPLASH_FULL_SPEED;
-/// Quietest a splash sounds, so a wade is still heard.
-pub const SPLASH_MIN_VOLUME: f64 = 0.3;
 /// Columns per tick into a body at which a bump sounds at full volume.
 pub const BUMP_LOUD_SPEED: f64 = 0.2;
 /// Quietest a bump sounds.

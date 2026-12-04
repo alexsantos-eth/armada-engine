@@ -114,13 +114,24 @@ pub fn waves_level(nearest: Option<f64>) -> f64 {
     WAVES_LOUDEST * left * left
 }
 
-/// How much the crickets sing in `phase`: all night, a little at the edges of it and not by day.
-pub fn cricket_level(phase: BakePhase) -> f64 {
-    match phase {
-        BakePhase::Night => 0.8,
-        BakePhase::Dawn | BakePhase::Sunset => 0.25,
-        BakePhase::Day => 0.0,
+/// Whether crickets chirp in `phase`: only at night.
+pub fn crickets_sing(phase: BakePhase) -> bool {
+    phase == BakePhase::Night
+}
+
+/// Least real time between two cricket calls: 40 seconds, so they come more often than the birds
+/// but never as a steady bed.
+pub const CRICKET_CALL_GAP_MS: f64 = 40_000.0;
+/// Chance a minute, past the gap, that a cricket calls.
+pub const CRICKET_CALLS_PER_MINUTE: f64 = 1.5;
+
+/// Whether a cricket calls now: never within [`CRICKET_CALL_GAP_MS`] of the last call
+/// (`since_last_ms`), and past it with a chance over `elapsed_ms` of [`CRICKET_CALLS_PER_MINUTE`].
+pub fn cricket_call_due(elapsed_ms: f64, since_last_ms: f64, roll: f64) -> bool {
+    if since_last_ms < CRICKET_CALL_GAP_MS {
+        return false;
     }
+    roll < CRICKET_CALLS_PER_MINUTE * elapsed_ms.max(0.0) / 60_000.0
 }
 
 /// How far a swarm of flies carries, as a share of how far other sources do.

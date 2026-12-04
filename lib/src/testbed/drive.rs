@@ -203,7 +203,6 @@ fn finish(game: &Game, run: &ScriptRun) {
         iso::services::AmbientLoop::Wind,
         iso::services::AmbientLoop::Geyser,
         iso::services::AmbientLoop::Waves,
-        iso::services::AmbientLoop::Crickets,
         iso::services::AmbientLoop::Flies,
     ]
     .into_iter()

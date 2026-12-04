@@ -88,7 +88,7 @@ const SOUND_FILES: [(SoundEvent, &str); 24] = [
     (SoundEvent::BirdCall(0), "bird-call-1.wav"),
     (SoundEvent::BirdCall(1), "bird-call-2.wav"),
     (SoundEvent::BirdCall(2), "bird-call-3.wav"),
-    (SoundEvent::Splash, "splash.wav"),
+    (SoundEvent::CricketCall, "crickets.wav"),
     (SoundEvent::Bump, "bump.wav"),
     (SoundEvent::InventoryFull, "inventory-full.wav"),
     (SoundEvent::JetpackOn, "jetpack-on.wav"),
@@ -103,7 +103,7 @@ const SOUND_FILES: [(SoundEvent, &str); 24] = [
 const PITCHED_STEPS: [i32; 9] = [2, 4, 5, 7, 9, 11, 12, 14, 16];
 
 /// Looping sounds the client bundles; see [`SOUND_FILES`].
-const LOOP_FILES: [(SoundLoop, &str); 14] = [
+const LOOP_FILES: [(SoundLoop, &str); 13] = [
     (SoundLoop::Walk(Footing::Grass), "walk-grass.wav"),
     (SoundLoop::Walk(Footing::Sand), "walk-sand.wav"),
     (SoundLoop::Walk(Footing::Dirt), "walk-dirt.wav"),
@@ -117,16 +117,14 @@ const LOOP_FILES: [(SoundLoop, &str); 14] = [
     (SoundLoop::Run(Footing::Snow), "run-snow.wav"),
     (SoundLoop::Run(Footing::Ice), "run-ice.wav"),
     (SoundLoop::Jetpack, "jetpack.wav"),
-    (SoundLoop::Swim, "swim.wav"),
 ];
 
 /// The beds of the world the client bundles, all looping at once at their own volumes; see
 /// [`SOUND_FILES`].
-const AMBIENT_FILES: [(AmbientLoop, &str); 5] = [
+const AMBIENT_FILES: [(AmbientLoop, &str); 4] = [
     (AmbientLoop::Wind, "wind.wav"),
     (AmbientLoop::Geyser, "geyser.wav"),
     (AmbientLoop::Waves, "waves.wav"),
-    (AmbientLoop::Crickets, "crickets.wav"),
     (AmbientLoop::Flies, "flies.wav"),
 ];
 

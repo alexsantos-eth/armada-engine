@@ -208,6 +208,8 @@ pub(crate) struct Game {
     pub(crate) wind_ms: f64,
     /// Real time since a bird last sang, for the gap between calls.
     pub(crate) since_bird_call_ms: f64,
+    /// Real milliseconds since a cricket last chirped.
+    pub(crate) since_cricket_call_ms: f64,
     /// The draws that decide when a bird sings and which phrase.
     pub(crate) bird_random: iso::player::DustRandom,
 }
@@ -698,6 +700,7 @@ impl Game {
             phase_override: None,
             wind_ms: 0.0,
             since_bird_call_ms: 0.0,
+            since_cricket_call_ms: 0.0,
             bird_random: iso::player::DustRandom::new(world_seed),
             market: iso::economy::Market::open(
                 &economy,
