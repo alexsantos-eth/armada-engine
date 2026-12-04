@@ -3830,11 +3830,6 @@
       "placement": {
         "surfaces": [
           "grass"
-        ],
-        "additionalSurfaces": [
-          "ground",
-          "sand",
-          "path"
         ]
       }
     },
@@ -3854,11 +3849,6 @@
       "placement": {
         "surfaces": [
           "grass"
-        ],
-        "additionalSurfaces": [
-          "ground",
-          "sand",
-          "path"
         ]
       }
     },
@@ -3898,11 +3888,6 @@
       "placement": {
         "surfaces": [
           "grass"
-        ],
-        "additionalSurfaces": [
-          "ground",
-          "sand",
-          "path"
         ]
       }
     }

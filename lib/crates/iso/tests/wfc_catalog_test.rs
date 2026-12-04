@@ -105,17 +105,16 @@ fn shipped_wfc_content_grows_deterministically_on_a_grass_chunk() {
 }
 
 #[test]
-fn tundra_props_stay_in_their_biome_and_medium_rocks_collide() {
+fn tundra_props_stay_on_snow_and_medium_rocks_collide() {
     let entities = entities();
     for blueprint in entities
         .entities
         .iter()
         .filter(|blueprint| blueprint.id.starts_with("tundra_"))
     {
-        let zero = blueprint.shape.collision.iter().all(|&size| size <= 0.0);
         assert!(
-            !(zero && !blueprint.placement.additional_surfaces.is_empty()),
-            "{} would be scattered by the decor pass outside the tundra",
+            blueprint.placement.additional_surfaces.is_empty(),
+            "{} would grow on the sand and dirt of the tundra's coast, or be scattered outside it",
             blueprint.id
         );
     }
