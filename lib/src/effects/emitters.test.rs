@@ -179,14 +179,14 @@ fn the_brazier_burns_wider_than_the_torch() {
 
 #[test]
 fn what_glows_is_not_lit_and_what_does_not_is() {
-    assert!(!MoteKind::Spark.lit());
+    assert!(MoteKind::Spark.light().is_none());
     for kind in [
         MoteKind::Smoke,
         MoteKind::Drop,
         MoteKind::Steam,
         MoteKind::Leaf,
     ] {
-        assert!(kind.lit(), "{kind:?}");
+        assert!(kind.light().is_some(), "{kind:?}");
     }
     let lit = |kind, time| parts(&spot(kind), time).iter().filter(|p| p.lit).count();
     assert_eq!(lit(EntityEffect::Torch, 100.0), 0);
@@ -240,4 +240,10 @@ fn only_what_burns_has_a_flame_to_light_from() {
     ] {
         assert_eq!(flame_height(kind), None, "{kind:?}");
     }
+}
+
+#[test]
+fn water_is_shaded_gentler_than_smoke() {
+    assert!(MoteKind::Drop.light() < MoteKind::Smoke.light());
+    assert_eq!(MoteKind::Steam.light(), MoteKind::Drop.light());
 }

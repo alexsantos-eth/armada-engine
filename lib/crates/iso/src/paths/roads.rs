@@ -139,16 +139,21 @@ pub fn place_stairs(columns: &mut [TerrainColumn]) -> usize {
     for (index, direction) in candidates {
         let coord = columns[index].coord;
         let along_x = direction.x != 0;
-        let crosses = [(1, 0), (0, 1), (-1, 0), (0, -1)]
+        // Beside it, a flight across the other way or one running parallel is a second stair on the
+        // same step: only the flight ahead or behind (the next level) may touch.
+        let crowded = [(1, 0), (0, 1), (-1, 0), (0, -1)]
             .into_iter()
             .any(|(dx, dy)| {
                 let beside = WorldCoord {
                     x: coord.x.saturating_add(dx),
                     y: coord.y.saturating_add(dy),
                 };
-                axes.get(&beside).is_some_and(|&other| other != along_x)
+                axes.get(&beside).is_some_and(|&other| {
+                    let in_line = if along_x { dx != 0 } else { dy != 0 };
+                    other != along_x || !in_line
+                })
             });
-        if crosses {
+        if crowded {
             continue;
         }
         axes.insert(coord, along_x);
