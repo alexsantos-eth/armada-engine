@@ -3,6 +3,7 @@
 use super::shadow_view_atlas;
 use super::shadow_view_atlas::{ShadowAtlas, atlas_uv, square_in_slot};
 use super::shadow_view_masks::SilhouetteMasks;
+use iso::assets::stairs_sprite_source;
 use iso::assets::{InkBox, SpriteLayout};
 use iso::entities::Entity;
 use iso::grid::{CHUNK_SIZE, ChunkCoord, WorldCoord, to_chunk_coord};
@@ -13,7 +14,7 @@ use iso::lighting::{
     TerrainFace, parse_shadow_volumes, shade_grid, shaded_at, terrain_faces, volume_stamp,
 };
 use iso::projection::{GridPoint, ProjectionConfig, ScreenPoint, project_block};
-use iso::terrain::{TerrainColumn, TerrainMaterial};
+use iso::terrain::{TerrainColumn, TerrainMaterial, stairs_direction};
 use iso::world::ChunkManager;
 use macroquad::prelude::{get_time, screen_height, screen_width};
 use std::cell::RefCell;
@@ -91,6 +92,26 @@ pub const FACE_FLOOR: f64 = 10.0;
 pub const ENTITY_SHADE_COLUMNS: u32 = 6;
 pub const ENTITY_SHADE_ROWS: u32 = 10;
 
+/// Corners across a face of stairs, and down it: finer than a plain face, since the shadow is cut
+/// to the stairs sprite's outline.
+const STAIRS_FACE_STEPS: u32 = 8;
+
+/// The artwork of the stairs whose top block a face belongs to.
+#[derive(Clone, Copy)]
+struct StairsArt {
+    silhouette: u32,
+    ink: InkBox,
+    /// The column the artwork stands on, and the level of its top.
+    cell: (i32, i32),
+    level: f64,
+}
+
+/// An exposed vertical face of the ground, with the stairs sprite that does not fill it, if any.
+struct Wall {
+    face: TerrainFace,
+    stairs: Option<StairsArt>,
+}
+
 /// What one shown chunk's shadows amount to.
 struct Baked {
     /// Whether each column's top face carries any coverage at all, indexed as the chunk's own
@@ -159,7 +180,7 @@ struct Pending {
     map: GroundBake,
     shade: Vec<bool>,
     shaded: HashMap<(i32, i32), ShadeGrid>,
-    walls: Vec<TerrainFace>,
+    walls: Vec<Wall>,
     faces: Vec<(TerrainFace, Rc<ShadeLattice>)>,
     stage: Reading,
 }
@@ -651,7 +672,7 @@ impl ShadowScene {
                     &mut job.shaded,
                 );
                 job.stage = if done == 0 {
-                    job.walls = Self::walls_of(manager, job.coord);
+                    job.walls = self.walls_of(manager, job.coord);
                     Reading::Faces(0)
                 } else {
                     Reading::Entities(from + done)
@@ -907,25 +928,49 @@ impl ShadowScene {
     }
 
     /// The chunk's exposed vertical faces, ready to be shaded one step at a time.
-    fn walls_of(manager: &ChunkManager, coord: ChunkCoord) -> Vec<TerrainFace> {
+    fn walls_of(&self, manager: &ChunkManager, coord: ChunkCoord) -> Vec<Wall> {
         let Some(columns) = manager.terrain_chunk(coord) else {
             return Vec::new();
         };
         let level_at = |x: i32, y: i32| manager.column_at(x, y).map(|c| f64::from(c.elevation));
-        terrain_faces(
+        let faces = terrain_faces(
             columns
                 .iter()
                 .map(|c| (c.coord.x, c.coord.y, f64::from(c.elevation), c.surface)),
             level_at,
             FACE_FLOOR,
-        )
+        );
+        let art_of = |face: &TerrainFace| {
+            let column = manager.column_at(face.x, face.y)?;
+            if face.material != TerrainMaterial::Stairs || face.top != f64::from(column.elevation) {
+                return None;
+            }
+            let direction = stairs_direction(column.coord, column.elevation, |at| {
+                let other = manager.column_at(at.x, at.y)?;
+                Some((other.surface, other.elevation))
+            })?;
+            let source = stairs_sprite_source(direction)?;
+            Some(StairsArt {
+                silhouette: self.masks.index_of(source)?,
+                ink: self.masks.ink_of(source)?,
+                cell: (face.x, face.y),
+                level: f64::from(column.elevation),
+            })
+        };
+        faces
+            .into_iter()
+            .map(|face| Wall {
+                stairs: art_of(&face),
+                face,
+            })
+            .collect()
     }
 
     /// The shadow on `window` of the exposed faces starting at `window.from`, appended to `out`;
     /// returns how many it processed.
     fn shade_faces(
         &self,
-        walls: &[TerrainFace],
+        walls: &[Wall],
         casters: &[ShadowCaster],
         ground: &HeightField,
         window: Window,
@@ -933,21 +978,22 @@ impl ShadowScene {
     ) -> usize {
         let masks = &self.masks;
         let mut processed = 0;
-        for face in walls.iter().skip(window.from).take(window.count) {
+        for wall in walls.iter().skip(window.from).take(window.count) {
             processed += 1;
-            // A stairs sprite does not fill its cell: a face shadow would spill past its silhouette.
-            if face.material == TerrainMaterial::Stairs {
-                continue;
-            }
-            let mut grid =
-                Vec::with_capacity(((FACE_SHADE_STEPS + 1) * (FACE_SHADE_STEPS + 1)) as usize);
+            let face = &wall.face;
+            let steps = if wall.stairs.is_some() {
+                STAIRS_FACE_STEPS
+            } else {
+                FACE_SHADE_STEPS
+            };
+            let mut grid = Vec::with_capacity(((steps + 1) * (steps + 1)) as usize);
             let mut any = false;
-            for row in 0..=FACE_SHADE_STEPS {
-                let down = f64::from(row) / f64::from(FACE_SHADE_STEPS);
-                for column in 0..=FACE_SHADE_STEPS {
-                    let along = f64::from(column) / f64::from(FACE_SHADE_STEPS);
+            for row in 0..=steps {
+                let down = f64::from(row) / f64::from(steps);
+                for column in 0..=steps {
+                    let along = f64::from(column) / f64::from(steps);
                     let (x, y, elevation) = face.point(along, down);
-                    let coverage = shaded_at(
+                    let mut coverage = shaded_at(
                         ShadowPoint { x, y, elevation },
                         casters,
                         &self.light.shadow,
@@ -956,6 +1002,9 @@ impl ShadowScene {
                         &|index| masks.silhouette_of(index),
                         Some(ground),
                     );
+                    if let Some(art) = wall.stairs {
+                        coverage *= self.stairs_ink_at(art, (x, y, elevation));
+                    }
                     any |= coverage > 0.0;
                     grid.push(coverage as f32);
                 }
@@ -963,15 +1012,28 @@ impl ShadowScene {
             if any {
                 out.push((
                     *face,
-                    Rc::new(ShadeLattice::from_coverage(
-                        FACE_SHADE_STEPS,
-                        FACE_SHADE_STEPS,
-                        grid,
-                    )),
+                    Rc::new(ShadeLattice::from_coverage(steps, steps, grid)),
                 ));
             }
         }
         processed
+    }
+
+    /// How much of the stairs sprite there is at the world point `(x, y, level)`, `0.0` to `1.0`.
+    fn stairs_ink_at(&self, art: StairsArt, (x, y, level): (f64, f64, f64)) -> f64 {
+        let Some(silhouette) = self.masks.silhouette_of(art.silhouette) else {
+            return 0.0;
+        };
+        // In tile widths: a cell is half a tile wide and a quarter deep on screen, and a block
+        // rises by `box_height`.
+        let rise = self.box_height / self.tile_width;
+        let screen = |x: f64, y: f64, level: f64| ((x - y) * 0.5, -(x + y) * 0.25 - level * rise);
+        let (cx, cy) = (f64::from(art.cell.0) + 0.5, f64::from(art.cell.1) + 0.5);
+        let (anchor_x, anchor_y) = screen(cx, cy, art.level);
+        let (px, py) = screen(x, y, level);
+        let u = (px - anchor_x - art.ink.x) / art.ink.width;
+        let v = (py - (anchor_y + rise) - art.ink.y) / art.ink.height;
+        silhouette.at(u, v)
     }
 
     /// Queues the shadow on every exposed vertical face of `coord`'s ground.
