@@ -511,6 +511,12 @@ impl Game {
         manager.set_biomes(world_biomes);
         manager.set_wfc(wfc_catalog);
         manager.set_settlements(world_settlements);
+        // No threads on the web: the placement of a new chunk goes a few milliseconds per frame.
+        #[cfg(target_arch = "wasm32")]
+        manager.set_placement_budget(iso::world::PlacementBudget {
+            now_ms: || get_time() * 1000.0,
+            ms_per_frame: 3.0,
+        });
 
         let blank = scene.map_or(route.edits_the_world(), |scene| {
             scene.world == iso::testbed::SceneWorld::Blank

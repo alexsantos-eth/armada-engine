@@ -583,3 +583,39 @@ mod editing {
         assert!(manager.catalog().entities.is_empty());
     }
 }
+
+/// A clock that advances 1 ms every time it is read, so a 3 ms budget is a few steps.
+fn ticking_ms() -> f64 {
+    use std::sync::atomic::{AtomicU64, Ordering};
+    static CLOCK: AtomicU64 = AtomicU64::new(0);
+    CLOCK.fetch_add(1, Ordering::Relaxed) as f64
+}
+
+#[test]
+fn a_budgeted_manager_places_the_same_world_a_few_frames_later() {
+    let focus = ChunkCoord { cx: 0, cy: 0 };
+    let mut plain = ChunkManager::new(generator(), catalog());
+    plain.set_single_focus(focus);
+    for _ in 0..40 {
+        plain.tick();
+    }
+
+    let mut budgeted = ChunkManager::new(generator(), catalog());
+    budgeted.set_placement_budget(PlacementBudget {
+        now_ms: ticking_ms,
+        ms_per_frame: 3.0,
+    });
+    budgeted.set_single_focus(focus);
+    budgeted.tick();
+    assert!(
+        budgeted.entities_chunk(focus).is_none(),
+        "the first frame does not place a whole chunk"
+    );
+    for _ in 0..4000 {
+        budgeted.tick();
+    }
+
+    let plain = serde_json::to_value(plain.save_all()).expect("serialises");
+    let budgeted = serde_json::to_value(budgeted.save_all()).expect("serialises");
+    assert_eq!(plain, budgeted);
+}

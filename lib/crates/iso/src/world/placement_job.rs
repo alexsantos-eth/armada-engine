@@ -5,7 +5,7 @@ use std::thread::JoinHandle;
 
 use crate::biomes::field::WorldBiomes;
 use crate::entities::{
-    Entity, EntityCatalog, PlacementContent, PlacementRules, place_entities_with_content,
+    Entity, EntityCatalog, PlacementContent, PlacementPass, PlacementResult, PlacementRules,
     wfc::WfcCatalog,
 };
 use crate::grid::ChunkCoord;
@@ -46,36 +46,131 @@ fn turf(columns: &mut [TerrainColumn], blocks: &[bool]) -> usize {
     turfed
 }
 
-/// Turfs the bare ground of the settlement blocks and paves the settlement streets of `columns`,
-/// places entities on them and materializes the roads that join every building to the network,
-/// inline.
-fn place(
-    mut columns: Vec<TerrainColumn>,
-    catalog: &EntityCatalog,
-    content: &ChunkContent,
-) -> PlacementOutcome {
-    if let Some(settlements) = content.settlements.as_ref() {
-        let coords: Vec<_> = columns.iter().map(|column| column.coord).collect();
-        let _ = turf(&mut columns, &settlements.blocks_over(&coords));
-        let _ = pave(&mut columns, &settlements.streets_over(&coords));
+/// Where a [`PlacementTask`] is.
+enum TaskStage {
+    /// Nothing done yet: the settlement turf and streets come first.
+    Start,
+    /// The biome, lot, wfc and greenery passes, a unit at a time.
+    Pass(Box<PlacementPass>),
+    /// The roads, the eviction of what lost its footing and the decor remain.
+    Finish(Box<PlacementResult>),
+    Done(Option<PlacementOutcome>),
+}
+
+/// One chunk's placement as steps: every step is a bounded unit of work, so a build without
+/// threads can run them a few milliseconds per frame. Running them all is the same placement.
+pub(crate) struct PlacementTask {
+    columns: Vec<TerrainColumn>,
+    catalog: EntityCatalog,
+    content: ChunkContent,
+    stage: TaskStage,
+}
+
+impl PlacementTask {
+    pub(crate) fn new(
+        columns: Vec<TerrainColumn>,
+        catalog: EntityCatalog,
+        content: ChunkContent,
+    ) -> Self {
+        Self {
+            columns,
+            catalog,
+            content,
+            stage: TaskStage::Start,
+        }
     }
-    let result = place_entities_with_content(
-        &columns,
-        catalog,
-        PlacementRules::default(),
+
+    fn placement_content(content: &ChunkContent) -> PlacementContent<'_> {
         PlacementContent {
             biomes: content.biomes.as_ref(),
             wfc: content.wfc.as_ref(),
             settlements: content.settlements.as_ref(),
             seed: WORLD_SEED,
-        },
-    );
-    let _ = connect_roads_into(&mut columns, &result.entities);
-    let mut entities = result.entities;
-    let mut index = result.index;
-    let _ = evict_unsupported(&columns, &mut entities, &mut index);
-    entities.append(&mut place_decor(&columns, catalog, &mut index));
-    PlacementOutcome { columns, entities }
+        }
+    }
+
+    pub(crate) fn is_done(&self) -> bool {
+        matches!(self.stage, TaskStage::Done(_))
+    }
+
+    /// Does the next unit of work; returns whether the task is done.
+    pub(crate) fn step(&mut self) -> bool {
+        let stage = std::mem::replace(&mut self.stage, TaskStage::Done(None));
+        self.stage = match stage {
+            TaskStage::Start => {
+                if let Some(settlements) = self.content.settlements.as_ref() {
+                    let coords: Vec<_> = self.columns.iter().map(|column| column.coord).collect();
+                    let _ = turf(&mut self.columns, &settlements.blocks_over(&coords));
+                    let _ = pave(&mut self.columns, &settlements.streets_over(&coords));
+                }
+                let content = Self::placement_content(&self.content);
+                TaskStage::Pass(Box::new(PlacementPass::new(&self.columns, content)))
+            }
+            TaskStage::Pass(mut pass) => {
+                let content = Self::placement_content(&self.content);
+                if pass.advance(
+                    &self.columns,
+                    &self.catalog,
+                    PlacementRules::default(),
+                    content,
+                ) {
+                    TaskStage::Finish(Box::new(pass.finish()))
+                } else {
+                    TaskStage::Pass(pass)
+                }
+            }
+            TaskStage::Finish(result) => {
+                let PlacementResult {
+                    mut entities,
+                    mut index,
+                } = *result;
+                let _ = connect_roads_into(&mut self.columns, &entities);
+                let _ = evict_unsupported(&self.columns, &mut entities, &mut index);
+                entities.append(&mut place_decor(&self.columns, &self.catalog, &mut index));
+                TaskStage::Done(Some(PlacementOutcome {
+                    columns: std::mem::take(&mut self.columns),
+                    entities,
+                }))
+            }
+            done @ TaskStage::Done(_) => done,
+        };
+        self.is_done()
+    }
+
+    /// Steps until `out_of_time` says to stop (after at least one step) or the task is done.
+    pub(crate) fn run(&mut self, out_of_time: &mut dyn FnMut() -> bool) -> bool {
+        loop {
+            if self.step() {
+                return true;
+            }
+            if out_of_time() {
+                return false;
+            }
+        }
+    }
+
+    fn take(&mut self) -> Option<PlacementOutcome> {
+        match std::mem::replace(&mut self.stage, TaskStage::Done(None)) {
+            TaskStage::Done(outcome) => outcome,
+            other => {
+                self.stage = other;
+                None
+            }
+        }
+    }
+}
+
+/// Places a chunk start to finish, inline.
+#[cfg(not(target_arch = "wasm32"))]
+fn place(
+    columns: Vec<TerrainColumn>,
+    catalog: EntityCatalog,
+    content: ChunkContent,
+) -> PlacementOutcome {
+    let mut task = PlacementTask::new(columns, catalog, content);
+    while !task.step() {}
+    task.take()
+        .expect("a finished placement task holds its outcome")
 }
 
 /// One chunk's placement, listed from spawn until it is applied or dropped.
@@ -85,9 +180,8 @@ pub(crate) struct PlacementJob {
 }
 
 enum State {
-    /// Inline result, for the builds and platforms without threads.
-    #[cfg(target_arch = "wasm32")]
-    Inline(Option<PlacementOutcome>),
+    /// Steps run on the frame's own thread, for the builds and platforms without threads.
+    Stepped(Box<PlacementTask>),
     #[cfg(not(target_arch = "wasm32"))]
     Thread(JoinHandle<PlacementOutcome>),
     /// Placeholder taken by [`PlacementJob::take_outcome`], which never leaves it behind.
@@ -103,14 +197,15 @@ impl PlacementJob {
         catalog: EntityCatalog,
         content: ChunkContent,
     ) -> Self {
-        let handle = std::thread::spawn(move || place(columns, &catalog, &content));
+        let handle = std::thread::spawn(move || place(columns, catalog, content));
         Self {
             coord,
             state: State::Thread(handle),
         }
     }
 
-    /// Computes the placement inline, for the builds and platforms without threads.
+    /// Lines the placement up as steps, for the builds and platforms without threads; nothing runs
+    /// until [`PlacementJob::advance`] or a wait.
     #[cfg(target_arch = "wasm32")]
     pub(crate) fn spawn(
         coord: ChunkCoord,
@@ -118,17 +213,35 @@ impl PlacementJob {
         catalog: EntityCatalog,
         content: ChunkContent,
     ) -> Self {
+        Self::stepped(coord, columns, catalog, content)
+    }
+
+    /// A job whose steps run on the caller's thread.
+    pub(crate) fn stepped(
+        coord: ChunkCoord,
+        columns: Vec<TerrainColumn>,
+        catalog: EntityCatalog,
+        content: ChunkContent,
+    ) -> Self {
         Self {
             coord,
-            state: State::Inline(Some(place(columns, &catalog, &content))),
+            state: State::Stepped(Box::new(PlacementTask::new(columns, catalog, content))),
+        }
+    }
+
+    /// Runs a stepped job until `out_of_time` says stop (after at least one step); threads need
+    /// nothing. Returns whether the outcome is ready.
+    pub(crate) fn advance(&mut self, out_of_time: &mut dyn FnMut() -> bool) -> bool {
+        match &mut self.state {
+            State::Stepped(task) => task.run(out_of_time),
+            _ => self.is_finished(),
         }
     }
 
     /// Whether the outcome is ready, inline or not.
     pub(crate) fn is_finished(&self) -> bool {
         match &self.state {
-            #[cfg(target_arch = "wasm32")]
-            State::Inline(_) => true,
+            State::Stepped(task) => task.is_done(),
             #[cfg(not(target_arch = "wasm32"))]
             State::Thread(handle) => handle.is_finished(),
             State::Taken => true,
@@ -137,11 +250,18 @@ impl PlacementJob {
 
     /// Takes the outcome if it is ready, waiting for threads when `wait` is set.
     pub(crate) fn take_outcome(&mut self, wait: bool) -> Option<PlacementOutcome> {
-        let _ = wait;
         let state = std::mem::replace(&mut self.state, State::Taken);
         match state {
-            #[cfg(target_arch = "wasm32")]
-            State::Inline(outcome) => outcome,
+            State::Stepped(mut task) => {
+                if wait {
+                    while !task.step() {}
+                }
+                let outcome = task.take();
+                if outcome.is_none() {
+                    self.state = State::Stepped(task);
+                }
+                outcome
+            }
             #[cfg(not(target_arch = "wasm32"))]
             State::Thread(handle) => {
                 if !wait && !handle.is_finished() {

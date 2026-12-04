@@ -784,43 +784,113 @@ fn clump_fields(
     (fields, clump_of)
 }
 
-/// Solves one chunk and returns the entities it grows, in column order.
-pub fn solve_chunk(
-    columns: &[TerrainColumn],
-    catalog: &EntityCatalog,
-    content: WfcContent<'_>,
-    claimed: &[bool],
-    placed: &mut SpatialIndex<Entity>,
-) -> Vec<Entity> {
-    let wfc = content.wfc;
-    let seed = content.seed;
-    let weights = ZoneWeights::of(columns, catalog, content);
-    let n = columns.len();
-    let caps = build_caps(catalog, wfc);
-    let mut counts = vec![0.0; caps.limits.len()];
-    let columns_view = Columns::of(columns);
-    let mut occupied = vec![false; n];
-    for (index, column) in columns.iter().enumerate() {
-        occupied[index] = placed.at(column.coord).next().is_some();
+/// Collapsed cells per [`WfcSolve::advance`] step.
+const CELLS_PER_STEP: usize = 16;
+
+/// Where a [`WfcSolve`] is.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum SolveStage {
+    /// Listing the blueprints each cell could hold, one blueprint per step.
+    Candidates(usize),
+    /// Collapsing cells, a few per step.
+    Collapse,
+    Done,
+}
+
+/// The solve of one chunk as steps, so it can be spread over frames. It holds no borrow of its
+/// inputs: the caller hands the same ones to every step.
+pub struct WfcSolve {
+    weights: ZoneWeights,
+    caps: Caps,
+    counts: Vec<f64>,
+    occupied: Vec<bool>,
+    remaining: Vec<Vec<usize>>,
+    absorbed: Vec<bool>,
+    decided: Vec<bool>,
+    grown: Vec<Option<usize>>,
+    stage: SolveStage,
+}
+
+impl WfcSolve {
+    #[must_use]
+    pub fn new(
+        columns: &[TerrainColumn],
+        catalog: &EntityCatalog,
+        content: WfcContent<'_>,
+        placed: &SpatialIndex<Entity>,
+    ) -> Self {
+        let n = columns.len();
+        let caps = build_caps(catalog, content.wfc);
+        let counts = vec![0.0; caps.limits.len()];
+        let occupied = columns
+            .iter()
+            .map(|column| placed.at(column.coord).next().is_some())
+            .collect();
+        Self {
+            weights: ZoneWeights::of(columns, catalog, content),
+            caps,
+            counts,
+            occupied,
+            remaining: vec![Vec::new(); n],
+            absorbed: vec![false; n],
+            decided: vec![false; n],
+            grown: vec![None; n],
+            stage: SolveStage::Candidates(0),
+        }
     }
 
-    let blueprints = &catalog.entities;
-    let max_footprint = blueprints
-        .iter()
-        .map(|blueprint| blueprint.shape.cell_count())
-        .max()
-        .unwrap_or(1);
-    let mut scratch = Vec::with_capacity(max_footprint);
-    let mut remaining: Vec<Vec<usize>> = vec![Vec::new(); n];
-    for (bp, blueprint) in blueprints.iter().enumerate() {
+    #[must_use]
+    pub fn is_done(&self) -> bool {
+        self.stage == SolveStage::Done
+    }
+
+    /// Does the next unit of work with the inputs `new` was given; returns whether the solve is
+    /// done and its entities can be taken with [`finish`](Self::finish).
+    pub fn advance(
+        &mut self,
+        columns: &[TerrainColumn],
+        catalog: &EntityCatalog,
+        content: WfcContent<'_>,
+        claimed: &[bool],
+    ) -> bool {
+        match self.stage {
+            SolveStage::Candidates(bp) => {
+                self.list_candidates(columns, catalog, content.wfc, claimed, bp);
+                self.stage = if bp + 1 < catalog.entities.len() {
+                    SolveStage::Candidates(bp + 1)
+                } else {
+                    SolveStage::Collapse
+                };
+            }
+            SolveStage::Collapse => {
+                if !self.collapse(columns, catalog, content) {
+                    self.stage = SolveStage::Done;
+                }
+            }
+            SolveStage::Done => {}
+        }
+        self.is_done()
+    }
+
+    fn list_candidates(
+        &mut self,
+        columns: &[TerrainColumn],
+        catalog: &EntityCatalog,
+        wfc: &WfcCatalog,
+        claimed: &[bool],
+        bp: usize,
+    ) {
+        let blueprint = &catalog.entities[bp];
         if blueprint.npc.is_some() || claimed.get(bp).copied().unwrap_or(false) {
-            continue;
+            return;
         }
         if wfc.weight_of(&blueprint.id) <= 0.0 {
-            continue;
+            return;
         }
+        let columns_view = Columns::of(columns);
+        let mut scratch = Vec::with_capacity(blueprint.shape.cell_count());
         for (cell, column) in columns.iter().enumerate() {
-            if weights.at(cell, bp) <= 0.0 {
+            if self.weights.at(cell, bp) <= 0.0 {
                 continue;
             }
             let anchor = column.coord;
@@ -830,7 +900,7 @@ pub fn solve_chunk(
             if scratch
                 .iter()
                 .any(|&coord| match columns_view.index(coord.x, coord.y) {
-                    Some(index) => occupied[index],
+                    Some(index) => self.occupied[index],
                     None => true,
                 })
             {
@@ -839,83 +909,109 @@ pub fn solve_chunk(
             if footprint_elevation(&columns_view, &scratch).is_none() {
                 continue;
             }
-            remaining[cell].push(bp);
+            self.remaining[cell].push(bp);
         }
     }
 
-    let mut absorbed = vec![false; n];
-    let mut decided = vec![false; n];
-    let mut grown: Vec<Option<usize>> = vec![None; n];
-
-    while let Some(cell) = select_cell(&remaining, &absorbed, &decided) {
-        let column = columns[cell].coord;
-        let total: f64 = remaining[cell]
-            .iter()
-            .map(|&bp| weights.at(cell, bp))
-            .sum::<f64>()
-            + wfc.empty_weight;
-        let mut roll_value = roll(seed, column.x, column.y) * total;
-        let mut pick: Option<usize> = None;
-        for &bp in &remaining[cell] {
-            let weight = weights.at(cell, bp);
-            if roll_value < weight {
-                pick = Some(bp);
-                break;
-            }
-            roll_value -= weight;
-        }
-        match pick {
-            None => {
-                decided[cell] = true;
-            }
-            Some(bp) => {
-                decided[cell] = true;
-                grown[cell] = Some(bp);
-                for &cap in &caps.of_bp[bp] {
-                    counts[cap] += 1.0;
-                    if counts[cap] >= caps.limits[cap] {
-                        enforce_cap(&mut remaining, &absorbed, &caps.members[cap]);
-                    }
+    /// Collapses up to [`CELLS_PER_STEP`] cells; returns whether any cell is left to collapse.
+    fn collapse(
+        &mut self,
+        columns: &[TerrainColumn],
+        catalog: &EntityCatalog,
+        content: WfcContent<'_>,
+    ) -> bool {
+        let wfc = content.wfc;
+        let blueprints = &catalog.entities;
+        let columns_view = Columns::of(columns);
+        for _ in 0..CELLS_PER_STEP {
+            let Some(cell) = select_cell(&self.remaining, &self.absorbed, &self.decided) else {
+                return false;
+            };
+            let column = columns[cell].coord;
+            let total: f64 = self.remaining[cell]
+                .iter()
+                .map(|&bp| self.weights.at(cell, bp))
+                .sum::<f64>()
+                + wfc.empty_weight;
+            let mut roll_value = roll(content.seed, column.x, column.y) * total;
+            let mut pick: Option<usize> = None;
+            for &bp in &self.remaining[cell] {
+                let weight = self.weights.at(cell, bp);
+                if roll_value < weight {
+                    pick = Some(bp);
+                    break;
                 }
-                let blueprint_ref = &blueprints[bp];
-                let cells = footprint_cells(&columns_view, column, blueprint_ref)
-                    .unwrap_or_else(|| vec![column]);
-                let mut claimed_coords: HashSet<WorldCoord> = HashSet::with_capacity(cells.len());
-                for &coord in &cells {
-                    claimed_coords.insert(coord);
-                    if let Some(index) = columns_view.index(coord.x, coord.y) {
-                        absorbed[index] = true;
-                    }
-                }
-                eliminate(
-                    columns,
-                    catalog,
-                    &mut remaining,
-                    &absorbed,
-                    &claimed_coords,
-                    bp,
-                );
+                roll_value -= weight;
             }
+            self.decided[cell] = true;
+            let Some(bp) = pick else { continue };
+            self.grown[cell] = Some(bp);
+            for &cap in &self.caps.of_bp[bp] {
+                self.counts[cap] += 1.0;
+                if self.counts[cap] >= self.caps.limits[cap] {
+                    enforce_cap(&mut self.remaining, &self.absorbed, &self.caps.members[cap]);
+                }
+            }
+            let cells = footprint_cells(&columns_view, column, &blueprints[bp])
+                .unwrap_or_else(|| vec![column]);
+            let mut claimed_coords: HashSet<WorldCoord> = HashSet::with_capacity(cells.len());
+            for &coord in &cells {
+                claimed_coords.insert(coord);
+                if let Some(index) = columns_view.index(coord.x, coord.y) {
+                    self.absorbed[index] = true;
+                }
+            }
+            eliminate(
+                columns,
+                catalog,
+                &mut self.remaining,
+                &self.absorbed,
+                &claimed_coords,
+                bp,
+            );
         }
+        true
     }
 
-    let mut entities = Vec::new();
-    for (cell, blueprint) in grown.iter().enumerate() {
-        let Some(bp) = blueprint else { continue };
-        let blueprint = &blueprints[*bp];
-        let anchor = columns[cell].coord;
-        let Some(cells) = footprint_cells(&columns_view, anchor, blueprint) else {
-            continue;
-        };
-        let Some(level) = footprint_elevation(&columns_view, &cells) else {
-            continue;
-        };
-        let entity = Entity::new(anchor.x, anchor.y, blueprint, level);
-        let footprint = get_shape_footprint(anchor, &blueprint.shape);
-        let _ = placed.insert(entity.clone(), &footprint);
-        entities.push(entity);
+    /// The entities the solve grew, in column order, standing in `placed`.
+    pub fn finish(
+        self,
+        columns: &[TerrainColumn],
+        catalog: &EntityCatalog,
+        placed: &mut SpatialIndex<Entity>,
+    ) -> Vec<Entity> {
+        let columns_view = Columns::of(columns);
+        let mut entities = Vec::new();
+        for (cell, blueprint) in self.grown.iter().enumerate() {
+            let Some(bp) = blueprint else { continue };
+            let blueprint = &catalog.entities[*bp];
+            let anchor = columns[cell].coord;
+            let Some(cells) = footprint_cells(&columns_view, anchor, blueprint) else {
+                continue;
+            };
+            let Some(level) = footprint_elevation(&columns_view, &cells) else {
+                continue;
+            };
+            let entity = Entity::new(anchor.x, anchor.y, blueprint, level);
+            let footprint = get_shape_footprint(anchor, &blueprint.shape);
+            let _ = placed.insert(entity.clone(), &footprint);
+            entities.push(entity);
+        }
+        entities
     }
-    entities
+}
+
+/// Solves one chunk and returns the entities it grows, in column order.
+pub fn solve_chunk(
+    columns: &[TerrainColumn],
+    catalog: &EntityCatalog,
+    content: WfcContent<'_>,
+    claimed: &[bool],
+    placed: &mut SpatialIndex<Entity>,
+) -> Vec<Entity> {
+    let mut solve = WfcSolve::new(columns, catalog, content, placed);
+    while !solve.advance(columns, catalog, content, claimed) {}
+    solve.finish(columns, catalog, placed)
 }
 
 #[cfg(test)]

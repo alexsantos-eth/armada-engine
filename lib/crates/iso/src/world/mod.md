@@ -48,7 +48,7 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 - [`set_single_focus`](chunk_manager.rs) — Establece un único foco sin asignar un nuevo vector en cada frame renderizado.
   - Firma: `pub fn set_single_focus(&mut self, focus: ChunkCoord) {`
 
-- [`tick`](chunk_manager.rs) — Avanza un frame: aplica los resultados del hilo de colocación, descubre, muestra y oculta chunks. El terreno se inserta síncronamente; la colocación de entidades es un trabajo en hilo (inline en `wasm32`) que aterriza unos frames después.
+- [`tick`](chunk_manager.rs) — Avanza un frame: aplica los resultados del hilo de colocación, descubre, muestra y oculta chunks. El terreno se inserta síncronamente; la colocación de entidades es un trabajo en hilo que aterriza unos frames después. Con `set_placement_budget` (lo usa la build web, que no tiene hilos) corre en pasos en el hilo del frame, `ms_per_frame` de cada `tick`, y `ensure_entities` no espera: el chunk enseña sus entidades unos frames más tarde en vez de bloquear uno.
   - Firma: `pub fn tick(&mut self) -> Vec<ChunkCoord> {`
 
 - [`settle`](chunk_manager.rs) — Espera a que todos los trabajos de colocación en vuelo terminen y los aplica en el orden en que se crearon. La usan [`Self::save_all`] y [`Self::unload_chunk`] para que el guardado transporte las entidades recién colocadas; se conserva aquí pública por si algún camino del cliente necesita garantizarlo.
@@ -266,7 +266,7 @@ Esta sección cubre las funciones y constantes internas de producción. Describe
 - [`place`](placement_job.rs) — Convierte en hierba la tierra desnuda de las manzanas, pavimenta las calles de los poblados que cubren las columnas, coloca entidades sobre ellas, materializa sus caminos y esquila después el decor de piedras sobre las columnas talladas, inline; el hilo de colocación la ejecuta.
   - Firma: `fn place( mut columns: Vec<TerrainColumn>, catalog: &EntityCatalog, content: &ChunkContent, ) -> PlacementOutcome {`
 
-- [`spawn`](placement_job.rs) — Lanza el trabajo de colocación en un hilo; en `wasm32` lo calcula directamente en el frame.
+- [`spawn`](placement_job.rs) — Lanza el trabajo de colocación en un hilo; en `wasm32` lo deja en pasos (`stepped`), que `ChunkManager::tick` avanza dentro de su presupuesto. `PlacementTask` es la misma colocación partida en pasos acotados (turf y calles, un blueprint, lotes, wfc en trozos, greenery, caminos, decor): correrlos todos da el mismo resultado que correrlos de una vez.
   - Firma: `pub(crate) fn spawn( coord: ChunkCoord, columns: Vec<TerrainColumn>, catalog: EntityCatalog, content: ChunkContent, ) -> Self {`
   - El contenido de un chunk es `ChunkContent` ([placement_job.rs#L32](placement_job.rs)): los biomas, el catálogo wfc y los asentamientos del mundo, clonados para el hilo que lo resuelve.
 
