@@ -32,6 +32,7 @@ fn test_frames() -> TerrainFrames {
         Some((path_fallback, block));
     TerrainFrames {
         frames,
+        snow_path_frames: [None; 16],
         path_frames: std::array::from_fn(|mask| {
             Some((
                 SpriteFrame {

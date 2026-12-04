@@ -68,10 +68,25 @@ fn footing_under(game: &Game) -> Footing {
         x: game.player.x,
         y: game.player.y,
     });
-    game.manager
+    let footing = game
+        .manager
         .column_at(cell.x, cell.y)
         .and_then(|column| Footing::of(column.surface))
-        .unwrap_or(Footing::Dirt)
+        .unwrap_or(Footing::Dirt);
+    let snowy = game
+        .manager
+        .biomes()
+        .is_some_and(|world| world.biome(cell.x, cell.y).snowy);
+    snowed_on(footing, snowy)
+}
+
+/// Snow muffles the grass, the paths and the stairs of a snowy biome; sand and bare earth keep their
+/// own sound.
+fn snowed_on(footing: Footing, snowy: bool) -> Footing {
+    match footing {
+        Footing::Grass | Footing::Stone if snowy => Footing::Snow,
+        other => other,
+    }
 }
 
 /// Fires the skid and climb shots and keeps the loop bound to the player's motion state and the

@@ -271,6 +271,7 @@ pub(crate) fn surface_label(material: TerrainMaterial) -> &'static str {
         TerrainMaterial::Path => "Camino",
         TerrainMaterial::Stairs => "Gradas",
         TerrainMaterial::Water => "Agua",
+        TerrainMaterial::Ice => "Hielo",
     }
 }
 

@@ -103,3 +103,26 @@ fn shipped_wfc_content_grows_deterministically_on_a_grass_chunk() {
         );
     }
 }
+
+#[test]
+fn tundra_props_stay_on_snow_and_medium_rocks_collide() {
+    let entities = entities();
+    for blueprint in entities
+        .entities
+        .iter()
+        .filter(|blueprint| blueprint.id.starts_with("tundra_"))
+    {
+        assert!(
+            blueprint.placement.additional_surfaces.is_empty(),
+            "{} would grow on the sand and dirt of the tundra's coast, or be scattered outside it",
+            blueprint.id
+        );
+    }
+    for id in ["tundra_rock", "tundra_rock_2", "tundra_drift"] {
+        let blueprint = entities.entities.iter().find(|b| b.id == id).unwrap();
+        assert!(
+            blueprint.shape.collision.iter().any(|&size| size > 0.0),
+            "{id}"
+        );
+    }
+}

@@ -46,6 +46,10 @@ pub enum Footing {
     Dirt,
     /// Paths and stairs.
     Stone,
+    /// Snow: the grass and the paths of a snowy biome (decided by the client, which knows the biome).
+    Snow,
+    /// A frozen lake.
+    Ice,
 }
 
 impl Footing {
@@ -56,6 +60,7 @@ impl Footing {
             TerrainMaterial::Sand => Some(Self::Sand),
             TerrainMaterial::Ground => Some(Self::Dirt),
             TerrainMaterial::Path | TerrainMaterial::Stairs => Some(Self::Stone),
+            TerrainMaterial::Ice => Some(Self::Ice),
             TerrainMaterial::Water => None,
         }
     }

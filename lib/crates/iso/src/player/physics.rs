@@ -22,6 +22,8 @@ pub const PLAYER_RUN_STEP: f64 = PLAYER_RUN_SPEED / TICKS_PER_SECOND as f64;
 pub const PLAYER_GROUND_ACCEL: f64 = 0.05;
 /// Horizontal velocity removed per tick when releasing movement on land.
 pub const PLAYER_GROUND_BRAKE: f64 = 0.03;
+/// How much of the ground's grip (acceleration and braking) is left on ice: the player slides on.
+pub const PLAYER_ICE_GRIP: f64 = 0.2;
 /// Horizontal velocity change per tick while steering in the air.
 pub const PLAYER_AIR_ACCEL: f64 = 0.04;
 /// Horizontal velocity removed per tick when releasing movement in the air.
@@ -1267,7 +1269,18 @@ fn land(player: &mut PlayerState) {
     player.air_jumps = PLAYER_AIR_JUMPS;
 }
 
-fn accelerate_player(player: &mut PlayerState) {
+/// Whether the player stands on a frozen lake.
+fn on_ice<G: PlayerGround>(player: &PlayerState, ground: &G) -> bool {
+    let cell = get_player_column(GridPoint {
+        x: player.x,
+        y: player.y,
+    });
+    ground
+        .column_at(cell.x, cell.y)
+        .is_some_and(|column| column.surface == TerrainMaterial::Ice)
+}
+
+fn accelerate_player<G: PlayerGround>(player: &mut PlayerState, ground: &G) {
     if let Some(swim) = player.swim {
         let step = swim_step(player.running, swim.depth);
         let desired = GridPoint {
@@ -1298,6 +1311,11 @@ fn accelerate_player(player: &mut PlayerState) {
     };
     let turning = player.velocity.x * desired.x + player.velocity.y * desired.y < 0.0;
     let slowing = player.velocity.x.hypot(player.velocity.y) > step + 1e-9;
+    let grip = if !airborne && on_ice(player, ground) {
+        PLAYER_ICE_GRIP
+    } else {
+        1.0
+    };
     let rate = if airborne {
         if desired.x == 0.0 && desired.y == 0.0 {
             PLAYER_AIR_BRAKE
@@ -1315,7 +1333,7 @@ fn accelerate_player(player: &mut PlayerState) {
     } else {
         PLAYER_GROUND_ACCEL
     };
-    player.velocity = approach_velocity(player.velocity, desired, rate);
+    player.velocity = approach_velocity(player.velocity, desired, rate * grip);
 }
 
 fn step_once<G: PlayerGround>(
@@ -1897,7 +1915,7 @@ pub fn step_player<G: PlayerGround>(player: &mut PlayerState, ground: &mut G, ti
             player.bump_cooldown -= 1;
         }
         eject_player(player, ground);
-        accelerate_player(player);
+        accelerate_player(player, ground);
         if is_knocked_back(player) {
             player.velocity = GridPoint { x: 0.0, y: 0.0 };
         }

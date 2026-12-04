@@ -339,6 +339,64 @@
         "f0e0bc"
       ],
       "windStrength": 4.8
+    },
+    {
+      "id": "tundra",
+      "share": 14.0,
+      "treeCoverage": 0.5,
+      "trees": [
+        {
+          "blueprint": "tundra_pine",
+          "weight": 50.0
+        },
+        {
+          "blueprint": "tundra_spruce",
+          "weight": 35.0
+        },
+        {
+          "blueprint": "tundra_fir",
+          "weight": 30.0
+        },
+        {
+          "blueprint": "tundra_bush",
+          "weight": 8.0
+        },
+        {
+          "blueprint": "tundra_bush_2",
+          "weight": 8.0
+        },
+        {
+          "blueprint": "tundra_rock",
+          "weight": 6.0
+        },
+        {
+          "blueprint": "tundra_rock_2",
+          "weight": 4.0
+        },
+        {
+          "blueprint": "tundra_rock_small",
+          "weight": 8.0
+        },
+        {
+          "blueprint": "tundra_drift",
+          "weight": 10.0
+        }
+      ],
+      "grassTints": [
+        "dfeaf5",
+        "eef4fa",
+        "ffffff",
+        "f4f8fc",
+        "e6eef6"
+      ],
+      "groundTints": [
+        "9aa0a6",
+        "b4b9be",
+        "cdd1d4",
+        "e0e3e5"
+      ],
+      "windStrength": 3.0,
+      "snowy": true
     }
   ]
 }

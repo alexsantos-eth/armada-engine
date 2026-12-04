@@ -13,13 +13,15 @@ pub enum TerrainMaterial {
     Path,
     /// A flight of steps carrying the road from the level below up to this block's own top.
     Stairs,
+    /// A frozen lake in a snowy biome: walkable, and slippery underfoot.
+    Ice,
 }
 
 impl TerrainMaterial {
-    /// Whether anything may stand on a block of this material. Stairs carry only whoever walks them,
-    /// so no entity is ever placed on one.
+    /// Whether anything may stand on a block of this material. Stairs carry only whoever walks them
+    /// and a frozen lake is left bare, so no entity is ever placed on either.
     pub fn bears_entities(self) -> bool {
-        self != TerrainMaterial::Stairs
+        !matches!(self, TerrainMaterial::Stairs | TerrainMaterial::Ice)
     }
 }
 

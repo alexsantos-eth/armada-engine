@@ -67,6 +67,9 @@ FLINT, COPPER_BRIGHT = "#59606b", "#df8c50"                    # the tools: a fl
 HANDLE, NET, BONE_EDGE = "#9a6a3c", "#d9c58a", "#f4ecd2"       # a shaft's wood, the net's cord, a honed bone edge
 # the space minigame (artifacts/vox/space): the game's water, a deeper ocean and a glass cockpit
 WATER, WATER_DEEP, GLASS = "#4cc2e6", "#3586a8", "#9fe3ff"
+# the tundra (terrain_clay.py Snow, the snowy pines, rocks and bushes): fresh snow, its blue
+# shade for drifts and the underside of a cap, and the clear blue of ice
+SNOW, SNOW_SHADE, ICE = "#f4f8fc", "#d3e2ee", "#bfe6f2"
 # New colours go at the end: the indices of the files already written must not move.
 PALETTE = [LEAF, LEAF_DARK, LEAF_AUTUMN, ROSETTE, WOOD, BIRCH, BIRCH_MARK, BARK, CUT, MOSS,
            RED, WHITE, YELLOW, PINK, CAP, STEM, DOT, OCHRE, RUST, ROCK, ROCK_DARK,
@@ -81,7 +84,7 @@ PALETTE = [LEAF, LEAF_DARK, LEAF_AUTUMN, ROSETTE, WOOD, BIRCH, BIRCH_MARK, BARK,
            WAX, SINTER, HOT_WATER,
            SOIL_DEEP, SOIL_WET, CRACK, DEADWOOD, FUR,
            LEAF_DRY, CHAR, COPPER, FLINT, COPPER_BRIGHT, HANDLE, NET, BONE_EDGE,
-           WATER, WATER_DEEP, GLASS]
+           WATER, WATER_DEEP, GLASS, SNOW, SNOW_SHADE, ICE]
 
 
 def box(x, y, z0, sx, sy, sz, color, r):
@@ -521,7 +524,7 @@ def fish_flat(color):
             box(9, 0, 0, 4, 9, 3, color, 1), box(-9, 2, 2, 2, 2, 2, SOOT, 0)]
 
 
-LEAVES = dict(green=LEAF, dark=LEAF_DARK, autumn=LEAF_AUTUMN, blossom=PINK, dry=LEAF_DRY)
+LEAVES = dict(green=LEAF, dark=LEAF_DARK, autumn=LEAF_AUTUMN, blossom=PINK, dry=LEAF_DRY, snow=SNOW)
 BARKS = dict(brown=WOOD, birch=BIRCH, timber=TIMBER, dead=DEADWOOD, char=CHAR)
 STONES = dict(grey=ROCK, dark=ROCK_DARK, sand=STONE_SAND, clay=STONE_CLAY)
 WALLS = dict(plank=PLANK, timber=TIMBER, plaster=PLASTER)
@@ -564,6 +567,10 @@ PIECES = {
     "pebble_m": (lambda c: [box(0, 0, 0, 9, 8, 4, c, 1.6)], {"": ROCK_DARK}),
     "pebble_l": (lambda c: [box(0, 0, 0, 12, 10, 6, c, 2.4)], {"": ROCK}),
     "rock_s": (lambda c: [box(0, 0, 0, 14, 12, 8, c, 3.4)], {"": ROCK_DARK}),
+    # the tundra: the same rocks under a cap of snow, and a low drift
+    "rock_s_snow": (lambda c: [box(0, 0, 0, 14, 12, 8, ROCK_DARK, 3.4), box(0, 0, 5, 12, 10, 5, c, 3)], {"": SNOW}),
+    "rock_l_snow": (lambda c: [box(0, 0, 0, 30, 26, 18, ROCK, 7), box(-1, 0, 13, 26, 22, 8, c, 6.5)], {"": SNOW}),
+    "snow_drift": (lambda c: [box(0, 0, 0, 40, 34, 12, c, 5.5), box(-6, -4, 7, 24, 20, 8, c, 4)], {"": SNOW}),
     "rock_l": (lambda c: [box(0, 0, 0, 30, 26, 18, c, 7), box(-2, -1, 16, 20, 16, 3, MOSS, 1.4)], {"": ROCK}),
 
     # ---- kit 2: stone -------------------------------------------------------------------

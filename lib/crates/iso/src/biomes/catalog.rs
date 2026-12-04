@@ -34,6 +34,8 @@ pub struct Biome {
     pub grass_tints: Vec<u32>,
     /// Bare-ground multipliers `0xRRGGBB`, ordered dark to light.
     pub ground_tints: Vec<u32>,
+    /// Whether snow lies over this biome: its grass is drawn as snow and its water freezes over.
+    pub snowy: bool,
 }
 
 /// The versioned biomes catalogue, `schema_version` is [`BIOMES_SCHEMA_VERSION`].
@@ -173,6 +175,8 @@ struct RawBiome {
     wind_strength: f64,
     grass_tints: Vec<String>,
     ground_tints: Vec<String>,
+    #[serde(default)]
+    snowy: bool,
 }
 
 /// A biome that declares no wind sways at the authored amplitude.
@@ -255,6 +259,7 @@ pub fn parse_biomes(json: &str, entities: &EntityCatalog) -> Result<BiomeCatalog
             wind_strength: raw_biome.wind_strength,
             grass_tints,
             ground_tints,
+            snowy: raw_biome.snowy,
         });
     }
     Ok(BiomeCatalog {

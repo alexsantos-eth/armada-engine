@@ -929,6 +929,82 @@ def tall_grass_5():
             + put("wildflower", 4, 24, 0, "white") + put("wildflower", -26, 26, 0, "red"))
 
 
+def snowcap(cells, x, y, z, cell=M, name="leaf_dome", rise=17):
+    """A dusting of snow on top of the leaf layer that starts at z: a tuft on each cell."""
+    return layer(cells, x, y, z + rise, "snow", name, cell)
+
+
+def snowdisc(x, y, z):
+    """A flat plate of snow lying on a slim tier."""
+    return put("leaf_slab", x, y, z + 15, "snow")
+
+
+def snow_pine():
+    """tundra_pine: tree_3's cone in dark needles, each tier carrying a cap of snow."""
+    c = -5
+    return (trunk(0, 0, 2) + layer(RING, c, c, 40, "dark") + snowcap(RING, c, c, 40)
+            + layer(PLUS, c, c, 68, "dark") + snowcap(PLUS, c, c, 68)
+            + layer(QUAD, c, c, 96, "dark") + snowcap(QUAD, c, c, 96, 22)
+            + layer(QUAD, c, c, 124, "dark", "leaf_block_small", 22)
+            + put("leaf_block_small", c, c, 144, "dark") + put("leaf_tuft", c, c, 158, "snow"))
+
+
+def snow_spruce():
+    """tundra_spruce: tree_16's slim spruce, a snow tuft resting on every tier."""
+    c = -3
+    out = trunk(c, c, 2, name="trunk_thin") + layer(QUAD[:3], c, c, 50, "dark", "leaf_block_small", 22)
+    out += snowdisc(c, c, 50)
+    for z in (70, 90, 110):
+        out += layer(QUAD, c, c, z, "dark", "leaf_block_small", 22) + snowdisc(c, c, z)
+    return out + put("leaf_block_small", c, c, 130, "dark") + put("leaf_block_small", c, c, 150, "dark") \
+        + put("leaf_tuft", c, c, 158, "snow")
+
+
+def snow_fir():
+    """tundra_fir: tree_21's broad fir, heavy with snow on its skirt."""
+    c = -5
+    return (trunk(0, 0, 2) + layer(RING, c, c, 38, "dark") + snowcap(RING, c, c, 38)
+            + layer(FULL, c, c, 66, "dark") + snowcap(FULL, c, c, 66)
+            + layer(PLUS, c, c, 94, "dark") + snowcap(PLUS, c, c, 94)
+            + layer(QUAD, c, c, 122, "dark", "leaf_block_small", 22)
+            + put("leaf_block_small", c, c, 142, "dark") + put("leaf_tuft", c, c, 158, "snow"))
+
+
+def snow_bush():
+    """tundra_bush: a low mound of dark leaf under a blanket of snow, two red berries showing."""
+    c = -4
+    return (layer(RING, c, c, 0, "dark") + layer(PLUS, c, c, 28, "dark") + snowcap(PLUS, c, c, 28)
+            + fruits([(c + 41, c + 4, 10), (c - 24, c + 41, 8)]))
+
+
+def snow_bush_2():
+    """tundra_bush_2: three dark domes of leaf, snow on each."""
+    return (put("leaf_dome", -14, -10, 0, "dark") + put("leaf_dome", 16, -4, 0, "dark")
+            + put("leaf_dome", 0, 18, 0, "dark") + put("leaf_tuft", -14, -10, 14, "snow")
+            + put("leaf_tuft", 16, -4, 14, "snow") + put("leaf_tuft", 0, 18, 14, "snow")
+            + put("pebble_m", 36, 34, 0))
+
+
+def snow_rock():
+    """tundra_rock: a big boulder under a thick cap of snow."""
+    return put("rock_l_snow", 0, -2, 0)
+
+
+def snow_rock_2():
+    """tundra_rock_2: a snowy boulder with a small stone and a pebble beside it."""
+    return (put("rock_l_snow", -10, 4, 0) + put("rock_s_snow", 20, -14, 0) + put("pebble_m", 4, -20, 0))
+
+
+def snow_rock_small():
+    """tundra_rock_small: one loose stone with a cap of snow."""
+    return put("rock_s_snow", 3, -4, 0)
+
+
+def snow_drift():
+    """tundra_drift: a low drift of snow with a tuft of dry grass and a stone sticking out."""
+    return put("snow_drift", 0, 0, 0) + put("grass_tuft", 24, -14, 0, "dry") + put("rock_s", -30, 26, 0)
+
+
 MODELS = {
     "tree": (fruit_tree, (1, 1, 2), "tree/block.png"),
     "tree_2": (leafy, (1, 1, 2), "tree/block_2.png"),
@@ -1025,6 +1101,15 @@ MODELS = {
     "ground_grove_dead_2x1": (lambda: ground_grove("dead", "x"), (2, 1, 2), "barren/block_ground_grove_dead_2x1.png"),
     "ground_grove_dead_1x2": (lambda: ground_grove("dead", "y"), (1, 2, 2), "barren/block_ground_grove_dead_1x2.png"),
     "ground_grove_burnt_2x1": (lambda: ground_grove("burnt", "x"), (2, 1, 2), "barren/block_ground_grove_burnt_2x1.png"),
+    "tundra_pine": (snow_pine, (1, 1, 2), "tundra/block_pine.png"),
+    "tundra_spruce": (snow_spruce, (1, 1, 2), "tundra/block_spruce.png"),
+    "tundra_fir": (snow_fir, (1, 1, 2), "tundra/block_fir.png"),
+    "tundra_bush": (snow_bush, (1, 1, 1), "tundra/block_bush.png"),
+    "tundra_bush_2": (snow_bush_2, (1, 1, 1), "tundra/block_bush_2.png"),
+    "tundra_rock": (snow_rock, (1, 1, 1), "tundra/block_rock.png"),
+    "tundra_rock_2": (snow_rock_2, (1, 1, 1), "tundra/block_rock_2.png"),
+    "tundra_rock_small": (snow_rock_small, (1, 1, 1), "tundra/block_rock_small.png"),
+    "tundra_drift": (snow_drift, (1, 1, 1), "tundra/block_drift.png"),
     "ground_grove_burnt_1x2": (lambda: ground_grove("burnt", "y"), (1, 2, 2), "barren/block_ground_grove_burnt_1x2.png"),
 }
 

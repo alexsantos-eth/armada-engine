@@ -68,7 +68,8 @@ fn catalog_json() -> &'static str {
                     { "blueprint": "tree_3", "weight": 60.0 }
                 ],
                 "grassTints": ["8fa884", "a9bda0", "c8d4b6", "cfdcc4", "dde5cd"],
-                "groundTints": ["8f8878", "a49d8d", "b8b1a1", "cfc9ba", "e2ddd2"]
+                "groundTints": ["8f8878", "a49d8d", "b8b1a1", "cfc9ba", "e2ddd2"],
+                "snowy": true
             }
         ]
     }"#
@@ -87,6 +88,13 @@ fn parses_a_valid_catalog() {
     assert_eq!(temperate.trees[0].blueprint, "tree");
     assert_eq!(temperate.grass_tints[0], 0x00bf_d5bd);
     assert_eq!(temperate.ground_tints[0], 0x00ff_ffff);
+}
+
+#[test]
+fn a_biome_is_snowy_only_when_it_says_so() {
+    let parsed = parse_biomes(catalog_json(), &entities()).expect("valid biomes");
+    assert!(!parsed.biomes[0].snowy);
+    assert!(parsed.biomes[1].snowy);
 }
 
 #[test]

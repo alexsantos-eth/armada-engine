@@ -218,3 +218,14 @@ fn entering_a_motion_fires_its_one_shot_when_there_is_one() {
     assert_eq!(shot_for_entering(Walking), None);
     assert_eq!(shot_for_entering(Idle), None);
 }
+
+#[test]
+fn snow_muffles_the_grass_and_the_paths_but_not_the_sand_or_the_earth() {
+    for footing in [Footing::Grass, Footing::Stone] {
+        assert_eq!(snowed_on(footing, true), Footing::Snow);
+        assert_eq!(snowed_on(footing, false), footing);
+    }
+    for footing in [Footing::Sand, Footing::Dirt] {
+        assert_eq!(snowed_on(footing, true), footing);
+    }
+}

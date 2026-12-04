@@ -1,0 +1,21 @@
+{
+ "world": "procedural",
+ "window": [1280, 800],
+ "zoom": 0.9,
+ "phase": "day",
+ "centre": [100, 370],
+ "player": [100, 370],
+ "steps": [
+  "settle",
+  { "wait": { "frames": 120 } },
+  { "shot": "tundra-0-pines.png" },
+  { "teleport": [90, 342] },
+  "settle",
+  { "shot": "tundra-1-frozen-lake.png" },
+  { "teleport": [-20, -170] },
+  "settle",
+  { "shot": "tundra-2-village.png" }
+ ],
+ "out": "shots",
+ "maxFrames": 8000
+}
