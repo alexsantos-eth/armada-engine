@@ -1,10 +1,10 @@
 {
   "world": "procedural",
   "window": [1200, 760],
-  "zoom": 1.0,
+  "zoom": 0.8,
   "phase": "dawn",
-  "centre": [-12, 142],
-  "player": [-12, 142],
+  "centre": [258, 203],
+  "player": [258, 203],
   "steps": [
     "settle",
     { "wait": { "frames": 60 } },

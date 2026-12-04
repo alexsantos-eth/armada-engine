@@ -13,12 +13,12 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 
 ### `light_shafts.rs`
 
-Franjas de luz solar sobre unas pocas zonas del mundo, con un charco de luz donde aterrizan. Se ven al amanecer y, más tenues, de día; se inclinan al lado contrario de las sombras y respiran despacio. Los gradientes salen de texturas generadas al arrancar, sin assets.
+Franjas de luz solar sobre los poblados, como mucho tres por poblado y cada una en el centro de una de sus manzanas, con un charco de luz donde aterrizan. Miden unos dos bloques de ancho, se ven al amanecer y, más tenues, de día; se inclinan al lado contrario de las sombras y respiran despacio. Los gradientes salen de texturas generadas al arrancar, sin assets.
 
-- [`shaft_of_zone`](light_shafts.rs) — La franja de una zona de `ZONE_TILES` casillas, si le toca una.
-  - Firma: `pub fn shaft_of_zone(zx: i32, zy: i32) -> Option<Shaft> {`
-- [`shafts_around`](light_shafts.rs) — Las franjas de las zonas alrededor de una celda.
-  - Firma: `pub fn shafts_around(x: i32, y: i32) -> Vec<Shaft> {`
+- [`village_shafts`](light_shafts.rs) — Las franjas de un poblado: hasta `MAX_PER_VILLAGE` de sus manzanas, elegidas por un hash de su posición.
+  - Firma: `pub fn village_shafts(village: &Settlement) -> Vec<Shaft> {`
+- [`shafts_around`](light_shafts.rs) — Las franjas de los poblados al alcance de una celda.
+  - Firma: `pub fn shafts_around(field: &WorldSettlements, x: i32, y: i32) -> Vec<Shaft> {`
 - [`strength_for`](light_shafts.rs) — Cuánto quieren verse en una fase: plenas al amanecer, más tenues de día, nada el resto.
   - Firma: `pub fn strength_for(phase: BakePhase) -> f32 {`
 

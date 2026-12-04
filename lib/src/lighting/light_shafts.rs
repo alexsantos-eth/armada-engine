@@ -1,17 +1,20 @@
-//! Shafts of sunlight: soft diagonal bands over a few zones of the world, each with a pool of
+//! Shafts of sunlight: soft diagonal bands over the villages, at most three each, each with a pool of
 //! light where it lands. They show at dawn and, fainter, by day.
 
+use iso::grid::WorldCoord;
 use iso::lighting::BakePhase;
+use iso::settlements::{Settlement, WorldSettlements};
 use macroquad::prelude::*;
 
-/// Side of a zone, in tiles: each zone holds at most one shaft.
-pub const ZONE_TILES: i32 = 3;
+/// The most shafts one village gets.
+pub const MAX_PER_VILLAGE: usize = 3;
 
-/// How many zones in a hundred get a shaft.
-pub const ZONE_CHANCE: u32 = 36;
+/// How far from the player, in columns, villages are looked for, and the step of that search.
+const SEARCH_REACH: i32 = 21;
+const SEARCH_STEP: i32 = 3;
 
-/// How many zones around the player are looked at, per axis.
-pub const REACH_ZONES: i32 = 6;
+/// How far the player walks before the villages around are looked up again, in columns.
+const REFRESH_CELLS: i32 = 4;
 
 /// How fast the shafts fade in or out when the phase changes, in strength per second.
 pub const FADE_PER_SECOND: f32 = 0.8;
@@ -23,7 +26,7 @@ const LENGTH_TILES: f32 = 2.4;
 const LEAN: f32 = 0.9;
 
 /// Opacity of the broad band, the narrow one and the pool at full strength.
-const BROAD_ALPHA: f32 = 0.45;
+const BROAD_ALPHA: f32 = 0.38;
 const NARROW_ALPHA: f32 = 0.5;
 const POOL_ALPHA: f32 = 0.55;
 
@@ -35,7 +38,7 @@ const LIGHT: (f32, f32, f32) = (1.0, 0.94, 0.76);
 pub struct Shaft {
     pub x: f64,
     pub y: f64,
-    /// Width of the broad band, in tile widths.
+    /// Width of the broad band, in tile widths: about two blocks.
     pub width: f32,
     /// Share of the full length, in `[0.7, 1.0]`.
     pub length: f32,
@@ -59,31 +62,58 @@ fn zone_hash(zx: i32, zy: i32) -> u32 {
     h ^ (h >> 15)
 }
 
-/// The shaft of zone `(zx, zy)`, if it has one.
-pub fn shaft_of_zone(zx: i32, zy: i32) -> Option<Shaft> {
-    let h = zone_hash(zx, zy);
-    if h % 100 >= ZONE_CHANCE {
-        return None;
+/// The shafts of one village: up to [`MAX_PER_VILLAGE`] of its blocks, picked by a hash of where
+/// they stand so they are the same every time, each lighting the middle of its block.
+pub fn village_shafts(village: &Settlement) -> Vec<Shaft> {
+    let mut blocks = Vec::new();
+    for i in 0..village.cols() {
+        for j in 0..village.rows() {
+            if village.block_zone(i, j).is_none() {
+                continue;
+            }
+            let rect = village.block_rect(i, j);
+            let (x, y) = (
+                f64::from(rect.min_x + rect.max_x) / 2.0 + 0.5,
+                f64::from(rect.min_y + rect.max_y) / 2.0 + 0.5,
+            );
+            let h = zone_hash(rect.min_x, rect.min_y);
+            blocks.push((h, x, y));
+        }
     }
-    let unit = |shift: u32| f64::from((h >> shift) & 0xFF) / 255.0;
-    let inner = |unit: f64| 0.8 + unit * (f64::from(ZONE_TILES) - 1.6);
-    Some(Shaft {
-        x: f64::from(zx * ZONE_TILES) + inner(unit(8)),
-        y: f64::from(zy * ZONE_TILES) + inner(unit(16)),
-        width: 0.6 + unit(24) as f32 * 0.4,
-        length: 0.7 + unit(4) as f32 * 0.3,
-        phase: unit(20),
-    })
+    blocks.sort_by_key(|(h, _, _)| *h);
+    blocks
+        .into_iter()
+        .take(MAX_PER_VILLAGE)
+        .map(|(h, x, y)| {
+            let unit = |shift: u32| f64::from((h >> shift) & 0xFF) / 255.0;
+            Shaft {
+                x,
+                y,
+                width: 1.8 + unit(24) as f32 * 0.4,
+                length: 0.7 + unit(4) as f32 * 0.3,
+                phase: unit(20),
+            }
+        })
+        .collect()
 }
 
-/// The shafts of the zones within [`REACH_ZONES`] of the cell `(x, y)`.
-pub fn shafts_around(x: i32, y: i32) -> Vec<Shaft> {
-    let (cx, cy) = (x.div_euclid(ZONE_TILES), y.div_euclid(ZONE_TILES));
+/// The shafts of the villages within reach of the cell `(x, y)`.
+pub fn shafts_around(field: &WorldSettlements, x: i32, y: i32) -> Vec<Shaft> {
+    let mut seen: Vec<WorldCoord> = Vec::new();
     let mut shafts = Vec::new();
-    for zx in cx - REACH_ZONES..=cx + REACH_ZONES {
-        for zy in cy - REACH_ZONES..=cy + REACH_ZONES {
-            shafts.extend(shaft_of_zone(zx, zy));
+    let mut dx = -SEARCH_REACH;
+    while dx <= SEARCH_REACH {
+        let mut dy = -SEARCH_REACH;
+        while dy <= SEARCH_REACH {
+            if let Some(village) = field.settlement_at(x + dx, y + dy)
+                && !seen.contains(&village.center)
+            {
+                seen.push(village.center);
+                shafts.extend(village_shafts(&village));
+            }
+            dy += SEARCH_STEP;
         }
+        dx += SEARCH_STEP;
     }
     shafts
 }
@@ -147,6 +177,9 @@ pub struct LightShafts {
     pool: Texture2D,
     /// How strong they show now, `0.0` to `1.0`.
     pub strength: f32,
+    /// The shafts of the villages near `looked_from`, looked up again once the player moves on.
+    nearby: Vec<Shaft>,
+    looked_from: Option<(i32, i32)>,
 }
 
 impl LightShafts {
@@ -155,7 +188,7 @@ impl LightShafts {
         // Across: a soft edge on both sides. Along: nothing at the top, building up and easing
         // off at the foot where the pool takes over.
         let band = gradient(32, 96, |u, v| {
-            let edge = smooth(0.0, 0.5, u.min(1.0 - u));
+            let edge = smooth(0.0, 0.22, u.min(1.0 - u));
             edge * smooth(0.0, 0.5, v) * (1.0 - 0.95 * smooth(0.72, 1.0, v))
         });
         let pool = gradient(64, 64, |u, v| {
@@ -167,7 +200,21 @@ impl LightShafts {
             band,
             pool,
             strength: 0.0,
+            nearby: Vec::new(),
+            looked_from: None,
         }
+    }
+
+    /// The shafts of the villages around the cell `(x, y)`, from `field`.
+    pub fn nearby(&mut self, field: &WorldSettlements, (x, y): (i32, i32)) -> &[Shaft] {
+        let stale = self.looked_from.is_none_or(|(from_x, from_y)| {
+            (from_x - x).abs() >= REFRESH_CELLS || (from_y - y).abs() >= REFRESH_CELLS
+        });
+        if stale {
+            self.nearby = shafts_around(field, x, y);
+            self.looked_from = Some((x, y));
+        }
+        &self.nearby
     }
 
     /// Whether anything shows.

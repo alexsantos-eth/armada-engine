@@ -580,14 +580,18 @@ impl Game {
         sun: Vec3,
         projection: &ProjectionConfig,
     ) {
-        use crate::lighting::light_shafts::{PlacedShaft, approach, shafts_around, strength_for};
+        use crate::lighting::light_shafts::{PlacedShaft, approach, strength_for};
         let shafts = &mut self.light_shafts;
         shafts.strength = approach(shafts.strength, strength_for(phase), frame_ms);
         if !shafts.visible() {
             return;
         }
         let (x, y) = (self.player.x.floor() as i32, self.player.y.floor() as i32);
-        let placed: Vec<PlacedShaft> = shafts_around(x, y)
+        let Some(field) = self.manager.settlements() else {
+            return;
+        };
+        let nearby = self.light_shafts.nearby(field, (x, y)).to_vec();
+        let placed: Vec<PlacedShaft> = nearby
             .into_iter()
             .filter_map(|shaft| {
                 let column = self.manager.column_at(shaft.x as i32, shaft.y as i32)?;
