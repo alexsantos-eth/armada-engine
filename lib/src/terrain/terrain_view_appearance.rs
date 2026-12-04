@@ -44,6 +44,15 @@ const GROUND_TOPS: &[(&str, f64)] = &[
     ("/assets/ground/block_dry.png", 0.06),
 ];
 
+/// The looks of the snow that covers the grass of a snowy biome: three blocks with the same edges,
+/// so they join one another and are alternated cell by cell (`artifacts/vox/clay/terrain_clay.py`,
+/// `Snow`).
+const SNOW_LOOKS: &[&str] = &[
+    "/assets/snow/block.png",
+    "/assets/snow/block_2.png",
+    "/assets/snow/block_3.png",
+];
+
 /// Resolves the tops of one material against the atlas: the ones it lacks go to `missing`, the rest
 /// come back with their chances.
 fn resolve_tops(
@@ -151,6 +160,9 @@ pub struct TerrainLook {
     ground_tops: Option<CellRoll>,
     /// The other looks of each plain ground block, and the stream that picks one per cell.
     plains: (u64, Vec<(TerrainMaterial, Vec<Look>)>),
+    /// The snow that stands in for the grass in the snowy biomes, one look per cell at random; empty
+    /// when the atlas has none.
+    snow: (u64, Vec<Look>),
     /// The cells dressed by hand, which answer before the noise does; empty in a played world.
     dressing: Dressing,
 }
@@ -197,6 +209,13 @@ impl TerrainLook {
             }
             plains.push((*material, looks));
         }
+        let mut snow = Vec::new();
+        for source in SNOW_LOOKS {
+            match artwork(source) {
+                Some(look) => snow.push(look),
+                None => missing.push(*source),
+            }
+        }
         let plain_seed = seed ^ 0x9e37_79b9_7f4a_7c15;
         (
             Self {
@@ -205,6 +224,7 @@ impl TerrainLook {
                 grass_tops,
                 ground_tops,
                 plains: (plain_seed, plains),
+                snow: (seed ^ 0x3c6e_f372_fe94_f82b, snow),
                 dressing: Dressing::default(),
             },
             missing,
@@ -227,6 +247,33 @@ impl TerrainLook {
         self.tints
             .get(index)
             .and_then(|by_biome| by_biome[slot(material)].as_ref())
+    }
+
+    /// Whether snow lies over column `(x, y)`: its biome is a snowy one.
+    pub fn is_snowy(&self, x: i32, y: i32) -> bool {
+        self.biomes
+            .as_ref()
+            .is_some_and(|world| world.biome(x, y).snowy)
+    }
+
+    /// The snow block that covers the grass at column `(x, y)`, or `None` where no snow lies or the
+    /// atlas has none: a hand-dressed cell keeps its own grass.
+    fn snow_cover(
+        &self,
+        material: TerrainMaterial,
+        x: i32,
+        y: i32,
+    ) -> Option<(SpriteFrame, InkBox)> {
+        let (seed, looks) = &self.snow;
+        if material != TerrainMaterial::Grass
+            || looks.is_empty()
+            || !self.is_snowy(x, y)
+            || (!self.dressing.is_empty() && self.dressing.top(WorldCoord { x, y }).is_some())
+        {
+            return None;
+        }
+        let pick = lattice_at(*seed, i64::from(x), i64::from(y)) * looks.len() as f64;
+        looks.get(pick as usize).or(looks.last()).copied()
     }
 
     /// How many colour zones `material` is painted from at column `(x, y)`: what a chosen zone is
@@ -258,6 +305,9 @@ impl TerrainLook {
 
     /// The artwork of the top column `(x, y)` grows, if its material grows anything there.
     pub fn top(&self, material: TerrainMaterial, x: i32, y: i32) -> Option<(SpriteFrame, InkBox)> {
+        if let Some(snow) = self.snow_cover(material, x, y) {
+            return Some(snow);
+        }
         let chosen = (!self.dressing.is_empty())
             .then(|| self.dressing.top(WorldCoord { x, y }))
             .flatten();
@@ -282,6 +332,9 @@ impl TerrainLook {
         x: i32,
         y: i32,
     ) -> Option<(SpriteFrame, InkBox)> {
+        if let Some(snow) = self.snow_cover(material, x, y) {
+            return Some(snow);
+        }
         let (seed, plains) = &self.plains;
         let (_, looks) = plains.iter().find(|(kind, _)| *kind == material)?;
         if looks.is_empty() {

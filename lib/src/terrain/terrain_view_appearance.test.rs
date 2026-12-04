@@ -183,7 +183,10 @@ fn a_top_the_atlas_lacks_is_left_out_and_the_others_still_grow() {
 fn no_artwork_at_all_leaves_the_grass_plain() {
     let (look, missing) = TerrainLook::new(SEED, |_| None, None);
     let plains: usize = PLAIN_LOOKS.iter().map(|(_, looks)| looks.len()).sum();
-    assert_eq!(missing.len(), GRASS_TOPS.len() + GROUND_TOPS.len() + plains);
+    assert_eq!(
+        missing.len(),
+        GRASS_TOPS.len() + GROUND_TOPS.len() + plains + SNOW_LOOKS.len()
+    );
     assert!(look.grass_tops.is_none());
     assert!(look.ground_tops.is_none());
     assert!(columns(40).all(|(x, y)| look.top(TerrainMaterial::Ground, x, y).is_none()));
@@ -302,7 +305,7 @@ fn shipped_biomes() -> iso::biomes::WorldBiomes {
 #[test]
 fn the_shipped_biomes_validate_against_the_entity_catalog() {
     let biomes = shipped_biomes();
-    assert_eq!(biomes.biomes().len(), 4);
+    assert_eq!(biomes.biomes().len(), 5);
     let mut ids: Vec<&str> = biomes
         .biomes()
         .iter()
@@ -311,8 +314,59 @@ fn the_shipped_biomes_validate_against_the_entity_catalog() {
     ids.sort_unstable();
     assert_eq!(
         ids,
-        ["autumn_forest", "savanna", "taiga", "temperate_forest"]
+        [
+            "autumn_forest",
+            "savanna",
+            "taiga",
+            "temperate_forest",
+            "tundra"
+        ]
     );
+}
+
+/// Snow stands in for the grass exactly where the biome is a snowy one, and the shipped atlas has
+/// the three looks on the plain block's template.
+#[test]
+fn snow_covers_the_grass_of_the_snowy_biomes_only() {
+    let manifest = shipped();
+    let biomes = shipped_biomes();
+    let (look, missing) = TerrainLook::new(SEED, artwork(&manifest), Some(&biomes));
+    assert!(missing.is_empty(), "the atlas is missing {missing:?}");
+    let plain = artwork(&manifest)("/assets/grass/block.png")
+        .expect("the plain grass block")
+        .1;
+    let snowy = columns(400).filter(|&(x, y)| look.is_snowy(x * 3, y * 3));
+    let mut covered = 0;
+    for (x, y) in snowy {
+        let (x, y) = (x * 3, y * 3);
+        let (_, ink) = look
+            .top(TerrainMaterial::Grass, x, y)
+            .expect("snow lies on the grass of a snowy biome");
+        assert_eq!(
+            ink, plain,
+            "the snow is drawn on the plain block's template"
+        );
+        assert!(look.plain(TerrainMaterial::Grass, x, y).is_some());
+        assert!(look.top(TerrainMaterial::Sand, x, y).is_none());
+        covered += 1;
+    }
+    assert!(covered > 0, "no column of the probe lies in the tundra");
+    let bare = columns(400)
+        .map(|(x, y)| (x * 3, y * 3))
+        .filter(|&(x, y)| !look.is_snowy(x, y))
+        .all(|(x, y)| {
+            look.top(TerrainMaterial::Grass, x, y)
+                .is_none_or(|top| !look.snow.1.contains(&top))
+        });
+    assert!(bare, "snow fell outside the snowy biomes");
+}
+
+/// Without biome content nothing is snowy.
+#[test]
+fn a_world_without_biomes_has_no_snow() {
+    let manifest = shipped();
+    let (look, _) = TerrainLook::new(SEED, artwork(&manifest), None);
+    assert!(columns(30).all(|(x, y)| !look.is_snowy(x, y)));
 }
 
 /// Every land biome paints its own grass over at least one column, and no two biomes agree on every

@@ -284,6 +284,23 @@ vec4 water_paint(vec2 p, float shore) {
     return vec4(mix(colour, white, clamp(trail_foam, 0.0, 1.0) * body), clamp(shore_foam, 0.0, 1.0) * body);
 }
 
+// The colour of a sheet of ice over the water at world position `p` (cells), `shore` cells from the
+// shore: pale blue-white, deeper blue where the water is deep, a still net of cracks, a frost
+// grain, and a bank of snow against the shore.
+vec3 ice_paint(vec2 p, float shore) {
+    float deep = smoothstep(0.0, 5.0, shore);
+    vec3 colour = mix(vec3(0.84, 0.94, 0.98), vec3(0.58, 0.80, 0.92), deep);
+    colour += 0.07 * (vnoise(p * 7.0) - 0.5) + 0.05 * (vnoise(p * 2.3 + 11.0) - 0.5);
+    vec3 net = cells(p * 1.35 + vec2(2.0, 5.0), 0.0);
+    vec3 fine = cells(p * 3.1 + vec2(9.0, 1.0), 0.0);
+    float crack = 1.0 - smoothstep(0.0, 0.04, net.y - net.x);
+    float hair = 1.0 - smoothstep(0.0, 0.03, fine.y - fine.x);
+    colour = mix(colour, vec3(0.38, 0.64, 0.80), crack * step(0.4, fract(net.z * 3.7)) * 0.6);
+    colour = mix(colour, vec3(0.95, 0.98, 1.0), hair * step(0.7, fract(fine.z * 5.3)) * 0.5);
+    float snow = 1.0 - smoothstep(0.15, 1.2 + 0.7 * vnoise(p * 3.0), shore);
+    return mix(colour, vec3(0.97, 0.985, 1.0), snow);
+}
+
 // How far the swimmer's wake pushes the water at world position `p` (cells): the same rings that
 // bend the water's net, so what it mirrors moves with it.
 vec2 wake_push(vec2 p) {
@@ -390,6 +407,10 @@ void main() {
         }
         if (data.x > 4.5 && data.x < 5.5) {
             vec3 paint = water_paint(uv, data.y).rgb;
+            if (color.r > 0.004) {
+                // The red of the vertex is how frozen it is.
+                paint = mix(paint, ice_paint(uv, data.y), color.r);
+            }
             gl_FragColor = vec4(light_by(paint, vec3(0.0, 0.0, 1.0), false, 1.0), 1.0);
             return;
         }

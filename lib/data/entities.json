@@ -3697,6 +3697,220 @@
           "ground"
         ]
       }
+    },
+    {
+      "id": "tundra_pine",
+      "asset": {
+        "sprite": "/assets/tundra/block_pine.png",
+        "sway": {
+          "cut": 0.76,
+          "amplitude": 1,
+          "period": 3000
+        }
+      },
+      "shape": {
+        "height": 2,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0.15
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ]
+      }
+    },
+    {
+      "id": "tundra_spruce",
+      "asset": {
+        "sprite": "/assets/tundra/block_spruce.png",
+        "sway": {
+          "cut": 0.6,
+          "amplitude": 1.8,
+          "period": 3600
+        }
+      },
+      "shape": {
+        "height": 2,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0.15
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ]
+      }
+    },
+    {
+      "id": "tundra_fir",
+      "asset": {
+        "sprite": "/assets/tundra/block_fir.png",
+        "sway": {
+          "cut": 0.6,
+          "amplitude": 1.8,
+          "period": 4300
+        }
+      },
+      "shape": {
+        "height": 2,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0.15
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ]
+      }
+    },
+    {
+      "id": "tundra_bush",
+      "asset": {
+        "sprite": "/assets/tundra/block_bush.png"
+      },
+      "shape": {
+        "height": 1,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          1
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ],
+        "excludedSurfaces": [
+          "stairs"
+        ]
+      }
+    },
+    {
+      "id": "tundra_bush_2",
+      "asset": {
+        "sprite": "/assets/tundra/block_bush_2.png"
+      },
+      "shape": {
+        "height": 1,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0.5
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ],
+        "excludedSurfaces": [
+          "stairs"
+        ]
+      }
+    },
+    {
+      "id": "tundra_rock",
+      "asset": {
+        "sprite": "/assets/tundra/block_rock.png"
+      },
+      "shape": {
+        "height": 1,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0.2
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ],
+        "additionalSurfaces": [
+          "ground",
+          "sand",
+          "path"
+        ]
+      }
+    },
+    {
+      "id": "tundra_rock_2",
+      "asset": {
+        "sprite": "/assets/tundra/block_rock_2.png"
+      },
+      "shape": {
+        "height": 1,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0.2
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ],
+        "additionalSurfaces": [
+          "ground",
+          "sand",
+          "path"
+        ]
+      }
+    },
+    {
+      "id": "tundra_rock_small",
+      "asset": {
+        "drawUnderPlayer": true,
+        "sprite": "/assets/tundra/block_rock_small.png"
+      },
+      "shape": {
+        "height": 1,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0.0
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ],
+        "additionalSurfaces": [
+          "ground",
+          "sand",
+          "path"
+        ]
+      }
+    },
+    {
+      "id": "tundra_drift",
+      "asset": {
+        "drawUnderPlayer": true,
+        "sprite": "/assets/tundra/block_drift.png"
+      },
+      "shape": {
+        "height": 1,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0.0
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ],
+        "additionalSurfaces": [
+          "ground",
+          "sand",
+          "path"
+        ]
+      }
     }
   ]
 }

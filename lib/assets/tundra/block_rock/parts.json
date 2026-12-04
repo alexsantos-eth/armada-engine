@@ -1,0 +1,1 @@
+{"model":"tundra_rock","asset":"tundra/block_rock","tiles":[1,1,1],"voxels":{"per_tile":128,"per_block":85},"parts":[{"piece":"rock_l_snow","variant":"","collect":false,"at":[0.0,-2.0,0.0],"boxes":[{"c":[0.0,0.0,9.0],"h":[15.0,13.0,9.0],"r":7.0,"color":"9a9a96"},{"c":[-1.0,0.0,17.0],"h":[13.0,11.0,4.0],"r":4.0,"color":"f4f8fc"}]}]}

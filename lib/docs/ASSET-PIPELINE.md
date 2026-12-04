@@ -401,3 +401,7 @@ zonas de poblado (centro, mercado, talleres, borde y arcén para las luces).
 
 Cero. La ruta voxel no llama a ningún modelo de imagen. El posprocesado tampoco: ajustar fuerza,
 tono o empalme se hace sobre el render o sobre las constantes del pipeline.
+
+## Tundra (nieve)
+
+El bioma `tundra` (`data/biomes.json`, `"snowy": true`) usa tres bloques de nieve (`assets/snow/block*`, clase `Snow` de `terrain_clay.py`) en lugar de la hierba: el terreno los reparte casilla a casilla (`SNOW_LOOKS` en `src/terrain/terrain_view_appearance.rs`). Sus pinos, arbustos, rocas y ventisca salen de `vox_models.py` (`tundra_*`, `assets/tundra/`) con las variantes `snow` de las hojas y las piezas `rock_s_snow`, `rock_l_snow` y `snow_drift`. El agua de las casillas nevadas se hiela en el shader (`ice_paint`, `scene_material.rs`): cada esquina lleva su grado de hielo en el rojo del vértice, y la espuma se apaga donde todo es hielo.

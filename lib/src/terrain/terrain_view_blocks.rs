@@ -259,6 +259,17 @@ pub fn collect_terrain_sprites<H, W, S, T>(
                 && let Some(water) = water_at(column.coord.x, column.coord.y)
             {
                 let (x, y) = (column.coord.x as f32, column.coord.y as f32);
+                // Each corner freezes by the share of the four cells meeting there that lie in a
+                // snowy biome, so the ice thins out across a border instead of stopping at a line.
+                let (cx, cy) = (column.coord.x, column.coord.y);
+                let ice = [(0, 0), (1, 0), (1, 1), (0, 1)].map(|(dx, dy)| {
+                    let snowy = [(-1, -1), (0, -1), (-1, 0), (0, 0)]
+                        .into_iter()
+                        .filter(|(ox, oy)| look.is_snowy(cx + dx + ox, cy + dy + oy))
+                        .count();
+                    snowy as f32 / 4.0
+                });
+                let frozen = ice.iter().all(|&amount| amount >= 1.0);
                 out.push(
                     SpriteDraw::water(
                         key,
@@ -266,6 +277,7 @@ pub fn collect_terrain_sprites<H, W, S, T>(
                         [(x, y), (x + 1.0, y), (x + 1.0, y + 1.0), (x, y + 1.0)],
                         water.shore,
                     )
+                    .frozen(ice)
                     .on_surface(f64::from(column.elevation)),
                 );
                 // Where the bank rises from the water, its face carries the lap of the waves.
@@ -287,7 +299,9 @@ pub fn collect_terrain_sprites<H, W, S, T>(
                         x: column.coord.x + offset.0,
                         y: column.coord.y + offset.1,
                     };
-                    if height_at(bank).is_none_or(|height| f64::from(height) <= water.elevation) {
+                    if frozen
+                        || height_at(bank).is_none_or(|height| f64::from(height) <= water.elevation)
+                    {
                         continue;
                     }
                     let [(ax, ay), (bx, by)] = [edge.0, edge.1].map(|(dx, dy)| {
@@ -319,7 +333,7 @@ pub fn collect_terrain_sprites<H, W, S, T>(
                         ],
                     ));
                 }
-                if water.shore.iter().any(|&reach| reach < FOAM_REACH) {
+                if !frozen && water.shore.iter().any(|&reach| reach < FOAM_REACH) {
                     // Laid after what the water mirrors, so the reflection ends under the foam.
                     out.push(
                         SpriteDraw::foam(
