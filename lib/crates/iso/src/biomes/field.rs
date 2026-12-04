@@ -13,6 +13,13 @@ const FORMATION_LABEL_PREFIX: &str = "biomes-formations";
 /// Label for the field that lays the biomes down; changing it repaints the whole world.
 const FIELD_LABEL: &str = "biomes-field";
 
+/// Width of a frozen lake in world columns: small lakes, a few per snowy region.
+pub const LAKE_SCALE: f64 = 10.0;
+/// Share of a snowy biome's columns the frozen lakes cover.
+pub const LAKE_SHARE: f64 = 0.16;
+/// Label for the field the frozen lakes are cut from.
+const LAKE_LABEL: &str = "biomes-ice-lakes";
+
 /// Which biome covers a column: one broad field, cut into as many shares as the catalogue declares.
 #[derive(Clone, Debug)]
 pub struct BiomeField {
@@ -55,6 +62,9 @@ pub struct WorldBiomes {
     biomes: Vec<Biome>,
     field: BiomeField,
     formations: Vec<Option<VariantPicker>>,
+    lakes: NoiseField,
+    /// A snowy column is frozen where the lake field is below this.
+    lake_below: f64,
 }
 
 impl WorldBiomes {
@@ -81,16 +91,25 @@ impl WorldBiomes {
                 )
             })
             .collect();
+        let lakes = NoiseField::new(seed, LAKE_LABEL, LAKE_SCALE, 0.35);
+        let lake_below = quantile(&sorted_samples(&lakes), LAKE_SHARE);
         Self {
             biomes: catalog.biomes.clone(),
             field,
             formations,
+            lakes,
+            lake_below,
         }
     }
 
     /// The biome covering column `(x, y)`.
     pub fn biome(&self, x: i32, y: i32) -> &Biome {
         &self.biomes[self.biome_index(x, y)]
+    }
+
+    /// Whether column `(x, y)` lies in a frozen lake: a snowy biome, inside one of its lakes.
+    pub fn frozen(&self, x: i32, y: i32) -> bool {
+        self.biome(x, y).snowy && self.lakes.sample(x, y) < self.lake_below
     }
 
     /// The biomes of the catalogue, in catalogue order; tint slot sets are indexed the same.

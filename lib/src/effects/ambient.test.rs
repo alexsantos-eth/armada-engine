@@ -18,6 +18,7 @@ fn env(phase: BakePhase, surface: TerrainMaterial) -> SpawnEnv<'static> {
         height_at,
         surface_at,
         wind_at,
+        snowy_at: &|_x, _y| false,
     }
 }
 
@@ -215,4 +216,36 @@ fn collect_queues_one_voxel_per_particle() {
             "ambient particles draw as voxels"
         );
     }
+}
+
+#[test]
+fn snow_falls_only_over_snowy_biomes_in_any_phase() {
+    for phase in [BakePhase::Day, BakePhase::Night] {
+        let mut snowy = AmbientParticles::new(7);
+        let snowing = SpawnEnv {
+            snowy_at: &|_x, _y| true,
+            ..env(phase, TerrainMaterial::Grass)
+        };
+        run(&mut snowy, 4.0, &snowing);
+        assert!(
+            snowy.particles.iter().any(|p| p.kind == AmbientKind::Snow),
+            "snow falls in the {phase:?}"
+        );
+
+        let mut dry = AmbientParticles::new(7);
+        run(&mut dry, 4.0, &env(phase, TerrainMaterial::Grass));
+        assert!(dry.particles.iter().all(|p| p.kind != AmbientKind::Snow));
+    }
+}
+
+#[test]
+fn a_snowflake_sinks_and_dies_before_it_reaches_the_ground() {
+    let mut flake = Particle::snow(0.0, 0.0, 2.0, (0.0, 0.0), 1.5, 0.0);
+    let start = flake.height;
+    flake.age_ms = 400.0;
+    drift(&mut flake, 400.0);
+    assert!(flake.height < start, "it falls");
+    let landing = 2.0 + 0.1;
+    let reaches = start - SNOW_FALL * flake.life_ms / 1000.0;
+    assert!(reaches >= landing - 1e-9, "it is gone before it lands");
 }

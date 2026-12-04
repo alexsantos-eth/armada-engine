@@ -95,15 +95,19 @@ const SOUND_FILES: [(SoundEvent, &str); 16] = [
 const PITCHED_STEPS: [i32; 9] = [2, 4, 5, 7, 9, 11, 12, 14, 16];
 
 /// Looping sounds the client bundles; see [`SOUND_FILES`].
-const LOOP_FILES: [(SoundLoop, &str); 9] = [
+const LOOP_FILES: [(SoundLoop, &str); 13] = [
     (SoundLoop::Walk(Footing::Grass), "walk-grass.wav"),
     (SoundLoop::Walk(Footing::Sand), "walk-sand.wav"),
     (SoundLoop::Walk(Footing::Dirt), "walk-dirt.wav"),
     (SoundLoop::Walk(Footing::Stone), "walk-stone.wav"),
+    (SoundLoop::Walk(Footing::Snow), "walk-snow.wav"),
+    (SoundLoop::Walk(Footing::Ice), "walk-stone.wav"),
     (SoundLoop::Run(Footing::Grass), "run-grass.wav"),
     (SoundLoop::Run(Footing::Sand), "run-sand.wav"),
     (SoundLoop::Run(Footing::Dirt), "run-dirt.wav"),
     (SoundLoop::Run(Footing::Stone), "run-stone.wav"),
+    (SoundLoop::Run(Footing::Snow), "run-snow.wav"),
+    (SoundLoop::Run(Footing::Ice), "run-stone.wav"),
     (SoundLoop::Jetpack, "jetpack.wav"),
 ];
 

@@ -404,4 +404,8 @@ tono o empalme se hace sobre el render o sobre las constantes del pipeline.
 
 ## Tundra (nieve)
 
-El bioma `tundra` (`data/biomes.json`, `"snowy": true`) usa tres bloques de nieve (`assets/snow/block*`, clase `Snow` de `terrain_clay.py`) en lugar de la hierba: el terreno los reparte casilla a casilla (`SNOW_LOOKS` en `src/terrain/terrain_view_appearance.rs`). Sus pinos, arbustos, rocas y ventisca salen de `vox_models.py` (`tundra_*`, `assets/tundra/`) con las variantes `snow` de las hojas y las piezas `rock_s_snow`, `rock_l_snow` y `snow_drift`. El agua de las casillas nevadas se hiela en el shader (`ice_paint`, `scene_material.rs`): cada esquina lleva su grado de hielo en el rojo del vértice, y la espuma se apaga donde todo es hielo.
+El bioma `tundra` (`data/biomes.json`, `"snowy": true`) usa tres bloques de nieve (`assets/snow/block*`, clase `Snow` de `terrain_clay.py`) en lugar de la hierba, y sus caminos son los dieciséis `assets/snowpath/block_*` (`SnowPath`): el terreno los reparte casilla a casilla (`SNOW_LOOKS` en `src/terrain/terrain_view_appearance.rs`, `snow_path()` en `terrain_view_blocks.rs`). Sus pinos, arbustos, rocas y ventisca salen de `vox_models.py` (`tundra_*`, `assets/tundra/`) con las variantes `snow` de las hojas y las piezas `rock_s_snow`, `rock_l_snow` y `snow_drift`.
+
+Los lagos helados son terreno: `WorldBiomes::frozen` (ruido `LAKE_SCALE`, `LAKE_SHARE` de las columnas nevadas) convierte la hierba en `TerrainMaterial::Ice` al colocar el chunk (`placement_job.rs`, fuera de los poblados). El hielo se camina, no admite entidades y el jugador conserva `PLAYER_ICE_GRIP` de su agarre al acelerar y frenar, así que patina. Su bloque es `assets/ice/block*` (`IceBlock`).
+
+Nieve ambiental: `AmbientKind::Snow` (`src/effects/ambient.rs`) cae sobre los biomas nevados a cualquier hora. Pasos: `Footing::Snow` (hierba, caminos y gradas de un bioma nevado) con `walk-snow` / `run-snow` (`music/*.strudel`, `tools/sound-export`).

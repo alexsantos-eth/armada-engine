@@ -52,7 +52,8 @@ fn catalog() -> BiomeCatalog {
                   "trees": [
                       { "blueprint": "tree_3", "weight": 100.0 }
                   ],
-                  "grassTints": ["8fa884", "a9bda0"], "groundTints": ["8f8878", "a49d8d"] }
+                  "grassTints": ["8fa884", "a9bda0"], "groundTints": ["8f8878", "a49d8d"],
+                  "snowy": true }
             ]
         }"#,
         &entities,
@@ -146,4 +147,23 @@ fn formations_cover_roughly_the_biome_tree_coverage() {
         covered < 0.7,
         "the forest floor should keep open clearings, got {covered:.2}"
     );
+}
+
+#[test]
+fn only_snowy_biomes_freeze_and_a_share_of_their_columns_do() {
+    let habitats = WorldBiomes::new(42, &catalog());
+    let (mut snowy, mut frozen) = (0, 0);
+    for x in (-400..400).step_by(4) {
+        for y in (-400..400).step_by(4) {
+            let is_frozen = habitats.frozen(x, y);
+            if habitats.biome(x, y).snowy {
+                snowy += 1;
+                frozen += i32::from(is_frozen);
+            } else {
+                assert!(!is_frozen, "({x}, {y}) is frozen outside the snow");
+            }
+        }
+    }
+    let share = f64::from(frozen) / f64::from(snowy);
+    assert!((0.05..0.35).contains(&share), "frozen share {share}");
 }

@@ -162,21 +162,3 @@ fn a_band_is_cut_along_the_lattice_so_each_piece_stays_in_one_cell() {
     let total: f64 = pieces.iter().map(area).sum();
     assert!((total - 5000.0).abs() < 1e-6, "{total}");
 }
-
-#[test]
-fn freezing_a_water_top_sets_its_ice_and_leaves_other_draws_alone() {
-    let key = DrawKey {
-        depth: 0.0,
-        layer: 0,
-    };
-    let water = SpriteDraw::water(key, [(0.0, 0.0); 4], [(0.0, 0.0); 4], [1.0; 4]);
-    assert!(matches!(
-        &water.kind,
-        DrawKind::Water { ice, .. } if *ice == [0.0; 4]
-    ));
-    let frozen = water.frozen([0.0, 0.25, 0.5, 1.0]);
-    assert!(matches!(
-        &frozen.kind,
-        DrawKind::Water { ice, .. } if *ice == [0.0, 0.25, 0.5, 1.0]
-    ));
-}

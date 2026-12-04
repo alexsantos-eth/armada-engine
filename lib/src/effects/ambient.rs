@@ -38,6 +38,20 @@ const FIREFLY_WANDER: f64 = 0.30;
 const WOBBLE: f64 = 0.06;
 /// Radians per millisecond of a mote's wobble.
 const WOBBLE_RATE: f64 = 1.0 / 700.0;
+/// Snowflakes per second over a snowy biome, in any weather of the day.
+const SNOW_RATE: f64 = 22.0;
+/// Blocks per second a snowflake falls.
+const SNOW_FALL: f64 = 0.55;
+/// Lowest a snowflake starts above the ground, in blocks.
+const SNOW_MIN_AIR: f64 = 0.6;
+/// Highest a snowflake starts above the ground, in blocks.
+const SNOW_MAX_AIR: f64 = 3.2;
+/// Longest a snowflake lives, in milliseconds.
+const SNOW_LIFE_MS: f64 = 6000.0;
+/// How much more the wind pushes a flake than a mote of pollen.
+const SNOW_WIND: f64 = 1.5;
+/// Alpha of a snowflake at mid-life.
+const SNOW_ALPHA: f64 = 0.92;
 /// Alpha of a pollen mote at mid-life.
 const POLLEN_ALPHA: f64 = 0.85;
 
@@ -48,6 +62,8 @@ pub enum AmbientKind {
     Pollen,
     /// A firefly, blinking its way through a dark night over the grass.
     Firefly,
+    /// A snowflake falling over a snowy biome, by day and by night.
+    Snow,
 }
 
 /// One particle's state, in world columns. Kind drives its motion, its look and its life.
@@ -100,6 +116,22 @@ impl Particle {
         }
     }
 
+    /// A snowflake that starts `above` blocks over `floor` and falls, swaying, until it reaches it.
+    fn snow(x: f64, y: f64, floor: f64, wind: (f64, f64), above: f64, phase: f64) -> Self {
+        Self {
+            kind: AmbientKind::Snow,
+            x,
+            y,
+            height: floor + above,
+            vx: wind.0,
+            vy: wind.1,
+            age_ms: 0.0,
+            life_ms: ((above - 0.1) / SNOW_FALL * 1000.0).min(SNOW_LIFE_MS),
+            phase,
+            size: 0.026,
+        }
+    }
+
     /// A firefly holding its spot above `floor`, blinking.
     fn firefly(x: f64, y: f64, floor: f64, height_frac: f64, phase: f64, life_ms: f64) -> Self {
         Self {
@@ -133,6 +165,8 @@ pub struct SpawnEnv<'a> {
     pub surface_at: &'a dyn Fn(i32, i32) -> Option<TerrainMaterial>,
     /// The wind strength over the column; `1.0` when nothing says otherwise.
     pub wind_at: &'a dyn Fn(i32, i32) -> f64,
+    /// Whether snow falls over the column: its biome is a snowy one.
+    pub snowy_at: &'a dyn Fn(i32, i32) -> bool,
 }
 
 /// The swarm and its spawn scatter. View state: real time, never ticks, never saved.
@@ -144,6 +178,7 @@ pub struct AmbientParticles {
     /// Fractional spawns carried between frames, one per kind.
     pollen_accum: f64,
     firefly_accum: f64,
+    snow_accum: f64,
 }
 
 impl Default for AmbientParticles {
@@ -159,6 +194,7 @@ impl AmbientParticles {
             rng: seed | 1,
             pollen_accum: 0.0,
             firefly_accum: 0.0,
+            snow_accum: 0.0,
         }
     }
 
@@ -192,6 +228,7 @@ impl AmbientParticles {
                         * firefly_pulse(particle.age_ms, particle.phase)
                 }
                 AmbientKind::Pollen => fade(particle.age_ms, particle.life_ms) * POLLEN_ALPHA,
+                AmbientKind::Snow => fade(particle.age_ms, particle.life_ms) * SNOW_ALPHA,
             } as f32;
             let screen = project_grid_point(
                 GridPoint {
@@ -237,6 +274,11 @@ impl AmbientParticles {
             BakePhase::Sunset => SUNSET_FIREFLY_RATE * dt,
             _ => 0.0,
         };
+        self.snow_accum += SNOW_RATE * dt;
+        if self.snow_accum >= 1.0 {
+            self.snow_accum -= 1.0;
+            self.spawn_one(AmbientKind::Snow, env);
+        }
         if self.pollen_accum >= 1.0 {
             self.pollen_accum -= 1.0;
             self.spawn_one(AmbientKind::Pollen, env);
@@ -286,6 +328,21 @@ impl AmbientParticles {
                     phase,
                     life,
                 ));
+            }
+            AmbientKind::Snow => {
+                if !(env.snowy_at)(column.0, column.1) {
+                    return;
+                }
+                let strength = (env.wind_at)(column.0, column.1);
+                let gust = gust(env.time_ms);
+                let wind = (
+                    WIND_DIR.0 * WIND_PUSH * SNOW_WIND * strength * gust,
+                    WIND_DIR.1 * WIND_PUSH * SNOW_WIND * strength * gust,
+                );
+                let above = self.range(SNOW_MIN_AIR, SNOW_MAX_AIR);
+                let phase = self.unit();
+                self.particles
+                    .push(Particle::snow(x, y, ground, wind, above, phase));
             }
             AmbientKind::Firefly => {
                 if !matches!(surface, TerrainMaterial::Grass | TerrainMaterial::Ground) {
@@ -338,6 +395,11 @@ fn drift(particle: &mut Particle, elapsed_ms: f64) {
             particle.y += (particle.vy + WOBBLE * wobble.cos()) * dt;
             particle.height -= POLLEN_FALL * dt;
         }
+        AmbientKind::Snow => {
+            particle.x += (particle.vx + 2.0 * WOBBLE * wobble) * dt;
+            particle.y += (particle.vy + WOBBLE * wobble.cos()) * dt;
+            particle.height -= SNOW_FALL * dt;
+        }
         AmbientKind::Firefly => {
             let wander_x = (particle.age_ms / 700.0 + particle.phase * std::f64::consts::TAU).sin();
             let wander_y = (particle.age_ms / 880.0 + particle.phase * 4.1).cos();
@@ -353,6 +415,7 @@ fn bob(particle: &Particle) -> f64 {
     match particle.kind {
         AmbientKind::Pollen => 0.06 * (particle.age_ms / 640.0 + particle.phase * wave).sin(),
         AmbientKind::Firefly => 0.16 * (particle.age_ms / 780.0 + particle.phase * wave).sin(),
+        AmbientKind::Snow => 0.03 * (particle.age_ms / 500.0 + particle.phase * wave).sin(),
     }
 }
 
@@ -401,6 +464,7 @@ fn colours(particle: &Particle, alpha: f32) -> [Color; 3] {
     let (top, left, right) = match particle.kind {
         AmbientKind::Pollen => (0xfff3b8u32, 0xe8dfa4, 0xcfc494),
         AmbientKind::Firefly => (0xe9ffa1u32, 0xd2ec7c, 0xa9c95e),
+        AmbientKind::Snow => (0xffffffu32, 0xe6eef7, 0xcdd9e6),
     };
     [top, left, right].map(|face| {
         Color::new(

@@ -1281,3 +1281,40 @@ fn a_gathering_player_stands_still_and_strikes() {
     step_player(&mut player, &mut ground, 1);
     assert_eq!(player.motion, PlayerMotionType::Idle);
 }
+
+/// Runs the player along +x on a strip of `material` for `ticks` ticks, then lets go of the keys for
+/// `coast` more, and says how far it slid after letting go.
+fn slide_after_release(material: TerrainMaterial, ticks: usize, coast: usize) -> f64 {
+    let mut ground = CellGround::new();
+    for x in 0..40 {
+        for y in 0..3 {
+            ground.columns.insert(
+                WorldCoord { x, y },
+                TerrainColumn {
+                    coord: WorldCoord { x, y },
+                    elevation: 0,
+                    surface: material,
+                    walkable: true,
+                },
+            );
+        }
+    }
+    let mut player = create_player(&ground, GridPoint { x: 2.0, y: 1.0 });
+    player.walk = GridPoint { x: 1.0, y: 0.0 };
+    for _ in 0..ticks {
+        step_player(&mut player, &mut ground, 1);
+    }
+    let released = player.x;
+    player.walk = GridPoint { x: 0.0, y: 0.0 };
+    for _ in 0..coast {
+        step_player(&mut player, &mut ground, 1);
+    }
+    player.x - released
+}
+
+#[test]
+fn the_player_slides_further_on_ice_than_on_grass() {
+    let grass = slide_after_release(TerrainMaterial::Grass, 30, 60);
+    let ice = slide_after_release(TerrainMaterial::Ice, 30, 60);
+    assert!(ice > grass * 2.0, "ice {ice} grass {grass}");
+}

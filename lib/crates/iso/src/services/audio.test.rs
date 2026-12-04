@@ -44,5 +44,6 @@ fn every_dry_surface_has_a_footing_and_water_has_none() {
     assert_eq!(Footing::of(TerrainMaterial::Ground), Some(Footing::Dirt));
     assert_eq!(Footing::of(TerrainMaterial::Path), Some(Footing::Stone));
     assert_eq!(Footing::of(TerrainMaterial::Stairs), Some(Footing::Stone));
+    assert_eq!(Footing::of(TerrainMaterial::Ice), Some(Footing::Ice));
     assert_eq!(Footing::of(TerrainMaterial::Water), None);
 }

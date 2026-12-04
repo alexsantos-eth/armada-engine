@@ -1816,6 +1816,7 @@ impl Game {
                 world.biome(x, y).wind_strength
             })
         };
+        let snowy_at = |x: i32, y: i32| biomes.is_some_and(|world| world.biome(x, y).snowy);
         let env = SpawnEnv {
             center_x: self.player.x,
             center_y: self.player.y,
@@ -1824,6 +1825,7 @@ impl Game {
             height_at: &height_at,
             surface_at: &surface_at,
             wind_at: &wind_at,
+            snowy_at: &snowy_at,
         };
         self.particles.update(view.frame_ms, &env);
         self.particles.collect(view.projection, &mut self.draws);

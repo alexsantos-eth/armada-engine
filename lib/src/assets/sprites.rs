@@ -642,14 +642,12 @@ impl SpriteAtlas {
         corners: &[(f64, f64); 4],
         world: &[(f32, f32); 4],
         shore: &[f32; 4],
-        ice: &[f32; 4],
     ) {
         self.draw_water_as(
             crate::rendering::scene_material::WATER,
             corners,
             world,
             shore,
-            ice,
         );
     }
 
@@ -665,7 +663,6 @@ impl SpriteAtlas {
             corners,
             world,
             shore,
-            &[0.0; 4],
         );
     }
 
@@ -676,7 +673,6 @@ impl SpriteAtlas {
             corners,
             along,
             &[0.0; 4],
-            &[0.0; 4],
         );
     }
 
@@ -686,7 +682,6 @@ impl SpriteAtlas {
         corners: &[(f64, f64); 4],
         world: &[(f32, f32); 4],
         shore: &[f32; 4],
-        ice: &[f32; 4],
     ) {
         let texture = self.textures[ATLAS_TEXTURE].clone();
         // The depth pass reads the atlas's alpha at `uv`, so it is pointed at a solid pixel.
@@ -696,7 +691,7 @@ impl SpriteAtlas {
             let mut point = vertex(
                 (corners[corner].0 as f32, corners[corner].1 as f32),
                 solid.unwrap_or(world[corner]),
-                Color::new(ice[corner], 0.0, 0.0, 1.0),
+                WHITE,
                 (0.0, 0.0),
                 crate::rendering::scene_material::SPRITE,
             );
@@ -1025,8 +1020,6 @@ pub enum DrawKind {
         world: [(f32, f32); 4],
         /// How far each corner lies from the shore, in cells.
         shore: [f32; 4],
-        /// How frozen each corner is, from `0` open water to `1` solid ice.
-        ice: [f32; 4],
     },
     /// The foam of the shore over one cell of water, laid after the reflections: the same quad as
     /// `Water`.
@@ -1263,18 +1256,8 @@ impl SpriteDraw {
                 corners,
                 world,
                 shore,
-                ice: [0.0; 4],
             },
         }
-    }
-
-    /// Freezes the water top this draw is, by how much at each of its corners; any other draw is
-    /// left as it is.
-    pub fn frozen(mut self, ice: [f32; 4]) -> Self {
-        if let DrawKind::Water { ice: current, .. } = &mut self.kind {
-            *current = ice;
-        }
-        self
     }
 
     /// The foam along the shore of a cell of water, painted over its reflections.
@@ -1472,8 +1455,7 @@ pub fn draw_depth(atlas: &mut SpriteAtlas, draws: &[SpriteDraw], frame: &DepthFr
                 corners,
                 world,
                 shore,
-                ice,
-            } => atlas.draw_water(corners, world, shore, ice),
+            } => atlas.draw_water(corners, world, shore),
             DrawKind::Voxel {
                 faces,
                 colours,
@@ -1593,10 +1575,9 @@ fn draw_queue(atlas: &mut SpriteAtlas, draws: &mut [SpriteDraw], dithered: bool)
                 corners,
                 world,
                 shore,
-                ice,
             } => {
                 if dithered {
-                    atlas.draw_water(corners, world, shore, ice);
+                    atlas.draw_water(corners, world, shore);
                 }
             }
             DrawKind::Foam {

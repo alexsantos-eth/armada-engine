@@ -461,6 +461,7 @@ fn parse_block(
         "water" => TerrainMaterial::Water,
         "path" => TerrainMaterial::Path,
         "stairs" => TerrainMaterial::Stairs,
+        "ice" => TerrainMaterial::Ice,
         other => {
             return Err(SaveError::InvalidColumn {
                 detail: format!(

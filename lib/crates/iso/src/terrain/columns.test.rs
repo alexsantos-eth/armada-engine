@@ -60,7 +60,7 @@ fn a_dry_sand_column_has_a_ground_support() {
 }
 
 #[test]
-fn only_stairs_refuse_to_bear_entities() {
+fn only_stairs_and_ice_refuse_to_bear_entities() {
     for material in [
         TerrainMaterial::Water,
         TerrainMaterial::Sand,
@@ -71,4 +71,5 @@ fn only_stairs_refuse_to_bear_entities() {
         assert!(material.bears_entities(), "{material:?}");
     }
     assert!(!TerrainMaterial::Stairs.bears_entities());
+    assert!(!TerrainMaterial::Ice.bears_entities());
 }

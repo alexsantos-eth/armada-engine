@@ -10,6 +10,7 @@ pub fn terrain_sprite_source(material: TerrainMaterial) -> &'static str {
         TerrainMaterial::Sand => "/assets/sand/block.png",
         TerrainMaterial::Ground => "/assets/ground/block.png",
         TerrainMaterial::Grass => "/assets/grass/block.png",
+        TerrainMaterial::Ice => "/assets/ice/block.png",
         TerrainMaterial::Path | TerrainMaterial::Stairs => PATH_BLOCK_SOURCES[0],
     }
 }
@@ -33,6 +34,26 @@ pub const PATH_BLOCK_SOURCES: [&str; 16] = [
     "/assets/path/block_13.png",
     "/assets/path/block_14.png",
     "/assets/path/block_15.png",
+];
+
+/// The same paths laid in snow, for the snowy biomes.
+pub const SNOW_PATH_BLOCK_SOURCES: [&str; 16] = [
+    "/assets/snowpath/block_0.png",
+    "/assets/snowpath/block_1.png",
+    "/assets/snowpath/block_2.png",
+    "/assets/snowpath/block_3.png",
+    "/assets/snowpath/block_4.png",
+    "/assets/snowpath/block_5.png",
+    "/assets/snowpath/block_6.png",
+    "/assets/snowpath/block_7.png",
+    "/assets/snowpath/block_8.png",
+    "/assets/snowpath/block_9.png",
+    "/assets/snowpath/block_10.png",
+    "/assets/snowpath/block_11.png",
+    "/assets/snowpath/block_12.png",
+    "/assets/snowpath/block_13.png",
+    "/assets/snowpath/block_14.png",
+    "/assets/snowpath/block_15.png",
 ];
 
 /// Source path of the stairs block for every direction a flight climbs toward, in the contract

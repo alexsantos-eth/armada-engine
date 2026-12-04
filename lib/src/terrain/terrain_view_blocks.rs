@@ -1,8 +1,8 @@
 //! Terrain drawn with the atlas block sprites.
 
 use iso::assets::{
-    InkBox, STAIRS_BLOCK_SOURCES, SpriteFrame, ink_layout, path_sprite_source,
-    terrain_sprite_source,
+    InkBox, SNOW_PATH_BLOCK_SOURCES, STAIRS_BLOCK_SOURCES, SpriteFrame, ink_layout,
+    path_sprite_source, terrain_sprite_source,
 };
 use iso::grid::WorldCoord;
 use iso::projection::{GridPoint, ProjectionConfig, ScreenPoint, project_block};
@@ -30,6 +30,7 @@ const WALL_FOAM_HEIGHT: f64 = 0.55;
 pub struct TerrainFrames {
     frames: [Option<(SpriteFrame, InkBox)>; MATERIAL_SLOTS],
     path_frames: [Option<(SpriteFrame, InkBox)>; 16],
+    snow_path_frames: [Option<(SpriteFrame, InkBox)>; 16],
     stairs_frames: [Option<(SpriteFrame, InkBox)>; STAIRS_BLOCK_SOURCES.len()],
 }
 
@@ -59,6 +60,12 @@ impl TerrainFrames {
                 None => missing_paths.push(mask),
             }
         }
+        let mut snow_path_frames = [None; 16];
+        for mask in 0..16usize {
+            snow_path_frames[mask] = atlas
+                .asset(SNOW_PATH_BLOCK_SOURCES[mask])
+                .and_then(|asset| Some((asset.frame, asset.ink?)));
+        }
         let mut stairs_frames = [None; STAIRS_BLOCK_SOURCES.len()];
         for (index, (_, source)) in STAIRS_BLOCK_SOURCES.iter().enumerate() {
             stairs_frames[index] = atlas
@@ -69,6 +76,7 @@ impl TerrainFrames {
             Self {
                 frames,
                 path_frames,
+                snow_path_frames,
                 stairs_frames,
             },
             missing,
@@ -83,6 +91,11 @@ impl TerrainFrames {
     /// The path block artwork whose strips join the sides of connection mask `mask`.
     pub fn path(&self, mask: u8) -> Option<(SpriteFrame, InkBox)> {
         self.path_frames[usize::from(mask & 0b1111)]
+    }
+
+    /// The path block of `mask` laid in snow, or the plain one where the atlas has none.
+    pub fn snow_path(&self, mask: u8) -> Option<(SpriteFrame, InkBox)> {
+        self.snow_path_frames[usize::from(mask & 0b1111)].or_else(|| self.path(mask))
     }
 
     /// The stairs block artwork whose flight climbs toward `direction`.
@@ -211,7 +224,13 @@ pub fn collect_terrain_sprites<H, W, S, T>(
                 .unwrap_or((frame, ink))
             } else if on_top && block.material == TerrainMaterial::Path {
                 let mask = connection_mask(column.coord, &surface_at);
-                frames.path(mask).unwrap_or((frame, ink))
+                let snowy = look.is_snowy(column.coord.x, column.coord.y);
+                if snowy {
+                    frames.snow_path(mask)
+                } else {
+                    frames.path(mask)
+                }
+                .unwrap_or((frame, ink))
             } else {
                 let (x, y) = (column.coord.x, column.coord.y);
                 on_top
@@ -259,17 +278,6 @@ pub fn collect_terrain_sprites<H, W, S, T>(
                 && let Some(water) = water_at(column.coord.x, column.coord.y)
             {
                 let (x, y) = (column.coord.x as f32, column.coord.y as f32);
-                // Each corner freezes by the share of the four cells meeting there that lie in a
-                // snowy biome, so the ice thins out across a border instead of stopping at a line.
-                let (cx, cy) = (column.coord.x, column.coord.y);
-                let ice = [(0, 0), (1, 0), (1, 1), (0, 1)].map(|(dx, dy)| {
-                    let snowy = [(-1, -1), (0, -1), (-1, 0), (0, 0)]
-                        .into_iter()
-                        .filter(|(ox, oy)| look.is_snowy(cx + dx + ox, cy + dy + oy))
-                        .count();
-                    snowy as f32 / 4.0
-                });
-                let frozen = ice.iter().all(|&amount| amount >= 1.0);
                 out.push(
                     SpriteDraw::water(
                         key,
@@ -277,7 +285,6 @@ pub fn collect_terrain_sprites<H, W, S, T>(
                         [(x, y), (x + 1.0, y), (x + 1.0, y + 1.0), (x, y + 1.0)],
                         water.shore,
                     )
-                    .frozen(ice)
                     .on_surface(f64::from(column.elevation)),
                 );
                 // Where the bank rises from the water, its face carries the lap of the waves.
@@ -299,9 +306,7 @@ pub fn collect_terrain_sprites<H, W, S, T>(
                         x: column.coord.x + offset.0,
                         y: column.coord.y + offset.1,
                     };
-                    if frozen
-                        || height_at(bank).is_none_or(|height| f64::from(height) <= water.elevation)
-                    {
+                    if height_at(bank).is_none_or(|height| f64::from(height) <= water.elevation) {
                         continue;
                     }
                     let [(ax, ay), (bx, by)] = [edge.0, edge.1].map(|(dx, dy)| {
@@ -333,7 +338,7 @@ pub fn collect_terrain_sprites<H, W, S, T>(
                         ],
                     ));
                 }
-                if !frozen && water.shore.iter().any(|&reach| reach < FOAM_REACH) {
+                if water.shore.iter().any(|&reach| reach < FOAM_REACH) {
                     // Laid after what the water mirrors, so the reflection ends under the foam.
                     out.push(
                         SpriteDraw::foam(

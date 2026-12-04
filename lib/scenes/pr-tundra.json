@@ -7,17 +7,15 @@
  "player": [100, 370],
  "steps": [
   "settle",
+  { "wait": { "frames": 120 } },
   { "shot": "tundra-0-pines.png" },
-  { "teleport": [110, 410] },
+  { "teleport": [90, 342] },
   "settle",
-  { "shot": "tundra-1-snow.png" },
+  { "shot": "tundra-1-frozen-lake.png" },
   { "teleport": [-20, -170] },
   "settle",
-  { "shot": "tundra-2-village.png" },
-  { "teleport": [30, -228] },
-  "settle",
-  { "shot": "tundra-3-ice.png" }
+  { "shot": "tundra-2-village.png" }
  ],
  "out": "shots",
- "maxFrames": 6000
+ "maxFrames": 8000
 }

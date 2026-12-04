@@ -53,7 +53,7 @@ import vox_lib
 from grass_clay import blender
 from vox_prefabs import (BOG, EARTH, EARTH_DARK, GRASS_DEEP, GRASS_TOP, GRAVEL, PALETTE, REED, ROCK,
                          ROCK_DARK, SAND_BODY, SAND_TOP, SCALE, SOIL, SOIL_DARK, SOIL_DEEP, SOIL_WET,
-                         SNOW, SNOW_SHADE, STONE_SAND, THATCH, WHITE, box, tile_volume, write)
+                         ICE, SNOW, SNOW_SHADE, STONE_SAND, THATCH, WATER, WHITE, box, tile_volume, write)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ASSETS = os.path.join(HERE, "..", "..", "..", "lib", "assets")
@@ -239,6 +239,47 @@ class Snow:
 
 
 SNOW_SEEDS = (61, 62, 63)
+
+
+# The frozen lake: a slab of clear blue ice over a paler body, a few low frost mounds and flat
+# patches of the water showing through.
+ICE_CRUST, ICE_TOP = 68, 81
+
+
+class IceBlock:
+    folder, looks, floor, surface = "ice", 3, ICE_TOP, ICE_TOP
+
+    @staticmethod
+    def mass(margin=0, around=False):
+        return slab(margin, around, [(0, ICE_CRUST, SNOW_SHADE), (ICE_CRUST, ICE_TOP, ICE)])
+
+    @staticmethod
+    def frost(rnd, cx, cy):
+        return [lump(cx, cy, 83, rnd.choice((8, 10, 12)), SNOW, depth=8,
+                     stretch=(rnd.uniform(1, 1.6), rnd.uniform(1, 1.6)))]
+
+    @staticmethod
+    def edges():
+        rnd = random.Random(15)
+        out = []
+        for along in (rnd.uniform(-46, -16), rnd.uniform(12, 46)):
+            out += IceBlock.frost(rnd, HALF + rnd.uniform(-2, 2), along)
+        for along in (rnd.uniform(-44, -14), rnd.uniform(14, 44)):
+            out += IceBlock.frost(rnd, along, HALF + rnd.uniform(-2, 2))
+        return out
+
+    @staticmethod
+    def inside(seed):
+        rnd = random.Random(seed)
+        out = []
+        for cx, cy in scatter(rnd, rnd.choice((2, 3)), 22, 30):
+            out += IceBlock.frost(rnd, cx, cy)
+        for cx, cy in scatter(rnd, 1, 30, 30):
+            size = rnd.choice((18, 22))
+            out.append(lump(cx, cy, 82, size, WATER, depth=4,
+                            stretch=(rnd.uniform(1, 1.5), rnd.uniform(1, 1.5))))
+        out += face_drips(rnd, ICE_CRUST, ICE, (3, 4, 6))
+        return out + face_stones(rnd, 2, 8, ICE_CRUST - 22, (SNOW,))
 
 
 class Ground:
@@ -520,6 +561,16 @@ class Path:
         return out
 
 
+class SnowPath(Path):
+    """The same bed of trodden earth sunk into snow: the path of the tundra."""
+    folder = "snowpath"
+    mass = staticmethod(Snow.mass)
+
+    @staticmethod
+    def bare():
+        return slab(0, False, [(0, SOIL_TOP, SNOW_SOIL), (SOIL_TOP, BED, SNOW)])
+
+
 def noise(x, y, seed):
     """Smooth deterministic noise in about [−1, 1], over voxels."""
     x, y = x * 4, y * 4
@@ -578,7 +629,7 @@ def render(vox, sprite, style, margin=0, around=False):
 
 def jobs():
     """(material, file name, model stem, features, finish) for every sprite."""
-    for kind, seeds in ((Grass, GRASS_SEEDS), (Snow, SNOW_SEEDS), (Ground, GROUND_SEEDS), (Sand, (17, 31, 43))):
+    for kind, seeds in ((Grass, GRASS_SEEDS), (Snow, SNOW_SEEDS), (IceBlock, (71, 72, 73)), (Ground, GROUND_SEEDS), (Sand, (17, 31, 43))):
         edges = wrapped(kind.edges())
         for n, seed in enumerate(seeds):
             name = "block.png" if n == 0 else f"block_{n + 1}.png"
@@ -587,6 +638,13 @@ def jobs():
     for name, build, seed in GROUND_TOPS:
         features, finish = build(seed)
         yield Ground, name + ".png", f"terrain_ground_{name[6:]}", ground_edges + features, finish
+    snow_edges = wrapped(Snow.edges())
+    for mask in range(16):
+        path = SnowPath(mask)
+        features = path.clear_of_bed(snow_edges + Snow.inside(SNOW_SEEDS[0] + mask))
+        stones = vox_lib.voxelise(path.stones(200 + mask), SCALE, bake=False)
+        yield path, f"block_{mask}.png", f"terrain_snow_path_{mask}", features, \
+            (lambda cells, path=path, stones=stones: path.carve(cells, stones))
     grass_edges = wrapped(Grass.edges())
     for mask in range(16):
         path = Path(mask)

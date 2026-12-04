@@ -46,6 +46,19 @@ fn turf(columns: &mut [TerrainColumn], blocks: &[bool]) -> usize {
     turfed
 }
 
+/// Freezes the grass of the snowy biomes that lies in one of their lakes, outside the settlements:
+/// walkable ice that grows nothing.
+fn freeze(columns: &mut [TerrainColumn], biomes: &WorldBiomes, settled: &[bool]) {
+    for (column, &built) in columns.iter_mut().zip(settled) {
+        if !built
+            && column.surface == TerrainMaterial::Grass
+            && biomes.frozen(column.coord.x, column.coord.y)
+        {
+            column.surface = TerrainMaterial::Ice;
+        }
+    }
+}
+
 /// Where a [`PlacementTask`] is.
 enum TaskStage {
     /// Nothing done yet: the settlement turf and streets come first.
@@ -98,6 +111,18 @@ impl PlacementTask {
         let stage = std::mem::replace(&mut self.stage, TaskStage::Done(None));
         self.stage = match stage {
             TaskStage::Start => {
+                if let Some(biomes) = self.content.biomes.as_ref() {
+                    let coords: Vec<_> = self.columns.iter().map(|column| column.coord).collect();
+                    let settled = match self.content.settlements.as_ref() {
+                        Some(settlements) => settlements
+                            .zones_over(&coords)
+                            .iter()
+                            .map(Option::is_some)
+                            .collect(),
+                        None => vec![false; coords.len()],
+                    };
+                    freeze(&mut self.columns, biomes, &settled);
+                }
                 if let Some(settlements) = self.content.settlements.as_ref() {
                     let coords: Vec<_> = self.columns.iter().map(|column| column.coord).collect();
                     let _ = turf(&mut self.columns, &settlements.blocks_over(&coords));
