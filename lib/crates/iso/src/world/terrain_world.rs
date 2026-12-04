@@ -94,7 +94,8 @@ impl TerrainWorld {
         elevation: i32,
         surface: TerrainMaterial,
     ) -> Result<(), EditError> {
-        if (surface == TerrainMaterial::Water) != (elevation < 0) {
+        // Below the shore there is only sea; above it, water is a river and may stand at any level.
+        if elevation < 0 && surface != TerrainMaterial::Water {
             return Err(EditError::InvalidSurface);
         }
         let chunk_coord = to_chunk_coord(coord);

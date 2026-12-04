@@ -1,0 +1,43 @@
+{
+ "world": "procedural",
+ "seed": 937516841,
+ "window": [
+  1280,
+  800
+ ],
+ "zoom": 0.8,
+ "phase": "day",
+ "centre": [
+  13,
+  26
+ ],
+ "player": [
+  15,
+  26
+ ],
+ "steps": [
+  "settle",
+  {
+   "shot": "river-0-mouth.png"
+  },
+  {
+   "teleport": [
+    16,
+    13
+   ]
+  },
+  "settle",
+  {
+   "shot": "river-1-upstream.png"
+  },
+  {
+   "phase": "sunset"
+  },
+  "settle",
+  {
+   "shot": "river-2-sunset.png"
+  }
+ ],
+ "out": "shots",
+ "maxFrames": 1600
+}

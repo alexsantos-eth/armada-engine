@@ -48,7 +48,7 @@ fn edits_require_discovery_and_do_not_change_other_chunks() {
     world.show_chunk(east);
     let original_east = world.column_at(east_point).copied();
     assert_eq!(
-        world.edit_column(west_point, 2, TerrainMaterial::Water),
+        world.edit_column(west_point, -2, TerrainMaterial::Grass),
         Err(EditError::InvalidSurface)
     );
     world
@@ -80,7 +80,7 @@ fn visibility_is_independent_of_discovery_order() {
 #[test]
 fn road_enabled_structures_materialize_paths_without_overwriting_their_footprints() {
     let mut world = world();
-    let chunk = ChunkCoord { cx: 0, cy: 0 };
+    let chunk = ChunkCoord { cx: 1, cy: 0 };
     world.show_chunk(chunk);
     let blueprint = EntityBlueprint {
         npc: None,
@@ -111,17 +111,17 @@ fn road_enabled_structures_materialize_paths_without_overwriting_their_footprint
         },
     };
     let entities = [
-        Entity::new(4, 4, &blueprint, 0),
-        Entity::new(12, 4, &blueprint, 0),
+        Entity::new(36, 4, &blueprint, 0),
+        Entity::new(44, 4, &blueprint, 0),
     ];
 
     assert_eq!(world.connect_roads(chunk, &entities), 2);
     assert_eq!(
-        world.column_at(WorldCoord { x: 4, y: 4 }).unwrap().surface,
+        world.column_at(WorldCoord { x: 36, y: 4 }).unwrap().surface,
         TerrainMaterial::Grass
     );
     assert_eq!(
-        world.column_at(WorldCoord { x: 12, y: 4 }).unwrap().surface,
+        world.column_at(WorldCoord { x: 44, y: 4 }).unwrap().surface,
         TerrainMaterial::Grass
     );
     assert!(

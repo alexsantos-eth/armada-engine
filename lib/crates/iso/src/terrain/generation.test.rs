@@ -12,10 +12,10 @@ fn generator_has_varied_heights_and_all_fundamental_materials() {
                 elevations.insert(column.elevation);
                 materials.insert(column.surface);
                 assert_eq!(column.walkable, column.surface != TerrainMaterial::Water);
-                assert_eq!(
-                    column.surface == TerrainMaterial::Water,
-                    column.elevation < 0
-                );
+                if column.elevation < 0 {
+                    assert_eq!(column.surface, TerrainMaterial::Water);
+                    assert_eq!(column.elevation, WATER_LEVEL);
+                }
                 assert_eq!(column.material_at(column.elevation), Some(column.surface));
                 if column.surface == TerrainMaterial::Sand {
                     assert!((0..=1).contains(&column.elevation));
@@ -169,14 +169,15 @@ fn a_flat_chunk_of_water_is_not_walkable() {
 }
 
 #[test]
-fn all_the_water_lies_at_one_level() {
+fn all_the_sea_lies_at_one_level() {
     let generator = TerrainGenerator::new(TerrainConfig::default()).unwrap();
     let mut water = 0;
     for cx in -3..=3 {
         for cy in -3..=3 {
             for column in generator.generate_chunk(ChunkCoord { cx, cy }) {
-                if column.surface == TerrainMaterial::Water {
+                if column.elevation < 0 {
                     water += 1;
+                    assert_eq!(column.surface, TerrainMaterial::Water);
                     assert_eq!(column.elevation, WATER_LEVEL);
                 }
             }

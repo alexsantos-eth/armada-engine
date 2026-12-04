@@ -2,10 +2,11 @@
 
 use super::columns::{TerrainColumn, TerrainMaterial};
 use super::noise::value_noise;
+use super::river::{RIVER_REACH, RiverField};
 use crate::grid::{ChunkCoord, WorldCoord, chunk_rect};
 
-/// The elevation of every column of water: the world has a single level of it, however deep the
-/// noise would dig.
+/// The elevation of every column of sea: the sea has a single level, however deep the noise would
+/// dig. Rivers sit at the level of the land they cross instead.
 pub const WATER_LEVEL: i32 = -1;
 
 /// The seed of the world the game boots with: the domain default and the client's configuration pin it.
@@ -65,17 +66,34 @@ impl TerrainConfig {
 #[derive(Clone, Debug)]
 pub struct TerrainGenerator {
     config: TerrainConfig,
+    rivers: RiverField,
+}
+
+/// A column before its surface is chosen: how high it stands and whether a river runs over it.
+struct Shape {
+    elevation: i32,
+    river: bool,
 }
 
 impl TerrainGenerator {
     pub fn new(config: TerrainConfig) -> Result<Self, InvalidTerrainConfig> {
+        let config = config.validate()?;
         Ok(Self {
-            config: config.validate()?,
+            config,
+            rivers: RiverField::new(config.seed, config.seed, config.height_scale),
         })
     }
 
-    /// Height at an absolute world column, independent of chunk traversal order.
-    pub fn height_at(&self, coord: WorldCoord) -> i32 {
+    /// The elevation a noise value in `[0, 1]` stands for, before the sea flattens what is below it.
+    fn quantize(&self, value: f64) -> i32 {
+        let span = f64::from(self.config.max_elevation - self.config.min_elevation + 1);
+        (f64::from(self.config.min_elevation) + (value.clamp(0.0, 1.0) * span).floor()).clamp(
+            f64::from(self.config.min_elevation),
+            f64::from(self.config.max_elevation),
+        ) as i32
+    }
+
+    fn shape_at(&self, coord: WorldCoord) -> Shape {
         let x = f64::from(coord.x);
         let y = f64::from(coord.y);
         let broad = value_noise(self.config.seed, x, y, self.config.height_scale);
@@ -85,22 +103,61 @@ impl TerrainGenerator {
             y,
             self.config.detail_scale,
         );
-        let value = (0.76 * broad + 0.24 * detail).clamp(0.0, 1.0);
-        let span = f64::from(self.config.max_elevation - self.config.min_elevation + 1);
-        let elevation = (f64::from(self.config.min_elevation) + (value * span).floor()).clamp(
-            f64::from(self.config.min_elevation),
-            f64::from(self.config.max_elevation),
-        ) as i32;
-        if elevation < 0 {
-            WATER_LEVEL
-        } else {
-            elevation
+        let land = self.quantize(0.76 * broad + 0.24 * detail);
+        let elevation = if land < 0 { WATER_LEVEL } else { land };
+        // The river runs at the level of the smooth land, which steps down a block at a time as the
+        // land does, and the land around it is graded into a bank that is never lower than the
+        // water: flush with it at its edge, then rising with the land. A river never stands over
+        // its banks, and never falls into a cliff. Where the smooth land is under the sea there is
+        // no river: it has reached the sea.
+        let level = self.quantize(broad);
+        if level < 0 {
+            return Shape {
+                elevation,
+                river: false,
+            };
+        }
+        let distance = self.rivers.bank(x, y);
+        if distance <= 0.0 && self.rivers.is_channel(x, y) {
+            return Shape {
+                elevation: level,
+                river: true,
+            };
+        }
+        if distance >= RIVER_REACH {
+            return Shape {
+                elevation,
+                river: false,
+            };
+        }
+        // The bank is as high as the water of any cell beside it, so no water is ever above it.
+        let base = [(-1.0, 0.0), (1.0, 0.0), (0.0, -1.0), (0.0, 1.0)]
+            .iter()
+            .map(|(dx, dy)| {
+                self.quantize(value_noise(
+                    self.config.seed,
+                    x + dx,
+                    y + dy,
+                    self.config.height_scale,
+                ))
+            })
+            .fold(level, i32::max);
+        let slope = (distance.max(0.0) / 2.0).floor() as i32;
+        let graded = land.clamp(base - (slope - 1).max(0), base + slope);
+        Shape {
+            elevation: if graded < 0 { WATER_LEVEL } else { graded },
+            river: false,
         }
     }
 
+    /// Height at an absolute world column, independent of chunk traversal order.
+    pub fn height_at(&self, coord: WorldCoord) -> i32 {
+        self.shape_at(coord).elevation
+    }
+
     pub fn column_at(&self, coord: WorldCoord) -> TerrainColumn {
-        let elevation = self.height_at(coord);
-        let surface = if elevation < 0 {
+        let Shape { elevation, river } = self.shape_at(coord);
+        let surface = if elevation < 0 || river {
             TerrainMaterial::Water
         } else if elevation == 0
             || (elevation == 1

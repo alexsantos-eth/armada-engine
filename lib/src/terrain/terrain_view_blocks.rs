@@ -180,7 +180,8 @@ pub fn collect_terrain_sprites<H, W, S>(
         let floor = exposed_floor(column.elevation, [flank_y, flank_x, across]);
 
         // What the water in front covers of this column's side: the sprite of a block that far down
-        // would be drawn over the water instead of under it.
+        // would be drawn over the water instead of under it. A column's own top is never covered: a
+        // river runs flush with its banks.
         let covered = [
             (column.coord.x, column.coord.y.saturating_sub(1)),
             (column.coord.x.saturating_sub(1), column.coord.y),
@@ -190,7 +191,10 @@ pub fn collect_terrain_sprites<H, W, S>(
         .map(|water| water.elevation)
         .fold(f64::NEG_INFINITY, f64::max);
         for block in column.blocks_from(floor) {
-            if column.surface != TerrainMaterial::Water && f64::from(block.elevation) <= covered {
+            if column.surface != TerrainMaterial::Water
+                && block.elevation < column.elevation
+                && f64::from(block.elevation) <= covered
+            {
                 continue;
             }
             let Some((frame, ink)) = frames.frame(block.material) else {

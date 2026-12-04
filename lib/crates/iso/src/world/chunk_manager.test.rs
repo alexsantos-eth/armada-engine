@@ -240,6 +240,7 @@ fn an_unloaded_chunk_comes_back_unchanged_from_its_archive() {
     let origin = ChunkCoord { cx: 0, cy: 0 };
     manager.set_focus(vec![origin]);
     manager.tick();
+    manager.settle();
     let columns_before = manager.terrain_chunk(origin).expect("discovered").to_vec();
     let entities_before = manager.entities_chunk(origin).unwrap_or_default().len();
 

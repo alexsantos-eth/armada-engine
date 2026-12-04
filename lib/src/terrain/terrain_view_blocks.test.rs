@@ -239,6 +239,15 @@ fn no_wall_foam_without_a_bank_or_without_water() {
     );
 }
 
+/// A bank flush with the river in front of it still draws its own top.
+#[test]
+fn a_bank_flush_with_the_water_draws_its_top() {
+    let sprites = drawn(&shore(&[column(1, 1, 0)]), |kind| {
+        matches!(kind, DrawKind::Sprite { .. })
+    });
+    assert!(sprites >= 1, "the top of a flush bank is not covered");
+}
+
 /// The blocks of a bank that the water in front covers are not drawn over it.
 #[test]
 fn the_blocks_the_water_covers_are_not_drawn() {

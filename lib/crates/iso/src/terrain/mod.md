@@ -99,7 +99,7 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 - [`flat_chunk`](generation.rs) — Un chunk de columnas planas a un nivel y de un solo material: el suelo del que parte el editor, en el mismo orden x-mayor que produce el generador.
   - Firma: `pub fn flat_chunk( chunk: ChunkCoord, elevation: i32, surface: TerrainMaterial, ) -> Vec<TerrainColumn> {`
 
-- [`height_at`](generation.rs) — Altura en una columna absoluta del mundo, independiente del orden de recorrido de chunks.
+- [`height_at`](generation.rs) — Altura en una columna absoluta del mundo (la del agua de un río incluida), independiente del orden de recorrido de chunks.
   - Firma: `pub fn height_at(&self, coord: WorldCoord) -> i32 {`
 
 - [`column_at`](generation.rs) — Genera la columna de terreno en `coord` (ruido absoluto, determinista por semilla).
@@ -112,6 +112,26 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 
 - [`WORLD_SEED`](generation.rs) — La semilla con la que genera el mundo que arranca el juego: el valor por defecto del dominio y la configuración del cliente la comparten.
   - Declaración: `pub const WORLD_SEED: u64 = 937516841;`
+
+### `river.rs`
+
+Los ríos son una banda de ruido *ridged* con domain warping y ancho variable que prefiere el terreno bajo. El agua de río va al nivel del terreno suave (baja de bloque en bloque con él) y la tierra de alrededor se rebaja o se sube hasta una orilla que nunca queda por debajo del agua: a ras en el borde y subiendo con el terreno. Donde el terreno suave está bajo el mar no hay río: ha llegado al mar.
+
+#### Funciones y métodos
+
+- [`new`](river.rs) — El campo de ríos de un mundo, apoyado en el ruido ancho de altura del terreno.
+  - Firma: `pub fn new(seed: u64, broad_seed: u64, broad_scale: f64) -> Self {`
+
+- [`bank`](river.rs) — Distancia al borde del río en unidades de orilla (negativa dentro de la banda); cada dos unidades la orilla sube un bloque.
+  - Firma: `pub fn bank(&self, x: f64, y: f64) -> f64 {`
+
+- [`is_channel`](river.rs) — Si la casilla está a lo sumo a `MAX_HALF_WIDTH` casillas de la línea media del río; fuera de eso la banda se vuelve llanura a ras del agua en vez de lago.
+  - Firma: `pub fn is_channel(&self, x: f64, y: f64) -> bool {`
+
+#### Constantes
+
+- [`RIVER_REACH`](river.rs) — Hasta dónde llega la orilla, en unidades de orilla.
+  - Declaración: `pub const RIVER_REACH: f64 = 8.0;`
 
 ### `noise.rs`
 
