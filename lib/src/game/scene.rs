@@ -572,6 +572,66 @@ impl Game {
         }
     }
 
+    /// The shafts of sunlight over the zones around the player, fading with the phase.
+    pub(crate) fn draw_light_shafts(
+        &mut self,
+        frame_ms: f64,
+        phase: iso::lighting::BakePhase,
+        sun: Vec3,
+        projection: &ProjectionConfig,
+    ) {
+        use crate::lighting::light_shafts::{PlacedShaft, approach, strength_for};
+        let shafts = &mut self.light_shafts;
+        shafts.strength = approach(shafts.strength, strength_for(phase), frame_ms);
+        if !shafts.visible() {
+            return;
+        }
+        let (x, y) = (self.player.x.floor() as i32, self.player.y.floor() as i32);
+        let Some(field) = self.manager.settlements() else {
+            return;
+        };
+        let nearby = self.light_shafts.nearby(field, (x, y)).to_vec();
+        let placed: Vec<PlacedShaft> = nearby
+            .into_iter()
+            .filter_map(|shaft| {
+                let column = self.manager.column_at(shaft.x as i32, shaft.y as i32)?;
+                if column.surface == iso::terrain::TerrainMaterial::Water {
+                    return None;
+                }
+                Some(PlacedShaft {
+                    shaft,
+                    level: column.elevation as f32,
+                })
+            })
+            .collect();
+        let step = projection
+            .elevation_step
+            .unwrap_or(projection.tile_height / 2.0);
+        let (width, height) = (screen_width(), screen_height());
+        let reach = projection.tile_width as f32 * 2.5;
+        let projection = *projection;
+        self.light_shafts.draw(
+            &placed,
+            sun,
+            self.wind_ms / 1000.0,
+            (projection.tile_width as f32, projection.tile_height as f32),
+            |placed| {
+                let at = project_grid_point(
+                    GridPoint {
+                        x: placed.shaft.x,
+                        y: placed.shaft.y,
+                    },
+                    projection,
+                );
+                vec2(
+                    at.x as f32,
+                    (at.y - f64::from(placed.level + 1.0) * step) as f32,
+                )
+            },
+            (width, height, reach),
+        );
+    }
+
     /// This frame's sprites: terrain and baked shadows, entities and their reflections, the player
     /// and the dust.
     pub(crate) fn collect_scene(&mut self, view: &FrameView) -> SceneStats {

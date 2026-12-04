@@ -78,6 +78,7 @@ pub(crate) struct Game {
     /// The sheets that load after the first frame; `None` once they have all arrived.
     pub(crate) deferred: Option<crate::assets::deferred::DeferredSheets>,
     pub(crate) clouds: Option<CloudShadows>,
+    pub(crate) light_shafts: crate::lighting::light_shafts::LightShafts,
     pub(crate) shadows: Option<ShadowScene>,
     pub(crate) material: Option<SceneMaterial>,
     pub(crate) grade: Option<GradeMaterial>,
@@ -639,6 +640,7 @@ impl Game {
             atlas,
             deferred: (!deferred.is_done()).then_some(deferred),
             clouds,
+            light_shafts: crate::lighting::light_shafts::LightShafts::new(),
             shadows,
             material,
             grade,

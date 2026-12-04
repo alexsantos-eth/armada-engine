@@ -11,6 +11,17 @@ No es la fuente de verdad para geometría, exposición ni orden de sombras; esas
 
 Este catálogo documenta las funciones, métodos y constantes exportados por este dominio. Incluye la firma y un enlace a la implementación; los helpers privados se mantienen junto a su código porque no forman parte del contrato estable.
 
+### `light_shafts.rs`
+
+Franjas de luz solar sobre los poblados, como mucho tres por poblado y cada una en el centro de una de sus manzanas, con un charco de luz donde aterrizan. Miden unos dos bloques de ancho, se ven tenues al amanecer y de día; se inclinan al lado contrario de las sombras y respiran despacio. Los gradientes salen de texturas generadas al arrancar, sin assets.
+
+- [`village_shafts`](light_shafts.rs) — Las franjas de un poblado: hasta `MAX_PER_VILLAGE` de sus manzanas, elegidas por un hash de su posición.
+  - Firma: `pub fn village_shafts(village: &Settlement) -> Vec<Shaft> {`
+- [`shafts_around`](light_shafts.rs) — Las franjas de los poblados al alcance de una celda.
+  - Firma: `pub fn shafts_around(field: &WorldSettlements, x: i32, y: i32) -> Vec<Shaft> {`
+- [`strength_for`](light_shafts.rs) — Cuánto quieren verse en una fase: tenues al amanecer y de día, nada el resto.
+  - Firma: `pub fn strength_for(phase: BakePhase) -> f32 {`
+
 ### `cloud_shadows.rs`
 
 #### Funciones y métodos
