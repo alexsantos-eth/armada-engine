@@ -8,12 +8,13 @@ use iso::grid::WorldCoord;
 use iso::projection::{GridPoint, ProjectionConfig, ScreenPoint, project_block};
 use iso::terrain::{TerrainColumn, TerrainMaterial, connection_mask, stairs_direction};
 
-use crate::assets::sprites::{ATLAS_TEXTURE, SpriteAtlas, SpriteDraw, ground_key};
+use crate::assets::sprites::{ATLAS_TEXTURE, ShadeLattice, SpriteAtlas, SpriteDraw, ground_key};
 use crate::terrain::terrain_view::{MATERIAL_SLOTS, MATERIALS, slot};
 use crate::terrain::terrain_view_appearance::TerrainLook;
 use crate::water::reflection_view::{REFLECTION_LAYER, WaterCell};
 use iso::scene_order::DrawKey;
 use iso::water::cell_top;
+use std::rc::Rc;
 
 /// Terrain draws below everything that stands on it.
 pub const TERRAIN_LAYER: i32 = 0;
@@ -110,11 +111,12 @@ impl TerrainFrames {
 /// How the world answers about the cells around a column: their streaming height, the water, if
 /// any, that lies on them, and the surface each of them carries, which the path blocks read to pick
 /// their connection mask.
-pub struct Surroundings<H, W, S>
+pub struct Surroundings<H, W, S, T>
 where
     H: Fn(WorldCoord) -> Option<i32>,
     W: Fn(i32, i32) -> Option<WaterCell>,
     S: Fn(WorldCoord) -> Option<TerrainMaterial>,
+    T: Fn(WorldCoord) -> Option<Rc<ShadeLattice>>,
 {
     /// The streaming height of the column at `coord`, or `None` when it is not loaded.
     pub height_at: H,
@@ -122,26 +124,30 @@ where
     pub water_at: W,
     /// The surface of the column at `coord`, or `None` when it is not loaded.
     pub surface_at: S,
+    /// The shadow on the stairs at `coord`, which the stairs sprite is drawn with.
+    pub stairs_shade: T,
 }
 
 /// Queues the sprites for `columns`, which the caller sorts and draws with everything else.
-pub fn collect_terrain_sprites<H, W, S>(
+pub fn collect_terrain_sprites<H, W, S, T>(
     columns: &[TerrainColumn],
     projection: ProjectionConfig,
     frames: &TerrainFrames,
     look: &TerrainLook,
-    surroundings: Surroundings<H, W, S>,
+    surroundings: Surroundings<H, W, S, T>,
     screen: (f64, f64),
     out: &mut Vec<SpriteDraw>,
 ) where
     H: Fn(WorldCoord) -> Option<i32>,
     W: Fn(i32, i32) -> Option<WaterCell>,
     S: Fn(WorldCoord) -> Option<TerrainMaterial>,
+    T: Fn(WorldCoord) -> Option<Rc<ShadeLattice>>,
 {
     let Surroundings {
         height_at,
         water_at,
         surface_at,
+        stairs_shade,
     } = surroundings;
     let step = projection
         .elevation_step
@@ -238,10 +244,15 @@ pub fn collect_terrain_sprites<H, W, S>(
                     .iter()
                     .all(|flank| flank.is_some_and(|height| height >= column.elevation));
             if !sides_hidden {
-                out.push(
-                    SpriteDraw::tinted(key, ATLAS_TEXTURE, frame, layout, tint)
-                        .on_surface(f64::from(column.elevation)),
-                );
+                // Stairs do not fill their cell, so the shadow on them is cut to their own outline.
+                let shaded = (on_top && block.material == TerrainMaterial::Stairs)
+                    .then(|| stairs_shade(column.coord))
+                    .flatten();
+                let draw = match shaded {
+                    Some(shade) => SpriteDraw::shaded(key, ATLAS_TEXTURE, frame, layout, shade),
+                    None => SpriteDraw::tinted(key, ATLAS_TEXTURE, frame, layout, tint),
+                };
+                out.push(draw.on_surface(f64::from(column.elevation)));
             }
             if on_top
                 && block.material == TerrainMaterial::Water

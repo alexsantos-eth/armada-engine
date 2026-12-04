@@ -3,7 +3,7 @@
 use super::shadow_view_atlas;
 use super::shadow_view_atlas::{ShadowAtlas, atlas_uv, square_in_slot};
 use super::shadow_view_masks::SilhouetteMasks;
-use iso::assets::{InkBox, SpriteLayout};
+use iso::assets::{InkBox, SpriteLayout, stairs_sprite_source};
 use iso::entities::Entity;
 use iso::grid::{CHUNK_SIZE, ChunkCoord, WorldCoord, to_chunk_coord};
 use iso::lighting::{
@@ -13,7 +13,7 @@ use iso::lighting::{
     TerrainFace, parse_shadow_volumes, shade_grid, shaded_at, terrain_faces, volume_stamp,
 };
 use iso::projection::{GridPoint, ProjectionConfig, ScreenPoint, project_block};
-use iso::terrain::TerrainColumn;
+use iso::terrain::{TerrainColumn, TerrainMaterial, stairs_direction};
 use iso::world::ChunkManager;
 use macroquad::prelude::{get_time, screen_height, screen_width};
 use std::cell::RefCell;
@@ -98,6 +98,8 @@ struct Baked {
     ground: Vec<bool>,
     /// The shadows falling on the chunk's own entities, by the cell each one stands on.
     shaded: HashMap<(i32, i32), ShadeGrid>,
+    /// The shadows falling on the chunk's stairs, by the cell each one stands on.
+    stairs: HashMap<(i32, i32), ShadeGrid>,
     /// The chunk's own entities as casters, for its neighbours' bakes and for the player.
     casters: Vec<ShadowCaster>,
     /// The shadow on each of the chunk's exposed vertical faces, as coverage at its corners.
@@ -159,6 +161,8 @@ struct Pending {
     map: GroundBake,
     shade: Vec<bool>,
     shaded: HashMap<(i32, i32), ShadeGrid>,
+    /// The shadows falling on the chunk's stairs, by the cell each one stands on.
+    stairs: HashMap<(i32, i32), ShadeGrid>,
     walls: Vec<TerrainFace>,
     faces: Vec<(TerrainFace, Rc<ShadeLattice>)>,
     stage: Reading,
@@ -539,6 +543,7 @@ impl ShadowScene {
                     own,
                     shade,
                     shaded,
+                    stairs,
                     faces,
                     ..
                 } = job;
@@ -547,6 +552,7 @@ impl ShadowScene {
                     Baked {
                         ground: shade,
                         shaded,
+                        stairs,
                         casters: own,
                         faces,
                         baked_against: against,
@@ -651,6 +657,7 @@ impl ShadowScene {
                     &mut job.shaded,
                 );
                 job.stage = if done == 0 {
+                    job.stairs = self.shade_stairs(manager, job.coord, &job.casters, &job.ground);
                     job.walls = Self::walls_of(manager, job.coord);
                     Reading::Faces(0)
                 } else {
@@ -712,6 +719,7 @@ impl ShadowScene {
             map,
             shade: Vec::with_capacity(columns),
             shaded: HashMap::new(),
+            stairs: HashMap::new(),
             walls: Vec::new(),
             faces: Vec::new(),
             stage: Reading::Map,
@@ -906,6 +914,72 @@ impl ShadowScene {
         processed
     }
 
+    /// The shadows falling on each stairs sprite of the chunk: it is shaded as a sprite, through its
+    /// own outline, because it does not fill its cell.
+    fn shade_stairs(
+        &self,
+        manager: &ChunkManager,
+        coord: ChunkCoord,
+        casters: &[ShadowCaster],
+        ground: &HeightField,
+    ) -> HashMap<(i32, i32), ShadeGrid> {
+        let mut out = HashMap::new();
+        let Some(columns) = manager.terrain_chunk(coord) else {
+            return out;
+        };
+        let masks = &self.masks;
+        for column in columns
+            .iter()
+            .filter(|c| c.surface == TerrainMaterial::Stairs)
+        {
+            let Some(direction) = stairs_direction(column.coord, column.elevation, |at| {
+                let other = manager.column_at(at.x, at.y)?;
+                Some((other.surface, other.elevation))
+            }) else {
+                continue;
+            };
+            let Some(ink) = stairs_sprite_source(direction).and_then(|s| masks.ink_of(s)) else {
+                continue;
+            };
+            let mut extent = extent_of_ink(ink, self.tile_width);
+            // The block is drawn one step below the top of its column.
+            extent.top += self.box_height;
+            let receiver = ShadowReceiver {
+                foot: (
+                    f64::from(column.coord.x) + 0.5,
+                    f64::from(column.coord.y) + 0.5,
+                ),
+                elevation: f64::from(column.elevation),
+                extent,
+            };
+            if let Some(grid) = shade_grid(
+                &receiver,
+                casters,
+                &self.light.shadow,
+                BoxMetrics {
+                    tile_width: self.tile_width,
+                    box_height: self.box_height,
+                },
+                &|index| masks.silhouette_of(index),
+                Some(ground),
+                ShadeLatticeSpec {
+                    opacity: self.light.opacity(),
+                    columns: ENTITY_SHADE_COLUMNS,
+                    rows: ENTITY_SHADE_ROWS,
+                },
+            ) {
+                out.insert((column.coord.x, column.coord.y), grid);
+            }
+        }
+        out
+    }
+
+    /// The shadow on the stairs standing at `cell`, ready to draw the sprite with.
+    pub fn stairs_shade(&self, coord: ChunkCoord, cell: (i32, i32)) -> Option<Rc<ShadeLattice>> {
+        let baked = self.chunks.get(&coord)?;
+        lattice_of(baked.stairs.get(&cell)?, fade_of(baked.born))
+    }
+
     /// The chunk's exposed vertical faces, ready to be shaded one step at a time.
     fn walls_of(manager: &ChunkManager, coord: ChunkCoord) -> Vec<TerrainFace> {
         let Some(columns) = manager.terrain_chunk(coord) else {
@@ -935,6 +1009,10 @@ impl ShadowScene {
         let mut processed = 0;
         for face in walls.iter().skip(window.from).take(window.count) {
             processed += 1;
+            // A stairs sprite does not fill its cell: a face shadow would spill past its silhouette.
+            if face.material == TerrainMaterial::Stairs {
+                continue;
+            }
             let mut grid =
                 Vec::with_capacity(((FACE_SHADE_STEPS + 1) * (FACE_SHADE_STEPS + 1)) as usize);
             let mut any = false;
@@ -1078,7 +1156,9 @@ impl ShadowScene {
         let per_tile = f64::from(SHADOW_MAP_PIXELS_PER_TILE);
         let (near, far) = (0.5, per_tile - 0.5);
         for (index, column) in columns.iter().enumerate() {
-            if !baked.ground.get(index).copied().unwrap_or(false) {
+            if !baked.ground.get(index).copied().unwrap_or(false)
+                || column.surface == TerrainMaterial::Stairs
+            {
                 continue;
             }
             let Some((square_x, square_y)) = square_in_slot(coord, column.coord.x, column.coord.y)
