@@ -51,6 +51,7 @@ fn every_step_has_something_to_say() {
         step::TERRAIN,
         step::SOUNDS,
         step::READY,
+        step::TAP,
     ] {
         assert!(!message.trim().is_empty());
     }

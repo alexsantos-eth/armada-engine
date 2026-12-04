@@ -623,6 +623,9 @@ impl Game {
             .during(0.8, crate::ui::step::SOUNDS, MacroquadAudio::load())
             .await;
         screen.show(1.0, crate::ui::step::READY).await;
+        screen
+            .wait_until(crate::ui::step::TAP, crate::touch::audio_unlocked)
+            .await;
         let held_share = scene.and_then(|scene| scene.downloading);
         let downloading = !deferred.is_done() || held_share.is_some();
         Self {

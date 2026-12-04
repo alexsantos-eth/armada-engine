@@ -6,4 +6,4 @@ mod platform;
 mod stick;
 
 pub(crate) use controls::{RawTouch, RawTouchPhase, StickView, TouchControls};
-pub(crate) use platform::coarse_pointer;
+pub(crate) use platform::{audio_unlocked, coarse_pointer};

@@ -55,6 +55,7 @@ for route in playground maker space; do
 done
 cp web/mq_js_bundle.js "$out_dir/mq_js_bundle.js"
 cp web/adapter.js "$out_dir/adapter.js"
+cp web/audio-unlock.js "$out_dir/audio-unlock.js"
 cp -R content "$out_dir/content"
 cp "target/$target/release/iso-core.wasm" "$out_dir/iso-core.wasm"
 cp web/manifest.json "$out_dir/manifest.json"
