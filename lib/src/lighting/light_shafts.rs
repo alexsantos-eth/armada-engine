@@ -20,7 +20,7 @@ const REFRESH_CELLS: i32 = 4;
 pub const FADE_PER_SECOND: f32 = 0.8;
 
 /// A shaft is as long as this many tile widths.
-const LENGTH_TILES: f32 = 2.4;
+const LENGTH_TILES: f32 = 4.0;
 
 /// How much the shaft leans, as a share of its length, for a sun fully to one side.
 const LEAN: f32 = 0.9;
