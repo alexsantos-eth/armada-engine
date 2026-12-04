@@ -4,8 +4,9 @@
 use iso::entities::EntityEffect;
 use iso::projection::GridPoint;
 use iso::services::soundscape::{
-    BIRD_CALL_GAP_MS, BIRDS_PER_TREE, HEARING_FAR, bird_call_due, bird_level, combined, distance,
-    distance_gain, ease_volume, geyser_level, wind_level,
+    BIRD_CALL_GAP_MS, BIRDS_PER_TREE, CRICKET_CALL_GAP_MS, HEARING_FAR, WAVES_REACH, bird_call_due,
+    bird_level, combined, cricket_call_due, crickets_sing, distance, distance_gain, ease_volume,
+    flies_level, geyser_level, waves_level, wind_level,
 };
 use iso::services::{AmbientLoop, AudioService, BIRD_CALLS, SoundEvent};
 
@@ -33,6 +34,61 @@ pub(crate) fn geyser_level_at(listener: GridPoint, effects: &[EffectSpot], time_
                 geyser_level(gain, geyser_burst(time_ms, spot_phase(&spot.at)))
             }),
     )
+}
+
+/// The steam-like buzz of the flies in `effects`, heard from `listener`.
+pub(crate) fn flies_level_at(listener: GridPoint, effects: &[EffectSpot]) -> f64 {
+    combined(
+        effects
+            .iter()
+            .filter(|spot| spot.kind == EntityEffect::Flies)
+            .map(|spot| flies_level(distance(point_of(&spot.at), listener))),
+    )
+}
+
+/// Columns between samples when looking for water around the player.
+const WATER_SEARCH_STEP: i32 = 2;
+
+impl Game {
+    /// Columns to the nearest water around `listener`, within the reach of the surf, looking at
+    /// every other column.
+    fn nearest_water(&self, listener: GridPoint) -> Option<f64> {
+        let centre = iso::player::physics::get_player_column(listener);
+        let reach = WAVES_REACH.ceil() as i32;
+        let mut nearest: Option<f64> = None;
+        for dx in (-reach..=reach).step_by(WATER_SEARCH_STEP as usize) {
+            for dy in (-reach..=reach).step_by(WATER_SEARCH_STEP as usize) {
+                let (x, y) = (centre.x + dx, centre.y + dy);
+                let wet = self
+                    .manager
+                    .column_at(x, y)
+                    .is_some_and(|column| column.surface == iso::terrain::TerrainMaterial::Water);
+                if wet {
+                    let at = GridPoint {
+                        x: f64::from(x) + 0.5,
+                        y: f64::from(y) + 0.5,
+                    };
+                    let apart = distance(at, listener);
+                    nearest = Some(nearest.map_or(apart, |known| known.min(apart)));
+                }
+            }
+        }
+        nearest
+    }
+
+    /// Whether the player stands on grass of a biome without snow: where the crickets sing.
+    fn on_cricket_ground(&self, listener: GridPoint) -> bool {
+        let cell = iso::player::physics::get_player_column(listener);
+        let grass = self
+            .manager
+            .column_at(cell.x, cell.y)
+            .is_some_and(|column| column.surface == iso::terrain::TerrainMaterial::Grass);
+        let snowy = self
+            .manager
+            .biomes()
+            .is_some_and(|world| world.biome(cell.x, cell.y).snowy);
+        grass && !snowy
+    }
 }
 
 /// The birdsong of trees at `trees` (cell centres), heard from `listener`, scaled by how much birds
@@ -109,6 +165,31 @@ impl Game {
             .play_with_volume(SoundEvent::BirdCall(phrase.min(BIRD_CALLS - 1)), level);
     }
 
+    /// Now and then, at night on grass, a cricket chirps one phrase: more often than the birds
+    /// call, never within `CRICKET_CALL_GAP_MS` of the last one.
+    fn maybe_chirp_a_cricket(
+        &mut self,
+        listener: GridPoint,
+        phase: iso::lighting::BakePhase,
+        frame_ms: f64,
+    ) {
+        self.since_cricket_call_ms += frame_ms.max(0.0);
+        if !crickets_sing(phase) || self.since_cricket_call_ms < CRICKET_CALL_GAP_MS {
+            return;
+        }
+        if !self.on_cricket_ground(listener)
+            || !cricket_call_due(
+                frame_ms,
+                self.since_cricket_call_ms,
+                self.bird_random.roll(),
+            )
+        {
+            return;
+        }
+        self.since_cricket_call_ms = 0.0;
+        self.audio.play(SoundEvent::CricketCall);
+    }
+
     /// Mixes the beds for this frame from the player's position and eases each one there over
     /// `frame_ms`.
     pub(crate) fn update_soundscape(&mut self, frame_ms: f64) {
@@ -128,11 +209,20 @@ impl Game {
                 world.biome(cell.x, cell.y).wind_strength
             });
         self.maybe_call_a_bird(listener, phase, frame_ms);
+        self.maybe_chirp_a_cricket(listener, phase, frame_ms);
         let targets = [
             (AmbientLoop::Wind, wind_level(strength, self.wind_ms)),
             (
                 AmbientLoop::Geyser,
                 geyser_level_at(listener, &self.effect_spots, self.wind_ms),
+            ),
+            (
+                AmbientLoop::Waves,
+                waves_level(self.nearest_water(listener)),
+            ),
+            (
+                AmbientLoop::Flies,
+                flies_level_at(listener, &self.effect_spots),
             ),
         ];
         for (bed, target) in targets {

@@ -98,6 +98,50 @@ pub fn geyser_level(gain: f64, blow: f64) -> f64 {
     gain * (GEYSER_QUIET + (1.0 - GEYSER_QUIET) * blow.clamp(0.0, 1.0))
 }
 
+/// Columns from the water within which the surf is heard.
+pub const WAVES_REACH: f64 = 8.0;
+/// Loudest the surf gets, at the water's edge.
+pub const WAVES_LOUDEST: f64 = 0.7;
+
+/// How loud the surf sounds `nearest` columns from the water (`None` when there is none about):
+/// loudest at the edge, silent at [`WAVES_REACH`].
+pub fn waves_level(nearest: Option<f64>) -> f64 {
+    let Some(nearest) = nearest.filter(|nearest| nearest.is_finite() && *nearest < WAVES_REACH)
+    else {
+        return 0.0;
+    };
+    let left = 1.0 - nearest.max(0.0) / WAVES_REACH;
+    WAVES_LOUDEST * left * left
+}
+
+/// Whether crickets chirp in `phase`: only at night.
+pub fn crickets_sing(phase: BakePhase) -> bool {
+    phase == BakePhase::Night
+}
+
+/// Least real time between two cricket calls: 40 seconds, so they come more often than the birds
+/// but never as a steady bed.
+pub const CRICKET_CALL_GAP_MS: f64 = 40_000.0;
+/// Chance a minute, past the gap, that a cricket calls.
+pub const CRICKET_CALLS_PER_MINUTE: f64 = 1.5;
+
+/// Whether a cricket calls now: never within [`CRICKET_CALL_GAP_MS`] of the last call
+/// (`since_last_ms`), and past it with a chance over `elapsed_ms` of [`CRICKET_CALLS_PER_MINUTE`].
+pub fn cricket_call_due(elapsed_ms: f64, since_last_ms: f64, roll: f64) -> bool {
+    if since_last_ms < CRICKET_CALL_GAP_MS {
+        return false;
+    }
+    roll < CRICKET_CALLS_PER_MINUTE * elapsed_ms.max(0.0) / 60_000.0
+}
+
+/// How far a swarm of flies carries, as a share of how far other sources do.
+pub const FLIES_HEARING_SCALE: f64 = 2.0;
+
+/// The buzz of a swarm `distance` columns away: it only carries a short way.
+pub fn flies_level(distance: f64) -> f64 {
+    distance_gain(distance * FLIES_HEARING_SCALE) * 0.8
+}
+
 /// The sound an animal of `kind` makes when it sets a step down.
 pub fn footfall_of(kind: NpcKind) -> Option<SoundEvent> {
     match kind {

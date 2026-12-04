@@ -202,6 +202,8 @@ fn finish(game: &Game, run: &ScriptRun) {
     report.ambience = [
         iso::services::AmbientLoop::Wind,
         iso::services::AmbientLoop::Geyser,
+        iso::services::AmbientLoop::Waves,
+        iso::services::AmbientLoop::Flies,
     ]
     .into_iter()
     .map(|bed| (format!("{bed:?}"), game.audio.ambient_level(bed)))

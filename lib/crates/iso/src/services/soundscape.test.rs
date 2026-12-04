@@ -172,3 +172,44 @@ fn birds_call_rarely_and_never_back_to_back() {
         "a call every {minutes_apart} minutes"
     );
 }
+
+#[test]
+fn the_surf_is_loudest_at_the_edge_and_gone_far_from_the_water() {
+    assert_eq!(waves_level(None), 0.0);
+    assert_eq!(waves_level(Some(WAVES_REACH)), 0.0);
+    assert!((waves_level(Some(0.0)) - WAVES_LOUDEST).abs() < 1e-9);
+    assert!(waves_level(Some(2.0)) > waves_level(Some(5.0)));
+    assert_eq!(waves_level(Some(f64::NAN)), 0.0);
+}
+
+#[test]
+fn crickets_sing_only_at_night_and_not_back_to_back() {
+    assert!(crickets_sing(BakePhase::Night));
+    for phase in [BakePhase::Dawn, BakePhase::Day, BakePhase::Sunset] {
+        assert!(!crickets_sing(phase));
+    }
+    assert!(!cricket_call_due(16.0, CRICKET_CALL_GAP_MS / 2.0, 0.0));
+    assert!(cricket_call_due(16.0, CRICKET_CALL_GAP_MS, 0.0));
+    assert!(!cricket_call_due(16.0, CRICKET_CALL_GAP_MS, 0.9));
+    // A call every gap plus about 40 s: more often than the birds' two to four minutes.
+    let mut random = crate::player::DustRandom::new(5);
+    let frame = 16.0;
+    let mut since = CRICKET_CALL_GAP_MS;
+    let mut calls = 0;
+    for _ in 0..(60.0 * 60_000.0 / frame) as u32 {
+        since += frame;
+        if cricket_call_due(frame, since, random.roll()) {
+            calls += 1;
+            since = 0.0;
+        }
+    }
+    let seconds_apart = 3600.0 / f64::from(calls);
+    assert!((60.0..=100.0).contains(&seconds_apart), "{seconds_apart} s");
+}
+
+#[test]
+fn flies_only_buzz_close_by() {
+    assert!(flies_level(1.0) > 0.0);
+    assert_eq!(flies_level(HEARING_FAR / FLIES_HEARING_SCALE), 0.0);
+    assert!(flies_level(2.0) > flies_level(4.0));
+}

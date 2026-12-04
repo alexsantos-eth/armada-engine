@@ -17,7 +17,10 @@ use iso::services::{
 };
 use macroquad::prelude::*;
 
-use crate::game::config::{CHUNK_CULL_MARGIN, LAND_SOUND_MIN_IMPACT, UNBOUNDED_CAMERA_LIMITS};
+use crate::game::config::{
+    BUMP_LOUD_SPEED, BUMP_MIN_VOLUME, CHUNK_CULL_MARGIN, LAND_SOUND_MIN_IMPACT,
+    UNBOUNDED_CAMERA_LIMITS,
+};
 use crate::game::ground::ChunkGround;
 use crate::game::scene::frame_projection;
 use crate::game::state::Game;
@@ -145,6 +148,11 @@ impl Game {
     /// Straps the jetpack on, or takes it off, on every route. Returns whether it is worn now.
     pub(crate) fn toggle_jetpack(&mut self) -> bool {
         self.jetpack = !self.jetpack;
+        self.audio.play(if self.jetpack {
+            SoundEvent::JetpackOn
+        } else {
+            SoundEvent::JetpackOff
+        });
         self.jetpack
     }
 
@@ -318,6 +326,7 @@ impl Game {
             ));
             self.unsaved_changes = true;
         } else if collected.refused && self.gain_note.is_none() {
+            self.audio.play(SoundEvent::InventoryFull);
             self.gain_note = Some((
                 crate::harvest::hotbar::FULL_NOTE.to_owned(),
                 crate::harvest::hotbar::GAIN_NOTE_MS,
@@ -362,6 +371,7 @@ impl Game {
             );
             self.unsaved_changes = false;
             self.last_save = get_time();
+            self.audio.play(SoundEvent::Save);
         }
 
         let width = screen_width();
@@ -457,6 +467,7 @@ impl Game {
             let _ = self.clock.advance(u64::from(ticks));
             let jumps_before = self.player.feedback.jumps;
             let landings_before = self.player.feedback.landings;
+            let bumps_before = self.player.feedback.bumps;
             let mut ground = iso::npc::NpcGround {
                 ground: ChunkGround {
                     manager: &self.manager,
@@ -475,6 +486,13 @@ impl Game {
                 } else {
                     SoundEvent::Jump
                 });
+            }
+            if self.player.feedback.bumps > bumps_before {
+                let hit = self.player.feedback.bump_impact;
+                self.audio.play_with_volume(
+                    SoundEvent::Bump,
+                    (hit / BUMP_LOUD_SPEED).clamp(BUMP_MIN_VOLUME, 1.0),
+                );
             }
             if self.player.feedback.landings > landings_before {
                 let impact = self.player.feedback.impact;

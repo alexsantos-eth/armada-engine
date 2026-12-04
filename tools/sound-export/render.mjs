@@ -51,8 +51,20 @@ const SOUNDS = [
   ['bird-call-1', 1],
   ['bird-call-2', 1],
   ['bird-call-3', 1],
+  ['bump', 1],
+  ['crickets', 2],
+  ['inventory-full', 1],
+  ['jetpack-on', 1],
+  ['jetpack-off', 1],
+  ['save', 1],
+  ['shop-buy', 1],
+  ['shop-sell', 1],
+  ['walk-ice', 1],
+  ['run-ice', 1],
   ['wind', 4],
   ['geyser', 2],
+  ['waves', 8],
+  ['flies', 2],
 ];
 
 const only = process.argv.slice(2);

@@ -32,6 +32,22 @@ pub enum SoundEvent {
     /// A bird in the trees around sings one short phrase; the number picks one of [`BIRD_CALLS`]
     /// phrases.
     BirdCall(u8),
+    /// A cricket in the grass chirps a short phrase, on a night now and then.
+    CricketCall,
+    /// The player is thrown back by a body it walked into.
+    Bump,
+    /// A pickup was refused because the inventory has no room for it.
+    InventoryFull,
+    /// The jetpack was strapped on.
+    JetpackOn,
+    /// The jetpack was taken off.
+    JetpackOff,
+    /// The world was written to the save.
+    Save,
+    /// Coins went out for something at the market.
+    ShopBuy,
+    /// Something was sold at the market and coins came in.
+    ShopSell,
 }
 
 /// How many different bird phrases the client bundles.
@@ -83,6 +99,10 @@ pub enum AmbientLoop {
     Wind,
     /// The steam of the geysers near by, swelling with each burst.
     Geyser,
+    /// The surf of the water's edge, heard from the shore and from the water.
+    Waves,
+    /// The buzz of the flies around the spots that attract them.
+    Flies,
 }
 
 /// Audio playback contract.

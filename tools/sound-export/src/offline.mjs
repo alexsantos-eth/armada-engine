@@ -1,4 +1,5 @@
 import * as nwaa from 'node-web-audio-api';
+import { loadBanks } from './banks.mjs';
 
 const WEB_AUDIO_GLOBALS = [
   'AudioContext',
@@ -159,6 +160,7 @@ async function loadModules() {
     Promise.resolve(extras),
   );
   registerSynthSounds();
+  await loadBanks(dough.samples);
 
   return {
     transpiler,
@@ -250,9 +252,8 @@ export async function renderPattern(code, { duration, cps, sampleRate, onHapErro
       right[offset + j] += renderR[j];
     }
 
-    setAudioContext(null);
-    setAudioContextUnbundled(null);
-    setSuperdoughAudioController(null);
+    // The finished context stays installed: sample voices fire `onended` after the render, and
+    // superdough would open a real audio device if it found none.
     invalidateAllRefs();
   }
 

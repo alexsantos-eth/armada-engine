@@ -1,0 +1,4 @@
+stack(
+  s("white*4").attack(0.001).decay(0.05).sustain(0).hpf(3000).lpf(9000).gain("0.06 0.04"),
+  s("white*2").attack(0.05).decay(0.2).sustain(0).hpf(5000).gain(0.02),
+)
