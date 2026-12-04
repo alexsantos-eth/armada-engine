@@ -1,0 +1,18 @@
+{
+  "world": "procedural",
+  "window": [1200, 760],
+  "zoom": 1.0,
+  "phase": "dawn",
+  "centre": [-12, 142],
+  "player": [-12, 142],
+  "steps": [
+    "settle",
+    { "wait": { "frames": 60 } },
+    { "shot": "dawn-shafts.png" },
+    { "phase": "day" },
+    { "wait": { "frames": 90 } },
+    { "shot": "day-shafts.png" }
+  ],
+  "out": "shots",
+  "maxFrames": 1500
+}

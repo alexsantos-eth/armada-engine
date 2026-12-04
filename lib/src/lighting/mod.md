@@ -11,6 +11,17 @@ No es la fuente de verdad para geometría, exposición ni orden de sombras; esas
 
 Este catálogo documenta las funciones, métodos y constantes exportados por este dominio. Incluye la firma y un enlace a la implementación; los helpers privados se mantienen junto a su código porque no forman parte del contrato estable.
 
+### `light_shafts.rs`
+
+Franjas de luz solar sobre unas pocas zonas del mundo, con un charco de luz donde aterrizan. Se ven al amanecer y, más tenues, de día; se inclinan al lado contrario de las sombras y respiran despacio. Los gradientes salen de texturas generadas al arrancar, sin assets.
+
+- [`shaft_of_zone`](light_shafts.rs) — La franja de una zona de `ZONE_TILES` casillas, si le toca una.
+  - Firma: `pub fn shaft_of_zone(zx: i32, zy: i32) -> Option<Shaft> {`
+- [`shafts_around`](light_shafts.rs) — Las franjas de las zonas alrededor de una celda.
+  - Firma: `pub fn shafts_around(x: i32, y: i32) -> Vec<Shaft> {`
+- [`strength_for`](light_shafts.rs) — Cuánto quieren verse en una fase: plenas al amanecer, más tenues de día, nada el resto.
+  - Firma: `pub fn strength_for(phase: BakePhase) -> f32 {`
+
 ### `cloud_shadows.rs`
 
 #### Funciones y métodos

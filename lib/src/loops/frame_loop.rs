@@ -135,6 +135,7 @@ pub(crate) async fn run(mut game: Game, route: Route) {
         let after_collect = get_time();
         draw_sorted(&mut game.atlas, game.material.as_ref(), &mut game.draws);
         game.draw_clouds(frame_ms, &view.projection);
+        game.draw_light_shafts(frame_ms, effective_phase, grade.sun, &view.projection);
         // The icon over a market is part of the world: it goes into the scene (before the
         // depth pass, which switches the camera away) so the presentation pass, and the blur of
         // an open menu, treat it like everything else.
