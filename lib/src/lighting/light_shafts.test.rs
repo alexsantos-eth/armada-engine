@@ -2,8 +2,8 @@ use super::*;
 
 #[test]
 fn strength_follows_the_phase() {
-    assert_eq!(strength_for(BakePhase::Dawn), 1.0);
-    assert!(strength_for(BakePhase::Day) < strength_for(BakePhase::Dawn));
+    assert!(strength_for(BakePhase::Dawn) > 0.0);
+    assert!(strength_for(BakePhase::Dawn) < strength_for(BakePhase::Day));
     assert!(strength_for(BakePhase::Day) > 0.0);
     assert_eq!(strength_for(BakePhase::Sunset), 0.0);
     assert_eq!(strength_for(BakePhase::Night), 0.0);

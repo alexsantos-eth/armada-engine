@@ -26,9 +26,9 @@ const LENGTH_TILES: f32 = 4.0;
 const LEAN: f32 = 0.9;
 
 /// Opacity of the broad band, the narrow one and the pool at full strength.
-const BROAD_ALPHA: f32 = 0.38;
-const NARROW_ALPHA: f32 = 0.5;
-const POOL_ALPHA: f32 = 0.55;
+const BROAD_ALPHA: f32 = 0.28;
+const NARROW_ALPHA: f32 = 0.37;
+const POOL_ALPHA: f32 = 0.41;
 
 /// The light's colour, before the phase grade tints the scene.
 const LIGHT: (f32, f32, f32) = (1.0, 0.94, 0.76);
@@ -118,10 +118,10 @@ pub fn shafts_around(field: &WorldSettlements, x: i32, y: i32) -> Vec<Shaft> {
     shafts
 }
 
-/// How strong the shafts want to be in a phase: full at dawn, fainter by day, none otherwise.
+/// How strong the shafts want to be in a phase: faint at dawn, a little stronger by day, none otherwise.
 pub fn strength_for(phase: BakePhase) -> f32 {
     match phase {
-        BakePhase::Dawn => 1.0,
+        BakePhase::Dawn => 0.45,
         BakePhase::Day => 0.55,
         BakePhase::Sunset | BakePhase::Night => 0.0,
     }
