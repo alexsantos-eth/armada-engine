@@ -14,6 +14,7 @@ use iso::projection::{
     GridPoint, ProjectionConfig, ScreenPoint, project_block, project_grid_point,
 };
 use iso::scene_order::{CoverMask, DrawKey, Occludee, PlayerSheet, bounding_layout, cover_share};
+use iso::terrain::cut_corners;
 use macroquad::prelude::*;
 
 use crate::assets::sprites::{DrawKind, Focus, SpriteAtlas, SpriteDraw, ground_key, scene_key};
@@ -839,7 +840,12 @@ impl Game {
                     &mut self.draws,
                 );
                 if let Some(shadows) = self.shadows.as_ref() {
-                    shadows.collect_ground(coord, chunk, projection, &mut self.draws);
+                    let cut_at = |at| {
+                        cut_corners(at, |point| {
+                            self.manager.column_at(point.x, point.y).map(|c| c.surface)
+                        })
+                    };
+                    shadows.collect_ground(coord, chunk, projection, cut_at, &mut self.draws);
                     shadows.collect_faces(coord, projection, &mut self.draws);
                 }
             }

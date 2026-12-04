@@ -1,5 +1,6 @@
 use super::{
-    SpriteBand, SpriteLayout, footprint_band, ink_layout, sway_band, sway_cut, wavy_bands,
+    SpriteBand, SpriteLayout, band_columns, footprint_band, ink_layout, sway_band, sway_cut,
+    wavy_bands, whole_band,
 };
 use crate::assets::ink::InkBox;
 use crate::projection::ScreenPoint;
@@ -490,4 +491,54 @@ fn a_wavy_cut_makes_strips_that_meet_edge_to_edge_and_follow_the_wave() {
     assert_eq!(above[1].corners()[2], below[1].corners()[1]);
     // The line is a wave, not straight: its height changes along the body.
     assert_ne!(above[0].corners()[2].1, above[1].corners()[2].1);
+}
+
+#[test]
+fn a_whole_band_is_its_layout() {
+    let layout = SpriteLayout {
+        x: 10.0,
+        y: 20.0,
+        width: 80.0,
+        height: 40.0,
+    };
+    let band = whole_band(layout);
+    assert_eq!(
+        band.corners(),
+        &[(10.0, 20.0), (90.0, 20.0), (90.0, 60.0), (10.0, 60.0)]
+    );
+    assert_eq!(
+        band.uvs(),
+        &[(0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0)]
+    );
+}
+
+#[test]
+fn a_band_cut_between_two_columns_keeps_its_artwork_where_it_was() {
+    let layout = SpriteLayout {
+        x: 0.0,
+        y: 0.0,
+        width: 100.0,
+        height: 50.0,
+    };
+    let band = band_columns(whole_band(layout), Some(25.0), Some(75.0)).expect("a band");
+    assert_eq!(band.corners().len(), 4);
+    assert!(band.corners().iter().all(|c| (25.0..=75.0).contains(&c.0)));
+    // The artwork is read where it lies: a quarter and three quarters across.
+    let across: Vec<f64> = band.uvs().iter().map(|uv| uv.0).collect();
+    assert!(
+        across
+            .iter()
+            .all(|u| (0.25 - 1e-9..=0.75 + 1e-9).contains(u))
+    );
+}
+
+#[test]
+fn a_cut_that_leaves_nothing_is_no_band() {
+    let layout = SpriteLayout {
+        x: 0.0,
+        y: 0.0,
+        width: 100.0,
+        height: 50.0,
+    };
+    assert!(band_columns(whole_band(layout), Some(120.0), None).is_none());
 }

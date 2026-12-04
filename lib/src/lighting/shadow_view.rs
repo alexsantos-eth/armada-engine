@@ -13,7 +13,7 @@ use iso::lighting::{
     TerrainFace, parse_shadow_volumes, shade_grid, shaded_at, terrain_faces, volume_stamp,
 };
 use iso::projection::{GridPoint, ProjectionConfig, ScreenPoint, project_block};
-use iso::terrain::TerrainColumn;
+use iso::terrain::{Corner, TerrainColumn};
 use iso::world::ChunkManager;
 use macroquad::prelude::{get_time, screen_height, screen_width};
 use std::cell::RefCell;
@@ -1064,6 +1064,7 @@ impl ShadowScene {
         coord: ChunkCoord,
         columns: &[TerrainColumn],
         projection: ProjectionConfig,
+        cut_at: impl Fn(WorldCoord) -> Vec<Corner>,
         out: &mut Vec<SpriteDraw>,
     ) {
         let Some(baked) = self.chunks.get(&coord) else {
@@ -1119,18 +1120,21 @@ impl ShadowScene {
                 texel(far, far),
                 texel(near, far),
             ];
-            out.push(SpriteDraw::ground_shadow(
-                ground_key(
-                    f64::from(column.coord.x) + 0.5,
-                    f64::from(column.coord.y) + 0.5,
-                    f64::from(column.elevation),
-                    GROUND_SHADOW_LAYER,
-                    projection.tile_height,
-                ),
-                corners,
-                map_uv,
-                opacity,
-            ));
+            out.push(
+                SpriteDraw::ground_shadow(
+                    ground_key(
+                        f64::from(column.coord.x) + 0.5,
+                        f64::from(column.coord.y) + 0.5,
+                        f64::from(column.elevation),
+                        GROUND_SHADOW_LAYER,
+                        projection.tile_height,
+                    ),
+                    corners,
+                    map_uv,
+                    opacity,
+                )
+                .trimmed(cut_at(column.coord)),
+            );
         }
     }
 }

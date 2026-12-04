@@ -65,6 +65,12 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 - [`band_rows`](layout.rs) — La parte de una banda entre dos líneas horizontales (`top`, `bottom`, abiertas si faltan), con holgura `bleed`: así se corta una columna de pantalla que guarda varias casillas de la huella.
   - Firma: `pub fn band_rows( band: SpriteBand, top: Option<f64>, bottom: Option<f64>, bleed: f64, ) -> Option<SpriteBand> {`
 
+- [`whole_band`](layout.rs) — El `layout` entero como una banda: el punto de partida de un recorte.
+  - Firma: `pub fn whole_band(layout: SpriteLayout) -> SpriteBand {`
+
+- [`band_columns`](layout.rs) — La parte de una banda entre dos líneas verticales (`left`, `right`, abiertas si faltan): así pierde un bloque de arena la punta de una esquina con agua a los dos lados.
+  - Firma: `pub fn band_columns(band: SpriteBand, left: Option<f64>, right: Option<f64>) -> Option<SpriteBand> {`
+
 - [`sway_band`](layout.rs) — La pieza de `layout` por encima (`top: true`), o por debajo, de la línea horizontal en `cut` (fracción de la altura desde el borde superior, limitada a `(0, 1)`; `None` si el corte no separa nada). El borde lejano de la pieza superior queda `shear` píxeles a la derecha de donde estaría; el borde sobre el corte no se mueve, de modo que la copa se inclina alrededor del corte y el tronco queda quieto.
   - Firma: `pub fn sway_band( layout: SpriteLayout, cut: f64, shear: f64, top: bool, ) -> Option<SpriteBand> {`
 

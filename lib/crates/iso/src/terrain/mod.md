@@ -69,6 +69,34 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 - [`blocks_from`](columns.rs) — Bloques desde el nivel elegido como suelo hasta la parte superior, inclusive, del más bajo al más alto.
   - Firma: `pub fn blocks_from(self, floor: i32) -> impl Iterator<Item = TerrainBlock> {`
 
+### `shore_cut.rs`
+
+Dónde la arena se encuentra con el agua y qué esquinas de la casilla se recortan para que una orilla en diagonal salga como una línea y no como una fila de dientes (marching squares sobre las esquinas de la cuadrícula).
+
+#### Funciones y métodos
+
+- [`cut_corners`](shore_cut.rs) — Las esquinas de la columna de arena en `coord` que quedan sobre agua abierta: los dos vecinos que las comparten y la casilla de enfrente son agua. Solo las esquinas izquierda y derecha, que la pantalla corta con una vertical; las de arriba y abajo conservan su punta.
+  - Firma: `pub fn cut_corners( coord: WorldCoord, surface_at: impl Fn(WorldCoord) -> Option<TerrainMaterial>, ) -> Vec<Corner> {`
+
+- [`fill_corners`](shore_cut.rs) — Las esquinas de la casilla de agua en `coord` que la orilla rellena: las tres casillas que se juntan ahí son arena al mismo nivel. Cada una va con ese nivel.
+  - Firma: `pub fn fill_corners( coord: WorldCoord, surface_at: impl Fn(WorldCoord) -> Option<TerrainMaterial>, height_at: impl Fn(WorldCoord) -> Option<i32>, ) -> Vec<(Corner, i32)> {`
+
+- [`others`](shore_cut.rs) — Las tres casillas que se juntan en una esquina además de la propia: las dos que comparten arista y la de enfrente.
+  - Firma: `pub const fn others(self) -> [(i32, i32); 3] {`
+
+- [`at`](shore_cut.rs) — La posición de la esquina en la casilla, de `(0, 0)` a `(1, 1)` por x e y.
+  - Firma: `pub const fn at(self) -> (f64, f64) {`
+
+#### Tipos
+
+- [`Corner`](shore_cut.rs) — Una esquina de la casilla, desde la de arriba de la pantalla, en el sentido del reloj.
+  - Declaración: `pub enum Corner { Top, Right, Bottom, Left, }`
+
+#### Constantes
+
+- [`CORNERS`](shore_cut.rs) — Las cuatro esquinas, en orden de dibujo.
+  - Declaración: `pub const CORNERS: [Corner; 4] = [Corner::Top, Corner::Right, Corner::Bottom, Corner::Left];`
+
 ### `connection_mask.rs`
 
 #### Funciones y métodos

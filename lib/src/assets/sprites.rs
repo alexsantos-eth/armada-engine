@@ -8,6 +8,7 @@ use iso::lighting::ShadeGrid;
 use iso::player::VoxelFaces;
 use iso::projection::ScreenPoint;
 use iso::scene_order::{CoverMask, DrawKey, LengthAxis, compare_draw_keys, get_draw_depth};
+use iso::terrain::Corner as ShoreCorner;
 use macroquad::prelude::*;
 use std::collections::HashMap;
 use std::rc::Rc;
@@ -360,6 +361,38 @@ impl SpriteAtlas {
         tint: Color,
         veil: Veil,
     ) {
+        self.draw_band_as(
+            texture,
+            frame,
+            band,
+            shade,
+            (tint, crate::rendering::scene_material::SPRITE),
+            veil,
+        );
+    }
+
+    /// [`Self::draw_band`] for a piece of a block of terrain: its vertices say so (see
+    /// `scene_material::TERRAIN`), so the shader softens its relief like the whole block's.
+    pub fn draw_terrain_band(&mut self, frame: SpriteFrame, band: &SpriteBand, tint: Color) {
+        self.draw_band_as(
+            ATLAS_TEXTURE,
+            frame,
+            band,
+            None,
+            (tint, crate::rendering::scene_material::TERRAIN),
+            Veil::of(1.0, false),
+        );
+    }
+
+    fn draw_band_as(
+        &mut self,
+        texture: usize,
+        frame: SpriteFrame,
+        band: &SpriteBand,
+        shade: Option<&ShadeLattice>,
+        (tint, kind): (Color, f32),
+        veil: Veil,
+    ) {
         let source = self.source(frame);
         let texture = self.texture(texture).clone();
         let (width, height) = (texture.width(), texture.height());
@@ -386,7 +419,7 @@ impl SpriteAtlas {
                         Color::new(light, light, light, 1.0)
                     }
                 };
-                mesh.vertices.push(veil.over(vertex(
+                let mut corner = veil.over(vertex(
                     (x as f32, y as f32),
                     (
                         (source.x + along * source.w) / width,
@@ -395,7 +428,11 @@ impl SpriteAtlas {
                     colour,
                     (0.0, 0.0),
                     crate::rendering::scene_material::SPRITE,
-                )));
+                ));
+                if kind == crate::rendering::scene_material::TERRAIN {
+                    corner.normal.x = kind;
+                }
+                mesh.vertices.push(corner);
             }
             for i in 1..piece.len() as u16 - 1 {
                 mesh.indices
@@ -614,22 +651,46 @@ impl SpriteAtlas {
         corners: &[(f64, f64); 4],
         map_uv: &[(f32, f32); 4],
         opacity: f32,
+        trim: &[ShoreCorner],
     ) {
         let white = self.white.unwrap_or((0.0, 0.0));
         let colour = Color::new(0.0, 0.0, 0.0, opacity);
         let texture = self.textures[ATLAS_TEXTURE].clone();
+        // The quad's outline, with the edges that meet at a trimmed corner joined at their middles.
+        let middle = |a: usize, b: usize| {
+            (
+                (
+                    (corners[a].0 + corners[b].0) / 2.0,
+                    (corners[a].1 + corners[b].1) / 2.0,
+                ),
+                (
+                    (map_uv[a].0 + map_uv[b].0) / 2.0,
+                    (map_uv[a].1 + map_uv[b].1) / 2.0,
+                ),
+            )
+        };
+        let mut outline: Vec<((f64, f64), (f32, f32))> = Vec::with_capacity(8);
+        for (index, corner) in iso::terrain::CORNERS.into_iter().enumerate() {
+            if trim.contains(&corner) {
+                outline.push(middle((index + 3) % 4, index));
+                outline.push(middle(index, (index + 1) % 4));
+            } else {
+                outline.push((corners[index], map_uv[index]));
+            }
+        }
         let mesh = self.begin_mesh(Some(texture));
-        for corner in 0..4 {
-            let (x, y) = corners[corner];
+        for ((x, y), uv) in &outline {
             mesh.vertices.push(vertex(
-                (x as f32, y as f32),
+                (*x as f32, *y as f32),
                 white,
                 colour,
-                map_uv[corner],
+                *uv,
                 crate::rendering::scene_material::SHADOW,
             ));
         }
-        mesh.indices.extend_from_slice(&[0, 1, 2, 0, 2, 3]);
+        for i in 1..outline.len() as u16 - 1 {
+            mesh.indices.extend_from_slice(&[0, i, i + 1]);
+        }
         self.submit();
     }
 
@@ -998,6 +1059,8 @@ pub enum DrawKind {
         map_uv: [(f32, f32); 4],
         /// How dark the shadow is drawn: the lighting phase's own opacity.
         opacity: f32,
+        /// The corners the shore takes off the cell, which the shadow does not cover either.
+        trim: Vec<ShoreCorner>,
     },
     /// What the water shows of one sprite, on one cell of water: the artwork again, cut to that
     /// cell and drawn in the water's own colour.
@@ -1125,6 +1188,14 @@ impl SpriteDraw {
                 opacity: 1.0,
             },
         }
+    }
+
+    /// The same sprite cut to `band`: a block of ground without the corner the shore takes.
+    pub fn cut_to(mut self, band: SpriteBand) -> Self {
+        if let DrawKind::Sprite { band: own, .. } = &mut self.kind {
+            *own = Some(band);
+        }
+        self
     }
 
     /// The same draw keeping `opacity` of itself: an entity's sprite the player stands behind.
@@ -1301,8 +1372,17 @@ impl SpriteDraw {
                 corners,
                 map_uv,
                 opacity,
+                trim: Vec::new(),
             },
         }
+    }
+
+    /// The same ground shadow without the tips of `corners`, which the shore has taken off the cell.
+    pub fn trimmed(mut self, corners: Vec<ShoreCorner>) -> Self {
+        if let DrawKind::GroundShadow { trim, .. } = &mut self.kind {
+            *trim = corners;
+        }
+        self
     }
 
     /// One water cell's share of what the water mirrors.
@@ -1479,14 +1559,22 @@ fn draw_queue(atlas: &mut SpriteAtlas, draws: &mut [SpriteDraw], dithered: bool)
                 opacity,
                 ..
             } => {
-                atlas.draw_band(
-                    *texture,
-                    *frame,
-                    band,
-                    None,
-                    *tint,
-                    Veil::of(*opacity, dithered),
-                );
+                if dithered
+                    && *opacity >= 1.0
+                    && *texture == ATLAS_TEXTURE
+                    && matches!(draw.focus, Focus::Surface { .. })
+                {
+                    atlas.draw_terrain_band(*frame, band, *tint);
+                } else {
+                    atlas.draw_band(
+                        *texture,
+                        *frame,
+                        band,
+                        None,
+                        *tint,
+                        Veil::of(*opacity, dithered),
+                    );
+                }
             }
             DrawKind::Sprite {
                 texture,
@@ -1559,8 +1647,9 @@ fn draw_queue(atlas: &mut SpriteAtlas, draws: &mut [SpriteDraw], dithered: bool)
                 corners,
                 map_uv,
                 opacity,
+                trim,
             } => {
-                atlas.draw_ground_shadow(corners, map_uv, *opacity);
+                atlas.draw_ground_shadow(corners, map_uv, *opacity, trim);
             }
             DrawKind::Reflection {
                 texture,

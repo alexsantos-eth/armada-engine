@@ -79,7 +79,7 @@ Franjas de luz solar sobre los poblados, como mucho tres por poblado y cada una 
   - Firma: `pub fn update(&mut self, manager: &ChunkManager, shown: &[ChunkCoord], dt_seconds: f32) {`
 
 - [`collect_faces`](shadow_view.rs) — Encola la sombra en cada cara vertical expuesta del terreno de `coord`.
-  - Firma: `pub fn collect_faces( &self, coord: ChunkCoord, projection: ProjectionConfig, out: &mut Vec<SpriteDraw>, ) {`
+  - Firma: `pub fn collect_faces( &self, coord: ChunkCoord, projection: ProjectionConfig, cut_at: impl Fn(WorldCoord) -> Vec<Corner>, out: &mut Vec<SpriteDraw>, ) {`
 
 - [`shade_of`](shadow_view.rs) — Las sombras que caen sobre la entidad situada en `cell`, si se horneó alguna.
   - Firma: `pub fn shade_of(&self, coord: ChunkCoord, cell: (i32, i32)) -> Option<&ShadeGrid> {`
@@ -87,7 +87,7 @@ Franjas de luz solar sobre los poblados, como mucho tres por poblado y cada una 
 - [`shade_moving`](shadow_view.rs) — Las sombras que caen sobre algo situado donde está el jugador, muestreadas ahora.
   - Firma: `pub fn shade_moving( &self, manager: &ChunkManager, receiver: &ShadowReceiver, ) -> Option<ShadeGrid> {`
 
-- [`collect_ground`](shadow_view.rs) — Encola la sombra de terreno de cada columna sombreada de `chunk`.
+- [`collect_ground`](shadow_view.rs) — Encola la sombra de terreno de cada columna sombreada de `chunk`, sin las puntas que `cut_at` dice que la orilla recorta de la casilla.
   - Firma: `pub fn collect_ground( &self, coord: ChunkCoord, columns: &[TerrainColumn], projection: ProjectionConfig, out: &mut Vec<SpriteDraw>, ) {`
 
 - [`extent_of_ink`](shadow_view.rs) — Dónde se dibuja un dibujo medido alrededor del punto de terreno sobre el que se apoya, en píxeles de pantalla.

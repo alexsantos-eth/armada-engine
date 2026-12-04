@@ -1,12 +1,15 @@
 //! Terrain drawn with the atlas block sprites.
 
 use iso::assets::{
-    InkBox, STAIRS_BLOCK_SOURCES, SpriteFrame, ink_layout, path_sprite_source,
-    terrain_sprite_source,
+    InkBox, STAIRS_BLOCK_SOURCES, SpriteBand, SpriteFrame, SpriteLayout, band_columns, ink_layout,
+    path_sprite_source, terrain_sprite_source, whole_band,
 };
 use iso::grid::WorldCoord;
 use iso::projection::{GridPoint, ProjectionConfig, ScreenPoint, project_block};
-use iso::terrain::{TerrainColumn, TerrainMaterial, connection_mask, stairs_direction};
+use iso::terrain::{
+    Corner, TerrainColumn, TerrainMaterial, connection_mask, cut_corners, fill_corners,
+    stairs_direction,
+};
 
 use crate::assets::sprites::{ATLAS_TEXTURE, SpriteAtlas, SpriteDraw, ground_key};
 use crate::terrain::terrain_view::{MATERIAL_SLOTS, MATERIALS, slot};
@@ -165,6 +168,45 @@ pub fn collect_terrain_sprites<H, W, S>(
             continue;
         }
 
+        if column.surface == TerrainMaterial::Water {
+            for (corner, level) in fill_corners(column.coord, &surface_at, &height_at) {
+                let Some((frame, ink)) = frames.frame(TerrainMaterial::Sand) else {
+                    continue;
+                };
+                let (x, y) = (column.coord.x, column.coord.y);
+                let (frame, ink) = look
+                    .plain(TerrainMaterial::Sand, x, y)
+                    .unwrap_or((frame, ink));
+                let fill_top = project_block(centre, f64::from(level), projection);
+                let anchor = ScreenPoint {
+                    x: fill_top.screen_x,
+                    y: fill_top.screen_y + step,
+                };
+                let layout = ink_layout(anchor, ink, projection.tile_width);
+                let Some(band) = fill_block(layout, anchor.x, projection.tile_width, corner) else {
+                    continue;
+                };
+                let key = ground_key(
+                    centre.x,
+                    centre.y,
+                    f64::from(level),
+                    TERRAIN_LAYER,
+                    projection.tile_height,
+                );
+                out.push(
+                    SpriteDraw::tinted(
+                        key,
+                        ATLAS_TEXTURE,
+                        frame,
+                        layout,
+                        look.tint(TerrainMaterial::Sand, x, y),
+                    )
+                    .on_surface(f64::from(level))
+                    .cut_to(band),
+                );
+            }
+        }
+
         let flank_y = height_at(WorldCoord {
             x: column.coord.x,
             y: column.coord.y.saturating_sub(1),
@@ -178,6 +220,7 @@ pub fn collect_terrain_sprites<H, W, S>(
             y: column.coord.y.saturating_sub(1),
         });
         let floor = exposed_floor(column.elevation, [flank_y, flank_x, across]);
+        let cut = cut_corners(column.coord, &surface_at);
 
         // What the water in front covers of this column's side: the sprite of a block that far down
         // would be drawn over the water instead of under it.
@@ -189,6 +232,9 @@ pub fn collect_terrain_sprites<H, W, S>(
         .filter_map(|(x, y)| water_at(x, y))
         .map(|water| water.elevation)
         .fold(f64::NEG_INFINITY, f64::max);
+        if !cut.is_empty() {
+            push_water_under_cut(column.coord, &cut, &water_at, (projection, centre), out);
+        }
         for block in column.blocks_from(floor) {
             if column.surface != TerrainMaterial::Water && f64::from(block.elevation) <= covered {
                 continue;
@@ -238,10 +284,14 @@ pub fn collect_terrain_sprites<H, W, S>(
                     .iter()
                     .all(|flank| flank.is_some_and(|height| height >= column.elevation));
             if !sides_hidden {
-                out.push(
-                    SpriteDraw::tinted(key, ATLAS_TEXTURE, frame, layout, tint)
-                        .on_surface(f64::from(column.elevation)),
-                );
+                let mut draw = SpriteDraw::tinted(key, ATLAS_TEXTURE, frame, layout, tint)
+                    .on_surface(f64::from(column.elevation));
+                if block.material == TerrainMaterial::Sand
+                    && let Some(band) = cut_block(layout, top.screen_x, projection.tile_width, &cut)
+                {
+                    draw = draw.cut_to(band);
+                }
+                out.push(draw);
             }
             if on_top
                 && block.material == TerrainMaterial::Water
@@ -331,6 +381,113 @@ pub fn collect_terrain_sprites<H, W, S>(
                 }
             }
         }
+    }
+}
+
+/// The water that shows through each corner the shore has taken off the sand at `coord`: the three
+/// points of the cut at the water's level, laid before the sand and sharing the shore distance of
+/// the water beside it.
+fn push_water_under_cut(
+    coord: WorldCoord,
+    cut: &[Corner],
+    water_at: &impl Fn(i32, i32) -> Option<WaterCell>,
+    (projection, centre): (ProjectionConfig, GridPoint),
+    out: &mut Vec<SpriteDraw>,
+) {
+    // The shore distance at the lattice point `(x, y)`, read from any of the water cells around it.
+    let shore_at = |x: i32, y: i32| -> Option<(f32, WaterCell)> {
+        [(0, 0, 0), (-1, 0, 1), (-1, -1, 2), (0, -1, 3)]
+            .into_iter()
+            .find_map(|(dx, dy, index)| {
+                let water = water_at(x + dx, y + dy)?;
+                Some((water.shore[index], water))
+            })
+    };
+    for corner in cut {
+        let (tip_x, tip_y) = corner.at();
+        let tip = (coord.x + tip_x as i32, coord.y + tip_y as i32);
+        // The cell's corners next along each of its edges from the tip.
+        let along = [(1 - 2 * tip_x as i32, 0), (0, 1 - 2 * tip_y as i32)];
+        let Some((tip_shore, water)) = shore_at(tip.0, tip.1) else {
+            continue;
+        };
+        let mut points = vec![(tip.0 as f32, tip.1 as f32, tip_shore)];
+        for (dx, dy) in along {
+            let far = (tip.0 + dx, tip.1 + dy);
+            let far_shore = shore_at(far.0, far.1).map_or(tip_shore, |(shore, _)| shore);
+            points.push((
+                tip.0 as f32 + dx as f32 / 2.0,
+                tip.1 as f32 + dy as f32 / 2.0,
+                (tip_shore + far_shore) / 2.0,
+            ));
+        }
+        let at_level = |&(x, y, _): &(f32, f32, f32)| {
+            let point = project_block(
+                GridPoint {
+                    x: f64::from(x),
+                    y: f64::from(y),
+                },
+                water.level,
+                projection,
+            );
+            (point.screen_x, point.screen_y)
+        };
+        let screen: Vec<(f64, f64)> = points.iter().map(at_level).collect();
+        let key = ground_key(
+            centre.x,
+            centre.y,
+            water.elevation,
+            TERRAIN_LAYER,
+            projection.tile_height,
+        );
+        out.push(
+            SpriteDraw::water(
+                key,
+                [screen[0], screen[1], screen[2], screen[2]],
+                [
+                    (points[0].0, points[0].1),
+                    (points[1].0, points[1].1),
+                    (points[2].0, points[2].1),
+                    (points[2].0, points[2].1),
+                ],
+                [points[0].2, points[1].2, points[2].2, points[2].2],
+            )
+            .on_surface(water.elevation),
+        );
+    }
+}
+
+/// The part of a block's drawing that is left once the shore takes the tip of `corners`: a cut at
+/// the middle of the two edges that meet there, a vertical line on screen. Corners at the top and
+/// bottom of the cell are left alone.
+fn cut_block(
+    layout: SpriteLayout,
+    centre_x: f64,
+    tile_width: f64,
+    corners: &[Corner],
+) -> Option<SpriteBand> {
+    let reach = tile_width / 4.0;
+    let left = corners.contains(&Corner::Left).then_some(centre_x - reach);
+    let right = corners.contains(&Corner::Right).then_some(centre_x + reach);
+    if left.is_none() && right.is_none() {
+        return None;
+    }
+    band_columns(whole_band(layout), left, right)
+}
+
+/// The tip of a cell of water that the sand around it fills in, as the part of a sand block's
+/// drawing on the side of `corner` beyond the cut that mirrors [`cut_block`].
+fn fill_block(
+    layout: SpriteLayout,
+    centre_x: f64,
+    tile_width: f64,
+    corner: Corner,
+) -> Option<SpriteBand> {
+    let reach = tile_width / 4.0;
+    match corner {
+        Corner::Left => band_columns(whole_band(layout), None, Some(centre_x - reach)),
+        Corner::Right => band_columns(whole_band(layout), Some(centre_x + reach), None),
+        Corner::Top | Corner::Bottom => None,
     }
 }
 

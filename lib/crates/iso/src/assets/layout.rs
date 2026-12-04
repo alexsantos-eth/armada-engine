@@ -92,6 +92,39 @@ pub fn footprint_band(
     Some(band)
 }
 
+/// `layout` as one band, whole: the starting point of a cut.
+pub fn whole_band(layout: SpriteLayout) -> SpriteBand {
+    let right = layout.x + layout.width;
+    let bottom = layout.y + layout.height;
+    let mut band = SpriteBand {
+        corners: [(0.0, 0.0); 8],
+        uvs: [(0.0, 0.0); 8],
+        len: 0,
+    };
+    for (corner, uv) in [
+        ((layout.x, layout.y), (0.0, 0.0)),
+        ((right, layout.y), (1.0, 0.0)),
+        ((right, bottom), (1.0, 1.0)),
+        ((layout.x, bottom), (0.0, 1.0)),
+    ] {
+        band.push(corner, uv);
+    }
+    band
+}
+
+/// The part of `band` between the vertical lines at `left` and `right` (screen `x`, either may be
+/// open): how a block of ground loses the tip of a corner that has water on both sides.
+pub fn band_columns(band: SpriteBand, left: Option<f64>, right: Option<f64>) -> Option<SpriteBand> {
+    let mut band = band;
+    if let Some(left) = left {
+        band = clip(band, |p| p.0 - left)?;
+    }
+    if let Some(right) = right {
+        band = clip(band, |p| right - p.0)?;
+    }
+    Some(band)
+}
+
 /// The part of `band` between the horizontal lines at `top` and `bottom` (screen `y`, either may be
 /// open), each moved out by `bleed`: how a screen column holding several cells of a footprint is
 /// cut across, the nearer cell taking the lower part.

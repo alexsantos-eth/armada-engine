@@ -511,3 +511,128 @@ fn a_water_top_hides_the_blocks_own_sprite_unless_its_sides_show() {
     assert_eq!(sprites(-1), 0, "level neighbours cover its sides");
     assert!(sprites(-3) > 0, "a lower neighbour shows them");
 }
+
+/// A beach whose shore runs along a grid diagonal over a 6 by 6 patch: sand where `x - y < 2`, water
+/// from there on, one block lower.
+fn diagonal_beach() -> Vec<SpriteDraw> {
+    let sand = |x: i32, y: i32| x - y < 2;
+    let columns: Vec<TerrainColumn> = (0..6)
+        .flat_map(|x| (0..6).map(move |y| (x, y)))
+        .map(|(x, y)| TerrainColumn {
+            coord: WorldCoord { x, y },
+            elevation: if sand(x, y) { 0 } else { -1 },
+            surface: if sand(x, y) {
+                TerrainMaterial::Sand
+            } else {
+                TerrainMaterial::Water
+            },
+            walkable: sand(x, y),
+        })
+        .collect();
+    let height_at = |at: WorldCoord| {
+        columns
+            .iter()
+            .find(|column| column.coord == at)
+            .map(|column| column.elevation)
+    };
+    let water_at = |x, y| {
+        columns
+            .iter()
+            .find(|column| column.coord == WorldCoord { x, y })
+            .filter(|column| column.surface == TerrainMaterial::Water)
+            .map(|_| WaterCell {
+                level: -1.0,
+                elevation: -1.0,
+                shore: [0.5; 4],
+            })
+    };
+    collected(&columns, height_at, water_at)
+}
+
+fn banded(draws: &[SpriteDraw]) -> usize {
+    drawn(draws, |kind| {
+        matches!(kind, DrawKind::Sprite { band: Some(_), .. })
+    })
+}
+
+/// The teeth of a diagonal shore are cut off the last row of sand and filled into the water beside
+/// it: both leave a sprite that is only part of a block.
+#[test]
+fn a_diagonal_shore_cuts_its_sand_and_fills_its_water() {
+    let draws = diagonal_beach();
+    assert!(banded(&draws) > 0, "no sprite was cut");
+}
+
+/// Away from the shore every block is drawn whole.
+#[test]
+fn sand_far_from_the_water_is_drawn_whole() {
+    let columns: Vec<TerrainColumn> = (0..4)
+        .flat_map(|x| (0..4).map(move |y| (x, y)))
+        .map(|(x, y)| TerrainColumn {
+            coord: WorldCoord { x, y },
+            elevation: 0,
+            surface: TerrainMaterial::Sand,
+            walkable: true,
+        })
+        .collect();
+    let draws = collected(&columns, |_| Some(0), |_, _| None);
+    assert_eq!(banded(&draws), 0);
+}
+
+/// A cut leaves a hole at the water's level, which the water fills, so each cut tip adds a painted
+/// triangle on top of the cells of water the world already has.
+#[test]
+fn the_tip_the_shore_takes_off_shows_water() {
+    let with_cut = drawn(&diagonal_beach(), |kind| {
+        matches!(kind, DrawKind::Water { .. })
+    });
+    let cells_of_water = (0..6)
+        .flat_map(|x| (0..6).map(move |y| (x, y)))
+        .filter(|(x, y)| x - y >= 2)
+        .count();
+    assert!(
+        with_cut > cells_of_water,
+        "{with_cut} water draws for {cells_of_water} cells"
+    );
+}
+
+#[test]
+fn a_cut_block_keeps_the_part_beside_the_shore() {
+    use super::cut_block;
+    use iso::assets::SpriteLayout;
+    use iso::terrain::Corner;
+    let layout = SpriteLayout {
+        x: 0.0,
+        y: 0.0,
+        width: 100.0,
+        height: 60.0,
+    };
+    let right = cut_block(layout, 50.0, 100.0, &[Corner::Right]).expect("a band");
+    assert!(
+        right.corners().iter().all(|corner| corner.0 <= 75.0),
+        "nothing beyond a quarter tile past the middle: {:?}",
+        right.corners()
+    );
+    let left = cut_block(layout, 50.0, 100.0, &[Corner::Left]).expect("a band");
+    assert!(left.corners().iter().all(|corner| corner.0 >= 25.0));
+    assert!(cut_block(layout, 50.0, 100.0, &[]).is_none());
+    assert!(cut_block(layout, 50.0, 100.0, &[Corner::Top]).is_none());
+}
+
+#[test]
+fn a_filled_tip_is_the_part_beyond_the_cut() {
+    use super::fill_block;
+    use iso::assets::SpriteLayout;
+    use iso::terrain::Corner;
+    let layout = SpriteLayout {
+        x: 0.0,
+        y: 0.0,
+        width: 100.0,
+        height: 60.0,
+    };
+    let left = fill_block(layout, 50.0, 100.0, Corner::Left).expect("a band");
+    assert!(left.corners().iter().all(|corner| corner.0 <= 25.0));
+    let right = fill_block(layout, 50.0, 100.0, Corner::Right).expect("a band");
+    assert!(right.corners().iter().all(|corner| corner.0 >= 75.0));
+    assert!(fill_block(layout, 50.0, 100.0, Corner::Top).is_none());
+}
