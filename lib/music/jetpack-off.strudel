@@ -1,0 +1,17 @@
+stack(
+  s("~ ~ ~ ~ ~ clave:4 ~ ~").gain(0.5),
+  note("[c5 g4 c4 g3 e3 c3]")
+    .s("sawtooth")
+    .attack(0.003)
+    .decay(0.12)
+    .sustain(0)
+    .lpf(1400)
+    .gain(0.2),
+  s("white")
+    .attack(0.01)
+    .decay(0.5)
+    .sustain(0)
+    .hpf(400)
+    .lpf(2200)
+    .gain(0.4),
+)

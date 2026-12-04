@@ -71,7 +71,7 @@ impl InputService for MacroquadInput<'_> {
 }
 
 /// Sounds the client bundles, as one statically-generated WAV per semantic name.
-const SOUND_FILES: [(SoundEvent, &str); 16] = [
+const SOUND_FILES: [(SoundEvent, &str); 24] = [
     (SoundEvent::Jump, "jump.wav"),
     (SoundEvent::AirJump, "air-jump.wav"),
     (SoundEvent::Land, "land.wav"),
@@ -88,6 +88,14 @@ const SOUND_FILES: [(SoundEvent, &str); 16] = [
     (SoundEvent::BirdCall(0), "bird-call-1.wav"),
     (SoundEvent::BirdCall(1), "bird-call-2.wav"),
     (SoundEvent::BirdCall(2), "bird-call-3.wav"),
+    (SoundEvent::Splash, "splash.wav"),
+    (SoundEvent::Bump, "bump.wav"),
+    (SoundEvent::InventoryFull, "inventory-full.wav"),
+    (SoundEvent::JetpackOn, "jetpack-on.wav"),
+    (SoundEvent::JetpackOff, "jetpack-off.wav"),
+    (SoundEvent::Save, "save.wav"),
+    (SoundEvent::ShopBuy, "shop-buy.wav"),
+    (SoundEvent::ShopSell, "shop-sell.wav"),
 ];
 
 /// The pickup chime and the semitones it is bundled raised by: one resampled copy for each pitch the
@@ -95,27 +103,31 @@ const SOUND_FILES: [(SoundEvent, &str); 16] = [
 const PITCHED_STEPS: [i32; 9] = [2, 4, 5, 7, 9, 11, 12, 14, 16];
 
 /// Looping sounds the client bundles; see [`SOUND_FILES`].
-const LOOP_FILES: [(SoundLoop, &str); 13] = [
+const LOOP_FILES: [(SoundLoop, &str); 14] = [
     (SoundLoop::Walk(Footing::Grass), "walk-grass.wav"),
     (SoundLoop::Walk(Footing::Sand), "walk-sand.wav"),
     (SoundLoop::Walk(Footing::Dirt), "walk-dirt.wav"),
     (SoundLoop::Walk(Footing::Stone), "walk-stone.wav"),
     (SoundLoop::Walk(Footing::Snow), "walk-snow.wav"),
-    (SoundLoop::Walk(Footing::Ice), "walk-stone.wav"),
+    (SoundLoop::Walk(Footing::Ice), "walk-ice.wav"),
     (SoundLoop::Run(Footing::Grass), "run-grass.wav"),
     (SoundLoop::Run(Footing::Sand), "run-sand.wav"),
     (SoundLoop::Run(Footing::Dirt), "run-dirt.wav"),
     (SoundLoop::Run(Footing::Stone), "run-stone.wav"),
     (SoundLoop::Run(Footing::Snow), "run-snow.wav"),
-    (SoundLoop::Run(Footing::Ice), "run-stone.wav"),
+    (SoundLoop::Run(Footing::Ice), "run-ice.wav"),
     (SoundLoop::Jetpack, "jetpack.wav"),
+    (SoundLoop::Swim, "swim.wav"),
 ];
 
 /// The beds of the world the client bundles, all looping at once at their own volumes; see
 /// [`SOUND_FILES`].
-const AMBIENT_FILES: [(AmbientLoop, &str); 2] = [
+const AMBIENT_FILES: [(AmbientLoop, &str); 5] = [
     (AmbientLoop::Wind, "wind.wav"),
     (AmbientLoop::Geyser, "geyser.wav"),
+    (AmbientLoop::Waves, "waves.wav"),
+    (AmbientLoop::Crickets, "crickets.wav"),
+    (AmbientLoop::Flies, "flies.wav"),
 ];
 
 /// Below this a bed is stopped rather than played inaudibly.

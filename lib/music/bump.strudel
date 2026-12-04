@@ -1,0 +1,9 @@
+stack(
+  s("bassdrum1:2").gain(0.8).lpf(700),
+  note("[e2 ~ ~ ~ ~ ~ ~ ~]")
+    .s("sine")
+    .attack(0.001)
+    .decay(0.12)
+    .sustain(0)
+    .gain(0.7),
+)

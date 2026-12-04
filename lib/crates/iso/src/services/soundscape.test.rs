@@ -172,3 +172,29 @@ fn birds_call_rarely_and_never_back_to_back() {
         "a call every {minutes_apart} minutes"
     );
 }
+
+#[test]
+fn the_surf_is_loudest_at_the_edge_and_gone_far_from_the_water() {
+    assert_eq!(waves_level(None), 0.0);
+    assert_eq!(waves_level(Some(WAVES_REACH)), 0.0);
+    assert!((waves_level(Some(0.0)) - WAVES_LOUDEST).abs() < 1e-9);
+    assert!(waves_level(Some(2.0)) > waves_level(Some(5.0)));
+    assert_eq!(waves_level(Some(f64::NAN)), 0.0);
+}
+
+#[test]
+fn crickets_sing_at_night_and_not_by_day() {
+    assert!(cricket_level(BakePhase::Night) > cricket_level(BakePhase::Dawn));
+    assert_eq!(cricket_level(BakePhase::Day), 0.0);
+    assert_eq!(
+        cricket_level(BakePhase::Dawn),
+        cricket_level(BakePhase::Sunset)
+    );
+}
+
+#[test]
+fn flies_only_buzz_close_by() {
+    assert!(flies_level(1.0) > 0.0);
+    assert_eq!(flies_level(HEARING_FAR / FLIES_HEARING_SCALE), 0.0);
+    assert!(flies_level(2.0) > flies_level(4.0));
+}

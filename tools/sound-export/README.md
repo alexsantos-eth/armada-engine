@@ -16,9 +16,10 @@ npm run render  # re-renders every sound into lib/content/sounds/
 npm run render -- item-drop item-collect  # only these, without re-rolling the others' noise
 ```
 
-Nothing is fetched from the network at render time: every sound uses
-superdough's built-in synths (`sine`/`triangle`/`square`/`sawtooth`/noise) and
-no external sample banks. Expect **different** output bytes each run — the
+Sounds mix superdough's built-in synths (`sine`/`triangle`/`square`/`sawtooth`/noise) with
+recorded samples from the banks in `src/banks.mjs` (see "Sample banks"). The first render of a
+sample downloads it from GitHub into `.cache/banks/` (git-ignored); after that the render is
+offline. Behind a proxy, run node with `NODE_USE_ENV_PROXY=1`. Expect **different** output bytes each run — the
 white/brown noise in the walk/run/skid/jetpack/… patterns is (by design) not
 seeded, so re-exporting re-rolls the noise. Audition the result before
 committing.
@@ -27,9 +28,12 @@ committing.
 
 | File           | Kind   | Cycles @ CPS 1 | Why |
 |----------------|--------|----------------|-----|
-| `jump`, `air-jump`, `land`, `skid`, `climb`, `harvest-hit`, `harvest-fell`, `item-drop`, `item-collect`, `rabbit-hop`, `crab-step`, `bird-call-1..3` | one-shot | 1 | The engine plays events whose onset is inside the first cycle; everything sounds in the first octave. |
+| `jump`, `air-jump`, `land`, `skid`, `climb`, `harvest-hit`, `harvest-fell`, `item-drop`, `item-collect`, `rabbit-hop`, `crab-step`, `bird-call-1..3`, `splash`, `bump`, `inventory-full`, `jetpack-on`, `jetpack-off`, `save`, `shop-buy`, `shop-sell` | one-shot | 1 | The engine plays events whose onset is inside the first cycle; everything sounds in the first octave. |
 | `walk-*`, `run-*` (`dirt`, `grass`, `sand`, `stone`), `jetpack` | loop | 1 | Exactly one cycle, so Macroquad can loop the file seamlessly (`looped: true`). |
+| `walk-ice`, `run-ice`, `swim` | loop | 1 | Same, for skating on ice and swimming strokes. |
 | `wind` | ambient loop | 4 | A longer bed so the repeat is not heard. The client sets its volume every frame (biome, gusts). |
+| `waves` | ambient loop | 8 | Two swells of surf; the client fades it with the distance to the water. |
+| `crickets`, `flies` | ambient loop | 2 | Night crickets on grass and the buzz around fly spots. |
 | `geyser` | ambient loop | 2 | Same; the geyser's volume follows its burst in the client, so the file is only the steam. |
 
 Sample rate is 48000 Hz, stereo 16-bit PCM. A render fails loudly (non-zero
@@ -60,3 +64,22 @@ Strudel and superdough are AGPL-3.0. This tool only *generates* WAV files; the
 game ships and plays the WAVs, not Strudel. Rendering a `.strudel` file does
 not make the game a derivative work of Strudel any more than any other offline
 audio renderer does. This note is informational, not legal advice.
+
+## Sample banks
+
+The Strudel REPL preloads several banks (`dirt-samples`, `tidal-drum-machines`, `piano`, `vcsl`,
+`mridangam`, `EmuSP12`, GM soundfonts, `uzu-drumkit`). Only banks whose licence lets us ship
+audio derived from them are enabled here, listed in `BANKS` in `src/banks.mjs`:
+
+| Bank | Licence | Enabled |
+|------|---------|---------|
+| `vcsl` (Versioned Community Sample Library: bells, glockenspiel, woodblock, claves, cowbell, bass drum, ocean drum, shakers, kalimba, marimba…) | CC0 | yes |
+| `piano` (Salamander Grand Piano) | CC BY 3.0 (needs credit to Alexander Holm) | no |
+| `mridangam` | CC BY-SA 4.0 | no (share-alike) |
+| `dirt-samples` (crickets, wind, crow, jazz…), `tidal-drum-machines`, `EmuSP12` | no licence file, mixed or unclear origin | no |
+
+To use another bank, add its sample map to `BANKS` after checking its licence, and note it in the
+table. In a `.strudel` file the bank's names work like in the REPL: `s("cowbell:3")`,
+`note("e5").s("glockenspiel")`. Some entries in an upstream map point to files that do not exist
+(e.g. `tom_mallet`); the render logs a decode error and skips that voice, so watch for
+`error: Failed to execute 'decodeAudioData'`.

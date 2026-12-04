@@ -1,0 +1,5 @@
+stack(
+  s("pink pink").slow(8).attack(1.7).decay(2.1).sustain(0).hpf(180).lpf(1100).gain(0.32),
+  s("white white").slow(8).late(0.3).attack(1.9).decay(1.8).sustain(0).hpf(3200).lpf(8000).gain(0.045),
+  s("brown").attack(0).release(0).sustain(1).lpf(300).gain(0.08),
+)

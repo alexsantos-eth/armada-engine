@@ -1,0 +1,9 @@
+stack(
+  s("cowbell:3 ~ ~ ~ ~ ~ ~ ~").speed(1.5).gain(0.35),
+  note("[b5 e6 ~ ~ ~ ~ ~ ~]")
+    .s("triangle")
+    .attack(0.002)
+    .decay(0.14)
+    .sustain(0)
+    .gain(0.22),
+)

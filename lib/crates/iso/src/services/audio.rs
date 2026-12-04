@@ -32,6 +32,22 @@ pub enum SoundEvent {
     /// A bird in the trees around sings one short phrase; the number picks one of [`BIRD_CALLS`]
     /// phrases.
     BirdCall(u8),
+    /// The player falls into the water; the volume follows how fast it went in.
+    Splash,
+    /// The player is thrown back by a body it walked into.
+    Bump,
+    /// A pickup was refused because the inventory has no room for it.
+    InventoryFull,
+    /// The jetpack was strapped on.
+    JetpackOn,
+    /// The jetpack was taken off.
+    JetpackOff,
+    /// The world was written to the save.
+    Save,
+    /// Coins went out for something at the market.
+    ShopBuy,
+    /// Something was sold at the market and coins came in.
+    ShopSell,
 }
 
 /// How many different bird phrases the client bundles.
@@ -74,6 +90,8 @@ pub enum SoundLoop {
     /// Footsteps at a run on the given footing.
     Run(Footing),
     Jetpack,
+    /// Strokes through the water.
+    Swim,
 }
 
 /// A bed of sound the world keeps under everything, each at its own volume: the client mixes all of
@@ -83,6 +101,12 @@ pub enum AmbientLoop {
     Wind,
     /// The steam of the geysers near by, swelling with each burst.
     Geyser,
+    /// The surf of the water's edge, heard from the shore and from the water.
+    Waves,
+    /// Crickets of a warm night, on grass.
+    Crickets,
+    /// The buzz of the flies around the spots that attract them.
+    Flies,
 }
 
 /// Audio playback contract.

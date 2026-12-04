@@ -1,0 +1,4 @@
+stack(
+  note("a2").s("sawtooth").attack(0).release(0).sustain(1).lpf(650).gain(0.025),
+  note("bb2").s("sawtooth").attack(0).release(0).sustain(1).lpf(650).gain(0.02),
+)

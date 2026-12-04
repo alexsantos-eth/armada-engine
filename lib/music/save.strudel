@@ -1,0 +1,9 @@
+stack(
+  note("[e5 ~ b5 ~ ~ ~ ~ ~]").s("glockenspiel").gain(1.6),
+  note("[e4 ~ ~ ~ ~ ~ ~ ~]")
+    .s("sine")
+    .attack(0.005)
+    .decay(0.5)
+    .sustain(0)
+    .gain(0.15),
+)

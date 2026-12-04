@@ -240,7 +240,12 @@ impl Game {
                 &self.items,
             );
             if result.is_ok() {
-                self.audio.play(SoundEvent::ItemCollect);
+                self.audio
+                    .play(if matches!(row.action, RowAction::Sell { .. }) {
+                        SoundEvent::ShopSell
+                    } else {
+                        SoundEvent::ShopBuy
+                    });
                 self.unsaved_changes = true;
             }
             Some(match result {

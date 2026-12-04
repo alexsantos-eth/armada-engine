@@ -1,0 +1,4 @@
+stack(
+  s("white*2").attack(0.001).decay(0.045).sustain(0).hpf(3500).lpf(9000).gain("0.05 0.035"),
+  note("[c7 ~]").s("sine").attack(0.001).decay(0.05).sustain(0).gain(0.012),
+)
