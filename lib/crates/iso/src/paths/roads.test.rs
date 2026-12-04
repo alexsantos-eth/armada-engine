@@ -107,10 +107,10 @@ fn flights_that_touch_never_climb_along_different_axes() {
 }
 
 #[test]
-fn flights_that_touch_along_the_same_axis_both_stay() {
+fn parallel_flights_side_by_side_lay_only_one() {
     let mut columns = vec![road(0, 0, 0), road(1, 0, 1), road(0, 1, 0), road(1, 1, 1)];
 
-    assert_eq!(place_stairs(&mut columns), 2);
+    assert_eq!(place_stairs(&mut columns), 1);
 }
 
 #[test]
@@ -224,4 +224,22 @@ fn paving_a_climb_lays_its_stairs() {
 
     assert_eq!(columns[1].surface, TerrainMaterial::Path);
     assert_eq!(columns[2].surface, TerrainMaterial::Stairs);
+}
+
+#[test]
+fn a_climb_two_columns_wide_gets_one_flight_not_two_side_by_side() {
+    let mut columns: Vec<_> = (0..3)
+        .flat_map(|x| (0..2).map(move |y| column(x, y, TerrainMaterial::Grass)))
+        .collect();
+    for column in columns.iter_mut().filter(|column| column.coord.x == 2) {
+        column.elevation = 1;
+    }
+
+    let _ = pave(&mut columns, &[true; 6]);
+
+    let flights = columns
+        .iter()
+        .filter(|column| column.surface == TerrainMaterial::Stairs)
+        .count();
+    assert_eq!(flights, 1);
 }

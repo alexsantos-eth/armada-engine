@@ -86,6 +86,10 @@ const LEAF_REST: f64 = 1600.0;
 /// How strongly the scene's light shades the voxels of the effects.
 const VOXEL_LIGHT: f32 = 2.0;
 
+/// The same for the geyser's drops and steam: bright voxels, so a gentler shade keeps their dark
+/// faces from going black.
+const WATER_LIGHT: f32 = 0.6;
+
 /// Blocks over the ground the flame of an entity that burns is at, if it does: where its light
 /// shines from.
 pub fn flame_height(kind: EntityEffect) -> Option<f64> {
@@ -117,9 +121,13 @@ enum MoteKind {
 }
 
 impl MoteKind {
-    /// Whether the scene's light shades it: everything but the sparks, which glow.
-    fn lit(self) -> bool {
-        self != MoteKind::Spark
+    /// How strongly the scene's light shades it: everything but the sparks, which glow.
+    fn light(self) -> Option<f32> {
+        match self {
+            MoteKind::Spark => None,
+            MoteKind::Drop | MoteKind::Steam => Some(WATER_LIGHT),
+            _ => Some(VOXEL_LIGHT),
+        }
     }
 }
 
@@ -262,13 +270,7 @@ impl Emitters {
                 y: mote.y,
                 height: mote.height,
             };
-            push(
-                &mote.source,
-                at,
-                size,
-                colours,
-                mote.kind.lit().then_some(VOXEL_LIGHT),
-            );
+            push(&mote.source, at, size, colours, mote.kind.light());
         }
     }
 
