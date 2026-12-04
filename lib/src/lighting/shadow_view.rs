@@ -13,7 +13,7 @@ use iso::lighting::{
     TerrainFace, parse_shadow_volumes, shade_grid, shaded_at, terrain_faces, volume_stamp,
 };
 use iso::projection::{GridPoint, ProjectionConfig, ScreenPoint, project_block};
-use iso::terrain::TerrainColumn;
+use iso::terrain::{TerrainColumn, TerrainMaterial};
 use iso::world::ChunkManager;
 use macroquad::prelude::{get_time, screen_height, screen_width};
 use std::cell::RefCell;
@@ -935,6 +935,10 @@ impl ShadowScene {
         let mut processed = 0;
         for face in walls.iter().skip(window.from).take(window.count) {
             processed += 1;
+            // A stairs sprite does not fill its cell: a face shadow would spill past its silhouette.
+            if face.material == TerrainMaterial::Stairs {
+                continue;
+            }
             let mut grid =
                 Vec::with_capacity(((FACE_SHADE_STEPS + 1) * (FACE_SHADE_STEPS + 1)) as usize);
             let mut any = false;
@@ -1078,7 +1082,9 @@ impl ShadowScene {
         let per_tile = f64::from(SHADOW_MAP_PIXELS_PER_TILE);
         let (near, far) = (0.5, per_tile - 0.5);
         for (index, column) in columns.iter().enumerate() {
-            if !baked.ground.get(index).copied().unwrap_or(false) {
+            if !baked.ground.get(index).copied().unwrap_or(false)
+                || column.surface == TerrainMaterial::Stairs
+            {
                 continue;
             }
             let Some((square_x, square_y)) = square_in_slot(coord, column.coord.x, column.coord.y)
