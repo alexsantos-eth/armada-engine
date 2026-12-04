@@ -3879,18 +3879,12 @@
       "placement": {
         "surfaces": [
           "grass"
-        ],
-        "additionalSurfaces": [
-          "ground",
-          "sand",
-          "path"
         ]
       }
     },
     {
       "id": "tundra_drift",
       "asset": {
-        "drawUnderPlayer": true,
         "sprite": "/assets/tundra/block_drift.png"
       },
       "shape": {
@@ -3898,7 +3892,7 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          0.0
+          0.3
         ]
       },
       "placement": {
