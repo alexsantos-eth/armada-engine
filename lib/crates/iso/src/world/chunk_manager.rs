@@ -53,6 +53,14 @@ impl ChunkRadii {
 
 /// Manages which chunks are discovered, visible and unloaded, plus the entities living on
 /// discovered chunks.
+/// A clock and a slice of it per frame, so a build without threads can spread a chunk's placement
+/// over several frames. `now_ms` is a monotonic time in milliseconds.
+#[derive(Clone, Copy)]
+pub struct PlacementBudget {
+    pub now_ms: fn() -> f64,
+    pub ms_per_frame: f64,
+}
+
 pub struct ChunkManager {
     world: TerrainWorld,
     catalog: EntityCatalog,
@@ -61,6 +69,8 @@ pub struct ChunkManager {
     /// Chunks discovered this frame but not yet shown; kept so entities are generated once.
     pending_entities: Vec<ChunkCoord>,
     jobs: Vec<PlacementJob>,
+    /// When set, placement runs as steps on the caller's thread, this much per `tick`.
+    budget: Option<PlacementBudget>,
     radii: ChunkRadii,
     /// Cached, distance-sorted stream targets.
     wanted_loaded: Vec<ChunkCoord>,
@@ -91,6 +101,7 @@ impl ChunkManager {
             focus: Vec::new(),
             pending_entities: Vec::new(),
             jobs: Vec::new(),
+            budget: None,
             radii: radii.normalized(),
             wanted_loaded: Vec::new(),
             wanted_prefetch: Vec::new(),
@@ -129,6 +140,12 @@ impl ChunkManager {
     /// grows there (soil palette, sway strength) without owning their own copy.
     pub fn biomes(&self) -> Option<&WorldBiomes> {
         self.biomes.as_ref()
+    }
+
+    /// Runs placement as steps on this thread, within `budget` of each `tick`, instead of on a
+    /// thread (or all at once where there are none). The result is the same, only later.
+    pub fn set_placement_budget(&mut self, budget: PlacementBudget) {
+        self.budget = Some(budget);
     }
 
     /// Sets the focus chunks (typically around the camera/player).
@@ -179,16 +196,17 @@ impl ChunkManager {
             else {
                 continue;
             };
-            self.jobs.push(PlacementJob::spawn(
-                coord,
-                columns,
-                self.catalog.clone(),
-                super::placement_job::ChunkContent {
-                    biomes: self.biomes.clone(),
-                    wfc: self.wfc.clone(),
-                    settlements: self.settlements.clone(),
-                },
-            ));
+            let content = super::placement_job::ChunkContent {
+                biomes: self.biomes.clone(),
+                wfc: self.wfc.clone(),
+                settlements: self.settlements.clone(),
+            };
+            let catalog = self.catalog.clone();
+            self.jobs.push(if self.budget.is_some() {
+                PlacementJob::stepped(coord, columns, catalog, content)
+            } else {
+                PlacementJob::spawn(coord, columns, catalog, content)
+            });
         }
 
         let mut shown_left = CHUNKS_SHOWN_PER_FRAME;
@@ -223,7 +241,15 @@ impl ChunkManager {
     fn poll_jobs(&mut self) {
         let jobs = std::mem::take(&mut self.jobs);
         let mut still_running = Vec::with_capacity(jobs.len());
+        let started = self.budget.map(|budget| (budget.now_ms)());
+        let mut spent = false;
         for mut job in jobs {
+            if let Some(budget) = self.budget.filter(|_| !spent) {
+                let started = started.unwrap_or_default();
+                let mut out_of_time = || (budget.now_ms)() - started >= budget.ms_per_frame;
+                job.advance(&mut out_of_time);
+                spent = out_of_time();
+            }
             if job.is_finished() {
                 let coord = job.coord;
                 if let Some(outcome) = job.take_outcome(false) {
@@ -249,8 +275,13 @@ impl ChunkManager {
 
     /// Makes sure the entities of a discovered `coord` are placed, waiting for its placement job if
     /// one is still running.
+    ///
+    /// With a placement budget the wait is skipped: a chunk whose placement is still stepping
+    /// shows its entities a few frames later instead of stalling this one.
     pub fn ensure_entities(&mut self, coord: ChunkCoord) {
-        self.drain_job(coord);
+        if self.budget.is_none() {
+            self.drain_job(coord);
+        }
     }
 
     /// Waits for the job of `coord`, if any, and applies it before the chunk is unloaded.

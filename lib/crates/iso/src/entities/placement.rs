@@ -104,63 +104,202 @@ pub struct PlacementContent<'a> {
     pub seed: u64,
 }
 
-/// Places entities over `columns`: the biome pass first, then a building on every settlement lot,
-/// then the wfc solver for the rest, and last the greenery of any settlement covering them.
-#[must_use = "place entities before discovering more chunks"]
-pub fn place_entities_with_content(
-    columns: &[TerrainColumn],
-    catalog: &EntityCatalog,
-    rules: PlacementRules,
-    content: PlacementContent<'_>,
-) -> PlacementResult {
-    let biomes = content.biomes;
-    let mut columns_map = CellMap::new();
-    for column in columns {
-        let _ = columns_map.insert(column.coord, *column);
-    }
-    let mut placed = SpatialIndex::new();
-    let mut entities = Vec::new();
+/// Where a [`PlacementPass`] is: the blueprints one by one, then the three passes that follow.
+enum PassStage {
+    Blueprint(usize),
+    Lots,
+    /// The wfc solve, started on the first step of the stage.
+    Wfc(Option<Box<(crate::entities::wfc::WfcSolve, Vec<bool>)>>),
+    Greens,
+    Done,
+}
 
-    let mut by_surface: HashMap<TerrainMaterial, Vec<usize>> = HashMap::new();
-    for (index, column) in columns.iter().enumerate() {
-        by_surface.entry(column.surface).or_default().push(index);
-    }
-    let empty: Vec<usize> = Vec::new();
+/// The placement of one chunk as a pass that can stop between steps: each [`advance`] does one
+/// blueprint or one of the later passes, so a caller without threads can spread it over frames.
+/// It holds no borrow of its inputs; the caller hands the same ones to every step.
+///
+/// [`advance`]: PlacementPass::advance
+pub struct PlacementPass {
+    columns_map: CellMap<TerrainColumn>,
+    placed: SpatialIndex<Entity>,
+    entities: Vec<Entity>,
+    by_surface: HashMap<TerrainMaterial, Vec<usize>>,
+    zone_of: Option<Vec<Option<usize>>>,
+    biome_of: Vec<usize>,
+    formation_of: Vec<Option<usize>>,
+    stage: PassStage,
+}
 
-    // The biome and its species are the same for every blueprint in this pass; sample once per column.
-    let world = biomes;
-    let zone_of = content.settlements.map(|settlements| {
-        let coords: Vec<WorldCoord> = columns.iter().map(|column| column.coord).collect();
-        settlements.zones_over(&coords)
-    });
-    let mut biome_of = Vec::with_capacity(columns.len());
-    let mut formation_of = Vec::with_capacity(columns.len());
-    for column in columns {
-        match world {
-            Some(world) => {
-                biome_of.push(world.biome_index(column.coord.x, column.coord.y));
-                formation_of.push(world.formation(column.coord.x, column.coord.y));
+impl PlacementPass {
+    /// Indexes `columns` and samples biome, formation and settlement zone once per column.
+    #[must_use]
+    pub fn new(columns: &[TerrainColumn], content: PlacementContent<'_>) -> Self {
+        let mut columns_map = CellMap::new();
+        for column in columns {
+            let _ = columns_map.insert(column.coord, *column);
+        }
+        let mut by_surface: HashMap<TerrainMaterial, Vec<usize>> = HashMap::new();
+        for (index, column) in columns.iter().enumerate() {
+            by_surface.entry(column.surface).or_default().push(index);
+        }
+        let zone_of = content.settlements.map(|settlements| {
+            let coords: Vec<WorldCoord> = columns.iter().map(|column| column.coord).collect();
+            settlements.zones_over(&coords)
+        });
+        let mut biome_of = Vec::with_capacity(columns.len());
+        let mut formation_of = Vec::with_capacity(columns.len());
+        for column in columns {
+            match content.biomes {
+                Some(world) => {
+                    biome_of.push(world.biome_index(column.coord.x, column.coord.y));
+                    formation_of.push(world.formation(column.coord.x, column.coord.y));
+                }
+                None => {
+                    biome_of.push(0);
+                    formation_of.push(None);
+                }
             }
-            None => {
-                biome_of.push(0);
-                formation_of.push(None);
-            }
+        }
+        Self {
+            columns_map,
+            placed: SpatialIndex::new(),
+            entities: Vec::new(),
+            by_surface,
+            zone_of,
+            biome_of,
+            formation_of,
+            stage: PassStage::Blueprint(0),
         }
     }
 
-    for blueprint in &catalog.entities {
+    /// Whether every pass has run.
+    #[must_use]
+    pub fn is_done(&self) -> bool {
+        matches!(self.stage, PassStage::Done)
+    }
+
+    /// Does the next unit of work with the same inputs `new` was given; returns whether the pass
+    /// is done.
+    pub fn advance(
+        &mut self,
+        columns: &[TerrainColumn],
+        catalog: &EntityCatalog,
+        rules: PlacementRules,
+        content: PlacementContent<'_>,
+    ) -> bool {
+        match self.stage {
+            PassStage::Blueprint(index) => match catalog.entities.get(index) {
+                Some(blueprint) => {
+                    self.place_blueprint(columns, blueprint, rules, content);
+                    self.stage = PassStage::Blueprint(index + 1);
+                }
+                None => self.stage = PassStage::Lots,
+            },
+            PassStage::Lots => {
+                if let Some(settlements) = content.settlements {
+                    let mut raised = crate::entities::lots::raise_lots(
+                        columns,
+                        catalog,
+                        &mut self.placed,
+                        crate::entities::lots::LotsContent {
+                            settlements,
+                            seed: content.seed,
+                        },
+                    );
+                    self.entities.append(&mut raised);
+                }
+                self.stage = PassStage::Wfc(None);
+            }
+            PassStage::Wfc(_) => self.advance_wfc(columns, catalog, content),
+            PassStage::Greens => {
+                if let Some(settlements) = content.settlements {
+                    let standing = self.entities.clone();
+                    let mut greens = crate::entities::greenery::plant_greens(
+                        columns,
+                        catalog,
+                        &standing,
+                        &mut self.placed,
+                        crate::entities::greenery::GreensContent {
+                            settlements,
+                            biomes: content.biomes,
+                            seed: content.seed,
+                        },
+                    );
+                    self.entities.append(&mut greens);
+                }
+                self.stage = PassStage::Done;
+            }
+            PassStage::Done => {}
+        }
+        self.is_done()
+    }
+
+    /// The finished placement; call once [`is_done`](Self::is_done).
+    #[must_use]
+    pub fn finish(self) -> PlacementResult {
+        PlacementResult {
+            entities: self.entities,
+            index: self.placed,
+        }
+    }
+
+    /// One step of the wfc pass; leaves for the greenery when the solve is done or there is no
+    /// catalogue.
+    fn advance_wfc(
+        &mut self,
+        columns: &[TerrainColumn],
+        catalog: &EntityCatalog,
+        content: PlacementContent<'_>,
+    ) {
+        use crate::entities::wfc::{WfcContent, WfcSolve, claimed_by_biomes};
+        let Some(wfc) = content.wfc else {
+            self.stage = PassStage::Greens;
+            return;
+        };
+        let wfc_content = WfcContent::new(wfc, content.seed).in_settlements(content.settlements);
+        let PassStage::Wfc(solve) = &mut self.stage else {
+            return;
+        };
+        let running = solve.get_or_insert_with(|| {
+            Box::new((
+                WfcSolve::new(columns, catalog, wfc_content, &self.placed),
+                claimed_by_biomes(catalog, content.biomes),
+            ))
+        });
+        let (solve, claimed) = &mut **running;
+        if solve.advance(columns, catalog, wfc_content, claimed) {
+            let PassStage::Wfc(Some(running)) =
+                std::mem::replace(&mut self.stage, PassStage::Greens)
+            else {
+                return;
+            };
+            let (solve, _) = *running;
+            let mut grown = solve.finish(columns, catalog, &mut self.placed);
+            self.entities.append(&mut grown);
+        }
+    }
+
+    /// The biome pass for one blueprint: its anchors, in column order.
+    fn place_blueprint(
+        &mut self,
+        columns: &[TerrainColumn],
+        blueprint: &EntityBlueprint,
+        rules: PlacementRules,
+        content: PlacementContent<'_>,
+    ) {
         if blueprint.npc.is_some() {
-            continue;
+            return;
         }
+        let biomes = content.biomes;
         let gated = biomes.map(|world| world.species_of(&blueprint.id));
         let biome_claimed = gated
             .as_ref()
             .is_some_and(|memberships| !memberships.is_empty());
         if content.wfc.is_some() && !biome_claimed {
-            continue;
+            return;
         }
         let Some(anchor_surface) = blueprint.placement.surfaces.first() else {
-            continue;
+            return;
         };
         let mut anchor_surfaces = vec![*anchor_surface];
         for &extra in &blueprint.placement.additional_surfaces {
@@ -168,24 +307,35 @@ pub fn place_entities_with_content(
                 anchor_surfaces.push(extra);
             }
         }
+        let empty: Vec<usize> = Vec::new();
         let anchors: Vec<usize> = anchor_surfaces
             .iter()
-            .flat_map(|surface| by_surface.get(surface).unwrap_or(&empty).iter().copied())
+            .flat_map(|surface| {
+                self.by_surface
+                    .get(surface)
+                    .unwrap_or(&empty)
+                    .iter()
+                    .copied()
+            })
             .collect();
         for &index in &anchors {
             let column = &columns[index];
             let anchor = column.coord;
             match &gated {
                 Some(memberships) if !memberships.is_empty() => {
-                    let biome = biome_of[index];
+                    let biome = self.biome_of[index];
                     let allowed = memberships
                         .iter()
                         .find(|(biome_of, _)| *biome_of == biome)
-                        .is_some_and(|&(_, species)| formation_of[index] == Some(species));
+                        .is_some_and(|&(_, species)| self.formation_of[index] == Some(species));
                     if !allowed {
                         continue;
                     }
-                    if zone_of.as_ref().is_some_and(|zones| zones[index].is_some()) {
+                    if self
+                        .zone_of
+                        .as_ref()
+                        .is_some_and(|zones| zones[index].is_some())
+                    {
                         continue;
                     }
                 }
@@ -198,7 +348,7 @@ pub fn place_entities_with_content(
                     }
                 }
             }
-            let mut context = PlacementContext::new(&columns_map, &mut placed);
+            let mut context = PlacementContext::new(&self.columns_map, &mut self.placed);
             let Some(placement) = find_placement(anchor, blueprint, &mut context, rules.gap) else {
                 continue;
             };
@@ -208,59 +358,30 @@ pub fn place_entities_with_content(
                 blueprint,
                 placement.elevation,
             );
-            if placed.insert(entity.clone(), &placement.footprint).is_err() {
+            if self
+                .placed
+                .insert(entity.clone(), &placement.footprint)
+                .is_err()
+            {
                 continue;
             }
-            entities.push(entity);
+            self.entities.push(entity);
         }
     }
+}
 
-    if let Some(settlements) = content.settlements {
-        let mut raised = crate::entities::lots::raise_lots(
-            columns,
-            catalog,
-            &mut placed,
-            crate::entities::lots::LotsContent {
-                settlements,
-                seed: content.seed,
-            },
-        );
-        entities.append(&mut raised);
-    }
-
-    if let Some(wfc) = content.wfc {
-        let claimed = crate::entities::wfc::claimed_by_biomes(catalog, biomes);
-        let mut grown = crate::entities::wfc::solve_chunk(
-            columns,
-            catalog,
-            crate::entities::wfc::WfcContent::new(wfc, content.seed)
-                .in_settlements(content.settlements),
-            &claimed,
-            &mut placed,
-        );
-        entities.append(&mut grown);
-    }
-
-    if let Some(settlements) = content.settlements {
-        let standing = entities.clone();
-        let mut greens = crate::entities::greenery::plant_greens(
-            columns,
-            catalog,
-            &standing,
-            &mut placed,
-            crate::entities::greenery::GreensContent {
-                settlements,
-                biomes,
-                seed: content.seed,
-            },
-        );
-        entities.append(&mut greens);
-    }
-
-    PlacementResult {
-        entities,
-        index: placed,
-    }
+/// Places entities over `columns`: the biome pass first, then a building on every settlement lot,
+/// then the wfc solver for the rest, and last the greenery of any settlement covering them.
+#[must_use = "place entities before discovering more chunks"]
+pub fn place_entities_with_content(
+    columns: &[TerrainColumn],
+    catalog: &EntityCatalog,
+    rules: PlacementRules,
+    content: PlacementContent<'_>,
+) -> PlacementResult {
+    let mut pass = PlacementPass::new(columns, content);
+    while !pass.advance(columns, catalog, rules, content) {}
+    pass.finish()
 }
 
 /// Validates one instance of `blueprint` anchored at `anchor` over `columns`, with `placed` already

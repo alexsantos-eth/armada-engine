@@ -172,7 +172,7 @@ fn an_inline_placement_is_identical_to_a_spawned_one() {
     let chunk = crate::grid::ChunkCoord { cx: 0, cy: 0 };
 
     let grass = grass_columns(chunk);
-    let from_worker = place(grass_columns(chunk), &catalog(), &content());
+    let from_worker = place(grass_columns(chunk), catalog(), content());
     let from_thread = PlacementJob::spawn(chunk, grass_columns(chunk), catalog(), content())
         .take_outcome(true)
         .expect("threaded outcome");
@@ -330,4 +330,42 @@ fn a_settlement_chunk_on_bare_ground_still_raises_a_house_on_every_lot() {
             "{lot:?}"
         );
     }
+}
+
+#[test]
+fn a_stepped_placement_is_identical_to_a_spawned_one_however_it_is_sliced() {
+    let chunk = crate::grid::ChunkCoord { cx: 0, cy: 0 };
+    let whole = PlacementJob::spawn(chunk, grass_columns(chunk), catalog(), content())
+        .take_outcome(true)
+        .expect("whole outcome");
+
+    let mut stepped = PlacementJob::stepped(chunk, grass_columns(chunk), catalog(), content());
+    let mut frames = 0;
+    while !stepped.advance(&mut || true) {
+        frames += 1;
+    }
+    let sliced = stepped.take_outcome(false).expect("sliced outcome");
+
+    assert!(frames > 3, "one step per call makes it take several calls");
+    assert_eq!(whole.entities.len(), sliced.entities.len());
+    for (one, other) in whole.entities.iter().zip(sliced.entities.iter()) {
+        assert_eq!(
+            (one.x(), one.y(), one.type_(), one.elevation()),
+            (other.x(), other.y(), other.type_(), other.elevation())
+        );
+    }
+    for (one, other) in whole.columns.iter().zip(sliced.columns.iter()) {
+        assert_eq!((one.surface, one.walkable), (other.surface, other.walkable));
+    }
+}
+
+#[test]
+fn a_stepped_job_is_not_ready_until_its_steps_are_done_and_waiting_finishes_it() {
+    let chunk = crate::grid::ChunkCoord { cx: 0, cy: 0 };
+    let mut job = PlacementJob::stepped(chunk, grass_columns(chunk), catalog(), content());
+
+    assert!(!job.is_finished());
+    assert!(job.take_outcome(false).is_none());
+    assert!(!job.is_finished(), "asking early does not lose the job");
+    assert!(job.take_outcome(true).is_some());
 }
