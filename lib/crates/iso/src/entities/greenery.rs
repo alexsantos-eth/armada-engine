@@ -3,7 +3,7 @@
 
 use crate::biomes::field::WorldBiomes;
 use crate::entities::blueprint::{EntityBlueprint, EntityCatalog, EntityLengthAxis};
-use crate::entities::entity::{Entity, get_entity_footprint, get_entity_footprint_for};
+use crate::entities::entity::{Entity, get_entity_footprint_for, get_shape_footprint};
 use crate::entities::placement::{PlacementContext, find_placement};
 use crate::grid::{CellMap, PoissonScatter, SpatialIndex, WorldCoord, WorldRect};
 use crate::settlements::WorldSettlements;
@@ -137,7 +137,7 @@ fn plant(
     let mut context = PlacementContext::new(columns, placed);
     let placement = find_placement(at, blueprint, &mut context, 0)?;
     let entity = Entity::new(at.x, at.y, blueprint, placement.elevation);
-    let footprint = get_entity_footprint(at, blueprint.shape.length, blueprint.shape.axis);
+    let footprint = get_shape_footprint(at, &blueprint.shape);
     placed.insert(entity.clone(), &footprint).ok()?;
     Some(entity)
 }
@@ -145,17 +145,9 @@ fn plant(
 /// The columns a building's patio may use, from the cell behind it outwards.
 fn patio_spots(entity: &Entity, blueprint: &EntityBlueprint, reach: i32) -> Vec<WorldCoord> {
     let along_x = blueprint.shape.axis == EntityLengthAxis::X;
-    let length = blueprint.shape.length.max(1);
-    let last_x = if along_x {
-        entity.x() + length - 1
-    } else {
-        entity.x()
-    };
-    let last_y = if along_x {
-        entity.y()
-    } else {
-        entity.y() + length - 1
-    };
+    let (nx, ny) = blueprint.shape.size();
+    let length = if along_x { nx } else { ny };
+    let (last_x, last_y) = (entity.x() + nx - 1, entity.y() + ny - 1);
     let mut spots = Vec::new();
     for step in 1..=reach {
         for index in 0..length {

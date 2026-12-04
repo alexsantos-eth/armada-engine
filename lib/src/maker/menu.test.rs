@@ -19,6 +19,7 @@ fn blueprint(id: &str, folder: &str) -> EntityBlueprint {
         shape: EntityShape {
             height: 2,
             length: 1,
+            width: 1,
             axis: Default::default(),
             collision: vec![1.0],
         },

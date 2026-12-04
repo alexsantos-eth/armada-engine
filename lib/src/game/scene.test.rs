@@ -427,7 +427,7 @@ fn occlusion_sprite(cell: (f64, f64), cells: i32, along_y: bool) -> StandingSpri
         } else {
             (half, -quarter)
         },
-        cells,
+        size: if along_y { (1, cells) } else { (cells, 1) },
         along_y,
     }
 }
@@ -494,12 +494,18 @@ fn a_long_building_hides_the_player_only_behind_the_cells_drawn_after_it() {
 }
 
 #[test]
-fn the_cells_of_a_footprint_follow_its_axis() {
+fn the_pieces_of_a_footprint_are_keyed_by_the_cells_they_stand_on() {
+    let keys = |sprite: StandingSprite| -> Vec<(f64, f64)> {
+        sprite.pieces().into_iter().map(|(cell, _)| cell).collect()
+    };
     assert_eq!(
-        occlusion_sprite((4.5, 7.5), 2, false).cell_at(1),
-        (5.5, 7.5)
+        keys(occlusion_sprite((4.5, 7.5), 2, false)),
+        vec![(4.5, 7.5), (5.5, 7.5)]
     );
-    assert_eq!(occlusion_sprite((4.5, 7.5), 2, true).cell_at(1), (4.5, 8.5));
+    assert_eq!(
+        keys(occlusion_sprite((4.5, 7.5), 2, true)),
+        vec![(4.5, 7.5), (4.5, 8.5)]
+    );
 }
 
 #[test]

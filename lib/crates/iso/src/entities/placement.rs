@@ -1,7 +1,7 @@
 //! Deterministic placement of entities over materialized terrain columns.
 
-use crate::entities::blueprint::{EntityBlueprint, EntityCatalog, EntityLengthAxis};
-use crate::entities::entity::{Entity, get_entity_footprint, get_entity_footprint_for};
+use crate::entities::blueprint::{EntityBlueprint, EntityCatalog};
+use crate::entities::entity::{Entity, get_entity_footprint_for, get_shape_footprint};
 use std::collections::HashMap;
 
 use crate::biomes::field::WorldBiomes;
@@ -208,12 +208,7 @@ pub fn place_entities_with_content(
                 blueprint,
                 placement.elevation,
             );
-            let footprint = get_entity_footprint(
-                placement.anchor,
-                placement.footprint.len() as i32,
-                blueprint.shape.axis,
-            );
-            if placed.insert(entity.clone(), &footprint).is_err() {
+            if placed.insert(entity.clone(), &placement.footprint).is_err() {
                 continue;
             }
             entities.push(entity);
@@ -296,8 +291,7 @@ pub(crate) fn find_placement(
     context: &mut PlacementContext,
     gap: i32,
 ) -> Option<Placement> {
-    let length = blueprint.shape.length as usize;
-    let along_x = blueprint.shape.axis == EntityLengthAxis::X;
+    let shape = &blueprint.shape;
     let surfaces = &blueprint.placement.surfaces;
 
     let anchor_cell = context.column(anchor.x, anchor.y)?;
@@ -321,23 +315,20 @@ pub(crate) fn find_placement(
     let reaches_over_water = water && land;
 
     let mut elevation: Option<i32> = None;
-    for index in 0..length {
-        let x = if along_x {
-            anchor.x + index as i32
-        } else {
-            anchor.x
-        };
-        let y = if along_x {
-            anchor.y
-        } else {
-            anchor.y + index as i32
-        };
+    for (across, along) in
+        (0..shape.width.max(1)).flat_map(|r| (0..shape.length.max(1)).map(move |c| (r, c)))
+    {
+        let (dx, dy) = shape.offset_of(along, across);
+        let (x, y) = (anchor.x + dx, anchor.y + dy);
         let cell = context.column(x, y)?;
         if !blueprint.placement.allows_on(cell.surface) {
             return None;
         }
-        let required = surfaces.get(index).copied().unwrap_or(surfaces[0]);
-        let stands_on_anchor = index == 0
+        let required = surfaces
+            .get(shape.slot_of(surfaces.len(), along, across))
+            .copied()
+            .unwrap_or(surfaces[0]);
+        let stands_on_anchor = (along, across) == (0, 0)
             && blueprint
                 .placement
                 .additional_surfaces
@@ -360,16 +351,8 @@ pub(crate) fn find_placement(
     }
 
     if gap > 0 {
-        let last_x = if along_x {
-            anchor.x + length as i32 - 1
-        } else {
-            anchor.x
-        };
-        let last_y = if along_x {
-            anchor.y
-        } else {
-            anchor.y + length as i32 - 1
-        };
+        let (nx, ny) = shape.size();
+        let (last_x, last_y) = (anchor.x + nx - 1, anchor.y + ny - 1);
         let rect = crate::grid::WorldRect {
             min_x: anchor.x - gap,
             min_y: anchor.y - gap,
@@ -386,7 +369,7 @@ pub(crate) fn find_placement(
 
     Some(Placement {
         anchor,
-        footprint: get_entity_footprint(anchor, length as i32, blueprint.shape.axis),
+        footprint: get_shape_footprint(anchor, shape),
         elevation: elevation.unwrap_or(0),
     })
 }

@@ -34,9 +34,17 @@ fn entity_catalog_matches_contract_fixture() {
             "length >= 1 for {}",
             blueprint.id
         );
-        assert_eq!(
-            blueprint.shape.collision.len(),
-            blueprint.shape.length as usize,
+        assert!(
+            blueprint.shape.width >= 1,
+            "width >= 1 for {}",
+            blueprint.id
+        );
+        assert!(
+            [
+                blueprint.shape.length as usize,
+                blueprint.shape.cell_count()
+            ]
+            .contains(&blueprint.shape.collision.len()),
             "collision per footprint cell for {}",
             blueprint.id
         );
@@ -45,9 +53,12 @@ fn entity_catalog_matches_contract_fixture() {
             "surfaces for {}",
             blueprint.id
         );
-        assert_eq!(
-            blueprint.placement.surfaces.len(),
-            blueprint.shape.length as usize,
+        assert!(
+            [
+                blueprint.shape.length as usize,
+                blueprint.shape.cell_count()
+            ]
+            .contains(&blueprint.placement.surfaces.len()),
             "one surface per footprint cell for {}",
             blueprint.id
         );
@@ -68,7 +79,7 @@ fn entity_catalog_blueprint_count_matches_the_catalog() {
         .get("entities")
         .and_then(|v| v.as_array())
         .expect("entities array");
-    assert_eq!(entities.len(), 164, "the catalog carries 164 blueprints");
+    assert_eq!(entities.len(), 167, "the catalog carries 167 blueprints");
 }
 
 #[test]

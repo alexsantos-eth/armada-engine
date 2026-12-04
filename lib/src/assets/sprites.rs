@@ -350,7 +350,7 @@ impl SpriteAtlas {
     }
 
     /// Draws the part of a frame that falls inside `band`, which is a piece of the same artwork:
-    /// one vertex per corner at the band's un-sheared read of it, fanned from the first corner.
+    /// cut along the lattice of `shade`, if any, so the light follows it cell by cell.
     pub fn draw_band(
         &mut self,
         texture: usize,
@@ -363,31 +363,44 @@ impl SpriteAtlas {
         let source = self.source(frame);
         let texture = self.texture(texture).clone();
         let (width, height) = (texture.width(), texture.height());
-        let corners = band.corners();
-        let uvs = band.uvs();
-        let mesh = self.begin_mesh(Some(texture));
-        for (&(x, y), &(along, down)) in corners.iter().zip(uvs.iter()) {
-            let (along, down) = (along as f32, down as f32);
-            let colour = match shade {
-                None => tint,
-                Some(shade) => {
-                    let light = shade.light_in(along, down);
-                    Color::new(light, light, light, 1.0)
-                }
-            };
-            mesh.vertices.push(veil.over(vertex(
-                (x as f32, y as f32),
-                (
-                    (source.x + along * source.w) / width,
-                    (source.y + down * source.h) / height,
-                ),
-                colour,
-                (0.0, 0.0),
-                crate::rendering::scene_material::SPRITE,
-            )));
+        let mut pieces: Vec<Vec<Corner>> = Vec::new();
+        let whole: Vec<Corner> = band
+            .corners()
+            .iter()
+            .copied()
+            .zip(band.uvs().iter().copied())
+            .collect();
+        match shade {
+            None => pieces.push(whole),
+            Some(shade) => pieces.extend(lattice_pieces(&whole, shade.columns, shade.rows)),
         }
-        for i in 1..corners.len() - 1 {
-            mesh.indices.extend_from_slice(&[0, i as u16, i as u16 + 1]);
+        let mesh = self.begin_mesh(Some(texture));
+        for piece in &pieces {
+            let first = mesh.vertices.len() as u16;
+            for &((x, y), (along, down)) in piece {
+                let (along, down) = (along as f32, down as f32);
+                let colour = match shade {
+                    None => tint,
+                    Some(shade) => {
+                        let light = shade.light_in(along, down);
+                        Color::new(light, light, light, 1.0)
+                    }
+                };
+                mesh.vertices.push(veil.over(vertex(
+                    (x as f32, y as f32),
+                    (
+                        (source.x + along * source.w) / width,
+                        (source.y + down * source.h) / height,
+                    ),
+                    colour,
+                    (0.0, 0.0),
+                    crate::rendering::scene_material::SPRITE,
+                )));
+            }
+            for i in 1..piece.len() as u16 - 1 {
+                mesh.indices
+                    .extend_from_slice(&[first, first + i, first + i + 1]);
+            }
         }
         self.submit();
     }
@@ -1640,3 +1653,71 @@ pub fn ground_key(x: f64, y: f64, elevation: f64, layer: i32, tile_height: f64) 
 #[cfg(test)]
 #[path = "sprites.test.rs"]
 mod tests;
+
+/// A corner of a band: where it lands on screen and where it reads the artwork.
+type Corner = ((f64, f64), (f64, f64));
+
+/// Cuts a convex `polygon` by the lines of a `columns` x `rows` lattice over the artwork, so each
+/// piece lies in one cell and light read at its corners matches the lattice, not a plane through
+/// the band's corners.
+fn lattice_pieces(polygon: &[Corner], columns: u32, rows: u32) -> Vec<Vec<Corner>> {
+    let (mut lo, mut hi) = ((f64::MAX, f64::MAX), (f64::MIN, f64::MIN));
+    for &(_, (u, v)) in polygon {
+        lo = (lo.0.min(u), lo.1.min(v));
+        hi = (hi.0.max(u), hi.1.max(v));
+    }
+    let span = |low: f64, high: f64, count: u32| {
+        let last = count.saturating_sub(1);
+        let first = ((low.clamp(0.0, 1.0) * f64::from(count)).floor() as u32).min(last);
+        let end = ((high.clamp(0.0, 1.0) * f64::from(count)).floor() as u32).min(last);
+        first..=end
+    };
+    let mut pieces = Vec::new();
+    for row in span(lo.1, hi.1, rows) {
+        for column in span(lo.0, hi.0, columns) {
+            let (u0, u1) = (
+                f64::from(column) / f64::from(columns),
+                f64::from(column + 1) / f64::from(columns),
+            );
+            let (v0, v1) = (
+                f64::from(row) / f64::from(rows),
+                f64::from(row + 1) / f64::from(rows),
+            );
+            let mut piece = polygon.to_vec();
+            piece = clip_corners(piece, |uv| uv.0 - u0);
+            piece = clip_corners(piece, |uv| u1 - uv.0);
+            piece = clip_corners(piece, |uv| uv.1 - v0);
+            piece = clip_corners(piece, |uv| v1 - uv.1);
+            if piece.len() >= 3 {
+                pieces.push(piece);
+            }
+        }
+    }
+    pieces
+}
+
+/// The part of a convex polygon where `inside` of the reading position is not negative.
+fn clip_corners(polygon: Vec<Corner>, inside: impl Fn((f64, f64)) -> f64) -> Vec<Corner> {
+    let mut out = Vec::with_capacity(polygon.len() + 2);
+    for (i, &to) in polygon.iter().enumerate() {
+        let from = polygon[(i + polygon.len() - 1) % polygon.len()];
+        let (d_from, d_to) = (inside(from.1), inside(to.1));
+        if (d_from < 0.0) != (d_to < 0.0) {
+            let t = d_from / (d_from - d_to);
+            out.push((
+                (
+                    from.0.0 + (to.0.0 - from.0.0) * t,
+                    from.0.1 + (to.0.1 - from.0.1) * t,
+                ),
+                (
+                    from.1.0 + (to.1.0 - from.1.0) * t,
+                    from.1.1 + (to.1.1 - from.1.1) * t,
+                ),
+            ));
+        }
+        if d_to >= 0.0 {
+            out.push(to);
+        }
+    }
+    out
+}

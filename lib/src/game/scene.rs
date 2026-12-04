@@ -1,11 +1,11 @@
 //! Scene assembly: from the world and the player to the queue of sprites to draw.
 
 use iso::assets::{
-    InkBox, SpriteFrame, SpriteLayout, footprint_band, ink_layout, reflection_asset, sway_cut,
-    wavy_bands,
+    InkBox, SpriteBand, SpriteFrame, SpriteLayout, band_rows, footprint_band, ink_layout,
+    reflection_asset, sway_cut, wavy_bands,
 };
 use iso::camera::Camera;
-use iso::entities::EntityLengthAxis;
+use iso::entities::{strip_cells, strip_count, strip_origin};
 use iso::grid::WorldCoord;
 use iso::player::get_player_jump_phase;
 use iso::player::physics::{get_player_climb_progress, get_player_column};
@@ -159,10 +159,13 @@ fn reflect_entity(
     }
     let (texture, frame, layout) = art;
     let (anchor, elevation) = stand;
-    let cells = entity.length().max(1);
-    let step_x = projection.tile_width / 2.0;
-    let along_y = entity.length_axis() == Some(EntityLengthAxis::Y);
-    let step_x = if along_y { -step_x } else { step_x };
+    let size = entity.size();
+    let columns = strip_count(size);
+    let from_left = entity.strips_from_left();
+    let half = projection.tile_width / 2.0;
+    let step_x = if from_left { half } else { -half };
+    let origin = strip_origin(size, from_left);
+    let origin_x = anchor.x + f64::from(origin.0 - origin.1) * half;
     let own = reflection_asset(entity.texture_source());
     let mirrored = entity
         .reflection_source()
@@ -174,7 +177,7 @@ fn reflect_entity(
             Some((texture, drawn, laid, Reflected::AsDrawn))
         })
         .unwrap_or_else(|| {
-            let turn_at = (cells > 1).then(|| anchor.x + step_x * f64::from(cells - 1) / 2.0);
+            let turn_at = (columns > 1).then(|| origin_x + step_x * f64::from(columns - 1) / 2.0);
             (texture, frame, layout, Reflected::Standing { turn_at })
         });
     collect_reflection(
@@ -410,25 +413,66 @@ pub(crate) struct StandingSprite<'a> {
     pub(crate) layout: SpriteLayout,
     /// Where the artwork is solid inside that rectangle, when the atlas measured it.
     pub(crate) mask: Option<&'a CoverMask>,
-    /// The centre of the footprint's first cell, in the grid.
+    /// The centre of the footprint's anchor cell, in the grid.
     pub(crate) cell: (f64, f64),
     pub(crate) elevation: f64,
-    /// Where that first cell's ground is on screen.
+    /// Where that anchor cell's ground is on screen.
     pub(crate) anchor: ScreenPoint,
-    /// The screen step from one cell of the footprint to the next.
+    /// The screen step from one strip of the drawing to the next (half a tile across).
     pub(crate) step: (f64, f64),
-    pub(crate) cells: i32,
+    /// Cells of the footprint along grid `x` and `y`.
+    pub(crate) size: (i32, i32),
     pub(crate) along_y: bool,
 }
 
 impl StandingSprite<'_> {
-    /// The centre of the `index`-th cell of the footprint, in the grid.
-    pub(crate) fn cell_at(&self, index: i32) -> (f64, f64) {
-        if self.along_y {
-            (self.cell.0, self.cell.1 + f64::from(index))
-        } else {
-            (self.cell.0 + f64::from(index), self.cell.1)
+    /// Strips the drawing is cut into: one per screen column the footprint covers.
+    pub(crate) fn strips(&self) -> i32 {
+        strip_count(self.size)
+    }
+
+    /// Where the first strip's column is on screen: the ground of the footprint's leftmost cell
+    /// (rightmost, for strips that run leftwards).
+    pub(crate) fn strip_centre(&self) -> ScreenPoint {
+        let (dx, dy) = strip_origin(self.size, !self.along_y);
+        ScreenPoint {
+            x: self.anchor.x + f64::from(dx - dy) * self.step.0.abs(),
+            y: self.anchor.y + f64::from(dx + dy) * self.step.1,
         }
+    }
+
+    /// The drawing cut into the parts that each stand on one cell: a strip per screen column of the
+    /// footprint, and, where a column holds several cells, cut across where they meet (the nearer
+    /// cell takes the lower part). Each comes with the centre of the cell that keys it.
+    pub(crate) fn pieces(&self) -> Vec<((f64, f64), SpriteBand)> {
+        let strips = self.strips();
+        let from_left = !self.along_y;
+        let centre = self.strip_centre();
+        let mut out = Vec::new();
+        for index in 0..strips {
+            let Some(strip) =
+                footprint_band(self.layout, centre, self.step, index, strips, BAND_BLEED)
+            else {
+                continue;
+            };
+            let cells = strip_cells(self.size, from_left, index);
+            let ground = |(dx, dy): (i32, i32)| self.anchor.y + f64::from(dx + dy) * self.step.1;
+            for (k, &cell) in cells.iter().enumerate() {
+                // Where this cell's diamond meets the next one up the column.
+                let top = cells.get(k + 1).map(|_| ground(cell) + self.step.1);
+                let bottom = (k > 0).then(|| ground(cell) - self.step.1);
+                if let Some(band) = band_rows(strip, top, bottom, BAND_BLEED) {
+                    out.push((
+                        (
+                            self.cell.0 + f64::from(cell.0),
+                            self.cell.1 + f64::from(cell.1),
+                        ),
+                        band,
+                    ));
+                }
+            }
+        }
+        out
     }
 
     /// Whether this sprite hides `player`: one of its cells is drawn after the player and the part
@@ -437,21 +481,12 @@ impl StandingSprite<'_> {
         if cover_share(player.area, self.layout) <= 0.0 {
             return false;
         }
-        (0..self.cells).any(|index| {
-            let (x, y) = self.cell_at(index);
+        self.pieces().into_iter().any(|((x, y), band)| {
             let key = scene_key(x, y, self.elevation, ENTITY_LAYER, tile_height);
-            let area = if self.cells == 1 {
+            let area = if self.strips() == 1 {
                 Some(self.layout)
             } else {
-                footprint_band(
-                    self.layout,
-                    self.anchor,
-                    self.step,
-                    index,
-                    self.cells,
-                    BAND_BLEED,
-                )
-                .and_then(|band| bounding_layout(band.corners()))
+                bounding_layout(band.corners())
             };
             area.is_some_and(|area| {
                 let share = match self.mask {
@@ -681,19 +716,7 @@ impl Game {
                     }
                     continue;
                 }
-                let along_y = entity.length_axis() == Some(EntityLengthAxis::Y);
-                for index in 0..entity.length().max(1) {
-                    let cell = if along_y {
-                        WorldCoord {
-                            x: entity.x(),
-                            y: entity.y() + index,
-                        }
-                    } else {
-                        WorldCoord {
-                            x: entity.x() + index,
-                            y: entity.y(),
-                        }
-                    };
+                for cell in iso::entities::get_entity_footprint_for(entity) {
                     if near(cell) {
                         cover.push(standing_cover(cell, base, tile_height));
                     }
@@ -847,14 +870,15 @@ impl Game {
                         },
                     });
                 }
-                let cells = entity.length().max(1);
+                let size = entity.size();
+                let strips = strip_count(size);
                 let shade = self.shadows.as_ref().and_then(|shadows| {
                     let fade = shadows.chunk_fade(coord);
                     shadows
                         .shade_of(coord, (entity.x(), entity.y()))
                         .and_then(|grid| shadow_view::lattice_of(grid, fade))
                 });
-                let along_y = entity.length_axis() == Some(EntityLengthAxis::Y);
+                let along_y = entity.length_axis() == Some(iso::entities::EntityLengthAxis::Y);
                 let (half, quarter) = (projection.tile_width / 2.0, projection.tile_height / 2.0);
                 let step = if along_y {
                     (-half, -quarter)
@@ -887,7 +911,7 @@ impl Game {
                     elevation,
                     anchor,
                     step,
-                    cells,
+                    size,
                     along_y,
                 };
                 let covering = !entity.walkable()
@@ -896,8 +920,7 @@ impl Game {
                         .as_ref()
                         .is_some_and(|player| standing.hides(player, projection.tile_height));
                 let opacity = self.occlusion.opacity(entity.id(), covering) as f32;
-                for index in 0..cells {
-                    let (cell_x, cell_y) = standing.cell_at(index);
+                for ((cell_x, cell_y), band) in standing.pieces() {
                     let key = scene_key(
                         cell_x,
                         cell_y,
@@ -905,10 +928,6 @@ impl Game {
                         ENTITY_LAYER,
                         projection.tile_height,
                     );
-                    let Some(band) = footprint_band(layout, anchor, step, index, cells, BAND_BLEED)
-                    else {
-                        continue;
-                    };
                     if let Some((cut, offset)) = sway_lean {
                         for piece in [
                             sway_cut(band, layout, cut, 0.0, false),
@@ -936,7 +955,7 @@ impl Game {
                         }
                         continue;
                     }
-                    let draw = match (&shade, cells > 1) {
+                    let draw = match (&shade, strips > 1) {
                         (Some(shade), false) => {
                             SpriteDraw::shaded(key, entity_texture, frame, layout, shade.clone())
                         }

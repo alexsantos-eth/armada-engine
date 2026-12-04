@@ -92,6 +92,25 @@ pub fn footprint_band(
     Some(band)
 }
 
+/// The part of `band` between the horizontal lines at `top` and `bottom` (screen `y`, either may be
+/// open), each moved out by `bleed`: how a screen column holding several cells of a footprint is
+/// cut across, the nearer cell taking the lower part.
+pub fn band_rows(
+    band: SpriteBand,
+    top: Option<f64>,
+    bottom: Option<f64>,
+    bleed: f64,
+) -> Option<SpriteBand> {
+    let mut band = band;
+    if let Some(top) = top {
+        band = clip(band, |p| p.1 - top + bleed)?;
+    }
+    if let Some(bottom) = bottom {
+        band = clip(band, |p| bottom + bleed - p.1)?;
+    }
+    Some(band)
+}
+
 /// The piece of `layout` above (`top`) or below the horizontal line at `cut`, `cut` being a
 /// fraction of the height from the top, clamped to `(0, 1)`; `None` when the cut splits off
 /// nothing.

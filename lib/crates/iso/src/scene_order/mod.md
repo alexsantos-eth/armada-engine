@@ -108,7 +108,7 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 - [`get_draw_depth`](order.rs) — Profundidad de un bloque proyectado o de una loseta de una huella.
   - Firma: `pub fn get_draw_depth( base_screen_y: f64, elevation: f64, x: f64, tile_height: f64, tile: i32, axis: LengthAxis, ) -> f64 {`
 
-- [`compare_draw_keys`](order.rs) — Orden para sort estable. Las entradas son profundidades proyectadas finitas de la escena.
+- [`compare_draw_keys`](order.rs) — Orden para sort estable. Las entradas son profundidades proyectadas finitas de la escena. La profundidad se compara redondeada a 1e-7, así que dos profundidades iguales salvo por el ruido del coma flotante empatan y decide la capa (el suelo no tapa un trozo de sprite por un redondeo).
   - Firma: `pub fn compare_draw_keys(a: &DrawKey, b: &DrawKey) -> Ordering {`
 
 ### `poses.rs`

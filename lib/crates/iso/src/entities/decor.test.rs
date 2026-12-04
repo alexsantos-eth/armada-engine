@@ -43,6 +43,7 @@ fn rock(
         shape: EntityShape {
             height: 1,
             length: 1,
+            width: 1,
             axis: EntityLengthAxis::X,
             collision,
         },
@@ -104,6 +105,7 @@ fn the_decor_never_covers_what_already_stands() {
         shape: EntityShape {
             height: 1,
             length: 1,
+            width: 1,
             axis: EntityLengthAxis::X,
             collision: vec![1.0],
         },

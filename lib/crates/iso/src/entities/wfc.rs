@@ -2,8 +2,8 @@
 
 use std::collections::{HashMap, HashSet};
 
-use crate::entities::blueprint::{EntityBlueprint, EntityCatalog, EntityLengthAxis};
-use crate::entities::entity::{Entity, get_entity_footprint};
+use crate::entities::blueprint::{EntityBlueprint, EntityCatalog};
+use crate::entities::entity::{Entity, get_shape_footprint};
 use crate::grid::{SpatialIndex, WorldCoord};
 use crate::settlements::WorldSettlements;
 use crate::terrain::{TerrainColumn, TerrainMaterial};
@@ -441,20 +441,24 @@ fn footprint_cells_into(
     out: &mut Vec<WorldCoord>,
 ) -> bool {
     out.clear();
-    let length = blueprint.shape.length;
-    let along_x = blueprint.shape.axis == EntityLengthAxis::X;
+    let shape = &blueprint.shape;
     let surfaces = &blueprint.placement.surfaces;
-    for index in 0..length {
-        let x = if along_x { at.x + index } else { at.x };
-        let y = if along_x { at.y } else { at.y + index };
+    for (across, along) in
+        (0..shape.width.max(1)).flat_map(|r| (0..shape.length.max(1)).map(move |c| (r, c)))
+    {
+        let (dx, dy) = shape.offset_of(along, across);
+        let (x, y) = (at.x + dx, at.y + dy);
         let Some(column) = columns.column(x, y) else {
             return false;
         };
         if !blueprint.placement.allows_on(column.surface) {
             return false;
         }
-        let required = surfaces.get(index as usize).copied().unwrap_or(surfaces[0]);
-        let stands_on_anchor = index == 0
+        let required = surfaces
+            .get(shape.slot_of(surfaces.len(), along, across))
+            .copied()
+            .unwrap_or(surfaces[0]);
+        let stands_on_anchor = (along, across) == (0, 0)
             && blueprint
                 .placement
                 .additional_surfaces
@@ -474,7 +478,7 @@ fn footprint_cells(
     at: WorldCoord,
     blueprint: &EntityBlueprint,
 ) -> Option<Vec<WorldCoord>> {
-    let mut cells = Vec::with_capacity(blueprint.shape.length as usize);
+    let mut cells = Vec::with_capacity(blueprint.shape.cell_count());
     footprint_cells_into(columns, at, blueprint, &mut cells).then_some(cells)
 }
 
@@ -575,19 +579,7 @@ fn footprint_hits(
     candidate: usize,
     placed: usize,
 ) -> bool {
-    let along_x = blueprint.shape.axis == EntityLengthAxis::X;
-    for index in 0..blueprint.shape.length {
-        let cell = if along_x {
-            WorldCoord {
-                x: anchor.x + index,
-                y: anchor.y,
-            }
-        } else {
-            WorldCoord {
-                x: anchor.x,
-                y: anchor.y + index,
-            }
-        };
+    for cell in get_shape_footprint(anchor, &blueprint.shape) {
         if claimed.contains(&cell) {
             return true;
         }
@@ -611,7 +603,7 @@ fn eliminate(
     let reach = catalog
         .entities
         .iter()
-        .map(|blueprint| blueprint.shape.length)
+        .map(|blueprint| blueprint.shape.length.max(blueprint.shape.width))
         .max()
         .unwrap_or(1)
         .max(1);
@@ -815,7 +807,7 @@ pub fn solve_chunk(
     let blueprints = &catalog.entities;
     let max_footprint = blueprints
         .iter()
-        .map(|blueprint| blueprint.shape.length as usize)
+        .map(|blueprint| blueprint.shape.cell_count())
         .max()
         .unwrap_or(1);
     let mut scratch = Vec::with_capacity(max_footprint);
@@ -919,7 +911,7 @@ pub fn solve_chunk(
             continue;
         };
         let entity = Entity::new(anchor.x, anchor.y, blueprint, level);
-        let footprint = get_entity_footprint(anchor, blueprint.shape.length, blueprint.shape.axis);
+        let footprint = get_shape_footprint(anchor, &blueprint.shape);
         let _ = placed.insert(entity.clone(), &footprint);
         entities.push(entity);
     }

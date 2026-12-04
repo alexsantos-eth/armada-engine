@@ -27,6 +27,7 @@ fn blueprint(id: &str, length: i32, axis: EntityLengthAxis) -> EntityBlueprint {
         shape: EntityShape {
             height: 1,
             length,
+            width: 1,
             axis,
             collision: vec![0.5; length as usize],
         },

@@ -81,11 +81,19 @@ fn validate_blueprint(blueprint: &EntityBlueprint) -> Result<(), CatalogError> {
             reason: "length must be >= 1".to_owned(),
         });
     }
-    let length = blueprint.shape.length as usize;
-    if blueprint.shape.collision.len() != length {
+    if blueprint.shape.width < 1 {
         return Err(CatalogError::InvalidShape {
             id: blueprint.id.clone(),
-            reason: "collision must have one value per footprint cell".to_owned(),
+            reason: "width must be >= 1".to_owned(),
+        });
+    }
+    let length = blueprint.shape.length as usize;
+    let cells = blueprint.shape.cell_count();
+    if ![length, cells].contains(&blueprint.shape.collision.len()) {
+        return Err(CatalogError::InvalidShape {
+            id: blueprint.id.clone(),
+            reason: "collision must have one value per cell along the axis or per footprint cell"
+                .to_owned(),
         });
     }
     if blueprint.placement.surfaces.is_empty() {
@@ -94,10 +102,11 @@ fn validate_blueprint(blueprint: &EntityBlueprint) -> Result<(), CatalogError> {
             reason: "surfaces must not be empty".to_owned(),
         });
     }
-    if blueprint.placement.surfaces.len() != length {
+    if ![length, cells].contains(&blueprint.placement.surfaces.len()) {
         return Err(CatalogError::InvalidPlacement {
             id: blueprint.id.clone(),
-            reason: "surfaces must have one value per footprint cell".to_owned(),
+            reason: "surfaces must have one value per cell along the axis or per footprint cell"
+                .to_owned(),
         });
     }
     let _ = &blueprint.placement.surfaces;

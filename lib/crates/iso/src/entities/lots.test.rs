@@ -23,6 +23,7 @@ fn blueprint(id: &str, length: i32, axis: EntityLengthAxis) -> EntityBlueprint {
         shape: EntityShape {
             height: 2,
             length,
+            width: 1,
             axis,
             collision: vec![1.0; length as usize],
         },
@@ -52,6 +53,10 @@ fn settlements(catalog: &EntityCatalog) -> WorldSettlements {
 }
 
 fn settlements_with(catalog: &EntityCatalog, uniform: bool) -> WorldSettlements {
+    settlements_weighing(catalog, uniform, r#""hut": 1.0, "cottage": 1.0"#)
+}
+
+fn settlements_weighing(catalog: &EntityCatalog, uniform: bool, homes: &str) -> WorldSettlements {
     let wfc = crate::entities::wfc::parse_wfc(
         r#"{ "schemaVersion": 2, "emptyWeight": 10.0,
              "weights": { "hut": 1.0, "cottage": 1.0, "mead_hall_x": 1.0, "mead_hall_y": 1.0 },
@@ -71,7 +76,7 @@ fn settlements_with(catalog: &EntityCatalog, uniform: bool) -> WorldSettlements 
       "zones": [
         {{ "id": "center", "role": "center", "lots": {{ "mead_hall": 1000.0, "cottage": 1.0 }} }},
         {{ "id": "homes", "role": "residential", "share": 1.0, "uniform": {uniform},
-           "lots": {{ "hut": 1.0, "cottage": 1.0 }} }},
+           "lots": {{ {homes} }} }},
         {{ "id": "park", "role": "park", "share": 0.0 }},
         {{ "id": "edge", "role": "edge" }},
         {{ "id": "street", "role": "street" }}
@@ -290,4 +295,41 @@ fn a_mixed_zone_varies_its_buildings_within_a_block() {
             .any(|types| types.iter().any(|kind| kind != &types[0])),
         "{blocks:?}"
     );
+}
+
+#[test]
+fn a_building_with_a_garden_takes_only_the_lot_nearest_the_camera_of_its_block() {
+    let mut catalog = catalog();
+    let mut manor = blueprint("manor", 2, EntityLengthAxis::X);
+    manor.shape.width = 2;
+    manor.shape.collision = vec![1.0; 4];
+    manor.placement.surfaces = vec![TerrainMaterial::Grass; 4];
+    catalog.entities.push(manor);
+    let field = settlements_weighing(&catalog, true, r#""manor": 1000.0, "hut": 1.0"#);
+    let area = site_area(&field);
+    let mut placed = SpatialIndex::new();
+    let built = raise_lots(
+        &grass(area),
+        &catalog,
+        &mut placed,
+        LotsContent {
+            settlements: &field,
+            seed: 3,
+        },
+    );
+    let lots = field.lots_in(area);
+    let manors: Vec<&Entity> = built.iter().filter(|e| e.type_() == "manor").collect();
+    assert!(!manors.is_empty());
+    for entity in manors {
+        let lot = lots
+            .iter()
+            .find(|lot| lot.anchor.x == entity.x() && lot.anchor.y == entity.y())
+            .expect("a manor stands on a lot");
+        assert!(
+            lots.iter()
+                .filter(|other| other.block == lot.block && other.zone == lot.zone)
+                .all(|other| other.anchor.x + other.anchor.y >= entity.x() + entity.y()),
+            "{lot:?}"
+        );
+    }
 }

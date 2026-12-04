@@ -4,7 +4,7 @@ use super::shadow_view_atlas;
 use super::shadow_view_atlas::{ShadowAtlas, atlas_uv, square_in_slot};
 use super::shadow_view_masks::SilhouetteMasks;
 use iso::assets::{InkBox, SpriteLayout};
-use iso::entities::{Entity, EntityLengthAxis};
+use iso::entities::Entity;
 use iso::grid::{CHUNK_SIZE, ChunkCoord, WorldCoord, to_chunk_coord};
 use iso::lighting::{
     BakePhase, BoxMetrics, CasterShapes, GroundBake, GroundCast, HeightField, MapArea, PhaseLight,
@@ -783,8 +783,8 @@ impl ShadowScene {
             .collect()
     }
 
-    /// One entity as casters: one per cell of its footprint, each standing on its own cell and
-    /// owning the band of the artwork that rests there.
+    /// One entity as casters: one per strip of its drawing (a screen column of its footprint), each
+    /// standing on the cell that keys the strip and owning the band of the artwork that rests there.
     fn casters_for(&self, entity: &Entity) -> Vec<ShadowCaster> {
         let Some(silhouette) = self.masks.index_of(entity.texture_source()) else {
             return Vec::new();
@@ -792,46 +792,53 @@ impl ShadowScene {
         let Some(extent) = self.extent_of(entity) else {
             return Vec::new();
         };
-        let cells = entity.length().max(1);
-        let along_y = entity.length_axis() == Some(EntityLengthAxis::Y);
+        let size = entity.size();
+        let strips = iso::entities::strip_count(size);
+        let from_left = entity.strips_from_left();
         // One cell along either axis moves half a tile across the screen and a quarter of one
         // down it, the 2:1 projection the whole engine draws in.
         let (half, quarter) = (self.tile_width / 2.0, self.tile_width / 4.0);
-        let step = if along_y {
-            (-half, -quarter)
-        } else {
-            (half, -quarter)
-        };
+        let step_x = if from_left { half } else { -half };
         let elevation = f64::from(entity.elevation());
         let volume = self.volumes.index_of(entity.texture_source());
-        (0..cells)
+        // The volume stands on the anchor cell; the first strip lays it unless that strip is keyed
+        // by another cell, in which case a caster with no band of its own lays it.
+        let anchor_keys_first = iso::entities::strip_cell(size, from_left, 0) == (0, 0);
+        let caster = |(dx, dy): (i32, i32), crop, cast| ShadowCaster {
+            foot: (
+                f64::from(entity.x() + dx) + 0.5,
+                f64::from(entity.y() + dy) + 0.5,
+            ),
+            elevation,
+            // The artwork does not move: it is the ground point under it that walks
+            // along the footprint, so the extent walks back by as much.
+            extent: SpriteExtent {
+                left: extent.left - f64::from(dx - dy) * half,
+                top: extent.top + f64::from(dx + dy) * quarter,
+                ..extent
+            },
+            silhouette,
+            crop,
+            cast,
+        };
+        let mut casters: Vec<ShadowCaster> = (0..strips)
             .map(|index| {
-                let at = f64::from(index);
-                let (cell_x, cell_y) = if along_y {
-                    (entity.x(), entity.y() + index)
-                } else {
-                    (entity.x() + index, entity.y())
-                };
-                ShadowCaster {
-                    foot: (f64::from(cell_x) + 0.5, f64::from(cell_y) + 0.5),
-                    elevation,
-                    // The artwork does not move: it is the ground point under it that walks
-                    // along the footprint, so the extent walks back by as much.
-                    extent: SpriteExtent {
-                        left: extent.left - at * step.0,
-                        top: extent.top - at * step.1,
-                        ..extent
-                    },
-                    silhouette,
-                    crop: band_of(index, cells, step.0),
-                    cast: match (volume, index) {
+                let cell = iso::entities::strip_cell(size, from_left, index);
+                caster(
+                    cell,
+                    band_of(index, strips, step_x),
+                    match (volume, index) {
                         (None, _) => GroundCast::Silhouette,
-                        (Some(volume), 0) => GroundCast::Volume(volume),
+                        (Some(volume), 0) if anchor_keys_first => GroundCast::Volume(volume),
                         (Some(_), _) => GroundCast::Skip,
                     },
-                }
+                )
             })
-            .collect()
+            .collect();
+        if let (Some(volume), false) = (volume, anchor_keys_first) {
+            casters.push(caster((0, 0), Some((0.0, 0.0)), GroundCast::Volume(volume)));
+        }
+        casters
     }
 
     /// Where an entity's artwork is drawn around the ground point it stands on.
@@ -866,10 +873,16 @@ impl ShadowScene {
                 elevation: f64::from(entity.elevation()),
                 extent,
             };
+            // Its own strips stand on every cell of its footprint and must not shade it.
+            let cells = iso::entities::get_entity_footprint_for(entity);
             let others: Vec<ShadowCaster> = casters
                 .iter()
                 .copied()
-                .filter(|caster| caster.foot != receiver.foot)
+                .filter(|caster| {
+                    !cells.iter().any(|cell| {
+                        caster.foot == (f64::from(cell.x) + 0.5, f64::from(cell.y) + 0.5)
+                    })
+                })
                 .collect();
             if let Some(grid) = shade_grid(
                 &receiver,

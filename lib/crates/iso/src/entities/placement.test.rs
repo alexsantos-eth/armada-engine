@@ -1,5 +1,6 @@
 use super::*;
 use crate::entities::blueprint::EntityAsset;
+use crate::entities::blueprint::EntityLengthAxis;
 use crate::entities::blueprint::EntityPlacement;
 use crate::entities::entity::Entity;
 use crate::entities::validation::CATALOG_SCHEMA_VERSION;
@@ -43,6 +44,7 @@ fn blueprint(id: &str, length: i32, surfaces: Vec<TerrainMaterial>) -> EntityBlu
         shape: crate::entities::blueprint::EntityShape {
             height: 1,
             length,
+            width: 1,
             axis: EntityLengthAxis::X,
             collision: vec![1.0; length as usize],
         },
@@ -528,6 +530,7 @@ mod by_hand {
             shape: EntityShape {
                 height: 1,
                 length,
+                width: 1,
                 axis,
                 collision: vec![0.5; length as usize],
             },
@@ -538,6 +541,59 @@ mod by_hand {
                 excluded_surfaces: vec![],
             },
         }
+    }
+
+    fn plot(width: i32) -> EntityBlueprint {
+        let mut blueprint = hut(2, EntityLengthAxis::X);
+        blueprint.shape.width = width;
+        blueprint.shape.collision = vec![1.0; 2 * width as usize];
+        blueprint
+    }
+
+    #[test]
+    fn a_two_by_two_plot_takes_four_cells() {
+        let columns = grass_chunk();
+        let placement = placement_by_hand(WorldCoord { x: 4, y: 4 }, &plot(2), &columns, &[])
+            .expect("grass takes the plot");
+        assert_eq!(placement.footprint.len(), 4);
+        assert!(placement.footprint.contains(&WorldCoord { x: 5, y: 5 }));
+    }
+
+    #[test]
+    fn a_plot_is_refused_when_any_row_is_blocked() {
+        let columns = grass_chunk();
+        let bush = hut(1, EntityLengthAxis::X);
+        let in_the_second_row = Entity::new(5, 5, &bush, 0);
+        assert!(
+            placement_by_hand(
+                WorldCoord { x: 4, y: 4 },
+                &plot(2),
+                &columns,
+                &[in_the_second_row]
+            )
+            .is_none()
+        );
+    }
+
+    #[test]
+    fn a_plot_is_refused_when_a_row_stands_on_another_level_or_surface() {
+        let mut columns = grass_chunk();
+        if let Some(column) = columns
+            .iter_mut()
+            .find(|column| column.coord == (WorldCoord { x: 4, y: 5 }))
+        {
+            column.elevation = 1;
+        }
+        assert!(placement_by_hand(WorldCoord { x: 4, y: 4 }, &plot(2), &columns, &[]).is_none());
+
+        let mut columns = grass_chunk();
+        if let Some(column) = columns
+            .iter_mut()
+            .find(|column| column.coord == (WorldCoord { x: 5, y: 5 }))
+        {
+            column.surface = TerrainMaterial::Sand;
+        }
+        assert!(placement_by_hand(WorldCoord { x: 4, y: 4 }, &plot(2), &columns, &[]).is_none());
     }
 
     #[test]

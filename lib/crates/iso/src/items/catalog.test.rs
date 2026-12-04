@@ -23,6 +23,7 @@ pub(crate) fn entities() -> EntityCatalog {
         shape: EntityShape {
             height: 1,
             length: 1,
+            width: 1,
             axis: EntityLengthAxis::X,
             collision: vec![0.5],
         },

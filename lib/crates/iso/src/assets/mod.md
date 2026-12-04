@@ -62,6 +62,9 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 - [`footprint_band`](layout.rs) — La banda de un sprite de varias casillas que se apoya en la casilla `index` de su huella.
   - Firma: `pub fn footprint_band( layout: SpriteLayout, centre: ScreenPoint, step: (f64, f64), index: i32, cells: i32, bleed: f64, ) -> Option<SpriteBand> {`
 
+- [`band_rows`](layout.rs) — La parte de una banda entre dos líneas horizontales (`top`, `bottom`, abiertas si faltan), con holgura `bleed`: así se corta una columna de pantalla que guarda varias casillas de la huella.
+  - Firma: `pub fn band_rows( band: SpriteBand, top: Option<f64>, bottom: Option<f64>, bleed: f64, ) -> Option<SpriteBand> {`
+
 - [`sway_band`](layout.rs) — La pieza de `layout` por encima (`top: true`), o por debajo, de la línea horizontal en `cut` (fracción de la altura desde el borde superior, limitada a `(0, 1)`; `None` si el corte no separa nada). El borde lejano de la pieza superior queda `shear` píxeles a la derecha de donde estaría; el borde sobre el corte no se mueve, de modo que la copa se inclina alrededor del corte y el tronco queda quieto.
   - Firma: `pub fn sway_band( layout: SpriteLayout, cut: f64, shear: f64, top: bool, ) -> Option<SpriteBand> {`
 

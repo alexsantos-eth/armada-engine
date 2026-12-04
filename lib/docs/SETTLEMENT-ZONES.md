@@ -42,7 +42,7 @@ Una zona `uniform` elige una sola vez por manzana, así que hay manzanas que son
 `iso::entities::lots::raise_lots` levanta un edificio en cada lote justo después del pase de biomas y antes del WFC, elegido por los pesos `lots` de su zona; si el preferido no cabe, cede al siguiente.
 
 - Un parque levanta un lote en cada casilla de su zona de un mismo color del damero (bosquetes, runas o fogatas), así que sale tupido.
-- El resto de manzanas, plaza incluida, levanta entre `layout.lots.min` y `layout.lots.max` lotes (5 a 8) en las casillas de su contorno, fuera del verge, que tocan una calle y caen en un mismo color del damero sobre todo el mundo. Ningún lote toca a otro, de modo que los huecos quedan para los árboles del patio.
+- El resto de manzanas, plaza incluida, levanta entre `layout.lots.min` y `layout.lots.max` lotes (5 a 8) en las casillas de su contorno, fuera del verge, que tocan una calle y caen en un mismo color del damero sobre todo el mundo. Ningún lote toca a otro, de modo que los huecos quedan para los árboles del patio. Un edificio con jardín (`shape.width` > 1, como `house_garden` y sus variantes) solo sale en el lote de su manzana más cercano a la cámara (el de menor `x + y`), así que hay como máximo uno por manzana y nada de su propia manzana lo tapa por delante; en los demás lotes cede al siguiente edificio.
 - Con `layout.innerLots`, una manzana de barrio llena después sus casillas interiores del mismo color con una segunda fila de casas que `connect_roads` une a la calle; la plaza se queda solo con el contorno.
 - Antes de colocar nada, la tierra desnuda de las manzanas y su verge pasa a hierba para que ningún lote se quede vacío por la superficie.
 

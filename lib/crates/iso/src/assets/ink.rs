@@ -54,15 +54,14 @@ impl InkBox {
 }
 
 /// One measured box, in the template's own units, as the manifest records it: relative to the
-/// anchor cell's ground centre, and shifted back along the footprint so that a multi-cell asset is
-/// placed from the cell it is anchored to.
-fn ink_box(left: f64, top: f64, width: f64, height: f64, footprint: (i32, bool)) -> InkBox {
-    let (run, along_drawing_x) = footprint;
-    let steps = f64::from(run - 1);
-    let sideways = if along_drawing_x { -steps } else { steps } * HALF_TILE;
+/// anchor cell's ground centre. The template is drawn from the footprint's far corner (the cell
+/// `(across - 1, along - 1)` from the anchor, `across` cells along grid `x` and `along` along grid
+/// `y`), so the box is shifted back to the cell the entity is anchored to.
+fn ink_box(left: f64, top: f64, width: f64, height: f64, footprint: (i32, i32)) -> InkBox {
+    let (along, across) = footprint;
     InkBox {
-        x: (left - TEMPLATE_ANCHOR.0) / TEMPLATE_TILE_WIDTH + sideways,
-        y: (top - TEMPLATE_ANCHOR.1) / TEMPLATE_TILE_WIDTH - steps * ROW,
+        x: (left - TEMPLATE_ANCHOR.0) / TEMPLATE_TILE_WIDTH + f64::from(across - along) * HALF_TILE,
+        y: (top - TEMPLATE_ANCHOR.1) / TEMPLATE_TILE_WIDTH - f64::from(along + across - 2) * ROW,
         width: width / TEMPLATE_TILE_WIDTH,
         height: height / TEMPLATE_TILE_WIDTH,
     }
@@ -117,18 +116,11 @@ pub fn measure_ink(
         top,
         f64::from(max_x - min_x) * across,
         f64::from(max_y - min_y) * down,
-        footprint_of(tiles),
+        {
+            let (along, across, _) = tile_counts(tiles);
+            (along, across)
+        },
     ))
-}
-
-/// How far the footprint runs from its anchor, and along which of the drawing's axes.
-fn footprint_of(tiles: Option<&str>) -> (i32, bool) {
-    let (along, across, _) = tile_counts(tiles);
-    if along >= across {
-        (along, true)
-    } else {
-        (across, false)
-    }
 }
 
 /// The three counts of a footprint string, each at least one: cells along the drawing's x axis,
