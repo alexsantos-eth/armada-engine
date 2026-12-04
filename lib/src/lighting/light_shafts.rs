@@ -118,11 +118,11 @@ pub fn shafts_around(field: &WorldSettlements, x: i32, y: i32) -> Vec<Shaft> {
     shafts
 }
 
-/// How strong the shafts want to be in a phase: faint at dawn, a little stronger by day, none otherwise.
+/// How strong the shafts want to be in a phase: faint at dawn and by day, none otherwise.
 pub fn strength_for(phase: BakePhase) -> f32 {
     match phase {
         BakePhase::Dawn => 0.45,
-        BakePhase::Day => 0.55,
+        BakePhase::Day => 0.4,
         BakePhase::Sunset | BakePhase::Night => 0.0,
     }
 }
