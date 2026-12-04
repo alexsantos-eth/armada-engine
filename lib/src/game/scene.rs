@@ -834,6 +834,7 @@ impl Game {
                         surface_at: |point| {
                             self.manager.column_at(point.x, point.y).map(|c| c.surface)
                         },
+                        stairs_shade: |at| self.shadows.as_ref()?.stairs_shade(coord, (at.x, at.y)),
                     },
                     (f64::from(screen_width()), f64::from(screen_height())),
                     &mut self.draws,
