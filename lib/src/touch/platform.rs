@@ -4,6 +4,7 @@
 #[link(wasm_import_module = "env")]
 unsafe extern "C" {
     fn iso_pointer_coarse() -> i32;
+    fn iso_audio_unlocked() -> i32;
 }
 
 /// Whether the platform's primary pointer is coarse (touch-first device).
@@ -15,6 +16,19 @@ pub(crate) fn coarse_pointer() -> bool {
     #[cfg(not(target_arch = "wasm32"))]
     {
         false
+    }
+}
+
+/// Whether the browser lets the game make sound yet. A phone keeps audio silent until a tap, so
+/// the loading screen waits for one. Always true off the web.
+pub(crate) fn audio_unlocked() -> bool {
+    #[cfg(target_arch = "wasm32")]
+    {
+        unsafe { iso_audio_unlocked() != 0 }
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        true
     }
 }
 

@@ -19,6 +19,8 @@ pub(crate) mod step {
     pub(crate) const TERRAIN: &str = "Levantando el terreno";
     pub(crate) const SOUNDS: &str = "Afinando los sonidos";
     pub(crate) const READY: &str = "¡Listo!";
+    /// Shown on the web until a tap unlocks the sound.
+    pub(crate) const TAP: &str = "Toca para empezar";
 }
 
 /// Side of the backpack, in logical pixels.
@@ -94,6 +96,17 @@ impl<'a> LoadingScreen<'a> {
         if self.enabled {
             draw_loading(self.backdrop, self.skin, share, message);
             next_frame().await;
+        }
+    }
+
+    /// Holds the last frame, saying `message`, until `unlocked` says the browser may play sound
+    /// (a tap does it). `unlocked` is asked every frame.
+    pub(crate) async fn wait_until(&self, message: &str, unlocked: impl Fn() -> bool) {
+        if !self.enabled {
+            return;
+        }
+        while !unlocked() {
+            self.show(1.0, message).await;
         }
     }
 
