@@ -36,9 +36,15 @@ pub fn get_draw_depth(
 
 /// Ordering for stable sort. Inputs are finite projected depths from the scene.
 pub fn compare_draw_keys(a: &DrawKey, b: &DrawKey) -> Ordering {
-    a.depth
-        .total_cmp(&b.depth)
+    settled(a.depth)
+        .cmp(&settled(b.depth))
         .then_with(|| a.layer.cmp(&b.layer))
+}
+
+/// Depth on a grid far finer than any real step (the smallest is `0.00005`) and far coarser than
+/// float noise, so depths that are the same up to rounding tie and the layer decides.
+fn settled(depth: f64) -> i64 {
+    (depth * 1e7).round() as i64
 }
 
 #[cfg(test)]
