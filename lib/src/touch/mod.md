@@ -91,3 +91,6 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 ## Detalles de implementación
 
 La conversión desde `macroquad::input::Touch` y el reloj (`get_time`) viven en `services::macroquad_adapters::poll`. Los tests cubren la colocación bajo el dedo, la base fija, los saltos por toque nuevo mientras el joystick mueve al jugador (simple y doble), el toque en el inventario bloqueado, la cancelación y un segundo dedo. La pasada de dibujo y la lectura real de `touches()` dependen de macroquad/GPU y se verifican en la build web con un móvil emulado.
+
+
+**Cámara:** un segundo dedo que toca con el stick quieto (sin empujar) entrega ambos dedos a la cámara (`CameraGesture`: desplazamiento del punto medio y razón del pellizco); con el stick empujado, el segundo dedo sigue saltando.

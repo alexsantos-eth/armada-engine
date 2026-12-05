@@ -52,6 +52,35 @@ pub(crate) struct StickView {
     pub(crate) gathering: bool,
 }
 
+/// What two fingers asked of the camera this frame.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) struct CameraGesture {
+    /// Whether two fingers are down on the camera.
+    pub(crate) active: bool,
+    /// How far their midpoint moved this frame, in pixels.
+    pub(crate) pan: (f32, f32),
+    /// The ratio of their distance now to last frame.
+    pub(crate) pinch: f32,
+}
+
+impl Default for CameraGesture {
+    fn default() -> Self {
+        Self {
+            active: false,
+            pan: (0.0, 0.0),
+            pinch: 1.0,
+        }
+    }
+}
+
+/// The two fingers that hold the camera.
+#[derive(Clone, Copy, Debug)]
+struct Pinch {
+    ids: (u64, u64),
+    mid: (f32, f32),
+    dist: f32,
+}
+
 /// The finger that drives the stick.
 #[derive(Clone, Copy, Debug)]
 struct Stick {
@@ -73,6 +102,9 @@ pub(crate) struct TouchControls {
     jump_block: Option<Rect>,
     /// Rectangles of other menus on screen: touches inside neither jump nor place the stick.
     ui_blocks: Vec<Rect>,
+    /// The two fingers dragging or pinching the camera, once a second finger lands on an idle stick.
+    pinch: Option<Pinch>,
+    camera: CameraGesture,
 }
 
 const STICK_FILL: Color = Color::from_rgba(255, 255, 255, 28);
@@ -92,7 +124,70 @@ impl TouchControls {
             jump_touch: None,
             jump_block: None,
             ui_blocks: Vec::new(),
+            pinch: None,
+            camera: CameraGesture::default(),
         }
+    }
+
+    /// What two fingers asked of the camera in the last update.
+    pub(crate) fn camera_gesture(&self) -> CameraGesture {
+        self.camera
+    }
+
+    /// Follows the two camera fingers; false once either has lifted.
+    fn follow_pinch(&mut self, touches: &[RawTouch]) -> bool {
+        let Some(pinch) = self.pinch else {
+            return false;
+        };
+        let find = |id: u64| {
+            touches.iter().find(|t| {
+                t.id == id && !matches!(t.phase, RawTouchPhase::Ended | RawTouchPhase::Cancelled)
+            })
+        };
+        let (Some(a), Some(b)) = (find(pinch.ids.0), find(pinch.ids.1)) else {
+            self.pinch = None;
+            return false;
+        };
+        let mid = ((a.x + b.x) / 2.0, (a.y + b.y) / 2.0);
+        let dist = (a.x - b.x).hypot(a.y - b.y).max(1.0);
+        self.camera = CameraGesture {
+            active: true,
+            pan: (mid.0 - pinch.mid.0, mid.1 - pinch.mid.1),
+            pinch: dist / pinch.dist,
+        };
+        self.pinch = Some(Pinch { mid, dist, ..pinch });
+        true
+    }
+
+    /// Hands the stick finger and a second finger that landed on the idle stick to the camera.
+    fn begin_pinch(&mut self, layout: &TouchLayout, touches: &[RawTouch]) {
+        let Some(stick) = self.stick else {
+            return;
+        };
+        let Some(first) = touches.iter().find(|t| t.id == stick.id) else {
+            return;
+        };
+        let idle = stick_reading(
+            f64::from(first.x - stick.center.0),
+            f64::from(first.y - stick.center.1),
+            f64::from(layout.radius),
+        )
+        .magnitude
+            == 0.0;
+        let second = touches.iter().find(|t| {
+            t.phase == RawTouchPhase::Started && t.id != stick.id && !self.jump_blocked(t)
+        });
+        let (true, Some(second)) = (idle, second) else {
+            return;
+        };
+        self.stick = None;
+        self.run_active = false;
+        self.gathering = false;
+        self.pinch = Some(Pinch {
+            ids: (first.id, second.id),
+            mid: ((first.x + second.x) / 2.0, (first.y + second.y) / 2.0),
+            dist: (first.x - second.x).hypot(first.y - second.y).max(1.0),
+        });
     }
 
     /// Whether the controls are shown: either the platform reports a coarse pointer, or the player
@@ -133,8 +228,15 @@ impl TouchControls {
             self.visible = true;
         }
 
+        self.camera = CameraGesture::default();
+        if self.follow_pinch(touches) {
+            self.run_active = false;
+            self.gathering = false;
+            return TouchFrame::default();
+        }
         let mut jump_pressed = false;
         if self.stick.is_none()
+            && self.pinch.is_none()
             && let Some(touch) = touches.iter().find(|t| t.phase == RawTouchPhase::Started)
             && !self.jump_blocked(touch)
         {
@@ -146,6 +248,7 @@ impl TouchControls {
             });
         }
 
+        self.begin_pinch(&layout, touches);
         let Some(mut stick) = self.stick else {
             self.run_active = false;
             self.gathering = false;

@@ -5,5 +5,5 @@ mod layout;
 mod platform;
 mod stick;
 
-pub(crate) use controls::{RawTouch, RawTouchPhase, StickView, TouchControls};
+pub(crate) use controls::{CameraGesture, RawTouch, RawTouchPhase, StickView, TouchControls};
 pub(crate) use platform::{audio_unlocked, coarse_pointer};

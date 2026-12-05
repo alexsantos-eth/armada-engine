@@ -478,3 +478,93 @@ fn the_base_stays_put_when_the_finger_passes_the_rim() {
     assert_eq!(frame.magnitude, 1.0);
     assert!(frame.run);
 }
+
+#[test]
+fn a_second_finger_on_an_idle_stick_takes_the_camera() {
+    let mut controls = TouchControls::new(true);
+    step(
+        &mut controls,
+        &[finger(1, RawTouchPhase::Started, 0.0, 0.0)],
+        0.0,
+    );
+    let frame = step(
+        &mut controls,
+        &[
+            finger(1, RawTouchPhase::Stationary, 0.0, 0.0),
+            finger(2, RawTouchPhase::Started, 100.0, 0.0),
+        ],
+        16.0,
+    );
+    assert!(!frame.jump_pressed);
+    assert_eq!(frame.walk, GridPoint { x: 0.0, y: 0.0 });
+    step(
+        &mut controls,
+        &[
+            finger(1, RawTouchPhase::Stationary, 0.0, 0.0),
+            finger(2, RawTouchPhase::Moved, 140.0, 20.0),
+        ],
+        32.0,
+    );
+    let gesture = controls.camera_gesture();
+    assert!(gesture.active);
+    assert_eq!(gesture.pan, (20.0, 10.0));
+    assert!(gesture.pinch > 1.0);
+    assert!(!controls.view(WIDTH, HEIGHT).active);
+}
+
+#[test]
+fn the_camera_gesture_ends_with_a_finger() {
+    let mut controls = TouchControls::new(true);
+    step(
+        &mut controls,
+        &[
+            finger(1, RawTouchPhase::Started, 0.0, 0.0),
+            finger(2, RawTouchPhase::Started, 100.0, 0.0),
+        ],
+        0.0,
+    );
+    step(
+        &mut controls,
+        &[
+            finger(1, RawTouchPhase::Moved, 0.0, 0.0),
+            finger(2, RawTouchPhase::Moved, 90.0, 0.0),
+        ],
+        16.0,
+    );
+    assert!(controls.camera_gesture().active);
+    step(
+        &mut controls,
+        &[
+            finger(1, RawTouchPhase::Ended, 0.0, 0.0),
+            finger(2, RawTouchPhase::Moved, 90.0, 0.0),
+        ],
+        32.0,
+    );
+    assert!(!controls.camera_gesture().active);
+    let frame = step(
+        &mut controls,
+        &[finger(2, RawTouchPhase::Moved, 200.0, 0.0)],
+        48.0,
+    );
+    assert_eq!(frame, TouchFrame::default());
+}
+
+#[test]
+fn a_second_finger_still_jumps_while_the_stick_is_pushed() {
+    let mut controls = TouchControls::new(true);
+    step(
+        &mut controls,
+        &[finger(1, RawTouchPhase::Started, 0.0, 0.0)],
+        0.0,
+    );
+    let frame = step(
+        &mut controls,
+        &[
+            finger(1, RawTouchPhase::Moved, radius(), 0.0),
+            finger(2, RawTouchPhase::Started, 200.0, -100.0),
+        ],
+        16.0,
+    );
+    assert!(frame.jump_pressed);
+    assert!(!controls.camera_gesture().active);
+}

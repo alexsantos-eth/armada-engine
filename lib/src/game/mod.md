@@ -6,6 +6,8 @@ El mundo nunca se toca desde el dibujo: `frame.rs` muta estado, `scene.rs` solo 
 
 La **ruta** decide qué se arranca (`gui::Route`, que `app::run` consulta y pasa a `Game::new` junto con la escena guionizada, si la hay). Dos banderas de `Game` sustituyen a «¿hay sesión de edición?»: `streams` (el mundo se transmite alrededor del jugador) y `persists` (esta corrida carga y escribe la partida); un mundo plano, lo pida el editor o una escena, no transmite ni guarda. `lit` y `shown` son lo que la vista dejó del último fotograma: si lo que hay en pantalla está generado y con la luz horneada, y qué chunks dibujó. En la ruta del editor, `state.rs` no carga el guardado ni genera nada: inyecta `MAKER_CHUNK` plano con `terrain::flat_chunk` y crea la sesión de edición (`maker`), y `frame.rs` toma entonces su propio camino — un trazo del editor en vez de streaming, sin descargas ni guardado, con el horneado de luz repetido solo cuando el trazo cambió terreno o entidades. El resto del fotograma (entrada, ticks, cámara, escena) es el mismo.
 
+La **cámara de mirar** (`camera_rig.rs`) no toca la proyección: la escena ya compuesta se presenta movida y escalada. Arrastre con botón derecho o central y rueda en escritorio; dos dedos (arrastre y pellizco) en táctil. Límites `PAN_LIMIT`, `MIN_ZOOM`, `MAX_ZOOM`; al soltar (la rueda cuenta como soltada tras `WHEEL_HOLD_MS`) un muelle subamortiguado devuelve el desplazamiento y el zoom a su sitio con rebote.
+
 ## Catálogo de API pública
 
 Este catálogo documenta las funciones, métodos y constantes exportados por este dominio. Incluye la firma y un enlace a la implementación; los helpers privados se mantienen junto al código porque no forman parte del contrato estable.

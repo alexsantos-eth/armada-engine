@@ -408,6 +408,12 @@ impl Game {
             (input_service.poll(), Vec::new())
         };
         let mut input = input;
+        let looking = if self.script.is_some() || self.menu_open() || self.maker.is_some() {
+            crate::game::camera_rig::CameraInput::default()
+        } else {
+            self.look.read(self.touch.camera_gesture(), frame_ms)
+        };
+        self.camera_rig.step(looking, frame_ms, (width, height));
         if typing {
             // The search field has the keyboard: nothing walks or acts while it types.
             input = NormalizedInput::default();
