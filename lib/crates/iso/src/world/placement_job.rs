@@ -126,7 +126,13 @@ impl PlacementTask {
                 if let Some(settlements) = self.content.settlements.as_ref() {
                     let coords: Vec<_> = self.columns.iter().map(|column| column.coord).collect();
                     let _ = turf(&mut self.columns, &settlements.blocks_over(&coords));
-                    let _ = pave(&mut self.columns, &settlements.streets_over(&coords));
+                    let streets: Vec<bool> = settlements
+                        .streets_over(&coords)
+                        .into_iter()
+                        .zip(settlements.widenings_over(&coords))
+                        .map(|(street, widening)| street || widening)
+                        .collect();
+                    let _ = pave(&mut self.columns, &streets);
                 }
                 let content = Self::placement_content(&self.content);
                 TaskStage::Pass(Box::new(PlacementPass::new(&self.columns, content)))

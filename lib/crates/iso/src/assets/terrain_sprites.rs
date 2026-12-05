@@ -36,6 +36,27 @@ pub const PATH_BLOCK_SOURCES: [&str; 16] = [
     "/assets/path/block_15.png",
 ];
 
+/// The blocks of the two-column road, by connection mask. Only the masks a cell of a two-wide road
+/// can have exist (a neighbour on two sides at right angles); the others fall back to the plain path.
+pub const WIDE_PATH_BLOCK_SOURCES: [&str; 16] = [
+    "/assets/widepath/block_0.png",
+    "/assets/widepath/block_1.png",
+    "/assets/widepath/block_2.png",
+    "/assets/widepath/block_3.png",
+    "/assets/widepath/block_4.png",
+    "/assets/widepath/block_5.png",
+    "/assets/widepath/block_6.png",
+    "/assets/widepath/block_7.png",
+    "/assets/widepath/block_8.png",
+    "/assets/widepath/block_9.png",
+    "/assets/widepath/block_10.png",
+    "/assets/widepath/block_11.png",
+    "/assets/widepath/block_12.png",
+    "/assets/widepath/block_13.png",
+    "/assets/widepath/block_14.png",
+    "/assets/widepath/block_15.png",
+];
+
 /// The same paths laid in snow, for the snowy biomes.
 pub const SNOW_PATH_BLOCK_SOURCES: [&str; 16] = [
     "/assets/snowpath/block_0.png",

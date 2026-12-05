@@ -1,4 +1,4 @@
-use super::connection_mask;
+use super::{connection_mask, is_wide_road};
 use crate::grid::WorldCoord;
 use crate::terrain::TerrainMaterial;
 use std::collections::HashMap;
@@ -70,4 +70,27 @@ fn a_flight_of_stairs_joins_like_any_other_road_block() {
     ]);
     let mask = connection_mask(centre, |at| map.get(&(at.x, at.y)).copied());
     assert_eq!(mask, 1 | 8);
+}
+
+#[test]
+fn a_cell_in_a_square_of_four_road_cells_is_part_of_a_wide_road() {
+    let road = |x: i32, y: i32| (0..=3).contains(&x) && (0..=1).contains(&y);
+    let at = |coord: WorldCoord| {
+        Some(if road(coord.x, coord.y) {
+            TerrainMaterial::Path
+        } else {
+            TerrainMaterial::Grass
+        })
+    };
+    assert!(is_wide_road(WorldCoord { x: 2, y: 1 }, at));
+    assert!(is_wide_road(WorldCoord { x: 0, y: 0 }, at));
+    assert!(!is_wide_road(WorldCoord { x: 5, y: 0 }, at));
+    let thin = |coord: WorldCoord| {
+        Some(if coord.y == 0 {
+            TerrainMaterial::Path
+        } else {
+            TerrainMaterial::Grass
+        })
+    };
+    assert!(!is_wide_road(WorldCoord { x: 2, y: 0 }, thin));
 }

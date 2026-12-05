@@ -1130,3 +1130,21 @@ fn each_road_out_of_a_settlement_ends_in_a_signpost_beside_it_pointing_in() {
         assert!(inward(12).is_some(), "the arrow points at the settlement");
     }
 }
+
+#[test]
+fn the_main_road_takes_one_verge_column_and_only_the_main_road_does() {
+    let world = field_of(&catalog());
+    let settlement = some_settlement(&world);
+    let bounds = settlement.bounds();
+    let mut widened = 0;
+    for x in bounds.min_x - 8..=bounds.max_x + 8 {
+        for y in bounds.min_y - 8..=bounds.max_y + 8 {
+            if settlement.is_widening(x, y) {
+                widened += 1;
+                assert!(settlement.on_main_road(x, y + 1), "beside the main road");
+                assert_ne!(settlement.base_zone_at(x, y), Some(settlement.street));
+            }
+        }
+    }
+    assert!(widened > 0, "the main road is widened somewhere");
+}

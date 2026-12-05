@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "spacing": 50,
+  "spacing": 46,
   "chance": 0.9,
   "layout": {
     "blocks": {
@@ -8,7 +8,7 @@
       "max": 5
     },
     "block": 5,
-    "street": 2,
+    "street": 1,
     "edge": 3,
     "exit": 6,
     "trim": 0.35,

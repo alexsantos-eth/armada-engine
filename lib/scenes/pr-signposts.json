@@ -21,13 +21,11 @@
     },
     {
       "teleport": [
-        69,
-        -12
+        58,
+        -30
       ]
     },
-    {
-      "shot": "signposts-exit.png"
-    },
+    "settle",
     {
       "shot": "signposts-exit.png"
     }
