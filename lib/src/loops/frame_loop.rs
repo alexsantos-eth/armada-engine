@@ -155,7 +155,6 @@ pub(crate) async fn run(mut game: Game, route: Route) {
             (game.depth_target.texture(), view.depth.focus()),
             game.menu_blur.max(game.veil.blur()),
             (&lamps, tile),
-            game.camera_rig.rect((width, height)),
         );
         let picked = std::mem::take(&mut game.pending_gains);
         let mut stick_tool = None;

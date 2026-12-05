@@ -1,4 +1,5 @@
-//! The look-around camera: the player drags or zooms the view and it springs back with a bounce.
+//! The look-around camera: the player pans or zooms the world's camera and it springs back with a
+//! bounce.
 
 use macroquad::prelude::*;
 
@@ -84,20 +85,17 @@ fn spring_for(mut x: f32, mut v: f32, target: f32, seconds: f32, rest: f32) -> (
 }
 
 impl CameraRig {
-    /// Whether the view sits at rest, so the scene needs no transform.
     #[cfg(test)]
     pub(crate) fn at_rest(&self) -> bool {
         self.offset == (0.0, 0.0) && self.zoom == 1.0
     }
 
     /// The zoom now.
-    #[cfg(test)]
     pub(crate) fn zoom(&self) -> f32 {
         self.zoom
     }
 
     /// The offset now, in pixels.
-    #[cfg(test)]
     pub(crate) fn offset(&self) -> (f32, f32) {
         self.offset
     }
@@ -142,18 +140,6 @@ impl CameraRig {
             self.zoom = zoom;
             self.zoom_velocity = velocity;
         }
-    }
-
-    /// Where the scene's picture lands on a screen of `size`: the rest rect scaled about the
-    /// screen's centre and moved by the offset.
-    pub(crate) fn rect(&self, size: (f32, f32)) -> Rect {
-        let z = self.zoom;
-        Rect::new(
-            size.0 * 0.5 * (1.0 - z) + self.offset.0,
-            size.1 * 0.5 * (1.0 - z) + self.offset.1,
-            size.0 * z,
-            size.1 * z,
-        )
     }
 }
 

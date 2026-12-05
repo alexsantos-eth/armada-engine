@@ -20,7 +20,7 @@ fn run(rig: &mut CameraRig, input: CameraInput, frames: usize) {
 fn a_new_rig_is_at_rest() {
     let rig = CameraRig::default();
     assert!(rig.at_rest());
-    assert_eq!(rig.rect(SIZE), Rect::new(0.0, 0.0, 960.0, 600.0));
+    assert_eq!(rig.zoom(), 1.0);
 }
 
 #[test]
@@ -74,21 +74,6 @@ fn zooming_out_stops_at_the_minimum() {
     };
     run(&mut rig, zoom_out, 10);
     assert_eq!(rig.zoom(), MIN_ZOOM);
-}
-
-#[test]
-fn the_rect_scales_about_the_centre() {
-    let mut rig = CameraRig::default();
-    let zoom_in = CameraInput {
-        zoom_factor: 1.2,
-        zoom_held: true,
-        ..CameraInput::default()
-    };
-    rig.step(zoom_in, 16.0, SIZE);
-    let rect = rig.rect(SIZE);
-    assert!((rect.center().x - 480.0).abs() < 1e-3);
-    assert!((rect.center().y - 300.0).abs() < 1e-3);
-    assert!(rect.w > SIZE.0);
 }
 
 #[test]

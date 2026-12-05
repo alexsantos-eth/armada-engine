@@ -64,8 +64,7 @@ impl SceneTarget {
     }
 
     /// Returns to the framebuffer and composites the completed scene at native resolution, applying
-    /// `grade` through `material` when the grade shader loaded; untouched otherwise. `view` is where
-    /// the picture lands: the whole screen at rest, moved and scaled while the player looks around.
+    /// `grade` through `material` when the grade shader loaded; untouched otherwise.
     pub fn present(
         &self,
         material: Option<&GradeMaterial>,
@@ -73,12 +72,8 @@ impl SceneTarget {
         (depth, focus): (&Texture2D, f32),
         menu_blur: f32,
         lamps: (&[FireLight], (f32, f32)),
-        view: Rect,
     ) {
         set_default_camera();
-        if view != Rect::new(0.0, 0.0, screen_width(), screen_height()) {
-            clear_background(Color::from_rgba(21, 29, 42, 255));
-        }
         if let Some(material) = material {
             material.bind(
                 grade,
@@ -90,10 +85,10 @@ impl SceneTarget {
         }
         draw_texture_ex(
             &self.target.texture,
-            view.x,
-            view.y,
+            0.0,
+            0.0,
             WHITE,
-            present_params(view.w, view.h),
+            present_params(screen_width(), screen_height()),
         );
         if let Some(material) = material {
             material.release();
