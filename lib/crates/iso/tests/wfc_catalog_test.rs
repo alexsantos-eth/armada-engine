@@ -75,8 +75,8 @@ fn shipped_wfc_content_grows_deterministically_on_a_grass_chunk() {
         &claimed,
         &mut iso::grid::SpatialIndex::new(),
     );
-    let ids: Vec<_> = first.iter().map(|e| e.id()).collect();
-    let ids_again: Vec<_> = second.iter().map(|e| e.id()).collect();
+    let ids: Vec<_> = first.iter().map(iso::entities::Entity::id).collect();
+    let ids_again: Vec<_> = second.iter().map(iso::entities::Entity::id).collect();
     assert_eq!(ids, ids_again);
     assert!(
         !first.is_empty(),

@@ -11,7 +11,7 @@ fn fixture() -> serde_json::Value {
 fn entity_catalog_matches_contract_fixture() {
     let root = fixture();
     let catalog: iso::entities::EntityCatalog =
-        serde_json::from_value(root.clone()).expect("fixture deserializes to the catalog");
+        serde_json::from_value(root).expect("fixture deserializes to the catalog");
 
     assert_eq!(catalog.schema_version, CATALOG_SCHEMA_VERSION);
     assert!(!catalog.entities.is_empty());
