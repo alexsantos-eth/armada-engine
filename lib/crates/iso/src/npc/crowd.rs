@@ -13,8 +13,6 @@ pub struct Npcs {
     chunks: HashSet<ChunkCoord>,
     /// Where a running player is, if one is: the skittish animals near it bolt.
     threat: Option<WorldCoord>,
-    /// Where the player is while it only walks, for the wary animals.
-    walker: Option<WorldCoord>,
 }
 
 impl Npcs {
@@ -54,24 +52,16 @@ impl Npcs {
         self.threat = threat;
     }
 
-    /// Tells the crowd where the player is when it is only walking (`None` otherwise), for the
-    /// wary animals that start away from one that comes near.
-    pub fn set_walker(&mut self, walker: Option<WorldCoord>) {
-        self.walker = walker;
-    }
-
     /// Steps everybody `ticks` ticks, in id order.
     pub fn step<G: PlayerGround>(&mut self, ground: &G, player: WorldCoord, ticks: u32) {
         for _ in 0..ticks {
             for index in 0..self.list.len() {
                 let mut npc = self.list[index];
-                let near = |at: &WorldCoord, radius: i32| {
-                    (at.x - npc.cell.x).abs() <= radius && (at.y - npc.cell.y).abs() <= radius
-                };
-                npc.fright = npc.gait.flee.and_then(|flee| {
-                    self.threat.filter(|at| near(at, flee.radius)).or(self
-                        .walker
-                        .filter(|at| flee.walking_radius > 0 && near(at, flee.walking_radius)))
+                npc.fright = self.threat.filter(|threat| {
+                    npc.gait.flee.is_some_and(|flee| {
+                        (threat.x - npc.cell.x).abs() <= flee.radius
+                            && (threat.y - npc.cell.y).abs() <= flee.radius
+                    })
                 });
                 let others = &self.list;
                 step_npc(&mut npc, ground, |cell| {

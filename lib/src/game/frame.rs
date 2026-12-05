@@ -189,9 +189,6 @@ impl Game {
         self.npcs.set_threat(
             (self.player.motion == iso::player::PlayerMotionType::Running).then_some(player),
         );
-        self.npcs.set_walker(
-            (self.player.motion != iso::player::PlayerMotionType::Running).then_some(player),
-        );
         let before: Vec<(u64, u32)> = self
             .npcs
             .iter()

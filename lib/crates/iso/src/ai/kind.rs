@@ -44,9 +44,6 @@ pub struct NpcFlee {
     pub step: f64,
     /// The most cells one bolt covers before it looks about again.
     pub cells: i32,
-    /// How near a player who is only walking has to be to scare it, in cells along either axis;
-    /// zero when it does not mind one that walks.
-    pub walking_radius: i32,
 }
 
 /// A hop off the ground over level ground, only for show: the step lands where a walk would.

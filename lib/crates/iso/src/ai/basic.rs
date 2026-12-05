@@ -167,7 +167,6 @@ pub mod chicken {
         radius: 3,
         step: 2.2 / TICKS_PER_SECOND as f64,
         cells: 3,
-        walking_radius: 0,
     };
     /// Side of its square at its sheet's size, in blocks.
     pub const BODY_SIDE: f64 = 0.3;
@@ -229,14 +228,6 @@ pub mod deer {
     pub const REST_TICKS: (i32, i32) = (50, 240);
     /// The fewest and the most cells one stroll covers.
     pub const STROLL_CELLS: (i32, i32) = (1, 3);
-    /// The scare: a running player within 7 cells, or a walking one within 4, sends it off at
-    /// 2.6 columns a second for up to 6 cells.
-    pub const FLEE: NpcFlee = NpcFlee {
-        radius: 7,
-        step: 2.6 / TICKS_PER_SECOND as f64,
-        cells: 6,
-        walking_radius: 4,
-    };
     /// Side of its square at its sheet's size, in blocks.
     pub const BODY_SIDE: f64 = 0.5;
     /// Height of its body at its sheet's size, in blocks (without the antlers).
@@ -244,7 +235,7 @@ pub mod deer {
     /// It is drawn as rendered.
     pub const TINTS: [u32; 1] = [0xff_ff_ff];
     /// The smallest and the largest it is drawn, as a share of its sheet's size.
-    pub const SCALE_RANGE: (f64, f64) = (1.5, 1.75);
+    pub const SCALE_RANGE: (f64, f64) = (2.0, 2.3);
     /// The most stags one chunk gives birth to.
     pub const PER_CHUNK: usize = 1;
     /// Set on a stag's id.
@@ -263,7 +254,7 @@ pub mod deer {
             sideways: false,
             turns_back: true,
             hop: None,
-            flee: Some(FLEE),
+            flee: None,
         },
         body: (BODY_SIDE, BODY_HEIGHT),
         tints: &TINTS,

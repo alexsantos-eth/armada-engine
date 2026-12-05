@@ -121,7 +121,6 @@ fn a_deer_is_born_among_trees_and_not_in_an_open_meadow() {
     assert!(!born.is_empty());
     for npc in &born {
         assert_ne!(npc.id & deer::ID_BIT, 0);
-        assert!(npc.gait.flee.is_some());
     }
     assert!(
         (0..32).all(
