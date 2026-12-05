@@ -125,6 +125,9 @@ pub(crate) struct Game {
     pub(crate) perf: PerfLog,
     pub(crate) audio: MacroquadAudio,
     /// The motion state the audio layer last reacted to, one frame behind `player.motion`.
+    /// The look-around view the player drags and zooms, and the input it last saw.
+    pub(crate) camera_rig: crate::game::camera_rig::CameraRig,
+    pub(crate) look: crate::game::camera_rig::LookInput,
     pub(crate) last_motion: Option<iso::player::PlayerMotionType>,
     pub(crate) ui: MacroquadUi,
     pub(crate) touch: TouchControls,
@@ -686,6 +689,8 @@ impl Game {
             draws: Vec::new(),
             perf: PerfLog::default(),
             audio,
+            camera_rig: Default::default(),
+            look: Default::default(),
             last_motion: None,
             ui: MacroquadUi::default(),
             touch: TouchControls::new(coarse_pointer()),

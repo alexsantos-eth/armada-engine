@@ -408,6 +408,12 @@ impl Game {
             (input_service.poll(), Vec::new())
         };
         let mut input = input;
+        let looking = if self.script.is_some() || self.menu_open() || self.maker.is_some() {
+            crate::game::camera_rig::CameraInput::default()
+        } else {
+            self.look.read(self.touch.camera_gesture(), frame_ms)
+        };
+        self.camera_rig.step(looking, frame_ms, (width, height));
         if typing {
             // The search field has the keyboard: nothing walks or acts while it types.
             input = NormalizedInput::default();
@@ -522,7 +528,11 @@ impl Game {
         let level =
             self.camera_focus
                 .advance(&rp, self.player.motion, frame_ms, CAMERA_LEVEL_SMOOTH_MS);
-        let projection = frame_projection(self.camera, level, width, height, self.tile_metrics);
+        let metrics = self.tile_metrics.scaled(f64::from(self.camera_rig.zoom()));
+        let mut projection = frame_projection(self.camera, level, width, height, metrics);
+        let (pan_x, pan_y) = self.camera_rig.offset();
+        projection.origin_x += f64::from(pan_x);
+        projection.origin_y += f64::from(pan_y);
         let feet = GridPoint {
             x: rp.x + 0.5,
             y: rp.y + 0.5,
