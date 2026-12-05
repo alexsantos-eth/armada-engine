@@ -2,11 +2,12 @@
 
 use super::*;
 
-const ALL: [NpcKind; 4] = [
+const ALL: [NpcKind; 5] = [
     NpcKind::Crab,
     NpcKind::Rabbit,
     NpcKind::Chicken,
     NpcKind::Hen,
+    NpcKind::Deer,
 ];
 
 #[test]
@@ -15,6 +16,7 @@ fn an_entity_id_names_its_animal() {
     assert_eq!(NpcKind::of_entity("rabbit"), Some(NpcKind::Rabbit));
     assert_eq!(NpcKind::of_entity("chicken"), Some(NpcKind::Chicken));
     assert_eq!(NpcKind::of_entity("hen"), Some(NpcKind::Hen));
+    assert_eq!(NpcKind::of_entity("deer"), Some(NpcKind::Deer));
     assert_eq!(NpcKind::of_entity("rock"), None);
     assert_eq!(NpcKind::of_entity(""), None);
 }
@@ -75,6 +77,13 @@ fn only_the_rabbit_hops_and_only_the_villagers_flee() {
     assert!(NpcKind::Chicken.gait().flee.is_some());
     assert!(NpcKind::Hen.gait().flee.is_some());
     assert!(NpcKind::Crab.gait().flee.is_none());
+    assert!(NpcKind::Deer.gait().flee.is_none());
     assert!(NpcKind::Crab.gait().sideways);
     assert!(NpcKind::Chicken.animal().village && !NpcKind::Crab.animal().village);
+}
+
+#[test]
+fn the_deer_lives_in_the_woods_and_does_not_flee() {
+    assert!(NpcKind::Deer.animal().woods > 0 && NpcKind::Rabbit.animal().woods == 0);
+    assert!(NpcKind::Deer.gait().flee.is_none());
 }

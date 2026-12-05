@@ -1,7 +1,7 @@
 //! The `basic` logic: a simple animal.
 
 use crate::ai::{NpcFlee, NpcGait, NpcHop, NpcKind};
-use crate::grid::{CHUNK_SIZE, ChunkCoord, LocalCoord, cell_key, to_world_coord};
+use crate::grid::{CHUNK_SIZE, ChunkCoord, LocalCoord, WorldCoord, cell_key, to_world_coord};
 use crate::npc::wander::{Npc, can_npc_stand};
 use crate::player::{DustRandom, PlayerGround};
 use crate::terrain::{TerrainMaterial, derive_seed, noise::lattice_at};
@@ -31,7 +31,13 @@ pub struct Animal {
     pub id_bit: u64,
     /// Whether it is born only inside a settlement, on any dry ground, instead of on `surface`.
     pub village: bool,
+    /// The fewest cells within [`WOODS_REACH`] of its home that must hold something tall and solid
+    /// (a tree) for it to be born there; zero when it needs no cover.
+    pub woods: usize,
 }
+
+/// How far from a home, in cells along either axis, the cover of the woods is counted.
+pub const WOODS_REACH: i32 = 3;
 
 /// The beach crab.
 pub mod crab {
@@ -81,6 +87,7 @@ pub mod crab {
         chance: 0.25,
         id_bit: ID_BIT,
         village: false,
+        woods: 0,
     };
 }
 
@@ -139,6 +146,7 @@ pub mod rabbit {
         chance: 0.08,
         id_bit: ID_BIT,
         village: false,
+        woods: 0,
     };
 }
 
@@ -199,11 +207,85 @@ pub mod chicken {
             chance: 0.12,
             id_bit,
             village: true,
+            woods: 0,
         }
     }
 
     pub const CHICKEN: Animal = animal("npc-chicken-spawn", CHICKEN_ID_BIT);
     pub const HEN: Animal = animal("npc-hen-spawn", HEN_ID_BIT);
+}
+
+/// The stag of the woods: it grazes in the open between the trees and bolts far, and early, from a
+/// player who comes near, even one who only walks.
+pub mod deer {
+    use super::*;
+
+    /// How fast it browses along, in columns per simulated second.
+    pub const SPEED: f64 = 0.8;
+    /// How many columns it strays from where it was born, along either axis.
+    pub const LEASH: i32 = 8;
+    /// The shortest and the longest rest between two strolls, in ticks: it stands grazing.
+    pub const REST_TICKS: (i32, i32) = (50, 240);
+    /// The fewest and the most cells one stroll covers.
+    pub const STROLL_CELLS: (i32, i32) = (1, 3);
+    /// Side of its square at its sheet's size, in blocks.
+    pub const BODY_SIDE: f64 = 0.5;
+    /// Height of its body at its sheet's size, in blocks (without the antlers).
+    pub const BODY_HEIGHT: f64 = 1.0;
+    /// It is drawn as rendered.
+    pub const TINTS: [u32; 1] = [0xff_ff_ff];
+    /// The smallest and the largest it is drawn, as a share of its sheet's size.
+    pub const SCALE_RANGE: (f64, f64) = (1.8, 2.05);
+    /// The most stags one chunk gives birth to.
+    pub const PER_CHUNK: usize = 1;
+    /// Set on a stag's id.
+    pub const ID_BIT: u64 = 1 << 59;
+    /// The trees that must stand within reach of its home: it lives in the woods.
+    pub const WOODS: usize = 4;
+
+    pub const ANIMAL: Animal = Animal {
+        gait: NpcGait {
+            step: SPEED / TICKS_PER_SECOND as f64,
+            leash: LEASH,
+            rest_ticks: REST_TICKS,
+            stroll_cells: STROLL_CELLS,
+            climbs: false,
+            drops: true,
+            sideways: false,
+            turns_back: true,
+            hop: None,
+            flee: None,
+        },
+        body: (BODY_SIDE, BODY_HEIGHT),
+        tints: &TINTS,
+        scale_range: SCALE_RANGE,
+        surface: TerrainMaterial::Grass,
+        spawn_label: "npc-deer-spawn",
+        spawn_tries: 96,
+        per_chunk: PER_CHUNK,
+        chance: 0.1,
+        id_bit: ID_BIT,
+        village: false,
+        woods: WOODS,
+    };
+}
+
+/// Whether enough trees stand within [`WOODS_REACH`] of `home` for an animal that needs `woods`.
+fn in_woods<G: PlayerGround>(ground: &G, home: WorldCoord, woods: usize) -> bool {
+    if woods == 0 {
+        return true;
+    }
+    let mut trees = 0;
+    for dx in -WOODS_REACH..=WOODS_REACH {
+        for dy in -WOODS_REACH..=WOODS_REACH {
+            let tall = ground
+                .occupancy_at(home.x + dx, home.y + dy)
+                .iter()
+                .any(|obstacle| !obstacle.walkable && obstacle.height.is_some_and(|h| h >= 1.5));
+            trees += usize::from(tall);
+        }
+    }
+    trees >= woods
 }
 
 /// The animals of `kind` born in `chunk`: a few, on their ground (the ones of the villages, in a
@@ -244,7 +326,8 @@ pub fn spawn<G: PlayerGround>(
                 .column_at(home.x, home.y)
                 .is_some_and(|column| column.surface == animal.surface)
         };
-        if !on_ground || !can_npc_stand(ground, home, None) {
+        if !on_ground || !in_woods(ground, home, animal.woods) || !can_npc_stand(ground, home, None)
+        {
             continue;
         }
         let (Some(column), Ok(key)) = (ground.column_at(home.x, home.y), cell_key(home)) else {

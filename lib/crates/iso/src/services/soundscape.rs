@@ -147,7 +147,7 @@ pub fn footfall_of(kind: NpcKind) -> Option<SoundEvent> {
     match kind {
         NpcKind::Rabbit => Some(SoundEvent::RabbitHop),
         NpcKind::Crab => Some(SoundEvent::CrabStep),
-        NpcKind::Chicken | NpcKind::Hen => None,
+        NpcKind::Chicken | NpcKind::Hen | NpcKind::Deer => None,
     }
 }
 

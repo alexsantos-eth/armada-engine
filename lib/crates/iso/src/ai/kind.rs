@@ -75,6 +75,8 @@ pub enum NpcKind {
     Chicken,
     /// The brown village hen (`"hen"`), of the `basic` logic.
     Hen,
+    /// The stag of the woods (`"deer"`), of the `basic` logic.
+    Deer,
 }
 
 impl NpcKind {
@@ -85,6 +87,7 @@ impl NpcKind {
             "rabbit" => Some(NpcKind::Rabbit),
             "chicken" => Some(NpcKind::Chicken),
             "hen" => Some(NpcKind::Hen),
+            "deer" => Some(NpcKind::Deer),
             _ => None,
         }
     }
@@ -92,7 +95,9 @@ impl NpcKind {
     /// The logic that drives it.
     pub fn logic(self) -> NpcLogic {
         match self {
-            NpcKind::Crab | NpcKind::Rabbit | NpcKind::Chicken | NpcKind::Hen => NpcLogic::Basic,
+            NpcKind::Crab | NpcKind::Rabbit | NpcKind::Chicken | NpcKind::Hen | NpcKind::Deer => {
+                NpcLogic::Basic
+            }
         }
     }
 
@@ -103,6 +108,7 @@ impl NpcKind {
             NpcKind::Rabbit => super::basic::rabbit::ANIMAL,
             NpcKind::Chicken => super::basic::chicken::CHICKEN,
             NpcKind::Hen => super::basic::chicken::HEN,
+            NpcKind::Deer => super::basic::deer::ANIMAL,
         }
     }
 

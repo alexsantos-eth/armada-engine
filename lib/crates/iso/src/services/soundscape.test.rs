@@ -91,6 +91,7 @@ fn each_animal_has_its_footfall() {
     assert_eq!(footfall_of(NpcKind::Crab), Some(SoundEvent::CrabStep));
     assert_eq!(footfall_of(NpcKind::Chicken), None);
     assert_eq!(footfall_of(NpcKind::Hen), None);
+    assert_eq!(footfall_of(NpcKind::Deer), None);
 }
 
 #[test]
