@@ -221,6 +221,15 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 - [`player_shadow`](player_shadow.rs) — Calcula una sombra centrada en los pies que se escora hacia donde la fase proyecta sus sombras; al elevarse el cuerpo se separa de los pies río abajo del sol y se atenúa en el aire.
   - Firma: `pub fn player_shadow( ground: ScreenPoint, height: f64, projection: ProjectionConfig, light: PhaseLight, ) -> PlayerShadow {`
 
+### `silhouette_shadow.rs`
+
+La sombra del jugador con su silueta real: su propio dibujo tendido sobre el suelo según la luz de la fase, cortado por casillas y por niveles. Cada rayo cae una sola vez: un nivel más alto que se interpone se queda con la sombra y el suelo de detrás no la repite. El cliente la dibuja en negro y resta lo que las sombras horneadas ya oscurecen en cada vértice, así que no se suman.
+
+- [`Caster`](silhouette_shadow.rs) — El cuerpo que proyecta: las cuatro esquinas de su dibujo en pantalla, sus pies en pantalla y en el mundo, y a qué altura están.
+- [`ShadowPiece`](silhouette_shadow.rs) — Lo que cae sobre una casilla: el polígono en el mundo, en pantalla sobre su cara superior y la `uv` de cada esquina en el dibujo.
+- [`silhouette_pieces`](silhouette_shadow.rs) — Las piezas de la sombra de un cuerpo: su dibujo proyectado sobre el plano de cada nivel de suelo cercano y conservado solo en las casillas de ese nivel a las que el sol llega primero.
+  - Firma: `pub fn silhouette_pieces(caster: &Caster, light: &ShadowProjection, projection: ProjectionConfig, level_at: impl Fn(i32, i32) -> Option<i32>) -> Vec<ShadowPiece> {`
+
 ### `shadow_clip.rs`
 
 #### Tipos

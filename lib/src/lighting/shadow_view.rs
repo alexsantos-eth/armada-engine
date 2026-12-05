@@ -1135,6 +1135,52 @@ impl ShadowScene {
         )
     }
 
+    /// How dark the baked shadows and the ground itself already make each of `points`, as the
+    /// opacity the ground shadow is drawn with there.
+    pub fn shade_points(&self, manager: &ChunkManager, points: &[ShadowPoint]) -> Vec<f32> {
+        let Some(first) = points.first() else {
+            return Vec::new();
+        };
+        let home = to_chunk_coord(WorldCoord {
+            x: first.x.floor() as i32,
+            y: first.y.floor() as i32,
+        });
+        let (mut low, mut high) = ((first.x, first.y), (first.x, first.y));
+        for point in points {
+            low = (low.0.min(point.x), low.1.min(point.y));
+            high = (high.0.max(point.x), high.1.max(point.y));
+        }
+        let ground = Self::ground_field(
+            manager,
+            low.0.floor() as i32,
+            low.1.floor() as i32,
+            high.0.floor() as i32,
+            high.1.floor() as i32,
+        );
+        let casters: Vec<ShadowCaster> = around(home)
+            .into_iter()
+            .filter_map(|coord| self.chunks.get(&coord))
+            .flat_map(|baked| baked.casters.iter().copied())
+            .collect();
+        let masks = &self.masks;
+        let opacity = self.light.opacity();
+        points
+            .iter()
+            .map(|point| {
+                let coverage = iso::lighting::shaded_at(
+                    *point,
+                    &casters,
+                    &self.light.shadow,
+                    self.tile_width,
+                    self.box_height,
+                    &|index| masks.silhouette_of(index),
+                    Some(&ground),
+                );
+                (coverage.clamp(0.0, 1.0) * opacity) as f32
+            })
+            .collect()
+    }
+
     /// Queues the ground shadow of every shaded column of `chunk`, to be sorted and drawn with
     /// everything else.
     pub fn collect_ground(
