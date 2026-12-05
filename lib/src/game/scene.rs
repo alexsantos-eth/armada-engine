@@ -1204,7 +1204,8 @@ impl Game {
                 let upright = body.tilt == 0.0 && body.turned == 0.0;
                 let quad = body_quad(layout, (feet.x, feet.y), body.tilt, body.turned, box_height);
                 if self.player.swim.is_none() {
-                    self.push_player_silhouette(
+                    Self::push_silhouette_shadow(
+                        (&self.manager, self.shadows.as_ref(), &mut self.draws),
                         (texture, frame, quad),
                         feet,
                         (rp.x, rp.y, rp.elevation + rp.height),
@@ -1394,10 +1395,14 @@ impl Game {
         ));
     }
 
-    /// The player's shadow: its own drawing laid on the ground along the light, one piece per cell
+    /// A body's shadow: its own drawing laid on the ground along the light, one piece per cell
     /// it lands on, drawn only as dark as it adds to the baked shadows already there.
-    fn push_player_silhouette(
-        &mut self,
+    fn push_silhouette_shadow(
+        (manager, shadows, draws): (
+            &iso::world::ChunkManager,
+            Option<&crate::lighting::shadow_view::ShadowScene>,
+            &mut Vec<SpriteDraw>,
+        ),
         (texture, frame, quad): (usize, SpriteFrame, [(f64, f64); 4]),
         feet: ScreenPoint,
         (x, y, level): (f64, f64, f64),
@@ -1412,7 +1417,7 @@ impl Game {
         };
         let pieces =
             silhouette_shadow::silhouette_pieces(&caster, &light.shadow, projection, |cx, cy| {
-                self.manager.column_at(cx, cy).map(|c| c.elevation)
+                manager.column_at(cx, cy).map(|c| c.elevation)
             });
         if pieces.is_empty() {
             return;
@@ -1430,10 +1435,7 @@ impl Game {
                     })
             })
             .collect();
-        let baked = self
-            .shadows
-            .as_ref()
-            .map(|shadows| shadows.shade_points(&self.manager, &points));
+        let baked = shadows.map(|shadows| shadows.shade_points(manager, &points));
         let air = ((level - f64::from(pieces[0].level)) / 3.0).clamp(0.0, 1.0);
         let own = (light.opacity() * (1.0 - air * 0.5) * IN_SHADOW_BOOST) as f32;
         let mut next = 0;
@@ -1463,7 +1465,7 @@ impl Game {
                 (0.0, -radius),
             ] {
                 let points = piece.points.iter().map(|p| (p.0 + dx, p.1 + dy)).collect();
-                self.draws.push(SpriteDraw::silhouette(
+                draws.push(SpriteDraw::silhouette(
                     key,
                     texture,
                     frame,
@@ -1601,35 +1603,19 @@ impl Game {
             let (texture, frame) = (sheet.texture, sheet.frame(pose.facing, pose.pose));
             let layout = ink_layout(feet, sheet.ink.scaled(scale), projection.tile_width);
             let key = self.figure_draw_key(at, rp.elevation, projection.tile_height);
-            let ground_feet = player_feet(at, rp.elevation, projection);
-            let shadow = crate::npc::npc_view::scaled_shadow(
-                player_shadow(ground_feet, rp.height, projection, phase.light()),
-                look.scale * art.shadow_scale,
-            );
-            let outline = shadow_clip::sheared_ellipse(
-                shadow.centre,
-                shadow.width,
-                shadow.height,
-                shadow.shear,
-                20,
-            );
-            let clip = shadow_clip::ground_diamonds(&outline, rp.elevation, projection, |x, y| {
-                self.manager.column_at(x, y).map(|c| c.elevation)
-            });
-            self.draws.push(SpriteDraw::ground_ellipse(
-                player_key(
-                    column,
-                    rp.elevation,
-                    shadow_view::GROUND_SHADOW_LAYER,
-                    projection.tile_height,
+            let (left, top) = (layout.x, layout.y);
+            let (right, bottom) = (left + layout.width, top + layout.height);
+            Self::push_silhouette_shadow(
+                (&self.manager, self.shadows.as_ref(), &mut self.draws),
+                (
+                    texture,
+                    frame,
+                    [(left, top), (right, top), (right, bottom), (left, bottom)],
                 ),
-                shadow.centre,
-                shadow.width,
-                shadow.height,
-                shadow.alpha,
-                shadow.shear,
-                clip,
-            ));
+                feet,
+                (at.x, at.y, rp.elevation + rp.height),
+                (projection, phase),
+            );
             let shade = self.shadows.as_ref().and_then(|shadows| {
                 let receiver = shadow_view::receiver_of(
                     layout,
