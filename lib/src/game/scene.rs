@@ -119,6 +119,17 @@ pub(crate) fn npc_sheets(
 /// same one, until it shrinks and fades.
 const DROP_SHADOW_SCALE: f64 = 0.45;
 
+/// Where a loose piece's shadow falls and how strong it is.
+#[derive(Clone, Copy)]
+struct PieceShadow {
+    column: WorldCoord,
+    ground: ScreenPoint,
+    elevation: f64,
+    lift: f64,
+    scale: f64,
+    strength: f64,
+}
+
 /// The player's depth key for this frame.
 pub(crate) fn player_key(
     column: WorldCoord,
@@ -1349,20 +1360,20 @@ impl Game {
         moved
     }
 
-    /// The characters on show: each one's ground shadow, its pose off the walk, idle, climb or jump
-    /// sheet, the shadows falling on it and its reflection, laid out like the player's.
-    #[allow(clippy::too_many_arguments)]
+    /// The ground shadow of a loose piece, clipped to the cells it lands on.
     fn push_piece_shadow(
-        manager: &iso::world::ChunkManager,
-        draws: &mut Vec<SpriteDraw>,
-        column: WorldCoord,
-        ground: ScreenPoint,
-        elevation: f64,
-        lift: f64,
-        (scale, strength): (f64, f64),
-        light: iso::lighting::PhaseLight,
-        projection: ProjectionConfig,
+        (manager, draws): (&iso::world::ChunkManager, &mut Vec<SpriteDraw>),
+        piece: PieceShadow,
+        (light, projection): (iso::lighting::PhaseLight, ProjectionConfig),
     ) {
+        let PieceShadow {
+            column,
+            ground,
+            elevation,
+            lift,
+            scale,
+            strength,
+        } = piece;
         let mut shadow = crate::npc::npc_view::scaled_shadow(
             player_shadow(ground, lift, projection, light),
             scale,
@@ -1521,15 +1532,16 @@ impl Game {
             }
             let texture = self.atlas.asset(sprite).map_or(0, |asset| asset.texture);
             Self::push_piece_shadow(
-                &self.manager,
-                &mut self.draws,
-                column,
-                ground,
-                level,
-                pose.lift,
-                (DROP_SHADOW_SCALE, 1.0),
-                light,
-                projection,
+                (&self.manager, &mut self.draws),
+                PieceShadow {
+                    column,
+                    ground,
+                    elevation: level,
+                    lift: pose.lift,
+                    scale: DROP_SHADOW_SCALE,
+                    strength: 1.0,
+                },
+                (light, projection),
             );
             let key = self.figure_draw_key(pose.at, level, projection.tile_height);
             // The ghosts of where the magnet has just drawn it from, fainter the older they are.
@@ -1746,15 +1758,16 @@ impl Game {
             };
             let ground = player_feet(at, floor.top, projection);
             Self::push_piece_shadow(
-                &self.manager,
-                &mut self.draws,
-                column,
-                ground,
-                floor.top,
-                (piece.at[2] - floor.top).max(0.0),
-                (DROP_SHADOW_SCALE * piece.scale, piece.alpha),
-                light,
-                projection,
+                (&self.manager, &mut self.draws),
+                PieceShadow {
+                    column,
+                    ground,
+                    elevation: floor.top,
+                    lift: (piece.at[2] - floor.top).max(0.0),
+                    scale: DROP_SHADOW_SCALE * piece.scale,
+                    strength: piece.alpha,
+                },
+                (light, projection),
             );
         }
     }

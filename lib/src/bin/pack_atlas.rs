@@ -154,7 +154,7 @@ fn pack_sheets(
         return;
     };
     let mut dirs: Vec<PathBuf> = dirs
-        .filter_map(|entry| entry.ok())
+        .filter_map(std::result::Result::ok)
         .map(|entry| entry.path())
         .filter(|path| path.is_dir())
         .collect();
@@ -240,9 +240,9 @@ fn pack_sheets(
                 facings: grid
                     .facings
                     .iter()
-                    .map(|facing| (*facing).to_owned())
+                    .map(|facing| (*facing).clone())
                     .collect(),
-                poses: grid.poses.iter().map(|pose| (*pose).to_owned()).collect(),
+                poses: grid.poses.iter().map(|pose| (*pose).clone()).collect(),
             }),
             anchor: SpriteAnchor { x: 0.5, y: 1.0 },
             ink: Some(grid.ink().rounded()),
@@ -256,7 +256,7 @@ fn pack_sheets(
 fn read_pngs(dir: &Path) -> Vec<(String, RgbaImage)> {
     let mut paths: Vec<PathBuf> = fs::read_dir(dir)
         .unwrap_or_else(|err| panic!("read {}: {err}", dir.display()))
-        .filter_map(|entry| entry.ok())
+        .filter_map(std::result::Result::ok)
         .map(|entry| entry.path())
         .filter(|path| path.extension().is_some_and(|extension| extension == "png"))
         .collect();
