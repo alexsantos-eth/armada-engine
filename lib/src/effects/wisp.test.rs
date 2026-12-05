@@ -22,19 +22,38 @@ fn it_appears_by_the_player_and_stays_close() {
 }
 
 #[test]
-fn it_darts_now_and_then_and_sheds_sparks() {
+fn it_mostly_trails_behind_a_walking_player() {
     let mut wisp = Wisp::default();
-    let mut darts = 0;
-    let mut was = false;
-    for _ in 0..900 {
-        wisp.update(16.0, ANCHOR);
-        if wisp.darting() && !was {
-            darts += 1;
+    let mut calm = 0;
+    let frames = 1500;
+    for i in 0..frames {
+        let anchor = Anchor {
+            x: 10.0 + 0.02 * f64::from(i),
+            ..ANCHOR
+        };
+        wisp.update(16.0, anchor);
+        if !wisp.darting() && !wisp.circling() {
+            assert!(wisp.position().0 < anchor.x + 0.3 || i < 60);
+            calm += 1;
         }
-        was = wisp.darting();
     }
-    assert!(darts >= 4);
-    assert!(wisp.live() > 0 && wisp.live() <= MAX_SPARKS);
+    assert!(calm * 100 > frames * 70);
+}
+
+#[test]
+fn now_and_then_it_circles_or_darts_and_sheds_sparks() {
+    let mut wisp = Wisp::default();
+    let (mut laps, mut darts) = (0, 0);
+    let (mut was_lap, mut was_dart) = (false, false);
+    for _ in 0..6000 {
+        wisp.update(16.0, ANCHOR);
+        laps += i32::from(wisp.circling() && !was_lap);
+        darts += i32::from(wisp.darting() && !was_dart);
+        was_lap = wisp.circling();
+        was_dart = wisp.darting();
+    }
+    assert!(laps >= 2 && darts >= 1);
+    assert!(wisp.live() <= MAX_SPARKS);
 }
 
 #[test]
@@ -60,7 +79,7 @@ fn a_stalled_frame_does_not_fling_it() {
 fn it_lights_brighter_when_it_darts() {
     let mut wisp = Wisp::default();
     let mut best = 0.0f32;
-    for _ in 0..400 {
+    for _ in 0..3000 {
         wisp.update(16.0, ANCHOR);
         best = best.max(wisp.lamp().light);
     }

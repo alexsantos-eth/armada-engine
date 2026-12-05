@@ -11,7 +11,12 @@ pub const MAX_SPARKS: usize = 120;
 /// How much of a campfire's light the wisp throws at rest.
 pub const WISP_LIGHT: f32 = 0.85;
 /// Sparks per second it sheds while it drifts.
-const TRAIL_RATE: f64 = 40.0;
+const TRAIL_RATE: f64 = 30.0;
+/// Seconds one lap around the player takes, and how wide it is, in columns.
+const LAP_SECONDS: f64 = 3.0;
+const LAP_RADIUS: f64 = 0.5;
+/// Milliseconds between one lap or dart and the next, from the end of the last.
+const NEXT_EVENT_MS: (f64, f64) = (5000.0, 10000.0);
 /// Sparks it throws when it darts.
 const BURST: usize = 9;
 /// Scale of the flame next to a campfire's.
@@ -27,6 +32,18 @@ pub struct Anchor {
     pub x: f64,
     pub y: f64,
     pub head: f64,
+}
+
+/// What the wisp is up to: mostly it trails behind the player.
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Mode {
+    Follow,
+    /// One slow lap around the player, from angle `start`, `progress` of the way round.
+    Lap {
+        start: f64,
+        progress: f64,
+    },
+    Dart,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -51,9 +68,11 @@ pub struct Wisp {
     vx: f64,
     vy: f64,
     vz: f64,
-    angle: f64,
+    heading: (f64, f64),
+    last_anchor: Option<(f64, f64)>,
+    mode: Mode,
     clock_ms: f64,
-    dart_in_ms: f64,
+    event_in_ms: f64,
     dart_left_ms: f64,
     dart_to: (f64, f64, f64),
     ground: f64,
@@ -78,9 +97,11 @@ impl Wisp {
             vx: 0.0,
             vy: 0.0,
             vz: 0.0,
-            angle: 0.0,
+            heading: (0.7, 0.7),
+            last_anchor: None,
+            mode: Mode::Follow,
             clock_ms: 0.0,
-            dart_in_ms: 700.0,
+            event_in_ms: 4000.0,
             dart_left_ms: 0.0,
             dart_to: (0.0, 0.0, 0.0),
             ground: 0.0,
@@ -105,7 +126,13 @@ impl Wisp {
 
     /// Whether it is in the middle of a dart.
     pub fn darting(&self) -> bool {
-        self.dart_left_ms > 0.0
+        self.mode == Mode::Dart
+    }
+
+    /// Whether it is circling the player.
+    #[cfg(test)]
+    pub fn circling(&self) -> bool {
+        matches!(self.mode, Mode::Lap { .. })
     }
 
     /// The lamp it is: stronger as it darts, always unsteady.
@@ -136,22 +163,55 @@ impl Wisp {
         }
         self.clock_ms += elapsed;
         let t = self.clock_ms / 1000.0;
-        self.angle += (2.1 + 1.2 * (t * 0.8).sin()) * dt;
-        let radius = 0.4 + 0.12 * (t * 1.7).sin();
-        let mut target = (
-            anchor.x + radius * self.angle.cos(),
-            anchor.y + radius * self.angle.sin(),
-            anchor.head + 0.22 + 0.13 * (t * 2.3 + 1.0).sin() + 0.06 * (t * 5.1).sin(),
+        self.steer(anchor);
+        let behind = (
+            anchor.x - self.heading.0 * 0.5,
+            anchor.y - self.heading.1 * 0.5,
         );
-        self.dart_in_ms -= elapsed;
-        if self.dart_in_ms <= 0.0 {
-            self.start_dart(anchor);
-        }
-        let mut stiffness = 14.0;
-        if self.dart_left_ms > 0.0 {
-            self.dart_left_ms -= elapsed;
-            target = self.dart_to;
-            stiffness = 70.0;
+        let sway = 0.09 * (t * 1.3).sin();
+        let bob = anchor.head + 0.2 + 0.08 * (t * 2.1 + 1.0).sin() + 0.03 * (t * 4.7).sin();
+        let mut target = (
+            behind.0 - self.heading.1 * sway,
+            behind.1 + self.heading.0 * sway,
+            bob,
+        );
+        let mut stiffness = 9.0;
+        self.event_in_ms -= elapsed;
+        match self.mode {
+            Mode::Follow => {
+                if self.event_in_ms <= 0.0 {
+                    if self.unit() < 0.65 {
+                        self.start_lap();
+                    } else {
+                        self.start_dart(anchor);
+                    }
+                }
+            }
+            Mode::Lap { start, progress } => {
+                let progress = progress + dt / LAP_SECONDS;
+                let angle = start + progress * std::f64::consts::TAU;
+                target = (
+                    anchor.x + LAP_RADIUS * angle.cos(),
+                    anchor.y + LAP_RADIUS * angle.sin(),
+                    bob + 0.05,
+                );
+                stiffness = 11.0;
+                self.mode = if progress >= 1.0 {
+                    self.event_in_ms = self.range(NEXT_EVENT_MS.0, NEXT_EVENT_MS.1);
+                    Mode::Follow
+                } else {
+                    Mode::Lap { start, progress }
+                };
+            }
+            Mode::Dart => {
+                self.dart_left_ms -= elapsed;
+                target = self.dart_to;
+                stiffness = 70.0;
+                if self.dart_left_ms <= 0.0 {
+                    self.event_in_ms = self.range(NEXT_EVENT_MS.0, NEXT_EVENT_MS.1);
+                    self.mode = Mode::Follow;
+                }
+            }
         }
         let damping = 2.0 * f64::sqrt(stiffness) * 0.42;
         let pull = |to: f64, at: f64, v: f64| stiffness * (to - at) - damping * v;
@@ -242,7 +302,7 @@ impl Wisp {
             anchor.head + self.range(0.05, 0.5),
         );
         self.dart_left_ms = self.range(220.0, 380.0);
-        self.dart_in_ms = self.range(500.0, 1600.0);
+        self.mode = Mode::Dart;
         let (dx, dy) = (self.dart_to.0 - self.x, self.dart_to.1 - self.y);
         let length = dx.hypot(dy).max(0.05);
         self.vx += 2.4 * dx / length;
@@ -250,6 +310,34 @@ impl Wisp {
         for _ in 0..BURST {
             self.spawn(0.9);
         }
+    }
+
+    /// Starts one calm lap around the player, from where the wisp is now.
+    fn start_lap(&mut self) {
+        let anchor = self.last_anchor.unwrap_or((self.x, self.y));
+        let start = (self.y - anchor.1).atan2(self.x - anchor.0);
+        self.mode = Mode::Lap {
+            start,
+            progress: 0.0,
+        };
+    }
+
+    /// Follows which way the player is heading, so the wisp can keep to its back.
+    fn steer(&mut self, anchor: Anchor) {
+        if let Some(last) = self.last_anchor {
+            let (dx, dy) = (anchor.x - last.0, anchor.y - last.1);
+            let moved = dx.hypot(dy);
+            if moved > 0.003 {
+                let blend = 0.08;
+                let heading = (
+                    self.heading.0 + (dx / moved - self.heading.0) * blend,
+                    self.heading.1 + (dy / moved - self.heading.1) * blend,
+                );
+                let length = heading.0.hypot(heading.1).max(1e-6);
+                self.heading = (heading.0 / length, heading.1 / length);
+            }
+        }
+        self.last_anchor = Some((anchor.x, anchor.y));
     }
 
     /// Lets the wisp shed its share of trail sparks over `dt` seconds.

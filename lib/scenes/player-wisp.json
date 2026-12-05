@@ -70,7 +70,7 @@
     },
     {
       "wait": {
-        "frames": 13
+        "frames": 90
       }
     },
     {
@@ -78,7 +78,7 @@
     },
     {
       "wait": {
-        "frames": 17
+        "frames": 90
       }
     },
     {
@@ -86,7 +86,7 @@
     },
     {
       "wait": {
-        "frames": 11
+        "frames": 90
       }
     },
     {
@@ -105,5 +105,5 @@
     }
   ],
   "out": "shots",
-  "maxFrames": 1200
+  "maxFrames": 2000
 }
