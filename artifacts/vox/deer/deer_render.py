@@ -95,20 +95,20 @@ def joint(spec, chain=()):
 def leg(x, side):
     """One leg at `x` (forward) on `side`: a thigh that tapers into a darker shank, and the hoof."""
     return [
-        (x, side * 30, 66, 17, 15, 52, COAT, 15),
-        (x + 3, side * 30, 14, 9, 9, 40, DARKER, 8),
-        (x + 7, side * 30, 0, 14, 10, 10, HOOF, 9),
+        (x, side * 32, 66, 22, 20, 52, COAT, 20),
+        (x + 3, side * 32, 14, 12, 12, 40, DARKER, 11),
+        (x + 7, side * 32, 0, 17, 13, 10, HOOF, 10),
     ]
 
 
 def body(squash=0.0):
     s = squash / K
     return [
-        (-10, 0, 100, 100 + s, 42 + s, 52 - s, COAT, 42),
-        (4, 0, 98, 92 + s, 38 + s, 22 - s, BELLY, 20),      # the pale belly
-        (-112, 0, 126, 16, 30, 34, BELLY, 15),              # the rump patch
+        (-10, 0, 96, 104 + s, 58 + s, 60 - s, COAT, 54),
+        (4, 0, 92, 94 + s, 50 + s, 26 - s, BELLY, 24),      # the pale belly
+        (-114, 0, 124, 18, 40, 38, BELLY, 17),              # the rump patch
         (-126, 0, 160, 11, 9, 17, BELLY, 9),                # the short tail
-        (62, 0, 104, 40, 40, 50 - s, COAT, 38),             # the chest
+        (62, 0, 100, 44, 52, 56 - s, COAT, 44),             # the chest
     ]
 
 
@@ -118,14 +118,14 @@ def neck_and_head():
     the extra tilt about the neck's tip."""
     bx, bz = NECK_BASE
     neck = [
-        (bx + 36, 0, bz - 22, 84, 20, 22, COAT, 20),
-        (bx + 20, 0, bz + 4, 64, 13, 12, DARKER, 11),               # the dark crest
-        (bx + 56, 0, bz - 26, 48, 14, 7, BELLY, 7),                  # the pale throat
+        (bx + 36, 0, bz - 26, 84, 28, 28, COAT, 26),
+        (bx + 20, 0, bz + 8, 64, 17, 14, DARKER, 13),               # the dark crest
+        (bx + 56, 0, bz - 32, 48, 19, 9, BELLY, 9),                  # the pale throat
     ]
     tx = bx + NECK_LEN
     head = [
-        (tx + 4, 0, bz - 26, 36, 27, 26, COAT, 24),                 # skull
-        (tx + 44, 0, bz - 24, 28, 17, 17, BELLY, 15),                # muzzle
+        (tx + 4, 0, bz - 30, 38, 33, 30, COAT, 28),                 # skull
+        (tx + 46, 0, bz - 28, 28, 22, 21, BELLY, 19),                # muzzle
         (tx + 70, 0, bz - 16, 8, 11, 8, HOOF, 7),                    # nose
     ]
     for side in (-1, 1):
