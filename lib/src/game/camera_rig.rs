@@ -4,10 +4,10 @@
 use macroquad::prelude::*;
 
 /// How far the view may be zoomed out and in.
-pub(crate) const MIN_ZOOM: f32 = 0.85;
-pub(crate) const MAX_ZOOM: f32 = 1.6;
+pub(crate) const MIN_ZOOM: f32 = 0.6;
+pub(crate) const MAX_ZOOM: f32 = 2.2;
 /// How far the view may be dragged, as a share of the screen's width and height.
-pub(crate) const PAN_LIMIT: f32 = 0.22;
+pub(crate) const PAN_LIMIT: f32 = 0.5;
 /// How long after the last wheel notch the zoom counts as held, in milliseconds.
 pub(crate) const WHEEL_HOLD_MS: f64 = 350.0;
 /// Natural frequency of the return spring, in radians per second.
