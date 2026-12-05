@@ -65,7 +65,12 @@ pub(crate) fn preview_projection(
 }
 
 /// How much darker than the baked shadows the player's own is, so it still reads inside them.
-const IN_SHADOW_BOOST: f64 = 1.4;
+const IN_SHADOW_BOOST: f64 = 1.1;
+
+/// How far, as a fraction of a tile's width, the copies that soften the player's shadow sit from
+/// the middle one, and how many share its darkness.
+const SOFTEN_RADIUS: f64 = 0.012;
+const SOFTEN_COPIES: f32 = 4.0;
 
 /// The player's artwork: its frame in the atlas and where that drawing belongs over the ground.
 #[derive(Clone, Copy)]
@@ -1441,18 +1446,30 @@ impl Game {
                 })
                 .collect();
             next += count;
-            self.draws.push(SpriteDraw::silhouette(
-                ground_key(
-                    f64::from(piece.cell.0) + 0.5,
-                    f64::from(piece.cell.1) + 0.5,
-                    f64::from(piece.level),
-                    shadow_view::GROUND_SHADOW_LAYER,
-                    projection.tile_height,
-                ),
-                texture,
-                frame,
-                (piece.points, piece.uv, alphas),
-            ));
+            let key = ground_key(
+                f64::from(piece.cell.0) + 0.5,
+                f64::from(piece.cell.1) + 0.5,
+                f64::from(piece.level),
+                shadow_view::GROUND_SHADOW_LAYER,
+                projection.tile_height,
+            );
+            let soft: Vec<f32> = alphas.iter().map(|alpha| alpha / SOFTEN_COPIES).collect();
+            let radius = projection.tile_width * SOFTEN_RADIUS;
+            for (dx, dy) in [
+                (0.0, 0.0),
+                (radius, 0.0),
+                (-radius, 0.0),
+                (0.0, radius),
+                (0.0, -radius),
+            ] {
+                let points = piece.points.iter().map(|p| (p.0 + dx, p.1 + dy)).collect();
+                self.draws.push(SpriteDraw::silhouette(
+                    key,
+                    texture,
+                    frame,
+                    (points, piece.uv.clone(), soft.clone()),
+                ));
+            }
         }
     }
 
