@@ -1772,6 +1772,20 @@ impl Game {
         }
     }
 
+    /// The wisp that follows the player: it moves a step and its lamp joins the fires.
+    fn float_wisp(&mut self, view: &FrameView) {
+        let rp = &view.rp;
+        self.wisp.update(
+            view.frame_ms,
+            crate::effects::wisp::Anchor {
+                x: rp.x,
+                y: rp.y,
+                head: rp.elevation + rp.height + crate::lighting::fire_light::WISP_HEAD,
+            },
+        );
+        self.lit_fires.push(self.wisp.lamp());
+    }
+
     /// The fires that light the view and the entities that can take their shadows, gathered from
     /// the chunks on show and the ring around them, and kept while they are off screen by as far as
     /// a fire's light reaches.
@@ -1794,6 +1808,7 @@ impl Game {
             }
         }
         let projection = view.projection;
+        self.float_wisp(view);
         let screen = (f64::from(screen_width()), f64::from(screen_height()));
         let margin = crate::lighting::fire_light::LIGHT_MARGIN_TILES * projection.tile_width;
         for coord in chunks {
@@ -1878,6 +1893,8 @@ impl Game {
             view.projection,
             &mut self.draws,
         );
+        self.wisp
+            .collect(self.wind_ms, view.projection, &mut self.draws);
         self.emitters
             .update(view.frame_ms, self.wind_ms, &self.effect_spots);
         self.emitters.collect(

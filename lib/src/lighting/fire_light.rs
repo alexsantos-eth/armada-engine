@@ -5,6 +5,9 @@ use iso::projection::{GridPoint, ProjectionConfig, project_grid_point};
 use crate::effects::fire::{FireSpot, spot_phase};
 use crate::rendering::grade::PhaseGrade;
 
+/// Blocks above the player's feet the wisp floats around: about its head.
+pub const WISP_HEAD: f64 = 0.45;
+
 /// The lamps the presentation shader can hold at once; the nearest ones win.
 pub const MAX_FIRE_LIGHTS: usize = 8;
 
