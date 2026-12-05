@@ -1,0 +1,37 @@
+{
+  "world": "procedural",
+  "window": [
+    1400,
+    900
+  ],
+  "zoom": 0.6,
+  "phase": "day",
+  "centre": [
+    67,
+    -25
+  ],
+  "player": [
+    67,
+    -25
+  ],
+  "steps": [
+    "settle",
+    {
+      "shot": "signposts-village.png"
+    },
+    {
+      "teleport": [
+        69,
+        -12
+      ]
+    },
+    {
+      "shot": "signposts-exit.png"
+    },
+    {
+      "shot": "signposts-exit.png"
+    }
+  ],
+  "out": "shots",
+  "maxFrames": 2500
+}

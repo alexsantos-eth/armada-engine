@@ -18,6 +18,8 @@ La zona también dice **cuánta vegetación de poblado** crece en ella (`greens`
 
 Con `on_ground` el campo se tiende sobre el terreno del mundo: una manzana sin tierra firme bajo sus esquinas o su centro se recorta, y un sitio cuya manzana central no es tierra firme no hospeda poblado.
 
+Las calles miden `layout.street` columnas (2 en el contenido): dos bloques de ancho. Al final de cada una de las cuatro salidas hay un **letrero** (`Settlement::signposts`, `WorldSettlements::signposts_in`): un poste junto al camino cuya flecha apunta hacia el poblado; la dirección sale de la geometría de la salida, sin estado en el mundo, y `iso::entities::raise_signposts` levanta el blueprint `signpost_<px|mx|py|my>` que corresponde.
+
 Este dominio no coloca nada ni modifica el terreno (solo lo consulta): responde qué zona cubre una columna, qué columnas son calle y dónde están los lotes. Quien pavimenta es `iso::paths::pave` (con `streets_over`), quien levanta las casas es `iso::entities::lots::raise_lots` (con `lots_in`), el solver wfc lee `profile_of` y el pase de vegetación lee `greens_of` y `greens_spacing`.
 
 

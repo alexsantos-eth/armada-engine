@@ -37,6 +37,16 @@ pub struct Lot {
     pub block: WorldCoord,
 }
 
+/// A waymark beside one of the roads running out of a settlement: the column it stands on and the
+/// step along the road that leads in to the village, the way its arrow points.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Signpost {
+    /// The column the post stands on, just off the road.
+    pub coord: WorldCoord,
+    /// The unit step towards the settlement: one of `(±1, 0)` or `(0, ±1)`.
+    pub toward: WorldCoord,
+}
+
 /// The outline of one block of the grid.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum BlockShape {
@@ -119,6 +129,35 @@ impl Settlement {
             max_x: self.origin.x + self.cols * pitch - 1,
             max_y: self.origin.y + self.rows * pitch - 1,
         }
+    }
+
+    /// One signpost at the outer end of each road running out of the settlement, on the verge of
+    /// the road and pointing in along it.
+    pub fn signposts(&self) -> Vec<Signpost> {
+        let pitch = self.layout.pitch();
+        let reach = self.layout.exit;
+        let bounds = self.bounds();
+        let lane = |origin: i32, line: i32| origin + line * pitch;
+        let [low_x, high_x, low_y, high_y] = self.exits;
+        let step = |x: i32, y: i32| WorldCoord { x, y };
+        vec![
+            Signpost {
+                coord: step(bounds.min_x - reach + 1, lane(self.origin.y, low_x)),
+                toward: step(1, 0),
+            },
+            Signpost {
+                coord: step(bounds.max_x + reach - 1, lane(self.origin.y, high_x)),
+                toward: step(-1, 0),
+            },
+            Signpost {
+                coord: step(lane(self.origin.x, low_y), bounds.min_y - reach + 1),
+                toward: step(0, 1),
+            },
+            Signpost {
+                coord: step(lane(self.origin.x, high_y), bounds.max_y + reach - 1),
+                toward: step(0, -1),
+            },
+        ]
     }
 
     /// The columns of block `(i, j)`, streets excluded.
@@ -466,6 +505,28 @@ impl WorldSettlements {
             }
         }
         lots
+    }
+
+    /// Every signpost of the settlements whose sites touch `area`, kept when it stands inside it.
+    pub fn signposts_in(&self, area: WorldRect) -> Vec<Signpost> {
+        let spacing = self.catalog.spacing;
+        let mut posts = Vec::new();
+        for site_y in (area.min_y.div_euclid(spacing) - 1)..=(area.max_y.div_euclid(spacing) + 1) {
+            for site_x in
+                (area.min_x.div_euclid(spacing) - 1)..=(area.max_x.div_euclid(spacing) + 1)
+            {
+                let Some(settlement) = self.settlement_of_site(site_x, site_y) else {
+                    continue;
+                };
+                posts.extend(settlement.signposts().into_iter().filter(|post| {
+                    post.coord.x >= area.min_x
+                        && post.coord.x <= area.max_x
+                        && post.coord.y >= area.min_y
+                        && post.coord.y <= area.max_y
+                }));
+            }
+        }
+        posts
     }
 
     /// What grows on column `(x, y)`: its zone's profile, or the wilderness profile outside.

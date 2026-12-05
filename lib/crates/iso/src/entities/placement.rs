@@ -207,6 +207,13 @@ impl PlacementPass {
                         },
                     );
                     self.entities.append(&mut raised);
+                    let mut posts = crate::entities::signposts::raise_signposts(
+                        columns,
+                        catalog,
+                        &mut self.placed,
+                        settlements,
+                    );
+                    self.entities.append(&mut posts);
                 }
                 self.stage = PassStage::Wfc(None);
             }

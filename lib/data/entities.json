@@ -3910,6 +3910,98 @@
           "grass"
         ]
       }
+    },
+    {
+      "id": "signpost_px",
+      "asset": {
+        "sprite": "/assets/field/block_signpost_px.png"
+      },
+      "shape": {
+        "height": 1,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0.2
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ],
+        "additionalSurfaces": [
+          "sand",
+          "ground"
+        ]
+      }
+    },
+    {
+      "id": "signpost_mx",
+      "asset": {
+        "sprite": "/assets/field/block_signpost_mx.png"
+      },
+      "shape": {
+        "height": 1,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0.2
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ],
+        "additionalSurfaces": [
+          "sand",
+          "ground"
+        ]
+      }
+    },
+    {
+      "id": "signpost_py",
+      "asset": {
+        "sprite": "/assets/field/block_signpost_py.png"
+      },
+      "shape": {
+        "height": 1,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0.2
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ],
+        "additionalSurfaces": [
+          "sand",
+          "ground"
+        ]
+      }
+    },
+    {
+      "id": "signpost_my",
+      "asset": {
+        "sprite": "/assets/field/block_signpost_my.png"
+      },
+      "shape": {
+        "height": 1,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0.2
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ],
+        "additionalSurfaces": [
+          "sand",
+          "ground"
+        ]
+      }
     }
   ]
 }
