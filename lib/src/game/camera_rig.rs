@@ -13,13 +13,13 @@ pub(crate) const WHEEL_HOLD_MS: f64 = 350.0;
 /// Natural frequency of the return spring, in radians per second.
 const SPRING_RATE: f32 = 13.0;
 /// Damping ratio of the return spring: below one it overshoots, which is the bounce.
-const SPRING_DAMPING: f32 = 0.34;
+const SPRING_DAMPING: f32 = 0.62;
 /// The longest integration step, in seconds.
 const SUBSTEP: f32 = 0.004;
 /// The fastest a release may throw the view, in pixels per second.
-const MAX_FLING: f32 = 2400.0;
+const MAX_FLING: f32 = 900.0;
 /// The fastest a release may throw the zoom, in zoom units per second.
-const MAX_ZOOM_FLING: f32 = 3.0;
+const MAX_ZOOM_FLING: f32 = 1.2;
 
 /// What the player asked of the camera this frame.
 #[derive(Clone, Copy, Debug, PartialEq)]
