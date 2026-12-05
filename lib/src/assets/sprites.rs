@@ -768,6 +768,42 @@ impl SpriteAtlas {
         self.submit();
     }
 
+    /// Draws a sprite's artwork as a shadow on the ground: the polygon `points`, each corner reading
+    /// the artwork at its own `uv` and drawn black at its own `alpha`.
+    pub fn draw_silhouette(
+        &mut self,
+        texture: usize,
+        frame: SpriteFrame,
+        points: &[(f64, f64)],
+        uv: &[(f64, f64)],
+        alphas: &[f32],
+    ) {
+        if points.len() < 3 || points.len() != uv.len() || points.len() != alphas.len() {
+            return;
+        }
+        let source = self.source(frame);
+        let texture = self.texture(texture).clone();
+        let (width, height) = (texture.width(), texture.height());
+        let mesh = self.begin_mesh(Some(texture));
+        for ((point, read), alpha) in points.iter().zip(uv).zip(alphas) {
+            mesh.vertices.push(vertex(
+                (point.0 as f32, point.1 as f32),
+                (
+                    (source.x + read.0 as f32 * source.w) / width,
+                    (source.y + read.1 as f32 * source.h) / height,
+                ),
+                Color::new(0.0, 0.0, 0.0, *alpha),
+                (0.0, 0.0),
+                crate::rendering::scene_material::SPRITE,
+            ));
+        }
+        for corner in 1..points.len() - 1 {
+            let corner = corner as u16;
+            mesh.indices.extend_from_slice(&[0, corner, corner + 1]);
+        }
+        self.submit();
+    }
+
     /// Draws the clipped fan of a ground ellipse using the atlas scratch mesh.
     pub fn draw_ground_ellipse(
         &mut self,
@@ -1054,6 +1090,15 @@ pub enum DrawKind {
         /// How dark the shadow is drawn: the lighting phase's own opacity.
         opacity: f32,
     },
+    /// One cell's share of a body's shadow: its own artwork in black over the polygon `points`.
+    Silhouette {
+        texture: usize,
+        frame: SpriteFrame,
+        points: Vec<(f64, f64)>,
+        uv: Vec<(f64, f64)>,
+        /// How dark each corner is.
+        alphas: Vec<f32>,
+    },
     /// A soft cast shadow on the ground: a fan fading from a dark core to a transparent rim,
     /// sheared onto the screen by `shear`, cut to the top faces it may land on.
     GroundEllipse {
@@ -1068,6 +1113,10 @@ pub enum DrawKind {
         clip: Vec<[(f64, f64); 4]>,
     },
 }
+
+/// What a silhouette piece is made of: its corners on screen, where each reads the artwork, and how
+/// dark each is.
+pub type SilhouetteCorners = (Vec<(f64, f64)>, Vec<(f64, f64)>, Vec<f32>);
 
 /// One sprite queued for this frame, with the key it sorts by.
 pub struct SpriteDraw {
@@ -1367,6 +1416,26 @@ impl SpriteDraw {
         }
     }
 
+    /// One cell's share of a body's cast shadow, drawn from the body's own artwork.
+    pub fn silhouette(
+        key: DrawKey,
+        texture: usize,
+        frame: SpriteFrame,
+        (points, uv, alphas): SilhouetteCorners,
+    ) -> Self {
+        Self {
+            key,
+            focus: Focus::Standing,
+            kind: DrawKind::Silhouette {
+                texture,
+                frame,
+                points,
+                uv,
+                alphas,
+            },
+        }
+    }
+
     /// A soft cast shadow on the ground: a core fading to a transparent rim, sheared by `shear` and
     /// cut to the top faces of the cells it may land on.
     pub fn ground_ellipse(
@@ -1607,6 +1676,15 @@ fn draw_queue(atlas: &mut SpriteAtlas, draws: &mut [SpriteDraw], dithered: bool)
                 opacity,
             } => {
                 atlas.draw_face_shadow(corners, shade, *opacity);
+            }
+            DrawKind::Silhouette {
+                texture,
+                frame,
+                points,
+                uv,
+                alphas,
+            } => {
+                atlas.draw_silhouette(*texture, *frame, points, uv, alphas);
             }
             DrawKind::GroundEllipse {
                 centre,

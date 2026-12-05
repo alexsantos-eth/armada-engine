@@ -36,6 +36,7 @@ use crate::player::flip::FlipMoment;
 use crate::player::player_shadow::player_shadow;
 use crate::player::player_view::{PlayerMoment, jump_poses};
 use crate::player::shadow_clip;
+use crate::player::silhouette_shadow;
 use crate::terrain::terrain_view_blocks::{Surroundings, TERRAIN_LAYER, collect_terrain_sprites};
 use crate::water::reflection_view::{
     Reflected, ReflectionSprite, collect_reflection, reflection_may_show,
@@ -1074,31 +1075,6 @@ impl Game {
             .as_ref()
             .map(crate::lighting::shadow_view::ShadowScene::phase)
             .unwrap_or_else(|| iso::lighting::phase_at(self.clock.tick));
-        let shadow = player_shadow(ground_feet, rp.height, projection, phase.light());
-        let outline = shadow_clip::sheared_ellipse(
-            shadow.centre,
-            shadow.width,
-            shadow.height,
-            shadow.shear,
-            20,
-        );
-        let clip = shadow_clip::ground_diamonds(&outline, rp.elevation, projection, |x, y| {
-            self.manager.column_at(x, y).map(|c| c.elevation)
-        });
-        self.draws.push(SpriteDraw::ground_ellipse(
-            player_key(
-                column,
-                rp.elevation,
-                shadow_view::GROUND_SHADOW_LAYER,
-                projection.tile_height,
-            ),
-            shadow.centre,
-            shadow.width,
-            shadow.height,
-            shadow.alpha,
-            shadow.shear,
-            clip,
-        ));
         let flip = self.flip.advance(FlipMoment {
             jumps: self.player.feedback.jumps,
             landings: self.player.feedback.landings,
@@ -1219,6 +1195,14 @@ impl Game {
                 // drawn into a quad of its own, which costs a mesh instead of a textured rect.
                 let upright = body.tilt == 0.0 && body.turned == 0.0;
                 let quad = body_quad(layout, (feet.x, feet.y), body.tilt, body.turned, box_height);
+                if self.player.swim.is_none() {
+                    self.push_player_silhouette(
+                        (texture, frame, quad),
+                        feet,
+                        (rp.x, rp.y, rp.elevation + rp.height),
+                        (projection, phase),
+                    );
+                }
                 let shade = self.shadows.as_ref().and_then(|shadows| {
                     let receiver = shadow_view::receiver_of(
                         layout,
@@ -1333,7 +1317,24 @@ impl Game {
                     self.draws.push(sprite);
                 }
             }
-            None => draw_circle(feet.x as f32, feet.y as f32, 12.0, GOLD),
+            None => {
+                let shadow = player_shadow(ground_feet, rp.height, projection, phase.light());
+                self.draws.push(SpriteDraw::ground_ellipse(
+                    player_key(
+                        column,
+                        rp.elevation,
+                        shadow_view::GROUND_SHADOW_LAYER,
+                        projection.tile_height,
+                    ),
+                    shadow.centre,
+                    shadow.width,
+                    shadow.height,
+                    shadow.alpha,
+                    shadow.shear,
+                    Vec::new(),
+                ));
+                draw_circle(feet.x as f32, feet.y as f32, 12.0, GOLD)
+            }
         }
 
         moved
@@ -1383,6 +1384,73 @@ impl Game {
             shadow.shear,
             clip,
         ));
+    }
+
+    /// The player's shadow: its own drawing laid on the ground along the light, one piece per cell
+    /// it lands on, drawn only as dark as it adds to the baked shadows already there.
+    fn push_player_silhouette(
+        &mut self,
+        (texture, frame, quad): (usize, SpriteFrame, [(f64, f64); 4]),
+        feet: ScreenPoint,
+        (x, y, level): (f64, f64, f64),
+        (projection, phase): (ProjectionConfig, iso::lighting::BakePhase),
+    ) {
+        let light = phase.light();
+        let caster = silhouette_shadow::Caster {
+            quad,
+            feet: (feet.x, feet.y),
+            foot: (x + 0.5, y + 0.5),
+            elevation: level,
+        };
+        let pieces =
+            silhouette_shadow::silhouette_pieces(&caster, &light.shadow, projection, |cx, cy| {
+                self.manager.column_at(cx, cy).map(|c| c.elevation)
+            });
+        if pieces.is_empty() {
+            return;
+        }
+        let points: Vec<iso::lighting::ShadowPoint> = pieces
+            .iter()
+            .flat_map(|piece| {
+                piece
+                    .world
+                    .iter()
+                    .map(|&(wx, wy)| iso::lighting::ShadowPoint {
+                        x: wx,
+                        y: wy,
+                        elevation: f64::from(piece.level),
+                    })
+            })
+            .collect();
+        let baked = self
+            .shadows
+            .as_ref()
+            .map(|shadows| shadows.shade_points(&self.manager, &points));
+        let air = ((level - f64::from(pieces[0].level)) / 3.0).clamp(0.0, 1.0);
+        let own = (light.opacity() * (1.0 - air * 0.5)) as f32;
+        let mut next = 0;
+        for piece in pieces {
+            let count = piece.world.len();
+            let alphas: Vec<f32> = (next..next + count)
+                .map(|index| {
+                    let there = baked.as_ref().map_or(0.0, |all| all[index]);
+                    ((own - there) / (1.0 - there).max(1e-3)).max(0.0)
+                })
+                .collect();
+            next += count;
+            self.draws.push(SpriteDraw::silhouette(
+                ground_key(
+                    f64::from(piece.cell.0) + 0.5,
+                    f64::from(piece.cell.1) + 0.5,
+                    f64::from(piece.level),
+                    shadow_view::GROUND_SHADOW_LAYER,
+                    projection.tile_height,
+                ),
+                texture,
+                frame,
+                (piece.points, piece.uv, alphas),
+            ));
+        }
     }
 
     fn collect_drops(&mut self, view: &FrameView) {

@@ -1,0 +1,27 @@
+{
+  "world": "blank",
+  "window": [960, 600],
+  "zoom": 1.0,
+  "phase": "dawn",
+  "centre": [16, 16],
+  "player": [16, 16],
+  "edits": [
+    { "raise": { "at": [13, 16], "times": 1 } },
+    { "raise": { "at": [13, 17], "times": 1 } },
+    { "raise": { "at": [12, 16], "times": 2 } },
+    { "raise": { "at": [12, 17], "times": 2 } },
+    { "place": { "at": [15, 18], "blueprint": "runestone_tall" } }
+  ],
+  "steps": [
+    "settle",
+    { "shot": "dawn-open.png" },
+    { "walk": { "dir": [-1, 0], "frames": 14 } },
+    "settle",
+    { "shot": "dawn-ledge.png" },
+    { "phase": "sunset" },
+    "settle",
+    { "shot": "sunset-ledge.png" }
+  ],
+  "out": "shots",
+  "maxFrames": 1500
+}
