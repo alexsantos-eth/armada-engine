@@ -5,6 +5,12 @@ use iso::projection::{GridPoint, ProjectionConfig, project_grid_point};
 use crate::effects::fire::{FireSpot, spot_phase};
 use crate::rendering::grade::PhaseGrade;
 
+/// How much of a campfire's light the player's torch throws.
+pub const TORCH_LIGHT: f32 = 0.7;
+
+/// Where the carried torch's cup sits from the player's feet: columns east, columns south, blocks up.
+pub const TORCH_HAND: (f64, f64, f64) = (0.1, -0.1, 0.1);
+
 /// The lamps the presentation shader can hold at once; the nearest ones win.
 pub const MAX_FIRE_LIGHTS: usize = 8;
 
