@@ -1,0 +1,109 @@
+{
+  "world": "blank",
+  "window": [
+    1200,
+    760
+  ],
+  "zoom": 0.95,
+  "phase": "night",
+  "centre": [
+    16,
+    16
+  ],
+  "player": [
+    16,
+    16
+  ],
+  "edits": [
+    {
+      "place": {
+        "at": [
+          18,
+          16
+        ],
+        "blueprint": "tree_3"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          16,
+          14
+        ],
+        "blueprint": "runestone"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          17,
+          18
+        ],
+        "blueprint": "tree_5"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          14,
+          17
+        ],
+        "blueprint": "tree_3"
+      }
+    }
+  ],
+  "steps": [
+    "settle",
+    {
+      "teleport": [
+        15,
+        15
+      ]
+    },
+    {
+      "wait": {
+        "frames": 60
+      }
+    },
+    {
+      "shot": "wisp-night-1.png"
+    },
+    {
+      "wait": {
+        "frames": 13
+      }
+    },
+    {
+      "shot": "wisp-night-2.png"
+    },
+    {
+      "wait": {
+        "frames": 17
+      }
+    },
+    {
+      "shot": "wisp-night-3.png"
+    },
+    {
+      "wait": {
+        "frames": 11
+      }
+    },
+    {
+      "shot": "wisp-night-4.png"
+    },
+    {
+      "phase": "sunset"
+    },
+    {
+      "wait": {
+        "frames": 150
+      }
+    },
+    {
+      "shot": "wisp-sunset.png"
+    }
+  ],
+  "out": "shots",
+  "maxFrames": 1200
+}

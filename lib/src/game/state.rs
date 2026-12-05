@@ -117,6 +117,8 @@ pub(crate) struct Game {
     pub(crate) fire_response: f32,
     /// What the animated entities in view throw off (sparks, steam, leaves); view state.
     pub(crate) emitters: Emitters,
+    /// The wisp that floats around the player.
+    pub(crate) wisp: crate::effects::wisp::Wisp,
     /// The animated entities on screen this frame, gathered while the entities are laid out.
     pub(crate) effect_spots: Vec<EffectSpot>,
     pub(crate) draws: Vec<SpriteDraw>,
@@ -679,6 +681,7 @@ impl Game {
             fire_casters: Vec::new(),
             fire_response: crate::lighting::fire_light::DAY_RESPONSE,
             emitters: Emitters::default(),
+            wisp: crate::effects::wisp::Wisp::default(),
             effect_spots: Vec::new(),
             draws: Vec::new(),
             perf: PerfLog::default(),

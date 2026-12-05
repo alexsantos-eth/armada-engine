@@ -1772,24 +1772,18 @@ impl Game {
         }
     }
 
-    /// The torch the player carries: a flame in its hand and a lamp that follows it.
-    fn hold_torch(&mut self, view: &FrameView) {
+    /// The wisp that follows the player: it moves a step and its lamp joins the fires.
+    fn float_wisp(&mut self, view: &FrameView) {
         let rp = &view.rp;
-        let at = FireSpot {
-            x: rp.x + crate::lighting::fire_light::TORCH_HAND.0,
-            y: rp.y + crate::lighting::fire_light::TORCH_HAND.1,
-            ground: rp.elevation + rp.height + crate::lighting::fire_light::TORCH_HAND.2,
-            light: crate::lighting::fire_light::TORCH_LIGHT,
-        };
-        self.effect_spots.push(EffectSpot {
-            kind: iso::entities::EntityEffect::Torch,
-            at,
-        });
-        self.lit_fires.push(FireSpot {
-            ground: at.ground + crate::effects::emitters::TORCH_FLAME_HEIGHT
-                - crate::lighting::fire_light::FIRE_LIGHT_HEIGHT,
-            ..at
-        });
+        self.wisp.update(
+            view.frame_ms,
+            crate::effects::wisp::Anchor {
+                x: rp.x,
+                y: rp.y,
+                head: rp.elevation + rp.height + crate::lighting::fire_light::WISP_HEAD,
+            },
+        );
+        self.lit_fires.push(self.wisp.lamp());
     }
 
     /// The fires that light the view and the entities that can take their shadows, gathered from
@@ -1814,7 +1808,7 @@ impl Game {
             }
         }
         let projection = view.projection;
-        self.hold_torch(view);
+        self.float_wisp(view);
         let screen = (f64::from(screen_width()), f64::from(screen_height()));
         let margin = crate::lighting::fire_light::LIGHT_MARGIN_TILES * projection.tile_width;
         for coord in chunks {
@@ -1899,6 +1893,8 @@ impl Game {
             view.projection,
             &mut self.draws,
         );
+        self.wisp
+            .collect(self.wind_ms, view.projection, &mut self.draws);
         self.emitters
             .update(view.frame_ms, self.wind_ms, &self.effect_spots);
         self.emitters.collect(

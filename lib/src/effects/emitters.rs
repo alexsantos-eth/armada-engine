@@ -26,8 +26,6 @@ const fn anchor(x: f64, y: f64, z: f64) -> (f64, f64, f64) {
 
 /// The coals in the torch's fire cup.
 const TORCH_CUP: (f64, f64, f64) = anchor(-6.0, -6.0, 66.0);
-/// Blocks over its foot the flame of a torch is at.
-pub const TORCH_FLAME_HEIGHT: f64 = TORCH_CUP.2;
 /// The coals in the brazier's bowl.
 const BRAZIER_BOWL: (f64, f64, f64) = anchor(-4.0, -4.0, 57.0);
 /// The foot of the hook the lantern hangs from.
