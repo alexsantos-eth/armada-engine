@@ -79,10 +79,61 @@ fn nobody_is_born_on_water() {
         NpcKind::Rabbit,
         NpcKind::Chicken,
         NpcKind::Hen,
+        NpcKind::Deer,
     ] {
         assert!(
             spawn(5, HOME, &ground, kind, &everywhere).is_empty(),
             "{kind:?}"
         );
     }
+}
+
+fn grove(trees: &[(usize, usize)]) -> Vec<String> {
+    let mut rows: Vec<Vec<char>> = (0..CHUNK_SIZE)
+        .map(|_| vec!['0'; CHUNK_SIZE as usize])
+        .collect();
+    for &(x, y) in trees {
+        rows[y][x] = 'T';
+    }
+    rows.into_iter()
+        .map(|row| row.into_iter().collect())
+        .collect()
+}
+
+#[test]
+fn a_deer_is_born_among_trees_and_not_in_an_open_meadow() {
+    let meadow = rows("0");
+    let meadow: Vec<&str> = meadow.iter().map(String::as_str).collect();
+    let open = ground_from(&meadow);
+    assert!((0..16).all(|seed| spawn(seed, HOME, &open, NpcKind::Deer, &nowhere).is_empty()));
+
+    // A tree on every other cell: every home has cover within reach.
+    let trees: Vec<(usize, usize)> = (0..CHUNK_SIZE as usize)
+        .flat_map(|y| (0..CHUNK_SIZE as usize).map(move |x| (x, y)))
+        .filter(|(x, y)| (x + y) % 2 == 0)
+        .collect();
+    let wood = grove(&trees);
+    let wood: Vec<&str> = wood.iter().map(String::as_str).collect();
+    let forest = ground_from(&wood);
+    let born: Vec<Npc> = (0..32)
+        .flat_map(|seed| spawn(seed, HOME, &forest, NpcKind::Deer, &nowhere))
+        .collect();
+    assert!(!born.is_empty());
+    for npc in &born {
+        assert_ne!(npc.id & deer::ID_BIT, 0);
+        assert!(npc.gait.flee.is_some());
+    }
+    assert!(
+        (0..32).all(
+            |seed| spawn(seed, HOME, &forest, NpcKind::Deer, &nowhere).len() <= deer::PER_CHUNK
+        )
+    );
+}
+
+#[test]
+fn a_lone_tree_is_not_a_wood() {
+    let lone = grove(&[(8, 8)]);
+    let lone: Vec<&str> = lone.iter().map(String::as_str).collect();
+    let ground = ground_from(&lone);
+    assert!((0..32).all(|seed| spawn(seed, HOME, &ground, NpcKind::Deer, &nowhere).is_empty()));
 }

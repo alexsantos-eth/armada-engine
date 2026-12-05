@@ -93,3 +93,37 @@ fn a_running_player_scares_only_the_skittish_who_are_near() {
     npcs.step(&ground, player, 1);
     assert!(npcs.iter().all(|npc| npc.fright.is_none()));
 }
+
+#[test]
+fn a_walking_player_scares_only_the_wary() {
+    let ground = ground_from(&["0000000000", "0000000000", "0000000000"]);
+    let chicken = Npc::new(NpcKind::Chicken, 1, WorldCoord { x: 4, y: 1 }, 0);
+    let deer = Npc::new(NpcKind::Deer, 2, WorldCoord { x: 5, y: 1 }, 0);
+    let far = Npc::new(NpcKind::Deer, 3, WorldCoord { x: 9, y: 1 }, 0);
+    let mut npcs = Npcs::default();
+    npcs.sync(&[A], |_| vec![chicken, deer, far]);
+    let player = WorldCoord { x: 2, y: 1 };
+    npcs.set_walker(Some(player));
+    npcs.step(&ground, player, 1);
+    let frights: Vec<(u64, bool)> = npcs.iter().map(|n| (n.id, n.fright.is_some())).collect();
+    assert_eq!(frights, vec![(1, false), (2, true), (3, false)]);
+    npcs.set_walker(None);
+    npcs.step(&ground, player, 1);
+    assert!(npcs.iter().all(|npc| npc.fright.is_none()));
+}
+
+#[test]
+fn a_running_player_scares_a_deer_from_further_off() {
+    let ground = ground_from(&["000000000000", "000000000000", "000000000000"]);
+    let deer = Npc::new(NpcKind::Deer, 1, WorldCoord { x: 8, y: 1 }, 0);
+    let mut npcs = Npcs::default();
+    npcs.sync(&[A], |_| vec![deer]);
+    let player = WorldCoord { x: 2, y: 1 };
+    npcs.set_walker(Some(player));
+    npcs.step(&ground, player, 1);
+    assert!(npcs.iter().all(|npc| npc.fright.is_none()));
+    npcs.set_walker(None);
+    npcs.set_threat(Some(player));
+    npcs.step(&ground, player, 1);
+    assert!(npcs.iter().all(|npc| npc.fright.is_some()));
+}

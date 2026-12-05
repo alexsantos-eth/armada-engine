@@ -1,0 +1,20 @@
+{
+  "world": "procedural",
+  "window": [1280, 800],
+  "zoom": 0.7,
+  "phase": "day",
+  "centre": [41, 32],
+  "player": [41, 32],
+  "steps": [
+    "settle",
+    { "shot": "deer-0.png" },
+    { "wait": { "frames": 20 } },
+    { "shot": "deer-1.png" },
+    { "walk": { "dir": [1, 0], "frames": 8, "run": true } },
+    { "shot": "deer-2.png" },
+    { "wait": { "frames": 4 } },
+    { "shot": "deer-3.png" }
+  ],
+  "out": "shots",
+  "maxFrames": 3000
+}

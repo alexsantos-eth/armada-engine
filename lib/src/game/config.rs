@@ -145,6 +145,14 @@ pub const HEN_ART: NpcArt = NpcArt {
     shadow_scale: 0.7,
 };
 
+/// The stag: grazing with its head down standing about, and a trot.
+pub const DEER_ART: NpcArt = NpcArt {
+    walk: "/assets/deer/walk.png",
+    idle: "/assets/deer/idle.png",
+    jump: None,
+    shadow_scale: 1.0,
+};
+
 /// The art of each animal.
 pub fn npc_art(kind: iso::npc::NpcKind) -> NpcArt {
     match kind {
@@ -152,6 +160,7 @@ pub fn npc_art(kind: iso::npc::NpcKind) -> NpcArt {
         iso::npc::NpcKind::Rabbit => RABBIT_ART,
         iso::npc::NpcKind::Chicken => CHICKEN_ART,
         iso::npc::NpcKind::Hen => HEN_ART,
+        iso::npc::NpcKind::Deer => DEER_ART,
     }
 }
 /// Depth added to the jetpack over the body, so the pack draws right after it.
