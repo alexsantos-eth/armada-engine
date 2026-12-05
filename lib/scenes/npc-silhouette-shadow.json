@@ -1,0 +1,16 @@
+{
+  "world": "procedural",
+  "window": [1280, 800],
+  "zoom": 2.0,
+  "phase": "dawn",
+  "centre": [-127, -56],
+  "player": [-127, -56],
+  "steps": [
+    "settle",
+    { "shot": "npc-0.png" },
+    { "wait": { "frames": 20 } },
+    { "shot": "npc-1.png" }
+  ],
+  "out": "shots",
+  "maxFrames": 1200
+}
