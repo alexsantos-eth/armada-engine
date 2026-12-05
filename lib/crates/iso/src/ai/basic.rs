@@ -235,7 +235,7 @@ pub mod deer {
     /// It is drawn as rendered.
     pub const TINTS: [u32; 1] = [0xff_ff_ff];
     /// The smallest and the largest it is drawn, as a share of its sheet's size.
-    pub const SCALE_RANGE: (f64, f64) = (2.0, 2.3);
+    pub const SCALE_RANGE: (f64, f64) = (1.8, 2.05);
     /// The most stags one chunk gives birth to.
     pub const PER_CHUNK: usize = 1;
     /// Set on a stag's id.
