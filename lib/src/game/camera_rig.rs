@@ -7,19 +7,21 @@ use macroquad::prelude::*;
 pub(crate) const MIN_ZOOM: f32 = 0.6;
 pub(crate) const MAX_ZOOM: f32 = 2.2;
 /// How far the view may be dragged, as a share of the screen's width and height.
-pub(crate) const PAN_LIMIT: f32 = 0.5;
+pub(crate) const PAN_LIMIT: f32 = 0.3;
 /// How long after the last wheel notch the zoom counts as held, in milliseconds.
 pub(crate) const WHEEL_HOLD_MS: f64 = 350.0;
 /// Natural frequency of the return spring, in radians per second.
 const SPRING_RATE: f32 = 13.0;
 /// Damping ratio of the return spring: below one it overshoots, which is the bounce.
-const SPRING_DAMPING: f32 = 0.62;
+const SPRING_DAMPING: f32 = 0.7;
+/// Damping ratio of the zoom's spring: it keeps its livelier bounce.
+const ZOOM_DAMPING: f32 = 0.45;
 /// The longest integration step, in seconds.
 const SUBSTEP: f32 = 0.004;
 /// The fastest a release may throw the view, in pixels per second.
-const MAX_FLING: f32 = 900.0;
+const MAX_FLING: f32 = 500.0;
 /// The fastest a release may throw the zoom, in zoom units per second.
-const MAX_ZOOM_FLING: f32 = 1.2;
+const MAX_ZOOM_FLING: f32 = 3.0;
 
 /// What the player asked of the camera this frame.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -64,18 +66,25 @@ impl Default for CameraRig {
 }
 
 /// One step of a damped spring towards `target`.
-fn spring(x: f32, v: f32, target: f32, dt: f32) -> (f32, f32) {
-    let accel = -SPRING_RATE * SPRING_RATE * (x - target) - 2.0 * SPRING_DAMPING * SPRING_RATE * v;
+fn spring(x: f32, v: f32, target: f32, dt: f32, damping: f32) -> (f32, f32) {
+    let accel = -SPRING_RATE * SPRING_RATE * (x - target) - 2.0 * damping * SPRING_RATE * v;
     let v = v + accel * dt;
     (x + v * dt, v)
 }
 
 /// `x` and `v` sprung towards `target` for `seconds`, settling exactly once they are close.
-fn spring_for(mut x: f32, mut v: f32, target: f32, seconds: f32, rest: f32) -> (f32, f32) {
+fn spring_for(
+    mut x: f32,
+    mut v: f32,
+    target: f32,
+    seconds: f32,
+    rest: f32,
+    damping: f32,
+) -> (f32, f32) {
     let mut left = seconds;
     while left > 0.0 {
         let dt = left.min(SUBSTEP);
-        (x, v) = spring(x, v, target, dt);
+        (x, v) = spring(x, v, target, dt, damping);
         left -= dt;
     }
     if (x - target).abs() < rest && v.abs() < rest * 8.0 {
@@ -122,8 +131,22 @@ impl CameraRig {
                 per_second(self.offset.1 - before.1),
             );
         } else {
-            let (x, vx) = spring_for(self.offset.0, self.velocity.0, 0.0, seconds, 0.05);
-            let (y, vy) = spring_for(self.offset.1, self.velocity.1, 0.0, seconds, 0.05);
+            let (x, vx) = spring_for(
+                self.offset.0,
+                self.velocity.0,
+                0.0,
+                seconds,
+                0.05,
+                SPRING_DAMPING,
+            );
+            let (y, vy) = spring_for(
+                self.offset.1,
+                self.velocity.1,
+                0.0,
+                seconds,
+                0.05,
+                SPRING_DAMPING,
+            );
             self.offset = (x, y);
             self.velocity = (vx, vy);
         }
@@ -136,7 +159,14 @@ impl CameraRig {
                 0.0
             };
         } else {
-            let (zoom, velocity) = spring_for(self.zoom, self.zoom_velocity, 1.0, seconds, 0.0005);
+            let (zoom, velocity) = spring_for(
+                self.zoom,
+                self.zoom_velocity,
+                1.0,
+                seconds,
+                0.0005,
+                ZOOM_DAMPING,
+            );
             self.zoom = zoom;
             self.zoom_velocity = velocity;
         }
