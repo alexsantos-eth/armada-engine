@@ -353,9 +353,8 @@ pub fn get_player_column(point: GridPoint) -> WorldCoord {
 
 /// Whether the player can stand on the centre of column `(x, y)` coming from `from_elevation`.
 pub fn can_stand_on<G: PlayerGround>(ground: &G, x: i32, y: i32, from_elevation: f64) -> bool {
-    let column = match ground.column_at(x, y) {
-        Some(c) => c,
-        None => return false,
+    let Some(column) = ground.column_at(x, y) else {
+        return false;
     };
     if column.surface == TerrainMaterial::Water {
         return false;
@@ -389,9 +388,8 @@ fn is_steppable<G: PlayerGround>(
     from_elevation: f64,
     reach: f64,
 ) -> bool {
-    let column = match ground.column_at(x, y) {
-        Some(c) => c,
-        None => return false,
+    let Some(column) = ground.column_at(x, y) else {
+        return false;
     };
     if is_swimmable(column.surface) {
         return true;
@@ -1794,9 +1792,8 @@ fn step_swim(player: &mut PlayerState, level: f64) {
 }
 
 fn is_flying(player: &PlayerState) -> bool {
-    let vs = match player.vertical_speed {
-        Some(v) => v,
-        None => return false,
+    let Some(vs) = player.vertical_speed else {
+        return false;
     };
     if !player.jetpack || !player.jump_held {
         return false;
