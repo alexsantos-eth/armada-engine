@@ -230,10 +230,10 @@ pub mod deer {
     /// The fewest and the most cells one stroll covers.
     pub const STROLL_CELLS: (i32, i32) = (1, 3);
     /// The scare: a running player within 7 cells, or a walking one within 4, sends it off at
-    /// 4 columns a second for up to 6 cells.
+    /// 2.6 columns a second for up to 6 cells.
     pub const FLEE: NpcFlee = NpcFlee {
         radius: 7,
-        step: 4.0 / TICKS_PER_SECOND as f64,
+        step: 2.6 / TICKS_PER_SECOND as f64,
         cells: 6,
         walking_radius: 4,
     };
@@ -244,7 +244,7 @@ pub mod deer {
     /// It is drawn as rendered.
     pub const TINTS: [u32; 1] = [0xff_ff_ff];
     /// The smallest and the largest it is drawn, as a share of its sheet's size.
-    pub const SCALE_RANGE: (f64, f64) = (1.1, 1.3);
+    pub const SCALE_RANGE: (f64, f64) = (1.5, 1.75);
     /// The most stags one chunk gives birth to.
     pub const PER_CHUNK: usize = 1;
     /// Set on a stag's id.
