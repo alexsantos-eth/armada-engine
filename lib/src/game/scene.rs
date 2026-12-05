@@ -64,6 +64,9 @@ pub(crate) fn preview_projection(
     }
 }
 
+/// How much darker than the baked shadows the player's own is, so it still reads inside them.
+const IN_SHADOW_BOOST: f64 = 1.4;
+
 /// The player's artwork: its frame in the atlas and where that drawing belongs over the ground.
 #[derive(Clone, Copy)]
 pub(crate) struct PlayerSprite {
@@ -1427,7 +1430,7 @@ impl Game {
             .as_ref()
             .map(|shadows| shadows.shade_points(&self.manager, &points));
         let air = ((level - f64::from(pieces[0].level)) / 3.0).clamp(0.0, 1.0);
-        let own = (light.opacity() * (1.0 - air * 0.5)) as f32;
+        let own = (light.opacity() * (1.0 - air * 0.5) * IN_SHADOW_BOOST) as f32;
         let mut next = 0;
         for piece in pieces {
             let count = piece.world.len();
