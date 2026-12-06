@@ -106,6 +106,8 @@ pub struct PlacementContent<'a> {
 
 /// Where a [`PlacementPass`] is: the blueprints one by one, then the three passes that follow.
 enum PassStage {
+    /// The ship at the spawn, before anything else claims the ground.
+    Crash,
     Blueprint(usize),
     Lots,
     /// The wfc solve, started on the first step of the stage.
@@ -168,7 +170,7 @@ impl PlacementPass {
             zone_of,
             biome_of,
             formation_of,
-            stage: PassStage::Blueprint(0),
+            stage: PassStage::Crash,
         }
     }
 
@@ -188,6 +190,16 @@ impl PlacementPass {
         content: PlacementContent<'_>,
     ) -> bool {
         match self.stage {
+            PassStage::Crash => {
+                if let Some(ship) = crate::entities::crash_site::raise_crashed_ship(
+                    columns,
+                    catalog,
+                    &mut self.placed,
+                ) {
+                    self.entities.push(ship);
+                }
+                self.stage = PassStage::Blueprint(0);
+            }
             PassStage::Blueprint(index) => match catalog.entities.get(index) {
                 Some(blueprint) => {
                     self.place_blueprint(columns, blueprint, rules, content);

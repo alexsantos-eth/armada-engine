@@ -70,6 +70,8 @@ WATER, WATER_DEEP, GLASS = "#4cc2e6", "#3586a8", "#9fe3ff"
 # the tundra (terrain_clay.py Snow, the snowy pines, rocks and bushes): fresh snow, its blue
 # shade for drifts and the underside of a cap, and the clear blue of ice
 SNOW, SNOW_SHADE, ICE = "#f4f8fc", "#d3e2ee", "#bfe6f2"
+# the crashed ship (vox_buildings.py crashed_ship): pale hull metal, its shaded panels and a blue trim
+HULL, HULL_DARK, HULL_BLUE = "#d3dae1", "#8a96a6", "#3f6fb0"
 # New colours go at the end: the indices of the files already written must not move.
 PALETTE = [LEAF, LEAF_DARK, LEAF_AUTUMN, ROSETTE, WOOD, BIRCH, BIRCH_MARK, BARK, CUT, MOSS,
            RED, WHITE, YELLOW, PINK, CAP, STEM, DOT, OCHRE, RUST, ROCK, ROCK_DARK,
@@ -84,7 +86,8 @@ PALETTE = [LEAF, LEAF_DARK, LEAF_AUTUMN, ROSETTE, WOOD, BIRCH, BIRCH_MARK, BARK,
            WAX, SINTER, HOT_WATER,
            SOIL_DEEP, SOIL_WET, CRACK, DEADWOOD, FUR,
            LEAF_DRY, CHAR, COPPER, FLINT, COPPER_BRIGHT, HANDLE, NET, BONE_EDGE,
-           WATER, WATER_DEEP, GLASS, SNOW, SNOW_SHADE, ICE]
+           WATER, WATER_DEEP, GLASS, SNOW, SNOW_SHADE, ICE,
+           HULL, HULL_DARK, HULL_BLUE]
 
 
 def box(x, y, z0, sx, sy, sz, color, r):
@@ -540,10 +543,32 @@ BARKS = dict(brown=WOOD, birch=BIRCH, timber=TIMBER, dead=DEADWOOD, char=CHAR)
 STONES = dict(grey=ROCK, dark=ROCK_DARK, sand=STONE_SAND, clay=STONE_CLAY)
 WALLS = dict(plank=PLANK, timber=TIMBER, plaster=PLASTER)
 ROOFS = dict(thatch=THATCH, turf=TURF, tile=TILE, shingle=SHINGLE, dark=SHINGLE_DARK, red=RED, white=WHITE)
+def thruster(color):
+    """A ship's engine bell lying along x, its nozzle toward -x: a rounded barrel with a sooty mouth
+    and a hull collar."""
+    return [box(0, 0, 0, 26, 20, 20, color, 8), box(-12, 0, 3, 5, 14, 14, SOOT, 3),
+            box(7, 0, 1, 6, 22, 22, HULL_DARK, 6)]
+
+
+def hull_tile(color):
+    """A hull panel torn off and lying flat, one edge curled up."""
+    return [box(0, 0, 0, 30, 22, 4, color, 1.8), box(-13, 0, 3, 4, 22, 7, color, 1.8)]
+
+
 RUNES = dict(blue=RUNE_BLUE, cyan=RUNE_CYAN, red=RED, dark=RUNE_DARK)
 
 # name → (builder, {variant: colour}); a single unnamed variant writes `<name>.vox`.
 PIECES = {
+    "hull_block": (leaf(28, 52, 38, 12), dict(light=HULL, dark=HULL_DARK, red=RED, blue=HULL_BLUE)),
+    "hull_top": (leaf(30, 38, 16, 7), dict(light=HULL, dark=HULL_DARK, red=RED)),
+    "hull_nose": (lambda c: [box(0, 0, 0, 26, 40, 30, c, 11), box(14, 0, 4, 16, 26, 20, c, 8)], dict(dark=HULL_DARK, light=HULL)),
+    "hull_wing": (leaf(40, 46, 7, 3), dict(light=HULL, red=RED)),
+    "hull_fin": (leaf(36, 8, 44, 3.4), dict(light=HULL, red=RED)),
+    "hull_tile": (hull_tile, dict(light=HULL, dark=HULL_DARK, red=RED)),
+    "canopy": (lambda c: [box(0, 0, 0, 32, 36, 24, c, 12), box(-4, 0, 22, 18, 24, 4, HULL_DARK, 2)], {"": GLASS}),
+    "earth_mound": (lambda c: [box(0, 0, 0, 36, 30, 16, c, 7), box(2, 2, 14, 22, 18, 7, c, 4)], dict(earth=EARTH, dark=EARTH_DARK)),
+    "scorch": (lambda c: [box(0, 0, 0, 22, 18, 3, c, 1.2)], {"": SOOT}),
+    "thruster": (thruster, {"": IRON}),
     "leaf_block": (leaf(26, 26, 26, 6), LEAVES),
     "leaf_block_small": (leaf(20, 20, 20, 5), LEAVES),
     "leaf_cap": (leaf(32, 32, 24, 7), LEAVES),

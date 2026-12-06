@@ -130,8 +130,8 @@ fn rejects_a_non_positive_empty_weight() {
 }
 
 #[test]
-fn rejects_a_non_positive_weight() {
-    for weight in [0.0, -2.0] {
+fn rejects_a_negative_weight() {
+    for weight in [-2.0, -0.5] {
         let json = format!(
             r#"{{ "schemaVersion": 2, "emptyWeight": 380.0, "weights": {{ "house": {weight} }} }}"#
         );
@@ -143,6 +143,13 @@ fn rejects_a_non_positive_weight() {
             }
         );
     }
+}
+
+#[test]
+fn accepts_a_zero_weight_to_keep_a_blueprint_out_of_the_solve() {
+    let json = r#"{ "schemaVersion": 2, "emptyWeight": 380.0, "weights": { "house": 0.0 } }"#;
+    let wfc = parse_wfc(json, &entities(), None).unwrap();
+    assert_eq!(wfc.weight_of("house"), 0.0);
 }
 
 #[test]
