@@ -14,7 +14,7 @@ import os
 import sys
 
 import asset_tree
-from vox_prefabs import (BONE, BONE_EDGE, COPPER, COPPER_BRIGHT, FLINT, HANDLE, LEAF_DARK, MOSS, NET, ROCK,
+from vox_prefabs import (BONE, BONE_EDGE, COPPER, COPPER_BRIGHT, FLINT, HANDLE, IRON, LEAF_DARK, MOSS, NET, ROCK,
                          ROPE, STEEL, TIMBER, WOOD, box, tile_volume, write)
 
 GRIP = 11 * 1.4          # voxels from the butt of the handle to the middle of the fist
@@ -74,7 +74,7 @@ def smith_hammer():
     """smith_hammer: a short stout handle and a heavy steel head set across the top (long along x,
     so the face leads the swing), with a dark iron band on the neck: the smithy's sign."""
     return (shaft(30, 4.5) + [box(0, 0, 29, 8, 8, 8, STEEL, 1.8), box(9, 0, 29.5, 8, 9, 9, STEEL, 1.6),
-                              box(-9, 0, 29, 7, 7, 7, STEEL, 1.4), box(15.5, 0, 29.5, 2.5, 8, 8, COPPER_BRIGHT, 0.8)]
+                              box(-9, 0, 29, 7, 7, 7, STEEL, 1.4), box(15.5, 0, 29.5, 2.5, 8, 8, IRON, 0.8)]
             + lashing(24, 4.5, TIMBER))
 
 
