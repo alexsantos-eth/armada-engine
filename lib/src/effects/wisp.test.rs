@@ -22,38 +22,73 @@ fn it_appears_by_the_player_and_stays_close() {
 }
 
 #[test]
-fn it_mostly_trails_behind_a_walking_player() {
+fn it_trails_a_walking_player_without_any_antics() {
     let mut wisp = Wisp::default();
-    let mut calm = 0;
-    let frames = 1500;
-    for i in 0..frames {
+    for i in 0..3000 {
         let anchor = Anchor {
             x: 10.0 + 0.02 * f64::from(i),
             ..ANCHOR
         };
         wisp.update(16.0, anchor);
-        if !wisp.darting() && !wisp.circling() {
-            assert!(wisp.position().0 < anchor.x + 0.3 || i < 60);
-            calm += 1;
+        assert!(!wisp.darting() && !wisp.circling() && !wisp.hopping());
+        if i > 60 {
+            assert!(wisp.position().0 < anchor.x + 0.3);
         }
     }
-    assert!(calm * 100 > frames * 70);
 }
 
 #[test]
-fn now_and_then_it_circles_or_darts_and_sheds_sparks() {
+fn a_standing_player_sees_laps_darts_and_hops_now_and_then() {
     let mut wisp = Wisp::default();
-    let (mut laps, mut darts) = (0, 0);
-    let (mut was_lap, mut was_dart) = (false, false);
-    for _ in 0..6000 {
+    let (mut laps, mut darts, mut hops) = (0, 0, 0);
+    let (mut was_lap, mut was_dart, mut was_hop) = (false, false, false);
+    for _ in 0..12000 {
         wisp.update(16.0, ANCHOR);
         laps += i32::from(wisp.circling() && !was_lap);
         darts += i32::from(wisp.darting() && !was_dart);
+        hops += i32::from(wisp.hopping() && !was_hop);
         was_lap = wisp.circling();
         was_dart = wisp.darting();
+        was_hop = wisp.hopping();
     }
-    assert!(laps >= 2 && darts >= 1);
+    assert!(laps >= 2 && darts >= 2 && hops >= 2);
     assert!(wisp.live() <= MAX_SPARKS);
+}
+
+#[test]
+fn a_dart_goes_only_a_little_way() {
+    let mut wisp = Wisp::default();
+    for _ in 0..200 {
+        wisp.update(16.0, ANCHOR);
+    }
+    let mut far = 0.0f64;
+    for _ in 0..12000 {
+        wisp.update(16.0, ANCHOR);
+        if wisp.darting() {
+            let (x, y, _) = wisp.position();
+            far = far.max((x - ANCHOR.x).hypot(y - ANCHOR.y));
+        }
+    }
+    assert!(far > 0.0 && far < 1.0);
+}
+
+#[test]
+fn setting_off_cuts_an_antic_short() {
+    let mut wisp = Wisp::default();
+    let mut frame = 0;
+    while !(wisp.circling() || wisp.darting() || wisp.hopping()) && frame < 12000 {
+        wisp.update(16.0, ANCHOR);
+        frame += 1;
+    }
+    assert!(frame < 12000);
+    for i in 0..120 {
+        let anchor = Anchor {
+            x: ANCHOR.x + 0.03 * f64::from(i),
+            ..ANCHOR
+        };
+        wisp.update(16.0, anchor);
+    }
+    assert!(!wisp.circling() && !wisp.darting() && !wisp.hopping());
 }
 
 #[test]

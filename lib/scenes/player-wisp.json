@@ -66,44 +66,70 @@
       }
     },
     {
-      "shot": "wisp-night-1.png"
+      "shot": "wisp-idle-1.png"
     },
     {
       "wait": {
-        "frames": 90
+        "frames": 70
       }
     },
     {
-      "shot": "wisp-night-2.png"
+      "shot": "wisp-idle-2.png"
     },
     {
       "wait": {
-        "frames": 90
+        "frames": 70
       }
     },
     {
-      "shot": "wisp-night-3.png"
+      "shot": "wisp-idle-3.png"
     },
     {
       "wait": {
-        "frames": 90
+        "frames": 70
       }
     },
     {
-      "shot": "wisp-night-4.png"
-    },
-    {
-      "phase": "sunset"
+      "shot": "wisp-idle-4.png"
     },
     {
       "wait": {
-        "frames": 150
+        "frames": 70
       }
     },
     {
-      "shot": "wisp-sunset.png"
+      "shot": "wisp-idle-5.png"
+    },
+    {
+      "wait": {
+        "frames": 70
+      }
+    },
+    {
+      "shot": "wisp-idle-6.png"
+    },
+    {
+      "wait": {
+        "frames": 70
+      }
+    },
+    {
+      "shot": "wisp-idle-7.png"
+    },
+    {
+      "wait": {
+        "frames": 70
+      }
+    },
+    {
+      "shot": "wisp-idle-8.png"
+    },
+    {
+      "wait": {
+        "frames": 70
+      }
     }
   ],
   "out": "shots",
-  "maxFrames": 2000
+  "maxFrames": 3000
 }
