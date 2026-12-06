@@ -12,9 +12,9 @@
 #                        solid's curve (the canopy's glass bubble, the rounded nose and hull)
 #   sheared bricks       slanted ones (the swept wings, the fin leaning back)
 #   tyre(…)              tread blocks revolved round the engine's axis, the glow sunk in its back
-# The crater round it (slabs, earth, loose bricks) still comes from vox_buildings.py: that .vox is
-# rendered in the same scene, and the asset's block.vox (a brick version of the ship) is what the
-# shadow volume and parts.json are built from.
+# The crater round it (slabs, earth, loose bricks) comes from vox_buildings.crash_site_ground and
+# is rendered in the same scene through mesh_lib.py; the brick version of the ship in vox_buildings.py
+# is what the shadow volume and parts.json are built from.
 #
 # Lengths are in voxels in the model's axes (vox_buildings.py): the anchor tile's foot at the
 # origin, x down-right and y down-left on screen. Blender's y is the model's −y (vox_render.py).
@@ -28,7 +28,8 @@ from mathutils import Matrix, Vector
 
 import vox_render as vr
 from vox_buildings import crash_site_ground
-from vox_prefabs import CREAM, FIRE, GLASS, GLOW, PALETTE, RED, SHIP_DARK, SHIP_U, tile_volume, write
+import mesh_lib
+from vox_prefabs import CREAM, FIRE, GLASS, GLOW, RED, SHIP_DARK, SHIP_U
 
 U = SHIP_U
 GAP = 0.5               # the seam between two bricks
@@ -190,7 +191,7 @@ def tyre(ship, centre):
     """An engine: a fat tyre of tread blocks round the ship's axis (x), a dark hub and the glow sunk
     in its back (−x)."""
     cx, cy, cz = centre
-    blocks, r0, r1, half, round_ = 10, 9.0, 16.0, 11.0, 3.0
+    blocks, r0, r1, half = 10, 9.0, 16.0, 11.0
     for k in range(blocks):
         a0, a1 = 2 * math.pi * (k + 0.06) / blocks, 2 * math.pi * (k + 0.94) / blocks
         # a rounded-square profile (radius, axial) revolved from a0 to a1
@@ -309,13 +310,8 @@ def material(colour):
 
 
 def ground_model():
-    """The crater round the ship, from vox_buildings.py, as vox_render.py would build it."""
-    path = "/tmp/crash_site_ground.vox"
-    write(path, crash_site_ground(), bounds=tile_volume((2, 2, 2)))
-    size, voxels, palette, glow = vr.read_vox(path)
-    nx, ny, nz = vr.tiles_of(size)
-    model, _, _ = vr.build_mesh(size, voxels, palette, glow, ny, True)
-    return model
+    """The crater round the ship (vox_buildings.crash_site_ground), as clay meshes."""
+    return mesh_lib.blender_object(mesh_lib.mesh_of(crash_site_ground()), name="ground")
 
 
 def main():

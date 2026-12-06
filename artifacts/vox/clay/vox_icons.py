@@ -2,8 +2,8 @@
 # vox_icons.py — renders the bare icons of the items and the tools with Blender, in the clay
 # finish of the entities themselves.
 #
-#   python3 vox_icons.py                 → lib/assets/item/<id>/block.vox for every item and tool
-#   python3 vox_icons.py --render        → …and each one rendered onto lib/assets/item/<id>/bare.png
+#   python3 vox_icons.py                 → lib/assets/item/<id>/data.json for every item and tool
+#   python3 vox_icons.py --render        → …and each one rendered as clay meshes onto lib/assets/item/<id>/bare.png
 #   python3 vox_icons.py --render wood   only those
 #
 # An item's icon is the voxel piece the game drops for it (the first `collect` piece of its
@@ -18,7 +18,7 @@ import sys
 import asset_tree
 from vox_models import render
 from vox_parts_pack import CONTENT, DATA, pieces, piece_sprite
-from vox_prefabs import SCALE, tile_volume, write
+from vox_prefabs import SCALE
 from vox_tools import icons as tool_icons
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -109,15 +109,14 @@ def main(args):
     for name in names:
         asset = "item/" + name
         os.makedirs(asset_tree.folder(asset), exist_ok=True)
-        path = asset_tree.model(asset)
-        write(path, built[name](), bounds=tile_volume((1, 1, 1)))
+        boxes = built[name]()
         # Where the icon comes from: the voxel piece an item stands for, or the tool's own model.
         item = listed.get(name)
         extra = ({"piece": item_piece(item, shapes)[0]} if item and name not in tool_icons_names()
                  else {"tool": True})
         asset_tree.write_data(asset, False, name=(item or {}).get("name"), **extra)
         if rendering:
-            render(path, os.path.join(asset_tree.folder(asset), "bare.png"))
+            render(os.path.join(asset_tree.folder(asset), "bare.png"), boxes, (1, 1, 1))
 
 
 if __name__ == "__main__":

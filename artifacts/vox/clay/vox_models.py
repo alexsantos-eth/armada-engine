@@ -16,10 +16,12 @@ import json
 import os
 import shutil
 import subprocess
+import tempfile
 import sys
 
 import asset_tree
-from vox_prefabs import BIRCH, CHAR, DEADWOOD, WOOD, MODULE, box, moved, parts_of, piece, spun, tile_volume, turned, write
+import vox_lib
+from vox_prefabs import BIRCH, CHAR, DEADWOOD, SCALE, WOOD, MODULE, box, moved, parts_of, piece, spun, tile_volume, turned
 
 M = MODULE
 RING = [(-1, -1), (0, -1), (1, -1), (-1, 0), (0, 0), (1, 0), (-1, 1), (0, 1)]   # 3x3 without the front cell
@@ -1114,18 +1116,38 @@ MODELS = {
 }
 
 
-# assets whose sprite is not rendered from their .vox but by a script of their own (the .vox still
-# gives the shadow volume and parts.json)
+# assets whose sprite is rendered by a script of their own instead of from their shapes
 MESH_RENDERERS = {"block_crashed_ship": "mesh_ship.py"}
 
 
-def render(model, sprite):
+def shapes_json(boxes, tiles):
+    """The shapes of a model as mesh_render.py reads them, in a temporary file."""
+    keep = ("c", "h", "r", "color", "kind", "rot", "shear")
+    handle, path = tempfile.mkstemp(suffix=".json")
+    with os.fdopen(handle, "w") as out:
+        json.dump(dict(tiles=list(tiles), boxes=[{k: b[k] for k in keep if b.get(k) is not None} for b in boxes]), out)
+    return path
+
+
+def render(sprite, boxes, tiles, samples=None, below=False):
+    """Renders a model's shapes as clay meshes onto `sprite` (and its normal map beside it); with
+    `below`, what the water shows of it (mesh_render.py --below)."""
+    here = os.path.dirname(os.path.abspath(__file__))
     own = MESH_RENDERERS.get(os.path.basename(os.path.dirname(sprite)))
-    script = os.path.join(os.path.dirname(os.path.abspath(__file__)), own or "vox_render.py")
-    paths = [sprite] if own else [model, sprite]
+    source = None if own else shapes_json(boxes, tiles)
+    script = os.path.join(here, own or "mesh_render.py")
+    paths = [sprite] if own else [source, sprite]
+    if samples:
+        paths += ["--samples", str(samples)]
+    if below:
+        paths += ["--below"]
     blender = shutil.which("blender")
     command = [blender, "-b", "-P", script, "--", *paths] if blender else [sys.executable, script, *paths]
-    subprocess.run(command, check=True, stdout=subprocess.DEVNULL)
+    try:
+        subprocess.run(command, check=True, stdout=subprocess.DEVNULL)
+    finally:
+        if source:
+            os.remove(source)
     print("  rendered", os.path.relpath(sprite))
 
 
@@ -1141,24 +1163,36 @@ def write_parts(path, name, tiles, asset, boxes):
         out.write("\n")
 
 
+def check_fits(name, boxes, tiles):
+    """Every shape of a model inside the volume of its footprint (what lies under the ground is cut)."""
+    (x0, y0, _), size = tile_volume(tiles)
+    for b in boxes:
+        ext = vox_lib._extent(b)
+        for a, lo in ((0, x0), (1, y0), (2, None)):
+            low, high = (b["c"][a] - ext[a]) / SCALE, (b["c"][a] + ext[a]) / SCALE
+            assert (lo is None or low >= lo - 0.5) and high <= (lo or 0) + size[a] + 0.5, \
+                f"{name}: a shape reaches {low:.1f}..{high:.1f} along {'xyz'[a]}, outside its footprint's volume"
+
+
 def run(models, args):
     """Write (and with --render, render) the named models of `models`, or all of them. Each goes
-    into the folder of the asset it is rendered onto (asset_tree.py): `block.vox`, `parts.json`
-    and, with --render, `sprite.png` and `normal.png`; `data.json` says its name and footprint."""
+    into the folder of the asset it is rendered onto (asset_tree.py): `parts.json`, `data.json` (its
+    name and footprint) and, with --render, `sprite.png` and `normal.png`, rendered from the shapes
+    as clay meshes (mesh_render.py)."""
     rendering = "--render" in args
-    parts_only = "--parts" in args          # only the parts.json files: the .vox files stay as they are
+    parts_only = "--parts" in args          # only the parts.json files
     names = [a for a in args if not a.startswith("--")] or list(models)
     for name in names:
         build, tiles, asset = models[name]
-        path = asset_tree.model(asset)
-        os.makedirs(os.path.dirname(path), exist_ok=True)
+        os.makedirs(asset_tree.folder(asset), exist_ok=True)
         boxes = build()
+        check_fits(name, boxes, tiles)
         if not parts_only:
-            write(path, boxes, bounds=tile_volume(tiles))
             asset_tree.write_data(asset, tiles)
         write_parts(asset_tree.parts(asset), name, tiles, asset, boxes)
         if rendering and not parts_only:
-            render(path, asset_tree.sprite(asset))
+            render(asset_tree.sprite(asset), boxes, tiles)
+        print(f"{name:28} {len(boxes):4} shapes")
 
 
 if __name__ == "__main__":

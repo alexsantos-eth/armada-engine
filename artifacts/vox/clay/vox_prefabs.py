@@ -2,9 +2,12 @@
 # vox_prefabs.py — the voxel prefab kits: small MagicaVoxel pieces (a leaf block, a trunk
 # segment, a fruit…) to assemble the game's entities by hand, instead of one model per asset.
 #
-#   python3 vox_prefabs.py [out_dir]      → one .vox per piece and colour (default: lib/assets/prefabs)
+#   python3 vox_prefabs.py [out_dir]      → one .glb per piece and colour (default: lib/assets/prefabs)
 #
-# vox_models.py assembles the game's entities from these pieces.
+# vox_models.py assembles the game's entities from these pieces. A piece is a list of shapes
+# (rounded boxes, ellipsoids, cylinders, turned or slanted) that mesh_lib.py makes into clay
+# meshes in Blender: no voxels in between. The .glb files are those meshes, for looking at the kit
+# or building with it in Blender.
 #
 # Conventions (see lib/docs or the catalogue): 1 voxel = 4 skill units, so a tile is 128 voxels
 # and a block is 85 high. Pieces snap to a 28-voxel module (three modules = one block of
@@ -108,7 +111,7 @@ def leaf(sx, sy, sz, r):
 
 def trunk(color):
     marks = [box(4, 6.5, 8, 5, 2, 2, BIRCH_MARK, 1), box(6.5, -3, 18, 2, 5, 2, BIRCH_MARK, 1)]
-    return [box(0, 0, 0, 14, 14, 28, color, 3)] + (marks if color == BIRCH else [])
+    return [rod(0, 0, 0, 14, 28, color, 3)] + (marks if color == BIRCH else [])
 
 
 def wildflower(petal):
@@ -173,7 +176,7 @@ def arrow_board(sign):
 
 def palm_trunk(color):
     """One ringed segment of a palm trunk: stacked every 14 the rings read as the bark scars."""
-    return [box(0, 0, 0, 11, 11, 13, color, 4), box(0, 0, 11, 13, 13, 3, PALM_RING, 1.4)]
+    return [rod(0, 0, 0, 11, 13, color, 4), rod(0, 0, 11, 13, 3, PALM_RING, 1.4)]
 
 
 def frond(color):
@@ -274,7 +277,7 @@ def gull(color):
 # ------------------------------------------------------------------ the open field (kit 1-3)
 def toadstool(color):
     """A big toadstool: a pale stem under a wide cap, three white dots on the cap."""
-    return ([box(0, 0, 0, 9, 9, 19, STEM, 3.6), box(0, 0, 15, 27, 25, 12, color, 5.4)]
+    return ([rod(0, 0, 0, 9, 19, STEM, 3.6), ball(0, 0, 15, 27, 25, 12, color)]
             + [box(dx, dy, 25, 4, 4, 3, DOT, 1.4) for dx, dy in ((6, -4), (-4, 6), (-6, -6), (7, 7))])
 
 
@@ -307,9 +310,9 @@ def puddle(color):
 
 def log_long(color):
     """A long fallen trunk along x with pale cut ends and moss on its back: 150 x 20 x 19."""
-    return [box(0, 0, 0, 150, 20, 19, color, 7), box(75, 0, 3, 2, 14, 13, CUT, 1.4),
-            box(-75, 0, 3, 2, 14, 13, CUT, 1.4), box(-30, -2, 17, 36, 12, 3, MOSS, 1.4),
-            box(32, -1, 17, 20, 10, 3, MOSS, 1.4)]
+    return [rod(0, 0, 0, 20, 150, color, 7, "x"), rod(75.5, 0, 3, 14, 2, CUT, 1.4, "x"),
+            rod(-75.5, 0, 3, 14, 2, CUT, 1.4, "x"), box(-30, -2, 17, 36, 10, 3, MOSS, 1.4),
+            box(32, -1, 17, 20, 8, 3, MOSS, 1.4)]
 
 
 def disc(d, t, color, plane, z0=0, rows=6):
@@ -372,7 +375,7 @@ def totem(color):
 
 
 def bucket(color):
-    return [box(0, 0, 0, 9, 9, 10, color, 2.4), box(0, 0, 6, 10, 10, 2, IRON, 1)]
+    return [rod(0, 0, 0, 9, 10, color, 2.4), rod(0, 0, 6, 10, 2, IRON, 1)]
 
 
 def sack(color):
@@ -553,6 +556,28 @@ def shape(kind, x, y, z, sx, sy, sz, color, r=0.0):
                 color=color, zs=0, pocket=None)
 
 
+IDENTITY = ((1, 0, 0), (0, 1, 0), (0, 0, 1))
+UPRIGHT = ((0, 0, -1), (0, 1, 0), (1, 0, 0))      # a cylinder's own x stood up along z
+ACROSS = ((0, -1, 0), (1, 0, 0), (0, 0, 1))       # …or laid along y
+
+
+def rod(x, y, z0, d, length, color, r=1.0, axis="z"):
+    """A round rod in voxels: standing (`axis` "z", foot at z0) or lying along x or y (its underside
+    at z0), `d` across and `length` long, its rims rounded by r. Trunks, logs, barrels."""
+    s = SCALE
+    if axis == "z":
+        c, rot = (x, y, z0 + length / 2), UPRIGHT
+    else:
+        c, rot = (x, y, z0 + d / 2), (IDENTITY if axis == "x" else ACROSS)
+    return dict(kind="cyl", c=tuple(v * s for v in c), h=(length / 2 * s, d / 2 * s, d / 2 * s), r=r * s,
+                rot=rot, color=color, zs=0, pocket=None)
+
+
+def ball(x, y, z0, sx, sy, sz, color):
+    """An ellipsoid in voxels, sx x sy x sz, its underside at z0: fruit, nuts, pebbles, caps."""
+    return shape("ell", x, y, z0 + sz / 2, sx, sy, sz, color)
+
+
 def rot_x(a):
     c, s = math.cos(a), math.sin(a)
     return ((1, 0, 0), (0, c, -s), (0, s, c))
@@ -691,22 +716,22 @@ PIECES = {
     "leaf_beam": (leaf(54, 26, 16, 6), LEAVES),                 # a long bough of leaves along x
     "leaf_drop": (leaf(12, 12, 22, 5), LEAVES),                 # a hanging strand (willow)
     "trunk": (trunk, BARKS),
-    "trunk_thick": (lambda c: [box(0, 0, 0, 20, 20, 28, c, 4.5)], BARKS),   # an old, stout trunk
+    "trunk_thick": (lambda c: [rod(0, 0, 0, 20, 28, c, 4.5)], BARKS),   # an old, stout trunk
     "trunk_root": (lambda c: [box(0, 0, 0, 28, 28, 10, c, 6)], BARKS),      # the flare at a trunk's foot
     "branch_long": (lambda c: [box(0, 0, 0, 40, 9, 9, c, 3)], BARKS),
-    "trunk_thin": (lambda c: [box(0, 0, 0, 9, 9, 28, c, 2)], BARKS),
-    "branch": (lambda c: [box(0, 0, 0, 26, 8, 8, c, 2.5)], BARKS),
-    "stump": (lambda c: [box(0, 0, 0, 16, 16, 14, c, 3), box(0, 0, 12, 11, 11, 2, CUT, 1)], {"": WOOD}),
-    "log": (lambda c: [box(0, 0, 0, 30, 12, 12, c, 4), box(14, 0, 2, 2, 8, 8, CUT, 1),
-                       box(-14, 0, 2, 2, 8, 8, CUT, 1), box(-3, 0, 10, 14, 10, 3, MOSS, 1.4)], {"": BARK}),
-    "firewood": (lambda c: [box(0, 0, 0, 30, 12, 12, c, 4), box(14, 0, 2, 2, 8, 8, CUT, 1),
-                            box(-14, 0, 2, 2, 8, 8, CUT, 1)], {"": WOOD}),
-    "fruit": (lambda c: [box(0, 0, 0, 7, 7, 7, c, 3)], {"": RED}),
+    "trunk_thin": (lambda c: [rod(0, 0, 0, 9, 28, c, 2)], BARKS),
+    "branch": (lambda c: [rod(0, 0, 0, 8, 26, c, 2.5, "x")], BARKS),
+    "stump": (lambda c: [rod(0, 0, 0, 16, 14, c, 3), rod(0, 0, 12.5, 11, 2, CUT, 1)], {"": WOOD}),
+    "log": (lambda c: [rod(0, 0, 0, 12, 30, c, 4, "x"), rod(14.5, 0, 2, 8, 2, CUT, 1, "x"),
+                       rod(-14.5, 0, 2, 8, 2, CUT, 1, "x"), box(-3, 0, 9.5, 14, 8, 3, MOSS, 1.4)], {"": BARK}),
+    "firewood": (lambda c: [rod(0, 0, 0, 12, 30, c, 4, "x"), rod(14.5, 0, 2, 8, 2, CUT, 1, "x"),
+                            rod(-14.5, 0, 2, 8, 2, CUT, 1, "x")], {"": WOOD}),
+    "fruit": (lambda c: [ball(0, 0, 0, 7, 7, 7, c)], {"": RED}),
     "flower_big": (lambda c: [box(0, 0, 0, 17, 17, 4, ROSETTE, 2), box(0, 0, 4, 10, 10, 7, c, 3.5)],
                    dict(white=WHITE, red=RED, yellow=YELLOW, pink=PINK)),
     "wildflower": (wildflower, dict(red=RED, white=WHITE)),
     "sunflower": (sunflower, {"": YELLOW}),                     # 13 x 13 x 32, a garden flower
-    "mushroom": (lambda c: [box(0, 0, 0, 4, 4, 8, STEM, 1.5), box(0, 0, 5, 10, 9, 5, c, 2.4),
+    "mushroom": (lambda c: [rod(0, 0, 0, 4, 8, STEM, 1.5), ball(0, 0, 5, 10, 9, 5, c),
                             box(-2, 1, 9, 2, 2, 2, DOT, 0.9)], {"": CAP}),
     "sprout": (lambda c: [box(0, 0, 0, 8, 8, 13, c, 3.5), box(7, 2, 0, 6, 6, 9, c, 3),
                           box(1, 7, 0, 6, 6, 7, c, 3)], {"": ROSETTE, "dry": THATCH, "straw": REED}),
@@ -743,13 +768,13 @@ PIECES = {
     "shield": (shield, dict(red=RED, white=WHITE)),
     "dragon": (dragon, dict(timber=TIMBER, plank=PLANK)),
     "banner": (lambda c: [box(0, 0, 0, 2, 12, 18, c, 0), box(1, 0, 7, 2, 4, 4, YELLOW, 0)], {"": RED}),
-    "barrel": (lambda c: [box(0, 0, 0, 12, 12, 15, c, 4), box(0, 0, 3, 13, 13, 2, IRON, 1),
-                          box(0, 0, 10, 13, 13, 2, IRON, 1)], {"": PLANK}),
+    "barrel": (lambda c: [rod(0, 0, 0, 12, 15, c, 4), rod(0, 0, 3, 13, 2, IRON, 1),
+                          rod(0, 0, 10, 13, 2, IRON, 1)], {"": PLANK}),
     "crate": (lambda c: [box(0, 0, 0, 13, 13, 12, c, 1.5), box(0, 0, 11, 9, 9, 2, CUT, 0.5)], {"": SHINGLE}),
     "loaf": (lambda c: [box(0, 0, 0, 10, 7, 5, c, 2.4)], {"": OCHRE}),
     "anvil": (lambda c: [box(0, 0, 0, 8, 8, 6, c, 1.5), box(1, 0, 6, 14, 7, 5, c, 1.5)], {"": IRON}),
     "fire": (lambda c: [box(0, 0, 0, 10, 10, 6, c, 3), box(0, 0, 5, 6, 6, 7, YELLOW, 2.6)], {"": FIRE}),
-    "cauldron": (lambda c: [box(0, 0, 0, 14, 14, 11, c, 4.5), box(0, 0, 10, 10, 10, 2, BREW, 1)], {"": IRON}),
+    "cauldron": (lambda c: [ball(0, 0, 0, 15, 15, 12, c), rod(0, 0, 10, 13, 2, c, 1), rod(0, 0, 10.5, 10, 2, BREW, 1)], {"": IRON}),
     # ---- the beach (kits 1 and 3) ---------------------------------------------------------
     "palm_trunk": (palm_trunk, {"": PALM_BARK}),                # stacked every 14
     "frond": (frond, dict(green=LEAF, dark=LEAF_DARK)),
@@ -758,7 +783,7 @@ PIECES = {
     "frond_up": (frond_up, dict(green=LEAF, dark=LEAF_DARK)),
     "frond_up_diag": (frond_up_diag, dict(green=LEAF, dark=LEAF_DARK)),
     "frond_diag": (frond_diag, dict(green=LEAF, dark=LEAF_DARK)),
-    "coconut": (lambda c: [box(0, 0, 0, 11, 11, 11, c, 4.8)], {"": COCONUT}),
+    "coconut": (lambda c: [ball(0, 0, 0, 11, 11, 11, c)], {"": COCONUT}),
     "coconut_half": (lambda c: [box(0, 0, 0, 12, 12, 6, c, 2.6), box(0, 0, 5, 8, 8, 2, WHITE, 1.2)], {"": COCONUT}),
     "driftwood": (lambda c: [box(0, 0, 0, 58, 14, 13, c, 5.5), box(29, 0, 2, 2, 10, 10, CUT, 1.4),
                              box(-10, 9, 5, 7, 14, 7, c, 2.8), box(12, -8, 6, 6, 10, 6, c, 2.5)], {"": DRIFT}),
@@ -840,16 +865,31 @@ def moved(boxes, x, y, z):
     return [dict(b, c=(b["c"][0] + x * SCALE, b["c"][1] + y * SCALE, b["c"][2] + z * SCALE)) for b in boxes]
 
 
+def _reoriented(b, m, c):
+    """A shape moved to `c` and, when it has its own axes (a turn, or a cylinder, which runs along
+    its own x), with those axes carried by `m`: its half sizes stay its own."""
+    if b.get("rot") or b.get("kind") == "cyl":
+        return dict(b, c=c, rot=matmul(m, b.get("rot") or IDENTITY))
+    return None
+
+
 def turned(boxes):
     """The same boxes turned a quarter: what ran along x now runs along y."""
-    return [dict(b, c=(b["c"][1], b["c"][0], b["c"][2]), h=(b["h"][1], b["h"][0], b["h"][2])) for b in boxes]
+    swap = ((0, 1, 0), (1, 0, 0), (0, 0, 1))
+    out = []
+    for b in boxes:
+        c = (b["c"][1], b["c"][0], b["c"][2])
+        out.append(_reoriented(b, swap, c) or dict(b, c=c, h=(b["h"][1], b["h"][0], b["h"][2])))
+    return out
 
 
 def spun(boxes, quarters):
     """The same boxes spun a quarter turn at a time around z: +x goes to +y, then −x, then −y.
     Unlike `turned`, which swaps the axes (a mirror), this keeps a piece's handedness."""
+    quarter = ((0, -1, 0), (1, 0, 0), (0, 0, 1))
     for _ in range(quarters % 4):
-        boxes = [dict(b, c=(-b["c"][1], b["c"][0], b["c"][2]), h=(b["h"][1], b["h"][0], b["h"][2])) for b in boxes]
+        boxes = [_reoriented(b, quarter, (-b["c"][1], b["c"][0], b["c"][2]))
+                 or dict(b, c=(-b["c"][1], b["c"][0], b["c"][2]), h=(b["h"][1], b["h"][0], b["h"][2])) for b in boxes]
     return boxes
 
 
@@ -908,12 +948,21 @@ def parts_of(boxes):
         name, variant, collect = _PLACED[key] if key > 0 else ("box", "", None)
         parts.append(dict(
             piece=name, variant=variant, collect=(name in _collectable()) if collect is None else collect, at=[_voxels(v) for v in at],
-            boxes=[dict(c=[_voxels(b["c"][a] - at[a]) for a in range(3)],
-                        h=[_voxels(b["h"][a]) for a in range(3)],
-                        r=_voxels(b["r"]),
-                        color=b["color"].lstrip("#"))
-                   for b in group]))
+            boxes=[_shape_entry(b, at) for b in group]))
     return parts
+
+
+def _shape_entry(b, at):
+    """One shape of a part as parts.json keeps it: centre from the part's origin, half sizes and edge
+    radius in voxels, colour, and its kind and turn when it has them."""
+    entry = dict(c=[_voxels(b["c"][a] - at[a]) for a in range(3)], h=[_voxels(b["h"][a]) for a in range(3)],
+                 r=_voxels(b["r"]), color=b["color"].lstrip("#"))
+    if b.get("kind"):
+        entry["kind"] = b["kind"]
+    for key in ("rot", "shear"):
+        if b.get(key):
+            entry[key] = [[round(v, 4) for v in row] for row in b[key]]
+    return entry
 
 
 def tile_volume(tiles):
@@ -932,11 +981,12 @@ def write(path, boxes, bounds=None):
 
 
 def main():
+    import mesh_lib
     out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "lib", "assets", "prefabs")
-    os.makedirs(out, exist_ok=True)
-    for name, (build, variants) in PIECES.items():
-        for variant, color in variants.items():
-            write(os.path.join(out, name + ("_" + variant if variant else "") + ".vox"), build(color))
+    meshes = {name + ("_" + variant if variant else ""): mesh_lib.mesh_of(build(color))
+              for name, (build, variants) in PIECES.items() for variant, color in variants.items()}
+    mesh_lib.export_pieces(meshes, out)
+    print(f"{len(meshes)} pieces → {os.path.relpath(out)}")
 
 
 
