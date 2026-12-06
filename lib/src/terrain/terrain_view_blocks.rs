@@ -1,12 +1,14 @@
 //! Terrain drawn with the atlas block sprites.
 
 use iso::assets::{
-    InkBox, SNOW_PATH_BLOCK_SOURCES, STAIRS_BLOCK_SOURCES, SpriteFrame, ink_layout,
-    path_sprite_source, terrain_sprite_source,
+    InkBox, SNOW_PATH_BLOCK_SOURCES, SNOW_WIDE_PATH_BLOCK_SOURCES, STAIRS_BLOCK_SOURCES,
+    SpriteFrame, WIDE_PATH_BLOCK_SOURCES, ink_layout, path_sprite_source, terrain_sprite_source,
 };
 use iso::grid::WorldCoord;
 use iso::projection::{GridPoint, ProjectionConfig, ScreenPoint, project_block};
-use iso::terrain::{TerrainColumn, TerrainMaterial, connection_mask, stairs_direction};
+use iso::terrain::{
+    TerrainColumn, TerrainMaterial, connection_mask, is_wide_road, stairs_direction,
+};
 
 use crate::assets::sprites::{ATLAS_TEXTURE, ShadeLattice, SpriteAtlas, SpriteDraw, ground_key};
 use crate::terrain::terrain_view::{MATERIAL_SLOTS, MATERIALS, slot};
@@ -31,6 +33,8 @@ pub struct TerrainFrames {
     frames: [Option<(SpriteFrame, InkBox)>; MATERIAL_SLOTS],
     path_frames: [Option<(SpriteFrame, InkBox)>; 16],
     snow_path_frames: [Option<(SpriteFrame, InkBox)>; 16],
+    wide_path_frames: [Option<(SpriteFrame, InkBox)>; 16],
+    snow_wide_path_frames: [Option<(SpriteFrame, InkBox)>; 16],
     stairs_frames: [Option<(SpriteFrame, InkBox)>; STAIRS_BLOCK_SOURCES.len()],
 }
 
@@ -66,6 +70,18 @@ impl TerrainFrames {
                 .asset(SNOW_PATH_BLOCK_SOURCES[mask])
                 .and_then(|asset| Some((asset.frame, asset.ink?)));
         }
+        let mut wide_path_frames = [None; 16];
+        for mask in 0..16usize {
+            wide_path_frames[mask] = atlas
+                .asset(WIDE_PATH_BLOCK_SOURCES[mask])
+                .and_then(|asset| Some((asset.frame, asset.ink?)));
+        }
+        let mut snow_wide_path_frames = [None; 16];
+        for mask in 0..16usize {
+            snow_wide_path_frames[mask] = atlas
+                .asset(SNOW_WIDE_PATH_BLOCK_SOURCES[mask])
+                .and_then(|asset| Some((asset.frame, asset.ink?)));
+        }
         let mut stairs_frames = [None; STAIRS_BLOCK_SOURCES.len()];
         for (index, (_, source)) in STAIRS_BLOCK_SOURCES.iter().enumerate() {
             stairs_frames[index] = atlas
@@ -77,6 +93,8 @@ impl TerrainFrames {
                 frames,
                 path_frames,
                 snow_path_frames,
+                wide_path_frames,
+                snow_wide_path_frames,
                 stairs_frames,
             },
             missing,
@@ -96,6 +114,16 @@ impl TerrainFrames {
     /// The path block of `mask` laid in snow, or the plain one where the atlas has none.
     pub fn snow_path(&self, mask: u8) -> Option<(SpriteFrame, InkBox)> {
         self.snow_path_frames[usize::from(mask & 0b1111)].or_else(|| self.path(mask))
+    }
+
+    /// The block of a two-column road for `mask`, or the plain path where the atlas has none.
+    pub fn wide_path(&self, mask: u8) -> Option<(SpriteFrame, InkBox)> {
+        self.wide_path_frames[usize::from(mask & 0b1111)].or_else(|| self.path(mask))
+    }
+
+    /// The two-column road of `mask` laid in snow, or the plain snow path where the atlas has none.
+    pub fn snow_wide_path(&self, mask: u8) -> Option<(SpriteFrame, InkBox)> {
+        self.snow_wide_path_frames[usize::from(mask & 0b1111)].or_else(|| self.snow_path(mask))
     }
 
     /// The stairs block artwork whose flight climbs toward `direction`.
@@ -225,8 +253,13 @@ pub fn collect_terrain_sprites<H, W, S, T>(
             } else if on_top && block.material == TerrainMaterial::Path {
                 let mask = connection_mask(column.coord, &surface_at);
                 let snowy = look.is_snowy(column.coord.x, column.coord.y);
-                if snowy {
+                let wide = is_wide_road(column.coord, &surface_at);
+                if snowy && wide {
+                    frames.snow_wide_path(mask)
+                } else if snowy {
                     frames.snow_path(mask)
+                } else if wide {
+                    frames.wide_path(mask)
                 } else {
                     frames.path(mask)
                 }

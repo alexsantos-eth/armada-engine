@@ -23,6 +23,20 @@ pub fn connection_mask(
     mask
 }
 
+/// Whether `coord` is part of a road two columns wide: it sits in a square of four road columns.
+pub fn is_wide_road(coord: WorldCoord, at: impl Fn(WorldCoord) -> Option<TerrainMaterial>) -> bool {
+    let road = |dx: i32, dy: i32| {
+        at(WorldCoord {
+            x: coord.x + dx,
+            y: coord.y + dy,
+        })
+        .is_some_and(is_road)
+    };
+    [(1, 1), (1, -1), (-1, 1), (-1, -1)]
+        .into_iter()
+        .any(|(dx, dy)| road(dx, 0) && road(0, dy) && road(dx, dy))
+}
+
 #[cfg(test)]
 #[path = "connection_mask.test.rs"]
 mod tests;

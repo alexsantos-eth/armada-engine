@@ -561,6 +561,43 @@ class Path:
         return out
 
 
+# A wide path cell always has a neighbour on two sides at right angles (it sits in a 2x2 square).
+WIDE_MASKS = (3, 6, 7, 9, 11, 12, 13, 14, 15)
+
+
+class WidePath(Path):
+    """A path two blocks wide: the bed fills the cell right up to every edge it joins, so two of
+    these side by side, or one after the other, leave no strip of lawn between them, and only the
+    edges that join nothing keep a rim of grass."""
+    folder = "widepath"
+    RIM, ROUND = (HALF * 2 - STRIP) // 2, 16            # the grass rim of a closed edge, the corner's round
+
+    def bed(self, x, y):
+        joined = [d for bit, d in DIRECTIONS.items() if self.mask & bit]
+        closed = [d for bit, d in DIRECTIONS.items() if not self.mask & bit]
+        reach = HALF - self.RIM
+        edge = max(abs(x), abs(y))
+        if edge >= HALF:                                  # runs on into a joined neighbour
+            if min(abs(x), abs(y)) >= HALF:
+                return False
+            if not any(x * dx + y * dy >= HALF for dx, dy in joined):
+                return False
+            return all(x * cx + y * cy <= reach for cx, cy in closed)
+        fade = min(1.0, max(0.0, (HALF - edge) / FADE))
+        limit = reach + 0.8 * FRAY * fade * noise(x, y, self.mask)
+        dots = [x * cx + y * cy for cx, cy in closed]
+        if any(dot > limit for dot in dots):
+            return False
+        for n, (ax, ay) in enumerate(closed):             # round the corner between two closed edges
+            for bx, by in closed[n + 1:]:
+                if ax * bx + ay * by == 0:
+                    a, b = x * ax + y * ay, x * bx + y * by
+                    if a > limit - self.ROUND and b > limit - self.ROUND:
+                        if math.hypot(a - (limit - self.ROUND), b - (limit - self.ROUND)) > self.ROUND:
+                            return False
+        return True
+
+
 class SnowPath(Path):
     """The same bed of trodden earth sunk into snow: the path of the tundra."""
     folder = "snowpath"
@@ -569,6 +606,13 @@ class SnowPath(Path):
     @staticmethod
     def bare():
         return slab(0, False, [(0, SOIL_TOP, SNOW_SOIL), (SOIL_TOP, BED, SNOW)])
+
+
+class SnowWidePath(WidePath):
+    """The two-column road laid in snow: the wide bed with the tundra's snow and soil."""
+    folder = "snowwidepath"
+    mass = staticmethod(Snow.mass)
+    bare = staticmethod(SnowPath.bare)
 
 
 def noise(x, y, seed):
@@ -645,7 +689,19 @@ def jobs():
         stones = vox_lib.voxelise(path.stones(200 + mask), SCALE, bake=False)
         yield path, f"block_{mask}.png", f"terrain_snow_path_{mask}", features, \
             (lambda cells, path=path, stones=stones: path.carve(cells, stones))
+    for mask in WIDE_MASKS:
+        path = SnowWidePath(mask)
+        features = path.clear_of_bed(snow_edges + Snow.inside(SNOW_SEEDS[0] + mask))
+        stones = vox_lib.voxelise(path.stones(400 + mask), SCALE, bake=False)
+        yield path, f"block_{mask}.png", f"terrain_snow_path_wide_{mask}", features, \
+            (lambda cells, path=path, stones=stones: path.carve(cells, stones))
     grass_edges = wrapped(Grass.edges())
+    for mask in WIDE_MASKS:
+        path = WidePath(mask)
+        features = path.clear_of_bed(grass_edges + Grass.inside(GRASS_SEEDS[0] + mask))
+        stones = vox_lib.voxelise(path.stones(300 + mask), SCALE, bake=False)
+        yield path, f"block_{mask}.png", f"terrain_widepath_{mask}", features, \
+            (lambda cells, path=path, stones=stones: path.carve(cells, stones))
     for mask in range(16):
         path = Path(mask)
         features = path.clear_of_bed(grass_edges + Grass.inside(GRASS_SEEDS[0] + mask))

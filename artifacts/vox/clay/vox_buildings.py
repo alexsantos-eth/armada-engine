@@ -514,6 +514,21 @@ def flag_post():
             + put("stone_small", -12, 14, 0, "grey") + put("pebble_l", 20, 18, 0))
 
 
+def signpost(toward):
+    """signpost_<px|mx|py|my>: a timber post with a plank board near its head and an arrow cut in
+    it pointing along the road (+x, -x, +y or -y): grass and a stone at its foot. The board is on
+    the +x face for an arrow along y, and on the +y face for one along x."""
+    out = stack("trunk_thin", -6, -6, 0, 3, "timber", M)
+    forward = toward in ("py", "px")
+    name = "arrow_board" if forward else "arrow_board_back"
+    if toward in ("py", "my"):
+        out += put(name, -1, -6, 58)
+    else:
+        out += put(name, -6, -1, 58, turn=True)
+    out += put("stone_small", 14, 12, 0, "grey") + put("grass_tuft", -26, 14, 0, "green")
+    return out + put("pebble_m", 20, -22, 0)
+
+
 def fish_rack():
     """fish_rack: a drying rack of stockfish: two posts, a long bar along y and the fish hanging,
     with a barrel at its foot."""
@@ -900,6 +915,10 @@ MODELS = {
     "anchor": (anchor_rest, (1, 1, 1), "beach/block_anchor.png"),
     "flag_post": (flag_post, (1, 1, 2), "beach/block_flag_post.png"),
     "fish_rack": (fish_rack, (1, 1, 1), "beach/block_fish_rack.png"),
+    "signpost_px": (lambda: signpost("px"), (1, 1, 1), "field/block_signpost_px.png"),
+    "signpost_mx": (lambda: signpost("mx"), (1, 1, 1), "field/block_signpost_mx.png"),
+    "signpost_py": (lambda: signpost("py"), (1, 1, 1), "field/block_signpost_py.png"),
+    "signpost_my": (lambda: signpost("my"), (1, 1, 1), "field/block_signpost_my.png"),
     "gull_post": (gull_post, (1, 1, 1), "beach/block_gull_post.png"),
     "campfire": (campfire, (1, 1, 1), "building/block_campfire.png"),
     "burial_mound_2x1": (lambda: burial_mound("x"), (2, 1, 2), "field/block_burial_mound_2x1.png"),

@@ -7,6 +7,7 @@ pub mod eviction;
 pub mod greenery;
 pub mod lots;
 pub mod placement;
+pub mod signposts;
 pub mod validation;
 pub mod wfc;
 
@@ -16,5 +17,6 @@ pub use eviction::*;
 pub use greenery::*;
 pub use lots::*;
 pub use placement::*;
+pub use signposts::*;
 pub use validation::*;
 pub use wfc::*;

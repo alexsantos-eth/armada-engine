@@ -117,6 +117,48 @@ pub fn pave(columns: &mut [TerrainColumn], streets: &[bool]) -> usize {
     paved
 }
 
+/// Keeps of the main road's extra columns only those on level ground: the cell, the street cell it
+/// widens and their neighbours along the road all stand at one height. Where the road climbs a
+/// second column would raise a second flight of stairs parallel to the first, so it stays one wide.
+pub fn level_widenings(
+    columns: &[TerrainColumn],
+    streets: &[bool],
+    widenings: &[bool],
+) -> Vec<bool> {
+    let heights: HashMap<_, _> = columns
+        .iter()
+        .map(|column| (column.coord, column.elevation))
+        .collect();
+    let roads: HashSet<_> = columns
+        .iter()
+        .zip(streets.iter().zip(widenings))
+        .filter(|(_, (street, widening))| **street || **widening)
+        .map(|(column, _)| column.coord)
+        .collect();
+    columns
+        .iter()
+        .zip(widenings)
+        .map(|(column, &widening)| {
+            if !widening {
+                return false;
+            }
+            let at = column.coord;
+            [(0, 1), (1, 0), (-1, 0), (1, 1), (-1, 1)]
+                .into_iter()
+                .all(|(dx, dy)| {
+                    let beside = WorldCoord {
+                        x: at.x.saturating_add(dx),
+                        y: at.y.saturating_add(dy),
+                    };
+                    !roads.contains(&beside)
+                        || heights
+                            .get(&beside)
+                            .is_none_or(|&height| height == column.elevation)
+                })
+        })
+        .collect()
+}
+
 /// Turns the road blocks that stand one level over the road beside them into flights of stairs,
 /// returning how many it laid.
 pub fn place_stairs(columns: &mut [TerrainColumn]) -> usize {

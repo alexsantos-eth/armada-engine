@@ -37,6 +37,16 @@ pub struct Lot {
     pub block: WorldCoord,
 }
 
+/// A waymark beside one of the roads running out of a settlement: the column it stands on and the
+/// step along the road that leads in to the village, the way its arrow points.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Signpost {
+    /// The column the post stands on, just off the road.
+    pub coord: WorldCoord,
+    /// The unit step towards the settlement: one of `(±1, 0)` or `(0, ±1)`.
+    pub toward: WorldCoord,
+}
+
 /// The outline of one block of the grid.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum BlockShape {
@@ -119,6 +129,35 @@ impl Settlement {
             max_x: self.origin.x + self.cols * pitch - 1,
             max_y: self.origin.y + self.rows * pitch - 1,
         }
+    }
+
+    /// One signpost at the outer end of each road running out of the settlement, on the verge of
+    /// the road and pointing in along it.
+    pub fn signposts(&self) -> Vec<Signpost> {
+        let pitch = self.layout.pitch();
+        let reach = self.layout.exit;
+        let bounds = self.bounds();
+        let lane = |origin: i32, line: i32| origin + line * pitch;
+        let [low_x, high_x, low_y, high_y] = self.exits;
+        let step = |x: i32, y: i32| WorldCoord { x, y };
+        vec![
+            Signpost {
+                coord: step(bounds.min_x - reach + 1, lane(self.origin.y, low_x)),
+                toward: step(1, 0),
+            },
+            Signpost {
+                coord: step(bounds.max_x + reach - 1, lane(self.origin.y, high_x)),
+                toward: step(-1, 0),
+            },
+            Signpost {
+                coord: step(lane(self.origin.x, low_y), bounds.min_y - reach + 1),
+                toward: step(0, 1),
+            },
+            Signpost {
+                coord: step(lane(self.origin.x, high_y), bounds.max_y + reach - 1),
+                toward: step(0, -1),
+            },
+        ]
     }
 
     /// The columns of block `(i, j)`, streets excluded.
@@ -230,6 +269,39 @@ impl Settlement {
             || (line_y(cj + 1) && px > 2 * ci + 2)
             || (line_x(ci) && py < 2 * cj)
             || (line_x(ci + 1) && py > 2 * cj + 2)
+    }
+
+    /// Whether `(x, y)` is on the settlement's main road: the straight arm that runs west out of
+    /// the roundabout and the one that runs east, with the roads they continue into the wild.
+    fn on_main_road(&self, x: i32, y: i32) -> bool {
+        if self.base_zone_at(x, y) != Some(self.street) {
+            return false;
+        }
+        let (ci, cj) = (self.cols / 2, self.rows / 2);
+        let bounds = self.bounds();
+        let rank_x = match self.axis(x, self.origin.x) {
+            Axis::Street(i) => 2 * i,
+            Axis::Block(i, _) => 2 * i + 1,
+        };
+        let on_line = |line: i32| self.axis(y, self.origin.y) == Axis::Street(line);
+        (on_line(cj) && (x < bounds.min_x || rank_x < 2 * ci))
+            || (on_line(cj + 1) && (x > bounds.max_x || rank_x > 2 * ci + 2))
+    }
+
+    /// Whether `(x, y)` is the column the main road takes from its verge: the one on its low `y`
+    /// side, which no lot stands on, so the road runs two columns wide.
+    pub fn is_widening(&self, x: i32, y: i32) -> bool {
+        self.base_zone_at(x, y) != Some(self.street)
+            && self.on_main_road(x, y + 1)
+            && self
+                .base_zone_at(x, y)
+                .is_none_or(|zone| zone != self.zone_of_center())
+    }
+
+    /// The zone dealt to the middle block, or `usize::MAX` when it was not dealt.
+    fn zone_of_center(&self) -> usize {
+        self.block_zone(self.cols / 2, self.rows / 2)
+            .unwrap_or(usize::MAX)
     }
 
     /// The zone of column `(x, y)` before the unpaved lanes are handed back to the edge: every lane
@@ -431,6 +503,24 @@ impl WorldSettlements {
             .collect()
     }
 
+    /// Whether each column of `coords` is a column the main road of its settlement takes from the
+    /// verge beside it, in the same order: with the street itself, a road two columns wide.
+    pub fn widenings_over(&self, coords: &[WorldCoord]) -> Vec<bool> {
+        let mut sites: HashMap<(i32, i32), Option<Settlement>> = HashMap::new();
+        let spacing = self.catalog.spacing;
+        coords
+            .iter()
+            .map(|coord| {
+                let key = (coord.x.div_euclid(spacing), coord.y.div_euclid(spacing));
+                sites
+                    .entry(key)
+                    .or_insert_with(|| self.settlement_of_site(key.0, key.1))
+                    .as_ref()
+                    .is_some_and(|settlement| settlement.is_widening(coord.x, coord.y))
+            })
+            .collect()
+    }
+
     /// Whether each column of `coords` lies inside a block that stands (centre, residential, park
     /// or the verge on its rim), in the same order: the ground the placement pass turfs before it
     /// raises the lots.
@@ -466,6 +556,28 @@ impl WorldSettlements {
             }
         }
         lots
+    }
+
+    /// Every signpost of the settlements whose sites touch `area`, kept when it stands inside it.
+    pub fn signposts_in(&self, area: WorldRect) -> Vec<Signpost> {
+        let spacing = self.catalog.spacing;
+        let mut posts = Vec::new();
+        for site_y in (area.min_y.div_euclid(spacing) - 1)..=(area.max_y.div_euclid(spacing) + 1) {
+            for site_x in
+                (area.min_x.div_euclid(spacing) - 1)..=(area.max_x.div_euclid(spacing) + 1)
+            {
+                let Some(settlement) = self.settlement_of_site(site_x, site_y) else {
+                    continue;
+                };
+                posts.extend(settlement.signposts().into_iter().filter(|post| {
+                    post.coord.x >= area.min_x
+                        && post.coord.x <= area.max_x
+                        && post.coord.y >= area.min_y
+                        && post.coord.y <= area.max_y
+                }));
+            }
+        }
+        posts
     }
 
     /// What grows on column `(x, y)`: its zone's profile, or the wilderness profile outside.

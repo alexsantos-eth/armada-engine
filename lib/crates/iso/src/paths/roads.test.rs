@@ -243,3 +243,26 @@ fn a_climb_two_columns_wide_gets_one_flight_not_two_side_by_side() {
         .count();
     assert_eq!(flights, 1);
 }
+
+#[test]
+fn the_main_road_only_widens_on_level_ground_so_no_flights_run_side_by_side() {
+    let mut columns: Vec<_> = (0..8)
+        .flat_map(|x| (0..2).map(move |y| column(x, y, TerrainMaterial::Grass)))
+        .collect();
+    for column in columns.iter_mut().filter(|column| column.coord.x >= 5) {
+        column.elevation = 1;
+    }
+    let streets: Vec<bool> = columns.iter().map(|column| column.coord.y == 1).collect();
+    let widenings: Vec<bool> = columns.iter().map(|column| column.coord.y == 0).collect();
+
+    let kept = level_widenings(&columns, &streets, &widenings);
+
+    let widened = |x: i32| {
+        columns
+            .iter()
+            .zip(&kept)
+            .any(|(column, &keep)| keep && column.coord == WorldCoord { x, y: 0 })
+    };
+    assert!(widened(1) && widened(2) && widened(6) && widened(7));
+    assert!(!widened(4) && !widened(5), "the step up stays one wide");
+}

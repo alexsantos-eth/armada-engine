@@ -155,6 +155,17 @@ def dragon(color):
     return [box(0, 0, 0, 6, 6, 14, color, 2), box(4, 0, 10, 6, 6, 10, color, 2), box(9, 0, 15, 8, 5, 5, color, 2)]
 
 
+def arrow_board(sign):
+    """A signboard on a +x face with an arrow cut in it, pointing along +y when `sign` is 1 and
+    along -y when it is -1; `turned` lays it on a +y face to point along x."""
+    def build(color):
+        k = sign
+        return [box(0, 0, 0, 3, 44, 22, color, 2),
+                box(1, -4 * k, 8, 3, 24, 6, CUT, 1.5),
+                box(1, 12 * k, 4, 3, 6, 14, CUT, 1.5), box(1, 16 * k, 7, 3, 4, 8, CUT, 1.5)]
+    return build
+
+
 def palm_trunk(color):
     """One ringed segment of a palm trunk: stacked every 14 the rings read as the bark scars."""
     return [box(0, 0, 0, 11, 11, 13, color, 4), box(0, 0, 11, 13, 13, 3, PALM_RING, 1.4)]
@@ -680,6 +691,9 @@ PIECES = {
     "sinter_small": (sinter(22, 18, 8), dict(sinter=SINTER, grey=ROCK)),
     "hot_pool": (lambda c: disc(26, 3, c, "xy", rows=6), {"": HOT_WATER}),
     "fish_flat": (fish_flat, {"": FISH}),
+    # the waymarks beside the roads
+    "arrow_board": (arrow_board(1), {"": PLANK}),
+    "arrow_board_back": (arrow_board(-1), {"": PLANK}),
 }
 
 

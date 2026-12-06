@@ -33,6 +33,8 @@ fn test_frames() -> TerrainFrames {
     TerrainFrames {
         frames,
         snow_path_frames: [None; 16],
+        wide_path_frames: [None; 16],
+        snow_wide_path_frames: [None; 16],
         path_frames: std::array::from_fn(|mask| {
             Some((
                 SpriteFrame {

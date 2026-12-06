@@ -1108,3 +1108,43 @@ fn inner_lots_fill_a_residential_block_behind_its_street_row_and_none_touch() {
     assert!(behind > 10, "only {behind} inner lots");
     assert!(count(&inner) > count(&rim_only) * 3 / 2);
 }
+
+#[test]
+fn each_road_out_of_a_settlement_ends_in_a_signpost_beside_it_pointing_in() {
+    let world = field_of(&catalog());
+    let settlement = some_settlement(&world);
+    let street = zone(&world, ZoneRole::Street);
+    let posts = settlement.signposts();
+    assert_eq!(posts.len(), 4);
+    for post in posts {
+        let (x, y) = (post.coord.x, post.coord.y);
+        assert_ne!(settlement.zone_at(x, y), Some(street), "off the pavement");
+        let (back_x, back_y) = (x - post.toward.y.abs(), y - post.toward.x.abs());
+        assert_eq!(
+            settlement.zone_at(back_x, back_y),
+            Some(street),
+            "beside the road"
+        );
+        let inward =
+            |steps: i32| settlement.zone_at(x + post.toward.x * steps, y + post.toward.y * steps);
+        assert!(inward(12).is_some(), "the arrow points at the settlement");
+    }
+}
+
+#[test]
+fn the_main_road_takes_one_verge_column_and_only_the_main_road_does() {
+    let world = field_of(&catalog());
+    let settlement = some_settlement(&world);
+    let bounds = settlement.bounds();
+    let mut widened = 0;
+    for x in bounds.min_x - 8..=bounds.max_x + 8 {
+        for y in bounds.min_y - 8..=bounds.max_y + 8 {
+            if settlement.is_widening(x, y) {
+                widened += 1;
+                assert!(settlement.on_main_road(x, y + 1), "beside the main road");
+                assert_ne!(settlement.base_zone_at(x, y), Some(settlement.street));
+            }
+        }
+    }
+    assert!(widened > 0, "the main road is widened somewhere");
+}

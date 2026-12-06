@@ -36,6 +36,27 @@ pub const PATH_BLOCK_SOURCES: [&str; 16] = [
     "/assets/path/block_15.png",
 ];
 
+/// The blocks of the two-column road, by connection mask. Only the masks a cell of a two-wide road
+/// can have exist (a neighbour on two sides at right angles); the others fall back to the plain path.
+pub const WIDE_PATH_BLOCK_SOURCES: [&str; 16] = [
+    "/assets/widepath/block_0.png",
+    "/assets/widepath/block_1.png",
+    "/assets/widepath/block_2.png",
+    "/assets/widepath/block_3.png",
+    "/assets/widepath/block_4.png",
+    "/assets/widepath/block_5.png",
+    "/assets/widepath/block_6.png",
+    "/assets/widepath/block_7.png",
+    "/assets/widepath/block_8.png",
+    "/assets/widepath/block_9.png",
+    "/assets/widepath/block_10.png",
+    "/assets/widepath/block_11.png",
+    "/assets/widepath/block_12.png",
+    "/assets/widepath/block_13.png",
+    "/assets/widepath/block_14.png",
+    "/assets/widepath/block_15.png",
+];
+
 /// The same paths laid in snow, for the snowy biomes.
 pub const SNOW_PATH_BLOCK_SOURCES: [&str; 16] = [
     "/assets/snowpath/block_0.png",
@@ -54,6 +75,26 @@ pub const SNOW_PATH_BLOCK_SOURCES: [&str; 16] = [
     "/assets/snowpath/block_13.png",
     "/assets/snowpath/block_14.png",
     "/assets/snowpath/block_15.png",
+];
+
+/// The two-column road laid in snow, by connection mask (see [`WIDE_PATH_BLOCK_SOURCES`]).
+pub const SNOW_WIDE_PATH_BLOCK_SOURCES: [&str; 16] = [
+    "/assets/snowwidepath/block_0.png",
+    "/assets/snowwidepath/block_1.png",
+    "/assets/snowwidepath/block_2.png",
+    "/assets/snowwidepath/block_3.png",
+    "/assets/snowwidepath/block_4.png",
+    "/assets/snowwidepath/block_5.png",
+    "/assets/snowwidepath/block_6.png",
+    "/assets/snowwidepath/block_7.png",
+    "/assets/snowwidepath/block_8.png",
+    "/assets/snowwidepath/block_9.png",
+    "/assets/snowwidepath/block_10.png",
+    "/assets/snowwidepath/block_11.png",
+    "/assets/snowwidepath/block_12.png",
+    "/assets/snowwidepath/block_13.png",
+    "/assets/snowwidepath/block_14.png",
+    "/assets/snowwidepath/block_15.png",
 ];
 
 /// Source path of the stairs block for every direction a flight climbs toward, in the contract
