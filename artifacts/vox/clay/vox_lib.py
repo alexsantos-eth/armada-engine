@@ -36,17 +36,62 @@ def light(n):
 
 # ---------------------------------------------------------------- voxelisation
 
+def _local(box, p):
+    """p relative to the box centre, in the box's own axes (its `rot` columns, if it is turned)."""
+    d = [p[a] - box["c"][a] for a in range(3)]
+    rot = box.get("rot")
+    if not rot:
+        return d
+    return [sum(rot[a][j] * d[a] for a in range(3)) for j in range(3)]
+
+
+def _world(box, n):
+    rot = box.get("rot")
+    if not rot:
+        return tuple(n)
+    return tuple(sum(rot[a][j] * n[j] for j in range(3)) for a in range(3))
+
+
 def _sdf(box, p):
-    """(distance to the rounded box surface, outward normal) at world point p."""
-    q = [abs(p[a] - box["c"][a]) - (box["h"][a] - box["r"]) for a in range(3)]
+    """(distance to the surface, outward normal) at world point p. A shape is a rounded box by
+    default; `kind` "ell" makes it an ellipsoid with half-axes h and "cyl" a cylinder along its own
+    x (half-length h[0], radius h[1]) with edges rounded by r. `rot` (3 x 3, its columns the shape's
+    own axes in the world) turns or tilts any of them."""
+    q0 = _local(box, p)
+    h, r, kind = box["h"], box["r"], box.get("kind")
+    if kind == "ell":
+        k = [q0[a] / h[a] for a in range(3)]
+        m = math.sqrt(sum(v * v for v in k)) or 1e-9
+        g = [q0[a] / (h[a] * h[a]) for a in range(3)]
+        gm = math.sqrt(sum(v * v for v in g)) or 1e-9
+        return (m - 1) * min(h), _world(box, [v / gm for v in g])
+    if kind == "cyl":
+        radial = math.hypot(q0[1], q0[2])
+        dx, dr = abs(q0[0]) - (h[0] - r), radial - (h[1] - r)
+        out = math.hypot(max(dx, 0.0), max(dr, 0.0))
+        d = min(max(dx, dr), 0.0) + out - r
+        if dx > dr:
+            n = [math.copysign(1.0, q0[0]), 0.0, 0.0]
+        else:
+            n = [0.0, q0[1] / (radial or 1e-9), q0[2] / (radial or 1e-9)]
+        return d, _world(box, n)
+    q = [abs(q0[a]) - (h[a] - r) for a in range(3)]
     out = [max(v, 0.0) for v in q]
     m = math.sqrt(sum(v * v for v in out))
     if m > 0:
-        n = tuple(math.copysign(out[a] / m, p[a] - box["c"][a]) for a in range(3))
-        return m - box["r"], n
+        n = [math.copysign(out[a] / m, q0[a]) for a in range(3)]
+        return m - r, _world(box, n)
     a = max(range(3), key=lambda i: q[i])       # inside the core: nearest face decides
-    n = tuple(math.copysign(1.0, p[i] - box["c"][i]) if i == a else 0.0 for i in range(3))
-    return q[a] - box["r"], n
+    n = [math.copysign(1.0, q0[i]) if i == a else 0.0 for i in range(3)]
+    return q[a] - r, _world(box, n)
+
+
+def _extent(box):
+    """Half-size of the shape's world-aligned bounding box."""
+    rot = box.get("rot")
+    if not rot:
+        return box["h"]
+    return [sum(abs(rot[a][j]) * box["h"][j] for j in range(3)) for a in range(3)]
 
 
 def voxelise(boxes, scale, bake):
@@ -54,9 +99,10 @@ def voxelise(boxes, scale, bake):
     Later boxes overwrite earlier ones, like accents pressed into a face."""
     cells = {}
     for b in boxes:
-        lo = [math.floor((b["c"][a] - b["h"][a]) / scale) for a in range(3)]
-        hi = [math.ceil((b["c"][a] + b["h"][a]) / scale) for a in range(3)]
-        pk = b["pocket"]
+        ext = _extent(b)
+        lo = [math.floor((b["c"][a] - ext[a]) / scale) for a in range(3)]
+        hi = [math.ceil((b["c"][a] + ext[a]) / scale) for a in range(3)]
+        pk = b.get("pocket")
         if pk:      # hollow carved into the top: an inner box, open upwards
             top = b["c"][2] + b["h"][2]
             ph = (b["h"][0] - pk["rim"], b["h"][1] - pk["rim"])
@@ -75,7 +121,7 @@ def voxelise(boxes, scale, bake):
                             continue
                         if p[2] > top - pk["depth"] - scale:
                             color, n = pk["floor"], (0, 0, 1)
-                    cells[(i, j, k)] = tint(color, light(n) * falloff(b["zs"])) if bake else color
+                    cells[(i, j, k)] = tint(color, light(n) * falloff(b.get("zs", 0))) if bake else color
     return cells
 
 

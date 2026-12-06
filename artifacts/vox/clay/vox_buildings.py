@@ -17,10 +17,11 @@
 #   gable(nu, nv, …)    a pitched roof over it: each course steps 14 in and 12 up
 #   pyramid(sizes, …)   square courses, one per entry of `sizes` (cells per side)
 #   face_x / face_y     a door, window, shield or rune pressed onto a +x or a +y face
+import math
 import sys
 
 from vox_models import M, put, run
-from vox_prefabs import SOOT, disc, moved, piece, spun, turned
+from vox_prefabs import CREAM, SOOT, box, disc, frame, matmul, moved, piece, posed, rot_x, rot_y, rot_z, spun, turned
 
 
 def cells(n):
@@ -366,70 +367,135 @@ def house_garden_wood():
 
 
 def crashed_ship():
-    """crashed_ship: the player's red-and-cream ship, down in a crater at the middle of a 2 x 2
-    plot: striped cubes for the hull, a glass dome, swept striped wings, a swept tail fin and two
-    fat dark engine rings glowing at the back. One wing tip has snapped off and lies on the
-    ground; the nose is bedded in a ring of broken slabs and thrown earth. Built on a 12-voxel
-    lattice (u along the ship, v across it, w up), the ship's middle at (64, 64)."""
-    cx, cy = 64, 64
-    out = []
+    """crashed_ship: the player's red-and-cream ship, nose down in a crater at the middle of a 2 x 2
+    plot. The hull is built level first: a wedge, tall at the back and low at the nose, of rounded
+    square section, skinned in small bevelled cubes laid along its curves. A glass dome of the same
+    cubes sits over the front, a red band and spine run back to a swept tail fin, two fat tyres with
+    glowing mouths sit at the back corners and short striped wings stick out of the sides. Then the
+    whole ship is tilted nose down and rolled, and cut where it meets the ground."""
+    ship = []
+    tail, front, step = -68, 58, 10
 
-    def cell(piece, u, v, w, tone="", half=False):
-        z = w * 12
-        return put(piece, cx + u * 12, cy + v * 12, z, tone)
+    def section(u):
+        t = (u - tail) / (front - tail)
+        a = 28 - 5 * max(0.0, t - 0.8) / 0.2
+        zb = 6 + 5 * max(0.0, t - 0.7) / 0.3
+        zt = 62 - 26 * max(0.0, t - 0.12) / 0.88
+        return a, zb, zt
 
-    # the hull: two decks of cubes five wide, striped in blocks of two, tapering to a bulb of a nose
-    def tone(u, v, w):
-        return "red" if (u // 2 + w + abs(v)) % 3 == 0 else "cream"
+    def skin(u, th):
+        a, zb, zt = section(u)
+        b, zc = (zt - zb) / 2, (zb + zt) / 2
+        c, s = math.cos(th), math.sin(th)
+        return (u, a * math.copysign(abs(c) ** 0.4, c), zc + b * math.copysign(abs(s) ** 0.4, s))
 
-    for w in (0, 1):
-        for u in range(-6, 4):
-            for v in range(-2, 3):
-                out += cell("ship_cube", u, v, w, tone(u, v, w))
-    for v in (-1, 0, 1):
-        out += cell("ship_cube", 4, v, 0, tone(4, v, 0)) + cell("ship_cube", 4, v, 1, tone(4, v, 1))
-    for v in (-1, 0, 1):
-        out += cell("ship_nose", 5, v, 0, "red" if v == 0 else "cream")
-    out += cell("ship_nose", 5, 0, 1, "red") + cell("ship_nose", 6, 0, 0, "cream")
-    # the cockpit: a glass dome over the front of the upper deck, rounded by lower cells at its edges
-    for u in range(0, 4):
-        out += cell("ship_dome", u, 0, 2)
-    for u in range(1, 3):
-        out += cell("ship_dome", u, 0, 3)
-    for u in range(0, 4):
-        out += cell("ship_dome_low", u, -1, 2) + cell("ship_dome_low", u, 1, 2)
-    # the tail: a raised block aft and the swept fin on it
-    for u in range(-6, -3):
-        for v in (-1, 0, 1):
-            out += cell("ship_cube", u, v, 2, tone(u, v, 2))
-    out += put("ship_fin", cx - 66, cy, 36, "cream") + put("ship_fin", cx - 66, cy, 60, "red")
-    # the wings: three cells out, four of chord, each row one cell further back, in stripes; the
-    # outer cell of the shaded wing has snapped off
-    for side in (-1, 1):
-        for r in range(3, 6):
-            for k in range(4):
-                if side == 1 and r == 5 and k >= 2:
+    def normal(u, th):
+        p0, pu, pt = skin(u, th), skin(u + 0.5, th), skin(u, th + 0.01)
+        du = [pu[k] - p0[k] for k in range(3)]
+        dt = [pt[k] - p0[k] for k in range(3)]
+        n = (dt[1] * du[2] - dt[2] * du[1], dt[2] * du[0] - dt[0] * du[2], dt[0] * du[1] - dt[1] * du[0])
+        return n, du
+
+    def lay(name, tone, n, along, x, y, z):
+        ship.extend(posed(piece(name, tone), frame(n, along), x, y, z))
+
+    gx, gz, A, B, C = 18, section(18)[2] - 6, 32, 25, 22         # the cockpit dome
+
+    def in_dome(x, y, z, grow=1.0):
+        return ((x - gx) / A) ** 2 + (y / B) ** 2 + ((z - gz) / C) ** 2 < grow
+
+    def tone(u, y, z, n):
+        top, side = n[2] / math.sqrt(sum(v * v for v in n)), abs(y)
+        if u < tail + 16 or u > front - 14:
+            return "red"
+        if -26 < u < -12 and top > -0.35:
+            return "red"
+        if top > 0.8 and side < 6 and u < -12:
+            return "red"
+        return "cream"
+
+    # the hull: a core, then rings of plating round it, and plating over both ends
+    for u in range(tail + 5, front, step):
+        a, zb, zt = section(u)
+        ship.append(box(u, 0, zb + 3, step + 0.5, 2 * a - 6, zt - zb - 6, CREAM, min(a, (zt - zb) / 2) - 4))
+        dense = [skin(u, -math.pi / 2 + 2 * math.pi * k / 900) for k in range(901)]
+        length = sum(math.dist(dense[k][1:], dense[k - 1][1:]) for k in range(1, 901))
+        count = round(length / step)
+        run, k0 = 0.0, 0
+        for k in range(1, 901):
+            run += math.dist(dense[k][1:], dense[k - 1][1:])
+            if run >= length / count * (k0 + 0.5) and k0 < count:
+                th = -math.pi / 2 + 2 * math.pi * k / 900
+                x, y, z = skin(u, th)
+                k0 += 1
+                if in_dome(x, y, z, 1.1):
                     continue
-                u = 3 - r - k
-                out += put("ship_half", cx + u * 12, cy + side * r * 12, 6, "red" if (k + r) % 2 == 0 else "cream")
-    # the engines: rings of dark clay and the glow at the back
+                n, du = normal(u, th)
+                lay("ship_tile", tone(u, y, z, n), n, du, x, y, z)
+    for end, sign in ((front, 1), (tail, -1)):
+        a, zb, zt = section(end)
+        b, zc = (zt - zb) / 2, (zb + zt) / 2
+        for y in range(-int(a) + 5, int(a) - 3, step):
+            for z in range(int(zb) + 5, int(zt) - 3, step):
+                if abs(y / a) ** 5 + abs((z - zc) / b) ** 5 < 0.85:
+                    lay("ship_tile", "red" if sign > 0 else "cream", (sign, 0, 0), (0, 1, 0), end + sign * 1.5, y, z)
+    # the cockpit: a glass core and rows of panes round it
+    ship.extend(moved(piece("ship_dome", "frame"), gx, 0, gz - C))
+    for row, phi in enumerate((0.08, 0.38, 0.68, 0.98, 1.26)):
+        perim = 2 * math.pi * math.sqrt((A * A + B * B) / 2) * math.cos(phi)
+        count = max(1, round(perim / step))
+        for k in range(count):
+            th = 2 * math.pi * k / count
+            x, y, z = A * math.cos(phi) * math.cos(th), B * math.cos(phi) * math.sin(th), C * math.sin(phi)
+            if gz + z < section(gx + x)[2] - 4 and abs(y) > section(gx + x)[0] - 6:
+                continue
+            lay("ship_glass", "light" if (row + k) % 2 else "", (x / A / A, y / B / B, z / C / C), (-math.sin(th), math.cos(th), 0),
+                gx + x, y, gz + z + 1)
+    lay("ship_glass", "", (0, 0, 1), (1, 0, 0), gx, 0, gz + C + 1)
+    # the tail fin: slabs leaning back on the spine, cream below and red above
+    for tone_, dz in (("cream", 0), ("red", 13)):
+        ship.extend(posed(piece("ship_fin", tone_), rot_y(-0.55), tail + 22 - dz * 0.62, 0, 64 + dz))
+    # the engines: a dark hub, a tyre of tread blocks round it and a glowing mouth at the back
     for side in (-1, 1):
-        for n in range(4):
-            out += put("ship_ring", cx - 80 - n * 8, cy + side * 28, 14)
-        out += put("ship_glow", cx - 114, cy + side * 28, 17)
+        ex, ey, ez = tail + 4, side * 33, 30
+        ship.extend(moved(piece("ship_engine"), ex, ey, ez - 11))
+        for dx in (-5, 5):
+            for k in range(12):
+                al = 2 * math.pi * (k + (0.5 if dx > 0 else 0)) / 12
+                n = (0, math.cos(al), math.sin(al))
+                lay("ship_tyre", "", n, (1, 0, 0), ex + dx, ey + 20 * n[1], ez + 20 * n[2])
+    # the wings: plates swept back from the sides, red at the root, cream, red at the rounded tip
+    for side in (-1, 1):
+        tilt = matmul(rot_z(side * -0.22), rot_x(side * -0.08))
+        root = (-6, side * 24, 18)
+
+        def on_wing(cx, cy, cz=0.0):
+            p = (cx, side * cy, cz)
+            return [root[a] + sum(tilt[a][j] * p[j] for j in range(3)) for a in range(3)]
+
+        for k, tone_ in enumerate(("red", "red", "cream", "cream", "red")):
+            for j in range(3):
+                ship.extend(posed(piece("ship_wing", tone_), tilt, *on_wing(13 - 13 * j, 8 + 12 * k)))
+        for j in range(3):
+            ship.extend(posed(piece("ship_wing_tip", "red"), tilt, *on_wing(13 - 13 * j, 66)))
+    # the sides: a trim bar under the dome and a red hatch behind it
+    for side in (-1, 1):
+        lay("ship_bar", "cream", (0, side, 0), (1, 0, 0), 22, side * (section(22)[0] + 1), 16)
+        lay("ship_port", "red", (0, side, 0), (1, 0, 0), 44, side * (section(44)[0] + 1), 14)
+        lay("ship_port", "red", (0, side, 0), (1, 0, 0), -40, side * (section(-40)[0] + 1), 40)
+    # down: nose dipped, rolled a little, sunk where it struck
+    out = posed(ship, matmul(rot_y(0.17), rot_x(0.07)), 60, 64, -7)
     # the crater: broken slabs and earth thrown up round the nose and under the belly
-    for k, (x, y, z) in enumerate(((140, 20, 0), (150, 60, 0), (146, 100, 0), (118, 118, 0), (118, 8, 0),
-                                   (90, 140, 0), (30, 140, 0), (8, 110, 0), (4, 20, 0), (60, 4, 0),
-                                   (160, 82, 6), (136, 40, 8))):
+    for k, (x, y, z) in enumerate(((150, 10, 0), (162, 50, 0), (158, 104, 0), (128, 150, 0), (118, -30, 0),
+                                   (80, 170, 0), (24, 160, 0), (-30, 120, 0), (-30, 4, 0), (50, -40, 0),
+                                   (172, 80, 4), (146, 30, 6))):
         out += put("flat_stone_small" if k % 2 else "flat_stone", x, y, z, "grey" if k % 3 else "dark")
-    for x, y, v in ((150, 40, "earth"), (156, 78, "dark"), (136, 110, "earth"), (146, 22, "dark"),
-                    (132, 128, "dark"), (20, 130, "earth")):
+    for x, y, v in ((150, 36, "earth"), (164, 78, "dark"), (148, 122, "earth"), (156, -6, "dark"),
+                    (140, 140, "dark"), (12, 154, "earth")):
         out += put("earth_mound", x, y, 0, v)
-    out += put("ash", 8, 64, 0) + put("ash", 18, 30, 0) + put("ash", 14, 96, 0)
-    # the snapped wing tip, a plank of the same stripes, lying in the front row
-    out += put("ship_half", 116, 176, 0, "red") + put("ship_half", 104, 164, 0, "cream")
-    out += put("ship_half", 128, 164, 0, "cream") + put("crate", 160, 170, 0) + put("barrel", 40, 176, 0)
-    out += put("grass_tuft", 168, 150, 0, "green") + put("grass_tuft", 12, 168, 0, "light")
+    out += put("ash", -36, 64, 0) + put("ash", -26, 30, 0) + put("ash", -30, 96, 0)
+    out += put("crate", 166, 170, 0) + put("barrel", 40, 172, 0)
+    out += put("grass_tuft", 172, 150, 0, "green") + put("grass_tuft", 0, 170, 0, "light")
     return out
 
 

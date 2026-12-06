@@ -545,160 +545,127 @@ BARKS = dict(brown=WOOD, birch=BIRCH, timber=TIMBER, dead=DEADWOOD, char=CHAR)
 STONES = dict(grey=ROCK, dark=ROCK_DARK, sand=STONE_SAND, clay=STONE_CLAY)
 WALLS = dict(plank=PLANK, timber=TIMBER, plaster=PLASTER)
 ROOFS = dict(thatch=THATCH, turf=TURF, tile=TILE, shingle=SHINGLE, dark=SHINGLE_DARK, red=RED, white=WHITE)
-def thruster(color):
-    """A ship's engine bell lying along x, its nozzle toward -x: a rounded barrel with a sooty mouth
-    and a hull collar."""
-    return [box(0, 0, 0, 26, 20, 20, color, 8), box(-12, 0, 3, 5, 14, 14, SOOT, 3),
-            box(7, 0, 1, 6, 22, 22, HULL_DARK, 6)]
+def shape(kind, x, y, z, sx, sy, sz, color, r=0.0):
+    """A centred ellipsoid ("ell") or cylinder along x ("cyl", sy = sz = its diameter) in voxels:
+    the curved shapes a box cannot round into."""
+    s = SCALE
+    return dict(kind=kind, c=(x * s, y * s, z * s), h=(sx / 2 * s, sy / 2 * s, sz / 2 * s), r=r * s,
+                color=color, zs=0, pocket=None)
 
 
-def hull_tile(color):
-    """A hull panel torn off and lying flat, one edge curled up."""
-    return [box(0, 0, 0, 30, 22, 4, color, 1.8), box(-13, 0, 3, 4, 22, 7, color, 1.8)]
+def rot_x(a):
+    c, s = math.cos(a), math.sin(a)
+    return ((1, 0, 0), (0, c, -s), (0, s, c))
 
 
-ROCKET_LEAN = math.radians(24)            # the crashed rocket's tilt, tail toward -x
-ROCKET_LENGTH, ROCKET_RADIUS, ROCKET_DEPTH = 152, 22.0, 25
-ROCKET_CELL = 5                           # voxels per clay cell of the rocket
+def rot_y(a):
+    c, s = math.cos(a), math.sin(a)
+    return ((c, 0, s), (0, 1, 0), (-s, 0, c))
 
 
-def _noise(i, j, k=0):
-    """A deterministic 0..99 for a lattice cell: the same dents on every run."""
-    h = (i * 73856093) ^ (j * 19349663) ^ (k * 83492791)
-    return (h ^ (h >> 13)) * 2654435761 % 100
+def rot_z(a):
+    c, s = math.cos(a), math.sin(a)
+    return ((c, -s, 0), (s, c, 0), (0, 0, 1))
 
 
-def _rocket_radius(s):
-    """The upright rocket's body: an oval egg of a nose, a straight barrel and a tapering tail."""
-    r = ROCKET_RADIUS
-    if s < 0:
-        return -1.0
-    if s < 44:
-        return r * (1 - ((44 - s) / 44) ** 2) ** .5
-    if s < ROCKET_LENGTH - 32:
-        return r
-    if s <= ROCKET_LENGTH:
-        return r - 5 * ((s - ROCKET_LENGTH + 32) / 32) ** 1.6
-    return -1.0
+def matmul(a, b):
+    return tuple(tuple(sum(a[i][k] * b[k][j] for k in range(3)) for j in range(3)) for i in range(3))
 
 
-def _rocket_cell(i, j, k, hull):
-    """The colour of the rocket's cell (i, j, k), or None. The rocket is shaped upright as a smooth
-    oval cylinder, then tilted about its nose tip, driven into the ground and sampled on a lattice
-    of chunky clay cells. The crash is on the lattice too: the ground cuts it along a ragged line,
-    the crushed lower body bulges and loses chunks."""
-    cx, cy, cz = i * ROCKET_CELL + .5, j * ROCKET_CELL + .5, k * ROCKET_CELL + 2.5
-    # the ragged line where the body meets the ground: some columns are bitten higher than others
-    if cz < (0, 0, 5, 10, 15)[_noise(i, j) % 5]:
-        return None
-    sin, cos = math.sin(ROCKET_LEAN), math.cos(ROCKET_LEAN)
-    rx, rz = cx, cz + ROCKET_DEPTH
-    s, l, b = -rx * sin + rz * cos, rx * cos + rz * sin, cy
-    r = math.hypot(l, b)
-    body = _rocket_radius(s)
-    if s < 56:                      # the metal folded up and burst outward, and chunks are gone
-        body += 4.5 * _noise(i, j, k) / 100
-        if s < 40 and _noise(i + 7, j - 3, k) < 30 - s * 3 // 4:
-            return None
-    if r <= body:
-        if s > ROCKET_LENGTH - 5 and r < 11:
-            return SOOT
-        if s > ROCKET_LENGTH - 8:
-            return IRON
-        # the porthole, turned toward the viewer, between the two bands
-        window = (s - 84) ** 2 + (l - 6) ** 2
-        if b > 0 and window < 11 ** 2 and r > body - 6:
-            return GLASS if window < 7.5 ** 2 else HULL_DARK
-        if s < 30:
-            return RED if _noise(i, j, k) < 70 else HULL_DARK
-        if 56 <= s < 62 or 110 <= s < 116 or ROCKET_LENGTH - 30 <= s < ROCKET_LENGTH - 25:
-            return HULL_DARK
-        return hull
-    # four fins flaring out of the tail, one cell thick
-    if ROCKET_LENGTH - 58 <= s <= ROCKET_LENGTH - 2 and r > body - 4:
-        span = (s - ROCKET_LENGTH + 58) / 56
-        reach = ROCKET_RADIUS * .86 + 3 + 30 * span ** 1.5
-        if (abs(b) < 2.6 and abs(l) <= reach) or (abs(l) < 2.6 and abs(b) <= reach):
-            return RED
-    return None
+def frame(n, t):
+    """The turn whose z axis is the normal n and whose x axis follows t across it: how a tile lies
+    on a curved surface."""
+    def unit(v):
+        m = math.sqrt(sum(c * c for c in v)) or 1e-9
+        return [c / m for c in v]
+    n = unit(n)
+    d = sum(t[i] * n[i] for i in range(3))
+    x = unit([t[i] - d * n[i] for i in range(3)])
+    y = [n[1] * x[2] - n[2] * x[1], n[2] * x[0] - n[0] * x[2], n[0] * x[1] - n[1] * x[0]]
+    return tuple((x[i], y[i], n[i]) for i in range(3))
 
 
-def rocket(color):
-    """The crashed rocket on a lattice of 5-voxel rounded clay cells, tilted 24 degrees about its
-    nose tip, which is driven 34 voxels into the ground: the nose is gone, the cut is ragged and the
-    crushed lower body bulges. Two thin antennae stand out of the tail. The pivot is where the
-    rocket's axis would meet the ground."""
+def posed(boxes, turn, x, y, z):
+    """The boxes of a piece turned by `turn` about its pivot, then set at (x, y, z) in voxels, without
+    rounding: the inclined and curved placements whole-voxel `moved` cannot make."""
     out = []
-    n = ROCKET_CELL
-    for i in range(-20, 12):
-        for j in range(-8, 8):
-            run = None
-            for k in range(0, 36):
-                c = _rocket_cell(i, j, k, color)
-                if run and run[0] == c:
-                    run[2] += 1
-                    continue
-                if run and run[0]:
-                    out.append(box(i * n + .5, j * n + .5, run[1] * n, n, n, run[2] * n, run[0], 2.1))
-                run = [c, k, 1]
-            if run and run[0]:
-                out.append(box(i * n + .5, j * n + .5, run[1] * n, n, n, run[2] * n, run[0], 2.1))
-    sin, cos = math.sin(ROCKET_LEAN), math.cos(ROCKET_LEAN)
-    for dl, db in ((6, 3), (-4, -6)):
-        for t in range(6):
-            along = ROCKET_LENGTH - 4 + t * 4
-            off = dl + dl * t * .1
-            x = -along * sin + off * cos
-            z = along * cos + off * sin - ROCKET_DEPTH
-            out.append(box(x, db + db * t * .1, z, 3, 3, 5, RED, 1.2))
+    for b in boxes:
+        c = b["c"]
+        rc = tuple(sum(turn[a][j] * c[j] for j in range(3)) for a in range(3))
+        rot = matmul(turn, b["rot"]) if b.get("rot") else turn
+        out.append(dict(b, c=(rc[0] + x * SCALE, rc[1] + y * SCALE, rc[2] + z * SCALE), rot=rot))
     return out
 
 
-def ship_ring(color):
-    """An engine ring lying along x: a fat round tyre of dark clay with a lighter hub, 22 across, 8 deep."""
-    return disc(26, 8, color, "yz", rows=9) + [box(2, 0, 9, 6, 12, 12, HULL_DARK, 5)]
+def ship_tile(color):
+    """A small bevelled cube of hull plating, 10 x 10 and 7 deep, its top at the pivot: laid on a
+    curved hull with its z along the surface normal, rows of them are the ship's skin."""
+    return [box(0, 0, -7, 10, 10, 7, color, 2.8)]
 
 
-def ship_glow(color):
-    """The hot mouth at the back of an engine: a bright disc, a little proud of the last ring."""
-    return disc(20, 4, color, "yz", rows=8)
+def ship_glass(color):
+    """A pane of the cockpit dome: a bevelled glass cube 9 x 9, 6 deep, its top at the pivot."""
+    return [box(0, 0, -6, 9, 9, 6, color, 2.4)]
+
+
+def ship_tyre(color):
+    """One tread block of an engine's tyre: 9 along the engine, 10 round it, 8 deep, its top at
+    the pivot."""
+    return [box(0, 0, -8, 9, 10, 8, color, 2.6)]
 
 
 def ship_fin(color):
-    """A swept tail fin: three steps, each shorter and further back, so the edge is a slope and
-    not a rectangle."""
-    return [box(0, 0, 0, 26, 8, 12, color, 3), box(-4, 0, 12, 18, 8, 12, color, 3),
-            box(-8, 0, 24, 10, 8, 11, color, 3)]
+    """A slab of the tail fin, 22 long, 7 thick, 14 tall, centred: stood on a slant it sweeps back."""
+    return [box(0, 0, -7, 22, 7, 14, color, 2.6)]
 
 
-def ship_nose(color):
-    """The round nose of the ship: a block rounded on every edge as far as it goes, so it reads as a bulb."""
-    return [box(0, 0, 0, 12, 12, 12, color, 5.8)]
+def ship_wing(color):
+    """A plate of a wing, 13 x 13, 7 thick, centred."""
+    return [box(0, 0, -3.5, 13, 13, 7, color, 2.4)]
+
+
+def ship_wing_tip(color):
+    """The rounded end of a wing, as thick as its plates."""
+    return [box(0, 0, -3.5, 13, 10, 7, color, 3.4)]
+
+
+def ship_port(color):
+    """A small square hatch pressed into the hull side, 7 x 7, 4 thick, centred."""
+    return [box(0, 0, -2, 7, 7, 4, color, 1.6)]
+
+
+def ship_bar(color):
+    """The trim bar along a hull side, 26 long, 6 tall, 5 thick, with red caps at both ends."""
+    return [box(0, 0, -2.5, 20, 6, 5, color, 2), box(-12, 0, -2.5, 6, 6, 5, RED, 2),
+            box(12, 0, -2.5, 6, 6, 5, RED, 2)]
+
+
+def ship_dome(color):
+    """The glass under the cockpit panes, an ellipsoid the panes lie on."""
+    return [shape("ell", 0, 0, 0, 58, 44, 38, color)]
+
+
+def ship_engine(color):
+    """An engine's dark hub along x and its glowing mouth at the back (-x): the tyre goes round it."""
+    return [shape("cyl", 0, 0, 0, 26, 22, 22, color, 3),
+            shape("cyl", -13, 0, 0, 3, 18, 18, FIRE, 1), shape("cyl", -14.5, 0, 0, 2, 10, 10, GLOW, 1)]
 
 
 RUNES = dict(blue=RUNE_BLUE, cyan=RUNE_CYAN, red=RED, dark=RUNE_DARK)
 
 # name → (builder, {variant: colour}); a single unnamed variant writes `<name>.vox`.
 PIECES = {
-    "hull_block": (leaf(28, 52, 38, 12), dict(light=HULL, dark=HULL_DARK, red=RED, blue=HULL_BLUE)),
-    "ship_cube": (leaf(12, 12, 12, 4.6), dict(red=RED, cream=CREAM, dark=SHIP_DARK)),
-    "ship_half": (leaf(12, 12, 6, 2.6), dict(red=RED, cream=CREAM)),
-    "ship_nose": (ship_nose, dict(red=RED, cream=CREAM)),
-    "ship_dome": (leaf(12, 12, 12, 5.4), {"": GLASS}),
-    "ship_dome_low": (leaf(12, 12, 7, 3.4), {"": GLASS}),
-    "ship_ring": (ship_ring, {"": SHIP_DARK}),
-    "ship_glow": (ship_glow, {"": FIRE}),
-    "ship_fin": (ship_fin, dict(red=RED, cream=CREAM)),
-    "hull_top": (leaf(30, 38, 16, 7), dict(light=HULL, dark=HULL_DARK, red=RED)),
-    "hull_nose": (lambda c: [box(0, 0, 0, 26, 40, 30, c, 11), box(14, 0, 4, 16, 26, 20, c, 8)], dict(dark=HULL_DARK, light=HULL)),
-    "hull_wing": (leaf(40, 46, 7, 3), dict(light=HULL, red=RED)),
-    "hull_fin": (leaf(36, 8, 44, 3.4), dict(light=HULL, red=RED)),
-    "hull_tile": (hull_tile, dict(light=HULL, dark=HULL_DARK, red=RED)),
-    "canopy": (lambda c: [box(0, 0, 0, 32, 36, 24, c, 12), box(-4, 0, 22, 18, 24, 4, HULL_DARK, 2)], {"": GLASS}),
+    "ship_tile": (ship_tile, dict(cream=CREAM, red=RED, dark=SHIP_DARK)),
+    "ship_glass": (ship_glass, {"": GLASS, "light": ICE}),
+    "ship_tyre": (ship_tyre, {"": SHIP_DARK}),
+    "ship_fin": (ship_fin, dict(cream=CREAM, red=RED)),
+    "ship_wing": (ship_wing, dict(cream=CREAM, red=RED)),
+    "ship_wing_tip": (ship_wing_tip, dict(red=RED)),
+    "ship_dome": (ship_dome, {"": GLASS, "frame": WHITE}),
+    "ship_port": (ship_port, dict(red=RED, dark=SHIP_DARK)),
+    "ship_bar": (ship_bar, dict(cream=CREAM)),
+    "ship_engine": (ship_engine, {"": SHIP_DARK}),
     "earth_mound": (lambda c: [box(0, 0, 0, 36, 30, 16, c, 7), box(2, 2, 14, 22, 18, 7, c, 4)], dict(earth=EARTH, dark=EARTH_DARK)),
-    "scorch": (lambda c: [box(0, 0, 0, 22, 18, 3, c, 1.2)], {"": SOOT}),
-    "thruster": (thruster, {"": IRON}),
-    "rocket": (rocket, {"": HULL}),
     "leaf_block": (leaf(26, 26, 26, 6), LEAVES),
     "leaf_block_small": (leaf(20, 20, 20, 5), LEAVES),
     "leaf_cap": (leaf(32, 32, 24, 7), LEAVES),
@@ -941,7 +908,10 @@ def tile_volume(tiles):
 
 
 def write(path, boxes, bounds=None):
-    cells = vox_lib.shell(vox_lib.voxelise(boxes, SCALE, bake=False))
+    cells = vox_lib.voxelise(boxes, SCALE, bake=False)
+    if bounds:                  # a model sunk into the ground is cut at it, like a crash
+        cells = {p: c for p, c in cells.items() if p[2] >= bounds[0][2]}
+    cells = vox_lib.shell(cells)
     size, count, _ = vox_lib.write_vox(path, cells, palette=PALETTE, bounds=bounds)
     print(f"{os.path.basename(path):34} {size[0]:3} x {size[1]:3} x {size[2]:3}  {count:6} voxels")
 
