@@ -555,67 +555,81 @@ def hull_tile(color):
     return [box(0, 0, 0, 30, 22, 4, color, 1.8), box(-13, 0, 3, 4, 22, 7, color, 1.8)]
 
 
-ROCKET_LEAN = math.radians(20)            # the crashed rocket's tilt, tail toward -x
+ROCKET_LEAN = math.radians(24)            # the crashed rocket's tilt, tail toward -x
+ROCKET_LENGTH, ROCKET_RADIUS, ROCKET_DEPTH = 132, 25.0, 20
+
+
+def _rocket_radius(s):
+    """The upright rocket's body: an oval egg of a nose, a straight barrel and a tapering tail."""
+    r = ROCKET_RADIUS
+    if s < 0:
+        return -1.0
+    if s < 40:
+        return r * (1 - ((40 - s) / 40) ** 2) ** .5
+    if s < 100:
+        return r
+    if s <= ROCKET_LENGTH:
+        return r - 6 * ((s - 100) / (ROCKET_LENGTH - 100)) ** 1.6
+    return -1.0
+
+
+def _rocket_voxel(x, y, z, hull):
+    """The colour of the rocket at voxel (x, y, z) or None. The rocket is made upright as a smooth
+    solid, tilted about its nose tip and cut at the ground by the sampling itself, so the tilt is a
+    rotation of a clean shape, not a stack of shifted slices."""
+    sin, cos = math.sin(ROCKET_LEAN), math.cos(ROCKET_LEAN)
+    rx, rz = x + .5, z + .5 + ROCKET_DEPTH
+    s, l, b = -rx * sin + rz * cos, rx * cos + rz * sin, y + .5
+    r = math.hypot(l, b)
+    body = _rocket_radius(s)
+    # the two antennae out of the tail
+    for dl, db in ((.22, .1), (-.12, -.2)):
+        t = s - ROCKET_LENGTH
+        if 0 <= t <= 22 and math.hypot(l - 6 * (dl > 0) + 3 * (dl < 0) - dl * t, b - db * t) <= 1.7:
+            return RED
+    if r <= body:
+        if s > ROCKET_LENGTH - 4 and r < 11:
+            return SOOT
+        if s > ROCKET_LENGTH - 6:
+            return IRON
+        # the porthole, turned toward the viewer, between the two bands
+        window = (s - 74) ** 2 + (l - 7) ** 2
+        if b > 0 and window < 9.5 ** 2 and r > body - 4:
+            return GLASS if window < 7 ** 2 else HULL_DARK
+        if s < 24:
+            return RED
+        if 52 <= s < 57 or 96 <= s < 101 or 120 <= s < 124:
+            return HULL_DARK
+        return hull
+    # four fins flaring out of the tail
+    if 78 <= s <= ROCKET_LENGTH - 2 and r > body - 3:
+        span = (s - 78) / (ROCKET_LENGTH - 80)
+        reach = ROCKET_RADIUS * .86 + 3 + 28 * span ** 1.5
+        if (abs(b) < 2.3 and abs(l) <= reach) or (abs(l) < 2.3 and abs(b) <= reach):
+            return RED
+    return None
 
 
 def rocket(color):
-    """The crashed rocket, nose-down and tilted, from fine slices: thin round discs (3-4 voxels)
-    along its leaning axis, an egg of silver with a red tip, two darker bands, a porthole on the
-    shaded face, four red fins flaring out at the tail, a nozzle and two red antennae. The pivot is
-    the nose tip on the ground. Sizes are in voxels."""
-    out, length, step = [], 132, 3.0
-    sin, cos = math.sin(ROCKET_LEAN), math.cos(ROCKET_LEAN)
-
-    def radius(s):
-        if s < 38:
-            return 25 * (1 - ((38 - s) / 38) ** 2.2) ** .5 + 1.5
-        if s < 100:
-            return 25.0
-        if s < 124:
-            return 25 - 6 * ((s - 100) / 24) ** 1.6
-        return 19.0
-
-    def at(s):
-        return -s * sin, s * cos           # the axis point: x and height at distance s from the tip
-
-    k = 0
-    while k * step < length:
-        s = k * step
-        x, z = at(s)
-        r = radius(s)
-        if s < 12:
-            tone = RED
-        elif 56 <= s < 62 or 96 <= s < 102 or 118 <= s < 124:
-            tone = HULL_DARK
-        elif s >= 128:
-            tone = IRON
-        else:
-            tone = color
-        out += [dict(b, c=(b["c"][0] + x * SCALE, b["c"][1], b["c"][2] + z * SCALE))
-                for b in disc(2 * r, step, tone, "xy", rows=max(3, round(r / 2.6)))]
-        if s >= 128:
-            out.append(box(x, 0, z + step - 1, 16, 16, 2, SOOT, 1))
-        # the fins: thin plates in the four directions, flaring out and up from the tail
-        if s >= 84:
-            span = (s - 84) / 48
-            width = 3 + 19 * span ** 1.8
-            for ux, uy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-                reach = r + width / 2 - 2
-                fx, fy = x + ux * reach, uy * reach
-                sx, sy = (width, 5) if ux else (5, width)
-                out.append(box(fx, fy, z, sx, sy, step + 1, RED, 1.6))
-        k += 1
-    # the porthole on the +y face, between the two bands
-    px, pz = at(80)
-    out += [dict(b, c=(b["c"][0] + (px + 13) * SCALE, b["c"][1] + 20 * SCALE, b["c"][2] + (pz - 11) * SCALE))
-            for b in disc(24, 3, HULL_DARK, "xz", rows=10)]
-    out += [dict(b, c=(b["c"][0] + (px + 13) * SCALE, b["c"][1] + 22 * SCALE, b["c"][2] + (pz - 8) * SCALE))
-            for b in disc(18, 3, GLASS, "xz", rows=10)]
-    # two antennae out of the tail
-    for ax, ay in ((7, 3), (-3, -6)):
-        for j in range(8):
-            x, z = at(length + 2 + j * 4)
-            out.append(box(x + ax * j * .35, ay * j * .3, z, 3, 3, 5, RED, 1.2))
+    """The crashed rocket: a silver oval cylinder with a red nose cap, two darker bands, a porthole,
+    four red fins and a nozzle with two antennae, tilted 24 degrees about its nose tip, which is
+    driven 20 voxels into the ground (the sampling cuts it flat at z = 0). Fine one-voxel columns:
+    the clay skin does the rest. The pivot is where the axis meets the ground, as the nose tip's
+    foot."""
+    out = []
+    for x in range(-90, 50):
+        for y in range(-32, 32):
+            run = None
+            for z in range(0, 160):
+                c = _rocket_voxel(x, y, z, color)
+                if run and run[0] == c:
+                    run[2] += 1
+                    continue
+                if run and run[0]:
+                    out.append(box(x + .5, y + .5, run[1], 1, 1, run[2], run[0], .45))
+                run = [c, z, 1]
+            if run and run[0]:
+                out.append(box(x + .5, y + .5, run[1], 1, 1, run[2], run[0], .45))
     return out
 
 
