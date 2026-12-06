@@ -12,7 +12,10 @@ fn assert_colour(colour: Color, expected: (f32, f32, f32)) {
 #[test]
 fn every_phase_maps_to_its_authored_grade() {
     assert_eq!(grade_for(BakePhase::Dawn), DAWN_GRADE);
+    assert_eq!(grade_for(BakePhase::Morning), MORNING_GRADE);
     assert_eq!(grade_for(BakePhase::Day), DAY_GRADE);
+    assert_eq!(grade_for(BakePhase::Afternoon), AFTERNOON_GRADE);
+    assert_eq!(grade_for(BakePhase::Dusk), DUSK_GRADE);
     assert_eq!(grade_for(BakePhase::Sunset), SUNSET_GRADE);
     assert_eq!(grade_for(BakePhase::Night), NIGHT_GRADE);
 }
@@ -185,8 +188,11 @@ fn the_grade_blurs_by_the_depth_map_and_not_by_the_height_on_screen() {
 fn each_grade_keeps_the_sun_its_phase_casts_shadows_from() {
     for phase in [
         BakePhase::Dawn,
+        BakePhase::Morning,
         BakePhase::Day,
+        BakePhase::Afternoon,
         BakePhase::Sunset,
+        BakePhase::Dusk,
         BakePhase::Night,
     ] {
         let expected = sun_toward(&phase.light().shadow);
@@ -211,7 +217,13 @@ fn the_midday_sun_matches_the_one_the_sprites_were_lit_with() {
 
 #[test]
 fn only_the_low_sun_phases_soften_the_relief_of_the_terrain() {
-    for phase in [BakePhase::Dawn, BakePhase::Sunset] {
+    for phase in [
+        BakePhase::Dawn,
+        BakePhase::Morning,
+        BakePhase::Afternoon,
+        BakePhase::Sunset,
+        BakePhase::Dusk,
+    ] {
         assert!(grade_for(phase).relief < 1.0);
     }
     for phase in [BakePhase::Day, BakePhase::Night] {

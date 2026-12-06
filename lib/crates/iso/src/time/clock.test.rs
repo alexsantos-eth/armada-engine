@@ -1,13 +1,13 @@
 use super::*;
 
 #[test]
-fn clock_starts_at_eight_and_advances_by_ticks() {
+fn clock_starts_at_seven_and_advances_by_ticks() {
     let mut clock = WorldClock::default();
     assert_eq!(
         clock_time(clock.tick),
         ClockTime {
             day: 0,
-            hour: 8,
+            hour: 7,
             minute: 0
         }
     );
@@ -19,11 +19,11 @@ fn clock_starts_at_eight_and_advances_by_ticks() {
         clock_time(clock.tick),
         ClockTime {
             day: 1,
-            hour: 8,
+            hour: 7,
             minute: 0
         }
     );
-    assert_eq!(format_clock_time(clock_time(clock.tick)), "08:00");
+    assert_eq!(format_clock_time(clock_time(clock.tick)), "07:00");
 }
 
 #[test]

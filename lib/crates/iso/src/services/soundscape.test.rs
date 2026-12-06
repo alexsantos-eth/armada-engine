@@ -71,6 +71,8 @@ fn the_wind_is_louder_in_windier_biomes_and_gusts() {
 fn birds_sing_by_day_and_are_quiet_at_night() {
     assert!(bird_level(BakePhase::Dawn) > bird_level(BakePhase::Day));
     assert!(bird_level(BakePhase::Day) > bird_level(BakePhase::Sunset));
+    assert!(bird_level(BakePhase::Sunset) > bird_level(BakePhase::Dusk));
+    assert!(bird_level(BakePhase::Dawn) > bird_level(BakePhase::Morning));
     assert_eq!(bird_level(BakePhase::Night), 0.0);
 }
 
@@ -186,7 +188,14 @@ fn the_surf_is_loudest_at_the_edge_and_gone_far_from_the_water() {
 #[test]
 fn crickets_sing_only_at_night_and_not_back_to_back() {
     assert!(crickets_sing(BakePhase::Night));
-    for phase in [BakePhase::Dawn, BakePhase::Day, BakePhase::Sunset] {
+    for phase in [
+        BakePhase::Dawn,
+        BakePhase::Morning,
+        BakePhase::Day,
+        BakePhase::Afternoon,
+        BakePhase::Sunset,
+        BakePhase::Dusk,
+    ] {
         assert!(!crickets_sing(phase));
     }
     assert!(!cricket_call_due(16.0, CRICKET_CALL_GAP_MS / 2.0, 0.0));
