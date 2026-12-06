@@ -18,6 +18,7 @@ pub(crate) const REQUIRED_PIECES: &[&str] = &[
     "toast_warning",
     "coin",
     "market_mark",
+    "smithy_mark",
     "bubble",
     "bubble_warning",
     "bubble_tail",

@@ -216,7 +216,10 @@ pub(crate) fn draw_market_marks(skin: &ClaySkin, marks: &[MarketMark], clock_ms:
         let side = shape.w * pose.scale;
         draw_piece(
             skin,
-            "market_mark",
+            match mark.kind {
+                MerchantKind::Market => "market_mark",
+                MerchantKind::Smithy => "smithy_mark",
+            },
             Rect::new(centre.x - side / 2.0, centre.y - side / 2.0, side, side),
             1.0,
         );
