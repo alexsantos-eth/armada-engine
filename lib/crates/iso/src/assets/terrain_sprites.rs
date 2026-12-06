@@ -77,6 +77,26 @@ pub const SNOW_PATH_BLOCK_SOURCES: [&str; 16] = [
     "/assets/snowpath/block_15.png",
 ];
 
+/// The two-column road laid in snow, by connection mask (see [`WIDE_PATH_BLOCK_SOURCES`]).
+pub const SNOW_WIDE_PATH_BLOCK_SOURCES: [&str; 16] = [
+    "/assets/snowwidepath/block_0.png",
+    "/assets/snowwidepath/block_1.png",
+    "/assets/snowwidepath/block_2.png",
+    "/assets/snowwidepath/block_3.png",
+    "/assets/snowwidepath/block_4.png",
+    "/assets/snowwidepath/block_5.png",
+    "/assets/snowwidepath/block_6.png",
+    "/assets/snowwidepath/block_7.png",
+    "/assets/snowwidepath/block_8.png",
+    "/assets/snowwidepath/block_9.png",
+    "/assets/snowwidepath/block_10.png",
+    "/assets/snowwidepath/block_11.png",
+    "/assets/snowwidepath/block_12.png",
+    "/assets/snowwidepath/block_13.png",
+    "/assets/snowwidepath/block_14.png",
+    "/assets/snowwidepath/block_15.png",
+];
+
 /// Source path of the stairs block for every direction a flight climbs toward, in the contract
 /// order (+x, +y, -x, -y).
 pub const STAIRS_BLOCK_SOURCES: [(WorldCoord, &str); 4] = [

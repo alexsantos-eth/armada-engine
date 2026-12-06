@@ -608,6 +608,13 @@ class SnowPath(Path):
         return slab(0, False, [(0, SOIL_TOP, SNOW_SOIL), (SOIL_TOP, BED, SNOW)])
 
 
+class SnowWidePath(WidePath):
+    """The two-column road laid in snow: the wide bed with the tundra's snow and soil."""
+    folder = "snowwidepath"
+    mass = staticmethod(Snow.mass)
+    bare = staticmethod(SnowPath.bare)
+
+
 def noise(x, y, seed):
     """Smooth deterministic noise in about [−1, 1], over voxels."""
     x, y = x * 4, y * 4
@@ -681,6 +688,12 @@ def jobs():
         features = path.clear_of_bed(snow_edges + Snow.inside(SNOW_SEEDS[0] + mask))
         stones = vox_lib.voxelise(path.stones(200 + mask), SCALE, bake=False)
         yield path, f"block_{mask}.png", f"terrain_snow_path_{mask}", features, \
+            (lambda cells, path=path, stones=stones: path.carve(cells, stones))
+    for mask in WIDE_MASKS:
+        path = SnowWidePath(mask)
+        features = path.clear_of_bed(snow_edges + Snow.inside(SNOW_SEEDS[0] + mask))
+        stones = vox_lib.voxelise(path.stones(400 + mask), SCALE, bake=False)
+        yield path, f"block_{mask}.png", f"terrain_snow_path_wide_{mask}", features, \
             (lambda cells, path=path, stones=stones: path.carve(cells, stones))
     grass_edges = wrapped(Grass.edges())
     for mask in WIDE_MASKS:

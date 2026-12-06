@@ -28,6 +28,16 @@
     "settle",
     {
       "shot": "signposts-exit.png"
+    },
+    {
+      "teleport": [
+        -20,
+        -170
+      ]
+    },
+    "settle",
+    {
+      "shot": "signposts-snow.png"
     }
   ],
   "out": "shots",
