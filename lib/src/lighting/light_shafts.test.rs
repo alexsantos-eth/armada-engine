@@ -5,6 +5,8 @@ fn strength_follows_the_phase() {
     assert!(strength_for(BakePhase::Dawn) > 0.0);
     assert!(strength_for(BakePhase::Dawn) < 1.0 && strength_for(BakePhase::Day) < 1.0);
     assert!(strength_for(BakePhase::Day) > 0.0);
+    assert!(strength_for(BakePhase::Morning) > 0.0 && strength_for(BakePhase::Afternoon) > 0.0);
+    assert_eq!(strength_for(BakePhase::Dusk), 0.0);
     assert_eq!(strength_for(BakePhase::Sunset), 0.0);
     assert_eq!(strength_for(BakePhase::Night), 0.0);
 }

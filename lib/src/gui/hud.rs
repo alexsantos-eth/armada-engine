@@ -11,14 +11,17 @@ use crate::services::MacroquadUi;
 
 const PHASE_BUTTON_X: f32 = 32.0;
 const PHASE_BUTTON_Y: f32 = 108.0;
-const PHASE_BUTTON_WIDTH: f32 = 112.0;
+const PHASE_BUTTON_WIDTH: f32 = 100.0;
 const PHASE_BUTTON_HEIGHT: f32 = 28.0;
-const PHASE_BUTTON_GAP: f32 = 8.0;
+const PHASE_BUTTON_GAP: f32 = 6.0;
 
-const BAKE_PHASES: [BakePhase; 4] = [
+const BAKE_PHASES: [BakePhase; 7] = [
     BakePhase::Dawn,
+    BakePhase::Morning,
     BakePhase::Day,
+    BakePhase::Afternoon,
     BakePhase::Sunset,
+    BakePhase::Dusk,
     BakePhase::Night,
 ];
 

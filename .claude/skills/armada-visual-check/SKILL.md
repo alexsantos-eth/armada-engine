@@ -112,7 +112,7 @@ n, "run": bool}}`, `{"teleport": [x, y]}`, `{"phase": "..."}`, `{"edit": {...}}`
   `centre` fijos. Baja el `zoom` a 0.5 para ver varios chunks.
 - **Animación o física del jugador** → pasos `walk`, `jump`, `jetpack` y `wait`, con una captura
   en cada momento que quieras comparar.
-- **Luz** → la misma escena con `{"phase": "dawn"}`, `"day"`, `"sunset"` y `"night"`, cada una
+- **Luz** → la misma escena con `{"phase": "dawn"}`, `"morning"`, `"day"`, `"afternoon"`, `"sunset"`, `"dusk"` y `"night"`, cada una
   con su `settle` y su captura.
 
 Deja las escenas de un solo uso fuera del repo (`/tmp`, o la carpeta temporal de la sesión); si

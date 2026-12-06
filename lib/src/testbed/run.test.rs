@@ -12,7 +12,10 @@ fn run(json: &str) -> ScriptRun {
 #[test]
 fn every_phase_has_the_name_a_scene_calls_it_by() {
     assert_eq!(phase_name(BakePhase::Dawn), "dawn");
+    assert_eq!(phase_name(BakePhase::Morning), "morning");
     assert_eq!(phase_name(BakePhase::Day), "day");
+    assert_eq!(phase_name(BakePhase::Afternoon), "afternoon");
+    assert_eq!(phase_name(BakePhase::Dusk), "dusk");
     assert_eq!(phase_name(BakePhase::Sunset), "sunset");
     assert_eq!(phase_name(BakePhase::Night), "night");
     assert_eq!(phase_name(ScenePhase::Night.bake()), "night");

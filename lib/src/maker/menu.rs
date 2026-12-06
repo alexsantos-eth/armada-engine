@@ -276,11 +276,14 @@ pub(crate) fn surface_label(material: TerrainMaterial) -> &'static str {
 }
 
 /// The lights the settings offer, with the short name each chip carries.
-const LIGHTS: [(Option<BakePhase>, &str); 5] = [
+const LIGHTS: [(Option<BakePhase>, &str); 8] = [
     (None, "Auto"),
     (Some(BakePhase::Dawn), "Alba"),
+    (Some(BakePhase::Morning), "Mañana"),
     (Some(BakePhase::Day), "Día"),
-    (Some(BakePhase::Sunset), "Tarde"),
+    (Some(BakePhase::Afternoon), "Tarde"),
+    (Some(BakePhase::Sunset), "Ocaso"),
+    (Some(BakePhase::Dusk), "Anochecer"),
     (Some(BakePhase::Night), "Noche"),
 ];
 
@@ -642,8 +645,11 @@ fn settings(
         let rect = flow.row(if compact { target * 0.5 } else { target * 0.6 });
         widgets.push(Widget::new(rect, Look::Heading, text, Action::Nothing));
     };
-    heading(widgets, flow, "Luz del día");
-    let cells = flow.grid(LIGHTS.len(), LIGHTS.len(), target);
+    if !compact {
+        heading(widgets, flow, "Luz del día");
+    }
+    let chip = if compact { target.min(36.0) } else { target };
+    let cells = flow.grid(LIGHTS.len(), 4, chip);
     for (rect, (phase, label)) in cells.iter().zip(LIGHTS) {
         widgets.push(
             Widget::new(*rect, Look::Chip, label, Action::Phase(phase)).on(settings.phase == phase),
@@ -671,7 +677,9 @@ fn settings(
             settings.finger_paints,
         );
     }
-    heading(widgets, flow, "Depuración");
+    if !compact {
+        heading(widgets, flow, "Depuración");
+    }
     switch(
         widgets,
         flow,

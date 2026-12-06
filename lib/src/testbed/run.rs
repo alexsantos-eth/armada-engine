@@ -9,8 +9,11 @@ use iso::testbed::{Report, ReportEntity, ReportPlayer, Scene, SceneStep, Script,
 pub(crate) const fn phase_name(phase: BakePhase) -> &'static str {
     match phase {
         BakePhase::Dawn => "dawn",
+        BakePhase::Morning => "morning",
         BakePhase::Day => "day",
+        BakePhase::Afternoon => "afternoon",
         BakePhase::Sunset => "sunset",
+        BakePhase::Dusk => "dusk",
         BakePhase::Night => "night",
     }
 }
