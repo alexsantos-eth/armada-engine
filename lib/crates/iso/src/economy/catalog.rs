@@ -31,6 +31,9 @@ struct RawEconomy {
     schema_version: u32,
     currency: String,
     merchants: Vec<String>,
+    smiths: Vec<String>,
+    stock: Vec<String>,
+    buy_markup: u32,
     planet_spread: u32,
     catalog_size: usize,
     prices: Vec<RawPrice>,
@@ -51,6 +54,16 @@ pub enum EconomyError {
         id: String,
     },
     NoMerchants,
+    /// No smithy to sell tools in.
+    NoSmiths,
+    /// A blueprint listed both as a market and as a smithy.
+    BothKinds {
+        id: String,
+    },
+    /// A markup under 100 %, which would sell for less than the market pays.
+    CheapMarkup {
+        found: u32,
+    },
     /// A price or good that names an item or tool the item catalog does not declare.
     UnknownItem {
         id: String,
@@ -74,11 +87,23 @@ pub enum EconomyError {
     EmptyCatalog,
 }
 
+/// What a merchant trades.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum MerchantKind {
+    /// Buys what is gathered and sells materials.
+    Market,
+    /// Sells tools.
+    Smithy,
+}
+
 /// The validated economy.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct EconomyCatalog {
     currency: String,
     merchants: Vec<String>,
+    smiths: Vec<String>,
+    stock: Vec<String>,
+    buy_markup: u32,
     planet_spread: u32,
     catalog_size: usize,
     prices: BTreeMap<String, u32>,
@@ -93,7 +118,24 @@ impl EconomyCatalog {
 
     /// Whether an entity of this blueprint trades.
     pub fn is_merchant(&self, blueprint: &str) -> bool {
-        self.merchants.iter().any(|id| id == blueprint)
+        self.merchant_kind(blueprint).is_some()
+    }
+
+    /// What an entity of this blueprint trades, if it trades: materials at a market, tools at a
+    /// smithy.
+    pub fn merchant_kind(&self, blueprint: &str) -> Option<MerchantKind> {
+        if self.merchants.iter().any(|id| id == blueprint) {
+            Some(MerchantKind::Market)
+        } else if self.smiths.iter().any(|id| id == blueprint) {
+            Some(MerchantKind::Smithy)
+        } else {
+            None
+        }
+    }
+
+    /// The materials a market sells, in file order.
+    pub fn stock(&self) -> &[String] {
+        &self.stock
     }
 
     /// The base coins one unit of `item` fetches, if villages buy it.
@@ -132,7 +174,10 @@ pub fn parse_economy(
     if raw.merchants.is_empty() {
         return Err(EconomyError::NoMerchants);
     }
-    for id in &raw.merchants {
+    if raw.smiths.is_empty() {
+        return Err(EconomyError::NoSmiths);
+    }
+    for id in raw.merchants.iter().chain(&raw.smiths) {
         let known = entities
             .entities
             .iter()
@@ -140,6 +185,14 @@ pub fn parse_economy(
         if !known {
             return Err(EconomyError::UnknownMerchant { id: id.clone() });
         }
+    }
+    if let Some(id) = raw.smiths.iter().find(|id| raw.merchants.contains(id)) {
+        return Err(EconomyError::BothKinds { id: id.clone() });
+    }
+    if raw.buy_markup < 100 {
+        return Err(EconomyError::CheapMarkup {
+            found: raw.buy_markup,
+        });
     }
     if raw.planet_spread > MAX_PLANET_SPREAD {
         return Err(EconomyError::SpreadTooWide {
@@ -159,6 +212,11 @@ pub fn parse_economy(
         }
         if prices.insert(price.item.clone(), price.coins).is_some() {
             return Err(EconomyError::Duplicate { id: price.item });
+        }
+    }
+    for id in &raw.stock {
+        if !prices.contains_key(id) {
+            return Err(EconomyError::UnknownItem { id: id.clone() });
         }
     }
     let mut stocked = HashSet::new();
@@ -182,6 +240,9 @@ pub fn parse_economy(
     Ok(EconomyCatalog {
         currency: raw.currency,
         merchants: raw.merchants,
+        smiths: raw.smiths,
+        stock: raw.stock,
+        buy_markup: raw.buy_markup,
         planet_spread: raw.planet_spread,
         catalog_size: raw.catalog_size,
         prices,
@@ -254,6 +315,18 @@ impl Market {
     /// The offer for `tool`, if it is on the shelf today.
     pub fn offer(&self, tool: &str) -> Option<&Offer> {
         self.offers.iter().find(|offer| offer.tool == tool)
+    }
+
+    /// The coins one unit of `item` costs at a market, if it stocks it: the price villages pay,
+    /// marked up.
+    pub fn buy_price(&self, economy: &EconomyCatalog, item: &str) -> Option<u32> {
+        economy
+            .stock
+            .iter()
+            .any(|id| id == item)
+            .then(|| self.sell_price(economy, item))
+            .flatten()
+            .map(|sell| scaled(sell, economy.buy_markup))
     }
 
     /// The coins one unit of `item` fetches here, if villages buy it.

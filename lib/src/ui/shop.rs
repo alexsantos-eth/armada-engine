@@ -1,6 +1,7 @@
 //! Paints the shop with the kit: the umber panel, the paper rows, the tabs, the coin and the comic
 //! bubbles that offer it and report a trade.
 
+use iso::economy::MerchantKind;
 use macroquad::prelude::*;
 
 use super::draw::{draw_icon, draw_label, draw_piece, fit_size, rgb, text_width};
@@ -55,6 +56,9 @@ fn tab_piece(active: bool) -> &'static str {
         "shop_row"
     }
 }
+
+/// Room kept clear on each side of a tab's name.
+const TAB_PAD: f32 = 16.0;
 
 /// What an empty tab says.
 fn empty_note(tab: Tab) -> &'static str {
@@ -166,13 +170,26 @@ pub(crate) fn draw_shop(skin: &ClaySkin, frame: &ShopFrame, layout: &ShopLayout)
         Color::new(0.04, 0.03, 0.02, 0.45),
     );
     draw_piece(skin, "hotbar", layout.panel, 1.0);
-    for (tab, rect, name) in [
-        (Tab::Sell, layout.sell, "Vender"),
-        (Tab::Buy, layout.buy, "Comprar"),
-    ] {
+    // The smithy has one list, so its single tab takes the room of both, up to the close button.
+    let wide = Rect::new(
+        layout.sell.x,
+        layout.sell.y,
+        layout.close.x - 10.0 - layout.sell.x,
+        layout.sell.h,
+    );
+    let tabs: &[(Tab, Rect, &str)] = match frame.kind {
+        MerchantKind::Market => &[
+            (Tab::Sell, layout.sell, "Vender"),
+            (Tab::Buy, layout.buy, "Comprar"),
+        ],
+        MerchantKind::Smithy => &[(Tab::Buy, wide, "Herramientas")],
+    };
+    for &(tab, rect, name) in tabs {
         let active = frame.tab == tab;
         draw_piece(skin, tab_piece(active), rect, 1.0);
-        centred(skin, name, rect, 24.0, ink, ink);
+        // The name keeps a padding of TAB_PAD on each side, and shrinks to keep it.
+        let size = fit_size(skin, name, 24.0, rect.w - 2.0 * TAB_PAD);
+        centred(skin, name, rect, size, ink, ink);
     }
     draw_piece(skin, "badge", layout.close, 1.0);
     centred(skin, "X", layout.close, 22.0, ink, ink);
@@ -209,7 +226,10 @@ pub(crate) fn draw_market_marks(skin: &ClaySkin, marks: &[MarketMark], clock_ms:
         let side = shape.w * pose.scale;
         draw_piece(
             skin,
-            "market_mark",
+            match mark.kind {
+                MerchantKind::Market => "market_mark",
+                MerchantKind::Smithy => "smithy_mark",
+            },
             Rect::new(centre.x - side / 2.0, centre.y - side / 2.0, side, side),
             1.0,
         );

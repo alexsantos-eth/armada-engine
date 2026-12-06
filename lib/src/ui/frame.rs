@@ -63,6 +63,7 @@ pub(crate) struct ShopFrame {
     /// What the money is called, plural.
     pub(crate) currency: String,
     pub(crate) coins: u64,
+    pub(crate) kind: iso::economy::MerchantKind,
     pub(crate) tab: crate::shop::Tab,
     pub(crate) cursor: usize,
     pub(crate) rows: Vec<crate::shop::ShopRow>,

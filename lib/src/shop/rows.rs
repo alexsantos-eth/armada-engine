@@ -1,6 +1,8 @@
 //! The rows of each tab, and carrying out the trade a row stands for.
 
-use iso::economy::{EconomyCatalog, Market, TradeError, Wallet, buy_tool, sell_item};
+use iso::economy::{
+    EconomyCatalog, Market, MerchantKind, TradeError, Wallet, buy_item, buy_tool, sell_item,
+};
 use iso::inventory::Carried;
 use iso::items::ItemCatalog;
 
@@ -13,6 +15,8 @@ pub(crate) enum RowAction {
     Sell { item: String },
     /// Buy this tool off the shelf.
     Buy { tool: String },
+    /// Buy one unit of this material.
+    BuyItem { item: String },
 }
 
 /// One line of the shop.
@@ -34,6 +38,8 @@ pub(crate) struct ShopRow {
 
 /// Everything the rows are read from.
 pub(crate) struct ShopStock<'a> {
+    /// What the merchant trades: materials at a market, tools at a smithy.
+    pub(crate) kind: MerchantKind,
     pub(crate) carried: &'a Carried,
     pub(crate) wallet: &'a Wallet,
     pub(crate) market: &'a Market,
@@ -62,6 +68,29 @@ pub(crate) fn rows(tab: Tab, stock: &ShopStock<'_>) -> Vec<ShopRow> {
                     detail: format!("x{count}"),
                     coins: u64::from(unit) * u64::from(count),
                     enabled: true,
+                    note: None,
+                })
+            })
+            .collect(),
+        Tab::Buy if stock.kind == MerchantKind::Market => stock
+            .economy
+            .stock()
+            .iter()
+            .filter_map(|id| {
+                let unit = stock.market.buy_price(stock.economy, id)?;
+                let def = stock.items.item(id)?;
+                let owned = stock.carried.inventory.count(id);
+                Some(ShopRow {
+                    action: RowAction::BuyItem { item: id.clone() },
+                    icon: id.clone(),
+                    name: def.name.clone(),
+                    detail: if owned > 0 {
+                        format!("Tienes {owned}")
+                    } else {
+                        String::new()
+                    },
+                    coins: u64::from(unit),
+                    enabled: stock.wallet.coins() >= u64::from(unit),
                     note: None,
                 })
             })
@@ -125,6 +154,15 @@ pub(crate) fn trade(
                 })
                 .map_err(refusal)
         }
+        RowAction::BuyItem { item } => {
+            buy_item(&mut carried.inventory, wallet, market, economy, items, item)
+                .map(|coins| Traded {
+                    text: format!("Compraste {}", row.name),
+                    coins: u64::from(coins),
+                    earned: false,
+                })
+                .map_err(refusal)
+        }
         RowAction::Buy { tool } => buy_tool(&mut carried.toolbelt, wallet, market, items, tool)
             .map(|coins| Traded {
                 text: format!("Compraste {}", row.name),
@@ -140,6 +178,8 @@ const fn refusal(error: TradeError) -> &'static str {
         TradeError::NothingToSell => "No hay nada que vender",
         TradeError::NotOffered => "Ya no esta en venta",
         TradeError::TooPoor => "Faltan monedas",
+        TradeError::NotForSale => "Ya no esta en venta",
+        TradeError::NoRoom => "La mochila esta llena",
     }
 }
 

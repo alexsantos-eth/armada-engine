@@ -1,0 +1,67 @@
+{
+  "world": "procedural",
+  "window": [
+    360,
+    740
+  ],
+  "zoom": 2.2,
+  "phase": "day",
+  "centre": [
+    -12,
+    142
+  ],
+  "player": [
+    -13,
+    142
+  ],
+  "carry": [
+    {
+      "item": "wood",
+      "amount": 14
+    },
+    {
+      "item": "stone",
+      "amount": 6
+    },
+    {
+      "item": "fiber",
+      "amount": 9
+    },
+    {
+      "item": "copper_ore",
+      "amount": 2
+    }
+  ],
+  "wallet": 200,
+  "edits": [
+    {
+      "surface": {
+        "at": [
+          -13,
+          141
+        ],
+        "material": "grass"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          -13,
+          141
+        ],
+        "blueprint": "smithy"
+      }
+    }
+  ],
+  "steps": [
+    "settle",
+    {
+      "trade": "open"
+    },
+    {
+      "shot": "smithy-narrow-0-tools.png"
+    }
+  ],
+  "touch": true,
+  "out": "shots-smithy-narrow"
+}
