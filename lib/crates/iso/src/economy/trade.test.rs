@@ -108,3 +108,58 @@ fn a_tool_cannot_be_bought_without_the_coins_or_off_the_shelf_but_can_be_bought_
     assert_eq!(belt.count("copper_pickaxe"), 2);
     assert_eq!(rich.coins(), 300);
 }
+
+#[test]
+fn buying_a_material_pays_the_marked_up_price_and_fills_the_pack() {
+    let (items, economy, market) = (items(), economy(), market());
+    let mut inventory = Inventory::new(1);
+    let mut wallet = Wallet::with(10);
+    let price = buy_item(
+        &mut inventory,
+        &mut wallet,
+        &market,
+        &economy,
+        &items,
+        "wood",
+    )
+    .unwrap();
+    assert_eq!(price, 4);
+    assert_eq!(wallet.coins(), 6);
+    assert_eq!(inventory.count("wood"), 1);
+    assert_eq!(
+        buy_item(
+            &mut inventory,
+            &mut wallet,
+            &market,
+            &economy,
+            &items,
+            "copper_ore"
+        ),
+        Err(TradeError::NotForSale)
+    );
+    let mut poor = Wallet::with(3);
+    assert_eq!(
+        buy_item(&mut inventory, &mut poor, &market, &economy, &items, "wood"),
+        Err(TradeError::TooPoor)
+    );
+}
+
+#[test]
+fn buying_a_material_needs_room() {
+    let (items, economy, market) = (items(), economy(), market());
+    let mut inventory = Inventory::new(1);
+    inventory.add("stone", items.item("stone").unwrap().stack, &items);
+    let mut wallet = Wallet::with(10);
+    assert_eq!(
+        buy_item(
+            &mut inventory,
+            &mut wallet,
+            &market,
+            &economy,
+            &items,
+            "wood"
+        ),
+        Err(TradeError::NoRoom)
+    );
+    assert_eq!(wallet.coins(), 10);
+}

@@ -5,8 +5,9 @@ Este dominio es la economía básica del GDD (Fase 2): las monedas del jugador, 
 - **Moneda (`Wallet`).** La lleva el jugador, no el planeta: sobrevive al viaje. Se guarda como su propia parte versionada `systems.economy` (`ECONOMY_PART`), al lado de `world`, `inventory` y `drops`; un guardado sin la parte arranca con 0 monedas.
 - **Precios (`Market`).** El planeta mueve todos los precios un porcentaje fijo (`100 ± planetSpread`, sacado de la semilla con `derive_seed`): el mismo item vale más o menos según el mundo, tanto al vender como al comprar. Los precios van en monedas enteras y nunca bajan de una.
 - **Estante diario.** De las herramientas que declara `goods`, cada día del reloj del mundo (`clock_time(tick).day`) el mercado pone `catalogSize` sobre el estante, elegidas ordenándolas por `derive_seed(semilla del día, herramienta)`. Es función de la semilla y del día, nunca de un flujo con estado, así que dos clientes ven el mismo estante. Se muestra de la más barata a la más cara.
-- **Comerciantes.** `merchants` lista los blueprints que comercian. Hoy es el `market_stall` (el puesto de las aldeas, zonas `center` y `market`): el vendedor es el puesto. `pick_merchant` elige el más cercano a menos de `TRADE_REACH` columnas y `TRADE_LEVEL_REACH` bloques de los pies; en un empate gana el id menor.
-- **Comercio.** Vender (`sell_item`) saca del inventario hasta lo pedido (lo que lleve, si lleva menos) y paga el precio del mercado; comprar (`buy_tool`) cobra el precio del estante y da la herramienta al cinturón. No se vende lo que las aldeas no compran, ni se compra lo que no está hoy en el estante o sin monedas suficientes (una herramienta se puede comprar otra vez: el cinturón la cuenta) (`TradeError`).
+- **Comerciantes.** Dos tipos (`MerchantKind`): `merchants` lista los mercados (hoy el `market_stall`, zonas `center` y `market`), que compran lo recolectado y venden materiales; `smiths` lista las herrerías (hoy la `smithy`, zona `workshops`), que solo venden herramientas. Un blueprint no puede estar en las dos listas.
+- **Materiales a la venta.** `stock` son los items que el mercado vende, siempre disponibles, a su precio de compra del planeta multiplicado por `buyMarkup` (porcentaje, mínimo 100): `Market::buy_price`. El estante diario de herramientas es de la herrería. `pick_merchant` elige el más cercano a menos de `TRADE_REACH` columnas y `TRADE_LEVEL_REACH` bloques de los pies; en un empate gana el id menor.
+- **Comercio.** Vender (`sell_item`) saca del inventario hasta lo pedido (lo que lleve, si lleva menos) y paga el precio del mercado; comprar una herramienta (`buy_tool`, en la herrería) cobra el precio del estante y la da al cinturón; comprar un material (`buy_item`, en el mercado) cobra una unidad y la guarda en la mochila (`NotForSale`, `NoRoom`). No se vende lo que las aldeas no compran, ni se compra lo que no está hoy en el estante o sin monedas suficientes (una herramienta se puede comprar otra vez: el cinturón la cuenta) (`TradeError`).
 
 El dominio no dibuja nada ni conoce teclas: la tienda vive en el cliente (`src/shop`).
 
@@ -17,6 +18,9 @@ El dominio no dibuja nada ni conoce teclas: la tienda vive en el cliente (`src/s
   "schemaVersion": 1,
   "currency": "Monedas",
   "merchants": ["market_stall"],
+  "smiths": ["smithy"],
+  "stock": ["wood", "stone"],
+  "buyMarkup": 200,
   "planetSpread": 20,
   "catalogSize": 3,
   "prices": [{ "item": "wood", "coins": 2 }],
@@ -51,6 +55,7 @@ El dominio no dibuja nada ni conoce teclas: la tienda vive en el cliente (`src/s
   - Firma: `pub fn sell_item( inventory: &mut Inventory, wallet: &mut Wallet, market: &Market, economy: &EconomyCatalog, item: &str, amount: u32, ) -> Result<u64, TradeError> {`
 - [`buy_tool`](trade.rs) — Compra una herramienta del estante y devuelve su precio.
   - Firma: `pub fn buy_tool( toolbelt: &mut Toolbelt, wallet: &mut Wallet, market: &Market, items: &ItemCatalog, tool: &str, ) -> Result<u32, TradeError> {`
+- [`buy_item`](trade.rs) — Compra una unidad de un material del mercado y devuelve su precio.
 - [`TradeError`](trade.rs) — Por qué no hubo trato: `NothingToSell`, `NotOffered`, `TooPoor`.
 
 ### `merchant.rs`

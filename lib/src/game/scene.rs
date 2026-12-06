@@ -919,13 +919,14 @@ impl Game {
                     );
                     continue;
                 }
-                if self.economy.is_merchant(entity.type_()) {
+                if let Some(kind) = self.economy.merchant_kind(entity.type_()) {
                     self.market_marks.push(crate::shop::MarketMark {
                         at: (
                             ground.screen_x as f32,
                             (ground.screen_y - projection.tile_height * MARK_HEIGHT) as f32,
                         ),
                         side: crate::shop::mark_side(projection.tile_width as f32),
+                        kind,
                         near: self
                             .merchant
                             .as_ref()

@@ -1,6 +1,6 @@
 //! Which merchant the player can talk to from where they stand.
 
-use crate::economy::EconomyCatalog;
+use crate::economy::{EconomyCatalog, MerchantKind};
 use crate::entities::{Entity, get_entity_footprint_for};
 use crate::grid::WorldCoord;
 use crate::harvest::Feet;
@@ -18,6 +18,7 @@ pub struct Merchant {
     pub id: String,
     pub anchor: WorldCoord,
     pub blueprint: String,
+    pub kind: MerchantKind,
     /// Columns from the feet to its nearest cell.
     pub distance: f64,
 }
@@ -31,9 +32,10 @@ pub fn pick_merchant<'a>(
 ) -> Option<Merchant> {
     let mut best: Option<Merchant> = None;
     for entity in entities {
-        if !economy.is_merchant(entity.type_())
-            || (f64::from(entity.elevation()) - feet.elevation).abs() > TRADE_LEVEL_REACH
-        {
+        let Some(kind) = economy.merchant_kind(entity.type_()) else {
+            continue;
+        };
+        if (f64::from(entity.elevation()) - feet.elevation).abs() > TRADE_LEVEL_REACH {
             continue;
         }
         let nearest = get_entity_footprint_for(entity)
@@ -63,6 +65,7 @@ pub fn pick_merchant<'a>(
                     y: entity.y(),
                 },
                 blueprint: entity.type_().to_owned(),
+                kind,
                 distance,
             });
         }

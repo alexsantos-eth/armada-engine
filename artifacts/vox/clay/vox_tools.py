@@ -70,6 +70,14 @@ def copper_pickaxe():
             + lashing(22, 4, TIMBER))
 
 
+def smith_hammer():
+    """smith_hammer: a short stout handle and a heavy steel head set across the top (long along x,
+    so the face leads the swing): the smithy's sign."""
+    return (shaft(30, 4.5) + [box(0, 0, 29, 8, 8, 8, STEEL, 1.8), box(9, 0, 29.5, 8, 9, 9, STEEL, 1.6),
+                              box(-9, 0, 29, 7, 7, 7, STEEL, 1.4)]
+            + lashing(24, 4.5, TIMBER))
+
+
 def fiber_net():
     """fiber_net: a long pole with a hoop of cord on top and a pale net bag hanging from it."""
     bag = [box(-3, 0, 31, 5, 8, 3, NET, 1.0), box(-6, 0, 28, 5, 7, 3, NET, 1.0),
@@ -113,6 +121,7 @@ TOOLS = {name: grown(build) for name, build in {
     "fiber_net": fiber_net,
     "vine_trap": vine_trap,
     "copper_hook": copper_hook,
+    "smith_hammer": smith_hammer,
 }.items()}
 
 

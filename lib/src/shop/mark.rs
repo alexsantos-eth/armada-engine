@@ -1,5 +1,6 @@
 //! The icon that floats over a market: where it sits, how big it is and how it bobs.
 
+use iso::economy::MerchantKind;
 use macroquad::math::Rect;
 
 /// Real milliseconds of one bob.
@@ -19,6 +20,8 @@ pub(crate) struct MarketMark {
     pub(crate) at: (f32, f32),
     /// The icon's side in pixels.
     pub(crate) side: f32,
+    /// What it trades: a coin floats over a market, a hammer over a smithy.
+    pub(crate) kind: MerchantKind,
     /// Whether the player is within reach of this market.
     pub(crate) near: bool,
 }

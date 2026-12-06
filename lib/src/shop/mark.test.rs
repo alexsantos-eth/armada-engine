@@ -50,6 +50,7 @@ fn the_press_rect_is_centred_on_the_icon() {
     let mark = MarketMark {
         at: (200.0, 100.0),
         side: 50.0,
+        kind: MerchantKind::Market,
         near: true,
     };
     let rect = mark_rect(&mark);
