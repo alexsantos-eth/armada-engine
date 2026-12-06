@@ -597,74 +597,89 @@ def posed(boxes, turn, x, y, z):
     return out
 
 
-def ship_tile(color):
-    """A small bevelled cube of hull plating, 10 x 10 and 7 deep, its top at the pivot: laid on a
-    curved hull with its z along the surface normal, rows of them are the ship's skin."""
-    return [box(0, 0, -7, 10, 10, 7, color, 2.8)]
+SHIP_U = 14          # one brick of the ship, in voxels
 
 
-def ship_glass(color):
-    """A pane of the cockpit dome: a bevelled glass cube 9 x 9, 6 deep, its top at the pivot."""
-    return [box(0, 0, -6, 9, 9, 6, color, 2.4)]
+def ship_bricks(layers, tones, v0=0, tall=1.0, r=2.2, gap=1):
+    """Studless clay bricks from a layer map: layers[w][u] is a row of characters across v (from
+    v0), each a brick of SHIP_U in the colour `tones` gives it, "." none. A layer `tall` bricks high
+    makes a plate. The piece's pivot is the bottom middle of brick (0, 0, 0)."""
+    U, out = SHIP_U, []
+    for w, rows in enumerate(layers):
+        for u, row in enumerate(rows):
+            for i, ch in enumerate(row):
+                if ch != ".":
+                    out.append(box(u * U, (v0 + i) * U, w * U * tall, U - gap, U - gap, U * tall - gap, tones[ch], r))
+    return out
 
 
-def ship_tyre(color):
-    """One tread block of an engine's tyre: 9 along the engine, 10 round it, 8 deep, its top at
-    the pivot."""
-    return [box(0, 0, -8, 9, 10, 8, color, 2.6)]
+SHIP_TONES = dict(C=CREAM, R=RED, G=GLASS, D=SHIP_DARK)
 
 
-def ship_fin(color):
-    """A slab of the tail fin, 22 long, 7 thick, 14 tall, centred: stood on a slant it sweeps back."""
-    return [box(0, 0, -7, 22, 7, 14, color, 2.6)]
+def ship_hull(_color):
+    """The body of the ship from its building map: 9 bricks long (u, tail to nose) and 5 across,
+    three tall with a narrow deck on the back. Red tail, a red band behind the canopy, red front
+    corners and a red nose two bricks tall."""
+    return ship_bricks([
+        [".RRR.", "CCCCC", "CCCCC", "CCCCC", "CCCCC", "CCCCC", "RCCCR", ".CCC.", ".RRR."],
+        [".RRR.", "CCCCC", "CCCCC", "RCCCR", "CCCCC", "CCCCC", "RCCCR", ".CCC.", ".RRR."],
+        [".RRR.", "CCCCC", "CCCCC", "RRRRR", "CCCCC", "CCCCC", "CCCCC"],
+        [".RRR.", ".CRC.", "RRRRR"],
+    ], SHIP_TONES, v0=-2)
 
 
-def ship_wing(color):
-    """A plate of a wing, 13 x 13, 7 thick, centred."""
-    return [box(0, 0, -3.5, 13, 13, 7, color, 2.4)]
+def ship_canopy(_color):
+    """The glass canopy: a layer five bricks across, rounded off at the front, and a layer three
+    across on it."""
+    return ship_bricks([["GGGGG", "GGGGG", "GGGGG", ".GGG."],
+                        [".GGG.", ".GGG.", ".GGG."]], SHIP_TONES, v0=-2, r=3.4, gap=0)
 
 
-def ship_wing_tip(color):
-    """The rounded end of a wing, as thick as its plates."""
-    return [box(0, 0, -3.5, 13, 10, 7, color, 3.4)]
+def ship_fin(_color):
+    """The tail fin, one brick thick, stepping up and back: cream with a red leading edge and top."""
+    return ship_bricks([["C", "C", "R"], ["R", "R"]], SHIP_TONES)
 
 
-def ship_port(color):
-    """A small square hatch pressed into the hull side, 7 x 7, 4 thick, centred."""
-    return [box(0, 0, -2, 7, 7, 4, color, 1.6)]
-
-
-def ship_bar(color):
-    """The trim bar along a hull side, 26 long, 6 tall, 5 thick, with red caps at both ends."""
-    return [box(0, 0, -2.5, 20, 6, 5, color, 2), box(-12, 0, -2.5, 6, 6, 5, RED, 2),
-            box(12, 0, -2.5, 6, 6, 5, RED, 2)]
-
-
-def ship_dome(color):
-    """The glass under the cockpit panes, an ellipsoid the panes lie on."""
-    return [shape("ell", 0, 0, 0, 58, 44, 38, color)]
+def ship_wing(_color):
+    """A wing, four bricks out from the hull and two of chord, a plate thick: cream, red, cream and
+    a red tip."""
+    return ship_bricks([["CRCR", "CRCR"]], SHIP_TONES, tall=0.7)
 
 
 def ship_engine(color):
-    """An engine's dark hub along x and its glowing mouth at the back (-x): the tyre goes round it."""
-    return [shape("cyl", 0, 0, 0, 26, 22, 22, color, 3),
-            shape("cyl", -13, 0, 0, 3, 18, 18, FIRE, 1), shape("cyl", -14.5, 0, 0, 2, 10, 10, GLOW, 1)]
+    """An engine: a fat dark tyre along x, its tread in blocks round a hub, with the glowing mouth
+    sunk in its back (-x)."""
+    out = [shape("cyl", 0, 0, 0, 22, 26, 26, color, 4),
+           shape("cyl", -10.5, 0, 0, 3, 22, 22, FIRE, 1), shape("cyl", -11.5, 0, 0, 2, 14, 14, GLOW, 1)]
+    for k in range(10):
+        a = 2 * math.pi * k / 10
+        n = (0, math.cos(a), math.sin(a))
+        out += posed([box(0, 0, -7, 20, 10, 7, color, 2.6)], frame(n, (1, 0, 0)), 0, 19 * n[1], 19 * n[2])
+    return out
+
+
+def ship_bar(color):
+    """The trim bar along a hull side, three bricks long, with red caps at both ends."""
+    return [box(0, 0, 0, 34, 7, 7, color, 3), box(-19.5, 0, 0, 7, 7, 7, RED, 3),
+            box(19.5, 0, 0, 7, 7, 7, RED, 3)]
+
+
+def ship_brick(color):
+    """One loose brick of the ship."""
+    return [box(0, 0, 0, SHIP_U, SHIP_U, SHIP_U, color, 2.6)]
 
 
 RUNES = dict(blue=RUNE_BLUE, cyan=RUNE_CYAN, red=RED, dark=RUNE_DARK)
 
 # name → (builder, {variant: colour}); a single unnamed variant writes `<name>.vox`.
 PIECES = {
-    "ship_tile": (ship_tile, dict(cream=CREAM, red=RED, dark=SHIP_DARK)),
-    "ship_glass": (ship_glass, {"": GLASS, "light": ICE}),
-    "ship_tyre": (ship_tyre, {"": SHIP_DARK}),
-    "ship_fin": (ship_fin, dict(cream=CREAM, red=RED)),
-    "ship_wing": (ship_wing, dict(cream=CREAM, red=RED)),
-    "ship_wing_tip": (ship_wing_tip, dict(red=RED)),
-    "ship_dome": (ship_dome, {"": GLASS, "frame": WHITE}),
-    "ship_port": (ship_port, dict(red=RED, dark=SHIP_DARK)),
-    "ship_bar": (ship_bar, dict(cream=CREAM)),
+    "ship_hull": (ship_hull, {"": CREAM}),
+    "ship_canopy": (ship_canopy, {"": GLASS}),
+    "ship_fin": (ship_fin, {"": CREAM}),
+    "ship_wing": (ship_wing, {"": RED}),
     "ship_engine": (ship_engine, {"": SHIP_DARK}),
+    "ship_bar": (ship_bar, {"": CREAM}),
+    "ship_brick": (ship_brick, dict(cream=CREAM, red=RED)),
     "earth_mound": (lambda c: [box(0, 0, 0, 36, 30, 16, c, 7), box(2, 2, 14, 22, 18, 7, c, 4)], dict(earth=EARTH, dark=EARTH_DARK)),
     "leaf_block": (leaf(26, 26, 26, 6), LEAVES),
     "leaf_block_small": (leaf(20, 20, 20, 5), LEAVES),

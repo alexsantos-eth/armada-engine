@@ -17,11 +17,10 @@
 #   gable(nu, nv, …)    a pitched roof over it: each course steps 14 in and 12 up
 #   pyramid(sizes, …)   square courses, one per entry of `sizes` (cells per side)
 #   face_x / face_y     a door, window, shield or rune pressed onto a +x or a +y face
-import math
 import sys
 
 from vox_models import M, put, run
-from vox_prefabs import CREAM, SOOT, box, disc, frame, matmul, moved, piece, posed, rot_x, rot_y, rot_z, spun, turned
+from vox_prefabs import SHIP_U, SOOT, disc, matmul, moved, piece, posed, rot_x, rot_y, spun, turned
 
 
 def cells(n):
@@ -367,125 +366,30 @@ def house_garden_wood():
 
 
 def crashed_ship():
-    """crashed_ship: the player's red-and-cream ship, nose down in a crater at the middle of a 2 x 2
-    plot. The hull is built level first: a wedge, tall at the back and low at the nose, of rounded
-    square section, skinned in small bevelled cubes laid along its curves. A glass dome of the same
-    cubes sits over the front, a red band and spine run back to a swept tail fin, two fat tyres with
-    glowing mouths sit at the back corners and short striped wings stick out of the sides. Then the
-    whole ship is tilted nose down and rolled, and cut where it meets the ground."""
-    ship = []
-    tail, front, step = -68, 58, 10
+    """crashed_ship: the player's red-and-cream ship, assembled like its building map from studless
+    clay bricks: the hull, the glass canopy on its front half, the tail fin on the back deck, two
+    fat tyre engines at the back corners, a striped wing each side and a trim bar along each flank.
+    Then it is tipped nose down into a crater, cut where it meets the ground, with a few loose bricks
+    and broken slabs thrown round it."""
+    U = SHIP_U
 
-    def section(u):
-        t = (u - tail) / (front - tail)
-        a = 28 - 5 * max(0.0, t - 0.8) / 0.2
-        zb = 6 + 5 * max(0.0, t - 0.7) / 0.3
-        zt = 62 - 26 * max(0.0, t - 0.12) / 0.88
-        return a, zb, zt
+    def at(u, v, w):                    # a brick cell of the hull, in voxels
+        return 64 + (u - 4) * U, 64 + v * U, w * U
 
-    def skin(u, th):
-        a, zb, zt = section(u)
-        b, zc = (zt - zb) / 2, (zb + zt) / 2
-        c, s = math.cos(th), math.sin(th)
-        return (u, a * math.copysign(abs(c) ** 0.4, c), zc + b * math.copysign(abs(s) ** 0.4, s))
-
-    def normal(u, th):
-        p0, pu, pt = skin(u, th), skin(u + 0.5, th), skin(u, th + 0.01)
-        du = [pu[k] - p0[k] for k in range(3)]
-        dt = [pt[k] - p0[k] for k in range(3)]
-        n = (dt[1] * du[2] - dt[2] * du[1], dt[2] * du[0] - dt[0] * du[2], dt[0] * du[1] - dt[1] * du[0])
-        return n, du
-
-    def lay(name, tone, n, along, x, y, z):
-        ship.extend(posed(piece(name, tone), frame(n, along), x, y, z))
-
-    gx, gz, A, B, C = 18, section(18)[2] - 6, 32, 25, 22         # the cockpit dome
-
-    def in_dome(x, y, z, grow=1.0):
-        return ((x - gx) / A) ** 2 + (y / B) ** 2 + ((z - gz) / C) ** 2 < grow
-
-    def tone(u, y, z, n):
-        top, side = n[2] / math.sqrt(sum(v * v for v in n)), abs(y)
-        if u < tail + 16 or u > front - 14:
-            return "red"
-        if -26 < u < -12 and top > -0.35:
-            return "red"
-        if top > 0.8 and side < 6 and u < -12:
-            return "red"
-        return "cream"
-
-    # the hull: a core, then rings of plating round it, and plating over both ends
-    for u in range(tail + 5, front, step):
-        a, zb, zt = section(u)
-        ship.append(box(u, 0, zb + 3, step + 0.5, 2 * a - 6, zt - zb - 6, CREAM, min(a, (zt - zb) / 2) - 4))
-        dense = [skin(u, -math.pi / 2 + 2 * math.pi * k / 900) for k in range(901)]
-        length = sum(math.dist(dense[k][1:], dense[k - 1][1:]) for k in range(1, 901))
-        count = round(length / step)
-        run, k0 = 0.0, 0
-        for k in range(1, 901):
-            run += math.dist(dense[k][1:], dense[k - 1][1:])
-            if run >= length / count * (k0 + 0.5) and k0 < count:
-                th = -math.pi / 2 + 2 * math.pi * k / 900
-                x, y, z = skin(u, th)
-                k0 += 1
-                if in_dome(x, y, z, 1.1):
-                    continue
-                n, du = normal(u, th)
-                lay("ship_tile", tone(u, y, z, n), n, du, x, y, z)
-    for end, sign in ((front, 1), (tail, -1)):
-        a, zb, zt = section(end)
-        b, zc = (zt - zb) / 2, (zb + zt) / 2
-        for y in range(-int(a) + 5, int(a) - 3, step):
-            for z in range(int(zb) + 5, int(zt) - 3, step):
-                if abs(y / a) ** 5 + abs((z - zc) / b) ** 5 < 0.85:
-                    lay("ship_tile", "red" if sign > 0 else "cream", (sign, 0, 0), (0, 1, 0), end + sign * 1.5, y, z)
-    # the cockpit: a glass core and rows of panes round it
-    ship.extend(moved(piece("ship_dome", "frame"), gx, 0, gz - C))
-    for row, phi in enumerate((0.08, 0.38, 0.68, 0.98, 1.26)):
-        perim = 2 * math.pi * math.sqrt((A * A + B * B) / 2) * math.cos(phi)
-        count = max(1, round(perim / step))
-        for k in range(count):
-            th = 2 * math.pi * k / count
-            x, y, z = A * math.cos(phi) * math.cos(th), B * math.cos(phi) * math.sin(th), C * math.sin(phi)
-            if gz + z < section(gx + x)[2] - 4 and abs(y) > section(gx + x)[0] - 6:
-                continue
-            lay("ship_glass", "light" if (row + k) % 2 else "", (x / A / A, y / B / B, z / C / C), (-math.sin(th), math.cos(th), 0),
-                gx + x, y, gz + z + 1)
-    lay("ship_glass", "", (0, 0, 1), (1, 0, 0), gx, 0, gz + C + 1)
-    # the tail fin: slabs leaning back on the spine, cream below and red above
-    for tone_, dz in (("cream", 0), ("red", 13)):
-        ship.extend(posed(piece("ship_fin", tone_), rot_y(-0.55), tail + 22 - dz * 0.62, 0, 64 + dz))
-    # the engines: a dark hub, a tyre of tread blocks round it and a glowing mouth at the back
+    ship = moved(piece("ship_hull"), *at(0, 0, 0))
+    ship += moved(piece("ship_canopy"), *at(3, 0, 3))
+    ship += moved(piece("ship_fin"), *at(0, 0, 4))
     for side in (-1, 1):
-        ex, ey, ez = tail + 4, side * 33, 30
-        ship.extend(moved(piece("ship_engine"), ex, ey, ez - 11))
-        for dx in (-5, 5):
-            for k in range(12):
-                al = 2 * math.pi * (k + (0.5 if dx > 0 else 0)) / 12
-                n = (0, math.cos(al), math.sin(al))
-                lay("ship_tyre", "", n, (1, 0, 0), ex + dx, ey + 20 * n[1], ez + 20 * n[2])
-    # the wings: plates swept back from the sides, red at the root, cream, red at the rounded tip
-    for side in (-1, 1):
-        tilt = matmul(rot_z(side * -0.22), rot_x(side * -0.08))
-        root = (-6, side * 24, 18)
-
-        def on_wing(cx, cy, cz=0.0):
-            p = (cx, side * cy, cz)
-            return [root[a] + sum(tilt[a][j] * p[j] for j in range(3)) for a in range(3)]
-
-        for k, tone_ in enumerate(("red", "red", "cream", "cream", "red")):
-            for j in range(3):
-                ship.extend(posed(piece("ship_wing", tone_), tilt, *on_wing(13 - 13 * j, 8 + 12 * k)))
-        for j in range(3):
-            ship.extend(posed(piece("ship_wing_tip", "red"), tilt, *on_wing(13 - 13 * j, 66)))
-    # the sides: a trim bar under the dome and a red hatch behind it
-    for side in (-1, 1):
-        lay("ship_bar", "cream", (0, side, 0), (1, 0, 0), 22, side * (section(22)[0] + 1), 16)
-        lay("ship_port", "red", (0, side, 0), (1, 0, 0), 44, side * (section(44)[0] + 1), 14)
-        lay("ship_port", "red", (0, side, 0), (1, 0, 0), -40, side * (section(-40)[0] + 1), 40)
-    # down: nose dipped, rolled a little, sunk where it struck
-    out = posed(ship, matmul(rot_y(0.17), rot_x(0.07)), 60, 64, -7)
-    # the crater: broken slabs and earth thrown up round the nose and under the belly
+        x, y, z = at(0, side * 3.3, 1.6)
+        ship += moved(piece("ship_engine"), x, y, z)
+        wing = piece("ship_wing")
+        x, y, z = at(3, side * 3, 1.3)
+        ship += moved(wing if side > 0 else spun(wing, 2), x + (0 if side > 0 else U), y, z)
+        x, y, z = at(4.5, side * 2.5, 0.4)
+        ship += moved(piece("ship_bar"), x, y + side * 3.5, z)
+    # down: nose dipped and rolled a little, sunk where it struck
+    out = posed(moved(ship, -64, -64, 0), matmul(rot_y(0.08), rot_x(0.04)), 64, 64, -3)
+    # the crater: broken slabs, thrown earth and bricks knocked loose
     for k, (x, y, z) in enumerate(((150, 10, 0), (162, 50, 0), (158, 104, 0), (128, 150, 0), (118, -30, 0),
                                    (80, 170, 0), (24, 160, 0), (-30, 120, 0), (-30, 4, 0), (50, -40, 0),
                                    (172, 80, 4), (146, 30, 6))):
@@ -493,6 +397,8 @@ def crashed_ship():
     for x, y, v in ((150, 36, "earth"), (164, 78, "dark"), (148, 122, "earth"), (156, -6, "dark"),
                     (140, 140, "dark"), (12, 154, "earth")):
         out += put("earth_mound", x, y, 0, v)
+    out += put("ship_brick", 112, 150, 0, "red") + put("ship_brick", 128, 162, 0, "cream")
+    out += put("ship_brick", 176, 116, 0, "cream") + put("ship_brick", 100, -34, 0, "red")
     out += put("ash", -36, 64, 0) + put("ash", -26, 30, 0) + put("ash", -30, 96, 0)
     out += put("crate", 166, 170, 0) + put("barrel", 40, 172, 0)
     out += put("grass_tuft", 172, 150, 0, "green") + put("grass_tuft", 0, 170, 0, "light")

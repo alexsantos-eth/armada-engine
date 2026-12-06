@@ -1489,7 +1489,7 @@
       "source": "/assets/barren/block_ground_grove_scrub_1x2-reflection.png",
       "dataTiles": "1x2x2",
       "frame": {
-        "x": 352,
+        "x": 846,
         "y": 1807,
         "width": 351,
         "height": 284
@@ -1539,7 +1539,7 @@
       "source": "/assets/barren/block_ground_grove_scrub_2x1-reflection.png",
       "dataTiles": "2x1x2",
       "frame": {
-        "x": 704,
+        "x": 1198,
         "y": 1807,
         "width": 349,
         "height": 284
@@ -3464,10 +3464,10 @@
       "source": "/assets/building/block_crashed_ship.png",
       "dataTiles": "2x2x2",
       "frame": {
-        "x": 1054,
+        "x": 352,
         "y": 1807,
         "width": 493,
-        "height": 283
+        "height": 286
       },
       "frames": null,
       "anchor": {
@@ -3476,9 +3476,9 @@
       },
       "ink": {
         "x": -0.7875,
-        "y": -0.697097,
+        "y": -0.706474,
         "width": 1.540625,
-        "height": 0.884582
+        "height": 0.89396
       },
       "colorVariants": 1,
       "sway": null
