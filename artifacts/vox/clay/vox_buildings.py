@@ -388,7 +388,13 @@ def crashed_ship():
         x, y, z = at(4.5, side * 2.5, 0.4)
         ship += moved(piece("ship_bar"), x, y + side * 3.5, z)
     # down: nose dipped and rolled a little, sunk where it struck
-    out = posed(moved(ship, -64, -64, 0), matmul(rot_y(0.08), rot_x(0.04)), 64, 64, -3)
+    return posed(moved(ship, -64, -64, 0), matmul(rot_y(0.08), rot_x(0.04)), 64, 64, -3) + crash_site_ground()
+
+
+def crash_site_ground():
+    """What lies round the crashed ship: the crater's broken slabs, thrown earth, ash and the bricks
+    knocked loose. mesh_ship.py renders the ship itself from its own pieces over this."""
+    out = []
     # the crater: broken slabs, thrown earth and bricks knocked loose
     for k, (x, y, z) in enumerate(((150, 10, 0), (162, 50, 0), (158, 104, 0), (128, 150, 0), (118, -30, 0),
                                    (80, 170, 0), (24, 160, 0), (-30, 120, 0), (-30, 4, 0), (50, -40, 0),
