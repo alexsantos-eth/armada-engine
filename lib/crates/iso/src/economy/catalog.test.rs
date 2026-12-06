@@ -9,12 +9,15 @@ pub(crate) fn items() -> ItemCatalog {
     parse_items(catalog_json(), &entities()).unwrap()
 }
 
-/// The item fixtures' entities plus a market stall.
+/// The item fixtures' entities plus a market stall and a smithy.
 pub(crate) fn world_entities() -> EntityCatalog {
     let mut catalog = entities();
     let mut stall = catalog.entities[0].clone();
     "market_stall".clone_into(&mut stall.id);
+    let mut smithy = stall.clone();
+    "smithy".clone_into(&mut smithy.id);
     catalog.entities.push(stall);
+    catalog.entities.push(smithy);
     catalog
 }
 
@@ -23,6 +26,9 @@ pub(crate) fn economy_json() -> &'static str {
         "schemaVersion": 1,
         "currency": "Monedas",
         "merchants": ["market_stall"],
+        "smiths": ["smithy"],
+        "stock": ["wood", "stone"],
+        "buyMarkup": 200,
         "planetSpread": 20,
         "catalogSize": 2,
         "prices": [
@@ -58,6 +64,12 @@ fn the_fixture_parses() {
     assert_eq!(economy.currency(), "Monedas");
     assert!(economy.is_merchant("market_stall"));
     assert!(!economy.is_merchant("tree"));
+    assert_eq!(
+        economy.merchant_kind("market_stall"),
+        Some(MerchantKind::Market)
+    );
+    assert_eq!(economy.merchant_kind("smithy"), Some(MerchantKind::Smithy));
+    assert_eq!(economy.stock(), ["wood", "stone"]);
     assert_eq!(economy.base_price("stone"), Some(3));
     assert_eq!(economy.base_price("fiber"), None);
     assert_eq!(economy.goods().len(), 3);
@@ -113,6 +125,24 @@ fn bad_content_is_refused_by_name() {
         Err(EconomyError::UnknownMerchant {
             id: "rabbit".into()
         })
+    );
+    assert_eq!(
+        parse(&with(set("/smiths", serde_json::json!([])))),
+        Err(EconomyError::NoSmiths)
+    );
+    assert_eq!(
+        parse(&with(set("/smiths/0", "market_stall".into()))),
+        Err(EconomyError::BothKinds {
+            id: "market_stall".into()
+        })
+    );
+    assert_eq!(
+        parse(&with(set("/buyMarkup", 90.into()))),
+        Err(EconomyError::CheapMarkup { found: 90 })
+    );
+    assert_eq!(
+        parse(&with(set("/stock/0", "fiber".into()))),
+        Err(EconomyError::UnknownItem { id: "fiber".into() })
     );
     assert_eq!(
         parse(&with(set("/planetSpread", 95.into()))),
@@ -202,4 +232,14 @@ fn prices_scale_and_never_reach_zero() {
     assert_eq!(scaled(10, 80), 8);
     assert_eq!(scaled(1, 10), 1);
     assert_eq!(scaled(3, 150), 5);
+}
+
+#[test]
+fn a_market_sells_its_stock_dearer_than_it_buys() {
+    let economy = economy();
+    let market = Market::open(&economy, 5, 0);
+    let sell = market.sell_price(&economy, "wood").unwrap();
+    assert_eq!(market.buy_price(&economy, "wood"), Some(scaled(sell, 200)));
+    assert!(market.buy_price(&economy, "wood") > Some(sell));
+    assert_eq!(market.buy_price(&economy, "copper_ore"), None);
 }

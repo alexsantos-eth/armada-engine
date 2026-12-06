@@ -1,6 +1,8 @@
 //! What an open shop remembers: the tab, and the row under the cursor.
 
-/// The two lists a merchant offers.
+use iso::economy::MerchantKind;
+
+/// The two lists a merchant offers. A smithy only has the second: it sells tools and buys nothing.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Tab {
     /// What the player carries that villages pay for.
@@ -31,14 +33,23 @@ pub(crate) enum ShopEvent {
 /// An open shop.
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) struct Shop {
+    pub(crate) kind: MerchantKind,
     pub(crate) tab: Tab,
     pub(crate) cursor: usize,
 }
 
 impl Shop {
     /// A shop that opens on what the player most likely came to do.
-    pub(crate) const fn open(tab: Tab) -> Self {
-        Self { tab, cursor: 0 }
+    pub(crate) const fn open(kind: MerchantKind, tab: Tab) -> Self {
+        let tab = match kind {
+            MerchantKind::Market => tab,
+            MerchantKind::Smithy => Tab::Buy,
+        };
+        Self {
+            kind,
+            tab,
+            cursor: 0,
+        }
     }
 
     /// Takes a key with `len` rows in the current tab.
@@ -46,7 +57,7 @@ impl Shop {
         match key {
             ShopKey::Close => return ShopEvent::Close,
             ShopKey::Tab(tab) => {
-                if tab != self.tab {
+                if tab != self.tab && self.kind == MerchantKind::Market {
                     self.tab = tab;
                     self.cursor = 0;
                 }

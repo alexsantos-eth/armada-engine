@@ -25,6 +25,7 @@ fn the_sell_tab_lists_what_is_carried_and_paid_for() {
     carried.inventory.add("stone", 4, &items);
     let wallet = Wallet::default();
     let stock = ShopStock {
+        kind: MerchantKind::Market,
         carried: &carried,
         wallet: &wallet,
         market: &market,
@@ -49,6 +50,7 @@ fn the_buy_tab_shows_the_shelf_and_greys_out_what_cannot_be_bought() {
     carried.toolbelt.give(&owned, &items);
     let wallet = Wallet::with(0);
     let stock = ShopStock {
+        kind: MerchantKind::Smithy,
         carried: &carried,
         wallet: &wallet,
         market: &market,
@@ -79,6 +81,7 @@ fn choosing_a_row_trades_and_says_so() {
     carried.inventory.add("wood", 5, &items);
     let mut wallet = Wallet::default();
     let stock = ShopStock {
+        kind: MerchantKind::Market,
         carried: &carried,
         wallet: &wallet,
         market: &market,
@@ -118,4 +121,39 @@ fn choosing_a_row_trades_and_says_so() {
     // Buying it again is fine: there are two now.
     trade(&pick, &mut carried, &mut rich, &market, &economy, &items).unwrap();
     assert_eq!(carried.toolbelt.count(&offer.tool), 2);
+}
+
+#[test]
+fn a_market_sells_materials_and_a_smithy_sells_tools() {
+    let (items, economy) = world();
+    let market = market(&economy);
+    let mut carried = Carried::starting(6, &items);
+    let mut wallet = Wallet::with(1000);
+    let stock = |kind, carried, wallet| ShopStock {
+        kind,
+        carried,
+        wallet,
+        market: &market,
+        economy: &economy,
+        items: &items,
+    };
+    let goods = rows(Tab::Buy, &stock(MerchantKind::Market, &carried, &wallet));
+    assert_eq!(goods.len(), economy.stock().len());
+    assert!(
+        goods
+            .iter()
+            .all(|row| matches!(row.action, RowAction::BuyItem { .. }))
+    );
+    assert!(goods.iter().all(|row| items.item(&row.icon).is_some()));
+    let tools = rows(Tab::Buy, &stock(MerchantKind::Smithy, &carried, &wallet));
+    assert!(
+        tools
+            .iter()
+            .all(|row| matches!(row.action, RowAction::Buy { .. }))
+    );
+    let wood = goods.iter().find(|row| row.icon == "wood").unwrap().clone();
+    let said = trade(&wood, &mut carried, &mut wallet, &market, &economy, &items).unwrap();
+    assert_eq!(said.text, "Compraste Tronco");
+    assert_eq!(carried.inventory.count("wood"), 1);
+    assert_eq!(wallet.coins(), 1000 - wood.coins);
 }

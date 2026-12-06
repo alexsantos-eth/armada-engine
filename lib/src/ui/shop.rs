@@ -1,6 +1,7 @@
 //! Paints the shop with the kit: the umber panel, the paper rows, the tabs, the coin and the comic
 //! bubbles that offer it and report a trade.
 
+use iso::economy::MerchantKind;
 use macroquad::prelude::*;
 
 use super::draw::{draw_icon, draw_label, draw_piece, fit_size, rgb, text_width};
@@ -166,13 +167,19 @@ pub(crate) fn draw_shop(skin: &ClaySkin, frame: &ShopFrame, layout: &ShopLayout)
         Color::new(0.04, 0.03, 0.02, 0.45),
     );
     draw_piece(skin, "hotbar", layout.panel, 1.0);
-    for (tab, rect, name) in [
-        (Tab::Sell, layout.sell, "Vender"),
-        (Tab::Buy, layout.buy, "Comprar"),
-    ] {
+    let tabs: &[(Tab, Rect, &str)] = match frame.kind {
+        MerchantKind::Market => &[
+            (Tab::Sell, layout.sell, "Vender"),
+            (Tab::Buy, layout.buy, "Comprar"),
+        ],
+        // The smithy has one list, so its single tab takes the place of the first.
+        MerchantKind::Smithy => &[(Tab::Buy, layout.sell, "Herramientas")],
+    };
+    for &(tab, rect, name) in tabs {
         let active = frame.tab == tab;
         draw_piece(skin, tab_piece(active), rect, 1.0);
-        centred(skin, name, rect, 24.0, ink, ink);
+        let size = fit_size(skin, name, rect.w - 16.0, 24.0);
+        centred(skin, name, rect, size, ink, ink);
     }
     draw_piece(skin, "badge", layout.close, 1.0);
     centred(skin, "X", layout.close, 22.0, ink, ink);

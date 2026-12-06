@@ -1,7 +1,7 @@
 //! The economy in the frame: finding the merchant in reach, opening and driving the shop from the
 //! keyboard, the pointer and scripted runs, trading, and handing the shop to the HUD.
 
-use iso::economy::{Market, Merchant, pick_merchant};
+use iso::economy::{Market, Merchant, MerchantKind, pick_merchant};
 use iso::grid::to_chunk_coord;
 use iso::projection::GridPoint;
 use iso::services::{AudioService, NormalizedInput, SoundEvent};
@@ -80,6 +80,10 @@ impl Game {
 
     fn shop_stock(&self) -> ShopStock<'_> {
         ShopStock {
+            kind: self
+                .shop
+                .as_ref()
+                .map_or(MerchantKind::Market, |shop| shop.kind),
             carried: &self.carried,
             wallet: &self.wallet,
             market: &self.market,
@@ -179,9 +183,15 @@ impl Game {
     fn shop_command(&mut self, command: Command) {
         match command {
             Command::Open => {
-                if self.shop.is_none() && self.merchant.is_some() {
-                    let selling = !crate::shop::rows(Tab::Sell, &self.shop_stock()).is_empty();
-                    self.shop = Some(Shop::open(if selling { Tab::Sell } else { Tab::Buy }));
+                let kind = self.merchant.as_ref().map(|merchant| merchant.kind);
+                if let (None, Some(kind)) = (&self.shop, kind) {
+                    let carried = &self.carried;
+                    let selling = kind == MerchantKind::Market
+                        && self.items.item_ids().into_iter().any(|id| {
+                            carried.inventory.count(id) > 0
+                                && self.market.sell_price(&self.economy, id).is_some()
+                        });
+                    self.shop = Some(Shop::open(kind, if selling { Tab::Sell } else { Tab::Buy }));
                     self.audio.play(SoundEvent::InventoryOpen);
                 }
             }
@@ -270,6 +280,7 @@ impl Game {
     pub(crate) fn shop_frame(&self) -> Option<ShopFrame> {
         let shop = self.shop.as_ref()?;
         Some(ShopFrame {
+            kind: shop.kind,
             currency: self.economy.currency().to_owned(),
             coins: self.wallet.coins(),
             tab: shop.tab,

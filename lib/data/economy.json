@@ -2,6 +2,9 @@
   "schemaVersion": 1,
   "currency": "Monedas",
   "merchants": ["market_stall"],
+  "smiths": ["smithy"],
+  "stock": ["fiber", "leaf", "wood", "stone", "mushroom", "coconut"],
+  "buyMarkup": 200,
   "planetSpread": 20,
   "catalogSize": 3,
   "prices": [

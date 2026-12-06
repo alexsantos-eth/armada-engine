@@ -1,4 +1,4 @@
-//! Coins and the two ways to trade them: selling what was gathered, buying a tool.
+//! Coins and the ways to trade them: selling what was gathered, buying a material, buying a tool.
 
 use crate::economy::{EconomyCatalog, Market};
 use crate::inventory::{Inventory, Toolbelt};
@@ -47,6 +47,10 @@ pub enum TradeError {
     NotOffered,
     /// The wallet holds fewer coins than the price.
     TooPoor,
+    /// The market does not sell that material.
+    NotForSale,
+    /// The backpack has no room for it.
+    NoRoom,
 }
 
 /// Sells up to `amount` units of `item` at this market and returns the coins earned.
@@ -68,6 +72,28 @@ pub fn sell_item(
     let coins = u64::from(price) * u64::from(units);
     wallet.earn(coins);
     Ok(coins)
+}
+
+/// Buys one unit of the material `item` at a market and returns its price.
+pub fn buy_item(
+    inventory: &mut Inventory,
+    wallet: &mut Wallet,
+    market: &Market,
+    economy: &EconomyCatalog,
+    items: &ItemCatalog,
+    item: &str,
+) -> Result<u32, TradeError> {
+    let price = market
+        .buy_price(economy, item)
+        .ok_or(TradeError::NotForSale)?;
+    if wallet.coins() < u64::from(price) {
+        return Err(TradeError::TooPoor);
+    }
+    if inventory.add(item, 1, items) > 0 {
+        return Err(TradeError::NoRoom);
+    }
+    wallet.spend(u64::from(price));
+    Ok(price)
 }
 
 /// Buys one `tool` off today's shelf into the belt and returns its price.
