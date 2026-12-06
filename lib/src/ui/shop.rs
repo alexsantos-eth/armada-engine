@@ -57,6 +57,9 @@ fn tab_piece(active: bool) -> &'static str {
     }
 }
 
+/// Room kept clear on each side of a tab's name.
+const TAB_PAD: f32 = 16.0;
+
 /// What an empty tab says.
 fn empty_note(tab: Tab) -> &'static str {
     match tab {
@@ -167,18 +170,25 @@ pub(crate) fn draw_shop(skin: &ClaySkin, frame: &ShopFrame, layout: &ShopLayout)
         Color::new(0.04, 0.03, 0.02, 0.45),
     );
     draw_piece(skin, "hotbar", layout.panel, 1.0);
+    // The smithy has one list, so its single tab takes the room of both, up to the close button.
+    let wide = Rect::new(
+        layout.sell.x,
+        layout.sell.y,
+        layout.close.x - 10.0 - layout.sell.x,
+        layout.sell.h,
+    );
     let tabs: &[(Tab, Rect, &str)] = match frame.kind {
         MerchantKind::Market => &[
             (Tab::Sell, layout.sell, "Vender"),
             (Tab::Buy, layout.buy, "Comprar"),
         ],
-        // The smithy has one list, so its single tab takes the place of the first.
-        MerchantKind::Smithy => &[(Tab::Buy, layout.sell, "Herramientas")],
+        MerchantKind::Smithy => &[(Tab::Buy, wide, "Herramientas")],
     };
     for &(tab, rect, name) in tabs {
         let active = frame.tab == tab;
         draw_piece(skin, tab_piece(active), rect, 1.0);
-        let size = fit_size(skin, name, rect.w - 16.0, 24.0);
+        // The name keeps a padding of TAB_PAD on each side, and shrinks to keep it.
+        let size = fit_size(skin, name, 24.0, rect.w - 2.0 * TAB_PAD);
         centred(skin, name, rect, size, ink, ink);
     }
     draw_piece(skin, "badge", layout.close, 1.0);
