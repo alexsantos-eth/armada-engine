@@ -7,8 +7,11 @@ use crate::time::{TICKS_PER_DAY, TICKS_PER_HOUR, WORLD_START_TICK};
 fn shadow_direction_is_a_unit_vector() {
     for (name, phase) in [
         ("dawn", DAWN),
+        ("morning", MORNING),
         ("day", DAY),
+        ("afternoon", AFTERNOON),
         ("sunset", SUNSET),
+        ("dusk", DUSK),
         ("night", NIGHT),
     ] {
         let length = phase.shadow.dir_x.hypot(phase.shadow.dir_y);
@@ -36,43 +39,55 @@ fn opacity_is_the_sun_and_the_phase_together() {
 #[test]
 fn bake_phases_name_and_resolve_each_authored_light() {
     assert_eq!(BakePhase::Dawn.label(), "AMANECER");
+    assert_eq!(BakePhase::Morning.label(), "MAÑANA");
     assert_eq!(BakePhase::Day.label(), "DIA");
+    assert_eq!(BakePhase::Afternoon.label(), "TARDE");
+    assert_eq!(BakePhase::Dusk.label(), "ANOCHECER");
     assert_eq!(BakePhase::Sunset.label(), "ATARDECER");
     assert_eq!(BakePhase::Night.label(), "NOCHE");
     assert_eq!(BakePhase::Dawn.light(), DAWN);
+    assert_eq!(BakePhase::Morning.light(), MORNING);
     assert_eq!(BakePhase::Day.light(), DAY);
+    assert_eq!(BakePhase::Afternoon.light(), AFTERNOON);
+    assert_eq!(BakePhase::Dusk.light(), DUSK);
     assert_eq!(BakePhase::Sunset.light(), SUNSET);
     assert_eq!(BakePhase::Night.light(), NIGHT);
 }
 
 #[test]
-fn the_clock_rules_dawn_from_six_to_nine() {
-    assert_eq!(phase_at(6 * TICKS_PER_HOUR), BakePhase::Dawn);
-    assert_eq!(phase_at(8 * TICKS_PER_HOUR), BakePhase::Dawn);
-    assert_eq!(
-        phase_at(9 * TICKS_PER_HOUR - 1),
-        BakePhase::Dawn,
-        "one tick before nine still reads as dawn"
+fn the_clock_walks_the_seven_phases_in_order() {
+    let at = |hour: u64| phase_at(hour * TICKS_PER_HOUR);
+    let before = |hour: u64| phase_at(hour * TICKS_PER_HOUR - 1);
+    assert_eq!(at(6), BakePhase::Dawn);
+    assert_eq!(before(8), BakePhase::Dawn);
+    assert_eq!(at(8), BakePhase::Morning);
+    assert_eq!(before(10), BakePhase::Morning);
+    assert_eq!(at(10), BakePhase::Day);
+    assert_eq!(at(12), BakePhase::Day);
+    assert_eq!(before(15), BakePhase::Day);
+    assert_eq!(at(15), BakePhase::Afternoon);
+    assert_eq!(before(17), BakePhase::Afternoon);
+    assert_eq!(at(17), BakePhase::Sunset);
+    assert_eq!(before(19), BakePhase::Sunset);
+    assert_eq!(at(19), BakePhase::Dusk);
+    assert_eq!(before(21), BakePhase::Dusk);
+}
+
+#[test]
+fn the_new_phases_sit_between_their_neighbours() {
+    assert!(
+        MORNING.shadow.stretch < DAWN.shadow.stretch && MORNING.shadow.stretch > DAY.shadow.stretch
     );
-}
-
-#[test]
-fn the_clock_rules_day_from_nine_to_five() {
-    assert_eq!(phase_at(9 * TICKS_PER_HOUR), BakePhase::Day);
-    assert_eq!(phase_at(12 * TICKS_PER_HOUR), BakePhase::Day);
-    assert_eq!(phase_at(17 * TICKS_PER_HOUR - 1), BakePhase::Day);
-}
-
-#[test]
-fn the_clock_rules_sunset_from_five_to_eight() {
-    assert_eq!(phase_at(17 * TICKS_PER_HOUR), BakePhase::Sunset);
-    assert_eq!(phase_at(19 * TICKS_PER_HOUR), BakePhase::Sunset);
-    assert_eq!(phase_at(20 * TICKS_PER_HOUR - 1), BakePhase::Sunset);
+    assert!(
+        AFTERNOON.shadow.stretch < SUNSET.shadow.stretch
+            && AFTERNOON.shadow.stretch > DAY.shadow.stretch
+    );
+    assert!(DUSK.opacity() < SUNSET.opacity() && DUSK.opacity() > NIGHT.opacity());
 }
 
 #[test]
 fn the_clock_rules_night_the_rest_of_the_day() {
-    assert_eq!(phase_at(20 * TICKS_PER_HOUR), BakePhase::Night);
+    assert_eq!(phase_at(21 * TICKS_PER_HOUR), BakePhase::Night);
     assert_eq!(phase_at(0), BakePhase::Night);
     assert_eq!(
         phase_at(5 * TICKS_PER_HOUR + TICKS_PER_HOUR - 1),
@@ -88,7 +103,7 @@ fn the_clock_rules_night_the_rest_of_the_day() {
 #[test]
 fn the_cycle_wraps_with_the_day() {
     for offset in [1, 7, 365] {
-        for hour in [0, 6, 9, 17, 20] {
+        for hour in [0, 6, 8, 10, 15, 17, 19, 21] {
             assert_eq!(
                 phase_at(hour * TICKS_PER_HOUR + offset * TICKS_PER_DAY),
                 phase_at(hour * TICKS_PER_HOUR),

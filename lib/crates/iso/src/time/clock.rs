@@ -3,7 +3,7 @@
 pub const TICKS_PER_SECOND: u64 = 20;
 pub const TICKS_PER_DAY: u64 = 20 * 60 * TICKS_PER_SECOND;
 pub const TICKS_PER_HOUR: u64 = TICKS_PER_DAY / 24;
-pub const WORLD_START_TICK: u64 = 8 * TICKS_PER_HOUR;
+pub const WORLD_START_TICK: u64 = 7 * TICKS_PER_HOUR;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct WorldClock {

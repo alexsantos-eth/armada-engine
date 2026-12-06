@@ -76,8 +76,11 @@ pub fn wind_level(strength: f64, time_ms: f64) -> f64 {
 pub fn bird_level(phase: BakePhase) -> f64 {
     match phase {
         BakePhase::Dawn => 1.0,
+        BakePhase::Morning => 0.85,
         BakePhase::Day => 0.7,
+        BakePhase::Afternoon => 0.55,
         BakePhase::Sunset => 0.4,
+        BakePhase::Dusk => 0.2,
         BakePhase::Night => 0.0,
     }
 }

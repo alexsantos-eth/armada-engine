@@ -51,7 +51,7 @@ la terminal cada captura que escribe y una línea de resumen al acabar.
 | `centre` | La celda alrededor de la que abre el mundo. En `blank` se aplana el chunk que la contiene. |
 | `window` | Tamaño de la ventana en píxeles, `[ancho, alto]`. Por defecto 960 × 600. |
 | `zoom` | Menos de 1 aleja la cámara y cabe más mundo; más de 1 la acerca. |
-| `phase` | Fija la luz a `dawn`, `day`, `sunset` o `night` durante toda la corrida. |
+| `phase` | Fija la luz a `dawn`, `morning`, `day`, `afternoon`, `sunset`, `dusk` o `night` durante toda la corrida. |
 | `player` | La celda en la que aparece el jugador, con la cámara ya encuadrada. |
 | `carry` | Items con que empieza el jugador, `[{ "item": "wood", "amount": 14 }]`; para encuadrar una tienda con algo que vender. |
 | `wallet` | Las monedas con que empieza el jugador. |
