@@ -556,7 +556,14 @@ def hull_tile(color):
 
 
 ROCKET_LEAN = math.radians(24)            # the crashed rocket's tilt, tail toward -x
-ROCKET_LENGTH, ROCKET_RADIUS, ROCKET_DEPTH = 132, 25.0, 20
+ROCKET_LENGTH, ROCKET_RADIUS, ROCKET_DEPTH = 152, 22.0, 25
+ROCKET_CELL = 5                           # voxels per clay cell of the rocket
+
+
+def _noise(i, j, k=0):
+    """A deterministic 0..99 for a lattice cell: the same dents on every run."""
+    h = (i * 73856093) ^ (j * 19349663) ^ (k * 83492791)
+    return (h ^ (h >> 13)) * 2654435761 % 100
 
 
 def _rocket_radius(s):
@@ -564,72 +571,84 @@ def _rocket_radius(s):
     r = ROCKET_RADIUS
     if s < 0:
         return -1.0
-    if s < 40:
-        return r * (1 - ((40 - s) / 40) ** 2) ** .5
-    if s < 100:
+    if s < 44:
+        return r * (1 - ((44 - s) / 44) ** 2) ** .5
+    if s < ROCKET_LENGTH - 32:
         return r
     if s <= ROCKET_LENGTH:
-        return r - 6 * ((s - 100) / (ROCKET_LENGTH - 100)) ** 1.6
+        return r - 5 * ((s - ROCKET_LENGTH + 32) / 32) ** 1.6
     return -1.0
 
 
-def _rocket_voxel(x, y, z, hull):
-    """The colour of the rocket at voxel (x, y, z) or None. The rocket is made upright as a smooth
-    solid, tilted about its nose tip and cut at the ground by the sampling itself, so the tilt is a
-    rotation of a clean shape, not a stack of shifted slices."""
+def _rocket_cell(i, j, k, hull):
+    """The colour of the rocket's cell (i, j, k), or None. The rocket is shaped upright as a smooth
+    oval cylinder, then tilted about its nose tip, driven into the ground and sampled on a lattice
+    of chunky clay cells. The crash is on the lattice too: the ground cuts it along a ragged line,
+    the crushed lower body bulges and loses chunks."""
+    cx, cy, cz = i * ROCKET_CELL + .5, j * ROCKET_CELL + .5, k * ROCKET_CELL + 2.5
+    # the ragged line where the body meets the ground: some columns are bitten higher than others
+    if cz < (0, 0, 5, 10, 15)[_noise(i, j) % 5]:
+        return None
     sin, cos = math.sin(ROCKET_LEAN), math.cos(ROCKET_LEAN)
-    rx, rz = x + .5, z + .5 + ROCKET_DEPTH
-    s, l, b = -rx * sin + rz * cos, rx * cos + rz * sin, y + .5
+    rx, rz = cx, cz + ROCKET_DEPTH
+    s, l, b = -rx * sin + rz * cos, rx * cos + rz * sin, cy
     r = math.hypot(l, b)
     body = _rocket_radius(s)
-    # the two antennae out of the tail
-    for dl, db in ((.22, .1), (-.12, -.2)):
-        t = s - ROCKET_LENGTH
-        if 0 <= t <= 22 and math.hypot(l - 6 * (dl > 0) + 3 * (dl < 0) - dl * t, b - db * t) <= 1.7:
-            return RED
+    if s < 56:                      # the metal folded up and burst outward, and chunks are gone
+        body += 4.5 * _noise(i, j, k) / 100
+        if s < 40 and _noise(i + 7, j - 3, k) < 30 - s * 3 // 4:
+            return None
     if r <= body:
-        if s > ROCKET_LENGTH - 4 and r < 11:
+        if s > ROCKET_LENGTH - 5 and r < 11:
             return SOOT
-        if s > ROCKET_LENGTH - 6:
+        if s > ROCKET_LENGTH - 8:
             return IRON
         # the porthole, turned toward the viewer, between the two bands
-        window = (s - 74) ** 2 + (l - 7) ** 2
-        if b > 0 and window < 9.5 ** 2 and r > body - 4:
-            return GLASS if window < 7 ** 2 else HULL_DARK
-        if s < 24:
-            return RED
-        if 52 <= s < 57 or 96 <= s < 101 or 120 <= s < 124:
+        window = (s - 84) ** 2 + (l - 6) ** 2
+        if b > 0 and window < 11 ** 2 and r > body - 6:
+            return GLASS if window < 7.5 ** 2 else HULL_DARK
+        if s < 30:
+            return RED if _noise(i, j, k) < 70 else HULL_DARK
+        if 56 <= s < 62 or 110 <= s < 116 or ROCKET_LENGTH - 30 <= s < ROCKET_LENGTH - 25:
             return HULL_DARK
         return hull
-    # four fins flaring out of the tail
-    if 78 <= s <= ROCKET_LENGTH - 2 and r > body - 3:
-        span = (s - 78) / (ROCKET_LENGTH - 80)
-        reach = ROCKET_RADIUS * .86 + 3 + 28 * span ** 1.5
-        if (abs(b) < 2.3 and abs(l) <= reach) or (abs(l) < 2.3 and abs(b) <= reach):
+    # four fins flaring out of the tail, one cell thick
+    if ROCKET_LENGTH - 58 <= s <= ROCKET_LENGTH - 2 and r > body - 4:
+        span = (s - ROCKET_LENGTH + 58) / 56
+        reach = ROCKET_RADIUS * .86 + 3 + 30 * span ** 1.5
+        if (abs(b) < 2.6 and abs(l) <= reach) or (abs(l) < 2.6 and abs(b) <= reach):
             return RED
     return None
 
 
 def rocket(color):
-    """The crashed rocket: a silver oval cylinder with a red nose cap, two darker bands, a porthole,
-    four red fins and a nozzle with two antennae, tilted 24 degrees about its nose tip, which is
-    driven 20 voxels into the ground (the sampling cuts it flat at z = 0). Fine one-voxel columns:
-    the clay skin does the rest. The pivot is where the axis meets the ground, as the nose tip's
-    foot."""
+    """The crashed rocket on a lattice of 5-voxel rounded clay cells, tilted 24 degrees about its
+    nose tip, which is driven 34 voxels into the ground: the nose is gone, the cut is ragged and the
+    crushed lower body bulges. Two thin antennae stand out of the tail. The pivot is where the
+    rocket's axis would meet the ground."""
     out = []
-    for x in range(-90, 50):
-        for y in range(-32, 32):
+    n = ROCKET_CELL
+    for i in range(-20, 12):
+        for j in range(-8, 8):
             run = None
-            for z in range(0, 160):
-                c = _rocket_voxel(x, y, z, color)
+            for k in range(0, 36):
+                c = _rocket_cell(i, j, k, color)
                 if run and run[0] == c:
                     run[2] += 1
                     continue
                 if run and run[0]:
-                    out.append(box(x + .5, y + .5, run[1], 1, 1, run[2], run[0], .45))
-                run = [c, z, 1]
+                    out.append(box(i * n + .5, j * n + .5, run[1] * n, n, n, run[2] * n, run[0], 2.1))
+                run = [c, k, 1]
             if run and run[0]:
-                out.append(box(x + .5, y + .5, run[1], 1, 1, run[2], run[0], .45))
+                out.append(box(i * n + .5, j * n + .5, run[1] * n, n, n, run[2] * n, run[0], 2.1))
+    sin, cos = math.sin(ROCKET_LEAN), math.cos(ROCKET_LEAN)
+    for dl, db in ((6, 3), (-4, -6)):
+        for t in range(6):
+            along = ROCKET_LENGTH - 4 + t * 4
+            off = dl + dl * t * .1
+            x = -along * sin + off * cos
+            z = along * cos + off * sin - ROCKET_DEPTH
+            out.append(box(x, db + db * t * .1, z, 3, 3, 5, RED, 1.2))
     return out
 
 
