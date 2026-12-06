@@ -366,26 +366,70 @@ def house_garden_wood():
 
 
 def crashed_ship():
-    """crashed_ship: the player's rocket, nose-down in the ground on the back row of a 2 x 2 plot
-    and leaning, a silver egg with a red tip, a porthole and red fins, in a ring of broken stone and
-    thrown earth; a few plates and crates lie in the front row."""
-    out = put("rocket", 70, 0, 0)
-    # the crater: a ring of broken slabs and earth round the buried nose
-    for k, (x, y, z) in enumerate(((70, -40, 0), (104, -22, 0), (112, 12, 0), (96, 40, 0), (58, 46, 0),
-                                   (30, 30, 0), (24, -4, 0), (40, -38, 0), (90, -40, 8), (106, 30, 6),
-                                   (44, 40, 8), (36, -22, 8), (78, 44, 12), (110, -2, 10))):
+    """crashed_ship: the player's red-and-cream ship, down in a crater at the middle of a 2 x 2
+    plot: striped cubes for the hull, a glass dome, swept striped wings, a swept tail fin and two
+    fat dark engine rings glowing at the back. One wing tip has snapped off and lies on the
+    ground; the nose is bedded in a ring of broken slabs and thrown earth. Built on a 12-voxel
+    lattice (u along the ship, v across it, w up), the ship's middle at (64, 64)."""
+    cx, cy = 64, 64
+    out = []
+
+    def cell(piece, u, v, w, tone="", half=False):
+        z = w * 12
+        return put(piece, cx + u * 12, cy + v * 12, z, tone)
+
+    # the hull: two decks of cubes five wide, striped in blocks of two, tapering to a bulb of a nose
+    def tone(u, v, w):
+        return "red" if (u // 2 + w + abs(v)) % 3 == 0 else "cream"
+
+    for w in (0, 1):
+        for u in range(-6, 4):
+            for v in range(-2, 3):
+                out += cell("ship_cube", u, v, w, tone(u, v, w))
+    for v in (-1, 0, 1):
+        out += cell("ship_cube", 4, v, 0, tone(4, v, 0)) + cell("ship_cube", 4, v, 1, tone(4, v, 1))
+    for v in (-1, 0, 1):
+        out += cell("ship_nose", 5, v, 0, "red" if v == 0 else "cream")
+    out += cell("ship_nose", 5, 0, 1, "red") + cell("ship_nose", 6, 0, 0, "cream")
+    # the cockpit: a glass dome over the front of the upper deck, rounded by lower cells at its edges
+    for u in range(0, 4):
+        out += cell("ship_dome", u, 0, 2)
+    for u in range(1, 3):
+        out += cell("ship_dome", u, 0, 3)
+    for u in range(0, 4):
+        out += cell("ship_dome_low", u, -1, 2) + cell("ship_dome_low", u, 1, 2)
+    # the tail: a raised block aft and the swept fin on it
+    for u in range(-6, -3):
+        for v in (-1, 0, 1):
+            out += cell("ship_cube", u, v, 2, tone(u, v, 2))
+    out += put("ship_fin", cx - 66, cy, 36, "cream") + put("ship_fin", cx - 66, cy, 60, "red")
+    # the wings: three cells out, four of chord, each row one cell further back, in stripes; the
+    # outer cell of the shaded wing has snapped off
+    for side in (-1, 1):
+        for r in range(3, 6):
+            for k in range(4):
+                if side == 1 and r == 5 and k >= 2:
+                    continue
+                u = 3 - r - k
+                out += put("ship_half", cx + u * 12, cy + side * r * 12, 6, "red" if (k + r) % 2 == 0 else "cream")
+    # the engines: rings of dark clay and the glow at the back
+    for side in (-1, 1):
+        for n in range(4):
+            out += put("ship_ring", cx - 80 - n * 8, cy + side * 28, 14)
+        out += put("ship_glow", cx - 114, cy + side * 28, 17)
+    # the crater: broken slabs and earth thrown up round the nose and under the belly
+    for k, (x, y, z) in enumerate(((140, 20, 0), (150, 60, 0), (146, 100, 0), (118, 118, 0), (118, 8, 0),
+                                   (90, 140, 0), (30, 140, 0), (8, 110, 0), (4, 20, 0), (60, 4, 0),
+                                   (160, 82, 6), (136, 40, 8))):
         out += put("flat_stone_small" if k % 2 else "flat_stone", x, y, z, "grey" if k % 3 else "dark")
-    for x, y, z, v in ((60, -30, 6, "dark"), (86, -34, 6, "earth"), (100, 22, 4, "dark"),
-                       (84, 36, 6, "earth"), (46, 24, 4, "dark"), (38, -10, 4, "earth")):
-        out += put("clod", x, y, z, v)
-    for x, y in ((122, -30), (126, 28), (20, 50), (124, 8), (52, 58), (18, -24), (120, 44)):
-        out += put("pebble_l" if x % 2 == 0 else "pebble_m", x, y, 0)
-    out += put("rock_s", 132, -10, 0) + put("rock_s", 12, 20, 0) + put("rock_s", 110, 54, 0)
-    # the front row: torn plates and the cargo that spilled
-    out += put("hull_tile", 70, 120, 0, "light") + put("hull_tile", 130, 100, 0, "dark")
-    out += put("crate", 100, 150, 0) + put("crate", 114, 142, 0) + put("crate", 106, 148, 12)
-    out += put("barrel", 40, 138, 0)
-    out += put("grass_tuft", 150, 120, 0, "green") + put("grass_tuft", 16, 160, 0, "light")
+    for x, y, v in ((150, 40, "earth"), (156, 78, "dark"), (136, 110, "earth"), (146, 22, "dark"),
+                    (132, 128, "dark"), (20, 130, "earth")):
+        out += put("earth_mound", x, y, 0, v)
+    out += put("ash", 8, 64, 0) + put("ash", 18, 30, 0) + put("ash", 14, 96, 0)
+    # the snapped wing tip, a plank of the same stripes, lying in the front row
+    out += put("ship_half", 116, 176, 0, "red") + put("ship_half", 104, 164, 0, "cream")
+    out += put("ship_half", 128, 164, 0, "cream") + put("crate", 160, 170, 0) + put("barrel", 40, 176, 0)
+    out += put("grass_tuft", 168, 150, 0, "green") + put("grass_tuft", 12, 168, 0, "light")
     return out
 
 

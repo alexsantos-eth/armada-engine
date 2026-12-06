@@ -72,6 +72,8 @@ WATER, WATER_DEEP, GLASS = "#4cc2e6", "#3586a8", "#9fe3ff"
 SNOW, SNOW_SHADE, ICE = "#f4f8fc", "#d3e2ee", "#bfe6f2"
 # the crashed ship (vox_buildings.py crashed_ship): pale hull metal, its shaded panels and a blue trim
 HULL, HULL_DARK, HULL_BLUE = "#d3dae1", "#8a96a6", "#3f6fb0"
+# the red-and-cream ship of the spawn (kit "nave"): warm cream plating and the dark of its engine rings
+CREAM, SHIP_DARK = "#efe0d6", "#4b3f4a"
 # New colours go at the end: the indices of the files already written must not move.
 PALETTE = [LEAF, LEAF_DARK, LEAF_AUTUMN, ROSETTE, WOOD, BIRCH, BIRCH_MARK, BARK, CUT, MOSS,
            RED, WHITE, YELLOW, PINK, CAP, STEM, DOT, OCHRE, RUST, ROCK, ROCK_DARK,
@@ -87,7 +89,7 @@ PALETTE = [LEAF, LEAF_DARK, LEAF_AUTUMN, ROSETTE, WOOD, BIRCH, BIRCH_MARK, BARK,
            SOIL_DEEP, SOIL_WET, CRACK, DEADWOOD, FUR,
            LEAF_DRY, CHAR, COPPER, FLINT, COPPER_BRIGHT, HANDLE, NET, BONE_EDGE,
            WATER, WATER_DEEP, GLASS, SNOW, SNOW_SHADE, ICE,
-           HULL, HULL_DARK, HULL_BLUE]
+           HULL, HULL_DARK, HULL_BLUE, CREAM, SHIP_DARK]
 
 
 def box(x, y, z0, sx, sy, sz, color, r):
@@ -652,11 +654,41 @@ def rocket(color):
     return out
 
 
+def ship_ring(color):
+    """An engine ring lying along x: a fat round tyre of dark clay with a lighter hub, 22 across, 8 deep."""
+    return disc(26, 8, color, "yz", rows=9) + [box(2, 0, 9, 6, 12, 12, HULL_DARK, 5)]
+
+
+def ship_glow(color):
+    """The hot mouth at the back of an engine: a bright disc, a little proud of the last ring."""
+    return disc(20, 4, color, "yz", rows=8)
+
+
+def ship_fin(color):
+    """A swept tail fin: three steps, each shorter and further back, so the edge is a slope and
+    not a rectangle."""
+    return [box(0, 0, 0, 26, 8, 12, color, 3), box(-4, 0, 12, 18, 8, 12, color, 3),
+            box(-8, 0, 24, 10, 8, 11, color, 3)]
+
+
+def ship_nose(color):
+    """The round nose of the ship: a block rounded on every edge as far as it goes, so it reads as a bulb."""
+    return [box(0, 0, 0, 12, 12, 12, color, 5.8)]
+
+
 RUNES = dict(blue=RUNE_BLUE, cyan=RUNE_CYAN, red=RED, dark=RUNE_DARK)
 
 # name → (builder, {variant: colour}); a single unnamed variant writes `<name>.vox`.
 PIECES = {
     "hull_block": (leaf(28, 52, 38, 12), dict(light=HULL, dark=HULL_DARK, red=RED, blue=HULL_BLUE)),
+    "ship_cube": (leaf(12, 12, 12, 4.6), dict(red=RED, cream=CREAM, dark=SHIP_DARK)),
+    "ship_half": (leaf(12, 12, 6, 2.6), dict(red=RED, cream=CREAM)),
+    "ship_nose": (ship_nose, dict(red=RED, cream=CREAM)),
+    "ship_dome": (leaf(12, 12, 12, 5.4), {"": GLASS}),
+    "ship_dome_low": (leaf(12, 12, 7, 3.4), {"": GLASS}),
+    "ship_ring": (ship_ring, {"": SHIP_DARK}),
+    "ship_glow": (ship_glow, {"": FIRE}),
+    "ship_fin": (ship_fin, dict(red=RED, cream=CREAM)),
     "hull_top": (leaf(30, 38, 16, 7), dict(light=HULL, dark=HULL_DARK, red=RED)),
     "hull_nose": (lambda c: [box(0, 0, 0, 26, 40, 30, c, 11), box(14, 0, 4, 16, 26, 20, c, 8)], dict(dark=HULL_DARK, light=HULL)),
     "hull_wing": (leaf(40, 46, 7, 3), dict(light=HULL, red=RED)),
