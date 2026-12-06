@@ -266,12 +266,16 @@ impl AmbientParticles {
         }
         let bright = matches!(
             env.phase,
-            BakePhase::Day | BakePhase::Dawn | BakePhase::Sunset
+            BakePhase::Dawn
+                | BakePhase::Morning
+                | BakePhase::Day
+                | BakePhase::Afternoon
+                | BakePhase::Sunset
         );
         self.pollen_accum += if bright { POLLEN_RATE * dt } else { 0.0 };
         self.firefly_accum += match env.phase {
             BakePhase::Night => FIREFLY_RATE * dt,
-            BakePhase::Sunset => SUNSET_FIREFLY_RATE * dt,
+            BakePhase::Sunset | BakePhase::Dusk => SUNSET_FIREFLY_RATE * dt,
             _ => 0.0,
         };
         self.snow_accum += SNOW_RATE * dt;

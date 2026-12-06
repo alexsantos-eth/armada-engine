@@ -22,29 +22,41 @@ impl PhaseLight {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum BakePhase {
     Dawn,
+    Morning,
     Day,
+    Afternoon,
     Sunset,
+    Dusk,
     Night,
 }
 
 /// The first hour of dawn, inclusive. Before it, night rules.
 pub const DAWN_START_HOUR: u64 = 6;
+/// The first hour of the morning, inclusive.
+pub const MORNING_START_HOUR: u64 = 8;
 /// The first hour of the day, inclusive.
-pub const DAY_START_HOUR: u64 = 9;
+pub const DAY_START_HOUR: u64 = 10;
+/// The first hour of the afternoon, inclusive.
+pub const AFTERNOON_START_HOUR: u64 = 15;
 /// The first hour of the sunset, inclusive.
 pub const SUNSET_START_HOUR: u64 = 17;
+/// The first hour of the dusk, inclusive.
+pub const DUSK_START_HOUR: u64 = 19;
 /// The first hour of the night, inclusive.
-pub const NIGHT_START_HOUR: u64 = 20;
+pub const NIGHT_START_HOUR: u64 = 21;
 
 /// The phase that rules the game clock at `tick`: the atmosphere follows the game's own 24-hour
-/// cycle, dawn from [`DAWN_START_HOUR`], day from [`DAY_START_HOUR`], sunset from
-/// [`SUNSET_START_HOUR`] and night from [`NIGHT_START_HOUR`].
+/// cycle: dawn from [`DAWN_START_HOUR`], morning, day, afternoon, sunset and dusk from their own
+/// start hours, and night from [`NIGHT_START_HOUR`].
 pub fn phase_at(tick: u64) -> BakePhase {
     let hour = (tick % TICKS_PER_DAY) / TICKS_PER_HOUR;
     match hour {
-        DAWN_START_HOUR..DAY_START_HOUR => BakePhase::Dawn,
-        DAY_START_HOUR..SUNSET_START_HOUR => BakePhase::Day,
-        SUNSET_START_HOUR..NIGHT_START_HOUR => BakePhase::Sunset,
+        DAWN_START_HOUR..MORNING_START_HOUR => BakePhase::Dawn,
+        MORNING_START_HOUR..DAY_START_HOUR => BakePhase::Morning,
+        DAY_START_HOUR..AFTERNOON_START_HOUR => BakePhase::Day,
+        AFTERNOON_START_HOUR..SUNSET_START_HOUR => BakePhase::Afternoon,
+        SUNSET_START_HOUR..DUSK_START_HOUR => BakePhase::Sunset,
+        DUSK_START_HOUR..NIGHT_START_HOUR => BakePhase::Dusk,
         _ => BakePhase::Night,
     }
 }
@@ -54,8 +66,11 @@ impl BakePhase {
     pub const fn label(self) -> &'static str {
         match self {
             Self::Dawn => "AMANECER",
+            Self::Morning => "MAÑANA",
             Self::Day => "DIA",
+            Self::Afternoon => "TARDE",
             Self::Sunset => "ATARDECER",
+            Self::Dusk => "ANOCHECER",
             Self::Night => "NOCHE",
         }
     }
@@ -64,8 +79,11 @@ impl BakePhase {
     pub const fn light(self) -> PhaseLight {
         match self {
             Self::Dawn => DAWN,
+            Self::Morning => MORNING,
             Self::Day => DAY,
+            Self::Afternoon => AFTERNOON,
             Self::Sunset => SUNSET,
+            Self::Dusk => DUSK,
             Self::Night => NIGHT,
         }
     }
@@ -82,6 +100,17 @@ pub const DAWN: PhaseLight = PhaseLight {
     shadow_strength: 0.85,
 };
 
+/// Morning: the sun climbing in the east, shadows shorter than dawn's and still leaning west.
+pub const MORNING: PhaseLight = PhaseLight {
+    shadow: ShadowProjection {
+        dir_x: -0.6,
+        dir_y: 0.8,
+        stretch: 1.15,
+        alpha: 0.34,
+    },
+    shadow_strength: 0.95,
+};
+
 /// Midday: light from the upper right, short shadows at full strength.
 pub const DAY: PhaseLight = PhaseLight {
     shadow: ShadowProjection {
@@ -93,6 +122,17 @@ pub const DAY: PhaseLight = PhaseLight {
     shadow_strength: 1.0,
 };
 
+/// Afternoon: the sun sinking towards the south, shadows lengthening again.
+pub const AFTERNOON: PhaseLight = PhaseLight {
+    shadow: ShadowProjection {
+        dir_x: 0.55,
+        dir_y: 0.835_164_654_424_503_3,
+        stretch: 1.15,
+        alpha: 0.34,
+    },
+    shadow_strength: 0.95,
+};
+
 /// Sunset: the sun low in the south, shadows as long as dawn's and turned a quarter.
 pub const SUNSET: PhaseLight = PhaseLight {
     shadow: ShadowProjection {
@@ -102,6 +142,17 @@ pub const SUNSET: PhaseLight = PhaseLight {
         alpha: 0.34,
     },
     shadow_strength: 0.85,
+};
+
+/// Dusk: the blue hour, the sun gone and the sky still lit, shadows soft and fading.
+pub const DUSK: PhaseLight = PhaseLight {
+    shadow: ShadowProjection {
+        dir_x: 0.8,
+        dir_y: 0.6,
+        stretch: 1.05,
+        alpha: 0.26,
+    },
+    shadow_strength: 0.7,
 };
 
 /// Night: a dim moon, shadows short and faint.

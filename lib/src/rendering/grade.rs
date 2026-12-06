@@ -219,6 +219,15 @@ pub const DAWN_GRADE: PhaseGrade = PhaseGrade {
     relief: 0.35,
 };
 
+/// Morning: the light still warm but already clean, between dawn and midday.
+pub const MORNING_GRADE: PhaseGrade = PhaseGrade {
+    tint: Color::new(1.0, 0.95, 0.86, 1.0),
+    saturation: 1.02,
+    lift: Color::new(0.0, 0.0, 0.0, 1.0),
+    sun: Vec3::new(0.6037, 0.4528, 0.6562),
+    relief: 0.7,
+};
+
 /// Midday: the scene untouched.
 pub const DAY_GRADE: PhaseGrade = PhaseGrade {
     tint: Color::new(1.0, 1.0, 1.0, 1.0),
@@ -228,6 +237,15 @@ pub const DAY_GRADE: PhaseGrade = PhaseGrade {
     relief: 1.0,
 };
 
+/// Afternoon: golden light, between midday and sunset.
+pub const AFTERNOON_GRADE: PhaseGrade = PhaseGrade {
+    tint: Color::new(1.0, 0.91, 0.76, 1.0),
+    saturation: 1.05,
+    lift: Color::new(0.0, 0.0, 0.0, 1.0),
+    sun: Vec3::new(0.6302, -0.415, 0.6562),
+    relief: 0.7,
+};
+
 /// Sunset: the amber hour, punchier than dawn.
 pub const SUNSET_GRADE: PhaseGrade = PhaseGrade {
     tint: Color::new(1.0, 0.7, 0.45, 1.0),
@@ -235,6 +253,15 @@ pub const SUNSET_GRADE: PhaseGrade = PhaseGrade {
     lift: Color::new(0.0, 0.0, 0.0, 1.0),
     sun: Vec3::new(-0.2935, -0.7856, 0.5446),
     relief: 0.35,
+};
+
+/// Dusk: the blue hour, cool violet light with the blacks starting to lift.
+pub const DUSK_GRADE: PhaseGrade = PhaseGrade {
+    tint: Color::new(0.62, 0.56, 0.82, 1.0),
+    saturation: 0.92,
+    lift: Color::new(0.006, 0.009, 0.024, 1.0),
+    sun: Vec3::new(0.4345, -0.5793, 0.6897),
+    relief: 0.7,
 };
 
 /// Night: the moonlit scene, cool, desaturated and with lifted blacks.
@@ -250,8 +277,11 @@ pub const NIGHT_GRADE: PhaseGrade = PhaseGrade {
 pub fn grade_for(phase: BakePhase) -> PhaseGrade {
     match phase {
         BakePhase::Dawn => DAWN_GRADE,
+        BakePhase::Morning => MORNING_GRADE,
         BakePhase::Day => DAY_GRADE,
+        BakePhase::Afternoon => AFTERNOON_GRADE,
         BakePhase::Sunset => SUNSET_GRADE,
+        BakePhase::Dusk => DUSK_GRADE,
         BakePhase::Night => NIGHT_GRADE,
     }
 }

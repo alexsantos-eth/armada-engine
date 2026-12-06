@@ -197,7 +197,8 @@ fn every_piece_of_every_view_fits_on_every_screen() {
                         assert!(x >= -0.01 && y >= -0.01, "{what}");
                         assert!(
                             x + w <= screen.0 + 0.01 && y + h <= screen.1 + 0.01,
-                            "{what}"
+                            "{what} {:?}",
+                            widget.rect
                         );
                     }
                 }
@@ -358,7 +359,7 @@ fn the_settings_group_the_light_the_world_and_the_readout() {
         .iter()
         .filter(|widget| matches!(widget.action, Action::Phase(_)))
         .count();
-    assert_eq!(phases, 5);
+    assert_eq!(phases, 8);
     for action in [Action::Terrain, Action::Jetpack, Action::Overlay] {
         assert!(laid.widgets.iter().any(|widget| widget.action == action));
     }

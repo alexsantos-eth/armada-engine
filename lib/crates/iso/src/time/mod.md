@@ -39,7 +39,7 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
   - Declaración: `pub const TICKS_PER_HOUR: u64 = TICKS_PER_DAY / 24;`
 
 - [`WORLD_START_TICK`](clock.rs) — Define el tick lógico desde el que comienza un mundo nuevo.
-  - Declaración: `pub const WORLD_START_TICK: u64 = 8 * TICKS_PER_HOUR;`
+  - Declaración: `pub const WORLD_START_TICK: u64 = 7 * TICKS_PER_HOUR;`
 
 
 ## Detalles de implementación

@@ -21,8 +21,11 @@ pub enum SceneWorld {
 #[serde(rename_all = "lowercase")]
 pub enum ScenePhase {
     Dawn,
+    Morning,
     Day,
+    Afternoon,
     Sunset,
+    Dusk,
     Night,
 }
 
@@ -31,8 +34,11 @@ impl ScenePhase {
     pub const fn bake(self) -> BakePhase {
         match self {
             Self::Dawn => BakePhase::Dawn,
+            Self::Morning => BakePhase::Morning,
             Self::Day => BakePhase::Day,
+            Self::Afternoon => BakePhase::Afternoon,
             Self::Sunset => BakePhase::Sunset,
+            Self::Dusk => BakePhase::Dusk,
             Self::Night => BakePhase::Night,
         }
     }

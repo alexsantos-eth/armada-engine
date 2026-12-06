@@ -61,21 +61,21 @@ fn phase_button_hit_selects_the_phase_under_a_click() {
             PHASE_BUTTON_X + 1.0 + PHASE_BUTTON_WIDTH + PHASE_BUTTON_GAP,
             PHASE_BUTTON_Y + 1.0
         ),
-        Some(BakePhase::Day)
+        Some(BakePhase::Morning)
     );
     assert_eq!(
         phase_button_hit(
             PHASE_BUTTON_X + 1.0 + (PHASE_BUTTON_WIDTH + PHASE_BUTTON_GAP) * 2.0,
             PHASE_BUTTON_Y + 1.0
         ),
-        Some(BakePhase::Sunset)
+        Some(BakePhase::Day)
     );
     assert_eq!(
         phase_button_hit(
             PHASE_BUTTON_X + 1.0 + (PHASE_BUTTON_WIDTH + PHASE_BUTTON_GAP) * 3.0,
             PHASE_BUTTON_Y + 1.0
         ),
-        Some(BakePhase::Night)
+        Some(BakePhase::Afternoon)
     );
     assert_eq!(phase_button_hit(10.0, PHASE_BUTTON_Y + 1.0), None);
     assert_eq!(phase_button_hit(31.0, PHASE_BUTTON_Y - 1.0), None);

@@ -122,8 +122,9 @@ pub fn shafts_around(field: &WorldSettlements, x: i32, y: i32) -> Vec<Shaft> {
 pub fn strength_for(phase: BakePhase) -> f32 {
     match phase {
         BakePhase::Dawn => 0.45,
-        BakePhase::Day => 0.35,
-        BakePhase::Sunset | BakePhase::Night => 0.0,
+        BakePhase::Morning => 0.4,
+        BakePhase::Day | BakePhase::Afternoon => 0.35,
+        BakePhase::Sunset | BakePhase::Dusk | BakePhase::Night => 0.0,
     }
 }
 
