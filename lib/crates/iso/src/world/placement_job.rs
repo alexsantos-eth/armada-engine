@@ -126,10 +126,15 @@ impl PlacementTask {
                 if let Some(settlements) = self.content.settlements.as_ref() {
                     let coords: Vec<_> = self.columns.iter().map(|column| column.coord).collect();
                     let _ = turf(&mut self.columns, &settlements.blocks_over(&coords));
-                    let streets: Vec<bool> = settlements
-                        .streets_over(&coords)
+                    let streets = settlements.streets_over(&coords);
+                    let widenings = crate::paths::level_widenings(
+                        &self.columns,
+                        &streets,
+                        &settlements.widenings_over(&coords),
+                    );
+                    let streets: Vec<bool> = streets
                         .into_iter()
-                        .zip(settlements.widenings_over(&coords))
+                        .zip(widenings)
                         .map(|(street, widening)| street || widening)
                         .collect();
                     let _ = pave(&mut self.columns, &streets);
