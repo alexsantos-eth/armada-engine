@@ -366,46 +366,27 @@ def house_garden_wood():
 
 
 def crashed_ship():
-    """crashed_ship: the player's scout ship, nose-first in the ground on the back row of a 2 x 2
-    plot, its tail still up in the air. The nose is buried in heaps of earth, the cockpit glass is
-    cracked, the wing on the shaded side is bent down to the ground, the other one is gone, one
-    engine hangs dead and the cargo it spilled lies in the front row."""
-    out = []
-    # the spine, tail to nose, each hull block eight voxels lower than the one behind it, with a
-    # rounded top tier over the first four and a burnt patch where the tail cracked
-    for i, (x, tone) in enumerate(((-34, "light"), (-6, "red"), (22, "light"), (50, "dark"), (78, "light"))):
-        z = 36 - 8 * i
-        out += put("hull_block", x, 0, z, tone)
-        if i < 4:
-            out += put("hull_top", x, 0, z + 34, "light" if tone != "red" else "red")
-    out += put("hull_nose", 106, 0, 0, "dark")
-    out += put("canopy", 80, 0, 36, "")                                        # the cracked cockpit glass
-    out += put("hull_tile", 88, 0, 62, "dark")                                  # the plate that was over it
-    out += put("scorch", -34, 0, 70) + put("scorch", -30, 6, 84)
-    # the tail: two engines, one dead and hanging, and the fin
-    out += put("thruster", -46, -13, 42) + put("thruster", -44, 13, 28)
-    out += put("hull_fin", -12, 0, 64, "light") + put("hull_tile", -12, 0, 106, "red")
-    # lit portholes along the shaded side, and the breach with its torn plates
-    out += face_y("window", -26, 26, 40, "lit") + face_y("window", -2, 26, 34, "lit")
-    out += face_y("window", 22, 26, 26, "dark") + put("hull_tile", 34, 36, 36, "dark")
-    out += put("hull_tile", 56, 34, 14, "light")
-    # the wing on the shaded side, bent down at the elbow until its tip touches the ground
-    out += put("hull_wing", 22, 49, 32, "light") + put("hull_wing", 22, 84, 17, "red")
-    # heaps of earth thrown up round the buried nose, and stones in them
-    for x, y, z, v in ((122, -22, 0, "earth"), (134, 12, 0, "dark"), (116, 34, 0, "earth"),
-                       (140, -16, 0, "dark"), (124, 40, 0, "dark"), (150, 24, 0, "earth"),
-                       (118, -42, 0, "dark"), (128, -2, 14, "earth"), (130, 22, 14, "dark")):
-        out += put("earth_mound", x, y, z, v)
-    out += put("rock_s", 160, -4, 0) + put("rock_s", 156, 44, 0) + put("pebble_l", 100, 50, 0)
-    # scorch round the engines
-    out += put("ash", -52, -16, 0) + put("ash", -38, 24, 0) + put("ash", -54, 6, 0)
-    # the front row: plates torn off, the cargo that spilled, a dead engine
-    out += put("hull_tile", 110, 120, 0, "dark") + put("hull_tile", 40, 150, 0, "light")
-    out += put("hull_tile", 150, 92, 0, "dark") + put("hull_tile", 60, 112, 0, "light")
-    out += put("crate", 120, 150, 0) + put("crate", 134, 140, 0) + put("crate", 124, 148, 12)
-    out += put("barrel", 36, 124, 0) + put("thruster", 92, 168, 0)
-    out += put("grass_tuft", 168, 124, 0, "green") + put("grass_tuft", 16, 172, 0, "light")
-    return moved(out, 4, 0, 0)
+    """crashed_ship: the player's rocket, nose-down in the ground on the back row of a 2 x 2 plot
+    and leaning, a silver egg with a red tip, a porthole and red fins, in a ring of broken stone and
+    thrown earth; a few plates and crates lie in the front row."""
+    out = put("rocket", 70, 0, 0)
+    # the crater: a ring of broken slabs and earth round the buried nose
+    for k, (x, y, z) in enumerate(((70, -40, 0), (104, -22, 0), (112, 12, 0), (96, 40, 0), (58, 46, 0),
+                                   (30, 30, 0), (24, -4, 0), (40, -38, 0), (90, -40, 8), (106, 30, 6),
+                                   (44, 40, 8), (36, -22, 8), (78, 44, 12), (110, -2, 10))):
+        out += put("flat_stone_small" if k % 2 else "flat_stone", x, y, z, "grey" if k % 3 else "dark")
+    for x, y, z, v in ((60, -30, 6, "dark"), (86, -34, 6, "earth"), (100, 22, 4, "dark"),
+                       (84, 36, 6, "earth"), (46, 24, 4, "dark"), (38, -10, 4, "earth")):
+        out += put("clod", x, y, z, v)
+    for x, y in ((122, -30), (126, 28), (20, 50), (124, 8), (52, 58), (18, -24), (120, 44)):
+        out += put("pebble_l" if x % 2 == 0 else "pebble_m", x, y, 0)
+    out += put("rock_s", 132, -10, 0) + put("rock_s", 12, 20, 0) + put("rock_s", 110, 54, 0)
+    # the front row: torn plates and the cargo that spilled
+    out += put("hull_tile", 70, 120, 0, "light") + put("hull_tile", 130, 100, 0, "dark")
+    out += put("crate", 100, 150, 0) + put("crate", 114, 142, 0) + put("crate", 106, 148, 12)
+    out += put("barrel", 40, 138, 0)
+    out += put("grass_tuft", 150, 120, 0, "green") + put("grass_tuft", 16, 160, 0, "light")
+    return out
 
 
 # ------------------------------------------------------------------------------ buildings

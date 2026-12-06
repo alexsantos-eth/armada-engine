@@ -555,6 +555,70 @@ def hull_tile(color):
     return [box(0, 0, 0, 30, 22, 4, color, 1.8), box(-13, 0, 3, 4, 22, 7, color, 1.8)]
 
 
+ROCKET_LEAN = math.radians(20)            # the crashed rocket's tilt, tail toward -x
+
+
+def rocket(color):
+    """The crashed rocket, nose-down and tilted, from fine slices: thin round discs (3-4 voxels)
+    along its leaning axis, an egg of silver with a red tip, two darker bands, a porthole on the
+    shaded face, four red fins flaring out at the tail, a nozzle and two red antennae. The pivot is
+    the nose tip on the ground. Sizes are in voxels."""
+    out, length, step = [], 132, 3.0
+    sin, cos = math.sin(ROCKET_LEAN), math.cos(ROCKET_LEAN)
+
+    def radius(s):
+        if s < 38:
+            return 25 * (1 - ((38 - s) / 38) ** 2.2) ** .5 + 1.5
+        if s < 100:
+            return 25.0
+        if s < 124:
+            return 25 - 6 * ((s - 100) / 24) ** 1.6
+        return 19.0
+
+    def at(s):
+        return -s * sin, s * cos           # the axis point: x and height at distance s from the tip
+
+    k = 0
+    while k * step < length:
+        s = k * step
+        x, z = at(s)
+        r = radius(s)
+        if s < 12:
+            tone = RED
+        elif 56 <= s < 62 or 96 <= s < 102 or 118 <= s < 124:
+            tone = HULL_DARK
+        elif s >= 128:
+            tone = IRON
+        else:
+            tone = color
+        out += [dict(b, c=(b["c"][0] + x * SCALE, b["c"][1], b["c"][2] + z * SCALE))
+                for b in disc(2 * r, step, tone, "xy", rows=max(3, round(r / 2.6)))]
+        if s >= 128:
+            out.append(box(x, 0, z + step - 1, 16, 16, 2, SOOT, 1))
+        # the fins: thin plates in the four directions, flaring out and up from the tail
+        if s >= 84:
+            span = (s - 84) / 48
+            width = 3 + 19 * span ** 1.8
+            for ux, uy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                reach = r + width / 2 - 2
+                fx, fy = x + ux * reach, uy * reach
+                sx, sy = (width, 5) if ux else (5, width)
+                out.append(box(fx, fy, z, sx, sy, step + 1, RED, 1.6))
+        k += 1
+    # the porthole on the +y face, between the two bands
+    px, pz = at(80)
+    out += [dict(b, c=(b["c"][0] + (px + 13) * SCALE, b["c"][1] + 20 * SCALE, b["c"][2] + (pz - 11) * SCALE))
+            for b in disc(24, 3, HULL_DARK, "xz", rows=10)]
+    out += [dict(b, c=(b["c"][0] + (px + 13) * SCALE, b["c"][1] + 22 * SCALE, b["c"][2] + (pz - 8) * SCALE))
+            for b in disc(18, 3, GLASS, "xz", rows=10)]
+    # two antennae out of the tail
+    for ax, ay in ((7, 3), (-3, -6)):
+        for j in range(8):
+            x, z = at(length + 2 + j * 4)
+            out.append(box(x + ax * j * .35, ay * j * .3, z, 3, 3, 5, RED, 1.2))
+    return out
+
+
 RUNES = dict(blue=RUNE_BLUE, cyan=RUNE_CYAN, red=RED, dark=RUNE_DARK)
 
 # name → (builder, {variant: colour}); a single unnamed variant writes `<name>.vox`.
@@ -569,6 +633,7 @@ PIECES = {
     "earth_mound": (lambda c: [box(0, 0, 0, 36, 30, 16, c, 7), box(2, 2, 14, 22, 18, 7, c, 4)], dict(earth=EARTH, dark=EARTH_DARK)),
     "scorch": (lambda c: [box(0, 0, 0, 22, 18, 3, c, 1.2)], {"": SOOT}),
     "thruster": (thruster, {"": IRON}),
+    "rocket": (rocket, {"": HULL}),
     "leaf_block": (leaf(26, 26, 26, 6), LEAVES),
     "leaf_block_small": (leaf(20, 20, 20, 5), LEAVES),
     "leaf_cap": (leaf(32, 32, 24, 7), LEAVES),
