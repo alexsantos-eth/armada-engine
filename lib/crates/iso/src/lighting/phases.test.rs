@@ -75,13 +75,12 @@ fn the_clock_walks_the_seven_phases_in_order() {
 
 #[test]
 fn the_new_phases_sit_between_their_neighbours() {
-    assert!(
-        MORNING.shadow.stretch < DAWN.shadow.stretch && MORNING.shadow.stretch > DAY.shadow.stretch
-    );
-    assert!(
-        AFTERNOON.shadow.stretch < SUNSET.shadow.stretch
-            && AFTERNOON.shadow.stretch > DAY.shadow.stretch
-    );
+    const {
+        assert!(MORNING.shadow.stretch < DAWN.shadow.stretch);
+        assert!(MORNING.shadow.stretch > DAY.shadow.stretch);
+        assert!(AFTERNOON.shadow.stretch < SUNSET.shadow.stretch);
+        assert!(AFTERNOON.shadow.stretch > DAY.shadow.stretch);
+    }
     assert!(DUSK.opacity() < SUNSET.opacity() && DUSK.opacity() > NIGHT.opacity());
 }
 
