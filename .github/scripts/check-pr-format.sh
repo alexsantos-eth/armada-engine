@@ -4,13 +4,13 @@
 #   check-pr-format.sh title "<pr title>"
 #   check-pr-format.sh commits <base-sha> <head-sha>     # every non-merge commit in base..head
 #
-# type  : feat | docs | fix            (TYPES below is the single place to change it)
+# type  : feat | fix | docs | refactor | perf | chore   (TYPES below is the single place to change it)
 # scope : one lowercase word (`terrain`, `ci`); a `/` is optional, only to nest (`npc/rabbit`)
 # desc  : non-empty, no trailing period.
 # Exit status is 1 when anything is invalid, with one explanation per offender.
 set -euo pipefail
 
-TYPES='feat|fix|docs|refactor|perf'
+TYPES='feat|fix|docs|refactor|perf|chore'
 PATTERN="^(${TYPES})\\(([a-z0-9]+([/_-][a-z0-9]+)*)\\)!?: [^ ].*[^ .]$|^(${TYPES})\\(([a-z0-9]+([/_-][a-z0-9]+)*)\\)!?: [^ .]$"
 
 # Prints the reason a subject is invalid, or nothing when it is fine.
