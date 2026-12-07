@@ -49,7 +49,7 @@ armó, con la forma y el giro de cada una).
 elipsoide, cilindro, girada o inclinada) se hace sólido clay directamente en Blender (`mesh_lib.py`); las
 entidades, sus reflejos, el debris, los iconos y los adornos de hierba se renderizan así (`mesh_render.py`,
 32 muestras con denoise). Las sombras de volumen (`vox_shadow.py`) se muestrean de las mismas formas.
-Para una pieza curva usa `rod` (cilindro de pie o tumbado), `ball` (elipsoide) o `shape`/`rot`/`posed`.
+Para una pieza curva usa `rod` (cilindro de pie o tumbado), `ball` (elipsoide) o `shape`/`rot`/`posed`. Nunca armes una forma con filas de cubitos o puntos seguidos: una rama, un tallo o una hoja de hierba es `stick` (palo entre dos puntos, con cualquier inclinación) o `bent` (varios palos que se meten uno en otro siguiendo una curva); un arco, un aro o un disco es `arc`, `ring` o `disc` (un cilindro entero); una hoja o fronda es `leaf_arc` (elipsoides aplanados en curva) y una piedra girada es `posed` con `rot_z` (así se arma el brocal redondo del pozo). Los cascos de barco salen de `hull`/`strake` en `vox_buildings.py`: tablas curvas solapadas.
 La nave del spawn tiene su propio script de mallas (`mesh_ship.py`, `vox_models.MESH_RENDERERS`). El
 terreno, las escaleras, los NPC y la nave de /space siguen por `.vox`. El juego busca el sprite por `/assets/<tipo>/<nombre>.png`
 (la carpeta y `sprite.png` son cosa del empaquetador: `rasterize.py` y `pack_atlas.rs`), así que

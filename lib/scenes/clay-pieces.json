@@ -1,0 +1,340 @@
+{
+  "world": "blank",
+  "window": [
+    1280,
+    800
+  ],
+  "zoom": 0.85,
+  "phase": "day",
+  "centre": [
+    15,
+    15
+  ],
+  "player": [
+    15,
+    15
+  ],
+  "edits": [
+    {
+      "surface": {
+        "at": [
+          13,
+          13
+        ],
+        "material": "sand"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          15,
+          13
+        ],
+        "material": "sand"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          17,
+          13
+        ],
+        "material": "sand"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          18,
+          13
+        ],
+        "material": "sand"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          14,
+          16
+        ],
+        "material": "ground"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          16,
+          16
+        ],
+        "material": "ground"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          11,
+          21
+        ],
+        "material": "ground"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          13,
+          21
+        ],
+        "material": "ground"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          15,
+          21
+        ],
+        "material": "ground"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          17,
+          21
+        ],
+        "material": "ground"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          11,
+          24
+        ],
+        "material": "ground"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          12,
+          24
+        ],
+        "material": "ground"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          14,
+          24
+        ],
+        "material": "sand"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          16,
+          24
+        ],
+        "material": "ground"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          18,
+          24
+        ],
+        "material": "ground"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          19,
+          24
+        ],
+        "material": "ground"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          11,
+          13
+        ],
+        "blueprint": "old_well"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          13,
+          13
+        ],
+        "blueprint": "rowboat"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          15,
+          13
+        ],
+        "blueprint": "anchor"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          17,
+          13
+        ],
+        "blueprint": "wreck_x"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          11,
+          16
+        ],
+        "blueprint": "abandoned_cart_x"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          14,
+          16
+        ],
+        "blueprint": "bone_pile"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          16,
+          16
+        ],
+        "blueprint": "rusty_chain"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          18,
+          16
+        ],
+        "blueprint": "tall_grass"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          11,
+          21
+        ],
+        "blueprint": "dead_tree"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          13,
+          21
+        ],
+        "blueprint": "snag"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          15,
+          21
+        ],
+        "blueprint": "dead_bush"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          17,
+          21
+        ],
+        "blueprint": "ground_juniper"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          11,
+          24
+        ],
+        "blueprint": "ground_grove_dead_x"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          14,
+          24
+        ],
+        "blueprint": "palm_tall"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          16,
+          24
+        ],
+        "blueprint": "dry_thistle"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          18,
+          24
+        ],
+        "blueprint": "ground_grove_burnt_x"
+      }
+    }
+  ],
+  "steps": [
+    "settle",
+    {
+      "teleport": [
+        14,
+        14
+      ]
+    },
+    {
+      "wait": {
+        "frames": 12
+      }
+    },
+    {
+      "shot": "clay-pieces-coast.png"
+    },
+    {
+      "teleport": [
+        14,
+        22
+      ]
+    },
+    {
+      "wait": {
+        "frames": 12
+      }
+    },
+    {
+      "shot": "clay-pieces-dead-wood.png"
+    }
+  ],
+  "out": "shots",
+  "maxFrames": 1500
+}

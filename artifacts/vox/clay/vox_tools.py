@@ -16,7 +16,7 @@ import sys
 import asset_tree
 from vox_lib import _extent
 from vox_prefabs import (BONE, BONE_EDGE, COPPER, COPPER_BRIGHT, FLINT, HANDLE, LEAF_DARK, MOSS, NET, ROCK,
-                         ROPE, STEEL, TIMBER, ball, blob, rod, posed, rot_x, rot_y, stick, tile_volume, write)
+                         ROPE, STEEL, TIMBER, arc, ball, blob, rod, posed, rot_x, rot_y, stick, tile_volume, write)
 
 GRIP = 11 * 1.4          # voxels from the butt of the handle to the middle of the fist
 
@@ -31,25 +31,6 @@ def lashing(z, thick=4, color=ROPE):
     return [rod(0, 0, z, thick + 2, 1.6, color, 0.7), rod(0, 0, z + 2.4, thick + 2, 1.6, color, 0.7)]
 
 
-def arc(centre, radius, a0, a1, n, d0, d1, color, plane="xz", tip=None):
-    """A curved bar: `n` sticks along a circle about `centre` from angle a0 to a1 (degrees, in the
-    x–z or y–z plane), tapering from d0 across to d1; `tip` caps the far end with a ball."""
-    def at(a):
-        a = math.radians(a)
-        u, w = radius * math.cos(a), radius * math.sin(a)
-        if plane == "xz":
-            return (centre[0] + u, centre[1], centre[2] + w)
-        return (centre[0], centre[1] + u, centre[2] + w)
-    out = []
-    lap = 0.35      # each stick runs a little into the next, so the bar reads as one bend, not beads
-    for k in range(n):
-        t0, t1 = (k - lap) / n, (k + 1 + lap) / n
-        d = d0 + (d1 - d0) * (k + 0.5) / n
-        out.append(stick(at(a0 + (a1 - a0) * t0), at(a0 + (a1 - a0) * t1), d, color, d / 4))
-    if tip:
-        p = at(a1)
-        out.append(blob(*p, d1 * 1.1, d1 * 1.1, d1 * 1.1, tip))
-    return out
 
 
 def flint_axe():

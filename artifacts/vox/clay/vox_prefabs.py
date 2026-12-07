@@ -115,17 +115,17 @@ def trunk(color):
 
 
 def wildflower(petal):
-    out = [box(0, 0, 0, 3, 3, 11, ROSETTE, 1.2)]
-    out += [box(dx, dy, 10, 5, 5, 4, petal, 2) for dx, dy in ((3, 0), (-3, 0), (0, 3), (0, -3))]
-    return out + [box(0, 0, 13, 3, 3, 3, YELLOW, 1.2)]
+    out = [stick((0, 0, 0), (0, 0, 12), 2.6, ROSETTE, 1.1)]
+    out += [blob(dx, dy, 12, 5, 5, 3, petal) for dx, dy in ((2.6, 0), (-2.6, 0), (0, 2.6), (0, -2.6))]
+    return out + [ball(0, 0, 12, 3.4, 3.4, 3, YELLOW)]
 
 
 def sunflower(petal):
     """A tall stem with a broad leaf and a head turned to the camera: a ring of petals and a dark
     seed disc pushed toward +x and +y, the faces the sprite shows."""
-    return [box(0, 0, 0, 3, 3, 23, ROSETTE, 1.2), box(4, 0, 8, 8, 3, 3, ROSETTE, 1.2),
-            box(-3, 1, 14, 3, 7, 3, ROSETTE, 1.2), box(0, 0, 20, 13, 13, 12, petal, 5),
-            box(3, 3, 22, 8, 8, 8, BARK, 3.2)]
+    return [stick((0, 0, 0), (0, 0, 24), 3, ROSETTE, 1.2), blob(4, 0, 9, 9, 2, 4, ROSETTE, rot_y(-0.4)),
+            blob(-1, 3, 15, 2, 8, 4, ROSETTE, rot_x(-0.4)),
+            blob(0, 0, 26, 14, 14, 11, petal), blob(3, 3, 27, 9, 9, 8, BARK)]
 
 
 def stone(sx, sy, sz, r, moss=False):
@@ -180,43 +180,35 @@ def palm_trunk(color):
 
 
 def frond(color):
-    """One palm frond hanging out along +x from the crown: five leaf pads, each further out and
-    lower, overlapping so the frond reads as one leaf. Its pivot is the crown, so it reaches 21
-    below it; spin it for the other sides."""
-    return [box(9, 0, -2, 18, 15, 7, color, 3), box(22, 0, -6, 16, 14, 7, color, 3),
-            box(34, 0, -11, 14, 12, 7, color, 2.8), box(44, 0, -16, 11, 10, 7, color, 2.4),
-            box(51, 0, -21, 7, 7, 6, color, 2)]
+    """One palm frond hanging out along +x from the crown: a long leaf blade arching out and down,
+    broad at its root and thinning to the tip. Its pivot is the crown, so it reaches 21 below it;
+    spin it for the other sides."""
+    return leaf_arc(((0, 0, 1), (16, 0, -2), (32, 0, -9), (45, 0, -16), (54, 0, -21)), (17, 15, 12, 9, 5), color, stretch=1.3)
 
 
 def frond_diag(color):
     """The same frond hanging out along the diagonal between +x and +y."""
-    return [box(6, 6, -2, 15, 15, 7, color, 3), box(16, 16, -6, 13, 13, 7, color, 3),
-            box(24, 24, -11, 11, 11, 7, color, 2.8), box(31, 31, -16, 9, 9, 7, color, 2.4),
-            box(36, 36, -21, 6, 6, 6, color, 2)]
+    return leaf_arc(((0, 0, 1), (11, 11, -2), (22, 22, -9), (31, 31, -16), (37, 37, -21)), (17, 15, 12, 9, 5), color, stretch=1.3)
 
 
 def frond_short(color):
-    """A short, stout frond along +x: three pads, for dense or young crowns."""
-    return [box(8, 0, -1, 16, 14, 7, color, 3), box(19, 0, -4, 13, 12, 7, color, 3),
-            box(28, 0, -8, 9, 9, 6, color, 2.4)]
+    """A short, stout frond along +x: a broad leaf blade, for dense or young crowns."""
+    return leaf_arc(((0, 0, 1), (12, 0, -2), (22, 0, -6), (31, 0, -10)), (16, 14, 11, 6), color)
 
 
 def frond_short_diag(color):
     """The short frond along the diagonal between +x and +y."""
-    return [box(6, 6, -1, 14, 14, 7, color, 3), box(14, 14, -4, 11, 11, 7, color, 3),
-            box(20, 20, -8, 8, 8, 6, color, 2.4)]
+    return leaf_arc(((0, 0, 1), (9, 9, -2), (16, 16, -6), (22, 22, -10)), (16, 14, 11, 6), color)
 
 
 def frond_up(color):
-    """A frond rising along +x like a young palm's: four pads climbing and leaning out."""
-    return [box(6, 0, 1, 14, 12, 7, color, 3), box(12, 0, 7, 12, 10, 7, color, 3),
-            box(16, 0, 14, 10, 9, 7, color, 2.6), box(18, 0, 21, 7, 7, 6, color, 2.2)]
+    """A frond rising along +x like a young palm's: a blade climbing and leaning out."""
+    return leaf_arc(((0, 0, 3), (9, 0, 8), (15, 0, 15), (18, 0, 24)), (14, 12, 10, 6), color)
 
 
 def frond_up_diag(color):
     """The rising frond along the diagonal between +x and +y."""
-    return [box(4, 4, 1, 12, 12, 7, color, 3), box(9, 9, 7, 10, 10, 7, color, 3),
-            box(12, 12, 14, 9, 9, 7, color, 2.6), box(13, 13, 21, 6, 6, 6, color, 2.2)]
+    return leaf_arc(((0, 0, 3), (6, 6, 8), (11, 11, 15), (13, 13, 24)), (14, 12, 10, 6), color)
 
 
 def hull_mid(color):
@@ -241,10 +233,11 @@ def hull_end(color):
 
 
 def anchor(color):
-    """An iron anchor stood on its crown: arms on the sand along x, shank, stock along y, ring."""
-    return [box(0, 0, 0, 40, 7, 7, color, 2.6), box(18, 0, 0, 7, 7, 16, color, 2.6),
-            box(-18, 0, 0, 7, 7, 16, color, 2.6), box(0, 0, 3, 7, 7, 50, color, 2.6),
-            box(0, 0, 42, 7, 32, 7, color, 2.6), box(0, 0, 52, 4, 11, 10, color, 1.6)]
+    """An iron anchor stood on its crown: curved arms on the sand along x, shank, stock along y, ring."""
+    out = arc((0, 0, 20), 18, 270, 345, 4, 7, 6, color, plane="xz") + arc((0, 0, 20), 18, 270, 195, 4, 7, 6, color, plane="xz")
+    out += [blob(17.4, 0, 14, 5, 7, 12, color, rot_y(-0.5)), blob(-17.4, 0, 14, 5, 7, 12, color, rot_y(0.5))]
+    out += [stick((0, 0, 3), (0, 0, 52), 7, color, 2.6), stick((0, -16, 45.5), (0, 16, 45.5), 6, color, 2.4)]
+    return out + ring((0, 0, 57), 4.5, 2.6, color, plane="yz", n=10)
 
 
 def flag(color):
@@ -254,10 +247,8 @@ def flag(color):
 
 
 def rope_coil(color):
-    """A coil of rope: a low ring of four rounded lengths around a hollow middle."""
-    return [box(0, 5, 0, 14, 4, 4, color, 1.8), box(0, -5, 0, 14, 4, 4, color, 1.8),
-            box(5, 0, 0, 4, 6, 4, color, 1.8), box(-5, 0, 0, 4, 6, 4, color, 1.8),
-            box(0, 0, 3, 10, 3, 3, color, 1.4)]
+    """A coil of rope: two round turns lying one on the other round a hollow middle."""
+    return ring((0, 0, 2), 6, 3.6, color, plane="xy", n=14) + ring((0.6, 0.4, 5), 5, 3.2, color, plane="xy", n=12)
 
 
 def crab(color):
@@ -282,22 +273,21 @@ def toadstool(color):
 
 
 def grass_tuft(color):
-    """A tuft of tall grass: blades fanning out of a low clump like a fountain, each a column of
-    five overlapping lengths that thin to a point and bend further out as they rise. Up to 34
-    high."""
-    out = [box(0, 0, 0, 12, 12, 7, color, 3.5)]
+    """A tuft of tall grass: blades fanning out of a low clump like a fountain, each a whole
+    blade that thins to a point and bends further out as it rises. Up to 34 high."""
+    out = [ball(0, 0, 0, 12, 12, 8, color)]
     blades = (((0, 0), 34), ((1.2, 0), 28), ((0, 1.2), 30), ((-1.2, 0), 25), ((0, -1.2), 26),
               ((1, 1), 24), ((-1, 1), 22), ((1, -1), 23), ((-1, -1), 20))
     for (dx, dy), h in blades:
-        for k, w in enumerate((6, 5, 4, 3, 2)):
-            out.append(box(dx * (2 + 3 * k), dy * (2 + 3 * k), k * h // 5, w, w, h // 5 + 3, color, w / 2))
+        out += leaf_arc(((dx, dy, 2), (dx * 4, dy * 4, h * 0.45), (dx * 9, dy * 9, h * 0.8), (dx * 14, dy * 14, h)),
+                        (5, 4, 3, 1.6), color, thick=2.2)
     return out
 
 
 def reed(color):
     """A reed: a thin stalk with its brown cattail near the top and a blade beside it."""
-    return [box(0, 0, 0, 3, 3, 36, color, 1.2), box(0, 0, 22, 5, 5, 10, CATTAIL, 2.2),
-            box(3, 1, 0, 3, 3, 22, color, 1.2)]
+    return [stick((0, 0, 0), (0, 0, 36), 3, color, 1.2), blob(0, 0, 27, 5, 5, 11, CATTAIL),
+            stick((3, 1, 0), (5, 2, 22), 3, color, 1.2)]
 
 
 def puddle(color):
@@ -316,46 +306,47 @@ def log_long(color):
 
 
 def disc(d, t, color, plane, z0=0, rows=6):
-    """A round disc of diameter d and thickness t from rows of boxes (a box's corner radius is
-    capped by its thinnest side, so one box can never be round). plane: "xz" stands facing +y,
-    "yz" stands facing +x, "xy" lies flat. Its pivot is the centre of its base."""
-    out, step = [], d / rows
-    for i in range(rows):
-        c = -d / 2 + (i + .5) * step
-        w = max(4, round(2 * ((d / 2) ** 2 - c ** 2) ** .5))
-        if plane == "xy":
-            out.append(box(0, c, z0, w, step + 1, t, color, 1.4))
-        elif plane == "xz":
-            out.append(box(0, 0, z0 + d / 2 + c - step / 2, w, t, step + 1, color, 1.4))
-        else:
-            out.append(box(0, 0, z0 + d / 2 + c - step / 2, t, w, step + 1, color, 1.4))
-    return out
+    """A round disc of diameter d and thickness t, one whole cylinder. plane: "xz" stands facing +y,
+    "yz" stands facing +x, "xy" lies flat. Its pivot is the centre of its base. (`rows` is kept
+    for the callers; a mesh disc needs no rows.)"""
+    s = SCALE
+    if plane == "xy":
+        c, rot = (0, 0, z0 + t / 2), UPRIGHT
+    elif plane == "xz":
+        c, rot = (0, 0, z0 + d / 2), ACROSS
+    else:
+        c, rot = (0, 0, z0 + d / 2), IDENTITY
+    return [dict(kind="cyl", c=tuple(v * s for v in c), h=(t / 2 * s, d / 2 * s, d / 2 * s),
+                 r=min(t / 2.2, 1.6) * s, rot=rot, color=color, zs=0, pocket=None)]
 
 
 def root_plate(color):
     """The torn-up root plate at a fallen trunk's foot: a round disc standing across x, earth
     still caught in its face and roots reaching out of its rim."""
-    out = disc(46, 10, color, "yz", rows=8) + [box(1, 0, 10, 10, 26, 26, EARTH_DARK, 4)]
-    return out + [box(0, 25, 6, 8, 12, 7, color, 3), box(0, -25, 12, 8, 12, 7, color, 3),
-                  box(0, 10, 44, 8, 8, 10, color, 3), box(0, -14, 40, 8, 8, 9, color, 3)]
+    out = disc(46, 10, color, "yz") + [blob(5, 0, 23, 6, 28, 28, EARTH_DARK)]
+    return out + [stick((0, 20, 10), (2, 30, 4), 6, color, 2.4), stick((0, -20, 16), (3, -31, 12), 6, color, 2.4),
+                  stick((0, 8, 42), (2, 12, 52), 6, color, 2.4), stick((0, -12, 40), (3, -16, 50), 5, color, 2)]
 
 
 def wheel(color):
-    """A cart wheel standing on its rim, its face toward +y: a timber rim, a plank face and an
-    iron hub."""
-    return disc(32, 5, color, "xz", rows=8) + disc(22, 7, PLANK, "xz", z0=5, rows=6) + [
-        box(0, 0, 12, 8, 10, 8, IRON, 3)]
+    """A cart wheel standing on its rim, its face toward +y: a timber rim, a plank face, spokes and
+    an iron hub."""
+    out = ring((0, 0, 16), 14, 3.6, color, plane="xz", n=16) + disc(26, 3.5, PLANK, "xz", z0=3)
+    out += [stick((0, 0, 16), (11 * math.cos(a), 0, 16 + 11 * math.sin(a)), 2.4, color, 1)
+            for a in (k * math.pi / 3 for k in range(6))]
+    return out + [rod(0, 0, 12, 8, 9, IRON, 2.4, "y")]
 
 
 def wheel_flat(color):
     """The same wheel lying on the ground, its hub up."""
-    return disc(32, 5, color, "xy", rows=8) + disc(22, 6, PLANK, "xy", rows=6) + [box(0, 0, 4, 8, 8, 5, IRON, 2)]
+    out = ring((0, 0, 1.8), 14, 3.6, color, plane="xy", n=16) + disc(26, 3, PLANK, "xy")
+    return out + [rod(0, 0, 0, 8, 6, IRON, 2)]
 
 
 def spear(color):
-    """A spear stuck upright in the ground: a long shaft and an iron head. 80 high."""
-    return [box(0, 0, 0, 3, 3, 68, color, 1.2), box(0, 0, 66, 5, 5, 4, IRON, 1.4),
-            box(0, 0, 68, 4, 4, 10, IRON, 1.6), box(0, 0, 77, 2, 2, 3, IRON, 0.8)]
+    """A spear stuck upright in the ground: a long round shaft and a leaf-shaped iron head. 80 high."""
+    return [stick((0, 0, 0), (0, 0, 68), 3, color, 1.2), rod(0, 0, 65, 4.6, 3, IRON, 1.2),
+            blob(0, 0, 72, 5, 2.6, 13, IRON)]
 
 
 def chest(color):
@@ -385,35 +376,30 @@ def sack(color):
 
 # ------------------------------------------------------------------- the bare ground (kit 1-3)
 def bone(color):
-    """A long bone lying along x: a shaft and a double knob at each end. 24 x 7 x 5."""
-    return [box(0, 0, 0, 16, 4, 4, color, 1.8)] + [box(dx, dy, 0, 5, 4, 5, color, 2)
-                                                   for dx in (-9, 9) for dy in (-1.5, 1.5)]
+    """A long bone lying along x: a round shank and a double knob at each end. 24 x 7 x 5."""
+    return [stick((-9, 0, 2.2), (9, 0, 2.2), 4, color, 1.8)] + [ball(dx, dy, 0, 5, 4.4, 5, color)
+                                                               for dx in (-9.5, 9.5) for dy in (-1.6, 1.6)]
 
 
 def rib(color):
-    """One rib arching across y over a carcass: short rounded lengths on a half circle, 30 wide
-    and 18 high, its feet on the ground."""
-    out = []
-    for k in range(9):
-        a = math.pi * k / 8
-        out.append(box(0, -13 * math.cos(a), 13 * math.sin(a), 3, 5, 5, color, 2))
-    return out
+    """One rib arching across y over a carcass: one bowed bar on a half circle, 30 wide and 18
+    high, its feet on the ground."""
+    return arc((0, 0, 0), 13, 180, 0, 8, 4.4, 3.4, color, plane="yz")
 
 
 def skull(color):
-    """A skull facing +x: the cranium, the jaw under its front, two dark eye sockets and the nose."""
-    return [box(0, 0, 2, 12, 11, 11, color, 5), box(3, 0, 0, 7, 8, 5, color, 2.4),
-            box(6, -2.5, 6, 2, 3, 3, SOOT, 1), box(6, 2.5, 6, 2, 3, 3, SOOT, 1), box(6, 0, 3, 2, 2, 2, SOOT, 0.6)]
+    """A skull facing +x: the round cranium, the jaw under its front, two dark eye sockets and the nose."""
+    return [ball(0, 0, 1, 13, 11.5, 12, color), blob(3.5, 0, 2.5, 8, 8, 5, color),
+            ball(5.6, -2.5, 5, 2.4, 3, 3, SOOT), ball(5.6, 2.5, 5, 2.4, 3, 3, SOOT), ball(6.2, 0, 2.4, 1.8, 2, 2, SOOT)]
 
 
 def skull_horned(color):
     """An ox skull facing +x: a long face narrowing to the muzzle, eye sockets, and two pale horns
     curving out and up."""
-    out = [box(-3, 0, 0, 12, 13, 10, color, 4.6), box(5, 0, 0, 10, 9, 7, color, 3.2), box(10, 0, 0, 5, 7, 5, color, 2)]
-    out += [box(3, s * 4.5, 5, 2, 3, 3, SOOT, 1) for s in (-1, 1)]
+    out = [blob(-3, 0, 5, 13, 13, 10, color), blob(5, 0, 3.5, 12, 9, 7, color), blob(10, 0, 2.5, 6, 7, 5, color)]
+    out += [ball(3.4, s * 4.4, 4.4, 2.4, 3, 3, SOOT) for s in (-1, 1)]
     for s in (-1, 1):
-        out += [box(-5, s * 9, 6, 4, 5, 4, CUT, 1.8), box(-5, s * 12, 9, 4, 4, 4, CUT, 1.8),
-                box(-5, s * 14, 12, 3, 3, 4, CUT, 1.4)]
+        out += bent(((-5, s * 6, 7), (-5, s * 11, 8), (-5, s * 14, 11), (-5, s * 14.5, 15)), (4.4, 3.6, 2.8, 1.6), CUT)
     return out
 
 
@@ -437,43 +423,40 @@ def shield_flat(color):
 
 def link(color):
     """One chain link lying flat along x: an oval ring 12 x 8 x 3 with its hole open."""
-    return [box(0, -3, 0, 12, 2, 3, color, 1), box(0, 3, 0, 12, 2, 3, color, 1),
-            box(-5, 0, 0, 2, 8, 3, color, 1), box(5, 0, 0, 2, 8, 3, color, 1)]
+    return ring((0, 0, 1.5), (5, 3), 2.2, color, plane="xy", n=12)
 
 
 def link_up(color):
     """The next link of a chain, standing on its edge along x: 12 long, 3 thick, 8 high."""
-    return [box(0, 0, 0, 12, 3, 2, color, 1), box(0, 0, 6, 12, 3, 2, color, 1),
-            box(-5, 0, 0, 2, 3, 8, color, 1), box(5, 0, 0, 2, 3, 8, color, 1)]
+    return ring((0, 0, 4), (5, 3), 2.2, color, plane="xz", n=12)
 
 
 def pickaxe(color):
-    """A pickaxe leaning toward +x: the handle climbs in short lengths, each further out, up to
-    the iron head lying across y. 54 high."""
-    out = [box(2.4 * k, 0, 6 * k, 4, 4, 8, color, 1.6) for k in range(8)]
-    return out + [box(19, 0, 46, 5, 20, 5, IRON, 1.6), box(19, -12, 47, 4, 6, 3, IRON, 1.2),
-                  box(19, 12, 47, 4, 6, 3, IRON, 1.2)]
+    """A pickaxe leaning toward +x: a round handle rising to the iron head, which curves down to its
+    points across y. 54 high."""
+    return ([stick((0, 0, 0), (19, 0, 47), 4, color, 1.6), ball(19, 0, 45, 6, 6, 6, IRON)]
+            + arc((19, 0, 37), 12, 90, 20, 4, 4.6, 2.4, IRON, plane="yz")
+            + arc((19, 0, 37), 12, 90, 160, 4, 4.6, 2.4, IRON, plane="yz"))
 
 
 def thistle(height):
     """A dry thistle `height` high: a stiff stalk, spiny leaves jutting from it in pairs, and three
     prickly heads, their tufts faded to a dry mauve, on short side branches."""
     def build(color):
-        out = [box(0, 0, 0, 3, 3, height, color, 1.2)]
+        out = [stick((0, 0, 0), (0, 0, height), 3, color, 1.2)]
         for k, z in enumerate(range(3, height - 12, 7)):
             dx, dy = (1, 0) if k % 2 == 0 else (0, 1)
             for s in (-1, 1):
-                for n in range(3):
-                    out.append(box(s * dx * (3 + 3 * n), s * dy * (3 + 3 * n), z + 2 * n, 4 if dx else 2,
-                                   2 if dx else 4, 2, color, 0.6))
+                out.append(stick((0, 0, z), (s * dx * 10, s * dy * 10, z + 5), 2, color, 0.8))
+                out.append(blob(s * dx * 5, s * dy * 5, z + 2.5, 8 if dx else 3, 3 if dx else 8, 1.6, color,
+                                rot_y(-s * 0.45) if dx else rot_x(s * 0.45)))
         heads = ((0, 0, height), (7, 0, height - 9), (0, -6, height - 15))
         for x, y, z in heads:
             if (x, y) != (0, 0):
-                out.append(box(x / 2, y / 2, z - 3, 2 + abs(x), 2 + abs(y), 2, color, 0.8))
-            out += [box(x, y, z - 2, 6, 6, 5, color, 2.4), box(x, y, z + 2, 5, 5, 5, THISTLE_HEAD, 2.2)]
-            out += [box(x + sx * 4, y + sy * 4, z - 1 + k, 3, 2, 2, color, 0.5) if sx else
-                    box(x, y + sy * 4, z - 1 + k, 2, 3, 2, color, 0.5)
-                    for k, (sx, sy) in enumerate(((1, 0), (-1, 0), (0, 1), (0, -1)))]
+                out.append(stick((0, 0, z - 6), (x, y, z - 1), 2, color, 0.8))
+            out += [ball(x, y, z - 4, 7, 7, 6, color), ball(x, y, z, 5.5, 5.5, 6, THISTLE_HEAD)]
+            out += [stick((x, y, z - 1), (x + sx * 5, y + sy * 5, z + 1), 1.4, color, 0.6)
+                    for sx, sy in ((1, 0), (-1, 0), (0, 1), (0, -1))]
         return out
     return build
 
@@ -603,6 +586,79 @@ def blob(x, y, z, sx, sy, sz, color, turn=None):
     return b
 
 
+def bent(points, widths, color):
+    """A bar through `points` (voxels), `widths[k]` across at point k: sticks that run a little into
+    each other, so a bent blade, bough or horn reads as one piece instead of a stair of cubes."""
+    out = []
+    for k in range(len(points) - 1):
+        a, b = points[k], points[k + 1]
+        d = (widths[k] + widths[k + 1]) / 2
+        lap = [(b[i] - a[i]) * 0.15 for i in range(3)]
+        out.append(stick(tuple(a[i] - lap[i] * (k > 0) for i in range(3)), tuple(b[i] + lap[i] for i in range(3)),
+                         d, color, d * 0.48))
+    return out
+
+
+def arc(centre, radius, a0, a1, n, d0, d1, color, plane="xz", tip=None):
+    """A curved bar: `n` sticks along a circle about `centre` from angle a0 to a1 (degrees, in the
+    x–z, y–z or x–y plane), tapering from d0 across to d1; `tip` caps the far end with a ball."""
+    def at(a):
+        a = math.radians(a)
+        u, w = radius * math.cos(a), radius * math.sin(a)
+        if plane == "xz":
+            return (centre[0] + u, centre[1], centre[2] + w)
+        if plane == "yz":
+            return (centre[0], centre[1] + u, centre[2] + w)
+        return (centre[0] + u, centre[1] + w, centre[2])
+    out = []
+    lap = 0.35      # each stick runs a little into the next, so the bar reads as one bend, not beads
+    for k in range(n):
+        t0, t1 = (k - lap) / n, (k + 1 + lap) / n
+        d = d0 + (d1 - d0) * (k + 0.5) / n
+        out.append(stick(at(a0 + (a1 - a0) * t0), at(a0 + (a1 - a0) * t1), d, color, d / 4))
+    if tip:
+        p = at(a1)
+        out.append(blob(*p, d1 * 1.1, d1 * 1.1, d1 * 1.1, tip))
+    return out
+
+
+def ring(centre, radius, d, color, plane="xy", n=12):
+    """A closed hoop `d` thick: a wheel's rim, a chain link, a turn of rope, a well's kerb.
+    `radius` may be (along the first axis, along the second) for an oval."""
+    ru, rw = radius if isinstance(radius, tuple) else (radius, radius)
+    def at(a):
+        u, w = ru * math.cos(a), rw * math.sin(a)
+        if plane == "xz":
+            return (centre[0] + u, centre[1], centre[2] + w)
+        if plane == "yz":
+            return (centre[0], centre[1] + u, centre[2] + w)
+        return (centre[0] + u, centre[1] + w, centre[2])
+    out = []
+    for k in range(n):
+        a0, a1 = 2 * math.pi * (k - 0.3) / n, 2 * math.pi * (k + 1.3) / n
+        out.append(stick(at(a0), at(a1), d, color, d / 4))
+    return out
+
+
+def leaf_arc(points, widths, color, thick=6, across=False, stretch=1.45):
+    """A leaf blade through `points`: flattened ellipsoids along the line, each laid along its
+    stretch and as wide as `widths` says, overlapping into one arching blade (a palm frond). With
+    `across`, the blade's flat faces look sideways instead of up (a grass blade standing up)."""
+    out = []
+    for k in range(len(points) - 1):
+        a, b = points[k], points[k + 1]
+        dx, dy, dz = (b[i] - a[i] for i in range(3))
+        flat = math.hypot(dx, dy) or 1e-9
+        yaw, pitch = math.atan2(dy, dx), math.atan2(dz, flat)
+        length = math.sqrt(dx * dx + dy * dy + dz * dz) * stretch
+        turn = matmul(rot_z(yaw), rot_y(-pitch))
+        c = tuple((a[i] + b[i]) / 2 for i in range(3))
+        w = (widths[k] + widths[k + 1]) / 2
+        t = thick * (1 - 0.12 * k)
+        out.append(blob(*c, length, t if across else w, w if across else t, color, turn))
+    return out
+
+
 def rot_x(a):
     c, s = math.cos(a), math.sin(a)
     return ((1, 0, 0), (0, c, -s), (0, s, c))
@@ -721,6 +777,12 @@ def ship_brick(color):
 
 RUNES = dict(blue=RUNE_BLUE, cyan=RUNE_CYAN, red=RED, dark=RUNE_DARK)
 
+def sprout(color):
+    """A young sprout: three leaves standing up out of the ground and leaning apart."""
+    return [blob(0, 0, 6, 7, 7, 13, color), blob(6, 2, 4.5, 5, 5, 10, color, rot_y(0.4)),
+            blob(1, 6, 3.5, 5, 5, 8, color, rot_x(-0.4))]
+
+
 # name → (builder, {variant: colour}); a single unnamed variant writes `<name>.vox`.
 PIECES = {
     "ship_hull": (ship_hull, {"": CREAM}),
@@ -758,8 +820,7 @@ PIECES = {
     "sunflower": (sunflower, {"": YELLOW}),                     # 13 x 13 x 32, a garden flower
     "mushroom": (lambda c: [rod(0, 0, 0, 4, 8, STEM, 1.5), ball(0, 0, 5, 10, 9, 5, c),
                             box(-2, 1, 9, 2, 2, 2, DOT, 0.9)], {"": CAP}),
-    "sprout": (lambda c: [box(0, 0, 0, 8, 8, 13, c, 3.5), box(7, 2, 0, 6, 6, 9, c, 3),
-                          box(1, 7, 0, 6, 6, 7, c, 3)], {"": ROSETTE, "dry": THATCH, "straw": REED}),
+    "sprout": (sprout, {"": ROSETTE, "dry": THATCH, "straw": REED}),
     "fallen_leaf": (lambda c: [box(0, 0, 0, 15, 11, 2, c, 1)], dict(ochre=OCHRE, rust=RUST)),
     "pebble_s": (lambda c: [box(0, 0, 0, 6, 5, 3, c, 1.2)], {"": ROCK}),
     "pebble_m": (lambda c: [box(0, 0, 0, 9, 8, 4, c, 1.6)], {"": ROCK_DARK}),

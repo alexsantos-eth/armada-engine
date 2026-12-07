@@ -13,6 +13,7 @@
 # height), the anchor tile's foot at (0, 0, 0): x runs down-right on screen, y down-left.
 # Positions below are in voxels. Leaf blocks sit on the 28-voxel module.
 import json
+import math
 import os
 import shutil
 import subprocess
@@ -21,7 +22,7 @@ import sys
 
 import asset_tree
 import vox_lib
-from vox_prefabs import BIRCH, CHAR, DEADWOOD, SCALE, WOOD, MODULE, box, moved, parts_of, piece, spun, tile_volume, turned
+from vox_prefabs import BIRCH, CHAR, DEADWOOD, SCALE, WOOD, MODULE, bent, blob, box, moved, parts_of, piece, spun, tile_volume, turned
 
 M = MODULE
 RING = [(-1, -1), (0, -1), (1, -1), (-1, 0), (0, 0), (1, 0), (-1, 1), (0, 1)]   # 3x3 without the front cell
@@ -655,15 +656,16 @@ def dry_thistle():
 
 
 def limb(x, y, z, dx, dy, steps, rise=6, thick=7, color=DEADWOOD):
-    """A bare limb leaning out of a trunk: short rounded lengths, each a step further out along
-    (dx, dy) and `rise` higher, thinning toward the tip. No piece of the kit leans, so a slanted
-    limb is drawn as a stair of small ones, which the clay finish rounds into one bough."""
-    out = []
-    for half in range(2 * steps - 1):                    # half steps, so the lengths overlap
-        k = half / 2
-        w = max(4, round(thick - k * (thick - 4) / max(1, steps - 1)))
-        out.append(box(x + dx * k, y + dy * k, z + rise * k, w, w, rise + 3, color, w * 0.45))
-    return out
+    """A bare limb leaning out of a trunk: one bough reaching `steps` along (dx, dy) and `rise`
+    higher each step, bowing up a little toward its tip and thinning from `thick` to a twig."""
+    n = max(1, steps - 1)
+    end = (x + dx * n, y + dy * n, z + rise * n + rise + 1.5)
+    start = (x, y, z + 1.5)
+    points = [tuple(start[i] + (end[i] - start[i]) * t for i in range(3)) for t in (0, 0.35, 0.7, 1)]
+    sag = rise * n * 0.12
+    points = [(p[0], p[1], p[2] - sag * math.sin(math.pi * t)) for p, t in zip(points, (0, 0.35, 0.7, 1))]
+    return bent(points, (thick, thick * 0.8, max(3, thick * 0.6), 2.6), color)
+
 
 
 def dead_tree():
@@ -686,9 +688,11 @@ def dead_tree():
 def snag():
     """snag: the broken stump of a dead tree, snapped into a ragged crown of splinters, one bough
     still leaning off it and a length of the fallen trunk at its foot."""
-    out = put("trunk_thick", 0, 0, 0, "dead") + [box(-2, -2, M, 18, 18, 14, DEADWOOD, 6)]
+    out = put("trunk_thick", 0, 0, 0, "dead") + [blob(-2, -2, M + 5, 19, 19, 16, DEADWOOD)]
     for x, y, h, w in ((-7, -7, 30, 6), (2, -8, 22, 5), (-8, 2, 18, 5), (4, 4, 12, 6), (6, -3, 16, 4)):
-        out.append(box(x, y, M + 10, w, w, h, DEADWOOD, w * 0.45))           # the splinters
+        lean = (x * 0.12, y * 0.12)                                        # the splinters, splayed
+        out += bent(((x, y, M + 8), (x + lean[0] * h * 0.4, y + lean[1] * h * 0.4, M + 10 + h * 0.6),
+                     (x + lean[0] * h * 0.6, y + lean[1] * h * 0.6, M + 10 + h)), (w, w * 0.7, 1.6), DEADWOOD)
     out += limb(8, 4, 30, 5, 2, 6, thick=7)
     out += put("branch_long", 24, 40, 0, "dead") + put("branch", -36, 24, 0, "dead", turn=True)
     return out + put("grass_tuft", 34, -34, 0, "dry") + put("pebble_l", -36, -32, 0) + put("pebble_s", 44, 10, 0)
@@ -793,7 +797,7 @@ def split_tree():
     out += put("trunk", -2, -2, 2 * M, "char") + put("trunk_thin", -3, -2, 3 * M, "char")
     out += [b for z in (84, 112, 140) for b in put("trunk_thin", -10, -8, z, "char")]        # the tall prong
     out += [b for z in (84, 112) for b in put("trunk_thin", 6, 4, z, "char")]                # the short one
-    out += [box(6, 4, 140, 7, 7, 10, CHAR, 3)] + limb(6, 4, 104, 6, 3, 5, rise=4, thick=6, color=CHAR)
+    out += bent(((6, 4, 138), (7, 5, 146), (6.5, 4, 152)), (7, 5, 2), CHAR) + limb(6, 4, 104, 6, 3, 5, rise=4, thick=6, color=CHAR)
     out += limb(-10, -8, 124, -6, 1, 5, rise=4, thick=5, color=CHAR)
     return out + put("ash", 26, 20, 0) + put("branch", -34, 30, 0, "char", turn=True) + put("pebble_s", 40, -26, 0)
 
