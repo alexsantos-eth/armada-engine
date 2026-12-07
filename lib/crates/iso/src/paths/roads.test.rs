@@ -114,6 +114,19 @@ fn parallel_flights_side_by_side_lay_only_one() {
 }
 
 #[test]
+fn a_second_pass_does_not_lay_a_flight_beside_one_already_laid() {
+    let mut columns = vec![road(0, 0, 0), road(1, 0, 1), road(0, 1, 0), road(1, 1, 1)];
+    place_stairs(&mut columns);
+
+    assert_eq!(place_stairs(&mut columns), 0);
+    let flights = columns
+        .iter()
+        .filter(|column| column.surface == TerrainMaterial::Stairs)
+        .count();
+    assert_eq!(flights, 1);
+}
+
+#[test]
 fn a_climb_of_two_levels_lays_one_flight_per_level() {
     let mut columns = vec![road(0, 0, 0), road(1, 0, 1), road(2, 0, 2)];
 
