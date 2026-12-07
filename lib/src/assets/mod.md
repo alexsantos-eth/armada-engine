@@ -80,7 +80,7 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 - [`draw_face_shadow`](sprites.rs) — Dibuja una sombra sobre el quad plano `corners`: una retícula de negro.
   - Firma: `pub fn draw_face_shadow(&mut self, corners: &[(f64, f64); 4], shade: &ShadeLattice, opacity: f32) {`
 
-- [`draw_voxel`](sprites.rs) — Dibuja un voxel de polvo: sus tres caras visibles en color plano, como una única malla.
+- [`draw_voxel`](sprites.rs) — Dibuja una partícula: un grumo de arcilla que llena el voxel, con el color corrido de la cara superior a las laterales, como una única malla.
   - Firma: `pub fn draw_voxel(&mut self, faces: &VoxelFaces, colours: &[Color; 3], lit: bool) {`
 
 - [`draw_ground_shadow`](sprites.rs) — Dibuja la sombra horneada en la cara superior de una columna: un quad, sombreado por el atlas de sombras.

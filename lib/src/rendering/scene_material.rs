@@ -26,16 +26,22 @@ pub const SHEET_NORMALS: f32 = 2.0;
 /// normal atlas's, and the shader softens the relief of its top faces by the `Relief` uniform.
 pub const TERRAIN: f32 = 3.0;
 
-/// `normal.x` of a vertex of a voxel drawn flat (a leaf, a drop of water, a fly): it has no map, so
-/// the shader takes its normal from the face the vertex is on, said in `normal.y` (0 the top, 1 the
-/// left face, 2 the right one) plus an eighth of the strength of its light in the fraction, and
-/// lights it like a sprite.
-pub const VOXEL: f32 = 4.0;
+/// `normal.x` of a vertex of a clay blob drawn lit (a leaf, a drop of water, a fly): it has no map,
+/// so the shader builds its normal from how much the vertex faces the top, the left and the right
+/// face of the voxel it fills: the left share in `normal.y` and the right share, scaled by 0.4, in
+/// `normal.z` (see [`blob_weights`]). An eighth of the strength of its light is in the fraction.
+pub const BLOB: f32 = 8.0;
 
-/// The `normal.y` of a vertex of a flat voxel's face `side` (0 top, 1 left, 2 right) lit with
-/// `strength` (clamped to 0..=7): the face and an eighth of the strength.
-pub fn voxel_face(side: usize, strength: f32) -> f32 {
-    side as f32 + strength.clamp(0.0, 7.0) / 8.0
+/// The `normal.x` of a lit blob vertex with `strength` (clamped to 0..=7): the flag and an eighth
+/// of the strength.
+pub fn blob_flag(strength: f32) -> f32 {
+    BLOB + strength.clamp(0.0, 7.0) / 8.0
+}
+
+/// The `(normal.y, normal.z)` of a lit blob vertex that faces the left face by `left` and the
+/// right face by `right`; `normal.z` stays under 0.5 so the shader does not take it for a shadow.
+pub fn blob_weights(left: f32, right: f32) -> (f32, f32) {
+    (left, right * 0.4)
 }
 
 /// `normal.x` of a vertex of the top of a cell of water: the shader paints it whole, from `uv`, which
@@ -431,15 +437,15 @@ void main() {
         vec4 sprite = color * texture2D(Texture, at);
         // data.x says where the sprite's normals are: 0 in the normal atlas, UNLIT (1) nowhere (a
         // sheet without a map: the normal atlas does not describe its UVs), SHEET_NORMALS (2) in
-        // the right half of its own texture, TERRAIN (3) in the normal atlas with softer relief, VOXEL (4)
-        // nowhere: the face's own.
+        // the right half of its own texture, TERRAIN (3) in the normal atlas with softer relief, BLOB (8)
+        // nowhere: the blob's own.
         vec3 lit;
-        if (data.x > 3.5) {
-            // A flat voxel: normal.y is its face (0 the top, 1 the left face, 2 the right one) and
-            // an eighth of how strongly it is lit in the fraction.
-            float face = floor(data.y + 0.01);
-            vec3 n = face < 0.5 ? vec3(0.0, 0.0, 1.0) : face < 1.5 ? vec3(0.0, -1.0, 0.0) : vec3(1.0, 0.0, 0.0);
-            lit = light_by(sprite.rgb, n, false, (data.y - face) * 8.0);
+        if (data.x > 7.5) {
+            // A lit blob: the normal is the mix of the three faces it leans on.
+            float left = data.y;
+            float right = data.z * 2.5;
+            vec3 n = normalize(vec3(right, -left, max(1.0 - left - right, 0.0)) + vec3(0.0, 0.0, 0.0001));
+            lit = light_by(sprite.rgb, n, false, (data.x - 8.0) * 8.0);
         } else if (data.x > 0.5 && data.x < 1.5) {
             lit = sprite.rgb;
         } else {

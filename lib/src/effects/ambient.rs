@@ -255,7 +255,11 @@ impl AmbientParticles {
                 ENTITY_LAYER,
                 projection.tile_height,
             );
-            draws.push(SpriteDraw::voxel(key, faces, colours(particle, alpha)));
+            let draw = SpriteDraw::voxel(key, faces, colours(particle, alpha));
+            draws.push(match particle.kind {
+                AmbientKind::Firefly => draw,
+                _ => draw.cloud(),
+            });
         }
     }
 

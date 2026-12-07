@@ -22,7 +22,7 @@ fn remaining(ms: f64, duration: f64) -> f64 {
 /// blocks; a negative `rise` sinks), how far a kick pushes them (`kick`, in columns: back from
 /// where the player runs), the two tints their shades are mixed from (`colors`), how long the puff
 /// lasts (`ms`, real milliseconds) and how opaque it starts (`alpha`).
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, PartialEq)]
 pub struct DustShape {
     pub voxels: usize,
     pub radius: (f64, f64),

@@ -567,44 +567,46 @@ impl SpriteAtlas {
         self.submit();
     }
 
-    /// Draws one voxel of dust: its three visible faces in flat colour, as one mesh.
+    /// Draws one particle: a clay blob (or little cloud) that fills the voxel `faces` outline, as one mesh.
     ///
-    /// A `lit` voxel is albedo: its top colour on all three faces, shaded by the scene's light
-    /// from the normal of each face (see [`scene_material::VOXEL`]); the others keep the colours
-    /// they were given.
-    pub fn draw_voxel(&mut self, faces: &VoxelFaces, colours: &[Color; 3], lit: Option<f32>) {
+    /// Its colour runs smoothly from the top face's to the side faces' by where on the blob it
+    /// is. A `lit` blob is albedo: its top colour all over, shaded by the scene's light from the
+    /// normal each vertex leans to (see [`scene_material::BLOB`]); the others keep the colours.
+    pub fn draw_voxel(
+        &mut self,
+        faces: &VoxelFaces,
+        colours: &[Color; 3],
+        lit: Option<f32>,
+        cloud: bool,
+    ) {
+        use crate::assets::blob::{blob, cloud as cloud_of, shaded};
+        use crate::rendering::scene_material::{blob_flag, blob_weights};
         let (u, v) = self.white.unwrap_or((0.0, 0.0));
         let texture = self.white.map(|_| self.textures[ATLAS_TEXTURE].clone());
+        let shape = if cloud { cloud_of(faces) } else { blob(faces) };
         let mesh = self.begin_mesh(texture);
-        for (side, (face, colour)) in [faces.top, faces.left, faces.right]
-            .iter()
-            .zip(colours)
-            .enumerate()
-        {
-            let corner = mesh.vertices.len() as u16;
-            for point in face {
-                let mut at = vertex(
-                    (point.0 as f32, point.1 as f32),
-                    (u, v),
-                    if lit.is_some() { colours[0] } else { *colour },
-                    (0.0, 0.0),
-                    crate::rendering::scene_material::SPRITE,
-                );
-                if let Some(strength) = lit {
-                    at.normal.x = crate::rendering::scene_material::VOXEL;
-                    at.normal.y = crate::rendering::scene_material::voxel_face(side, strength);
-                }
-                mesh.vertices.push(at);
+        for corner in &shape.corners {
+            let colour = if lit.is_some() {
+                colours[0]
+            } else {
+                shaded(corner, colours)
+            };
+            let mut at = vertex(
+                corner.at,
+                (u, v),
+                colour,
+                (0.0, 0.0),
+                crate::rendering::scene_material::SPRITE,
+            );
+            if let Some(strength) = lit {
+                let (left, right) = blob_weights(corner.weights[1], corner.weights[2]);
+                at.normal.x = blob_flag(strength);
+                at.normal.y = left;
+                at.normal.z = right;
             }
-            mesh.indices.extend_from_slice(&[
-                corner,
-                corner + 1,
-                corner + 2,
-                corner,
-                corner + 2,
-                corner + 3,
-            ]);
+            mesh.vertices.push(at);
         }
+        mesh.indices.extend_from_slice(&shape.indices);
         self.submit();
     }
 
@@ -1081,6 +1083,8 @@ pub enum DrawKind {
         /// How strongly the scene's light shades it from its faces' normals (1 as a sprite is);
         /// `None` draws it as is.
         lit: Option<f32>,
+        /// Drawn as a little cloud of lobes instead of a round blob.
+        cloud: bool,
     },
     /// The baked shadow on one exposed vertical face of the ground.
     FaceShadow {
@@ -1385,6 +1389,7 @@ impl SpriteDraw {
                 faces,
                 colours,
                 lit: None,
+                cloud: false,
             },
         }
     }
@@ -1394,6 +1399,15 @@ impl SpriteDraw {
     pub fn lit(mut self, strength: f32) -> Self {
         if let DrawKind::Voxel { lit, .. } = &mut self.kind {
             *lit = Some(strength);
+        }
+        self
+    }
+
+    /// This draw, if it is a voxel, drawn as a little cloud instead of a round blob: for smoke,
+    /// steam, dust and pollen; fire, sparks and leaves stay round.
+    pub fn cloud(mut self) -> Self {
+        if let DrawKind::Voxel { cloud, .. } = &mut self.kind {
+            *cloud = true;
         }
         self
     }
@@ -1529,7 +1543,8 @@ pub fn draw_depth(atlas: &mut SpriteAtlas, draws: &[SpriteDraw], frame: &DepthFr
                 faces,
                 colours,
                 lit,
-            } => atlas.draw_voxel(faces, colours, *lit),
+                cloud,
+            } => atlas.draw_voxel(faces, colours, *lit, *cloud),
             _ => {}
         }
     }
@@ -1667,8 +1682,9 @@ fn draw_queue(atlas: &mut SpriteAtlas, draws: &mut [SpriteDraw], dithered: bool)
                 faces,
                 colours,
                 lit,
+                cloud,
             } => {
-                atlas.draw_voxel(faces, colours, *lit);
+                atlas.draw_voxel(faces, colours, *lit, *cloud);
             }
             DrawKind::FaceShadow {
                 corners,

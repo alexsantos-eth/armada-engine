@@ -532,11 +532,13 @@ impl DustPuffs {
                     x,
                     y,
                 );
-                draws.push(SpriteDraw::voxel(
-                    *key,
-                    faces,
-                    colours(voxel.shade, look.alpha),
-                ));
+                let draw = SpriteDraw::voxel(*key, faces, colours(voxel.shade, look.alpha));
+                // The jetpack's flame stays a round blob like every fire; the rest is cloud.
+                draws.push(if puff.shape == JET_FIRE {
+                    draw
+                } else {
+                    draw.cloud()
+                });
             }
         }
     }
