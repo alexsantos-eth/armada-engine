@@ -587,11 +587,9 @@ def boathouse(axis):
 # ------------------------------------------------------------------------------- the beach
 
 def wreck(axis):
-    """wreck: a longship run aground and broken: the clinker hull with its dragon prow, a gap in the
-    shaded side where the ribs stand bare, the mast snapped short and the striped sail fallen
-    on the sand beside it, a shield and a barrel washed up. Two tiles along `axis`."""
-    out = hull(196, 60, 4, PLANK, gap=(-1, 0.05, 0.45)) + stems(196, 4, TIMBER, tall=10)
-    out += [b for dx in (12, 26) for b in put("trunk_thin", dx, -18, 4, "timber")]      # the bare ribs
+    """wreck: a longship run aground: the clinker hull with its dragon prow, the mast snapped
+    short and the striped sail fallen on the sand beside it, a shield and a barrel washed up. Two tiles along `axis`."""
+    out = hull(196, 60, 4, PLANK) + stems(196, 4, TIMBER, tall=10)
     out += put("dragon", 100, 0, 44, "timber")
     out += stack("trunk", -6, 0, 8, 2, "brown", M)        # the mast, snapped at two lengths
     for n in range(7):                                    # the striped sail, fallen on the lit side
