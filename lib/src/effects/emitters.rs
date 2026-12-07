@@ -86,6 +86,9 @@ const LEAF_REST: f64 = 1600.0;
 /// How strongly the scene's light shades the voxels of the effects.
 const VOXEL_LIGHT: f32 = 2.0;
 
+/// How strongly the light shades a falling leaf: gentler, so its underside is not near black.
+const LEAF_LIGHT: f32 = 0.6;
+
 /// The same for the geyser's drops and steam: bright voxels, so a gentler shade keeps their dark
 /// faces from going black.
 const WATER_LIGHT: f32 = 0.6;
@@ -126,6 +129,7 @@ impl MoteKind {
         match self {
             MoteKind::Spark => None,
             MoteKind::Drop | MoteKind::Steam => Some(WATER_LIGHT),
+            MoteKind::Leaf => Some(LEAF_LIGHT),
             _ => Some(VOXEL_LIGHT),
         }
     }
