@@ -22,7 +22,7 @@ import sys
 from vox_models import M, put, run
 import math
 
-from vox_prefabs import PLANK, SHIP_U, SOOT, TIMBER, WELL_WATER, bent, blob, box, disc, rot_z, matmul, moved, piece, posed, rot_x, rot_y, spun, turned
+from vox_prefabs import PLANK, SHIP_U, rod, SOOT, TIMBER, WELL_WATER, bent, blob, box, disc, rot_z, matmul, moved, piece, posed, rot_x, rot_y, spun, turned
 
 
 def cells(n):
@@ -125,10 +125,18 @@ def hull(length, width, courses, color, rail=TIMBER, gap=None, steps=7):
     plank lying on the sand and `courses` strakes, each wider and higher than the one below and
     sweeping up toward the pointed bow and stern, the top one dark. `gap` = (side, u0, u1) leaves
     the planks out of that stretch of one side (-1 or 1; u from -1 at the stern to 1 at the bow)."""
-    out = [blob(0, 0, 3, length * 0.62, width * 0.52, 8, color)]           # the floor and keel
-    for j in range(courses):
+    def plan(j):
         f = (j + 1) / courses
-        L, W = length / 2 * (0.7 + 0.3 * f), width / 2 * (0.5 + 0.5 * f)
+        return length / 2 * (0.7 + 0.3 * f), width / 2 * (0.5 + 0.5 * f), f
+    L0, W0, _ = plan(0)
+    # The floor and keel: as wide as the lowest strake, so the sides stand on it, and planks
+    # laid inside each course, so no gap opens between a side and the bottom.
+    out = [blob(0, 0, 4, L0 * 1.6, W0 * 2.1, 12, color)]
+    for j in range(1, courses - 1):
+        L, W, _ = plan(j)
+        out.append(blob(0, 0, 4 + j * 5, L * 1.55, W * 1.75, 6, color))
+    for j in range(courses):
+        L, W, f = plan(j)
         z = 2 + j * 5
         for side in (-1, 1):
             pts = []
@@ -136,12 +144,12 @@ def hull(length, width, courses, color, rail=TIMBER, gap=None, steps=7):
                 u = -1 + 2 * k / steps
                 if gap and side == gap[0] and gap[1] < u < gap[2] and j < courses - 1:
                     if len(pts) > 1:
-                        out += strake(pts, 8, 3.4, color)
+                        out += strake(pts, 8, 5.2, color)
                     pts = []
                     continue
                 pts.append((L * u, side * W * (1 - u * u), z + 8 + 7 * f * u * u))
             if len(pts) > 1:
-                out += strake(pts, 8, 3.4, rail if j == courses - 1 else color)
+                out += strake(pts, 8, 5.2, rail if j == courses - 1 else color)
     return out
 
 
@@ -589,7 +597,7 @@ def wreck(axis):
     for n in range(7):                                    # the striped sail, fallen on the lit side
         out += put("cloth", -42 + 14 * n, 46, 0, "red" if n % 2 == 0 else "white")
     for x in (-56, -28, 56):                              # shields on the shaded side, off the gap
-        out += face_y("shield", x, 28, 9, "red" if x != -28 else "white")
+        out += face_y("shield", x, round(30 * (1 - (x / 98) ** 2)) + 2, 16, "red" if x != -28 else "white")
     out += put("barrel", 50, -46, 0) + put("rope_coil", -50, -46, 0)
     return along(out, axis)
 
@@ -722,7 +730,9 @@ def abandoned_cart(axis):
     the other lying in the grass, its shafts dropped to the ground and sacks and a barrel still
     aboard. Written along x and laid on two tiles along `axis`."""
     out = [box(0, y, 16, 110, 13.6, 11, PLANK, 3) for y in (-20.4, -6.8, 6.8, 20.4)]      # the bed's boards
-    out += [b for x in cells(4) for y in (-31, 31) for b in put("branch", x, y, 28, "timber")]
+    out += [box(x, 0, 8, 10, 56, 9, TIMBER, 3) for x in (-40, 40)]                       # the cross beams under it
+    out += [rod(-14, 4, 9, 7, 64, TIMBER, 2.4, "y")]                                     # the axle, out to the wheel
+    out += [b for x in cells(4) for y in (-25, 25) for b in put("branch", x, y, 26, "timber")]
     out += put("branch", -60, 0, 28, "timber", turn=True)
     out += put("wheel", -14, 38, 0) + put("stone_small", -14, -34, 0, "grey") + put("stone_small", 48, 0, 0, "grey")
     out += put("branch_long", 80, -18, 0, "timber") + put("branch_long", 80, 18, 0, "timber")
