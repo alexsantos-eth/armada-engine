@@ -111,7 +111,10 @@ fn an_entity_that_blows_apart_keeps_its_parts_in_its_folder() {
     for key in parts["entities"].as_object().expect("entities").keys() {
         let folder = assets().join(key);
         // Built from the kit's shapes as clay meshes: no voxel model in between.
-        assert!(!folder.join("block.vox").exists(), "{key}: a stale block.vox");
+        assert!(
+            !folder.join("block.vox").exists(),
+            "{key}: a stale block.vox"
+        );
         assert_eq!(
             json(&folder.join("parts.json"))["asset"],
             key.as_str(),

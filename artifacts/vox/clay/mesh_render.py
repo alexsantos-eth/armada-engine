@@ -20,7 +20,7 @@ import mesh_lib  # noqa: E402
 
 def main():
     args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
-    samples = int(os.environ.get("VOX_SAMPLES", "96"))
+    samples = int(os.environ.get("VOX_SAMPLES", "32"))   # denoised meshes: 96 differs by under 1/255
     if "--samples" in args:
         at = args.index("--samples")
         samples = int(args[at + 1])
