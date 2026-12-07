@@ -939,6 +939,7 @@ impl Game {
                         y,
                         ground: elevation,
                         light: 1.0,
+                        steady: false,
                     });
                 }
                 if let Some(kind) = entity.effect() {
@@ -949,6 +950,7 @@ impl Game {
                             y,
                             ground: elevation,
                             light: 1.0,
+                            steady: false,
                         },
                     });
                 }
@@ -1844,6 +1846,7 @@ impl Game {
                         y,
                         ground: elevation + lift,
                         light: entity.light() as f32,
+                        steady: false,
                     });
                 }
                 if let Some(volume) = volume {
@@ -1869,10 +1872,14 @@ impl Game {
                 x: spot.x,
                 y: spot.y,
                 intensity: self.fire_response
-                    * crate::lighting::fire_light::flicker(
-                        self.wind_ms,
-                        crate::effects::fire::spot_phase(spot),
-                    ),
+                    * if spot.steady {
+                        1.0
+                    } else {
+                        crate::lighting::fire_light::flicker(
+                            self.wind_ms,
+                            crate::effects::fire::spot_phase(spot),
+                        )
+                    },
             })
             .collect();
         shadows.plan_fire_shadows(&self.fire_casters, &fires, (view.frame_ms / 1000.0) as f32);

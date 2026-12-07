@@ -111,12 +111,12 @@ fn a_stalled_frame_does_not_fling_it() {
 }
 
 #[test]
-fn it_lights_brighter_when_it_darts() {
+fn it_lights_steadily_even_when_it_darts() {
     let mut wisp = Wisp::default();
-    let mut best = 0.0f32;
     for _ in 0..3000 {
         wisp.update(16.0, ANCHOR);
-        best = best.max(wisp.lamp().light);
+        let lamp = wisp.lamp();
+        assert_eq!(lamp.light, WISP_LIGHT);
+        assert!(lamp.steady);
     }
-    assert!(best > WISP_LIGHT * 1.2);
 }
