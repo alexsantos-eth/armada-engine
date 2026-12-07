@@ -578,6 +578,31 @@ def ball(x, y, z0, sx, sy, sz, color):
     return shape("ell", x, y, z0 + sz / 2, sx, sy, sz, color)
 
 
+def stick(p0, p1, d, color, r=None):
+    """A round rod `d` across from voxel point p0 to p1, at any slant: handles, hoops, hooks."""
+    s = SCALE
+    axis = [p1[i] - p0[i] for i in range(3)]
+    length = math.sqrt(sum(v * v for v in axis)) or 1e-9
+    x = [v / length for v in axis]
+    up = (0, 0, 1) if abs(x[2]) < 0.9 else (1, 0, 0)
+    y = [up[1] * x[2] - up[2] * x[1], up[2] * x[0] - up[0] * x[2], up[0] * x[1] - up[1] * x[0]]
+    m = math.sqrt(sum(v * v for v in y))
+    y = [v / m for v in y]
+    z = [x[1] * y[2] - x[2] * y[1], x[2] * y[0] - x[0] * y[2], x[0] * y[1] - x[1] * y[0]]
+    rot = tuple(tuple((x, y, z)[j][i] for j in range(3)) for i in range(3))
+    c = tuple((p0[i] + p1[i]) / 2 * s for i in range(3))
+    return dict(kind="cyl", c=c, h=(length / 2 * s, d / 2 * s, d / 2 * s), r=(d / 3 if r is None else r) * s,
+                rot=rot, color=color, zs=0, pocket=None)
+
+
+def blob(x, y, z, sx, sy, sz, color, turn=None):
+    """An ellipsoid in voxels centred on (x, y, z), turned by `turn` (3 x 3): blades, leaves, nuggets."""
+    b = shape("ell", x, y, z, sx, sy, sz, color)
+    if turn:
+        b["rot"] = turn
+    return b
+
+
 def rot_x(a):
     c, s = math.cos(a), math.sin(a)
     return ((1, 0, 0), (0, c, -s), (0, s, c))

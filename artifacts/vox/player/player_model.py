@@ -17,7 +17,7 @@
 #   python3 player_model.py --cell idle 11 0 out.png
 #
 # A sheet named `chop_<tool id>` (player_chop.py) is the chop with that tool in the right hand:
-# the tool is the voxel model of ../clay/vox_tools.py, built here as a rounded-box mesh and drawn
+# the tool is the model of ../clay/vox_tools.py, built here as the same clay mesh as its icon and drawn
 # with the skin; it is held where the right arm's hand is, pointing where player_chop.tool_dir
 # says. Those sheets are drawn in a window big enough for a tool swung overhead and out in front,
 # then cropped to what any cell uses (`fit_sheet`), which also rewrites the sheet's sidecar.
@@ -102,9 +102,37 @@ def tool_mesh(tool_id):
     if tool_id in _tools:
         return _tools[tool_id]
     import vox_tools
-    mesh = box_mesh(vox_tools.TOOLS[tool_id]())
+    mesh = shape_mesh(vox_tools.TOOLS[tool_id]())
     _tools[tool_id] = mesh
     return mesh
+
+
+def shape_mesh(boxes):
+    """Shapes of the kit (boxes, ellipsoids, cylinders, turned or not) as one smooth mesh, in figure
+    units: the same clay geometry as the icons (mesh_lib.py), with area-weighted vertex normals."""
+    import mesh_lib
+    verts, tris, colours = [], [], []
+    for box in boxes:
+        m = mesh_lib.shape_mesh(box)
+        sv = np.array(m.verts, np.float32) * mesh_lib.SCALE
+        st = np.array([(f[0], f[i], f[i + 1]) for f in m.faces for i in range(1, len(f) - 1)], np.int64)
+        # Each solid's faces turned outward (the cylinder's come wound the other way).
+        a, b, c = sv[st[:, 0]], sv[st[:, 1]], sv[st[:, 2]]
+        if np.sum(np.cross(b - a, c - a) * ((a + b + c) / 3 - sv.mean(0))) < 0:
+            st = st[:, ::-1]
+        tris.append(st + sum(len(x) for x in verts))
+        verts.append(sv)
+        colours.append(np.tile([int(box["color"][i:i + 2], 16) / 255 for i in (1, 3, 5)], (len(sv), 1)))
+    v = np.concatenate(verts)
+    colour_of = np.concatenate(colours).astype(np.float32)
+    faces = np.concatenate(tris)
+    a, b, c = v[faces[:, 0]], v[faces[:, 1]], v[faces[:, 2]]
+    fn = np.cross(b - a, c - a)
+    n = np.zeros_like(v)
+    for k in range(3):
+        np.add.at(n, faces[:, k], fn)
+    n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9)
+    return v, n.astype(np.float32), colour_of, faces
 
 
 def box_mesh(boxes):

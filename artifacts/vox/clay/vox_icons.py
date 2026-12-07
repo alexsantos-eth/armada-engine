@@ -6,19 +6,23 @@
 #   python3 vox_icons.py --render        → …and each one rendered as clay meshes onto lib/assets/item/<id>/bare.png
 #   python3 vox_icons.py --render wood   only those
 #
-# An item's icon is the voxel piece the game drops for it (the first `collect` piece of its
-# `pieces` in items.json, unless FACE names another, in the colour nearest to the item's own), enlarged to fill the tile.
-# A tool's icon is its leaned model (vox_tools.py). Both leave Blender WITHOUT an outline: the ink
+# An item's icon is its own clay model in ITEMS (round logs, pebbles, leaves…), enlarged to fill the tile; an item
+# without one falls back to the piece the game drops for it (the first `collect` piece of its `pieces` in items.json,
+# unless FACE names another, in the colour nearest to the item's own). A tool's icon is its leaned model (vox_tools.py). Both leave Blender WITHOUT an outline: the ink
 # line is drawn over the crops by lib/scripts/build-ui-icons.py, the same way for every icon, so
 # changing the line never means rendering anything again.
 import json
+import math
 import os
 import sys
 
 import asset_tree
 from vox_models import render
 from vox_parts_pack import CONTENT, DATA, pieces, piece_sprite
-from vox_prefabs import SCALE
+from vox_lib import _extent
+from vox_prefabs import (AMBER, BARK, BONE, CAP, CHAR, COCONUT, COPPER, COPPER_BRIGHT, CUT, DOT, GLOW, LEAF,
+                         LEAF_DARK, OCHRE, ROCK, ROCK_DARK, ROPE, ROSETTE, SCALE, STEM, WOOD, ball, blob, rod,
+                         rot_x, rot_y, rot_z, matmul, stick)
 from vox_tools import icons as tool_icons
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -70,6 +74,123 @@ def item_boxes(item, shapes):
                  color="#" + b["color"], zs=0, pocket=None) for b in boxes]
 
 
+def _log(x, y, z0, d, length, turn):
+    """A lying log along `turn`'s x: bark, pale cut ends with a darker heart."""
+    out = [rod(0, 0, 0, d, length, WOOD, 1.6, axis="x")]
+    for side in (-1, 1):
+        out.append(rod(side * (length / 2 - 0.4), 0, 0.9, d - 1.8, 1.4, CUT, 0.6, axis="x"))
+        out.append(rod(side * (length / 2 - 0.1), 0, d / 2 - 1.4, 2.8, 1.2, BARK, 0.4, axis="x"))
+    return [_moved(b, turn, x, y, z0) for b in out]
+
+
+def _moved(b, turn, x, y, z):
+    c = b["c"]
+    rc = tuple(sum(turn[a][j] * c[j] for j in range(3)) for a in range(3))
+    rot = matmul(turn, b["rot"]) if b.get("rot") else turn
+    return dict(b, c=(rc[0] + x * SCALE, rc[1] + y * SCALE, rc[2] + z * SCALE), rot=rot)
+
+
+def _r(deg):
+    return math.radians(deg)
+
+
+def wood():
+    """Three round logs, two lying side by side and one across on top."""
+    t = rot_z(_r(18))
+    return (_log(0, -6, 0, 11, 30, t) + _log(0, 6, 0, 11, 30, t)
+            + _log(0, 0, 9, 10, 26, matmul(rot_z(_r(18)), rot_z(_r(-34)))))
+
+
+def stone():
+    """A smooth grey pebble with a smaller darker one leaning on it."""
+    return [blob(0, 0, 9, 30, 24, 18, ROCK, rot_z(_r(20))), blob(10, 9, 7, 15, 13, 12, ROCK_DARK, rot_y(_r(-15))),
+            blob(-9, 10, 4, 9, 8, 7, ROCK, rot_z(_r(-30)))]
+
+
+def fiber():
+    """A sheaf of grass blades fanning up out of a tie of cord."""
+    out = []
+    for k in range(9):
+        a = _r(-60 + 15 * k)
+        lean = 9 + 4 * ((k * 7) % 3)
+        top = (lean * math.sin(a) * 0.9, lean * math.cos(a) * 0.5, 34 - abs(k - 4) * 2.5)
+        color = (ROSETTE, LEAF, LEAF_DARK)[k % 3]
+        out.append(stick((0, 0, 0), (top[0] * 0.3, top[1] * 0.3, 14), 2.4, color, 1.0))
+        out.append(stick((top[0] * 0.3, top[1] * 0.3, 14), top, 1.8, color, 0.8))
+    out.append(rod(0, 0, 10, 8, 3, ROPE, 1.2))
+    return out
+
+
+def leaf():
+    """Two broad leaves crossed, each with its midrib and stalk."""
+    out = []
+    for yaw, z, color in ((25, 2, LEAF_DARK), (-35, 5, LEAF)):
+        turn = matmul(rot_z(_r(yaw)), rot_y(_r(-8)))
+        parts = [blob(0, 0, 0, 30, 15, 2.6, color), blob(10, 0, 0.4, 12, 8, 2.4, color),
+                 stick((-12, 0, 1.0), (11, 0, 1.0), 1.2, ROSETTE, 0.5), stick((-19, 0, 0.6), (-12, 0, 0.9), 1.4, ROSETTE, 0.6)]
+        out += [_moved(b, turn, 0, 0, z) for b in parts]
+    return out
+
+
+def mushroom():
+    """A white stem under a round red cap with pale spots and a pale gill rim."""
+    out = [rod(0, 0, 0, 9, 16, STEM, 2.0), ball(0, 0, 11, 22, 22, 5, STEM),
+           blob(0, 0, 18, 28, 28, 15, CAP)]
+    for x, y, z, d in ((-5, -4, 25, 4.5), (6, -2, 24.4, 3.6), (0, 7, 24, 3.8), (-8, 6, 21.5, 3), (8, -9, 21, 3)):
+        out.append(ball(x, y, z - 1, d, d, 2.4, DOT))
+    return out
+
+
+def coconut():
+    """A brown coconut, three dark eyes at one end and a few fibres."""
+    out = [blob(0, 0, 12, 26, 22, 22, COCONUT, rot_y(_r(-15)))]
+    for y, z in ((-3, 17), (3, 17), (0, 12.5)):
+        out.append(ball(12.2, y, z - 1.4, 2, 3, 3, CHAR))
+    return out
+
+
+def bone():
+    """A round shank with two knobs at each end."""
+    turn = rot_z(_r(20))
+    parts = [stick((-14, 0, 5), (14, 0, 5), 6, BONE, 2.6)]
+    for x in (-15, 15):
+        parts += [ball(x, -3.2, 0.4, 8, 8, 8, BONE), ball(x, 3.2, 0.4, 8, 8, 8, BONE)]
+    return [_moved(b, turn, 0, 0, 0) for b in parts]
+
+
+def copper_ore():
+    """A grey rock studded with round copper nuggets."""
+    out = [blob(0, 0, 10, 30, 26, 20, ROCK, rot_z(_r(15)))]
+    for x, y, z, d, color in ((-4, -6, 19, 9, COPPER), (7, 2, 18, 7, COPPER_BRIGHT), (-2, 8, 15, 8, COPPER),
+                              (12, -6, 12, 6, COPPER), (-12, 2, 13, 6, COPPER_BRIGHT)):
+        out.append(blob(x, y, z, d, d, d * 0.8, color))
+    return out
+
+
+def amber():
+    """Two drops of amber, one leaning on the other, with a bright glint inside."""
+    out = [blob(-3, 0, 10, 17, 15, 20, AMBER, rot_y(_r(-18))), blob(-5.5, 0, 20, 9, 8, 11, AMBER, rot_y(_r(-30))),
+           blob(-7, 0, 25, 4.5, 4, 6, AMBER, rot_y(_r(-40))),
+           blob(8, 5, 5.5, 12, 11, 11, OCHRE, rot_y(_r(30))), blob(-4, -7.2, 12, 3.4, 1.6, 7, GLOW, rot_y(_r(-18)))]
+    return out
+
+
+ITEMS = {"wood": wood, "stone": stone, "fiber": fiber, "leaf": leaf, "mushroom": mushroom, "coconut": coconut,
+         "bone": bone, "copper_ore": copper_ore, "amber": amber}
+
+
+def fitted(boxes):
+    """The shapes of an item's icon, centred on the origin, resting on z = 0 and scaled to fill the
+    tile as the enlarged pieces did."""
+    lo = [min(b["c"][a] - _extent(b)[a] for b in boxes) for a in range(3)]
+    hi = [max(b["c"][a] + _extent(b)[a] for b in boxes) for a in range(3)]
+    mid = [(lo[a] + hi[a]) / 2 for a in range(2)] + [lo[2]]
+    reach = max((hi[a] - lo[a]) / 2 for a in range(2))
+    f = min(REACH * SCALE / reach, HEIGHT * SCALE / (hi[2] - lo[2]))
+    return [dict(b, c=tuple((b["c"][a] - mid[a]) * f for a in range(3)), h=tuple(v * f for v in b["h"]),
+                 r=b["r"] * f) for b in boxes]
+
+
 def collectable_shapes():
     """{piece name: [boxes of each colour variant]} of the pieces entities drop."""
     with open(os.path.join(CONTENT, "entity-parts.json")) as source:
@@ -89,7 +210,8 @@ def models():
     with open(os.path.join(DATA, "items.json")) as source:
         items = json.load(source)["items"]
     shapes = collectable_shapes()
-    out = {item["id"]: (lambda item=item: item_boxes(item, shapes)) for item in items}
+    out = {item["id"]: ((lambda build=ITEMS[item["id"]]: fitted(build())) if item["id"] in ITEMS
+                        else (lambda item=item: item_boxes(item, shapes))) for item in items}
     for key, (build, _tiles, _asset) in tool_icons().items():
         out[key[len("tool_"):]] = build
     return out
