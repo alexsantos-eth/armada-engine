@@ -13,7 +13,7 @@ use crate::effects::fire::{
 /// Everything thrown off at once, across every animated entity in view.
 pub const MAX_MOTES: usize = 260;
 
-/// Model voxels per column and per block: the anchors below are measured in the `.vox` models of
+/// Model voxels per column and per block: the anchors below are measured in the models of
 /// `artifacts/vox/clay/vox_buildings.py`, whose comments name the same points.
 const VOX_PER_COLUMN: f64 = 128.0;
 const VOX_PER_BLOCK: f64 = 85.0;

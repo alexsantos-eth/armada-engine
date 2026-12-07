@@ -5,129 +5,129 @@
   "meshes": [
     {
       "name": "ship",
-      "vertices": 3002,
-      "indices": 18000,
-      "triangles": 6000,
-      "radius": 22.332,
+      "vertices": 8302,
+      "indices": 48000,
+      "triangles": 16000,
+      "radius": 24.403,
       "extent": [
-        41.93,
-        13.0,
-        32.0
+        42.0,
+        22.68,
+        45.33
       ],
-      "bytes": 96056,
-      "skin_triangles": 10220
+      "bytes": 262056,
+      "skin_triangles": 21372
     },
     {
       "name": "planet_home",
-      "vertices": 6002,
+      "vertices": 7839,
       "indices": 36000,
       "triangles": 12000,
-      "radius": 28.055,
+      "radius": 28.446,
       "extent": [
-        53.35,
-        49.97,
-        52.69
+        53.24,
+        50.23,
+        53.88
       ],
-      "bytes": 192056,
-      "skin_triangles": 40700
+      "bytes": 228796,
+      "skin_triangles": 110240
     },
     {
       "name": "planet_clouds",
-      "vertices": 2020,
+      "vertices": 2440,
       "indices": 12000,
       "triangles": 4000,
-      "radius": 31.859,
+      "radius": 31.674,
       "extent": [
-        53.79,
-        54.94,
-        55.86
+        56.04,
+        57.66,
+        57.76
       ],
-      "bytes": 64416,
-      "skin_triangles": 7496
+      "bytes": 72816,
+      "skin_triangles": 8800
     },
     {
       "name": "star",
-      "vertices": 2002,
+      "vertices": 3646,
       "indices": 12000,
       "triangles": 4000,
-      "radius": 20.721,
+      "radius": 20.013,
       "extent": [
-        40.58,
-        40.58,
-        40.58
+        40.0,
+        40.0,
+        40.0
       ],
-      "bytes": 64056,
-      "skin_triangles": 24180
+      "bytes": 96936,
+      "skin_triangles": 5120
     },
     {
       "name": "meteor_a",
-      "vertices": 752,
+      "vertices": 1412,
       "indices": 4500,
       "triangles": 1500,
-      "radius": 16.823,
+      "radius": 16.619,
       "extent": [
-        31.97,
-        19.95,
-        28.0
+        32.83,
+        21.02,
+        28.49
       ],
-      "bytes": 24056,
-      "skin_triangles": 11116
+      "bytes": 37256,
+      "skin_triangles": 5120
     },
     {
       "name": "meteor_b",
-      "vertices": 752,
+      "vertices": 1429,
       "indices": 4500,
       "triangles": 1500,
-      "radius": 28.434,
+      "radius": 29.72,
       "extent": [
-        56.69,
-        30.84,
-        41.94
+        57.6,
+        31.74,
+        45.19
       ],
-      "bytes": 24056,
-      "skin_triangles": 27960
+      "bytes": 37596,
+      "skin_triangles": 5120
     },
     {
       "name": "meteor_c",
-      "vertices": 754,
+      "vertices": 1439,
       "indices": 4500,
       "triangles": 1500,
-      "radius": 27.888,
+      "radius": 28.385,
       "extent": [
-        54.69,
-        26.02,
-        39.89
+        55.05,
+        26.03,
+        41.47
       ],
-      "bytes": 24096,
-      "skin_triangles": 24840
+      "bytes": 37796,
+      "skin_triangles": 5120
     },
     {
       "name": "meteor_d",
-      "vertices": 752,
+      "vertices": 1448,
       "indices": 4500,
       "triangles": 1500,
-      "radius": 20.869,
+      "radius": 20.7,
       "extent": [
-        37.8,
-        22.98,
-        33.87
+        39.68,
+        23.08,
+        34.24
       ],
-      "bytes": 24056,
-      "skin_triangles": 15144
+      "bytes": 37976,
+      "skin_triangles": 5120
     },
     {
       "name": "gate",
-      "vertices": 2500,
+      "vertices": 6580,
       "indices": 15000,
       "triangles": 5000,
-      "radius": 24.279,
+      "radius": 22.687,
       "extent": [
-        8.01,
-        47.98,
-        45.0
+        8.71,
+        45.32,
+        45.17
       ],
-      "bytes": 80016,
-      "skin_triangles": 15640
+      "bytes": 161616,
+      "skin_triangles": 14304
     }
   ]
 }

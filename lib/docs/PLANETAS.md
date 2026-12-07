@@ -39,7 +39,7 @@ quedaremos con lo bueno, que encaja mejor con un estilo clay donde cada sprite e
 
 ## Lo que ya tenemos (punto de partida)
 
-- **Piezas del kit:** `lib/assets/prefabs/*.vox`, generadas por `artifacts/vox/clay/vox_prefabs.py`
+- **Piezas del kit:** formas de `artifacts/vox/clay/vox_prefabs.py` (exportadas a `lib/assets/prefabs/*.glb`)
   (módulo de 28 vóxeles, 1 de aire por lado, paleta plana sin luz). Familias que ya existen en
   varios colores:
   - Hojas: `leaf_block`, `leaf_block_small`, `leaf_slab`, `leaf_cap`, `leaf_dome`, `leaf_drop`,
@@ -51,8 +51,8 @@ quedaremos con lo bueno, que encaja mejor con un estilo clay donde cada sprite e
   - Sotobosque: `grass_tuft*`, `flower_big_*`, `wildflower_*`, `toadstool_*`, `mushroom`, `reed`,
     `thistle*`, `sprout*`, `moss_patch`, `fruit`.
 - **Ensamblado:** `artifacts/vox/clay/vox_models.py` arma cada entidad con esas piezas (hoy a mano,
-  una por una) y escribe `block.vox` + `parts.json` en `lib/assets/<tipo>/<nombre>/`.
-- **Render:** `vox_render.py` (Blender, clay) → `sprite.png` + `normal.png`; `build-atlas.sh` lo
+  una por una) y escribe `parts.json` + `data.json` en `lib/assets/<tipo>/<nombre>/`.
+- **Render:** `mesh_render.py` (mallas clay en Blender) → `sprite.png` + `normal.png`; `build-atlas.sh` lo
   empaqueta. La luz la pone el shader de la escena, no el sprite.
 - **Catálogos:** `lib/data/biomes.json` (qué árboles/plantas por bioma, con pesos) y `entities.json`.
 - **Recolección:** `parts.json` + `vox_parts_pack.py` + `vox_debris.py` hacen que cada entidad
@@ -71,7 +71,7 @@ El acabado clay sale de Blender y la luz del juego (`rendering::scene_material`,
 hojas moradas, agua ámbar, sol rojizo.
 
 - Una **paleta de planeta** mapea los materiales del kit (hoja, tronco, roca, tierra, hierba,
-  agua, cielo) a otros colores. Se aplica al renderizar (el `.vox` lleva índices de paleta, así
+  agua, cielo) a otros colores. Se aplica al renderizar (las formas llevan colores de paleta, así
   que un cambio de paleta no obliga a remodelar) o como tinte en el shader para lo barato.
 - Un **grade de planeta** sustituye o modula el de las fases del día: tono del sol, ambiente,
   niebla, color del cielo.
@@ -94,7 +94,7 @@ Un **generador de especies** que sustituya al armado manual de `vox_models.py` p
   una lista de semillas.
 - Lo mismo para **rocas y cristales**: apilado y desplazamiento de `stone_*`, `rock_*`, `ore_*`,
   `sinter_*`, con inclinación y cuarteado.
-- La salida es la misma que hoy: `block.vox` + `parts.json` + `data.json` (huella), de modo que el
+- La salida es la misma que hoy: sprite + `parts.json` + `data.json` (huella), de modo que el
   render, el atlas y la recolección por piezas no cambian.
 
 ### 3. Mutaciones por bioma
@@ -118,7 +118,7 @@ El flujo de producción de un planeta:
 
 1. Elegir/definir la receta del planeta (paleta, grade, familias, mutaciones, reglas).
 2. Generar un **lote** (p. ej. 40–80 candidatos) con semillas numeradas.
-3. Renderizarlos con el pipeline de Blender (clay, `vox_render.py`) y montar una **hoja de
+3. Renderizarlos con el pipeline de Blender (clay, `mesh_render.py`) y montar una **hoja de
    contacto** para verlos juntos y a la luz del juego (la skill `armada-visual-check` ya sirve
    para verlos en escena).
 4. **Se elige a mano** qué semillas valen y se descartan las demás.

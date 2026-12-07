@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-# rabbit.py — the meadow rabbit NPC: its voxel model in every pose, and its three sprite sheets.
+# rabbit.py — the meadow rabbit NPC: its clay model in every pose, and its three sprite sheets.
 #
-#   python3 artifacts/vox/rabbit/rabbit.py             writes the poses as .vox (lib/assets/rabbit/states/)
+#   python3 artifacts/vox/rabbit/rabbit.py             writes the sheets' sidecars (.json)
 #   python3 artifacts/vox/rabbit/rabbit.py --render    …and renders the sheets with Blender (the `bpy` module)
 #   python3 artifacts/vox/rabbit/rabbit.py --preview   …renders one facing (south-east) of every pose
 #                                                      into lib/target/rabbit-preview.png, to judge the model
@@ -33,11 +33,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 CLAY = os.path.join(HERE, "..", "clay")
 sys.path.insert(0, CLAY)
 
-import vox_lib  # noqa: E402
-from vox_prefabs import FUR, PALETTE, PINK, SCALE, SOOT, WHITE, box  # noqa: E402
+from vox_prefabs import FUR, PINK, SOOT, WHITE, box  # noqa: E402
 
 ROOT = os.path.normpath(os.path.join(HERE, "..", "..", ".."))
-MODELS_OUT = os.path.join(ROOT, "lib", "assets", "rabbit", "states")
 SIDECARS = os.path.join(ROOT, "lib", "assets", "rabbit")
 
 BELLY, EAR, EYE, GLINT = WHITE, PINK, SOOT, WHITE
@@ -135,23 +133,10 @@ def jump_poses():
 SHEETS = {"idle": idle_poses, "walk": walk_poses, "jump": jump_poses}
 
 
-def volume():
-    return (-64, -64, 0), (128, 128, 112)
 
-
-def write_models():
-    """Every pose as a .vox on its tile's volume; returns {sheet: [paths]}."""
-    os.makedirs(MODELS_OUT, exist_ok=True)
-    written = {}
-    for sheet, poses in SHEETS.items():
-        written[sheet] = []
-        for n, boxes in enumerate(poses()):
-            cells = vox_lib.shell(vox_lib.voxelise(boxes, SCALE, bake=False))
-            path = os.path.join(MODELS_OUT, f"rabbit_{sheet}_{n}.vox")
-            _, count, _ = vox_lib.write_vox(path, cells, palette=PALETTE, bounds=volume())
-            written[sheet].append(path)
-            print(f"{os.path.basename(path):26} {count:6} voxels")
-    return written
+def models():
+    """Every pose's shapes; returns {sheet: [shapes of each pose]}."""
+    return {sheet: list(poses()) for sheet, poses in SHEETS.items()}
 
 
 def write_sidecar(sheet, frames):
@@ -168,19 +153,19 @@ def write_sidecar(sheet, frames):
         file.write("\n")
 
 
-def render_cells(path, rows, scratch, name, normals=False):
-    """Renders the pose at `path` in the facings `rows`; returns the cell images in that order.
+def render_cells(boxes, rows, scratch, name, normals=False):
+    """Renders the pose `boxes` in the facings `rows`; returns the cell images in that order.
     The cells are unlit, the colour of the fur with its ambient occlusion: the game lights them
     from the normal map that `normals` renders instead (see vox_render.py)."""
     import bpy
 
+    import mesh_lib
     import vox_render as vr
 
     x, y, w, h = CELL
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    size, voxels, palette, glow = vr.read_vox(path)
-    vr.build_mesh(size, voxels, palette, glow, 1, True)
-    vr.setup_scene(1, 1, 1, SAMPLES, lit=LIT)
+    mesh_lib.blender_object(mesh_lib.mesh_of(boxes), glow=mesh_lib.glows())
+    vr.setup_scene(1, 1, 1, SAMPLES)
     scene = bpy.context.scene
     width, height = scene.render.resolution_x, scene.render.resolution_y
     scene.render.resolution_percentage = RENDER_PERCENT
@@ -224,18 +209,16 @@ def render(written):
 
     os.makedirs(SIDECARS, exist_ok=True)
     scratch = tempfile.mkdtemp(prefix="rabbit-cells-")
-    for sheet, paths in written.items():
+    for sheet, poses in written.items():
         columns = []
-        for column, path in enumerate(paths):
-            columns.append(render_cells(path, range(len(FACINGS)), scratch, f"{sheet}_{column}"))
+        for column, boxes in enumerate(poses):
+            columns.append(render_cells(boxes, range(len(FACINGS)), scratch, f"{sheet}_{column}"))
             print(f"{sheet} pose {column}: {len(FACINGS)} facings", flush=True)
         target = os.path.join(SIDECARS, f"{sheet}.png")
         cw, ch = lay_out(columns, target)
         print(f"ok {target}: {len(columns)} poses x {len(FACINGS)} facings, cell {cw} x {ch}")
-        if LIT:
-            continue
-        maps = [render_cells(path, range(len(FACINGS)), scratch, f"{sheet}_{column}_n", normals=True)
-                for column, path in enumerate(paths)]
+        maps = [render_cells(boxes, range(len(FACINGS)), scratch, f"{sheet}_{column}_n", normals=True)
+                for column, boxes in enumerate(poses)]
         lay_out(maps, os.path.join(SIDECARS, f"{sheet}.normal.png"))
         print(f"ok rabbit_{sheet}.normal.png", flush=True)
 
@@ -246,21 +229,18 @@ def preview(written):
 
     scratch = tempfile.mkdtemp(prefix="rabbit-preview-")
     south_east = FACINGS.index("south-east")
-    columns = [render_cells(path, [south_east, FACINGS.index("east")], scratch, f"{sheet}_{n}")
-               for sheet, paths in written.items() for n, path in enumerate(paths)]
+    columns = [render_cells(boxes, [south_east, FACINGS.index("east")], scratch, f"{sheet}_{n}")
+               for sheet, poses in written.items() for n, boxes in enumerate(poses)]
     target = os.path.join(ROOT, "lib", "target", "rabbit-preview.png")
     os.makedirs(os.path.dirname(target), exist_ok=True)
     lay_out(columns, target)
     print(f"ok {target}")
 
 
-LIT = "--lit" in sys.argv        # the old sheets, lit by the baked sun, with no normal map
-
-
 def main():
-    written = write_models()
-    for sheet, paths in written.items():
-        write_sidecar(sheet, len(paths))
+    written = models()
+    for sheet, poses in written.items():
+        write_sidecar(sheet, len(poses))
     if "--preview" in sys.argv:
         preview(written)
     if "--render" in sys.argv:

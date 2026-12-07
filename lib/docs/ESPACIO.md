@@ -11,7 +11,7 @@ el enchufe preparado (`PlanetId` → semilla del mundo).
 Implementado en esta rama (fases 1 a 5):
 
 - **Dominio** `iso::space` completo (galaxia, sistemas, nave, meteoros, choques, aproximación, aterrizaje, salto), con tests.
-- **Assets**: nave, 4 meteoros, planeta, nubes, estrella y portal como `.vox` en `lib/assets/space/` y mallas en `lib/content/space/`. Las nubes son pocas bolsas pequeñas para que el planeta se vea.
+- **Assets**: nave, 4 meteoros, planeta, nubes, estrella y portal como formas del kit (`artifacts/vox/space/space_models.py`) y mallas en `lib/content/space/`. Las nubes son pocas bolsas pequeñas para que el planeta se vea.
 - **Render 3D** en Macroquad, cámara de persecución, cielo, llama del propulsor (columna continua desde las dos toberas) y nave a un cuarto del ancho de la pantalla.
 - **Juego**: meteoros y choques (casco 5), aproximación, aterrizaje en el mundo y portal de salto al sistema siguiente; ruta `/space` y `--space`.
 - **HUD clay** por el kit: casco (`hull_pip`), nombre «Sistema N», botón «Aterrizar»/«Saltar» (clic, toque o E/Espacio). Sin sonido todavía (3.5 sigue abierto).
@@ -26,7 +26,7 @@ Queda para después lo de la sección 7.
 | --- | --- | --- |
 | Motor | Macroquad, `Camera3D` + `Mesh` + `Material` propio | Ya está en el proyecto, corre en WebGL; nada de wgpu (ver `armada-rendering`). |
 | Vista | Cámara de persecución detrás y un poco encima de la nave, con muelle | Tercera persona pedida por Alex; el muelle da sensación de velocidad sin marear. |
-| Estilo | Mallas **clay horneadas en Blender** desde `.vox` (Remesh VOXEL 0,8 + Smooth 8, igual que los sprites) y exportadas con color por vértice | Mismo acabado que el resto del juego, pero en 3D de verdad. |
+| Estilo | Mallas **clay horneadas en Blender** desde las formas del kit (las mismas mallas clay que los sprites, `mesh_lib.py`) y exportadas con color por vértice | Mismo acabado que el resto del juego, pero en 3D de verdad. |
 | Luz | Un sol por sistema (lambert suave + ambiente hemisférico + borde) en el shader; sin sombras proyectadas | Barato en móvil; el clay ya trae su volumen en la malla. |
 | Grado | Saturación ligera + viñeteado, como el mundo; **sin contraste extra** | Preferencia fija de Alex. |
 | Ruta | `/space` en web y `--space` en nativo; `/` no cambia todavía | Se prueba aparte; Alex decide luego si el juego arranca en el espacio. |
@@ -107,27 +107,26 @@ entonces construye `Game` con la semilla de `landing::world_seed_for` y entra al
 `gui::route`: `Route::Space`, `/space` y `--space`; `scripts/build-web.sh` emite también
 `space/index.html`; `web/adapter.js` no necesita cambios salvo si la ruta afecta a táctil.
 
-### 3.3 Assets (ruta voxel oficial, skill `armada-voxel-assets`)
+### 3.3 Assets (ruta clay oficial, skill `armada-voxel-assets`)
 
-Fuentes en `lib/assets/space/<nombre>/` (`block.vox`, `parts.json`, `data.json`), salidas
+Fuentes en `lib/assets/space/<nombre>/` (`data.json`, y `parts.json` en nave y portal), salidas
 empaquetadas en `lib/content/space/<nombre>.mesh`. Generadores en `artifacts/vox/space/`.
 
-- **Nave** (`ship`): armada con piezas del kit de prefabs y piezas nuevas si hacen falta
-  (fuselaje redondeado, cabina, alas cortas, dos toberas). Paleta del juego, colores nuevos al
-  **final** de `PALETTE`. ~40×30×14 vóxeles.
-- **Meteoros** (`meteor_a..d`): reutilizan rocas existentes de `lib/assets/rock/*/block.vox`
-  (mismo look que en el mundo) con escalas y tonos más oscuros/grises.
-- **Planeta** (`planet_home`): esfera de vóxeles de radio ~24 con superficie pintada por ruido:
-  océano, arena, hierba y bosquetes (cubitos verdes), del mismo `PALETTE`. **Uno solo** por ahora,
+- **Nave** (`ship`): la de la nave estrellada del spawn (`vox_prefabs.ship()`: casco de ladrillos
+  rojo/crema de 4 de ancho, cúpula de vidrio, alas a rayas, aleta y dos motores con fuego), piezas
+  sueltas para el escombro futuro, escalada a 42 de largo.
+- **Meteoros** (`meteor_a..d`): rocas redondeadas de formas del kit, con
+  escalas y tonos más oscuros/grises.
+- **Planeta** (`planet_home`): esfera clay de radio ~24 con superficie pintada por ruido:
+  océano, arena, hierba y bosquetes (copas verdes), del mismo `PALETTE`. **Uno solo** por ahora,
   repetido con tinte/escala distintos por planeta para que el sistema no se vea clonado.
-- **Nubes de planeta** (`planet_clouds`): cáscara de vóxeles blancos sueltos, rota aparte.
+- **Nubes de planeta** (`planet_clouds`): bolsas blancas sueltas, rota aparte.
 - **Estrella** (`star`): esfera clay emisiva (color por vértice cálido); el brillo lo pone el
   shader.
 - **Portal** (`gate`): anillo de piedra con runas (reutiliza piezas de runestone del kit).
 
-`artifacts/vox/space/space_mesh.py`: `.vox` → Blender (Remesh VOXEL 0,8 + Smooth 8, como
-`vox_render.py`) → decimar a un presupuesto (nave 6k tris, planeta 12k, meteoro 1,5k) →
-hornear color de vértice y oclusión ambiental → escribir `.mesh`. `content/` nunca se edita a
+`artifacts/vox/space/space_mesh.py`: formas → mallas clay (`mesh_lib.py`) en Blender → decimar a
+un presupuesto (nave 16k tris, planeta 12k, meteoro 1,5k) → color por vértice → escribir `.mesh`. `content/` nunca se edita a
 mano: se regenera con este script.
 
 ### 3.4 Interfaz (skill `armada-ui`)

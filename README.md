@@ -26,7 +26,7 @@ El protagonista camina, corre, salta (doble salto con voltereta), nada, trepa y 
 
 | Componente | Versión |
 |------------|---------|
-| **Juego (iso-core)** | **0.87.0** |
+| **Juego (iso-core)** | **0.88.0** |
 | Dominio sin gráficos (`iso`) | 0.1.0 |
 | Gráficos / ventana | Macroquad 0.4.16 |
 | Lenguaje | Rust 1.99.1 (edición 2024) |
@@ -45,7 +45,7 @@ El protagonista camina, corre, salta (doble salto con voltereta), nada, trepa y 
 - 🧰 **Editor** de mundos en la ruta `/maker`.
 - 📱 **Controles táctiles** con un único joystick flotante, pensados para jugar a una mano.
 - 🎵 **Sonido** generado desde patrones de [Strudel](https://strudel.cc), con volumen según la distancia.
-- 🎨 **Arte clay/voxel**: piezas de un kit de prefabs, exportadas como `.vox` y renderizadas en Blender.
+- 🎨 **Arte clay**: piezas de un kit de prefabs armadas en código y renderizadas como mallas en Blender.
 
 ---
 
@@ -125,7 +125,7 @@ armada-engine/
 │   ├── Cargo.toml            # workspace; paquete iso-core
 │   ├── src/                  # cliente: game, player, terrain, lighting, gui, space…
 │   ├── crates/iso/           # dominio sin dependencias gráficas
-│   ├── assets/               # fuente de todo asset: sprites, normales, .vox, prefabs, iconos
+│   ├── assets/               # fuente de todo asset: sprites, normales, parts.json, prefabs, iconos
 │   ├── data/                 # catálogos a mano: entities, biomes, items, economy, settlements, wfc
 │   ├── content/              # empaquetados y salidas regenerables: atlas, ui, sounds, fonts
 │   ├── scenes/               # escenas JSON del testbed y de las capturas de los PR
@@ -157,7 +157,7 @@ armada-engine/
 
 ## 📄 Licencia
 
-Proyecto de motor de juego privado. Los assets de arte (sprites, modelos `.vox`, renders clay) son parte del kit oficial de *Yorch Adventure*.
+Proyecto de motor de juego privado. Los assets de arte (sprites, generadores de modelos, renders clay) son parte del kit oficial de *Yorch Adventure*.
 
 ---
 

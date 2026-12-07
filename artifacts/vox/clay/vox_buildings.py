@@ -2,7 +2,7 @@
 # vox_buildings.py — the game's built entities (standing stones, houses, buildings) assembled
 # from the stone and construction pieces of vox_prefabs.py (kits 2 and 3).
 #
-#   python3 vox_buildings.py                    → block.vox, parts.json, data.json of every model, in its
+#   python3 vox_buildings.py                    → parts.json and data.json of every model, in its
 #                                                 asset's folder (asset_tree.py)
 #   python3 vox_buildings.py --render           → …and each one rendered onto its asset
 #   python3 vox_buildings.py --render smithy    only those
@@ -22,7 +22,7 @@ import sys
 from vox_models import M, put, run
 import math
 
-from vox_prefabs import PLANK, SHIP_U, rod, SOOT, TIMBER, WELL_WATER, bent, blob, box, disc, rot_z, matmul, moved, piece, posed, rot_x, rot_y, spun, turned
+from vox_prefabs import PLANK, rod, SOOT, TIMBER, WELL_WATER, bent, blob, box, disc, rot_z, matmul, moved, piece, posed, rot_x, rot_y, ship, spun, turned
 
 
 def cells(n):
@@ -438,29 +438,10 @@ def house_garden_wood():
 
 
 def crashed_ship():
-    """crashed_ship: the player's red-and-cream ship, assembled like its building map from studless
-    clay bricks: the hull, the glass canopy on its front half, the tail fin on the back deck, two
-    fat tyre engines at the back corners, a striped wing each side and a trim bar along each flank.
-    Then it is tipped nose down into a crater, cut where it meets the ground, with a few loose bricks
-    and broken slabs thrown round it."""
-    U = SHIP_U
-
-    def at(u, v, w):                    # a brick cell of the hull, in voxels
-        return 64 + (u - 4) * U, 64 + v * U, w * U
-
-    ship = moved(piece("ship_hull"), *at(0, 0, 0))
-    ship += moved(piece("ship_canopy"), *at(3, 0, 3))
-    ship += moved(piece("ship_fin"), *at(0, 0, 4))
-    for side in (-1, 1):
-        x, y, z = at(0, side * 3.3, 1.6)
-        ship += moved(piece("ship_engine"), x, y, z)
-        wing = piece("ship_wing")
-        x, y, z = at(3, side * 3, 1.3)
-        ship += moved(wing if side > 0 else spun(wing, 2), x + (0 if side > 0 else U), y, z)
-        x, y, z = at(4.5, side * 2.5, 0.4)
-        ship += moved(piece("ship_bar"), x, y + side * 3.5, z)
-    # down: nose dipped and rolled a little, sunk where it struck
-    return posed(moved(ship, -64, -64, 0), matmul(rot_y(0.08), rot_x(0.04)), 64, 64, -3) + crash_site_ground()
+    """crashed_ship: the player's red-and-cream ship (vox_prefabs.ship, piece by piece: hull,
+    canopy, fin, wings and tyre engines), tipped nose down into a crater, cut where it meets the
+    ground, with a few loose bricks and broken slabs thrown round it."""
+    return posed(ship(), matmul(rot_y(0.08), rot_x(0.04)), 64, 64, -3) + crash_site_ground()
 
 
 def crash_site_ground():

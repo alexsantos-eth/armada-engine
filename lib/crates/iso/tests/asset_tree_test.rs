@@ -110,11 +110,6 @@ fn an_entity_that_blows_apart_keeps_its_parts_in_its_folder() {
     let parts = json(&assets().join("../content/json/entity-parts.json"));
     for key in parts["entities"].as_object().expect("entities").keys() {
         let folder = assets().join(key);
-        // Built from the kit's shapes as clay meshes: no voxel model in between.
-        assert!(
-            !folder.join("block.vox").exists(),
-            "{key}: a stale block.vox"
-        );
         assert_eq!(
             json(&folder.join("parts.json"))["asset"],
             key.as_str(),
@@ -136,39 +131,18 @@ fn vox_files(dir: &Path, found: &mut Vec<PathBuf>) {
 }
 
 #[test]
-fn no_model_is_left_outside_the_asset_tree() {
-    let artifacts = assets().join("../../artifacts/vox");
+fn no_voxel_model_is_left_anywhere() {
+    // Every asset is built from the kit's shapes as clay meshes: there is no .vox in between.
     let mut found = Vec::new();
-    vox_files(&artifacts, &mut found);
-    assert!(found.is_empty(), "models outside lib/assets: {found:?}");
+    vox_files(&assets(), &mut found);
+    vox_files(&assets().join("../../artifacts"), &mut found);
+    assert!(found.is_empty(), "voxel models left: {found:?}");
     let pieces = fs::read_dir(assets().join("prefabs"))
         .expect("the kit pieces live in lib/assets/prefabs")
         .flatten()
         .filter(|entry| entry.path().extension().is_some_and(|ext| ext == "glb"))
         .count();
     assert!(pieces > 0, "the kit pieces are clay meshes (.glb)");
-}
-
-#[test]
-fn a_terrain_block_keeps_its_top_face_beside_its_model() {
-    for category in ["grass", "ground", "sand", "path"] {
-        let mut checked = 0;
-        for block in fs::read_dir(assets().join(category)).unwrap().flatten() {
-            let folder = block.path();
-            let name = block.file_name().to_string_lossy().into_owned();
-            let plain = name == "block"
-                || name.strip_prefix("block_").is_some_and(|rest| {
-                    rest.chars().all(|c| c.is_ascii_digit())
-                        || ["damp", "dark", "stones"].contains(&rest)
-                });
-            // The grass decor (flowers, leaves…) is a model of its own, with no top face.
-            if plain && folder.join("block.vox").exists() {
-                assert!(folder.join("top.vox").exists(), "{}", folder.display());
-                checked += 1;
-            }
-        }
-        assert!(checked > 0, "{category} has terrain models");
-    }
 }
 
 #[test]

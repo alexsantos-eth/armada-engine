@@ -69,7 +69,7 @@ fn ink_box(left: f64, top: f64, width: f64, height: f64, footprint: (i32, i32)) 
 
 /// The asset that holds what the water shows of `source`, the view of its underside:
 /// `/assets/tree/block_10.png` → `/assets/tree/block_10-reflection.png`. It exists for the entities
-/// that have a `block.vox`; the packer names it so (`pack_atlas.rs`).
+/// built from the kit's shapes; the packer names it so (`pack_atlas.rs`).
 pub fn reflection_asset(source: &str) -> String {
     let stem = source.rsplit_once('.').map_or(source, |(stem, _)| stem);
     format!("{stem}-reflection.png")

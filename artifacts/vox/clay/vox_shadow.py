@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # vox_shadow.py — the shadow volume of every entity model: which columns of its footprint are
-# solid and between which heights, read off its .vox, for the engine to cast ground shadows
+# solid and between which heights, sampled from its shapes, for the engine to cast ground shadows
 # from the real shape instead of from the sprite's cut-out.
 #
 #   python3 vox_shadow.py                 → lib/content/volumes/shadow-volumes.bin
@@ -21,7 +21,7 @@
 #   u16 length + the sprite's source path (UTF-8, as the entity catalogue names it),
 #   u8 tiles along the model's x, u8 tiles along its y, u32 columns; then per column:
 #   u8 column x, u8 column y (in columns, from the model's corner, y in the generator's axes:
-#   the .vox file stores it flipped), u8 runs, and per run
+#   as the old .vox files stored it), u8 runs, and per run
 #   u8 lowest voxel, u8 highest voxel (both solid, inclusive).
 # The engine places it (iso::assets::shadow_volumes): model x runs down-right on screen (world
 # −y), model y down-left (world −x), and the anchor tile is the model's last along each axis.

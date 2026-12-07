@@ -234,7 +234,7 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 
 ### `volume.rs`
 
-El volumen sólido de una entidad, leído del `.vox` con el que se renderizó su sprite
+El volumen sólido de una entidad, muestreado de las formas del kit con las que se renderizó su sprite
 (`artifacts/vox/clay/vox_shadow.py` → `lib/content/volumes/shadow-volumes.bin`). El horneado de
 suelo usa su sombra precalculada en vez del recorte del sprite: la primera vez que un horneado la pide
 bajo una luz, `volume_stamp` proyecta las columnas hacia el sol sobre suelo plano y el cliente la

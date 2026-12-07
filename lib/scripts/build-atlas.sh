@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Builds the asset atlas from the asset tree:
 #   assets/         one folder per sprite, assets/<category>/<name>/, holding its sprite.png, its
-#                   normal.png and its data.json (and, for an entity, the block.vox and the
-#                   parts.json it comes from): the terrain, the entities and the fixed sprites
+#                   normal.png and its data.json (and, for an entity, the parts.json of
+#                   the pieces it is built from): the terrain, the entities and the fixed sprites
 #                   (clouds, shadows). The player's sheets (generated from the 3D model,
 #                   artifacts/vox/player/) have their grid beside them as <folder>/<sheet>.json.
 #

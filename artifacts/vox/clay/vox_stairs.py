@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-# vox_stairs.py — the four looks of a stairs block, by the voxel route: a flight of old stone
+# vox_stairs.py — the four looks of a stairs block, as clay meshes: a flight of old stone
 # steps that carries a path from one elevation up to the next.
 #
 #   python3 vox_stairs.py [only …]        → lib/assets/stairs/block_{px,py,nx,ny}/ (sprite.png,
-#                                           normal.png, data.json and block.vox in each)
+#                                           normal.png and data.json in each; needs `bpy`)
 #
 # A stairs block is terrain, so unlike an entity it **fills its whole cell**: the mass is square
 # prisms from edge to edge of the 128-voxel tile, with no rounding and no air at the sides, or a
@@ -15,7 +15,7 @@
 # its edge (66 voxels) and sunk the same 5 voxels, so a path runs onto the stairs and off the
 # other end without a jump. Kerb stones, rubble and moss from the kit sit on the treads.
 #
-# The sprite is two renders of the same model: the clay one, and under it the hard-cube one of
+# The sprite is two renders of the same model: the clay one, and under it the sharp-box one of
 # the bare mass. Clay rounds the edges of the cell by a voxel or two; the hard render fills that
 # sliver with the same stone, so the silhouette is the full cell and the blocks tile.
 #
@@ -23,18 +23,16 @@
 # +y is −x): px, py, nx, ny. The flight is written once climbing toward −y and laid out for the
 # other three; each is rendered in its own orientation, so the light stays where it belongs.
 import os
-import subprocess
 import sys
 import tempfile
 
 from PIL import Image
 
 import asset_tree
-from grass_clay import blender
-from vox_prefabs import STEP, STEP_DEEP, TREAD, box, moved, piece, tile_volume, turned, write
+import mesh_lib
+from vox_prefabs import STEP, STEP_DEEP, TREAD, box, moved, piece, turned
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-RENDER = os.path.join(HERE, "vox_render.py")
+SAMPLES = int(os.environ.get("VOX_SAMPLES", "32"))
 SIZE = (512, 427)                 # a terrain sprite: the 1x1x1 template at half size
 
 BANDS = 4                         # steps of the flight (PLAYER_STAIRS_STEPS in the engine)
@@ -89,27 +87,30 @@ LAYOUT = {
 }
 
 
-def render(model, sprite, style):
-    binary = blender()
-    tail = [model, sprite, "--style", style]
-    command = [binary, "-b", "-P", RENDER, "--"] + tail if binary else [sys.executable, RENDER] + tail
-    subprocess.run(command, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+def render(mass, clutter, sprite, hard):
+    """The clay render of the flight: its mass melted into one block of stone and the kit's
+    pieces on its treads as they are; or with `hard` the bare cell's sharp boxes in flat paint."""
+    import bpy
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    block = mesh_lib.blender_object(mesh_lib.solid(mass, sharp=True), hard=hard, wobble=False)
+    objects = [block]
+    if not hard:
+        mesh_lib.melt(block)
+        mesh_lib.add_wobble(block)
+        objects.append(mesh_lib.blender_object(mesh_lib.mesh_of(clutter), name="clutter", glow=mesh_lib.glows()))
+    mesh_lib.shoot(objects, (1, 1, 1), sprite, SAMPLES)
 
 
 def main():
     only = sys.argv[1:]
-    volume = tile_volume((1, 1, 1))
     with tempfile.TemporaryDirectory() as tmp:
         for name, lay in LAYOUT.items():
             if only and name not in only:
                 continue
-            asset = f"stairs/block_{name}"                    # its folder holds the sprite, the map, the model
+            asset = f"stairs/block_{name}"                    # its folder holds the sprite and the map
             os.makedirs(asset_tree.folder(asset), exist_ok=True)
-            model, bare = asset_tree.model(asset), os.path.join(tmp, "bare.vox")
-            write(model, lay(mass() + clutter()), bounds=volume)
-            write(bare, lay(mass()), bounds=volume)
-            render(model, os.path.join(tmp, "clay.png"), "clay")
-            render(bare, os.path.join(tmp, "bare.png"), "voxel")
+            render(lay(mass()), lay(clutter()), os.path.join(tmp, "clay.png"), False)
+            render(lay(mass()), [], os.path.join(tmp, "bare.png"), True)
             for base, over, target in (("bare.png", "clay.png", asset_tree.sprite(asset)),
                                        ("bare.normal.png", "clay.normal.png", asset_tree.normal(asset))):
                 out = Image.open(os.path.join(tmp, base)).convert("RGBA")

@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-# vox_models.py — the game's nature entities assembled from the voxel pieces of vox_prefabs.py.
+# vox_models.py — the game's nature entities assembled from the clay pieces of vox_prefabs.py.
 # (vox_buildings.py assembles the built ones: standing stones, houses and buildings.)
 #
-#   python3 vox_models.py                → block.vox, parts.json and data.json in the folder of each
+#   python3 vox_models.py                → parts.json and data.json in the folder of each
 #                                          model's asset, lib/assets/<category>/<name>/ (asset_tree.py)
-#   python3 vox_models.py --render       → …and each one rendered onto its asset with vox_render.py
+#   python3 vox_models.py --render       → …and each one rendered onto its asset as clay meshes (mesh_render.py)
 #   python3 vox_models.py --render tree_3 bush     only those
 #   python3 vox_models.py --parts        → only the parts.json files (see write_parts)
 #
@@ -1120,13 +1120,9 @@ MODELS = {
 }
 
 
-# assets whose sprite is rendered by a script of their own instead of from their shapes
-MESH_RENDERERS = {"block_crashed_ship": "mesh_ship.py"}
-
-
 def shapes_json(boxes, tiles):
     """The shapes of a model as mesh_render.py reads them, in a temporary file."""
-    keep = ("c", "h", "r", "color", "kind", "rot", "shear")
+    keep = ("c", "h", "r", "color", "kind", "rot", "shear", "body")
     handle, path = tempfile.mkstemp(suffix=".json")
     with os.fdopen(handle, "w") as out:
         json.dump(dict(tiles=list(tiles), boxes=[{k: b[k] for k in keep if b.get(k) is not None} for b in boxes]), out)
@@ -1137,10 +1133,9 @@ def render(sprite, boxes, tiles, samples=None, below=False):
     """Renders a model's shapes as clay meshes onto `sprite` (and its normal map beside it); with
     `below`, what the water shows of it (mesh_render.py --below)."""
     here = os.path.dirname(os.path.abspath(__file__))
-    own = MESH_RENDERERS.get(os.path.basename(os.path.dirname(sprite)))
-    source = None if own else shapes_json(boxes, tiles)
-    script = os.path.join(here, own or "mesh_render.py")
-    paths = [sprite] if own else [source, sprite]
+    source = shapes_json(boxes, tiles)
+    script = os.path.join(here, "mesh_render.py")
+    paths = [source, sprite]
     if samples:
         paths += ["--samples", str(samples)]
     if below:

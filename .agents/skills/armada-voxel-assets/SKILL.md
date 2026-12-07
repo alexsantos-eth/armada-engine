@@ -1,11 +1,15 @@
 ---
 name: "armada-voxel-assets"
-description: "Úsala para crear o cambiar assets de Armada Engine por la ruta voxel: los sprites se arman con las piezas (prefabs) del kit, salen como .vox y se renderizan en Blender con acabado clay sobre el lienzo de la casilla. Es la fuente oficial de las reglas de assets (sustituyó al flujo SVG/fal.ai). También sirve para añadir piezas nuevas al kit."
+description: "Úsala para crear o cambiar assets de Armada Engine por la ruta clay: los sprites se arman en código con las piezas (prefabs) del kit y se renderizan como mallas clay en Blender sobre el lienzo de la casilla (sin .vox). Es la fuente oficial de las reglas de assets (sustituyó al flujo SVG/fal.ai). También sirve para añadir piezas nuevas al kit."
 ---
 
-# Assets voxel de Armada: kit de piezas, `.vox` y render en Blender
+# Assets clay de Armada: kit de piezas y mallas en Blender
 
-Una entidad no se dibuja: **se arma con piezas voxel reutilizables** (un bloque de hoja, un
+**Desde 0.88.0 no existe ningún `.vox`** (ni lector ni escritor; el test `no_voxel_model_is_left_anywhere`
+lo vigila). Las piezas son formas (cajas redondeadas, elipsoides, cilindros, giradas o cizalladas) que
+`mesh_lib.py` convierte en mallas. «Vóxel» queda solo como unidad de medida (4 unidades de plantilla).
+
+Una entidad no se dibuja: **se arma con piezas reutilizables** (un bloque de hoja, un
 tramo de tronco, una fruta) y el modelo armado se renderiza a sprite. Todas las entidades
 comparten las mismas piezas, la misma paleta y la misma luz, y por eso se ven de la misma
 familia. No se llama a ningún modelo de imagen y no cuesta nada.
@@ -14,25 +18,28 @@ Este flujo es el oficial. El flujo antiguo (SVG dibujado + pintado fal.ai, skill
 se retiró del repo; no uses nada de él para un asset nuevo.
 Todas las entidades (naturaleza, piedras rúnicas, casas y edificios) están migradas y viven en `lib/assets/`, junto con el terreno y los dos sprites fijos —el patrón de nubes y el téxel blanco— (ver `lib/docs/ASSET-PIPELINE.md`).
 
-**Dónde vive cada cosa:** `lib/assets/` es la fuente de todo asset (sprites, normales, `.vox`, `parts.json`,
+**Dónde vive cada cosa:** `lib/assets/` es la fuente de todo asset (sprites, normales, `parts.json`,
 `data.json`, hojas, iconos, prefabs, tipografía). `lib/data/` son los catálogos del juego escritos a mano
 (`entities`, `biomes`, `items`, `economy`, `settlements`, `wfc`). `lib/content/` solo tiene empaquetados y
 salidas regenerables (atlas, manifiesto, `entity-parts.json`, sombras, `ui/`, `sounds/`, `fonts/`): nunca se
 edita a mano, se vuelve a generar.
 
 ```
-artifacts/vox/clay/vox_prefabs.py   las piezas del kit            → lib/assets/prefabs/*.vox
-artifacts/vox/clay/vox_models.py    naturaleza armada             → lib/assets/<tipo>/<nombre>/block.vox
-artifacts/vox/clay/vox_buildings.py piedras, casas y edificios    → lib/assets/<tipo>/<nombre>/block.vox
+artifacts/vox/clay/vox_prefabs.py   las piezas del kit            → lib/assets/prefabs/*.glb
+artifacts/vox/clay/vox_models.py    naturaleza armada             → lib/assets/<tipo>/<nombre>/{sprite,normal}.png + parts.json
+artifacts/vox/clay/vox_buildings.py piedras, casas y edificios    → lo mismo
 artifacts/vox/clay/vox_icons.py     iconos desnudos de ítems y herramientas → lib/assets/item/<id>/bare.png
 artifacts/vox/clay/vox_stairs.py    las cuatro gradas (terreno)   → lib/assets/stairs/block_*/
-artifacts/vox/clay/vox_render.py    Blender: modelo → sprite PNG  → lib/assets/<dir>/<asset>/sprite.png
-artifacts/vox/clay/vox_shadow.py    volúmenes de sombra de los .vox → lib/content/volumes/shadow-volumes.bin
+artifacts/vox/clay/terrain_clay.py  hierba, tierra, arena, nieve, hielo y caminos (terreno)
+artifacts/vox/clay/mesh_render.py   Blender: formas → sprite PNG  → lib/assets/<dir>/<asset>/sprite.png
+artifacts/vox/clay/vox_shadow.py    volúmenes de sombra de las formas → lib/content/volumes/shadow-volumes.bin
+artifacts/vox/space/space_mesh.py   modelos 3D de /space          → lib/content/space/*.mesh
 lib/scripts/build-atlas.sh sprite → atlas y manifiesto   (y recompilar el juego)
 ```
 
-`artifacts/vox/clay/vox_lib.py` es el núcleo que comparten (cajas redondeadas → vóxeles → `.vox`).
-Solo usa la librería estándar de Python; Blender solo hace falta para el paso de render.
+`artifacts/vox/clay/mesh_lib.py` es el núcleo que comparten (formas → mallas clay → escena y render);
+`vox_lib.py` guarda solo la matemática de las formas y `vox_render.py` la escena común (cámara, cielo,
+material, normales). Blender (o `pip install bpy`) hace falta para renderizar.
 
 ## 1. Las medidas que no se cambian
 
@@ -45,17 +52,14 @@ Solo usa la librería estándar de Python; Blender solo hace falta para el paso 
 | Junta | cada pieza deja 1 vóxel de aire por lado: dos vecinas enseñan una junta de 2 |
 | Redondeo | radio del 40 al 45 % del lado menor de la pieza |
 | Pivote de una pieza | centro de su base |
-| Límite de un modelo | 256 vóxeles por eje: como mucho 2 casillas de largo y 3 bloques de alto |
 
 Ejes del modelo: **x** baja hacia la derecha en pantalla, **y** baja hacia la izquierda, **z**
 sube. El pie de la casilla ancla es `(0, 0, 0)`. La cara `+x` es la iluminada (abajo a la
 derecha) y la cara `+y` la que queda en sombra (abajo a la izquierda).
 
 **Un modelo ocupa el volumen entero de su huella**: 128 por casilla en x e y, 85 por bloque
-de alto (un árbol 1x1x2 es 128 × 128 × 170). Así el `.vox` dice dónde está plantada la entidad
-dentro de su casilla, y el render cae en el lienzo sin más datos. `vox_models.py` lo escribe
-así; si se arma a mano en MagicaVoxel, hay que fijar ese tamaño de modelo **antes** de
-construir, y la casilla ancla es la primera.
+de alto (un árbol 1x1x2 es 128 × 128 × 170). Así el modelo dice dónde está plantada la entidad
+dentro de su casilla, y el render cae en el lienzo sin más datos.
 
 ## 2. Estilo
 
@@ -122,13 +126,13 @@ pieza nueva.
 | `SOIL_DEEP` / `SOIL_WET` / `CRACK` / `DEADWOOD` | `#8f8a3e` / `#7a7536` / `#55512a` / `#8e8576` | looks de la tierra (tierra honda, húmeda; `CRACK` sin uso) y madera muerta |
 
 Un material nuevo se añade como constante en `vox_prefabs.py` **y a la lista `PALETTE`**
-(si falta, el script se detiene), **siempre al final**: los índices de los `.vox` ya escritos no se mueven. Elige tonos medios y saturados: el render los oscurece en
+(si falta, el script se detiene), **siempre al final**: los índices que ya guardan `parts.json` y los volúmenes no se mueven. Elige tonos medios y saturados: el render los oscurece en
 las caras en sombra por su cuenta. Como mucho 255 colores.
 
 ## 4. Los kits
 
-Tamaños en vóxeles, ancho × fondo × alto. Las variantes son el sufijo del archivo
-(`leaf_block_dark.vox`) y el argumento `variant` al armar.
+Tamaños en vóxeles, ancho × fondo × alto. Las variantes son el sufijo de la pieza
+(`leaf_block_dark`) y el argumento `variant` al armar.
 
 ### Kit 1: naturaleza
 
@@ -273,8 +277,9 @@ Con eso se calcula la altura antes de armar: casa de 3 celdas con zócalo = 12 +
 techo plano sobre dos postes va en z = 56, no «más o menos encima» (el toldo del mercado flotó
 por eso).
 
-`python3 artifacts/vox/clay/vox_prefabs.py` regenera todos los `.vox` de las piezas. Sirven para armar
-a mano en MagicaVoxel; `vox_models.py` no los lee, usa las mismas definiciones directamente.
+`python3 artifacts/vox/clay/vox_prefabs.py` exporta cada pieza como `.glb` (`lib/assets/prefabs/`), para
+verlas en cualquier visor 3D; `vox_models.py` no los lee, usa las mismas definiciones directamente.
+La exportación no es determinista: restaura con git los `.glb` de piezas que no cambiaste.
 
 ### Crear una pieza nueva
 
@@ -333,7 +338,7 @@ Si un modelo se sale del volumen de su huella, el script se detiene y dice por c
 **Cómo se arma, en JSON.** Cada modelo escribe también `parts.json` en la carpeta de su asset: las
 piezas del kit de las que se armó (nombre, color, el vóxel donde está plantada y sus cajas), que es lo
 que usa el juego para hacer estallar la entidad en esas piezas al recolectarla. `--parts` escribe solo
-esos JSON, sin tocar los `.vox`. Las entidades con regla de recolección en `items.json` se empaquetan en
+esos JSON, sin renderizar. Las entidades con regla de recolección en `items.json` se empaquetan en
 `lib/content/json/entity-parts.json` con `python3 artifacts/vox/clay/vox_parts_pack.py`, y
 `python3 artifacts/vox/clay/vox_debris.py` renderiza con Blender el sprite de cada pieza distinta (`lib/assets/debris/`); luego atlas y recompilar.
 
@@ -411,25 +416,20 @@ Lo que da carácter a cada edificio con las mismas piezas: el **material** (un m
 tejado), la **forma del tejado** (`gable` bajo, `pyramid` empinada, plano de lona), **una
 pieza propia** (dragón, chimenea, caldero, bote, yunque) y el atrezo junto a la puerta.
 
-**A mano en MagicaVoxel**: modelo nuevo del tamaño de la huella, se importan las piezas de
-`lib/assets/prefabs/` (todas llevan la misma paleta) y se colocan sobre la rejilla de 28.
-En MagicaVoxel el eje y va al revés que en `vox_models.py`: lo que aquí es `+y` allí es `−y`.
-Guarda el resultado como `block.vox` en la carpeta del asset (`lib/assets/<tipo>/<nombre>/`) y pasa al render. Un color marcado como
-emisivo en MagicaVoxel brilla en el sprite.
+Los colores de `GLOWING` en `vox_prefabs.py` brillan en el sprite (fuego del motor de la nave).
 
 ## 6. Renderizar
 
 ```sh
 python3 artifacts/vox/clay/vox_models.py --render tree_3 bush        # arma y renderiza sobre sus assets
 python3 artifacts/vox/clay/vox_buildings.py --render smithy          # lo mismo para lo construido
-blender -b -P artifacts/vox/clay/vox_render.py -- modelo.vox sprite.png   # un .vox cualquiera
+python3 artifacts/vox/clay/mesh_render.py shapes.json sprite.png [--below]   # un JSON de formas
 ```
 
-Sin Blender instalado vale el módulo de pip (`pip install bpy`): entonces
-`python3 artifacts/vox/clay/vox_render.py modelo.vox sprite.png`. Tarda unos 35 s por sprite en CPU
-(un edificio de dos casillas, un par de minutos).
+Vale Blender o el módulo de pip (`pip install bpy`). Tarda de 10 a 60 s por sprite en CPU
+(32 muestras con denoiser; `VOX_SAMPLES=N` lo cambia).
 
-Lo que hace `vox_render.py`, y por qué no se toca a la ligera:
+Lo que hacen `mesh_lib.py` y `vox_render.py`, y por qué no se toca a la ligera:
 
 - **Cámara**: ortográfica, girada 45° y elevada 30° (el 2:1 de las casillas), con el modelo
   **aplastado a √(2/3) de su alto**: un bloque del juego mide 341 sobre una casilla de 512,
@@ -442,15 +442,12 @@ Lo que hace `vox_render.py`, y por qué no se toca a la ligera:
   ilumina el sprite desde esos dos, por fase: `src/rendering/scene_material.rs` calcula
   `AMBIENT + sol * max(n·sol, 0)` con el mismo cielo (`SKY` = 0,375) y un sol que reproduce
   los tonos de siempre al mediodía (techo 1, cara derecha 0,93, izquierda 0,64), y suma la luz
-  de las hogueras. `--lit` conserva el render antiguo con sol y cielo horneados, sin normales:
-  esos sprites se dibujan tal cual. `SUN_FROM` y `SKY` siguen valiendo para `--lit`, y `SKY`
-  también para el shader: si se cambia, cambia `AMBIENT` allí (un test lo comprueba).
+  de las hogueras. `SKY` vale también para el shader: si se cambia, cambia `AMBIENT` allí (un test lo comprueba).
 - **Color**: transformación de vista «Standard». Con AgX o Filmic los colores de paleta se
   apagan.
-- **Acabado clay** (`--style clay`, por defecto): los cubos se rehacen como una piel cerrada,
-  se suavizan hasta fundir los escalones de vóxel, reciben una leve irregularidad de arcilla
-  amasada y un material mate con algo de brillo y de luz que cala. `--style voxel` deja los
-  cubos duros. Las constantes `CLAY_*` gradúan cada efecto; cámbialas para todo el juego a la
+- **Acabado clay**: cada forma es una malla redondeada (las piezas no se funden: cada una es un
+  trozo suelto, el que sale como escombro), con una leve irregularidad de arcilla amasada y un
+  material mate con algo de brillo y de luz que cala. Las constantes `CLAY_*` gradúan cada efecto; cámbialas para todo el juego a la
   vez, no para una entidad, y vuelve a renderizar todas.
 - **Fondo transparente y sin suelo**, así que no hay sombra proyectada en el sprite.
 
@@ -461,13 +458,13 @@ bulto sin junta) o que flotan sin apoyo (un techo por encima de sus postes).
 ## 7. Meterlo al juego
 
 1. Un asset es una carpeta, `lib/assets/<tipo>/<nombre>/`: `sprite.png`, `normal.png`, `data.json`
-   (`id`, `name` para el maker y `tiles`, la huella, p. ej. `"1x1x2"`), `block.vox` y `parts.json`
+   (`id`, `name` para el maker y `tiles`, la huella, p. ej. `"1x1x2"`) y `parts.json`
    (`asset_tree.py` dice dónde va cada uno; los generadores los escriben). Su entrada en
    `lib/data/entities.json` declara el sprite `/assets/<tipo>/<nombre>.png`: la carpeta no
    cambia esa ruta.
 2. `lib/scripts/build-atlas.sh`.
    Y `python3 artifacts/vox/clay/vox_shadow.py`: la sombra que la entidad proyecta en el suelo
-   se hornea desde su `.vox`, no desde el sprite. Sin volumen, la entidad cae al recorte del
+   se hornea desde sus formas, no desde el sprite. Sin volumen, la entidad cae al recorte del
    sprite, que deja la sombra despegada.
 3. **Recompila el juego** (`cargo build --locked --bin iso-core`). El binario lleva dentro el
    manifiesto: con atlas nuevo y binario viejo los sprites salen recortados y mezclados.
@@ -498,14 +495,14 @@ Lista completa de lo que toca una entidad nueva (`mi_cosa`, tipo `beach`). Salta
 
 1. **Piezas** (solo si el kit no alcanza): constante de color al final de `PALETTE` y pieza en
    `PIECES` de `vox_prefabs.py` (sección 4); `python3 artifacts/vox/clay/vox_prefabs.py` escribe
-   `lib/assets/prefabs/`. No toques el orden de la paleta: cambiaría todos los `.vox`.
+   `lib/assets/prefabs/`. No toques el orden de la paleta.
 2. **Modelo**: una función que devuelve cajas y su entrada en `MODELS` de `vox_models.py` (naturaleza)
    o `vox_buildings.py` (lo construido): `"mi_cosa": (mi_cosa, (1, 1, 1), "beach/block_mi_cosa.png")`.
    Huella `NxM` con N>1 pide dos modelos, `_NxM` (eje `x`) y `_MxN` (eje `y`), generados, no espejados.
    Sin suelo propio, piezas desde z = 0.
 3. **Generar y mirar**: `python3 artifacts/vox/clay/vox_models.py --render mi_cosa` (o `vox_buildings.py`).
-   Crea la carpeta `lib/assets/beach/block_mi_cosa/` con `block.vox`, `parts.json`, `data.json`
-   (`id`, `name` para el maker, `tiles`), `sprite.png` y `normal.png` (el mapa de normales: sin `--lit`, el render siempre lo escribe y `build-atlas.sh`
+   Crea la carpeta `lib/assets/beach/block_mi_cosa/` con `parts.json`, `data.json`
+   (`id`, `name` para el maker, `tiles`), `sprite.png` y `normal.png` (el mapa de normales: el render siempre lo escribe y `build-atlas.sh`
    lo empaqueta en `atlas-normals.png`, así que la entidad recibe la luz del juego sin pasos extra). Abre el PNG antes de seguir.
 4. **Catálogo**: un blueprint en `lib/data/entities.json`:
    `{"id": "mi_cosa", "asset": {"sprite": "/assets/beach/block_mi_cosa.png"}, "shape": {"height": 1,
@@ -527,15 +524,14 @@ Lista completa de lo que toca una entidad nueva (`mi_cosa`, tipo `beach`). Salta
 9. **Tests y versión**: `cargo test --workspace --locked`. Contadores a mano que suben:
    `entities_catalog_test.rs` (blueprints), `manifest.test.rs` (entradas del manifiesto) y
    `wfc_catalog_test.rs` si cambian pesos. `asset_tree_test.rs` comprueba solo la carpeta (`data.json`,
-   `block.vox`, `parts.json`). Sube `version` en `lib/Cargo.toml` y actualiza esta skill y
+   `parts.json`) y que no vuelva ningún `.vox`. Sube `version` en `lib/Cargo.toml` y actualiza esta skill y
    `lib/docs/ASSET-PIPELINE.md` si cambia algo del flujo.
 
-Lo que **no** se hace: dibujar el sprite a mano o con un modelo de imagen, meter el `.vox` fuera de
-`lib/assets`, ni añadir ramas por entidad en `scene` o `render` (el contenido es datos).
+Lo que **no** se hace: dibujar el sprite a mano o con un modelo de imagen, escribir a mano lo que sale de un generador, ni añadir ramas por entidad en `scene` o `render` (el contenido es datos).
 
 ### Los iconos de ítems y herramientas (`vox_icons.py`)
 
-Lo que cae al derribar algo son las **piezas voxel** de la entidad marcadas `collect` (ver
+Lo que cae al derribar algo son las **piezas** de la entidad marcadas `collect` (ver
 `vox_parts_pack.py`). El icono de un ítem (HUD, tienda) es esa misma pieza, ampliada para llenar la
 casilla; el de una herramienta, su modelo inclinado de `vox_tools.py`.
 `python3 artifacts/vox/clay/vox_icons.py --render [<id> …]` los deja **desnudos** en
@@ -553,7 +549,7 @@ recortar a `content/ui/items/`, y luego `node lib/scripts/export-ui.cjs` (ver `l
 - [ ] Sin suelo propio (ni losa ni tarima) y sin sombra propia en el suelo; dos orientaciones generadas, no espejadas.
 - [ ] Viste el sprite renderizado y la entidad dentro del juego, y adjuntas las dos imágenes.
 - [ ] Atlas regenerado, juego recompilado y tests en verde.
-- [ ] Entregas el `.vox` del modelo, el sprite y los cambios de `vox_prefabs.py` / `vox_models.py` / `vox_buildings.py`.
+- [ ] Entregas el sprite, `parts.json` y los cambios de `vox_prefabs.py` / `vox_models.py` / `vox_buildings.py`.
 - [ ] Si se recolecta: `vox_models.py --parts` (y `vox_buildings.py --parts`) `vox_parts_pack.py` y `vox_debris.py` al día, atlas regenerado y `entity-parts.json` en el commit.
 
 ## 9. El techo de hierba con adornos
@@ -568,7 +564,7 @@ de cubos duros), con la hierba goteando sobre la tierra y tufos redondos; el cé
 z = 79 y los tufos llegan a 85. **Empalman sin corte**: lo que cruza un borde reaparece por el
 opuesto (patrón periódico) y sale de una semilla común a las cuatro, así que cualquier par casa;
 solo el interior cambia. El clay se modela sobre un margen de las vecinas y luego se recorta a
-la casilla (`vox_render.py --margin N [--around]`): el techo con margen alrededor, los lados
+la casilla con una caja booleana (`mesh_lib.boolean`): el techo con margen alrededor, los lados
 con margen solo detrás, y se componen por la máscara del rombo del césped.
 Se rehace primero el bloque y después las variantes. Lo que se arma con piezas del kit en
 `grass_clay.py` es solo el adorno, de pie sobre un volumen 1x1x1 con la base en z = 0, y el
@@ -580,14 +576,12 @@ sitio, así que los dos encajan al píxel.
 
 Los adornos se quedan bajos y dentro de la silueta del bloque, de modo que la caja de tinta de
 cada variante es la del bloque llano: el atlas mide el adorno como el bloque y el terreno lo
-dibuja donde dibuja el bloque. Regenerar: `python3 artifacts/vox/clay/grass_clay.py` (escribe los
-`.vox` en la carpeta de cada variante, `lib/assets/grass/<variante>/block.vox`, y los PNG sobre el bloque). Si cambian las piezas que un
+dibuja donde dibuja el bloque. Regenerar: `python3 artifacts/vox/clay/grass_clay.py` (escribe los PNG sobre el bloque). Si cambian las piezas que un
 adorno usa, el kit o el render, se rehacen todos y el atlas se reconstruye igual que siempre.
 
-## 10. Las gradas (terreno por la ruta voxel)
+## 10. Las gradas (terreno por la ruta clay)
 
-`artifacts/vox/clay/vox_stairs.py` genera `lib/assets/stairs/block_{px,py,nx,ny}.png` (y
-`lib/assets/stairs/<grada>/block.vox`). Una grada es **terreno**, y eso cambia tres reglas de las entidades:
+`artifacts/vox/clay/vox_stairs.py` genera `lib/assets/stairs/block_{px,py,nx,ny}.png`. Una grada es **terreno**, y eso cambia tres reglas de las entidades:
 
 - **Llena la casilla.** La masa son cajas de radio 0 de borde a borde (128 vóxeles), sin aire a
   los lados: con juntas, la columna enseñaría una ranura contra sus vecinas. Solo el adorno
@@ -598,8 +592,9 @@ adorno usa, el kit o el render, se rehacen todos y el atlas se reconstruye igual
 - **La franja pisada** mide 66 de ancho y va hundida 5, lo mismo que la tira de tierra de un
   camino, para que el camino entre y salga sin salto.
 
-El sprite son dos renders compuestos: el clay encima y, debajo, el de cubos duros
-(`--style voxel`) de la masa sola. El clay redondea el borde de la casilla uno o dos vóxeles y
-el render duro rellena esa rendija con la misma piedra. Sale a 512 × 427, como todo el terreno.
+La masa se funde en una sola piel (`mesh_lib.melt`: Remesh + Smooth, recoloreada por la cara más
+cercana) para que no queden surcos entre cajas; el adorno va como objeto aparte y sigue redondo.
+El sprite compone ese render sobre el de cubos duros de la masa sola, que rellena la rendija del
+borde con la misma piedra. Sale a 512 × 427, como todo el terreno.
 El tramo se escribe una vez subiendo hacia `−y` y se coloca para las otras tres direcciones
 (`LAYOUT`); cada una se renderiza en su orientación, nunca se espeja el sprite.
