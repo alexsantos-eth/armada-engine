@@ -133,12 +133,6 @@ impl NpcViews {
     pub fn finish(&mut self) {
         self.views.retain(|_, view| view.seen);
     }
-
-    /// How many characters have a view.
-    #[cfg(test)]
-    pub fn len(&self) -> usize {
-        self.views.len()
-    }
 }
 
 #[cfg(test)]

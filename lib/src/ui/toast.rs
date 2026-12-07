@@ -106,11 +106,6 @@ impl Toasts {
     pub(crate) fn iter(&self) -> impl Iterator<Item = &Toast> {
         self.list.iter()
     }
-
-    #[cfg(test)]
-    pub(crate) fn len(&self) -> usize {
-        self.list.len()
-    }
 }
 
 #[cfg(test)]

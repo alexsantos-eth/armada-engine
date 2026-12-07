@@ -56,3 +56,9 @@ fn a_toast_can_carry_coins_and_warn() {
     assert_eq!(toast.coins, Some((28, true)));
     assert_eq!(toast.kind, ToastKind::Warning);
 }
+
+impl super::Toasts {
+    pub(crate) fn len(&self) -> usize {
+        self.list.len()
+    }
+}

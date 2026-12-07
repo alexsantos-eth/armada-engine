@@ -1,6 +1,6 @@
 ---
 name: "armada-pull-request"
-description: "Úsala al abrir un pull request en Armada Engine (sobre todo desde un hilo o sesión de agente): rama <feature|fix|docs>/<scope>, commits y título <feat|fix|docs|refactor|perf>(scope): descripción, escena para las capturas automáticas y checks que debe pasar."
+description: "Úsala al abrir un pull request en Armada Engine (sobre todo desde un hilo o sesión de agente): rama <feature|fix|docs>/<scope>, commits y título <feat|fix|docs|refactor|perf|chore>(scope): descripción, escena para las capturas automáticas y checks que debe pasar."
 ---
 
 # Pull requests de Armada Engine
@@ -28,10 +28,11 @@ con este formato. Parte siempre de `origin/iso-rust` actualizado (`git fetch ori
 
 ## 2. Commits y título: `<tipo>(<scope>): <descripción>`
 
-- **tipo**: `feat`, `fix`, `docs`, `refactor` o `perf`.
-  - `feat`: comportamiento nuevo (también build, assets o chore).
+- **tipo**: `feat`, `fix`, `docs`, `refactor`, `perf` o `chore`.
+  - `feat`: comportamiento nuevo (también build o assets).
   - `fix`: corrección de un error.
   - `refactor`: cambio de estructura sin cambio de comportamiento.
+  - `chore`: mantenimiento sin cambio de comportamiento (CI, dependencias, tareas de repo).
   - `perf`: rendimiento.
   - `docs`: solo Markdown, comentarios o skills.
 - **scope** (obligatorio): una palabra en minúsculas (`terrain`, `ci`); la `/` es opcional y solo sirve para anidar:

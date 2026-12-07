@@ -230,3 +230,14 @@ fn only_the_low_sun_phases_soften_the_relief_of_the_terrain() {
         assert_eq!(grade_for(phase).relief, 1.0);
     }
 }
+
+/// The direction towards the sun that casts `shadow`, in the axes of the sprites' normal maps.
+fn sun_toward(shadow: &iso::lighting::ShadowProjection) -> Vec3 {
+    let reach = shadow.stretch.hypot(1.0);
+    let flat = (shadow.stretch / reach) as f32;
+    vec3(
+        shadow.dir_y as f32 * flat,
+        -shadow.dir_x as f32 * flat,
+        (1.0 / reach) as f32,
+    )
+}

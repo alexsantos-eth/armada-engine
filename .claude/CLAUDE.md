@@ -38,10 +38,10 @@ se diseña o extiende el kit HTML/CSS de `lib/web/ui/`, se exporta a sprites con
 Formato obligatorio, tanto para el título del PR como para el asunto de **cada** commit:
 
 ```
-<feat|fix|docs|refactor|perf>(<scope>): <descripción>
+<feat|fix|docs|refactor|perf|chore>(<scope>): <descripción>
 ```
 
-- `feat` (también build, assets, chore), `fix`, `docs`, `refactor` o `perf`; el scope es obligatorio,
+- `feat` (también build, assets), `fix`, `docs`, `refactor`, `perf` o `chore`; el scope es obligatorio,
   en minúsculas y puede anidar con `/`; la descripción va en inglés, imperativo, minúsculas y sin
   punto final. Ejemplos: `feat(npc/rabbit): add hop animation`,
   `fix(terrain): remove cracked ground variant`.

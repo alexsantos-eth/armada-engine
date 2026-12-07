@@ -122,44 +122,14 @@ impl Wisp {
         }
     }
 
-    /// Sparks in the air.
-    #[cfg(test)]
-    pub fn live(&self) -> usize {
-        self.sparks.len()
-    }
-
-    /// Where it floats, in columns and blocks above elevation zero.
-    #[cfg(test)]
-    pub fn position(&self) -> (f64, f64, f64) {
-        (self.x, self.y, self.z)
-    }
-
-    /// Whether it is in the middle of a dart.
-    pub fn darting(&self) -> bool {
-        self.mode == Mode::Dart
-    }
-
-    /// Whether it is hopping.
-    #[cfg(test)]
-    pub fn hopping(&self) -> bool {
-        matches!(self.mode, Mode::Hop { .. })
-    }
-
-    /// Whether it is circling the player.
-    #[cfg(test)]
-    pub fn circling(&self) -> bool {
-        matches!(self.mode, Mode::Lap { .. })
-    }
-
-    /// The lamp it is: stronger as it darts, always unsteady.
+    /// The lamp it is: constant, with no pulse and no boost when it darts.
     pub fn lamp(&self) -> FireSpot {
-        let pulse = 1.0 + 0.1 * (self.clock_ms / 70.0).sin() + 0.06 * (self.clock_ms / 33.0).sin();
-        let burst = if self.darting() { 1.3 } else { 1.0 };
         FireSpot {
             x: self.x,
             y: self.y,
             ground: self.z - 0.28,
-            light: WISP_LIGHT * (pulse * burst) as f32,
+            light: WISP_LIGHT,
+            steady: true,
         }
     }
 
@@ -291,6 +261,7 @@ impl Wisp {
                 y: self.y,
                 ground: self.ground,
                 light: 1.0,
+                steady: false,
             },
             projection,
         );

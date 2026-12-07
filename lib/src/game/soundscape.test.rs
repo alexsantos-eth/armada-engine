@@ -8,6 +8,7 @@ fn spot(x: f64, y: f64) -> FireSpot {
         y,
         ground: 0.0,
         light: 1.0,
+        steady: false,
     }
 }
 

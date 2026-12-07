@@ -61,12 +61,6 @@ impl Thrusters {
         }
     }
 
-    /// How many sparks are alive.
-    #[cfg(test)]
-    pub(crate) fn len(&self) -> usize {
-        self.sparks.len()
-    }
-
     /// Ages the sparks by `dt` seconds and emits new ones at the nozzles of `flame`.
     pub(crate) fn update(&mut self, flame: &Flame, dt: f32) {
         for spark in &mut self.sparks {

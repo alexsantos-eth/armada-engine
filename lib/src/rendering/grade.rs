@@ -118,22 +118,10 @@ pub struct PhaseGrade {
     /// Additive floor added to every channel, keeping the night from reading as a void.
     pub lift: Color,
     /// Unit vector towards the sun in the sprites' normal-map axes (x right-down on screen, −y
-    /// left-down, z up): the sun the shadows are cast from, see [`sun_toward`].
+    /// left-down, z up): the sun the shadows are cast from.
     pub sun: Vec3,
     /// How much of its bumps' shading the top of a block of terrain keeps; `1.0` all of it.
     pub relief: f32,
-}
-
-/// The direction towards the sun that casts `shadow`, in the axes of the sprites' normal maps.
-#[cfg(test)]
-pub fn sun_toward(shadow: &iso::lighting::ShadowProjection) -> Vec3 {
-    let reach = shadow.stretch.hypot(1.0);
-    let flat = (shadow.stretch / reach) as f32;
-    vec3(
-        shadow.dir_y as f32 * flat,
-        -shadow.dir_x as f32 * flat,
-        (1.0 / reach) as f32,
-    )
 }
 
 fn ease(t: f32) -> f32 {

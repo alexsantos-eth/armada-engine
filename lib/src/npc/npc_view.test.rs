@@ -225,3 +225,10 @@ fn a_hop_plays_the_jump_sheet_through_its_five_phases() {
         PlayerJumpPhase::Ground
     );
 }
+
+impl super::NpcViews {
+    /// How many characters have a view.
+    pub fn len(&self) -> usize {
+        self.views.len()
+    }
+}
