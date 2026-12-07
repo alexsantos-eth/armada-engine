@@ -67,3 +67,41 @@ fn an_unlit_corner_takes_the_mix_of_the_face_colours() {
     assert_eq!((mixed.r, mixed.g, mixed.b), (0.5, 0.25, 0.25));
     assert_eq!(mixed.a, 0.75);
 }
+
+#[test]
+fn a_cloud_has_the_same_rings_at_its_own_count() {
+    let cloud = cloud(&unit());
+    assert_eq!(cloud.corners.len(), 1 + 2 * CLOUD_SEGMENTS);
+    assert_eq!(cloud.indices.len(), 9 * CLOUD_SEGMENTS);
+    assert!(
+        cloud
+            .indices
+            .iter()
+            .all(|&i| (i as usize) < cloud.corners.len())
+    );
+}
+
+#[test]
+fn a_cloud_is_lumpy_all_round() {
+    let rim: Vec<f32> = (0..CLOUD_SEGMENTS)
+        .map(|s| cloud_radius(std::f32::consts::TAU * s as f32 / CLOUD_SEGMENTS as f32))
+        .collect();
+    let (low, high) = rim
+        .iter()
+        .fold((f32::MAX, 0.0_f32), |(l, h), r| (l.min(*r), h.max(*r)));
+    assert!(high - low > 0.12, "the outline bulges and dips");
+    assert!(high < 1.05, "it stays inside the voxel's box");
+    let down = std::f32::consts::FRAC_PI_2;
+    assert!(
+        cloud_radius(down) > 0.6,
+        "the underside is lobed, not cut flat"
+    );
+}
+
+#[test]
+fn a_clouds_weights_add_up_to_one() {
+    for corner in cloud(&unit()).corners {
+        let sum: f32 = corner.weights.iter().sum();
+        assert!((sum - 1.0).abs() < 1e-5);
+    }
+}

@@ -567,17 +567,23 @@ impl SpriteAtlas {
         self.submit();
     }
 
-    /// Draws one particle: a clay blob that fills the voxel `faces` outline, as one mesh.
+    /// Draws one particle: a clay blob (or little cloud) that fills the voxel `faces` outline, as one mesh.
     ///
     /// Its colour runs smoothly from the top face's to the side faces' by where on the blob it
     /// is. A `lit` blob is albedo: its top colour all over, shaded by the scene's light from the
     /// normal each vertex leans to (see [`scene_material::BLOB`]); the others keep the colours.
-    pub fn draw_voxel(&mut self, faces: &VoxelFaces, colours: &[Color; 3], lit: Option<f32>) {
-        use crate::assets::blob::{blob, shaded};
+    pub fn draw_voxel(
+        &mut self,
+        faces: &VoxelFaces,
+        colours: &[Color; 3],
+        lit: Option<f32>,
+        cloud: bool,
+    ) {
+        use crate::assets::blob::{blob, cloud as cloud_of, shaded};
         use crate::rendering::scene_material::{blob_flag, blob_weights};
         let (u, v) = self.white.unwrap_or((0.0, 0.0));
         let texture = self.white.map(|_| self.textures[ATLAS_TEXTURE].clone());
-        let shape = blob(faces);
+        let shape = if cloud { cloud_of(faces) } else { blob(faces) };
         let mesh = self.begin_mesh(texture);
         for corner in &shape.corners {
             let colour = if lit.is_some() {
@@ -1077,6 +1083,8 @@ pub enum DrawKind {
         /// How strongly the scene's light shades it from its faces' normals (1 as a sprite is);
         /// `None` draws it as is.
         lit: Option<f32>,
+        /// Drawn as a little cloud of lobes instead of a round blob.
+        cloud: bool,
     },
     /// The baked shadow on one exposed vertical face of the ground.
     FaceShadow {
@@ -1381,6 +1389,7 @@ impl SpriteDraw {
                 faces,
                 colours,
                 lit: None,
+                cloud: false,
             },
         }
     }
@@ -1390,6 +1399,15 @@ impl SpriteDraw {
     pub fn lit(mut self, strength: f32) -> Self {
         if let DrawKind::Voxel { lit, .. } = &mut self.kind {
             *lit = Some(strength);
+        }
+        self
+    }
+
+    /// This draw, if it is a voxel, drawn as a little cloud instead of a round blob: for smoke,
+    /// steam, dust and pollen; fire, sparks and leaves stay round.
+    pub fn cloud(mut self) -> Self {
+        if let DrawKind::Voxel { cloud, .. } = &mut self.kind {
+            *cloud = true;
         }
         self
     }
@@ -1525,7 +1543,8 @@ pub fn draw_depth(atlas: &mut SpriteAtlas, draws: &[SpriteDraw], frame: &DepthFr
                 faces,
                 colours,
                 lit,
-            } => atlas.draw_voxel(faces, colours, *lit),
+                cloud,
+            } => atlas.draw_voxel(faces, colours, *lit, *cloud),
             _ => {}
         }
     }
@@ -1663,8 +1682,9 @@ fn draw_queue(atlas: &mut SpriteAtlas, draws: &mut [SpriteDraw], dithered: bool)
                 faces,
                 colours,
                 lit,
+                cloud,
             } => {
-                atlas.draw_voxel(faces, colours, *lit);
+                atlas.draw_voxel(faces, colours, *lit, *cloud);
             }
             DrawKind::FaceShadow {
                 corners,

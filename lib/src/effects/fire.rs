@@ -184,7 +184,7 @@ impl Fire {
                     )
                 }
             };
-            draws.push(voxel_draw(
+            let draw = voxel_draw(
                 VoxelAt {
                     x: ember.x,
                     y: ember.y,
@@ -195,7 +195,11 @@ impl Fire {
                 colours,
                 projection,
                 box_height,
-            ));
+            );
+            draws.push(match ember.kind {
+                EmberKind::Smoke => draw.cloud(),
+                EmberKind::Spark => draw,
+            });
         }
     }
 

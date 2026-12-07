@@ -237,21 +237,26 @@ impl Emitters {
         draws: &mut Vec<SpriteDraw>,
     ) {
         let box_height = projection.elevation_step.unwrap_or(projection.tile_height);
-        let mut push =
-            |source: &FireSpot, at: VoxelAt, size: f64, colours: [Color; 3], lit: Option<f32>| {
-                let draw = voxel_draw(
-                    at,
-                    sort_key(source, projection),
-                    size,
-                    colours,
-                    projection,
-                    box_height,
-                );
-                draws.push(match lit {
-                    Some(strength) => draw.lit(strength),
-                    None => draw,
-                });
+        let mut push = |source: &FireSpot,
+                        at: VoxelAt,
+                        size: f64,
+                        colours: [Color; 3],
+                        lit: Option<f32>,
+                        cloudy: bool| {
+            let draw = voxel_draw(
+                at,
+                sort_key(source, projection),
+                size,
+                colours,
+                projection,
+                box_height,
+            );
+            let draw = match lit {
+                Some(strength) => draw.lit(strength),
+                None => draw,
             };
+            draws.push(if cloudy { draw.cloud() } else { draw });
+        };
         for spot in spots {
             for part in parts(spot, time_ms) {
                 push(
@@ -260,6 +265,7 @@ impl Emitters {
                     part.size,
                     part.colours,
                     part.lit.then_some(VOXEL_LIGHT),
+                    false,
                 );
             }
         }
@@ -270,7 +276,8 @@ impl Emitters {
                 y: mote.y,
                 height: mote.height,
             };
-            push(&mote.source, at, size, colours, mote.kind.light());
+            let cloudy = matches!(mote.kind, MoteKind::Smoke | MoteKind::Steam);
+            push(&mote.source, at, size, colours, mote.kind.light(), cloudy);
         }
     }
 
