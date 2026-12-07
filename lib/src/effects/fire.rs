@@ -38,6 +38,8 @@ pub struct FireSpot {
     /// How strongly it lights its surroundings, as a share of a campfire's (`light` in the
     /// blueprint).
     pub light: f32,
+    /// Burns at a constant strength, with no flicker.
+    pub steady: bool,
 }
 
 /// One tongue of flame: where it stands in the cell, how it is drawn.

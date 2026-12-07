@@ -131,12 +131,6 @@ impl DebrisView {
         self.blasts.retain(|blast| blast.ms < DEBRIS_MS);
     }
 
-    /// How many entities are still coming apart.
-    #[cfg(test)]
-    pub(crate) fn live(&self) -> usize {
-        self.blasts.len()
-    }
-
     /// Every piece still in flight, put where its fall has taken it.
     pub(crate) fn pieces(&self) -> Vec<Placed> {
         self.blasts.iter().flat_map(Blast::placed).collect()
@@ -201,13 +195,6 @@ pub(crate) fn scaled_about(layout: SpriteLayout, about: ScreenPoint, scale: f64)
         width: layout.width * scale,
         height: layout.height * scale,
     }
-}
-
-/// The columns where the piece at model voxels `(x, y)` lies, from the anchor's centre: a
-/// convenience for tests of where a blast starts.
-#[cfg(test)]
-pub(crate) fn ground_of(x: f64, y: f64) -> GridPoint {
-    model_to_grid(x, y)
 }
 
 #[cfg(test)]

@@ -94,11 +94,6 @@ fn spring_for(
 }
 
 impl CameraRig {
-    #[cfg(test)]
-    pub(crate) fn at_rest(&self) -> bool {
-        self.offset == (0.0, 0.0) && self.zoom == 1.0
-    }
-
     /// The zoom now.
     pub(crate) fn zoom(&self) -> f32 {
         self.zoom

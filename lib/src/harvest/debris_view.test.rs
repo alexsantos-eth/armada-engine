@@ -169,3 +169,16 @@ fn every_piece_in_flight_is_listed_for_its_shadow() {
     view.advance(DEBRIS_MS + 100.0, &level);
     assert!(view.pieces().is_empty());
 }
+
+impl super::DebrisView {
+    /// How many entities are still coming apart.
+    pub(crate) fn live(&self) -> usize {
+        self.blasts.len()
+    }
+}
+
+/// The columns where the piece at model voxels `(x, y)` lies, from the anchor's centre: a
+/// convenience for tests of where a blast starts.
+fn ground_of(x: f64, y: f64) -> GridPoint {
+    model_to_grid(x, y)
+}

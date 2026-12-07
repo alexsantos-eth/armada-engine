@@ -111,12 +111,39 @@ fn a_stalled_frame_does_not_fling_it() {
 }
 
 #[test]
-fn it_lights_brighter_when_it_darts() {
+fn it_lights_steadily_even_when_it_darts() {
     let mut wisp = Wisp::default();
-    let mut best = 0.0f32;
     for _ in 0..3000 {
         wisp.update(16.0, ANCHOR);
-        best = best.max(wisp.lamp().light);
+        let lamp = wisp.lamp();
+        assert_eq!(lamp.light, WISP_LIGHT);
+        assert!(lamp.steady);
     }
-    assert!(best > WISP_LIGHT * 1.2);
+}
+
+impl super::Wisp {
+    /// Sparks in the air.
+    pub fn live(&self) -> usize {
+        self.sparks.len()
+    }
+
+    /// Where it floats, in columns and blocks above elevation zero.
+    pub fn position(&self) -> (f64, f64, f64) {
+        (self.x, self.y, self.z)
+    }
+
+    /// Whether it is in the middle of a dart.
+    pub fn darting(&self) -> bool {
+        self.mode == Mode::Dart
+    }
+
+    /// Whether it is hopping.
+    pub fn hopping(&self) -> bool {
+        matches!(self.mode, Mode::Hop { .. })
+    }
+
+    /// Whether it is circling the player.
+    pub fn circling(&self) -> bool {
+        matches!(self.mode, Mode::Lap { .. })
+    }
 }

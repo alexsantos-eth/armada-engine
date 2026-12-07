@@ -85,7 +85,11 @@ pub fn fire_lights(
                 },
                 projection,
             );
-            let flick = flicker(time_ms, spot_phase(spot));
+            let flick = if spot.steady {
+                1.0
+            } else {
+                flicker(time_ms, spot_phase(spot))
+            };
             FireLight {
                 x: screen.x as f32,
                 y: (screen.y - (spot.ground + FIRE_LIGHT_HEIGHT) * box_height) as f32,
