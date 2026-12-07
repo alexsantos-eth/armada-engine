@@ -1,22 +1,20 @@
 #!/usr/bin/env python3
 # vox_tools.py — the player's tools (items.json "tools"), assembled from round sticks, curved bars and blobs.
 #
-#   python3 vox_tools.py            → lib/assets/item/<id>/hand.vox for every tool
+# A library, not a script: vox_icons.py renders each tool's icon from its leaned model and
+# ../player/player_model.py builds it as a clay mesh in the hand. There is no file of its own.
 #
 # One model per tool, in the TOOL frame the in-hand renderer (../player/player_model.py) holds it
 # in: the handle runs up the z axis from its butt at z = 0, the head sits on top and its working
 # edge (an axe's blade, a pick's point) faces +x, y is across the head. The grip is GRIP voxels up the handle (where the fist
 # closes). Sizes are in voxels, as in vox_prefabs.py (1 voxel = 4 canvas units; the monkey is 62
 # voxels tall, so a tool is about half of it). Boxes are vox_prefabs.box dicts, so the same list
-# is voxelised here for the kit and drawn as rounded clay by the renderer.
+# is drawn as rounded clay meshes by both renderers.
 import math
-import os
-import sys
 
-import asset_tree
 from vox_lib import _extent
 from vox_prefabs import (BONE, BONE_EDGE, COPPER, COPPER_BRIGHT, FLINT, HANDLE, LEAF_DARK, MOSS, NET, ROCK,
-                         ROPE, STEEL, TIMBER, arc, ball, blob, rod, posed, rot_x, rot_y, stick, tile_volume, write)
+                         ROPE, STEEL, TIMBER, arc, ball, blob, rod, posed, rot_x, rot_y, stick)
 
 GRIP = 11 * 1.4          # voxels from the butt of the handle to the middle of the fist
 
@@ -145,14 +143,3 @@ def icons():
     return {"tool_" + name: ((lambda build=build: leaned(build())), (1, 1, 1), "icons/%s.png" % name)
             for name, build in TOOLS.items()}
 
-
-def main(names):
-    """The tools' own models (`lib/assets/item/<id>/hand.vox`, in the hand's frame). Their icons are rendered by
-    `vox_icons.py --render`."""
-    for name in names or TOOLS:
-        os.makedirs(asset_tree.folder("item/" + name), exist_ok=True)
-        write(os.path.join(asset_tree.folder("item/" + name), "hand.vox"), TOOLS[name](), bounds=tile_volume((1, 1, 1)))
-
-
-if __name__ == "__main__":
-    main(sys.argv[1:])

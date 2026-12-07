@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-# crab.py — the beach crab NPC: its voxel model in every pose, and its two sprite sheets.
+# crab.py — the beach crab NPC: its clay model in every pose, and its two sprite sheets.
 #
-#   python3 artifacts/vox/crab/crab.py            writes the poses as .vox (lib/assets/crab/states/)
+#   python3 artifacts/vox/crab/crab.py            writes the sheets' sidecars (.json)
 #   python3 artifacts/vox/crab/crab.py --render   …and renders the sheets with Blender (the `bpy` module)
 #
 # The crab is built from rounded boxes like every kit piece (vox_prefabs.box), in the palette of
@@ -29,12 +29,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 CLAY = os.path.join(HERE, "..", "clay")
 sys.path.insert(0, CLAY)
 
-import vox_lib  # noqa: E402
-from vox_prefabs import (BIRCH_MARK, PALETTE, RED, SCALE, STONE_CLAY, WHITE,  # noqa: E402
+from vox_prefabs import (BIRCH_MARK, RED, STONE_CLAY, WHITE,  # noqa: E402
                          box)
 
 ROOT = os.path.normpath(os.path.join(HERE, "..", "..", ".."))
-MODELS_OUT = os.path.join(ROOT, "lib", "assets", "crab", "states")
 SIDECARS = os.path.join(ROOT, "lib", "assets", "crab")
 
 SHELL, LIMB, EYE, GLINT = RED, STONE_CLAY, BIRCH_MARK, WHITE
@@ -121,23 +119,10 @@ def walk_poses():
 SHEETS = {"idle": idle_poses, "walk": walk_poses}
 
 
-def volume():
-    return (-64, -64, 0), (128, 128, 85)
 
-
-def write_models():
-    """Every pose as a .vox on its tile's volume; returns {sheet: [paths]}."""
-    os.makedirs(MODELS_OUT, exist_ok=True)
-    written = {}
-    for sheet, poses in SHEETS.items():
-        written[sheet] = []
-        for n, boxes in enumerate(poses()):
-            cells = vox_lib.shell(vox_lib.voxelise(boxes, SCALE, bake=False))
-            path = os.path.join(MODELS_OUT, f"crab_{sheet}_{n}.vox")
-            size, count, _ = vox_lib.write_vox(path, cells, palette=PALETTE, bounds=volume())
-            written[sheet].append(path)
-            print(f"{os.path.basename(path):24} {count:6} voxels")
-    return written
+def models():
+    """Every pose's shapes; returns {sheet: [shapes of each pose]}."""
+    return {sheet: list(poses()) for sheet, poses in SHEETS.items()}
 
 
 def write_sidecar(sheet, frames):
@@ -155,22 +140,22 @@ def write_sidecar(sheet, frames):
         file.write("\n")
 
 
-def render_sheet(sheet, paths, scratch, normals):
+def render_sheet(sheet, poses, scratch, normals):
     """One sheet's cells laid out as an image: the unlit colour, or with `normals` the normal map
     (see vox_render.py: the game lights the colour from the map)."""
     import bpy
     from PIL import Image
 
+    import mesh_lib
     import vox_render as vr
 
     x, y, w, h = CELL
     rows = []
     suffix = "_n" if normals else ""
-    for column, path in enumerate(paths):
+    for column, boxes in enumerate(poses):
         bpy.ops.wm.read_factory_settings(use_empty=True)
-        size, voxels, palette, glow = vr.read_vox(path)
-        vr.build_mesh(size, voxels, palette, glow, 1, True)
-        vr.setup_scene(1, 1, 1, SAMPLES, lit=LIT)
+        mesh_lib.blender_object(mesh_lib.mesh_of(boxes), glow=mesh_lib.glows())
+        vr.setup_scene(1, 1, 1, SAMPLES)
         scene = bpy.context.scene
         width, height = scene.render.resolution_x, scene.render.resolution_y
         scene.render.resolution_percentage = RENDER_PERCENT
@@ -208,24 +193,20 @@ def render(written):
 
     os.makedirs(SIDECARS, exist_ok=True)
     scratch = tempfile.mkdtemp(prefix="crab-cells-")
-    for sheet, paths in written.items():
-        image, poses, cw, ch = render_sheet(sheet, paths, scratch, False)
+    for sheet, poses in written.items():
+        image, count, cw, ch = render_sheet(sheet, poses, scratch, False)
         target = os.path.join(SIDECARS, f"{sheet}.png")
         image.save(target)
-        print(f"ok {target}: {poses} poses x {len(FACINGS)} facings, cell {cw} x {ch}")
-        if not LIT:
-            maps, *_ = render_sheet(sheet, paths, scratch, True)
-            maps.save(os.path.join(SIDECARS, f"{sheet}.normal.png"))
-            print(f"ok crab_{sheet}.normal.png", flush=True)
-
-
-LIT = "--lit" in sys.argv        # the old sheets, lit by the baked sun, with no normal map
+        print(f"ok {target}: {count} poses x {len(FACINGS)} facings, cell {cw} x {ch}")
+        maps, *_ = render_sheet(sheet, poses, scratch, True)
+        maps.save(os.path.join(SIDECARS, f"{sheet}.normal.png"))
+        print(f"ok crab_{sheet}.normal.png", flush=True)
 
 
 def main():
-    written = write_models()
-    for sheet, paths in written.items():
-        write_sidecar(sheet, len(paths))
+    written = models()
+    for sheet, poses in written.items():
+        write_sidecar(sheet, len(poses))
     if "--render" in sys.argv:
         render(written)
 

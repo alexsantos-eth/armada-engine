@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # vox_reflections.py — renders what the water shows of every placed entity: `reflection.png` and
-# `reflection.normal.png` beside its `sprite.png`, the view of its underside (vox_render.py --below).
+# `reflection.normal.png` beside its `sprite.png`, the view of its underside (mesh_render.py --below).
 #
 #   python3 vox_reflections.py [name ...] [--jobs N] [--force]
 #
@@ -47,7 +47,7 @@ def _models():
     out = {}
     for build, tiles, asset in list(vox_models.MODELS.values()) + list(vox_buildings.MODELS.values()):
         key = asset[: -len(".png")]
-        if os.path.basename(key) not in vox_models.MESH_RENDERERS:
+        if os.path.basename(key) != "block_crashed_ship":      # sunk in its crater: never by water
             out[key] = (build, tiles)
     return out
 

@@ -1,32 +1,27 @@
 #!/usr/bin/env python3
-"""space_models.py — voxel sources of the space minigame (lib/docs/ESPACIO.md 3.3).
+"""space_models.py — the models of the space minigame (lib/docs/ESPACIO.md 3.3), as clay meshes.
 
-    python3 space_models.py [name ...]     → lib/assets/space/<name>/{block.vox, parts.json, data.json}
+    python3 space_models.py [name ...]     → lib/assets/space/<name>/{data.json, parts.json}
 
-Models: ship, meteor_a..meteor_d, planet_home, planet_clouds, star, gate.
-Everything is made with the voxel clay route: the prefab kit boxes of ../clay/vox_prefabs.py
-(one PALETTE; the three space colours WATER, WATER_DEEP and GLASS sit at its end) or voxels
-painted directly, then written with vox_lib.write_vox. space_mesh.py turns them into meshes.
+Models: ship, meteor_a..meteor_d, planet_home, planet_clouds, star, gate. Each one is a
+mesh_lib.Mesh (vertices, faces and a colour per face, in voxels) that space_mesh.py turns into the
+game's .mesh: the ship is the spawn's red-and-cream ship, piece by piece from the kit
+(vox_prefabs.ship), so its pieces stay apart for its debris; the gate's keystones and runes are
+kit pieces on a stone ring; the planet, its clouds, the star and the meteors are round bodies
+shaped and painted by noise. No voxels anywhere: one PALETTE (../clay/vox_prefabs.py).
 
-Axis convention of the MODEL (kit axes, z up, as every other .vox of the project):
-  +x = forward (the ship's nose, the gate's flight axis), +z = up, +y = left.
-write_vox flips y (world +y → .vox −y), so space_mesh.py inverts it when reading.
-The engine mesh axes derive from these as (x, y, z)_engine = (x, z, −y): +x forward, +y up,
-+z right (right-hand rule: x × y = z).
-
-Every model is written centred on its own origin (x, y, z cells around 0) and solid, so the
-Blender step can rebuild a closed skin.
+Axes of the MODEL (kit axes, z up): +x = forward (the ship's nose, the gate's flight axis),
++z = up, +y = left. The engine mesh axes derive from these as (x, y, z)_engine = (x, z, −y).
 """
 import json
 import math
 import os
 import random
-import struct
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "clay"))
-import vox_lib  # noqa: E402
+import mesh_lib  # noqa: E402
 import vox_prefabs as kit  # noqa: E402
 
 ASSETS = os.path.normpath(os.path.join(HERE, "..", "..", "..", "lib", "assets"))
@@ -68,218 +63,169 @@ def fbm(x, y, z, seed=0, octaves=4):
     return total / norm
 
 
-def grid(radius):
-    r = math.ceil(radius)
-    return ((i, j, k) for i in range(-r, r + 1) for j in range(-r, r + 1) for k in range(-r, r + 1))
+# ------------------------------------------------------------------ round bodies
+
+def icosphere(level):
+    """(unit vertices, triangles) of a sphere: an icosahedron split `level` times."""
+    t = (1 + math.sqrt(5)) / 2
+    verts = [(-1, t, 0), (1, t, 0), (-1, -t, 0), (1, -t, 0), (0, -1, t), (0, 1, t), (0, -1, -t), (0, 1, -t),
+             (t, 0, -1), (t, 0, 1), (-t, 0, -1), (-t, 0, 1)]
+    verts = [unit(v) for v in verts]
+    faces = [(0, 11, 5), (0, 5, 1), (0, 1, 7), (0, 7, 10), (0, 10, 11), (1, 5, 9), (5, 11, 4), (11, 10, 2),
+             (10, 7, 6), (7, 1, 8), (3, 9, 4), (3, 4, 2), (3, 2, 6), (3, 6, 8), (3, 8, 9), (4, 9, 5), (2, 4, 11),
+             (6, 2, 10), (8, 6, 7), (9, 8, 1)]
+    for _ in range(level):
+        middle, out = {}, []
+
+        def mid(a, b):
+            key = (min(a, b), max(a, b))
+            if key not in middle:
+                middle[key] = len(verts)
+                verts.append(unit([(verts[a][k] + verts[b][k]) / 2 for k in range(3)]))
+            return middle[key]
+        for a, b, c in faces:
+            ab, bc, ca = mid(a, b), mid(b, c), mid(c, a)
+            out += [(a, ab, ca), (b, bc, ab), (c, ca, bc), (ab, bc, ca)]
+        faces = out
+    return verts, faces
 
 
-def sphere_cells(radius, colour):
-    return {(i, j, k): colour for i, j, k in grid(radius + 1)
-            if (i * i + j * j + k * k) <= radius * radius}
+def unit(v):
+    m = math.sqrt(sum(c * c for c in v)) or 1e-9
+    return [c / m for c in v]
 
 
-def blob(cells, centre, radius, colour):
-    cx, cy, cz = centre
-    r = math.ceil(radius)
-    for i in range(round(cx) - r, round(cx) + r + 1):
-        for j in range(round(cy) - r, round(cy) + r + 1):
-            for k in range(round(cz) - r, round(cz) + r + 1):
-                if (i - cx) ** 2 + (j - cy) ** 2 + (k - cz) ** 2 <= radius * radius:
-                    cells[(i, j, k)] = colour
+def round_body(level, radius_of, colour_of, mesh=None):
+    """A round body: every direction d of an icosphere pushed out to `radius_of(d)` (voxels, or a
+    point for a body that is not round), each face painted `colour_of(direction of its middle)`."""
+    mesh = mesh or mesh_lib.Mesh()
+    dirs, faces = icosphere(level)
+    points = []
+    for d in dirs:
+        r = radius_of(d)
+        points.append(list(r) if isinstance(r, (list, tuple)) else [c * r for c in d])
+    base = len(mesh.verts)
+    mesh.verts += points
+    for f in faces:
+        mesh.faces.append([base + i for i in f])
+        mesh.colours.append(colour_of(unit([sum(dirs[i][k] for i in f) for k in range(3)])))
+    return mesh
 
 
-def centred(cells):
-    """Shift so the bounding box is centred on the origin (whole voxels)."""
-    lo = [min(p[a] for p in cells) for a in range(3)]
-    hi = [max(p[a] for p in cells) for a in range(3)]
-    mid = [(lo[a] + hi[a]) // 2 for a in range(3)]
-    return {(p[0] - mid[0], p[1] - mid[1], p[2] - mid[2]): c for p, c in cells.items()}
+def shapes(boxes, mesh=None):
+    """Kit shapes as clay solids, added to `mesh`."""
+    mesh = mesh or mesh_lib.Mesh()
+    for b in boxes:
+        mesh_lib.shape_mesh(b, mesh)
+    return mesh
 
 
 # ------------------------------------------------------------------ ship
 
-def ship_boxes():
-    """Chunky clay ship seen from behind: rounded white fuselage, glass bubble, short red wings,
-    a tail fin and two thrusters. 40 long (x) × 30 wide (y) × 14 tall (z)."""
-    B, W, R = kit.box, kit.WHITE, kit.RED
-    boxes = [
-        B(-2, 0, 1, 26, 13, 9, W, 4.5),            # main fuselage
-        B(12, 0, 2, 16, 10, 7, W, 3.5),            # tapering nose
-        B(18, 0, 3, 6, 6, 5, R, 2.4),              # red nose cone
-        B(-11, 0, 1, 14, 12, 9, W, 4.4),           # tail
-        B(0, 0, 8, 18, 4, 2, R, 1),                # racing stripe on the back
-        B(5, 0, 7, 12, 9, 7, kit.GLASS, 3.3),      # cockpit bubble (top = 14)
-        B(7, 0, 8, 5, 5, 4, kit.WHITE, 2),         # glint on the glass
-        # short swept wings
-        B(-4, 10, 3, 15, 11, 3, R, 1.4), B(-4, -10, 3, 15, 11, 3, R, 1.4),
-        B(-6, 13, 3, 9, 4, 3, kit.WHITE, 1.4), B(-6, -13, 3, 9, 4, 3, kit.WHITE, 1.4),
-        B(-8, 14.5, 2, 6, 2, 8, kit.YELLOW, 1), B(-8, -14.5, 2, 6, 2, 8, kit.YELLOW, 1),
-        # tail fin
-        B(-14, 0, 8, 10, 2, 6, R, 1),
-        # thrusters: housing, nozzle ring and a glowing core
-        B(-14, 4.6, 1, 10, 6, 6, kit.STEEL, 2.8), B(-14, -4.6, 1, 10, 6, 6, kit.STEEL, 2.8),
-        B(-19, 4.6, 1, 4, 7, 7, kit.IRON, 3), B(-19, -4.6, 1, 4, 7, 7, kit.IRON, 3),
-        B(-20, 4.6, 2, 2, 4, 4, kit.FIRE, 1.5), B(-20, -4.6, 2, 2, 4, 4, kit.FIRE, 1.5),
-        B(-20, 4.6, 3, 1, 2, 2, kit.GLOW, 0.8), B(-20, -4.6, 3, 1, 2, 2, kit.GLOW, 0.8),
-    ]
-    return boxes
+SHIP_LENGTH = 42          # the hull the game scales (src/space/view.rs SHIP_SCALE): nose to engines
 
 
 def build_ship():
-    boxes = ship_boxes()
-    return vox_lib.voxelise(boxes, kit.SCALE, bake=False), boxes
+    """The spawn's ship (vox_prefabs.ship), level, shrunk to the length the game flies."""
+    boxes = kit.ship()
+    mesh = shapes(boxes)
+    xs = [v[0] for v in mesh.verts]
+    k = SHIP_LENGTH / (max(xs) - min(xs))
+    mesh.verts = [[c * k for c in v] for v in mesh.verts]
+    return mesh, boxes
 
 
 # ------------------------------------------------------------------ meteors
 
-METEOR_SOURCES = {          # (rock folders merged, scale, seed): sizes 30-60 voxels
-    "meteor_a": (("block_4",), 1, 11),
-    "meteor_b": (("block_9", "block_3"), 1, 23),
-    "meteor_c": (("block_5", "block_2"), 1, 37),
-    "meteor_d": (("block_2",), 1, 51),
+METEORS = {               # half sizes (voxels, model axes) and seed
+    "meteor_a": ((16, 14, 10), 11),
+    "meteor_b": ((28, 21, 15), 23),
+    "meteor_c": ((27, 20, 13), 37),
+    "meteor_d": ((19, 17, 11.5), 51),
 }
 ROCK_TONES = [kit.ROCK_DARK, kit.ASH, kit.FLINT, kit.IRON, kit.SOOT]
 
 
-def read_vox(path):
-    """{(x, y, z): '#rrggbb'} of the first model; y is inverted back (see write_vox)."""
-    data = open(path, "rb").read()
-    at, size, vox, pal = 20, None, [], None
-    while at < len(data):
-        tag = data[at:at + 4]
-        n, m = struct.unpack("<ii", data[at + 4:at + 12])
-        body = data[at + 12:at + 12 + n]
-        at += 12 + n + m
-        if tag == b"SIZE":
-            size = struct.unpack("<3i", body)
-        elif tag == b"XYZI" and not vox:
-            cnt = struct.unpack("<i", body[:4])[0]
-            vox = [struct.unpack("<4B", body[4 + 4 * i:8 + 4 * i]) for i in range(cnt)]
-        elif tag == b"RGBA":
-            pal = ["#" + body[4 * i:4 * i + 3].hex() for i in range(256)]
-    return {(x, size[1] - 1 - y, z): pal[i - 1] for x, y, z, i in vox}
-
-
-def rock_cells(name, factor):
-    cells = read_vox(os.path.join(ASSETS, "rock", name, "block.vox"))
-    out = {}
-    for (x, y, z), c in cells.items():
-        for a in range(factor):
-            for b in range(factor):
-                for d in range(factor):
-                    out[(x * factor + a, y * factor + b, z * factor + d)] = c
-    return centred(out)
-
-
-def lumpy(cells, seed):
-    """Roundish and lumpy: keep what lies inside a noise-warped ellipsoid, pressed with craters,
-    and recolour by noise with the dark rock tones of the palette."""
-    rnd = random.Random(seed)
-    xs = [p[0] for p in cells]; ys = [p[1] for p in cells]; zs = [p[2] for p in cells]
-    ax, ay, az = [max(abs(min(v)), abs(max(v))) + 1 for v in (xs, ys, zs)]
-    az = max(az, 0.72 * min(ax, ay))             # never a flat slab: meteors are lumps
-    # fill the ellipsoid so the rock is a solid lump, not a hollow shell of the source
-    out = {}
-    for i in range(-math.ceil(ax), math.ceil(ax) + 1):
-        for j in range(-math.ceil(ay), math.ceil(ay) + 1):
-            for k in range(-math.ceil(az), math.ceil(az) + 1):
-                d = (i / ax) ** 2 + (j / ay) ** 2 + (k / az) ** 2
-                wob = 0.82 + 0.34 * fbm(i * .17, j * .17, k * .17, seed, 3)
-                near = any((i + a, j + b, k + c) in cells for a in (-2, 0, 2) for b in (-2, 0, 2) for c in (-2, 0, 2))
-                if (d <= (wob * .9) ** 2) or (near and d <= wob * wob):
-                    out[(i, j, k)] = None
-    radius = max(ax, ay, az)
-    for _ in range(4):                            # craters
-        v = [rnd.gauss(0, 1) for _ in range(3)]
-        n = math.sqrt(sum(c * c for c in v)) or 1
-        c = (v[0] / n * ax * .95, v[1] / n * ay * .95, v[2] / n * az * .95)
-        rr = radius * rnd.uniform(.14, .22)
-        for p in list(out):
-            if (p[0] - c[0]) ** 2 + (p[1] - c[1]) ** 2 + (p[2] - c[2]) ** 2 < rr * rr:
-                del out[p]
-    for (i, j, k) in out:
-        t = fbm(i * .21, j * .21, k * .21, seed + 5, 3)
-        out[(i, j, k)] = ROCK_TONES[min(len(ROCK_TONES) - 1, int(t * t * 1.9 * len(ROCK_TONES) * .6))]
-    return out
-
-
 def build_meteor(name):
-    folders, factor, seed = METEOR_SOURCES[name]
-    cells = {}
-    for n, f in enumerate(folders):
-        part = rock_cells(f, factor)
-        sx = 0 if n == 0 else int(10 * factor)
-        for (x, y, z), c in part.items():
-            cells[(x + (sx if n % 2 else -sx), y, z + (n * 2))] = c
-    return centred(lumpy(centred(cells), seed))
+    """A lump of dark rock: an ellipsoid warped by noise and pressed with a few craters, painted
+    with the dark rock tones of the palette."""
+    (ax, ay, az), seed = METEORS[name]
+    rnd = random.Random(seed)
+    craters = []
+    for _ in range(4):
+        c = unit([rnd.gauss(0, 1) for _ in range(3)])
+        craters.append((c, rnd.uniform(.28, .42)))
+
+    def radius_of(d):
+        wob = 0.86 + 0.3 * fbm(d[0] * 2.2, d[1] * 2.2, d[2] * 2.2, seed, 3)
+        for c, size in craters:          # a bowl pressed in round each crater's middle
+            gap = math.sqrt(sum((d[k] - c[k]) ** 2 for k in range(3)))
+            if gap < size:
+                wob -= 0.16 * (1 - (gap / size) ** 2)
+        return [d[0] * ax * wob, d[1] * ay * wob, d[2] * az * wob]
+
+    def colour_of(d):
+        t = fbm(d[0] * 3.1, d[1] * 3.1, d[2] * 3.1, seed + 5, 3)
+        return ROCK_TONES[min(len(ROCK_TONES) - 1, int(t * t * 1.9 * len(ROCK_TONES) * .6))]
+
+    return round_body(4, radius_of, colour_of)
 
 
 # ------------------------------------------------------------------ planets
 
-def planet_surface(d, seed):
-    """Terrain class of a unit direction d=(x,y,z): returns (height, kind)."""
-    h = fbm(d[0] * 2.3 + 5, d[1] * 2.3, d[2] * 2.3 - 3, seed, 4)
-    return h
-
-
 def build_planet(radius=24, seed=7):
-    cells = {}
-    rnd = random.Random(seed)
+    """The home planet: seas, beaches, grass and bare earth on land that rises a little over the
+    sea, white poles, and clumps of trees on the grass."""
     sea, beach, forest_cut = 0.47, 0.50, 0.58
-    lumps = {}
-    for i, j, k in grid(radius + 3):
-        dist = math.sqrt(i * i + j * j + k * k)
-        if dist > radius + 3 or dist == 0:
-            continue
-        d = (i / dist, j / dist, k / dist)
-        h = fbm(d[0] * 2.3 + 5, d[1] * 2.3, d[2] * 2.3 - 3, seed, 4)
-        land = max(0.0, h - sea)
-        top = radius - 1 + min(land * 9, 3)      # land rises a little over the sea
-        if dist > top + 0.5:
-            continue
-        if abs(d[2]) > 0.9 + 0.04 * fbm(i * .3, j * .3, 0, seed + 3, 2):   # polar caps
-            col = kit.WHITE if dist > top - 1.5 else kit.PLASTER
-        elif h < sea - 0.07:
-            col = kit.WATER_DEEP
-        elif h < sea:
-            col = kit.WATER
-        elif h < beach:
-            col = kit.SAND_TOP if dist > top - 1.2 else kit.SAND_BODY
-        else:
-            n2 = fbm(i * .25, j * .25, k * .25, seed + 9, 2)
-            col = kit.GRASS_DEEP if n2 > 0.58 else kit.GRASS_TOP
-            if h > forest_cut + 0.06 and n2 < 0.4:
-                col = kit.SOIL
-        cells[(i, j, k)] = col
-        lumps[(i, j, k)] = (d, h, top)
-    # tree clumps on the grass: a dark cluster and a lighter crown
-    placed = []
-    for _ in range(2500):
-        v = [rnd.gauss(0, 1) for _ in range(3)]
-        n = math.sqrt(sum(c * c for c in v))
-        d = [c / n for c in v]
-        h = fbm(d[0] * 2.3 + 5, d[1] * 2.3, d[2] * 2.3 - 3, seed, 4)
+
+    def height(d):
+        return fbm(d[0] * 2.3 + 5, d[1] * 2.3, d[2] * 2.3 - 3, seed, 4)
+
+    def top(d):
+        return radius - 0.5 + min(max(0.0, height(d) - sea) * 9, 3)
+
+    def colour_of(d):
+        h = height(d)
+        if abs(d[2]) > 0.9 + 0.04 * fbm(d[0] * 7, d[1] * 7, 0, seed + 3, 2):
+            return kit.WHITE
+        if h < sea - 0.07:
+            return kit.WATER_DEEP
+        if h < sea:
+            return kit.WATER
+        if h < beach:
+            return kit.SAND_TOP
+        n2 = fbm(d[0] * 6, d[1] * 6, d[2] * 6, seed + 9, 2)
+        if h > forest_cut + 0.06 and n2 < 0.4:
+            return kit.SOIL
+        return kit.GRASS_DEEP if n2 > 0.58 else kit.GRASS_TOP
+
+    mesh = round_body(5, top, colour_of)
+    rnd, placed = random.Random(seed), []
+    for _ in range(2500):                     # tree clumps on the grass: a dark cluster of crowns
+        d = unit([rnd.gauss(0, 1) for _ in range(3)])
+        h = height(d)
         if h < beach + 0.03 or abs(d[2]) > 0.85:
             continue
         if any(sum((a - b) ** 2 for a, b in zip(d, p)) < 0.045 for p in placed):
             continue
-        # (a forest density mask so they cluster)
         if fbm(d[0] * 5, d[1] * 5, d[2] * 5, seed + 21, 2) < 0.45:
             continue
         placed.append(d)
-        top = radius - 1 + min(max(0.0, h - sea) * 9, 3)
-        for dx, dy, dz, rr, col in ((0, 0, 0, 1.9, kit.LEAF_DARK), (0.4, 0.3, 1.2, 1.3, kit.LEAF_DARK),
-                                    (-1.7, 0.9, -0.3, 1.4, kit.LEAF_DARK)):
-            r0 = top + 0.5 + dz * 0.7
-            blob(cells, ((d[0] * r0) + dx, (d[1] * r0) + dy, (d[2] * r0)), rr, col)
+        r0 = top(d)
+        turn = kit.frame(d, (0, 0, 1) if abs(d[2]) < 0.9 else (1, 0, 0))
+        for dx, dy, dz, rr in ((0, 0, 0.6, 1.9), (0.4, 0.3, 1.2, 1.3), (-1.7, 0.9, 0.3, 1.4)):
+            c = [d[k] * r0 + turn[k][0] * dx + turn[k][1] * dy + turn[k][2] * dz for k in range(3)]
+            s = kit.SCALE
+            shapes([dict(kind="ell", c=[v * s for v in c], h=(rr * s, rr * s, rr * s), r=0, color=kit.LEAF_DARK)], mesh)
         if len(placed) > 80:
             break
-    return cells
+    return mesh
 
 
 def build_clouds(radius=28, seed=3):
+    """The planet's clouds: flat puffs round a shell over it, white on top and greyer below."""
     rnd = random.Random(seed)
-    cells = {}
+    mesh = mesh_lib.Mesh()
     n_blobs = 9
     for n in range(n_blobs):                 # fibonacci sphere → spread, then jitter
         z = 1 - 2 * (n + .5) / n_blobs
@@ -288,93 +234,74 @@ def build_clouds(radius=28, seed=3):
         c = (r * math.cos(a), r * math.sin(a), z)
         for _ in range(rnd.choice((1, 2, 2, 3))):          # puffs of one cloud
             v = [rnd.gauss(0, 1) for _ in range(3)]
-            d = [c[i] + v[i] * .13 for i in range(3)]
-            m = math.sqrt(sum(q * q for q in d))
-            nrm = [q / m for q in d]
-            rt, rr = rnd.uniform(2.2, 3.6), rnd.uniform(1.2, 1.7)
-            span = math.ceil(rt) + 3
-            cx, cy, cz = [q * radius for q in nrm]
-            for i in range(round(cx) - span, round(cx) + span + 1):
-                for j in range(round(cy) - span, round(cy) + span + 1):
-                    for k in range(round(cz) - span, round(cz) + span + 1):
-                        off = (i - cx, j - cy, k - cz)
-                        rad = sum(off[q] * nrm[q] for q in range(3))
-                        tan2 = sum(o * o for o in off) - rad * rad
-                        if tan2 / (rt * rt) + (rad / rr) ** 2 <= 1:
-                            cells[(i, j, k)] = kit.WHITE if rad > -.3 else kit.PLASTER
-    return cells
+            nrm = unit([c[i] + v[i] * .13 for i in range(3)])
+            rt, rr = rnd.uniform(2.2, 3.6) * 1.8, rnd.uniform(1.2, 1.7) * 1.5
+            turn = kit.frame(nrm, (0, 0, 1) if abs(nrm[2]) < 0.9 else (1, 0, 0))
+            s = kit.SCALE
+            puff = mesh_lib.shape_mesh(dict(kind="ell", c=[q * radius * s for q in nrm], h=(rt * s, rt * s, rr * s),
+                                            r=0, color=kit.WHITE, rot=turn))
+            for n_face, face in enumerate(puff.faces):     # the underside in shade
+                mid = [sum(puff.verts[i][k] for i in face) / len(face) - nrm[k] * radius for k in range(3)]
+                if sum(mid[k] * nrm[k] for k in range(3)) < -0.3:
+                    puff.colours[n_face] = kit.PLASTER
+            mesh.extend(puff)
+    return mesh
 
 
 def build_star(radius=20, seed=5):
-    cells = {}
-    for i, j, k in grid(radius + 1):
-        if i * i + j * j + k * k > radius * radius:
-            continue
-        n = fbm(i * .16, j * .16, k * .16, seed, 4)
-        spot = fbm(i * .35, j * .35, k * .35, seed + 7, 2)
+    """The star: a glowing ball, yellow with patches of amber, fire and pale glow."""
+    def colour_of(d):
+        p = [c * radius for c in d]
+        n = fbm(p[0] * .16, p[1] * .16, p[2] * .16, seed, 4)
+        spot = fbm(p[0] * .35, p[1] * .35, p[2] * .35, seed + 7, 2)
         if n > 0.62:
-            col = kit.FIRE
-        elif n > 0.5:
-            col = kit.AMBER
-        elif spot > 0.64:
-            col = kit.GLOW
-        else:
-            col = kit.YELLOW
-        cells[(i, j, k)] = col
-    return cells
+            return kit.FIRE
+        if n > 0.5:
+            return kit.AMBER
+        if spot > 0.64:
+            return kit.GLOW
+        return kit.YELLOW
+
+    return round_body(4, lambda d: radius, colour_of)
 
 
 # ------------------------------------------------------------------ gate
 
 def build_gate(radius=18, tube=2.6, keystones=8):
-    """Stone ring standing across the flight axis (x): torus in the y-z plane."""
-    cells = {}
-    r = math.ceil(radius + tube + 6)
-    for i in range(-6, 7):
-        for j in range(-r, r + 1):
-            for k in range(-r, r + 1):
-                ring = math.hypot(j, k)
-                d = math.hypot(ring - radius, i * .85)
-                wob = 0.25 * (fbm(i * .3, j * .3, k * .3, 4, 2) - .5)
-                if d <= tube + wob:
-                    t = fbm(j * .22, k * .22, i * .22, 9, 2)
-                    cells[(i, j, k)] = kit.ROCK if t > .45 else kit.ROCK_DARK
-    # keystones: fat blocks round the ring, each with a carved rune pair
-    stones = []
+    """The stone ring standing across the flight axis (x): a torus in the y-z plane, its stone
+    mottled, with fat keystones round it and a rune on both faces of each."""
+    mesh = mesh_lib.Mesh()
+    rings, segments = 96, 14
+    for i in range(rings):
+        for j in range(segments):
+            quad = []
+            for di, dj in ((0, 0), (1, 0), (1, 1), (0, 1)):
+                a, b = 2 * math.pi * (i + di) / rings, 2 * math.pi * (j + dj) / segments
+                wob = tube + 0.5 * (fbm(math.cos(a) * 3, math.sin(a) * 3, b, 4, 2) - .5)
+                ring = radius + wob * math.cos(b)
+                quad.append([wob * math.sin(b) / .85, ring * math.cos(a), ring * math.sin(a)])
+            a = 2 * math.pi * (i + .5) / rings
+            t = fbm(math.cos(a) * 4, math.sin(a) * 4, j * .4, 9, 2)
+            mesh.add(quad, [[0, 1, 2, 3]], kit.ROCK if t > .45 else kit.ROCK_DARK)
+    boxes = []
     for n in range(keystones):
         a = n * 2 * math.pi / keystones
-        cy, cz = radius * math.cos(a), radius * math.sin(a)
-        stones.append((cy, cz))
-        for i in range(-4, 5):
-            for j in range(-6, 7):
-                for k in range(-6, 7):
-                    # rounded block, 7 along the ring, 4.5 across, 4 thick in x
-                    ty, tz = -math.sin(a), math.cos(a)
-                    y, z = j + round(cy) - cy, k + round(cz) - cz
-                    tang = y * ty + z * tz
-                    rad = y * math.cos(a) + z * math.sin(a)
-                    q = (abs(tang) / 4.4) ** 4 + (abs(rad) / 4.6) ** 4 + (abs(i) / 3.6) ** 4
-                    if q <= 1:
-                        cells[(i, j + round(cy), k + round(cz))] = kit.ROCK_DARK if n % 2 else kit.STONE_SAND
-    for n, (cy, cz) in enumerate(stones):
+        turn = ((1, 0, 0), (0, math.cos(a), -math.sin(a)), (0, math.sin(a), math.cos(a)))
+        stone = [dict(kit.box(0, 0, -4.6, 7.2, 8.8, 9.2, kit.ROCK_DARK if n % 2 else kit.STONE_SAND, 3.2))]
+        boxes += kit.posed(stone, turn, 0, 0, 0)
+        boxes[-1]["c"] = (0, radius * math.cos(a) * kit.SCALE, radius * math.sin(a) * kit.SCALE)
         colour = (kit.RUNE_BLUE, kit.RUNE_CYAN)[n % 2]
-        for side in (1, -1):                    # rune on both faces of the ring
-            glyph = kit.moved(kit.piece("rune", {kit.RUNE_BLUE: "blue", kit.RUNE_CYAN: "cyan"}[colour]),
-                              0, 0, 0)
-            for b in glyph:                      # glyph pivot lies on the face plane: place it
-                b["c"] = (b["c"][0] * side + side * 3 * 4,
-                          b["c"][1] + round(cy) * 4, b["c"][2] + round(cz) * 4 - 6 * 4)
-            cells.update(vox_lib.voxelise(glyph, kit.SCALE, bake=False))
-    return cells
+        for side in (1, -1):                    # a round rune set in both faces of the stone
+            boxes.append(kit.shape("cyl", side * 3.7, radius * math.cos(a), radius * math.sin(a), 1.4, 4.4, 4.4, colour, 0.5))
+    shapes(boxes, mesh)
+    return mesh, None
 
 
 # ------------------------------------------------------------------ writing
 
-def write_model(name, display, cells, boxes=None):
-    cells = centred(cells)
+def write_model(name, display, boxes=None):
     folder = os.path.join(OUT, name)
     os.makedirs(folder, exist_ok=True)
-    size, count, _ = vox_lib.write_vox(os.path.join(folder, "block.vox"), cells, palette=kit.PALETTE)
     with open(os.path.join(folder, "data.json"), "w") as f:
         json.dump({"id": "space_" + name, "name": display, "kind": "mesh"}, f, indent=2)
         f.write("\n")
@@ -383,28 +310,31 @@ def write_model(name, display, cells, boxes=None):
             json.dump({"model": "space_" + name, "asset": "space/" + name, "kind": "mesh",
                        "voxels": {"per_tile": 128, "per_block": 85}, "parts": kit.parts_of(boxes)},
                       f, separators=(",", ":"))
-    print(f"{name:14} {size[0]:3} x {size[1]:3} x {size[2]:3}  {count:6} voxels")
+
+
+def models():
+    """name → (display name, builder → Mesh or (Mesh, pieces))."""
+    out = {"ship": ("Ship", build_ship)}
+    for n in METEORS:
+        out[n] = ("Meteor " + n[-1].upper(), lambda n=n: build_meteor(n))
+    out.update(planet_home=("Home planet", build_planet), planet_clouds=("Planet clouds", build_clouds),
+               star=("Star", build_star), gate=("Gate", build_gate))
+    return out
+
+
+def build(name):
+    """The Mesh of a model, its source files written beside its sprite folder."""
+    display, builder = models()[name]
+    made = builder()
+    mesh, boxes = made if isinstance(made, tuple) else (made, None)
+    write_model(name, display, boxes)
+    return mesh
 
 
 def main():
-    want = set(sys.argv[1:])
-
-    def on(n):
-        return not want or n in want
-    if on("ship"):
-        cells, boxes = build_ship()
-        write_model("ship", "Ship", cells, boxes)
-    for n in METEOR_SOURCES:
-        if on(n):
-            write_model(n, "Meteor " + n[-1].upper(), build_meteor(n))
-    if on("planet_home"):
-        write_model("planet_home", "Home planet", build_planet())
-    if on("planet_clouds"):
-        write_model("planet_clouds", "Planet clouds", build_clouds())
-    if on("star"):
-        write_model("star", "Star", build_star())
-    if on("gate"):
-        write_model("gate", "Gate", build_gate())
+    for name in sys.argv[1:] or models():
+        mesh = build(name)
+        print(f"{name:14} {len(mesh.faces):6} faces")
 
 
 if __name__ == "__main__":
