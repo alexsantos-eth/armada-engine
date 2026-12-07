@@ -115,3 +115,10 @@ fn sparks_carry_the_ships_velocity_plus_the_exhaust() {
             .all(|s| s.velocity.z > 30.0 && s.velocity.z < 60.0)
     );
 }
+
+impl super::Thrusters {
+    /// How many sparks are alive.
+    pub(crate) fn len(&self) -> usize {
+        self.sparks.len()
+    }
+}

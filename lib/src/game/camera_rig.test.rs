@@ -83,3 +83,9 @@ fn wheel_notches_scale_the_zoom() {
     assert_eq!(wheel_factor(0.0), 1.0);
     assert_eq!(wheel_factor(50.0), wheel_factor(1.0));
 }
+
+impl super::CameraRig {
+    pub(crate) fn at_rest(&self) -> bool {
+        self.offset == (0.0, 0.0) && self.zoom == 1.0
+    }
+}

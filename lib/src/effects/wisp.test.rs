@@ -120,3 +120,30 @@ fn it_lights_steadily_even_when_it_darts() {
         assert!(lamp.steady);
     }
 }
+
+impl super::Wisp {
+    /// Sparks in the air.
+    pub fn live(&self) -> usize {
+        self.sparks.len()
+    }
+
+    /// Where it floats, in columns and blocks above elevation zero.
+    pub fn position(&self) -> (f64, f64, f64) {
+        (self.x, self.y, self.z)
+    }
+
+    /// Whether it is in the middle of a dart.
+    pub fn darting(&self) -> bool {
+        self.mode == Mode::Dart
+    }
+
+    /// Whether it is hopping.
+    pub fn hopping(&self) -> bool {
+        matches!(self.mode, Mode::Hop { .. })
+    }
+
+    /// Whether it is circling the player.
+    pub fn circling(&self) -> bool {
+        matches!(self.mode, Mode::Lap { .. })
+    }
+}

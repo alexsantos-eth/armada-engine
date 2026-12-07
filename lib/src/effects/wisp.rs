@@ -122,36 +122,6 @@ impl Wisp {
         }
     }
 
-    /// Sparks in the air.
-    #[cfg(test)]
-    pub fn live(&self) -> usize {
-        self.sparks.len()
-    }
-
-    /// Where it floats, in columns and blocks above elevation zero.
-    #[cfg(test)]
-    pub fn position(&self) -> (f64, f64, f64) {
-        (self.x, self.y, self.z)
-    }
-
-    /// Whether it is in the middle of a dart.
-    #[cfg(test)]
-    pub fn darting(&self) -> bool {
-        self.mode == Mode::Dart
-    }
-
-    /// Whether it is hopping.
-    #[cfg(test)]
-    pub fn hopping(&self) -> bool {
-        matches!(self.mode, Mode::Hop { .. })
-    }
-
-    /// Whether it is circling the player.
-    #[cfg(test)]
-    pub fn circling(&self) -> bool {
-        matches!(self.mode, Mode::Lap { .. })
-    }
-
     /// The lamp it is: constant, with no pulse and no boost when it darts.
     pub fn lamp(&self) -> FireSpot {
         FireSpot {
