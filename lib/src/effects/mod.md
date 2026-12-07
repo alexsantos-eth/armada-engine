@@ -16,7 +16,7 @@ Dominio de cliente (`iso-core`) que siembra y dibuja las partículas de ambiente
 - [`AmbientParticles::new(seed: u64)`](ambient.rs) — el enjambre vacío; el cliente pasa `WORLD_SEED`, los tests una semilla fija.
 - [`AmbientParticles::live(&self) -> usize`](ambient.rs) — cuántas hay en el aire.
 - [`AmbientParticles::update(&mut self, elapsed_ms: f64, env: &SpawnEnv)`](ambient.rs) — envejece y deriva las vivas, descarta las que mueren o se alejan, y gasta los acumuladores de nacimiento (una tirada por clase y frame como mucho).
-- [`AmbientParticles::collect(&self, projection: ProjectionConfig, draws: &mut Vec<SpriteDraw>)`](ambient.rs) — encola cada una como un vóxel chunky con `scene_key(..., ENTITY_LAYER, ...)`; heredan la profundidad, el grade de fase y el tilt-shift del pase de presentación.
+- [`AmbientParticles::collect(&self, projection: ProjectionConfig, draws: &mut Vec<SpriteDraw>)`](ambient.rs) — encola cada una como un grumo de arcilla (el blob de `assets/blob.rs`, redondo y con degradado) con `scene_key(..., ENTITY_LAYER, ...)`; heredan la profundidad, el grade de fase y el tilt-shift del pase de presentación.
 - [`fade(age_ms: f64, life_ms: f64) -> f64`](ambient.rs) — `pub(crate)`; 0 al nacer y al morir, 1 en medio (smoothstep en los dos bordes de 700 ms).
 - [`firefly_pulse(age_ms: f64, phase: f64) -> f64`](ambient.rs) — `pub(crate)`; el parpadeo de la luciérnaga en `[0.1, 1]`.
 - `MAX_PARTICLES: usize = 200` — tope global de la bolsa; por debajo, las tasas por clase deciden.
@@ -33,7 +33,7 @@ El nacimiento se dispara con un disco de `SPAWN_RADIUS` (15) columnas alrededor 
 ## Límites
 
 - Nada de esto toca el dominio ni el guardado; si un efecto necesita el mundo, se decide aquí leyendo columnas, nunca escribiéndolas.
-- Los vóxeles se dibujan enteros (sin recorte a casillas ni sombra propia); a 5–9 px desaparecen en el tilt-shift.
+- Todas las partículas (ambiente, fuego, emisores, estela de la llama, polvo) llegan a `SpriteAtlas::draw_voxel`, que dibuja un grumo redondo dentro de la caja del voxel; los nombres `voxel_*` siguen siendo por la caja. Se dibujan enteros (sin recorte a casillas ni sombra propia); a 5–9 px desaparecen en el tilt-shift.
 
 ## Fuego (`fire.rs`)
 

@@ -567,44 +567,40 @@ impl SpriteAtlas {
         self.submit();
     }
 
-    /// Draws one voxel of dust: its three visible faces in flat colour, as one mesh.
+    /// Draws one particle: a clay blob that fills the voxel `faces` outline, as one mesh.
     ///
-    /// A `lit` voxel is albedo: its top colour on all three faces, shaded by the scene's light
-    /// from the normal of each face (see [`scene_material::VOXEL`]); the others keep the colours
-    /// they were given.
+    /// Its colour runs smoothly from the top face's to the side faces' by where on the blob it
+    /// is. A `lit` blob is albedo: its top colour all over, shaded by the scene's light from the
+    /// normal each vertex leans to (see [`scene_material::BLOB`]); the others keep the colours.
     pub fn draw_voxel(&mut self, faces: &VoxelFaces, colours: &[Color; 3], lit: Option<f32>) {
+        use crate::assets::blob::{blob, shaded};
+        use crate::rendering::scene_material::{blob_flag, blob_weights};
         let (u, v) = self.white.unwrap_or((0.0, 0.0));
         let texture = self.white.map(|_| self.textures[ATLAS_TEXTURE].clone());
+        let shape = blob(faces);
         let mesh = self.begin_mesh(texture);
-        for (side, (face, colour)) in [faces.top, faces.left, faces.right]
-            .iter()
-            .zip(colours)
-            .enumerate()
-        {
-            let corner = mesh.vertices.len() as u16;
-            for point in face {
-                let mut at = vertex(
-                    (point.0 as f32, point.1 as f32),
-                    (u, v),
-                    if lit.is_some() { colours[0] } else { *colour },
-                    (0.0, 0.0),
-                    crate::rendering::scene_material::SPRITE,
-                );
-                if let Some(strength) = lit {
-                    at.normal.x = crate::rendering::scene_material::VOXEL;
-                    at.normal.y = crate::rendering::scene_material::voxel_face(side, strength);
-                }
-                mesh.vertices.push(at);
+        for corner in &shape.corners {
+            let colour = if lit.is_some() {
+                colours[0]
+            } else {
+                shaded(corner, colours)
+            };
+            let mut at = vertex(
+                corner.at,
+                (u, v),
+                colour,
+                (0.0, 0.0),
+                crate::rendering::scene_material::SPRITE,
+            );
+            if let Some(strength) = lit {
+                let (left, right) = blob_weights(corner.weights[1], corner.weights[2]);
+                at.normal.x = blob_flag(strength);
+                at.normal.y = left;
+                at.normal.z = right;
             }
-            mesh.indices.extend_from_slice(&[
-                corner,
-                corner + 1,
-                corner + 2,
-                corner,
-                corner + 2,
-                corner + 3,
-            ]);
+            mesh.vertices.push(at);
         }
+        mesh.indices.extend_from_slice(&shape.indices);
         self.submit();
     }
 
