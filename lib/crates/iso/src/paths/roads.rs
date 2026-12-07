@@ -176,7 +176,15 @@ pub fn place_stairs(columns: &mut [TerrainColumn]) -> usize {
         })
         .collect();
     candidates.sort_by_key(|&(index, _)| (columns[index].coord.x, columns[index].coord.y));
-    let mut axes: HashMap<WorldCoord, bool> = HashMap::new();
+    // Flights laid by an earlier pass count too, or a second pass raises one beside them.
+    let mut axes: HashMap<WorldCoord, bool> = columns
+        .iter()
+        .filter(|column| column.surface == TerrainMaterial::Stairs)
+        .filter_map(|column| {
+            stairs_direction(column.coord, column.elevation, |at| roads.get(&at).copied())
+                .map(|direction| (column.coord, direction.x != 0))
+        })
+        .collect();
     let mut laid = 0;
     for (index, direction) in candidates {
         let coord = columns[index].coord;
