@@ -1,0 +1,18 @@
+{
+  "world": "procedural",
+  "window": [1280, 800],
+  "zoom": 1.0,
+  "phase": "day",
+  "steps": [
+    "settle",
+    { "shot": "spawn-day.png" },
+    { "phase": "sunset" },
+    "settle",
+    { "shot": "spawn-sunset.png" },
+    { "phase": "night" },
+    "settle",
+    { "shot": "spawn-night.png" }
+  ],
+  "out": "shots",
+  "maxFrames": 1500
+}

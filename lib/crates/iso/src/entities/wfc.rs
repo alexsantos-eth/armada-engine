@@ -34,7 +34,7 @@ pub enum WfcError {
         /// What the file declared.
         found: f64,
     },
-    /// A weight was not a positive, finite number.
+    /// A weight was not a finite number of zero or more (zero keeps a blueprint out of the solve).
     InvalidWeight {
         /// The blueprint the weight was declared for.
         blueprint: String,
@@ -111,7 +111,7 @@ impl std::fmt::Display for WfcError {
             }
             WfcError::InvalidWeight { blueprint } => write!(
                 f,
-                "blueprint {blueprint} has an invalid weight: expected a positive, finite number"
+                "blueprint {blueprint} has an invalid weight: expected a finite number of zero or more"
             ),
             WfcError::UnknownBlueprint { blueprint } => {
                 write!(
@@ -258,7 +258,7 @@ pub fn parse_wfc(
         .map(|blueprint| blueprint.id.as_str())
         .collect();
     for (blueprint, weight) in &raw.weights {
-        if !weight.is_finite() || *weight <= 0.0 {
+        if !weight.is_finite() || *weight < 0.0 {
             return Err(WfcError::InvalidWeight {
                 blueprint: blueprint.clone(),
             });

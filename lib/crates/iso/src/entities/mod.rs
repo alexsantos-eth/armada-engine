@@ -1,6 +1,7 @@
 //! Entity instances, deterministic placement and the validated catalog.
 
 pub mod blueprint;
+pub mod crash_site;
 pub mod decor;
 pub mod entity;
 pub mod eviction;
@@ -12,6 +13,7 @@ pub mod validation;
 pub mod wfc;
 
 pub use blueprint::*;
+pub use crash_site::*;
 pub use entity::*;
 pub use eviction::*;
 pub use greenery::*;

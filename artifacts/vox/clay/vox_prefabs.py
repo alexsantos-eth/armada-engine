@@ -70,6 +70,10 @@ WATER, WATER_DEEP, GLASS = "#4cc2e6", "#3586a8", "#9fe3ff"
 # the tundra (terrain_clay.py Snow, the snowy pines, rocks and bushes): fresh snow, its blue
 # shade for drifts and the underside of a cap, and the clear blue of ice
 SNOW, SNOW_SHADE, ICE = "#f4f8fc", "#d3e2ee", "#bfe6f2"
+# the crashed ship (vox_buildings.py crashed_ship): pale hull metal, its shaded panels and a blue trim
+HULL, HULL_DARK, HULL_BLUE = "#d3dae1", "#8a96a6", "#3f6fb0"
+# the red-and-cream ship of the spawn (kit "nave"): warm cream plating and the dark of its engine rings
+CREAM, SHIP_DARK = "#efe0d6", "#4b3f4a"
 # New colours go at the end: the indices of the files already written must not move.
 PALETTE = [LEAF, LEAF_DARK, LEAF_AUTUMN, ROSETTE, WOOD, BIRCH, BIRCH_MARK, BARK, CUT, MOSS,
            RED, WHITE, YELLOW, PINK, CAP, STEM, DOT, OCHRE, RUST, ROCK, ROCK_DARK,
@@ -84,7 +88,8 @@ PALETTE = [LEAF, LEAF_DARK, LEAF_AUTUMN, ROSETTE, WOOD, BIRCH, BIRCH_MARK, BARK,
            WAX, SINTER, HOT_WATER,
            SOIL_DEEP, SOIL_WET, CRACK, DEADWOOD, FUR,
            LEAF_DRY, CHAR, COPPER, FLINT, COPPER_BRIGHT, HANDLE, NET, BONE_EDGE,
-           WATER, WATER_DEEP, GLASS, SNOW, SNOW_SHADE, ICE]
+           WATER, WATER_DEEP, GLASS, SNOW, SNOW_SHADE, ICE,
+           HULL, HULL_DARK, HULL_BLUE, CREAM, SHIP_DARK]
 
 
 def box(x, y, z0, sx, sy, sz, color, r):
@@ -540,10 +545,142 @@ BARKS = dict(brown=WOOD, birch=BIRCH, timber=TIMBER, dead=DEADWOOD, char=CHAR)
 STONES = dict(grey=ROCK, dark=ROCK_DARK, sand=STONE_SAND, clay=STONE_CLAY)
 WALLS = dict(plank=PLANK, timber=TIMBER, plaster=PLASTER)
 ROOFS = dict(thatch=THATCH, turf=TURF, tile=TILE, shingle=SHINGLE, dark=SHINGLE_DARK, red=RED, white=WHITE)
+def shape(kind, x, y, z, sx, sy, sz, color, r=0.0):
+    """A centred ellipsoid ("ell") or cylinder along x ("cyl", sy = sz = its diameter) in voxels:
+    the curved shapes a box cannot round into."""
+    s = SCALE
+    return dict(kind=kind, c=(x * s, y * s, z * s), h=(sx / 2 * s, sy / 2 * s, sz / 2 * s), r=r * s,
+                color=color, zs=0, pocket=None)
+
+
+def rot_x(a):
+    c, s = math.cos(a), math.sin(a)
+    return ((1, 0, 0), (0, c, -s), (0, s, c))
+
+
+def rot_y(a):
+    c, s = math.cos(a), math.sin(a)
+    return ((c, 0, s), (0, 1, 0), (-s, 0, c))
+
+
+def rot_z(a):
+    c, s = math.cos(a), math.sin(a)
+    return ((c, -s, 0), (s, c, 0), (0, 0, 1))
+
+
+def matmul(a, b):
+    return tuple(tuple(sum(a[i][k] * b[k][j] for k in range(3)) for j in range(3)) for i in range(3))
+
+
+def frame(n, t):
+    """The turn whose z axis is the normal n and whose x axis follows t across it: how a tile lies
+    on a curved surface."""
+    def unit(v):
+        m = math.sqrt(sum(c * c for c in v)) or 1e-9
+        return [c / m for c in v]
+    n = unit(n)
+    d = sum(t[i] * n[i] for i in range(3))
+    x = unit([t[i] - d * n[i] for i in range(3)])
+    y = [n[1] * x[2] - n[2] * x[1], n[2] * x[0] - n[0] * x[2], n[0] * x[1] - n[1] * x[0]]
+    return tuple((x[i], y[i], n[i]) for i in range(3))
+
+
+def posed(boxes, turn, x, y, z):
+    """The boxes of a piece turned by `turn` about its pivot, then set at (x, y, z) in voxels, without
+    rounding: the inclined and curved placements whole-voxel `moved` cannot make."""
+    out = []
+    for b in boxes:
+        c = b["c"]
+        rc = tuple(sum(turn[a][j] * c[j] for j in range(3)) for a in range(3))
+        rot = matmul(turn, b["rot"]) if b.get("rot") else turn
+        out.append(dict(b, c=(rc[0] + x * SCALE, rc[1] + y * SCALE, rc[2] + z * SCALE), rot=rot))
+    return out
+
+
+SHIP_U = 14          # one brick of the ship, in voxels
+
+
+def ship_bricks(layers, tones, v0=0, tall=1.0, r=2.2, gap=1):
+    """Studless clay bricks from a layer map: layers[w][u] is a row of characters across v (from
+    v0), each a brick of SHIP_U in the colour `tones` gives it, "." none. A layer `tall` bricks high
+    makes a plate. The piece's pivot is the bottom middle of brick (0, 0, 0)."""
+    U, out = SHIP_U, []
+    for w, rows in enumerate(layers):
+        for u, row in enumerate(rows):
+            for i, ch in enumerate(row):
+                if ch != ".":
+                    out.append(box(u * U, (v0 + i) * U, w * U * tall, U - gap, U - gap, U * tall - gap, tones[ch], r))
+    return out
+
+
+SHIP_TONES = dict(C=CREAM, R=RED, G=GLASS, D=SHIP_DARK)
+
+
+def ship_hull(_color):
+    """The body of the ship from its building map: 9 bricks long (u, tail to nose) and 5 across,
+    three tall with a narrow deck on the back. Red tail, a red band behind the canopy, red front
+    corners and a red nose two bricks tall."""
+    return ship_bricks([
+        [".RRR.", "CCCCC", "CCCCC", "CCCCC", "CCCCC", "CCCCC", "RCCCR", ".CCC.", ".RRR."],
+        [".RRR.", "CCCCC", "CCCCC", "RCCCR", "CCCCC", "CCCCC", "RCCCR", ".CCC.", ".RRR."],
+        [".RRR.", "CCCCC", "CCCCC", "RRRRR", "CCCCC", "CCCCC", "CCCCC"],
+        [".RRR.", ".CRC.", "RRRRR"],
+    ], SHIP_TONES, v0=-2)
+
+
+def ship_canopy(_color):
+    """The glass canopy: a layer five bricks across, rounded off at the front, and a layer three
+    across on it."""
+    return ship_bricks([["GGGGG", "GGGGG", "GGGGG", ".GGG."],
+                        [".GGG.", ".GGG.", ".GGG."]], SHIP_TONES, v0=-2, r=3.4, gap=0)
+
+
+def ship_fin(_color):
+    """The tail fin, one brick thick, stepping up and back: cream with a red leading edge and top."""
+    return ship_bricks([["C", "C", "R"], ["R", "R"]], SHIP_TONES)
+
+
+def ship_wing(_color):
+    """A wing, four bricks out from the hull and two of chord, a plate thick: cream, red, cream and
+    a red tip."""
+    return ship_bricks([["CRCR", "CRCR"]], SHIP_TONES, tall=0.7)
+
+
+def ship_engine(color):
+    """An engine: a fat dark tyre along x, its tread in blocks round a hub, with the glowing mouth
+    sunk in its back (-x)."""
+    out = [shape("cyl", 0, 0, 0, 22, 26, 26, color, 4),
+           shape("cyl", -10.5, 0, 0, 3, 22, 22, FIRE, 1), shape("cyl", -11.5, 0, 0, 2, 14, 14, GLOW, 1)]
+    for k in range(10):
+        a = 2 * math.pi * k / 10
+        n = (0, math.cos(a), math.sin(a))
+        out += posed([box(0, 0, -7, 20, 10, 7, color, 2.6)], frame(n, (1, 0, 0)), 0, 19 * n[1], 19 * n[2])
+    return out
+
+
+def ship_bar(color):
+    """The trim bar along a hull side, three bricks long, with red caps at both ends."""
+    return [box(0, 0, 0, 34, 7, 7, color, 3), box(-19.5, 0, 0, 7, 7, 7, RED, 3),
+            box(19.5, 0, 0, 7, 7, 7, RED, 3)]
+
+
+def ship_brick(color):
+    """One loose brick of the ship."""
+    return [box(0, 0, 0, SHIP_U, SHIP_U, SHIP_U, color, 2.6)]
+
+
 RUNES = dict(blue=RUNE_BLUE, cyan=RUNE_CYAN, red=RED, dark=RUNE_DARK)
 
 # name → (builder, {variant: colour}); a single unnamed variant writes `<name>.vox`.
 PIECES = {
+    "ship_hull": (ship_hull, {"": CREAM}),
+    "ship_canopy": (ship_canopy, {"": GLASS}),
+    "ship_fin": (ship_fin, {"": CREAM}),
+    "ship_wing": (ship_wing, {"": RED}),
+    "ship_engine": (ship_engine, {"": SHIP_DARK}),
+    "ship_bar": (ship_bar, {"": CREAM}),
+    "ship_brick": (ship_brick, dict(cream=CREAM, red=RED)),
+    "earth_mound": (lambda c: [box(0, 0, 0, 36, 30, 16, c, 7), box(2, 2, 14, 22, 18, 7, c, 4)], dict(earth=EARTH, dark=EARTH_DARK)),
     "leaf_block": (leaf(26, 26, 26, 6), LEAVES),
     "leaf_block_small": (leaf(20, 20, 20, 5), LEAVES),
     "leaf_cap": (leaf(32, 32, 24, 7), LEAVES),
@@ -786,7 +923,10 @@ def tile_volume(tiles):
 
 
 def write(path, boxes, bounds=None):
-    cells = vox_lib.shell(vox_lib.voxelise(boxes, SCALE, bake=False))
+    cells = vox_lib.voxelise(boxes, SCALE, bake=False)
+    if bounds:                  # a model sunk into the ground is cut at it, like a crash
+        cells = {p: c for p, c in cells.items() if p[2] >= bounds[0][2]}
+    cells = vox_lib.shell(cells)
     size, count, _ = vox_lib.write_vox(path, cells, palette=PALETTE, bounds=bounds)
     print(f"{os.path.basename(path):34} {size[0]:3} x {size[1]:3} x {size[2]:3}  {count:6} voxels")
 

@@ -1114,10 +1114,17 @@ MODELS = {
 }
 
 
+# assets whose sprite is not rendered from their .vox but by a script of their own (the .vox still
+# gives the shadow volume and parts.json)
+MESH_RENDERERS = {"block_crashed_ship": "mesh_ship.py"}
+
+
 def render(model, sprite):
-    script = os.path.join(os.path.dirname(os.path.abspath(__file__)), "vox_render.py")
+    own = MESH_RENDERERS.get(os.path.basename(os.path.dirname(sprite)))
+    script = os.path.join(os.path.dirname(os.path.abspath(__file__)), own or "vox_render.py")
+    paths = [sprite] if own else [model, sprite]
     blender = shutil.which("blender")
-    command = [blender, "-b", "-P", script, "--", model, sprite] if blender else [sys.executable, script, model, sprite]
+    command = [blender, "-b", "-P", script, "--", *paths] if blender else [sys.executable, script, *paths]
     subprocess.run(command, check=True, stdout=subprocess.DEVNULL)
     print("  rendered", os.path.relpath(sprite))
 

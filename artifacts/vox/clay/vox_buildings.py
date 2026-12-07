@@ -20,7 +20,7 @@
 import sys
 
 from vox_models import M, put, run
-from vox_prefabs import SOOT, disc, moved, piece, spun, turned
+from vox_prefabs import SHIP_U, SOOT, disc, matmul, moved, piece, posed, rot_x, rot_y, spun, turned
 
 
 def cells(n):
@@ -363,6 +363,52 @@ def house_garden_wood():
         out += put("flower_big", x, y, 0, ("red", "white", "yellow", "pink")[k % 4])
     out += put("firewood", 86, -44, 0, turn=True) + put("firewood", 86, -44, 12, turn=True)
     return out + put("barrel", 40, 150, 0) + put("crate", 60, -48, 0)
+
+
+def crashed_ship():
+    """crashed_ship: the player's red-and-cream ship, assembled like its building map from studless
+    clay bricks: the hull, the glass canopy on its front half, the tail fin on the back deck, two
+    fat tyre engines at the back corners, a striped wing each side and a trim bar along each flank.
+    Then it is tipped nose down into a crater, cut where it meets the ground, with a few loose bricks
+    and broken slabs thrown round it."""
+    U = SHIP_U
+
+    def at(u, v, w):                    # a brick cell of the hull, in voxels
+        return 64 + (u - 4) * U, 64 + v * U, w * U
+
+    ship = moved(piece("ship_hull"), *at(0, 0, 0))
+    ship += moved(piece("ship_canopy"), *at(3, 0, 3))
+    ship += moved(piece("ship_fin"), *at(0, 0, 4))
+    for side in (-1, 1):
+        x, y, z = at(0, side * 3.3, 1.6)
+        ship += moved(piece("ship_engine"), x, y, z)
+        wing = piece("ship_wing")
+        x, y, z = at(3, side * 3, 1.3)
+        ship += moved(wing if side > 0 else spun(wing, 2), x + (0 if side > 0 else U), y, z)
+        x, y, z = at(4.5, side * 2.5, 0.4)
+        ship += moved(piece("ship_bar"), x, y + side * 3.5, z)
+    # down: nose dipped and rolled a little, sunk where it struck
+    return posed(moved(ship, -64, -64, 0), matmul(rot_y(0.08), rot_x(0.04)), 64, 64, -3) + crash_site_ground()
+
+
+def crash_site_ground():
+    """What lies round the crashed ship: the crater's broken slabs, thrown earth, ash and the bricks
+    knocked loose. mesh_ship.py renders the ship itself from its own pieces over this."""
+    out = []
+    # the crater: broken slabs, thrown earth and bricks knocked loose
+    for k, (x, y, z) in enumerate(((150, 10, 0), (162, 50, 0), (158, 104, 0), (128, 150, 0), (118, -30, 0),
+                                   (80, 170, 0), (24, 160, 0), (-30, 120, 0), (-30, 4, 0), (50, -40, 0),
+                                   (172, 80, 4), (146, 30, 6))):
+        out += put("flat_stone_small" if k % 2 else "flat_stone", x, y, z, "grey" if k % 3 else "dark")
+    for x, y, v in ((150, 36, "earth"), (164, 78, "dark"), (148, 122, "earth"), (156, -6, "dark"),
+                    (140, 140, "dark"), (12, 154, "earth")):
+        out += put("earth_mound", x, y, 0, v)
+    out += put("ship_brick", 112, 150, 0, "red") + put("ship_brick", 128, 162, 0, "cream")
+    out += put("ship_brick", 176, 116, 0, "cream") + put("ship_brick", 100, -34, 0, "red")
+    out += put("ash", -36, 64, 0) + put("ash", -26, 30, 0) + put("ash", -30, 96, 0)
+    out += put("crate", 166, 170, 0) + put("barrel", 40, 172, 0)
+    out += put("grass_tuft", 172, 150, 0, "green") + put("grass_tuft", 0, 170, 0, "light")
+    return out
 
 
 # ------------------------------------------------------------------------------ buildings
@@ -899,6 +945,7 @@ MODELS = {
     "house_garden": (house_garden, (2, 2, 2), "house/block_house_garden.png"),
     "house_garden_stone": (house_garden_stone, (2, 2, 2), "house/block_house_garden_stone.png"),
     "house_garden_wood": (house_garden_wood, (2, 2, 2), "house/block_house_garden_wood.png"),
+    "crashed_ship": (crashed_ship, (2, 2, 2), "building/block_crashed_ship.png"),
     "healer_hut": (healer_hut, (1, 1, 2), "building/block_healer_hut.png"),
     "smithy": (smithy, (1, 1, 2), "building/block_smithy.png"),
     "market_stall": (market_stall, (1, 1, 1), "building/block_market_stall.png"),
