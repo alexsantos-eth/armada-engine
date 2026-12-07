@@ -4,7 +4,7 @@
 #
 #   python3 terrain_clay.py [only …]      e.g. grass, sand/block_2, path, path/block_5
 #
-#   → lib/assets/grass/block.png, block_2..4.png    (and block.vox / top.vox in each folder)
+#   → lib/assets/grass/block.png, block_2..4.png    (sprite.png, normal.png, data.json in each folder)
 #     lib/assets/ground/block.png, block_2..3.png
 #     lib/assets/ground/block_dark.png, _stones, _damp   (the ground's own looks)
 #     lib/assets/sand/block.png, block_2..3.png
@@ -26,9 +26,9 @@
 # one continuous bed, and a grass tuft that crosses an edge where a bed runs is left out on both
 # sides of it.
 #
-# For the clay finish not to round the surface off where the voxels stop, every block is two clay
+# For the clay finish not to round the surface off where the cell stops, every block is two clay
 # renders, both shaped over a margin of the neighbouring cells (the same wrapped pattern) and cut
-# back to the cell afterwards (vox_render.py --margin):
+# back to the cell afterwards with a boolean crop box (mesh_lib.boolean):
 #
 #   - the top: the margin goes round all four sides, so the surface is one continuous field cut
 #     clean at every edge. Its sides are bare cuts, so only the top of this render is used;
@@ -42,22 +42,20 @@
 import math
 import os
 import random
-import subprocess
 import sys
 import tempfile
 
 from PIL import Image, ImageDraw
 
 import asset_tree
-import vox_lib
-from grass_clay import blender
-from vox_prefabs import (BOG, EARTH, EARTH_DARK, GRASS_DEEP, GRASS_TOP, GRAVEL, PALETTE, REED, ROCK,
+import mesh_lib
+from vox_prefabs import (BOG, EARTH, EARTH_DARK, GRASS_DEEP, GRASS_TOP, GRAVEL, REED, ROCK,
                          ROCK_DARK, SAND_BODY, SAND_TOP, SCALE, SOIL, SOIL_DARK, SOIL_DEEP, SOIL_WET,
-                         ICE, SNOW, SNOW_SHADE, STONE_SAND, THATCH, WATER, WHITE, box, tile_volume, write)
+                         ICE, SNOW, SNOW_SHADE, STONE_SAND, WATER, WHITE, box)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ASSETS = os.path.join(HERE, "..", "..", "..", "lib", "assets")
-RENDER = os.path.join(HERE, "vox_render.py")
+SAMPLES = int(os.environ.get("VOX_SAMPLES", "32"))
 SIZE = (512, 427)                 # a terrain sprite: the 1x1x1 template at half size
 
 CELL = 128
@@ -65,6 +63,7 @@ HALF = 64                         # half a cell
 MARGIN = 16                       # voxels of the neighbours carried around the cell
 TOP = 85                          # one block: nothing goes over it
 DRIP = 16                         # how far a drip reaches into the block: deep enough to round it
+RELIEF = 0.8                      # how far a drip or a stone on a side face stands out of it
 
 # The grass (and the path's lawn): soil, then turf from SOIL_TOP to TURF; tufts reach TOP.
 SOIL_TOP, TURF = 64, 79
@@ -91,12 +90,13 @@ def lump(x, y, top, size, color, depth=14, stretch=(1, 1)):
 
 
 def on_face(face, along, depth, z0, width, height, color, r):
-    """A box pressed flush into a side face: its outer face lies on the cell's plane. The +x face
-    runs along y, the +y face along x."""
-    inside = HALF - depth / 2
+    """A box pressed into a side face, standing RELIEF proud of the cell's plane so the melted
+    clay keeps it as a soft bump of its colour. The +x face runs along y, the +y face along x."""
+    depth += RELIEF
+    inside = HALF - depth / 2 + RELIEF
     x, y = (inside, along) if face == "+x" else (along, inside)
     sx, sy = (depth, width) if face == "+x" else (width, depth)
-    return box(x, y, z0, sx, sy, height, color, r)
+    return dict(box(x, y, z0, sx, sy, height, color, r), face=True)
 
 
 def drip(face, along, width, length, root, color):
@@ -345,51 +345,54 @@ def wet_blob(rnd, cx, cy, radius):
     return out
 
 
+class Sink:
+    """A patch of the top sunk into the block: inside the outline of `inside(x, y)` (voxels) the
+    mass goes from `top` up, its walls in `wall`, and `layers` [(z0, z1, colour)] fill it back
+    (a floor of another colour, standing water)."""
+
+    def __init__(self, inside, top, layers, wall=SOIL):
+        self.inside, self.top, self.layers, self.wall = inside, top, layers, wall
+
+    def loops(self):
+        return mesh_lib.outlines(self.inside, -HALF - MARGIN - 2, HALF + MARGIN + 2)
+
+    def cutter(self, loops):
+        mesh = mesh_lib.Mesh()
+        for loop in loops:
+            mesh_lib.prism(loop, self.top, TOP + 40, self.wall, mesh)
+        return mesh
+
+    def fill(self, loops):
+        mesh = mesh_lib.Mesh()
+        for z0, z1, colour in self.layers:
+            for loop in loops:
+                mesh_lib.prism(loop, z0, z1, colour, mesh)
+        return mesh
+
+
+def cells_of(cells):
+    """`inside(x, y)` of a set of (i, j) cells."""
+    return lambda x, y: (math.floor(x), math.floor(y)) in cells
+
+
 def carve(cut, depth, bottom, fill=None):
-    """A finish that sinks `cut` (a set of (i, j)) `depth` voxels into the ground: the voxels over
-    it go, the one under turns `bottom`, and with `fill` the sunk floor is water up to two voxels
-    under the ground's top."""
-    def finish(cells):
-        out = {}
-        for (i, j, k), color in cells.items():
-            if (i, j) in cut:
-                if k >= GROUND - depth:
-                    if fill and k == GROUND - depth:
-                        color = fill
-                    elif fill and GROUND - depth < k < GROUND - 2:
-                        color = fill
-                    else:
-                        continue
-                elif k == GROUND - depth - 1:
-                    color = bottom
-            out[(i, j, k)] = color
-        return out
-    return finish
+    """A finish that sinks `cut` (a set of (i, j)) `depth` voxels into the ground: its floor
+    turns `bottom`, and with `fill` the sunk floor is water up to two voxels under the ground's
+    top."""
+    floor = GROUND - depth
+    layers = [(floor - 2, floor, bottom)] + ([(floor, GROUND - 2, fill)] if fill else [])
+    return [Sink(cells_of(cut), floor, layers)]
 
 
 def stain(patch, color, sink=1):
     """A finish that darkens `patch` (a set of (i, j)) on the bare top: the top `sink` voxels go,
-    so the patch lies a little lower, and the one under turns `color`. Clods and stones standing
-    on it keep their own colour."""
-    def finish(cells):
-        out = {}
-        for (i, j, k), c in cells.items():
-            if (i, j) in patch and c == SOIL:
-                if GROUND - sink <= k < GROUND:
-                    continue
-                if k == GROUND - sink - 1:
-                    c = color
-            out[(i, j, k)] = c
-        return out
-    return finish
+    so the patch lies a little lower, and its floor turns `color`. Clods and stones standing on
+    it keep their own colour."""
+    return [Sink(cells_of(patch), GROUND - sink, [(GROUND - sink - 2, GROUND - sink, color)])]
 
 
 def both(*finishes):
-    def finish(cells):
-        for f in finishes:
-            cells = f(cells)
-        return cells
-    return finish
+    return [sink for finish in finishes for sink in finish]
 
 
 def patches(rnd, count, radius, keep=12):
@@ -538,7 +541,8 @@ class Path:
                 picked.append(spot)
         for n, (x, y) in enumerate(picked):
             if n % 3 == 0:
-                out.append(box(x, y, BED - 3, rnd.choice((14, 18)), rnd.choice((12, 16)), 3, EARTH_DARK, 5))
+                patch = box(x, y, BED - 3, rnd.choice((14, 18)), rnd.choice((12, 16)), 3, EARTH_DARK, 5)
+                out.append(dict(patch, patch=True))
             elif n % 3 == 1:
                 size = rnd.choice((8, 10, 12))
                 out.append(box(x, y, BED - 2, size * 1.15, size, size * 0.6, rnd.choice((ROCK, ROCK_DARK)), size * 0.4))
@@ -546,19 +550,11 @@ class Path:
                 out.append(box(x, y, BED - 1, 16, 12, 3, STONE_SAND, 4))
         return out
 
-    def carve(self, cells, extra):
-        """Sinks the bed into the voxels: the lawn over it goes, the layer under it turns to
-        earth, then the stones and patches go on top."""
-        out = {}
-        for (i, j, k), color in cells.items():
-            if self.bed(i + .5, j + .5):
-                if k >= BED:
-                    continue
-                if k >= BED - 4:
-                    color = EARTH
-            out[(i, j, k)] = color
-        out.update(extra)
-        return out
+    def sink(self):
+        """The bed sunk into the lawn: what lies over BED goes, and a floor of earth four voxels
+        deep fills it back up to BED."""
+        wall = self.mass()[-1]["color"]
+        return [Sink(self.bed, BED, [(BED - 5, BED, EARTH)], wall)]
 
 
 # A wide path cell always has a neighbour on two sides at right angles (it sits in a 2x2 square).
@@ -633,24 +629,63 @@ def wrapped(boxes):
             for b in boxes for dx in (-1, 0, 1) for dy in (-1, 0, 1)]
 
 
-def voxels(path, boxes, around, floor, finish=None):
-    """The model over the cell and its margin (behind it, or all round): voxelised, cropped to
-    that volume and written; `finish` gets the voxels first (the path carves its bed there).
+def render(sprite, kind, features, sinks, around):
+    """One clay render of the block over its margin (behind it, or all round), cut back to the
+    cell: the mass (its slabs and what is pressed into its faces) sunk where `sinks` say, filled
+    back, melted into one clay skin and cut at the cell's edges; the features standing on it are
+    kit shapes cut at the same edges. Without `around` the front stays whole, a little proud of
+    the cell, so the faces the camera sees are real faces with their drips."""
+    import bpy
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    mass = kind.mass(MARGIN, around) + [b for b in features if b.get("face")]
+    # what is pressed into a face stops at the cell's corner, standing only its relief proud
+    proud = [(0, HALF + RELIEF, 1), (1, HALF + RELIEF, 1)]
+    shapes = mesh_lib.solid(mass, sharp=True, own=lambda b: proud if b.get("face") else [])
+    block = mesh_lib.blender_object(shapes, name="block", wobble=False)
+    for sink in sinks or ():
+        loops = sink.loops()
+        if loops:
+            mesh_lib.boolean(block, sink.cutter(loops))
+            mesh_lib.join(block, sink.fill(loops))
+    mesh_lib.melt(block)
 
-    The lumps on the surface are mostly buried, so that they come out round; under the surface
-    they keep the colour of the mass, or where one crosses an edge its buried half would show
-    on the side face as a patch of its colour."""
-    side = CELL + MARGIN * (2 if around else 1)
-    lo, size = (-HALF - MARGIN, -HALF - MARGIN, 0), (side, side, TOP)
-    cells = vox_lib.voxelise([b for b in boxes if not b.get("surface")], SCALE, bake=False)
-    for p, c in vox_lib.voxelise([b for b in boxes if b.get("surface")], SCALE, bake=False).items():
-        if p[2] >= floor or p not in cells:
-            cells[p] = c
-    if finish:
-        cells = finish(cells)
-    cells = vox_lib.shell({p: c for p, c in cells.items() if all(lo[a] <= p[a] < lo[a] + size[a] for a in range(3))})
-    vox_lib.write_vox(path, cells, palette=PALETTE, bounds=(lo, size))
-    print(f"{os.path.basename(path):34} {size[0]:3} x {size[1]:3} x {size[2]:3}  {len(cells):6} voxels")
+    def sunk(point):                     # the fill of a sink, which no box of the mass holds
+        colour = None
+        for sink in sinks or ():
+            for z0, z1, c in sink.layers:
+                if z0 <= point[2] <= z1 and sink.inside(point[0], point[1]):
+                    colour = c
+        return colour
+
+    mesh_lib.paint(block, mass, sunk)
+    patches = [b for b in features if b.get("patch")]      # flat stains painted on the bed
+    mesh_lib.paint(block, patches)
+    # Cut back to the cell. All round, only the top is kept (the sides are bare cuts, and the
+    # sprite only takes this render's top face), so the cut keeps just a thin skin under it.
+    front = HALF if around else HALF + RELIEF + 1
+    floor = kind.surface - 6 if around else -10
+    mesh_lib.boolean(block, mesh_lib.box_mesh((-HALF, -HALF, floor), (front, front, TOP + 40)), "INTERSECT")
+    # the faces the cut opened take the colour of the mass behind them
+    planes = ((0, -HALF), (0, front), (1, -HALF), (1, front))
+    mesh_lib.paint(block, mass, sunk, only=lambda p: max(abs(p.normal[0]), abs(p.normal[1])) > 0.95 and any(
+        abs((p.center[axis] if axis == 0 else -p.center[axis]) - at) < 0.05 for axis, at in planes))
+    mesh_lib.add_wobble(block)
+    objects = [block]
+    planes = [(0, HALF, 1), (1, HALF, 1), (0, -HALF, -1), (1, -HALF, -1)]
+    # a lump on the surface is mostly buried: only what stands over the mass is kept
+    rest = mesh_lib.solid([b for b in features if not b.get("face") and not b.get("patch")], planes,
+                          own=lambda b: [(2, kind.surface - 1, -1)] if b.get("surface") else [])
+    if rest.faces:
+        objects.append(mesh_lib.blender_object(rest, name="features", glow=mesh_lib.glows()))
+    mesh_lib.shoot(objects, (1, 1, 1), sprite, SAMPLES)
+
+
+def render_bare(sprite, boxes):
+    """The hard render of the bare cell, sharp boxes in flat paint, that fills the silhouette."""
+    import bpy
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    obj = mesh_lib.blender_object(mesh_lib.solid(boxes, sharp=True), hard=True)
+    mesh_lib.shoot([obj], (1, 1, 1), sprite, SAMPLES)
 
 
 def top_mask(floor):
@@ -662,13 +697,6 @@ def top_mask(floor):
     mask = Image.new("L", SIZE, 0)
     ImageDraw.Draw(mask).polygon([(0, 0), (w, 0), (w, 128 + drop), (w / 2, 256 + drop), (0, 128 + drop)], fill=255)
     return mask
-
-
-def render(vox, sprite, style, margin=0, around=False):
-    binary = blender()
-    tail = [vox, sprite, "--style", style, "--margin", str(margin)] + (["--around"] if around else [])
-    command = [binary, "-b", "-P", RENDER, "--"] + tail if binary else [sys.executable, RENDER] + tail
-    subprocess.run(command, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
 def jobs():
@@ -686,49 +714,36 @@ def jobs():
     for mask in range(16):
         path = SnowPath(mask)
         features = path.clear_of_bed(snow_edges + Snow.inside(SNOW_SEEDS[0] + mask))
-        stones = vox_lib.voxelise(path.stones(200 + mask), SCALE, bake=False)
-        yield path, f"block_{mask}.png", f"terrain_snow_path_{mask}", features, \
-            (lambda cells, path=path, stones=stones: path.carve(cells, stones))
+        yield path, f"block_{mask}.png", f"terrain_snow_path_{mask}", features + path.stones(200 + mask), path.sink()
     for mask in WIDE_MASKS:
         path = SnowWidePath(mask)
         features = path.clear_of_bed(snow_edges + Snow.inside(SNOW_SEEDS[0] + mask))
-        stones = vox_lib.voxelise(path.stones(400 + mask), SCALE, bake=False)
-        yield path, f"block_{mask}.png", f"terrain_snow_path_wide_{mask}", features, \
-            (lambda cells, path=path, stones=stones: path.carve(cells, stones))
+        yield path, f"block_{mask}.png", f"terrain_snow_path_wide_{mask}", features + path.stones(400 + mask), path.sink()
     grass_edges = wrapped(Grass.edges())
     for mask in WIDE_MASKS:
         path = WidePath(mask)
         features = path.clear_of_bed(grass_edges + Grass.inside(GRASS_SEEDS[0] + mask))
-        stones = vox_lib.voxelise(path.stones(300 + mask), SCALE, bake=False)
-        yield path, f"block_{mask}.png", f"terrain_widepath_{mask}", features, \
-            (lambda cells, path=path, stones=stones: path.carve(cells, stones))
+        yield path, f"block_{mask}.png", f"terrain_widepath_{mask}", features + path.stones(300 + mask), path.sink()
     for mask in range(16):
         path = Path(mask)
         features = path.clear_of_bed(grass_edges + Grass.inside(GRASS_SEEDS[0] + mask))
-        stones = vox_lib.voxelise(path.stones(100 + mask), SCALE, bake=False)
-        yield path, f"block_{mask}.png", f"terrain_path_{mask}", features, \
-            (lambda cells, path=path, stones=stones: path.carve(cells, stones))
+        yield path, f"block_{mask}.png", f"terrain_path_{mask}", features + path.stones(100 + mask), path.sink()
 
 
 def main():
     only = sys.argv[1:]
     with tempfile.TemporaryDirectory() as tmp:
-        bare_png = None
         for kind, name, stem, features, finish in jobs():
             label = f"{kind.folder}/{os.path.splitext(name)[0]}"
             if only and not any(label == o or kind.folder == o for o in only):
                 continue
             layers, maps = [], []
+            os.makedirs(asset_tree.folder(label), exist_ok=True)
             for around in (False, True):
-                os.makedirs(asset_tree.folder(label), exist_ok=True)
-                model = asset_tree.top(label) if around else asset_tree.model(label)
-                voxels(model, kind.mass(MARGIN, around) + features, around, kind.surface, finish)
-                render(model, os.path.join(tmp, "clay.png"), "clay", MARGIN, around)
+                render(os.path.join(tmp, "clay.png"), kind, features, finish, around)
                 for sprite, stack in (("clay.png", layers), ("clay.normal.png", maps)):
                     stack.append(Image.open(os.path.join(tmp, sprite)).convert("RGBA").resize(SIZE, Image.LANCZOS))
-            bare_vox, bare_png = os.path.join(tmp, "bare.vox"), os.path.join(tmp, "bare.png")
-            write(bare_vox, kind.bare() if hasattr(kind, "bare") else kind.mass(), bounds=tile_volume((1, 1, 1)))
-            render(bare_vox, bare_png, "voxel")
+            render_bare(os.path.join(tmp, "bare.png"), kind.bare() if hasattr(kind, "bare") else kind.mass())
             mask = top_mask(kind.floor)
             # The sprite and its normal map are laid up the same way: the bare cube under the
             # side render, and over both the top render inside the top face.

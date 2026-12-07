@@ -4,7 +4,7 @@
 #
 #   python3 mesh_render.py shapes.json sprite.png [--samples N] [--below]
 #
-# --below renders what the water shows of the model, as vox_render.py --below does: the shapes
+# --below renders what the water shows of the model, as the old voxel renderer did: the shapes
 # turned over on their footing (z → height − z) and seen by the same camera.
 #
 # shapes.json: {"tiles": [nx, ny, nz], "boxes": [{"c", "h", "r", "color", "kind"?, "rot"?, "shear"?}]}

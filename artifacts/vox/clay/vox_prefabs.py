@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# vox_prefabs.py — the voxel prefab kits: small MagicaVoxel pieces (a leaf block, a trunk
+# vox_prefabs.py — the prefab kits: small clay pieces (a leaf block, a trunk
 # segment, a fruit…) to assemble the game's entities by hand, instead of one model per asset.
 #
 #   python3 vox_prefabs.py [out_dir]      → one .glb per piece and colour (default: lib/assets/prefabs)
@@ -20,7 +20,7 @@ import math
 import os
 import sys
 
-import vox_lib
+
 
 SCALE = 4
 MODULE = 28
@@ -77,6 +77,9 @@ SNOW, SNOW_SHADE, ICE = "#f4f8fc", "#d3e2ee", "#bfe6f2"
 HULL, HULL_DARK, HULL_BLUE = "#d3dae1", "#8a96a6", "#3f6fb0"
 # the red-and-cream ship of the spawn (kit "nave"): warm cream plating and the dark of its engine rings
 CREAM, SHIP_DARK = "#efe0d6", "#4b3f4a"
+# the glowing mouth of its engines: the only colours that give off light in a render (GLOWING)
+SHIP_FIRE, SHIP_GLOW = "#f7812b", "#ffd76c"
+GLOWING = {SHIP_FIRE: 1.5, SHIP_GLOW: 3.0}
 # New colours go at the end: the indices of the files already written must not move.
 PALETTE = [LEAF, LEAF_DARK, LEAF_AUTUMN, ROSETTE, WOOD, BIRCH, BIRCH_MARK, BARK, CUT, MOSS,
            RED, WHITE, YELLOW, PINK, CAP, STEM, DOT, OCHRE, RUST, ROCK, ROCK_DARK,
@@ -92,7 +95,7 @@ PALETTE = [LEAF, LEAF_DARK, LEAF_AUTUMN, ROSETTE, WOOD, BIRCH, BIRCH_MARK, BARK,
            SOIL_DEEP, SOIL_WET, CRACK, DEADWOOD, FUR,
            LEAF_DRY, CHAR, COPPER, FLINT, COPPER_BRIGHT, HANDLE, NET, BONE_EDGE,
            WATER, WATER_DEEP, GLASS, SNOW, SNOW_SHADE, ICE,
-           HULL, HULL_DARK, HULL_BLUE, CREAM, SHIP_DARK]
+           HULL, HULL_DARK, HULL_BLUE, CREAM, SHIP_DARK, SHIP_FIRE, SHIP_GLOW]
 
 
 def box(x, y, z0, sx, sy, sz, color, r):
@@ -706,57 +709,93 @@ def posed(boxes, turn, x, y, z):
 SHIP_U = 14          # one brick of the ship, in voxels
 
 
-def ship_bricks(layers, tones, v0=0, tall=1.0, r=2.2, gap=1):
+def _cut_from(b, body):
+    """The brick `b` cut from the rounded solid `body` (centre, half sizes, exponents ex (tail,
+    nose), ey, ez; voxels, the piece's frame): the solid kept in the brick's own frame."""
+    centre, half, ex, ey, ez = body
+    return dict(b, body=dict(c=[centre[a] * SCALE - b["c"][a] for a in range(3)], h=[h * SCALE for h in half],
+                             ex=list(ex), ey=ey, ez=ez))
+
+
+def _inside(body, p):
+    centre, half, ex, ey, ez = body
+    d = [p[a] - centre[a] for a in range(3)]
+    e = ex[1] if d[0] > 0 else ex[0]
+    return abs(d[0] / half[0]) ** e + abs(d[1] / half[1]) ** ey + abs(d[2] / half[2]) ** ez
+
+
+def ship_bricks(layers, tones, v0=0, tall=1.0, r=2.2, gap=1, body=None):
     """Studless clay bricks from a layer map: layers[w][u] is a row of characters across v (from
     v0), each a brick of SHIP_U in the colour `tones` gives it, "." none. A layer `tall` bricks high
-    makes a plate. The piece's pivot is the bottom middle of brick (0, 0, 0)."""
+    makes a plate. The piece's pivot is the bottom middle of brick (0, 0, 0). With `body` (see
+    _cut_from) every brick is cut from that rounded solid, so the piece's outside is one curve."""
     U, out = SHIP_U, []
     for w, rows in enumerate(layers):
         for u, row in enumerate(rows):
             for i, ch in enumerate(row):
                 if ch != ".":
-                    out.append(box(u * U, (v0 + i) * U, w * U * tall, U - gap, U - gap, U * tall - gap, tones[ch], r))
+                    brick = box(u * U, (v0 + i) * U, w * U * tall, U - gap, U - gap, U * tall - gap, tones[ch], r)
+                    out.append(_cut_from(brick, body) if body else brick)
     return out
 
 
 SHIP_TONES = dict(C=CREAM, R=RED, G=GLASS, D=SHIP_DARK)
+SHIP_LONG, SHIP_WIDE, SHIP_TALL = 8, 4, 3          # the hull, in bricks
 
 
 def ship_hull(_color):
-    """The body of the ship from its building map: 9 bricks long (u, tail to nose) and 5 across,
-    three tall with a narrow deck on the back. Red tail, a red band behind the canopy, red front
-    corners and a red nose two bricks tall."""
-    return ship_bricks([
-        [".RRR.", "CCCCC", "CCCCC", "CCCCC", "CCCCC", "CCCCC", "RCCCR", ".CCC.", ".RRR."],
-        [".RRR.", "CCCCC", "CCCCC", "RCCCR", "CCCCC", "CCCCC", "RCCCR", ".CCC.", ".RRR."],
-        [".RRR.", "CCCCC", "CCCCC", "RRRRR", "CCCCC", "CCCCC", "CCCCC"],
-        [".RRR.", ".CRC.", "RRRRR"],
-    ], SHIP_TONES, v0=-2)
+    """The body of the ship (the reference's building map): 8 bricks long (u, tail to nose), 4
+    across and 3 tall. The bricks are
+    cut from a solid that is boxy at the tail and rounds off into the nose. A red stripe runs down
+    the top from the tail to the canopy, a red band crosses the back by the wings,
+    the nose is red, and a dark hatch sits in a red brick low on each side by the nose."""
+    U = SHIP_U
+    body = ((3.5 * U, 0, 1.5 * U), (4.1 * U, 2.08 * U, 1.62 * U), (9, 2.8), 5, 5)
+    out = ship_bricks([
+        ["CRRC", "CCCC", "CCCC", "CCCC", "CCCC", "RCCR", "CCCC", ".RR."],
+        ["CCCC", "CCCC", "CCCC", "CCCC", "CCCC", "CCCC", "CCCC", ".RR."],
+        ["CRRC", "CRRC", "RRRR", "RRRR", "CCCC", "CCCC", "CRRC", ".RR."],
+    ], SHIP_TONES, v0=-1.5, body=body)
+    for side in (-1, 1):                       # the hatches: a dark square pressed into a brick
+        out.append(box(5 * U, side * (2 * U - 0.4), 0.25 * U, 7, 2.4, 7, SHIP_DARK, 1.4))
+    return out
 
 
 def ship_canopy(_color):
-    """The glass canopy: a layer five bricks across, rounded off at the front, and a layer three
-    across on it."""
-    return ship_bricks([["GGGGG", "GGGGG", "GGGGG", ".GGG."],
-                        [".GGG.", ".GGG.", ".GGG."]], SHIP_TONES, v0=-2, r=3.4, gap=0)
+    """The glass bubble over the front of the hull: bricks cut from a rounded dome, so its panes
+    curve. Its pivot is the middle of its foot."""
+    U, out = SHIP_U, []
+    dome = ((0, 0, 0), (2.0 * U, 1.5 * U, 1.55 * U), (2.6, 2.4), 2.6, 2.2)
+    for u in range(4):
+        for v in range(4):
+            for w in range(2):
+                c = ((u - 1.5) * U, (v - 1.5) * U, (w + 0.5) * U)
+                if _inside(dome, c) < 1.15:
+                    out.append(_cut_from(box(c[0], c[1], w * U, U + 0.4, U + 0.4, U + 0.4, GLASS, 2.0), dome))
+    return out
 
 
 def ship_fin(_color):
-    """The tail fin, one brick thick, stepping up and back: cream with a red leading edge and top."""
-    return ship_bricks([["C", "C", "R"], ["R", "R"]], SHIP_TONES)
+    """The tail fin, a little thinner than a brick: two courses, the upper one shorter and set
+    back, so its leading edge slants back. Cream at the back, red along the front."""
+    U, out = SHIP_U, []
+    for u, w, ch in ((0, 0, "C"), (1, 0, "C"), (2, 0, "R"), (0.4, 1, "C"), (1.4, 1, "R")):
+        out.append(box(u * U, 0, w * U, U - 0.6, U * 0.8, U - 0.6, SHIP_TONES[ch], 2.2))
+    return out
 
 
 def ship_wing(_color):
-    """A wing, four bricks out from the hull and two of chord, a plate thick: cream, red, cream and
-    a red tip."""
-    return ship_bricks([["CRCR", "CRCR"]], SHIP_TONES, tall=0.7)
+    """A wing, three bricks out from the hull (+y) and two of chord, a plate thick: red, cream
+    and a red tip rounded off."""
+    out = ship_bricks([["RCR", "RCR"]], SHIP_TONES, tall=0.75, gap=0.6)
+    return [dict(b, r=b["r"] * 1.8) if b["c"][1] > SHIP_U * 1.5 * SCALE else b for b in out]
 
 
 def ship_engine(color):
     """An engine: a fat dark tyre along x, its tread in blocks round a hub, with the glowing mouth
     sunk in its back (-x)."""
     out = [shape("cyl", 0, 0, 0, 22, 26, 26, color, 4),
-           shape("cyl", -10.5, 0, 0, 3, 22, 22, FIRE, 1), shape("cyl", -11.5, 0, 0, 2, 14, 14, GLOW, 1)]
+           shape("cyl", -10.5, 0, 0, 3, 22, 22, SHIP_FIRE, 1), shape("cyl", -11.5, 0, 0, 2, 14, 14, SHIP_GLOW, 1)]
     for k in range(10):
         a = 2 * math.pi * k / 10
         n = (0, math.cos(a), math.sin(a))
@@ -764,15 +803,26 @@ def ship_engine(color):
     return out
 
 
-def ship_bar(color):
-    """The trim bar along a hull side, three bricks long, with red caps at both ends."""
-    return [box(0, 0, 0, 34, 7, 7, color, 3), box(-19.5, 0, 0, 7, 7, 7, RED, 3),
-            box(19.5, 0, 0, 7, 7, 7, RED, 3)]
-
-
 def ship_brick(color):
     """One loose brick of the ship."""
     return [box(0, 0, 0, SHIP_U, SHIP_U, SHIP_U, color, 2.6)]
+
+
+def ship():
+    """The whole ship, level, from its pieces: the hull with the canopy on its front half, the fin
+    on its back, a striped wing each side and the two tyre engines at the tail. The middle of the
+    hull's foot is the origin, the nose points +x. The crashed ship of the spawn tips it into a
+    crater (vox_buildings.crashed_ship); the space minigame flies it (artifacts/vox/space)."""
+    U, back = SHIP_U, -SHIP_LONG / 2 * SHIP_U
+    out = moved(piece("ship_hull"), back + U / 2, 0, 0)
+    out += moved(piece("ship_canopy"), back + 5 * U + U / 2, 0, SHIP_TALL * U)
+    out += moved(piece("ship_fin"), back + U / 2, 0, SHIP_TALL * U)
+    wing = piece("ship_wing")
+    out += moved(wing, back + 2 * U, 2 * U + U / 2, 1.05 * U)
+    out += posed(wing, rot_z(math.pi), back + 3 * U, -2 * U - U / 2, 1.05 * U)
+    for side in (-1, 1):
+        out += moved(piece("ship_engine"), back - 0.3 * U, side * 1.15 * U, 2.2 * U)
+    return out
 
 
 RUNES = dict(blue=RUNE_BLUE, cyan=RUNE_CYAN, red=RED, dark=RUNE_DARK)
@@ -783,14 +833,13 @@ def sprout(color):
             blob(1, 6, 3.5, 5, 5, 8, color, rot_x(-0.4))]
 
 
-# name → (builder, {variant: colour}); a single unnamed variant writes `<name>.vox`.
+# name → (builder, {variant: colour}); a single unnamed variant exports `<name>.glb`.
 PIECES = {
     "ship_hull": (ship_hull, {"": CREAM}),
     "ship_canopy": (ship_canopy, {"": GLASS}),
     "ship_fin": (ship_fin, {"": CREAM}),
     "ship_wing": (ship_wing, {"": RED}),
     "ship_engine": (ship_engine, {"": SHIP_DARK}),
-    "ship_bar": (ship_bar, {"": CREAM}),
     "ship_brick": (ship_brick, dict(cream=CREAM, red=RED)),
     "earth_mound": (lambda c: [box(0, 0, 0, 36, 30, 16, c, 7), box(2, 2, 14, 22, 18, 7, c, 4)], dict(earth=EARTH, dark=EARTH_DARK)),
     "leaf_block": (leaf(26, 26, 26, 6), LEAVES),
@@ -1013,7 +1062,7 @@ def parts_of(boxes):
     stands (`at`: the middle of its footprint, on its lowest point) and its boxes around that
     point (centre `c`, half sizes `h` and corner radius `r`, in voxels, and `color`). Loose boxes the model drew
     without a piece each stand as a piece named `box`. Lengths are in voxels from the anchor
-    tile's foot, the unit `.vox` files use."""
+    tile's foot, the unit the models are measured in."""
     order, loose = [], 0
     groups = {}
     for b in boxes:
@@ -1055,15 +1104,6 @@ def tile_volume(tiles):
     """((x0, y0, z0), size) in voxels of a footprint; the anchor tile is centred on (0, 0)."""
     nx, ny, nz = tiles
     return (-64, -64, 0), (128 * nx, 128 * ny, 85 * nz)
-
-
-def write(path, boxes, bounds=None):
-    cells = vox_lib.voxelise(boxes, SCALE, bake=False)
-    if bounds:                  # a model sunk into the ground is cut at it, like a crash
-        cells = {p: c for p, c in cells.items() if p[2] >= bounds[0][2]}
-    cells = vox_lib.shell(cells)
-    size, count, _ = vox_lib.write_vox(path, cells, palette=PALETTE, bounds=bounds)
-    print(f"{os.path.basename(path):34} {size[0]:3} x {size[1]:3} x {size[2]:3}  {count:6} voxels")
 
 
 def main():
