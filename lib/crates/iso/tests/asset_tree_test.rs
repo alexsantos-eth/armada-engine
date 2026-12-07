@@ -106,11 +106,15 @@ fn every_still_sprite_of_the_entity_catalog_is_a_folder() {
 }
 
 #[test]
-fn an_entity_that_blows_apart_keeps_its_model_and_its_parts_in_its_folder() {
+fn an_entity_that_blows_apart_keeps_its_parts_in_its_folder() {
     let parts = json(&assets().join("../content/json/entity-parts.json"));
     for key in parts["entities"].as_object().expect("entities").keys() {
         let folder = assets().join(key);
-        assert!(folder.join("block.vox").exists(), "{key}: block.vox");
+        // Built from the kit's shapes as clay meshes: no voxel model in between.
+        assert!(
+            !folder.join("block.vox").exists(),
+            "{key}: a stale block.vox"
+        );
         assert_eq!(
             json(&folder.join("parts.json"))["asset"],
             key.as_str(),
@@ -137,10 +141,12 @@ fn no_model_is_left_outside_the_asset_tree() {
     let mut found = Vec::new();
     vox_files(&artifacts, &mut found);
     assert!(found.is_empty(), "models outside lib/assets: {found:?}");
-    assert!(
-        assets().join("prefabs").is_dir(),
-        "the kit pieces live in lib/assets/prefabs"
-    );
+    let pieces = fs::read_dir(assets().join("prefabs"))
+        .expect("the kit pieces live in lib/assets/prefabs")
+        .flatten()
+        .filter(|entry| entry.path().extension().is_some_and(|ext| ext == "glb"))
+        .count();
+    assert!(pieces > 0, "the kit pieces are clay meshes (.glb)");
 }
 
 #[test]

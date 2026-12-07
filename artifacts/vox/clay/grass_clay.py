@@ -9,8 +9,8 @@
 #     block_mushrooms.png, block_pebbles.png,
 #     block_wildflowers_red.png, block_wildflowers_white.png
 #
-# The decorations are assembled as a voxel model standing on the ground plane of a 1x1x1 volume
-# (their z = 0 is the block's foot), rendered with the same camera and template as every other
+# The decorations are assembled from kit pieces standing on the ground plane of a 1x1x1 volume
+# (their z = 0 is the block's foot), rendered as clay meshes (mesh_render.py) with the same camera and template as every other
 # clay sprite, and composited onto the block. On the 1x1x1 template the block's top face sits
 # exactly where the ground plane of a decoration does — one block of height cancels the shift —
 # so the render drops onto the block at one vertical offset and to the pixel.
@@ -22,15 +22,14 @@
 # Rendering needs Blender (the `blender` on the PATH, /Applications/Blender.app on macOS, or the
 # `bpy` pip module); each sprite takes about half a minute. Needs Pillow for the composite.
 import os
-import shutil
-import subprocess
 import sys
 import tempfile
 
 from PIL import Image
 
 import asset_tree
-from vox_prefabs import moved, piece, tile_volume, write
+from vox_models import render
+from vox_prefabs import moved, piece
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 GROUND = len(sys.argv) > 1 and sys.argv[1] == "--ground"
@@ -41,7 +40,6 @@ else:
     BASE = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ASSETS, "block", "sprite.png")
     OUT_DIR = sys.argv[2] if len(sys.argv) > 2 else ASSETS
     ONLY = sys.argv[3:]  # rebuild only these variants, e.g. block_pebbles
-RENDER = os.path.join(HERE, "vox_render.py")
 # The block's top face is one block (341 template px) above the decoration's foot plane, less
 # the few voxels the clay lawn sits under the top of the block (terrain_clay.py), so the
 # decorations stand on the lawn and not on the tips of its tufts.
@@ -106,21 +104,6 @@ GROUND_VARIANTS = {
 }
 
 
-def blender():
-    path = shutil.which("blender")
-    if path:
-        return path
-    fallback = "/Applications/Blender.app/Contents/MacOS/Blender"
-    return fallback if os.path.exists(fallback) else None
-
-
-def render(model, sprite):
-    script = RENDER
-    binary = blender()
-    command = [binary, "-b", "-P", script, "--", model, sprite] if binary else [sys.executable, script, model, sprite]
-    subprocess.run(command, check=True, stdout=subprocess.DEVNULL)
-
-
 def main():
     base = Image.open(BASE).convert("RGBA")
     maps = (os.path.join(os.path.dirname(BASE), "normal.png") if os.path.basename(BASE) == "sprite.png"
@@ -134,13 +117,11 @@ def main():
             if ONLY and name not in ONLY and name not in (n + ".png" for n in ONLY):
                 continue
             stem = os.path.splitext(name)[0]
-            # Each variant is an asset folder of its own (`grass/block_pebbles/`) with its model in it.
+            # Each variant is an asset folder of its own (`grass/block_pebbles/`).
             folder = os.path.join(OUT_DIR, stem)
             os.makedirs(folder, exist_ok=True)
-            model = os.path.join(folder, "block.vox")
             render_png = os.path.join(tmp, name)
-            write(model, boxes, bounds=tile_volume((1, 1, 1)))
-            render(model, render_png)
+            render(render_png, boxes, (1, 1, 1))
             decor = Image.open(render_png).convert("RGBA").resize(base.size, Image.LANCZOS)
             out = base.copy()
             out.alpha_composite(decor, (0, -shift))

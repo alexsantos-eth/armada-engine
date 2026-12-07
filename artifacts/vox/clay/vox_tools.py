@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# vox_tools.py — the player's tools (items.json "tools"), assembled from rounded voxel boxes.
+# vox_tools.py — the player's tools (items.json "tools"), assembled from round sticks, curved bars and blobs.
 #
 #   python3 vox_tools.py            → lib/assets/item/<id>/hand.vox for every tool
 #
@@ -14,91 +14,93 @@ import os
 import sys
 
 import asset_tree
+from vox_lib import _extent
 from vox_prefabs import (BONE, BONE_EDGE, COPPER, COPPER_BRIGHT, FLINT, HANDLE, LEAF_DARK, MOSS, NET, ROCK,
-                         ROPE, STEEL, TIMBER, WOOD, box, tile_volume, write)
+                         ROPE, STEEL, TIMBER, arc, ball, blob, rod, posed, rot_x, rot_y, stick, tile_volume, write)
 
 GRIP = 11 * 1.4          # voxels from the butt of the handle to the middle of the fist
 
 
 def shaft(length, thick=4, color=HANDLE):
-    """The handle: rounded, a little thicker at the butt."""
-    return [box(0, 0, 0, thick + 1, thick + 1, 3, color, 1.6), box(0, 0, 3, thick, thick, length - 3, color, 1.6)]
+    """The handle: a round stick, a little thicker at the knobbed butt."""
+    return [ball(0, 0, 0, thick + 1.6, thick + 1.6, 4, color), stick((0, 0, 1.5), (0, 0, length), thick, color, 1.2)]
 
 
 def lashing(z, thick=4, color=ROPE):
-    """Two turns of cord round the shaft at height z."""
-    return [box(0, 0, z, thick + 2, thick + 2, 1.5, color, 0.6), box(0, 0, z + 2.5, thick + 2, thick + 2, 1.5, color, 0.6)]
+    """Two round turns of cord round the shaft at height z."""
+    return [rod(0, 0, z, thick + 2, 1.6, color, 0.7), rod(0, 0, z + 2.4, thick + 2, 1.6, color, 0.7)]
 
 
-def ring(radius, z, plane_y=True, n=10, thick=2, color=ROPE):
-    """A hoop of `n` small boxes in the y–z plane (the hoop of a net faces +x), centred on x = 0."""
-    out = []
-    for k in range(n):
-        a = 2 * math.pi * k / n
-        out.append(box(0, radius * math.cos(a), z + radius * math.sin(a), thick, thick + 0.5, thick, color, 0.8))
-    return out
 
 
 def flint_axe():
-    """flint_axe: a short axe, a chipped flint blade lashed to the top of the handle."""
-    return (shaft(30) + [box(6, 0, 21, 8, 3.5, 12, FLINT, 1.4), box(11.5, 0, 22, 3, 2.5, 10, STEEL, 1.0)]
-            + lashing(23, 4))
+    """flint_axe: a short axe, a knapped flint blade (overlapping chipped facets) lashed to the top."""
+    blade = [blob(7, 0, 26, 13, 4, 17, FLINT, rot_y(math.radians(-12))),
+             blob(11, 0.4, 28, 10, 3.6, 15, FLINT, rot_y(math.radians(10))),
+             blob(15.5, 0, 27, 3.4, 2.6, 16, STEEL, rot_y(math.radians(-4)))]
+    return shaft(30) + blade + lashing(24, 4)
 
 
 def bone_axe():
-    """bone_axe: a longer axe, a wide curved blade of bone (a shoulder blade) tied on with cord."""
-    return (shaft(34) + [box(4, 0, 24, 6, 3, 9, BONE, 1.4), box(8.5, 0, 22, 6, 3.5, 13, BONE, 2.0),
-                         box(12.5, 0, 24, 3, 3, 9, BONE_EDGE, 1.2)]
-            + lashing(25, 4) + lashing(31, 4))
+    """bone_axe: a longer axe, a wide crescent blade of bone (a shoulder blade) tied on with cord."""
+    blade = [blob(5, 0, 29, 8, 3.4, 10, BONE)]
+    blade += arc((6, 0, 29), 7.5, -70, 70, 6, 5, 4, BONE)
+    blade += arc((6, 0, 29), 9.5, -62, 62, 6, 2.4, 2.0, BONE_EDGE)
+    return shaft(34) + blade + lashing(25, 4) + lashing(31, 4)
 
 
 def stone_pickaxe():
-    """stone_pickaxe: a rough grey stone along the top of the shaft, pointing forward (+x): the
-    point leads the swing and bites, with a blunt back end behind the shaft."""
-    return (shaft(32) + [box(0, 0, 27, 7, 6, 6, ROCK, 1.6), box(9, 0, 28, 10, 5, 4, ROCK, 1.4),
-                         box(-8, 0, 28, 8, 5, 4, ROCK, 1.4), box(16, 0, 28.5, 5, 4, 3, FLINT, 1.0),
-                         box(-13.5, 0, 28.5, 4, 4, 3, FLINT, 1.0)]
-            + lashing(24, 4))
+    """stone_pickaxe: a curved head of grey stone across the top of the shaft, its point forward
+    (+x) and a blunt back end, both bending down: the point leads the swing and bites."""
+    head = [blob(0, 0, 31, 8, 7, 7, ROCK)]
+    head += arc((0, 0, 18), 13, 90, 18, 5, 6, 3, ROCK, tip=FLINT)
+    head += arc((0, 0, 18), 13, 90, 150, 4, 6, 4, ROCK, tip=FLINT)
+    return shaft(32) + head + lashing(25, 4)
 
 
 def copper_pickaxe():
-    """copper_pickaxe: a longer shaft and a forged copper head with a collar pointing forward (+x),
-    bright at the tips: the point leads the swing."""
-    return (shaft(36) + [box(0, 0, 30, 7, 6.5, 6, COPPER, 2.0), box(10, 0, 31, 12, 5, 4, COPPER, 1.6),
-                         box(-9, 0, 31, 10, 5, 4, COPPER, 1.6), box(18, 0, 31.5, 5, 4, 3, COPPER_BRIGHT, 1.0),
-                         box(-15, 0, 31.5, 4, 4, 3, COPPER_BRIGHT, 1.0), box(0, 0, 27, 6, 6, 3, COPPER_BRIGHT, 1.4)]
-            + lashing(22, 4, TIMBER))
+    """copper_pickaxe: a longer shaft and a forged copper head curving down to bright tips, with a
+    collar round the shaft: the point leads the swing."""
+    head = [blob(0, 0, 34, 8, 7.5, 7, COPPER), rod(0, 0, 28.5, 6.5, 3, COPPER_BRIGHT, 1.2)]
+    head += arc((0, 0, 20), 14, 90, 15, 6, 5.5, 2.6, COPPER, tip=COPPER_BRIGHT)
+    head += arc((0, 0, 20), 14, 90, 148, 4, 5.5, 3.6, COPPER, tip=COPPER_BRIGHT)
+    return shaft(36) + head + lashing(23, 4, TIMBER)
 
 
 def smith_hammer():
-    """smith_hammer: a short stout handle and a heavy steel head set across the top (long along x,
-    so the face leads the swing): the smithy's sign."""
-    return (shaft(30, 4.5) + [box(0, 0, 29, 8, 8, 8, STEEL, 1.8), box(9, 0, 29.5, 8, 9, 9, STEEL, 1.6),
-                              box(-9, 0, 29, 7, 7, 7, STEEL, 1.4)]
-            + lashing(24, 4.5, TIMBER))
+    """smith_hammer: a short stout handle and a heavy round steel head set across the top (long
+    along x, so the face leads the swing), its faces rimmed: the smithy's sign."""
+    head = [rod(0, 0, 28, 10, 20, STEEL, 2.4, axis="x"),
+            rod(9.5, 0, 27.4, 11.2, 3, STEEL, 1.4, axis="x"), rod(-9.8, 0, 28.4, 9.2, 2.6, STEEL, 1.2, axis="x")]
+    return shaft(30, 4.5) + head + lashing(24, 4.5, TIMBER)
 
 
 def fiber_net():
-    """fiber_net: a long pole with a hoop of cord on top and a pale net bag hanging from it."""
-    bag = [box(-3, 0, 31, 5, 8, 3, NET, 1.0), box(-6, 0, 28, 5, 7, 3, NET, 1.0),
-           box(-7.5, 0, 25, 4, 5, 3, NET, 1.0)]
-    return shaft(34, 3, HANDLE) + ring(8, 34, n=12) + bag + lashing(32, 3)
+    """fiber_net: a long pole with a round hoop of cord on top and a pale net bag hanging from it."""
+    hoop = arc((0, 0, 41), 8, -90, 270, 14, 2, 2, ROPE, plane="yz")
+    bag = [blob(-4, 0, 38, 7, 12, 11, NET), blob(-7.5, 0, 34, 6, 8, 8, NET)]
+    cords = [stick((-2, -5, 43), (-8, 0, 32), 1, ROPE), stick((-2, 5, 43), (-8, 0, 32), 1, ROPE),
+             stick((-2, 0, 47), (-8, 0, 32), 1, ROPE)]
+    return shaft(34, 3, HANDLE) + hoop + bag + cords + lashing(31, 3)
 
 
 def vine_trap():
-    """vine_trap: a pole with a woven cone of green vine, mouth to the front, a coil at the mouth."""
-    cone = [box(1, 0, 30, 7, 10, 9, LEAF_DARK, 3.0), box(-3, 0, 31, 6, 8, 7, MOSS, 2.4),
-            box(-7, 0, 32, 5, 6, 5, LEAF_DARK, 2.0)]
-    return shaft(32, 3, HANDLE) + cone + ring(7, 33, n=10, color=MOSS) + lashing(28, 3, MOSS)
+    """vine_trap: a pole with a woven cone of green vine, mouth to the front (+x) in bands of two
+    greens, a coil round the mouth."""
+    cone = []
+    for k, (d, color) in enumerate(((16, LEAF_DARK), (14, MOSS), (11.5, LEAF_DARK), (8.5, MOSS), (5.5, LEAF_DARK))):
+        cone.append(rod(3 - 3 * k, 0, 33 - d / 2, d, 3.2, color, 1.4, axis="x"))
+    coil = arc((6, 0, 33), 8, -90, 270, 12, 1.8, 1.8, MOSS, plane="yz")
+    return shaft(30, 3, HANDLE) + cone + coil + lashing(26, 3, MOSS)
 
 
 def copper_hook():
-    """copper_hook: a slim rod with a line hanging from the tip and a big copper hook on the end."""
-    hook = [box(0, 0, 33, 2, 2, 5, ROPE, 0.4), box(1, 0, 30, 2.5, 2.5, 3, COPPER, 1.0),
-            box(2.5, 0, 28, 2.5, 2.5, 3, COPPER, 1.0), box(4, 0, 26, 2.5, 2.5, 3, COPPER_BRIGHT, 1.0),
-            box(2.5, 0, 25, 2.5, 2.5, 2, COPPER, 0.9), box(1, 0, 25.5, 2.5, 2.5, 2.5, COPPER, 0.9)]
-    return (shaft(36, 3, HANDLE) + [box(0, 0, 36, 3.5, 3.5, 3, COPPER, 1.2), box(0, 0, 13, 6, 6, 3, COPPER, 1.4)]
-            + [box(0, 0, 36, 1.5, 1.5, 2, ROPE, 0.4)] + hook)
+    """copper_hook: a slim rod with a line hanging from the tip and a big round copper hook on it."""
+    hook = [stick((0, 0, 37), (2, 0, 30), 0.9, ROPE)]
+    hook += arc((5, 0, 26), 4, 150, -150, 8, 2.4, 2.0, COPPER)
+    hook += [stick((2, 0, 30), (1.2, 0, 26), 2.4, COPPER), blob(1.6, 0, 24.5, 2.6, 2.4, 3.4, COPPER_BRIGHT, rot_y(math.radians(25)))]
+    collar = [rod(0, 0, 36, 3.8, 2.4, COPPER, 1.0), rod(0, 0, 12, 5.5, 2.6, COPPER, 1.2)]
+    return shaft(38, 3, HANDLE) + collar + hook
 
 
 SIZE = 1.4         # every tool is drawn this much bigger than its measures: the monkey's fist is as
@@ -126,40 +128,14 @@ TOOLS = {name: grown(build) for name, build in {
 
 
 ICON_TILT = 38     # degrees the icon leans, the top going to -y (up and to the right on screen)
-SEGMENT = 5        # voxels: the length of the cubes a long box is cut into to lean it
 
 
 def leaned(boxes, degrees=ICON_TILT):
-    """The boxes leaned `degrees` about the x axis, the top toward -y. A box stays axis-aligned
-    (the voxels have no other way), so a long one is cut into short cubes along its length and
-    each is carried to where the lean takes it: a staircase the clay render smooths out."""
-    a = math.radians(degrees)
-    c, s = math.cos(a), math.sin(a)
-    out = []
-    for b in boxes:
-        x, y, z = b["c"]
-        hx, hy, hz = b["h"]
-        long = max(hx, hy, hz)
-        cut = SEGMENT * 4 / 2
-        if long <= cut * 1.4:
-            parts = [(x, y, z, (hx, hy, hz))]
-        else:
-            n = round(long / cut)
-            parts = []
-            for i in range(n):
-                k = (i + 0.5) / n * 2 - 1
-                if hz == long:
-                    parts.append((x, y, z + k * hz, (hx, hy, hz / n)))
-                elif hx == long:
-                    parts.append((x + k * hx, y, z, (hx / n, hy, hz)))
-                else:
-                    parts.append((x, y + k * hy, z, (hx, hy / n, hz)))
-        for px, py, pz, h in parts:
-            # Rotate about x (through the butt), then lift so the lowest point rests on the ground.
-            ny, nz = py * c + pz * s, -py * s + pz * c
-            out.append(dict(b, c=(px, -ny, nz), h=h))
-    low = min(b["c"][2] - b["h"][2] for b in out)
-    return [dict(b, c=(b["c"][0], b["c"][1], b["c"][2] - low)) for b in out]
+    """The tool leaned `degrees` about the x axis through its butt, the top toward -y, and lifted
+    so its lowest point rests on the ground: every shape turns whole, no staircase."""
+    turned = posed(boxes, rot_x(math.radians(degrees)), 0, 0, 0)
+    low = min(b["c"][2] - _extent(b)[2] for b in turned)
+    return [dict(b, c=(b["c"][0], b["c"][1], b["c"][2] - low)) for b in turned]
 
 
 def icons():

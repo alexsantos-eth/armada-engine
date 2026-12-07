@@ -5,11 +5,11 @@
 #   python3 vox_reflections.py [name ...] [--jobs N] [--force]
 #
 # Names are `<category>/<folder>` (`tree/block_10`); with none, every entity of data/entities.json
-# whose asset is a folder with a `block.vox`. Already rendered ones are skipped without --force.
+# whose asset is a model of vox_models.py or vox_buildings.py (rendered from its shapes, mesh_render.py
+# --below). Already rendered ones are skipped without --force.
 import json
 import os
 import re
-import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
 
@@ -37,20 +37,35 @@ def entity_assets():
                 walk(value)
 
     walk(catalogue)
-    return sorted(a for a in found if os.path.exists(os.path.join(LIB, "assets", a, "block.vox")))
+    return sorted(a for a in found if a in MODELS)
+
+
+def _models():
+    """{`<category>/<folder>`: (build, tiles)} of every model drawn from the kit's shapes."""
+    import vox_buildings
+    import vox_models
+    out = {}
+    for build, tiles, asset in list(vox_models.MODELS.values()) + list(vox_buildings.MODELS.values()):
+        key = asset[: -len(".png")]
+        if os.path.basename(key) not in vox_models.MESH_RENDERERS:
+            out[key] = (build, tiles)
+    return out
+
+
+MODELS = _models()
 
 
 def render(name):
-    folder = os.path.join(LIB, "assets", name)
-    target = os.path.join(folder, "reflection.png")
-    env = dict(os.environ, VOX_SAMPLES=SAMPLES)
-    result = subprocess.run(
-        [sys.executable, os.path.join(HERE, "vox_render.py"), os.path.join(folder, "block.vox"), target, "--below"],
-        capture_output=True, text=True, env=env)
-    print(("ok   " if result.returncode == 0 else "FAIL ") + name, flush=True)
-    if result.returncode:
-        print(result.stderr[-600:], file=sys.stderr)
-    return result.returncode
+    import vox_models
+    build, tiles = MODELS[name]
+    target = os.path.join(LIB, "assets", name, "reflection.png")
+    try:
+        vox_models.render(target, build(), tiles, samples=int(SAMPLES), below=True)
+        print("ok   " + name, flush=True)
+        return 0
+    except Exception as error:                  # one failure must not stop the others
+        print("FAIL " + name, error, file=sys.stderr, flush=True)
+        return 1
 
 
 def main():

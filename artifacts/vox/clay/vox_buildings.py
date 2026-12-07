@@ -20,7 +20,9 @@
 import sys
 
 from vox_models import M, put, run
-from vox_prefabs import SHIP_U, SOOT, disc, matmul, moved, piece, posed, rot_x, rot_y, spun, turned
+import math
+
+from vox_prefabs import PLANK, SHIP_U, rod, SOOT, TIMBER, WELL_WATER, bent, blob, box, disc, rot_z, matmul, moved, piece, posed, rot_x, rot_y, spun, turned
 
 
 def cells(n):
@@ -102,6 +104,76 @@ def along(boxes, axis, tiles=2):
     """Lay a building written along x on a `tiles`-long footprint along x or y."""
     centre = (tiles - 1) * 64
     return moved(boxes, centre, 0, 0) if axis == "x" else moved(turned(boxes), 0, centre, 0)
+
+
+def strake(points, h, t, color, r=1.4):
+    """One plank bent through `points` (voxels): rounded boards `h` high and `t` thick laid along
+    each stretch, turned to follow it and running into the next, so a hull's side curves."""
+    out = []
+    for k in range(len(points) - 1):
+        a, b = points[k], points[k + 1]
+        dx, dy, dz = (b[i] - a[i] for i in range(3))
+        length = math.sqrt(dx * dx + dy * dy + dz * dz) * 1.12 + h * 0.4
+        turn = matmul(rot_z(math.atan2(dy, dx)), rot_y(-math.atan2(dz, math.hypot(dx, dy))))
+        mid = tuple((a[i] + b[i]) / 2 for i in range(3))
+        out += posed([box(0, 0, -h / 2, length, t, h, color, r)], turn, *mid)
+    return out
+
+
+def hull(length, width, courses, color, rail=TIMBER, gap=None, steps=7):
+    """A clinker-built hull along x, `length` and `width` across at the gunwale (voxels): a keel
+    plank lying on the sand and `courses` strakes, each wider and higher than the one below and
+    sweeping up toward the pointed bow and stern, the top one dark. `gap` = (side, u0, u1) leaves
+    the planks out of that stretch of one side (-1 or 1; u from -1 at the stern to 1 at the bow)."""
+    def plan(j):
+        f = (j + 1) / courses
+        return length / 2 * (0.7 + 0.3 * f), width / 2 * (0.5 + 0.5 * f), f
+    L0, W0, _ = plan(0)
+    # The floor and keel: as wide as the lowest strake, so the sides stand on it, and planks
+    # laid inside each course, so no gap opens between a side and the bottom.
+    out = [blob(0, 0, 4, L0 * 1.6, W0 * 2.1, 12, color)]
+    for j in range(1, courses - 1):
+        L, W, _ = plan(j)
+        out.append(blob(0, 0, 4 + j * 5, L * 1.55, W * 1.75, 6, color))
+    for j in range(courses):
+        L, W, f = plan(j)
+        z = 2 + j * 5
+        for side in (-1, 1):
+            pts = []
+            for k in range(steps + 1):
+                u = -1 + 2 * k / steps
+                if gap and side == gap[0] and gap[1] < u < gap[2] and j < courses - 1:
+                    if len(pts) > 1:
+                        out += strake(pts, 8, 5.2, color)
+                    pts = []
+                    continue
+                pts.append((L * u, side * W * (1 - u * u), z + 8 + 7 * f * u * u))
+            if len(pts) > 1:
+                out += strake(pts, 8, 5.2, rail if j == courses - 1 else color)
+    return out
+
+
+def stems(length, courses, color, tall=14):
+    """The bow and stern posts, curling up out of the hull's ends."""
+    top = 2 + courses * 5 + 8
+    out = []
+    for s in (-1, 1):
+        x = s * length / 2
+        out += bent(((x * 0.92, 0, 3), (x * 1.0, 0, top * 0.6), (x * 1.04, 0, top + 2), (x * 0.98, 0, top + tall)),
+                    (5, 5, 4.4, 3.6), color)
+    return out
+
+
+def stone_ring(radius, z, count, variant_of, size=(18, 13, 12), offset=0.0):
+    """A course of `count` stones set round a circle, each turned to follow it: a well's kerb."""
+    out = []
+    for k in range(count):
+        a = 2 * math.pi * (k + offset) / count
+        stone = piece("stone_half", variant_of(k))
+        stone = [dict(b, h=(size[0] / 2 * 4, size[1] / 2 * 4, size[2] / 2 * 4), c=(0, 0, size[2] / 2 * 4),
+                      r=min(b["r"], 3.4 * 4)) for b in stone]
+        out += posed(stone, rot_z(a + math.pi / 2), radius * math.cos(a), radius * math.sin(a), z)
+    return out
 
 
 # ------------------------------------------------------------------------- standing stones
@@ -515,33 +587,24 @@ def boathouse(axis):
 # ------------------------------------------------------------------------------- the beach
 
 def wreck(axis):
-    """wreck: a longship run aground and broken: the hull with its dragon prow, a gap in the
-    shaded side where the ribs stand bare, the mast snapped short and the striped sail fallen
-    on the sand beside it, a shield and a barrel washed up. Two tiles along `axis`."""
-    out = moved(piece("hull_end", "plank"), 82, 0, 0) + moved(spun(piece("hull_end", "plank"), 2), -82, 0, 0)
-    for n, x in enumerate(cells(5)):
-        if n == 3:                                        # the broken stretch: keel and ribs only
-            out += put("hull_mid", x, 0, 0, "timber")[:1]
-            out += [b for dx in (-8, 8) for b in put("trunk_thin", x + dx, 12, 4, "timber")]
-            out += put("hull_mid", x, 0, 0, "plank")[1:3]  # the far side still stands
-        else:
-            out += put("hull_mid", x, 0, 0, "plank")
-    out += put("dragon", 100, 0, 40, "timber") + put("trunk_thin", -98, 0, 40, "timber")
+    """wreck: a longship run aground: the clinker hull with its dragon prow, the mast snapped
+    short and the striped sail fallen on the sand beside it, a shield and a barrel washed up. Two tiles along `axis`."""
+    out = hull(196, 60, 4, PLANK) + stems(196, 4, TIMBER, tall=10)
+    out += put("dragon", 100, 0, 44, "timber")
     out += stack("trunk", -6, 0, 8, 2, "brown", M)        # the mast, snapped at two lengths
     for n in range(7):                                    # the striped sail, fallen on the lit side
         out += put("cloth", -42 + 14 * n, 46, 0, "red" if n % 2 == 0 else "white")
     for x in (-56, -28, 56):                              # shields on the shaded side, off the gap
-        out += face_y("shield", x, 28, 7, "red" if x != -28 else "white")
+        out += face_y("shield", x, round(30 * (1 - (x / 98) ** 2)) + 2, 16, "red" if x != -28 else "white")
     out += put("barrel", 50, -46, 0) + put("rope_coil", -50, -46, 0)
     return along(out, axis)
 
 
 def rowboat():
-    """rowboat: a small longship-built boat pulled up on the sand (the hull pieces: a bow, one
-    module, a stern), its two oars across the gunwales, a crate and a rope beside it."""
-    out = (moved(piece("hull_end", "timber"), 28, -8, 0) + put("hull_mid", 0, -8, 0, "plank")
-           + moved(spun(piece("hull_end", "plank"), 2), -28, -8, 0))
-    out += put("branch", 6, -8, 26, "timber", turn=True) + put("branch", -14, -8, 26, "timber", turn=True)
+    """rowboat: a small clinker-built boat pulled up on the sand: a pointed hull of curved planks
+    sweeping up to its stem posts, its two oars across the gunwales, a crate and a rope beside it."""
+    out = moved(hull(84, 46, 3, PLANK) + stems(84, 3, TIMBER, tall=8), 0, -8, 0)
+    out += put("branch", 6, -8, 24, "timber", turn=True) + put("branch", -14, -8, 24, "timber", turn=True)
     return out + put("crate", -30, 40, 0) + put("rope_coil", 30, 36, 0)
 
 
@@ -618,7 +681,7 @@ def burial_mound(axis):
         out += stack("stone_small", 104, y, 0, 3, "grey", 14)
     out += put("stone_lying", 104, 0, 42, "grey", turn=True)
     out += put("flower_big", -56, 42, 0, "white") + put("flower_big", 30, 44, 0, "yellow")
-    return along(out + put("grass_tuft", 70, 46, 0, "dry") + put("rock_s", -104, -30, 0), axis)
+    return along(out + put("grass_tuft", 70, 44, 0, "dry") + put("rock_s", -104, -30, 0), axis)
 
 
 def collapsed_wall():
@@ -634,15 +697,17 @@ def collapsed_wall():
 
 
 def old_well():
-    """old_well: a round of mossy stone round dark water, two posts carrying the winding beam
-    with its rope, and the bucket left on the rim."""
-    out = walls(3, 3, 0, 2, "grey", name="stone_half", rise=12) + put("well_water", 0, 0, 16)
-    out += put("moss_patch", 28, 28, 24) + put("moss_patch", -28, 28, 24)
-    for y in (-48, 48):
+    """old_well: a round kerb of mossy stone, two courses set round the dark water, two posts
+    carrying the winding beam with its rope, and the bucket left on the rim."""
+    shade = lambda k: ("grey", "dark")[k % 2]
+    out = stone_ring(31, 0, 12, shade) + stone_ring(31, 12, 12, lambda k: shade(k + 1), offset=0.5)
+    out += disc(52, 4, WELL_WATER, "xy", z0=18)
+    out += put("moss_patch", 24, 22, 24) + put("moss_patch", -26, 20, 24)
+    for y in (-42, 42):
         out += stack("trunk_thin", 0, y, 0, 2, "timber", M)
     out += put("branch_long", 0, -22, 56, "timber", turn=True) + put("branch_long", 0, 22, 56, "timber", turn=True)
     out += put("rope_coil", 0, 0, 54) + put("bucket", 30, 28, 24)
-    return out + put("grass_tuft", 40, -38, 0, "green") + put("grass_tuft", -42, 42, 0, "dry")
+    return out + put("grass_tuft", 44, -40, 0, "green") + put("grass_tuft", -44, 44, 0, "dry")
 
 
 def shield_grave():
@@ -662,8 +727,10 @@ def abandoned_cart(axis):
     """abandoned_cart: a cart left in the field: a plank bed on one axle, the near wheel still on,
     the other lying in the grass, its shafts dropped to the ground and sacks and a barrel still
     aboard. Written along x and laid on two tiles along `axis`."""
-    out = [b for x in cells(4) for y in cells(2) for b in put("wall_half", x, y, 16, "plank")]
-    out += [b for x in cells(4) for y in (-31, 31) for b in put("branch", x, y, 28, "timber")]
+    out = [box(0, y, 16, 110, 13.6, 11, PLANK, 3) for y in (-20.4, -6.8, 6.8, 20.4)]      # the bed's boards
+    out += [box(x, 0, 8, 10, 56, 9, TIMBER, 3) for x in (-40, 40)]                       # the cross beams under it
+    out += [rod(-14, 4, 9, 7, 64, TIMBER, 2.4, "y")]                                     # the axle, out to the wheel
+    out += [b for x in cells(4) for y in (-25, 25) for b in put("branch", x, y, 26, "timber")]
     out += put("branch", -60, 0, 28, "timber", turn=True)
     out += put("wheel", -14, 38, 0) + put("stone_small", -14, -34, 0, "grey") + put("stone_small", 48, 0, 0, "grey")
     out += put("branch_long", 80, -18, 0, "timber") + put("branch_long", 80, 18, 0, "timber")

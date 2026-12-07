@@ -6,8 +6,9 @@
 #   python3 vox_shadow.py                 → lib/content/volumes/shadow-volumes.bin
 #   python3 vox_shadow.py out.bin         → that file instead
 #
-# Reads the models already written to lib/assets/<category>/<name>/block.vox (vox_models.py and vox_buildings.py write
-# them); run it again whenever a model changes. Standard library only.
+# Samples the shapes of every model of vox_models.py and vox_buildings.py straight (the same shapes
+# mesh_lib.py renders): there is no .vox in between. Run it again whenever a model changes.
+# Standard library only.
 #
 # A model is cut into square columns of COLUMN voxels a side. Each column keeps at most
 # MAX_SPANS runs of solid height: the joints between pieces and the small gaps of a canopy
@@ -29,7 +30,8 @@ import os
 import struct
 import sys
 
-import asset_tree
+import vox_lib
+from vox_prefabs import SCALE
 from vox_buildings import MODELS as BUILT
 from vox_models import MODELS as NATURE
 
@@ -38,29 +40,6 @@ COLUMN = 4
 TILE = 128
 BLOCK = 85
 MAX_SPANS = 2
-
-
-def read_vox(path):
-    """(size, voxels) of a MagicaVoxel file's first model: voxels as (x, y, z) in file order."""
-    with open(path, "rb") as f:
-        data = f.read()
-    assert data[:4] == b"VOX ", f"{path} is not a .vox"
-    size, voxels = None, []
-    at = 8
-    while at < len(data):
-        tag = data[at:at + 4]
-        content, children = struct.unpack("<ii", data[at + 4:at + 12])
-        body = data[at + 12:at + 12 + content]
-        if tag == b"MAIN":
-            at += 12 + content
-            continue
-        if tag == b"SIZE" and size is None:
-            size = struct.unpack("<3i", body[:12])
-        elif tag == b"XYZI" and not voxels:
-            count = struct.unpack("<i", body[:4])[0]
-            voxels = [tuple(body[4 + 4 * n:7 + 4 * n]) for n in range(count)]
-        at += 12 + content + children
-    return size, voxels
 
 
 def runs(heights):
@@ -84,20 +63,26 @@ def merged(spans):
     return spans
 
 
-def volume(path):
-    """(tiles along x, tiles along y, columns) of one model."""
-    size, voxels = read_vox(path)
-    assert size[0] % TILE == 0 and size[1] % TILE == 0, f"{path}: {size} is not whole tiles"
+def volume(boxes, tiles):
+    """(tiles along x, tiles along y, columns) of one model, from its shapes: a column is solid at a
+    height where any of four points across it lies inside a shape, below the model's top and above
+    the ground. Columns are counted from the model's corner, in the generator's axes."""
+    nx, ny, nz = tiles
+    x0, y0 = -TILE // 2, -TILE // 2
+    top = BLOCK * nz - 1
     columns = {}
-    for x, y, z in voxels:
-        columns.setdefault((x // COLUMN, y // COLUMN), set()).add(z)
-    # write_vox stores world +y as .vox −y; flip it back so the columns are in the generator's
-    # own axes, the ones the sprite was rendered in.
-    last_y = size[1] // COLUMN - 1
-    out = []
-    for (cx, cy), heights in sorted(columns.items()):
-        out.append((cx, last_y - cy, merged(runs(sorted(heights)))))
-    return size[0] // TILE, size[1] // TILE, out
+    for b in boxes:
+        ext = vox_lib._extent(b)
+        lo = [(b["c"][a] - ext[a]) / SCALE for a in range(3)]
+        hi = [(b["c"][a] + ext[a]) / SCALE for a in range(3)]
+        for cx in range(max(0, int((lo[0] - x0) // COLUMN)), min(nx * TILE // COLUMN, int((hi[0] - x0) // COLUMN) + 1)):
+            for cy in range(max(0, int((lo[1] - y0) // COLUMN)), min(ny * TILE // COLUMN, int((hi[1] - y0) // COLUMN) + 1)):
+                points = [(x0 + cx * COLUMN + dx, y0 + cy * COLUMN + dy) for dx in (1, 3) for dy in (1, 3)]
+                for z in range(max(0, int(lo[2])), min(top, int(hi[2])) + 1):
+                    if any(vox_lib._sdf(b, ((px) * SCALE, (py) * SCALE, (z + .5) * SCALE))[0] <= 0 for px, py in points):
+                        columns.setdefault((cx, cy), set()).add(z)
+    out = [(cx, cy, merged(runs(sorted(heights)))) for (cx, cy), heights in sorted(columns.items())]
+    return nx, ny, out
 
 
 def main(args):
@@ -106,12 +91,8 @@ def main(args):
         here, "..", "..", "..", "lib", "content", "volumes", "shadow-volumes.bin")
     models = {**NATURE, **BUILT}
     entries = []
-    for name, (_, _, asset) in sorted(models.items()):
-        path = asset_tree.model(asset)
-        if not os.path.exists(path):
-            print("  no model for", name, "(run vox_models.py / vox_buildings.py first)")
-            continue
-        entries.append(("/assets/" + asset, volume(path)))
+    for name, (build, tiles, asset) in sorted(models.items()):
+        entries.append(("/assets/" + asset, volume(build(), tiles)))
     blob = bytearray(b"ASVL")
     blob += struct.pack("<4HI", VERSION, COLUMN, TILE, BLOCK, len(entries))
     for source, (tiles_x, tiles_y, columns) in entries:

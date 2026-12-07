@@ -13,13 +13,16 @@
 # height), the anchor tile's foot at (0, 0, 0): x runs down-right on screen, y down-left.
 # Positions below are in voxels. Leaf blocks sit on the 28-voxel module.
 import json
+import math
 import os
 import shutil
 import subprocess
+import tempfile
 import sys
 
 import asset_tree
-from vox_prefabs import BIRCH, CHAR, DEADWOOD, WOOD, MODULE, box, moved, parts_of, piece, spun, tile_volume, turned, write
+import vox_lib
+from vox_prefabs import BIRCH, CHAR, DEADWOOD, SCALE, WOOD, MODULE, bent, blob, box, moved, parts_of, piece, spun, tile_volume, turned
 
 M = MODULE
 RING = [(-1, -1), (0, -1), (1, -1), (-1, 0), (0, 0), (1, 0), (-1, 1), (0, 1)]   # 3x3 without the front cell
@@ -653,15 +656,16 @@ def dry_thistle():
 
 
 def limb(x, y, z, dx, dy, steps, rise=6, thick=7, color=DEADWOOD):
-    """A bare limb leaning out of a trunk: short rounded lengths, each a step further out along
-    (dx, dy) and `rise` higher, thinning toward the tip. No piece of the kit leans, so a slanted
-    limb is drawn as a stair of small ones, which the clay finish rounds into one bough."""
-    out = []
-    for half in range(2 * steps - 1):                    # half steps, so the lengths overlap
-        k = half / 2
-        w = max(4, round(thick - k * (thick - 4) / max(1, steps - 1)))
-        out.append(box(x + dx * k, y + dy * k, z + rise * k, w, w, rise + 3, color, w * 0.45))
-    return out
+    """A bare limb leaning out of a trunk: one bough reaching `steps` along (dx, dy) and `rise`
+    higher each step, bowing up a little toward its tip and thinning from `thick` to a twig."""
+    n = max(1, steps - 1)
+    end = (x + dx * n, y + dy * n, z + rise * n + rise + 1.5)
+    start = (x, y, z + 1.5)
+    points = [tuple(start[i] + (end[i] - start[i]) * t for i in range(3)) for t in (0, 0.35, 0.7, 1)]
+    sag = rise * n * 0.12
+    points = [(p[0], p[1], p[2] - sag * math.sin(math.pi * t)) for p, t in zip(points, (0, 0.35, 0.7, 1))]
+    return bent(points, (thick, thick * 0.8, max(3, thick * 0.6), 2.6), color)
+
 
 
 def dead_tree():
@@ -684,9 +688,11 @@ def dead_tree():
 def snag():
     """snag: the broken stump of a dead tree, snapped into a ragged crown of splinters, one bough
     still leaning off it and a length of the fallen trunk at its foot."""
-    out = put("trunk_thick", 0, 0, 0, "dead") + [box(-2, -2, M, 18, 18, 14, DEADWOOD, 6)]
+    out = put("trunk_thick", 0, 0, 0, "dead") + [blob(-2, -2, M + 5, 19, 19, 16, DEADWOOD)]
     for x, y, h, w in ((-7, -7, 30, 6), (2, -8, 22, 5), (-8, 2, 18, 5), (4, 4, 12, 6), (6, -3, 16, 4)):
-        out.append(box(x, y, M + 10, w, w, h, DEADWOOD, w * 0.45))           # the splinters
+        lean = (x * 0.12, y * 0.12)                                        # the splinters, splayed
+        out += bent(((x, y, M + 8), (x + lean[0] * h * 0.4, y + lean[1] * h * 0.4, M + 10 + h * 0.6),
+                     (x + lean[0] * h * 0.6, y + lean[1] * h * 0.6, M + 10 + h)), (w, w * 0.7, 1.6), DEADWOOD)
     out += limb(8, 4, 30, 5, 2, 6, thick=7)
     out += put("branch_long", 24, 40, 0, "dead") + put("branch", -36, 24, 0, "dead", turn=True)
     return out + put("grass_tuft", 34, -34, 0, "dry") + put("pebble_l", -36, -32, 0) + put("pebble_s", 44, 10, 0)
@@ -791,7 +797,7 @@ def split_tree():
     out += put("trunk", -2, -2, 2 * M, "char") + put("trunk_thin", -3, -2, 3 * M, "char")
     out += [b for z in (84, 112, 140) for b in put("trunk_thin", -10, -8, z, "char")]        # the tall prong
     out += [b for z in (84, 112) for b in put("trunk_thin", 6, 4, z, "char")]                # the short one
-    out += [box(6, 4, 140, 7, 7, 10, CHAR, 3)] + limb(6, 4, 104, 6, 3, 5, rise=4, thick=6, color=CHAR)
+    out += bent(((6, 4, 138), (7, 5, 146), (6.5, 4, 152)), (7, 5, 2), CHAR) + limb(6, 4, 104, 6, 3, 5, rise=4, thick=6, color=CHAR)
     out += limb(-10, -8, 124, -6, 1, 5, rise=4, thick=5, color=CHAR)
     return out + put("ash", 26, 20, 0) + put("branch", -34, 30, 0, "char", turn=True) + put("pebble_s", 40, -26, 0)
 
@@ -1114,18 +1120,38 @@ MODELS = {
 }
 
 
-# assets whose sprite is not rendered from their .vox but by a script of their own (the .vox still
-# gives the shadow volume and parts.json)
+# assets whose sprite is rendered by a script of their own instead of from their shapes
 MESH_RENDERERS = {"block_crashed_ship": "mesh_ship.py"}
 
 
-def render(model, sprite):
+def shapes_json(boxes, tiles):
+    """The shapes of a model as mesh_render.py reads them, in a temporary file."""
+    keep = ("c", "h", "r", "color", "kind", "rot", "shear")
+    handle, path = tempfile.mkstemp(suffix=".json")
+    with os.fdopen(handle, "w") as out:
+        json.dump(dict(tiles=list(tiles), boxes=[{k: b[k] for k in keep if b.get(k) is not None} for b in boxes]), out)
+    return path
+
+
+def render(sprite, boxes, tiles, samples=None, below=False):
+    """Renders a model's shapes as clay meshes onto `sprite` (and its normal map beside it); with
+    `below`, what the water shows of it (mesh_render.py --below)."""
+    here = os.path.dirname(os.path.abspath(__file__))
     own = MESH_RENDERERS.get(os.path.basename(os.path.dirname(sprite)))
-    script = os.path.join(os.path.dirname(os.path.abspath(__file__)), own or "vox_render.py")
-    paths = [sprite] if own else [model, sprite]
+    source = None if own else shapes_json(boxes, tiles)
+    script = os.path.join(here, own or "mesh_render.py")
+    paths = [sprite] if own else [source, sprite]
+    if samples:
+        paths += ["--samples", str(samples)]
+    if below:
+        paths += ["--below"]
     blender = shutil.which("blender")
     command = [blender, "-b", "-P", script, "--", *paths] if blender else [sys.executable, script, *paths]
-    subprocess.run(command, check=True, stdout=subprocess.DEVNULL)
+    try:
+        subprocess.run(command, check=True, stdout=subprocess.DEVNULL)
+    finally:
+        if source:
+            os.remove(source)
     print("  rendered", os.path.relpath(sprite))
 
 
@@ -1141,24 +1167,36 @@ def write_parts(path, name, tiles, asset, boxes):
         out.write("\n")
 
 
+def check_fits(name, boxes, tiles):
+    """Every shape of a model inside the volume of its footprint (what lies under the ground is cut)."""
+    (x0, y0, _), size = tile_volume(tiles)
+    for b in boxes:
+        ext = vox_lib._extent(b)
+        for a, lo in ((0, x0), (1, y0), (2, None)):
+            low, high = (b["c"][a] - ext[a]) / SCALE, (b["c"][a] + ext[a]) / SCALE
+            assert (lo is None or low >= lo - 0.5) and high <= (lo or 0) + size[a] + 0.5, \
+                f"{name}: a shape reaches {low:.1f}..{high:.1f} along {'xyz'[a]}, outside its footprint's volume"
+
+
 def run(models, args):
     """Write (and with --render, render) the named models of `models`, or all of them. Each goes
-    into the folder of the asset it is rendered onto (asset_tree.py): `block.vox`, `parts.json`
-    and, with --render, `sprite.png` and `normal.png`; `data.json` says its name and footprint."""
+    into the folder of the asset it is rendered onto (asset_tree.py): `parts.json`, `data.json` (its
+    name and footprint) and, with --render, `sprite.png` and `normal.png`, rendered from the shapes
+    as clay meshes (mesh_render.py)."""
     rendering = "--render" in args
-    parts_only = "--parts" in args          # only the parts.json files: the .vox files stay as they are
+    parts_only = "--parts" in args          # only the parts.json files
     names = [a for a in args if not a.startswith("--")] or list(models)
     for name in names:
         build, tiles, asset = models[name]
-        path = asset_tree.model(asset)
-        os.makedirs(os.path.dirname(path), exist_ok=True)
+        os.makedirs(asset_tree.folder(asset), exist_ok=True)
         boxes = build()
+        check_fits(name, boxes, tiles)
         if not parts_only:
-            write(path, boxes, bounds=tile_volume(tiles))
             asset_tree.write_data(asset, tiles)
         write_parts(asset_tree.parts(asset), name, tiles, asset, boxes)
         if rendering and not parts_only:
-            render(path, asset_tree.sprite(asset))
+            render(asset_tree.sprite(asset), boxes, tiles)
+        print(f"{name:28} {len(boxes):4} shapes")
 
 
 if __name__ == "__main__":

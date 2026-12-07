@@ -22,13 +22,13 @@ viven en `assets/` como cualquier otro sprite.
   (copia de `assets/fonts/`). No se edita: se vuelve a generar.
 
 ```
-artifacts/vox/clay/vox_prefabs.py              las piezas del kit            → lib/assets/prefabs/*.vox
-artifacts/vox/clay/vox_models.py               las entidades armadas         → lib/assets/<tipo>/<nombre>/block.vox
-artifacts/vox/clay/terrain_clay.py             hierba, tierra, arena, caminos → lib/assets/{grass,ground,sand,path}/block*/sprite.png
-artifacts/vox/clay/grass_clay.py               adornos Clay sobre la hierba  → lib/assets/grass/block_*/block.vox
+artifacts/vox/clay/vox_prefabs.py              las piezas del kit (formas)   → lib/assets/prefabs/*.glb (mallas, para verlas)
+artifacts/vox/clay/vox_models.py, vox_buildings.py  las entidades armadas    → parts.json + data.json
+artifacts/vox/clay/terrain_clay.py             hierba, tierra, arena, caminos → lib/assets/{grass,ground,sand,path}/block*/sprite.png (aún por .vox)
+artifacts/vox/clay/grass_clay.py               adornos Clay sobre la hierba  → lib/assets/grass/block_*/sprite.png
         │
         ▼
-artifacts/vox/clay/vox_render.py (Blender)     modelo → sprite sobre el lienzo de plantilla
+artifacts/vox/clay/mesh_render.py + mesh_lib.py (Blender)   formas → mallas clay → sprite sobre el lienzo de plantilla
         │
         ▼
 lib/assets/<tipo>/<nombre>/{sprite.png, normal.png, data.json}
@@ -42,18 +42,26 @@ cargo build                           el manifiesto va dentro del binario (inclu
 
 **Un asset es una carpeta.** `lib/assets/<tipo>/<nombre>/` guarda todo lo suyo: `sprite.png` (el color,
 sin luz), `normal.png` (su mapa de normales), `data.json` (`id`, `name` —lo que el maker enseña— y
-`tiles`, la huella, p. ej. `"2x1x2"`) y, si es una entidad armada, `block.vox` (el modelo) y `parts.json`
-(las piezas de las que se armó). El juego busca el sprite por `/assets/<tipo>/<nombre>.png`
+`tiles`, la huella, p. ej. `"2x1x2"`) y, si es una entidad armada, `parts.json` (las piezas de las que se
+armó, con la forma y el giro de cada una).
+
+**Desde 0.87.0 las piezas del kit son mallas, no vóxeles.** Cada forma de una pieza (caja redondeada,
+elipsoide, cilindro, girada o inclinada) se hace sólido clay directamente en Blender (`mesh_lib.py`); las
+entidades, sus reflejos, el debris, los iconos y los adornos de hierba se renderizan así (`mesh_render.py`,
+32 muestras con denoise). Las sombras de volumen (`vox_shadow.py`) se muestrean de las mismas formas.
+Para una pieza curva usa `rod` (cilindro de pie o tumbado), `ball` (elipsoide) o `shape`/`rot`/`posed`. Nunca armes una forma con filas de cubitos o puntos seguidos: una rama, un tallo o una hoja de hierba es `stick` (palo entre dos puntos, con cualquier inclinación) o `bent` (varios palos que se meten uno en otro siguiendo una curva); un arco, un aro o un disco es `arc`, `ring` o `disc` (un cilindro entero); una hoja o fronda es `leaf_arc` (elipsoides aplanados en curva) y una piedra girada es `posed` con `rot_z` (así se arma el brocal redondo del pozo). Los cascos de barco salen de `hull`/`strake` en `vox_buildings.py`: tablas curvas solapadas.
+La nave del spawn tiene su propio script de mallas (`mesh_ship.py`, `vox_models.MESH_RENDERERS`). El
+terreno, las escaleras, los NPC y la nave de /space siguen por `.vox`. El juego busca el sprite por `/assets/<tipo>/<nombre>.png`
 (la carpeta y `sprite.png` son cosa del empaquetador: `rasterize.py` y `pack_atlas.rs`), así que
 `entities.json` y el manifiesto no cambian. `artifacts/vox/clay/asset_tree.py` dice dónde va cada
 archivo; los generadores lo usan. Las hojas de animación (jugador, conejo,
 cangrejo, gallinas) no son carpetas de sprite: solo su rejilla `<hoja>.json` junto al tipo. El terreno
 guarda además `top.vox` (la cara de arriba) junto a su `block.vox`; los iconos viven en
-`lib/assets/item/<id>/` (`block.vox`, el modelo del icono; `bare.png`, su render desnudo; `data.json`, con la pieza de la que sale; y `hand.vox`, el modelo de la herramienta en la mano) y los cuadros del conejo y el cangrejo en `lib/assets/<npc>/states/`.
-No queda ningún `.vox` fuera de `lib/assets`: las piezas del kit viven en `lib/assets/prefabs/`. Las carpetas sin `sprite.png`
+`lib/assets/item/<id>/` (`bare.png`, su render desnudo; `data.json`, con la pieza de la que sale; y `hand.vox`, el modelo de la herramienta en la mano) y los cuadros del conejo y el cangrejo en `lib/assets/<npc>/states/`.
+No queda ningún `.vox` fuera de `lib/assets`: las piezas del kit viven en `lib/assets/prefabs/` (como `.glb`). Las carpetas sin `sprite.png`
 no son sprites: `rasterize.py` las ignora.
 
-Los sprites que no salen de un `.vox` (el agua, la sombra blanca y el patrón de nubes) son fijos: el PNG que hay en `assets/` es la fuente y se cambia reemplazándolo. Los demás se regeneran desde su `.vox` con `artifacts/vox/clay/vox_models.py --render` o con su generador.
+Los sprites que no salen de un `.vox` (el agua, la sombra blanca y el patrón de nubes) son fijos: el PNG que hay en `assets/` es la fuente y se cambia reemplazándolo. Los demás se regeneran con `artifacts/vox/clay/vox_models.py --render` / `vox_buildings.py --render` o con su generador.
 
 ## 1. El lienzo de plantilla
 
@@ -130,7 +138,7 @@ añadir una entidad recolectable hay que regenerar todo; el test
 las tres casas y los edificios, los de dos casillas en sus dos orientaciones) con las piezas de
 piedra y de construcción: muros y tejados sobre el mismo módulo de 28.
 
-`artifacts/vox/clay/vox_icons.py` renderiza los iconos **desnudos** de cada ítem y herramienta a `lib/assets/item/<id>/bare.png`: el icono de un ítem es la pieza voxel que el juego suelta por él (la primera pieza `collect` de su `pieces` en `items.json`, ampliada hasta llenar la casilla; `FACE` fija otra si hace falta) y el de una herramienta su modelo inclinado (`vox_tools.py`). El **contorno de tinta** (`#1a120d`, el `--ac-ink` del kit) no se hornea en esos renders: `lib/scripts/build-ui-icons.py` lo dibuja al recortar, igual para todos (ítems y herramientas), con ancho y ondulación como constantes (`OUTLINE`, `WOBBLE`), así que cambiar la línea nunca obliga a volver a renderizar. Tras cambiar un icono o el contorno: `python3 lib/scripts/build-ui-icons.py` y `node lib/scripts/export-ui.cjs`.
+`artifacts/vox/clay/vox_icons.py` renderiza los iconos **desnudos** de cada ítem y herramienta a `lib/assets/item/<id>/bare.png`: el icono de un ítem es su modelo de malla propio en `ITEMS` (troncos, guijarros, hojas, hongo…, con piezas curvas: `stick`, `blob`, `rod`, `ball`), ampliado hasta llenar la casilla; un ítem sin modelo usa la pieza `collect` que el juego suelta por él (`FACE` fija otra). El de una herramienta es su modelo (`vox_tools.py`: palo redondo, cabezas curvas con `arc`) girado entero, sin escalones. Ese mismo modelo es el que lleva el jugador en la mano: `player_model.py` lo arma con la geometría de `mesh_lib.py`, así que tras cambiar una herramienta hay que volver a dibujar su hoja `chop_<id>` (unos 3 min cada una). El **contorno de tinta** (`#1a120d`, el `--ac-ink` del kit) no se hornea en esos renders: `lib/scripts/build-ui-icons.py` lo dibuja al recortar, igual para todos (ítems y herramientas), con ancho y ondulación como constantes (`OUTLINE`, `WOBBLE`), así que cambiar la línea nunca obliga a volver a renderizar. Tras cambiar un icono o el contorno: `python3 lib/scripts/build-ui-icons.py` y `node lib/scripts/export-ui.cjs`.
 
 `artifacts/vox/clay/terrain_clay.py` genera todo el terreno de suelo: hierba
 (`grass/block.png` y `block_2..4.png`), tierra (`ground/block.png`, `block_2..3.png`), arena

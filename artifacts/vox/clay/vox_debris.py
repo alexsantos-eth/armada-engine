@@ -12,14 +12,13 @@
 # anchor tile: the game puts the sprite on the ground where the piece stands, like any entity.
 # Needs Blender (the `blender` on the PATH, or the `bpy` pip module in this Python).
 import os
-import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
 
 import asset_tree
 from vox_models import render
 from vox_parts_pack import collected_pieces, piece_shift, pieces
-from vox_prefabs import SCALE, tile_volume, write
+from vox_prefabs import SCALE
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 # Every piece renders bare into its own folder (lib/assets/debris/p_<hash>/); for the ones the
@@ -30,21 +29,21 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 def boxes_of(shape, shift):
     """The boxes of a packed piece as vox_lib wants them: skill units, centred on the origin
     moved by `shift` voxels along x and y."""
-    return [dict(c=tuple((v + (shift[a] if a < 2 else 0)) * SCALE for a, v in enumerate(b["c"])), h=tuple(v * SCALE for v in b["h"]), r=b["r"] * SCALE,
-                 color="#" + b["color"], zs=0, pocket=None) for b in shape]
+    out = []
+    for b in shape:
+        box = dict(c=tuple((v + (shift[a] if a < 2 else 0)) * SCALE for a, v in enumerate(b["c"])),
+                   h=tuple(v * SCALE for v in b["h"]), r=b["r"] * SCALE, color="#" + b["color"], zs=0, pocket=None)
+        out.append(dict(box, **{k: b[k] for k in ("kind", "rot", "shear") if k in b}))
+    return out
 
 
 def build(name, shape, samples):
     stem = name.split("/")[-1]
     shift = piece_shift(shape)
     tiles = (2, 2, 1) if any(shift) else (1, 1, 1)
-    asset = "debris/" + stem                       # its folder: block.vox, sprite.png, normal.png, data.json
+    asset = "debris/" + stem                       # its folder: sprite.png, normal.png, data.json
     os.makedirs(asset_tree.folder(asset), exist_ok=True)
-    model = asset_tree.model(asset)
-    write(model, boxes_of(shape, shift), bounds=tile_volume(tiles))
-    sprite = asset_tree.sprite(asset)
-    command = [sys.executable, os.path.join(HERE, "vox_render.py"), model, sprite, "--samples", str(samples)]
-    subprocess.run(command, check=True, stdout=subprocess.DEVNULL)
+    render(asset_tree.sprite(asset), boxes_of(shape, shift), tiles, samples)
     asset_tree.write_data(asset, tiles)
     print("  rendered", stem, flush=True)
 
