@@ -95,12 +95,12 @@ void main() {
         vec4 lamp = FireLights[i];
         vec2 away = (pixel - lamp.xy) / LightAxes;
         float reach = length(away) / lamp.w;
-        float fall = max(1.0 - reach, 0.0);
+        float fall = 1.0 - smoothstep(0.0, 1.0, reach);
         wash += fall * fall * lamp.z;
         halo += exp(-reach * reach * 14.0) * lamp.z;
     }
     vec3 warm = vec3(1.0, 0.42, 0.12);
-    colour = graded + colour * warm * wash * 2.3 + warm * halo * 0.17;
+    colour = graded + colour * warm * wash * 1.5 + warm * halo * 0.11;
     gl_FragColor = vec4(clamp(roll_off(colour), 0.0, 1.0), 1.0);
 }"#;
 

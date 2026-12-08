@@ -144,7 +144,7 @@ const float AMBIENT = 0.375;
 // roof catches it only slantwise.
 const float FIRE_HEIGHT = 0.4;
 // How much a fire's light moves the shade of a face: lit sides up, backs down.
-const float FIRE_SHAPING = 3.0;
+const float FIRE_SHAPING = 2.0;
 // How steep the swell tilts the water.
 const float WATER_TILT = 3.2;
 
@@ -376,7 +376,7 @@ vec3 light_by(vec3 colour, vec3 n, bool terrain, float gain) {
         vec3 to = normalize(vec3(-(away.x + away.y), -(away.x - away.y), FIRE_HEIGHT * 1.4142));
         facing += fall * fall * lamp.z * dot(n, to);
     }
-    light *= clamp(1.0 + facing * FIRE_SHAPING, 0.4, 1.8);
+    light *= clamp(1.0 + facing * FIRE_SHAPING, 0.5, 1.5);
     // How strongly it reads: more than 1 pushes the shade and the light further from plain colour.
     light = max(1.0 + (light - 1.0) * gain, 0.0);
     // The light adds in linear space, the sprite's colour is encoded: 1 / 2.2 brings it back.
