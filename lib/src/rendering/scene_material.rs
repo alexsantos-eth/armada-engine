@@ -148,9 +148,9 @@ const float FIRE_SHAPING = 3.0;
 // Sky and ground bounce the ambient is split in (shader-skills `hemisphereLight`): faces that look
 // up take the cool sky, faces that look sideways the warm ground, each of luma 1 so the average
 // stays AMBIENT. The sun adds warm on top, so shade reads cool against lit.
-const vec3 SKY = vec3(0.93, 0.99, 1.10);
-const vec3 GROUND = vec3(1.08, 0.98, 0.84);
-const vec3 SUN_TINT = vec3(1.04, 0.99, 0.90);
+const vec3 SKY = vec3(0.98, 1.0, 1.04);
+const vec3 GROUND = vec3(1.03, 0.99, 0.94);
+const vec3 SUN_TINT = vec3(1.0, 1.0, 0.97);
 // How steep the swell tilts the water.
 const float WATER_TILT = 3.2;
 // How far past the terminator the sun still reaches (`wrapDiffuse`), softening clay edges.

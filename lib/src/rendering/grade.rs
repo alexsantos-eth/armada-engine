@@ -11,6 +11,10 @@ use crate::rendering::depth_of_field::{
 };
 use crate::rendering::lens::lens_glsl;
 
+/// How much of each phase's saturation reaches the screen: the scene's clay colours are already
+/// vivid, so every phase is pulled a little towards grey.
+const PRESENT_SATURATION: f32 = 0.93;
+
 const VERTEX: &str = r#"#version 100
 attribute vec3 position;
 attribute vec2 texcoord;
@@ -362,7 +366,8 @@ impl GradeMaterial {
             .set_uniform("Tint", vec4(grade.tint.r, grade.tint.g, grade.tint.b, 1.0));
         self.material
             .set_uniform("Lift", vec4(grade.lift.r, grade.lift.g, grade.lift.b, 0.0));
-        self.material.set_uniform("Saturation", grade.saturation);
+        self.material
+            .set_uniform("Saturation", grade.saturation * PRESENT_SATURATION);
         self.material.set_uniform("TexelSize", texel_size);
         self.material.set_uniform("FocusDepth", focus);
         self.material.set_uniform("MenuBlur", menu_blur);
