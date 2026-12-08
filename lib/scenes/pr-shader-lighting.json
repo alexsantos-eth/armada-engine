@@ -1,0 +1,57 @@
+{
+  "world": "procedural",
+  "window": [
+    1200,
+    760
+  ],
+  "zoom": 0.8,
+  "phase": "day",
+  "centre": [
+    267,
+    204
+  ],
+  "player": [
+    267,
+    204
+  ],
+  "steps": [
+    {
+      "phase": "day"
+    },
+    "settle",
+    {
+      "wait": {
+        "frames": 150
+      }
+    },
+    {
+      "shot": "day.png"
+    },
+    {
+      "phase": "sunset"
+    },
+    "settle",
+    {
+      "wait": {
+        "frames": 150
+      }
+    },
+    {
+      "shot": "sunset.png"
+    },
+    {
+      "phase": "night"
+    },
+    "settle",
+    {
+      "wait": {
+        "frames": 150
+      }
+    },
+    {
+      "shot": "night.png"
+    }
+  ],
+  "out": "shots",
+  "maxFrames": 4000
+}
