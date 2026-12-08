@@ -55,6 +55,23 @@ uniform vec4 FireLights[8];
 "#;
 
 const FRAGMENT_BODY: &str = r#"
+// Khronos PBR Neutral tone map (shader-skills `tonemapNeutral`) without its black offset: colours
+// under START pass untouched and only the peak above it rolls off towards 1, keeping hue, so a
+// fire's glow on a bright face fades to white instead of clipping flat.
+const float START = 0.88;
+vec3 roll_off(vec3 c) {
+    c = max(c, 0.0);
+    float peak = max(c.r, max(c.g, c.b));
+    if (peak <= START) {
+        return c;
+    }
+    float d = 1.0 - START;
+    float rolled = 1.0 - d * d / (peak + d - START);
+    c *= rolled / peak;
+    float to_white = 1.0 - 1.0 / (0.15 * (peak - rolled) + 1.0);
+    return mix(c, vec3(rolled), to_white);
+}
+
 void main() {
     float radius = max(blurRadius(uv), MenuBlur);
     float focus = max(1.0 - radius / MaxBlurRadius, 0.0);
@@ -80,7 +97,7 @@ void main() {
     }
     vec3 warm = vec3(1.0, 0.42, 0.12);
     colour = graded + colour * warm * wash * 2.3 + warm * halo * 0.17;
-    gl_FragColor = vec4(clamp(colour, 0.0, 1.0), 1.0);
+    gl_FragColor = vec4(clamp(roll_off(colour), 0.0, 1.0), 1.0);
 }"#;
 
 /// The grade's fragment shader: its head, the depth-of-field reader, the lens and its body.

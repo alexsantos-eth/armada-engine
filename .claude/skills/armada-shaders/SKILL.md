@@ -30,8 +30,9 @@ Shadertoy (`mainImage`), raymarching y el bundler; aquí solo sirven las funcion
 | `hemisphereLight` | ambiente cielo frío / suelo cálido según `n.z` (`SKY`, `GROUND`) |
 | `wrapDiffuse` | `WRAP` suaviza el terminador del sol |
 | sol cálido vs sombra fría | `SUN_TINT` |
+| `tonemapNeutral` (sin el offset de negros) | `roll_off` en `rendering/grade.rs`: solo comprime picos > 0,88 (fuego), sin contraste |
 
-Pendientes que encajan: `tonemapNeutral`/`ACES` ligero en el grado, `vignette`, `fresnelSchlick` para
+Pendientes que encajan: `vignette`, `fresnelSchlick` para
 el brillo del agua, `blackbody` para el color de las luces de fuego.
 
 ## Cómo comprobar
