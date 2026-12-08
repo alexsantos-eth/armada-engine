@@ -249,7 +249,7 @@ pub const DAY_GRADE: PhaseGrade = PhaseGrade {
 /// Afternoon: golden light, between midday and sunset.
 pub const AFTERNOON_GRADE: PhaseGrade = PhaseGrade {
     tint: Color::new(1.0, 0.91, 0.76, 1.0),
-    saturation: 0.96,
+    saturation: 0.88,
     lift: Color::new(0.0, 0.0, 0.0, 1.0),
     sun: Vec3::new(0.6302, -0.415, 0.6562),
     relief: 0.7,
@@ -258,7 +258,7 @@ pub const AFTERNOON_GRADE: PhaseGrade = PhaseGrade {
 /// Sunset: the amber hour, punchier than dawn.
 pub const SUNSET_GRADE: PhaseGrade = PhaseGrade {
     tint: Color::new(1.0, 0.7, 0.45, 1.0),
-    saturation: 0.9,
+    saturation: 0.78,
     lift: Color::new(0.0, 0.0, 0.0, 1.0),
     sun: Vec3::new(-0.2935, -0.7856, 0.5446),
     relief: 0.35,
