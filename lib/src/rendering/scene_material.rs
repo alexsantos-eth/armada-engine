@@ -151,6 +151,9 @@ const float FIRE_SHAPING = 3.0;
 const vec3 SKY = vec3(0.93, 0.99, 1.10);
 const vec3 GROUND = vec3(1.08, 0.98, 0.84);
 const vec3 SUN_TINT = vec3(1.04, 0.99, 0.90);
+// How steep the swell tilts the water, and how much of the sky its tilted faces mirror.
+const float WATER_TILT = 3.2;
+const float WATER_MIRROR = 10.0;
 // How far past the terminator the sun still reaches (`wrapDiffuse`), softening clay edges.
 const float WRAP = 0.2;
 
@@ -224,6 +227,24 @@ vec3 cells(vec2 p, float phase) {
 // The colour of the water at world position `p` (cells), `shore` cells from the shore: a gradient
 // from turquoise in the shallows to deep blue, the light of a drifting cellular net on it, and the
 // foam that lies along the shore and round whatever stands in the water.
+// The sky the swell mirrors and the sun's glint on it, by Schlick's Fresnel (shader-skills
+// `fresnelSchlick`): the camera looks down at a fixed angle, so the angle that varies is the
+// tilt of each wave, read from a slope of smooth noise. Shallows stay clear, deep water mirrors.
+vec3 water_sheen(vec2 q, vec3 colour, float deep) {
+    float h = vnoise(q * 1.7 + vec2(Time * 0.12, -Time * 0.09)) + 0.5 * vnoise(q * 3.9 - vec2(Time * 0.2, 0.0));
+    vec2 slope = vec2(vnoise(q * 1.7 + vec2(0.35 + Time * 0.12, -Time * 0.09)) + 0.5 * vnoise(q * 3.9 + vec2(0.35 - Time * 0.2, 0.0)) - h,
+                      vnoise(q * 1.7 + vec2(Time * 0.12, 0.35 - Time * 0.09)) + 0.5 * vnoise(q * 3.9 + vec2(-Time * 0.2, 0.35)) - h);
+    vec3 n = normalize(vec3(-slope * WATER_TILT, 1.0));
+    // Towards the camera, in the model axes the sun is given in.
+    vec3 view = vec3(0.41, -0.41, 0.82);
+    float m = clamp(1.0 - dot(n, view), 0.0, 1.0);
+    float fresnel = 0.02 + 0.98 * m * m * m * m * m;
+    float reflectance = clamp(fresnel * WATER_MIRROR, 0.0, 0.6) * smoothstep(0.0, 0.5, deep);
+    vec3 mirrored = mix(colour, SKY * vec3(0.72, 0.9, 1.0), reflectance);
+    float glint = pow(max(dot(reflect(-view, n), Sun.xyz), 0.0), 40.0);
+    return mirrored + vec3(1.0, 0.95, 0.8) * glint * Sun.w * 0.5 * smoothstep(0.05, 0.6, deep);
+}
+
 vec4 water_paint(vec2 p, float shore) {
     float t = Time;
     float deep = smoothstep(0.0, 5.0, shore);
@@ -276,6 +297,7 @@ vec4 water_paint(vec2 p, float shore) {
     float fine_gap = fine.y - fine.x;
     float fine_lines = ((1.0 - smoothstep(0.0, 0.03, fine_gap)) * 0.22 + (1.0 - smoothstep(0.0, 0.12, fine_gap)) * 0.08) * lit_fine;
     colour += vec3(0.55, 0.98, 1.0) * (lines + fine_lines) * mix(0.85, 0.45, deep);
+    colour = water_sheen(q, colour, deep);
 
     // Foam: a band along the shore whose edge swells and recedes, broken into bubbles and lace.
     float swell = vnoise(p * 2.1 + vec2(t * 0.07, -t * 0.05)) - 0.5;
