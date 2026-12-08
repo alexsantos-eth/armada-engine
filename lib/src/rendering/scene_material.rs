@@ -144,17 +144,9 @@ const float AMBIENT = 0.375;
 // roof catches it only slantwise.
 const float FIRE_HEIGHT = 0.4;
 // How much a fire's light moves the shade of a face: lit sides up, backs down.
-const float FIRE_SHAPING = 3.0;
-// Sky and ground bounce the ambient is split in (shader-skills `hemisphereLight`): faces that look
-// up take the cool sky, faces that look sideways the warm ground, each of luma 1 so the average
-// stays AMBIENT. The sun adds warm on top, so shade reads cool against lit.
-const vec3 SKY = vec3(0.93, 0.99, 1.10);
-const vec3 GROUND = vec3(1.08, 0.98, 0.84);
-const vec3 SUN_TINT = vec3(1.04, 0.99, 0.90);
+const float FIRE_SHAPING = 2.0;
 // How steep the swell tilts the water.
 const float WATER_TILT = 3.2;
-// How far past the terminator the sun still reaches (`wrapDiffuse`), softening clay edges.
-const float WRAP = 0.2;
 
 
 // How sharply the cells' borders are blended together: higher is closer to straight edges.
@@ -365,13 +357,11 @@ float wall_foam(float s, float h) {
 
 // The colour of a face with normal `n` under the sun of the phase and the fires near it.
 vec3 light_by(vec3 colour, vec3 n, bool terrain, float gain) {
-    vec3 ambient = AMBIENT * mix(GROUND, SKY, clamp(n.z * 0.5 + 0.5, 0.0, 1.0));
-    float wrap = clamp((dot(n, Sun.xyz) + WRAP) / (1.0 + WRAP), 0.0, 1.0);
-    vec3 light = ambient + Sun.w * wrap * SUN_TINT;
+    float light = AMBIENT + Sun.w * max(dot(n, Sun.xyz), 0.0);
     if (terrain) {
         // The bumps on a top face read as many small shadows under a low sun: pull them towards
         // the light of flat ground, leaving the sides of a block as they are.
-        vec3 flat_light = AMBIENT * SKY + Sun.w * max(Sun.z, 0.0) * SUN_TINT;
+        float flat_light = AMBIENT + Sun.w * max(Sun.z, 0.0);
         light = mix(light, flat_light, (1.0 - Relief) * smoothstep(0.2, 0.5, n.z));
     }
     float facing = 0.0;
@@ -386,11 +376,11 @@ vec3 light_by(vec3 colour, vec3 n, bool terrain, float gain) {
         vec3 to = normalize(vec3(-(away.x + away.y), -(away.x - away.y), FIRE_HEIGHT * 1.4142));
         facing += fall * fall * lamp.z * dot(n, to);
     }
-    light *= clamp(1.0 + facing * FIRE_SHAPING, 0.4, 1.8);
+    light *= clamp(1.0 + facing * FIRE_SHAPING, 0.5, 1.5);
     // How strongly it reads: more than 1 pushes the shade and the light further from plain colour.
     light = max(1.0 + (light - 1.0) * gain, 0.0);
     // The light adds in linear space, the sprite's colour is encoded: 1 / 2.2 brings it back.
-    return colour * pow(clamp(light, 0.0, 1.8), vec3(0.4545));
+    return colour * pow(clamp(light, 0.0, 1.8), 0.4545);
 }
 
 // The sprite shaded by its normal. Sprites are drawn without light and carry their surface normals

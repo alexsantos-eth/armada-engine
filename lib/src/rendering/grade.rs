@@ -11,6 +11,10 @@ use crate::rendering::depth_of_field::{
 };
 use crate::rendering::lens::lens_glsl;
 
+/// How much of each phase's saturation reaches the screen: the scene's clay colours are already
+/// vivid, so every phase is pulled a little towards grey.
+const PRESENT_SATURATION: f32 = 0.93;
+
 const VERTEX: &str = r#"#version 100
 attribute vec3 position;
 attribute vec2 texcoord;
@@ -91,12 +95,12 @@ void main() {
         vec4 lamp = FireLights[i];
         vec2 away = (pixel - lamp.xy) / LightAxes;
         float reach = length(away) / lamp.w;
-        float fall = max(1.0 - reach, 0.0);
+        float fall = 1.0 - smoothstep(0.0, 1.0, reach);
         wash += fall * fall * lamp.z;
         halo += exp(-reach * reach * 14.0) * lamp.z;
     }
     vec3 warm = vec3(1.0, 0.42, 0.12);
-    colour = graded + colour * warm * wash * 2.3 + warm * halo * 0.17;
+    colour = graded + colour * warm * wash * 1.5 + warm * halo * 0.11;
     gl_FragColor = vec4(clamp(roll_off(colour), 0.0, 1.0), 1.0);
 }"#;
 
@@ -245,7 +249,7 @@ pub const DAY_GRADE: PhaseGrade = PhaseGrade {
 /// Afternoon: golden light, between midday and sunset.
 pub const AFTERNOON_GRADE: PhaseGrade = PhaseGrade {
     tint: Color::new(1.0, 0.91, 0.76, 1.0),
-    saturation: 1.05,
+    saturation: 0.88,
     lift: Color::new(0.0, 0.0, 0.0, 1.0),
     sun: Vec3::new(0.6302, -0.415, 0.6562),
     relief: 0.7,
@@ -254,7 +258,7 @@ pub const AFTERNOON_GRADE: PhaseGrade = PhaseGrade {
 /// Sunset: the amber hour, punchier than dawn.
 pub const SUNSET_GRADE: PhaseGrade = PhaseGrade {
     tint: Color::new(1.0, 0.7, 0.45, 1.0),
-    saturation: 1.1,
+    saturation: 0.78,
     lift: Color::new(0.0, 0.0, 0.0, 1.0),
     sun: Vec3::new(-0.2935, -0.7856, 0.5446),
     relief: 0.35,
@@ -362,7 +366,8 @@ impl GradeMaterial {
             .set_uniform("Tint", vec4(grade.tint.r, grade.tint.g, grade.tint.b, 1.0));
         self.material
             .set_uniform("Lift", vec4(grade.lift.r, grade.lift.g, grade.lift.b, 0.0));
-        self.material.set_uniform("Saturation", grade.saturation);
+        self.material
+            .set_uniform("Saturation", grade.saturation * PRESENT_SATURATION);
         self.material.set_uniform("TexelSize", texel_size);
         self.material.set_uniform("FocusDepth", focus);
         self.material.set_uniform("MenuBlur", menu_blur);

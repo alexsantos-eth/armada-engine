@@ -27,13 +27,12 @@ Shadertoy (`mainImage`), raymarching y el bundler; aquí solo sirven las funcion
 ## Mapa de técnicas ya aplicadas
 | shader-skills | Armada |
 | --- | --- |
-| `hemisphereLight` | ambiente cielo frío / suelo cálido según `n.z` (`SKY`, `GROUND`) |
-| `wrapDiffuse` | `WRAP` suaviza el terminador del sol |
-| sol cálido vs sombra fría | `SUN_TINT` |
 | `fresnelSchlick` | `water_sheen` en `scene_material.rs`: destello blanco del sol en el agua profunda según la inclinación del oleaje (`WATER_TILT`); el reflejo de cielo en manchas se probó y Alex lo rechazó |
 | `tonemapNeutral` (sin el offset de negros) | `roll_off` en `rendering/grade.rs`: solo comprime picos > 0,88 (fuego), sin contraste |
 
 Pendientes que encajan: `blackbody` para el color de las luces de fuego.
+
+Se probaron y se quitaron (Alex, 2026-12-08): luz hemisférica (`hemisphereLight`) y sol envolvente (`wrapDiffuse`) en `light_by`, porque subían la intensidad de la luz.
 
 ## Cómo comprobar
 Escena `lib/scenes/pr-shader-lighting.json` (día, atardecer, noche; `--scene`, ver skill
