@@ -24,8 +24,8 @@ pub struct EmitPoint {
     /// Columns per second along x and y, and blocks per second up.
     #[serde(default)]
     pub drift: [f64; 3],
-    /// Columns added to the cell centre the mote sorts in depth by: moves it in front of or
-    /// behind the sprite without moving it.
+    /// Columns added to the cell centre the mote sorts in depth by: moves it behind (positive)
+    /// or in front of (negative) the sprite without moving it.
     #[serde(default)]
     pub sort: [f64; 2],
 }
