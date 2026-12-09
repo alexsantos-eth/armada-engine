@@ -81,6 +81,9 @@ pub struct ChunkManager {
     wfc: Option<WfcCatalog>,
     /// The settlements whose zones reshape what grows where; `None` grows a zoneless world.
     settlements: Option<WorldSettlements>,
+    /// Counts the edits made from outside the stream (a column, an entity put or taken), so a
+    /// view that keeps something it worked out from the chunks knows when to work it out again.
+    revision: u64,
 }
 
 impl ChunkManager {
@@ -108,7 +111,14 @@ impl ChunkManager {
             biomes: None,
             wfc: None,
             settlements: None,
+            revision: 0,
         }
+    }
+
+    /// How many edits the world has had from outside the stream: it changes whenever a column or an
+    /// entity is put, replaced or taken away by hand.
+    pub fn revision(&self) -> u64 {
+        self.revision
     }
 
     /// The radii this streamer is using, already normalized.
@@ -533,6 +543,7 @@ impl ChunkManager {
     /// Injects a chunk's terrain, bypassing generation, with no entities on it: the ground an
     /// editor starts from.
     pub fn load_columns(&mut self, coord: ChunkCoord, columns: Vec<crate::terrain::TerrainColumn>) {
+        self.revision += 1;
         self.drain_job(coord);
         self.world.load_chunk(coord, columns);
         self.entities.insert(coord, Vec::new());
@@ -545,6 +556,7 @@ impl ChunkManager {
         elevation: i32,
         surface: crate::terrain::TerrainMaterial,
     ) -> Result<(), crate::world::EditError> {
+        self.revision += 1;
         self.world.edit_column(coord, elevation, surface)
     }
 
@@ -557,6 +569,7 @@ impl ChunkManager {
         if !self.world.is_discovered(coord) {
             return false;
         }
+        self.revision += 1;
         self.entities.entry(coord).or_default().push(entity);
         true
     }
@@ -566,6 +579,7 @@ impl ChunkManager {
         if !self.world.is_discovered(coord) {
             return false;
         }
+        self.revision += 1;
         self.entities.insert(coord, entities);
         true
     }
@@ -574,6 +588,7 @@ impl ChunkManager {
     pub fn remove_entity_at(&mut self, x: i32, y: i32) -> Option<Entity> {
         let coord = crate::grid::to_chunk_coord(crate::grid::WorldCoord { x, y });
         let entities = self.entities.get_mut(&coord)?;
+        self.revision += 1;
         let hit = entities.iter().position(|entity| {
             crate::entities::get_entity_footprint_for(entity)
                 .into_iter()

@@ -132,3 +132,56 @@ fn an_obstacle_on_dry_ground_leaves_the_water_alone() {
 
     assert_eq!(plain.at(0, 2), with.at(0, 2));
 }
+
+#[test]
+fn a_lake_reaching_an_unshown_chunk_keeps_its_open_shore() {
+    let size = iso::grid::CHUNK_SIZE;
+    let columns: Vec<TerrainColumn> = (0..size)
+        .flat_map(|y| (0..size).map(move |x| (x, y)))
+        .map(|(x, y)| {
+            let surface = if x < 4 {
+                TerrainMaterial::Water
+            } else {
+                TerrainMaterial::Grass
+            };
+            cell(x, y, surface, 0)
+        })
+        .collect();
+    let field = WaterField::from_chunks(std::iter::once(columns.as_slice()), []);
+    let open = field.at(0, 5).expect("water").shore;
+    let land = field.at(3, 5).expect("water").shore;
+    assert!(
+        open.iter().zip(land).any(|(open, land)| *open != land),
+        "the west edge borders the unknown, the east edge borders land"
+    );
+}
+
+#[test]
+fn the_water_stamp_holds_until_the_chunks_are_edited() {
+    use iso::grid::ChunkCoord;
+    let mut manager = iso::world::ChunkManager::new(
+        iso::terrain::TerrainGenerator::new(iso::terrain::TerrainConfig {
+            seed: 1,
+            min_elevation: -2,
+            max_elevation: 2,
+            height_scale: 48.0,
+            detail_scale: 16.0,
+            ground_threshold: 0.5,
+        })
+        .expect("valid config"),
+        iso::entities::EntityCatalog {
+            schema_version: iso::entities::validation::CATALOG_SCHEMA_VERSION,
+            entities: Vec::new(),
+        },
+    );
+    let shown = [ChunkCoord { cx: 0, cy: 0 }];
+    manager.set_focus(shown.to_vec());
+    manager.tick();
+    manager.settle();
+    let before = WaterStamp::of(&manager, &shown);
+    assert_eq!(before, WaterStamp::of(&manager, &shown));
+    manager
+        .edit_column(WorldCoord { x: 2, y: 2 }, 0, TerrainMaterial::Grass)
+        .expect("a discovered column");
+    assert_ne!(before, WaterStamp::of(&manager, &shown));
+}

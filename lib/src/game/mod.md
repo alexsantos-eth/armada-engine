@@ -113,6 +113,8 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 
 #### Funciones y métodos
 
+- [`WaterStamp`](ground.rs) — Lo que tenían los chunks visibles cuando se construyó un `WaterField`: el contador de ediciones del manager y, por chunk, dónde viven su terreno y sus entidades. Mientras no cambie, el fotograma reutiliza el campo de agua en vez de rehacerlo.
+  - Declaración: `pub(crate) struct WaterStamp { revision: u64, chunks: Vec<(ChunkCoord, usize, usize, usize, usize)> }`
 - [`WaterField`](ground.rs) — Índice de las casillas de agua de los chunks visibles del fotograma. Responde a terreno y reflejos sin volver a consultar el mundo por cada celda; si está vacío, la escena omite por completo la pasada de reflejos.
   - Declaración: `pub(crate) struct WaterField { cells: HashMap<(i32, i32), WaterCell> }`
 

@@ -102,7 +102,7 @@ Franjas de luz solar sobre los poblados, como mucho tres por poblado y cada una 
 #### Constantes
 
 - [`BAKE_BUDGET_MS`](shadow_view.rs) — Cuánto tiempo puede dedicar un fotograma a hornear sombras.
-  - Declaración: `pub const BAKE_BUDGET_MS: f64 = 3.0;`
+  - Declaración: `pub const BAKE_BUDGET_MS: f64 = 2.0;`
 
 - [`GROUND_SHADOW_LAYER`](shadow_view.rs) — Las sombras de terreno se dibujan sobre el terreno de su propia columna y bajo cualquier cosa situada sobre él.
   - Declaración: `pub const GROUND_SHADOW_LAYER: i32 = 1;`
@@ -150,8 +150,8 @@ Franjas de luz solar sobre los poblados, como mucho tres por poblado y cada una 
 - [`texture`](shadow_view_atlas.rs) — La textura, para entregársela al material de la escena.
   - Firma: `pub fn texture(&self) -> &Texture2D {`
 
-- [`put`](shadow_view_atlas.rs) — Coloca `map` en el slot de `coord` y devuelve el chunk desalojado de ese slot, si lo hay.
-  - Firma: `pub fn put(&mut self, coord: ChunkCoord, map: &ShadowMap) -> Option<ChunkCoord> {`
+- [`put_rows`](shadow_view_atlas.rs) — Coloca en el slot de `coord` una banda de filas de `map` y devuelve el chunk desalojado de ese slot, si lo hay; el mapa sube por bandas porque un móvil se atasca con una sola subida de 1,5 MB.
+  - Firma: `pub fn put_rows(&mut self, coord: ChunkCoord, map: &ShadowMap, from: u32, rows: u32) -> Option<ChunkCoord> {`
 - [`put_part`](shadow_view_atlas.rs) — Copia un parche sobre parte del mapa de `coord` en su hueco, y dice si el hueco estaba para recibirlo (y el parche cabe en él).
   - Firma: `pub fn put_part(&mut self, coord: ChunkCoord, copy: &iso::lighting::PatchCopy) -> bool {`
 

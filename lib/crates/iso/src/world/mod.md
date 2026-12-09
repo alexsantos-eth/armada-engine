@@ -108,6 +108,8 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 - [`set_entities`](chunk_manager.rs) — Reemplaza las entidades de un chunk descubierto e indica si ese chunk estaba cargado.
   - Firma: `pub fn set_entities(&mut self, coord: ChunkCoord, entities: Vec<Entity>) -> bool {`
 
+- [`revision`](chunk_manager.rs) — Cuántas ediciones a mano ha tenido el mundo (columna, entidad puesta, cambiada o quitada); quien guarda algo calculado de los chunks lo rehace cuando cambia.
+  - Firma: `pub fn revision(&self) -> u64 {`
 - [`remove_entity_at`](chunk_manager.rs) — Quita la entidad cuya huella cubre una casilla, si alguna la cubre.
   - Firma: `pub fn remove_entity_at(&mut self, x: i32, y: i32) -> Option<Entity> {`
 

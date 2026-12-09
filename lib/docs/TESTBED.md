@@ -108,7 +108,7 @@ la escena lo dice.
 `dir` va en los ejes del mundo, no en los de la pantalla: `[1, 0]` es `+x` (arriba a la derecha) y
 `[0, 1]` es `+y` (arriba a la izquierda). Se normaliza, así que `[3, 4]` vale.
 
-**`settle` es la pieza importante.** El horneado de sombras gasta solo 3 ms por fotograma y
+**`settle` es la pieza importante.** El horneado de sombras gasta solo 2 ms por fotograma y
 además entra con un fundido, así que una captura tomada demasiado pronto sale sin sombras. En vez
 de adivinar una espera, `settle` repite fotograma hasta que todos los chunks en pantalla están
 generados y su luz horneada y fundida del todo. Si `maxFrames` se agota antes, la corrida para y

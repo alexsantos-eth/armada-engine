@@ -67,13 +67,16 @@ impl ShadowVolumes {
 }
 
 /// How long a frame may spend baking shadows.
-pub const BAKE_BUDGET_MS: f64 = 3.0;
+pub const BAKE_BUDGET_MS: f64 = 2.0;
 
 /// How far along the ease-in a chunk is, in `[0, 1]`: zero when its bake lands, one later.
 fn fade_of(elapsed: f32) -> f32 {
     let t = (elapsed / PHASE_TRANSITION_SECONDS).clamp(0.0, 1.0);
     t * t * (3.0 - 2.0 * t)
 }
+
+/// Rows of a chunk's map sent to the atlas in one piece of work.
+const UPLOAD_ROWS: u32 = 204;
 
 /// Columns whose lattice is read off the map in one piece of work.
 const GROUND_SHADE_COLUMNS: usize = 128;
@@ -170,7 +173,7 @@ struct Pending {
 
 /// How many entities, and how many exposed faces, are shaded in one step of a chunk's bake.
 const ENTITIES_PER_STEP: usize = 16;
-const FACES_PER_STEP: usize = 24;
+const FACES_PER_STEP: usize = 8;
 
 /// The slice of a chunk's work a step covers: `count` items starting at `from`.
 #[derive(Clone, Copy)]
@@ -185,7 +188,7 @@ enum Reading {
     /// Laying the map itself, caster by caster.
     Map,
     /// Sending the laid map to the chunk's slot of the shadow atlas.
-    Upload,
+    Upload(u32),
     /// Reading back which columns carry any coverage, from this one on.
     Ground(usize),
     /// Shading the chunk's own entities, from this one on.
@@ -533,7 +536,8 @@ impl ShadowScene {
                 };
                 self.start(manager, coord);
             }
-            if self.advance(manager) {
+            let fin = self.advance(manager);
+            if fin {
                 let Some(job) = self.working.take() else {
                     return;
                 };
@@ -621,14 +625,21 @@ impl ShadowScene {
                     &job.ground,
                 );
                 if !more {
-                    job.stage = Reading::Upload;
+                    job.stage = Reading::Upload(0);
                 }
             }
-            Reading::Upload => {
-                if let Some(turned_out) = self.atlas.put(job.coord, &self.scratch) {
+            Reading::Upload(from) => {
+                if let Some(turned_out) =
+                    self.atlas
+                        .put_rows(job.coord, &self.scratch, from, UPLOAD_ROWS)
+                {
                     self.chunks.remove(&turned_out);
                 }
-                job.stage = Reading::Ground(0);
+                job.stage = if from + UPLOAD_ROWS >= shadow_view_atlas::SLOT_TEXELS {
+                    Reading::Ground(0)
+                } else {
+                    Reading::Upload(from + UPLOAD_ROWS)
+                };
             }
             Reading::Ground(from) => {
                 let done = self.ground_cover(
