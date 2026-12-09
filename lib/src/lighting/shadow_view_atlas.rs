@@ -173,22 +173,36 @@ impl ShadowAtlas {
         &self.texture
     }
 
-    /// Puts `map` in `coord`'s slot and returns the chunk turned out of that slot, if any.
-    pub fn put(&mut self, coord: ChunkCoord, map: &ShadowMap) -> Option<ChunkCoord> {
-        if map.width != SLOT_TEXELS || map.height != SLOT_TEXELS {
+    /// Puts `rows` rows of `map`, from row `from`, in `coord`'s slot and returns the chunk turned
+    /// out of that slot, if any. A slot is 1.5 MB, so the map goes up in bands, one per piece of
+    /// work: a phone stalls a whole frame on a single upload that size.
+    pub fn put_rows(
+        &mut self,
+        coord: ChunkCoord,
+        map: &ShadowMap,
+        from: u32,
+        rows: u32,
+    ) -> Option<ChunkCoord> {
+        if map.width != SLOT_TEXELS || map.height != SLOT_TEXELS || from >= SLOT_TEXELS {
             return None;
         }
         let (slot, turned_out) = self.slots.claim(coord);
         let (x, y) = slot_origin(slot);
+        let rows = rows.min(SLOT_TEXELS - from);
+        let start = (from * SLOT_TEXELS) as usize;
+        let end = start + (rows * SLOT_TEXELS) as usize;
+        let Some(band) = map.alpha.get(start..end) else {
+            return turned_out;
+        };
         unsafe {
             let gl = get_internal_gl();
             gl.quad_context.texture_update_part(
                 self.texture.raw_miniquad_id(),
                 x as i32,
-                y as i32,
+                (y + from) as i32,
                 SLOT_TEXELS as i32,
-                SLOT_TEXELS as i32,
-                &map.alpha,
+                rows as i32,
+                band,
             );
         }
         turned_out
