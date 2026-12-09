@@ -1,12 +1,17 @@
 //! The clay blob every particle is drawn as: a soft rounded lump inside the box of a voxel.
 
+use std::sync::OnceLock;
+
 use iso::player::VoxelFaces;
 use macroquad::prelude::Color;
 
 /// Corners round the rim of a blob.
-pub(crate) const SEGMENTS: usize = 14;
+pub(crate) const SEGMENTS: usize = 10;
 /// Corners round the rim of a cloud, enough to follow its lobes.
-pub(crate) const CLOUD_SEGMENTS: usize = 28;
+pub(crate) const CLOUD_SEGMENTS: usize = 18;
+/// How many different clouds a seed can pick: the shapes are grown once and shared, so a puff of
+/// smoke costs a copy and not a few hundred sines.
+const CLOUD_VARIANTS: u32 = 32;
 /// Where the inner ring sits, as a share of the rim's radius.
 const INNER: f32 = 0.55;
 /// How far the highlight sits off the middle, up and to the left, as a share of the radius.
@@ -39,13 +44,18 @@ fn weights(across: f32, down: f32) -> [f32; 3] {
 /// The blob that fills the box `faces` outlines: an ellipse as wide and tall as the voxel, with a
 /// middle point pulled towards the light and two rings of corners.
 pub(crate) fn blob(faces: &VoxelFaces) -> Blob {
-    shape(faces, SEGMENTS, &|_| 1.0)
+    static UNIT: OnceLock<Blob> = OnceLock::new();
+    fit(UNIT.get_or_init(|| shape(SEGMENTS, &|_| 1.0)), faces)
 }
 
 /// A little cloud in the same box: round lobes bunched together, as one outline so a see-through
 /// cloud never darkens where its lobes overlap.
 pub(crate) fn cloud(faces: &VoxelFaces) -> Blob {
-    shape(faces, CLOUD_SEGMENTS, &cloud_radius)
+    static UNIT: OnceLock<Blob> = OnceLock::new();
+    fit(
+        UNIT.get_or_init(|| shape(CLOUD_SEGMENTS, &cloud_radius)),
+        faces,
+    )
 }
 
 /// A cloud of its own shape: `seed` picks how many lobes it has, where they bunch and how big
@@ -54,8 +64,16 @@ pub(crate) fn cloud_of(faces: &VoxelFaces, seed: u32) -> Blob {
     if seed == 0 {
         return cloud(faces);
     }
-    let lobes = lobes_for(seed);
-    shape(faces, CLOUD_SEGMENTS, &|angle| reach_of(&lobes, angle))
+    static UNITS: OnceLock<Vec<Blob>> = OnceLock::new();
+    let units = UNITS.get_or_init(|| {
+        (1..=CLOUD_VARIANTS)
+            .map(|seed| {
+                let lobes = lobes_for(seed);
+                shape(CLOUD_SEGMENTS, &|angle| reach_of(&lobes, angle))
+            })
+            .collect()
+    });
+    fit(&units[((seed - 1) % CLOUD_VARIANTS) as usize], faces)
 }
 
 /// The lobes a seed grows: a heavy middle one and four to six around it, the upper ones bigger
@@ -109,21 +127,11 @@ fn reach_of(lobes: &[(f32, f32, f32)], angle: f32) -> f32 {
     reach
 }
 
-/// Fans a middle point and two rings of `segments` corners out to `radius_at(angle)` of the box.
-fn shape(faces: &VoxelFaces, segments: usize, radius_at: &dyn Fn(f32) -> f32) -> Blob {
-    let points = faces.top.iter().chain(&faces.left).chain(&faces.right);
-    let (mut left, mut right) = (f64::MAX, f64::MIN);
-    let (mut top, mut bottom) = (f64::MAX, f64::MIN);
-    for point in points {
-        left = left.min(point.0);
-        right = right.max(point.0);
-        top = top.min(point.1);
-        bottom = bottom.max(point.1);
-    }
-    let centre = (((left + right) / 2.0) as f32, ((top + bottom) / 2.0) as f32);
-    let radius = (((right - left) / 2.0) as f32, ((bottom - top) / 2.0) as f32);
+/// Fans a middle point and two rings of `segments` corners out to `radius_at(angle)` of a unit
+/// box, centred on the origin.
+fn shape(segments: usize, radius_at: &dyn Fn(f32) -> f32) -> Blob {
     let place = |across: f32, down: f32| Corner {
-        at: (centre.0 + across * radius.0, centre.1 + down * radius.1),
+        at: (across, down),
         weights: weights(across, down),
     };
     let mut corners = vec![place(HIGHLIGHT.0, HIGHLIGHT.1)];
@@ -145,6 +153,35 @@ fn shape(faces: &VoxelFaces, segments: usize, radius_at: &dyn Fn(f32) -> f32) ->
         indices.extend_from_slice(&[inner, outer_next, inner_next]);
     }
     Blob { corners, indices }
+}
+
+/// The unit blob stretched over the box `faces` outline.
+fn fit(unit: &Blob, faces: &VoxelFaces) -> Blob {
+    let points = faces.top.iter().chain(&faces.left).chain(&faces.right);
+    let (mut left, mut right) = (f64::MAX, f64::MIN);
+    let (mut top, mut bottom) = (f64::MAX, f64::MIN);
+    for point in points {
+        left = left.min(point.0);
+        right = right.max(point.0);
+        top = top.min(point.1);
+        bottom = bottom.max(point.1);
+    }
+    let centre = (((left + right) / 2.0) as f32, ((top + bottom) / 2.0) as f32);
+    let radius = (((right - left) / 2.0) as f32, ((bottom - top) / 2.0) as f32);
+    Blob {
+        corners: unit
+            .corners
+            .iter()
+            .map(|corner| Corner {
+                at: (
+                    centre.0 + corner.at.0 * radius.0,
+                    centre.1 + corner.at.1 * radius.1,
+                ),
+                weights: corner.weights,
+            })
+            .collect(),
+        indices: unit.indices.clone(),
+    }
 }
 
 /// A corner's colour when nothing lights it: the three faces' colours mixed by its weights.
