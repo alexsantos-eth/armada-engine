@@ -3467,7 +3467,7 @@
         "x": 352,
         "y": 1799,
         "width": 494,
-        "height": 291
+        "height": 285
       },
       "frames": null,
       "anchor": {
@@ -3476,9 +3476,9 @@
       },
       "ink": {
         "x": -0.790625,
-        "y": -0.722103,
+        "y": -0.703349,
         "width": 1.54375,
-        "height": 0.909588
+        "height": 0.890834
       },
       "colorVariants": 1,
       "sway": null

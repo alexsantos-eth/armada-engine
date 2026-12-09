@@ -743,7 +743,7 @@ def ship_curve(b, flags):
     return _cut_from(b, (centre, size, (ex, ex), ey, ez))
 
 
-def ship_bricks(layers, v0, tall=1.0, gap=1.0, r=2.2, tones=SHIP_TONES):
+def ship_bricks(layers, v0, tall=1.0, gap=1.0, r=3.0, tones=SHIP_TONES):
     """Studless clay bricks from a layer map: layers[w][u] is a row of tokens across v (from v0),
     each a brick of SHIP_U: its colour letter (`tones`) and, after it, the sides it is rounded off
     on (ship_curve), or "." for none. A layer `tall` bricks high makes a plate. The piece's pivot
@@ -760,10 +760,10 @@ def ship_bricks(layers, v0, tall=1.0, gap=1.0, r=2.2, tones=SHIP_TONES):
     return out
 
 
-SHIP_LONG, SHIP_WIDE, SHIP_TALL = 8, 4, 3          # the hull, in bricks (deck included)
+SHIP_LONG, SHIP_WIDE, SHIP_TALL = 7, 4, 3          # the hull, in bricks (deck included)
 
 
-def ship_block(u, v, w, size, color, gap=1.0, r=2.2):
+def ship_block(u, v, w, size, color, gap=1.0, r=3.0):
     """One crisp ship brick of `size` bricks (along u, v, w) whose first cell is (u, v, w)."""
     U = SHIP_U
     lo = [u - 0.5, v - 0.5, w]
@@ -772,28 +772,28 @@ def ship_block(u, v, w, size, color, gap=1.0, r=2.2):
 
 
 def ship_hull(_color):
-    """The body of the ship, the reference brick by brick: 8 long (u, tail to nose), 4 across, two
-    courses of hull and, behind the canopy (which sits on the hull over u 3..5), a deck that steps up
+    """The body of the ship, the reference brick by brick, kept chunky: 7 long (u, tail to nose), 4 across, two
+    courses of hull and, behind the canopy (which sits on the hull over u 2..4), a deck that steps up
     to a red block carrying the fin, reaching back under it. Its belly is rounded off along both
     sides; the nose is a red block two wide with its edges rounded, flanked by two cream pieces two
     courses tall rounded off like it and in plan, so the red tip does not stick out alone. A red brick low on
     each side by the nose holds a dark hatch."""
     U = SHIP_U
     out = ship_bricks([
-        ["Csu C C Cpu", "Rsu C C Rpu", "Rsu C C Rpu", "Csu C C Cpu", "Csu C C Cpu", "Rsu C C Rpu",
-         "Cfu R R Cfu", ". Rfu Rfu ."],
-        ["C C C C", "C C C C", "C C C C", "C C C C", "C C C C", "C C C C", "C R R C", ". Rfh Rfh ."],
-        ["Csh C C Cph", "Csh R R Cph", "Csh R R Cph"],
-        [". C C .", ". R R .", ". Rfh Rfh ."],
+        ["Csu C C Cpu", "Rsu C C Rpu", "Csu C C Cpu", "Csu C C Cpu", "Rsu C C Rpu", "Cfu R R Cfu",
+         ". Rfu Rfu ."],
+        ["C C C C", "C C C C", "C C C C", "C C C C", "C C C C", "C R R C", ". Rfh Rfh ."],
+        ["Csh C C Cph", "Csh R R Cph"],
+        [". C C .", ". Rfh Rfh ."],
     ], v0=-1.5)
     for v in (-1.5, 1.5):        # the nose's cream corners: rounded like the red tip, and in plan
         side = 1 if v > 0 else -1
-        corner = ((6.5 * U, (v - side * 0.5) * U, U), (U, U, U), (2, 2), 2, 2)
-        out.append(_cut_from(ship_block(7, v, 0, (1, 1, 2), CREAM), corner))
+        corner = ((5.5 * U, (v - side * 0.5) * U, U), (U, U, U), (2, 2), 2, 2)
+        out.append(_cut_from(ship_block(6, v, 0, (1, 1, 2), CREAM), corner))
     for v in (-0.5, 0.5):                                  # the deck under the fin's overhang
         out.append(ship_curve(ship_block(-1, v, 3, (1, 1, 1), CREAM), "bh"))
     for side in (-1, 1):                       # the hatches: a dark square pressed into a red brick
-        out.append(box(5 * U, side * (2 * U - 0.6), 0.22 * U, 7.5, 2.4, 7.5, SHIP_DARK, 1.4))
+        out.append(box(4 * U, side * (2 * U - 0.6), 0.22 * U, 7.5, 2.4, 7.5, SHIP_DARK, 1.4))
     return out
 
 
@@ -823,12 +823,12 @@ def ship_fin(_color):
 
 
 def ship_wing(_color):
-    """A wing, three bricks out from the hull (+y) and two of chord, a plate thick: red at the
+    """A wing, three bricks out from the hull (+y) and two of chord, a brick thick: red at the
     root, cream, and a red tip rounded off in plan."""
-    return ship_bricks([["R C Rbp", "R C Rfp"]], v0=0, tall=0.75, gap=0.8)
+    return ship_bricks([["R C Rbp", "R C Rfp"]], v0=0, tall=1.0, gap=0.8)
 
 
-SHIP_TYRE = (9.5, 19.0, 11.5)       # the engine's tyre: inner and outer radius, depth of a ring (voxels)
+SHIP_TYRE = (10.0, 21.0, 12.5)       # the engine's tyre: inner and outer radius, depth of a ring (voxels)
 
 
 def ship_engine(color):
@@ -864,13 +864,13 @@ def ship():
     crater (vox_buildings.crashed_ship); the space minigame flies it (artifacts/vox/space)."""
     U, back = SHIP_U, -SHIP_LONG / 2 * SHIP_U
     out = moved(piece("ship_hull"), back + U / 2, 0, 0)
-    out += moved(piece("ship_canopy"), back + 3 * U + U / 2, 0, 2 * U)
+    out += moved(piece("ship_canopy"), back + 2 * U + U / 2, 0, 2 * U)
     out += moved(piece("ship_fin"), back - U / 2, 0, 4 * U)
     wing = piece("ship_wing")
-    out += moved(wing, back + 2 * U + U / 2, 2 * U + U / 2, U)
-    out += posed(wing, rot_z(math.pi), back + 3 * U + U / 2, -2 * U - U / 2, U)
+    out += moved(wing, back + U + U / 2, 2 * U + U / 2, U)
+    out += posed(wing, rot_z(math.pi), back + 2 * U + U / 2, -2 * U - U / 2, U)
     for side in (-1, 1):
-        out += posed(piece("ship_engine"), IDENTITY, back - 0.55 * U, side * 1.5 * U, 2.0 * U)
+        out += posed(piece("ship_engine"), IDENTITY, back - 0.55 * U, side * 1.55 * U, 2.1 * U)
     return out
 
 
