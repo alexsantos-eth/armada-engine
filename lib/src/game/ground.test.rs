@@ -132,3 +132,26 @@ fn an_obstacle_on_dry_ground_leaves_the_water_alone() {
 
     assert_eq!(plain.at(0, 2), with.at(0, 2));
 }
+
+#[test]
+fn a_lake_reaching_an_unshown_chunk_keeps_its_open_shore() {
+    let size = iso::grid::CHUNK_SIZE;
+    let columns: Vec<TerrainColumn> = (0..size)
+        .flat_map(|y| (0..size).map(move |x| (x, y)))
+        .map(|(x, y)| {
+            let surface = if x < 4 {
+                TerrainMaterial::Water
+            } else {
+                TerrainMaterial::Grass
+            };
+            cell(x, y, surface, 0)
+        })
+        .collect();
+    let field = WaterField::from_chunks(std::iter::once(columns.as_slice()), []);
+    let open = field.at(0, 5).expect("water").shore;
+    let land = field.at(3, 5).expect("water").shore;
+    assert!(
+        open.iter().zip(land).any(|(open, land)| *open != land),
+        "the west edge borders the unknown, the east edge borders land"
+    );
+}

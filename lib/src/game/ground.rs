@@ -74,9 +74,12 @@ impl WaterField {
         obstacles: impl IntoIterator<Item = (i32, i32)>,
     ) -> Self {
         let mut cells = HashMap::new();
-        let mut land = HashSet::new();
+        let mut shown = HashSet::new();
         let mut bounds: Option<((i32, i32), (i32, i32))> = None;
         for columns in chunks {
+            if let Some(first) = columns.first() {
+                shown.insert(iso::grid::to_chunk_coord(first.coord));
+            }
             for column in columns {
                 let at = (column.coord.x, column.coord.y);
                 bounds = Some(bounds.map_or((at, at), |(min, max)| {
@@ -87,16 +90,31 @@ impl WaterField {
                 }));
                 if let Some(cell) = water_cell_of(Some(*column)) {
                     cells.insert(at, cell);
-                } else {
-                    land.insert(at);
                 }
             }
         }
         if let Some((min, max)) = bounds.filter(|_| !cells.is_empty()) {
-            land.extend(obstacles.into_iter().filter(|at| cells.contains_key(at)));
-            let shore = ShoreField::new(min, max, |x, y| !land.contains(&(x, y)));
-            for (&(x, y), cell) in &mut cells {
-                cell.shore = shore.corners(x, y);
+            // Land is every cell of a shown chunk that holds no water, and each obstacle in the
+            // water: a set of the few obstacles and a lookup in the water, not a set of every cell.
+            let blocked: HashSet<(i32, i32)> = obstacles
+                .into_iter()
+                .filter(|at| cells.contains_key(at))
+                .collect();
+            let is_land = |x: i32, y: i32| {
+                blocked.contains(&(x, y))
+                    || (!cells.contains_key(&(x, y))
+                        && shown
+                            .contains(&iso::grid::to_chunk_coord(iso::grid::WorldCoord { x, y })))
+            };
+            let shore = ShoreField::new(min, max, |x, y| !is_land(x, y));
+            let corners: Vec<((i32, i32), [f32; 4])> = cells
+                .keys()
+                .map(|&(x, y)| ((x, y), shore.corners(x, y)))
+                .collect();
+            for (at, shore) in corners {
+                if let Some(cell) = cells.get_mut(&at) {
+                    cell.shore = shore;
+                }
             }
         }
         Self { cells }
