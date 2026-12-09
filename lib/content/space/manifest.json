@@ -5,7 +5,7 @@
   "meshes": [
     {
       "name": "ship",
-      "vertices": 8252,
+      "vertices": 8248,
       "indices": 48000,
       "triangles": 16000,
       "radius": 26.324,
@@ -14,8 +14,8 @@
         29.06,
         48.51
       ],
-      "bytes": 261056,
-      "skin_triangles": 165252
+      "bytes": 260976,
+      "skin_triangles": 165036
     },
     {
       "name": "planet_home",

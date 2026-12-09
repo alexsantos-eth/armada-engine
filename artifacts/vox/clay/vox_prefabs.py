@@ -776,11 +776,11 @@ def ship_hull(_color):
     courses of hull and, behind the canopy (which sits on the hull over u 2..4), a deck that steps up
     to a red block carrying the fin, reaching back under it. Its belly is rounded off along both
     sides; the nose is a red block two wide with its edges rounded, flanked by two cream pieces two
-    courses tall rounded off like it and in plan, so the red tip does not stick out alone. A red brick low on
-    each side by the nose holds a dark hatch."""
+    courses tall rounded off like it and in plan, so the red tip does not stick out alone. A red brick sits low on
+    each side by the nose."""
     U = SHIP_U
     out = ship_bricks([
-        ["Csu C C Cpu", "Rsu C C Rpu", "Csu C C Cpu", "Csu C C Cpu", "Rsu C C Rpu", "Cfu R R Cfu",
+        ["Csu C C Cpu", "Rsu C C Rpu", "Csu C C Cpu", "Csu C C Cpu", "Rsu C C Rpu", "Csu R R Cpu",
          ". Rfu Rfu ."],
         ["C C C C", "C C C C", "C C C C", "C C C C", "C C C C", "C R R C", ". Rfh Rfh ."],
         ["Csh C C Cph", "Csh R R Cph"],
@@ -792,8 +792,6 @@ def ship_hull(_color):
         out.append(_cut_from(ship_block(6, v, 0, (1, 1, 2), CREAM), corner))
     for v in (-0.5, 0.5):                                  # the deck under the fin's overhang
         out.append(ship_curve(ship_block(-1, v, 3, (1, 1, 1), CREAM), "bh"))
-    for side in (-1, 1):                       # the hatches: a dark square pressed into a red brick
-        out.append(box(4 * U, side * (2 * U - 0.6), 0.22 * U, 7.5, 2.4, 7.5, SHIP_DARK, 1.4))
     return out
 
 
