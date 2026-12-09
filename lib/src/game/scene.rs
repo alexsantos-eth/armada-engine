@@ -27,7 +27,7 @@ use crate::game::config::{
     PLAYER_XRAY, SceneMetrics, chop_sheet,
 };
 use crate::game::frame::FrameView;
-use crate::game::ground::WaterField;
+use crate::game::ground::{WaterField, WaterStamp};
 use crate::game::state::Game;
 use crate::lighting::shadow_view;
 use crate::player::body_motion::{BodyMoment, BodyScale, body_quad};
@@ -661,22 +661,26 @@ impl Game {
         self.occlusion.begin(view.frame_ms);
         let xray = PLAYER_XRAY && self.player.motion != iso::player::PlayerMotionType::Gathering;
         let player = xray.then(|| self.player_cover(view)).flatten();
-        let water = WaterField::from_chunks(
-            view.culled
-                .iter()
-                .filter(|coord| self.manager.is_visible(**coord))
-                .filter_map(|coord| self.manager.terrain_chunk(*coord)),
-            view.culled
-                .iter()
-                .filter(|coord| self.manager.is_visible(**coord))
-                .filter_map(|coord| self.manager.entities_chunk(*coord))
-                .flatten()
-                .flat_map(|entity| {
-                    iso::entities::get_entity_footprint_for(entity)
-                        .into_iter()
-                        .map(|cell| (cell.x, cell.y))
-                }),
-        );
+        let stamp = WaterStamp::of(&self.manager, &view.culled);
+        let water = match self.water_cache.take() {
+            Some((kept, field)) if kept == stamp => field,
+            _ => WaterField::from_chunks(
+                view.culled
+                    .iter()
+                    .filter(|coord| self.manager.is_visible(**coord))
+                    .filter_map(|coord| self.manager.terrain_chunk(*coord)),
+                view.culled
+                    .iter()
+                    .filter(|coord| self.manager.is_visible(**coord))
+                    .filter_map(|coord| self.manager.entities_chunk(*coord))
+                    .flatten()
+                    .flat_map(|entity| {
+                        iso::entities::get_entity_footprint_for(entity)
+                            .into_iter()
+                            .map(|cell| (cell.x, cell.y))
+                    }),
+            ),
+        };
         self.fire_spots.clear();
         self.effect_spots.clear();
         self.market_marks.clear();
@@ -690,6 +694,7 @@ impl Game {
         self.collect_particles(view);
         self.collect_fires(view);
         self.update_soundscape(view.frame_ms);
+        self.water_cache = Some((stamp, water));
 
         SceneStats {
             chunks_drawn,

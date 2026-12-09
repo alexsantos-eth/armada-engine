@@ -619,3 +619,19 @@ fn a_budgeted_manager_places_the_same_world_a_few_frames_later() {
     let budgeted = serde_json::to_value(budgeted.save_all()).expect("serialises");
     assert_eq!(plain, budgeted);
 }
+
+#[test]
+fn hand_edits_count_in_the_revision_and_streaming_does_not() {
+    let mut manager = ChunkManager::new(generator(), catalog());
+    manager.set_focus(vec![ChunkCoord { cx: 0, cy: 0 }]);
+    manager.tick();
+    manager.settle();
+    assert_eq!(manager.revision(), 0);
+    let at = crate::grid::WorldCoord { x: 1, y: 1 };
+    manager
+        .edit_column(at, 0, crate::terrain::TerrainMaterial::Grass)
+        .expect("a discovered column");
+    assert_eq!(manager.revision(), 1);
+    manager.remove_entity_at(1, 1);
+    assert_eq!(manager.revision(), 2);
+}

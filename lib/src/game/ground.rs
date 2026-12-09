@@ -59,6 +59,40 @@ fn water_cell_of(column: Option<TerrainColumn>) -> Option<WaterCell> {
     })
 }
 
+/// What the visible chunks held when a [`WaterField`] was built from them: the manager's edit
+/// count and, for every chunk, where its terrain and its entities live. A chunk that streams in,
+/// out or fills with entities changes it, and so does any hand edit.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct WaterStamp {
+    revision: u64,
+    chunks: Vec<(iso::grid::ChunkCoord, usize, usize, usize, usize)>,
+}
+
+impl WaterStamp {
+    /// The stamp of the chunks in `shown`.
+    pub(crate) fn of(manager: &ChunkManager, shown: &[iso::grid::ChunkCoord]) -> Self {
+        let chunks = shown
+            .iter()
+            .filter(|coord| manager.is_visible(**coord))
+            .map(|coord| {
+                let terrain = manager.terrain_chunk(*coord).unwrap_or(&[]);
+                let entities = manager.entities_chunk(*coord).unwrap_or(&[]);
+                (
+                    *coord,
+                    terrain.as_ptr() as usize,
+                    terrain.len(),
+                    entities.as_ptr() as usize,
+                    entities.len(),
+                )
+            })
+            .collect();
+        Self {
+            revision: manager.revision(),
+            chunks,
+        }
+    }
+}
+
 /// The water of every cell drawn this frame, by absolute cell: what the reflections and the terrain
 /// ask instead of walking the world cell by cell.
 pub(crate) struct WaterField {

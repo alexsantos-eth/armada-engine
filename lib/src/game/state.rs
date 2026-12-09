@@ -97,6 +97,11 @@ pub(crate) struct Game {
     pub(crate) flip: FlipMotion,
     /// The fade of each entity sprite the player stands behind.
     pub(crate) occlusion: iso::scene_order::OcclusionFades,
+    /// The water field of the last frame and what it was built from, kept while that holds.
+    pub(crate) water_cache: Option<(
+        crate::game::ground::WaterStamp,
+        crate::game::ground::WaterField,
+    )>,
     pub(crate) drawn_at: (f64, f64),
     pub(crate) dust: DustPuffs,
     /// The motes and fireflies drifting over the world; view state like the dust.
@@ -673,6 +678,7 @@ impl Game {
             body: BodyMotion::default(),
             flip: FlipMotion::default(),
             occlusion: iso::scene_order::OcclusionFades::default(),
+            water_cache: None,
             drawn_at: (spawned.x, spawned.y),
             dust: DustPuffs::new(),
             particles: AmbientParticles::new(WORLD_SEED),
