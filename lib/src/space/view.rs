@@ -8,7 +8,7 @@ use iso::space::{Meteor, Planet, Pose, SpaceEvent, SpaceState, planet_position};
 use macroquad::prelude::*;
 
 use super::camera::{CameraView, ChaseCamera, glam_of};
-use super::glow::{Falloff, GlowMaterial, Twinkle, billboard, mesh_of};
+use super::glow::{Falloff, GlowMaterial, SmokeMaterial, Twinkle, billboard, mesh_of};
 use super::material::{Lighting, SpaceMaterial, Surface, sun_direction};
 use super::mesh_asset::{self, SpaceMesh};
 use super::sky::{GRADIENT_TOP, Sky, draw_backdrop};
@@ -175,6 +175,7 @@ pub(crate) struct SpaceView {
     meshes: SpaceMeshes,
     lit: SpaceMaterial,
     glow: GlowMaterial,
+    smoke: SmokeMaterial,
     sky: Sky,
     camera: ChaseCamera,
     thrusters: Thrusters,
@@ -188,6 +189,7 @@ impl SpaceView {
             meshes: SpaceMeshes::load().await?,
             lit: SpaceMaterial::load()?,
             glow: GlowMaterial::load()?,
+            smoke: SmokeMaterial::load()?,
             sky: Sky::new(seed),
             camera: ChaseCamera::new(ship),
             thrusters: Thrusters::new(seed),
@@ -216,6 +218,7 @@ impl SpaceView {
             &Flame {
                 nozzles: &nozzles,
                 exhaust: -glam_of(pose.forward()),
+                up: glam_of(pose.axes().1),
                 velocity: glam_of(state.ship.velocity),
                 boost: state.ship.boost,
             },
@@ -357,6 +360,10 @@ impl SpaceView {
         self.glow.bind();
         self.glow
             .draw(&mesh_of(&halo), Mat4::IDENTITY, Falloff::Soft);
+        self.glow.release();
+        self.smoke
+            .draw(&mesh_of(&self.thrusters.smoke_quads(right, up, origin)));
+        self.glow.bind();
         self.glow
             .draw(&mesh_of(&sparks), Mat4::IDENTITY, Falloff::Soft);
         self.glow.release();

@@ -4,6 +4,7 @@ fn flame(nozzles: &[Vec3], boost: bool) -> Flame<'_> {
     Flame {
         nozzles,
         exhaust: -Vec3::Z,
+        up: Vec3::Y,
         velocity: Vec3::ZERO,
         boost,
     }
@@ -79,6 +80,7 @@ fn a_fast_ship_leaves_a_continuous_stream_not_clumps() {
         let flame = Flame {
             nozzles: &[at],
             exhaust: -Vec3::Z,
+            up: Vec3::Y,
             velocity,
             boost: true,
         };
@@ -102,6 +104,7 @@ fn sparks_carry_the_ships_velocity_plus_the_exhaust() {
     let flame = Flame {
         nozzles: &nozzles,
         exhaust: -Vec3::Z,
+        up: Vec3::Y,
         velocity,
         boost: false,
     };
@@ -121,4 +124,79 @@ impl super::Thrusters {
     pub(crate) fn len(&self) -> usize {
         self.sparks.len()
     }
+}
+
+#[test]
+fn smoke_trails_behind_the_flame_and_fades() {
+    let mut thrusters = run(false);
+    assert!(thrusters.puffs.len() > 5);
+    assert!(thrusters.puffs.iter().all(|p| p.velocity.z < 0.0));
+    assert!(
+        thrusters
+            .puffs
+            .iter()
+            .all(|p| p.position.z < -SMOKE_START + 0.5)
+    );
+    for puff in &mut thrusters.puffs {
+        puff.age = 0.0;
+    }
+    let young = thrusters.smoke_quads(Vec3::X, Vec3::Y, Vec3::ZERO);
+    for puff in &mut thrusters.puffs {
+        puff.age = puff.life * 0.5;
+    }
+    let middle = thrusters.smoke_quads(Vec3::X, Vec3::Y, Vec3::ZERO);
+    for puff in &mut thrusters.puffs {
+        puff.age = puff.life * 0.97;
+    }
+    let old = thrusters.smoke_quads(Vec3::X, Vec3::Y, Vec3::ZERO);
+    let width = |quad: &[Vertex; 4]| (quad[2].position - quad[0].position).length();
+    assert!(width(&middle[0]) > width(&young[0]));
+    assert!(old[0][0].color[3] < middle[0][0].color[3]);
+    assert!(young[0][0].color[3] < middle[0][0].color[3]);
+}
+
+#[test]
+fn smoke_is_capped_dies_and_draws_oldest_first() {
+    let nozzles = [Vec3::ZERO];
+    let mut thrusters = Thrusters::new(5);
+    for _ in 0..600 {
+        thrusters.update(&flame(&nozzles, true), 1.0 / 30.0);
+        assert!(thrusters.puffs.len() <= MAX_PUFFS);
+    }
+    let quads = thrusters.smoke_quads(Vec3::X, Vec3::Y, Vec3::ZERO);
+    let ages: Vec<f32> = {
+        let mut ages: Vec<f32> = thrusters.puffs.iter().map(|p| p.age).collect();
+        ages.sort_by(|a, b| b.total_cmp(a));
+        ages
+    };
+    assert_eq!(quads.len(), ages.len());
+    let none: [Vec3; 0] = [];
+    for _ in 0..120 {
+        thrusters.update(&flame(&none, false), 1.0 / 30.0);
+    }
+    assert!(thrusters.puffs.is_empty());
+}
+
+#[test]
+fn a_fast_ship_leaves_its_smoke_trailing_behind() {
+    let mut thrusters = Thrusters::new(6);
+    let velocity = vec3(0.0, 0.0, 100.0);
+    let mut at = Vec3::ZERO;
+    for _ in 0..60 {
+        at += velocity / 60.0;
+        let flame = Flame {
+            nozzles: &[at],
+            exhaust: -Vec3::Z,
+            up: Vec3::Y,
+            velocity,
+            boost: false,
+        };
+        thrusters.update(&flame, 1.0 / 60.0);
+    }
+    let furthest = thrusters
+        .puffs
+        .iter()
+        .map(|p| at.z - p.position.z)
+        .fold(0.0, f32::max);
+    assert!(furthest > 20.0, "the plume only trails {furthest} units");
 }

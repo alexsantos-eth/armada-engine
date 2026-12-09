@@ -55,6 +55,7 @@ Lo que se mueve sobre las entidades con `asset.effect` en su blueprint (`"effect
 | `effect` | Entidad | Qué dibuja |
 | -------- | ------- | ---------- |
 | `torch` | `torch_post` | La llama de la fogata a la mitad, en la copa del poste; chispas (1,8/s) y un hilo de humo (0,9/s) |
+| `engines` | `crashed_ship` | Humo gris claro y suave, más grande que el de la antorcha, que sube de las dos toberas de la nave estrellada |
 | `brazier` | `brazier` | Dos llamas de la fogata lado a lado, más bajas; chispas (5/s), sin humo |
 | `lantern` | `hanging_lantern` | Farola de hierro con cristal que parpadea, colgada de tres eslabones; péndulo de 2,3 s y ±0,3 rad bajo el gancho |
 | `flies` | `fly_swarm`, `fly_swarm_bones`, `fly_swarm_sand` | 12 moscas en órbitas de Lissajous con zumbido, alrededor de un punto que deriva despacio |
@@ -72,3 +73,8 @@ Lo que se mueve sobre las entidades con `asset.effect` en su blueprint (`"effect
 Los anclajes (la copa de la antorcha, el cuenco del brasero, el gancho de la farola, la boca del géiser, las mechas) se miden en vóxeles de los modelos de `artifacts/vox/clay/vox_buildings.py`, que los nombran en sus comentarios: si se mueve una pieza allí, hay que mover la constante aquí.
 
 Como la fogata, las llamas reciben el grade de la fase: de noche se oscurecen igual que el resto de la escena (no hay luz emisiva).
+
+
+**Puntos de humo editables (`lib/data/emitters.json`, `emit_points.rs`).** Una lista por efecto (hoy `engines`); cada punto lleva `at` (vóxeles desde el centro de la casilla y el suelo, en los ejes del modelo: x e y van cruzadas respecto al juego), `rate` (por segundo), `scale`, `spread`, `drift` (columnas/s en x e y, bloques/s hacia arriba) y `sort` (columnas que se suman a la casilla por la que la partícula se ordena en profundidad: positivo lo manda detrás del sprite, negativo delante; si pasa de ~1,5 lo tapa el suelo). Para mover una boquilla basta editar ese archivo.
+
+El humo y el vapor no son todos el mismo grumo: cada partícula tiene su `phase`, que `blob::cloud_of` convierte en una nube propia (4 a 7 lóbulos, más grandes arriba) y `look()` en un tamaño y un brillo propios; el degradado de tres caras da el volumen (claro arriba, oscuro abajo).

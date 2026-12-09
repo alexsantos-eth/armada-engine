@@ -169,7 +169,8 @@
     {
       "id": "crashed_ship",
       "asset": {
-        "sprite": "/assets/building/block_crashed_ship.png"
+        "sprite": "/assets/building/block_crashed_ship.png",
+        "effect": "engines"
       },
       "shape": {
         "height": 2,

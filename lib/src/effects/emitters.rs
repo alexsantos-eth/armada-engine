@@ -6,6 +6,7 @@ use iso::projection::ProjectionConfig;
 use macroquad::prelude::Color;
 
 use crate::assets::sprites::SpriteDraw;
+use crate::effects::emit_points::points;
 use crate::effects::fire::{
     FireSpot, Flame, VoxelAt, colour, fade, flames, sort_key, spot_phase, voxel_draw,
 };
@@ -15,8 +16,8 @@ pub const MAX_MOTES: usize = 260;
 
 /// Model voxels per column and per block: the anchors below are measured in the models of
 /// `artifacts/vox/clay/vox_buildings.py`, whose comments name the same points.
-const VOX_PER_COLUMN: f64 = 128.0;
-const VOX_PER_BLOCK: f64 = 85.0;
+pub(crate) const VOX_PER_COLUMN: f64 = 128.0;
+pub(crate) const VOX_PER_BLOCK: f64 = 85.0;
 
 /// A point of a model, in voxels from its tile's foot, as columns and blocks from the cell centre
 /// and the ground.
@@ -85,6 +86,8 @@ const LEAF_REST: f64 = 1600.0;
 
 /// How strongly the scene's light shades the voxels of the effects.
 const VOXEL_LIGHT: f32 = 2.0;
+/// Smoke is shaded far less than solid voxels: a grey wisp with dark faces reads as soot.
+const SMOKE_LIGHT: f32 = 0.6;
 
 /// How strongly the light shades a falling leaf: gentler, so its underside is not near black.
 const LEAF_LIGHT: f32 = 0.6;
@@ -101,7 +104,10 @@ pub fn flame_height(kind: EntityEffect) -> Option<f64> {
         EntityEffect::Brazier => Some(BRAZIER_BOWL.2),
         EntityEffect::Lantern => Some(LANTERN_HOOK.2 - LANTERN_DROP / VOX_PER_BLOCK),
         EntityEffect::Candles => Some(CANDLE_WICKS[0].2),
-        EntityEffect::Flies | EntityEffect::Geyser | EntityEffect::Leaves => None,
+        EntityEffect::Flies
+        | EntityEffect::Geyser
+        | EntityEffect::Leaves
+        | EntityEffect::Engines => None,
     }
 }
 
@@ -130,7 +136,7 @@ impl MoteKind {
             MoteKind::Spark => None,
             MoteKind::Drop | MoteKind::Steam => Some(WATER_LIGHT),
             MoteKind::Leaf => Some(LEAF_LIGHT),
-            _ => Some(VOXEL_LIGHT),
+            MoteKind::Smoke => Some(SMOKE_LIGHT),
         }
     }
 }
@@ -153,6 +159,8 @@ struct Mote {
     age_ms: f64,
     life_ms: f64,
     phase: f64,
+    /// How much bigger than a torch's wisp it is drawn.
+    scale: f64,
 }
 
 /// What every animated entity in view throws off. View state: real time, never saved.
@@ -246,7 +254,7 @@ impl Emitters {
                         size: f64,
                         colours: [Color; 3],
                         lit: Option<f32>,
-                        cloudy: bool| {
+                        cloudy: Option<u32>| {
             let draw = voxel_draw(
                 at,
                 sort_key(source, projection),
@@ -259,7 +267,10 @@ impl Emitters {
                 Some(strength) => draw.lit(strength),
                 None => draw,
             };
-            draws.push(if cloudy { draw.cloud() } else { draw });
+            draws.push(match cloudy {
+                Some(seed) => draw.cloud_seeded(seed),
+                None => draw,
+            });
         };
         for spot in spots {
             for part in parts(spot, time_ms) {
@@ -269,7 +280,7 @@ impl Emitters {
                     part.size,
                     part.colours,
                     part.lit.then_some(VOXEL_LIGHT),
-                    false,
+                    None,
                 );
             }
         }
@@ -280,7 +291,8 @@ impl Emitters {
                 y: mote.y,
                 height: mote.height,
             };
-            let cloudy = matches!(mote.kind, MoteKind::Smoke | MoteKind::Steam);
+            let cloudy = matches!(mote.kind, MoteKind::Smoke | MoteKind::Steam)
+                .then(|| ((mote.phase * 1_000_003.0) as u32).max(1));
             push(&mote.source, at, size, colours, mote.kind.light(), cloudy);
         }
     }
@@ -305,6 +317,7 @@ impl Emitters {
             age_ms: 0.0,
             life_ms: 1000.0,
             phase,
+            scale: 1.0,
         };
         match kind {
             MoteKind::Spark => {
@@ -325,6 +338,29 @@ impl Emitters {
                 mote.vy = self.range(-0.22, 0.22);
                 mote.vz = self.range(0.7, 1.0);
                 mote.life_ms = self.range(550.0, 1100.0);
+            }
+            MoteKind::Smoke if !points(spot.kind).is_empty() => {
+                let list = points(spot.kind);
+                let total: f64 = list.iter().map(|p| p.rate).sum();
+                let mut pick = self.unit() * total;
+                let point = list
+                    .iter()
+                    .find(|p| {
+                        pick -= p.rate;
+                        pick <= 0.0
+                    })
+                    .unwrap_or(&list[0]);
+                let anchor = point.anchor();
+                mote.x += anchor.0 + self.range(-point.spread, point.spread);
+                mote.y += anchor.1 + self.range(-point.spread, point.spread);
+                mote.height += anchor.2;
+                mote.vx = point.drift[0] * self.range(0.6, 1.4);
+                mote.vy = point.drift[1] * self.range(0.6, 1.4);
+                mote.vz = point.drift[2] * self.range(0.8, 1.2);
+                mote.life_ms = self.range(2000.0, 3000.0);
+                mote.scale = point.scale;
+                mote.source.x += point.sort[0];
+                mote.source.y += point.sort[1];
             }
             MoteKind::Smoke => {
                 mote.x += TORCH_CUP.0;
@@ -425,6 +461,10 @@ fn rates(spot: &EffectSpot, time_ms: f64) -> Vec<(MoteKind, f64)> {
             ]
         }
         EntityEffect::Leaves => vec![(MoteKind::Leaf, LEAF_RATE)],
+        EntityEffect::Engines => vec![(
+            MoteKind::Smoke,
+            points(spot.kind).iter().map(|p| p.rate).sum(),
+        )],
         EntityEffect::Lantern | EntityEffect::Flies | EntityEffect::Candles => Vec::new(),
     }
 }
@@ -472,7 +512,7 @@ fn parts(spot: &EffectSpot, time_ms: f64) -> Vec<Part> {
         EntityEffect::Lantern => lantern(&at, time_ms, phase),
         EntityEffect::Flies => flies(&at, time_ms, phase),
         EntityEffect::Candles => candles(&at, time_ms, phase),
-        EntityEffect::Geyser | EntityEffect::Leaves => Vec::new(),
+        EntityEffect::Geyser | EntityEffect::Leaves | EntityEffect::Engines => Vec::new(),
     }
 }
 
@@ -659,10 +699,19 @@ fn look(mote: &Mote) -> (f64, [Color; 3]) {
                 [0xffe08au32, 0xffa638, 0xe5701c].map(|c| colour(c, (fade * glow) as f32)),
             )
         }
-        MoteKind::Smoke => (
-            0.035 + 0.045 * grow,
-            [0x8d8a86u32, 0x74716e, 0x625f5c].map(|c| colour(c, (fade * 0.42) as f32)),
-        ),
+        MoteKind::Smoke => {
+            // Each puff has its own size and a touch of its own brightness.
+            let own = (mote.phase * 7.31).fract();
+            let bright = (0.94 + 0.12 * (mote.phase * 3.7).fract()) as f32;
+            (
+                (0.035 + 0.045 * grow) * mote.scale * (0.8 + 0.55 * own),
+                [0xcfccc8u32, 0xadaaa6, 0x85827e].map(|c| {
+                    let base = colour(c, (fade * 0.6 * mote.scale.min(1.4)) as f32);
+                    let lift = |channel: f32| (channel * bright).min(1.0);
+                    Color::new(lift(base.r), lift(base.g), lift(base.b), base.a)
+                }),
+            )
+        }
         MoteKind::Drop => (
             0.024,
             [0xf4fcffu32, 0xd5ecf3, 0xb3d8e2].map(|c| colour(c, (fade * 0.95) as f32)),

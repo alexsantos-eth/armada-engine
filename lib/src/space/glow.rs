@@ -3,8 +3,8 @@
 //! not written, so a planet hides a glow behind it.
 
 use macroquad::miniquad::{
-    BlendFactor, BlendState, Comparison, CullFace, Equation, PipelineParams, UniformDesc,
-    UniformType,
+    BlendFactor, BlendState, BlendValue, Comparison, CullFace, Equation, PipelineParams,
+    UniformDesc, UniformType,
 };
 use macroquad::models::{Mesh, Vertex};
 use macroquad::prelude::*;
@@ -45,6 +45,19 @@ void main() {
     float level = pow(soft, Falloff);
     float pulse = 1.0 - twinkle.z * (0.5 + 0.5 * sin(_Time.x * twinkle.y + twinkle.x));
     gl_FragColor = vec4(paint.rgb * (level * paint.a * pulse), 1.0);
+}"#;
+
+const SMOKE_FRAGMENT: &str = r#"#version 100
+precision mediump float;
+
+varying lowp vec4 paint;
+varying mediump vec2 spot;
+varying mediump vec3 twinkle;
+
+void main() {
+    float away = length(spot - vec2(0.5)) * 2.0;
+    float puff = smoothstep(1.0, 0.45, away);
+    gl_FragColor = vec4(paint.rgb, paint.a * puff);
 }"#;
 
 /// How a glow's brightness falls from its centre to its rim: higher is tighter.
@@ -178,6 +191,55 @@ impl GlowMaterial {
             draw_mesh(mesh);
         }
         gl.quad_gl.pop_model_matrix();
+    }
+}
+
+/// The smoke shader: the same quads as the glows, but painted over the scene with ordinary alpha
+/// blending, so a puff darkens what is behind it instead of lighting it.
+pub(crate) struct SmokeMaterial {
+    material: Material,
+}
+
+impl SmokeMaterial {
+    /// Compiles the shader.
+    pub(crate) fn load() -> Result<Self, String> {
+        let material = load_material(
+            ShaderSource::Glsl {
+                vertex: VERTEX,
+                fragment: SMOKE_FRAGMENT,
+            },
+            MaterialParams {
+                pipeline_params: PipelineParams {
+                    depth_test: Comparison::LessOrEqual,
+                    depth_write: false,
+                    cull_face: CullFace::Nothing,
+                    color_blend: Some(BlendState::new(
+                        Equation::Add,
+                        BlendFactor::Value(BlendValue::SourceAlpha),
+                        BlendFactor::OneMinusValue(BlendValue::SourceAlpha),
+                    )),
+                    alpha_blend: Some(BlendState::new(
+                        Equation::Add,
+                        BlendFactor::Zero,
+                        BlendFactor::One,
+                    )),
+                    ..Default::default()
+                },
+                uniforms: Vec::new(),
+                textures: Vec::new(),
+            },
+        )
+        .map_err(|error| format!("cannot compile the smoke shader: {error}"))?;
+        Ok(Self { material })
+    }
+
+    /// Draws `meshes` as smoke.
+    pub(crate) fn draw(&self, meshes: &[Mesh]) {
+        gl_use_material(&self.material);
+        for mesh in meshes {
+            draw_mesh(mesh);
+        }
+        gl_use_default_material();
     }
 }
 

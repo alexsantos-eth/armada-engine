@@ -1,0 +1,12 @@
+{
+  "window": [1280, 800],
+  "space": { "system": 0, "t": 12.0 },
+  "steps": [
+    { "wait": { "frames": 90 } },
+    { "shot": "space-smoke-cruise.png" },
+    { "fly": { "yaw": 0.5, "pitch": 0.1, "frames": 60 } },
+    { "shot": "space-smoke-turn.png" }
+  ],
+  "out": "shots",
+  "maxFrames": 400
+}

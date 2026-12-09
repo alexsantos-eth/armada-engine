@@ -1,0 +1,47 @@
+{
+  "world": "blank",
+  "window": [
+    1280,
+    800
+  ],
+  "zoom": 1.7,
+  "phase": "day",
+  "centre": [
+    16,
+    16
+  ],
+  "player": [
+    16,
+    16
+  ],
+  "edits": [
+    {
+      "place": {
+        "at": [
+          12,
+          15
+        ],
+        "blueprint": "crashed_ship"
+      }
+    }
+  ],
+  "steps": [
+    "settle",
+    {
+      "teleport": [
+        12,
+        16
+      ]
+    },
+    {
+      "wait": {
+        "frames": 200
+      }
+    },
+    {
+      "shot": "ship-smoke.png"
+    }
+  ],
+  "out": "shots",
+  "maxFrames": 600
+}

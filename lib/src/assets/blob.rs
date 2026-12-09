@@ -39,13 +39,46 @@ fn weights(across: f32, down: f32) -> [f32; 3] {
 /// The blob that fills the box `faces` outlines: an ellipse as wide and tall as the voxel, with a
 /// middle point pulled towards the light and two rings of corners.
 pub(crate) fn blob(faces: &VoxelFaces) -> Blob {
-    shape(faces, SEGMENTS, |_| 1.0)
+    shape(faces, SEGMENTS, &|_| 1.0)
 }
 
 /// A little cloud in the same box: round lobes bunched together, as one outline so a see-through
 /// cloud never darkens where its lobes overlap.
 pub(crate) fn cloud(faces: &VoxelFaces) -> Blob {
-    shape(faces, CLOUD_SEGMENTS, cloud_radius)
+    shape(faces, CLOUD_SEGMENTS, &cloud_radius)
+}
+
+/// A cloud of its own shape: `seed` picks how many lobes it has, where they bunch and how big
+/// each is, so no two puffs of smoke look alike. Seed 0 is the plain [`cloud`].
+pub(crate) fn cloud_of(faces: &VoxelFaces, seed: u32) -> Blob {
+    if seed == 0 {
+        return cloud(faces);
+    }
+    let lobes = lobes_for(seed);
+    shape(faces, CLOUD_SEGMENTS, &|angle| reach_of(&lobes, angle))
+}
+
+/// The lobes a seed grows: a heavy middle one and four to six around it, the upper ones bigger
+/// (a cauliflower top, a thinner underside), each pushed and sized at random.
+fn lobes_for(seed: u32) -> Vec<(f32, f32, f32)> {
+    let mut state = seed.wrapping_mul(0x9E37_79B9) | 1;
+    let mut next = move || {
+        state ^= state << 13;
+        state ^= state >> 17;
+        state ^= state << 5;
+        state as f32 / u32::MAX as f32
+    };
+    let count = 4 + (next() * 3.0) as usize;
+    let mut lobes = vec![(next() * 0.2 - 0.1, next() * 0.2 - 0.05, 0.5 + next() * 0.16)];
+    let turn = next() * std::f32::consts::TAU;
+    for index in 0..count {
+        let angle = turn + std::f32::consts::TAU * (index as f32 + next() * 0.7) / count as f32;
+        let far = 0.3 + next() * 0.28;
+        let (across, down) = (far * angle.cos(), far * angle.sin());
+        let upper = if down < 0.0 { 0.08 } else { -0.04 };
+        lobes.push((across, down, 0.34 + next() * 0.2 + upper));
+    }
+    lobes
 }
 
 /// Lobes `(across, down, radius)` of a cloud, in the unit ellipse; each holds the centre.
@@ -59,9 +92,14 @@ const LOBES: [(f32, f32, f32); 6] = [
 ];
 /// How far the cloud's outline reaches along `angle`: the farthest edge of any lobe.
 fn cloud_radius(angle: f32) -> f32 {
+    reach_of(&LOBES, angle)
+}
+
+/// The same for any set of `lobes`.
+fn reach_of(lobes: &[(f32, f32, f32)], angle: f32) -> f32 {
     let (sin, cos) = angle.sin_cos();
     let mut reach = 0.0_f32;
-    for (across, down, radius) in LOBES {
+    for &(across, down, radius) in lobes {
         let along = cos * across + sin * down;
         let room = along * along - (across * across + down * down) + radius * radius;
         if room >= 0.0 {
@@ -72,7 +110,7 @@ fn cloud_radius(angle: f32) -> f32 {
 }
 
 /// Fans a middle point and two rings of `segments` corners out to `radius_at(angle)` of the box.
-fn shape(faces: &VoxelFaces, segments: usize, radius_at: fn(f32) -> f32) -> Blob {
+fn shape(faces: &VoxelFaces, segments: usize, radius_at: &dyn Fn(f32) -> f32) -> Blob {
     let points = faces.top.iter().chain(&faces.left).chain(&faces.right);
     let (mut left, mut right) = (f64::MAX, f64::MIN);
     let (mut top, mut bottom) = (f64::MAX, f64::MIN);

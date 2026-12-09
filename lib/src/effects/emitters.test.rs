@@ -244,7 +244,18 @@ fn only_what_burns_has_a_flame_to_light_from() {
 }
 
 #[test]
-fn water_is_shaded_gentler_than_smoke() {
-    assert!(MoteKind::Drop.light() < MoteKind::Smoke.light());
+fn smoke_and_water_are_shaded_gentler_than_solid_voxels() {
+    assert!(MoteKind::Smoke.light() <= MoteKind::Drop.light());
+    assert!(MoteKind::Drop.light().unwrap() < VOXEL_LIGHT);
     assert_eq!(MoteKind::Steam.light(), MoteKind::Drop.light());
+}
+
+#[test]
+fn a_crashed_ship_smokes_from_both_engines_and_nothing_else() {
+    let mut emitters = Emitters::new(5);
+    run(&mut emitters, 0.0, 4.0, &[spot(EntityEffect::Engines)]);
+    assert!(count(&emitters, MoteKind::Smoke) > 0);
+    assert_eq!(count(&emitters, MoteKind::Spark), 0);
+    let sides: Vec<bool> = emitters.motes.iter().map(|m| m.x > 4.5).collect();
+    assert!(sides.contains(&true) && sides.contains(&false));
 }
