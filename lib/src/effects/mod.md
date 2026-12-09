@@ -76,3 +76,5 @@ Como la fogata, las llamas reciben el grade de la fase: de noche se oscurecen ig
 
 
 **Puntos de humo editables (`lib/data/emitters.json`, `emit_points.rs`).** Una lista por efecto (hoy `engines`); cada punto lleva `at` (vóxeles desde el centro de la casilla y el suelo, en los ejes del modelo: x e y van cruzadas respecto al juego), `rate` (por segundo), `scale`, `spread`, `drift` (columnas/s en x e y, bloques/s hacia arriba) y `sort` (columnas que se suman a la casilla por la que la partícula se ordena en profundidad: positivo lo manda detrás del sprite, negativo delante; si pasa de ~1,5 lo tapa el suelo). Para mover una boquilla basta editar ese archivo.
+
+El humo y el vapor no son todos el mismo grumo: cada partícula tiene su `phase`, que `blob::cloud_of` convierte en una nube propia (4 a 7 lóbulos, más grandes arriba) y `look()` en un tamaño y un brillo propios; el degradado de tres caras da el volumen (claro arriba, oscuro abajo).

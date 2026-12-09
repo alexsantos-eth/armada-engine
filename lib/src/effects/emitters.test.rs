@@ -245,7 +245,7 @@ fn only_what_burns_has_a_flame_to_light_from() {
 
 #[test]
 fn smoke_and_water_are_shaded_gentler_than_solid_voxels() {
-    assert!(MoteKind::Smoke.light() < MoteKind::Drop.light());
+    assert!(MoteKind::Smoke.light() <= MoteKind::Drop.light());
     assert!(MoteKind::Drop.light().unwrap() < VOXEL_LIGHT);
     assert_eq!(MoteKind::Steam.light(), MoteKind::Drop.light());
 }

@@ -577,16 +577,19 @@ impl SpriteAtlas {
         faces: &VoxelFaces,
         colours: &[Color; 3],
         lit: Option<f32>,
-        cloud: bool,
+        cloud: Option<u32>,
     ) {
-        use crate::assets::blob::{blob, cloud as cloud_of, shaded};
+        use crate::assets::blob::{blob, cloud_of, shaded};
         use crate::rendering::scene_material::{blob_flag, blob_weights};
         let (u, v) = self.white.unwrap_or((0.0, 0.0));
         let texture = self.white.map(|_| self.textures[ATLAS_TEXTURE].clone());
-        let shape = if cloud { cloud_of(faces) } else { blob(faces) };
+        let shape = match cloud {
+            Some(seed) => cloud_of(faces, seed),
+            None => blob(faces),
+        };
         let mesh = self.begin_mesh(texture);
         for corner in &shape.corners {
-            let colour = if lit.is_some() {
+            let colour = if lit.is_some() && cloud.is_none() {
                 colours[0]
             } else {
                 shaded(corner, colours)
@@ -1083,8 +1086,9 @@ pub enum DrawKind {
         /// How strongly the scene's light shades it from its faces' normals (1 as a sprite is);
         /// `None` draws it as is.
         lit: Option<f32>,
-        /// Drawn as a little cloud of lobes instead of a round blob.
-        cloud: bool,
+        /// Drawn as a little cloud of lobes instead of a round blob, of the shape this seed grows
+        /// (0 is the plain one).
+        cloud: Option<u32>,
     },
     /// The baked shadow on one exposed vertical face of the ground.
     FaceShadow {
@@ -1389,7 +1393,7 @@ impl SpriteDraw {
                 faces,
                 colours,
                 lit: None,
-                cloud: false,
+                cloud: None,
             },
         }
     }
@@ -1407,7 +1411,15 @@ impl SpriteDraw {
     /// steam, dust and pollen; fire, sparks and leaves stay round.
     pub fn cloud(mut self) -> Self {
         if let DrawKind::Voxel { cloud, .. } = &mut self.kind {
-            *cloud = true;
+            *cloud = Some(0);
+        }
+        self
+    }
+
+    /// The same cloud, of the shape `seed` grows, so a stream of smoke has no two puffs alike.
+    pub fn cloud_seeded(mut self, seed: u32) -> Self {
+        if let DrawKind::Voxel { cloud, .. } = &mut self.kind {
+            *cloud = Some(seed.max(1));
         }
         self
     }

@@ -105,3 +105,36 @@ fn a_clouds_weights_add_up_to_one() {
         assert!((sum - 1.0).abs() < 1e-5);
     }
 }
+
+#[test]
+fn seeds_grow_different_clouds_and_the_same_seed_the_same_one() {
+    let shape = |seed| {
+        cloud_of(&unit(), seed)
+            .corners
+            .iter()
+            .map(|c| c.at)
+            .collect::<Vec<_>>()
+    };
+    assert_ne!(shape(1), shape(2));
+    assert_ne!(shape(7), shape(123_456));
+    assert_eq!(shape(9), shape(9));
+    let plain: Vec<_> = cloud(&unit()).corners.iter().map(|c| c.at).collect();
+    assert_eq!(shape(0), plain);
+}
+
+#[test]
+fn a_seeded_cloud_stays_in_its_box_and_keeps_its_weights() {
+    for seed in 1..200 {
+        let grown = cloud_of(&unit(), seed);
+        assert_eq!(grown.corners.len(), 1 + 2 * CLOUD_SEGMENTS);
+        for corner in &grown.corners {
+            let sum: f32 = corner.weights.iter().sum();
+            assert!((sum - 1.0).abs() < 1e-5);
+        }
+        let rim = lobes_for(seed);
+        for step in 0..CLOUD_SEGMENTS {
+            let angle = std::f32::consts::TAU * step as f32 / CLOUD_SEGMENTS as f32;
+            assert!(reach_of(&rim, angle) < 1.25, "seed {seed} bulges too far");
+        }
+    }
+}
