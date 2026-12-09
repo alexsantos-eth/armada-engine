@@ -763,42 +763,63 @@ def ship_bricks(layers, v0, tall=1.0, gap=1.0, r=2.2, tones=SHIP_TONES):
 SHIP_LONG, SHIP_WIDE, SHIP_TALL = 8, 4, 3          # the hull, in bricks (deck included)
 
 
+def ship_block(u, v, w, size, color, gap=1.0, r=2.2):
+    """One crisp ship brick of `size` bricks (along u, v, w) whose first cell is (u, v, w)."""
+    U = SHIP_U
+    lo = [u - 0.5, v - 0.5, w]
+    return dict(box((lo[0] + size[0] / 2) * U, (lo[1] + size[1] / 2) * U, w * U, size[0] * U - gap,
+                    size[1] * U - gap, size[2] * U - gap, color, r), crisp=True)
+
+
 def ship_hull(_color):
     """The body of the ship, the reference brick by brick: 8 long (u, tail to nose), 4 across, two
     courses of hull and, behind the canopy (which sits on the hull over u 3..5), a deck that steps up
-    to a red block carrying the fin. Its belly is rounded off along both sides and the nose is a red
-    block two wide with its edges rounded, between cream cheeks. A red brick low on each side by the nose
-    holds a dark hatch."""
+    to a red block carrying the fin, reaching back under it. Its belly is rounded off along both
+    sides; the nose is a red block two wide with its edges rounded, flanked by two cream pieces two
+    courses tall rounded off like it and in plan, so the red tip does not stick out alone. A red brick low on
+    each side by the nose holds a dark hatch."""
     U = SHIP_U
     out = ship_bricks([
         ["Csu C C Cpu", "Rsu C C Rpu", "Rsu C C Rpu", "Csu C C Cpu", "Csu C C Cpu", "Rsu C C Rpu",
          "Cfu R R Cfu", ". Rfu Rfu ."],
         ["C C C C", "C C C C", "C C C C", "C C C C", "C C C C", "C C C C", "C R R C", ". Rfh Rfh ."],
         ["Csh C C Cph", "Csh R R Cph", "Csh R R Cph"],
-        [". Cbh Cbh .", ". R R .", ". Rfh Rfh ."],
+        [". C C .", ". R R .", ". Rfh Rfh ."],
     ], v0=-1.5)
+    for v in (-1.5, 1.5):        # the nose's cream corners: rounded like the red tip, and in plan
+        side = 1 if v > 0 else -1
+        corner = ((6.5 * U, (v - side * 0.5) * U, U), (U, U, U), (2, 2), 2, 2)
+        out.append(_cut_from(ship_block(7, v, 0, (1, 1, 2), CREAM), corner))
+    for v in (-0.5, 0.5):                                  # the deck under the fin's overhang
+        out.append(ship_curve(ship_block(-1, v, 3, (1, 1, 1), CREAM), "bh"))
     for side in (-1, 1):                       # the hatches: a dark square pressed into a red brick
         out.append(box(5 * U, side * (2 * U - 0.6), 0.22 * U, 7.5, 2.4, 7.5, SHIP_DARK, 1.4))
     return out
 
 
 def ship_canopy(_color):
-    """The glass canopy, four bricks across and three long, two courses: its sides and its front
-    rounded off by slope edges and dome corners, so it reads as the reference's curved panes. Its
-    pivot is the middle of the foot of its back row."""
-    return ship_bricks([
-        ["G G G G", "G G G G", "Gfsh Gfh Gfh Gfph"],
-        ["Gsh G G Gph", "Gfsh Gfh Gfh Gfph"],
-    ], v0=-1.5, gap=0.8, r=1.8)
+    """The glass canopy, four bricks across, three long and two courses tall, every pane cut from one
+    dome: a back row of bricks, then one curved pane per column, two long and two tall, whose front
+    is a single quarter round down to the hull. Its pivot is the middle of the foot of its back row."""
+    U = SHIP_U
+    dome = ((0.5 * U, 0, 0), (2 * U, 2.1 * U, 2 * U), (14, 2), 8, 2)
+    out = []
+    for i in range(4):
+        v = i - 1.5
+        out += [_cut_from(ship_block(0, v, w, (1, 1, 1), GLASS, 0.8, 1.8), dome) for w in (0, 1)]
+        out.append(_cut_from(ship_block(1, v, 0, (2, 1, 2), GLASS, 0.8, 1.8), dome))
+    return out
 
 
 def ship_fin(_color):
-    """The tail fin, a little thinner than a brick: two courses, the upper one shorter, so its red
-    leading edge slants back over the cream. Its pivot is the bottom middle of its front brick."""
-    return [dict(b, h=(b["h"][0], b["h"][1] * 0.8, b["h"][2])) for b in ship_bricks([
-        ["C", "C", "Rfh"],
-        ["Cbh", "Rfh"],
-    ], v0=0)]
+    """The tail fin, a little thinner than a brick, two courses tall: a cream column at the back and
+    in front of it one red ramp, two long and two tall, its leading edge a straight slope. Its pivot
+    is the bottom middle of its back brick."""
+    U = SHIP_U
+    ramp = ((0.5 * U, 0, 0), (2 * U, FAR, 2 * U), (1, 1), 2, 1)
+    out = [ship_block(0, 0, w, (1, 1, 1), CREAM) for w in (0, 1)]
+    out.append(_cut_from(ship_block(1, 0, 0, (2, 1, 2), RED), ramp))
+    return [dict(b, h=(b["h"][0], b["h"][1] * 0.8, b["h"][2])) for b in out]
 
 
 def ship_wing(_color):
