@@ -6,6 +6,7 @@ use iso::projection::ProjectionConfig;
 use macroquad::prelude::Color;
 
 use crate::assets::sprites::SpriteDraw;
+use crate::effects::emit_points::points;
 use crate::effects::fire::{
     FireSpot, Flame, VoxelAt, colour, fade, flames, sort_key, spot_phase, voxel_draw,
 };
@@ -15,8 +16,8 @@ pub const MAX_MOTES: usize = 260;
 
 /// Model voxels per column and per block: the anchors below are measured in the models of
 /// `artifacts/vox/clay/vox_buildings.py`, whose comments name the same points.
-const VOX_PER_COLUMN: f64 = 128.0;
-const VOX_PER_BLOCK: f64 = 85.0;
+pub(crate) const VOX_PER_COLUMN: f64 = 128.0;
+pub(crate) const VOX_PER_BLOCK: f64 = 85.0;
 
 /// A point of a model, in voxels from its tile's foot, as columns and blocks from the cell centre
 /// and the ground.
@@ -40,14 +41,6 @@ const CANDLE_WICKS: [(f64, f64, f64); 5] = [
     anchor(24.0, 14.0, 19.0),
     anchor(12.0, 30.0, 13.0),
 ];
-
-/// The mouth of each engine of the crashed ship (`ship_engine` in vox_prefabs.py, posed by
-/// `crashed_ship` in vox_buildings.py).
-const SHIP_NOZZLES: [(f64, f64, f64); 2] = [anchor(-21.0, 69.0, 27.0), anchor(21.0, 69.0, 27.0)];
-/// How much bigger than a torch's the engines' smoke is.
-const SHIP_SMOKE_SCALE: f64 = 2.4;
-/// Smoke per second the whole ship gives off.
-const SHIP_SMOKE: f64 = 2.4;
 
 /// How much of the campfire's flame the torch's is, across and up.
 const TORCH_FLAME: (f64, f64) = (0.5, 0.55);
@@ -93,6 +86,8 @@ const LEAF_REST: f64 = 1600.0;
 
 /// How strongly the scene's light shades the voxels of the effects.
 const VOXEL_LIGHT: f32 = 2.0;
+/// Smoke is shaded far less than solid voxels: a grey wisp with dark faces reads as soot.
+const SMOKE_LIGHT: f32 = 0.45;
 
 /// How strongly the light shades a falling leaf: gentler, so its underside is not near black.
 const LEAF_LIGHT: f32 = 0.6;
@@ -141,7 +136,7 @@ impl MoteKind {
             MoteKind::Spark => None,
             MoteKind::Drop | MoteKind::Steam => Some(WATER_LIGHT),
             MoteKind::Leaf => Some(LEAF_LIGHT),
-            _ => Some(VOXEL_LIGHT),
+            MoteKind::Smoke => Some(SMOKE_LIGHT),
         }
     }
 }
@@ -340,16 +335,28 @@ impl Emitters {
                 mote.vz = self.range(0.7, 1.0);
                 mote.life_ms = self.range(550.0, 1100.0);
             }
-            MoteKind::Smoke if spot.kind == EntityEffect::Engines => {
-                let nozzle = SHIP_NOZZLES[usize::from(self.unit() < 0.5)];
-                mote.x += nozzle.0 + self.range(-0.015, 0.015);
-                mote.y += nozzle.1 + self.range(-0.015, 0.015);
-                mote.height += nozzle.2;
-                mote.vx = self.range(-0.06, 0.04);
-                mote.vy = self.range(-0.05, 0.05);
-                mote.vz = self.range(0.3, 0.45);
+            MoteKind::Smoke if !points(spot.kind).is_empty() => {
+                let list = points(spot.kind);
+                let total: f64 = list.iter().map(|p| p.rate).sum();
+                let mut pick = self.unit() * total;
+                let point = list
+                    .iter()
+                    .find(|p| {
+                        pick -= p.rate;
+                        pick <= 0.0
+                    })
+                    .unwrap_or(&list[0]);
+                let anchor = point.anchor();
+                mote.x += anchor.0 + self.range(-point.spread, point.spread);
+                mote.y += anchor.1 + self.range(-point.spread, point.spread);
+                mote.height += anchor.2;
+                mote.vx = point.drift[0] * self.range(0.6, 1.4);
+                mote.vy = point.drift[1] * self.range(0.6, 1.4);
+                mote.vz = point.drift[2] * self.range(0.8, 1.2);
                 mote.life_ms = self.range(2000.0, 3000.0);
-                mote.scale = SHIP_SMOKE_SCALE;
+                mote.scale = point.scale;
+                mote.source.x += point.sort[0];
+                mote.source.y += point.sort[1];
             }
             MoteKind::Smoke => {
                 mote.x += TORCH_CUP.0;
@@ -450,7 +457,10 @@ fn rates(spot: &EffectSpot, time_ms: f64) -> Vec<(MoteKind, f64)> {
             ]
         }
         EntityEffect::Leaves => vec![(MoteKind::Leaf, LEAF_RATE)],
-        EntityEffect::Engines => vec![(MoteKind::Smoke, SHIP_SMOKE)],
+        EntityEffect::Engines => vec![(
+            MoteKind::Smoke,
+            points(spot.kind).iter().map(|p| p.rate).sum(),
+        )],
         EntityEffect::Lantern | EntityEffect::Flies | EntityEffect::Candles => Vec::new(),
     }
 }
@@ -687,7 +697,7 @@ fn look(mote: &Mote) -> (f64, [Color; 3]) {
         }
         MoteKind::Smoke => (
             (0.035 + 0.045 * grow) * mote.scale,
-            [0x8d8a86u32, 0x74716e, 0x625f5c]
+            [0xb9b6b2u32, 0xa7a4a0, 0x969390]
                 .map(|c| colour(c, (fade * 0.42 * mote.scale.min(1.5)) as f32)),
         ),
         MoteKind::Drop => (
