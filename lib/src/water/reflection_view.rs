@@ -46,7 +46,7 @@ pub struct WaterCell {
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Reflected {
     /// A sprite the scene drew standing up, which the water shows upside down.
-    Standing { turn_at: Option<f64> },
+    Standing,
     /// Artwork that is already drawn as the water shows it — an asset's own reflection, the view of
     /// its underside, which hangs from where its feet are and goes down with the water line.
     AsDrawn,
@@ -117,9 +117,9 @@ pub fn collect_reflection(
     let mirrored = |level: f64| -> ReflectedSprite {
         let surface = waterline(feet.y, elevation, level, box_height);
         match reflected {
-            Reflected::Standing { turn_at } => {
+            Reflected::Standing => {
                 let grounded = feet.y + lift * box_height;
-                mirror_sprite(layout, (grounded + surface) / 2.0, turn_at)
+                mirror_sprite(layout, (grounded + surface) / 2.0)
             }
             Reflected::AsDrawn => lay_on_water(layout, surface - feet.y),
         }

@@ -22,7 +22,7 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 - [`WaterCell`](reflection_view.rs) — El agua de una casilla, vista por lo que se refleja en ella.
   - Firma: `pub struct WaterCell { pub level: f64, pub elevation: f64, }`
 - [`Reflected`](reflection_view.rs) — Qué está mostrando el agua. `Standing` voltea un sprite de pie; `AsDrawn` lo coloca tal como está dibujado (el sprite de reflejo del terreno, pensado para colgar de la línea de agua).
-  - Firma: `pub enum Reflected { Standing { turn_at: Option<f64> }, AsDrawn, }`
+  - Firma: `pub enum Reflected { Standing, AsDrawn, }`
 
 - [`WaterCell::shore`](reflection_view.rs) — Distancia a la orilla, en casillas, de cada esquina de la casilla de agua, desde la más cercana a la cámara y en sentido horario.
 

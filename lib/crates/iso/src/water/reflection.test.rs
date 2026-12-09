@@ -46,7 +46,7 @@ fn the_waterline_of_something_on_a_bank_is_the_water_under_its_cell() {
 #[test]
 fn a_mirrored_sprite_hangs_from_the_waterline_at_its_own_width() {
     let layout = standing((0.0, 100.0), 60.0);
-    let mirrored = mirror_sprite(layout, 100.0, None);
+    let mirrored = mirror_sprite(layout, 100.0);
     assert_eq!(mirrored.rect.x, layout.x, "nothing moves sideways");
     assert_eq!(mirrored.rect.width, layout.width);
     assert_eq!(mirrored.rect.height, layout.height);
@@ -57,27 +57,6 @@ fn a_mirrored_sprite_hangs_from_the_waterline_at_its_own_width() {
         "and it reaches as far below the water as the sprite reaches above it",
     );
     assert!(mirrored.flip_v, "upside down");
-    assert!(!mirrored.flip_u, "and not turned round");
-}
-
-/// A footprint running over several cells is turned half a circle instead of flipped, about the
-/// middle of its own run: a flip alone would reverse the diagonal its row lies along.
-#[test]
-fn a_long_sprite_is_turned_about_the_middle_of_its_run() {
-    let layout = SpriteLayout {
-        x: -40.0,
-        y: 40.0,
-        width: 160.0,
-        height: 60.0,
-    };
-    let turned = mirror_sprite(layout, 100.0, Some(40.0));
-    assert_eq!(
-        turned.rect.x,
-        2.0 * 40.0 - (-40.0 + 160.0),
-        "mirrored about x = 40"
-    );
-    assert_eq!(turned.rect.width, layout.width);
-    assert!(turned.flip_u && turned.flip_v, "a half turn is both");
 }
 
 /// An asset that carries its own reflection is laid as it is, only lowered to the water line: the
@@ -87,7 +66,7 @@ fn an_asset_drawn_as_the_water_shows_it_is_laid_where_it_is() {
     let layout = standing((0.0, 100.0), 60.0);
     let laid = lay_on_water(layout, 0.0);
     assert_eq!(laid.rect, layout);
-    assert!(!laid.flip_u && !laid.flip_v);
+    assert!(!laid.flip_v);
     let lowered = lay_on_water(layout, 30.0);
     assert_eq!(lowered.rect.y, layout.y + 30.0);
     assert_eq!(lowered.rect.height, layout.height);
@@ -127,7 +106,7 @@ fn a_reflection_falls_on_the_cells_in_front_of_what_casts_it() {
         (at.screen_x, at.screen_y)
     };
     let line = waterline(feet.1, 1.0, 0.0, BOX_HEIGHT);
-    let mirrored = mirror_sprite(standing(feet, 2.0 * BOX_HEIGHT), line, None);
+    let mirrored = mirror_sprite(standing(feet, 2.0 * BOX_HEIGHT), line);
     let ((min_x, min_y), (max_x, max_y)) =
         reflection_cells(&mirrored, 0.0, projection).expect("a reflection with an area");
     assert!(
@@ -150,7 +129,6 @@ fn a_sprite_with_no_area_has_no_cells() {
             width: 0.0,
             height: 10.0,
         },
-        flip_u: false,
         flip_v: true,
     };
     assert_eq!(reflection_cells(&empty, 0.0, projection()), None);
@@ -170,7 +148,6 @@ fn the_cell_range_is_bounded() {
             width: 2e6,
             height: 2e6,
         },
-        flip_u: false,
         flip_v: true,
     };
     let ((min_x, min_y), (max_x, max_y)) =
@@ -186,7 +163,7 @@ fn a_projection_with_no_tile_has_no_cells() {
         tile_width: 0.0,
         ..projection()
     };
-    let sprite = mirror_sprite(standing((0.0, 0.0), 40.0), 0.0, None);
+    let sprite = mirror_sprite(standing((0.0, 0.0), 40.0), 0.0);
     assert_eq!(reflection_cells(&sprite, 0.0, flat), None);
     let thin = ProjectionConfig {
         tile_height: 0.0,
@@ -201,7 +178,7 @@ fn a_projection_with_no_tile_has_no_cells() {
 fn a_piece_reads_the_artwork_upside_down() {
     let projection = projection();
     let feet = (0.0, 0.0);
-    let mirrored = mirror_sprite(standing(feet, 2.0 * TILE_HEIGHT), 0.0, None);
+    let mirrored = mirror_sprite(standing(feet, 2.0 * TILE_HEIGHT), 0.0);
     let piece = reflection_piece(&mirrored, &cell_top((-1, -1), 0.0, projection))
         .expect("the first cell under the waterline takes a piece");
     assert_eq!(piece.points.len(), piece.uv.len());
@@ -235,7 +212,7 @@ fn a_piece_reads_the_artwork_upside_down() {
 #[test]
 fn a_cell_the_reflection_misses_takes_nothing() {
     let projection = projection();
-    let mirrored = mirror_sprite(standing((0.0, 0.0), 40.0), 0.0, None);
+    let mirrored = mirror_sprite(standing((0.0, 0.0), 40.0), 0.0);
     assert_eq!(
         reflection_piece(&mirrored, &cell_top((20, 20), 0.0, projection)),
         None
@@ -246,7 +223,7 @@ fn a_cell_the_reflection_misses_takes_nothing() {
 #[test]
 fn a_cell_the_drawing_only_grazes_is_dropped() {
     let projection = projection();
-    let mirrored = mirror_sprite(standing((0.0, 0.0), 40.0), 0.0, None);
+    let mirrored = mirror_sprite(standing((0.0, 0.0), 40.0), 0.0);
     let ((min_x, min_y), (max_x, max_y)) =
         reflection_cells(&mirrored, 0.0, projection).expect("an area");
     let pieces = (min_x..=max_x)
@@ -263,7 +240,7 @@ fn a_cell_the_drawing_only_grazes_is_dropped() {
 #[test]
 fn the_pieces_add_up_to_the_whole_reflection() {
     let projection = projection();
-    let mirrored = mirror_sprite(standing((13.0, 7.0), 3.0 * TILE_HEIGHT), 7.0, None);
+    let mirrored = mirror_sprite(standing((13.0, 7.0), 3.0 * TILE_HEIGHT), 7.0);
     let ((min_x, min_y), (max_x, max_y)) =
         reflection_cells(&mirrored, 0.0, projection).expect("an area");
     let mut total = 0.0;
@@ -285,7 +262,7 @@ fn the_pieces_add_up_to_the_whole_reflection() {
 #[test]
 fn the_cut_is_the_same_whichever_way_a_cell_is_wound() {
     let projection = projection();
-    let mirrored = mirror_sprite(standing((0.0, 0.0), 40.0), 0.0, None);
+    let mirrored = mirror_sprite(standing((0.0, 0.0), 40.0), 0.0);
     let cell = cell_top((-1, -1), 0.0, projection);
     let mut reversed = cell;
     reversed.reverse();
@@ -400,13 +377,12 @@ fn a_narrow_smear_takes_fewer_copies_than_a_wide_one() {
 /// A copy is the same drawing read the same way, moved deeper into the water.
 #[test]
 fn a_smeared_copy_is_the_same_drawing_deeper_down() {
-    let mirrored = mirror_sprite(standing((0.0, 100.0), 60.0), 100.0, None);
+    let mirrored = mirror_sprite(standing((0.0, 100.0), 60.0), 100.0);
     let deeper = smear_sprite(&mirrored, 7.0);
     assert_eq!(deeper.rect.x, mirrored.rect.x);
     assert_eq!(deeper.rect.width, mirrored.rect.width);
     assert_eq!(deeper.rect.height, mirrored.rect.height);
     assert_eq!(deeper.rect.y, mirrored.rect.y + 7.0);
-    assert_eq!(deeper.flip_u, mirrored.flip_u);
     assert_eq!(deeper.flip_v, mirrored.flip_v);
 }
 
