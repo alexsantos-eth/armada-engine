@@ -248,3 +248,13 @@ fn water_is_shaded_gentler_than_smoke() {
     assert!(MoteKind::Drop.light() < MoteKind::Smoke.light());
     assert_eq!(MoteKind::Steam.light(), MoteKind::Drop.light());
 }
+
+#[test]
+fn a_crashed_ship_smokes_from_both_engines_and_nothing_else() {
+    let mut emitters = Emitters::new(5);
+    run(&mut emitters, 0.0, 4.0, &[spot(EntityEffect::Engines)]);
+    assert!(count(&emitters, MoteKind::Smoke) > 0);
+    assert_eq!(count(&emitters, MoteKind::Spark), 0);
+    let sides: Vec<bool> = emitters.motes.iter().map(|m| m.x > 4.5).collect();
+    assert!(sides.contains(&true) && sides.contains(&false));
+}

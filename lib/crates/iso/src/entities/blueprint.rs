@@ -42,6 +42,8 @@ pub enum EntityEffect {
     Leaves,
     /// Small flames on a handful of candles, each flickering out of step.
     Candles,
+    /// Smoke drifting up from the nozzles of a crashed ship's two engines.
+    Engines,
 }
 
 /// Visual asset of an entity blueprint.

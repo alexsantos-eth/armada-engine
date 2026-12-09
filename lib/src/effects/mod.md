@@ -55,6 +55,7 @@ Lo que se mueve sobre las entidades con `asset.effect` en su blueprint (`"effect
 | `effect` | Entidad | Qué dibuja |
 | -------- | ------- | ---------- |
 | `torch` | `torch_post` | La llama de la fogata a la mitad, en la copa del poste; chispas (1,8/s) y un hilo de humo (0,9/s) |
+| `engines` | `crashed_ship` | Humo gris, más grande que el de la antorcha (2,4/s), que sube de las dos toberas de la nave estrellada (`SHIP_NOZZLES`, medidas en el modelo `crashed_ship`; el modelo dibuja +x abajo-derecha, así que x e y van cruzadas) |
 | `brazier` | `brazier` | Dos llamas de la fogata lado a lado, más bajas; chispas (5/s), sin humo |
 | `lantern` | `hanging_lantern` | Farola de hierro con cristal que parpadea, colgada de tres eslabones; péndulo de 2,3 s y ±0,3 rad bajo el gancho |
 | `flies` | `fly_swarm`, `fly_swarm_bones`, `fly_swarm_sand` | 12 moscas en órbitas de Lissajous con zumbido, alrededor de un punto que deriva despacio |

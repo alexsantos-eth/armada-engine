@@ -41,6 +41,14 @@ const CANDLE_WICKS: [(f64, f64, f64); 5] = [
     anchor(12.0, 30.0, 13.0),
 ];
 
+/// The mouth of each engine of the crashed ship (`ship_engine` in vox_prefabs.py, posed by
+/// `crashed_ship` in vox_buildings.py).
+const SHIP_NOZZLES: [(f64, f64, f64); 2] = [anchor(-21.0, 69.0, 27.0), anchor(21.0, 69.0, 27.0)];
+/// How much bigger than a torch's the engines' smoke is.
+const SHIP_SMOKE_SCALE: f64 = 2.4;
+/// Smoke per second the whole ship gives off.
+const SHIP_SMOKE: f64 = 2.4;
+
 /// How much of the campfire's flame the torch's is, across and up.
 const TORCH_FLAME: (f64, f64) = (0.5, 0.55);
 /// The brazier's flame: two of the campfire's, a little lower, side by side.
@@ -101,7 +109,10 @@ pub fn flame_height(kind: EntityEffect) -> Option<f64> {
         EntityEffect::Brazier => Some(BRAZIER_BOWL.2),
         EntityEffect::Lantern => Some(LANTERN_HOOK.2 - LANTERN_DROP / VOX_PER_BLOCK),
         EntityEffect::Candles => Some(CANDLE_WICKS[0].2),
-        EntityEffect::Flies | EntityEffect::Geyser | EntityEffect::Leaves => None,
+        EntityEffect::Flies
+        | EntityEffect::Geyser
+        | EntityEffect::Leaves
+        | EntityEffect::Engines => None,
     }
 }
 
@@ -153,6 +164,8 @@ struct Mote {
     age_ms: f64,
     life_ms: f64,
     phase: f64,
+    /// How much bigger than a torch's wisp it is drawn.
+    scale: f64,
 }
 
 /// What every animated entity in view throws off. View state: real time, never saved.
@@ -305,6 +318,7 @@ impl Emitters {
             age_ms: 0.0,
             life_ms: 1000.0,
             phase,
+            scale: 1.0,
         };
         match kind {
             MoteKind::Spark => {
@@ -325,6 +339,17 @@ impl Emitters {
                 mote.vy = self.range(-0.22, 0.22);
                 mote.vz = self.range(0.7, 1.0);
                 mote.life_ms = self.range(550.0, 1100.0);
+            }
+            MoteKind::Smoke if spot.kind == EntityEffect::Engines => {
+                let nozzle = SHIP_NOZZLES[usize::from(self.unit() < 0.5)];
+                mote.x += nozzle.0 + self.range(-0.015, 0.015);
+                mote.y += nozzle.1 + self.range(-0.015, 0.015);
+                mote.height += nozzle.2;
+                mote.vx = self.range(-0.06, 0.04);
+                mote.vy = self.range(-0.05, 0.05);
+                mote.vz = self.range(0.3, 0.45);
+                mote.life_ms = self.range(2000.0, 3000.0);
+                mote.scale = SHIP_SMOKE_SCALE;
             }
             MoteKind::Smoke => {
                 mote.x += TORCH_CUP.0;
@@ -425,6 +450,7 @@ fn rates(spot: &EffectSpot, time_ms: f64) -> Vec<(MoteKind, f64)> {
             ]
         }
         EntityEffect::Leaves => vec![(MoteKind::Leaf, LEAF_RATE)],
+        EntityEffect::Engines => vec![(MoteKind::Smoke, SHIP_SMOKE)],
         EntityEffect::Lantern | EntityEffect::Flies | EntityEffect::Candles => Vec::new(),
     }
 }
@@ -472,7 +498,7 @@ fn parts(spot: &EffectSpot, time_ms: f64) -> Vec<Part> {
         EntityEffect::Lantern => lantern(&at, time_ms, phase),
         EntityEffect::Flies => flies(&at, time_ms, phase),
         EntityEffect::Candles => candles(&at, time_ms, phase),
-        EntityEffect::Geyser | EntityEffect::Leaves => Vec::new(),
+        EntityEffect::Geyser | EntityEffect::Leaves | EntityEffect::Engines => Vec::new(),
     }
 }
 
@@ -660,8 +686,9 @@ fn look(mote: &Mote) -> (f64, [Color; 3]) {
             )
         }
         MoteKind::Smoke => (
-            0.035 + 0.045 * grow,
-            [0x8d8a86u32, 0x74716e, 0x625f5c].map(|c| colour(c, (fade * 0.42) as f32)),
+            (0.035 + 0.045 * grow) * mote.scale,
+            [0x8d8a86u32, 0x74716e, 0x625f5c]
+                .map(|c| colour(c, (fade * 0.42 * mote.scale.min(1.5)) as f32)),
         ),
         MoteKind::Drop => (
             0.024,
