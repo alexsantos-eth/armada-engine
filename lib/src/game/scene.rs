@@ -179,13 +179,6 @@ fn reflect_entity(
     }
     let (texture, frame, layout) = art;
     let (anchor, elevation) = stand;
-    let size = entity.size();
-    let columns = strip_count(size);
-    let from_left = entity.strips_from_left();
-    let half = projection.tile_width / 2.0;
-    let step_x = if from_left { half } else { -half };
-    let origin = strip_origin(size, from_left);
-    let origin_x = anchor.x + f64::from(origin.0 - origin.1) * half;
     let own = reflection_asset(entity.texture_source());
     let mirrored = entity
         .reflection_source()
@@ -196,10 +189,7 @@ fn reflect_entity(
             let texture = atlas.asset(source).map_or(0, |asset| asset.texture);
             Some((texture, drawn, laid, Reflected::AsDrawn))
         })
-        .unwrap_or_else(|| {
-            let turn_at = (columns > 1).then(|| origin_x + step_x * f64::from(columns - 1) / 2.0);
-            (texture, frame, layout, Reflected::Standing { turn_at })
-        });
+        .unwrap_or((texture, frame, layout, Reflected::Standing));
     collect_reflection(
         ReflectionSprite {
             texture: mirrored.0,
@@ -1258,7 +1248,7 @@ impl Game {
                             elevation: rp.elevation + rp.height,
                             lift: rp.height,
                         },
-                        Reflected::Standing { turn_at: None },
+                        Reflected::Standing,
                         projection,
                         |x, y| water.at(x, y),
                         &mut self.draws,
@@ -1657,7 +1647,7 @@ impl Game {
                         elevation: rp.elevation + rp.height,
                         lift: rp.height,
                     },
-                    Reflected::Standing { turn_at: None },
+                    Reflected::Standing,
                     projection,
                     |x, y| water.at(x, y),
                     &mut self.draws,

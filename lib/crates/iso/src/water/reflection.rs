@@ -34,29 +34,18 @@ pub fn waterline(feet_y: f64, elevation: f64, level: f64, box_height: f64) -> f6
 pub struct ReflectedSprite {
     /// The rectangle the artwork is drawn into, in screen pixels.
     pub rect: SpriteLayout,
-    /// Whether the artwork is read right to left: a half turn, not a flip.
-    pub flip_u: bool,
     /// Whether it is read bottom to top, which is what a mirror in the water does.
     pub flip_v: bool,
 }
 
 /// The reflection of the sprite drawn into `layout`: the same drawing upside down about
 /// `waterline`, as wide as it is and straight below it.
-pub fn mirror_sprite(
-    layout: SpriteLayout,
-    waterline: f64,
-    turn_at: Option<f64>,
-) -> ReflectedSprite {
-    let mut rect = SpriteLayout {
-        y: 2.0 * waterline - (layout.y + layout.height),
-        ..layout
-    };
-    if let Some(turn) = turn_at {
-        rect.x = 2.0 * turn - (layout.x + layout.width);
-    }
+pub fn mirror_sprite(layout: SpriteLayout, waterline: f64) -> ReflectedSprite {
     ReflectedSprite {
-        rect,
-        flip_u: turn_at.is_some(),
+        rect: SpriteLayout {
+            y: 2.0 * waterline - (layout.y + layout.height),
+            ..layout
+        },
         flip_v: true,
     }
 }
@@ -69,7 +58,6 @@ pub fn lay_on_water(layout: SpriteLayout, drop: f64) -> ReflectedSprite {
             y: layout.y + drop,
             ..layout
         },
-        flip_u: false,
         flip_v: false,
     }
 }
@@ -173,10 +161,7 @@ pub fn reflection_piece(
         .map(|&(x, y)| {
             let u = ((x - rect.x) / rect.width).clamp(0.0, 1.0);
             let v = ((y - rect.y) / rect.height).clamp(0.0, 1.0);
-            (
-                if sprite.flip_u { 1.0 - u } else { u },
-                if sprite.flip_v { 1.0 - v } else { v },
-            )
+            (u, if sprite.flip_v { 1.0 - v } else { v })
         })
         .collect();
     Some(ReflectionPiece { points, uv })

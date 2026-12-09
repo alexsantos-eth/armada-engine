@@ -29,7 +29,7 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
   - Firma: `pub fn waterline(feet_y: f64, elevation: f64, level: f64, box_height: f64) -> f64 {`
 
 - [`mirror_sprite`](reflection.rs) — El reflejo del sprite dibujado en `layout`.
-  - Firma: `pub fn mirror_sprite( layout: SpriteLayout, waterline: f64, turn_at: Option<f64>, ) -> ReflectedSprite {`
+  - Firma: `pub fn mirror_sprite( layout: SpriteLayout, waterline: f64) -> ReflectedSprite {`
 
 - [`lay_on_water`](reflection.rs) — Un sprite ya dibujado tal como lo muestra el agua: sin voltear, con los pies donde los del objeto y `drop` más abajo (hasta la línea de agua).
   - Firma: `pub fn lay_on_water(layout: SpriteLayout, drop: f64) -> ReflectedSprite {`

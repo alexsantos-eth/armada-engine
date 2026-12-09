@@ -121,7 +121,7 @@ fn kind_name(kind: &DrawKind) -> &'static str {
 /// the reflections' own layer.
 #[test]
 fn something_standing_in_the_water_is_mirrored_in_it() {
-    let draws = collect((0, 0), 0.0, Reflected::Standing { turn_at: None }, sea(0.0));
+    let draws = collect((0, 0), 0.0, Reflected::Standing, sea(0.0));
     assert!(!draws.is_empty(), "the water shows it");
     for (corners, layer) in pieces(&draws) {
         assert!(corners >= 3, "a piece is a polygon");
@@ -133,7 +133,7 @@ fn something_standing_in_the_water_is_mirrored_in_it() {
 /// the screen is towards the camera, and that is `−x` and `−y`.
 #[test]
 fn the_pieces_lie_in_front_of_what_they_mirror() {
-    let draws = collect((4, 4), 0.0, Reflected::Standing { turn_at: None }, sea(0.0));
+    let draws = collect((4, 4), 0.0, Reflected::Standing, sea(0.0));
     let own = project_block(GridPoint { x: 4.5, y: 4.5 }, 0.0, projection());
     for draw in &draws {
         let DrawKind::Reflection { points, .. } = &draw.kind else {
@@ -152,19 +152,14 @@ fn the_pieces_lie_in_front_of_what_they_mirror() {
 /// Dry land shows nothing, however much stands on it.
 #[test]
 fn dry_land_mirrors_nothing() {
-    let draws = collect(
-        (0, 0),
-        0.0,
-        Reflected::Standing { turn_at: None },
-        |_, _| None,
-    );
+    let draws = collect((0, 0), 0.0, Reflected::Standing, |_, _| None);
     assert!(draws.is_empty());
 }
 
 /// Water above what it would mirror shows nothing of it: a reflection hangs below the surface.
 #[test]
 fn water_above_the_caster_mirrors_nothing() {
-    let draws = collect((0, 0), 0.0, Reflected::Standing { turn_at: None }, sea(2.0));
+    let draws = collect((0, 0), 0.0, Reflected::Standing, sea(2.0));
     assert!(draws.is_empty());
 }
 
@@ -185,8 +180,8 @@ fn topmost(draws: &[SpriteDraw]) -> f64 {
 /// reflection stays flush with the shore no matter how high above the water it stands.
 #[test]
 fn something_on_a_bank_hangs_flush_with_the_waterline() {
-    let on_water = collect((0, 0), 0.0, Reflected::Standing { turn_at: None }, sea(0.0));
-    let on_bank = collect((0, 0), 2.0, Reflected::Standing { turn_at: None }, sea(0.0));
+    let on_water = collect((0, 0), 0.0, Reflected::Standing, sea(0.0));
+    let on_bank = collect((0, 0), 2.0, Reflected::Standing, sea(0.0));
     assert!(
         !on_bank.is_empty(),
         "the water two blocks below still shows it"
@@ -202,7 +197,7 @@ fn something_on_a_bank_hangs_flush_with_the_waterline() {
 /// water: the reflection arcs with the jump instead of sliding along the surface.
 #[test]
 fn a_jumping_sprite_sinks_its_reflection_by_the_lift() {
-    let grounded = collect((0, 0), 0.0, Reflected::Standing { turn_at: None }, sea(0.0));
+    let grounded = collect((0, 0), 0.0, Reflected::Standing, sea(0.0));
     let lift = 0.8;
     let at = feet((0, 0), 0.0);
     let risen = ScreenPoint {
@@ -219,7 +214,7 @@ fn a_jumping_sprite_sinks_its_reflection_by_the_lift() {
             elevation: lift,
             lift,
         },
-        Reflected::Standing { turn_at: None },
+        Reflected::Standing,
         projection(),
         sea(0.0),
         &mut airborne,
@@ -261,7 +256,7 @@ fn an_asset_drawn_as_the_water_shows_it_stays_where_it_is() {
 /// depth is the cell's, not the caster's.
 #[test]
 fn a_piece_sorts_by_the_water_it_lies_on() {
-    let draws = collect((0, 0), 0.0, Reflected::Standing { turn_at: None }, sea(0.0));
+    let draws = collect((0, 0), 0.0, Reflected::Standing, sea(0.0));
     let depths: Vec<f64> = draws.iter().map(|draw| draw.key.depth).collect();
     assert!(
         depths.windows(2).any(|pair| pair[0] != pair[1]),
@@ -278,7 +273,7 @@ fn a_piece_sorts_by_the_water_it_lies_on() {
 /// rather than rendered again, so what the water shows is what the scene drew.
 #[test]
 fn the_pieces_read_the_casters_own_artwork_in_the_waters_colour() {
-    let draws = collect((0, 0), 0.0, Reflected::Standing { turn_at: None }, sea(0.0));
+    let draws = collect((0, 0), 0.0, Reflected::Standing, sea(0.0));
     for draw in &draws {
         let DrawKind::Reflection {
             texture,
@@ -329,7 +324,7 @@ fn top_of(draw: &SpriteDraw) -> f64 {
 /// full strength and copies of it hanging deeper, each fainter than the one above.
 #[test]
 fn the_water_smears_what_it_mirrors() {
-    let draws = collect((0, 0), 0.0, Reflected::Standing { turn_at: None }, sea(0.0));
+    let draws = collect((0, 0), 0.0, Reflected::Standing, sea(0.0));
     assert!(!draws.is_empty());
     let key = draws[0].key;
     let smear = copies(&draws, key);
@@ -364,7 +359,7 @@ fn the_water_smears_what_it_mirrors() {
 /// one on the surface itself, so the far end of it reads softer.
 #[test]
 fn a_deeper_reflection_is_smeared_wider() {
-    let draws = collect((0, 0), 0.0, Reflected::Standing { turn_at: None }, sea(0.0));
+    let draws = collect((0, 0), 0.0, Reflected::Standing, sea(0.0));
     let surface = feet((0, 0), 0.0).y;
     let depth = |draw: &SpriteDraw| top_of(draw) - surface;
     let keys: Vec<DrawKey> = {
@@ -425,7 +420,7 @@ fn a_sprite_with_no_area_mirrors_nothing() {
             elevation: 0.0,
             lift: 0.0,
         },
-        Reflected::Standing { turn_at: None },
+        Reflected::Standing,
         projection(),
         sea(0.0),
         &mut out,
@@ -448,7 +443,7 @@ fn a_projection_with_no_tile_height_mirrors_nothing() {
             elevation: 0.0,
             lift: 0.0,
         },
-        Reflected::Standing { turn_at: None },
+        Reflected::Standing,
         ProjectionConfig {
             tile_height: 0.0,
             elevation_step: None,
@@ -458,37 +453,6 @@ fn a_projection_with_no_tile_height_mirrors_nothing() {
         &mut out,
     );
     assert!(out.is_empty());
-}
-
-/// A footprint that runs over several cells is turned about its own run, so the reflection of a
-/// long thing is not the mirror image its diagonal would make.
-#[test]
-fn a_long_sprite_is_turned_rather_than_flipped() {
-    let flipped = collect((0, 0), 0.0, Reflected::Standing { turn_at: None }, sea(0.0));
-    let turned = collect(
-        (0, 0),
-        0.0,
-        Reflected::Standing {
-            turn_at: Some(feet((0, 0), 0.0).x + TILE_WIDTH / 2.0),
-        },
-        sea(0.0),
-    );
-    let span = |draws: &[SpriteDraw]| {
-        draws
-            .iter()
-            .flat_map(|draw| match &draw.kind {
-                DrawKind::Reflection { points, .. } => points.clone(),
-                _ => unreachable!(),
-            })
-            .map(|(x, _)| x)
-            .fold(f64::NEG_INFINITY, f64::max)
-    };
-    assert!(
-        span(&turned) > span(&flipped),
-        "the turned reflection reaches further along the row: {} vs {}",
-        span(&turned),
-        span(&flipped),
-    );
 }
 
 #[test]
