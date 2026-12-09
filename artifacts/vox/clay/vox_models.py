@@ -1122,7 +1122,7 @@ MODELS = {
 
 def shapes_json(boxes, tiles):
     """The shapes of a model as mesh_render.py reads them, in a temporary file."""
-    keep = ("c", "h", "r", "color", "kind", "rot", "shear", "body")
+    keep = ("c", "h", "r", "color", "kind", "rot", "shear", "body", "crisp")
     handle, path = tempfile.mkstemp(suffix=".json")
     with os.fdopen(handle, "w") as out:
         json.dump(dict(tiles=list(tiles), boxes=[{k: b[k] for k in keep if b.get(k) is not None} for b in boxes]), out)

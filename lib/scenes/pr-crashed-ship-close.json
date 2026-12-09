@@ -39,7 +39,7 @@
       }
     },
     {
-      "shot": "ship-close.png"
+      "shot": "ship-reference-close.png"
     }
   ],
   "out": "shots",

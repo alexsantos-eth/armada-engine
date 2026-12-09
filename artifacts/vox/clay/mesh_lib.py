@@ -57,11 +57,23 @@ class Mesh:
         self.colours += other.colours
 
 
-def rounded_box(half, r, n=None):
+def _crisp_steps(half, r, middle):
+    """Where a crisp box's faces are cut along one axis (from -1 to 1): three cuts across each
+    rounded edge and `middle` across the flat between, so its edges stay round and its faces flat."""
+    t = min(r / half, 1.0)
+    edge = [-1 + t * k / 3 for k in range(4)]
+    flat = [edge[-1] + (2 - 2 * t) * k / middle for k in range(1, middle)]
+    return edge + flat + [-x for x in reversed(edge)]
+
+
+def rounded_box(half, r, n=None, crisp=0):
     """(vertices, quads) of a box with round edges, centred: a cube's faces cut into n x n quads,
-    each point pushed onto the box shrunk by r and then r out again."""
+    each point pushed onto the box shrunk by r and then r out again. With `crisp` the cuts follow
+    the round edges instead (crisp quads across the flat of each face), so the faces stay flat
+    under smooth shading: the ship's bricks."""
     r = max(min(r, *half), 1e-3)
     n = n or max(3, min(8, round(max(half) / 2.5)))
+    steps = [_crisp_steps(h, r, crisp) if crisp else [-1 + 2 * k / n for k in range(n + 1)] for h in half]
     inner = [max(h - r, 0.0) for h in half]
     verts, faces, index = [], [], {}
 
@@ -80,14 +92,14 @@ def rounded_box(half, r, n=None):
     for axis in range(3):
         a, b = (axis + 1) % 3, (axis + 2) % 3
         for sign in (-1, 1):
-            for i in range(n):
-                for j in range(n):
+            for i in range(len(steps[a]) - 1):
+                for j in range(len(steps[b]) - 1):
                     quad = []
                     for di, dj in ((0, 0), (1, 0), (1, 1), (0, 1)):
                         p = [0.0, 0.0, 0.0]
                         p[axis] = sign
-                        p[a] = -1 + 2 * (i + di) / n
-                        p[b] = -1 + 2 * (j + dj) / n
+                        p[a] = steps[a][i + di]
+                        p[b] = steps[b][j + dj]
                         quad.append(vert(p))
                     faces.append(quad if sign > 0 else quad[::-1])
     return verts, faces
@@ -163,7 +175,8 @@ def shape_mesh(b, mesh=None, sharp=False):
     elif kind == "cyl":
         verts, faces = cylinder(half, max(r, least))
     else:
-        verts, faces = rounded_box(half, max(r, least), 1 if sharp else None)
+        crisp = (6 if b.get("body") else 1) if b.get("crisp") else 0
+        verts, faces = rounded_box(half, max(r, least), 1 if sharp else None, crisp)
     shear, rot, body = b.get("shear"), b.get("rot"), b.get("body")
     if body:            # a brick cut from a rounded solid: its outside follows the solid's curve
         body = Body([v / SCALE for v in body["c"]], [v / SCALE for v in body["h"]], tuple(body["ex"]),
