@@ -52,12 +52,18 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 - [`RUN_THRESHOLD`](stick.rs) — Deflexión a partir de la cual `run` se enciende, el equivalente a `Shift`.
   - Declaración: `pub(crate) const RUN_THRESHOLD: f64 = 0.8;`
 
+- [`RUN_RELEASE`](stick.rs) — Deflexión bajo la que un stick que corre vuelve a caminar: el margen evita que un pulgar apoyado cerca de `RUN_THRESHOLD` alterne entre los dos pasos.
+  - Declaración: `pub(crate) const RUN_RELEASE: f64 = 0.65;`
+
+- [`stick_speed`](stick.rs) — Columnas por segundo que pide el stick: velocidad de caminar en proporción hasta `RUN_THRESHOLD` y de ahí hasta la de correr a fondo, sin salto donde empieza a correr (antes pasaba de 2,4 a 3,2 columnas/s de golpe y se sentía como un tirón).
+  - Firma: `pub(crate) fn stick_speed(magnitude: f64) -> f64 {`
+
 #### Tipos y funciones
 
 - [`StickReading`](stick.rs) — El resultado de una muestra del joystick: vector de caminar (longitud ≤ 1), magnitud analógica (0–1) y el flag `run`.
   - Firma: `pub(crate) struct StickReading { pub(crate) walk: GridPoint, pub(crate) magnitude: f64, pub(crate) run: bool }`
-- [`stick_reading`](stick.rs) — Traduce un desplazamiento en píxeles de pantalla respecto al centro a mundo: aplica la misma transformación que el teclado (`x = across + up`, `y = up - across`), normaliza y multiplica por la deflexión recortada a `radius`; `dy` crece hacia abajo, así que se invierte para `up`.
-  - Firma: `pub(crate) fn stick_reading(dx: f64, dy: f64, radius: f64) -> StickReading {`
+- [`stick_reading`](stick.rs) — Traduce un desplazamiento en píxeles de pantalla respecto al centro a mundo: aplica la misma transformación que el teclado (`x = across + up`, `y = up - across`), normaliza y le da el largo que pide `stick_speed` respecto a la velocidad del paso (caminar o correr); `dy` crece hacia abajo, así que se invierte para `up`. `was_running` es el `run` de la lectura anterior, para el margen de `RUN_RELEASE`.
+  - Firma: `pub(crate) fn stick_reading(dx: f64, dy: f64, radius: f64, was_running: bool) -> StickReading {`
 - [`clamp_offset`](stick.rs) — La posición del mando dibujada, recortada a `radius` para que no salga de la base.
   - Firma: `pub(crate) fn clamp_offset(dx: f64, dy: f64, radius: f64) -> (f64, f64) {`
 
