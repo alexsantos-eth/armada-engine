@@ -708,6 +708,7 @@ def posed(boxes, turn, x, y, z):
 
 SHIP_U = 14          # one brick of the ship, in voxels
 SHIP_GAP, SHIP_R = 0.35, 1.5   # the seam between bricks and the roundness of their edges: fine, like the reference
+CANOPY_GAP = 0.8               # the canopy's panes keep a slightly wider seam so their divisions read
 
 
 def _cut_from(b, body):
@@ -805,9 +806,9 @@ def ship_canopy(_color):
     out = []
     for i in range(4):
         v = i - 1.5
-        out += [_cut_from(ship_block(0, v, w, (1, 1, 1), GLASS, SHIP_GAP, SHIP_R), dome) for w in (0, 1)]
+        out += [_cut_from(ship_block(0, v, w, (1, 1, 1), GLASS, CANOPY_GAP, SHIP_R), dome) for w in (0, 1)]
         for w in (0, 1):                                   # the front: two panes, one over the other, two long and one tall
-            out.append(_cut_from(ship_block(1, v, w, (2, 1, 1), GLASS, SHIP_GAP, SHIP_R), dome))
+            out.append(_cut_from(ship_block(1, v, w, (2, 1, 1), GLASS, CANOPY_GAP, SHIP_R), dome))
     return out
 
 
