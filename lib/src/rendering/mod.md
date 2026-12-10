@@ -278,3 +278,7 @@ Esta sección cubre las funciones y constantes internas de producción. Describe
 ### `backdrop.rs`
 
 - `fade(blur, open, frame_ms)` — Los píxeles de desenfoque tras un menú abierto en este fotograma: sube hasta `MENU_BLUR_PX` mientras hay un menú abierto (tienda, mochila) y baja a cero al cerrarse. La pasada de presentación lo aplica a toda la escena (`MenuBlur` en `grade.rs`).
+
+### Diagnóstico de GPU (`gpu_flags.rs`)
+
+- [`GpuFlags`](gpu_flags.rs) — Apaga pasadas de GPU para averiguar en un dispositivo cuál hace perder fotogramas. En web se lee de la consulta `?gpu=` (por ejemplo `/playground?gpu=nopost,scale50`); en nativo, de `ISO_GPU`. `nopost` quita la pasada de profundidad y la presentación con DoF, grado y brillo de lámparas; `nolight` dibuja los sprites sin el shader de escena; `noshafts` y `noclouds` quitan rayos de luz y sombras de nubes; `scaleNN` dibuja la escena al NN % de lado (25–100) y la estira al presentar. Sin consulta, todo queda igual.
