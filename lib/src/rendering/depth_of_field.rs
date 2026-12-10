@@ -24,6 +24,10 @@ pub const TRANSITION_HEIGHT: f32 = 0.20;
 /// The full blur radius, in pixels of the scene target.
 pub const MAX_BLUR_RADIUS_PX: f32 = 4.0;
 
+/// The depth map's size as a share of the scene's, each way: the blur reads it by texture
+/// coordinates, and drawing the whole scene again at a quarter of the pixels spares a phone's GPU.
+pub const DEPTH_MAP_SCALE: f32 = 0.5;
+
 /// The name the grade gives the depth map.
 pub const DEPTH_MAP: &str = "DepthMap";
 
@@ -276,7 +280,7 @@ pub struct DepthTarget {
 impl DepthTarget {
     /// Allocates the map for a framebuffer of `width` by `height` pixels.
     pub fn new(width: f32, height: f32) -> Self {
-        let size = render_target_size(width, height);
+        let size = render_target_size(width * DEPTH_MAP_SCALE, height * DEPTH_MAP_SCALE);
         Self {
             target: Self::allocate(size),
             size,
@@ -291,7 +295,7 @@ impl DepthTarget {
 
     /// Reallocates only after the framebuffer's size changed.
     pub fn resize(&mut self, width: f32, height: f32) {
-        let size = render_target_size(width, height);
+        let size = render_target_size(width * DEPTH_MAP_SCALE, height * DEPTH_MAP_SCALE);
         if size != self.size {
             self.target = Self::allocate(size);
             self.size = size;
