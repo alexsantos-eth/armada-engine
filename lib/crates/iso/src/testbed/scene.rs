@@ -352,6 +352,13 @@ pub struct Scene {
     /// The coins the player has before the first step.
     #[serde(default)]
     pub wallet: u64,
+    /// Leaves the player (the monkey), its shadow and its reflection out of every shot; it still
+    /// walks and the camera still follows it.
+    #[serde(default)]
+    pub hide_player: bool,
+    /// Leaves the floating wisp and its light out of every shot.
+    #[serde(default)]
+    pub hide_wisp: bool,
     /// Whether the touch controls are on, as on a phone: the inventory is then the backpack and its
     /// panel.
     #[serde(default)]

@@ -1,0 +1,19 @@
+{
+  "world": "blank",
+  "window": [960, 600],
+  "phase": "night",
+  "centre": [16, 16],
+  "player": [16, 16],
+  "hidePlayer": true,
+  "hideWisp": true,
+  "edits": [
+    { "place": { "at": [18, 16], "blueprint": "tree_3" } },
+    { "place": { "at": [16, 14], "blueprint": "runestone" } }
+  ],
+  "steps": [
+    "settle",
+    { "wait": { "frames": 60 } },
+    { "shot": "hidden.png" }
+  ],
+  "out": "shots"
+}

@@ -428,29 +428,8 @@ def house_garden_wood():
 
 def crashed_ship():
     """crashed_ship: the player's red-and-cream ship (vox_prefabs.ship, piece by piece: hull,
-    canopy, fin, wings and tyre engines), tipped nose down into a crater, cut where it meets the
-    ground, with a few loose bricks and broken slabs thrown round it."""
-    return posed(ship(), matmul(rot_y(0.08), rot_x(0.04)), 64, 64, -3) + crash_site_ground()
-
-
-def crash_site_ground():
-    """What lies round the crashed ship: the crater's broken slabs, thrown earth, ash and the bricks
-    knocked loose. mesh_ship.py renders the ship itself from its own pieces over this."""
-    out = []
-    # the crater: broken slabs, thrown earth and bricks knocked loose
-    for k, (x, y, z) in enumerate(((150, 10, 0), (162, 50, 0), (158, 104, 0), (128, 150, 0), (118, -30, 0),
-                                   (80, 170, 0), (24, 160, 0), (-30, 120, 0), (-30, 4, 0), (50, -40, 0),
-                                   (172, 80, 4), (146, 30, 6))):
-        out += put("flat_stone_small" if k % 2 else "flat_stone", x, y, z, "grey" if k % 3 else "dark")
-    for x, y, v in ((150, 36, "earth"), (164, 78, "dark"), (148, 122, "earth"), (156, -6, "dark"),
-                    (140, 140, "dark"), (12, 154, "earth")):
-        out += put("earth_mound", x, y, 0, v)
-    out += put("ship_brick", 112, 150, 0, "red") + put("ship_brick", 128, 162, 0, "cream")
-    out += put("ship_brick", 176, 116, 0, "cream") + put("ship_brick", 100, -34, 0, "red")
-    out += put("ash", -36, 64, 0) + put("ash", -26, 30, 0) + put("ash", -30, 96, 0)
-    out += put("crate", 166, 170, 0) + put("barrel", 40, 172, 0)
-    out += put("grass_tuft", 172, 150, 0, "green") + put("grass_tuft", 0, 170, 0, "light")
-    return out
+    canopy, fin, wings and tyre engines), tipped nose down, alone: nothing is thrown round it."""
+    return posed(ship(), matmul(rot_y(0.08), rot_x(0.04)), 64, 64, -3)
 
 
 # ------------------------------------------------------------------------------ buildings

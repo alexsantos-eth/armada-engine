@@ -12,6 +12,16 @@ fn a_scene_with_nothing_in_it_opens_the_streamed_world_and_takes_one_shot() {
 }
 
 #[test]
+fn a_scene_shows_the_player_and_the_wisp_unless_it_hides_them() {
+    let shown = parse_scene("{}").expect("an empty object is a scene");
+    let hidden = parse_scene(r#"{"hidePlayer": true, "hideWisp": true}"#)
+        .expect("hidePlayer and hideWisp are fields");
+
+    assert!(!shown.hide_player && !shown.hide_wisp);
+    assert!(hidden.hide_player && hidden.hide_wisp);
+}
+
+#[test]
 fn a_blank_world_is_named_in_lowercase() {
     let scene = parse_scene(r#"{"world": "blank"}"#).expect("blank is a world");
 
