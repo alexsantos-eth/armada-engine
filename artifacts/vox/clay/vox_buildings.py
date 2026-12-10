@@ -153,17 +153,6 @@ def hull(length, width, courses, color, rail=TIMBER, gap=None, steps=7):
     return out
 
 
-def stems(length, courses, color, tall=14):
-    """The bow and stern posts, curling up out of the hull's ends."""
-    top = 2 + courses * 5 + 8
-    out = []
-    for s in (-1, 1):
-        x = s * length / 2
-        out += bent(((x * 0.92, 0, 3), (x * 1.0, 0, top * 0.6), (x * 1.04, 0, top + 2), (x * 0.98, 0, top + tall)),
-                    (5, 5, 4.4, 3.6), color)
-    return out
-
-
 def stone_ring(radius, z, count, variant_of, size=(18, 13, 12), offset=0.0):
     """A course of `count` stones set round a circle, each turned to follow it: a well's kerb."""
     out = []
@@ -570,7 +559,7 @@ def boathouse(axis):
 def wreck(axis):
     """wreck: a longship run aground: the clinker hull with its dragon prow, the mast snapped
     short and the striped sail fallen on the sand beside it, a shield and a barrel washed up. Two tiles along `axis`."""
-    out = hull(196, 60, 4, PLANK) + stems(196, 4, TIMBER, tall=10)
+    out = hull(196, 60, 4, PLANK)
     out += put("dragon", 100, 0, 44, "timber")
     out += stack("trunk", -6, 0, 8, 2, "brown", M)        # the mast, snapped at two lengths
     for n in range(7):                                    # the striped sail, fallen on the lit side
@@ -584,7 +573,7 @@ def wreck(axis):
 def rowboat():
     """rowboat: a small clinker-built boat pulled up on the sand: a pointed hull of curved planks
     sweeping up to its stem posts, its two oars across the gunwales, a crate and a rope beside it."""
-    out = moved(hull(84, 46, 3, PLANK) + stems(84, 3, TIMBER, tall=8), 0, -8, 0)
+    out = moved(hull(84, 46, 3, PLANK), 0, -8, 0)
     out += put("branch", 6, -8, 24, "timber", turn=True) + put("branch", -14, -8, 24, "timber", turn=True)
     return out + put("crate", -30, 40, 0) + put("rope_coil", 30, 36, 0)
 

@@ -5,7 +5,7 @@
     "x": 0,
     "y": 0,
     "width": 4096,
-    "height": 6555
+    "height": 6550
   },
   "entries": [
     {
@@ -14,8 +14,8 @@
       "source": "/assets/animated/block_brazier.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3241,
-        "y": 5774,
+        "x": 3038,
+        "y": 5770,
         "width": 167,
         "height": 137
       },
@@ -39,8 +39,8 @@
       "source": "/assets/animated/block_brazier-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3607,
-        "y": 5774,
+        "x": 3404,
+        "y": 5770,
         "width": 166,
         "height": 134
       },
@@ -65,7 +65,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3055,
-        "y": 6265,
+        "y": 6260,
         "width": 189,
         "height": 76
       },
@@ -90,7 +90,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2132,
-        "y": 6265,
+        "y": 6260,
         "width": 189,
         "height": 79
       },
@@ -115,7 +115,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2430,
-        "y": 6265,
+        "y": 6260,
         "width": 174,
         "height": 77
       },
@@ -139,8 +139,8 @@
       "source": "/assets/animated/block_fly_swarm_bones-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2234,
-        "y": 6163,
+        "x": 2057,
+        "y": 6158,
         "width": 174,
         "height": 90
       },
@@ -165,7 +165,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3487,
-        "y": 6051,
+        "y": 6046,
         "width": 117,
         "height": 101
       },
@@ -189,8 +189,8 @@
       "source": "/assets/animated/block_fly_swarm_sand-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2751,
-        "y": 6163,
+        "x": 2574,
+        "y": 6158,
         "width": 117,
         "height": 89
       },
@@ -215,7 +215,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2365,
-        "y": 6051,
+        "y": 6046,
         "width": 180,
         "height": 102
       },
@@ -240,7 +240,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2546,
-        "y": 6051,
+        "y": 6046,
         "width": 180,
         "height": 102
       },
@@ -264,7 +264,7 @@
       "source": "/assets/animated/block_hanging_lantern.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 929,
+        "x": 789,
         "y": 5589,
         "width": 143,
         "height": 176
@@ -289,7 +289,7 @@
       "source": "/assets/animated/block_hanging_lantern-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3650,
+        "x": 3510,
         "y": 5589,
         "width": 143,
         "height": 149
@@ -314,8 +314,8 @@
       "source": "/assets/animated/block_leaf_emitter.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1783,
-        "y": 6163,
+        "x": 1606,
+        "y": 6158,
         "width": 176,
         "height": 92
       },
@@ -340,7 +340,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1599,
-        "y": 6265,
+        "y": 6260,
         "width": 176,
         "height": 80
       },
@@ -365,7 +365,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 433,
-        "y": 6051,
+        "y": 6046,
         "width": 180,
         "height": 108
       },
@@ -390,7 +390,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1776,
-        "y": 6265,
+        "y": 6260,
         "width": 180,
         "height": 80
       },
@@ -414,8 +414,8 @@
       "source": "/assets/animated/block_torch_post.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2413,
-        "y": 5774,
+        "x": 2210,
+        "y": 5770,
         "width": 164,
         "height": 142
       },
@@ -440,7 +440,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 673,
-        "y": 6163,
+        "y": 6158,
         "width": 164,
         "height": 97
       },
@@ -564,7 +564,7 @@
       "source": "/assets/barren/block_battle_spears.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2193,
+        "x": 2053,
         "y": 5589,
         "width": 197,
         "height": 169
@@ -589,8 +589,8 @@
       "source": "/assets/barren/block_battle_spears-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3409,
-        "y": 5774,
+        "x": 3206,
+        "y": 5770,
         "width": 197,
         "height": 137
       },
@@ -614,8 +614,8 @@
       "source": "/assets/barren/block_bone_pile.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2666,
-        "y": 5921,
+        "x": 2525,
+        "y": 5916,
         "width": 203,
         "height": 118
       },
@@ -639,8 +639,8 @@
       "source": "/assets/barren/block_bone_pile-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2870,
-        "y": 5921,
+        "x": 2729,
+        "y": 5916,
         "width": 203,
         "height": 117
       },
@@ -665,7 +665,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2727,
-        "y": 6051,
+        "y": 6046,
         "width": 199,
         "height": 102
       },
@@ -689,8 +689,8 @@
       "source": "/assets/barren/block_burrow-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2409,
-        "y": 6163,
+        "x": 2232,
+        "y": 6158,
         "width": 199,
         "height": 90
       },
@@ -714,8 +714,8 @@
       "source": "/assets/barren/block_cairn.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3905,
-        "y": 5921,
+        "x": 3764,
+        "y": 5916,
         "width": 154,
         "height": 112
       },
@@ -740,7 +740,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 614,
-        "y": 6051,
+        "y": 6046,
         "width": 154,
         "height": 108
       },
@@ -764,8 +764,8 @@
       "source": "/assets/barren/block_dead_bush.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 916,
-        "y": 5921,
+        "x": 599,
+        "y": 5916,
         "width": 197,
         "height": 125
       },
@@ -790,7 +790,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2927,
-        "y": 6051,
+        "y": 6046,
         "width": 197,
         "height": 102
       },
@@ -865,7 +865,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1708,
-        "y": 6051,
+        "y": 6046,
         "width": 210,
         "height": 105
       },
@@ -890,7 +890,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 971,
-        "y": 6051,
+        "y": 6046,
         "width": 210,
         "height": 107
       },
@@ -914,8 +914,8 @@
       "source": "/assets/barren/block_dry_grass_2.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3074,
-        "y": 5921,
+        "x": 2933,
+        "y": 5916,
         "width": 202,
         "height": 117
       },
@@ -939,8 +939,8 @@
       "source": "/assets/barren/block_dry_grass_2-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1738,
-        "y": 5921,
+        "x": 1597,
+        "y": 5916,
         "width": 202,
         "height": 122
       },
@@ -964,8 +964,8 @@
       "source": "/assets/barren/block_dry_thistle.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1,
-        "y": 5921,
+        "x": 3769,
+        "y": 5770,
         "width": 139,
         "height": 129
       },
@@ -989,8 +989,8 @@
       "source": "/assets/barren/block_dry_thistle-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1755,
-        "y": 5774,
+        "x": 1552,
+        "y": 5770,
         "width": 139,
         "height": 143
       },
@@ -1014,7 +1014,7 @@
       "source": "/assets/barren/block_excavation_pit.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3495,
+        "x": 3355,
         "y": 5589,
         "width": 154,
         "height": 150
@@ -1039,8 +1039,8 @@
       "source": "/assets/barren/block_excavation_pit-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3750,
-        "y": 5921,
+        "x": 3609,
+        "y": 5916,
         "width": 154,
         "height": 113
       },
@@ -1764,8 +1764,8 @@
       "source": "/assets/barren/block_ore_vein.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 204,
-        "y": 5774,
+        "x": 1,
+        "y": 5770,
         "width": 213,
         "height": 145
       },
@@ -1790,7 +1790,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 245,
-        "y": 6163,
+        "y": 6158,
         "width": 213,
         "height": 98
       },
@@ -1814,8 +1814,8 @@
       "source": "/assets/barren/block_ore_vein_amber.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 418,
-        "y": 5774,
+        "x": 215,
+        "y": 5770,
         "width": 213,
         "height": 145
       },
@@ -1840,7 +1840,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 459,
-        "y": 6163,
+        "y": 6158,
         "width": 213,
         "height": 98
       },
@@ -1865,7 +1865,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 769,
-        "y": 6051,
+        "y": 6046,
         "width": 201,
         "height": 108
       },
@@ -1890,7 +1890,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1,
-        "y": 6051,
+        "y": 6046,
         "width": 201,
         "height": 111
       },
@@ -1914,7 +1914,7 @@
       "source": "/assets/barren/block_ruined_forge.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1073,
+        "x": 933,
         "y": 5589,
         "width": 198,
         "height": 175
@@ -1940,7 +1940,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1299,
-        "y": 6051,
+        "y": 6046,
         "width": 197,
         "height": 106
       },
@@ -1964,8 +1964,8 @@
       "source": "/assets/barren/block_rusty_chain.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3774,
-        "y": 5774,
+        "x": 3571,
+        "y": 5770,
         "width": 197,
         "height": 133
       },
@@ -1990,7 +1990,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3605,
-        "y": 6051,
+        "y": 6046,
         "width": 197,
         "height": 101
       },
@@ -2014,8 +2014,8 @@
       "source": "/assets/barren/block_skull_helmet.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3124,
-        "y": 6163,
+        "x": 2947,
+        "y": 6158,
         "width": 150,
         "height": 88
       },
@@ -2039,8 +2039,8 @@
       "source": "/assets/barren/block_skull_helmet-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3275,
-        "y": 6163,
+        "x": 3098,
+        "y": 6158,
         "width": 150,
         "height": 88
       },
@@ -2064,8 +2064,8 @@
       "source": "/assets/barren/block_skull_pole.png",
       "dataTiles": "1x1x2",
       "frame": {
-        "x": 1,
-        "y": 5589,
+        "x": 3383,
+        "y": 5383,
         "width": 219,
         "height": 184
       },
@@ -2089,7 +2089,7 @@
       "source": "/assets/barren/block_skull_pole-reflection.png",
       "dataTiles": "1x1x2",
       "frame": {
-        "x": 1750,
+        "x": 1610,
         "y": 5589,
         "width": 219,
         "height": 172
@@ -2114,7 +2114,7 @@
       "source": "/assets/barren/block_snag.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1527,
+        "x": 1387,
         "y": 5589,
         "width": 222,
         "height": 174
@@ -2139,7 +2139,7 @@
       "source": "/assets/barren/block_snag-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1970,
+        "x": 1830,
         "y": 5589,
         "width": 222,
         "height": 170
@@ -2164,8 +2164,8 @@
       "source": "/assets/beach/block_anchor.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 580,
-        "y": 5921,
+        "x": 440,
+        "y": 5916,
         "width": 158,
         "height": 126
       },
@@ -2189,8 +2189,8 @@
       "source": "/assets/beach/block_anchor-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2869,
-        "y": 6163,
+        "x": 2692,
+        "y": 6158,
         "width": 158,
         "height": 89
       },
@@ -2215,7 +2215,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 203,
-        "y": 6051,
+        "y": 6046,
         "width": 229,
         "height": 109
       },
@@ -2240,7 +2240,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 898,
-        "y": 6265,
+        "y": 6260,
         "width": 229,
         "height": 85
       },
@@ -2265,7 +2265,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 129,
-        "y": 6352,
+        "y": 6347,
         "width": 141,
         "height": 71
       },
@@ -2290,7 +2290,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3920,
-        "y": 6265,
+        "y": 6260,
         "width": 141,
         "height": 73
       },
@@ -2315,7 +2315,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1,
-        "y": 6265,
+        "y": 6260,
         "width": 134,
         "height": 86
       },
@@ -2340,7 +2340,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 136,
-        "y": 6265,
+        "y": 6260,
         "width": 134,
         "height": 86
       },
@@ -2364,7 +2364,7 @@
       "source": "/assets/beach/block_fish_rack.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3794,
+        "x": 3654,
         "y": 5589,
         "width": 138,
         "height": 149
@@ -2389,8 +2389,8 @@
       "source": "/assets/beach/block_fish_rack-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3102,
-        "y": 5774,
+        "x": 2899,
+        "y": 5770,
         "width": 138,
         "height": 138
       },
@@ -2464,8 +2464,8 @@
       "source": "/assets/beach/block_gull_post.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2578,
-        "y": 5774,
+        "x": 2375,
+        "y": 5770,
         "width": 156,
         "height": 142
       },
@@ -2489,8 +2489,8 @@
       "source": "/assets/beach/block_gull_post-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3429,
-        "y": 5921,
+        "x": 3288,
+        "y": 5916,
         "width": 156,
         "height": 115
       },
@@ -3039,7 +3039,7 @@
       "source": "/assets/beach/block_palm_sprout-reflection.png",
       "dataTiles": "1x1x2",
       "frame": {
-        "x": 1272,
+        "x": 1132,
         "y": 5589,
         "width": 76,
         "height": 175
@@ -3164,10 +3164,10 @@
       "source": "/assets/beach/block_rowboat.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 739,
-        "y": 5921,
-        "width": 176,
-        "height": 126
+        "x": 797,
+        "y": 5916,
+        "width": 175,
+        "height": 124
       },
       "frames": null,
       "anchor": {
@@ -3176,9 +3176,9 @@
       },
       "ink": {
         "x": -0.328125,
-        "y": -0.239821,
-        "width": 0.55,
-        "height": 0.393105
+        "y": -0.233581,
+        "width": 0.546875,
+        "height": 0.386865
       },
       "colorVariants": 1,
       "sway": null
@@ -3189,10 +3189,10 @@
       "source": "/assets/beach/block_rowboat-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 997,
-        "y": 6163,
+        "x": 3634,
+        "y": 6158,
         "width": 176,
-        "height": 96
+        "height": 87
       },
       "frames": null,
       "anchor": {
@@ -3201,9 +3201,9 @@
       },
       "ink": {
         "x": -0.328125,
-        "y": -0.090886,
+        "y": -0.072167,
         "width": 0.55,
-        "height": 0.299508
+        "height": 0.27143
       },
       "colorVariants": 1,
       "sway": null
@@ -3214,10 +3214,10 @@
       "source": "/assets/beach/block_wreck_1x2.png",
       "dataTiles": "1x2x1",
       "frame": {
-        "x": 3383,
-        "y": 5383,
+        "x": 1,
+        "y": 5589,
         "width": 282,
-        "height": 185
+        "height": 180
       },
       "frames": null,
       "anchor": {
@@ -3226,9 +3226,9 @@
       },
       "ink": {
         "x": -0.203125,
-        "y": -0.48657,
+        "y": -0.470965,
         "width": 0.88125,
-        "height": 0.577396
+        "height": 0.561791
       },
       "colorVariants": 1,
       "sway": null
@@ -3264,10 +3264,10 @@
       "source": "/assets/beach/block_wreck_2x1.png",
       "dataTiles": "2x1x1",
       "frame": {
-        "x": 3666,
-        "y": 5383,
+        "x": 284,
+        "y": 5589,
         "width": 282,
-        "height": 185
+        "height": 180
       },
       "frames": null,
       "anchor": {
@@ -3276,9 +3276,9 @@
       },
       "ink": {
         "x": -0.678125,
-        "y": -0.48657,
+        "y": -0.470965,
         "width": 0.88125,
-        "height": 0.577396
+        "height": 0.561791
       },
       "colorVariants": 1,
       "sway": null
@@ -3415,7 +3415,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 271,
-        "y": 6265,
+        "y": 6260,
         "width": 158,
         "height": 86
       },
@@ -3439,8 +3439,8 @@
       "source": "/assets/building/block_campfire-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1507,
-        "y": 6163,
+        "x": 1330,
+        "y": 6158,
         "width": 158,
         "height": 93
       },
@@ -3689,8 +3689,8 @@
       "source": "/assets/building/block_runestone.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2098,
-        "y": 5921,
+        "x": 1957,
+        "y": 5916,
         "width": 141,
         "height": 120
       },
@@ -3714,8 +3714,8 @@
       "source": "/assets/building/block_runestone-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2609,
-        "y": 6163,
+        "x": 2432,
+        "y": 6158,
         "width": 141,
         "height": 90
       },
@@ -3739,7 +3739,7 @@
       "source": "/assets/building/block_runestone_circle.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 707,
+        "x": 567,
         "y": 5589,
         "width": 221,
         "height": 180
@@ -3764,8 +3764,8 @@
       "source": "/assets/building/block_runestone_circle-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 485,
-        "y": 5589,
+        "x": 3867,
+        "y": 5383,
         "width": 221,
         "height": 182
       },
@@ -3790,7 +3790,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3803,
-        "y": 6051,
+        "y": 6046,
         "width": 128,
         "height": 101
       },
@@ -3815,7 +3815,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3534,
-        "y": 6265,
+        "y": 6260,
         "width": 128,
         "height": 75
       },
@@ -3839,7 +3839,7 @@
       "source": "/assets/building/block_runestone_pair.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3338,
+        "x": 3198,
         "y": 5589,
         "width": 156,
         "height": 151
@@ -3864,8 +3864,8 @@
       "source": "/assets/building/block_runestone_pair-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1941,
-        "y": 5921,
+        "x": 1800,
+        "y": 5916,
         "width": 156,
         "height": 121
       },
@@ -3889,7 +3889,7 @@
       "source": "/assets/building/block_runestone_tall.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2983,
+        "x": 2843,
         "y": 5589,
         "width": 151,
         "height": 158
@@ -3914,8 +3914,8 @@
       "source": "/assets/building/block_runestone_tall-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3277,
-        "y": 5921,
+        "x": 3136,
+        "y": 5916,
         "width": 151,
         "height": 116
       },
@@ -4139,8 +4139,8 @@
       "source": "/assets/bush/block.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 377,
-        "y": 5921,
+        "x": 237,
+        "y": 5916,
         "width": 202,
         "height": 128
       },
@@ -4164,8 +4164,8 @@
       "source": "/assets/bush/block-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 632,
-        "y": 5774,
+        "x": 429,
+        "y": 5770,
         "width": 202,
         "height": 145
       },
@@ -4190,7 +4190,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3932,
-        "y": 6051,
+        "y": 6046,
         "width": 116,
         "height": 101
       },
@@ -4214,8 +4214,8 @@
       "source": "/assets/bush/block_2-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1960,
-        "y": 6163,
+        "x": 1783,
+        "y": 6158,
         "width": 116,
         "height": 91
       },
@@ -4240,7 +4240,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 430,
-        "y": 6265,
+        "y": 6260,
         "width": 233,
         "height": 86
       },
@@ -4265,7 +4265,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 664,
-        "y": 6265,
+        "y": 6260,
         "width": 233,
         "height": 86
       },
@@ -4290,7 +4290,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2605,
-        "y": 6265,
+        "y": 6260,
         "width": 185,
         "height": 77
       },
@@ -4315,7 +4315,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3245,
-        "y": 6265,
+        "y": 6260,
         "width": 185,
         "height": 76
       },
@@ -4339,7 +4339,7 @@
       "source": "/assets/bush/block_7.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2569,
+        "x": 2429,
         "y": 5589,
         "width": 202,
         "height": 162
@@ -4364,8 +4364,8 @@
       "source": "/assets/bush/block_7-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1,
-        "y": 5774,
+        "x": 3793,
+        "y": 5589,
         "width": 202,
         "height": 146
       },
@@ -7879,7 +7879,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2573,
-        "y": 6426,
+        "y": 6421,
         "width": 74,
         "height": 48
       },
@@ -7904,7 +7904,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1423,
-        "y": 6352,
+        "y": 6347,
         "width": 95,
         "height": 63
       },
@@ -7929,7 +7929,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1949,
-        "y": 6426,
+        "y": 6421,
         "width": 74,
         "height": 49
       },
@@ -7954,7 +7954,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 4058,
-        "y": 6483,
+        "y": 6478,
         "width": 26,
         "height": 27
       },
@@ -7979,7 +7979,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 666,
-        "y": 6527,
+        "y": 6522,
         "width": 30,
         "height": 23
       },
@@ -8004,7 +8004,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1245,
-        "y": 6265,
+        "y": 6260,
         "width": 112,
         "height": 82
       },
@@ -8029,7 +8029,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2024,
-        "y": 6426,
+        "y": 6421,
         "width": 38,
         "height": 49
       },
@@ -8054,7 +8054,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1390,
-        "y": 6483,
+        "y": 6478,
         "width": 42,
         "height": 40
       },
@@ -8079,7 +8079,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2148,
-        "y": 6483,
+        "y": 6478,
         "width": 50,
         "height": 36
       },
@@ -8104,7 +8104,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2791,
-        "y": 6265,
+        "y": 6260,
         "width": 102,
         "height": 77
       },
@@ -8129,7 +8129,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2446,
-        "y": 6483,
+        "y": 6478,
         "width": 47,
         "height": 34
       },
@@ -8154,7 +8154,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1904,
-        "y": 6483,
+        "y": 6478,
         "width": 50,
         "height": 37
       },
@@ -8179,7 +8179,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3771,
-        "y": 6483,
+        "y": 6478,
         "width": 39,
         "height": 28
       },
@@ -8204,7 +8204,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3888,
-        "y": 6352,
+        "y": 6347,
         "width": 48,
         "height": 56
       },
@@ -8229,7 +8229,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 607,
-        "y": 6426,
+        "y": 6421,
         "width": 57,
         "height": 53
       },
@@ -8254,7 +8254,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1,
-        "y": 6527,
+        "y": 6522,
         "width": 39,
         "height": 27
       },
@@ -8279,7 +8279,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3811,
-        "y": 6483,
+        "y": 6478,
         "width": 38,
         "height": 28
       },
@@ -8304,7 +8304,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3850,
-        "y": 6483,
+        "y": 6478,
         "width": 35,
         "height": 28
       },
@@ -8329,7 +8329,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 901,
-        "y": 6352,
+        "y": 6347,
         "width": 70,
         "height": 65
       },
@@ -8354,7 +8354,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 948,
-        "y": 6527,
+        "y": 6522,
         "width": 26,
         "height": 22
       },
@@ -8379,7 +8379,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2556,
-        "y": 6352,
+        "y": 6347,
         "width": 86,
         "height": 59
       },
@@ -8404,7 +8404,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2783,
-        "y": 6483,
+        "y": 6478,
         "width": 48,
         "height": 32
       },
@@ -8429,7 +8429,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1433,
-        "y": 6483,
+        "y": 6478,
         "width": 41,
         "height": 40
       },
@@ -8454,7 +8454,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1955,
-        "y": 6483,
+        "y": 6478,
         "width": 35,
         "height": 37
       },
@@ -8479,7 +8479,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 485,
-        "y": 6483,
+        "y": 6478,
         "width": 57,
         "height": 41
       },
@@ -8504,7 +8504,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 543,
-        "y": 6483,
+        "y": 6478,
         "width": 55,
         "height": 41
       },
@@ -8529,7 +8529,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1018,
-        "y": 6426,
+        "y": 6421,
         "width": 72,
         "height": 52
       },
@@ -8554,7 +8554,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1358,
-        "y": 6265,
+        "y": 6260,
         "width": 112,
         "height": 82
       },
@@ -8579,7 +8579,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 94,
-        "y": 6426,
+        "y": 6421,
         "width": 41,
         "height": 55
       },
@@ -8604,7 +8604,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2789,
-        "y": 6426,
+        "y": 6421,
         "width": 69,
         "height": 47
       },
@@ -8629,7 +8629,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3081,
-        "y": 6352,
+        "y": 6347,
         "width": 48,
         "height": 57
       },
@@ -8654,7 +8654,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3431,
-        "y": 6265,
+        "y": 6260,
         "width": 102,
         "height": 76
       },
@@ -8679,7 +8679,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 697,
-        "y": 6527,
+        "y": 6522,
         "width": 26,
         "height": 23
       },
@@ -8704,7 +8704,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 242,
-        "y": 6483,
+        "y": 6478,
         "width": 49,
         "height": 42
       },
@@ -8729,7 +8729,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1574,
-        "y": 6426,
+        "y": 6421,
         "width": 72,
         "height": 50
       },
@@ -8754,7 +8754,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2692,
-        "y": 6483,
+        "y": 6478,
         "width": 34,
         "height": 33
       },
@@ -8779,7 +8779,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2199,
-        "y": 6483,
+        "y": 6478,
         "width": 50,
         "height": 36
       },
@@ -8804,7 +8804,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3130,
-        "y": 6352,
+        "y": 6347,
         "width": 48,
         "height": 57
       },
@@ -8829,7 +8829,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1519,
-        "y": 6352,
+        "y": 6347,
         "width": 97,
         "height": 63
       },
@@ -8854,7 +8854,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3682,
-        "y": 6426,
+        "y": 6421,
         "width": 60,
         "height": 43
       },
@@ -8879,7 +8879,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 972,
-        "y": 6352,
+        "y": 6347,
         "width": 69,
         "height": 65
       },
@@ -8904,7 +8904,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 424,
-        "y": 6426,
+        "y": 6421,
         "width": 58,
         "height": 54
       },
@@ -8929,7 +8929,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1877,
-        "y": 6352,
+        "y": 6347,
         "width": 98,
         "height": 62
       },
@@ -8954,7 +8954,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2643,
-        "y": 6352,
+        "y": 6347,
         "width": 85,
         "height": 59
       },
@@ -8979,7 +8979,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 41,
-        "y": 6527,
+        "y": 6522,
         "width": 38,
         "height": 27
       },
@@ -9004,7 +9004,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3743,
-        "y": 6426,
+        "y": 6421,
         "width": 58,
         "height": 43
       },
@@ -9029,7 +9029,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2832,
-        "y": 6483,
+        "y": 6478,
         "width": 32,
         "height": 32
       },
@@ -9054,7 +9054,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 292,
-        "y": 6483,
+        "y": 6478,
         "width": 49,
         "height": 42
       },
@@ -9079,7 +9079,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 342,
-        "y": 6483,
+        "y": 6478,
         "width": 28,
         "height": 42
       },
@@ -9104,7 +9104,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1475,
-        "y": 6483,
+        "y": 6478,
         "width": 42,
         "height": 40
       },
@@ -9129,7 +9129,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3592,
-        "y": 6483,
+        "y": 6478,
         "width": 31,
         "height": 29
       },
@@ -9154,7 +9154,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3176,
-        "y": 6483,
+        "y": 6478,
         "width": 38,
         "height": 30
       },
@@ -9179,7 +9179,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1991,
-        "y": 6483,
+        "y": 6478,
         "width": 50,
         "height": 37
       },
@@ -9204,7 +9204,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 371,
-        "y": 6483,
+        "y": 6478,
         "width": 28,
         "height": 42
       },
@@ -9229,7 +9229,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1042,
-        "y": 6352,
+        "y": 6347,
         "width": 69,
         "height": 65
       },
@@ -9254,7 +9254,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2859,
-        "y": 6426,
+        "y": 6421,
         "width": 70,
         "height": 47
       },
@@ -9279,7 +9279,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 80,
-        "y": 6527,
+        "y": 6522,
         "width": 27,
         "height": 27
       },
@@ -9304,7 +9304,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2063,
-        "y": 6426,
+        "y": 6421,
         "width": 38,
         "height": 49
       },
@@ -9329,7 +9329,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2102,
-        "y": 6426,
+        "y": 6421,
         "width": 38,
         "height": 49
       },
@@ -9354,7 +9354,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1518,
-        "y": 6483,
+        "y": 6478,
         "width": 42,
         "height": 40
       },
@@ -9379,7 +9379,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1353,
-        "y": 6352,
+        "y": 6347,
         "width": 69,
         "height": 64
       },
@@ -9404,7 +9404,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 599,
-        "y": 6483,
+        "y": 6478,
         "width": 55,
         "height": 41
       },
@@ -9429,7 +9429,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2141,
-        "y": 6426,
+        "y": 6421,
         "width": 73,
         "height": 49
       },
@@ -9454,7 +9454,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 400,
-        "y": 6483,
+        "y": 6478,
         "width": 29,
         "height": 42
       },
@@ -9479,7 +9479,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2215,
-        "y": 6426,
+        "y": 6421,
         "width": 40,
         "height": 49
       },
@@ -9504,7 +9504,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2648,
-        "y": 6426,
+        "y": 6421,
         "width": 70,
         "height": 48
       },
@@ -9529,7 +9529,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1112,
-        "y": 6352,
+        "y": 6347,
         "width": 70,
         "height": 65
       },
@@ -9554,7 +9554,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3215,
-        "y": 6483,
+        "y": 6478,
         "width": 38,
         "height": 30
       },
@@ -9579,7 +9579,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2729,
-        "y": 6352,
+        "y": 6347,
         "width": 86,
         "height": 59
       },
@@ -9604,7 +9604,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1996,
-        "y": 6527,
+        "y": 6522,
         "width": 22,
         "height": 19
       },
@@ -9629,7 +9629,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3179,
-        "y": 6352,
+        "y": 6347,
         "width": 72,
         "height": 57
       },
@@ -9654,7 +9654,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3663,
-        "y": 6265,
+        "y": 6260,
         "width": 41,
         "height": 74
       },
@@ -9679,7 +9679,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3254,
-        "y": 6483,
+        "y": 6478,
         "width": 37,
         "height": 30
       },
@@ -9704,7 +9704,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3802,
-        "y": 6426,
+        "y": 6421,
         "width": 29,
         "height": 43
       },
@@ -9729,7 +9729,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 369,
-        "y": 6527,
+        "y": 6522,
         "width": 28,
         "height": 25
       },
@@ -9754,7 +9754,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 430,
-        "y": 6483,
+        "y": 6478,
         "width": 54,
         "height": 42
       },
@@ -9779,7 +9779,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2930,
-        "y": 6426,
+        "y": 6421,
         "width": 69,
         "height": 47
       },
@@ -9804,7 +9804,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3008,
-        "y": 6352,
+        "y": 6347,
         "width": 72,
         "height": 58
       },
@@ -9829,7 +9829,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 795,
-        "y": 6352,
+        "y": 6347,
         "width": 70,
         "height": 67
       },
@@ -9854,7 +9854,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1183,
-        "y": 6352,
+        "y": 6347,
         "width": 68,
         "height": 65
       },
@@ -9879,7 +9879,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1322,
-        "y": 6426,
+        "y": 6421,
         "width": 55,
         "height": 51
       },
@@ -9904,7 +9904,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1976,
-        "y": 6352,
+        "y": 6347,
         "width": 100,
         "height": 62
       },
@@ -9929,7 +9929,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2719,
-        "y": 6426,
+        "y": 6421,
         "width": 69,
         "height": 48
       },
@@ -9954,7 +9954,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3832,
-        "y": 6426,
+        "y": 6421,
         "width": 68,
         "height": 43
       },
@@ -9979,7 +9979,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1719,
-        "y": 6527,
+        "y": 6522,
         "width": 17,
         "height": 20
       },
@@ -10004,7 +10004,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3252,
-        "y": 6352,
+        "y": 6347,
         "width": 89,
         "height": 57
       },
@@ -10029,7 +10029,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3901,
-        "y": 6426,
+        "y": 6421,
         "width": 68,
         "height": 43
       },
@@ -10054,7 +10054,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1340,
-        "y": 6527,
+        "y": 6522,
         "width": 20,
         "height": 21
       },
@@ -10079,7 +10079,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2414,
-        "y": 6527,
+        "y": 6522,
         "width": 24,
         "height": 17
       },
@@ -10104,7 +10104,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 483,
-        "y": 6426,
+        "y": 6421,
         "width": 28,
         "height": 54
       },
@@ -10128,8 +10128,8 @@
       "source": "/assets/debris/p_093b83890e.png",
       "dataTiles": "2x2x1",
       "frame": {
-        "x": 2240,
-        "y": 5921,
+        "x": 2099,
+        "y": 5916,
         "width": 212,
         "height": 120
       },
@@ -10154,7 +10154,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2019,
-        "y": 6527,
+        "y": 6522,
         "width": 15,
         "height": 19
       },
@@ -10179,7 +10179,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2797,
-        "y": 6527,
+        "y": 6522,
         "width": 14,
         "height": 16
       },
@@ -10204,7 +10204,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2439,
-        "y": 6527,
+        "y": 6522,
         "width": 16,
         "height": 17
       },
@@ -10229,7 +10229,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2456,
-        "y": 6527,
+        "y": 6522,
         "width": 19,
         "height": 17
       },
@@ -10254,7 +10254,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3970,
-        "y": 6426,
+        "y": 6421,
         "width": 30,
         "height": 43
       },
@@ -10279,7 +10279,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2865,
-        "y": 6483,
+        "y": 6478,
         "width": 36,
         "height": 32
       },
@@ -10304,7 +10304,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3050,
-        "y": 6527,
+        "y": 6522,
         "width": 16,
         "height": 15
       },
@@ -10329,7 +10329,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3215,
-        "y": 6527,
+        "y": 6522,
         "width": 14,
         "height": 12
       },
@@ -10354,7 +10354,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 271,
-        "y": 6352,
+        "y": 6347,
         "width": 82,
         "height": 71
       },
@@ -10379,7 +10379,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3177,
-        "y": 6426,
+        "y": 6421,
         "width": 48,
         "height": 45
       },
@@ -10404,7 +10404,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1737,
-        "y": 6527,
+        "y": 6522,
         "width": 17,
         "height": 20
       },
@@ -10429,7 +10429,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3292,
-        "y": 6483,
+        "y": 6478,
         "width": 44,
         "height": 30
       },
@@ -10454,7 +10454,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 430,
-        "y": 6527,
+        "y": 6522,
         "width": 16,
         "height": 24
       },
@@ -10479,7 +10479,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2812,
-        "y": 6527,
+        "y": 6522,
         "width": 14,
         "height": 16
       },
@@ -10504,7 +10504,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1561,
-        "y": 6483,
+        "y": 6478,
         "width": 44,
         "height": 40
       },
@@ -10529,7 +10529,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1647,
-        "y": 6426,
+        "y": 6421,
         "width": 38,
         "height": 50
       },
@@ -10554,7 +10554,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2827,
-        "y": 6527,
+        "y": 6522,
         "width": 15,
         "height": 16
       },
@@ -10579,7 +10579,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2476,
-        "y": 6527,
+        "y": 6522,
         "width": 15,
         "height": 17
       },
@@ -10604,7 +10604,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 975,
-        "y": 6527,
+        "y": 6522,
         "width": 81,
         "height": 22
       },
@@ -10629,7 +10629,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2843,
-        "y": 6527,
+        "y": 6522,
         "width": 20,
         "height": 16
       },
@@ -10654,7 +10654,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 354,
-        "y": 6352,
+        "y": 6347,
         "width": 96,
         "height": 71
       },
@@ -10679,7 +10679,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1755,
-        "y": 6527,
+        "y": 6522,
         "width": 18,
         "height": 20
       },
@@ -10704,7 +10704,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 108,
-        "y": 6527,
+        "y": 6522,
         "width": 42,
         "height": 27
       },
@@ -10729,7 +10729,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 451,
-        "y": 6352,
+        "y": 6347,
         "width": 82,
         "height": 71
       },
@@ -10754,7 +10754,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3226,
-        "y": 6426,
+        "y": 6421,
         "width": 55,
         "height": 45
       },
@@ -10779,7 +10779,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2864,
-        "y": 6527,
+        "y": 6522,
         "width": 20,
         "height": 16
       },
@@ -10804,7 +10804,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3337,
-        "y": 6483,
+        "y": 6478,
         "width": 44,
         "height": 30
       },
@@ -10829,7 +10829,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1361,
-        "y": 6527,
+        "y": 6522,
         "width": 31,
         "height": 21
       },
@@ -10854,7 +10854,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2250,
-        "y": 6483,
+        "y": 6478,
         "width": 14,
         "height": 35
       },
@@ -10879,7 +10879,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1686,
-        "y": 6426,
+        "y": 6421,
         "width": 40,
         "height": 50
       },
@@ -10904,7 +10904,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3000,
-        "y": 6426,
+        "y": 6421,
         "width": 50,
         "height": 46
       },
@@ -10929,7 +10929,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1393,
-        "y": 6527,
+        "y": 6522,
         "width": 28,
         "height": 21
       },
@@ -10954,7 +10954,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 447,
-        "y": 6527,
+        "y": 6522,
         "width": 10,
         "height": 24
       },
@@ -10979,7 +10979,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1422,
-        "y": 6527,
+        "y": 6522,
         "width": 31,
         "height": 21
       },
@@ -11004,7 +11004,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1454,
-        "y": 6527,
+        "y": 6522,
         "width": 36,
         "height": 21
       },
@@ -11029,7 +11029,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 458,
-        "y": 6527,
+        "y": 6522,
         "width": 12,
         "height": 24
       },
@@ -11054,7 +11054,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2207,
-        "y": 6527,
+        "y": 6522,
         "width": 16,
         "height": 18
       },
@@ -11079,7 +11079,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2256,
-        "y": 6426,
+        "y": 6421,
         "width": 68,
         "height": 49
       },
@@ -11104,7 +11104,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1491,
-        "y": 6527,
+        "y": 6522,
         "width": 31,
         "height": 21
       },
@@ -11129,7 +11129,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1057,
-        "y": 6527,
+        "y": 6522,
         "width": 29,
         "height": 22
       },
@@ -11154,7 +11154,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3886,
-        "y": 6483,
+        "y": 6478,
         "width": 24,
         "height": 28
       },
@@ -11178,8 +11178,8 @@
       "source": "/assets/debris/p_2e5595499e.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1331,
-        "y": 6163,
+        "x": 1154,
+        "y": 6158,
         "width": 87,
         "height": 94
       },
@@ -11204,7 +11204,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3158,
-        "y": 6527,
+        "y": 6522,
         "width": 20,
         "height": 13
       },
@@ -11229,7 +11229,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1523,
-        "y": 6527,
+        "y": 6522,
         "width": 22,
         "height": 21
       },
@@ -11254,7 +11254,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2816,
-        "y": 6352,
+        "y": 6347,
         "width": 63,
         "height": 59
       },
@@ -11279,7 +11279,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1774,
-        "y": 6527,
+        "y": 6522,
         "width": 22,
         "height": 20
       },
@@ -11304,7 +11304,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2885,
-        "y": 6527,
+        "y": 6522,
         "width": 20,
         "height": 16
       },
@@ -11329,7 +11329,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 665,
-        "y": 6426,
+        "y": 6421,
         "width": 80,
         "height": 53
       },
@@ -11354,7 +11354,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 151,
-        "y": 6527,
+        "y": 6522,
         "width": 41,
         "height": 27
       },
@@ -11379,7 +11379,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2252,
-        "y": 6352,
+        "y": 6347,
         "width": 75,
         "height": 61
       },
@@ -11404,7 +11404,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2224,
-        "y": 6527,
+        "y": 6522,
         "width": 18,
         "height": 18
       },
@@ -11429,7 +11429,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2727,
-        "y": 6483,
+        "y": 6478,
         "width": 34,
         "height": 33
       },
@@ -11454,7 +11454,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3342,
-        "y": 6527,
+        "y": 6522,
         "width": 14,
         "height": 11
       },
@@ -11479,7 +11479,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 136,
-        "y": 6426,
+        "y": 6421,
         "width": 88,
         "height": 55
       },
@@ -11504,7 +11504,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3230,
-        "y": 6527,
+        "y": 6522,
         "width": 18,
         "height": 12
       },
@@ -11529,7 +11529,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 534,
-        "y": 6352,
+        "y": 6347,
         "width": 81,
         "height": 71
       },
@@ -11554,7 +11554,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1546,
-        "y": 6527,
+        "y": 6522,
         "width": 18,
         "height": 21
       },
@@ -11579,7 +11579,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 471,
-        "y": 6527,
+        "y": 6522,
         "width": 27,
         "height": 24
       },
@@ -11604,7 +11604,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2243,
-        "y": 6527,
+        "y": 6522,
         "width": 20,
         "height": 18
       },
@@ -11629,7 +11629,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3382,
-        "y": 6483,
+        "y": 6478,
         "width": 28,
         "height": 30
       },
@@ -11654,7 +11654,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 655,
-        "y": 6483,
+        "y": 6478,
         "width": 104,
         "height": 41
       },
@@ -11679,7 +11679,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2494,
-        "y": 6483,
+        "y": 6478,
         "width": 50,
         "height": 34
       },
@@ -11704,7 +11704,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 724,
-        "y": 6527,
+        "y": 6522,
         "width": 82,
         "height": 23
       },
@@ -11729,7 +11729,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3249,
-        "y": 6527,
+        "y": 6522,
         "width": 14,
         "height": 12
       },
@@ -11754,7 +11754,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2035,
-        "y": 6527,
+        "y": 6522,
         "width": 19,
         "height": 19
       },
@@ -11779,7 +11779,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2545,
-        "y": 6483,
+        "y": 6478,
         "width": 48,
         "height": 34
       },
@@ -11804,7 +11804,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2264,
-        "y": 6527,
+        "y": 6522,
         "width": 19,
         "height": 18
       },
@@ -11829,7 +11829,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2284,
-        "y": 6527,
+        "y": 6522,
         "width": 16,
         "height": 18
       },
@@ -11854,7 +11854,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3179,
-        "y": 6527,
+        "y": 6522,
         "width": 16,
         "height": 13
       },
@@ -11879,7 +11879,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2301,
-        "y": 6527,
+        "y": 6522,
         "width": 16,
         "height": 18
       },
@@ -11904,7 +11904,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 760,
-        "y": 6483,
+        "y": 6478,
         "width": 104,
         "height": 41
       },
@@ -11929,7 +11929,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2492,
-        "y": 6527,
+        "y": 6522,
         "width": 12,
         "height": 17
       },
@@ -11954,7 +11954,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2328,
-        "y": 6352,
+        "y": 6347,
         "width": 75,
         "height": 61
       },
@@ -11979,7 +11979,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3535,
-        "y": 6426,
+        "y": 6421,
         "width": 64,
         "height": 44
       },
@@ -12003,8 +12003,8 @@
       "source": "/assets/debris/p_5071860b9b.png",
       "dataTiles": "2x2x1",
       "frame": {
-        "x": 2453,
-        "y": 5921,
+        "x": 2312,
+        "y": 5916,
         "width": 212,
         "height": 120
       },
@@ -12029,7 +12029,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1797,
-        "y": 6527,
+        "y": 6522,
         "width": 24,
         "height": 20
       },
@@ -12054,7 +12054,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1565,
-        "y": 6527,
+        "y": 6522,
         "width": 36,
         "height": 21
       },
@@ -12079,7 +12079,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1725,
-        "y": 6483,
+        "y": 6478,
         "width": 44,
         "height": 39
       },
@@ -12104,7 +12104,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 499,
-        "y": 6527,
+        "y": 6522,
         "width": 21,
         "height": 24
       },
@@ -12129,7 +12129,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2325,
-        "y": 6426,
+        "y": 6421,
         "width": 34,
         "height": 49
       },
@@ -12154,7 +12154,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1822,
-        "y": 6527,
+        "y": 6522,
         "width": 17,
         "height": 20
       },
@@ -12179,7 +12179,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3264,
-        "y": 6527,
+        "y": 6522,
         "width": 17,
         "height": 12
       },
@@ -12204,7 +12204,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3357,
-        "y": 6527,
+        "y": 6522,
         "width": 12,
         "height": 11
       },
@@ -12229,7 +12229,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1602,
-        "y": 6527,
+        "y": 6522,
         "width": 14,
         "height": 21
       },
@@ -12254,7 +12254,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2505,
-        "y": 6527,
+        "y": 6522,
         "width": 21,
         "height": 17
       },
@@ -12279,7 +12279,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1840,
-        "y": 6527,
+        "y": 6522,
         "width": 21,
         "height": 20
       },
@@ -12304,7 +12304,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1815,
-        "y": 6483,
+        "y": 6478,
         "width": 59,
         "height": 38
       },
@@ -12329,7 +12329,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 865,
-        "y": 6483,
+        "y": 6478,
         "width": 62,
         "height": 41
       },
@@ -12354,7 +12354,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3282,
-        "y": 6527,
+        "y": 6522,
         "width": 14,
         "height": 12
       },
@@ -12379,7 +12379,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1617,
-        "y": 6527,
+        "y": 6522,
         "width": 22,
         "height": 21
       },
@@ -12404,7 +12404,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1727,
-        "y": 6426,
+        "y": 6421,
         "width": 40,
         "height": 50
       },
@@ -12429,7 +12429,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2404,
-        "y": 6352,
+        "y": 6347,
         "width": 75,
         "height": 61
       },
@@ -12454,7 +12454,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2527,
-        "y": 6527,
+        "y": 6522,
         "width": 14,
         "height": 17
       },
@@ -12479,7 +12479,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2055,
-        "y": 6527,
+        "y": 6522,
         "width": 12,
         "height": 19
       },
@@ -12504,7 +12504,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 616,
-        "y": 6352,
+        "y": 6347,
         "width": 96,
         "height": 71
       },
@@ -12529,7 +12529,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2906,
-        "y": 6527,
+        "y": 6522,
         "width": 20,
         "height": 16
       },
@@ -12554,7 +12554,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3911,
-        "y": 6483,
+        "y": 6478,
         "width": 38,
         "height": 28
       },
@@ -12579,7 +12579,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2265,
-        "y": 6483,
+        "y": 6478,
         "width": 44,
         "height": 35
       },
@@ -12604,7 +12604,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3600,
-        "y": 6426,
+        "y": 6421,
         "width": 64,
         "height": 44
       },
@@ -12629,7 +12629,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1617,
-        "y": 6352,
+        "y": 6347,
         "width": 96,
         "height": 63
       },
@@ -12654,7 +12654,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2542,
-        "y": 6527,
+        "y": 6522,
         "width": 16,
         "height": 17
       },
@@ -12679,7 +12679,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 193,
-        "y": 6527,
+        "y": 6522,
         "width": 28,
         "height": 27
       },
@@ -12704,7 +12704,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1087,
-        "y": 6527,
+        "y": 6522,
         "width": 21,
         "height": 22
       },
@@ -12729,7 +12729,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1109,
-        "y": 6527,
+        "y": 6522,
         "width": 81,
         "height": 22
       },
@@ -12754,7 +12754,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2360,
-        "y": 6426,
+        "y": 6421,
         "width": 68,
         "height": 49
       },
@@ -12779,7 +12779,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1770,
-        "y": 6483,
+        "y": 6478,
         "width": 44,
         "height": 39
       },
@@ -12804,7 +12804,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3411,
-        "y": 6483,
+        "y": 6478,
         "width": 44,
         "height": 30
       },
@@ -12829,7 +12829,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2976,
-        "y": 6483,
+        "y": 6478,
         "width": 17,
         "height": 31
       },
@@ -12854,7 +12854,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3297,
-        "y": 6527,
+        "y": 6522,
         "width": 12,
         "height": 12
       },
@@ -12879,7 +12879,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1768,
-        "y": 6426,
+        "y": 6421,
         "width": 40,
         "height": 50
       },
@@ -12904,7 +12904,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3370,
-        "y": 6527,
+        "y": 6522,
         "width": 14,
         "height": 11
       },
@@ -12929,7 +12929,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3342,
-        "y": 6352,
+        "y": 6347,
         "width": 89,
         "height": 57
       },
@@ -12954,7 +12954,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2042,
-        "y": 6483,
+        "y": 6478,
         "width": 52,
         "height": 37
       },
@@ -12979,7 +12979,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2429,
-        "y": 6426,
+        "y": 6421,
         "width": 38,
         "height": 49
       },
@@ -13004,7 +13004,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3067,
-        "y": 6527,
+        "y": 6522,
         "width": 18,
         "height": 15
       },
@@ -13029,7 +13029,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3385,
-        "y": 6527,
+        "y": 6522,
         "width": 12,
         "height": 11
       },
@@ -13054,7 +13054,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2318,
-        "y": 6527,
+        "y": 6522,
         "width": 23,
         "height": 18
       },
@@ -13079,7 +13079,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1862,
-        "y": 6527,
+        "y": 6522,
         "width": 22,
         "height": 20
       },
@@ -13104,7 +13104,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3432,
-        "y": 6352,
+        "y": 6347,
         "width": 62,
         "height": 57
       },
@@ -13129,7 +13129,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3051,
-        "y": 6426,
+        "y": 6421,
         "width": 50,
         "height": 46
       },
@@ -13154,7 +13154,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2559,
-        "y": 6527,
+        "y": 6522,
         "width": 14,
         "height": 17
       },
@@ -13179,7 +13179,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3282,
-        "y": 6426,
+        "y": 6421,
         "width": 48,
         "height": 45
       },
@@ -13204,7 +13204,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3937,
-        "y": 6352,
+        "y": 6347,
         "width": 92,
         "height": 56
       },
@@ -13229,7 +13229,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 746,
-        "y": 6426,
+        "y": 6421,
         "width": 80,
         "height": 53
       },
@@ -13254,7 +13254,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2342,
-        "y": 6527,
+        "y": 6522,
         "width": 18,
         "height": 18
       },
@@ -13279,7 +13279,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1191,
-        "y": 6527,
+        "y": 6522,
         "width": 29,
         "height": 22
       },
@@ -13304,7 +13304,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2574,
-        "y": 6527,
+        "y": 6522,
         "width": 15,
         "height": 17
       },
@@ -13329,7 +13329,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3456,
-        "y": 6483,
+        "y": 6478,
         "width": 33,
         "height": 30
       },
@@ -13354,7 +13354,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3495,
-        "y": 6352,
+        "y": 6347,
         "width": 38,
         "height": 57
       },
@@ -13379,7 +13379,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1640,
-        "y": 6527,
+        "y": 6522,
         "width": 31,
         "height": 21
       },
@@ -13404,7 +13404,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2590,
-        "y": 6527,
+        "y": 6522,
         "width": 26,
         "height": 17
       },
@@ -13429,7 +13429,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2095,
-        "y": 6483,
+        "y": 6478,
         "width": 52,
         "height": 37
       },
@@ -13454,7 +13454,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 277,
-        "y": 6527,
+        "y": 6522,
         "width": 23,
         "height": 26
       },
@@ -13479,7 +13479,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2617,
-        "y": 6527,
+        "y": 6522,
         "width": 20,
         "height": 17
       },
@@ -13504,7 +13504,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2468,
-        "y": 6426,
+        "y": 6421,
         "width": 38,
         "height": 49
       },
@@ -13529,7 +13529,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2068,
-        "y": 6527,
+        "y": 6522,
         "width": 18,
         "height": 19
       },
@@ -13554,7 +13554,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2087,
-        "y": 6527,
+        "y": 6522,
         "width": 14,
         "height": 19
       },
@@ -13579,7 +13579,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3624,
-        "y": 6483,
+        "y": 6478,
         "width": 68,
         "height": 29
       },
@@ -13604,7 +13604,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 222,
-        "y": 6527,
+        "y": 6522,
         "width": 26,
         "height": 27
       },
@@ -13629,7 +13629,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 928,
-        "y": 6483,
+        "y": 6478,
         "width": 104,
         "height": 41
       },
@@ -13654,7 +13654,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2638,
-        "y": 6527,
+        "y": 6522,
         "width": 17,
         "height": 17
       },
@@ -13679,7 +13679,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2927,
-        "y": 6527,
+        "y": 6522,
         "width": 16,
         "height": 16
       },
@@ -13704,7 +13704,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2656,
-        "y": 6527,
+        "y": 6522,
         "width": 23,
         "height": 17
       },
@@ -13729,7 +13729,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 713,
-        "y": 6352,
+        "y": 6347,
         "width": 81,
         "height": 71
       },
@@ -13754,7 +13754,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2310,
-        "y": 6483,
+        "y": 6478,
         "width": 43,
         "height": 35
       },
@@ -13779,7 +13779,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2102,
-        "y": 6527,
+        "y": 6522,
         "width": 16,
         "height": 19
       },
@@ -13804,7 +13804,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3310,
-        "y": 6527,
+        "y": 6522,
         "width": 14,
         "height": 12
       },
@@ -13829,7 +13829,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3398,
-        "y": 6527,
+        "y": 6522,
         "width": 16,
         "height": 11
       },
@@ -13854,7 +13854,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1809,
-        "y": 6426,
+        "y": 6421,
         "width": 38,
         "height": 50
       },
@@ -13879,7 +13879,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1221,
-        "y": 6527,
+        "y": 6522,
         "width": 14,
         "height": 22
       },
@@ -13904,7 +13904,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2680,
-        "y": 6527,
+        "y": 6522,
         "width": 14,
         "height": 17
       },
@@ -13929,7 +13929,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3331,
-        "y": 6426,
+        "y": 6421,
         "width": 48,
         "height": 45
       },
@@ -13954,7 +13954,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3693,
-        "y": 6483,
+        "y": 6478,
         "width": 38,
         "height": 29
       },
@@ -13979,7 +13979,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2354,
-        "y": 6483,
+        "y": 6478,
         "width": 22,
         "height": 35
       },
@@ -14004,7 +14004,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1672,
-        "y": 6527,
+        "y": 6522,
         "width": 25,
         "height": 21
       },
@@ -14029,7 +14029,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2944,
-        "y": 6527,
+        "y": 6522,
         "width": 13,
         "height": 16
       },
@@ -14054,7 +14054,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2902,
-        "y": 6483,
+        "y": 6478,
         "width": 36,
         "height": 32
       },
@@ -14079,7 +14079,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1236,
-        "y": 6527,
+        "y": 6522,
         "width": 24,
         "height": 22
       },
@@ -14104,7 +14104,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 521,
-        "y": 6527,
+        "y": 6522,
         "width": 32,
         "height": 24
       },
@@ -14129,7 +14129,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2958,
-        "y": 6527,
+        "y": 6522,
         "width": 12,
         "height": 16
       },
@@ -14154,7 +14154,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2994,
-        "y": 6483,
+        "y": 6478,
         "width": 44,
         "height": 31
       },
@@ -14179,7 +14179,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3490,
-        "y": 6483,
+        "y": 6478,
         "width": 22,
         "height": 30
       },
@@ -14204,7 +14204,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3380,
-        "y": 6426,
+        "y": 6421,
         "width": 48,
         "height": 45
       },
@@ -14229,7 +14229,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2695,
-        "y": 6527,
+        "y": 6522,
         "width": 14,
         "height": 17
       },
@@ -14254,7 +14254,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 249,
-        "y": 6527,
+        "y": 6522,
         "width": 27,
         "height": 27
       },
@@ -14279,7 +14279,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1261,
-        "y": 6527,
+        "y": 6522,
         "width": 18,
         "height": 22
       },
@@ -14304,7 +14304,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3513,
-        "y": 6483,
+        "y": 6478,
         "width": 44,
         "height": 30
       },
@@ -14329,7 +14329,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2710,
-        "y": 6527,
+        "y": 6522,
         "width": 24,
         "height": 17
       },
@@ -14353,8 +14353,8 @@
       "source": "/assets/debris/p_ab166f3d2a.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1419,
-        "y": 6163,
+        "x": 1242,
+        "y": 6158,
         "width": 87,
         "height": 94
       },
@@ -14379,7 +14379,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3086,
-        "y": 6527,
+        "y": 6522,
         "width": 12,
         "height": 15
       },
@@ -14404,7 +14404,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3325,
-        "y": 6527,
+        "y": 6522,
         "width": 16,
         "height": 12
       },
@@ -14429,7 +14429,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3415,
-        "y": 6527,
+        "y": 6522,
         "width": 10,
         "height": 11
       },
@@ -14454,7 +14454,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2377,
-        "y": 6483,
+        "y": 6478,
         "width": 22,
         "height": 35
       },
@@ -14479,7 +14479,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1033,
-        "y": 6483,
+        "y": 6478,
         "width": 104,
         "height": 41
       },
@@ -14504,7 +14504,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 807,
-        "y": 6527,
+        "y": 6522,
         "width": 26,
         "height": 23
       },
@@ -14529,7 +14529,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2735,
-        "y": 6527,
+        "y": 6522,
         "width": 16,
         "height": 17
       },
@@ -14554,7 +14554,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3534,
-        "y": 6352,
+        "y": 6347,
         "width": 62,
         "height": 57
       },
@@ -14579,7 +14579,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3558,
-        "y": 6483,
+        "y": 6478,
         "width": 33,
         "height": 30
       },
@@ -14604,7 +14604,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3732,
-        "y": 6483,
+        "y": 6478,
         "width": 38,
         "height": 29
       },
@@ -14629,7 +14629,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 398,
-        "y": 6527,
+        "y": 6522,
         "width": 31,
         "height": 25
       },
@@ -14654,7 +14654,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1138,
-        "y": 6483,
+        "y": 6478,
         "width": 62,
         "height": 41
       },
@@ -14679,7 +14679,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1875,
-        "y": 6483,
+        "y": 6478,
         "width": 28,
         "height": 38
       },
@@ -14704,7 +14704,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1698,
-        "y": 6527,
+        "y": 6522,
         "width": 20,
         "height": 21
       },
@@ -14729,7 +14729,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2119,
-        "y": 6527,
+        "y": 6522,
         "width": 19,
         "height": 19
       },
@@ -14754,7 +14754,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 4001,
-        "y": 6426,
+        "y": 6421,
         "width": 30,
         "height": 43
       },
@@ -14779,7 +14779,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 4032,
-        "y": 6426,
+        "y": 6421,
         "width": 30,
         "height": 43
       },
@@ -14804,7 +14804,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1606,
-        "y": 6483,
+        "y": 6478,
         "width": 44,
         "height": 40
       },
@@ -14829,7 +14829,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 834,
-        "y": 6527,
+        "y": 6522,
         "width": 30,
         "height": 23
       },
@@ -14854,7 +14854,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2139,
-        "y": 6527,
+        "y": 6522,
         "width": 22,
         "height": 19
       },
@@ -14879,7 +14879,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2939,
-        "y": 6483,
+        "y": 6478,
         "width": 36,
         "height": 32
       },
@@ -14904,7 +14904,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3039,
-        "y": 6483,
+        "y": 6478,
         "width": 52,
         "height": 31
       },
@@ -14929,7 +14929,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3597,
-        "y": 6352,
+        "y": 6347,
         "width": 62,
         "height": 57
       },
@@ -14954,7 +14954,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1885,
-        "y": 6527,
+        "y": 6522,
         "width": 55,
         "height": 20
       },
@@ -14979,7 +14979,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2594,
-        "y": 6483,
+        "y": 6478,
         "width": 48,
         "height": 34
       },
@@ -15004,7 +15004,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1,
-        "y": 6483,
+        "y": 6478,
         "width": 68,
         "height": 43
       },
@@ -15029,7 +15029,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3092,
-        "y": 6483,
+        "y": 6478,
         "width": 44,
         "height": 31
       },
@@ -15054,7 +15054,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2400,
-        "y": 6483,
+        "y": 6478,
         "width": 22,
         "height": 35
       },
@@ -15079,7 +15079,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3950,
-        "y": 6483,
+        "y": 6478,
         "width": 38,
         "height": 28
       },
@@ -15104,7 +15104,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 70,
-        "y": 6483,
+        "y": 6478,
         "width": 35,
         "height": 43
       },
@@ -15129,7 +15129,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2752,
-        "y": 6527,
+        "y": 6522,
         "width": 24,
         "height": 17
       },
@@ -15154,7 +15154,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1201,
-        "y": 6483,
+        "y": 6478,
         "width": 62,
         "height": 41
       },
@@ -15179,7 +15179,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 512,
-        "y": 6426,
+        "y": 6421,
         "width": 28,
         "height": 54
       },
@@ -15204,7 +15204,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 554,
-        "y": 6527,
+        "y": 6522,
         "width": 10,
         "height": 24
       },
@@ -15229,7 +15229,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2880,
-        "y": 6352,
+        "y": 6347,
         "width": 63,
         "height": 59
       },
@@ -15254,7 +15254,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 565,
-        "y": 6527,
+        "y": 6522,
         "width": 32,
         "height": 24
       },
@@ -15279,7 +15279,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2971,
-        "y": 6527,
+        "y": 6522,
         "width": 20,
         "height": 16
       },
@@ -15304,7 +15304,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3989,
-        "y": 6483,
+        "y": 6478,
         "width": 68,
         "height": 28
       },
@@ -15329,7 +15329,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 827,
-        "y": 6426,
+        "y": 6421,
         "width": 80,
         "height": 53
       },
@@ -15354,7 +15354,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2992,
-        "y": 6527,
+        "y": 6522,
         "width": 18,
         "height": 16
       },
@@ -15379,7 +15379,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1280,
-        "y": 6527,
+        "y": 6522,
         "width": 26,
         "height": 22
       },
@@ -15404,7 +15404,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3124,
-        "y": 6527,
+        "y": 6522,
         "width": 18,
         "height": 14
       },
@@ -15429,7 +15429,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1378,
-        "y": 6426,
+        "y": 6421,
         "width": 64,
         "height": 51
       },
@@ -15454,7 +15454,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3665,
-        "y": 6426,
+        "y": 6421,
         "width": 16,
         "height": 44
       },
@@ -15479,7 +15479,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3011,
-        "y": 6527,
+        "y": 6522,
         "width": 14,
         "height": 16
       },
@@ -15504,7 +15504,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3137,
-        "y": 6483,
+        "y": 6478,
         "width": 38,
         "height": 31
       },
@@ -15529,7 +15529,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 866,
-        "y": 6352,
+        "y": 6347,
         "width": 34,
         "height": 66
       },
@@ -15554,7 +15554,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1307,
-        "y": 6527,
+        "y": 6522,
         "width": 32,
         "height": 22
       },
@@ -15579,7 +15579,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3099,
-        "y": 6527,
+        "y": 6522,
         "width": 11,
         "height": 15
       },
@@ -15604,7 +15604,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2423,
-        "y": 6483,
+        "y": 6478,
         "width": 22,
         "height": 35
       },
@@ -15629,7 +15629,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3426,
-        "y": 6527,
+        "y": 6522,
         "width": 18,
         "height": 11
       },
@@ -15654,7 +15654,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3026,
-        "y": 6527,
+        "y": 6522,
         "width": 23,
         "height": 16
       },
@@ -15679,7 +15679,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2162,
-        "y": 6527,
+        "y": 6522,
         "width": 21,
         "height": 19
       },
@@ -15704,7 +15704,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3143,
-        "y": 6527,
+        "y": 6522,
         "width": 14,
         "height": 14
       },
@@ -15729,7 +15729,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2361,
-        "y": 6527,
+        "y": 6522,
         "width": 10,
         "height": 18
       },
@@ -15754,7 +15754,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1714,
-        "y": 6352,
+        "y": 6347,
         "width": 96,
         "height": 63
       },
@@ -15779,7 +15779,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3429,
-        "y": 6426,
+        "y": 6421,
         "width": 55,
         "height": 45
       },
@@ -15804,7 +15804,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3196,
-        "y": 6527,
+        "y": 6522,
         "width": 18,
         "height": 13
       },
@@ -15829,7 +15829,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2762,
-        "y": 6483,
+        "y": 6478,
         "width": 20,
         "height": 33
       },
@@ -15854,7 +15854,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2480,
-        "y": 6352,
+        "y": 6347,
         "width": 75,
         "height": 61
       },
@@ -15879,7 +15879,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2184,
-        "y": 6527,
+        "y": 6522,
         "width": 22,
         "height": 19
       },
@@ -15904,7 +15904,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 865,
-        "y": 6527,
+        "y": 6522,
         "width": 82,
         "height": 23
       },
@@ -15929,7 +15929,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2777,
-        "y": 6527,
+        "y": 6522,
         "width": 19,
         "height": 17
       },
@@ -15954,7 +15954,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1941,
-        "y": 6527,
+        "y": 6522,
         "width": 54,
         "height": 20
       },
@@ -15979,7 +15979,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2643,
-        "y": 6483,
+        "y": 6478,
         "width": 48,
         "height": 34
       },
@@ -16004,7 +16004,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2372,
-        "y": 6527,
+        "y": 6522,
         "width": 16,
         "height": 18
       },
@@ -16029,7 +16029,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1264,
-        "y": 6483,
+        "y": 6478,
         "width": 62,
         "height": 41
       },
@@ -16054,7 +16054,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1443,
-        "y": 6426,
+        "y": 6421,
         "width": 64,
         "height": 51
       },
@@ -16079,7 +16079,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3111,
-        "y": 6527,
+        "y": 6522,
         "width": 12,
         "height": 15
       },
@@ -16104,7 +16104,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2944,
-        "y": 6352,
+        "y": 6347,
         "width": 63,
         "height": 59
       },
@@ -16129,7 +16129,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3660,
-        "y": 6352,
+        "y": 6347,
         "width": 62,
         "height": 57
       },
@@ -16154,7 +16154,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 225,
-        "y": 6426,
+        "y": 6421,
         "width": 88,
         "height": 55
       },
@@ -16179,7 +16179,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3485,
-        "y": 6426,
+        "y": 6421,
         "width": 49,
         "height": 45
       },
@@ -16204,7 +16204,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1,
-        "y": 6426,
+        "y": 6421,
         "width": 92,
         "height": 56
       },
@@ -16229,7 +16229,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1327,
-        "y": 6483,
+        "y": 6478,
         "width": 62,
         "height": 41
       },
@@ -16254,7 +16254,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2389,
-        "y": 6527,
+        "y": 6522,
         "width": 24,
         "height": 18
       },
@@ -18210,7 +18210,7 @@
       "source": "/assets/field/block_buried_chest.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2772,
+        "x": 2632,
         "y": 5589,
         "width": 210,
         "height": 159
@@ -18236,7 +18236,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1497,
-        "y": 6051,
+        "y": 6046,
         "width": 210,
         "height": 106
       },
@@ -18285,8 +18285,8 @@
       "source": "/assets/field/block_collapsed_wall-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 141,
-        "y": 5921,
+        "x": 1,
+        "y": 5916,
         "width": 235,
         "height": 129
       },
@@ -18410,8 +18410,8 @@
       "source": "/assets/field/block_mushrooms.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2735,
-        "y": 5774,
+        "x": 2532,
+        "y": 5770,
         "width": 163,
         "height": 141
       },
@@ -18435,8 +18435,8 @@
       "source": "/assets/field/block_mushrooms-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3586,
-        "y": 5921,
+        "x": 3445,
+        "y": 5916,
         "width": 163,
         "height": 115
       },
@@ -18460,8 +18460,8 @@
       "source": "/assets/field/block_old_well.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1895,
-        "y": 5774,
+        "x": 1692,
+        "y": 5770,
         "width": 295,
         "height": 143
       },
@@ -18485,8 +18485,8 @@
       "source": "/assets/field/block_old_well-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1459,
-        "y": 5774,
+        "x": 1256,
+        "y": 5770,
         "width": 295,
         "height": 144
       },
@@ -18510,8 +18510,8 @@
       "source": "/assets/field/block_peat_puddle.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2191,
-        "y": 5774,
+        "x": 1988,
+        "y": 5770,
         "width": 221,
         "height": 143
       },
@@ -18536,7 +18536,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3125,
-        "y": 6051,
+        "y": 6046,
         "width": 221,
         "height": 102
       },
@@ -18560,8 +18560,8 @@
       "source": "/assets/field/block_shield_grave.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 221,
-        "y": 5589,
+        "x": 3603,
+        "y": 5383,
         "width": 263,
         "height": 184
       },
@@ -18586,7 +18586,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1919,
-        "y": 6051,
+        "y": 6046,
         "width": 263,
         "height": 104
       },
@@ -18610,8 +18610,8 @@
       "source": "/assets/field/block_signpost_mx.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 835,
-        "y": 5774,
+        "x": 632,
+        "y": 5770,
         "width": 155,
         "height": 145
       },
@@ -18635,8 +18635,8 @@
       "source": "/assets/field/block_signpost_mx-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1114,
-        "y": 5921,
+        "x": 973,
+        "y": 5916,
         "width": 155,
         "height": 124
       },
@@ -18660,8 +18660,8 @@
       "source": "/assets/field/block_signpost_my.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 991,
-        "y": 5774,
+        "x": 788,
+        "y": 5770,
         "width": 155,
         "height": 145
       },
@@ -18685,8 +18685,8 @@
       "source": "/assets/field/block_signpost_my-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1270,
-        "y": 5921,
+        "x": 1129,
+        "y": 5916,
         "width": 155,
         "height": 124
       },
@@ -18710,8 +18710,8 @@
       "source": "/assets/field/block_signpost_px.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1147,
-        "y": 5774,
+        "x": 944,
+        "y": 5770,
         "width": 155,
         "height": 145
       },
@@ -18735,8 +18735,8 @@
       "source": "/assets/field/block_signpost_px-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1426,
-        "y": 5921,
+        "x": 1285,
+        "y": 5916,
         "width": 155,
         "height": 124
       },
@@ -18760,8 +18760,8 @@
       "source": "/assets/field/block_signpost_py.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1303,
-        "y": 5774,
+        "x": 1100,
+        "y": 5770,
         "width": 155,
         "height": 145
       },
@@ -18785,8 +18785,8 @@
       "source": "/assets/field/block_signpost_py-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1582,
-        "y": 5921,
+        "x": 1441,
+        "y": 5916,
         "width": 155,
         "height": 124
       },
@@ -18810,8 +18810,8 @@
       "source": "/assets/field/block_tall_grass.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2077,
-        "y": 6163,
+        "x": 1900,
+        "y": 6158,
         "width": 156,
         "height": 91
       },
@@ -18835,8 +18835,8 @@
       "source": "/assets/field/block_tall_grass-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1174,
-        "y": 6163,
+        "x": 997,
+        "y": 6158,
         "width": 156,
         "height": 96
       },
@@ -18861,7 +18861,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 86,
-        "y": 6163,
+        "y": 6158,
         "width": 158,
         "height": 99
       },
@@ -18886,7 +18886,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 838,
-        "y": 6163,
+        "y": 6158,
         "width": 158,
         "height": 97
       },
@@ -18910,8 +18910,8 @@
       "source": "/assets/field/block_tall_grass_3.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3426,
-        "y": 6163,
+        "x": 3249,
+        "y": 6158,
         "width": 116,
         "height": 88
       },
@@ -18935,8 +18935,8 @@
       "source": "/assets/field/block_tall_grass_3-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1666,
-        "y": 6163,
+        "x": 1489,
+        "y": 6158,
         "width": 116,
         "height": 93
       },
@@ -18961,7 +18961,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1,
-        "y": 6163,
+        "y": 6158,
         "width": 84,
         "height": 101
       },
@@ -18986,7 +18986,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2183,
-        "y": 6051,
+        "y": 6046,
         "width": 85,
         "height": 104
       },
@@ -19010,8 +19010,8 @@
       "source": "/assets/field/block_tall_grass_5.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3543,
-        "y": 6163,
+        "x": 3366,
+        "y": 6158,
         "width": 160,
         "height": 88
       },
@@ -19036,7 +19036,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2894,
-        "y": 6265,
+        "y": 6260,
         "width": 160,
         "height": 77
       },
@@ -19060,7 +19060,7 @@
       "source": "/assets/field/block_totem_stub.png",
       "dataTiles": "1x1x2",
       "frame": {
-        "x": 2391,
+        "x": 2251,
         "y": 5589,
         "width": 177,
         "height": 169
@@ -19085,7 +19085,7 @@
       "source": "/assets/field/block_totem_stub-reflection.png",
       "dataTiles": "1x1x2",
       "frame": {
-        "x": 1349,
+        "x": 1209,
         "y": 5589,
         "width": 177,
         "height": 175
@@ -37408,7 +37408,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 598,
-        "y": 6527,
+        "y": 6522,
         "width": 33,
         "height": 24
       },
@@ -37433,7 +37433,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 632,
-        "y": 6527,
+        "y": 6522,
         "width": 33,
         "height": 24
       },
@@ -37458,7 +37458,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3102,
-        "y": 6426,
+        "y": 6421,
         "width": 74,
         "height": 46
       },
@@ -37483,7 +37483,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1651,
-        "y": 6483,
+        "y": 6478,
         "width": 73,
         "height": 40
       },
@@ -37508,7 +37508,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 106,
-        "y": 6483,
+        "y": 6478,
         "width": 67,
         "height": 43
       },
@@ -37533,7 +37533,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 174,
-        "y": 6483,
+        "y": 6478,
         "width": 67,
         "height": 43
       },
@@ -37558,7 +37558,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1508,
-        "y": 6426,
+        "y": 6421,
         "width": 65,
         "height": 51
       },
@@ -37583,7 +37583,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2507,
-        "y": 6426,
+        "y": 6421,
         "width": 65,
         "height": 49
       },
@@ -37608,7 +37608,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1252,
-        "y": 6352,
+        "y": 6347,
         "width": 100,
         "height": 65
       },
@@ -37633,7 +37633,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1848,
-        "y": 6426,
+        "y": 6421,
         "width": 100,
         "height": 50
       },
@@ -37658,7 +37658,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1091,
-        "y": 6426,
+        "y": 6421,
         "width": 164,
         "height": 52
       },
@@ -37683,7 +37683,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3723,
-        "y": 6352,
+        "y": 6347,
         "width": 164,
         "height": 57
       },
@@ -37708,7 +37708,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1471,
-        "y": 6265,
+        "y": 6260,
         "width": 127,
         "height": 81
       },
@@ -37733,7 +37733,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1,
-        "y": 6352,
+        "y": 6347,
         "width": 127,
         "height": 73
       },
@@ -37758,7 +37758,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3347,
-        "y": 6051,
+        "y": 6046,
         "width": 139,
         "height": 102
       },
@@ -37783,7 +37783,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3811,
-        "y": 6163,
+        "y": 6158,
         "width": 139,
         "height": 87
       },
@@ -37808,7 +37808,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3951,
-        "y": 6163,
+        "y": 6158,
         "width": 64,
         "height": 87
       },
@@ -37833,7 +37833,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1811,
-        "y": 6352,
+        "y": 6347,
         "width": 65,
         "height": 63
       },
@@ -37858,7 +37858,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2322,
-        "y": 6265,
+        "y": 6260,
         "width": 107,
         "height": 79
       },
@@ -37883,7 +37883,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3705,
-        "y": 6265,
+        "y": 6260,
         "width": 107,
         "height": 74
       },
@@ -37907,8 +37907,8 @@
       "source": "/assets/rock/block_sand_2.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3704,
-        "y": 6163,
+        "x": 3527,
+        "y": 6158,
         "width": 106,
         "height": 88
       },
@@ -37933,7 +37933,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 3813,
-        "y": 6265,
+        "y": 6260,
         "width": 106,
         "height": 74
       },
@@ -37957,8 +37957,8 @@
       "source": "/assets/rock/block_sand_3.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3028,
-        "y": 6163,
+        "x": 2851,
+        "y": 6158,
         "width": 95,
         "height": 89
       },
@@ -37983,7 +37983,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2269,
-        "y": 6051,
+        "y": 6046,
         "width": 95,
         "height": 104
       },
@@ -40607,8 +40607,8 @@
       "source": "/assets/tundra/block_bush.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2899,
-        "y": 5774,
+        "x": 2696,
+        "y": 5770,
         "width": 202,
         "height": 140
       },
@@ -40632,7 +40632,7 @@
       "source": "/assets/tundra/block_bush-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3135,
+        "x": 2995,
         "y": 5589,
         "width": 202,
         "height": 157
@@ -40658,7 +40658,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1182,
-        "y": 6051,
+        "y": 6046,
         "width": 116,
         "height": 107
       },
@@ -40683,7 +40683,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1128,
-        "y": 6265,
+        "y": 6260,
         "width": 116,
         "height": 84
       },
@@ -40708,7 +40708,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 2077,
-        "y": 6352,
+        "y": 6347,
         "width": 174,
         "height": 62
       },
@@ -40733,7 +40733,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1957,
-        "y": 6265,
+        "y": 6260,
         "width": 174,
         "height": 80
       },
@@ -40858,7 +40858,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 541,
-        "y": 6426,
+        "y": 6421,
         "width": 65,
         "height": 54
       },
@@ -40883,7 +40883,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 1256,
-        "y": 6426,
+        "y": 6421,
         "width": 65,
         "height": 52
       },
@@ -40908,7 +40908,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 314,
-        "y": 6426,
+        "y": 6421,
         "width": 109,
         "height": 55
       },
@@ -40933,7 +40933,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 908,
-        "y": 6426,
+        "y": 6421,
         "width": 109,
         "height": 53
       },
@@ -40958,7 +40958,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 301,
-        "y": 6527,
+        "y": 6522,
         "width": 33,
         "height": 26
       },
@@ -40983,7 +40983,7 @@
       "dataTiles": "1x1x1",
       "frame": {
         "x": 335,
-        "y": 6527,
+        "y": 6522,
         "width": 33,
         "height": 26
       },
