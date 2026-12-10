@@ -145,7 +145,7 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 - [`get_climb_advance`](physics.rs) — Fracción del camino de `from` a `to` que una escalada ha recorrido en `progress` (0–1).
   - Firma: `pub fn get_climb_advance(progress: f64) -> f64 {`
 
-- [`get_climb_shares`](physics.rs) — Fracción de su subida y fracción de su avance que una escalada ha recorrido en `progress` (0–1). Sobre un reborde el jugador se iza primero y pasa después; una grada avanza a ritmo constante y sube de peldaño en peldaño (`get_stairs_rise`), que es lo que parece tomar los escalones.
+- [`get_climb_shares`](physics.rs) — Fracción de su subida y fracción de su avance que una escalada ha recorrido en `progress` (0–1). Sobre un reborde el jugador se iza primero y pasa después; una grada avanza a ritmo constante y sube de peldaño en peldaño (`get_stairs_rise`; el jugador lo suaviza en `get_stairs_pose`), que es lo que parece tomar los escalones.
   - Firma: `pub fn get_climb_shares(stairs: bool, progress: f64) -> (f64, f64) {`
 
 - [`get_stairs_rise`](physics.rs) — Fracción de su subida que una grada ha recorrido en `progress` (0–1): de peldaño en peldaño, subiendo el pie a cada escalón y descansando en él, en vez de deslizarse por una rampa. Las subidas negativas, las bajadas, toman sus peldaños igual.
@@ -153,6 +153,12 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 
 - [`get_stairs_hop`](physics.rs) — Bloques que el cuerpo del jugador está por encima del peldaño que tiene bajo los pies en `progress` (0–1) de una grada: un saltito hacia cada escalón, nada al aterrizar en uno.
   - Firma: `pub fn get_stairs_hop(progress: f64) -> f64 {`
+
+- [`get_stairs_ticks`](physics.rs) — Ticks que dura un tramo de `from` a `to` al paso del jugador (`PLAYER_STEP` o `PLAYER_RUN_STEP` por `PLAYER_STAIRS_PACE`), al menos 2.
+  - Firma: `pub fn get_stairs_ticks(from: GridPoint, to: GridPoint, running: bool) -> i32 {`
+
+- [`get_stairs_pose`](physics.rs) — Dónde tiene un tramo al jugador en `progress` (0–1): punto, peldaño bajo los pies (pendiente lisa más `PLAYER_STAIRS_TREAD_SHARE` de los peldaños) y saltito. La usan el paso fijo y el render, que la evalúa con el progreso interpolado para que los peldaños no se muestreen a 20 Hz.
+  - Firma: `pub fn get_stairs_pose(climb: &PlayerClimb, progress: f64) -> (GridPoint, f64, f64) {`
 
 - [`get_stairs_align`](physics.rs) — Fracción de la corrección lateral hacia la línea central de la grada que el tramo ha andado en `progress` (0–1): el primer tramo de la grada, con la misma easing que un peldaño. A partir de ahí, el resto del vuelo va por el centro.
   - Firma: `pub fn get_stairs_align(progress: f64) -> f64 {`
@@ -213,7 +219,10 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 - [`get_player_climb_progress`](physics.rs) — Cuánto lleva recorrido el jugador de una escalada sobre un reborde, para las poses de trepar. Una grada se sube andando, así que no informa nada y la vista sigue caminando.
   - Firma: `pub fn get_player_climb_progress(player: &PlayerState, alpha: f64) -> Option<f64> {`
 
-- [`get_player_render_position`](physics.rs) — Posición de render del jugador: interpolación cúbica Hermite entre la posición al inicio del tick (`previous`, con sus velocidades) y la posición actual, con tangentes iguales a la velocidad horizontal y vertical de cada límite de tick; es C1 en cada límite y reproduce exactamente arcos de aceleración constante (un salto).
+- [`get_player_stairs_level`](physics.rs) — Nivel por el que va la cámara mientras el jugador toma una grada: recto por la pendiente, no peldaño a peldaño. `None` fuera de un tramo.
+  - Firma: `pub fn get_player_stairs_level(player: &PlayerState, alpha: f64) -> Option<f64> {`
+
+- [`get_player_render_position`](physics.rs) — Posición de render del jugador: interpolación cúbica Hermite entre la posición al inicio del tick (`previous`, con sus velocidades) y la posición actual, con tangentes iguales a la velocidad horizontal y vertical de cada límite de tick; es C1 en cada límite y reproduce exactamente arcos de aceleración constante (un salto). En una grada no interpola: evalúa `get_stairs_pose` con el progreso del fotograma (el primer tick parte de `previous`).
   - Firma: `pub fn get_player_render_position(player: &PlayerState, alpha: f64) -> PlayerRenderPosition {`
 
 - [`get_player_cells`](physics.rs) — Rectángulo de casillas que ocupa el cuerpo centrado en `point`.
@@ -320,8 +329,11 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 - [`PLAYER_CLIMB_REACH`](physics.rs) — Columnas más allá de donde alcanza la superficie más alta que el jugador pisa durante una escalada.
   - Declaración: `pub const PLAYER_CLIMB_REACH: f64 = 0.25;`
 
-- [`PLAYER_STAIRS_TICKS`](physics.rs) — Ticks que dura una grada de un bloque: se sube andando, no izándose.
-  - Declaración: `pub const PLAYER_STAIRS_TICKS: i32 = 16;`
+- [`PLAYER_STAIRS_PACE`](physics.rs) — Parte de su paso (andando o corriendo) que el jugador conserva en una grada: la sube casi a la velocidad con la que llegó, sin frenar al pie.
+  - Declaración: `pub const PLAYER_STAIRS_PACE: f64 = 0.9;`
+
+- [`PLAYER_STAIRS_TREAD_SHARE`](physics.rs) — Cuánto de cada peldaño (subida y saltito) se ve sobre la pendiente lisa del tramo: a ese ritmo, los peldaños enteros botarían varias veces por segundo y se leían como tirones.
+  - Declaración: `pub const PLAYER_STAIRS_TREAD_SHARE: f64 = 0.35;`
 
 - [`PLAYER_STAIRS_REACH`](physics.rs) — Columnas del bloque de gradas que el jugador ha cruzado al llegar arriba, medidas desde el borde por el que entró: cruza casi el bloque entero. Si la entidad del bloque siguiente cierra el paso, el vuelo termina en el punto más avanzado cuyo cuerpo cabe sin solaparla (`farthest_clear_point`), no de vuelta al pie.
   - Declaración: `pub const PLAYER_STAIRS_REACH: f64 = 0.95;`
