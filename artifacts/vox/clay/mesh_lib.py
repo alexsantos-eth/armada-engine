@@ -181,6 +181,9 @@ def shape_mesh(b, mesh=None, sharp=False):
     if body:            # a brick cut from a rounded solid: its outside follows the solid's curve
         body = Body([v / SCALE for v in body["c"]], [v / SCALE for v in body["h"]], tuple(body["ex"]),
                     body["ey"], body["ez"])
+        if b["body"].get("keep"):       # pulled toward its own nearest point, so it never crosses a neighbour
+            anchor = [min(max(body.c[a], -half[a]), half[a]) for a in range(3)]
+            body.anchor = anchor if body.f(anchor) < 1 else None
     out = []
     for p in verts:
         if body:
@@ -201,6 +204,7 @@ class Body:
 
     def __init__(self, centre, half, ex=(6, 6), ey=6, ez=6):
         self.c, self.h, self.ex, self.ey, self.ez = _v(centre), half, ex, ey, ez
+        self.anchor = None
 
     def f(self, p):
         d = [p[a] - self.c[a] for a in range(3)]
@@ -210,14 +214,15 @@ class Body:
     def pull_in(self, p):
         if self.f(p) <= 1:
             return p
+        c = self.anchor or self.c
         lo, hi = 0.0, 1.0
         for _ in range(24):
             mid = (lo + hi) / 2
-            if self.f([self.c[a] + (p[a] - self.c[a]) * mid for a in range(3)]) <= 1:
+            if self.f([c[a] + (p[a] - c[a]) * mid for a in range(3)]) <= 1:
                 lo = mid
             else:
                 hi = mid
-        return [self.c[a] + (p[a] - self.c[a]) * lo for a in range(3)]
+        return [c[a] + (p[a] - c[a]) * lo for a in range(3)]
 
 
 def upside_down(b, blocks):

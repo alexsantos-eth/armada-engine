@@ -712,12 +712,12 @@ NOSE_GAP, NOSE_R = 1.2, 1.6    # the front panes sit on the round of the dome, w
 CANOPY_GAP = 0.8               # the canopy's panes keep a slightly wider seam so their divisions read
 
 
-def _cut_from(b, body):
+def _cut_from(b, body, keep=False):
     """The brick `b` cut from the rounded solid `body` (centre, half sizes, exponents ex (tail,
     nose), ey, ez; voxels, the piece's frame): the solid kept in the brick's own frame."""
     centre, half, ex, ey, ez = body
     return dict(b, body=dict(c=[centre[a] * SCALE - b["c"][a] for a in range(3)], h=[h * SCALE for h in half],
-                             ex=list(ex), ey=ey, ez=ez))
+                             ex=list(ex), ey=ey, ez=ez, **({"keep": True} if keep else {})))
 
 
 def _inside(body, p):
@@ -809,7 +809,7 @@ def ship_canopy(_color):
         v = i - 1.5
         out += [_cut_from(ship_block(0, v, w, (1, 1, 1), GLASS, CANOPY_GAP, SHIP_R), dome) for w in (0, 1)]
         for w in (0, 1):                                   # the front: two panes, one over the other, two long and one tall
-            out.append(_cut_from(ship_block(1, v, w, (2, 1, 1), GLASS, NOSE_GAP, NOSE_R), dome))
+            out.append(_cut_from(ship_block(1, v, w, (2, 1, 1), GLASS, NOSE_GAP, NOSE_R), dome, keep=True))
     return out
 
 
