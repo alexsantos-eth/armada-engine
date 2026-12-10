@@ -16,6 +16,14 @@ pub struct GpuFlags {
     pub clouds: bool,
     /// Share of the screen's pixels on each side the scene is drawn at (0.25–1).
     pub scale: f32,
+    /// The fires' light in the scene shader.
+    pub lamps: bool,
+    /// The sprites' normal maps in the scene shader; off, sprites keep their drawn colour.
+    pub normals: bool,
+    /// The water's net, foam and wake; off, water is one flat colour.
+    pub water: bool,
+    /// The scene shader in `mediump` instead of `highp`.
+    pub mediump: bool,
 }
 
 impl Default for GpuFlags {
@@ -26,6 +34,10 @@ impl Default for GpuFlags {
             shafts: true,
             clouds: true,
             scale: 1.0,
+            lamps: true,
+            normals: true,
+            water: true,
+            mediump: false,
         }
     }
 }
@@ -47,6 +59,10 @@ impl GpuFlags {
                 "nolight" => flags.light = false,
                 "noshafts" => flags.shafts = false,
                 "noclouds" => flags.clouds = false,
+                "nolamps" => flags.lamps = false,
+                "nonormals" => flags.normals = false,
+                "nowater" => flags.water = false,
+                "mediump" => flags.mediump = true,
                 _ => {
                     if let Some(percent) = flag
                         .strip_prefix("scale")
@@ -58,6 +74,28 @@ impl GpuFlags {
             }
         }
         flags
+    }
+
+    /// `fragment` with the switches that change the scene shader itself: `#define`s after its
+    /// `#version` line, and `mediump` in place of `highp`.
+    pub fn scene_fragment(&self, fragment: &str) -> String {
+        let mut defines = String::new();
+        for (on, name) in [
+            (self.lamps, "NO_LAMPS"),
+            (self.normals, "NO_NORMALS"),
+            (self.water, "NO_WATER"),
+        ] {
+            if !on {
+                defines.push_str(&format!("#define {name}\n"));
+            }
+        }
+        let (version, body) = fragment.split_once('\n').unwrap_or((fragment, ""));
+        let body = if self.mediump {
+            body.replace("precision highp float;", "precision mediump float;")
+        } else {
+            body.to_owned()
+        };
+        format!("{version}\n{defines}{body}")
     }
 
     /// The flags of this session, read once.

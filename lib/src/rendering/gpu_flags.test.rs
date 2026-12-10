@@ -22,3 +22,15 @@ fn the_scale_stays_within_its_range() {
     assert_eq!(GpuFlags::parse("gpu=scale300").scale, 1.0);
     assert!(!GpuFlags::parse("gpu=nolight+noclouds").light);
 }
+
+#[test]
+fn shader_switches_become_defines_after_the_version_line() {
+    let source = "#version 100\nprecision highp float;\nvoid main() {}";
+    assert_eq!(GpuFlags::default().scene_fragment(source), source);
+    let flags = GpuFlags::parse("gpu=nolamps,nowater,mediump");
+    assert!(flags.normals);
+    assert_eq!(
+        flags.scene_fragment(source),
+        "#version 100\n#define NO_LAMPS\n#define NO_WATER\nprecision mediump float;\nvoid main() {}"
+    );
+}
