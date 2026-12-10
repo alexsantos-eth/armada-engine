@@ -157,6 +157,10 @@ pub(crate) struct Game {
     pub(crate) lit: bool,
     /// The chunks the last frame drew, so a scripted report lists what its shots show.
     pub(crate) shown: Vec<iso::grid::ChunkCoord>,
+    /// Whether a scripted scene leaves the player out of the picture.
+    pub(crate) hide_player: bool,
+    /// Whether a scripted scene leaves the wisp and its light out of the picture.
+    pub(crate) hide_wisp: bool,
     /// Whether the player is wearing the jetpack: equipment the development surfaces toggle, until
     /// it is an item found in the world.
     pub(crate) jetpack: bool,
@@ -712,6 +716,8 @@ impl Game {
             persists: keeps_save,
             lit: false,
             shown: Vec::new(),
+            hide_player: scene.is_some_and(|scene| scene.hide_player),
+            hide_wisp: scene.is_some_and(|scene| scene.hide_wisp),
             phase_override: None,
             wind_ms: 0.0,
             since_bird_call_ms: 0.0,
