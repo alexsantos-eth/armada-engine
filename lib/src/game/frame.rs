@@ -7,8 +7,8 @@ use iso::camera::{
 use iso::grid::{WorldCoord, to_chunk_coord};
 use iso::lighting::phase_at;
 use iso::player::physics::{
-    PlayerRenderPosition, get_player_render_position, get_player_stairs_level, jump_player,
-    set_player_jetpack, set_player_jump_held, set_player_run, step_player,
+    get_player_render_position, jump_player, set_player_jetpack, set_player_jump_held,
+    set_player_run, step_player,
 };
 use iso::player::{PLAYER_JUMP_SPEED, PlayerMotionType};
 use iso::projection::{GridPoint, ProjectionConfig};
@@ -525,24 +525,9 @@ impl Game {
         let rp = get_player_render_position(&self.player, self.stepper.interpolation_alpha());
 
         self.camera = camera_after_follow(self.camera, GridPoint { x: rp.x, y: rp.y }, frame_ms);
-        let alpha = self.stepper.interpolation_alpha();
-        // On a flight the camera rides its slope, not each tread.
-        let level = match get_player_stairs_level(&self.player, alpha) {
-            Some(slope) => self.camera_focus.advance(
-                &PlayerRenderPosition {
-                    elevation: slope,
-                    height: 0.0,
-                    ..rp
-                },
-                PlayerMotionType::Climbing,
-                frame_ms,
-                CAMERA_LEVEL_SMOOTH_MS,
-            ),
-            None => {
-                self.camera_focus
-                    .advance(&rp, self.player.motion, frame_ms, CAMERA_LEVEL_SMOOTH_MS)
-            }
-        };
+        let level =
+            self.camera_focus
+                .advance(&rp, self.player.motion, frame_ms, CAMERA_LEVEL_SMOOTH_MS);
         let metrics = self.tile_metrics.scaled(f64::from(self.camera_rig.zoom()));
         let mut projection = frame_projection(self.camera, level, width, height, metrics);
         let (pan_x, pan_y) = self.camera_rig.offset();
