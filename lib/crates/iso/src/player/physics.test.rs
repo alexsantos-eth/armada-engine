@@ -326,10 +326,6 @@ fn stairs_ground() -> CellGround {
     ground
 }
 
-fn flight_ticks(player: &PlayerState) -> i32 {
-    player.climb.as_ref().map_or(0, |climb| climb.ticks)
-}
-
 fn walk_onto_stairs(ground: &mut CellGround) -> PlayerState {
     let mut player = create_player(ground, GridPoint { x: 1.0, y: 1.0 });
     player.walk = get_walk_direction(&ScreenDirections {
@@ -369,14 +365,7 @@ fn stepping_onto_a_stairs_block_starts_a_flight_across_it() {
     let player = walk_onto_stairs(&mut ground);
     let climb = player.climb.as_ref().expect("the player starts a climb");
     assert!(climb.stairs, "the block it steps onto is a flight");
-    assert_eq!(
-        climb.ticks,
-        get_stairs_ticks(climb.from, climb.to, player.running)
-    );
-    assert_eq!(
-        climb.tick, 1,
-        "it walks the flight from the tick it reaches it"
-    );
+    assert_eq!(climb.ticks, PLAYER_STAIRS_TICKS);
     let crossed = (climb.to.x - climb.from.x).hypot(climb.to.y - climb.from.y);
     assert!(
         crossed > PLAYER_STAIRS_REACH * 0.9,
@@ -416,7 +405,7 @@ fn a_flight_ends_next_to_the_entity_at_its_far_end() {
     );
     let mut player = walk_onto_stairs(&mut ground);
     assert!(player.climb.is_some(), "the player starts the flight");
-    for _ in 1..flight_ticks(&player) {
+    for _ in 0..PLAYER_STAIRS_TICKS {
         step_player(&mut player, &mut ground, 1);
     }
     let end = player.x;
@@ -437,9 +426,9 @@ fn a_flight_ends_next_to_the_entity_at_its_far_end() {
 fn a_flight_hops_its_player_up_its_treads_one_at_a_time() {
     let mut ground = stairs_ground();
     let mut player = walk_onto_stairs(&mut ground);
-    let start = player.climb.as_ref().expect("a flight").feet;
+    let start = player.elevation + player.height;
     let mut feet = Vec::new();
-    for _ in 1..flight_ticks(&player) {
+    for _ in 0..PLAYER_STAIRS_TICKS {
         step_player(&mut player, &mut ground, 1);
         assert!(
             player.height >= 0.0 && player.height <= PLAYER_STAIRS_HOP + 1e-9,
@@ -551,11 +540,11 @@ fn a_flight_is_walked_down_once_its_top_face_is_crossed() {
 fn a_flight_hops_its_player_down_its_treads_one_at_a_time() {
     let mut ground = stairs_ground();
     let mut player = walk_down_stairs(&mut ground);
-    let start = player.climb.as_ref().expect("a flight").feet;
+    let start = player.elevation + player.height;
     let ticks = player.climb.as_ref().expect("a descent").ticks;
-    assert!(ticks > 1, "it walks the steps over several ticks: {ticks}");
-    let mut feet = vec![player.elevation];
-    for _ in 1..ticks {
+    assert_eq!(ticks, PLAYER_STAIRS_TICKS, "it takes as long as the climb");
+    let mut feet = Vec::new();
+    for _ in 0..ticks {
         step_player(&mut player, &mut ground, 1);
         assert!(
             player.height >= 0.0 && player.height <= PLAYER_STAIRS_HOP + 1e-9,
@@ -591,7 +580,7 @@ fn walking_down_a_flight_is_reported_as_walking() {
     let mut ground = stairs_ground();
     let mut player = walk_down_stairs(&mut ground);
     assert_eq!(get_player_climb_progress(&player, 0.0), None);
-    for _ in 1..flight_ticks(&player) {
+    for _ in 0..PLAYER_STAIRS_TICKS {
         step_player(&mut player, &mut ground, 1);
         assert_eq!(get_player_climb_progress(&player, 0.0), None);
     }
@@ -804,7 +793,7 @@ fn a_player_entering_a_flight_off_centre_walks_onto_its_centreline() {
             break;
         }
     }
-    for _ in 0..(flight_ticks(&player) / 2) {
+    for _ in 0..(PLAYER_STAIRS_TICKS / 2) {
         step_player(&mut player, &mut ground, 1);
     }
     assert!(
@@ -832,7 +821,7 @@ fn a_player_descending_a_flight_off_centre_walks_onto_its_centreline() {
         }
     }
     assert!(player.climb.as_ref().is_some_and(|climb| climb.stairs));
-    for _ in 0..(flight_ticks(&player) / 2) {
+    for _ in 0..(PLAYER_STAIRS_TICKS / 2) {
         step_player(&mut player, &mut ground, 1);
     }
     assert!(
@@ -1328,71 +1317,4 @@ fn the_player_slides_further_on_ice_than_on_grass() {
     let grass = slide_after_release(TerrainMaterial::Grass, 30, 60);
     let ice = slide_after_release(TerrainMaterial::Ice, 30, 60);
     assert!(ice > grass * 2.0, "ice {ice} grass {grass}");
-}
-
-/// Running into a flight never stops the stride: every tick moves the player, and it climbs at
-/// nearly the pace it ran in at, still running.
-#[test]
-fn a_flight_keeps_the_pace_it_is_run_into() {
-    let mut ground = stairs_ground();
-    let mut player = create_player(&ground, GridPoint { x: 0.0, y: 1.0 });
-    player.walk = get_walk_direction(&ScreenDirections {
-        right: true,
-        up: true,
-        ..Default::default()
-    });
-    set_player_run(&mut player, true);
-    let mut climbed = false;
-    for _ in 0..40 {
-        let before = player.x;
-        step_player(&mut player, &mut ground, 1);
-        let speed = player.x - before;
-        if player.climb.is_some() {
-            climbed = true;
-            assert!(
-                speed > PLAYER_RUN_STEP * PLAYER_STAIRS_PACE * 0.8,
-                "the flight is run up, not crawled: {speed}"
-            );
-            assert_eq!(player.motion, PlayerMotionType::Running);
-        } else if climbed {
-            break;
-        }
-        assert!(speed > 0.0, "no tick stands still at the stairs");
-    }
-    assert!(climbed, "the player takes the flight");
-}
-
-/// What is drawn of a flight moves a little every frame, with no step at a tick, and the camera
-/// level rides its slope.
-#[test]
-fn a_flight_is_drawn_without_a_jump_between_frames() {
-    let mut ground = stairs_ground();
-    let mut player = walk_onto_stairs(&mut ground);
-    let mut last: Option<PlayerRenderPosition> = None;
-    let mut levels = Vec::new();
-    while player.climb.is_some() {
-        for frame in 1..=4 {
-            let alpha = f64::from(frame) / 4.0;
-            let at = get_player_render_position(&player, alpha);
-            if let Some(previous) = last {
-                let moved = (at.x - previous.x).hypot(at.y - previous.y);
-                let lifted = (at.elevation + at.height) - (previous.elevation + previous.height);
-                assert!(moved < PLAYER_STEP, "no jump along the flight: {moved}");
-                assert!(lifted.abs() < 0.1, "no jump up it: {lifted}");
-            }
-            last = Some(at);
-            if let Some(level) = get_player_stairs_level(&player, alpha) {
-                levels.push(level);
-            }
-        }
-        step_player(&mut player, &mut ground, 1);
-    }
-    let rises: Vec<f64> = levels.windows(2).map(|pair| pair[1] - pair[0]).collect();
-    let (low, high) = rises
-        .iter()
-        .fold((f64::MAX, f64::MIN), |(lo, hi), r| (lo.min(*r), hi.max(*r)));
-    assert!(
-        low > 0.0 && high - low < 1e-9,
-        "the slope is even: {rises:?}"
-    );
 }

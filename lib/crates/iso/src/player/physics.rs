@@ -81,12 +81,8 @@ pub const PLAYER_CLIMB_MS: f64 = (PLAYER_CLIMB_TICKS as f64 * 1000.0) / TICKS_PE
 pub const PLAYER_CLIMB_RISE_SHARE: f64 = 0.7;
 /// Columns past where it reaches the higher top the player walks on during a climb.
 pub const PLAYER_CLIMB_REACH: f64 = 0.25;
-/// Share of its walking or running pace the player keeps on a flight of stairs: it walks it up,
-/// not pulled up, at nearly the speed it came in at.
-pub const PLAYER_STAIRS_PACE: f64 = 0.9;
-/// How much of each tread the player's climb shows over a smooth slope: at its pace the full
-/// tread-by-tread lift would bob several times a second.
-pub const PLAYER_STAIRS_TREAD_SHARE: f64 = 0.35;
+/// Ticks a flight of stairs of one block lasts: it is walked up, not pulled up.
+pub const PLAYER_STAIRS_TICKS: i32 = 16;
 /// Columns of the stairs block the player has crossed when it reaches the top of the flight,
 /// measured from the edge it stepped on at: it walks almost the whole block.
 pub const PLAYER_STAIRS_REACH: f64 = 0.95;
@@ -187,50 +183,6 @@ pub fn get_climb_shares(stairs: bool, progress: f64) -> (f64, f64) {
         return (get_stairs_rise(progress), progress.clamp(0.0, 1.0));
     }
     (get_climb_rise(progress), get_climb_advance(progress))
-}
-
-/// Ticks a flight from `from` to `to` lasts at the player's walking or running pace.
-pub fn get_stairs_ticks(from: GridPoint, to: GridPoint, running: bool) -> i32 {
-    let step = if running {
-        PLAYER_RUN_STEP
-    } else {
-        PLAYER_STEP
-    };
-    let length = (to.x - from.x).hypot(to.y - from.y);
-    (length / (step * PLAYER_STAIRS_PACE)).round().max(2.0) as i32
-}
-
-/// Where a flight of stairs has the player at `progress` (0–1): its point, the tread under its
-/// feet and how far its body hops over it.
-pub fn get_stairs_pose(climb: &PlayerClimb, progress: f64) -> (GridPoint, f64, f64) {
-    let (treads, advance) = get_climb_shares(true, progress);
-    let rise = advance + (treads - advance) * PLAYER_STAIRS_TREAD_SHARE;
-    let axis = climb.direction;
-    let lateral = axis.x * (climb.from.y - climb.to.y) - axis.y * (climb.from.x - climb.to.x);
-    let slide = lateral * ((1.0 - get_stairs_align(progress)) - (1.0 - advance));
-    let point = GridPoint {
-        x: climb.from.x + (climb.to.x - climb.from.x) * advance - axis.y * slide,
-        y: climb.from.y + (climb.to.y - climb.from.y) * advance + axis.x * slide,
-    };
-    (
-        point,
-        climb.feet + climb.rise * rise,
-        get_stairs_hop(progress) * PLAYER_STAIRS_TREAD_SHARE,
-    )
-}
-
-/// One tick up or down a flight; its velocity is the stride, so the pace carries on past it.
-fn advance_stairs(player: &mut PlayerState, climb: &mut PlayerClimb) {
-    climb.tick += 1;
-    let (point, feet, hop) = get_stairs_pose(climb, climb.tick as f64 / climb.ticks as f64);
-    player.velocity = GridPoint {
-        x: point.x - player.x,
-        y: point.y - player.y,
-    };
-    player.x = point.x;
-    player.y = point.y;
-    player.elevation = feet;
-    player.height = hop;
 }
 
 /// Why a requested walking step could not advance.
@@ -1508,9 +1460,8 @@ fn step_once<G: PlayerGround>(
     };
     if !airborne
         && !shove
-        && let Some(mut descent) = start_stairs_descent(ground, from, next, feet)
+        && let Some(descent) = start_stairs_descent(ground, from, next, feet)
     {
-        descent.ticks = get_stairs_ticks(descent.from, descent.to, player.running);
         player.climb = Some(descent);
         player.vertical_speed = None;
         player.velocity = GridPoint { x: 0.0, y: 0.0 };
@@ -1564,9 +1515,9 @@ fn step_once<G: PlayerGround>(
             next
         };
         let ticks = if stairs {
-            get_stairs_ticks(from, to, player.running)
+            PLAYER_STAIRS_TICKS
         } else {
-            (PLAYER_CLIMB_TICKS as f64 * rise).round() as i32
+            PLAYER_CLIMB_TICKS
         };
         player.climb = Some(PlayerClimb {
             from,
@@ -1574,7 +1525,7 @@ fn step_once<G: PlayerGround>(
             direction,
             feet,
             rise,
-            ticks,
+            ticks: (ticks as f64 * rise).round() as i32,
             tick: 0,
             stairs,
         });
@@ -1658,7 +1609,7 @@ fn start_stairs_descent<G: PlayerGround>(
         direction: down,
         feet,
         rise,
-        ticks: get_stairs_ticks(start, to, false),
+        ticks: (PLAYER_STAIRS_TICKS as f64 * rise.abs()).round() as i32,
         tick: 0,
         stairs: true,
     })
@@ -1893,20 +1844,29 @@ pub fn step_player<G: PlayerGround>(player: &mut PlayerState, ground: &mut G, ti
             player.wants_jump = false;
             player.jump_buffer_ticks = 0;
             player.coyote_ticks = 0;
+            player.velocity = GridPoint { x: 0.0, y: 0.0 };
+            climb.tick += 1;
+            let progress = climb.tick as f64 / climb.ticks as f64;
+            let (rise, advance) = get_climb_shares(climb.stairs, progress);
+            let mut point = GridPoint {
+                x: climb.from.x + (climb.to.x - climb.from.x) * advance,
+                y: climb.from.y + (climb.to.y - climb.from.y) * advance,
+            };
             if climb.stairs {
-                advance_stairs(player, &mut climb);
+                let axis = climb.direction;
+                let lateral =
+                    axis.x * (climb.from.y - climb.to.y) - axis.y * (climb.from.x - climb.to.x);
+                let slide = lateral * ((1.0 - get_stairs_align(progress)) - (1.0 - advance));
+                point.x += -axis.y * slide;
+                point.y += axis.x * slide;
+            }
+            let feet = climb.feet + climb.rise * rise;
+            player.x = point.x;
+            player.y = point.y;
+            if climb.stairs {
+                player.elevation = feet;
+                player.height = get_stairs_hop(progress);
             } else {
-                player.velocity = GridPoint { x: 0.0, y: 0.0 };
-                climb.tick += 1;
-                let progress = climb.tick as f64 / climb.ticks as f64;
-                let (rise, advance) = get_climb_shares(false, progress);
-                let point = GridPoint {
-                    x: climb.from.x + (climb.to.x - climb.from.x) * advance,
-                    y: climb.from.y + (climb.to.y - climb.from.y) * advance,
-                };
-                let feet = climb.feet + climb.rise * rise;
-                player.x = point.x;
-                player.y = point.y;
                 player.elevation = elevation_at(ground, point);
                 let h = feet - player.elevation;
                 player.height = if h > LANDING { h } else { 0.0 };
@@ -1961,13 +1921,6 @@ pub fn step_player<G: PlayerGround>(player: &mut PlayerState, ground: &mut G, ti
             player.velocity = velocity;
         }
         let block_reason = step_once(player, ground, false, shove.is_some());
-        // A flight is walked from the tick it starts, so the stride never stops at its foot.
-        if let Some(mut climb) = player.climb.take() {
-            if climb.stairs && climb.tick == 0 {
-                advance_stairs(player, &mut climb);
-            }
-            player.climb = Some(climb);
-        }
         push_player(player, ground);
         let here = GridPoint {
             x: player.x,
@@ -2114,19 +2067,6 @@ pub fn get_player_climb_progress(player: &PlayerState, alpha: f64) -> Option<f64
     Some(progress)
 }
 
-/// The level a following camera rides at while the player takes a flight of stairs: straight up
-/// its slope, not tread by tread. `None` off a flight.
-pub fn get_player_stairs_level(player: &PlayerState, alpha: f64) -> Option<f64> {
-    let climb = player.climb.as_ref().filter(|c| c.stairs && c.tick > 0)?;
-    let t = if alpha.is_finite() {
-        alpha.clamp(0.0, 1.0)
-    } else {
-        1.0
-    };
-    let progress = ((climb.tick as f64 - 1.0 + t) / climb.ticks as f64).clamp(0.0, 1.0);
-    Some(climb.feet + climb.rise * progress)
-}
-
 pub fn get_player_render_position(player: &PlayerState, alpha: f64) -> PlayerRenderPosition {
     let t = if alpha.is_finite() {
         alpha.clamp(0.0, 1.0)
@@ -2149,19 +2089,6 @@ pub fn get_player_render_position(player: &PlayerState, alpha: f64) -> PlayerRen
     let tangent_y_to = player.velocity.y;
     let tangent_height_from = previous.vertical_speed.unwrap_or(0.0);
     let tangent_height_to = player.vertical_speed.unwrap_or(0.0);
-    if let Some(climb) = player.climb.as_ref().filter(|c| c.stairs && c.tick > 0) {
-        // Treads are drawn from the flight itself, not eased tick to tick.
-        let progress = (climb.tick as f64 - 1.0 + t) / climb.ticks as f64;
-        let (point, feet, hop) = get_stairs_pose(climb, progress);
-        let (start, start_feet, start_hop) = get_stairs_pose(climb, 0.0);
-        let lag = if climb.tick == 1 { 1.0 - t } else { 0.0 };
-        return PlayerRenderPosition {
-            x: point.x + (previous.x - start.x) * lag,
-            y: point.y + (previous.y - start.y) * lag,
-            elevation: feet + (previous.elevation - start_feet) * lag,
-            height: hop + (previous.height - start_hop) * lag,
-        };
-    }
     PlayerRenderPosition {
         x: hermite(previous.x, player.x, tangent_x_from, tangent_x_to),
         y: hermite(previous.y, player.y, tangent_y_from, tangent_y_to),
