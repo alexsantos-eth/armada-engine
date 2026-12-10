@@ -94,10 +94,14 @@ void main() {
         }
         vec4 lamp = FireLights[i];
         vec2 away = (pixel - lamp.xy) / LightAxes;
-        float reach = length(away) / lamp.w;
-        float fall = 1.0 - smoothstep(0.0, 1.0, reach);
-        wash += fall * fall * lamp.z;
-        halo += exp(-reach * reach * 14.0) * lamp.z;
+        float far = dot(away, away);
+        // Past its reach a fire adds nothing (its halo is under 1e-6 there): skip it.
+        if (far < lamp.w * lamp.w) {
+            float reach = sqrt(far) / lamp.w;
+            float fall = 1.0 - smoothstep(0.0, 1.0, reach);
+            wash += fall * fall * lamp.z;
+            halo += exp(-reach * reach * 14.0) * lamp.z;
+        }
     }
     vec3 warm = vec3(1.0, 0.42, 0.12);
     colour = graded + colour * warm * wash * 1.5 + warm * halo * 0.11;
