@@ -171,6 +171,7 @@ impl TouchControls {
             f64::from(first.x - stick.center.0),
             f64::from(first.y - stick.center.1),
             f64::from(layout.radius),
+            false,
         )
         .magnitude
             == 0.0;
@@ -275,6 +276,7 @@ impl TouchControls {
             f64::from(stick.finger.0 - stick.center.0),
             f64::from(stick.finger.1 - stick.center.1),
             f64::from(layout.radius),
+            self.run_active,
         );
         if pushed.magnitude > 0.0 {
             stick.still_since_ms = now_ms;

@@ -1,11 +1,26 @@
 //! The virtual stick's analog math.
 
+use iso::player::{PLAYER_RUN_SPEED, PLAYER_SPEED};
 use iso::projection::GridPoint;
 
 /// Deflection below which the stick reads as idle.
 pub(crate) const DEADZONE: f64 = 0.18;
 /// Deflection at which the run modifier kicks in, mirroring Shift on the keyboard.
 pub(crate) const RUN_THRESHOLD: f64 = 0.8;
+/// Deflection a running stick has to drop under to walk again, so a thumb resting near
+/// [`RUN_THRESHOLD`] does not flicker between the two gaits.
+pub(crate) const RUN_RELEASE: f64 = 0.65;
+
+/// Columns a second the stick asks for at `magnitude`: walking speed in proportion up to
+/// [`RUN_THRESHOLD`], then on to the running speed at full tilt, with no jump where running starts.
+pub(crate) fn stick_speed(magnitude: f64) -> f64 {
+    let walk = PLAYER_SPEED * magnitude.min(RUN_THRESHOLD);
+    if magnitude <= RUN_THRESHOLD {
+        return walk;
+    }
+    let past = (magnitude - RUN_THRESHOLD) / (1.0 - RUN_THRESHOLD);
+    walk + (PLAYER_RUN_SPEED - walk) * past.min(1.0)
+}
 
 /// What one stick sample produces: the walk vector, the analog magnitude and the run flag.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
@@ -15,8 +30,9 @@ pub(crate) struct StickReading {
     pub(crate) run: bool,
 }
 
-/// Reads the stick at `(dx, dy)` screen pixels from the base centre, clamped to `radius`.
-pub(crate) fn stick_reading(dx: f64, dy: f64, radius: f64) -> StickReading {
+/// Reads the stick at `(dx, dy)` screen pixels from the base centre, clamped to `radius`;
+/// `was_running` is the last reading's run flag.
+pub(crate) fn stick_reading(dx: f64, dy: f64, radius: f64, was_running: bool) -> StickReading {
     let idle = StickReading {
         walk: GridPoint { x: 0.0, y: 0.0 },
         magnitude: 0.0,
@@ -35,13 +51,16 @@ pub(crate) fn stick_reading(dx: f64, dy: f64, radius: f64) -> StickReading {
     let raw_x = across + up;
     let raw_y = up - across;
     let raw_len = raw_x.hypot(raw_y);
+    let run = magnitude >= RUN_THRESHOLD || (was_running && magnitude >= RUN_RELEASE);
+    let full = if run { PLAYER_RUN_SPEED } else { PLAYER_SPEED };
+    let reach = stick_speed(magnitude) / full;
     StickReading {
         walk: GridPoint {
-            x: raw_x / raw_len * magnitude,
-            y: raw_y / raw_len * magnitude,
+            x: raw_x / raw_len * reach,
+            y: raw_y / raw_len * reach,
         },
         magnitude,
-        run: magnitude >= RUN_THRESHOLD,
+        run,
     }
 }
 
