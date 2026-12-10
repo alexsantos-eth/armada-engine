@@ -798,15 +798,16 @@ def ship_hull(_color):
 
 def ship_canopy(_color):
     """The glass canopy, four bricks across, three long and two courses tall, every pane cut from one
-    dome: a back row of bricks, then one curved pane per column, two long and two tall, whose front
-    is a single quarter round down to the hull. Its pivot is the middle of the foot of its back row."""
+    dome: a back row of bricks, then two curved panes per column, one over the other, each two long and one
+    tall, which together make the quarter round of the front down to the hull. Its pivot is the middle of the foot of its back row."""
     U = SHIP_U
     dome = ((0.5 * U, 0, 0), (2 * U, 2.1 * U, 2 * U), (14, 2), 8, 2)
     out = []
     for i in range(4):
         v = i - 1.5
         out += [_cut_from(ship_block(0, v, w, (1, 1, 1), GLASS, SHIP_GAP, SHIP_R), dome) for w in (0, 1)]
-        out.append(_cut_from(ship_block(1, v, 0, (2, 1, 2), GLASS, SHIP_GAP, SHIP_R), dome))
+        for w in (0, 1):                                   # the front: two panes, one over the other, two long and one tall
+            out.append(_cut_from(ship_block(1, v, w, (2, 1, 1), GLASS, SHIP_GAP, SHIP_R), dome))
     return out
 
 
