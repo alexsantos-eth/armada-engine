@@ -16,13 +16,13 @@ use super::thrusters::{Flame, Thrusters};
 
 /// The ship's mesh scale: its 42-unit hull becomes a ship a little under nine units long, about a
 /// quarter of the screen wide from the chase camera.
-pub(crate) const SHIP_SCALE: f32 = 0.21;
+pub(crate) const SHIP_SCALE: f32 = 0.184;
 /// How much bigger than a meteor's collision radius its rock is drawn.
 pub(crate) const METEOR_FIT: f32 = 1.1;
 /// Seconds a hit wobbles the ship.
 pub(crate) const WOBBLE_SECS: f32 = 0.7;
 /// Where the thruster nozzles are in ship-mesh units.
-const NOZZLES: [Vec3; 2] = [vec3(-21.0, -3.0, 4.5), vec3(-21.0, -3.0, -4.5)];
+const NOZZLES: [Vec3; 2] = [vec3(-21.0, -3.75, 5.15), vec3(-21.0, -3.75, -5.15)];
 /// Axial tilt of the planets, radians.
 const PLANET_TILT: f32 = 0.35;
 /// How fast the cloud shell turns compared to the planet.
