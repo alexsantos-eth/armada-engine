@@ -687,7 +687,12 @@ impl Game {
         self.collect_light_sources(view);
         let chunks_drawn = self.collect_world(view, player, &water);
         self.collect_fire_shadows(view);
+        let drawn_before = self.draws.len();
         let moved = self.collect_player(view, &water);
+        if self.hide_player {
+            // The player still moves, animates and carries the camera; only its draws go.
+            self.draws.truncate(drawn_before);
+        }
         self.collect_npcs(view, &water);
         self.collect_drops(view);
         self.collect_dust(view, moved);
@@ -1772,6 +1777,9 @@ impl Game {
 
     /// The wisp that follows the player: it moves a step and its lamp joins the fires.
     fn float_wisp(&mut self, view: &FrameView) {
+        if self.hide_wisp {
+            return;
+        }
         let rp = &view.rp;
         self.wisp.update(
             view.frame_ms,
@@ -1896,8 +1904,10 @@ impl Game {
             view.projection,
             &mut self.draws,
         );
-        self.wisp
-            .collect(self.wind_ms, view.projection, &mut self.draws);
+        if !self.hide_wisp {
+            self.wisp
+                .collect(self.wind_ms, view.projection, &mut self.draws);
+        }
         self.emitters
             .update(view.frame_ms, self.wind_ms, &self.effect_spots);
         self.emitters.collect(
