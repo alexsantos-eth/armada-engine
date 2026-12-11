@@ -55,17 +55,17 @@ fn wfc() -> crate::entities::wfc::WfcCatalog {
     .expect("fixture wfc validates")
 }
 
-struct Fixture {
-    chance: f64,
-    greens: &'static str,
-    blocks: (i32, i32),
-    trim: f64,
-    front_park: f64,
-    lots: (u32, u32),
-    shapes: (f64, f64, f64),
-    split: f64,
-    verge: bool,
-    inner: bool,
+pub(in crate::settlements) struct Fixture {
+    pub(in crate::settlements) chance: f64,
+    pub(in crate::settlements) greens: &'static str,
+    pub(in crate::settlements) blocks: (i32, i32),
+    pub(in crate::settlements) trim: f64,
+    pub(in crate::settlements) front_park: f64,
+    pub(in crate::settlements) lots: (u32, u32),
+    pub(in crate::settlements) shapes: (f64, f64, f64),
+    pub(in crate::settlements) split: f64,
+    pub(in crate::settlements) verge: bool,
+    pub(in crate::settlements) inner: bool,
 }
 
 impl Default for Fixture {
@@ -85,7 +85,7 @@ impl Default for Fixture {
     }
 }
 
-fn catalog_of(fixture: Fixture) -> SettlementCatalog {
+pub(in crate::settlements) fn catalog_of(fixture: Fixture) -> SettlementCatalog {
     let Fixture {
         chance,
         greens,
@@ -132,11 +132,11 @@ fn catalog_of(fixture: Fixture) -> SettlementCatalog {
     parse_settlements(&json, &entities(), &wfc()).expect("the fixture validates")
 }
 
-fn catalog() -> SettlementCatalog {
+pub(in crate::settlements) fn catalog() -> SettlementCatalog {
     catalog_of(Fixture::default())
 }
 
-fn field_of(catalog: &SettlementCatalog) -> WorldSettlements {
+pub(in crate::settlements) fn field_of(catalog: &SettlementCatalog) -> WorldSettlements {
     WorldSettlements::new(99, catalog)
 }
 

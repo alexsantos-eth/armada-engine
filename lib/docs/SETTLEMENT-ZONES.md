@@ -52,6 +52,10 @@ Los perfiles ponen a `0` el peso wfc de las casas en todas las zonas: una casa s
 
 `iso::paths::pave` convierte en camino toda columna de tierra que `WorldSettlements::streets_over` marca y pone las gradas de sus cuestas. Como el trazado es función de la semilla, una calle cruza de un chunk a otro sin cortes. Después `connect_roads` une lo que tenga `roadAccess`, arrancando con todo camino ya pavimentado dentro de la red: una casa del poblado, que ya toca su calle, no traza nada, y un edificio suelto del campo traza su ramal hasta la calle más cercana del chunk.
 
+## Red entre poblados
+
+`WorldSettlements::roads_over` (`settlements/network.rs`) conecta todo el mundo: cada sitio de la rejilla se une a sus vecinos del este y del sur. Un poblado entrega el final de sus cuatro salidas (`Settlement::gates`: oeste, este, norte, sur) y un sitio sin poblado pone un cruce en un punto de su celda. Cada camino sale recto del extremo, se dobla una vez en un punto que sale de la semilla y entra recto en el extremo vecino, de ancho 1. Todo es función pura de la semilla y de las coordenadas, así que dos chunks vecinos pavimentan las mismas columnas en su costura. Al pavimentar, la red se salta la tierra desnuda (`ground`) y el agua: los parches de tierra son pequeños, el camino se corta en un borde y sigue en el otro. Las gradas las pone `place_stairs` como en las calles, sin dobles paralelas.
+
 ## Vegetación
 
 Dentro de un poblado los árboles no vienen del bioma: el pase de biomas se salta toda columna cubierta por un asentamiento y `iso::entities::greenery::plant_greens` siembra la vegetación después de que los edificios están en pie. Las reglas comunes viven en el bloque `greens` de `settlements.json` y la densidad por zona en el `greens` de cada zona.

@@ -25,6 +25,8 @@ const DEAL_LABEL: &str = "settlements-deal";
 const LOTS_LABEL: &str = "settlements-lots";
 /// Label for the stream that bends a block out of the plain square.
 const SHAPE_LABEL: &str = "settlements-shape";
+/// Label for the stream that places the road junctions and bends the roads between sites.
+const ROAD_LABEL: &str = "settlements-road";
 /// One building plot: the column its building is anchored on, the zone that raises it and the low
 /// corner of its block, which a uniform zone keys its single pick on.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -129,6 +131,22 @@ impl Settlement {
             max_x: self.origin.x + self.cols * pitch - 1,
             max_y: self.origin.y + self.rows * pitch - 1,
         }
+    }
+
+    /// The outer end of each road running out of the settlement, in the order west, east, north,
+    /// south: the column where the network between settlements takes the road up.
+    pub fn gates(&self) -> [WorldCoord; 4] {
+        let pitch = self.layout.pitch();
+        let reach = self.layout.exit;
+        let bounds = self.bounds();
+        let [low_x, high_x, low_y, high_y] = self.exits;
+        let at = |x: i32, y: i32| WorldCoord { x, y };
+        [
+            at(bounds.min_x - reach, self.origin.y + low_x * pitch),
+            at(bounds.max_x + reach, self.origin.y + high_x * pitch),
+            at(self.origin.x + low_y * pitch, bounds.min_y - reach),
+            at(self.origin.x + high_y * pitch, bounds.max_y + reach),
+        ]
     }
 
     /// One signpost at the outer end of each road running out of the settlement, on the verge of
@@ -407,6 +425,7 @@ pub struct WorldSettlements {
     deal: u64,
     lots: u64,
     shape: u64,
+    pub(super) road: u64,
     ground: Option<TerrainGenerator>,
 }
 
@@ -424,6 +443,7 @@ impl WorldSettlements {
             deal: derive_seed(seed, DEAL_LABEL),
             lots: derive_seed(seed, LOTS_LABEL),
             shape: derive_seed(seed, SHAPE_LABEL),
+            road: derive_seed(seed, ROAD_LABEL),
             ground: None,
         }
     }
@@ -645,7 +665,7 @@ impl WorldSettlements {
     }
 
     /// The settlement the candidate site `(site_x, site_y)` hosts, when it hosts one.
-    fn settlement_of_site(&self, site_x: i32, site_y: i32) -> Option<Settlement> {
+    pub(super) fn settlement_of_site(&self, site_x: i32, site_y: i32) -> Option<Settlement> {
         let (origin, cols, rows) = self.frame_of_site(site_x, site_y)?;
         let layout = self.catalog.layout;
         let mut settlement = Settlement {
@@ -896,4 +916,4 @@ impl WorldSettlements {
 
 #[cfg(test)]
 #[path = "field.test.rs"]
-mod tests;
+pub(in crate::settlements) mod tests;

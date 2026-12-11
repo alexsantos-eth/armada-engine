@@ -1,0 +1,14 @@
+{
+  "world": "procedural",
+  "window": [1200, 760],
+  "zoom": 0.7,
+  "phase": "day",
+  "centre": [-14, -32],
+  "player": [-12, -32],
+  "steps": [
+    "settle",
+    { "shot": "chunk-roads.png" }
+  ],
+  "out": "shots",
+  "maxFrames": 1800
+}
