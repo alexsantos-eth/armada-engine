@@ -28,25 +28,15 @@
         width: 26px; height: 26px; box-sizing: border-box; border: 3px solid var(--ac-ink); border-radius: 50%;
         background: var(--ac-paper);
       }
+      /* an icon rendered from its 3D prefab (artifacts/vox/clay/vox_icons.py UI_ICONS): shape, shadow and relief are in the PNG */
+      .ac-prefab { display: block; }
       .tool { width: 48px; height: 48px; }
       .tool svg { width: 48px; height: 48px; display: block; filter: var(--ac-icon-shadow); }
     </style>
   </head>
   <body>
-    <div data-piece="backpack_closed" data-slice="0">
-      <div class="ac-backpack">
-        <span class="ac-backpack__handle"></span><span class="ac-backpack__body"></span>
-        <span class="ac-backpack__flap"></span><span class="ac-backpack__pocket"></span>
-        <span class="ac-backpack__buckle"></span>
-      </div>
-    </div>
-    <div data-piece="backpack_open" data-slice="0">
-      <div class="ac-backpack is-open">
-        <span class="ac-backpack__handle"></span><span class="ac-backpack__body"></span>
-        <span class="ac-backpack__flap"></span><span class="ac-backpack__mouth"></span>
-        <span class="ac-backpack__pocket"></span><span class="ac-backpack__buckle"></span>
-      </div>
-    </div>
+    <div data-piece="backpack_closed" data-slice="0"><img class="ac-prefab" style="width: 84px; height: 84px" src="../../content/ui/items/backpack_closed.png" alt="" /></div>
+    <div data-piece="backpack_open" data-slice="0"><img class="ac-prefab" style="width: 84px; height: 84px" src="../../content/ui/items/backpack_open.png" alt="" /></div>
     <div data-piece="progress" data-slice="0"><div class="ac-progress"></div></div>
     <div data-piece="progress_fill" data-slice="0"><div class="ac-progress__fill"></div></div>
     <div data-piece="hotbar" data-slice="34"><div class="panel ac-hand ac-umber" style="width: 180px; height: 110px"></div></div>
@@ -58,8 +48,8 @@
     <div data-piece="shop_row_disabled" data-slice="22"><div class="panel ac-row is-disabled" style="width: 200px; height: 58px"></div></div>
     <div data-piece="toast" data-slice="22"><div class="panel ac-row is-toast" style="width: 200px; height: 58px"></div></div>
     <div data-piece="toast_warning" data-slice="22"><div class="panel ac-row is-toast is-warning" style="width: 200px; height: 58px"></div></div>
-    <div data-piece="coin" data-slice="0"><div class="ac-coin"></div></div>
-    <div data-piece="market_mark" data-slice="0"><div class="ac-mark"><div class="ac-coin"></div></div></div>
+    <div data-piece="coin" data-slice="0"><img class="ac-prefab" style="width: 34px; height: 34px" src="../../content/ui/items/coin.png" alt="" /></div>
+    <div data-piece="market_mark" data-slice="0"><div class="ac-mark"><img class="ac-mark__tool" src="../../content/ui/items/coin.png" alt="" /></div></div>
     <div data-piece="harvest_mark" data-slice="0"><div class="ac-mark" data-tool="hand"></div></div>
     <div data-piece="smithy_mark" data-slice="0"><div class="ac-mark"><img class="ac-mark__tool" src="../../content/ui/items/smith_hammer.png" alt="" /></div></div>
     <div data-piece="bubble" data-slice="34"><div class="panel ac-hand ac-cream bubble-shape" style="width: 240px; height: 64px"></div></div>

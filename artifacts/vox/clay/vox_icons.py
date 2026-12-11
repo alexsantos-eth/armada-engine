@@ -20,7 +20,7 @@ import asset_tree
 from vox_models import render
 from vox_parts_pack import CONTENT, DATA, pieces, piece_sprite
 from vox_lib import _extent
-from vox_prefabs import (AMBER, BARK, BONE, CAP, CHAR, COCONUT, COPPER, COPPER_BRIGHT, CUT, DOT, GLOW, LEAF,
+from vox_prefabs import (IDENTITY, box, disc, AMBER, BARK, BONE, CAP, CHAR, COCONUT, COPPER, COPPER_BRIGHT, CUT, DOT, GLOW, LEAF,
                          LEAF_DARK, OCHRE, ROCK, ROCK_DARK, ROPE, ROSETTE, SCALE, STEM, WOOD, ball, blob, rod,
                          rot_x, rot_y, rot_z, matmul, stick)
 from vox_tools import icons as tool_icons
@@ -175,6 +175,45 @@ def amber():
     return out
 
 
+LEATHER, LEATHER_FLAP, LEATHER_POCKET = "#a86231", "#dc9353", "#c37b40"      # the backpack of the HUD
+GOLD, GOLD_DARK, MOUTH = "#f4b934", "#d9962a", "#4b3324"
+
+
+def _backpack(open_):
+    """The HUD's backpack: a tall leather body with a front pocket, a domed lid with a gold buckle (shut,
+    or swung up and back over a dark mouth) and a carrying loop."""
+    out = [box(0, 0, 0, 24, 30, 40, LEATHER, 11), box(13.5, 0, 4, 6, 18, 15, LEATHER_POCKET, 3)]
+    for side in (-1, 1):
+        out.append(stick((0, side * 6, 45), (0, side * 4.5, 51), 3, LEATHER_FLAP, 1.2))
+    out.append(stick((0, -4.5, 51), (0, 4.5, 51), 3, LEATHER_FLAP, 1.2))
+    if open_:
+        out.append(blob(0, 0, 40, 19, 25, 4, MOUTH))
+        turn = rot_y(_r(-35))
+        lid = [blob(13, 0, 6, 30, 32, 12, LEATHER_FLAP), ball(25, 0, 2, 5, 6, 7, GOLD)]
+        out += [_moved(b, turn, -13, 0, 40) for b in lid]
+    else:
+        out += [blob(1, 0, 40, 28, 31, 17, LEATHER_FLAP), ball(14.5, 0, 31, 5, 6, 8, GOLD)]
+    return out
+
+
+def backpack_closed():
+    return _backpack(False)
+
+
+def backpack_open():
+    return _backpack(True)
+
+
+def coin():
+    """A thick gold coin standing on its rim, a raised ring on its face."""
+    out = disc(24, 5, GOLD, "yz") + [_moved(b, IDENTITY, 3.4, 0, 0) for b in disc(17, 2, GOLD_DARK, "yz")]
+    return [_moved(b, rot_z(_r(-25)), 0, 0, 0) for b in out]
+
+
+# The pieces of the HUD that used to be drawn by hand in the kit's CSS, built from the same shapes and
+# lit like every item; build-ui-icons.py inks them into content/ui/items/<id>.png.
+UI_ICONS = {"backpack_closed": backpack_closed, "backpack_open": backpack_open, "coin": coin}
+
 ITEMS = {"wood": wood, "stone": stone, "fiber": fiber, "leaf": leaf, "mushroom": mushroom, "coconut": coconut,
          "bone": bone, "copper_ore": copper_ore, "amber": amber}
 
@@ -212,6 +251,7 @@ def models():
     shapes = collectable_shapes()
     out = {item["id"]: ((lambda build=ITEMS[item["id"]]: fitted(build())) if item["id"] in ITEMS
                         else (lambda item=item: item_boxes(item, shapes))) for item in items}
+    out.update({name: (lambda build=build: fitted(build())) for name, build in UI_ICONS.items()})
     for key, (build, _tiles, _asset) in tool_icons().items():
         out[key[len("tool_"):]] = build
     return out
@@ -235,7 +275,7 @@ def main(args):
         # Where the icon comes from: the voxel piece an item stands for, or the tool's own model.
         item = listed.get(name)
         extra = ({"piece": item_piece(item, shapes)[0]} if item and name not in tool_icons_names()
-                 else {"tool": True})
+                 else {"ui": True} if name in UI_ICONS else {"tool": True})
         asset_tree.write_data(asset, False, name=(item or {}).get("name"), **extra)
         if rendering:
             render(os.path.join(asset_tree.folder(asset), "bare.png"), boxes, (1, 1, 1))
