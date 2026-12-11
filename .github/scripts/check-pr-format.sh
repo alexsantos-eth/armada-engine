@@ -3,6 +3,7 @@
 #
 #   check-pr-format.sh title "<pr title>"
 #   check-pr-format.sh commits <base-sha> <head-sha>     # every non-merge commit in base..head
+#   check-pr-format.sh pr-commits <owner/repo> <number>  # same, read from the API (needs GH_TOKEN, no clone)
 #
 # type  : feat | fix | docs | refactor | perf | chore   (TYPES below is the single place to change it)
 # scope : one lowercase word (`terrain`, `ci`); a `/` is optional, only to nest (`npc/rabbit`)
@@ -43,8 +44,15 @@ case ${1:-} in
       check "commit ${sha:0:7}" "$subject"
     done < <(git log --no-merges --format='%H%x09%s' "$base..$head")
     ;;
+  pr-commits)
+    repo=${2:?missing repo} num=${3:?missing pr number}
+    while IFS=$'\t' read -r sha subject; do
+      check "commit ${sha:0:7}" "$subject"
+    done < <(gh api --paginate "repos/$repo/pulls/$num/commits?per_page=100" \
+      --jq '.[] | select((.parents | length) < 2) | [.sha, (.commit.message | split("\n")[0])] | @tsv')
+    ;;
   *)
-    echo "usage: $0 title <title> | commits <base> <head>" >&2
+    echo "usage: $0 title <title> | commits <base> <head> | pr-commits <repo> <number>" >&2
     exit 2
     ;;
 esac
