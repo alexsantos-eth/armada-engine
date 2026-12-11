@@ -111,6 +111,8 @@ struct Baked {
     baked_against: u16,
     /// Seconds since this chunk's bake landed; chunks baked for a phase change ease in as it grows.
     born: f32,
+    /// Baked for the previous light: still shown, fading out while its replacement fades in.
+    stale: bool,
 }
 
 /// The baked shadows of every shown chunk.
@@ -141,6 +143,8 @@ pub struct ShadowScene {
     tile_width: f64,
     box_height: f64,
     phase_fade: PhaseFade,
+    /// The previous light's opacity, which stale chunks keep until their fade-out ends.
+    previous_opacity: f64,
 }
 
 /// A patch of a chunk's map, part way through its bake.
@@ -227,6 +231,7 @@ impl ShadowScene {
             tile_width,
             box_height,
             phase_fade: PhaseFade::default(),
+            previous_opacity: 0.0,
         }
     }
 
@@ -334,27 +339,51 @@ impl ShadowScene {
     pub fn chunk_fade(&self, coord: ChunkCoord) -> f32 {
         self.chunks
             .get(&coord)
-            .map_or(0.0, |baked| fade_of(baked.born))
+            .map_or(0.0, |baked| self.fade_in(baked))
     }
 
-    /// Selects a phase and discards every map derived from the previous light.
+    /// How visible a chunk's shadows are in `[0, 1]`: fresh ones ease in, stale ones ease out, on
+    /// the clock of the phase change so both swap together.
+    fn fade_in(&self, baked: &Baked) -> f32 {
+        if baked.stale {
+            1.0 - fade_of(self.phase_fade.elapsed())
+        } else {
+            fade_of(baked.born)
+        }
+    }
+
+    /// The opacity a chunk's shadows are drawn with: its own light's, times its fade.
+    fn opacity_of(&self, baked: &Baked) -> f32 {
+        let light = if baked.stale {
+            self.previous_opacity
+        } else {
+            self.light.opacity()
+        };
+        (light * f64::from(self.fade_in(baked))) as f32
+    }
+
+    /// Selects a phase: maps of the previous light stay up, fading out, until their chunk's new
+    /// bake lands and fades in alongside the phase change.
     pub fn set_phase(&mut self, phase: BakePhase) {
         if self.phase == phase {
             return;
         }
+        let leaving = self.light.opacity();
         self.phase = phase;
         self.light = phase.light();
         self.stamps.borrow_mut().clear();
-        self.phase_fade.phase_changed();
         if let Some(job) = self.working.take() {
-            self.atlas.release(job.coord);
+            if !self.chunks.contains_key(&job.coord) {
+                self.atlas.release(job.coord);
+            }
         }
         self.patches.clear();
         self.patching = None;
-        for coord in self.chunks.keys().copied().collect::<Vec<_>>() {
-            self.atlas.release(coord);
+        for baked in self.chunks.values_mut() {
+            baked.stale = true;
         }
-        self.chunks.clear();
+        self.previous_opacity = leaving;
+        self.phase_fade.phase_changed();
     }
 
     /// Drops the bake of `coord` so the next update pass bakes it again: what an edit to that
@@ -510,6 +539,13 @@ impl ShadowScene {
         for baked in self.chunks.values_mut() {
             baked.born = (baked.born + step).min(PHASE_TRANSITION_SECONDS);
         }
+        self.phase_fade.tick(step);
+        if !self.casts() && self.phase_fade.elapsed() >= PHASE_TRANSITION_SECONDS {
+            for coord in self.chunks.keys().copied().collect::<Vec<_>>() {
+                self.atlas.release(coord);
+            }
+            self.chunks.clear();
+        }
         debug_assert!(
             shown.len() <= shadow_view_atlas::SLOT_COUNT,
             "{} chunks shown against {} shadow slots: the atlas will thrash",
@@ -569,6 +605,7 @@ impl ShadowScene {
                         faces,
                         baked_against: against,
                         born: self.phase_fade.fresh_born(),
+                        stale: false,
                     },
                 );
             }
@@ -586,7 +623,8 @@ impl ShadowScene {
         for coord in shown.iter().filter(|coord| manager.is_visible(**coord)) {
             match self.chunks.get(coord) {
                 Some(baked)
-                    if baked.baked_against == neighbours_loaded(manager, *coord)
+                    if !baked.stale
+                        && baked.baked_against == neighbours_loaded(manager, *coord)
                         && self.atlas.holds(*coord) => {}
                 Some(_) => again = again.or(Some(*coord)),
                 None => {
@@ -999,7 +1037,7 @@ impl ShadowScene {
     /// The shadow on the stairs standing at `cell`, ready to draw the sprite with.
     pub fn stairs_shade(&self, coord: ChunkCoord, cell: (i32, i32)) -> Option<Rc<ShadeLattice>> {
         let baked = self.chunks.get(&coord)?;
-        lattice_of(baked.stairs.get(&cell)?, fade_of(baked.born))
+        lattice_of(baked.stairs.get(&cell)?, self.fade_in(baked))
     }
 
     /// The chunk's exposed vertical faces, ready to be shaded one step at a time.
@@ -1080,7 +1118,7 @@ impl ShadowScene {
         let Some(baked) = self.chunks.get(&coord) else {
             return;
         };
-        let opacity = (self.light.opacity() * f64::from(fade_of(baked.born))) as f32;
+        let opacity = self.opacity_of(baked);
         let (screen_w, screen_h) = (f64::from(screen_width()), f64::from(screen_height()));
         for (face, shade) in &baked.faces {
             let corner = |along: f64, down: f64| {
@@ -1218,7 +1256,7 @@ impl ShadowScene {
         let Some(slot) = self.atlas.slot_of(coord) else {
             return;
         };
-        let opacity = (self.light.opacity() * f64::from(fade_of(baked.born))) as f32;
+        let opacity = self.opacity_of(baked);
         let (screen_w, screen_h) = (f64::from(screen_width()), f64::from(screen_height()));
         let half_tile = projection.tile_width / 2.0;
         let per_tile = f64::from(SHADOW_MAP_PIXELS_PER_TILE);
@@ -1419,13 +1457,15 @@ fn neighbours_loaded(manager: &ChunkManager, coord: ChunkCoord) -> u16 {
 #[derive(Default)]
 struct PhaseFade {
     active: bool,
+    /// Seconds since the phase last changed, up to the transition's length.
+    elapsed: f32,
 }
 
 impl PhaseFade {
     /// The fade clock a chunk that just landed starts from.
     fn fresh_born(&self) -> f32 {
         if self.active {
-            0.0
+            self.elapsed
         } else {
             PHASE_TRANSITION_SECONDS
         }
@@ -1434,6 +1474,17 @@ impl PhaseFade {
     /// Opens the window: a phase change just invalidated every map.
     fn phase_changed(&mut self) {
         self.active = true;
+        self.elapsed = 0.0;
+    }
+
+    /// Advances the phase change's clock by `dt` seconds.
+    fn tick(&mut self, dt: f32) {
+        self.elapsed = (self.elapsed + dt).min(PHASE_TRANSITION_SECONDS);
+    }
+
+    /// Seconds since the phase last changed.
+    fn elapsed(&self) -> f32 {
+        self.elapsed
     }
 
     /// Closes the window: an update pass found nothing left to bake.
