@@ -78,6 +78,10 @@ def canvas(nx, ny, nz):
     return width, height, Vector((x, -y, 0))
 
 
+# The height (voxels, the scene's unit) the front view of an icon looks at: icons are built up to 56 voxels tall.
+FRONT_MIDDLE = 56 / 2
+
+
 def setup_scene(nx, ny, nz, samples, lit=False):
     """The camera, canvas and even sky of a footprint's sprite (`lit` is no longer offered)."""
     assert not lit, "the baked sun is gone: sprites are unlit, lit in the game from their normal maps"
@@ -98,6 +102,12 @@ def setup_scene(nx, ny, nz, samples, lit=False):
 
     toward = Vector((math.cos(math.radians(30)) * math.sqrt(.5),
                      -math.cos(math.radians(30)) * math.sqrt(.5), math.sin(math.radians(30))))
+    view = os.environ.get("VOX_VIEW")
+    if view == "front":
+        # The icons of the HUD are seen straight on, not from the tiles' camera: level, looking down -x
+        # (the lit face, +x, towards us) at the middle of the shapes' height.
+        toward = Vector((1, 0, 0))
+        centre = Vector((0, 0, FRONT_MIDDLE))
     cam = bpy.data.cameras.new("camera")
     cam.type = "ORTHO"
     cam.ortho_scale = max(width, height) * math.sqrt(.5) / UNITS  # a template pixel is √½ / 4 voxels across

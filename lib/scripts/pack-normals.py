@@ -14,6 +14,7 @@ pixels past the silhouette so filtering never blends in black), 0 everywhere els
 without a map keeps alpha 0 and the shader leaves it as it is drawn."""
 import json
 import os
+import re
 import sys
 
 import numpy as np
@@ -39,6 +40,25 @@ def bleed(image, steps):
         colour[fill] = total[fill] / count[fill, None]
         known = known | fill
     return Image.fromarray(colour.round().astype(np.uint8), "RGB")
+
+
+# Ground blocks sit side by side, and the render leaves the outermost columns of their normal maps
+# tilted away from the face. Lit, that column reads as a dark line on every vertical join of two
+# blocks' sides, and it blinks as the camera moves and either sprite lands on top. Those columns
+# are made to repeat the face next to them.
+TERRAIN_BLOCK = re.compile(
+    r"^/assets/(grass|ground|sand|ice|snow|path|widepath|snowpath|snowwidepath)/block[^/]*\.png$"
+)
+EDGE_COLUMNS = 2
+
+
+def settle_edge_columns(normals, columns=EDGE_COLUMNS):
+    """`normals` (RGBA image) with its `columns` outermost columns on each side copied from the
+    column next to them (alpha is kept)."""
+    pixels = np.asarray(normals.convert("RGBA")).copy()
+    pixels[:, :columns, :3] = pixels[:, columns : columns + 1, :3]
+    pixels[:, -columns:, :3] = pixels[:, -columns - 1 : -columns, :3]
+    return Image.fromarray(pixels, "RGBA")
 
 
 def widen_sheets(folder, images):
@@ -98,6 +118,8 @@ def main():
             print("warning: %s: frame does not match the sprite, no normals" % name, file=sys.stderr)
             continue
         cut = Image.open(normals).convert("RGBA").crop(box)
+        if TERRAIN_BLOCK.match(entry["source"]):
+            cut = settle_edge_columns(cut)
         small = (-(-cut.width // SCALE), -(-cut.height // SCALE))
         cut = cut.resize(small, Image.LANCZOS)
         flat = bleed(cut, BLEED)

@@ -441,7 +441,7 @@ def blender_object(mesh, name="model", cut=True, glow=None, materials=None, hard
     bpy.context.collection.objects.link(obj)
     if wobble and not hard:
         add_wobble(obj)
-    obj.scale = (1, 1, vr.Z_SQUEEZE)
+    obj.scale = (1, 1, 1 if os.environ.get("VOX_VIEW") == "front" else vr.Z_SQUEEZE)   # the HUD icons are seen level: no squash
     return obj
 
 
