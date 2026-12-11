@@ -1150,6 +1150,12 @@ def _shape_entry(b, at):
     for key in ("rot", "shear"):
         if b.get(key):
             entry[key] = [[round(v, 4) for v in row] for row in b[key]]
+    if b.get("crisp"):
+        entry["crisp"] = True
+    if b.get("body"):       # the rounded solid it is cut from, in its own frame: a curved brick stays curved
+        body = b["body"]
+        entry["body"] = dict(c=[round(v / SCALE, 3) for v in body["c"]], h=[round(v / SCALE, 3) for v in body["h"]],
+                             ex=list(body["ex"]), ey=body["ey"], ez=body["ez"], **({"keep": True} if body.get("keep") else {}))
     return entry
 
 
