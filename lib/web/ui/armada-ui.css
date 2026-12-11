@@ -67,6 +67,12 @@
     32% 86%, 16% 100%, 2% 84%
   );
 
+  --ac-clay: inset -4px -4px 8px 0 rgba(26, 18, 13, 0.28), inset 4px 4px 8px 0 rgba(255, 246, 224, 0.42);
+  --ac-clay-small: inset -2px -2px 4px 0 rgba(26, 18, 13, 0.26), inset 2px 2px 4px 0 rgba(255, 246, 224, 0.38);
+  --ac-clay-sunk: inset 4px 4px 8px 0 rgba(26, 18, 13, 0.32), inset -3px -3px 6px 0 rgba(255, 246, 224, 0.3);
+  --ac-press-x: 3px;
+  --ac-press-y: 4px;
+  --ac-press-scale: 0.96;
   --ac-spring: cubic-bezier(0.3, 1.7, 0.5, 1);
   --ac-pop: cubic-bezier(0.2, 1.8, 0.4, 1);
   --ac-fly-ms: 760ms;
@@ -90,7 +96,7 @@
   z-index: -1;
   border: var(--ac-line) solid var(--ac-ink);
   border-radius: var(--ac-blob);
-  box-shadow: var(--ac-shadow-x) var(--ac-shadow-y) 0 var(--ac-ink);
+  box-shadow: var(--ac-shadow-x) var(--ac-shadow-y) 0 var(--ac-ink), var(--ac-clay);
   background: var(--ac-noise), var(--ac-fill);
   background-blend-mode: multiply;
   filter: url(#ac-wobble);
@@ -174,7 +180,7 @@
   z-index: -1;
   border: var(--ac-line) solid var(--ac-ink);
   border-radius: var(--ac-blob-small);
-  box-shadow: 3px 4px 0 var(--ac-ink);
+  box-shadow: 3px 4px 0 var(--ac-ink), var(--ac-clay);
   background: var(--ac-noise), var(--ac-fill);
   background-blend-mode: multiply;
   filter: url(#ac-wobble);
@@ -187,7 +193,7 @@ button.ac-slot:hover { transform: translateY(-3px) rotate(-1.5deg); }
   transform: translateY(-6px) rotate(-2deg);
 }
 .ac-slot.is-empty { --ac-fill: var(--ac-paper-shade); }
-.ac-slot.is-empty::before { box-shadow: 2px 3px 0 var(--ac-ink); opacity: 0.8; }
+.ac-slot.is-empty::before { box-shadow: 2px 3px 0 var(--ac-ink), var(--ac-clay-small); opacity: 0.8; }
 .ac-slot__icon { width: calc(var(--ac-slot) * 0.72); height: calc(var(--ac-slot) * 0.72); margin-top: -4px; }
 .ac-slot__key {
   position: absolute;
@@ -231,7 +237,7 @@ button.ac-slot:hover { transform: translateY(-3px) rotate(-1.5deg); }
   z-index: -1;
   border: var(--ac-line) solid var(--ac-ink);
   border-radius: var(--ac-blob-small);
-  box-shadow: 3px 4px 0 var(--ac-ink);
+  box-shadow: 3px 4px 0 var(--ac-ink), var(--ac-clay);
   background: var(--ac-noise), var(--ac-fill);
   background-blend-mode: multiply;
   filter: url(#ac-wobble);
@@ -241,7 +247,7 @@ button.ac-slot:hover { transform: translateY(-3px) rotate(-1.5deg); }
 /* a toast is a row that tells something: cream, or red when it warns */
 .ac-row.is-toast { --ac-fill: var(--ac-cream); }
 .ac-row.is-toast.is-warning { --ac-fill: var(--ac-red); }
-.ac-row.is-disabled::before { box-shadow: 2px 3px 0 var(--ac-ink); opacity: 0.8; }
+.ac-row.is-disabled::before { box-shadow: 2px 3px 0 var(--ac-ink), var(--ac-clay-small); opacity: 0.8; }
 .ac-coin {
   --ac-fill: var(--ac-gold);
   position: relative;
@@ -256,7 +262,7 @@ button.ac-slot:hover { transform: translateY(-3px) rotate(-1.5deg); }
   z-index: -1;
   border: var(--ac-line-thin) solid var(--ac-ink);
   border-radius: var(--ac-blob-round);
-  box-shadow: 2px 3px 0 var(--ac-ink);
+  box-shadow: 2px 3px 0 var(--ac-ink), var(--ac-clay-small);
   background: var(--ac-noise), var(--ac-fill);
   background-blend-mode: multiply;
   filter: url(#ac-wobble);
@@ -286,13 +292,13 @@ button.ac-slot:hover { transform: translateY(-3px) rotate(-1.5deg); }
   z-index: -1;
   border: var(--ac-line-thin) solid var(--ac-ink);
   border-radius: var(--ac-blob-small);
-  box-shadow: 2px 3px 0 var(--ac-ink);
+  box-shadow: 2px 3px 0 var(--ac-ink), var(--ac-clay-small);
   background: var(--ac-noise), var(--ac-fill);
   background-blend-mode: multiply;
   filter: url(#ac-wobble);
 }
 .ac-hull-pip.is-empty { --ac-fill: var(--ac-paper-shade); }
-.ac-hull-pip.is-empty::before { box-shadow: 1px 2px 0 var(--ac-ink); opacity: 0.55; }
+.ac-hull-pip.is-empty::before { box-shadow: 1px 2px 0 var(--ac-ink), var(--ac-clay-small); opacity: 0.55; }
 
 /* ---------- market mark: the icon floating over a market ---------- */
 
@@ -310,7 +316,7 @@ button.ac-slot:hover { transform: translateY(-3px) rotate(-1.5deg); }
   z-index: -1;
   border: var(--ac-line) solid var(--ac-ink);
   border-radius: var(--ac-blob-round);
-  box-shadow: var(--ac-shadow-x) var(--ac-shadow-y) 0 var(--ac-ink);
+  box-shadow: var(--ac-shadow-x) var(--ac-shadow-y) 0 var(--ac-ink), var(--ac-clay);
   background: var(--ac-noise), var(--ac-fill);
   background-blend-mode: multiply;
   filter: url(#ac-wobble);
@@ -372,7 +378,7 @@ button.ac-slot:hover { transform: translateY(-3px) rotate(-1.5deg); }
   inset: 24% 9% 8%;
   --ac-fill: var(--ac-backpack-leather);
   border-radius: var(--ac-blob);
-  box-shadow: var(--ac-shadow-x) var(--ac-shadow-y) 0 var(--ac-ink);
+  box-shadow: var(--ac-shadow-x) var(--ac-shadow-y) 0 var(--ac-ink), var(--ac-clay);
   filter: url(#ac-wobble);
 }
 .ac-backpack__flap {
@@ -478,14 +484,14 @@ button.ac-slot:hover { transform: translateY(-3px) rotate(-1.5deg); }
   z-index: -1;
   border: var(--ac-line) solid var(--ac-ink);
   border-radius: var(--ac-blob-round);
-  box-shadow: var(--ac-shadow-x) 7px 0 var(--ac-ink);
+  box-shadow: var(--ac-shadow-x) 7px 0 var(--ac-ink), var(--ac-clay);
   background: var(--ac-noise), var(--ac-fill);
   background-blend-mode: multiply;
   filter: url(#ac-wobble);
 }
 .ac-action:hover { transform: rotate(-3deg) scale(1.04); }
 .ac-action:active, .ac-action.is-pressed { transform: translate(4px, 5px) scale(0.95, 0.92); }
-.ac-action:active::before, .ac-action.is-pressed::before { box-shadow: 1px 2px 0 var(--ac-ink); }
+.ac-action:active::before, .ac-action.is-pressed::before { box-shadow: 1px 2px 0 var(--ac-ink), var(--ac-clay-sunk); }
 .ac-action:focus-visible { outline: 4px dashed var(--ac-gold); outline-offset: 6px; border-radius: 50%; }
 .ac-action:disabled { --ac-fill: var(--ac-paper-shade); color: var(--ac-ink); cursor: default; }
 .ac-action__icon { width: calc(var(--ac-action) * 0.42); height: calc(var(--ac-action) * 0.42); }
@@ -581,7 +587,7 @@ button.ac-slot:hover { transform: translateY(-3px) rotate(-1.5deg); }
   z-index: -1;
   border: var(--ac-line) solid var(--ac-ink);
   border-radius: var(--ac-blob-round);
-  box-shadow: var(--ac-shadow-x) var(--ac-shadow-y) 0 var(--ac-ink);
+  box-shadow: var(--ac-shadow-x) var(--ac-shadow-y) 0 var(--ac-ink), var(--ac-clay);
   background: var(--ac-noise), var(--ac-fill);
   background-blend-mode: multiply;
   filter: url(#ac-wobble);
@@ -609,7 +615,7 @@ button.ac-slot:hover { transform: translateY(-3px) rotate(-1.5deg); }
   z-index: -1;
   border: var(--ac-line) solid var(--ac-ink);
   border-radius: var(--ac-blob-round);
-  box-shadow: var(--ac-shadow-x) var(--ac-shadow-y) 0 var(--ac-ink);
+  box-shadow: var(--ac-shadow-x) var(--ac-shadow-y) 0 var(--ac-ink), var(--ac-clay);
   background: var(--ac-noise), var(--ac-fill);
   background-blend-mode: multiply;
   filter: url(#ac-wobble);
@@ -623,7 +629,6 @@ button.ac-slot:hover { transform: translateY(-3px) rotate(-1.5deg); }
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.ac-gear:active { transform: translate(2px, 3px); }
 
 /* the search field: a cream row that turns sky blue while it takes the keys */
 .ac-field {
@@ -639,7 +644,7 @@ button.ac-slot:hover { transform: translateY(-3px) rotate(-1.5deg); }
   z-index: -1;
   border: var(--ac-line) solid var(--ac-ink);
   border-radius: var(--ac-blob-small);
-  box-shadow: 2px 3px 0 var(--ac-ink);
+  box-shadow: 2px 3px 0 var(--ac-ink), var(--ac-clay-small);
   background: var(--ac-noise), var(--ac-fill);
   background-blend-mode: multiply;
   filter: url(#ac-wobble);
@@ -661,7 +666,7 @@ button.ac-slot:hover { transform: translateY(-3px) rotate(-1.5deg); }
   z-index: -1;
   border: var(--ac-line-thin) solid var(--ac-ink);
   border-radius: 999px;
-  box-shadow: 2px 3px 0 var(--ac-ink);
+  box-shadow: 2px 3px 0 var(--ac-ink), var(--ac-clay-small);
   background: var(--ac-noise), var(--ac-fill);
   background-blend-mode: multiply;
   filter: url(#ac-wobble);
@@ -697,7 +702,7 @@ button.ac-slot:hover { transform: translateY(-3px) rotate(-1.5deg); }
   z-index: -1;
   border: var(--ac-line-thin) solid var(--ac-ink);
   border-radius: var(--ac-blob-small);
-  box-shadow: 2px 3px 0 var(--ac-ink);
+  box-shadow: 2px 3px 0 var(--ac-ink), var(--ac-clay-small);
   background: var(--ac-noise), var(--ac-fill);
   background-blend-mode: multiply;
   filter: url(#ac-wobble);
@@ -708,4 +713,19 @@ button.ac-slot:hover { transform: translateY(-3px) rotate(-1.5deg); }
   .ac-bubble.is-in, .ac-bubble.is-out, .ac-slot.is-bump, .ac-hit, .ac-action.is-working .ac-action__icon {
     animation: none;
   }
+}
+
+/* ---------- pressed: the clay sinks (shape sunk, drop shadow shrunk, insets flipped) ---------- */
+
+/* Same recipe as clay.css (an outer shadow plus a dark and a light inset) kept to our ink outline.
+   A pressed piece slides into its own shadow and swaps the insets so the surface reads as dented.
+   scripts/export-ui.cjs bakes the *_pressed pieces; Macroquad swaps them in while a finger holds. */
+.ac-hand.is-pressed, .ac-row.is-pressed, .ac-gear.is-pressed, .ac-key.is-pressed, .ac-stick__knob.is-pressed,
+.ac-gear:active, .ac-key:active {
+  transform: translate(var(--ac-press-x), var(--ac-press-y)) scale(var(--ac-press-scale));
+}
+.ac-hand.is-pressed::before, .ac-row.is-pressed::before, .ac-gear.is-pressed::before,
+.ac-key.is-pressed::before, .ac-stick__knob.is-pressed::before, .ac-action.is-pressed::before,
+.ac-gear:active::before, .ac-key:active::before, .ac-action:active::before {
+  box-shadow: 1px 2px 0 var(--ac-ink), var(--ac-clay-sunk);
 }

@@ -177,6 +177,13 @@
       "pad": 24,
       "slice": 0
     },
+    "shop_row_pressed": {
+      "file": "ui/shop_row_pressed.png",
+      "width": 448,
+      "height": 164,
+      "pad": 24,
+      "slice": 44
+    },
     "stick_base": {
       "file": "ui/stick_base.png",
       "width": 288,
@@ -200,6 +207,13 @@
     },
     "gear": {
       "file": "ui/gear.png",
+      "width": 160,
+      "height": 160,
+      "pad": 24,
+      "slice": 0
+    },
+    "gear_pressed": {
+      "file": "ui/gear_pressed.png",
       "width": 160,
       "height": 160,
       "pad": 24,
@@ -242,6 +256,20 @@
     },
     "key_accent": {
       "file": "ui/key_accent.png",
+      "width": 144,
+      "height": 136,
+      "pad": 24,
+      "slice": 28
+    },
+    "key_pressed": {
+      "file": "ui/key_pressed.png",
+      "width": 144,
+      "height": 136,
+      "pad": 24,
+      "slice": 28
+    },
+    "key_accent_pressed": {
+      "file": "ui/key_accent_pressed.png",
       "width": 144,
       "height": 136,
       "pad": 24,
