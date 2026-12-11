@@ -113,7 +113,7 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 - [`SUNSET`](phases.rs) — Atardecer: el sol bajo en el sur, sombras tan largas como las del amanecer y giradas un cuarto.
   - Declaración: `pub const SUNSET: PhaseLight = PhaseLight {`
 
-- [`NIGHT`](phases.rs) — Noche: una luna tenue, sombras cortas y débiles.
+- [`NIGHT`](phases.rs) — Noche: sin sombras de ambiente (`shadow_strength` 0); no se hornea nada y las sombras de la noche son las de las fogatas.
   - Declaración: `pub const NIGHT: PhaseLight = PhaseLight {`
 
 - [`DAWN_START_HOUR`](phases.rs) — La primera hora del amanecer, inclusiva; antes manda la noche.

@@ -291,3 +291,10 @@ Esta sección cubre las funciones y constantes internas de producción. Describe
 
 - [`default`](shadow_view_atlas.rs) — Implementación de `Default`: el atlas de sombras vacío.
   - Firma: `fn default() -> Self {`
+
+### `fire_light.rs` (solo de noche)
+
+Las fogatas dan su brillo en el grado a cualquier hora, pero solo de noche moldean las caras en el shader de escena y proyectan sombras: de día no se ven y su bucle por píxel era el coste más alto en móvil.
+
+- [`night_share`](fire_light.rs) — Cuánto de noche es el grado: 0 hasta el anochecer, 1 de noche, por la luma del tinte.
+- [`at_night`](fire_light.rs) — Las lámparas atenuadas a esa parte; ninguna con 0, así el shader no las recorre.
