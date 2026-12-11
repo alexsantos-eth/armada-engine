@@ -120,6 +120,8 @@
   -webkit-user-drag: none;
   user-select: none;
 }
+/* item icons carry their shadow in the sprite (build-ui-icons.py); only the SVG icons get it here */
+img.ac-icon { filter: none; }
 
 /* ---------- chip: a short label on a pill ---------- */
 
