@@ -23,16 +23,21 @@ const FRONT_LABEL: &str = "settlements-front";
 const DEAL_LABEL: &str = "settlements-deal";
 /// Label for the stream that counts the lots of a block and shuffles its slots.
 const LOTS_LABEL: &str = "settlements-lots";
+/// Columns along each axis of the plot a house block lays out: a building and its garden.
+const PLOT_SPAN: i32 = 2;
 /// Label for the stream that bends a block out of the plain square.
 const SHAPE_LABEL: &str = "settlements-shape";
 /// Label for the stream that places the road junctions and bends the roads between sites.
 const ROAD_LABEL: &str = "settlements-road";
-/// One building plot: the column its building is anchored on, the zone that raises it and the low
-/// corner of its block, which a uniform zone keys its single pick on.
+/// One building plot: the low corner of its columns, the zone that raises it and the low corner of
+/// its block, which a uniform zone keys its single pick on. A plot of a house block is `span` 2: a
+/// square of 2×2 columns whose building stands at the back and whose other columns are dressed.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Lot {
-    /// The column the building stands on.
+    /// The low corner of the plot: the column of a one-column lot, the front one of a 2×2 plot.
     pub anchor: WorldCoord,
+    /// Columns the plot spans along each axis: 1 in a park, 2 everywhere else.
+    pub span: i32,
     /// The zone whose lot weights choose the building.
     pub zone: usize,
     /// The low corner of the block the lot belongs to.
@@ -881,16 +886,40 @@ impl WorldSettlements {
                 .into_iter()
                 .any(|(dx, dy)| settlement.lane_at(cell.x + dx, cell.y + dy) == street)
         };
+        let span = if park { 1 } else { PLOT_SPAN };
+        let zone_all = |cell: &WorldCoord| {
+            (0..span).all(|dy| {
+                (0..span).all(|dx| settlement.zone_at(cell.x + dx, cell.y + dy) == Some(zone))
+            })
+        };
+        let on_lattice = |cell: &WorldCoord| {
+            if park {
+                (cell.x + cell.y).rem_euclid(2) == 0
+            } else {
+                (cell.x - block.x).rem_euclid(PLOT_SPAN) == 0
+                    && (cell.y - block.y).rem_euclid(PLOT_SPAN) == 0
+            }
+        };
+        let touches_street = |cell: &WorldCoord| {
+            (0..span).any(|dy| {
+                (0..span).any(|dx| {
+                    beside_street(&WorldCoord {
+                        x: cell.x + dx,
+                        y: cell.y + dy,
+                    })
+                })
+            })
+        };
         let mut slots: Vec<WorldCoord> = cells
             .into_iter()
-            .filter(|cell| (cell.x + cell.y).rem_euclid(2) == 0)
-            .filter(|cell| settlement.zone_at(cell.x, cell.y) == Some(zone))
-            .filter(|cell| park || inner || beside_street(cell))
+            .filter(on_lattice)
+            .filter(zone_all)
+            .filter(|cell| park || inner || touches_street(cell))
             .collect();
-        // The cells beside a street first, shuffled; an inner row only fills in behind them.
+        // The plots beside a street first, shuffled; an inner row only fills in behind them.
         slots.sort_by_cached_key(|cell| {
             (
-                !park && !beside_street(cell),
+                !park && !touches_street(cell),
                 lattice_at(self.lots, i64::from(cell.x) * 3 + 1, i64::from(cell.y)).to_bits(),
             )
         });
@@ -907,6 +936,7 @@ impl WorldSettlements {
         for anchor in slots.into_iter().take(count) {
             settlement.lots.push(Lot {
                 anchor,
+                span,
                 zone,
                 block,
             });

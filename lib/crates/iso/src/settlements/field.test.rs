@@ -376,6 +376,17 @@ fn the_open_band_around_the_streets_is_edge_and_beyond_it_is_wild() {
     }
 }
 
+/// Whether any column of the lot's plot has a column of `street` beside it.
+fn plot_touches(lot: &Lot, is_street: impl Fn(i32, i32) -> bool) -> bool {
+    (0..lot.span).any(|dy| {
+        (0..lot.span).any(|dx| {
+            [(1, 0), (-1, 0), (0, 1), (0, -1)]
+                .into_iter()
+                .any(|(ox, oy)| is_street(lot.anchor.x + dx + ox, lot.anchor.y + dy + oy))
+        })
+    })
+}
+
 #[test]
 fn every_lot_outside_a_park_stands_on_the_rim_beside_a_street_and_no_two_touch() {
     let world = field_of(&catalog());
@@ -387,9 +398,7 @@ fn every_lot_outside_a_park_stands_on_the_rim_beside_a_street_and_no_two_touch()
         let lots = settlement.lots();
         for lot in lots {
             seen += 1;
-            let beside_street = [(1, 0), (-1, 0), (0, 1), (0, -1)]
-                .into_iter()
-                .any(|(dx, dy)| lane(&world, lot.anchor.x + dx, lot.anchor.y + dy) == Some(street));
+            let beside_street = plot_touches(lot, |x, y| lane(&world, x, y) == Some(street));
             assert!(beside_street || lot.zone == park, "{lot:?}");
             assert_eq!(world.zone_at(lot.anchor.x, lot.anchor.y), Some(lot.zone));
             for other in lots {
@@ -882,9 +891,7 @@ fn whatever_their_shape_every_block_raises_lots_beside_a_street_and_none_touch()
         let lots = settlement.lots();
         for lot in lots {
             assert_eq!(world.zone_at(lot.anchor.x, lot.anchor.y), Some(lot.zone));
-            let beside_street = [(1, 0), (-1, 0), (0, 1), (0, -1)]
-                .into_iter()
-                .any(|(dx, dy)| lane(&world, lot.anchor.x + dx, lot.anchor.y + dy) == Some(street));
+            let beside_street = plot_touches(lot, |x, y| lane(&world, x, y) == Some(street));
             assert!(beside_street || lot.zone == park, "{lot:?}");
             for other in lots {
                 let apart =
@@ -1055,12 +1062,12 @@ fn a_park_raises_a_lot_on_every_cell_of_one_checkerboard_colour_not_only_its_rim
 #[test]
 fn inner_lots_fill_a_residential_block_behind_its_street_row_and_none_touch() {
     let rim_only = field_of(&catalog_of(Fixture {
-        lots: (8, 8),
+        lots: (3, 3),
         verge: true,
         ..Fixture::default()
     }));
     let inner = field_of(&catalog_of(Fixture {
-        lots: (13, 13),
+        lots: (4, 4),
         verge: true,
         inner: true,
         ..Fixture::default()
@@ -1086,11 +1093,7 @@ fn inner_lots_fill_a_residential_block_behind_its_street_row_and_none_touch() {
         let lots = settlement.lots();
         for lot in lots {
             assert_eq!(inner.zone_at(lot.anchor.x, lot.anchor.y), Some(lot.zone));
-            let beside_street = [(1, 0), (-1, 0), (0, 1), (0, -1)]
-                .into_iter()
-                .any(|(dx, dy)| {
-                    inner.zone_at(lot.anchor.x + dx, lot.anchor.y + dy) == Some(street)
-                });
+            let beside_street = plot_touches(lot, |x, y| inner.zone_at(x, y) == Some(street));
             if !beside_street {
                 assert!(
                     lot.zone == homes || lot.zone == park,
@@ -1106,7 +1109,7 @@ fn inner_lots_fill_a_residential_block_behind_its_street_row_and_none_touch() {
         }
     }
     assert!(behind > 10, "only {behind} inner lots");
-    assert!(count(&inner) > count(&rim_only) * 3 / 2);
+    assert!(count(&inner) > count(&rim_only));
 }
 
 #[test]

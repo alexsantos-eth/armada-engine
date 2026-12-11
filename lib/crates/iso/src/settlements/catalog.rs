@@ -144,17 +144,15 @@ impl LayoutRules {
         self.edge.max(self.exit)
     }
 
-    /// The cells of a block that may hold a lot, as offsets from its low corner: every other cell
-    /// of its rim, so each lot touches a street and no two lots touch, front first; with
-    /// `inner_lots`, every other cell of the whole block.
+    /// The plots a block may hold, as offsets of their low corner from the block's: 2×2 plots on a
+    /// lattice of two, leaving the last column and row to the verge, front first; without
+    /// `inner_lots`, only the plots on the rim, which touch a street.
     pub fn slots(&self) -> Vec<(i32, i32)> {
-        let last = self.block - 1;
         let inner = self.inner_lots;
-        let mut slots: Vec<(i32, i32)> = (0..self.block)
-            .flat_map(|x| (0..self.block).map(move |y| (x, y)))
-            .filter(|&(x, y)| {
-                (inner || x == 0 || y == 0 || x == last || y == last) && (x + y) % 2 == 0
-            })
+        let mut slots: Vec<(i32, i32)> = (0..self.block - 1)
+            .step_by(2)
+            .flat_map(|x| (0..self.block - 1).step_by(2).map(move |y| (x, y)))
+            .filter(|&(x, y)| inner || x == 0 || y == 0)
             .collect();
         slots.sort_by_key(|&(x, y)| (x + y, x));
         slots
@@ -216,9 +214,16 @@ pub struct SettlementCatalog {
     pub greens: GreensRules,
     /// The zones in file order; indices into it are stable for one loaded catalogue.
     pub zones: Vec<SettlementZone>,
+    plot: Vec<f64>,
 }
 
 impl SettlementCatalog {
+    /// The weight with which the free columns of a 2×2 plot dress themselves with the blueprint at
+    /// `index`; `0` never does.
+    pub fn plot(&self, index: usize) -> f64 {
+        self.plot.get(index).copied().unwrap_or(0.0)
+    }
+
     /// The index of the verge zone, when the content declares one.
     pub fn verge(&self) -> Option<usize> {
         self.zones
@@ -482,6 +487,8 @@ struct RawSettlements {
     wilderness: RawProfile,
     greens: RawGreens,
     zones: Vec<RawZone>,
+    #[serde(default)]
+    plot: HashMap<String, f64>,
 }
 
 /// Validates the block layout: a grid every block of which has a slot for each of its lots.
@@ -730,6 +737,7 @@ pub fn parse_settlements(
         wilderness,
         greens,
         zones,
+        plot: weights_of(&raw.plot, 0.0, "plot", entities, wfc)?,
     })
 }
 

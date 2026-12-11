@@ -1,0 +1,11 @@
+{
+  "world": "procedural",
+  "window": [1400, 900],
+  "zoom": 0.9,
+  "phase": "day",
+  "centre": [208, 207],
+  "player": [208, 207],
+  "steps": ["settle", { "shot": "plots-village.png" }],
+  "out": "shots",
+  "maxFrames": 1800
+}
