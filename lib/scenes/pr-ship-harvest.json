@@ -1,0 +1,52 @@
+{
+  "world": "procedural",
+  "window": [
+    1280,
+    800
+  ],
+  "zoom": 1.8,
+  "phase": "day",
+  "steps": [
+    "settle",
+    {
+      "teleport": [
+        -121,
+        -73
+      ]
+    },
+    {
+      "wait": {
+        "frames": 40
+      }
+    },
+    {
+      "shot": "ship-hand-mark.png"
+    },
+    {
+      "gather": {
+        "frames": 10
+      }
+    },
+    {
+      "shot": "ship-hands-working.png"
+    },
+    {
+      "gather": {
+        "frames": 30
+      }
+    },
+    {
+      "shot": "ship-bricks-flying.png"
+    },
+    {
+      "wait": {
+        "frames": 30
+      }
+    },
+    {
+      "shot": "ship-bricks-off.png"
+    }
+  ],
+  "out": "shots-ship-harvest",
+  "maxFrames": 2400
+}

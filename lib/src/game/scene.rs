@@ -47,6 +47,8 @@ use crate::water::reflection_view::{
 const REFLECTION_FADE_MS: f32 = 350.0;
 
 const MARK_HEIGHT: f64 = 1.05;
+/// How much higher the hand floats over a wreck than a coin over a stall, in tiles of height.
+const HAND_EXTRA: f64 = 0.35;
 
 /// This view's projection with its origin at `(origin_x, origin_y)`: the tile metrics are the
 /// scene's, the origin follows the camera.
@@ -919,18 +921,34 @@ impl Game {
                     );
                     continue;
                 }
-                if let Some(kind) = self.economy.merchant_kind(entity.type_()) {
+                let hand = self
+                    .items
+                    .harvest_rule(entity.type_())
+                    .is_some_and(|rule| rule.leaves.is_some());
+                let piece = match self.economy.merchant_kind(entity.type_()) {
+                    Some(kind) => Some(crate::shop::merchant_piece(kind)),
+                    None => hand.then_some(crate::shop::HAND_PIECE),
+                };
+                if let Some(piece) = piece {
                     self.market_marks.push(crate::shop::MarketMark {
                         at: (
                             ground.screen_x as f32,
-                            (ground.screen_y - projection.tile_height * MARK_HEIGHT) as f32,
+                            (ground.screen_y
+                                - projection.tile_height
+                                    * (MARK_HEIGHT + if hand { HAND_EXTRA } else { 0.0 }))
+                                as f32,
                         ),
                         side: crate::shop::mark_side(projection.tile_width as f32),
-                        kind,
+                        piece,
                         near: self
                             .merchant
                             .as_ref()
-                            .is_some_and(|merchant| merchant.id == entity.id()),
+                            .is_some_and(|merchant| merchant.id == entity.id())
+                            || self
+                                .harvest_status
+                                .target()
+                                .is_some_and(|target| target.id == entity.id()),
+                        always: hand,
                     });
                 }
                 if entity.fire() {

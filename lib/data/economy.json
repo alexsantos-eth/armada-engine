@@ -16,7 +16,8 @@
     { "item": "coconut", "coins": 3 },
     { "item": "bone", "coins": 4 },
     { "item": "copper_ore", "coins": 12 },
-    { "item": "amber", "coins": 20 }
+    { "item": "amber", "coins": 20 },
+    { "item": "scrap", "coins": 3 }
   ],
   "goods": [
     { "tool": "bone_axe", "coins": 30 },

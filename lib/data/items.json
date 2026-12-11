@@ -122,6 +122,16 @@
         "vein",
         "ore"
       ]
+    },
+    {
+      "id": "scrap",
+      "name": "Chatarra",
+      "stack": 50,
+      "rarity": "common",
+      "color": "efe0d6",
+      "pieces": [
+        "ship_brick"
+      ]
     }
   ],
   "tools": [
@@ -451,6 +461,19 @@
         {
           "item": "bone",
           "amount": 3
+        }
+      ]
+    },
+    {
+      "blueprints": [
+        "crashed_ship"
+      ],
+      "ticks": 20,
+      "leaves": "crashed_ship_bare",
+      "yields": [
+        {
+          "item": "scrap",
+          "amount": 4
         }
       ]
     }

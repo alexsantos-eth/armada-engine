@@ -253,6 +253,10 @@ impl Game {
             .and_then(|rule| rule.yields.first())
             .and_then(|first| self.items.item(&first.item))
             .and_then(iso::items::ItemDef::color);
+        let leaves = status
+            .target()
+            .and_then(|target| self.items.harvest_rule(&target.blueprint))
+            .and_then(|rule| rule.leaves.clone());
         let mut felled = None;
         if let iso::harvest::HarvestStatus::Done { target, yields } = &status
             && let Some(taken) = self
@@ -275,10 +279,30 @@ impl Game {
                         |x: i32, y: i32| crate::harvest::debris_view::floor_at(manager, x, y);
                     self.drops
                         .spawn_pieces(felled_at, parts, seed, &plan.picks, &ground);
+                    // What stays in the world is not blown apart: only the picked pieces fly.
+                    let kept = if leaves.is_some() {
+                        (0..parts.parts.len()).collect()
+                    } else {
+                        plan.parts()
+                    };
                     self.debris
-                        .spawn(parts, target.anchor, target.elevation, seed, &plan.parts());
+                        .spawn(parts, target.anchor, target.elevation, seed, &kept);
                 }
-                if let Some(shadows) = self.shadows.as_mut() {
+                if let Some(next) = leaves.as_deref().and_then(|id| {
+                    self.manager
+                        .catalog()
+                        .entities
+                        .iter()
+                        .find(|blueprint| blueprint.id == id)
+                }) {
+                    let left = iso::entities::Entity::new(
+                        target.anchor.x,
+                        target.anchor.y,
+                        next,
+                        target.elevation,
+                    );
+                    self.manager.put_entity(left);
+                } else if let Some(shadows) = self.shadows.as_mut() {
                     shadows.erase(&self.manager, iso::harvest::shadow_area(target.anchor));
                 }
                 self.unsaved_changes = true;

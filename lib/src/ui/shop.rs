@@ -214,9 +214,10 @@ pub(crate) fn draw_shop(skin: &ClaySkin, frame: &ShopFrame, layout: &ShopLayout)
     );
 }
 
-/// The icon floating over the market in reach, bobbing and pulsing; far markets show none.
+/// The icon floating over the market in reach (or the hand over the wreck), bobbing and pulsing;
+/// far markets show none.
 pub(crate) fn draw_market_marks(skin: &ClaySkin, marks: &[MarketMark], clock_ms: f64) {
-    for mark in marks.iter().filter(|mark| mark.near) {
+    for mark in marks.iter().filter(|mark| mark.near || mark.always) {
         let pose = mark_pose(clock_ms, mark.at.0 * 0.013, mark.near);
         let mut shape = mark_rect(mark);
         shape.y -= pose.lift;
@@ -226,10 +227,7 @@ pub(crate) fn draw_market_marks(skin: &ClaySkin, marks: &[MarketMark], clock_ms:
         let side = shape.w * pose.scale;
         draw_piece(
             skin,
-            match mark.kind {
-                MerchantKind::Market => "market_mark",
-                MerchantKind::Smithy => "smithy_mark",
-            },
+            mark.piece,
             Rect::new(centre.x - side / 2.0, centre.y - side / 2.0, side, side),
             1.0,
         );

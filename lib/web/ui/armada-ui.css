@@ -315,6 +315,7 @@ button.ac-slot:hover { transform: translateY(-3px) rotate(-1.5deg); }
   background-blend-mode: multiply;
   filter: url(#ac-wobble);
 }
+.ac-mark > svg,
 .ac-mark__tool { position: absolute; inset: 0; margin: auto; width: 74%; height: 74%; }
 .ac-mark .ac-coin { position: absolute; inset: 0; margin: auto; --ac-coin: calc(var(--ac-mark) * 0.6); }
 
