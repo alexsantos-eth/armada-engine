@@ -23,15 +23,17 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
+      # Only the script is needed: sparse, depth 1, no blobs. Commits come from the API.
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          fetch-depth: 1
+          sparse-checkout: .github/scripts
+          sparse-checkout-cone-mode: false
       - name: PR title
         env:
           TITLE: ${{ github.event.pull_request.title }}
         run: .github/scripts/check-pr-format.sh title "$TITLE"
       - name: Commits
         env:
-          BASE: ${{ github.event.pull_request.base.sha }}
-          HEAD: ${{ github.event.pull_request.head.sha }}
-        run: .github/scripts/check-pr-format.sh commits "$BASE" "$HEAD"
+          GH_TOKEN: ${{ github.token }}
+        run: .github/scripts/check-pr-format.sh pr-commits "$GITHUB_REPOSITORY" "${{ github.event.pull_request.number }}"
