@@ -69,9 +69,12 @@ impl ShadowVolumes {
 /// How long a frame may spend baking shadows.
 pub const BAKE_BUDGET_MS: f64 = 2.0;
 
+/// How long a chunk's shadows take to ease in once its bake lands.
+pub const SHADOW_FADE_SECONDS: f32 = 1.6;
+
 /// How far along the ease-in a chunk is, in `[0, 1]`: zero when its bake lands, one later.
 fn fade_of(elapsed: f32) -> f32 {
-    let t = (elapsed / PHASE_TRANSITION_SECONDS).clamp(0.0, 1.0);
+    let t = (elapsed / SHADOW_FADE_SECONDS).clamp(0.0, 1.0);
     t * t * (3.0 - 2.0 * t)
 }
 
@@ -584,7 +587,7 @@ impl ShadowScene {
         }
         let step = dt_seconds.max(0.0);
         for baked in self.chunks.values_mut() {
-            baked.born = (baked.born + step).min(PHASE_TRANSITION_SECONDS);
+            baked.born = (baked.born + step).min(SHADOW_FADE_SECONDS);
         }
         debug_assert!(
             shown.len() <= shadow_view_atlas::SLOT_COUNT,
@@ -1564,7 +1567,7 @@ impl PhaseFade {
         if self.active {
             0.0
         } else {
-            PHASE_TRANSITION_SECONDS
+            SHADOW_FADE_SECONDS
         }
     }
 

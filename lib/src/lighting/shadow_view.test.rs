@@ -1,5 +1,4 @@
 use super::*;
-use crate::game::config::PHASE_TRANSITION_SECONDS;
 use iso::assets::InkBox;
 
 #[test]
@@ -199,13 +198,13 @@ fn every_terrain_block_is_drawn_at_least_a_whole_cell_wide() {
 #[test]
 fn the_shadow_fade_eases_in_and_lands() {
     assert_eq!(fade_of(0.0), 0.0);
-    assert_eq!(fade_of(PHASE_TRANSITION_SECONDS), 1.0);
-    assert_eq!(fade_of(PHASE_TRANSITION_SECONDS * 2.0), 1.0);
-    assert!((fade_of(PHASE_TRANSITION_SECONDS / 2.0) - 0.5).abs() < 1e-6);
+    assert_eq!(fade_of(SHADOW_FADE_SECONDS), 1.0);
+    assert_eq!(fade_of(SHADOW_FADE_SECONDS * 2.0), 1.0);
+    assert!((fade_of(SHADOW_FADE_SECONDS / 2.0) - 0.5).abs() < 1e-6);
 
     let mut previous = 0.0_f32;
     for step in 1..=40 {
-        let value = fade_of(PHASE_TRANSITION_SECONDS * step as f32 / 40.0);
+        let value = fade_of(SHADOW_FADE_SECONDS * step as f32 / 40.0);
         assert!(value >= previous, "the fade never dips back");
         previous = value;
     }
@@ -302,7 +301,7 @@ fn a_zero_fade_asks_for_no_lattice_but_one_keeps_the_shadows() {
 fn a_fresh_bake_lands_whole_until_a_phase_change_arms_the_fade() {
     let fade = PhaseFade::default();
 
-    assert_eq!(fade.fresh_born(), PHASE_TRANSITION_SECONDS);
+    assert_eq!(fade.fresh_born(), SHADOW_FADE_SECONDS);
 }
 
 #[test]
@@ -321,7 +320,7 @@ fn fresh_bakes_land_whole_again_once_the_rebake_goes_idle() {
 
     fade.idle();
 
-    assert_eq!(fade.fresh_born(), PHASE_TRANSITION_SECONDS);
+    assert_eq!(fade.fresh_born(), SHADOW_FADE_SECONDS);
 }
 
 #[test]
@@ -330,5 +329,5 @@ fn going_idle_without_a_phase_change_keeps_fresh_bakes_whole() {
 
     fade.idle();
 
-    assert_eq!(fade.fresh_born(), PHASE_TRANSITION_SECONDS);
+    assert_eq!(fade.fresh_born(), SHADOW_FADE_SECONDS);
 }
