@@ -1,0 +1,23 @@
+{
+  "world": "blank",
+  "window": [1200, 760],
+  "zoom": 0.9,
+  "phase": "day",
+  "centre": [16, 15],
+  "player": [16, 15],
+  "edits": [
+    { "raise": { "at": [14, 14], "times": 3 } },
+    { "raise": { "at": [18, 16], "times": 2 } }
+  ],
+  "steps": [
+    { "wait": { "frames": 300 } },
+    { "shot": "phase-sync-day.png" },
+    { "phase": "sunset" },
+    { "wait": { "frames": 12 } },
+    { "shot": "phase-sync-mid-change.png" },
+    { "wait": { "frames": 300 } },
+    { "shot": "phase-sync-sunset.png" }
+  ],
+  "out": "shots",
+  "maxFrames": 1500
+}

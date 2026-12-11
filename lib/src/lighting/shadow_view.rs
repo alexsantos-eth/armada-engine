@@ -372,10 +372,10 @@ impl ShadowScene {
         self.phase = phase;
         self.light = phase.light();
         self.stamps.borrow_mut().clear();
-        if let Some(job) = self.working.take() {
-            if !self.chunks.contains_key(&job.coord) {
-                self.atlas.release(job.coord);
-            }
+        if let Some(job) = self.working.take()
+            && !self.chunks.contains_key(&job.coord)
+        {
+            self.atlas.release(job.coord);
         }
         self.patches.clear();
         self.patching = None;
