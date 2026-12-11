@@ -1868,13 +1868,19 @@ impl Game {
         let Some(shadows) = self.shadows.as_mut() else {
             return;
         };
+        // Fire shadows only at night: by day they are too faint to see.
+        let share = self.night_share;
+        let night = share > 0.0;
+        let casters = if night { &self.fire_casters[..] } else { &[] };
         let fires: Vec<_> = self
             .lit_fires
             .iter()
+            .filter(|_| night)
             .map(|spot| crate::lighting::fire_shadow::FireSource {
                 x: spot.x,
                 y: spot.y,
                 intensity: self.fire_response
+                    * share
                     * if spot.steady {
                         1.0
                     } else {
@@ -1885,7 +1891,7 @@ impl Game {
                     },
             })
             .collect();
-        shadows.plan_fire_shadows(&self.fire_casters, &fires, (view.frame_ms / 1000.0) as f32);
+        shadows.plan_fire_shadows(casters, &fires, (view.frame_ms / 1000.0) as f32);
         let manager = &self.manager;
         shadows.collect_fire_shadows(
             |x, y| manager.column_at(x, y).map(|c| f64::from(c.elevation)),

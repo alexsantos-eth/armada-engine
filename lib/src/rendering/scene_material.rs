@@ -381,10 +381,14 @@ vec3 light_by(vec3 colour, vec3 n, bool terrain, float gain) {
         }
         vec4 lamp = FireLights[i];
         vec2 away = (screen - lamp.xy) / LightAxes;
-        float fall = max(1.0 - length(away) / lamp.w, 0.0);
-        // The ground displacement from the fire in model axes, from the screen's two axes.
-        vec3 to = normalize(vec3(-(away.x + away.y), -(away.x - away.y), FIRE_HEIGHT * 1.4142));
-        facing += fall * fall * lamp.z * dot(n, to);
+        float far = dot(away, away);
+        // Most of the screen is out of every fire's reach: skip the rest there.
+        if (far < lamp.w * lamp.w) {
+            float fall = 1.0 - sqrt(far) / lamp.w;
+            // The ground displacement from the fire in model axes, from the screen's two axes.
+            vec3 to = normalize(vec3(-(away.x + away.y), -(away.x - away.y), FIRE_HEIGHT * 1.4142));
+            facing += fall * fall * lamp.z * dot(n, to);
+        }
     }
 #endif
     light *= clamp(1.0 + facing * FIRE_SHAPING, 0.5, 1.5);
