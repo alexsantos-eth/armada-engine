@@ -111,6 +111,8 @@ struct Baked {
     baked_against: u16,
     /// Seconds since this chunk's bake landed; chunks baked for a phase change ease in as it grows.
     born: f32,
+    /// Baked for the previous light: still shown as it was until its replacement is being laid.
+    stale: bool,
 }
 
 /// The baked shadows of every shown chunk.
@@ -141,6 +143,8 @@ pub struct ShadowScene {
     tile_width: f64,
     box_height: f64,
     phase_fade: PhaseFade,
+    /// The previous light's opacity, which stale chunks keep drawing with.
+    previous_opacity: f64,
 }
 
 /// A patch of a chunk's map, part way through its bake.
@@ -227,6 +231,7 @@ impl ShadowScene {
             tile_width,
             box_height,
             phase_fade: PhaseFade::default(),
+            previous_opacity: 0.0,
         }
     }
 
@@ -334,27 +339,57 @@ impl ShadowScene {
     pub fn chunk_fade(&self, coord: ChunkCoord) -> f32 {
         self.chunks
             .get(&coord)
-            .map_or(0.0, |baked| fade_of(baked.born))
+            .map_or(0.0, |baked| self.fade_in(baked))
     }
 
-    /// Selects a phase and discards every map derived from the previous light.
+    /// How visible a chunk's shadows are in `[0, 1]`: a stale bake stays whole, a fresh one eases in.
+    fn fade_in(&self, baked: &Baked) -> f32 {
+        if baked.stale {
+            1.0
+        } else {
+            fade_of(baked.born)
+        }
+    }
+
+    /// The opacity a chunk's shadows are drawn with: its own light's, times its fade.
+    fn opacity_of(&self, baked: &Baked) -> f32 {
+        let light = if baked.stale {
+            self.previous_opacity
+        } else {
+            self.light.opacity()
+        };
+        (light * f64::from(self.fade_in(baked))) as f32
+    }
+
+    /// Selects a phase. The maps of the previous light stay up, as they were, until each chunk's
+    /// new bake starts to be laid; a phase that casts no shadows discards them at once.
     pub fn set_phase(&mut self, phase: BakePhase) {
         if self.phase == phase {
             return;
         }
+        let leaving = self.light.opacity();
         self.phase = phase;
         self.light = phase.light();
         self.stamps.borrow_mut().clear();
         self.phase_fade.phase_changed();
-        if let Some(job) = self.working.take() {
+        if let Some(job) = self.working.take()
+            && !self.chunks.contains_key(&job.coord)
+        {
             self.atlas.release(job.coord);
         }
         self.patches.clear();
         self.patching = None;
-        for coord in self.chunks.keys().copied().collect::<Vec<_>>() {
-            self.atlas.release(coord);
+        if self.casts() {
+            for baked in self.chunks.values_mut() {
+                baked.stale = true;
+            }
+            self.previous_opacity = leaving;
+        } else {
+            for coord in self.chunks.keys().copied().collect::<Vec<_>>() {
+                self.atlas.release(coord);
+            }
+            self.chunks.clear();
         }
-        self.chunks.clear();
     }
 
     /// Drops the bake of `coord` so the next update pass bakes it again: what an edit to that
@@ -569,6 +604,7 @@ impl ShadowScene {
                         faces,
                         baked_against: against,
                         born: self.phase_fade.fresh_born(),
+                        stale: false,
                     },
                 );
             }
@@ -586,7 +622,8 @@ impl ShadowScene {
         for coord in shown.iter().filter(|coord| manager.is_visible(**coord)) {
             match self.chunks.get(coord) {
                 Some(baked)
-                    if baked.baked_against == neighbours_loaded(manager, *coord)
+                    if !baked.stale
+                        && baked.baked_against == neighbours_loaded(manager, *coord)
                         && self.atlas.holds(*coord) => {}
                 Some(_) => again = again.or(Some(*coord)),
                 None => {
@@ -637,6 +674,9 @@ impl ShadowScene {
                 );
                 if !more {
                     job.stage = Reading::Upload(0);
+                    if self.chunks.get(&job.coord).is_some_and(|baked| baked.stale) {
+                        self.chunks.remove(&job.coord);
+                    }
                 }
             }
             Reading::Upload(from) => {
@@ -999,7 +1039,7 @@ impl ShadowScene {
     /// The shadow on the stairs standing at `cell`, ready to draw the sprite with.
     pub fn stairs_shade(&self, coord: ChunkCoord, cell: (i32, i32)) -> Option<Rc<ShadeLattice>> {
         let baked = self.chunks.get(&coord)?;
-        lattice_of(baked.stairs.get(&cell)?, fade_of(baked.born))
+        lattice_of(baked.stairs.get(&cell)?, self.fade_in(baked))
     }
 
     /// The chunk's exposed vertical faces, ready to be shaded one step at a time.
@@ -1080,7 +1120,7 @@ impl ShadowScene {
         let Some(baked) = self.chunks.get(&coord) else {
             return;
         };
-        let opacity = (self.light.opacity() * f64::from(fade_of(baked.born))) as f32;
+        let opacity = self.opacity_of(baked);
         let (screen_w, screen_h) = (f64::from(screen_width()), f64::from(screen_height()));
         for (face, shade) in &baked.faces {
             let corner = |along: f64, down: f64| {
@@ -1218,7 +1258,7 @@ impl ShadowScene {
         let Some(slot) = self.atlas.slot_of(coord) else {
             return;
         };
-        let opacity = (self.light.opacity() * f64::from(fade_of(baked.born))) as f32;
+        let opacity = self.opacity_of(baked);
         let (screen_w, screen_h) = (f64::from(screen_width()), f64::from(screen_height()));
         let half_tile = projection.tile_width / 2.0;
         let per_tile = f64::from(SHADOW_MAP_PIXELS_PER_TILE);
