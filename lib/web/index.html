@@ -50,6 +50,24 @@
           height: calc(100dvh - env(safe-area-inset-top, 0px));
         }
       }
+      /* The loading video: a screen of its own that plays while the wasm and the artwork download
+         and goes once the game has booted. It is not part of the game's UI. */
+      #intro {
+        position: fixed;
+        inset: 0;
+        z-index: 10;
+        background: #4b3324 url("loading/poster.jpg") center / cover no-repeat;
+        transition: opacity 0.6s ease;
+        pointer-events: none;
+      }
+      #intro.gone {
+        opacity: 0;
+      }
+      #intro video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
       /* Everything in the game is pixels: no element is selectable text. */
       * {
         user-select: none;
@@ -94,9 +112,36 @@
   </head>
   <body>
     <canvas id="glcanvas" tabindex="0"></canvas>
+    <div id="intro">
+      <video src="loading/loading.mp4" poster="loading/poster.jpg" muted loop autoplay playsinline preload="auto" disablepictureinpicture></video>
+    </div>
+    <script>
+      // The video stays until the game says its boot is done (iso_loading_done) and it has played
+      // a few seconds; if it cannot play at all, the game's own loading screen shows straight away.
+      (() => {
+        const intro = document.getElementById("intro");
+        const video = intro.querySelector("video");
+        const MIN_MS = 3000;
+        const started = performance.now();
+        let hidden = false;
+        const hide = () => {
+          if (hidden) return;
+          hidden = true;
+          intro.classList.add("gone");
+          setTimeout(() => {
+            video.pause();
+            intro.remove();
+          }, 800);
+        };
+        window.isoLoadingDone = () => setTimeout(hide, Math.max(0, MIN_MS - (performance.now() - started)));
+        video.addEventListener("error", hide);
+        const play = video.play();
+        if (play && play.catch) play.catch(() => {});
+      })();
+    </script>
     <script src="./audio-unlock.js?v=1"></script>
     <script src="./mq_js_bundle.js?v=10"></script>
-    <script src="./adapter.js?v=11"></script>
+    <script src="./adapter.js?v=12"></script>
     <script>
       if ("serviceWorker" in navigator) {
         window.addEventListener("load", () => {

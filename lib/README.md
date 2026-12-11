@@ -159,6 +159,8 @@ El sitio tiene tres rutas servidas desde la raíz del dominio:
 `content/` desde la raíz del sitio; no abras el HTML con `file://`. En localhost la página añade
 un parámetro a la URL del WASM para que una recarga traiga siempre la última compilación.
 
+**Video de carga.** `web/index.html` pinta desde el primer fotograma un video a pantalla completa (`assets/ui/loading-video/loading.mp4` y `poster.jpg`, que `build-web.sh` copia a `loading/`) mientras se descargan el `.wasm` y el arte. Se retira cuando el cliente llama al import `iso_loading_done` (fin del arranque, justo antes de «Toca para empezar»), con un mínimo de 3 s; si el video no puede reproducirse, se ve de inmediato la pantalla de carga del juego. Nativo no lo usa.
+
 **PWA instalable.** La página declara `manifest.json` (nombre «Yorch Adventure», modo `standalone`, colores `#122034`) con los iconos de `web/icons/` (192, 512, maskable 512 y `apple-touch-icon` 180), generados desde `packaging/icon-player.png` con Pillow. El `sw.js` mínimo no cachea nada: solo hace que el sitio sea instalable, y cada carga va a la red como siempre. Jugar sin conexión necesitaría una estrategia de caché y subir la versión de caché en cada despliegue, y no está hecho.
 
 `scripts/build-web.sh [directorio]` (por defecto `dist/`, ignorado por git) instala el toolchain

@@ -35,6 +35,8 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
   - Firma: `pub(crate) use platform::coarse_pointer;`
 - [`audio_unlocked`](platform.rs) — `true` cuando el navegador ya deja sonar el audio (FFI `iso_audio_unlocked`, que responde `web/audio-unlock.js`); siempre `true` nativo. La pantalla de carga espera aquí con «Toca para empezar»: el toque (`touchend`/`click`) reanuda los AudioContext de miniquad y pide `audioSession = "playback"` o un audio silencioso para saltarse el interruptor de silencio de iOS.
   - Firma: `pub(crate) fn audio_unlocked() -> bool {`
+- [`loading_done`](platform.rs) — Avisa a la página (FFI `iso_loading_done`, que responde `web/adapter.js`) de que el arranque terminó, para que se funda el video de carga y quede la pantalla del juego con «Toca para empezar». No hace nada en nativo.
+  - Firma: `pub(crate) fn loading_done() {`
 
 ### `layout.rs`
 
