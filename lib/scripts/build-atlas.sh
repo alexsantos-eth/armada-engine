@@ -11,6 +11,8 @@
 #      sheets cell by cell).
 #   2. Compile and run the pack_atlas tool to pack them into content/images/atlas.png, one
 #      texture per sheet beside it, and generate content/json/assets.manifest.json.
+#   2b. Spread each sprite's edge colour into the empty texels around it (scripts/bleed-atlas.py), so
+#      linear filtering leaves no dark fringe along the silhouettes.
 #   3. Pack the normal maps that sit beside the sprites (normal.png in each asset's folder) into
 #      content/images/atlas-normals.png, laid out like the atlas at half the size
 #      (scripts/pack-normals.py).
@@ -73,6 +75,9 @@ cargo build --bin pack_atlas --quiet
 
 echo "Packing atlas..."
 ./target/debug/pack_atlas "$tmp_dir" content/images/atlas.png content/json/assets.manifest.json "${pack_roots[@]}"
+
+echo "Bleeding the sprite edges..."
+"$python" scripts/bleed-atlas.py content/images/atlas.png
 
 echo "Packing the normal maps..."
 "$python" scripts/pack-normals.py "$tmp_dir" content/json/assets.manifest.json content/images/atlas-normals.png
