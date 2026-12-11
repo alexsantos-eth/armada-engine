@@ -236,27 +236,11 @@ fn rejects_harvesting_a_character() {
 }
 
 #[test]
-fn a_rule_may_leave_the_entity_standing_as_another_blueprint() {
-    let json = with(|value| value["harvest"][2]["leaves"] = "tree_2".into());
+fn a_rule_may_ask_for_the_hand_icon() {
+    let json = with(|value| value["harvest"][2]["marked"] = true.into());
     let catalog = parse_items(&json, &entities()).expect("validates");
-    assert_eq!(
-        catalog
-            .harvest_rule("tall_grass")
-            .unwrap()
-            .leaves
-            .as_deref(),
-        Some("tree_2")
-    );
-    assert_eq!(catalog.harvest_rule("tree").unwrap().leaves, None);
-}
-
-#[test]
-fn rejects_leaving_a_blueprint_the_entity_catalog_lacks() {
-    let json = with(|value| value["harvest"][2]["leaves"] = "stump".into());
-    assert_eq!(
-        parse_items(&json, &entities()),
-        Err(ItemsError::UnknownLeaves { id: "stump".into() })
-    );
+    assert!(catalog.harvest_rule("tall_grass").unwrap().marked);
+    assert!(!catalog.harvest_rule("tree").unwrap().marked);
 }
 
 #[test]

@@ -47,7 +47,7 @@ def _models():
     out = {}
     for build, tiles, asset in list(vox_models.MODELS.values()) + list(vox_buildings.MODELS.values()):
         key = asset[: -len(".png")]
-        if not os.path.basename(key).startswith("block_crashed_ship"):      # sunk in its crater: never by water
+        if os.path.basename(key) != "block_crashed_ship":      # sunk in its crater: never by water
             out[key] = (build, tiles)
     return out
 

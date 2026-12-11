@@ -27,14 +27,6 @@ CONTENT = os.path.join(LIB, "content", "json")   # what it packs: entity-parts.j
 DATA = os.path.join(LIB, "data")                  # the hand-written catalogues it reads
 
 
-def stays():
-    """The sprite keys of the entities a harvest rule leaves standing (`leaves`)."""
-    with open(os.path.join(DATA, "items.json")) as source:
-        left = {b for rule in json.load(source)["harvest"] if rule.get("leaves") for b in rule["blueprints"]}
-    with open(os.path.join(DATA, "entities.json")) as source:
-        return {sprite_key(e["asset"]["sprite"]) for e in json.load(source)["entities"] if e["id"] in left}
-
-
 def sprite_key(sprite):
     """`/assets/tree/block_2.png` → `tree/block_2`: the sprite's path without its extension."""
     return os.path.splitext(sprite.removeprefix("/assets/"))[0]
@@ -45,8 +37,6 @@ def piece_sprite(part):
     shape = json.dumps([[b["c"], b["h"], b["r"], b["color"]] for b in part["boxes"]], separators=(",", ":"))
     return "debris/p_" + hashlib.sha1(shape.encode()).hexdigest()[:10]
 
-
-STAYS = stays()
 
 TILE_REACH = 64          # voxels a piece may reach from its origin and still fit the 1x1x1 canvas
 BIG_SHIFT = 64           # voxels a wider piece is moved along x and y to fit a 2x2 one
@@ -69,8 +59,6 @@ def packed_parts(model):
     wide piece, how far its sprite was shifted (`shift`)."""
     out = []
     for p in model["parts"]:
-        if model["asset"] in STAYS and not p.get("collect"):
-            continue        # it stays in the world: only the pieces that come off ever fly
         part = dict(piece=p["piece"], at=p["at"], sprite=piece_sprite(p))
         if p.get("collect"):
             part["collect"] = True
@@ -103,8 +91,6 @@ def pieces():
     out = {}
     for model in gathered_models().values():
         for part in model["parts"]:
-            if model["asset"] in STAYS and not part.get("collect"):
-                continue
             out.setdefault(piece_sprite(part), part["boxes"])
     return out
 

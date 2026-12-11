@@ -32,19 +32,27 @@
     },
     {
       "gather": {
-        "frames": 30
+        "frames": 26
       }
     },
     {
-      "shot": "ship-bricks-flying.png"
+      "shot": "ship-explodes-1.png"
     },
     {
       "wait": {
-        "frames": 30
+        "frames": 8
       }
     },
     {
-      "shot": "ship-bricks-off.png"
+      "shot": "ship-explodes-2.png"
+    },
+    {
+      "wait": {
+        "frames": 40
+      }
+    },
+    {
+      "shot": "ship-pieces-left.png"
     }
   ],
   "out": "shots-ship-harvest",

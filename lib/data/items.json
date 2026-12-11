@@ -469,13 +469,13 @@
         "crashed_ship"
       ],
       "ticks": 20,
-      "leaves": "crashed_ship_bare",
       "yields": [
         {
           "item": "scrap",
           "amount": 4
         }
-      ]
+      ],
+      "marked": true
     }
   ]
 }

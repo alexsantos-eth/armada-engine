@@ -88,4 +88,4 @@ Cómo se ve una pieza-item en el suelo. Al aparecer vuela en arco desde lo que l
 - [`DropPose`](drop_view.rs) — Dónde se dibuja un montón: su punto en el suelo y su altura.
 - [`DropViews`](drop_view.rs) — Cuánto lleva cada montón en el suelo.
 
-**Recolectar sin quitar (`leaves`).** Si la regla de la entidad declara `leaves`, al terminar el trabajo la entidad no desaparece: se cambia por ese blueprint (`step_harvest` en `game/frame.rs`), solo vuelan las piezas `collect` y no hay explosión ni se borra su sombra. La nave estrellada se enseña así a recolectar a mano; sobre ella flota la pieza `harvest_mark` (la mano), que se dibuja con los iconos de los mercados (`MarketMark::always`).
+**Mano de enseñanza (`marked`).** Una regla con `marked` pone sobre la entidad la pieza `harvest_mark` (una mano), siempre visible, que se dibuja con los iconos de los mercados (`MarketMark::always`). La nave estrellada la lleva: a mano suelta sus ladrillos (Chatarra) y la nave entera explota en sus piezas.

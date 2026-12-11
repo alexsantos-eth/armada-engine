@@ -432,20 +432,15 @@ def house_garden_wood():
     return out + put("barrel", 40, 150, 0) + put("crate", 60, -48, 0)
 
 
-def crashed_ship_bare():
-    """crashed_ship_bare: the wreck once its loose bricks are gone: the red-and-cream ship (vox_prefabs.ship,
-    piece by piece: hull, canopy, fin, wings and tyre engines), tipped nose down."""
-    return posed(ship(), matmul(rot_y(0.08), rot_x(0.04)), 64, 64, -3)
-
-
-# where the bricks the first blow shakes loose lie round the wreck (x, y, colour): bare hands take them
+# where the bricks that come loose lie round the wreck (x, y, colour): bare hands take them
 LOOSE_BRICKS = [(112, 22, "red"), (104, 112, "cream"), (120, 66, "cream"), (64, 122, "red")]
 
 
 def crashed_ship():
-    """crashed_ship: the wreck with a few bricks lying loose around it; the player takes them by hand
-    (the collect pieces), which turns it into crashed_ship_bare."""
-    out = crashed_ship_bare()
+    """crashed_ship: the player's red-and-cream ship (vox_prefabs.ship, piece by piece: hull, canopy, fin,
+    wings and tyre engines), tipped nose down, with a few bricks lying loose around it. Gathering it
+    blows the whole ship apart into its pieces; the loose bricks (collect) are what the player keeps."""
+    out = posed(ship(), matmul(rot_y(0.08), rot_x(0.04)), 64, 64, -3)
     for x, y, color in LOOSE_BRICKS:
         out += put("ship_brick", x, y, 0, color, collect=True)
     return out
@@ -983,7 +978,6 @@ MODELS = {
     "house_garden_stone": (house_garden_stone, (2, 2, 2), "house/block_house_garden_stone.png"),
     "house_garden_wood": (house_garden_wood, (2, 2, 2), "house/block_house_garden_wood.png"),
     "crashed_ship": (crashed_ship, (2, 2, 2), "building/block_crashed_ship.png"),
-    "crashed_ship_bare": (crashed_ship_bare, (2, 2, 2), "building/block_crashed_ship_bare.png"),
     "healer_hut": (healer_hut, (1, 1, 2), "building/block_healer_hut.png"),
     "smithy": (smithy, (1, 1, 2), "building/block_smithy.png"),
     "market_stall": (market_stall, (1, 1, 1), "building/block_market_stall.png"),

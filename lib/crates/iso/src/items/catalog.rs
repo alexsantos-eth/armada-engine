@@ -95,8 +95,8 @@ pub struct HarvestRule {
     /// Ticks of work at bare-hand speed.
     pub ticks: u32,
     pub yields: Vec<HarvestYield>,
-    /// The blueprint the entity turns into once gathered, if it is not taken out of the world.
-    pub leaves: Option<String>,
+    /// Whether the game floats a hand icon over it to teach that it can be gathered.
+    pub marked: bool,
 }
 
 /// The validated item content.
@@ -168,7 +168,6 @@ pub enum ItemsError {
     HarvestedTwice { id: String },
     HarvestsACharacter { id: String },
     UnknownItem { id: String },
-    UnknownLeaves { id: String },
     InvalidYield { id: String },
     InvalidWork { id: String },
     InvalidColor { id: String },
@@ -200,9 +199,6 @@ impl std::fmt::Display for ItemsError {
                 )
             }
             Self::UnknownItem { id } => write!(f, "harvest yields undeclared item {id}"),
-            Self::UnknownLeaves { id } => {
-                write!(f, "harvest leaves {id}, which is not in the entity catalog")
-            }
             Self::InvalidYield { id } => write!(f, "harvest of {id} yields nothing"),
             Self::InvalidWork { id } => write!(f, "harvest of {id} takes no work"),
             Self::InvalidColor { id } => {
@@ -225,7 +221,7 @@ struct RawRule {
     ticks: u32,
     yields: Vec<HarvestYield>,
     #[serde(default)]
-    leaves: Option<String>,
+    marked: bool,
 }
 
 #[derive(serde::Deserialize)]
@@ -318,20 +314,12 @@ pub fn parse_items(json: &str, entities: &EntityCatalog) -> Result<ItemCatalog, 
                 id: unknown.item.clone(),
             });
         }
-        if let Some(leaves) = &raw_rule.leaves
-            && !entities
-                .entities
-                .iter()
-                .any(|blueprint| &blueprint.id == leaves)
-        {
-            return Err(ItemsError::UnknownLeaves { id: leaves.clone() });
-        }
         rules.push(HarvestRule {
             tool: raw_rule.tool,
             tier: raw_rule.tier,
             ticks: raw_rule.ticks,
             yields: raw_rule.yields,
-            leaves: raw_rule.leaves,
+            marked: raw_rule.marked,
         });
     }
     Ok(ItemCatalog {

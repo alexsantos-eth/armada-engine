@@ -924,7 +924,7 @@ impl Game {
                 let hand = self
                     .items
                     .harvest_rule(entity.type_())
-                    .is_some_and(|rule| rule.leaves.is_some());
+                    .is_some_and(|rule| rule.marked);
                 let piece = match self.economy.merchant_kind(entity.type_()) {
                     Some(kind) => Some(crate::shop::merchant_piece(kind)),
                     None => hand.then_some(crate::shop::HAND_PIECE),

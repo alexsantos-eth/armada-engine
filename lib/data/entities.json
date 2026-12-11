@@ -192,31 +192,6 @@
       }
     },
     {
-      "id": "crashed_ship_bare",
-      "asset": {
-        "sprite": "/assets/building/block_crashed_ship_bare.png",
-        "effect": "engines"
-      },
-      "shape": {
-        "height": 2,
-        "length": 2,
-        "width": 2,
-        "axis": "x",
-        "collision": [
-          1,
-          1,
-          1,
-          1
-        ]
-      },
-      "placement": {
-        "surfaces": [
-          "grass",
-          "grass"
-        ]
-      }
-    },
-    {
       "id": "house_garden_stone",
       "asset": {
         "sprite": "/assets/house/block_house_garden_stone.png"
