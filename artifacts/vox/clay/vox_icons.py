@@ -180,19 +180,20 @@ GOLD, GOLD_DARK, MOUTH = "#f4b934", "#d9962a", "#4b3324"
 
 
 def _backpack(open_):
-    """The HUD's backpack: a tall leather body with a front pocket, a domed lid with a gold buckle (shut,
-    or swung up and back over a dark mouth) and a carrying loop."""
-    out = [box(0, 0, 0, 24, 30, 40, LEATHER, 11), box(13.5, 0, 4, 6, 18, 15, LEATHER_POCKET, 3)]
+    """The HUD's backpack, seen straight on: a tall leather body under a rounded top, side pockets, a front
+    pocket, a lid with a gold buckle (shut, or lifted over a dark mouth) and a carrying loop."""
+    out = [box(0, 0, 0, 22, 30, 34, LEATHER, 11), blob(0, 0, 33, 22, 30, 20, LEATHER),
+           box(11, 0, 2, 7, 22, 13, LEATHER_POCKET, 4)]
     for side in (-1, 1):
-        out.append(stick((0, side * 6, 45), (0, side * 4.5, 51), 3, LEATHER_FLAP, 1.2))
-    out.append(stick((0, -4.5, 51), (0, 4.5, 51), 3, LEATHER_FLAP, 1.2))
+        out.append(box(1, side * 16.5, 3, 9, 5, 15, LEATHER_POCKET, 2.4))
+        out.append(stick((0, side * 6, 41), (0, side * 4.5, 47), 3, LEATHER_FLAP, 1.2))
+    out.append(stick((0, -4.5, 47), (0, 4.5, 47), 3, LEATHER_FLAP, 1.2))
     if open_:
-        out.append(blob(0, 0, 40, 19, 25, 4, MOUTH))
-        turn = rot_y(_r(-35))
-        lid = [blob(13, 0, 6, 30, 32, 12, LEATHER_FLAP), ball(25, 0, 2, 5, 6, 7, GOLD)]
-        out += [_moved(b, turn, -13, 0, 40) for b in lid]
+        out.append(box(11, 0, 24, 3, 24, 8, MOUTH, 2))
+        lid = [box(0, 0, 0, 8, 29, 17, LEATHER_FLAP, 5), ball(5, 0, 2, 4, 7, 5, GOLD)]
+        out += [_moved(b, rot_y(_r(18)), 5, 0, 31) for b in lid]
     else:
-        out += [blob(1, 0, 40, 28, 31, 17, LEATHER_FLAP), ball(14.5, 0, 31, 5, 6, 8, GOLD)]
+        out += [box(11, 0, 17, 8, 29, 17, LEATHER_FLAP, 5), ball(16, 0, 18, 4, 7, 5, GOLD)]
     return out
 
 
@@ -205,14 +206,25 @@ def backpack_open():
 
 
 def coin():
-    """A thick gold coin standing on its rim, a raised ring on its face."""
-    out = disc(24, 5, GOLD, "yz") + [_moved(b, IDENTITY, 3.4, 0, 0) for b in disc(17, 2, GOLD_DARK, "yz")]
-    return [_moved(b, rot_z(_r(-25)), 0, 0, 0) for b in out]
+    """A thick gold coin facing us, a raised ring on its face."""
+    return disc(24, 5, GOLD, "yz") + [_moved(b, IDENTITY, 3.2, 0, 0) for b in disc(17, 2, GOLD_DARK, "yz")]
+
+
+SKIN, SKIN_DARK = "#e9b98a", "#d49a68"
+
+
+def hand():
+    """An open hand seen from its palm, fingers up and the thumb out to the side."""
+    out = [box(0, 0, 0, 10, 24, 20, SKIN, 8)]
+    for k, (y, top) in enumerate(((-9, 20), (-3, 25), (3, 26), (9, 21))):
+        out.append(box(0, y, 14, 7, 6, top - 8, SKIN, 3))
+    out.append(stick((0, 11, 8), (0, 21, 18), 7, SKIN_DARK, 3))
+    return out
 
 
 # The pieces of the HUD that used to be drawn by hand in the kit's CSS, built from the same shapes and
 # lit like every item; build-ui-icons.py inks them into content/ui/items/<id>.png.
-UI_ICONS = {"backpack_closed": backpack_closed, "backpack_open": backpack_open, "coin": coin}
+UI_ICONS = {"backpack_closed": backpack_closed, "backpack_open": backpack_open, "coin": coin, "hand": hand}
 
 ITEMS = {"wood": wood, "stone": stone, "fiber": fiber, "leaf": leaf, "mushroom": mushroom, "coconut": coconut,
          "bone": bone, "copper_ore": copper_ore, "amber": amber}
@@ -278,6 +290,8 @@ def main(args):
                  else {"ui": True} if name in UI_ICONS else {"tool": True})
         asset_tree.write_data(asset, False, name=(item or {}).get("name"), **extra)
         if rendering:
+            # the HUD's icons are seen straight on, the items' and the tools' from the tiles' camera
+            os.environ["VOX_VIEW"] = "front" if name in UI_ICONS else "iso"
             render(os.path.join(asset_tree.folder(asset), "bare.png"), boxes, (1, 1, 1))
 
 
