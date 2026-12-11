@@ -17,7 +17,7 @@ use iso::terrain::{TerrainColumn, TerrainMaterial, stairs_direction};
 use iso::world::ChunkManager;
 use macroquad::prelude::{get_time, screen_height, screen_width};
 use std::cell::RefCell;
-use std::collections::HashMap;
+use std::collections::{HashMap, VecDeque};
 use std::rc::Rc;
 
 use crate::assets::sprites::{ShadeLattice, SpriteDraw, ground_key};
@@ -111,9 +111,26 @@ struct Baked {
     baked_against: u16,
     /// Seconds since this chunk's bake landed; chunks baked for a phase change ease in as it grows.
     born: f32,
-    /// Baked for the previous light: still shown as it was until its replacement is being laid.
+    /// Baked for the previous light: still shown, whole, until every chunk's replacement is ready.
     stale: bool,
 }
+
+/// A chunk baked anew for a phase change, held back until all of them are ready.
+struct Rebaked {
+    baked: Baked,
+    /// Its map, still to be sent to its slot of the atlas.
+    alpha: Vec<u8>,
+}
+
+/// A rebaked chunk on its way to the atlas, a few bands a frame.
+struct Uploading {
+    coord: ChunkCoord,
+    rebaked: Rebaked,
+    from: u32,
+}
+
+/// Bands of a rebaked map sent to the atlas in one frame, over every chunk being sent.
+const UPLOAD_BANDS_PER_FRAME: usize = 4;
 
 /// The baked shadows of every shown chunk.
 pub struct ShadowScene {
@@ -145,6 +162,10 @@ pub struct ShadowScene {
     phase_fade: PhaseFade,
     /// The previous light's opacity, which stale chunks keep drawing with.
     previous_opacity: f64,
+    /// Chunks baked for the new phase, waiting for the rest to be ready.
+    rebaked: HashMap<ChunkCoord, Rebaked>,
+    /// Rebaked chunks being sent to the atlas.
+    uploading: VecDeque<Uploading>,
 }
 
 /// A patch of a chunk's map, part way through its bake.
@@ -173,6 +194,9 @@ struct Pending {
     walls: Vec<TerrainFace>,
     faces: Vec<(TerrainFace, Rc<ShadeLattice>)>,
     stage: Reading,
+    /// Baked to replace a stale chunk: its map is kept aside instead of sent to the atlas.
+    deferred: bool,
+    held: Vec<u8>,
 }
 
 /// How many entities, and how many exposed faces, are shaded in one step of a chunk's bake.
@@ -232,6 +256,8 @@ impl ShadowScene {
             box_height,
             phase_fade: PhaseFade::default(),
             previous_opacity: 0.0,
+            rebaked: HashMap::new(),
+            uploading: VecDeque::new(),
         }
     }
 
@@ -384,6 +410,8 @@ impl ShadowScene {
         }
         self.patches.clear();
         self.patching = None;
+        self.rebaked.clear();
+        self.uploading.clear();
         if self.casts() {
             for baked in self.chunks.values_mut() {
                 baked.stale = true;
@@ -409,6 +437,8 @@ impl ShadowScene {
             self.patching = None;
         }
         self.chunks.remove(&coord);
+        self.rebaked.remove(&coord);
+        self.uploading.retain(|item| item.coord != coord);
         self.atlas.release(coord);
         if self.working.as_ref().is_some_and(|job| job.coord == coord) {
             self.working = None;
@@ -544,6 +574,8 @@ impl ShadowScene {
             .collect();
         for coord in dropped {
             self.chunks.remove(&coord);
+            self.rebaked.remove(&coord);
+            self.uploading.retain(|item| item.coord != coord);
             self.atlas.release(coord);
         }
         let step = dt_seconds.max(0.0);
@@ -569,6 +601,7 @@ impl ShadowScene {
                 self.working = None;
             }
         }
+        self.upload_rebaked();
         let until = get_time() + BAKE_BUDGET_MS / 1000.0;
         while self.patching.is_some() || self.start_patch(manager) {
             self.advance_patch(manager);
@@ -579,6 +612,7 @@ impl ShadowScene {
         loop {
             if self.working.is_none() {
                 let Some(coord) = self.next_to_bake(manager, shown) else {
+                    self.commit_rebaked();
                     self.phase_fade.idle();
                     return;
                 };
@@ -597,24 +631,69 @@ impl ShadowScene {
                     shaded,
                     stairs,
                     faces,
+                    deferred,
+                    held,
                     ..
                 } = job;
-                self.chunks.insert(
-                    coord,
-                    Baked {
-                        ground: shade,
-                        shaded,
-                        stairs,
-                        casters: own,
-                        faces,
-                        baked_against: against,
-                        born: self.phase_fade.fresh_born(),
-                        stale: false,
+                let baked = Baked {
+                    ground: shade,
+                    shaded,
+                    stairs,
+                    casters: own,
+                    faces,
+                    baked_against: against,
+                    born: if deferred {
+                        0.0
+                    } else {
+                        self.phase_fade.fresh_born()
                     },
-                );
+                    stale: false,
+                };
+                if deferred {
+                    self.rebaked.insert(coord, Rebaked { baked, alpha: held });
+                } else {
+                    self.chunks.insert(coord, baked);
+                }
             }
             if get_time() >= until {
                 return;
+            }
+        }
+    }
+
+    /// The phase change is baked everywhere: the previous shadows go and the new ones start for
+    /// the atlas, together.
+    fn commit_rebaked(&mut self) {
+        self.chunks.retain(|_, baked| !baked.stale);
+        for (coord, rebaked) in std::mem::take(&mut self.rebaked) {
+            self.uploading.push_back(Uploading {
+                coord,
+                rebaked,
+                from: 0,
+            });
+        }
+    }
+
+    /// Sends a few bands of the rebaked maps to the atlas; a chunk shows once all of its map is in.
+    fn upload_rebaked(&mut self) {
+        for _ in 0..UPLOAD_BANDS_PER_FRAME {
+            let Some(front) = self.uploading.front_mut() else {
+                return;
+            };
+            let turned_out = self.atlas.put_alpha_rows(
+                front.coord,
+                &front.rebaked.alpha,
+                front.from,
+                UPLOAD_ROWS,
+            );
+            if let Some(coord) = turned_out {
+                self.chunks.remove(&coord);
+            }
+            front.from += UPLOAD_ROWS;
+            if front.from >= shadow_view_atlas::SLOT_TEXELS
+                && let Some(done) = self.uploading.pop_front()
+            {
+                self.chunks.insert(done.coord, done.rebaked.baked);
             }
         }
     }
@@ -625,6 +704,11 @@ impl ShadowScene {
         let mut first_time = None;
         let mut again = None;
         for coord in shown.iter().filter(|coord| manager.is_visible(**coord)) {
+            if self.rebaked.contains_key(coord)
+                || self.uploading.iter().any(|up| up.coord == *coord)
+            {
+                continue;
+            }
             match self.chunks.get(coord) {
                 Some(baked)
                     if !baked.stale
@@ -647,6 +731,7 @@ impl ShadowScene {
             return true;
         }
         self.working.is_none()
+            && self.uploading.is_empty()
             && self.patching.is_none()
             && self.patches.is_empty()
             && self.next_to_bake(manager, shown).is_none()
@@ -679,10 +764,11 @@ impl ShadowScene {
                 );
                 if !more {
                     job.stage = Reading::Upload(0);
-                    if self.chunks.get(&job.coord).is_some_and(|baked| baked.stale) {
-                        self.chunks.remove(&job.coord);
-                    }
                 }
+            }
+            Reading::Upload(_) if job.deferred => {
+                job.held = self.scratch.alpha.clone();
+                job.stage = Reading::Ground(0);
             }
             Reading::Upload(from) => {
                 if let Some(turned_out) =
@@ -790,6 +876,8 @@ impl ShadowScene {
             walls: Vec::new(),
             faces: Vec::new(),
             stage: Reading::Map,
+            deferred: self.chunks.get(&coord).is_some_and(|baked| baked.stale),
+            held: Vec::new(),
         });
     }
 

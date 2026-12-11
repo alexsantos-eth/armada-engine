@@ -183,7 +183,21 @@ impl ShadowAtlas {
         from: u32,
         rows: u32,
     ) -> Option<ChunkCoord> {
-        if map.width != SLOT_TEXELS || map.height != SLOT_TEXELS || from >= SLOT_TEXELS {
+        if map.width != SLOT_TEXELS || map.height != SLOT_TEXELS {
+            return None;
+        }
+        self.put_alpha_rows(coord, &map.alpha, from, rows)
+    }
+
+    /// [`put_rows`](Self::put_rows) for a slot's worth of alpha held apart from a [`ShadowMap`].
+    pub fn put_alpha_rows(
+        &mut self,
+        coord: ChunkCoord,
+        alpha: &[u8],
+        from: u32,
+        rows: u32,
+    ) -> Option<ChunkCoord> {
+        if from >= SLOT_TEXELS {
             return None;
         }
         let (slot, turned_out) = self.slots.claim(coord);
@@ -191,7 +205,7 @@ impl ShadowAtlas {
         let rows = rows.min(SLOT_TEXELS - from);
         let start = (from * SLOT_TEXELS) as usize;
         let end = start + (rows * SLOT_TEXELS) as usize;
-        let Some(band) = map.alpha.get(start..end) else {
+        let Some(band) = alpha.get(start..end) else {
             return turned_out;
         };
         unsafe {
