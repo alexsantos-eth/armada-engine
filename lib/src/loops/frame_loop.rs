@@ -66,6 +66,7 @@ pub(crate) async fn run(mut game: Game, route: Route) {
     let mut grade_transition = crate::rendering::grade::GradeTransition::new(
         crate::rendering::grade::grade_for(initial_phase),
     );
+    let mut grade_phase = crate::rendering::grade::PhaseLag::new(initial_phase);
     let mut clock = FrameClock::new();
     loop {
         let frame_start = get_time();
@@ -87,7 +88,15 @@ pub(crate) async fn run(mut game: Game, route: Route) {
             .shadows
             .as_ref()
             .map(crate::lighting::shadow_view::ShadowScene::phase);
-        let effective_phase = phase.unwrap_or_else(|| iso::lighting::phase_at(game.clock.tick));
+        let world_phase = game
+            .phase_override
+            .unwrap_or_else(|| iso::lighting::phase_at(game.clock.tick));
+        let lag = if scripted {
+            0.0
+        } else {
+            crate::game::config::PHASE_GRADE_LAG_SECONDS
+        };
+        let effective_phase = grade_phase.follow(world_phase, lag, (frame_ms / 1000.0) as f32);
         grade_transition.set_target(crate::rendering::grade::grade_for(effective_phase));
         let grade = grade_transition.advance((frame_ms / 1000.0) as f32);
 

@@ -241,3 +241,28 @@ fn sun_toward(shadow: &iso::lighting::ShadowProjection) -> Vec3 {
         (1.0 / reach) as f32,
     )
 }
+
+#[test]
+fn a_phase_change_reaches_the_grade_after_the_lag() {
+    let mut lag = PhaseLag::new(BakePhase::Day);
+
+    assert_eq!(lag.follow(BakePhase::Sunset, 2.0, 1.0), BakePhase::Day);
+    assert_eq!(lag.follow(BakePhase::Sunset, 2.0, 1.0), BakePhase::Sunset);
+}
+
+#[test]
+fn a_world_that_returns_to_the_shown_phase_restarts_the_wait() {
+    let mut lag = PhaseLag::new(BakePhase::Day);
+    lag.follow(BakePhase::Sunset, 2.0, 1.5);
+
+    lag.follow(BakePhase::Day, 2.0, 0.1);
+
+    assert_eq!(lag.follow(BakePhase::Sunset, 2.0, 1.5), BakePhase::Day);
+}
+
+#[test]
+fn no_lag_shows_the_world_phase_at_once() {
+    let mut lag = PhaseLag::new(BakePhase::Day);
+
+    assert_eq!(lag.follow(BakePhase::Night, 0.0, 0.0), BakePhase::Night);
+}
