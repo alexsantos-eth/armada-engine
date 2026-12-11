@@ -330,6 +330,11 @@ impl ShadowScene {
         self.light.opacity() > 0.0
     }
 
+    /// Whether a phase change is still being baked: some chunk has yet to be laid for the new light.
+    pub fn rebaking(&self) -> bool {
+        self.phase_fade.active && self.casts()
+    }
+
     /// The phase used by the current bake.
     pub fn phase(&self) -> BakePhase {
         self.phase

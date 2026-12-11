@@ -161,8 +161,8 @@ pub fn lerp_grade(from: PhaseGrade, to: PhaseGrade, t: f32) -> PhaseGrade {
     }
 }
 
-/// The phase the grade shows: it follows the world's phase `lag` seconds late, so the baked
-/// shadows, which follow the world at once, are already in place as the light turns.
+/// The phase the grade shows: it follows the world's phase once the baked shadows for it are in
+/// (or after `max_wait` seconds), so the light turns as the new shadows finish easing in.
 pub struct PhaseLag {
     shown: BakePhase,
     waited: f32,
@@ -173,13 +173,14 @@ impl PhaseLag {
         Self { shown, waited: 0.0 }
     }
 
-    /// The phase to show after `dt` seconds with the world in `target`.
-    pub fn follow(&mut self, target: BakePhase, lag: f32, dt: f32) -> BakePhase {
+    /// The phase to show after `dt` seconds with the world in `target`; `ready` says the shadows
+    /// for `target` are baked.
+    pub fn follow(&mut self, target: BakePhase, ready: bool, max_wait: f32, dt: f32) -> BakePhase {
         if target == self.shown {
             self.waited = 0.0;
         } else {
             self.waited += dt;
-            if self.waited >= lag {
+            if ready || self.waited >= max_wait {
                 self.shown = target;
                 self.waited = 0.0;
             }

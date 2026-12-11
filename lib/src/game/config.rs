@@ -199,10 +199,9 @@ pub const WORLD_SEED: u64 = iso::terrain::WORLD_SEED;
 /// baked for the new phase eases its shadows in, both over this one value.
 pub const PHASE_TRANSITION_SECONDS: f32 = 0.6;
 
-/// Seconds the grade (sky, light and tint) trails a phase change: the baked shadows are baked anew
-/// and ease in the moment the phase changes, so this gives them time to be in place as the light
-/// turns.
-pub const PHASE_GRADE_LAG_SECONDS: f32 = 2.0;
+/// Longest the grade (sky, light and tint) waits for the baked shadows of a new phase before it
+/// turns anyway.
+pub const PHASE_GRADE_MAX_WAIT_SECONDS: f32 = 5.0;
 
 #[cfg(test)]
 #[path = "config.test.rs"]

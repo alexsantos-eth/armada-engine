@@ -91,12 +91,17 @@ pub(crate) async fn run(mut game: Game, route: Route) {
         let world_phase = game
             .phase_override
             .unwrap_or_else(|| iso::lighting::phase_at(game.clock.tick));
-        let lag = if scripted {
+        let max_wait = if scripted {
             0.0
         } else {
-            crate::game::config::PHASE_GRADE_LAG_SECONDS
+            crate::game::config::PHASE_GRADE_MAX_WAIT_SECONDS
         };
-        let effective_phase = grade_phase.follow(world_phase, lag, (frame_ms / 1000.0) as f32);
+        let ready = !game
+            .shadows
+            .as_ref()
+            .is_some_and(crate::lighting::shadow_view::ShadowScene::rebaking);
+        let effective_phase =
+            grade_phase.follow(world_phase, ready, max_wait, (frame_ms / 1000.0) as f32);
         grade_transition.set_target(crate::rendering::grade::grade_for(effective_phase));
         let grade = grade_transition.advance((frame_ms / 1000.0) as f32);
 
