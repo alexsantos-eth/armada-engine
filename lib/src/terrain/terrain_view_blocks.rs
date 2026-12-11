@@ -2,7 +2,8 @@
 
 use iso::assets::{
     InkBox, SNOW_PATH_BLOCK_SOURCES, SNOW_WIDE_PATH_BLOCK_SOURCES, STAIRS_BLOCK_SOURCES,
-    SpriteFrame, WIDE_PATH_BLOCK_SOURCES, ink_layout, path_sprite_source, terrain_sprite_source,
+    SpriteFrame, SpriteLayout, WIDE_PATH_BLOCK_SOURCES, ink_layout, path_sprite_source,
+    terrain_sprite_source,
 };
 use iso::grid::WorldCoord;
 use iso::projection::{GridPoint, ProjectionConfig, ScreenPoint, project_block};
@@ -277,7 +278,7 @@ pub fn collect_terrain_sprites<H, W, S, T>(
                 x: top.screen_x,
                 y: top.screen_y + f64::from(column.elevation - block.elevation + 1) * step,
             };
-            let layout = ink_layout(anchor, ink, projection.tile_width);
+            let layout = seam_bleed(ink_layout(anchor, ink, projection.tile_width));
             if !SpriteAtlas::on_screen_in(layout, (screen_w as f32, screen_h as f32)) {
                 continue;
             }
@@ -406,6 +407,20 @@ fn exposed_floor(elevation: i32, in_front: impl IntoIterator<Item = Option<i32>>
         .min()
         .unwrap_or(elevation)
         .clamp(elevation - MAX_EXPOSED_BLOCKS, elevation)
+}
+
+/// Pixels each block's sprite is drawn larger on every side: neighbours overlap, so the half-covered
+/// texels at their edges add up to full coverage and no dark line shows along the joins.
+const SEAM_BLEED: f64 = 0.5;
+
+/// `layout` grown by [`SEAM_BLEED`] on every side.
+fn seam_bleed(layout: SpriteLayout) -> SpriteLayout {
+    SpriteLayout {
+        x: layout.x - SEAM_BLEED,
+        y: layout.y - SEAM_BLEED,
+        width: layout.width + 2.0 * SEAM_BLEED,
+        height: layout.height + 2.0 * SEAM_BLEED,
+    }
 }
 
 #[cfg(test)]
