@@ -333,6 +333,12 @@ def fence_row(x0, y0, x1, y1, gap=34):
     return out
 
 
+def garden_fence(axis):
+    """garden_fence: one column of rail fence, posts and two rails, along `axis` ("x" or "y"), to
+    close the plot of a house; it stands on the foot of the column, so a row of them reads as one."""
+    return fence_row(-56, 0, 56, 0, 37.4) if axis == "x" else fence_row(0, -56, 0, 56, 37.4)
+
+
 def house_garden():
     """house_garden: a plaster cottage under a thatch gable on the back tile of a 2 x 2 plot, its
     door on the lit gable, a path of flat stones through the garden to a gap in the berry hedge
@@ -946,6 +952,8 @@ CANDLES = [("candle_tall", "wax"), ("candle", "red"), ("candle_short", "wax"), (
 
 # name → (builder, tiles, the asset its render replaces, under lib/assets)
 MODELS = {
+    "garden_fence_x": (lambda: garden_fence("x"), (1, 1, 1), "house/block_garden_fence_x.png"),
+    "garden_fence_y": (lambda: garden_fence("y"), (1, 1, 1), "house/block_garden_fence_y.png"),
     "runestone": (runestone, (1, 1, 1), "building/block_runestone.png"),
     "runestone_tall": (runestone_tall, (1, 1, 1), "building/block_runestone_tall.png"),
     "runestone_pair": (runestone_pair, (1, 1, 1), "building/block_runestone_pair.png"),

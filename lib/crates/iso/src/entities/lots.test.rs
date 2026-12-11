@@ -57,10 +57,27 @@ fn settlements_with(catalog: &EntityCatalog, uniform: bool) -> WorldSettlements 
 }
 
 fn settlements_weighing(catalog: &EntityCatalog, uniform: bool, homes: &str) -> WorldSettlements {
+    settlements_dressed(catalog, uniform, homes, "")
+}
+
+fn settlements_dressed(
+    catalog: &EntityCatalog,
+    uniform: bool,
+    homes: &str,
+    plot: &str,
+) -> WorldSettlements {
+    let weights: String = catalog
+        .entities
+        .iter()
+        .map(|blueprint| format!(r#""{}": 1.0"#, blueprint.id))
+        .collect::<Vec<_>>()
+        .join(", ");
     let wfc = crate::entities::wfc::parse_wfc(
-        r#"{ "schemaVersion": 2, "emptyWeight": 10.0,
-             "weights": { "hut": 1.0, "cottage": 1.0, "mead_hall_x": 1.0, "mead_hall_y": 1.0 },
-             "families": { "mead_hall": ["mead_hall_x", "mead_hall_y"] } }"#,
+        &format!(
+            r#"{{ "schemaVersion": 2, "emptyWeight": 10.0,
+             "weights": {{ {weights} }},
+             "families": {{ "mead_hall": ["mead_hall_x", "mead_hall_y"] }} }}"#
+        ),
         catalog,
         None,
     )
@@ -70,6 +87,7 @@ fn settlements_weighing(catalog: &EntityCatalog, uniform: bool, homes: &str) -> 
       "schemaVersion": 2, "spacing": 60, "chance": 1.0,
       "layout": {{ "blocks": {{ "min": 3, "max": 3 }}, "block": 5, "street": 1, "edge": 2,
                   "exit": 4, "trim": 0.0, "frontPark": 0.0, "lots": {{ "min": 3, "max": 3 }} }},
+      "plot": {{ {plot} }},
       "wilderness": {{ "default": 1.0 }},
       "greens": {{ "spacing": 6.0, "tight": 2.0, "near": 3.0, "far": 9.0, "front": 2,
                   "patio": {{ "chance": 0.0, "min": 0, "max": 0, "reach": 1, "groveChance": 0.0 }} }},
@@ -125,8 +143,16 @@ fn raise(columns: &[TerrainColumn], field: &WorldSettlements) -> Vec<Entity> {
     )
 }
 
+/// The building a lot raised: the entity whose anchor column lies in the lot's plot.
+fn building_of<'a>(lot: &Lot, built: &'a [Entity]) -> Option<&'a Entity> {
+    built.iter().find(|entity| {
+        (lot.anchor.x..lot.anchor.x + lot.span).contains(&entity.x())
+            && (lot.anchor.y..lot.anchor.y + lot.span).contains(&entity.y())
+    })
+}
+
 #[test]
-fn every_lot_raises_one_building_on_its_anchor() {
+fn every_lot_raises_one_building_in_its_plot() {
     let catalog = catalog();
     let field = settlements(&catalog);
     let area = site_area(&field);
@@ -134,11 +160,25 @@ fn every_lot_raises_one_building_on_its_anchor() {
     let built = raise(&grass(area), &field);
     assert_eq!(built.len(), lots.len());
     for lot in &lots {
-        assert!(
-            built
-                .iter()
-                .any(|entity| entity.x() == lot.anchor.x && entity.y() == lot.anchor.y),
-            "{lot:?}"
+        assert!(building_of(lot, &built).is_some(), "{lot:?}");
+    }
+}
+
+#[test]
+fn a_building_stands_at_the_back_of_its_plot() {
+    let catalog = catalog();
+    let field = settlements(&catalog);
+    let area = site_area(&field);
+    let built = raise(&grass(area), &field);
+    for lot in field.lots_in(area) {
+        assert_eq!(lot.span, 2, "{lot:?}");
+        let entity = building_of(&lot, &built).expect("every lot is raised");
+        let (nx, ny) = (entity.size().0, entity.size().1);
+        assert_eq!(
+            (entity.x() + nx, entity.y() + ny),
+            (lot.anchor.x + 2, lot.anchor.y + 2),
+            "{} in {lot:?}",
+            entity.type_()
         );
     }
 }
@@ -151,10 +191,7 @@ fn a_lot_raises_only_what_its_zone_weighs() {
     let centre = field.catalog().zone_of(ZoneRole::Center);
     let built = raise(&grass(area), &field);
     for lot in field.lots_in(area) {
-        let entity = built
-            .iter()
-            .find(|entity| entity.x() == lot.anchor.x && entity.y() == lot.anchor.y)
-            .expect("every lot is raised");
+        let entity = building_of(&lot, &built).expect("every lot is raised");
         if lot.zone == centre {
             assert!(
                 entity.type_().starts_with("mead_hall") || entity.type_() == "cottage",
@@ -181,17 +218,25 @@ fn a_building_that_does_not_fit_gives_way_to_the_next_one_its_zone_weighs() {
         .into_iter()
         .find(|lot| lot.zone == centre)
         .expect("the centre raises a lot");
-    let clipped = WorldRect {
-        min_x: lot.anchor.x - 6,
-        min_y: lot.anchor.y - 6,
-        max_x: lot.anchor.x,
-        max_y: lot.anchor.y,
-    };
-    let built = raise(&grass(clipped), &field);
-    let hall = built
-        .iter()
-        .find(|entity| entity.x() == lot.anchor.x && entity.y() == lot.anchor.y)
-        .expect("the lot still raises a building");
+    let mut columns = grass(site_area(&field));
+    for column in columns.iter_mut().filter(|column| {
+        column.coord
+            == WorldCoord {
+                x: lot.anchor.x,
+                y: lot.anchor.y + 1,
+            }
+            || column.coord
+                == WorldCoord {
+                    x: lot.anchor.x + 1,
+                    y: lot.anchor.y,
+                }
+    }) {
+        column.surface = TerrainMaterial::Water;
+        column.elevation = -1;
+        column.walkable = false;
+    }
+    let built = raise(&columns, &field);
+    let hall = building_of(&lot, &built).expect("the lot still raises a building");
     assert_eq!(hall.type_(), "cottage");
 }
 
@@ -201,7 +246,10 @@ fn a_lot_on_water_raises_nothing() {
     let field = settlements(&catalog);
     let area = site_area(&field);
     let lots = field.lots_in(area);
-    let flooded = lots[0].anchor;
+    let flooded = WorldCoord {
+        x: lots[0].anchor.x + 1,
+        y: lots[0].anchor.y + 1,
+    };
     let mut columns = grass(area);
     for column in columns.iter_mut().filter(|column| column.coord == flooded) {
         column.surface = TerrainMaterial::Water;
@@ -210,11 +258,7 @@ fn a_lot_on_water_raises_nothing() {
     }
     let built = raise(&columns, &field);
     assert_eq!(built.len(), lots.len() - 1);
-    assert!(
-        built
-            .iter()
-            .all(|entity| (entity.x(), entity.y()) != (flooded.x, flooded.y))
-    );
+    assert!(building_of(&lots[0], &built).is_none());
 }
 
 #[test]
@@ -256,10 +300,7 @@ fn types_by_block(
         if lot.zone != homes {
             continue;
         }
-        let entity = built
-            .iter()
-            .find(|entity| (entity.x(), entity.y()) == (lot.anchor.x, lot.anchor.y))
-            .expect("every lot is raised");
+        let entity = building_of(&lot, built).expect("every lot is raised");
         blocks
             .entry((lot.block.x, lot.block.y))
             .or_insert_with(Vec::new)
@@ -298,7 +339,7 @@ fn a_mixed_zone_varies_its_buildings_within_a_block() {
 }
 
 #[test]
-fn a_building_with_a_garden_takes_only_the_lot_nearest_the_camera_of_its_block() {
+fn a_two_by_two_building_fills_its_plot() {
     let mut catalog = catalog();
     let mut manor = blueprint("manor", 2, EntityLengthAxis::X);
     manor.shape.width = 2;
@@ -321,15 +362,129 @@ fn a_building_with_a_garden_takes_only_the_lot_nearest_the_camera_of_its_block()
     let manors: Vec<&Entity> = built.iter().filter(|e| e.type_() == "manor").collect();
     assert!(!manors.is_empty());
     for entity in manors {
-        let lot = lots
-            .iter()
-            .find(|lot| lot.anchor.x == entity.x() && lot.anchor.y == entity.y())
-            .expect("a manor stands on a lot");
         assert!(
             lots.iter()
-                .filter(|other| other.block == lot.block && other.zone == lot.zone)
-                .all(|other| other.anchor.x + other.anchor.y >= entity.x() + entity.y()),
+                .any(|lot| lot.anchor.x == entity.x() && lot.anchor.y == entity.y()),
+            "a manor stands on the corner of its plot"
+        );
+    }
+}
+
+/// The catalogue with a fence, a tree and a market stall to dress and fill plots with.
+fn dressing_catalog() -> EntityCatalog {
+    let mut catalog = catalog();
+    for (id, height) in [("fence", 1), ("tall_tree", 2), ("market_stall", 1)] {
+        let mut extra = blueprint(id, 1, EntityLengthAxis::X);
+        extra.shape.height = height;
+        catalog.entities.push(extra);
+    }
+    catalog
+}
+
+fn raise_in(catalog: &EntityCatalog, field: &WorldSettlements) -> Vec<Entity> {
+    let mut placed = SpatialIndex::new();
+    raise_lots(
+        &grass(site_area(field)),
+        catalog,
+        &mut placed,
+        LotsContent {
+            settlements: field,
+            seed: 3,
+        },
+    )
+}
+
+#[test]
+fn the_columns_a_building_leaves_free_are_dressed_inside_its_plot() {
+    let catalog = dressing_catalog();
+    let field = settlements_dressed(&catalog, false, r#""hut": 1.0"#, r#""fence": 1.0"#);
+    let built = raise_in(&catalog, &field);
+    let fences: Vec<&Entity> = built.iter().filter(|e| e.type_() == "fence").collect();
+    assert!(!fences.is_empty());
+    let lots = field.lots_in(site_area(&field));
+    for fence in fences {
+        assert!(
+            lots.iter().any(|lot| {
+                (lot.anchor.x..lot.anchor.x + lot.span).contains(&fence.x())
+                    && (lot.anchor.y..lot.anchor.y + lot.span).contains(&fence.y())
+            }),
+            "({}, {})",
+            fence.x(),
+            fence.y()
+        );
+    }
+}
+
+#[test]
+fn nothing_taller_than_a_block_stands_on_the_front_column_of_a_plot() {
+    let catalog = dressing_catalog();
+    let field = settlements_dressed(
+        &catalog,
+        false,
+        r#""hut": 1.0"#,
+        r#""tall_tree": 1000.0, "fence": 0.001"#,
+    );
+    let built = raise_in(&catalog, &field);
+    let lots = field.lots_in(site_area(&field));
+    assert!(built.iter().any(|e| e.type_() == "tall_tree"));
+    for lot in &lots {
+        assert!(
+            built
+                .iter()
+                .filter(|e| (e.x(), e.y()) == (lot.anchor.x, lot.anchor.y))
+                .all(|e| e.height() <= 1),
             "{lot:?}"
         );
+    }
+}
+
+#[test]
+fn a_block_raises_at_most_two_shops_however_many_its_zone_offers() {
+    let catalog = dressing_catalog();
+    let field = settlements_dressed(&catalog, true, r#""market_stall": 1000.0, "hut": 1.0"#, "");
+    let built = raise_in(&catalog, &field);
+    let homes = field.catalog().zone_of(ZoneRole::Residential);
+    let mut shops = std::collections::BTreeMap::new();
+    for lot in field.lots_in(site_area(&field)) {
+        if lot.zone != homes {
+            continue;
+        }
+        let entity = building_of(&lot, &built).expect("every lot is raised");
+        *shops.entry((lot.block.x, lot.block.y)).or_insert(0) +=
+            usize::from(entity.type_() == "market_stall");
+    }
+    assert!(!shops.is_empty());
+    assert!(
+        shops.values().all(|&count| count <= MAX_SHOPS_PER_BLOCK),
+        "{shops:?}"
+    );
+    assert!(
+        shops.values().any(|&count| count == MAX_SHOPS_PER_BLOCK),
+        "{shops:?}"
+    );
+}
+
+#[test]
+fn the_shop_cap_holds_whichever_chunk_asks() {
+    let catalog = dressing_catalog();
+    let field = settlements_dressed(&catalog, true, r#""market_stall": 1000.0, "hut": 1.0"#, "");
+    let whole = raise_in(&catalog, &field);
+    let area = site_area(&field);
+    let half = WorldRect {
+        max_x: (area.min_x + area.max_x) / 2,
+        ..area
+    };
+    let mut placed = SpatialIndex::new();
+    let part = raise_lots(
+        &grass(half),
+        &catalog,
+        &mut placed,
+        LotsContent {
+            settlements: &field,
+            seed: 3,
+        },
+    );
+    for entity in &part {
+        assert!(whole.contains(entity), "{}", entity.type_());
     }
 }

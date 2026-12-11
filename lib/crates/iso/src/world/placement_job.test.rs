@@ -258,7 +258,11 @@ fn a_settlement_chunk_paves_its_streets_and_raises_a_house_on_every_lot() {
         max_x: 31,
         max_y: 31,
     };
-    let lots = settlements.lots_in(area);
+    let lots: Vec<_> = settlements
+        .lots_in(area)
+        .into_iter()
+        .filter(|lot| lot.anchor.x < 31 && lot.anchor.y < 31)
+        .collect();
     assert!(!lots.is_empty());
     for lot in lots {
         assert!(
@@ -266,7 +270,7 @@ fn a_settlement_chunk_paves_its_streets_and_raises_a_house_on_every_lot() {
                 .entities
                 .iter()
                 .any(|entity| entity.type_() == "house"
-                    && (entity.x(), entity.y()) == (lot.anchor.x, lot.anchor.y)),
+                    && (entity.x(), entity.y()) == (lot.anchor.x + 1, lot.anchor.y + 1)),
             "{lot:?}"
         );
     }
@@ -319,14 +323,18 @@ fn a_settlement_chunk_on_bare_ground_still_raises_a_house_on_every_lot() {
         max_x: 31,
         max_y: 31,
     };
-    let lots = settlements.lots_in(area);
+    let lots: Vec<_> = settlements
+        .lots_in(area)
+        .into_iter()
+        .filter(|lot| lot.anchor.x < 31 && lot.anchor.y < 31)
+        .collect();
     assert!(!lots.is_empty());
     for lot in lots {
         assert!(
             outcome
                 .entities
                 .iter()
-                .any(|entity| (entity.x(), entity.y()) == (lot.anchor.x, lot.anchor.y)),
+                .any(|entity| (entity.x(), entity.y()) == (lot.anchor.x + 1, lot.anchor.y + 1)),
             "{lot:?}"
         );
     }

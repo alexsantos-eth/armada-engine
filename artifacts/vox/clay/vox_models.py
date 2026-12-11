@@ -597,6 +597,23 @@ def mushrooms():
     return out + put("fallen_leaf", 34, 34, 0, "ochre") + put("fallen_leaf", -38, 24, 0, "rust")
 
 
+def flower_bed(colors, tall):
+    """flower_bed: two strips of turned earth, three mounds each, with a garden flower on every mound,
+    low enough to walk over; `colors` are the petals of the big flowers and `tall` swaps one flower
+    of each strip for a sunflower."""
+    out = []
+    for row, y in enumerate((-30, 30)):
+        for k, x in enumerate((-36, 0, 36)):
+            out += put("earth_mound", x, y, 0, "dark")
+            if tall and k == 1:
+                out += put("sunflower", x, y, 20)
+            elif (row + k) % 2 == 0:
+                out += put("flower_big", x, y, 20, colors[(row * 3 + k) % len(colors)])
+            else:
+                out += put("wildflower", x, y, 20, "red" if (row + k) % 4 == 1 else "white")
+    return out
+
+
 def tall_grass():
     """tall_grass: three tufts of tall grass, green and fresh, with one red wildflower."""
     spots = [(-22, -18, "green"), (24, -6, "light"), (-4, 26, "green")]
@@ -1080,6 +1097,8 @@ MODELS = {
     "palm_grove_2_2x1": (lambda: palm_grove_2("x"), (2, 1, 3), "beach/block_palm_grove_2_2x1.png"),
     "palm_grove_2_1x2": (lambda: palm_grove_2("y"), (1, 2, 3), "beach/block_palm_grove_2_1x2.png"),
     "mushrooms": (mushrooms, (1, 1, 1), "field/block_mushrooms.png"),
+    "flower_bed": (lambda: flower_bed(("red", "yellow", "white"), False), (1, 1, 1), "field/block_flower_bed.png"),
+    "flower_bed_2": (lambda: flower_bed(("pink", "white", "yellow"), True), (1, 1, 1), "field/block_flower_bed_2.png"),
     "tall_grass": (tall_grass, (1, 1, 1), "field/block_tall_grass.png"),
     "tall_grass_2": (tall_grass_2, (1, 1, 1), "field/block_tall_grass_2.png"),
     "tall_grass_3": (tall_grass_3, (1, 1, 1), "field/block_tall_grass_3.png"),

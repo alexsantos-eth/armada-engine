@@ -2079,8 +2079,7 @@
         ],
         "additionalSurfaces": [
           "ground",
-          "sand",
-          "path"
+          "sand"
         ]
       }
     },
@@ -2103,8 +2102,7 @@
         ],
         "additionalSurfaces": [
           "ground",
-          "sand",
-          "path"
+          "sand"
         ]
       }
     },
@@ -2127,8 +2125,7 @@
         ],
         "additionalSurfaces": [
           "ground",
-          "sand",
-          "path"
+          "sand"
         ]
       }
     },
@@ -2151,8 +2148,7 @@
         ],
         "additionalSurfaces": [
           "ground",
-          "sand",
-          "path"
+          "sand"
         ]
       }
     },
@@ -2175,8 +2171,7 @@
         ],
         "additionalSurfaces": [
           "ground",
-          "sand",
-          "path"
+          "sand"
         ]
       }
     },
@@ -2199,8 +2194,7 @@
         ],
         "additionalSurfaces": [
           "ground",
-          "sand",
-          "path"
+          "sand"
         ]
       }
     },
@@ -2220,9 +2214,6 @@
       "placement": {
         "surfaces": [
           "sand"
-        ],
-        "additionalSurfaces": [
-          "path"
         ]
       }
     },
@@ -2242,9 +2233,6 @@
       "placement": {
         "surfaces": [
           "sand"
-        ],
-        "additionalSurfaces": [
-          "path"
         ]
       }
     },
@@ -2264,9 +2252,6 @@
       "placement": {
         "surfaces": [
           "sand"
-        ],
-        "additionalSurfaces": [
-          "path"
         ]
       }
     },
@@ -2386,6 +2371,82 @@
         "axis": "x",
         "collision": [
           0
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ]
+      }
+    },
+    {
+      "id": "flower_bed",
+      "asset": {
+        "sprite": "/assets/field/block_flower_bed.png"
+      },
+      "shape": {
+        "height": 1,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0.0
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ]
+      }
+    },
+    {
+      "id": "flower_bed_2",
+      "asset": {
+        "sprite": "/assets/field/block_flower_bed_2.png"
+      },
+      "shape": {
+        "height": 1,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0.0
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ]
+      }
+    },
+    {
+      "id": "garden_fence_x",
+      "asset": {
+        "sprite": "/assets/house/block_garden_fence_x.png"
+      },
+      "shape": {
+        "height": 1,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0.2
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ]
+      }
+    },
+    {
+      "id": "garden_fence_y",
+      "asset": {
+        "sprite": "/assets/house/block_garden_fence_y.png"
+      },
+      "shape": {
+        "height": 1,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0.2
         ]
       },
       "placement": {

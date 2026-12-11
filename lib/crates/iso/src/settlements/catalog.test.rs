@@ -462,27 +462,26 @@ fn rejects_a_patio_that_could_never_be_planted() {
 }
 
 #[test]
-fn a_block_lays_its_lots_on_every_other_cell_of_its_rim() {
+fn a_block_lays_two_by_two_plots_on_a_lattice_of_two() {
     let catalog = parse(&every_role()).expect("the fixture validates");
     let mut rules = catalog.layout;
-    rules.block = 4;
-    assert_eq!(
-        rules.slots(),
-        vec![(0, 0), (0, 2), (2, 0), (1, 3), (3, 1), (3, 3)]
-    );
-    rules.block = 3;
+    rules.inner_lots = false;
+    rules.block = 5;
+    assert_eq!(rules.slots(), vec![(0, 0), (0, 2), (2, 0)]);
+    rules.inner_lots = true;
     assert_eq!(rules.slots(), vec![(0, 0), (0, 2), (2, 0), (2, 2)]);
-    assert_eq!(catalog.layout.slots().len(), 8);
+    rules.block = 3;
+    assert_eq!(rules.slots(), vec![(0, 0)]);
 }
 
 #[test]
-fn a_small_block_may_hold_as_many_lots_as_its_rim_has_slots() {
-    let json = every_role()
-        .replace("\"block\": 5", "\"block\": 4")
-        .replace("\"min\": 1, \"max\": 2", "\"min\": 3, \"max\": 6");
-    let catalog = parse(&json).expect("six lots fit a block of four");
-    assert_eq!((catalog.layout.block, catalog.layout.lots_max), (4, 6));
-    let json = json.replace("\"min\": 3, \"max\": 6", "\"min\": 3, \"max\": 7");
+fn a_block_may_hold_no_more_lots_than_it_has_plots() {
+    let json = every_role().replace(
+        "\"lots\": { \"min\": 1, \"max\": 2 }",
+        "\"innerLots\": true, \"lots\": { \"min\": 1, \"max\": 4 }",
+    );
+    assert!(parse(&json).is_ok());
+    let json = json.replace("\"max\": 4 }", "\"max\": 5 }");
     assert_eq!(parse(&json), Err(SettlementError::InvalidLayout));
 }
 

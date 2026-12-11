@@ -79,7 +79,7 @@ fn entity_catalog_blueprint_count_matches_the_catalog() {
         .get("entities")
         .and_then(|v| v.as_array())
         .expect("entities array");
-    assert_eq!(entities.len(), 182, "the catalog carries 182 blueprints");
+    assert_eq!(entities.len(), 186, "the catalog carries 186 blueprints");
 }
 
 #[test]
@@ -116,5 +116,41 @@ fn no_rock_is_placed_on_stairs() {
             "{} may be placed on stairs",
             blueprint.id
         );
+    }
+}
+
+fn shipped_catalog() -> iso::entities::EntityCatalog {
+    serde_json::from_value(fixture()).expect("the fixture deserializes to the catalog")
+}
+
+#[test]
+fn only_the_rocks_without_collision_may_stand_on_a_road() {
+    use iso::terrain::TerrainMaterial;
+    for blueprint in shipped_catalog().entities {
+        if !blueprint.id.starts_with("rock_") {
+            continue;
+        }
+        let solid = blueprint.shape.collision.iter().any(|&size| size > 0.0);
+        let on_road = blueprint
+            .placement
+            .additional_surfaces
+            .contains(&TerrainMaterial::Path);
+        assert!(!(solid && on_road), "{} blocks the road", blueprint.id);
+    }
+}
+
+#[test]
+fn the_pale_sand_rocks_stand_on_sand_and_nowhere_else() {
+    use iso::terrain::TerrainMaterial;
+    let catalog = shipped_catalog();
+    let sand: Vec<_> = catalog
+        .entities
+        .iter()
+        .filter(|blueprint| blueprint.id.starts_with("rock_sand"))
+        .collect();
+    assert_eq!(sand.len(), 3);
+    for blueprint in sand {
+        assert_eq!(blueprint.placement.surfaces, [TerrainMaterial::Sand]);
+        assert!(blueprint.placement.additional_surfaces.is_empty());
     }
 }

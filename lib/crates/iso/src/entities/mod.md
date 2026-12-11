@@ -13,7 +13,7 @@ No contiene sprites, nodos de escena ni efectos visuales. La apariencia y el ren
 
 Este catálogo documenta las funciones, métodos y constantes exportados por este dominio. Incluye la firma y un enlace a la implementación; los helpers privados se mantienen junto a su código porque no forman parte del contrato estable.
 
-`EntityPlacement` incluye `road_access` (serializado como `roadAccess`): cuando es `true`, la instancia solicita una entrada a la red de caminos materializada por `world` tras el pase de colocación. Si falta, vale `false` y mantiene la compatibilidad del catálogo. También incluye `additional_surfaces` (serializado como `additionalSurfaces`): las superficies sobre las que la casilla ancla puede estar, además de `surfaces[0]`; el resto de la huella conserva sus superficies exigidas. Es cómo un blueprint alcanza los bloques que el pase de colocación nunca ve (los caminos se materializan después; el pase `decor`, tras las carreteras, esquila los `additionalSurfaces` de los blueprints sin colisión —las piedras— sobre el chunk recién tallado). Si falta, vale lista vacía y mantiene la compatibilidad del catálogo.
+`EntityPlacement` incluye `road_access` (serializado como `roadAccess`): cuando es `true`, la instancia solicita una entrada a la red de caminos materializada por `world` tras el pase de colocación. Si falta, vale `false` y mantiene la compatibilidad del catálogo. También incluye `additional_surfaces` (serializado como `additionalSurfaces`): las superficies sobre las que la casilla ancla puede estar, además de `surfaces[0]`; el resto de la huella conserva sus superficies exigidas. Es cómo un blueprint alcanza los bloques que el pase de colocación nunca ve (los caminos se materializan después; el pase `decor`, tras las carreteras, esquila los `additionalSurfaces` de los blueprints sin colisión —las piedras— sobre el chunk recién tallado). Si falta, vale lista vacía y mantiene la compatibilidad del catálogo. Solo las rocas sin colisión (`rock_small*`) incluyen `path`: las demás se quedan a un costado del camino, y las rocas de arena (`rock_sand*`) solo salen sobre arena.
 
 ### `entity.rs`
 
@@ -138,7 +138,7 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 
 #### Funciones y métodos
 
-- [`raise_lots`](lots.rs) — Levanta un edificio (o un bosquete o decoración en un parque) en cada lote de poblado cuyo ancla cae en `columns`, elegido por los pesos `lots` de su zona, con una sola elección por manzana si la zona es `uniform`; si el elegido no cabe (superficie, desnivel, ocupación o el borde del chunk) cede al siguiente hasta agotarlos. Corre tras el pase de biomas y antes del WFC, y devuelve los edificios en orden de lote.
+- [`raise_lots`](lots.rs) — Levanta un edificio (o un bosquete o decoración en un parque) en cada lote de poblado cuya casilla de fondo cae en `columns`, y viste con el `plot` del contenido las casillas libres de los lotes de 2×2; una manzana no levanta más de `MAX_SHOPS_PER_BLOCK` (2) tiendas, elegido por los pesos `lots` de su zona, con una sola elección por manzana si la zona es `uniform`; si el elegido no cabe (superficie, desnivel, ocupación o el borde del chunk) cede al siguiente hasta agotarlos. Corre tras el pase de biomas y antes del WFC, y devuelve los edificios en orden de lote.
   - Firma: `pub fn raise_lots( columns: &[TerrainColumn], catalog: &EntityCatalog, placed: &mut SpatialIndex<Entity>, content: LotsContent<'_>, ) -> Vec<Entity> {`
 
 #### Tipos

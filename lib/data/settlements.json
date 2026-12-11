@@ -14,8 +14,8 @@
     "trim": 0.35,
     "frontPark": 0.5,
     "lots": {
-      "min": 5,
-      "max": 8
+      "min": 2,
+      "max": 4
     },
     "innerLots": true,
     "shapes": {
@@ -88,6 +88,24 @@
       "groveChance": 0.18
     }
   },
+  "plot": {
+    "garden_fence_x": 3.0,
+    "garden_fence_y": 3.0,
+    "flower_bed": 3.0,
+    "flower_bed_2": 2.0,
+    "mushrooms": 1.5,
+    "fallen_log_x": 1.0,
+    "fallen_log_y": 1.0,
+    "rock_small": 1.0,
+    "rock_small_2": 1.0,
+    "rock_small_4": 1.0,
+    "bush": 1.0,
+    "bush_2": 1.5,
+    "bush_3": 1.0,
+    "tree": 1.0,
+    "tree_2": 0.8,
+    "tree_3": 0.8
+  },
   "zones": [
     {
       "id": "center",
@@ -115,7 +133,7 @@
         "mead_hall": 12.0,
         "stave_temple": 8.0,
         "stone_shrine": 8.0,
-        "market_stall": 20.0,
+        "market_stall": 6.0,
         "runestone_circle": 6.0,
         "old_well": 4.0,
         "totem_stub": 3.0
@@ -223,7 +241,13 @@
         "bush_7": 3.0
       },
       "lots": {
-        "market_stall": 1.0
+        "market_stall": 1.0,
+        "house_thatch": 0.3,
+        "house_stone": 0.3,
+        "house_annex": 0.3,
+        "house_twowood": 0.3,
+        "hut_thatch": 0.3,
+        "cottage_tile": 0.3
       },
       "greens": 1.0
     },
