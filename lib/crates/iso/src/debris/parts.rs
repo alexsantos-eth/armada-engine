@@ -145,6 +145,16 @@ impl PartsCatalog {
     }
 }
 
+/// How far the entity's volume sits from its anchor tile's centre, in columns: a footprint runs
+/// towards +x and +y from its anchor, so a model of `tiles` is drawn from its far corner and every
+/// point of it lies `tiles - 1` columns further along than `model_to_grid` says.
+pub fn footprint_offset(tiles: [u32; 3]) -> GridPoint {
+    GridPoint {
+        x: f64::from(tiles[1].saturating_sub(1)),
+        y: f64::from(tiles[0].saturating_sub(1)),
+    }
+}
+
 /// Where a point of the model, `(x, y)` voxels from the anchor tile's foot, lies on the ground, in
 /// columns from the anchor's centre.
 pub fn model_to_grid(x: f64, y: f64) -> GridPoint {

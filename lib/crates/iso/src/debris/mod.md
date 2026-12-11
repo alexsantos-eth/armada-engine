@@ -77,3 +77,5 @@ La vista (`src/harvest/debris_view.rs`) pone el sprite de cada pieza en pantalla
   - Declaración: `pub struct Fragment { pub part: usize, pub start: [f64; 3], pub velocity: [f64; 3] }`
 - [`Pose`](blast.rs) — Dónde está un fragmento y cómo se ve.
   - Declaración: `pub struct Pose { pub at: [f64; 3], pub scale: f64, pub alpha: f64 }`
+
+**Entidades largas.** Una huella de varias casillas corre hacia +x y +y desde su ancla, así que el modelo se dibuja desde la esquina lejana: `footprint_offset(tiles)` suma `tiles - 1` columnas al punto de partida de cada pieza (`blast`), y una entidad de 1×1 queda igual.

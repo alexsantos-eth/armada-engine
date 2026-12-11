@@ -118,3 +118,17 @@ fn a_piece_lies_still_after_it_lands_and_fades_away() {
     assert!(b.alpha < a.alpha && b.scale < a.scale);
     assert!(b.scale >= DEBRIS_MIN_SCALE);
 }
+
+#[test]
+fn a_long_entity_blasts_from_where_its_volume_stands_not_from_its_anchor() {
+    let long = EntityParts {
+        tiles: [2, 2, 2],
+        parts: vec![part([64.0, 64.0, 0.0])],
+    };
+    // The middle of a 2x2 volume lies half a column towards +x and +y of the anchor's centre.
+    let start = blast(&long, 1)[0].start;
+    assert!((start[0] - 0.5).abs() < 1e-9 && (start[1] - 0.5).abs() < 1e-9);
+    // A 1x1 entity is unchanged.
+    let tree = blast(&tree(), 1)[0].start;
+    assert_eq!((tree[0], tree[1]), (0.0, 0.0));
+}
