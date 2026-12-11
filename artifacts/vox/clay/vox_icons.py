@@ -20,7 +20,7 @@ import asset_tree
 from vox_models import render
 from vox_parts_pack import CONTENT, DATA, pieces, piece_sprite
 from vox_lib import _extent
-from vox_prefabs import (IDENTITY, box, disc, AMBER, BARK, BONE, CAP, CHAR, COCONUT, COPPER, COPPER_BRIGHT, CUT, DOT, GLOW, LEAF,
+from vox_prefabs import (IDENTITY, box, disc, ring, AMBER, BARK, BONE, CAP, CHAR, COCONUT, COPPER, COPPER_BRIGHT, CUT, DOT, GLOW, LEAF,
                          LEAF_DARK, OCHRE, ROCK, ROCK_DARK, ROPE, ROSETTE, SCALE, STEM, WOOD, ball, blob, rod,
                          rot_x, rot_y, rot_z, matmul, stick)
 from vox_tools import icons as tool_icons
@@ -222,9 +222,50 @@ def hand():
     return out
 
 
+SHIP_RED, PIP_EMPTY, CREAM_DISC, INK_BROWN = "#e0543a", "#d9c497", "#fff6e0", "#4b3324"
+
+
+def hull_pip():
+    """One point of the ship's hull: a thick red plate, its face square so the HUD can widen it."""
+    return [box(0, 0, 0, 8, 28, 28, SHIP_RED, 9)]
+
+
+def hull_pip_empty():
+    return [box(0, 0, 0, 5, 28, 28, PIP_EMPTY, 9)]
+
+
+def badge():
+    """The round cream button the close cross is written on."""
+    return disc(30, 5, CREAM_DISC, "yz")
+
+
+def _gear(face):
+    """A round gold button with a toothed gear on its face (`face` is the gold it is cast in)."""
+    out = disc(40, 7, face, "yz")
+    centre = (7.4, 0, 20)
+    out += [_moved(b, IDENTITY, 0, 0, 0) for b in ring(centre, 9.5, 3.2, INK_BROWN, plane="yz", n=14)]
+    for k in range(8):
+        a = _r(45 * k)
+        inner = (centre[0], centre[1] + 9.5 * math.cos(a), centre[2] + 9.5 * math.sin(a))
+        outer = (centre[0], centre[1] + 14 * math.cos(a), centre[2] + 14 * math.sin(a))
+        out.append(stick(inner, outer, 4.2, INK_BROWN, 1.4))
+    out += [ball(centre[0] - 0.8, 0, 20 - 3.4, 6.8, 6.8, 6.8, INK_BROWN)]
+    return out
+
+
+def gear():
+    return _gear(GOLD)
+
+
+def gear_pressed():
+    return _gear("#d9a42a")      # a shade darker: the button sinks, so less of its light reaches us
+
+
 # The pieces of the HUD that used to be drawn by hand in the kit's CSS, built from the same shapes and
 # lit like every item; build-ui-icons.py inks them into content/ui/items/<id>.png.
-UI_ICONS = {"backpack_closed": backpack_closed, "backpack_open": backpack_open, "coin": coin, "hand": hand}
+UI_ICONS = {"backpack_closed": backpack_closed, "backpack_open": backpack_open, "coin": coin, "hand": hand,
+            "hull_pip": hull_pip, "hull_pip_empty": hull_pip_empty, "badge": badge, "gear": gear,
+            "gear_pressed": gear_pressed}
 
 ITEMS = {"wood": wood, "stone": stone, "fiber": fiber, "leaf": leaf, "mushroom": mushroom, "coconut": coconut,
          "bone": bone, "copper_ore": copper_ore, "amber": amber}
