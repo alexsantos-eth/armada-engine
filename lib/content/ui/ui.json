@@ -121,6 +121,13 @@
       "pad": 24,
       "slice": 0
     },
+    "harvest_mark": {
+      "file": "ui/harvest_mark.png",
+      "width": 176,
+      "height": 176,
+      "pad": 24,
+      "slice": 0
+    },
     "smithy_mark": {
       "file": "ui/smithy_mark.png",
       "width": 176,

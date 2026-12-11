@@ -95,6 +95,8 @@ pub struct HarvestRule {
     /// Ticks of work at bare-hand speed.
     pub ticks: u32,
     pub yields: Vec<HarvestYield>,
+    /// Whether the game floats a hand icon over it to teach that it can be gathered.
+    pub marked: bool,
 }
 
 /// The validated item content.
@@ -218,6 +220,8 @@ struct RawRule {
     tier: u8,
     ticks: u32,
     yields: Vec<HarvestYield>,
+    #[serde(default)]
+    marked: bool,
 }
 
 #[derive(serde::Deserialize)]
@@ -315,6 +319,7 @@ pub fn parse_items(json: &str, entities: &EntityCatalog) -> Result<ItemCatalog, 
             tier: raw_rule.tier,
             ticks: raw_rule.ticks,
             yields: raw_rule.yields,
+            marked: raw_rule.marked,
         });
     }
     Ok(ItemCatalog {

@@ -2,7 +2,7 @@
 //! landed, picked up by walking over them, kept in their own part of a save.
 
 use super::pieces::PiecePick;
-use crate::debris::{EntityParts, Floor, blast, model_to_grid, settle};
+use crate::debris::{EntityParts, Floor, blast, settle, shift_to_grid};
 use crate::grid::WorldCoord;
 use crate::harvest::Feet;
 use crate::inventory::Inventory;
@@ -281,7 +281,7 @@ pub fn inked_sprite(sprite: &str) -> String {
 
 /// The columns a wide piece's `shift` (model voxels) moves its sprite by.
 fn model_to_grid_pair(shift: [f64; 2]) -> [f64; 2] {
-    let moved = model_to_grid(shift[0], shift[1]);
+    let moved = shift_to_grid(shift);
     [moved.x, moved.y]
 }
 

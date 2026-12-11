@@ -70,7 +70,7 @@ El dominio no guarda nada ni conoce el inventario: es catálogo puro. El inventa
   - Declaración: `pub struct ToolDef { pub id: String, pub name: String, pub kind: ToolKind, pub tier: u8 }`
 - [`HarvestYield`](catalog.rs) — Unidades de un item que da una recolección.
   - Declaración: `pub struct HarvestYield { pub item: String, pub amount: u32 }`
-- [`HarvestRule`](catalog.rs) — Cómo se recolecta una entidad: herramienta (o `None`, a mano), nivel mínimo, trabajo en ticks a mano y lo que da.
+- [`HarvestRule`](catalog.rs) — Cómo se recolecta una entidad: herramienta (o `None`, a mano), nivel mínimo, trabajo en ticks a mano y lo que da y si lleva el icono de la mano (`marked`).
   - Declaración: `pub struct HarvestRule { pub tool: Option<ToolKind>, pub tier: u8, pub ticks: u32, pub yields: Vec<HarvestYield> }`
 - [`ItemCatalog`](catalog.rs) — El contenido validado; las búsquedas son por id, nunca por orden de `HashMap`.
   - Declaración: `pub struct ItemCatalog { ... }`

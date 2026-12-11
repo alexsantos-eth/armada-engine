@@ -34,7 +34,8 @@ def sprite_key(sprite):
 
 def piece_sprite(part):
     """`debris/p_<hash>`: the sprite of a piece, named by what it looks like."""
-    shape = json.dumps([[b["c"], b["h"], b["r"], b["color"]] for b in part["boxes"]], separators=(",", ":"))
+    shape = json.dumps([[b["c"], b["h"], b["r"], b["color"]] + ([b.get("crisp"), b.get("body")] if b.get("crisp") or b.get("body") else [])
+                        for b in part["boxes"]], separators=(",", ":"))
     return "debris/p_" + hashlib.sha1(shape.encode()).hexdigest()[:10]
 
 

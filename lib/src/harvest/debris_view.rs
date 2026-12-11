@@ -1,7 +1,7 @@
 //! How a gathered entity is shown going: its pieces, the ones it was assembled from, thrown apart
 //! and falling over the spot where it stood.
 
-use iso::debris::{Body, DEBRIS_MS, EntityParts, FALL_STEP, Floor, blast, look_at, model_to_grid};
+use iso::debris::{Body, DEBRIS_MS, EntityParts, FALL_STEP, Floor, blast, look_at, shift_to_grid};
 use iso::grid::WorldCoord;
 use iso::projection::{GridPoint, ProjectionConfig, ScreenPoint, project_block};
 use iso::terrain::TerrainMaterial;
@@ -75,7 +75,7 @@ impl Blast {
             .map(|(index, body)| {
                 let part = &self.parts.parts[*index];
                 // A wide piece's sprite was rendered moved off its foot: its foot goes back by that.
-                let moved = model_to_grid(part.shift[0], part.shift[1]);
+                let moved = shift_to_grid(part.shift);
                 Placed {
                     sprite: part.sprite.clone(),
                     at: [body.at[0] - moved.x, body.at[1] - moved.y, body.at[2]],

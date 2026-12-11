@@ -33,6 +33,11 @@ def boxes_of(shape, shift):
     for b in shape:
         box = dict(c=tuple((v + (shift[a] if a < 2 else 0)) * SCALE for a, v in enumerate(b["c"])),
                    h=tuple(v * SCALE for v in b["h"]), r=b["r"] * SCALE, color="#" + b["color"], zs=0, pocket=None)
+        if b.get("crisp"):
+            box["crisp"] = True
+        if b.get("body"):
+            body = b["body"]
+            box["body"] = dict(body, c=[v * SCALE for v in body["c"]], h=[v * SCALE for v in body["h"]])
         out.append(dict(box, **{k: b[k] for k in ("kind", "rot", "shear") if k in b}))
     return out
 

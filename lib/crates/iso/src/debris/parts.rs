@@ -145,6 +145,31 @@ impl PartsCatalog {
     }
 }
 
+/// How far the entity's volume sits from its anchor tile's centre, in columns: a footprint runs
+/// towards +x and +y from its anchor, so a model of `tiles` is drawn from its far corner and every
+/// point of it lies `tiles - 1` columns further along than `model_to_grid` says.
+pub fn footprint_offset(tiles: [u32; 3]) -> GridPoint {
+    GridPoint {
+        x: f64::from(tiles[1].saturating_sub(1)),
+        y: f64::from(tiles[0].saturating_sub(1)),
+    }
+}
+
+/// The columns a wide piece's sprite was rendered off its foot: it sits on the 2x2 canvas (see
+/// `vox_debris.py`), moved by `shift` model voxels, so its foot is `shift` along the volume that
+/// canvas draws from its far corner. `[0, 0]` (a piece that fits one tile) is not moved at all.
+pub fn shift_to_grid(shift: [f64; 2]) -> GridPoint {
+    if shift == [0.0, 0.0] {
+        return GridPoint { x: 0.0, y: 0.0 };
+    }
+    let moved = model_to_grid(shift[0], shift[1]);
+    let canvas = footprint_offset([2, 2, 1]);
+    GridPoint {
+        x: moved.x + canvas.x,
+        y: moved.y + canvas.y,
+    }
+}
+
 /// Where a point of the model, `(x, y)` voxels from the anchor tile's foot, lies on the ground, in
 /// columns from the anchor's centre.
 pub fn model_to_grid(x: f64, y: f64) -> GridPoint {

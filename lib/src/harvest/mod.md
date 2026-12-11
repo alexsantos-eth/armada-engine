@@ -87,3 +87,5 @@ Cómo se ve una pieza-item en el suelo. Al aparecer vuela en arco desde lo que l
 - [`TOSS_MS`](drop_view.rs), [`TOSS_HEIGHT`](drop_view.rs), [`BOB_LIFT`](drop_view.rs), [`BOB_MS`](drop_view.rs) — Duración y altura del lanzamiento, y altura y periodo del vaivén.
 - [`DropPose`](drop_view.rs) — Dónde se dibuja un montón: su punto en el suelo y su altura.
 - [`DropViews`](drop_view.rs) — Cuánto lleva cada montón en el suelo.
+
+**Mano de enseñanza (`marked`).** Una regla con `marked` pone sobre la entidad la pieza `harvest_mark` (una mano), siempre visible, que se dibuja con los iconos de los mercados (`MarketMark::always`). La nave estrellada la lleva: a mano suelta sus ladrillos (Chatarra) y la nave entera explota en sus piezas.

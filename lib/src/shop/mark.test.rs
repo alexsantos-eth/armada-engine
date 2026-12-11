@@ -50,8 +50,9 @@ fn the_press_rect_is_centred_on_the_icon() {
     let mark = MarketMark {
         at: (200.0, 100.0),
         side: 50.0,
-        kind: MerchantKind::Market,
+        piece: merchant_piece(MerchantKind::Market),
         near: true,
+        always: false,
     };
     let rect = mark_rect(&mark);
     assert!(rect.contains(vec2(200.0, 100.0)));

@@ -7,7 +7,7 @@ Los blueprints son contratos de datos persistentes y deben conservar compatibili
 No contiene sprites, nodos de escena ni efectos visuales. La apariencia y el renderizado se resuelven en los dominios de assets y de cliente.
 
 
-**Nave del spawn (`crash_site.rs`).** `crashed_ship` (2×2) no sale del WFC (peso 0, que el validador ahora admite): el primer paso del `PlacementPass` la tumba detrás de `SPAWN_CENTRE` (nariz hacia él), en el primer suelo seco (hierba, arena o tierra) y a un solo nivel que quepa sin cubrir esa columna, buscando hasta 6 columnas alrededor. Solo decide el chunk que contiene el ancla ideal, así que nunca sale dos veces. `raise_crashed_ship` es la API.
+**Nave del spawn (`crash_site.rs`).** `crashed_ship` (2×2) no sale del WFC (peso 0, que el validador ahora admite): el primer paso del `PlacementPass` la tumba detrás de `SPAWN_CENTRE` (nariz hacia él), en el primer suelo seco (hierba, arena o tierra) y a un solo nivel que quepa sin cubrir esa columna, buscando hasta 6 columnas alrededor. Solo decide el chunk que contiene el ancla ideal, así que nunca sale dos veces. `raise_crashed_ship` es la API. La nave lleva ladrillos sueltos alrededor (piezas `collect`): la regla de `items.json` (a mano, `marked`) da Chatarra y toda la nave se descompone en sus piezas (solo los ladrillos se quedan como ítems).
 
 ## Catálogo de API pública
 

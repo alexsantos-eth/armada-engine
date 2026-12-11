@@ -115,7 +115,7 @@ fn a_wide_piece_is_drawn_back_from_where_it_stands_by_how_far_its_sprite_was_mov
     view.spawn(&parts, WorldCoord { x: 0, y: 0 }, 0, 1, &[]);
     let placed = view.blasts[0].placed();
     // The sprite's foot is where the piece was moved to: back by that, to land it where it stands.
-    let back = ground_of(64.0, 64.0);
+    let back = iso::debris::shift_to_grid([64.0, 64.0]);
     assert!((placed[0].at[0] - (0.5 - back.x)).abs() < 1e-9);
     assert!((placed[0].at[1] - (0.5 - back.y)).abs() < 1e-9);
 }
@@ -180,5 +180,5 @@ impl super::DebrisView {
 /// The columns where the piece at model voxels `(x, y)` lies, from the anchor's centre: a
 /// convenience for tests of where a blast starts.
 fn ground_of(x: f64, y: f64) -> GridPoint {
-    model_to_grid(x, y)
+    iso::debris::model_to_grid(x, y)
 }

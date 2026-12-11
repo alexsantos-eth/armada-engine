@@ -1,7 +1,9 @@
 //! The blast: every piece of a gathered entity is thrown out from the middle of it, falls, bounces
 //! once and lies there until it fades.
 
-use super::parts::{EntityParts, VOXELS_PER_BLOCK, VOXELS_PER_TILE, model_to_grid};
+use super::parts::{
+    EntityParts, VOXELS_PER_BLOCK, VOXELS_PER_TILE, footprint_offset, model_to_grid,
+};
 use crate::player::DustRandom;
 
 /// Real milliseconds from the blast until the last piece is gone.
@@ -64,6 +66,7 @@ fn middle(parts: &EntityParts) -> (f64, f64) {
 /// `seed`.
 pub fn blast(parts: &EntityParts, seed: u64) -> Vec<Fragment> {
     let (mid_x, mid_y) = middle(parts);
+    let offset = footprint_offset(parts.tiles);
     let mut random = DustRandom::new(seed);
     let turn = random.roll();
     let count = parts.parts.len().max(1) as f64;
@@ -95,7 +98,7 @@ pub fn blast(parts: &EntityParts, seed: u64) -> Vec<Fragment> {
                 + DEBRIS_THROW_PER_BLOCK * height;
             Fragment {
                 part: index,
-                start: [ground.x, ground.y, height],
+                start: [ground.x + offset.x, ground.y + offset.y, height],
                 velocity: [across * speed, up * speed, throw],
             }
         })

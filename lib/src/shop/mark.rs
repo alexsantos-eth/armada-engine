@@ -20,11 +20,25 @@ pub(crate) struct MarketMark {
     pub(crate) at: (f32, f32),
     /// The icon's side in pixels.
     pub(crate) side: f32,
-    /// What it trades: a coin floats over a market, a hammer over a smithy.
-    pub(crate) kind: MerchantKind,
-    /// Whether the player is within reach of this market.
+    /// The kit piece it draws: a coin floats over a market, a hammer over a smithy, a hand over
+    /// what bare hands can gather from.
+    pub(crate) piece: &'static str,
+    /// Whether the player is within reach of this market (or of what the icon points out).
     pub(crate) near: bool,
+    /// Whether it floats even when the player is far, as the hand over the wreck does.
+    pub(crate) always: bool,
 }
+
+/// The kit piece that floats over a market of `kind`.
+pub(crate) fn merchant_piece(kind: MerchantKind) -> &'static str {
+    match kind {
+        MerchantKind::Market => "market_mark",
+        MerchantKind::Smithy => "smithy_mark",
+    }
+}
+
+/// The kit piece of the hand that floats over what can be gathered by hand, tools or not.
+pub(crate) const HAND_PIECE: &str = "harvest_mark";
 
 /// How the icon is posed at an instant.
 #[derive(Clone, Copy, Debug, PartialEq)]
