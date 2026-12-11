@@ -44,6 +44,10 @@ pub(crate) const REQUIRED_PIECES: &[&str] = &[
     "switch_on",
     "key",
     "key_accent",
+    "key_pressed",
+    "key_accent_pressed",
+    "gear_pressed",
+    "shop_row_pressed",
 ];
 
 /// Waits for all of `futures`, at most `JOIN_GROUP` at a time.

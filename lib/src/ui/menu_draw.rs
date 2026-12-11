@@ -5,7 +5,7 @@
 use iso::assets::SpriteLayout;
 use macroquad::prelude::*;
 
-use super::draw::{draw_label, draw_piece, fit_size, rgb, text_width};
+use super::draw::{draw_label, draw_piece, fit_size, posed, rgb, text_width};
 use super::shop::centred_origin;
 use super::skin::ClaySkin;
 use crate::assets::sprites::SpriteAtlas;
@@ -166,22 +166,68 @@ fn draw_tile(skin: &ClaySkin, atlas: &SpriteAtlas, widget: &Widget, ink: Color) 
     }
 }
 
-fn draw_widget(skin: &ClaySkin, atlas: &SpriteAtlas, widget: &Widget) {
+/// How far a held button slides into its own shadow, and how much it shrinks (the kit's `--ac-press-*`).
+const PRESS_OFFSET: (f32, f32) = (3.0, 4.0);
+const PRESS_SCALE: f32 = 0.96;
+
+/// Whether `widget` is a button that sinks under a finger or the mouse held on it.
+fn sinks(widget: &Widget) -> bool {
+    matches!(
+        widget.look,
+        Look::Gear | Look::Chip | Look::Key | Look::KeyAccent
+    )
+}
+
+/// Where the pointer is while it is held down: the mouse button, or the first touch.
+fn held_pointer() -> Option<(f32, f32)> {
+    if is_mouse_button_down(MouseButton::Left) {
+        return Some(mouse_position());
+    }
+    touches()
+        .iter()
+        .find(|touch| {
+            matches!(
+                touch.phase,
+                TouchPhase::Started | TouchPhase::Moved | TouchPhase::Stationary
+            )
+        })
+        .map(|touch| (touch.position.x, touch.position.y))
+}
+
+/// Whether the held pointer is on `widget`, so it draws sunk.
+pub(super) fn is_held(widget: &Widget, pointer: Option<(f32, f32)>) -> bool {
+    sinks(widget) && pointer.is_some_and(|(x, y)| widget.rect.contains(vec2(x, y)))
+}
+
+fn draw_widget(skin: &ClaySkin, atlas: &SpriteAtlas, widget: &Widget, pointer: Option<(f32, f32)>) {
+    let held = is_held(widget, pointer);
+    let rect = widget.rect;
+    if held {
+        let pivot = (rect.x + rect.w / 2.0, rect.y + rect.h / 2.0);
+        posed(pivot, (PRESS_SCALE, PRESS_SCALE), 0.0, PRESS_OFFSET, || {
+            draw_widget_body(skin, atlas, widget, true)
+        });
+    } else {
+        draw_widget_body(skin, atlas, widget, false);
+    }
+}
+
+fn draw_widget_body(skin: &ClaySkin, atlas: &SpriteAtlas, widget: &Widget, held: bool) {
     let ink = rgb(skin.palette.ink, 1.0);
     let cream = rgb(skin.palette.cream, 1.0);
     let rect = widget.rect;
     match widget.look {
         Look::Panel => draw_piece(skin, "hotbar", rect, 1.0),
-        Look::Gear => draw_piece(skin, "gear", rect, 1.0),
+        Look::Gear => draw_piece(skin, if held { "gear_pressed" } else { "gear" }, rect, 1.0),
         Look::Close => {
             draw_piece(skin, "badge", rect, 1.0);
             centred(skin, &widget.label, rect, 22.0, ink);
         }
         Look::Chip => {
-            let piece = if widget.on {
-                "shop_row_selected"
-            } else {
-                "shop_row"
+            let piece = match (widget.on, held) {
+                (_, true) => "shop_row_pressed",
+                (true, false) => "shop_row_selected",
+                (false, false) => "shop_row",
             };
             draw_piece(skin, piece, rect, 1.0);
             centred(skin, &widget.label, rect, LABEL, ink);
@@ -221,11 +267,20 @@ fn draw_widget(skin: &ClaySkin, atlas: &SpriteAtlas, widget: &Widget) {
             leading(skin, &widget.label, rect, 16.0, LABEL, colour);
         }
         Look::Key => {
-            draw_piece(skin, "key", rect, 1.0);
+            draw_piece(skin, if held { "key_pressed" } else { "key" }, rect, 1.0);
             centred(skin, &widget.label, rect, 18.0, ink);
         }
         Look::KeyAccent => {
-            draw_piece(skin, "key_accent", rect, 1.0);
+            draw_piece(
+                skin,
+                if held {
+                    "key_accent_pressed"
+                } else {
+                    "key_accent"
+                },
+                rect,
+                1.0,
+            );
             centred(skin, &widget.label, rect, 18.0, ink);
         }
         Look::Heading => leading(skin, &widget.label, rect, 4.0, 18.0, cream),
@@ -274,8 +329,9 @@ pub(crate) fn draw_maker_menu(
         }
         return;
     };
+    let pointer = held_pointer();
     for widget in widgets {
-        draw_widget(skin, atlas, widget);
+        draw_widget(skin, atlas, widget, pointer);
     }
     if !note.is_empty() {
         let size = 22.0;

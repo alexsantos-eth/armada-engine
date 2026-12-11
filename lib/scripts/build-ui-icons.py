@@ -30,7 +30,14 @@ OUTLINE = 4.5
 WOBBLE = 0.9
 WOBBLE_CELL = 11
 SUPER = 2  # the line is drawn at SUPER x SIZE and shrunk, to keep its edge smooth
+SHADOW = (5, 7)  # the kit's hard ink drop shadow (`--ac-icon-shadow`: 2px 3px at the ~46px the HUD shows), in icon pixels
 MARGIN = round(OUTLINE + WOBBLE) + 3  # transparent border kept clear for the line
+
+# The midday sun of the game (`DAY` in crates/iso/src/lighting/phases.rs) towards the light, in the axes
+# of the normal maps, and the shader's `AMBIENT + gain * max(n . sun, 0)` (rendering/scene_material.rs).
+AMBIENT = 0.375
+SUN = np.array([0.6048, 0.1562, 0.7809])
+GAIN = (1.0 - AMBIENT) / SUN[2]
 
 lib = Path(__file__).resolve().parent.parent
 source = lib / "assets" / "item"
@@ -67,19 +74,51 @@ def outline(image, width, wander, cell, seed):
     return Image.alpha_composite(ink, rgba)
 
 
+def with_shadow(image):
+    """`image` over a solid ink copy of itself shifted by SHADOW (the kit's hard offset shadow)."""
+    shadow = Image.new("RGBA", image.size, INK + (0,))
+    shadow.putalpha(image.getchannel("A").point(lambda a: 255 if a > 8 else 0))
+    moved = Image.new("RGBA", image.size, (0, 0, 0, 0))
+    moved.paste(shadow, (SHADOW[0] * SUPER, SHADOW[1] * SUPER))
+    return Image.alpha_composite(moved, image)
+
+
+def relit(path):
+    """The bare render shaded by its normal map under the game's midday sun, as the shader does.
+
+    The renders are flat albedo with no sun (their relief lives in bare.normal.png), so without this
+    an icon shows none of the relief the same piece has in the world.
+    """
+    image = Image.open(path).convert("RGBA")
+    maps = path.with_name("bare.normal.png")
+    if not maps.exists():
+        return image
+    normals = np.asarray(Image.open(maps).convert("RGBA"), dtype=np.float32)
+    vector = normals[..., :3] / 255.0 * 2.0 - 1.0
+    vector /= np.maximum(np.linalg.norm(vector, axis=2, keepdims=True), 1e-4)
+    light = AMBIENT + GAIN * np.maximum((vector * SUN).sum(axis=2), 0.0)
+    light = np.where(normals[..., 3] > 0, light, 1.0)[..., None]
+    rgb = np.asarray(image, dtype=np.float32)[..., :3] / 255.0
+    shaded = np.clip(rgb**2.2 * light, 0.0, 1.0) ** (1 / 2.2)
+    out = np.asarray(image).copy()
+    out[..., :3] = (shaded * 255.0 + 0.5).astype(np.uint8)
+    return Image.fromarray(out, "RGBA")
+
+
 def icon(path):
     """The inked SIZE x SIZE icon of one bare render."""
-    image = Image.open(path).convert("RGBA")
+    image = relit(path)
     box = image.getchannel("A").point(lambda a: 255 if a > 8 else 0).getbbox()
     item = image.crop(box)
-    inner = (SIZE - 2 * MARGIN) * SUPER
+    inner = (SIZE - 2 * MARGIN - max(SHADOW)) * SUPER
     scale = inner / max(item.size)
     item = item.resize((max(1, round(item.width * scale)), max(1, round(item.height * scale))), Image.LANCZOS)
     square = Image.new("RGBA", (SIZE * SUPER, SIZE * SUPER), (0, 0, 0, 0))
-    square.paste(item, ((square.width - item.width) // 2, (square.height - item.height) // 2))
+    # centred together with its shadow, so the drop shadow stays inside the square
+    square.paste(item, ((square.width - item.width - SHADOW[0] * SUPER) // 2, (square.height - item.height - SHADOW[1] * SUPER) // 2))
     seed = zlib.crc32(path.parent.name.encode())
     inked = outline(square, OUTLINE * SUPER, WOBBLE * SUPER, WOBBLE_CELL * SUPER, seed)
-    return inked.resize((SIZE, SIZE), Image.LANCZOS)
+    return with_shadow(inked).resize((SIZE, SIZE), Image.LANCZOS)
 
 
 def main(names):

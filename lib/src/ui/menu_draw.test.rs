@@ -40,3 +40,28 @@ fn a_tile_is_wide_past_one_and_six_tenths() {
     assert!(!is_wide(Rect::new(0.0, 0.0, 160.0, 100.0)));
     assert!(!is_wide(Rect::new(0.0, 0.0, 64.0, 64.0)));
 }
+
+fn widget(look: Look) -> Widget {
+    Widget {
+        rect: Rect::new(10.0, 10.0, 40.0, 20.0),
+        look,
+        label: String::new(),
+        action: crate::maker::menu::Action::Nothing,
+        on: false,
+        sprite: None,
+    }
+}
+
+#[test]
+fn a_button_sinks_only_under_a_pointer_held_on_it() {
+    assert!(is_held(&widget(Look::Chip), Some((20.0, 20.0))));
+    assert!(is_held(&widget(Look::Gear), Some((20.0, 20.0))));
+    assert!(!is_held(&widget(Look::Chip), Some((80.0, 20.0))));
+    assert!(!is_held(&widget(Look::Chip), None));
+}
+
+#[test]
+fn panels_and_text_never_sink() {
+    assert!(!is_held(&widget(Look::Panel), Some((20.0, 20.0))));
+    assert!(!is_held(&widget(Look::Text), Some((20.0, 20.0))));
+}

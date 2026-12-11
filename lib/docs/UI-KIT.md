@@ -140,3 +140,13 @@ y commitea `content/ui/`. Si añades una pieza, decláralas en los tres sitios: 
 4. Añade su muestra a `web/ui/index.html` y su fila a la tabla de componentes de este documento.
 5. Si el juego la dibuja, añádela como pieza a `export.html`, vuelve a exportar y dibújala desde
    `src/ui/`.
+
+## Relieve de arcilla y hundido al pulsar
+
+Receta tomada de clay.css (sombra exterior + una interior oscura + una clara), bajada a la escala
+del kit y puesta sobre el contorno de tinta: tokens `--ac-clay` (grande), `--ac-clay-small` y
+`--ac-clay-sunk` (interiores invertidos: la pieza se ve hundida). Una pieza pulsada (`.is-pressed`,
+o `:active` en botones) se desliza `--ac-press-x/y`, escala `--ac-press-scale` y encoge la sombra.
+Piezas exportadas: `action_pressed`, `shop_row_pressed`, `gear_pressed`, `key_pressed`,
+`key_accent_pressed`; `src/ui/menu_draw.rs` las dibuja con el mismo desplazamiento mientras el
+ratón o un dedo está sobre el botón.
