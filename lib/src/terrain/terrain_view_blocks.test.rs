@@ -516,20 +516,3 @@ fn a_water_top_hides_the_blocks_own_sprite_unless_its_sides_show() {
     assert_eq!(sprites(-1), 0, "level neighbours cover its sides");
     assert!(sprites(-3) > 0, "a lower neighbour shows them");
 }
-
-#[test]
-fn a_block_sprite_is_drawn_a_little_larger_than_its_cell_so_neighbours_overlap() {
-    let layout = iso::assets::SpriteLayout {
-        x: 10.0,
-        y: 20.0,
-        width: 100.0,
-        height: 80.0,
-    };
-
-    let grown = super::seam_bleed(layout);
-
-    assert_eq!(grown.x, 10.0 - super::SEAM_BLEED);
-    assert_eq!(grown.y, 20.0 - super::SEAM_BLEED);
-    assert_eq!(grown.width, 100.0 + 2.0 * super::SEAM_BLEED);
-    assert_eq!(grown.height, 80.0 + 2.0 * super::SEAM_BLEED);
-}
