@@ -94,6 +94,7 @@ pub(crate) async fn run(mut game: Game, route: Route) {
         let width = screen_width();
         let height = screen_height();
         game.fire_response = crate::lighting::fire_light::light_response(&grade);
+        game.night_share = crate::lighting::fire_light::night_share(&grade);
 
         game.scene_target.resize(width, height);
         game.depth_target.resize(width, height);
@@ -113,7 +114,9 @@ pub(crate) async fn run(mut game: Game, route: Route) {
             view.projection.tile_height as f32,
         );
         if let Some(material) = game.material.as_ref() {
-            material.set_light(grade.sun, grade.relief, &lamps, tile);
+            // The fires shape the faces only at night; by day their glow in the grade is enough.
+            let shaping = crate::lighting::fire_light::at_night(&lamps, game.night_share);
+            material.set_light(grade.sun, grade.relief, &shaping, tile);
             material.set_time((game.wind_ms / 1000.0) as f32);
             material.set_wake(&game.wake.points());
             let projection = view.projection;

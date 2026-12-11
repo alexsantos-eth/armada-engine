@@ -320,6 +320,11 @@ impl ShadowScene {
         }
     }
 
+    /// Whether this phase's light casts shadows at all: at night it does not, and nothing is baked.
+    pub fn casts(&self) -> bool {
+        self.light.opacity() > 0.0
+    }
+
     /// The phase used by the current bake.
     pub fn phase(&self) -> BakePhase {
         self.phase
@@ -514,6 +519,9 @@ impl ShadowScene {
         for coord in shown {
             self.atlas.touch(*coord);
         }
+        if !self.casts() {
+            return;
+        }
         if let Some(job) = &self.working {
             let stale = !manager.is_discovered(job.coord)
                 || neighbours_loaded(manager, job.coord) != job.against;
@@ -593,6 +601,9 @@ impl ShadowScene {
     /// Whether the bake has nothing left to do for `shown`: no job in hand, nothing left to bake,
     /// and every chunk shown faded all the way in.
     pub fn settled(&self, manager: &ChunkManager, shown: &[ChunkCoord]) -> bool {
+        if !self.casts() {
+            return true;
+        }
         self.working.is_none()
             && self.patching.is_none()
             && self.patches.is_empty()

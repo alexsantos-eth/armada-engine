@@ -120,6 +120,8 @@ pub(crate) struct Game {
     pub(crate) fire_casters: Vec<crate::lighting::fire_shadow::FireCaster>,
     /// How strongly a fire's light reads under the grade on screen: faint by day, full at night.
     pub(crate) fire_response: f32,
+    /// How far into the night the grade is: the fires shape faces and throw shadows only then.
+    pub(crate) night_share: f32,
     /// What the animated entities in view throw off (sparks, steam, leaves); view state.
     pub(crate) emitters: Emitters,
     /// The wisp that floats around the player.
@@ -693,6 +695,7 @@ impl Game {
             lit_fires: Vec::new(),
             fire_casters: Vec::new(),
             fire_response: crate::lighting::fire_light::DAY_RESPONSE,
+            night_share: 0.0,
             emitters: Emitters::default(),
             wisp: crate::effects::wisp::Wisp::default(),
             effect_spots: Vec::new(),
