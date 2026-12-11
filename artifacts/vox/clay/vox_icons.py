@@ -20,7 +20,7 @@ import asset_tree
 from vox_models import render
 from vox_parts_pack import CONTENT, DATA, pieces, piece_sprite
 from vox_lib import _extent
-from vox_prefabs import (AMBER, BARK, BONE, CAP, CHAR, COCONUT, COPPER, COPPER_BRIGHT, CUT, DOT, GLOW, LEAF,
+from vox_prefabs import (IDENTITY, box, disc, AMBER, BARK, BONE, CAP, CHAR, COCONUT, COPPER, COPPER_BRIGHT, CUT, DOT, GLOW, LEAF,
                          LEAF_DARK, OCHRE, ROCK, ROCK_DARK, ROPE, ROSETTE, SCALE, STEM, WOOD, ball, blob, rod,
                          rot_x, rot_y, rot_z, matmul, stick)
 from vox_tools import icons as tool_icons
@@ -175,6 +175,57 @@ def amber():
     return out
 
 
+LEATHER, LEATHER_FLAP, LEATHER_POCKET = "#a86231", "#dc9353", "#c37b40"      # the backpack of the HUD
+GOLD, GOLD_DARK, MOUTH = "#f4b934", "#d9962a", "#4b3324"
+
+
+def _backpack(open_):
+    """The HUD's backpack, seen straight on: a tall leather body under a rounded top, side pockets, a front
+    pocket, a lid with a gold buckle (shut, or lifted over a dark mouth) and a carrying loop."""
+    out = [box(0, 0, 0, 22, 30, 34, LEATHER, 11), blob(0, 0, 33, 22, 30, 20, LEATHER),
+           box(11, 0, 2, 7, 22, 13, LEATHER_POCKET, 4)]
+    for side in (-1, 1):
+        out.append(box(1, side * 16.5, 3, 9, 5, 15, LEATHER_POCKET, 2.4))
+        out.append(stick((0, side * 6, 41), (0, side * 4.5, 47), 3, LEATHER_FLAP, 1.2))
+    out.append(stick((0, -4.5, 47), (0, 4.5, 47), 3, LEATHER_FLAP, 1.2))
+    if open_:
+        out.append(box(11, 0, 24, 3, 24, 8, MOUTH, 2))
+        lid = [box(0, 0, 0, 8, 29, 17, LEATHER_FLAP, 5), ball(5, 0, 2, 4, 7, 5, GOLD)]
+        out += [_moved(b, rot_y(_r(18)), 5, 0, 31) for b in lid]
+    else:
+        out += [box(11, 0, 17, 8, 29, 17, LEATHER_FLAP, 5), ball(16, 0, 18, 4, 7, 5, GOLD)]
+    return out
+
+
+def backpack_closed():
+    return _backpack(False)
+
+
+def backpack_open():
+    return _backpack(True)
+
+
+def coin():
+    """A thick gold coin facing us, a raised ring on its face."""
+    return disc(24, 5, GOLD, "yz") + [_moved(b, IDENTITY, 3.2, 0, 0) for b in disc(17, 2, GOLD_DARK, "yz")]
+
+
+SKIN, SKIN_DARK = "#e9b98a", "#d49a68"
+
+
+def hand():
+    """An open hand seen from its palm, fingers up and the thumb out to the side."""
+    out = [box(0, 0, 0, 10, 24, 20, SKIN, 8)]
+    for k, (y, top) in enumerate(((-9, 20), (-3, 25), (3, 26), (9, 21))):
+        out.append(box(0, y, 14, 7, 6, top - 8, SKIN, 3))
+    out.append(stick((0, 11, 8), (0, 21, 18), 7, SKIN_DARK, 3))
+    return out
+
+
+# The pieces of the HUD that used to be drawn by hand in the kit's CSS, built from the same shapes and
+# lit like every item; build-ui-icons.py inks them into content/ui/items/<id>.png.
+UI_ICONS = {"backpack_closed": backpack_closed, "backpack_open": backpack_open, "coin": coin, "hand": hand}
+
 ITEMS = {"wood": wood, "stone": stone, "fiber": fiber, "leaf": leaf, "mushroom": mushroom, "coconut": coconut,
          "bone": bone, "copper_ore": copper_ore, "amber": amber}
 
@@ -212,6 +263,7 @@ def models():
     shapes = collectable_shapes()
     out = {item["id"]: ((lambda build=ITEMS[item["id"]]: fitted(build())) if item["id"] in ITEMS
                         else (lambda item=item: item_boxes(item, shapes))) for item in items}
+    out.update({name: (lambda build=build: fitted(build())) for name, build in UI_ICONS.items()})
     for key, (build, _tiles, _asset) in tool_icons().items():
         out[key[len("tool_"):]] = build
     return out
@@ -235,9 +287,11 @@ def main(args):
         # Where the icon comes from: the voxel piece an item stands for, or the tool's own model.
         item = listed.get(name)
         extra = ({"piece": item_piece(item, shapes)[0]} if item and name not in tool_icons_names()
-                 else {"tool": True})
+                 else {"ui": True} if name in UI_ICONS else {"tool": True})
         asset_tree.write_data(asset, False, name=(item or {}).get("name"), **extra)
         if rendering:
+            # the HUD's icons are seen straight on, the items' and the tools' from the tiles' camera
+            os.environ["VOX_VIEW"] = "front" if name in UI_ICONS else "iso"
             render(os.path.join(asset_tree.folder(asset), "bare.png"), boxes, (1, 1, 1))
 
 
