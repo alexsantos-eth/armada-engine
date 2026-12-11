@@ -129,6 +129,10 @@ struct Uploading {
     from: u32,
 }
 
+/// Seconds of its ease-in a rebaked chunk has already had when it shows, so the shadows are in
+/// slightly ahead of the light that turns with them.
+const DEFERRED_HEAD_START: f32 = PHASE_TRANSITION_SECONDS * 0.3;
+
 /// Bands of a rebaked map sent to the atlas in one frame, over every chunk being sent.
 const UPLOAD_BANDS_PER_FRAME: usize = 4;
 
@@ -358,7 +362,7 @@ impl ShadowScene {
 
     /// Whether a phase change is still being baked: some chunk has yet to be laid for the new light.
     pub fn rebaking(&self) -> bool {
-        self.phase_fade.active && self.casts()
+        (self.phase_fade.active || !self.uploading.is_empty()) && self.casts()
     }
 
     /// The phase used by the current bake.
@@ -643,7 +647,7 @@ impl ShadowScene {
                     faces,
                     baked_against: against,
                     born: if deferred {
-                        0.0
+                        DEFERRED_HEAD_START
                     } else {
                         self.phase_fade.fresh_born()
                     },
