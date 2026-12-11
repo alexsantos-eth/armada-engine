@@ -33,6 +33,12 @@ SUPER = 2  # the line is drawn at SUPER x SIZE and shrunk, to keep its edge smoo
 SHADOW = (5, 7)  # the kit's hard ink drop shadow (`--ac-icon-shadow`: 2px 3px at the ~46px the HUD shows), in icon pixels
 MARGIN = round(OUTLINE + WOBBLE) + 3  # transparent border kept clear for the line
 
+# The midday sun of the game (`DAY` in crates/iso/src/lighting/phases.rs) towards the light, in the axes
+# of the normal maps, and the shader's `AMBIENT + gain * max(n . sun, 0)` (rendering/scene_material.rs).
+AMBIENT = 0.375
+SUN = np.array([0.6048, 0.1562, 0.7809])
+GAIN = (1.0 - AMBIENT) / SUN[2]
+
 lib = Path(__file__).resolve().parent.parent
 source = lib / "assets" / "item"
 target = lib / "content" / "ui" / "items"
@@ -77,9 +83,31 @@ def with_shadow(image):
     return Image.alpha_composite(moved, image)
 
 
+def relit(path):
+    """The bare render shaded by its normal map under the game's midday sun, as the shader does.
+
+    The renders are flat albedo with no sun (their relief lives in bare.normal.png), so without this
+    an icon shows none of the relief the same piece has in the world.
+    """
+    image = Image.open(path).convert("RGBA")
+    maps = path.with_name("bare.normal.png")
+    if not maps.exists():
+        return image
+    normals = np.asarray(Image.open(maps).convert("RGBA"), dtype=np.float32)
+    vector = normals[..., :3] / 255.0 * 2.0 - 1.0
+    vector /= np.maximum(np.linalg.norm(vector, axis=2, keepdims=True), 1e-4)
+    light = AMBIENT + GAIN * np.maximum((vector * SUN).sum(axis=2), 0.0)
+    light = np.where(normals[..., 3] > 0, light, 1.0)[..., None]
+    rgb = np.asarray(image, dtype=np.float32)[..., :3] / 255.0
+    shaded = np.clip(rgb**2.2 * light, 0.0, 1.0) ** (1 / 2.2)
+    out = np.asarray(image).copy()
+    out[..., :3] = (shaded * 255.0 + 0.5).astype(np.uint8)
+    return Image.fromarray(out, "RGBA")
+
+
 def icon(path):
     """The inked SIZE x SIZE icon of one bare render."""
-    image = Image.open(path).convert("RGBA")
+    image = relit(path)
     box = image.getchannel("A").point(lambda a: 255 if a > 8 else 0).getbbox()
     item = image.crop(box)
     inner = (SIZE - 2 * MARGIN - max(SHADOW)) * SUPER
