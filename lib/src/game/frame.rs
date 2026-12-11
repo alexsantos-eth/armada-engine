@@ -19,7 +19,7 @@ use macroquad::prelude::*;
 
 use crate::game::config::{
     BUMP_LOUD_SPEED, BUMP_MIN_VOLUME, CHUNK_CULL_MARGIN, LAND_SOUND_MIN_IMPACT,
-    UNBOUNDED_CAMERA_LIMITS,
+    SHADOW_PHASE_LEAD_TICKS, UNBOUNDED_CAMERA_LIMITS,
 };
 use crate::game::ground::ChunkGround;
 use crate::game::scene::frame_projection;
@@ -637,7 +637,7 @@ impl Game {
         let fade_dt = (frame_ms / 1000.0) as f32;
         let target_phase = self
             .phase_override
-            .unwrap_or_else(|| phase_at(self.clock.tick));
+            .unwrap_or_else(|| phase_at(self.clock.tick + SHADOW_PHASE_LEAD_TICKS));
         let bake_start = get_time();
         if let Some(shadows) = self.shadows.as_mut() {
             shadows.set_phase(target_phase);
@@ -682,7 +682,7 @@ impl Game {
         let culled = visible_chunks(self.camera, viewport, projection, CHUNK_CULL_MARGIN);
         let target_phase = self
             .phase_override
-            .unwrap_or_else(|| phase_at(self.clock.tick));
+            .unwrap_or_else(|| phase_at(self.clock.tick + SHADOW_PHASE_LEAD_TICKS));
         let bake_start = get_time();
         if let Some(shadows) = self.shadows.as_mut() {
             shadows.set_phase(target_phase);

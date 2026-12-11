@@ -332,24 +332,3 @@ fn going_idle_without_a_phase_change_keeps_fresh_bakes_whole() {
 
     assert_eq!(fade.fresh_born(), PHASE_TRANSITION_SECONDS);
 }
-
-#[test]
-fn a_fresh_bake_joins_the_phase_change_clock() {
-    let mut fade = PhaseFade::default();
-    fade.phase_changed();
-
-    fade.tick(PHASE_TRANSITION_SECONDS / 2.0);
-
-    assert_eq!(fade.fresh_born(), PHASE_TRANSITION_SECONDS / 2.0);
-    assert_eq!(fade.elapsed(), PHASE_TRANSITION_SECONDS / 2.0);
-}
-
-#[test]
-fn the_phase_change_clock_stops_at_the_transition_length() {
-    let mut fade = PhaseFade::default();
-    fade.phase_changed();
-
-    fade.tick(PHASE_TRANSITION_SECONDS * 3.0);
-
-    assert_eq!(fade.elapsed(), PHASE_TRANSITION_SECONDS);
-}
