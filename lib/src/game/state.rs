@@ -140,14 +140,16 @@ pub(crate) struct Game {
     pub(crate) touch: TouchControls,
     /// The logical world clock; only the fixed step advances it.
     pub(crate) clock: WorldClock,
-    /// A phase picked by hand from the playground HUD, overriding the clock until it is unpicked;
+    /// A phase picked by hand (the maker's light setting or a scene), overriding the clock;
     /// `None` means the phase follows the game clock.
     pub(crate) phase_override: Option<iso::lighting::BakePhase>,
     pub(crate) tile_metrics: SceneMetrics,
     /// The editing session, on the `/maker` route only; `None` plays the streamed world.
     pub(crate) maker: Option<MakerSession>,
-    /// Whether the development readout (title, phases, performance) is drawn over the game.
+    /// Whether the stats are written over the game as plain text.
     pub(crate) show_overlay: bool,
+    /// The seed of a world the editor was asked to start; the frame loop hands it to the boot.
+    pub(crate) start_world: Option<u64>,
     /// The scripted run in flight, when a scene file is driving the game; `None` reads input.
     pub(crate) script: Option<crate::testbed::ScriptRun>,
     /// Whether the world streams around the player.
@@ -716,10 +718,10 @@ impl Game {
             tile_metrics,
             clock: WorldClock::default(),
             maker,
-            show_overlay: route.shows_overlay()
-                || scene
-                    .and_then(|scene| scene.maker.as_ref())
-                    .is_some_and(|maker| maker.overlay),
+            show_overlay: scene
+                .and_then(|scene| scene.maker.as_ref())
+                .is_some_and(|maker| maker.overlay),
+            start_world: None,
             script: None,
             streams: !blank,
             persists: keeps_save,

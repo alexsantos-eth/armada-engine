@@ -14,7 +14,8 @@ use macroquad::prelude::*;
 
 use crate::assets::sprites::SpriteAtlas;
 use crate::maker::menu::{
-    Action, Content, Counts, Laid, Menu, Settings, Tab, View, blocked, covers, lay_out, widget_at,
+    Action, Content, Counts, Laid, Menu, Settings, Tab, View, blocked, covers, lay_out,
+    seed_from_text, widget_at,
 };
 use crate::terrain::terrain_view_appearance::TerrainLook;
 use crate::ui::ClaySkin;
@@ -93,6 +94,8 @@ pub(crate) struct MakerOutcome {
     pub(crate) rebake: Option<ChunkCoord>,
     /// The settings the menu flipped.
     pub(crate) changes: Vec<Change>,
+    /// The seed of the world the player asked to start.
+    pub(crate) start: Option<u64>,
 }
 
 /// Everything one frame of editing reaches into.
@@ -181,12 +184,21 @@ impl MakerSession {
                 self.menu.open = true;
                 self.menu.tab = Tab::Settings;
             }
+            SceneMakerMenu::World => {
+                self.menu.open = true;
+                self.menu.tab = Tab::World;
+            }
         }
         self.menu.search.clone_from(&scene.search);
         self.menu.category = scene.category;
         self.menu.page = scene.page;
         self.menu.typing = scene.typing;
         self
+    }
+
+    /// The seed a started world gets: the one in the field, or a random one when it is empty.
+    fn start_seed(&self) -> u64 {
+        seed_from_text(&self.menu.seed).unwrap_or_else(crate::save::clock_seed)
     }
 
     /// Whether the search field is taking the keys, so nothing else may read them.
@@ -300,6 +312,7 @@ impl MakerSession {
             if !matches!(
                 action,
                 Action::Focus
+                    | Action::FocusSeed
                     | Action::Type(_)
                     | Action::Backspace
                     | Action::ClearSearch
@@ -469,14 +482,32 @@ impl MakerSession {
                     outcome.rebake = Some(chunk);
                 }
             }
-            Action::Focus => self.menu.typing = true,
+            Action::Focus => {
+                self.menu.typing = true;
+                self.menu.on_seed = false;
+            }
+            Action::FocusSeed => {
+                self.menu.typing = true;
+                self.menu.on_seed = true;
+            }
+            Action::RandomSeed => self.menu.seed = crate::save::clock_seed().to_string(),
+            Action::StartWorld => {
+                outcome.start = Some(self.start_seed());
+            }
             Action::Type(letter) => self.menu.push_char(letter),
             Action::Backspace => self.menu.pop_char(),
             Action::ClearSearch => {
-                self.menu.search.clear();
-                self.menu.page = 0;
+                if self.menu.on_seed {
+                    self.menu.seed.clear();
+                } else {
+                    self.menu.search.clear();
+                    self.menu.page = 0;
+                }
             }
-            Action::DoneTyping => self.menu.typing = false,
+            Action::DoneTyping => {
+                self.menu.typing = false;
+                self.menu.on_seed = false;
+            }
             Action::Phase(phase) => outcome.changes.push(Change::Phase(phase)),
             Action::Jetpack => outcome.changes.push(Change::Jetpack),
             Action::Terrain => outcome.changes.push(Change::Terrain),

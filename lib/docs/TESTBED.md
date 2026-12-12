@@ -60,7 +60,7 @@ la terminal cada captura que escribe y una línea de resumen al acabar.
 | `downloading` | Mantiene la pantalla de descarga sobre el mundo desenfocado, con ese avance (0 a 1). |
 | `touch` | `true` enciende los controles táctiles, como en un móvil (el stick flotante en vez del botón de acción). |
 | `space` | Hace que la corrida **empiece en el espacio**, como el minijuego de `/space`, y no en el mundo (ver «Escenas de espacio»). |
-| `maker` | Abre los menús del editor `/maker` sobre la corrida, en el estado que diga: `menu` (`closed`, `tools`, `picker`, `settings`), `tool` (`raise`, `lower`, `surface`, `tint`, `top`, `place`, `erase`), `blueprint`, `search`, `category`, `page`, `typing` (con `touch`, saca el teclado en pantalla) y `overlay`. Sin `tool`, el editor queda sin herramienta, como al abrirlo. |
+| `maker` | Abre los menús del editor `/maker` sobre la corrida, en el estado que diga: `menu` (`closed`, `tools`, `picker`, `settings`, `world`), `tool` (`raise`, `lower`, `surface`, `tint`, `top`, `place`, `erase`), `blueprint`, `search`, `category`, `page`, `typing` (con `touch`, saca el teclado en pantalla) y `overlay`. Sin `tool`, el editor queda sin herramienta, como al abrirlo. |
 | `edits` | Lo que se construye antes del primer paso (ver abajo). |
 | `steps` | Los pasos de la corrida. Sin pasos: esperar la luz y tomar `scene.png`. |
 | `out` | Carpeta de salida, relativa al propio archivo de escena. Por defecto `shots`. |

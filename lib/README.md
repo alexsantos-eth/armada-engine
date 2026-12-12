@@ -58,7 +58,7 @@ La ruta `/maker` abre el editor sobre **un solo chunk plano**, sin streaming ni 
 scripts/run-native.sh run --locked -- --maker
 ```
 
-(sin argumentos el nativo corre la presentación sin overlay, como la raíz web; la tecla `H` muestra u oculta el overlay en marcha, y `-- --playground` lo arranca visible).
+(sin argumentos el nativo corre la presentación sin overlay, como la raíz web; la tecla `H` muestra u oculta el overlay en marcha, y los datos salen como texto plano).
 
 El panel de la derecha tiene las siete herramientas; también se eligen con las teclas `1` a `7`:
 subir y bajar el terreno, pintar la superficie (hierba, arena, tierra, camino, gradas, agua),
@@ -151,11 +151,10 @@ python3 -m http.server 8765 --bind 127.0.0.1 --directory dist
 El sitio tiene tres rutas servidas desde la raíz del dominio:
 
 - `http://127.0.0.1:8765/` — la presentación: el mundo del juego **sin ninguna GUI en pantalla** (ni borde, ni HUD).
-- `http://127.0.0.1:8765/playground` — la superficie de desarrollo: el mismo juego con el overlay de siempre (título y ayuda, lectura del mundo, panel de rendimiento y mensajes).
 - `http://127.0.0.1:8765/maker` — el editor de mundo: un chunk plano y un panel de herramientas para construirlo (ver [Editar un mundo](#editar-un-mundo)).
 - `http://127.0.0.1:8765/ui/` — el catálogo del kit de UI (arcilla y cómic) con el que se pinta el HUD: muestra interactiva y cada componente. El juego no carga HTML: el kit se exporta a sprites (`node scripts/export-ui.cjs` → `content/ui/`) y lo dibuja Macroquad en nativo y en web. Guía en [`docs/UI-KIT.md`](docs/UI-KIT.md); los iconos de ítems y herramientas se recortan y se contornean con `python3 scripts/build-ui-icons.py`.
 
-`build-web.sh` publica las tres: la página `web/index.html` en `dist/index.html` y copias idénticas en `dist/playground/index.html` y `dist/maker/index.html` (con barra final funciona igual). La página usa `<base href="/">`, así que las tres rutas cargan el mismo `.wasm` y el mismo `content/` desde la raíz; por eso el sitio tiene que servirse desde la raíz del dominio —como hace Netlify— y no desde un subdirectorio. La ruta la lee el cliente en WASM mediante el import `iso_route_path` (mismo patrón FFI que el almacenamiento local); la build nativa no tiene ruta y la toma de sus argumentos (`--maker`, `--playground`; sin ellos, la presentación sin overlay, como la raíz). El servidor tiene que servir `dist/` desde la raíz, porque la página carga `iso-core.wasm`, `adapter.js` y
+`build-web.sh` publica las tres: la página `web/index.html` en `dist/index.html` y copias idénticas en `dist/maker/index.html` y `dist/space/index.html` (con barra final funciona igual). La página usa `<base href="/">`, así que las tres rutas cargan el mismo `.wasm` y el mismo `content/` desde la raíz; por eso el sitio tiene que servirse desde la raíz del dominio —como hace Netlify— y no desde un subdirectorio. La ruta la lee el cliente en WASM mediante el import `iso_route_path` (mismo patrón FFI que el almacenamiento local); la build nativa no tiene ruta y la toma de sus argumentos (`--maker`, `--space`; sin ellos, el juego, como la raíz). El servidor tiene que servir `dist/` desde la raíz, porque la página carga `iso-core.wasm`, `adapter.js` y
 `content/` desde la raíz del sitio; no abras el HTML con `file://`. En localhost la página añade
 un parámetro a la URL del WASM para que una recarga traiga siempre la última compilación.
 
@@ -164,7 +163,7 @@ un parámetro a la URL del WASM para que una recarga traiga siempre la última c
 `scripts/build-web.sh [directorio]` (por defecto `dist/`, ignorado por git) instala el toolchain
 que fija `rust-toolchain.toml` con su target `wasm32-unknown-unknown`, compila
 `cargo build --release --locked --target wasm32-unknown-unknown --bin iso-core`, y copia al
-directorio de salida la página `web/index.html` (también como `playground/index.html` y `maker/index.html`), su
+directorio de salida la página `web/index.html` (también como `maker/index.html` y `space/index.html`), su
 `adapter.js` (los imports FFI y el arranque del `.wasm`), el `content/` y el `.wasm`. Solo compila el binario del cliente: `pack_atlas` y `remeasure_atlas`
 son herramientas nativas. La página va con un `viewport` que desactiva el zoom de pellizco y `touch-action: none` en el canvas: en iOS Safari eso evita que WebKit haga reconocimiento de gestos por toque —una pausa del hilo principal por toque que se leía como frames perdidos—.
 

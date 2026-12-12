@@ -581,6 +581,9 @@ impl Game {
                     crate::maker::Change::Overlay => self.show_overlay = !self.show_overlay,
                 }
             }
+            if outcome.start.is_some() {
+                self.start_world = outcome.start;
+            }
             if let Some(chunk) = outcome.rebake
                 && let Some(shadows) = self.shadows.as_mut()
             {

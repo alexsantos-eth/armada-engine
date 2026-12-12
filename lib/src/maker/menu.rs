@@ -32,6 +32,8 @@ const MAX_ROWS: usize = 6;
 pub(crate) enum Tab {
     Tools,
     Settings,
+    /// The seed of the world and the way to start one.
+    World,
 }
 
 /// What the panel shows under its tabs.
@@ -78,6 +80,12 @@ pub(crate) enum Action {
     Terrain,
     Overlay,
     FingerPaints,
+    /// Focuses the seed field.
+    FocusSeed,
+    /// Writes a random seed into the field.
+    RandomSeed,
+    /// Starts the game on the seed in the field, or on a random one when it is empty.
+    StartWorld,
 }
 
 /// How a widget is painted; the painter maps each to a piece of the kit.
@@ -154,6 +162,10 @@ pub(crate) struct Menu {
     pub(crate) typing: bool,
     pub(crate) category: Option<usize>,
     pub(crate) page: usize,
+    /// What the seed field holds.
+    pub(crate) seed: String,
+    /// Whether the keys go to the seed field instead of the search field.
+    pub(crate) on_seed: bool,
 }
 
 impl Default for Menu {
@@ -166,17 +178,46 @@ impl Default for Menu {
             typing: false,
             category: None,
             page: 0,
+            seed: String::new(),
+            on_seed: false,
         }
     }
 }
 
 /// The longest search a field takes.
 const SEARCH_LIMIT: usize = 24;
+/// The longest seed a field takes: a `u64` has at most 20 digits.
+const SEED_LIMIT: usize = 20;
+
+/// The seed a text stands for: its number when it is one, else a hash of the text, so that any
+/// word is a seed and the same word always gives the same world; `None` when it is empty.
+pub(crate) fn seed_from_text(text: &str) -> Option<u64> {
+    let text = text.trim();
+    if text.is_empty() {
+        return None;
+    }
+    if let Ok(number) = text.parse::<u64>() {
+        return Some(number);
+    }
+    // FNV-1a over the lowercased characters.
+    let mut hash: u64 = 0xcbf2_9ce4_8422_2325;
+    for byte in text.to_lowercase().bytes() {
+        hash ^= u64::from(byte);
+        hash = hash.wrapping_mul(0x0000_0100_0000_01b3);
+    }
+    Some(hash)
+}
 
 impl Menu {
     /// Takes a letter typed into the field: letters, digits, space and underscore, lowercased.
     pub(crate) fn push_char(&mut self, letter: char) {
         if !(letter.is_alphanumeric() || letter == ' ' || letter == '_') {
+            return;
+        }
+        if self.on_seed {
+            if letter != ' ' && self.seed.chars().count() < SEED_LIMIT {
+                self.seed.extend(letter.to_lowercase());
+            }
             return;
         }
         if self.search.chars().count() < SEARCH_LIMIT {
@@ -186,6 +227,10 @@ impl Menu {
     }
 
     pub(crate) fn pop_char(&mut self) {
+        if self.on_seed {
+            self.seed.pop();
+            return;
+        }
         self.search.pop();
         self.page = 0;
     }
@@ -202,6 +247,7 @@ impl Menu {
     pub(crate) fn close(&mut self) {
         self.open = false;
         self.typing = false;
+        self.on_seed = false;
         self.view = View::Tab;
     }
 }
@@ -397,15 +443,17 @@ pub(crate) fn lay_out(menu: &Menu, content: &Content<'_>, screen: (f32, f32)) ->
     let header_width = flow.width - target - GAP;
     match menu.view {
         View::Tab => {
-            let half = (header_width - GAP) / 2.0;
-            for (index, (tab, label)) in [(Tab::Tools, "Herramientas"), (Tab::Settings, "Ajustes")]
-                .into_iter()
-                .enumerate()
-            {
+            let tabs = [
+                (Tab::Tools, "Herramientas"),
+                (Tab::Settings, "Ajustes"),
+                (Tab::World, "Mundo"),
+            ];
+            let third = (header_width - GAP * 2.0) / 3.0;
+            for (index, (tab, label)) in tabs.into_iter().enumerate() {
                 let rect = Rect::new(
-                    flow.left + index as f32 * (half + GAP),
+                    flow.left + index as f32 * (third + GAP),
                     flow.y,
-                    half,
+                    third,
                     target,
                 );
                 widgets.push(
@@ -433,10 +481,13 @@ pub(crate) fn lay_out(menu: &Menu, content: &Content<'_>, screen: (f32, f32)) ->
         }
         (View::Tab, Tab::Tools) => tools(&mut widgets, content, &mut flow, target),
         (View::Tab, Tab::Settings) => settings(&mut widgets, content, &mut flow, target, compact),
+        (View::Tab, Tab::World) => world(&mut widgets, menu, content, &mut flow, target, compact),
     }
     // A panel that has less to show than room shrinks to it, so the world stays in view: the
     // picker keeps its full height (its pager sits at the bottom) unless the keyboard is up.
-    let keys_up = menu.view == View::Picker && menu.typing && content.touch;
+    let keys_up = menu.typing
+        && content.touch
+        && (menu.view == View::Picker || (menu.tab == Tab::World && menu.on_seed));
     if menu.view == View::Tab || keys_up {
         let used = flow.y - GAP + PAD - panel.y;
         if used < panel.h {
@@ -683,7 +734,7 @@ fn settings(
     switch(
         widgets,
         flow,
-        "Panel de datos",
+        "Mostrar datos",
         Action::Overlay,
         settings.overlay,
     );
@@ -693,6 +744,63 @@ fn settings(
             rect,
             Look::Text,
             "1-7 herramienta · R girar · Ctrl+Z deshacer · H datos",
+            Action::Nothing,
+        ));
+    }
+}
+
+/// The world tab: the seed field, a random seed and the button that starts a world with it, with
+/// the on-screen keyboard under the field while it is up.
+fn world(
+    widgets: &mut Vec<Widget>,
+    menu: &Menu,
+    content: &Content<'_>,
+    flow: &mut Flow,
+    target: f32,
+    compact: bool,
+) {
+    if !compact {
+        let rect = flow.row(target * 0.6);
+        widgets.push(Widget::new(
+            rect,
+            Look::Heading,
+            "Semilla del mundo",
+            Action::Nothing,
+        ));
+    }
+    let text = if menu.on_seed && menu.typing {
+        format!("{}|", menu.seed)
+    } else if menu.seed.is_empty() {
+        "Semilla (vacía: al azar)".to_owned()
+    } else {
+        menu.seed.clone()
+    };
+    let field = flow.row(target);
+    let editing = menu.typing && menu.on_seed;
+    widgets.push(Widget::new(field, Look::Field, text, Action::FocusSeed).on(editing));
+    if editing && content.touch {
+        keyboard(widgets, flow, target, compact);
+        return;
+    }
+    let cells = flow.grid(2, 2, target);
+    widgets.push(Widget::new(
+        cells[0],
+        Look::Chip,
+        "Aleatoria",
+        Action::RandomSeed,
+    ));
+    widgets.push(Widget::new(
+        cells[1],
+        Look::Chip,
+        "Empezar",
+        Action::StartWorld,
+    ));
+    if !compact {
+        let rect = flow.row(target * 0.8);
+        widgets.push(Widget::new(
+            rect,
+            Look::Text,
+            "Empezar abre un mundo nuevo con esa semilla",
             Action::Nothing,
         ));
     }
