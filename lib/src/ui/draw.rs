@@ -71,7 +71,13 @@ pub(super) fn is_held_on(rect: Rect, pointer: Option<(f32, f32)>) -> bool {
 /// Paints a button of the world: `paint` is told whether the pointer is held on it, and when it
 /// is the button is drawn sunk into its shadow, as the editor's buttons are.
 pub(super) fn sunk(rect: Rect, pressable: bool, paint: impl FnOnce(bool)) {
-    if pressable && is_held_on(rect, held_pointer()) {
+    sunk_while(rect, pressable, false, paint);
+}
+
+/// Like [`sunk`], and also sunk while `kept` is set: for a button that moves from under the
+/// pointer the moment it is pressed.
+pub(super) fn sunk_while(rect: Rect, pressable: bool, kept: bool, paint: impl FnOnce(bool)) {
+    if pressable && (kept || is_held_on(rect, held_pointer())) {
         let pivot = (rect.x + rect.w / 2.0, rect.y + rect.h / 2.0);
         posed(pivot, (PRESS_SCALE, PRESS_SCALE), 0.0, PRESS_OFFSET, || {
             paint(true)

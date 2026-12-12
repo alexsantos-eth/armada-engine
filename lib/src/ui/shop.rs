@@ -4,7 +4,7 @@
 use iso::economy::MerchantKind;
 use macroquad::prelude::*;
 
-use super::draw::{draw_icon, draw_label, draw_piece, fit_size, rgb, sunk, text_width};
+use super::draw::{draw_icon, draw_label, draw_piece, fit_size, rgb, sunk, sunk_while, text_width};
 use super::frame::ShopFrame;
 use super::skin::ClaySkin;
 use crate::shop::{MarketMark, ShopLayout, ShopRow, Tab, mark_pose, mark_rect};
@@ -197,7 +197,7 @@ pub(crate) fn draw_shop(skin: &ClaySkin, frame: &ShopFrame, layout: &ShopLayout)
     };
     for &(tab, rect, name) in tabs {
         let active = frame.tab == tab;
-        sunk(rect, true, |held| {
+        sunk_while(rect, true, frame.pressed == Some(tab), |held| {
             let piece = if held {
                 "shop_row_pressed"
             } else {

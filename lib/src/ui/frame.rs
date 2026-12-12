@@ -71,4 +71,6 @@ pub(crate) struct ShopFrame {
     pub(crate) tab: crate::shop::Tab,
     pub(crate) cursor: usize,
     pub(crate) rows: Vec<crate::shop::ShopRow>,
+    /// The tab the held pointer just pressed, which stays sunk even if it moved away.
+    pub(crate) pressed: Option<crate::shop::Tab>,
 }
