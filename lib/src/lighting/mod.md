@@ -2,6 +2,8 @@
 
 Este dominio de cliente implementa en Macroquad las sombras de nubes, siluetas, atlas y vistas derivados de `iso::lighting`. Materializa los cálculos puros de iluminación como recursos, máscaras y operaciones de presentación.
 
+`pickup_glow` es el brillo suave del color de la rareza que florece alrededor del jugador al recoger un ítem (lo pinta el shader de grado).
+
 Debe adaptar el dominio sin introducir reglas alternativas de luz o de fase. La gestión de texturas, cámaras auxiliares y materiales visuales permanece encapsulada en este límite de infraestructura.
 
 No es la fuente de verdad para geometría, exposición ni orden de sombras; esas decisiones pertenecen al crate `iso`.

@@ -21,7 +21,7 @@ pub fn tool_speed_tenths(tier: u8) -> u32 {
 }
 
 /// How rare an item is, which decides its price band in the economy and the colour of its slot.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Deserialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, serde::Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum ItemRarity {
     Common,
@@ -40,6 +40,30 @@ impl ItemRarity {
             Self::Rare => "slot_rare",
             Self::Epic => "slot_epic",
             Self::Legendary => "slot_legendary",
+        }
+    }
+
+    /// The colour of its glow when picked up, as the kit's `--ac-rarity-*` tokens (common is the
+    /// paper's cream).
+    pub fn glow_rgb(self) -> [u8; 3] {
+        match self {
+            Self::Common => [0xff, 0xf6, 0xe0],
+            Self::Uncommon => [0xa6, 0xd2, 0x7a],
+            Self::Rare => [0x7f, 0xb4, 0xe6],
+            Self::Epic => [0xb8, 0x8b, 0xdc],
+            Self::Legendary => [0xf0, 0x9a, 0x3e],
+        }
+    }
+
+    /// The semitones above the pickup chime's own note of the notes it gains: none for common,
+    /// then a third, a fifth, an octave and a tenth, one more for each step up.
+    pub fn chime_intervals(self) -> &'static [i32] {
+        match self {
+            Self::Common => &[],
+            Self::Uncommon => &[4],
+            Self::Rare => &[4, 7],
+            Self::Epic => &[4, 7, 12],
+            Self::Legendary => &[4, 7, 12, 16],
         }
     }
 }

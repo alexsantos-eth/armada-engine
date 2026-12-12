@@ -99,8 +99,11 @@ const SOUND_FILES: [(SoundEvent, &str); 24] = [
 ];
 
 /// The pickup chime and the semitones it is bundled raised by: one resampled copy for each pitch the
-/// pickup combo reaches (see `harvest::combo::LADDER`).
-const PITCHED_STEPS: [i32; 9] = [2, 4, 5, 7, 9, 11, 12, 14, 16];
+/// pickup combo reaches (see `harvest::combo::LADDER`) and the notes a rarity adds to it.
+const PITCHED_STEPS: std::ops::RangeInclusive<i32> = 1..=MAX_PITCH;
+
+/// The highest raised copy: the top of the combo ladder plus the top of a legendary chord.
+pub(crate) const MAX_PITCH: i32 = 32;
 
 /// Looping sounds the client bundles; see [`SOUND_FILES`].
 const LOOP_FILES: [(SoundLoop, &str); 13] = [

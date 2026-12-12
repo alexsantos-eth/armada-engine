@@ -340,3 +340,19 @@ fn every_rarity_names_its_slot_piece() {
     assert_eq!(ItemRarity::Epic.slot_piece(), "slot_epic");
     assert_eq!(ItemRarity::Legendary.slot_piece(), "slot_legendary");
 }
+
+#[test]
+fn each_step_up_adds_one_note_and_rarities_order() {
+    let all = [
+        ItemRarity::Common,
+        ItemRarity::Uncommon,
+        ItemRarity::Rare,
+        ItemRarity::Epic,
+        ItemRarity::Legendary,
+    ];
+    for (notes, rarity) in all.iter().enumerate() {
+        assert_eq!(rarity.chime_intervals().len(), notes);
+    }
+    assert!(all.windows(2).all(|pair| pair[0] < pair[1]));
+    assert_eq!(ItemRarity::Epic.glow_rgb(), [0xb8, 0x8b, 0xdc]);
+}
