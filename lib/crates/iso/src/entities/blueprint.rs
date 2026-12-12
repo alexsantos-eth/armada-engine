@@ -100,6 +100,10 @@ pub struct EntityShape {
     #[serde(default)]
     pub axis: EntityLengthAxis,
     pub collision: Vec<f64>,
+    /// One square over the middle of the whole footprint instead of one per cell: `collision` then
+    /// holds a single value, the square's side as a fraction of the footprint's longer side.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub whole_collision: bool,
 }
 
 fn one_row() -> i32 {

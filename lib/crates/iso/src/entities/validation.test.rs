@@ -21,6 +21,7 @@ fn blueprint(id: &str, length: i32, surfaces: Vec<TerrainMaterial>) -> EntityBlu
         id: id.to_owned(),
         asset: asset("/assets/tree/block.svg"),
         shape: EntityShape {
+            whole_collision: false,
             height: 2,
             length,
             width: 1,

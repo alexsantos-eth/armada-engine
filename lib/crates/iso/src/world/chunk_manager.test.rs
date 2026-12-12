@@ -23,6 +23,7 @@ fn catalog() -> EntityCatalog {
                 light: None,
             },
             shape: EntityShape {
+                whole_collision: false,
                 height: 2,
                 length: 1,
                 width: 1,
@@ -518,6 +519,7 @@ mod editing {
                 light: None,
             },
             shape: crate::entities::EntityShape {
+                whole_collision: false,
                 height: 1,
                 length: 2,
                 width: 1,
@@ -560,6 +562,7 @@ mod editing {
                 light: None,
             },
             shape: crate::entities::EntityShape {
+                whole_collision: false,
                 height: 1,
                 length: 1,
                 width: 1,

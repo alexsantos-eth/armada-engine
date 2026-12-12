@@ -41,6 +41,7 @@ fn rock(
             light: None,
         },
         shape: EntityShape {
+            whole_collision: false,
             height: 1,
             length: 1,
             width: 1,
@@ -103,6 +104,7 @@ fn the_decor_never_covers_what_already_stands() {
             light: None,
         },
         shape: EntityShape {
+            whole_collision: false,
             height: 1,
             length: 1,
             width: 1,

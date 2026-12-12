@@ -23,6 +23,7 @@ fn catalog() -> BiomeCatalog {
                     light: None,
                 },
                 shape: crate::entities::blueprint::EntityShape {
+                    whole_collision: false,
                     height: 2,
                     length: 1,
                     width: 1,

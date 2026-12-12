@@ -30,6 +30,7 @@ fn plant(length: i32) -> EntityBlueprint {
             light: None,
         },
         shape: EntityShape {
+            whole_collision: false,
             height: 1,
             length,
             width: 1,

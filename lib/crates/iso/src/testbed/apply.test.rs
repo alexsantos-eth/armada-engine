@@ -23,6 +23,7 @@ fn blueprint(id: &str) -> EntityBlueprint {
             light: None,
         },
         shape: EntityShape {
+            whole_collision: false,
             height: 1,
             length: 1,
             width: 1,

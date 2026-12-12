@@ -40,11 +40,15 @@ fn entity_catalog_matches_contract_fixture() {
             blueprint.id
         );
         assert!(
-            [
-                blueprint.shape.length as usize,
-                blueprint.shape.cell_count()
-            ]
-            .contains(&blueprint.shape.collision.len()),
+            if blueprint.shape.whole_collision {
+                blueprint.shape.collision.len() == 1
+            } else {
+                [
+                    blueprint.shape.length as usize,
+                    blueprint.shape.cell_count(),
+                ]
+                .contains(&blueprint.shape.collision.len())
+            },
             "collision per footprint cell for {}",
             blueprint.id
         );

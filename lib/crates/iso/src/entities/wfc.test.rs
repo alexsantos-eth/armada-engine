@@ -21,6 +21,7 @@ fn entities() -> EntityCatalog {
             light: None,
         },
         shape: EntityShape {
+            whole_collision: false,
             height: 1,
             length: 1,
             width: 1,
@@ -397,6 +398,7 @@ fn a_pier_grows_at_the_water_edge() {
                 light: None,
             },
             shape: EntityShape {
+                whole_collision: false,
                 height: 1,
                 length: 3,
                 width: 1,
@@ -711,6 +713,7 @@ fn a_blueprint_grows_on_an_additional_surface() {
                 light: None,
             },
             shape: EntityShape {
+                whole_collision: false,
                 height: 1,
                 length: 1,
                 width: 1,
