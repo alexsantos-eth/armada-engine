@@ -36,6 +36,17 @@ pub(crate) fn pointer_taps() -> Vec<(f32, f32)> {
     Vec::new()
 }
 
+/// Whether the mouse button or a finger is down.
+fn pointer_is_down() -> bool {
+    is_mouse_button_down(MouseButton::Left)
+        || touches().iter().any(|touch| {
+            matches!(
+                touch.phase,
+                TouchPhase::Started | TouchPhase::Moved | TouchPhase::Stationary
+            )
+        })
+}
+
 /// The keys of a real keyboard this frame, as shop commands while the shop is up (`open`).
 fn keyboard(open: bool) -> Vec<Command> {
     let mut commands = Vec::new();
@@ -72,10 +83,18 @@ const fn scripted(step: SceneTrade) -> Command {
 }
 
 impl Game {
-    /// Whether a menu (the shop, or the mobile inventory panel) is open over the world: the world
-    /// blurs behind it and the player cannot act until it closes.
+    /// Whether a menu (the shop, the inventory panel or the editor's menu) is open over the world.
+    /// The rule for every menu: while one is open nothing outside it takes input (no walking,
+    /// jumping, gathering, camera, backpack or world strokes).
     pub(crate) fn menu_open(&self) -> bool {
-        self.shop.is_some() || self.clay_hud.inventory_open
+        self.shop.is_some() || self.clay_hud.inventory_open || self.editor_menu_open()
+    }
+
+    /// Whether the editor's panel is open.
+    pub(crate) fn editor_menu_open(&self) -> bool {
+        self.maker
+            .as_ref()
+            .is_some_and(crate::maker::MakerSession::menu_open)
     }
 
     fn shop_stock(&self) -> ShopStock<'_> {
@@ -145,6 +164,9 @@ impl Game {
             .into_iter()
             .map(scripted)
             .collect();
+        if self.shop_pressed.is_some() && !pointer_is_down() {
+            self.shop_pressed = None;
+        }
         if self.script.is_none() {
             commands.extend(keyboard(self.shop.is_some()));
             for (x, y) in pointer_taps() {
@@ -223,6 +245,7 @@ impl Game {
         match layout.hit(x, y, rows.len()) {
             Hit::Tab(tab) => {
                 shop.press(ShopKey::Tab(tab), rows.len());
+                self.shop_pressed = Some(tab);
             }
             Hit::Row(index) if index == shop.cursor => self.confirm_shop(index),
             Hit::Row(index) => shop.cursor = index,
@@ -286,6 +309,7 @@ impl Game {
             tab: shop.tab,
             cursor: shop.cursor,
             rows: self.shop_rows(),
+            pressed: self.shop_pressed,
         })
     }
 

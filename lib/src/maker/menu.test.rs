@@ -64,6 +64,7 @@ fn laid(menu: &Menu, brush: &MakerBrush, touch: bool, armed: bool, screen: (f32,
         settings: SETTINGS,
         touch,
         armed,
+        backpack: false,
     };
     lay_out(menu, &content, screen)
 }
@@ -97,6 +98,17 @@ fn views() -> Vec<Menu> {
             view: View::Picker,
             typing: true,
             search: "tre".to_owned(),
+            ..open.clone()
+        },
+        Menu {
+            tab: Tab::World,
+            ..open.clone()
+        },
+        Menu {
+            tab: Tab::World,
+            typing: true,
+            on_seed: true,
+            seed: "42".to_owned(),
             ..open
         },
     ]
@@ -405,6 +417,7 @@ fn the_switches_and_the_light_show_the_settings_as_they_stand() {
         },
         touch: false,
         armed: true,
+        backpack: false,
     };
     let laid = lay_out(&views()[1], &content, (1440.0, 900.0));
     let on = |action| {
@@ -681,4 +694,101 @@ fn the_rectangles_a_touch_cannot_walk_through_follow_what_is_open() {
 fn the_labels_are_in_spanish() {
     assert_eq!(tool_label(MakerTool::Place), "Poner");
     assert_eq!(surface_label(TerrainMaterial::Water), "Agua");
+}
+
+#[test]
+fn a_seed_is_a_number_or_the_hash_of_a_word() {
+    assert_eq!(seed_from_text(""), None);
+    assert_eq!(seed_from_text("  "), None);
+    assert_eq!(seed_from_text("12345"), Some(12345));
+    assert_eq!(seed_from_text("armada"), seed_from_text("ARMADA"));
+    assert_ne!(seed_from_text("armada"), seed_from_text("armadas"));
+    assert!(seed_from_text("99999999999999999999999").is_some());
+}
+
+#[test]
+fn the_seed_field_takes_its_own_keys_and_keeps_the_search() {
+    let mut menu = Menu {
+        on_seed: true,
+        ..Menu::default()
+    };
+    for letter in "A 7!".chars() {
+        menu.push_char(letter);
+    }
+    assert_eq!(menu.seed, "a7");
+    assert!(menu.search.is_empty());
+    menu.pop_char();
+    assert_eq!(menu.seed, "a");
+    for _ in 0..40 {
+        menu.push_char('1');
+    }
+    assert_eq!(menu.seed.chars().count(), 20);
+}
+
+#[test]
+fn the_world_tab_offers_the_seed_a_random_one_and_start() {
+    let menu = Menu {
+        open: true,
+        tab: Tab::World,
+        ..Menu::default()
+    };
+    let laid = laid(
+        &menu,
+        &brush_with(MakerTool::Raise),
+        false,
+        true,
+        (1024.0, 768.0),
+    );
+    let has = |action| laid.widgets.iter().any(|widget| widget.action == action);
+    assert!(has(Action::FocusSeed) && has(Action::RandomSeed) && has(Action::StartWorld));
+}
+
+#[test]
+fn the_keyboard_serves_the_seed_field_on_touch() {
+    let menu = Menu {
+        open: true,
+        tab: Tab::World,
+        typing: true,
+        on_seed: true,
+        ..Menu::default()
+    };
+    let laid = laid(
+        &menu,
+        &brush_with(MakerTool::Raise),
+        true,
+        true,
+        (390.0, 844.0),
+    );
+    assert!(laid.widgets.iter().any(|w| w.action == Action::Type('7')));
+    assert!(!laid.widgets.iter().any(|w| w.action == Action::StartWorld));
+}
+
+#[test]
+fn the_world_tab_can_play_or_edit_the_seed() {
+    let menu = Menu {
+        open: true,
+        tab: Tab::World,
+        ..Menu::default()
+    };
+    let laid = laid(
+        &menu,
+        &brush_with(MakerTool::Raise),
+        false,
+        true,
+        (390.0, 844.0),
+    );
+    let has = |action| laid.widgets.iter().any(|widget| widget.action == action);
+    assert!(has(Action::StartWorld) && has(Action::EditWorld));
+}
+
+#[test]
+fn the_gear_sits_left_of_the_backpack_when_the_hud_has_one() {
+    let width = 1280.0;
+    let clear = gear_rect(width, false);
+    let beside = gear_rect(width, true);
+    // The HUD's backpack: 56 px square at a 20 px margin from the corner.
+    let backpack = Rect::new(width - 20.0 - 56.0, 20.0, 56.0, 56.0);
+    assert!(clear.overlaps(&backpack), "that is the overlap being fixed");
+    assert!(!beside.overlaps(&backpack));
+    assert!(beside.x + beside.w <= backpack.x);
 }

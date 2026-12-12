@@ -318,7 +318,17 @@ impl Game {
             .collect(feet, &mut self.carried.inventory, &self.items, ticks);
         if !collected.gained.is_empty() {
             let raised = self.combo.pick();
+            let rarest = collected
+                .gained
+                .iter()
+                .filter_map(|gain| self.items.item(&gain.item))
+                .map(|def| def.rarity)
+                .max()
+                .unwrap_or(iso::items::ItemRarity::Common);
             self.audio.play_pitched(SoundEvent::ItemCollect, raised);
+            self.arpeggio
+                .queue(raised, rarest.chime_intervals(), crate::services::MAX_PITCH);
+            self.pending_sparks = self.pending_sparks.max(Some(rarest));
             self.pending_gains.extend(collected.stacks);
             self.gain_note = Some((
                 crate::harvest::hotbar::gain_text(&collected.gained, &self.items),
@@ -410,13 +420,13 @@ impl Game {
             self.look.read(self.touch.camera_gesture(), frame_ms)
         };
         self.camera_rig.step(looking, frame_ms, (width, height));
-        if typing {
-            // The search field has the keyboard: nothing walks or acts while it types.
+        if typing || self.editor_menu_open() {
+            // A field has the keyboard, or the editor's menu is open: nothing walks or acts.
             input = NormalizedInput::default();
         }
         self.update_shop(&mut input);
-        if self.clay_hud.inventory_open || self.intro.is_some() {
-            // An open inventory or the opening shot is an overlay: nothing moves or acts under it.
+        if self.menu_open() || self.intro.is_some() {
+            // An open menu or the opening shot is an overlay: nothing moves or acts under it.
             input = NormalizedInput::default();
         }
         self.player.walk = input.walk;
@@ -464,6 +474,9 @@ impl Game {
         }
 
         self.combo.advance(frame_ms);
+        for note in self.arpeggio.advance(frame_ms) {
+            self.audio.play_pitched(SoundEvent::ItemCollect, note);
+        }
         let ticks = frame_ticks(self.stepper.consume_frame(frame_ms));
         if ticks > 0 {
             let _ = self.clock.advance(u64::from(ticks));
@@ -566,6 +579,9 @@ impl Game {
                     crate::maker::Change::Terrain => self.show_terrain = !self.show_terrain,
                     crate::maker::Change::Overlay => self.show_overlay = !self.show_overlay,
                 }
+            }
+            if outcome.start.is_some() {
+                self.start_world = outcome.start;
             }
             if let Some(chunk) = outcome.rebake
                 && let Some(shadows) = self.shadows.as_mut()

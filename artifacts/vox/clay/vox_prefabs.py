@@ -708,16 +708,17 @@ def posed(boxes, turn, x, y, z):
 
 SHIP_U = 14          # one brick of the ship, in voxels
 SHIP_GAP, SHIP_R = 0.35, 1.5   # the seam between bricks and the roundness of their edges: fine, like the reference
-NOSE_GAP, NOSE_R = 1.2, 1.6    # the front panes sit on the round of the dome, where a seam hides: wider and rounder
-CANOPY_GAP = 0.8               # the canopy's panes keep a slightly wider seam so their divisions read
+NOSE_R = 1.6                   # the canopy's front panes are rounder than the hull bricks
+CORE_IN = 1.5                  # how far the canopy's glass core sits inside its panes, in voxels
+CANOPY_GAP = 0.4               # the canopy's panes: a seam as fine as the hull's, so the glass reads as one dome
 
 
-def _cut_from(b, body, keep=False):
+def _cut_from(b, body, keep=False, plane=None):
     """The brick `b` cut from the rounded solid `body` (centre, half sizes, exponents ex (tail,
     nose), ey, ez; voxels, the piece's frame): the solid kept in the brick's own frame."""
     centre, half, ex, ey, ez = body
     return dict(b, body=dict(c=[centre[a] * SCALE - b["c"][a] for a in range(3)], h=[h * SCALE for h in half],
-                             ex=list(ex), ey=ey, ez=ez, **({"keep": True} if keep else {})))
+                             ex=list(ex), ey=ey, ez=ez, **({"keep": True} if keep else {}), **({"plane": list(plane)} if plane else {})))
 
 
 def _inside(body, p):
@@ -807,9 +808,12 @@ def ship_canopy(_color):
     out = []
     for i in range(4):
         v = i - 1.5
-        out += [_cut_from(ship_block(0, v, w, (1, 1, 1), GLASS, CANOPY_GAP, SHIP_R), dome) for w in (0, 1)]
+        out += [_cut_from(ship_block(0, v, w, (1, 1, 1), GLASS, CANOPY_GAP, SHIP_R), dome, plane=(0, 1, 2)) for w in (0, 1)]
         for w in (0, 1):                                   # the front: two panes, one over the other, two long and one tall
-            out.append(_cut_from(ship_block(1, v, w, (2, 1, 1), GLASS, NOSE_GAP, NOSE_R), dome, keep=True))
+            out.append(_cut_from(ship_block(1, v, w, (2, 1, 1), GLASS, CANOPY_GAP, NOSE_R), dome, keep=True, plane=(0, 1, 2)))
+    inner = (dome[0], tuple(h - CORE_IN for h in dome[1]), dome[2], dome[3], dome[4])      # a glass core under the panes: no seam shows the dark inside
+    core = dict(box(U, 0, 0, 3 * U - 2 * CORE_IN, 4 * U - 2 * CORE_IN, 2 * U - CORE_IN, GLASS, SHIP_R), crisp=True)
+    out.append(_cut_from(core, inner, plane=(0, 1, 2)))
     return out
 
 
@@ -856,11 +860,6 @@ def ship_engine(color):
     return out
 
 
-def ship_brick(color):
-    """One loose brick of the ship."""
-    return [dict(box(0, 0, 0, SHIP_U, SHIP_U, SHIP_U, color, 2.6), crisp=True)]
-
-
 def ship():
     """The whole ship, level, from its pieces: the hull with the canopy on its middle, the fin over
     its back, a striped wing each side and the two tyre engines at the tail. The middle of the
@@ -893,7 +892,6 @@ PIECES = {
     "ship_fin": (ship_fin, {"": CREAM}),
     "ship_wing": (ship_wing, {"": RED}),
     "ship_engine": (ship_engine, {"": SHIP_DARK}),
-    "ship_brick": (ship_brick, dict(cream=CREAM, red=RED)),
     "earth_mound": (lambda c: [box(0, 0, 0, 36, 30, 16, c, 7), box(2, 2, 14, 22, 18, 7, c, 4)], dict(earth=EARTH, dark=EARTH_DARK)),
     "leaf_block": (leaf(26, 26, 26, 6), LEAVES),
     "leaf_block_small": (leaf(20, 20, 20, 5), LEAVES),
@@ -1155,7 +1153,8 @@ def _shape_entry(b, at):
     if b.get("body"):       # the rounded solid it is cut from, in its own frame: a curved brick stays curved
         body = b["body"]
         entry["body"] = dict(c=[round(v / SCALE, 3) for v in body["c"]], h=[round(v / SCALE, 3) for v in body["h"]],
-                             ex=list(body["ex"]), ey=body["ey"], ez=body["ez"], **({"keep": True} if body.get("keep") else {}))
+                             ex=list(body["ex"]), ey=body["ey"], ez=body["ez"], **({"keep": True} if body.get("keep") else {}),
+                             **({"plane": list(body["plane"])} if body.get("plane") else {}))
     return entry
 
 

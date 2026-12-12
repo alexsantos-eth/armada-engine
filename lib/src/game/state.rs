@@ -138,14 +138,16 @@ pub(crate) struct Game {
     pub(crate) touch: TouchControls,
     /// The logical world clock; only the fixed step advances it.
     pub(crate) clock: WorldClock,
-    /// A phase picked by hand from the playground HUD, overriding the clock until it is unpicked;
+    /// A phase picked by hand (the maker's light setting or a scene), overriding the clock;
     /// `None` means the phase follows the game clock.
     pub(crate) phase_override: Option<iso::lighting::BakePhase>,
     pub(crate) tile_metrics: SceneMetrics,
     /// The editing session, on the `/maker` route only; `None` plays the streamed world.
     pub(crate) maker: Option<MakerSession>,
-    /// Whether the development readout (title, phases, performance) is drawn over the game.
+    /// Whether the stats are written over the game as plain text.
     pub(crate) show_overlay: bool,
+    /// The seed of a world the editor was asked to start; the frame loop hands it to the boot.
+    pub(crate) start_world: Option<crate::maker::WorldStart>,
     /// The scripted run in flight, when a scene file is driving the game; `None` reads input.
     pub(crate) script: Option<crate::testbed::ScriptRun>,
     /// Whether the world streams around the player.
@@ -176,6 +178,9 @@ pub(crate) struct Game {
     pub(crate) market: iso::economy::Market,
     /// The shop the player has open, if any; never saved.
     pub(crate) shop: Option<crate::shop::Shop>,
+    /// The shop tab a press just switched to, drawn sunk until the pointer is let go: the list
+    /// changes size with the tab, so the tab moves from under the pointer.
+    pub(crate) shop_pressed: Option<crate::shop::Tab>,
     /// Pixels of blur behind an open menu this frame (see `rendering::backdrop`).
     pub(crate) menu_blur: f32,
     /// The opening shot, while it plays; `None` once it is over (or for a run that has none).
@@ -202,6 +207,12 @@ pub(crate) struct Game {
     pub(crate) gain_note: Option<(String, f64)>,
     /// The run of pickups the chime climbs with; view state.
     pub(crate) combo: crate::harvest::combo::PickupCombo,
+    /// The notes a rarer pickup adds to its chime, still to sound.
+    pub(crate) arpeggio: crate::harvest::arpeggio::Arpeggio,
+    /// The sparks a pickup throws up around the player.
+    pub(crate) pickup_sparks: crate::effects::pickup_sparks::PickupSparks,
+    /// The rarity of the pickup whose sparks are yet to be thrown.
+    pub(crate) pending_sparks: Option<iso::items::ItemRarity>,
     /// What the player picked up since the last frame was drawn, for the HUD's flights.
     pub(crate) pending_gains: Vec<iso::drops::StackGain>,
     /// The exported UI kit the HUD draws with; `None` when `content/ui/` cannot be loaded (the
@@ -504,7 +515,8 @@ impl Game {
             ms_per_frame: 3.0,
         });
 
-        let blank = scene.map_or(route.edits_the_world(), |scene| {
+        // The editor opens one flat chunk, unless it was asked for the world of a seed.
+        let blank = scene.map_or(route.edits_the_world() && landed.is_none(), |scene| {
             scene.world == iso::testbed::SceneWorld::Blank
         });
         let archive = if !keeps_save {
@@ -599,7 +611,11 @@ impl Game {
         // The editor route opens a session; so does a scene that asks to look at its menus.
         let scene_maker = scene.and_then(|scene| scene.maker.as_ref());
         let maker = (route.edits_the_world() || scene_maker.is_some()).then(|| {
-            let session = MakerSession::new(MAKER_CHUNK);
+            let session = if blank {
+                MakerSession::new(MAKER_CHUNK)
+            } else {
+                MakerSession::new(to_chunk_coord(centre)).over_world()
+            };
             match scene_maker {
                 Some(state) => session.opened_by(state, manager.catalog()),
                 None => session,
@@ -675,10 +691,10 @@ impl Game {
             tile_metrics,
             clock: WorldClock::default(),
             maker,
-            show_overlay: route.shows_overlay()
-                || scene
-                    .and_then(|scene| scene.maker.as_ref())
-                    .is_some_and(|maker| maker.overlay),
+            show_overlay: scene
+                .and_then(|scene| scene.maker.as_ref())
+                .is_some_and(|maker| maker.overlay),
+            start_world: None,
             script: None,
             streams: !blank,
             persists: keeps_save,
@@ -699,6 +715,7 @@ impl Game {
             economy,
             wallet,
             shop: None,
+            shop_pressed: None,
             menu_blur: 0.0,
             held_share,
             intro: scene.and_then(|scene| scene.intro).map_or_else(
@@ -720,6 +737,9 @@ impl Game {
             harvest_status: iso::harvest::HarvestStatus::Idle,
             gain_note: None,
             combo: crate::harvest::combo::PickupCombo::default(),
+            arpeggio: crate::harvest::arpeggio::Arpeggio::default(),
+            pickup_sparks: crate::effects::pickup_sparks::PickupSparks::default(),
+            pending_sparks: None,
             pending_gains: Vec::new(),
             clay_skin,
             clay_hud: crate::ui::ClayHud::default(),

@@ -17,7 +17,8 @@
     { "item": "bone", "coins": 4 },
     { "item": "copper_ore", "coins": 12 },
     { "item": "amber", "coins": 20 },
-    { "item": "scrap", "coins": 3 }
+    { "item": "aileron", "coins": 15 },
+    { "item": "thruster", "coins": 18 }
   ],
   "goods": [
     { "tool": "bone_axe", "coins": 30 },

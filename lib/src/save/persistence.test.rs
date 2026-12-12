@@ -113,9 +113,9 @@ fn a_native_run_asks_for_a_fresh_world_with_its_flag() {
     let args = |list: &[&str]| list.iter().map(|s| s.to_string()).collect::<Vec<_>>();
     assert!(asks_for_fresh(args(&["iso-core", "--fresh"]).iter()));
     assert!(asks_for_fresh(
-        args(&["iso-core", "--playground", "--fresh"]).iter()
+        args(&["iso-core", "--maker", "--fresh"]).iter()
     ));
-    assert!(!asks_for_fresh(args(&["iso-core", "--playground"]).iter()));
+    assert!(!asks_for_fresh(args(&["iso-core", "--maker"]).iter()));
 }
 
 #[test]

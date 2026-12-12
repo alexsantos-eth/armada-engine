@@ -2,6 +2,7 @@
 
 use super::*;
 use crate::ui::{HudLayout, PackTab, UiFrame, UiGain, UiStack};
+use iso::items::ItemRarity;
 
 fn frame() -> UiFrame {
     UiFrame {
@@ -13,6 +14,7 @@ fn frame() -> UiFrame {
                 item: "wood".into(),
                 name: "Madera".into(),
                 count: 6,
+                rarity: ItemRarity::Common,
             }),
             None,
         ],

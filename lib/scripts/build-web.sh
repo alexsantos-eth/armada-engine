@@ -14,10 +14,9 @@
 #   2. Compile the client to WebAssembly (release, locked).
 #   3. Copy the loader page, its adapter, the UI kit (web/ui/), content/, the .wasm and the
 #      PWA files (manifest.json, sw.js, icons/) into the output directory.
-#   4. Emit the same loader page also at playground/index.html, maker/index.html and
-#      space/index.html: `/playground` is the development surface with the GUI, `/maker`
-#      is the world editor over one flat chunk, `/space` is the space minigame that lands
-#      in the game, and `/` paints no GUI at all. The page's
+#   4. Emit the same loader page also at maker/index.html and space/index.html: `/maker`
+#      is the world editor over one flat chunk (it can also start a world from a seed),
+#      `/space` is the space minigame that lands in the game, and `/` is the plain game. The page's
 #      <base href="/"> makes every relative URL resolve against the site root, so the
 #      copies share the same .wasm and content/.
 #
@@ -49,7 +48,7 @@ echo "==> Assembling $out_dir"
 rm -rf "$out_dir"
 mkdir -p "$out_dir"
 cp web/index.html "$out_dir/index.html"
-for route in playground maker space; do
+for route in maker space; do
   mkdir -p "$out_dir/$route"
   cp web/index.html "$out_dir/$route/index.html"
 done

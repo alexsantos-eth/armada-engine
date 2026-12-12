@@ -288,6 +288,8 @@ pub enum SceneMakerMenu {
     Picker,
     /// The panel on its settings tab.
     Settings,
+    /// The panel on its world tab: the seed and the start button.
+    World,
 }
 
 /// The editor's own state a scene starts from, so a run can look at its menus.

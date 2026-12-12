@@ -5,7 +5,10 @@
 use iso::assets::SpriteLayout;
 use macroquad::prelude::*;
 
-use super::draw::{draw_label, draw_piece, fit_size, posed, rgb, text_width};
+use super::draw::{
+    PRESS_OFFSET, PRESS_SCALE, draw_label, draw_piece, fit_size, held_pointer, posed, rgb,
+    text_width,
+};
 use super::shop::centred_origin;
 use super::skin::ClaySkin;
 use crate::assets::sprites::SpriteAtlas;
@@ -166,32 +169,12 @@ fn draw_tile(skin: &ClaySkin, atlas: &SpriteAtlas, widget: &Widget, ink: Color) 
     }
 }
 
-/// How far a held button slides into its own shadow, and how much it shrinks (the kit's `--ac-press-*`).
-const PRESS_OFFSET: (f32, f32) = (3.0, 4.0);
-const PRESS_SCALE: f32 = 0.96;
-
 /// Whether `widget` is a button that sinks under a finger or the mouse held on it.
 fn sinks(widget: &Widget) -> bool {
     matches!(
         widget.look,
-        Look::Gear | Look::Chip | Look::Key | Look::KeyAccent
+        Look::Gear | Look::Close | Look::Chip | Look::Key | Look::KeyAccent
     )
-}
-
-/// Where the pointer is while it is held down: the mouse button, or the first touch.
-fn held_pointer() -> Option<(f32, f32)> {
-    if is_mouse_button_down(MouseButton::Left) {
-        return Some(mouse_position());
-    }
-    touches()
-        .iter()
-        .find(|touch| {
-            matches!(
-                touch.phase,
-                TouchPhase::Started | TouchPhase::Moved | TouchPhase::Stationary
-            )
-        })
-        .map(|touch| (touch.position.x, touch.position.y))
 }
 
 /// Whether the held pointer is on `widget`, so it draws sunk.

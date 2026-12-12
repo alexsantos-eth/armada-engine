@@ -160,3 +160,31 @@ fn a_press_on_the_menu_is_told_apart_from_a_press_on_the_world() {
     assert!(!press_lands_on_menu(&widgets, &[(500.0, 500.0)]));
     assert!(!press_lands_on_menu(&widgets, &[]));
 }
+
+#[test]
+fn a_started_world_takes_the_seed_in_the_field_or_a_random_one() {
+    let mut session = MakerSession::new(ChunkCoord { cx: 0, cy: 0 });
+    session.menu.seed = "777".to_owned();
+    assert_eq!(session.start_seed(), 777);
+    session.menu.seed.clear();
+    let _ = session.start_seed();
+}
+
+#[test]
+fn a_press_the_menu_took_is_still_the_menus_after_it_closed() {
+    let mut session = MakerSession::new(ChunkCoord { cx: 0, cy: 0 });
+    assert!(!session.covers(5.0, 5.0));
+    session.eaten.push((5.0, 5.0));
+    assert!(session.covers(5.0, 5.0));
+    assert!(!session.covers(6.0, 5.0));
+}
+
+#[test]
+fn the_editor_menu_is_open_only_while_its_panel_is() {
+    let mut session = MakerSession::new(ChunkCoord { cx: 0, cy: 0 });
+    assert!(!session.menu_open());
+    session.menu.open = true;
+    assert!(session.menu_open());
+    session.menu.close();
+    assert!(!session.menu_open());
+}

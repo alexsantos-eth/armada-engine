@@ -50,6 +50,9 @@ const MARK_HEIGHT: f64 = 1.05;
 /// How much higher the hand floats over a wreck than a coin over a stall, in tiles of height.
 const HAND_EXTRA: f64 = 0.35;
 
+/// Blocks above the feet the sparks of a pickup start at: about the middle of the body.
+const SPARK_LIFT: f64 = 0.2;
+
 /// This view's projection with its origin at `(origin_x, origin_y)`: the tile metrics are the
 /// scene's, the origin follows the camera.
 pub(crate) fn preview_projection(
@@ -1742,6 +1745,17 @@ impl Game {
                 &elevation_at,
             );
         }
+        if let Some(rarity) = self.pending_sparks.take() {
+            self.pickup_sparks.burst(
+                rarity,
+                // The figure is drawn at the middle of its column, half a column past `rp`.
+                (rp.x + 0.5, rp.y + 0.5),
+                rp.elevation + rp.height + SPARK_LIFT,
+                rp.elevation,
+            );
+        }
+        self.pickup_sparks.update(frame_ms);
+        self.pickup_sparks.collect(projection, &mut self.draws);
         self.dust.collect(projection, &mut self.draws);
         let manager = &self.manager;
         self.debris.advance(frame_ms, &|x, y| {

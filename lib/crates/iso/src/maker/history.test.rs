@@ -74,3 +74,10 @@ fn a_history_with_no_room_keeps_nothing() {
     history.record(snapshot(&manager, &dressing, CHUNK).expect("the chunk is loaded"));
     assert_eq!(history.len(), 0);
 }
+
+#[test]
+fn a_snapshot_remembers_which_chunk_it_was_taken_of() {
+    let (manager, dressing) = maker_world();
+    let step = snapshot(&manager, &dressing, CHUNK).expect("the chunk is loaded");
+    assert_eq!(step.coord(), CHUNK);
+}

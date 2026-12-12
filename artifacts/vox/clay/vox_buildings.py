@@ -432,18 +432,11 @@ def house_garden_wood():
     return out + put("barrel", 40, 150, 0) + put("crate", 60, -48, 0)
 
 
-# where the bricks that come loose lie round the wreck (x, y, colour): bare hands take them
-LOOSE_BRICKS = [(112, 22, "red"), (104, 112, "cream"), (120, 66, "cream"), (64, 122, "red")]
-
-
 def crashed_ship():
     """crashed_ship: the player's red-and-cream ship (vox_prefabs.ship, piece by piece: hull, canopy, fin,
-    wings and tyre engines), tipped nose down, with a few bricks lying loose around it. Gathering it
-    blows the whole ship apart into its pieces; the loose bricks (collect) are what the player keeps."""
-    out = posed(ship(), matmul(rot_y(0.08), rot_x(0.04)), 64, 64, -3)
-    for x, y, color in LOOSE_BRICKS:
-        out += put("ship_brick", x, y, 0, color, collect=True)
-    return out
+    wings and tyre engines), tipped nose down. Gathering it blows the whole ship apart into its
+    pieces; the wings (ailerons) and the tyre engines (thrusters) are the ones the player keeps."""
+    return posed(ship(), matmul(rot_y(0.08), rot_x(0.04)), 64, 64, -3)
 
 
 # ------------------------------------------------------------------------------ buildings

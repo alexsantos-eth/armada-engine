@@ -1,0 +1,59 @@
+{
+  "world": "procedural",
+  "window": [
+    1280,
+    800
+  ],
+  "zoom": 1.4,
+  "phase": "day",
+  "centre": [
+    205,
+    205
+  ],
+  "player": [
+    205,
+    205
+  ],
+  "touch": false,
+  "maker": {
+    "menu": "closed",
+    "tool": "raise"
+  },
+  "edits": [
+    {
+      "raise": {
+        "at": [
+          205,
+          201
+        ],
+        "times": 2
+      }
+    },
+    {
+      "raise": {
+        "at": [
+          206,
+          201
+        ],
+        "times": 2
+      }
+    },
+    {
+      "raise": {
+        "at": [
+          207,
+          201
+        ],
+        "times": 2
+      }
+    }
+  ],
+  "steps": [
+    "settle",
+    {
+      "shot": "maker-seeded-closed.png"
+    }
+  ],
+  "out": "shots/pr-maker-seeded-closed",
+  "seed": 424242
+}

@@ -4,7 +4,7 @@ Dominio de cliente (`iso-core`) que siembra y dibuja las partículas de ambiente
 
 ## Qué hace falta fuera
 
-- El reloj del mundo (`Game::clock`) y el override del HUD (`Game::phase_override`, en nativo y `/playground`), para saber la fase con `iso::lighting::phase_at`.
+- El reloj del mundo (`Game::clock`) y el override de luz (`Game::phase_override`, desde el editor o una escena), para saber la fase con `iso::lighting::phase_at`.
 - El `ChunkManager`, para la altura del suelo (`column_at(...).elevation`), la superficie (`c.surface`) y la fuerza del viento del bioma (`biomes()` → `world.biome(x, y).wind_strength`). Sin biomas en juego, `iso::wind::DEFAULT_WIND_STRENGTH`.
 
 ## API pública

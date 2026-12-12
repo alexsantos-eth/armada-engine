@@ -3,10 +3,8 @@
 /// What this process runs.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Route {
-    /// The game as it is presented: no overlay.
+    /// The game as it is presented: the stats stay hidden until `H` shows them.
     Plain,
-    /// The development surface: the overlay over the streamed world.
-    Playground,
     /// The world editor over one flat chunk.
     Maker,
     /// A scripted run over the world a scene file describes, with no input of its own.
@@ -17,19 +15,15 @@ pub(crate) enum Route {
 }
 
 impl Route {
-    /// Whether this route paints the overlay.
-    pub(crate) fn shows_overlay(self) -> bool {
-        matches!(self, Self::Playground)
-    }
-
-    /// Whether the player can show or hide the overlay with the `H` key.
+    /// Whether the player can show or hide the stats with the `H` key; the editor has its own
+    /// switch in the settings.
     pub(crate) fn toggles_overlay(self) -> bool {
-        matches!(self, Self::Plain | Self::Playground)
+        matches!(self, Self::Plain)
     }
 
     /// Whether this route loads and writes the player's save.
     pub(crate) fn keeps_the_save(self) -> bool {
-        matches!(self, Self::Plain | Self::Playground)
+        matches!(self, Self::Plain)
     }
 
     /// Whether this route starts in space and lands in the plain game.
@@ -46,9 +40,6 @@ impl Route {
 /// The argument that opens the editor on a native build.
 #[cfg(any(not(target_arch = "wasm32"), test))]
 const MAKER_FLAG: &str = "--maker";
-/// The argument that runs a native build with the overlay on from the first frame.
-#[cfg(any(not(target_arch = "wasm32"), test))]
-const PLAYGROUND_FLAG: &str = "--playground";
 /// The argument that opens the space minigame on a native build.
 #[cfg(any(not(target_arch = "wasm32"), test))]
 const SPACE_FLAG: &str = "--space";
@@ -77,12 +68,11 @@ fn browser_path() -> Option<String> {
     String::from_utf8(output).ok()
 }
 
-/// The route rule: `/playground` is the development surface, `/maker` the editor, `/space` the
-/// space minigame, optionally with a trailing slash; everything else is the plain presentation.
+/// The route rule: `/maker` is the editor, `/space` the space minigame, optionally with a trailing
+/// slash; everything else is the plain presentation.
 #[cfg(any(target_arch = "wasm32", test))]
 fn route_for_path(path: &str) -> Route {
     match path.trim_end_matches('/') {
-        "/playground" => Route::Playground,
         "/maker" => Route::Maker,
         "/space" => Route::Space,
         _ => Route::Plain,
@@ -90,16 +80,13 @@ fn route_for_path(path: &str) -> Route {
 }
 
 /// The route a native run takes: the game as it is presented, unless its arguments ask for the
-/// editor, for the overlay on from the start, for the space minigame, or for a scripted scene.
+/// editor, for the space minigame, or for a scripted scene.
 #[cfg(any(not(target_arch = "wasm32"), test))]
 fn native_route<'a>(arguments: impl Iterator<Item = &'a String>) -> Route {
     let mut route = Route::Plain;
     for argument in arguments {
         if argument == MAKER_FLAG {
             route = Route::Maker;
-        }
-        if argument == PLAYGROUND_FLAG {
-            route = Route::Playground;
         }
         if argument == SPACE_FLAG {
             route = Route::Space;

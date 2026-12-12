@@ -55,8 +55,9 @@ fn frame_sample(
     }
 }
 
-/// Runs the game until the player quits.
-pub(crate) async fn run(mut game: Game, route: Route) {
+/// Runs the game until the player quits, or until the editor asks to start a world: then it
+/// returns what to open.
+pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::WorldStart> {
     let scripted = game.script.is_some();
     let initial_phase = game
         .shadows
@@ -78,9 +79,10 @@ pub(crate) async fn run(mut game: Game, route: Route) {
             )
         };
 
-        let Some(view) = game.update(frame_ms) else {
-            return;
-        };
+        let view = game.update(frame_ms)?;
+        if let Some(start) = game.start_world.take() {
+            return Some(start);
+        }
         let after_simulation = view.after_simulation;
 
         let phase = game
@@ -192,19 +194,29 @@ pub(crate) async fn run(mut game: Game, route: Route) {
                 crate::ui::PackLayout::new(width, height, frame.slots.len(), frame.tools.len());
             game.clay_hud.apply(&frame, &gains, (width, height));
             game.clay_hud.advance(frame_ms);
-            game.clay_hud.held = frame.action.is_some() && action_pressed(&layout);
+            game.clay_hud.held =
+                frame.action.is_some() && !game.menu_open() && action_pressed(&layout);
             // The backpack opens from a press on its icon or from the I key; Escape closes it.
             // While the shop is open it is the menu on screen, so the backpack waits.
             if game.shop.is_none() {
+                // A press on the editor's menu belongs to the menu, whatever lies under it.
                 let presses: Vec<Touch> = crate::game::shop::pointer_taps()
                     .into_iter()
+                    .filter(|(x, y)| {
+                        !game.editor_menu_open()
+                            && !game
+                                .maker
+                                .as_ref()
+                                .is_some_and(|session| session.covers(*x, *y))
+                    })
                     .map(|(x, y)| Touch {
                         id: 0,
                         phase: TouchPhase::Started,
                         position: vec2(x, y),
                     })
                     .collect();
-                let sound = if is_key_pressed(KeyCode::I) {
+                let typing = game.maker.as_ref().is_some_and(|session| session.typing());
+                let sound = if is_key_pressed(KeyCode::I) && !typing {
                     Some(game.clay_hud.toggle_inventory())
                 } else if is_key_pressed(KeyCode::Escape) {
                     game.clay_hud.close_inventory()
@@ -227,9 +239,6 @@ pub(crate) async fn run(mut game: Game, route: Route) {
                 prompt.as_ref(),
                 game.gain_note.as_ref().map(|(text, _)| text.as_str()),
             );
-        }
-        if game.show_overlay {
-            draw_rectangle_lines(16.0, 16.0, width - 32.0, height - 32.0, 2.0, SKYBLUE);
         }
         let after_draw = get_time();
 
@@ -265,9 +274,8 @@ pub(crate) async fn run(mut game: Game, route: Route) {
                 elevation,
                 chunks_alive,
             );
-            let touch_visible = game.touch.visible();
             let time_text = iso::time::format_clock_time(iso::time::clock_time(game.clock.tick));
-            let clicks = draw_hud(
+            draw_hud(
                 &mut game.ui,
                 &game.perf,
                 crate::gui::PerfCounts {
@@ -276,21 +284,10 @@ pub(crate) async fn run(mut game: Game, route: Route) {
                 },
                 frame_ms,
                 crate::gui::HudWorld {
-                    touch_visible,
-                    phase,
-                    jetpack: game.jetpack,
                     clock: &time_text,
+                    seed: game.world_seed,
                 },
             );
-            if let Some(clicked) = clicks.phase {
-                game.phase_override = match game.phase_override {
-                    Some(current) if current == clicked => None,
-                    _ => Some(clicked),
-                };
-            }
-            if clicks.jetpack {
-                game.toggle_jetpack();
-            }
         } else {
             game.ui.messages.clear();
         }
