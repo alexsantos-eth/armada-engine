@@ -1,0 +1,10 @@
+{
+  "world": "procedural",
+  "window": [1200, 760],
+  "zoom": 1.1,
+  "phase": "day",
+  "centre": [-12, 142],
+  "player": [-13, 142],
+  "downloading": 0.55,
+  "steps": ["settle", { "shot": "pr-loading-screen.png" }]
+}

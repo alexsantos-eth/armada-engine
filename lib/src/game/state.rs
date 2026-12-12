@@ -3,7 +3,7 @@
 use iso::assets::{AssetManifest, validate_manifest};
 use iso::camera::{Camera, CameraFocus};
 use iso::entities::{EntityCatalog, validate_catalog};
-use iso::grid::to_chunk_coord;
+use iso::grid::{WorldCoord, to_chunk_coord};
 use iso::lighting::phase_at;
 use iso::player::physics::{create_player, find_player_spawn, get_player_render_position};
 use iso::simulation::FixedStepper;
@@ -75,8 +75,6 @@ pub(crate) struct Game {
     pub(crate) last_save: f64,
     pub(crate) unsaved_changes: bool,
     pub(crate) atlas: SpriteAtlas,
-    /// The sheets that load after the first frame; `None` once they have all arrived.
-    pub(crate) deferred: Option<crate::assets::deferred::DeferredSheets>,
     pub(crate) clouds: Option<CloudShadows>,
     pub(crate) light_shafts: crate::lighting::light_shafts::LightShafts,
     pub(crate) shadows: Option<ShadowScene>,
@@ -185,9 +183,11 @@ pub(crate) struct Game {
     pub(crate) shop_pressed: Option<crate::shop::Tab>,
     /// Pixels of blur behind an open menu this frame (see `rendering::backdrop`).
     pub(crate) menu_blur: f32,
-    /// The download screen over the world while the last sheets arrive.
-    pub(crate) veil: crate::ui::Veil,
-    /// A scripted scene's download share, held so the screen can be photographed.
+    /// The opening shot, while it plays; `None` once it is over (or for a run that has none).
+    pub(crate) intro: Option<crate::game::intro::Intro>,
+    /// The loading screen's picture, which the opening shot fades out of.
+    pub(crate) loading_backdrop: Option<Texture2D>,
+    /// A scripted scene's load share, held so the loading screen can be photographed.
     pub(crate) held_share: Option<f32>,
     /// The toasts on screen.
     pub(crate) toasts: crate::ui::Toasts,
@@ -261,7 +261,7 @@ impl Game {
         let loading = scene.is_none();
         let plain = crate::ui::LoadingScreen::new(loading, None, None);
         let backdrop = plain
-            .during(0.0, crate::ui::step::START, async {
+            .during(0.0, async {
                 let texture = load_texture(&client_path(crate::ui::BACKDROP)).await.ok();
                 if let Some(texture) = &texture {
                     texture.set_filter(FilterMode::Linear);
@@ -273,7 +273,6 @@ impl Game {
         let clay_skin = bare
             .during(
                 0.0,
-                crate::ui::step::INTERFACE,
                 crate::ui::ClaySkin::load(
                     client_path,
                     items
@@ -285,7 +284,7 @@ impl Game {
             )
             .await;
         let screen = crate::ui::LoadingScreen::new(loading, backdrop.as_ref(), clay_skin.as_ref());
-        screen.show(0.05, crate::ui::step::ART).await;
+        screen.show(0.05).await;
 
         let manifest_json = include_str!("../../content/json/assets.manifest.json");
         let manifest: AssetManifest =
@@ -293,7 +292,7 @@ impl Game {
         validate_manifest(&manifest).expect("asset manifest validates");
         let atlas_path = client_path(&manifest.atlas);
         let atlas_image = screen
-            .during(0.1, crate::ui::step::ART, load_image(&atlas_path))
+            .during(0.1, load_image(&atlas_path))
             .await
             .unwrap_or_else(|err| panic!("could not load the atlas at {atlas_path}: {err}"));
         let texture = Texture2D::from_image(&atlas_image);
@@ -305,22 +304,9 @@ impl Game {
             .collect();
         sheet_paths.sort();
         sheet_paths.dedup();
-        // A scripted scene is captured at once, so it waits for every sheet; played, the rarer
-        // poses arrive after the first frame.
-        let late_paths: Vec<String> = if scene.is_some() {
-            Vec::new()
-        } else {
-            sheet_paths
-                .iter()
-                .filter(|path| crate::assets::deferred::is_deferred(path))
-                .cloned()
-                .collect()
-        };
-        sheet_paths.retain(|path| !late_paths.contains(path));
         let sheets_loaded = screen
             .during(
                 0.2,
-                crate::ui::step::ANIMATIONS,
                 crate::ui::join_in_groups(sheet_paths.iter().map(|path| {
                     let path = path.clone();
                     let full_path = client_path(&path);
@@ -334,7 +320,7 @@ impl Game {
                 Err(err) => eprintln!("warning: could not load the sheet at {path}: {err}"),
             }
         }
-        screen.show(0.4, crate::ui::step::ANIMATIONS).await;
+        screen.show(0.4).await;
         let mut atlas = SpriteAtlas::new(texture, sheet_textures, &manifest);
         atlas.measure_cover(
             u32::from(atlas_image.width),
@@ -343,22 +329,8 @@ impl Game {
         );
         let masks = SilhouetteMasks::from_image(&atlas_image, &manifest);
         drop(atlas_image);
-        let deferred = crate::assets::deferred::DeferredSheets::new(
-            manifest.clone(),
-            late_paths
-                .into_iter()
-                .map(|path| {
-                    let url = client_path(&path);
-                    (path, url)
-                })
-                .collect(),
-        );
         let clouds = match screen
-            .during(
-                0.45,
-                crate::ui::step::LIGHT,
-                load_texture(&client_path(CLOUD_SHADOW_SOURCE)),
-            )
+            .during(0.45, load_texture(&client_path(CLOUD_SHADOW_SOURCE)))
             .await
         {
             Ok(texture) => Some(CloudShadows::new(texture)),
@@ -378,11 +350,7 @@ impl Game {
         }
         let shadow_atlas = ShadowAtlas::new();
         let normal_map = match screen
-            .during(
-                0.55,
-                crate::ui::step::LIGHT,
-                load_texture(&client_path(NORMAL_ATLAS_SOURCE)),
-            )
+            .during(0.55, load_texture(&client_path(NORMAL_ATLAS_SOURCE)))
             .await
         {
             Ok(texture) => texture,
@@ -394,7 +362,7 @@ impl Game {
                 Texture2D::from_rgba8(1, 1, &[0, 0, 0, 0])
             }
         };
-        screen.show(0.6, crate::ui::step::LIGHT).await;
+        screen.show(0.6).await;
         let material = match SceneMaterial::load(shadow_atlas.texture(), normal_map) {
             Ok(material) => Some(material),
             Err(reason) => {
@@ -464,7 +432,7 @@ impl Game {
         let save = save.filter(|save| {
             landed.is_none_or(|seed| iso::world::saved_seed(&save.systems) == Some(seed))
         });
-        screen.show(0.7, crate::ui::step::TERRAIN).await;
+        screen.show(0.7).await;
         let saved_systems = save.as_ref().map(|save| save.systems.clone());
         let terrain_config = TerrainConfig {
             seed: boot_seed(
@@ -565,7 +533,7 @@ impl Game {
 
         let asked_centre = scene
             .and_then(|scene| scene.centre)
-            .map(|[x, y]| iso::grid::WorldCoord { x, y });
+            .map(|[x, y]| WorldCoord { x, y });
         let generated_centre = if blank {
             iso::grid::to_world_coord(
                 MAKER_CHUNK,
@@ -654,15 +622,13 @@ impl Game {
             }
         });
 
-        let audio = screen
-            .during(0.8, crate::ui::step::SOUNDS, MacroquadAudio::load())
-            .await;
-        screen.show(1.0, crate::ui::step::READY).await;
+        let audio = screen.during(0.8, MacroquadAudio::load()).await;
+        screen.show(1.0).await;
+        crate::touch::loading_done();
         screen
-            .wait_until(crate::ui::step::TAP, crate::touch::audio_unlocked)
+            .wait_until(crate::ui::TAP, crate::touch::audio_unlocked)
             .await;
         let held_share = scene.and_then(|scene| scene.downloading);
-        let downloading = !deferred.is_done() || held_share.is_some();
         Self {
             manager,
             archive,
@@ -682,7 +648,6 @@ impl Game {
             last_save: get_time(),
             unsaved_changes: false,
             atlas,
-            deferred: (!deferred.is_done()).then_some(deferred),
             clouds,
             light_shafts: crate::lighting::light_shafts::LightShafts::new(),
             shadows,
@@ -752,8 +717,15 @@ impl Game {
             shop: None,
             shop_pressed: None,
             menu_blur: 0.0,
-            veil: crate::ui::Veil::new(downloading),
             held_share,
+            intro: scene.and_then(|scene| scene.intro).map_or_else(
+                || {
+                    (scene.is_none() && landed.is_none() && matches!(route, Route::Plain))
+                        .then(crate::game::intro::Intro::new)
+                },
+                |ms| Some(crate::game::intro::Intro::held(ms)),
+            ),
+            loading_backdrop: backdrop,
             toasts: crate::ui::Toasts::default(),
             gather_was_held: false,
             merchant: None,

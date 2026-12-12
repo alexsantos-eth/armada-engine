@@ -1,0 +1,8 @@
+{
+  "world": "procedural",
+  "window": [1280, 800],
+  "phase": "day",
+  "intro": 500,
+  "steps": ["settle", { "shot": "intro-open.png" }],
+  "maxFrames": 1800
+}

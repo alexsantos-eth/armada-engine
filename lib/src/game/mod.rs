@@ -4,6 +4,7 @@ mod camera_rig;
 pub(crate) mod config;
 mod frame;
 pub(crate) mod ground;
+mod intro;
 mod scene;
 pub(crate) mod shop;
 mod soundscape;

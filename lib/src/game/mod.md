@@ -136,6 +136,13 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 - [`update`](frame.rs) — Entrada, ticks fijos, reloj del mundo (avanza solo en el paso fijo), fase efectiva de sombras (override o `phase_at` del reloj), streaming de chunks, sonido ligado al movimiento y guardado de un fotograma. `None` si el jugador pidió salir (tras volcar el guardado si hacía falta).
   - Firma: `pub(crate) fn update(&mut self, frame_ms: f64) -> Option<FrameView> {`
 
+### `intro.rs`
+
+La toma de apertura: al entrar en el mundo (ruta `/`, sin escena ni aterrizaje) el mundo aparece con un fundido desde la foto de la pantalla de carga mientras la cámara empieza muy alejada y se acerca al zoom por defecto, sin desplazarse (zoom ×0,6 a ×1, interpolado en escala con ease-out, 2 s; el fundido dura 1,2 s). Mientras corre no hay HUD, controles táctiles ni entrada; un toque pasada la primera pantalla la acelera ×3. `Game.intro` la guarda y `frame.rs` la avanza y multiplica el zoom de la cámara. La escena guionizada la congela con `"intro": <ms>`.
+
+- [`Intro`](intro.rs) — El estado de la toma: `advance` la hace correr, `zoom_factor` y `veil` dicen cómo dibujarla, `is_done` marca el fin y `held` la congela para las capturas.
+  - Firma: `pub(crate) struct Intro {`
+
 ### `soundscape.rs`
 
 Los fondos del mundo y los cantos sueltos de pájaro, mezclados una vez por fotograma desde donde está el jugador. `Game::update_soundscape` corre en la mitad de vista justo después de `collect_fires`, así que oye los géiseres que hay en pantalla (`effect_spots`); el fuego no suena; cada fondo se suaviza hacia su nivel con `iso::services::soundscape::ease_volume` partiendo de `MacroquadAudio::ambient_level`.

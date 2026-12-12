@@ -346,20 +346,6 @@ impl Game {
 
     /// Input, ticks and streaming for one frame.
     pub(crate) fn update(&mut self, frame_ms: f64) -> Option<FrameView> {
-        if let Some(sheets) = self.deferred.as_mut() {
-            if sheets.poll(&mut self.atlas) {
-                // The pose counts were read at boot, before this sheet existed.
-                self.sheets = crate::game::scene::player_sheets(&self.atlas);
-            }
-            if sheets.is_done() {
-                self.deferred = None;
-            }
-        }
-        let download = self
-            .deferred
-            .as_ref()
-            .map(crate::assets::deferred::DeferredSheets::share);
-        self.veil.advance(self.held_share.or(download), frame_ms);
         let typing = self.maker.as_ref().is_some_and(|session| session.typing());
         if is_key_pressed(KeyCode::T) && !typing {
             self.show_terrain = !self.show_terrain;
@@ -418,7 +404,17 @@ impl Game {
             (input_service.poll(), Vec::new())
         };
         let mut input = input;
-        let looking = if self.script.is_some() || self.menu_open() || self.maker.is_some() {
+        if let Some(intro) = self.intro.as_mut() {
+            intro.advance(frame_ms, opening_tapped());
+            if intro.is_done() {
+                self.intro = None;
+            }
+        }
+        let looking = if self.script.is_some()
+            || self.menu_open()
+            || self.maker.is_some()
+            || self.intro.is_some()
+        {
             crate::game::camera_rig::CameraInput::default()
         } else {
             self.look.read(self.touch.camera_gesture(), frame_ms)
@@ -429,8 +425,8 @@ impl Game {
             input = NormalizedInput::default();
         }
         self.update_shop(&mut input);
-        if self.menu_open() || self.veil.active() {
-            // An open menu or the download screen is an overlay: nothing moves or acts under it.
+        if self.menu_open() || self.intro.is_some() {
+            // An open menu or the opening shot is an overlay: nothing moves or acts under it.
             input = NormalizedInput::default();
         }
         self.player.walk = input.walk;
@@ -541,7 +537,10 @@ impl Game {
         let level =
             self.camera_focus
                 .advance(&rp, self.player.motion, frame_ms, CAMERA_LEVEL_SMOOTH_MS);
-        let metrics = self.tile_metrics.scaled(f64::from(self.camera_rig.zoom()));
+        let intro_zoom = self.intro.map_or(1.0, |intro| intro.zoom_factor());
+        let metrics = self
+            .tile_metrics
+            .scaled(f64::from(self.camera_rig.zoom() * intro_zoom));
         let mut projection = frame_projection(self.camera, level, width, height, metrics);
         let (pan_x, pan_y) = self.camera_rig.offset();
         projection.origin_x += f64::from(pan_x);
@@ -730,6 +729,15 @@ impl Game {
             .as_ref()
             .is_none_or(|shadows| shadows.settled(&self.manager, culled))
     }
+}
+
+/// Whether the player tapped, clicked or pressed a key this frame, to cut the opening shot short.
+fn opening_tapped() -> bool {
+    get_last_key_pressed().is_some()
+        || is_mouse_button_pressed(MouseButton::Left)
+        || touches()
+            .iter()
+            .any(|touch| touch.phase == TouchPhase::Started)
 }
 
 #[cfg(test)]

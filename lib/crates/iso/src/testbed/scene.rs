@@ -365,10 +365,13 @@ pub struct Scene {
     /// panel.
     #[serde(default)]
     pub touch: bool,
-    /// Keeps the download screen over the world at this share of the download (0 to 1), as while
-    /// the last sheets arrive.
+    /// Keeps the loading screen over the world at this share of the load (0 to 1).
     #[serde(default)]
     pub downloading: Option<f32>,
+    /// Holds the opening shot (the pull-back from the crashed ship) at this many milliseconds into
+    /// it, with the controls and the HUD away, so it can be photographed.
+    #[serde(default)]
+    pub intro: Option<f32>,
     /// Opens the world editor's menus over the run, in the state this describes.
     #[serde(default)]
     pub maker: Option<SceneMaker>,

@@ -4,7 +4,7 @@ El kit de UI de arcilla y cómic (`web/ui/`, ver [`docs/UI-KIT.md`](../../docs/U
 
 Es el único HUD del juego: se usa igual en nativo, en web y en las corridas guionizadas (por eso las capturas de los PR muestran el HUD tal como se juega). Si falta `content/ui/` o la fuente, `ClaySkin::load` devuelve `None` y el cliente pinta la hotbar simple de `harvest::hotbar`.
 
-La pantalla de carga (`loading.rs`) dibuja una foto del mundo desenfocada (`content/ui/loading_backdrop.png`) con piezas del kit —la mochila, la barra de progreso y la fuente Fredoka— y el mensaje de la etapa del arranque (`step`: «Descargando el arte del mundo», «Preparando la luz y las sombras»…). `Game::new` carga primero la foto y el kit y redibuja la pantalla cada fotograma mientras espera el atlas, las hojas y los sonidos (un canvas web no conserva nada entre fotogramas). La foto sale de `scenes/pr-loading-backdrop.json` (recortada en `assets/ui/loading-backdrop/capture.png`) con `python3 scripts/build-loading-backdrop.py`. Antes de que cargue el wasm, la página solo pinta el color medio de la foto. Las escenas guionizadas no la muestran. Al terminar el arranque aún pueden faltar hojas del jugador (`assets::deferred`): mientras llegan, `Veil` (`veil.rs`) mantiene la mochila, la barra y el mensaje de descarga sobre el mundo ya dibujado, desenfocado con el blur de los menús (`VEIL_BLUR_PX`), y el jugador no actúa. Al llegar la última, las piezas se desvanecen y el blur se aclara en ~0,8 s (`draw_veil`). La escena `pr-download-blur.json` (`"downloading": 0.6`) la fotografía.
+La pantalla de carga (`loading.rs`) dibuja una foto del mundo desenfocada (`content/ui/loading_backdrop.png`) con, abajo en la pantalla, el mensaje (con salto de línea y relleno a los lados, para pantallas angostas) sobre la barra de progreso (piezas del kit y fuente Fredoka). La descarga es una sola y completa: `Game::new` carga la foto y el kit y redibuja la pantalla cada fotograma mientras espera el atlas, todas las hojas y los sonidos (un canvas web no conserva nada entre fotogramas); no queda nada por bajar al empezar. El mensaje cambia cada 2,4 s recorriendo una lista larga en un orden fijo mezclado (`MESSAGES`, para añadir más basta con sumar líneas y mantener el paso 7 coprimo con la longitud), y la barra avanza siempre: alcanza el avance real y entre etapas sigue subiendo sin llegar nunca al final hasta que todo está descargado (`advance_share`). Al terminar, la pantalla se sostiene con «Toca para empezar» (en la web, ver `touch::loading_done`) y sigue la toma de apertura (`game/intro.rs`), que se funde desde esta misma foto con `draw_fade`. La foto sale de `scenes/pr-loading-backdrop.json` (recortada en `assets/ui/loading-backdrop/capture.png`) con `python3 scripts/build-loading-backdrop.py`. Las escenas guionizadas no la muestran; `pr-loading-screen.json` y `pr-loading-narrow.json` (`"downloading": 0.55`) la fotografían.
 
 Todo es puro y se prueba (`skin`, `slice`, `layout`, `motion`, `hud`) salvo `draw.rs`, que solo llama a Macroquad y se comprueba con `scenes/pr-harvest.json` (excepción de GPU de `FILE_STRUCTURE.md`). Las rotaciones y escalas se aplican con una cámara de matriz propia (`pose_matrix`), como un `transform` de CSS con su origen en el pivote.
 
@@ -31,13 +31,9 @@ El HUD del minijuego espacial, con las piezas del kit (no inventa formas ni colo
 - [`space_layout`, `draw_space_hud`](space_draw.rs) — El layout con la anchura real del nombre y el pintado de todo el HUD.
   - Firma: `pub(crate) fn draw_space_hud(skin: &ClaySkin, ui: &UiSpace, layout: &SpaceLayout, clock_ms: f64, held: bool) {`
 
-### `veil.rs`
-
-- [`Veil`](veil.rs) — La pantalla de descarga sobre el mundo: `advance` la mantiene mientras hay avance y la suelta al terminar; `blur`, `alpha` y `share` dicen cómo dibujarla.
-
 ### `loading.rs`
 
-- [`LoadingScreen`](loading.rs) — La pantalla de carga: `show` dibuja un fotograma con el avance y el mensaje dados y `during` ejecuta una espera dibujándola cada fotograma. Apagada para las escenas guionizadas.
+- [`LoadingScreen`](loading.rs) — La pantalla de carga: `show` dibuja un fotograma con el avance dado (el mensaje lo elige el tiempo, la barra lo suaviza) y `during` ejecuta una espera dibujándola cada fotograma; `wait_until` la sostiene con un mensaje fijo hasta que algo se cumple. Apagada para las escenas guionizadas.
   - Firma: `pub(crate) fn new( enabled: bool, backdrop: Option<&'a Texture2D>, skin: Option<&'a ClaySkin>, ) -> Self {`
 
 ### `skin.rs`

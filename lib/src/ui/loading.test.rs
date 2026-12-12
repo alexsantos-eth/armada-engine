@@ -1,13 +1,21 @@
-use super::{backpack_hop, cover_rect, loading_layout, step};
+use super::{MESSAGES, TAP, advance_share, cover_rect, loading_layout, message_at, wrap_lines};
 
 #[test]
-fn the_pieces_are_centred_on_the_screen() {
-    let layout = loading_layout(800.0, 600.0, 0.5);
-    for rect in [layout.backpack, layout.bar] {
-        assert!((rect.x + rect.w / 2.0 - 400.0).abs() < 0.01);
+fn the_bar_and_the_message_sit_at_the_bottom_of_the_screen() {
+    for (width, height) in [(1200.0, 760.0), (360.0, 740.0)] {
+        let layout = loading_layout(width, height, 0.5);
+        assert!((layout.bar.x + layout.bar.w / 2.0 - width / 2.0).abs() < 0.01);
+        assert!(layout.bar.y + layout.bar.h < height);
+        assert!(layout.bar.y > height * 0.7);
+        assert!(layout.message_bottom < layout.bar.y);
     }
-    assert!(layout.backpack.y + layout.backpack.h < layout.bar.y);
-    assert!(layout.bar.y + layout.bar.h < layout.label_top);
+}
+
+#[test]
+fn a_narrow_screen_keeps_the_bar_and_the_message_off_its_edges() {
+    let layout = loading_layout(300.0, 600.0, 0.5);
+    assert!(layout.bar.x >= 28.0 - 0.01);
+    assert!(layout.message_width <= 300.0 - 56.0 + 0.01);
 }
 
 #[test]
@@ -22,14 +30,6 @@ fn the_fill_grows_with_the_share_and_stays_inside_the_bar() {
 }
 
 #[test]
-fn the_backpack_only_hops_upwards() {
-    for step in 0..100 {
-        let hop = backpack_hop(f64::from(step) * 0.05);
-        assert!((-8.0..=0.0).contains(&hop));
-    }
-}
-
-#[test]
 fn the_backdrop_covers_the_screen_whatever_its_shape() {
     for (width, height) in [(1280.0, 720.0), (390.0, 844.0), (800.0, 800.0)] {
         let cover = cover_rect(width, height, 16.0 / 9.0);
@@ -41,18 +41,65 @@ fn the_backdrop_covers_the_screen_whatever_its_shape() {
 }
 
 #[test]
-fn every_step_has_something_to_say() {
-    for message in [
-        step::START,
-        step::INTERFACE,
-        step::ART,
-        step::ANIMATIONS,
-        step::LIGHT,
-        step::TERRAIN,
-        step::SOUNDS,
-        step::READY,
-        step::TAP,
-    ] {
+fn every_message_has_something_to_say() {
+    for message in MESSAGES.iter().chain([&TAP]) {
         assert!(!message.trim().is_empty());
     }
+}
+
+#[test]
+fn the_message_changes_every_few_seconds_and_visits_them_all_before_repeating() {
+    assert_ne!(message_at(0.0), message_at(2.5));
+    let mut seen: Vec<&str> = (0..MESSAGES.len())
+        .map(|turn| message_at(turn as f64 * 2.4 + 0.1))
+        .collect();
+    seen.sort_unstable();
+    seen.dedup();
+    assert_eq!(seen.len(), MESSAGES.len());
+    assert_eq!(message_at(-3.0), message_at(0.0));
+}
+
+#[test]
+fn a_message_wraps_into_lines_that_fit_the_column() {
+    let measure = |text: &str| text.chars().count() as f32 * 10.0;
+    let lines = wrap_lines("Convenciendo al ciervo de que no muerdes", 200.0, measure);
+    assert!(lines.len() > 1);
+    for line in &lines {
+        assert!(measure(line) <= 200.0, "{line} is too wide");
+    }
+    assert_eq!(lines.join(" "), "Convenciendo al ciervo de que no muerdes");
+}
+
+#[test]
+fn a_word_wider_than_the_column_stands_alone_and_nothing_is_lost() {
+    let measure = |text: &str| text.chars().count() as f32 * 10.0;
+    let lines = wrap_lines("a extraordinariamente b", 80.0, measure);
+    assert_eq!(lines, ["a", "extraordinariamente", "b"]);
+    assert!(wrap_lines("   ", 80.0, measure).is_empty());
+}
+
+#[test]
+fn the_bar_never_sits_still_before_the_load_is_over() {
+    let mut shown = 0.0;
+    for _ in 0..600 {
+        let next = advance_share(shown, 0.2, 1.0 / 60.0);
+        assert!(next > shown);
+        assert!(next < 0.97);
+        shown = next;
+    }
+}
+
+#[test]
+fn the_bar_catches_up_with_the_load_and_fills_only_when_it_is_over() {
+    assert!(advance_share(0.1, 0.8, 0.5) > 0.4);
+    let mut shown = 0.5;
+    for _ in 0..600 {
+        shown = advance_share(shown, 0.9, 1.0 / 60.0);
+        assert!(shown < 1.0);
+    }
+    for _ in 0..600 {
+        shown = advance_share(shown, 1.0, 1.0 / 60.0);
+    }
+    assert!(shown > 0.999);
+    assert!(advance_share(0.97, 0.3, 1.0) <= 0.97);
 }

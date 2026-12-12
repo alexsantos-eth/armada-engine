@@ -1,4 +1,4 @@
-//! The loading screen: the kit's backpack above its progress bar and what is being loaded, over a
+//! The loading screen: what is being loaded above the kit's progress bar, at the bottom, over a
 //! blurred picture of the world (the kit's brown while that is not loaded).
 
 use macroquad::prelude::*;
@@ -9,46 +9,99 @@ use super::skin::ClaySkin;
 /// Where the blurred picture of the world lives under `content/`.
 pub(crate) const BACKDROP: &str = "content/ui/loading_backdrop.png";
 
-/// What the screen says at each step of the boot, in the order they come.
-pub(crate) mod step {
-    pub(crate) const START: &str = "Preparando la aventura";
-    pub(crate) const INTERFACE: &str = "Cargando la interfaz";
-    pub(crate) const ART: &str = "Descargando el arte del mundo";
-    pub(crate) const ANIMATIONS: &str = "Despertando al mono y a los animales";
-    pub(crate) const LIGHT: &str = "Preparando la luz y las sombras";
-    pub(crate) const TERRAIN: &str = "Levantando el terreno";
-    pub(crate) const SOUNDS: &str = "Afinando los sonidos";
-    pub(crate) const READY: &str = "¡Listo!";
-    /// Shown on the web until a tap unlocks the sound.
-    pub(crate) const TAP: &str = "Toca para empezar";
-}
+/// Shown on the web until a tap unlocks the sound.
+pub(crate) const TAP: &str = "Toca para empezar";
 
-/// Side of the backpack, in logical pixels.
-const BACKPACK: f32 = 96.0;
+/// What the screen says while it loads: one line after another, in a fixed scrambled order, so the
+/// text never sits still however slow the download is.
+const MESSAGES: [&str; 37] = [
+    "Preparando la aventura",
+    "Despertando al mono",
+    "Descargando el arte del mundo",
+    "Inflando las nubes",
+    "Afilando las hachas",
+    "Peinando la hierba",
+    "Sacándole brillo a las rocas",
+    "Encendiendo el sol",
+    "Enseñando a los conejos a saltar",
+    "Convenciendo al ciervo de que no muerdes",
+    "Pidiéndole permiso al cangrejo",
+    "Levantando el terreno",
+    "Llenando los ríos de agua",
+    "Plantando los árboles uno por uno",
+    "Afinando los sonidos",
+    "Reparando la nave estrellada",
+    "Contando las monedas del mercado",
+    "Barriendo la arena de la playa",
+    "Buscando la llave de la tienda",
+    "Preparando la luz y las sombras",
+    "Ordenando la mochila",
+    "Poniéndole sombrero a los aldeanos",
+    "Despertando a las gallinas",
+    "Dándole cuerda al reloj del día",
+    "Sembrando flores con mucho cuidado",
+    "Amasando el barro de los edificios",
+    "Cargando el combustible del jetpack",
+    "Esperando a que salga la luna",
+    "Midiendo las olas",
+    "Colocando cada piedrita en su lugar",
+    "Abriendo caminos entre el bosque",
+    "Calentando la fogata",
+    "Dibujando las estrellas",
+    "Despegando el barro de las botas",
+    "Revisando que todo esté en su sitio",
+    "Casi listo, un poco más",
+    "Ya casi, de verdad",
+];
+
+/// Seconds each message stays up.
+const MESSAGE_SECONDS: f64 = 2.4;
+
+/// The message up at `seconds` into the load. It walks the list by a stride that shares no factor
+/// with its length, so it visits every line before it repeats one but never reads in order.
+pub(super) fn message_at(seconds: f64) -> &'static str {
+    const STRIDE: usize = 7;
+    let turn = (seconds.max(0.0) / MESSAGE_SECONDS) as usize;
+    MESSAGES[(turn * STRIDE) % MESSAGES.len()]
+}
 
 /// The kit's brown (`--ac-umber`), before the kit is loaded.
 const GROUND: [u8; 3] = [0x4b, 0x33, 0x24];
 
 /// Size of the bar, in logical pixels, and the border the fill keeps inside it.
-const BAR: (f32, f32) = (220.0, 14.0);
+const BAR_HEIGHT: f32 = 14.0;
+const BAR_WIDTH: f32 = 260.0;
 const BAR_INSET: f32 = 3.0;
 
+/// The gap the message and the bar keep from the sides and the bottom of the screen.
+const PAD_SIDE: f32 = 28.0;
+const PAD_BOTTOM: f32 = 40.0;
+
+/// The message: its size, the widest it grows before it wraps and the gap above the bar.
+const MESSAGE_SIZE: f32 = 17.0;
+const MESSAGE_WIDTH: f32 = 440.0;
+const MESSAGE_GAP: f32 = 14.0;
+
 /// Where the loading screen puts its pieces for a screen `width` by `height`, with the load `share`
-/// done (0 to 1): the backpack, the bar, the fill inside it (empty at zero) and the top of the label.
+/// done (0 to 1): the bar and the fill inside it (empty at zero) at the bottom, and
+/// the column the message wraps into, which ends `message_bottom` above the bar.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(super) struct LoadingLayout {
-    pub(super) backpack: Rect,
     pub(super) bar: Rect,
     pub(super) fill: Rect,
-    pub(super) label_top: f32,
+    pub(super) message_width: f32,
+    pub(super) message_bottom: f32,
 }
 
 pub(super) fn loading_layout(width: f32, height: f32, share: f32) -> LoadingLayout {
-    let block = BACKPACK + 28.0 + BAR.1 + 30.0;
-    let top = ((height - block) / 2.0).max(0.0);
     let centre = width / 2.0;
-    let backpack = Rect::new(centre - BACKPACK / 2.0, top, BACKPACK, BACKPACK);
-    let bar = Rect::new(centre - BAR.0 / 2.0, top + BACKPACK + 28.0, BAR.0, BAR.1);
+    let bar_width = BAR_WIDTH.min((width - 2.0 * PAD_SIDE).max(40.0));
+    let bar = Rect::new(
+        centre - bar_width / 2.0,
+        height - PAD_BOTTOM - BAR_HEIGHT,
+        bar_width,
+        BAR_HEIGHT,
+    );
     let fill = Rect::new(
         bar.x + BAR_INSET,
         bar.y + BAR_INSET,
@@ -56,16 +109,41 @@ pub(super) fn loading_layout(width: f32, height: f32, share: f32) -> LoadingLayo
         bar.h - 2.0 * BAR_INSET,
     );
     LoadingLayout {
-        backpack,
         bar,
         fill,
-        label_top: bar.y + bar.h + 12.0,
+        message_width: MESSAGE_WIDTH.min((width - 2.0 * PAD_SIDE).max(40.0)),
+        message_bottom: bar.y - MESSAGE_GAP,
     }
 }
 
-/// How far the backpack hops at `seconds` into the load: a slow bob.
-pub(super) fn backpack_hop(seconds: f64) -> f32 {
-    ((seconds * 4.0).sin().abs() as f32) * -8.0
+/// Breaks `text` into lines no wider than `max_width` by `measure`, at spaces; a word wider than
+/// the column stands alone on its line.
+pub(super) fn wrap_lines(text: &str, max_width: f32, measure: impl Fn(&str) -> f32) -> Vec<String> {
+    let mut lines: Vec<String> = Vec::new();
+    for word in text.split_whitespace() {
+        match lines.last_mut() {
+            Some(line) if measure(&format!("{line} {word}")) <= max_width => {
+                line.push(' ');
+                line.push_str(word);
+            }
+            _ => lines.push(word.to_owned()),
+        }
+    }
+    lines
+}
+
+/// How much of the bar is filled after a frame of `dt` seconds, given the `real` share of the load
+/// and the `shown` one: it runs to the real share, and between steps it keeps creeping towards the
+/// top without ever reaching it, so the bar never sits still. Only a finished load fills it.
+pub(super) fn advance_share(shown: f32, real: f32, dt: f32) -> f32 {
+    const CAP: f32 = 0.97;
+    const CHASE: f32 = 6.0;
+    const CREEP: f32 = 0.08;
+    let real = real.clamp(0.0, 1.0);
+    let cap = if real >= 1.0 { 1.0 } else { CAP };
+    let chase = (real - shown).max(0.0) * (1.0 - (-CHASE * dt).exp());
+    let creep = (cap - shown).max(0.0) * (1.0 - (-CREEP * dt).exp());
+    (shown + chase + creep).min(cap)
 }
 
 /// The loading screen while the game boots. It stays off for a scripted scene, which is captured
@@ -75,6 +153,12 @@ pub(crate) struct LoadingScreen<'a> {
     enabled: bool,
     backdrop: Option<&'a Texture2D>,
     skin: Option<&'a ClaySkin>,
+}
+
+thread_local! {
+    /// The share of the bar drawn last frame; a browser canvas keeps nothing, and the bar eases
+    /// from here.
+    static SHOWN: std::cell::Cell<f32> = const { std::cell::Cell::new(0.0) };
 }
 
 impl<'a> LoadingScreen<'a> {
@@ -90,23 +174,26 @@ impl<'a> LoadingScreen<'a> {
         }
     }
 
-    /// Shows one frame, `share` of the way done, saying `message`. A browser canvas keeps nothing
-    /// between frames, so every frame of a wait has to draw the screen again.
-    pub(crate) async fn show(&self, share: f32, message: &str) {
+    /// Shows one frame with the load `share` done, under the message of the moment. A browser
+    /// canvas keeps nothing between frames, so every frame of a wait has to draw the screen again.
+    pub(crate) async fn show(&self, share: f32) {
         if self.enabled {
-            draw_loading(self.backdrop, self.skin, share, message);
+            let shown = advance_share(SHOWN.get(), share, get_frame_time());
+            SHOWN.set(shown);
+            draw_loading(self.backdrop, self.skin, shown, message_at(get_time()));
             next_frame().await;
         }
     }
 
-    /// Holds the last frame, saying `message`, until `unlocked` says the browser may play sound
-    /// (a tap does it). `unlocked` is asked every frame.
-    pub(crate) async fn wait_until(&self, message: &str, unlocked: impl Fn() -> bool) {
+    /// Holds the last frame, saying `message`, until `ready` says the game may go on (a tap that
+    /// lets the browser play sound). `ready` is asked every frame.
+    pub(crate) async fn wait_until(&self, message: &str, ready: impl Fn() -> bool) {
         if !self.enabled {
             return;
         }
-        while !unlocked() {
-            self.show(1.0, message).await;
+        while !ready() {
+            draw_loading(self.backdrop, self.skin, 1.0, message);
+            next_frame().await;
         }
     }
 
@@ -114,7 +201,6 @@ impl<'a> LoadingScreen<'a> {
     pub(crate) async fn during<T>(
         &self,
         share: f32,
-        message: &str,
         work: impl std::future::Future<Output = T>,
     ) -> T {
         if !self.enabled {
@@ -125,7 +211,7 @@ impl<'a> LoadingScreen<'a> {
             if let std::task::Poll::Ready(done) = futures::poll!(work.as_mut()) {
                 return done;
             }
-            self.show(share, message).await;
+            self.show(share).await;
         }
     }
 }
@@ -164,35 +250,74 @@ fn draw_loading(backdrop: Option<&Texture2D>, skin: Option<&ClaySkin>, share: f3
         );
     }
     let Some(skin) = skin else { return };
-    draw_pieces(skin, share, message, 1.0);
+    draw_pieces(skin, share, message);
 }
 
-/// The download screen over the world: the same pieces as the loading screen, `alpha` opaque, on
-/// top of the blurred scene instead of the backdrop.
-pub(crate) fn draw_veil(skin: &ClaySkin, share: f32, message: &str, alpha: f32) {
-    draw_pieces(skin, share, message, alpha);
-}
-
-fn draw_pieces(skin: &ClaySkin, share: f32, message: &str, alpha: f32) {
-    let layout = loading_layout(screen_width(), screen_height(), share);
-    let mut backpack = layout.backpack;
-    backpack.y += backpack_hop(get_time());
-    draw_piece(skin, "backpack_closed", backpack, alpha);
-    draw_piece(skin, "progress", layout.bar, alpha);
-    if layout.fill.w > 0.0 {
-        draw_piece(skin, "progress_fill", layout.fill, alpha);
+/// Lays the loading screen's `backdrop` (or the plain ground) over whatever is on screen at
+/// `alpha`, for the opening shot to fade out of.
+pub(crate) fn draw_fade(backdrop: Option<&Texture2D>, alpha: f32) {
+    if alpha <= 0.0 {
+        return;
     }
-    let size = 22.0;
-    let width = text_width(skin, message, size);
-    draw_label(
-        skin,
-        message,
-        ((screen_width() - width) / 2.0, layout.label_top),
-        size,
-        rgb(skin.palette.cream, alpha),
-        rgb(skin.palette.ink, alpha),
-        2.5,
+    let Some(backdrop) = backdrop else {
+        draw_rectangle(
+            0.0,
+            0.0,
+            screen_width(),
+            screen_height(),
+            rgb(GROUND, alpha),
+        );
+        return;
+    };
+    let cover = cover_rect(
+        screen_width(),
+        screen_height(),
+        backdrop.width() / backdrop.height(),
     );
+    draw_texture_ex(
+        backdrop,
+        cover.x,
+        cover.y,
+        Color::new(1.0, 1.0, 1.0, alpha),
+        DrawTextureParams {
+            dest_size: Some(vec2(cover.w, cover.h)),
+            ..Default::default()
+        },
+    );
+}
+
+/// The loading screen held on a plain ground at `share`, as a scripted scene captures it.
+pub(crate) fn draw_hold(skin: &ClaySkin, share: f32) {
+    clear_background(rgb(skin.palette.umber, 1.0));
+    draw_pieces(skin, share, MESSAGES[9]);
+}
+
+fn draw_pieces(skin: &ClaySkin, share: f32, message: &str) {
+    let layout = loading_layout(screen_width(), screen_height(), share);
+    draw_piece(skin, "progress", layout.bar, 1.0);
+    if layout.fill.w > 0.0 {
+        draw_piece(skin, "progress_fill", layout.fill, 1.0);
+    }
+    let lines = wrap_lines(message, layout.message_width, |text| {
+        text_width(skin, text, MESSAGE_SIZE)
+    });
+    let line_height = MESSAGE_SIZE * 1.3;
+    let top = layout.message_bottom - line_height * lines.len() as f32;
+    for (index, line) in lines.iter().enumerate() {
+        let width = text_width(skin, line, MESSAGE_SIZE);
+        draw_label(
+            skin,
+            line,
+            (
+                (screen_width() - width) / 2.0,
+                top + line_height * index as f32,
+            ),
+            MESSAGE_SIZE,
+            rgb(skin.palette.cream, 1.0),
+            rgb(skin.palette.ink, 1.0),
+            2.0,
+        );
+    }
 }
 
 #[cfg(test)]
