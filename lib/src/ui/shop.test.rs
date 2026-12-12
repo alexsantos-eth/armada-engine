@@ -32,7 +32,6 @@ fn the_active_tab_is_the_selected_piece() {
 #[test]
 fn each_empty_tab_says_its_own_thing() {
     assert_ne!(empty_note(Tab::Sell), empty_note(Tab::Buy));
-    assert!(empty_note(Tab::Sell).is_ascii() && empty_note(Tab::Buy).is_ascii());
 }
 
 #[test]

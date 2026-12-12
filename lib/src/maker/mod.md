@@ -43,7 +43,7 @@ La comprobación visual es `scenes/pr-maker-*.json` (la cabecera `maker` de la e
 - [`lay_out`](menu.rs) — Dispone el menú para una ventana: solo el engranaje (y la barra rápida) cerrado; el panel con su pestaña o el selector abierto.
 - [`panel_rect`](menu.rs), [`gear_rect`](menu.rs) — Dónde va el panel (acoplado a la derecha o como hoja) y el engranaje (esquina superior derecha).
 - [`widget_at`](menu.rs), [`covers`](menu.rs), [`blocked`](menu.rs) — El widget bajo un punto, si el puntero está sobre algo del menú y los rectángulos que un toque no puede convertir en caminar.
-- [`tool_label`](menu.rs), [`surface_label`](menu.rs) — Los nombres en español de las herramientas y las superficies.
+- [`tool_label`](menu.rs), [`surface_label`](menu.rs) — Los nombres (en el idioma activo) de las herramientas y las superficies.
 
 ### `session.rs`
 

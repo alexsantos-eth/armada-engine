@@ -1,0 +1,199 @@
+{
+  "load": {
+    "tap": "Toca para empezar",
+    "line": {
+      "00": "Preparando la aventura",
+      "01": "Despertando al mono",
+      "02": "Descargando el arte del mundo",
+      "03": "Inflando las nubes",
+      "04": "Afilando las hachas",
+      "05": "Peinando la hierba",
+      "06": "Sacándole brillo a las rocas",
+      "07": "Encendiendo el sol",
+      "08": "Enseñando a los conejos a saltar",
+      "09": "Convenciendo al ciervo de que no muerdes",
+      "10": "Pidiéndole permiso al cangrejo",
+      "11": "Levantando el terreno",
+      "12": "Llenando los ríos de agua",
+      "13": "Plantando los árboles uno por uno",
+      "14": "Afinando los sonidos",
+      "15": "Reparando la nave estrellada",
+      "16": "Contando las monedas del mercado",
+      "17": "Barriendo la arena de la playa",
+      "18": "Buscando la llave de la tienda",
+      "19": "Preparando la luz y las sombras",
+      "20": "Ordenando la mochila",
+      "21": "Despertando a las gallinas",
+      "22": "Dándole cuerda al reloj del día",
+      "23": "Sembrando flores con mucho cuidado",
+      "24": "Amasando el barro de los edificios",
+      "25": "Cargando el combustible del jetpack",
+      "26": "Esperando a que salga la luna",
+      "27": "Midiendo las olas",
+      "28": "Colocando cada piedrita en su lugar",
+      "29": "Abriendo caminos entre el bosque",
+      "30": "Calentando la fogata",
+      "31": "Dibujando las estrellas",
+      "32": "Despegando el barro de las botas",
+      "33": "Revisando que todo esté en su sitio",
+      "34": "Casi listo, un poco más",
+      "35": "Ya casi, de verdad"
+    }
+  },
+  "hotbar": {
+    "full": "Inventario lleno",
+    "gain": "+%{amount} %{name}"
+  },
+  "action": {
+    "axe": "Talar",
+    "pickaxe": "Picar",
+    "net": "Atrapar",
+    "hand": "Recoger",
+    "trade": "Comerciar"
+  },
+  "shop": {
+    "tab": {
+      "sell": "Vender",
+      "buy": "Comprar",
+      "tools": "Herramientas"
+    },
+    "empty": {
+      "sell": "No llevas nada que se venda",
+      "buy": "No queda nada en el estante"
+    },
+    "owned": "Tienes %{count}",
+    "level": "Nivel %{tier}",
+    "level_owned": "Nivel %{tier} - Tienes %{count}",
+    "sold": "Vendiste %{name}",
+    "bought": "Compraste %{name}",
+    "refusal": {
+      "nothing_to_sell": "No hay nada que vender",
+      "not_for_sale": "Ya no está en venta",
+      "too_poor": "Faltan monedas",
+      "no_room": "La mochila está llena"
+    }
+  },
+  "pack": {
+    "tab": {
+      "items": "Objetos",
+      "tools": "Herramientas"
+    },
+    "no_tools": "Sin herramientas",
+    "level": "Nivel %{tier}"
+  },
+  "space": {
+    "land": "Aterrizar",
+    "jump": "Saltar",
+    "system": "Sistema %{number}"
+  },
+  "hud": {
+    "seed": "semilla %{seed}"
+  },
+  "maker": {
+    "tool": {
+      "raise": "Subir",
+      "lower": "Bajar",
+      "surface": "Pintar",
+      "tint": "Tinte",
+      "top": "Hierba",
+      "place": "Poner",
+      "erase": "Borrar"
+    },
+    "material": {
+      "grass": "Hierba",
+      "sand": "Arena",
+      "ground": "Tierra",
+      "path": "Camino",
+      "stairs": "Gradas",
+      "water": "Agua",
+      "ice": "Hielo"
+    },
+    "phase": {
+      "auto": "Auto",
+      "dawn": "Alba",
+      "morning": "Mañana",
+      "day": "Día",
+      "afternoon": "Tarde",
+      "sunset": "Ocaso",
+      "dusk": "Anochecer",
+      "night": "Noche"
+    },
+    "category": {
+      "houses": "Casas",
+      "trees": "Árboles",
+      "beach": "Playa",
+      "field": "Campo",
+      "barren": "Páramo",
+      "animated": "Animados",
+      "all": "Todo"
+    },
+    "tab": {
+      "tools": "Herramientas",
+      "settings": "Ajustes",
+      "world": "Mundo"
+    },
+    "back": "Volver",
+    "undo": "Deshacer",
+    "turn": "Girar",
+    "head": {
+      "surface": "Superficie",
+      "tint": "Zona de tinte",
+      "top": "Variante de hierba",
+      "entity": "Entidad",
+      "daylight": "Luz del día",
+      "world": "Mundo",
+      "debug": "Depuración"
+    },
+    "flat": "Plano",
+    "pick": "Elegir",
+    "tap_world": "Toca el mundo para aplicar",
+    "pick_tool": "Elige una herramienta",
+    "terrain_visible": "Terreno visible",
+    "jetpack": "Jetpack",
+    "paint_finger": "Pintar con el dedo",
+    "show_stats": "Mostrar datos",
+    "seed": "Semilla del mundo",
+    "seed_hint": "Semilla (vacía: al azar)",
+    "random": "Aleatoria",
+    "play": "Jugar",
+    "edit": "Editar",
+    "seed_help": "Jugar o editar un mundo con esa semilla",
+    "search": "Buscar",
+    "nothing_found": "Nada con ese nombre",
+    "before": "Antes",
+    "more": "Más",
+    "info": "%{name} · alto %{height} · largo %{length}%{width}",
+    "info_width": " · ancho %{width}",
+    "key": {
+      "del": "Del",
+      "clear": "Borrar",
+      "space": "espacio",
+      "done": "Listo"
+    },
+    "note": {
+      "no_room": "No cabe ahí",
+      "one_chunk": "Solo se edita este chunk",
+      "nothing_to_undo": "Nada que deshacer"
+    }
+  },
+  "item": {
+    "wood": "Tronco",
+    "stone": "Roca",
+    "fiber": "Hierba",
+    "leaf": "Hojas",
+    "mushroom": "Hongo",
+    "coconut": "Coco",
+    "bone": "Hueso",
+    "copper_ore": "Cobre",
+    "amber": "Ámbar",
+    "aileron": "Alerón",
+    "thruster": "Propulsor",
+    "flint_axe": "Hacha de pedernal",
+    "stone_pickaxe": "Pico de piedra",
+    "fiber_net": "Red de fibra",
+    "bone_axe": "Hacha de hueso",
+    "copper_pickaxe": "Pico de cobre",
+    "vine_trap": "Trampa de bejuco",
+    "copper_hook": "Anzuelo de cobre"
+  }
+}

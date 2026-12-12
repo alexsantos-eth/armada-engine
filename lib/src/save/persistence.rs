@@ -64,6 +64,12 @@ fn local_storage_set(key: &str, value: &str) -> bool {
     unsafe { iso_storage_set(key.as_ptr(), key.len(), value.as_ptr(), value.len()) != 0 }
 }
 
+/// A note the page left in browser storage (`web/adapter.js`), if it left one.
+#[cfg(target_arch = "wasm32")]
+pub(crate) fn local_setting(key: &str) -> Option<String> {
+    local_storage_get(key)
+}
+
 /// Tries to load a save file from disk. Returns `None` on any error or when running on WASM.
 pub async fn load_save() -> Option<WorldSave> {
     #[cfg(not(target_arch = "wasm32"))]

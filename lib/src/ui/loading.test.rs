@@ -1,6 +1,6 @@
 use super::{
     MESSAGE_SECONDS, MESSAGES, PULSE_GROWTH, PULSE_SECONDS, TAP, advance_share, backdrop_path,
-    cover_rect, loading_layout, message_at, message_size, wrap_lines,
+    cover_rect, line_key, loading_layout, message_at, message_size, wrap_lines,
 };
 
 #[test]
@@ -45,7 +45,9 @@ fn the_backdrop_covers_the_screen_whatever_its_shape() {
 
 #[test]
 fn every_message_has_something_to_say() {
-    for message in MESSAGES.iter().chain([&TAP]) {
+    for key in (0..MESSAGES).map(line_key).chain([TAP.to_owned()]) {
+        let message = iso::i18n::tr(&key);
+        assert_ne!(message, key, "{key} is not in the catalog");
         assert!(!message.trim().is_empty());
     }
 }
@@ -54,12 +56,12 @@ fn every_message_has_something_to_say() {
 fn the_message_changes_every_few_seconds_and_visits_them_all_before_repeating() {
     assert_ne!(message_at(0.0), message_at(MESSAGE_SECONDS + 0.1));
     assert_eq!(message_at(0.0), message_at(MESSAGE_SECONDS - 0.1));
-    let mut seen: Vec<&str> = (0..MESSAGES.len())
+    let mut seen: Vec<String> = (0..MESSAGES)
         .map(|turn| message_at(turn as f64 * MESSAGE_SECONDS + 0.1))
         .collect();
     seen.sort_unstable();
     seen.dedup();
-    assert_eq!(seen.len(), MESSAGES.len());
+    assert_eq!(seen.len(), MESSAGES);
     assert_eq!(message_at(-3.0), message_at(0.0));
 }
 
@@ -125,11 +127,11 @@ fn the_picture_follows_the_shape_of_the_screen() {
 #[test]
 fn only_the_tap_prompt_pulses_and_it_changes_size_not_opacity() {
     assert_eq!(
-        message_size(MESSAGES[0], 1.234),
-        message_size(MESSAGES[0], 5.0)
+        message_size(&message_at(0.0), 1.234),
+        message_size(&message_at(0.0), 5.0)
     );
-    let small = message_size(TAP, 0.0);
-    let big = message_size(TAP, PULSE_SECONDS / 2.0);
+    let small = message_size(&iso::i18n::tr(TAP), 0.0);
+    let big = message_size(&iso::i18n::tr(TAP), PULSE_SECONDS / 2.0);
     assert!((big / small - (1.0 + PULSE_GROWTH)).abs() < 1e-4);
-    assert!((message_size(TAP, PULSE_SECONDS) - small).abs() < 1e-3);
+    assert!((message_size(&iso::i18n::tr(TAP), PULSE_SECONDS) - small).abs() < 1e-3);
 }

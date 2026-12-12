@@ -121,10 +121,10 @@ fn a_flight_on_mobile_lands_on_the_backpack_icon() {
 fn the_full_inventory_note_pops_a_warning_once_while_it_lasts() {
     let mut hud = ClayHud::default();
     let mut full = frame();
-    full.note = Some("Inventario lleno".into());
+    full.note = Some("Backpack full".into());
     hud.apply(&full, &[], (800.0, 600.0));
     assert!(
-        matches!(&hud.bubble.as_ref().unwrap().content, BubbleContent::Warning(text) if text == "Inventario lleno")
+        matches!(&hud.bubble.as_ref().unwrap().content, BubbleContent::Warning(text) if text == "Backpack full")
     );
     hud.advance(500.0);
     hud.apply(&full, &[], (800.0, 600.0));

@@ -121,7 +121,11 @@ pub(crate) fn draw_hud(
         };
         lines.push((world_readout_line(&readout), 20.0, WHITE));
     }
-    lines.push((format!("semilla {seed}"), 16.0, LIGHTGRAY));
+    lines.push((
+        iso::i18n::tr_with("hud.seed", &[("seed", &seed.to_string())]),
+        16.0,
+        LIGHTGRAY,
+    ));
     lines.push((
         format!("frame p95 {frame_p95:.1} max {frame_max:.1}"),
         16.0,

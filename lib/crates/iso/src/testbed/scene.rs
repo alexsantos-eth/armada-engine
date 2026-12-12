@@ -339,6 +339,9 @@ pub struct Scene {
     /// The window the run opens, in pixels.
     #[serde(default)]
     pub window: Option<[u32; 2]>,
+    /// The language the run speaks (`en`, `es`); absent keeps the system's.
+    #[serde(default)]
+    pub language: Option<String>,
     /// The camera's zoom; one is the game's own.
     #[serde(default)]
     pub zoom: Option<f64>,

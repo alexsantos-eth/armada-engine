@@ -338,7 +338,7 @@ impl Game {
         } else if collected.refused && self.gain_note.is_none() {
             self.audio.play(SoundEvent::InventoryFull);
             self.gain_note = Some((
-                crate::harvest::hotbar::FULL_NOTE.to_owned(),
+                crate::harvest::hotbar::full_note(),
                 crate::harvest::hotbar::GAIN_NOTE_MS,
             ));
         }

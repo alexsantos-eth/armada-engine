@@ -1,0 +1,199 @@
+{
+  "load": {
+    "tap": "Tap to start",
+    "line": {
+      "00": "Getting the adventure ready",
+      "01": "Waking up the monkey",
+      "02": "Downloading the art of the world",
+      "03": "Inflating the clouds",
+      "04": "Sharpening the axes",
+      "05": "Combing the grass",
+      "06": "Polishing the rocks",
+      "07": "Lighting the sun",
+      "08": "Teaching the rabbits to hop",
+      "09": "Convincing the deer you don't bite",
+      "10": "Asking the crab for permission",
+      "11": "Raising the terrain",
+      "12": "Filling the rivers with water",
+      "13": "Planting the trees one by one",
+      "14": "Tuning the sounds",
+      "15": "Repairing the crashed ship",
+      "16": "Counting the market's coins",
+      "17": "Sweeping the sand off the beach",
+      "18": "Looking for the shop key",
+      "19": "Preparing the light and the shadows",
+      "20": "Tidying up the backpack",
+      "21": "Waking up the chickens",
+      "22": "Winding up the day clock",
+      "23": "Sowing flowers very carefully",
+      "24": "Kneading the clay of the buildings",
+      "25": "Fuelling the jetpack",
+      "26": "Waiting for the moon to rise",
+      "27": "Measuring the waves",
+      "28": "Placing every little stone",
+      "29": "Opening paths through the forest",
+      "30": "Warming up the campfire",
+      "31": "Drawing the stars",
+      "32": "Scraping the mud off the boots",
+      "33": "Checking everything is in place",
+      "34": "Almost ready, a little more",
+      "35": "Almost there, really"
+    }
+  },
+  "hotbar": {
+    "full": "Backpack full",
+    "gain": "+%{amount} %{name}"
+  },
+  "action": {
+    "axe": "Chop",
+    "pickaxe": "Mine",
+    "net": "Catch",
+    "hand": "Gather",
+    "trade": "Trade"
+  },
+  "shop": {
+    "tab": {
+      "sell": "Sell",
+      "buy": "Buy",
+      "tools": "Tools"
+    },
+    "empty": {
+      "sell": "You carry nothing that sells",
+      "buy": "Nothing left on the shelf"
+    },
+    "owned": "You have %{count}",
+    "level": "Level %{tier}",
+    "level_owned": "Level %{tier} - You have %{count}",
+    "sold": "Sold %{name}",
+    "bought": "Bought %{name}",
+    "refusal": {
+      "nothing_to_sell": "Nothing to sell",
+      "not_for_sale": "No longer for sale",
+      "too_poor": "Not enough coins",
+      "no_room": "The backpack is full"
+    }
+  },
+  "pack": {
+    "tab": {
+      "items": "Items",
+      "tools": "Tools"
+    },
+    "no_tools": "No tools",
+    "level": "Level %{tier}"
+  },
+  "space": {
+    "land": "Land",
+    "jump": "Jump",
+    "system": "System %{number}"
+  },
+  "hud": {
+    "seed": "seed %{seed}"
+  },
+  "maker": {
+    "tool": {
+      "raise": "Raise",
+      "lower": "Lower",
+      "surface": "Paint",
+      "tint": "Tint",
+      "top": "Grass",
+      "place": "Place",
+      "erase": "Erase"
+    },
+    "material": {
+      "grass": "Grass",
+      "sand": "Sand",
+      "ground": "Dirt",
+      "path": "Path",
+      "stairs": "Stairs",
+      "water": "Water",
+      "ice": "Ice"
+    },
+    "phase": {
+      "auto": "Auto",
+      "dawn": "Dawn",
+      "morning": "Morning",
+      "day": "Day",
+      "afternoon": "Afternoon",
+      "sunset": "Sunset",
+      "dusk": "Dusk",
+      "night": "Night"
+    },
+    "category": {
+      "houses": "Houses",
+      "trees": "Trees",
+      "beach": "Beach",
+      "field": "Field",
+      "barren": "Wasteland",
+      "animated": "Animated",
+      "all": "All"
+    },
+    "tab": {
+      "tools": "Tools",
+      "settings": "Settings",
+      "world": "World"
+    },
+    "back": "Back",
+    "undo": "Undo",
+    "turn": "Turn",
+    "head": {
+      "surface": "Surface",
+      "tint": "Tint zone",
+      "top": "Grass variant",
+      "entity": "Entity",
+      "daylight": "Daylight",
+      "world": "World",
+      "debug": "Debug"
+    },
+    "flat": "Flat",
+    "pick": "Pick",
+    "tap_world": "Tap the world to apply",
+    "pick_tool": "Pick a tool",
+    "terrain_visible": "Visible terrain",
+    "jetpack": "Jetpack",
+    "paint_finger": "Paint with the finger",
+    "show_stats": "Show stats",
+    "seed": "World seed",
+    "seed_hint": "Seed (empty: random)",
+    "random": "Random",
+    "play": "Play",
+    "edit": "Edit",
+    "seed_help": "Play or edit a world with that seed",
+    "search": "Search",
+    "nothing_found": "Nothing with that name",
+    "before": "Back",
+    "more": "More",
+    "info": "%{name} · height %{height} · length %{length}%{width}",
+    "info_width": " · width %{width}",
+    "key": {
+      "del": "Del",
+      "clear": "Clear",
+      "space": "space",
+      "done": "Done"
+    },
+    "note": {
+      "no_room": "It does not fit there",
+      "one_chunk": "Only this chunk can be edited",
+      "nothing_to_undo": "Nothing to undo"
+    }
+  },
+  "item": {
+    "wood": "Log",
+    "stone": "Rock",
+    "fiber": "Grass",
+    "leaf": "Leaves",
+    "mushroom": "Mushroom",
+    "coconut": "Coconut",
+    "bone": "Bone",
+    "copper_ore": "Copper",
+    "amber": "Amber",
+    "aileron": "Aileron",
+    "thruster": "Thruster",
+    "flint_axe": "Flint axe",
+    "stone_pickaxe": "Stone pickaxe",
+    "fiber_net": "Fibre net",
+    "bone_axe": "Bone axe",
+    "copper_pickaxe": "Copper pickaxe",
+    "vine_trap": "Vine trap",
+    "copper_hook": "Copper hook"
+  }
+}
