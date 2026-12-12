@@ -8,7 +8,7 @@ pub(crate) const DURATION_MS: f32 = 3000.0;
 pub(crate) const FADE_MS: f32 = 1200.0;
 
 /// How far out the camera starts, as a share of its normal zoom.
-pub(crate) const START_ZOOM: f32 = 0.45;
+pub(crate) const START_ZOOM: f32 = 0.6;
 
 /// How long the shot runs before a tap can cut it short, and how much faster it runs after one.
 const SKIP_AFTER_MS: f32 = 900.0;
