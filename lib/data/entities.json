@@ -178,11 +178,9 @@
         "width": 2,
         "axis": "x",
         "collision": [
-          1,
-          1,
-          1,
-          1
-        ]
+          0.55
+        ],
+        "whole_collision": true
       },
       "placement": {
         "surfaces": [

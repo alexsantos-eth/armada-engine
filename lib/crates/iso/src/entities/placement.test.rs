@@ -42,6 +42,7 @@ fn blueprint(id: &str, length: i32, surfaces: Vec<TerrainMaterial>) -> EntityBlu
             light: None,
         },
         shape: crate::entities::blueprint::EntityShape {
+            whole_collision: false,
             height: 1,
             length,
             width: 1,
@@ -528,6 +529,7 @@ mod by_hand {
                 light: None,
             },
             shape: EntityShape {
+                whole_collision: false,
                 height: 1,
                 length,
                 width: 1,

@@ -1,0 +1,47 @@
+{
+  "world": "blank",
+  "window": [
+    1280,
+    800
+  ],
+  "zoom": 2.6,
+  "phase": "day",
+  "centre": [
+    13,
+    16
+  ],
+  "player": [
+    16,
+    16
+  ],
+  "edits": [
+    {
+      "place": {
+        "at": [
+          12,
+          15
+        ],
+        "blueprint": "crashed_ship"
+      }
+    }
+  ],
+  "steps": [
+    "settle",
+    {
+      "teleport": [
+        13,
+        16
+      ]
+    },
+    {
+      "wait": {
+        "frames": 12
+      }
+    },
+    {
+      "shot": "ship-centred.png"
+    }
+  ],
+  "out": "shots",
+  "maxFrames": 600
+}

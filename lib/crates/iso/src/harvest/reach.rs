@@ -112,9 +112,13 @@ fn gap_to(entity: &Entity, cell: WorldCoord, at: GridPoint) -> f64 {
     } else {
         entity.collision_at(cell.x, cell.y)
     };
-    let apart = (f64::from(cell.x) - at.x)
-        .abs()
-        .max((f64::from(cell.y) - at.y).abs());
+    let centre = entity
+        .collision_centre(cell.x, cell.y)
+        .unwrap_or(GridPoint {
+            x: f64::from(cell.x),
+            y: f64::from(cell.y),
+        });
+    let apart = (centre.x - at.x).abs().max((centre.y - at.y).abs());
     apart - PLAYER_RADIUS - side / 2.0
 }
 

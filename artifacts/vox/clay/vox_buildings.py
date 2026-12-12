@@ -432,11 +432,16 @@ def house_garden_wood():
     return out + put("barrel", 40, 150, 0) + put("crate", 60, -48, 0)
 
 
+# The ship's origin is not its middle: these move the tipped ship's plan (tail to nose, wing to wing)
+# onto the middle of its 2x2 footprint, (64, 64).
+SHIP_CENTRE_X, SHIP_CENTRE_Y = 16.4, 0.8
+
+
 def crashed_ship():
     """crashed_ship: the player's red-and-cream ship (vox_prefabs.ship, piece by piece: hull, canopy, fin,
     wings and tyre engines), tipped nose down. Gathering it blows the whole ship apart into its
     pieces; the wings (ailerons) and the tyre engines (thrusters) are the ones the player keeps."""
-    return posed(ship(), matmul(rot_y(0.08), rot_x(0.04)), 64, 64, -3)
+    return posed(ship(), matmul(rot_y(0.08), rot_x(0.04)), 64 + SHIP_CENTRE_X, 64 + SHIP_CENTRE_Y, -3)
 
 
 # ------------------------------------------------------------------------------ buildings

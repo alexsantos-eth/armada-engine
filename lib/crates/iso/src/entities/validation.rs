@@ -89,7 +89,15 @@ fn validate_blueprint(blueprint: &EntityBlueprint) -> Result<(), CatalogError> {
     }
     let length = blueprint.shape.length as usize;
     let cells = blueprint.shape.cell_count();
-    if ![length, cells].contains(&blueprint.shape.collision.len()) {
+    if blueprint.shape.whole_collision && blueprint.shape.collision.len() != 1 {
+        return Err(CatalogError::InvalidShape {
+            id: blueprint.id.clone(),
+            reason: "a whole-footprint collision takes a single value".to_owned(),
+        });
+    }
+    if !blueprint.shape.whole_collision
+        && ![length, cells].contains(&blueprint.shape.collision.len())
+    {
         return Err(CatalogError::InvalidShape {
             id: blueprint.id.clone(),
             reason: "collision must have one value per cell along the axis or per footprint cell"

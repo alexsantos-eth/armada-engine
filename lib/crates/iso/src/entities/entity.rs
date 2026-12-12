@@ -4,6 +4,7 @@ use crate::entities::blueprint::{
     EntityBlueprint, EntityEffect, EntityLengthAxis, EntityShape, EntitySway, footprint_size,
 };
 use crate::grid::WorldCoord;
+use crate::projection::GridPoint;
 
 /// How an entity blocks movement, block by block: a single fraction for the whole footprint, or one
 /// fraction per occupied cell (along the footprint axis, or row by row over the whole footprint).
@@ -14,6 +15,9 @@ pub enum EntityCollision {
     /// One fraction per cell along the footprint axis, or per cell of the whole footprint read row
     /// by row from the anchor.
     PerCell(Vec<f64>),
+    /// One square over the middle of the whole footprint: its side as a fraction of the footprint's
+    /// longer side.
+    Whole(f64),
 }
 
 /// All serializable data of one entity instance.
@@ -91,6 +95,7 @@ impl Entity {
     /// Creates a standing entity anchored at `(x, y)` on `elevation`, from a validated blueprint.
     pub fn new(x: i32, y: i32, blueprint: &EntityBlueprint, elevation: i32) -> Self {
         let collision = match blueprint.shape.collision.as_slice() {
+            [size] if blueprint.shape.whole_collision => Some(EntityCollision::Whole(*size)),
             [size] => Some(EntityCollision::Uniform(*size)),
             sizes => Some(EntityCollision::PerCell(sizes.to_vec())),
         };
@@ -230,6 +235,20 @@ impl Entity {
         self.data.length_axis != Some(EntityLengthAxis::Y)
     }
 
+    /// Where the collision square of footprint column `(x, y)` is centred, when it is not the
+    /// column's own middle: the middle of the footprint for a whole-footprint collision.
+    pub fn collision_centre(&self, x: i32, y: i32) -> Option<GridPoint> {
+        let Some(EntityCollision::Whole(_)) = self.data.collision else {
+            return None;
+        };
+        self.slot_at(x, y)?;
+        let (nx, ny) = self.size();
+        Some(GridPoint {
+            x: f64::from(self.x) + f64::from(nx - 1) / 2.0,
+            y: f64::from(self.y) + f64::from(ny - 1) / 2.0,
+        })
+    }
+
     /// Side of the square, centred on column `(x, y)`, the entity blocks movement in, as a fraction
     /// of the block.
     pub fn collision_at(&self, x: i32, y: i32) -> f64 {
@@ -239,6 +258,10 @@ impl Entity {
         match &self.data.collision {
             None => 1.0,
             Some(EntityCollision::Uniform(size)) => *size,
+            Some(EntityCollision::Whole(share)) => {
+                let (nx, ny) = self.size();
+                share * f64::from(nx.max(ny))
+            }
             Some(EntityCollision::PerCell(sizes)) => {
                 let index = if sizes.len() > self.data.length.max(1) as usize {
                     (across * self.data.length.max(1) + along) as usize

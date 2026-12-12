@@ -21,6 +21,7 @@ fn blueprint(id: &str, length: i32, axis: EntityLengthAxis) -> EntityBlueprint {
             light: None,
         },
         shape: EntityShape {
+            whole_collision: false,
             height: 2,
             length,
             width: 1,

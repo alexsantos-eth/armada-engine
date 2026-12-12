@@ -18,6 +18,7 @@ fn blueprint(id: &str, length: i32, surface: TerrainMaterial) -> EntityBlueprint
             light: None,
         },
         shape: crate::entities::blueprint::EntityShape {
+            whole_collision: false,
             height: 1,
             length,
             width: 1,
@@ -185,4 +186,22 @@ fn a_screen_column_lists_its_cells_from_the_nearest() {
     assert_eq!(strip_cells((2, 2), false, 2), vec![(0, 1)]);
     assert_eq!(strip_cells((3, 1), true, 2), vec![(2, 0)]);
     assert_eq!(strip_cell((2, 2), true, 1), (1, 1));
+}
+
+#[test]
+fn whole_collision_is_one_square_over_the_middle_of_the_footprint() {
+    let mut shape = blueprint("ship", 2, TerrainMaterial::Grass);
+    shape.shape.width = 2;
+    shape.shape.collision = vec![0.4];
+    shape.shape.whole_collision = true;
+    let entity = Entity::new(10, 20, &shape, 0);
+    for (x, y) in [(10, 20), (11, 20), (10, 21), (11, 21)] {
+        assert!((entity.collision_at(x, y) - 0.8).abs() < 1e-9);
+        assert_eq!(
+            entity.collision_centre(x, y),
+            Some(GridPoint { x: 10.5, y: 20.5 })
+        );
+    }
+    assert_eq!(entity.collision_at(12, 20), 0.0);
+    assert_eq!(entity.collision_centre(12, 20), None);
 }
