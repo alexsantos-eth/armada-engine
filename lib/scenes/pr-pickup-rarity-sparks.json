@@ -5,7 +5,7 @@
     800
   ],
   "zoom": 2.4,
-  "phase": "night",
+  "phase": "day",
   "steps": [
     "settle",
     {
@@ -39,7 +39,7 @@
       }
     },
     {
-      "shot": "glow-1.png"
+      "shot": "sparks-1.png"
     },
     {
       "walk": {
@@ -51,7 +51,7 @@
       }
     },
     {
-      "shot": "glow-2.png"
+      "shot": "sparks-2.png"
     },
     {
       "walk": {
@@ -63,7 +63,7 @@
       }
     },
     {
-      "shot": "glow-3.png"
+      "shot": "sparks-3.png"
     },
     {
       "walk": {
@@ -75,7 +75,7 @@
       }
     },
     {
-      "shot": "glow-4.png"
+      "shot": "sparks-4.png"
     },
     {
       "walk": {
@@ -87,7 +87,7 @@
       }
     },
     {
-      "shot": "glow-5.png"
+      "shot": "sparks-5.png"
     },
     {
       "walk": {
@@ -99,7 +99,7 @@
       }
     },
     {
-      "shot": "glow-6.png"
+      "shot": "sparks-6.png"
     },
     {
       "walk": {
@@ -111,7 +111,7 @@
       }
     },
     {
-      "shot": "glow-7.png"
+      "shot": "sparks-7.png"
     },
     {
       "walk": {
@@ -123,9 +123,9 @@
       }
     },
     {
-      "shot": "glow-8.png"
+      "shot": "sparks-8.png"
     }
   ],
-  "out": "shots-pickup-glow",
+  "out": "shots-pickup-sparks",
   "maxFrames": 2400
 }

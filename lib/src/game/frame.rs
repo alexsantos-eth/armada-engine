@@ -328,8 +328,7 @@ impl Game {
             self.audio.play_pitched(SoundEvent::ItemCollect, raised);
             self.arpeggio
                 .queue(raised, rarest.chime_intervals(), crate::services::MAX_PITCH);
-            self.pickup_glow
-                .start(rarest.glow_rgb(), rarest == iso::items::ItemRarity::Common);
+            self.pending_sparks = self.pending_sparks.max(Some(rarest));
             self.pending_gains.extend(collected.stacks);
             self.gain_note = Some((
                 crate::harvest::hotbar::gain_text(&collected.gained, &self.items),
@@ -479,7 +478,6 @@ impl Game {
         }
 
         self.combo.advance(frame_ms);
-        self.pickup_glow.advance(frame_ms);
         for note in self.arpeggio.advance(frame_ms) {
             self.audio.play_pitched(SoundEvent::ItemCollect, note);
         }

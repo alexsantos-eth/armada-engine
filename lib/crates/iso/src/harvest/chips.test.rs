@@ -34,3 +34,13 @@ fn the_blow_lands_between_the_target_and_the_player() {
     assert!(at.x > 1.0 && at.x < 2.0, "{at:?}");
     assert_eq!(at.y, 0.0);
 }
+
+#[test]
+fn a_rarer_pickup_throws_more_sparks_in_its_colour() {
+    use crate::items::ItemRarity::*;
+    let counts: Vec<usize> = [Common, Uncommon, Rare, Epic, Legendary]
+        .map(|rarity| pickup_sparks(rarity).voxels)
+        .to_vec();
+    assert_eq!(counts, [5, 8, 11, 14, 17]);
+    assert_eq!(pickup_sparks(Legendary).colors, (0xf09a3e, 0xf09a3e));
+}

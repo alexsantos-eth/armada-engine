@@ -43,9 +43,9 @@ impl ItemRarity {
         }
     }
 
-    /// The colour of its glow when picked up, as the kit's `--ac-rarity-*` tokens (common is the
-    /// paper's cream).
-    pub fn glow_rgb(self) -> [u8; 3] {
+    /// The colour of the sparks it throws when picked up, as the kit's `--ac-rarity-*` tokens
+    /// (common is the paper's cream).
+    pub fn spark_rgb(self) -> [u8; 3] {
         match self {
             Self::Common => [0xff, 0xf6, 0xe0],
             Self::Uncommon => [0xa6, 0xd2, 0x7a],

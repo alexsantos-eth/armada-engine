@@ -204,8 +204,8 @@ pub(crate) struct Game {
     pub(crate) combo: crate::harvest::combo::PickupCombo,
     /// The notes a rarer pickup adds to its chime, still to sound.
     pub(crate) arpeggio: crate::harvest::arpeggio::Arpeggio,
-    /// The glow around the player after a pickup.
-    pub(crate) pickup_glow: crate::lighting::pickup_glow::PickupGlow,
+    /// The rarity of the pickup whose sparks the dust has yet to raise.
+    pub(crate) pending_sparks: Option<iso::items::ItemRarity>,
     /// What the player picked up since the last frame was drawn, for the HUD's flights.
     pub(crate) pending_gains: Vec<iso::drops::StackGain>,
     /// The exported UI kit the HUD draws with; `None` when `content/ui/` cannot be loaded (the
@@ -753,7 +753,7 @@ impl Game {
             gain_note: None,
             combo: crate::harvest::combo::PickupCombo::default(),
             arpeggio: crate::harvest::arpeggio::Arpeggio::default(),
-            pickup_glow: crate::lighting::pickup_glow::PickupGlow::default(),
+            pending_sparks: None,
             pending_gains: Vec::new(),
             clay_skin,
             clay_hud: crate::ui::ClayHud::default(),

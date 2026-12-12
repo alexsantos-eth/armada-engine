@@ -3,7 +3,6 @@
 use macroquad::prelude::*;
 
 use crate::lighting::fire_light::FireLight;
-use crate::lighting::pickup_glow::GlowShot;
 use crate::rendering::grade::{GradeMaterial, PhaseGrade};
 
 /// Converts framebuffer dimensions into valid texture dimensions.
@@ -73,7 +72,6 @@ impl SceneTarget {
         (depth, focus): (&Texture2D, f32),
         menu_blur: f32,
         lamps: (&[FireLight], (f32, f32)),
-        glow: Option<(Vec2, GlowShot)>,
     ) {
         set_default_camera();
         if let Some(material) = material {
@@ -83,7 +81,6 @@ impl SceneTarget {
                 depth,
                 (focus, menu_blur),
                 lamps,
-                glow,
             );
         }
         draw_texture_ex(

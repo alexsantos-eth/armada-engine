@@ -6,7 +6,6 @@ use miniquad::{BlendFactor, BlendState, Equation, PipelineParams};
 
 use crate::game::config::PHASE_TRANSITION_SECONDS;
 use crate::lighting::fire_light::{FireLight, MAX_FIRE_LIGHTS};
-use crate::lighting::pickup_glow::GlowShot;
 use crate::rendering::depth_of_field::{
     DEPTH_MAP, FOCAL_HALF_HEIGHT, GRADE_DEPTH_GLSL, MAX_BLUR_RADIUS_PX, TRANSITION_HEIGHT,
 };
@@ -57,8 +56,6 @@ uniform vec2 Resolution;
 uniform vec2 LightAxes;
 uniform float LightCount;
 uniform vec4 FireLights[8];
-uniform vec4 Glow;
-uniform vec3 GlowColour;
 "#;
 
 const FRAGMENT_BODY: &str = r#"
@@ -91,13 +88,6 @@ void main() {
     }
     vec3 warm = vec3(1.0, 0.42, 0.12);
     colour = graded + colour * warm * wash * 1.5 + warm * halo * 0.11;
-    // A pickup's glow: a soft bloom of the rarity's colour around the player, over the tint.
-    if (Glow.w > 0.0) {
-        vec2 around = (pixel - Glow.xy) / LightAxes;
-        float reach = sqrt(dot(around, around)) / Glow.z;
-        float bloom = exp(-reach * reach * 3.0) * Glow.w;
-        colour += GlowColour * bloom * 0.14 + colour * GlowColour * bloom * 0.25;
-    }
     gl_FragColor = vec4(clamp(colour, 0.0, 1.0), 1.0);
 }"#;
 
@@ -328,8 +318,6 @@ impl GradeMaterial {
                     UniformDesc::new("LightAxes", UniformType::Float2),
                     UniformDesc::new("LightCount", UniformType::Float1),
                     UniformDesc::new("FireLights", UniformType::Float4).array(MAX_FIRE_LIGHTS),
-                    UniformDesc::new("Glow", UniformType::Float4),
-                    UniformDesc::new("GlowColour", UniformType::Float3),
                 ],
                 textures: vec![DEPTH_MAP.to_owned()],
             },
@@ -348,7 +336,6 @@ impl GradeMaterial {
         depth: &Texture2D,
         (focus, menu_blur): (f32, f32),
         (lights, tile): (&[FireLight], (f32, f32)),
-        glow: Option<(Vec2, GlowShot)>,
     ) {
         let mut packed = [Vec4::ZERO; MAX_FIRE_LIGHTS];
         for (slot, light) in packed.iter_mut().zip(lights) {
@@ -361,18 +348,6 @@ impl GradeMaterial {
         self.material
             .set_uniform("LightAxes", vec2(tile.0 * root, tile.1 * root));
         self.material.set_uniform("LightCount", count);
-        let (at, shot) = glow.unwrap_or((
-            Vec2::ZERO,
-            GlowShot {
-                colour: [0.0; 3],
-                strength: 0.0,
-                radius: 1.0,
-            },
-        ));
-        self.material
-            .set_uniform("Glow", vec4(at.x, at.y, shot.radius, shot.strength));
-        self.material
-            .set_uniform("GlowColour", Vec3::from(shot.colour));
         self.material.set_uniform_array("FireLights", &packed[..]);
         self.material
             .set_uniform("Tint", vec4(grade.tint.r, grade.tint.g, grade.tint.b, 1.0));

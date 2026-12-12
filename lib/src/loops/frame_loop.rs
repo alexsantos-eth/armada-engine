@@ -152,20 +152,12 @@ pub(crate) async fn run(mut game: Game, route: Route) {
         }
         game.menu_blur =
             crate::rendering::backdrop::fade(game.menu_blur, game.menu_open(), frame_ms);
-        let chest = game.player_chest(&view);
-        // The chest point floats above the head; the glow sits on the body, a bit above the feet.
-        let body_y = chest.y + view.projection.tile_height * 0.72;
-        let glow = game
-            .pickup_glow
-            .shot()
-            .map(|shot| (vec2(chest.x as f32, body_y as f32), shot));
         game.scene_target.present(
             game.grade.as_ref(),
             &grade,
             (game.depth_target.texture(), view.depth.focus()),
             game.menu_blur.max(game.veil.blur()),
             (&lamps, tile),
-            glow,
         );
         if !marks_in_scene && let Some(skin) = game.clay_skin.as_ref().filter(|_| game.streams) {
             crate::ui::draw_market_marks(skin, &game.market_marks, game.clay_hud.clock_ms);

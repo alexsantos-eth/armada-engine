@@ -354,5 +354,5 @@ fn each_step_up_adds_one_note_and_rarities_order() {
         assert_eq!(rarity.chime_intervals().len(), notes);
     }
     assert!(all.windows(2).all(|pair| pair[0] < pair[1]));
-    assert_eq!(ItemRarity::Epic.glow_rgb(), [0xb8, 0x8b, 0xdc]);
+    assert_eq!(ItemRarity::Epic.spark_rgb(), [0xb8, 0x8b, 0xdc]);
 }
