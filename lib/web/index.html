@@ -58,13 +58,15 @@
         z-index: 10;
         background: #000;
         opacity: 0;
-        visibility: hidden;
         transition: opacity 0.6s ease;
         pointer-events: none;
       }
       #intro.on {
         opacity: 1;
-        visibility: visible;
+      }
+      /* The last frame stays up until the world is drawn, then fades into it. */
+      #intro.reveal {
+        transition-duration: 1.2s;
       }
       #intro video {
         width: 100%;
@@ -129,15 +131,23 @@
         let ready = false;
         let playing = false;
         let finished = false;
+        let revealed = false;
         let download = "idle";
+        // The video is over (or never will play): the game may build its world. The last frame
+        // stays up until the world is on screen; only then does it fade into it (reveal).
         const finish = () => {
-          if (finished) return;
           finished = true;
+        };
+        const reveal = () => {
+          if (revealed) return;
+          revealed = true;
+          finished = true;
+          intro.classList.add("reveal");
           intro.classList.remove("on");
           setTimeout(() => {
             video.pause();
             intro.remove();
-          }, 800);
+          }, 1400);
         };
         const tryPlay = () => {
           if (!ready || playing || finished) return;
@@ -179,6 +189,7 @@
           tryPlay();
         };
         window.isoIntroFinished = () => finished;
+        window.isoIntroReveal = reveal;
         video.addEventListener("ended", finish);
         video.addEventListener("error", finish);
         for (const type of ["touchend", "click", "mouseup", "keydown"]) {
@@ -188,7 +199,7 @@
     </script>
     <script src="./audio-unlock.js?v=1"></script>
     <script src="./mq_js_bundle.js?v=10"></script>
-    <script src="./adapter.js?v=14"></script>
+    <script src="./adapter.js?v=15"></script>
     <script>
       if ("serviceWorker" in navigator) {
         window.addEventListener("load", () => {

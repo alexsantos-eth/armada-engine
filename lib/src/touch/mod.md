@@ -39,6 +39,8 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
   - Firma: `pub(crate) fn intro_start() {`
 - [`intro_ready`](platform.rs) — `true` cuando el video ya está descargado (o no va a llegar); siempre `true` nativo. La carga espera aquí antes de dar la descarga por completa.
   - Firma: `pub(crate) fn intro_ready() -> bool {`
+- [`reveal_intro`](platform.rs) — Avisa a la página (FFI `iso_intro_reveal`, solo la primera vez) de que el mundo ya se dibuja, para que el último fotograma del video se funda con él. No hace nada en nativo.
+  - Firma: `pub(crate) fn reveal_intro() {`
 - [`loading_done`](platform.rs) — Avisa a la página (FFI `iso_loading_done`, que responde `web/adapter.js`) de que la descarga terminó, para que reproduzca el video de intro con sonido, una sola vez. No hace nada en nativo.
   - Firma: `pub(crate) fn loading_done() {`
 - [`intro_finished`](platform.rs) — `true` cuando el video de intro terminó o no se pudo reproducir (FFI `iso_intro_finished`); siempre `true` nativo. La pantalla de carga espera aquí junto con el toque, y al terminar carga el mundo.

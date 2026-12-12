@@ -304,6 +304,7 @@ pub(crate) async fn run(mut game: Game, route: Route) {
         }
 
         crate::testbed::write_shots(&mut game, &view.shots);
+        crate::touch::reveal_intro();
 
         if game.touch.visible() && !game.menu_open() && game.held_share.is_none() {
             match game.clay_skin.as_ref() {

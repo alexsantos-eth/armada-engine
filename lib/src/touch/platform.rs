@@ -8,6 +8,7 @@ unsafe extern "C" {
     fn iso_loading_done();
     fn iso_intro_finished() -> i32;
     fn iso_intro_start();
+    fn iso_intro_reveal();
     fn iso_intro_ready() -> i32;
 }
 
@@ -54,6 +55,19 @@ pub(crate) fn intro_ready() -> bool {
     #[cfg(not(target_arch = "wasm32"))]
     {
         true
+    }
+}
+
+/// Tells the page the world is on screen, so the intro video's last frame fades into it. Only the
+/// first call does anything; nothing at all off the web.
+pub(crate) fn reveal_intro() {
+    #[cfg(target_arch = "wasm32")]
+    {
+        use std::sync::atomic::{AtomicBool, Ordering};
+        static REVEALED: AtomicBool = AtomicBool::new(false);
+        if !REVEALED.swap(true, Ordering::Relaxed) {
+            unsafe { iso_intro_reveal() }
+        }
     }
 }
 
