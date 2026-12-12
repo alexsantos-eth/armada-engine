@@ -63,3 +63,11 @@ fn a_point_is_over_what_it_is_over() {
     );
     assert_eq!(layout.hit(2.0, 2.0, 2), Hit::Outside);
 }
+
+#[test]
+fn the_tabs_move_when_the_list_changes_size() {
+    // Why a pressed tab is remembered by the game: it leaves from under the pointer on a switch.
+    let long = ShopLayout::new(1280.0, 800.0, 4, 0);
+    let short = ShopLayout::new(1280.0, 800.0, 1, 0);
+    assert_ne!(long.sell.y, short.sell.y);
+}

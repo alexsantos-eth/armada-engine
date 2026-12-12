@@ -36,6 +36,17 @@ pub(crate) fn pointer_taps() -> Vec<(f32, f32)> {
     Vec::new()
 }
 
+/// Whether the mouse button or a finger is down.
+fn pointer_is_down() -> bool {
+    is_mouse_button_down(MouseButton::Left)
+        || touches().iter().any(|touch| {
+            matches!(
+                touch.phase,
+                TouchPhase::Started | TouchPhase::Moved | TouchPhase::Stationary
+            )
+        })
+}
+
 /// The keys of a real keyboard this frame, as shop commands while the shop is up (`open`).
 fn keyboard(open: bool) -> Vec<Command> {
     let mut commands = Vec::new();
@@ -145,6 +156,9 @@ impl Game {
             .into_iter()
             .map(scripted)
             .collect();
+        if self.shop_pressed.is_some() && !pointer_is_down() {
+            self.shop_pressed = None;
+        }
         if self.script.is_none() {
             commands.extend(keyboard(self.shop.is_some()));
             for (x, y) in pointer_taps() {
@@ -223,6 +237,7 @@ impl Game {
         match layout.hit(x, y, rows.len()) {
             Hit::Tab(tab) => {
                 shop.press(ShopKey::Tab(tab), rows.len());
+                self.shop_pressed = Some(tab);
             }
             Hit::Row(index) if index == shop.cursor => self.confirm_shop(index),
             Hit::Row(index) => shop.cursor = index,
@@ -286,6 +301,7 @@ impl Game {
             tab: shop.tab,
             cursor: shop.cursor,
             rows: self.shop_rows(),
+            pressed: self.shop_pressed,
         })
     }
 

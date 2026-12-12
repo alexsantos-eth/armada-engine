@@ -180,6 +180,9 @@ pub(crate) struct Game {
     pub(crate) market: iso::economy::Market,
     /// The shop the player has open, if any; never saved.
     pub(crate) shop: Option<crate::shop::Shop>,
+    /// The shop tab a press just switched to, drawn sunk until the pointer is let go: the list
+    /// changes size with the tab, so the tab moves from under the pointer.
+    pub(crate) shop_pressed: Option<crate::shop::Tab>,
     /// Pixels of blur behind an open menu this frame (see `rendering::backdrop`).
     pub(crate) menu_blur: f32,
     /// The download screen over the world while the last sheets arrive.
@@ -742,6 +745,7 @@ impl Game {
             economy,
             wallet,
             shop: None,
+            shop_pressed: None,
             menu_blur: 0.0,
             veil: crate::ui::Veil::new(downloading),
             held_share,

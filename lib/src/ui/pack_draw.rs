@@ -3,7 +3,7 @@
 
 use macroquad::prelude::*;
 
-use super::draw::{draw_icon, draw_label, draw_piece, fit_size, rgb, text_width};
+use super::draw::{draw_icon, draw_label, draw_piece, fit_size, rgb, sunk, text_width};
 use super::frame::UiFrame;
 use super::hud::ClayHud;
 use super::layout::HudLayout;
@@ -32,9 +32,20 @@ fn count_text(count: u32) -> Option<String> {
 }
 
 fn draw_tool_row(skin: &ClaySkin, tool: &super::frame::UiTool, rect: Rect) {
+    sunk(rect, true, |held| {
+        draw_tool_row_body(skin, tool, rect, held)
+    });
+}
+
+fn draw_tool_row_body(skin: &ClaySkin, tool: &super::frame::UiTool, rect: Rect, held: bool) {
     let ink = rgb(skin.palette.ink, 1.0);
     let umber = rgb(skin.palette.umber, 1.0);
-    draw_piece(skin, "shop_row", rect, 1.0);
+    draw_piece(
+        skin,
+        if held { "shop_row_pressed" } else { "shop_row" },
+        rect,
+        1.0,
+    );
     let icon_at = row_icon(rect);
     let side = icon_at.w;
     if let Some(texture) = skin.items.get(&tool.icon) {
@@ -102,18 +113,24 @@ pub(crate) fn draw_pack(
         (PackTab::Items, pack.items, "Items"),
         (PackTab::Tools, pack.tools, "Herramientas"),
     ] {
-        let piece = if hud.pack_tab == tab {
-            "shop_row_selected"
-        } else {
-            "shop_row"
-        };
-        draw_piece(skin, piece, rect, 1.0);
-        // The long name gets a smaller size so it stays inside its tab on a narrow phone.
-        let size = tab_text_size(text_width(skin, name, 24.0), rect.w);
-        centred(skin, name, rect, size, ink, ink);
+        sunk(rect, true, |held| {
+            let piece = if held {
+                "shop_row_pressed"
+            } else if hud.pack_tab == tab {
+                "shop_row_selected"
+            } else {
+                "shop_row"
+            };
+            draw_piece(skin, piece, rect, 1.0);
+            // The long name gets a smaller size so it stays inside its tab on a narrow phone.
+            let size = tab_text_size(text_width(skin, name, 24.0), rect.w);
+            centred(skin, name, rect, size, ink, ink);
+        });
     }
-    draw_piece(skin, "badge", pack.close, 1.0);
-    centred(skin, "X", pack.close, 22.0, ink, ink);
+    sunk(pack.close, true, |_| {
+        draw_piece(skin, "badge", pack.close, 1.0);
+        centred(skin, "X", pack.close, 22.0, ink, ink);
+    });
     match hud.pack_tab {
         PackTab::Items => {
             let mut slots = layout.clone();
