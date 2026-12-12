@@ -2,7 +2,7 @@
 //! very far out and closes in, step by step, to its normal zoom, with the controls and the HUD away.
 
 /// How long the shot lasts, in milliseconds.
-pub(crate) const DURATION_MS: f32 = 3000.0;
+pub(crate) const DURATION_MS: f32 = 2000.0;
 
 /// How long the fade from the loading screen's picture takes.
 pub(crate) const FADE_MS: f32 = 1200.0;

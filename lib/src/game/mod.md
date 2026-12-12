@@ -138,7 +138,7 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 
 ### `intro.rs`
 
-La toma de apertura: al entrar en el mundo (ruta `/`, sin escena ni aterrizaje) el mundo aparece con un fundido desde la foto de la pantalla de carga mientras la cámara empieza muy alejada y se acerca al zoom por defecto, sin desplazarse (zoom ×0,6 a ×1, interpolado en escala con ease-out, 3 s; el fundido dura 1,2 s). Mientras corre no hay HUD, controles táctiles ni entrada; un toque pasada la primera pantalla la acelera ×3. `Game.intro` la guarda y `frame.rs` la avanza y multiplica el zoom de la cámara. La escena guionizada la congela con `"intro": <ms>`.
+La toma de apertura: al entrar en el mundo (ruta `/`, sin escena ni aterrizaje) el mundo aparece con un fundido desde la foto de la pantalla de carga mientras la cámara empieza muy alejada y se acerca al zoom por defecto, sin desplazarse (zoom ×0,6 a ×1, interpolado en escala con ease-out, 2 s; el fundido dura 1,2 s). Mientras corre no hay HUD, controles táctiles ni entrada; un toque pasada la primera pantalla la acelera ×3. `Game.intro` la guarda y `frame.rs` la avanza y multiplica el zoom de la cámara. La escena guionizada la congela con `"intro": <ms>`.
 
 - [`Intro`](intro.rs) — El estado de la toma: `advance` la hace correr, `zoom_factor` y `veil` dicen cómo dibujarla, `is_done` marca el fin y `held` la congela para las capturas.
   - Firma: `pub(crate) struct Intro {`
