@@ -513,9 +513,8 @@ pub(crate) fn draw_clay_hud(skin: &ClaySkin, hud: &ClayHud, frame: &UiFrame, lay
     {
         draw_action(skin, hud, action, frame, rect);
     }
-    if !pack_open {
-        draw_backpack(skin, hud, layout);
-    }
+    // The backpack icon stays on screen while the panel is open, as the open backpack.
+    draw_backpack(skin, hud, layout);
     draw_bubble(skin, hud, layout);
     draw_flights(skin, hud, layout);
 }

@@ -197,15 +197,23 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
             // The backpack opens from a press on its icon or from the I key; Escape closes it.
             // While the shop is open it is the menu on screen, so the backpack waits.
             if game.shop.is_none() {
+                // A press on the editor's menu belongs to the menu, whatever lies under it.
                 let presses: Vec<Touch> = crate::game::shop::pointer_taps()
                     .into_iter()
+                    .filter(|(x, y)| {
+                        !game
+                            .maker
+                            .as_ref()
+                            .is_some_and(|session| session.covers(*x, *y))
+                    })
                     .map(|(x, y)| Touch {
                         id: 0,
                         phase: TouchPhase::Started,
                         position: vec2(x, y),
                     })
                     .collect();
-                let sound = if is_key_pressed(KeyCode::I) {
+                let typing = game.maker.as_ref().is_some_and(|session| session.typing());
+                let sound = if is_key_pressed(KeyCode::I) && !typing {
                     Some(game.clay_hud.toggle_inventory())
                 } else if is_key_pressed(KeyCode::Escape) {
                     game.clay_hud.close_inventory()

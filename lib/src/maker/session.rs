@@ -134,6 +134,8 @@ pub(crate) struct MakerSession {
     hovered: Option<WorldCoord>,
     /// Whether the press in progress began on the menu.
     pressed_menu: bool,
+    /// The presses of this frame that landed on the menu, as it was before they changed it.
+    eaten: Vec<(f32, f32)>,
     /// The cell this drag has already painted, so holding the button does not stack strokes.
     painted: Option<WorldCoord>,
     note: &'static str,
@@ -157,6 +159,7 @@ impl MakerSession {
             finger_paints: true,
             hovered: None,
             pressed_menu: false,
+            eaten: Vec::new(),
             painted: None,
             note: "",
             note_left: 0.0,
@@ -221,6 +224,12 @@ impl MakerSession {
     /// Whether the search field is taking the keys, so nothing else may read them.
     pub(crate) fn typing(&self) -> bool {
         self.menu.typing
+    }
+
+    /// Whether a point is on a piece of the menu, so a press there belongs to the menu and to
+    /// nothing drawn under it (the backpack icon, for one).
+    pub(crate) fn covers(&self, x: f32, y: f32) -> bool {
+        self.eaten.contains(&(x, y)) || covers(&self.laid.widgets, x, y)
     }
 
     /// The rectangles a touch must not turn into walking or jumping: the menu where a finger is on
@@ -324,6 +333,7 @@ impl MakerSession {
         if press_lands_on_menu(&self.laid.widgets, &taps) {
             self.pressed_menu = true;
         }
+        self.eaten.clear();
         for (x, y) in taps {
             let Some(action) = widget_at(&self.laid.widgets, x, y).map(|widget| widget.action)
             else {
@@ -332,6 +342,7 @@ impl MakerSession {
                 }
                 continue;
             };
+            self.eaten.push((x, y));
             if !matches!(
                 action,
                 Action::Focus

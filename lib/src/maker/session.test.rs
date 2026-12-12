@@ -169,3 +169,12 @@ fn a_started_world_takes_the_seed_in_the_field_or_a_random_one() {
     session.menu.seed.clear();
     let _ = session.start_seed();
 }
+
+#[test]
+fn a_press_the_menu_took_is_still_the_menus_after_it_closed() {
+    let mut session = MakerSession::new(ChunkCoord { cx: 0, cy: 0 });
+    assert!(!session.covers(5.0, 5.0));
+    session.eaten.push((5.0, 5.0));
+    assert!(session.covers(5.0, 5.0));
+    assert!(!session.covers(6.0, 5.0));
+}
