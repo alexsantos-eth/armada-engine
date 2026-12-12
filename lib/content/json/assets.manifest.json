@@ -3214,7 +3214,7 @@
       "source": "/assets/beach/block_wreck_1x2.png",
       "dataTiles": "1x2x1",
       "frame": {
-        "x": 3766,
+        "x": 3765,
         "y": 5379,
         "width": 282,
         "height": 180
@@ -3464,10 +3464,10 @@
       "source": "/assets/building/block_crashed_ship.png",
       "dataTiles": "2x2x2",
       "frame": {
-        "x": 3317,
+        "x": 3539,
         "y": 5379,
-        "width": 226,
-        "height": 182
+        "width": 225,
+        "height": 181
       },
       "frames": null,
       "anchor": {
@@ -3475,10 +3475,10 @@
         "y": 1.0
       },
       "ink": {
-        "x": -0.425,
-        "y": -0.712726,
-        "width": 0.70625,
-        "height": 0.568883
+        "x": -0.3625,
+        "y": -0.678343,
+        "width": 0.703125,
+        "height": 0.565758
       },
       "colorVariants": 1,
       "sway": null
@@ -3764,7 +3764,7 @@
       "source": "/assets/building/block_runestone_circle-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3544,
+        "x": 3317,
         "y": 5379,
         "width": 221,
         "height": 182
