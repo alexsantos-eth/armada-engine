@@ -17,6 +17,9 @@ const GAP: f32 = 8.0;
 const PAD: f32 = 14.0;
 /// The gear button's side.
 pub(crate) const GEAR_SIDE: f32 = 56.0;
+/// The width the HUD's backpack icon takes in the top right corner, and a gap: 56 px at a 20 px
+/// margin, so the gear sits clear of it.
+const BACKPACK_ROOM: f32 = 56.0 + 20.0;
 /// A window this wide, and wider than tall, docks the panel to the right; anything else gets a
 /// sheet from the bottom, which a thumb reaches.
 const DOCK_MIN_WIDTH: f32 = 720.0;
@@ -86,6 +89,8 @@ pub(crate) enum Action {
     RandomSeed,
     /// Starts the game on the seed in the field, or on a random one when it is empty.
     StartWorld,
+    /// Opens the world of the seed in the field in the editor, to edit its terrain.
+    EditWorld,
 }
 
 /// How a widget is painted; the painter maps each to a piece of the kit.
@@ -285,6 +290,8 @@ pub(crate) struct Content<'a> {
     pub(crate) touch: bool,
     /// Whether a tool has been taken in hand yet; the quick bar waits for one.
     pub(crate) armed: bool,
+    /// Whether the game's HUD draws its backpack icon in the top right corner.
+    pub(crate) backpack: bool,
 }
 
 /// The laid-out menu.
@@ -401,9 +408,16 @@ pub(crate) fn panel_rect(width: f32, height: f32) -> Rect {
     )
 }
 
-/// The gear's rectangle: the top right corner, always.
-pub(crate) fn gear_rect(width: f32) -> Rect {
-    Rect::new(width - GEAR_SIDE - MARGIN, MARGIN, GEAR_SIDE, GEAR_SIDE)
+/// The gear's rectangle: the top right corner, or just left of the backpack icon when the game's
+/// HUD (a streamed world) has one there.
+pub(crate) fn gear_rect(width: f32, backpack: bool) -> Rect {
+    let taken = if backpack { BACKPACK_ROOM } else { 0.0 };
+    Rect::new(
+        width - GEAR_SIDE - MARGIN - taken,
+        MARGIN,
+        GEAR_SIDE,
+        GEAR_SIDE,
+    )
 }
 
 /// What the entity in hand is called, with its folder's category.
@@ -425,7 +439,12 @@ pub(crate) fn lay_out(menu: &Menu, content: &Content<'_>, screen: (f32, f32)) ->
         40.0
     };
     if !menu.open {
-        widgets.push(Widget::new(gear_rect(width), Look::Gear, "", Action::Open));
+        widgets.push(Widget::new(
+            gear_rect(width, content.backpack),
+            Look::Gear,
+            "",
+            Action::Open,
+        ));
         quick_bar(&mut widgets, content, width, target);
         return Laid { widgets, pages };
     }
@@ -510,7 +529,8 @@ fn quick_bar(widgets: &mut Vec<Widget>, content: &Content<'_>, width: f32, targe
     if !content.armed {
         return;
     }
-    let room = width - GEAR_SIDE - 3.0 * MARGIN;
+    let room =
+        width - GEAR_SIDE - 3.0 * MARGIN - if content.backpack { BACKPACK_ROOM } else { 0.0 };
     let brush = content.brush;
     let mut x = MARGIN;
     let mut y = MARGIN;
@@ -782,7 +802,7 @@ fn world(
         keyboard(widgets, flow, target, compact);
         return;
     }
-    let cells = flow.grid(2, 2, target);
+    let cells = flow.grid(3, 3, target);
     widgets.push(Widget::new(
         cells[0],
         Look::Chip,
@@ -792,15 +812,21 @@ fn world(
     widgets.push(Widget::new(
         cells[1],
         Look::Chip,
-        "Empezar",
+        "Jugar",
         Action::StartWorld,
+    ));
+    widgets.push(Widget::new(
+        cells[2],
+        Look::Chip,
+        "Editar",
+        Action::EditWorld,
     ));
     if !compact {
         let rect = flow.row(target * 0.8);
         widgets.push(Widget::new(
             rect,
             Look::Text,
-            "Empezar abre un mundo nuevo con esa semilla",
+            "Jugar o editar un mundo con esa semilla",
             Action::Nothing,
         ));
     }

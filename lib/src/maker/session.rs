@@ -87,6 +87,14 @@ pub(crate) enum Change {
     Overlay,
 }
 
+/// A world the editor was asked to open on a seed, to play or to edit.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) struct WorldStart {
+    pub(crate) seed: u64,
+    /// Whether it opens in the editor, not as the plain game.
+    pub(crate) edit: bool,
+}
+
 /// What a frame of editing asks of the game.
 #[derive(Debug, Default, PartialEq)]
 pub(crate) struct MakerOutcome {
@@ -94,8 +102,8 @@ pub(crate) struct MakerOutcome {
     pub(crate) rebake: Option<ChunkCoord>,
     /// The settings the menu flipped.
     pub(crate) changes: Vec<Change>,
-    /// The seed of the world the player asked to start.
-    pub(crate) start: Option<u64>,
+    /// The world the player asked to open.
+    pub(crate) start: Option<WorldStart>,
 }
 
 /// Everything one frame of editing reaches into.
@@ -113,6 +121,8 @@ pub(crate) struct MakerFrame<'a> {
 pub(crate) struct MakerSession {
     /// The chunk this session edits; strokes outside it are refused.
     pub(crate) chunk: ChunkCoord,
+    /// Whether the session edits every chunk of a streamed world, not just `chunk`.
+    anywhere: bool,
     brush: MakerBrush,
     history: iso::maker::History,
     menu: Menu,
@@ -124,6 +134,8 @@ pub(crate) struct MakerSession {
     hovered: Option<WorldCoord>,
     /// Whether the press in progress began on the menu.
     pressed_menu: bool,
+    /// The presses of this frame that landed on the menu, as it was before they changed it.
+    eaten: Vec<(f32, f32)>,
     /// The cell this drag has already painted, so holding the button does not stack strokes.
     painted: Option<WorldCoord>,
     note: &'static str,
@@ -135,6 +147,7 @@ impl MakerSession {
     pub(crate) fn new(chunk: ChunkCoord) -> Self {
         Self {
             chunk,
+            anywhere: false,
             brush: MakerBrush::default(),
             history: iso::maker::History::new(HISTORY_STEPS),
             menu: Menu::default(),
@@ -146,10 +159,17 @@ impl MakerSession {
             finger_paints: true,
             hovered: None,
             pressed_menu: false,
+            eaten: Vec::new(),
             painted: None,
             note: "",
             note_left: 0.0,
         }
+    }
+
+    /// A session over a streamed world: any chunk the world has loaded can be edited.
+    pub(crate) fn over_world(mut self) -> Self {
+        self.anywhere = true;
+        self
     }
 
     /// A session that starts as a scene file describes: its menu open, its tool in hand.
@@ -206,6 +226,12 @@ impl MakerSession {
         self.menu.typing
     }
 
+    /// Whether a point is on a piece of the menu, so a press there belongs to the menu and to
+    /// nothing drawn under it (the backpack icon, for one).
+    pub(crate) fn covers(&self, x: f32, y: f32) -> bool {
+        self.eaten.contains(&(x, y)) || covers(&self.laid.widgets, x, y)
+    }
+
     /// The rectangles a touch must not turn into walking or jumping: the menu where a finger is on
     /// it, and the whole screen when fingers paint.
     pub(crate) fn touch_blocks(&self, touch: bool) -> Vec<Rect> {
@@ -224,6 +250,11 @@ impl MakerSession {
     /// The centre cell of the edited chunk: where the menu reads how many choices the world offers,
     /// so the palettes it lists are the ones this chunk is painted from.
     fn centre(&self) -> WorldCoord {
+        if self.anywhere
+            && let Some(cell) = self.hovered
+        {
+            return cell;
+        }
         to_world_coord(
             self.chunk,
             iso::grid::LocalCoord {
@@ -271,6 +302,7 @@ impl MakerSession {
                 settings,
                 touch: frame.touch,
                 armed: session.armed,
+                backpack: session.anywhere,
             };
             lay_out(&session.menu, &content, screen)
         };
@@ -301,6 +333,7 @@ impl MakerSession {
         if press_lands_on_menu(&self.laid.widgets, &taps) {
             self.pressed_menu = true;
         }
+        self.eaten.clear();
         for (x, y) in taps {
             let Some(action) = widget_at(&self.laid.widgets, x, y).map(|widget| widget.action)
             else {
@@ -309,6 +342,7 @@ impl MakerSession {
                 }
                 continue;
             };
+            self.eaten.push((x, y));
             if !matches!(
                 action,
                 Action::Focus
@@ -359,12 +393,17 @@ impl MakerSession {
         let Some(cell) = self.hovered else {
             return outcome;
         };
-        if to_chunk_coord(cell) != self.chunk {
+        let chunk = if self.anywhere {
+            to_chunk_coord(cell)
+        } else {
+            self.chunk
+        };
+        if to_chunk_coord(cell) != chunk {
             self.say("Solo se edita este chunk");
             return outcome;
         }
         if is_mouse_button_pressed(MouseButton::Left)
-            && let Some(step) = snapshot(frame.manager, frame.look.dressing_mut(), self.chunk)
+            && let Some(step) = snapshot(frame.manager, frame.look.dressing_mut(), chunk)
         {
             self.history.record(step);
         }
@@ -375,7 +414,7 @@ impl MakerSession {
         let stroke = apply_brush(frame.manager, frame.look.dressing_mut(), &self.brush, cell);
         self.say(note_for(stroke, self.brush.tool));
         if matches!(stroke, MakerStroke::Terrain | MakerStroke::Entities) {
-            outcome.rebake = Some(self.chunk);
+            outcome.rebake = Some(chunk);
         }
         outcome
     }
@@ -492,7 +531,16 @@ impl MakerSession {
             }
             Action::RandomSeed => self.menu.seed = crate::save::clock_seed().to_string(),
             Action::StartWorld => {
-                outcome.start = Some(self.start_seed());
+                outcome.start = Some(WorldStart {
+                    seed: self.start_seed(),
+                    edit: false,
+                });
+            }
+            Action::EditWorld => {
+                outcome.start = Some(WorldStart {
+                    seed: self.start_seed(),
+                    edit: true,
+                });
             }
             Action::Type(letter) => self.menu.push_char(letter),
             Action::Backspace => self.menu.pop_char(),
@@ -529,8 +577,9 @@ impl MakerSession {
             self.say("Nada que deshacer");
             return None;
         };
-        restore(manager, look.dressing_mut(), self.chunk, step);
-        Some(self.chunk)
+        let chunk = step.coord();
+        restore(manager, look.dressing_mut(), chunk, step);
+        Some(chunk)
     }
 
     /// Paints the cell under the pointer, the menu and the note, over the finished scene.
