@@ -34,7 +34,7 @@ fn the_sell_tab_lists_what_is_carried_and_paid_for() {
     };
     let sell = rows(Tab::Sell, &stock);
     let names: Vec<_> = sell.iter().map(|row| row.name.as_str()).collect();
-    assert_eq!(names, ["Roca", "Tronco"].map(str::to_owned));
+    assert_eq!(names, ["Rock", "Log"].map(str::to_owned));
     assert_eq!(sell[1].detail, "x70", "two slots of wood are one row");
     let unit = u64::from(market.sell_price(&economy, "wood").unwrap());
     assert_eq!(sell[1].coins, unit * 70);
@@ -61,9 +61,9 @@ fn the_buy_tab_shows_the_shelf_and_greys_out_what_cannot_be_bought() {
     assert_eq!(buy.len(), market.offers().len());
     // A tool already owned can be bought again, and says how many are carried.
     assert_eq!(buy[0].note, None);
-    assert!(buy[0].detail.ends_with("Tienes 1"), "{}", buy[0].detail);
+    assert!(buy[0].detail.ends_with("You have 1"), "{}", buy[0].detail);
     assert!(!buy[0].enabled, "broke: nothing can be bought");
-    assert!(!buy[1].detail.contains("Tienes"));
+    assert!(!buy[1].detail.contains("You have"));
     // Too poor for it: greyed out, with no words about why.
     assert_eq!(buy[1].note, None);
     assert!(!buy[1].enabled);
@@ -90,7 +90,7 @@ fn choosing_a_row_trades_and_says_so() {
     };
     let sale = rows(Tab::Sell, &stock).remove(0);
     let said = trade(&sale, &mut carried, &mut wallet, &market, &economy, &items).unwrap();
-    assert_eq!(said.text, "Vendiste Tronco");
+    assert_eq!(said.text, "Sold Log");
     assert!(said.earned);
     assert_eq!(said.coins, sale.coins);
     assert_eq!(carried.inventory.count("wood"), 0);
@@ -98,7 +98,7 @@ fn choosing_a_row_trades_and_says_so() {
     // Selling the same row again finds nothing to sell.
     assert_eq!(
         trade(&sale, &mut carried, &mut wallet, &market, &economy, &items),
-        Err("No hay nada que vender")
+        Err("Nothing to sell".to_owned())
     );
     let offer = market.offers()[0].clone();
     let mut rich = Wallet::with(10_000);
@@ -114,7 +114,7 @@ fn choosing_a_row_trades_and_says_so() {
         note: None,
     };
     let said = trade(&pick, &mut carried, &mut rich, &market, &economy, &items).unwrap();
-    assert!(said.text.starts_with("Compraste "), "{}", said.text);
+    assert!(said.text.starts_with("Bought "), "{}", said.text);
     assert!(!said.earned);
     assert_eq!(said.coins, u64::from(offer.coins));
     assert_eq!(rich.coins(), 10_000 - u64::from(offer.coins));
@@ -153,7 +153,7 @@ fn a_market_sells_materials_and_a_smithy_sells_tools() {
     );
     let wood = goods.iter().find(|row| row.icon == "wood").unwrap().clone();
     let said = trade(&wood, &mut carried, &mut wallet, &market, &economy, &items).unwrap();
-    assert_eq!(said.text, "Compraste Tronco");
+    assert_eq!(said.text, "Bought Log");
     assert_eq!(carried.inventory.count("wood"), 1);
     assert_eq!(wallet.coins(), 1000 - wood.coins);
 }

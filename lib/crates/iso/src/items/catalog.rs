@@ -97,6 +97,11 @@ pub struct ItemDef {
 }
 
 impl ItemDef {
+    /// Its name in the current language; the catalog's own `name` when no translation has it.
+    pub fn label(&self) -> String {
+        crate::i18n::tr_or(&format!("item.{}", self.id), &self.name)
+    }
+
     /// The colour of its chips as `0xRRGGBB`, if it declares one.
     pub fn color(&self) -> Option<u32> {
         self.color
@@ -114,6 +119,13 @@ pub struct ToolDef {
     pub kind: ToolKind,
     /// Level in the tool progression, `1..=MAX_TOOL_TIER`.
     pub tier: u8,
+}
+
+impl ToolDef {
+    /// Its name in the current language; the catalog's own `name` when no translation has it.
+    pub fn label(&self) -> String {
+        crate::i18n::tr_or(&format!("item.{}", self.id), &self.name)
+    }
 }
 
 /// Units of one item a harvest gives.

@@ -51,15 +51,15 @@ fn catalog() -> EntityCatalog {
 #[test]
 fn a_blueprint_belongs_to_the_category_of_its_art_folder() {
     let catalog = catalog();
-    let labels: Vec<&str> = catalog
+    let keys: Vec<&str> = catalog
         .entities
         .iter()
-        .map(|blueprint| ENTITY_CATEGORIES[category_of(blueprint)].label)
+        .map(|blueprint| ENTITY_CATEGORIES[category_of(blueprint)].key)
         .collect();
     assert_eq!(
-        labels,
+        keys,
         [
-            "Casas", "Casas", "Casas", "Árboles", "Playa", "Animados", "Animados"
+            "houses", "houses", "houses", "trees", "beach", "animated", "animated"
         ]
     );
 }
@@ -85,8 +85,8 @@ fn a_search_matches_every_word_in_the_id_ignoring_case_and_underscores() {
 
 #[test]
 fn a_search_also_matches_the_label_of_the_category() {
-    assert_eq!(browse_entities(&catalog(), "casas", None), vec![0, 1]);
-    assert_eq!(browse_entities(&catalog(), "casas hut", None), vec![0]);
+    assert_eq!(browse_entities(&catalog(), "houses", None), vec![0, 1]);
+    assert_eq!(browse_entities(&catalog(), "houses hut", None), vec![0]);
 }
 
 #[test]

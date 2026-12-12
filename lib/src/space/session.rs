@@ -24,11 +24,11 @@ pub(crate) enum Prompt {
 }
 
 impl Prompt {
-    /// The verb on the action button.
-    pub(crate) const fn verb(self) -> &'static str {
+    /// The text key of the verb on the action button.
+    pub(crate) const fn label_key(self) -> &'static str {
         match self {
-            Self::Land => "Aterrizar",
-            Self::Jump => "Saltar",
+            Self::Land => "space.land",
+            Self::Jump => "space.jump",
         }
     }
 }
@@ -44,7 +44,7 @@ pub(crate) struct SpaceHud {
 
 /// The name a system goes by until the galaxy names them: its number, from 1.
 pub(crate) fn system_name(id: SystemId) -> String {
-    format!("Sistema {}", id.0 + 1)
+    iso::i18n::tr_with("space.system", &[("number", &(id.0 + 1).to_string())])
 }
 
 /// The exit a step's `events` ask for: landing on a planet opens that planet's world.
@@ -164,7 +164,7 @@ impl SpaceSession {
             system: self.state.system_id().0,
             ship: self.state.ship.pose.position.to_array(),
             hull: hud.hull,
-            prompt: hud.prompt.map(|prompt| prompt.verb().to_owned()),
+            prompt: hud.prompt.map(|prompt| iso::i18n::tr(prompt.label_key())),
             time: self.state.time,
         }
     }
@@ -175,7 +175,7 @@ impl SpaceSession {
         UiSpace {
             hull: hud.hull,
             max_hull: hud.max_hull,
-            verb: hud.prompt.map(|prompt| prompt.verb().to_owned()),
+            verb: hud.prompt.map(|prompt| iso::i18n::tr(prompt.label_key())),
             system_name: hud.system_name,
             touch: self.input.touch_visible(),
         }

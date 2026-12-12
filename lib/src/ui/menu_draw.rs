@@ -241,7 +241,7 @@ fn draw_widget_body(skin: &ClaySkin, atlas: &SpriteAtlas, widget: &Widget, held:
                 rect,
                 1.0,
             );
-            let hint = widget.label == "Buscar";
+            let hint = widget.label == iso::i18n::tr("maker.search");
             let colour = if hint {
                 rgb(skin.palette.umber, 0.7)
             } else {

@@ -58,7 +58,7 @@ fn a_stroke_says_what_it_did_and_a_refused_one_says_why() {
     assert_eq!(note_for(MakerStroke::Entities, MakerTool::Place), "");
     assert_eq!(
         note_for(MakerStroke::Nothing, MakerTool::Place),
-        "No cabe ahí"
+        "maker.note.no_room"
     );
     assert_eq!(note_for(MakerStroke::Nothing, MakerTool::Raise), "");
 }
@@ -94,8 +94,8 @@ fn taking_a_tool_arms_the_editor_and_the_placing_tool_opens_the_picker() {
 #[test]
 fn a_note_goes_away_after_a_while() {
     let mut session = MakerSession::new(ChunkCoord { cx: 0, cy: 0 });
-    session.say("No cabe ahí");
-    assert_eq!(session.note, "No cabe ahí");
+    session.say("maker.note.no_room");
+    assert_eq!(session.note, "maker.note.no_room");
     assert!(session.note_left > 0.0);
     session.say("");
     assert_eq!(session.note_left, 0.0);

@@ -8,6 +8,7 @@ use super::draw::{draw_icon, draw_label, draw_piece, fit_size, rgb, sunk, sunk_w
 use super::frame::ShopFrame;
 use super::skin::ClaySkin;
 use crate::shop::{MarketMark, ShopLayout, ShopRow, Tab, mark_pose, mark_rect};
+use iso::i18n::tr;
 
 /// Writes `text` centred on a rectangle.
 pub(super) fn centred(skin: &ClaySkin, text: &str, rect: Rect, size: f32, fill: Color, ink: Color) {
@@ -61,11 +62,11 @@ fn tab_piece(active: bool) -> &'static str {
 const TAB_PAD: f32 = 16.0;
 
 /// What an empty tab says.
-fn empty_note(tab: Tab) -> &'static str {
-    match tab {
-        Tab::Sell => "No llevas nada que se venda",
-        Tab::Buy => "No queda nada en el estante",
-    }
+fn empty_note(tab: Tab) -> String {
+    tr(match tab {
+        Tab::Sell => "shop.empty.sell",
+        Tab::Buy => "shop.empty.buy",
+    })
 }
 
 /// The room for a row's name and detail between its icon and its price, never under 40.
@@ -190,12 +191,14 @@ pub(crate) fn draw_shop(skin: &ClaySkin, frame: &ShopFrame, layout: &ShopLayout)
     );
     let tabs: &[(Tab, Rect, &str)] = match frame.kind {
         MerchantKind::Market => &[
-            (Tab::Sell, layout.sell, "Vender"),
-            (Tab::Buy, layout.buy, "Comprar"),
+            (Tab::Sell, layout.sell, "shop.tab.sell"),
+            (Tab::Buy, layout.buy, "shop.tab.buy"),
         ],
-        MerchantKind::Smithy => &[(Tab::Buy, wide, "Herramientas")],
+        MerchantKind::Smithy => &[(Tab::Buy, wide, "shop.tab.tools")],
     };
-    for &(tab, rect, name) in tabs {
+    for &(tab, rect, key) in tabs {
+        let name = tr(key);
+        let name = name.as_str();
         let active = frame.tab == tab;
         sunk_while(rect, true, frame.pressed == Some(tab), |held| {
             let piece = if held {
@@ -216,7 +219,7 @@ pub(crate) fn draw_shop(skin: &ClaySkin, frame: &ShopFrame, layout: &ShopLayout)
     if frame.rows.is_empty() {
         let empty = empty_note(frame.tab);
         let area = layout.rows.first().copied().unwrap_or(layout.panel);
-        centred(skin, empty, area, 22.0, cream, ink);
+        centred(skin, &empty, area, 22.0, cream, ink);
     }
     for (slot, rect) in layout.rows.iter().enumerate() {
         let index = layout.first + slot;

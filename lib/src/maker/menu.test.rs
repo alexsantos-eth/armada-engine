@@ -511,7 +511,7 @@ fn a_search_narrows_the_picker_and_a_category_does_too() {
     assert!(
         none.widgets
             .iter()
-            .any(|widget| widget.label == "Nada con ese nombre")
+            .any(|widget| widget.label == "Nothing with that name")
     );
 }
 
@@ -692,9 +692,9 @@ fn the_rectangles_a_touch_cannot_walk_through_follow_what_is_open() {
 }
 
 #[test]
-fn the_labels_are_in_spanish() {
-    assert_eq!(tool_label(MakerTool::Place), "Poner");
-    assert_eq!(surface_label(TerrainMaterial::Water), "Agua");
+fn the_labels_come_from_the_catalog() {
+    assert_eq!(tool_label(MakerTool::Place), "Place");
+    assert_eq!(surface_label(TerrainMaterial::Water), "Water");
 }
 
 #[test]

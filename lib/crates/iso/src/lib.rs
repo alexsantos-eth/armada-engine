@@ -2,6 +2,8 @@
 
 #![forbid(unsafe_code)]
 
+rust_i18n::i18n!("../../data/locales", fallback = "en");
+
 pub mod ai;
 pub mod assets;
 pub mod biomes;
@@ -13,6 +15,7 @@ pub mod economy;
 pub mod entities;
 pub mod grid;
 pub mod harvest;
+pub mod i18n;
 pub mod inventory;
 pub mod items;
 pub mod lighting;

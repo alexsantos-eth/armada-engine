@@ -11,10 +11,10 @@ use iso::items::{ItemCatalog, ItemRarity, ToolKind};
 fn action_of(blueprint: &str, carried: &Carried, items: &ItemCatalog) -> UiAction {
     let tool = items.harvest_rule(blueprint).and_then(|rule| rule.tool);
     let verb = match tool {
-        Some(ToolKind::Axe) => "Talar",
-        Some(ToolKind::Pickaxe) => "Picar",
-        Some(ToolKind::Net) => "Atrapar",
-        None => "Recoger",
+        Some(ToolKind::Axe) => "axe",
+        Some(ToolKind::Pickaxe) => "pickaxe",
+        Some(ToolKind::Net) => "net",
+        None => "hand",
     };
     let id = tool
         .and_then(|kind| {
@@ -26,7 +26,7 @@ fn action_of(blueprint: &str, carried: &Carried, items: &ItemCatalog) -> UiActio
         .map_or("hand", |tool| tool.id.as_str());
     UiAction {
         tool: id.into(),
-        verb: verb.into(),
+        verb: iso::i18n::tr(&format!("action.{verb}")),
     }
 }
 
@@ -34,7 +34,7 @@ fn action_of(blueprint: &str, carried: &Carried, items: &ItemCatalog) -> UiActio
 fn trade_action() -> UiAction {
     UiAction {
         tool: "hand".into(),
-        verb: "Comerciar".into(),
+        verb: iso::i18n::tr("action.trade"),
     }
 }
 
@@ -44,7 +44,7 @@ fn yield_name(target: &HarvestTarget, items: &ItemCatalog) -> Option<String> {
         .harvest_rule(&target.blueprint)
         .and_then(|rule| rule.yields.first())
         .and_then(|yielded| items.item(&yielded.item))
-        .map(|def| def.name.clone())
+        .map(|def| def.label())
 }
 
 /// The HUD frame for what the player carries, the harvest's `status`, the hotbar's `note` (only the
@@ -108,7 +108,7 @@ pub(crate) fn hud_frame(
             .filter_map(|(id, count)| items.tool(id).map(|tool| (tool, count)))
             .map(|(tool, count)| UiTool {
                 icon: tool.id.clone(),
-                name: tool.name.clone(),
+                name: tool.label(),
                 tier: tool.tier,
                 count,
             })
@@ -118,7 +118,7 @@ pub(crate) fn hud_frame(
         progress_name,
         action,
         note: note
-            .filter(|text| *text == crate::harvest::hotbar::FULL_NOTE)
+            .filter(|text| *text == crate::harvest::hotbar::full_note())
             .map(str::to_owned),
     }
 }
@@ -126,7 +126,7 @@ pub(crate) fn hud_frame(
 fn item_name(item: &str, items: &ItemCatalog) -> String {
     items
         .item(item)
-        .map_or_else(|| item.to_owned(), |def| def.name.clone())
+        .map_or_else(|| item.to_owned(), |def| def.label())
 }
 
 /// One flying gain per slot deposit, starting at `at` (shares of the screen).

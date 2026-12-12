@@ -10,6 +10,7 @@ use super::layout::HudLayout;
 use super::pack::{PackLayout, PackTab};
 use super::shop::{centred, row_icon};
 use super::skin::ClaySkin;
+use iso::i18n::{tr, tr_with};
 
 /// The size of a tab's name: a smaller one when the long name would not fit its tab.
 fn tab_text_size(name_width: f32, tab_width: f32) -> f32 {
@@ -80,7 +81,7 @@ fn draw_tool_row_body(skin: &ClaySkin, tool: &super::frame::UiTool, rect: Rect, 
         ink,
         0.0,
     );
-    let level = format!("Nivel {}", tool.tier);
+    let level = tr_with("pack.level", &[("tier", &tool.tier.to_string())]);
     draw_label(
         skin,
         &level,
@@ -109,10 +110,12 @@ pub(crate) fn draw_pack(
     let ink = rgb(skin.palette.ink, 1.0);
     let cream = rgb(skin.palette.cream, 1.0);
     draw_piece(skin, "hotbar", pack.panel, 1.0);
-    for (tab, rect, name) in [
-        (PackTab::Items, pack.items, "Items"),
-        (PackTab::Tools, pack.tools, "Herramientas"),
+    for (tab, rect, key) in [
+        (PackTab::Items, pack.items, "pack.tab.items"),
+        (PackTab::Tools, pack.tools, "pack.tab.tools"),
     ] {
+        let name = tr(key);
+        let name = name.as_str();
         sunk(rect, true, |held| {
             let piece = if held {
                 "shop_row_pressed"
@@ -140,7 +143,7 @@ pub(crate) fn draw_pack(
         }
         PackTab::Tools => {
             if frame.tools.is_empty() {
-                centred(skin, "Sin herramientas", pack.content, 22.0, cream, ink);
+                centred(skin, &tr("pack.no_tools"), pack.content, 22.0, cream, ink);
             }
             for (tool, rect) in frame.tools.iter().zip(&pack.tool_rows) {
                 draw_tool_row(skin, tool, *rect);

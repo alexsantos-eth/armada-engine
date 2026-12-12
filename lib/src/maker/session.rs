@@ -64,8 +64,17 @@ fn cycled_top(current: Option<usize>, tops: usize, forward: bool) -> Option<usiz
 /// What to tell the maker after a stroke: nothing, unless a tool that can be refused was.
 fn note_for(stroke: MakerStroke, tool: MakerTool) -> &'static str {
     match (stroke, tool) {
-        (MakerStroke::Nothing, MakerTool::Place) => "No cabe ahí",
+        (MakerStroke::Nothing, MakerTool::Place) => "maker.note.no_room",
         _ => "",
+    }
+}
+
+/// The words of a note: its text in the current language, nothing for no note.
+fn note_text(note: &str) -> String {
+    if note.is_empty() {
+        String::new()
+    } else {
+        iso::i18n::tr(note)
     }
 }
 
@@ -246,7 +255,7 @@ impl MakerSession {
         blocked(&self.laid.widgets, self.menu.open)
     }
 
-    /// Says something to the maker for a moment.
+    /// Says something to the maker for a moment: `note` is the key of the text.
     fn say(&mut self, note: &'static str) {
         self.note = note;
         self.note_left = if note.is_empty() { 0.0 } else { NOTE_MS };
@@ -412,7 +421,7 @@ impl MakerSession {
             self.chunk
         };
         if to_chunk_coord(cell) != chunk {
-            self.say("Solo se edita este chunk");
+            self.say("maker.note.one_chunk");
             return outcome;
         }
         if is_mouse_button_pressed(MouseButton::Left)
@@ -587,7 +596,7 @@ impl MakerSession {
     /// Takes the last stroke back, and says whether the light has to be baked again.
     fn undo(&mut self, manager: &mut ChunkManager, look: &mut TerrainLook) -> Option<ChunkCoord> {
         let Some(step) = self.history.undo() else {
-            self.say("Nada que deshacer");
+            self.say("maker.note.nothing_to_undo");
             return None;
         };
         let chunk = step.coord();
@@ -635,7 +644,7 @@ impl MakerSession {
                 draw_line(from.x, from.y, to.x, to.y, 2.0, GOLD);
             }
         }
-        crate::ui::draw_maker_menu(skin, atlas, &self.laid.widgets, self.note);
+        crate::ui::draw_maker_menu(skin, atlas, &self.laid.widgets, &note_text(self.note));
     }
 }
 

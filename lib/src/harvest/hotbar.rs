@@ -53,7 +53,7 @@ pub(crate) fn slot_rects(width: f32, height: f32, capacity: usize) -> Vec<SlotRe
 pub(crate) fn slot_label(stack: &ItemStack, items: &ItemCatalog) -> (String, String) {
     let name = items
         .item(&stack.item)
-        .map_or_else(|| stack.item.clone(), |def| def.name.clone());
+        .map_or_else(|| stack.item.clone(), |def| def.label());
     (name, stack.count.to_string())
 }
 
@@ -74,7 +74,9 @@ pub(crate) fn prompt(status: &HarvestStatus) -> Option<Prompt> {
 }
 
 /// The note a pick-up leaves when something in reach did not fit.
-pub(crate) const FULL_NOTE: &str = "Inventario lleno";
+pub(crate) fn full_note() -> String {
+    iso::i18n::tr("hotbar.full")
+}
 
 /// The note of what a harvest gave: `+3 Madera`, one entry per yield.
 pub(crate) fn gain_text(yields: &[HarvestYield], items: &ItemCatalog) -> String {
@@ -83,8 +85,11 @@ pub(crate) fn gain_text(yields: &[HarvestYield], items: &ItemCatalog) -> String 
         .map(|y| {
             let name = items
                 .item(&y.item)
-                .map_or(y.item.as_str(), |def| def.name.as_str());
-            format!("+{} {name}", y.amount)
+                .map_or_else(|| y.item.clone(), |def| def.label());
+            iso::i18n::tr_with(
+                "hotbar.gain",
+                &[("amount", &y.amount.to_string()), ("name", &name)],
+            )
         })
         .collect::<Vec<_>>()
         .join("  ")

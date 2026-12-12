@@ -7,36 +7,43 @@ use crate::entities::{EntityBlueprint, EntityCatalog};
 /// A group of blueprints the menu offers as one filter chip.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct EntityCategory {
-    /// What the chip says; a search also matches it, so `casas` lists the houses.
-    pub label: &'static str,
+    /// The key of the chip's text; a search also matches the text, so `houses` lists the houses.
+    pub key: &'static str,
     /// The art folders (`/assets/<folder>/…`) whose sprites belong to the category.
     folders: &'static [&'static str],
+}
+
+impl EntityCategory {
+    /// What the chip says, in the current language.
+    pub fn label(&self) -> String {
+        crate::i18n::tr(&format!("maker.category.{}", self.key))
+    }
 }
 
 /// The categories, in the order the chips are listed. Every art folder of the catalog is in one.
 pub const ENTITY_CATEGORIES: [EntityCategory; 6] = [
     EntityCategory {
-        label: "Casas",
+        key: "houses",
         folders: &["house", "building"],
     },
     EntityCategory {
-        label: "Árboles",
+        key: "trees",
         folders: &["tree", "bush"],
     },
     EntityCategory {
-        label: "Playa",
+        key: "beach",
         folders: &["beach"],
     },
     EntityCategory {
-        label: "Campo",
+        key: "field",
         folders: &["field", "rock"],
     },
     EntityCategory {
-        label: "Páramo",
+        key: "barren",
         folders: &["barren"],
     },
     EntityCategory {
-        label: "Animados",
+        key: "animated",
         folders: &["animated", "crab", "rabbit", "chicken", "hen"],
     },
 ];
@@ -123,7 +130,7 @@ pub fn browse_entities(
                 return false;
             }
             let id = blueprint.id.to_lowercase();
-            let label = ENTITY_CATEGORIES[own].label.to_lowercase();
+            let label = ENTITY_CATEGORIES[own].label().to_lowercase();
             words
                 .iter()
                 .all(|word| id.contains(word.as_str()) || label.contains(word.as_str()))

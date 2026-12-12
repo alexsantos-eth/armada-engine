@@ -3,6 +3,7 @@
 use iso::economy::{
     EconomyCatalog, Market, MerchantKind, TradeError, Wallet, buy_item, buy_tool, sell_item,
 };
+use iso::i18n::{tr, tr_with};
 use iso::inventory::Carried;
 use iso::items::ItemCatalog;
 
@@ -64,7 +65,7 @@ pub(crate) fn rows(tab: Tab, stock: &ShopStock<'_>) -> Vec<ShopRow> {
                         item: id.to_owned(),
                     },
                     icon: id.to_owned(),
-                    name: def.name.clone(),
+                    name: def.label(),
                     detail: format!("x{count}"),
                     coins: u64::from(unit) * u64::from(count),
                     enabled: true,
@@ -83,9 +84,9 @@ pub(crate) fn rows(tab: Tab, stock: &ShopStock<'_>) -> Vec<ShopRow> {
                 Some(ShopRow {
                     action: RowAction::BuyItem { item: id.clone() },
                     icon: id.clone(),
-                    name: def.name.clone(),
+                    name: def.label(),
                     detail: if owned > 0 {
-                        format!("Tienes {owned}")
+                        tr_with("shop.owned", &[("count", &owned.to_string())])
                     } else {
                         String::new()
                     },
@@ -108,11 +109,17 @@ pub(crate) fn rows(tab: Tab, stock: &ShopStock<'_>) -> Vec<ShopRow> {
                         tool: offer.tool.clone(),
                     },
                     icon: tool.id.clone(),
-                    name: tool.name.clone(),
+                    name: tool.label(),
                     detail: if owned > 0 {
-                        format!("Nivel {} - Tienes {owned}", tool.tier)
+                        tr_with(
+                            "shop.level_owned",
+                            &[
+                                ("tier", &tool.tier.to_string()),
+                                ("count", &owned.to_string()),
+                            ],
+                        )
                     } else {
-                        format!("Nivel {}", tool.tier)
+                        tr_with("shop.level", &[("tier", &tool.tier.to_string())])
                     },
                     coins: u64::from(offer.coins),
                     // A tool that costs too much is only greyed out: no text says why.
@@ -142,13 +149,13 @@ pub(crate) fn trade(
     market: &Market,
     economy: &EconomyCatalog,
     items: &ItemCatalog,
-) -> Result<Traded, &'static str> {
+) -> Result<Traded, String> {
     match &row.action {
         RowAction::Sell { item } => {
             let count = carried.inventory.count(item);
             sell_item(&mut carried.inventory, wallet, market, economy, item, count)
                 .map(|coins| Traded {
-                    text: format!("Vendiste {}", row.name),
+                    text: tr_with("shop.sold", &[("name", &row.name)]),
                     coins,
                     earned: true,
                 })
@@ -157,7 +164,7 @@ pub(crate) fn trade(
         RowAction::BuyItem { item } => {
             buy_item(&mut carried.inventory, wallet, market, economy, items, item)
                 .map(|coins| Traded {
-                    text: format!("Compraste {}", row.name),
+                    text: tr_with("shop.bought", &[("name", &row.name)]),
                     coins: u64::from(coins),
                     earned: false,
                 })
@@ -165,7 +172,7 @@ pub(crate) fn trade(
         }
         RowAction::Buy { tool } => buy_tool(&mut carried.toolbelt, wallet, market, items, tool)
             .map(|coins| Traded {
-                text: format!("Compraste {}", row.name),
+                text: tr_with("shop.bought", &[("name", &row.name)]),
                 coins: u64::from(coins),
                 earned: false,
             })
@@ -173,14 +180,13 @@ pub(crate) fn trade(
     }
 }
 
-const fn refusal(error: TradeError) -> &'static str {
-    match error {
-        TradeError::NothingToSell => "No hay nada que vender",
-        TradeError::NotOffered => "Ya no esta en venta",
-        TradeError::TooPoor => "Faltan monedas",
-        TradeError::NotForSale => "Ya no esta en venta",
-        TradeError::NoRoom => "La mochila esta llena",
-    }
+fn refusal(error: TradeError) -> String {
+    tr(match error {
+        TradeError::NothingToSell => "shop.refusal.nothing_to_sell",
+        TradeError::NotOffered | TradeError::NotForSale => "shop.refusal.not_for_sale",
+        TradeError::TooPoor => "shop.refusal.too_poor",
+        TradeError::NoRoom => "shop.refusal.no_room",
+    })
 }
 
 #[cfg(test)]

@@ -47,7 +47,7 @@ fn the_frame_lists_every_slot_with_names() {
     let first = frame.slots[0].as_ref().unwrap();
     assert_eq!(
         (first.item.as_str(), first.name.as_str(), first.count),
-        ("wood", "Tronco", 7)
+        ("wood", "Log", 7)
     );
     assert!(frame.slots[1..].iter().all(Option::is_none));
     assert_eq!(frame.action, None);
@@ -67,7 +67,7 @@ fn a_tree_in_sight_is_felled_with_the_axe() {
         .unwrap();
     assert_eq!(
         (action.verb.as_str(), action.tool.as_str()),
-        ("Talar", "flint_axe")
+        ("Chop", "flint_axe")
     );
 }
 
@@ -90,11 +90,11 @@ fn work_under_way_reports_its_share_and_where_it_sits() {
     );
     assert_eq!(frame.progress, Some(0.33));
     assert_eq!(frame.progress_at, Some((10.0, 20.0)));
-    assert_eq!(frame.progress_name, Some("Roca".into()));
+    assert_eq!(frame.progress_name, Some("Rock".into()));
     let action = frame.action.unwrap();
     assert_eq!(
         (action.verb.as_str(), action.tool.as_str()),
-        ("Picar", "stone_pickaxe")
+        ("Mine", "stone_pickaxe")
     );
 }
 
@@ -109,7 +109,7 @@ fn what_is_gathered_by_hand_is_picked_up() {
         .unwrap();
     assert_eq!(
         (action.verb.as_str(), action.tool.as_str()),
-        ("Recoger", "hand")
+        ("Gather", "hand")
     );
 }
 
@@ -135,17 +135,17 @@ fn only_the_full_inventory_note_reaches_the_kit() {
         &carried(&items),
         &items,
         &HarvestStatus::Idle,
-        Some(crate::harvest::hotbar::FULL_NOTE),
+        Some(crate::harvest::hotbar::full_note().as_str()),
         false,
         None,
         false,
     );
-    assert_eq!(full.note.as_deref(), Some("Inventario lleno"));
+    assert_eq!(full.note.as_deref(), Some("Backpack full"));
     let gained = hud_frame(
         &carried(&items),
         &items,
         &HarvestStatus::Idle,
-        Some("+3 Tronco"),
+        Some("+3 Log"),
         false,
         None,
         false,
@@ -177,7 +177,7 @@ fn each_gain_flies_from_the_player() {
             gains[0].name.as_str(),
             gains[0].amount
         ),
-        ("copper_ore", "Cobre", 2)
+        ("copper_ore", "Copper", 2)
     );
     assert_eq!((gains[1].x, gains[1].y), (0.5, 0.25));
 }
@@ -269,7 +269,7 @@ fn next_to_a_market_the_action_button_trades() {
     let status = HarvestStatus::Idle;
     let frame = hud_frame(&carried(&items), &items, &status, None, true, None, true);
     let action = frame.action.expect("the button shows next to a market");
-    assert_eq!(action.verb, "Comerciar");
+    assert_eq!(action.verb, "Trade");
     assert_eq!(action.tool, "hand");
 }
 

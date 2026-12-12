@@ -30,8 +30,8 @@ fn nothing_but_a_landing_ends_the_flight() {
 
 #[test]
 fn systems_are_named_from_one() {
-    assert_eq!(system_name(SystemId(0)), "Sistema 1");
-    assert_eq!(system_name(SystemId(6)), "Sistema 7");
+    assert_eq!(system_name(SystemId(0)), "System 1");
+    assert_eq!(system_name(SystemId(6)), "System 7");
 }
 
 #[test]
@@ -50,7 +50,7 @@ fn flying_up_to_a_planet_and_acting_lands_on_it() {
 }
 
 #[test]
-fn the_buttons_speak_spanish() {
-    assert_eq!(Prompt::Land.verb(), "Aterrizar");
-    assert_eq!(Prompt::Jump.verb(), "Saltar");
+fn the_buttons_name_their_texts() {
+    assert_eq!(Prompt::Land.label_key(), "space.land");
+    assert_eq!(Prompt::Jump.label_key(), "space.jump");
 }

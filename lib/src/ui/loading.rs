@@ -1,6 +1,7 @@
 //! The loading screen: what is being loaded above the kit's progress bar, at the bottom, over the
 //! planet picture (the kit's brown while that is not loaded).
 
+use iso::i18n::tr;
 use macroquad::prelude::*;
 
 use super::draw::{draw_label, draw_piece, rgb, text_width};
@@ -19,59 +20,26 @@ pub(crate) fn backdrop_path(width: f32, height: f32) -> &'static str {
     }
 }
 
-/// Shown on the web until a tap unlocks the sound.
-pub(crate) const TAP: &str = "Toca para empezar";
+/// The text key shown on the web until a tap unlocks the sound.
+pub(crate) const TAP: &str = "load.tap";
 
-/// What the screen says while it loads: one line after another, in a fixed scrambled order, so the
-/// text never sits still however slow the download is.
-const MESSAGES: [&str; 36] = [
-    "Preparando la aventura",
-    "Despertando al mono",
-    "Descargando el arte del mundo",
-    "Inflando las nubes",
-    "Afilando las hachas",
-    "Peinando la hierba",
-    "Sacándole brillo a las rocas",
-    "Encendiendo el sol",
-    "Enseñando a los conejos a saltar",
-    "Convenciendo al ciervo de que no muerdes",
-    "Pidiéndole permiso al cangrejo",
-    "Levantando el terreno",
-    "Llenando los ríos de agua",
-    "Plantando los árboles uno por uno",
-    "Afinando los sonidos",
-    "Reparando la nave estrellada",
-    "Contando las monedas del mercado",
-    "Barriendo la arena de la playa",
-    "Buscando la llave de la tienda",
-    "Preparando la luz y las sombras",
-    "Ordenando la mochila",
-    "Despertando a las gallinas",
-    "Dándole cuerda al reloj del día",
-    "Sembrando flores con mucho cuidado",
-    "Amasando el barro de los edificios",
-    "Cargando el combustible del jetpack",
-    "Esperando a que salga la luna",
-    "Midiendo las olas",
-    "Colocando cada piedrita en su lugar",
-    "Abriendo caminos entre el bosque",
-    "Calentando la fogata",
-    "Dibujando las estrellas",
-    "Despegando el barro de las botas",
-    "Revisando que todo esté en su sitio",
-    "Casi listo, un poco más",
-    "Ya casi, de verdad",
-];
+/// How many lines the screen says while it loads (`load.line.00` and on): one after another, in a
+/// fixed scrambled order, so the text never sits still however slow the download is.
+const MESSAGES: usize = 36;
+
+fn line_key(index: usize) -> String {
+    format!("load.line.{index:02}")
+}
 
 /// Seconds each message stays up.
 const MESSAGE_SECONDS: f64 = 4.0;
 
 /// The message up at `seconds` into the load. It walks the list by a stride that shares no factor
 /// with its length, so it visits every line before it repeats one but never reads in order.
-pub(super) fn message_at(seconds: f64) -> &'static str {
+pub(super) fn message_at(seconds: f64) -> String {
     const STRIDE: usize = 7;
     let turn = (seconds.max(0.0) / MESSAGE_SECONDS) as usize;
-    MESSAGES[(turn * STRIDE) % MESSAGES.len()]
+    tr(&line_key((turn * STRIDE) % MESSAGES))
 }
 
 /// The dark purple of the planet pictures: what shows behind and before them.
@@ -84,7 +52,7 @@ const PULSE_GROWTH: f32 = 0.12;
 /// The size of the message at `seconds`: steady, except for the tap prompt, which swells and settles
 /// in a loop (size only, never opacity) to say that something is waiting for the player.
 pub(super) fn message_size(message: &str, seconds: f64) -> f32 {
-    if message != TAP {
+    if message != tr(TAP) {
         return MESSAGE_SIZE;
     }
     let beat = (seconds.max(0.0) / PULSE_SECONDS).fract() as f32;
@@ -204,19 +172,19 @@ impl<'a> LoadingScreen<'a> {
         if self.enabled {
             let shown = advance_share(SHOWN.get(), share, get_frame_time());
             SHOWN.set(shown);
-            draw_loading(self.backdrop, self.skin, shown, message_at(get_time()));
+            draw_loading(self.backdrop, self.skin, shown, &message_at(get_time()));
             next_frame().await;
         }
     }
 
     /// Holds the last frame, saying `message`, until `ready` says the game may go on (a tap that
     /// lets the browser play sound). `ready` is asked every frame.
-    pub(crate) async fn wait_until(&self, message: &str, ready: impl Fn() -> bool) {
+    pub(crate) async fn wait_until(&self, message_key: &str, ready: impl Fn() -> bool) {
         if !self.enabled {
             return;
         }
         while !ready() {
-            draw_loading(self.backdrop, self.skin, 1.0, message);
+            draw_loading(self.backdrop, self.skin, 1.0, &tr(message_key));
             next_frame().await;
         }
     }
@@ -311,7 +279,7 @@ pub(crate) fn draw_fade(backdrop: Option<&Texture2D>, alpha: f32) {
 
 /// The loading screen held at `share` over its picture, as a scripted scene captures it.
 pub(crate) fn draw_hold(backdrop: Option<&Texture2D>, skin: &ClaySkin, share: f32) {
-    draw_loading(backdrop, Some(skin), share, MESSAGES[9]);
+    draw_loading(backdrop, Some(skin), share, &tr(&line_key(9)));
 }
 
 fn draw_pieces(skin: &ClaySkin, share: f32, message: &str) {

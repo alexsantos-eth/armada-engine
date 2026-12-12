@@ -303,42 +303,47 @@ pub(crate) struct Laid {
 }
 
 /// The name of a tool on the menu.
-pub(crate) fn tool_label(tool: MakerTool) -> &'static str {
+pub(crate) fn tool_label(tool: MakerTool) -> String {
     match tool {
-        MakerTool::Raise => "Subir",
-        MakerTool::Lower => "Bajar",
-        MakerTool::Surface => "Pintar",
-        MakerTool::Tint => "Tinte",
-        MakerTool::Top => "Hierba",
-        MakerTool::Place => "Poner",
-        MakerTool::Erase => "Borrar",
+        MakerTool::Raise => t("tool.raise"),
+        MakerTool::Lower => t("tool.lower"),
+        MakerTool::Surface => t("tool.surface"),
+        MakerTool::Tint => t("tool.tint"),
+        MakerTool::Top => t("tool.top"),
+        MakerTool::Place => t("tool.place"),
+        MakerTool::Erase => t("tool.erase"),
     }
 }
 
 /// The name of a surface on the menu.
-pub(crate) fn surface_label(material: TerrainMaterial) -> &'static str {
+pub(crate) fn surface_label(material: TerrainMaterial) -> String {
     match material {
-        TerrainMaterial::Grass => "Hierba",
-        TerrainMaterial::Sand => "Arena",
-        TerrainMaterial::Ground => "Tierra",
-        TerrainMaterial::Path => "Camino",
-        TerrainMaterial::Stairs => "Gradas",
-        TerrainMaterial::Water => "Agua",
-        TerrainMaterial::Ice => "Hielo",
+        TerrainMaterial::Grass => t("material.grass"),
+        TerrainMaterial::Sand => t("material.sand"),
+        TerrainMaterial::Ground => t("material.ground"),
+        TerrainMaterial::Path => t("material.path"),
+        TerrainMaterial::Stairs => t("material.stairs"),
+        TerrainMaterial::Water => t("material.water"),
+        TerrainMaterial::Ice => t("material.ice"),
     }
 }
 
-/// The lights the settings offer, with the short name each chip carries.
+/// The lights the settings offer, with the key of the short name each chip carries.
 const LIGHTS: [(Option<BakePhase>, &str); 8] = [
-    (None, "Auto"),
-    (Some(BakePhase::Dawn), "Alba"),
-    (Some(BakePhase::Morning), "Mañana"),
-    (Some(BakePhase::Day), "Día"),
-    (Some(BakePhase::Afternoon), "Tarde"),
-    (Some(BakePhase::Sunset), "Ocaso"),
-    (Some(BakePhase::Dusk), "Anochecer"),
-    (Some(BakePhase::Night), "Noche"),
+    (None, "phase.auto"),
+    (Some(BakePhase::Dawn), "phase.dawn"),
+    (Some(BakePhase::Morning), "phase.morning"),
+    (Some(BakePhase::Day), "phase.day"),
+    (Some(BakePhase::Afternoon), "phase.afternoon"),
+    (Some(BakePhase::Sunset), "phase.sunset"),
+    (Some(BakePhase::Dusk), "phase.dusk"),
+    (Some(BakePhase::Night), "phase.night"),
 ];
+
+/// A text of the editor's menu in the current language.
+fn t(key: &str) -> String {
+    iso::i18n::tr(&format!("maker.{key}"))
+}
 
 /// The rows of the on-screen keyboard.
 const KEY_ROWS: [&str; 3] = ["1234567890", "qwertyuiop", "asdfghjkl_"];
@@ -463,9 +468,9 @@ pub(crate) fn lay_out(menu: &Menu, content: &Content<'_>, screen: (f32, f32)) ->
     match menu.view {
         View::Tab => {
             let tabs = [
-                (Tab::Tools, "Herramientas"),
-                (Tab::Settings, "Ajustes"),
-                (Tab::World, "Mundo"),
+                (Tab::Tools, t("tab.tools")),
+                (Tab::Settings, t("tab.settings")),
+                (Tab::World, t("tab.world")),
             ];
             let third = (header_width - GAP * 2.0) / 3.0;
             for (index, (tab, label)) in tabs.into_iter().enumerate() {
@@ -482,7 +487,7 @@ pub(crate) fn lay_out(menu: &Menu, content: &Content<'_>, screen: (f32, f32)) ->
         }
         View::Picker => {
             let rect = Rect::new(flow.left, flow.y, header_width, target);
-            widgets.push(Widget::new(rect, Look::Chip, "Volver", Action::Back));
+            widgets.push(Widget::new(rect, Look::Chip, t("back"), Action::Back));
         }
     }
     flow.y += target + GAP;
@@ -565,23 +570,9 @@ fn quick_bar(widgets: &mut Vec<Widget>, content: &Content<'_>, width: f32, targe
         Action::Open
     };
     place(widgets, 170.0, Look::Tile, name, tool_action, sprite);
-    place(
-        widgets,
-        104.0,
-        Look::Chip,
-        "Deshacer".to_owned(),
-        Action::Undo,
-        None,
-    );
+    place(widgets, 104.0, Look::Chip, t("undo"), Action::Undo, None);
     if brush.tool == MakerTool::Place {
-        place(
-            widgets,
-            84.0,
-            Look::Chip,
-            "Girar".to_owned(),
-            Action::Turn,
-            None,
-        );
+        place(widgets, 84.0, Look::Chip, t("turn"), Action::Turn, None);
     }
 }
 
@@ -596,7 +587,7 @@ fn tools(widgets: &mut Vec<Widget>, content: &Content<'_>, flow: &mut Flow, targ
     widgets.push(Widget::new(
         cells[MAKER_TOOLS.len()],
         Look::Chip,
-        "Deshacer",
+        t("undo"),
         Action::Undo,
     ));
     let heading = |widgets: &mut Vec<Widget>, flow: &mut Flow, text: &str| {
@@ -605,7 +596,7 @@ fn tools(widgets: &mut Vec<Widget>, content: &Content<'_>, flow: &mut Flow, targ
     };
     match brush.tool {
         MakerTool::Surface => {
-            heading(widgets, flow, "Superficie");
+            heading(widgets, flow, &t("head.surface"));
             let cells = flow.grid(MAKER_SURFACES.len(), 3, target);
             for (rect, material) in cells.iter().zip(MAKER_SURFACES) {
                 widgets.push(
@@ -620,7 +611,7 @@ fn tools(widgets: &mut Vec<Widget>, content: &Content<'_>, flow: &mut Flow, targ
             }
         }
         MakerTool::Tint => {
-            heading(widgets, flow, "Zona de tinte");
+            heading(widgets, flow, &t("head.tint"));
             let cells = flow.grid(content.counts.tints, 6, target);
             for (zone, rect) in cells.iter().enumerate() {
                 widgets.push(
@@ -635,10 +626,10 @@ fn tools(widgets: &mut Vec<Widget>, content: &Content<'_>, flow: &mut Flow, targ
             }
         }
         MakerTool::Top => {
-            heading(widgets, flow, "Variante de hierba");
+            heading(widgets, flow, &t("head.top"));
             let cells = flow.grid(content.counts.tops + 1, 6, target);
             widgets.push(
-                Widget::new(cells[0], Look::Chip, "Plano", Action::Top(None))
+                Widget::new(cells[0], Look::Chip, t("flat"), Action::Top(None))
                     .on(brush.top.is_none()),
             );
             for (top, rect) in cells.iter().skip(1).enumerate() {
@@ -654,7 +645,7 @@ fn tools(widgets: &mut Vec<Widget>, content: &Content<'_>, flow: &mut Flow, targ
             }
         }
         MakerTool::Place => {
-            heading(widgets, flow, "Entidad");
+            heading(widgets, flow, &t("head.entity"));
             let rect = flow.row(target + 14.0);
             let sprite = content
                 .catalog
@@ -677,17 +668,17 @@ fn tools(widgets: &mut Vec<Widget>, content: &Content<'_>, flow: &mut Flow, targ
             widgets.push(Widget::new(
                 cells[0],
                 Look::Chip,
-                "Elegir",
+                t("pick"),
                 Action::Tool(MakerTool::Place),
             ));
-            widgets.push(Widget::new(cells[1], Look::Chip, "Girar", Action::Turn));
+            widgets.push(Widget::new(cells[1], Look::Chip, t("turn"), Action::Turn));
         }
         MakerTool::Raise | MakerTool::Lower | MakerTool::Erase => {
             let rect = flow.row(target * 0.8);
             widgets.push(Widget::new(
                 rect,
                 Look::Text,
-                "Toca el mundo para aplicar",
+                t("tap_world"),
                 Action::Nothing,
             ));
         }
@@ -697,7 +688,7 @@ fn tools(widgets: &mut Vec<Widget>, content: &Content<'_>, flow: &mut Flow, targ
         widgets.push(Widget::new(
             rect,
             Look::Text,
-            "Elige una herramienta",
+            t("pick_tool"),
             Action::Nothing,
         ));
     }
@@ -717,24 +708,25 @@ fn settings(
         widgets.push(Widget::new(rect, Look::Heading, text, Action::Nothing));
     };
     if !compact {
-        heading(widgets, flow, "Luz del día");
+        heading(widgets, flow, &t("head.daylight"));
     }
     let chip = if compact { target.min(36.0) } else { target };
     let cells = flow.grid(LIGHTS.len(), 4, chip);
     for (rect, (phase, label)) in cells.iter().zip(LIGHTS) {
         widgets.push(
-            Widget::new(*rect, Look::Chip, label, Action::Phase(phase)).on(settings.phase == phase),
+            Widget::new(*rect, Look::Chip, t(label), Action::Phase(phase))
+                .on(settings.phase == phase),
         );
     }
     let switch = |widgets: &mut Vec<Widget>, flow: &mut Flow, label: &str, action, on| {
         let rect = flow.row(target);
         widgets.push(Widget::new(rect, Look::Switch, label, action).on(on));
     };
-    heading(widgets, flow, "Mundo");
+    heading(widgets, flow, &t("head.world"));
     switch(
         widgets,
         flow,
-        "Terreno visible",
+        &t("terrain_visible"),
         Action::Terrain,
         settings.terrain,
     );
@@ -743,18 +735,18 @@ fn settings(
         switch(
             widgets,
             flow,
-            "Pintar con el dedo",
+            &t("paint_finger"),
             Action::FingerPaints,
             settings.finger_paints,
         );
     }
     if !compact {
-        heading(widgets, flow, "Depuración");
+        heading(widgets, flow, &t("head.debug"));
     }
     switch(
         widgets,
         flow,
-        "Mostrar datos",
+        &t("show_stats"),
         Action::Overlay,
         settings.overlay,
     );
@@ -781,17 +773,12 @@ fn world(
 ) {
     if !compact {
         let rect = flow.row(target * 0.6);
-        widgets.push(Widget::new(
-            rect,
-            Look::Heading,
-            "Semilla del mundo",
-            Action::Nothing,
-        ));
+        widgets.push(Widget::new(rect, Look::Heading, t("seed"), Action::Nothing));
     }
     let text = if menu.on_seed && menu.typing {
         format!("{}|", menu.seed)
     } else if menu.seed.is_empty() {
-        "Semilla (vacía: al azar)".to_owned()
+        t("seed_hint")
     } else {
         menu.seed.clone()
     };
@@ -806,19 +793,19 @@ fn world(
     widgets.push(Widget::new(
         cells[0],
         Look::Chip,
-        "Aleatoria",
+        t("random"),
         Action::RandomSeed,
     ));
     widgets.push(Widget::new(
         cells[1],
         Look::Chip,
-        "Jugar",
+        t("play"),
         Action::StartWorld,
     ));
     widgets.push(Widget::new(
         cells[2],
         Look::Chip,
-        "Editar",
+        t("edit"),
         Action::EditWorld,
     ));
     if !compact {
@@ -826,7 +813,7 @@ fn world(
         widgets.push(Widget::new(
             rect,
             Look::Text,
-            "Jugar o editar un mundo con esa semilla",
+            t("seed_help"),
             Action::Nothing,
         ));
     }
@@ -854,9 +841,10 @@ fn picker(
             flow.width - rect.w - GAP,
             field_height,
         );
-        let label = menu
-            .category
-            .map_or("Todo", |category| ENTITY_CATEGORIES[category].label);
+        let label = menu.category.map_or_else(
+            || t("category.all"),
+            |category| ENTITY_CATEGORIES[category].label(),
+        );
         widgets.push(Widget::new(chip, Look::Chip, label, Action::NextCategory));
         flow.y += field_height + GAP;
         rect
@@ -864,7 +852,7 @@ fn picker(
         flow.row(field_height)
     };
     let text = if menu.search.is_empty() && !menu.typing {
-        "Buscar".to_owned()
+        t("search")
     } else if menu.typing {
         format!("{}|", menu.search)
     } else {
@@ -878,15 +866,20 @@ fn picker(
     if !compact {
         let cells = flow.grid(ENTITY_CATEGORIES.len() + 1, 4, target * 0.8);
         widgets.push(
-            Widget::new(cells[0], Look::Chip, "Todo", Action::Category(None))
-                .on(menu.category.is_none()),
+            Widget::new(
+                cells[0],
+                Look::Chip,
+                t("category.all"),
+                Action::Category(None),
+            )
+            .on(menu.category.is_none()),
         );
         for (category, (rect, info)) in cells.iter().skip(1).zip(ENTITY_CATEGORIES).enumerate() {
             widgets.push(
                 Widget::new(
                     *rect,
                     Look::Chip,
-                    info.label,
+                    info.label(),
                     Action::Category(Some(category)),
                 )
                 .on(menu.category == Some(category)),
@@ -915,7 +908,7 @@ fn picker(
         widgets.push(Widget::new(
             rect,
             Look::Text,
-            "Nada con ese nombre",
+            t("nothing_found"),
             Action::Nothing,
         ));
     }
@@ -942,14 +935,14 @@ fn picker(
     }
     let third = (flow.width - 2.0 * GAP) / 3.0;
     let at = |index: f32| Rect::new(flow.left + index * (third + GAP), pager_y, third, target);
-    widgets.push(Widget::new(at(0.0), Look::Chip, "Antes", Action::Page(-1)).on(false));
+    widgets.push(Widget::new(at(0.0), Look::Chip, t("before"), Action::Page(-1)).on(false));
     widgets.push(Widget::new(
         at(1.0),
         Look::Text,
         format!("{} / {}", page + 1, pages),
         Action::Nothing,
     ));
-    widgets.push(Widget::new(at(2.0), Look::Chip, "Más", Action::Page(1)));
+    widgets.push(Widget::new(at(2.0), Look::Chip, t("more"), Action::Page(1)));
     if !compact {
         let rect = Rect::new(flow.left, pager_y + target + GAP, flow.width, detail_height);
         let sprite = content
@@ -963,16 +956,22 @@ fn picker(
             .entities
             .get(content.brush.blueprint)
             .map_or_else(String::new, |blueprint| {
-                format!(
-                    "{} · alto {} · largo {}{}",
-                    ENTITY_CATEGORIES[category_of(blueprint)].label,
-                    blueprint.shape.height,
-                    blueprint.shape.length,
-                    if blueprint.shape.width > 1 {
-                        format!(" · ancho {}", blueprint.shape.width)
-                    } else {
-                        String::new()
-                    }
+                let width = if blueprint.shape.width > 1 {
+                    iso::i18n::tr_with(
+                        "maker.info_width",
+                        &[("width", &blueprint.shape.width.to_string())],
+                    )
+                } else {
+                    String::new()
+                };
+                iso::i18n::tr_with(
+                    "maker.info",
+                    &[
+                        ("name", &ENTITY_CATEGORIES[category_of(blueprint)].label()),
+                        ("height", &blueprint.shape.height.to_string()),
+                        ("length", &blueprint.shape.length.to_string()),
+                        ("width", &width),
+                    ],
                 )
             });
         widgets.push(
@@ -1015,15 +1014,20 @@ fn keyboard(widgets: &mut Vec<Widget>, flow: &mut Flow, target: f32, compact: bo
         flow.width - used,
         key_height,
     );
-    widgets.push(Widget::new(rect, Look::Key, "Del", Action::Backspace));
+    widgets.push(Widget::new(
+        rect,
+        Look::Key,
+        t("key.del"),
+        Action::Backspace,
+    ));
     let clear = (flow.width - 2.0 * key_gap) * 0.25;
     let space = (flow.width - 2.0 * key_gap) * 0.45;
     let done = flow.width - 2.0 * key_gap - clear - space;
     let mut x = flow.left;
     for (width, look, label, action) in [
-        (clear, Look::Key, "Borrar", Action::ClearSearch),
-        (space, Look::Key, "espacio", Action::Type(' ')),
-        (done, Look::KeyAccent, "Listo", Action::DoneTyping),
+        (clear, Look::Key, t("key.clear"), Action::ClearSearch),
+        (space, Look::Key, t("key.space"), Action::Type(' ')),
+        (done, Look::KeyAccent, t("key.done"), Action::DoneTyping),
     ] {
         let rect = Rect::new(x, flow.y, width, key_height);
         widgets.push(Widget::new(rect, look, label, action));
