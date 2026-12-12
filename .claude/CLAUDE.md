@@ -59,3 +59,10 @@ Formato obligatorio, tanto para el título del PR como para el asunto de **cada*
   sombras de volumen, `ui/`, `sounds/`, `fonts/`). Nunca se edita a mano: se vuelve a generar
   (`build-atlas.sh`, `export-ui.cjs`, `sound-export`, `vox_parts_pack.py`, `vox_shadow.py`).
 - No hay ningún `.vox`: los modelos son código (generadores de `artifacts/vox`) renderizado como mallas clay en Blender.
+
+# Textos (i18n)
+
+Todo texto que ve el jugador (HUD, menús, avisos, nombres de ítems, pantalla de carga) va a los
+catálogos `lib/data/locales/en.json` y `es.json` y se lee con `iso::i18n::tr`/`tr_with`; nunca una
+cadena suelta en Rust. Cada clave existe en ambos idiomas con los mismos `%{huecos}` (lo valida un
+test). Detalle en `lib/crates/iso/src/i18n/mod.md` y en las skills `armada-engine-dev` y `armada-ui`.
