@@ -175,7 +175,7 @@ def shape_mesh(b, mesh=None, sharp=False):
     elif kind == "cyl":
         verts, faces = cylinder(half, max(r, least))
     else:
-        crisp = ((10 if b["body"].get("plane") else 6) if b.get("body") else 1) if b.get("crisp") else 0
+        crisp = ((20 if b["body"].get("plane") else 6) if b.get("body") else 1) if b.get("crisp") else 0
         verts, faces = rounded_box(half, max(r, least), 1 if sharp else None, crisp)
     shear, rot, body = b.get("shear"), b.get("rot"), b.get("body")
     if body:            # a brick cut from a rounded solid: its outside follows the solid's curve

@@ -709,6 +709,7 @@ def posed(boxes, turn, x, y, z):
 SHIP_U = 14          # one brick of the ship, in voxels
 SHIP_GAP, SHIP_R = 0.35, 1.5   # the seam between bricks and the roundness of their edges: fine, like the reference
 NOSE_R = 1.6                   # the canopy's front panes are rounder than the hull bricks
+CORE_IN = 1.5                  # how far the canopy's glass core sits inside its panes, in voxels
 CANOPY_GAP = 0.4               # the canopy's panes: a seam as fine as the hull's, so the glass reads as one dome
 
 
@@ -803,13 +804,16 @@ def ship_canopy(_color):
     dome: a back row of bricks, then two curved panes per column, one over the other, each two long and one
     tall, which together make the quarter round of the front down to the hull. Its pivot is the middle of the foot of its back row."""
     U = SHIP_U
-    dome = ((0.5 * U, 0, 0), (2 * U, 2.6 * U, 2 * U), (14, 2), 8, 2)
+    dome = ((0.5 * U, 0, 0), (2 * U, 2.1 * U, 2 * U), (14, 2), 8, 2)
     out = []
     for i in range(4):
         v = i - 1.5
-        out += [_cut_from(ship_block(0, v, w, (1, 1, 1), GLASS, CANOPY_GAP, SHIP_R), dome, plane=(0, 2)) for w in (0, 1)]
+        out += [_cut_from(ship_block(0, v, w, (1, 1, 1), GLASS, CANOPY_GAP, SHIP_R), dome, plane=(0, 1, 2)) for w in (0, 1)]
         for w in (0, 1):                                   # the front: two panes, one over the other, two long and one tall
-            out.append(_cut_from(ship_block(1, v, w, (2, 1, 1), GLASS, CANOPY_GAP, NOSE_R), dome, plane=(0, 2)))
+            out.append(_cut_from(ship_block(1, v, w, (2, 1, 1), GLASS, CANOPY_GAP, NOSE_R), dome, keep=True, plane=(0, 1, 2)))
+    inner = (dome[0], tuple(h - CORE_IN for h in dome[1]), dome[2], dome[3], dome[4])      # a glass core under the panes: no seam shows the dark inside
+    core = dict(box(U, 0, 0, 3 * U - 2 * CORE_IN, 4 * U - 2 * CORE_IN, 2 * U - CORE_IN, GLASS, SHIP_R), crisp=True)
+    out.append(_cut_from(core, inner, plane=(0, 1, 2)))
     return out
 
 
