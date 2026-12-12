@@ -1,5 +1,6 @@
 use super::{
-    MESSAGES, TAP, advance_share, backdrop_path, cover_rect, loading_layout, message_at, wrap_lines,
+    MESSAGE_SECONDS, MESSAGES, PULSE_GROWTH, PULSE_SECONDS, TAP, advance_share, backdrop_path,
+    cover_rect, loading_layout, message_at, message_size, wrap_lines,
 };
 
 #[test]
@@ -51,9 +52,10 @@ fn every_message_has_something_to_say() {
 
 #[test]
 fn the_message_changes_every_few_seconds_and_visits_them_all_before_repeating() {
-    assert_ne!(message_at(0.0), message_at(2.5));
+    assert_ne!(message_at(0.0), message_at(MESSAGE_SECONDS + 0.1));
+    assert_eq!(message_at(0.0), message_at(MESSAGE_SECONDS - 0.1));
     let mut seen: Vec<&str> = (0..MESSAGES.len())
-        .map(|turn| message_at(turn as f64 * 2.4 + 0.1))
+        .map(|turn| message_at(turn as f64 * MESSAGE_SECONDS + 0.1))
         .collect();
     seen.sort_unstable();
     seen.dedup();
@@ -118,4 +120,16 @@ fn the_picture_follows_the_shape_of_the_screen() {
                 .is_file()
         );
     }
+}
+
+#[test]
+fn only_the_tap_prompt_pulses_and_it_changes_size_not_opacity() {
+    assert_eq!(
+        message_size(MESSAGES[0], 1.234),
+        message_size(MESSAGES[0], 5.0)
+    );
+    let small = message_size(TAP, 0.0);
+    let big = message_size(TAP, PULSE_SECONDS / 2.0);
+    assert!((big / small - (1.0 + PULSE_GROWTH)).abs() < 1e-4);
+    assert!((message_size(TAP, PULSE_SECONDS) - small).abs() < 1e-3);
 }
