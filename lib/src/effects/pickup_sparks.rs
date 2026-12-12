@@ -64,10 +64,10 @@ impl PickupSparks {
                 break;
             }
             let angle = self.unit() * std::f64::consts::TAU;
-            let fling = self.range(0.15, 0.6);
+            let fling = self.range(0.05, 0.3);
             let spark = Spark {
-                x: x + self.range(-0.04, 0.04),
-                y: y + self.range(-0.04, 0.04),
+                x: x + self.range(-0.02, 0.02),
+                y: y + self.range(-0.02, 0.02),
                 z: height + self.range(0.0, 0.12),
                 vx: fling * angle.cos(),
                 vy: fling * angle.sin(),

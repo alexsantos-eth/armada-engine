@@ -1748,7 +1748,8 @@ impl Game {
         if let Some(rarity) = self.pending_sparks.take() {
             self.pickup_sparks.burst(
                 rarity,
-                (rp.x, rp.y),
+                // The figure is drawn at the middle of its column, half a column past `rp`.
+                (rp.x + 0.5, rp.y + 0.5),
                 rp.elevation + rp.height + SPARK_LIFT,
                 rp.elevation,
             );
