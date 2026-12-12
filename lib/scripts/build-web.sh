@@ -63,7 +63,7 @@ cp web/manifest.json "$out_dir/manifest.json"
 build_id="${COMMIT_REF:-$(git rev-parse --short HEAD 2>/dev/null || true)}-$(date +%s)"
 sed "s/__BUILD_ID__/$build_id/" web/sw.js > "$out_dir/sw.js"
 mkdir -p "$out_dir/loading"
-cp assets/ui/loading-video/loading.mp4 assets/ui/loading-video/poster.jpg "$out_dir/loading/"
+cp assets/ui/loading-video/loading.mp4 "$out_dir/loading/"
 cp -R web/icons "$out_dir/icons"
 cp -R web/ui "$out_dir/ui"
 

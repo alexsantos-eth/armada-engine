@@ -196,6 +196,13 @@ impl<'a> LoadingScreen<'a> {
         }
     }
 
+    /// Keeps showing the screen at `share` until `ready` says so, a frame at a time.
+    pub(crate) async fn show_until(&self, share: f32, ready: impl Fn() -> bool) {
+        while !ready() && self.enabled {
+            self.show(share).await;
+        }
+    }
+
     /// Holds the last frame, saying `message`, until `ready` says the game may go on (a tap that
     /// lets the browser play sound, the intro video ending). `ready` is asked every frame.
     pub(crate) async fn wait_until(&self, message: &str, ready: impl Fn() -> bool) {

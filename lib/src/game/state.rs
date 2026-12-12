@@ -244,6 +244,9 @@ impl Game {
         // The loading screen shows a blurred picture of the world and is drawn with the kit, so
         // those load first; a scripted scene is captured, not watched, and skips the screen.
         let loading = scene.is_none();
+        if loading {
+            crate::touch::intro_start();
+        }
         let plain = crate::ui::LoadingScreen::new(loading, None, None);
         let backdrop = plain
             .during(0.0, async {
@@ -603,6 +606,7 @@ impl Game {
         });
 
         let audio = screen.during(0.8, MacroquadAudio::load()).await;
+        screen.show_until(0.9, crate::touch::intro_ready).await;
         screen.show(1.0).await;
         crate::touch::loading_done();
         screen
