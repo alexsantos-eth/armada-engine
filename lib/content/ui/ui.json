@@ -302,6 +302,34 @@
       "height": 144,
       "pad": 24,
       "slice": 0
+    },
+    "slot_uncommon": {
+      "file": "ui/slot_uncommon.png",
+      "width": 176,
+      "height": 184,
+      "pad": 24,
+      "slice": 0
+    },
+    "slot_rare": {
+      "file": "ui/slot_rare.png",
+      "width": 176,
+      "height": 184,
+      "pad": 24,
+      "slice": 0
+    },
+    "slot_epic": {
+      "file": "ui/slot_epic.png",
+      "width": 176,
+      "height": 184,
+      "pad": 24,
+      "slice": 0
+    },
+    "slot_legendary": {
+      "file": "ui/slot_legendary.png",
+      "width": 176,
+      "height": 184,
+      "pad": 24,
+      "slice": 0
     }
   }
 }

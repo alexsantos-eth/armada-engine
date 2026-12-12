@@ -151,11 +151,9 @@ fn draw_slots(skin: &ClaySkin, hud: &ClayHud, frame: &UiFrame, layout: &HudLayou
             .map_or((1.0, 1.0, 0.0), motion::bump_pose);
         let pivot = (rect.x + rect.w / 2.0, rect.y + rect.h / 2.0);
         posed(pivot, (sx, sy), turn, (0.0, 0.0), || {
-            let piece = if stack.is_some() {
-                "slot"
-            } else {
-                "slot_empty"
-            };
+            let piece = stack
+                .as_ref()
+                .map_or("slot_empty", |stack| stack.rarity.slot_piece());
             draw_piece(skin, piece, *rect, 1.0);
             let Some(stack) = stack else { return };
             if let Some(icon) = skin.items.get(&stack.item) {

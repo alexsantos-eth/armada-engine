@@ -331,3 +331,12 @@ fn the_tools_are_listed_and_a_family_starts_with_its_lowest_tier() {
     assert_eq!(first(ToolKind::Axe), Some("flint_axe"));
     assert_eq!(first(ToolKind::Net), None);
 }
+
+#[test]
+fn every_rarity_names_its_slot_piece() {
+    assert_eq!(ItemRarity::Common.slot_piece(), "slot");
+    assert_eq!(ItemRarity::Uncommon.slot_piece(), "slot_uncommon");
+    assert_eq!(ItemRarity::Rare.slot_piece(), "slot_rare");
+    assert_eq!(ItemRarity::Epic.slot_piece(), "slot_epic");
+    assert_eq!(ItemRarity::Legendary.slot_piece(), "slot_legendary");
+}

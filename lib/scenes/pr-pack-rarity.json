@@ -1,0 +1,26 @@
+{
+  "world": "procedural",
+  "window": [430, 860],
+  "zoom": 2.2,
+  "phase": "day",
+  "centre": [-12, 142],
+  "player": [-13, 142],
+  "carry": [
+    {"item": "wood", "amount": 14},
+    {"item": "copper_ore", "amount": 2},
+    {"item": "aileron", "amount": 1},
+    {"item": "thruster", "amount": 1},
+    {"item": "stone", "amount": 6}
+  ],
+  "edits": [
+    {"surface": {"at": [-13, 141], "material": "grass"}}
+  ],
+  "steps": [
+    "settle",
+    {"pack": "open"},
+    {"wait": {"frames": 20}},
+    {"shot": "pack-rarity.png"}
+  ],
+  "touch": true,
+  "out": "shots-pack-rarity"
+}

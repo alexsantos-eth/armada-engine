@@ -20,13 +20,28 @@ pub fn tool_speed_tenths(tier: u8) -> u32 {
     TOOL_SPEED_TENTHS[index]
 }
 
-/// How rare an item is, which decides its price band in the economy.
+/// How rare an item is, which decides its price band in the economy and the colour of its slot.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum ItemRarity {
     Common,
+    Uncommon,
     Rare,
-    Exotic,
+    Epic,
+    Legendary,
+}
+
+impl ItemRarity {
+    /// The name the kit's slot piece carries: `slot` for common, `slot_<name>` for the rest.
+    pub fn slot_piece(self) -> &'static str {
+        match self {
+            Self::Common => "slot",
+            Self::Uncommon => "slot_uncommon",
+            Self::Rare => "slot_rare",
+            Self::Epic => "slot_epic",
+            Self::Legendary => "slot_legendary",
+        }
+    }
 }
 
 /// The family a tool belongs to; a harvest rule asks for one.
