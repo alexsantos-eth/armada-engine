@@ -856,11 +856,6 @@ def ship_engine(color):
     return out
 
 
-def ship_brick(color):
-    """One loose brick of the ship."""
-    return [dict(box(0, 0, 0, SHIP_U, SHIP_U, SHIP_U, color, 2.6), crisp=True)]
-
-
 def ship():
     """The whole ship, level, from its pieces: the hull with the canopy on its middle, the fin over
     its back, a striped wing each side and the two tyre engines at the tail. The middle of the
@@ -893,7 +888,6 @@ PIECES = {
     "ship_fin": (ship_fin, {"": CREAM}),
     "ship_wing": (ship_wing, {"": RED}),
     "ship_engine": (ship_engine, {"": SHIP_DARK}),
-    "ship_brick": (ship_brick, dict(cream=CREAM, red=RED)),
     "earth_mound": (lambda c: [box(0, 0, 0, 36, 30, 16, c, 7), box(2, 2, 14, 22, 18, 7, c, 4)], dict(earth=EARTH, dark=EARTH_DARK)),
     "leaf_block": (leaf(26, 26, 26, 6), LEAVES),
     "leaf_block_small": (leaf(20, 20, 20, 5), LEAVES),
