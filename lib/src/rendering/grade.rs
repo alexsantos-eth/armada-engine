@@ -55,10 +55,14 @@ uniform float MenuBlur;
 uniform vec2 Resolution;
 uniform vec2 LightAxes;
 uniform float LightCount;
+uniform float LampResponse;
 uniform vec4 FireLights[8];
 "#;
 
 const FRAGMENT_BODY: &str = r#"
+const vec3 BLOOM_COLOUR = vec3(1.0, 0.78, 0.18);
+const float BLOOM_FALLOFF = 9.0;
+const float BLOOM_GAIN = 0.2;
 void main() {
     float radius = max(blurRadius(uv), MenuBlur);
     float focus = max(1.0 - radius / MaxBlurRadius, 0.0);
@@ -71,6 +75,7 @@ void main() {
     vec2 pixel = vec2(uv.x, 1.0 - uv.y) * Resolution;
     float wash = 0.0;
     float halo = 0.0;
+    float bloom = 0.0;
     for (int i = 0; i < 8; i++) {
         if (float(i) >= LightCount) {
             break;
@@ -84,10 +89,13 @@ void main() {
             float fall = 1.0 - smoothstep(0.0, 1.0, reach);
             wash += fall * fall * lamp.z;
             halo += exp(-reach * reach * 14.0) * lamp.z;
+            // The bloom keeps the lamp's flicker but not the phase's response, so it reads by day too.
+            bloom += exp(-reach * reach * BLOOM_FALLOFF) * lamp.z / LampResponse;
         }
     }
     vec3 warm = vec3(1.0, 0.42, 0.12);
-    colour = graded + colour * warm * wash * 1.5 + warm * halo * 0.11;
+    // Pure addition: the colours away from a flame keep their lighting and contrast.
+    colour = graded + colour * warm * wash * 1.5 + warm * halo * 0.11 + BLOOM_COLOUR * bloom * BLOOM_GAIN;
     gl_FragColor = vec4(clamp(colour, 0.0, 1.0), 1.0);
 }"#;
 
@@ -317,6 +325,7 @@ impl GradeMaterial {
                     UniformDesc::new("Resolution", UniformType::Float2),
                     UniformDesc::new("LightAxes", UniformType::Float2),
                     UniformDesc::new("LightCount", UniformType::Float1),
+                    UniformDesc::new("LampResponse", UniformType::Float1),
                     UniformDesc::new("FireLights", UniformType::Float4).array(MAX_FIRE_LIGHTS),
                 ],
                 textures: vec![DEPTH_MAP.to_owned()],
@@ -348,6 +357,10 @@ impl GradeMaterial {
         self.material
             .set_uniform("LightAxes", vec2(tile.0 * root, tile.1 * root));
         self.material.set_uniform("LightCount", count);
+        self.material.set_uniform(
+            "LampResponse",
+            crate::lighting::fire_light::light_response(grade).max(1e-3),
+        );
         self.material.set_uniform_array("FireLights", &packed[..]);
         self.material
             .set_uniform("Tint", vec4(grade.tint.r, grade.tint.g, grade.tint.b, 1.0));
