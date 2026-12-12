@@ -2,7 +2,7 @@
   "world": "procedural",
   "window": [390, 760],
   "phase": "day",
-  "intro": 2600,
+  "intro": 1500,
   "steps": ["settle", { "shot": "intro-wide.png" }],
   "maxFrames": 1800
 }

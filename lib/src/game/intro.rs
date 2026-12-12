@@ -2,13 +2,13 @@
 //! very far out and closes in, step by step, to its normal zoom, with the controls and the HUD away.
 
 /// How long the shot lasts, in milliseconds.
-pub(crate) const DURATION_MS: f32 = 5200.0;
+pub(crate) const DURATION_MS: f32 = 3000.0;
 
 /// How long the fade from the loading screen's picture takes.
 pub(crate) const FADE_MS: f32 = 1200.0;
 
 /// How far out the camera starts, as a share of its normal zoom.
-pub(crate) const START_ZOOM: f32 = 0.3;
+pub(crate) const START_ZOOM: f32 = 0.45;
 
 /// How long the shot runs before a tap can cut it short, and how much faster it runs after one.
 const SKIP_AFTER_MS: f32 = 900.0;
