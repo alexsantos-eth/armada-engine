@@ -43,15 +43,15 @@ impl ItemRarity {
         }
     }
 
-    /// The colour of the sparks it throws when picked up, as the kit's `--ac-rarity-*` tokens
-    /// (common is the paper's cream).
-    pub fn spark_rgb(self) -> [u8; 3] {
+    /// The three tones of the sparks it throws when picked up (lit top, left side, right side),
+    /// vivid versions of the kit's `--ac-rarity-*` colours; common is a warm white.
+    pub fn spark_tones(self) -> [u32; 3] {
         match self {
-            Self::Common => [0xff, 0xf6, 0xe0],
-            Self::Uncommon => [0xa6, 0xd2, 0x7a],
-            Self::Rare => [0x7f, 0xb4, 0xe6],
-            Self::Epic => [0xb8, 0x8b, 0xdc],
-            Self::Legendary => [0xf0, 0x9a, 0x3e],
+            Self::Common => [0xffffff, 0xf4ead0, 0xdccfa6],
+            Self::Uncommon => [0xc8ff70, 0x7ae83a, 0x3ab81c],
+            Self::Rare => [0x9ad8ff, 0x3fa4ff, 0x1c6fe8],
+            Self::Epic => [0xe3b0ff, 0xb060ff, 0x7c2ee6],
+            Self::Legendary => [0xffe070, 0xffa01c, 0xff6a00],
         }
     }
 

@@ -2,7 +2,6 @@
 //! item it yields, and where on the target they burst from.
 
 use crate::grid::WorldCoord;
-use crate::items::ItemRarity;
 use crate::player::{DUST_ALPHA, DUST_COLORS, DUST_MS, DustShape};
 use crate::projection::GridPoint;
 
@@ -11,9 +10,6 @@ pub const STRIKE_REACH: f64 = 0.35;
 
 /// Blocks above the target's base at which a blow lands: about the height of the hands.
 pub const STRIKE_LIFT: f64 = 0.45;
-
-/// Real milliseconds the sparks of a pickup last.
-pub const SPARK_MS: f64 = 700.0;
 
 /// `color` darkened to 60 %, the shaded side of a chip.
 pub fn darker(color: u32) -> u32 {
@@ -60,25 +56,6 @@ pub fn felled_chips(color: u32) -> DustShape {
         kick: 0.1,
         ms: DUST_MS * 1.4,
         ..strike_chips(color)
-    }
-}
-
-/// The sparks thrown up when an item of `rarity` is picked up, in its colour: a few for a common
-/// one and three more for each step up.
-pub fn pickup_sparks(rarity: ItemRarity) -> DustShape {
-    let [r, g, b] = rarity.spark_rgb();
-    let color = u32::from(r) << 16 | u32::from(g) << 8 | u32::from(b);
-    DustShape {
-        voxels: 5 + 3 * rarity as usize,
-        radius: (0.02, 0.1),
-        drift: (0.1, 0.3),
-        size: (0.03, 0.06),
-        lift: 0.3,
-        rise: 0.8,
-        kick: 0.0,
-        colors: (color, color),
-        ms: SPARK_MS,
-        alpha: 1.0,
     }
 }
 

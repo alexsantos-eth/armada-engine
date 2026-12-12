@@ -50,8 +50,8 @@ const MARK_HEIGHT: f64 = 1.05;
 /// How much higher the hand floats over a wreck than a coin over a stall, in tiles of height.
 const HAND_EXTRA: f64 = 0.35;
 
-/// Blocks above the feet the sparks of a pickup start at: about the waist.
-const SPARK_LIFT: f64 = 0.15;
+/// Blocks above the feet the sparks of a pickup start at: about the middle of the body.
+const SPARK_LIFT: f64 = 0.2;
 
 /// This view's projection with its origin at `(origin_x, origin_y)`: the tile metrics are the
 /// scene's, the origin follows the camera.
@@ -1746,20 +1746,15 @@ impl Game {
             );
         }
         if let Some(rarity) = self.pending_sparks.take() {
-            self.dust.spark(
-                iso::harvest::pickup_sparks(rarity),
-                DustGround {
-                    feet: GridPoint { x: rp.x, y: rp.y },
-                    level: rp.elevation + rp.height + SPARK_LIFT,
-                    ground: rp.elevation,
-                    moved: 0.0,
-                    facing: self.animation.facing(),
-                    elapsed_ms: frame_ms,
-                    tile_height: projection.tile_height,
-                },
-                &elevation_at,
+            self.pickup_sparks.burst(
+                rarity,
+                (rp.x, rp.y),
+                rp.elevation + rp.height + SPARK_LIFT,
+                rp.elevation,
             );
         }
+        self.pickup_sparks.update(frame_ms);
+        self.pickup_sparks.collect(projection, &mut self.draws);
         self.dust.collect(projection, &mut self.draws);
         let manager = &self.manager;
         self.debris.advance(frame_ms, &|x, y| {

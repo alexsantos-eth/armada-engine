@@ -102,15 +102,9 @@ pub const CHIP_PUFFS: usize = 4;
 /// The first burst of chips knocked off what the player gathers.
 const CHIP_PUFF: usize = JET_SMOKE_PUFF + JET_SMOKE_PUFFS;
 
-/// Bursts of sparks from pickups alive at once, reused in turn.
-pub const SPARK_PUFFS: usize = 3;
-
-/// The first burst of sparks thrown when something is picked up.
-const SPARK_PUFF: usize = CHIP_PUFF + CHIP_PUFFS;
-
 /// The whole pool: a take-off, a landing, a splash, a ring, a bump, the trail, the jetpack's flame
 /// and smoke, and the chips of the blows.
-const PUFFS: usize = SPARK_PUFF + SPARK_PUFFS;
+const PUFFS: usize = CHIP_PUFF + CHIP_PUFFS;
 
 /// Where the player's dust rises from this frame, and how far it has come since the last.
 #[derive(Clone, Copy, Debug)]
@@ -173,7 +167,6 @@ pub struct DustPuffs {
     jet_smoke_puff: usize,
     /// The burst of chips to reuse next.
     chip_puff: usize,
-    spark_puff: usize,
 }
 
 impl Default for DustPuffs {
@@ -199,7 +192,6 @@ impl DustPuffs {
             jet_fire_puff: 0,
             jet_smoke_puff: 0,
             chip_puff: 0,
-            spark_puff: 0,
         }
     }
 
@@ -490,26 +482,6 @@ impl DustPuffs {
     ) {
         let index = CHIP_PUFF + self.chip_puff;
         self.chip_puff = (self.chip_puff + 1) % CHIP_PUFFS;
-        self.raise(
-            index,
-            shape,
-            &at,
-            DustEmission { origin: ZERO, kick },
-            top_at,
-        );
-    }
-
-    /// Raises a burst of sparks of `shape` over the feet in `at`; the oldest burst gives its slot up
-    /// when they are all alive.
-    pub fn spark(
-        &mut self,
-        shape: DustShape,
-        at: DustGround,
-        top_at: &impl Fn(i32, i32) -> Option<f64>,
-    ) {
-        let index = SPARK_PUFF + self.spark_puff;
-        self.spark_puff = (self.spark_puff + 1) % SPARK_PUFFS;
-        let kick = ZERO;
         self.raise(
             index,
             shape,
