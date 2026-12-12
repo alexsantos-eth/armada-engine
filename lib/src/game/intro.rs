@@ -1,5 +1,5 @@
-//! The opening shot: the world fades in from the loading screen's picture while the camera pulls
-//! back from the crashed ship and the monkey, with the controls and the HUD away.
+//! The opening shot: the world fades in from the loading screen's picture while the camera starts
+//! very far out and closes in, step by step, to its normal zoom, with the controls and the HUD away.
 
 /// How long the shot lasts, in milliseconds.
 pub(crate) const DURATION_MS: f32 = 5200.0;
@@ -7,11 +7,8 @@ pub(crate) const DURATION_MS: f32 = 5200.0;
 /// How long the fade from the loading screen's picture takes.
 pub(crate) const FADE_MS: f32 = 1200.0;
 
-/// How far in the camera starts, as a share of its normal zoom.
-pub(crate) const START_ZOOM: f32 = 1.9;
-
-/// The widest the shot starts, on a screen too narrow to hold the monkey and the ship closer.
-const MIN_START_ZOOM: f32 = 0.75;
+/// How far out the camera starts, as a share of its normal zoom.
+pub(crate) const START_ZOOM: f32 = 0.3;
 
 /// How long the shot runs before a tap can cut it short, and how much faster it runs after one.
 const SKIP_AFTER_MS: f32 = 900.0;
@@ -22,7 +19,6 @@ const SKIP_SPEED: f32 = 3.0;
 pub(crate) struct Intro {
     elapsed: f32,
     held: bool,
-    start_zoom: f32,
 }
 
 impl Intro {
@@ -30,7 +26,6 @@ impl Intro {
         Self {
             elapsed: 0.0,
             held: false,
-            start_zoom: START_ZOOM,
         }
     }
 
@@ -39,14 +34,7 @@ impl Intro {
         Self {
             elapsed: elapsed.clamp(0.0, DURATION_MS),
             held: true,
-            start_zoom: START_ZOOM,
         }
-    }
-
-    /// Keeps the starting zoom no closer than `fit`, the zoom at which the monkey and the ship
-    /// still both fit on screen (a narrow screen starts wider than the normal view and pushes in).
-    pub(crate) fn fit(&mut self, fit: f32) {
-        self.start_zoom = START_ZOOM.min(fit).max(MIN_START_ZOOM);
     }
 
     /// Runs the shot a frame of `frame_ms`; a tap after the first moments runs it faster.
@@ -66,17 +54,11 @@ impl Intro {
         !self.held && self.elapsed >= DURATION_MS
     }
 
-    /// The camera's zoom over its normal one: starts close and settles with an ease-out.
+    /// The camera's zoom over its normal one: starts far out and closes in, evenly in scale
+    /// and easing out as it nears the normal view.
     pub(crate) fn zoom_factor(&self) -> f32 {
         let left = 1.0 - (self.elapsed / DURATION_MS).clamp(0.0, 1.0);
-        1.0 + (self.start_zoom - 1.0) * left * left * left
-    }
-
-    /// How far the camera still sits between the monkey and the ship rather than on the monkey,
-    /// from 1 down to 0, a little slower than the zoom.
-    pub(crate) fn framing(&self) -> f32 {
-        let left = 1.0 - (self.elapsed / DURATION_MS).clamp(0.0, 1.0);
-        left * left
+        START_ZOOM.powf(left * left)
     }
 
     /// How much of the loading screen's picture is still over the world, from 1 down to 0.

@@ -521,28 +521,6 @@ impl Game {
         let rp = get_player_render_position(&self.player, self.stepper.interpolation_alpha());
 
         self.camera = camera_after_follow(self.camera, GridPoint { x: rp.x, y: rp.y }, frame_ms);
-        let ship_gap = self
-            .intro_focus
-            .map(|(ship_x, ship_y)| (ship_x - rp.x, ship_y - rp.y));
-        if let (Some(intro), Some((gap_x, gap_y))) = (self.intro.as_mut(), ship_gap) {
-            // The zoom at which the monkey and the ship still sit inside the screen together.
-            let tile = self.tile_metrics.scaled(f64::from(self.camera_rig.zoom()));
-            let across = ((gap_x - gap_y) * tile.tile_width / 2.0).abs().max(1.0);
-            let down = ((gap_x + gap_y) * tile.tile_height / 2.0).abs().max(1.0);
-            let fit = (0.7 * f64::from(width) / across).min(0.7 * f64::from(height) / down);
-            intro.fit(fit as f32);
-        }
-        let framed = match (self.intro, ship_gap) {
-            (Some(intro), Some((gap_x, gap_y))) => {
-                let share = f64::from(intro.framing()) * 0.5;
-                Camera {
-                    x: self.camera.x + gap_x * share,
-                    y: self.camera.y + gap_y * share,
-                    ..self.camera
-                }
-            }
-            _ => self.camera,
-        };
         let level =
             self.camera_focus
                 .advance(&rp, self.player.motion, frame_ms, CAMERA_LEVEL_SMOOTH_MS);
@@ -550,7 +528,7 @@ impl Game {
         let metrics = self
             .tile_metrics
             .scaled(f64::from(self.camera_rig.zoom() * intro_zoom));
-        let mut projection = frame_projection(framed, level, width, height, metrics);
+        let mut projection = frame_projection(self.camera, level, width, height, metrics);
         let (pan_x, pan_y) = self.camera_rig.offset();
         projection.origin_x += f64::from(pan_x);
         projection.origin_y += f64::from(pan_y);

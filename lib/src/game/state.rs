@@ -3,7 +3,7 @@
 use iso::assets::{AssetManifest, validate_manifest};
 use iso::camera::{Camera, CameraFocus};
 use iso::entities::{EntityCatalog, validate_catalog};
-use iso::grid::{ChunkCoord, WorldCoord, to_chunk_coord};
+use iso::grid::{WorldCoord, to_chunk_coord};
 use iso::lighting::phase_at;
 use iso::player::physics::{create_player, find_player_spawn, get_player_render_position};
 use iso::simulation::FixedStepper;
@@ -180,8 +180,6 @@ pub(crate) struct Game {
     pub(crate) menu_blur: f32,
     /// The opening shot, while it plays; `None` once it is over (or for a run that has none).
     pub(crate) intro: Option<crate::game::intro::Intro>,
-    /// Where the crashed ship lies, for the opening shot to frame it with the monkey.
-    pub(crate) intro_focus: Option<(f64, f64)>,
     /// The loading screen's picture, which the opening shot fades out of.
     pub(crate) loading_backdrop: Option<Texture2D>,
     /// A scripted scene's load share, held so the loading screen can be photographed.
@@ -567,13 +565,6 @@ impl Game {
         );
 
         let spawned = get_player_render_position(&player, 1.0);
-        let intro_focus = ship_near(
-            &mut manager,
-            to_chunk_coord(WorldCoord {
-                x: spawn.x.floor() as i32,
-                y: spawn.y.floor() as i32,
-            }),
-        );
         let camera_focus = CameraFocus::new(&spawned);
         let camera = Camera {
             x: spawned.x,
@@ -717,7 +708,6 @@ impl Game {
                 },
                 |ms| Some(crate::game::intro::Intro::held(ms)),
             ),
-            intro_focus,
             loading_backdrop: backdrop,
             toasts: crate::ui::Toasts::default(),
             gather_was_held: false,
@@ -767,26 +757,4 @@ impl NpcSheets {
             iso::npc::NpcKind::Deer => self.deer,
         }
     }
-}
-
-/// Where the crashed ship lies in the chunks around `around`, if one does.
-fn ship_near(manager: &mut ChunkManager, around: ChunkCoord) -> Option<(f64, f64)> {
-    for dy in -1..=1 {
-        for dx in -1..=1 {
-            let coord = ChunkCoord {
-                cx: around.cx + dx,
-                cy: around.cy + dy,
-            };
-            manager.ensure_entities(coord);
-            let ship = manager.entities_chunk(coord).and_then(|entities| {
-                entities
-                    .iter()
-                    .find(|entity| entity.type_() == iso::entities::crash_site::CRASHED_SHIP)
-            });
-            if let Some(ship) = ship {
-                return Some((f64::from(ship.x()) + 1.0, f64::from(ship.y()) + 1.0));
-            }
-        }
-    }
-    None
 }
