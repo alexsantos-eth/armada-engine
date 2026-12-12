@@ -6,6 +6,7 @@ unsafe extern "C" {
     fn iso_pointer_coarse() -> i32;
     fn iso_audio_unlocked() -> i32;
     fn iso_loading_done();
+    fn iso_intro_finished() -> i32;
 }
 
 /// Whether the platform's primary pointer is coarse (touch-first device).
@@ -33,12 +34,25 @@ pub(crate) fn audio_unlocked() -> bool {
     }
 }
 
-/// Tells the page the boot is done, so the video it plays while the game downloads can go. Nothing
+/// Tells the page the download is done, so it can play the intro video (with sound, once). Nothing
 /// to do off the web.
 pub(crate) fn loading_done() {
     #[cfg(target_arch = "wasm32")]
     {
         unsafe { iso_loading_done() }
+    }
+}
+
+/// Whether the intro video is over (or never played). The loading screen holds the game until it
+/// is. Always true off the web.
+pub(crate) fn intro_finished() -> bool {
+    #[cfg(target_arch = "wasm32")]
+    {
+        unsafe { iso_intro_finished() != 0 }
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        true
     }
 }
 

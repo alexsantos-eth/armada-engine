@@ -50,18 +50,21 @@
           height: calc(100dvh - env(safe-area-inset-top, 0px));
         }
       }
-      /* The loading video: a screen of its own that plays while the wasm and the artwork download
-         and goes once the game has booted. It is not part of the game's UI. */
+      /* The intro video: a screen of its own that plays once, with sound, when the download is done
+         and gives way to the world when it ends. It is not part of the game's UI. */
       #intro {
         position: fixed;
         inset: 0;
         z-index: 10;
-        background: #4b3324 url("loading/poster.jpg") center / cover no-repeat;
+        background: #000;
+        opacity: 0;
+        visibility: hidden;
         transition: opacity 0.6s ease;
         pointer-events: none;
       }
-      #intro.gone {
-        opacity: 0;
+      #intro.on {
+        opacity: 1;
+        visibility: visible;
       }
       #intro video {
         width: 100%;
@@ -113,35 +116,57 @@
   <body>
     <canvas id="glcanvas" tabindex="0"></canvas>
     <div id="intro">
-      <video src="loading/loading.mp4" poster="loading/poster.jpg" muted loop autoplay playsinline preload="auto" disablepictureinpicture></video>
+      <video src="loading/loading.mp4" poster="loading/poster.jpg" playsinline preload="auto" disablepictureinpicture></video>
     </div>
     <script>
-      // The video stays until the game says its boot is done (iso_loading_done) and it has played
-      // a few seconds; if it cannot play at all, the game's own loading screen shows straight away.
+      // Once the game says the download is done (iso_loading_done), the video plays once with
+      // sound, and the game holds its world until it ends (iso_intro_finished). Sound needs a tap
+      // on most browsers: the game is already asking for one ("Toca para empezar"), so a refused
+      // play is retried on every tap. If the video cannot play at all, the game just goes on.
       (() => {
         const intro = document.getElementById("intro");
         const video = intro.querySelector("video");
-        const MIN_MS = 3000;
-        const started = performance.now();
-        let hidden = false;
-        const hide = () => {
-          if (hidden) return;
-          hidden = true;
-          intro.classList.add("gone");
+        let ready = false;
+        let playing = false;
+        let finished = false;
+        const finish = () => {
+          if (finished) return;
+          finished = true;
+          intro.classList.remove("on");
           setTimeout(() => {
             video.pause();
             intro.remove();
           }, 800);
         };
-        window.isoLoadingDone = () => setTimeout(hide, Math.max(0, MIN_MS - (performance.now() - started)));
-        video.addEventListener("error", hide);
-        const play = video.play();
-        if (play && play.catch) play.catch(() => {});
+        const tryPlay = () => {
+          if (!ready || playing || finished) return;
+          playing = true;
+          intro.classList.add("on");
+          const started = video.play();
+          if (started && started.catch) {
+            started.catch((error) => {
+              playing = false;
+              intro.classList.remove("on");
+              // Refused for want of a tap: wait for the next one. Anything else: skip the video.
+              if (!error || error.name !== "NotAllowedError") finish();
+            });
+          }
+        };
+        window.isoLoadingDone = () => {
+          ready = true;
+          tryPlay();
+        };
+        window.isoIntroFinished = () => finished;
+        video.addEventListener("ended", finish);
+        video.addEventListener("error", finish);
+        for (const type of ["touchend", "click", "mouseup", "keydown"]) {
+          document.addEventListener(type, tryPlay, { capture: true });
+        }
       })();
     </script>
     <script src="./audio-unlock.js?v=1"></script>
     <script src="./mq_js_bundle.js?v=10"></script>
-    <script src="./adapter.js?v=12"></script>
+    <script src="./adapter.js?v=13"></script>
     <script>
       if ("serviceWorker" in navigator) {
         window.addEventListener("load", () => {

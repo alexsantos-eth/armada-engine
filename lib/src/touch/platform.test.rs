@@ -12,6 +12,7 @@ fn native_builds_never_wait_for_audio() {
 
 #[test]
 #[cfg(not(target_arch = "wasm32"))]
-fn native_builds_ignore_the_end_of_the_boot() {
+fn native_builds_have_no_intro_to_wait_for() {
     super::loading_done();
+    assert!(super::intro_finished());
 }

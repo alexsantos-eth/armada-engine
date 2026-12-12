@@ -644,7 +644,9 @@ impl Game {
         screen.show(1.0, crate::ui::step::READY).await;
         crate::touch::loading_done();
         screen
-            .wait_until(crate::ui::step::TAP, crate::touch::audio_unlocked)
+            .wait_until(crate::ui::step::TAP, || {
+                crate::touch::audio_unlocked() && crate::touch::intro_finished()
+            })
             .await;
         let held_share = scene.and_then(|scene| scene.downloading);
         let downloading = !deferred.is_done() || held_share.is_some();
