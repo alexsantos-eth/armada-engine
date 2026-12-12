@@ -221,6 +221,11 @@ impl MakerSession {
         seed_from_text(&self.menu.seed).unwrap_or_else(crate::save::clock_seed)
     }
 
+    /// Whether the editor's menu is open, and with it nothing outside the menu may act.
+    pub(crate) fn menu_open(&self) -> bool {
+        self.menu.open
+    }
+
     /// Whether the search field is taking the keys, so nothing else may read them.
     pub(crate) fn typing(&self) -> bool {
         self.menu.typing
@@ -235,7 +240,7 @@ impl MakerSession {
     /// The rectangles a touch must not turn into walking or jumping: the menu where a finger is on
     /// it, and the whole screen when fingers paint.
     pub(crate) fn touch_blocks(&self, touch: bool) -> Vec<Rect> {
-        if touch && self.finger_paints {
+        if self.menu.open || (touch && self.finger_paints) {
             return vec![Rect::new(0.0, 0.0, screen_width(), screen_height())];
         }
         blocked(&self.laid.widgets, self.menu.open)
@@ -359,6 +364,14 @@ impl MakerSession {
         self.laid = lay(self, frame.manager.catalog());
 
         let (pointer_x, pointer_y) = mouse_position();
+        if self.menu.open {
+            // An open menu is modal: nothing outside it reaches the world, and a press that is
+            // still down when it closes is not a stroke.
+            self.hovered = None;
+            self.painted = None;
+            self.pressed_menu = is_mouse_button_down(MouseButton::Left);
+            return outcome;
+        }
         if covers(&self.laid.widgets, pointer_x, pointer_y) {
             self.hovered = None;
             return outcome;

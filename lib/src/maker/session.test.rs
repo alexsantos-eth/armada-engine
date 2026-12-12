@@ -178,3 +178,13 @@ fn a_press_the_menu_took_is_still_the_menus_after_it_closed() {
     assert!(session.covers(5.0, 5.0));
     assert!(!session.covers(6.0, 5.0));
 }
+
+#[test]
+fn the_editor_menu_is_open_only_while_its_panel_is() {
+    let mut session = MakerSession::new(ChunkCoord { cx: 0, cy: 0 });
+    assert!(!session.menu_open());
+    session.menu.open = true;
+    assert!(session.menu_open());
+    session.menu.close();
+    assert!(!session.menu_open());
+}

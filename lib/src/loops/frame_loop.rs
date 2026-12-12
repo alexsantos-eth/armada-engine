@@ -193,7 +193,8 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
                 crate::ui::PackLayout::new(width, height, frame.slots.len(), frame.tools.len());
             game.clay_hud.apply(&frame, &gains, (width, height));
             game.clay_hud.advance(frame_ms);
-            game.clay_hud.held = frame.action.is_some() && action_pressed(&layout);
+            game.clay_hud.held =
+                frame.action.is_some() && !game.menu_open() && action_pressed(&layout);
             // The backpack opens from a press on its icon or from the I key; Escape closes it.
             // While the shop is open it is the menu on screen, so the backpack waits.
             if game.shop.is_none() {
@@ -201,10 +202,11 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
                 let presses: Vec<Touch> = crate::game::shop::pointer_taps()
                     .into_iter()
                     .filter(|(x, y)| {
-                        !game
-                            .maker
-                            .as_ref()
-                            .is_some_and(|session| session.covers(*x, *y))
+                        !game.editor_menu_open()
+                            && !game
+                                .maker
+                                .as_ref()
+                                .is_some_and(|session| session.covers(*x, *y))
                     })
                     .map(|(x, y)| Touch {
                         id: 0,
