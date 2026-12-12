@@ -293,6 +293,7 @@ impl MakerSession {
                 settings,
                 touch: frame.touch,
                 armed: session.armed,
+                backpack: session.anywhere,
             };
             lay_out(&session.menu, &content, screen)
         };
