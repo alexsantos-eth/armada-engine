@@ -202,6 +202,8 @@ pub(crate) struct Game {
     pub(crate) gain_note: Option<(String, f64)>,
     /// The run of pickups the chime climbs with; view state.
     pub(crate) combo: crate::harvest::combo::PickupCombo,
+    /// The notes a rarer pickup adds to its chime, still to sound.
+    pub(crate) arpeggio: crate::harvest::arpeggio::Arpeggio,
     /// The glow around the player after a pickup.
     pub(crate) pickup_glow: crate::lighting::pickup_glow::PickupGlow,
     /// What the player picked up since the last frame was drawn, for the HUD's flights.
@@ -750,6 +752,7 @@ impl Game {
             harvest_status: iso::harvest::HarvestStatus::Idle,
             gain_note: None,
             combo: crate::harvest::combo::PickupCombo::default(),
+            arpeggio: crate::harvest::arpeggio::Arpeggio::default(),
             pickup_glow: crate::lighting::pickup_glow::PickupGlow::default(),
             pending_gains: Vec::new(),
             clay_skin,

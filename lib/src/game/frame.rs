@@ -326,10 +326,8 @@ impl Game {
                 .max()
                 .unwrap_or(iso::items::ItemRarity::Common);
             self.audio.play_pitched(SoundEvent::ItemCollect, raised);
-            for interval in rarest.chime_intervals() {
-                let note = (raised + interval).min(crate::services::MAX_PITCH);
-                self.audio.play_pitched(SoundEvent::ItemCollect, note);
-            }
+            self.arpeggio
+                .queue(raised, rarest.chime_intervals(), crate::services::MAX_PITCH);
             self.pickup_glow
                 .start(rarest.glow_rgb(), rarest == iso::items::ItemRarity::Common);
             self.pending_gains.extend(collected.stacks);
@@ -482,6 +480,9 @@ impl Game {
 
         self.combo.advance(frame_ms);
         self.pickup_glow.advance(frame_ms);
+        for note in self.arpeggio.advance(frame_ms) {
+            self.audio.play_pitched(SoundEvent::ItemCollect, note);
+        }
         let ticks = frame_ticks(self.stepper.consume_frame(frame_ms));
         if ticks > 0 {
             let _ = self.clock.advance(u64::from(ticks));

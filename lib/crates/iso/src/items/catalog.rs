@@ -55,8 +55,8 @@ impl ItemRarity {
         }
     }
 
-    /// The semitones above the pickup chime's own note of the notes it gains: none for common,
-    /// then a third, a fifth, an octave and a tenth, one more for each step up.
+    /// The semitones above the pickup chime's own note of the notes it gains, played as an arpeggio
+    /// after it: none for common, then a third, a fifth, an octave and a tenth, one more for each step up.
     pub fn chime_intervals(self) -> &'static [i32] {
         match self {
             Self::Common => &[],
