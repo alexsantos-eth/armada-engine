@@ -302,7 +302,7 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
             game.maker = Some(session);
         }
         if let (Some(share), Some(skin)) = (game.held_share, game.clay_skin.as_ref()) {
-            crate::ui::draw_hold(skin, share);
+            crate::ui::draw_hold(game.loading_backdrop.as_ref(), skin, share);
         }
 
         if let Some(intro) = game.intro {

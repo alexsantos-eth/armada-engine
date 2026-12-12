@@ -1,4 +1,6 @@
-use super::{MESSAGES, TAP, advance_share, cover_rect, loading_layout, message_at, wrap_lines};
+use super::{
+    MESSAGES, TAP, advance_share, backdrop_path, cover_rect, loading_layout, message_at, wrap_lines,
+};
 
 #[test]
 fn the_bar_and_the_message_sit_at_the_bottom_of_the_screen() {
@@ -102,4 +104,18 @@ fn the_bar_catches_up_with_the_load_and_fills_only_when_it_is_over() {
     }
     assert!(shown > 0.999);
     assert!(advance_share(0.97, 0.3, 1.0) <= 0.97);
+}
+
+#[test]
+fn the_picture_follows_the_shape_of_the_screen() {
+    assert!(backdrop_path(1280.0, 720.0).ends_with("landscape.png"));
+    assert!(backdrop_path(390.0, 844.0).ends_with("portrait.png"));
+    assert!(backdrop_path(800.0, 800.0).ends_with("landscape.png"));
+    for path in [backdrop_path(2.0, 1.0), backdrop_path(1.0, 2.0)] {
+        assert!(
+            std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+                .join(path)
+                .is_file()
+        );
+    }
 }

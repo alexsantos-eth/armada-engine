@@ -256,13 +256,18 @@ impl Game {
         validate_catalog(&catalog).expect("entity catalog validates");
         let items_json = include_str!("../../data/items.json");
         let items = iso::items::parse_items(items_json, &catalog).expect("item content validates");
-        // The loading screen shows a blurred picture of the world and is drawn with the kit, so
+        // The loading screen shows the planet picture and is drawn with the kit, so
         // those load first; a scripted scene is captured, not watched, and skips the screen.
         let loading = scene.is_none();
         let plain = crate::ui::LoadingScreen::new(loading, None, None);
         let backdrop = plain
             .during(0.0, async {
-                let texture = load_texture(&client_path(crate::ui::BACKDROP)).await.ok();
+                let texture = load_texture(&client_path(crate::ui::backdrop_path(
+                    screen_width(),
+                    screen_height(),
+                )))
+                .await
+                .ok();
                 if let Some(texture) = &texture {
                     texture.set_filter(FilterMode::Linear);
                 }

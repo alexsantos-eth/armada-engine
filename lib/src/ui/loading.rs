@@ -1,13 +1,23 @@
-//! The loading screen: what is being loaded above the kit's progress bar, at the bottom, over a
-//! blurred picture of the world (the kit's brown while that is not loaded).
+//! The loading screen: what is being loaded above the kit's progress bar, at the bottom, over the
+//! planet picture (the kit's brown while that is not loaded).
 
 use macroquad::prelude::*;
 
 use super::draw::{draw_label, draw_piece, rgb, text_width};
 use super::skin::ClaySkin;
 
-/// Where the blurred picture of the world lives under `content/`.
-pub(crate) const BACKDROP: &str = "content/ui/loading_backdrop.png";
+/// Where the planet pictures live under `content/`: one drawn for a wide screen, one for a tall one.
+const BACKDROP_LANDSCAPE: &str = "content/ui/loading_backdrop_landscape.png";
+const BACKDROP_PORTRAIT: &str = "content/ui/loading_backdrop_portrait.png";
+
+/// The picture that fits a screen `width` by `height`, so only one of them is downloaded.
+pub(crate) fn backdrop_path(width: f32, height: f32) -> &'static str {
+    if height > width {
+        BACKDROP_PORTRAIT
+    } else {
+        BACKDROP_LANDSCAPE
+    }
+}
 
 /// Shown on the web until a tap unlocks the sound.
 pub(crate) const TAP: &str = "Toca para empezar";
@@ -286,10 +296,9 @@ pub(crate) fn draw_fade(backdrop: Option<&Texture2D>, alpha: f32) {
     );
 }
 
-/// The loading screen held on a plain ground at `share`, as a scripted scene captures it.
-pub(crate) fn draw_hold(skin: &ClaySkin, share: f32) {
-    clear_background(rgb(skin.palette.umber, 1.0));
-    draw_pieces(skin, share, MESSAGES[9]);
+/// The loading screen held at `share` over its picture, as a scripted scene captures it.
+pub(crate) fn draw_hold(backdrop: Option<&Texture2D>, skin: &ClaySkin, share: f32) {
+    draw_loading(backdrop, Some(skin), share, MESSAGES[9]);
 }
 
 fn draw_pieces(skin: &ClaySkin, share: f32, message: &str) {
