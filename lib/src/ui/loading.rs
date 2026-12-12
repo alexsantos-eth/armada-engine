@@ -1,4 +1,4 @@
-//! The loading screen: the kit's backpack above its progress bar and what is being loaded, over a
+//! The loading screen: what is being loaded above the kit's progress bar, at the bottom, over a
 //! blurred picture of the world (the kit's brown while that is not loaded).
 
 use macroquad::prelude::*;
@@ -65,9 +65,6 @@ pub(super) fn message_at(seconds: f64) -> &'static str {
     MESSAGES[(turn * STRIDE) % MESSAGES.len()]
 }
 
-/// Side of the backpack, in logical pixels.
-const BACKPACK: f32 = 96.0;
-
 /// The kit's brown (`--ac-umber`), before the kit is loaded.
 const GROUND: [u8; 3] = [0x4b, 0x33, 0x24];
 
@@ -86,11 +83,10 @@ const MESSAGE_WIDTH: f32 = 440.0;
 const MESSAGE_GAP: f32 = 14.0;
 
 /// Where the loading screen puts its pieces for a screen `width` by `height`, with the load `share`
-/// done (0 to 1): the backpack, the bar and the fill inside it (empty at zero) at the bottom, and
+/// done (0 to 1): the bar and the fill inside it (empty at zero) at the bottom, and
 /// the column the message wraps into, which ends `message_bottom` above the bar.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(super) struct LoadingLayout {
-    pub(super) backpack: Rect,
     pub(super) bar: Rect,
     pub(super) fill: Rect,
     pub(super) message_width: f32,
@@ -112,9 +108,7 @@ pub(super) fn loading_layout(width: f32, height: f32, share: f32) -> LoadingLayo
         (bar.w - 2.0 * BAR_INSET) * share.clamp(0.0, 1.0),
         bar.h - 2.0 * BAR_INSET,
     );
-    let top = (height * 0.4 - BACKPACK / 2.0).max(0.0);
     LoadingLayout {
-        backpack: Rect::new(centre - BACKPACK / 2.0, top, BACKPACK, BACKPACK),
         bar,
         fill,
         message_width: MESSAGE_WIDTH.min((width - 2.0 * PAD_SIDE).max(40.0)),
@@ -150,11 +144,6 @@ pub(super) fn advance_share(shown: f32, real: f32, dt: f32) -> f32 {
     let chase = (real - shown).max(0.0) * (1.0 - (-CHASE * dt).exp());
     let creep = (cap - shown).max(0.0) * (1.0 - (-CREEP * dt).exp());
     (shown + chase + creep).min(cap)
-}
-
-/// How far the backpack hops at `seconds` into the load: a slow bob.
-pub(super) fn backpack_hop(seconds: f64) -> f32 {
-    ((seconds * 4.0).sin().abs() as f32) * -8.0
 }
 
 /// The loading screen while the game boots. It stays off for a scripted scene, which is captured
@@ -279,9 +268,6 @@ pub(crate) fn draw_hold(skin: &ClaySkin, share: f32) {
 
 fn draw_pieces(skin: &ClaySkin, share: f32, message: &str) {
     let layout = loading_layout(screen_width(), screen_height(), share);
-    let mut backpack = layout.backpack;
-    backpack.y += backpack_hop(get_time());
-    draw_piece(skin, "backpack_closed", backpack, 1.0);
     draw_piece(skin, "progress", layout.bar, 1.0);
     if layout.fill.w > 0.0 {
         draw_piece(skin, "progress_fill", layout.fill, 1.0);

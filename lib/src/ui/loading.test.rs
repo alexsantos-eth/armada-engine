@@ -1,6 +1,4 @@
-use super::{
-    MESSAGES, TAP, advance_share, backpack_hop, cover_rect, loading_layout, message_at, wrap_lines,
-};
+use super::{MESSAGES, TAP, advance_share, cover_rect, loading_layout, message_at, wrap_lines};
 
 #[test]
 fn the_bar_and_the_message_sit_at_the_bottom_of_the_screen() {
@@ -10,7 +8,6 @@ fn the_bar_and_the_message_sit_at_the_bottom_of_the_screen() {
         assert!(layout.bar.y + layout.bar.h < height);
         assert!(layout.bar.y > height * 0.7);
         assert!(layout.message_bottom < layout.bar.y);
-        assert!(layout.backpack.y + layout.backpack.h < layout.message_bottom - 60.0);
     }
 }
 
@@ -30,14 +27,6 @@ fn the_fill_grows_with_the_share_and_stays_inside_the_bar() {
     assert!((half.fill.w * 2.0 - full.fill.w).abs() < 0.01);
     assert!(full.fill.x + full.fill.w <= full.bar.x + full.bar.w);
     assert_eq!(loading_layout(800.0, 600.0, 7.0), full);
-}
-
-#[test]
-fn the_backpack_only_hops_upwards() {
-    for step in 0..100 {
-        let hop = backpack_hop(f64::from(step) * 0.05);
-        assert!((-8.0..=0.0).contains(&hop));
-    }
 }
 
 #[test]
