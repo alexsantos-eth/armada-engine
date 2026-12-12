@@ -83,10 +83,18 @@ const fn scripted(step: SceneTrade) -> Command {
 }
 
 impl Game {
-    /// Whether a menu (the shop, or the mobile inventory panel) is open over the world: the world
-    /// blurs behind it and the player cannot act until it closes.
+    /// Whether a menu (the shop, the inventory panel or the editor's menu) is open over the world.
+    /// The rule for every menu: while one is open nothing outside it takes input (no walking,
+    /// jumping, gathering, camera, backpack or world strokes).
     pub(crate) fn menu_open(&self) -> bool {
-        self.shop.is_some() || self.clay_hud.inventory_open
+        self.shop.is_some() || self.clay_hud.inventory_open || self.editor_menu_open()
+    }
+
+    /// Whether the editor's panel is open.
+    pub(crate) fn editor_menu_open(&self) -> bool {
+        self.maker
+            .as_ref()
+            .is_some_and(crate::maker::MakerSession::menu_open)
     }
 
     fn shop_stock(&self) -> ShopStock<'_> {

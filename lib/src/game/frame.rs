@@ -424,13 +424,13 @@ impl Game {
             self.look.read(self.touch.camera_gesture(), frame_ms)
         };
         self.camera_rig.step(looking, frame_ms, (width, height));
-        if typing {
-            // The search field has the keyboard: nothing walks or acts while it types.
+        if typing || self.editor_menu_open() {
+            // A field has the keyboard, or the editor's menu is open: nothing walks or acts.
             input = NormalizedInput::default();
         }
         self.update_shop(&mut input);
-        if self.clay_hud.inventory_open || self.veil.active() {
-            // An open inventory or the download screen is an overlay: nothing moves or acts under it.
+        if self.menu_open() || self.veil.active() {
+            // An open menu or the download screen is an overlay: nothing moves or acts under it.
             input = NormalizedInput::default();
         }
         self.player.walk = input.walk;
