@@ -46,22 +46,36 @@ pub(crate) fn stick_reading(dx: f64, dy: f64, radius: f64, was_running: bool) ->
     if magnitude < DEADZONE {
         return idle;
     }
-    let across = dx / len;
-    let up = -dy / len;
-    let raw_x = across + up;
-    let raw_y = up - across;
-    let raw_len = raw_x.hypot(raw_y);
+    let direction = world_direction(dx, dy).unwrap_or_default();
     let run = magnitude >= RUN_THRESHOLD || (was_running && magnitude >= RUN_RELEASE);
     let full = if run { PLAYER_RUN_SPEED } else { PLAYER_SPEED };
     let reach = stick_speed(magnitude) / full;
     StickReading {
         walk: GridPoint {
-            x: raw_x / raw_len * reach,
-            y: raw_y / raw_len * reach,
+            x: direction.x * reach,
+            y: direction.y * reach,
         },
         magnitude,
         run,
     }
+}
+
+/// The unit direction in world columns that a screen offset `(dx, dy)` points to, by the same
+/// transform as the keyboard's: `None` where the offset is nothing.
+pub(crate) fn world_direction(dx: f64, dy: f64) -> Option<GridPoint> {
+    let len = dx.hypot(dy);
+    if !len.is_finite() || len <= f64::EPSILON {
+        return None;
+    }
+    let across = dx / len;
+    let up = -dy / len;
+    let raw_x = across + up;
+    let raw_y = up - across;
+    let raw_len = raw_x.hypot(raw_y);
+    Some(GridPoint {
+        x: raw_x / raw_len,
+        y: raw_y / raw_len,
+    })
 }
 
 /// The knob position for an offset, clamped to `radius` so it never escapes the base.

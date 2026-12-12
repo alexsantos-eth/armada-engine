@@ -23,6 +23,7 @@ pub mod maker;
 pub mod npc;
 pub mod paths;
 pub mod player;
+pub mod projectile;
 pub mod projection;
 pub mod scene_order;
 pub mod services;

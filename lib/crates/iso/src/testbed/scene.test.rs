@@ -157,6 +157,32 @@ fn the_steps_read_as_words_where_they_carry_nothing() {
 }
 
 #[test]
+fn a_throw_step_parses_with_and_without_a_power() {
+    let scene = parse_scene(
+        r#"{"steps": [
+            {"throw": {"dir": [1, 1], "power": 0.3}},
+            {"throw": {"dir": [0, -1]}}
+        ]}"#,
+    )
+    .expect("both throws parse");
+
+    assert_eq!(
+        scene.steps,
+        vec![
+            SceneStep::Throw {
+                dir: [1.0, 1.0],
+                power: 0.3
+            },
+            SceneStep::Throw {
+                dir: [0.0, -1.0],
+                power: 0.8
+            },
+        ]
+    );
+    assert!(scene.steps[0].ends_the_frame());
+}
+
+#[test]
 fn only_the_steps_that_let_time_pass_or_capture_end_their_frame() {
     assert!(SceneStep::Jump.ends_the_frame());
     assert!(SceneStep::Jetpack.ends_the_frame());

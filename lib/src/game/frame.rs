@@ -145,6 +145,44 @@ pub(crate) struct FrameView {
 }
 
 impl Game {
+    /// Reads the swipe that throws: a flick of the stick finger on touch, a left-button drag with
+    /// the mouse. Nothing throws under a menu, the opening shot or the editor.
+    fn read_throw(&mut self, width: f32, height: f32) {
+        let flick = self.touch.take_flick();
+        let layout = crate::ui::HudLayout::new(
+            width,
+            height,
+            self.carried.inventory.capacity(),
+            self.touch.visible(),
+        );
+        let at = mouse_position();
+        let blocked = layout.backpack_hit(at.0, at.1)
+            || layout.action_hit(at.0, at.1)
+            || crate::harvest::hotbar::slot_rects(width, height, self.carried.inventory.capacity())
+                .iter()
+                .any(|slot| {
+                    at.0 >= slot.x
+                        && at.0 <= slot.x + slot.size
+                        && at.1 >= slot.y
+                        && at.1 <= slot.y + slot.size
+                });
+        let drag = if self.touch.visible() {
+            None
+        } else {
+            self.mouse_swipe
+                .feed(is_mouse_button_down(MouseButton::Left), at, blocked)
+        };
+        if self.menu_open() || self.intro.is_some() || self.maker.is_some() {
+            return;
+        }
+        if let Some(throw) = flick
+            .or(drag)
+            .and_then(|offset| crate::projectile::throw_of(offset, height))
+        {
+            self.throw_request = Some(throw);
+        }
+    }
+
     /// Straps the jetpack on, or takes it off, on every route. Returns whether it is worn now.
     pub(crate) fn toggle_jetpack(&mut self) -> bool {
         self.jetpack = !self.jetpack;
@@ -420,6 +458,9 @@ impl Game {
             self.look.read(self.touch.camera_gesture(), frame_ms)
         };
         self.camera_rig.step(looking, frame_ms, (width, height));
+        if self.script.is_none() && !typing {
+            self.read_throw(width, height);
+        }
         if typing || self.editor_menu_open() {
             // A field has the keyboard, or the editor's menu is open: nothing walks or acts.
             input = NormalizedInput::default();

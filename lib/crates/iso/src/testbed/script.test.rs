@@ -91,6 +91,19 @@ fn the_jetpack_step_presses_the_key_that_straps_it_on() {
 }
 
 #[test]
+fn the_throw_step_asks_for_one_throw_and_takes_a_frame() {
+    let mut run = script(vec![SceneStep::Throw {
+        dir: [1.0, 0.0],
+        power: 0.5,
+    }]);
+    let frame = run.frame(true);
+
+    assert_eq!(frame.throw, Some(([1.0, 0.0], 0.5)));
+    assert_eq!(run.frames(), 1);
+    assert_eq!(run.frame(true).throw, None);
+}
+
+#[test]
 fn a_gather_holds_the_gather_key_for_its_frames() {
     let mut run = script(vec![SceneStep::Gather { frames: 2 }]);
 

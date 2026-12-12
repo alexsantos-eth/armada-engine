@@ -10,6 +10,8 @@ use crate::testbed::scene::{SceneEdit, ScenePack, SceneStep, SceneTrade};
 pub struct ScriptFrame {
     /// The input the player is given this frame.
     pub input: NormalizedInput,
+    /// The throw a step asks for: a direction in world axes and a power.
+    pub throw: Option<([f64; 2], f64)>,
     /// The phase the light is pinned to, when a step changed it.
     pub phase: Option<BakePhase>,
     /// The cell the player is put on, when a step moved it.
@@ -148,6 +150,12 @@ impl Script {
                 SceneStep::Jump => {
                     frame.input.jump_pressed = true;
                     frame.input.jump_held = true;
+                    self.at += 1;
+                    self.frames += 1;
+                    return frame;
+                }
+                SceneStep::Throw { dir, power } => {
+                    frame.throw = Some((dir, power));
                     self.at += 1;
                     self.frames += 1;
                     return frame;

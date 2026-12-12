@@ -1,0 +1,30 @@
+{
+  "world": "blank",
+  "window": [1200, 760],
+  "zoom": 0.9,
+  "phase": "night",
+  "centre": [17, 16],
+  "player": [16, 16],
+  "edits": [
+    { "place": { "at": [19, 16], "blueprint": "runestone" } },
+    { "place": { "at": [18, 19], "blueprint": "tree_5" } }
+  ],
+  "steps": [
+    "settle",
+    { "teleport": [16, 16] },
+    { "wait": { "frames": 20 } },
+    { "throw": { "dir": [1, 0], "power": 1 } },
+    { "wait": { "frames": 5 } },
+    { "shot": "swipe-flight.png" },
+    { "wait": { "frames": 3 } },
+    { "shot": "swipe-impact.png" },
+    { "wait": { "frames": 4 } },
+    { "throw": { "dir": [0.3, -1], "power": 0.6 } },
+    { "wait": { "frames": 8 } },
+    { "shot": "swipe-second.png" },
+    { "wait": { "frames": 14 } },
+    { "shot": "swipe-ember.png" }
+  ],
+  "out": "shots",
+  "maxFrames": 1200
+}

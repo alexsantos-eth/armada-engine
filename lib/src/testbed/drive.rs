@@ -77,6 +77,18 @@ fn carry_out(game: &mut Game, run: &mut ScriptRun, frame: &ScriptFrame) {
     if let Some(phase) = frame.phase {
         game.phase_override = Some(phase);
     }
+    if let Some((dir, power)) = frame.throw {
+        let length = dir[0].hypot(dir[1]);
+        if length.is_finite() && length > f64::EPSILON {
+            game.throw_request = Some(crate::projectile::Throw {
+                dir: GridPoint {
+                    x: dir[0] / length,
+                    y: dir[1] / length,
+                },
+                power,
+            });
+        }
+    }
     for edit in &frame.edits {
         take_edit(game, run, edit);
     }

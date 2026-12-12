@@ -12,6 +12,7 @@ mod maker;
 mod npc;
 mod perf;
 mod player;
+mod projectile;
 mod rendering;
 mod save;
 mod services;

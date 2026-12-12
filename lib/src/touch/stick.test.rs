@@ -169,3 +169,19 @@ fn a_running_stick_keeps_running_until_it_drops_well_under_the_threshold() {
         fresh.walk.x.hypot(fresh.walk.y) * PLAYER_SPEED,
     );
 }
+
+#[test]
+fn world_direction_matches_the_keyboard_transform() {
+    let right = world_direction(10.0, 0.0).expect("a direction");
+    let up = world_direction(0.0, -10.0).expect("a direction");
+    assert!((right.x - 0.5_f64.sqrt()).abs() < 1e-9);
+    assert!((right.y + 0.5_f64.sqrt()).abs() < 1e-9);
+    assert!((up.x - 0.5_f64.sqrt()).abs() < 1e-9);
+    assert!((up.y - 0.5_f64.sqrt()).abs() < 1e-9);
+}
+
+#[test]
+fn world_direction_of_nothing_is_none() {
+    assert_eq!(world_direction(0.0, 0.0), None);
+    assert_eq!(world_direction(f64::NAN, 1.0), None);
+}

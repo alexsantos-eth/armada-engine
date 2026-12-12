@@ -568,3 +568,81 @@ fn a_second_finger_still_jumps_while_the_stick_is_pushed() {
     assert!(frame.jump_pressed);
     assert!(!controls.camera_gesture().active);
 }
+
+#[test]
+fn a_quick_long_swipe_that_lifts_is_a_flick() {
+    let mut controls = TouchControls::new(true);
+    let far = radius() * 1.4;
+    step(
+        &mut controls,
+        &[finger(1, RawTouchPhase::Started, 0.0, 0.0)],
+        0.0,
+    );
+    step(
+        &mut controls,
+        &[finger(1, RawTouchPhase::Moved, far, 0.0)],
+        90.0,
+    );
+    assert_eq!(controls.take_flick(), None);
+    step(
+        &mut controls,
+        &[finger(1, RawTouchPhase::Ended, far, 0.0)],
+        120.0,
+    );
+
+    assert_eq!(controls.take_flick(), Some((far, 0.0)));
+    assert_eq!(controls.take_flick(), None);
+}
+
+#[test]
+fn a_slow_drag_is_a_walk_and_never_a_flick() {
+    let mut controls = TouchControls::new(true);
+    let far = radius() * 1.4;
+    step(
+        &mut controls,
+        &[finger(1, RawTouchPhase::Started, 0.0, 0.0)],
+        0.0,
+    );
+    step(
+        &mut controls,
+        &[finger(1, RawTouchPhase::Moved, far, 0.0)],
+        100.0,
+    );
+    step(
+        &mut controls,
+        &[finger(1, RawTouchPhase::Ended, far, 0.0)],
+        FLICK_MS + 300.0,
+    );
+
+    assert_eq!(controls.take_flick(), None);
+}
+
+#[test]
+fn a_short_quick_nudge_is_not_a_flick() {
+    let mut controls = TouchControls::new(true);
+    step(
+        &mut controls,
+        &[finger(1, RawTouchPhase::Started, 0.0, 0.0)],
+        0.0,
+    );
+    step(
+        &mut controls,
+        &[finger(1, RawTouchPhase::Moved, radius() * 0.5, 0.0)],
+        60.0,
+    );
+    step(
+        &mut controls,
+        &[finger(1, RawTouchPhase::Ended, radius() * 0.5, 0.0)],
+        100.0,
+    );
+
+    assert_eq!(controls.take_flick(), None);
+}
+
+#[test]
+fn a_tap_is_still_a_tap_and_not_a_flick() {
+    let mut controls = TouchControls::new(true);
+    tap(&mut controls, 1, 0.0);
+
+    assert_eq!(controls.take_flick(), None);
+}

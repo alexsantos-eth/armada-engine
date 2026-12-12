@@ -92,6 +92,8 @@ la escena lo dice.
 "settle"                                       // espera a que la luz esté al día
 "jump"                                         // un fotograma de la tecla de salto
 "jetpack"                                      // pone o quita la mochila
+{ "throw": { "dir": [1, 0], "power": 0.8 } }   // lanza un proyectil hacia ese rumbo (ejes del mundo),
+                                               // un fotograma; power 0–1 (0,8 si falta)
 { "gather": { "frames": 40 } }                 // mantiene la tecla de recolectar, quieto
                                                // (un "shot" justo después la sigue manteniendo,
                                                //  para capturar el golpe a medias)

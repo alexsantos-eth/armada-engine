@@ -218,6 +218,13 @@ pub enum SceneStep {
     Jump,
     /// Presses the key that straps the jetpack on, for one frame.
     Jetpack,
+    /// Throws a shot towards a direction in world axes, as a swipe would, for one frame.
+    Throw {
+        dir: [f64; 2],
+        /// How hard it goes, 0 to 1.
+        #[serde(default = "full_power")]
+        power: f64,
+    },
     /// Holds the gather key, standing still, for a number of frames.
     Gather { frames: u32 },
     /// Runs a number of frames with no input at all.
@@ -252,6 +259,7 @@ impl SceneStep {
             Self::Walk { .. }
                 | Self::Jump
                 | Self::Jetpack
+                | Self::Throw { .. }
                 | Self::Gather { .. }
                 | Self::Wait { .. }
                 | Self::Fly(_)
@@ -259,6 +267,11 @@ impl SceneStep {
                 | Self::Shot(_)
         )
     }
+}
+
+/// The power of a throw that does not say.
+const fn full_power() -> f64 {
+    0.8
 }
 
 /// Where the shots land when the scene does not say.

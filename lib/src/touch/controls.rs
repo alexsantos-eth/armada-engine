@@ -9,6 +9,11 @@ use super::stick::{clamp_offset, stick_reading};
 /// How long the stick must rest in its dead zone before it gathers, in milliseconds.
 pub(crate) const HOLD_MS: f64 = 300.0;
 
+/// The longest a finger may stay down and still be a flick (a throw), in milliseconds.
+pub(crate) const FLICK_MS: f64 = 220.0;
+/// How far a flick must travel from where the finger landed, in stick radii.
+pub(crate) const FLICK_REACH: f32 = 1.0;
+
 /// The lifecycle phase of one touch, mirroring macroquad's `TouchPhase` without it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum RawTouchPhase {
@@ -88,6 +93,7 @@ struct Stick {
     center: (f32, f32),
     finger: (f32, f32),
     still_since_ms: f64,
+    started_ms: f64,
 }
 
 /// The touch controls: visibility, the stick finger, the jump touches and the inventory block.
@@ -105,6 +111,9 @@ pub(crate) struct TouchControls {
     /// The two fingers dragging or pinching the camera, once a second finger lands on an idle stick.
     pinch: Option<Pinch>,
     camera: CameraGesture,
+    /// The offset of a flick that has just ended, from where the finger landed to where it left,
+    /// until the game takes it.
+    flicked: Option<(f32, f32)>,
 }
 
 const STICK_FILL: Color = Color::from_rgba(255, 255, 255, 28);
@@ -126,7 +135,15 @@ impl TouchControls {
             ui_blocks: Vec::new(),
             pinch: None,
             camera: CameraGesture::default(),
+            flicked: None,
         }
+    }
+
+    /// The flick that ended since the last call, if any: a quick swipe of the stick finger that
+    /// lifts within [`FLICK_MS`] after travelling [`FLICK_REACH`] radii. The offset is in screen
+    /// pixels.
+    pub(crate) fn take_flick(&mut self) -> Option<(f32, f32)> {
+        self.flicked.take()
     }
 
     /// What two fingers asked of the camera in the last update.
@@ -246,6 +263,7 @@ impl TouchControls {
                 center: (touch.x, touch.y),
                 finger: (touch.x, touch.y),
                 still_since_ms: now_ms,
+                started_ms: now_ms,
             });
         }
 
@@ -262,6 +280,14 @@ impl TouchControls {
             t.id == stick.id && !matches!(t.phase, RawTouchPhase::Ended | RawTouchPhase::Cancelled)
         });
         let Some(touch) = live else {
+            let offset = (
+                stick.finger.0 - stick.center.0,
+                stick.finger.1 - stick.center.1,
+            );
+            let quick = now_ms - stick.started_ms <= FLICK_MS;
+            if quick && offset.0.hypot(offset.1) >= layout.radius * FLICK_REACH {
+                self.flicked = Some(offset);
+            }
             self.stick = None;
             self.run_active = false;
             self.gathering = false;

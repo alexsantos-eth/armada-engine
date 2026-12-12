@@ -124,6 +124,12 @@ pub(crate) struct Game {
     pub(crate) emitters: Emitters,
     /// The wisp that floats around the player.
     pub(crate) wisp: crate::effects::wisp::Wisp,
+    /// The shots a swipe has thrown, with their sparks and light.
+    pub(crate) shots: crate::projectile::Shots,
+    /// The left-button drag of the mouse that becomes a throw on release.
+    pub(crate) mouse_swipe: crate::projectile::MouseSwipe,
+    /// A throw asked for this frame, put in the player's hand when the view is built.
+    pub(crate) throw_request: Option<crate::projectile::Throw>,
     /// The animated entities on screen this frame, gathered while the entities are laid out.
     pub(crate) effect_spots: Vec<EffectSpot>,
     pub(crate) draws: Vec<SpriteDraw>,
@@ -684,6 +690,9 @@ impl Game {
             night_share: 0.0,
             emitters: Emitters::default(),
             wisp: crate::effects::wisp::Wisp::default(),
+            shots: crate::projectile::Shots::default(),
+            mouse_swipe: crate::projectile::MouseSwipe::default(),
+            throw_request: None,
             effect_spots: Vec::new(),
             draws: Vec::new(),
             perf: PerfLog::default(),

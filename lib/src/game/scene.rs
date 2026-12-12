@@ -1824,6 +1824,23 @@ impl Game {
         self.lit_fires.push(self.wisp.lamp());
     }
 
+    /// The shots in flight: a pending throw leaves the player's hand, every shot falls over the
+    /// terrain and the entities that block it, and their lamps join the fires.
+    fn fly_shots(&mut self, view: &FrameView) {
+        let rp = &view.rp;
+        if let Some(throw) = self.throw_request.take() {
+            let hand = [rp.x, rp.y, rp.elevation + rp.height + 0.35];
+            self.shots.throw(hand, throw.dir, throw.power);
+        }
+        let ground = crate::game::ground::ChunkGround {
+            manager: &self.manager,
+        };
+        self.shots.advance(view.frame_ms, &|x, y| {
+            crate::projectile::floor_at(&ground, x, y)
+        });
+        self.lit_fires.extend(self.shots.lamps());
+    }
+
     /// The fires that light the view and the entities that can take their shadows, gathered from
     /// the chunks on show and the ring around them, and kept while they are off screen by as far as
     /// a fire's light reaches.
@@ -1847,6 +1864,7 @@ impl Game {
         }
         let projection = view.projection;
         self.float_wisp(view);
+        self.fly_shots(view);
         let screen = (f64::from(screen_width()), f64::from(screen_height()));
         let margin = crate::lighting::fire_light::LIGHT_MARGIN_TILES * projection.tile_width;
         for coord in chunks {
@@ -1946,6 +1964,7 @@ impl Game {
             self.wisp
                 .collect(self.wind_ms, view.projection, &mut self.draws);
         }
+        self.shots.collect(view.projection, &mut self.draws);
         self.emitters
             .update(view.frame_ms, self.wind_ms, &self.effect_spots);
         self.emitters.collect(
