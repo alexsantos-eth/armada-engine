@@ -175,12 +175,13 @@ def shape_mesh(b, mesh=None, sharp=False):
     elif kind == "cyl":
         verts, faces = cylinder(half, max(r, least))
     else:
-        crisp = (6 if b.get("body") else 1) if b.get("crisp") else 0
+        crisp = ((20 if b["body"].get("plane") else 6) if b.get("body") else 1) if b.get("crisp") else 0
         verts, faces = rounded_box(half, max(r, least), 1 if sharp else None, crisp)
     shear, rot, body = b.get("shear"), b.get("rot"), b.get("body")
     if body:            # a brick cut from a rounded solid: its outside follows the solid's curve
         body = Body([v / SCALE for v in body["c"]], [v / SCALE for v in body["h"]], tuple(body["ex"]),
                     body["ey"], body["ez"])
+        body.plane = b["body"].get("plane")     # pulled in only along these axes: seams keep their line
         if b["body"].get("keep"):       # pulled toward its own nearest point, so it never crosses a neighbour
             anchor = [min(max(body.c[a], -half[a]), half[a]) for a in range(3)]
             body.anchor = anchor if body.f(anchor) < 1 else None
@@ -205,6 +206,7 @@ class Body:
     def __init__(self, centre, half, ex=(6, 6), ey=6, ez=6):
         self.c, self.h, self.ex, self.ey, self.ez = _v(centre), half, ex, ey, ez
         self.anchor = None
+        self.plane = None
 
     def f(self, p):
         d = [p[a] - self.c[a] for a in range(3)]
@@ -215,14 +217,15 @@ class Body:
         if self.f(p) <= 1:
             return p
         c = self.anchor or self.c
+        axes = self.plane or range(3)
         lo, hi = 0.0, 1.0
         for _ in range(24):
             mid = (lo + hi) / 2
-            if self.f([c[a] + (p[a] - c[a]) * mid for a in range(3)]) <= 1:
+            if self.f([c[a] + (p[a] - c[a]) * mid if a in axes else p[a] for a in range(3)]) <= 1:
                 lo = mid
             else:
                 hi = mid
-        return [c[a] + (p[a] - c[a]) * lo for a in range(3)]
+        return [c[a] + (p[a] - c[a]) * lo if a in axes else p[a] for a in range(3)]
 
 
 def upside_down(b, blocks):
