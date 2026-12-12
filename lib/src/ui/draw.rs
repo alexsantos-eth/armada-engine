@@ -151,8 +151,17 @@ pub(super) fn fit_size(skin: &ClaySkin, text: &str, size: f32, room: f32) -> f32
     (size * room / width).floor().max(size * 0.6).max(10.0)
 }
 
+/// The glyph size to rasterise for a line `size` tall and the scale that brings it to `size`: a
+/// size between two whole numbers is drawn by scaling the next one down, so it changes smoothly
+/// instead of in steps of a pixel.
+fn raster(size: f32) -> (u16, f32) {
+    let rasterised = size.ceil().max(1.0);
+    (rasterised as u16, size / rasterised)
+}
+
 pub(super) fn text_width(skin: &ClaySkin, text: &str, size: f32) -> f32 {
-    measure_text(text, Some(&skin.display), size as u16, 1.0).width
+    let (rasterised, scale) = raster(size);
+    measure_text(text, Some(&skin.display), rasterised, scale).width
 }
 
 /// Writes `text` with its top-left at `(x, top)` in a line `size` tall, outlined `stroke` px.
@@ -165,11 +174,13 @@ pub(super) fn draw_label(
     ink: Color,
     stroke: f32,
 ) {
-    let dims = measure_text(text, Some(&skin.display), size as u16, 1.0);
+    let (rasterised, scale) = raster(size);
+    let dims = measure_text(text, Some(&skin.display), rasterised, scale);
     let baseline = top + (size - dims.height) / 2.0 + dims.offset_y;
     let params = |color: Color| TextParams {
         font: Some(&skin.display),
-        font_size: size as u16,
+        font_size: rasterised,
+        font_scale: scale,
         color,
         ..Default::default()
     };

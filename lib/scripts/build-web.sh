@@ -13,7 +13,7 @@
 #      makes the build work there; locally it is a no-op.
 #   2. Compile the client to WebAssembly (release, locked).
 #   3. Copy the loader page, its adapter, the UI kit (web/ui/), content/, the .wasm and the
-#      PWA files (manifest.json, sw.js, icons/) into the output directory.
+#      PWA files (manifest.json, sw.js, icons/, splash/) into the output directory.
 #   4. Emit the same loader page also at maker/index.html and space/index.html: `/maker`
 #      is the world editor over one flat chunk (it can also start a world from a seed),
 #      `/space` is the space minigame that lands in the game, and `/` is the plain game. The page's
@@ -62,6 +62,7 @@ cp web/manifest.json "$out_dir/manifest.json"
 build_id="${COMMIT_REF:-$(git rev-parse --short HEAD 2>/dev/null || true)}-$(date +%s)"
 sed "s/__BUILD_ID__/$build_id/" web/sw.js > "$out_dir/sw.js"
 cp -R web/icons "$out_dir/icons"
+cp -R web/splash "$out_dir/splash"
 cp -R web/ui "$out_dir/ui"
 
 echo "==> Done"

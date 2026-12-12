@@ -1,20 +1,30 @@
-//! The loading screen: what is being loaded above the kit's progress bar, at the bottom, over a
-//! blurred picture of the world (the kit's brown while that is not loaded).
+//! The loading screen: what is being loaded above the kit's progress bar, at the bottom, over the
+//! planet picture (the kit's brown while that is not loaded).
 
 use macroquad::prelude::*;
 
 use super::draw::{draw_label, draw_piece, rgb, text_width};
 use super::skin::ClaySkin;
 
-/// Where the blurred picture of the world lives under `content/`.
-pub(crate) const BACKDROP: &str = "content/ui/loading_backdrop.png";
+/// Where the planet pictures live under `content/`: one drawn for a wide screen, one for a tall one.
+const BACKDROP_LANDSCAPE: &str = "content/ui/loading_backdrop_landscape.png";
+const BACKDROP_PORTRAIT: &str = "content/ui/loading_backdrop_portrait.png";
+
+/// The picture that fits a screen `width` by `height`, so only one of them is downloaded.
+pub(crate) fn backdrop_path(width: f32, height: f32) -> &'static str {
+    if height > width {
+        BACKDROP_PORTRAIT
+    } else {
+        BACKDROP_LANDSCAPE
+    }
+}
 
 /// Shown on the web until a tap unlocks the sound.
 pub(crate) const TAP: &str = "Toca para empezar";
 
 /// What the screen says while it loads: one line after another, in a fixed scrambled order, so the
 /// text never sits still however slow the download is.
-const MESSAGES: [&str; 37] = [
+const MESSAGES: [&str; 36] = [
     "Preparando la aventura",
     "Despertando al mono",
     "Descargando el arte del mundo",
@@ -36,7 +46,6 @@ const MESSAGES: [&str; 37] = [
     "Buscando la llave de la tienda",
     "Preparando la luz y las sombras",
     "Ordenando la mochila",
-    "Poniéndole sombrero a los aldeanos",
     "Despertando a las gallinas",
     "Dándole cuerda al reloj del día",
     "Sembrando flores con mucho cuidado",
@@ -55,7 +64,7 @@ const MESSAGES: [&str; 37] = [
 ];
 
 /// Seconds each message stays up.
-const MESSAGE_SECONDS: f64 = 2.4;
+const MESSAGE_SECONDS: f64 = 4.0;
 
 /// The message up at `seconds` into the load. It walks the list by a stride that shares no factor
 /// with its length, so it visits every line before it repeats one but never reads in order.
@@ -65,8 +74,23 @@ pub(super) fn message_at(seconds: f64) -> &'static str {
     MESSAGES[(turn * STRIDE) % MESSAGES.len()]
 }
 
-/// The kit's brown (`--ac-umber`), before the kit is loaded.
-const GROUND: [u8; 3] = [0x4b, 0x33, 0x24];
+/// The dark purple of the planet pictures: what shows behind and before them.
+const GROUND: [u8; 3] = [0x17, 0x0c, 0x34];
+
+/// How long one beat of the "tap to start" pulse takes, and how much bigger the text gets at its peak.
+const PULSE_SECONDS: f64 = 1.1;
+const PULSE_GROWTH: f32 = 0.12;
+
+/// The size of the message at `seconds`: steady, except for the tap prompt, which swells and settles
+/// in a loop (size only, never opacity) to say that something is waiting for the player.
+pub(super) fn message_size(message: &str, seconds: f64) -> f32 {
+    if message != TAP {
+        return MESSAGE_SIZE;
+    }
+    let beat = (seconds.max(0.0) / PULSE_SECONDS).fract() as f32;
+    let swell = 0.5 - 0.5 * (beat * std::f32::consts::TAU).cos();
+    MESSAGE_SIZE * (1.0 + PULSE_GROWTH * swell)
+}
 
 /// Size of the bar, in logical pixels, and the border the fill keeps inside it.
 const BAR_HEIGHT: f32 = 14.0;
@@ -230,8 +254,7 @@ pub(super) fn cover_rect(width: f32, height: f32, aspect: f32) -> Rect {
 /// Paints one frame of the loading screen. With no kit (not loaded yet, or missing) it paints the
 /// backdrop or the plain ground, and nothing else.
 fn draw_loading(backdrop: Option<&Texture2D>, skin: Option<&ClaySkin>, share: f32, message: &str) {
-    let ground = skin.map_or(GROUND, |skin| skin.palette.umber);
-    clear_background(rgb(ground, 1.0));
+    clear_background(rgb(GROUND, 1.0));
     if let Some(backdrop) = backdrop {
         let cover = cover_rect(
             screen_width(),
@@ -286,10 +309,9 @@ pub(crate) fn draw_fade(backdrop: Option<&Texture2D>, alpha: f32) {
     );
 }
 
-/// The loading screen held on a plain ground at `share`, as a scripted scene captures it.
-pub(crate) fn draw_hold(skin: &ClaySkin, share: f32) {
-    clear_background(rgb(skin.palette.umber, 1.0));
-    draw_pieces(skin, share, MESSAGES[9]);
+/// The loading screen held at `share` over its picture, as a scripted scene captures it.
+pub(crate) fn draw_hold(backdrop: Option<&Texture2D>, skin: &ClaySkin, share: f32) {
+    draw_loading(backdrop, Some(skin), share, MESSAGES[9]);
 }
 
 fn draw_pieces(skin: &ClaySkin, share: f32, message: &str) {
@@ -298,13 +320,14 @@ fn draw_pieces(skin: &ClaySkin, share: f32, message: &str) {
     if layout.fill.w > 0.0 {
         draw_piece(skin, "progress_fill", layout.fill, 1.0);
     }
+    let size = message_size(message, get_time());
     let lines = wrap_lines(message, layout.message_width, |text| {
-        text_width(skin, text, MESSAGE_SIZE)
+        text_width(skin, text, size)
     });
-    let line_height = MESSAGE_SIZE * 1.3;
+    let line_height = size * 1.3;
     let top = layout.message_bottom - line_height * lines.len() as f32;
     for (index, line) in lines.iter().enumerate() {
-        let width = text_width(skin, line, MESSAGE_SIZE);
+        let width = text_width(skin, line, size);
         draw_label(
             skin,
             line,
@@ -312,7 +335,7 @@ fn draw_pieces(skin: &ClaySkin, share: f32, message: &str) {
                 (screen_width() - width) / 2.0,
                 top + line_height * index as f32,
             ),
-            MESSAGE_SIZE,
+            size,
             rgb(skin.palette.cream, 1.0),
             rgb(skin.palette.ink, 1.0),
             2.0,
