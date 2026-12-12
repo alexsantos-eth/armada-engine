@@ -55,8 +55,9 @@ fn frame_sample(
     }
 }
 
-/// Runs the game until the player quits.
-pub(crate) async fn run(mut game: Game, route: Route) {
+/// Runs the game until the player quits, or until the editor asks to start a world: then it
+/// returns the seed of that world.
+pub(crate) async fn run(mut game: Game, route: Route) -> Option<u64> {
     let scripted = game.script.is_some();
     let initial_phase = game
         .shadows
@@ -78,9 +79,10 @@ pub(crate) async fn run(mut game: Game, route: Route) {
             )
         };
 
-        let Some(view) = game.update(frame_ms) else {
-            return;
-        };
+        let view = game.update(frame_ms)?;
+        if let Some(seed) = game.start_world.take() {
+            return Some(seed);
+        }
         let after_simulation = view.after_simulation;
 
         let phase = game
@@ -227,9 +229,6 @@ pub(crate) async fn run(mut game: Game, route: Route) {
                 game.gain_note.as_ref().map(|(text, _)| text.as_str()),
             );
         }
-        if game.show_overlay {
-            draw_rectangle_lines(16.0, 16.0, width - 32.0, height - 32.0, 2.0, SKYBLUE);
-        }
         let after_draw = get_time();
 
         game.perf.push(frame_sample(
@@ -264,9 +263,8 @@ pub(crate) async fn run(mut game: Game, route: Route) {
                 elevation,
                 chunks_alive,
             );
-            let touch_visible = game.touch.visible();
             let time_text = iso::time::format_clock_time(iso::time::clock_time(game.clock.tick));
-            let clicks = draw_hud(
+            draw_hud(
                 &mut game.ui,
                 &game.perf,
                 crate::gui::PerfCounts {
@@ -275,21 +273,10 @@ pub(crate) async fn run(mut game: Game, route: Route) {
                 },
                 frame_ms,
                 crate::gui::HudWorld {
-                    touch_visible,
-                    phase,
-                    jetpack: game.jetpack,
                     clock: &time_text,
+                    seed: game.world_seed,
                 },
             );
-            if let Some(clicked) = clicks.phase {
-                game.phase_override = match game.phase_override {
-                    Some(current) if current == clicked => None,
-                    _ => Some(clicked),
-                };
-            }
-            if clicks.jetpack {
-                game.toggle_jetpack();
-            }
         } else {
             game.ui.messages.clear();
         }

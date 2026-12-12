@@ -1,4 +1,4 @@
-//! The overlay the client paints over the scene: HUD and transient messages.
+//! The stats the client writes over the scene as plain text, and the route that decides the run.
 
 mod hud;
 mod route;

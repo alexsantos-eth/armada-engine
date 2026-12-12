@@ -160,3 +160,12 @@ fn a_press_on_the_menu_is_told_apart_from_a_press_on_the_world() {
     assert!(!press_lands_on_menu(&widgets, &[(500.0, 500.0)]));
     assert!(!press_lands_on_menu(&widgets, &[]));
 }
+
+#[test]
+fn a_started_world_takes_the_seed_in_the_field_or_a_random_one() {
+    let mut session = MakerSession::new(ChunkCoord { cx: 0, cy: 0 });
+    session.menu.seed = "777".to_owned();
+    assert_eq!(session.start_seed(), 777);
+    session.menu.seed.clear();
+    let _ = session.start_seed();
+}

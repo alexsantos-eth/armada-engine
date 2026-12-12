@@ -92,7 +92,11 @@ pub(crate) async fn run() {
             }
         }
     }
-    loops::run(game, route).await;
+    // The editor can ask for a world on a seed: the plain game boots on it, like after landing.
+    while let Some(seed) = loops::run(game, route).await {
+        route = Route::Plain;
+        game = Game::new(route, None, Some(seed)).await;
+    }
 }
 
 #[cfg(test)]
