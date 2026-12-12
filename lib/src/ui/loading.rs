@@ -185,15 +185,8 @@ impl<'a> LoadingScreen<'a> {
         }
     }
 
-    /// Keeps showing the screen at `share` until `ready` says so, a frame at a time.
-    pub(crate) async fn show_until(&self, share: f32, ready: impl Fn() -> bool) {
-        while !ready() && self.enabled {
-            self.show(share).await;
-        }
-    }
-
     /// Holds the last frame, saying `message`, until `ready` says the game may go on (a tap that
-    /// lets the browser play sound, the intro video ending). `ready` is asked every frame.
+    /// lets the browser play sound). `ready` is asked every frame.
     pub(crate) async fn wait_until(&self, message: &str, ready: impl Fn() -> bool) {
         if !self.enabled {
             return;
@@ -258,6 +251,39 @@ fn draw_loading(backdrop: Option<&Texture2D>, skin: Option<&ClaySkin>, share: f3
     }
     let Some(skin) = skin else { return };
     draw_pieces(skin, share, message);
+}
+
+/// Lays the loading screen's `backdrop` (or the plain ground) over whatever is on screen at
+/// `alpha`, for the opening shot to fade out of.
+pub(crate) fn draw_fade(backdrop: Option<&Texture2D>, alpha: f32) {
+    if alpha <= 0.0 {
+        return;
+    }
+    let Some(backdrop) = backdrop else {
+        draw_rectangle(
+            0.0,
+            0.0,
+            screen_width(),
+            screen_height(),
+            rgb(GROUND, alpha),
+        );
+        return;
+    };
+    let cover = cover_rect(
+        screen_width(),
+        screen_height(),
+        backdrop.width() / backdrop.height(),
+    );
+    draw_texture_ex(
+        backdrop,
+        cover.x,
+        cover.y,
+        Color::new(1.0, 1.0, 1.0, alpha),
+        DrawTextureParams {
+            dest_size: Some(vec2(cover.w, cover.h)),
+            ..Default::default()
+        },
+    );
 }
 
 /// The loading screen held on a plain ground at `share`, as a scripted scene captures it.

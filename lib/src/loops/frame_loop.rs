@@ -164,7 +164,12 @@ pub(crate) async fn run(mut game: Game, route: Route) {
         }
         let picked = std::mem::take(&mut game.pending_gains);
         let mut stick_tool = None;
-        if let Some(skin) = game.clay_skin.as_ref().filter(|_| game.streams) {
+        let hud_away = game.intro.is_some();
+        if let Some(skin) = game
+            .clay_skin
+            .as_ref()
+            .filter(|_| game.streams && !hud_away)
+        {
             let chest = game.player_chest(&view);
             let at = crate::harvest::hud_frame::screen_share(chest.x, chest.y, width, height);
             // The work progress appears just above the player while they harvest.
@@ -214,7 +219,7 @@ pub(crate) async fn run(mut game: Game, route: Route) {
             game.toasts.advance(frame_ms);
             game.draw_economy(skin);
             stick_tool = frame.action.as_ref().map(|action| action.tool.clone());
-        } else if game.streams {
+        } else if game.streams && !hud_away {
             let prompt = crate::harvest::hotbar::prompt(&game.harvest_status);
             crate::harvest::hotbar::draw_hotbar(
                 &game.carried,
@@ -303,10 +308,13 @@ pub(crate) async fn run(mut game: Game, route: Route) {
             crate::ui::draw_hold(skin, share);
         }
 
-        crate::testbed::write_shots(&mut game, &view.shots);
-        crate::touch::reveal_intro();
+        if let Some(intro) = game.intro {
+            crate::ui::draw_fade(game.loading_backdrop.as_ref(), intro.veil());
+        }
 
-        if game.touch.visible() && !game.menu_open() && game.held_share.is_none() {
+        crate::testbed::write_shots(&mut game, &view.shots);
+
+        if game.touch.visible() && !game.menu_open() && game.held_share.is_none() && !hud_away {
             match game.clay_skin.as_ref() {
                 Some(skin) => crate::ui::draw_clay_stick(
                     skin,

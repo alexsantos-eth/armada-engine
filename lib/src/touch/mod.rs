@@ -6,7 +6,4 @@ mod platform;
 mod stick;
 
 pub(crate) use controls::{CameraGesture, RawTouch, RawTouchPhase, StickView, TouchControls};
-pub(crate) use platform::{
-    audio_unlocked, coarse_pointer, intro_finished, intro_ready, intro_start, loading_done,
-    reveal_intro,
-};
+pub(crate) use platform::{audio_unlocked, coarse_pointer, loading_done};

@@ -394,7 +394,17 @@ impl Game {
             (input_service.poll(), Vec::new())
         };
         let mut input = input;
-        let looking = if self.script.is_some() || self.menu_open() || self.maker.is_some() {
+        if let Some(intro) = self.intro.as_mut() {
+            intro.advance(frame_ms, opening_tapped());
+            if intro.is_done() {
+                self.intro = None;
+            }
+        }
+        let looking = if self.script.is_some()
+            || self.menu_open()
+            || self.maker.is_some()
+            || self.intro.is_some()
+        {
             crate::game::camera_rig::CameraInput::default()
         } else {
             self.look.read(self.touch.camera_gesture(), frame_ms)
@@ -405,8 +415,8 @@ impl Game {
             input = NormalizedInput::default();
         }
         self.update_shop(&mut input);
-        if self.clay_hud.inventory_open {
-            // An open inventory or the download screen is an overlay: nothing moves or acts under it.
+        if self.clay_hud.inventory_open || self.intro.is_some() {
+            // An open inventory or the opening shot is an overlay: nothing moves or acts under it.
             input = NormalizedInput::default();
         }
         self.player.walk = input.walk;
@@ -511,11 +521,36 @@ impl Game {
         let rp = get_player_render_position(&self.player, self.stepper.interpolation_alpha());
 
         self.camera = camera_after_follow(self.camera, GridPoint { x: rp.x, y: rp.y }, frame_ms);
+        let ship_gap = self
+            .intro_focus
+            .map(|(ship_x, ship_y)| (ship_x - rp.x, ship_y - rp.y));
+        if let (Some(intro), Some((gap_x, gap_y))) = (self.intro.as_mut(), ship_gap) {
+            // The zoom at which the monkey and the ship still sit inside the screen together.
+            let tile = self.tile_metrics.scaled(f64::from(self.camera_rig.zoom()));
+            let across = ((gap_x - gap_y) * tile.tile_width / 2.0).abs().max(1.0);
+            let down = ((gap_x + gap_y) * tile.tile_height / 2.0).abs().max(1.0);
+            let fit = (0.7 * f64::from(width) / across).min(0.7 * f64::from(height) / down);
+            intro.fit(fit as f32);
+        }
+        let framed = match (self.intro, ship_gap) {
+            (Some(intro), Some((gap_x, gap_y))) => {
+                let share = f64::from(intro.framing()) * 0.5;
+                Camera {
+                    x: self.camera.x + gap_x * share,
+                    y: self.camera.y + gap_y * share,
+                    ..self.camera
+                }
+            }
+            _ => self.camera,
+        };
         let level =
             self.camera_focus
                 .advance(&rp, self.player.motion, frame_ms, CAMERA_LEVEL_SMOOTH_MS);
-        let metrics = self.tile_metrics.scaled(f64::from(self.camera_rig.zoom()));
-        let mut projection = frame_projection(self.camera, level, width, height, metrics);
+        let intro_zoom = self.intro.map_or(1.0, |intro| intro.zoom_factor());
+        let metrics = self
+            .tile_metrics
+            .scaled(f64::from(self.camera_rig.zoom() * intro_zoom));
+        let mut projection = frame_projection(framed, level, width, height, metrics);
         let (pan_x, pan_y) = self.camera_rig.offset();
         projection.origin_x += f64::from(pan_x);
         projection.origin_y += f64::from(pan_y);
@@ -700,6 +735,15 @@ impl Game {
             .as_ref()
             .is_none_or(|shadows| shadows.settled(&self.manager, culled))
     }
+}
+
+/// Whether the player tapped, clicked or pressed a key this frame, to cut the opening shot short.
+fn opening_tapped() -> bool {
+    get_last_key_pressed().is_some()
+        || is_mouse_button_pressed(MouseButton::Left)
+        || touches()
+            .iter()
+            .any(|touch| touch.phase == TouchPhase::Started)
 }
 
 #[cfg(test)]
