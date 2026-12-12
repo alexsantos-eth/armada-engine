@@ -39,6 +39,10 @@
   --ac-blob-round: 48% 52% 46% 54% / 54% 46% 52% 48%;
   --ac-blob-bubble: 46% 54% 50% 50% / 58% 52% 48% 42%;
 
+  --ac-rarity-uncommon: #a6d27a;
+  --ac-rarity-rare: #7fb4e6;
+  --ac-rarity-epic: #b88bdc;
+  --ac-rarity-legendary: #f09a3e;
   --ac-slot: 64px;
   --ac-coin: 34px;
   --ac-mark: 64px;
@@ -194,6 +198,11 @@ button.ac-slot:hover { transform: translateY(-3px) rotate(-1.5deg); }
   --ac-fill: var(--ac-gold);
   transform: translateY(-6px) rotate(-2deg);
 }
+/* Rarity: common keeps the paper; the rest tint the slot (grey, green, blue, purple, gold). */
+.ac-slot.is-uncommon { --ac-fill: var(--ac-rarity-uncommon); }
+.ac-slot.is-rare { --ac-fill: var(--ac-rarity-rare); }
+.ac-slot.is-epic { --ac-fill: var(--ac-rarity-epic); }
+.ac-slot.is-legendary { --ac-fill: var(--ac-rarity-legendary); }
 .ac-slot.is-empty { --ac-fill: var(--ac-paper-shade); }
 .ac-slot.is-empty::before { box-shadow: 2px 3px 0 var(--ac-ink), var(--ac-clay-small); opacity: 0.8; }
 .ac-slot__icon { width: calc(var(--ac-slot) * 0.72); height: calc(var(--ac-slot) * 0.72); margin-top: -4px; }

@@ -20,13 +20,52 @@ pub fn tool_speed_tenths(tier: u8) -> u32 {
     TOOL_SPEED_TENTHS[index]
 }
 
-/// How rare an item is, which decides its price band in the economy.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Deserialize)]
+/// How rare an item is, which decides its price band in the economy and the colour of its slot.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, serde::Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum ItemRarity {
     Common,
+    Uncommon,
     Rare,
-    Exotic,
+    Epic,
+    Legendary,
+}
+
+impl ItemRarity {
+    /// The name the kit's slot piece carries: `slot` for common, `slot_<name>` for the rest.
+    pub fn slot_piece(self) -> &'static str {
+        match self {
+            Self::Common => "slot",
+            Self::Uncommon => "slot_uncommon",
+            Self::Rare => "slot_rare",
+            Self::Epic => "slot_epic",
+            Self::Legendary => "slot_legendary",
+        }
+    }
+
+    /// The three tones of the sparks it throws when picked up (lit top, left side, right side),
+    /// vivid versions of the kit's `--ac-rarity-*` colours; common is a warm white.
+    pub fn spark_tones(self) -> [u32; 3] {
+        match self {
+            Self::Common => [0xffffff, 0xf4ead0, 0xdccfa6],
+            Self::Uncommon => [0xc8ff70, 0x7ae83a, 0x3ab81c],
+            Self::Rare => [0x9ad8ff, 0x3fa4ff, 0x1c6fe8],
+            Self::Epic => [0xe3b0ff, 0xb060ff, 0x7c2ee6],
+            Self::Legendary => [0xffe070, 0xffa01c, 0xff6a00],
+        }
+    }
+
+    /// The semitones above the pickup chime's own note of the notes it gains, played as an arpeggio
+    /// after it: none for common, then a third, a fifth, an octave and a tenth, one more for each step up.
+    pub fn chime_intervals(self) -> &'static [i32] {
+        match self {
+            Self::Common => &[],
+            Self::Uncommon => &[4],
+            Self::Rare => &[4, 7],
+            Self::Epic => &[4, 7, 12],
+            Self::Legendary => &[4, 7, 12, 16],
+        }
+    }
 }
 
 /// The family a tool belongs to; a harvest rule asks for one.

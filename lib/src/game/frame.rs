@@ -318,7 +318,17 @@ impl Game {
             .collect(feet, &mut self.carried.inventory, &self.items, ticks);
         if !collected.gained.is_empty() {
             let raised = self.combo.pick();
+            let rarest = collected
+                .gained
+                .iter()
+                .filter_map(|gain| self.items.item(&gain.item))
+                .map(|def| def.rarity)
+                .max()
+                .unwrap_or(iso::items::ItemRarity::Common);
             self.audio.play_pitched(SoundEvent::ItemCollect, raised);
+            self.arpeggio
+                .queue(raised, rarest.chime_intervals(), crate::services::MAX_PITCH);
+            self.pending_sparks = self.pending_sparks.max(Some(rarest));
             self.pending_gains.extend(collected.stacks);
             self.gain_note = Some((
                 crate::harvest::hotbar::gain_text(&collected.gained, &self.items),
@@ -468,6 +478,9 @@ impl Game {
         }
 
         self.combo.advance(frame_ms);
+        for note in self.arpeggio.advance(frame_ms) {
+            self.audio.play_pitched(SoundEvent::ItemCollect, note);
+        }
         let ticks = frame_ticks(self.stepper.consume_frame(frame_ms));
         if ticks > 0 {
             let _ = self.clock.advance(u64::from(ticks));

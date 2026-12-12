@@ -331,3 +331,28 @@ fn the_tools_are_listed_and_a_family_starts_with_its_lowest_tier() {
     assert_eq!(first(ToolKind::Axe), Some("flint_axe"));
     assert_eq!(first(ToolKind::Net), None);
 }
+
+#[test]
+fn every_rarity_names_its_slot_piece() {
+    assert_eq!(ItemRarity::Common.slot_piece(), "slot");
+    assert_eq!(ItemRarity::Uncommon.slot_piece(), "slot_uncommon");
+    assert_eq!(ItemRarity::Rare.slot_piece(), "slot_rare");
+    assert_eq!(ItemRarity::Epic.slot_piece(), "slot_epic");
+    assert_eq!(ItemRarity::Legendary.slot_piece(), "slot_legendary");
+}
+
+#[test]
+fn each_step_up_adds_one_note_and_rarities_order() {
+    let all = [
+        ItemRarity::Common,
+        ItemRarity::Uncommon,
+        ItemRarity::Rare,
+        ItemRarity::Epic,
+        ItemRarity::Legendary,
+    ];
+    for (notes, rarity) in all.iter().enumerate() {
+        assert_eq!(rarity.chime_intervals().len(), notes);
+    }
+    assert!(all.windows(2).all(|pair| pair[0] < pair[1]));
+    assert_eq!(ItemRarity::Legendary.spark_tones()[1], 0xffa01c);
+}

@@ -105,7 +105,7 @@
       "id": "copper_ore",
       "name": "Cobre",
       "stack": 30,
-      "rarity": "rare",
+      "rarity": "uncommon",
       "color": "c07a45",
       "pieces": [
         "ore",
@@ -127,7 +127,7 @@
       "id": "aileron",
       "name": "Alerón",
       "stack": 20,
-      "rarity": "common",
+      "rarity": "rare",
       "color": "c8483a",
       "pieces": [
         "ship_wing"
@@ -137,7 +137,7 @@
       "id": "thruster",
       "name": "Propulsor",
       "stack": 20,
-      "rarity": "common",
+      "rarity": "rare",
       "color": "4a4a52",
       "pieces": [
         "ship_engine"

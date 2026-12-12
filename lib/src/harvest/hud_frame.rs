@@ -5,7 +5,7 @@ use crate::ui::{UiAction, UiFrame, UiGain, UiStack, UiTool};
 use iso::drops::StackGain;
 use iso::harvest::{HarvestStatus, HarvestTarget};
 use iso::inventory::Carried;
-use iso::items::{ItemCatalog, ToolKind};
+use iso::items::{ItemCatalog, ItemRarity, ToolKind};
 
 /// The tool and the verb of holding a blueprint's harvest.
 fn action_of(blueprint: &str, carried: &Carried, items: &ItemCatalog) -> UiAction {
@@ -95,6 +95,9 @@ pub(crate) fn hud_frame(
                     item: stack.item.clone(),
                     name: item_name(&stack.item, items),
                     count: stack.count,
+                    rarity: items
+                        .item(&stack.item)
+                        .map_or(ItemRarity::Common, |def| def.rarity),
                 })
             })
             .collect(),
