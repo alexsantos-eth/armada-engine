@@ -87,8 +87,8 @@ void main() {
         if (far < lamp.w * lamp.w) {
             float reach = sqrt(far) / lamp.w;
             float fall = 1.0 - smoothstep(0.0, 1.0, reach);
-            wash += fall * fall * lamp.z;
-            halo += exp(-reach * reach * 14.0) * lamp.z;
+            wash = max(wash, fall * fall * lamp.z);
+            halo = max(halo, exp(-reach * reach * 14.0) * lamp.z);
             // The bloom keeps the lamp's flicker but not the phase's response, so it reads by day too. Lamps
             // merge by taking the strongest, so two overlapping glows read as one and never add up.
             bloom = max(bloom, exp(-reach * reach * BLOOM_FALLOFF) * lamp.z / LampResponse);
