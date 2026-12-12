@@ -56,8 +56,8 @@ fn frame_sample(
 }
 
 /// Runs the game until the player quits, or until the editor asks to start a world: then it
-/// returns the seed of that world.
-pub(crate) async fn run(mut game: Game, route: Route) -> Option<u64> {
+/// returns what to open.
+pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::WorldStart> {
     let scripted = game.script.is_some();
     let initial_phase = game
         .shadows
@@ -80,8 +80,8 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<u64> {
         };
 
         let view = game.update(frame_ms)?;
-        if let Some(seed) = game.start_world.take() {
-            return Some(seed);
+        if let Some(start) = game.start_world.take() {
+            return Some(start);
         }
         let after_simulation = view.after_simulation;
 

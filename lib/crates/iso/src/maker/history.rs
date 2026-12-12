@@ -9,9 +9,17 @@ use crate::world::ChunkManager;
 /// Everything one chunk of an edited world holds.
 #[derive(Clone)]
 pub struct ChunkSnapshot {
+    coord: ChunkCoord,
     columns: Vec<TerrainColumn>,
     entities: Vec<Entity>,
     dressing: Dressing,
+}
+
+impl ChunkSnapshot {
+    /// The chunk this snapshot was taken of.
+    pub fn coord(&self) -> ChunkCoord {
+        self.coord
+    }
 }
 
 /// Reads the state of `coord`, or `None` when the world never loaded it.
@@ -21,6 +29,7 @@ pub fn snapshot(
     coord: ChunkCoord,
 ) -> Option<ChunkSnapshot> {
     Some(ChunkSnapshot {
+        coord,
         columns: manager.terrain_chunk(coord)?.to_vec(),
         entities: manager.entities_chunk(coord).unwrap_or_default().to_vec(),
         dressing: dressing.clone(),

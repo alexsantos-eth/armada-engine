@@ -760,3 +760,21 @@ fn the_keyboard_serves_the_seed_field_on_touch() {
     assert!(laid.widgets.iter().any(|w| w.action == Action::Type('7')));
     assert!(!laid.widgets.iter().any(|w| w.action == Action::StartWorld));
 }
+
+#[test]
+fn the_world_tab_can_play_or_edit_the_seed() {
+    let menu = Menu {
+        open: true,
+        tab: Tab::World,
+        ..Menu::default()
+    };
+    let laid = laid(
+        &menu,
+        &brush_with(MakerTool::Raise),
+        false,
+        true,
+        (390.0, 844.0),
+    );
+    let has = |action| laid.widgets.iter().any(|widget| widget.action == action);
+    assert!(has(Action::StartWorld) && has(Action::EditWorld));
+}

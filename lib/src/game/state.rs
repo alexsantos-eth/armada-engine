@@ -149,7 +149,7 @@ pub(crate) struct Game {
     /// Whether the stats are written over the game as plain text.
     pub(crate) show_overlay: bool,
     /// The seed of a world the editor was asked to start; the frame loop hands it to the boot.
-    pub(crate) start_world: Option<u64>,
+    pub(crate) start_world: Option<crate::maker::WorldStart>,
     /// The scripted run in flight, when a scene file is driving the game; `None` reads input.
     pub(crate) script: Option<crate::testbed::ScriptRun>,
     /// Whether the world streams around the player.
@@ -547,7 +547,8 @@ impl Game {
             ms_per_frame: 3.0,
         });
 
-        let blank = scene.map_or(route.edits_the_world(), |scene| {
+        // The editor opens one flat chunk, unless it was asked for the world of a seed.
+        let blank = scene.map_or(route.edits_the_world() && landed.is_none(), |scene| {
             scene.world == iso::testbed::SceneWorld::Blank
         });
         let archive = if !keeps_save {
@@ -642,7 +643,11 @@ impl Game {
         // The editor route opens a session; so does a scene that asks to look at its menus.
         let scene_maker = scene.and_then(|scene| scene.maker.as_ref());
         let maker = (route.edits_the_world() || scene_maker.is_some()).then(|| {
-            let session = MakerSession::new(MAKER_CHUNK);
+            let session = if blank {
+                MakerSession::new(MAKER_CHUNK)
+            } else {
+                MakerSession::new(to_chunk_coord(centre)).over_world()
+            };
             match scene_maker {
                 Some(state) => session.opened_by(state, manager.catalog()),
                 None => session,

@@ -86,6 +86,8 @@ pub(crate) enum Action {
     RandomSeed,
     /// Starts the game on the seed in the field, or on a random one when it is empty.
     StartWorld,
+    /// Opens the world of the seed in the field in the editor, to edit its terrain.
+    EditWorld,
 }
 
 /// How a widget is painted; the painter maps each to a piece of the kit.
@@ -782,7 +784,7 @@ fn world(
         keyboard(widgets, flow, target, compact);
         return;
     }
-    let cells = flow.grid(2, 2, target);
+    let cells = flow.grid(3, 3, target);
     widgets.push(Widget::new(
         cells[0],
         Look::Chip,
@@ -792,15 +794,21 @@ fn world(
     widgets.push(Widget::new(
         cells[1],
         Look::Chip,
-        "Empezar",
+        "Jugar",
         Action::StartWorld,
+    ));
+    widgets.push(Widget::new(
+        cells[2],
+        Look::Chip,
+        "Editar",
+        Action::EditWorld,
     ));
     if !compact {
         let rect = flow.row(target * 0.8);
         widgets.push(Widget::new(
             rect,
             Look::Text,
-            "Empezar abre un mundo nuevo con esa semilla",
+            "Jugar o editar un mundo con esa semilla",
             Action::Nothing,
         ));
     }
