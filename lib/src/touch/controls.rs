@@ -9,10 +9,12 @@ use super::stick::{clamp_offset, stick_reading};
 /// How long the stick must rest in its dead zone before it gathers, in milliseconds.
 pub(crate) const HOLD_MS: f64 = 300.0;
 
-/// The longest a finger may stay down and still be a flick (a throw), in milliseconds.
-pub(crate) const FLICK_MS: f64 = 220.0;
-/// How far a flick must travel from where the finger landed, in stick radii.
-pub(crate) const FLICK_REACH: f32 = 1.0;
+/// The longest a second finger may stay down and still be a swipe (a throw), in milliseconds.
+pub(crate) const SWIPE_MS: f64 = 350.0;
+/// How far the second finger must travel from where it landed to be a swipe, in pixels.
+pub(crate) const SWIPE_MIN_PX: f32 = 36.0;
+/// How long a second finger must stay put before it counts as a held jump, in milliseconds.
+pub(crate) const JUMP_DECIDE_MS: f64 = 90.0;
 
 /// The lifecycle phase of one touch, mirroring macroquad's `TouchPhase` without it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -84,6 +86,21 @@ struct Pinch {
     ids: (u64, u64),
     mid: (f32, f32),
     dist: f32,
+    /// Where and when the second finger landed, in case it turns out to be a swipe.
+    second_start: (f32, f32),
+    second_ms: f64,
+    /// The stick the first finger held, given back if the second finger swipes.
+    stick: Stick,
+}
+
+/// The second finger while the stick pushes: a tap or a short rest jumps, a swipe throws.
+#[derive(Clone, Copy, Debug)]
+struct Second {
+    id: u64,
+    start: (f32, f32),
+    started_ms: f64,
+    swiping: bool,
+    jumped: bool,
 }
 
 /// The finger that drives the stick.
@@ -93,7 +110,6 @@ struct Stick {
     center: (f32, f32),
     finger: (f32, f32),
     still_since_ms: f64,
-    started_ms: f64,
 }
 
 /// The touch controls: visibility, the stick finger, the jump touches and the inventory block.
@@ -114,6 +130,7 @@ pub(crate) struct TouchControls {
     /// The offset of a flick that has just ended, from where the finger landed to where it left,
     /// until the game takes it.
     flicked: Option<(f32, f32)>,
+    second: Option<Second>,
 }
 
 const STICK_FILL: Color = Color::from_rgba(255, 255, 255, 28);
@@ -136,12 +153,13 @@ impl TouchControls {
             pinch: None,
             camera: CameraGesture::default(),
             flicked: None,
+            second: None,
         }
     }
 
-    /// The flick that ended since the last call, if any: a quick swipe of the stick finger that
-    /// lifts within [`FLICK_MS`] after travelling [`FLICK_REACH`] radii. The offset is in screen
-    /// pixels.
+    /// The swipe that ended since the last call, if any: the second finger travelled at least
+    /// [`SWIPE_MIN_PX`] and lifted within [`SWIPE_MS`]. The offset, in screen pixels, runs from where
+    /// it landed to where it left.
     pub(crate) fn take_flick(&mut self) -> Option<(f32, f32)> {
         self.flicked.take()
     }
@@ -152,7 +170,7 @@ impl TouchControls {
     }
 
     /// Follows the two camera fingers; false once either has lifted.
-    fn follow_pinch(&mut self, touches: &[RawTouch]) -> bool {
+    fn follow_pinch(&mut self, touches: &[RawTouch], now_ms: f64) -> bool {
         let Some(pinch) = self.pinch else {
             return false;
         };
@@ -163,6 +181,17 @@ impl TouchControls {
         };
         let (Some(a), Some(b)) = (find(pinch.ids.0), find(pinch.ids.1)) else {
             self.pinch = None;
+            let ended = touches.iter().find(|t| t.id == pinch.ids.1);
+            if let (Some(first), Some(second)) = (find(pinch.ids.0), ended)
+                && let Some(offset) =
+                    swipe_offset(pinch.second_start, pinch.second_ms, second, now_ms)
+            {
+                self.flicked = Some(offset);
+                self.stick = Some(Stick {
+                    finger: (first.x, first.y),
+                    ..pinch.stick
+                });
+            }
             return false;
         };
         let mid = ((a.x + b.x) / 2.0, (a.y + b.y) / 2.0);
@@ -177,7 +206,7 @@ impl TouchControls {
     }
 
     /// Hands the stick finger and a second finger that landed on the idle stick to the camera.
-    fn begin_pinch(&mut self, layout: &TouchLayout, touches: &[RawTouch]) {
+    fn begin_pinch(&mut self, layout: &TouchLayout, touches: &[RawTouch], now_ms: f64) {
         let Some(stick) = self.stick else {
             return;
         };
@@ -202,6 +231,9 @@ impl TouchControls {
         self.run_active = false;
         self.gathering = false;
         self.pinch = Some(Pinch {
+            second_start: (second.x, second.y),
+            second_ms: now_ms,
+            stick,
             ids: (first.id, second.id),
             mid: ((first.x + second.x) / 2.0, (first.y + second.y) / 2.0),
             dist: (first.x - second.x).hypot(first.y - second.y).max(1.0),
@@ -247,7 +279,7 @@ impl TouchControls {
         }
 
         self.camera = CameraGesture::default();
-        if self.follow_pinch(touches) {
+        if self.follow_pinch(touches, now_ms) {
             self.run_active = false;
             self.gathering = false;
             return TouchFrame::default();
@@ -263,12 +295,12 @@ impl TouchControls {
                 center: (touch.x, touch.y),
                 finger: (touch.x, touch.y),
                 still_since_ms: now_ms,
-                started_ms: now_ms,
             });
         }
 
-        self.begin_pinch(&layout, touches);
+        self.begin_pinch(&layout, touches, now_ms);
         let Some(mut stick) = self.stick else {
+            self.second = None;
             self.run_active = false;
             self.gathering = false;
             return TouchFrame {
@@ -280,14 +312,7 @@ impl TouchControls {
             t.id == stick.id && !matches!(t.phase, RawTouchPhase::Ended | RawTouchPhase::Cancelled)
         });
         let Some(touch) = live else {
-            let offset = (
-                stick.finger.0 - stick.center.0,
-                stick.finger.1 - stick.center.1,
-            );
-            let quick = now_ms - stick.started_ms <= FLICK_MS;
-            if quick && offset.0.hypot(offset.1) >= layout.radius * FLICK_REACH {
-                self.flicked = Some(offset);
-            }
+            self.second = None;
             self.stick = None;
             self.run_active = false;
             self.gathering = false;
@@ -304,15 +329,25 @@ impl TouchControls {
             f64::from(layout.radius),
             self.run_active,
         );
+        let tapped = self.follow_second(touches, now_ms);
+        jump_pressed |= tapped;
         if pushed.magnitude > 0.0 {
             stick.still_since_ms = now_ms;
-            if let Some(jump_touch) = touches.iter().find(|t| {
-                t.phase == RawTouchPhase::Started && t.id != stick.id && !self.jump_blocked(t)
-            }) {
-                self.jump_touch = Some(jump_touch.id);
-                jump_pressed = true;
+            if self.second.is_none()
+                && let Some(touch) = touches.iter().find(|t| {
+                    t.phase == RawTouchPhase::Started && t.id != stick.id && !self.jump_blocked(t)
+                })
+            {
+                self.second = Some(Second {
+                    id: touch.id,
+                    start: (touch.x, touch.y),
+                    started_ms: now_ms,
+                    swiping: false,
+                    jumped: false,
+                });
             }
         }
+
         let gathering = now_ms - stick.still_since_ms >= HOLD_MS;
         self.stick = Some(stick);
         self.run_active = pushed.run;
@@ -322,9 +357,57 @@ impl TouchControls {
             magnitude: pushed.magnitude,
             run: pushed.run,
             jump_pressed,
-            jump_held: self.jump_held(touches),
+            jump_held: self.jump_held(touches) || tapped,
             gather_held: gathering,
         }
+    }
+
+    /// Follows the second finger of a pushed stick: a tap, or a rest of [`JUMP_DECIDE_MS`], is a
+    /// jump; travelling [`SWIPE_MIN_PX`] makes it a swipe, which throws when it lifts. Returns
+    /// whether a jump fires this frame.
+    fn follow_second(&mut self, touches: &[RawTouch], now_ms: f64) -> bool {
+        let Some(mut second) = self.second else {
+            return false;
+        };
+        let touch = touches.iter().find(|t| t.id == second.id);
+        let live =
+            touch.filter(|t| !matches!(t.phase, RawTouchPhase::Ended | RawTouchPhase::Cancelled));
+        let at = touch.map_or(second.start, |t| (t.x, t.y));
+        let travelled = (at.0 - second.start.0).hypot(at.1 - second.start.1);
+        let mut jump = false;
+        if live.is_some() {
+            second.swiping |= travelled >= SWIPE_MIN_PX;
+            if !second.swiping && !second.jumped && now_ms - second.started_ms >= JUMP_DECIDE_MS {
+                second.jumped = true;
+                self.jump_touch = Some(second.id);
+                jump = true;
+            }
+            self.second = Some(second);
+            return jump;
+        }
+        self.second = None;
+        let cancelled = touch.is_some_and(|t| t.phase == RawTouchPhase::Cancelled);
+        if second.swiping || travelled >= SWIPE_MIN_PX {
+            if !cancelled
+                && let Some(offset) = swipe_offset(
+                    second.start,
+                    second.started_ms,
+                    touch.unwrap_or(&RawTouch {
+                        id: second.id,
+                        phase: RawTouchPhase::Ended,
+                        x: at.0,
+                        y: at.1,
+                    }),
+                    now_ms,
+                )
+            {
+                self.flicked = Some(offset);
+            }
+        } else if !second.jumped && !cancelled {
+            self.jump_touch = Some(second.id);
+            jump = true;
+        }
+        jump
     }
 
     /// Whether the jump touch fired by the controls is still down.
@@ -381,6 +464,19 @@ impl TouchControls {
         let knob = if view.run { KNOB_RUN } else { KNOB_IDLE };
         draw_circle(view.knob.0, view.knob.1, view.knob_radius, knob);
     }
+}
+
+/// The offset of a swipe of `touch` that landed at `start` at `started_ms`, if it travelled far
+/// enough and was quick enough.
+fn swipe_offset(
+    start: (f32, f32),
+    started_ms: f64,
+    touch: &RawTouch,
+    now_ms: f64,
+) -> Option<(f32, f32)> {
+    let offset = (touch.x - start.0, touch.y - start.1);
+    let quick = now_ms - started_ms <= SWIPE_MS;
+    (quick && offset.0.hypot(offset.1) >= SWIPE_MIN_PX).then_some(offset)
 }
 
 #[cfg(test)]
