@@ -121,10 +121,10 @@
       <video playsinline preload="auto" disablepictureinpicture></video>
     </div>
     <script>
-      // Once the game says the download is done (iso_loading_done), the video plays once with
-      // sound, and the game holds its world until it ends (iso_intro_finished). Sound needs a tap
-      // on most browsers: the game is already asking for one ("Toca para empezar"), so a refused
-      // play is retried on every tap. If the video cannot play at all, the game just goes on.
+      // When the game says the download is done (iso_loading_done) it shows "Toca para empezar";
+      // the video always starts on the tap that follows, plays once with sound, and the game holds
+      // its world until it ends (iso_intro_finished). If the video cannot play, the tap still
+      // starts the game.
       (() => {
         const intro = document.getElementById("intro");
         const video = intro.querySelector("video");
@@ -132,6 +132,7 @@
         let playing = false;
         let finished = false;
         let revealed = false;
+        let tapped = false;
         let download = "idle";
         // The video is over (or never will play): the game may build its world. The last frame
         // stays up until the world is on screen; only then does it fade into it (reveal).
@@ -150,7 +151,7 @@
           }, 1400);
         };
         const tryPlay = () => {
-          if (!ready || playing || finished) return;
+          if (!ready || !tapped || playing || finished) return;
           playing = true;
           intro.classList.add("on");
           const started = video.play();
@@ -184,22 +185,32 @@
             });
         };
         window.isoIntroReady = () => download === "ready" || download === "failed";
+        // The video always starts on a tap made after the download is done ("Toca para empezar"),
+        // which also lets the browser play its sound.
+        window.isoTapped = () => tapped;
+        const tap = () => {
+          if (ready) tapped = true;
+          tryPlay();
+        };
         window.isoLoadingDone = () => {
           ready = true;
-          tryPlay();
         };
         window.isoIntroFinished = () => finished;
         window.isoIntroReveal = reveal;
-        video.addEventListener("ended", finish);
+        video.addEventListener("ended", () => {
+          finish();
+          // The video may have taken the audio session from the game's sound.
+          if (window.isoAudioPoke) window.isoAudioPoke();
+        });
         video.addEventListener("error", finish);
         for (const type of ["touchend", "click", "mouseup", "keydown"]) {
-          document.addEventListener(type, tryPlay, { capture: true });
+          document.addEventListener(type, tap, { capture: true });
         }
       })();
     </script>
-    <script src="./audio-unlock.js?v=1"></script>
+    <script src="./audio-unlock.js?v=2"></script>
     <script src="./mq_js_bundle.js?v=10"></script>
-    <script src="./adapter.js?v=15"></script>
+    <script src="./adapter.js?v=16"></script>
     <script>
       if ("serviceWorker" in navigator) {
         window.addEventListener("load", () => {

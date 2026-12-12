@@ -610,9 +610,10 @@ impl Game {
         screen.show(1.0).await;
         crate::touch::loading_done();
         screen
-            .wait_until(crate::ui::TAP, || {
-                crate::touch::audio_unlocked() && crate::touch::intro_finished()
-            })
+            .wait_until(crate::ui::TAP, crate::touch::audio_unlocked)
+            .await;
+        screen
+            .wait_until(crate::ui::TAP, crate::touch::intro_finished)
             .await;
         let held_share = scene.and_then(|scene| scene.downloading);
         Self {
