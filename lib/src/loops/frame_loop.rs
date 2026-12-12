@@ -140,8 +140,8 @@ pub(crate) async fn run(mut game: Game, route: Route) {
         game.draw_clouds(frame_ms, &view.projection);
         game.draw_light_shafts(frame_ms, effective_phase, grade.sun, &view.projection);
         // The icon over a market stays out of the lens pass so it always reads sharp; while a
-        // menu or the veil blurs the world it goes into the scene and blurs with it.
-        let marks_in_scene = game.menu_open() || game.veil.blur() > 0.0 || game.menu_blur > 0.0;
+        // menu blurs the world it goes into the scene and blurs with it.
+        let marks_in_scene = game.menu_open() || game.menu_blur > 0.0;
         if marks_in_scene && let Some(skin) = game.clay_skin.as_ref().filter(|_| game.streams) {
             crate::ui::draw_market_marks(skin, &game.market_marks, game.clay_hud.clock_ms);
         }
@@ -156,7 +156,7 @@ pub(crate) async fn run(mut game: Game, route: Route) {
             game.grade.as_ref(),
             &grade,
             (game.depth_target.texture(), view.depth.focus()),
-            game.menu_blur.max(game.veil.blur()),
+            game.menu_blur,
             (&lamps, tile),
         );
         if !marks_in_scene && let Some(skin) = game.clay_skin.as_ref().filter(|_| game.streams) {
@@ -164,11 +164,7 @@ pub(crate) async fn run(mut game: Game, route: Route) {
         }
         let picked = std::mem::take(&mut game.pending_gains);
         let mut stick_tool = None;
-        if let Some(skin) = game
-            .clay_skin
-            .as_ref()
-            .filter(|_| game.streams && !game.veil.active())
-        {
+        if let Some(skin) = game.clay_skin.as_ref().filter(|_| game.streams) {
             let chest = game.player_chest(&view);
             let at = crate::harvest::hud_frame::screen_share(chest.x, chest.y, width, height);
             // The work progress appears just above the player while they harvest.
@@ -218,7 +214,7 @@ pub(crate) async fn run(mut game: Game, route: Route) {
             game.toasts.advance(frame_ms);
             game.draw_economy(skin);
             stick_tool = frame.action.as_ref().map(|action| action.tool.clone());
-        } else if game.streams && !game.veil.active() {
+        } else if game.streams {
             let prompt = crate::harvest::hotbar::prompt(&game.harvest_status);
             crate::harvest::hotbar::draw_hotbar(
                 &game.carried,
@@ -303,18 +299,13 @@ pub(crate) async fn run(mut game: Game, route: Route) {
             );
             game.maker = Some(session);
         }
-        if let (true, Some(skin)) = (game.veil.active(), game.clay_skin.as_ref()) {
-            crate::ui::draw_veil(
-                skin,
-                game.veil.share(),
-                crate::ui::step::ART,
-                game.veil.alpha(),
-            );
+        if let (Some(share), Some(skin)) = (game.held_share, game.clay_skin.as_ref()) {
+            crate::ui::draw_hold(skin, share);
         }
 
         crate::testbed::write_shots(&mut game, &view.shots);
 
-        if game.touch.visible() && !game.menu_open() && !game.veil.active() {
+        if game.touch.visible() && !game.menu_open() && game.held_share.is_none() {
             match game.clay_skin.as_ref() {
                 Some(skin) => crate::ui::draw_clay_stick(
                     skin,

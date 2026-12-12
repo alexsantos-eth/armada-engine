@@ -57,7 +57,7 @@ la terminal cada captura que escribe y una línea de resumen al acabar.
 | `hidePlayer` | `true` deja al jugador (el mono), su sombra y su reflejo fuera de las capturas; sigue andando y la cámara lo sigue. |
 | `hideWisp` | `true` quita la llama flotante y su luz de las capturas. |
 | `wallet` | Las monedas con que empieza el jugador. |
-| `downloading` | Mantiene la pantalla de descarga sobre el mundo desenfocado, con ese avance (0 a 1). |
+| `downloading` | Mantiene la pantalla de carga (mochila, mensaje y barra) sobre el mundo, con ese avance (0 a 1). |
 | `touch` | `true` enciende los controles táctiles, como en un móvil (el stick flotante en vez del botón de acción). |
 | `space` | Hace que la corrida **empiece en el espacio**, como el minijuego de `/space`, y no en el mundo (ver «Escenas de espacio»). |
 | `maker` | Abre los menús del editor `/maker` sobre la corrida, en el estado que diga: `menu` (`closed`, `tools`, `picker`, `settings`), `tool` (`raise`, `lower`, `surface`, `tint`, `top`, `place`, `erase`), `blueprint`, `search`, `category`, `page`, `typing` (con `touch`, saca el teclado en pantalla) y `overlay`. Sin `tool`, el editor queda sin herramienta, como al abrirlo. |

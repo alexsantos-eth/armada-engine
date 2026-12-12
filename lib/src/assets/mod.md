@@ -11,12 +11,6 @@ No redefine la semántica de los assets ni modifica sus manifiestos. Los cambios
 
 Este catálogo documenta las funciones, métodos y constantes exportados por este dominio. Incluye la firma y un enlace a la implementación; los helpers privados se mantienen junto a su código porque no forman parte del contrato estable.
 
-### `deferred.rs`
-
-- [`is_deferred`](deferred.rs) — Si una hoja carga después del primer fotograma: las poses raras del jugador (`chop_*`, `gather`, `flip`, `swim`, `climb`), que son casi toda la descarga.
-  - Firma: `pub(crate) fn is_deferred(path: &str) -> bool {`
-
-- [`DeferredSheets`](deferred.rs) — Las hojas que aún vienen de camino, de una en una; `poll` entrega la que llegó a `SpriteAtlas::add_sheets` y arranca la siguiente. Mientras una hoja no llega, `SpriteAtlas::sheet` devuelve `None` y el jugador se dibuja con su sprite base. Una escena guionizada las espera todas.
 
 ### `sprites.rs`
 

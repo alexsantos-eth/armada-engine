@@ -336,20 +336,6 @@ impl Game {
 
     /// Input, ticks and streaming for one frame.
     pub(crate) fn update(&mut self, frame_ms: f64) -> Option<FrameView> {
-        if let Some(sheets) = self.deferred.as_mut() {
-            if sheets.poll(&mut self.atlas) {
-                // The pose counts were read at boot, before this sheet existed.
-                self.sheets = crate::game::scene::player_sheets(&self.atlas);
-            }
-            if sheets.is_done() {
-                self.deferred = None;
-            }
-        }
-        let download = self
-            .deferred
-            .as_ref()
-            .map(crate::assets::deferred::DeferredSheets::share);
-        self.veil.advance(self.held_share.or(download), frame_ms);
         let typing = self.maker.as_ref().is_some_and(|session| session.typing());
         if is_key_pressed(KeyCode::T) && !typing {
             self.show_terrain = !self.show_terrain;
@@ -419,7 +405,7 @@ impl Game {
             input = NormalizedInput::default();
         }
         self.update_shop(&mut input);
-        if self.clay_hud.inventory_open || self.veil.active() {
+        if self.clay_hud.inventory_open {
             // An open inventory or the download screen is an overlay: nothing moves or acts under it.
             input = NormalizedInput::default();
         }
