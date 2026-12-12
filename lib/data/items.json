@@ -124,13 +124,23 @@
       ]
     },
     {
-      "id": "scrap",
-      "name": "Chatarra",
-      "stack": 50,
+      "id": "aileron",
+      "name": "Alerón",
+      "stack": 20,
       "rarity": "common",
-      "color": "efe0d6",
+      "color": "c8483a",
       "pieces": [
-        "ship_brick"
+        "ship_wing"
+      ]
+    },
+    {
+      "id": "thruster",
+      "name": "Propulsor",
+      "stack": 20,
+      "rarity": "common",
+      "color": "4a4a52",
+      "pieces": [
+        "ship_engine"
       ]
     }
   ],
@@ -471,8 +481,12 @@
       "ticks": 20,
       "yields": [
         {
-          "item": "scrap",
-          "amount": 4
+          "item": "aileron",
+          "amount": 2
+        },
+        {
+          "item": "thruster",
+          "amount": 2
         }
       ],
       "marked": true
