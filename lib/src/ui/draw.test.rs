@@ -17,3 +17,11 @@ fn faded_keeps_the_artwork_white_and_clamps_the_alpha() {
     assert_eq!(faded(3.0).a, 1.0);
     assert_eq!(faded(-3.0).a, 0.0);
 }
+
+#[test]
+fn a_button_is_held_only_while_the_pointer_is_on_it() {
+    let rect = Rect::new(10.0, 10.0, 50.0, 50.0);
+    assert!(is_held_on(rect, Some((20.0, 20.0))));
+    assert!(!is_held_on(rect, Some((80.0, 20.0))));
+    assert!(!is_held_on(rect, None));
+}

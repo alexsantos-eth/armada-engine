@@ -4,7 +4,7 @@
 use iso::economy::MerchantKind;
 use macroquad::prelude::*;
 
-use super::draw::{draw_icon, draw_label, draw_piece, fit_size, rgb, text_width};
+use super::draw::{draw_icon, draw_label, draw_piece, fit_size, rgb, sunk, text_width};
 use super::frame::ShopFrame;
 use super::skin::ClaySkin;
 use crate::shop::{MarketMark, ShopLayout, ShopRow, Tab, mark_pose, mark_rect};
@@ -105,10 +105,21 @@ fn coin_and_text(skin: &ClaySkin, text: &str, (x, top): (f32, f32), side: f32, f
 }
 
 fn draw_row(skin: &ClaySkin, row: &ShopRow, rect: Rect, selected: bool) {
+    sunk(rect, row.enabled, |held| {
+        draw_row_body(skin, row, rect, selected, held)
+    });
+}
+
+fn draw_row_body(skin: &ClaySkin, row: &ShopRow, rect: Rect, selected: bool, held: bool) {
     let ink = rgb(skin.palette.ink, 1.0);
     let umber = rgb(skin.palette.umber, 1.0);
     let red = rgb(skin.palette.red, 1.0);
-    draw_piece(skin, row_piece(selected, row.enabled), rect, 1.0);
+    let piece = if held {
+        "shop_row_pressed"
+    } else {
+        row_piece(selected, row.enabled)
+    };
+    draw_piece(skin, piece, rect, 1.0);
     let icon_at = row_icon(rect);
     let side = icon_at.w;
     if let Some(texture) = skin.items.get(&row.icon) {
@@ -186,13 +197,22 @@ pub(crate) fn draw_shop(skin: &ClaySkin, frame: &ShopFrame, layout: &ShopLayout)
     };
     for &(tab, rect, name) in tabs {
         let active = frame.tab == tab;
-        draw_piece(skin, tab_piece(active), rect, 1.0);
-        // The name keeps a padding of TAB_PAD on each side, and shrinks to keep it.
-        let size = fit_size(skin, name, 24.0, rect.w - 2.0 * TAB_PAD);
-        centred(skin, name, rect, size, ink, ink);
+        sunk(rect, true, |held| {
+            let piece = if held {
+                "shop_row_pressed"
+            } else {
+                tab_piece(active)
+            };
+            draw_piece(skin, piece, rect, 1.0);
+            // The name keeps a padding of TAB_PAD on each side, and shrinks to keep it.
+            let size = fit_size(skin, name, 24.0, rect.w - 2.0 * TAB_PAD);
+            centred(skin, name, rect, size, ink, ink);
+        });
     }
-    draw_piece(skin, "badge", layout.close, 1.0);
-    centred(skin, "X", layout.close, 22.0, ink, ink);
+    sunk(layout.close, true, |_| {
+        draw_piece(skin, "badge", layout.close, 1.0);
+        centred(skin, "X", layout.close, 22.0, ink, ink);
+    });
     if frame.rows.is_empty() {
         let empty = empty_note(frame.tab);
         let area = layout.rows.first().copied().unwrap_or(layout.panel);

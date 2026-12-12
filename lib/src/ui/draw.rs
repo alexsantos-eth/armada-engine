@@ -43,6 +43,44 @@ fn faded(alpha: f32) -> Color {
     Color::new(1.0, 1.0, 1.0, alpha.clamp(0.0, 1.0))
 }
 
+/// How far a held button slides into its own shadow, and how much it shrinks (the kit's `--ac-press-*`).
+pub(super) const PRESS_OFFSET: (f32, f32) = (3.0, 4.0);
+pub(super) const PRESS_SCALE: f32 = 0.96;
+
+/// Where the pointer is while it is held down: the mouse button, or the first touch.
+pub(super) fn held_pointer() -> Option<(f32, f32)> {
+    if is_mouse_button_down(MouseButton::Left) {
+        return Some(mouse_position());
+    }
+    touches()
+        .iter()
+        .find(|touch| {
+            matches!(
+                touch.phase,
+                TouchPhase::Started | TouchPhase::Moved | TouchPhase::Stationary
+            )
+        })
+        .map(|touch| (touch.position.x, touch.position.y))
+}
+
+/// Whether the held pointer is on `rect`.
+pub(super) fn is_held_on(rect: Rect, pointer: Option<(f32, f32)>) -> bool {
+    pointer.is_some_and(|(x, y)| rect.contains(vec2(x, y)))
+}
+
+/// Paints a button of the world: `paint` is told whether the pointer is held on it, and when it
+/// is the button is drawn sunk into its shadow, as the editor's buttons are.
+pub(super) fn sunk(rect: Rect, pressable: bool, paint: impl FnOnce(bool)) {
+    if pressable && is_held_on(rect, held_pointer()) {
+        let pivot = (rect.x + rect.w / 2.0, rect.y + rect.h / 2.0);
+        posed(pivot, (PRESS_SCALE, PRESS_SCALE), 0.0, PRESS_OFFSET, || {
+            paint(true)
+        });
+    } else {
+        paint(false);
+    }
+}
+
 /// Runs `paint` with everything posed around `pivot`.
 pub(super) fn posed(
     pivot: (f32, f32),
@@ -390,7 +428,7 @@ fn draw_backpack(skin: &ClaySkin, hud: &ClayHud, layout: &HudLayout) {
     } else {
         "backpack_closed"
     };
-    draw_piece(skin, piece, *rect, 1.0);
+    sunk(*rect, true, |_| draw_piece(skin, piece, *rect, 1.0));
 }
 
 /// Paints the floating touch stick with the kit: the base, the knob (red while running) and, when
