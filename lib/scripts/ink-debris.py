@@ -18,6 +18,7 @@ then lib/scripts/build-atlas.sh. Each piece goes into its folder, lib/assets/deb
 """
 
 import importlib.util
+import json
 import shutil
 import sys
 import zlib
@@ -72,7 +73,9 @@ def main(names):
         normals = path.with_name("normal.png")
         if normals.exists():
             shutil.copyfile(normals, folder / "normal.png")
-        asset_tree.write_data(asset)
+        # a wide piece is drawn on a bigger canvas: the ink copy keeps its footprint or it would shrink
+        tiles = json.loads(path.with_name("data.json").read_text()).get("tiles") if path.with_name("data.json").exists() else None
+        asset_tree.write_data(asset, tiles=tiles)
     print(f"{len(paths)} pieces inked")
 
 
