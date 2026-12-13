@@ -26,6 +26,11 @@ const SMOKE_DRIFT: (f64, f64) = (0.10, 0.09);
 /// Alpha of a wisp of smoke at mid-life.
 const SMOKE_ALPHA: f64 = 0.5;
 
+/// The glow around a fire's spark: layers of `(size as a multiple of the spark's, alpha)`.
+const SPARK_HALO: [(f64, f32); 2] = [(7.0, 0.05), (3.5, 0.13)];
+/// The tone of that glow.
+const SPARK_HALO_TONE: u32 = 0xffc866;
+
 /// A fire burning on a column: its cell centre in columns and the ground under it in blocks.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct FireSpot {
@@ -184,12 +189,31 @@ impl Fire {
                     )
                 }
             };
+            let at = VoxelAt {
+                x: ember.x,
+                y: ember.y,
+                height: ember.height,
+            };
+            if ember.kind == EmberKind::Spark {
+                // A soft glow under the spark: two translucent layers, wide and faint under tight.
+                let glow = colours[0].a;
+                for (scale, strength) in SPARK_HALO {
+                    let tone = colour(SPARK_HALO_TONE, glow * strength);
+                    draws.push(
+                        voxel_draw(
+                            at,
+                            sort_key(&ember.source, projection),
+                            size * scale,
+                            [tone; 3],
+                            projection,
+                            box_height,
+                        )
+                        .cloud(),
+                    );
+                }
+            }
             let draw = voxel_draw(
-                VoxelAt {
-                    x: ember.x,
-                    y: ember.y,
-                    height: ember.height,
-                },
+                at,
                 sort_key(&ember.source, projection),
                 size,
                 colours,
@@ -348,6 +372,7 @@ pub(crate) fn fade(age_ms: f64, life_ms: f64) -> f64 {
 }
 
 /// Where a voxel stands: a column point and the blocks above elevation zero.
+#[derive(Clone, Copy)]
 pub(crate) struct VoxelAt {
     pub(crate) x: f64,
     pub(crate) y: f64,

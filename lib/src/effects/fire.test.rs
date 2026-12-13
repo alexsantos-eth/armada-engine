@@ -183,3 +183,28 @@ fn flames_share_the_sprite_key_so_a_player_in_the_fire_cell_in_front_draws_over_
         assert_eq!(compare_draw_keys(&player, &flames).is_gt(), over);
     }
 }
+
+#[test]
+fn each_spark_is_drawn_with_its_glow_and_smoke_without() {
+    let projection = ProjectionConfig {
+        tile_width: 64.0,
+        tile_height: 32.0,
+        elevation_step: Some(16.0),
+        origin_x: 0.0,
+        origin_y: 0.0,
+    };
+    let mut fire = Fire::new(3);
+    run(&mut fire, 2.0, &[spot()]);
+    let sparks = fire
+        .embers
+        .iter()
+        .filter(|e| e.kind == EmberKind::Spark)
+        .count();
+    let mut draws = Vec::new();
+    fire.collect(&[spot()], 0.0, projection, &mut draws);
+    let flames = flames(0.0, spot_phase(&spot())).len();
+    assert_eq!(
+        draws.len(),
+        flames + fire.embers.len() + sparks * SPARK_HALO.len()
+    );
+}
