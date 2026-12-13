@@ -13,8 +13,6 @@ pub(crate) const HOLD_MS: f64 = 300.0;
 pub(crate) const SWIPE_MS: f64 = 350.0;
 /// How far the second finger must travel from where it landed to be a swipe, in pixels.
 pub(crate) const SWIPE_MIN_PX: f32 = 36.0;
-/// How long a second finger must stay put before it counts as a held jump, in milliseconds.
-pub(crate) const JUMP_DECIDE_MS: f64 = 90.0;
 
 /// The lifecycle phase of one touch, mirroring macroquad's `TouchPhase` without it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -93,14 +91,13 @@ struct Pinch {
     stick: Stick,
 }
 
-/// The second finger while the stick pushes: a tap or a short rest jumps, a swipe throws.
+/// The second finger while the stick pushes: it jumps the moment it lands, and a swipe also throws.
 #[derive(Clone, Copy, Debug)]
 struct Second {
     id: u64,
     start: (f32, f32),
     started_ms: f64,
     swiping: bool,
-    jumped: bool,
 }
 
 /// The finger that drives the stick.
@@ -329,8 +326,7 @@ impl TouchControls {
             f64::from(layout.radius),
             self.run_active,
         );
-        let tapped = self.follow_second(touches, now_ms);
-        jump_pressed |= tapped;
+        self.follow_second(touches, now_ms);
         if pushed.magnitude > 0.0 {
             stick.still_since_ms = now_ms;
             if self.second.is_none()
@@ -343,8 +339,9 @@ impl TouchControls {
                     start: (touch.x, touch.y),
                     started_ms: now_ms,
                     swiping: false,
-                    jumped: false,
                 });
+                self.jump_touch = Some(touch.id);
+                jump_pressed = true;
             }
         }
 
@@ -357,57 +354,45 @@ impl TouchControls {
             magnitude: pushed.magnitude,
             run: pushed.run,
             jump_pressed,
-            jump_held: self.jump_held(touches) || tapped,
+            jump_held: self.jump_held(touches) || jump_pressed,
             gather_held: gathering,
         }
     }
 
-    /// Follows the second finger of a pushed stick: a tap, or a rest of [`JUMP_DECIDE_MS`], is a
-    /// jump; travelling [`SWIPE_MIN_PX`] makes it a swipe, which throws when it lifts. Returns
-    /// whether a jump fires this frame.
-    fn follow_second(&mut self, touches: &[RawTouch], now_ms: f64) -> bool {
+    /// Follows the second finger of a pushed stick, which jumped when it landed: once it travels
+    /// [`SWIPE_MIN_PX`] it is a swipe, which lets go of the jump (a short hop) and throws when it
+    /// lifts within [`SWIPE_MS`].
+    fn follow_second(&mut self, touches: &[RawTouch], now_ms: f64) {
         let Some(mut second) = self.second else {
-            return false;
+            return;
         };
         let touch = touches.iter().find(|t| t.id == second.id);
         let live =
             touch.filter(|t| !matches!(t.phase, RawTouchPhase::Ended | RawTouchPhase::Cancelled));
         let at = touch.map_or(second.start, |t| (t.x, t.y));
         let travelled = (at.0 - second.start.0).hypot(at.1 - second.start.1);
-        let mut jump = false;
         if live.is_some() {
-            second.swiping |= travelled >= SWIPE_MIN_PX;
-            if !second.swiping && !second.jumped && now_ms - second.started_ms >= JUMP_DECIDE_MS {
-                second.jumped = true;
-                self.jump_touch = Some(second.id);
-                jump = true;
+            if !second.swiping && travelled >= SWIPE_MIN_PX {
+                second.swiping = true;
+                self.jump_touch = None;
             }
             self.second = Some(second);
-            return jump;
+            return;
         }
         self.second = None;
         let cancelled = touch.is_some_and(|t| t.phase == RawTouchPhase::Cancelled);
-        if second.swiping || travelled >= SWIPE_MIN_PX {
-            if !cancelled
-                && let Some(offset) = swipe_offset(
-                    second.start,
-                    second.started_ms,
-                    touch.unwrap_or(&RawTouch {
-                        id: second.id,
-                        phase: RawTouchPhase::Ended,
-                        x: at.0,
-                        y: at.1,
-                    }),
-                    now_ms,
-                )
-            {
-                self.flicked = Some(offset);
-            }
-        } else if !second.jumped && !cancelled {
-            self.jump_touch = Some(second.id);
-            jump = true;
+        if cancelled {
+            return;
         }
-        jump
+        let end = RawTouch {
+            id: second.id,
+            phase: RawTouchPhase::Ended,
+            x: at.0,
+            y: at.1,
+        };
+        if let Some(offset) = swipe_offset(second.start, second.started_ms, &end, now_ms) {
+            self.flicked = Some(offset);
+        }
     }
 
     /// Whether the jump touch fired by the controls is still down.
