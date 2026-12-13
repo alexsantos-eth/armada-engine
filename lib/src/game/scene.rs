@@ -961,6 +961,7 @@ impl Game {
                         ground: elevation,
                         light: 1.0,
                         steady: false,
+                        tint: None,
                     });
                 }
                 if let Some(kind) = entity.effect() {
@@ -972,6 +973,7 @@ impl Game {
                             ground: elevation,
                             light: 1.0,
                             steady: false,
+                            tint: None,
                         },
                     });
                 }
@@ -1883,6 +1885,7 @@ impl Game {
                         ground: elevation + lift,
                         light: entity.light() as f32,
                         steady: false,
+                        tint: None,
                     });
                 }
                 if let Some(volume) = volume {

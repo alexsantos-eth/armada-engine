@@ -12,6 +12,7 @@ fn spot(kind: EntityEffect) -> EffectSpot {
             ground: 2.0,
             light: 1.0,
             steady: false,
+            tint: None,
         },
     }
 }

@@ -63,3 +63,11 @@ fn the_sparks_glow_until_they_burn_out() {
     sparks.update(2000.0);
     assert!(sparks.lamp().is_none());
 }
+
+#[test]
+fn the_glow_takes_the_colour_of_the_sparks() {
+    let mut sparks = PickupSparks::default();
+    sparks.burst(ItemRarity::Rare, (0.0, 0.0), 0.5, 0.0);
+    let lamp = sparks.lamp().expect("lit");
+    assert_eq!(lamp.tint, Some(ItemRarity::Rare.spark_tones()[1]));
+}

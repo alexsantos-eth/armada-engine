@@ -40,6 +40,8 @@ pub struct FireSpot {
     pub light: f32,
     /// Burns at a constant strength, with no flicker.
     pub steady: bool,
+    /// The colour of its bloom as `0xRRGGBB`; `None` for the default warm yellow.
+    pub tint: Option<u32>,
 }
 
 /// One tongue of flame: where it stands in the cell, how it is drawn.

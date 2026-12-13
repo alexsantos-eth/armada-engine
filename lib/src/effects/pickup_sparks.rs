@@ -44,6 +44,7 @@ pub struct PickupSparks {
     sparks: Vec<Spark>,
     ground: f64,
     at: (f64, f64),
+    tint: u32,
     rng: u64,
 }
 
@@ -53,6 +54,7 @@ impl Default for PickupSparks {
             sparks: Vec::new(),
             ground: 0.0,
             at: (0.0, 0.0),
+            tint: 0xffffff,
             rng: 0x5BA2_C0DE_0000_0001,
         }
     }
@@ -65,6 +67,7 @@ impl PickupSparks {
         self.ground = ground;
         self.at = (x, y);
         let tones = rarity.spark_tones();
+        self.tint = tones[1];
         for _ in 0..spark_count(rarity) {
             if self.sparks.len() >= MAX_SPARKS {
                 break;
@@ -119,6 +122,7 @@ impl PickupSparks {
             ground: mean(|spark| spark.z) - FIRE_LIGHT_HEIGHT,
             light: (SPARK_LIGHT * (bright / FULL_BURST).min(1.0)) as f32,
             steady: true,
+            tint: Some(self.tint),
         })
     }
 
@@ -132,6 +136,7 @@ impl PickupSparks {
                 ground: self.ground,
                 light: 1.0,
                 steady: false,
+                tint: None,
             },
             projection,
         );
