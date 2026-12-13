@@ -1,0 +1,40 @@
+{
+  "world": "procedural",
+  "window": [
+    1280,
+    800
+  ],
+  "zoom": 1.2,
+  "phase": "day",
+  "centre": [
+    100,
+    370
+  ],
+  "player": [
+    100,
+    370
+  ],
+  "steps": [
+    "settle",
+    {
+      "teleport": [
+        90,
+        342
+      ]
+    },
+    "settle",
+    {
+      "minimap": "open"
+    },
+    {
+      "wait": {
+        "frames": 3
+      }
+    },
+    {
+      "shot": "minimap-snow.png"
+    }
+  ],
+  "out": "shots",
+  "maxFrames": 8000
+}

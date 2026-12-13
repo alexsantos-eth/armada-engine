@@ -1,6 +1,7 @@
 //! Paints the compass button and the minimap: the terrain texture turned to the game's isometric
 //! view under the kit's round frame, the player's pin in the middle and their column under it.
 
+use iso::economy::MerchantKind;
 use iso::i18n::tr_with;
 use macroquad::prelude::*;
 
@@ -14,6 +15,8 @@ use super::skin::ClaySkin;
 const WINDOW_SHARE: f32 = 0.9;
 /// The pin's share of the frame's width.
 const PIN_SHARE: f32 = 0.15;
+/// A merchant mark's share of the frame's width.
+const MARK_SHARE: f32 = 0.18;
 /// The coordinates label's height.
 const LABEL_SIZE: f32 = 16.0;
 
@@ -45,6 +48,21 @@ pub(super) fn draw_minimap(skin: &ClaySkin, hud: &ClayHud, layout: &HudLayout) {
         },
     );
     draw_piece(skin, "minimap_frame", frame, 1.0);
+    let cell = window / (2 * super::minimap::RADIUS + 1) as f32;
+    let size = frame.w * MARK_SHARE;
+    for mark in &hud.minimap.marks {
+        let (x, y) = super::minimap::mark_offset(mark.dx, mark.dy, cell);
+        let piece = match mark.kind {
+            MerchantKind::Market => "market_mark",
+            MerchantKind::Smithy => "smithy_mark",
+        };
+        draw_piece(
+            skin,
+            piece,
+            Rect::new(cx + x - size / 2.0, cy + y - size / 2.0, size, size),
+            1.0,
+        );
+    }
     let pin = frame.w * PIN_SHARE;
     draw_piece(
         skin,

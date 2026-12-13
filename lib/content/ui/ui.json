@@ -19,7 +19,8 @@
     "map_ground": "#a07850",
     "map_grass": "#7fae4a",
     "map_path": "#cfa66a",
-    "map_ice": "#cfe6ee",
+    "map_ice": "#8fd0f0",
+    "map_snow": "#f7fafc",
     "map_unseen": "#2c2a24"
   },
   "pieces": {

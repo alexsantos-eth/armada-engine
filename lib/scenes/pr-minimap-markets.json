@@ -1,0 +1,22 @@
+{
+  "world": "procedural",
+  "window": [1280, 800],
+  "zoom": 1.6,
+  "phase": "day",
+  "centre": [-12, 142],
+  "player": [-12, 142],
+  "edits": [
+    { "surface": { "at": [-16, 141], "material": "grass" } },
+    { "place": { "at": [-16, 141], "blueprint": "market_stall" } },
+    { "surface": { "at": [-8, 147], "material": "grass" } },
+    { "place": { "at": [-8, 147], "blueprint": "smithy" } }
+  ],
+  "steps": [
+    "settle",
+    { "minimap": "open" },
+    { "wait": { "frames": 5 } },
+    { "shot": "minimap-markets.png" }
+  ],
+  "out": "shots",
+  "maxFrames": 1600
+}
