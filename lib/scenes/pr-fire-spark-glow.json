@@ -1,0 +1,49 @@
+{
+  "world": "blank",
+  "window": [
+    1200,
+    760
+  ],
+  "zoom": 2.4,
+  "phase": "night",
+  "centre": [
+    16,
+    16
+  ],
+  "player": [
+    16,
+    16
+  ],
+  "edits": [
+    {
+      "place": {
+        "at": [
+          16,
+          16
+        ],
+        "blueprint": "campfire"
+      }
+    }
+  ],
+  "steps": [
+    "settle",
+    {
+      "wait": {
+        "frames": 150
+      }
+    },
+    {
+      "shot": "fire-glow-1.png"
+    },
+    {
+      "wait": {
+        "frames": 40
+      }
+    },
+    {
+      "shot": "fire-glow-2.png"
+    }
+  ],
+  "out": "shots-fire-spark-glow",
+  "maxFrames": 1200
+}
