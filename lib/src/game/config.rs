@@ -2,14 +2,11 @@
 //! knobs.
 
 use iso::assets::{TEMPLATE_BLOCK_HEIGHT, TEMPLATE_TILE_WIDTH};
-use iso::grid::WorldCoord;
 use iso::world::ChunkRadii;
 
 /// The game's display name: window title, the `.app` bundle name and the per-user support directory
 /// on macOS.
 pub const GAME_TITLE: &str = "Yorch Adventure";
-/// Diagnostic centre of the world; the player spawns near here.
-pub const PREVIEW_CENTRE: WorldCoord = iso::entities::SPAWN_CENTRE;
 /// The one chunk the world editor loads flat and edits; the `/maker` route starts there.
 pub const MAKER_CHUNK: iso::grid::ChunkCoord = iso::grid::ChunkCoord { cx: 0, cy: 0 };
 /// The scene's zoom: how wide one tile is drawn, in screen pixels.

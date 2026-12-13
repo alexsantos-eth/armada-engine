@@ -1152,3 +1152,19 @@ fn the_main_road_takes_one_verge_column_and_only_the_main_road_does() {
     }
     assert!(widened > 0, "the main road is widened somewhere");
 }
+
+#[test]
+fn the_spawn_gate_is_the_road_end_of_a_village_near_the_origin_for_any_seed() {
+    let catalog = catalog();
+    let reach = i64::from(catalog.spacing) * i64::from(SPAWN_SITE_RINGS + 2);
+    for seed in 0..40 {
+        let world = WorldSettlements::new(seed, &catalog);
+        let gate = world.spawn_gate().expect("a village within reach");
+        assert_eq!(world.spawn_gate(), Some(gate), "cached, so stable");
+        assert!(i64::from(gate.x).abs().max(i64::from(gate.y).abs()) < reach);
+        assert_eq!(
+            WorldSettlements::new(seed, &catalog).spawn_gate(),
+            Some(gate)
+        );
+    }
+}

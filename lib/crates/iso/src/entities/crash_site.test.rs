@@ -26,9 +26,12 @@ fn field(surface: impl Fn(i32, i32) -> TerrainMaterial) -> Vec<TerrainColumn> {
 fn the_ship_lies_behind_the_spawn_on_open_grass() {
     let columns = field(|_, _| TerrainMaterial::Grass);
     let mut placed = SpatialIndex::new();
-    let ship = raise_crashed_ship(&columns, &catalog(), &mut placed).expect("a ship");
+    let ship = raise_crashed_ship(&columns, &catalog(), &mut placed, SPAWN_CENTRE).expect("a ship");
     assert_eq!(ship.type_(), CRASHED_SHIP);
-    assert_eq!((ship.x(), ship.y()), (IDEAL_ANCHOR.x, IDEAL_ANCHOR.y));
+    assert_eq!(
+        (ship.x(), ship.y()),
+        (ideal_anchor(SPAWN_CENTRE).x, ideal_anchor(SPAWN_CENTRE).y)
+    );
     assert!(!placed.is_occupied(SPAWN_CENTRE));
 }
 
@@ -42,7 +45,7 @@ fn the_ship_lies_on_sand_and_keeps_off_the_water() {
         }
     });
     let mut placed = SpatialIndex::new();
-    let ship = raise_crashed_ship(&columns, &catalog(), &mut placed).expect("a ship");
+    let ship = raise_crashed_ship(&columns, &catalog(), &mut placed, SPAWN_CENTRE).expect("a ship");
     assert!(ship.x() >= SPAWN_CENTRE.x - 2);
     assert!(!placed.is_occupied(SPAWN_CENTRE));
 }
@@ -50,10 +53,10 @@ fn the_ship_lies_on_sand_and_keeps_off_the_water() {
 #[test]
 fn no_ship_without_grass_or_without_the_spawn_in_view() {
     let sea = field(|_, _| TerrainMaterial::Water);
-    assert!(raise_crashed_ship(&sea, &catalog(), &mut SpatialIndex::new()).is_none());
+    assert!(raise_crashed_ship(&sea, &catalog(), &mut SpatialIndex::new(), SPAWN_CENTRE).is_none());
     let far: Vec<TerrainColumn> = field(|_, _| TerrainMaterial::Grass)
         .into_iter()
         .filter(|column| column.coord.x > SPAWN_CENTRE.x)
         .collect();
-    assert!(raise_crashed_ship(&far, &catalog(), &mut SpatialIndex::new()).is_none());
+    assert!(raise_crashed_ship(&far, &catalog(), &mut SpatialIndex::new(), SPAWN_CENTRE).is_none());
 }

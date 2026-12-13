@@ -2,11 +2,16 @@
 //! which semantic zone owns each of their columns.
 
 use std::collections::HashMap;
+use std::sync::OnceLock;
 
 use super::catalog::{LayoutRules, SettlementCatalog, ZoneProfile, ZoneRole};
 use crate::grid::{WorldCoord, WorldRect};
 use crate::terrain::{TerrainGenerator, TerrainMaterial, derive_seed, noise::lattice_at};
 
+/// Rings of candidate sites around the origin that the spawn looks through for a settlement.
+pub const SPAWN_SITE_RINGS: i32 = 3;
+/// Columns the spawn stands in from the outer end of a road, so the first houses are in view.
+const SPAWN_INWARD: i32 = 4;
 /// Label for the stream that decides which candidate site hosts a settlement.
 const SITE_LABEL: &str = "settlements-site";
 /// Label for the stream that jitters a settlement off its site, along x.
@@ -432,6 +437,7 @@ pub struct WorldSettlements {
     shape: u64,
     pub(super) road: u64,
     ground: Option<TerrainGenerator>,
+    gate: OnceLock<Option<WorldCoord>>,
 }
 
 impl WorldSettlements {
@@ -450,6 +456,7 @@ impl WorldSettlements {
             shape: derive_seed(seed, SHAPE_LABEL),
             road: derive_seed(seed, ROAD_LABEL),
             ground: None,
+            gate: OnceLock::new(),
         }
     }
 
@@ -459,6 +466,46 @@ impl WorldSettlements {
     pub fn on_ground(mut self, generator: TerrainGenerator) -> Self {
         self.ground = Some(generator);
         self
+    }
+
+    /// A column on a road of the settlement nearest the world's origin, where a new player
+    /// stands: a few columns in from the road's outer end and off the village, with its streets in view. `None` when
+    /// no settlement lies within [`SPAWN_SITE_RINGS`] sites of the origin.
+    pub fn spawn_gate(&self) -> Option<WorldCoord> {
+        *self.gate.get_or_init(|| {
+            let distance = |gate: &WorldCoord| i64::from(gate.x).pow(2) + i64::from(gate.y).pow(2);
+            let mut best: Option<WorldCoord> = None;
+            for ring in 0..=SPAWN_SITE_RINGS {
+                for site_x in -ring..=ring {
+                    for site_y in -ring..=ring {
+                        if site_x.abs().max(site_y.abs()) != ring {
+                            continue;
+                        }
+                        let Some(settlement) = self.settlement_of_site(site_x, site_y) else {
+                            continue;
+                        };
+                        let inward = [(1, 0), (-1, 0), (0, 1), (0, -1)];
+                        for (gate, (dx, dy)) in settlement.gates().into_iter().zip(inward) {
+                            let gate = WorldCoord {
+                                x: gate.x + dx * SPAWN_INWARD,
+                                y: gate.y + dy * SPAWN_INWARD,
+                            };
+                            let nearer = best.is_none_or(|held| {
+                                (distance(&gate), gate.x, gate.y)
+                                    < (distance(&held), held.x, held.y)
+                            });
+                            if nearer {
+                                best = Some(gate);
+                            }
+                        }
+                    }
+                }
+                if best.is_some() {
+                    break;
+                }
+            }
+            best
+        })
     }
 
     /// The content this field was built from.

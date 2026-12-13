@@ -195,6 +195,7 @@ impl PlacementPass {
                     columns,
                     catalog,
                     &mut self.placed,
+                    crate::entities::crash_site::spawn_centre(content.settlements),
                 ) {
                     self.entities.push(ship);
                 }
