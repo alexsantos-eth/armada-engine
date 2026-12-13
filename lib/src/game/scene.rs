@@ -1847,6 +1847,7 @@ impl Game {
         }
         let projection = view.projection;
         self.float_wisp(view);
+        self.lit_fires.extend(self.pickup_sparks.lamp());
         let screen = (f64::from(screen_width()), f64::from(screen_height()));
         let margin = crate::lighting::fire_light::LIGHT_MARGIN_TILES * projection.tile_width;
         for coord in chunks {

@@ -50,3 +50,16 @@ fn a_burst_is_drawn_as_voxels() {
     sparks.collect(projection, &mut draws);
     assert_eq!(draws.len(), 8);
 }
+
+#[test]
+fn the_sparks_glow_until_they_burn_out() {
+    let mut sparks = PickupSparks::default();
+    assert!(sparks.lamp().is_none());
+    sparks.burst(ItemRarity::Epic, (3.0, 4.0), 0.5, 0.0);
+    sparks.update(300.0);
+    let lamp = sparks.lamp().expect("lit");
+    assert!(lamp.steady && lamp.light > 0.0);
+    assert!((lamp.x - 3.0).abs() < 1.0 && (lamp.y - 4.0).abs() < 1.0);
+    sparks.update(2000.0);
+    assert!(sparks.lamp().is_none());
+}

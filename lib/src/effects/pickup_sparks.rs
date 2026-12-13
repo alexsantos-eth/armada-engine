@@ -6,6 +6,7 @@ use iso::projection::ProjectionConfig;
 
 use crate::assets::sprites::SpriteDraw;
 use crate::effects::fire::{FireSpot, VoxelAt, colour, fade, sort_key, voxel_draw};
+use crate::lighting::fire_light::FIRE_LIGHT_HEIGHT;
 
 /// Sparks alive at once.
 pub const MAX_SPARKS: usize = 160;
@@ -14,6 +15,11 @@ pub const MAX_SPARKS: usize = 160;
 pub fn spark_count(rarity: ItemRarity) -> usize {
     8 + 4 * rarity as usize
 }
+
+/// Strength of the lamp of a full burst, as a share of a campfire's.
+const SPARK_LIGHT: f64 = 0.6;
+/// Summed brightness of the sparks at which the lamp is at full strength.
+const FULL_BURST: f64 = 8.0;
 
 /// Blocks per second squared the sparks fall back at.
 const GRAVITY: f64 = 1.3;
@@ -92,6 +98,28 @@ impl PickupSparks {
             spark.vz -= GRAVITY * dt;
         }
         self.sparks.retain(|spark| spark.age_ms < spark.life_ms);
+    }
+
+    /// The glow the sparks give off, for the bloom: one lamp at their middle, as strong as the
+    /// sparks still alive are bright. `None` once they are all out.
+    pub fn lamp(&self) -> Option<FireSpot> {
+        if self.sparks.is_empty() {
+            return None;
+        }
+        let count = self.sparks.len() as f64;
+        let mean = |pick: fn(&Spark) -> f64| self.sparks.iter().map(pick).sum::<f64>() / count;
+        let bright: f64 = self
+            .sparks
+            .iter()
+            .map(|spark| fade(spark.age_ms, spark.life_ms))
+            .sum();
+        Some(FireSpot {
+            x: mean(|spark| spark.x),
+            y: mean(|spark| spark.y),
+            ground: mean(|spark| spark.z) - FIRE_LIGHT_HEIGHT,
+            light: (SPARK_LIGHT * (bright / FULL_BURST).min(1.0)) as f32,
+            steady: true,
+        })
     }
 
     /// Queues the sparks as voxels in the scene's depth order.
