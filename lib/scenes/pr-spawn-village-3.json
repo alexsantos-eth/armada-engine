@@ -1,0 +1,13 @@
+{
+  "world": "procedural",
+  "seed": 23757,
+  "window": [1280, 800],
+  "zoom": 1.0,
+  "phase": "day",
+  "steps": [
+    "settle",
+    { "shot": "spawn-seed-3.png" }
+  ],
+  "out": "shots",
+  "maxFrames": 1500
+}

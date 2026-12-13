@@ -25,8 +25,6 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 
 - [`GAME_TITLE`](config.rs) — Nombre visible del juego: título de la ventana, nombre del `.app` y carpeta de soporte en macOS. Es el único sitio donde renombrar el juego.
   - Declaración: `pub const GAME_TITLE: &str = "Yorch Adventure";`
-- [`PREVIEW_CENTRE`](config.rs) — Centro de diagnóstico del mundo; el jugador nace cerca de él.
-  - Declaración: `pub const PREVIEW_CENTRE: WorldCoord = WorldCoord { x: -120, y: -72 };`
 - [`MAKER_CHUNK`](config.rs) — El único chunk que el editor de mundo carga plano y edita; la ruta `/maker` empieza ahí.
   - Declaración: `pub const MAKER_CHUNK: iso::grid::ChunkCoord = iso::grid::ChunkCoord { cx: 0, cy: 0 };`
 - [`PREVIEW_TILE_WIDTH`](config.rs) — Zoom de la escena: ancho de una casilla en píxeles de pantalla.
