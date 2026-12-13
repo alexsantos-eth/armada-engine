@@ -201,10 +201,33 @@ fn each_spark_is_drawn_with_its_glow_and_smoke_without() {
         .filter(|e| e.kind == EmberKind::Spark)
         .count();
     let mut draws = Vec::new();
-    fire.collect(&[spot()], 0.0, projection, &mut draws);
+    let mut emissive = Vec::new();
+    fire.collect(&[spot()], 0.0, projection, (&mut draws, &mut emissive), 0.0);
+    assert!(emissive.is_empty());
     let flames = flames(0.0, spot_phase(&spot())).len();
     assert_eq!(
         draws.len(),
         flames + fire.embers.len() + sparks * SPARK_HALO.len()
     );
+}
+
+#[test]
+fn at_night_the_sparks_of_a_fire_also_go_to_the_emissive_pass() {
+    let projection = ProjectionConfig {
+        tile_width: 64.0,
+        tile_height: 32.0,
+        elevation_step: Some(16.0),
+        origin_x: 0.0,
+        origin_y: 0.0,
+    };
+    let mut fire = Fire::new(3);
+    run(&mut fire, 2.0, &[spot()]);
+    let sparks = fire
+        .embers
+        .iter()
+        .filter(|e| e.kind == EmberKind::Spark)
+        .count();
+    let (mut draws, mut emissive) = (Vec::new(), Vec::new());
+    fire.collect(&[spot()], 0.0, projection, (&mut draws, &mut emissive), 1.0);
+    assert_eq!(emissive.len(), sparks * (SPARK_HALO.len() + 1));
 }

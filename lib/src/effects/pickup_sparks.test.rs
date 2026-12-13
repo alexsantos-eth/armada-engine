@@ -47,7 +47,26 @@ fn a_burst_is_drawn_as_voxels() {
     };
     let mut draws = Vec::new();
     sparks.update(200.0);
-    sparks.collect(projection, &mut draws);
+    let mut emissive = Vec::new();
+    sparks.collect(projection, (&mut draws, &mut emissive), 0.0);
+    assert!(emissive.is_empty());
     // Each spark and its layers of glow.
     assert_eq!(draws.len(), 8 * (1 + HALO_LAYERS.len()));
+}
+
+#[test]
+fn at_night_the_sparks_are_queued_again_to_shine_over_the_tint() {
+    let mut sparks = PickupSparks::default();
+    sparks.burst(ItemRarity::Common, (1.0, 1.0), 0.2, 0.0);
+    let projection = ProjectionConfig {
+        tile_width: 64.0,
+        tile_height: 32.0,
+        elevation_step: Some(16.0),
+        origin_x: 0.0,
+        origin_y: 0.0,
+    };
+    sparks.update(200.0);
+    let (mut draws, mut emissive) = (Vec::new(), Vec::new());
+    sparks.collect(projection, (&mut draws, &mut emissive), 1.0);
+    assert_eq!(emissive.len(), draws.len());
 }

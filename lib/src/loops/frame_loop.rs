@@ -161,6 +161,10 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
             game.menu_blur,
             (&lamps, tile),
         );
+        // What glows at night goes over the graded scene, so the night tint never darkens it.
+        if !game.emissive.is_empty() {
+            draw_sorted(&mut game.atlas, None, &mut game.emissive);
+        }
         if !marks_in_scene && let Some(skin) = game.clay_skin.as_ref().filter(|_| game.streams) {
             crate::ui::draw_market_marks(skin, &game.market_marks, game.clay_hud.clock_ms);
         }

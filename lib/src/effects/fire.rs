@@ -151,7 +151,8 @@ impl Fire {
         spots: &[FireSpot],
         time_ms: f64,
         projection: ProjectionConfig,
-        draws: &mut Vec<SpriteDraw>,
+        (draws, emissive): (&mut Vec<SpriteDraw>, &mut Vec<SpriteDraw>),
+        night: f32,
     ) {
         let box_height = projection.elevation_step.unwrap_or(projection.tile_height);
         for spot in spots {
@@ -198,18 +199,31 @@ impl Fire {
                 // A soft glow under the spark: two translucent layers, wide and faint under tight.
                 let glow = colours[0].a;
                 for (scale, strength) in SPARK_HALO {
-                    let tone = colour(SPARK_HALO_TONE, glow * strength);
-                    draws.push(
+                    let layer = |share: f32| {
                         voxel_draw(
                             at,
                             sort_key(&ember.source, projection),
                             size * scale,
-                            [tone; 3],
+                            [colour(SPARK_HALO_TONE, glow * strength * share); 3],
                             projection,
                             box_height,
                         )
-                        .cloud(),
-                    );
+                        .cloud()
+                    };
+                    draws.push(layer(1.0));
+                    if night > 0.0 {
+                        emissive.push(layer(night));
+                    }
+                }
+                if night > 0.0 {
+                    emissive.push(voxel_draw(
+                        at,
+                        sort_key(&ember.source, projection),
+                        size,
+                        colours.map(|c| Color::new(c.r, c.g, c.b, c.a * night)),
+                        projection,
+                        box_height,
+                    ));
                 }
             }
             let draw = voxel_draw(
