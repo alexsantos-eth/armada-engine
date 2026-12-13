@@ -1,0 +1,78 @@
+{
+  "world": "procedural",
+  "window": [
+    1280,
+    800
+  ],
+  "zoom": 2.4,
+  "phase": "night",
+  "steps": [
+    "settle",
+    {
+      "teleport": [
+        -121,
+        -73
+      ]
+    },
+    {
+      "wait": {
+        "frames": 40
+      }
+    },
+    {
+      "gather": {
+        "frames": 36
+      }
+    },
+    {
+      "shot": "sparks-1.png"
+    },
+    {
+      "wait": {
+        "frames": 5
+      }
+    },
+    {
+      "shot": "sparks-2.png"
+    },
+    {
+      "wait": {
+        "frames": 5
+      }
+    },
+    {
+      "shot": "sparks-3.png"
+    },
+    {
+      "wait": {
+        "frames": 5
+      }
+    },
+    {
+      "shot": "sparks-4.png"
+    },
+    {
+      "wait": {
+        "frames": 5
+      }
+    },
+    {
+      "shot": "sparks-5.png"
+    },
+    {
+      "wait": {
+        "frames": 5
+      }
+    },
+    {
+      "shot": "sparks-6.png"
+    },
+    {
+      "wait": {
+        "frames": 5
+      }
+    }
+  ],
+  "out": "shots-pickup-sparks-bloom",
+  "maxFrames": 2400
+}

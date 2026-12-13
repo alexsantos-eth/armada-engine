@@ -48,5 +48,6 @@ fn a_burst_is_drawn_as_voxels() {
     let mut draws = Vec::new();
     sparks.update(200.0);
     sparks.collect(projection, &mut draws);
-    assert_eq!(draws.len(), 8);
+    // Each spark and its layers of glow.
+    assert_eq!(draws.len(), 8 * (1 + HALO_LAYERS.len()));
 }

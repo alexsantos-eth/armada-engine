@@ -48,10 +48,10 @@ impl ItemRarity {
     pub fn spark_tones(self) -> [u32; 3] {
         match self {
             Self::Common => [0xffffff, 0xf4ead0, 0xdccfa6],
-            Self::Uncommon => [0xc8ff70, 0x7ae83a, 0x3ab81c],
-            Self::Rare => [0x9ad8ff, 0x3fa4ff, 0x1c6fe8],
-            Self::Epic => [0xe3b0ff, 0xb060ff, 0x7c2ee6],
-            Self::Legendary => [0xffe070, 0xffa01c, 0xff6a00],
+            Self::Uncommon => [0xd4ffa0, 0x9cf26a, 0x62d63c],
+            Self::Rare => [0xb4e6ff, 0x72c4ff, 0x3f94f0],
+            Self::Epic => [0xeccaff, 0xc48cff, 0x9560ee],
+            Self::Legendary => [0xffeaa0, 0xffbe5c, 0xff8c38],
         }
     }
 

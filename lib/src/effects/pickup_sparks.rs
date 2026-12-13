@@ -15,6 +15,15 @@ pub fn spark_count(rarity: ItemRarity) -> usize {
     8 + 4 * rarity as usize
 }
 
+/// The glow around a spark: layers of `(size as a multiple of the spark's, alpha at full life)`.
+const HALO_LAYERS: [(f64, f32); 5] = [
+    (9.0, 0.035),
+    (7.5, 0.04),
+    (6.0, 0.05),
+    (4.5, 0.06),
+    (3.0, 0.08),
+];
+
 /// Blocks per second squared the sparks fall back at.
 const GRAVITY: f64 = 1.3;
 
@@ -30,6 +39,14 @@ struct Spark {
     life_ms: f64,
     size: f64,
     tones: [u32; 3],
+}
+
+fn spark_at(spark: &Spark) -> VoxelAt {
+    VoxelAt {
+        x: spark.x,
+        y: spark.y,
+        height: spark.z,
+    }
 }
 
 /// The sparks in the air, and the ground they sort over. View state: real time, never saved.
@@ -107,15 +124,31 @@ impl PickupSparks {
             },
             projection,
         );
+        // The glow first, so no spark is veiled by a neighbour's: a few soft layers around each one,
+        // in its brightest tone, wide and faint under tight and stronger, so the edge fades out.
+        for (scale, strength) in HALO_LAYERS {
+            for spark in &self.sparks {
+                let alpha = fade(spark.age_ms, spark.life_ms) as f32 * strength;
+                let shrink = 1.0 - 0.5 * (spark.age_ms / spark.life_ms);
+                let glow = colour(spark.tones[0], alpha);
+                draws.push(
+                    voxel_draw(
+                        spark_at(spark),
+                        key,
+                        spark.size * shrink * scale,
+                        [glow; 3],
+                        projection,
+                        box_height,
+                    )
+                    .cloud(),
+                );
+            }
+        }
         for spark in &self.sparks {
             let alpha = fade(spark.age_ms, spark.life_ms) as f32;
             let shrink = 1.0 - 0.5 * (spark.age_ms / spark.life_ms);
             draws.push(voxel_draw(
-                VoxelAt {
-                    x: spark.x,
-                    y: spark.y,
-                    height: spark.z,
-                },
+                spark_at(spark),
                 key,
                 spark.size * shrink,
                 spark.tones.map(|tone| colour(tone, alpha)),
