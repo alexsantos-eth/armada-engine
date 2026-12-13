@@ -9,8 +9,9 @@ use super::hud::ClayHud;
 use super::layout::HudLayout;
 use super::skin::ClaySkin;
 
-/// The terrain's share of the frame's width: the hole inside the ring (see `.ac-minimap`).
-const WINDOW_SHARE: f32 = 0.77;
+/// The terrain's share of the frame's width: wider than the hole inside the ring (see `.ac-minimap`),
+/// so its edge hides under the ring and no gap is left between them.
+const WINDOW_SHARE: f32 = 0.9;
 /// The pin's share of the frame's width.
 const PIN_SHARE: f32 = 0.15;
 /// The coordinates label's height.
