@@ -962,6 +962,7 @@ impl Game {
                         light: 1.0,
                         steady: false,
                         tint: None,
+                        shadows: true,
                     });
                 }
                 if let Some(kind) = entity.effect() {
@@ -974,6 +975,7 @@ impl Game {
                             light: 1.0,
                             steady: false,
                             tint: None,
+                            shadows: true,
                         },
                     });
                 }
@@ -1890,6 +1892,7 @@ impl Game {
                         light: entity.light() as f32,
                         steady: false,
                         tint: None,
+                        shadows: true,
                     });
                 }
                 if let Some(volume) = volume {
@@ -1915,7 +1918,7 @@ impl Game {
         let fires: Vec<_> = self
             .lit_fires
             .iter()
-            .filter(|_| night)
+            .filter(|spot| night && spot.shadows)
             .map(|spot| crate::lighting::fire_shadow::FireSource {
                 x: spot.x,
                 y: spot.y,

@@ -11,6 +11,7 @@ fn spot() -> FireSpot {
         light: 1.0,
         steady: false,
         tint: None,
+        shadows: true,
     }
 }
 

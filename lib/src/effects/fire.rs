@@ -42,6 +42,8 @@ pub struct FireSpot {
     pub steady: bool,
     /// The colour of its bloom as `0xRRGGBB`; `None` for the default warm yellow.
     pub tint: Option<u32>,
+    /// Throws the shadows of what stands near it at night.
+    pub shadows: bool,
 }
 
 /// One tongue of flame: where it stands in the cell, how it is drawn.

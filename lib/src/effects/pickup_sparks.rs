@@ -129,6 +129,7 @@ impl PickupSparks {
             light: (SPARK_LIGHT * (bright / FULL_BURST).min(1.0)) as f32,
             steady: true,
             tint: Some(self.tint),
+            shadows: false,
         })
     }
 
@@ -143,6 +144,7 @@ impl PickupSparks {
                 light: 1.0,
                 steady: false,
                 tint: None,
+                shadows: true,
             },
             projection,
         );

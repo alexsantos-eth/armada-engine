@@ -81,3 +81,10 @@ fn the_glow_follows_the_player() {
     assert_eq!((lamp.x, lamp.y), (5.0, 6.0));
     assert!((lamp.ground - (0.6 - FIRE_LIGHT_HEIGHT)).abs() < 1e-9);
 }
+
+#[test]
+fn the_glow_casts_no_shadows() {
+    let mut sparks = PickupSparks::default();
+    sparks.burst(ItemRarity::Common, (0.0, 0.0), 0.5, 0.0);
+    assert!(!sparks.lamp().expect("lit").shadows);
+}

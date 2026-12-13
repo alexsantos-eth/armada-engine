@@ -131,6 +131,7 @@ impl Wisp {
             light: WISP_LIGHT,
             steady: true,
             tint: None,
+            shadows: true,
         }
     }
 
@@ -264,6 +265,7 @@ impl Wisp {
                 light: 1.0,
                 steady: false,
                 tint: None,
+                shadows: true,
             },
             projection,
         );

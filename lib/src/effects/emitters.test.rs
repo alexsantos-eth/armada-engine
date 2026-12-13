@@ -13,6 +13,7 @@ fn spot(kind: EntityEffect) -> EffectSpot {
             light: 1.0,
             steady: false,
             tint: None,
+            shadows: true,
         },
     }
 }
