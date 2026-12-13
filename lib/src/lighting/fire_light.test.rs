@@ -95,3 +95,20 @@ fn a_stronger_light_burns_brighter_and_reaches_further() {
     assert!((strong.intensity - 2.0 * base.intensity).abs() < 1e-5);
     assert!(strong.radius > base.radius);
 }
+
+#[test]
+fn a_lamp_that_only_glows_shapes_no_faces() {
+    let glow = FireLight {
+        x: 0.0,
+        y: 0.0,
+        intensity: 1.0,
+        radius: 2.0,
+        tint: BLOOM_TINT,
+        glow_only: true,
+    };
+    let fire = FireLight {
+        glow_only: false,
+        ..glow
+    };
+    assert_eq!(at_night(&[glow, fire], 1.0), vec![fire]);
+}

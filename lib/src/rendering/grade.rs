@@ -88,8 +88,11 @@ void main() {
         if (far < lamp.w * lamp.w) {
             float reach = sqrt(far) / lamp.w;
             float fall = 1.0 - smoothstep(0.0, 1.0, reach);
-            wash = max(wash, fall * fall * lamp.z);
-            halo = max(halo, exp(-reach * reach * 14.0) * lamp.z);
+            // A lamp that only glows adds no wash and no halo, just its bloom.
+            if (LightTints[i].w < 0.5) {
+                wash = max(wash, fall * fall * lamp.z);
+                halo = max(halo, exp(-reach * reach * 14.0) * lamp.z);
+            }
             // The bloom keeps the lamp's flicker but not the phase's response, so it reads by day too. Lamps
             // merge by taking the strongest, so two overlapping glows read as one and never add up.
             float glow = exp(-reach * reach * BLOOM_FALLOFF) * lamp.z / LampResponse;
@@ -357,7 +360,12 @@ impl GradeMaterial {
         let mut tints = [Vec4::ZERO; MAX_FIRE_LIGHTS];
         for ((slot, tint), light) in packed.iter_mut().zip(tints.iter_mut()).zip(lights) {
             *slot = vec4(light.x, light.y, light.intensity, light.radius);
-            *tint = vec4(light.tint[0], light.tint[1], light.tint[2], 0.0);
+            *tint = vec4(
+                light.tint[0],
+                light.tint[1],
+                light.tint[2],
+                f32::from(light.glow_only),
+            );
         }
         let count = lights.len().min(MAX_FIRE_LIGHTS) as f32;
         let root = std::f32::consts::FRAC_1_SQRT_2;

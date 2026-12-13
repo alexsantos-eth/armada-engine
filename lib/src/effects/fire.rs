@@ -40,7 +40,8 @@ pub struct FireSpot {
     pub light: f32,
     /// Burns at a constant strength, with no flicker.
     pub steady: bool,
-    /// The colour of its bloom as `0xRRGGBB`; `None` for the default warm yellow.
+    /// The colour of its bloom as `0xRRGGBB`, for a lamp that only glows: no wash on the ground, no
+    /// halo and no shaping of the faces. `None` for a fire, with the default warm yellow bloom.
     pub tint: Option<u32>,
     /// Throws the shadows of what stands near it at night.
     pub shadows: bool,
