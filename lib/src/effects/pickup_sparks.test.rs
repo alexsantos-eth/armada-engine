@@ -59,7 +59,7 @@ fn the_sparks_glow_until_they_burn_out() {
     sparks.update(300.0);
     let lamp = sparks.lamp().expect("lit");
     assert!(lamp.steady && lamp.light > 0.0);
-    assert!((lamp.x - 3.0).abs() < 1.0 && (lamp.y - 4.0).abs() < 1.0);
+    assert_eq!((lamp.x, lamp.y), (3.0, 4.0));
     sparks.update(2000.0);
     assert!(sparks.lamp().is_none());
 }
@@ -70,4 +70,14 @@ fn the_glow_takes_the_colour_of_the_sparks() {
     sparks.burst(ItemRarity::Rare, (0.0, 0.0), 0.5, 0.0);
     let lamp = sparks.lamp().expect("lit");
     assert_eq!(lamp.tint, Some(ItemRarity::Rare.spark_tones()[1]));
+}
+
+#[test]
+fn the_glow_follows_the_player() {
+    let mut sparks = PickupSparks::default();
+    sparks.burst(ItemRarity::Common, (3.0, 4.0), 1.0, 0.0);
+    sparks.follow((5.0, 6.0), 0.6);
+    let lamp = sparks.lamp().expect("lit");
+    assert_eq!((lamp.x, lamp.y), (5.0, 6.0));
+    assert!((lamp.ground - (0.6 - FIRE_LIGHT_HEIGHT)).abs() < 1e-9);
 }

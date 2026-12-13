@@ -45,6 +45,7 @@ pub struct PickupSparks {
     ground: f64,
     at: (f64, f64),
     tint: u32,
+    centre: (f64, f64, f64),
     rng: u64,
 }
 
@@ -55,6 +56,7 @@ impl Default for PickupSparks {
             ground: 0.0,
             at: (0.0, 0.0),
             tint: 0xffffff,
+            centre: (0.0, 0.0, 0.0),
             rng: 0x5BA2_C0DE_0000_0001,
         }
     }
@@ -66,6 +68,7 @@ impl PickupSparks {
     pub fn burst(&mut self, rarity: ItemRarity, (x, y): (f64, f64), height: f64, ground: f64) {
         self.ground = ground;
         self.at = (x, y);
+        self.centre = (x, y, (ground + height) / 2.0);
         let tones = rarity.spark_tones();
         self.tint = tones[1];
         for _ in 0..spark_count(rarity) {
@@ -103,23 +106,26 @@ impl PickupSparks {
         self.sparks.retain(|spark| spark.age_ms < spark.life_ms);
     }
 
-    /// The glow the sparks give off, for the bloom: one lamp at their middle, as strong as the
+    /// Keeps the glow on the player's middle, `z` blocks up, as they move.
+    pub fn follow(&mut self, (x, y): (f64, f64), z: f64) {
+        self.centre = (x, y, z);
+    }
+
+    /// The glow the sparks give off, for the bloom: one lamp at the middle of the player, as strong as the
     /// sparks still alive are bright. `None` once they are all out.
     pub fn lamp(&self) -> Option<FireSpot> {
         if self.sparks.is_empty() {
             return None;
         }
-        let count = self.sparks.len() as f64;
-        let mean = |pick: fn(&Spark) -> f64| self.sparks.iter().map(pick).sum::<f64>() / count;
         let bright: f64 = self
             .sparks
             .iter()
             .map(|spark| fade(spark.age_ms, spark.life_ms))
             .sum();
         Some(FireSpot {
-            x: mean(|spark| spark.x),
-            y: mean(|spark| spark.y),
-            ground: mean(|spark| spark.z) - FIRE_LIGHT_HEIGHT,
+            x: self.centre.0,
+            y: self.centre.1,
+            ground: self.centre.2 - FIRE_LIGHT_HEIGHT,
             light: (SPARK_LIGHT * (bright / FULL_BURST).min(1.0)) as f32,
             steady: true,
             tint: Some(self.tint),

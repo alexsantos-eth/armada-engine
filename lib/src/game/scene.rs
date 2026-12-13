@@ -1756,6 +1756,10 @@ impl Game {
                 rp.elevation,
             );
         }
+        self.pickup_sparks.follow(
+            (rp.x + 0.5, rp.y + 0.5),
+            rp.elevation + (rp.height + SPARK_LIFT) / 2.0,
+        );
         self.pickup_sparks.update(frame_ms);
         self.pickup_sparks.collect(projection, &mut self.draws);
         self.dust.collect(projection, &mut self.draws);
