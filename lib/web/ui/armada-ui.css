@@ -54,6 +54,17 @@
   --ac-switch-width: 64px;
   --ac-switch-height: 34px;
   --ac-backpack-size: 84px;
+  --ac-compass-size: 84px;
+  --ac-minimap: 150px;
+  --ac-minimap-ring: 10px;
+  --ac-pin: 22px;
+  --ac-map-water: #5b8fb4;
+  --ac-map-sand: #e3cf94;
+  --ac-map-ground: #a07850;
+  --ac-map-grass: #7fae4a;
+  --ac-map-path: #cfa66a;
+  --ac-map-ice: #cfe6ee;
+  --ac-map-unseen: #2c2a24;
   --ac-backpack-leather: #a86231;
   --ac-backpack-flap: #dc9353;
   --ac-backpack-pocket: #c37b40;
@@ -739,4 +750,36 @@ button.ac-slot:hover { transform: translateY(-3px) rotate(-1.5deg); }
 .ac-key.is-pressed::before, .ac-stick__knob.is-pressed::before, .ac-action.is-pressed::before,
 .ac-gear:active::before, .ac-key:active::before, .ac-action:active::before {
   box-shadow: 1px 2px 0 var(--ac-ink), var(--ac-clay-sunk);
+}
+
+/* ---------- minimap: a round window on the terrain around the player ---------- */
+
+.ac-minimap {
+  position: relative;
+  width: var(--ac-minimap);
+  height: var(--ac-minimap);
+}
+/* only the ring is painted: the terrain is drawn by the game through the hole */
+.ac-minimap::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  border: var(--ac-line) solid var(--ac-ink);
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 var(--ac-minimap-ring) var(--ac-umber), inset 0 0 0 calc(var(--ac-minimap-ring) + var(--ac-line)) var(--ac-ink),
+    var(--ac-shadow-x) var(--ac-shadow-y) 0 var(--ac-ink);
+  filter: url(#ac-wobble);
+}
+
+/* the player's mark on the minimap */
+.ac-pin {
+  width: var(--ac-pin);
+  height: var(--ac-pin);
+  box-sizing: border-box;
+  border: var(--ac-line-thin) solid var(--ac-ink);
+  border-radius: var(--ac-blob-round);
+  background: var(--ac-red);
+  box-shadow: 2px 3px 0 var(--ac-ink), var(--ac-clay-small);
+  filter: url(#ac-wobble);
 }

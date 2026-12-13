@@ -239,6 +239,25 @@ def badge():
     return disc(30, 5, CREAM_DISC, "yz")
 
 
+COMPASS_RED, COMPASS_BLUE = "#e0543a", "#4f6f8f"
+
+
+def compass():
+    """A brass pocket compass seen straight on: a cream dial in a gold bezel, a dark tick at each cardinal
+    point, a red and a blue needle on a gold pivot, and a crown with a carrying ring on top."""
+    face = (4.4, 0, 23)
+    out = disc(46, 9, GOLD, "yz") + [_moved(b, IDENTITY, 4, 0, 4.5) for b in disc(37, 3, CREAM_DISC, "yz")]
+    out += ring(face, 21, 3.4, GOLD_DARK, plane="yz", n=24)
+    for y, z in ((0, 14), (0, -14), (14, 0), (-14, 0)):
+        out.append(ball(6.2, y, face[2] + z - 1.7, 3.4, 3.4, 3.4, INK_BROWN))
+    out.append(stick((6.6, 0, 23), (6.6, 8, 35), 6, COMPASS_RED, 2.4))
+    out.append(stick((6.6, 0, 23), (6.6, -8, 11), 6, COMPASS_BLUE, 2.4))
+    out.append(ball(7.4, 0, 20, 6.4, 6.4, 6.4, GOLD))
+    out.append(box(0, 0, 44, 8, 9, 5, GOLD_DARK, 2))
+    out += ring((0, 0, 53), 5.2, 2.6, GOLD_DARK, plane="yz", n=12)
+    return out
+
+
 def _gear(face):
     """A round gold button with a toothed gear on its face (`face` is the gold it is cast in)."""
     out = disc(40, 7, face, "yz")
@@ -264,7 +283,7 @@ def gear_pressed():
 # The pieces of the HUD that used to be drawn by hand in the kit's CSS, built from the same shapes and
 # lit like every item; build-ui-icons.py inks them into content/ui/items/<id>.png.
 UI_ICONS = {"backpack_closed": backpack_closed, "backpack_open": backpack_open, "coin": coin, "hand": hand,
-            "hull_pip": hull_pip, "hull_pip_empty": hull_pip_empty, "badge": badge, "gear": gear,
+            "compass": compass, "hull_pip": hull_pip, "hull_pip_empty": hull_pip_empty, "badge": badge, "gear": gear,
             "gear_pressed": gear_pressed}
 
 ITEMS = {"wood": wood, "stone": stone, "fiber": fiber, "leaf": leaf, "mushroom": mushroom, "coconut": coconut,

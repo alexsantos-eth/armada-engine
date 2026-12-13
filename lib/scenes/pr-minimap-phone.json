@@ -1,0 +1,35 @@
+{
+  "world": "procedural",
+  "window": [
+    844,
+    390
+  ],
+  "zoom": 1.6,
+  "phase": "day",
+  "centre": [
+    -12,
+    142
+  ],
+  "player": [
+    -12,
+    142
+  ],
+  "edits": [],
+  "steps": [
+    "settle",
+    {
+      "minimap": "open"
+    },
+    {
+      "wait": {
+        "frames": 3
+      }
+    },
+    {
+      "shot": "minimap-phone.png"
+    }
+  ],
+  "out": "shots",
+  "maxFrames": 1600,
+  "touch": true
+}

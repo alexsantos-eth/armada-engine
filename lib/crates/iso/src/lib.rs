@@ -20,6 +20,7 @@ pub mod inventory;
 pub mod items;
 pub mod lighting;
 pub mod maker;
+pub mod minimap;
 pub mod npc;
 pub mod paths;
 pub mod player;

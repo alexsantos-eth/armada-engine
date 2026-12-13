@@ -374,22 +374,21 @@ impl Game {
         let height = screen_height();
 
         // The inventory button is jump-blocked input: a touch on it opens the inventory and
-        // neither jumps nor moves the stick.
+        // neither jumps nor moves the stick; so is the compass that shows the minimap.
         // The editor has no inventory; its own menus keep the touches that land on them.
-        self.touch.set_jump_block(if self.maker.is_some() {
-            None
+        let touching = self.touch.visible();
+        if let Some(session) = self.maker.as_ref() {
+            self.touch.set_jump_block(None);
+            self.touch.set_ui_blocks(session.touch_blocks(touching));
         } else {
-            crate::ui::HudLayout::new(
+            let hud = crate::ui::HudLayout::new(
                 width,
                 height,
                 self.carried.inventory.capacity(),
-                self.touch.visible(),
-            )
-            .backpack
-        });
-        let touching = self.touch.visible();
-        if let Some(session) = self.maker.as_ref() {
-            self.touch.set_ui_blocks(session.touch_blocks(touching));
+                touching,
+            );
+            self.touch.set_jump_block(hud.backpack);
+            self.touch.set_ui_blocks(vec![hud.compass]);
         }
 
         let (input, shots): (NormalizedInput, Vec<String>) = if self.script.is_some() {

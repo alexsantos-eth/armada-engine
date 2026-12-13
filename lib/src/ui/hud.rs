@@ -8,6 +8,7 @@ use macroquad::prelude::{Touch, TouchPhase};
 
 use super::frame::{UiFrame, UiGain};
 use super::layout::HudLayout;
+use super::minimap::MinimapView;
 use super::motion;
 use super::pack::{PackHit, PackLayout, PackTab};
 
@@ -64,6 +65,10 @@ pub(crate) struct ClayHud {
     pub(crate) inventory_open: bool,
     /// The list the mobile inventory is showing.
     pub(crate) pack_tab: PackTab,
+    /// Whether the minimap is on screen. It is not a menu: the game goes on under it.
+    pub(crate) minimap_open: bool,
+    /// The terrain the minimap shows.
+    pub(crate) minimap: MinimapView,
 }
 
 impl ClayHud {
@@ -76,6 +81,31 @@ impl ClayHud {
         } else {
             SoundEvent::InventoryClose
         }
+    }
+
+    /// Shows or hides the minimap from its key or the compass and returns the sound.
+    pub(crate) fn toggle_minimap(&mut self) -> SoundEvent {
+        self.minimap_open = !self.minimap_open;
+        if self.minimap_open {
+            SoundEvent::InventoryOpen
+        } else {
+            SoundEvent::InventoryClose
+        }
+    }
+
+    /// Toggles the minimap when a press of this frame landed on the compass.
+    pub(crate) fn update_minimap(
+        &mut self,
+        layout: &HudLayout,
+        touches: &[Touch],
+    ) -> Option<SoundEvent> {
+        touches
+            .iter()
+            .any(|touch| {
+                touch.phase == TouchPhase::Started
+                    && layout.compass_hit(touch.position.x, touch.position.y)
+            })
+            .then(|| self.toggle_minimap())
     }
 
     /// Closes the panel if it is open (Escape) and returns the sound.

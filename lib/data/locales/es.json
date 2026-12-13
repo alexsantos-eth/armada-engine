@@ -73,6 +73,9 @@
       "no_room": "La mochila está llena"
     }
   },
+  "minimap": {
+    "position": "Posición %{x}, %{y}"
+  },
   "pack": {
     "tab": {
       "items": "Objetos",

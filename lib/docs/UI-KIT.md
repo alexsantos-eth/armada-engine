@@ -56,6 +56,7 @@ Toda superficie con contorno es `.ac-hand` más un relleno: `.ac-paper`, `.ac-cr
 | Tarjeta | `.ac-card` | — |
 | Barra de inventario | `.ac-hotbar` | `new ArmadaUI.Hotbar(el, { keys, buttons })`, `.render(slots)`, `.slotFor(item)`, `.select(i)`, `.bump(slotEl)` |
 | Mochila de inventario táctil | `.ac-backpack`, `.is-open` | — |
+| Minimapa | `.ac-minimap` (solo el aro; el terreno lo pinta el juego por el hueco), `.ac-pin` (marca del jugador); colores del terreno `--ac-map-*` | `minimap_frame`, `minimap_pin` |
 | Slot | `.ac-slot`, `__icon`, `__count`, `__key`; estados `.is-selected` / `[aria-pressed=true]`, `.is-empty`, `.is-bump` | lo crea `Hotbar` |
 | Fila de tienda | `.ac-row`; estados `.is-selected`, `.is-disabled` | — |
 | Toast | `.ac-row.is-toast`; `.is-warning` la pone roja | `toast`, `toast_warning` |
@@ -87,6 +88,11 @@ el mismo troquelado y las mismas animaciones.
 La barra de cosecha usa dos piezas troqueladas, `progress` para el fondo oscuro y
 `progress_fill` para el papel verde. El cliente estira el relleno dentro del borde según el
 avance y dibuja solo el fondo cuando el avance es cero.
+
+La pieza `compass` (prefab de `vox_icons.py`, vista frontal como la mochila) es el botón bajo la mochila que
+muestra u oculta el minimapa; con él visible se dibuja hundido. El minimapa no es un menú: no bloquea nada.
+Su aro es `minimap_frame`, el jugador `minimap_pin`, y los colores del terreno salen de los tokens `--ac-map-*`
+del manifiesto (`Palette::map`).
 
 Las piezas `backpack_closed` y `backpack_open` indican el estado del inventario táctil. Un toque
 alterna la barra de slots y reproduce el sonido correspondiente. La barra conserva su estado al

@@ -196,6 +196,23 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
             game.clay_hud.advance(frame_ms);
             game.clay_hud.held =
                 frame.action.is_some() && !game.menu_open() && action_pressed(&layout);
+            // The minimap follows the player and is painted again when they change column.
+            if game.clay_hud.minimap_open {
+                let column = iso::player::physics::get_player_column(iso::projection::GridPoint {
+                    x: game.player.x,
+                    y: game.player.y,
+                });
+                let centre = (column.x, column.y);
+                if game.clay_hud.minimap.due(centre, frame_ms) {
+                    let grid =
+                        iso::minimap::MapGrid::sample(centre, crate::ui::MINIMAP_RADIUS, |x, y| {
+                            game.manager.column_at(x, y)
+                        });
+                    game.clay_hud
+                        .minimap
+                        .store(&grid, &skin.palette.map, centre);
+                }
+            }
             // The backpack opens from a press on its icon or from the I key; Escape closes it.
             // While the shop is open it is the menu on screen, so the backpack waits.
             if game.shop.is_none() {
@@ -216,6 +233,17 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
                     })
                     .collect();
                 let typing = game.maker.as_ref().is_some_and(|session| session.typing());
+                // The minimap is no menu: its compass and its key work whenever none is open.
+                let map_sound = if game.menu_open() {
+                    None
+                } else if is_key_pressed(KeyCode::M) && !typing {
+                    Some(game.clay_hud.toggle_minimap())
+                } else {
+                    game.clay_hud.update_minimap(&layout, &presses)
+                };
+                if let Some(sound) = map_sound {
+                    game.audio.play(sound);
+                }
                 let sound = if is_key_pressed(KeyCode::I) && !typing {
                     Some(game.clay_hud.toggle_inventory())
                 } else if is_key_pressed(KeyCode::Escape) {

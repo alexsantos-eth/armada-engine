@@ -13,7 +13,14 @@
     "leaf": "#6f9d3a",
     "sky": "#5b8fb4",
     "text": "#f2e6cc",
-    "text_muted": "#b7a988"
+    "text_muted": "#b7a988",
+    "map_water": "#5b8fb4",
+    "map_sand": "#e3cf94",
+    "map_ground": "#a07850",
+    "map_grass": "#7fae4a",
+    "map_path": "#cfa66a",
+    "map_ice": "#cfe6ee",
+    "map_unseen": "#2c2a24"
   },
   "pieces": {
     "backpack_closed": {
@@ -27,6 +34,27 @@
       "file": "ui/backpack_open.png",
       "width": 216,
       "height": 216,
+      "pad": 24,
+      "slice": 0
+    },
+    "compass": {
+      "file": "ui/compass.png",
+      "width": 216,
+      "height": 216,
+      "pad": 24,
+      "slice": 0
+    },
+    "minimap_frame": {
+      "file": "ui/minimap_frame.png",
+      "width": 348,
+      "height": 348,
+      "pad": 24,
+      "slice": 0
+    },
+    "minimap_pin": {
+      "file": "ui/minimap_pin.png",
+      "width": 92,
+      "height": 92,
       "pad": 24,
       "slice": 0
     },
@@ -67,6 +95,34 @@
     },
     "slot_empty": {
       "file": "ui/slot_empty.png",
+      "width": 176,
+      "height": 184,
+      "pad": 24,
+      "slice": 0
+    },
+    "slot_uncommon": {
+      "file": "ui/slot_uncommon.png",
+      "width": 176,
+      "height": 184,
+      "pad": 24,
+      "slice": 0
+    },
+    "slot_rare": {
+      "file": "ui/slot_rare.png",
+      "width": 176,
+      "height": 184,
+      "pad": 24,
+      "slice": 0
+    },
+    "slot_epic": {
+      "file": "ui/slot_epic.png",
+      "width": 176,
+      "height": 184,
+      "pad": 24,
+      "slice": 0
+    },
+    "slot_legendary": {
+      "file": "ui/slot_legendary.png",
       "width": 176,
       "height": 184,
       "pad": 24,
@@ -300,34 +356,6 @@
       "file": "ui/tool_hand.png",
       "width": 144,
       "height": 144,
-      "pad": 24,
-      "slice": 0
-    },
-    "slot_uncommon": {
-      "file": "ui/slot_uncommon.png",
-      "width": 176,
-      "height": 184,
-      "pad": 24,
-      "slice": 0
-    },
-    "slot_rare": {
-      "file": "ui/slot_rare.png",
-      "width": 176,
-      "height": 184,
-      "pad": 24,
-      "slice": 0
-    },
-    "slot_epic": {
-      "file": "ui/slot_epic.png",
-      "width": 176,
-      "height": 184,
-      "pad": 24,
-      "slice": 0
-    },
-    "slot_legendary": {
-      "file": "ui/slot_legendary.png",
-      "width": 176,
-      "height": 184,
       "pad": 24,
       "slice": 0
     }
