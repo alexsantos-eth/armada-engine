@@ -39,10 +39,10 @@
   --ac-blob-round: 48% 52% 46% 54% / 54% 46% 52% 48%;
   --ac-blob-bubble: 46% 54% 50% 50% / 58% 52% 48% 42%;
 
-  --ac-rarity-uncommon: #8fdc4f;
-  --ac-rarity-rare: #4aa3ff;
-  --ac-rarity-epic: #a65cff;
-  --ac-rarity-legendary: #ff8c1f;
+  --ac-rarity-uncommon: #b6f08a;
+  --ac-rarity-rare: #8cc8ff;
+  --ac-rarity-epic: #c9a0ff;
+  --ac-rarity-legendary: #ffb55c;
   --ac-slot: 64px;
   --ac-coin: 34px;
   --ac-mark: 64px;
