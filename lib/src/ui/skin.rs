@@ -116,6 +116,7 @@ pub(crate) struct MapColors {
     pub(crate) grass: [u8; 3],
     pub(crate) path: [u8; 3],
     pub(crate) ice: [u8; 3],
+    pub(crate) snow: [u8; 3],
     pub(crate) unseen: [u8; 3],
 }
 
@@ -136,6 +137,7 @@ impl UiManifest {
                 grass: token("map_grass")?,
                 path: token("map_path")?,
                 ice: token("map_ice")?,
+                snow: token("map_snow")?,
                 unseen: token("map_unseen")?,
             },
         })

@@ -204,13 +204,34 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
                 });
                 let centre = (column.x, column.y);
                 if game.clay_hud.minimap.due(centre, frame_ms) {
-                    let grid =
-                        iso::minimap::MapGrid::sample(centre, crate::ui::MINIMAP_RADIUS, |x, y| {
-                            game.manager.column_at(x, y)
+                    let radius = crate::ui::MINIMAP_RADIUS;
+                    let grid = iso::minimap::MapGrid::sample(
+                        centre,
+                        radius,
+                        |x, y| game.manager.column_at(x, y),
+                        |x, y| {
+                            game.manager
+                                .biomes()
+                                .is_some_and(|biomes| biomes.biome(x, y).snowy)
+                        },
+                    );
+                    let chunk = |at: i32| at.div_euclid(iso::grid::CHUNK_SIZE);
+                    let merchants = (chunk(centre.0 - radius)..=chunk(centre.0 + radius))
+                        .flat_map(|cx| {
+                            (chunk(centre.1 - radius)..=chunk(centre.1 + radius))
+                                .map(move |cy| iso::grid::ChunkCoord { cx, cy })
+                        })
+                        .filter_map(|coord| game.manager.entities_chunk(coord))
+                        .flatten()
+                        .filter_map(|entity| {
+                            game.economy
+                                .merchant_kind(entity.type_())
+                                .map(|kind| ((entity.x(), entity.y()), kind))
                         });
+                    let marks = iso::minimap::marks_around(centre, radius, merchants);
                     game.clay_hud
                         .minimap
-                        .store(&grid, &skin.palette.map, centre);
+                        .store(&grid, &skin.palette.map, centre, marks);
                 }
             }
             // The backpack opens from a press on its icon or from the I key; Escape closes it.

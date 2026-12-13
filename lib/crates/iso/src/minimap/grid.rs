@@ -11,6 +11,8 @@ pub enum MapCell {
     Land {
         material: TerrainMaterial,
         elevation: i32,
+        /// Whether the column lies in a snowy biome, where its grass is snow.
+        snowy: bool,
     },
 }
 
@@ -25,11 +27,12 @@ pub struct MapGrid {
 
 impl MapGrid {
     /// Reads the columns around `centre` through `column`, which answers `None` for a column whose
-    /// chunk was never discovered.
+    /// chunk was never discovered, and `snowy` tells whether a column lies in a snowy biome.
     pub fn sample(
         centre: (i32, i32),
         radius: i32,
         column: impl Fn(i32, i32) -> Option<TerrainColumn>,
+        snowy: impl Fn(i32, i32) -> bool,
     ) -> Self {
         let radius = radius.max(1);
         let side = 2 * radius + 1;
@@ -39,10 +42,12 @@ impl MapGrid {
                 if u * u + v * v > radius * radius {
                     return MapCell::Outside;
                 }
-                match column(centre.0 + u, centre.1 - v) {
+                let (x, y) = (centre.0 + u, centre.1 - v);
+                match column(x, y) {
                     Some(top) => MapCell::Land {
                         material: top.surface,
                         elevation: top.elevation,
+                        snowy: snowy(x, y),
                     },
                     None => MapCell::Unseen,
                 }

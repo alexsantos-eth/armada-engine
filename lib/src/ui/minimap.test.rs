@@ -11,18 +11,28 @@ const COLOURS: MapColors = MapColors {
     grass: [100, 110, 120],
     path: [130, 140, 150],
     ice: [160, 170, 180],
+    snow: [190, 200, 210],
     unseen: [1, 2, 3],
 };
 
+fn grid_in(material: Option<TerrainMaterial>, elevation: i32, snowy: bool) -> MapGrid {
+    MapGrid::sample(
+        (0, 0),
+        2,
+        |x, y| {
+            material.map(|surface| TerrainColumn {
+                coord: WorldCoord { x, y },
+                elevation,
+                surface,
+                walkable: true,
+            })
+        },
+        |_, _| snowy,
+    )
+}
+
 fn grid(material: Option<TerrainMaterial>, elevation: i32) -> MapGrid {
-    MapGrid::sample((0, 0), 2, |x, y| {
-        material.map(|surface| TerrainColumn {
-            coord: WorldCoord { x, y },
-            elevation,
-            surface,
-            walkable: true,
-        })
-    })
+    grid_in(material, elevation, false)
 }
 
 fn pixel(bytes: &[u8], index: usize) -> [u8; 4] {
@@ -79,4 +89,23 @@ fn the_picture_is_drawn_first_when_the_player_moves_and_now_and_then_when_still(
     assert!(!refresh.due((1, 0), 500.0));
     assert!(refresh.due((1, 0), 200.0));
     assert!(!refresh.due((1, 0), 16.0));
+}
+
+#[test]
+fn grass_in_a_snowy_biome_is_snow_and_ice_stays_its_own_colour() {
+    let snow = paint(&grid_in(Some(TerrainMaterial::Grass), 0, true), &COLOURS);
+    assert_eq!(pixel(&snow, 12), [190, 200, 210, 255]);
+    let ice = paint(&grid_in(Some(TerrainMaterial::Ice), 0, true), &COLOURS);
+    assert_eq!(pixel(&ice, 12), [160, 170, 180, 255]);
+    let sand = paint(&grid_in(Some(TerrainMaterial::Sand), 0, true), &COLOURS);
+    assert_eq!(pixel(&sand, 12), [40, 50, 60, 255]);
+}
+
+#[test]
+fn a_column_east_goes_up_and_right_and_one_north_goes_up_and_left() {
+    let (x, y) = mark_offset(1, 0, 10.0);
+    assert!(x > 0.0 && y < 0.0 && (x + y).abs() < 1e-4);
+    let (x, y) = mark_offset(0, 1, 10.0);
+    assert!(x < 0.0 && y < 0.0 && (x - y).abs() < 1e-4);
+    assert_eq!(mark_offset(0, 0, 10.0), (0.0, 0.0));
 }

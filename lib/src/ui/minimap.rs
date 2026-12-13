@@ -1,7 +1,7 @@
 //! The minimap's picture: the terrain around the player painted with the kit's map colours into
 //! one small texture, redrawn when the player changes column or the world around them fills in.
 
-use iso::minimap::{MapCell, MapGrid};
+use iso::minimap::{MapCell, MapGrid, MapMark};
 use iso::terrain::TerrainMaterial;
 use macroquad::prelude::{FilterMode, Image, Texture2D};
 
@@ -16,9 +16,18 @@ const REFRESH_MS: f64 = 600.0;
 const SHADE_STEP: f32 = 0.05;
 const SHADE_RANGE: (f32, f32) = (0.7, 1.3);
 
+/// Where a column `(dx, dy)` from the centre falls on the screen, in pixels from the map's middle, for
+/// a map `cell` pixels per column turned an eighth of a turn like the game's isometric view.
+pub(crate) fn mark_offset(dx: i32, dy: i32, cell: f32) -> (f32, f32) {
+    let (across, down) = (dx as f32, -dy as f32);
+    let side = std::f32::consts::FRAC_1_SQRT_2 * cell;
+    ((across + down) * side, (down - across) * side)
+}
+
 /// The kit colour of a surface.
-fn colour_of(material: TerrainMaterial, colours: &MapColors) -> [u8; 3] {
+fn colour_of(material: TerrainMaterial, snowy: bool, colours: &MapColors) -> [u8; 3] {
     match material {
+        TerrainMaterial::Grass if snowy => colours.snow,
         TerrainMaterial::Water => colours.water,
         TerrainMaterial::Sand => colours.sand,
         TerrainMaterial::Ground => colours.ground,
@@ -45,7 +54,11 @@ pub(crate) fn paint(grid: &MapGrid, colours: &MapColors) -> Vec<u8> {
                 MapCell::Land {
                     material,
                     elevation,
-                } => (shade(colour_of(*material, colours), *elevation), 255),
+                    snowy,
+                } => (
+                    shade(colour_of(*material, *snowy, colours), *elevation),
+                    255,
+                ),
             };
             [rgb[0], rgb[1], rgb[2], alpha]
         })
@@ -80,6 +93,8 @@ pub(crate) struct MinimapView {
     texture: Option<Texture2D>,
     /// The column at the middle of the picture.
     pub(crate) centre: (i32, i32),
+    /// The merchants' buildings on the picture.
+    pub(crate) marks: Vec<MapMark>,
 }
 
 impl MinimapView {
@@ -89,7 +104,14 @@ impl MinimapView {
     }
 
     /// Paints `grid` into the texture, around the column `centre`.
-    pub(crate) fn store(&mut self, grid: &MapGrid, colours: &MapColors, centre: (i32, i32)) {
+    pub(crate) fn store(
+        &mut self,
+        grid: &MapGrid,
+        colours: &MapColors,
+        centre: (i32, i32),
+        marks: Vec<MapMark>,
+    ) {
+        self.marks = marks;
         let side = grid.side() as u16;
         let image = Image {
             bytes: paint(grid, colours),

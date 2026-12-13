@@ -122,8 +122,8 @@ Pinta la tienda con el kit y no tiene test (excepción de GPU de `FILE_STRUCTURE
 
 ### Minimapa y brújula
 
-- `minimap.rs` — La imagen del minimapa: `paint` pinta el `iso::minimap::MapGrid` (el terreno alrededor del jugador, radio `RADIUS`) con los colores `--ac-map-*` del kit, más claro cuanto más alto (`shade`), y `Refresh` decide cuándo repintar (al cambiar de columna o cada 600 ms por si cargan chunks). `MinimapView` guarda la textura. Puro y probado en `minimap.test.rs`.
-- `minimap_draw.rs` — `draw_compass` (botón `compass` bajo la mochila, hundido con el mapa visible) y `draw_minimap`: la textura girada un octavo de vuelta (+x sube a la derecha, como la vista isométrica) bajo el aro `minimap_frame`, la marca `minimap_pin` en el centro y la columna del jugador debajo (`minimap.position` en i18n).
+- `minimap.rs` — La imagen del minimapa: `paint` pinta el `iso::minimap::MapGrid` (el terreno alrededor del jugador, radio `RADIUS`) con los colores `--ac-map-*` del kit (la hierba de un bioma nevado es nieve, `--ac-map-snow`, y el hielo `--ac-map-ice`), más claro cuanto más alto (`shade`), y `Refresh` decide cuándo repintar (al cambiar de columna o cada 600 ms por si cargan chunks). `MinimapView` guarda la textura. Puro y probado en `minimap.test.rs`.
+- `minimap_draw.rs` — `draw_compass` (botón `compass` bajo la mochila, hundido con el mapa visible) y `draw_minimap`: la textura girada un octavo de vuelta (+x sube a la derecha, como la vista isométrica) bajo el aro `minimap_frame`, las marcas de los comerciantes (`market_mark` con la moneda en los mercados, `smithy_mark` con el martillo en las herrerías, sobre su edificio) y la marca `minimap_pin` en el centro y la columna del jugador debajo (`minimap.position` en i18n).
 - El minimapa se enciende con la brújula o la tecla `M` (`ClayHud::toggle_minimap`, `update_minimap`), solo si no hay un menú abierto, y no es un menú: el jugador sigue moviéndose y actuando. En táctil la brújula bloquea el toque como la mochila (`Game` → `set_ui_blocks`). Las escenas lo muestran con `{ "minimap": "open" }`.
 
 ### Inventario (mochila)
