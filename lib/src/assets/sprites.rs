@@ -1551,12 +1551,13 @@ pub fn draw_depth(atlas: &mut SpriteAtlas, draws: &[SpriteDraw], frame: &DepthFr
                 world,
                 shore,
             } => atlas.draw_water(corners, world, shore),
+            // Smoke, glows and sparks are soft: they add nothing to the depth of field.
             DrawKind::Voxel {
                 faces,
                 colours,
                 lit,
-                cloud,
-            } => atlas.draw_voxel(faces, colours, *lit, *cloud),
+                cloud: None,
+            } => atlas.draw_voxel(faces, colours, *lit, None),
             _ => {}
         }
     }
