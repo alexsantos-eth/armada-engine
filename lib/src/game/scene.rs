@@ -653,6 +653,7 @@ impl Game {
         let projection = view.projection;
 
         self.draws.clear();
+        self.emissive.clear();
         if !self.show_terrain {
             draw_grid(
                 projection,
@@ -1755,7 +1756,11 @@ impl Game {
             );
         }
         self.pickup_sparks.update(frame_ms);
-        self.pickup_sparks.collect(projection, &mut self.draws);
+        self.pickup_sparks.collect(
+            projection,
+            (&mut self.draws, &mut self.emissive),
+            self.night_share,
+        );
         self.dust.collect(projection, &mut self.draws);
         let manager = &self.manager;
         self.debris.advance(frame_ms, &|x, y| {
@@ -1940,7 +1945,8 @@ impl Game {
             &self.fire_spots,
             self.wind_ms,
             view.projection,
-            &mut self.draws,
+            (&mut self.draws, &mut self.emissive),
+            self.night_share,
         );
         if !self.hide_wisp {
             self.wisp

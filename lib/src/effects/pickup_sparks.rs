@@ -111,8 +111,25 @@ impl PickupSparks {
         self.sparks.retain(|spark| spark.age_ms < spark.life_ms);
     }
 
-    /// Queues the sparks as voxels in the scene's depth order.
-    pub fn collect(&self, projection: ProjectionConfig, draws: &mut Vec<SpriteDraw>) {
+    /// Queues the sparks as voxels in the scene's depth order, and as the night falls into `emissive`, the
+    /// pass drawn over the graded scene so they shine instead of darkening with it.
+    pub fn collect(
+        &self,
+        projection: ProjectionConfig,
+        (draws, emissive): (&mut Vec<SpriteDraw>, &mut Vec<SpriteDraw>),
+        night: f32,
+    ) {
+        let night = night.clamp(0.0, 1.0);
+        if night < 1.0 {
+            self.queue(projection, draws, 1.0 - night);
+        }
+        if night > 0.0 {
+            self.queue(projection, emissive, night);
+        }
+    }
+
+    /// Queues the sparks and their glow into `out`, at `share` of their opacity.
+    fn queue(&self, projection: ProjectionConfig, draws: &mut Vec<SpriteDraw>, share: f32) {
         let box_height = projection.elevation_step.unwrap_or(projection.tile_height);
         let key = sort_key(
             &FireSpot {
@@ -128,7 +145,7 @@ impl PickupSparks {
         // in its brightest tone, wide and faint under tight and stronger, so the edge fades out.
         for (scale, strength) in HALO_LAYERS {
             for spark in &self.sparks {
-                let alpha = fade(spark.age_ms, spark.life_ms) as f32 * strength;
+                let alpha = fade(spark.age_ms, spark.life_ms) as f32 * strength * share;
                 let shrink = 1.0 - 0.5 * (spark.age_ms / spark.life_ms);
                 let glow = colour(spark.tones[0], alpha);
                 draws.push(
@@ -145,7 +162,7 @@ impl PickupSparks {
             }
         }
         for spark in &self.sparks {
-            let alpha = fade(spark.age_ms, spark.life_ms) as f32;
+            let alpha = fade(spark.age_ms, spark.life_ms) as f32 * share;
             let shrink = 1.0 - 0.5 * (spark.age_ms / spark.life_ms);
             draws.push(voxel_draw(
                 spark_at(spark),

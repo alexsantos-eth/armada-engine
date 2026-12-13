@@ -126,6 +126,8 @@ pub(crate) struct Game {
     /// The animated entities on screen this frame, gathered while the entities are laid out.
     pub(crate) effect_spots: Vec<EffectSpot>,
     pub(crate) draws: Vec<SpriteDraw>,
+    /// What glows at night, drawn over the graded scene so the night tint does not darken it.
+    pub(crate) emissive: Vec<SpriteDraw>,
     pub(crate) perf: PerfLog,
     pub(crate) audio: MacroquadAudio,
     /// The motion state the audio layer last reacted to, one frame behind `player.motion`.
@@ -686,6 +688,7 @@ impl Game {
             wisp: crate::effects::wisp::Wisp::default(),
             effect_spots: Vec::new(),
             draws: Vec::new(),
+            emissive: Vec::new(),
             perf: PerfLog::default(),
             audio,
             camera_rig: Default::default(),
