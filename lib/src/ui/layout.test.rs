@@ -70,3 +70,34 @@ fn a_point_inside_the_action_button_hits_it() {
     assert!(layout.action_hit(a.x + a.w / 2.0, a.y + a.h / 2.0));
     assert!(!layout.action_hit(a.x - 5.0, a.y));
 }
+
+#[test]
+fn the_compass_sits_under_the_backpack_and_the_minimap_under_the_compass() {
+    for touch in [false, true] {
+        let layout = HudLayout::new(1280.0, 800.0, 12, touch);
+        let backpack = layout.backpack.unwrap();
+        assert!((layout.compass.x + layout.compass.w - (backpack.x + backpack.w)).abs() < 1e-3);
+        assert!(layout.compass.y >= backpack.y + backpack.h);
+        assert!(layout.minimap.y >= layout.compass.y + layout.compass.h);
+        assert!((layout.minimap.x + layout.minimap.w - (backpack.x + backpack.w)).abs() < 1e-3);
+        assert!(layout.minimap.w > 0.0 && layout.minimap.w == layout.minimap.h);
+    }
+}
+
+#[test]
+fn the_minimap_is_smaller_with_touch_controls() {
+    let desktop = HudLayout::new(1280.0, 800.0, 12, false);
+    let phone = HudLayout::new(800.0, 400.0, 12, true);
+    assert!(phone.minimap.w < desktop.minimap.w);
+    assert!(phone.minimap.y + phone.minimap.h < 400.0);
+}
+
+#[test]
+fn only_the_compass_button_is_a_compass_hit() {
+    let layout = HudLayout::new(800.0, 400.0, 6, false);
+    let middle = layout.compass.center();
+    assert!(layout.compass_hit(middle.x, middle.y));
+    assert!(!layout.compass_hit(10.0, 10.0));
+    let backpack = layout.backpack.unwrap().center();
+    assert!(!layout.compass_hit(backpack.x, backpack.y));
+}

@@ -26,6 +26,12 @@ const ACTION_SIZE: f32 = 104.0;
 const BACKPACK_SIZE: f32 = 56.0;
 /// Gap between the backpack icon and the screen's corner.
 const BACKPACK_MARGIN: f32 = 20.0;
+/// The compass button's side, and its gap to the backpack above it.
+const COMPASS_SIZE: f32 = 64.0;
+const COMPASS_GAP: f32 = 8.0;
+/// The minimap's diameter on a desktop and with touch controls, and its gap to the compass.
+const MINIMAP_SIZE: (f32, f32) = (150.0, 124.0);
+const MINIMAP_GAP: f32 = 10.0;
 
 /// The HUD's rectangles for one screen size.
 #[derive(Clone, Debug, PartialEq)]
@@ -40,6 +46,10 @@ pub(crate) struct HudLayout {
     pub(crate) action: Option<Rect>,
     /// The backpack icon's rectangle in the top corner.
     pub(crate) backpack: Option<Rect>,
+    /// The compass button under the backpack: it shows or hides the minimap.
+    pub(crate) compass: Rect,
+    /// The minimap under the compass, when it is shown.
+    pub(crate) minimap: Rect,
 }
 
 impl HudLayout {
@@ -106,6 +116,23 @@ impl HudLayout {
             BACKPACK_SIZE,
             BACKPACK_SIZE,
         ));
+        let compass = Rect::new(
+            width - BACKPACK_MARGIN - COMPASS_SIZE,
+            BACKPACK_MARGIN + BACKPACK_SIZE + COMPASS_GAP,
+            COMPASS_SIZE,
+            COMPASS_SIZE,
+        );
+        let diameter = if touch {
+            MINIMAP_SIZE.1
+        } else {
+            MINIMAP_SIZE.0
+        };
+        let minimap = Rect::new(
+            width - BACKPACK_MARGIN - diameter,
+            compass.y + compass.h + MINIMAP_GAP,
+            diameter,
+            diameter,
+        );
         Self {
             slot,
             slots,
@@ -113,6 +140,8 @@ impl HudLayout {
             prompt_below,
             action,
             backpack,
+            compass,
+            minimap,
         }
     }
 
@@ -122,6 +151,11 @@ impl HudLayout {
             let r = action.w / 2.0;
             (x - (action.x + r)).hypot(y - (action.y + r)) <= r
         })
+    }
+
+    /// Whether `(x, y)` lands on the compass button.
+    pub(crate) fn compass_hit(&self, x: f32, y: f32) -> bool {
+        self.compass.contains(Vec2::new(x, y))
     }
 
     /// Whether `(x, y)` lands on the backpack icon.

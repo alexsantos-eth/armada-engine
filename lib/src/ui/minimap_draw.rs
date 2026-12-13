@@ -1,0 +1,70 @@
+//! Paints the compass button and the minimap: the terrain texture turned to the game's isometric
+//! view under the kit's round frame, the player's pin in the middle and their column under it.
+
+use iso::i18n::tr_with;
+use macroquad::prelude::*;
+
+use super::draw::{draw_label, draw_piece, rgb, sunk_while, text_width};
+use super::hud::ClayHud;
+use super::layout::HudLayout;
+use super::skin::ClaySkin;
+
+/// The terrain's share of the frame's width: wider than the hole inside the ring (see `.ac-minimap`),
+/// so its edge hides under the ring and no gap is left between them.
+const WINDOW_SHARE: f32 = 0.9;
+/// The pin's share of the frame's width.
+const PIN_SHARE: f32 = 0.15;
+/// The coordinates label's height.
+const LABEL_SIZE: f32 = 16.0;
+
+/// The compass button; it sinks while the minimap is on screen.
+pub(super) fn draw_compass(skin: &ClaySkin, hud: &ClayHud, layout: &HudLayout) {
+    sunk_while(layout.compass, true, hud.minimap_open, |_| {
+        draw_piece(skin, "compass", layout.compass, 1.0);
+    });
+}
+
+/// The minimap, when it is on.
+pub(super) fn draw_minimap(skin: &ClaySkin, hud: &ClayHud, layout: &HudLayout) {
+    let (true, Some(texture)) = (hud.minimap_open, hud.minimap.texture()) else {
+        return;
+    };
+    let frame = layout.minimap;
+    let window = frame.w * WINDOW_SHARE;
+    let (cx, cy) = (frame.x + frame.w / 2.0, frame.y + frame.h / 2.0);
+    // World +x runs up and to the right on screen, so the map turns an eighth of a turn anticlockwise.
+    draw_texture_ex(
+        texture,
+        cx - window / 2.0,
+        cy - window / 2.0,
+        WHITE,
+        DrawTextureParams {
+            dest_size: Some(vec2(window, window)),
+            rotation: -std::f32::consts::FRAC_PI_4,
+            ..Default::default()
+        },
+    );
+    draw_piece(skin, "minimap_frame", frame, 1.0);
+    let pin = frame.w * PIN_SHARE;
+    draw_piece(
+        skin,
+        "minimap_pin",
+        Rect::new(cx - pin / 2.0, cy - pin / 2.0, pin, pin),
+        1.0,
+    );
+    let (x, y) = hud.minimap.centre;
+    let text = tr_with(
+        "minimap.position",
+        &[("x", &x.to_string()), ("y", &y.to_string())],
+    );
+    let width = text_width(skin, &text, LABEL_SIZE);
+    draw_label(
+        skin,
+        &text,
+        (cx - width / 2.0, frame.y + frame.h + 4.0),
+        LABEL_SIZE,
+        rgb(skin.palette.cream, 1.0),
+        rgb(skin.palette.ink, 1.0),
+        3.0,
+    );
+}

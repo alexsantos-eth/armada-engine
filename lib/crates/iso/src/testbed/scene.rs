@@ -146,6 +146,16 @@ pub enum ScenePack {
     Close,
 }
 
+/// What a scripted player does with the minimap.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum SceneMinimap {
+    /// Shows the minimap, as a press on the compass does.
+    Open,
+    /// Hides it.
+    Close,
+}
+
 /// Units of an item the scripted player starts out carrying.
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -234,6 +244,8 @@ pub enum SceneStep {
     Trade(SceneTrade),
     /// Does something with the inventory panel.
     Pack(ScenePack),
+    /// Shows or hides the minimap.
+    Minimap(SceneMinimap),
     /// Steers the ship of a flight for a number of frames.
     Fly(SceneFly),
     /// Presses the action button of a flight for one frame: lands on the planet in range or jumps

@@ -3,7 +3,7 @@
 use crate::lighting::BakePhase;
 use crate::services::NormalizedInput;
 use crate::space::ShipInput;
-use crate::testbed::scene::{SceneEdit, ScenePack, SceneStep, SceneTrade};
+use crate::testbed::scene::{SceneEdit, SceneMinimap, ScenePack, SceneStep, SceneTrade};
 
 /// What one scripted frame does, for the client to carry out.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -20,6 +20,8 @@ pub struct ScriptFrame {
     pub trade: Vec<SceneTrade>,
     /// What the player does with the mobile inventory panel this frame, in order.
     pub pack: Vec<ScenePack>,
+    /// What the player does with the minimap this frame, in order.
+    pub minimap: Vec<SceneMinimap>,
     /// The steering held this frame of a flight.
     pub ship: ShipInput,
     /// Whether the action button is pressed this frame of a flight.
@@ -129,6 +131,10 @@ impl Script {
                 }
                 SceneStep::Pack(step) => {
                     frame.pack.push(step);
+                    self.at += 1;
+                }
+                SceneStep::Minimap(step) => {
+                    frame.minimap.push(step);
                     self.at += 1;
                 }
                 SceneStep::Settle => {

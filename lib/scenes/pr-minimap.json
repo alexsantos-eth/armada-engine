@@ -1,0 +1,20 @@
+{
+  "world": "procedural",
+  "window": [1280, 800],
+  "zoom": 2.2,
+  "phase": "day",
+  "centre": [-12, 142],
+  "player": [-12, 142],
+  "edits": [],
+  "steps": [
+    "settle",
+    { "shot": "minimap-0-compass.png" },
+    { "minimap": "open" },
+    { "wait": { "frames": 3 } },
+    { "shot": "minimap-1-open.png" },
+    { "walk": { "dir": [1, 0], "frames": 90 } },
+    { "shot": "minimap-2-moved.png" }
+  ],
+  "out": "shots",
+  "maxFrames": 1600
+}

@@ -12,8 +12,8 @@ pub use report::{
     Report, ReportEntity, ReportPlayer, ReportSpace, entities_in, player_of, refusal_note,
 };
 pub use scene::{
-    Scene, SceneCarry, SceneEdit, SceneFly, SceneMaker, SceneMakerMenu, ScenePack, ScenePhase,
-    SceneSpace, SceneStep, SceneTrade, SceneWorld, is_shot_name, parse_scene,
+    Scene, SceneCarry, SceneEdit, SceneFly, SceneMaker, SceneMakerMenu, SceneMinimap, ScenePack,
+    ScenePhase, SceneSpace, SceneStep, SceneTrade, SceneWorld, is_shot_name, parse_scene,
 };
 pub use script::{Script, ScriptFrame};
 pub use space::stage_space;

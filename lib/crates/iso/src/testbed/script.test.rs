@@ -224,6 +224,19 @@ fn shop_steps_ride_along_with_the_frame_that_takes_the_next_step() {
 }
 
 #[test]
+fn minimap_steps_ride_along_with_the_frame_that_takes_the_next_step() {
+    use crate::testbed::scene::SceneMinimap;
+    let mut run = script(vec![
+        SceneStep::Minimap(SceneMinimap::Open),
+        SceneStep::Shot("map.png".to_owned()),
+    ]);
+
+    let frame = run.frame(true);
+    assert_eq!(frame.minimap, [SceneMinimap::Open]);
+    assert_eq!(frame.shots, ["map.png"]);
+}
+
+#[test]
 fn inventory_panel_steps_ride_along_with_the_frame_that_takes_the_next_step() {
     use crate::testbed::scene::ScenePack;
     let mut run = script(vec![

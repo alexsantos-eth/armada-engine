@@ -322,3 +322,14 @@ fn the_flight_steps_end_their_frame() {
         .ends_the_frame()
     );
 }
+
+#[test]
+fn a_scene_can_open_and_close_the_minimap() {
+    use crate::testbed::scene::SceneMinimap;
+    let scene =
+        parse_scene(r#"{ "steps": [{ "minimap": "open" }, { "minimap": "close" }] }"#).unwrap();
+    assert_eq!(scene.steps[0], SceneStep::Minimap(SceneMinimap::Open));
+    assert_eq!(scene.steps[1], SceneStep::Minimap(SceneMinimap::Close));
+    assert!(!SceneStep::Minimap(SceneMinimap::Open).ends_the_frame());
+    assert!(parse_scene(r#"{ "steps": [{ "minimap": "zoom" }] }"#).is_err());
+}

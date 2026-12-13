@@ -95,6 +95,9 @@ fn carry_out(game: &mut Game, run: &mut ScriptRun, frame: &ScriptFrame) {
             iso::testbed::ScenePack::Close => game.clay_hud.inventory_open = false,
         }
     }
+    for step in &frame.minimap {
+        game.clay_hud.minimap_open = matches!(step, iso::testbed::SceneMinimap::Open);
+    }
 }
 
 /// What stands on a cell, by the blueprint it was built from.

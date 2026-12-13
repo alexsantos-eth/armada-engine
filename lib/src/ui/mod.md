@@ -120,6 +120,12 @@ Pinta la tienda con el kit y no tiene test (excepción de GPU de `FILE_STRUCTURE
 - [`draw_clay_hud`](draw.rs) — Pinta la barra de progreso con el material que va a soltar arriba del jugador, el panel y los slots, el botón de acción, el globo de aviso y los números voladores. Dibuja la mochila cerrada o abierta según el estado del inventario táctil. La pieza `progress` es el fondo oscuro de la barra y `progress_fill` se estira dentro de su contorno según el avance.
   - Firma: `pub(crate) fn draw_clay_hud(skin: &ClaySkin, hud: &ClayHud, frame: &UiFrame, layout: &HudLayout) {`
 
+### Minimapa y brújula
+
+- `minimap.rs` — La imagen del minimapa: `paint` pinta el `iso::minimap::MapGrid` (el terreno alrededor del jugador, radio `RADIUS`) con los colores `--ac-map-*` del kit, más claro cuanto más alto (`shade`), y `Refresh` decide cuándo repintar (al cambiar de columna o cada 600 ms por si cargan chunks). `MinimapView` guarda la textura. Puro y probado en `minimap.test.rs`.
+- `minimap_draw.rs` — `draw_compass` (botón `compass` bajo la mochila, hundido con el mapa visible) y `draw_minimap`: la textura girada un octavo de vuelta (+x sube a la derecha, como la vista isométrica) bajo el aro `minimap_frame`, la marca `minimap_pin` en el centro y la columna del jugador debajo (`minimap.position` en i18n).
+- El minimapa se enciende con la brújula o la tecla `M` (`ClayHud::toggle_minimap`, `update_minimap`), solo si no hay un menú abierto, y no es un menú: el jugador sigue moviéndose y actuando. En táctil la brújula bloquea el toque como la mochila (`Game` → `set_ui_blocks`). Las escenas lo muestran con `{ "minimap": "open" }`.
+
 ### Inventario (mochila)
 
 - `pack.rs` — Dónde va el panel de la mochila: una caja en el centro de la pantalla, como la del mercado, con dos pestañas («Items» y «Herramientas»), la X para cerrar, y debajo los slots en cuadrícula o las herramientas en filas (`PackLayout::new`, `PackLayout::hit`, `PackTab`, `PackHit`). Puro y probado en `pack.test.rs`.

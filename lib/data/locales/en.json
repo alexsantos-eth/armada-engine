@@ -73,6 +73,9 @@
       "no_room": "The backpack is full"
     }
   },
+  "minimap": {
+    "position": "Position %{x}, %{y}"
+  },
   "pack": {
     "tab": {
       "items": "Items",

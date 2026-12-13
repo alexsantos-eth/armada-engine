@@ -204,3 +204,39 @@ fn the_backpack_toggles_once_per_new_press_and_emits_the_matching_sound() {
     );
     assert!(!hud.inventory_open);
 }
+
+#[test]
+fn the_compass_toggles_the_minimap_with_a_new_press_and_no_menu_opens() {
+    use iso::services::SoundEvent;
+    use macroquad::prelude::{Touch, TouchPhase, vec2};
+
+    let mut hud = ClayHud::default();
+    let layout = HudLayout::new(800.0, 400.0, 6, true);
+    let touch = |phase, position| Touch {
+        id: 1,
+        phase,
+        position,
+    };
+    let compass = layout.compass.center();
+
+    assert!(!hud.minimap_open);
+    assert_eq!(
+        hud.update_minimap(&layout, &[touch(TouchPhase::Started, vec2(200.0, 200.0))]),
+        None
+    );
+    assert_eq!(
+        hud.update_minimap(&layout, &[touch(TouchPhase::Moved, compass)]),
+        None
+    );
+    assert_eq!(
+        hud.update_minimap(&layout, &[touch(TouchPhase::Started, compass)]),
+        Some(SoundEvent::InventoryOpen)
+    );
+    assert!(hud.minimap_open && !hud.inventory_open);
+    assert_eq!(
+        hud.update_minimap(&layout, &[touch(TouchPhase::Started, compass)]),
+        Some(SoundEvent::InventoryClose)
+    );
+    assert!(!hud.minimap_open);
+    assert_eq!(hud.toggle_minimap(), SoundEvent::InventoryOpen);
+}

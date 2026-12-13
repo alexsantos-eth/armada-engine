@@ -39,6 +39,9 @@ pub(crate) const REQUIRED_PIECES: &[&str] = &[
     "tool_hand",
     "backpack_closed",
     "backpack_open",
+    "compass",
+    "minimap_frame",
+    "minimap_pin",
     "progress",
     "progress_fill",
     "gear",
@@ -101,6 +104,19 @@ pub(crate) struct Palette {
     pub(crate) umber: [u8; 3],
     pub(crate) red: [u8; 3],
     pub(crate) leaf: [u8; 3],
+    pub(crate) map: MapColors,
+}
+
+/// The kit's colours for the terrain on the minimap.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) struct MapColors {
+    pub(crate) water: [u8; 3],
+    pub(crate) sand: [u8; 3],
+    pub(crate) ground: [u8; 3],
+    pub(crate) grass: [u8; 3],
+    pub(crate) path: [u8; 3],
+    pub(crate) ice: [u8; 3],
+    pub(crate) unseen: [u8; 3],
 }
 
 impl UiManifest {
@@ -113,6 +129,15 @@ impl UiManifest {
             umber: token("umber")?,
             red: token("red")?,
             leaf: token("leaf")?,
+            map: MapColors {
+                water: token("map_water")?,
+                sand: token("map_sand")?,
+                ground: token("map_ground")?,
+                grass: token("map_grass")?,
+                path: token("map_path")?,
+                ice: token("map_ice")?,
+                unseen: token("map_unseen")?,
+            },
         })
     }
 }
