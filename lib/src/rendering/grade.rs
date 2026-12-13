@@ -57,10 +57,10 @@ uniform vec2 LightAxes;
 uniform float LightCount;
 uniform float LampResponse;
 uniform vec4 FireLights[8];
-uniform vec4 LightTints[8];
 "#;
 
 const FRAGMENT_BODY: &str = r#"
+const vec3 BLOOM_COLOUR = vec3(1.0, 0.78, 0.18);
 const float BLOOM_FALLOFF = 9.0;
 const float BLOOM_GAIN = 0.2;
 void main() {
@@ -76,7 +76,6 @@ void main() {
     float wash = 0.0;
     float halo = 0.0;
     float bloom = 0.0;
-    vec3 bloomColour = vec3(1.0, 0.78, 0.18);
     for (int i = 0; i < 8; i++) {
         if (float(i) >= LightCount) {
             break;
@@ -88,23 +87,16 @@ void main() {
         if (far < lamp.w * lamp.w) {
             float reach = sqrt(far) / lamp.w;
             float fall = 1.0 - smoothstep(0.0, 1.0, reach);
-            // A lamp that only glows adds no wash and no halo, just its bloom.
-            if (LightTints[i].w < 0.5) {
-                wash = max(wash, fall * fall * lamp.z);
-                halo = max(halo, exp(-reach * reach * 14.0) * lamp.z);
-            }
+            wash = max(wash, fall * fall * lamp.z);
+            halo = max(halo, exp(-reach * reach * 14.0) * lamp.z);
             // The bloom keeps the lamp's flicker but not the phase's response, so it reads by day too. Lamps
             // merge by taking the strongest, so two overlapping glows read as one and never add up.
-            float glow = exp(-reach * reach * BLOOM_FALLOFF) * lamp.z / LampResponse;
-            if (glow > bloom) {
-                bloom = glow;
-                bloomColour = LightTints[i].rgb;
-            }
+            bloom = max(bloom, exp(-reach * reach * BLOOM_FALLOFF) * lamp.z / LampResponse);
         }
     }
     vec3 warm = vec3(1.0, 0.42, 0.12);
     // Pure addition: the colours away from a flame keep their lighting and contrast.
-    colour = graded + colour * warm * wash * 1.5 + warm * halo * 0.11 + bloomColour * bloom * BLOOM_GAIN;
+    colour = graded + colour * warm * wash * 1.5 + warm * halo * 0.11 + BLOOM_COLOUR * bloom * BLOOM_GAIN;
     gl_FragColor = vec4(clamp(colour, 0.0, 1.0), 1.0);
 }"#;
 
@@ -336,7 +328,6 @@ impl GradeMaterial {
                     UniformDesc::new("LightCount", UniformType::Float1),
                     UniformDesc::new("LampResponse", UniformType::Float1),
                     UniformDesc::new("FireLights", UniformType::Float4).array(MAX_FIRE_LIGHTS),
-                    UniformDesc::new("LightTints", UniformType::Float4).array(MAX_FIRE_LIGHTS),
                 ],
                 textures: vec![DEPTH_MAP.to_owned()],
             },
@@ -357,15 +348,8 @@ impl GradeMaterial {
         (lights, tile): (&[FireLight], (f32, f32)),
     ) {
         let mut packed = [Vec4::ZERO; MAX_FIRE_LIGHTS];
-        let mut tints = [Vec4::ZERO; MAX_FIRE_LIGHTS];
-        for ((slot, tint), light) in packed.iter_mut().zip(tints.iter_mut()).zip(lights) {
+        for (slot, light) in packed.iter_mut().zip(lights) {
             *slot = vec4(light.x, light.y, light.intensity, light.radius);
-            *tint = vec4(
-                light.tint[0],
-                light.tint[1],
-                light.tint[2],
-                f32::from(light.glow_only),
-            );
         }
         let count = lights.len().min(MAX_FIRE_LIGHTS) as f32;
         let root = std::f32::consts::FRAC_1_SQRT_2;
@@ -379,7 +363,6 @@ impl GradeMaterial {
             crate::lighting::fire_light::light_response(grade).max(1e-3),
         );
         self.material.set_uniform_array("FireLights", &packed[..]);
-        self.material.set_uniform_array("LightTints", &tints[..]);
         self.material
             .set_uniform("Tint", vec4(grade.tint.r, grade.tint.g, grade.tint.b, 1.0));
         self.material

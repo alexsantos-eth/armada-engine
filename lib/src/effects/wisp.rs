@@ -130,8 +130,6 @@ impl Wisp {
             ground: self.z - 0.28,
             light: WISP_LIGHT,
             steady: true,
-            tint: None,
-            shadows: true,
         }
     }
 
@@ -264,8 +262,6 @@ impl Wisp {
                 ground: self.ground,
                 light: 1.0,
                 steady: false,
-                tint: None,
-                shadows: true,
             },
             projection,
         );

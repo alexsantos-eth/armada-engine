@@ -47,14 +47,7 @@ pub struct FireLight {
     pub intensity: f32,
     /// How far it reaches over the ground, in tiles, flicker included.
     pub radius: f32,
-    /// Colour of its bloom, as red, green and blue shares.
-    pub tint: [f32; 3],
-    /// Only blooms: it adds no wash, halo or face shaping.
-    pub glow_only: bool,
 }
-
-/// The bloom colour of a lamp with no tint of its own.
-pub const BLOOM_TINT: [f32; 3] = [1.0, 0.78, 0.18];
 
 /// How strongly a lamp reads under `grade`: faint by day, strongest at night, in between at dusk
 /// and dawn.
@@ -74,15 +67,13 @@ fn luma(grade: &PhaseGrade) -> f32 {
     0.299 * grade.tint.r + 0.587 * grade.tint.g + 0.114 * grade.tint.b
 }
 
-/// The lamps that shape faces, dimmed to `share` of their light; none when it is zero. A lamp that
-/// only glows shapes nothing.
+/// `lamps` dimmed to `share` of their light, none when it is zero.
 pub fn at_night(lamps: &[FireLight], share: f32) -> Vec<FireLight> {
     if share <= 0.0 {
         return Vec::new();
     }
     lamps
         .iter()
-        .filter(|lamp| !lamp.glow_only)
         .map(|lamp| FireLight {
             intensity: lamp.intensity * share,
             ..*lamp
@@ -129,14 +120,6 @@ pub fn fire_lights(
                 y: (screen.y - (spot.ground + FIRE_LIGHT_HEIGHT) * box_height) as f32,
                 intensity: response * flick * spot.light,
                 radius: FIRE_RADIUS_TILES * (0.96 + 0.04 * flick) * spot.light.max(0.0).sqrt(),
-                glow_only: spot.tint.is_some(),
-                tint: spot.tint.map_or(BLOOM_TINT, |rgb| {
-                    [
-                        ((rgb >> 16) & 0xff) as f32 / 255.0,
-                        ((rgb >> 8) & 0xff) as f32 / 255.0,
-                        (rgb & 0xff) as f32 / 255.0,
-                    ]
-                }),
             }
         })
         .collect();

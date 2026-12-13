@@ -48,43 +48,6 @@ fn a_burst_is_drawn_as_voxels() {
     let mut draws = Vec::new();
     sparks.update(200.0);
     sparks.collect(projection, &mut draws);
-    assert_eq!(draws.len(), 8);
-}
-
-#[test]
-fn the_sparks_glow_until_they_burn_out() {
-    let mut sparks = PickupSparks::default();
-    assert!(sparks.lamp().is_none());
-    sparks.burst(ItemRarity::Epic, (3.0, 4.0), 0.5, 0.0);
-    sparks.update(300.0);
-    let lamp = sparks.lamp().expect("lit");
-    assert!(lamp.steady && lamp.light > 0.0);
-    assert_eq!((lamp.x, lamp.y), (3.0, 4.0));
-    sparks.update(2000.0);
-    assert!(sparks.lamp().is_none());
-}
-
-#[test]
-fn the_glow_takes_the_colour_of_the_sparks() {
-    let mut sparks = PickupSparks::default();
-    sparks.burst(ItemRarity::Rare, (0.0, 0.0), 0.5, 0.0);
-    let lamp = sparks.lamp().expect("lit");
-    assert_eq!(lamp.tint, Some(ItemRarity::Rare.spark_tones()[1]));
-}
-
-#[test]
-fn the_glow_follows_the_player() {
-    let mut sparks = PickupSparks::default();
-    sparks.burst(ItemRarity::Common, (3.0, 4.0), 1.0, 0.0);
-    sparks.follow((5.0, 6.0), 0.6);
-    let lamp = sparks.lamp().expect("lit");
-    assert_eq!((lamp.x, lamp.y), (5.0, 6.0));
-    assert!((lamp.ground - (0.6 - FIRE_LIGHT_HEIGHT)).abs() < 1e-9);
-}
-
-#[test]
-fn the_glow_casts_no_shadows() {
-    let mut sparks = PickupSparks::default();
-    sparks.burst(ItemRarity::Common, (0.0, 0.0), 0.5, 0.0);
-    assert!(!sparks.lamp().expect("lit").shadows);
+    // Each spark and its layers of glow.
+    assert_eq!(draws.len(), 8 * (1 + HALO_LAYERS.len()));
 }

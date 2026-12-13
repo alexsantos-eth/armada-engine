@@ -25,105 +25,52 @@
       }
     },
     {
-      "wait": {
-        "frames": 60
-      }
-    },
-    {
-      "walk": {
-        "dir": [
-          -1,
-          -0.4
-        ],
-        "frames": 2
-      }
-    },
-    {
       "shot": "sparks-1.png"
     },
     {
-      "walk": {
-        "dir": [
-          -1,
-          -0.4
-        ],
-        "frames": 2
+      "wait": {
+        "frames": 5
       }
     },
     {
       "shot": "sparks-2.png"
     },
     {
-      "walk": {
-        "dir": [
-          -1,
-          -0.4
-        ],
-        "frames": 2
+      "wait": {
+        "frames": 5
       }
     },
     {
       "shot": "sparks-3.png"
     },
     {
-      "walk": {
-        "dir": [
-          -1,
-          -0.4
-        ],
-        "frames": 2
+      "wait": {
+        "frames": 5
       }
     },
     {
       "shot": "sparks-4.png"
     },
     {
-      "walk": {
-        "dir": [
-          -1,
-          -0.4
-        ],
-        "frames": 2
+      "wait": {
+        "frames": 5
       }
     },
     {
       "shot": "sparks-5.png"
     },
     {
-      "walk": {
-        "dir": [
-          -1,
-          -0.4
-        ],
-        "frames": 2
+      "wait": {
+        "frames": 5
       }
     },
     {
       "shot": "sparks-6.png"
     },
     {
-      "walk": {
-        "dir": [
-          -1,
-          -0.4
-        ],
-        "frames": 2
+      "wait": {
+        "frames": 5
       }
-    },
-    {
-      "shot": "sparks-7.png"
-    },
-    {
-      "walk": {
-        "dir": [
-          -1,
-          -0.4
-        ],
-        "frames": 2
-      }
-    },
-    {
-      "shot": "sparks-8.png"
     }
   ],
   "out": "shots-pickup-sparks-bloom",

@@ -961,8 +961,6 @@ impl Game {
                         ground: elevation,
                         light: 1.0,
                         steady: false,
-                        tint: None,
-                        shadows: true,
                     });
                 }
                 if let Some(kind) = entity.effect() {
@@ -974,8 +972,6 @@ impl Game {
                             ground: elevation,
                             light: 1.0,
                             steady: false,
-                            tint: None,
-                            shadows: true,
                         },
                     });
                 }
@@ -1758,10 +1754,6 @@ impl Game {
                 rp.elevation,
             );
         }
-        self.pickup_sparks.follow(
-            (rp.x + 0.5, rp.y + 0.5),
-            rp.elevation + (rp.height + SPARK_LIFT) / 2.0,
-        );
         self.pickup_sparks.update(frame_ms);
         self.pickup_sparks.collect(projection, &mut self.draws);
         self.dust.collect(projection, &mut self.draws);
@@ -1855,7 +1847,6 @@ impl Game {
         }
         let projection = view.projection;
         self.float_wisp(view);
-        self.lit_fires.extend(self.pickup_sparks.lamp());
         let screen = (f64::from(screen_width()), f64::from(screen_height()));
         let margin = crate::lighting::fire_light::LIGHT_MARGIN_TILES * projection.tile_width;
         for coord in chunks {
@@ -1891,8 +1882,6 @@ impl Game {
                         ground: elevation + lift,
                         light: entity.light() as f32,
                         steady: false,
-                        tint: None,
-                        shadows: true,
                     });
                 }
                 if let Some(volume) = volume {
@@ -1918,7 +1907,7 @@ impl Game {
         let fires: Vec<_> = self
             .lit_fires
             .iter()
-            .filter(|spot| night && spot.shadows)
+            .filter(|_| night)
             .map(|spot| crate::lighting::fire_shadow::FireSource {
                 x: spot.x,
                 y: spot.y,

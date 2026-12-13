@@ -6,7 +6,6 @@ use iso::projection::ProjectionConfig;
 
 use crate::assets::sprites::SpriteDraw;
 use crate::effects::fire::{FireSpot, VoxelAt, colour, fade, sort_key, voxel_draw};
-use crate::lighting::fire_light::FIRE_LIGHT_HEIGHT;
 
 /// Sparks alive at once.
 pub const MAX_SPARKS: usize = 160;
@@ -16,10 +15,14 @@ pub fn spark_count(rarity: ItemRarity) -> usize {
     8 + 4 * rarity as usize
 }
 
-/// Strength of the lamp of a full burst, as a share of a campfire's.
-const SPARK_LIGHT: f64 = 0.6;
-/// Summed brightness of the sparks at which the lamp is at full strength.
-const FULL_BURST: f64 = 8.0;
+/// The glow around a spark: layers of `(size as a multiple of the spark's, alpha at full life)`.
+const HALO_LAYERS: [(f64, f32); 5] = [
+    (9.0, 0.035),
+    (7.5, 0.04),
+    (6.0, 0.05),
+    (4.5, 0.06),
+    (3.0, 0.08),
+];
 
 /// Blocks per second squared the sparks fall back at.
 const GRAVITY: f64 = 1.3;
@@ -38,14 +41,20 @@ struct Spark {
     tones: [u32; 3],
 }
 
+fn spark_at(spark: &Spark) -> VoxelAt {
+    VoxelAt {
+        x: spark.x,
+        y: spark.y,
+        height: spark.z,
+    }
+}
+
 /// The sparks in the air, and the ground they sort over. View state: real time, never saved.
 #[derive(Clone, Debug)]
 pub struct PickupSparks {
     sparks: Vec<Spark>,
     ground: f64,
     at: (f64, f64),
-    tint: u32,
-    centre: (f64, f64, f64),
     rng: u64,
 }
 
@@ -55,8 +64,6 @@ impl Default for PickupSparks {
             sparks: Vec::new(),
             ground: 0.0,
             at: (0.0, 0.0),
-            tint: 0xffffff,
-            centre: (0.0, 0.0, 0.0),
             rng: 0x5BA2_C0DE_0000_0001,
         }
     }
@@ -68,9 +75,7 @@ impl PickupSparks {
     pub fn burst(&mut self, rarity: ItemRarity, (x, y): (f64, f64), height: f64, ground: f64) {
         self.ground = ground;
         self.at = (x, y);
-        self.centre = (x, y, (ground + height) / 2.0);
         let tones = rarity.spark_tones();
-        self.tint = tones[1];
         for _ in 0..spark_count(rarity) {
             if self.sparks.len() >= MAX_SPARKS {
                 break;
@@ -106,33 +111,6 @@ impl PickupSparks {
         self.sparks.retain(|spark| spark.age_ms < spark.life_ms);
     }
 
-    /// Keeps the glow on the player's middle, `z` blocks up, as they move.
-    pub fn follow(&mut self, (x, y): (f64, f64), z: f64) {
-        self.centre = (x, y, z);
-    }
-
-    /// The glow the sparks give off, for the bloom: one lamp at the middle of the player, as strong as the
-    /// sparks still alive are bright. `None` once they are all out.
-    pub fn lamp(&self) -> Option<FireSpot> {
-        if self.sparks.is_empty() {
-            return None;
-        }
-        let bright: f64 = self
-            .sparks
-            .iter()
-            .map(|spark| fade(spark.age_ms, spark.life_ms))
-            .sum();
-        Some(FireSpot {
-            x: self.centre.0,
-            y: self.centre.1,
-            ground: self.centre.2 - FIRE_LIGHT_HEIGHT,
-            light: (SPARK_LIGHT * (bright / FULL_BURST).min(1.0)) as f32,
-            steady: true,
-            tint: Some(self.tint),
-            shadows: false,
-        })
-    }
-
     /// Queues the sparks as voxels in the scene's depth order.
     pub fn collect(&self, projection: ProjectionConfig, draws: &mut Vec<SpriteDraw>) {
         let box_height = projection.elevation_step.unwrap_or(projection.tile_height);
@@ -143,20 +121,34 @@ impl PickupSparks {
                 ground: self.ground,
                 light: 1.0,
                 steady: false,
-                tint: None,
-                shadows: true,
             },
             projection,
         );
+        // The glow first, so no spark is veiled by a neighbour's: a few soft layers around each one,
+        // in its brightest tone, wide and faint under tight and stronger, so the edge fades out.
+        for (scale, strength) in HALO_LAYERS {
+            for spark in &self.sparks {
+                let alpha = fade(spark.age_ms, spark.life_ms) as f32 * strength;
+                let shrink = 1.0 - 0.5 * (spark.age_ms / spark.life_ms);
+                let glow = colour(spark.tones[0], alpha);
+                draws.push(
+                    voxel_draw(
+                        spark_at(spark),
+                        key,
+                        spark.size * shrink * scale,
+                        [glow; 3],
+                        projection,
+                        box_height,
+                    )
+                    .cloud(),
+                );
+            }
+        }
         for spark in &self.sparks {
             let alpha = fade(spark.age_ms, spark.life_ms) as f32;
             let shrink = 1.0 - 0.5 * (spark.age_ms / spark.life_ms);
             draws.push(voxel_draw(
-                VoxelAt {
-                    x: spark.x,
-                    y: spark.y,
-                    height: spark.z,
-                },
+                spark_at(spark),
                 key,
                 spark.size * shrink,
                 spark.tones.map(|tone| colour(tone, alpha)),
