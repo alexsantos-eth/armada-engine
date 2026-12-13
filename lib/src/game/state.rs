@@ -17,8 +17,7 @@ use crate::effects::ambient::AmbientParticles;
 use crate::effects::emitters::{EffectSpot, Emitters};
 use crate::effects::fire::{Fire, FireSpot};
 use crate::game::config::{
-    CHUNK_RADII, DEFAULT_ZOOM, MAKER_CHUNK, MAX_FRAME_MS, PLAYER_SPRITE, PREVIEW_CENTRE,
-    SceneMetrics, WORLD_SEED,
+    CHUNK_RADII, DEFAULT_ZOOM, MAKER_CHUNK, MAX_FRAME_MS, PLAYER_SPRITE, SceneMetrics, WORLD_SEED,
 };
 use crate::game::ground::ChunkGround;
 use crate::game::scene::{PlayerSprite, npc_sheets, player_sheets};
@@ -495,6 +494,7 @@ impl Game {
         let world_settlements =
             iso::settlements::WorldSettlements::new(terrain_config.seed, &settlements_catalog)
                 .on_ground(generator.clone());
+        let spawn_centre = iso::entities::spawn_centre(Some(&world_settlements));
 
         let (terrain_look, missing_tops) = TerrainLook::new(
             terrain_config.seed,
@@ -548,7 +548,7 @@ impl Game {
                 },
             )
         } else {
-            PREVIEW_CENTRE
+            spawn_centre
         };
         let centre = asked_centre.unwrap_or(generated_centre);
         if blank {
