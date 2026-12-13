@@ -55,7 +55,7 @@ fn a_burst_is_drawn_as_voxels() {
 }
 
 #[test]
-fn at_night_the_sparks_are_queued_again_to_shine_over_the_tint() {
+fn at_night_the_sparks_move_to_the_pass_that_shines_over_the_tint() {
     let mut sparks = PickupSparks::default();
     sparks.burst(ItemRarity::Common, (1.0, 1.0), 0.2, 0.0);
     let projection = ProjectionConfig {
@@ -68,5 +68,10 @@ fn at_night_the_sparks_are_queued_again_to_shine_over_the_tint() {
     sparks.update(200.0);
     let (mut draws, mut emissive) = (Vec::new(), Vec::new());
     sparks.collect(projection, (&mut draws, &mut emissive), 1.0);
-    assert_eq!(emissive.len(), draws.len());
+    assert!(draws.is_empty());
+    assert_eq!(emissive.len(), 8 * (1 + HALO_LAYERS.len()));
+    // At dusk they are in both, so they fade from one pass to the other.
+    let (mut draws, mut emissive) = (Vec::new(), Vec::new());
+    sparks.collect(projection, (&mut draws, &mut emissive), 0.5);
+    assert_eq!(draws.len(), emissive.len());
 }

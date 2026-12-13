@@ -212,7 +212,7 @@ fn each_spark_is_drawn_with_its_glow_and_smoke_without() {
 }
 
 #[test]
-fn at_night_the_sparks_of_a_fire_also_go_to_the_emissive_pass() {
+fn at_night_the_sparks_of_a_fire_go_to_the_emissive_pass() {
     let projection = ProjectionConfig {
         tile_width: 64.0,
         tile_height: 32.0,
@@ -230,4 +230,11 @@ fn at_night_the_sparks_of_a_fire_also_go_to_the_emissive_pass() {
     let (mut draws, mut emissive) = (Vec::new(), Vec::new());
     fire.collect(&[spot()], 0.0, projection, (&mut draws, &mut emissive), 1.0);
     assert_eq!(emissive.len(), sparks * (SPARK_HALO.len() + 1));
+    // The scene holds only the flames and the smoke: the sparks are in the emissive pass.
+    let smoke = fire
+        .embers
+        .iter()
+        .filter(|e| e.kind == EmberKind::Smoke)
+        .count();
+    assert_eq!(draws.len(), flames(0.0, spot_phase(&spot())).len() + smoke);
 }

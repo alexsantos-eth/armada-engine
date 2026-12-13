@@ -111,7 +111,7 @@ impl PickupSparks {
         self.sparks.retain(|spark| spark.age_ms < spark.life_ms);
     }
 
-    /// Queues the sparks as voxels in the scene's depth order, and at night again into `emissive`, the
+    /// Queues the sparks as voxels in the scene's depth order, and as the night falls into `emissive`, the
     /// pass drawn over the graded scene so they shine instead of darkening with it.
     pub fn collect(
         &self,
@@ -119,7 +119,10 @@ impl PickupSparks {
         (draws, emissive): (&mut Vec<SpriteDraw>, &mut Vec<SpriteDraw>),
         night: f32,
     ) {
-        self.queue(projection, draws, 1.0);
+        let night = night.clamp(0.0, 1.0);
+        if night < 1.0 {
+            self.queue(projection, draws, 1.0 - night);
+        }
         if night > 0.0 {
             self.queue(projection, emissive, night);
         }

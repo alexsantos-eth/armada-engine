@@ -155,6 +155,8 @@ impl Fire {
         night: f32,
     ) {
         let box_height = projection.elevation_step.unwrap_or(projection.tile_height);
+        let night = night.clamp(0.0, 1.0);
+        let day = 1.0 - night;
         for spot in spots {
             let phase = spot_phase(spot);
             for flame in flames(time_ms, phase) {
@@ -195,49 +197,29 @@ impl Fire {
                 y: ember.y,
                 height: ember.height,
             };
-            if ember.kind == EmberKind::Spark {
-                // A soft glow under the spark: two translucent layers, wide and faint under tight.
-                let glow = colours[0].a;
-                for (scale, strength) in SPARK_HALO {
-                    let layer = |share: f32| {
-                        voxel_draw(
-                            at,
-                            sort_key(&ember.source, projection),
-                            size * scale,
-                            [colour(SPARK_HALO_TONE, glow * strength * share); 3],
-                            projection,
-                            box_height,
-                        )
-                        .cloud()
-                    };
-                    draws.push(layer(1.0));
-                    if night > 0.0 {
-                        emissive.push(layer(night));
-                    }
-                }
-                if night > 0.0 {
-                    emissive.push(voxel_draw(
-                        at,
-                        sort_key(&ember.source, projection),
-                        size,
-                        colours.map(|c| Color::new(c.r, c.g, c.b, c.a * night)),
-                        projection,
-                        box_height,
-                    ));
-                }
+            let key = sort_key(&ember.source, projection);
+            if ember.kind == EmberKind::Smoke {
+                draws.push(voxel_draw(at, key, size, colours, projection, box_height).cloud());
+                continue;
             }
-            let draw = voxel_draw(
-                at,
-                sort_key(&ember.source, projection),
-                size,
-                colours,
-                projection,
-                box_height,
-            );
-            draws.push(match ember.kind {
-                EmberKind::Smoke => draw.cloud(),
-                EmberKind::Spark => draw,
-            });
+            // A spark is drawn in the scene by day and over the graded scene at night, fading
+            // from one to the other with the light, so it is never drawn twice at full strength.
+            let glow = colours[0].a;
+            for (out, share) in [(&mut *draws, day), (&mut *emissive, night)] {
+                if share <= 0.0 {
+                    continue;
+                }
+                // A soft glow under the spark: layers wide and faint under tight.
+                for (scale, strength) in SPARK_HALO {
+                    let tone = colour(SPARK_HALO_TONE, glow * strength * share);
+                    out.push(
+                        voxel_draw(at, key, size * scale, [tone; 3], projection, box_height)
+                            .cloud(),
+                    );
+                }
+                let core = colours.map(|c| Color::new(c.r, c.g, c.b, c.a * share));
+                out.push(voxel_draw(at, key, size, core, projection, box_height));
+            }
         }
     }
 
