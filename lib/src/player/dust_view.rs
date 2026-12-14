@@ -1,10 +1,10 @@
 //! The puffs of dust the player kicks up, raised, settled and queued for the scene.
 
 use iso::player::{
-    BUMP_DUST, BURST_DUST, DRAG_DUST, DUST_MIN_IMPACT, DustShape, DustVoxel, JET_FIRE,
-    JET_NOZZLE_LIFT, JET_SMOKE, KICK_DUST, PLAYER_FACINGS, PlayerMotionType, PlayerState,
-    RIPPLE_DUST, VoxelFaces, WAKE_DUST, get_dust, get_dust_column, get_dust_voxel_at,
-    get_dust_voxels, jet_nozzle, splash_of, voxel_faces,
+    BUMP_DUST, BURST_DUST, DUST_MIN_IMPACT, DustShape, DustVoxel, JET_FIRE, JET_NOZZLE_LIFT,
+    JET_SMOKE, KICK_DUST, PLAYER_FACINGS, PlayerMotionType, PlayerState, RIPPLE_DUST, VoxelFaces,
+    WAKE_DUST, get_dust, get_dust_column, get_dust_voxel_at, get_dust_voxels, jet_nozzle,
+    splash_of, voxel_faces,
 };
 use iso::projection::{GridPoint, ProjectionConfig, project_grid_point};
 use iso::scene_order::DrawKey;
@@ -87,14 +87,8 @@ const RIPPLE_PUFF: usize = 3;
 /// The burst knocked off where the player struck a body.
 const BUMP_PUFF: usize = 4;
 
-/// The sheet of dust a landing at speed drags on ahead of the body.
-const DRAG_PUFF: usize = 5;
-
-/// Landing speed, in columns per tick, from which a landing drags dust along.
-pub const DRAG_MIN_SPEED: f64 = 0.06;
-
 /// The first puff of the trail a runner, a skidder or a swimmer leaves behind it.
-const TRAIL_PUFF: usize = 6;
+const TRAIL_PUFF: usize = 5;
 
 /// The first puff of the flame a jetpack burns out of its nozzles.
 const JET_FIRE_PUFF: usize = TRAIL_PUFF + RUN_PUFFS;
@@ -232,28 +226,6 @@ impl DustPuffs {
                 DustEmission {
                     origin: ZERO,
                     kick: ZERO,
-                },
-                top_at,
-            );
-        }
-        if feedback.landings != self.seen_landings
-            && feedback.impact >= DUST_MIN_IMPACT
-            && player.velocity.x.hypot(player.velocity.y) >= DRAG_MIN_SPEED
-        {
-            let ahead = behind(player);
-            self.raise(
-                DRAG_PUFF,
-                DRAG_DUST,
-                &DustGround {
-                    level: at.ground,
-                    ..at
-                },
-                DustEmission {
-                    origin: ZERO,
-                    kick: GridPoint {
-                        x: -ahead.x,
-                        y: -ahead.y,
-                    },
                 },
                 top_at,
             );

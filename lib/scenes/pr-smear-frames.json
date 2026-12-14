@@ -22,56 +22,26 @@
           1,
           0
         ],
+        "frames": 3,
+        "run": true
+      }
+    },
+    {
+      "shot": "smear-1-start.png"
+    },
+    {
+      "walk": {
+        "dir": [
+          1,
+          0
+        ],
         "frames": 20,
         "run": true
       }
     },
     "jump",
     {
-      "wait": {
-        "frames": 1
-      }
-    },
-    {
-      "shot": "smear-1-takeoff.png"
-    },
-    {
-      "wait": {
-        "frames": 1
-      }
-    },
-    "jump",
-    {
-      "wait": {
-        "frames": 2
-      }
-    },
-    {
-      "shot": "smear-2-flip-start.png"
-    },
-    {
-      "wait": {
-        "frames": 2
-      }
-    },
-    {
-      "shot": "smear-3-flip-mid.png"
-    },
-    {
-      "wait": {
-        "frames": 2
-      }
-    },
-    {
-      "shot": "smear-4-flip-late.png"
-    },
-    {
-      "wait": {
-        "frames": 2
-      }
-    },
-    {
-      "shot": "smear-5-landing-drag.png"
+      "shot": "smear-2-takeoff.png"
     },
     {
       "wait": {
@@ -79,7 +49,15 @@
       }
     },
     {
-      "shot": "smear-6-landing-after.png"
+      "shot": "smear-3-rise.png"
+    },
+    {
+      "wait": {
+        "frames": 4
+      }
+    },
+    {
+      "shot": "smear-4-landing-squash.png"
     }
   ],
   "out": "shots",

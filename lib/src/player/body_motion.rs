@@ -270,8 +270,8 @@ impl BodyMotion {
         );
         BodyPose {
             scale: BodyScale {
-                x: (1.0 + 0.1 * squash - 0.06 * stretch - 0.3 * launch) * shape.x,
-                y: (1.0 - 0.14 * squash + (0.1 + TAKEOFF_SMEAR) * stretch + 0.6 * launch) * shape.y,
+                x: (1.0 + 0.14 * squash - 0.06 * stretch - 0.3 * launch) * shape.x,
+                y: (1.0 - 0.2 * squash + (0.1 + TAKEOFF_SMEAR) * stretch + 0.6 * launch) * shape.y,
             },
             tilt: self.lean.angle + shear,
             turned: self.roll.angle,

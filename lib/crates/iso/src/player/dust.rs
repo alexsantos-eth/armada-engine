@@ -53,21 +53,6 @@ pub const BURST_DUST: DustShape = DustShape {
     alpha: DUST_ALPHA,
 };
 
-/// The flat sheet of dust a landing at speed drags on ahead of the body: low, wide and thrown
-/// along the way it was going.
-pub const DRAG_DUST: DustShape = DustShape {
-    voxels: 8,
-    radius: (0.0, 0.1),
-    drift: (0.06, 0.14),
-    size: (0.04, 0.075),
-    lift: 0.04,
-    rise: 0.04,
-    kick: 0.5,
-    colors: DUST_COLORS,
-    ms: DUST_MS,
-    alpha: DUST_ALPHA,
-};
-
 /// The small puff a running or skidding player kicks up behind its feet.
 pub const KICK_DUST: DustShape = DustShape {
     voxels: 4,

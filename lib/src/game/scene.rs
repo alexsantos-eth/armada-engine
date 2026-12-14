@@ -37,7 +37,6 @@ use crate::player::player_shadow::player_shadow;
 use crate::player::player_view::{PlayerMoment, jump_poses};
 use crate::player::shadow_clip;
 use crate::player::silhouette_shadow;
-use crate::player::smear::{ECHO_DEPTH, EchoPose};
 use crate::terrain::terrain_view_blocks::{Surroundings, TERRAIN_LAYER, collect_terrain_sprites};
 use crate::water::reflection_view::{
     Reflected, ReflectionSprite, collect_reflection, reflection_may_show,
@@ -1289,25 +1288,6 @@ impl Game {
                     for draw in &mut self.draws[first..] {
                         draw.fade_reflection(self.reflection_fade);
                     }
-                }
-                self.smear.advance(
-                    (pose.sheet == PlayerSheet::Flip).then_some(EchoPose {
-                        texture,
-                        frame,
-                        corners: quad,
-                    }),
-                    frame_ms,
-                );
-                for (echo, opacity, back) in self.smear.echoes() {
-                    let echo_key = DrawKey {
-                        depth: key.depth - ECHO_DEPTH * back as f64,
-                        layer: key.layer,
-                    };
-                    let mut sprite =
-                        SpriteDraw::leaning(echo_key, echo.texture, echo.frame, echo.corners, None)
-                            .see_through(opacity);
-                    sprite.focus = Focus::Player;
-                    self.draws.push(sprite);
                 }
                 let mut sprite = match (&shade, upright) {
                     (Some(shade), true) => {
