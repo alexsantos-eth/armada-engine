@@ -40,6 +40,7 @@ pub(crate) const REQUIRED_PIECES: &[&str] = &[
     "backpack_closed",
     "backpack_open",
     "compass",
+    "compass_open",
     "minimap_frame",
     "minimap_pin",
     "progress",

@@ -1,0 +1,20 @@
+{
+  "world": "procedural",
+  "window": [1280, 800],
+  "zoom": 1.6,
+  "phase": "day",
+  "centre": [-12, 142],
+  "player": [-12, 142],
+  "edits": [],
+  "steps": [
+    "settle",
+    { "minimap": "open" },
+    { "wait": { "frames": 5 } },
+    { "shot": "one-menu-map.png" },
+    { "pack": "open" },
+    { "wait": { "frames": 5 } },
+    { "shot": "one-menu-pack.png" }
+  ],
+  "out": "shots",
+  "maxFrames": 1600
+}
