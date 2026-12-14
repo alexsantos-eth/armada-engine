@@ -32,6 +32,7 @@ use crate::player::body_motion::BodyMotion;
 use crate::player::dust_view::DustPuffs;
 use crate::player::flip::FlipMotion;
 use crate::player::player_view::PlayerAnimation;
+use crate::player::smear::SmearTrail;
 use crate::rendering::depth_of_field::{DepthMaterial, DepthTarget};
 use crate::rendering::grade::GradeMaterial;
 use crate::rendering::render_target::SceneTarget;
@@ -92,6 +93,7 @@ pub(crate) struct Game {
     pub(crate) animation: PlayerAnimation,
     pub(crate) body: BodyMotion,
     pub(crate) flip: FlipMotion,
+    pub(crate) smear: SmearTrail,
     /// The fade of each entity sprite the player stands behind.
     pub(crate) occlusion: iso::scene_order::OcclusionFades,
     /// The water field of the last frame and what it was built from, kept while that holds.
@@ -671,6 +673,7 @@ impl Game {
             animation: PlayerAnimation::default(),
             body: BodyMotion::default(),
             flip: FlipMotion::default(),
+            smear: SmearTrail::default(),
             occlusion: iso::scene_order::OcclusionFades::default(),
             water_cache: None,
             drawn_at: (spawned.x, spawned.y),

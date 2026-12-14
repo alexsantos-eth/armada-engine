@@ -94,6 +94,26 @@ fn a_landing_too_soft_to_feel_raises_none() {
 }
 
 #[test]
+fn a_landing_at_speed_drags_a_sheet_of_dust_along() {
+    let hard = PlayerFeedback {
+        landings: 1,
+        impact: DUST_MIN_IMPACT * 2.0,
+        ..PlayerFeedback::default()
+    };
+    let mut still = DustPuffs::new();
+    let mut player = player_at(4.0, 4.0);
+    player.feedback = hard;
+    react(&mut still, &player, 0.0);
+    let mut moving = DustPuffs::new();
+    player.velocity = GridPoint { x: 0.2, y: 0.0 };
+    react(&mut moving, &player, 0.0);
+    assert!(
+        moving.live() > still.live(),
+        "the drag comes on top of the burst"
+    );
+}
+
+#[test]
 fn only_running_and_skidding_leave_a_trail() {
     let mut dust = DustPuffs::new();
     let mut player = player_at(4.0, 4.0);

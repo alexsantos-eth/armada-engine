@@ -10,6 +10,18 @@ use crate::player::player_view::WALK_STRIDE;
 pub const LANDING_SQUASH_MS: f64 = 180.0;
 /// Real milliseconds the body stretches after a take-off.
 pub const TAKEOFF_STRETCH_MS: f64 = 120.0;
+/// Extra stretch of the body at the instant of a take-off, on top of the pulse's base 0.1: the
+/// smear of a body shot upwards.
+pub const TAKEOFF_SMEAR: f64 = 0.1;
+/// Radians the body shears forward at the instant of a take-off, when it leaves at a run.
+pub const TAKEOFF_SHEAR: f64 = 0.14;
+/// Column per tick of drift across the screen at which a take-off shears all it can.
+pub const TAKEOFF_SHEAR_DRIFT: f64 = 0.2;
+/// Stretch of the body per column per tick squared it speeds up on the ground: a start or a dash
+/// stretches it along the way it is pulled.
+pub const LAUNCH_PER_ACCEL: f64 = 1.0;
+/// Most the body stretches from a start on the ground.
+pub const MAX_LAUNCH: f64 = 0.1;
 /// Stretch of the body in air per block per tick of vertical speed.
 pub const AIR_STRETCH_PER_SPEED: f64 = 0.25;
 /// The greatest stretch the body can take in air.
@@ -223,6 +235,18 @@ impl BodyMotion {
         let squash = remaining(self.since_landing, LANDING_SQUASH_MS)
             * (self.impact / PLAYER_JUMP_SPEED).clamp(0.25, 1.5);
         let stretch = remaining(self.since_takeoff, TAKEOFF_STRETCH_MS);
+        let grounded = matches!(
+            moment.motion,
+            PlayerMotionType::Walking | PlayerMotionType::Running
+        );
+        let launch = if grounded {
+            (LAUNCH_PER_ACCEL * moment.acceleration.x.hypot(moment.acceleration.y)).min(MAX_LAUNCH)
+        } else {
+            0.0
+        };
+        let shear = TAKEOFF_SHEAR
+            * stretch
+            * (screen_drift(moment.velocity) / TAKEOFF_SHEAR_DRIFT).clamp(-1.0, 1.0);
         let flying = moment.motion == PlayerMotionType::Flying;
         step_body_lean(
             &mut self.roll,
@@ -246,10 +270,10 @@ impl BodyMotion {
         );
         BodyPose {
             scale: BodyScale {
-                x: (1.0 + 0.1 * squash - 0.06 * stretch) * shape.x,
-                y: (1.0 - 0.14 * squash + 0.1 * stretch) * shape.y,
+                x: (1.0 + 0.1 * squash - 0.06 * stretch - 0.3 * launch) * shape.x,
+                y: (1.0 - 0.14 * squash + (0.1 + TAKEOFF_SMEAR) * stretch + 0.6 * launch) * shape.y,
             },
-            tilt: self.lean.angle,
+            tilt: self.lean.angle + shear,
             turned: self.roll.angle,
         }
     }

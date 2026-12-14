@@ -1,0 +1,87 @@
+{
+  "world": "blank",
+  "window": [
+    960,
+    600
+  ],
+  "zoom": 1.6,
+  "phase": "day",
+  "centre": [
+    16,
+    16
+  ],
+  "player": [
+    16,
+    16
+  ],
+  "steps": [
+    "settle",
+    {
+      "walk": {
+        "dir": [
+          1,
+          0
+        ],
+        "frames": 20,
+        "run": true
+      }
+    },
+    "jump",
+    {
+      "wait": {
+        "frames": 1
+      }
+    },
+    {
+      "shot": "smear-1-takeoff.png"
+    },
+    {
+      "wait": {
+        "frames": 1
+      }
+    },
+    "jump",
+    {
+      "wait": {
+        "frames": 2
+      }
+    },
+    {
+      "shot": "smear-2-flip-start.png"
+    },
+    {
+      "wait": {
+        "frames": 2
+      }
+    },
+    {
+      "shot": "smear-3-flip-mid.png"
+    },
+    {
+      "wait": {
+        "frames": 2
+      }
+    },
+    {
+      "shot": "smear-4-flip-late.png"
+    },
+    {
+      "wait": {
+        "frames": 2
+      }
+    },
+    {
+      "shot": "smear-5-landing-drag.png"
+    },
+    {
+      "wait": {
+        "frames": 1
+      }
+    },
+    {
+      "shot": "smear-6-landing-after.png"
+    }
+  ],
+  "out": "shots",
+  "maxFrames": 1500
+}

@@ -411,7 +411,7 @@ impl SpriteAtlas {
         texture: usize,
         frame: SpriteFrame,
         corners: &[(f64, f64); 4],
-        shade: Option<&ShadeLattice>,
+        (shade, opacity): (Option<&ShadeLattice>, f32),
     ) {
         let source = self.source(frame);
         let texture = self.texture(texture).clone();
@@ -440,7 +440,7 @@ impl SpriteAtlas {
                         (source.x + along as f32 * source.w) / width,
                         (source.y + down as f32 * source.h) / height,
                     ),
-                    Color::new(light, light, light, 1.0),
+                    Color::new(light, light, light, opacity),
                     (0.0, 0.0),
                     crate::rendering::scene_material::SPRITE,
                 ));
@@ -1029,6 +1029,8 @@ pub enum DrawKind {
         corners: [(f64, f64); 4],
         /// The shadows falling on it, if any fall.
         shade: Option<Rc<ShadeLattice>>,
+        /// How much of itself it keeps: below `1.0` it is an echo of the body, a smear.
+        opacity: f32,
     },
     /// The baked shadow on a column's top face: the flat quad of its own cell, shaded from the
     /// chunk's square of the shadow atlas.
@@ -1186,8 +1188,9 @@ impl SpriteDraw {
 
     /// The same draw keeping `opacity` of itself: an entity's sprite the player stands behind.
     pub fn see_through(mut self, opacity: f32) -> Self {
-        if let DrawKind::Sprite { opacity: own, .. } | DrawKind::Shaded { opacity: own, .. } =
-            &mut self.kind
+        if let DrawKind::Sprite { opacity: own, .. }
+        | DrawKind::Shaded { opacity: own, .. }
+        | DrawKind::Leaning { opacity: own, .. } = &mut self.kind
         {
             *own = opacity;
         }
@@ -1272,6 +1275,7 @@ impl SpriteDraw {
                 frame,
                 corners,
                 shade,
+                opacity: 1.0,
             },
         }
     }
@@ -1544,8 +1548,9 @@ pub fn draw_depth(atlas: &mut SpriteAtlas, draws: &[SpriteDraw], frame: &DepthFr
                 texture,
                 frame,
                 corners,
+                opacity,
                 ..
-            } => atlas.draw_quad(*texture, *frame, corners, None),
+            } if *opacity >= 1.0 => atlas.draw_quad(*texture, *frame, corners, (None, 1.0)),
             DrawKind::Water {
                 corners,
                 world,
@@ -1649,8 +1654,9 @@ fn draw_queue(atlas: &mut SpriteAtlas, draws: &mut [SpriteDraw], dithered: bool)
                 frame,
                 corners,
                 shade,
+                opacity,
             } => {
-                atlas.draw_quad(*texture, *frame, corners, shade.as_deref());
+                atlas.draw_quad(*texture, *frame, corners, (shade.as_deref(), *opacity));
             }
             DrawKind::GroundShadow {
                 corners,

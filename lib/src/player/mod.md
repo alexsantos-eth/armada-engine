@@ -365,3 +365,15 @@ El giro avanza a ritmo constante (una vuelta en `FLIP_MS`), porque un mortal ace
 
 - [`PHASES`](player_view.rs) — Fases del salto: `takeoff`, `rise`, `apex`, `fall`, `landing`.
   - Declaración: `const PHASES: [&str; 5] = ["takeoff", "rise", "apex", "fall", "landing"];`
+
+### smear.rs
+
+Ecos del cuerpo durante el mortal (`FlipMotion`): `SmearTrail::advance` guarda hasta `MAX_ECHOES`
+poses (textura, fotograma y cuadrilátero de `body_quad`) cada `ECHO_EVERY_MS` mientras gira, y
+`echoes` las devuelve con su opacidad (`ECHO_OPACITY`, decreciente en `ECHO_LIFE_MS`) y su orden
+hacia atrás. La escena las dibuja como `SpriteDraw::leaning(..).see_through(opacidad)` justo
+detrás del cuerpo. Solo presentación: no toca el dominio.
+
+Otros smears: `body_motion` estira más el cuerpo al despegar (`TAKEOFF_SMEAR`), lo cizalla hacia
+delante si sale corriendo (`TAKEOFF_SHEAR`) y lo estira al arrancar en suelo (`LAUNCH_PER_ACCEL`);
+`dust_view` arrastra una lámina baja de polvo (`DRAG_DUST`) al aterrizar con velocidad.
