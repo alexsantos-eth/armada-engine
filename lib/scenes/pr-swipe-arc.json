@@ -1,0 +1,152 @@
+{
+  "world": "procedural",
+  "window": [
+    1280,
+    800
+  ],
+  "zoom": 3.0,
+  "phase": "day",
+  "centre": [
+    -12,
+    142
+  ],
+  "player": [
+    -12,
+    142
+  ],
+  "edits": [
+    {
+      "surface": {
+        "at": [
+          -9,
+          142
+        ],
+        "material": "grass"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          -9,
+          142
+        ],
+        "blueprint": "tree"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          -13,
+          147
+        ],
+        "blueprint": "rock_small"
+      }
+    }
+  ],
+  "steps": [
+    "settle",
+    {
+      "gather": {
+        "frames": 14
+      }
+    },
+    {
+      "gather": {
+        "frames": 1
+      }
+    },
+    {
+      "shot": "arc-00.png"
+    },
+    {
+      "gather": {
+        "frames": 1
+      }
+    },
+    {
+      "shot": "arc-01.png"
+    },
+    {
+      "gather": {
+        "frames": 1
+      }
+    },
+    {
+      "shot": "arc-02.png"
+    },
+    {
+      "gather": {
+        "frames": 1
+      }
+    },
+    {
+      "shot": "arc-03.png"
+    },
+    {
+      "gather": {
+        "frames": 1
+      }
+    },
+    {
+      "shot": "arc-04.png"
+    },
+    {
+      "gather": {
+        "frames": 1
+      }
+    },
+    {
+      "shot": "arc-05.png"
+    },
+    {
+      "gather": {
+        "frames": 1
+      }
+    },
+    {
+      "shot": "arc-06.png"
+    },
+    {
+      "gather": {
+        "frames": 1
+      }
+    },
+    {
+      "shot": "arc-07.png"
+    },
+    {
+      "gather": {
+        "frames": 1
+      }
+    },
+    {
+      "shot": "arc-08.png"
+    },
+    {
+      "gather": {
+        "frames": 1
+      }
+    },
+    {
+      "shot": "arc-09.png"
+    },
+    {
+      "gather": {
+        "frames": 1
+      }
+    },
+    {
+      "shot": "arc-10.png"
+    },
+    {
+      "gather": {
+        "frames": 1
+      }
+    },
+    {
+      "shot": "arc-11.png"
+    }
+  ],
+  "out": "shots",
+  "maxFrames": 1600
+}

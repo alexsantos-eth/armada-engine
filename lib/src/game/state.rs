@@ -227,6 +227,7 @@ pub(crate) struct Game {
     pub(crate) drop_views: crate::harvest::drop_view::DropViews,
     /// The shake of what the player strikes and the bursts of chips due; view state.
     pub(crate) impacts: crate::harvest::impact::Impacts,
+    pub(crate) swipes: crate::harvest::swipe::Swipes,
     /// The pieces each gatherable entity is built from (`content/json/entity-parts.json`), and the
     /// entities coming apart into them; view state.
     pub(crate) entity_parts: iso::debris::PartsCatalog,
@@ -752,6 +753,7 @@ impl Game {
             clay_skin,
             clay_hud: crate::ui::ClayHud::default(),
             impacts: crate::harvest::impact::Impacts::default(),
+            swipes: crate::harvest::swipe::Swipes::default(),
             entity_parts,
             debris: crate::harvest::debris_view::DebrisView::default(),
             drop_views: crate::harvest::drop_view::DropViews::landed(drops.list()),

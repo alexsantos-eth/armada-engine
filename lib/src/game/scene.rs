@@ -1718,6 +1718,7 @@ impl Game {
             &elevation_at,
         );
         self.impacts.advance(frame_ms);
+        self.swipes.advance(frame_ms);
         for burst in self.impacts.take_bursts() {
             let color = burst.color;
             let shape = match (burst.felled, color) {
@@ -1728,6 +1729,11 @@ impl Game {
             let feet = GridPoint { x: rp.x, y: rp.y };
             let at = iso::harvest::strike_point(burst.anchor, feet);
             let level = f64::from(burst.elevation) + iso::harvest::STRIKE_LIFT;
+            self.swipes.start(
+                (at.x + 0.5, at.y + 0.5),
+                rp.elevation + rp.height,
+                (rp.x + 0.5, rp.y + 0.5),
+            );
             self.dust.chip(
                 shape,
                 DustGround {
@@ -1762,6 +1768,7 @@ impl Game {
             self.night_share,
         );
         self.dust.collect(projection, &mut self.draws);
+        self.swipes.collect(projection, &mut self.draws);
         let manager = &self.manager;
         self.debris.advance(frame_ms, &|x, y| {
             crate::harvest::debris_view::floor_at(manager, x, y)
