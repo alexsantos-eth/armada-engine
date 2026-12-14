@@ -204,6 +204,8 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
             game.clay_hud.advance(frame_ms);
             game.clay_hud.held =
                 frame.action.is_some() && !game.menu_open() && action_pressed(&layout);
+            game.clay_hud
+                .keep_one_menu(game.shop.is_some(), game.editor_menu_open());
             // The minimap follows the player and is painted again when they change column.
             if game.clay_hud.minimap_open {
                 let column = iso::player::physics::get_player_column(iso::projection::GridPoint {
@@ -284,6 +286,8 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
                     game.audio.play(sound);
                 }
             }
+            game.clay_hud
+                .keep_one_menu(game.shop.is_some(), game.editor_menu_open());
             crate::ui::draw_clay_hud(skin, &game.clay_hud, &frame, &layout);
             game.toasts.advance(frame_ms);
             game.draw_economy(skin);

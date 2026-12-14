@@ -65,7 +65,7 @@ pub(crate) struct ClayHud {
     pub(crate) inventory_open: bool,
     /// The list the mobile inventory is showing.
     pub(crate) pack_tab: PackTab,
-    /// Whether the minimap is on screen. It is not a menu: the game goes on under it.
+    /// Whether the minimap is on screen. It is not a menu (the game goes on under it) but never shows next to one.
     pub(crate) minimap_open: bool,
     /// The terrain the minimap shows.
     pub(crate) minimap: MinimapView,
@@ -106,6 +106,17 @@ impl ClayHud {
                     && layout.compass_hit(touch.position.x, touch.position.y)
             })
             .then(|| self.toggle_minimap())
+    }
+
+    /// Keeps one menu on screen: the shop and the editor's menu close the inventory panel, and any
+    /// open menu hides the minimap, which comes back only from its own compass or key.
+    pub(crate) fn keep_one_menu(&mut self, shop_open: bool, editor_open: bool) {
+        if shop_open || editor_open {
+            self.inventory_open = false;
+        }
+        if shop_open || editor_open || self.inventory_open {
+            self.minimap_open = false;
+        }
     }
 
     /// Closes the panel if it is open (Escape) and returns the sound.

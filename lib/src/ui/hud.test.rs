@@ -240,3 +240,25 @@ fn the_compass_toggles_the_minimap_with_a_new_press_and_no_menu_opens() {
     assert!(!hud.minimap_open);
     assert_eq!(hud.toggle_minimap(), SoundEvent::InventoryOpen);
 }
+
+#[test]
+fn opening_any_menu_closes_the_minimap_and_the_others() {
+    let mut hud = ClayHud {
+        minimap_open: true,
+        ..ClayHud::default()
+    };
+    hud.keep_one_menu(false, false);
+    assert!(hud.minimap_open);
+
+    hud.toggle_inventory();
+    hud.keep_one_menu(false, false);
+    assert!(hud.inventory_open && !hud.minimap_open);
+
+    hud.minimap_open = true;
+    hud.keep_one_menu(true, false);
+    assert!(!hud.inventory_open && !hud.minimap_open);
+
+    hud.toggle_inventory();
+    hud.keep_one_menu(false, true);
+    assert!(!hud.inventory_open);
+}
