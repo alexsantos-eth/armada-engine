@@ -45,6 +45,13 @@
       "pad": 24,
       "slice": 0
     },
+    "compass_open": {
+      "file": "ui/compass_open.png",
+      "width": 216,
+      "height": 216,
+      "pad": 24,
+      "slice": 0
+    },
     "minimap_frame": {
       "file": "ui/minimap_frame.png",
       "width": 348,

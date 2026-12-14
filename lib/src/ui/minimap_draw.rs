@@ -20,10 +20,15 @@ const MARK_SHARE: f32 = 0.18;
 /// The coordinates label's height.
 const LABEL_SIZE: f32 = 16.0;
 
-/// The compass button; it sinks while the minimap is on screen.
+/// The compass button; it sinks and opens its lid while the minimap is on screen.
 pub(super) fn draw_compass(skin: &ClaySkin, hud: &ClayHud, layout: &HudLayout) {
     sunk_while(layout.compass, true, hud.minimap_open, |_| {
-        draw_piece(skin, "compass", layout.compass, 1.0);
+        let piece = if hud.minimap_open {
+            "compass_open"
+        } else {
+            "compass"
+        };
+        draw_piece(skin, piece, layout.compass, 1.0);
     });
 }
 
