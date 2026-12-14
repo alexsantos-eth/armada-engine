@@ -365,3 +365,9 @@ El giro avanza a ritmo constante (una vuelta en `FLIP_MS`), porque un mortal ace
 
 - [`PHASES`](player_view.rs) — Fases del salto: `takeoff`, `rise`, `apex`, `fall`, `landing`.
   - Declaración: `const PHASES: [&str; 5] = ["takeoff", "rise", "apex", "fall", "landing"];`
+
+### Smear al despegar y arrancar
+
+`body_motion` estira más el cuerpo al despegar (`TAKEOFF_SMEAR`), lo cizalla hacia delante si sale
+corriendo (`TAKEOFF_SHEAR`) y lo estira al arrancar en suelo (`LAUNCH_PER_ACCEL`, tope `MAX_LAUNCH`).
+Solo presentación; la inclinación extra se suma al `tilt` del `BodyPose`.

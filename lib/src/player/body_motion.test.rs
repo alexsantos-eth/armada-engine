@@ -80,8 +80,10 @@ fn stretches_at_takeoff_and_squashes_at_landing() {
         ..moment()
     });
     let landing = body.advance(BodyMoment {
+        jumps: 1,
         landings: 1,
         impact: 0.34,
+        elapsed_ms: TAKEOFF_STRETCH_MS,
         ..moment()
     });
 
@@ -255,4 +257,33 @@ fn the_quad_keeps_the_feet_where_they_stand() {
         rolled[3].0 < upright[3].0,
         "and the feet the other way, about the body"
     );
+}
+
+#[test]
+fn a_run_up_take_off_stretches_more_and_shears_forward() {
+    let run = GridPoint { x: 0.2, y: 0.0 };
+    let mut still = BodyMotion::default();
+    let mut moving = BodyMotion::default();
+    let rest = still.advance(moment());
+    let mut jump = BodyMoment {
+        motion: PlayerMotionType::Running,
+        velocity: run,
+        ..moment()
+    };
+    moving.advance(jump);
+    jump.jumps = 1;
+    let pose = moving.advance(jump);
+    assert!(pose.scale.y > rest.scale.y + 0.1);
+    assert!(pose.tilt > 0.0);
+}
+
+#[test]
+fn a_start_on_the_ground_stretches_the_body() {
+    let mut body = BodyMotion::default();
+    let pose = body.advance(BodyMoment {
+        motion: PlayerMotionType::Running,
+        acceleration: GridPoint { x: 0.1, y: 0.0 },
+        ..moment()
+    });
+    assert!(pose.scale.y > 1.03);
 }

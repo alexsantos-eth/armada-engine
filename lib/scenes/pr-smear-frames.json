@@ -1,0 +1,65 @@
+{
+  "world": "blank",
+  "window": [
+    960,
+    600
+  ],
+  "zoom": 1.6,
+  "phase": "day",
+  "centre": [
+    16,
+    16
+  ],
+  "player": [
+    16,
+    16
+  ],
+  "steps": [
+    "settle",
+    {
+      "walk": {
+        "dir": [
+          1,
+          0
+        ],
+        "frames": 3,
+        "run": true
+      }
+    },
+    {
+      "shot": "smear-1-start.png"
+    },
+    {
+      "walk": {
+        "dir": [
+          1,
+          0
+        ],
+        "frames": 20,
+        "run": true
+      }
+    },
+    "jump",
+    {
+      "shot": "smear-2-takeoff.png"
+    },
+    {
+      "wait": {
+        "frames": 1
+      }
+    },
+    {
+      "shot": "smear-3-rise.png"
+    },
+    {
+      "wait": {
+        "frames": 4
+      }
+    },
+    {
+      "shot": "smear-4-landing-squash.png"
+    }
+  ],
+  "out": "shots",
+  "maxFrames": 1500
+}
