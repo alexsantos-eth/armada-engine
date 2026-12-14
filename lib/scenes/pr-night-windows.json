@@ -1,0 +1,86 @@
+{
+  "world": "blank",
+  "window": [
+    1200,
+    760
+  ],
+  "zoom": 1.4,
+  "phase": "night",
+  "centre": [
+    16,
+    16
+  ],
+  "player": [
+    16,
+    16
+  ],
+  "edits": [
+    {
+      "place": {
+        "at": [
+          14,
+          16
+        ],
+        "blueprint": "house_twowood"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          16,
+          18
+        ],
+        "blueprint": "cottage_tile"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          14,
+          18
+        ],
+        "blueprint": "house_thatch"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          18,
+          16
+        ],
+        "blueprint": "house_garden"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          12,
+          13
+        ],
+        "blueprint": "house_annex"
+      }
+    }
+  ],
+  "steps": [
+    "settle",
+    {
+      "wait": {
+        "frames": 150
+      }
+    },
+    {
+      "shot": "windows-night.png"
+    },
+    {
+      "phase": "day"
+    },
+    {
+      "wait": {
+        "frames": 120
+      }
+    },
+    {
+      "shot": "windows-day.png"
+    }
+  ]
+}

@@ -125,6 +125,10 @@ pub(crate) struct Game {
     pub(crate) wisp: crate::effects::wisp::Wisp,
     /// The animated entities on screen this frame, gathered while the entities are laid out.
     pub(crate) effect_spots: Vec<EffectSpot>,
+    /// The lit windows of the buildings on screen this frame; they glow only at night.
+    pub(crate) window_glows: Vec<crate::effects::windows::WindowGlow>,
+    /// The lit windows of each building, by its sprite.
+    pub(crate) windows: iso::windows::WindowCatalog,
     pub(crate) draws: Vec<SpriteDraw>,
     /// What glows at night, drawn over the graded scene so the night tint does not darken it.
     pub(crate) emissive: Vec<SpriteDraw>,
@@ -455,6 +459,9 @@ impl Game {
         let entity_parts =
             iso::debris::parse_parts(include_str!("../../content/json/entity-parts.json"))
                 .expect("entity parts validate");
+        let windows =
+            iso::windows::parse_windows(include_str!("../../content/json/entity-windows.json"))
+                .expect("entity windows validate");
         let carried = match saved_systems.as_ref().and_then(|systems| {
             iso::inventory::saved_carried(systems, iso::inventory::STARTING_SLOTS, &items)
         }) {
@@ -687,6 +694,8 @@ impl Game {
             emitters: Emitters::default(),
             wisp: crate::effects::wisp::Wisp::default(),
             effect_spots: Vec::new(),
+            window_glows: Vec::new(),
+            windows,
             draws: Vec::new(),
             emissive: Vec::new(),
             perf: PerfLog::default(),
