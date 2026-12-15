@@ -56,10 +56,12 @@ merge ese título es el commit que queda en `iso-rust`.
 - `.github/workflows/ci.yml` (check **`CI`**): rustfmt, clippy (nativo y wasm32), tests y build
   wasm. Antes de abrir el PR corre lo mismo en `lib/` (ver `armada-commit`, paso 4).
 - `.github/workflows/pr-screenshots.yml`: si el PR toca `lib/`, compila el cliente, corre las
-  escenas y comenta capturas del juego en el PR. Corre todas las `lib/scenes/pr-*.json` más
-  cualquier `lib/scenes/*.json` que el PR añada o cambie. **Para que salga la feature, añade o
-  cambia una escena en `lib/scenes/<nombre>.json` que la encuadre** (formato en
-  `lib/docs/TESTBED.md`; las subcarpetas `lib/scenes/*/` son salida y están ignoradas).
+  solo las escenas del código que cambias y comenta las capturas. Corren las
+  `lib/scenes/*.json` que el PR añada o cambie más las que `.github/pr-screenshots-map.txt` asocia
+  a los archivos tocados (sin regla: `pr-spawn`; solo docs/tests: ninguna). **Para que salga la
+  feature, añade o cambia una escena en `lib/scenes/<nombre>.json` que la encuadre** y, si es una
+  feature nueva, su regla en el mapa (formato en `lib/docs/TESTBED.md`; las subcarpetas
+  `lib/scenes/*/` son salida y están ignoradas).
 
 Un cambio de interfaz sigue la skill `armada-ui`: el PR lleva el CSS del kit, `web/ui/export.html`
 y el `content/ui/` reexportado juntos (nunca PNG de `content/ui/` hechos a mano), y las capturas

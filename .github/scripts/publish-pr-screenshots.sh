@@ -53,7 +53,7 @@ done
   echo '<!-- pr-screenshots -->'
   echo "### Capturas del juego · \`$short\`"
   echo
-  echo "Escenas de \`lib/scenes/pr-*.json\` más las que este PR añade o cambia en \`lib/scenes/\`, corridas con \`--scene\` en Linux (Xvfb). [Corrida y artefacto]($run_url)"
+  echo "Solo las escenas ligadas al código que cambia este PR (\`.github/pr-screenshots-map.txt\` más las escenas que añade o cambia), corridas con \`--scene\` en Linux (Xvfb). [Corrida y artefacto]($run_url)"
   echo
   echo '| Escena | Resultado | Capturas | Tiempo | Notas |'
   echo '| --- | --- | --- | --- | --- |'

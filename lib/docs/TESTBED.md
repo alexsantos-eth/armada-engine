@@ -247,15 +247,16 @@ Así es como se comprueba desde un contenedor sin pantalla. En macOS se corre co
 `lib/`: compila el binario nativo en release, corre las escenas con Xvfb y deja las capturas en un
 comentario del PR (que se actualiza en cada push) y en un artefacto de la corrida.
 
-Qué escenas corren:
+Qué escenas corren (solo las del código que el PR cambia; `select-pr-scenes.sh`):
 
-- todas las `lib/scenes/pr-*.json`: el juego tal como arranca (`pr-spawn`, de día, tras andar y
-  saltar, al atardecer y de noche), un poblado entero (`pr-village`) y las mismas dos posiciones
-  de cerca (`pr-spawn-close`, `pr-village-close`: zoom 1,8 y 1,5, de día, al atardecer y de noche)
-  para poder comprobar las sombras;
-- además, cualquier otra `lib/scenes/*.json` que el PR añada o cambie. Es la forma de mostrar la
-  feature: una escena que la encuadre (con `edits`, `place`, `teleport` o una `seed`) entra sola
-  en el comentario.
+- toda `lib/scenes/*.json` que el PR añada o cambie (también las `pr-*`). Es la forma de mostrar
+  la feature: una escena que la encuadre (con `edits`, `place`, `teleport` o una `seed`) entra sola
+  en el comentario;
+- las escenas que `.github/pr-screenshots-map.txt` asocia a cada archivo cambiado (`lib/src/ui/clock*`
+  → `pr-day-dial`, `lib/src/npc/*` → las de NPC…). Al añadir una feature con escena, añade su regla;
+- si un archivo de `lib/` no encaja en ninguna regla, la línea `default` (`pr-spawn`);
+- docs, tests, scripts, empaquetado y locales están en `ignore`: un PR solo con eso no compila ni
+  comenta nada.
 
 Las imágenes se suben a la rama huérfana `pr-screenshots` (`pr-<n>/<sha>/…`), que solo guarda
 PNGs y nunca se mergea; al cerrar el PR se borra su carpeta, pero los comentarios antiguos siguen
