@@ -257,11 +257,12 @@ pub(crate) fn draw_market_marks(skin: &ClaySkin, marks: &[MarketMark], clock_ms:
     }
 }
 
-/// The wallet in the corner: a rounded paper tag with the coin and the count, no words.
+/// The wallet in the top-left corner, right of the clock button: a rounded paper tag with the coin and the count, no words.
 pub(crate) fn draw_wallet(skin: &ClaySkin, coins: u64) {
     let text = coins.to_string();
     let width = coin_width(skin, &text, 30.0) + 36.0;
-    let rect = Rect::new(18.0, 18.0, width, 50.0);
+    let (x, y) = super::layout::wallet_origin(50.0);
+    let rect = Rect::new(x, y, width, 50.0);
     draw_piece(skin, "shop_row", rect, 1.0);
     coin_and_text(
         skin,

@@ -6,6 +6,7 @@ use std::collections::HashMap;
 use iso::services::SoundEvent;
 use macroquad::prelude::{Touch, TouchPhase};
 
+use super::clock::DialView;
 use super::frame::{UiFrame, UiGain};
 use super::layout::HudLayout;
 use super::minimap::MinimapView;
@@ -69,6 +70,10 @@ pub(crate) struct ClayHud {
     pub(crate) minimap_open: bool,
     /// The terrain the minimap shows.
     pub(crate) minimap: MinimapView,
+    /// Whether the day dial is on screen. Like the minimap it is no menu, and never shows next to one.
+    pub(crate) clock_open: bool,
+    /// The sky the day dial shows.
+    pub(crate) dial: DialView,
 }
 
 impl ClayHud {
@@ -108,14 +113,40 @@ impl ClayHud {
             .then(|| self.toggle_minimap())
     }
 
+    /// Shows or hides the day dial from its key or the clock button and returns the sound.
+    pub(crate) fn toggle_clock(&mut self) -> SoundEvent {
+        self.clock_open = !self.clock_open;
+        if self.clock_open {
+            SoundEvent::InventoryOpen
+        } else {
+            SoundEvent::InventoryClose
+        }
+    }
+
+    /// Toggles the day dial when a press of this frame landed on the clock button.
+    pub(crate) fn update_clock(
+        &mut self,
+        layout: &HudLayout,
+        touches: &[Touch],
+    ) -> Option<SoundEvent> {
+        touches
+            .iter()
+            .any(|touch| {
+                touch.phase == TouchPhase::Started
+                    && layout.clock_hit(touch.position.x, touch.position.y)
+            })
+            .then(|| self.toggle_clock())
+    }
+
     /// Keeps one menu on screen: the shop and the editor's menu close the inventory panel, and any
-    /// open menu hides the minimap, which comes back only from its own compass or key.
+    /// open menu hides the minimap and the day dial, which come back only from their own button or key.
     pub(crate) fn keep_one_menu(&mut self, shop_open: bool, editor_open: bool) {
         if shop_open || editor_open {
             self.inventory_open = false;
         }
         if shop_open || editor_open || self.inventory_open {
             self.minimap_open = false;
+            self.clock_open = false;
         }
     }
 

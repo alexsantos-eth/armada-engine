@@ -1,0 +1,88 @@
+{
+  "world": "procedural",
+  "window": [
+    1100,
+    700
+  ],
+  "zoom": 1.2,
+  "phase": "dawn",
+  "centre": [
+    -12,
+    142
+  ],
+  "player": [
+    -12,
+    142
+  ],
+  "steps": [
+    {
+      "phase": "dawn"
+    },
+    "settle",
+    {
+      "clock": "open"
+    },
+    {
+      "wait": {
+        "frames": 5
+      }
+    },
+    {
+      "shot": "dial-dawn.png"
+    },
+    {
+      "phase": "day"
+    },
+    "settle",
+    {
+      "wait": {
+        "frames": 5
+      }
+    },
+    {
+      "shot": "dial-day.png"
+    },
+    {
+      "phase": "sunset"
+    },
+    "settle",
+    {
+      "wait": {
+        "frames": 5
+      }
+    },
+    {
+      "shot": "dial-sunset.png"
+    },
+    {
+      "phase": "night"
+    },
+    "settle",
+    {
+      "wait": {
+        "frames": 5
+      }
+    },
+    {
+      "shot": "dial-night.png"
+    },
+    {
+      "minimap": "open"
+    },
+    {
+      "phase": "dusk"
+    },
+    "settle",
+    {
+      "wait": {
+        "frames": 5
+      }
+    },
+    {
+      "shot": "dial-with-minimap-dusk.png"
+    }
+  ],
+  "out": "shots",
+  "maxFrames": 2400,
+  "edits": []
+}

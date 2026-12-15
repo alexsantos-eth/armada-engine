@@ -42,6 +42,15 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
   - Declaración: `pub const WORLD_START_TICK: u64 = 7 * TICKS_PER_HOUR;`
 
 
+### `dial.rs`
+
+El dial del día: dónde cae la hora en una esfera (mediodía arriba, medianoche abajo, amanecer a la izquierda) y qué fase manda ahí.
+
+- [`DayDial`](dial.rs) — La hora (minutos desde medianoche) y la fase vigente; `at(tick, fase)` lee el reloj y, si una escena fuerza otra fase, se coloca en el medio de esa fase.
+- [`PHASES`](dial.rs) — Las siete fases en el orden del día.
+- [`phase_hours`](dial.rs), [`phase_start_turn`](dial.rs), [`phase_at_turn`](dial.rs) — Horas de una fase, dónde empieza en la esfera y qué fase manda en un punto de ella.
+- [`body_direction`](dial.rs) — El desplazamiento unitario (x a la derecha, y hacia abajo) del sol o la luna a una vuelta del día.
+
 ## Detalles de implementación
 
 Esta sección cubre las funciones y constantes internas de producción. Describe cómo se descompone el dominio, pero no constituye un contrato de compatibilidad para consumidores externos.

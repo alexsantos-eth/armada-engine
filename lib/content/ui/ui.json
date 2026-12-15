@@ -21,7 +21,14 @@
     "map_path": "#cfa66a",
     "map_ice": "#8fd0f0",
     "map_snow": "#f7fafc",
-    "map_unseen": "#2c2a24"
+    "map_unseen": "#2c2a24",
+    "phase_dawn": "#f2a58c",
+    "phase_morning": "#f6d58e",
+    "phase_day": "#7cc4ea",
+    "phase_afternoon": "#a9cde0",
+    "phase_sunset": "#e8744a",
+    "phase_dusk": "#7b5a9e",
+    "phase_night": "#26335c"
   },
   "pieces": {
     "backpack_closed": {
@@ -63,6 +70,41 @@
       "file": "ui/minimap_pin.png",
       "width": 92,
       "height": 92,
+      "pad": 24,
+      "slice": 0
+    },
+    "clock_button": {
+      "file": "ui/clock_button.png",
+      "width": 216,
+      "height": 216,
+      "pad": 24,
+      "slice": 0
+    },
+    "clock_button_open": {
+      "file": "ui/clock_button_open.png",
+      "width": 216,
+      "height": 216,
+      "pad": 24,
+      "slice": 0
+    },
+    "clock_frame": {
+      "file": "ui/clock_frame.png",
+      "width": 296,
+      "height": 296,
+      "pad": 24,
+      "slice": 0
+    },
+    "clock_sun": {
+      "file": "ui/clock_sun.png",
+      "width": 100,
+      "height": 100,
+      "pad": 24,
+      "slice": 0
+    },
+    "clock_moon": {
+      "file": "ui/clock_moon.png",
+      "width": 100,
+      "height": 100,
       "pad": 24,
       "slice": 0
     },

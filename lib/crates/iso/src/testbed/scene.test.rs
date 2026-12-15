@@ -333,3 +333,13 @@ fn a_scene_can_open_and_close_the_minimap() {
     assert!(!SceneStep::Minimap(SceneMinimap::Open).ends_the_frame());
     assert!(parse_scene(r#"{ "steps": [{ "minimap": "zoom" }] }"#).is_err());
 }
+
+#[test]
+fn a_scene_can_open_and_close_the_day_dial() {
+    use crate::testbed::scene::SceneClock;
+    let scene = parse_scene(r#"{ "steps": [{ "clock": "open" }, { "clock": "close" }] }"#).unwrap();
+    assert_eq!(scene.steps[0], SceneStep::Clock(SceneClock::Open));
+    assert_eq!(scene.steps[1], SceneStep::Clock(SceneClock::Close));
+    assert!(!SceneStep::Clock(SceneClock::Open).ends_the_frame());
+    assert!(parse_scene(r#"{ "steps": [{ "clock": "spin" }] }"#).is_err());
+}

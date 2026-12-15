@@ -32,6 +32,20 @@ const COMPASS_GAP: f32 = 8.0;
 /// The minimap's diameter on a desktop and with touch controls, and its gap to the compass.
 const MINIMAP_SIZE: (f32, f32) = (150.0, 124.0);
 const MINIMAP_GAP: f32 = 10.0;
+/// The clock button's margin to the top-left corner of the screen; it is as big as the compass.
+const CLOCK_MARGIN: f32 = 18.0;
+/// The gap between the clock button and the wallet beside it, and between the button and the dial under it.
+const CLOCK_GAP: f32 = 10.0;
+/// The day dial's diameter on a desktop and with touch controls.
+const DIAL_SIZE: (f32, f32) = (128.0, 104.0);
+
+/// Where the wallet's tag starts: right of the clock button, level with its middle.
+pub(crate) fn wallet_origin(tag_height: f32) -> (f32, f32) {
+    (
+        CLOCK_MARGIN + COMPASS_SIZE + CLOCK_GAP,
+        CLOCK_MARGIN + (COMPASS_SIZE - tag_height) / 2.0,
+    )
+}
 
 /// The HUD's rectangles for one screen size.
 #[derive(Clone, Debug, PartialEq)]
@@ -50,6 +64,10 @@ pub(crate) struct HudLayout {
     pub(crate) compass: Rect,
     /// The minimap under the compass, when it is shown.
     pub(crate) minimap: Rect,
+    /// The clock button in the top-left corner: it shows or hides the day dial.
+    pub(crate) clock: Rect,
+    /// The day dial under the clock button, when it is shown.
+    pub(crate) dial: Rect,
 }
 
 impl HudLayout {
@@ -133,6 +151,14 @@ impl HudLayout {
             diameter,
             diameter,
         );
+        let clock = Rect::new(CLOCK_MARGIN, CLOCK_MARGIN, COMPASS_SIZE, COMPASS_SIZE);
+        let diameter = if touch { DIAL_SIZE.1 } else { DIAL_SIZE.0 };
+        let dial = Rect::new(
+            CLOCK_MARGIN,
+            clock.y + clock.h + CLOCK_GAP,
+            diameter,
+            diameter,
+        );
         Self {
             slot,
             slots,
@@ -142,6 +168,8 @@ impl HudLayout {
             backpack,
             compass,
             minimap,
+            clock,
+            dial,
         }
     }
 
@@ -151,6 +179,11 @@ impl HudLayout {
             let r = action.w / 2.0;
             (x - (action.x + r)).hypot(y - (action.y + r)) <= r
         })
+    }
+
+    /// Whether `(x, y)` lands on the clock button.
+    pub(crate) fn clock_hit(&self, x: f32, y: f32) -> bool {
+        self.clock.contains(Vec2::new(x, y))
     }
 
     /// Whether `(x, y)` lands on the compass button.

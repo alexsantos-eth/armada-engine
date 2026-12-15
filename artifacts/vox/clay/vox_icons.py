@@ -272,6 +272,47 @@ def compass_open():
     return _compass(True)
 
 
+CLOCK_BLUE, CLOCK_RIM = "#5aaed6", "#33739a"
+
+
+def _clock(open_):
+    """A pocket alarm clock seen straight on: a cream dial with twelve dark ticks in a sky-blue case with a dark blue
+    rim, two hands on a gold pivot and two gold bells on top. Open, it rings: the bells lean out with marks
+    beside them, a dark blue back plate shows behind and the hands stand at three o'clock."""
+    face = (4.4, 0, 23)
+    out = disc(46, 9, CLOCK_BLUE, "yz") + [_moved(b, IDENTITY, 4, 0, 4.5) for b in disc(37, 3, CREAM_DISC, "yz")]
+    out += ring(face, 21, 3.4, CLOCK_RIM, plane="yz", n=24)
+    for k in range(12):
+        a, size = _r(30 * k), (4.2 if k % 3 == 0 else 2.8)
+        out.append(ball(6.2, 16 * math.sin(a), face[2] + 16 * math.cos(a) - size / 2, size, size, size, INK_BROWN))
+
+    def hand(deg, length, width, color):
+        a = _r(deg)
+        return stick((6.8, 0, 23), (6.8, length * math.sin(a), 23 + length * math.cos(a)), width, color, width / 2)
+    hour, minute = (90, 0) if open_ else (305, 60)
+    out += [hand(hour, 8, 3.6, INK_BROWN), hand(minute, 12.5, 2.8, COMPASS_RED)]
+    out.append(ball(7.6, 0, 20.2, 5.6, 5.6, 5.6, GOLD))
+    for side in (-1, 1):
+        lean = 4.5 if open_ else 0
+        out.append(ball(0, side * (14 + lean), 41 + (1.5 if open_ else 0), 14, 14, 10, GOLD))
+        out.append(stick((0, side * (14 + lean), 49), (0, side * (14 + lean), 52), 3, GOLD_DARK, 1.4))
+        out.append(box(0, side * 16, -2, 8, 8, 5, CLOCK_RIM, 2))
+        if open_:
+            out.append(stick((0, side * 24, 43), (0, side * 29, 48), 2.4, INK_BROWN, 1.1))
+            out.append(stick((0, side * 24, 38), (0, side * 30, 38), 2.4, INK_BROWN, 1.1))
+    if open_:
+        out = [_moved(b, IDENTITY, -6, 0, 7) for b in disc(46, 5, CLOCK_RIM, "yz")] + out
+    return out
+
+
+def clock():
+    return _clock(False)
+
+
+def clock_open():
+    return _clock(True)
+
+
 def _gear(face):
     """A round gold button with a toothed gear on its face (`face` is the gold it is cast in)."""
     out = disc(40, 7, face, "yz")
@@ -297,7 +338,7 @@ def gear_pressed():
 # The pieces of the HUD that used to be drawn by hand in the kit's CSS, built from the same shapes and
 # lit like every item; build-ui-icons.py inks them into content/ui/items/<id>.png.
 UI_ICONS = {"backpack_closed": backpack_closed, "backpack_open": backpack_open, "coin": coin, "hand": hand,
-            "compass": compass, "compass_open": compass_open, "hull_pip": hull_pip, "hull_pip_empty": hull_pip_empty, "badge": badge, "gear": gear,
+            "compass": compass, "compass_open": compass_open, "clock": clock, "clock_open": clock_open, "hull_pip": hull_pip, "hull_pip_empty": hull_pip_empty, "badge": badge, "gear": gear,
             "gear_pressed": gear_pressed}
 
 ITEMS = {"wood": wood, "stone": stone, "fiber": fiber, "leaf": leaf, "mushroom": mushroom, "coconut": coconut,

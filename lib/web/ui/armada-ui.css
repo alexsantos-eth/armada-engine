@@ -58,6 +58,16 @@
   --ac-minimap: 150px;
   --ac-minimap-ring: 10px;
   --ac-pin: 22px;
+  --ac-clock-dial: 124px;
+  --ac-clock-ring: 7px;
+  --ac-clock-body: 26px;
+  --ac-phase-dawn: #f2a58c;
+  --ac-phase-morning: #f6d58e;
+  --ac-phase-day: #7cc4ea;
+  --ac-phase-afternoon: #a9cde0;
+  --ac-phase-sunset: #e8744a;
+  --ac-phase-dusk: #7b5a9e;
+  --ac-phase-night: #26335c;
   --ac-map-water: #5b8fb4;
   --ac-map-sand: #e3cf94;
   --ac-map-ground: #a07850;
@@ -783,4 +793,40 @@ button.ac-slot:hover { transform: translateY(-3px) rotate(-1.5deg); }
   background: var(--ac-red);
   box-shadow: 2px 3px 0 var(--ac-ink), var(--ac-clay-small);
   filter: url(#ac-wobble);
+}
+
+/* ---------- day dial: a round window on the sky, split in the day's seven phases ---------- */
+
+/* only the ring is painted: the game fills the hole with the phases' colours */
+.ac-clock-dial {
+  position: relative;
+  width: var(--ac-clock-dial);
+  height: var(--ac-clock-dial);
+}
+.ac-clock-dial::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  border: var(--ac-line) solid var(--ac-ink);
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 var(--ac-clock-ring) var(--ac-umber), inset 0 0 0 calc(var(--ac-clock-ring) + var(--ac-line)) var(--ac-ink),
+    var(--ac-shadow-x) var(--ac-shadow-y) 0 var(--ac-ink);
+  filter: url(#ac-wobble);
+}
+
+/* the sun and the moon that ride the dial */
+.ac-sun, .ac-moon {
+  width: var(--ac-clock-body);
+  height: var(--ac-clock-body);
+  box-sizing: border-box;
+  border: var(--ac-line-thin) solid var(--ac-ink);
+  border-radius: var(--ac-blob-round);
+  box-shadow: 2px 3px 0 var(--ac-ink), var(--ac-clay-small);
+  filter: url(#ac-wobble);
+}
+.ac-sun { background: var(--ac-gold); }
+.ac-moon {
+  background: var(--ac-cream);
+  box-shadow: 2px 3px 0 var(--ac-ink), var(--ac-clay-small), inset -7px -3px 0 -3px var(--ac-paper-shade);
 }
