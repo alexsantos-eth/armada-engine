@@ -30,11 +30,11 @@ const DRIFT_FADE_IN: f32 = 4.0;
 /// How long the drift takes to fade out once the player acts again, in seconds.
 const DRIFT_FADE_OUT: f32 = 0.5;
 /// The drift's reach, as a share of the screen's width and height.
-const DRIFT_REACH: (f32, f32) = (0.010, 0.007);
+const DRIFT_REACH: (f32, f32) = (0.015, 0.010);
 /// The drift's periods along x and y, in seconds: slow and unequal so it never looks like a loop.
 const DRIFT_PERIOD: (f32, f32) = (11.0, 15.0);
 /// How far the drift breathes the zoom in and out, as a fraction of it.
-const DRIFT_ZOOM: f32 = 0.012;
+const DRIFT_ZOOM: f32 = 0.018;
 /// The zoom drift's period, in seconds.
 const DRIFT_ZOOM_PERIOD: f32 = 9.0;
 

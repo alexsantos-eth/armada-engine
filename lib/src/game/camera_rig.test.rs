@@ -123,8 +123,8 @@ fn the_camera_drifts_after_the_idle_delay_and_stays_subtle() {
         zoom_off = zoom_off.max((rig.zoom() - 1.0).abs());
     }
     assert!(far > 1.0, "it moves: {far}");
-    assert!(far <= SIZE.0 * 0.011, "and only a little: {far}");
-    assert!(zoom_off > 0.001 && zoom_off <= 0.0125, "{zoom_off}");
+    assert!(far <= SIZE.0 * 0.016, "and only a little: {far}");
+    assert!(zoom_off > 0.001 && zoom_off <= 0.0185, "{zoom_off}");
 }
 
 #[test]
