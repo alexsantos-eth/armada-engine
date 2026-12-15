@@ -103,25 +103,32 @@ fn only_the_compass_button_is_a_compass_hit() {
 }
 
 #[test]
-fn the_clock_button_sits_left_of_the_compass_and_the_dial_beside_the_minimap() {
+fn the_clock_button_is_as_big_as_the_compass_in_the_top_left_corner() {
     for touch in [false, true] {
         let layout = HudLayout::new(1280.0, 800.0, 12, touch);
-        assert!(layout.clock.x + layout.clock.w <= layout.compass.x);
-        assert!((layout.clock.y - layout.compass.y).abs() < 1e-3);
-        let beside = layout.clock_dial(true);
-        assert!(beside.x + beside.w <= layout.minimap.x);
-        assert!((beside.y - layout.minimap.y).abs() < 1e-3);
-        let alone = layout.clock_dial(false);
-        assert!(alone.y >= layout.compass.y + layout.compass.h);
-        assert!(alone.x >= beside.x && alone.w == beside.w);
+        assert_eq!(
+            (layout.clock.w, layout.clock.h),
+            (layout.compass.w, layout.compass.h)
+        );
+        assert!(layout.clock.x < 40.0 && layout.clock.y < 40.0);
+        assert!(layout.dial.y >= layout.clock.y + layout.clock.h);
+        assert!((layout.dial.x - layout.clock.x).abs() < 1e-3);
+        assert!(layout.dial.w == layout.dial.h && layout.dial.w > 0.0);
     }
 }
 
 #[test]
-fn the_dial_fits_a_phone_in_landscape_with_the_minimap_open() {
+fn the_wallet_sits_right_of_the_clock_button_level_with_its_middle() {
+    let layout = HudLayout::new(1280.0, 800.0, 12, false);
+    let (x, y) = wallet_origin(50.0);
+    assert!(x >= layout.clock.x + layout.clock.w);
+    assert!((y + 25.0 - (layout.clock.y + layout.clock.h / 2.0)).abs() < 1e-3);
+}
+
+#[test]
+fn the_dial_fits_a_phone_in_landscape() {
     let phone = HudLayout::new(844.0, 390.0, 12, true);
-    let dial = phone.clock_dial(true);
-    assert!(dial.x > 0.0 && dial.y + dial.h + 24.0 < 390.0);
+    assert!(phone.dial.y + phone.dial.h + 24.0 < 390.0);
 }
 
 #[test]

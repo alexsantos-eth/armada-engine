@@ -23,9 +23,6 @@
       "clock": "open"
     },
     {
-      "minimap": "open"
-    },
-    {
       "wait": {
         "frames": 5
       }
@@ -70,7 +67,7 @@
       "shot": "dial-night.png"
     },
     {
-      "minimap": "close"
+      "minimap": "open"
     },
     {
       "phase": "dusk"
@@ -82,9 +79,10 @@
       }
     },
     {
-      "shot": "dial-alone-dusk.png"
+      "shot": "dial-with-minimap-dusk.png"
     }
   ],
   "out": "shots",
-  "maxFrames": 2400
+  "maxFrames": 2400,
+  "edits": []
 }

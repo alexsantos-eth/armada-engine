@@ -94,8 +94,8 @@ muestra u oculta el minimapa; con él visible se dibuja hundido. El minimapa no 
 Su aro es `minimap_frame`, el jugador `minimap_pin`, y los colores del terreno salen de los tokens `--ac-map-*`
 del manifiesto (`Palette::map`).
 
-El reloj del día repite ese patrón: `clock_button` (sol sobre cielo; con el dial visible pasa a `clock_button_open`, luna sobre
-noche, y se dibuja hundido) está a la izquierda de la brújula y muestra u oculta el dial, que no es un menú. Su aro es
+El reloj del día repite ese patrón: `clock_button` (prefab de `vox_icons.py`, un reloj de alarma azul de frente; con el dial visible pasa a
+`clock_button_open`, sonando, y se dibuja hundido) está en la esquina superior izquierda, del tamaño de la brújula (la cartera de monedas queda a su derecha), y muestra u oculta el dial, que no es un menú. Su aro es
 `clock_frame` (`.ac-clock-dial`), el cielo lo pinta el juego con los tokens `--ac-phase-*` (una cuña por fase, la vigente a
 todo color) y el sol o la luna (`clock_sun`, `clock_moon`) recorren el aro a la hora del juego, con el mediodía arriba.
 

@@ -75,15 +75,15 @@
     },
     "clock_button": {
       "file": "ui/clock_button.png",
-      "width": 176,
-      "height": 176,
+      "width": 216,
+      "height": 216,
       "pad": 24,
       "slice": 0
     },
     "clock_button_open": {
       "file": "ui/clock_button_open.png",
-      "width": 176,
-      "height": 176,
+      "width": 216,
+      "height": 216,
       "pad": 24,
       "slice": 0
     },

@@ -54,7 +54,7 @@ pub(super) fn draw_dial(skin: &ClaySkin, hud: &ClayHud, layout: &HudLayout) {
     else {
         return;
     };
-    let frame = layout.clock_dial(hud.minimap_open);
+    let frame = layout.dial;
     let window = frame.w * WINDOW_SHARE;
     let (cx, cy) = (frame.x + frame.w / 2.0, frame.y + frame.h / 2.0);
     draw_texture_ex(

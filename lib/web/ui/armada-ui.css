@@ -58,7 +58,6 @@
   --ac-minimap: 150px;
   --ac-minimap-ring: 10px;
   --ac-pin: 22px;
-  --ac-clock: 64px;
   --ac-clock-dial: 124px;
   --ac-clock-ring: 7px;
   --ac-clock-body: 26px;
@@ -797,38 +796,6 @@ button.ac-slot:hover { transform: translateY(-3px) rotate(-1.5deg); }
 }
 
 /* ---------- day dial: a round window on the sky, split in the day's seven phases ---------- */
-
-/* the button that shows or hides the dial: a sun on sky blue, a moon on night blue while it is on */
-.ac-clock {
-  --ac-fill: var(--ac-phase-day);
-  position: relative;
-  isolation: isolate;
-  width: var(--ac-clock);
-  height: var(--ac-clock);
-  display: grid;
-  place-items: center;
-}
-.ac-clock.is-open { --ac-fill: var(--ac-phase-night); }
-.ac-clock::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border: var(--ac-line) solid var(--ac-ink);
-  border-radius: var(--ac-blob-round);
-  box-shadow: var(--ac-shadow-x) var(--ac-shadow-y) 0 var(--ac-ink), var(--ac-clay);
-  background: var(--ac-noise), var(--ac-fill);
-  background-blend-mode: multiply;
-  filter: url(#ac-wobble);
-}
-.ac-clock__icon {
-  width: calc(var(--ac-clock) * 0.66);
-  height: calc(var(--ac-clock) * 0.66);
-  stroke: var(--ac-ink);
-  stroke-width: 2.4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
 
 /* only the ring is painted: the game fills the hole with the phases' colours */
 .ac-clock-dial {
