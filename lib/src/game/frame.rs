@@ -564,7 +564,7 @@ impl Game {
             .tile_metrics
             .scaled(f64::from(self.camera_rig.zoom() * intro_zoom));
         let mut projection = frame_projection(self.camera, level, width, height, metrics);
-        let (pan_x, pan_y) = self.camera_rig.offset();
+        let (pan_x, pan_y) = self.camera_rig.offset((width, height));
         projection.origin_x += f64::from(pan_x);
         projection.origin_y += f64::from(pan_y);
         let feet = GridPoint {
