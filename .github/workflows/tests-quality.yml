@@ -64,3 +64,32 @@ jobs:
           echo "Line coverage: $pct% (must be > $COVERAGE_MIN%)" | tee -a "$GITHUB_STEP_SUMMARY"
           awk -v p="$pct" -v m="$COVERAGE_MIN" 'BEGIN { exit !(p > m) }' \
             || { echo "::error::line coverage $pct% is not above $COVERAGE_MIN%"; exit 1; }
+      - name: Coverage of the changed files
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          # Changed .rs files; a changed X.test.rs stands for its source X.rs.
+          gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/files?per_page=100" --jq '.[]|select(.status!="removed")|.filename' \
+            | grep -E '^lib/.*\.rs$' | sed 's/\.test\.rs$/.rs/' | sort -u > "$RUNNER_TEMP/changed.txt" || true
+          {
+            echo
+            echo "### Coverage of the changed files"
+            if [ ! -s "$RUNNER_TEMP/changed.txt" ]; then
+              echo "No Rust source files changed."
+            else
+              echo
+              echo "| File | Lines | Covered | Coverage |"
+              echo "| --- | ---: | ---: | ---: |"
+              jq -r --arg root "$GITHUB_WORKSPACE/" --rawfile changed "$RUNNER_TEMP/changed.txt" '
+                ($changed | split("\n") | map(select(. != ""))) as $c
+                | .data[0].files[]
+                | (.filename | ltrimstr($root)) as $f
+                | select($c | index($f))
+                | "| `\($f)` | \(.summary.lines.count) | \(.summary.lines.covered) | \(.summary.lines.percent * 100 | round / 100)% |"' \
+                "$RUNNER_TEMP/cov.json" | sort
+              echo
+              echo "_Changed files absent from the table (mod.rs, entry points, bins without code) are not measured._"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
