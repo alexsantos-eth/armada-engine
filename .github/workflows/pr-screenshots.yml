@@ -32,7 +32,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          # The checkout is the PR's merge commit: its first parent is the base, so two commits
+          # are enough for the selector's diff and the full history is not downloaded.
+          fetch-depth: 2
 
       - name: Pick the scenes for the changed code
         id: pick
