@@ -11,9 +11,9 @@ propia clave.
 - `tr(clave)`, `tr_with(clave, &[(nombre, valor)])` (rellena `%{nombre}`), `tr_in(idioma, clave)`,
   `tr_or(clave, texto)` (el texto propio del catálogo si no hay traducción).
 
-**Idioma de la partida:** web: `?lang=es` y luego `navigator.languages` (`web/adapter.js` los deja en
-`saves/iso_lang`); nativo: `--lang=es`, luego `LC_ALL`/`LC_MESSAGES`/`LANG`; las escenas aceptan
-`"language": "es"`. Sin nada, inglés.
+**Idioma de la partida:** web: `?lang=en` (`web/adapter.js` lo deja en
+`saves/iso_lang`); nativo: `--lang=en`; las escenas aceptan `"language": "en"`. Sin nada, español
+(`i18n::DEFAULT`); el inglés sigue siendo la reserva de claves que falten.
 
 **Añadir un texto:** la misma clave en `en.json` y `es.json` con los mismos `%{huecos}` (un test lo
 exige, y que cada ítem/herramienta de `items.json` tenga su `item.<id>`). Nunca un texto suelto en Rust.

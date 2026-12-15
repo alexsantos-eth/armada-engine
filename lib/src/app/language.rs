@@ -1,35 +1,21 @@
-//! The language the game speaks: the player's own pick, else what the system or browser prefers.
+//! The language the game speaks: Spanish, unless `--lang=` or `?lang=` asks for another.
 
 use iso::i18n::{self, Lang};
 
 /// The argument that picks the language on a native build: `--lang=es`.
 #[cfg(any(not(target_arch = "wasm32"), test))]
 const LANG_FLAG: &str = "--lang=";
-/// The variables a native system keeps its language in, strongest first.
-#[cfg(any(not(target_arch = "wasm32"), test))]
-const LANG_VARS: [&str; 3] = ["LC_ALL", "LC_MESSAGES", "LANG"];
-/// Where `web/adapter.js` leaves the browser's languages, comma separated, strongest first (a
-/// `?lang=` in the address comes first).
+/// Where `web/adapter.js` leaves the `?lang=` of the address, if it has one.
 #[cfg(target_arch = "wasm32")]
 const LANG_KEY: &str = "saves/iso_lang";
 
-/// The language a native run asks for: its `--lang=` argument, else the first system variable that
-/// names one of ours.
+/// The language a native run asks for with its `--lang=` argument.
 #[cfg(any(not(target_arch = "wasm32"), test))]
-pub(crate) fn native_choice<'a>(
-    arguments: impl IntoIterator<Item = &'a str>,
-    variable: impl Fn(&str) -> Option<String>,
-) -> Option<Lang> {
+pub(crate) fn native_choice<'a>(arguments: impl IntoIterator<Item = &'a str>) -> Option<Lang> {
     arguments
         .into_iter()
         .find_map(|argument| argument.strip_prefix(LANG_FLAG))
         .and_then(Lang::from_tag)
-        .or_else(|| {
-            LANG_VARS
-                .iter()
-                .filter_map(|name| variable(name))
-                .find_map(|value| Lang::from_tag(&value))
-        })
 }
 
 /// The language the browser's list of tags asks for.
@@ -43,9 +29,7 @@ fn requested() -> Option<Lang> {
     #[cfg(not(target_arch = "wasm32"))]
     {
         let arguments: Vec<String> = std::env::args().collect();
-        native_choice(arguments.iter().map(String::as_str), |name| {
-            std::env::var(name).ok()
-        })
+        native_choice(arguments.iter().map(String::as_str))
     }
     #[cfg(target_arch = "wasm32")]
     {
