@@ -8,7 +8,7 @@ pub enum Lang {
 }
 
 /// The language a game starts in when nothing says otherwise.
-pub const DEFAULT: Lang = Lang::En;
+pub const DEFAULT: Lang = Lang::Es;
 
 impl Lang {
     /// Every language, in the order a picker lists them.
