@@ -21,7 +21,7 @@ La lógica **`basic`** (`ai/basic.rs`) es la del cangrejo y la de futuros animal
 
 Qué animal es lo decide el `id` de la entidad (`NpcKind::of_entity`): `crab`, `rabbit` y `chicken` (la gallina blanca y la parda de los poblados: pasean por calles y huertos, se paran a picotear y huyen del jugador que corre a su lado) son los que existen, y cada una trae su paso, cuerpo, aspecto y regla de nacimiento (`basic::Animal`). El **conejo** (`basic::rabbit`) nace en la hierba (hasta 2 por chunk), deambula con correa de 5 casillas, mira hacia donde va y, como el cangrejo, no escala ni toma gradas; a diferencia de él **tampoco baja de un bloque** (`NpcGait::drops` falso), así que cualquier desnivel le cierra el paso. Da saltos pequeños: en cada paso sobre suelo llano, con probabilidad `NpcHop::chance`, `step_npc` lo marca como salto (`NpcStep::hop`) y sus pies suben `NpcHop::per_step` parábolas de `NpcHop::height` bloques (cada saltito recorre una parte de la casilla; `Npc::hopping`, `NpcMotion::Hopping`). Es solo para lucir: aterriza en la casilla a la que iba, al mismo nivel, y colisión y planificación no lo ven. La vista elige las fases del salto (`hop_phase`) de la hoja `jump`.
 
-Cada personaje tiene un **cuerpo** (`Npc::body`): un cuadrado centrado en sus pies de este tick, que lo sigue en cada paso, escalada y caída, con el lado y la altura de su clase (`NpcLogic::body_size`: una concha baja y ancha para `basic`) escalados por su aspecto. El jugador choca con esos cuerpos a través de `NpcGround`, que envuelve el suelo y añade a sus ocupantes los cuerpos que tocan cada casilla (`Npcs::obstacles_at`); un `PlayerObstacle` con `centre` es un cuadrado que se mueve, y sin él se centra en su casilla como una entidad colocada. Los personajes deambulan sobre el suelo sin envolver, así que no se estorban con su propio cuerpo: entre ellos se apartan por las casillas que reclaman.
+Cada personaje tiene un **cuerpo** (`Npc::body`): un cuadrado centrado en sus pies de este tick, que lo sigue en cada paso, escalada y caída, con el lado y la altura de su clase (`NpcLogic::body_size`: una concha baja y ancha para `basic`) escalados por su aspecto. El jugador no choca con ellos ni rebota: los atraviesa y es el personaje quien cede. `Npcs::set_presser` da la posición y el nivel de los pies del jugador, y el personaje cuyo cuerpo toca (`NpcBody::pressed_by`, con `PLAYER_RADIUS`) y no está a mitad de paso da un paso de una casilla en la dirección contraria (`Npc::shove`, `away_step`). Los lados de los cuerpos siguen el tamaño real de cada animal. Entre ellos se apartan por las casillas que reclaman.
 
 No dibuja nada ni conoce sprites: la vista vive en el cliente (`src/npc`).
 
@@ -111,7 +111,7 @@ No dibuja nada ni conoce sprites: la vista vive en el cliente (`src/npc`).
 
 - [`NpcBody::obstacle`](body.rs) — El cuerpo como algo con lo que choca el jugador.
 
-- [`Npcs::obstacles_at`](body.rs) — Los cuerpos que entran en `cell`, como obstáculos del jugador.
+- [`Npcs::set_presser`](crowd.rs) — Dónde está el cuerpo del jugador, para que los personajes a los que toca cedan el paso.
 
 #### Constantes
 
@@ -120,7 +120,6 @@ No dibuja nada ni conoce sprites: la vista vive en el cliente (`src/npc`).
 
 - [`NpcBody`](body.rs) — Dónde está el cuerpo de un personaje ahora y cuánto mide.
 
-- [`NpcGround`](body.rs) — Un suelo con los personajes encima: el jugador choca con sus cuerpos donde estén este tick.
 
 ### `spawn.rs`
 

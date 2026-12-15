@@ -1,13 +1,11 @@
-//! The body a character bumps the player with: a square that goes wherever the character goes, as
-//! tall as the character, and the ground that adds those bodies to the world's own.
+//! The body of a character: a square that goes wherever the character goes, as tall as the
+//! character. The player walks through it and the character gives way.
 
-use super::crowd::Npcs;
 use super::look::npc_look;
 use super::wander::Npc;
-use crate::grid::{ChunkCoord, WorldCoord};
-use crate::player::{PlayerGround, PlayerObstacle};
+use crate::grid::WorldCoord;
+use crate::player::PLAYER_RADIUS;
 use crate::projection::GridPoint;
-use crate::terrain::TerrainColumn;
 
 /// Where a character's body is right now and how big it is.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -52,52 +50,13 @@ impl NpcBody {
         reaches(self.centre.x, cell.x) && reaches(self.centre.y, cell.y)
     }
 
-    /// It as something the player bumps into.
-    pub fn obstacle(&self) -> PlayerObstacle {
-        PlayerObstacle {
-            walkable: false,
-            height: Some(self.height),
-            elevation: Some(self.elevation),
-            collision_at: Some(self.side),
-            centre: Some(self.centre),
-        }
-    }
-}
-
-impl Npcs {
-    /// The bodies that reach into `cell`, as the player bumps into them.
-    pub fn obstacles_at(&self, cell: WorldCoord) -> impl Iterator<Item = PlayerObstacle> + '_ {
-        self.iter()
-            .map(Npc::body)
-            .filter(move |body| body.covers(cell))
-            .map(|body| body.obstacle())
-    }
-}
-
-/// `ground` with the characters standing on it: the player bumps into their bodies wherever they
-/// are this tick.
-pub struct NpcGround<'a, G> {
-    pub ground: G,
-    pub npcs: &'a Npcs,
-}
-
-impl<G: PlayerGround> PlayerGround for NpcGround<'_, G> {
-    fn column_at(&self, x: i32, y: i32) -> Option<TerrainColumn> {
-        self.ground.column_at(x, y)
-    }
-
-    fn occupancy_at(&self, x: i32, y: i32) -> Vec<PlayerObstacle> {
-        let mut found = self.ground.occupancy_at(x, y);
-        found.extend(self.npcs.obstacles_at(WorldCoord { x, y }));
-        found
-    }
-
-    fn chunk_has(&self, coord: ChunkCoord) -> bool {
-        self.ground.chunk_has(coord)
-    }
-
-    fn load_around(&mut self, point: GridPoint) {
-        self.ground.load_around(point);
+    /// Whether a player body at `point` with its feet at `feet` presses on it: their squares
+    /// overlap and the player is not above it.
+    pub fn pressed_by(&self, point: GridPoint, feet: f64) -> bool {
+        let reach = PLAYER_RADIUS + self.side / 2.0;
+        (point.x - self.centre.x).abs() < reach
+            && (point.y - self.centre.y).abs() < reach
+            && feet < self.elevation + self.height
     }
 }
 

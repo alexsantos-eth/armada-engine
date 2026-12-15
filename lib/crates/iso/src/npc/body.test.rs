@@ -1,6 +1,7 @@
 use super::super::wander::tests::ground_from;
 use super::*;
-use crate::npc::{NpcKind, npc_look};
+use crate::grid::ChunkCoord;
+use crate::npc::{NpcKind, Npcs, npc_look};
 use crate::player::{PLAYER_RADIUS, create_player, step_player};
 
 fn cell(x: i32, y: i32) -> WorldCoord {
@@ -54,39 +55,43 @@ fn a_body_reaches_into_every_cell_its_square_overlaps() {
 }
 
 #[test]
-fn the_ground_reports_bodies_where_they_stand_now() {
-    let crowd = crowd_of(vec![Npc::new(NpcKind::Crab, 3, cell(2, 1), 0)]);
-    let with = NpcGround {
-        ground: ground_from(&["......", "......", "......"]),
-        npcs: &crowd,
+fn a_body_is_pressed_by_a_player_touching_it_at_its_level() {
+    let body = NpcBody {
+        centre: GridPoint { x: 2.0, y: 1.0 },
+        side: 0.4,
+        elevation: 0.0,
+        height: 0.5,
     };
-    let found = with.occupancy_at(2, 1);
-    assert_eq!(found.len(), 1);
-    assert_eq!(found[0].centre, Some(GridPoint { x: 2.0, y: 1.0 }));
-    assert!(with.occupancy_at(4, 1).is_empty());
+    let at = |x: f64| GridPoint { x, y: 1.0 };
+    assert!(body.pressed_by(at(2.3), 0.0));
+    assert!(!body.pressed_by(at(2.0 + PLAYER_RADIUS + 0.2 + 0.01), 0.0));
+    assert!(
+        !body.pressed_by(at(2.0), 0.6),
+        "a player above it does not press"
+    );
 }
 
 #[test]
-fn the_player_walks_into_a_body_and_stops() {
-    let crowd = crowd_of(vec![Npc::new(NpcKind::Crab, 3, cell(4, 1), 0)]);
-    let mut with = NpcGround {
-        ground: ground_from(&["........", "........", "........"]),
-        npcs: &crowd,
-    };
-    let mut player = create_player(&with, GridPoint { x: 1.0, y: 1.0 });
+fn the_player_walks_through_a_character_that_gives_way() {
+    let mut crab = Npc::new(NpcKind::Crab, 3, cell(4, 1), 0);
+    crab.rest_ticks = 0;
+    let mut crowd = crowd_of(vec![crab]);
+    let mut ground = ground_from(&["........", "........", "........"]);
+    let mut player = create_player(&ground, GridPoint { x: 1.0, y: 1.0 });
     player.walk = GridPoint { x: 1.0, y: 0.0 };
-    step_player(&mut player, &mut with, 120);
-    let body = crowd.iter().next().unwrap().body();
-    assert!(
-        player.x < body.centre.x - body.side / 2.0 - PLAYER_RADIUS + 1e-6,
-        "the player stopped against the body, at {}",
-        player.x
-    );
-    assert!(player.x > 2.5, "the player still walked up to it");
-
-    let mut bare = ground_from(&["........", "........", "........"]);
-    let mut free = create_player(&bare, GridPoint { x: 1.0, y: 1.0 });
-    free.walk = GridPoint { x: 1.0, y: 0.0 };
-    step_player(&mut free, &mut bare, 120);
-    assert!(free.x > body.centre.x, "without the crowd it walks on");
+    let start = crowd.iter().next().unwrap().position();
+    for _ in 0..240 {
+        step_player(&mut player, &mut ground, 1);
+        crowd.set_presser(Some((
+            GridPoint {
+                x: player.x,
+                y: player.y,
+            },
+            player.elevation + player.height,
+        )));
+        crowd.step(&ground, WorldCoord { x: 0, y: 0 }, 1);
+    }
+    assert!(player.x > 5.0, "nothing stopped the player: {}", player.x);
+    let end = crowd.iter().next().unwrap().position();
+    assert_ne!(start, end, "the character moved out of the way");
 }

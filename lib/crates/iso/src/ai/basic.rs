@@ -52,7 +52,7 @@ pub mod crab {
     /// The fewest and the most cells one scuttle covers.
     pub const STROLL_CELLS: (i32, i32) = (1, 3);
     /// Side of its square at its sheet's size, in blocks: a low, wide shell.
-    pub const BODY_SIDE: f64 = 0.36;
+    pub const BODY_SIDE: f64 = 0.24;
     /// Height of its body at its sheet's size, in blocks.
     pub const BODY_HEIGHT: f64 = 0.25;
     /// The tints of its shell: as rendered, a sun-bleached one and a deeper red.
@@ -111,7 +111,7 @@ pub mod rabbit {
         per_step: 2,
     };
     /// Side of its square at its sheet's size, in blocks.
-    pub const BODY_SIDE: f64 = 0.3;
+    pub const BODY_SIDE: f64 = 0.18;
     /// Height of its body at its sheet's size, in blocks (without the ears).
     pub const BODY_HEIGHT: f64 = 0.35;
     /// The tints of its coat: the pale fawn as rendered, a wild brown, a grey and a dark one.
@@ -169,7 +169,7 @@ pub mod chicken {
         cells: 3,
     };
     /// Side of its square at its sheet's size, in blocks.
-    pub const BODY_SIDE: f64 = 0.3;
+    pub const BODY_SIDE: f64 = 0.16;
     /// Height of its body at its sheet's size, in blocks.
     pub const BODY_HEIGHT: f64 = 0.4;
     /// Each one is drawn as rendered: the white one and the brown one have a sheet of their own.
@@ -229,7 +229,7 @@ pub mod deer {
     /// The fewest and the most cells one stroll covers.
     pub const STROLL_CELLS: (i32, i32) = (1, 3);
     /// Side of its square at its sheet's size, in blocks.
-    pub const BODY_SIDE: f64 = 0.5;
+    pub const BODY_SIDE: f64 = 0.36;
     /// Height of its body at its sheet's size, in blocks (without the antlers).
     pub const BODY_HEIGHT: f64 = 1.0;
     /// It is drawn as rendered.

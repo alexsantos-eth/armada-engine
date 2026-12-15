@@ -186,6 +186,14 @@ impl Game {
             y: self.player.y,
         });
         // The skittish animals bolt from a player who is running near them.
+        // The characters the player's body presses on give way; it walks through them.
+        self.npcs.set_presser(Some((
+            GridPoint {
+                x: self.player.x,
+                y: self.player.y,
+            },
+            self.player.elevation + self.player.height,
+        )));
         self.npcs.set_threat(
             (self.player.motion == iso::player::PlayerMotionType::Running).then_some(player),
         );
@@ -496,11 +504,8 @@ impl Game {
             let jumps_before = self.player.feedback.jumps;
             let landings_before = self.player.feedback.landings;
             let bumps_before = self.player.feedback.bumps;
-            let mut ground = iso::npc::NpcGround {
-                ground: ChunkGround {
-                    manager: &self.manager,
-                },
-                npcs: &self.npcs,
+            let mut ground = ChunkGround {
+                manager: &self.manager,
             };
             step_player(&mut self.player, &mut ground, ticks);
             if self.streams {

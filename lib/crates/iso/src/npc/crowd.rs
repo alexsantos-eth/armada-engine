@@ -5,6 +5,7 @@ use std::collections::HashSet;
 use super::wander::{Npc, step_npc};
 use crate::grid::{ChunkCoord, WorldCoord, to_chunk_coord};
 use crate::player::PlayerGround;
+use crate::projection::GridPoint;
 
 /// The characters of the chunks that are live, in the order of their ids.
 #[derive(Clone, Debug, Default)]
@@ -13,6 +14,8 @@ pub struct Npcs {
     chunks: HashSet<ChunkCoord>,
     /// Where a running player is, if one is: the skittish animals near it bolt.
     threat: Option<WorldCoord>,
+    /// Where the player's body is and the level of its feet: whoever it presses on gives way.
+    presser: Option<(GridPoint, f64)>,
 }
 
 impl Npcs {
@@ -52,6 +55,12 @@ impl Npcs {
         self.threat = threat;
     }
 
+    /// Tells the crowd where the player's body is and its feet's level (`None` when it does not
+    /// push anybody), so that the characters it presses on give way.
+    pub fn set_presser(&mut self, presser: Option<(GridPoint, f64)>) {
+        self.presser = presser;
+    }
+
     /// Steps everybody `ticks` ticks, in id order.
     pub fn step<G: PlayerGround>(&mut self, ground: &G, player: WorldCoord, ticks: u32) {
         for _ in 0..ticks {
@@ -63,6 +72,10 @@ impl Npcs {
                             && (threat.y - npc.cell.y).abs() <= flee.radius
                     })
                 });
+                npc.shove = self
+                    .presser
+                    .filter(|(point, feet)| npc.body().pressed_by(*point, *feet))
+                    .map(|(point, _)| point);
                 let others = &self.list;
                 step_npc(&mut npc, ground, |cell| {
                     cell == player

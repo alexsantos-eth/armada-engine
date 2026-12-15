@@ -93,3 +93,23 @@ fn a_running_player_scares_only_the_skittish_who_are_near() {
     npcs.step(&ground, player, 1);
     assert!(npcs.iter().all(|npc| npc.fright.is_none()));
 }
+
+#[test]
+fn only_the_characters_the_player_presses_on_are_shoved() {
+    let ground = ground_from(&["......", "......", "......"]);
+    let mut npcs = Npcs::default();
+    npcs.sync(&[ChunkCoord { cx: 0, cy: 0 }], |_| {
+        vec![
+            Npc::new(NpcKind::Crab, 1, WorldCoord { x: 1, y: 1 }, 0),
+            Npc::new(NpcKind::Crab, 2, WorldCoord { x: 4, y: 1 }, 0),
+        ]
+    });
+    let at = crate::projection::GridPoint { x: 1.1, y: 1.0 };
+    npcs.set_presser(Some((at, 0.0)));
+    npcs.step(&ground, WorldCoord { x: 0, y: 0 }, 1);
+    let shoved: Vec<bool> = npcs.iter().map(|npc| npc.shove.is_some()).collect();
+    assert_eq!(shoved, vec![true, false]);
+    npcs.set_presser(None);
+    npcs.step(&ground, WorldCoord { x: 0, y: 0 }, 1);
+    assert!(npcs.iter().all(|npc| npc.shove.is_none()));
+}

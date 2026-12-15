@@ -168,6 +168,9 @@ pub struct Npc {
     pub footfalls: u32,
     /// The running player it is bolting from, while it is near enough and the gait is skittish.
     pub fright: Option<WorldCoord>,
+    /// Where the player is while its body presses on this character's: it gives way, whatever it
+    /// was about to do.
+    pub shove: Option<GridPoint>,
     random: DustRandom,
 }
 
@@ -198,6 +201,7 @@ impl Npc {
             },
             footfalls: 0,
             fright: None,
+            shove: None,
             random,
         };
         npc.previous = npc.pose();
@@ -501,6 +505,16 @@ pub fn plan_npc_step<G: PlayerGround>(
 pub fn step_npc<G: PlayerGround>(npc: &mut Npc, ground: &G, taken: impl Fn(WorldCoord) -> bool) {
     npc.previous = npc.pose();
     let Some(step) = npc.step else {
+        if let Some(player) = npc.shove {
+            let away = (npc.position().x - player.x, npc.position().y - player.y);
+            if let Some(give) = away_step(npc, away, ground, &taken) {
+                npc.step = Some(with_hop(npc, give));
+                npc.progress = 0.0;
+                npc.direction = facing_for(npc.gait, give.heading, npc.direction);
+                npc.strides_left = 0;
+                return;
+            }
+        }
         if let Some(bolt) = npc
             .fright
             .and_then(|threat| flee_step(npc, threat, ground, &taken))
@@ -574,6 +588,16 @@ fn flee_step<G: PlayerGround>(
         f64::from(npc.cell.x - threat.x),
         f64::from(npc.cell.y - threat.y),
     );
+    away_step(npc, away, ground, taken)
+}
+
+/// The step of `npc` whose heading points most along `away`, never one that points against it.
+fn away_step<G: PlayerGround>(
+    npc: &Npc,
+    away: (f64, f64),
+    ground: &G,
+    taken: &impl Fn(WorldCoord) -> bool,
+) -> Option<NpcStep> {
     let score = |heading: &(i32, i32)| {
         let (dx, dy) = (f64::from(heading.0), f64::from(heading.1));
         (dx * away.0 + dy * away.1) / dx.hypot(dy)
