@@ -156,11 +156,14 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
             draw_depth(&mut game.atlas, &game.draws, &view.depth);
             game.depth_target.end();
         }
-        game.menu_blur = crate::rendering::backdrop::fade(
-            game.menu_blur,
-            game.menu_open() || game.mode_choice.is_some(),
-            frame_ms,
-        );
+        game.menu_blur = match game.intro.filter(|intro| intro.blur_share() > 0.0) {
+            Some(intro) => crate::rendering::backdrop::MENU_BLUR_PX * intro.blur_share(),
+            None => crate::rendering::backdrop::fade(
+                game.menu_blur,
+                game.menu_open() || game.mode_choice.is_some(),
+                frame_ms,
+            ),
+        };
         game.scene_target.present(
             game.grade.as_ref(),
             &grade,

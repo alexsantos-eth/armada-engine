@@ -10,6 +10,9 @@ pub(crate) const FADE_MS: f32 = 1200.0;
 /// How far out the camera starts, as a share of its normal zoom.
 pub(crate) const START_ZOOM: f32 = 0.6;
 
+/// How long the blur the mode choice left over the world takes to clear, from the shot's start.
+pub(crate) const BLUR_MS: f32 = 1400.0;
+
 /// How long the shot runs before a tap can cut it short, and how much faster it runs after one.
 const SKIP_AFTER_MS: f32 = 900.0;
 const SKIP_SPEED: f32 = 3.0;
@@ -59,6 +62,16 @@ impl Intro {
     pub(crate) fn zoom_factor(&self) -> f32 {
         let left = 1.0 - (self.elapsed / DURATION_MS).clamp(0.0, 1.0);
         START_ZOOM.powf(left * left)
+    }
+
+    /// How much of the mode choice's blur is still on the world, from 1 down to 0: it clears
+    /// smoothly as the camera closes in. A held shot carries none.
+    pub(crate) fn blur_share(&self) -> f32 {
+        if self.held {
+            return 0.0;
+        }
+        let t = (self.elapsed / BLUR_MS).clamp(0.0, 1.0);
+        1.0 - t * t * (3.0 - 2.0 * t)
     }
 
     /// How much of the loading screen's picture is still over the world, from 1 down to 0.

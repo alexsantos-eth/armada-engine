@@ -550,7 +550,11 @@ impl Game {
         let level =
             self.camera_focus
                 .advance(&rp, self.player.motion, frame_ms, CAMERA_LEVEL_SMOOTH_MS);
-        let intro_zoom = self.intro.map_or(1.0, |intro| intro.zoom_factor());
+        let intro_zoom = if self.mode_choice.is_some() {
+            crate::game::intro::START_ZOOM
+        } else {
+            self.intro.map_or(1.0, |intro| intro.zoom_factor())
+        };
         let metrics = self
             .tile_metrics
             .scaled(f64::from(self.camera_rig.zoom() * intro_zoom));
