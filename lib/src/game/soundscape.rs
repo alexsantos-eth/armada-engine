@@ -4,14 +4,15 @@
 use iso::entities::EntityEffect;
 use iso::projection::GridPoint;
 use iso::services::soundscape::{
-    BIRD_CALL_GAP_MS, BIRDS_PER_TREE, CRICKET_CALL_GAP_MS, HEARING_FAR, WAVES_REACH, bird_call_due,
-    bird_level, combined, cricket_call_due, crickets_sing, distance, distance_gain, ease_volume,
-    flies_level, geyser_level, waves_level, wind_level,
+    BIRD_CALL_GAP_MS, BIRDS_PER_TREE, CRICKET_CALL_GAP_MS, bird_call_due, bird_level, combined,
+    cricket_call_due, crickets_sing, distance, distance_gain, ease_volume, flies_level,
+    geyser_level, waves_level, wind_level,
 };
 use iso::services::{AmbientLoop, AudioService, BIRD_CALLS, SoundEvent};
 
 use crate::effects::emitters::{EffectSpot, geyser_burst};
 use crate::effects::fire::{FireSpot, spot_phase};
+use crate::game::soundscape_ground::{nearest_water, on_cricket_ground, trees_in_hearing};
 use crate::game::state::Game;
 
 /// Where a spot is, as a point of the grid.
@@ -46,51 +47,6 @@ pub(crate) fn flies_level_at(listener: GridPoint, effects: &[EffectSpot]) -> f64
     )
 }
 
-/// Columns between samples when looking for water around the player.
-const WATER_SEARCH_STEP: i32 = 2;
-
-impl Game {
-    /// Columns to the nearest water around `listener`, within the reach of the surf, looking at
-    /// every other column.
-    fn nearest_water(&self, listener: GridPoint) -> Option<f64> {
-        let centre = iso::player::physics::get_player_column(listener);
-        let reach = WAVES_REACH.ceil() as i32;
-        let mut nearest: Option<f64> = None;
-        for dx in (-reach..=reach).step_by(WATER_SEARCH_STEP as usize) {
-            for dy in (-reach..=reach).step_by(WATER_SEARCH_STEP as usize) {
-                let (x, y) = (centre.x + dx, centre.y + dy);
-                let wet = self
-                    .manager
-                    .column_at(x, y)
-                    .is_some_and(|column| column.surface == iso::terrain::TerrainMaterial::Water);
-                if wet {
-                    let at = GridPoint {
-                        x: f64::from(x) + 0.5,
-                        y: f64::from(y) + 0.5,
-                    };
-                    let apart = distance(at, listener);
-                    nearest = Some(nearest.map_or(apart, |known| known.min(apart)));
-                }
-            }
-        }
-        nearest
-    }
-
-    /// Whether the player stands on grass of a biome without snow: where the crickets sing.
-    fn on_cricket_ground(&self, listener: GridPoint) -> bool {
-        let cell = iso::player::physics::get_player_column(listener);
-        let grass = self
-            .manager
-            .column_at(cell.x, cell.y)
-            .is_some_and(|column| column.surface == iso::terrain::TerrainMaterial::Grass);
-        let snowy = self
-            .manager
-            .biomes()
-            .is_some_and(|world| world.biome(cell.x, cell.y).snowy);
-        grass && !snowy
-    }
-}
-
 /// The birdsong of trees at `trees` (cell centres), heard from `listener`, scaled by how much birds
 /// sing in this phase (`phase_level`, from `bird_level`).
 pub(crate) fn birds_level(listener: GridPoint, trees: &[GridPoint], phase_level: f64) -> f64 {
@@ -103,39 +59,6 @@ pub(crate) fn birds_level(listener: GridPoint, trees: &[GridPoint], phase_level:
 }
 
 impl Game {
-    /// The trees within hearing of the player: entities gathered with an axe, by their cell
-    /// centres, from the chunks around.
-    fn trees_in_hearing(&self, listener: GridPoint) -> Vec<GridPoint> {
-        let centre = iso::grid::to_chunk_coord(iso::player::physics::get_player_column(listener));
-        let reach = (HEARING_FAR / f64::from(iso::grid::CHUNK_SIZE)).ceil() as i32;
-        let mut trees = Vec::new();
-        for dx in -reach..=reach {
-            for dy in -reach..=reach {
-                let coord = iso::grid::ChunkCoord {
-                    cx: centre.cx + dx,
-                    cy: centre.cy + dy,
-                };
-                let Some(entities) = self.manager.entities_chunk(coord) else {
-                    continue;
-                };
-                for entity in entities {
-                    let axe = self
-                        .items
-                        .harvest_rule(entity.type_())
-                        .is_some_and(|rule| rule.tool == Some(iso::items::ToolKind::Axe));
-                    let at = GridPoint {
-                        x: f64::from(entity.x()) + 0.5,
-                        y: f64::from(entity.y()) + 0.5,
-                    };
-                    if axe && distance(at, listener) < HEARING_FAR {
-                        trees.push(at);
-                    }
-                }
-            }
-        }
-        trees
-    }
-
     /// Now and then a bird in the trees around sings one phrase, at the volume of the birdsong
     /// there: never within `BIRD_CALL_GAP_MS` of the last one, and rarer with fewer trees or less
     /// light.
@@ -149,7 +72,7 @@ impl Game {
         if self.since_bird_call_ms < BIRD_CALL_GAP_MS {
             return;
         }
-        let trees = self.trees_in_hearing(listener);
+        let trees = trees_in_hearing(&self.manager, &self.items, listener);
         let level = birds_level(listener, &trees, bird_level(phase));
         if !bird_call_due(
             level,
@@ -177,7 +100,7 @@ impl Game {
         if !crickets_sing(phase) || self.since_cricket_call_ms < CRICKET_CALL_GAP_MS {
             return;
         }
-        if !self.on_cricket_ground(listener)
+        if !on_cricket_ground(&self.manager, listener)
             || !cricket_call_due(
                 frame_ms,
                 self.since_cricket_call_ms,
@@ -218,7 +141,7 @@ impl Game {
             ),
             (
                 AmbientLoop::Waves,
-                waves_level(self.nearest_water(listener)),
+                waves_level(nearest_water(&self.manager, listener)),
             ),
             (
                 AmbientLoop::Flies,
