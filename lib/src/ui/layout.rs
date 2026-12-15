@@ -32,6 +32,11 @@ const COMPASS_GAP: f32 = 8.0;
 /// The minimap's diameter on a desktop and with touch controls, and its gap to the compass.
 const MINIMAP_SIZE: (f32, f32) = (150.0, 124.0);
 const MINIMAP_GAP: f32 = 10.0;
+/// The clock button's side (the same as the compass beside it) and its gap to the compass.
+const CLOCK_GAP: f32 = 8.0;
+/// The day dial's diameter on a desktop and with touch controls, and its gap to the minimap.
+const DIAL_SIZE: (f32, f32) = (128.0, 104.0);
+const DIAL_GAP: f32 = 10.0;
 
 /// The HUD's rectangles for one screen size.
 #[derive(Clone, Debug, PartialEq)]
@@ -50,6 +55,11 @@ pub(crate) struct HudLayout {
     pub(crate) compass: Rect,
     /// The minimap under the compass, when it is shown.
     pub(crate) minimap: Rect,
+    /// The clock button left of the compass: it shows or hides the day dial.
+    pub(crate) clock: Rect,
+    /// The day dial under the buttons, beside the minimap when that is shown, at the corner if not.
+    dial_alone: Rect,
+    dial_beside: Rect,
 }
 
 impl HudLayout {
@@ -133,6 +143,15 @@ impl HudLayout {
             diameter,
             diameter,
         );
+        let clock = Rect::new(
+            compass.x - CLOCK_GAP - COMPASS_SIZE,
+            compass.y,
+            COMPASS_SIZE,
+            COMPASS_SIZE,
+        );
+        let dial = if touch { DIAL_SIZE.1 } else { DIAL_SIZE.0 };
+        let dial_alone = Rect::new(width - BACKPACK_MARGIN - dial, minimap.y, dial, dial);
+        let dial_beside = Rect::new(minimap.x - DIAL_GAP - dial, minimap.y, dial, dial);
         Self {
             slot,
             slots,
@@ -142,6 +161,9 @@ impl HudLayout {
             backpack,
             compass,
             minimap,
+            clock,
+            dial_alone,
+            dial_beside,
         }
     }
 
@@ -151,6 +173,20 @@ impl HudLayout {
             let r = action.w / 2.0;
             (x - (action.x + r)).hypot(y - (action.y + r)) <= r
         })
+    }
+
+    /// The day dial's rectangle: beside the minimap while that is on screen, in the corner if not.
+    pub(crate) fn clock_dial(&self, minimap_open: bool) -> Rect {
+        if minimap_open {
+            self.dial_beside
+        } else {
+            self.dial_alone
+        }
+    }
+
+    /// Whether `(x, y)` lands on the clock button.
+    pub(crate) fn clock_hit(&self, x: f32, y: f32) -> bool {
+        self.clock.contains(Vec2::new(x, y))
     }
 
     /// Whether `(x, y)` lands on the compass button.

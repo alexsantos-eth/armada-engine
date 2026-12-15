@@ -528,6 +528,8 @@ pub(crate) fn draw_clay_hud(skin: &ClaySkin, hud: &ClayHud, frame: &UiFrame, lay
     draw_backpack(skin, hud, layout);
     super::minimap_draw::draw_compass(skin, hud, layout);
     super::minimap_draw::draw_minimap(skin, hud, layout);
+    super::clock_draw::draw_clock_button(skin, hud, layout);
+    super::clock_draw::draw_dial(skin, hud, layout);
     draw_bubble(skin, hud, layout);
     draw_flights(skin, hud, layout);
 }

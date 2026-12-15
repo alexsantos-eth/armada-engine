@@ -286,3 +286,16 @@ fn land_presses_the_action_for_one_frame() {
     assert!(!frame.land);
     assert_eq!(frame.shots, ["w.png"]);
 }
+
+#[test]
+fn clock_steps_ride_along_with_the_frame_that_takes_the_next_step() {
+    use crate::testbed::scene::SceneClock;
+    let mut run = script(vec![
+        SceneStep::Clock(SceneClock::Open),
+        SceneStep::Shot("dial.png".to_owned()),
+    ]);
+
+    let frame = run.frame(true);
+    assert_eq!(frame.clock, [SceneClock::Open]);
+    assert_eq!(frame.shots, ["dial.png"]);
+}

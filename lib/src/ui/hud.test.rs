@@ -242,6 +242,63 @@ fn the_compass_toggles_the_minimap_with_a_new_press_and_no_menu_opens() {
 }
 
 #[test]
+fn the_clock_button_toggles_the_dial_with_a_new_press_and_no_menu_opens() {
+    use iso::services::SoundEvent;
+    use macroquad::prelude::{Touch, TouchPhase, vec2};
+
+    let mut hud = ClayHud::default();
+    let layout = HudLayout::new(800.0, 400.0, 6, true);
+    let touch = |phase, position| Touch {
+        id: 1,
+        phase,
+        position,
+    };
+    let button = layout.clock.center();
+
+    assert!(!hud.clock_open);
+    assert_eq!(
+        hud.update_clock(&layout, &[touch(TouchPhase::Started, vec2(200.0, 200.0))]),
+        None
+    );
+    assert_eq!(
+        hud.update_clock(&layout, &[touch(TouchPhase::Moved, button)]),
+        None
+    );
+    assert_eq!(
+        hud.update_clock(&layout, &[touch(TouchPhase::Started, button)]),
+        Some(SoundEvent::InventoryOpen)
+    );
+    assert!(hud.clock_open && !hud.inventory_open && !hud.minimap_open);
+    assert_eq!(
+        hud.update_clock(&layout, &[touch(TouchPhase::Started, button)]),
+        Some(SoundEvent::InventoryClose)
+    );
+    assert!(!hud.clock_open);
+    assert_eq!(hud.toggle_clock(), SoundEvent::InventoryOpen);
+}
+
+#[test]
+fn any_open_menu_hides_the_day_dial() {
+    let mut hud = ClayHud {
+        clock_open: true,
+        ..ClayHud::default()
+    };
+    hud.keep_one_menu(false, false);
+    assert!(hud.clock_open);
+    hud.keep_one_menu(true, false);
+    assert!(!hud.clock_open);
+
+    hud.clock_open = true;
+    hud.keep_one_menu(false, true);
+    assert!(!hud.clock_open);
+
+    hud.clock_open = true;
+    hud.toggle_inventory();
+    hud.keep_one_menu(false, false);
+    assert!(!hud.clock_open);
+}
+
+#[test]
 fn opening_any_menu_closes_the_minimap_and_the_others() {
     let mut hud = ClayHud {
         minimap_open: true,

@@ -1,6 +1,8 @@
 //! The game's HUD, drawn with Macroquad from the UI kit: the pieces `scripts/export-ui.cjs` renders
 //! from `web/ui/armada-ui.css` into `content/ui/`, sliced, posed and animated.
 
+mod clock;
+mod clock_draw;
 mod draw;
 mod frame;
 mod hud;

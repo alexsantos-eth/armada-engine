@@ -250,6 +250,13 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
                         .store(&grid, &skin.palette.map, centre, marks);
                 }
             }
+            // The day dial reads the game clock, and the phase that rules the light.
+            if game.clay_hud.clock_open {
+                game.clay_hud.dial.set(
+                    iso::time::DayDial::at(game.clock.tick, effective_phase),
+                    &skin.palette.phases,
+                );
+            }
             // The backpack opens from a press on its icon or from the I key; Escape closes it.
             // While the shop is open it is the menu on screen, so the backpack waits.
             if game.shop.is_none() {
@@ -279,6 +286,16 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
                     game.clay_hud.update_minimap(&layout, &presses)
                 };
                 if let Some(sound) = map_sound {
+                    game.audio.play(sound);
+                }
+                let clock_sound = if game.menu_open() {
+                    None
+                } else if is_key_pressed(KeyCode::C) && !typing {
+                    Some(game.clay_hud.toggle_clock())
+                } else {
+                    game.clay_hud.update_clock(&layout, &presses)
+                };
+                if let Some(sound) = clock_sound {
                     game.audio.play(sound);
                 }
                 let sound = if is_key_pressed(KeyCode::I) && !typing {

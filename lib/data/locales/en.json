@@ -80,6 +80,18 @@
   "minimap": {
     "position": "Position %{x}, %{y}"
   },
+  "clock": {
+    "reading": "%{time} · %{phase}",
+    "phase": {
+      "dawn": "Dawn",
+      "morning": "Morning",
+      "day": "Midday",
+      "afternoon": "Afternoon",
+      "sunset": "Sunset",
+      "dusk": "Dusk",
+      "night": "Night"
+    }
+  },
   "pack": {
     "tab": {
       "items": "Items",

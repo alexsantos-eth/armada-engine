@@ -374,7 +374,7 @@ impl Game {
         let height = screen_height();
 
         // The inventory button is jump-blocked input: a touch on it opens the inventory and
-        // neither jumps nor moves the stick; so is the compass that shows the minimap.
+        // neither jumps nor moves the stick; so are the compass that shows the minimap and the clock that shows the day dial.
         // The editor has no inventory; its own menus keep the touches that land on them.
         let touching = self.touch.visible();
         if let Some(session) = self.maker.as_ref() {
@@ -388,7 +388,7 @@ impl Game {
                 touching,
             );
             self.touch.set_jump_block(hud.backpack);
-            self.touch.set_ui_blocks(vec![hud.compass]);
+            self.touch.set_ui_blocks(vec![hud.compass, hud.clock]);
         }
 
         let (input, shots): (NormalizedInput, Vec<String>) = if self.script.is_some() {

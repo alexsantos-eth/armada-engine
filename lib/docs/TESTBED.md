@@ -105,6 +105,7 @@ la escena lo dice.
                                                // "buy", "up", "down", "confirm" o "close"
 { "pack": "open" }                             // el panel de la mochila: "open", "items", "tools", "close"
 { "minimap": "open" }                          // muestra u oculta el minimapa: "open", "close"
+{ "clock": "open" }                            // muestra u oculta el reloj del día: "open", "close"
 { "fly": { "yaw": 0.5, "pitch": 0, "boost": true, "frames": 30 } }  // en el espacio: gira, cabecea e impulsa
 "land"                                         // en el espacio: pulsa la acción (aterrizar o saltar)
 { "shot": "nombre.png" }                       // escribe el fotograma

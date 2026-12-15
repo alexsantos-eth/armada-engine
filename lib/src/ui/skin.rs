@@ -43,6 +43,11 @@ pub(crate) const REQUIRED_PIECES: &[&str] = &[
     "compass_open",
     "minimap_frame",
     "minimap_pin",
+    "clock_button",
+    "clock_button_open",
+    "clock_frame",
+    "clock_sun",
+    "clock_moon",
     "progress",
     "progress_fill",
     "gear",
@@ -106,6 +111,8 @@ pub(crate) struct Palette {
     pub(crate) red: [u8; 3],
     pub(crate) leaf: [u8; 3],
     pub(crate) map: MapColors,
+    /// The sky of each phase of the day, in the order of `iso::time::PHASES`.
+    pub(crate) phases: [[u8; 3]; 7],
 }
 
 /// The kit's colours for the terrain on the minimap.
@@ -141,6 +148,15 @@ impl UiManifest {
                 snow: token("map_snow")?,
                 unseen: token("map_unseen")?,
             },
+            phases: [
+                token("phase_dawn")?,
+                token("phase_morning")?,
+                token("phase_day")?,
+                token("phase_afternoon")?,
+                token("phase_sunset")?,
+                token("phase_dusk")?,
+                token("phase_night")?,
+            ],
         })
     }
 }
