@@ -1,0 +1,66 @@
+# Test rules for every pull request into iso-rust:
+#   - Tests layout: each source file has its colocated `<name>.test.rs` and no .rs carries inline
+#     tests (.github/scripts/check-tests-layout.sh).
+#   - Coverage: line coverage of the workspace (cargo-llvm-cov) must stay above COVERAGE_MIN; the goal is > 90%.
+# Both are separate checks (`Tests layout`, `Coverage`); add them to the branch rule next to `CI`
+# (lib/docs/CI.md).
+#
+# No `paths:` filter on purpose: a required check that never starts blocks the PR.
+name: Tests quality
+
+on:
+  pull_request:
+    branches: [iso-rust]
+  push:
+    branches: [iso-rust]
+  workflow_dispatch:
+
+concurrency:
+  group: tests-quality-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
+  # Ratchet floor: strictly greater than this passes. Today ~69%; target is 90 (raise it as tests land).
+  COVERAGE_MIN: "68"
+
+jobs:
+  layout:
+    name: Tests layout
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: .github/scripts/check-tests-layout.sh
+
+  coverage:
+    name: Coverage
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: lib
+    steps:
+      - uses: actions/checkout@v4
+      - name: System libraries (ALSA, for macroquad's audio)
+        run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends libasound2-dev
+      - name: Rust toolchain (from lib/rust-toolchain.toml)
+        run: rustup toolchain install --no-self-update && rustup component add llvm-tools-preview
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: lib
+          key: coverage
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-llvm-cov
+      - name: Line coverage (test files and tests/ excluded)
+        run: |
+          cargo llvm-cov --workspace --locked --ignore-filename-regex '\.test\.rs$|/tests/' --json --summary-only --output-path "$RUNNER_TEMP/cov.json"
+          pct=$(jq '.data[0].totals.lines.percent' "$RUNNER_TEMP/cov.json")
+          echo "Line coverage: $pct% (must be > $COVERAGE_MIN%)" | tee -a "$GITHUB_STEP_SUMMARY"
+          awk -v p="$pct" -v m="$COVERAGE_MIN" 'BEGIN { exit !(p > m) }' \
+            || { echo "::error::line coverage $pct% is not above $COVERAGE_MIN%"; exit 1; }

@@ -1,0 +1,5 @@
+# Source files that still lack their colocated .test.rs (debt; remove the line when the test lands).
+lib/src/loops/space_loop.rs
+lib/src/ui/frame.rs
+lib/src/ui/minimap_draw.rs
+lib/src/ui/space_draw.rs
