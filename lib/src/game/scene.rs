@@ -1115,11 +1115,7 @@ impl Game {
             keep_swimmer_over_water(&mut self.draws, key, swim.level);
         }
         let ground_feet = player_feet(GridPoint { x: rp.x, y: rp.y }, rp.elevation, projection);
-        let phase = self
-            .shadows
-            .as_ref()
-            .map(crate::lighting::shadow_view::ShadowScene::phase)
-            .unwrap_or_else(|| iso::lighting::phase_at(self.clock.tick));
+        let phase = self.light_phase();
         let flip = self.flip.advance(FlipMoment {
             jumps: self.player.feedback.jumps,
             landings: self.player.feedback.landings,
@@ -1517,12 +1513,7 @@ impl Game {
         if self.drop_views.advance(view.frame_ms, self.drops.list()) > 0 {
             iso::services::AudioService::play(&mut self.audio, iso::services::SoundEvent::ItemDrop);
         }
-        let light = self
-            .shadows
-            .as_ref()
-            .map(crate::lighting::shadow_view::ShadowScene::phase)
-            .unwrap_or_else(|| iso::lighting::phase_at(self.clock.tick))
-            .light();
+        let light = self.light_phase().light();
         let box_height = projection.elevation_step.unwrap_or(projection.tile_height);
         for drop in self.drops.list() {
             let column = get_player_column(drop.at);
@@ -1605,11 +1596,7 @@ impl Game {
     fn collect_npcs(&mut self, view: &FrameView, water: &WaterField) {
         let projection = view.projection;
         let alpha = self.stepper.interpolation_alpha();
-        let phase = self
-            .shadows
-            .as_ref()
-            .map(crate::lighting::shadow_view::ShadowScene::phase)
-            .unwrap_or_else(|| iso::lighting::phase_at(self.clock.tick));
+        let phase = self.light_phase();
         self.npc_views.begin();
         for npc in self.npcs.iter() {
             let rp = npc.render_pose(alpha);
@@ -1641,35 +1628,13 @@ impl Game {
             let (texture, frame) = (sheet.texture, sheet.frame(pose.facing, pose.pose));
             let layout = ink_layout(feet, sheet.ink.scaled(scale), projection.tile_width);
             let key = self.figure_draw_key(at, rp.elevation, projection.tile_height);
-            let (left, top) = (layout.x, layout.y);
-            let (right, bottom) = (left + layout.width, top + layout.height);
-            Self::push_silhouette_shadow(
+            let draw = Self::figure_draw(
                 (&self.manager, self.shadows.as_ref(), &mut self.draws),
-                (
-                    texture,
-                    frame,
-                    [(left, top), (right, top), (right, bottom), (left, bottom)],
-                ),
-                feet,
-                (at.x, at.y, rp.elevation + rp.height),
+                key,
+                (texture, frame, layout),
+                (feet, at, rp.elevation + rp.height),
                 (projection, phase),
             );
-            let shade = self.shadows.as_ref().and_then(|shadows| {
-                let receiver = shadow_view::receiver_of(
-                    layout,
-                    feet,
-                    (at.x + 0.5, at.y + 0.5),
-                    rp.elevation + rp.height,
-                );
-                let home = iso::grid::to_chunk_coord(WorldCoord {
-                    x: receiver.foot.0.floor() as i32,
-                    y: receiver.foot.1.floor() as i32,
-                });
-                let fade = shadows.chunk_fade(home);
-                shadows
-                    .shade_moving(&self.manager, &receiver)
-                    .and_then(|grid| shadow_view::lattice_of(&grid, fade))
-            });
             if !water.is_empty() {
                 collect_reflection(
                     ReflectionSprite {
@@ -1686,75 +1651,93 @@ impl Game {
                     &mut self.draws,
                 );
             }
-            let draw = match shade {
-                Some(shade) => SpriteDraw::shaded(key, texture, frame, layout, shade),
-                None => SpriteDraw::whole(key, texture, frame, layout),
-            };
             self.draws
                 .push(draw.tinted_by(crate::npc::npc_view::coat_color(look.tint)));
         }
         self.npc_views.finish();
     }
 
+    /// The phase of the day the scene is lit by: the baked shadows' when they are on, else the clock's.
+    fn light_phase(&self) -> iso::lighting::BakePhase {
+        self.shadows
+            .as_ref()
+            .map(crate::lighting::shadow_view::ShadowScene::phase)
+            .unwrap_or_else(|| iso::lighting::phase_at(self.clock.tick))
+    }
+
     /// The spinning trophy: one frame of its sheet, lit and shaded like any figure standing there.
     fn collect_trophy(&mut self, view: &FrameView) {
-        let Some(cell) = self.trophy else {
+        let Some(trophy) = self.trophy.as_mut() else {
             return;
         };
-        self.trophy_ms += view.frame_ms;
-        let Some(column) = self.manager.column_at(cell.x, cell.y) else {
-            return;
-        };
-        if !self.manager.is_visible(iso::grid::to_chunk_coord(cell)) {
-            return;
-        }
+        trophy.advance(view.frame_ms);
+        let (trophy, cell) = (*trophy, trophy.cell());
         let Some(sheet) = self.atlas.sheet(crate::game::config::TROPHY_SHEET) else {
             return;
         };
         let projection = view.projection;
-        let at = GridPoint {
-            x: f64::from(cell.x),
-            y: f64::from(cell.y),
+        let ground = self.manager.column_at(cell.x, cell.y);
+        let Some(stand) = trophy.stand_on(ground.map(|c| c.elevation), projection, sheet.ink)
+        else {
+            return;
         };
-        let elevation = f64::from(column.elevation);
-        let feet = player_feet(at, elevation, projection);
-        let layout = ink_layout(feet, sheet.ink, projection.tile_width);
-        if !SpriteAtlas::on_screen(layout) {
+        if !SpriteAtlas::on_screen(stand.layout) {
             return;
         }
-        let pose = iso::trophy::spin_frame(self.trophy_ms, sheet.columns());
-        let (texture, frame) = (sheet.texture, sheet.frame(0, pose));
-        let phase = self
-            .shadows
-            .as_ref()
-            .map(crate::lighting::shadow_view::ShadowScene::phase)
-            .unwrap_or_else(|| iso::lighting::phase_at(self.clock.tick));
-        let key = self.figure_draw_key(at, elevation, projection.tile_height);
+        let (texture, frame) = (sheet.texture, sheet.frame(0, trophy.frame(sheet.columns())));
+        let phase = self.light_phase();
+        let key = self.figure_draw_key(stand.at, stand.level, projection.tile_height);
+        let draw = Self::figure_draw(
+            (&self.manager, self.shadows.as_ref(), &mut self.draws),
+            key,
+            (texture, frame, stand.layout),
+            (stand.feet, stand.at, stand.level),
+            (projection, phase),
+        );
+        self.draws.push(draw);
+    }
+
+    /// A figure's draw: its shadow laid on the ground goes into the queue, and the sprite itself is
+    /// returned, shaded by the baked shadows that fall on it.
+    fn figure_draw(
+        (manager, shadows, draws): (
+            &iso::world::ChunkManager,
+            Option<&crate::lighting::shadow_view::ShadowScene>,
+            &mut Vec<SpriteDraw>,
+        ),
+        key: DrawKey,
+        (texture, frame, layout): (usize, SpriteFrame, SpriteLayout),
+        (feet, at, level): (ScreenPoint, GridPoint, f64),
+        (projection, phase): (ProjectionConfig, iso::lighting::BakePhase),
+    ) -> SpriteDraw {
         let (left, top) = (layout.x, layout.y);
         let (right, bottom) = (left + layout.width, top + layout.height);
         Self::push_silhouette_shadow(
-            (&self.manager, self.shadows.as_ref(), &mut self.draws),
+            (manager, shadows, draws),
             (
                 texture,
                 frame,
                 [(left, top), (right, top), (right, bottom), (left, bottom)],
             ),
             feet,
-            (at.x, at.y, elevation),
+            (at.x, at.y, level),
             (projection, phase),
         );
-        let shade = self.shadows.as_ref().and_then(|shadows| {
-            let receiver =
-                shadow_view::receiver_of(layout, feet, (at.x + 0.5, at.y + 0.5), elevation);
-            let fade = shadows.chunk_fade(iso::grid::to_chunk_coord(cell));
+        let shade = shadows.and_then(|shadows| {
+            let receiver = shadow_view::receiver_of(layout, feet, (at.x + 0.5, at.y + 0.5), level);
+            let home = iso::grid::to_chunk_coord(WorldCoord {
+                x: receiver.foot.0.floor() as i32,
+                y: receiver.foot.1.floor() as i32,
+            });
+            let fade = shadows.chunk_fade(home);
             shadows
-                .shade_moving(&self.manager, &receiver)
+                .shade_moving(manager, &receiver)
                 .and_then(|grid| shadow_view::lattice_of(&grid, fade))
         });
-        self.draws.push(match shade {
+        match shade {
             Some(shade) => SpriteDraw::shaded(key, texture, frame, layout, shade),
             None => SpriteDraw::whole(key, texture, frame, layout),
-        });
+        }
     }
 
     /// The dust kicked up by the player's movement.
@@ -1836,12 +1819,7 @@ impl Game {
     /// The shadow under every loose voxel of an entity coming apart, like the one under a drop, so
     /// the scrap that fades does not float shadowless beside the pieces that stay.
     fn collect_debris_shadows(&mut self, projection: ProjectionConfig) {
-        let light = self
-            .shadows
-            .as_ref()
-            .map(crate::lighting::shadow_view::ShadowScene::phase)
-            .unwrap_or_else(|| iso::lighting::phase_at(self.clock.tick))
-            .light();
+        let light = self.light_phase().light();
         for piece in self.debris.pieces() {
             // A blast puts the tile (i, j) at `i..i + 1`; the player's coordinates, which the
             // feet are placed by, have its centre at the whole number.

@@ -20,6 +20,7 @@ mod space;
 mod terrain;
 mod testbed;
 mod touch;
+mod trophy;
 mod ui;
 mod water;
 

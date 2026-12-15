@@ -65,9 +65,8 @@ pub(crate) struct Game {
     pub(crate) npcs: iso::npc::Npcs,
     /// Their animation between frames; view state like the player's.
     pub(crate) npc_views: crate::npc::npc_view::NpcViews,
-    /// The column the spinning trophy stands on, and how long it has been turning.
-    pub(crate) trophy: Option<WorldCoord>,
-    pub(crate) trophy_ms: f64,
+    /// The spinning trophy.
+    pub(crate) trophy: Option<crate::trophy::trophy_view::Trophy>,
     /// The seed of the world in play, for what is born from it after the boot.
     pub(crate) world_seed: u64,
     pub(crate) camera: Camera,
@@ -650,11 +649,10 @@ impl Game {
             player,
             npcs: iso::npc::Npcs::default(),
             npc_views: crate::npc::npc_view::NpcViews::default(),
-            trophy: Some(iso::trophy::trophy_cell(WorldCoord {
+            trophy: Some(crate::trophy::trophy_view::Trophy::at(WorldCoord {
                 x: spawn.x.floor() as i32,
                 y: spawn.y.floor() as i32,
             })),
-            trophy_ms: 0.0,
             world_seed,
             camera,
             camera_focus,

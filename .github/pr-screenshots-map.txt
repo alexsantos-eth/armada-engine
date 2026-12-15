@@ -131,3 +131,4 @@ lib/assets/aileron/*                | pr-ship-aileron-thruster
 lib/assets/prefabs/*                | pr-crashed-ship pr-village-close
 lib/assets/trophy/*                 | pr-trophy
 lib/crates/iso/src/trophy/*         | pr-trophy
+lib/src/trophy/*                    | pr-trophy
