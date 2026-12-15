@@ -6,6 +6,7 @@ unsafe extern "C" {
     fn iso_pointer_coarse() -> i32;
     fn iso_audio_unlocked() -> i32;
     fn iso_loading_done();
+    fn iso_open_maker();
 }
 
 /// Whether the platform's primary pointer is coarse (touch-first device).
@@ -39,6 +40,26 @@ pub(crate) fn loading_done() {
     #[cfg(target_arch = "wasm32")]
     {
         unsafe { iso_loading_done() }
+    }
+}
+
+/// Opens the world editor: the web goes to `/maker`; a native run starts itself again with
+/// `--maker` and leaves. Returns only if that could not be done.
+pub(crate) fn open_maker() {
+    #[cfg(target_arch = "wasm32")]
+    {
+        unsafe { iso_open_maker() }
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        if let Ok(exe) = std::env::current_exe()
+            && std::process::Command::new(exe)
+                .arg("--maker")
+                .spawn()
+                .is_ok()
+        {
+            std::process::exit(0);
+        }
     }
 }
 

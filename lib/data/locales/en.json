@@ -1,6 +1,10 @@
 {
   "load": {
     "tap": "Tap to start",
+    "mode": {
+      "survival": "Survival",
+      "creative": "Creative"
+    },
     "line": {
       "00": "Getting the adventure ready",
       "01": "Waking up the monkey",

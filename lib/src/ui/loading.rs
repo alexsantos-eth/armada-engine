@@ -4,7 +4,7 @@
 use iso::i18n::tr;
 use macroquad::prelude::*;
 
-use super::draw::{draw_label, draw_piece, rgb, text_width};
+use super::draw::{draw_label, draw_piece, fit_size, rgb, sunk, text_width};
 use super::skin::ClaySkin;
 
 /// Where the planet pictures live under `content/`: one drawn for a wide screen, one for a tall one.
@@ -22,6 +22,59 @@ pub(crate) fn backdrop_path(width: f32, height: f32) -> &'static str {
 
 /// The text key shown on the web until a tap unlocks the sound.
 pub(crate) const TAP: &str = "load.tap";
+
+/// How the player chooses to play, once the download is over.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Mode {
+    /// The world the game just generated, with the opening shot.
+    Survival,
+    /// The world editor, at `/maker`.
+    Creative,
+}
+
+/// The text keys of the two buttons.
+const SURVIVAL: &str = "load.mode.survival";
+const CREATIVE: &str = "load.mode.creative";
+
+/// The buttons' size, the gap between them and the text size inside.
+const BUTTON_WIDTH: f32 = 260.0;
+const BUTTON_HEIGHT: f32 = 58.0;
+const BUTTON_GAP: f32 = 16.0;
+const BUTTON_TEXT: f32 = 22.0;
+
+/// Where the two buttons go: stacked and centred, the last one where the bar was.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(super) struct ModeLayout {
+    pub(super) survival: Rect,
+    pub(super) creative: Rect,
+}
+
+pub(super) fn mode_layout(width: f32, height: f32) -> ModeLayout {
+    let button_width = BUTTON_WIDTH.min((width - 2.0 * PAD_SIDE).max(40.0));
+    let x = (width - button_width) / 2.0;
+    let creative_y = height - PAD_BOTTOM - BUTTON_HEIGHT;
+    ModeLayout {
+        survival: Rect::new(
+            x,
+            creative_y - BUTTON_GAP - BUTTON_HEIGHT,
+            button_width,
+            BUTTON_HEIGHT,
+        ),
+        creative: Rect::new(x, creative_y, button_width, BUTTON_HEIGHT),
+    }
+}
+
+/// The mode whose button holds the point `(x, y)`, if any.
+pub(super) fn mode_at(layout: &ModeLayout, x: f32, y: f32) -> Option<Mode> {
+    let point = vec2(x, y);
+    if layout.survival.contains(point) {
+        Some(Mode::Survival)
+    } else if layout.creative.contains(point) {
+        Some(Mode::Creative)
+    } else {
+        None
+    }
+}
 
 /// How many lines the screen says while it loads (`load.line.00` and on): one after another, in a
 /// fixed scrambled order, so the text never sits still however slow the download is.
@@ -242,6 +295,98 @@ fn draw_loading(backdrop: Option<&Texture2D>, skin: Option<&ClaySkin>, share: f3
     }
     let Some(skin) = skin else { return };
     draw_pieces(skin, share, message);
+}
+
+/// Where a press began this frame: the mouse button or a new touch.
+fn pressed_point() -> Option<(f32, f32)> {
+    if is_mouse_button_pressed(MouseButton::Left) {
+        return Some(mouse_position());
+    }
+    touches()
+        .iter()
+        .find(|touch| matches!(touch.phase, TouchPhase::Started))
+        .map(|touch| (touch.position.x, touch.position.y))
+}
+
+/// Where a press let go this frame.
+fn released_point() -> Option<(f32, f32)> {
+    if is_mouse_button_released(MouseButton::Left) {
+        return Some(mouse_position());
+    }
+    touches()
+        .iter()
+        .find(|touch| matches!(touch.phase, TouchPhase::Ended))
+        .map(|touch| (touch.position.x, touch.position.y))
+}
+
+/// Reads the presses on the two mode buttons: a press counts when it lets go over the button it
+/// began on.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub(crate) struct ModePicker {
+    began: Option<Mode>,
+}
+
+impl ModePicker {
+    /// Reads this frame's input for a screen `width` by `height`.
+    pub(crate) fn read(&mut self, width: f32, height: f32) -> Option<Mode> {
+        self.settle(
+            &mode_layout(width, height),
+            pressed_point(),
+            released_point(),
+        )
+    }
+
+    /// The pure rule behind [`ModePicker::read`], given where a press began and let go this frame.
+    pub(super) fn settle(
+        &mut self,
+        layout: &ModeLayout,
+        pressed: Option<(f32, f32)>,
+        released: Option<(f32, f32)>,
+    ) -> Option<Mode> {
+        if let Some((x, y)) = pressed {
+            self.began = mode_at(layout, x, y);
+        } else if let Some((x, y)) = released {
+            let chosen = mode_at(layout, x, y).filter(|mode| Some(*mode) == self.began);
+            self.began = None;
+            return chosen;
+        }
+        None
+    }
+}
+
+/// Paints the two mode buttons, each sunk while the pointer is held on it.
+pub(crate) fn draw_modes(skin: &ClaySkin) {
+    let layout = mode_layout(screen_width(), screen_height());
+    for (rect, key, accent) in [
+        (layout.survival, SURVIVAL, true),
+        (layout.creative, CREATIVE, false),
+    ] {
+        sunk(rect, true, |held| {
+            let piece = match (accent, held) {
+                (true, true) => "key_accent_pressed",
+                (true, false) => "key_accent",
+                (false, true) => "key_pressed",
+                (false, false) => "key",
+            };
+            draw_piece(skin, piece, rect, 1.0);
+            let text = tr(key);
+            let size = fit_size(skin, &text, BUTTON_TEXT, rect.w - 24.0);
+            let width = text_width(skin, &text, size);
+            let ink = rgb(skin.palette.ink, 1.0);
+            draw_label(
+                skin,
+                &text,
+                (
+                    rect.x + (rect.w - width) / 2.0,
+                    rect.y + (rect.h - size) / 2.0,
+                ),
+                size,
+                ink,
+                ink,
+                0.0,
+            );
+        });
+    }
 }
 
 /// Lays the loading screen's `backdrop` (or the plain ground) over whatever is on screen at

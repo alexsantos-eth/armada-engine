@@ -190,6 +190,8 @@ pub(crate) struct Game {
     pub(crate) loading_backdrop: Option<Texture2D>,
     /// A scripted scene's load share, held so the loading screen can be photographed.
     pub(crate) held_share: Option<f32>,
+    /// The choice between survival and creative over the blurred world, until the player picks.
+    pub(crate) mode_choice: Option<crate::game::mode_choice::ModeChoice>,
     /// The toasts on screen.
     pub(crate) toasts: crate::ui::Toasts,
     /// Whether the gather action was held last frame, to tell a new press from a held one.
@@ -632,9 +634,12 @@ impl Game {
         let audio = screen.during(0.8, MacroquadAudio::load()).await;
         screen.show(1.0).await;
         crate::touch::loading_done();
-        screen
-            .wait_until(crate::ui::TAP, crate::touch::audio_unlocked)
-            .await;
+        let choosing = scene.is_none() && landed.is_none() && matches!(route, Route::Plain);
+        if !choosing {
+            screen
+                .wait_until(crate::ui::TAP, crate::touch::audio_unlocked)
+                .await;
+        }
         let held_share = scene.and_then(|scene| scene.downloading);
         Self {
             manager,
@@ -726,13 +731,14 @@ impl Game {
             shop_pressed: None,
             menu_blur: 0.0,
             held_share,
-            intro: scene.and_then(|scene| scene.intro).map_or_else(
-                || {
-                    (scene.is_none() && landed.is_none() && matches!(route, Route::Plain))
-                        .then(crate::game::intro::Intro::new)
-                },
-                |ms| Some(crate::game::intro::Intro::held(ms)),
-            ),
+            mode_choice: if scene.is_some_and(|scene| scene.modes) {
+                Some(crate::game::mode_choice::ModeChoice::held())
+            } else {
+                choosing.then(crate::game::mode_choice::ModeChoice::new)
+            },
+            intro: scene
+                .and_then(|scene| scene.intro)
+                .map(crate::game::intro::Intro::held),
             loading_backdrop: backdrop,
             toasts: crate::ui::Toasts::default(),
             gather_was_held: false,
