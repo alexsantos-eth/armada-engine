@@ -1,6 +1,10 @@
 {
   "load": {
     "tap": "Toca para empezar",
+    "mode": {
+      "survival": "Supervivencia",
+      "creative": "Creativo"
+    },
     "line": {
       "00": "Preparando la aventura",
       "01": "Despertando al mono",

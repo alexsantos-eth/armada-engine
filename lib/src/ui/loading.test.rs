@@ -1,6 +1,7 @@
 use super::{
-    MESSAGE_SECONDS, MESSAGES, PULSE_GROWTH, PULSE_SECONDS, TAP, advance_share, backdrop_path,
-    cover_rect, line_key, loading_layout, message_at, message_size, wrap_lines,
+    MESSAGE_SECONDS, MESSAGES, Mode, PULSE_GROWTH, PULSE_SECONDS, TAP, advance_share,
+    backdrop_path, cover_rect, line_key, loading_layout, message_at, message_size, mode_at,
+    mode_layout, wrap_lines,
 };
 
 #[test]
@@ -134,4 +135,26 @@ fn only_the_tap_prompt_pulses_and_it_changes_size_not_opacity() {
     let big = message_size(&iso::i18n::tr(TAP), PULSE_SECONDS / 2.0);
     assert!((big / small - (1.0 + PULSE_GROWTH)).abs() < 1e-4);
     assert!((message_size(&iso::i18n::tr(TAP), PULSE_SECONDS) - small).abs() < 1e-3);
+}
+
+#[test]
+fn the_mode_buttons_are_stacked_centred_and_on_screen() {
+    for (width, height) in [(1200.0, 760.0), (360.0, 740.0), (240.0, 500.0)] {
+        let layout = mode_layout(width, height);
+        for button in [layout.survival, layout.creative] {
+            assert!((button.x + button.w / 2.0 - width / 2.0).abs() < 0.01);
+            assert!(button.x >= 0.0 && button.x + button.w <= width);
+            assert!(button.y + button.h < height);
+        }
+        assert!(layout.survival.y + layout.survival.h < layout.creative.y);
+    }
+}
+
+#[test]
+fn a_point_picks_the_button_under_it() {
+    let layout = mode_layout(800.0, 600.0);
+    let on = |rect: macroquad::prelude::Rect| mode_at(&layout, rect.x + 2.0, rect.y + 2.0);
+    assert_eq!(on(layout.survival), Some(Mode::Survival));
+    assert_eq!(on(layout.creative), Some(Mode::Creative));
+    assert_eq!(mode_at(&layout, 1.0, 1.0), None);
 }

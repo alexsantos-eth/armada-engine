@@ -365,6 +365,9 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
         if let (Some(share), Some(skin)) = (game.held_share, game.clay_skin.as_ref()) {
             crate::ui::draw_hold(game.loading_backdrop.as_ref(), skin, share);
         }
+        if let (true, Some(skin)) = (game.held_modes, game.clay_skin.as_ref()) {
+            crate::ui::draw_hold_modes(game.loading_backdrop.as_ref(), skin);
+        }
 
         if let Some(intro) = game.intro {
             crate::ui::draw_fade(game.loading_backdrop.as_ref(), intro.veil());
