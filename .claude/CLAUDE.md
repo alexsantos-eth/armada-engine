@@ -31,7 +31,7 @@ commit: `feature/pr-screenshots`, `fix/player-clipping-on-stairs`, `release/0.27
 Todo cambio de UI (HUD, controles táctiles, menús, diálogos, iconos) sigue la skill `armada-ui`:
 se diseña o extiende el kit HTML/CSS de `lib/web/ui/`, se exporta a sprites con
 `lib/scripts/export-ui.cjs` (→ `lib/content/ui/`) y Macroquad lo dibuja en nativo y en web
-(`lib/src/gui/clay/`). Nunca HTML sobre el canvas ni formas o colores inventados en Rust.
+(`lib/src/ui/`). Nunca HTML sobre el canvas ni formas o colores inventados en Rust.
 
 # Commits y títulos de PR
 

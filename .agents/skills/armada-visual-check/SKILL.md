@@ -82,7 +82,8 @@ Ediciones, las siete herramientas del editor con sus mismas reglas: `raise`, `lo
 (`grass|sand|ground|path|stairs|water`), `tint`, `top`, `place` (`blueprint` es el `id` de
 `data/entities.json`, con `"turned": true` para el hermano del otro eje) y `erase`.
 
-Pasos: `"settle"`, `"jump"`, `"jetpack"`, `{"wait": {...}}`, `{"walk": {"dir": [x, y], "frames":
+Pasos: `"settle"`, `"jump"`, `"jetpack"`, `{"gather": {"frames": n}}` (mantiene `E`, quieto),
+`{"wait": {...}}`, `{"walk": {"dir": [x, y], "frames":
 n, "run": bool}}`, `{"teleport": [x, y]}`, `{"phase": "..."}`, `{"edit": {...}}` y
 `{"shot": "nombre.png"}`. `dir` va en ejes del mundo: `[1, 0]` es `+x` (arriba a la derecha).
 
@@ -111,7 +112,7 @@ n, "run": bool}}`, `{"teleport": [x, y]}`, `{"phase": "..."}`, `{"edit": {...}}`
   `centre` fijos. Baja el `zoom` a 0.5 para ver varios chunks.
 - **Animación o física del jugador** → pasos `walk`, `jump`, `jetpack` y `wait`, con una captura
   en cada momento que quieras comparar.
-- **Luz** → la misma escena con `{"phase": "dawn"}`, `"day"`, `"sunset"` y `"night"`, cada una
+- **Luz** → la misma escena con `{"phase": "dawn"}`, `"morning"`, `"day"`, `"afternoon"`, `"sunset"`, `"dusk"` y `"night"`, cada una
   con su `settle` y su captura.
 
 Deja las escenas de un solo uso fuera del repo (`/tmp`, o la carpeta temporal de la sesión); si

@@ -136,7 +136,7 @@ Nada de formas o colores inventados en Rust. Se extiende el kit `lib/web/ui/`:
 - Barra de casco (5 puntos clay `hull_pip` sobre una etiqueta `toast`), nombre del sistema (otra
   etiqueta `toast`), aviso «Aterrizar» / «Saltar» (reutiliza el botón de acción `action`, tocable en
   táctil). La retícula del plan no se hizo.
-- `export-ui.cjs` → `lib/content/ui/`; se dibuja con `src/gui/clay/` / `ui::draw`.
+- `export-ui.cjs` → `lib/content/ui/`; se dibuja con `src/ui/` / `ui::draw`.
 
 ### 3.5 Sonido (opcional en v1)
 
