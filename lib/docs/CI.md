@@ -96,5 +96,5 @@ también a la regla de rama):
   `mod.rs` solo reexporta. Exentos de la primera regla: `mod.rs` (barril), `lib.rs`, `main.rs`,
   `build.rs` y los tests de integración de `tests/`. La deuda vigente está en
   `.github/tests-layout-allowlist.txt` y solo puede encoger (una entrada obsoleta falla).
-- `Coverage`: `cargo llvm-cov` sobre el workspace (sin contar `*.test.rs` ni `tests/`); el porcentaje de
+- `Coverage` (comenta en el PR una tabla con la cobertura de los archivos cambiados, editada en cada push): `cargo llvm-cov` sobre el workspace (sin contar `*.test.rs` ni `tests/`); el porcentaje de
   líneas debe ser mayor que `COVERAGE_MIN` del workflow. La meta es 90.

@@ -40,6 +40,9 @@ jobs:
   coverage:
     name: Coverage
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pull-requests: write
     timeout-minutes: 45
     defaults:
       run:
@@ -92,4 +95,24 @@ jobs:
               echo
               echo "_Changed files absent from the table (mod.rs, entry points, bins without code) are not measured._"
             fi
-          } >> "$GITHUB_STEP_SUMMARY"
+          } > "$RUNNER_TEMP/table.md"
+          cat "$RUNNER_TEMP/table.md" >> "$GITHUB_STEP_SUMMARY"
+          # One sticky comment on the PR, edited in place on every push (fork PRs have a read-only
+          # token, so there the table stays in the step summary only).
+          if [ "${{ github.event.pull_request.head.repo.full_name }}" = "$GITHUB_REPOSITORY" ]; then
+            marker='<!-- tests-quality-coverage -->'
+            {
+              echo "$marker"
+              echo "## Coverage"
+              echo
+              echo "Workspace line coverage: **$(jq '.data[0].totals.lines.percent * 100 | round / 100' "$RUNNER_TEMP/cov.json")%** (floor: > $COVERAGE_MIN%, goal: > 90%)."
+              cat "$RUNNER_TEMP/table.md"
+            } > "$RUNNER_TEMP/comment.md"
+            id=$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$PR/comments?per_page=100" \
+              --jq ".[]|select(.body|startswith(\"$marker\"))|.id" | head -1)
+            if [ -n "$id" ]; then
+              gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -F body=@"$RUNNER_TEMP/comment.md" >/dev/null
+            else
+              gh api -X POST "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -F body=@"$RUNNER_TEMP/comment.md" >/dev/null
+            fi
+          fi

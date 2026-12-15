@@ -20,6 +20,14 @@ const MARK_SHARE: f32 = 0.18;
 /// The coordinates label's height.
 const LABEL_SIZE: f32 = 16.0;
 
+/// The kit piece of a merchant's mark.
+fn mark_piece(kind: MerchantKind) -> &'static str {
+    match kind {
+        MerchantKind::Market => "market_mark",
+        MerchantKind::Smithy => "smithy_mark",
+    }
+}
+
 /// The compass button; it sinks and opens its lid while the minimap is on screen.
 pub(super) fn draw_compass(skin: &ClaySkin, hud: &ClayHud, layout: &HudLayout) {
     sunk_while(layout.compass, true, hud.minimap_open, |_| {
@@ -57,10 +65,7 @@ pub(super) fn draw_minimap(skin: &ClaySkin, hud: &ClayHud, layout: &HudLayout) {
     let size = frame.w * MARK_SHARE;
     for mark in &hud.minimap.marks {
         let (x, y) = super::minimap::mark_offset(mark.dx, mark.dy, cell);
-        let piece = match mark.kind {
-            MerchantKind::Market => "market_mark",
-            MerchantKind::Smithy => "smithy_mark",
-        };
+        let piece = mark_piece(mark.kind);
         draw_piece(
             skin,
             piece,
@@ -91,3 +96,7 @@ pub(super) fn draw_minimap(skin: &ClaySkin, hud: &ClayHud, layout: &HudLayout) {
         3.0,
     );
 }
+
+#[cfg(test)]
+#[path = "minimap_draw.test.rs"]
+mod tests;
