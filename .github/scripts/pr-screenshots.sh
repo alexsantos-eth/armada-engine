@@ -1,12 +1,10 @@
 #!/usr/bin/env bash
-# Runs the scripted scenes a pull request is checked against and gathers their shots.
+# Runs the scripted scenes chosen for a pull request and gathers their shots.
 #
-#   pr-screenshots.sh <binary> <out-dir> [base-ref]
+#   pr-screenshots.sh <binary> <out-dir> <scene-list>
 #
-# Scenes run, in order:
-#   1. every lib/scenes/pr-*.json (the fixed set every PR gets: spawn and a village);
-#   2. every other lib/scenes/*.json the PR adds or changes against <base-ref>, so a PR can
-#      bring its own scene that frames its feature.
+# <scene-list> is a file with one scene path per line, relative to lib/ (what
+# select-pr-scenes.sh prints): only the scenes tied to the code the PR changes.
 #
 # Each scene is copied into its own folder under <out-dir>, so its `out` lands there too.
 # The run never fails on a scene: a scene that crashes or times out is listed in
@@ -16,23 +14,16 @@ set -uo pipefail
 
 binary="$(realpath "$1")"
 out="$(mkdir -p "$2" && realpath "$2")"
-base="${3:-}"
+list="$(realpath "$3")"
 repo="$(git rev-parse --show-toplevel)"
 scene_timeout="${SCENE_TIMEOUT:-300}"
 
 cd "$repo/lib" || exit 1
 
 scenes=()
-for scene in scenes/pr-*.json; do
+while IFS= read -r scene; do
   [[ -f "$scene" ]] && scenes+=("$scene")
-done
-if [[ -n "$base" ]]; then
-  while IFS= read -r changed; do
-    changed="${changed#lib/}"
-    [[ "$changed" == scenes/pr-* ]] && continue
-    [[ -f "$changed" ]] && scenes+=("$changed")
-  done < <(git diff --name-only --diff-filter=AM "$base"...HEAD -- ':(top)lib/scenes/*.json')
-fi
+done <"$list"
 
 summary="$out/summary.md"
 : >"$summary"

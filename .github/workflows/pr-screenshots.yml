@@ -1,8 +1,9 @@
 # Screenshots of the game for every pull request into iso-rust.
 #
-# Builds the native client, runs the scripted scenes (lib/scenes/pr-*.json plus any scene the
-# PR adds or changes) under Xvfb, and posts the shots as one sticky comment on the PR. The
-# shots are also kept as a workflow artifact. See lib/docs/TESTBED.md for the scene format.
+# Picks only the scenes tied to the code the PR changes (.github/pr-screenshots-map.txt plus the
+# scenes the PR adds or changes), builds the native client and runs them under Xvfb, and posts
+# the shots as one sticky comment on the PR. A PR whose changes need no game (docs, tests...)
+# builds nothing. The shots are also kept as a workflow artifact. Scene format: lib/docs/TESTBED.md.
 name: PR screenshots
 
 on:
@@ -13,6 +14,8 @@ on:
       - "lib/**"
       - ".github/workflows/pr-screenshots.yml"
       - ".github/scripts/*pr-screenshots.sh"
+      - ".github/scripts/select-pr-scenes.sh"
+      - ".github/pr-screenshots-map.txt"
 
 concurrency:
   group: pr-screenshots-${{ github.event.pull_request.number }}
@@ -31,34 +34,49 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Pick the scenes for the changed code
+        id: pick
+        run: |
+          bash .github/scripts/select-pr-scenes.sh "${{ github.event.pull_request.base.sha }}" \
+            >"$RUNNER_TEMP/scenes.txt"
+          count=$(grep -c . "$RUNNER_TEMP/scenes.txt" || true)
+          echo "count=$count" >>"$GITHUB_OUTPUT"
+          echo "### Scenes picked: $count" >>"$GITHUB_STEP_SUMMARY"
+          sed 's/^/- /' "$RUNNER_TEMP/scenes.txt" >>"$GITHUB_STEP_SUMMARY"
+
       - name: System libraries (GL, ALSA, Xvfb)
+        if: steps.pick.outputs.count != '0'
         run: |
           sudo apt-get update -q
           sudo apt-get install -y -q --no-install-recommends \
             xvfb xauth libasound2-dev libgl1 libegl1 libglx-mesa0 libgl1-mesa-dri
 
       - name: Rust toolchain (from lib/rust-toolchain.toml)
+        if: steps.pick.outputs.count != '0'
         working-directory: lib
         run: rustup toolchain install
 
       - uses: Swatinem/rust-cache@v2
+        if: steps.pick.outputs.count != '0'
         with:
           workspaces: lib
 
       - name: Build the native client
+        if: steps.pick.outputs.count != '0'
         working-directory: lib
         run: cargo build --release --locked --bin iso-core
 
       - name: Run the scenes
+        if: steps.pick.outputs.count != '0'
         id: scenes
         env:
           SCENE_TIMEOUT: "300"
         run: |
           bash .github/scripts/pr-screenshots.sh lib/target/release/iso-core "$RUNNER_TEMP/shots" \
-            "${{ github.event.pull_request.base.sha }}"
+            "$RUNNER_TEMP/scenes.txt"
 
       - name: Keep the shots as an artifact
-        if: always()
+        if: always() && steps.pick.outputs.count != '0'
         uses: actions/upload-artifact@v4
         with:
           name: pr-${{ github.event.pull_request.number }}-screenshots

@@ -1,0 +1,131 @@
+# Which scenes a pull request gets screenshots for, by the code it changes.
+#
+# One rule per line:   <path glob> | <scene glob> [<scene glob> ...]
+#
+# - The path glob is matched (bash `[[ == ]]`, `*` also crosses `/`) against each changed file,
+#   relative to the repo root. Every rule that matches adds its scenes: the result is the union.
+# - A scene glob is a name under lib/scenes/ without `.json` (`pr-ship-*` works).
+# - A scene the PR adds or changes always runs, whatever this file says.
+# - A change under lib/ that no rule matches runs the `default` scenes below.
+# - Changes that need no game (docs, tests, scripts, packaging, lockfile) are listed as `ignore`
+#   and run nothing; a PR with only those gets no screenshots at all.
+#
+# Directives:
+#   ignore  | <path glob>       the file never triggers a screenshot run
+#   default | <scene glob> ...  what runs for a code change no rule covers (keep it tiny)
+#
+# When a new feature or scene lands, add its rule here so later PRs that touch the same code
+# get its shots.
+
+ignore  | lib/docs/*
+ignore  | lib/reference/*
+ignore  | lib/packaging/*
+ignore  | lib/README.md
+ignore  | lib/Cargo.lock
+ignore  | lib/scripts/*
+ignore  | lib/rust-toolchain.toml
+ignore  | lib/data/locales/*
+ignore  | *.md
+ignore  | *.test.rs
+default | pr-spawn
+
+# Player and camera
+lib/src/player/*                    | pr-player-focus pr-smear-frames pr-swim pr-ship-harvest
+lib/crates/iso/src/player/*         | pr-player-focus pr-smear-frames pr-swim
+lib/assets/player*/*                | pr-player-focus pr-smear-frames pr-chop-tools
+lib/src/touch/*                     | pr-spawn-close
+lib/crates/iso/src/camera/*         | pr-player-focus pr-intro-open
+lib/src/game/camera_rig*            | pr-player-focus pr-intro-open
+lib/src/game/intro*                 | pr-intro-open pr-intro-wide
+lib/src/game/mode_choice*           | pr-loading-modes
+
+# Harvest, items, drops, economy
+lib/src/harvest/*                   | pr-harvest pr-harvest-drops pr-harvest-juice pr-drop-outline pr-chop-tools
+lib/crates/iso/src/harvest/*        | pr-harvest pr-harvest-drops pr-harvest-juice
+lib/crates/iso/src/drops/*          | pr-harvest-drops pr-drop-outline
+lib/crates/iso/src/debris/*         | pr-debris-shadows pr-harvest
+lib/crates/iso/src/items/*          | pr-item-icons pr-tool-icons pr-pack-rarity
+lib/crates/iso/src/inventory/*      | pr-pack pr-pack-rarity
+lib/assets/item/*                   | pr-item-icons pr-tool-icons
+lib/data/items.json                 | pr-item-icons pr-pack-rarity
+lib/src/effects/pickup_sparks*      | pr-pickup-rarity-sparks pr-pickup-sparks-bloom
+lib/crates/iso/src/economy/*        | pr-shop pr-smithy
+lib/data/economy.json               | pr-shop pr-smithy
+lib/src/shop/*                      | pr-shop pr-shop-narrow pr-smithy pr-smithy-narrow
+lib/src/game/shop*                  | pr-shop pr-smithy
+
+# UI and menus
+lib/src/ui/clock*                   | pr-day-dial
+lib/src/ui/minimap*                 | pr-minimap pr-minimap-phone pr-minimap-snow pr-minimap-markets pr-one-menu
+lib/crates/iso/src/minimap/*        | pr-minimap pr-minimap-phone pr-minimap-snow pr-minimap-markets
+lib/src/ui/pack*                    | pr-pack pr-pack-desktop pr-pack-rarity
+lib/src/ui/shop*                    | pr-shop pr-shop-narrow pr-smithy pr-smithy-narrow
+lib/src/ui/loading*                 | pr-loading-screen pr-loading-narrow pr-loading-modes
+lib/src/ui/space*                   | pr-space-cruise pr-space-touch
+lib/src/ui/draw*                        | pr-pack pr-minimap pr-day-dial
+lib/src/ui/frame*                       | pr-pack pr-minimap pr-day-dial
+lib/src/ui/skin*                        | pr-pack pr-minimap pr-day-dial
+lib/src/ui/slice*                       | pr-pack pr-minimap pr-day-dial
+lib/src/ui/layout*                      | pr-pack pr-minimap pr-day-dial
+lib/src/ui/hud*                         | pr-pack pr-minimap pr-day-dial
+lib/src/ui/motion*                      | pr-pack pr-minimap pr-day-dial
+lib/src/ui/toast*                       | pr-pack pr-minimap pr-day-dial
+lib/src/ui/menu_draw*                   | pr-pack pr-minimap pr-day-dial
+lib/src/gui/*                       | pr-pack pr-minimap pr-day-dial
+lib/web/ui/*                        | pr-pack pr-minimap pr-day-dial pr-shop
+lib/content/ui/*                    | pr-pack pr-minimap pr-day-dial pr-shop
+lib/assets/ui/*                     | pr-loading-screen pr-loading-modes
+lib/src/maker/*                     | pr-maker-picker pr-maker-settings pr-maker-phone-tools
+lib/crates/iso/src/maker/*          | pr-maker-picker pr-maker-world pr-maker-phone-picker
+
+# Light, shadows, rendering
+lib/src/lighting/*                  | pr-shader-lighting pr-light-shafts pr-debris-shadows pr-campfire-light
+lib/crates/iso/src/lighting/*       | pr-shader-lighting pr-campfire-light
+lib/crates/iso/src/time/*           | pr-day-phases pr-day-dial pr-dawn-relief pr-sunset-relief
+lib/src/rendering/*                 | pr-shader-lighting pr-day-phases pr-normal-maps pr-water
+lib/src/effects/fire*               | pr-campfire-light pr-fire-spark-glow
+lib/src/effects/wisp*               | player-wisp pr-campfire-light
+lib/src/effects/*                   | pr-fire-spark-glow pr-clay-particles pr-leaves
+lib/data/emitters.json              | pr-fire-spark-glow pr-clay-particles pr-leaves
+lib/crates/iso/src/wind/*           | pr-grass-sway pr-forest-sway
+
+# World, terrain, water
+lib/src/terrain/*                   | pr-clay-terrain pr-terrain-seam pr-sand-rocks pr-stairs-no-plants
+lib/crates/iso/src/terrain/*        | pr-clay-terrain pr-terrain-seam pr-shore-fall
+lib/crates/iso/src/grid/*           | pr-clay-terrain pr-terrain-seam
+lib/src/water/*                     | pr-water pr-water-wake pr-water-reflections pr-swim
+lib/crates/iso/src/water/*          | pr-water pr-water-wake pr-swim
+lib/crates/iso/src/world/*          | pr-spawn pr-village pr-tundra
+lib/crates/iso/src/biomes/*         | pr-spawn pr-tundra pr-ground-trees
+lib/data/biomes.json                | pr-spawn pr-tundra pr-ground-trees
+lib/data/wfc.json                   | pr-spawn pr-village
+lib/crates/iso/src/settlements/*    | pr-village pr-village-close pr-plots pr-house-garden
+lib/data/settlements.json           | pr-village pr-village-close pr-plots pr-house-garden
+lib/crates/iso/src/paths/*          | pr-village pr-signposts
+lib/assets/tree/*                   | pr-ground-trees pr-forest-sway
+lib/assets/grass/*                  | pr-grass-sway pr-bush-clumps
+lib/assets/bush/*                   | pr-bush-clumps
+lib/assets/rock/*                   | pr-sand-rocks pr-rock-collision
+lib/assets/house/*                  | pr-house-garden pr-village-close
+lib/assets/water/*                  | pr-water
+lib/assets/snow*/*                  | pr-tundra
+lib/assets/tundra/*                 | pr-tundra
+lib/assets/stairs/*                 | pr-stairs-no-plants
+
+# NPCs
+lib/src/npc/*                       | pr-chicken pr-rabbit pr-deer npc-silhouette-shadow
+lib/crates/iso/src/npc/*            | pr-chicken pr-rabbit pr-deer
+lib/crates/iso/src/ai/*             | pr-chicken pr-rabbit pr-deer
+lib/assets/chicken/*                | pr-chicken
+lib/assets/hen/*                    | pr-chicken
+lib/assets/rabbit/*                 | pr-rabbit
+lib/assets/deer/*                   | pr-deer
+lib/assets/crab/*                   | animated-entities
+
+# Space and the crashed ship
+lib/src/space/*                     | pr-space-cruise pr-space-planet pr-space-land
+lib/crates/iso/src/space/*          | pr-space-cruise pr-space-gate pr-space-belt
+lib/assets/space/*                  | pr-space-cruise pr-space-planet
+lib/content/space/*                 | pr-space-cruise pr-space-planet
+lib/assets/aileron/*                | pr-ship-aileron-thruster
+lib/assets/prefabs/*                | pr-crashed-ship pr-village-close

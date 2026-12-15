@@ -23,8 +23,9 @@ commit: `feature/pr-screenshots`, `fix/player-clipping-on-stairs`, `release/0.27
 - El título del PR es la primera línea del commit principal (`feat(scope): summary`).
 - Cada PR contra `iso-rust` que toca `lib/` recibe capturas del juego en un comentario
   (`.github/workflows/pr-screenshots.yml`). Para que salga la feature del PR, añade o cambia una
-  escena en `lib/scenes/<nombre>.json` que la encuadre: el workflow corre todas las escenas
-  `lib/scenes/pr-*.json` más las que el PR añade o modifica (formato en `lib/docs/TESTBED.md`).
+  escena en `lib/scenes/<nombre>.json` que la encuadre: el workflow corre solo las escenas
+  del código que cambias: las que el PR añade o modifica más las que
+  `.github/pr-screenshots-map.txt` asocia a los archivos tocados (formato en `lib/docs/TESTBED.md`).
 
 # Interfaz
 
