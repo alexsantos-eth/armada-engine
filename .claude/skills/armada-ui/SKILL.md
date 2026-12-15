@@ -1,13 +1,13 @@
 ---
 name: "armada-ui"
-description: "Úsala para cualquier cambio de interfaz en Armada Engine (HUD, barra de slots, avisos, globos, botones, controles táctiles, menús, diálogos, iconos): se diseña o extiende el kit de UI clay/cómic en HTML/CSS (lib/web/ui), se exporta a sprites con scripts/export-ui.cjs y Macroquad los dibuja igual en nativo y en web (src/gui/clay)."
+description: "Úsala para cualquier cambio de interfaz en Armada Engine (HUD, barra de slots, avisos, globos, botones, controles táctiles, menús, diálogos, iconos): se diseña o extiende el kit de UI clay/cómic en HTML/CSS (lib/web/ui), se exporta a sprites con scripts/export-ui.cjs y Macroquad los dibuja igual en nativo y en web (src/ui)."
 ---
 
 # Interfaz de Armada: diseñar en el kit, exportar y dibujar
 
 Toda la interfaz del juego sale de **un solo sitio**: el kit de UI de arcilla y cómic en
 `lib/web/ui/`. El aspecto se diseña en HTML/CSS, se **exporta a sprites** y el cliente Rust los
-dibuja con Macroquad (`lib/src/gui/clay/`). Es el mismo método en nativo, en web y en las corridas
+dibuja con Macroquad (`lib/src/ui/`). Es el mismo método en nativo, en web y en las corridas
 guionizadas: el juego **nunca** monta HTML sobre el canvas.
 
 ```
@@ -21,7 +21,7 @@ content/ui/items/<id>.png iconos de ítems (scripts/build-ui-icons.py): la únic
 content/ui/<pieza>.png + ui.json   (commiteados; nunca a mano)
         │  ClaySkin::load
         ▼
-src/gui/clay/   skin (manifest) · slice (nine-slice) · layout (dónde) · motion (curvas del CSS)
+src/ui/   skin (manifest) · slice (nine-slice) · layout (dónde) · motion (curvas del CSS)
                 hud (estado de animación) · draw (Macroquad) · frame (datos del fotograma)
 ```
 
@@ -46,12 +46,12 @@ el dominio o el cliente, sigue además `armada-engine-dev`; esta skill manda en 
   como token; nunca suelto en un componente. Colores planos, sin degradados; contorno de tinta con
   `#ac-wobble`; sombra sólida desplazada; formas irregulares (`--ac-blob*`).
 - **Las animaciones se diseñan en CSS y se portan con las mismas curvas y duraciones** a
-  `src/gui/clay/motion.rs` (`POP_MS`, `BUMP_MS`, `FLY_MS`, `CHOP_MS`…), puras y con test.
+  `src/ui/motion.rs` (`POP_MS`, `BUMP_MS`, `FLY_MS`, `CHOP_MS`…), puras y con test.
 - **Fuente**: Fredoka (fuente en `lib/assets/fonts/Fredoka-Bold.ttf`, copiada a `content/fonts/` por `build-atlas.sh`; `DISPLAY_FONT`) para todo lo que el juego
   escribe en el HUD.
 - **Táctil**: con los controles táctiles visibles no hay botón de acción; el joystick flotante
   (`src/touch/`) se dibuja con las piezas `stick_*` (`draw_clay_stick`). Las posiciones táctiles
-  viven en `src/touch/layout.rs` y las del HUD en `src/gui/clay/layout.rs`; cambia ambas juntas.
+  viven en `src/touch/layout.rs` y las del HUD en `src/ui/layout.rs`; cambia ambas juntas.
 - `content/ui/` se regenera con el script, **nunca a mano**. Los scripts de export sobrescriben,
   no borran (`rm -rf`/`fs.rmSync` recursivo están bloqueados en algunos entornos).
 
@@ -101,7 +101,7 @@ restáurala con `git checkout content/ui/<pieza>.png` para no ensuciar el cambio
 
 ### 4. Dibujarlo en el cliente
 
-1. Añade la pieza a `REQUIRED_PIECES` (`src/gui/clay/skin.rs`): el test
+1. Añade la pieza a `REQUIRED_PIECES` (`src/ui/skin.rs`): el test
    `the_committed_manifest_has_every_piece_the_hud_draws` falla hasta que el export la trae.
 2. **Dónde**: geometría pura en `layout.rs` (o `src/touch/layout.rs`), con test.
 3. **Cómo se mueve**: curvas en `motion.rs`, estado en `hud.rs`, ambos puros y con test.
@@ -127,7 +127,7 @@ restáurala con `git checkout content/ui/<pieza>.png` para no ensuciar el cambio
 ### 6. Documentar
 
 En el mismo cambio: `lib/docs/UI-KIT.md` (componente, pieza, regla nueva), el `mod.md` de
-`src/gui/clay/` (y de `src/touch/` si tocaste controles) con anclas verificadas, y esta skill si
+`src/ui/` (y de `src/touch/` si tocaste controles) con anclas verificadas, y esta skill si
 cambia el flujo. Sube la versión (`armada-engine-dev`, Versionado).
 
 ## Lista de comprobación

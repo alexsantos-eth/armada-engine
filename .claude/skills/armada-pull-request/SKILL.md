@@ -6,8 +6,8 @@ description: "Úsala al abrir un pull request en Armada Engine (sobre todo desde
 # Pull requests de Armada Engine
 
 La base de todo PR es `iso-rust`. Esta skill dice cómo nombrar la rama, los commits y el título,
-y qué hace el CI con el PR. No sustituye a `armada-commit` (que hace commit y push directo a
-`iso-rust` cuando el usuario la invoca): se usa cuando el trabajo entra **por PR**.
+y qué hace el CI con el PR. No sustituye a `armada-commit` (que valida y hace el commit en la rama del
+hilo): el push y el PR van aquí; nada se sube directo a `iso-rust`.
 
 ## 1. Rama
 
