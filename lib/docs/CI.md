@@ -84,3 +84,17 @@ satisfacer con un estado puesto a mano.
   lado.
 - **wasm:** casi siempre es código nativo (`std::fs`, hilos, `std::time::Instant`) usado fuera de
   un `#[cfg(not(target_arch = "wasm32"))]`.
+
+## Tests (`Tests layout` y `Coverage`)
+
+`.github/workflows/tests-quality.yml` corre en cada PR contra `iso-rust` y añade dos checks (añádelos
+también a la regla de rama):
+
+- `Tests layout` (`.github/scripts/check-tests-layout.sh`, se puede correr en local): cada `<nombre>.rs`
+  de `lib/` tiene su `<nombre>.test.rs` al lado; ningún `.rs` lleva tests acoplados (`#[test]`,
+  `mod tests { … }`; solo vale el gancho `#[cfg(test)] #[path = "<nombre>.test.rs"] mod tests;`);
+  `mod.rs` solo reexporta. Exentos de la primera regla: `mod.rs` (barril), `lib.rs`, `main.rs`,
+  `build.rs` y los tests de integración de `tests/`. La deuda vigente está en
+  `.github/tests-layout-allowlist.txt` y solo puede encoger (una entrada obsoleta falla).
+- `Coverage`: `cargo llvm-cov` sobre el workspace (sin contar `*.test.rs` ni `tests/`); el porcentaje de
+  líneas debe ser mayor que `COVERAGE_MIN` del workflow. La meta es 90.
