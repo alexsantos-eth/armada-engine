@@ -26,7 +26,7 @@ env:
   CARGO_TERM_COLOR: always
   CARGO_INCREMENTAL: "0"
   # Ratchet floor: strictly greater than this passes. Today ~69%; target is 90 (raise it as tests land).
-  COVERAGE_MIN: "68"
+  COVERAGE_MIN: "69"
 
 jobs:
   layout:
