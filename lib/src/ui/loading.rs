@@ -242,43 +242,6 @@ impl<'a> LoadingScreen<'a> {
         }
     }
 
-    /// Holds the bare picture until `ready` says so: the tap that chose a mode already counted.
-    pub(crate) async fn wait_quietly(&self, ready: impl Fn() -> bool) {
-        if !self.enabled {
-            return;
-        }
-        while !ready() {
-            draw_loading(self.backdrop, self.skin, 1.0, "");
-            next_frame().await;
-        }
-    }
-
-    /// Holds the last frame with the two mode buttons over it until the player presses one, and
-    /// says which. A press counts when it lets go over the button it began on.
-    pub(crate) async fn choose_mode(&self) -> Mode {
-        if !self.enabled {
-            return Mode::Survival;
-        }
-        let mut began: Option<Mode> = None;
-        loop {
-            draw_loading(self.backdrop, self.skin, 1.0, "");
-            if let Some(skin) = self.skin {
-                draw_modes(skin);
-            }
-            let layout = mode_layout(screen_width(), screen_height());
-            if let Some((x, y)) = pressed_point() {
-                began = mode_at(&layout, x, y);
-            } else if let Some((x, y)) = released_point() {
-                let released = mode_at(&layout, x, y);
-                if released.is_some() && released == began {
-                    return released.unwrap_or(Mode::Survival);
-                }
-                began = None;
-            }
-            next_frame().await;
-        }
-    }
-
     /// Runs `work` to its end, drawing the screen once a frame while it is not done.
     pub(crate) async fn during<T>(
         &self,
@@ -331,9 +294,7 @@ fn draw_loading(backdrop: Option<&Texture2D>, skin: Option<&ClaySkin>, share: f3
         );
     }
     let Some(skin) = skin else { return };
-    if !message.is_empty() {
-        draw_pieces(skin, share, message);
-    }
+    draw_pieces(skin, share, message);
 }
 
 /// Where a press began this frame: the mouse button or a new touch.
@@ -358,8 +319,43 @@ fn released_point() -> Option<(f32, f32)> {
         .map(|touch| (touch.position.x, touch.position.y))
 }
 
+/// Reads the presses on the two mode buttons: a press counts when it lets go over the button it
+/// began on.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub(crate) struct ModePicker {
+    began: Option<Mode>,
+}
+
+impl ModePicker {
+    /// Reads this frame's input for a screen `width` by `height`.
+    pub(crate) fn read(&mut self, width: f32, height: f32) -> Option<Mode> {
+        self.settle(
+            &mode_layout(width, height),
+            pressed_point(),
+            released_point(),
+        )
+    }
+
+    /// The pure rule behind [`ModePicker::read`], given where a press began and let go this frame.
+    pub(super) fn settle(
+        &mut self,
+        layout: &ModeLayout,
+        pressed: Option<(f32, f32)>,
+        released: Option<(f32, f32)>,
+    ) -> Option<Mode> {
+        if let Some((x, y)) = pressed {
+            self.began = mode_at(layout, x, y);
+        } else if let Some((x, y)) = released {
+            let chosen = mode_at(layout, x, y).filter(|mode| Some(*mode) == self.began);
+            self.began = None;
+            return chosen;
+        }
+        None
+    }
+}
+
 /// Paints the two mode buttons, each sunk while the pointer is held on it.
-fn draw_modes(skin: &ClaySkin) {
+pub(crate) fn draw_modes(skin: &ClaySkin) {
     let layout = mode_layout(screen_width(), screen_height());
     for (rect, key, accent) in [
         (layout.survival, SURVIVAL, true),
@@ -391,12 +387,6 @@ fn draw_modes(skin: &ClaySkin) {
             );
         });
     }
-}
-
-/// The mode choice held over the loading screen's picture, as a scripted scene captures it.
-pub(crate) fn draw_hold_modes(backdrop: Option<&Texture2D>, skin: &ClaySkin) {
-    draw_loading(backdrop, Some(skin), 1.0, "");
-    draw_modes(skin);
 }
 
 /// Lays the loading screen's `backdrop` (or the plain ground) over whatever is on screen at

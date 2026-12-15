@@ -403,6 +403,19 @@ impl Game {
             (input_service.poll(), Vec::new())
         };
         let mut input = input;
+        let (screen_w, screen_h) = (screen_width(), screen_height());
+        let picked = self
+            .mode_choice
+            .as_mut()
+            .and_then(|choice| choice.advance(frame_ms, |picker| picker.read(screen_w, screen_h)));
+        match picked {
+            Some(crate::ui::Mode::Survival) => {
+                self.mode_choice = None;
+                self.intro = Some(crate::game::intro::Intro::new());
+            }
+            Some(crate::ui::Mode::Creative) => crate::touch::open_maker(),
+            None => {}
+        }
         if let Some(intro) = self.intro.as_mut() {
             intro.advance(frame_ms, opening_tapped());
             if intro.is_done() {
@@ -413,6 +426,7 @@ impl Game {
             || self.menu_open()
             || self.maker.is_some()
             || self.intro.is_some()
+            || self.mode_choice.is_some()
         {
             crate::game::camera_rig::CameraInput::default()
         } else {
@@ -424,7 +438,7 @@ impl Game {
             input = NormalizedInput::default();
         }
         self.update_shop(&mut input);
-        if self.menu_open() || self.intro.is_some() {
+        if self.menu_open() || self.intro.is_some() || self.mode_choice.is_some() {
             // An open menu or the opening shot is an overlay: nothing moves or acts under it.
             input = NormalizedInput::default();
         }

@@ -1,5 +1,5 @@
 use super::{
-    MESSAGE_SECONDS, MESSAGES, Mode, PULSE_GROWTH, PULSE_SECONDS, TAP, advance_share,
+    MESSAGE_SECONDS, MESSAGES, Mode, ModePicker, PULSE_GROWTH, PULSE_SECONDS, TAP, advance_share,
     backdrop_path, cover_rect, line_key, loading_layout, message_at, message_size, mode_at,
     mode_layout, wrap_lines,
 };
@@ -157,4 +157,20 @@ fn a_point_picks_the_button_under_it() {
     assert_eq!(on(layout.survival), Some(Mode::Survival));
     assert_eq!(on(layout.creative), Some(Mode::Creative));
     assert_eq!(mode_at(&layout, 1.0, 1.0), None);
+}
+
+#[test]
+fn a_press_counts_only_when_it_lets_go_over_the_button_it_began_on() {
+    let layout = mode_layout(800.0, 600.0);
+    let on = |rect: macroquad::prelude::Rect| Some((rect.x + 2.0, rect.y + 2.0));
+    let mut picker = ModePicker::default();
+    assert_eq!(picker.settle(&layout, on(layout.creative), None), None);
+    assert_eq!(
+        picker.settle(&layout, None, on(layout.creative)),
+        Some(Mode::Creative)
+    );
+    picker.settle(&layout, on(layout.creative), None);
+    assert_eq!(picker.settle(&layout, None, on(layout.survival)), None);
+    assert_eq!(picker.settle(&layout, None, on(layout.survival)), None);
+    assert_eq!(picker.settle(&layout, None, None), None);
 }

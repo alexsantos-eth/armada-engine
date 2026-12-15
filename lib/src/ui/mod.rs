@@ -25,7 +25,7 @@ pub(crate) use frame::{ShopFrame, UiAction, UiFrame, UiGain, UiStack, UiTool};
 pub(crate) use hud::ClayHud;
 pub(crate) use layout::HudLayout;
 pub(crate) use loading::{
-    LoadingScreen, Mode, TAP, backdrop_path, draw_fade, draw_hold, draw_hold_modes,
+    LoadingScreen, Mode, ModePicker, TAP, backdrop_path, draw_fade, draw_hold, draw_modes,
 };
 pub(crate) use menu_draw::draw_maker_menu;
 pub(crate) use minimap::RADIUS as MINIMAP_RADIUS;

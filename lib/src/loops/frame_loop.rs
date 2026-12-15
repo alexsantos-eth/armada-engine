@@ -143,7 +143,7 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
         game.draw_light_shafts(frame_ms, effective_phase, grade.sun, &view.projection);
         // The icon over a market stays out of the lens pass so it always reads sharp; while a
         // menu blurs the world it goes into the scene and blurs with it.
-        let marks_in_scene = game.menu_open() || game.menu_blur > 0.0;
+        let marks_in_scene = game.menu_open() || game.menu_blur > 0.0 || game.mode_choice.is_some();
         if marks_in_scene && let Some(skin) = game.clay_skin.as_ref().filter(|_| game.streams) {
             crate::ui::draw_market_marks(skin, &game.market_marks, game.clay_hud.clock_ms);
         }
@@ -156,8 +156,11 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
             draw_depth(&mut game.atlas, &game.draws, &view.depth);
             game.depth_target.end();
         }
-        game.menu_blur =
-            crate::rendering::backdrop::fade(game.menu_blur, game.menu_open(), frame_ms);
+        game.menu_blur = crate::rendering::backdrop::fade(
+            game.menu_blur,
+            game.menu_open() || game.mode_choice.is_some(),
+            frame_ms,
+        );
         game.scene_target.present(
             game.grade.as_ref(),
             &grade,
@@ -174,7 +177,7 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
         }
         let picked = std::mem::take(&mut game.pending_gains);
         let mut stick_tool = None;
-        let hud_away = game.intro.is_some();
+        let hud_away = game.intro.is_some() || game.mode_choice.is_some();
         if let Some(skin) = game
             .clay_skin
             .as_ref()
@@ -365,12 +368,16 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
         if let (Some(share), Some(skin)) = (game.held_share, game.clay_skin.as_ref()) {
             crate::ui::draw_hold(game.loading_backdrop.as_ref(), skin, share);
         }
-        if let (true, Some(skin)) = (game.held_modes, game.clay_skin.as_ref()) {
-            crate::ui::draw_hold_modes(game.loading_backdrop.as_ref(), skin);
-        }
 
         if let Some(intro) = game.intro {
             crate::ui::draw_fade(game.loading_backdrop.as_ref(), intro.veil());
+        }
+
+        if let Some(choice) = game.mode_choice {
+            crate::ui::draw_fade(game.loading_backdrop.as_ref(), choice.veil());
+            if let Some(skin) = game.clay_skin.as_ref() {
+                crate::ui::draw_modes(skin);
+            }
         }
 
         crate::testbed::write_shots(&mut game, &view.shots);

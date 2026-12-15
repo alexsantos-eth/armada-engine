@@ -63,6 +63,9 @@ impl Intro {
 
     /// How much of the loading screen's picture is still over the world, from 1 down to 0.
     pub(crate) fn veil(&self) -> f32 {
+        if !self.held {
+            return 0.0;
+        }
         let t = (self.elapsed / FADE_MS).clamp(0.0, 1.0);
         1.0 - t * t * (3.0 - 2.0 * t)
     }
