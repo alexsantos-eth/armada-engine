@@ -33,6 +33,7 @@ pub mod space;
 pub mod terrain;
 pub mod testbed;
 pub mod time;
+pub mod trophy;
 pub mod water;
 pub mod wind;
 pub mod world;

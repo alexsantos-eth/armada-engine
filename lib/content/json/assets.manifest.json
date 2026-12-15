@@ -40877,6 +40877,185 @@
       "sway": null
     },
     {
+      "id": "trophy_spin",
+      "kind": "player",
+      "source": "/assets/trophy/spin.json",
+      "dataTiles": null,
+      "frame": null,
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "width": 90,
+          "height": 89
+        },
+        {
+          "x": 90,
+          "y": 0,
+          "width": 90,
+          "height": 89
+        },
+        {
+          "x": 180,
+          "y": 0,
+          "width": 90,
+          "height": 89
+        },
+        {
+          "x": 270,
+          "y": 0,
+          "width": 90,
+          "height": 89
+        },
+        {
+          "x": 360,
+          "y": 0,
+          "width": 90,
+          "height": 89
+        },
+        {
+          "x": 450,
+          "y": 0,
+          "width": 90,
+          "height": 89
+        },
+        {
+          "x": 540,
+          "y": 0,
+          "width": 90,
+          "height": 89
+        },
+        {
+          "x": 630,
+          "y": 0,
+          "width": 90,
+          "height": 89
+        },
+        {
+          "x": 720,
+          "y": 0,
+          "width": 90,
+          "height": 89
+        },
+        {
+          "x": 810,
+          "y": 0,
+          "width": 90,
+          "height": 89
+        },
+        {
+          "x": 900,
+          "y": 0,
+          "width": 90,
+          "height": 89
+        },
+        {
+          "x": 990,
+          "y": 0,
+          "width": 90,
+          "height": 89
+        },
+        {
+          "x": 1080,
+          "y": 0,
+          "width": 90,
+          "height": 89
+        },
+        {
+          "x": 1170,
+          "y": 0,
+          "width": 90,
+          "height": 89
+        },
+        {
+          "x": 1260,
+          "y": 0,
+          "width": 90,
+          "height": 89
+        },
+        {
+          "x": 1350,
+          "y": 0,
+          "width": 90,
+          "height": 89
+        },
+        {
+          "x": 1440,
+          "y": 0,
+          "width": 90,
+          "height": 89
+        },
+        {
+          "x": 1530,
+          "y": 0,
+          "width": 90,
+          "height": 89
+        },
+        {
+          "x": 1620,
+          "y": 0,
+          "width": 90,
+          "height": 89
+        },
+        {
+          "x": 1710,
+          "y": 0,
+          "width": 90,
+          "height": 89
+        },
+        {
+          "x": 1800,
+          "y": 0,
+          "width": 90,
+          "height": 89
+        },
+        {
+          "x": 1890,
+          "y": 0,
+          "width": 90,
+          "height": 89
+        },
+        {
+          "x": 1980,
+          "y": 0,
+          "width": 90,
+          "height": 89
+        },
+        {
+          "x": 2070,
+          "y": 0,
+          "width": 90,
+          "height": 89
+        }
+      ],
+      "texture": "content/images/trophy_spin.png",
+      "textureSize": {
+        "x": 0,
+        "y": 0,
+        "width": 2160,
+        "height": 89
+      },
+      "sheet": {
+        "columns": 24,
+        "rows": 1,
+        "facings": [
+          "south"
+        ]
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1.0
+      },
+      "ink": {
+        "x": -0.140625,
+        "y": -0.226563,
+        "width": 0.28125,
+        "height": 0.277344
+      },
+      "colorVariants": 1,
+      "sway": null
+    },
+    {
       "id": "tundra_block_bush",
       "kind": "entity",
       "source": "/assets/tundra/block_bush.png",

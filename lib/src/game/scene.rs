@@ -700,6 +700,7 @@ impl Game {
             self.draws.truncate(drawn_before);
         }
         self.collect_npcs(view, &water);
+        self.collect_trophy(view);
         self.collect_drops(view);
         self.collect_dust(view, moved);
         self.collect_particles(view);
@@ -1693,6 +1694,67 @@ impl Game {
                 .push(draw.tinted_by(crate::npc::npc_view::coat_color(look.tint)));
         }
         self.npc_views.finish();
+    }
+
+    /// The spinning trophy: one frame of its sheet, lit and shaded like any figure standing there.
+    fn collect_trophy(&mut self, view: &FrameView) {
+        let Some(cell) = self.trophy else {
+            return;
+        };
+        self.trophy_ms += view.frame_ms;
+        let Some(column) = self.manager.column_at(cell.x, cell.y) else {
+            return;
+        };
+        if !self.manager.is_visible(iso::grid::to_chunk_coord(cell)) {
+            return;
+        }
+        let Some(sheet) = self.atlas.sheet(crate::game::config::TROPHY_SHEET) else {
+            return;
+        };
+        let projection = view.projection;
+        let at = GridPoint {
+            x: f64::from(cell.x),
+            y: f64::from(cell.y),
+        };
+        let elevation = f64::from(column.elevation);
+        let feet = player_feet(at, elevation, projection);
+        let layout = ink_layout(feet, sheet.ink, projection.tile_width);
+        if !SpriteAtlas::on_screen(layout) {
+            return;
+        }
+        let pose = iso::trophy::spin_frame(self.trophy_ms, sheet.columns());
+        let (texture, frame) = (sheet.texture, sheet.frame(0, pose));
+        let phase = self
+            .shadows
+            .as_ref()
+            .map(crate::lighting::shadow_view::ShadowScene::phase)
+            .unwrap_or_else(|| iso::lighting::phase_at(self.clock.tick));
+        let key = self.figure_draw_key(at, elevation, projection.tile_height);
+        let (left, top) = (layout.x, layout.y);
+        let (right, bottom) = (left + layout.width, top + layout.height);
+        Self::push_silhouette_shadow(
+            (&self.manager, self.shadows.as_ref(), &mut self.draws),
+            (
+                texture,
+                frame,
+                [(left, top), (right, top), (right, bottom), (left, bottom)],
+            ),
+            feet,
+            (at.x, at.y, elevation),
+            (projection, phase),
+        );
+        let shade = self.shadows.as_ref().and_then(|shadows| {
+            let receiver =
+                shadow_view::receiver_of(layout, feet, (at.x + 0.5, at.y + 0.5), elevation);
+            let fade = shadows.chunk_fade(iso::grid::to_chunk_coord(cell));
+            shadows
+                .shade_moving(&self.manager, &receiver)
+                .and_then(|grid| shadow_view::lattice_of(&grid, fade))
+        });
+        self.draws.push(match shade {
+            Some(shade) => SpriteDraw::shaded(key, texture, frame, layout, shade),
+            None => SpriteDraw::whole(key, texture, frame, layout),
+        });
     }
 
     /// The dust kicked up by the player's movement.

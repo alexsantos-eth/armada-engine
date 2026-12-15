@@ -129,3 +129,5 @@ lib/assets/space/*                  | pr-space-cruise pr-space-planet
 lib/content/space/*                 | pr-space-cruise pr-space-planet
 lib/assets/aileron/*                | pr-ship-aileron-thruster
 lib/assets/prefabs/*                | pr-crashed-ship pr-village-close
+lib/assets/trophy/*                 | pr-trophy
+lib/crates/iso/src/trophy/*         | pr-trophy

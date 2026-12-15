@@ -1,0 +1,20 @@
+{
+  "world": "procedural",
+  "window": [1280, 800],
+  "zoom": 1.8,
+  "phase": "day",
+  "steps": [
+    "settle",
+    { "shot": "trophy-day-0.png" },
+    { "wait": { "frames": 90 } },
+    { "shot": "trophy-day-1.png" },
+    { "phase": "sunset" },
+    "settle",
+    { "shot": "trophy-sunset.png" },
+    { "phase": "night" },
+    "settle",
+    { "shot": "trophy-night.png" }
+  ],
+  "out": "shots",
+  "maxFrames": 1500
+}

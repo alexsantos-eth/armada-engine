@@ -432,3 +432,11 @@ El bioma `tundra` (`data/biomes.json`, `"snowy": true`) usa tres bloques de niev
 Los lagos helados son terreno: `WorldBiomes::frozen` (ruido `LAKE_SCALE`, `LAKE_SHARE` de las columnas nevadas) convierte la hierba en `TerrainMaterial::Ice` al colocar el chunk (`placement_job.rs`, fuera de los poblados). El hielo se camina, no admite entidades y el jugador conserva `PLAYER_ICE_GRIP` de su agarre al acelerar y frenar, así que patina. Su bloque es `assets/ice/block*` (`IceBlock`).
 
 Nieve ambiental: `AmbientKind::Snow` (`src/effects/ambient.rs`) cae sobre los biomas nevados a cualquier hora. Pasos: `Footing::Snow` (hierba, caminos y gradas de un bioma nevado) con `walk-snow` / `run-snow` (`music/*.strudel`, `tools/sound-export`).
+
+### Hoja de giro del trofeo
+
+`artifacts/vox/trophy/trophy_render.py` dibuja con el renderizador clay del jugador una copa dorada sobre un
+pedestal, girada una vuelta en 24 cuadros de una sola fila (`lib/assets/trophy/spin.png`, su `.normal.png` y
+`spin.json`). El cliente la dibuja como una figura más (`Game::collect_trophy`), con la luz, la sombra y el
+reflejo de la escena; `iso::trophy` decide dónde está y qué cuadro toca. Para otro objeto que gira basta una hoja
+igual y su cuadro `spin_frame`.

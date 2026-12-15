@@ -150,6 +150,9 @@ pub const DEER_ART: NpcArt = NpcArt {
     shadow_scale: 1.0,
 };
 
+/// The sheet of the spinning trophy, in the manifest: one row, a turn in each column.
+pub const TROPHY_SHEET: &str = "/assets/trophy/spin.png";
+
 /// The art of each animal.
 pub fn npc_art(kind: iso::npc::NpcKind) -> NpcArt {
     match kind {
