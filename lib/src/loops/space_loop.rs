@@ -1,7 +1,7 @@
 //! The space frame loop: steps the flight and paints it until the ship lands.
 //!
-//! It is window and GPU glue with no logic of its own (the flight rules are `iso::space`, the
-//! per-frame work `SpaceSession`), so it has no `.test.rs`; it is checked by flying it.
+//! It is window and GPU glue (the flight rules are `iso::space`, the per-frame work
+//! `SpaceSession`); only its draw-call budget is unit-tested, the flight is checked by flying it.
 
 use macroquad::prelude::*;
 
@@ -90,3 +90,7 @@ async fn fly() -> Option<SpaceExit> {
         next_frame().await;
     }
 }
+
+#[cfg(test)]
+#[path = "space_loop.test.rs"]
+mod tests;

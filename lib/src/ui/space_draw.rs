@@ -29,6 +29,20 @@ pub(crate) fn space_layout(skin: &ClaySkin, ui: &UiSpace) -> SpaceLayout {
     )
 }
 
+/// How much the idle button swells at `clock_ms`.
+fn swell_at(clock_ms: f64) -> f32 {
+    1.0 + SWELL * (clock_ms as f32 * SWELL_RATE).sin()
+}
+
+/// The pose of the action button: its offset, scale and piece.
+fn action_pose(held: bool, swell: f32) -> ((f32, f32), (f32, f32), &'static str) {
+    if held {
+        ((4.0, 5.0), (0.95, 0.92), "action_pressed")
+    } else {
+        ((0.0, 0.0), (swell, swell), "action")
+    }
+}
+
 fn draw_hull(skin: &ClaySkin, ui: &UiSpace, layout: &SpaceLayout) {
     draw_piece(skin, "toast", layout.hull, 1.0);
     for (index, pip) in layout.pips.iter().enumerate() {
@@ -72,12 +86,7 @@ fn draw_action(
     let rect = layout.action;
     let ink = rgb(skin.palette.ink, 1.0);
     let pivot = rect.center();
-    let swell = 1.0 + SWELL * (clock_ms as f32 * SWELL_RATE).sin();
-    let (offset, scale, piece) = if held {
-        ((4.0, 5.0), (0.95, 0.92), "action_pressed")
-    } else {
-        ((0.0, 0.0), (swell, swell), "action")
-    };
+    let (offset, scale, piece) = action_pose(held, swell_at(clock_ms));
     posed((pivot.x, pivot.y), scale, 0.0, offset, || {
         draw_piece(skin, piece, rect, 1.0);
         let size = fit_size(skin, verb, rect.w * 0.2, rect.w * 0.8);
@@ -122,3 +131,7 @@ pub(crate) fn draw_space_hud(
         draw_action(skin, ui, verb, layout, clock_ms, held);
     }
 }
+
+#[cfg(test)]
+#[path = "space_draw.test.rs"]
+mod tests;

@@ -74,3 +74,7 @@ pub(crate) struct ShopFrame {
     /// The tab the held pointer just pressed, which stays sunk even if it moved away.
     pub(crate) pressed: Option<crate::shop::Tab>,
 }
+
+#[cfg(test)]
+#[path = "frame.test.rs"]
+mod tests;
