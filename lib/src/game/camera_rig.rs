@@ -1,5 +1,5 @@
 //! The look-around camera: the player pans or zooms the world's camera and it springs back with a
-//! bounce.
+//! bounce. Left alone for a few seconds, it also breathes: a very slow, tiny drift.
 
 use macroquad::prelude::*;
 
@@ -23,6 +23,21 @@ const MAX_FLING: f32 = 900.0;
 /// The fastest a release may throw the zoom, in zoom units per second.
 const MAX_ZOOM_FLING: f32 = 1.2;
 
+/// How long the player must leave the game alone before the camera starts to drift, in milliseconds.
+pub(crate) const IDLE_DELAY_MS: f64 = 4000.0;
+/// How long the drift takes to fade in, in seconds.
+const DRIFT_FADE_IN: f32 = 4.0;
+/// How long the drift takes to fade out once the player acts again, in seconds.
+const DRIFT_FADE_OUT: f32 = 0.5;
+/// The drift's reach, as a share of the screen's width and height.
+const DRIFT_REACH: (f32, f32) = (0.015, 0.010);
+/// The drift's periods along x and y, in seconds: slow and unequal so it never looks like a loop.
+const DRIFT_PERIOD: (f32, f32) = (11.0, 15.0);
+/// How far the drift breathes the zoom in and out, as a fraction of it.
+const DRIFT_ZOOM: f32 = 0.018;
+/// The zoom drift's period, in seconds.
+const DRIFT_ZOOM_PERIOD: f32 = 9.0;
+
 /// What the player asked of the camera this frame.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) struct CameraInput {
@@ -32,6 +47,8 @@ pub(crate) struct CameraInput {
     /// The factor the zoom is multiplied by this frame.
     pub(crate) zoom_factor: f32,
     pub(crate) zoom_held: bool,
+    /// Whether the player is doing nothing at all and no menu or shot covers the game.
+    pub(crate) idle: bool,
 }
 
 impl Default for CameraInput {
@@ -41,6 +58,7 @@ impl Default for CameraInput {
             pan_held: false,
             zoom_factor: 1.0,
             zoom_held: false,
+            idle: false,
         }
     }
 }
@@ -52,6 +70,12 @@ pub(crate) struct CameraRig {
     velocity: (f32, f32),
     zoom: f32,
     zoom_velocity: f32,
+    /// Milliseconds the player has left the game alone.
+    quiet_ms: f64,
+    /// How much of the drift shows, from 0 to 1.
+    drift_gain: f32,
+    /// Seconds the drift has run, from the moment it started.
+    drift_clock: f32,
 }
 
 impl Default for CameraRig {
@@ -61,6 +85,9 @@ impl Default for CameraRig {
             velocity: (0.0, 0.0),
             zoom: 1.0,
             zoom_velocity: 0.0,
+            quiet_ms: 0.0,
+            drift_gain: 0.0,
+            drift_clock: 0.0,
         }
     }
 }
@@ -94,20 +121,66 @@ fn spring_for(
 }
 
 impl CameraRig {
-    /// The zoom now.
+    /// The zoom now, with the idle breathing.
     pub(crate) fn zoom(&self) -> f32 {
-        self.zoom
+        self.zoom * self.drift_zoom()
     }
 
-    /// The offset now, in pixels.
-    pub(crate) fn offset(&self) -> (f32, f32) {
-        self.offset
+    /// The offset now, in pixels, with the idle drift. `size` is the screen's.
+    pub(crate) fn offset(&self, size: (f32, f32)) -> (f32, f32) {
+        let (dx, dy) = self.drift(size);
+        (self.offset.0 + dx, self.offset.1 + dy)
+    }
+
+    /// The idle drift's offset, in pixels.
+    fn drift(&self, size: (f32, f32)) -> (f32, f32) {
+        let turn = std::f32::consts::TAU;
+        let wave = |period: f32, phase: f32| (self.drift_clock / period * turn + phase).sin();
+        (
+            self.drift_gain * size.0 * DRIFT_REACH.0 * wave(DRIFT_PERIOD.0, 0.0),
+            self.drift_gain * size.1 * DRIFT_REACH.1 * wave(DRIFT_PERIOD.1, 1.3),
+        )
+    }
+
+    /// The idle drift's zoom factor.
+    fn drift_zoom(&self) -> f32 {
+        let turn = std::f32::consts::TAU;
+        1.0 + self.drift_gain * DRIFT_ZOOM * (self.drift_clock / DRIFT_ZOOM_PERIOD * turn).sin()
+    }
+
+    /// Whether the view is where the player left it: not dragged, not springing back.
+    fn settled(&self) -> bool {
+        self.offset.0.abs() < 0.5 && self.offset.1.abs() < 0.5 && (self.zoom - 1.0).abs() < 0.002
+    }
+
+    /// Lets the drift in after `IDLE_DELAY_MS` of calm and eases it out the moment the player acts.
+    fn breathe(&mut self, input: CameraInput, frame_ms: f64, seconds: f32) {
+        let calm = input.idle && !input.pan_held && !input.zoom_held && self.settled();
+        self.quiet_ms = if calm { self.quiet_ms + frame_ms } else { 0.0 };
+        let (target, fade) = if self.quiet_ms >= IDLE_DELAY_MS {
+            (1.0, DRIFT_FADE_IN)
+        } else {
+            (0.0, DRIFT_FADE_OUT)
+        };
+        let reach = (seconds / fade).min(1.0);
+        let eased = self.drift_gain + (target - self.drift_gain) * reach;
+        self.drift_gain = if target == 0.0 && eased < 0.01 {
+            0.0
+        } else {
+            eased
+        };
+        if self.drift_gain == 0.0 {
+            self.drift_clock = 0.0;
+        } else {
+            self.drift_clock += seconds;
+        }
     }
 
     /// Advances the view `frame_ms` with `input` on a screen of `size` pixels.
     pub(crate) fn step(&mut self, input: CameraInput, frame_ms: f64, size: (f32, f32)) {
         let seconds = (frame_ms as f32 / 1000.0).clamp(0.0, 0.05);
         let limit = (size.0 * PAN_LIMIT, size.1 * PAN_LIMIT);
+        self.breathe(input, frame_ms, seconds);
         if input.pan_held {
             let before = self.offset;
             self.offset = (

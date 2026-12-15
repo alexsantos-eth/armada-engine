@@ -430,16 +430,24 @@ impl Game {
                 self.intro = None;
             }
         }
-        let looking = if self.script.is_some()
+        let covered = self.script.is_some()
             || self.menu_open()
             || self.maker.is_some()
             || self.intro.is_some()
-            || self.mode_choice.is_some()
-        {
+            || self.mode_choice.is_some();
+        let mut looking = if covered {
             crate::game::camera_rig::CameraInput::default()
         } else {
             self.look.read(self.touch.camera_gesture(), frame_ms)
         };
+        looking.idle = !covered
+            && !typing
+            && input.walk == GridPoint { x: 0.0, y: 0.0 }
+            && !input.jump_pressed
+            && !input.jump_held
+            && !input.gather_held
+            && !input.jetpack_pressed
+            && self.player.motion == iso::player::PlayerMotionType::Idle;
         self.camera_rig.step(looking, frame_ms, (width, height));
         if typing || self.editor_menu_open() {
             // A field has the keyboard, or the editor's menu is open: nothing walks or acts.
@@ -564,7 +572,7 @@ impl Game {
             .tile_metrics
             .scaled(f64::from(self.camera_rig.zoom() * intro_zoom));
         let mut projection = frame_projection(self.camera, level, width, height, metrics);
-        let (pan_x, pan_y) = self.camera_rig.offset();
+        let (pan_x, pan_y) = self.camera_rig.offset((width, height));
         projection.origin_x += f64::from(pan_x);
         projection.origin_y += f64::from(pan_y);
         let feet = GridPoint {
