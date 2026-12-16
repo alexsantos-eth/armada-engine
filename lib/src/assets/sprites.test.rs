@@ -162,3 +162,97 @@ fn a_band_is_cut_along_the_lattice_so_each_piece_stays_in_one_cell() {
     let total: f64 = pieces.iter().map(area).sum();
     assert!((total - 5000.0).abs() < 1e-6, "{total}");
 }
+
+fn glow_at(key: DrawKey, hidden: bool) -> SpriteDraw {
+    let quad = GlowQuad {
+        corners: [(0.0, 0.0), (10.0, 0.0), (10.0, 10.0), (0.0, 10.0)],
+        alphas: [0.5; 4],
+    };
+    let draw = SpriteDraw::glow(key, vec![quad], WHITE);
+    if hidden { draw.hidden_by_scene() } else { draw }
+}
+
+fn standing_at(depth: f64, layer: i32, x: f64) -> SpriteDraw {
+    let layout = SpriteLayout {
+        x,
+        y: -5.0,
+        width: 6.0,
+        height: 30.0,
+    };
+    SpriteDraw::whole(
+        DrawKey { depth, layer },
+        ATLAS_TEXTURE,
+        test_frame(),
+        layout,
+    )
+}
+
+fn alphas(draw: &SpriteDraw) -> [f32; 4] {
+    match &draw.kind {
+        DrawKind::Glow { quads, .. } => quads[0].alphas,
+        _ => panic!("a glow"),
+    }
+}
+
+fn solid_in_layout(draw: &SpriteDraw, at: (f64, f64)) -> bool {
+    match &draw.kind {
+        DrawKind::Sprite { layout, .. } => {
+            at.0 >= layout.x
+                && at.0 < layout.x + layout.width
+                && at.1 >= layout.y
+                && at.1 < layout.y + layout.height
+        }
+        _ => false,
+    }
+}
+
+#[test]
+fn a_glow_loses_the_corners_that_something_in_front_covers() {
+    let key = DrawKey {
+        depth: 5.0,
+        layer: 1,
+    };
+    let scene = [standing_at(9.0, crate::game::config::ENTITY_LAYER, 8.0)];
+    let mut glows = [glow_at(key, true)];
+    hide_where(&scene, &mut glows, solid_in_layout);
+    // The covering sprite spans x 8..14: the right-hand corners go dark, the left ones stay.
+    assert_eq!(alphas(&glows[0]), [0.5, 0.0, 0.0, 0.5]);
+}
+
+#[test]
+fn what_sorts_before_the_glow_never_covers_it() {
+    let key = DrawKey {
+        depth: 5.0,
+        layer: 1,
+    };
+    let scene = [standing_at(2.0, crate::game::config::ENTITY_LAYER, 8.0)];
+    let mut glows = [glow_at(key, true)];
+    hide_where(&scene, &mut glows, solid_in_layout);
+    assert_eq!(alphas(&glows[0]), [0.5; 4]);
+}
+
+#[test]
+fn only_marked_glows_and_only_the_entity_layer_count() {
+    let key = DrawKey {
+        depth: 5.0,
+        layer: 1,
+    };
+    let entity = standing_at(9.0, crate::game::config::ENTITY_LAYER, 8.0);
+    let terrain = standing_at(9.0, 0, 8.0);
+    let mut plain = [glow_at(key, false)];
+    hide_where(&[entity], &mut plain, solid_in_layout);
+    assert_eq!(alphas(&plain[0]), [0.5; 4]);
+    let mut marked = [glow_at(key, true)];
+    hide_where(&[terrain], &mut marked, solid_in_layout);
+    assert_eq!(alphas(&marked[0]), [0.5; 4]);
+}
+
+#[test]
+fn a_point_is_inside_a_convex_polygon_whichever_way_it_winds() {
+    let square = [(0.0, 0.0), (4.0, 0.0), (4.0, 4.0), (0.0, 4.0)];
+    let reversed = [(0.0, 0.0), (0.0, 4.0), (4.0, 4.0), (4.0, 0.0)];
+    for corners in [square, reversed] {
+        assert!(inside_convex(&corners, (2.0, 2.0)));
+        assert!(!inside_convex(&corners, (5.0, 2.0)));
+    }
+}

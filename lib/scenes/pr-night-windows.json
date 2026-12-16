@@ -59,6 +59,24 @@
         ],
         "blueprint": "house_annex"
       }
+    },
+    {
+      "place": {
+        "at": [
+          14,
+          15
+        ],
+        "blueprint": "tree_3"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          16,
+          17
+        ],
+        "blueprint": "bush_2"
+      }
     }
   ],
   "steps": [

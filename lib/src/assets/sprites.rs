@@ -34,6 +34,8 @@ pub struct SpriteAtlas {
     white: Option<(f32, f32)>,
     /// Where each sprite of the shared atlas is solid, by [`artwork_key`].
     masks: HashMap<String, CoverMask>,
+    /// The same masks by the frame they were measured from, for a draw that only knows its frame.
+    frame_masks: HashMap<(u32, u32, u32, u32), CoverMask>,
     /// The one mesh every draw is built in: Macroquad copies its vertices into the batch, so the
     /// same buffers are cleared and filled again instead of allocated for each draw.
     scratch: Mesh,
@@ -100,6 +102,7 @@ impl SpriteAtlas {
             sheets: HashMap::new(),
             white: None,
             masks: HashMap::new(),
+            frame_masks: HashMap::new(),
             stamp: None,
             scratch: Mesh {
                 vertices: Vec::new(),
@@ -194,6 +197,22 @@ impl SpriteAtlas {
             height,
             rgba,
         );
+        self.frame_masks = self
+            .by_artwork
+            .iter()
+            .filter(|(_, asset)| asset.texture == ATLAS_TEXTURE && asset.ink.is_some())
+            .filter_map(|(key, asset)| {
+                let frame = asset.frame;
+                let mask = self.masks.get(key.as_str())?;
+                Some(((frame.x, frame.y, frame.width, frame.height), mask.clone()))
+            })
+            .collect();
+    }
+
+    /// Where the artwork drawn from `frame` is solid, if it was measured.
+    pub fn cover_of_frame(&self, frame: SpriteFrame) -> Option<&CoverMask> {
+        self.frame_masks
+            .get(&(frame.x, frame.y, frame.width, frame.height))
     }
 
     /// Where the artwork of `source` is solid, if it was measured.
@@ -1123,7 +1142,12 @@ pub enum DrawKind {
     },
     /// Light laid over the scene: flat quads of one colour whose corners fade by their own alpha, so
     /// a pane of light keeps straight edges and a soft falloff.
-    Glow { quads: Vec<GlowQuad>, colour: Color },
+    Glow {
+        quads: Vec<GlowQuad>,
+        colour: Color,
+        /// Whether what the scene draws in front of it hides it: see [`hide_behind_scene`].
+        hidden_by_scene: bool,
+    },
     /// The baked shadow on one exposed vertical face of the ground.
     FaceShadow {
         /// The quad's four corners on screen, from the one towards the camera, clockwise.
@@ -1444,8 +1468,23 @@ impl SpriteDraw {
         Self {
             key,
             focus: Focus::Standing,
-            kind: DrawKind::Glow { quads, colour },
+            kind: DrawKind::Glow {
+                quads,
+                colour,
+                hidden_by_scene: false,
+            },
         }
+    }
+
+    /// This draw, if it is a glow, hidden where the scene draws something in front of it.
+    pub fn hidden_by_scene(mut self) -> Self {
+        if let DrawKind::Glow {
+            hidden_by_scene, ..
+        } = &mut self.kind
+        {
+            *hidden_by_scene = true;
+        }
+        self
     }
 
     /// This draw, if it is a voxel, shaded by the scene's light instead of drawn as is: for a
@@ -1534,6 +1573,107 @@ impl SpriteDraw {
                 shear,
                 clip,
             },
+        }
+    }
+}
+
+/// Whether the sprite drawn by `draw` is solid at the screen point `at`: inside its band, if it is cut
+/// to one, and on a solid cell of its artwork. Only what stands in the scene (a tree, a building)
+/// counts; terrain, shadows and the like never hide anything.
+fn solid_at(atlas: &SpriteAtlas, draw: &SpriteDraw, at: (f64, f64)) -> bool {
+    let (frame, layout, band) = match &draw.kind {
+        DrawKind::Sprite {
+            frame,
+            layout,
+            band,
+            ..
+        }
+        | DrawKind::Shaded {
+            frame,
+            layout,
+            band,
+            ..
+        } => (*frame, layout, band.as_ref()),
+        _ => return false,
+    };
+    let (along, down) = (
+        (at.0 - layout.x) / layout.width,
+        (at.1 - layout.y) / layout.height,
+    );
+    if let Some(band) = band
+        && !inside_convex(band.corners(), at)
+    {
+        return false;
+    }
+    atlas
+        .cover_of_frame(frame)
+        .is_some_and(|mask| mask.solid_at(along, down))
+}
+
+/// Whether `at` lies inside the convex polygon `corners`, whichever way it winds.
+fn inside_convex(corners: &[(f64, f64)], at: (f64, f64)) -> bool {
+    let (mut positive, mut negative) = (false, false);
+    for (index, &(x, y)) in corners.iter().enumerate() {
+        let (next_x, next_y) = corners[(index + 1) % corners.len()];
+        let cross = (next_x - x) * (at.1 - y) - (next_y - y) * (at.0 - x);
+        positive |= cross > 0.0;
+        negative |= cross < 0.0;
+    }
+    !(positive && negative)
+}
+
+/// Takes the light out of the corners of every glow marked [`SpriteDraw::hidden_by_scene`] that
+/// something in `scene` stands over: a sprite of the entity layer that sorts after the glow and is
+/// solid at that corner. This is what keeps a patch of light on the ground behind a tree or a wall
+/// in front of it, although the glow is drawn after the whole scene.
+pub fn hide_behind_scene(atlas: &SpriteAtlas, scene: &[SpriteDraw], glows: &mut [SpriteDraw]) {
+    hide_where(scene, glows, |draw, at| solid_at(atlas, draw, at));
+}
+
+/// [`hide_behind_scene`] with `solid` saying whether a sprite of the scene is solid at a point.
+fn hide_where(
+    scene: &[SpriteDraw],
+    glows: &mut [SpriteDraw],
+    solid: impl Fn(&SpriteDraw, (f64, f64)) -> bool,
+) {
+    for glow in glows.iter_mut() {
+        let key = glow.key;
+        let DrawKind::Glow {
+            quads,
+            hidden_by_scene: true,
+            ..
+        } = &mut glow.kind
+        else {
+            continue;
+        };
+        let (mut low, mut high) = ((f64::MAX, f64::MAX), (f64::MIN, f64::MIN));
+        for corner in quads.iter().flat_map(|quad| quad.corners) {
+            low = (low.0.min(corner.0), low.1.min(corner.1));
+            high = (high.0.max(corner.0), high.1.max(corner.1));
+        }
+        let covers: Vec<&SpriteDraw> = scene
+            .iter()
+            .filter(|draw| draw.key.layer == crate::game::config::ENTITY_LAYER)
+            .filter(|draw| compare_draw_keys(&draw.key, &key) == std::cmp::Ordering::Greater)
+            .filter(|draw| match &draw.kind {
+                DrawKind::Sprite { layout, .. } | DrawKind::Shaded { layout, .. } => {
+                    layout.x < high.0
+                        && layout.x + layout.width > low.0
+                        && layout.y < high.1
+                        && layout.y + layout.height > low.1
+                }
+                _ => false,
+            })
+            .collect();
+        if covers.is_empty() {
+            continue;
+        }
+        for quad in quads.iter_mut() {
+            for (corner, alpha) in quad.corners.iter().zip(quad.alphas.iter_mut()) {
+                if covers.iter().any(|draw| solid(draw, *corner)) {
+                    *alpha = 0.0;
+                }
+            }
         }
     }
 }
@@ -1749,7 +1889,7 @@ fn draw_queue(atlas: &mut SpriteAtlas, draws: &mut [SpriteDraw], dithered: bool)
             } => {
                 atlas.draw_voxel(faces, colours, *lit, *cloud);
             }
-            DrawKind::Glow { quads, colour } => {
+            DrawKind::Glow { quads, colour, .. } => {
                 atlas.draw_glow(quads, *colour);
             }
             DrawKind::FaceShadow {

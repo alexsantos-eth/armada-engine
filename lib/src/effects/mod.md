@@ -81,7 +81,7 @@ El humo y el vapor no son todos el mismo grumo: cada partícula tiene su `phase`
 
 ### `windows.rs`
 
-Luz de las ventanas y puertas encendidas de los edificios, solo de noche (`night_share`): la hoja en luz cálida, un bloom suave de bordes rectos en el muro y una mancha recta de luz en el suelo delante (más larga y fuerte en las puertas). Todo en el pase emisivo, como un `DrawKind::Glow` (quads planos con alfa por esquina), así que no hay nada redondo. El catálogo viene de `iso::windows`.
+Luz de las ventanas y puertas encendidas de los edificios, solo de noche (`night_share`): la hoja en luz cálida, un bloom suave de bordes rectos en el muro (el de una puerta no baja de su pie) y una mancha recta de luz sobre el suelo delante, más corta que la altura de la hoja (`REACH_SHARE`) y más fuerte en las puertas. Todo va en el pase emisivo como `DrawKind::Glow` (quads planos con alfa por esquina), así que nada es redondo. La mancha del suelo lleva la clave de dibujo del suelo de la casilla donde acaba y se marca `hidden_by_scene`: `assets::sprites::hide_behind_scene` le quita la luz en las esquinas que cubre una entidad que se dibuja después (un árbol o una casa delante). El catálogo viene de `iso::windows`.
 
 - [`collect`](windows.rs) — Encola la luz de cada `WindowGlow` (edificio + `Opening`) para el pase emisivo.
   - Firma: `pub fn collect(glows: &[WindowGlow], projection: ProjectionConfig, emissive: &mut Vec<SpriteDraw>, night: f32) {`
