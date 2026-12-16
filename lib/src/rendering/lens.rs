@@ -38,6 +38,34 @@ pub fn glsl_float(value: f32) -> String {
     format!("{value:?}")
 }
 
+/// The GLSL that blurs the glow map by the same disc as the scene: `glowBokeh`, the plain mean of
+/// the taps (the map holds premultiplied light, so a mean is the right blur).
+pub fn glow_lens_glsl() -> String {
+    let taps: String = vogel_offsets(BOKEH_TAPS)
+        .iter()
+        .map(|(x, y)| {
+            format!(
+                "    sum += texture2D(GlowMap, point + vec2({}, {}) * scale);\n",
+                glsl_float(*x),
+                glsl_float(*y)
+            )
+        })
+        .collect();
+    format!(
+        r#"
+vec4 glowBokeh(vec2 point, float radius) {{
+    if (radius < 0.05) {{
+        return texture2D(GlowMap, point);
+    }}
+    vec2 scale = TexelSize * radius;
+    vec4 sum = vec4(0.0);
+{taps}    return sum / {count}.0;
+}}
+"#,
+        count = BOKEH_TAPS
+    )
+}
+
 /// The GLSL the presentation includes: `bokeh`, `lensTone` and `vignette`.
 pub fn lens_glsl() -> String {
     let f = glsl_float;

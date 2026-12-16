@@ -280,3 +280,7 @@ Esta sección cubre las funciones y constantes internas de producción. Describe
 - `fade(blur, open, frame_ms)` — Los píxeles de desenfoque tras un menú abierto en este fotograma: sube hasta `MENU_BLUR_PX` mientras hay un menú abierto (tienda, mochila) y baja a cero al cerrarse. La pasada de presentación lo aplica a toda la escena (`MenuBlur` en `grade.rs`).
 
 - `glow_material`: material de la luz de noche (ventanas y puertas); compara la profundidad de cada píxel con el mapa de la profundidad de campo y descarta lo que queda detrás de terreno o entidades. Sin material o sin mapa, `hide_behind_scene` lo oculta por esquinas.
+
+## Luz de ventanas y puertas con desenfoque (`glow_material.rs`)
+
+La luz de noche de ventanas y puertas (`DrawKind::Glow`) ya no se dibuja directamente sobre la pantalla: `GlowTarget` es un target propio, limpio donde no hay luz, que guarda luz premultiplicada y su cobertura. `GlowMaterial` la dibuja ahí comparando la profundidad de cada píxel con el mapa de la profundidad de campo (lo que está delante la oculta). El grado (`GlowMap`, `GlowOn`, `glow_lens_glsl`) la desenfoca con el mismo disco que la escena y la pone encima de lo graduado, así un panel fuera de foco se ve tan suave como el muro. Chispas y demás emisivos que no son `Glow` siguen dibujándose sobre la pantalla después del grado. Sin material o sin mapa de profundidad, los glows van directo a la pantalla como antes.

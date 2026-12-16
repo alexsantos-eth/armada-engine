@@ -265,3 +265,51 @@ fn a_snowflake_sinks_and_dies_before_it_reaches_the_ground() {
     let reaches = start - SNOW_FALL * flake.life_ms / 1000.0;
     assert!(reaches >= landing - 1e-9, "it is gone before it lands");
 }
+
+/// A particle of `kind` with fixed numbers, for the pure helpers.
+fn mote(kind: AmbientKind) -> Particle {
+    Particle {
+        kind,
+        x: 1.0,
+        y: 1.0,
+        height: 2.0,
+        vx: 0.0,
+        vy: 0.0,
+        age_ms: 300.0,
+        life_ms: 1000.0,
+        phase: 0.25,
+        size: 0.1,
+    }
+}
+
+#[test]
+fn offset_moves_every_corner_of_every_face_by_the_same_amount() {
+    let faces = iso::player::VoxelFaces {
+        top: [(0.0, 0.0); 4],
+        left: [(1.0, 2.0); 4],
+        right: [(-1.0, 3.0); 4],
+    };
+    let moved = offset(faces, 5.0, -2.0);
+    assert_eq!(moved.top, [(5.0, -2.0); 4]);
+    assert_eq!(moved.left, [(6.0, 0.0); 4]);
+    assert_eq!(moved.right, [(4.0, 1.0); 4]);
+}
+
+#[test]
+fn each_kind_has_its_own_colours_and_keeps_the_given_alpha() {
+    let pollen = colours(&mote(AmbientKind::Pollen), 0.5);
+    let firefly = colours(&mote(AmbientKind::Firefly), 0.5);
+    let snow = colours(&mote(AmbientKind::Snow), 0.5);
+    assert_ne!(pollen[0], firefly[0]);
+    assert_ne!(firefly[0], snow[0]);
+    for face in pollen.iter().chain(&firefly).chain(&snow) {
+        assert!((face.a - 0.5).abs() < 1e-6);
+    }
+}
+
+#[test]
+fn pollen_and_snow_flutter_gently_and_the_default_swarm_is_empty() {
+    assert!(bob(&mote(AmbientKind::Pollen)).abs() <= 0.06);
+    assert!(bob(&mote(AmbientKind::Snow)).abs() <= 0.03);
+    assert!(AmbientParticles::default().particles.is_empty());
+}

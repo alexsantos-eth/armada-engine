@@ -83,6 +83,10 @@ pub(crate) struct Game {
     /// The depth pass's material; without it the blur falls back to the height on screen.
     pub(crate) depth_material: Option<DepthMaterial>,
     pub(crate) depth_target: DepthTarget,
+    /// Where the light of windows and doors is drawn, to be blurred with the scene.
+    pub(crate) glow_target: crate::rendering::glow_material::GlowTarget,
+    /// The glows of this frame, taken out of the emissive queue for that target.
+    pub(crate) glow_queue: Vec<crate::assets::sprites::SpriteDraw>,
     pub(crate) terrain_frames: TerrainFrames,
     pub(crate) terrain_look: TerrainLook,
     pub(crate) player_asset: Option<PlayerSprite>,
@@ -683,6 +687,11 @@ impl Game {
             scene_target: SceneTarget::new(screen_width(), screen_height()),
             depth_material,
             depth_target: DepthTarget::new(screen_width(), screen_height()),
+            glow_target: crate::rendering::glow_material::GlowTarget::new(
+                screen_width(),
+                screen_height(),
+            ),
+            glow_queue: Vec::new(),
             terrain_frames,
             terrain_look,
             player_asset,

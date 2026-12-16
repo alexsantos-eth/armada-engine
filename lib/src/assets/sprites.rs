@@ -607,6 +607,11 @@ impl SpriteAtlas {
         self.glow_material = material;
     }
 
+    /// Whether there is a glow material to draw light with.
+    pub fn has_glow_material(&self) -> bool {
+        self.glow_material.is_some()
+    }
+
     /// Aims the glow material at this frame's `depth_map`, so light drawn from now on is covered by
     /// whatever the map says stands in front of it. Returns whether there is a material to aim.
     pub fn aim_glow(&mut self, depth_map: &Texture2D, frame: &DepthFrame) -> bool {

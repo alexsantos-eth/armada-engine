@@ -72,3 +72,13 @@ fn every_number_the_shader_gets_is_a_glsl_float() {
         assert!((literal.parse::<f32>().unwrap() - value).abs() < 1e-6);
     }
 }
+
+#[test]
+fn the_glow_blur_reads_as_many_taps_as_the_scene_blur() {
+    let glsl = glow_lens_glsl();
+    assert_eq!(
+        glsl.matches("texture2D(GlowMap, point + ").count(),
+        BOKEH_TAPS
+    );
+    assert!(glsl.contains("vec4 glowBokeh(vec2 point, float radius)"));
+}
