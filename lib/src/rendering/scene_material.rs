@@ -143,7 +143,7 @@ uniform vec4 Plane;
 const float AMBIENT = 0.375;
 const vec3 MOON_DIR = vec3(-0.45, -0.25, 0.86);
 const vec3 MOON_TINT = vec3(1.1, 1.05, 1.25);
-const float MOON_RIM = 0.5;
+const float MOON_RIM = 0.2;
 const float MOON_RIM_GROUND = 0.05;
 // How high the fires hang over the ground, in tiles: a face turned away from one stays dark and a
 // roof catches it only slantwise.
