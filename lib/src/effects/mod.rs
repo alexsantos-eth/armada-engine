@@ -1,5 +1,4 @@
 pub mod ambient;
-pub mod bioglow;
 pub mod emit_points;
 pub mod emitters;
 pub mod fire;

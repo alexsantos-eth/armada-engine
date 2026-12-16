@@ -135,6 +135,4 @@ lib/src/effects/windows*            | pr-night-windows
 lib/crates/iso/src/windows/*        | pr-night-windows
 lib/content/json/entity-windows.json | pr-night-windows
 lib/src/effects/ambient*            | pr-night-glow
-lib/src/effects/bioglow*            | pr-night-glow
 lib/src/effects/soft_glow*          | pr-night-glow
-lib/data/glows.json                 | pr-night-glow

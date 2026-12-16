@@ -127,8 +127,6 @@ pub(crate) struct Game {
     pub(crate) effect_spots: Vec<EffectSpot>,
     /// The lit windows of the buildings on screen this frame; they glow only at night.
     pub(crate) window_glows: Vec<crate::effects::windows::WindowGlow>,
-    /// The plants on screen that glow at night.
-    pub(crate) bio_glows: Vec<crate::effects::bioglow::BioGlow>,
     /// The lit windows of each building, by its sprite.
     pub(crate) windows: iso::windows::WindowCatalog,
     pub(crate) draws: Vec<SpriteDraw>,
@@ -710,7 +708,6 @@ impl Game {
             wisp: crate::effects::wisp::Wisp::default(),
             effect_spots: Vec::new(),
             window_glows: Vec::new(),
-            bio_glows: Vec::new(),
             windows,
             draws: Vec::new(),
             emissive: Vec::new(),

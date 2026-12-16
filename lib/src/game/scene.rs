@@ -690,7 +690,6 @@ impl Game {
         self.fire_spots.clear();
         self.effect_spots.clear();
         self.window_glows.clear();
-        self.bio_glows.clear();
         self.market_marks.clear();
         self.collect_light_sources(view);
         let chunks_drawn = self.collect_world(view, player, &water);
@@ -964,20 +963,6 @@ impl Game {
                         ground: elevation,
                         light: 1.0,
                         steady: false,
-                    });
-                }
-                if self.night_share > 0.0
-                    && let Some(glow) = crate::effects::bioglow::of(entity.type_())
-                {
-                    self.bio_glows.push(crate::effects::bioglow::BioGlow {
-                        at: FireSpot {
-                            x,
-                            y,
-                            ground: elevation,
-                            light: 0.0,
-                            steady: true,
-                        },
-                        glow: *glow,
                     });
                 }
                 if self.night_share > 0.0 {
@@ -1799,13 +1784,6 @@ impl Game {
         crate::effects::windows::collect(
             &self.window_glows,
             projection,
-            &mut self.emissive,
-            self.night_share,
-        );
-        crate::effects::bioglow::collect(
-            &self.bio_glows,
-            projection,
-            self.wind_ms,
             &mut self.emissive,
             self.night_share,
         );
