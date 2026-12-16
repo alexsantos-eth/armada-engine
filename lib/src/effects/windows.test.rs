@@ -3,6 +3,7 @@ use iso::windows::Opening;
 
 use super::*;
 use crate::assets::sprites::DrawKind;
+use crate::lighting::shadow_view::GROUND_SHADOW_LAYER;
 
 fn glow(door: bool) -> WindowGlow {
     WindowGlow {
@@ -13,6 +14,7 @@ fn glow(door: bool) -> WindowGlow {
             light: 0.0,
             steady: true,
         },
+        own: None,
         window: Opening {
             at: GridPoint { x: -0.3, y: 0.0 },
             height: 0.4,
@@ -38,15 +40,9 @@ fn projection() -> ProjectionConfig {
 fn lit(glows: &[WindowGlow], night: f32) -> (Vec<SpriteDraw>, Vec<SpriteDraw>) {
     let mut out = Vec::new();
     collect(glows, projection(), &mut out, night);
-    let (ground, wall): (Vec<_>, Vec<_>) = out.into_iter().partition(|draw| {
-        matches!(
-            draw.kind,
-            DrawKind::Glow {
-                hidden_by_scene: true,
-                ..
-            }
-        )
-    });
+    let (ground, wall): (Vec<_>, Vec<_>) = out
+        .into_iter()
+        .partition(|draw| draw.key.layer == GROUND_SHADOW_LAYER);
     (wall, ground)
 }
 
@@ -66,8 +62,12 @@ fn nothing_glows_by_day() {
 #[test]
 fn an_opening_lights_its_wall_and_the_ground_at_night() {
     let (wall, ground) = lit(&[glow(false)], 1.0);
-    assert_eq!((wall.len(), ground.len()), (1, 1));
-    assert_eq!(quads(&wall[0]).len(), 1 + 4 * BLOOM.len());
+    assert_eq!((wall.len(), ground.len()), (2, 1));
+    assert_eq!(
+        quads(&wall[0]).len(),
+        BLOOM_LAYERS * BLOOM_CELLS * BLOOM_CELLS
+    );
+    assert_eq!(quads(&wall[1]).len(), 4);
     assert_eq!(quads(&ground[0]).len(), COLUMNS * ROWS);
 }
 
@@ -84,7 +84,7 @@ fn the_pane_keeps_straight_edges() {
 fn a_door_throws_more_light_than_a_window() {
     let (_, door) = lit(&[glow(true)], 1.0);
     let (_, window) = lit(&[glow(false)], 1.0);
-    assert!(quads(&door[0])[1].alphas[0] > quads(&window[0])[1].alphas[0]);
+    assert!(quads(&door[0])[2 * ROWS].alphas[0] > quads(&window[0])[2 * ROWS].alphas[0]);
 }
 
 #[test]
@@ -163,7 +163,42 @@ fn a_doors_light_does_not_grow_below_its_foot() {
 }
 
 #[test]
-fn the_patch_is_marked_to_hide_behind_the_scene() {
+fn the_wall_light_and_the_patch_are_marked_to_hide_behind_the_scene() {
     let (wall, ground) = lit(&[glow(true)], 1.0);
-    assert_eq!((wall.len(), ground.len()), (1, 1));
+    assert_eq!((wall.len(), ground.len()), (2, 1));
+    for draw in wall.iter().chain(&ground) {
+        assert!(matches!(
+            draw.kind,
+            DrawKind::Glow {
+                hidden_by_scene: Some(_),
+                ..
+            }
+        ));
+    }
+}
+
+#[test]
+fn the_bloom_grows_from_the_shape_of_the_pane() {
+    // Every layer is a square of its own, each a little bigger than the last, all lit the same.
+    let (wall, _) = lit(&[glow(false)], 1.0);
+    let quads = quads(&wall[0]);
+    let cells = BLOOM_CELLS * BLOOM_CELLS;
+    let layer = |n: usize| &quads[n * cells..(n + 1) * cells];
+    let width = |n: usize| {
+        let cells = layer(n);
+        let (low, high) = cells
+            .iter()
+            .flat_map(|q| q.corners)
+            .fold((f64::MAX, f64::MIN), |(low, high), c| {
+                (low.min(c.0), high.max(c.0))
+            });
+        high - low
+    };
+    assert!(width(0) > width(1) && width(1) > width(BLOOM_LAYERS - 1));
+    assert!(
+        quads
+            .iter()
+            .take(BLOOM_LAYERS * cells)
+            .all(|q| q.alphas.iter().all(|a| (*a - BLOOM_ALPHA).abs() < 1e-6))
+    );
 }

@@ -195,7 +195,7 @@ Esta sección cubre las funciones y constantes internas de producción. Describe
 
 ## Luz sobre la escena (`DrawKind::Glow`)
 
-- [`SpriteDraw::glow`](sprites.rs) — Luz de un color sobre quads planos (`GlowQuad`: cuatro esquinas y el alfa de cada una), para el pase emisivo. `.hidden_by_scene()` la marca para que lo que la escena dibuja delante la tape.
+- [`SpriteDraw::glow`](sprites.rs) — Luz de un color sobre quads planos (`GlowQuad`: cuatro esquinas y el alfa de cada una), para el pase emisivo. `.hidden_by_scene(own)` la marca para que lo que la escena dibuja delante la tape (salvo el sprite `own`, el del edificio del que sale).
   - Firma: `pub fn glow(key: DrawKey, quads: Vec<GlowQuad>, colour: Color) -> Self {`
 - [`hide_behind_scene`](sprites.rs) — Quita la luz de las esquinas de cada glow marcado que cubre una entidad (capa de entidades) que se ordena después de él: usa la máscara de cobertura del atlas (`SpriteAtlas::cover_of_frame`) y la banda del sprite.
   - Firma: `pub fn hide_behind_scene(atlas: &SpriteAtlas, scene: &[SpriteDraw], glows: &mut [SpriteDraw]) {`

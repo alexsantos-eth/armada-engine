@@ -966,6 +966,10 @@ impl Game {
                     });
                 }
                 if self.night_share > 0.0 {
+                    let own = self
+                        .atlas
+                        .asset(entity.texture_source())
+                        .map(|asset| asset.frame);
                     for window in self.windows.of_sprite(entity.texture_source()) {
                         self.window_glows.push(crate::effects::windows::WindowGlow {
                             spot: FireSpot {
@@ -976,6 +980,7 @@ impl Game {
                                 steady: true,
                             },
                             window: *window,
+                            own,
                         });
                     }
                 }

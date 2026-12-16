@@ -1145,8 +1145,9 @@ pub enum DrawKind {
     Glow {
         quads: Vec<GlowQuad>,
         colour: Color,
-        /// Whether what the scene draws in front of it hides it: see [`hide_behind_scene`].
-        hidden_by_scene: bool,
+        /// Whether what the scene draws in front of it hides it (see [`hide_behind_scene`]), and the
+        /// frame of the artwork the light belongs to, which never hides it.
+        hidden_by_scene: Option<Option<SpriteFrame>>,
     },
     /// The baked shadow on one exposed vertical face of the ground.
     FaceShadow {
@@ -1471,18 +1472,19 @@ impl SpriteDraw {
             kind: DrawKind::Glow {
                 quads,
                 colour,
-                hidden_by_scene: false,
+                hidden_by_scene: None,
             },
         }
     }
 
     /// This draw, if it is a glow, hidden where the scene draws something in front of it.
-    pub fn hidden_by_scene(mut self) -> Self {
+    /// `own` is the frame of the artwork the light shines from, which never hides it.
+    pub fn hidden_by_scene(mut self, own: Option<SpriteFrame>) -> Self {
         if let DrawKind::Glow {
             hidden_by_scene, ..
         } = &mut self.kind
         {
-            *hidden_by_scene = true;
+            *hidden_by_scene = Some(own);
         }
         self
     }
@@ -1640,12 +1642,13 @@ fn hide_where(
         let key = glow.key;
         let DrawKind::Glow {
             quads,
-            hidden_by_scene: true,
+            hidden_by_scene: Some(own),
             ..
         } = &mut glow.kind
         else {
             continue;
         };
+        let own = *own;
         let (mut low, mut high) = ((f64::MAX, f64::MAX), (f64::MIN, f64::MIN));
         for corner in quads.iter().flat_map(|quad| quad.corners) {
             low = (low.0.min(corner.0), low.1.min(corner.1));
@@ -1656,6 +1659,11 @@ fn hide_where(
             .filter(|draw| draw.key.layer == crate::game::config::ENTITY_LAYER)
             .filter(|draw| compare_draw_keys(&draw.key, &key) == std::cmp::Ordering::Greater)
             .filter(|draw| match &draw.kind {
+                DrawKind::Sprite { frame, .. } | DrawKind::Shaded { frame, .. }
+                    if Some(*frame) == own =>
+                {
+                    false
+                }
                 DrawKind::Sprite { layout, .. } | DrawKind::Shaded { layout, .. } => {
                     layout.x < high.0
                         && layout.x + layout.width > low.0

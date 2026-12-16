@@ -169,7 +169,11 @@ fn glow_at(key: DrawKey, hidden: bool) -> SpriteDraw {
         alphas: [0.5; 4],
     };
     let draw = SpriteDraw::glow(key, vec![quad], WHITE);
-    if hidden { draw.hidden_by_scene() } else { draw }
+    if hidden {
+        draw.hidden_by_scene(None)
+    } else {
+        draw
+    }
 }
 
 fn standing_at(depth: f64, layer: i32, x: f64) -> SpriteDraw {
@@ -255,4 +259,20 @@ fn a_point_is_inside_a_convex_polygon_whichever_way_it_winds() {
         assert!(inside_convex(&corners, (2.0, 2.0)));
         assert!(!inside_convex(&corners, (5.0, 2.0)));
     }
+}
+
+#[test]
+fn the_artwork_a_glow_shines_from_never_hides_it() {
+    let key = DrawKey {
+        depth: 5.0,
+        layer: 3,
+    };
+    let scene = [standing_at(9.0, crate::game::config::ENTITY_LAYER, 8.0)];
+    let own = match &scene[0].kind {
+        DrawKind::Sprite { frame, .. } => Some(*frame),
+        _ => None,
+    };
+    let mut glows = [glow_at(key, false).hidden_by_scene(own)];
+    hide_where(&scene, &mut glows, solid_in_layout);
+    assert_eq!(alphas(&glows[0]), [0.5; 4]);
 }
