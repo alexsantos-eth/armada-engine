@@ -4,7 +4,9 @@
 use iso::projection::ProjectionConfig;
 
 use crate::assets::sprites::SpriteDraw;
-use crate::effects::fire::{FireSpot, VoxelAt, colour, fade, flames, sort_key, voxel_draw};
+use crate::effects::fire::{
+    FireSpot, VoxelAt, colour, fade, flames, push_spark, sort_key, voxel_draw,
+};
 
 /// Sparks alive at once.
 pub const MAX_SPARKS: usize = 120;
@@ -250,7 +252,14 @@ impl Wisp {
     }
 
     /// Queues the flame, its glow and the sparks as voxels in the scene's depth order.
-    pub fn collect(&self, time_ms: f64, projection: ProjectionConfig, draws: &mut Vec<SpriteDraw>) {
+    pub fn collect(
+        &self,
+        time_ms: f64,
+        projection: ProjectionConfig,
+        (draws, emissive): (&mut Vec<SpriteDraw>, &mut Vec<SpriteDraw>),
+        night: f32,
+    ) {
+        let night = night.clamp(0.0, 1.0);
         if !self.born {
             return;
         }
@@ -295,18 +304,21 @@ impl Wisp {
         for spark in &self.sparks {
             let alpha = fade(spark.age_ms, spark.life_ms);
             let shrink = 1.0 - 0.5 * (spark.age_ms / spark.life_ms);
-            draws.push(voxel_draw(
-                VoxelAt {
-                    x: spark.x,
-                    y: spark.y,
-                    height: spark.z,
-                },
-                key,
-                spark.size * shrink,
+            push_spark(
+                (&mut *draws, &mut *emissive),
+                (1.0 - night, night),
+                (
+                    VoxelAt {
+                        x: spark.x,
+                        y: spark.y,
+                        height: spark.z,
+                    },
+                    key,
+                    spark.size * shrink,
+                ),
                 [0xffe58au32, 0xffb040, 0xe57a20].map(|c| colour(c, alpha as f32)),
-                projection,
-                box_height,
-            ));
+                (projection, box_height),
+            );
         }
     }
 

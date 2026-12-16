@@ -1,0 +1,68 @@
+{
+  "world": "blank",
+  "window": [
+    1200,
+    760
+  ],
+  "zoom": 1.2,
+  "phase": "night",
+  "centre": [
+    15,
+    16
+  ],
+  "player": [
+    16,
+    16
+  ],
+  "edits": [
+    {
+      "place": {
+        "at": [
+          13,
+          14
+        ],
+        "blueprint": "brazier"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          17,
+          14
+        ],
+        "blueprint": "hanging_lantern"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          15,
+          13
+        ],
+        "blueprint": "torch_post"
+      }
+    }
+  ],
+  "steps": [
+    "settle",
+    {
+      "wait": {
+        "frames": 300
+      }
+    },
+    {
+      "shot": "night-glow.png"
+    },
+    {
+      "phase": "sunset"
+    },
+    {
+      "wait": {
+        "frames": 60
+      }
+    },
+    {
+      "shot": "dusk-fireflies.png"
+    }
+  ]
+}

@@ -202,24 +202,13 @@ impl Fire {
                 draws.push(voxel_draw(at, key, size, colours, projection, box_height).cloud());
                 continue;
             }
-            // A spark is drawn in the scene by day and over the graded scene at night, fading
-            // from one to the other with the light, so it is never drawn twice at full strength.
-            let glow = colours[0].a;
-            for (out, share) in [(&mut *draws, day), (&mut *emissive, night)] {
-                if share <= 0.0 {
-                    continue;
-                }
-                // A soft glow under the spark: layers wide and faint under tight.
-                for (scale, strength) in SPARK_HALO {
-                    let tone = colour(SPARK_HALO_TONE, glow * strength * share);
-                    out.push(
-                        voxel_draw(at, key, size * scale, [tone; 3], projection, box_height)
-                            .cloud(),
-                    );
-                }
-                let core = colours.map(|c| Color::new(c.r, c.g, c.b, c.a * share));
-                out.push(voxel_draw(at, key, size, core, projection, box_height));
-            }
+            push_spark(
+                (&mut *draws, &mut *emissive),
+                (day, night),
+                (at, key, size),
+                colours,
+                (projection, box_height),
+            );
         }
     }
 
@@ -373,6 +362,31 @@ pub(crate) struct VoxelAt {
     pub(crate) x: f64,
     pub(crate) y: f64,
     pub(crate) height: f64,
+}
+
+/// Queues one spark: in the scene by day and over the graded scene at night, fading from one to
+/// the other with the light (`day` and `night` are those shares), so it is never drawn twice at
+/// full strength. A soft glow of wide faint layers sits under the tight core. The alpha of the
+/// first of `colours` is the spark's own brightness.
+pub(crate) fn push_spark(
+    (draws, emissive): (&mut Vec<SpriteDraw>, &mut Vec<SpriteDraw>),
+    (day, night): (f32, f32),
+    (at, key, size): (VoxelAt, DrawKey, f64),
+    colours: [Color; 3],
+    (projection, box_height): (ProjectionConfig, f64),
+) {
+    let glow = colours[0].a;
+    for (out, share) in [(draws, day), (emissive, night)] {
+        if share <= 0.0 {
+            continue;
+        }
+        for (scale, strength) in SPARK_HALO {
+            let tone = colour(SPARK_HALO_TONE, glow * strength * share);
+            out.push(voxel_draw(at, key, size * scale, [tone; 3], projection, box_height).cloud());
+        }
+        let core = colours.map(|c| Color::new(c.r, c.g, c.b, c.a * share));
+        out.push(voxel_draw(at, key, size, core, projection, box_height));
+    }
 }
 
 /// A voxel of `size` tiles at `at`, sorted with whatever stands on its column.

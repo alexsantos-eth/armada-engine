@@ -1975,8 +1975,12 @@ impl Game {
             self.night_share,
         );
         if !self.hide_wisp {
-            self.wisp
-                .collect(self.wind_ms, view.projection, &mut self.draws);
+            self.wisp.collect(
+                self.wind_ms,
+                view.projection,
+                (&mut self.draws, &mut self.emissive),
+                self.night_share,
+            );
         }
         self.emitters
             .update(view.frame_ms, self.wind_ms, &self.effect_spots);
@@ -1984,7 +1988,8 @@ impl Game {
             &self.effect_spots,
             self.wind_ms,
             view.projection,
-            &mut self.draws,
+            (&mut self.draws, &mut self.emissive),
+            self.night_share,
         );
     }
 
@@ -2015,7 +2020,11 @@ impl Game {
             snowy_at: &snowy_at,
         };
         self.particles.update(view.frame_ms, &env);
-        self.particles.collect(view.projection, &mut self.draws);
+        self.particles.collect(
+            view.projection,
+            (&mut self.draws, &mut self.emissive),
+            self.night_share,
+        );
     }
 }
 

@@ -46,6 +46,8 @@ pub struct SpriteAtlas {
     glow_material: Option<GlowMaterial>,
     /// Whether the glow material is aimed at this frame's depth map.
     glow_aimed: bool,
+    /// Whether the glow material is the one drawing right now.
+    glow_bound: bool,
     /// The depth frame of the frame being drawn, for the glow's own depth.
     glow_frame: Option<DepthFrame>,
     /// The depth span of the glow in hand, for the material to compare with the depth map.
@@ -115,6 +117,7 @@ impl SpriteAtlas {
             stamp: None,
             glow_material: None,
             glow_aimed: false,
+            glow_bound: false,
             glow_frame: None,
             glow_span: None,
             scratch: Mesh {
@@ -638,14 +641,25 @@ impl SpriteAtlas {
         let frame = self.glow_frame.expect("checked above");
         let flat = matches!(draw.focus, Focus::Surface { .. });
         self.glow_span = Some(span_of(frame.stamp(draw.key, draw.focus), flat));
-        if let Some(material) = &self.glow_material {
-            material.bind();
-        }
         self.draw_glow(quads, colour);
-        if let Some(material) = &self.glow_material {
-            material.release();
-        }
         self.glow_span = None;
+    }
+
+    /// Binds the glow material while a run of glow draws goes by and hands drawing back to the
+    /// default one when the run ends, so a crowd of glows costs one switch, not one each.
+    fn glow_run(&mut self, glowing: bool) {
+        let wanted = glowing && self.glow_aimed;
+        if wanted == self.glow_bound {
+            return;
+        }
+        self.glow_bound = wanted;
+        if let Some(material) = &self.glow_material {
+            if wanted {
+                material.bind();
+            } else {
+                material.release();
+            }
+        }
     }
 
     /// Draws light of `colour` over `quads`, each a flat quad whose corners carry their own alpha.
@@ -1833,6 +1847,7 @@ pub fn draw_depth(atlas: &mut SpriteAtlas, draws: &[SpriteDraw], frame: &DepthFr
 fn draw_queue(atlas: &mut SpriteAtlas, draws: &mut [SpriteDraw], dithered: bool) {
     draws.sort_by(|a, b| compare_draw_keys(&a.key, &b.key));
     for draw in draws.iter() {
+        atlas.glow_run(matches!(draw.kind, DrawKind::Glow { .. }));
         match &draw.kind {
             DrawKind::Sprite {
                 texture,
@@ -1999,6 +2014,7 @@ fn draw_queue(atlas: &mut SpriteAtlas, draws: &mut [SpriteDraw], dithered: bool)
             }
         }
     }
+    atlas.glow_run(false);
 }
 
 /// Depth key of something standing on the cell whose centre is `(x, y)`, at `elevation`.

@@ -8,6 +8,7 @@ use iso::terrain::TerrainMaterial;
 use macroquad::prelude::Color;
 
 use crate::assets::sprites::{SpriteDraw, scene_key};
+use crate::effects::soft_glow::{spot as soft_spot, tone as soft_tone};
 use crate::game::config::ENTITY_LAYER;
 
 /// Columns from the camera the particles spawn in.
@@ -19,9 +20,9 @@ pub const MAX_PARTICLES: usize = 200;
 /// Motes of pollen per second under a bright sky.
 const POLLEN_RATE: f64 = 12.0;
 /// Fireflies per second on a dark night; a few more modest ones at dusk.
-const FIREFLY_RATE: f64 = 6.0;
+const FIREFLY_RATE: f64 = 14.0;
 /// Fireflies per second at dusk, when they are just waking up.
-const SUNSET_FIREFLY_RATE: f64 = 3.0;
+const SUNSET_FIREFLY_RATE: f64 = 4.0;
 /// Blocks above the ground pollen and fireflies hover in.
 const MIN_AIR: f64 = 0.5;
 /// Blocks above the ground pollen and fireflies hover in.
@@ -54,6 +55,15 @@ const SNOW_WIND: f64 = 1.5;
 const SNOW_ALPHA: f64 = 0.92;
 /// Alpha of a pollen mote at mid-life.
 const POLLEN_ALPHA: f64 = 0.85;
+
+/// How bright a firefly is at dusk next to one in the dark.
+const FIREFLY_DUSK: f32 = 0.4;
+/// Radii of a firefly's halo and of its bright pinpoint, as shares of a tile's width.
+const FIREFLY_HALO: f64 = 0.11;
+const FIREFLY_CORE: f64 = 0.022;
+/// The tones of the halo and of the pinpoint, `0xRRGGBB`.
+const FIREFLY_HALO_TONE: u32 = 0xc9ff5c;
+const FIREFLY_CORE_TONE: u32 = 0xfdffd0;
 
 /// The kinds of ambient particle.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -218,10 +228,20 @@ impl AmbientParticles {
         self.spawn(dt, env);
     }
 
-    /// Queues every particle as a chunky voxel in the scene's depth order.
-    pub fn collect(&self, projection: ProjectionConfig, draws: &mut Vec<SpriteDraw>) {
+    /// Queues every particle as a chunky voxel in the scene's depth order; the fireflies, which give
+    /// their own light, go over the graded scene as soft spots, `night` of the way into the night.
+    pub fn collect(
+        &self,
+        projection: ProjectionConfig,
+        (draws, emissive): (&mut Vec<SpriteDraw>, &mut Vec<SpriteDraw>),
+        night: f32,
+    ) {
         let box_height = projection.elevation_step.unwrap_or(projection.tile_height);
         for particle in &self.particles {
+            if particle.kind == AmbientKind::Firefly {
+                self.collect_firefly(particle, projection, emissive, night);
+                continue;
+            }
             let alpha = match particle.kind {
                 AmbientKind::Firefly => {
                     fade(particle.age_ms, particle.life_ms)
@@ -256,11 +276,59 @@ impl AmbientParticles {
                 projection.tile_height,
             );
             let draw = SpriteDraw::voxel(key, faces, colours(particle, alpha));
-            draws.push(match particle.kind {
-                AmbientKind::Firefly => draw,
-                _ => draw.cloud(),
-            });
+            draws.push(draw.cloud());
         }
+    }
+
+    /// One firefly as a pale-green halo round a bright pinpoint, blinking; it is a little dimmer
+    /// at dusk, when the sky is still light, than in the dark.
+    fn collect_firefly(
+        &self,
+        particle: &Particle,
+        projection: ProjectionConfig,
+        emissive: &mut Vec<SpriteDraw>,
+        night: f32,
+    ) {
+        let box_height = projection.elevation_step.unwrap_or(projection.tile_height);
+        let level = (fade(particle.age_ms, particle.life_ms)
+            * firefly_pulse(particle.age_ms, particle.phase)) as f32
+            * (FIREFLY_DUSK + (1.0 - FIREFLY_DUSK) * night.clamp(0.0, 1.0));
+        let screen = project_grid_point(
+            GridPoint {
+                x: particle.x + 0.5,
+                y: particle.y + 0.5,
+            },
+            projection,
+        );
+        let at = (
+            screen.x,
+            screen.y - (particle.height + bob(particle)) * box_height,
+        );
+        let key = scene_key(
+            particle.x + 0.5,
+            particle.y + 0.5,
+            particle.height,
+            ENTITY_LAYER,
+            projection.tile_height,
+        );
+        let halo = projection.tile_width * FIREFLY_HALO;
+        let core = projection.tile_width * FIREFLY_CORE;
+        emissive.push(
+            SpriteDraw::glow(
+                key,
+                soft_spot(at, (halo, halo), level * 0.55),
+                soft_tone(FIREFLY_HALO_TONE),
+            )
+            .hidden_by_scene(None),
+        );
+        emissive.push(
+            SpriteDraw::glow(
+                key,
+                soft_spot(at, (core, core), level.min(1.0)),
+                soft_tone(FIREFLY_CORE_TONE),
+            )
+            .hidden_by_scene(None),
+        );
     }
 
     /// Rolls the spawn accumulators forward and spends whatever reached a whole spawn.
