@@ -129,3 +129,5 @@ lib/assets/space/*                  | pr-space-cruise pr-space-planet
 lib/content/space/*                 | pr-space-cruise pr-space-planet
 lib/assets/aileron/*                | pr-ship-aileron-thruster
 lib/assets/prefabs/*                | pr-crashed-ship pr-village-close
+lib/src/rendering/grade.rs | pr-night-look
+lib/src/rendering/scene_material.rs | pr-night-look

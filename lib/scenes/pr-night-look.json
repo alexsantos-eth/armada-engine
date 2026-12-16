@@ -1,0 +1,119 @@
+{
+  "world": "blank",
+  "window": [
+    1200,
+    760
+  ],
+  "zoom": 0.95,
+  "phase": "night",
+  "centre": [
+    16,
+    16
+  ],
+  "player": [
+    16,
+    16
+  ],
+  "edits": [
+    {
+      "place": {
+        "at": [
+          16,
+          16
+        ],
+        "blueprint": "campfire"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          19,
+          15
+        ],
+        "blueprint": "tree_3"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          13,
+          17
+        ],
+        "blueprint": "tree_5"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          18,
+          19
+        ],
+        "blueprint": "tree_10"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          12,
+          13
+        ],
+        "blueprint": "tree_14"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          20,
+          18
+        ],
+        "blueprint": "house_thatch"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          14,
+          19
+        ],
+        "blueprint": "torch_post"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          16,
+          13
+        ],
+        "blueprint": "rock_medium"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          21,
+          13
+        ],
+        "blueprint": "bush"
+      }
+    }
+  ],
+  "steps": [
+    "settle",
+    {
+      "teleport": [
+        15,
+        15
+      ]
+    },
+    {
+      "wait": {
+        "frames": 150
+      }
+    },
+    {
+      "shot": "night.png"
+    }
+  ],
+  "out": "shots",
+  "maxFrames": 1500
+}
