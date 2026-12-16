@@ -9,11 +9,14 @@ use crate::lighting::fire_light::{FireLight, MAX_FIRE_LIGHTS};
 use crate::rendering::depth_of_field::{
     DEPTH_MAP, FOCAL_HALF_HEIGHT, GRADE_DEPTH_GLSL, MAX_BLUR_RADIUS_PX, TRANSITION_HEIGHT,
 };
-use crate::rendering::lens::lens_glsl;
+use crate::rendering::lens::{glow_lens_glsl, lens_glsl};
 
 /// How much of each phase's saturation reaches the screen: the scene's clay colours are already
 /// vivid, so every phase is pulled a little towards grey.
 const PRESENT_SATURATION: f32 = 0.93;
+
+/// The texture holding the light of the windows and doors, which the grade blurs and lays over.
+const GLOW_MAP: &str = "GlowMap";
 
 const VERTEX: &str = r#"#version 100
 attribute vec3 position;
@@ -58,6 +61,8 @@ uniform vec2 LightAxes;
 uniform float LightCount;
 uniform float LampResponse;
 uniform vec4 FireLights[8];
+uniform sampler2D GlowMap;
+uniform float GlowOn;
 "#;
 
 const FRAGMENT_BODY: &str = r#"
@@ -106,14 +111,22 @@ void main() {
     vec3 warm = vec3(1.0, 0.42, 0.12);
     // Pure addition: the colours away from a flame keep their lighting and contrast.
     colour = graded + colour * warm * wash * 1.5 + warm * halo * 0.11 + BLOOM_COLOUR * bloom * BLOOM_GAIN;
+    colour = clamp(colour, 0.0, 1.0);
+    // The light of the windows and doors, drawn apart as premultiplied light, goes over the
+    // finished scene with the same blur, so a pane out of focus is soft like the wall around it.
+    if (GlowOn > 0.5) {
+        vec4 glow = glowBokeh(uv, radius);
+        colour = glow.rgb + colour * (1.0 - glow.a);
+    }
     gl_FragColor = vec4(clamp(colour, 0.0, 1.0), 1.0);
 }"#;
 
 /// The grade's fragment shader: its head, the depth-of-field reader, the lens and its body.
 fn fragment() -> String {
     format!(
-        "{FRAGMENT_HEAD}{GRADE_DEPTH_GLSL}{}{FRAGMENT_BODY}",
-        lens_glsl()
+        "{FRAGMENT_HEAD}{GRADE_DEPTH_GLSL}{}{}{FRAGMENT_BODY}",
+        lens_glsl(),
+        glow_lens_glsl()
     )
 }
 
@@ -337,9 +350,10 @@ impl GradeMaterial {
                     UniformDesc::new("LightAxes", UniformType::Float2),
                     UniformDesc::new("LightCount", UniformType::Float1),
                     UniformDesc::new("LampResponse", UniformType::Float1),
+                    UniformDesc::new("GlowOn", UniformType::Float1),
                     UniformDesc::new("FireLights", UniformType::Float4).array(MAX_FIRE_LIGHTS),
                 ],
-                textures: vec![DEPTH_MAP.to_owned()],
+                textures: vec![DEPTH_MAP.to_owned(), GLOW_MAP.to_owned()],
             },
         )
         .map_err(|error| format!("no se pudo compilar el shader de grado de la escena: {error}"))?;
@@ -353,8 +367,8 @@ impl GradeMaterial {
         &self,
         grade: &PhaseGrade,
         texel_size: Vec2,
-        depth: &Texture2D,
-        (focus, menu_blur): (f32, f32),
+        (depth, glow): (&Texture2D, &Texture2D),
+        (focus, menu_blur, glow_on): (f32, f32, bool),
         (lights, tile): (&[FireLight], (f32, f32)),
     ) {
         let mut packed = [Vec4::ZERO; MAX_FIRE_LIGHTS];
@@ -391,6 +405,9 @@ impl GradeMaterial {
         self.material
             .set_uniform("MaxBlurRadius", MAX_BLUR_RADIUS_PX);
         self.material.set_texture(DEPTH_MAP, depth.weak_clone());
+        self.material.set_texture(GLOW_MAP, glow.weak_clone());
+        self.material
+            .set_uniform("GlowOn", if glow_on { 1.0f32 } else { 0.0 });
         gl_use_material(&self.material);
     }
 

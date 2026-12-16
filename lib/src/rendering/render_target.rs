@@ -70,6 +70,7 @@ impl SceneTarget {
         material: Option<&GradeMaterial>,
         grade: &PhaseGrade,
         (depth, focus): (&Texture2D, f32),
+        (glow, glow_on): (&Texture2D, bool),
         menu_blur: f32,
         lamps: (&[FireLight], (f32, f32)),
     ) {
@@ -78,8 +79,8 @@ impl SceneTarget {
             material.bind(
                 grade,
                 vec2(1.0 / self.size.0 as f32, 1.0 / self.size.1 as f32),
-                depth,
-                (focus, menu_blur),
+                (depth, glow),
+                (focus, menu_blur, glow_on),
                 lamps,
             );
         }

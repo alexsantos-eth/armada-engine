@@ -100,6 +100,7 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
 
         game.scene_target.resize(width, height);
         game.depth_target.resize(width, height);
+        game.glow_target.resize(width, height);
         game.scene_target.begin();
         clear_background(Color::from_rgba(21, 29, 42, 255));
         let stats = game.collect_scene(&view);
@@ -165,21 +166,44 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
                 frame_ms,
             ),
         };
+        // The light of windows and doors is gathered in a target of its own, hiding pixel by pixel
+        // behind what stands in front, so the grade blurs it with the scene.
+        let glow_on = depth_drawn && game.atlas.has_glow_material() && {
+            let queue = &mut game.glow_queue;
+            queue.clear();
+            let mut at = 0;
+            while at < game.emissive.len() {
+                if matches!(
+                    game.emissive[at].kind,
+                    crate::assets::sprites::DrawKind::Glow { .. }
+                ) {
+                    queue.push(game.emissive.swap_remove(at));
+                } else {
+                    at += 1;
+                }
+            }
+            !queue.is_empty()
+        };
+        if glow_on {
+            game.atlas
+                .aim_glow(game.depth_target.texture(), &view.depth);
+            game.glow_target.begin();
+            draw_sorted(&mut game.atlas, None, &mut game.glow_queue);
+            game.atlas.release_glow();
+        }
         game.scene_target.present(
             game.grade.as_ref(),
             &grade,
             (game.depth_target.texture(), view.depth.focus()),
+            (game.glow_target.texture(), glow_on),
             game.menu_blur,
             (&lamps, tile),
         );
         // What glows at night goes over the graded scene, so the night tint never darkens it.
         if !game.emissive.is_empty() {
-            // With a depth map the light hides pixel by pixel; without one, by what covers its corners.
-            let aimed = depth_drawn
-                && game
-                    .atlas
-                    .aim_glow(game.depth_target.texture(), &view.depth);
-            if !aimed {
+            // Without a depth map the light is drawn over the screen and hides by what covers its
+            // corners; with one it already went through its own target.
+            if !glow_on {
                 crate::assets::sprites::hide_behind_scene(
                     &game.atlas,
                     &game.draws,
@@ -187,7 +211,6 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
                 );
             }
             draw_sorted(&mut game.atlas, None, &mut game.emissive);
-            game.atlas.release_glow();
         }
         if !marks_in_scene && let Some(skin) = game.clay_skin.as_ref().filter(|_| game.streams) {
             crate::ui::draw_market_marks(skin, &game.market_marks, game.clay_hud.clock_ms);

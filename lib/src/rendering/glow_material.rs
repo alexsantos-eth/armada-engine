@@ -81,10 +81,12 @@ fn pipeline() -> PipelineParams {
             BlendFactor::Value(BlendValue::SourceAlpha),
             BlendFactor::OneMinusValue(BlendValue::SourceAlpha),
         )),
+        // The light is gathered in a target of its own, which keeps how much of each pixel it
+        // covers in its alpha.
         alpha_blend: Some(BlendState::new(
             Equation::Add,
-            BlendFactor::Zero,
             BlendFactor::One,
+            BlendFactor::OneMinusValue(BlendValue::SourceAlpha),
         )),
         ..Default::default()
     }
@@ -147,6 +149,53 @@ impl GlowMaterial {
     /// Hands drawing back to Macroquad's own pipeline.
     pub fn release(&self) {
         gl_use_default_material();
+    }
+}
+
+/// The target the light of windows and doors is drawn in, clear where there is none: premultiplied
+/// light and its coverage, for the grade to blur and lay over the scene.
+pub struct GlowTarget {
+    target: RenderTarget,
+    size: (u32, u32),
+}
+
+impl GlowTarget {
+    /// Allocates the target for a framebuffer of `width` by `height` pixels.
+    pub fn new(width: f32, height: f32) -> Self {
+        let size = crate::rendering::render_target::render_target_size(width, height);
+        Self {
+            target: Self::allocate(size),
+            size,
+        }
+    }
+
+    fn allocate(size: (u32, u32)) -> RenderTarget {
+        let target = render_target(size.0, size.1);
+        target.texture.set_filter(FilterMode::Linear);
+        target
+    }
+
+    /// Reallocates only after the framebuffer's size changed.
+    pub fn resize(&mut self, width: f32, height: f32) {
+        let size = crate::rendering::render_target::render_target_size(width, height);
+        if size != self.size {
+            self.target = Self::allocate(size);
+            self.size = size;
+        }
+    }
+
+    /// The light, for the grade to sample.
+    pub fn texture(&self) -> &Texture2D {
+        &self.target.texture
+    }
+
+    /// Clears the target and points the drawing that follows at it, in the scene's pixels.
+    pub fn begin(&self) {
+        let mut camera =
+            Camera2D::from_display_rect(Rect::new(0.0, 0.0, screen_width(), screen_height()));
+        camera.render_target = Some(self.target.clone());
+        set_camera(&camera);
+        clear_background(Color::new(0.0, 0.0, 0.0, 0.0));
     }
 }
 
