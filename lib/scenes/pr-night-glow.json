@@ -1,0 +1,149 @@
+{
+  "world": "blank",
+  "window": [
+    1200,
+    760
+  ],
+  "zoom": 1.2,
+  "phase": "night",
+  "centre": [
+    15,
+    16
+  ],
+  "player": [
+    16,
+    16
+  ],
+  "edits": [
+    {
+      "place": {
+        "at": [
+          13,
+          14
+        ],
+        "blueprint": "brazier"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          17,
+          14
+        ],
+        "blueprint": "hanging_lantern"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          15,
+          13
+        ],
+        "blueprint": "torch_post"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          15,
+          16
+        ],
+        "blueprint": "mushrooms"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          13,
+          18
+        ],
+        "blueprint": "mushrooms"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          18,
+          17
+        ],
+        "blueprint": "mushrooms"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          17,
+          19
+        ],
+        "blueprint": "flower_bed"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          12,
+          16
+        ],
+        "blueprint": "flower_bed_2"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          19,
+          15
+        ],
+        "blueprint": "tall_grass"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          11,
+          14
+        ],
+        "blueprint": "tall_grass_3"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          15,
+          19
+        ],
+        "blueprint": "tall_grass_2"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          20,
+          18
+        ],
+        "blueprint": "dry_thistle"
+      }
+    }
+  ],
+  "steps": [
+    "settle",
+    {
+      "wait": {
+        "frames": 300
+      }
+    },
+    {
+      "shot": "night-glow.png"
+    },
+    {
+      "phase": "sunset"
+    },
+    {
+      "wait": {
+        "frames": 60
+      }
+    },
+    {
+      "shot": "dusk-fireflies.png"
+    }
+  ]
+}

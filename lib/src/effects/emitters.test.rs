@@ -119,11 +119,7 @@ fn the_bag_never_grows_past_its_cap() {
 
 #[test]
 fn still_effects_throw_nothing_but_draw_their_parts() {
-    for kind in [
-        EntityEffect::Lantern,
-        EntityEffect::Flies,
-        EntityEffect::Candles,
-    ] {
+    for kind in [EntityEffect::Flies, EntityEffect::Candles] {
         let mut emitters = Emitters::new(3);
         run(&mut emitters, 0.0, 2.0, &[spot(kind)]);
         assert_eq!(emitters.live(), 0, "{kind:?}");
@@ -211,8 +207,14 @@ fn a_motes_draw_is_lit_unless_it_glows() {
     };
     let mut emitters = Emitters::new(5);
     run(&mut emitters, 0.0, 4.0, &[spot(EntityEffect::Torch)]);
-    let mut draws = Vec::new();
-    emitters.collect(&[spot(EntityEffect::Torch)], 4000.0, projection, &mut draws);
+    let (mut draws, mut emissive) = (Vec::new(), Vec::new());
+    emitters.collect(
+        &[spot(EntityEffect::Torch)],
+        4000.0,
+        projection,
+        (&mut draws, &mut emissive),
+        0.0,
+    );
     let lit = |draw: &SpriteDraw| {
         matches!(
             draw.kind,
@@ -258,4 +260,32 @@ fn a_crashed_ship_smokes_from_both_engines_and_nothing_else() {
     assert_eq!(count(&emitters, MoteKind::Spark), 0);
     let sides: Vec<bool> = emitters.motes.iter().map(|m| m.x > 4.5).collect();
     assert!(sides.contains(&true) && sides.contains(&false));
+}
+
+#[test]
+fn a_hanging_lantern_throws_sparks_that_glow_over_the_scene_at_night() {
+    let projection = ProjectionConfig {
+        tile_width: 128.0,
+        tile_height: 64.0,
+        elevation_step: None,
+        origin_x: 0.0,
+        origin_y: 0.0,
+    };
+    let spots = [spot(EntityEffect::Lantern)];
+    let mut emitters = Emitters::new(5);
+    run(&mut emitters, 0.0, 6.0, &spots);
+    assert!(emitters.motes.iter().any(|m| m.kind == MoteKind::Spark));
+    let (mut day, mut day_glow) = (Vec::new(), Vec::new());
+    emitters.collect(&spots, 6000.0, projection, (&mut day, &mut day_glow), 0.0);
+    let (mut night, mut night_glow) = (Vec::new(), Vec::new());
+    emitters.collect(
+        &spots,
+        6000.0,
+        projection,
+        (&mut night, &mut night_glow),
+        1.0,
+    );
+    assert!(day_glow.is_empty(), "by day the sparks stay in the scene");
+    assert!(!night_glow.is_empty(), "at night they glow over it");
+    assert!(night.len() < day.len());
 }

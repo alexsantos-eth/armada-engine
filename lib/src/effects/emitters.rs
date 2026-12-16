@@ -8,7 +8,7 @@ use macroquad::prelude::Color;
 use crate::assets::sprites::SpriteDraw;
 use crate::effects::emit_points::points;
 use crate::effects::fire::{
-    FireSpot, Flame, VoxelAt, colour, fade, flames, sort_key, spot_phase, voxel_draw,
+    FireSpot, Flame, VoxelAt, colour, fade, flames, push_spark, sort_key, spot_phase, voxel_draw,
 };
 
 /// Everything thrown off at once, across every animated entity in view.
@@ -73,6 +73,8 @@ const GRAVITY: f64 = 5.5;
 /// Sparks per second off a torch and off a brazier.
 const TORCH_SPARKS: f64 = 1.8;
 const BRAZIER_SPARKS: f64 = 5.0;
+/// Sparks per second that rise off a hanging lantern.
+const LANTERN_SPARKS: f64 = 1.4;
 /// Wisps of smoke per second off a torch (the brazier gives none).
 const TORCH_SMOKE: f64 = 0.9;
 /// Leaves per second off one leaf emitter.
@@ -246,9 +248,26 @@ impl Emitters {
         spots: &[EffectSpot],
         time_ms: f64,
         projection: ProjectionConfig,
-        draws: &mut Vec<SpriteDraw>,
+        (draws, emissive): (&mut Vec<SpriteDraw>, &mut Vec<SpriteDraw>),
+        night: f32,
     ) {
         let box_height = projection.elevation_step.unwrap_or(projection.tile_height);
+        let night = night.clamp(0.0, 1.0);
+        for mote in self.motes.iter().filter(|m| m.kind == MoteKind::Spark) {
+            let (size, colours) = look(mote);
+            let at = VoxelAt {
+                x: mote.x,
+                y: mote.y,
+                height: mote.height,
+            };
+            push_spark(
+                (&mut *draws, &mut *emissive),
+                (1.0 - night, night),
+                (at, sort_key(&mote.source, projection), size),
+                colours,
+                (projection, box_height),
+            );
+        }
         let mut push = |source: &FireSpot,
                         at: VoxelAt,
                         size: f64,
@@ -291,6 +310,9 @@ impl Emitters {
                 y: mote.y,
                 height: mote.height,
             };
+            if mote.kind == MoteKind::Spark {
+                continue;
+            }
             let cloudy = matches!(mote.kind, MoteKind::Smoke | MoteKind::Steam)
                 .then(|| ((mote.phase * 1_000_003.0) as u32).max(1));
             push(&mote.source, at, size, colours, mote.kind.light(), cloudy);
@@ -323,13 +345,14 @@ impl Emitters {
             MoteKind::Spark => {
                 let (anchor, top) = match spot.kind {
                     EntityEffect::Brazier => (BRAZIER_BOWL, 0.26),
+                    EntityEffect::Lantern => (LANTERN_HOOK, -LANTERN_DROP / VOX_PER_BLOCK),
                     _ => (TORCH_CUP, 0.2),
                 };
                 let reach = self.unit()
-                    * if spot.kind == EntityEffect::Brazier {
-                        0.07
-                    } else {
-                        0.03
+                    * match spot.kind {
+                        EntityEffect::Brazier => 0.07,
+                        EntityEffect::Lantern => 0.02,
+                        _ => 0.03,
                     };
                 mote.x += anchor.0 + reach * angle.cos();
                 mote.y += anchor.1 + reach * angle.sin();
@@ -465,7 +488,8 @@ fn rates(spot: &EffectSpot, time_ms: f64) -> Vec<(MoteKind, f64)> {
             MoteKind::Smoke,
             points(spot.kind).iter().map(|p| p.rate).sum(),
         )],
-        EntityEffect::Lantern | EntityEffect::Flies | EntityEffect::Candles => Vec::new(),
+        EntityEffect::Lantern => vec![(MoteKind::Spark, LANTERN_SPARKS)],
+        EntityEffect::Flies | EntityEffect::Candles => Vec::new(),
     }
 }
 

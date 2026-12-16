@@ -690,6 +690,7 @@ impl Game {
         self.fire_spots.clear();
         self.effect_spots.clear();
         self.window_glows.clear();
+        self.bio_glows.clear();
         self.market_marks.clear();
         self.collect_light_sources(view);
         let chunks_drawn = self.collect_world(view, player, &water);
@@ -963,6 +964,20 @@ impl Game {
                         ground: elevation,
                         light: 1.0,
                         steady: false,
+                    });
+                }
+                if self.night_share > 0.0
+                    && let Some(glow) = crate::effects::bioglow::of(entity.type_())
+                {
+                    self.bio_glows.push(crate::effects::bioglow::BioGlow {
+                        at: FireSpot {
+                            x,
+                            y,
+                            ground: elevation,
+                            light: 0.0,
+                            steady: true,
+                        },
+                        glow: *glow,
                     });
                 }
                 if self.night_share > 0.0 {
@@ -1787,6 +1802,13 @@ impl Game {
             &mut self.emissive,
             self.night_share,
         );
+        crate::effects::bioglow::collect(
+            &self.bio_glows,
+            projection,
+            self.wind_ms,
+            &mut self.emissive,
+            self.night_share,
+        );
         self.dust.collect(projection, &mut self.draws);
         let manager = &self.manager;
         self.debris.advance(frame_ms, &|x, y| {
@@ -1975,8 +1997,12 @@ impl Game {
             self.night_share,
         );
         if !self.hide_wisp {
-            self.wisp
-                .collect(self.wind_ms, view.projection, &mut self.draws);
+            self.wisp.collect(
+                self.wind_ms,
+                view.projection,
+                (&mut self.draws, &mut self.emissive),
+                self.night_share,
+            );
         }
         self.emitters
             .update(view.frame_ms, self.wind_ms, &self.effect_spots);
@@ -1984,7 +2010,8 @@ impl Game {
             &self.effect_spots,
             self.wind_ms,
             view.projection,
-            &mut self.draws,
+            (&mut self.draws, &mut self.emissive),
+            self.night_share,
         );
     }
 
@@ -2015,7 +2042,11 @@ impl Game {
             snowy_at: &snowy_at,
         };
         self.particles.update(view.frame_ms, &env);
-        self.particles.collect(view.projection, &mut self.draws);
+        self.particles.collect(
+            view.projection,
+            (&mut self.draws, &mut self.emissive),
+            self.night_share,
+        );
     }
 }
 

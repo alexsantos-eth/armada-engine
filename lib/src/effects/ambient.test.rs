@@ -207,15 +207,31 @@ fn collect_queues_one_voxel_per_particle() {
         &env(BakePhase::Night, TerrainMaterial::Grass),
     );
 
-    let mut draws = Vec::new();
-    particles.collect(projection, &mut draws);
-    assert_eq!(draws.len(), particles.live(), "one chunky voxel each");
+    let (mut draws, mut emissive) = (Vec::new(), Vec::new());
+    particles.collect(projection, (&mut draws, &mut emissive), 1.0);
+    let fireflies = particles
+        .particles
+        .iter()
+        .filter(|p| p.kind == AmbientKind::Firefly)
+        .count();
+    assert_eq!(
+        draws.len(),
+        particles.live() - fireflies,
+        "one chunky voxel each but the fireflies"
+    );
     for draw in &draws {
         assert!(
             matches!(draw.kind, crate::assets::sprites::DrawKind::Voxel { .. }),
             "ambient particles draw as voxels"
         );
     }
+    assert_eq!(emissive.len(), fireflies * 2, "a halo and a pinpoint each");
+    assert!(fireflies > 0);
+    assert!(
+        emissive
+            .iter()
+            .all(|draw| matches!(draw.kind, crate::assets::sprites::DrawKind::Glow { .. }))
+    );
 }
 
 #[test]

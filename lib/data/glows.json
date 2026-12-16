@@ -1,0 +1,11 @@
+{
+  "mushrooms": { "tone": "8f6bff", "radius": 0.8, "strength": 0.6, "lift": 0.16 },
+  "flower_bed": { "tone": "6f86ff", "radius": 0.75, "strength": 0.34, "lift": 0.2 },
+  "flower_bed_2": { "tone": "6f86ff", "radius": 0.75, "strength": 0.34, "lift": 0.2 },
+  "tall_grass": { "tone": "6a8fff", "radius": 0.55, "strength": 0.2, "lift": 0.3 },
+  "tall_grass_2": { "tone": "6a8fff", "radius": 0.55, "strength": 0.2, "lift": 0.3 },
+  "tall_grass_3": { "tone": "7a7dff", "radius": 0.55, "strength": 0.2, "lift": 0.3 },
+  "tall_grass_4": { "tone": "7a7dff", "radius": 0.55, "strength": 0.2, "lift": 0.3 },
+  "tall_grass_5": { "tone": "6a8fff", "radius": 0.55, "strength": 0.2, "lift": 0.3 },
+  "dry_thistle": { "tone": "9a78ff", "radius": 0.5, "strength": 0.22, "lift": 0.25 }
+}
