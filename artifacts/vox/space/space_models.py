@@ -174,52 +174,39 @@ def build_meteor(name):
 # ------------------------------------------------------------------ planets
 
 def build_planet(radius=24, seed=7):
-    """The home planet: seas, beaches, grass and bare earth on land that rises a little over the
-    sea, white poles, and clumps of trees on the grass."""
-    sea, beach, forest_cut = 0.47, 0.50, 0.58
+    """The home planet, a ball of plasticine: a blue sea pitted like pressed clay, and a few
+    fat green continents that swell out of it with a paler rolled rim."""
+    rnd = random.Random(seed)
+    lands = [(unit((1.0, -0.55, 0.1)), 0.5, 1.0), (unit((1.0, 0.1, -0.45)), 0.4, 1.0),
+             (unit((0.75, -0.05, 0.55)), 0.3, 1.0), (unit((0.6, 0.75, 0.35)), 0.3, 1.0),
+             (unit((-0.25, 0.8, 0.6)), 0.32, 0.9), (unit((-0.9, 0.05, 0.3)), 0.22, 0.8),
+             (unit((0.3, 0.85, -0.5)), 0.22, 0.8), (unit((0.2, -0.5, -0.85)), 0.3, 0.85),
+             (unit((-0.5, -0.6, 0.6)), 0.2, 0.8)]
 
-    def height(d):
-        return fbm(d[0] * 2.3 + 5, d[1] * 2.3, d[2] * 2.3 - 3, seed, 4)
+    def mask(d):
+        warp = [d[k] + 0.5 * (fbm(d[0] * 1.6 + k * 9, d[1] * 1.6, d[2] * 1.6, seed + 4 + k, 3) - 0.5) for k in range(3)]
+        m = -1.0
+        for c, size, weight in lands:
+            gap = math.sqrt(sum((warp[k] - c[k]) ** 2 for k in range(3)))
+            m = max(m, (1 - gap / size) * weight)
+        return m
 
     def top(d):
-        return radius - 0.5 + min(max(0.0, height(d) - sea) * 9, 3)
+        m = mask(d)
+        rise = math.sin(min(1.0, max(0.0, m / 0.16)) * math.pi / 2) * 2.2
+        if 0 < m < 0.06:                                  # the rim rolls over
+            rise += 0.5 * math.sin(m / 0.06 * math.pi)
+        pit = fbm(d[0] * 26, d[1] * 26, d[2] * 26, seed + 2, 2) - 0.5
+        lump = fbm(d[0] * 5, d[1] * 5, d[2] * 5, seed + 8, 3) - 0.5
+        return radius + rise + pit * 0.55 + lump * 0.7
 
     def colour_of(d):
-        h = height(d)
-        if abs(d[2]) > 0.9 + 0.04 * fbm(d[0] * 7, d[1] * 7, 0, seed + 3, 2):
-            return kit.WHITE
-        if h < sea - 0.07:
-            return kit.WATER_DEEP
-        if h < sea:
-            return kit.WATER
-        if h < beach:
-            return kit.SAND_TOP
-        n2 = fbm(d[0] * 6, d[1] * 6, d[2] * 6, seed + 9, 2)
-        if h > forest_cut + 0.06 and n2 < 0.4:
-            return kit.SOIL
-        return kit.GRASS_DEEP if n2 > 0.58 else kit.GRASS_TOP
+        m = mask(d)
+        if m <= 0:
+            return kit.PLANET_SEA_DEEP if fbm(d[0] * 4, d[1] * 4, d[2] * 4, seed + 6, 3) > 0.62 else kit.PLANET_SEA
+        return kit.PLANET_LAND
 
-    mesh = round_body(5, top, colour_of)
-    rnd, placed = random.Random(seed), []
-    for _ in range(2500):                     # tree clumps on the grass: a dark cluster of crowns
-        d = unit([rnd.gauss(0, 1) for _ in range(3)])
-        h = height(d)
-        if h < beach + 0.03 or abs(d[2]) > 0.85:
-            continue
-        if any(sum((a - b) ** 2 for a, b in zip(d, p)) < 0.045 for p in placed):
-            continue
-        if fbm(d[0] * 5, d[1] * 5, d[2] * 5, seed + 21, 2) < 0.45:
-            continue
-        placed.append(d)
-        r0 = top(d)
-        turn = kit.frame(d, (0, 0, 1) if abs(d[2]) < 0.9 else (1, 0, 0))
-        for dx, dy, dz, rr in ((0, 0, 0.6, 1.9), (0.4, 0.3, 1.2, 1.3), (-1.7, 0.9, 0.3, 1.4)):
-            c = [d[k] * r0 + turn[k][0] * dx + turn[k][1] * dy + turn[k][2] * dz for k in range(3)]
-            s = kit.SCALE
-            shapes([dict(kind="ell", c=[v * s for v in c], h=(rr * s, rr * s, rr * s), r=0, color=kit.LEAF_DARK)], mesh)
-        if len(placed) > 80:
-            break
-    return mesh
+    return round_body(6, top, colour_of)
 
 
 def build_clouds(radius=28, seed=3):

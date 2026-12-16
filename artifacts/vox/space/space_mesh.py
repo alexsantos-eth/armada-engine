@@ -30,7 +30,7 @@ ROOT = os.path.normpath(os.path.join(HERE, "..", "..", ".."))
 OUT = os.path.join(ROOT, "lib", "content", "space")
 PREVIEWS = "/tmp/claude-0/space-previews"
 
-BUDGET = {"ship": 16000, "planet_home": 12000, "planet_clouds": 4000, "star": 4000,
+BUDGET = {"ship": 16000, "planet_home": 30000, "planet_clouds": 4000, "star": 4000,
           "meteor_a": 1500, "meteor_b": 1500, "meteor_c": 1500, "meteor_d": 1500, "gate": 5000}
 
 
@@ -168,6 +168,7 @@ def preview(names, size=512):
         sh.background_type = "WORLD"
         radius = float(np.linalg.norm(pos, axis=1).max())
         views = {"ship": [("back", (-2.7, 0.0, 0.95)), ("front", (2.3, -1.6, 1.0))],
+                 "planet_home": [("a", (2.4, -1.8, 1.1)), ("b", (-2.4, 1.8, -0.6))],
                  "gate": [("front", (2.8, 0.0, 0.4)), ("side", (1.9, -2.0, 0.7))]}.get(
             name, [("view", (-2.4, -1.8, 1.1))])
         cam_data = bpy.data.cameras.new("cam")

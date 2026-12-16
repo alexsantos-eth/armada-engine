@@ -13,7 +13,7 @@ Ruta clay del proyecto, sin vóxeles (ver `lib/docs/ESPACIO.md` 3.3 y la skill `
 - `space_mesh.py` — formas → mallas de `../clay/mesh_lib.py` en Blender (`bpy`), un material por
   color → triangulado y decimado al presupuesto → un vértice por esquina y color (bordes de color
   nítidos) → centrado en la caja → `lib/content/space/<nombre>.mesh` y `manifest.json`.
-  Presupuestos (triángulos): nave 16000, planeta 12000, nubes 4000, estrella 4000, meteoro 1500,
+  Presupuestos (triángulos): nave 16000, planeta 30000, nubes 4000, estrella 4000, meteoro 1500,
   portal 5000.
 
 `lib/content/space/` es salida regenerable: no se edita a mano.
