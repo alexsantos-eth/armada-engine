@@ -142,7 +142,9 @@ uniform vec4 Plane;
 
 const float AMBIENT = 0.375;
 const vec3 MOON_DIR = vec3(-0.45, -0.25, 0.86);
-const float MOON_RIM = 0.16;
+const vec3 MOON_TINT = vec3(1.1, 1.05, 1.25);
+const float MOON_RIM = 0.5;
+const float MOON_RIM_GROUND = 0.05;
 // How high the fires hang over the ground, in tiles: a face turned away from one stays dark and a
 // roof catches it only slantwise.
 const float FIRE_HEIGHT = 0.4;
@@ -384,12 +386,13 @@ vec3 light_by(vec3 colour, vec3 n, bool terrain, float gain) {
         }
     }
     // The moon rims what faces up and away from the viewer, so crowns and roofs keep their outline.
-    light += Moon * MOON_RIM * max(dot(n, MOON_DIR), 0.0);
+    float rim = max(dot(n, MOON_DIR), 0.0);
+    rim = Moon * rim * rim * (terrain ? MOON_RIM_GROUND : MOON_RIM);
     light *= clamp(1.0 + facing * FIRE_SHAPING, 0.5, 1.5);
     // How strongly it reads: more than 1 pushes the shade and the light further from plain colour.
     light = max(1.0 + (light - 1.0) * gain, 0.0);
     // The light adds in linear space, the sprite's colour is encoded: 1 / 2.2 brings it back.
-    return colour * pow(clamp(light, 0.0, 1.8), 0.4545);
+    return colour * pow(clamp(light, 0.0, 1.8), 0.4545) + MOON_TINT * rim;
 }
 
 // The sprite shaded by its normal. Sprites are drawn without light and carry their surface normals
