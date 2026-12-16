@@ -86,6 +86,12 @@ impl DepthFrame {
         self.height
     }
 
+    /// How much nearer than a pixel the depth map may read before light on it counts as covered:
+    /// a fifth of a tile's height, as a share of the screen.
+    pub fn tolerance(&self) -> f32 {
+        (self.tile_height * 0.2) as f32 / self.height
+    }
+
     /// Where a draw sorted by `key` sits in depth, read as `focus` says.
     pub fn stamp(&self, key: DrawKey, focus: Focus) -> DepthStamp {
         let at = |pixels: f64| ((self.ground_origin + pixels) / f64::from(self.height)) as f32;

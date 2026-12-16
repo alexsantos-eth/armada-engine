@@ -1,0 +1,537 @@
+{
+ "schemaVersion": 2,
+ "voxelsPerTile": 128,
+ "voxelsPerBlock": 85,
+ "entities": {
+  "building/block_healer_hut": {
+   "tiles": [
+    1,
+    1,
+    2
+   ],
+   "openings": [
+    {
+     "kind": "door",
+     "at": [
+      44.0,
+      0.0,
+      14.0
+     ],
+     "face": "x",
+     "size": [
+      14.0,
+      28.0
+     ]
+    },
+    {
+     "kind": "window",
+     "at": [
+      0.0,
+      44.0,
+      34.0
+     ],
+     "face": "y",
+     "size": [
+      10.0,
+      10.0
+     ]
+    }
+   ]
+  },
+  "building/block_mead_hall_1x2": {
+   "tiles": [
+    1,
+    2,
+    2
+   ],
+   "openings": [
+    {
+     "kind": "door",
+     "at": [
+      0.0,
+      164.0,
+      26.0
+     ],
+     "face": "y",
+     "size": [
+      14.0,
+      28.0
+     ]
+    }
+   ]
+  },
+  "building/block_mead_hall_2x1": {
+   "tiles": [
+    2,
+    1,
+    2
+   ],
+   "openings": [
+    {
+     "kind": "door",
+     "at": [
+      164.0,
+      0.0,
+      26.0
+     ],
+     "face": "x",
+     "size": [
+      14.0,
+      28.0
+     ]
+    }
+   ]
+  },
+  "building/block_stave_temple": {
+   "tiles": [
+    1,
+    1,
+    3
+   ],
+   "openings": [
+    {
+     "kind": "door",
+     "at": [
+      44.0,
+      0.0,
+      14.0
+     ],
+     "face": "x",
+     "size": [
+      14.0,
+      28.0
+     ]
+    },
+    {
+     "kind": "window",
+     "at": [
+      0.0,
+      44.0,
+      34.0
+     ],
+     "face": "y",
+     "size": [
+      10.0,
+      10.0
+     ]
+    }
+   ]
+  },
+  "building/block_watchtower": {
+   "tiles": [
+    1,
+    1,
+    3
+   ],
+   "openings": [
+    {
+     "kind": "door",
+     "at": [
+      30.0,
+      0.0,
+      14.0
+     ],
+     "face": "x",
+     "size": [
+      14.0,
+      28.0
+     ]
+    }
+   ]
+  },
+  "field/block_burial_mound_1x2": {
+   "tiles": [
+    1,
+    2,
+    2
+   ],
+   "openings": [
+    {
+     "kind": "door",
+     "at": [
+      0.0,
+      164.0,
+      14.0
+     ],
+     "face": "y",
+     "size": [
+      14.0,
+      28.0
+     ]
+    }
+   ]
+  },
+  "field/block_burial_mound_2x1": {
+   "tiles": [
+    2,
+    1,
+    2
+   ],
+   "openings": [
+    {
+     "kind": "door",
+     "at": [
+      164.0,
+      0.0,
+      14.0
+     ],
+     "face": "x",
+     "size": [
+      14.0,
+      28.0
+     ]
+    }
+   ]
+  },
+  "house/block_cottage_tile": {
+   "tiles": [
+    1,
+    1,
+    2
+   ],
+   "openings": [
+    {
+     "kind": "door",
+     "at": [
+      44.0,
+      0.0,
+      26.0
+     ],
+     "face": "x",
+     "size": [
+      14.0,
+      28.0
+     ]
+    },
+    {
+     "kind": "window",
+     "at": [
+      -14.0,
+      44.0,
+      42.0
+     ],
+     "face": "y",
+     "size": [
+      10.0,
+      10.0
+     ]
+    }
+   ]
+  },
+  "house/block_house_annex": {
+   "tiles": [
+    1,
+    1,
+    2
+   ],
+   "openings": [
+    {
+     "kind": "door",
+     "at": [
+      44.0,
+      -14.0,
+      26.0
+     ],
+     "face": "x",
+     "size": [
+      14.0,
+      28.0
+     ]
+    },
+    {
+     "kind": "window",
+     "at": [
+      -14.0,
+      44.0,
+      18.0
+     ],
+     "face": "y",
+     "size": [
+      10.0,
+      10.0
+     ]
+    },
+    {
+     "kind": "door",
+     "at": [
+      16.0,
+      28.0,
+      14.0
+     ],
+     "face": "x",
+     "size": [
+      14.0,
+      28.0
+     ]
+    }
+   ]
+  },
+  "house/block_house_garden": {
+   "tiles": [
+    2,
+    2,
+    2
+   ],
+   "openings": [
+    {
+     "kind": "door",
+     "at": [
+      66.0,
+      16.0,
+      26.0
+     ],
+     "face": "x",
+     "size": [
+      14.0,
+      28.0
+     ]
+    },
+    {
+     "kind": "window",
+     "at": [
+      -12.0,
+      66.0,
+      42.0
+     ],
+     "face": "y",
+     "size": [
+      10.0,
+      10.0
+     ]
+    },
+    {
+     "kind": "window",
+     "at": [
+      66.0,
+      -26.0,
+      48.0
+     ],
+     "face": "x",
+     "size": [
+      10.0,
+      10.0
+     ]
+    }
+   ]
+  },
+  "house/block_house_garden_stone": {
+   "tiles": [
+    2,
+    2,
+    2
+   ],
+   "openings": [
+    {
+     "kind": "door",
+     "at": [
+      66.0,
+      16.0,
+      14.0
+     ],
+     "face": "x",
+     "size": [
+      14.0,
+      28.0
+     ]
+    }
+   ]
+  },
+  "house/block_house_garden_wood": {
+   "tiles": [
+    2,
+    2,
+    2
+   ],
+   "openings": [
+    {
+     "kind": "door",
+     "at": [
+      66.0,
+      16.0,
+      14.0
+     ],
+     "face": "x",
+     "size": [
+      14.0,
+      28.0
+     ]
+    },
+    {
+     "kind": "window",
+     "at": [
+      -12.0,
+      66.0,
+      38.0
+     ],
+     "face": "y",
+     "size": [
+      10.0,
+      10.0
+     ]
+    },
+    {
+     "kind": "window",
+     "at": [
+      66.0,
+      -32.0,
+      38.0
+     ],
+     "face": "x",
+     "size": [
+      10.0,
+      10.0
+     ]
+    }
+   ]
+  },
+  "house/block_house_stone": {
+   "tiles": [
+    1,
+    1,
+    2
+   ],
+   "openings": [
+    {
+     "kind": "door",
+     "at": [
+      44.0,
+      0.0,
+      14.0
+     ],
+     "face": "x",
+     "size": [
+      14.0,
+      28.0
+     ]
+    }
+   ]
+  },
+  "house/block_house_thatch": {
+   "tiles": [
+    1,
+    1,
+    2
+   ],
+   "openings": [
+    {
+     "kind": "door",
+     "at": [
+      44.0,
+      -8.0,
+      26.0
+     ],
+     "face": "x",
+     "size": [
+      14.0,
+      28.0
+     ]
+    },
+    {
+     "kind": "window",
+     "at": [
+      0.0,
+      44.0,
+      42.0
+     ],
+     "face": "y",
+     "size": [
+      10.0,
+      10.0
+     ]
+    }
+   ]
+  },
+  "house/block_house_twowood": {
+   "tiles": [
+    1,
+    1,
+    2
+   ],
+   "openings": [
+    {
+     "kind": "door",
+     "at": [
+      44.0,
+      0.0,
+      14.0
+     ],
+     "face": "x",
+     "size": [
+      14.0,
+      28.0
+     ]
+    },
+    {
+     "kind": "window",
+     "at": [
+      0.0,
+      44.0,
+      38.0
+     ],
+     "face": "y",
+     "size": [
+      10.0,
+      10.0
+     ]
+    }
+   ]
+  },
+  "house/block_hut_moss": {
+   "tiles": [
+    1,
+    1,
+    2
+   ],
+   "openings": [
+    {
+     "kind": "door",
+     "at": [
+      44.0,
+      0.0,
+      14.0
+     ],
+     "face": "x",
+     "size": [
+      14.0,
+      28.0
+     ]
+    },
+    {
+     "kind": "window",
+     "at": [
+      -14.0,
+      44.0,
+      32.0
+     ],
+     "face": "y",
+     "size": [
+      10.0,
+      10.0
+     ]
+    }
+   ]
+  },
+  "house/block_hut_thatch": {
+   "tiles": [
+    1,
+    1,
+    2
+   ],
+   "openings": [
+    {
+     "kind": "door",
+     "at": [
+      44.0,
+      0.0,
+      14.0
+     ],
+     "face": "x",
+     "size": [
+      14.0,
+      28.0
+     ]
+    }
+   ]
+  }
+ }
+}

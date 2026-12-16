@@ -689,6 +689,7 @@ impl Game {
         };
         self.fire_spots.clear();
         self.effect_spots.clear();
+        self.window_glows.clear();
         self.market_marks.clear();
         self.collect_light_sources(view);
         let chunks_drawn = self.collect_world(view, player, &water);
@@ -963,6 +964,25 @@ impl Game {
                         light: 1.0,
                         steady: false,
                     });
+                }
+                if self.night_share > 0.0 {
+                    let own = self
+                        .atlas
+                        .asset(entity.texture_source())
+                        .map(|asset| asset.frame);
+                    for window in self.windows.of_sprite(entity.texture_source()) {
+                        self.window_glows.push(crate::effects::windows::WindowGlow {
+                            spot: FireSpot {
+                                x,
+                                y,
+                                ground: elevation,
+                                light: 0.0,
+                                steady: true,
+                            },
+                            window: *window,
+                            own,
+                        });
+                    }
                 }
                 if let Some(kind) = entity.effect() {
                     self.effect_spots.push(EffectSpot {
@@ -1759,6 +1779,12 @@ impl Game {
         self.pickup_sparks.collect(
             projection,
             (&mut self.draws, &mut self.emissive),
+            self.night_share,
+        );
+        crate::effects::windows::collect(
+            &self.window_glows,
+            projection,
+            &mut self.emissive,
             self.night_share,
         );
         self.dust.collect(projection, &mut self.draws);

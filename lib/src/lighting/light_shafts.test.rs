@@ -117,3 +117,15 @@ fn shafts_around_a_village_include_its_own_once() {
         assert_eq!(around.iter().filter(|other| *other == shaft).count(), 1);
     }
 }
+
+#[test]
+fn the_smooth_step_runs_from_zero_to_one_and_holds_outside() {
+    assert_eq!(smooth(0.0, 1.0, -1.0), 0.0);
+    assert_eq!(smooth(0.0, 1.0, 2.0), 1.0);
+    assert!((smooth(0.0, 1.0, 0.5) - 0.5).abs() < 1e-6);
+}
+
+#[test]
+fn the_light_takes_its_alpha_from_the_caller() {
+    assert_eq!(colour(0.25).a, 0.25);
+}

@@ -162,3 +162,229 @@ fn a_band_is_cut_along_the_lattice_so_each_piece_stays_in_one_cell() {
     let total: f64 = pieces.iter().map(area).sum();
     assert!((total - 5000.0).abs() < 1e-6, "{total}");
 }
+
+fn glow_at(key: DrawKey, hidden: bool) -> SpriteDraw {
+    let quad = GlowQuad {
+        corners: [(0.0, 0.0), (10.0, 0.0), (10.0, 10.0), (0.0, 10.0)],
+        alphas: [0.5; 4],
+    };
+    let draw = SpriteDraw::glow(key, vec![quad], WHITE);
+    if hidden {
+        draw.hidden_by_scene(None)
+    } else {
+        draw
+    }
+}
+
+fn standing_at(depth: f64, layer: i32, x: f64) -> SpriteDraw {
+    let layout = SpriteLayout {
+        x,
+        y: -5.0,
+        width: 6.0,
+        height: 30.0,
+    };
+    SpriteDraw::whole(
+        DrawKey { depth, layer },
+        ATLAS_TEXTURE,
+        test_frame(),
+        layout,
+    )
+}
+
+fn alphas(draw: &SpriteDraw) -> [f32; 4] {
+    match &draw.kind {
+        DrawKind::Glow { quads, .. } => quads[0].alphas,
+        _ => panic!("a glow"),
+    }
+}
+
+fn solid_in_layout(draw: &SpriteDraw, at: (f64, f64)) -> bool {
+    match &draw.kind {
+        DrawKind::Sprite { layout, .. } => {
+            at.0 >= layout.x
+                && at.0 < layout.x + layout.width
+                && at.1 >= layout.y
+                && at.1 < layout.y + layout.height
+        }
+        _ => false,
+    }
+}
+
+#[test]
+fn a_glow_loses_the_corners_that_something_in_front_covers() {
+    let key = DrawKey {
+        depth: 5.0,
+        layer: 1,
+    };
+    let scene = [standing_at(9.0, crate::game::config::ENTITY_LAYER, 8.0)];
+    let mut glows = [glow_at(key, true)];
+    hide_where(&scene, &mut glows, solid_in_layout);
+    // The covering sprite spans x 8..14: the right-hand corners go dark, the left ones stay.
+    assert_eq!(alphas(&glows[0]), [0.5, 0.0, 0.0, 0.5]);
+}
+
+#[test]
+fn what_sorts_before_the_glow_never_covers_it() {
+    let key = DrawKey {
+        depth: 5.0,
+        layer: 1,
+    };
+    let scene = [standing_at(2.0, crate::game::config::ENTITY_LAYER, 8.0)];
+    let mut glows = [glow_at(key, true)];
+    hide_where(&scene, &mut glows, solid_in_layout);
+    assert_eq!(alphas(&glows[0]), [0.5; 4]);
+}
+
+#[test]
+fn only_marked_glows_and_only_the_entity_layer_count() {
+    let key = DrawKey {
+        depth: 5.0,
+        layer: 1,
+    };
+    let entity = standing_at(9.0, crate::game::config::ENTITY_LAYER, 8.0);
+    let terrain = standing_at(9.0, 0, 8.0);
+    let mut plain = [glow_at(key, false)];
+    hide_where(&[entity], &mut plain, solid_in_layout);
+    assert_eq!(alphas(&plain[0]), [0.5; 4]);
+    let mut marked = [glow_at(key, true)];
+    hide_where(&[terrain], &mut marked, solid_in_layout);
+    assert_eq!(alphas(&marked[0]), [0.5; 4]);
+}
+
+#[test]
+fn a_point_is_inside_a_convex_polygon_whichever_way_it_winds() {
+    let square = [(0.0, 0.0), (4.0, 0.0), (4.0, 4.0), (0.0, 4.0)];
+    let reversed = [(0.0, 0.0), (0.0, 4.0), (4.0, 4.0), (4.0, 0.0)];
+    for corners in [square, reversed] {
+        assert!(inside_convex(&corners, (2.0, 2.0)));
+        assert!(!inside_convex(&corners, (5.0, 2.0)));
+    }
+}
+
+#[test]
+fn the_artwork_a_glow_shines_from_never_hides_it() {
+    let key = DrawKey {
+        depth: 5.0,
+        layer: 3,
+    };
+    let scene = [standing_at(9.0, crate::game::config::ENTITY_LAYER, 8.0)];
+    let own = match &scene[0].kind {
+        DrawKind::Sprite { frame, .. } => Some(*frame),
+        _ => None,
+    };
+    let mut glows = [glow_at(key, false).hidden_by_scene(own)];
+    hide_where(&scene, &mut glows, solid_in_layout);
+    assert_eq!(alphas(&glows[0]), [0.5; 4]);
+}
+
+fn plain_key() -> DrawKey {
+    DrawKey {
+        depth: 10.0,
+        layer: 2,
+    }
+}
+
+const SQUARE: [(f64, f64); 4] = [(0.0, 0.0), (8.0, 0.0), (8.0, 8.0), (0.0, 8.0)];
+
+#[test]
+fn a_leaning_band_keeps_its_corners_and_its_key() {
+    let draw = SpriteDraw::leaning(plain_key(), 0, test_frame(), SQUARE, None);
+    assert_eq!(draw.key, plain_key());
+    assert_eq!(draw.focus, Focus::Standing);
+    let DrawKind::Leaning { corners, shade, .. } = draw.kind else {
+        panic!("not a leaning draw");
+    };
+    assert_eq!(corners, SQUARE);
+    assert!(shade.is_none());
+}
+
+#[test]
+fn a_face_shadow_keeps_its_opacity() {
+    let shade = Rc::new(ShadeLattice::from_coverage(1, 1, vec![0.0; 4]));
+    let draw = SpriteDraw::face_shadow(plain_key(), SQUARE, shade, 0.4);
+    let DrawKind::FaceShadow {
+        opacity, corners, ..
+    } = draw.kind
+    else {
+        panic!("not a face shadow");
+    };
+    assert_eq!((opacity, corners), (0.4, SQUARE));
+}
+
+#[test]
+fn a_silhouette_carries_its_points_uvs_and_alphas() {
+    let corners = (
+        vec![(0.0, 0.0), (1.0, 0.0)],
+        vec![(0.0, 0.0), (1.0, 1.0)],
+        vec![0.5, 1.0],
+    );
+    let draw = SpriteDraw::silhouette(plain_key(), 0, test_frame(), corners);
+    let DrawKind::Silhouette {
+        points, uv, alphas, ..
+    } = draw.kind
+    else {
+        panic!("not a silhouette");
+    };
+    assert_eq!((points.len(), uv.len(), alphas), (2, 2, vec![0.5, 1.0]));
+}
+
+#[test]
+fn a_ground_ellipse_keeps_its_shape_and_clip() {
+    let draw = SpriteDraw::ground_ellipse(
+        plain_key(),
+        ScreenPoint { x: 3.0, y: 4.0 },
+        20.0,
+        10.0,
+        0.3,
+        [[1.0, 0.0], [0.0, 1.0]],
+        vec![SQUARE],
+    );
+    let DrawKind::GroundEllipse {
+        width,
+        height,
+        alpha,
+        clip,
+        ..
+    } = draw.kind
+    else {
+        panic!("not an ellipse");
+    };
+    assert_eq!((width, height, alpha, clip.len()), (20.0, 10.0, 0.3, 1));
+}
+
+#[test]
+fn a_reflection_fades_and_any_other_draw_is_left_alone() {
+    let mut reflection = SpriteDraw::reflection(
+        plain_key(),
+        0,
+        test_frame(),
+        vec![(0.0, 0.0)],
+        vec![(0.0, 0.0)],
+        Color::new(1.0, 1.0, 1.0, 0.8),
+    );
+    reflection.fade_reflection(0.5);
+    let DrawKind::Reflection { colour, .. } = reflection.kind else {
+        panic!("not a reflection");
+    };
+    assert!((colour.a - 0.4).abs() < 1e-6);
+    let mut whole = SpriteDraw::whole(plain_key(), 0, test_frame(), test_layout());
+    whole.fade_reflection(0.5);
+    assert!(matches!(whole.kind, DrawKind::Sprite { .. }));
+}
+
+#[test]
+fn a_shaded_band_is_cut_to_its_band() {
+    let layout = test_layout();
+    let band = iso::assets::footprint_band(
+        layout,
+        ScreenPoint { x: 4.0, y: 8.0 },
+        (4.0, 2.0),
+        0,
+        2,
+        0.0,
+    )
+    .expect("a two-cell band");
+    let shade = Rc::new(ShadeLattice::from_coverage(1, 1, vec![0.0; 4]));
+    let draw = SpriteDraw::shaded_band(plain_key(), 0, test_frame(), layout, shade, band);
+    assert!(matches!(draw.kind, DrawKind::Shaded { band: Some(_), .. }));
+}
