@@ -50,6 +50,7 @@ uniform sampler2D Texture;
 uniform vec4 Tint;
 uniform vec4 Lift;
 uniform float Saturation;
+uniform float Moon;
 uniform vec2 TexelSize;
 uniform float MenuBlur;
 uniform vec2 Resolution;
@@ -63,6 +64,9 @@ const FRAGMENT_BODY: &str = r#"
 const vec3 BLOOM_COLOUR = vec3(1.0, 0.78, 0.18);
 const float BLOOM_FALLOFF = 9.0;
 const float BLOOM_GAIN = 0.2;
+const vec3 MOON_SHADE = vec3(0.42, 0.7, 1.4);
+const vec3 MOON_LIT = vec3(0.85, 0.9, 1.3);
+const float MOON_TONE = 0.4;
 void main() {
     float radius = max(blurRadius(uv), MenuBlur);
     float focus = max(1.0 - radius / MaxBlurRadius, 0.0);
@@ -70,6 +74,11 @@ void main() {
     colour = lensTone(colour, focus);
     float luma = dot(colour, vec3(0.299, 0.587, 0.114));
     colour = mix(vec3(luma), colour, Saturation);
+    // Moonlight: the shade goes deep indigo and what the moon touches pale lavender; the fires,
+    // added below, stay warm against it.
+    float tone = dot(colour, vec3(0.299, 0.587, 0.114));
+    vec3 moonlit = tone * mix(MOON_SHADE, MOON_LIT, smoothstep(0.08, 0.45, tone));
+    colour = mix(colour, moonlit, Moon * MOON_TONE);
     vec3 graded = colour * Tint.rgb * vignette(uv) + Lift.rgb;
     // The fires are added after the tint, to the untinted scene, so a flame stays warm at night.
     vec2 pixel = vec2(uv.x, 1.0 - uv.y) * Resolution;
@@ -271,9 +280,9 @@ pub const DUSK_GRADE: PhaseGrade = PhaseGrade {
 
 /// Night: the moonlit scene, cool, desaturated and with lifted blacks.
 pub const NIGHT_GRADE: PhaseGrade = PhaseGrade {
-    tint: Color::new(0.38, 0.48, 0.78, 1.0),
+    tint: Color::new(0.32, 0.42, 0.74, 1.0),
     saturation: 0.75,
-    lift: Color::new(0.012, 0.018, 0.045, 1.0),
+    lift: Color::new(0.012, 0.018, 0.05, 1.0),
     sun: Vec3::new(0.4116, -0.3087, 0.8575),
     relief: 1.0,
 };
@@ -317,6 +326,7 @@ impl GradeMaterial {
                     UniformDesc::new("Tint", UniformType::Float4),
                     UniformDesc::new("Lift", UniformType::Float4),
                     UniformDesc::new("Saturation", UniformType::Float1),
+                    UniformDesc::new("Moon", UniformType::Float1),
                     UniformDesc::new("TexelSize", UniformType::Float2),
                     UniformDesc::new("FocusDepth", UniformType::Float1),
                     UniformDesc::new("FocalHalfHeight", UniformType::Float1),
@@ -369,6 +379,8 @@ impl GradeMaterial {
             .set_uniform("Lift", vec4(grade.lift.r, grade.lift.g, grade.lift.b, 0.0));
         self.material
             .set_uniform("Saturation", grade.saturation * PRESENT_SATURATION);
+        self.material
+            .set_uniform("Moon", crate::lighting::fire_light::night_share(grade));
         self.material.set_uniform("TexelSize", texel_size);
         self.material.set_uniform("FocusDepth", focus);
         self.material.set_uniform("MenuBlur", menu_blur);

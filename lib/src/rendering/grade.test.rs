@@ -31,7 +31,7 @@ fn day_leaves_the_scene_untouched() {
 fn the_propuesta_b_tints_are_the_ones_authored() {
     assert_colour(DAWN_GRADE.tint, (1.0, 0.86, 0.70));
     assert_colour(SUNSET_GRADE.tint, (1.0, 0.70, 0.45));
-    assert_colour(NIGHT_GRADE.tint, (0.38, 0.48, 0.78));
+    assert_colour(NIGHT_GRADE.tint, (0.32, 0.42, 0.74));
 }
 
 #[test]

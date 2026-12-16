@@ -130,6 +130,7 @@ uniform vec4 Sun;
 uniform vec2 LightAxes;
 // How much of its relief the top of a block of terrain keeps: 1 all of it, 0 none.
 uniform float Relief;
+uniform float Moon;
 uniform float LightCount;
 uniform vec4 FireLights[8];
 // Seconds the water has been moving for.
@@ -140,6 +141,10 @@ uniform vec4 Wake[6];
 uniform vec4 Plane;
 
 const float AMBIENT = 0.375;
+const vec3 MOON_DIR = vec3(-0.45, -0.25, 0.86);
+const vec3 MOON_TINT = vec3(1.1, 1.05, 1.25);
+const float MOON_RIM = 0.2;
+const float MOON_RIM_GROUND = 0.05;
 // How high the fires hang over the ground, in tiles: a face turned away from one stays dark and a
 // roof catches it only slantwise.
 const float FIRE_HEIGHT = 0.4;
@@ -380,11 +385,14 @@ vec3 light_by(vec3 colour, vec3 n, bool terrain, float gain) {
             facing += fall * fall * lamp.z * dot(n, to);
         }
     }
+    // The moon rims what faces up and away from the viewer, so crowns and roofs keep their outline.
+    float rim = max(dot(n, MOON_DIR), 0.0);
+    rim = Moon * rim * rim * (terrain ? MOON_RIM_GROUND : MOON_RIM);
     light *= clamp(1.0 + facing * FIRE_SHAPING, 0.5, 1.5);
     // How strongly it reads: more than 1 pushes the shade and the light further from plain colour.
     light = max(1.0 + (light - 1.0) * gain, 0.0);
     // The light adds in linear space, the sprite's colour is encoded: 1 / 2.2 brings it back.
-    return colour * pow(clamp(light, 0.0, 1.8), 0.4545);
+    return colour * pow(clamp(light, 0.0, 1.8), 0.4545) + MOON_TINT * rim;
 }
 
 // The sprite shaded by its normal. Sprites are drawn without light and carry their surface normals
@@ -522,6 +530,7 @@ impl SceneMaterial {
                     UniformDesc::new("LightAxes", UniformType::Float2),
                     UniformDesc::new("LightCount", UniformType::Float1),
                     UniformDesc::new("Relief", UniformType::Float1),
+                    UniformDesc::new("Moon", UniformType::Float1),
                     UniformDesc::new("Time", UniformType::Float1),
                     UniformDesc::new("Wake", UniformType::Float4).array(WAKE_POINTS),
                     UniformDesc::new("Plane", UniformType::Float4),
@@ -539,8 +548,15 @@ impl SceneMaterial {
     }
 
     /// Sets the light the next draws are shaded with: the `sun` (towards it, unit length, in the
-    /// normal map's axes), the fires' `lamps` and the `tile` size on screen.
-    pub fn set_light(&self, sun: Vec3, relief: f32, lamps: &[FireLight], tile: (f32, f32)) {
+    /// normal map's axes), how much of the `moon` rims the faces (`0.0` by day), the fires' `lamps`
+    /// and the `tile` size on screen.
+    pub fn set_light(
+        &self,
+        (sun, moon): (Vec3, f32),
+        relief: f32,
+        lamps: &[FireLight],
+        tile: (f32, f32),
+    ) {
         let mut packed = [Vec4::ZERO; MAX_FIRE_LIGHTS];
         for (slot, light) in packed.iter_mut().zip(lamps) {
             *slot = vec4(light.x, light.y, light.intensity, light.radius);
@@ -548,6 +564,7 @@ impl SceneMaterial {
         let root = std::f32::consts::FRAC_1_SQRT_2;
         self.material.set_uniform("Sun", sun_uniform(sun));
         self.material.set_uniform("Relief", relief);
+        self.material.set_uniform("Moon", moon);
         self.material
             .set_uniform("LightAxes", vec2(tile.0 * root, tile.1 * root));
         self.material

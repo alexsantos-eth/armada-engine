@@ -94,7 +94,7 @@ El material mezcla los colores con alfa fuente, pero conserva el alfa opaco del 
 - [`SUNSET_GRADE`](grade.rs) — Atardecer: la hora ámbar, más saturada que el amanecer.
   - Declaración: `pub const SUNSET_GRADE: PhaseGrade = PhaseGrade {`
 
-- [`NIGHT_GRADE`](grade.rs) — Noche: la escena fría, desaturada y con los negros levantados.
+- [`NIGHT_GRADE`](grade.rs) — Noche: la escena fría, desaturada y con los negros levantados; con `Moon` (la parte de noche del grado) las sombras viran a índigo, lo iluminado a lavanda y el shader de escena añade un borde de luna tenue a lo que mira arriba y atrás.
   - Declaración: `pub const NIGHT_GRADE: PhaseGrade = PhaseGrade {`
 
 El material escribe alfa opaco y se pinta con reemplazo (sin blend), de modo que la pasada de grado nunca deja el framebuffer semitransparente ni se amalgama con el contenido anterior. En esa misma pasada aplica la profundidad de campo (ver `depth_of_field.rs`): el radio del bokeh de disco (ver `lens.rs`) sale de la profundidad isométrica de cada píxel, no de su altura en pantalla; después vienen el tono de lente y el viñeteado. El tamaño real del render target se entrega como uniform para que el radio sea estable en píxeles al redimensionar. El cambio de fase no corta el mundo de golpe: el bucle presenta el grado a través de `GradeTransition`, que interpola tinte, saturación y negros con suavizado (smoothstep) durante `PHASE_TRANSITION_SECONDS` (`game::config`), partiendo de lo que hay en pantalla si se cambia a mitad.
