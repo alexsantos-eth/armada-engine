@@ -85,3 +85,11 @@ Luz de las ventanas y puertas encendidas de los edificios, solo de noche (`night
 
 - [`collect`](windows.rs) — Encola la luz de cada `WindowGlow` (edificio + `Opening`) para el pase emisivo.
   - Firma: `pub fn collect(glows: &[WindowGlow], projection: ProjectionConfig, emissive: &mut Vec<SpriteDraw>, night: f32) {`
+
+### `soft_glow.rs` y las luciérnagas
+
+Luz de noche sin forma propia, dibujada en el pase emisivo (sobre el grado, así el tinte nocturno no la apaga) y oculta píxel a píxel por lo que se dibuja delante (`rendering::glow_material`).
+
+- [`soft_glow::spot`](soft_glow.rs) — una mancha suave: abanico de quads planos cuyo alfa cae del centro a cero en el borde; `tone` convierte `0xRRGGBB` en color.
+- Luciérnagas (`ambient.rs`): ya no son un voxel tinto por el grado, sino un halo verde pálido con un punto brillante que parpadea; al atardecer brillan al 40 %.
+- Chispas (`fire::push_spark`): las de fogata, antorcha, brasero, farola y wisp de día se dibujan en la escena y de noche, sobre el grado, con halo; se cruzan con la luz para no dibujarse dos veces. La farola colgante lanza ahora chispas (1,4/s).
