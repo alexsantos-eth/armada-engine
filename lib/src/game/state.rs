@@ -396,6 +396,14 @@ impl Game {
                 None
             }
         };
+        let glow_material = match crate::rendering::glow_material::GlowMaterial::load() {
+            Ok(glow) => Some(glow),
+            Err(reason) => {
+                eprintln!("warning: {reason}; la luz de noche se oculta por esquinas");
+                None
+            }
+        };
+        atlas.set_glow_material(glow_material);
         let metrics = SceneMetrics::for_pointer(coarse_pointer()).scaled(DEFAULT_ZOOM);
         let tile_metrics = match scene.and_then(|scene| scene.zoom) {
             Some(zoom) => metrics.scaled(zoom),

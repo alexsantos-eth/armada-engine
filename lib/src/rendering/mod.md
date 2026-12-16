@@ -278,3 +278,5 @@ Esta sección cubre las funciones y constantes internas de producción. Describe
 ### `backdrop.rs`
 
 - `fade(blur, open, frame_ms)` — Los píxeles de desenfoque tras un menú abierto en este fotograma: sube hasta `MENU_BLUR_PX` mientras hay un menú abierto (tienda, mochila) y baja a cero al cerrarse. La pasada de presentación lo aplica a toda la escena (`MenuBlur` en `grade.rs`).
+
+- `glow_material`: material de la luz de noche (ventanas y puertas); compara la profundidad de cada píxel con el mapa de la profundidad de campo y descarta lo que queda detrás de terreno o entidades. Sin material o sin mapa, `hide_behind_scene` lo oculta por esquinas.

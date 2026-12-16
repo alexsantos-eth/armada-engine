@@ -89,8 +89,11 @@ pub fn collect(
                 .push(SpriteDraw::glow(key, quads, colour(tone, 1.0)).hidden_by_scene(glow.own));
         }
         let (key, quads) = ground_light(glow, &frame, night);
-        emissive
-            .push(SpriteDraw::glow(key, quads, colour(SPILL_TONE, 1.0)).hidden_by_scene(glow.own));
+        emissive.push(
+            SpriteDraw::glow(key, quads, colour(SPILL_TONE, 1.0))
+                .on_surface(glow.spot.ground)
+                .hidden_by_scene(glow.own),
+        );
     }
 }
 

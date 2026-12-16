@@ -147,6 +147,7 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
         if marks_in_scene && let Some(skin) = game.clay_skin.as_ref().filter(|_| game.streams) {
             crate::ui::draw_market_marks(skin, &game.market_marks, game.clay_hud.clock_ms);
         }
+        let depth_drawn = game.depth_material.is_some() && game.grade.is_some();
         if let Some(depth) = game
             .depth_material
             .as_ref()
@@ -173,8 +174,20 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
         );
         // What glows at night goes over the graded scene, so the night tint never darkens it.
         if !game.emissive.is_empty() {
-            crate::assets::sprites::hide_behind_scene(&game.atlas, &game.draws, &mut game.emissive);
+            // With a depth map the light hides pixel by pixel; without one, by what covers its corners.
+            let aimed = depth_drawn
+                && game
+                    .atlas
+                    .aim_glow(game.depth_target.texture(), &view.depth);
+            if !aimed {
+                crate::assets::sprites::hide_behind_scene(
+                    &game.atlas,
+                    &game.draws,
+                    &mut game.emissive,
+                );
+            }
             draw_sorted(&mut game.atlas, None, &mut game.emissive);
+            game.atlas.release_glow();
         }
         if !marks_in_scene && let Some(skin) = game.clay_skin.as_ref().filter(|_| game.streams) {
             crate::ui::draw_market_marks(skin, &game.market_marks, game.clay_hud.clock_ms);
