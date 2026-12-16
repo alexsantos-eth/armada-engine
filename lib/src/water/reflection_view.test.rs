@@ -114,6 +114,7 @@ fn kind_name(kind: &DrawKind) -> &'static str {
         DrawKind::FaceShadow { .. } => "a face shadow",
         DrawKind::Silhouette { .. } => "a silhouette",
         DrawKind::GroundEllipse { .. } => "a ground ellipse",
+        DrawKind::Glow { .. } => "a glow",
     }
 }
 

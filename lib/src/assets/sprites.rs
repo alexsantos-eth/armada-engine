@@ -567,6 +567,37 @@ impl SpriteAtlas {
         self.submit();
     }
 
+    /// Draws light of `colour` over `quads`, each a flat quad whose corners carry their own alpha.
+    pub fn draw_glow(&mut self, quads: &[GlowQuad], colour: Color) {
+        if quads.is_empty() {
+            return;
+        }
+        let (u, v) = self.white.unwrap_or((0.0, 0.0));
+        let texture = self.white.map(|_| self.textures[ATLAS_TEXTURE].clone());
+        let mesh = self.begin_mesh(texture);
+        for quad in quads {
+            let first = mesh.vertices.len() as u16;
+            for (&(x, y), &alpha) in quad.corners.iter().zip(&quad.alphas) {
+                mesh.vertices.push(vertex(
+                    (x as f32, y as f32),
+                    (u, v),
+                    Color::new(colour.r, colour.g, colour.b, colour.a * alpha),
+                    (0.0, 0.0),
+                    crate::rendering::scene_material::SPRITE,
+                ));
+            }
+            mesh.indices.extend_from_slice(&[
+                first,
+                first + 1,
+                first + 2,
+                first,
+                first + 2,
+                first + 3,
+            ]);
+        }
+        self.submit();
+    }
+
     /// Draws one particle: a clay blob (or little cloud) that fills the voxel `faces` outline, as one mesh.
     ///
     /// Its colour runs smoothly from the top face's to the side faces' by where on the blob it
@@ -1090,6 +1121,9 @@ pub enum DrawKind {
         /// (0 is the plain one).
         cloud: Option<u32>,
     },
+    /// Light laid over the scene: flat quads of one colour whose corners fade by their own alpha, so
+    /// a pane of light keeps straight edges and a soft falloff.
+    Glow { quads: Vec<GlowQuad>, colour: Color },
     /// The baked shadow on one exposed vertical face of the ground.
     FaceShadow {
         /// The quad's four corners on screen, from the one towards the camera, clockwise.
@@ -1120,6 +1154,13 @@ pub enum DrawKind {
         /// The top faces of the cells at the blob's own level: where it may show.
         clip: Vec<[(f64, f64); 4]>,
     },
+}
+
+/// One quad of a glow: its corners on screen and how opaque the light is at each.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct GlowQuad {
+    pub corners: [(f64, f64); 4],
+    pub alphas: [f32; 4],
 }
 
 /// What a silhouette piece is made of: its corners on screen, where each reads the artwork, and how
@@ -1395,6 +1436,15 @@ impl SpriteDraw {
                 lit: None,
                 cloud: None,
             },
+        }
+    }
+
+    /// Light of `colour` over the `quads`.
+    pub fn glow(key: DrawKey, quads: Vec<GlowQuad>, colour: Color) -> Self {
+        Self {
+            key,
+            focus: Focus::Standing,
+            kind: DrawKind::Glow { quads, colour },
         }
     }
 
@@ -1698,6 +1748,9 @@ fn draw_queue(atlas: &mut SpriteAtlas, draws: &mut [SpriteDraw], dithered: bool)
                 cloud,
             } => {
                 atlas.draw_voxel(faces, colours, *lit, *cloud);
+            }
+            DrawKind::Glow { quads, colour } => {
+                atlas.draw_glow(quads, *colour);
             }
             DrawKind::FaceShadow {
                 corners,
