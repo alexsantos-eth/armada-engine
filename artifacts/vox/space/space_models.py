@@ -175,9 +175,9 @@ def build_meteor(name):
 
 # The home planet's continents: (direction, size, weight). Two lobes make the big one, then a
 # middling one and two smaller ones: wide land, no scatter of islets.
-PLANET_LANDS = [((1.0, -0.3, 0.15), 0.72, 1.0), ((0.7, -0.65, -0.4), 0.55, 1.0),
-                ((0.2, 0.75, 0.6), 0.55, 1.0), ((-0.7, 0.5, -0.45), 0.5, 0.95),
-                ((-0.75, -0.35, 0.5), 0.47, 0.9)]
+PLANET_LANDS = [((1.0, -0.3, 0.15), 0.9, 1.0), ((0.7, -0.65, -0.4), 0.69, 1.0),
+                ((0.2, 0.75, 0.6), 0.69, 1.0), ((-0.7, 0.5, -0.45), 0.62, 0.95),
+                ((-0.75, -0.35, 0.5), 0.59, 0.9)]   # about 55 % of the surface is land
 PLANET_LAND_RISE = 0.9      # voxels the land stands over the sea
 PLANET_BEVEL = 0.2          # mask units the rounded rim of a continent takes
 PLANET_SHORE = 0.14         # mask units of smooth sea along the coast, where the dents fade out
