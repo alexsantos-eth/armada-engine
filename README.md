@@ -17,17 +17,17 @@
 El protagonista camina, corre, salta (doble salto con voltereta), nada, trepa y puede ponerse un jetpack para volar. Recolecta madera, piedra y plantas con las herramientas que lleva, vende en el puesto de mercado de las aldeas y compra mejoras con las monedas ganadas. El bucle completo (herramientas, tienda, naves y nuevos planetas) está en el [diseño del juego](lib/docs/GDD.md).
 
 <p align="center">
-  <img src="./lib/reference/reference.png" alt="Captura del juego: playa al atardecer con palmeras, un cangrejo, el mono protagonista y un bosque al fondo" width="800" />
+  <img src="./lib/reference/reference.png" alt="Captura reciente del juego: el mono protagonista en el punto de aparición, con el terreno isométrico a su alrededor" width="800" />
   <br>
-  <em>Playa al atardecer: palmeras, rocas, un cangrejo y el bosque sobre el acantilado, con sombras que siguen al sol.</em>
+  <em>Captura fresca del punto de aparición (escena <code>pr-spawn</code>), regenerada automáticamente en cada cambio de <code>lib/</code> en <code>iso-rust</code>.</em>
 </p>
 
 ### 🔖 Versión
 
 | Componente | Versión |
 |------------|---------|
-| **Juego (iso-core)** | **0.137.0** |
-| Dominio sin gráficos (`iso`) | 0.1.0 |
+| **Juego (iso-core)** | **0.138.0** |
+| Dominio sin gráficos (`iso`) | 0.2.0 |
 | Gráficos / ventana | Macroquad 0.4.16 |
 | Lenguaje | Rust 1.99.1 (edición 2024) |
 

@@ -91,6 +91,7 @@ Contratos clave (el detalle está en el `mod.md` correspondiente):
 ## Versionado
 
 - La única fuente de la versión del juego es `lib/Cargo.toml` (`[package].version`); `Cargo.lock` la acompaña siempre — si la subes, sincroniza antes el lockfile (`cargo check`) para que el gate `--locked` pase. `scripts/build-macos.sh` la lee como `CFBundleShortVersionString`.
+- **El crate `iso` se versiona aparte:** su versión vive en `lib/crates/iso/Cargo.toml`. Cada cambio en `lib/crates/iso/` la sube en el mismo cambio (PATCH correcciones, MINOR funcionalidad o contrato nuevo), además de la del juego; `Cargo.lock` las acompaña a las dos. El README las muestra en sus dos filas y `update-readme.yml` las sincroniza.
 - `CFBundleVersion` (número de build) no se anota a mano: `scripts/build-macos.sh` lo deriva de `git rev-list --count HEAD` (o 1 fuera de un repositorio).
 - **Toda entrega incrementa la versión, en el mismo cambio**: PATCH para correcciones y mantenimiento, MINOR para funcionalidad (un dominio nuevo, un empaquetado, un contrato visible). Nunca se entrega un cambio sin subirla.
 - **Los skills se actualizan en el mismo cambio**: si un cambio mueve estructura, contratos, scripts, la política de versionado o un flujo de build, el skill afectado (este, `armada-core-review`, `armada-ui`, `armada-visual-check` o `armada-voxel-assets`) se actualiza en ese mismo cambio — nunca «en la próxima revisión».

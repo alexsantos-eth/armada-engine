@@ -67,3 +67,9 @@ Todo texto que ve el jugador (HUD, menús, avisos, nombres de ítems, pantalla d
 catálogos `lib/data/locales/en.json` y `es.json` y se lee con `iso::i18n::tr`/`tr_with`; nunca una
 cadena suelta en Rust. Cada clave existe en ambos idiomas con los mismos `%{huecos}` (lo valida un
 test). Detalle en `lib/crates/iso/src/i18n/mod.md` y en las skills `armada-engine-dev` y `armada-ui`.
+
+# Versiones
+
+Toda entrega sube `version` en `lib/Cargo.toml` (juego). Si además toca el crate `iso`
+(`lib/crates/iso/`), sube también la versión de `lib/crates/iso/Cargo.toml` en el mismo cambio, y
+deja `lib/Cargo.lock` al día (`cargo check`). Detalle en la skill `armada-engine-dev`.
