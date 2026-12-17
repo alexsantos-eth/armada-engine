@@ -42,6 +42,7 @@ uniform vec3 SunColor;
 uniform vec3 AmbientTop;
 uniform vec3 AmbientBottom;
 uniform vec4 Rim;
+uniform vec4 RimEdge;
 uniform vec3 Eye;
 uniform vec3 Tint;
 uniform float Emissive;
@@ -54,8 +55,10 @@ void main() {
     vec3 hemisphere = mix(AmbientBottom, AmbientTop, n.y * 0.5 + 0.5);
     vec3 base = paint * Tint;
     vec3 view = normalize(Eye - world_position);
-    float edge = pow(1.0 - max(dot(n, view), 0.0), 3.0);
-    vec3 lit = base * (SunColor * soft + hemisphere) + Rim.rgb * (edge * Rim.w * (0.35 + 0.65 * soft));
+    float graze = 1.0 - max(dot(n, view), 0.0);
+    float edge = pow(graze, RimEdge.w);
+    vec3 rim = mix(Rim.rgb, RimEdge.rgb, graze * graze);
+    vec3 lit = base * (SunColor * soft + hemisphere) + rim * (edge * Rim.w * (0.35 + 0.65 * soft));
     vec3 glow = base * 1.12;
     gl_FragColor = vec4(mix(lit, glow, Emissive), 1.0);
 }"#;
@@ -68,6 +71,9 @@ pub(crate) struct Lighting {
     pub(crate) ambient_bottom: Vec3,
     /// Rim colour in `xyz`, strength in `w`.
     pub(crate) rim: Vec4,
+    /// The rim's colour right at the outline in `xyz` (it blends from `rim` inwards) and in `w`
+    /// how tightly it hugs the outline: higher is thinner.
+    pub(crate) rim_edge: Vec4,
 }
 
 impl Lighting {
@@ -84,6 +90,7 @@ impl Lighting {
             ambient_top: vec3(0.36, 0.40, 0.58),
             ambient_bottom: vec3(0.25, 0.20, 0.32),
             rim: vec4(0.55, 0.65, 1.0, 0.35),
+            rim_edge: vec4(0.55, 0.65, 1.0, 3.0),
         }
     }
 }
@@ -130,6 +137,7 @@ impl SpaceMaterial {
                     UniformDesc::new("AmbientTop", UniformType::Float3),
                     UniformDesc::new("AmbientBottom", UniformType::Float3),
                     UniformDesc::new("Rim", UniformType::Float4),
+                    UniformDesc::new("RimEdge", UniformType::Float4),
                     UniformDesc::new("Eye", UniformType::Float3),
                     UniformDesc::new("Tint", UniformType::Float3),
                     UniformDesc::new("Emissive", UniformType::Float1),
@@ -150,6 +158,7 @@ impl SpaceMaterial {
         self.material
             .set_uniform("AmbientBottom", lighting.ambient_bottom);
         self.material.set_uniform("Rim", lighting.rim);
+        self.material.set_uniform("RimEdge", lighting.rim_edge);
         self.material.set_uniform("Eye", eye);
     }
 

@@ -173,11 +173,42 @@ def build_meteor(name):
 
 # ------------------------------------------------------------------ planets
 
-# The home planet's continents: (direction, size, weight). Two lobes make the big one, then a
-# middling one and two smaller ones: wide land, no scatter of islets.
-PLANET_LANDS = [((1.0, -0.3, 0.15), 0.72, 1.0), ((0.7, -0.65, -0.4), 0.62, 1.0),
-                ((0.2, 0.75, 0.6), 0.62, 1.0), ((-0.7, 0.5, -0.45), 0.6, 0.95),
-                ((-0.75, -0.35, 0.5), 0.58, 0.9)]   # about 46 % of the surface is land
+def _mesh(x, y, z):
+    """The model direction that the game's mesh shows as (x, y, z): +y up (the planet's axis), +z
+    towards the camera (see `space_mesh.py`: mesh = (x, z, -y) of the model)."""
+    return (x, -z, y)
+
+
+def _facing(x, y, back=False):
+    """The direction under the point (x, y) of the planet's disc as the game sees it facing the
+    camera (or after half a turn)."""
+    z = math.sqrt(max(0.0, 1 - x * x - y * y))
+    return _mesh(-x, y, -z) if back else _mesh(x, y, z)
+
+
+# The home planet's land, after Alex's reference: (direction, size, weight) blobs that melt into
+# one shape where they touch. On the +z face, one big continent wrapped round a bay that opens to
+# the east, a middling island to its north-east and smaller ones round the rim; the far face has
+# a second, smaller layout so the turning planet never shows open sea alone.
+PLANET_LANDS = [
+    # the big continent: west body, south foot, north lobe and the east cape past the bay
+    (_facing(-0.5, 0.0), 0.52, 1.0), (_facing(-0.25, -0.45), 0.45, 1.0),
+    (_facing(-0.15, 0.36), 0.28, 1.0), (_facing(0.22, -0.15), 0.3, 1.0),
+    (_facing(0.08, -0.6), 0.3, 1.0),
+    # the north-east island, long east to west
+    (_facing(0.24, 0.64), 0.24, 1.0), (_facing(0.48, 0.55), 0.2, 1.0),
+    # small islands round the rim
+    (_facing(-0.35, 0.9), 0.17, 1.0), (_facing(0.95, 0.1), 0.2, 1.0),
+    (_facing(0.58, -0.72), 0.22, 1.0), (_facing(-0.98, 0.0), 0.12, 1.0),
+    # the far face: a continent in two lobes and three islands
+    (_facing(-0.25, 0.15, True), 0.45, 1.0), (_facing(0.2, -0.3, True), 0.4, 1.0),
+    (_facing(0.55, 0.45, True), 0.24, 1.0), (_facing(-0.55, -0.55, True), 0.22, 1.0),
+    (_facing(0.0, 0.75, True), 0.2, 1.0),
+    # the two flanks the turn shows between the faces: a middling continent each
+    (_mesh(0.8, 0.1, -0.55), 0.42, 1.0), (_mesh(0.85, -0.45, -0.25), 0.24, 1.0),
+    (_mesh(-0.82, -0.2, -0.5), 0.4, 1.0), (_mesh(-0.7, 0.55, -0.45), 0.22, 1.0),
+]
+PLANET_WARP = 0.16          # how far the noise bends the coasts off the blobs' circles
 PLANET_LAND_RISE = 0.9      # voxels the land stands over the sea
 PLANET_BEVEL = 0.2          # mask units the rounded rim of a continent takes
 PLANET_SHORE = 0.14         # mask units of smooth sea along the coast, where the dents fade out
@@ -185,7 +216,7 @@ PLANET_SHORE = 0.14         # mask units of smooth sea along the coast, where th
 # step is cut along its own smooth curve, like the coast.
 PLANET_SEA_TONES = [kit.PLANET_SEA_LIGHT, kit.PLANET_SEA, kit.PLANET_SEA_DEEP]
 PLANET_TONE_STEPS = [0.38, 0.62]   # most of the sea is the middle tone: a few wide patches
-PLANET_SMOOTH = 0.08        # how softly two continents melt together (smooth max)
+PLANET_SMOOTH = 0.14        # how softly two continents melt together (smooth max)
 
 
 def _smoothstep(t):
@@ -196,7 +227,7 @@ def _smoothstep(t):
 def planet_mask(d, seed=7):
     """Above 0 on land, below on the sea: round continents, their coasts gently warped, two that
     touch melting into one curve instead of a crease."""
-    warp = [d[k] + 0.34 * (fbm(d[0] * 1.7 + k * 9, d[1] * 1.7, d[2] * 1.7, seed + 4 + k, 3) - 0.5)
+    warp = [d[k] + PLANET_WARP * (fbm(d[0] * 1.7 + k * 9, d[1] * 1.7, d[2] * 1.7, seed + 4 + k, 3) - 0.5)
             for k in range(3)]
     total = 0.0
     for c, size, weight in PLANET_LANDS:
