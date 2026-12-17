@@ -16,7 +16,7 @@ La nave se dibuja a `SHIP_SCALE` 0,184 (un cuarto del ancho de la pantalla desde
 
 Las corridas guionizadas con `space` (ver [`src/testbed/`](../testbed/mod.md)) conducen la sesión con `stage`, `set_touch` y `update_with`, y leen su `report`.
 
-La pantalla de carga reutiliza el planeta: `backdrop.rs` (`PlanetBackdrop`) dibuja el cielo, un halo violeta detrás y el planeta (`planet_home`, sin nubes) inclinado y girando, con luz propia (`lighting`: blanca, relleno violeta tenue y un borde violeta fuerte en todo el contorno), en un `RenderTarget` con profundidad del tamaño de la pantalla, y lo pinta con un alfa (1 en la carga, el de la fundida después). Fija la capacidad de las llamadas de dibujo de Macroquad en `BASE_VERTICES`/`BASE_INDICES` (las que necesitan los trozos de la malla), que también es la que `loops::space_loop` restaura al aterrizar.
+La pantalla de carga reutiliza el planeta: `backdrop.rs` (`PlanetBackdrop`) dibuja la nebulosa (`nebula.rs`), un halo violeta detrás y el planeta (`planet_home`, sin nubes) inclinado y girando, con luz propia (`lighting`: blanca, relleno violeta tenue y un borde violeta fuerte en todo el contorno), en un `RenderTarget` con profundidad del tamaño de la pantalla, y lo pinta con un alfa (1 en la carga, el de la fundida después). Fija la capacidad de las llamadas de dibujo de Macroquad en `BASE_VERTICES`/`BASE_INDICES` (las que necesitan los trozos de la malla), que también es la que `loops::space_loop` restaura al aterrizar.
 
 ## Catálogo de API pública
 
@@ -83,6 +83,10 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
   - Firma: `pub(crate) struct ChaseCamera { .. }`
 - [`spring`](camera.rs) — Un paso de muelle críticamente amortiguado.
   - Firma: `pub(crate) fn spring(value: f32, velocity: f32, target: f32, omega: f32, dt: f32) -> (f32, f32) {`
+
+### `nebula.rs`
+
+- [`Nebula`](nebula.rs) — Fondo de la carga pintado por un solo shader a pantalla completa, sin imagen: nubes violeta con dominio deformado (fbm) que enmarcan los bordes y dejan libre el centro, filamentos magenta en sus orillas y tres capas de estrellas en píxeles de pantalla (puntos, medianas y destellos de cuatro puntas lavanda) que titilan. Se mueve despacio con `Time` (reloj que vuelve a 0 cada hora para no perder precisión en móviles); la escala sigue el lado corto, así que en vertical también enmarca.
 
 ### `sky.rs`
 
