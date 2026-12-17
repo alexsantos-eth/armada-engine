@@ -1,11 +1,13 @@
-# Keeps the version row of the root README.md in sync with the iso-core version
-# in lib/Cargo.toml. .github/scripts/sync-readme-version.sh does the update; this
-# workflow runs it on every push and commits + pushes the result back, so the
-# README is always current.
+# Keeps the root README.md current:
 #
-# Source of truth is lib/Cargo.toml: bump the version there and the next push
-# refreshes the README row. To use the latest git tag instead, point the script
-# at `git tag -l --sort=-v:refname | head -n 1`.
+# - Version rows: .github/scripts/sync-readme-version.sh copies the game version (lib/Cargo.toml)
+#   and the `iso` crate version (lib/crates/iso/Cargo.toml) into the table. Runs on every push.
+# - "Sobre el juego" screenshot: on a push to iso-rust that touches lib/, the native client is
+#   built and the `pr-spawn` scene (lib/scenes/pr-spawn.json) is run under Xvfb; its fresh
+#   `spawn-day.png` replaces lib/reference/reference.png.
+#
+# Both changes are committed and pushed back in one commit. Sources of truth are the two
+# Cargo.toml files: bump them and the next push refreshes the README.
 name: Update README
 
 on:
@@ -15,22 +17,80 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: update-readme-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   update-readme:
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
-      - name: Sync version in README.md
+        with:
+          fetch-depth: 2
+
+      - name: Sync versions in README.md
         run: bash .github/scripts/sync-readme-version.sh
+
+      - name: Decide whether to refresh the screenshot
+        id: shot
+        run: |
+          refresh=false
+          if [[ "${{ github.ref }}" == "refs/heads/iso-rust" ]]; then
+            if [[ "${{ github.event_name }}" == "workflow_dispatch" ]] || \
+               ! git diff --quiet HEAD~1 HEAD -- lib ':!lib/reference' ':!lib/docs' 2>/dev/null; then
+              refresh=true
+            fi
+          fi
+          echo "refresh=$refresh" >>"$GITHUB_OUTPUT"
+
+      - name: System libraries (GL, ALSA, Xvfb)
+        if: steps.shot.outputs.refresh == 'true'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends \
+            xvfb xauth libasound2-dev libgl1 libegl1 libglx-mesa0 libgl1-mesa-dri
+
+      - name: Rust toolchain (from lib/rust-toolchain.toml)
+        if: steps.shot.outputs.refresh == 'true'
+        working-directory: lib
+        run: rustup toolchain install
+
+      - uses: Swatinem/rust-cache@v2
+        if: steps.shot.outputs.refresh == 'true'
+        with:
+          workspaces: lib
+
+      - name: Build the native client
+        if: steps.shot.outputs.refresh == 'true'
+        working-directory: lib
+        run: cargo build --release --locked --bin iso-core
+
+      - name: Take a fresh pr-spawn capture
+        if: steps.shot.outputs.refresh == 'true'
+        run: |
+          echo "lib/scenes/pr-spawn.json" >"$RUNNER_TEMP/scenes.txt"
+          # The script never fails on one scene; a missing PNG below does.
+          bash .github/scripts/pr-screenshots.sh lib/target/release/iso-core "$RUNNER_TEMP/shots" \
+            "$RUNNER_TEMP/scenes.txt" || true
+          png="$(find "$RUNNER_TEMP/shots/pr-spawn" -name spawn-day.png | head -n 1)"
+          if [[ -z "$png" ]]; then
+            echo "::warning::pr-spawn produced no spawn-day.png; keeping the old README screenshot"
+            exit 0
+          fi
+          cp "$png" lib/reference/reference.png
+
       - name: Commit and push the README update
         if: github.ref_type == 'branch'
         run: |
-          if ! git diff --quiet; then
+          git add README.md lib/reference/reference.png
+          if ! git diff --cached --quiet; then
             git config user.name "readme-sync"
             git config user.email "readme-sync@users.noreply.github.com"
-            git add README.md
-            git commit -m "docs(readme): sync iso-core version in README"
+            git commit -m "docs(readme): sync versions and screenshot in README"
+            # The build can take a while: rebase over whatever landed meanwhile.
+            git pull --rebase origin "${{ github.ref_name }}"
             git push origin "HEAD:refs/heads/${{ github.ref_name }}"
           else
             echo "README.md is already up to date"
