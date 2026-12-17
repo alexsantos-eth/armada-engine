@@ -16,7 +16,7 @@ La nave se dibuja a `SHIP_SCALE` 0,184 (un cuarto del ancho de la pantalla desde
 
 Las corridas guionizadas con `space` (ver [`src/testbed/`](../testbed/mod.md)) conducen la sesión con `stage`, `set_touch` y `update_with`, y leen su `report`.
 
-La pantalla de carga reutiliza el planeta: `backdrop.rs` (`PlanetBackdrop`) dibuja el cielo, el planeta (`planet_home`, sin nubes) inclinado y girando, y un halo violeta en un `RenderTarget` con profundidad del tamaño de la pantalla, y lo pinta con un alfa (1 en la carga, el de la fundida después). Fija la capacidad de las llamadas de dibujo de Macroquad en `BASE_VERTICES`/`BASE_INDICES` (las que necesitan los trozos de la malla), que también es la que `loops::space_loop` restaura al aterrizar.
+La pantalla de carga reutiliza el planeta: `backdrop.rs` (`PlanetBackdrop`) dibuja el cielo, un halo violeta detrás y el planeta (`planet_home`, sin nubes) inclinado y girando, con luz propia (`lighting`: blanca, relleno violeta tenue y un borde violeta fuerte en todo el contorno), en un `RenderTarget` con profundidad del tamaño de la pantalla, y lo pinta con un alfa (1 en la carga, el de la fundida después). Fija la capacidad de las llamadas de dibujo de Macroquad en `BASE_VERTICES`/`BASE_INDICES` (las que necesitan los trozos de la malla), que también es la que `loops::space_loop` restaura al aterrizar.
 
 ## Catálogo de API pública
 

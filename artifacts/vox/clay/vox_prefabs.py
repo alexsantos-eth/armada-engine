@@ -79,7 +79,7 @@ HULL, HULL_DARK, HULL_BLUE = "#d3dae1", "#8a96a6", "#3f6fb0"
 CREAM, SHIP_DARK = "#efe0d6", "#4b3f4a"
 # the glowing mouth of its engines: the only colours that give off light in a render (GLOWING)
 SHIP_FIRE, SHIP_GLOW = "#f7812b", "#ffd76c"
-PLANET_SEA, PLANET_SEA_DEEP, PLANET_LAND = "#2f7ad8", "#2766c0", "#4c9a44"
+PLANET_SEA, PLANET_SEA_DEEP, PLANET_LAND = "#2470d4", "#2766c0", "#4cae42"
 GLOWING = {SHIP_FIRE: 1.5, SHIP_GLOW: 3.0}
 # New colours go at the end: the indices of the files already written must not move.
 PALETTE = [LEAF, LEAF_DARK, LEAF_AUTUMN, ROSETTE, WOOD, BIRCH, BIRCH_MARK, BARK, CUT, MOSS,

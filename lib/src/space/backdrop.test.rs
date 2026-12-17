@@ -67,3 +67,10 @@ fn the_planet_is_lit_by_the_star_and_the_halo_sits_on_the_planet() {
     let centre = halo.iter().map(|v| v.position).sum::<Vec3>() / 4.0;
     assert!((centre - vec3(0.0, LIFT, 0.0)).length() < 1e-5);
 }
+
+#[test]
+fn the_planet_wears_a_stronger_violet_rim_than_in_space() {
+    let rim = lighting().rim;
+    assert!(rim.w > Lighting::for_star([255, 236, 200]).rim.w);
+    assert!(rim.z > rim.x && rim.z > rim.y);
+}

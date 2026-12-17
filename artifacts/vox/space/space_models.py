@@ -173,40 +173,98 @@ def build_meteor(name):
 
 # ------------------------------------------------------------------ planets
 
+# The home planet's continents: (direction, size, weight). Two lobes make the big one, then a
+# middling one and a few small ones, few enough that the sea stays the larger part.
+PLANET_LANDS = [((1.0, -0.3, 0.15), 0.52, 1.0), ((0.75, -0.6, -0.35), 0.4, 1.0),
+                ((0.25, 0.75, 0.55), 0.36, 1.0), ((-0.6, 0.55, -0.45), 0.22, 0.9),
+                ((-0.85, -0.25, 0.45), 0.21, 0.9), ((0.15, -0.35, -0.95), 0.23, 0.9),
+                ((-0.35, -0.85, -0.2), 0.17, 0.85)]
+PLANET_LAND_RISE = 0.9      # voxels the land stands over the sea
+PLANET_BEVEL = 0.2          # mask units the rounded rim of a continent takes
+PLANET_SMOOTH = 0.08        # how softly two continents melt together (smooth max)
+
+
+def _smoothstep(t):
+    t = min(1.0, max(0.0, t))
+    return t * t * (3 - 2 * t)
+
+
+def planet_mask(d, seed=7):
+    """Above 0 on land, below on the sea: round continents, their coasts gently warped, two that
+    touch melting into one curve instead of a crease."""
+    warp = [d[k] + 0.34 * (fbm(d[0] * 1.7 + k * 9, d[1] * 1.7, d[2] * 1.7, seed + 4 + k, 3) - 0.5)
+            for k in range(3)]
+    total = 0.0
+    for c, size, weight in PLANET_LANDS:
+        c = unit(c)
+        gap = math.sqrt(sum((warp[k] - c[k]) ** 2 for k in range(3)))
+        total += math.exp((1 - gap / size) * weight / PLANET_SMOOTH)
+    return PLANET_SMOOTH * math.log(total)
+
+
+def coast_cut(dirs, faces, field, steps=6):
+    """Splits every triangle the coast (field = 0) crosses along it, so the boundary between sea
+    and land is a smooth line instead of the triangles' zigzag. Returns (dirs, faces, sides): the
+    side of each face is True on land."""
+    dirs = [list(d) for d in dirs]
+    values = [field(d) for d in dirs]
+    crossing = {}
+
+    def point(a, b):
+        key = (min(a, b), max(a, b))
+        if key not in crossing:
+            lo, hi = (a, b) if values[a] < 0 else (b, a)
+            t0, t1 = 0.0, 1.0
+            for _ in range(steps):           # bisection on the true field, from sea to land
+                t = (t0 + t1) / 2
+                d = unit([dirs[lo][k] + (dirs[hi][k] - dirs[lo][k]) * t for k in range(3)])
+                if field(d) < 0:
+                    t0 = t
+                else:
+                    t1 = t
+            t = (t0 + t1) / 2
+            crossing[key] = len(dirs)
+            dirs.append(unit([dirs[lo][k] + (dirs[hi][k] - dirs[lo][k]) * t for k in range(3)]))
+            values.append(0.0)
+        return crossing[key]
+
+    out, sides = [], []
+    for face in faces:
+        land = [values[i] >= 0 for i in face]
+        if all(land) or not any(land):
+            out.append(list(face))
+            sides.append(land[0])
+            continue
+        for turn in range(3):                # the corner alone on its side comes first
+            a, b, c = face[turn], face[(turn + 1) % 3], face[(turn + 2) % 3]
+            if land[turn] != land[(turn + 1) % 3] and land[turn] != land[(turn + 2) % 3]:
+                break
+        ab, ac = point(a, b), point(a, c)
+        alone = values[a] >= 0
+        out += [[a, ab, ac], [ab, b, c], [ab, c, ac]]
+        sides += [alone, not alone, not alone]
+    return dirs, out, sides
+
+
 def build_planet(radius=24, seed=7):
-    """The home planet, a ball of plasticine: a blue sea pitted like pressed clay, and a few
-    fat green continents that swell out of it with a paler rolled rim."""
-    rnd = random.Random(seed)
-    lands = [(unit((1.0, -0.55, 0.1)), 0.5, 1.0), (unit((1.0, 0.1, -0.45)), 0.4, 1.0),
-             (unit((0.75, -0.05, 0.55)), 0.3, 1.0), (unit((0.6, 0.75, 0.35)), 0.3, 1.0),
-             (unit((-0.25, 0.8, 0.6)), 0.32, 0.9), (unit((-0.9, 0.05, 0.3)), 0.22, 0.8),
-             (unit((0.3, 0.85, -0.5)), 0.22, 0.8), (unit((0.2, -0.5, -0.85)), 0.3, 0.85),
-             (unit((-0.5, -0.6, 0.6)), 0.2, 0.8)]
-
-    def mask(d):
-        warp = [d[k] + 0.5 * (fbm(d[0] * 1.6 + k * 9, d[1] * 1.6, d[2] * 1.6, seed + 4 + k, 3) - 0.5) for k in range(3)]
-        m = -1.0
-        for c, size, weight in lands:
-            gap = math.sqrt(sum((warp[k] - c[k]) ** 2 for k in range(3)))
-            m = max(m, (1 - gap / size) * weight)
-        return m
-
+    """The home planet, a smooth ball of plasticine: a polished blue sea and a few round green
+    continents that stand a little over it with a soft rounded rim, the coast a clean curve."""
     def top(d):
-        m = mask(d)
-        rise = math.sin(min(1.0, max(0.0, m / 0.16)) * math.pi / 2) * 2.2
-        if 0 < m < 0.06:                                  # the rim rolls over
-            rise += 0.5 * math.sin(m / 0.06 * math.pi)
-        pit = fbm(d[0] * 26, d[1] * 26, d[2] * 26, seed + 2, 2) - 0.5
-        lump = fbm(d[0] * 5, d[1] * 5, d[2] * 5, seed + 8, 3) - 0.5
-        return radius + rise + pit * 0.55 + lump * 0.7
+        m = planet_mask(d, seed)
+        rise = PLANET_LAND_RISE * _smoothstep(m / PLANET_BEVEL)
+        swell = fbm(d[0] * 3, d[1] * 3, d[2] * 3, seed + 8, 2) - 0.5
+        if m > 0:                              # the clay of the land, pressed very lightly
+            pit = fbm(d[0] * 14, d[1] * 14, d[2] * 14, seed + 2, 2) - 0.5
+            return radius + rise + swell * 0.3 + pit * 0.12 * _smoothstep(m / PLANET_BEVEL)
+        return radius + swell * 0.18
 
-    def colour_of(d):
-        m = mask(d)
-        if m <= 0:
-            return kit.PLANET_SEA_DEEP if fbm(d[0] * 4, d[1] * 4, d[2] * 4, seed + 6, 3) > 0.62 else kit.PLANET_SEA
-        return kit.PLANET_LAND
-
-    return round_body(6, top, colour_of)
+    dirs, faces = icosphere(5)
+    dirs, faces, sides = coast_cut(dirs, faces, lambda d: planet_mask(d, seed))
+    mesh = mesh_lib.Mesh()
+    mesh.verts = [[c * top(d) for c in d] for d in dirs]
+    mesh.faces = faces
+    mesh.colours = [kit.PLANET_LAND if land else kit.PLANET_SEA for land in sides]
+    return mesh
 
 
 def build_clouds(radius=28, seed=3):

@@ -22,11 +22,11 @@ const LIFT: f32 = 0.16;
 /// Axial tilt, radians, and the turn of the planet in radians a second.
 const TILT: f32 = 0.35;
 const SPIN: f32 = 0.32;
-/// The colour of the star that lights the planet.
-const STAR: [u8; 3] = [255, 236, 200];
+/// The light that rings the whole edge of the planet, violet like the halo: colour and strength.
+const RIM: Vec4 = vec4(0.6, 0.5, 1.0, 1.25);
 /// The glow around the planet: its half-size in radii and its colour.
-const HALO_HALF: f32 = 1.55;
-const HALO: [u8; 4] = [150, 110, 255, 130];
+const HALO_HALF: f32 = 1.3;
+const HALO: [u8; 4] = [150, 110, 255, 190];
 /// The draw-call capacity the planet's chunks need, which is also the game's from the first frame
 /// (the sprites fit it as well): see [`BASE_VERTICES`].
 pub(crate) const BASE_VERTICES: usize = 10000;
@@ -55,6 +55,17 @@ pub(super) fn planet_matrix(seconds: f64, body_radius: f32) -> Mat4 {
         * Mat4::from_rotation_z(TILT)
         * Mat4::from_rotation_y(SPIN * seconds as f32)
         * Mat4::from_scale(Vec3::splat(1.0 / body_radius))
+}
+
+/// A white key light with a dim violet fill, so the clay keeps its colours, and the strong violet
+/// rim the planet wears on the loading screen.
+pub(super) fn lighting() -> Lighting {
+    Lighting {
+        sun_color: vec3(0.95, 0.92, 0.88),
+        ambient_top: vec3(0.2, 0.2, 0.3),
+        ambient_bottom: vec3(0.1, 0.08, 0.18),
+        rim: RIM,
+    }
 }
 
 /// The camera looking at the planet from `eye`, before it is pointed at a target.
@@ -181,18 +192,19 @@ impl PlanetBackdrop {
             ..lens(eye)
         });
         self.sky.draw(&self.glow, eye);
-        self.lit.bind(&Lighting::for_star(STAR), eye);
+        // Behind the planet, which covers its middle: the glow only shows round the edge.
+        let halo = [halo()];
+        self.glow.bind();
+        self.glow
+            .draw(&mesh_of(&halo), Mat4::IDENTITY, Falloff::Soft);
+        self.glow.release();
+        self.lit.bind(&lighting(), eye);
         self.lit.draw(
             &self.planet,
             planet_matrix(seconds, self.planet.body_radius),
             &surface(),
         );
         self.lit.release();
-        let halo = [halo()];
-        self.glow.bind();
-        self.glow
-            .draw(&mesh_of(&halo), Mat4::IDENTITY, Falloff::Soft);
-        self.glow.release();
         set_default_camera();
         target
     }

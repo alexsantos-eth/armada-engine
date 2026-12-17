@@ -8,12 +8,13 @@ Ruta clay del proyecto, sin vóxeles (ver `lib/docs/ESPACIO.md` 3.3 y la skill `
   cilindros, `vox_prefabs`, único `PALETTE`) y escribe `data.json` (y `parts.json` en `ship` y
   `gate`, sus piezas) en `lib/assets/space/<nombre>/`. Modelos: `ship` (la misma
   `vox_prefabs.ship()` que la nave estrellada del spawn, escalada a 42 de largo), `meteor_a..d`
-  (rocas redondeadas en grises oscuros), `planet_home` (esfera con océano, arena, hierba y
-  bosquetes), `planet_clouds` (bolsas sueltas), `star` y `gate` (anillo de piedra con runas).
+  (rocas redondeadas en grises oscuros), `planet_home` (esfera lisa de plastilina: mar azul pulido y pocos
+  continentes verdes redondos, poco elevados y de borde redondeado; la costa se corta por la línea
+  del contorno, `coast_cut`, para que no salgan dientes de sierra), `planet_clouds` (bolsas sueltas), `star` y `gate` (anillo de piedra con runas).
 - `space_mesh.py` — formas → mallas de `../clay/mesh_lib.py` en Blender (`bpy`), un material por
   color → triangulado y decimado al presupuesto → un vértice por esquina y color (bordes de color
   nítidos) → centrado en la caja → `lib/content/space/<nombre>.mesh` y `manifest.json`.
-  Presupuestos (triángulos): nave 16000, planeta 30000, nubes 4000, estrella 4000, meteoro 1500,
+  Presupuestos (triángulos): nave 16000, planeta 60000 (sin decimar: el decimado rompía la costa), nubes 4000, estrella 4000, meteoro 1500,
   portal 5000.
 
 `lib/content/space/` es salida regenerable: no se edita a mano.

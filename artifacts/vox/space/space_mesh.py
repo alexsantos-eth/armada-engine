@@ -30,7 +30,7 @@ ROOT = os.path.normpath(os.path.join(HERE, "..", "..", ".."))
 OUT = os.path.join(ROOT, "lib", "content", "space")
 PREVIEWS = "/tmp/claude-0/space-previews"
 
-BUDGET = {"ship": 16000, "planet_home": 30000, "planet_clouds": 4000, "star": 4000,
+BUDGET = {"ship": 16000, "planet_home": 60000, "planet_clouds": 4000, "star": 4000,
           "meteor_a": 1500, "meteor_b": 1500, "meteor_c": 1500, "meteor_d": 1500, "gate": 5000}
 
 
