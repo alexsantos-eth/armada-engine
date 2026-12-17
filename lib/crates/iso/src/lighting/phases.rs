@@ -155,7 +155,7 @@ pub const DUSK: PhaseLight = PhaseLight {
     shadow_strength: 0.7,
 };
 
-/// Night: a dim moon whose shadows would not show; the fires throw the night's shadows instead.
+/// Night: a dim moon, its shadows soft and faint but the same ambient kind as the day's.
 pub const NIGHT: PhaseLight = PhaseLight {
     shadow: ShadowProjection {
         dir_x: 0.6,
@@ -163,7 +163,7 @@ pub const NIGHT: PhaseLight = PhaseLight {
         stretch: 0.6,
         alpha: 0.2,
     },
-    shadow_strength: 0.0,
+    shadow_strength: 0.7,
 };
 
 #[cfg(test)]
