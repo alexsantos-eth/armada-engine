@@ -176,11 +176,15 @@ def build_meteor(name):
 # The home planet's continents: (direction, size, weight). Two lobes make the big one, then a
 # middling one and two smaller ones: wide land, no scatter of islets.
 PLANET_LANDS = [((1.0, -0.3, 0.15), 0.72, 1.0), ((0.7, -0.65, -0.4), 0.55, 1.0),
-                ((0.2, 0.75, 0.6), 0.55, 1.0), ((-0.7, 0.5, -0.45), 0.42, 0.95),
-                ((-0.75, -0.35, 0.5), 0.36, 0.9)]
+                ((0.2, 0.75, 0.6), 0.55, 1.0), ((-0.7, 0.5, -0.45), 0.5, 0.95),
+                ((-0.75, -0.35, 0.5), 0.47, 0.9)]
 PLANET_LAND_RISE = 0.9      # voxels the land stands over the sea
 PLANET_BEVEL = 0.2          # mask units the rounded rim of a continent takes
 PLANET_SHORE = 0.14         # mask units of smooth sea along the coast, where the dents fade out
+# The sea's tones, lightest to darkest, and where the noise steps from one to the next: each
+# step is cut along its own smooth curve, like the coast.
+PLANET_SEA_TONES = [kit.PLANET_SEA_LIGHT, kit.PLANET_SEA, kit.PLANET_SEA_DEEP, kit.PLANET_SEA_DEEPER]
+PLANET_TONE_STEPS = [0.4, 0.5, 0.6]
 PLANET_SMOOTH = 0.08        # how softly two continents melt together (smooth max)
 
 
@@ -202,9 +206,9 @@ def planet_mask(d, seed=7):
     return PLANET_SMOOTH * math.log(total)
 
 
-def coast_cut(dirs, faces, field, steps=8, snap=0.25):
-    """Splits every triangle the coast (field = 0) crosses along it, so the boundary between sea
-    and land is a smooth line instead of the triangles' zigzag. A corner that the coast passes
+def contour_cut(dirs, faces, field, steps=8, snap=0.25):
+    """Splits every triangle the contour field = 0 (the coast, or a step between two tones)
+    crosses along it, so the boundary is a smooth line instead of the triangles' zigzag. A corner that the coast passes
     close by is moved onto it instead of cut off, so no thin sliver (with its dark, bent normal)
     is left along the shore. Returns (dirs, faces, sides): the side of each face is True on land."""
     dirs = [list(d) for d in dirs]
@@ -291,12 +295,22 @@ def build_planet(radius=24, seed=7):
         calm = _smoothstep(-m / PLANET_SHORE)  # the dents fade out towards the coast
         return radius + swell * 0.18 + (pit * 0.34 + dent * 0.22) * calm   # the sea: pressed clay
 
+    def tone(d):
+        return fbm(d[0] * 2.6, d[1] * 2.6, d[2] * 2.6, seed + 6, 2)
+
     dirs, faces = icosphere(5)
-    dirs, faces, sides = coast_cut(dirs, faces, lambda d: planet_mask(d, seed))
+    for step in PLANET_TONE_STEPS:           # the tones first, the coast last (it stays exact)
+        dirs, faces, _ = contour_cut(dirs, faces, lambda d, step=step: tone(d) - step)
+    dirs, faces, sides = contour_cut(dirs, faces, lambda d: planet_mask(d, seed))
+
+    def sea(face):
+        middle = unit([sum(dirs[i][k] for i in face) for k in range(3)])
+        return PLANET_SEA_TONES[sum(tone(middle) > step for step in PLANET_TONE_STEPS)]
+
     mesh = mesh_lib.Mesh()
     mesh.verts = [[c * top(d) for c in d] for d in dirs]
     mesh.faces = faces
-    mesh.colours = [kit.PLANET_LAND if land else kit.PLANET_SEA for land in sides]
+    mesh.colours = [kit.PLANET_LAND if land else sea(face) for face, land in zip(faces, sides)]
     return mesh
 
 

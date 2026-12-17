@@ -79,7 +79,9 @@ HULL, HULL_DARK, HULL_BLUE = "#d3dae1", "#8a96a6", "#3f6fb0"
 CREAM, SHIP_DARK = "#efe0d6", "#4b3f4a"
 # the glowing mouth of its engines: the only colours that give off light in a render (GLOWING)
 SHIP_FIRE, SHIP_GLOW = "#f7812b", "#ffd76c"
-PLANET_SEA, PLANET_SEA_DEEP, PLANET_LAND = "#2470d4", "#2766c0", "#4cae42"
+PLANET_SEA, PLANET_SEA_DEEP, PLANET_LAND = "#2470d4", "#1f63c2", "#4cae42"
+# more tones of the home planet's sea, lighter and darker than PLANET_SEA
+PLANET_SEA_LIGHT, PLANET_SEA_DEEPER = "#2c80e4", "#1b57b0"
 GLOWING = {SHIP_FIRE: 1.5, SHIP_GLOW: 3.0}
 # New colours go at the end: the indices of the files already written must not move.
 PALETTE = [LEAF, LEAF_DARK, LEAF_AUTUMN, ROSETTE, WOOD, BIRCH, BIRCH_MARK, BARK, CUT, MOSS,
@@ -97,7 +99,7 @@ PALETTE = [LEAF, LEAF_DARK, LEAF_AUTUMN, ROSETTE, WOOD, BIRCH, BIRCH_MARK, BARK,
            LEAF_DRY, CHAR, COPPER, FLINT, COPPER_BRIGHT, HANDLE, NET, BONE_EDGE,
            WATER, WATER_DEEP, GLASS, SNOW, SNOW_SHADE, ICE,
            HULL, HULL_DARK, HULL_BLUE, CREAM, SHIP_DARK, SHIP_FIRE, SHIP_GLOW,
-           PLANET_SEA, PLANET_SEA_DEEP, PLANET_LAND]
+           PLANET_SEA, PLANET_SEA_DEEP, PLANET_LAND, PLANET_SEA_LIGHT, PLANET_SEA_DEEPER]
 
 
 def box(x, y, z0, sx, sy, sz, color, r):
