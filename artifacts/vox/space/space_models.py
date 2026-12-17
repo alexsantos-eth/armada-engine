@@ -180,6 +180,7 @@ PLANET_LANDS = [((1.0, -0.3, 0.15), 0.72, 1.0), ((0.7, -0.65, -0.4), 0.55, 1.0),
                 ((-0.75, -0.35, 0.5), 0.36, 0.9)]
 PLANET_LAND_RISE = 0.9      # voxels the land stands over the sea
 PLANET_BEVEL = 0.2          # mask units the rounded rim of a continent takes
+PLANET_SHORE = 0.14         # mask units of smooth sea along the coast, where the dents fade out
 PLANET_SMOOTH = 0.08        # how softly two continents melt together (smooth max)
 
 
@@ -201,45 +202,75 @@ def planet_mask(d, seed=7):
     return PLANET_SMOOTH * math.log(total)
 
 
-def coast_cut(dirs, faces, field, steps=6):
+def coast_cut(dirs, faces, field, steps=8, snap=0.25):
     """Splits every triangle the coast (field = 0) crosses along it, so the boundary between sea
-    and land is a smooth line instead of the triangles' zigzag. Returns (dirs, faces, sides): the
-    side of each face is True on land."""
+    and land is a smooth line instead of the triangles' zigzag. A corner that the coast passes
+    close by is moved onto it instead of cut off, so no thin sliver (with its dark, bent normal)
+    is left along the shore. Returns (dirs, faces, sides): the side of each face is True on land."""
     dirs = [list(d) for d in dirs]
     values = [field(d) for d in dirs]
+
+    def sign(i):
+        return 0 if values[i] == 0 else (1 if values[i] > 0 else -1)
+
+    def crossing_at(a, b):
+        """The point where the coast crosses edge a-b, and how far along it from a (0..1)."""
+        lo, hi = (a, b) if values[a] < 0 else (b, a)
+        t0, t1 = 0.0, 1.0
+        for _ in range(steps):              # bisection on the true field, from sea to land
+            t = (t0 + t1) / 2
+            d = unit([dirs[lo][k] + (dirs[hi][k] - dirs[lo][k]) * t for k in range(3)])
+            if field(d) < 0:
+                t0 = t
+            else:
+                t1 = t
+        t = (t0 + t1) / 2
+        d = unit([dirs[lo][k] + (dirs[hi][k] - dirs[lo][k]) * t for k in range(3)])
+        return d, (t if lo == a else 1 - t)
+
+    edges = set()
+    for face in faces:
+        for n in range(3):
+            a, b = face[n], face[(n + 1) % 3]
+            edges.add((min(a, b), max(a, b)))
+    for a, b in sorted(edges):              # snap the corners the coast nearly touches
+        if sign(a) * sign(b) < 0:
+            d, t = crossing_at(a, b)
+            if t < snap:
+                dirs[a], values[a] = d, 0.0
+            elif t > 1 - snap:
+                dirs[b], values[b] = d, 0.0
+
     crossing = {}
 
     def point(a, b):
         key = (min(a, b), max(a, b))
         if key not in crossing:
-            lo, hi = (a, b) if values[a] < 0 else (b, a)
-            t0, t1 = 0.0, 1.0
-            for _ in range(steps):           # bisection on the true field, from sea to land
-                t = (t0 + t1) / 2
-                d = unit([dirs[lo][k] + (dirs[hi][k] - dirs[lo][k]) * t for k in range(3)])
-                if field(d) < 0:
-                    t0 = t
-                else:
-                    t1 = t
-            t = (t0 + t1) / 2
             crossing[key] = len(dirs)
-            dirs.append(unit([dirs[lo][k] + (dirs[hi][k] - dirs[lo][k]) * t for k in range(3)]))
+            dirs.append(crossing_at(a, b)[0])
             values.append(0.0)
         return crossing[key]
 
     out, sides = [], []
     for face in faces:
-        land = [values[i] >= 0 for i in face]
-        if all(land) or not any(land):
+        signs = [sign(i) for i in face]
+        if not (1 in signs and -1 in signs):
             out.append(list(face))
-            sides.append(land[0])
+            sides.append(1 in signs or -1 not in signs)
             continue
-        for turn in range(3):                # the corner alone on its side comes first
-            a, b, c = face[turn], face[(turn + 1) % 3], face[(turn + 2) % 3]
-            if land[turn] != land[(turn + 1) % 3] and land[turn] != land[(turn + 2) % 3]:
+        if 0 in signs:                      # one corner on the coast: cut the opposite edge
+            n = signs.index(0)
+            z, b, c = face[n], face[(n + 1) % 3], face[(n + 2) % 3]
+            x = point(b, c)
+            out += [[z, b, x], [z, x, c]]
+            sides += [sign(b) > 0, sign(c) > 0]
+            continue
+        for turn in range(3):               # the corner alone on its side comes first
+            if signs[turn] != signs[(turn + 1) % 3] and signs[turn] != signs[(turn + 2) % 3]:
                 break
+        a, b, c = face[turn], face[(turn + 1) % 3], face[(turn + 2) % 3]
         ab, ac = point(a, b), point(a, c)
-        alone = values[a] >= 0
+        alone = signs[turn] > 0
         out += [[a, ab, ac], [ab, b, c], [ab, c, ac]]
         sides += [alone, not alone, not alone]
     return dirs, out, sides
@@ -257,7 +288,8 @@ def build_planet(radius=24, seed=7):
         if m > 0:                              # the clay of the land, pressed lightly
             return radius + rise + swell * 0.3 + pit * 0.16 * _smoothstep(m / PLANET_BEVEL)
         dent = fbm(d[0] * 9, d[1] * 9, d[2] * 9, seed + 11, 2) - 0.5
-        return radius + swell * 0.18 + pit * 0.34 + dent * 0.22   # the sea: thumb-pressed clay
+        calm = _smoothstep(-m / PLANET_SHORE)  # the dents fade out towards the coast
+        return radius + swell * 0.18 + (pit * 0.34 + dent * 0.22) * calm   # the sea: pressed clay
 
     dirs, faces = icosphere(5)
     dirs, faces, sides = coast_cut(dirs, faces, lambda d: planet_mask(d, seed))
