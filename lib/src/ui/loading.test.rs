@@ -1,7 +1,6 @@
 use super::{
     MESSAGE_SECONDS, MESSAGES, Mode, ModePicker, PULSE_GROWTH, PULSE_SECONDS, TAP, advance_share,
-    backdrop_path, cover_rect, line_key, loading_layout, message_at, message_size, mode_at,
-    mode_layout, wrap_lines,
+    line_key, loading_layout, message_at, message_size, mode_at, mode_layout, wrap_lines,
 };
 
 #[test]
@@ -31,17 +30,6 @@ fn the_fill_grows_with_the_share_and_stays_inside_the_bar() {
     assert!((half.fill.w * 2.0 - full.fill.w).abs() < 0.01);
     assert!(full.fill.x + full.fill.w <= full.bar.x + full.bar.w);
     assert_eq!(loading_layout(800.0, 600.0, 7.0), full);
-}
-
-#[test]
-fn the_backdrop_covers_the_screen_whatever_its_shape() {
-    for (width, height) in [(1280.0, 720.0), (390.0, 844.0), (800.0, 800.0)] {
-        let cover = cover_rect(width, height, 16.0 / 9.0);
-        assert!(cover.x <= 0.01 && cover.y <= 0.01);
-        assert!(cover.x + cover.w >= width - 0.01 && cover.y + cover.h >= height - 0.01);
-        assert!((cover.w / cover.h - 16.0 / 9.0).abs() < 0.01);
-        assert!((cover.x + cover.w / 2.0 - width / 2.0).abs() < 0.01);
-    }
 }
 
 #[test]
@@ -109,20 +97,6 @@ fn the_bar_catches_up_with_the_load_and_fills_only_when_it_is_over() {
     }
     assert!(shown > 0.999);
     assert!(advance_share(0.97, 0.3, 1.0) <= 0.97);
-}
-
-#[test]
-fn the_picture_follows_the_shape_of_the_screen() {
-    assert!(backdrop_path(1280.0, 720.0).ends_with("landscape.png"));
-    assert!(backdrop_path(390.0, 844.0).ends_with("portrait.png"));
-    assert!(backdrop_path(800.0, 800.0).ends_with("landscape.png"));
-    for path in [backdrop_path(2.0, 1.0), backdrop_path(1.0, 2.0)] {
-        assert!(
-            std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-                .join(path)
-                .is_file()
-        );
-    }
 }
 
 #[test]

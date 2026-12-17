@@ -1,24 +1,13 @@
 //! The loading screen: what is being loaded above the kit's progress bar, at the bottom, over the
-//! planet picture (the kit's brown while that is not loaded).
+//! turning clay planet (the plain ground while that is not loaded).
 
 use iso::i18n::tr;
 use macroquad::prelude::*;
 
+use crate::space::PlanetBackdrop;
+
 use super::draw::{draw_label, draw_piece, fit_size, rgb, sunk, text_width};
 use super::skin::ClaySkin;
-
-/// Where the planet pictures live under `content/`: one drawn for a wide screen, one for a tall one.
-const BACKDROP_LANDSCAPE: &str = "content/ui/loading_backdrop_landscape.png";
-const BACKDROP_PORTRAIT: &str = "content/ui/loading_backdrop_portrait.png";
-
-/// The picture that fits a screen `width` by `height`, so only one of them is downloaded.
-pub(crate) fn backdrop_path(width: f32, height: f32) -> &'static str {
-    if height > width {
-        BACKDROP_PORTRAIT
-    } else {
-        BACKDROP_LANDSCAPE
-    }
-}
 
 /// The text key shown on the web until a tap unlocks the sound.
 pub(crate) const TAP: &str = "load.tap";
@@ -95,7 +84,7 @@ pub(super) fn message_at(seconds: f64) -> String {
     tr(&line_key((turn * STRIDE) % MESSAGES))
 }
 
-/// The dark purple of the planet pictures: what shows behind and before them.
+/// The dark purple of the sky: what shows behind the planet and before it loads.
 const GROUND: [u8; 3] = [0x17, 0x0c, 0x34];
 
 /// How long one beat of the "tap to start" pulse takes, and how much bigger the text gets at its peak.
@@ -196,7 +185,7 @@ pub(super) fn advance_share(shown: f32, real: f32, dt: f32) -> f32 {
 #[derive(Clone, Copy)]
 pub(crate) struct LoadingScreen<'a> {
     enabled: bool,
-    backdrop: Option<&'a Texture2D>,
+    backdrop: Option<&'a PlanetBackdrop>,
     skin: Option<&'a ClaySkin>,
 }
 
@@ -209,7 +198,7 @@ thread_local! {
 impl<'a> LoadingScreen<'a> {
     pub(crate) fn new(
         enabled: bool,
-        backdrop: Option<&'a Texture2D>,
+        backdrop: Option<&'a PlanetBackdrop>,
         skin: Option<&'a ClaySkin>,
     ) -> Self {
         Self {
@@ -261,37 +250,17 @@ impl<'a> LoadingScreen<'a> {
     }
 }
 
-/// The rectangle that covers a `width` by `height` screen with a picture of `aspect` (width over
-/// height), centred, cropping what spills over.
-pub(super) fn cover_rect(width: f32, height: f32, aspect: f32) -> Rect {
-    let (w, h) = if width / height > aspect {
-        (width, width / aspect)
-    } else {
-        (height * aspect, height)
-    };
-    Rect::new((width - w) / 2.0, (height - h) / 2.0, w, h)
-}
-
 /// Paints one frame of the loading screen. With no kit (not loaded yet, or missing) it paints the
 /// backdrop or the plain ground, and nothing else.
-fn draw_loading(backdrop: Option<&Texture2D>, skin: Option<&ClaySkin>, share: f32, message: &str) {
+fn draw_loading(
+    backdrop: Option<&PlanetBackdrop>,
+    skin: Option<&ClaySkin>,
+    share: f32,
+    message: &str,
+) {
     clear_background(rgb(GROUND, 1.0));
     if let Some(backdrop) = backdrop {
-        let cover = cover_rect(
-            screen_width(),
-            screen_height(),
-            backdrop.width() / backdrop.height(),
-        );
-        draw_texture_ex(
-            backdrop,
-            cover.x,
-            cover.y,
-            WHITE,
-            DrawTextureParams {
-                dest_size: Some(vec2(cover.w, cover.h)),
-                ..Default::default()
-            },
-        );
+        backdrop.draw(1.0);
     }
     let Some(skin) = skin else { return };
     draw_pieces(skin, share, message);
@@ -391,39 +360,24 @@ pub(crate) fn draw_modes(skin: &ClaySkin) {
 
 /// Lays the loading screen's `backdrop` (or the plain ground) over whatever is on screen at
 /// `alpha`, for the opening shot to fade out of.
-pub(crate) fn draw_fade(backdrop: Option<&Texture2D>, alpha: f32) {
+pub(crate) fn draw_fade(backdrop: Option<&PlanetBackdrop>, alpha: f32) {
     if alpha <= 0.0 {
         return;
     }
-    let Some(backdrop) = backdrop else {
-        draw_rectangle(
+    match backdrop {
+        Some(backdrop) => backdrop.draw(alpha),
+        None => draw_rectangle(
             0.0,
             0.0,
             screen_width(),
             screen_height(),
             rgb(GROUND, alpha),
-        );
-        return;
-    };
-    let cover = cover_rect(
-        screen_width(),
-        screen_height(),
-        backdrop.width() / backdrop.height(),
-    );
-    draw_texture_ex(
-        backdrop,
-        cover.x,
-        cover.y,
-        Color::new(1.0, 1.0, 1.0, alpha),
-        DrawTextureParams {
-            dest_size: Some(vec2(cover.w, cover.h)),
-            ..Default::default()
-        },
-    );
+        ),
+    }
 }
 
 /// The loading screen held at `share` over its picture, as a scripted scene captures it.
-pub(crate) fn draw_hold(backdrop: Option<&Texture2D>, skin: &ClaySkin, share: f32) {
+pub(crate) fn draw_hold(backdrop: Option<&PlanetBackdrop>, skin: &ClaySkin, share: f32) {
     draw_loading(backdrop, Some(skin), share, &tr(&line_key(9)));
 }
 
