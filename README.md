@@ -14,7 +14,7 @@
 
 **Yorch Adventure** (nombre en clave *Armada*) es un juego de exploración y supervivencia isométrico escrito en Rust sobre [Macroquad], y corre nativo (macOS) y en la web (WASM). El terreno se genera desde una semilla y se transmite por trozos (*chunks*) a medida que avanzas, con sombras dinámicas que giran con el ciclo día/atardecer/noche, luces puntuales, reflejos en el agua, partículas y sonido posicional.
 
-El protagonista camina, corre, salta (doble salto con voltereta), nada, trepa y puede ponerse un jetpack para volar. Recolecta madera, piedra y plantas con las herramientas que lleva, vende en el puesto de mercado de las aldeas y compra mejoras con las monedas ganadas. El bucle completo (herramientas, tienda, naves y nuevos planetas) está en el [diseño del juego](lib/docs/GDD.md).
+El protagonista camina, corre, salta (doble salto con voltereta), nada, trepa y puede ponerse un jetpack para volar. Recolecta madera, piedra y plantas con las herramientas que lleva, vende en el puesto de mercado de las aldeas, compra materiales y mejora sus herramientas en la herrería con las monedas ganadas. El bucle completo (herramientas, tienda, naves y nuevos planetas) está en el [diseño del juego](lib/docs/GDD.md).
 
 <p align="center">
   <img src="./lib/reference/reference.png" alt="Captura reciente del juego: el mono protagonista en el punto de aparición, con el terreno isométrico a su alrededor" width="800" />
@@ -26,7 +26,7 @@ El protagonista camina, corre, salta (doble salto con voltereta), nada, trepa y 
 
 | Componente | Versión |
 |------------|---------|
-| **Juego (iso-core)** | **0.138.0** |
+| **Juego (iso-core)** | **0.139.0** |
 | Dominio sin gráficos (`iso`) | 0.2.0 |
 | Gráficos / ventana | Macroquad 0.4.16 |
 | Lenguaje | Rust 1.99.1 (edición 2024) |
@@ -35,14 +35,17 @@ El protagonista camina, corre, salta (doble salto con voltereta), nada, trepa y 
 
 ## ✨ Características
 
-- 🌍 **Mundo procedural** por semilla: biomas (bosque, playa, tundra, nieve, desierto…), colocación con WFC, caminos, escaleras y aldeas con zonas.
-- 🌅 **Ciclo día/atardecer/noche** con sombras horneadas y de volumen, relieve por mapas de normales, luces de fogata y de faroles, rayos de luz y profundidad de campo.
+- 🌍 **Mundo procedural** por semilla: biomas (bosque templado, taiga, bosque de otoño, sabana y tundra, con playas, arena y nieve), colocación con WFC, caminos, escaleras y aldeas con zonas, letreros en las salidas y la nave estrellada del jugador.
+- 🌅 **Ciclo día/atardecer/noche** con sombras horneadas y de volumen, relieve por mapas de normales, luces de fogata y de faroles, ventanas encendidas de noche, rayos de luz, bloom y profundidad de campo. Un reloj del día muestra la fase.
 - 🏃 **Movimiento completo:** caminar, correr, saltar, doble salto con voltereta, nadar, trepar y jetpack.
 - 🪓 **Recolección** de árboles, rocas y plantas con herramientas, con drops, imán al recoger e inventario en una barra de slots.
-- 🛒 **Economía:** monedas, tienda en el puesto de mercado y estante diario.
-- 🐰 **Fauna y aldeanos:** cangrejos, conejos, gallinas y habitantes de las aldeas.
+- 🛒 **Economía:** monedas, puesto de mercado (materiales) y herrería con estante diario de herramientas; los ítems tienen rareza.
+- 🗺️ **Minimapa** redondo con brújula y un único menú de mochila.
+- 🐰 **Fauna:** cangrejos en la arena, conejos en la hierba, ciervos en el bosque y gallinas en las aldeas.
 - 🚀 **Minijuego espacial** 3D en tercera persona (ruta `/space`) para viajar entre planetas.
-- 🧰 **Editor** de mundos en la ruta `/maker`.
+- 🧰 **Editor** de mundos en la ruta `/maker` (modo «Creativo» de la pantalla de carga, o `--maker` en nativo).
+- 🌐 **Español e inglés** (`--lang=` en nativo, `?lang=` en la web).
+- 💾 **Guardado** de la partida.
 - 📱 **Controles táctiles** con un único joystick flotante, pensados para jugar a una mano.
 - 🎵 **Sonido** generado desde patrones de [Strudel](https://strudel.cc), con volumen según la distancia.
 - 🎨 **Arte clay**: piezas de un kit de prefabs armadas en código y renderizadas como mallas en Blender.
@@ -60,11 +63,14 @@ El protagonista camina, corre, salta (doble salto con voltereta), nada, trepa y 
 | Jetpack | `J` (poner/quitar); con él, mantener `Espacio` en el aire | Interruptor del HUD |
 | Recolectar | Mantener `E` junto al objeto | Mantener el joystick quieto |
 | Guardar partida | `F5` o `Ctrl+S` | — |
+| Mochila | `I` (`Esc` la cierra) | Botón del HUD |
+| Minimapa | `M` | Botón de brújula |
+| Reloj del día | `C` | Botón del reloj |
 | Alternar terreno / rejilla | `T` | — |
 | Ver rendimiento | `P` | — |
 | Mostrar/ocultar el panel | `H` | — |
 
-En el editor `/maker`, `1`–`7` eligen herramienta, `R` gira la entidad y `Ctrl+Z` deshace.
+En el editor `/maker`, `1`–`7` eligen herramienta, `R` gira la entidad, `H` muestra los datos y el botón de la barra deshace.
 
 ---
 
@@ -123,19 +129,22 @@ armada-engine/
 ├── netlify.toml              # despliegue web
 ├── lib/                      # el juego (Rust + Macroquad)
 │   ├── Cargo.toml            # workspace; paquete iso-core
-│   ├── src/                  # cliente: game, player, terrain, lighting, gui, space…
-│   ├── crates/iso/           # dominio sin dependencias gráficas
+│   ├── src/                  # cliente: app, game, player, terrain, rendering, lighting, ui, gui, npc, shop, space, maker, touch…
+│   ├── crates/iso/           # dominio sin dependencias gráficas (mundo, biomas, economía, npc, ai, i18n…)
 │   ├── assets/               # fuente de todo asset: sprites, normales, parts.json, prefabs, iconos
 │   ├── data/                 # catálogos a mano: entities, biomes, items, economy, settlements, wfc
 │   ├── content/              # empaquetados y salidas regenerables: atlas, ui, sounds, fonts
 │   ├── scenes/               # escenas JSON del testbed y de las capturas de los PR
 │   ├── web/                  # shell web y kit de UI clay (HTML/CSS) en web/ui
 │   ├── music/                # patrones de sonido (.strudel)
-│   ├── scripts/              # run-native, run-scene, build-web, export-ui…
+│   ├── scripts/              # run-native, run-scene, build-web, build-atlas, export-ui…
+│   ├── packaging/            # icono de la app de macOS
 │   ├── docs/                 # arquitectura, GDD, pipeline de assets, testbed, CI…
 │   └── reference/            # capturas del README
-├── artifacts/vox/            # generadores de piezas voxel y scripts de Blender
-└── tools/sound-export/       # render de los patrones Strudel a WAV
+├── artifacts/vox/            # generadores en código (clay, player, crab, rabbit, chicken, deer, space) y scripts de Blender
+├── tools/sound-export/       # render de los patrones Strudel a WAV
+├── .github/                  # CI, capturas de PR y sincronía del README
+└── .claude/ y .agents/       # instrucciones y skills del repo
 ```
 
 `lib/content/` nunca se edita a mano: se regenera con los scripts del proyecto.
@@ -151,7 +160,7 @@ armada-engine/
 | Testbed de escenas | [`TESTBED.md`](lib/docs/TESTBED.md) |
 | Aldeas y colocación | [`SETTLEMENT-ZONES.md`](lib/docs/SETTLEMENT-ZONES.md), [`WFC-PLACEMENT.md`](lib/docs/WFC-PLACEMENT.md) |
 | Espacio y planetas | [`ESPACIO.md`](lib/docs/ESPACIO.md), [`PLANETAS.md`](lib/docs/PLANETAS.md) |
-| Prácticas y CI | [`PRACTICES.md`](lib/docs/PRACTICES.md), [`CI.md`](lib/docs/CI.md) |
+| Prácticas, estructura de archivos y CI | [`PRACTICES.md`](lib/docs/PRACTICES.md), [`FILE_STRUCTURE.md`](lib/docs/FILE_STRUCTURE.md), [`CI.md`](lib/docs/CI.md) |
 
 ---
 
