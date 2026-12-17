@@ -20,10 +20,12 @@ const LIFT: f32 = 0.16;
 /// Axial tilt, radians, and the turn of the planet in radians a second.
 const TILT: f32 = 0.35;
 const SPIN: f32 = 0.32;
-/// The light that rings the whole edge of the planet, violet like the halo: colour and strength.
-const RIM: Vec4 = vec4(0.6, 0.5, 1.0, 1.25);
+/// The light that rings the whole edge of the planet: a deep violet that reaches well inside the
+/// outline (colour and strength), turning lavender-pink right at it (colour and tightness).
+const RIM: Vec4 = vec4(0.48, 0.3, 1.0, 1.15);
+const RIM_EDGE: Vec4 = vec4(0.9, 0.62, 1.0, 1.8);
 /// The glow around the planet: its half-size in radii and its colour.
-const HALO_HALF: f32 = 1.3;
+const HALO_HALF: f32 = 1.45;
 const HALO: [u8; 4] = [150, 110, 255, 190];
 /// The draw-call capacity the planet's chunks need, which is also the game's from the first frame
 /// (the sprites fit it as well): see [`BASE_VERTICES`].
@@ -63,6 +65,7 @@ pub(super) fn lighting() -> Lighting {
         ambient_top: vec3(0.2, 0.2, 0.3),
         ambient_bottom: vec3(0.1, 0.08, 0.18),
         rim: RIM,
+        rim_edge: RIM_EDGE,
     }
 }
 

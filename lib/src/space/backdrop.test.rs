@@ -74,3 +74,11 @@ fn the_planet_wears_a_stronger_violet_rim_than_in_space() {
     assert!(rim.w > Lighting::for_star([255, 236, 200]).rim.w);
     assert!(rim.z > rim.x && rim.z > rim.y);
 }
+
+#[test]
+fn the_rim_reaches_further_in_than_in_space_and_turns_lavender_at_the_outline() {
+    let (lit, space) = (lighting(), Lighting::for_star([255, 236, 200]));
+    assert!(lit.rim_edge.w < space.rim_edge.w);
+    assert!(lit.rim_edge.x > lit.rim.x && lit.rim_edge.y > lit.rim.y);
+    assert_eq!(space.rim_edge.truncate(), space.rim.truncate());
+}

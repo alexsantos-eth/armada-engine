@@ -173,11 +173,53 @@ def build_meteor(name):
 
 # ------------------------------------------------------------------ planets
 
-# The home planet's continents: (direction, size, weight). Two lobes make the big one, then a
-# middling one and two smaller ones: wide land, no scatter of islets.
-PLANET_LANDS = [((1.0, -0.3, 0.15), 0.72, 1.0), ((0.7, -0.65, -0.4), 0.55, 1.0),
-                ((0.2, 0.75, 0.6), 0.55, 1.0), ((-0.7, 0.5, -0.45), 0.5, 0.95),
-                ((-0.75, -0.35, 0.5), 0.47, 0.9)]
+# The home planet's land comes from Alex's flat plan of it: `planet_home_map.png` is an
+# equirectangular map (white land, black sea; longitude 0 in the middle faces the camera of the
+# loading screen, east to its right). It is turned into a signed distance on the sphere once.
+PLANET_MAP = os.path.join(os.path.dirname(os.path.abspath(__file__)), "planet_home_map.png")
+PLANET_MAP_SIZE = (512, 256)    # the distance grid, longitude by latitude
+PLANET_LAND_SCALE = 0.5         # chord length that counts as one mask unit
+_planet_field = None
+
+
+def _planet_distance():
+    """The map's signed distance to the coast on the sphere, in mask units: a grid of rows
+    (north to south) of columns (west to east), positive on land."""
+    global _planet_field
+    if _planet_field is not None:
+        return _planet_field
+    import numpy as np
+    from PIL import Image
+    w, h = PLANET_MAP_SIZE
+    land = np.asarray(Image.open(PLANET_MAP).convert("L").resize((w, h), Image.BILINEAR)) > 127
+    lon = (np.arange(w) + 0.5) / w * 2 * math.pi - math.pi
+    lat = math.pi / 2 - (np.arange(h) + 0.5) / h * math.pi
+    lo, la = np.meshgrid(lon, lat)
+    dirs = np.stack([np.cos(la) * np.sin(lo), np.sin(la), np.cos(la) * np.cos(lo)], axis=-1)
+    flat, mask = dirs.reshape(-1, 3), land.reshape(-1)
+    # pixels with a neighbour of the other kind: the nearest pixel of the other kind is one of them
+    grid = land
+    edge = np.zeros_like(grid)
+    for axis, step in ((0, 1), (0, -1), (1, 1), (1, -1)):
+        moved = np.roll(grid, step, axis=axis)
+        if axis == 0:   # no wrap over the poles
+            moved[0 if step == 1 else -1] = grid[0 if step == 1 else -1]
+        edge |= moved != grid
+    edge = edge.reshape(-1)
+    near = np.zeros(len(flat))
+    for own in (mask, ~mask):   # each pixel's squared chord to the nearest of the other kind
+        mine, other = np.flatnonzero(own), flat[~own & edge]
+        for start in range(0, len(mine), 4096):
+            rows = mine[start:start + 4096]
+            near[rows] = (2 - 2 * np.clip(flat[rows] @ other.T, -1, 1)).min(axis=1)
+    # each pixel's nearest pixel of the other kind lies past the coast: half a pixel back
+    half = math.pi / h / 2
+    distance = np.sqrt(near) - half
+    signed = np.where(mask, distance, -distance).reshape(h, w) / PLANET_LAND_SCALE
+    _planet_field = signed.tolist()
+    return _planet_field
+
+
 PLANET_LAND_RISE = 0.9      # voxels the land stands over the sea
 PLANET_BEVEL = 0.2          # mask units the rounded rim of a continent takes
 PLANET_SHORE = 0.14         # mask units of smooth sea along the coast, where the dents fade out
@@ -185,7 +227,6 @@ PLANET_SHORE = 0.14         # mask units of smooth sea along the coast, where th
 # step is cut along its own smooth curve, like the coast.
 PLANET_SEA_TONES = [kit.PLANET_SEA_LIGHT, kit.PLANET_SEA, kit.PLANET_SEA_DEEP]
 PLANET_TONE_STEPS = [0.38, 0.62]   # most of the sea is the middle tone: a few wide patches
-PLANET_SMOOTH = 0.08        # how softly two continents melt together (smooth max)
 
 
 def _smoothstep(t):
@@ -194,16 +235,23 @@ def _smoothstep(t):
 
 
 def planet_mask(d, seed=7):
-    """Above 0 on land, below on the sea: round continents, their coasts gently warped, two that
-    touch melting into one curve instead of a crease."""
-    warp = [d[k] + 0.34 * (fbm(d[0] * 1.7 + k * 9, d[1] * 1.7, d[2] * 1.7, seed + 4 + k, 3) - 0.5)
-            for k in range(3)]
-    total = 0.0
-    for c, size, weight in PLANET_LANDS:
-        c = unit(c)
-        gap = math.sqrt(sum((warp[k] - c[k]) ** 2 for k in range(3)))
-        total += math.exp((1 - gap / size) * weight / PLANET_SMOOTH)
-    return PLANET_SMOOTH * math.log(total)
+    """Above 0 on land, below on the sea, in mask units: the map's signed distance read at the
+    direction `d` (a model direction), smoothly between its grid points."""
+    field = _planet_distance()
+    h, w = len(field), len(field[0])
+    x, y, z = d[0], d[2], -d[1]   # the mesh's axes
+    n = math.sqrt(x * x + y * y + z * z) or 1.0
+    lon = math.atan2(x, z)
+    lat = math.asin(max(-1.0, min(1.0, y / n)))
+    u = (lon + math.pi) / (2 * math.pi) * w - 0.5
+    v = (math.pi / 2 - lat) / math.pi * h - 0.5
+    v = max(0.0, min(h - 1.0, v))
+    i0, j0 = math.floor(u), int(math.floor(v))
+    fu, fv = u - i0, v - j0
+    j1 = min(j0 + 1, h - 1)
+    a, b = field[j0][i0 % w], field[j0][(i0 + 1) % w]
+    c, e = field[j1][i0 % w], field[j1][(i0 + 1) % w]
+    return (a * (1 - fu) + b * fu) * (1 - fv) + (c * (1 - fu) + e * fu) * fv
 
 
 def contour_cut(dirs, faces, field, steps=8, snap=0.25):
