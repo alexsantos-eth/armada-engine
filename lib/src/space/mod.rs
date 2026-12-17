@@ -7,6 +7,7 @@ mod glow;
 mod input;
 mod material;
 mod mesh_asset;
+mod nebula;
 mod session;
 mod sky;
 mod thrusters;

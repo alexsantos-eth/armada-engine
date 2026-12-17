@@ -1,5 +1,5 @@
 //! The planet behind the loading screen: the clay planet of the space minigame (bare, without its
-//! cloud shell), turning over its sky, drawn into an offscreen target so the screen can fade it like any picture.
+//! cloud shell), turning over a violet nebula, drawn into an offscreen target so the screen can fade it like any picture.
 
 use std::cell::RefCell;
 
@@ -8,10 +8,8 @@ use macroquad::prelude::*;
 use super::glow::{Falloff, GlowMaterial, Twinkle, billboard, mesh_of};
 use super::material::{Lighting, SpaceMaterial, Surface};
 use super::mesh_asset::{self, SpaceMesh};
-use super::sky::{GRADIENT_TOP, Sky, gradient};
+use super::nebula::Nebula;
 
-/// Seed of the sky behind the planet.
-const SKY_SEED: u64 = 0x1D_5C0A_57A2;
 /// Vertical field of view of the camera, radians.
 const FOVY: f32 = 0.6;
 /// How much of the screen's short side the planet's width takes.
@@ -127,7 +125,7 @@ fn canvas(width: f32, height: f32) -> Canvas {
 pub(crate) struct PlanetBackdrop {
     lit: SpaceMaterial,
     glow: GlowMaterial,
-    sky: Sky,
+    nebula: Nebula,
     planet: SpaceMesh,
     canvas: RefCell<Canvas>,
 }
@@ -139,11 +137,12 @@ impl PlanetBackdrop {
         let planet = mesh_asset::load("planet_home").await?;
         let lit = SpaceMaterial::load()?;
         let glow = GlowMaterial::load()?;
+        let nebula = Nebula::load()?;
         gl_set_drawcall_buffer_capacity(BASE_VERTICES, BASE_INDICES);
         Ok(Self {
             lit,
             glow,
-            sky: Sky::new(SKY_SEED),
+            nebula,
             planet,
             canvas: RefCell::new(canvas(screen_width(), screen_height())),
         })
@@ -170,7 +169,7 @@ impl PlanetBackdrop {
         );
     }
 
-    /// Draws the sky and the planet into the target, made again if the screen changed size.
+    /// Draws the nebula and the planet into the target, made again if the screen changed size.
     fn render(&self, width: f32, height: f32, seconds: f64) -> RenderTarget {
         let target = {
             let mut canvas = self.canvas.borrow_mut();
@@ -184,14 +183,13 @@ impl PlanetBackdrop {
             render_target: Some(target.clone()),
             ..Camera2D::from_display_rect(Rect::new(0.0, 0.0, width, height))
         });
-        clear_background(GRADIENT_TOP);
-        draw_mesh(&gradient(width, height));
+        clear_background(BLACK);
+        self.nebula.draw(width, height, seconds);
         let eye = eye_for(width / height.max(1.0));
         set_camera(&Camera3D {
             render_target: Some(target.clone()),
             ..lens(eye)
         });
-        self.sky.draw(&self.glow, eye);
         // Behind the planet, which covers its middle: the glow only shows round the edge.
         let halo = [halo()];
         self.glow.bind();
