@@ -183,8 +183,8 @@ PLANET_BEVEL = 0.2          # mask units the rounded rim of a continent takes
 PLANET_SHORE = 0.14         # mask units of smooth sea along the coast, where the dents fade out
 # The sea's tones, lightest to darkest, and where the noise steps from one to the next: each
 # step is cut along its own smooth curve, like the coast.
-PLANET_SEA_TONES = [kit.PLANET_SEA_LIGHT, kit.PLANET_SEA, kit.PLANET_SEA_DEEP, kit.PLANET_SEA_DEEPER]
-PLANET_TONE_STEPS = [0.4, 0.5, 0.6]
+PLANET_SEA_TONES = [kit.PLANET_SEA_LIGHT, kit.PLANET_SEA, kit.PLANET_SEA_DEEP]
+PLANET_TONE_STEPS = [0.38, 0.62]   # most of the sea is the middle tone: a few wide patches
 PLANET_SMOOTH = 0.08        # how softly two continents melt together (smooth max)
 
 
@@ -296,7 +296,7 @@ def build_planet(radius=24, seed=7):
         return radius + swell * 0.18 + (pit * 0.34 + dent * 0.22) * calm   # the sea: pressed clay
 
     def tone(d):
-        return fbm(d[0] * 2.6, d[1] * 2.6, d[2] * 2.6, seed + 6, 2)
+        return fbm(d[0] * 1.8, d[1] * 1.8, d[2] * 1.8, seed + 6, 2)
 
     dirs, faces = icosphere(5)
     for step in PLANET_TONE_STEPS:           # the tones first, the coast last (it stays exact)

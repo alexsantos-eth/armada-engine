@@ -19,17 +19,17 @@
     },
     {
       "name": "planet_home",
-      "vertices": 15239,
-      "indices": 75006,
-      "triangles": 25002,
+      "vertices": 12829,
+      "indices": 68040,
+      "triangles": 22680,
       "radius": 25.302,
       "extent": [
         49.07,
         48.12,
         48.19
       ],
-      "bytes": 454808,
-      "skin_triangles": 25002
+      "bytes": 392676,
+      "skin_triangles": 22680
     },
     {
       "name": "planet_clouds",
