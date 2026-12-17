@@ -44,6 +44,9 @@ use crate::water::reflection_view::{
 
 /// Tile heights above a market's ground point at which its icon floats.
 /// Milliseconds the player's reflection takes to come back after a climb.
+/// Whether the fires throw their own moving shadows at night (off: the night uses the baked ones).
+const FIRE_SHADOWS: bool = false;
+
 const REFLECTION_FADE_MS: f32 = 350.0;
 
 const MARK_HEIGHT: f64 = 1.05;
@@ -1931,9 +1934,9 @@ impl Game {
         let Some(shadows) = self.shadows.as_mut() else {
             return;
         };
-        // Fire shadows only at night: by day they are too faint to see.
+        // Off: the night keeps the ambient shadows and the fires' moving ones are not drawn.
         let share = self.night_share;
-        let night = share > 0.0;
+        let night = FIRE_SHADOWS && share > 0.0;
         let casters = if night { &self.fire_casters[..] } else { &[] };
         let fires: Vec<_> = self
             .lit_fires
