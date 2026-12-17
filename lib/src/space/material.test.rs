@@ -24,3 +24,14 @@ fn a_warm_star_warms_the_sun_and_keeps_it_below_white() {
     assert!(white.sun_color.max_element() <= 1.0);
     assert!(white.ambient_top.y > white.ambient_bottom.y);
 }
+
+#[test]
+fn the_lit_pass_writes_depth_culls_back_faces_and_reads_the_rim() {
+    let params = params();
+    assert!(params.pipeline_params.depth_write);
+    let names: Vec<_> = params.uniforms.iter().map(|u| u.name.as_str()).collect();
+    assert!(names.contains(&"Rim") && names.contains(&"RimEdge"));
+    for name in names {
+        assert!(FRAGMENT.contains(name) || VERTEX.contains(name), "{name}");
+    }
+}

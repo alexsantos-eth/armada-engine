@@ -22,11 +22,11 @@ const TILT: f32 = 0.35;
 const SPIN: f32 = 0.32;
 /// The light that rings the whole edge of the planet: a deep violet that reaches well inside the
 /// outline (colour and strength), turning lavender-pink right at it (colour and tightness).
-const RIM: Vec4 = vec4(0.48, 0.3, 1.0, 1.15);
-const RIM_EDGE: Vec4 = vec4(0.9, 0.62, 1.0, 1.8);
+pub(super) const RIM: Vec4 = vec4(0.48, 0.3, 1.0, 1.15);
+pub(super) const RIM_EDGE: Vec4 = vec4(0.9, 0.62, 1.0, 1.8);
 /// The glow around the planet: its half-size in radii and its colour.
-const HALO_HALF: f32 = 1.45;
-const HALO: [u8; 4] = [150, 110, 255, 190];
+pub(super) const HALO_HALF: f32 = 1.45;
+pub(super) const HALO: [u8; 4] = [150, 110, 255, 190];
 /// The draw-call capacity the planet's chunks need, which is also the game's from the first frame
 /// (the sprites fit it as well): see [`BASE_VERTICES`].
 pub(crate) const BASE_VERTICES: usize = 10000;
@@ -187,7 +187,7 @@ impl PlanetBackdrop {
             ..Camera2D::from_display_rect(Rect::new(0.0, 0.0, width, height))
         });
         clear_background(BLACK);
-        self.nebula.draw(width, height, seconds);
+        self.nebula.draw(width, height, seconds, Vec2::ZERO);
         let eye = eye_for(width / height.max(1.0));
         set_camera(&Camera3D {
             render_target: Some(target.clone()),

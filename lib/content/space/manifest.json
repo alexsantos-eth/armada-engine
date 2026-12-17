@@ -32,20 +32,6 @@
       "skin_triangles": 22886
     },
     {
-      "name": "planet_clouds",
-      "vertices": 2440,
-      "indices": 12000,
-      "triangles": 4000,
-      "radius": 31.674,
-      "extent": [
-        56.04,
-        57.66,
-        57.76
-      ],
-      "bytes": 72816,
-      "skin_triangles": 8800
-    },
-    {
       "name": "star",
       "vertices": 3646,
       "indices": 12000,

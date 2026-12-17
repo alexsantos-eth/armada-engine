@@ -10,7 +10,7 @@ Ruta clay del proyecto, sin vóxeles (ver `lib/docs/ESPACIO.md` 3.3 y la skill `
   `vox_prefabs.ship()` que la nave estrellada del spawn, escalada a 42 de largo), `meteor_a..d`
   (rocas redondeadas en grises oscuros), `planet_home` (esfera lisa de plastilina: mar azul pulido y pocos
   continentes verdes redondos (sacados del plano de Alex `planet_home_map.png`, un mapa equirectangular: blanco tierra, negro mar), poco elevados y de borde redondeado; la costa se corta por la línea
-  del contorno, `contour_cut`, que también separa los tres tonos del mar, para que no salgan dientes de sierra), `planet_clouds` (bolsas sueltas), `star` y `gate` (anillo de piedra con runas).
+  del contorno, `contour_cut`, que también separa los tres tonos del mar, para que no salgan dientes de sierra), `star` y `gate` (anillo de piedra con runas).
 - `space_mesh.py` — formas → mallas de `../clay/mesh_lib.py` en Blender (`bpy`), un material por
   color → triangulado y decimado al presupuesto → un vértice por esquina y color (bordes de color
   nítidos) → centrado en la caja → `lib/content/space/<nombre>.mesh` y `manifest.json`.

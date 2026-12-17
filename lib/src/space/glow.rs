@@ -1,5 +1,4 @@
-//! Soft additive glows: the star's halo, the nebula, the stars of the sky and the thruster
-//! sparks. Each is a camera-facing quad whose brightness falls off radially; depth is tested but
+//! Soft additive glows: the star's halo, the planets' halos and the thruster sparks. Each is a camera-facing quad whose brightness falls off radially; depth is tested but
 //! not written, so a planet hides a glow behind it.
 
 use macroquad::miniquad::{
@@ -60,19 +59,64 @@ void main() {
     gl_FragColor = vec4(paint.rgb, paint.a * puff);
 }"#;
 
+/// An additive pass, depth-tested but never writing depth, so a body in front hides a glow.
+pub(super) fn glow_params() -> MaterialParams {
+    MaterialParams {
+        pipeline_params: PipelineParams {
+            depth_test: Comparison::LessOrEqual,
+            depth_write: false,
+            cull_face: CullFace::Nothing,
+            color_blend: Some(BlendState::new(
+                Equation::Add,
+                BlendFactor::One,
+                BlendFactor::One,
+            )),
+            alpha_blend: Some(BlendState::new(
+                Equation::Add,
+                BlendFactor::Zero,
+                BlendFactor::One,
+            )),
+            ..Default::default()
+        },
+        uniforms: vec![UniformDesc::new("Falloff", UniformType::Float1)],
+        textures: Vec::new(),
+    }
+}
+
+/// An alpha-blended pass, depth-tested but never writing depth.
+pub(super) fn smoke_params() -> MaterialParams {
+    MaterialParams {
+        pipeline_params: PipelineParams {
+            depth_test: Comparison::LessOrEqual,
+            depth_write: false,
+            cull_face: CullFace::Nothing,
+            color_blend: Some(BlendState::new(
+                Equation::Add,
+                BlendFactor::Value(BlendValue::SourceAlpha),
+                BlendFactor::OneMinusValue(BlendValue::SourceAlpha),
+            )),
+            alpha_blend: Some(BlendState::new(
+                Equation::Add,
+                BlendFactor::Zero,
+                BlendFactor::One,
+            )),
+            ..Default::default()
+        },
+        uniforms: Vec::new(),
+        textures: Vec::new(),
+    }
+}
+
 /// How a glow's brightness falls from its centre to its rim: higher is tighter.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) enum Falloff {
-    /// Pin-point stars and sparks.
-    Sharp,
-    /// Halos and nebulae.
+    /// Halos and sparks.
     Soft,
 }
 
 impl Falloff {
     fn exponent(self) -> f32 {
         match self {
-            Self::Sharp => 2.2,
             Self::Soft => 1.6,
         }
     }
@@ -147,26 +191,7 @@ impl GlowMaterial {
                 vertex: VERTEX,
                 fragment: FRAGMENT,
             },
-            MaterialParams {
-                pipeline_params: PipelineParams {
-                    depth_test: Comparison::LessOrEqual,
-                    depth_write: false,
-                    cull_face: CullFace::Nothing,
-                    color_blend: Some(BlendState::new(
-                        Equation::Add,
-                        BlendFactor::One,
-                        BlendFactor::One,
-                    )),
-                    alpha_blend: Some(BlendState::new(
-                        Equation::Add,
-                        BlendFactor::Zero,
-                        BlendFactor::One,
-                    )),
-                    ..Default::default()
-                },
-                uniforms: vec![UniformDesc::new("Falloff", UniformType::Float1)],
-                textures: Vec::new(),
-            },
+            glow_params(),
         )
         .map_err(|error| format!("cannot compile the glow shader: {error}"))?;
         Ok(Self { material })
@@ -208,26 +233,7 @@ impl SmokeMaterial {
                 vertex: VERTEX,
                 fragment: SMOKE_FRAGMENT,
             },
-            MaterialParams {
-                pipeline_params: PipelineParams {
-                    depth_test: Comparison::LessOrEqual,
-                    depth_write: false,
-                    cull_face: CullFace::Nothing,
-                    color_blend: Some(BlendState::new(
-                        Equation::Add,
-                        BlendFactor::Value(BlendValue::SourceAlpha),
-                        BlendFactor::OneMinusValue(BlendValue::SourceAlpha),
-                    )),
-                    alpha_blend: Some(BlendState::new(
-                        Equation::Add,
-                        BlendFactor::Zero,
-                        BlendFactor::One,
-                    )),
-                    ..Default::default()
-                },
-                uniforms: Vec::new(),
-                textures: Vec::new(),
-            },
+            smoke_params(),
         )
         .map_err(|error| format!("cannot compile the smoke shader: {error}"))?;
         Ok(Self { material })

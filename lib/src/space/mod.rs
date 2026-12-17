@@ -1,4 +1,4 @@
-//! The space-exploration minigame's client: meshes, shaders, camera, sky, view, controls and the
+//! The space-exploration minigame's client: meshes, shaders, camera, nebula, view, controls and the
 //! session that ties them to `iso::space`.
 
 mod backdrop;
@@ -9,7 +9,6 @@ mod material;
 mod mesh_asset;
 mod nebula;
 mod session;
-mod sky;
 mod thrusters;
 mod view;
 

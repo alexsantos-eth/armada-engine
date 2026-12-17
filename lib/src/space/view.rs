@@ -1,17 +1,21 @@
-//! Draws a [`SpaceState`]: sky, star, planets with their cloud shells, meteors, the jump gate,
+//! Draws a [`SpaceState`]: the nebula, star, planets with their violet rim and halo, meteors, the jump gate,
 //! the ship with its thruster flame, and the ship's wobble when it is hit (never a camera shake).
 //!
 //! Every position is drawn relative to the ship, so large world coordinates never reach an `f32`
 //! matrix. Meshes face +x as the nose; the matrices here map that to the domain's forward.
 
 use iso::space::{Meteor, Planet, Pose, SpaceEvent, SpaceState, planet_position};
+use std::cell::Cell;
+
+use macroquad::models::Vertex;
 use macroquad::prelude::*;
 
+use super::backdrop::{HALO, HALO_HALF, lighting as loading_lighting};
 use super::camera::{CameraView, ChaseCamera, glam_of};
 use super::glow::{Falloff, GlowMaterial, SmokeMaterial, Twinkle, billboard, mesh_of};
 use super::material::{Lighting, SpaceMaterial, Surface, sun_direction};
 use super::mesh_asset::{self, SpaceMesh};
-use super::sky::{GRADIENT_TOP, Sky, draw_backdrop};
+use super::nebula::{Nebula, heading, pan_for, unwrap_turn};
 use super::thrusters::{Flame, Thrusters};
 
 /// The ship's mesh scale: its 42-unit hull becomes a ship a little under nine units long, about a
@@ -25,8 +29,6 @@ pub(crate) const WOBBLE_SECS: f32 = 0.7;
 const NOZZLES: [Vec3; 2] = [vec3(-21.0, -3.75, 5.15), vec3(-21.0, -3.75, -5.15)];
 /// Axial tilt of the planets, radians.
 const PLANET_TILT: f32 = 0.35;
-/// How fast the cloud shell turns compared to the planet.
-const CLOUD_SPIN: f32 = 1.7;
 /// The far plane of the camera: beyond the sky sphere.
 const Z_FAR: f32 = 20000.0;
 
@@ -37,7 +39,6 @@ pub(crate) struct SpaceMeshes {
     pub(crate) ship: SpaceMesh,
     pub(crate) meteors: Vec<SpaceMesh>,
     pub(crate) planet: SpaceMesh,
-    pub(crate) clouds: SpaceMesh,
     pub(crate) star: SpaceMesh,
     pub(crate) gate: SpaceMesh,
 }
@@ -52,7 +53,6 @@ impl SpaceMeshes {
             ship: mesh_asset::load("ship").await?,
             meteors,
             planet: mesh_asset::load("planet_home").await?,
-            clouds: mesh_asset::load("planet_clouds").await?,
             star: mesh_asset::load("star").await?,
             gate: mesh_asset::load("gate").await?,
         })
@@ -129,15 +129,6 @@ pub(crate) fn planet_matrix(planet: &Planet, at: Vec3, time: f64, body_radius: f
         * Mat4::from_scale(Vec3::splat(planet.radius / body_radius))
 }
 
-/// A planet's cloud shell: same size, its own axis and a faster turn.
-pub(crate) fn cloud_matrix(planet: &Planet, at: Vec3, time: f64, body_radius: f32) -> Mat4 {
-    let turn = planet.spin * CLOUD_SPIN * time as f32 + planet.phase * 2.0;
-    Mat4::from_translation(at)
-        * Mat4::from_rotation_z(-PLANET_TILT * 0.6)
-        * Mat4::from_rotation_y(turn)
-        * Mat4::from_scale(Vec3::splat(planet.radius / body_radius))
-}
-
 /// A meteor's matrix: spinning on its axis, scaled to its radius.
 pub(crate) fn meteor_matrix(meteor: &Meteor, at: Vec3, mesh_radius: f32) -> Mat4 {
     let axis = glam_of(meteor.spin_axis).try_normalize().unwrap_or(Vec3::Y);
@@ -170,27 +161,52 @@ pub(crate) fn star_tint(color: [u8; 3]) -> Vec3 {
     star.lerp(Vec3::ONE, 0.35)
 }
 
+/// The planets' light: the loading screen's (white key, violet rim) with a brighter fill, so a
+/// planet seen against its star still shows its colours on the night side.
+pub(crate) fn planet_lighting() -> Lighting {
+    Lighting {
+        ambient_top: vec3(0.46, 0.44, 0.6),
+        ambient_bottom: vec3(0.32, 0.28, 0.44),
+        ..loading_lighting()
+    }
+}
+
+/// The camera's right and up, for quads that face it.
+pub(crate) fn facing(view: &CameraView) -> (Vec3, Vec3) {
+    let forward = (view.target - view.eye).normalize();
+    let right = forward.cross(view.up).normalize();
+    (right, right.cross(forward))
+}
+
+/// The violet glow round a planet of `radius` at `at`, facing the camera.
+pub(crate) fn planet_halo(at: Vec3, radius: f32, right: Vec3, up: Vec3) -> [Vertex; 4] {
+    billboard(at, right, up, radius * HALO_HALF, HALO, Twinkle::default())
+}
+
 /// Everything the scene needs to draw, and the state that only the picture has.
 pub(crate) struct SpaceView {
     meshes: SpaceMeshes,
     lit: SpaceMaterial,
     glow: GlowMaterial,
     smoke: SmokeMaterial,
-    sky: Sky,
+    nebula: Nebula,
+    /// The camera's heading so far, unwrapped, and its last raw value: the sky follows it.
+    turn: Cell<(f32, f32)>,
     camera: ChaseCamera,
     thrusters: Thrusters,
     wobble: Wobble,
 }
 
 impl SpaceView {
-    /// Loads the meshes and compiles the shaders; `seed` shapes the sky.
+    /// Loads the meshes and compiles the shaders; `seed` shapes the flame.
     pub(crate) async fn load(seed: u64, ship: &Pose) -> Result<Self, String> {
         Ok(Self {
             meshes: SpaceMeshes::load().await?,
             lit: SpaceMaterial::load()?,
             glow: GlowMaterial::load()?,
             smoke: SmokeMaterial::load()?,
-            sky: Sky::new(seed),
+            nebula: Nebula::load()?,
+            turn: Cell::new((0.0, 0.0)),
             camera: ChaseCamera::new(ship),
             thrusters: Thrusters::new(seed),
             wobble: Wobble::default(),
@@ -240,8 +256,20 @@ impl SpaceView {
     pub(crate) fn draw(&self, state: &SpaceState) {
         let origin = glam_of(state.ship.pose.position);
         let view = self.camera_view(state);
-        clear_background(GRADIENT_TOP);
-        draw_backdrop();
+        clear_background(BLACK);
+        set_default_camera();
+        let forward = (view.target - view.eye).normalize_or_zero();
+        let (total, last) = self.turn.get();
+        let now = heading(forward);
+        let total = unwrap_turn(total, last, now);
+        self.turn.set((total, now));
+        let (width, height) = (screen_width(), screen_height());
+        self.nebula.draw(
+            width,
+            height,
+            state.time,
+            pan_for(total, forward, view.fov, height),
+        );
         set_camera(&Camera3D {
             position: view.eye,
             target: view.target,
@@ -252,9 +280,10 @@ impl SpaceView {
             z_far: Z_FAR,
             ..Default::default()
         });
-        self.sky.draw(&self.glow, view.eye);
+        // Halos go first: the bodies then cover their middles (glows are not hidden by depth here).
+        self.draw_halos(state, origin, &view);
         self.draw_bodies(state, origin, &view);
-        self.draw_glows(state, origin, &view);
+        self.draw_flame(origin, &view);
         set_default_camera();
     }
 
@@ -280,25 +309,18 @@ impl SpaceView {
                 emissive: 1.0,
             },
         );
+        // The planets are lit as on the loading screen: white key, violet rim, their own colours.
+        self.lit.bind(&planet_lighting(), view.eye);
         for planet in &system.planets {
             let at = glam_of(planet_position(planet, state.time)) - origin;
-            let tint = vec3(
-                f32::from(planet.tint[0]),
-                f32::from(planet.tint[1]),
-                f32::from(planet.tint[2]),
-            ) / 255.0;
             let body = self.meshes.planet.body_radius;
             self.lit.draw(
                 &self.meshes.planet,
                 planet_matrix(planet, at, state.time, body),
-                &surface(at, tint),
-            );
-            self.lit.draw(
-                &self.meshes.clouds,
-                cloud_matrix(planet, at, state.time, body),
                 &surface(at, Vec3::ONE),
             );
         }
+        self.lit.bind(&lighting, view.eye);
         let gate_at = glam_of(system.gate.position) - origin;
         self.lit.draw(
             &self.meshes.gate,
@@ -332,10 +354,8 @@ impl SpaceView {
         self.lit.release();
     }
 
-    fn draw_glows(&self, state: &SpaceState, origin: Vec3, view: &CameraView) {
-        let forward = (view.target - view.eye).normalize();
-        let right = forward.cross(view.up).normalize();
-        let up = right.cross(forward);
+    fn draw_halos(&self, state: &SpaceState, origin: Vec3, view: &CameraView) {
+        let (right, up) = facing(view);
         let star = &state.system.star;
         let color = star.color;
         let halo = [
@@ -356,11 +376,26 @@ impl SpaceView {
                 Twinkle::default(),
             ),
         ];
-        let sparks = self.thrusters.quads(right, up, origin);
+        let halos: Vec<_> = state
+            .system
+            .planets
+            .iter()
+            .map(|planet| {
+                let at = glam_of(planet_position(planet, state.time)) - origin;
+                planet_halo(at, planet.radius, right, up)
+            })
+            .collect();
         self.glow.bind();
         self.glow
             .draw(&mesh_of(&halo), Mat4::IDENTITY, Falloff::Soft);
+        self.glow
+            .draw(&mesh_of(&halos), Mat4::IDENTITY, Falloff::Soft);
         self.glow.release();
+    }
+
+    fn draw_flame(&self, origin: Vec3, view: &CameraView) {
+        let (right, up) = facing(view);
+        let sparks = self.thrusters.quads(right, up, origin);
         self.smoke
             .draw(&mesh_of(&self.thrusters.smoke_quads(right, up, origin)));
         self.glow.bind();

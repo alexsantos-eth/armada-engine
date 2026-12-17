@@ -3,11 +3,11 @@
 
     python3 space_models.py [name ...]     → lib/assets/space/<name>/{data.json, parts.json}
 
-Models: ship, meteor_a..meteor_d, planet_home, planet_clouds, star, gate. Each one is a
+Models: ship, meteor_a..meteor_d, planet_home, star, gate. Each one is a
 mesh_lib.Mesh (vertices, faces and a colour per face, in voxels) that space_mesh.py turns into the
 game's .mesh: the ship is the spawn's red-and-cream ship, piece by piece from the kit
 (vox_prefabs.ship), so its pieces stay apart for its debris; the gate's keystones and runes are
-kit pieces on a stone ring; the planet, its clouds, the star and the meteors are round bodies
+kit pieces on a stone ring; the planet, the star and the meteors are round bodies
 shaped and painted by noise. No voxels anywhere: one PALETTE (../clay/vox_prefabs.py).
 
 Axes of the MODEL (kit axes, z up): +x = forward (the ship's nose, the gate's flight axis),
@@ -362,32 +362,6 @@ def build_planet(radius=24, seed=7):
     return mesh
 
 
-def build_clouds(radius=28, seed=3):
-    """The planet's clouds: flat puffs round a shell over it, white on top and greyer below."""
-    rnd = random.Random(seed)
-    mesh = mesh_lib.Mesh()
-    n_blobs = 9
-    for n in range(n_blobs):                 # fibonacci sphere → spread, then jitter
-        z = 1 - 2 * (n + .5) / n_blobs
-        a = n * math.pi * (3 - math.sqrt(5)) + rnd.uniform(-.4, .4)
-        r = math.sqrt(1 - z * z)
-        c = (r * math.cos(a), r * math.sin(a), z)
-        for _ in range(rnd.choice((1, 2, 2, 3))):          # puffs of one cloud
-            v = [rnd.gauss(0, 1) for _ in range(3)]
-            nrm = unit([c[i] + v[i] * .13 for i in range(3)])
-            rt, rr = rnd.uniform(2.2, 3.6) * 1.8, rnd.uniform(1.2, 1.7) * 1.5
-            turn = kit.frame(nrm, (0, 0, 1) if abs(nrm[2]) < 0.9 else (1, 0, 0))
-            s = kit.SCALE
-            puff = mesh_lib.shape_mesh(dict(kind="ell", c=[q * radius * s for q in nrm], h=(rt * s, rt * s, rr * s),
-                                            r=0, color=kit.WHITE, rot=turn))
-            for n_face, face in enumerate(puff.faces):     # the underside in shade
-                mid = [sum(puff.verts[i][k] for i in face) / len(face) - nrm[k] * radius for k in range(3)]
-                if sum(mid[k] * nrm[k] for k in range(3)) < -0.3:
-                    puff.colours[n_face] = kit.PLASTER
-            mesh.extend(puff)
-    return mesh
-
-
 def build_star(radius=20, seed=5):
     """The star: a glowing ball, yellow with patches of amber, fire and pale glow."""
     def colour_of(d):
@@ -457,7 +431,7 @@ def models():
     out = {"ship": ("Ship", build_ship)}
     for n in METEORS:
         out[n] = ("Meteor " + n[-1].upper(), lambda n=n: build_meteor(n))
-    out.update(planet_home=("Home planet", build_planet), planet_clouds=("Planet clouds", build_clouds),
+    out.update(planet_home=("Home planet", build_planet),
                star=("Star", build_star), gate=("Gate", build_gate))
     return out
 

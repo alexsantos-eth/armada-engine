@@ -116,6 +116,30 @@ pub(crate) struct SpaceMaterial {
     material: Material,
 }
 
+/// A lit, depth-tested pass that culls back faces, with the uniforms `bind` and `draw` set.
+pub(super) fn params() -> MaterialParams {
+    MaterialParams {
+        pipeline_params: PipelineParams {
+            depth_test: Comparison::LessOrEqual,
+            depth_write: true,
+            cull_face: CullFace::Back,
+            ..Default::default()
+        },
+        uniforms: vec![
+            UniformDesc::new("SunDir", UniformType::Float3),
+            UniformDesc::new("SunColor", UniformType::Float3),
+            UniformDesc::new("AmbientTop", UniformType::Float3),
+            UniformDesc::new("AmbientBottom", UniformType::Float3),
+            UniformDesc::new("Rim", UniformType::Float4),
+            UniformDesc::new("RimEdge", UniformType::Float4),
+            UniformDesc::new("Eye", UniformType::Float3),
+            UniformDesc::new("Tint", UniformType::Float3),
+            UniformDesc::new("Emissive", UniformType::Float1),
+        ],
+        textures: Vec::new(),
+    }
+}
+
 impl SpaceMaterial {
     /// Compiles the shader.
     pub(crate) fn load() -> Result<Self, String> {
@@ -124,26 +148,7 @@ impl SpaceMaterial {
                 vertex: VERTEX,
                 fragment: FRAGMENT,
             },
-            MaterialParams {
-                pipeline_params: PipelineParams {
-                    depth_test: Comparison::LessOrEqual,
-                    depth_write: true,
-                    cull_face: CullFace::Back,
-                    ..Default::default()
-                },
-                uniforms: vec![
-                    UniformDesc::new("SunDir", UniformType::Float3),
-                    UniformDesc::new("SunColor", UniformType::Float3),
-                    UniformDesc::new("AmbientTop", UniformType::Float3),
-                    UniformDesc::new("AmbientBottom", UniformType::Float3),
-                    UniformDesc::new("Rim", UniformType::Float4),
-                    UniformDesc::new("RimEdge", UniformType::Float4),
-                    UniformDesc::new("Eye", UniformType::Float3),
-                    UniformDesc::new("Tint", UniformType::Float3),
-                    UniformDesc::new("Emissive", UniformType::Float1),
-                ],
-                textures: Vec::new(),
-            },
+            params(),
         )
         .map_err(|error| format!("cannot compile the space shader: {error}"))?;
         Ok(Self { material })

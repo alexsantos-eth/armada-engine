@@ -98,14 +98,6 @@ fn a_planet_body_comes_out_at_the_planets_radius() {
 }
 
 #[test]
-fn the_cloud_shell_turns_on_its_own_axis_and_pace() {
-    let at = Vec3::ZERO;
-    let ground = planet_matrix(&planet(), at, 20.0, 26.0).transform_vector3(Vec3::X);
-    let sky = cloud_matrix(&planet(), at, 20.0, 26.0).transform_vector3(Vec3::X);
-    assert!(!close(ground.normalize(), sky.normalize()));
-}
-
-#[test]
 fn a_meteor_is_drawn_a_little_over_its_collision_radius() {
     let meteor = Meteor {
         id: MeteorId(1),
@@ -140,4 +132,30 @@ fn a_cool_star_keeps_a_cool_tint() {
     let blue = star_tint([200, 220, 255]);
     assert!(blue.z >= blue.x);
     assert!(blue.max_element() <= 1.0);
+}
+
+#[test]
+fn planets_wear_the_loading_rim_with_a_brighter_fill() {
+    let (planet, loading) = (planet_lighting(), super::super::backdrop::lighting());
+    assert_eq!(
+        (planet.rim, planet.rim_edge),
+        (loading.rim, loading.rim_edge)
+    );
+    assert!(planet.ambient_top.min_element() > loading.ambient_top.max_element());
+}
+
+#[test]
+fn a_planets_halo_is_wider_than_the_planet_and_faces_the_camera() {
+    let view = CameraView {
+        eye: vec3(0.0, 0.0, -10.0),
+        target: Vec3::ZERO,
+        up: Vec3::Y,
+        fov: 1.0,
+    };
+    let (right, up) = facing(&view);
+    assert!(right.dot(up).abs() < 1e-6);
+    let quad = planet_halo(vec3(1.0, 2.0, 3.0), 10.0, right, up);
+    let width = (quad[0].position - quad[1].position).length();
+    assert!(width > 20.0, "{width}");
+    assert!(quad.iter().all(|v| (v.position.z - 3.0).abs() < 1e-4));
 }

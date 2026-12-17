@@ -46,3 +46,15 @@ fn many_quads_split_into_meshes_that_fit() {
             .all(|m| m.indices.iter().all(|&i| usize::from(i) < m.vertices.len()))
     );
 }
+
+#[test]
+fn glows_add_up_and_smoke_blends_and_neither_writes_depth() {
+    let (glow, smoke) = (glow_params(), smoke_params());
+    assert!(!glow.pipeline_params.depth_write && !smoke.pipeline_params.depth_write);
+    assert_ne!(
+        glow.pipeline_params.color_blend,
+        smoke.pipeline_params.color_blend
+    );
+    assert_eq!(glow.uniforms.len(), 1);
+    assert!(smoke.uniforms.is_empty());
+}
