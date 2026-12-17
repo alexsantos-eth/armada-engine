@@ -11,16 +11,17 @@ use iso::testbed::{Scene, SceneSpace};
 
 use crate::game::config::WORLD_SEED;
 use crate::loops::clock::{FrameClock, frame_timestamp_seconds};
-use crate::space::{SpaceExit, SpaceSession};
+use crate::space::{BASE_INDICES, BASE_VERTICES, SpaceExit, SpaceSession};
 use crate::testbed::{ScriptRun, Turn, advance_space, begin_space, write_run_shots};
 
 /// The vertices a draw call holds while in space: the meshes are chunked to fit.
 const DRAW_VERTICES: usize = 6000;
 /// The indices a draw call holds while in space.
 const DRAW_INDICES: usize = 18000;
-/// Macroquad's own draw-call capacity, restored when the flight ends.
-const DEFAULT_DRAW_VERTICES: usize = 10000;
-const DEFAULT_DRAW_INDICES: usize = 5000;
+/// The draw-call capacity the game keeps (the loading planet's chunks need it), restored when the
+/// flight ends.
+const DEFAULT_DRAW_VERTICES: usize = BASE_VERTICES;
+const DEFAULT_DRAW_INDICES: usize = BASE_INDICES;
 
 /// Flies until the ship lands, and says where; `None` when the session could not start.
 pub(crate) async fn run() -> Option<SpaceExit> {

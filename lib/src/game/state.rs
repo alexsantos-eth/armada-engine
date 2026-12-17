@@ -12,6 +12,8 @@ use iso::time::WorldClock;
 use iso::world::{ChunkArchive, ChunkManager};
 use macroquad::prelude::*;
 
+use crate::space::PlanetBackdrop;
+
 use crate::assets::sprites::{SpriteAtlas, SpriteDraw};
 use crate::effects::ambient::AmbientParticles;
 use crate::effects::emitters::{EffectSpot, Emitters};
@@ -195,7 +197,7 @@ pub(crate) struct Game {
     /// The opening shot, while it plays; `None` once it is over (or for a run that has none).
     pub(crate) intro: Option<crate::game::intro::Intro>,
     /// The loading screen's picture, which the opening shot fades out of.
-    pub(crate) loading_backdrop: Option<Texture2D>,
+    pub(crate) loading_backdrop: Option<PlanetBackdrop>,
     /// A scripted scene's load share, held so the loading screen can be photographed.
     pub(crate) held_share: Option<f32>,
     /// The choice between survival and creative over the blurred world, until the player picks.
@@ -272,18 +274,7 @@ impl Game {
         let loading = scene.is_none();
         let plain = crate::ui::LoadingScreen::new(loading, None, None);
         let backdrop = plain
-            .during(0.0, async {
-                let texture = load_texture(&client_path(crate::ui::backdrop_path(
-                    screen_width(),
-                    screen_height(),
-                )))
-                .await
-                .ok();
-                if let Some(texture) = &texture {
-                    texture.set_filter(FilterMode::Linear);
-                }
-                texture
-            })
+            .during(0.0, async { PlanetBackdrop::load().await.ok() })
             .await;
         let bare = crate::ui::LoadingScreen::new(loading, backdrop.as_ref(), None);
         let clay_skin = bare
