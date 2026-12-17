@@ -55,7 +55,7 @@ void main() {
     vec3 hemisphere = mix(AmbientBottom, AmbientTop, n.y * 0.5 + 0.5);
     vec3 base = paint * Tint;
     vec3 view = normalize(Eye - world_position);
-    float graze = 1.0 - max(dot(n, view), 0.0);
+    float graze = clamp(1.0 - dot(n, view), 0.0, 1.0);
     float edge = pow(graze, RimEdge.w);
     vec3 rim = mix(Rim.rgb, RimEdge.rgb, graze * graze);
     vec3 lit = base * (SunColor * soft + hemisphere) + rim * (edge * Rim.w * (0.35 + 0.65 * soft));
