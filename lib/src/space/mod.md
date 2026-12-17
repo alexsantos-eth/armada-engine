@@ -12,7 +12,7 @@ El brillo aditivo (halo de la estrella, nebulosa, estrellas del cielo, chispas d
 
 El HUD es del kit clay y vive en [`src/ui/`](../ui/mod.md) (`space.rs`, `space_draw.rs`): `SpaceSession::hud_state` da casco, aviso `Land`/`Jump` y nombre del sistema; la sesión lo convierte en un `UiSpace` y lo dibuja con las piezas del kit (etiquetas `toast` con los puntos de casco `hull_pip`/`hull_pip_empty` y el nombre «Sistema N», y el botón redondo `action` con el verbo «Aterrizar» o «Saltar»; con el kit sin cargar no hay HUD). La acción es también ese botón, con ratón o con el dedo (`SpaceInput::poll` recibe su `SpaceLayout`): un toque sobre él nunca coloca el stick, y se mantiene E y Espacio. En táctil el botón es más grande y no lleva la tecla; el stick se dibuja con las piezas `stick_*` (`draw_clay_stick`).
 
-La nave se dibuja a `SHIP_SCALE` 0,184 (un cuarto del ancho de la pantalla desde la cámara; su esfera de choque sube a 3 unidades para que los meteoros no atraviesen las alas) y la cámara apunta algo por debajo de la línea de vuelo (`LOOK_DROP`) para que la nave quede en el tercio inferior con su llama a la vista. La llama (`thrusters.rs`) sale de las dos toberas medidas en la malla (`NOZZLES`, −21 en x, ±5,15 en z): cientos de brillos suaves por segundo que nacen a mitad de fotograma y heredan la velocidad de la nave, así que se solapan en una columna continua que se encoge y se enfría con la edad (más larga con el impulso). Tras la llama sale humo (`Thrusters::smoke_quads`): bocanadas grises que nacen en las toberas, suben con el `up` de la nave, conservan el 60 % de su velocidad (así se quedan cerca de la cola en vez de perderse de golpe), crecen y se desvanecen; se pintan con `glow::SmokeMaterial` (mezcla alfa normal, no aditiva) entre el halo y las chispas, de la más vieja a la más nueva. Las nubes de los planetas (`planet_clouds`) son pocas bolsas pequeñas sobre el cuerpo para que el planeta se vea.
+La nave se dibuja a `SHIP_SCALE` 0,184 (un cuarto del ancho de la pantalla desde la cámara; su esfera de choque sube a 3 unidades para que los meteoros no atraviesen las alas) y la cámara apunta algo por debajo de la línea de vuelo (`LOOK_DROP`) para que la nave quede en el tercio inferior con su llama a la vista. La llama (`thrusters.rs`) sale de las dos toberas medidas en la malla (`NOZZLES`, −21 en x, ±5,15 en z): cientos de brillos suaves por segundo que nacen a mitad de fotograma y heredan la velocidad de la nave, así que se solapan en una columna continua que se encoge y se enfría con la edad (más larga con el impulso). Tras la llama sale humo (`Thrusters::smoke_quads`): bocanadas grises que nacen en las toberas, suben con el `up` de la nave, conservan el 60 % de su velocidad (así se quedan cerca de la cola en vez de perderse de golpe), crecen y se desvanecen; se pintan con `glow::SmokeMaterial` (mezcla alfa normal, no aditiva) entre el halo y las chispas, de la más vieja a la más nueva. El fondo de /space es el mismo de la carga: la nebulosa (`nebula.rs`) a pantalla completa, desplazada por el rumbo y la inclinación de la cámara (`heading`, `unwrap_turn` para que una vuelta completa no salte, `pan_for`: una altura de pantalla por campo de visión). Los planetas no llevan nubes; llevan el rim violeta de la carga (la misma luz de la carga, `backdrop::lighting`, sin el tinte del planeta) y su halo violeta (`planet_halo`).
 
 Las corridas guionizadas con `space` (ver [`src/testbed/`](../testbed/mod.md)) conducen la sesión con `stage`, `set_touch` y `update_with`, y leen su `report`.
 
@@ -86,12 +86,7 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 
 ### `nebula.rs`
 
-- [`Nebula`](nebula.rs) — Fondo de la carga pintado por un solo shader a pantalla completa, sin imagen: nubes violeta con dominio deformado (fbm) que enmarcan los bordes y dejan libre el centro, filamentos magenta en sus orillas y tres capas de estrellas en píxeles de pantalla (puntos, medianas y destellos de cuatro puntas lavanda) que titilan. Se mueve despacio con `Time` (reloj que vuelve a 0 cada hora para no perder precisión en móviles); la escala sigue el lado corto, así que en vertical también enmarca.
-
-### `sky.rs`
-
-- [`Sky`](sky.rs) — Nebulosa y estrellas fijas sobre una esfera lejana alrededor de la cámara, más el degradado de fondo (`draw_backdrop`).
-  - Firma: `pub(crate) struct Sky { .. }`
+- [`Nebula`](nebula.rs) — Fondo de la carga y de /space, pintado por un solo shader a pantalla completa, sin imagen: nubes violeta con dominio deformado (fbm) que enmarcan los bordes y dejan libre el centro, filamentos magenta en sus orillas y tres capas de estrellas en píxeles de pantalla (puntos, medianas y destellos de cuatro puntas lavanda) que titilan. Se mueve despacio con `Time` (reloj que vuelve a 0 cada hora para no perder precisión en móviles); la escala sigue el lado corto, así que en vertical también enmarca.
 
 ### `thrusters.rs`
 
@@ -100,7 +95,7 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 
 ### `view.rs`
 
-- [`SpaceView`](view.rs) — Todo lo que dibuja la escena: estrella (emisiva + halo), planetas con capa de nubes, meteoros, portal, nave.
+- [`SpaceView`](view.rs) — Todo lo que dibuja la escena: estrella (emisiva + halo), planetas con rim y halo violeta, meteoros, portal, nave.
   - Firma: `pub(crate) struct SpaceView { .. }`
 - [`pose_matrix`](view.rs) — Matriz de una malla con +x de morro a partir de una `Pose` del dominio.
   - Firma: `pub(crate) fn pose_matrix(pose: &Pose, at: Vec3, scale: f32) -> Mat4 {`

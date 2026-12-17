@@ -124,7 +124,7 @@ lib/assets/crab/*                   | animated-entities
 
 # Space and the crashed ship
 lib/src/space/backdrop*                | pr-loading-screen pr-loading-narrow pr-loading-modes
-lib/src/space/nebula*                  | pr-loading-screen pr-loading-narrow pr-loading-modes
+lib/src/space/nebula*                  | pr-loading-screen pr-loading-narrow pr-loading-modes pr-space-planet pr-space-cruise
 lib/src/space/*                     | pr-space-cruise pr-space-planet pr-space-land
 lib/crates/iso/src/space/*          | pr-space-cruise pr-space-gate pr-space-belt
 lib/assets/space/*                  | pr-space-cruise pr-space-planet

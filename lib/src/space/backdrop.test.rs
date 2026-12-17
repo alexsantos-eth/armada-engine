@@ -55,7 +55,7 @@ fn the_lens_looks_at_the_planet_from_the_eye_without_a_target_yet() {
     assert_eq!(lens.position, eye);
     assert_eq!(lens.target, Vec3::ZERO);
     assert!(lens.render_target.is_none());
-    assert!(lens.z_far > super::super::sky::SKY_RADIUS + eye.z);
+    assert!(lens.z_far > 100.0 * eye.z);
 }
 
 #[test]

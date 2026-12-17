@@ -31,6 +31,8 @@ varying vec2 uv;
 
 uniform float Time;
 uniform float Aspect;
+uniform float Height;
+uniform vec2 Pan;
 
 float hash(vec2 p) {
     p = fract(p * vec2(123.34, 456.21));
@@ -83,7 +85,7 @@ vec3 stars(vec2 px, float cell, float chance, float core, float spike, float see
 }
 
 void main() {
-    vec2 p = (uv - 0.5) * vec2(Aspect, 1.0) * (2.4 / min(Aspect, 1.0));
+    vec2 p = ((uv - 0.5) * vec2(Aspect, 1.0) + vec2(Pan.x, -Pan.y) / Height) * (2.4 / min(Aspect, 1.0));
     float t = Time * 0.025;
     vec2 q = vec2(fbm(p + vec2(0.0, t)), fbm(p + vec2(5.2, 1.3) - vec2(t, 0.0)));
     vec2 r = vec2(fbm(p + 2.0 * q + vec2(1.7, 9.2) + 0.6 * t),
@@ -111,7 +113,7 @@ void main() {
     color += vec3(0.42, 0.08, 0.3) * flush * 0.35 * pulse;
     color += vec3(0.85, 0.3, 0.5) * thread * 0.6 * pulse;
 
-    vec2 px = gl_FragCoord.xy;
+    vec2 px = gl_FragCoord.xy + Pan;
     color += stars(px, 19.0, 0.42, 0.75, 0.0, 3.0) * 0.55;
     color += stars(px, 67.0, 0.45, 1.1, 0.0, 41.0) * 0.8;
     color += stars(px, 170.0, 0.4, 1.6, 9.0, 97.0);
@@ -141,6 +143,29 @@ pub(super) fn aspect(width: f32, height: f32) -> f32 {
     }
 }
 
+/// How far the sky slides, in pixels (x right, y up), for a camera looking along `forward`
+/// with a vertical field of view of `fovy` radians on a screen `height` pixels tall: `yaw` is the
+/// heading already unwrapped by [`unwrap_turn`], so a full turn never jumps.
+pub(super) fn pan_for(yaw: f32, forward: Vec3, fovy: f32, height: f32) -> Vec2 {
+    let per_radian = height / fovy.max(1e-3);
+    let pitch = forward.normalize_or_zero().y.clamp(-1.0, 1.0).asin();
+    vec2(yaw, pitch) * per_radian
+}
+
+/// The heading turned towards the camera's right (radians, round +y) of a camera looking along
+/// `forward` from +z: the camera's right is −x there.
+pub(super) fn heading(forward: Vec3) -> f32 {
+    (-forward.x).atan2(forward.z)
+}
+
+/// Adds the step from `last` to `now` (headings in −π..π) to `total`, taking the short way round,
+/// so the total keeps growing past a full turn instead of jumping back.
+pub(super) fn unwrap_turn(total: f32, last: f32, now: f32) -> f32 {
+    let tau = std::f32::consts::TAU;
+    let step = (now - last + std::f32::consts::PI).rem_euclid(tau) - std::f32::consts::PI;
+    total + step
+}
+
 /// A quad covering `width` × `height` pixels with the texture coordinates running 0..1.
 pub(super) fn quad(width: f32, height: f32) -> Mesh {
     let corner = |x: f32, y: f32| Vertex {
@@ -168,6 +193,8 @@ pub(super) fn params() -> MaterialParams {
         uniforms: vec![
             UniformDesc::new("Time", UniformType::Float1),
             UniformDesc::new("Aspect", UniformType::Float1),
+            UniformDesc::new("Height", UniformType::Float1),
+            UniformDesc::new("Pan", UniformType::Float2),
         ],
         textures: Vec::new(),
     }
@@ -191,10 +218,13 @@ impl Nebula {
         Ok(Self { material })
     }
 
-    /// Paints the nebula over `width` × `height` pixels of the current 2D camera at `seconds`.
-    pub(crate) fn draw(&self, width: f32, height: f32, seconds: f64) {
+    /// Paints the nebula over `width` × `height` pixels of the current 2D camera at `seconds`,
+    /// slid by `pan` pixels (x right, y up) so it can follow a turning camera.
+    pub(crate) fn draw(&self, width: f32, height: f32, seconds: f64, pan: Vec2) {
         self.material.set_uniform("Time", clock(seconds));
         self.material.set_uniform("Aspect", aspect(width, height));
+        self.material.set_uniform("Height", height.max(1.0));
+        self.material.set_uniform("Pan", pan);
         gl_use_material(&self.material);
         draw_mesh(&quad(width, height));
         gl_use_default_material();
