@@ -174,11 +174,10 @@ def build_meteor(name):
 # ------------------------------------------------------------------ planets
 
 # The home planet's continents: (direction, size, weight). Two lobes make the big one, then a
-# middling one and a few small ones, few enough that the sea stays the larger part.
-PLANET_LANDS = [((1.0, -0.3, 0.15), 0.52, 1.0), ((0.75, -0.6, -0.35), 0.4, 1.0),
-                ((0.25, 0.75, 0.55), 0.36, 1.0), ((-0.6, 0.55, -0.45), 0.22, 0.9),
-                ((-0.85, -0.25, 0.45), 0.21, 0.9), ((0.15, -0.35, -0.95), 0.23, 0.9),
-                ((-0.35, -0.85, -0.2), 0.17, 0.85)]
+# middling one and two smaller ones: wide land, no scatter of islets.
+PLANET_LANDS = [((1.0, -0.3, 0.15), 0.72, 1.0), ((0.7, -0.65, -0.4), 0.55, 1.0),
+                ((0.2, 0.75, 0.6), 0.55, 1.0), ((-0.7, 0.5, -0.45), 0.42, 0.95),
+                ((-0.75, -0.35, 0.5), 0.36, 0.9)]
 PLANET_LAND_RISE = 0.9      # voxels the land stands over the sea
 PLANET_BEVEL = 0.2          # mask units the rounded rim of a continent takes
 PLANET_SMOOTH = 0.08        # how softly two continents melt together (smooth max)
@@ -247,16 +246,18 @@ def coast_cut(dirs, faces, field, steps=6):
 
 
 def build_planet(radius=24, seed=7):
-    """The home planet, a smooth ball of plasticine: a polished blue sea and a few round green
-    continents that stand a little over it with a soft rounded rim, the coast a clean curve."""
+    """The home planet, a ball of plasticine: a blue sea and a few round green
+    continents that stand a little over it with a soft rounded rim, the coast a clean curve; the sea
+    keeps the small dents of pressed clay."""
     def top(d):
         m = planet_mask(d, seed)
         rise = PLANET_LAND_RISE * _smoothstep(m / PLANET_BEVEL)
         swell = fbm(d[0] * 3, d[1] * 3, d[2] * 3, seed + 8, 2) - 0.5
-        if m > 0:                              # the clay of the land, pressed very lightly
-            pit = fbm(d[0] * 14, d[1] * 14, d[2] * 14, seed + 2, 2) - 0.5
-            return radius + rise + swell * 0.3 + pit * 0.12 * _smoothstep(m / PLANET_BEVEL)
-        return radius + swell * 0.18
+        pit = fbm(d[0] * 22, d[1] * 22, d[2] * 22, seed + 2, 2) - 0.5
+        if m > 0:                              # the clay of the land, pressed lightly
+            return radius + rise + swell * 0.3 + pit * 0.16 * _smoothstep(m / PLANET_BEVEL)
+        dent = fbm(d[0] * 9, d[1] * 9, d[2] * 9, seed + 11, 2) - 0.5
+        return radius + swell * 0.18 + pit * 0.34 + dent * 0.22   # the sea: thumb-pressed clay
 
     dirs, faces = icosphere(5)
     dirs, faces, sides = coast_cut(dirs, faces, lambda d: planet_mask(d, seed))
