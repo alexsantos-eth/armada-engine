@@ -189,3 +189,141 @@ fn a_reflection_hangs_one_asset_height_below_where_its_model_stands() {
         ink
     );
 }
+
+fn solid(width: u32, height: u32, colour: [u8; 4]) -> RgbaImage {
+    RgbaImage::from_pixel(width, height, image::Rgba(colour))
+}
+
+fn scratch(name: &str) -> PathBuf {
+    let dir = std::env::temp_dir().join(name);
+    let _ = fs::remove_dir_all(&dir);
+    fs::create_dir_all(&dir).expect("make the scratch dir");
+    dir
+}
+
+#[test]
+fn pack_assets_places_every_sprite_and_lists_it_in_the_manifest() {
+    let dir = scratch("pack_atlas_pack_assets");
+    let input = dir.join("in");
+    fs::create_dir_all(&input).expect("make the input dir");
+    solid(6, 9, [200, 10, 10, 255])
+        .save(input.join("tree_oak.png"))
+        .unwrap();
+    solid(4, 4, [10, 200, 10, 255])
+        .save(input.join("rock_big.png"))
+        .unwrap();
+    // A sprite with nothing drawn has no ink to measure and is placed by anchor.
+    RgbaImage::new(3, 3)
+        .save(input.join("fog_empty.png"))
+        .unwrap();
+
+    let mut entries = Vec::new();
+    let (atlas, size) = pack_assets(&input, &[dir.to_str().unwrap()], &mut entries);
+
+    assert_eq!(entries.len(), 3);
+    assert_eq!(size.width, ATLAS_WIDTH);
+    assert_eq!(atlas.height(), size.height);
+    let oak = entries.iter().find(|e| e.id == "tree_oak").expect("oak");
+    let frame = oak.frame.expect("a packed frame");
+    assert_eq!((frame.width, frame.height), (6, 9));
+    assert_eq!(
+        atlas.get_pixel(frame.x, frame.y),
+        &image::Rgba([200, 10, 10, 255])
+    );
+    assert!(oak.ink.is_some());
+    let empty = entries.iter().find(|e| e.id == "fog_empty").unwrap();
+    assert!(empty.ink.is_none());
+    let _ = fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn pack_assets_with_no_sprites_still_makes_a_one_pixel_atlas() {
+    let dir = scratch("pack_atlas_pack_nothing");
+    let mut entries = Vec::new();
+    let (atlas, size) = pack_assets(&dir, &["x"], &mut entries);
+    assert!(entries.is_empty());
+    assert_eq!((atlas.height(), size.height), (1, 1));
+    let _ = fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn pack_sheets_builds_one_texture_per_sheet_and_skips_what_is_not_one() {
+    let dir = scratch("pack_atlas_pack_sheets");
+    let input = dir.join("in");
+    let cells = input.join("sheets/walker");
+    fs::create_dir_all(&cells).unwrap();
+    fs::create_dir_all(input.join("sheets/plain")).unwrap();
+    fs::create_dir_all(input.join("sheets/empty")).unwrap();
+    fs::create_dir_all(dir.join("assets")).unwrap();
+    // `walker` is a sheet of two facings by two columns; one cell is out of range.
+    fs::write(
+        dir.join("assets/walker.json"),
+        r#"{"frames":2,"gap":0,"cell":[0,0,100,100],"facings":["east","west"]}"#,
+    )
+    .unwrap();
+    // `empty` has a sidecar but no rasterized cells.
+    fs::write(
+        dir.join("assets/empty.json"),
+        r#"{"frames":1,"cell":[0,0,10,10],"facings":["east"]}"#,
+    )
+    .unwrap();
+    solid(8, 10, [1, 2, 3, 255])
+        .save(cells.join("0-0.png"))
+        .unwrap();
+    solid(6, 10, [4, 5, 6, 255])
+        .save(cells.join("1-1.png"))
+        .unwrap();
+    solid(6, 10, [7, 8, 9, 255])
+        .save(cells.join("5-5.png"))
+        .unwrap();
+    solid(6, 10, [7, 8, 9, 255])
+        .save(cells.join("odd.png"))
+        .unwrap();
+    solid(2, 2, [7, 8, 9, 255])
+        .save(input.join("sheets/plain/0-0.png"))
+        .unwrap();
+
+    let atlas_path = dir.join("atlas.png");
+    let mut entries = Vec::new();
+    pack_sheets(&input, &atlas_path, &[dir.to_str().unwrap()], &mut entries);
+
+    assert_eq!(
+        entries.len(),
+        1,
+        "only the declared sheet with cells is packed"
+    );
+    let walker = &entries[0];
+    assert_eq!(walker.id, "walker");
+    let frames = walker.frames.as_ref().expect("frames");
+    assert_eq!(frames.len(), 4);
+    assert_eq!((frames[3].x, frames[3].y, frames[3].width), (8, 10, 6));
+    assert_eq!((frames[0].width, frames[0].height), (8, 10));
+    let texture = image::open(dir.join("walker.png"))
+        .expect("sheet texture")
+        .to_rgba8();
+    assert_eq!((texture.width(), texture.height()), (16, 20));
+    assert_eq!(texture.get_pixel(8, 10), &image::Rgba([4, 5, 6, 255]));
+    let _ = fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn pack_sheets_without_a_sheets_folder_adds_nothing() {
+    let dir = scratch("pack_atlas_no_sheets");
+    let mut entries = Vec::new();
+    pack_sheets(&dir, &dir.join("atlas.png"), &[], &mut entries);
+    assert!(entries.is_empty());
+    let _ = fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn find_in_roots_takes_the_first_root_that_holds_the_file() {
+    let dir = scratch("pack_atlas_find_in_roots");
+    let (a, b) = (dir.join("a"), dir.join("b"));
+    fs::create_dir_all(&a).unwrap();
+    fs::create_dir_all(&b).unwrap();
+    fs::write(b.join("x.json"), "from b").unwrap();
+    let roots = [a.to_str().unwrap(), b.to_str().unwrap()];
+    assert_eq!(find_in_roots(&roots, "/x.json").as_deref(), Some("from b"));
+    assert_eq!(find_in_roots(&roots, "/missing.json"), None);
+    let _ = fs::remove_dir_all(&dir);
+}

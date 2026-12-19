@@ -147,3 +147,35 @@ impl super::Wisp {
         matches!(self.mode, Mode::Lap { .. })
     }
 }
+
+fn projection() -> ProjectionConfig {
+    ProjectionConfig {
+        tile_width: 320.0,
+        tile_height: 160.0,
+        elevation_step: Some(110.0),
+        origin_x: 0.0,
+        origin_y: 0.0,
+    }
+}
+
+#[test]
+fn an_unborn_wisp_draws_nothing() {
+    let wisp = Wisp::default();
+    let (mut draws, mut emissive) = (Vec::new(), Vec::new());
+    wisp.collect(0.0, projection(), (&mut draws, &mut emissive), 0.5);
+    assert!(draws.is_empty() && emissive.is_empty());
+}
+
+#[test]
+fn a_living_wisp_draws_its_glow_flame_and_sparks_and_lights_them_at_night() {
+    let mut wisp = Wisp::default();
+    run(&mut wisp, 600);
+    assert!(wisp.live() > 0, "it has thrown sparks by now");
+    let (mut day, mut day_emissive) = (Vec::new(), Vec::new());
+    wisp.collect(1000.0, projection(), (&mut day, &mut day_emissive), 0.0);
+    assert!(day.len() > 1 + wisp.live(), "glow, flame bits and sparks");
+    let (mut night, mut night_emissive) = (Vec::new(), Vec::new());
+    wisp.collect(1000.0, projection(), (&mut night, &mut night_emissive), 7.0);
+    assert!(night_emissive.len() >= day_emissive.len());
+    assert!(!night_emissive.is_empty(), "sparks glow in the dark");
+}
