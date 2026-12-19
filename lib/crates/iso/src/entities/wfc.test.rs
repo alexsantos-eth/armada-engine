@@ -858,3 +858,54 @@ fn clusters_are_deterministic() {
     };
     assert_eq!(run(), run());
 }
+
+#[test]
+fn every_wfc_error_names_what_it_found() {
+    let s = |text: &str| text.to_owned();
+    let cases = [
+        (WfcError::Json(s("boom")), "boom"),
+        (
+            WfcError::UnsupportedSchema {
+                found: 7,
+                expected: 1,
+            },
+            "7",
+        ),
+        (WfcError::InvalidEmptyWeight { found: 0.5 }, "0.5"),
+        (WfcError::InvalidWeight { blueprint: s("bp") }, "bp"),
+        (WfcError::UnknownBlueprint { blueprint: s("bp") }, "bp"),
+        (WfcError::MissingBlueprint { blueprint: s("bp") }, "bp"),
+        (WfcError::UnknownCapKey { key: s("key") }, "key"),
+        (
+            WfcError::InvalidCap {
+                key: s("key"),
+                found: -1.0,
+            },
+            "key",
+        ),
+        (
+            WfcError::UnknownClusterMember {
+                key: s("key"),
+                blueprint: s("bp"),
+            },
+            "bp",
+        ),
+        (WfcError::InvalidCluster { key: s("key") }, "key"),
+        (WfcError::EmptyFamily { family: s("fam") }, "fam"),
+        (
+            WfcError::BlueprintInTwoFamilies {
+                blueprint: s("bp"),
+                first: s("one"),
+                second: s("two"),
+            },
+            "two",
+        ),
+        (
+            WfcError::FamilyCollidesWithBlueprint { family: s("fam") },
+            "fam",
+        ),
+    ];
+    for (error, needle) in cases {
+        assert!(error.to_string().contains(needle), "{error:?}");
+    }
+}

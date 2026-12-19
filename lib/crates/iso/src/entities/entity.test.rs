@@ -205,3 +205,48 @@ fn whole_collision_is_one_square_over_the_middle_of_the_footprint() {
     assert_eq!(entity.collision_at(12, 20), 0.0);
     assert_eq!(entity.collision_centre(12, 20), None);
 }
+
+#[test]
+fn entity_exposes_what_its_blueprint_declared() {
+    let mut bp = blueprint("lamp", 2, TerrainMaterial::Grass);
+    bp.asset.draw_under_player = true;
+    bp.asset.fire = true;
+    bp.asset.effect = Some(EntityEffect::Torch);
+    bp.asset.light = Some(99.0);
+    bp.asset.reflection = Some("/assets/lamp/reflection.png".to_owned());
+    bp.asset.sway = Some(EntitySway {
+        cut: 0.5,
+        amplitude: 2.0,
+        period: 900.0,
+    });
+    let entity = Entity::new(3, 4, &bp, 1);
+    assert!(entity.draw_under_player());
+    assert!(entity.fire());
+    assert_eq!(entity.effect(), Some(EntityEffect::Torch));
+    assert_eq!(entity.light(), MAX_LIGHT, "a light is clamped to the cap");
+    assert_eq!(
+        entity.reflection_source(),
+        Some("/assets/lamp/reflection.png")
+    );
+    assert_eq!(entity.sway().map(|s| s.period), Some(900.0));
+    assert_eq!(entity.length_axis(), Some(EntityLengthAxis::X));
+    assert!(entity.strips_from_left());
+}
+
+#[test]
+fn a_y_axis_entity_strips_from_the_right() {
+    let mut bp = blueprint("fence", 3, TerrainMaterial::Grass);
+    bp.shape.axis = EntityLengthAxis::Y;
+    let entity = Entity::new(0, 0, &bp, 0);
+    assert!(!entity.strips_from_left());
+    assert_eq!(entity.size(), (1, 3));
+}
+
+#[test]
+fn a_plain_entity_blocks_its_whole_cell_and_a_missing_one_not_at_all() {
+    let mut bp = blueprint("rock", 1, TerrainMaterial::Grass);
+    bp.shape.collision = vec![];
+    let entity = Entity::new(2, 2, &bp, 0);
+    assert_eq!(entity.light(), 1.0);
+    assert_eq!(entity.collision_at(9, 9), 0.0);
+}

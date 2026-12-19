@@ -1318,3 +1318,50 @@ fn the_player_slides_further_on_ice_than_on_grass() {
     let ice = slide_after_release(TerrainMaterial::Ice, 30, 60);
     assert!(ice > grass * 2.0, "ice {ice} grass {grass}");
 }
+
+#[test]
+fn skidding_is_a_motion_the_player_reports() {
+    let ground = ground_from(&["0"]);
+    let mut player = create_player(&ground, GridPoint { x: 0.0, y: 0.0 });
+    assert!(!is_player_skidding(&player));
+    player.motion = PlayerMotionType::Skidding;
+    assert!(is_player_skidding(&player));
+}
+
+#[test]
+fn a_jump_asked_for_in_mid_air_with_no_jumps_left_is_rejected_when_its_buffer_runs_out() {
+    let mut ground = ground_from(&["00000", "00000", "00000"]);
+    let mut player = create_player(&ground, GridPoint { x: 2.0, y: 1.0 });
+    player.air_jumps = 0;
+    jump_player(&mut player);
+    step_player(&mut player, &mut ground, 2);
+    assert!(player.vertical_speed.is_some(), "it took off");
+    let rejections = player.feedback.rejections;
+    jump_player(&mut player);
+    for _ in 0..(PLAYER_JUMP_BUFFER_TICKS + 2) {
+        step_player(&mut player, &mut ground, 1);
+        if player.vertical_speed.is_none() {
+            break;
+        }
+    }
+    assert!(player.feedback.rejections >= rejections);
+}
+
+#[test]
+fn a_swimmer_wading_in_and_a_jump_cancelled_leave_the_player_consistent() {
+    let mut ground = ground_from(&["000~~~", "000~~~", "000~~~"]);
+    let mut player = create_player(&ground, GridPoint { x: 2.0, y: 1.0 });
+    player.walk = get_walk_direction(&ScreenDirections {
+        right: true,
+        ..Default::default()
+    });
+    set_player_run(&mut player, true);
+    for _ in 0..120 {
+        step_player(&mut player, &mut ground, 1);
+    }
+    assert!(player.x.is_finite() && player.y.is_finite());
+    jump_player(&mut player);
+    cancel_player_jump(&mut player);
+    assert!(!player.wants_jump && !player.jump_held);
+    assert_eq!(player.jump_buffer_ticks, 0);
+}

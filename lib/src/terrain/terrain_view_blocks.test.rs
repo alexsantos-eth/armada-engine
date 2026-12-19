@@ -516,3 +516,33 @@ fn a_water_top_hides_the_blocks_own_sprite_unless_its_sides_show() {
     assert_eq!(sprites(-1), 0, "level neighbours cover its sides");
     assert!(sprites(-3) > 0, "a lower neighbour shows them");
 }
+
+#[test]
+fn a_path_variant_without_its_own_frame_falls_back_to_the_plain_path() {
+    let frames = test_frames();
+    for mask in 0..16u8 {
+        let plain = frames.path(mask);
+        assert!(plain.is_some());
+        assert_eq!(frames.snow_path(mask), plain);
+        assert_eq!(frames.wide_path(mask), plain);
+        assert_eq!(frames.snow_wide_path(mask), plain);
+    }
+}
+
+#[test]
+fn a_path_variant_with_its_own_frame_wins_and_the_mask_keeps_four_bits() {
+    let mut frames = test_frames();
+    let own = frames
+        .path(3)
+        .map(|(frame, ink)| (SpriteFrame { x: 77, ..frame }, ink));
+    frames.snow_path_frames[3] = own;
+    frames.wide_path_frames[3] = own;
+    assert_eq!(frames.snow_path(3), own);
+    assert_eq!(
+        frames.snow_path(0b1_0011),
+        own,
+        "only the low four bits count"
+    );
+    assert_eq!(frames.wide_path(3), own);
+    assert_eq!(frames.snow_wide_path(3), frames.snow_path(3));
+}
