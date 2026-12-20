@@ -130,3 +130,33 @@ fn a_dot_is_solid_inside_and_clear_at_its_rim() {
         .fold(0.0, f64::max);
     assert!((far - 5.0).abs() < 1e-6);
 }
+
+#[test]
+fn a_star_has_four_arms_that_fade_to_their_tips() {
+    let arms = star((10.0, 20.0), 8.0, 0.0);
+    assert_eq!(arms.len(), 4);
+    for arm in &arms {
+        assert_eq!(arm.corners[0], (10.0, 20.0));
+        assert_eq!(arm.alphas[2], 0.0);
+        let tip = arm.corners[2];
+        let reach = ((tip.0 - 10.0).powi(2) + (tip.1 - 20.0).powi(2)).sqrt();
+        assert!((reach - 8.0).abs() < 1e-9);
+    }
+}
+
+#[test]
+fn a_leaf_is_two_halves_that_narrow_as_it_turns_edge_on() {
+    let width = |flip: f64| {
+        let [upper, lower] = leaf((0.0, 0.0), 20.0, 0.0, flip);
+        assert_eq!((upper.len(), lower.len()), (3, 3));
+        let reach = |half: &Vec<GlowQuad>| {
+            half.iter()
+                .flat_map(|q| q.corners)
+                .map(|(_, y)| y.abs())
+                .fold(0.0, f64::max)
+        };
+        reach(&upper) + reach(&lower)
+    };
+    assert!(width(0.0) > 4.0 * width(1.5));
+    assert!((width(0.0) - width(std::f64::consts::PI)).abs() < 1e-9);
+}

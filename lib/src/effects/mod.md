@@ -101,3 +101,11 @@ La forma es la de siempre (Alex, 2026-12-20: las lenguas estilizadas no le gusta
 - [`push_shine`](flame.rs) — halo cálido y, si se pide, un cuerpo: el cristal del farol y el halo del wisp.
 - Solo de noche van al pase emisivo: de día (`night_share` = 0) [`light_by_day`](flame.rs) las pasa a la escena, así el target de luz y su desenfoque no corren por un fuego a pleno sol. El bloom de las luces lo calcula el shader del grado en la misma pasada final: no es otra pasada.
 - Chispas (`fire::push_spark`): luz de día y de noche: halo naranja, estela corta debajo y punto caliente ([`dot`](flame.rs)).
+
+## Ronda 3 de VFX con Tunic como referencia (`pickup_sparks.rs`, `hit_spark.rs`, `ambient.rs`, `emitters.rs`)
+
+- Destellos de recogida: cada chispa es un halo suave de su color de rareza, una estrella de cuatro puntas que titila ([`star`](flame.rs)) y un núcleo. Luz: con la escena de día, sobre el grado de noche (`light_by_day`).
+- Golpe al recolectar ([`hit_spark`](hit_spark.rs)): donde caen las manos se abre y cierra una estrella blanca cálida en 170 ms con cinco trazos que salen de ella; la de talar es más grande. Es local al golpe: nada de sacudida de cámara, flash de pantalla ni hitstop (Alex los rechazó).
+- Hojas que caen (`emitters::push_leaf`): forma de hoja plana ([`leaf`](flame.rs)) en dos mitades a los lados del nervio; se balancea como un péndulo y da vueltas sobre su largo (enseña su cara en sombra); en el suelo queda quieta.
+- Polen (`ambient::collect_pollen`): mota de sol, un velo cálido alrededor de un punto que titila y a ratos se abre en una estrella diminuta.
+- Polvo, humo y vapor: las nubes de partículas (`assets::blob`) llevan un tercer anillo con alfa 0 en el borde, así se funden con el fondo; el polvo crece al disiparse (`DUST_SWELL`) y el vapor del géiser se abre más y se aclara al subir.

@@ -308,7 +308,7 @@ pub(crate) fn smoke_colours(grow: f64, fade: f64, night: f32) -> [Color; 3] {
 }
 
 /// Where a voxel stands: a column point and the blocks above elevation zero.
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Debug)]
 pub(crate) struct VoxelAt {
     pub(crate) x: f64,
     pub(crate) y: f64,

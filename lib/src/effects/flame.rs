@@ -118,6 +118,66 @@ pub fn dot(centre: (f64, f64), radii: (f64, f64)) -> Vec<GlowQuad> {
     quads
 }
 
+/// A four-pointed glint of light at `centre`: two thin crossed spikes `reach` pixels long, turned
+/// by `turn` radians, bright at the middle and fading to their tips.
+pub fn star(centre: (f64, f64), reach: f64, turn: f64) -> Vec<GlowQuad> {
+    let waist = reach * 0.16;
+    (0..4)
+        .map(|arm| {
+            let angle = turn + arm as f64 * std::f64::consts::FRAC_PI_2;
+            let (along, across) = ((angle.cos(), angle.sin()), (-angle.sin(), angle.cos()));
+            let at = |out: f64, side: f64| {
+                (
+                    centre.0 + along.0 * out + across.0 * side,
+                    centre.1 + along.1 * out + across.1 * side,
+                )
+            };
+            GlowQuad {
+                corners: [centre, at(waist, waist), at(reach, 0.0), at(waist, -waist)],
+                alphas: [1.0, 0.8, 0.0, 0.8],
+            }
+        })
+        .collect()
+}
+
+/// A leaf `length` pixels long round `centre`, pointing along `turn` (radians) and turned
+/// `flip` radians about its own length, so its width swells and narrows as it tumbles: its two
+/// halves either side of the midrib, each a fan of quads out to a rounded edge.
+pub fn leaf(centre: (f64, f64), length: f64, turn: f64, flip: f64) -> [Vec<GlowQuad>; 2] {
+    const STEPS: usize = 6;
+    let along = (turn.cos(), turn.sin());
+    let across = (-turn.sin(), turn.cos());
+    let half = length / 2.0;
+    let wide = length * 0.3 * flip.cos().abs().max(0.12);
+    let at = |out: f64, side: f64| {
+        (
+            centre.0 + along.0 * out + across.0 * side,
+            centre.1 + along.1 * out + across.1 * side,
+        )
+    };
+    // The edge from tip to stalk, fullest a little towards the stalk.
+    let edge = |side: f64| -> Vec<(f64, f64)> {
+        (0..=STEPS)
+            .map(|n| {
+                let t = n as f64 / STEPS as f64;
+                let out = half * (1.0 - 2.0 * t);
+                let swell = (std::f64::consts::PI * t).sin().powf(0.8) * (0.8 + 0.2 * t);
+                at(out, side * wide * swell)
+            })
+            .collect()
+    };
+    let fan = |rim: Vec<(f64, f64)>| -> Vec<GlowQuad> {
+        rim.windows(3)
+            .step_by(2)
+            .map(|w| GlowQuad {
+                corners: [centre, w[0], w[1], w[2]],
+                alphas: [1.0; 4],
+            })
+            .collect()
+    };
+    [fan(edge(1.0)), fan(edge(-1.0))]
+}
+
 /// Queues one blob of flame `size` tiles wide at `at` as light, in the voxel box the scene's
 /// particles fill: a body of its side colour and a lighter crown of its top colour.
 pub fn push_blob(

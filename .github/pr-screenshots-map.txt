@@ -84,7 +84,7 @@ lib/crates/iso/src/lighting/*       | pr-shader-lighting pr-campfire-light
 lib/crates/iso/src/time/*           | pr-day-phases pr-day-dial pr-dawn-relief pr-sunset-relief
 lib/src/rendering/*                 | pr-shader-lighting pr-day-phases pr-normal-maps pr-water
 lib/src/effects/fire*               | pr-tunic-fire pr-campfire-light pr-fire-spark-glow
-lib/src/effects/flame*              | pr-tunic-fire pr-clay-particles
+lib/src/effects/flame*              | pr-tunic-fire pr-clay-particles pr-tunic-ambient
 lib/src/effects/wisp*               | player-wisp pr-campfire-light
 lib/src/effects/*                   | pr-fire-spark-glow pr-clay-particles pr-leaves
 lib/data/emitters.json              | pr-fire-spark-glow pr-clay-particles pr-leaves
@@ -138,5 +138,8 @@ lib/crates/iso/src/lighting/phases.rs | pr-night-look
 lib/src/effects/windows*            | pr-night-windows
 lib/crates/iso/src/windows/*        | pr-night-windows
 lib/content/json/entity-windows.json | pr-night-windows
-lib/src/effects/ambient*            | pr-night-glow
+lib/src/effects/ambient*            | pr-night-glow pr-tunic-ambient
 lib/src/effects/soft_glow*          | pr-night-glow
+lib/src/effects/hit_spark*          | pr-harvest-juice
+lib/src/effects/emitters*           | pr-tunic-ambient pr-clay-particles
+lib/src/assets/blob*                | pr-clay-particles pr-tunic-ambient

@@ -35,43 +35,35 @@ fn the_air_holds_a_bounded_number() {
 }
 
 #[test]
-fn a_burst_is_drawn_as_voxels() {
+fn by_day_each_spark_is_a_halo_a_glint_and_a_core_in_the_scene() {
     let mut sparks = PickupSparks::default();
     sparks.burst(ItemRarity::Common, (1.0, 1.0), 0.2, 0.0);
-    let projection = ProjectionConfig {
-        tile_width: 64.0,
-        tile_height: 32.0,
-        elevation_step: Some(16.0),
-        origin_x: 0.0,
-        origin_y: 0.0,
-    };
-    let mut draws = Vec::new();
     sparks.update(200.0);
-    let mut emissive = Vec::new();
-    sparks.collect(projection, (&mut draws, &mut emissive), 0.0);
+    let (mut draws, mut emissive) = (Vec::new(), Vec::new());
+    sparks.collect(projection(), (&mut draws, &mut emissive), 0.0);
     assert!(emissive.is_empty());
-    // Each spark and its layers of glow.
-    assert_eq!(draws.len(), 8 * (1 + HALO_LAYERS.len()));
+    assert_eq!(draws.len(), 8 * 3);
 }
 
 #[test]
-fn at_night_the_sparks_move_to_the_pass_that_shines_over_the_tint() {
+fn at_night_the_sparks_shine_as_light() {
     let mut sparks = PickupSparks::default();
     sparks.burst(ItemRarity::Common, (1.0, 1.0), 0.2, 0.0);
-    let projection = ProjectionConfig {
+    sparks.update(200.0);
+    for night in [0.5, 1.0] {
+        let (mut draws, mut emissive) = (Vec::new(), Vec::new());
+        sparks.collect(projection(), (&mut draws, &mut emissive), night);
+        assert!(draws.is_empty());
+        assert_eq!(emissive.len(), 8 * 3);
+    }
+}
+
+fn projection() -> ProjectionConfig {
+    ProjectionConfig {
         tile_width: 64.0,
         tile_height: 32.0,
         elevation_step: Some(16.0),
         origin_x: 0.0,
         origin_y: 0.0,
-    };
-    sparks.update(200.0);
-    let (mut draws, mut emissive) = (Vec::new(), Vec::new());
-    sparks.collect(projection, (&mut draws, &mut emissive), 1.0);
-    assert!(draws.is_empty());
-    assert_eq!(emissive.len(), 8 * (1 + HALO_LAYERS.len()));
-    // At dusk they are in both, so they fade from one pass to the other.
-    let (mut draws, mut emissive) = (Vec::new(), Vec::new());
-    sparks.collect(projection, (&mut draws, &mut emissive), 0.5);
-    assert_eq!(draws.len(), emissive.len());
+    }
 }
