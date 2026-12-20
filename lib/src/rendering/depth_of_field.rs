@@ -16,13 +16,23 @@ pub const DEPTH_MIN: f32 = -1.0;
 pub const DEPTH_SPAN: f32 = 3.0;
 
 /// Half the height of the band around the focus that stays perfectly sharp (CoC 0).
-pub const FOCAL_HALF_HEIGHT: f32 = 0.10;
+pub const FOCAL_HALF_HEIGHT: f32 = 0.06;
 
-/// How far past the focal band the blur takes to reach its full radius.
-pub const TRANSITION_HEIGHT: f32 = 0.20;
+/// How far past the focal band the blur takes to reach its full radius: a long, gentle ramp, so
+/// the world melts away from the player as in a tilt-shift photo of a model.
+pub const TRANSITION_HEIGHT: f32 = 0.34;
 
-/// The full blur radius, in pixels of the scene target.
-pub const MAX_BLUR_RADIUS_PX: f32 = 4.0;
+/// The full blur radius as a share of the scene target's height, so the look is the same on a
+/// phone as on a monitor.
+pub const MAX_BLUR_SHARE: f32 = 0.009;
+
+/// The full blur radius never drops below this many pixels, on a short screen.
+pub const MIN_MAX_BLUR_PX: f32 = 4.0;
+
+/// The full blur radius, in pixels, for a scene target `height` pixels tall.
+pub fn max_blur_radius(height: f32) -> f32 {
+    (MAX_BLUR_SHARE * height).max(MIN_MAX_BLUR_PX)
+}
 
 /// The depth map's size as a share of the scene's, each way: the blur reads it by texture
 /// coordinates, and drawing the whole scene again at a quarter of the pixels spares a phone's GPU.

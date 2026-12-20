@@ -143,3 +143,5 @@ lib/src/effects/soft_glow*          | pr-night-glow
 lib/src/effects/hit_spark*          | pr-harvest-juice
 lib/src/effects/emitters*           | pr-tunic-ambient pr-clay-particles
 lib/src/assets/blob*                | pr-clay-particles pr-tunic-ambient
+lib/src/rendering/lens*             | pr-tunic-dof
+lib/src/rendering/depth_of_field*   | pr-tunic-dof

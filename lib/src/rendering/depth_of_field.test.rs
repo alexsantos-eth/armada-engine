@@ -295,3 +295,10 @@ fn the_sharp_flag_bypasses_the_depth_curve() {
     assert!(GRADE_DEPTH_GLSL.contains("if (stored.a > 0.5)"));
     assert!(GRADE_DEPTH_GLSL.contains("return 0.0;"));
 }
+
+#[test]
+fn the_full_blur_scales_with_the_screen_and_never_drops_below_its_floor() {
+    assert!((max_blur_radius(800.0) - 7.2).abs() < 1e-4);
+    assert!(max_blur_radius(1600.0) > max_blur_radius(800.0));
+    assert_eq!(max_blur_radius(300.0), MIN_MAX_BLUR_PX);
+}
