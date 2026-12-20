@@ -2087,7 +2087,10 @@ pub fn get_player_render_position(player: &PlayerState, alpha: f64) -> PlayerRen
     let tangent_y_from = previous.velocity.y;
     let tangent_x_to = player.velocity.x;
     let tangent_y_to = player.velocity.y;
-    let tangent_height_from = previous.vertical_speed.unwrap_or(0.0);
+    let tangent_height_from = previous
+        .vertical_speed
+        .or(player.vertical_speed)
+        .unwrap_or(0.0);
     let tangent_height_to = player.vertical_speed.unwrap_or(0.0);
     PlayerRenderPosition {
         x: hermite(previous.x, player.x, tangent_x_from, tangent_x_to),

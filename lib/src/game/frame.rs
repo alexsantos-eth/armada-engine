@@ -506,7 +506,12 @@ impl Game {
         for note in self.arpeggio.advance(frame_ms) {
             self.audio.play_pitched(SoundEvent::ItemCollect, note);
         }
-        let ticks = frame_ticks(self.stepper.consume_frame(frame_ms));
+        let consumed = if input.jump_pressed {
+            self.stepper.consume_frame_early(frame_ms)
+        } else {
+            self.stepper.consume_frame(frame_ms)
+        };
+        let ticks = frame_ticks(consumed);
         if ticks > 0 {
             let _ = self.clock.advance(u64::from(ticks));
             let jumps_before = self.player.feedback.jumps;
