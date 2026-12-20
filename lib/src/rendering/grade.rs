@@ -63,6 +63,7 @@ uniform float LampResponse;
 uniform vec4 FireLights[8];
 uniform sampler2D GlowMap;
 uniform float GlowOn;
+uniform vec4 Haze;
 "#;
 
 const FRAGMENT_BODY: &str = r#"
@@ -85,6 +86,8 @@ void main() {
     vec3 moonlit = tone * mix(MOON_SHADE, MOON_LIT, smoothstep(0.08, 0.45, tone));
     colour = mix(colour, moonlit, Moon * MOON_TONE);
     vec3 graded = colour * Tint.rgb * vignette(uv) + Lift.rgb;
+    // Aerial haze: the land behind the player fades into the phase's air, the fires stay clear.
+    graded = mix(graded, Haze.rgb, hazeShare(uv) * Haze.a);
     // The fires are added after the tint, to the untinted scene, so a flame stays warm at night.
     vec2 pixel = vec2(uv.x, 1.0 - uv.y) * Resolution;
     float wash = 0.0;
@@ -121,10 +124,31 @@ void main() {
     gl_FragColor = vec4(clamp(colour, 0.0, 1.0), 1.0);
 }"#;
 
-/// The grade's fragment shader: its head, the depth-of-field reader, the lens and its body.
+/// How far behind the player's feet, as a share of the screen's height, the haze starts.
+pub const HAZE_START: f32 = 0.1;
+
+/// How much further back the haze takes to reach its phase's full strength.
+pub const HAZE_RAMP: f32 = 0.5;
+
+/// The share of its phase's haze a pixel takes, by how far behind the focus it sits in the depth
+/// map; it reads the depth map, so it follows the depth-of-field reader.
+fn haze_glsl() -> String {
+    format!(
+        r#"
+float hazeShare(vec2 point) {{
+    float gap = FocusDepth - sceneDepth(point, texture2D(DepthMap, point));
+    return smoothstep({HAZE_START:?}, {:?}, gap);
+}}
+"#,
+        HAZE_START + HAZE_RAMP
+    )
+}
+
+/// The grade's fragment shader: its head, the depth-of-field reader, the haze, the lens and its body.
 fn fragment() -> String {
     format!(
-        "{FRAGMENT_HEAD}{GRADE_DEPTH_GLSL}{BOKEH_TURN_GLSL}{}{}{FRAGMENT_BODY}",
+        "{FRAGMENT_HEAD}{GRADE_DEPTH_GLSL}{}{BOKEH_TURN_GLSL}{}{}{FRAGMENT_BODY}",
+        haze_glsl(),
         lens_glsl(),
         glow_lens_glsl()
     )
@@ -161,6 +185,8 @@ pub struct PhaseGrade {
     pub sun: Vec3,
     /// How much of its bumps' shading the top of a block of terrain keeps; `1.0` all of it.
     pub relief: f32,
+    /// The air the far land fades into, after the tint; its alpha is the farthest land's share.
+    pub haze: Color,
 }
 
 fn ease(t: f32) -> f32 {
@@ -168,7 +194,7 @@ fn ease(t: f32) -> f32 {
 }
 
 fn lerp_channel(from: f32, to: f32, t: f32) -> f32 {
-    from + (to - from) * t
+    from * (1.0 - t) + to * t
 }
 
 fn lerp_colour(from: Color, to: Color, t: f32) -> Color {
@@ -189,6 +215,7 @@ pub fn lerp_grade(from: PhaseGrade, to: PhaseGrade, t: f32) -> PhaseGrade {
         lift: lerp_colour(from.lift, to.lift, t),
         sun: from.sun * (1.0 - t) + to.sun * t,
         relief: lerp_channel(from.relief, to.relief, t),
+        haze: lerp_colour(from.haze, to.haze, t),
     }
 }
 
@@ -244,6 +271,7 @@ pub const DAWN_GRADE: PhaseGrade = PhaseGrade {
     lift: Color::new(0.0, 0.0, 0.0, 1.0),
     sun: Vec3::new(0.3287, 0.7716, 0.5446),
     relief: 0.35,
+    haze: Color::new(1.0, 0.84, 0.74, 0.34),
 };
 
 /// Morning: the light still warm but already clean, between dawn and midday.
@@ -253,6 +281,7 @@ pub const MORNING_GRADE: PhaseGrade = PhaseGrade {
     lift: Color::new(0.0, 0.0, 0.0, 1.0),
     sun: Vec3::new(0.6037, 0.4528, 0.6562),
     relief: 0.7,
+    haze: Color::new(0.86, 0.9, 1.0, 0.28),
 };
 
 /// Midday: the scene untouched.
@@ -262,6 +291,7 @@ pub const DAY_GRADE: PhaseGrade = PhaseGrade {
     lift: Color::new(0.0, 0.0, 0.0, 1.0),
     sun: Vec3::new(0.6049, 0.1562, 0.7809),
     relief: 1.0,
+    haze: Color::new(0.78, 0.88, 1.0, 0.26),
 };
 
 /// Afternoon: golden light, between midday and sunset.
@@ -271,6 +301,7 @@ pub const AFTERNOON_GRADE: PhaseGrade = PhaseGrade {
     lift: Color::new(0.0, 0.0, 0.0, 1.0),
     sun: Vec3::new(0.6302, -0.415, 0.6562),
     relief: 0.7,
+    haze: Color::new(1.0, 0.9, 0.76, 0.3),
 };
 
 /// Sunset: the amber hour, punchier than dawn.
@@ -280,6 +311,7 @@ pub const SUNSET_GRADE: PhaseGrade = PhaseGrade {
     lift: Color::new(0.0, 0.0, 0.0, 1.0),
     sun: Vec3::new(-0.2935, -0.7856, 0.5446),
     relief: 0.35,
+    haze: Color::new(1.0, 0.68, 0.48, 0.36),
 };
 
 /// Dusk: the blue hour, cool violet light with the blacks starting to lift.
@@ -289,6 +321,7 @@ pub const DUSK_GRADE: PhaseGrade = PhaseGrade {
     lift: Color::new(0.006, 0.009, 0.024, 1.0),
     sun: Vec3::new(0.4345, -0.5793, 0.6897),
     relief: 0.7,
+    haze: Color::new(0.36, 0.34, 0.58, 0.3),
 };
 
 /// Night: the moonlit scene, cool, desaturated and with lifted blacks.
@@ -298,6 +331,7 @@ pub const NIGHT_GRADE: PhaseGrade = PhaseGrade {
     lift: Color::new(0.012, 0.018, 0.05, 1.0),
     sun: Vec3::new(0.4116, -0.3087, 0.8575),
     relief: 1.0,
+    haze: Color::new(0.07, 0.11, 0.24, 0.32),
 };
 
 /// The grade a baked phase presents with.
@@ -351,6 +385,7 @@ impl GradeMaterial {
                     UniformDesc::new("LightCount", UniformType::Float1),
                     UniformDesc::new("LampResponse", UniformType::Float1),
                     UniformDesc::new("GlowOn", UniformType::Float1),
+                    UniformDesc::new("Haze", UniformType::Float4),
                     UniformDesc::new("FireLights", UniformType::Float4).array(MAX_FIRE_LIGHTS),
                 ],
                 textures: vec![DEPTH_MAP.to_owned(), GLOW_MAP.to_owned()],
@@ -395,6 +430,10 @@ impl GradeMaterial {
             .set_uniform("Saturation", grade.saturation * PRESENT_SATURATION);
         self.material
             .set_uniform("Moon", crate::lighting::fire_light::night_share(grade));
+        self.material.set_uniform(
+            "Haze",
+            vec4(grade.haze.r, grade.haze.g, grade.haze.b, grade.haze.a),
+        );
         self.material.set_uniform("TexelSize", texel_size);
         self.material.set_uniform("FocusDepth", focus);
         self.material.set_uniform("MenuBlur", menu_blur);

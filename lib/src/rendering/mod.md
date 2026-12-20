@@ -48,8 +48,8 @@ El material mezcla los colores con alfa fuente, pero conserva el alfa opaco del 
 
 #### Tipos
 
-- [`PhaseGrade`](grade.rs) — Cómo lee una fase en pantalla: el multiplicador sobre la escena, la saturación alrededor de la luma y el levantado de negros.
-  - Declaración: `pub struct PhaseGrade { pub tint: Color, pub saturation: f32, pub lift: Color }`
+- [`PhaseGrade`](grade.rs) — Cómo lee una fase en pantalla: el multiplicador sobre la escena, la saturación alrededor de la luma, el levantado de negros, el sol, el relieve y la bruma (`haze`: color del aire, alfa = cuánto se lleva la tierra más lejana).
+  - Declaración: `pub struct PhaseGrade { pub tint: Color, pub saturation: f32, pub lift: Color, pub sun: Vec3, pub relief: f32, pub haze: Color }`
 
 - [`GradeTransition`](grade.rs) — El crossfade entre el grado presentado y el que la escena pide tras un cambio de fase; se avanza con el tiempo de frame.
   - Declaración: `pub struct GradeTransition { current: PhaseGrade, from: PhaseGrade, to: PhaseGrade, elapsed: f32 }`
@@ -85,6 +85,12 @@ El material mezcla los colores con alfa fuente, pero conserva el alfa opaco del 
 
 #### Constantes
 
+- [`HAZE_START`](grade.rs) — Cuánto por detrás de los pies del jugador (parte del alto de pantalla, en el mapa de profundidad) empieza la bruma: 0,1.
+  - Declaración: `pub const HAZE_START: f32 = 0.1;`
+
+- [`HAZE_RAMP`](grade.rs) — Cuánto más atrás tarda la bruma en llegar a toda la fuerza de su fase: 0,5.
+  - Declaración: `pub const HAZE_RAMP: f32 = 0.5;`
+
 - [`DAWN_GRADE`](grade.rs) — Amanecer: el sol cálido y bajo; tiñe hacia dorado.
   - Declaración: `pub const DAWN_GRADE: PhaseGrade = PhaseGrade {`
 
@@ -98,6 +104,8 @@ El material mezcla los colores con alfa fuente, pero conserva el alfa opaco del 
   - Declaración: `pub const NIGHT_GRADE: PhaseGrade = PhaseGrade {`
 
 El material escribe alfa opaco y se pinta con reemplazo (sin blend), de modo que la pasada de grado nunca deja el framebuffer semitransparente ni se amalgama con el contenido anterior. En esa misma pasada aplica la profundidad de campo (ver `depth_of_field.rs`): el radio del bokeh de disco (ver `lens.rs`) sale de la profundidad isométrica de cada píxel, no de su altura en pantalla; después vienen el tono de lente y el viñeteado. El tamaño real del render target se entrega como uniform para que el radio sea estable en píxeles al redimensionar. El cambio de fase no corta el mundo de golpe: el bucle presenta el grado a través de `GradeTransition`, que interpola tinte, saturación y negros con suavizado (smoothstep) durante `PHASE_TRANSITION_SECONDS` (`game::config`), partiendo de lo que hay en pantalla si se cambia a mitad.
+
+**Bruma por distancia** (Tunic como referencia, Alex 2026-12-20): en la misma pasada, tras el tinte y antes de sumar los fuegos, `graded = mix(graded, Haze.rgb, hazeShare(uv)·Haze.a)`. `hazeShare` lee el mismo mapa de profundidad que el DoF y sube con `smoothstep(HAZE_START, HAZE_START + HAZE_RAMP, foco − profundidad)`: solo lo que queda detrás del jugador (arriba en pantalla) se funde con el aire; lo de delante y su entorno quedan limpios. Cada fase trae su aire (`haze`): azul claro de día, dorado por la tarde, ámbar al ocaso, índigo oscuro de noche; fuerza 0,26–0,36, nunca tapa la tierra. Se interpola con el resto del grado al cambiar de fase. Los fuegos se suman después, así que una llama lejana no se apaga en la bruma.
 
 ### `depth_of_field.rs`
 
