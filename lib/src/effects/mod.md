@@ -40,12 +40,11 @@ El nacimiento se dispara con un disco de `SPAWN_RADIUS` (15) columnas alrededor 
 Llamas, chispas y humo de las entidades con `asset.fire` (la fogata). Mismo contrato que las partículas ambientales: tiempo real, vóxeles con `ENTITY_LAYER`, nada se guarda.
 
 - [`FireSpot`](fire.rs) — un fuego en pantalla: `x`/`y` (centro de su casilla, en columnas) y `ground` (bloques de suelo).
-- [`Flame`](fire.rs) — una lengua de llama: `dx`, `dy`, `height`, `size` y `colours` (`0xRRGGBB`, cara superior primero).
 - [`Fire::new(seed: u64)`](fire.rs) / `Fire::default()` — la bolsa vacía.
 - [`Fire::live(&self) -> usize`](fire.rs) — chispas y volutas en el aire.
 - [`Fire::update(&mut self, elapsed_ms: f64, spots: &[FireSpot])`](fire.rs) — envejece, descarta y lanza chispas (4,5/s) y humo (2,4/s) por fuego.
 - [`Fire::collect(&self, spots, time_ms, projection, draws)`](fire.rs) — encola llamas, chispas y humo.
-- [`flames(time_ms: f64, phase: f64) -> [Flame; 6]`](fire.rs) — las llamas de un instante: función pura del tiempo y la fase del fuego.
+- [`smoke_colours`](fire.rs) — el humo sale cálido (lo alumbra el fuego), se vuelve gris pálido, se aclara al crecer y de noche casi no se ve.
 - `MAX_EMBERS: usize = 160` — tope global de chispas y humo.
 
 ## Entidades animadas (`emitters.rs`)
@@ -72,7 +71,7 @@ Lo que se mueve sobre las entidades con `asset.effect` en su blueprint (`"effect
 
 Los anclajes (la copa de la antorcha, el cuenco del brasero, el gancho de la farola, la boca del géiser, las mechas) se miden en vóxeles de los modelos de `artifacts/vox/clay/vox_buildings.py`, que los nombran en sus comentarios: si se mueve una pieza allí, hay que mover la constante aquí.
 
-Como la fogata, las llamas reciben el grade de la fase: de noche se oscurecen igual que el resto de la escena (no hay luz emisiva).
+Las llamas de antorcha y brasero, las velas y el cristal del farol son luz (`flame.rs`): no los oscurece la noche.
 
 
 **Puntos de humo editables (`lib/data/emitters.json`, `emit_points.rs`).** Una lista por efecto (hoy `engines`); cada punto lleva `at` (vóxeles desde el centro de la casilla y el suelo, en los ejes del modelo: x e y van cruzadas respecto al juego), `rate` (por segundo), `scale`, `spread`, `drift` (columnas/s en x e y, bloques/s hacia arriba) y `sort` (columnas que se suman a la casilla por la que la partícula se ordena en profundidad: positivo lo manda detrás del sprite, negativo delante; si pasa de ~1,5 lo tapa el suelo). Para mover una boquilla basta editar ese archivo.
@@ -93,3 +92,11 @@ Luz de noche sin forma propia, dibujada en el pase emisivo (sobre el grado, así
 - [`soft_glow::spot`](soft_glow.rs) — una mancha suave: abanico de quads planos cuyo alfa cae del centro a cero en el borde; `tone` convierte `0xRRGGBB` en color.
 - Luciérnagas (`ambient.rs`): ya no son un voxel tinto por el grado, sino un halo verde pálido con un punto brillante que parpadea; al atardecer brillan al 40 %.
 - Chispas (`fire::push_spark`): las de fogata, antorcha, brasero, farola y wisp de día se dibujan en la escena y de noche, sobre el grado, con halo; se cruzan con la luz para no dibujarse dos veces. La farola colgante lanza ahora chispas (1,4/s).
+
+## Llamas como luz (`flame.rs`)
+
+Referencia visual: Tunic. Cada llama es una lengua estilizada (bulbo redondo abajo, punta que se inclina y ondula) dibujada como cuatro bandas anidadas, del borde rojo al núcleo casi blanco, bajo en la base. Todo va al pase emisivo como `DrawKind::Glow`: va al target de luz, se oculta píxel a píxel tras lo que está delante y recibe el mismo desenfoque que la escena. El orden importa: `frame_loop` saca los glows del pase emisivo sin reordenarlos (borde primero, núcleo al final).
+
+- [`fire_tongues`](flame.rs) / [`push_fire`](flame.rs) — una fogata: lengua central alta, dos laterales más bajas y una lengüeta que se desprende de la punta cada 520 ms. Tamaño relativo a la fogata (antorcha 0,55, brasero 2 × 0,66).
+- [`push_candle`](flame.rs), [`push_wisp`](flame.rs) (una sola lengua con halo cálido), [`push_shine`](flame.rs) (cuerpo + halo, el cristal del farol) y [`dot`](flame.rs).
+- Chispas (`fire::push_spark`): siempre luz, de día y de noche: halo naranja, estela corta debajo y punto caliente.

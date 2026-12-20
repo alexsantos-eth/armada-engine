@@ -123,11 +123,11 @@ fn still_effects_throw_nothing_but_draw_their_parts() {
         let mut emitters = Emitters::new(3);
         run(&mut emitters, 0.0, 2.0, &[spot(kind)]);
         assert_eq!(emitters.live(), 0, "{kind:?}");
-        assert!(!parts(&spot(kind), 500.0).is_empty(), "{kind:?}");
     }
+    assert!(parts(&spot(EntityEffect::Candles), 0.0).is_empty());
     assert_eq!(
-        parts(&spot(EntityEffect::Candles), 0.0).len(),
-        2 * CANDLE_WICKS.len()
+        wicks(&spot(EntityEffect::Candles).at).count(),
+        CANDLE_WICKS.len()
     );
     assert_eq!(parts(&spot(EntityEffect::Flies), 0.0).len(), FLIES);
 }
@@ -164,14 +164,11 @@ fn the_flies_stay_over_their_spot() {
 
 #[test]
 fn the_brazier_burns_wider_than_the_torch() {
-    let width = |kind| {
-        let xs: Vec<f64> = parts(&spot(kind), 800.0)
-            .iter()
-            .map(|p| p.at.x - p.at.y)
-            .collect();
-        xs.iter().cloned().fold(f64::MIN, f64::max) - xs.iter().cloned().fold(f64::MAX, f64::min)
-    };
-    assert!(width(EntityEffect::Brazier) > width(EntityEffect::Torch));
+    let burning = |kind| fires(&spot(kind));
+    assert_eq!(burning(EntityEffect::Torch).len(), 1);
+    assert_eq!(burning(EntityEffect::Brazier).len(), 2);
+    assert!(burning(EntityEffect::Brazier)[0].1 > burning(EntityEffect::Torch)[0].1);
+    assert!(burning(EntityEffect::Lantern).is_empty());
 }
 
 #[test]
@@ -223,7 +220,13 @@ fn a_motes_draw_is_lit_unless_it_glows() {
     };
     assert!(draws.iter().any(lit));
     assert!(emitters.motes.iter().any(|m| m.kind == MoteKind::Spark));
-    assert!(draws.iter().any(|d| !lit(d)));
+    // What glows (the flame, the sparks) is light, never a voxel of the scene.
+    assert!(!emissive.is_empty());
+    assert!(
+        emissive
+            .iter()
+            .all(|d| matches!(d.kind, crate::assets::sprites::DrawKind::Glow { .. }))
+    );
 }
 
 #[test]
@@ -263,7 +266,7 @@ fn a_crashed_ship_smokes_from_both_engines_and_nothing_else() {
 }
 
 #[test]
-fn a_hanging_lantern_throws_sparks_that_glow_over_the_scene_at_night() {
+fn a_hanging_lantern_shines_and_throws_sparks_of_light_by_day_and_night() {
     let projection = ProjectionConfig {
         tile_width: 128.0,
         tile_height: 64.0,
@@ -285,7 +288,10 @@ fn a_hanging_lantern_throws_sparks_that_glow_over_the_scene_at_night() {
         (&mut night, &mut night_glow),
         1.0,
     );
-    assert!(day_glow.is_empty(), "by day the sparks stay in the scene");
-    assert!(!night_glow.is_empty(), "at night they glow over it");
-    assert!(night.len() < day.len());
+    assert!(!day_glow.is_empty() && !night_glow.is_empty());
+    assert_eq!(
+        day.len(),
+        night.len(),
+        "the iron and the glass stay in the scene"
+    );
 }

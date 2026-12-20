@@ -161,21 +161,23 @@ fn projection() -> ProjectionConfig {
 #[test]
 fn an_unborn_wisp_draws_nothing() {
     let wisp = Wisp::default();
-    let (mut draws, mut emissive) = (Vec::new(), Vec::new());
-    wisp.collect(0.0, projection(), (&mut draws, &mut emissive), 0.5);
-    assert!(draws.is_empty() && emissive.is_empty());
+    let mut emissive = Vec::new();
+    wisp.collect(0.0, projection(), &mut emissive);
+    assert!(emissive.is_empty());
 }
 
 #[test]
-fn a_living_wisp_draws_its_glow_flame_and_sparks_and_lights_them_at_night() {
+fn a_living_wisp_is_a_flame_of_light_in_a_halo_with_its_sparks() {
     let mut wisp = Wisp::default();
     run(&mut wisp, 600);
     assert!(wisp.live() > 0, "it has thrown sparks by now");
-    let (mut day, mut day_emissive) = (Vec::new(), Vec::new());
-    wisp.collect(1000.0, projection(), (&mut day, &mut day_emissive), 0.0);
-    assert!(day.len() > 1 + wisp.live(), "glow, flame bits and sparks");
-    let (mut night, mut night_emissive) = (Vec::new(), Vec::new());
-    wisp.collect(1000.0, projection(), (&mut night, &mut night_emissive), 7.0);
-    assert!(night_emissive.len() >= day_emissive.len());
-    assert!(!night_emissive.is_empty(), "sparks glow in the dark");
+    let mut emissive = Vec::new();
+    wisp.collect(1000.0, projection(), &mut emissive);
+    let flame = 1 + crate::effects::flame::BANDS.len();
+    assert!(emissive.len() > flame, "halo, flame and sparks");
+    assert!(
+        emissive
+            .iter()
+            .all(|d| matches!(d.kind, crate::assets::sprites::DrawKind::Glow { .. }))
+    );
 }

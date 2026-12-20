@@ -6,7 +6,8 @@ use iso::projection::{GridPoint, ProjectionConfig, project_grid_point};
 use iso::scene_order::DrawKey;
 use macroquad::prelude::Color;
 
-use crate::assets::sprites::{SpriteDraw, scene_key};
+use crate::assets::sprites::{GlowQuad, SpriteDraw, scene_key};
+use crate::effects::soft_glow;
 use crate::game::config::ENTITY_LAYER;
 
 /// Every spark and wisp of smoke alive at once, across all fires.
@@ -23,13 +24,19 @@ const SPARK_RISE: f64 = 0.85;
 const SMOKE_RISE: f64 = 0.42;
 /// How far smoke leans downwind, in columns per second.
 const SMOKE_DRIFT: (f64, f64) = (0.10, 0.09);
-/// Alpha of a wisp of smoke at mid-life.
-const SMOKE_ALPHA: f64 = 0.5;
+/// Alpha of a wisp of smoke as it leaves the flames; it thins out as it spreads.
+const SMOKE_ALPHA: f64 = 0.42;
+/// How much of its alpha smoke keeps at night, when it barely shows against the dark.
+const SMOKE_AT_NIGHT: f64 = 0.55;
+/// The share of its life a wisp of smoke keeps the warm light of the fire under it.
+const SMOKE_WARM: f64 = 0.3;
 
-/// The glow around a fire's spark: layers of `(size as a multiple of the spark's, alpha)`.
-const SPARK_HALO: [(f64, f32); 2] = [(7.0, 0.05), (3.5, 0.13)];
+/// The glow around a spark: `(radius as a multiple of the spark's, alpha)`.
+pub(crate) const SPARK_HALO: (f64, f32) = (4.5, 0.32);
 /// The tone of that glow.
-const SPARK_HALO_TONE: u32 = 0xffc866;
+const SPARK_HALO_TONE: u32 = 0xff9a3c;
+/// How long the streak under a climbing spark is, as a multiple of its radius.
+const SPARK_STREAK: f64 = 4.0;
 
 /// A fire burning on a column: its cell centre in columns and the ground under it in blocks.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -45,21 +52,6 @@ pub struct FireSpot {
     pub light: f32,
     /// Burns at a constant strength, with no flicker.
     pub steady: bool,
-}
-
-/// One tongue of flame: where it stands in the cell, how it is drawn.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct Flame {
-    /// Columns east of the cell centre.
-    pub dx: f64,
-    /// Columns south of the cell centre.
-    pub dy: f64,
-    /// Blocks above the ground the tongue's foot is.
-    pub height: f64,
-    /// Width of the tongue, in tiles.
-    pub size: f64,
-    /// Face colours, lit top first, as `0xRRGGBB`.
-    pub colours: [u32; 3],
 }
 
 /// The kinds of thing a fire throws off.
@@ -155,22 +147,20 @@ impl Fire {
         night: f32,
     ) {
         let box_height = projection.elevation_step.unwrap_or(projection.tile_height);
-        let night = night.clamp(0.0, 1.0);
-        let day = 1.0 - night;
         for spot in spots {
-            let phase = spot_phase(spot);
-            for flame in flames(time_ms, phase) {
-                let (x, y) = (spot.x + flame.dx, spot.y + flame.dy);
-                let height = spot.ground + flame.height;
-                draws.push(voxel_draw(
-                    VoxelAt { x, y, height },
-                    sort_key(spot, projection),
-                    flame.size,
-                    flame.colours.map(|c| colour(c, 1.0)),
-                    projection,
-                    box_height,
-                ));
-            }
+            let at = VoxelAt {
+                x: spot.x,
+                y: spot.y,
+                height: spot.ground + 0.03,
+            };
+            crate::effects::flame::push_fire(
+                sort_key(spot, projection),
+                at,
+                (1.0, 1.0),
+                (time_ms, spot_phase(spot)),
+                projection,
+                emissive,
+            );
         }
         for ember in &self.embers {
             let fade = fade(ember.age_ms, ember.life_ms);
@@ -185,11 +175,7 @@ impl Fire {
                 }
                 EmberKind::Smoke => {
                     let grow = (ember.age_ms / ember.life_ms).clamp(0.0, 1.0);
-                    (
-                        0.05 + 0.06 * grow,
-                        [0x8d8a86u32, 0x74716e, 0x625f5c]
-                            .map(|c| colour(c, (fade * SMOKE_ALPHA) as f32)),
-                    )
+                    (0.05 + 0.15 * grow, smoke_colours(grow, fade, night))
                 }
             };
             let at = VoxelAt {
@@ -202,13 +188,7 @@ impl Fire {
                 draws.push(voxel_draw(at, key, size, colours, projection, box_height).cloud());
                 continue;
             }
-            push_spark(
-                (&mut *draws, &mut *emissive),
-                (day, night),
-                (at, key, size),
-                colours,
-                (projection, box_height),
-            );
+            push_spark(emissive, (at, key, size), colours, projection);
         }
     }
 
@@ -267,61 +247,6 @@ impl Fire {
     }
 }
 
-/// The flames of a fire at `time_ms`, from a broad red base to a yellow tip.
-pub fn flames(time_ms: f64, phase: f64) -> [Flame; 6] {
-    let tau = std::f64::consts::TAU;
-    let t = time_ms + phase * 9000.0;
-    let wave = |rate: f64, offset: f64| (t / rate + offset * tau).sin();
-    let flick = |rate: f64, offset: f64| 0.5 + 0.5 * wave(rate, offset);
-    const RED: [u32; 3] = [0xf2461c, 0xd93a14, 0xb82e10];
-    const ORANGE: [u32; 3] = [0xff8a24, 0xf0741a, 0xd35f14];
-    const YELLOW: [u32; 3] = [0xffd84a, 0xf5c038, 0xdca92c];
-    [
-        Flame {
-            dx: 0.0,
-            dy: 0.0,
-            height: 0.054,
-            size: 0.101,
-            colours: RED,
-        },
-        Flame {
-            dx: 0.045 * wave(310.0, 0.1),
-            dy: -0.045 * wave(270.0, 0.4),
-            height: 0.121 + 0.03 * flick(180.0, 0.2),
-            size: 0.074 + 0.015 * flick(230.0, 0.5),
-            colours: ORANGE,
-        },
-        Flame {
-            dx: -0.05 * wave(290.0, 0.7),
-            dy: 0.05 * wave(330.0, 0.3),
-            height: 0.108 + 0.04 * flick(150.0, 0.8),
-            size: 0.066 + 0.02 * flick(210.0, 0.1),
-            colours: ORANGE,
-        },
-        Flame {
-            dx: 0.02 * wave(240.0, 0.9),
-            dy: 0.02 * wave(260.0, 0.6),
-            height: 0.203 + 0.07 * flick(130.0, 0.35),
-            size: 0.055 + 0.02 * flick(170.0, 0.45),
-            colours: ORANGE,
-        },
-        Flame {
-            dx: 0.015 * wave(200.0, 0.2),
-            dy: -0.015 * wave(220.0, 0.8),
-            height: 0.284 + 0.09 * flick(110.0, 0.0),
-            size: 0.037 + 0.02 * flick(140.0, 0.6),
-            colours: YELLOW,
-        },
-        Flame {
-            dx: -0.01 * wave(180.0, 0.5),
-            dy: 0.012 * wave(160.0, 0.1),
-            height: 0.378 + 0.1 * flick(95.0, 0.55),
-            size: 0.023 + 0.014 * flick(120.0, 0.9),
-            colours: YELLOW,
-        },
-    ]
-}
-
 /// A stable offset in `[0, 1)` for one fire, so neighbours flicker out of step.
 pub(crate) fn spot_phase(spot: &FireSpot) -> f64 {
     let hash = (spot.x * 12.9898 + spot.y * 78.233).sin() * 43758.5453;
@@ -356,6 +281,30 @@ pub(crate) fn fade(age_ms: f64, life_ms: f64) -> f64 {
     rising.min(falling)
 }
 
+/// The colours of a wisp of smoke `grow` of the way through its life at `fade` of its alpha: lit
+/// warm by the flames under it at first, then a pale grey that thins out as it spreads, thinner
+/// still at night.
+pub(crate) fn smoke_colours(grow: f64, fade: f64, night: f32) -> [Color; 3] {
+    let warm = (1.0 - grow / SMOKE_WARM).clamp(0.0, 1.0) as f32;
+    let night = f64::from(night.clamp(0.0, 1.0));
+    let alpha = fade * SMOKE_ALPHA * (1.0 - 0.6 * grow) * (1.0 - (1.0 - SMOKE_AT_NIGHT) * night);
+    [
+        (0xc2bbb4u32, 0xffc07a),
+        (0xa59e97, 0xf29a58),
+        (0x8a847e, 0xd97c44),
+    ]
+    .map(|(grey, hot)| {
+        let (grey, hot) = (colour(grey, 1.0), colour(hot, 1.0));
+        let mix = |a: f32, b: f32| a + (b - a) * warm;
+        Color::new(
+            mix(grey.r, hot.r),
+            mix(grey.g, hot.g),
+            mix(grey.b, hot.b),
+            alpha as f32,
+        )
+    })
+}
+
 /// Where a voxel stands: a column point and the blocks above elevation zero.
 #[derive(Clone, Copy)]
 pub(crate) struct VoxelAt {
@@ -364,29 +313,42 @@ pub(crate) struct VoxelAt {
     pub(crate) height: f64,
 }
 
-/// Queues one spark: in the scene by day and over the graded scene at night, fading from one to
-/// the other with the light (`day` and `night` are those shares), so it is never drawn twice at
-/// full strength. A soft glow of wide faint layers sits under the tight core. The alpha of the
-/// first of `colours` is the spark's own brightness.
+/// Queues one spark as light, by day and by night: a soft warm halo, a short streak trailing below
+/// it as it climbs and a hot point at its head, hidden by whatever stands in front. The alpha of the
+/// first of `colours` is the spark's own brightness; the first is its head, the second its streak.
 pub(crate) fn push_spark(
-    (draws, emissive): (&mut Vec<SpriteDraw>, &mut Vec<SpriteDraw>),
-    (day, night): (f32, f32),
+    emissive: &mut Vec<SpriteDraw>,
     (at, key, size): (VoxelAt, DrawKey, f64),
     colours: [Color; 3],
-    (projection, box_height): (ProjectionConfig, f64),
+    projection: ProjectionConfig,
 ) {
     let glow = colours[0].a;
-    for (out, share) in [(draws, day), (emissive, night)] {
-        if share <= 0.0 {
-            continue;
-        }
-        for (scale, strength) in SPARK_HALO {
-            let tone = colour(SPARK_HALO_TONE, glow * strength * share);
-            out.push(voxel_draw(at, key, size * scale, [tone; 3], projection, box_height).cloud());
-        }
-        let core = colours.map(|c| Color::new(c.r, c.g, c.b, c.a * share));
-        out.push(voxel_draw(at, key, size, core, projection, box_height));
+    if glow <= 0.0 {
+        return;
     }
+    let head = crate::effects::flame::screen_of(at, projection);
+    let radius = (size * projection.tile_width / 2.0).max(0.8);
+    let (halo_scale, halo_alpha) = SPARK_HALO;
+    let halo = soft_glow::spot(head, (radius * halo_scale, radius * halo_scale), 1.0);
+    emissive.push(
+        SpriteDraw::glow(key, halo, colour(SPARK_HALO_TONE, glow * halo_alpha))
+            .hidden_by_scene(None),
+    );
+    let tail = radius * SPARK_STREAK;
+    let streak = vec![GlowQuad {
+        corners: [
+            (head.0 - radius * 0.8, head.1),
+            (head.0 + radius * 0.8, head.1),
+            (head.0 + radius * 0.2, head.1 + tail),
+            (head.0 - radius * 0.2, head.1 + tail),
+        ],
+        alphas: [1.0, 1.0, 0.0, 0.0],
+    }];
+    let tone = |c: Color, alpha: f32| Color::new(c.r, c.g, c.b, alpha);
+    emissive
+        .push(SpriteDraw::glow(key, streak, tone(colours[1], glow * 0.85)).hidden_by_scene(None));
+    let point = crate::effects::flame::dot(head, radius * 0.8);
+    emissive.push(SpriteDraw::glow(key, point, tone(colours[0], glow)).hidden_by_scene(None));
 }
 
 /// A voxel of `size` tiles at `at`, sorted with whatever stands on its column.

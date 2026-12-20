@@ -83,7 +83,8 @@ lib/src/lighting/*                  | pr-shader-lighting pr-light-shafts pr-debr
 lib/crates/iso/src/lighting/*       | pr-shader-lighting pr-campfire-light
 lib/crates/iso/src/time/*           | pr-day-phases pr-day-dial pr-dawn-relief pr-sunset-relief
 lib/src/rendering/*                 | pr-shader-lighting pr-day-phases pr-normal-maps pr-water
-lib/src/effects/fire*               | pr-campfire-light pr-fire-spark-glow
+lib/src/effects/fire*               | pr-tunic-fire pr-campfire-light pr-fire-spark-glow
+lib/src/effects/flame*              | pr-tunic-fire pr-clay-particles
 lib/src/effects/wisp*               | player-wisp pr-campfire-light
 lib/src/effects/*                   | pr-fire-spark-glow pr-clay-particles pr-leaves
 lib/data/emitters.json              | pr-fire-spark-glow pr-clay-particles pr-leaves
