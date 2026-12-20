@@ -51,3 +51,15 @@ fn many_loads_are_joined_in_groups_and_come_back_in_order() {
             .is_empty()
     );
 }
+
+#[test]
+fn a_scale_that_is_not_positive_is_an_error() {
+    let flat = MANIFEST.replacen("\"scale\"", "\"scale\": 0, \"was\"", 1);
+    let err = parse_manifest(&flat).expect_err("a zero scale");
+    assert!(err.contains("scale"), "{err}");
+    assert!(
+        parse_manifest("not json")
+            .unwrap_err()
+            .starts_with("ui.json")
+    );
+}

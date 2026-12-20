@@ -96,3 +96,65 @@ fn handles_negative_coordinates_multiple_starts_and_blocked_steps() {
         Some(vec![point(0, 0)])
     );
 }
+
+fn cost(_: WorldCoord, _: WorldCoord) -> f64 {
+    1.0
+}
+
+fn flat(_: WorldCoord) -> f64 {
+    0.0
+}
+
+#[test]
+fn an_empty_or_inverted_area_has_no_path() {
+    let inverted = WorldRect {
+        min_x: 3,
+        min_y: 0,
+        max_x: 1,
+        max_y: 4,
+    };
+    assert!(find_path(inverted, &[point(2, 0)], |_| true, cost, flat).is_none());
+}
+
+#[test]
+fn a_start_outside_the_area_or_repeated_is_skipped() {
+    let path = find_path(
+        AREA,
+        &[point(-5, -5), point(0, 0), point(0, 0)],
+        |at| at == point(2, 0),
+        cost,
+        flat,
+    )
+    .expect("a path from the one start inside");
+    assert_eq!(path.first(), Some(&point(0, 0)));
+    assert_eq!(path.last(), Some(&point(2, 0)));
+}
+
+#[test]
+fn a_start_with_a_non_finite_heuristic_is_never_opened() {
+    let path = find_path(AREA, &[point(0, 0)], |_| true, cost, |_| f64::NAN);
+    assert!(path.is_none());
+}
+
+#[test]
+fn a_goal_walled_off_by_infinite_cost_is_unreachable() {
+    let path = find_path(
+        AREA,
+        &[point(0, 0)],
+        |at| at == point(4, 4),
+        |_, to| if to.x >= 2 { f64::INFINITY } else { 1.0 },
+        flat,
+    );
+    assert!(path.is_none());
+}
+
+#[test]
+fn an_area_too_big_to_search_has_no_path() {
+    let huge = WorldRect {
+        min_x: 0,
+        min_y: 0,
+        max_x: 5000,
+        max_y: 5000,
+    };
+    assert!(find_path(huge, &[point(0, 0)], |_| true, cost, flat).is_none());
+}

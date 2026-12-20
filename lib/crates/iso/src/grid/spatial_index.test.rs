@@ -137,3 +137,52 @@ fn invalid_footprint_does_not_partially_modify_index() {
     ));
     assert!(!index.contains(&2));
 }
+
+#[test]
+fn an_empty_index_says_so_and_a_duplicate_insert_is_named() {
+    let mut index = SpatialIndex::new();
+    assert!(index.is_empty());
+    index.insert("a", &[point(0, 0)]).unwrap();
+    assert!(!index.is_empty());
+    let error = index.insert("a", &[point(1, 1)]).unwrap_err();
+    assert_eq!(error, SpatialIndexError::AlreadyIndexed);
+    assert!(error.to_string().contains("move_item"));
+}
+
+#[test]
+fn an_out_of_range_cell_is_reported_with_its_own_message() {
+    let mut index = SpatialIndex::new();
+    let error = index.insert("a", &[point(i32::MAX, 0)]).unwrap_err();
+    assert!(matches!(error, SpatialIndexError::CoordinateOutOfRange(_)));
+    assert!(!error.to_string().is_empty());
+    assert!(index.is_empty());
+}
+
+#[test]
+fn an_inverted_rect_matches_nothing() {
+    let mut index = SpatialIndex::new();
+    index.insert("a", &[point(0, 0)]).unwrap();
+    let inverted = WorldRect {
+        min_x: 2,
+        min_y: 0,
+        max_x: 0,
+        max_y: 0,
+    };
+    assert!(index.query_rect(inverted).is_empty());
+    assert!(!index.any_in_rect(inverted, |_| true));
+    assert!(index.query_radius(point(0, 0), -1).is_empty());
+}
+
+#[test]
+fn a_huge_rect_over_a_small_index_still_finds_the_item() {
+    let mut index = SpatialIndex::new();
+    index.insert("a", &[point(5, 5)]).unwrap();
+    let huge = WorldRect {
+        min_x: -100_000,
+        min_y: -100_000,
+        max_x: 100_000,
+        max_y: 100_000,
+    };
+    assert!(index.any_in_rect(huge, |_| true));
+    assert!(!index.any_in_rect(huge, |item| *item == "b"));
+}

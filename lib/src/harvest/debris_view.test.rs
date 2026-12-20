@@ -182,3 +182,26 @@ impl super::DebrisView {
 fn ground_of(x: f64, y: f64) -> GridPoint {
     iso::debris::model_to_grid(x, y)
 }
+
+#[test]
+fn the_floor_under_a_column_is_its_top_and_whether_it_is_water() {
+    use iso::entities::EntityCatalog;
+    use iso::grid::ChunkCoord;
+    use iso::terrain::{TerrainConfig, TerrainGenerator, flat_chunk};
+    let generator =
+        TerrainGenerator::new(TerrainConfig::default()).expect("the default terrain is valid");
+    let catalog = EntityCatalog {
+        schema_version: 1,
+        entities: Vec::new(),
+    };
+    let mut manager = iso::world::ChunkManager::new(generator, catalog);
+    let origin = ChunkCoord { cx: 0, cy: 0 };
+    manager.load_columns(origin, flat_chunk(origin, 2, TerrainMaterial::Water));
+    let floor = floor_at(&manager, 3, 4).expect("a loaded column");
+    assert_eq!(floor.top, 2.0);
+    assert!(floor.water);
+    assert!(
+        floor_at(&manager, 500, 500).is_none(),
+        "nothing loaded there"
+    );
+}
