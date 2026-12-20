@@ -1,0 +1,192 @@
+{
+  "world": "blank",
+  "window": [
+    1200,
+    760
+  ],
+  "zoom": 3.4,
+  "phase": "day",
+  "centre": [
+    14,
+    15
+  ],
+  "player": [
+    14,
+    15
+  ],
+  "edits": [
+    {
+      "surface": {
+        "at": [
+          12,
+          17
+        ],
+        "material": "ground"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          16,
+          13
+        ],
+        "blueprint": "leaf_emitter"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          17,
+          15
+        ],
+        "blueprint": "leaf_emitter"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          15,
+          16
+        ],
+        "blueprint": "leaf_emitter"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          12,
+          13
+        ],
+        "blueprint": "leaf_emitter"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          12,
+          17
+        ],
+        "blueprint": "geyser"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "wait": {
+        "frames": 360
+      }
+    },
+    {
+      "teleport": [
+        15,
+        15
+      ]
+    },
+    {
+      "wait": {
+        "frames": 60
+      }
+    },
+    {
+      "shot": "tunic-ambient-leaves.png"
+    },
+    {
+      "wait": {
+        "frames": 20
+      }
+    },
+    {
+      "shot": "tunic-ambient-leaves-0.png"
+    },
+    {
+      "wait": {
+        "frames": 20
+      }
+    },
+    {
+      "shot": "tunic-ambient-leaves-1.png"
+    },
+    {
+      "wait": {
+        "frames": 20
+      }
+    },
+    {
+      "shot": "tunic-ambient-leaves-2.png"
+    },
+    {
+      "wait": {
+        "frames": 20
+      }
+    },
+    {
+      "shot": "tunic-ambient-leaves-3.png"
+    },
+    {
+      "teleport": [
+        12,
+        18
+      ]
+    },
+    {
+      "wait": {
+        "frames": 40
+      }
+    },
+    {
+      "wait": {
+        "frames": 30
+      }
+    },
+    {
+      "shot": "tunic-ambient-geyser-0.png"
+    },
+    {
+      "wait": {
+        "frames": 30
+      }
+    },
+    {
+      "shot": "tunic-ambient-geyser-1.png"
+    },
+    {
+      "wait": {
+        "frames": 30
+      }
+    },
+    {
+      "shot": "tunic-ambient-geyser-2.png"
+    },
+    {
+      "wait": {
+        "frames": 30
+      }
+    },
+    {
+      "shot": "tunic-ambient-geyser-3.png"
+    },
+    {
+      "wait": {
+        "frames": 30
+      }
+    },
+    {
+      "shot": "tunic-ambient-geyser-4.png"
+    },
+    {
+      "walk": {
+        "dir": [
+          1,
+          0
+        ],
+        "frames": 25,
+        "run": true
+      }
+    },
+    {
+      "shot": "tunic-ambient-dust.png"
+    }
+  ],
+  "out": "shots-tunic-ambient",
+  "maxFrames": 1600
+}

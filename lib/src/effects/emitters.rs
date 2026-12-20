@@ -83,6 +83,12 @@ const LEAF_RATE: f64 = 0.8;
 const LEAF_FROM: (f64, f64) = (1.45, 1.95);
 /// Columns around the spot the leaves start from.
 const LEAF_REACH: f64 = 0.45;
+/// How long a falling leaf is, as a share of a tile's width.
+const LEAF_LENGTH: f64 = 0.075;
+/// Radians a falling leaf swings to each side as it sways down.
+const LEAF_SWING: f64 = 0.9;
+/// Milliseconds a falling leaf takes to tumble over once (a full turn about its length).
+const LEAF_TUMBLE_MS: f64 = 240.0;
 /// Milliseconds a leaf lies on the ground before it fades.
 const LEAF_REST: f64 = 1600.0;
 
@@ -334,6 +340,7 @@ impl Emitters {
                 );
             }
         }
+        let mut leaves = Vec::new();
         for mote in &self.motes {
             let (size, colours) = look(mote);
             let at = VoxelAt {
@@ -342,6 +349,16 @@ impl Emitters {
                 height: mote.height,
             };
             if mote.kind == MoteKind::Spark {
+                continue;
+            }
+            if mote.kind == MoteKind::Leaf {
+                push_leaf(
+                    mote,
+                    colours,
+                    sort_key(&mote.source, projection),
+                    projection,
+                    &mut leaves,
+                );
                 continue;
             }
             let cloudy = matches!(mote.kind, MoteKind::Smoke | MoteKind::Steam)
@@ -353,6 +370,7 @@ impl Emitters {
             };
             push(&mote.source, at, size, colours, mote.kind.light(), cloudy);
         }
+        draws.append(&mut leaves);
         crate::effects::flame::light_by_day((draws, emissive), from, night);
     }
 
@@ -782,9 +800,11 @@ fn look(mote: &Mote) -> (f64, [Color; 3]) {
             0.024,
             [0xf4fcffu32, 0xd5ecf3, 0xb3d8e2].map(|c| colour(c, (fade * 0.95) as f32)),
         ),
+        // Steam billows out wide and thins as it goes, so it reads as vapour, not cotton.
         MoteKind::Steam => (
-            0.03 + 0.06 * grow,
-            [0xffffffu32, 0xeef2f4, 0xdde3e6].map(|c| colour(c, (fade * 0.7) as f32)),
+            0.035 + 0.11 * grow,
+            [0xffffffu32, 0xeef2f4, 0xdde3e6]
+                .map(|c| colour(c, (fade * 0.62 * (1.0 - 0.45 * grow)) as f32)),
         ),
         MoteKind::Leaf => {
             let colours = match (mote.phase * 3.0) as u32 {
@@ -795,6 +815,47 @@ fn look(mote: &Mote) -> (f64, [Color; 3]) {
             (0.028, colours.map(|c| colour(c, fade as f32)))
         }
     }
+}
+
+/// Queues a falling leaf as a flat leaf shape that swings like a pendulum and tumbles as it goes,
+/// showing its shaded side when it turns over; once it lands it lies still.
+fn push_leaf(
+    mote: &Mote,
+    colours: [Color; 3],
+    key: iso::scene_order::DrawKey,
+    projection: ProjectionConfig,
+    draws: &mut Vec<SpriteDraw>,
+) {
+    let tau = std::f64::consts::TAU;
+    let at = VoxelAt {
+        x: mote.x,
+        y: mote.y,
+        height: mote.height,
+    };
+    let landed = mote.height <= mote.source.ground + 0.021;
+    let base = mote.phase * tau;
+    let (turn, flip) = if landed {
+        (base, 1.0)
+    } else {
+        (
+            base + LEAF_SWING * (mote.age_ms / 650.0 + base).sin(),
+            mote.age_ms / LEAF_TUMBLE_MS + base,
+        )
+    };
+    let length = LEAF_LENGTH * projection.tile_width;
+    let [upper, lower] = crate::effects::flame::leaf(
+        crate::effects::flame::screen_of(at, projection),
+        length,
+        turn,
+        flip,
+    );
+    let (near, far) = if flip.cos() >= 0.0 {
+        (colours[0], colours[1])
+    } else {
+        (colours[1], colours[2])
+    };
+    draws.push(SpriteDraw::glow(key, upper, near));
+    draws.push(SpriteDraw::glow(key, lower, far));
 }
 
 /// An `0xRRGGBB` colour brightened or dimmed by `light`, opaque.

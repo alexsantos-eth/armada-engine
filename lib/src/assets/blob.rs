@@ -14,6 +14,9 @@ pub(crate) const CLOUD_SEGMENTS: usize = 18;
 const CLOUD_VARIANTS: u32 = 32;
 /// Where the inner ring sits, as a share of the rim's radius.
 const INNER: f32 = 0.55;
+/// Where a cloud's solid body ends, as a share of its reach: past it the cloud fades to nothing at
+/// its rim, so a puff of smoke or dust has a soft edge and no outline.
+const CLOUD_BODY: f32 = 0.84;
 /// How far the highlight sits off the middle, up and to the left, as a share of the radius.
 const HIGHLIGHT: (f32, f32) = (-0.18, -0.3);
 
@@ -23,6 +26,8 @@ pub(crate) struct Corner {
     pub(crate) at: (f32, f32),
     /// Shares of the top, the left and the right face; they add up to 1.
     pub(crate) weights: [f32; 3],
+    /// How much of the colour's alpha it keeps: 1 inside, 0 on a cloud's soft rim.
+    pub(crate) solid: f32,
 }
 
 /// A blob's corners and the triangles between them.
@@ -45,7 +50,7 @@ fn weights(across: f32, down: f32) -> [f32; 3] {
 /// middle point pulled towards the light and two rings of corners.
 pub(crate) fn blob(faces: &VoxelFaces) -> Blob {
     static UNIT: OnceLock<Blob> = OnceLock::new();
-    fit(UNIT.get_or_init(|| shape(SEGMENTS, &|_| 1.0)), faces)
+    fit(UNIT.get_or_init(|| shape(SEGMENTS, &|_| 1.0, false)), faces)
 }
 
 /// A little cloud in the same box: round lobes bunched together, as one outline so a see-through
@@ -53,7 +58,7 @@ pub(crate) fn blob(faces: &VoxelFaces) -> Blob {
 pub(crate) fn cloud(faces: &VoxelFaces) -> Blob {
     static UNIT: OnceLock<Blob> = OnceLock::new();
     fit(
-        UNIT.get_or_init(|| shape(CLOUD_SEGMENTS, &cloud_radius)),
+        UNIT.get_or_init(|| shape(CLOUD_SEGMENTS, &cloud_radius, true)),
         faces,
     )
 }
@@ -69,7 +74,7 @@ pub(crate) fn cloud_of(faces: &VoxelFaces, seed: u32) -> Blob {
         (1..=CLOUD_VARIANTS)
             .map(|seed| {
                 let lobes = lobes_for(seed);
-                shape(CLOUD_SEGMENTS, &|angle| reach_of(&lobes, angle))
+                shape(CLOUD_SEGMENTS, &|angle| reach_of(&lobes, angle), true)
             })
             .collect()
     });
@@ -128,29 +133,38 @@ fn reach_of(lobes: &[(f32, f32, f32)], angle: f32) -> f32 {
 }
 
 /// Fans a middle point and two rings of `segments` corners out to `radius_at(angle)` of a unit
-/// box, centred on the origin.
-fn shape(segments: usize, radius_at: &dyn Fn(f32) -> f32) -> Blob {
-    let place = |across: f32, down: f32| Corner {
+/// box, centred on the origin; a `soft` shape's solid rim stops short of that reach and a third
+/// ring fades from it to nothing there.
+fn shape(segments: usize, radius_at: &dyn Fn(f32) -> f32, soft: bool) -> Blob {
+    let place = |across: f32, down: f32, solid: f32| Corner {
         at: (across, down),
         weights: weights(across, down),
+        solid,
     };
-    let mut corners = vec![place(HIGHLIGHT.0, HIGHLIGHT.1)];
-    for ring in [INNER, 1.0] {
+    let body = if soft { CLOUD_BODY } else { 1.0 };
+    let mut rings = vec![(INNER * body, 1.0), (body, 1.0)];
+    if soft {
+        rings.push((1.0, 0.0));
+    }
+    let mut corners = vec![place(HIGHLIGHT.0, HIGHLIGHT.1, 1.0)];
+    for &(ring, solid) in &rings {
         for step in 0..segments {
             let angle = std::f32::consts::TAU * step as f32 / segments as f32;
             let reach = ring * radius_at(angle);
-            corners.push(place(reach * angle.cos(), reach * angle.sin()));
+            corners.push(place(reach * angle.cos(), reach * angle.sin(), solid));
         }
     }
     let count = segments as u16;
     let mut indices = Vec::new();
     for step in 0..count {
         let next = (step + 1) % count;
-        let (inner, inner_next) = (1 + step, 1 + next);
-        let (outer, outer_next) = (1 + count + step, 1 + count + next);
-        indices.extend_from_slice(&[0, inner, inner_next]);
-        indices.extend_from_slice(&[inner, outer, outer_next]);
-        indices.extend_from_slice(&[inner, outer_next, inner_next]);
+        indices.extend_from_slice(&[0, 1 + step, 1 + next]);
+        for ring in 0..rings.len() as u16 - 1 {
+            let (inner, inner_next) = (1 + ring * count + step, 1 + ring * count + next);
+            let (outer, outer_next) = (inner + count, inner_next + count);
+            indices.extend_from_slice(&[inner, outer, outer_next]);
+            indices.extend_from_slice(&[inner, outer_next, inner_next]);
+        }
     }
     Blob { corners, indices }
 }
@@ -178,6 +192,7 @@ fn fit(unit: &Blob, faces: &VoxelFaces) -> Blob {
                     centre.1 + corner.at.1 * radius.1,
                 ),
                 weights: corner.weights,
+                solid: corner.solid,
             })
             .collect(),
         indices: unit.indices.clone(),

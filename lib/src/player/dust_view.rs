@@ -26,6 +26,9 @@ pub const DUST_TOP: u32 = 0xfbf9f4;
 pub const DUST_LEFT: u32 = 0xe6e2d8;
 pub const DUST_RIGHT: u32 = 0xcfcabd;
 
+/// How much a puff of dust has grown by the end of its life, as a share of its size at birth.
+const DUST_SWELL: f64 = 0.9;
+
 /// The layer dust drawn behind what stands on its column goes in: the one a column's top wears its
 /// shadows in, under the player and under whatever grows there.
 pub const DUST_BEHIND_LAYER: i32 = crate::lighting::shadow_view::GROUND_SHADOW_LAYER;
@@ -522,9 +525,16 @@ impl DustPuffs {
                 let y = screen.y
                     - (at.x + at.y) * (projection.tile_height / 2.0)
                     - (puff.level + at.height) * box_height;
+                // A puff of dust swells as it thins out instead of shrinking away; a flame does not.
+                let size = if puff.shape == JET_FIRE {
+                    at.size
+                } else {
+                    let eased = 1.0 - (1.0 - look.progress).powi(2);
+                    voxel.size * (1.0 + DUST_SWELL * eased)
+                };
                 let faces = offset(
                     voxel_faces(
-                        at.size,
+                        size,
                         projection.tile_width,
                         projection.tile_height,
                         box_height,

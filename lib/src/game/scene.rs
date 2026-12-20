@@ -1744,6 +1744,14 @@ impl Game {
             let feet = GridPoint { x: rp.x, y: rp.y };
             let at = iso::harvest::strike_point(burst.anchor, feet);
             let level = f64::from(burst.elevation) + iso::harvest::STRIKE_LIFT;
+            self.hit_sparks.strike(
+                crate::effects::fire::VoxelAt {
+                    x: at.x + 0.5,
+                    y: at.y + 0.5,
+                    height: level,
+                },
+                burst.felled,
+            );
             self.dust.chip(
                 shape,
                 DustGround {
@@ -1771,6 +1779,12 @@ impl Game {
                 rp.elevation,
             );
         }
+        self.hit_sparks.update(frame_ms);
+        self.hit_sparks.collect(
+            projection,
+            (&mut self.draws, &mut self.emissive),
+            self.night_share,
+        );
         self.pickup_sparks.update(frame_ms);
         self.pickup_sparks.collect(
             projection,

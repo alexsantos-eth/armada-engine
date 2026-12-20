@@ -224,6 +224,8 @@ pub(crate) struct Game {
     pub(crate) arpeggio: crate::harvest::arpeggio::Arpeggio,
     /// The sparks a pickup throws up around the player.
     pub(crate) pickup_sparks: crate::effects::pickup_sparks::PickupSparks,
+    /// The glints the blows strike where the hands land.
+    pub(crate) hit_sparks: crate::effects::hit_spark::HitSparks,
     /// The rarity of the pickup whose sparks are yet to be thrown.
     pub(crate) pending_sparks: Option<iso::items::ItemRarity>,
     /// What the player picked up since the last frame was drawn, for the HUD's flights.
@@ -770,6 +772,7 @@ impl Game {
             combo: crate::harvest::combo::PickupCombo::default(),
             arpeggio: crate::harvest::arpeggio::Arpeggio::default(),
             pickup_sparks: crate::effects::pickup_sparks::PickupSparks::default(),
+            hit_sparks: crate::effects::hit_spark::HitSparks::default(),
             pending_sparks: None,
             pending_gains: Vec::new(),
             clay_skin,

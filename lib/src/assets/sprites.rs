@@ -721,11 +721,12 @@ impl SpriteAtlas {
         };
         let mesh = self.begin_mesh(texture);
         for corner in &shape.corners {
-            let colour = if lit.is_some() && cloud.is_none() {
+            let mut colour = if lit.is_some() && cloud.is_none() {
                 colours[0]
             } else {
                 shaded(corner, colours)
             };
+            colour.a *= corner.solid;
             let mut at = vertex(
                 corner.at,
                 (u, v),

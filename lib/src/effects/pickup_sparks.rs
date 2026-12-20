@@ -1,11 +1,13 @@
 //! The sparks a pickup throws up around the player, in the colours of the item's rarity: little
-//! bright voxels that fly off, arc over and fade, like the sparks of the player's wisp.
+//! twinkling glints of light that fly off, arc over and fade.
 
 use iso::items::ItemRarity;
 use iso::projection::ProjectionConfig;
 
 use crate::assets::sprites::SpriteDraw;
-use crate::effects::fire::{FireSpot, VoxelAt, colour, fade, sort_key, voxel_draw};
+use crate::effects::fire::{FireSpot, VoxelAt, colour, fade, sort_key};
+use crate::effects::flame::{dot, screen_of, star};
+use crate::effects::soft_glow;
 
 /// Sparks alive at once.
 pub const MAX_SPARKS: usize = 160;
@@ -15,14 +17,11 @@ pub fn spark_count(rarity: ItemRarity) -> usize {
     8 + 4 * rarity as usize
 }
 
-/// The glow around a spark: layers of `(size as a multiple of the spark's, alpha at full life)`.
-const HALO_LAYERS: [(f64, f32); 5] = [
-    (9.0, 0.035),
-    (7.5, 0.04),
-    (6.0, 0.05),
-    (4.5, 0.06),
-    (3.0, 0.08),
-];
+/// The halo round a spark, as a multiple of its radius, and how strong it is.
+const HALO: f64 = 4.0;
+const HALO_ALPHA: f32 = 0.3;
+/// How far the arms of a spark's glint reach, as a multiple of its radius.
+const GLINT: f64 = 3.2;
 
 /// Blocks per second squared the sparks fall back at.
 const GRAVITY: f64 = 1.3;
@@ -111,7 +110,7 @@ impl PickupSparks {
         self.sparks.retain(|spark| spark.age_ms < spark.life_ms);
     }
 
-    /// Queues the sparks as voxels in the scene's depth order, and as the night falls into `emissive`, the
+    /// Queues the sparks as light: with the scene by day, and once night falls into `emissive`, the
     /// pass drawn over the graded scene so they shine instead of darkening with it.
     pub fn collect(
         &self,
@@ -119,18 +118,13 @@ impl PickupSparks {
         (draws, emissive): (&mut Vec<SpriteDraw>, &mut Vec<SpriteDraw>),
         night: f32,
     ) {
-        let night = night.clamp(0.0, 1.0);
-        if night < 1.0 {
-            self.queue(projection, draws, 1.0 - night);
-        }
-        if night > 0.0 {
-            self.queue(projection, emissive, night);
-        }
+        let from = emissive.len();
+        self.queue(projection, emissive);
+        crate::effects::flame::light_by_day((draws, emissive), from, night);
     }
 
-    /// Queues the sparks and their glow into `out`, at `share` of their opacity.
-    fn queue(&self, projection: ProjectionConfig, draws: &mut Vec<SpriteDraw>, share: f32) {
-        let box_height = projection.elevation_step.unwrap_or(projection.tile_height);
+    /// Queues each spark (halo, glint and core) into `draws`.
+    fn queue(&self, projection: ProjectionConfig, draws: &mut Vec<SpriteDraw>) {
         let key = sort_key(
             &FireSpot {
                 x: self.at.0,
@@ -141,37 +135,31 @@ impl PickupSparks {
             },
             projection,
         );
-        // The glow first, so no spark is veiled by a neighbour's: a few soft layers around each one,
-        // in its brightest tone, wide and faint under tight and stronger, so the edge fades out.
-        for (scale, strength) in HALO_LAYERS {
-            for spark in &self.sparks {
-                let alpha = fade(spark.age_ms, spark.life_ms) as f32 * strength * share;
-                let shrink = 1.0 - 0.5 * (spark.age_ms / spark.life_ms);
-                let glow = colour(spark.tones[0], alpha);
-                draws.push(
-                    voxel_draw(
-                        spark_at(spark),
-                        key,
-                        spark.size * shrink * scale,
-                        [glow; 3],
-                        projection,
-                        box_height,
-                    )
-                    .cloud(),
-                );
-            }
-        }
+        // Each spark is a twinkling four-pointed glint in a soft halo of its own colour, round a hot
+        // core: light, so it shines over the night's tint.
         for spark in &self.sparks {
-            let alpha = fade(spark.age_ms, spark.life_ms) as f32 * share;
-            let shrink = 1.0 - 0.5 * (spark.age_ms / spark.life_ms);
-            draws.push(voxel_draw(
-                spark_at(spark),
-                key,
-                spark.size * shrink,
-                spark.tones.map(|tone| colour(tone, alpha)),
-                projection,
-                box_height,
-            ));
+            let alpha = fade(spark.age_ms, spark.life_ms) as f32;
+            if alpha <= 0.0 {
+                continue;
+            }
+            let life = spark.age_ms / spark.life_ms;
+            let centre = screen_of(spark_at(spark), projection);
+            let radius = spark.size * (1.0 - 0.5 * life) * projection.tile_width / 2.0;
+            let twinkle = 0.75 + 0.25 * (spark.age_ms / 55.0 + spark.size * 300.0).sin();
+            let halo = soft_glow::spot(centre, (radius * HALO, radius * HALO), 1.0);
+            draws.push(
+                SpriteDraw::glow(key, halo, colour(spark.tones[1], alpha * HALO_ALPHA))
+                    .hidden_by_scene(None),
+            );
+            let turn = spark.size * 40.0 + spark.age_ms / 900.0;
+            let glint = star(centre, radius * GLINT * twinkle, turn);
+            draws.push(
+                SpriteDraw::glow(key, glint, colour(spark.tones[0], alpha)).hidden_by_scene(None),
+            );
+            let core = dot(centre, (radius * 0.55, radius * 0.55));
+            draws.push(
+                SpriteDraw::glow(key, core, colour(spark.tones[0], alpha)).hidden_by_scene(None),
+            );
         }
     }
 

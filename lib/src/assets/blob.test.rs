@@ -62,6 +62,7 @@ fn an_unlit_corner_takes_the_mix_of_the_face_colours() {
     let corner = Corner {
         at: (0.0, 0.0),
         weights: [0.5, 0.25, 0.25],
+        solid: 1.0,
     };
     let mixed = shaded(&corner, &colours);
     assert_eq!((mixed.r, mixed.g, mixed.b), (0.5, 0.25, 0.25));
@@ -69,10 +70,10 @@ fn an_unlit_corner_takes_the_mix_of_the_face_colours() {
 }
 
 #[test]
-fn a_cloud_has_the_same_rings_at_its_own_count() {
+fn a_cloud_has_a_third_ring_for_its_soft_rim() {
     let cloud = cloud(&unit());
-    assert_eq!(cloud.corners.len(), 1 + 2 * CLOUD_SEGMENTS);
-    assert_eq!(cloud.indices.len(), 9 * CLOUD_SEGMENTS);
+    assert_eq!(cloud.corners.len(), 1 + 3 * CLOUD_SEGMENTS);
+    assert_eq!(cloud.indices.len(), 15 * CLOUD_SEGMENTS);
     assert!(
         cloud
             .indices
@@ -126,7 +127,7 @@ fn seeds_grow_different_clouds_and_the_same_seed_the_same_one() {
 fn a_seeded_cloud_stays_in_its_box_and_keeps_its_weights() {
     for seed in 1..200 {
         let grown = cloud_of(&unit(), seed);
-        assert_eq!(grown.corners.len(), 1 + 2 * CLOUD_SEGMENTS);
+        assert_eq!(grown.corners.len(), 1 + 3 * CLOUD_SEGMENTS);
         for corner in &grown.corners {
             let sum: f32 = corner.weights.iter().sum();
             assert!((sum - 1.0).abs() < 1e-5);
@@ -137,4 +138,17 @@ fn a_seeded_cloud_stays_in_its_box_and_keeps_its_weights() {
             assert!(reach_of(&rim, angle) < 1.25, "seed {seed} bulges too far");
         }
     }
+}
+
+#[test]
+fn a_cloud_fades_out_at_its_rim_and_a_blob_does_not() {
+    let cloud = cloud(&unit());
+    let rim = &cloud.corners[1 + 2 * CLOUD_SEGMENTS..];
+    assert!(rim.iter().all(|c| c.solid == 0.0));
+    assert!(
+        cloud.corners[..1 + 2 * CLOUD_SEGMENTS]
+            .iter()
+            .all(|c| c.solid == 1.0)
+    );
+    assert!(blob(&unit()).corners.iter().all(|c| c.solid == 1.0));
 }

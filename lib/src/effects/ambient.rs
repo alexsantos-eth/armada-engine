@@ -53,6 +53,13 @@ const SNOW_LIFE_MS: f64 = 6000.0;
 const SNOW_WIND: f64 = 1.5;
 /// Alpha of a snowflake at mid-life.
 const SNOW_ALPHA: f64 = 0.92;
+/// Radii of a mote's sunlit haze, of its speck and of the arms of its glint, as shares of a
+/// tile's width, and their tones.
+const POLLEN_HAZE: f64 = 0.06;
+const POLLEN_SPECK: f64 = 0.011;
+const POLLEN_GLINT: f64 = 0.045;
+const POLLEN_HAZE_TONE: u32 = 0xfff0b0;
+const POLLEN_SPECK_TONE: u32 = 0xfffbe8;
 /// Alpha of a pollen mote at mid-life.
 const POLLEN_ALPHA: f64 = 0.85;
 
@@ -240,6 +247,10 @@ impl AmbientParticles {
         for particle in &self.particles {
             if particle.kind == AmbientKind::Firefly {
                 self.collect_firefly(particle, projection, emissive, night);
+                continue;
+            }
+            if particle.kind == AmbientKind::Pollen {
+                collect_pollen(particle, projection, draws);
                 continue;
             }
             let alpha = match particle.kind {
@@ -532,6 +543,59 @@ fn offset(faces: iso::player::VoxelFaces, x: f64, y: f64) -> iso::player::VoxelF
         top: move_face(faces.top),
         left: move_face(faces.left),
         right: move_face(faces.right),
+    }
+}
+
+/// One mote of pollen catching the sun: a warm haze round a bright speck that twinkles, flaring
+/// now and then into a tiny four-pointed glint.
+fn collect_pollen(particle: &Particle, projection: ProjectionConfig, draws: &mut Vec<SpriteDraw>) {
+    let box_height = projection.elevation_step.unwrap_or(projection.tile_height);
+    let level = (fade(particle.age_ms, particle.life_ms) * POLLEN_ALPHA) as f32;
+    let screen = project_grid_point(
+        GridPoint {
+            x: particle.x + 0.5,
+            y: particle.y + 0.5,
+        },
+        projection,
+    );
+    let at = (
+        screen.x,
+        screen.y - (particle.height + bob(particle)) * box_height,
+    );
+    let key = scene_key(
+        particle.x + 0.5,
+        particle.y + 0.5,
+        particle.height,
+        ENTITY_LAYER,
+        projection.tile_height,
+    );
+    let twinkle = 0.5 + 0.5 * (particle.age_ms / 210.0 + particle.phase * 37.0).sin();
+    let haze = projection.tile_width * POLLEN_HAZE;
+    let speck = projection.tile_width * POLLEN_SPECK;
+    draws.push(SpriteDraw::glow(
+        key,
+        soft_spot(at, (haze, haze), level * 0.35),
+        soft_tone(POLLEN_HAZE_TONE),
+    ));
+    draws.push(SpriteDraw::glow(
+        key,
+        crate::effects::flame::dot(at, (speck, speck)),
+        Color {
+            a: level * (0.6 + 0.4 * twinkle as f32),
+            ..soft_tone(POLLEN_SPECK_TONE)
+        },
+    ));
+    let flare = ((twinkle - 0.75) / 0.25).max(0.0);
+    if flare > 0.0 {
+        let reach = projection.tile_width * POLLEN_GLINT * flare;
+        draws.push(SpriteDraw::glow(
+            key,
+            crate::effects::flame::star(at, reach, particle.phase * 3.0),
+            Color {
+                a: level * flare as f32,
+                ..soft_tone(POLLEN_SPECK_TONE)
+            },
+        ));
     }
 }
 
