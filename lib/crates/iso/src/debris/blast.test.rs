@@ -132,3 +132,19 @@ fn a_long_entity_blasts_from_where_its_volume_stands_not_from_its_anchor() {
     let tree = blast(&tree(), 1)[0].start;
     assert_eq!((tree[0], tree[1]), (0.0, 0.0));
 }
+
+#[test]
+fn a_fragment_comes_to_rest_where_its_pose_ends() {
+    let fragment = Fragment {
+        part: 0,
+        start: [1.0, 2.0, 1.5],
+        velocity: [0.8, -0.4, 2.0],
+    };
+    let rest = rest_of(&fragment);
+    let late = pose_at(&fragment, DEBRIS_MS - 1.0).expect("still alive near the end");
+    assert!((late.at[0] - rest[0]).abs() < 1e-6);
+    assert!((late.at[1] - rest[1]).abs() < 1e-6);
+    assert_eq!(late.at[2], 0.0, "lying on the ground");
+    assert!(pose_at(&fragment, DEBRIS_MS).is_none());
+    assert!(pose_at(&fragment, -1.0).is_none());
+}
