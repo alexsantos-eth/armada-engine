@@ -2,6 +2,7 @@ pub mod ambient;
 pub mod emit_points;
 pub mod emitters;
 pub mod fire;
+pub mod flame;
 pub mod pickup_sparks;
 pub mod soft_glow;
 pub mod windows;

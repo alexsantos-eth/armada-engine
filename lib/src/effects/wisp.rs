@@ -4,9 +4,7 @@
 use iso::projection::ProjectionConfig;
 
 use crate::assets::sprites::SpriteDraw;
-use crate::effects::fire::{
-    FireSpot, VoxelAt, colour, fade, flames, push_spark, sort_key, voxel_draw,
-};
+use crate::effects::fire::{FireSpot, VoxelAt, colour, fade, push_spark, sort_key};
 
 /// Sparks alive at once.
 pub const MAX_SPARKS: usize = 120;
@@ -251,7 +249,8 @@ impl Wisp {
         self.sparks.retain(|s| s.age_ms < s.life_ms);
     }
 
-    /// Queues the flame, its glow and the sparks as voxels in the scene's depth order.
+    /// Queues the flame, its glow and the sparks as light: in the scene by day, in the emissive
+    /// pass once night falls.
     pub fn collect(
         &self,
         time_ms: f64,
@@ -259,11 +258,10 @@ impl Wisp {
         (draws, emissive): (&mut Vec<SpriteDraw>, &mut Vec<SpriteDraw>),
         night: f32,
     ) {
-        let night = night.clamp(0.0, 1.0);
         if !self.born {
             return;
         }
-        let box_height = projection.elevation_step.unwrap_or(projection.tile_height);
+        let from = emissive.len();
         let key = sort_key(
             &FireSpot {
                 x: self.x,
@@ -274,39 +272,41 @@ impl Wisp {
             },
             projection,
         );
-        let glow = 0.09 + 0.03 * (self.clock_ms / 60.0).sin();
-        draws.push(voxel_draw(
+        let glow = 0.75 + 0.25 * (self.clock_ms / 60.0).sin();
+        let centre = crate::effects::flame::screen_of(
             VoxelAt {
                 x: self.x,
                 y: self.y,
-                height: self.z + 0.03,
+                height: self.z + 0.08,
             },
-            key,
-            0.17,
-            [0xffc060u32, 0xff9a30, 0xe07020].map(|c| colour(c, glow as f32)),
             projection,
-            box_height,
-        ));
-        for flame in flames(time_ms, 0.37) {
-            draws.push(voxel_draw(
+        );
+        crate::effects::flame::push_shine(
+            key,
+            centre,
+            0.06 * projection.tile_width,
+            (colour(0xffc060, glow as f32), false),
+            emissive,
+        );
+        for flame in crate::effects::flame::flames(time_ms, 0.37) {
+            crate::effects::flame::push_blob(
+                key,
                 VoxelAt {
                     x: self.x + flame.dx * FLAME_SCALE,
                     y: self.y + flame.dy * FLAME_SCALE,
                     height: self.z - 0.08 + flame.height * FLAME_SCALE,
                 },
-                key,
                 flame.size * FLAME_SCALE * 1.5,
                 flame.colours.map(|c| colour(c, 1.0)),
                 projection,
-                box_height,
-            ));
+                emissive,
+            );
         }
         for spark in &self.sparks {
             let alpha = fade(spark.age_ms, spark.life_ms);
             let shrink = 1.0 - 0.5 * (spark.age_ms / spark.life_ms);
             push_spark(
-                (&mut *draws, &mut *emissive),
-                (1.0 - night, night),
+                emissive,
                 (
                     VoxelAt {
                         x: spark.x,
@@ -317,9 +317,10 @@ impl Wisp {
                     spark.size * shrink,
                 ),
                 [0xffe58au32, 0xffb040, 0xe57a20].map(|c| colour(c, alpha as f32)),
-                (projection, box_height),
+                projection,
             );
         }
+        crate::effects::flame::light_by_day((draws, emissive), from, night);
     }
 
     /// Picks where the next dart goes, a short way off, and nudges the wisp towards it.

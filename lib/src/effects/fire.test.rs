@@ -2,6 +2,7 @@
 //! it lasts.
 
 use super::*;
+use crate::assets::sprites::DrawKind;
 
 fn spot() -> FireSpot {
     FireSpot {
@@ -16,28 +17,6 @@ fn spot() -> FireSpot {
 fn run(fire: &mut Fire, seconds: f64, spots: &[FireSpot]) {
     for _ in 0..(seconds * 1000.0 / 16.0).ceil() as i32 {
         fire.update(16.0, spots);
-    }
-}
-
-#[test]
-fn flames_flicker_with_time_but_repeat_for_the_same_instant() {
-    assert_eq!(flames(1234.0, 0.3), flames(1234.0, 0.3));
-    assert_ne!(flames(1234.0, 0.3), flames(1500.0, 0.3));
-}
-
-#[test]
-fn two_fires_do_not_flicker_in_step() {
-    assert_ne!(flames(800.0, 0.1), flames(800.0, 0.6));
-}
-
-#[test]
-fn flames_taper_from_a_broad_base_to_a_yellow_tip() {
-    for time in [0.0, 333.0, 1700.0, 4242.0] {
-        let tongues = flames(time, 0.2);
-        assert!(tongues.iter().all(|f| f.size > 0.0 && f.height >= 0.0));
-        assert!(tongues[0].size > tongues[5].size);
-        assert!(tongues[5].height > tongues[0].height);
-        assert_eq!(tongues[5].colours[0], 0xffd84a);
     }
 }
 
@@ -184,57 +163,88 @@ fn flames_share_the_sprite_key_so_a_player_in_the_fire_cell_in_front_draws_over_
     }
 }
 
-#[test]
-fn each_spark_is_drawn_with_its_glow_and_smoke_without() {
-    let projection = ProjectionConfig {
+fn projection() -> ProjectionConfig {
+    ProjectionConfig {
         tile_width: 64.0,
         tile_height: 32.0,
         elevation_step: Some(16.0),
         origin_x: 0.0,
         origin_y: 0.0,
-    };
-    let mut fire = Fire::new(3);
-    run(&mut fire, 2.0, &[spot()]);
-    let sparks = fire
-        .embers
-        .iter()
-        .filter(|e| e.kind == EmberKind::Spark)
-        .count();
-    let mut draws = Vec::new();
-    let mut emissive = Vec::new();
-    fire.collect(&[spot()], 0.0, projection, (&mut draws, &mut emissive), 0.0);
-    assert!(emissive.is_empty());
-    let flames = flames(0.0, spot_phase(&spot())).len();
-    assert_eq!(
-        draws.len(),
-        flames + fire.embers.len() + sparks * SPARK_HALO.len()
-    );
+    }
 }
 
 #[test]
-fn at_night_the_sparks_of_a_fire_go_to_the_emissive_pass() {
-    let projection = ProjectionConfig {
-        tile_width: 64.0,
-        tile_height: 32.0,
-        elevation_step: Some(16.0),
-        origin_x: 0.0,
-        origin_y: 0.0,
-    };
+fn flames_and_sparks_are_light_and_smoke_stays_in_the_scene() {
     let mut fire = Fire::new(3);
     run(&mut fire, 2.0, &[spot()]);
-    let sparks = fire
-        .embers
-        .iter()
-        .filter(|e| e.kind == EmberKind::Spark)
-        .count();
-    let (mut draws, mut emissive) = (Vec::new(), Vec::new());
-    fire.collect(&[spot()], 0.0, projection, (&mut draws, &mut emissive), 1.0);
-    assert_eq!(emissive.len(), sparks * (SPARK_HALO.len() + 1));
-    // The scene holds only the flames and the smoke: the sparks are in the emissive pass.
-    let smoke = fire
-        .embers
-        .iter()
-        .filter(|e| e.kind == EmberKind::Smoke)
-        .count();
-    assert_eq!(draws.len(), flames(0.0, spot_phase(&spot())).len() + smoke);
+    let count = |kind: EmberKind| fire.embers.iter().filter(|e| e.kind == kind).count();
+    let (sparks, smoke) = (count(EmberKind::Spark), count(EmberKind::Smoke));
+    assert!(sparks > 0 && smoke > 0);
+    // By day the light goes with the scene, so the glow pass and its target stay idle.
+    let (mut day, mut day_glow) = (Vec::new(), Vec::new());
+    fire.collect(&[spot()], 0.0, projection(), (&mut day, &mut day_glow), 0.0);
+    assert!(day_glow.is_empty());
+    assert!(day.len() > smoke);
+    {
+        let night = 1.0;
+        let (mut draws, mut emissive) = (Vec::new(), Vec::new());
+        fire.collect(
+            &[spot()],
+            0.0,
+            projection(),
+            (&mut draws, &mut emissive),
+            night,
+        );
+        assert_eq!(draws.len(), smoke);
+        assert!(
+            draws
+                .iter()
+                .all(|d| matches!(d.kind, DrawKind::Voxel { .. }))
+        );
+        assert!(
+            emissive
+                .iter()
+                .all(|d| matches!(d.kind, DrawKind::Glow { .. }))
+        );
+        // Each spark is a halo, a streak and a hot point; the rest are the flames' blobs.
+        // A spark at the very edge of its life is dark and queues nothing.
+        let flames = crate::effects::flame::flames(0.0, 0.0).len() * 2;
+        assert!(emissive.len() > flames && emissive.len() <= flames + sparks * 3);
+        assert_eq!((emissive.len() - flames) % 3, 0);
+    }
+}
+
+#[test]
+fn smoke_leaves_the_fire_warm_and_thins_out_and_at_night() {
+    let young = smoke_colours(0.0, 1.0, 0.0);
+    let old = smoke_colours(0.9, 1.0, 0.0);
+    assert!(young[0].r - young[0].b > old[0].r - old[0].b);
+    assert!(young[0].a > old[0].a);
+    assert!(smoke_colours(0.5, 1.0, 1.0)[0].a < smoke_colours(0.5, 1.0, 0.0)[0].a);
+    assert_eq!(smoke_colours(0.5, 0.0, 0.0)[0].a, 0.0);
+}
+
+#[test]
+fn a_dark_spark_queues_nothing() {
+    let mut emissive = Vec::new();
+    let at = VoxelAt {
+        x: 1.0,
+        y: 1.0,
+        height: 1.0,
+    };
+    let key = sort_key(&spot(), projection());
+    push_spark(
+        &mut emissive,
+        (at, key, 0.02),
+        [colour(0xffffff, 0.0); 3],
+        projection(),
+    );
+    assert!(emissive.is_empty());
+    push_spark(
+        &mut emissive,
+        (at, key, 0.02),
+        [colour(0xffffff, 1.0); 3],
+        projection(),
+    );
+    assert_eq!(emissive.len(), 3);
 }

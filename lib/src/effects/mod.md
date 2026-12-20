@@ -40,12 +40,11 @@ El nacimiento se dispara con un disco de `SPAWN_RADIUS` (15) columnas alrededor 
 Llamas, chispas y humo de las entidades con `asset.fire` (la fogata). Mismo contrato que las partículas ambientales: tiempo real, vóxeles con `ENTITY_LAYER`, nada se guarda.
 
 - [`FireSpot`](fire.rs) — un fuego en pantalla: `x`/`y` (centro de su casilla, en columnas) y `ground` (bloques de suelo).
-- [`Flame`](fire.rs) — una lengua de llama: `dx`, `dy`, `height`, `size` y `colours` (`0xRRGGBB`, cara superior primero).
 - [`Fire::new(seed: u64)`](fire.rs) / `Fire::default()` — la bolsa vacía.
 - [`Fire::live(&self) -> usize`](fire.rs) — chispas y volutas en el aire.
 - [`Fire::update(&mut self, elapsed_ms: f64, spots: &[FireSpot])`](fire.rs) — envejece, descarta y lanza chispas (4,5/s) y humo (2,4/s) por fuego.
 - [`Fire::collect(&self, spots, time_ms, projection, draws)`](fire.rs) — encola llamas, chispas y humo.
-- [`flames(time_ms: f64, phase: f64) -> [Flame; 6]`](fire.rs) — las llamas de un instante: función pura del tiempo y la fase del fuego.
+- [`smoke_colours`](fire.rs) — el humo sale cálido (lo alumbra el fuego), se vuelve gris pálido, se aclara al crecer y de noche casi no se ve.
 - `MAX_EMBERS: usize = 160` — tope global de chispas y humo.
 
 ## Entidades animadas (`emitters.rs`)
@@ -72,7 +71,7 @@ Lo que se mueve sobre las entidades con `asset.effect` en su blueprint (`"effect
 
 Los anclajes (la copa de la antorcha, el cuenco del brasero, el gancho de la farola, la boca del géiser, las mechas) se miden en vóxeles de los modelos de `artifacts/vox/clay/vox_buildings.py`, que los nombran en sus comentarios: si se mueve una pieza allí, hay que mover la constante aquí.
 
-Como la fogata, las llamas reciben el grade de la fase: de noche se oscurecen igual que el resto de la escena (no hay luz emisiva).
+Las llamas de antorcha y brasero, las velas y el cristal del farol son luz (`flame.rs`): no los oscurece la noche.
 
 
 **Puntos de humo editables (`lib/data/emitters.json`, `emit_points.rs`).** Una lista por efecto (hoy `engines`); cada punto lleva `at` (vóxeles desde el centro de la casilla y el suelo, en los ejes del modelo: x e y van cruzadas respecto al juego), `rate` (por segundo), `scale`, `spread`, `drift` (columnas/s en x e y, bloques/s hacia arriba) y `sort` (columnas que se suman a la casilla por la que la partícula se ordena en profundidad: positivo lo manda detrás del sprite, negativo delante; si pasa de ~1,5 lo tapa el suelo). Para mover una boquilla basta editar ese archivo.
@@ -93,3 +92,12 @@ Luz de noche sin forma propia, dibujada en el pase emisivo (sobre el grado, así
 - [`soft_glow::spot`](soft_glow.rs) — una mancha suave: abanico de quads planos cuyo alfa cae del centro a cero en el borde; `tone` convierte `0xRRGGBB` en color.
 - Luciérnagas (`ambient.rs`): ya no son un voxel tinto por el grado, sino un halo verde pálido con un punto brillante que parpadea; al atardecer brillan al 40 %.
 - Chispas (`fire::push_spark`): las de fogata, antorcha, brasero, farola y wisp de día se dibujan en la escena y de noche, sobre el grado, con halo; se cruzan con la luz para no dibujarse dos veces. La farola colgante lanza ahora chispas (1,4/s).
+
+## Llamas como luz (`flame.rs`)
+
+La forma es la de siempre (Alex, 2026-12-20: las lenguas estilizadas no le gustaron): los seis grumos de [`flames`](flame.rs), de la base roja a la punta amarilla. Lo nuevo es que son luz: cada grumo ([`push_blob`](flame.rs)) es un cuerpo de su color lateral y una copa más clara del color de arriba, dibujados como `DrawKind::Glow` en el pase emisivo. Así la noche no los apaga, lo que está delante los tapa píxel a píxel y el DoF los desenfoca con la escena. `frame_loop` saca los glows del pase emisivo sin reordenarlos (cuerpo antes que copa).
+
+- [`push_fire`](flame.rs) — una fogata escalada `(across, up)` (antorcha 0,5 × 0,55, brasero 2 × 0,72 × 0,62). Las velas y la llama flotante usan `push_blob`.
+- [`push_shine`](flame.rs) — halo cálido y, si se pide, un cuerpo: el cristal del farol y el halo del wisp.
+- Solo de noche van al pase emisivo: de día (`night_share` = 0) [`light_by_day`](flame.rs) las pasa a la escena, así el target de luz y su desenfoque no corren por un fuego a pleno sol. El bloom de las luces lo calcula el shader del grado en la misma pasada final: no es otra pasada.
+- Chispas (`fire::push_spark`): luz de día y de noche: halo naranja, estela corta debajo y punto caliente ([`dot`](flame.rs)).

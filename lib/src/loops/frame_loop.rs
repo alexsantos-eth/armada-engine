@@ -171,17 +171,10 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
         let glow_on = depth_drawn && game.atlas.has_glow_material() && {
             let queue = &mut game.glow_queue;
             queue.clear();
-            let mut at = 0;
-            while at < game.emissive.len() {
-                if matches!(
-                    game.emissive[at].kind,
-                    crate::assets::sprites::DrawKind::Glow { .. }
-                ) {
-                    queue.push(game.emissive.swap_remove(at));
-                } else {
-                    at += 1;
-                }
-            }
+            // Taken out in order: a flame's bands are drawn rim first, core last.
+            queue.extend(game.emissive.extract_if(.., |draw| {
+                matches!(draw.kind, crate::assets::sprites::DrawKind::Glow { .. })
+            }));
             !queue.is_empty()
         };
         if glow_on {

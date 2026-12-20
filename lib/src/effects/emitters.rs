@@ -8,7 +8,7 @@ use macroquad::prelude::Color;
 use crate::assets::sprites::SpriteDraw;
 use crate::effects::emit_points::points;
 use crate::effects::fire::{
-    FireSpot, Flame, VoxelAt, colour, fade, flames, push_spark, sort_key, spot_phase, voxel_draw,
+    FireSpot, VoxelAt, colour, fade, push_spark, sort_key, spot_phase, voxel_draw,
 };
 
 /// Everything thrown off at once, across every animated entity in view.
@@ -253,6 +253,7 @@ impl Emitters {
     ) {
         let box_height = projection.elevation_step.unwrap_or(projection.tile_height);
         let night = night.clamp(0.0, 1.0);
+        let from = emissive.len();
         for mote in self.motes.iter().filter(|m| m.kind == MoteKind::Spark) {
             let (size, colours) = look(mote);
             let at = VoxelAt {
@@ -261,11 +262,10 @@ impl Emitters {
                 height: mote.height,
             };
             push_spark(
-                (&mut *draws, &mut *emissive),
-                (1.0 - night, night),
+                emissive,
                 (at, sort_key(&mote.source, projection), size),
                 colours,
-                (projection, box_height),
+                projection,
             );
         }
         let mut push = |source: &FireSpot,
@@ -292,7 +292,38 @@ impl Emitters {
             });
         };
         for spot in spots {
+            for (at, size, phase) in fires(spot) {
+                crate::effects::flame::push_fire(
+                    sort_key(&spot.at, projection),
+                    at,
+                    size,
+                    (time_ms, phase),
+                    projection,
+                    emissive,
+                );
+            }
+            if spot.kind == EntityEffect::Candles {
+                let phase = spot_phase(&spot.at);
+                for (n, wick) in wicks(&spot.at).enumerate() {
+                    push_candle(
+                        sort_key(&spot.at, projection),
+                        wick,
+                        (time_ms, phase * 11.0 + n as f64 * 1.913),
+                        projection,
+                        emissive,
+                    );
+                }
+            }
             for part in parts(spot, time_ms) {
+                if !part.lit {
+                    crate::effects::flame::push_shine(
+                        sort_key(&spot.at, projection),
+                        crate::effects::flame::screen_of(part.at, projection),
+                        part.size * projection.tile_width / 2.0,
+                        (part.colours[0], true),
+                        emissive,
+                    );
+                }
                 push(
                     &spot.at,
                     part.at,
@@ -315,8 +346,14 @@ impl Emitters {
             }
             let cloudy = matches!(mote.kind, MoteKind::Smoke | MoteKind::Steam)
                 .then(|| ((mote.phase * 1_000_003.0) as u32).max(1));
+            // Smoke and steam thin out at night, when they barely show against the dark.
+            let colours = match cloudy {
+                Some(_) => colours.map(|c| Color::new(c.r, c.g, c.b, c.a * (1.0 - 0.4 * night))),
+                None => colours,
+            };
             push(&mote.source, at, size, colours, mote.kind.light(), cloudy);
         }
+        crate::effects::flame::light_by_day((draws, emissive), from, night);
     }
 
     /// Throws one `kind` of mote off `spot`, if there is room for it.
@@ -503,40 +540,41 @@ struct Part {
     lit: bool,
 }
 
+/// The fires a spot burns as light: where each stands, its size as a share of a campfire's (across
+/// and up) and the phase it flickers in.
+pub(crate) fn fires(spot: &EffectSpot) -> Vec<(VoxelAt, (f64, f64), f64)> {
+    let at = spot.at;
+    let phase = spot_phase(&at);
+    let place = |anchor: (f64, f64, f64), dx: f64| VoxelAt {
+        x: at.x + anchor.0 + dx,
+        y: at.y + anchor.1 - dx,
+        height: at.ground + anchor.2,
+    };
+    match spot.kind {
+        EntityEffect::Torch => vec![(place(TORCH_CUP, 0.0), TORCH_FLAME, phase)],
+        EntityEffect::Brazier => {
+            let half = BRAZIER_SPREAD / 2.0;
+            vec![
+                (place(BRAZIER_BOWL, -half), BRAZIER_FLAME, phase),
+                (place(BRAZIER_BOWL, half), BRAZIER_FLAME, phase + 0.37),
+            ]
+        }
+        _ => Vec::new(),
+    }
+}
+
 /// The moving parts a spot draws on its own at `time_ms`: flames, the lantern, the flies.
 fn parts(spot: &EffectSpot, time_ms: f64) -> Vec<Part> {
     let at = spot.at;
     let phase = spot_phase(&at);
-    let opaque = |c: [u32; 3]| c.map(|c| colour(c, 1.0));
-    let flame_parts = |anchor: (f64, f64, f64), across: f64, up: f64, dx: f64, phase: f64| {
-        flames(time_ms, phase)
-            .into_iter()
-            .map(move |flame: Flame| Part {
-                at: VoxelAt {
-                    x: at.x + anchor.0 + dx + flame.dx * across,
-                    y: at.y + anchor.1 - dx + flame.dy * across,
-                    height: at.ground + anchor.2 + flame.height * up,
-                },
-                size: flame.size * across,
-                colours: opaque(flame.colours),
-                lit: false,
-            })
-    };
     match spot.kind {
-        EntityEffect::Torch => {
-            flame_parts(TORCH_CUP, TORCH_FLAME.0, TORCH_FLAME.1, 0.0, phase).collect()
-        }
-        EntityEffect::Brazier => {
-            let (across, up) = BRAZIER_FLAME;
-            let half = BRAZIER_SPREAD / 2.0;
-            flame_parts(BRAZIER_BOWL, across, up, -half, phase)
-                .chain(flame_parts(BRAZIER_BOWL, across, up, half, phase + 0.37))
-                .collect()
-        }
+        EntityEffect::Torch | EntityEffect::Brazier => Vec::new(),
         EntityEffect::Lantern => lantern(&at, time_ms, phase),
         EntityEffect::Flies => flies(&at, time_ms, phase),
-        EntityEffect::Candles => candles(&at, time_ms, phase),
-        EntityEffect::Geyser | EntityEffect::Leaves | EntityEffect::Engines => Vec::new(),
+        EntityEffect::Geyser
+        | EntityEffect::Leaves
+        | EntityEffect::Engines
+        | EntityEffect::Candles => Vec::new(),
     }
 }
 
@@ -633,38 +671,42 @@ fn flies(at: &FireSpot, time_ms: f64, phase: f64) -> Vec<Part> {
         .collect()
 }
 
-/// A small flame on each candle's wick, each flickering on its own beat.
-fn candles(at: &FireSpot, time_ms: f64, phase: f64) -> Vec<Part> {
+/// The tip of each candle's wick, where its flame stands.
+fn wicks(at: &FireSpot) -> impl Iterator<Item = VoxelAt> + '_ {
+    CANDLE_WICKS.iter().map(move |wick| VoxelAt {
+        x: at.x + wick.0,
+        y: at.y + wick.1,
+        height: at.ground + wick.2 - 0.004,
+    })
+}
+
+/// Queues a candle's flame on `wick` as light: an orange blob with a yellow tip, wavering.
+fn push_candle(
+    key: iso::scene_order::DrawKey,
+    wick: VoxelAt,
+    (time_ms, own): (f64, f64),
+    projection: ProjectionConfig,
+    emissive: &mut Vec<SpriteDraw>,
+) {
     const ORANGE: [u32; 3] = [0xff9a2e, 0xf0821f, 0xd86c18];
     const YELLOW: [u32; 3] = [0xffe27a, 0xf8cf52, 0xe2b63c];
-    let mut out = Vec::with_capacity(CANDLE_WICKS.len() * 2);
-    for (n, wick) in CANDLE_WICKS.iter().enumerate() {
-        let own = phase * 11.0 + n as f64 * 1.913;
-        let wave = |rate: f64, offset: f64| (time_ms / rate + own + offset).sin();
-        let lean = 0.004 * wave(170.0, 0.0);
-        let base = VoxelAt {
-            x: at.x + wick.0 + lean,
-            y: at.y + wick.1 - lean,
-            height: at.ground + wick.2 - 0.004,
-        };
-        out.push(Part {
-            at: base,
-            size: 0.02 + 0.003 * wave(120.0, 1.0),
-            colours: ORANGE.map(|c| colour(c, 1.0)),
-            lit: false,
-        });
-        out.push(Part {
-            at: VoxelAt {
-                x: at.x + wick.0 + 2.0 * lean,
-                y: at.y + wick.1 - 2.0 * lean,
-                height: at.ground + wick.2 + 0.018 + 0.006 * (0.5 + 0.5 * wave(90.0, 2.0)),
-            },
-            size: 0.012 + 0.003 * wave(75.0, 3.0),
-            colours: YELLOW.map(|c| colour(c, 1.0)),
-            lit: false,
-        });
-    }
-    out
+    let wave = |rate: f64, offset: f64| (time_ms / rate + own + offset).sin();
+    let lean = 0.004 * wave(170.0, 0.0);
+    let opaque = |c: [u32; 3]| c.map(|c| colour(c, 1.0));
+    let base = VoxelAt {
+        x: wick.x + lean,
+        y: wick.y - lean,
+        ..wick
+    };
+    let size = 0.02 + 0.003 * wave(120.0, 1.0);
+    crate::effects::flame::push_blob(key, base, size, opaque(ORANGE), projection, emissive);
+    let tip = VoxelAt {
+        x: wick.x + 2.0 * lean,
+        y: wick.y - 2.0 * lean,
+        height: wick.height + 0.022 + 0.006 * (0.5 + 0.5 * wave(90.0, 2.0)),
+    };
+    let size = 0.012 + 0.003 * wave(75.0, 3.0);
+    crate::effects::flame::push_blob(key, tip, size, opaque(YELLOW), projection, emissive);
 }
 
 /// Moves one mote over `dt` seconds.
