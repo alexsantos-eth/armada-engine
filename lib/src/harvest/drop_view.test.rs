@@ -106,3 +106,11 @@ fn a_heap_the_magnet_jumps_is_drawn_gliding_to_it() {
     }
     assert!((views.shown(&drop).0.x - drop.at.x).abs() < 1e-3);
 }
+
+#[test]
+fn the_ghosts_of_a_trail_fade_the_further_back_they_are() {
+    let fades: Vec<f32> = (0..TRAIL_LEN).map(trail_fade).collect();
+    assert_eq!(fades[0], TRAIL_ALPHA);
+    assert!(fades.windows(2).all(|pair| pair[1] < pair[0]));
+    assert!(fades.iter().all(|fade| *fade > 0.0));
+}

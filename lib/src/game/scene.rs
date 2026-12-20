@@ -1611,9 +1611,7 @@ impl Game {
                     self.atlas.standing(sprite, behind, projection.tile_width)
                 {
                     ghost.y -= pose.lift * box_height;
-                    let fade = crate::harvest::drop_view::TRAIL_ALPHA
-                        * (1.0
-                            - index as f32 / (crate::harvest::drop_view::TRAIL_LEN as f32 + 1.0));
+                    let fade = crate::harvest::drop_view::trail_fade(index);
                     self.draws.push(
                         SpriteDraw::whole(key, texture, ghost_frame, ghost).see_through(fade),
                     );
@@ -1742,12 +1740,7 @@ impl Game {
         );
         self.impacts.advance(frame_ms);
         for burst in self.impacts.take_bursts() {
-            let color = burst.color;
-            let shape = match (burst.felled, color) {
-                (true, Some(color)) => iso::harvest::felled_chips(color),
-                (true, None) => iso::harvest::felled_chips(iso::player::DUST_COLORS.0),
-                (false, color) => iso::harvest::strike_chips_of(color),
-            };
+            let shape = burst.shape();
             let feet = GridPoint { x: rp.x, y: rp.y };
             let at = iso::harvest::strike_point(burst.anchor, feet);
             let level = f64::from(burst.elevation) + iso::harvest::STRIKE_LIFT;

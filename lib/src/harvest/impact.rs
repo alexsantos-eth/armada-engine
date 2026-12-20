@@ -22,6 +22,18 @@ pub(crate) struct Burst {
     pub(crate) felled: bool,
 }
 
+impl Burst {
+    /// The chips it throws: a felling's bigger burst in the item's colour (the plain dust's when it
+    /// has none), a blow's strike chips otherwise.
+    pub(crate) fn shape(&self) -> iso::player::DustShape {
+        match (self.felled, self.color) {
+            (true, Some(color)) => iso::harvest::felled_chips(color),
+            (true, None) => iso::harvest::felled_chips(iso::player::DUST_COLORS.0),
+            (false, color) => iso::harvest::strike_chips_of(color),
+        }
+    }
+}
+
 /// What a step's blow did, for the sound it makes.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Blow {
