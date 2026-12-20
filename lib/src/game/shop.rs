@@ -1,8 +1,10 @@
 //! The economy in the frame: finding the merchant in reach, opening and driving the shop from the
 //! keyboard, the pointer and scripted runs, trading, and handing the shop to the HUD.
 
-use iso::economy::{Market, Merchant, MerchantKind, pick_merchant};
+use iso::economy::{EconomyCatalog, Market, Merchant, MerchantKind, pick_merchant};
 use iso::grid::to_chunk_coord;
+use iso::inventory::Carried;
+use iso::items::ItemCatalog;
 use iso::projection::GridPoint;
 use iso::services::{AudioService, NormalizedInput, SoundEvent};
 use iso::testbed::SceneTrade;
@@ -10,6 +12,7 @@ use iso::time::clock_time;
 use macroquad::prelude::*;
 
 use crate::game::Game;
+use crate::shop::rows::Traded;
 use crate::shop::{Hit, RowAction, Shop, ShopEvent, ShopKey, ShopLayout, ShopRow, ShopStock, Tab};
 use crate::ui::{ClaySkin, ShopFrame, Toast, ToastIcon};
 
@@ -80,6 +83,57 @@ const fn scripted(step: SceneTrade) -> Command {
         SceneTrade::Confirm => Command::Key(ShopKey::Confirm),
         SceneTrade::Close => Command::Key(ShopKey::Close),
     }
+}
+
+/// What a press of the pointer does to the open shop.
+#[derive(Debug, PartialEq, Eq)]
+enum Click {
+    Switch(Tab),
+    Pick(usize),
+    Trade(usize),
+    Close,
+    Nothing,
+}
+
+/// What pressing `hit` does when the cursor sits on row `cursor`: a second press on the row
+/// already picked trades it.
+const fn click_for(hit: Hit, cursor: usize) -> Click {
+    match hit {
+        Hit::Tab(tab) => Click::Switch(tab),
+        Hit::Row(index) if index == cursor => Click::Trade(index),
+        Hit::Row(index) => Click::Pick(index),
+        Hit::Close | Hit::Outside => Click::Close,
+        Hit::Panel => Click::Nothing,
+    }
+}
+
+/// The tab a shop opens on: selling when a market is in reach and something carried sells there,
+/// buying otherwise.
+fn opening_tab(
+    kind: MerchantKind,
+    (carried, market, economy, items): (&Carried, &Market, &EconomyCatalog, &ItemCatalog),
+) -> Tab {
+    let selling = kind == MerchantKind::Market
+        && items
+            .item_ids()
+            .into_iter()
+            .any(|id| carried.inventory.count(id) > 0 && market.sell_price(economy, id).is_some());
+    if selling { Tab::Sell } else { Tab::Buy }
+}
+
+/// What a trade of `row` says: its text and coins on success, the refusal as a warning.
+fn trade_toast(row: &ShopRow, result: Result<Traded, String>) -> Toast {
+    let icon = ToastIcon::Item(row.icon.clone());
+    match result {
+        Ok(done) => Toast::new(icon, done.text).with_coins(done.coins, done.earned),
+        Err(refusal) => Toast::new(icon, refusal).warning(),
+    }
+}
+
+/// What a greyed-out row says when picked: its note as a warning, nothing if it has none.
+fn greyed_toast(row: &ShopRow) -> Option<Toast> {
+    row.note
+        .map(|note| Toast::new(ToastIcon::Item(row.icon.clone()), note).warning())
 }
 
 impl Game {
@@ -207,13 +261,11 @@ impl Game {
             Command::Open => {
                 let kind = self.merchant.as_ref().map(|merchant| merchant.kind);
                 if let (None, Some(kind)) = (&self.shop, kind) {
-                    let carried = &self.carried;
-                    let selling = kind == MerchantKind::Market
-                        && self.items.item_ids().into_iter().any(|id| {
-                            carried.inventory.count(id) > 0
-                                && self.market.sell_price(&self.economy, id).is_some()
-                        });
-                    self.shop = Some(Shop::open(kind, if selling { Tab::Sell } else { Tab::Buy }));
+                    let tab = opening_tab(
+                        kind,
+                        (&self.carried, &self.market, &self.economy, &self.items),
+                    );
+                    self.shop = Some(Shop::open(kind, tab));
                     self.audio.play(SoundEvent::InventoryOpen);
                 }
             }
@@ -242,15 +294,15 @@ impl Game {
             return;
         };
         let layout = ShopLayout::new(screen_width(), screen_height(), rows.len(), shop.cursor);
-        match layout.hit(x, y, rows.len()) {
-            Hit::Tab(tab) => {
+        match click_for(layout.hit(x, y, rows.len()), shop.cursor) {
+            Click::Switch(tab) => {
                 shop.press(ShopKey::Tab(tab), rows.len());
                 self.shop_pressed = Some(tab);
             }
-            Hit::Row(index) if index == shop.cursor => self.confirm_shop(index),
-            Hit::Row(index) => shop.cursor = index,
-            Hit::Close | Hit::Outside => self.close_shop(),
-            Hit::Panel => {}
+            Click::Trade(index) => self.confirm_shop(index),
+            Click::Pick(index) => shop.cursor = index,
+            Click::Close => self.close_shop(),
+            Click::Nothing => {}
         }
     }
 
@@ -260,7 +312,6 @@ impl Game {
         let Some(row) = rows.get(index) else {
             return;
         };
-        let icon = ToastIcon::Item(row.icon.clone());
         // What came of it goes up as a toast; a greyed-out row that costs too much stays
         // quiet unless it carries a note.
         let toast = if row.enabled {
@@ -281,12 +332,9 @@ impl Game {
                     });
                 self.unsaved_changes = true;
             }
-            Some(match result {
-                Ok(done) => Toast::new(icon, done.text).with_coins(done.coins, done.earned),
-                Err(refusal) => Toast::new(icon, refusal).warning(),
-            })
+            Some(trade_toast(row, result))
         } else {
-            row.note.map(|note| Toast::new(icon, note).warning())
+            greyed_toast(row)
         };
         if let Some(toast) = toast {
             self.toasts.push(toast);

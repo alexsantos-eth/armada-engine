@@ -80,3 +80,30 @@ fn the_offset_starts_still_swings_and_fades() {
         .max(shake_offset(SHAKE_MS * 0.15).abs());
     assert!(early > late);
 }
+
+#[test]
+fn a_burst_throws_the_chips_of_its_kind() {
+    let burst = |felled, color| Burst {
+        anchor: WorldCoord { x: 0, y: 0 },
+        elevation: 0,
+        color,
+        felled,
+    };
+    assert_eq!(
+        burst(true, Some(0x336699)).shape(),
+        iso::harvest::felled_chips(0x336699)
+    );
+    assert_eq!(
+        burst(true, None).shape(),
+        iso::harvest::felled_chips(iso::player::DUST_COLORS.0)
+    );
+    assert_eq!(
+        burst(false, Some(0x336699)).shape(),
+        iso::harvest::strike_chips_of(Some(0x336699))
+    );
+    assert_eq!(
+        burst(false, None).shape(),
+        iso::harvest::strike_chips_of(None)
+    );
+    assert!(burst(true, None).shape().voxels > burst(false, None).shape().voxels);
+}

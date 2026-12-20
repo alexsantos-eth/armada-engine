@@ -22,6 +22,11 @@ pub(crate) const TRAIL_LEN: usize = 3;
 /// How opaque the newest ghost of the trail is; the older ones fade from it.
 pub(crate) const TRAIL_ALPHA: f32 = 0.5;
 
+/// How opaque the ghost `index` steps behind a piece is: fainter the older it is.
+pub(crate) fn trail_fade(index: usize) -> f32 {
+    TRAIL_ALPHA * (1.0 - index as f32 / (TRAIL_LEN as f32 + 1.0))
+}
+
 /// Where a heap is drawn: its point on the ground and how far above it.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) struct DropPose {

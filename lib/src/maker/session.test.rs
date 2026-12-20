@@ -188,3 +188,174 @@ fn the_editor_menu_is_open_only_while_its_panel_is() {
     session.menu.close();
     assert!(!session.menu_open());
 }
+
+fn pressing(session: &mut MakerSession, action: Action) -> MakerOutcome {
+    use iso::terrain::{TerrainConfig, TerrainGenerator};
+    let generator =
+        TerrainGenerator::new(TerrainConfig::default()).expect("the default terrain is valid");
+    let mut manager = ChunkManager::new(generator, catalog());
+    let (mut look, _) = TerrainLook::new(1, |_| None, None);
+    let mut outcome = MakerOutcome::default();
+    session.press(action, &mut manager, &mut look, &mut outcome);
+    outcome
+}
+
+fn fresh() -> MakerSession {
+    MakerSession::new(ChunkCoord { cx: 0, cy: 0 })
+}
+
+#[test]
+fn the_gear_and_the_close_button_open_and_put_away_the_menu() {
+    let mut session = fresh();
+    pressing(&mut session, Action::Open);
+    assert!(session.menu.open);
+    session.menu.typing = true;
+    pressing(&mut session, Action::Close);
+    assert!(!session.menu.open && !session.menu.typing);
+}
+
+#[test]
+fn tabs_and_back_move_between_the_menu_pages() {
+    let mut session = fresh();
+    pressing(&mut session, Action::Tab(Tab::World));
+    assert_eq!(
+        (session.menu.tab, session.menu.view),
+        (Tab::World, View::Tab)
+    );
+    session.menu.open_picker();
+    pressing(&mut session, Action::Back);
+    assert_eq!(
+        (session.menu.tab, session.menu.view),
+        (Tab::Tools, View::Tab)
+    );
+}
+
+#[test]
+fn choosing_a_brush_arms_the_editor() {
+    let mut session = fresh();
+    pressing(&mut session, Action::Surface(TerrainMaterial::Sand));
+    assert_eq!(session.brush.surface, TerrainMaterial::Sand);
+    assert_eq!(session.brush.tool, MakerTool::Surface);
+    assert!(session.armed);
+    pressing(&mut session, Action::Tint(3));
+    pressing(&mut session, Action::Top(Some(2)));
+    assert_eq!((session.brush.tint, session.brush.top), (3, Some(2)));
+    pressing(&mut session, Action::Tool(MakerTool::Raise));
+    assert_eq!(session.brush.tool, MakerTool::Raise);
+}
+
+#[test]
+fn the_placing_tool_pressed_with_the_menu_shut_opens_the_picker() {
+    let mut session = fresh();
+    pressing(&mut session, Action::Tool(MakerTool::Place));
+    assert!(session.menu.open && session.armed);
+    assert_eq!(session.menu.view, View::Picker);
+}
+
+#[test]
+fn the_picker_filters_by_category_and_cycles_through_them() {
+    let mut session = fresh();
+    session.menu.page = 4;
+    pressing(&mut session, Action::Category(Some(2)));
+    assert_eq!((session.menu.category, session.menu.page), (Some(2), 0));
+    session.menu.category = None;
+    pressing(&mut session, Action::NextCategory);
+    assert_eq!(session.menu.category, Some(0));
+    session.menu.category = Some(iso::maker::ENTITY_CATEGORIES.len() - 1);
+    pressing(&mut session, Action::NextCategory);
+    assert_eq!(
+        session.menu.category, None,
+        "after the last, all of them again"
+    );
+}
+
+#[test]
+fn pages_stay_inside_the_picker() {
+    let mut session = fresh();
+    session.laid.pages = 3;
+    pressing(&mut session, Action::Page(5));
+    assert_eq!(session.menu.page, 2);
+    pressing(&mut session, Action::Page(-9));
+    assert_eq!(session.menu.page, 0);
+}
+
+#[test]
+fn the_search_and_seed_fields_take_the_keys_they_are_focused_for() {
+    let mut session = fresh();
+    pressing(&mut session, Action::Focus);
+    assert!(session.menu.typing && !session.menu.on_seed);
+    pressing(&mut session, Action::Type('r'));
+    pressing(&mut session, Action::Type('x'));
+    pressing(&mut session, Action::Backspace);
+    assert_eq!(session.menu.search, "r");
+    session.menu.page = 2;
+    pressing(&mut session, Action::ClearSearch);
+    assert_eq!((session.menu.search.as_str(), session.menu.page), ("", 0));
+    pressing(&mut session, Action::FocusSeed);
+    assert!(session.menu.typing && session.menu.on_seed);
+    session.menu.seed = "42".to_owned();
+    pressing(&mut session, Action::ClearSearch);
+    assert!(session.menu.seed.is_empty());
+    pressing(&mut session, Action::DoneTyping);
+    assert!(!session.menu.typing && !session.menu.on_seed);
+}
+
+#[test]
+fn starting_or_editing_a_world_carries_the_seed_out() {
+    let mut session = fresh();
+    session.menu.seed = "99".to_owned();
+    let play = pressing(&mut session, Action::StartWorld);
+    assert_eq!(
+        play.start,
+        Some(WorldStart {
+            seed: 99,
+            edit: false
+        })
+    );
+    let edit = pressing(&mut session, Action::EditWorld);
+    assert_eq!(
+        edit.start,
+        Some(WorldStart {
+            seed: 99,
+            edit: true
+        })
+    );
+}
+
+#[test]
+fn a_random_seed_fills_the_field_with_a_number() {
+    let mut session = fresh();
+    pressing(&mut session, Action::RandomSeed);
+    assert!(session.menu.seed.parse::<u64>().is_ok());
+}
+
+#[test]
+fn the_settings_buttons_are_handed_to_the_game_and_finger_painting_toggles() {
+    let mut session = fresh();
+    let outcome = pressing(&mut session, Action::Jetpack);
+    assert_eq!(outcome.changes, vec![Change::Jetpack]);
+    assert_eq!(
+        pressing(&mut session, Action::Terrain).changes,
+        vec![Change::Terrain]
+    );
+    assert_eq!(
+        pressing(&mut session, Action::Overlay).changes,
+        vec![Change::Overlay]
+    );
+    assert_eq!(
+        pressing(&mut session, Action::Phase(None)).changes,
+        vec![Change::Phase(None)]
+    );
+    let before = session.finger_paints;
+    pressing(&mut session, Action::FingerPaints);
+    assert_eq!(session.finger_paints, !before);
+    assert!(pressing(&mut session, Action::Nothing).changes.is_empty());
+}
+
+#[test]
+fn undoing_with_nothing_done_says_so_and_asks_for_no_rebake() {
+    let mut session = fresh();
+    let outcome = pressing(&mut session, Action::Undo);
+    assert!(outcome.rebake.is_none());
+    assert_eq!(session.note, "maker.note.nothing_to_undo");
+}
