@@ -1,0 +1,30 @@
+{
+  "world": "procedural",
+  "window": [
+    1280,
+    800
+  ],
+  "zoom": 1.0,
+  "phase": "day",
+  "steps": [
+    "settle",
+    {
+      "shot": "dof-day.png"
+    },
+    {
+      "walk": {
+        "dir": [
+          1,
+          0
+        ],
+        "frames": 60
+      }
+    },
+    "settle",
+    {
+      "shot": "dof-village.png"
+    }
+  ],
+  "out": "shots-tunic-dof",
+  "maxFrames": 1800
+}

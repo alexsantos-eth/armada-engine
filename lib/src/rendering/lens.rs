@@ -1,7 +1,20 @@
 //! The lens of the miniature look: a disc bokeh, the tone of the focus and a vignette.
 
 /// How many taps the bokeh disc reads.
-pub const BOKEH_TAPS: usize = 16;
+pub const BOKEH_TAPS: usize = 24;
+
+/// The GLSL of the turn each pixel gives the bokeh's spiral: interleaved gradient noise, so
+/// neighbouring pixels read the disc at different angles and the taps blend into a smooth blur
+/// instead of showing as copies of the scene.
+pub const BOKEH_TURN_GLSL: &str = r#"
+mat2 bokehTurn() {
+    float noise = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+    float angle = noise * 6.2831853;
+    float c = cos(angle);
+    float s = sin(angle);
+    return mat2(c, s, -s, c);
+}
+"#;
 
 /// The turn between consecutive Vogel taps, in radians: `π (3 − √5)`.
 pub const GOLDEN_ANGLE: f32 = 2.399_963;
@@ -45,7 +58,7 @@ pub fn glow_lens_glsl() -> String {
         .iter()
         .map(|(x, y)| {
             format!(
-                "    sum += texture2D(GlowMap, point + vec2({}, {}) * scale);\n",
+                "    sum += texture2D(GlowMap, point + turn * vec2({}, {}) * scale);\n",
                 glsl_float(*x),
                 glsl_float(*y)
             )
@@ -58,6 +71,7 @@ vec4 glowBokeh(vec2 point, float radius) {{
         return texture2D(GlowMap, point);
     }}
     vec2 scale = TexelSize * radius;
+    mat2 turn = bokehTurn();
     vec4 sum = vec4(0.0);
 {taps}    return sum / {count}.0;
 }}
@@ -73,7 +87,7 @@ pub fn lens_glsl() -> String {
         .iter()
         .map(|(x, y)| {
             format!(
-                "    bokehTap(point, vec2({}, {}) * scale, sum);\n",
+                "    bokehTap(point, turn * vec2({}, {}) * scale, sum);\n",
                 f(*x),
                 f(*y)
             )
@@ -93,6 +107,7 @@ vec3 bokeh(vec2 point, float radius) {{
         return texture2D(Texture, point).rgb;
     }}
     vec2 scale = TexelSize * radius;
+    mat2 turn = bokehTurn();
     vec4 sum = vec4(0.0);
 {taps}    return sum.rgb / sum.a;
 }}

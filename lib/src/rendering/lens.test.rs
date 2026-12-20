@@ -82,3 +82,13 @@ fn the_glow_blur_reads_as_many_taps_as_the_scene_blur() {
     );
     assert!(glsl.contains("vec4 glowBokeh(vec2 point, float radius)"));
 }
+
+#[test]
+fn every_bokeh_tap_is_turned_by_the_pixel_s_own_angle() {
+    let lens = lens_glsl();
+    let glow = glow_lens_glsl();
+    assert_eq!(lens.matches("turn * vec2(").count(), BOKEH_TAPS);
+    assert_eq!(glow.matches("turn * vec2(").count(), BOKEH_TAPS);
+    assert!(BOKEH_TURN_GLSL.contains("mat2 bokehTurn()"));
+    assert!(BOKEH_TURN_GLSL.contains("gl_FragCoord"));
+}

@@ -7,9 +7,9 @@ use miniquad::{BlendFactor, BlendState, Equation, PipelineParams};
 use crate::game::config::PHASE_TRANSITION_SECONDS;
 use crate::lighting::fire_light::{FireLight, MAX_FIRE_LIGHTS};
 use crate::rendering::depth_of_field::{
-    DEPTH_MAP, FOCAL_HALF_HEIGHT, GRADE_DEPTH_GLSL, MAX_BLUR_RADIUS_PX, TRANSITION_HEIGHT,
+    DEPTH_MAP, FOCAL_HALF_HEIGHT, GRADE_DEPTH_GLSL, TRANSITION_HEIGHT, max_blur_radius,
 };
-use crate::rendering::lens::{glow_lens_glsl, lens_glsl};
+use crate::rendering::lens::{BOKEH_TURN_GLSL, glow_lens_glsl, lens_glsl};
 
 /// How much of each phase's saturation reaches the screen: the scene's clay colours are already
 /// vivid, so every phase is pulled a little towards grey.
@@ -124,7 +124,7 @@ void main() {
 /// The grade's fragment shader: its head, the depth-of-field reader, the lens and its body.
 fn fragment() -> String {
     format!(
-        "{FRAGMENT_HEAD}{GRADE_DEPTH_GLSL}{}{}{FRAGMENT_BODY}",
+        "{FRAGMENT_HEAD}{GRADE_DEPTH_GLSL}{BOKEH_TURN_GLSL}{}{}{FRAGMENT_BODY}",
         lens_glsl(),
         glow_lens_glsl()
     )
@@ -402,8 +402,10 @@ impl GradeMaterial {
             .set_uniform("FocalHalfHeight", FOCAL_HALF_HEIGHT);
         self.material
             .set_uniform("TransitionHeight", TRANSITION_HEIGHT);
-        self.material
-            .set_uniform("MaxBlurRadius", MAX_BLUR_RADIUS_PX);
+        self.material.set_uniform(
+            "MaxBlurRadius",
+            max_blur_radius(1.0 / texel_size.y.max(1e-6)),
+        );
         self.material.set_texture(DEPTH_MAP, depth.weak_clone());
         self.material.set_texture(GLOW_MAP, glow.weak_clone());
         self.material
