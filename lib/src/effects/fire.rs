@@ -147,6 +147,7 @@ impl Fire {
         night: f32,
     ) {
         let box_height = projection.elevation_step.unwrap_or(projection.tile_height);
+        let from = emissive.len();
         for spot in spots {
             let at = VoxelAt {
                 x: spot.x,
@@ -190,6 +191,7 @@ impl Fire {
             }
             push_spark(emissive, (at, key, size), colours, projection);
         }
+        crate::effects::flame::light_by_day((draws, emissive), from, night);
     }
 
     /// Throws one `kind` of ember off a random fire of `spots`, if there is room for it.

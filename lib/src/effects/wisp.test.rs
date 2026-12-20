@@ -161,9 +161,9 @@ fn projection() -> ProjectionConfig {
 #[test]
 fn an_unborn_wisp_draws_nothing() {
     let wisp = Wisp::default();
-    let mut emissive = Vec::new();
-    wisp.collect(0.0, projection(), &mut emissive);
-    assert!(emissive.is_empty());
+    let (mut draws, mut emissive) = (Vec::new(), Vec::new());
+    wisp.collect(0.0, projection(), (&mut draws, &mut emissive), 0.5);
+    assert!(draws.is_empty() && emissive.is_empty());
 }
 
 #[test]
@@ -171,8 +171,13 @@ fn a_living_wisp_is_a_flame_of_light_in_a_halo_with_its_sparks() {
     let mut wisp = Wisp::default();
     run(&mut wisp, 600);
     assert!(wisp.live() > 0, "it has thrown sparks by now");
-    let mut emissive = Vec::new();
-    wisp.collect(1000.0, projection(), &mut emissive);
+    let (mut day, mut emissive) = (Vec::new(), Vec::new());
+    wisp.collect(1000.0, projection(), (&mut day, &mut emissive), 0.0);
+    assert!(emissive.is_empty(), "by day the light goes with the scene");
+    assert!(!day.is_empty());
+    let mut draws = Vec::new();
+    wisp.collect(1000.0, projection(), (&mut draws, &mut emissive), 1.0);
+    assert!(draws.is_empty());
     let flame = 1 + crate::effects::flame::flames(0.0, 0.0).len() * 2;
     assert!(emissive.len() > flame, "halo, flame and sparks");
     assert!(

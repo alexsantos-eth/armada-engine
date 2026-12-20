@@ -183,6 +183,19 @@ pub fn push_shine(
     }
 }
 
+/// Moves the light queued since `from` out of the emissive pass into the scene by day, when
+/// nothing dims it: the scene's own pass draws it in depth order and the glow pass, with its
+/// target and its blur, is left for the night.
+pub(crate) fn light_by_day(
+    (draws, emissive): (&mut Vec<SpriteDraw>, &mut Vec<SpriteDraw>),
+    from: usize,
+    night: f32,
+) {
+    if night <= 0.0 && from < emissive.len() {
+        draws.extend(emissive.drain(from..));
+    }
+}
+
 #[cfg(test)]
 #[path = "flame.test.rs"]
 mod tests;

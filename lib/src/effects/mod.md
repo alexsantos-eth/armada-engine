@@ -99,4 +99,5 @@ La forma es la de siempre (Alex, 2026-12-20: las lenguas estilizadas no le gusta
 
 - [`push_fire`](flame.rs) — una fogata escalada `(across, up)` (antorcha 0,5 × 0,55, brasero 2 × 0,72 × 0,62). Las velas y la llama flotante usan `push_blob`.
 - [`push_shine`](flame.rs) — halo cálido y, si se pide, un cuerpo: el cristal del farol y el halo del wisp.
-- Chispas (`fire::push_spark`): siempre luz, de día y de noche: halo naranja, estela corta debajo y punto caliente ([`dot`](flame.rs)).
+- Solo de noche van al pase emisivo: de día (`night_share` = 0) [`light_by_day`](flame.rs) las pasa a la escena, así el target de luz y su desenfoque no corren por un fuego a pleno sol. El bloom de las luces lo calcula el shader del grado en la misma pasada final: no es otra pasada.
+- Chispas (`fire::push_spark`): luz de día y de noche: halo naranja, estela corta debajo y punto caliente ([`dot`](flame.rs)).

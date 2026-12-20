@@ -253,6 +253,7 @@ impl Emitters {
     ) {
         let box_height = projection.elevation_step.unwrap_or(projection.tile_height);
         let night = night.clamp(0.0, 1.0);
+        let from = emissive.len();
         for mote in self.motes.iter().filter(|m| m.kind == MoteKind::Spark) {
             let (size, colours) = look(mote);
             let at = VoxelAt {
@@ -352,6 +353,7 @@ impl Emitters {
             };
             push(&mote.source, at, size, colours, mote.kind.light(), cloudy);
         }
+        crate::effects::flame::light_by_day((draws, emissive), from, night);
     }
 
     /// Throws one `kind` of mote off `spot`, if there is room for it.

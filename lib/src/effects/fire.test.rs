@@ -180,7 +180,13 @@ fn flames_and_sparks_are_light_and_smoke_stays_in_the_scene() {
     let count = |kind: EmberKind| fire.embers.iter().filter(|e| e.kind == kind).count();
     let (sparks, smoke) = (count(EmberKind::Spark), count(EmberKind::Smoke));
     assert!(sparks > 0 && smoke > 0);
-    for night in [0.0, 1.0] {
+    // By day the light goes with the scene, so the glow pass and its target stay idle.
+    let (mut day, mut day_glow) = (Vec::new(), Vec::new());
+    fire.collect(&[spot()], 0.0, projection(), (&mut day, &mut day_glow), 0.0);
+    assert!(day_glow.is_empty());
+    assert!(day.len() > smoke);
+    {
+        let night = 1.0;
         let (mut draws, mut emissive) = (Vec::new(), Vec::new());
         fire.collect(
             &[spot()],

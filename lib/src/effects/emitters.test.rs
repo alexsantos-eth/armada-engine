@@ -210,7 +210,7 @@ fn a_motes_draw_is_lit_unless_it_glows() {
         4000.0,
         projection,
         (&mut draws, &mut emissive),
-        0.0,
+        1.0,
     );
     let lit = |draw: &SpriteDraw| {
         matches!(
@@ -288,10 +288,7 @@ fn a_hanging_lantern_shines_and_throws_sparks_of_light_by_day_and_night() {
         (&mut night, &mut night_glow),
         1.0,
     );
-    assert!(!day_glow.is_empty() && !night_glow.is_empty());
-    assert_eq!(
-        day.len(),
-        night.len(),
-        "the iron and the glass stay in the scene"
-    );
+    assert!(day_glow.is_empty(), "by day the light goes with the scene");
+    assert!(!night_glow.is_empty(), "at night it goes to the glow pass");
+    assert!(day.len() > night.len());
 }

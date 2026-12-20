@@ -249,16 +249,19 @@ impl Wisp {
         self.sparks.retain(|s| s.age_ms < s.life_ms);
     }
 
-    /// Queues the flame, its glow and the sparks as light, hidden by what stands in front.
+    /// Queues the flame, its glow and the sparks as light: in the scene by day, in the emissive
+    /// pass once night falls.
     pub fn collect(
         &self,
         time_ms: f64,
         projection: ProjectionConfig,
-        emissive: &mut Vec<SpriteDraw>,
+        (draws, emissive): (&mut Vec<SpriteDraw>, &mut Vec<SpriteDraw>),
+        night: f32,
     ) {
         if !self.born {
             return;
         }
+        let from = emissive.len();
         let key = sort_key(
             &FireSpot {
                 x: self.x,
@@ -317,6 +320,7 @@ impl Wisp {
                 projection,
             );
         }
+        crate::effects::flame::light_by_day((draws, emissive), from, night);
     }
 
     /// Picks where the next dart goes, a short way off, and nudges the wisp towards it.

@@ -1971,8 +1971,12 @@ impl Game {
             self.night_share,
         );
         if !self.hide_wisp {
-            self.wisp
-                .collect(self.wind_ms, view.projection, &mut self.emissive);
+            self.wisp.collect(
+                self.wind_ms,
+                view.projection,
+                (&mut self.draws, &mut self.emissive),
+                self.night_share,
+            );
         }
         self.emitters
             .update(view.frame_ms, self.wind_ms, &self.effect_spots);
