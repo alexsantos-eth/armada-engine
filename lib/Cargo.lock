@@ -540,7 +540,7 @@ dependencies = [
 
 [[package]]
 name = "iso-core"
-version = "0.139.6"
+version = "0.139.7"
 dependencies = [
  "futures",
  "image",
