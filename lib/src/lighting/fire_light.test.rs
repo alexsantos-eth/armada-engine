@@ -93,3 +93,32 @@ fn a_stronger_light_burns_brighter_and_reaches_further() {
     assert!((strong.intensity - 2.0 * base.intensity).abs() < 1e-5);
     assert!(strong.radius > base.radius);
 }
+
+#[test]
+fn the_night_share_runs_from_nothing_by_day_to_one_at_night() {
+    use crate::rendering::grade::{DUSK_GRADE, NIGHT_GRADE};
+    assert_eq!(night_share(&DAY_GRADE), 0.0);
+    assert_eq!(night_share(&DUSK_GRADE), 0.0);
+    assert_eq!(night_share(&NIGHT_GRADE), 1.0);
+    let dawn = night_share(&DAWN_GRADE);
+    assert!((0.0..=1.0).contains(&dawn));
+}
+
+#[test]
+fn lamps_dim_to_the_night_share_and_vanish_when_it_is_zero() {
+    let lamp = FireLight {
+        x: 3.0,
+        y: 4.0,
+        intensity: 1.0,
+        radius: 5.0,
+    };
+    assert!(at_night(&[lamp], 0.0).is_empty());
+    assert!(at_night(&[lamp], -1.0).is_empty());
+    let dimmed = at_night(&[lamp, lamp], 0.5);
+    assert_eq!(dimmed.len(), 2);
+    assert_eq!(dimmed[0].intensity, 0.5);
+    assert_eq!(
+        (dimmed[0].x, dimmed[0].y, dimmed[0].radius),
+        (3.0, 4.0, 5.0)
+    );
+}

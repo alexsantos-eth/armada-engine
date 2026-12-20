@@ -357,3 +357,52 @@ fn each_step_up_adds_one_note_and_rarities_order() {
     assert!(all.windows(2).all(|pair| pair[0] < pair[1]));
     assert_eq!(ItemRarity::Legendary.spark_tones()[1], 0xffbe5c);
 }
+
+#[test]
+fn every_rarity_has_its_own_spark_tones_and_slot_piece() {
+    let all = [
+        ItemRarity::Common,
+        ItemRarity::Uncommon,
+        ItemRarity::Rare,
+        ItemRarity::Epic,
+        ItemRarity::Legendary,
+    ];
+    for (i, a) in all.iter().enumerate() {
+        for b in &all[i + 1..] {
+            assert_ne!(a.spark_tones(), b.spark_tones());
+            assert_ne!(a.slot_piece(), b.slot_piece());
+        }
+        assert!(a.spark_tones().iter().all(|tone| *tone <= 0xffffff));
+    }
+    assert_eq!(ItemRarity::Common.slot_piece(), "slot");
+}
+
+#[test]
+fn every_items_error_says_what_it_found() {
+    let id = || "thing".to_owned();
+    let cases = [
+        (ItemsError::Json("boom".to_owned()), "boom"),
+        (
+            ItemsError::UnsupportedSchema {
+                found: 9,
+                expected: 1,
+            },
+            "9",
+        ),
+        (ItemsError::EmptyId, "empty id"),
+        (ItemsError::DuplicateId { id: id() }, "thing"),
+        (ItemsError::InvalidStack { id: id() }, "thing"),
+        (ItemsError::InvalidTier { id: id() }, "thing"),
+        (ItemsError::UnknownTool { id: id() }, "thing"),
+        (ItemsError::UnknownBlueprint { id: id() }, "thing"),
+        (ItemsError::HarvestedTwice { id: id() }, "thing"),
+        (ItemsError::HarvestsACharacter { id: id() }, "thing"),
+        (ItemsError::UnknownItem { id: id() }, "thing"),
+        (ItemsError::InvalidYield { id: id() }, "thing"),
+        (ItemsError::InvalidWork { id: id() }, "thing"),
+        (ItemsError::InvalidColor { id: id() }, "thing"),
+    ];
+    for (error, needle) in cases {
+        assert!(error.to_string().contains(needle), "{error:?}");
+    }
+}

@@ -323,3 +323,218 @@ fn a_save_carrying_the_whole_stack_still_loads() {
         }
     );
 }
+
+fn valid_value() -> serde_json::Value {
+    serde_json::json!({
+        "format": SAVE_FORMAT,
+        "schemaVersion": SAVE_SCHEMA_VERSION,
+        "chunks": [{
+            "cx": 0,
+            "cy": 0,
+            "columns": [{
+                "x": 1,
+                "y": 2,
+                "walkable": true,
+                "blocks": [{ "elevation": 0, "material": "grass" }]
+            }],
+            "entities": [{
+                "instanceId": "a",
+                "blueprintId": "tree",
+                "x": 1.0,
+                "y": 2.0,
+                "elevation": 0.0
+            }],
+            "changes": {}
+        }],
+        "player": {},
+        "systems": {}
+    })
+}
+
+type Edit = Box<dyn Fn(&mut serde_json::Value)>;
+
+fn parse_with(edit: impl FnOnce(&mut serde_json::Value)) -> Result<WorldSave, SaveError> {
+    let mut value = valid_value();
+    edit(&mut value);
+    parse_world_save(value)
+}
+
+#[test]
+fn the_valid_base_value_parses() {
+    assert!(parse_with(|_| {}).is_ok());
+}
+
+#[test]
+fn rejects_structures_that_are_not_what_they_should_be() {
+    let cases: Vec<(&str, Edit)> = vec![
+        (
+            "systems",
+            Box::new(|v| v["systems"] = serde_json::json!([])),
+        ),
+        ("player", Box::new(|v| v["player"] = serde_json::json!(3))),
+        ("chunks", Box::new(|v| v["chunks"] = serde_json::json!({}))),
+        ("chunk", Box::new(|v| v["chunks"] = serde_json::json!([5]))),
+        (
+            "cx",
+            Box::new(|v| v["chunks"][0]["cx"] = serde_json::json!("a")),
+        ),
+        (
+            "cy",
+            Box::new(|v| v["chunks"][0]["cy"] = serde_json::json!(null)),
+        ),
+        (
+            "changes",
+            Box::new(|v| v["chunks"][0]["changes"] = serde_json::json!([])),
+        ),
+        (
+            "columns",
+            Box::new(|v| v["chunks"][0]["columns"] = serde_json::json!(1)),
+        ),
+        (
+            "entities",
+            Box::new(|v| v["chunks"][0]["entities"] = serde_json::json!("x")),
+        ),
+    ];
+    for (name, edit) in cases {
+        let err = parse_with(edit).unwrap_err();
+        assert!(
+            matches!(err, SaveError::InvalidStructure { .. }),
+            "{name}: {err}"
+        );
+    }
+}
+
+#[test]
+fn rejects_malformed_columns_and_blocks() {
+    fn column(v: &mut serde_json::Value) -> &mut serde_json::Value {
+        &mut v["chunks"][0]["columns"][0]
+    }
+    let cases: Vec<(&str, Edit)> = vec![
+        (
+            "not object",
+            Box::new(|v| v["chunks"][0]["columns"][0] = serde_json::json!(1)),
+        ),
+        ("x", Box::new(|v| column(v)["x"] = serde_json::json!("a"))),
+        ("y", Box::new(|v| column(v)["y"] = serde_json::json!(1.5))),
+        (
+            "walkable",
+            Box::new(|v| column(v)["walkable"] = serde_json::json!(1)),
+        ),
+        (
+            "blocks",
+            Box::new(|v| column(v)["blocks"] = serde_json::json!({})),
+        ),
+        (
+            "block",
+            Box::new(|v| column(v)["blocks"] = serde_json::json!([7])),
+        ),
+        (
+            "elevation",
+            Box::new(|v| column(v)["blocks"][0]["elevation"] = serde_json::json!("up")),
+        ),
+        (
+            "material",
+            Box::new(|v| column(v)["blocks"][0]["material"] = serde_json::json!(4)),
+        ),
+    ];
+    for (name, edit) in cases {
+        let err = parse_with(edit).unwrap_err();
+        assert!(
+            matches!(err, SaveError::InvalidColumn { .. }),
+            "{name}: {err}"
+        );
+    }
+}
+
+#[test]
+fn rejects_malformed_entities() {
+    fn entity(v: &mut serde_json::Value) -> &mut serde_json::Value {
+        &mut v["chunks"][0]["entities"][0]
+    }
+    let cases: Vec<(&str, Edit)> = vec![
+        (
+            "not object",
+            Box::new(|v| v["chunks"][0]["entities"][0] = serde_json::json!(null)),
+        ),
+        (
+            "instance missing",
+            Box::new(|v| {
+                entity(v).as_object_mut().unwrap().remove("instanceId");
+            }),
+        ),
+        (
+            "blueprint missing",
+            Box::new(|v| {
+                entity(v).as_object_mut().unwrap().remove("blueprintId");
+            }),
+        ),
+        (
+            "blueprint empty",
+            Box::new(|v| entity(v)["blueprintId"] = serde_json::json!("")),
+        ),
+        ("x", Box::new(|v| entity(v)["x"] = serde_json::json!("a"))),
+        ("y", Box::new(|v| entity(v)["y"] = serde_json::json!(null))),
+        (
+            "elevation",
+            Box::new(|v| entity(v)["elevation"] = serde_json::json!([])),
+        ),
+    ];
+    for (name, edit) in cases {
+        let err = parse_with(edit).unwrap_err();
+        assert!(
+            matches!(err, SaveError::InvalidEntity { .. }),
+            "{name}: {err}"
+        );
+    }
+}
+
+#[test]
+fn every_error_names_what_went_wrong() {
+    let errors = [
+        SaveError::NotAnObject,
+        SaveError::UnsupportedFormat {
+            found: "a".into(),
+            expected: "b".into(),
+        },
+        SaveError::UnsupportedVersion {
+            found: 2,
+            expected: 1,
+        },
+        SaveError::InvalidStructure {
+            detail: "d1".into(),
+        },
+        SaveError::DuplicateChunk { cx: 3, cy: -4 },
+        SaveError::InvalidColumn {
+            detail: "d2".into(),
+        },
+        SaveError::InvalidEntity {
+            detail: "d3".into(),
+        },
+    ];
+    let shown: Vec<String> = errors.iter().map(ToString::to_string).collect();
+    assert!(shown[3].contains("d1") && shown[5].contains("d2") && shown[6].contains("d3"));
+    assert!(shown[4].contains("(3, -4)"));
+    assert!(shown.iter().all(|s| !s.is_empty()));
+}
+
+#[test]
+fn a_save_with_an_unplaced_column_falls_back_to_grass_at_zero() {
+    let column = saved_to_terrain_column(&SavedColumn {
+        x: 4,
+        y: 5,
+        walkable: false,
+        blocks: vec![],
+    });
+    assert_eq!(
+        (column.elevation, column.surface),
+        (0, TerrainMaterial::Grass)
+    );
+    assert!(!column.walkable);
+}
+
+#[test]
+fn an_archive_lists_its_chunks_row_by_row() {
+    let archive = ChunkArchive::restore(&world_save(vec![chunk(1, 0), chunk(0, 1), chunk(0, 0)]));
+    let order: Vec<(i32, i32)> = archive.chunks().map(|c| (c.cx, c.cy)).collect();
+    assert_eq!(order, vec![(0, 0), (1, 0), (0, 1)]);
+}
