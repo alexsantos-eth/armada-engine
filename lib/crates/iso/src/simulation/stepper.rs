@@ -66,13 +66,27 @@ impl FixedStepper {
         if !total.is_finite() || total / self.step_ms >= u64::MAX as f64 {
             return 0;
         }
-        let steps = (total / self.step_ms).floor() as u64;
+        let steps = (total / self.step_ms).max(0.0).floor() as u64;
         self.accumulator_ms = total - steps as f64 * self.step_ms;
         steps
     }
 
+    /// Like [`consume_frame`](Self::consume_frame), but a frame that falls short of a tick still
+    /// takes one by borrowing the rest of it: the input of this frame reaches the simulation now
+    /// instead of at the next tick boundary. The borrowed time is repaid out of the next frames,
+    /// so the tick count over any span of real time is the same as without borrowing.
+    pub fn consume_frame_early(&mut self, elapsed_ms: f64) -> u64 {
+        let steps = self.consume_frame(elapsed_ms);
+        if steps > 0 || self.paused || self.accumulator_ms < 0.0 || !elapsed_ms.is_finite() {
+            return steps;
+        }
+        self.accumulator_ms -= self.step_ms;
+        1
+    }
+
+    /// How far into the current tick the frame is, from 0 to 1 (0 while a borrowed tick is repaid).
     pub fn interpolation_alpha(&self) -> f64 {
-        self.accumulator_ms / self.step_ms
+        (self.accumulator_ms / self.step_ms).max(0.0)
     }
 
     pub fn set_time_scale(&mut self, scale: f64) -> Result<(), InvalidStepperOptions> {
