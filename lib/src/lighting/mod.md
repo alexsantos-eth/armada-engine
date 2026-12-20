@@ -298,3 +298,10 @@ Las fogatas dan su brillo en el grado a cualquier hora, pero solo de noche molde
 
 - [`night_share`](fire_light.rs) — Cuánto de noche es el grado: 0 hasta el anochecer, 1 de noche, por la luma del tinte.
 - [`at_night`](fire_light.rs) — Las lámparas atenuadas a esa parte; ninguna con 0, así el shader no las recorre.
+
+## Luz entre los árboles (`dapples.rs`, `light_shafts::tree_shafts`)
+
+Con Tunic como referencia (Alex, 2026-12-20).
+
+- **Luz moteada** ([`dapples`](dapples.rs)): bajo cada árbol con hojas (`has_canopy`: tree, pine, fir, birch, palm; no dead, bare ni sprout) se esparcen manchitas de sol cálidas en un disco de `PATCH` casillas, a `REACH × stretch` (máx. `MAX_REACH`) por la dirección de la sombra de la fase, así caen en la sombra del árbol. Derivan un poco y titilan como hojas al viento. Cada una va en la escena con la `ground_key` de su casilla (capa de las sombras): por eso se descartan las que tocarían el borde de su casilla (`EDGE`), que la casilla siguiente cortaría. Fuerza: plena de mañana a tarde, media al amanecer y al atardecer, nada de noche. La escena junta los árboles en `canopies` al recorrer las entidades.
+- **Rayos entre los árboles** ([`tree_shafts`](light_shafts.rs)): un árbol de cada dos (por hash de su casilla) deja pasar un rayo, solo los `MAX_TREE_SHAFTS` (4) más cercanos al jugador; el rayo cae sobre la mancha de luz moteada y se dibuja igual que los de los pueblos (misma fuerza por fase).

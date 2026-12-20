@@ -1,4 +1,5 @@
 pub mod cloud_shadows;
+pub mod dapples;
 pub mod fire_light;
 pub mod fire_shadow;
 pub mod light_shafts;

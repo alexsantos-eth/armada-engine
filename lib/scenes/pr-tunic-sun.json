@@ -1,0 +1,298 @@
+{
+  "world": "blank",
+  "window": [
+    1280,
+    800
+  ],
+  "zoom": 1.2,
+  "phase": "day",
+  "centre": [
+    14,
+    14
+  ],
+  "player": [
+    14,
+    14
+  ],
+  "edits": [
+    {
+      "place": {
+        "at": [
+          18,
+          17
+        ],
+        "blueprint": "tree"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          18,
+          20
+        ],
+        "blueprint": "tree"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          8,
+          6
+        ],
+        "blueprint": "tree"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          17,
+          21
+        ],
+        "blueprint": "tree"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          19,
+          15
+        ],
+        "blueprint": "tree"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          10,
+          21
+        ],
+        "blueprint": "tree"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          18,
+          10
+        ],
+        "blueprint": "tree"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          6,
+          8
+        ],
+        "blueprint": "tree"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          18,
+          19
+        ],
+        "blueprint": "tree"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          21,
+          21
+        ],
+        "blueprint": "tree"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          9,
+          7
+        ],
+        "blueprint": "tree"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          14,
+          21
+        ],
+        "blueprint": "tree"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          11,
+          7
+        ],
+        "blueprint": "tree"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          13,
+          10
+        ],
+        "blueprint": "tree"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          10,
+          17
+        ],
+        "blueprint": "tree"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          16,
+          9
+        ],
+        "blueprint": "tree"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          16,
+          6
+        ],
+        "blueprint": "tree"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          21,
+          14
+        ],
+        "blueprint": "tree"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          12,
+          14
+        ],
+        "blueprint": "tree"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          14,
+          11
+        ],
+        "blueprint": "tree"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          22,
+          18
+        ],
+        "blueprint": "tree"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          19,
+          13
+        ],
+        "blueprint": "tree"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          15,
+          6
+        ],
+        "blueprint": "tree"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          19,
+          22
+        ],
+        "blueprint": "tree"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          13,
+          12
+        ],
+        "blueprint": "tree"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          15,
+          9
+        ],
+        "blueprint": "tree"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "wait": {
+        "frames": 300
+      }
+    },
+    {
+      "teleport": [
+        14,
+        14
+      ]
+    },
+    {
+      "wait": {
+        "frames": 60
+      }
+    },
+    {
+      "shot": "forest-day.png"
+    },
+    {
+      "phase": "morning"
+    },
+    {
+      "wait": {
+        "frames": 200
+      }
+    },
+    {
+      "shot": "forest-morning.png"
+    },
+    {
+      "phase": "afternoon"
+    },
+    {
+      "wait": {
+        "frames": 200
+      }
+    },
+    {
+      "shot": "forest-afternoon.png"
+    }
+  ],
+  "out": "shots-tunic-sun",
+  "maxFrames": 1400
+}

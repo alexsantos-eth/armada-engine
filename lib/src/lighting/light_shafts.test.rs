@@ -129,3 +129,49 @@ fn the_smooth_step_runs_from_zero_to_one_and_holds_outside() {
 fn the_light_takes_its_alpha_from_the_caller() {
     assert_eq!(colour(0.25).a, 0.25);
 }
+
+#[test]
+fn only_some_trees_let_a_shaft_through_and_never_more_than_a_few() {
+    use crate::lighting::dapples::Canopy;
+    let canopies: Vec<Canopy> = (0..40)
+        .map(|n| Canopy {
+            x: f64::from(n % 8) * 3.0 + 0.5,
+            y: f64::from(n / 8) * 3.0 + 0.5,
+            ground: 0.0,
+        })
+        .collect();
+    let shafts = tree_shafts(&canopies, (0.0, 0.0), |c| (c.x + 1.0, c.y));
+    assert!(!shafts.is_empty());
+    assert!(shafts.len() <= MAX_TREE_SHAFTS);
+    let all = tree_shafts(&canopies, (0.0, 0.0), |c| (c.x, c.y));
+    assert_eq!(all.len(), shafts.len());
+    for shaft in &shafts {
+        assert!(
+            canopies
+                .iter()
+                .any(|c| (c.x + 1.0 - shaft.x).abs() < 1e-9 && (c.y - shaft.y).abs() < 1e-9)
+        );
+    }
+    let again = tree_shafts(&canopies, (0.0, 0.0), |c| (c.x + 1.0, c.y));
+    assert_eq!(shafts, again);
+}
+
+#[test]
+fn the_shafts_go_to_the_trees_nearest_the_player() {
+    use crate::lighting::dapples::Canopy;
+    let canopies: Vec<Canopy> = (0..60)
+        .map(|n| Canopy {
+            x: f64::from(n) * 2.0 + 0.5,
+            y: 0.5,
+            ground: 0.0,
+        })
+        .collect();
+    let near = tree_shafts(&canopies, (0.0, 0.0), |c| (c.x, c.y));
+    let farthest = near.iter().map(|s| s.x).fold(0.0, f64::max);
+    let picked_beyond = tree_shafts(&canopies, (0.0, 0.0), |c| (c.x, c.y))
+        .iter()
+        .all(|s| s.x <= farthest);
+    assert!(picked_beyond);
+    let from_far_end = tree_shafts(&canopies, (120.0, 0.0), |c| (c.x, c.y));
+    assert!(from_far_end.iter().map(|s| s.x).fold(f64::MAX, f64::min) > farthest);
+}

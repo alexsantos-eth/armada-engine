@@ -145,3 +145,5 @@ lib/src/effects/emitters*           | pr-tunic-ambient pr-clay-particles
 lib/src/assets/blob*                | pr-clay-particles pr-tunic-ambient
 lib/src/rendering/lens*             | pr-tunic-dof
 lib/src/rendering/depth_of_field*   | pr-tunic-dof
+lib/src/lighting/dapples*           | pr-tunic-sun
+lib/src/lighting/light_shafts*      | pr-tunic-sun

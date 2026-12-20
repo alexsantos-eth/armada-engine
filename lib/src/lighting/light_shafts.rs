@@ -118,6 +118,45 @@ pub fn shafts_around(field: &WorldSettlements, x: i32, y: i32) -> Vec<Shaft> {
     shafts
 }
 
+/// The most trees in view that let a shaft of sun down through their leaves.
+pub const MAX_TREE_SHAFTS: usize = 4;
+
+/// The shafts that fall through the leaves of `canopies` onto the patch of dapples under each
+/// (`patch`): only some trees have one, picked by where they stand, and only the ones nearest
+/// `player`, so a wood gets a few shafts and never a wall of them.
+pub fn tree_shafts(
+    canopies: &[crate::lighting::dapples::Canopy],
+    player: (f64, f64),
+    patch: impl Fn(crate::lighting::dapples::Canopy) -> (f64, f64),
+) -> Vec<Shaft> {
+    let mut picked: Vec<(f64, u32, crate::lighting::dapples::Canopy)> = canopies
+        .iter()
+        .filter_map(|canopy| {
+            let h = zone_hash(canopy.x.floor() as i32, canopy.y.floor() as i32);
+            h.is_multiple_of(2).then(|| {
+                let far = (canopy.x - player.0).hypot(canopy.y - player.1);
+                (far, h, *canopy)
+            })
+        })
+        .collect();
+    picked.sort_by(|a, b| a.0.total_cmp(&b.0));
+    picked
+        .into_iter()
+        .take(MAX_TREE_SHAFTS)
+        .map(|(_, h, canopy)| {
+            let unit = |shift: u32| f64::from((h >> shift) & 0xFF) / 255.0;
+            let (x, y) = patch(canopy);
+            Shaft {
+                x,
+                y,
+                width: 0.9 + unit(24) as f32 * 0.4,
+                length: 0.6 + unit(4) as f32 * 0.2,
+                phase: unit(20),
+            }
+        })
+        .collect()
+}
+
 /// How strong the shafts want to be in a phase: faint at dawn and by day, none otherwise.
 pub fn strength_for(phase: BakePhase) -> f32 {
     match phase {

@@ -131,6 +131,8 @@ pub(crate) struct Game {
     pub(crate) wisp: crate::effects::wisp::Wisp,
     /// The animated entities on screen this frame, gathered while the entities are laid out.
     pub(crate) effect_spots: Vec<EffectSpot>,
+    /// The trees in view whose leaves dapple the light under them.
+    pub(crate) canopies: Vec<crate::lighting::dapples::Canopy>,
     /// The lit windows of the buildings on screen this frame; they glow only at night.
     pub(crate) window_glows: Vec<crate::effects::windows::WindowGlow>,
     /// The lit windows of each building, by its sprite.
@@ -709,6 +711,7 @@ impl Game {
             emitters: Emitters::default(),
             wisp: crate::effects::wisp::Wisp::default(),
             effect_spots: Vec::new(),
+            canopies: Vec::new(),
             window_glows: Vec::new(),
             windows,
             draws: Vec::new(),

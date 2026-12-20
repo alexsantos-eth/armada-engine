@@ -605,10 +605,22 @@ impl Game {
             return;
         }
         let (x, y) = (self.player.x.floor() as i32, self.player.y.floor() as i32);
-        let Some(field) = self.manager.settlements() else {
-            return;
+        let mut nearby = match self.manager.settlements() {
+            Some(field) => self.light_shafts.nearby(field, (x, y)).to_vec(),
+            None => Vec::new(),
         };
-        let nearby = self.light_shafts.nearby(field, (x, y)).to_vec();
+        let light = phase.light().shadow;
+        nearby.extend(crate::lighting::light_shafts::tree_shafts(
+            &self.canopies,
+            (self.player.x, self.player.y),
+            |canopy| {
+                crate::lighting::dapples::patch_centre(
+                    canopy,
+                    (light.dir_x, light.dir_y),
+                    light.stretch,
+                )
+            },
+        ));
         let placed: Vec<PlacedShaft> = nearby
             .into_iter()
             .filter_map(|shaft| {
@@ -692,6 +704,7 @@ impl Game {
         };
         self.fire_spots.clear();
         self.effect_spots.clear();
+        self.canopies.clear();
         self.window_glows.clear();
         self.market_marks.clear();
         self.collect_light_sources(view);
@@ -708,6 +721,7 @@ impl Game {
         self.collect_dust(view, moved);
         self.collect_particles(view);
         self.collect_fires(view);
+        self.collect_dapples(view);
         self.update_soundscape(view.frame_ms);
         self.water_cache = Some((stamp, water));
 
@@ -986,6 +1000,13 @@ impl Game {
                             own,
                         });
                     }
+                }
+                if crate::lighting::dapples::has_canopy(entity.type_()) {
+                    self.canopies.push(crate::lighting::dapples::Canopy {
+                        x,
+                        y,
+                        ground: elevation,
+                    });
                 }
                 if let Some(kind) = entity.effect() {
                     self.effect_spots.push(EffectSpot {
@@ -2000,6 +2021,33 @@ impl Game {
             view.projection,
             (&mut self.draws, &mut self.emissive),
             self.night_share,
+        );
+    }
+
+    /// The spots of sun that slip through the trees' leaves onto the ground under them.
+    fn collect_dapples(&mut self, view: &FrameView) {
+        let phase = self
+            .phase_override
+            .unwrap_or_else(|| iso::lighting::phase_at(self.clock.tick));
+        let light = phase.light().shadow;
+        let manager = &self.manager;
+        let ground_at = |x: i32, y: i32| {
+            manager
+                .column_at(x, y)
+                .filter(|c| c.surface != iso::terrain::TerrainMaterial::Water)
+                .map(|c| f64::from(c.elevation))
+        };
+        crate::lighting::dapples::collect(
+            &self.canopies,
+            (
+                (light.dir_x, light.dir_y),
+                light.stretch,
+                crate::lighting::dapples::strength_for(phase),
+            ),
+            self.wind_ms,
+            view.projection,
+            &ground_at,
+            &mut self.draws,
         );
     }
 
