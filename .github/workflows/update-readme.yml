@@ -70,7 +70,7 @@ jobs:
       - name: Take a fresh pr-spawn capture
         if: steps.shot.outputs.refresh == 'true'
         run: |
-          echo "lib/scenes/pr-spawn.json" >"$RUNNER_TEMP/scenes.txt"
+          echo "scenes/pr-spawn.json" >"$RUNNER_TEMP/scenes.txt"
           # The script never fails on one scene; a missing PNG below does.
           bash .github/scripts/pr-screenshots.sh lib/target/release/iso-core "$RUNNER_TEMP/shots" \
             "$RUNNER_TEMP/scenes.txt" || true
