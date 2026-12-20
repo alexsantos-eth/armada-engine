@@ -1365,3 +1365,19 @@ fn a_swimmer_wading_in_and_a_jump_cancelled_leave_the_player_consistent() {
     assert!(!player.wants_jump && !player.jump_held);
     assert_eq!(player.jump_buffer_ticks, 0);
 }
+
+#[test]
+fn get_player_render_position_starts_a_takeoff_at_the_jump_speed() {
+    let ground = ground_from(&["0"]);
+    let mut player = create_player(&ground, GridPoint { x: 0.0, y: 0.0 });
+    player.previous.height = 0.0;
+    player.previous.vertical_speed = None;
+    player.height = PLAYER_JUMP_SPEED;
+    player.vertical_speed = Some(PLAYER_JUMP_SPEED);
+    let rp = get_player_render_position(&player, 0.25);
+    assert!(
+        rp.height >= PLAYER_JUMP_SPEED * 0.25 - 1e-9,
+        "height = {}",
+        rp.height
+    );
+}

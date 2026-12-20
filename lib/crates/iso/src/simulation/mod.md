@@ -20,6 +20,8 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 
 - [`consume_frame`](stepper.rs) — Acumula `elapsed_ms` y devuelve cuántos ticks debe ejecutar ahora el bucle.
   - Firma: `pub fn consume_frame(&mut self, elapsed_ms: f64) -> u64 {`
+- [`consume_frame_early`](stepper.rs) — Como `consume_frame`, pero si el fotograma no completa un tick toma uno prestando el resto; el tiempo prestado se devuelve con los fotogramas siguientes (el acumulador queda negativo y `interpolation_alpha` vale 0). Lo usa el juego en el fotograma de un salto para que el despegue no espere al siguiente tick.
+  - Firma: `pub fn consume_frame_early(&mut self, elapsed_ms: f64) -> u64 {`
 
 - [`interpolation_alpha`](stepper.rs) — Fracción (`0..1`) del avance dentro del tick actual, para interpolar en el render.
   - Firma: `pub fn interpolation_alpha(&self) -> f64 {`
