@@ -167,7 +167,7 @@ fn the_brazier_burns_wider_than_the_torch() {
     let burning = |kind| fires(&spot(kind));
     assert_eq!(burning(EntityEffect::Torch).len(), 1);
     assert_eq!(burning(EntityEffect::Brazier).len(), 2);
-    assert!(burning(EntityEffect::Brazier)[0].1 > burning(EntityEffect::Torch)[0].1);
+    assert!(burning(EntityEffect::Brazier)[0].1.0 > burning(EntityEffect::Torch)[0].1.0);
     assert!(burning(EntityEffect::Lantern).is_empty());
 }
 

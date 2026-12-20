@@ -269,18 +269,36 @@ impl Wisp {
             },
             projection,
         );
-        crate::effects::flame::push_wisp(
-            key,
+        let glow = 0.75 + 0.25 * (self.clock_ms / 60.0).sin();
+        let centre = crate::effects::flame::screen_of(
             VoxelAt {
                 x: self.x,
                 y: self.y,
-                height: self.z - 0.06,
+                height: self.z + 0.08,
             },
-            FLAME_SCALE,
-            time_ms,
             projection,
+        );
+        crate::effects::flame::push_shine(
+            key,
+            centre,
+            0.06 * projection.tile_width,
+            (colour(0xffc060, glow as f32), false),
             emissive,
         );
+        for flame in crate::effects::flame::flames(time_ms, 0.37) {
+            crate::effects::flame::push_blob(
+                key,
+                VoxelAt {
+                    x: self.x + flame.dx * FLAME_SCALE,
+                    y: self.y + flame.dy * FLAME_SCALE,
+                    height: self.z - 0.08 + flame.height * FLAME_SCALE,
+                },
+                flame.size * FLAME_SCALE * 1.5,
+                flame.colours.map(|c| colour(c, 1.0)),
+                projection,
+                emissive,
+            );
+        }
         for spark in &self.sparks {
             let alpha = fade(spark.age_ms, spark.life_ms);
             let shrink = 1.0 - 0.5 * (spark.age_ms / spark.life_ms);

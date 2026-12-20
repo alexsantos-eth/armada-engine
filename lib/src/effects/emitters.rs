@@ -42,10 +42,10 @@ const CANDLE_WICKS: [(f64, f64, f64); 5] = [
     anchor(12.0, 30.0, 13.0),
 ];
 
-/// How big the torch's flame is, as a share of the campfire's.
-const TORCH_FLAME: f64 = 0.55;
-/// The brazier's flame: two of the campfire's, a little smaller, side by side.
-const BRAZIER_FLAME: f64 = 0.66;
+/// How much of the campfire's flame the torch's is, across and up.
+const TORCH_FLAME: (f64, f64) = (0.5, 0.55);
+/// The brazier's flame: two of the campfire's, a little lower, side by side.
+const BRAZIER_FLAME: (f64, f64) = (0.72, 0.62);
 /// Columns apart the brazier's two flames stand.
 const BRAZIER_SPREAD: f64 = 0.055;
 
@@ -295,7 +295,7 @@ impl Emitters {
                 crate::effects::flame::push_fire(
                     sort_key(&spot.at, projection),
                     at,
-                    (size, 1.0),
+                    size,
                     (time_ms, phase),
                     projection,
                     emissive,
@@ -304,7 +304,7 @@ impl Emitters {
             if spot.kind == EntityEffect::Candles {
                 let phase = spot_phase(&spot.at);
                 for (n, wick) in wicks(&spot.at).enumerate() {
-                    crate::effects::flame::push_candle(
+                    push_candle(
                         sort_key(&spot.at, projection),
                         wick,
                         (time_ms, phase * 11.0 + n as f64 * 1.913),
@@ -319,7 +319,7 @@ impl Emitters {
                         sort_key(&spot.at, projection),
                         crate::effects::flame::screen_of(part.at, projection),
                         part.size * projection.tile_width / 2.0,
-                        part.colours[0],
+                        (part.colours[0], true),
                         emissive,
                     );
                 }
@@ -538,9 +538,9 @@ struct Part {
     lit: bool,
 }
 
-/// The fires a spot burns as light: where each stands, its size as a share of a campfire's and the
-/// phase it flickers in.
-pub(crate) fn fires(spot: &EffectSpot) -> Vec<(VoxelAt, f64, f64)> {
+/// The fires a spot burns as light: where each stands, its size as a share of a campfire's (across
+/// and up) and the phase it flickers in.
+pub(crate) fn fires(spot: &EffectSpot) -> Vec<(VoxelAt, (f64, f64), f64)> {
     let at = spot.at;
     let phase = spot_phase(&at);
     let place = |anchor: (f64, f64, f64), dx: f64| VoxelAt {
@@ -676,6 +676,35 @@ fn wicks(at: &FireSpot) -> impl Iterator<Item = VoxelAt> + '_ {
         y: at.y + wick.1,
         height: at.ground + wick.2 - 0.004,
     })
+}
+
+/// Queues a candle's flame on `wick` as light: an orange blob with a yellow tip, wavering.
+fn push_candle(
+    key: iso::scene_order::DrawKey,
+    wick: VoxelAt,
+    (time_ms, own): (f64, f64),
+    projection: ProjectionConfig,
+    emissive: &mut Vec<SpriteDraw>,
+) {
+    const ORANGE: [u32; 3] = [0xff9a2e, 0xf0821f, 0xd86c18];
+    const YELLOW: [u32; 3] = [0xffe27a, 0xf8cf52, 0xe2b63c];
+    let wave = |rate: f64, offset: f64| (time_ms / rate + own + offset).sin();
+    let lean = 0.004 * wave(170.0, 0.0);
+    let opaque = |c: [u32; 3]| c.map(|c| colour(c, 1.0));
+    let base = VoxelAt {
+        x: wick.x + lean,
+        y: wick.y - lean,
+        ..wick
+    };
+    let size = 0.02 + 0.003 * wave(120.0, 1.0);
+    crate::effects::flame::push_blob(key, base, size, opaque(ORANGE), projection, emissive);
+    let tip = VoxelAt {
+        x: wick.x + 2.0 * lean,
+        y: wick.y - 2.0 * lean,
+        height: wick.height + 0.022 + 0.006 * (0.5 + 0.5 * wave(90.0, 2.0)),
+    };
+    let size = 0.012 + 0.003 * wave(75.0, 3.0);
+    crate::effects::flame::push_blob(key, tip, size, opaque(YELLOW), projection, emissive);
 }
 
 /// Moves one mote over `dt` seconds.

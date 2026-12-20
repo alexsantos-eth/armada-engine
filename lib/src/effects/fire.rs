@@ -151,7 +151,7 @@ impl Fire {
             let at = VoxelAt {
                 x: spot.x,
                 y: spot.y,
-                height: spot.ground + 0.03,
+                height: spot.ground,
             };
             crate::effects::flame::push_fire(
                 sort_key(spot, projection),
@@ -347,7 +347,7 @@ pub(crate) fn push_spark(
     let tone = |c: Color, alpha: f32| Color::new(c.r, c.g, c.b, alpha);
     emissive
         .push(SpriteDraw::glow(key, streak, tone(colours[1], glow * 0.85)).hidden_by_scene(None));
-    let point = crate::effects::flame::dot(head, radius * 0.8);
+    let point = crate::effects::flame::dot(head, (radius * 0.8, radius * 0.8));
     emissive.push(SpriteDraw::glow(key, point, tone(colours[0], glow)).hidden_by_scene(None));
 }
 

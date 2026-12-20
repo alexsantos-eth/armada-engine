@@ -200,21 +200,9 @@ fn flames_and_sparks_are_light_and_smoke_stays_in_the_scene() {
                 .iter()
                 .all(|d| matches!(d.kind, DrawKind::Glow { .. }))
         );
-        // Each spark is a halo, a streak and a hot point; the rest are the flames' bands.
-        let tongues = crate::effects::flame::fire_tongues(
-            VoxelAt {
-                x: 0.0,
-                y: 0.0,
-                height: 0.0,
-            },
-            1.0,
-            0.0,
-            spot_phase(&spot()),
-            projection(),
-        )
-        .len();
+        // Each spark is a halo, a streak and a hot point; the rest are the flames' blobs.
         // A spark at the very edge of its life is dark and queues nothing.
-        let flames = tongues * crate::effects::flame::BANDS.len();
+        let flames = crate::effects::flame::flames(0.0, 0.0).len() * 2;
         assert!(emissive.len() > flames && emissive.len() <= flames + sparks * 3);
         assert_eq!((emissive.len() - flames) % 3, 0);
     }

@@ -95,8 +95,8 @@ Luz de noche sin forma propia, dibujada en el pase emisivo (sobre el grado, así
 
 ## Llamas como luz (`flame.rs`)
 
-Referencia visual: Tunic. Cada llama es una lengua estilizada (bulbo redondo abajo, punta que se inclina y ondula) dibujada como cuatro bandas anidadas, del borde rojo al núcleo casi blanco, bajo en la base. Todo va al pase emisivo como `DrawKind::Glow`: va al target de luz, se oculta píxel a píxel tras lo que está delante y recibe el mismo desenfoque que la escena. El orden importa: `frame_loop` saca los glows del pase emisivo sin reordenarlos (borde primero, núcleo al final).
+La forma es la de siempre (Alex, 2026-12-20: las lenguas estilizadas no le gustaron): los seis grumos de [`flames`](flame.rs), de la base roja a la punta amarilla. Lo nuevo es que son luz: cada grumo ([`push_blob`](flame.rs)) es un cuerpo de su color lateral y una copa más clara del color de arriba, dibujados como `DrawKind::Glow` en el pase emisivo. Así la noche no los apaga, lo que está delante los tapa píxel a píxel y el DoF los desenfoca con la escena. `frame_loop` saca los glows del pase emisivo sin reordenarlos (cuerpo antes que copa).
 
-- [`fire_tongues`](flame.rs) / [`push_fire`](flame.rs) — una fogata: lengua central alta, dos laterales más bajas y una lengüeta que se desprende de la punta cada 520 ms. Tamaño relativo a la fogata (antorcha 0,55, brasero 2 × 0,66).
-- [`push_candle`](flame.rs), [`push_wisp`](flame.rs) (una sola lengua con halo cálido), [`push_shine`](flame.rs) (cuerpo + halo, el cristal del farol) y [`dot`](flame.rs).
-- Chispas (`fire::push_spark`): siempre luz, de día y de noche: halo naranja, estela corta debajo y punto caliente.
+- [`push_fire`](flame.rs) — una fogata escalada `(across, up)` (antorcha 0,5 × 0,55, brasero 2 × 0,72 × 0,62). Las velas y la llama flotante usan `push_blob`.
+- [`push_shine`](flame.rs) — halo cálido y, si se pide, un cuerpo: el cristal del farol y el halo del wisp.
+- Chispas (`fire::push_spark`): siempre luz, de día y de noche: halo naranja, estela corta debajo y punto caliente ([`dot`](flame.rs)).
