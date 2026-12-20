@@ -4,9 +4,10 @@
 #   and the `iso` crate version (lib/crates/iso/Cargo.toml) into the table. Runs on every push.
 # - "Sobre el juego" screenshot: on a push to iso-rust that touches lib/, the native client is
 #   built and the `pr-spawn` scene (lib/scenes/pr-spawn.json) is run under Xvfb; its fresh
-#   `spawn-day.png` replaces lib/reference/reference.png.
+#   `spawn-day.png` is force-pushed as reference.png to the `readme-assets` branch, which the
+#   README links to (iso-rust is protected, so the bot cannot commit there).
 #
-# Both changes are committed and pushed back in one commit. Sources of truth are the two
+# The version rows are committed back to feature branches only. Sources of truth are the two
 # Cargo.toml files: bump them and the next push refreshes the README.
 name: Update README
 
@@ -67,9 +68,12 @@ jobs:
         working-directory: lib
         run: cargo build --release --locked --bin iso-core
 
-      - name: Take a fresh pr-spawn capture
+      - name: Take a fresh pr-spawn capture and publish it
         if: steps.shot.outputs.refresh == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
+          # Scene paths are relative to lib/, as pr-screenshots.sh expects.
           echo "scenes/pr-spawn.json" >"$RUNNER_TEMP/scenes.txt"
           # The script never fails on one scene; a missing PNG below does.
           bash .github/scripts/pr-screenshots.sh lib/target/release/iso-core "$RUNNER_TEMP/shots" \
@@ -79,17 +83,27 @@ jobs:
             echo "::warning::pr-spawn produced no spawn-day.png; keeping the old README screenshot"
             exit 0
           fi
-          cp "$png" lib/reference/reference.png
+          # iso-rust only takes pushes that pass its required checks, so the image lives on its
+          # own branch (one orphan commit, replaced each time) and the README links to it.
+          git init -q "$RUNNER_TEMP/assets" && cd "$RUNNER_TEMP/assets"
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git config user.name "readme-sync"
+          git config user.email "readme-sync@users.noreply.github.com"
+          git checkout -q --orphan readme-assets
+          cp "$png" reference.png
+          git add reference.png
+          git commit -q -m "docs(readme): refresh the pr-spawn capture"
+          git push -q --force origin readme-assets
 
       - name: Commit and push the README update
-        if: github.ref_type == 'branch'
+        # Only on feature branches: iso-rust is protected and its README comes in with each PR.
+        if: github.ref_type == 'branch' && github.ref_name != 'iso-rust'
         run: |
-          git add README.md lib/reference/reference.png
+          git add README.md
           if ! git diff --cached --quiet; then
             git config user.name "readme-sync"
             git config user.email "readme-sync@users.noreply.github.com"
-            git commit -m "docs(readme): sync versions and screenshot in README"
-            # The build can take a while: rebase over whatever landed meanwhile.
+            git commit -m "docs(readme): sync versions in README"
             git pull --rebase origin "${{ github.ref_name }}"
             git push origin "HEAD:refs/heads/${{ github.ref_name }}"
           else

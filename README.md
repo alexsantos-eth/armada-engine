@@ -17,7 +17,7 @@
 El protagonista camina, corre, salta (doble salto con voltereta), nada, trepa y puede ponerse un jetpack para volar. Recolecta madera, piedra y plantas con las herramientas que lleva, vende en el puesto de mercado de las aldeas, compra materiales y mejora sus herramientas en la herrería con las monedas ganadas. El bucle completo (herramientas, tienda, naves y nuevos planetas) está en el [diseño del juego](lib/docs/GDD.md).
 
 <p align="center">
-  <img src="./lib/reference/reference.png" alt="Captura reciente del juego: el mono protagonista en el punto de aparición, con el terreno isométrico a su alrededor" width="800" />
+  <img src="https://raw.githubusercontent.com/alexsantos-eth/armada-engine/readme-assets/reference.png" alt="Captura reciente del juego: el mono protagonista en el punto de aparición, con el terreno isométrico a su alrededor" width="800" />
   <br>
   <em>Captura fresca del punto de aparición (escena <code>pr-spawn</code>), regenerada automáticamente en cada cambio de <code>lib/</code> en <code>iso-rust</code>.</em>
 </p>
@@ -26,7 +26,7 @@ El protagonista camina, corre, salta (doble salto con voltereta), nada, trepa y 
 
 | Componente | Versión |
 |------------|---------|
-| **Juego (iso-core)** | **0.139.4** |
+| **Juego (iso-core)** | **0.139.5** |
 | Dominio sin gráficos (`iso`) | 0.2.2 |
 | Gráficos / ventana | Macroquad 0.4.16 |
 | Lenguaje | Rust 1.99.1 (edición 2024) |
