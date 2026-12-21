@@ -49,8 +49,8 @@ jobs:
         working-directory: lib
     steps:
       - uses: actions/checkout@v4
-      - name: System libraries (ALSA, for macroquad's audio)
-        run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends libasound2-dev
+      - name: System libraries (ALSA for macroquad's audio; Mesa + Xvfb for the GL checks)
+        run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends libasound2-dev xvfb libgl1-mesa-dri libglx-mesa0 libegl1
       - name: Rust toolchain (from lib/rust-toolchain.toml)
         run: rustup toolchain install --no-self-update && rustup component add llvm-tools-preview
       - uses: Swatinem/rust-cache@v2
@@ -61,8 +61,11 @@ jobs:
         with:
           tool: cargo-llvm-cov
       - name: Line coverage (test files and tests/ excluded)
+        env:
+          ARMADA_GPU_REQUIRED: "1"
+          LIBGL_ALWAYS_SOFTWARE: "1"
         run: |
-          cargo llvm-cov --workspace --locked --ignore-filename-regex '\.test\.rs$|/tests/' --json --summary-only --output-path "$RUNNER_TEMP/cov.json"
+          xvfb-run -a -s "-screen 0 1280x800x24" cargo llvm-cov --workspace --locked --ignore-filename-regex '\.test\.rs$|/tests/' --json --summary-only --output-path "$RUNNER_TEMP/cov.json"
           pct=$(jq '.data[0].totals.lines.percent' "$RUNNER_TEMP/cov.json")
           echo "Line coverage: $pct% (must be > $COVERAGE_MIN%)" | tee -a "$GITHUB_STEP_SUMMARY"
           awk -v p="$pct" -v m="$COVERAGE_MIN" 'BEGIN { exit !(p > m) }' \
