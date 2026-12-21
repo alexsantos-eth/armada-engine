@@ -131,6 +131,9 @@ uniform vec2 LightAxes;
 // How much of its relief the top of a block of terrain keeps: 1 all of it, 0 none.
 uniform float Relief;
 uniform float Moon;
+// The colour the shadows sink towards (rgb) and how much of its hue a face turned from the sun takes
+// (a): shade reads cool and coloured, not grey.
+uniform vec4 Shade;
 uniform float LightCount;
 uniform vec4 FireLights[8];
 // Seconds the water has been moving for.
@@ -391,6 +394,10 @@ vec3 light_by(vec3 colour, vec3 n, bool terrain, float gain) {
     light *= clamp(1.0 + facing * FIRE_SHAPING, 0.5, 1.5);
     // How strongly it reads: more than 1 pushes the shade and the light further from plain colour.
     light = max(1.0 + (light - 1.0) * gain, 0.0);
+    // The less of the sun a face gets, the more it takes the shade's hue, its brightness kept.
+    float sunlit = clamp(Sun.w * max(dot(n, Sun.xyz), 0.0) / (1.0 - AMBIENT), 0.0, 1.0);
+    vec3 hue = Shade.rgb / max(dot(Shade.rgb, vec3(0.299, 0.587, 0.114)), 0.001);
+    colour *= mix(vec3(1.0), hue, Shade.a * (1.0 - sunlit));
     // The light adds in linear space, the sprite's colour is encoded: 1 / 2.2 brings it back.
     return colour * pow(clamp(light, 0.0, 1.8), 0.4545) + MOON_TINT * rim;
 }
@@ -417,7 +424,7 @@ float bayer4(vec2 cell) {
 void main() {
     if (data.z > 0.5) {
         float cover = texture2D(ShadowMap, data.xy).a;
-        gl_FragColor = vec4(0.0, 0.0, 0.0, cover * color.a);
+        gl_FragColor = vec4(Shade.rgb, cover * color.a);
     } else {
         if (data.w > 0.0 && bayer4(gl_FragCoord.xy) < data.w) {
             discard;
@@ -531,6 +538,7 @@ impl SceneMaterial {
                     UniformDesc::new("LightCount", UniformType::Float1),
                     UniformDesc::new("Relief", UniformType::Float1),
                     UniformDesc::new("Moon", UniformType::Float1),
+                    UniformDesc::new("Shade", UniformType::Float4),
                     UniformDesc::new("Time", UniformType::Float1),
                     UniformDesc::new("Wake", UniformType::Float4).array(WAKE_POINTS),
                     UniformDesc::new("Plane", UniformType::Float4),
@@ -549,11 +557,12 @@ impl SceneMaterial {
 
     /// Sets the light the next draws are shaded with: the `sun` (towards it, unit length, in the
     /// normal map's axes), how much of the `moon` rims the faces (`0.0` by day), the fires' `lamps`
-    /// and the `tile` size on screen.
+    /// and the `tile` size on screen; `shade` is the colour the shadows sink towards (rgb) and how
+    /// much of its hue the faces in shade take (alpha).
     pub fn set_light(
         &self,
         (sun, moon): (Vec3, f32),
-        relief: f32,
+        (relief, shade): (f32, Color),
         lamps: &[FireLight],
         tile: (f32, f32),
     ) {
@@ -565,6 +574,8 @@ impl SceneMaterial {
         self.material.set_uniform("Sun", sun_uniform(sun));
         self.material.set_uniform("Relief", relief);
         self.material.set_uniform("Moon", moon);
+        self.material
+            .set_uniform("Shade", vec4(shade.r, shade.g, shade.b, shade.a));
         self.material
             .set_uniform("LightAxes", vec2(tile.0 * root, tile.1 * root));
         self.material
