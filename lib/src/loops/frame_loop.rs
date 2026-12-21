@@ -119,7 +119,12 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
         if let Some(material) = game.material.as_ref() {
             // The fires shape the faces only at night; by day their glow in the grade is enough.
             let shaping = crate::lighting::fire_light::at_night(&lamps, game.night_share);
-            material.set_light((grade.sun, game.night_share), grade.relief, &shaping, tile);
+            material.set_light(
+                (grade.sun, game.night_share),
+                (grade.relief, grade.shade),
+                &shaping,
+                tile,
+            );
             material.set_time((game.wind_ms / 1000.0) as f32);
             material.set_wake(&game.wake.points());
             let projection = view.projection;

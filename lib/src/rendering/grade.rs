@@ -188,6 +188,9 @@ pub struct PhaseGrade {
     pub relief: f32,
     /// The air the far land fades into, after the tint; its alpha is the farthest land's share.
     pub haze: Color,
+    /// The colour cast shadows sink towards instead of black (rgb), and how much of its hue a face
+    /// turned from the sun takes (alpha).
+    pub shade: Color,
 }
 
 fn ease(t: f32) -> f32 {
@@ -217,6 +220,7 @@ pub fn lerp_grade(from: PhaseGrade, to: PhaseGrade, t: f32) -> PhaseGrade {
         sun: from.sun * (1.0 - t) + to.sun * t,
         relief: lerp_channel(from.relief, to.relief, t),
         haze: lerp_colour(from.haze, to.haze, t),
+        shade: lerp_colour(from.shade, to.shade, t),
     }
 }
 
@@ -273,6 +277,7 @@ pub const DAWN_GRADE: PhaseGrade = PhaseGrade {
     sun: Vec3::new(0.3287, 0.7716, 0.5446),
     relief: 0.35,
     haze: Color::new(1.0, 0.84, 0.74, 0.34),
+    shade: Color::new(0.16, 0.12, 0.3, 0.12),
 };
 
 /// Morning: the light still warm but already clean, between dawn and midday.
@@ -283,6 +288,7 @@ pub const MORNING_GRADE: PhaseGrade = PhaseGrade {
     sun: Vec3::new(0.6037, 0.4528, 0.6562),
     relief: 0.7,
     haze: Color::new(0.86, 0.9, 1.0, 0.28),
+    shade: Color::new(0.1, 0.14, 0.32, 0.12),
 };
 
 /// Midday: the scene untouched.
@@ -293,6 +299,7 @@ pub const DAY_GRADE: PhaseGrade = PhaseGrade {
     sun: Vec3::new(0.6049, 0.1562, 0.7809),
     relief: 1.0,
     haze: Color::new(0.78, 0.88, 1.0, 0.26),
+    shade: Color::new(0.08, 0.13, 0.3, 0.12),
 };
 
 /// Afternoon: golden light, between midday and sunset.
@@ -303,6 +310,7 @@ pub const AFTERNOON_GRADE: PhaseGrade = PhaseGrade {
     sun: Vec3::new(0.6302, -0.415, 0.6562),
     relief: 0.7,
     haze: Color::new(1.0, 0.9, 0.76, 0.3),
+    shade: Color::new(0.14, 0.12, 0.32, 0.12),
 };
 
 /// Sunset: the amber hour, punchier than dawn.
@@ -313,6 +321,7 @@ pub const SUNSET_GRADE: PhaseGrade = PhaseGrade {
     sun: Vec3::new(-0.2935, -0.7856, 0.5446),
     relief: 0.35,
     haze: Color::new(1.0, 0.68, 0.48, 0.36),
+    shade: Color::new(0.2, 0.1, 0.3, 0.14),
 };
 
 /// Dusk: the blue hour, cool violet light with the blacks starting to lift.
@@ -323,6 +332,7 @@ pub const DUSK_GRADE: PhaseGrade = PhaseGrade {
     sun: Vec3::new(0.4345, -0.5793, 0.6897),
     relief: 0.7,
     haze: Color::new(0.36, 0.34, 0.58, 0.3),
+    shade: Color::new(0.08, 0.07, 0.22, 0.08),
 };
 
 /// Night: the moonlit scene, cool, desaturated and with lifted blacks.
@@ -333,6 +343,7 @@ pub const NIGHT_GRADE: PhaseGrade = PhaseGrade {
     sun: Vec3::new(0.4116, -0.3087, 0.8575),
     relief: 1.0,
     haze: Color::new(0.07, 0.11, 0.24, 0.32),
+    shade: Color::new(0.02, 0.03, 0.1, 0.0),
 };
 
 /// The grade a baked phase presents with.

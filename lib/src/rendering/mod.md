@@ -41,7 +41,7 @@ El material mezcla los colores con alfa fuente, pero conserva el alfa opaco del 
 - [`SPRITE`](scene_material.rs) — `normal.z` de un vértice dibujado desde la textura vinculada, que es todo sprite.
   - Declaración: `pub const SPRITE: f32 = 0.0;`
 
-- [`SHADOW`](scene_material.rs) — `normal.z` de un vértice cuyo color es la cobertura leída del atlas de sombras.
+- [`SHADOW`](scene_material.rs) — `normal.z` de un vértice cuyo color es la cobertura leída del atlas de sombras. La sombra no se hunde hacia el negro sino hacia el color `Shade` de la fase (`PhaseGrade::shade`, uniform `Shade`).
   - Declaración: `pub const SHADOW: f32 = 1.0;`
 
 ### `grade.rs`
@@ -104,6 +104,8 @@ El material mezcla los colores con alfa fuente, pero conserva el alfa opaco del 
   - Declaración: `pub const NIGHT_GRADE: PhaseGrade = PhaseGrade {`
 
 El material escribe alfa opaco y se pinta con reemplazo (sin blend), de modo que la pasada de grado nunca deja el framebuffer semitransparente ni se amalgama con el contenido anterior. En esa misma pasada aplica la profundidad de campo (ver `depth_of_field.rs`): el radio del bokeh de disco (ver `lens.rs`) sale de la profundidad isométrica de cada píxel, no de su altura en pantalla; después vienen el tono de lente y el viñeteado. El tamaño real del render target se entrega como uniform para que el radio sea estable en píxeles al redimensionar. El cambio de fase no corta el mundo de golpe: el bucle presenta el grado a través de `GradeTransition`, que interpola tinte, saturación y negros con suavizado (smoothstep) durante `PHASE_TRANSITION_SECONDS` (`game::config`), partiendo de lo que hay en pantalla si se cambia a mitad.
+
+**Sombras de color** (Tunic como referencia, Alex 2026-12-20): cada `PhaseGrade` trae `shade`. Su rgb es el color oscuro hacia el que se mezclan las sombras arrojadas (horneadas, de volumen, del jugador y de nubes: todo lo que pinta la rama `SHADOW` del shader de escena), en vez de negro: azul profundo de día, violeta al amanecer y al ocaso, índigo casi negro de noche. Su alfa es cuánto del tono de ese color toma una cara a la que no le da el sol (`light_by`: `colour *= mix(1, Shade.rgb / luma, Shade.a·(1 − sol))`, conservando el brillo): 0,12–0,14 de día, 0 de noche, donde ya manda la luna. Es un toque, no luz hemisférica (rechazada en el PR #155): no cambia cuánta luz recibe una cara, solo su tono.
 
 **Bruma por distancia** (Tunic como referencia, Alex 2026-12-20): en la misma pasada, tras el tinte y antes de sumar los fuegos, `graded = mix(graded, Haze.rgb, hazeShare(uv)·Haze.a)`. `hazeShare` lee el mismo mapa de profundidad que el DoF y sube con `smoothstep(HAZE_START, HAZE_START + HAZE_RAMP, HazeFocus − profundidad)`. `HazeFocus` (`DepthFrame::haze_focus`) es la profundidad de los pies exactos del jugador, no la de su columna redondeada como el foco del DoF: si no, la bruma salta una casilla de golpe al cruzar cada una y parpadea al caminar (lo vio Alex en iPhone): solo lo que queda detrás del jugador (arriba en pantalla) se funde con el aire; lo de delante y su entorno quedan limpios. Cada fase trae su aire (`haze`): azul claro de día, dorado por la tarde, ámbar al ocaso, índigo oscuro de noche; fuerza 0,26–0,36, nunca tapa la tierra. Se interpola con el resto del grado al cambiar de fase. Los fuegos se suman después, así que una llama lejana no se apaga en la bruma.
 

@@ -76,6 +76,7 @@ fn lerp_grade_midpoint_blends_every_channel() {
         sun: Vec3::X,
         relief: 1.0,
         haze: Color::new(1.0, 1.0, 1.0, 0.2),
+        shade: Color::new(0.0, 0.0, 0.0, 0.0),
     };
     let to = PhaseGrade {
         tint: Color::new(0.0, 1.0, 0.5, 1.0),
@@ -84,6 +85,7 @@ fn lerp_grade_midpoint_blends_every_channel() {
         sun: Vec3::Z,
         relief: 1.0,
         haze: Color::new(0.0, 0.5, 1.0, 0.4),
+        shade: Color::new(0.2, 0.4, 0.6, 0.2),
     };
     let mid = lerp_grade(from, to, 0.5);
     assert!((mid.tint.r - 0.5).abs() < 1e-6);
@@ -95,6 +97,7 @@ fn lerp_grade_midpoint_blends_every_channel() {
     assert!((mid.lift.b - 0.2).abs() < 1e-6);
     assert!((mid.haze.r - 0.5).abs() < 1e-6);
     assert!((mid.haze.a - 0.3).abs() < 1e-6);
+    assert!((mid.shade.b - 0.3).abs() < 1e-6);
 }
 
 #[test]
@@ -303,4 +306,35 @@ fn the_shader_haze_matches_the_rust_ramp() {
         "smoothstep({HAZE_START:?}, {:?}, gap)",
         HAZE_START + HAZE_RAMP
     )));
+}
+
+#[test]
+fn shadows_sink_into_a_cool_dark_colour_and_never_into_grey() {
+    for phase in [
+        BakePhase::Dawn,
+        BakePhase::Morning,
+        BakePhase::Day,
+        BakePhase::Afternoon,
+        BakePhase::Sunset,
+        BakePhase::Dusk,
+        BakePhase::Night,
+    ] {
+        let shade = grade_for(phase).shade;
+        assert!(
+            shade.b > shade.r && shade.b > shade.g,
+            "{phase:?} shade leans blue"
+        );
+        assert!(
+            shade.r + shade.g + shade.b < 0.7,
+            "{phase:?} shade stays dark"
+        );
+        assert!(
+            shade.a <= 0.15,
+            "{phase:?} faces only take a hint of the hue"
+        );
+    }
+    assert_eq!(
+        NIGHT_GRADE.shade.a, 0.0,
+        "the moon already colours the night"
+    );
 }

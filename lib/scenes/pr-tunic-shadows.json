@@ -1,0 +1,22 @@
+{
+  "world": "procedural",
+  "seed": 7919,
+  "window": [1280, 800],
+  "zoom": 1.2,
+  "phase": "day",
+  "steps": [
+    "settle",
+    { "wait": { "frames": 90 } },
+    { "shot": "shadows-day.png" },
+    { "phase": "morning" },
+    "settle",
+    { "wait": { "frames": 90 } },
+    { "shot": "shadows-morning.png" },
+    { "phase": "sunset" },
+    "settle",
+    { "wait": { "frames": 90 } },
+    { "shot": "shadows-sunset.png" }
+  ],
+  "out": "shots-shadows",
+  "maxFrames": 1800
+}
