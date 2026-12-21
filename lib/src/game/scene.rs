@@ -266,6 +266,23 @@ pub(crate) fn submerged_halves(
     piece(true).chain(piece(false)).collect()
 }
 
+/// Has the standing bands of one multi-cell sprite read at their mean depth, so the haze and the
+/// blur do not step down a wall at every cut between bands.
+pub(crate) fn read_as_one(bands: &mut [SpriteDraw]) {
+    let standing = || bands.iter().filter(|draw| draw.focus == Focus::Standing);
+    let count = standing().count();
+    if count < 2 {
+        return;
+    }
+    let depth = standing().map(|draw| draw.key.depth).sum::<f64>() / count as f64;
+    for draw in bands
+        .iter_mut()
+        .filter(|draw| draw.focus == Focus::Standing)
+    {
+        draw.focus = Focus::Spanning { depth };
+    }
+}
+
 /// Lifts the player's key just past every piece of ground decor (`drawUnderPlayer`, the small
 /// rocks) around it that would otherwise draw after it, so a rock never covers the player.
 pub(crate) fn lift_over_ground_decor(
@@ -1049,6 +1066,7 @@ impl Game {
                         .as_ref()
                         .is_some_and(|player| standing.hides(player, projection.tile_height));
                 let opacity = self.occlusion.opacity(entity.id(), covering) as f32;
+                let first_band = self.draws.len();
                 for ((cell_x, cell_y), band) in standing.pieces() {
                     let key = scene_key(
                         cell_x,
@@ -1106,6 +1124,7 @@ impl Game {
                     };
                     self.draws.push(draw.see_through(opacity));
                 }
+                read_as_one(&mut self.draws[first_band..]);
                 reflect_entity(
                     &self.atlas,
                     &mut self.draws,

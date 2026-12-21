@@ -315,3 +315,23 @@ fn the_haze_focus_glides_with_the_feet_inside_a_column() {
     let centre = at(3.5);
     assert!(close(centre.haze_focus(), centre.focus(), 1e-6));
 }
+
+#[test]
+fn a_spanning_band_reads_at_the_depth_it_is_given_not_its_key() {
+    let frame = frame(0.0);
+    let key = DrawKey {
+        depth: -100.0,
+        layer: 3,
+    };
+    let own = frame.stamp(key, Focus::Standing);
+    let shared = frame.stamp(key, Focus::Spanning { depth: -40.0 });
+    let moved = frame.stamp(
+        DrawKey {
+            depth: -40.0,
+            layer: 3,
+        },
+        Focus::Standing,
+    );
+    assert_ne!(own, shared);
+    assert_eq!(shared, moved);
+}

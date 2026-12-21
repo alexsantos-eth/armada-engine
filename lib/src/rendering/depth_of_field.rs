@@ -124,6 +124,15 @@ impl DepthFrame {
                     sharp: focus == Focus::Player,
                 }
             }
+            Focus::Spanning { depth } => {
+                let depth = at(depth);
+                DepthStamp {
+                    least: depth,
+                    most: depth,
+                    lift: 0.0,
+                    sharp: false,
+                }
+            }
             Focus::Surface { top } => DepthStamp {
                 least: at(key.depth),
                 most: at(key.depth + self.tile_height),
