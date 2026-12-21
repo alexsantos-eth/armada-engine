@@ -4,20 +4,21 @@ use crate::rendering::glow_material::{GlowMaterial, GlowTarget};
 use crate::rendering::grade::{GradeMaterial, grade_for};
 use crate::rendering::render_target::SceneTarget;
 use crate::rendering::scene_material::SceneMaterial;
+use futures::FutureExt;
 use iso::lighting::BakePhase;
 
 fn one_pixel(color: [u8; 4]) -> Texture2D {
     Texture2D::from_rgba8(1, 1, &color)
 }
 
-fn every_shader_compiles() {
+async fn every_shader_compiles() {
     SceneMaterial::load(&one_pixel([0; 4]), one_pixel([128, 128, 255, 255])).expect("scene");
     GradeMaterial::load().expect("grade");
     DepthMaterial::load().expect("depth");
     GlowMaterial::load().expect("glow");
 }
 
-fn the_scene_target_keeps_what_is_drawn_in_it() {
+async fn the_scene_target_keeps_what_is_drawn_in_it() {
     let scene = SceneTarget::new(screen_width(), screen_height());
     scene.begin();
     clear_background(Color::new(0.0, 0.0, 0.0, 1.0));
@@ -45,7 +46,7 @@ fn the_scene_target_keeps_what_is_drawn_in_it() {
     );
 }
 
-fn presenting_through_the_grade_draws_an_opaque_frame() {
+async fn presenting_through_the_grade_draws_an_opaque_frame() {
     let scene = SceneTarget::new(screen_width(), screen_height());
     scene.begin();
     clear_background(Color::new(0.5, 0.5, 0.5, 1.0));
@@ -66,20 +67,53 @@ fn presenting_through_the_grade_draws_an_opaque_frame() {
     assert!(pixel[0] > 0 && pixel[1] > 0 && pixel[2] > 0, "{pixel:?}");
 }
 
+/// Plays the scene file `name` of `scenes/` end to end, as `--scene` does, writing into a
+/// scratch folder; the run is over when its last step is done.
+async fn play(name: &str) {
+    let path = std::path::Path::new("scenes").join(format!("{name}.json"));
+    let mut scene = crate::testbed::load_scene(&path).expect("the scene loads");
+    let out = std::env::temp_dir().join(format!("armada-gpu-{}-{name}", std::process::id()));
+    scene.out = out.display().to_string();
+    crate::app::run_scene(Some((path, scene))).await;
+    assert!(out.join("report.json").exists(), "{name} wrote no report");
+    let _ = std::fs::remove_dir_all(out);
+}
+
 #[test]
 fn gpu_checks_run_on_a_real_opengl_context() {
     run_suite(
         "rendering::gpu_check::tests::gpu_checks_run_on_a_real_opengl_context",
         &[
-            ("every shader compiles", every_shader_compiles),
-            (
-                "the scene target keeps what is drawn in it",
-                the_scene_target_keeps_what_is_drawn_in_it,
-            ),
-            (
-                "presenting through the grade draws an opaque frame",
-                presenting_through_the_grade_draws_an_opaque_frame,
-            ),
+            ("every shader compiles", || {
+                every_shader_compiles().boxed_local()
+            }),
+            ("the scene target keeps what is drawn in it", || {
+                the_scene_target_keeps_what_is_drawn_in_it().boxed_local()
+            }),
+            ("presenting through the grade draws an opaque frame", || {
+                presenting_through_the_grade_draws_an_opaque_frame().boxed_local()
+            }),
+            ("the spawn scene plays", || play("pr-spawn").boxed_local()),
+            ("the shop scene plays", || {
+                play("i18n-shop-es").boxed_local()
+            }),
+            ("the smithy scene plays", || play("pr-smithy").boxed_local()),
+            ("the pack scene plays", || play("pr-pack").boxed_local()),
+            ("the minimap scene plays", || {
+                play("pr-minimap").boxed_local()
+            }),
+            ("the maker scene plays", || {
+                play("pr-maker-world").boxed_local()
+            }),
+            ("the maker settings scene plays", || {
+                play("pr-maker-settings").boxed_local()
+            }),
+            ("the space cruise scene plays", || {
+                play("pr-space-cruise").boxed_local()
+            }),
+            ("the space landing scene plays", || {
+                play("pr-space-land").boxed_local()
+            }),
         ],
     );
 }

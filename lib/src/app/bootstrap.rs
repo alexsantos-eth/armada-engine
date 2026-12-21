@@ -48,8 +48,6 @@ fn after_space(exit: SpaceExit) -> (Route, Option<u64>) {
 /// Boots the game (artwork, world, save) and runs the frame loop until exit. On the space route the
 /// minigame runs first, and the game starts when the ship lands.
 pub(crate) async fn run() {
-    super::init_language();
-    let mut route = crate::gui::current();
     let scene = match crate::testbed::scene_path() {
         Some(path) => match crate::testbed::load_scene(&path) {
             Ok(scene) => Some((path, scene)),
@@ -59,6 +57,18 @@ pub(crate) async fn run() {
             }
         },
         None => None,
+    };
+    run_scene(scene).await;
+}
+
+/// Boots the game on `scene` (the file it came from and what it says), or plainly without one, and
+/// runs until exit.
+pub(crate) async fn run_scene(scene: Option<(std::path::PathBuf, iso::testbed::Scene)>) {
+    super::init_language();
+    let mut route = if scene.is_some() {
+        Route::Script
+    } else {
+        crate::gui::current()
     };
     let mut landed = None;
     let mut resumed = None;
