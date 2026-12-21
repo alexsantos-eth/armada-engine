@@ -827,3 +827,44 @@ fn a_swimmer_that_has_sunk_is_wholly_in_the_sunk_tint() {
         DrawKind::Sprite { tint, .. } if *tint == SUNK_TINT
     )));
 }
+
+/// A building cut into bands reads at one depth, so its haze and blur do not step at each cut.
+#[test]
+fn the_bands_of_one_building_read_at_their_mean_depth() {
+    let layout = SpriteLayout {
+        x: 0.0,
+        y: 0.0,
+        width: 10.0,
+        height: 10.0,
+    };
+    let frame = SpriteFrame {
+        x: 0,
+        y: 0,
+        width: 10,
+        height: 10,
+    };
+    let at = |depth: f64| {
+        SpriteDraw::band(
+            DrawKey {
+                depth,
+                layer: ENTITY_LAYER,
+            },
+            0,
+            frame,
+            layout,
+            None,
+        )
+    };
+    let mut bands = vec![at(-30.0), at(-20.0), at(-10.0)];
+    read_as_one(&mut bands);
+    assert!(
+        bands
+            .iter()
+            .all(|draw| draw.focus == Focus::Spanning { depth: -20.0 })
+    );
+    assert_eq!(bands[0].key.depth, -30.0, "the draw order is untouched");
+
+    let mut alone = vec![at(-5.0)];
+    read_as_one(&mut alone);
+    assert_eq!(alone[0].focus, Focus::Standing);
+}

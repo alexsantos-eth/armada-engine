@@ -75,6 +75,7 @@ fn lerp_grade_midpoint_blends_every_channel() {
         lift: Color::new(0.0, 0.2, 0.4, 1.0),
         sun: Vec3::X,
         relief: 1.0,
+        haze: Color::new(1.0, 1.0, 1.0, 0.2),
     };
     let to = PhaseGrade {
         tint: Color::new(0.0, 1.0, 0.5, 1.0),
@@ -82,6 +83,7 @@ fn lerp_grade_midpoint_blends_every_channel() {
         lift: Color::new(0.2, 0.0, 0.0, 1.0),
         sun: Vec3::Z,
         relief: 1.0,
+        haze: Color::new(0.0, 0.5, 1.0, 0.4),
     };
     let mid = lerp_grade(from, to, 0.5);
     assert!((mid.tint.r - 0.5).abs() < 1e-6);
@@ -91,6 +93,8 @@ fn lerp_grade_midpoint_blends_every_channel() {
     assert!((mid.lift.r - 0.1).abs() < 1e-6);
     assert!((mid.lift.g - 0.1).abs() < 1e-6);
     assert!((mid.lift.b - 0.2).abs() < 1e-6);
+    assert!((mid.haze.r - 0.5).abs() < 1e-6);
+    assert!((mid.haze.a - 0.3).abs() < 1e-6);
 }
 
 #[test]
@@ -240,4 +244,63 @@ fn sun_toward(shadow: &iso::lighting::ShadowProjection) -> Vec3 {
         -shadow.dir_x as f32 * flat,
         (1.0 / reach) as f32,
     )
+}
+
+/// The share of the haze the shader gives a pixel `gap` behind the focus.
+fn haze_share(gap: f32) -> f32 {
+    let t = ((gap - HAZE_START) / HAZE_RAMP).clamp(0.0, 1.0);
+    t * t * (3.0 - 2.0 * t)
+}
+
+#[test]
+fn the_haze_only_veils_the_land_well_behind_the_player() {
+    assert_eq!(haze_share(-0.5), 0.0, "nothing in front of the player");
+    assert_eq!(
+        haze_share(HAZE_START),
+        0.0,
+        "the player's surroundings stay clear"
+    );
+    assert_eq!(haze_share(HAZE_START + HAZE_RAMP), 1.0);
+    let mut last = 0.0;
+    for step in 0..=20 {
+        let share = haze_share(HAZE_START + HAZE_RAMP * step as f32 / 20.0);
+        assert!(share >= last, "the haze never thins further back");
+        last = share;
+    }
+}
+
+#[test]
+fn every_phase_hazes_lightly_and_never_hides_the_land() {
+    for phase in [
+        BakePhase::Dawn,
+        BakePhase::Morning,
+        BakePhase::Day,
+        BakePhase::Afternoon,
+        BakePhase::Sunset,
+        BakePhase::Dusk,
+        BakePhase::Night,
+    ] {
+        let haze = grade_for(phase).haze;
+        assert!(
+            haze.a > 0.0 && haze.a <= 0.4,
+            "{phase:?} keeps the far land readable"
+        );
+    }
+    let night = grade_for(BakePhase::Night).haze;
+    let day = grade_for(BakePhase::Day).haze;
+    assert!(
+        night.r + night.g + night.b < day.r + day.g + day.b,
+        "the night air is dark"
+    );
+}
+
+#[test]
+fn the_shader_haze_matches_the_rust_ramp() {
+    let glsl = fragment();
+    assert!(glsl.contains("float hazeShare(vec2 point)"));
+    assert!(glsl.contains("uniform vec4 Haze;"));
+    assert!(glsl.contains(&format!(
+        "smoothstep({HAZE_START:?}, {:?}, gap)",
+        HAZE_START + HAZE_RAMP
+    )));
 }

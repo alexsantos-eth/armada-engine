@@ -1,0 +1,25 @@
+{
+  "world": "procedural",
+  "window": [1280, 800],
+  "zoom": 0.7,
+  "phase": "day",
+  "steps": [
+    "settle",
+    { "wait": { "frames": 90 } },
+    { "shot": "haze-day.png" },
+    { "phase": "morning" },
+    "settle",
+    { "wait": { "frames": 90 } },
+    { "shot": "haze-morning.png" },
+    { "phase": "sunset" },
+    "settle",
+    { "wait": { "frames": 90 } },
+    { "shot": "haze-sunset.png" },
+    { "phase": "night" },
+    "settle",
+    { "wait": { "frames": 90 } },
+    { "shot": "haze-night.png" }
+  ],
+  "out": "shots-haze",
+  "maxFrames": 1800
+}

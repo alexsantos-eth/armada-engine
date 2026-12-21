@@ -1291,6 +1291,10 @@ pub enum Focus {
     /// Something upright on its cell (an entity or a building's band): the whole artwork reads at
     /// its key's depth, so the crown of a tall tree is as sharp as its trunk.
     Standing,
+    /// A band of something standing on several cells: the whole thing reads at `depth` (screen
+    /// pixels, like a key's depth), the mean of its bands, so its haze and blur do not step at
+    /// every cut.
+    Spanning { depth: f64 },
     /// A player sprite whose visible pixels always bypass the depth blur.
     Player,
     /// A block of terrain whose column's top face is at `top`: each pixel of that face reads at the

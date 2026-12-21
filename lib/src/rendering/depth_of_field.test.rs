@@ -302,3 +302,36 @@ fn the_full_blur_scales_with_the_screen_and_never_drops_below_its_floor() {
     assert!(max_blur_radius(1600.0) > max_blur_radius(800.0));
     assert_eq!(max_blur_radius(300.0), MIN_MAX_BLUR_PX);
 }
+
+#[test]
+fn the_haze_focus_glides_with_the_feet_inside_a_column() {
+    let at = |x: f64| DepthFrame::new(projection(0.0), 0.0, HEIGHT, GridPoint { x, y: 3.5 });
+    let (a, b) = (at(3.3), at(3.4));
+    assert_eq!(a.focus(), b.focus(), "the sharp band keeps to the column");
+    assert!(
+        b.haze_focus() < a.haze_focus(),
+        "the haze moves with every step"
+    );
+    let centre = at(3.5);
+    assert!(close(centre.haze_focus(), centre.focus(), 1e-6));
+}
+
+#[test]
+fn a_spanning_band_reads_at_the_depth_it_is_given_not_its_key() {
+    let frame = frame(0.0);
+    let key = DrawKey {
+        depth: -100.0,
+        layer: 3,
+    };
+    let own = frame.stamp(key, Focus::Standing);
+    let shared = frame.stamp(key, Focus::Spanning { depth: -40.0 });
+    let moved = frame.stamp(
+        DrawKey {
+            depth: -40.0,
+            layer: 3,
+        },
+        Focus::Standing,
+    );
+    assert_ne!(own, shared);
+    assert_eq!(shared, moved);
+}
