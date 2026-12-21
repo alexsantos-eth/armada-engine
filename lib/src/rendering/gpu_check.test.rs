@@ -86,7 +86,12 @@ async fn every_scene_plays() {
     }
     let mut names: Vec<String> = std::fs::read_dir("scenes")
         .unwrap()
-        .filter_map(|e| e.ok()?.path().file_stem().map(|n| n.to_string_lossy().into_owned()))
+        .filter_map(|e| {
+            e.ok()?
+                .path()
+                .file_stem()
+                .map(|n| n.to_string_lossy().into_owned())
+        })
         .collect();
     names.sort();
     for name in names {
@@ -127,6 +132,45 @@ fn gpu_checks_run_on_a_real_opengl_context() {
             }),
             ("the space cruise scene plays", || {
                 play("pr-space-cruise").boxed_local()
+            }),
+            ("the pr-campfire-light scene plays", || {
+                play("pr-campfire-light").boxed_local()
+            }),
+            ("the pr-harvest scene plays", || {
+                play("pr-harvest").boxed_local()
+            }),
+            ("the pr-loading-screen scene plays", || {
+                play("pr-loading-screen").boxed_local()
+            }),
+            ("the pr-intro-open scene plays", || {
+                play("pr-intro-open").boxed_local()
+            }),
+            ("the pr-space-touch scene plays", || {
+                play("pr-space-touch").boxed_local()
+            }),
+            ("the pr-space-gate scene plays", || {
+                play("pr-space-gate").boxed_local()
+            }),
+            ("the pr-space-belt scene plays", || {
+                play("pr-space-belt").boxed_local()
+            }),
+            ("the pr-maker-seeded scene plays", || {
+                play("pr-maker-seeded").boxed_local()
+            }),
+            ("the pr-maker-phone-tools scene plays", || {
+                play("pr-maker-phone-tools").boxed_local()
+            }),
+            ("the pr-shop-narrow scene plays", || {
+                play("pr-shop-narrow").boxed_local()
+            }),
+            ("the pr-chop-tools scene plays", || {
+                play("pr-chop-tools").boxed_local()
+            }),
+            ("the pr-night-glow scene plays", || {
+                play("pr-night-glow").boxed_local()
+            }),
+            ("the pr-crashed-ship scene plays", || {
+                play("pr-crashed-ship").boxed_local()
             }),
             ("the space landing scene plays", || {
                 play("pr-space-land").boxed_local()
