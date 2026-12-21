@@ -5,9 +5,11 @@
 //! hidden-size window and runs every check, and the parent asserts that the child passed. Where no
 //! display is reachable the suite is skipped; in CI it runs on Mesa's llvmpipe under xvfb.
 
-use std::panic::{AssertUnwindSafe, catch_unwind};
+use std::panic::AssertUnwindSafe;
 use std::process::Command;
 
+use futures::FutureExt;
+use futures::future::LocalBoxFuture;
 use macroquad::prelude::*;
 
 /// Set in the child process that owns the GL context.
@@ -16,8 +18,8 @@ const CHILD: &str = "ARMADA_GPU_SUITE";
 /// Set to `1` (CI does) to fail instead of skip when there is no display.
 const REQUIRED: &str = "ARMADA_GPU_REQUIRED";
 
-/// One check of a suite: a name and the code that draws and asserts.
-pub type Check = (&'static str, fn());
+/// One check of a suite: a name and the async code that draws and asserts (it may await frames).
+pub type Check = (&'static str, fn() -> LocalBoxFuture<'static, ()>);
 
 fn has_display() -> bool {
     std::env::var_os("DISPLAY").is_some_and(|value| !value.is_empty())
@@ -63,7 +65,7 @@ fn run_in_window(checks: &[Check]) {
     macroquad::Window::from_config(conf, async move {
         let mut failed = 0;
         for (name, check) in checks {
-            match catch_unwind(AssertUnwindSafe(check)) {
+            match AssertUnwindSafe(check()).catch_unwind().await {
                 Ok(()) => println!("gpu check ok: {name}"),
                 Err(_) => {
                     println!("gpu check FAILED: {name}");
