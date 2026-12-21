@@ -8,7 +8,7 @@ mismas comprobaciones que la skill `armada-commit`:
 | `rustfmt` | `cargo fmt --all -- --check` |
 | `clippy (native)` | `cargo clippy --workspace --all-targets --locked -- -D warnings` |
 | `clippy (wasm32)` | `cargo clippy --workspace --target wasm32-unknown-unknown --locked -- -D warnings` |
-| `tests` | `cargo test --workspace --locked` |
+| `tests` | `xvfb-run -a cargo test --workspace --locked` (Mesa llvmpipe da el OpenGL de los checks de `rendering::gpu_check`; `ARMADA_GPU_REQUIRED=1` los hace obligatorios) |
 | `wasm build` | `cargo build --release --locked --target wasm32-unknown-unknown --bin iso-core` |
 | `CI` | Falla si cualquiera de los anteriores falla, se cancela o se salta. |
 

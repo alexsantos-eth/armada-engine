@@ -79,15 +79,18 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - name: System libraries (ALSA, for macroquad's audio)
-        run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends libasound2-dev
+      - name: System libraries (ALSA for macroquad's audio; Mesa + Xvfb for the GL checks)
+        run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends libasound2-dev xvfb libgl1-mesa-dri libglx-mesa0 libegl1
       - name: Rust toolchain (from lib/rust-toolchain.toml)
         run: rustup toolchain install --no-self-update
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: lib
-      - name: cargo test
-        run: cargo test --workspace --locked
+      - name: cargo test (under Xvfb, OpenGL by Mesa's llvmpipe)
+        env:
+          ARMADA_GPU_REQUIRED: "1"
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: xvfb-run -a -s "-screen 0 1280x800x24" cargo test --workspace --locked
 
   wasm:
     name: wasm build
