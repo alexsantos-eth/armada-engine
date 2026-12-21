@@ -64,6 +64,7 @@ uniform vec4 FireLights[8];
 uniform sampler2D GlowMap;
 uniform float GlowOn;
 uniform vec4 Haze;
+uniform float HazeFocus;
 "#;
 
 const FRAGMENT_BODY: &str = r#"
@@ -136,7 +137,7 @@ fn haze_glsl() -> String {
     format!(
         r#"
 float hazeShare(vec2 point) {{
-    float gap = FocusDepth - sceneDepth(point, texture2D(DepthMap, point));
+    float gap = HazeFocus - sceneDepth(point, texture2D(DepthMap, point));
     return smoothstep({HAZE_START:?}, {:?}, gap);
 }}
 "#,
@@ -386,6 +387,7 @@ impl GradeMaterial {
                     UniformDesc::new("LampResponse", UniformType::Float1),
                     UniformDesc::new("GlowOn", UniformType::Float1),
                     UniformDesc::new("Haze", UniformType::Float4),
+                    UniformDesc::new("HazeFocus", UniformType::Float1),
                     UniformDesc::new("FireLights", UniformType::Float4).array(MAX_FIRE_LIGHTS),
                 ],
                 textures: vec![DEPTH_MAP.to_owned(), GLOW_MAP.to_owned()],
@@ -395,7 +397,8 @@ impl GradeMaterial {
         Ok(Self { material })
     }
 
-    /// Applies the presentation uniforms, with the depth of field focused at `focus` over `depth`
+    /// Applies the presentation uniforms, with the depth of field focused at `focus.0` and the haze
+    /// measured from `focus.1` over `depth`
     /// and everything blurred at least `menu_blur` pixels (an open menu's backdrop), and draws what
     /// follows with this material.
     pub fn bind(
@@ -403,7 +406,7 @@ impl GradeMaterial {
         grade: &PhaseGrade,
         texel_size: Vec2,
         (depth, glow): (&Texture2D, &Texture2D),
-        (focus, menu_blur, glow_on): (f32, f32, bool),
+        (focus, menu_blur, glow_on): ((f32, f32), f32, bool),
         (lights, tile): (&[FireLight], (f32, f32)),
     ) {
         let mut packed = [Vec4::ZERO; MAX_FIRE_LIGHTS];
@@ -435,7 +438,8 @@ impl GradeMaterial {
             vec4(grade.haze.r, grade.haze.g, grade.haze.b, grade.haze.a),
         );
         self.material.set_uniform("TexelSize", texel_size);
-        self.material.set_uniform("FocusDepth", focus);
+        self.material.set_uniform("FocusDepth", focus.0);
+        self.material.set_uniform("HazeFocus", focus.1);
         self.material.set_uniform("MenuBlur", menu_blur);
         self.material
             .set_uniform("FocalHalfHeight", FOCAL_HALF_HEIGHT);

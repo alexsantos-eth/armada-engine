@@ -58,6 +58,7 @@ pub struct DepthFrame {
     tile_height: f64,
     height: f32,
     focus: f32,
+    haze_focus: f32,
 }
 
 impl DepthFrame {
@@ -73,6 +74,7 @@ impl DepthFrame {
             x: feet.x - 0.5,
             y: feet.y - 0.5,
         });
+        let glide = ground_origin - (feet.x + feet.y) * (projection.tile_height / 2.0);
         let feet = ground_origin
             - ((f64::from(column.x) + 0.5) + (f64::from(column.y) + 0.5))
                 * (projection.tile_height / 2.0);
@@ -83,12 +85,19 @@ impl DepthFrame {
             tile_height: projection.tile_height,
             height,
             focus: feet as f32 / height,
+            haze_focus: glide as f32 / height,
         }
     }
 
     /// The depth of the player's feet, which the focal band is centred on.
     pub fn focus(&self) -> f32 {
         self.focus
+    }
+
+    /// The depth of the player's exact feet, not rounded to a column: the haze is measured from it,
+    /// so it glides with the player instead of jumping a tile at a time.
+    pub fn haze_focus(&self) -> f32 {
+        self.haze_focus
     }
 
     /// The screen's height in pixels, which depths are a share of.

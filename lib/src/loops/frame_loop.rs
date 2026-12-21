@@ -187,7 +187,10 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
         game.scene_target.present(
             game.grade.as_ref(),
             &grade,
-            (game.depth_target.texture(), view.depth.focus()),
+            (
+                game.depth_target.texture(),
+                (view.depth.focus(), view.depth.haze_focus()),
+            ),
             (game.glow_target.texture(), glow_on),
             game.menu_blur,
             (&lamps, tile),
