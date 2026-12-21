@@ -79,6 +79,22 @@ async fn play(name: &str) {
     let _ = std::fs::remove_dir_all(out);
 }
 
+/// Plays every scene file: slow, so only when `ARMADA_ALL_SCENES` is set (to measure coverage).
+async fn every_scene_plays() {
+    if std::env::var_os("ARMADA_ALL_SCENES").is_none() {
+        return;
+    }
+    let mut names: Vec<String> = std::fs::read_dir("scenes")
+        .unwrap()
+        .filter_map(|e| e.ok()?.path().file_stem().map(|n| n.to_string_lossy().into_owned()))
+        .collect();
+    names.sort();
+    for name in names {
+        println!("scene {name}");
+        play(&name).await;
+    }
+}
+
 #[test]
 fn gpu_checks_run_on_a_real_opengl_context() {
     run_suite(
@@ -93,6 +109,7 @@ fn gpu_checks_run_on_a_real_opengl_context() {
             ("presenting through the grade draws an opaque frame", || {
                 presenting_through_the_grade_draws_an_opaque_frame().boxed_local()
             }),
+            ("every scene plays", || every_scene_plays().boxed_local()),
             ("the spawn scene plays", || play("pr-spawn").boxed_local()),
             ("the shop scene plays", || {
                 play("i18n-shop-es").boxed_local()
