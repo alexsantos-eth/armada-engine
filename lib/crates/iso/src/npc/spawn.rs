@@ -1,6 +1,3 @@
-//! Who is born in a chunk: a pure function of the seed, the chunk, its ground and the entity
-//! catalog, which says which entities have NPC logic.
-
 use super::wander::Npc;
 use crate::ai::{NpcKind, NpcLogic, basic};
 use crate::entities::EntityCatalog;
@@ -22,8 +19,7 @@ pub fn logics_in(catalog: &EntityCatalog) -> Vec<NpcLogic> {
     found
 }
 
-/// The animals `catalog` declares: every entity with an `npc` logic whose id names one the game
-/// knows, once each, in the order they appear.
+/// The animals `catalog` declares: every entity with an `npc` logic whose id names one the game knows.
 pub fn kinds_in(catalog: &EntityCatalog) -> Vec<NpcKind> {
     let mut found: Vec<NpcKind> = Vec::new();
     for kind in catalog
@@ -39,8 +35,7 @@ pub fn kinds_in(catalog: &EntityCatalog) -> Vec<NpcKind> {
     found
 }
 
-/// The characters born in `chunk` of the world of `seed`: for each animal `catalog` declares, the
-/// ones the birth rule of its logic gives.
+/// The characters born in `chunk` of the world of `seed`: for each animal `catalog` declares.
 pub fn spawn_npcs<G: PlayerGround>(
     seed: u64,
     chunk: ChunkCoord,
@@ -50,8 +45,7 @@ pub fn spawn_npcs<G: PlayerGround>(
     spawn_npcs_in(seed, chunk, ground, catalog, &|_, _| false)
 }
 
-/// [`spawn_npcs`] for a world with settlements: `in_village` says whether a column is inside one,
-/// which is where the animals of the villages (the chickens) are born.
+/// [`spawn_npcs`] for a world with settlements: `in_village` says whether a column is inside one.
 pub fn spawn_npcs_in<G: PlayerGround>(
     seed: u64,
     chunk: ChunkCoord,

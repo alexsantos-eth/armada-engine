@@ -1,6 +1,3 @@
-//! The loading screen: what is being loaded above the kit's progress bar, at the bottom, over the
-//! turning clay planet (the plain ground while that is not loaded).
-
 use iso::i18n::tr;
 use macroquad::prelude::*;
 
@@ -65,8 +62,7 @@ pub(super) fn mode_at(layout: &ModeLayout, x: f32, y: f32) -> Option<Mode> {
     }
 }
 
-/// How many lines the screen says while it loads (`load.line.00` and on): one after another, in a
-/// fixed scrambled order, so the text never sits still however slow the download is.
+/// How many lines the screen says while it loads (`load.line.00` and on): one after another.
 const MESSAGES: usize = 36;
 
 fn line_key(index: usize) -> String {
@@ -76,8 +72,7 @@ fn line_key(index: usize) -> String {
 /// Seconds each message stays up.
 const MESSAGE_SECONDS: f64 = 4.0;
 
-/// The message up at `seconds` into the load. It walks the list by a stride that shares no factor
-/// with its length, so it visits every line before it repeats one but never reads in order.
+/// The message up at `seconds` into the load.
 pub(super) fn message_at(seconds: f64) -> String {
     const STRIDE: usize = 7;
     let turn = (seconds.max(0.0) / MESSAGE_SECONDS) as usize;
@@ -91,8 +86,7 @@ const GROUND: [u8; 3] = [0x17, 0x0c, 0x34];
 const PULSE_SECONDS: f64 = 1.1;
 const PULSE_GROWTH: f32 = 0.12;
 
-/// The size of the message at `seconds`: steady, except for the tap prompt, which swells and settles
-/// in a loop (size only, never opacity) to say that something is waiting for the player.
+/// The size of the message at `seconds`: steady, except for the tap prompt, which swells and settles in a loop.
 pub(super) fn message_size(message: &str, seconds: f64) -> f32 {
     if message != tr(TAP) {
         return MESSAGE_SIZE;
@@ -116,9 +110,7 @@ const MESSAGE_SIZE: f32 = 17.0;
 const MESSAGE_WIDTH: f32 = 440.0;
 const MESSAGE_GAP: f32 = 14.0;
 
-/// Where the loading screen puts its pieces for a screen `width` by `height`, with the load `share`
-/// done (0 to 1): the bar and the fill inside it (empty at zero) at the bottom, and
-/// the column the message wraps into, which ends `message_bottom` above the bar.
+/// Where the loading screen puts its pieces for a screen `width` by `height`, with the load `share` done.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(super) struct LoadingLayout {
     pub(super) bar: Rect,
@@ -150,8 +142,7 @@ pub(super) fn loading_layout(width: f32, height: f32, share: f32) -> LoadingLayo
     }
 }
 
-/// Breaks `text` into lines no wider than `max_width` by `measure`, at spaces; a word wider than
-/// the column stands alone on its line.
+/// Breaks `text` into lines no wider than `max_width` by `measure`, at spaces.
 pub(super) fn wrap_lines(text: &str, max_width: f32, measure: impl Fn(&str) -> f32) -> Vec<String> {
     let mut lines: Vec<String> = Vec::new();
     for word in text.split_whitespace() {
@@ -166,9 +157,7 @@ pub(super) fn wrap_lines(text: &str, max_width: f32, measure: impl Fn(&str) -> f
     lines
 }
 
-/// How much of the bar is filled after a frame of `dt` seconds, given the `real` share of the load
-/// and the `shown` one: it runs to the real share, and between steps it keeps creeping towards the
-/// top without ever reaching it, so the bar never sits still. Only a finished load fills it.
+/// How much of the bar is filled after a frame of `dt` seconds, given the `real` share of the load.
 pub(super) fn advance_share(shown: f32, real: f32, dt: f32) -> f32 {
     const CAP: f32 = 0.97;
     const CHASE: f32 = 6.0;
@@ -180,8 +169,7 @@ pub(super) fn advance_share(shown: f32, real: f32, dt: f32) -> f32 {
     (shown + chase + creep).min(cap)
 }
 
-/// The loading screen while the game boots. It stays off for a scripted scene, which is captured
-/// rather than watched.
+/// The loading screen while the game boots.
 #[derive(Clone, Copy)]
 pub(crate) struct LoadingScreen<'a> {
     enabled: bool,
@@ -190,8 +178,7 @@ pub(crate) struct LoadingScreen<'a> {
 }
 
 thread_local! {
-    /// The share of the bar drawn last frame; a browser canvas keeps nothing, and the bar eases
-    /// from here.
+    /// The share of the bar drawn last frame; a browser canvas keeps nothing, and the bar eases from here.
     static SHOWN: std::cell::Cell<f32> = const { std::cell::Cell::new(0.0) };
 }
 
@@ -208,8 +195,7 @@ impl<'a> LoadingScreen<'a> {
         }
     }
 
-    /// Shows one frame with the load `share` done, under the message of the moment. A browser
-    /// canvas keeps nothing between frames, so every frame of a wait has to draw the screen again.
+    /// Shows one frame with the load `share` done, under the message of the moment.
     pub(crate) async fn show(&self, share: f32) {
         if self.enabled {
             let shown = advance_share(SHOWN.get(), share, get_frame_time());
@@ -219,8 +205,7 @@ impl<'a> LoadingScreen<'a> {
         }
     }
 
-    /// Holds the last frame, saying `message`, until `ready` says the game may go on (a tap that
-    /// lets the browser play sound). `ready` is asked every frame.
+    /// Holds the last frame, saying `message`.
     pub(crate) async fn wait_until(&self, message_key: &str, ready: impl Fn() -> bool) {
         if !self.enabled {
             return;
@@ -250,8 +235,7 @@ impl<'a> LoadingScreen<'a> {
     }
 }
 
-/// Paints one frame of the loading screen. With no kit (not loaded yet, or missing) it paints the
-/// backdrop or the plain ground, and nothing else.
+/// Paints one frame of the loading screen.
 fn draw_loading(
     backdrop: Option<&PlanetBackdrop>,
     skin: Option<&ClaySkin>,
@@ -288,8 +272,7 @@ fn released_point() -> Option<(f32, f32)> {
         .map(|touch| (touch.position.x, touch.position.y))
 }
 
-/// Reads the presses on the two mode buttons: a press counts when it lets go over the button it
-/// began on.
+/// Reads the presses on the two mode buttons.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(crate) struct ModePicker {
     began: Option<Mode>,
@@ -358,8 +341,7 @@ pub(crate) fn draw_modes(skin: &ClaySkin) {
     }
 }
 
-/// Lays the loading screen's `backdrop` (or the plain ground) over whatever is on screen at
-/// `alpha`, for the opening shot to fade out of.
+/// Lays the loading screen's `backdrop` (or the plain ground) over whatever is on screen at `alpha`.
 pub(crate) fn draw_fade(backdrop: Option<&PlanetBackdrop>, alpha: f32) {
     if alpha <= 0.0 {
         return;

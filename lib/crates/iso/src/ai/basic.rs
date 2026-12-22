@@ -1,5 +1,3 @@
-//! The `basic` logic: a simple animal.
-
 use crate::ai::{NpcFlee, NpcGait, NpcHop, NpcKind};
 use crate::grid::{CHUNK_SIZE, ChunkCoord, LocalCoord, WorldCoord, cell_key, to_world_coord};
 use crate::npc::wander::{Npc, can_npc_stand};
@@ -31,8 +29,7 @@ pub struct Animal {
     pub id_bit: u64,
     /// Whether it is born only inside a settlement, on any dry ground, instead of on `surface`.
     pub village: bool,
-    /// The fewest cells within [`WOODS_REACH`] of its home that must hold something tall and solid
-    /// (a tree) for it to be born there; zero when it needs no cover.
+    /// The fewest cells within [`WOODS_REACH`] of its home that must hold something tall and solid (a tree).
     pub woods: usize,
 }
 
@@ -103,8 +100,7 @@ pub mod rabbit {
     pub const REST_TICKS: (i32, i32) = (30, 150);
     /// The fewest and the most cells one run covers.
     pub const STROLL_CELLS: (i32, i32) = (1, 4);
-    /// The bigger hop: the share of the steps over level ground it takes off on, and how high its
-    /// feet go, in blocks.
+    /// The bigger hop: the share of level-ground steps it takes, and how high its feet go.
     pub const HOP: NpcHop = NpcHop {
         chance: 0.3,
         height: 0.2,
@@ -215,8 +211,7 @@ pub mod chicken {
     pub const HEN: Animal = animal("npc-hen-spawn", HEN_ID_BIT);
 }
 
-/// The stag of the woods: it grazes in the open between the trees and bolts far, and early, from a
-/// player who comes near, even one who only walks.
+/// The stag of the woods: it grazes in the open between the trees and bolts far, and early.
 pub mod deer {
     use super::*;
 
@@ -288,8 +283,7 @@ fn in_woods<G: PlayerGround>(ground: &G, home: WorldCoord, woods: usize) -> bool
     trees >= woods
 }
 
-/// The animals of `kind` born in `chunk`: a few, on their ground (the ones of the villages, in a
-/// settlement, as `in_village` says).
+/// The animals of `kind` born in `chunk`: a few, on their ground.
 pub fn spawn<G: PlayerGround>(
     seed: u64,
     chunk: ChunkCoord,

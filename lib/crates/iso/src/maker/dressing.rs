@@ -1,5 +1,3 @@
-//! The dressing chosen by hand over a cell: the colour zone and the top it grows.
-
 use crate::grid::{CellMap, WorldCoord};
 
 /// What one cell was dressed with by hand.
@@ -61,8 +59,7 @@ impl Dressing {
         self.write(cell, dressing);
     }
 
-    /// What `cell` grows: `None` when the noise decides it, `Some(None)` for a plain block and
-    /// `Some(Some(top))` for the chosen top.
+    /// What `cell` grows: `None` when the noise decides it, `Some(None)` for a plain block.
     pub fn top(&self, cell: WorldCoord) -> Option<Option<usize>> {
         self.at(cell).top
     }

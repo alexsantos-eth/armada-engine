@@ -1,5 +1,3 @@
-//! The light a campfire throws: where it is on screen, how far it reaches and how it flickers.
-
 use iso::projection::{GridPoint, ProjectionConfig, project_grid_point};
 
 use crate::effects::fire::{FireSpot, spot_phase};
@@ -23,12 +21,10 @@ pub const DAY_RESPONSE: f32 = 0.12;
 /// How much of its full light a fire throws at night: the loudest it ever gets.
 pub const NIGHT_RESPONSE: f32 = 0.3;
 
-/// How far past the screen a fire or a tree still counts for the light, in tiles: a bit more than
-/// the reach of the light on the ground, so one never pops in at the edge.
+/// How far past the screen a fire or a tree still counts for the light, in tiles: a bit more than the reach.
 pub const LIGHT_MARGIN_TILES: f64 = 5.0;
 
-/// Whether `point` (screen pixels) is within `margin` pixels of a `screen` that starts at the
-/// origin: on it, or close enough to light or shade it.
+/// Whether `point` (screen pixels) is within `margin` pixels of a `screen` that starts at the origin: on it.
 pub fn near_view(point: (f64, f64), screen: (f64, f64), margin: f64) -> bool {
     point.0 >= -margin
         && point.1 >= -margin
@@ -49,14 +45,12 @@ pub struct FireLight {
     pub radius: f32,
 }
 
-/// How strongly a lamp reads under `grade`: faint by day, strongest at night, in between at dusk
-/// and dawn.
+/// How strongly a lamp reads under `grade`: faint by day, strongest at night, in between at dusk and dawn.
 pub fn light_response(grade: &PhaseGrade) -> f32 {
     (DAY_RESPONSE + (1.0 - luma(grade)) * 1.7).clamp(DAY_RESPONSE, 1.0) * NIGHT_RESPONSE
 }
 
-/// How far into the night `grade` is, `0.0` at dusk and earlier, `1.0` at night: the fires shape
-/// the light of faces and throw shadows only then, when they can be seen.
+/// How far into the night `grade` is, `0.0` at dusk and earlier, `1.0` at night: the fires shape the light.
 pub fn night_share(grade: &PhaseGrade) -> f32 {
     use crate::rendering::grade::{DUSK_GRADE, NIGHT_GRADE};
     let (dusk, night) = (luma(&DUSK_GRADE), luma(&NIGHT_GRADE));
@@ -81,8 +75,7 @@ pub fn at_night(lamps: &[FireLight], share: f32) -> Vec<FireLight> {
         .collect()
 }
 
-/// The flicker of a fire at `time_ms`: two slow sines of different pace, never below `0.8` or above
-/// `1.2`.
+/// The flicker of a fire at `time_ms`: two slow sines of different pace, never below `0.8` or above `1.2`.
 pub fn flicker(time_ms: f64, phase: f64) -> f32 {
     let t = time_ms / 1000.0;
     let slow = (t * 2.7 * std::f64::consts::TAU / 3.0 + phase * std::f64::consts::TAU).sin();
@@ -90,8 +83,7 @@ pub fn flicker(time_ms: f64, phase: f64) -> f32 {
     (1.0 + 0.12 * slow + 0.08 * fast) as f32
 }
 
-/// The lamps of the fires in `spots`, brightest first and at most [`MAX_FIRE_LIGHTS`], for a scene
-/// whose `focus` (the player's screen position) breaks ties towards the nearest.
+/// The lamps of the fires in `spots`, brightest first and at most [`MAX_FIRE_LIGHTS`].
 pub fn fire_lights(
     spots: &[FireSpot],
     time_ms: f64,

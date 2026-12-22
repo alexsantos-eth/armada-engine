@@ -1,6 +1,3 @@
-//! Carrying a scripted frame out: the world it changes, the player it moves and the shots it
-//! writes.
-
 use std::path::{Path, PathBuf};
 
 use iso::camera::CameraFocus;
@@ -18,8 +15,7 @@ use crate::game::ground::ChunkGround;
 use crate::testbed::run::{ScriptRun, phase_name, shots_asked, summary};
 use crate::testbed::scene_file::{REPORT_FILE, shot_path};
 
-/// Opens the run `scene` describes: pins its light, frames its camera, builds what it asks for and
-/// puts the player where it wants it.
+/// Opens the run `scene` describes: pins its light, frames its camera.
 pub(crate) fn begin(game: &mut Game, scene: &Scene, out: PathBuf) {
     begin_with(game, scene, ScriptRun::new(scene, out));
 }
@@ -57,8 +53,7 @@ pub(crate) fn begin_with(game: &mut Game, scene: &Scene, mut run: ScriptRun) {
     game.script = Some(run);
 }
 
-/// The frame the script asks for, carried out: the world changed, the player placed, and the input
-/// the player is given this frame.
+/// The frame the script asks for, carried out: the world changed, the player placed.
 pub(crate) fn advance(game: &mut Game) -> Option<(NormalizedInput, Vec<String>)> {
     let mut run = game.script.take()?;
     let frame = run.frame(game.lit);
@@ -133,8 +128,7 @@ fn take_edit(game: &mut Game, run: &mut ScriptRun, edit: &SceneEdit) {
     }
 }
 
-/// Puts the player on the centre of a cell, with the camera already framing it so the next frame is
-/// not caught mid-pan.
+/// Puts the player on the centre of a cell, with the camera already framing it.
 fn place_player(game: &mut Game, at: [i32; 2]) {
     let [x, y] = at;
     let ground = ChunkGround {

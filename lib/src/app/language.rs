@@ -1,5 +1,3 @@
-//! The language the game speaks: Spanish, unless `--lang=` or `?lang=` asks for another.
-
 use iso::i18n::{self, Lang};
 
 /// The argument that picks the language on a native build: `--lang=es`.

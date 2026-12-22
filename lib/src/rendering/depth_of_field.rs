@@ -1,5 +1,3 @@
-//! Depth of field by isometric depth: a scene-resolution depth pass the presentation reads.
-
 use iso::player::physics::get_player_column;
 use iso::projection::{GridPoint, ProjectionConfig};
 use iso::scene_order::DrawKey;
@@ -18,12 +16,10 @@ pub const DEPTH_SPAN: f32 = 3.0;
 /// Half the height of the band around the focus that stays perfectly sharp (CoC 0).
 pub const FOCAL_HALF_HEIGHT: f32 = 0.06;
 
-/// How far past the focal band the blur takes to reach its full radius: a long, gentle ramp, so
-/// the world melts away from the player as in a tilt-shift photo of a model.
+/// How far past the focal band the blur takes to reach its full radius: a long, gentle ramp.
 pub const TRANSITION_HEIGHT: f32 = 0.34;
 
-/// The full blur radius as a share of the scene target's height, so the look is the same on a
-/// phone as on a monitor.
+/// The full blur radius as a share of the scene target's height.
 pub const MAX_BLUR_SHARE: f32 = 0.009;
 
 /// The full blur radius never drops below this many pixels, on a short screen.
@@ -34,8 +30,7 @@ pub fn max_blur_radius(height: f32) -> f32 {
     (MAX_BLUR_SHARE * height).max(MIN_MAX_BLUR_PX)
 }
 
-/// The depth map's size as a share of the scene's, each way: the blur reads it by texture
-/// coordinates, and drawing the whole scene again at a quarter of the pixels spares a phone's GPU.
+/// The depth map's size as a share of the scene's, each way: the blur reads it by texture coordinates.
 pub const DEPTH_MAP_SCALE: f32 = 0.5;
 
 /// The name the grade gives the depth map.
@@ -48,8 +43,7 @@ pub fn encode_depth(depth: f32) -> [u8; 2] {
     code.to_be_bytes()
 }
 
-/// What one frame's projection says about depth: where the ground of the camera's level sits on
-/// screen, and where the player stands.
+/// What one frame's projection says about depth: where the ground of the camera's level sits on screen.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct DepthFrame {
     ground_origin: f64,
@@ -62,8 +56,7 @@ pub struct DepthFrame {
 }
 
 impl DepthFrame {
-    /// The depth frame of `projection` drawn at camera `level` on a screen `height` pixels tall,
-    /// focused on the player's `feet` (the cell-centred point, as `player_feet` projects).
+    /// The depth frame of `projection` drawn at camera `level` on a screen `height` pixels tall.
     pub fn new(projection: ProjectionConfig, level: f64, height: f32, feet: GridPoint) -> Self {
         let elevation_step = projection
             .elevation_step
@@ -94,8 +87,7 @@ impl DepthFrame {
         self.focus
     }
 
-    /// The depth of the player's exact feet, not rounded to a column: the haze is measured from it,
-    /// so it glides with the player instead of jumping a tile at a time.
+    /// The depth of the player's exact feet, not rounded to a column: the haze is measured from it.
     pub fn haze_focus(&self) -> f32 {
         self.haze_focus
     }
@@ -105,8 +97,7 @@ impl DepthFrame {
         self.height
     }
 
-    /// How much nearer than a pixel the depth map may read before light on it counts as covered:
-    /// a fifth of a tile's height, as a share of the screen.
+    /// How much nearer than a pixel the depth map may read before light on it counts as covered: a fifth.
     pub fn tolerance(&self) -> f32 {
         (self.tile_height * 0.2) as f32 / self.height
     }
@@ -143,8 +134,7 @@ impl DepthFrame {
     }
 }
 
-/// The depth a draw writes: `pixel_y + lift` as a share of the screen, held between `least` and
-/// `most`.
+/// The depth a draw writes: `pixel_y + lift` as a share of the screen, held between `least` and `most`.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct DepthStamp {
     pub least: f32,
@@ -154,8 +144,7 @@ pub struct DepthStamp {
 }
 
 impl DepthStamp {
-    /// Lays the stamp over `vertex`: the two bounds in its colour, the lift in `normal.x`, and the
-    /// sharp flag in `normal.y`.
+    /// Lays the stamp over `vertex`: the two bounds in its colour, the lift in `normal.x`, and the sharp flag.
     pub fn over(&self, vertex: &mut Vertex) {
         let [a, b] = encode_depth(self.least);
         let [c, d] = encode_depth(self.most);
@@ -341,8 +330,7 @@ impl DepthTarget {
         &self.target.texture
     }
 
-    /// Clears the map and points following drawing at it through `material`, in the scene's own
-    /// pixel coordinates.
+    /// Clears the map and points following drawing at it through `material`, in the scene's own pixel coordinates.
     pub fn begin(&self, material: &DepthMaterial, frame: &DepthFrame) {
         let mut camera =
             Camera2D::from_display_rect(Rect::new(0.0, 0.0, screen_width(), screen_height()));

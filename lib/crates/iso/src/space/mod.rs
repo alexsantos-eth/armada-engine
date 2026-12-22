@@ -1,5 +1,3 @@
-//! Space-exploration minigame domain: galaxy, star systems, ship flight, meteors and landing.
-
 pub mod approach;
 pub mod collision;
 pub mod galaxy;

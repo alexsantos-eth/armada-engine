@@ -22,6 +22,30 @@ Franjas de luz solar sobre los poblados, como mucho tres por poblado y cada una 
 - [`strength_for`](light_shafts.rs) — Cuánto quieren verse en una fase: tenues al amanecer y de día, nada el resto.
   - Firma: `pub fn strength_for(phase: BakePhase) -> f32 {`
 
+#### Funciones y métodos
+
+- [`approach`](light_shafts.rs) — `strength` movida hacia `target` por `elapsed_ms` de tiempo real.
+  - Firma: `pub fn approach(strength: f32, target: f32, elapsed_ms: f64) -> f32 {`
+- [`lean_for`](light_shafts.rs) — Cuánto, en longitudes, queda la punta de un haz al lado de su pie bajo `sun`.
+  - Firma: `pub fn lean_for(sun: Vec3) -> f32 {`
+- [`breath`](light_shafts.rs) — La respiración lenta de la luz de un haz en `seconds`: entre 0,7 y 1,0.
+  - Firma: `pub fn breath(shaft: &Shaft, seconds: f64) -> f32 {`
+- [`LightShafts::new`](light_shafts.rs) — Los haces, ocultos, con sus texturas hechas.
+  - Firma: `pub fn new() -> Self {`
+- [`LightShafts::nearby`](light_shafts.rs) — Los haces de los poblados alrededor de la casilla `(x, y)`, según `field`.
+  - Firma: `pub fn nearby(&mut self, field: &WorldSettlements, (x, y): (i32, i32)) -> &[Shaft] {`
+- [`LightShafts::visible`](light_shafts.rs) — Si se muestra algo.
+  - Firma: `pub fn visible(&self) -> bool {`
+- [`LightShafts::draw`](light_shafts.rs) — Dibuja `shafts` bajo `sun` en `seconds`.
+  - Firma: `pub fn draw( &self, shafts: &[PlacedShaft], sun: Vec3, seconds: f64, tile: (f32, f32), foot: impl Fn(&PlacedShaft) -> Vec2, (width, height, margin): (f32, f32, f32), ) {`
+
+#### Constantes
+
+- [`MAX_PER_VILLAGE`](light_shafts.rs) — Lo máximo de haces que recibe un poblado.
+  - Declaración: `pub const MAX_PER_VILLAGE: usize = 3;`
+- [`FADE_PER_SECOND`](light_shafts.rs) — Qué rápido se apagan o encienden los haces al cambiar la fase, en fuerza por segundo.
+  - Declaración: `pub const FADE_PER_SECOND: f32 = 0.8;`
+
 ### `cloud_shadows.rs`
 
 #### Funciones y métodos
@@ -98,6 +122,24 @@ Franjas de luz solar sobre los poblados, como mucho tres por poblado y cada una 
 
 - [`lattice_of`](shadow_view.rs) — Una retícula lista para dibujar un sprite, con su oscuridad escalada por `fade`, compartida mediante `Rc`, o `None` cuando al final nada lo sombrea (o cuando `fade` es cero).
   - Firma: `pub fn lattice_of(grid: &ShadeGrid, fade: f32) -> Option<Rc<ShadeLattice>> {`
+- [`ShadowVolumes::read`](shadow_view.rs) — Lee los volúmenes de `bytes`; un archivo que no puede leer deja a cada entidad con su recorte.
+  - Firma: `pub fn read(bytes: &[u8]) -> Self {`
+- [`ShadowVolumes::index_of`](shadow_view.rs) — El índice del volumen de la entidad dada, si lo tiene.
+  - Firma: `pub fn index_of(&self, source: &str) -> Option<u32> {`
+- [`ShadowVolumes::get`](shadow_view.rs) — El volumen en el índice dado.
+  - Firma: `pub fn get(&self, index: u32) -> Option<&ShadowVolume> {`
+- [`ShadowScene::volume_of`](shadow_view.rs) — El volumen desde el que una entidad proyecta su sombra, cuando su arte lo tiene.
+  - Firma: `pub fn volume_of(&self, entity: &Entity) -> Option<u32> {`
+- [`ShadowScene::plan_fire_shadows`](shadow_view.rs) — Planea las sombras que `fires` proyectan sobre `casters` este fotograma y envía las nuevas a la tira bajo el atlas.
+  - Firma: `pub fn plan_fire_shadows( &mut self, casters: &[crate::lighting::fire_shadow::FireCaster], fires: &[crate::lighting::fire_shadow::FireSource], dt_seconds: f32, ) {`
+- [`ShadowScene::collect_fire_shadows`](shadow_view.rs) — Pone en cola las sombras de fuego de este fotograma sobre las casillas del suelo que cubren, cada una al nivel de su columna.
+  - Firma: `pub fn collect_fire_shadows( &self, ground_level: impl Fn(i32, i32) -> Option<f64>, projection: ProjectionConfig, out: &mut Vec<SpriteDraw>, ) {`
+- [`ShadowScene::casts`](shadow_view.rs) — Si la luz de esta fase proyecta sombras: de noche no, y no se hornea nada.
+  - Firma: `pub fn casts(&self) -> bool {`
+- [`ShadowScene::stairs_shade`](shadow_view.rs) — La sombra sobre la grada en `cell`.
+  - Firma: `pub fn stairs_shade(&self, coord: ChunkCoord, cell: (i32, i32)) -> Option<Rc<ShadeLattice>> {`
+- [`ShadowScene::shade_points`](shadow_view.rs) — Cuánto oscurecen ya las sombras horneadas y el propio suelo cada uno de `points`.
+  - Firma: `pub fn shade_points(&self, manager: &ChunkManager, points: &[ShadowPoint]) -> Vec<f32> {`
 
 #### Constantes
 
@@ -166,6 +208,10 @@ Franjas de luz solar sobre los poblados, como mucho tres por poblado y cada una 
 
 - [`holds`](shadow_view_atlas.rs) — Si el mapa de `coord` está en el atlas.
   - Firma: `pub fn holds(&self, coord: ChunkCoord) -> bool {`
+- [`fire_uv`](shadow_view_atlas.rs) — La coordenada de textura de un punto del hueco de fuego `slot`, en `[0, 1]` sobre todo el atlas.
+  - Firma: `pub fn fire_uv(slot: usize, texel: (f64, f64)) -> (f32, f32) {`
+- [`ShadowAtlas::put_fire`](shadow_view_atlas.rs) — Escribe una sombra de `width` por `height` en el hueco de fuego `slot`, en su esquina.
+  - Firma: `pub fn put_fire(&mut self, slot: usize, width: u32, height: u32, alpha: &[u8]) -> bool {`
 
 #### Constantes
 
@@ -180,6 +226,12 @@ Franjas de luz solar sobre los poblados, como mucho tres por poblado y cada una 
 
 - [`ATLAS_TEXELS`](shadow_view_atlas.rs) — El lado del atlas en texels.
   - Declaración: `pub const ATLAS_TEXELS: u32 = SLOT_TEXELS * SLOTS_ACROSS;`
+- [`FIRE_SLOT_TEXELS`](shadow_view_atlas.rs) — El lado de un hueco de fuego, en texels: la tira bajo los huecos de chunk guarda las sombras.
+  - Declaración: `pub const FIRE_SLOT_TEXELS: u32 = 256;`
+- [`FIRE_SLOT_COUNT`](shadow_view_atlas.rs) — Cuántas sombras de fuego guarda la tira a la vez.
+  - Declaración: `pub const FIRE_SLOT_COUNT: usize = (ATLAS_TEXELS / FIRE_SLOT_TEXELS) as usize;`
+- [`ATLAS_HEIGHT`](shadow_view_atlas.rs) — El alto del atlas en texels: los huecos de chunk y la tira de huecos de fuego bajo ellos.
+  - Declaración: `pub const ATLAS_HEIGHT: u32 = ATLAS_TEXELS + FIRE_SLOT_TEXELS;`
 
 ### `shadow_view_masks.rs`
 
@@ -298,3 +350,49 @@ Las fogatas dan su brillo en el grado a cualquier hora, pero solo de noche molde
 
 - [`night_share`](fire_light.rs) — Cuánto de noche es el grado: 0 hasta el anochecer, 1 de noche, por la luma del tinte.
 - [`at_night`](fire_light.rs) — Las lámparas atenuadas a esa parte; ninguna con 0, así el shader no las recorre.
+
+#### Funciones y métodos
+
+- [`near_view`](fire_light.rs) — Si `point` (píxeles de pantalla) está a `margin` píxeles de una `screen` que empieza en el origen: sobre ella.
+  - Firma: `pub fn near_view(point: (f64, f64), screen: (f64, f64), margin: f64) -> bool {`
+- [`light_response`](fire_light.rs) — Cuánto se nota una lámpara bajo `grade`: tenue de día, más fuerte de noche, intermedia al atardecer y al alba.
+  - Firma: `pub fn light_response(grade: &PhaseGrade) -> f32 {`
+- [`flicker`](fire_light.rs) — El parpadeo de un fuego en `time_ms`: dos senos lentos de distinto paso, nunca bajo `0.8` ni sobre `1.0`.
+  - Firma: `pub fn flicker(time_ms: f64, phase: f64) -> f32 {`
+- [`fire_lights`](fire_light.rs) — Las lámparas de los fuegos de `spots`, la más brillante primero y como mucho [`MAX_FIRE_LIGHTS`].
+  - Firma: `pub fn fire_lights( spots: &[FireSpot], time_ms: f64, projection: ProjectionConfig, response: f32, focus: (f32, f32), ) -> Vec<FireLight> {`
+
+#### Constantes
+
+- [`WISP_HEAD`](fire_light.rs) — Bloques sobre los pies del jugador alrededor de los que flota la llama: cerca de su cabeza.
+  - Declaración: `pub const WISP_HEAD: f64 = 0.45;`
+- [`MAX_FIRE_LIGHTS`](fire_light.rs) — Las lámparas que cabe en el shader de presentación a la vez; ganan las más cercanas.
+  - Declaración: `pub const MAX_FIRE_LIGHTS: usize = 8;`
+- [`FIRE_RADIUS_TILES`](fire_light.rs) — Hasta dónde llega la luz de una fogata sobre el suelo, en casillas.
+  - Declaración: `pub const FIRE_RADIUS_TILES: f32 = 3.2;`
+- [`FIRE_LIGHT_HEIGHT`](fire_light.rs) — Bloques sobre las brasas a los que está la luz: el medio de las llamas.
+  - Declaración: `pub const FIRE_LIGHT_HEIGHT: f64 = 0.28;`
+- [`DAY_RESPONSE`](fire_light.rs) — Cuánto de la luz de un fuego se da de día, frente al `1.0` de la noche.
+  - Declaración: `pub const DAY_RESPONSE: f32 = 0.12;`
+- [`NIGHT_RESPONSE`](fire_light.rs) — Cuánto de su luz plena da un fuego de noche: lo más fuerte que llega.
+  - Declaración: `pub const NIGHT_RESPONSE: f32 = 0.3;`
+- [`LIGHT_MARGIN_TILES`](fire_light.rs) — Cuánto más allá de la pantalla cuenta aún un fuego o un árbol para la luz, en casillas: algo más que el radio.
+  - Declaración: `pub const LIGHT_MARGIN_TILES: f64 = 5.0;`
+
+### `fire_shadow.rs`
+
+#### Funciones y métodos
+
+- [`FirePatch::cells`](fire_shadow.rs) — Las casillas que cubre y, por cada una, el cuadrado de texels del sello que lee: `(cell, x, y)`.
+  - Firma: `pub fn cells(&self) -> Vec<((i32, i32), u32, u32)> {`
+- [`FireShadows::plan`](fire_shadow.rs) — Planea los parches de este fotograma para `casters` iluminados por `fires`: los `FIRE_SLOT_COUNT` emisores más cercanos.
+  - Firma: `pub fn plan( &mut self, casters: &[FireCaster], fires: &[FireSource], volumes: &ShadowVolumes, metrics: BoxMetrics, dt_seconds: f32, ) -> (Vec<FirePatch>, Vec<SlotWrite>) {`
+
+#### Constantes
+
+- [`FIRE_STAMP_PIXELS_PER_TILE`](fire_shadow.rs) — Texels por casilla de una sombra de fuego: más grueso que los horneados (36), porque la tira es pequeña.
+  - Declaración: `pub const FIRE_STAMP_PIXELS_PER_TILE: u32 = 24;`
+- [`FIRE_SHADOW_OPACITY`](fire_shadow.rs) — Lo más oscura que llega una sombra de fuego antes de que la escale el brillo del propio fuego.
+  - Declaración: `pub const FIRE_SHADOW_OPACITY: f32 = 0.7;`
+- [`FIRE_SHADOW_FADE_SECONDS`](fire_shadow.rs) — Segundos que tarda en aparecer la sombra de un fuego cuando su emisor entra en su alcance.
+  - Declaración: `pub const FIRE_SHADOW_FADE_SECONDS: f32 = crate::game::config::PHASE_TRANSITION_SECONDS;`

@@ -1,5 +1,3 @@
-//! The run's clockwork: which step a scripted frame is on, and what that frame does.
-
 use crate::lighting::BakePhase;
 use crate::services::NormalizedInput;
 use crate::space::ShipInput;
@@ -218,8 +216,7 @@ impl Script {
         }
     }
 
-    /// Spends one of the `frames` the step in hand owes, and says whether it owed none left, so the
-    /// machine moves on to the next step.
+    /// Spends one of the `frames` the step in hand owes, and says whether it owed none left.
     fn spend(&mut self, frames: u32) -> bool {
         if self.left == 0 {
             self.left = frames;

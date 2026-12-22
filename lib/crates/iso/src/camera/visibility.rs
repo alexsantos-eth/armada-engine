@@ -1,5 +1,3 @@
-//! Screen culling and chunk selection on the fixed isometric axes.
-
 use super::geometry::{Camera, ScreenSize, camera_transform, screen_to_ground};
 use crate::grid::{ChunkCoord, WorldRect, chunk_rect, chunks_in_rect};
 use crate::projection::{GridPoint, ProjectionConfig, ScreenPoint, project_grid_point};

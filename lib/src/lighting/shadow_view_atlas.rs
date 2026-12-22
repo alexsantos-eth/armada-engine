@@ -1,5 +1,3 @@
-//! The shadow maps of the shown chunks, in one texture.
-
 use iso::grid::{CHUNK_SIZE, ChunkCoord};
 use iso::lighting::{MapArea, SHADOW_MAP_MARGIN, SHADOW_MAP_PIXELS_PER_TILE, ShadowMap};
 use macroquad::prelude::*;
@@ -17,8 +15,7 @@ pub const SLOT_COUNT: usize = (SLOTS_ACROSS * SLOTS_ACROSS) as usize;
 /// The width of the atlas, and the height of the chunk slots, in texels.
 pub const ATLAS_TEXELS: u32 = SLOT_TEXELS * SLOTS_ACROSS;
 
-/// The side of a fire slot, in texels: the strip under the chunk slots holds the shadows that fires
-/// throw on the entities near them, one square each.
+/// The side of a fire slot, in texels: the strip under the chunk slots holds the shadows.
 pub const FIRE_SLOT_TEXELS: u32 = 256;
 
 /// How many fire shadows the strip holds at once.
@@ -64,8 +61,7 @@ impl SlotMap {
         Some(slot)
     }
 
-    /// Gives `coord` a slot: the one it already has, else a free one, else the one whose chunk was
-    /// wanted longest ago.
+    /// Gives `coord` a slot: the one it already has, else a free one.
     pub fn claim(&mut self, coord: ChunkCoord) -> (usize, Option<ChunkCoord>) {
         self.clock += 1;
         if let Some(slot) = self.slot_of(coord) {
@@ -173,9 +169,7 @@ impl ShadowAtlas {
         &self.texture
     }
 
-    /// Puts `rows` rows of `map`, from row `from`, in `coord`'s slot and returns the chunk turned
-    /// out of that slot, if any. A slot is 1.5 MB, so the map goes up in bands, one per piece of
-    /// work: a phone stalls a whole frame on a single upload that size.
+    /// Puts `rows` rows of `map`, from row `from`, in `coord`'s slot and returns the chunk turned out of that slot.
     pub fn put_rows(
         &mut self,
         coord: ChunkCoord,
@@ -208,8 +202,7 @@ impl ShadowAtlas {
         turned_out
     }
 
-    /// Copies a patch over part of `coord`'s map in its slot, and says whether the slot was there
-    /// to take it.
+    /// Copies a patch over part of `coord`'s map in its slot, and says whether the slot was there to take it.
     pub fn put_part(&mut self, coord: ChunkCoord, copy: &iso::lighting::PatchCopy) -> bool {
         let Some(slot) = self.slots.slot_of(coord) else {
             return false;
@@ -235,8 +228,7 @@ impl ShadowAtlas {
         true
     }
 
-    /// Writes a `width` by `height` shadow into fire slot `slot`, at its corner; a shadow that does
-    /// not fit the slot is left out.
+    /// Writes a `width` by `height` shadow into fire slot `slot`, at its corner; a shadow.
     pub fn put_fire(&mut self, slot: usize, width: u32, height: u32, alpha: &[u8]) -> bool {
         if slot >= FIRE_SLOT_COUNT
             || width > FIRE_SLOT_TEXELS

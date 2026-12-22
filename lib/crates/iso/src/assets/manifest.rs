@@ -1,5 +1,3 @@
-//! Versioned asset manifest types and validation.
-
 use super::ink::InkBox;
 
 /// A frame rectangle inside the atlas, in pixels.
@@ -39,16 +37,14 @@ pub enum AssetKind {
     Ui,
 }
 
-/// The grid of a sprite sheet packed into a texture of its own: one row per facing, one column per
-/// pose.
+/// The grid of a sprite sheet packed into a texture of its own: one row per facing, one column per pose.
 #[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct SheetLayout {
     pub columns: u32,
     pub rows: u32,
     /// The facings, in the order their rows appear: counter-clockwise on screen from east.
     pub facings: Vec<String>,
-    /// The names of the columns, where the artwork names them (a jump's phases); empty when the
-    /// columns are a numbered cycle.
+    /// The names of the columns, where the artwork names them (a jump's phases).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub poses: Vec<String>,
 }
@@ -67,8 +63,7 @@ pub struct AssetEntry {
     /// Multiple frames (animations): one per cell of [`sheet`](Self::sheet), row by row.
     #[serde(default)]
     pub frames: Option<Vec<SpriteFrame>>,
-    /// The texture this entry's frames are cut from, when it is not the shared atlas: a path like
-    /// `content/player_walk.png`, relative to the client root.
+    /// The texture this entry's frames are cut from, when it is not the shared atlas.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub texture: Option<String>,
     /// The size of that texture, so that frames can be validated and sampled without opening it.
@@ -82,8 +77,7 @@ pub struct AssetEntry {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sheet: Option<SheetLayout>,
     pub anchor: SpriteAnchor,
-    /// Where the artwork in the frame belongs in the world: its bounding box in tile widths,
-    /// relative to the ground centre of the cell the asset stands on.
+    /// Where the artwork in the frame belongs in the world: its bounding box in tile widths, relative.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub ink: Option<InkBox>,
     #[serde(default, rename = "colorVariants")]
@@ -112,8 +106,7 @@ impl AssetEntry {
             .copied()
     }
 
-    /// The size of the texture this entry's frames are cut from, which is the atlas unless the
-    /// entry carries a texture of its own.
+    /// The size of the texture this entry's frames are cut.
     pub fn texture_size(&self, atlas: SpriteFrame) -> SpriteFrame {
         self.texture_size.unwrap_or(atlas)
     }
@@ -174,8 +167,7 @@ impl std::fmt::Display for ManifestError {
 
 impl std::error::Error for ManifestError {}
 
-/// An asset's identity, independent of which file its artwork was drawn in: its source path with
-/// the extension dropped.
+/// An asset's identity, independent of which file its artwork was drawn in: its source path.
 pub fn artwork_key(source: &str) -> &str {
     let name_at = source.rfind('/').map_or(0, |slash| slash + 1);
     match source[name_at..].rfind('.') {

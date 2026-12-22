@@ -1,6 +1,3 @@
-//! Where the world's settlements stand, how each one is cut into a grid of blocks and streets, and
-//! which semantic zone owns each of their columns.
-
 use std::collections::HashMap;
 use std::sync::OnceLock;
 
@@ -34,9 +31,7 @@ const PLOT_SPAN: i32 = 2;
 const SHAPE_LABEL: &str = "settlements-shape";
 /// Label for the stream that places the road junctions and bends the roads between sites.
 const ROAD_LABEL: &str = "settlements-road";
-/// One building plot: the low corner of its columns, the zone that raises it and the low corner of
-/// its block, which a uniform zone keys its single pick on. A plot of a house block is `span` 2: a
-/// square of 2×2 columns whose building stands at the back and whose other columns are dressed.
+/// One building plot: the low corner of its columns, the zone that raises it and the low corner of its block.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Lot {
     /// The low corner of the plot: the column of a one-column lot, the front one of a 2×2 plot.
@@ -49,8 +44,7 @@ pub struct Lot {
     pub block: WorldCoord,
 }
 
-/// A waymark beside one of the roads running out of a settlement: the column it stands on and the
-/// step along the road that leads in to the village, the way its arrow points.
+/// A waymark beside one of the roads running out of a settlement.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Signpost {
     /// The column the post stands on, just off the road.
@@ -64,16 +58,14 @@ pub struct Signpost {
 pub enum BlockShape {
     /// The plain square.
     Square,
-    /// The square less one corner square of half its side, handed to the street; `high_x` and
-    /// `high_y` say which corner.
+    /// The square less one corner square of half its side, handed to the street; `high_x`.
     Notched {
         /// Whether the notch is on the high `x` side.
         high_x: bool,
         /// Whether the notch is on the high `y` side.
         high_y: bool,
     },
-    /// The square less one whole side row, handed to the street: the column at the low or high `x`
-    /// edge when `along_x`, else the row at the low or high `y` edge.
+    /// The square less one whole side row, handed to the street.
     Shrunk {
         /// Whether the row lost is a column of fixed `x`.
         along_x: bool,
@@ -84,8 +76,7 @@ pub enum BlockShape {
     MergedX,
     /// The square plus the street towards its `+y` neighbour, which joins it as one block.
     MergedY,
-    /// The square cut in two by an alley through its middle: a column of fixed `x` when `along_x`,
-    /// else a row of fixed `y`, joining the streets on either side.
+    /// The square cut in two by an alley through its middle: a column of fixed `x` when `along_x`, else a row.
     Split {
         /// Whether the alley is a column of fixed `x`.
         along_x: bool,
@@ -101,8 +92,7 @@ enum Axis {
     Block(i32, i32),
 }
 
-/// One settlement of the world: a grid of square blocks cut by streets, each block dealt a zone,
-/// with an open band around it and one street running out of every side.
+/// One settlement of the world: a grid of square blocks cut by streets, each block dealt a zone.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Settlement {
     /// The column at the middle of the grid.
@@ -143,8 +133,7 @@ impl Settlement {
         }
     }
 
-    /// The outer end of each road running out of the settlement, in the order west, east, north,
-    /// south: the column where the network between settlements takes the road up.
+    /// The outer end of each road running out of the settlement, in the order west, east, north, south.
     pub fn gates(&self) -> [WorldCoord; 4] {
         let pitch = self.layout.pitch();
         let reach = self.layout.exit;
@@ -159,8 +148,7 @@ impl Settlement {
         ]
     }
 
-    /// One signpost at the outer end of each road running out of the settlement, on the verge of
-    /// the road and pointing in along it.
+    /// One signpost at the outer end of each road running out of the settlement, on the verge of the road.
     pub fn signposts(&self) -> Vec<Signpost> {
         let pitch = self.layout.pitch();
         let reach = self.layout.exit;
@@ -217,8 +205,7 @@ impl Settlement {
         self.shapes[(j * self.cols + i) as usize]
     }
 
-    /// Whether the cell at `(dx, dy)` from the low corner of block `(i, j)` was handed to the
-    /// street by the block's notch or shrink.
+    /// Whether the cell at `(dx, dy)` from the low corner of block `(i, j)` was handed.
     fn is_carved(&self, i: i32, j: i32, dx: i32, dy: i32) -> bool {
         let last = self.layout.block - 1;
         let half = self.layout.block / 2;
@@ -277,8 +264,7 @@ impl Settlement {
         }
     }
 
-    /// Whether the cell inside the grid belongs to the paved network: the ring around the middle
-    /// block (the settlement's one roundabout) and the four straight arms that run out of it.
+    /// Whether the cell inside the grid belongs to the paved network: the ring around the middle block.
     fn is_paved(&self, x: i32, y: i32) -> bool {
         let rank = |axis: Axis| match axis {
             Axis::Street(i) => (2 * i, true),
@@ -299,8 +285,7 @@ impl Settlement {
             || (line_x(ci + 1) && py > 2 * cj + 2)
     }
 
-    /// Whether `(x, y)` is on the settlement's main road: the straight arm that runs west out of
-    /// the roundabout and the one that runs east, with the roads they continue into the wild.
+    /// Whether `(x, y)` is on the settlement's main road: the straight arm that runs west out of the roundabout.
     fn on_main_road(&self, x: i32, y: i32) -> bool {
         if self.base_zone_at(x, y) != Some(self.street) {
             return false;
@@ -316,8 +301,7 @@ impl Settlement {
             || (on_line(cj + 1) && (x > bounds.max_x || rank_x > 2 * ci + 2))
     }
 
-    /// Whether `(x, y)` is the column the main road takes from its verge: the one on its low `y`
-    /// side, which no lot stands on, so the road runs two columns wide.
+    /// Whether `(x, y)` is the column the main road takes from its verge: the one on its low `y` side.
     pub fn is_widening(&self, x: i32, y: i32) -> bool {
         self.base_zone_at(x, y) != Some(self.street)
             && self.on_main_road(x, y + 1)
@@ -332,8 +316,7 @@ impl Settlement {
             .unwrap_or(usize::MAX)
     }
 
-    /// The zone of column `(x, y)` before the unpaved lanes are handed back to the edge: every lane
-    /// between blocks reads as street here, which is what the lots stand beside.
+    /// The zone of column `(x, y)` before the unpaved lanes are handed back to the edge.
     fn lane_at(&self, x: i32, y: i32) -> Option<usize> {
         let bounds = self.bounds();
         let inside =
@@ -460,17 +443,13 @@ impl WorldSettlements {
         }
     }
 
-    /// The same field laid over the terrain `generator` raises: a block whose corners or middle are
-    /// not land is trimmed away, and a site whose middle block is not land hosts nothing, so no
-    /// village spreads its streets over a beach or a bay.
+    /// The same field laid over the terrain `generator` raises.
     pub fn on_ground(mut self, generator: TerrainGenerator) -> Self {
         self.ground = Some(generator);
         self
     }
 
-    /// A column on a road of the settlement nearest the world's origin, where a new player
-    /// stands: a few columns in from the road's outer end and off the village, with its streets in view. `None` when
-    /// no settlement lies within [`SPAWN_SITE_RINGS`] sites of the origin.
+    /// A column on a road of the settlement nearest the world's origin, where a new player stands: a few columns.
     pub fn spawn_gate(&self) -> Option<WorldCoord> {
         *self.gate.get_or_init(|| {
             let distance = |gate: &WorldCoord| i64::from(gate.x).pow(2) + i64::from(gate.y).pow(2);
@@ -525,9 +504,7 @@ impl WorldSettlements {
             .and_then(|settlement| settlement.zone_at(x, y))
     }
 
-    /// The settlement of the site of `(x, y)` when the column falls within its grid and margins;
-    /// the frame is checked before the blocks, the ground and the lots are laid, so a column out in
-    /// the wild costs a handful of rolls.
+    /// The settlement of the site of `(x, y)` when the column falls within its grid and margins.
     fn settlement_reaching(&self, x: i32, y: i32) -> Option<Settlement> {
         let spacing = self.catalog.spacing;
         let (site_x, site_y) = (x.div_euclid(spacing), y.div_euclid(spacing));
@@ -565,8 +542,7 @@ impl WorldSettlements {
             .collect()
     }
 
-    /// Whether each column of `coords` is a street or an exit, in the same order: what the road
-    /// pass paves before anything is placed.
+    /// Whether each column of `coords` is a street or an exit, in the same order.
     pub fn streets_over(&self, coords: &[WorldCoord]) -> Vec<bool> {
         let street = Some(self.catalog.zone_of(ZoneRole::Street));
         self.zones_over(coords)
@@ -575,8 +551,7 @@ impl WorldSettlements {
             .collect()
     }
 
-    /// Whether each column of `coords` is a column the main road of its settlement takes from the
-    /// verge beside it, in the same order: with the street itself, a road two columns wide.
+    /// Whether each column of `coords` is a column the main road of its settlement takes from the verge beside it.
     pub fn widenings_over(&self, coords: &[WorldCoord]) -> Vec<bool> {
         let mut sites: HashMap<(i32, i32), Option<Settlement>> = HashMap::new();
         let spacing = self.catalog.spacing;
@@ -593,9 +568,7 @@ impl WorldSettlements {
             .collect()
     }
 
-    /// Whether each column of `coords` lies inside a block that stands (centre, residential, park
-    /// or the verge on its rim), in the same order: the ground the placement pass turfs before it
-    /// raises the lots.
+    /// Whether each column of `coords` lies inside a block that stands.
     pub fn blocks_over(&self, coords: &[WorldCoord]) -> Vec<bool> {
         self.zones_over(coords)
             .into_iter()
@@ -665,8 +638,7 @@ impl WorldSettlements {
         }
     }
 
-    /// How thickly an already resolved zone grows its greenery; `0` plants none, and the wilderness
-    /// outside every settlement grows none of its own (its woods are the biome's).
+    /// How thickly an already resolved zone grows its greenery; `0` plants none.
     pub fn greens_of(&self, zone: Option<usize>) -> f64 {
         match zone {
             Some(zone) => self.catalog.zones[zone].profile.greens,
@@ -674,9 +646,7 @@ impl WorldSettlements {
         }
     }
 
-    /// The spacing the greenery of `zone` keeps at `distance` columns from the nearest building:
-    /// tight where it hugs a wall, open out in the clearing, and a zone that grows more than the
-    /// catalogue's share tightens both ends of that range.
+    /// The spacing the greenery of `zone` keeps at `distance` columns from the nearest building.
     pub fn greens_spacing(&self, zone: Option<usize>, distance: f64) -> Option<f64> {
         let density = self.greens_of(zone);
         if density <= 0.0 {
@@ -689,8 +659,7 @@ impl WorldSettlements {
         Some((spacing / density).max(1.0))
     }
 
-    /// Where the grid of the site `(site_x, site_y)` starts and how many blocks it spans along each
-    /// axis, when the site hosts a settlement at all.
+    /// Where the grid of the site `(site_x, site_y)` starts and how many blocks it spans along each axis.
     fn frame_of_site(&self, site_x: i32, site_y: i32) -> Option<(WorldCoord, i32, i32)> {
         let key = (i64::from(site_x), i64::from(site_y));
         if lattice_at(self.site, key.0, key.1) >= self.catalog.chance {
@@ -752,7 +721,6 @@ impl WorldSettlements {
                 self.lay_lots(&mut settlement, i, j);
             }
         }
-        // The four arms run straight out of the ring around the middle block, in a pinwheel.
         let (ci, cj) = (cols / 2, rows / 2);
         settlement.exits = [cj, cj + 1, ci, ci + 1];
         Some(settlement)
@@ -824,9 +792,7 @@ impl WorldSettlements {
         candidates.last().map(|(index, _)| *index)
     }
 
-    /// Bends blocks out of the plain square, row by row: each one that is neither the centre nor
-    /// already part of a merge rolls whether it is notched, shrunk or merged with its `+x` or `+y`
-    /// neighbour, which then takes its zone and stays square.
+    /// Bends blocks out of the plain square, row by row: each one that is neither the centre nor already part.
     fn shape_blocks(&self, settlement: &mut Settlement) {
         let shares = settlement.layout.shapes;
         let (cols, rows) = (settlement.cols, settlement.rows);
@@ -892,11 +858,7 @@ impl WorldSettlements {
         }
     }
 
-    /// Lays the lots of block `(i, j)`: a park takes every cell of its zone on one colour of the
-    /// checkerboard, so it grows thick; any other block takes between `lots.min` and `lots.max` of
-    /// the cells of its outline that touch a street (with `inner_lots`, a residential block then
-    /// fills its inner cells behind them), on one colour of a checkerboard over the whole world so
-    /// no two lots ever touch, shuffled per block; a block with any such cell raises at least one.
+    /// Lays the lots of block `(i, j)`: a park takes every cell of its zone on one colour of the checkerboard.
     fn lay_lots(&self, settlement: &mut Settlement, i: i32, j: i32) {
         let Some(zone) = settlement.block_zone(i, j) else {
             return;
@@ -963,7 +925,6 @@ impl WorldSettlements {
             .filter(zone_all)
             .filter(|cell| park || inner || touches_street(cell))
             .collect();
-        // The plots beside a street first, shuffled; an inner row only fills in behind them.
         slots.sort_by_cached_key(|cell| {
             (
                 !park && !touches_street(cell),

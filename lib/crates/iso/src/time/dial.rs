@@ -1,6 +1,3 @@
-//! The day dial: where the clock sits on a round face (noon on top, midnight at the bottom, dawn on
-//! the left and sunset on the right) and which phase of the day rules there.
-
 use crate::lighting::{
     AFTERNOON_START_HOUR, BakePhase, DAWN_START_HOUR, DAY_START_HOUR, DUSK_START_HOUR,
     MORNING_START_HOUR, NIGHT_START_HOUR, SUNSET_START_HOUR, phase_at,
@@ -19,8 +16,7 @@ pub const PHASES: [BakePhase; 7] = [
     BakePhase::Night,
 ];
 
-/// The hours a phase spans, from its first hour to the first of the next; the night's end is
-/// counted past midnight.
+/// The hours a phase spans, from its first hour to the first of the next.
 pub const fn phase_hours(phase: BakePhase) -> (u64, u64) {
     match phase {
         BakePhase::Dawn => (DAWN_START_HOUR, MORNING_START_HOUR),
@@ -42,9 +38,7 @@ pub struct DayDial {
 }
 
 impl DayDial {
-    /// The dial for the clock at `tick` with `phase` ruling. The phase is the clock's own unless a
-    /// scripted run forces another; then the dial sits in the middle of that phase so that the
-    /// hand and the colours agree.
+    /// The dial for the clock at `tick` with `phase` ruling.
     pub fn at(tick: u64, phase: BakePhase) -> Self {
         let minutes = if phase_at(tick) == phase {
             (tick % TICKS_PER_DAY) * 24 * 60 / TICKS_PER_DAY
@@ -74,8 +68,7 @@ impl DayDial {
     }
 }
 
-/// The unit offset from the middle of the dial (x right, y down) of the body at `turn`: noon on
-/// top, midnight at the bottom, the dawn on the left and the sunset on the right.
+/// The unit offset from the middle of the dial (x right, y down) of the body at `turn`: noon on top.
 pub fn body_direction(turn: f32) -> (f32, f32) {
     let angle = (turn - 0.5) * std::f32::consts::TAU;
     (angle.sin(), -angle.cos())

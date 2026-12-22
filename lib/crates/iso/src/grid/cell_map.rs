@@ -1,5 +1,3 @@
-//! One value per world column, grouped by chunk with stable insertion order.
-
 use std::collections::HashMap;
 
 use super::coords::{

@@ -1,5 +1,3 @@
-//! Concrete implementations of the iso service traits for the Macroquad client.
-
 use std::collections::HashMap;
 
 use iso::player::physics::{ScreenDirections, get_walk_direction};
@@ -98,8 +96,7 @@ const SOUND_FILES: [(SoundEvent, &str); 24] = [
     (SoundEvent::ShopSell, "shop-sell.wav"),
 ];
 
-/// The pickup chime and the semitones it is bundled raised by: one resampled copy for each pitch the
-/// pickup combo reaches (see `harvest::combo::LADDER`) and the notes a rarity adds to it.
+/// The pickup chime and the semitones it is bundled raised by: one resampled copy.
 const PITCHED_STEPS: std::ops::RangeInclusive<i32> = 1..=MAX_PITCH;
 
 /// The highest raised copy: the top of the combo ladder plus the top of a legendary chord.
@@ -122,8 +119,7 @@ const LOOP_FILES: [(SoundLoop, &str); 13] = [
     (SoundLoop::Jetpack, "jetpack.wav"),
 ];
 
-/// The beds of the world the client bundles, all looping at once at their own volumes; see
-/// [`SOUND_FILES`].
+/// The beds of the world the client bundles, all looping at once at their own volumes; see [`SOUND_FILES`].
 const AMBIENT_FILES: [(AmbientLoop, &str); 4] = [
     (AmbientLoop::Wind, "wind.wav"),
     (AmbientLoop::Geyser, "geyser.wav"),
@@ -134,12 +130,10 @@ const AMBIENT_FILES: [(AmbientLoop, &str); 4] = [
 /// Below this a bed is stopped rather than played inaudibly.
 const AMBIENT_SILENCE: f64 = 0.005;
 
-/// Most one-shots kept in [`MacroquadAudio::events`]; past it the oldest half is dropped, so a long
-/// session does not grow the record without end.
+/// Most one-shots kept in [`MacroquadAudio::events`]; past it the oldest half is dropped.
 const EVENTS_KEPT: usize = 4096;
 
-/// Loads `files` from `content/sounds/` together, warning about and skipping any that cannot be
-/// loaded.
+/// Loads `files` from `content/sounds/` together, warning about and skipping any that cannot be loaded.
 async fn load_sounds<K: std::hash::Hash + Eq + Copy>(files: &[(K, &str)]) -> HashMap<K, Sound> {
     let loaded = crate::ui::join_in_groups(files.iter().map(|(key, file)| async move {
         let path = sound_path(&format!("content/sounds/{file}"));
@@ -175,8 +169,7 @@ async fn load_pitched() -> HashMap<i32, Sound> {
     copies
 }
 
-/// The beds that were already audible when their sound arrived, with the level each plays at: the
-/// ones to start now.
+/// The beds that were already audible when their sound arrived, with the level each plays at: the ones.
 fn beds_to_start(
     levels: &HashMap<AmbientLoop, f64>,
     arrived: impl Iterator<Item = AmbientLoop>,
@@ -210,14 +203,12 @@ pub struct MacroquadAudio {
     ambient: HashMap<AmbientLoop, Sound>,
     /// The level each bed plays at; a bed missing or at zero is stopped.
     ambient_levels: HashMap<AmbientLoop, f64>,
-    /// The beds still loading: they start after the first frame, since the game does not need them
-    /// to begin.
+    /// The beds still loading: they start after the first frame, since the game does not need them to begin.
     late_ambient: Option<Coroutine<HashMap<AmbientLoop, Sound>>>,
 }
 
 impl MacroquadAudio {
-    /// Loads the one-shots and the loops together; the ambient beds, the biggest files, are fetched
-    /// in the background and picked up by [`Self::poll_ambient`].
+    /// Loads the one-shots and the loops together; the ambient beds, the biggest files, are fetched.
     pub async fn load() -> Self {
         let (sounds, loops) = futures::join!(load_sounds(&SOUND_FILES), load_sounds(&LOOP_FILES));
         let pitched = load_pitched().await;
@@ -230,8 +221,7 @@ impl MacroquadAudio {
         }
     }
 
-    /// Takes the ambient beds in once they have loaded, starting any that was already meant to be
-    /// audible; call it once a frame.
+    /// Takes the ambient beds in once they have loaded, starting any that was already meant to be audible.
     pub fn poll_ambient(&mut self) {
         let Some(beds) = self.late_ambient.as_ref().and_then(Coroutine::retrieve) else {
             return;

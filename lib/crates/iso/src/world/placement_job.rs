@@ -1,5 +1,3 @@
-//! The entity placement of a discovered chunk, computed off the frame's critical path.
-
 #[cfg(not(target_arch = "wasm32"))]
 use std::thread::JoinHandle;
 
@@ -17,15 +15,13 @@ use super::terrain_world::connect_roads_into;
 use crate::entities::decor::place_decor;
 use crate::entities::eviction::evict_unsupported;
 
-/// The outcome of one chunk's placement: the columns with any roads materialized, and its entities
-/// in column order.
+/// The outcome of one chunk's placement: the columns with any roads materialized, and its entities.
 pub(crate) struct PlacementOutcome {
     pub(crate) columns: Vec<TerrainColumn>,
     pub(crate) entities: Vec<Entity>,
 }
 
-/// The content one chunk's placement reads: the world's biomes, its wfc weights and the settlement
-/// zones that reshape them.
+/// The content one chunk's placement reads: the world's biomes, its wfc weights and the settlement zones.
 #[derive(Clone)]
 pub(crate) struct ChunkContent {
     pub(crate) biomes: Option<WorldBiomes>,
@@ -33,8 +29,7 @@ pub(crate) struct ChunkContent {
     pub(crate) settlements: Option<WorldSettlements>,
 }
 
-/// Grows grass on the bare ground of every column `blocks` marks, so a village block on a dirt
-/// patch can still raise its houses; returns how many columns it turfed.
+/// Grows grass on the bare ground of every column `blocks` marks.
 fn turf(columns: &mut [TerrainColumn], blocks: &[bool]) -> usize {
     let mut turfed = 0;
     for (column, &block) in columns.iter_mut().zip(blocks) {
@@ -46,8 +41,7 @@ fn turf(columns: &mut [TerrainColumn], blocks: &[bool]) -> usize {
     turfed
 }
 
-/// Freezes the grass of the snowy biomes that lies in one of their lakes, outside the settlements:
-/// walkable ice that grows nothing.
+/// Freezes the grass of the snowy biomes that lies in one of their lakes, outside the settlements.
 fn freeze(columns: &mut [TerrainColumn], biomes: &WorldBiomes, settled: &[bool]) {
     for (column, &built) in columns.iter_mut().zip(settled) {
         if !built
@@ -70,8 +64,7 @@ enum TaskStage {
     Done(Option<PlacementOutcome>),
 }
 
-/// One chunk's placement as steps: every step is a bounded unit of work, so a build without
-/// threads can run them a few milliseconds per frame. Running them all is the same placement.
+/// One chunk's placement as steps: every step is a bounded unit of work.
 pub(crate) struct PlacementTask {
     columns: Vec<TerrainColumn>,
     catalog: EntityCatalog,
@@ -133,8 +126,6 @@ impl PlacementTask {
                         .zip(roads)
                         .zip(&self.columns)
                         .map(|((street, road), column)| {
-                            // The roads between sites skip the small dirt patches: they stop at one
-                            // edge and pick up at the other.
                             street || (road && column.surface != TerrainMaterial::Ground)
                         })
                         .collect();
@@ -251,8 +242,7 @@ impl PlacementJob {
         }
     }
 
-    /// Lines the placement up as steps, for the builds and platforms without threads; nothing runs
-    /// until [`PlacementJob::advance`] or a wait.
+    /// Lines the placement up as steps, for the builds and platforms without threads.
     #[cfg(target_arch = "wasm32")]
     pub(crate) fn spawn(
         coord: ChunkCoord,
@@ -276,8 +266,7 @@ impl PlacementJob {
         }
     }
 
-    /// Runs a stepped job until `out_of_time` says stop (after at least one step); threads need
-    /// nothing. Returns whether the outcome is ready.
+    /// Runs a stepped job until `out_of_time` says stop (after at least one step); threads need nothing.
     pub(crate) fn advance(&mut self, out_of_time: &mut dyn FnMut() -> bool) -> bool {
         match &mut self.state {
             State::Stepped(task) => task.run(out_of_time),

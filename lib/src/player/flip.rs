@@ -1,10 +1,7 @@
-//! The front flip the player turns in the air when it jumps a second time.
-
 /// Real milliseconds a whole somersault takes, about the air time of a second jump.
 pub const FLIP_MS: f64 = 520.0;
 
-/// Real milliseconds the rest of a somersault takes once a landing has cut it short, so that the
-/// body finishes the turn it was in instead of snapping upright.
+/// Real milliseconds the rest of a somersault takes once a landing has cut it short.
 pub const FLIP_LANDING_MS: f64 = 110.0;
 
 /// What the player did since the frame before, as far as the somersault is concerned.
@@ -43,8 +40,7 @@ impl Default for FlipMotion {
 }
 
 impl FlipMotion {
-    /// Takes one frame into account and answers with how much of the somersault is turned, from
-    /// `0.0` to `1.0`, or `None` when the player is drawn upright.
+    /// Takes one frame into account and answers with how much of the somersault is turned, from `0.0` to `1.0`.
     pub fn advance(&mut self, moment: FlipMoment) -> Option<f64> {
         if moment.landings != self.seen_landings {
             self.seen_landings = moment.landings;

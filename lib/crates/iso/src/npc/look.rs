@@ -1,5 +1,3 @@
-//! What tells one character from another: a tint over its artwork and its size.
-
 use crate::ai::NpcKind;
 use crate::player::DustRandom;
 
@@ -15,8 +13,7 @@ pub struct NpcLook {
     pub scale: f64,
 }
 
-/// The look of the character `id` of `kind`: always the same for the same character, so it comes
-/// back looking as it did when its chunk is born again.
+/// The look of the character `id` of `kind`: always the same for the same character.
 pub fn npc_look(kind: NpcKind, id: u64) -> NpcLook {
     let rule = kind.look_rule();
     let (small, large) = rule.scale;

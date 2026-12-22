@@ -1,22 +1,17 @@
-//! Entity instances and their spatial footprint, independent of rendering.
-
 use crate::entities::blueprint::{
     EntityBlueprint, EntityEffect, EntityLengthAxis, EntityShape, EntitySway, footprint_size,
 };
 use crate::grid::WorldCoord;
 use crate::projection::GridPoint;
 
-/// How an entity blocks movement, block by block: a single fraction for the whole footprint, or one
-/// fraction per occupied cell (along the footprint axis, or row by row over the whole footprint).
+/// How an entity blocks movement, block by block: a single fraction for the whole footprint.
 #[derive(Clone, Debug, PartialEq)]
 pub enum EntityCollision {
     /// Same fraction for every occupied cell.
     Uniform(f64),
-    /// One fraction per cell along the footprint axis, or per cell of the whole footprint read row
-    /// by row from the anchor.
+    /// One fraction per cell along the footprint axis, or per cell.
     PerCell(Vec<f64>),
-    /// One square over the middle of the whole footprint: its side as a fraction of the footprint's
-    /// longer side.
+    /// One square over the middle of the whole footprint: its side as a fraction of the footprint's longer side.
     Whole(f64),
 }
 
@@ -215,8 +210,7 @@ impl Entity {
         )
     }
 
-    /// Where the cell at grid `(x, y)` sits in the footprint, as (cells along the axis, cells
-    /// across it), or `None` outside it.
+    /// Where the cell at grid `(x, y)` sits in the footprint, as (cells along the axis, cells across it).
     fn slot_at(&self, x: i32, y: i32) -> Option<(i32, i32)> {
         let (nx, ny) = self.size();
         let (dx, dy) = (x - self.x, y - self.y);
@@ -229,14 +223,12 @@ impl Entity {
         })
     }
 
-    /// Whether the entity's drawing is cut into strips from left to right across the screen (an
-    /// `x` axis) or from right to left (see [`strip_origin`]).
+    /// Whether the entity's drawing is cut into strips from left to right across the screen.
     pub fn strips_from_left(&self) -> bool {
         self.data.length_axis != Some(EntityLengthAxis::Y)
     }
 
-    /// Where the collision square of footprint column `(x, y)` is centred, when it is not the
-    /// column's own middle: the middle of the footprint for a whole-footprint collision.
+    /// Where the collision square of footprint column `(x, y)` is centred, when it is not the column's own middle.
     pub fn collision_centre(&self, x: i32, y: i32) -> Option<GridPoint> {
         let Some(EntityCollision::Whole(_)) = self.data.collision else {
             return None;
@@ -249,8 +241,7 @@ impl Entity {
         })
     }
 
-    /// Side of the square, centred on column `(x, y)`, the entity blocks movement in, as a fraction
-    /// of the block.
+    /// Side of the square, centred on column `(x, y)`, the entity blocks movement in, as a fraction of the block.
     pub fn collision_at(&self, x: i32, y: i32) -> f64 {
         let Some((along, across)) = self.slot_at(x, y) else {
             return 0.0;
@@ -274,14 +265,12 @@ impl Entity {
     }
 }
 
-/// Strips a footprint of `size` cells along grid `x` and `y` is drawn in: one per screen column its
-/// cells cover.
+/// Strips a footprint of `size` cells along grid `x` and `y` is drawn in: one per screen column its cells cover.
 pub fn strip_count(size: (i32, i32)) -> i32 {
     size.0 + size.1 - 1
 }
 
-/// The footprint cell, as an offset from the anchor, whose screen column the first strip starts at:
-/// the leftmost column when strips run `from_left`, the rightmost otherwise.
+/// The footprint cell, as an offset from the anchor.
 pub fn strip_origin(size: (i32, i32), from_left: bool) -> (i32, i32) {
     if from_left {
         (0, size.1 - 1)
@@ -291,10 +280,6 @@ pub fn strip_origin(size: (i32, i32), from_left: bool) -> (i32, i32) {
 }
 
 /// The footprint cell, as an offset from the anchor, that keys the `index`-th strip of the drawing.
-/// A screen column holds the cells on one diagonal of the footprint; the strip takes the key of the
-/// farthest of them, so whatever stands inside the footprint is drawn over the strips it is level
-/// with or behind, and whatever stands outside sorts against the footprint as a whole. For a
-/// one-row footprint this is simply the cell the strip stands on.
 pub fn strip_cell(size: (i32, i32), from_left: bool, index: i32) -> (i32, i32) {
     strip_cells(size, from_left, index)
         .last()
@@ -302,9 +287,7 @@ pub fn strip_cell(size: (i32, i32), from_left: bool, index: i32) -> (i32, i32) {
         .unwrap_or((0, 0))
 }
 
-/// Every footprint cell (offsets from the anchor) in the screen column of the `index`-th strip, from
-/// the one nearest the camera to the farthest. The drawing of a column is cut across where these
-/// cells meet, so each part takes the key of the cell it stands on.
+/// Every footprint cell (offsets from the anchor) in the screen column of the `index`-th strip.
 pub fn strip_cells(size: (i32, i32), from_left: bool, index: i32) -> Vec<(i32, i32)> {
     let column = if from_left {
         index - (size.1 - 1)
@@ -325,8 +308,7 @@ pub fn get_entity_footprint(
     get_area_footprint(anchor, length, 1, axis)
 }
 
-/// Columns covered by a footprint of `length` blocks along `axis` and `width` rows across it,
-/// anchored at `anchor`, row by row (the anchor's row first).
+/// Columns covered by a footprint of `length` blocks along `axis` and `width` rows across it.
 pub fn get_area_footprint(
     anchor: WorldCoord,
     length: i32,

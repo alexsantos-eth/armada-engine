@@ -1,5 +1,3 @@
-//! The stats: the world readout, the performance lines and transient messages, as plain text.
-
 use iso::player::physics::PlayerState;
 use iso::services::{UiEvent, UiService};
 use macroquad::prelude::*;
@@ -64,7 +62,6 @@ pub(crate) fn push_hud_update(
         y: player.y,
         elevation,
         motion: match player.swim {
-            // In the water: how far under the surface the body is (plunge vs floating).
             Some(swim) => format!(
                 "{:?} {} · {:.2} bajo el agua",
                 player.motion,

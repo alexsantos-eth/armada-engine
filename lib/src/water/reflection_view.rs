@@ -1,5 +1,3 @@
-//! What the water shows of the scene: the reflections of the things standing around it.
-
 use iso::assets::{SpriteFrame, SpriteLayout};
 use iso::projection::{ProjectionConfig, ScreenPoint};
 use iso::water::{
@@ -13,8 +11,7 @@ use crate::assets::sprites::{SpriteDraw, ground_key};
 /// How opaque what the water mirrors is drawn.
 pub const REFLECTION_ALPHA: f32 = 1.0;
 
-/// What the water multiplies the artwork by: a subtle blue cast, `#9ac6ff`, at
-/// [`REFLECTION_ALPHA`], in one colour because the shader multiplies.
+/// What the water multiplies the artwork by: a subtle blue cast, `#9ac6ff`, at [`REFLECTION_ALPHA`].
 pub const REFLECTION_TINT: Color = Color::new(
     0x9a as f32 / 255.0,
     0xc6 as f32 / 255.0,
@@ -22,23 +19,20 @@ pub const REFLECTION_TINT: Color = Color::new(
     REFLECTION_ALPHA,
 );
 
-/// Reflections draw in the layer of the shadows baked on the ground: over the water's own block,
-/// under whatever stands on the water or in front of it, under the player.
+/// Reflections draw in the layer of the shadows baked on the ground: over the water's own block.
 pub const REFLECTION_LAYER: i32 = crate::lighting::shadow_view::GROUND_SHADOW_LAYER;
 
-/// How far from its drawing the water still shows of something, in blocks: the search window opens
-/// that many cells in either direction.
+/// How far from its drawing the water still shows of something, in blocks: the search window opens.
 pub const MAX_REFLECTION_DROP: f64 = 4.0;
 
 /// The water of one cell, to something being mirrored in it.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct WaterCell {
-    /// The level its top is drawn at, in blocks, which is the plane things are mirrored in.
+    /// The level its top is drawn at, in blocks.
     pub level: f64,
     /// The elevation it sorts by, in blocks: the column's own, like its terrain and its shadows.
     pub elevation: f64,
-    /// How far each corner of its top lies from the shore, in cells, from the corner towards the
-    /// camera, clockwise: what the water's colour and foam read, so they carry across cells.
+    /// How far each corner of its top lies from the shore, in cells, from the corner towards the camera, clockwise.
     pub shore: [f32; 4],
 }
 
@@ -47,14 +41,11 @@ pub struct WaterCell {
 pub enum Reflected {
     /// A sprite the scene drew standing up, which the water shows upside down.
     Standing,
-    /// Artwork that is already drawn as the water shows it — an asset's own reflection, the view of
-    /// its underside, which hangs from where its feet are and goes down with the water line.
+    /// Artwork that is already drawn as the water shows it — an asset's own reflection, the view of its underside.
     AsDrawn,
 }
 
-/// The sprite being mirrored and the ground it stands on: the atlas slot it draws from, the
-/// artwork's place on screen, and where its feet are, in blocks above the ground — `lift` included
-/// for a jump, whose arc the water shows too.
+/// The sprite being mirrored: its atlas slot, screen place and feet height.
 #[derive(Clone, Copy, Debug)]
 pub struct ReflectionSprite {
     /// Atlas texture the artwork is cut from.
@@ -71,8 +62,7 @@ pub struct ReflectionSprite {
     pub lift: f64,
 }
 
-/// What the water lays over one copy of a smeared reflection: its own tint, as opaque over the
-/// copies already drawn as that copy weighs in the blur.
+/// What the water lays over one copy of a smeared reflection: its own tint.
 fn smeared_tint(alpha: f64) -> Color {
     Color {
         a: REFLECTION_ALPHA * alpha as f32,
@@ -80,9 +70,7 @@ fn smeared_tint(alpha: f64) -> Color {
     }
 }
 
-/// Queues what the water shows of `sprite`, cut to the water cells it falls on.
-/// Whether the reflection of a sprite laid out as `layout`, its feet at `feet_y`, can reach a
-/// screen of `screen` pixels: it hangs at most [`MAX_REFLECTION_DROP`] blocks below the feet.
+/// Queues what the water shows of `sprite`.
 pub fn reflection_may_show(
     layout: SpriteLayout,
     feet_y: f64,

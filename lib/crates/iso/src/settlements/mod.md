@@ -55,6 +55,8 @@ Este dominio no coloca nada ni modifica el terreno (solo lo consulta): responde 
 
 - [`zone_of`](catalog.rs) — El índice de la primera zona que juega `role`; la validación garantiza que todo rol tiene una.
   - Firma: `pub fn zone_of(&self, role: ZoneRole) -> usize {`
+- [`SettlementCatalog::plot`](catalog.rs) — El peso con que las columnas libres de una parcela de 2×2 se visten con el plano en `index`.
+  - Firma: `pub fn plot(&self, index: usize) -> f64 {`
 
 #### Constantes
 
@@ -159,6 +161,18 @@ Este dominio no coloca nada ni modifica el terreno (solo lo consulta): responde 
 
 - [`Settlement::zone_at`](field.rs) — La zona de la columna dentro de este poblado: la manzana (o su verge, si da a una calle por `+x` o `+y`), la calle que la rodea, la salida o la franja de borde; `None` fuera.
   - Firma: `pub fn zone_at(&self, x: i32, y: i32) -> Option<usize> {`
+- [`Settlement::gates`](field.rs) — El extremo exterior de cada camino que sale del poblado, en el orden oeste, este, norte, sur.
+  - Firma: `pub fn gates(&self) -> [WorldCoord; 4] {`
+- [`Settlement::signposts`](field.rs) — Un letrero en el extremo exterior de cada camino que sale del poblado, en la orilla del camino.
+  - Firma: `pub fn signposts(&self) -> Vec<Signpost> {`
+- [`Settlement::is_widening`](field.rs) — Si `(x, y)` es la columna que el camino principal toma de su orilla: la del lado de `y` bajo.
+  - Firma: `pub fn is_widening(&self, x: i32, y: i32) -> bool {`
+- [`WorldSettlements::spawn_gate`](field.rs) — Una columna en un camino del poblado más cercano al origen del mundo, donde aparece un jugador nuevo.
+  - Firma: `pub fn spawn_gate(&self) -> Option<WorldCoord> {`
+- [`WorldSettlements::widenings_over`](field.rs) — Si cada columna de `coords` es una que el camino principal de su poblado toma de la orilla de al lado.
+  - Firma: `pub fn widenings_over(&self, coords: &[WorldCoord]) -> Vec<bool> {`
+- [`WorldSettlements::signposts_in`](field.rs) — Todo letrero de los poblados cuyos sitios tocan `area`, conservado si cae dentro.
+  - Firma: `pub fn signposts_in(&self, area: WorldRect) -> Vec<Signpost> {`
 
 #### Tipos
 
@@ -173,3 +187,15 @@ Este dominio no coloca nada ni modifica el terreno (solo lo consulta): responde 
 
 - [`Lot`](field.rs) — Un lote: la columna donde se levanta el edificio, la zona cuyos pesos lo eligen y la esquina baja de su manzana, con la que una zona `uniform` hace una sola elección por manzana.
   - Declaración: `pub struct Lot { pub anchor: WorldCoord, pub zone: usize, pub block: WorldCoord, }`
+
+#### Constantes
+
+- [`SPAWN_SITE_RINGS`](field.rs) — Anillos de sitios candidatos alrededor del origen que recorre la aparición buscando un poblado.
+  - Declaración: `pub const SPAWN_SITE_RINGS: i32 = 3;`
+
+### `network.rs`
+
+#### Funciones y métodos
+
+- [`WorldSettlements::roads_over`](network.rs) — Si cada columna de `coords` está en un camino entre sitios, en el mismo orden.
+  - Firma: `pub fn roads_over(&self, coords: &[WorldCoord]) -> Vec<bool> {`

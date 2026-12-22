@@ -1,5 +1,3 @@
-//! Deterministic road carving between data-selected access points.
-
 use std::collections::{HashMap, HashSet};
 
 use crate::grid::{WorldCoord, WorldRect};
@@ -102,8 +100,7 @@ pub fn connect_roads(
     connected
 }
 
-/// Paves every land column `streets` marks, in column order, and lays the stairs its climbs need;
-/// returns how many columns it paved.
+/// Paves every land column `streets` marks, in column order, and lays the stairs its climbs need.
 pub fn pave(columns: &mut [TerrainColumn], streets: &[bool]) -> usize {
     let mut paved = 0;
     for (column, &street) in columns.iter_mut().zip(streets) {
@@ -117,9 +114,7 @@ pub fn pave(columns: &mut [TerrainColumn], streets: &[bool]) -> usize {
     paved
 }
 
-/// Keeps of the main road's extra columns only those on level ground: the cell, the street cell it
-/// widens and their neighbours along the road all stand at one height. Where the road climbs a
-/// second column would raise a second flight of stairs parallel to the first, so it stays one wide.
+/// Keeps of the main road's extra columns only those on level ground: the cell, the street cell it widens.
 pub fn level_widenings(
     columns: &[TerrainColumn],
     streets: &[bool],
@@ -159,8 +154,7 @@ pub fn level_widenings(
         .collect()
 }
 
-/// Turns the road blocks that stand one level over the road beside them into flights of stairs,
-/// returning how many it laid.
+/// Turns the road blocks that stand one level over the road beside them into flights of stairs.
 pub fn place_stairs(columns: &mut [TerrainColumn]) -> usize {
     let roads: HashMap<_, _> = columns
         .iter()
@@ -176,7 +170,6 @@ pub fn place_stairs(columns: &mut [TerrainColumn]) -> usize {
         })
         .collect();
     candidates.sort_by_key(|&(index, _)| (columns[index].coord.x, columns[index].coord.y));
-    // Flights laid by an earlier pass count too, or a second pass raises one beside them.
     let mut axes: HashMap<WorldCoord, bool> = columns
         .iter()
         .filter(|column| column.surface == TerrainMaterial::Stairs)
@@ -189,8 +182,6 @@ pub fn place_stairs(columns: &mut [TerrainColumn]) -> usize {
     for (index, direction) in candidates {
         let coord = columns[index].coord;
         let along_x = direction.x != 0;
-        // Beside it, a flight across the other way or one running parallel is a second stair on the
-        // same step: only the flight ahead or behind (the next level) may touch.
         let crowded = [(1, 0), (0, 1), (-1, 0), (0, -1)]
             .into_iter()
             .any(|(dx, dy)| {

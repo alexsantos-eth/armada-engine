@@ -27,6 +27,13 @@ commit: `feature/pr-screenshots`, `fix/player-clipping-on-stairs`, `release/0.27
   del código que cambias: las que el PR añade o modifica más las que
   `.github/pr-screenshots-map.txt` asocia a los archivos tocados (formato en `lib/docs/TESTBED.md`).
 
+# Comentarios
+
+En `lib/` solo hay un comentario: un `///` de una línea (máx. 110 caracteres) sobre cada constante,
+función, método, tipo, campo o variante, declarativo (qué es, no cómo se hace). Nada de `//`, de
+comentarios al final de línea ni de `//!`: el detalle va en el `mod.md` de la carpeta. Lo valida
+`.github/scripts/check-comments.py` (check `Comments`; los `*.test.rs` están exentos).
+
 # Interfaz
 
 Todo cambio de UI (HUD, controles táctiles, menús, diálogos, iconos) sigue la skill `armada-ui`:

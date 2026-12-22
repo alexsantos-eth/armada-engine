@@ -16,9 +16,7 @@ pub enum MapCell {
     },
 }
 
-/// The cells within `radius` columns of a centre column, row by row. Screen right is world
-/// `+x` and screen down is world `-y`, so a map turned a quarter-eighth anticlockwise is the
-/// isometric view the game draws.
+/// The cells within `radius` columns of a centre column, row by row.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct MapGrid {
     radius: i32,
@@ -26,8 +24,7 @@ pub struct MapGrid {
 }
 
 impl MapGrid {
-    /// Reads the columns around `centre` through `column`, which answers `None` for a column whose
-    /// chunk was never discovered, and `snowy` tells whether a column lies in a snowy biome.
+    /// Reads the columns around `centre` through `column`, which answers `None`.
     pub fn sample(
         centre: (i32, i32),
         radius: i32,

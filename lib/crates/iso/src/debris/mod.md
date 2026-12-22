@@ -22,6 +22,14 @@ La vista (`src/harvest/debris_view.rs`) pone el sprite de cada pieza en pantalla
   - Firma: `pub fn of_sprite(&self, sprite: &str) -> Option<&EntityParts> {`
 - [`model_to_grid`](parts.rs) — Dónde cae en el suelo un punto del modelo, en columnas desde el centro del ancla; la x y la y del modelo se cambian y se invierten.
   - Firma: `pub fn model_to_grid(x: f64, y: f64) -> GridPoint {`
+- [`PartsCatalog::len`](parts.rs) — Cuántas entidades conoce el catálogo.
+  - Firma: `pub fn len(&self) -> usize {`
+- [`PartsCatalog::is_empty`](parts.rs) — Si el catálogo no conoce ninguna entidad.
+  - Firma: `pub fn is_empty(&self) -> bool {`
+- [`footprint_offset`](parts.rs) — Cuánto se aleja el volumen de la entidad del centro de su casilla ancla, en columnas: una huella corre hacia +x.
+  - Firma: `pub fn footprint_offset(tiles: [u32; 3]) -> GridPoint {`
+- [`shift_to_grid`](parts.rs) — Las columnas que el sprite de una pieza ancha se renderizó fuera de su pie: se apoya en el lienzo de 2x2.
+  - Firma: `pub fn shift_to_grid(shift: [f64; 2]) -> GridPoint {`
 
 #### Constantes
 
@@ -49,6 +57,10 @@ La vista (`src/harvest/debris_view.rs`) pone el sprite de cada pieza en pantalla
   - Firma: `pub fn blast(parts: &EntityParts, seed: u64) -> Vec<Fragment> {`
 - [`pose_at`](blast.rs) — Cómo se ve un fragmento `ms` después de la explosión; `None` cuando ya no está.
   - Firma: `pub fn pose_at(fragment: &Fragment, ms: f64) -> Option<Pose> {`
+- [`rest_of`](blast.rs) — Dónde acaba tendido `fragment`, en columnas desde el centro del ancla: donde termina su rebote.
+  - Firma: `pub fn rest_of(fragment: &Fragment) -> [f64; 2] {`
+- [`look_at`](blast.rs) — La parte de su tamaño a la que se dibuja una pieza y su opacidad `ms` después de la explosión; `None` cuando ya no está.
+  - Firma: `pub fn look_at(ms: f64) -> Option<(f64, f64)> {`
 
 #### Constantes
 
@@ -79,3 +91,27 @@ La vista (`src/harvest/debris_view.rs`) pone el sprite de cada pieza en pantalla
   - Declaración: `pub struct Pose { pub at: [f64; 3], pub scale: f64, pub alpha: f64 }`
 
 **Entidades largas.** Una huella de varias casillas corre hacia +x y +y desde su ancla, así que el modelo se dibuja desde la esquina lejana: `footprint_offset(tiles)` suma `tiles - 1` columnas al punto de partida de cada pieza (`blast`), y una entidad de 1×1 queda igual.
+
+### `fall.rs`
+
+#### Funciones y métodos
+
+- [`Body::thrown`](fall.rs) — El cuerpo de `fragment` lanzado desde la casilla centrada en `origin`, cuya entidad estaba sobre el bloque `base`.
+  - Firma: `pub fn thrown(fragment: &Fragment, origin: [f64; 2], base: f64) -> Self {`
+- [`Body::step`](fall.rs) — Avanza la caída un [`FALL_STEP`] sobre `ground`, que dice qué hay en cada columna.
+  - Firma: `pub fn step(&mut self, ground: &dyn Fn(i32, i32) -> Option<Floor>) {`
+- [`settle`](fall.rs) — Deja volar `fragment` desde la casilla centrada en `origin` (su entidad sobre el bloque `base`) hasta que se asienta.
+  - Firma: `pub fn settle( fragment: &Fragment, origin: [f64; 2], base: f64, ground: &dyn Fn(i32, i32) -> Option<Floor>, ) -> Body {`
+
+#### Constantes
+
+- [`FALL_STEP`](fall.rs) — Segundos de un paso de la caída.
+  - Declaración: `pub const FALL_STEP: f64 = 1.0 / 120.0;`
+- [`FALL_LIMIT`](fall.rs) — Segundos tras los cuales una pieza que no se ha asentado se deja en reposo donde está.
+  - Declaración: `pub const FALL_LIMIT: f64 = 4.0;`
+- [`REST_SPEED`](fall.rs) — Bloques por segundo por debajo de los cuales un rebote deja de serlo: la pieza se queda tendida.
+  - Declaración: `pub const REST_SPEED: f64 = 0.9;`
+- [`WALL_BOUNCE`](fall.rs) — Parte de su velocidad lateral que conserva una pieza al chocar con una columna más alta y volver atrás.
+  - Declaración: `pub const WALL_BOUNCE: f64 = 0.35;`
+- [`WATER_DRAG`](fall.rs) — Parte de su velocidad lateral que conserva una pieza al caer al agua, que se la quita casi toda.
+  - Declaración: `pub const WATER_DRAG: f64 = 0.15;`

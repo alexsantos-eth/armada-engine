@@ -1,11 +1,9 @@
-//! A scripted run in flight: the steps left, where its output goes, and what it has to say.
-
 use std::path::{Path, PathBuf};
 
 use iso::lighting::BakePhase;
 use iso::testbed::{Report, ReportEntity, ReportPlayer, Scene, SceneStep, Script, ScriptFrame};
 
-/// The name a report gives a phase of the day, in the words a scene names it by.
+/// The name a report gives a phase of the day.
 pub(crate) const fn phase_name(phase: BakePhase) -> &'static str {
     match phase {
         BakePhase::Dawn => "dawn",

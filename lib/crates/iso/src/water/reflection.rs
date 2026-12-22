@@ -1,5 +1,3 @@
-//! What the water shows of the things standing around it.
-
 use crate::assets::SpriteLayout;
 use crate::projection::{GridPoint, ProjectionConfig, project_block};
 
@@ -38,8 +36,7 @@ pub struct ReflectedSprite {
     pub flip_v: bool,
 }
 
-/// The reflection of the sprite drawn into `layout`: the same drawing upside down about
-/// `waterline`, as wide as it is and straight below it.
+/// The reflection of the sprite drawn into `layout`: the same drawing upside down about `waterline`.
 pub fn mirror_sprite(layout: SpriteLayout, waterline: f64) -> ReflectedSprite {
     ReflectedSprite {
         rect: SpriteLayout {
@@ -50,8 +47,7 @@ pub fn mirror_sprite(layout: SpriteLayout, waterline: f64) -> ReflectedSprite {
     }
 }
 
-/// A sprite that is already drawn as the water shows it, unflipped: its feet at the caster's, then
-/// `drop` lower, the distance from the caster's feet down to the water line.
+/// A sprite that is already drawn as the water shows it, unflipped: its feet at the caster's.
 pub fn lay_on_water(layout: SpriteLayout, drop: f64) -> ReflectedSprite {
     ReflectedSprite {
         rect: SpriteLayout {
@@ -77,8 +73,7 @@ pub fn cell_top(cell: (i32, i32), level: f64, projection: ProjectionConfig) -> [
     })
 }
 
-/// The cells whose tops a reflection could fall on, as inclusive `((min_x, min_y), (max_x,
-/// max_y))`, or `None` when it falls nowhere a cell could be.
+/// The cells whose tops a reflection could fall on, as inclusive `((min_x, min_y), (max_x, max_y))`.
 pub fn reflection_cells(
     sprite: &ReflectedSprite,
     level: f64,
@@ -172,8 +167,7 @@ pub fn blur_radius(depth: f64) -> f64 {
     (BLUR_AT_SURFACE + BLUR_PER_PIXEL * depth.max(0.0)).min(MAX_BLUR)
 }
 
-/// One of the copies a reflection is smeared into: how far below the reflection it is drawn, and
-/// how opaque it is drawn over the copies before it.
+/// One of the copies a reflection is smeared into: how far below the reflection it is drawn.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct BlurTap {
     /// Pixels deeper into the water than the reflection itself.

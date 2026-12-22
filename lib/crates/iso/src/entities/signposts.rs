@@ -1,6 +1,3 @@
-//! The signposts of the roads that run out of a settlement: a post with an arrow board beside the
-//! road, pointing the way in.
-
 use crate::entities::blueprint::EntityCatalog;
 use crate::entities::entity::Entity;
 use crate::entities::placement::{PlacementContext, find_placement};
@@ -22,8 +19,7 @@ pub fn signpost_id(toward: WorldCoord) -> &'static str {
     }
 }
 
-/// Raises the signposts of `settlements` that stand in `columns`; one that does not fit (water,
-/// a tree, a building) is skipped. The way each one points comes from the road it stands beside.
+/// Raises the signposts of `settlements` that stand in `columns`; one that does not fit.
 pub fn raise_signposts(
     columns: &[TerrainColumn],
     catalog: &EntityCatalog,
@@ -59,8 +55,6 @@ pub fn raise_signposts(
         let Some(blueprint) = catalog.entities.iter().find(|blueprint| blueprint.id == id) else {
             continue;
         };
-        // The verge is often taken by then: try the cells further in along the road and the next
-        // one out from it, nearest first.
         let side = WorldCoord {
             x: post.toward.y.abs(),
             y: post.toward.x.abs(),

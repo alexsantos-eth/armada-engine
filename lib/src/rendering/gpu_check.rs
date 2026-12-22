@@ -1,10 +1,3 @@
-//! Runs checks that need a real OpenGL context inside `cargo test`.
-//!
-//! Macroquad opens one window per process, so the checks of a suite run together in a child
-//! process: the test re-executes its own binary with `ARMADA_GPU_SUITE` set, the child opens a
-//! hidden-size window and runs every check, and the parent asserts that the child passed. Where no
-//! display is reachable the suite is skipped; in CI it runs on Mesa's llvmpipe under xvfb.
-
 use std::panic::AssertUnwindSafe;
 use std::process::Command;
 

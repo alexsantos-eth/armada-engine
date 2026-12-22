@@ -1,7 +1,3 @@
-//! How loud the world sounds from where the player stands: the fall-off with distance, the mixing
-//! of several sources of one kind, the easing of a bed from one level to the next, and the levels
-//! of the wind and the birds.
-
 use crate::ai::NpcKind;
 use crate::lighting::BakePhase;
 use crate::npc::Npc;
@@ -13,24 +9,19 @@ use super::audio::SoundEvent;
 pub const HEARING_NEAR: f64 = 1.5;
 /// Columns beyond which a source is not heard at all.
 pub const HEARING_FAR: f64 = 12.0;
-/// Real milliseconds a bed takes to cover half the way to a new level, so that sources coming on
-/// screen or a gust swell in instead of jumping.
+/// Real milliseconds a bed takes to cover half the way to a new level.
 pub const AMBIENT_EASE_HALF_LIFE_MS: f64 = 180.0;
-/// What one tree adds to the birdsong at its full volume: a stand of trees sings, one tree barely
-/// does.
+/// What one tree adds to the birdsong at its full volume: a stand of trees sings, one tree barely does.
 pub const BIRDS_PER_TREE: f64 = 0.22;
-/// Least real time between two bird calls, however many trees there are: two minutes, so a call is
-/// an event and not a bed.
+/// Least real time between two bird calls, however many trees there are: two minutes, so a call is an event.
 pub const BIRD_CALL_GAP_MS: f64 = 120_000.0;
-/// Chance a minute, past the gap and at full birdsong (a grove close by at dawn), that a bird
-/// sings: with fewer trees or less light it waits longer.
+/// Chance a minute, past the gap and at full birdsong (a grove close by at dawn), that a bird sings.
 pub const BIRD_CALLS_PER_MINUTE: f64 = 1.0;
 
 /// Geyser level while it only steams, as a share of its level at the height of a burst.
 pub const GEYSER_QUIET: f64 = 0.3;
 
-/// How loud a source `distance` columns away sounds, from `1.0` within [`HEARING_NEAR`] down to
-/// `0.0` at [`HEARING_FAR`], falling off with the square of the way left.
+/// How loud a source `distance` columns away sounds, from `1.0` within [`HEARING_NEAR`] down.
 pub fn distance_gain(distance: f64) -> f64 {
     if !distance.is_finite() || distance >= HEARING_FAR {
         return 0.0;
@@ -47,9 +38,7 @@ pub fn distance(a: GridPoint, b: GridPoint) -> f64 {
     (a.x - b.x).hypot(a.y - b.y)
 }
 
-/// The level of several sources of one kind heard together: each adds to the rest without the sum
-/// ever passing `1.0` (`1 - Π(1 - g)`), so two fires are louder than one but ten are not ten times
-/// louder.
+/// The level of several sources of one kind heard together: each adds.
 pub fn combined(gains: impl IntoIterator<Item = f64>) -> f64 {
     1.0 - gains
         .into_iter()
@@ -63,16 +52,14 @@ pub fn ease_volume(current: f64, target: f64, elapsed_ms: f64) -> f64 {
     target + (current - target) * keep
 }
 
-/// How loud the wind blows for a biome of `strength` (its `windStrength`, about 1.5 to 5), with
-/// slow gusts over real time `time_ms`.
+/// How loud the wind blows for a biome of `strength` (its `windStrength`, about 1.5 to 5).
 pub fn wind_level(strength: f64, time_ms: f64) -> f64 {
     let base = ((strength - 0.5) / 8.0).clamp(0.05, 0.5);
     let gust = 0.5 + 0.5 * (time_ms / 4100.0).sin() * (time_ms / 2300.0 + 1.3).sin();
     (base * (0.6 + 0.6 * gust)).clamp(0.0, 1.0)
 }
 
-/// How much the birds sing in `phase`: most at dawn, less through the day, a few at sunset and none
-/// at night.
+/// How much the birds sing in `phase`: most at dawn, less through the day, a few at sunset and none at night.
 pub fn bird_level(phase: BakePhase) -> f64 {
     match phase {
         BakePhase::Dawn => 1.0,
@@ -85,9 +72,7 @@ pub fn bird_level(phase: BakePhase) -> f64 {
     }
 }
 
-/// Whether a bird sings now: never within [`BIRD_CALL_GAP_MS`] of the last call (`since_last_ms`),
-/// and past it with a chance over `elapsed_ms` that grows with `level` up to
-/// [`BIRD_CALLS_PER_MINUTE`].
+/// Whether a bird sings now: never within [`BIRD_CALL_GAP_MS`] of the last call (`since_last_ms`).
 pub fn bird_call_due(level: f64, elapsed_ms: f64, since_last_ms: f64, roll: f64) -> bool {
     if since_last_ms < BIRD_CALL_GAP_MS || level <= 0.0 {
         return false;
@@ -106,8 +91,7 @@ pub const WAVES_REACH: f64 = 8.0;
 /// Loudest the surf gets, at the water's edge.
 pub const WAVES_LOUDEST: f64 = 0.7;
 
-/// How loud the surf sounds `nearest` columns from the water (`None` when there is none about):
-/// loudest at the edge, silent at [`WAVES_REACH`].
+/// How loud the surf sounds `nearest` columns from the water (`None` when there is none about).
 pub fn waves_level(nearest: Option<f64>) -> f64 {
     let Some(nearest) = nearest.filter(|nearest| nearest.is_finite() && *nearest < WAVES_REACH)
     else {
@@ -122,14 +106,12 @@ pub fn crickets_sing(phase: BakePhase) -> bool {
     phase == BakePhase::Night
 }
 
-/// Least real time between two cricket calls: 40 seconds, so they come more often than the birds
-/// but never as a steady bed.
+/// Least real time between two cricket calls: 40 seconds.
 pub const CRICKET_CALL_GAP_MS: f64 = 40_000.0;
 /// Chance a minute, past the gap, that a cricket calls.
 pub const CRICKET_CALLS_PER_MINUTE: f64 = 1.5;
 
-/// Whether a cricket calls now: never within [`CRICKET_CALL_GAP_MS`] of the last call
-/// (`since_last_ms`), and past it with a chance over `elapsed_ms` of [`CRICKET_CALLS_PER_MINUTE`].
+/// Whether a cricket calls now: never within [`CRICKET_CALL_GAP_MS`] of the last call (`since_last_ms`).
 pub fn cricket_call_due(elapsed_ms: f64, since_last_ms: f64, roll: f64) -> bool {
     if since_last_ms < CRICKET_CALL_GAP_MS {
         return false;
@@ -154,9 +136,7 @@ pub fn footfall_of(kind: NpcKind) -> Option<SoundEvent> {
     }
 }
 
-/// The footfalls of the animals that set a step down since `before` (their ids and
-/// [`Npc::footfalls`] then), heard from `listener`: one sound per kind, at the volume of the
-/// nearest, so a crowd does not stack up into a roar.
+/// The footfalls of the animals that set a step down since `before` (their ids and [`Npc::footfalls`] then).
 pub fn footfall_sounds<'a>(
     before: &[(u64, u32)],
     npcs: impl IntoIterator<Item = &'a Npc>,

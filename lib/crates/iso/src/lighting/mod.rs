@@ -1,5 +1,3 @@
-//! Sunlight and the shadows it casts, with no graphics in sight.
-
 pub mod bake;
 pub mod faces;
 pub mod fire;

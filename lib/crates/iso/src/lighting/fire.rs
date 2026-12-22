@@ -1,5 +1,3 @@
-//! The shadow a fire casts: a point of light on the ground, seen from an entity near it.
-
 use super::ShadowProjection;
 
 /// How far a fire's light reaches over the ground, in tiles. Beyond it nothing is shaded.
@@ -20,8 +18,7 @@ const ANGLE_STEP: f64 = 0.052;
 /// Ground length steps a stretch is rounded to.
 const STRETCH_STEP: f64 = 0.1;
 
-/// How a fire at `fire` (cell-centre tiles) lays the shadow of a caster standing at `foot`, or
-/// `None` when the caster is out of its reach.
+/// How a fire at `fire` (cell-centre tiles) lays the shadow of a caster standing at `foot`.
 pub fn fire_projection(foot: (f64, f64), fire: (f64, f64)) -> Option<ShadowProjection> {
     let (dx, dy) = (foot.0 - fire.0, foot.1 - fire.1);
     let distance = dx.hypot(dy);
@@ -45,8 +42,7 @@ pub fn fire_projection(foot: (f64, f64), fire: (f64, f64)) -> Option<ShadowProje
     })
 }
 
-/// How dark a fire's shadow is at `distance` tiles from the fire, `0.0..=1.0`: full over the inner
-/// half of its reach, gone at the edge.
+/// How dark a fire's shadow is at `distance` tiles from the fire, `0.0..=1.0`: full over the inner half.
 pub fn fire_shadow_strength(distance: f64) -> f64 {
     let t = ((1.0 - distance / FIRE_SHADOW_REACH) * 1.8).clamp(0.0, 1.0);
     t * t * (3.0 - 2.0 * t)

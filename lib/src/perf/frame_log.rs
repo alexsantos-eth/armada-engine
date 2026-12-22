@@ -1,5 +1,3 @@
-//! Frame timing log, reported in a stable, self-describing text shape.
-
 use std::collections::VecDeque;
 
 /// Frames kept in the window: five seconds at 60 fps.
@@ -22,11 +20,9 @@ pub struct FrameSample {
     pub scene_ms: f64,
     /// Sorting the sprite list and issuing it.
     pub draw_ms: f64,
-    /// Chunk lifecycle this frame: discovering and generating terrain, placing entities, connecting
-    /// roads, restoring from the archive and unloading.
+    /// Chunk lifecycle this frame: discovering and generating terrain, placing entities, connecting roads.
     pub stream_ms: f64,
-    /// Shadow bake this frame: re-baking chunks for a phase change or a stale neighbour, easing
-    /// them and uploading the maps to the atlas.
+    /// Shadow bake this frame: re-baking chunks for a phase change or a stale neighbour, easing them.
     pub bake_ms: f64,
     /// Sprites queued this frame.
     pub sprites: usize,
@@ -97,8 +93,7 @@ impl PerfLog {
         }
     }
 
-    /// Seconds the window covers, taken from the frames themselves rather than a clock, so the span
-    /// always matches the frames counted.
+    /// Seconds the window covers, taken from the frames themselves rather than a clock.
     pub fn span_seconds(&self) -> f64 {
         self.samples.iter().map(|s| s.frame_ms).sum::<f64>() / 1000.0
     }
@@ -120,8 +115,7 @@ impl PerfLog {
             .count()
     }
 
-    /// Frames this loop dropped on its own: the frame was long and this loop's CPU spent a whole
-    /// refresh on it, so it could not have made it even without waiting for the display.
+    /// Frames this loop dropped on its own: the frame was long and this loop's CPU spent a whole refresh on it.
     pub fn cpu_dropped(&self) -> usize {
         self.samples
             .iter()

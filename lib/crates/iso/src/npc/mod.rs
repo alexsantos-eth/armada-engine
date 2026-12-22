@@ -1,5 +1,3 @@
-//! Non-player characters: who lives where, and the wander that moves them.
-
 pub mod body;
 pub mod crowd;
 pub mod look;

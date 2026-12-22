@@ -1,5 +1,3 @@
-//! Player sheet columns selected from motion data, without textures or Macroquad.
-
 /// Five airborne pose names plus the ground, which has no jump-sheet column.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum JumpPhase {
@@ -49,8 +47,7 @@ pub fn walk_pose(distance: f64, frames: i32, stride: f64) -> i32 {
     1 + ((cycle * f64::from(frames)).floor() as i32).min(frames - 1)
 }
 
-/// Flip column by how much of the somersault has been turned, from `0.0` to `1.0`: the sheet's
-/// columns are the equal steps of one whole turn.
+/// Flip column by how much of the somersault has been turned, from `0.0` to `1.0`.
 pub fn flip_pose(turned: f64, columns: i32) -> i32 {
     let share = turned.clamp(0.0, 1.0);
     ((share * f64::from(columns)).floor() as i32).clamp(0, (columns - 1).max(0))
@@ -64,8 +61,7 @@ pub fn swim_dive_pose(columns: i32) -> i32 {
     (columns - 1).max(0)
 }
 
-/// Swim column by distance swum: one cycle of the crawl every `stride` columns, over the columns
-/// between treading water (the first) and diving (the last).
+/// Swim column by distance swum: one cycle of the crawl every `stride` columns.
 pub fn swim_pose(distance: f64, columns: i32, stride: f64) -> i32 {
     let strokes = (columns - 2).max(1);
     let cycle = (((distance / stride) % 1.0) + 1.0) % 1.0;

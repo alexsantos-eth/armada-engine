@@ -149,6 +149,46 @@ resultado y evita reservar los vectores de geometría en cada dibujo.
 
 - [`ground_key`](sprites.rs) — Clave de profundidad de la superficie de una casilla: el terreno en sí, y lo pintado sobre él.
   - Firma: `pub fn ground_key(x: f64, y: f64, elevation: f64, layer: i32, tile_height: f64) -> DrawKey {`
+- [`SpriteAtlas::cover_of_frame`](sprites.rs) — Dónde es sólido el arte dibujado desde `frame`, si se midió.
+  - Firma: `pub fn cover_of_frame(&self, frame: SpriteFrame) -> Option<&CoverMask> {`
+- [`SpriteAtlas::draw_terrain`](sprites.rs) — Dibuja un cuadro del atlas compartido como bloque de terreno: el mismo cuadrilátero que [`Self::draw`].
+  - Firma: `pub fn draw_terrain(&mut self, frame: SpriteFrame, layout: SpriteLayout, tint: Color) {`
+- [`SpriteAtlas::set_glow_material`](sprites.rs) — Da al atlas el material con que se dibuja la luz para esconderse tras la escena.
+  - Firma: `pub fn set_glow_material(&mut self, material: Option<GlowMaterial>) {`
+- [`SpriteAtlas::has_glow_material`](sprites.rs) — Si hay material de brillo con que dibujar luz.
+  - Firma: `pub fn has_glow_material(&self) -> bool {`
+- [`SpriteAtlas::aim_glow`](sprites.rs) — Apunta el material de brillo al `depth_map` de este fotograma.
+  - Firma: `pub fn aim_glow(&mut self, depth_map: &Texture2D, frame: &DepthFrame) -> bool {`
+- [`SpriteAtlas::release_glow`](sprites.rs) — Vuelve a dibujar la luz sin más, sobre todo.
+  - Firma: `pub fn release_glow(&mut self) {`
+- [`SpriteAtlas::draw_glow`](sprites.rs) — Dibuja luz de `colour` sobre `quads`, cada uno un cuadrilátero plano cuyas esquinas llevan su propio alfa.
+  - Firma: `pub fn draw_glow(&mut self, quads: &[GlowQuad], colour: Color) {`
+- [`SpriteAtlas::draw_water`](sprites.rs) — Dibuja la cara superior de una celda de agua: el cuadrilátero `corners`, cada esquina con su posición en el mundo.
+  - Firma: `pub fn draw_water( &mut self, corners: &[(f64, f64); 4], world: &[(f32, f32); 4], shore: &[f32; 4], ) {`
+- [`SpriteAtlas::draw_foam`](sprites.rs) — Dibuja la espuma de la orilla sobre una celda de agua: lo que pinta `draw_water`, pero solo la espuma.
+  - Firma: `pub fn draw_foam( &mut self, corners: &[(f64, f64); 4], world: &[(f32, f32); 4], shore: &[f32; 4], ) {`
+- [`SpriteAtlas::draw_wall_foam`](sprites.rs) — Dibuja la espuma de una ola que sube por la cara de la orilla.
+  - Firma: `pub fn draw_wall_foam(&mut self, corners: &[(f64, f64); 4], along: &[(f32, f32); 4]) {`
+- [`SpriteAtlas::draw_silhouette`](sprites.rs) — Dibuja el arte de un sprite como sombra en el suelo: el polígono `points`.
+  - Firma: `pub fn draw_silhouette( &mut self, texture: usize, frame: SpriteFrame, points: &[(f64, f64)], uv: &[(f64, f64)], alphas: &[f32], ) {`
+- [`SpriteDraw::fade_reflection`](sprites.rs) — Un reflejo dibujado a `share` de su opacidad; cualquier otro dibujo queda como está.
+  - Firma: `pub fn fade_reflection(&mut self, share: f32) {`
+- [`SpriteDraw::water`](sprites.rs) — La cara superior de una celda de agua, pintada por el shader de la escena sobre `corners`.
+  - Firma: `pub fn water( key: DrawKey, corners: [(f64, f64); 4], world: [(f32, f32); 4], shore: [f32; 4], ) -> Self {`
+- [`SpriteDraw::foam`](sprites.rs) — La espuma a lo largo de la orilla de una celda de agua, pintada sobre sus reflejos.
+  - Firma: `pub fn foam( key: DrawKey, corners: [(f64, f64); 4], world: [(f32, f32); 4], shore: [f32; 4], ) -> Self {`
+- [`SpriteDraw::wall_foam`](sprites.rs) — La espuma de una ola en la cara vertical de la orilla, sobre sus reflejos.
+  - Firma: `pub fn wall_foam(key: DrawKey, corners: [(f64, f64); 4], along: [(f32, f32); 4]) -> Self {`
+- [`SpriteDraw::hidden_by_scene`](sprites.rs) — Este dibujo, si es un brillo, oculto donde la escena dibuja algo delante.
+  - Firma: `pub fn hidden_by_scene(mut self, own: Option<SpriteFrame>) -> Self {`
+- [`SpriteDraw::lit`](sprites.rs) — Este dibujo, si es un vóxel, sombreado por la luz de la escena en vez de dibujado tal cual: para lo que recibe luz.
+  - Firma: `pub fn lit(mut self, strength: f32) -> Self {`
+- [`SpriteDraw::cloud`](sprites.rs) — Este dibujo, si es un vóxel, dibujado como una nubecilla en vez de una bola redonda: para humo, vapor, polvo.
+  - Firma: `pub fn cloud(mut self) -> Self {`
+- [`SpriteDraw::cloud_seeded`](sprites.rs) — La misma nube, de la forma que crece `seed`, para que un hilo de humo no tenga dos bocanadas iguales.
+  - Firma: `pub fn cloud_seeded(mut self, seed: u32) -> Self {`
+- [`SpriteDraw::silhouette`](sprites.rs) — La parte de una celda de la sombra proyectada de un cuerpo, dibujada con el arte del propio cuerpo.
+  - Firma: `pub fn silhouette( key: DrawKey, texture: usize, frame: SpriteFrame, (points, uv, alphas): SilhouetteCorners, ) -> Self {`
 
 #### Constantes
 
@@ -157,7 +197,6 @@ resultado y evita reservar los vectores de geometría en cada dibujo.
 
 - [`WHITE_PATCH`](sprites.rs) — El asset que no es más que blanco opaco, para dibujar color plano a partir del atlas compartido.
   - Declaración: `pub const WHITE_PATCH: &str = "/assets/shadow/white.png";`
-
 
 ## Detalles de implementación
 

@@ -21,6 +21,22 @@ Dominio de cliente (`iso-core`) que siembra y dibuja las partículas de ambiente
 - [`firefly_pulse(age_ms: f64, phase: f64) -> f64`](ambient.rs) — `pub(crate)`; el parpadeo de la luciérnaga en `[0.1, 1]`.
 - `MAX_PARTICLES: usize = 200` — tope global de la bolsa; por debajo, las tasas por clase deciden.
 
+#### Funciones y métodos
+
+- [`AmbientParticles::new`](ambient.rs) — Un conjunto de partículas ambientales vacío.
+  - Firma: `pub fn new(seed: u64) -> Self {`
+- [`AmbientParticles::live`](ambient.rs) — Cuántas partículas hay en el aire, para las pruebas y el indicador de depuración.
+  - Firma: `pub fn live(&self) -> usize {`
+- [`AmbientParticles::update`](ambient.rs) — Envejece cada partícula `elapsed_ms` de tiempo real y crea las que permiten la fase y el suelo.
+  - Firma: `pub fn update(&mut self, elapsed_ms: f64, env: &SpawnEnv) {`
+- [`AmbientParticles::collect`](ambient.rs) — Pone en cola cada partícula como un vóxel grueso en el orden de profundidad de la escena; las luciérnagas.
+  - Firma: `pub fn collect( &self, projection: ProjectionConfig, (draws, emissive): (&mut Vec<SpriteDraw>, &mut Vec<SpriteDraw>), night: f32, ) {`
+
+#### Constantes
+
+- [`MAX_PARTICLES`](ambient.rs) — Toda partícula viva a la vez, de todas las clases.
+  - Declaración: `pub const MAX_PARTICLES: usize = 200;`
+
 ## Reglas de aparición
 
 | Clase | Cuándo | Dónde |
@@ -93,6 +109,11 @@ Luz de noche sin forma propia, dibujada en el pase emisivo (sobre el grado, así
 - Luciérnagas (`ambient.rs`): ya no son un voxel tinto por el grado, sino un halo verde pálido con un punto brillante que parpadea; al atardecer brillan al 40 %.
 - Chispas (`fire::push_spark`): las de fogata, antorcha, brasero, farola y wisp de día se dibujan en la escena y de noche, sobre el grado, con halo; se cruzan con la luz para no dibujarse dos veces. La farola colgante lanza ahora chispas (1,4/s).
 
+#### Funciones y métodos
+
+- [`tone`](soft_glow.rs) — Un tono `0xRRGGBB` como color opaco.
+  - Firma: `pub fn tone(rgb: u32) -> Color {`
+
 ## Llamas como luz (`flame.rs`)
 
 La forma es la de siempre (Alex, 2026-12-20: las lenguas estilizadas no le gustaron): los seis grumos de [`flames`](flame.rs), de la base roja a la punta amarilla. Lo nuevo es que son luz: cada grumo ([`push_blob`](flame.rs)) es un cuerpo de su color lateral y una copa más clara del color de arriba, dibujados como `DrawKind::Glow` en el pase emisivo. Así la noche no los apaga, lo que está delante los tapa píxel a píxel y el DoF los desenfoca con la escena. `frame_loop` saca los glows del pase emisivo sin reordenarlos (cuerpo antes que copa).
@@ -109,3 +130,104 @@ La forma es la de siempre (Alex, 2026-12-20: las lenguas estilizadas no le gusta
 - Hojas que caen (`emitters::push_leaf`): forma de hoja plana ([`leaf`](flame.rs)) en dos mitades a los lados del nervio; se balancea como un péndulo y da vueltas sobre su largo (enseña su cara en sombra); en el suelo queda quieta.
 - Polen (`ambient::collect_pollen`): mota de sol, un velo cálido alrededor de un punto que titila y a ratos se abre en una estrella diminuta.
 - Polvo, humo y vapor: las nubes de partículas (`assets::blob`) llevan un tercer anillo con alfa 0 en el borde, así se funden con el fondo; el polvo crece al disiparse (`DUST_SWELL`) y el vapor del géiser se abre más y se aclara al subir.
+
+### `emit_points.rs`
+
+#### Funciones y métodos
+
+- [`EmitPoint::anchor`](emit_points.rs) — El punto en columnas y bloques, como se mueven las motas.
+  - Firma: `pub fn anchor(&self) -> (f64, f64, f64) {`
+- [`points`](emit_points.rs) — Los puntos de `kind`, si el archivo lista alguno.
+  - Firma: `pub fn points(kind: EntityEffect) -> &'static [EmitPoint] {`
+
+### `emitters.rs`
+
+#### Funciones y métodos
+
+- [`flame_height`](emitters.rs) — Bloques sobre el suelo a los que está la llama de una entidad que arde, si arde.
+  - Firma: `pub fn flame_height(kind: EntityEffect) -> Option<f64> {`
+- [`Emitters::new`](emitters.rs) — La bolsa vacía; la dispersión de lo que lanzan los puntos sale de `seed`.
+  - Firma: `pub fn new(seed: u64) -> Self {`
+- [`Emitters::live`](emitters.rs) — Cuántas motas hay en el aire (o en el suelo, en el caso de las hojas).
+  - Firma: `pub fn live(&self) -> usize {`
+- [`Emitters::update`](emitters.rs) — Envejece y mueve cada mota `elapsed_ms` de tiempo real y quita las gastadas.
+  - Firma: `pub fn update(&mut self, elapsed_ms: f64, time_ms: f64, spots: &[EffectSpot]) {`
+- [`Emitters::collect`](emitters.rs) — Pone en cola las partes móviles de cada punto (llamas, el farol, las moscas) y cada mota, como vóxeles.
+  - Firma: `pub fn collect( &self, spots: &[EffectSpot], time_ms: f64, projection: ProjectionConfig, (draws, emissive): (&mut Vec<SpriteDraw>, &mut Vec<SpriteDraw>), night: f32, ) {`
+- [`geyser_burst`](emitters.rs) — Qué fuerte sopla un géiser en `time_ms`: 0 mientras está quieto, sube hasta 1.
+  - Firma: `pub fn geyser_burst(time_ms: f64, phase: f64) -> f64 {`
+
+#### Constantes
+
+- [`MAX_MOTES`](emitters.rs) — Todo lo que se lanza a la vez, entre todas las entidades animadas a la vista.
+  - Declaración: `pub const MAX_MOTES: usize = 260;`
+
+### `fire.rs`
+
+#### Funciones y métodos
+
+- [`Fire::new`](fire.rs) — El enjambre de fuego vacío; la dispersión de lo que lanza sale de `seed`.
+  - Firma: `pub fn new(seed: u64) -> Self {`
+- [`Fire::live`](fire.rs) — Cuántas chispas y volutas hay en el aire.
+  - Firma: `pub fn live(&self) -> usize {`
+- [`Fire::update`](fire.rs) — Envejece cada chispa y voluta `elapsed_ms` de tiempo real, quita las gastadas y deja que cada fuego lance otras.
+  - Firma: `pub fn update(&mut self, elapsed_ms: f64, spots: &[FireSpot]) {`
+- [`Fire::collect`](fire.rs) — Pone en cola las llamas de cada fuego de `spots` y cada chispa y voluta como vóxeles en el orden de profundidad de la escena.
+  - Firma: `pub fn collect( &self, spots: &[FireSpot], time_ms: f64, projection: ProjectionConfig, (draws, emissive): (&mut Vec<SpriteDraw>, &mut Vec<SpriteDraw>), night: f32, ) {`
+
+#### Constantes
+
+- [`MAX_EMBERS`](fire.rs) — Toda chispa y voluta de humo viva a la vez, de todos los fuegos.
+  - Declaración: `pub const MAX_EMBERS: usize = 160;`
+
+### `hit_spark.rs`
+
+#### Funciones y métodos
+
+- [`HitSparks::update`](hit_spark.rs) — Envejece las chispas `elapsed_ms` de tiempo real y quita las gastadas.
+  - Firma: `pub fn update(&mut self, elapsed_ms: f64) {`
+- [`HitSparks::collect`](hit_spark.rs) — Pone en cola las chispas como luz: con la escena de día, sobre el tinte de la noche al oscurecer.
+  - Firma: `pub fn collect( &self, projection: ProjectionConfig, (draws, emissive): (&mut Vec<SpriteDraw>, &mut Vec<SpriteDraw>), night: f32, ) {`
+
+#### Constantes
+
+- [`HIT_MS`](hit_spark.rs) — Milisegundos reales que dura una chispa de golpe.
+  - Declaración: `pub const HIT_MS: f64 = 170.0;`
+
+### `pickup_sparks.rs`
+
+#### Funciones y métodos
+
+- [`spark_count`](pickup_sparks.rs) — Chispas de una recogida: unas pocas para una común y cuatro más por cada escalón.
+  - Firma: `pub fn spark_count(rarity: ItemRarity) -> usize {`
+- [`PickupSparks::burst`](pickup_sparks.rs) — Lanza las chispas de una recogida de `rarity` desde el punto (`x`, `y`) en columnas, `height` bloques arriba.
+  - Firma: `pub fn burst(&mut self, rarity: ItemRarity, (x, y): (f64, f64), height: f64, ground: f64) {`
+- [`PickupSparks::update`](pickup_sparks.rs) — Mueve las chispas `elapsed_ms` de tiempo real y quita las que terminaron.
+  - Firma: `pub fn update(&mut self, elapsed_ms: f64) {`
+- [`PickupSparks::collect`](pickup_sparks.rs) — Pone en cola las chispas como luz: con la escena de día y, al caer la noche, en `emissive`.
+  - Firma: `pub fn collect( &self, projection: ProjectionConfig, (draws, emissive): (&mut Vec<SpriteDraw>, &mut Vec<SpriteDraw>), night: f32, ) {`
+
+#### Constantes
+
+- [`MAX_SPARKS`](pickup_sparks.rs) — Chispas vivas a la vez.
+  - Declaración: `pub const MAX_SPARKS: usize = 160;`
+
+### `wisp.rs`
+
+#### Funciones y métodos
+
+- [`Wisp::new`](wisp.rs) — La llama flotante en reposo.
+  - Firma: `pub fn new(seed: u64) -> Self {`
+- [`Wisp::lamp`](wisp.rs) — La lámpara que es: constante, sin pulso ni impulso cuando se lanza.
+  - Firma: `pub fn lamp(&self) -> FireSpot {`
+- [`Wisp::update`](wisp.rs) — Mueve la llama y sus chispas `elapsed_ms` de tiempo real, persiguiendo `anchor`.
+  - Firma: `pub fn update(&mut self, elapsed_ms: f64, anchor: Anchor) {`
+- [`Wisp::collect`](wisp.rs) — Pone en cola la llama, su brillo y las chispas como luz: en la escena de día.
+  - Firma: `pub fn collect( &self, time_ms: f64, projection: ProjectionConfig, (draws, emissive): (&mut Vec<SpriteDraw>, &mut Vec<SpriteDraw>), night: f32, ) {`
+
+#### Constantes
+
+- [`MAX_SPARKS`](wisp.rs) — Chispas vivas a la vez.
+  - Declaración: `pub const MAX_SPARKS: usize = 120;`
+- [`WISP_LIGHT`](wisp.rs) — Cuánto de la luz de una fogata da la llama flotante en reposo.
+  - Declaración: `pub const WISP_LIGHT: f32 = 0.85;`

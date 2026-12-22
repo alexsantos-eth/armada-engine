@@ -15,6 +15,15 @@ El terreno alrededor del jugador como una cuadrícula de celdas que el HUD pinta
   - Firma: `pub fn sample( centre: (i32, i32), radius: i32, column: impl Fn(i32, i32) -> Option<TerrainColumn>, snowy: impl Fn(i32, i32) -> bool, ) -> Self {`
 - [`MapGrid::radius`, `MapGrid::side`, `MapGrid::cells`](grid.rs) — El radio, el lado (`2 * radio + 1`) y las celdas por filas.
 
+#### Funciones y métodos
+
+- [`MapGrid::radius`](grid.rs) — Columnas desde el centro hasta el borde.
+  - Firma: `pub fn radius(&self) -> i32 {`
+- [`MapGrid::side`](grid.rs) — Casillas a lo largo de un lado.
+  - Firma: `pub fn side(&self) -> usize {`
+- [`MapGrid::cells`](grid.rs) — Las casillas, fila a fila desde arriba.
+  - Firma: `pub fn cells(&self) -> &[MapCell] {`
+
 ### `marks.rs`
 
 - [`MapMark`](marks.rs) — El edificio de un comerciante en el mapa: columnas desde el centro y su `MerchantKind`.

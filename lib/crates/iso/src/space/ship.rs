@@ -1,9 +1,3 @@
-//! The player's ship: smoothed turning, visual roll, cruise/boost speed and hull.
-//!
-//! Heading never loops: pitch is clamped to `±PITCH_LIMIT`. Roll is visual only and follows the
-//! turn rate. The ship always flies forward; velocity relaxes toward `forward * speed`, so an
-//! impact's push fades out instead of persisting.
-
 use super::math::{Pose, Vec3, wrap_angle};
 
 /// Maximum (and starting) hull points.

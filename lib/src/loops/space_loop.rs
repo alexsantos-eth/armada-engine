@@ -1,8 +1,3 @@
-//! The space frame loop: steps the flight and paints it until the ship lands.
-//!
-//! It is window and GPU glue (the flight rules are `iso::space`, the per-frame work
-//! `SpaceSession`); only its draw-call budget is unit-tested, the flight is checked by flying it.
-
 use macroquad::prelude::*;
 
 use std::path::PathBuf;
@@ -18,8 +13,7 @@ use crate::testbed::{ScriptRun, Turn, advance_space, begin_space, write_run_shot
 const DRAW_VERTICES: usize = 6000;
 /// The indices a draw call holds while in space.
 const DRAW_INDICES: usize = 18000;
-/// The draw-call capacity the game keeps (the loading planet's chunks need it), restored when the
-/// flight ends.
+/// The draw-call capacity the game keeps (the loading planet's chunks need it), restored when the flight ends.
 const DEFAULT_DRAW_VERTICES: usize = BASE_VERTICES;
 const DEFAULT_DRAW_INDICES: usize = BASE_INDICES;
 
@@ -31,8 +25,7 @@ pub(crate) async fn run() -> Option<SpaceExit> {
     exit
 }
 
-/// Flies the scene's scripted flight; when the script lands the ship, the exit comes with the run
-/// to carry on in the world. `None` when the script ended in space or the session could not start.
+/// Flies the scene's scripted flight; when the script lands the ship, the exit comes with the run.
 pub(crate) async fn run_scripted(
     scene: &Scene,
     setup: &SceneSpace,

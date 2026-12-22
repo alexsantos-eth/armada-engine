@@ -1,5 +1,3 @@
-//! Game domain shared by native and WebAssembly clients.
-
 #![forbid(unsafe_code)]
 
 rust_i18n::i18n!("../../data/locales", fallback = "en");

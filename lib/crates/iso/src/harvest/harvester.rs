@@ -1,6 +1,3 @@
-//! The harvest machine: while the gather key is held on one target, the carried tool's speed
-//! accumulates work each fixed tick until the target's rule is met; letting go pauses the work.
-
 use crate::harvest::HarvestTarget;
 use crate::inventory::Carried;
 use crate::items::{HarvestYield, ItemCatalog, ToolDef, ToolKind, tool_speed_tenths};
@@ -69,8 +66,7 @@ pub struct HarvestInput<'a> {
     pub ticks: u32,
 }
 
-/// The work done on the current target; kept while the key is let go, dropped when the target
-/// changes, leaves reach or is blocked.
+/// The work done on the current target; kept while the key is let go, dropped when the target changes.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Harvester {
     target: Option<String>,
@@ -176,8 +172,7 @@ impl Harvester {
     }
 }
 
-/// The tool the player swings at an entity of `blueprint`: the best carried of the kind its harvest
-/// rule asks for.
+/// The tool the player swings at an entity of `blueprint`: the best carried.
 pub fn tool_in_hand<'a>(
     blueprint: &str,
     carried: &Carried,

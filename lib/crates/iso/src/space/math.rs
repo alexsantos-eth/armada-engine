@@ -1,8 +1,3 @@
-//! Minimal f32 vector, pose and seeded RNG for the space domain (no graphics dependency).
-//!
-//! World space is right-handed with +y up. Yaw 0 faces +z and positive yaw turns toward +x.
-//! Trigonometry goes through `det_math` so results match on every platform.
-
 use crate::det_math;
 use std::f32::consts::{PI, TAU};
 use std::ops::{Add, AddAssign, Mul, Neg, Sub};

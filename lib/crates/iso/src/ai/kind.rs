@@ -1,13 +1,10 @@
-//! The kinds of NPC logic and animal: gait, body, look and which entity of the catalog is which.
-
 use serde::{Deserialize, Serialize};
 
 /// Which logic drives an NPC: the value of the `npc` key of an entity.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum NpcLogic {
-    /// A simple animal: wanders over level ground near home, never climbs nor takes stairs and
-    /// turns back at a wall.
+    /// A simple animal: wanders over level ground near home, never climbs nor takes stairs and turns back at a wall.
     #[default]
     Basic,
 }
@@ -20,8 +17,7 @@ pub struct NpcGait {
     pub leash: i32,
     pub rest_ticks: (i32, i32),
     pub stroll_cells: (i32, i32),
-    /// Whether it climbs a block one higher or takes a flight of stairs: only ground of its own
-    /// level or lower is open to one that cannot.
+    /// Whether it climbs a block one higher or takes a flight of stairs: only ground.
     pub climbs: bool,
     /// Whether it walks off a block onto ground one lower.
     pub drops: bool,

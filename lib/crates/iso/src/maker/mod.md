@@ -103,6 +103,8 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
   - Firma: `pub fn len(&self) -> usize {`
 - [`is_empty`](history.rs) — Si no queda nada que deshacer.
   - Firma: `pub fn is_empty(&self) -> bool {`
+- [`ChunkSnapshot::coord`](history.rs) — El chunk del que se tomó esta instantánea.
+  - Firma: `pub fn coord(&self) -> ChunkCoord {`
 
 ### `picking.rs`
 
@@ -124,6 +126,11 @@ La búsqueda en el catálogo para el selector de entidades del editor: unas 150 
   - Firma: `pub fn listed_index(catalog: &EntityCatalog, index: usize) -> usize {`
 - [`browse_entities`](browse.rs) — Los blueprints que lista el selector para una búsqueda y una categoría: cada palabra (separada por espacios o `_`) debe estar en el id o en la etiqueta de la categoría, sin distinguir mayúsculas.
   - Firma: `pub fn browse_entities( catalog: &EntityCatalog, query: &str, category: Option<usize>, ) -> Vec<usize> {`
+
+#### Funciones y métodos
+
+- [`EntityCategory::label`](browse.rs) — Lo que dice la etiqueta, en el idioma actual.
+  - Firma: `pub fn label(&self) -> String {`
 
 ## Detalles de implementación
 

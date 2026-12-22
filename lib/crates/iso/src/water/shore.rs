@@ -1,16 +1,12 @@
-//! How far each point of the water is from the shore, with no graphics in sight.
-
 /// The farthest a point is told to be from the shore, in cells: past it the water is plain deep.
 pub const SHORE_REACH: f32 = 6.0;
 
 /// What one step across a cell edge costs in the distance, and one across a corner.
-/// What a cell far from any shore reads, half a cell past [`SHORE_REACH`] so its corners reach it.
 const FAR: f32 = SHORE_REACH + 0.5;
 const EDGE: f32 = 1.0;
 const DIAGONAL: f32 = 1.414;
 
-/// The distance to the shore of every cell of a rectangle of the world, from the middle of the
-/// cell to the nearest cell that is not open water.
+/// The distance to the shore of every cell of a rectangle of the world, from the middle of the cell.
 #[derive(Clone, Debug, PartialEq)]
 pub struct ShoreField {
     min: (i32, i32),
@@ -19,9 +15,7 @@ pub struct ShoreField {
 }
 
 impl ShoreField {
-    /// The field over `min..=max` (corners included). A cell for which `open` says `false` is shore
-    /// itself, with distance 0; so is nothing outside the rectangle, which counts as open water so
-    /// the edge of what was loaded draws no foam.
+    /// The field over `min..=max` (corners included).
     pub fn new(min: (i32, i32), max: (i32, i32), open: impl Fn(i32, i32) -> bool) -> Self {
         let width = (i64::from(max.0) - i64::from(min.0) + 1).max(0) as usize;
         let height = (i64::from(max.1) - i64::from(min.1) + 1).max(0) as usize;
@@ -80,7 +74,7 @@ impl ShoreField {
         }
     }
 
-    /// The distance of cell `(x, y)` to the shore, in cells; a cell past [`SHORE_REACH`] reads half a cell more, and so does all outside the field.
+    /// The distance of cell `(x, y)` to the shore, in cells; a cell past [`SHORE_REACH`] reads half a cell more.
     pub fn cell(&self, x: i32, y: i32) -> f32 {
         let (dx, dy) = (
             i64::from(x) - i64::from(self.min.0),
@@ -92,9 +86,7 @@ impl ShoreField {
         self.cells[dx as usize * self.size.1 + dy as usize]
     }
 
-    /// The distance to the shore at the lattice corner `(x, y)`, the point shared by the cells
-    /// `(x - 1, y - 1)` to `(x, y)`: 0 on the waterline, growing into the water, capped at
-    /// [`SHORE_REACH`]. Water cells share their corners, so it never jumps between them.
+    /// The distance to the shore at the lattice corner `(x, y)`, the point shared by the cells `(x - 1, y - 1)`.
     pub fn corner(&self, x: i32, y: i32) -> f32 {
         let sum =
             self.cell(x - 1, y - 1) + self.cell(x, y - 1) + self.cell(x - 1, y) + self.cell(x, y);

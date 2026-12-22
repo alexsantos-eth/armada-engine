@@ -1,5 +1,3 @@
-//! The item catalog: what can be carried, the tools that gather it and which entities yield it.
-
 use std::collections::{HashMap, HashSet};
 
 use crate::entities::EntityCatalog;
@@ -43,8 +41,7 @@ impl ItemRarity {
         }
     }
 
-    /// The three tones of the sparks it throws when picked up (lit top, left side, right side),
-    /// vivid versions of the kit's `--ac-rarity-*` colours; common is a warm white.
+    /// The three tones of the sparks it throws when picked up (lit top, left side, right side), vivid versions.
     pub fn spark_tones(self) -> [u32; 3] {
         match self {
             Self::Common => [0xffffff, 0xf4ead0, 0xdccfa6],
@@ -55,8 +52,7 @@ impl ItemRarity {
         }
     }
 
-    /// The semitones above the pickup chime's own note of the notes it gains, played as an arpeggio
-    /// after it: none for common, then a third, a fifth, an octave and a tenth, one more for each step up.
+    /// The semitones above the pickup chime's own note of the notes it gains, played as an arpeggio after it.
     pub fn chime_intervals(self) -> &'static [i32] {
         match self {
             Self::Common => &[],
@@ -90,8 +86,7 @@ pub struct ItemDef {
     /// Colour of the chips a blow knocks off what yields it, as six hex digits (`a0703c`).
     #[serde(default)]
     color: Option<String>,
-    /// The pieces of the voxel kit (`iso::debris`) that stand for it: when what yields it comes
-    /// apart, pieces of these it was built from stay floating as the items to pick up.
+    /// The pieces of the voxel kit (`iso::debris`) that stand for it: when what yields it comes apart, pieces.
     #[serde(default)]
     pub pieces: Vec<String>,
 }

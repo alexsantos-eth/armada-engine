@@ -1,5 +1,3 @@
-//! The authored lighting phases, one of which the client bakes at a time.
-
 use super::shadow::ShadowProjection;
 use crate::time::{TICKS_PER_DAY, TICKS_PER_HOUR};
 
@@ -11,8 +9,7 @@ pub struct PhaseLight {
 }
 
 impl PhaseLight {
-    /// The opacity its shadows are drawn at, which is all the two numbers are ever used for
-    /// together.
+    /// The opacity its shadows are drawn at, which is all the two numbers are ever used for together.
     pub fn opacity(&self) -> f64 {
         self.shadow.alpha * self.shadow_strength
     }
@@ -45,9 +42,7 @@ pub const DUSK_START_HOUR: u64 = 19;
 /// The first hour of the night, inclusive.
 pub const NIGHT_START_HOUR: u64 = 21;
 
-/// The phase that rules the game clock at `tick`: the atmosphere follows the game's own 24-hour
-/// cycle: dawn from [`DAWN_START_HOUR`], morning, day, afternoon, sunset and dusk from their own
-/// start hours, and night from [`NIGHT_START_HOUR`].
+/// The phase that rules the game clock at `tick`: the atmosphere follows the game's own 24-hour cycle.
 pub fn phase_at(tick: u64) -> BakePhase {
     let hour = (tick % TICKS_PER_DAY) / TICKS_PER_HOUR;
     match hour {

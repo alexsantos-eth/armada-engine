@@ -1,5 +1,3 @@
-//! Version 2 entity blueprint types.
-
 use crate::terrain::TerrainMaterial;
 
 /// Horizontal axis followed by a multi-tile footprint from its anchor.
@@ -11,8 +9,7 @@ pub enum EntityLengthAxis {
     Y,
 }
 
-/// How an entity sways in the wind (a tree): its sprite is cut in two at `cut`, the trunk stays
-/// still and the canopy leans.
+/// How an entity sways in the wind (a tree): its sprite is cut in two at `cut`, the trunk stays still.
 #[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct EntitySway {
     /// Where the sprite is cut, as a fraction of its height from its top (`0`–`1`, both excluded).
@@ -23,8 +20,7 @@ pub struct EntitySway {
     pub period: f64,
 }
 
-/// What the client animates over an entity's still sprite, in real time: flames, a swinging
-/// lantern, flies or falling leaves.
+/// What the client animates over an entity's still sprite, in real time: flames, a swinging lantern.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum EntityEffect {
@@ -65,8 +61,7 @@ pub struct EntityAsset {
         rename = "contactShadow"
     )]
     pub contact_shadow: Option<bool>,
-    /// Ground decor that is always drawn under the player (the small rocks): the player's sprite
-    /// sorts just after it whenever they are close, so it never covers the player.
+    /// Ground decor that is always drawn under the player (the small rocks).
     #[serde(
         default,
         skip_serializing_if = "std::ops::Not::not",
@@ -79,17 +74,12 @@ pub struct EntityAsset {
     /// What the client animates over the sprite (`"effect": "torch"`), if anything.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub effect: Option<EntityEffect>,
-    /// How strongly it lights its surroundings when it burns (`fire` or an `effect` that does:
-    /// torch, brazier, lantern, candles), as a share of a campfire's: radius and brightness.
-    /// Unset is 1.
+    /// How strongly it lights its surroundings when it burns.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub light: Option<f64>,
 }
 
-/// Physical footprint of an entity: `length` cells along `axis` times `width` cells across it
-/// (towards `+y` for an `x` axis, towards `+x` for a `y` axis), one collision size per occupied
-/// cell. `collision` (and the placement `surfaces`) hold either one value per cell along the axis,
-/// shared by every row, or one per cell of the whole footprint, row by row from the anchor's row.
+/// Physical footprint of an entity: `length` cells along `axis` times `width` cells across it.
 #[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct EntityShape {
     pub height: i32,
@@ -100,8 +90,7 @@ pub struct EntityShape {
     #[serde(default)]
     pub axis: EntityLengthAxis,
     pub collision: Vec<f64>,
-    /// One square over the middle of the whole footprint instead of one per cell: `collision` then
-    /// holds a single value, the square's side as a fraction of the footprint's longer side.
+    /// One square over the middle of the whole footprint instead of one per cell.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub whole_collision: bool,
 }
@@ -133,9 +122,7 @@ impl EntityShape {
         }
     }
 
-    /// Which entry of a per-cell list (`collision`, `surfaces`) of `entries` values belongs to the
-    /// cell at (`along`, `across`): the whole-footprint list is read row by row, a per-axis list
-    /// repeats across the rows.
+    /// Which entry of a per-cell list (`collision`.
     pub fn slot_of(&self, entries: usize, along: i32, across: i32) -> usize {
         if entries > self.length.max(1) as usize {
             (across * self.length.max(1) + along) as usize
@@ -176,8 +163,7 @@ pub struct EntityPlacement {
 }
 
 impl EntityPlacement {
-    /// Whether the entity may stand on `material`: the terrain must bear entities and the
-    /// blueprint must not exclude it.
+    /// Whether the entity may stand on `material`: the terrain must bear entities.
     pub fn allows_on(&self, material: TerrainMaterial) -> bool {
         material.bears_entities() && !self.excluded_surfaces.contains(&material)
     }
@@ -190,8 +176,7 @@ pub struct EntityBlueprint {
     pub asset: EntityAsset,
     pub shape: EntityShape,
     pub placement: EntityPlacement,
-    /// The NPC logic that drives it, when it is a character that wanders rather than a thing that
-    /// is placed: `"npc": "basic"`.
+    /// The NPC logic that drives it, when it is a character that wanders rather than a thing that is placed.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub npc: Option<crate::npc::NpcLogic>,
 }

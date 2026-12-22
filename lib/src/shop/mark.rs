@@ -1,5 +1,3 @@
-//! The icon that floats over a market: where it sits, how big it is and how it bobs.
-
 use iso::economy::MerchantKind;
 use macroquad::math::Rect;
 
@@ -20,8 +18,7 @@ pub(crate) struct MarketMark {
     pub(crate) at: (f32, f32),
     /// The icon's side in pixels.
     pub(crate) side: f32,
-    /// The kit piece it draws: a coin floats over a market, a hammer over a smithy, a hand over
-    /// what bare hands can gather from.
+    /// The kit piece it draws: a coin floats over a market, a hammer over a smithy.
     pub(crate) piece: &'static str,
     /// Whether the player is within reach of this market (or of what the icon points out).
     pub(crate) near: bool,
@@ -53,8 +50,7 @@ pub(crate) fn mark_side(tile_width: f32) -> f32 {
     (tile_width * SIDE_OF_TILE).clamp(SIDE_LIMITS.0, SIDE_LIMITS.1)
 }
 
-/// The icon's pose `clock_ms` into the game; `phase` (any number) keeps two markets from bobbing
-/// together.
+/// The icon's pose `clock_ms` into the game; `phase` (any number) keeps two markets from bobbing together.
 pub(crate) fn mark_pose(clock_ms: f64, phase: f32, near: bool) -> MarkPose {
     let speed = if near { 1.8 } else { 1.0 };
     let turn = (clock_ms * speed / BOB_MS) as f32 * std::f32::consts::TAU + phase;

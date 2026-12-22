@@ -1,6 +1,3 @@
-//! The rules of a scripted run: what a scene describes, what its edits do, how its steps are
-//! sequenced, and what it answers with.
-
 mod apply;
 mod report;
 mod scene;

@@ -1,6 +1,3 @@
-//! The windows of each building, as the voxel pipeline packed them
-//! (`artifacts/vox/clay/vox_windows_pack.py` → `content/json/entity-windows.json`).
-
 use std::collections::HashMap;
 
 use serde::Deserialize;
@@ -91,7 +88,6 @@ pub fn parse_windows(json: &str) -> Result<WindowCatalog, WindowsError> {
                 .iter()
                 .map(|opening| {
                     let moved = model_to_grid(opening.at[0], opening.at[1]);
-                    // The model's +x is the grid's -y and its +y the grid's -x.
                     let out = if opening.face == "x" {
                         GridPoint { x: 0.0, y: -1.0 }
                     } else {

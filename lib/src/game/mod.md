@@ -87,6 +87,20 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
   - Declaración: `pub const WORLD_SEED: u64 = iso::terrain::WORLD_SEED;`
 - [`PHASE_TRANSITION_SECONDS`](config.rs) — Segundos que dura el cambio de fase de punta a punta: el crossfade del grado y el fade-in de sombras de los chunks rehorneados para la nueva fase.
   - Declaración: `pub const PHASE_TRANSITION_SECONDS: f32 = 0.6;`
+- [`CRAB_ART`](config.rs) — El cangrejo de playa: quieto y correteando de lado.
+  - Declaración: `pub const CRAB_ART: NpcArt = NpcArt;`
+- [`RABBIT_ART`](config.rs) — El conejo de pradera: sentado, saltitos y un salto mayor de vez en cuando.
+  - Declaración: `pub const RABBIT_ART: NpcArt = NpcArt;`
+- [`CHICKEN_ART`](config.rs) — La gallina blanca del poblado: picoteando el suelo parada y un paso rápido.
+  - Declaración: `pub const CHICKEN_ART: NpcArt = NpcArt;`
+- [`HEN_ART`](config.rs) — La gallina marrón del poblado: la gemela de la blanca con otro plumaje.
+  - Declaración: `pub const HEN_ART: NpcArt = NpcArt;`
+- [`DEER_ART`](config.rs) — El ciervo: pastando con la cabeza baja parado, y un trote.
+  - Declaración: `pub const DEER_ART: NpcArt = NpcArt;`
+- [`BUMP_LOUD_SPEED`](config.rs) — Columnas por tick contra un cuerpo a las que un golpe suena a todo volumen.
+  - Declaración: `pub const BUMP_LOUD_SPEED: f64 = 0.2;`
+- [`BUMP_MIN_VOLUME`](config.rs) — Lo más bajo que suena un golpe.
+  - Declaración: `pub const BUMP_MIN_VOLUME: f64 = 0.4;`
 
 #### Tipos
 
@@ -101,6 +115,8 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
   - Firma: `pub fn for_pointer(coarse: bool) -> Self {`
 - [`SceneMetrics::scaled`](config.rs) — Estas métricas a un zoom dado: por debajo de uno la escena se aleja y cabe más mundo, por encima se acerca. Lo usa el `zoom` de una escena guionizada; un zoom que no sea un número positivo no cambia nada.
   - Firma: `pub fn scaled(self, zoom: f64) -> Self {`
+- [`npc_art`](config.rs) — El arte de cada animal.
+  - Firma: `pub fn npc_art(kind: iso::npc::NpcKind) -> NpcArt {`
 
 ### `ground.rs`
 
@@ -170,8 +186,6 @@ Las pisadas de los NPCs suenan en `step_npcs` (`frame.rs`): guarda `Npc::footfal
   - Firma: `pub(crate) fn player_layer(position: GridPoint, column: WorldCoord) -> i32 {`
 - [`player_feet`](scene.rs) — Proyecta el punto donde los pies del jugador tocan la cima de su casilla.
   - Firma: `pub(crate) fn player_feet(position: GridPoint, elevation: f64, projection: ProjectionConfig) -> ScreenPoint {`
-- [`cell_at`](scene.rs) — Centro, en la rejilla, de la casilla `index` de la huella de un `StandingSprite`.
-  - Firma: `pub(crate) fn cell_at(&self, index: i32) -> (f64, f64) {`
 
 - [`hides`](scene.rs) — Si el sprite de una entidad tapa al jugador: alguna de sus casillas se dibuja después y la parte del arte apoyada en ella cae sobre la caja del jugador (con la `CoverMask` del atlas si la hay; sin ella, el rectángulo).
   - Firma: `pub(crate) fn hides(&self, player: &Occludee, tile_height: f64) -> bool {`

@@ -1,7 +1,3 @@
-//! The violet nebula behind the loading planet: painted per pixel by one shader (warped clouds that
-//! ring the screen, magenta threads along their edges and twinkling stars), so it stays sharp at
-//! any size and drifts slowly instead of being a still picture.
-
 use macroquad::miniquad::{PipelineParams, UniformDesc, UniformType};
 use macroquad::models::{Mesh, Vertex};
 use macroquad::prelude::*;
@@ -120,8 +116,7 @@ void main() {
     gl_FragColor = vec4(color, 1.0);
 }"#;
 
-/// How long the shader's clock runs before it starts again, seconds: short enough to keep the
-/// float precise on phones, long enough that nobody sees the jump.
+/// How long the shader's clock runs before it starts again, seconds: short enough.
 const CLOCK_WRAP: f64 = 3600.0;
 
 /// The shader's clock at `seconds`.
@@ -143,23 +138,19 @@ pub(super) fn aspect(width: f32, height: f32) -> f32 {
     }
 }
 
-/// How far the sky slides, in pixels (x right, y up), for a camera looking along `forward`
-/// with a vertical field of view of `fovy` radians on a screen `height` pixels tall: `yaw` is the
-/// heading already unwrapped by [`unwrap_turn`], so a full turn never jumps.
+/// How far the sky slides, in pixels (x right, y up), for a camera looking along `forward`.
 pub(super) fn pan_for(yaw: f32, forward: Vec3, fovy: f32, height: f32) -> Vec2 {
     let per_radian = height / fovy.max(1e-3);
     let pitch = forward.normalize_or_zero().y.clamp(-1.0, 1.0).asin();
     vec2(yaw, pitch) * per_radian
 }
 
-/// The heading turned towards the camera's right (radians, round +y) of a camera looking along
-/// `forward` from +z: the camera's right is −x there.
+/// The heading turned towards the camera's right (radians, round +y).
 pub(super) fn heading(forward: Vec3) -> f32 {
     (-forward.x).atan2(forward.z)
 }
 
-/// Adds the step from `last` to `now` (headings in −π..π) to `total`, taking the short way round,
-/// so the total keeps growing past a full turn instead of jumping back.
+/// Adds the step from `last` to `now` (headings in −π..π) to `total`, taking the short way round.
 pub(super) fn unwrap_turn(total: f32, last: f32, now: f32) -> f32 {
     let tau = std::f32::consts::TAU;
     let step = (now - last + std::f32::consts::PI).rem_euclid(tau) - std::f32::consts::PI;
@@ -218,8 +209,7 @@ impl Nebula {
         Ok(Self { material })
     }
 
-    /// Paints the nebula over `width` × `height` pixels of the current 2D camera at `seconds`,
-    /// slid by `pan` pixels (x right, y up) so it can follow a turning camera.
+    /// Paints the nebula over `width` × `height` pixels of the current 2D camera at `seconds`.
     pub(crate) fn draw(&self, width: f32, height: f32, seconds: f64, pan: Vec2) {
         self.material.set_uniform("Time", clock(seconds));
         self.material.set_uniform("Aspect", aspect(width, height));

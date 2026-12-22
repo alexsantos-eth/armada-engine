@@ -1,6 +1,3 @@
-//! The kit's animations as pure curves, matching `web/ui/armada-ui.css` (`ac-pop`, `ac-out`, `ac-
-//! bump`, `ac-chop`) and the flight of `ArmadaUI.fly`.
-
 use macroquad::math::{Mat4, Vec3};
 
 /// How long the bubble's pop-in lasts.
@@ -108,8 +105,7 @@ fn ease_in_out(t: f32) -> f32 {
     t * t * (3.0 - 2.0 * t)
 }
 
-/// A gain `age_ms` into its flight from `from` to `to`: a parabola rising `FLY_RISE` above the
-/// higher end, growing in, shaking less and less, and fading at the very end.
+/// A gain `age_ms` into its flight from `from` to `to`: a parabola rising `FLY_RISE` above the higher end.
 pub(crate) fn fly_pose(age_ms: f64, from: (f32, f32), to: (f32, f32)) -> FlyPose {
     let t = ease_in_out(((age_ms / FLY_MS) as f32).clamp(0.0, 1.0));
     let u = 1.0 - t;
@@ -137,9 +133,7 @@ pub(crate) fn chop_angle(age_ms: f64) -> f32 {
     -22.0 * (0.5 - 0.5 * (phase * std::f32::consts::TAU).cos())
 }
 
-/// The screen-space matrix that draws around `pivot` scaled by `scale`, turned `turn_deg` clockwise
-/// and moved by `offset`, on a `screen` of that size; what a CSS transform does to an element with
-/// its origin at `pivot`.
+/// The screen-space matrix that draws around `pivot` scaled by `scale`, turned `turn_deg` clockwise.
 pub(crate) fn pose_matrix(
     screen: (f32, f32),
     pivot: (f32, f32),

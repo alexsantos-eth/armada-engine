@@ -1,5 +1,3 @@
-//! Integration test for the entity catalog.
-
 use iso::entities::{CATALOG_SCHEMA_VERSION, validate_catalog};
 
 fn fixture() -> serde_json::Value {

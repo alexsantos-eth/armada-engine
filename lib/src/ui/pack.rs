@@ -1,7 +1,3 @@
-//! The inventory as a panel in the middle of the screen, like the market's: two tabs (items and
-//! tools) and a close button along its top, and under them either the item slots in a grid or the
-//! tools in rows.
-
 use macroquad::math::Rect;
 
 use super::layout::SLOT_ASPECT;
@@ -69,7 +65,6 @@ impl PackLayout {
         let rows = slot_count.max(1).div_ceil(columns);
         let grid_h = rows as f32 * slot_h + (rows - 1) as f32 * GAP;
         let tools_h = tool_count.max(1) as f32 * TOOL_ROW + (tool_count.max(1) - 1) as f32 * GAP;
-        // Both tabs share one height so the panel does not jump when the tab changes.
         let content_h = grid_h.max(tools_h);
         let panel_h = PAD + TAB_HEIGHT + GAP + content_h + PAD;
         let panel = Rect::new(

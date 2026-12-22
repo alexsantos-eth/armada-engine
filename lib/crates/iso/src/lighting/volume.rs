@@ -1,6 +1,3 @@
-//! An entity's solid shape, as the ground bake casts it: columns of its footprint and the heights
-//! each one is solid between, read off the voxel model the sprite was rendered from.
-
 use super::shadow::{ShadowProjection, lift_reach};
 
 /// One column of a volume: a square of ground and up to two runs of solid height over it.
@@ -26,8 +23,7 @@ pub struct ShadowVolume {
     /// Side of every column's square, in world tiles.
     pub column: f64,
     pub columns: Vec<VolumeColumn>,
-    /// The box the columns' squares cover: `(min_x, min_y, max_x, max_y)` from the anchor cell's
-    /// centre, in world tiles.
+    /// The box the columns' squares cover: `(min_x, min_y, max_x, max_y)` from the anchor cell's centre.
     pub bounds: (f64, f64, f64, f64),
     /// The highest solid point, in blocks.
     pub top: f64,
@@ -62,8 +58,7 @@ impl ShadowVolume {
         }
     }
 
-    /// The box, in world tiles, that this volume's shadow can cover when it stands on `foot` and
-    /// the ground it falls on lies at most `deepest` blocks below that foot.
+    /// The box, in world tiles, that this volume's shadow can cover when it stands on `foot`.
     pub fn shadow_box(
         &self,
         foot: (f64, f64),
@@ -84,8 +79,7 @@ impl ShadowVolume {
     }
 }
 
-/// Reads the shadow volumes `artifacts/vox/clay/vox_shadow.py` writes, keyed by the sprite's source
-/// path as the entity catalogue names it.
+/// Reads the shadow volumes `artifacts/vox/clay/vox_shadow.py` writes.
 pub fn parse_shadow_volumes(bytes: &[u8]) -> Result<Vec<(String, ShadowVolume)>, String> {
     let mut read = Reader { bytes, at: 0 };
     if read.take(4)? != b"ASVL" {

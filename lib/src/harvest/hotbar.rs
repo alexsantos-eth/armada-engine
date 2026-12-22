@@ -1,6 +1,3 @@
-//! The hotbar: the inventory slots along the bottom of the screen, the progress bar of a harvest
-//! under way and the note of what the last harvest gave.
-
 use iso::harvest::HarvestStatus;
 use iso::inventory::{Carried, ItemStack};
 use iso::items::{HarvestYield, ItemCatalog};
@@ -29,8 +26,7 @@ pub(crate) struct SlotRect {
     pub(crate) size: f32,
 }
 
-/// The squares of `capacity` slots in a row centred along the bottom of a `width` × `height`
-/// screen, shrunk when the row would not fit between the margins.
+/// The squares of `capacity` slots in a row centred along the bottom of a `width` × `height` screen.
 pub(crate) fn slot_rects(width: f32, height: f32, capacity: usize) -> Vec<SlotRect> {
     let count = capacity.max(1) as f32;
     let room = (width - 2.0 * SLOT_MARGIN).max(0.0);
@@ -107,8 +103,7 @@ fn draw_centred(text: &str, centre_x: f32, y: f32, size: u16, color: Color) {
     );
 }
 
-/// Paints the slots, the progress bar while the harvest is under way and the note of the last
-/// harvest.
+/// Paints the slots, the progress bar while the harvest is under way and the note of the last harvest.
 pub(crate) fn draw_hotbar(
     carried: &Carried,
     items: &ItemCatalog,

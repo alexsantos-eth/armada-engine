@@ -1,11 +1,8 @@
-//! Entities left standing on terrain that cannot bear them once the roads are carved.
-
 use crate::entities::entity::{Entity, get_entity_footprint_for};
 use crate::grid::{CellMap, SpatialIndex};
 use crate::terrain::TerrainColumn;
 
-/// Removes from `entities` and `placed` every entity whose footprint now covers a column that does
-/// not bear entities (the stairs a road laid over it), returning how many it removed.
+/// Removes from `entities` and `placed` every entity whose footprint now covers a column.
 pub fn evict_unsupported(
     columns: &[TerrainColumn],
     entities: &mut Vec<Entity>,

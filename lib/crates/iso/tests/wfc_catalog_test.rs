@@ -1,5 +1,3 @@
-//! Integration test for the wfc catalogue.
-
 fn entities() -> iso::entities::EntityCatalog {
     serde_json::from_str(include_str!("../../../data/entities.json"))
         .expect("the entity catalog is valid JSON")

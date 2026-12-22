@@ -1,5 +1,3 @@
-//! Coins and the ways to trade them: selling what was gathered, buying a material, buying a tool.
-
 use crate::economy::{EconomyCatalog, Market};
 use crate::inventory::{Inventory, Toolbelt};
 use crate::items::ItemCatalog;

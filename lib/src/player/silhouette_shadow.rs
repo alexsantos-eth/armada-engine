@@ -1,6 +1,3 @@
-//! The player's cast shadow: its own drawing laid on the ground the way the sun lays it, cut to the
-//! cells it lands on.
-
 use iso::lighting::{ShadowProjection, lift_reach, silhouette_matrix};
 use iso::projection::{GridPoint, ProjectionConfig, project_block};
 
@@ -16,8 +13,7 @@ const OCCLUSION_SLACK: f64 = 0.05;
 /// How many tiles around the drawing's own shadow are searched for ground at other levels.
 const LEVEL_MARGIN: i32 = 3;
 
-/// The body that casts: its drawing's four corners (top-left, top-right, bottom-right, bottom-left)
-/// on screen, and where its feet are.
+/// The body that casts: its drawing's four corners (top-left, top-right, bottom-right, bottom-left) on screen.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Caster {
     pub quad: [(f64, f64); 4],
@@ -41,8 +37,7 @@ pub struct ShadowPiece {
     pub uv: Vec<(f64, f64)>,
 }
 
-/// The pieces of the caster's shadow: its drawing mapped onto the plane of each level of ground
-/// near it, and kept only on the cells of that level the sun's rays reach first.
+/// The pieces of the caster's shadow: its drawing mapped onto the plane of each level of ground near it.
 pub fn silhouette_pieces(
     caster: &Caster,
     light: &ShadowProjection,
@@ -160,8 +155,7 @@ fn cell_piece(polygon: &[Corner], cell: (i32, i32)) -> Option<Vec<Corner>> {
     (piece.len() >= 3 && area(&piece) > 1e-6).then_some(piece)
 }
 
-/// Whether a column between the sun and `point`, lying on a plane at `level`, stands in the way of
-/// the ray that would reach the caster's feet.
+/// Whether a column between the sun and `point`, lying on a plane at `level`, stands in the way of the ray.
 fn occluded(
     point: (f64, f64),
     level: f64,
@@ -189,8 +183,7 @@ fn occluded(
     false
 }
 
-/// Keeps the part of the convex `polygon` where `inside` is not negative, interpolating the whole
-/// corner (position and uv) where the cut lands.
+/// Keeps the part of the convex `polygon` where `inside` is not negative, interpolating the whole corner.
 fn clip(polygon: &[Corner], inside: impl Fn(&Corner) -> f64) -> Vec<Corner> {
     let mut out = Vec::with_capacity(polygon.len() + 1);
     for index in 0..polygon.len() {

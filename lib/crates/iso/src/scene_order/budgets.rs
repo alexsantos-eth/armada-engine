@@ -1,5 +1,3 @@
-//! Chunk loading, showing and hiding budgets shared by every client. Pure numbers.
-
 /// Chunks needed around each focus chunk (`stream()`): the ring a shown chunk needs for its edges.
 pub const CHUNK_LOAD_RADIUS: i32 = 1;
 

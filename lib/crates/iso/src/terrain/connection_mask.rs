@@ -1,10 +1,7 @@
-//! Connection mask of a path column: which of its neighbours continue the road.
-
 use crate::grid::WorldCoord;
 use crate::terrain::{TerrainMaterial, is_road};
 
-/// The sides of `coord` that host a path, as a four-bit mask matching the path block artwork: bit
-/// `1` is +x, bit `2` +y, bit `4` -x and bit `8` -y.
+/// The sides of `coord` that host a path, as a four-bit mask matching the path block artwork: bit `1` is +x.
 pub fn connection_mask(
     coord: WorldCoord,
     at: impl Fn(WorldCoord) -> Option<TerrainMaterial>,

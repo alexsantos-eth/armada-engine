@@ -1,5 +1,3 @@
-//! Materialized terrain data consumed by the world and the view.
-
 use crate::grid::WorldCoord;
 
 /// One block material. The generator does not place paths; a later world system may.
@@ -18,8 +16,7 @@ pub enum TerrainMaterial {
 }
 
 impl TerrainMaterial {
-    /// Whether anything may stand on a block of this material. Stairs carry only whoever walks them
-    /// and a frozen lake is left bare, so no entity is ever placed on either.
+    /// Whether anything may stand on a block of this material.
     pub fn bears_entities(self) -> bool {
         !matches!(self, TerrainMaterial::Stairs | TerrainMaterial::Ice)
     }

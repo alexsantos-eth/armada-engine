@@ -1,6 +1,3 @@
-//! Ambient particles: motes of pollen on bright days and fireflies on dark nights, drifting where
-//! the wind takes them.
-
 use iso::lighting::BakePhase;
 use iso::player::voxel_faces;
 use iso::projection::{GridPoint, ProjectionConfig, project_grid_point};
@@ -53,8 +50,7 @@ const SNOW_LIFE_MS: f64 = 6000.0;
 const SNOW_WIND: f64 = 1.5;
 /// Alpha of a snowflake at mid-life.
 const SNOW_ALPHA: f64 = 0.92;
-/// Radii of a mote's sunlit haze, of its speck and of the arms of its glint, as shares of a
-/// tile's width, and their tones.
+/// Radii of a mote's sunlit haze, of its speck and of the arms of its glint, as shares of a tile's width.
 const POLLEN_HAZE: f64 = 0.06;
 const POLLEN_SPECK: f64 = 0.011;
 const POLLEN_GLINT: f64 = 0.045;
@@ -220,8 +216,7 @@ impl AmbientParticles {
         self.particles.len()
     }
 
-    /// Ages every particle by `elapsed_ms` of real time, spawns whatever the phase and the ground
-    /// allow, and drops whatever wandered out of the world.
+    /// Ages every particle by `elapsed_ms` of real time, spawns whatever the phase and the ground allow.
     pub fn update(&mut self, elapsed_ms: f64, env: &SpawnEnv) {
         let elapsed = elapsed_ms.max(0.0);
         let dt = elapsed / 1000.0;
@@ -235,8 +230,7 @@ impl AmbientParticles {
         self.spawn(dt, env);
     }
 
-    /// Queues every particle as a chunky voxel in the scene's depth order; the fireflies, which give
-    /// their own light, go over the graded scene as soft spots, `night` of the way into the night.
+    /// Queues every particle as a chunky voxel in the scene's depth order; the fireflies.
     pub fn collect(
         &self,
         projection: ProjectionConfig,
@@ -291,8 +285,7 @@ impl AmbientParticles {
         }
     }
 
-    /// One firefly as a pale-green halo round a bright pinpoint, blinking; it is a little dimmer
-    /// at dusk, when the sky is still light, than in the dark.
+    /// One firefly as a pale-green halo round a bright pinpoint, blinking; it is a little dimmer at dusk.
     fn collect_firefly(
         &self,
         particle: &Particle,
@@ -376,8 +369,7 @@ impl AmbientParticles {
         }
     }
 
-    /// Attempts one spawn of `kind` somewhere in the disc around the centre; if the ground is not
-    /// generated there or the kind does not belong to this patch, nothing comes of it.
+    /// Attempts one spawn of `kind` somewhere in the disc around the centre.
     fn spawn_one(&mut self, kind: AmbientKind, env: &SpawnEnv) {
         if self.particles.len() >= MAX_PARTICLES {
             return;
@@ -506,8 +498,7 @@ fn bob(particle: &Particle) -> f64 {
     }
 }
 
-/// How hard the wind blows right now, from `time_ms`: a slow swell with a quicker chop on it, so
-/// the drift never feels metronomic.
+/// How hard the wind blows right now, from `time_ms`: a slow swell with a quicker chop on it.
 fn gust(time_ms: f64) -> f64 {
     0.72 + 0.28 * (time_ms / 1800.0).sin() * (time_ms / 460.0 + 1.3).sin()
 }
@@ -546,8 +537,7 @@ fn offset(faces: iso::player::VoxelFaces, x: f64, y: f64) -> iso::player::VoxelF
     }
 }
 
-/// One mote of pollen catching the sun: a warm haze round a bright speck that twinkles, flaring
-/// now and then into a tiny four-pointed glint.
+/// One mote of pollen catching the sun: a warm haze round a bright speck that twinkles, flaring now.
 fn collect_pollen(particle: &Particle, projection: ProjectionConfig, draws: &mut Vec<SpriteDraw>) {
     let box_height = projection.elevation_step.unwrap_or(projection.tile_height);
     let level = (fade(particle.age_ms, particle.life_ms) * POLLEN_ALPHA) as f32;

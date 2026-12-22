@@ -1,5 +1,3 @@
-//! Running the game from a scene file instead of from a person at the keyboard.
-
 mod drive;
 mod input;
 mod run;

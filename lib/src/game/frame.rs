@@ -1,5 +1,3 @@
-//! One frame of update: input, fixed-step simulation, chunk streaming and saving.
-
 use iso::camera::{
     CAMERA_FOLLOW_HALF_LIFE_MS, CAMERA_LEVEL_SMOOTH_MS, Camera, ScreenSize, follow_camera,
     visible_chunks,
@@ -33,8 +31,7 @@ fn frame_ticks(consumed: u64) -> u32 {
     u32::try_from(consumed).unwrap_or(u32::MAX)
 }
 
-/// The translation of `camera` a frame after `elapsed_ms`, chasing `target` with the follow half-
-/// life.
+/// The translation of `camera` a frame after `elapsed_ms`, chasing `target` with the follow half- life.
 fn camera_after_follow(camera: Camera, target: GridPoint, elapsed_ms: f64) -> Camera {
     follow_camera(
         camera,
@@ -64,8 +61,7 @@ fn shot_for_entering(motion: PlayerMotionType) -> Option<SoundEvent> {
     }
 }
 
-/// What the player's feet are on: the surface of the column under them, bare earth where it is not
-/// known (or is water).
+/// What the player's feet are on: the surface of the column under them, bare earth where it is not known.
 fn footing_under(game: &Game) -> Footing {
     let cell = iso::player::physics::get_player_column(GridPoint {
         x: game.player.x,
@@ -83,8 +79,7 @@ fn footing_under(game: &Game) -> Footing {
     snowed_on(footing, snowy)
 }
 
-/// Snow muffles the grass, the paths and the stairs of a snowy biome; sand and bare earth keep their
-/// own sound.
+/// Snow muffles the grass, the paths and the stairs of a snowy biome; sand and bare earth keep their own sound.
 fn snowed_on(footing: Footing, snowy: bool) -> Footing {
     match footing {
         Footing::Grass | Footing::Stone if snowy => Footing::Snow,
@@ -92,8 +87,7 @@ fn snowed_on(footing: Footing, snowy: bool) -> Footing {
     }
 }
 
-/// Fires the skid and climb shots and keeps the loop bound to the player's motion state and the
-/// ground under the feet.
+/// Fires the skid and climb shots and keeps the loop bound to the player's motion state.
 fn update_motion_audio(game: &mut Game) {
     let motion = game.player.motion;
     if game.last_motion != Some(motion) {
@@ -111,8 +105,7 @@ fn should_save_on_quit(unsaved_changes: bool, quitting: bool) -> bool {
     unsaved_changes && quitting
 }
 
-/// What a frame spent editing hands to its view: the same measurements an ordinary frame takes,
-/// gathered where the editor's own path has them.
+/// What a frame spent editing hands to its view: the same measurements an ordinary frame takes.
 struct EditedFrame {
     rp: iso::player::physics::PlayerRenderPosition,
     projection: ProjectionConfig,
@@ -156,12 +149,8 @@ impl Game {
         self.jetpack
     }
 
-    /// The characters' share of the fixed step: whoever the catalog's NPC entities give birth to in
-    /// a chunk on show with its entities placed is alive, and everybody alive wanders `ticks`
-    /// ticks.
+    /// The characters' share of the fixed step.
     fn step_npcs(&mut self, ticks: u32) {
-        // A chunk on show gives birth to its characters this tick, not whenever its placement
-        // thread finishes: the crowd is a function of the seed and the tick, never of timing.
         for coord in self.manager.visible_chunks() {
             self.manager.ensure_entities(coord);
         }
@@ -185,8 +174,6 @@ impl Game {
             x: self.player.x,
             y: self.player.y,
         });
-        // The skittish animals bolt from a player who is running near them.
-        // The characters the player's body presses on give way; it walks through them.
         self.npcs.set_presser(Some((
             GridPoint {
                 x: self.player.x,
@@ -214,17 +201,14 @@ impl Game {
         }
     }
 
-    /// What the player is striking: the harvest's target while the player is in the gathering
-    /// state, for the blow's facing, the swing and the shake.
+    /// What the player is striking: the harvest's target while the player is in the gathering state.
     pub(crate) fn struck_target(&self) -> Option<iso::harvest::HarvestTarget> {
         (self.player.motion == iso::player::PlayerMotionType::Gathering)
             .then(|| self.harvest_status.target().cloned())
             .flatten()
     }
 
-    /// The harvest's share of the fixed step: picks what is in reach from the chunks around the
-    /// player, works on it `ticks` ticks while `held`, and when it is gathered takes it out of the
-    /// world and puts its yields away.
+    /// The harvest's share of the fixed step: picks what is in reach from the chunks around the player.
     fn step_harvest(&mut self, held: bool, ticks: u32) {
         let at = GridPoint {
             x: self.player.x,
@@ -276,7 +260,6 @@ impl Game {
                     elevation: target.elevation,
                 };
                 if let Some(parts) = self.entity_parts.of_sprite(taken.texture_source()) {
-                    // The pieces that stand for what it gave stay floating as the items.
                     let plan = iso::drops::plan_pieces(parts, yields, &self.items, seed);
                     let manager = &self.manager;
                     let ground =
@@ -311,8 +294,7 @@ impl Game {
         self.pick_up_drops(ticks);
     }
 
-    /// Picks up the heaps the player stands on: what fits goes to the inventory with a note of it,
-    /// and what does not stays on the ground with a note that the inventory is full.
+    /// Picks up the heaps the player stands on: what fits goes to the inventory with a note of it.
     fn pick_up_drops(&mut self, ticks: u32) {
         let feet = iso::harvest::Feet {
             at: GridPoint {
@@ -381,9 +363,6 @@ impl Game {
         let width = screen_width();
         let height = screen_height();
 
-        // The inventory button is jump-blocked input: a touch on it opens the inventory and
-        // neither jumps nor moves the stick; so are the compass that shows the minimap and the clock that shows the day dial.
-        // The editor has no inventory; its own menus keep the touches that land on them.
         let touching = self.touch.visible();
         if let Some(session) = self.maker.as_ref() {
             self.touch.set_jump_block(None);
@@ -450,12 +429,10 @@ impl Game {
             && self.player.motion == iso::player::PlayerMotionType::Idle;
         self.camera_rig.step(looking, frame_ms, (width, height));
         if typing || self.editor_menu_open() {
-            // A field has the keyboard, or the editor's menu is open: nothing walks or acts.
             input = NormalizedInput::default();
         }
         self.update_shop(&mut input);
         if self.menu_open() || self.intro.is_some() || self.mode_choice.is_some() {
-            // An open menu or the opening shot is an overlay: nothing moves or acts under it.
             input = NormalizedInput::default();
         }
         self.player.walk = input.walk;
@@ -710,8 +687,7 @@ impl Game {
         })
     }
 
-    /// The view of a frame spent editing: the one chunk in hand, its light baked again when a
-    /// stroke changed it, and no streaming, saving or unloading at all.
+    /// The view of a frame spent editing: the one chunk in hand, its light baked again when a stroke changed it.
     fn editing_view(&mut self, frame: EditedFrame) -> FrameView {
         let EditedFrame {
             rp,
@@ -754,8 +730,7 @@ impl Game {
         }
     }
 
-    /// Whether what is on screen is ready to be looked at: every chunk shown generated, and its
-    /// shadows baked for the phase in hand and faded all the way in.
+    /// Whether what is on screen is ready to be looked at: every chunk shown generated, and its shadows baked.
     fn settled(&self, culled: &[iso::grid::ChunkCoord]) -> bool {
         if !culled.iter().all(|coord| self.manager.is_visible(*coord)) {
             return false;

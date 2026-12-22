@@ -1,5 +1,3 @@
-//! What a scripted run is given: the world it opens, what it builds there, and the steps it takes.
-
 use serde::Deserialize;
 
 use crate::lighting::BakePhase;
@@ -175,9 +173,6 @@ pub struct SceneCarry {
 }
 
 /// Where a scene starts a flight through space: the system, the ship's pose and the clock.
-///
-/// The ship goes where `approach`, `gate` or `belt` say (the first one set wins) and otherwise to
-/// `ship`; `facing` overrides the heading that placement picked.
 #[derive(Clone, Debug, Default, PartialEq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct SceneSpace {
@@ -260,16 +255,14 @@ pub enum SceneStep {
     Clock(SceneClock),
     /// Steers the ship of a flight for a number of frames.
     Fly(SceneFly),
-    /// Presses the action button of a flight for one frame: lands on the planet in range or jumps
-    /// through the gate in range.
+    /// Presses the action button of a flight for one frame: lands on the planet.
     Land,
     /// Writes the frame as a PNG under the run's output directory.
     Shot(String),
 }
 
 impl SceneStep {
-    /// Whether this step ends the frame it is taken in: anything that moves the player, lets time
-    /// pass, or captures what is on screen.
+    /// Whether this step ends the frame it is taken in: anything that moves the player, lets time pass.
     pub const fn ends_the_frame(&self) -> bool {
         matches!(
             self,
@@ -290,8 +283,7 @@ fn default_out() -> String {
     "shots".to_owned()
 }
 
-/// The most frames a run may take when the scene does not say: thirty seconds at the fixed step,
-/// enough for any settle and short enough that a stuck scene still ends.
+/// The most frames a run may take when the scene does not say: thirty seconds at the fixed step, enough.
 pub const DEFAULT_MAX_FRAMES: u32 = 600;
 
 /// How many frames a run may take when the scene does not say.
@@ -323,8 +315,7 @@ pub struct SceneMaker {
     /// The menu that is open.
     #[serde(default)]
     pub menu: SceneMakerMenu,
-    /// The tool in hand (`raise`, `lower`, `surface`, `tint`, `top`, `place`, `erase`); absent
-    /// leaves the editor with no tool taken yet.
+    /// The tool in hand (`raise`, `lower`, `surface`, `tint`, `top`, `place`, `erase`).
     #[serde(default)]
     pub tool: Option<String>,
     /// The blueprint in hand, by id.
@@ -381,15 +372,13 @@ pub struct Scene {
     /// The coins the player has before the first step.
     #[serde(default)]
     pub wallet: u64,
-    /// Leaves the player (the monkey), its shadow and its reflection out of every shot; it still
-    /// walks and the camera still follows it.
+    /// Leaves the player (the monkey), its shadow and its reflection out of every shot; it still walks.
     #[serde(default)]
     pub hide_player: bool,
     /// Leaves the floating wisp and its light out of every shot.
     #[serde(default)]
     pub hide_wisp: bool,
-    /// Whether the touch controls are on, as on a phone: the inventory is then the backpack and its
-    /// panel.
+    /// Whether the touch controls are on, as on a phone: the inventory is then the backpack and its panel.
     #[serde(default)]
     pub touch: bool,
     /// Keeps the loading screen over the world at this share of the load (0 to 1).
@@ -398,15 +387,13 @@ pub struct Scene {
     /// Keeps the mode choice (survival or creative) over the blurred world.
     #[serde(default)]
     pub modes: bool,
-    /// Holds the opening shot (the pull-back from the crashed ship) at this many milliseconds into
-    /// it, with the controls and the HUD away, so it can be photographed.
+    /// Holds the opening shot (the pull-back from the crashed ship) at this many milliseconds into it.
     #[serde(default)]
     pub intro: Option<f32>,
     /// Opens the world editor's menus over the run, in the state this describes.
     #[serde(default)]
     pub maker: Option<SceneMaker>,
-    /// Starts the run in space, as the minigame at `/space` does, instead of in the world; a `land`
-    /// step then goes on to the world of the planet.
+    /// Starts the run in space, as the minigame at `/space` does, instead of in the world.
     #[serde(default)]
     pub space: Option<SceneSpace>,
     /// What is built before the first step.
@@ -428,8 +415,7 @@ pub fn default_steps() -> Vec<SceneStep> {
     vec![SceneStep::Settle, SceneStep::Shot("scene.png".to_owned())]
 }
 
-/// Whether `name` is a shot the run may write: a plain file name ending in `.png`, with no
-/// directory of its own.
+/// Whether `name` is a shot the run may write: a plain file name ending in `.png`, with no directory of its own.
 pub fn is_shot_name(name: &str) -> bool {
     !name.is_empty()
         && name.ends_with(".png")

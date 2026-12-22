@@ -1,6 +1,3 @@
-//! Paints the space HUD from the kit: the hull points and the system name on cream tags, and the
-//! round action button with its verb.
-
 use macroquad::prelude::*;
 
 use super::draw::{draw_label, draw_piece, fit_size, posed, rgb, text_width};

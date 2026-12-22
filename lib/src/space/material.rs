@@ -1,9 +1,3 @@
-//! The 3D material of the space scene: wrapped lambert from the system's sun, hemispheric
-//! ambient and a gentle rim, over the colours baked in the meshes.
-//!
-//! GLSL ES 100 (WebGL1): no reserved words, `mediump` floats. Depth test and write are on, back
-//! faces are culled. The model matrix is Macroquad's own `Model` uniform, pushed per instance.
-
 use macroquad::miniquad::{Comparison, CullFace, PipelineParams, UniformDesc, UniformType};
 use macroquad::prelude::*;
 
@@ -71,14 +65,12 @@ pub(crate) struct Lighting {
     pub(crate) ambient_bottom: Vec3,
     /// Rim colour in `xyz`, strength in `w`.
     pub(crate) rim: Vec4,
-    /// The rim's colour right at the outline in `xyz` (it blends from `rim` inwards) and in `w`
-    /// how tightly it hugs the outline: higher is thinner.
+    /// The rim's colour right at the outline in `xyz` (it blends from `rim` inwards).
     pub(crate) rim_edge: Vec4,
 }
 
 impl Lighting {
-    /// The light of a star of `color`: its warmth tints the sun, the ambient stays cool above and
-    /// warm-dark below.
+    /// The light of a star of `color`: its warmth tints the sun, the ambient stays cool above and warm-dark below.
     pub(crate) fn for_star(color: [u8; 3]) -> Self {
         let star = vec3(
             f32::from(color[0]),
@@ -105,8 +97,7 @@ pub(crate) struct Surface {
     pub(crate) emissive: f32,
 }
 
-/// The unit direction from `at` towards the star at the origin of the system, both relative to the
-/// same point `origin` (the draw origin): the star sits at `-origin`.
+/// The unit direction from `at` towards the star at the origin of the system, both relative.
 pub(crate) fn sun_direction(at: Vec3, origin: Vec3) -> Vec3 {
     (-origin - at).try_normalize().unwrap_or(Vec3::Y)
 }

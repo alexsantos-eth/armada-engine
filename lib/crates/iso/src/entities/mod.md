@@ -110,6 +110,19 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 
 - [`get_entity_footprint_for`](entity.rs) — Columnas cubiertas por una entidad.
   - Firma: `pub fn get_entity_footprint_for(entity: &Entity) -> Vec<WorldCoord> {`
+- [`Entity::draw_under_player`](entity.rs) — Si el sprite es decoración del suelo, siempre dibujada bajo el jugador.
+  - Firma: `pub fn draw_under_player(&self) -> bool {`
+- [`Entity::effect`](entity.rs) — Qué anima el cliente sobre el sprite: llamas, un farol, moscas, vapor u hojas.
+  - Firma: `pub fn effect(&self) -> Option<EntityEffect> {`
+- [`Entity::light`](entity.rs) — Cuánto ilumina su entorno, como parte de lo que ilumina una fogata.
+  - Firma: `pub fn light(&self) -> f64 {`
+- [`Entity::collision_centre`](entity.rs) — Dónde se centra el cuadrado de colisión de la columna `(x, y)` de la huella, cuando no es el centro de la columna.
+  - Firma: `pub fn collision_centre(&self, x: i32, y: i32) -> Option<GridPoint> {`
+
+#### Constantes
+
+- [`MAX_LIGHT`](entity.rs) — Lo más que puede subirse la luz de una entidad, como parte de la de una fogata.
+  - Declaración: `pub const MAX_LIGHT: f64 = 7.0;`
 
 ### `decor.rs`
 
@@ -146,6 +159,11 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 - [`LotsContent`](lots.rs) — Lo que el pase lee aparte del terreno: los asentamientos cuya cuadrícula dispone los lotes y la semilla de sus tiradas.
   - Declaración: `pub struct LotsContent<'a> { pub settlements: &'a WorldSettlements, pub seed: u64, }`
 
+#### Constantes
+
+- [`MAX_SHOPS_PER_BLOCK`](lots.rs) — Lo máximo de tiendas que levanta una manzana, aunque su zona de mercado ofrezca más parcelas.
+  - Declaración: `pub const MAX_SHOPS_PER_BLOCK: usize = 2;`
+
 ### `placement.rs`
 
 #### Funciones y métodos
@@ -168,6 +186,12 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 - [`placement_by_hand`](placement.rs) — Valida una instancia anclada en una casilla sobre unas columnas, con lo que ya está puesto: lo que pregunta un editor antes de poner una entidad a mano. Aplica superficies, nivel único bajo la huella y ocupación, pero **no** la separación entre instancias del mismo tipo, que es regla de la colocación generada.
   - Firma: `pub fn placement_by_hand( anchor: WorldCoord, blueprint: &EntityBlueprint, columns: &[TerrainColumn], placed: &[Entity], ) -> Option<Placement> {`
   - Con asentamientos el orden es otro dentro del poblado: el pase de biomas se salta toda columna que cubra un asentamiento (sus bosques son del campo abierto), el solver wfc levanta los edificios con los multiplicadores de la zona, y al final `greenery::plant_greens` siembra la vegetación del poblado sobre lo que acaba de quedar en pie. Fuera de todo poblado nada cambia.
+- [`PlacementPass::is_done`](placement.rs) — Si el paso de colocación ha terminado.
+  - Firma: `pub fn is_done(&self) -> bool {`
+- [`PlacementPass::advance`](placement.rs) — Hace la siguiente unidad de trabajo con las mismas entradas que `new`; devuelve si el paso ha terminado.
+  - Firma: `pub fn advance( &mut self, columns: &[TerrainColumn], catalog: &EntityCatalog, rules: PlacementRules, content: PlacementContent<'_>, ) -> bool {`
+- [`PlacementPass::finish`](placement.rs) — Las entidades colocadas al terminar el paso.
+  - Firma: `pub fn finish(self) -> PlacementResult {`
 
 ### `wfc.rs`
 
@@ -191,6 +215,12 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 
 - [`WfcContent::in_settlements`](wfc.rs) — El mismo contenido, con el campo de asentamientos cuyas zonas reescriben los pesos.
   - Firma: `pub fn in_settlements(mut self, settlements: Option<&'a WorldSettlements>) -> Self {`
+- [`WfcSolve::is_done`](wfc.rs) — Si la resolución ha terminado.
+  - Firma: `pub fn is_done(&self) -> bool {`
+- [`WfcSolve::advance`](wfc.rs) — Hace la siguiente unidad de trabajo con las mismas entradas que `new`; devuelve si la resolución ha terminado.
+  - Firma: `pub fn advance( &mut self, columns: &[TerrainColumn], catalog: &EntityCatalog, content: WfcContent<'_>, claimed: &[bool], ) -> bool {`
+- [`WfcSolve::finish`](wfc.rs) — Las entidades que creció la resolución, en orden de columna, en `placed`.
+  - Firma: `pub fn finish( self, columns: &[TerrainColumn], catalog: &EntityCatalog, placed: &mut SpatialIndex<Entity>, ) -> Vec<Entity> {`
 
 #### Constantes
 
@@ -326,3 +356,52 @@ Esta sección cubre las funciones y constantes internas de producción. Describe
   - Firma: `fn validate_blueprint(blueprint: &EntityBlueprint) -> Result<(), CatalogError> {`
 
 `EntityPlacement` incluye además `excluded_surfaces` (serializado como `excludedSurfaces`): superficies sobre las que el blueprint nunca se coloca, aunque `surfaces` o `additionalSurfaces` las admitan; la hierba y los arbustos excluyen `stairs`. Independiente del blueprint, `TerrainMaterial::bears_entities` es la regla del terreno: las gradas no sostienen ningún objeto, y `find_placement`, el solver wfc y el editor la aplican a cada casilla de la huella. Como los caminos y las gradas se tallan después de colocar, `evict_unsupported` (`eviction.rs`) retira las entidades que quedan sobre una casilla que ya no las sostiene.
+
+### `blueprint.rs`
+
+#### Funciones y métodos
+
+- [`EntityShape::size`](blueprint.rs) — Casillas que cubre la huella a lo largo de `x` y de `y` de la cuadrícula.
+  - Firma: `pub fn size(&self) -> (i32, i32) {`
+- [`EntityShape::cell_count`](blueprint.rs) — Casillas de toda la huella.
+  - Firma: `pub fn cell_count(&self) -> usize {`
+- [`EntityShape::offset_of`](blueprint.rs) — Dónde queda la casilla (`along`, `across`) de la huella respecto al ancla, en casillas de la cuadrícula.
+  - Firma: `pub fn offset_of(&self, along: i32, across: i32) -> (i32, i32) {`
+- [`EntityShape::slot_of`](blueprint.rs) — Qué entrada de una lista por casilla (`collision`, `surfaces`) corresponde a la casilla dada.
+  - Firma: `pub fn slot_of(&self, entries: usize, along: i32, across: i32) -> usize {`
+- [`footprint_size`](blueprint.rs) — Casillas a lo largo de `x` y de `y` de una huella de `length` por `width` casillas.
+  - Firma: `pub fn footprint_size(length: i32, width: i32, axis: EntityLengthAxis) -> (i32, i32) {`
+- [`EntityPlacement::allows_on`](blueprint.rs) — Si la entidad puede estar sobre `material`: el terreno debe admitir entidades.
+  - Firma: `pub fn allows_on(&self, material: TerrainMaterial) -> bool {`
+
+### `crash_site.rs`
+
+#### Funciones y métodos
+
+- [`spawn_centre`](crash_site.rs) — La columna junto a la que aparece el jugador en el mundo de `settlements`: el final de un camino.
+  - Firma: `pub fn spawn_centre(settlements: Option<&WorldSettlements>) -> WorldCoord {`
+- [`raise_crashed_ship`](crash_site.rs) — Pone el naufragio en `columns` si contienen el ancla ideal tras `spawn`, en el primer nivel.
+  - Firma: `pub fn raise_crashed_ship( columns: &[TerrainColumn], catalog: &EntityCatalog, placed: &mut SpatialIndex<Entity>, spawn: WorldCoord, ) -> Option<Entity> {`
+
+#### Constantes
+
+- [`SPAWN_CENTRE`](crash_site.rs) — La columna junto a la que aparece el jugador en un mundo sin poblado cerca de su origen.
+  - Declaración: `pub const SPAWN_CENTRE: WorldCoord = WorldCoord { x: -120, y: -72 };`
+- [`CRASHED_SHIP`](crash_site.rs) — El plano del naufragio.
+  - Declaración: `pub const CRASHED_SHIP: &str = "crashed_ship";`
+
+### `eviction.rs`
+
+#### Funciones y métodos
+
+- [`evict_unsupported`](eviction.rs) — Quita de `entities` y `placed` toda entidad cuya huella cubre ahora una columna sin apoyo.
+  - Firma: `pub fn evict_unsupported( columns: &[TerrainColumn], entities: &mut Vec<Entity>, placed: &mut SpatialIndex<Entity>, ) -> usize {`
+
+### `signposts.rs`
+
+#### Funciones y métodos
+
+- [`signpost_id`](signposts.rs) — El plano cuya flecha apunta según el paso `toward`.
+  - Firma: `pub fn signpost_id(toward: WorldCoord) -> &'static str {`
+- [`raise_signposts`](signposts.rs) — Levanta los letreros de `settlements` que caen en `columns`; el que no cabe se omite.
+  - Firma: `pub fn raise_signposts( columns: &[TerrainColumn], catalog: &EntityCatalog, placed: &mut SpatialIndex<Entity>, settlements: &WorldSettlements, ) -> Vec<Entity> {`

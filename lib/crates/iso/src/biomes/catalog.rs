@@ -1,5 +1,3 @@
-//! The biomes content catalogue: which trees grow where, and the soil palette each biome wears.
-
 use std::collections::HashSet;
 
 use crate::entities::EntityCatalog;
@@ -27,8 +25,7 @@ pub struct Biome {
     pub tree_coverage: f64,
     /// The species eligible here, lightest first; an empty list is a treeless biome.
     pub trees: Vec<BiomeTree>,
-    /// Multiplier applied to swaying sprites' amplitude here; `0` is still air, `1` the authored
-    /// amplitude.
+    /// Multiplier applied to swaying sprites' amplitude here; `0` is still air, `1` the authored amplitude.
     pub wind_strength: f64,
     /// Grass and path multipliers `0xRRGGBB`, ordered dark to light.
     pub grass_tints: Vec<u32>,

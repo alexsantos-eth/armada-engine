@@ -1,5 +1,3 @@
-//! Validation of the entity catalog blueprint.
-
 use std::collections::HashSet;
 
 use crate::entities::blueprint::*;

@@ -1,5 +1,3 @@
-//! The shadow the ground casts on itself and on everything standing on it.
-
 use super::shadow::{ShadowProjection, block_height_in_tiles};
 
 /// How far back along the light the ground is searched, in tiles.
@@ -174,8 +172,7 @@ pub struct ShadowPoint {
     pub elevation: f64,
 }
 
-/// Where a pixel of an upright sprite is in the world, so the ground's horizon can be asked about
-/// it.
+/// Where a pixel of an upright sprite is in the world, so the ground's horizon can be asked about it.
 pub fn receiver_point(
     foot: ShadowPoint,
     screen_foot: (f64, f64),

@@ -1,6 +1,3 @@
-//! The sparks a pickup throws up around the player, in the colours of the item's rarity: little
-//! twinkling glints of light that fly off, arc over and fade.
-
 use iso::items::ItemRarity;
 use iso::projection::ProjectionConfig;
 
@@ -69,8 +66,7 @@ impl Default for PickupSparks {
 }
 
 impl PickupSparks {
-    /// Throws the sparks of a pickup of `rarity` from the point (`x`, `y`) in columns, `height`
-    /// blocks up, over ground at elevation `ground`.
+    /// Throws the sparks of a pickup of `rarity` from the point (`x`, `y`) in columns, `height` blocks up.
     pub fn burst(&mut self, rarity: ItemRarity, (x, y): (f64, f64), height: f64, ground: f64) {
         self.ground = ground;
         self.at = (x, y);
@@ -110,8 +106,7 @@ impl PickupSparks {
         self.sparks.retain(|spark| spark.age_ms < spark.life_ms);
     }
 
-    /// Queues the sparks as light: with the scene by day, and once night falls into `emissive`, the
-    /// pass drawn over the graded scene so they shine instead of darkening with it.
+    /// Queues the sparks as light: with the scene by day, and once night falls into `emissive`.
     pub fn collect(
         &self,
         projection: ProjectionConfig,
@@ -135,8 +130,6 @@ impl PickupSparks {
             },
             projection,
         );
-        // Each spark is a twinkling four-pointed glint in a soft halo of its own colour, round a hot
-        // core: light, so it shines over the night's tint.
         for spark in &self.sparks {
             let alpha = fade(spark.age_ms, spark.life_ms) as f32;
             if alpha <= 0.0 {

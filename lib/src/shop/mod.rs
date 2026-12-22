@@ -1,5 +1,3 @@
-//! The client side of the economy: the shop a merchant opens, its rows and where they sit.
-
 pub(crate) mod layout;
 pub(crate) mod mark;
 pub(crate) mod rows;

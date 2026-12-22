@@ -1,6 +1,3 @@
-//! How a heap on the ground is shown: tossed out of what dropped it in a short arc, then bobbing
-//! over its shadow until it is picked up.
-
 use std::collections::{HashMap, VecDeque};
 
 use iso::drops::Drop;
@@ -62,8 +59,7 @@ pub(crate) struct DropViews {
     ages: HashMap<u64, f64>,
     /// Where each heap that is moving on the ground was, newest first, with its elevation.
     trails: HashMap<u64, VecDeque<(GridPoint, f64)>>,
-    /// Where each landed heap is drawn: it chases the simulation's place by real time, so what the
-    /// magnet moves in fixed ticks glides on screen instead of hopping.
+    /// Where each landed heap is drawn: it chases the simulation's place by real time, so what the magnet moves.
     shown: HashMap<u64, (GridPoint, f64)>,
 }
 
@@ -71,7 +67,7 @@ pub(crate) struct DropViews {
 pub(crate) const GLIDE_MS: f64 = 45.0;
 
 impl DropViews {
-    /// Views of heaps that were already lying there (a save reopened): none of them flies in.
+    /// Views of heaps that were already lying there (a save reopened).
     pub(crate) fn landed(drops: &[Drop]) -> Self {
         Self {
             ages: drops.iter().map(|drop| (drop.id, TOSS_MS)).collect(),
@@ -80,8 +76,7 @@ impl DropViews {
         }
     }
 
-    /// Ages the heaps in `drops` by `elapsed_ms`; a new one starts its toss, a gone one is
-    /// forgotten.
+    /// Ages the heaps in `drops` by `elapsed_ms`; a new one starts its toss, a gone one is forgotten.
     pub(crate) fn advance(&mut self, elapsed_ms: f64, drops: &[Drop]) -> usize {
         self.ages
             .retain(|id, _| drops.iter().any(|drop| drop.id == *id));
@@ -113,8 +108,7 @@ impl DropViews {
         landed
     }
 
-    /// Notes where a landed heap is: while the magnet moves it the trail grows, and once it rests
-    /// the trail drains.
+    /// Notes where a landed heap is: while the magnet moves it the trail grows, and once it rests the trail drains.
     fn follow(&mut self, id: u64, now: GridPoint, elevation: f64) {
         let trail = self.trails.entry(id).or_default();
         let moved = trail
@@ -128,7 +122,7 @@ impl DropViews {
         }
     }
 
-    /// Where a landed `drop` is drawn, and at what elevation: its simulated place, glided to.
+    /// Where a landed `drop` is drawn, and at what elevation: its simulated place.
     pub(crate) fn shown(&self, drop: &Drop) -> (GridPoint, f64) {
         self.shown
             .get(&drop.id)

@@ -1,6 +1,3 @@
-//! Carrying a scene's flight through space out: the ship staged, the steering and the action
-//! button held by the script, and the shots and report written.
-
 use std::path::PathBuf;
 
 use iso::testbed::{Scene, SceneSpace, stage_space};
@@ -23,8 +20,7 @@ pub(crate) enum Turn {
     Over,
 }
 
-/// What the script's frame came to once the flight stepped: `exit` is the landing it caused, if
-/// any, and a pressed `land` that caused none is reported through the second value.
+/// What the script's frame came to once the flight stepped: `exit` is the landing it caused, if any.
 fn turn_after(
     exit: Option<SpaceExit>,
     land: bool,

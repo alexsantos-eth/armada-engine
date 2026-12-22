@@ -1,9 +1,3 @@
-//! Draws a [`SpaceState`]: the nebula, star, planets with their violet rim and halo, meteors, the jump gate,
-//! the ship with its thruster flame, and the ship's wobble when it is hit (never a camera shake).
-//!
-//! Every position is drawn relative to the ship, so large world coordinates never reach an `f32`
-//! matrix. Meshes face +x as the nose; the matrices here map that to the domain's forward.
-
 use iso::space::{Meteor, Planet, Pose, SpaceEvent, SpaceState, planet_position};
 use std::cell::Cell;
 
@@ -18,8 +12,7 @@ use super::mesh_asset::{self, SpaceMesh};
 use super::nebula::{Nebula, heading, pan_for, unwrap_turn};
 use super::thrusters::{Flame, Thrusters};
 
-/// The ship's mesh scale: its 42-unit hull becomes a ship a little under nine units long, about a
-/// quarter of the screen wide from the chase camera.
+/// The ship's mesh scale: its 42-unit hull becomes a ship a little under nine units long, about a quarter.
 pub(crate) const SHIP_SCALE: f32 = 0.184;
 /// How much bigger than a meteor's collision radius its rock is drawn.
 pub(crate) const METEOR_FIT: f32 = 1.1;
@@ -98,8 +91,7 @@ impl Wobble {
     }
 }
 
-/// The matrix of a mesh whose +x is the nose, +y up and +z the right wing, for a body posed as
-/// `pose`, drawn at `at` with uniform `scale`.
+/// The matrix of a mesh whose +x is the nose, +y up and +z the right wing, for a body posed as `pose`.
 pub(crate) fn pose_matrix(pose: &Pose, at: Vec3, scale: f32) -> Mat4 {
     let (right, up, forward) = pose.axes();
     Mat4::from_cols(
@@ -161,8 +153,7 @@ pub(crate) fn star_tint(color: [u8; 3]) -> Vec3 {
     star.lerp(Vec3::ONE, 0.35)
 }
 
-/// The planets' light: the loading screen's (white key, violet rim) with a brighter fill, so a
-/// planet seen against its star still shows its colours on the night side.
+/// The planets' light: the loading screen's (white key, violet rim) with a brighter fill.
 pub(crate) fn planet_lighting() -> Lighting {
     Lighting {
         ambient_top: vec3(0.46, 0.44, 0.6),
@@ -280,7 +271,6 @@ impl SpaceView {
             z_far: Z_FAR,
             ..Default::default()
         });
-        // Halos go first: the bodies then cover their middles (glows are not hidden by depth here).
         self.draw_halos(state, origin, &view);
         self.draw_bodies(state, origin, &view);
         self.draw_flame(origin, &view);
@@ -309,7 +299,6 @@ impl SpaceView {
                 emissive: 1.0,
             },
         );
-        // The planets are lit as on the loading screen: white key, violet rim, their own colours.
         self.lit.bind(&planet_lighting(), view.eye);
         for planet in &system.planets {
             let at = glam_of(planet_position(planet, state.time)) - origin;

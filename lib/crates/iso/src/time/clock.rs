@@ -1,5 +1,3 @@
-//! Tick-based clock. One tick is one fixed simulation step.
-
 pub const TICKS_PER_SECOND: u64 = 20;
 pub const TICKS_PER_DAY: u64 = 20 * 60 * TICKS_PER_SECOND;
 pub const TICKS_PER_HOUR: u64 = TICKS_PER_DAY / 24;

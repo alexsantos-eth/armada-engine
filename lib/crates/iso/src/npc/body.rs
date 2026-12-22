@@ -1,6 +1,3 @@
-//! The body of a character: a square that goes wherever the character goes, as tall as the
-//! character. The player walks through it and the character gives way.
-
 use super::look::npc_look;
 use super::wander::Npc;
 use crate::grid::WorldCoord;
@@ -21,8 +18,7 @@ pub struct NpcBody {
 }
 
 impl Npc {
-    /// Its body this tick: a square centred on its feet, scaled by its look, that follows it
-    /// through every step, climb and drop.
+    /// Its body this tick: a square centred on its feet, scaled by its look, that follows it through every step.
     pub fn body(&self) -> NpcBody {
         let pose = self.pose();
         let scale = npc_look(self.kind, self.id).scale;
@@ -50,8 +46,7 @@ impl NpcBody {
         reaches(self.centre.x, cell.x) && reaches(self.centre.y, cell.y)
     }
 
-    /// Whether a player body at `point` with its feet at `feet` presses on it: their squares
-    /// overlap and the player is not above it.
+    /// Whether a player body at `point` with its feet at `feet` presses on it: their squares overlap.
     pub fn pressed_by(&self, point: GridPoint, feet: f64) -> bool {
         let reach = PLAYER_RADIUS + self.side / 2.0;
         (point.x - self.centre.x).abs() < reach

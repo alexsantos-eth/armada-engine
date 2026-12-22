@@ -1,6 +1,3 @@
-//! The space HUD's data and geometry: the hull points, the system name and the action button of
-//! the flight, placed the same on a desktop and with touch controls.
-
 use macroquad::math::{Rect, Vec2};
 
 /// Gap between the screen's edge and the HUD's tags.
@@ -45,8 +42,7 @@ pub(crate) struct SpaceLayout {
 }
 
 impl SpaceLayout {
-    /// The layout for a `width` × `height` screen with `max_hull` points and a name `name_width`
-    /// pixels wide.
+    /// The layout for a `width` × `height` screen with `max_hull` points and a name `name_width` pixels wide.
     pub(crate) fn new(width: f32, height: f32, max_hull: u8, name_width: f32, touch: bool) -> Self {
         let scale = (height / REFERENCE_HEIGHT).clamp(0.8, 1.3);
         let count = usize::from(max_hull);

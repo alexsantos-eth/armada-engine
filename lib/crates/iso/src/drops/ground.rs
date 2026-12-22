@@ -1,6 +1,3 @@
-//! The items lying on the ground: the pieces of what was felled that stay floating where they
-//! landed, picked up by walking over them, kept in their own part of a save.
-
 use super::pieces::PiecePick;
 use crate::debris::{EntityParts, Floor, blast, settle, shift_to_grid};
 use crate::grid::WorldCoord;
@@ -24,8 +21,7 @@ pub const MAGNET_PULL: f64 = 0.04;
 /// Columns per tick a heap moves right by the feet.
 pub const MAGNET_PEAK: f64 = 0.22;
 
-/// Fixed ticks a new heap lies on the ground before it can be picked up: long enough to see it
-/// land, so a player standing by what it felled does not take it out of the air.
+/// Fixed ticks a new heap lies on the ground before it can be picked up: long enough to see it land.
 pub const PICKUP_DELAY_TICKS: u32 = 10;
 
 /// Most blocks between a heap and the player's feet for it to be picked up.
@@ -107,9 +103,7 @@ impl Drops {
         &self.list
     }
 
-    /// Leaves each of `plan`'s picks floating where its piece of `parts` comes to rest when the
-    /// blast of `seed` throws it over `ground`, carrying its units: it falls down to a lower level,
-    /// floats where there is water and is stopped by a taller column.
+    /// Leaves each of `plan`'s picks floating where its piece of `parts` comes to rest when the blast.
     pub fn spawn_pieces(
         &mut self,
         felled: Felled<'_>,
@@ -130,13 +124,11 @@ impl Drops {
                 continue;
             };
             let mut fragment = *fragment;
-            // The blast is measured from the middle of the anchor tile.
             let origin = [
                 f64::from(felled.anchor.x) + 0.5,
                 f64::from(felled.anchor.y) + 0.5,
             ];
             let base = f64::from(felled.elevation);
-            // Where it would lie on flat ground: if that is out of reach, throw it less far.
             let flat = |_: i32, _: i32| {
                 Some(Floor {
                     top: base,
@@ -150,8 +142,6 @@ impl Drops {
             ];
             let length = (level.at[0] - origin[0]).hypot(level.at[1] - origin[1]);
             if length > PIECE_SCATTER {
-                // The travel scales with the throw, the place it started from does not: the
-                // share `k` of the travel that keeps it on the edge of the reach.
                 let (sx, sy) = (fragment.start[0], fragment.start[1]);
                 let a = from_start[0].powi(2) + from_start[1].powi(2);
                 let b = sx * from_start[0] + sy * from_start[1];
@@ -165,7 +155,6 @@ impl Drops {
                 fragment.velocity[1] *= temper;
             }
             let start = fragment.start;
-            // The blast is measured from the middle of the anchor tile.
             let origin = [
                 f64::from(felled.anchor.x) + 0.5,
                 f64::from(felled.anchor.y) + 0.5,
@@ -195,9 +184,7 @@ impl Drops {
         }
     }
 
-    /// Lets `ticks` fixed ticks pass, then picks up every heap within [`PICKUP_REACH`] of `feet`
-    /// that is done waiting into `inventory`, as much of each as fits; what does not fit stays on
-    /// the ground.
+    /// Lets `ticks` fixed ticks pass, then picks up every heap within [`PICKUP_REACH`] of `feet`.
     pub fn collect(
         &mut self,
         feet: Feet,
@@ -251,8 +238,7 @@ impl Drops {
     }
 }
 
-/// Pulls `drop` towards `feet` when it lies within the magnet's reach: the closer, the faster, so
-/// it always arrives.
+/// Pulls `drop` towards `feet` when it lies within the magnet's reach: the closer, the faster.
 fn draw_in(drop: &mut Drop, feet: Feet, ticks: u32) {
     let (dx, dy) = (feet.at.x - drop.at.x, feet.at.y - drop.at.y);
     let distance = dx.hypot(dy);
@@ -311,9 +297,7 @@ pub fn with_drops(mut systems: serde_json::Value, drops: &Drops) -> serde_json::
     serde_json::json!({ DROPS_PART: value })
 }
 
-/// The drops a save's `systems` records, leaving out those of items the catalog no longer has and
-/// the plain heaps older saves wrote (they had no piece), or `None` when the save predates the part
-/// or carries a version this engine does not read.
+/// The drops a save's `systems` records, leaving out those of items the catalog no longer has.
 pub fn saved_drops(systems: &serde_json::Value, items: &ItemCatalog) -> Option<Drops> {
     let part: RawPart = serde_json::from_value(systems.get(DROPS_PART)?.clone()).ok()?;
     if part.version != DROPS_PART_VERSION {

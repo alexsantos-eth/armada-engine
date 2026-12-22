@@ -1,5 +1,3 @@
-//! Pure camera geometry on the documented world axes; no rendering resources.
-
 use crate::projection::{
     GridPoint, ProjectionConfig, ScreenPoint, project_grid_point, unproject_screen_delta,
 };

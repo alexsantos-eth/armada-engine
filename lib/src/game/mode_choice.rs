@@ -1,6 +1,3 @@
-//! The choice of how to play, over the world the load just made: the world sits blurred behind two
-//! buttons (survival or creative) after the loading screen's picture fades away.
-
 use crate::ui::{Mode, ModePicker};
 
 /// How long the loading screen's picture takes to fade into the blurred world, in milliseconds.
@@ -34,8 +31,7 @@ impl ModeChoice {
         }
     }
 
-    /// Runs a frame of `frame_ms` and lets `read` ask the picker for the pointer; says the
-    /// mode the player picked, once. After creative, the buttons stay while the editor opens.
+    /// Runs a frame of `frame_ms` and lets `read` ask the picker for the pointer; says the mode the player picked.
     pub(crate) fn advance(
         &mut self,
         frame_ms: f64,

@@ -1,6 +1,3 @@
-//! Paints the shop with the kit: the umber panel, the paper rows, the tabs, the coin and the comic
-//! bubbles that offer it and report a trade.
-
 use iso::economy::MerchantKind;
 use macroquad::prelude::*;
 
@@ -130,7 +127,6 @@ fn draw_row_body(skin: &ClaySkin, row: &ShopRow, rect: Rect, selected: bool, hel
     let price = row.coins.to_string();
     let right = rect.x + rect.w - 16.0;
     let width = coin_width(skin, &price, COIN_SIDE);
-    // Name and detail share the room between the icon and the price, each on one line.
     let room = text_room(right, width, text_x);
     let name_size = fit_size(skin, &row.name, 24.0, room);
     draw_label(
@@ -169,8 +165,7 @@ fn draw_row_body(skin: &ClaySkin, row: &ShopRow, rect: Rect, selected: bool, hel
     coin_and_text(skin, &price, (right - width, top), COIN_SIDE, ink);
 }
 
-/// Paints the open shop over the game: a dim backdrop, the panel with its tabs, the visible rows,
-/// the wallet and, above or below the panel, what the last trade said.
+/// Paints the open shop over the game: a dim backdrop, the panel with its tabs, the visible rows.
 pub(crate) fn draw_shop(skin: &ClaySkin, frame: &ShopFrame, layout: &ShopLayout) {
     let ink = rgb(skin.palette.ink, 1.0);
     let cream = rgb(skin.palette.cream, 1.0);
@@ -182,7 +177,6 @@ pub(crate) fn draw_shop(skin: &ClaySkin, frame: &ShopFrame, layout: &ShopLayout)
         Color::new(0.04, 0.03, 0.02, 0.45),
     );
     draw_piece(skin, "hotbar", layout.panel, 1.0);
-    // The smithy has one list, so its single tab takes the room of both, up to the close button.
     let wide = Rect::new(
         layout.sell.x,
         layout.sell.y,
@@ -207,7 +201,6 @@ pub(crate) fn draw_shop(skin: &ClaySkin, frame: &ShopFrame, layout: &ShopLayout)
                 tab_piece(active)
             };
             draw_piece(skin, piece, rect, 1.0);
-            // The name keeps a padding of TAB_PAD on each side, and shrinks to keep it.
             let size = fit_size(skin, name, 24.0, rect.w - 2.0 * TAB_PAD);
             centred(skin, name, rect, size, ink, ink);
         });
@@ -237,15 +230,12 @@ pub(crate) fn draw_shop(skin: &ClaySkin, frame: &ShopFrame, layout: &ShopLayout)
     );
 }
 
-/// The icon floating over the market in reach (or the hand over the wreck), bobbing and pulsing;
-/// far markets show none.
+/// The icon floating over the market in reach (or the hand over the wreck), bobbing and pulsing.
 pub(crate) fn draw_market_marks(skin: &ClaySkin, marks: &[MarketMark], clock_ms: f64) {
     for mark in marks.iter().filter(|mark| mark.near || mark.always) {
         let pose = mark_pose(clock_ms, mark.at.0 * 0.013, mark.near);
         let mut shape = mark_rect(mark);
         shape.y -= pose.lift;
-        // Scaled around its centre by hand: `posed` would draw to the screen, and the icon is
-        // painted into the scene so that an open menu blurs it with the world.
         let centre = shape.center();
         let side = shape.w * pose.scale;
         draw_piece(
@@ -257,7 +247,7 @@ pub(crate) fn draw_market_marks(skin: &ClaySkin, marks: &[MarketMark], clock_ms:
     }
 }
 
-/// The wallet in the top-left corner, right of the clock button: a rounded paper tag with the coin and the count, no words.
+/// The wallet in the top-left corner, right of the clock button: a rounded paper tag with the coin.
 pub(crate) fn draw_wallet(skin: &ClaySkin, coins: u64) {
     let text = coins.to_string();
     let width = coin_width(skin, &text, 30.0) + 36.0;

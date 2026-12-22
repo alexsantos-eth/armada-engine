@@ -1,5 +1,3 @@
-//! Build tool: pack the rasterized assets into the atlas and the player's sheet textures.
-
 use image::RgbaImage;
 use iso::assets::{
     AssetEntry, AssetKind, AssetManifest, InkBox, MANIFEST_SCHEMA_VERSION, SheetLayout,
@@ -65,9 +63,6 @@ fn pack_assets(
     asset_roots: &[&str],
     entries: &mut Vec<AssetEntry>,
 ) -> (RgbaImage, SpriteFrame) {
-    // An asset drawn as a raster has no geometry to measure, so its ink comes from where its
-    // opaque pixels sit on the template canvas — which is only knowable before the trim.
-    // Its footprint is read from the `data.json` in its folder, if there is one.
     let mut sprites: Vec<(String, RgbaImage, Option<InkBox>)> = read_pngs(input_dir)
         .into_iter()
         .map(|(name, image)| {
@@ -270,8 +265,7 @@ fn read_pngs(dir: &Path) -> Vec<(String, RgbaImage)> {
         .collect()
 }
 
-/// The box of the image's opaque pixels, as `(min_x, min_y, max_x, max_y)` with the maxima one past
-/// the last opaque column and row, or `None` if nothing in it is opaque.
+/// The box of the image's opaque pixels, as `(min_x, min_y, max_x, max_y)`.
 fn opaque_bounds(image: &RgbaImage) -> Option<(u32, u32, u32, u32)> {
     let (mut min_x, mut min_y) = (image.width(), image.height());
     let (mut max_x, mut max_y) = (0u32, 0u32);
@@ -296,8 +290,7 @@ fn trim(image: &RgbaImage) -> RgbaImage {
     image::imageops::crop_imm(image, min_x, min_y, max_x - min_x, max_y - min_y).to_image()
 }
 
-/// Where each sprite goes in an atlas [`ATLAS_WIDTH`] wide: left to right along a shelf, then a new
-/// shelf under the tallest sprite of the one before it.
+/// Where each sprite goes in an atlas [`ATLAS_WIDTH`] wide: left to right along a shelf.
 fn shelve(sizes: impl Iterator<Item = (u32, u32)>) -> Vec<(u32, u32)> {
     let (mut x, mut y, mut shelf) = (PADDING, PADDING, 0);
     sizes
@@ -315,13 +308,10 @@ fn shelve(sizes: impl Iterator<Item = (u32, u32)>) -> Vec<(u32, u32)> {
         .collect()
 }
 
-/// What `rasterize.py` appends to the name of an asset's `reflection.png`: what the water shows of it
-/// is its own asset, `/assets/<category>/<name>-reflection.png`, with the footprint of the asset.
+/// What `rasterize.py` appends to the name of an asset's `reflection.png`: what the water shows.
 const REFLECTION_SUFFIX: &str = "-reflection";
 
-/// A reflection is rendered on its asset's canvas, the model turned over and standing on the same
-/// footing, so its ink lies where the model would stand. It hangs from the water line instead, one
-/// asset height lower: the box moves down by as much, and anything else is left alone.
+/// A reflection is rendered on its asset's canvas, the model turned over and standing on the same footing.
 fn hang_below(ink: InkBox, source: &str, tiles: Option<&str>) -> InkBox {
     if !source.ends_with(&format!("{REFLECTION_SUFFIX}.png")) {
         return ink;
@@ -335,8 +325,7 @@ fn hang_below(ink: InkBox, source: &str, tiles: Option<&str>) -> InkBox {
     }
 }
 
-/// The asset source path a rasterized file's name came from: only the first underscore splits the
-/// category from the asset, so `grass_block_flowers` is `grass/block_flowers`.
+/// The asset source path a rasterized file's name came.
 fn source_path(asset_roots: &[&str], name: &str) -> String {
     let mut parts = name.splitn(2, '_');
     let directory = parts.next().unwrap_or(name);
@@ -359,8 +348,7 @@ fn source_path(asset_roots: &[&str], name: &str) -> String {
     }
 }
 
-/// The `data-tiles` of a raster asset: from the `data.json` in its folder, or `None` for a plain
-/// 1x1x1 asset — the same default a raster asset without a drawing already had.
+/// The `data-tiles` of a raster asset: from the `data.json` in its folder, or `None` for a plain 1x1x1 asset.
 fn raster_tiles(asset_roots: &[&str], source: &str) -> Option<String> {
     let stem = source.strip_suffix(".png")?;
     let stem = stem.strip_suffix(REFLECTION_SUFFIX).unwrap_or(stem);
@@ -382,8 +370,7 @@ fn find_in_roots(asset_roots: &[&str], source: &str) -> Option<String> {
         .find_map(Result::ok)
 }
 
-/// A written file's path as the manifest records it: relative to the client root, with forward
-/// slashes, which is what the client passes to the loader.
+/// A written file's path as the manifest records it: relative to the client root, with forward slashes.
 fn path_for_manifest(path: &Path) -> String {
     path.components()
         .map(|component| component.as_os_str().to_string_lossy())

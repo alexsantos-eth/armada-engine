@@ -1,13 +1,9 @@
-//! Pitch-shifted copies of a 16-bit PCM WAV: Macroquad's audio has no playback rate, so a rising
-//! pickup chime is a handful of resampled files made once at load.
-
 /// The playback rate that raises a sound by `semitones`.
 pub(crate) fn rate_of(semitones: i32) -> f64 {
     2f64.powf(f64::from(semitones) / 12.0)
 }
 
-/// `wav` replayed `semitones` higher (faster and shorter, as a tape would), as a new WAV file; `None`
-/// when it is not a 16-bit PCM WAV.
+/// `wav` replayed `semitones` higher (faster and shorter, as a tape would), as a new WAV file.
 pub(crate) fn pitched_wav(wav: &[u8], semitones: i32) -> Option<Vec<u8>> {
     if wav.get(..4)? != b"RIFF" || wav.get(8..12)? != b"WAVE" {
         return None;

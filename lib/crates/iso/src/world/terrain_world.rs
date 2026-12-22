@@ -1,5 +1,3 @@
-//! Discovered terrain remains owned by the world when a chunk leaves the view.
-
 use std::collections::{HashMap, HashSet};
 
 use crate::entities::{Entity, get_entity_footprint_for};
@@ -120,8 +118,7 @@ impl TerrainWorld {
         connect_roads_into(columns, entities)
     }
 
-    /// Replaces the columns of a discovered chunk, keeping visibility; the placement thread calls
-    /// this to swap in its columns once it has materialized the roads.
+    /// Replaces the columns of a discovered chunk, keeping visibility; the placement thread calls this to swap.
     pub(crate) fn replace_columns(
         &mut self,
         coord: ChunkCoord,
@@ -164,9 +161,7 @@ impl TerrainWorld {
     }
 }
 
-/// Materializes road blocks for every road-enabled entity in `columns`, the same material chunks
-/// see after [`TerrainWorld::connect_roads`]: entries in the libraries around each footprint,
-/// joined into a stable tree that avoids water and occupied footprints.
+/// Materializes road blocks for every road-enabled entity in `columns`.
 pub(crate) fn connect_roads_into(columns: &mut [TerrainColumn], entities: &[Entity]) -> usize {
     let occupied: Vec<_> = entities
         .iter()

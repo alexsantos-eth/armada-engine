@@ -1,6 +1,3 @@
-//! Which pieces of a felled entity stay behind as the items to pick up: the same pieces of the
-//! voxel kit that fly apart (`iso::debris`), as many as the harvest gave and up to a limit.
-
 use crate::debris::EntityParts;
 use crate::items::{HarvestYield, ItemCatalog};
 use crate::player::DustRandom;
@@ -31,10 +28,7 @@ impl PiecePlan {
     }
 }
 
-/// Picks, for each item of `yields`, up to as many pieces of `parts` as it has units (never more
-/// than [`MAX_PIECE_DROPS`] in all) among the collectable ones (`Part::collect`) the item's
-/// `pieces` name, chosen by the stream of `seed`; each is one unit, so the parts cap what an entity
-/// gives.
+/// Picks, for each item of `yields`, up to as many pieces of `parts` as it has units.
 pub fn plan_pieces(
     parts: &EntityParts,
     yields: &[HarvestYield],
@@ -55,10 +49,8 @@ pub fn plan_pieces(
                     && names.iter().any(|name| *name == parts.parts[index].piece)
             })
             .collect();
-        // Each piece is one unit, so an entity with two trunks gives two logs at most.
         let room = MAX_PIECE_DROPS.saturating_sub(plan.picks.len());
         let count = candidates.len().min(room).min(gained.amount as usize);
-        // Partial shuffle: the first `count` are a fair draw of the candidates.
         for index in 0..count {
             let left = candidates.len() - index;
             let other = index + ((random.roll() * left as f64) as usize).min(left - 1);

@@ -1,7 +1,3 @@
-//! Paints the native HUD from the exported kit: the bar and its slots, the small work progress bar
-//! with the material it yields, just above the player, the desktop action button, the warning
-//! bubble and the flying gains.
-
 use macroquad::prelude::*;
 
 use super::frame::{UiAction, UiFrame};
@@ -68,14 +64,12 @@ pub(super) fn is_held_on(rect: Rect, pointer: Option<(f32, f32)>) -> bool {
     pointer.is_some_and(|(x, y)| rect.contains(vec2(x, y)))
 }
 
-/// Paints a button of the world: `paint` is told whether the pointer is held on it, and when it
-/// is the button is drawn sunk into its shadow, as the editor's buttons are.
+/// Paints a button of the world: `paint` is told whether the pointer is held on it.
 pub(super) fn sunk(rect: Rect, pressable: bool, paint: impl FnOnce(bool)) {
     sunk_while(rect, pressable, false, paint);
 }
 
-/// Like [`sunk`], and also sunk while `kept` is set: for a button that moves from under the
-/// pointer the moment it is pressed.
+/// Like [`sunk`], and also sunk while `kept` is set: for a button.
 pub(super) fn sunk_while(rect: Rect, pressable: bool, kept: bool, paint: impl FnOnce(bool)) {
     if pressable && (kept || is_held_on(rect, held_pointer())) {
         let pivot = (rect.x + rect.w / 2.0, rect.y + rect.h / 2.0);
@@ -141,8 +135,7 @@ pub(super) fn draw_icon(texture: &Texture2D, rect: Rect, alpha: f32) {
     );
 }
 
-/// The largest font size up to `size` at which `text` fits in `room` pixels, never below a readable
-/// minimum, so a long name shrinks instead of running under its neighbour.
+/// The largest font size up to `size` at which `text` fits in `room` pixels, never below a readable minimum.
 pub(super) fn fit_size(skin: &ClaySkin, text: &str, size: f32, room: f32) -> f32 {
     let width = text_width(skin, text, size);
     if width <= room || width <= 0.0 {
@@ -151,9 +144,7 @@ pub(super) fn fit_size(skin: &ClaySkin, text: &str, size: f32, room: f32) -> f32
     (size * room / width).floor().max(size * 0.6).max(10.0)
 }
 
-/// The glyph size to rasterise for a line `size` tall and the scale that brings it to `size`: a
-/// size between two whole numbers is drawn by scaling the next one down, so it changes smoothly
-/// instead of in steps of a pixel.
+/// The glyph size to rasterise for a line `size` tall and the scale that brings it to `size`.
 fn raster(size: f32) -> (u16, f32) {
     let rasterised = size.ceil().max(1.0);
     (rasterised as u16, size / rasterised)
@@ -236,8 +227,7 @@ fn draw_slots(skin: &ClaySkin, hud: &ClayHud, frame: &UiFrame, layout: &HudLayou
     }
 }
 
-/// Paints the small work progress bar with the name of the entity it belongs to, just above the
-/// player.
+/// Paints the small work progress bar with the name of the entity it belongs to, just above the player.
 fn draw_progress(skin: &ClaySkin, share: f32, name: Option<&str>, at: (f32, f32)) {
     let (w, h) = (110.0, 9.0);
     let inset = 2.0;
@@ -268,9 +258,7 @@ fn draw_progress(skin: &ClaySkin, share: f32, name: Option<&str>, at: (f32, f32)
     }
 }
 
-/// The picture of a tool for the action button and the stick, and the room a drawing leaves around
-/// its shape, as a share of its side: a tool's own icon by id (`flint_axe`), else the kit's piece
-/// for it (the hand), whose padding hangs outside the square.
+/// The picture of a tool for the action button and the stick, and the room a drawing leaves around its shape.
 fn tool_art<'a>(skin: &'a ClaySkin, tool: &str) -> Option<(&'a Texture2D, f32)> {
     if let Some(texture) = skin.items.get(tool) {
         return Some((texture, 0.0));
@@ -448,8 +436,7 @@ fn draw_backpack(skin: &ClaySkin, hud: &ClayHud, layout: &HudLayout) {
     sunk(*rect, true, |_| draw_piece(skin, piece, *rect, 1.0));
 }
 
-/// Paints the floating touch stick with the kit: the base, the knob (red while running) and, when
-/// something is in reach, its tool on the knob, swinging while the held stick gathers.
+/// Paints the floating touch stick with the kit: the base.
 pub(crate) fn draw_clay_stick(
     skin: &ClaySkin,
     view: &StickView,
@@ -510,8 +497,6 @@ pub(crate) fn draw_clay_hud(skin: &ClaySkin, hud: &ClayHud, frame: &UiFrame, lay
     if let (Some(share), Some(at)) = (frame.progress, frame.progress_at) {
         draw_progress(skin, share, frame.progress_name.as_deref(), at);
     }
-    // The inventory stays folded in the backpack icon until it is pressed (or its key), and then
-    // opens as a panel in the middle of the screen, on every platform.
     let pack_open = hud.inventory_open;
     if pack_open {
         super::pack_draw::draw_pack(skin, hud, frame, layout, |slots| {
@@ -524,7 +509,6 @@ pub(crate) fn draw_clay_hud(skin: &ClaySkin, hud: &ClayHud, frame: &UiFrame, lay
     {
         draw_action(skin, hud, action, frame, rect);
     }
-    // The backpack icon stays on screen while the panel is open, as the open backpack.
     draw_backpack(skin, hud, layout);
     super::minimap_draw::draw_compass(skin, hud, layout);
     super::minimap_draw::draw_minimap(skin, hud, layout);

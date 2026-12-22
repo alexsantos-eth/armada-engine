@@ -38,6 +38,47 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 - [`Rng`](math.rs) — Generador SplitMix64 determinista, sin `rand`.
   - Firma: `pub struct Rng { .. }` con `new(seed)`, `next_u64`, `unit`, `range(lo, hi)`, `below(n)`, `direction()`
 
+#### Funciones y métodos
+
+- [`Vec3::dot`](math.rs) — Producto escalar.
+  - Firma: `pub fn dot(self, o: Vec3) -> f32 {`
+- [`Vec3::cross`](math.rs) — Producto vectorial.
+  - Firma: `pub fn cross(self, o: Vec3) -> Vec3 {`
+- [`Vec3::length_sq`](math.rs) — Longitud al cuadrado.
+  - Firma: `pub fn length_sq(self) -> f32 {`
+- [`Vec3::length`](math.rs) — Longitud.
+  - Firma: `pub fn length(self) -> f32 {`
+- [`Vec3::distance`](math.rs) — Distancia a otro vector.
+  - Firma: `pub fn distance(self, o: Vec3) -> f32 {`
+- [`Vec3::normalized`](math.rs) — Vector unitario, o cero cuando la longitud es despreciable.
+  - Firma: `pub fn normalized(self) -> Vec3 {`
+- [`Vec3::to_array`](math.rs) — El vector como arreglo `[x, y, z]`.
+  - Firma: `pub fn to_array(self) -> [f32; 3] {`
+- [`sin`](math.rs) — Seno determinista de `x` radianes.
+  - Firma: `pub fn sin(x: f32) -> f32 {`
+- [`cos`](math.rs) — Coseno determinista de `x` radianes.
+  - Firma: `pub fn cos(x: f32) -> f32 {`
+- [`Pose::forward`](math.rs) — El vector hacia adelante de la pose.
+  - Firma: `pub fn forward(&self) -> Vec3 {`
+- [`Pose::axes`](math.rs) — `(derecha, arriba, adelante)` ortonormales incluyendo el alabeo, para armar una matriz de modelo.
+  - Firma: `pub fn axes(&self) -> (Vec3, Vec3, Vec3) {`
+- [`Rng::next_u64`](math.rs) — El siguiente número de 64 bits del generador.
+  - Firma: `pub fn next_u64(&mut self) -> u64 {`
+- [`Rng::unit`](math.rs) — Uniforme en `[0, 1)`.
+  - Firma: `pub fn unit(&mut self) -> f32 {`
+- [`Rng::range`](math.rs) — Uniforme en `[lo, hi)`.
+  - Firma: `pub fn range(&mut self, lo: f32, hi: f32) -> f32 {`
+- [`Rng::below`](math.rs) — Entero uniforme en `[0, n)`; `n` cero da 0.
+  - Firma: `pub fn below(&mut self, n: u32) -> u32 {`
+- [`Rng::direction`](math.rs) — Vector unitario uniforme.
+  - Firma: `pub fn direction(&mut self) -> Vec3 {`
+
+#### Constantes
+
+- [`Vec3::ZERO`](math.rs) — El vector cero.
+  - Declaración: `pub const ZERO: Vec3 = Vec3::new(0.0, 0.0, 0.0);`
+- [`Vec3::Y`](math.rs) — El vector unitario del eje Y.
+  - Declaración: `pub const Y: Vec3 = Vec3::new(0.0, 1.0, 0.0);`
 
 ### `galaxy.rs`
 
@@ -50,6 +91,16 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 - [`SystemId`](galaxy.rs) — Índice de un sistema en la galaxia.
   - Firma: `pub struct SystemId(pub u32);`
 
+#### Funciones y métodos
+
+- [`Galaxy::from_seed`](galaxy.rs) — La galaxia que crece de una semilla.
+  - Firma: `pub fn from_seed(seed: u64) -> Self {`
+- [`Galaxy::seed`](galaxy.rs) — La semilla de la galaxia.
+  - Firma: `pub fn seed(&self) -> u64 {`
+- [`Galaxy::home`](galaxy.rs) — El sistema donde empieza la nave.
+  - Firma: `pub fn home(&self) -> SystemId {`
+- [`Galaxy::next`](galaxy.rs) — El sistema al que lleva la puerta de `id`.
+  - Firma: `pub fn next(&self, id: SystemId) -> SystemId {`
 
 ### `system.rs`
 
@@ -71,6 +122,17 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 - [`Tipos`](system.rs) — `Star { radius, color }`, `Planet { id, orbit_radius, orbit_speed, phase, height, radius, spin, tint, approach_radius }`, `Belt { inner_radius, outer_radius, thickness, density }`, `Gate { position, radius, trigger_radius }`, `StarSystem { id, seed, star, planets, belts, gate, spawn }`, `PlanetId { system, index }`.
   - Firma: `pub struct Star / Planet / Belt / Gate / StarSystem / PlanetId`
 
+#### Funciones y métodos
+
+- [`StarSystem::extent`](system.rs) — El borde exterior de todo lo generado (cinturones y bandas de planetas).
+  - Firma: `pub fn extent(&self) -> f32 {`
+- [`StarSystem::planet`](system.rs) — El planeta en el índice dado.
+  - Firma: `pub fn planet(&self, id: PlanetId) -> Option<&Planet> {`
+
+#### Constantes
+
+- [`GATE_TRIGGER_RADIUS`](system.rs) — Radio de la esfera que dispara la puerta de salto.
+  - Declaración: `pub const GATE_TRIGGER_RADIUS: f32 = 40.0;`
 
 ### `ship.rs`
 
@@ -89,6 +151,41 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 - [`Constantes`](ship.rs) — Parámetros de vuelo documentados en el código (casco 5, crucero 60, impulso 140, 1,5 s de invulnerabilidad).
   - Firma: `pub const MAX_HULL / CRUISE_SPEED / BOOST_SPEED / MAX_YAW_RATE / MAX_PITCH_RATE / PITCH_LIMIT / MAX_ROLL / TURN_SMOOTHING / ROLL_SMOOTHING / VELOCITY_SMOOTHING / INVULNERABILITY_SECS / SHIP_RADIUS`
 
+#### Funciones y métodos
+
+- [`Ship::speed`](ship.rs) — La velocidad actual de la nave.
+  - Firma: `pub fn speed(&self) -> f32 {`
+- [`Ship::take_hit`](ship.rs) — Quita un punto de casco salvo que sea invulnerable; devuelve si hubo daño.
+  - Firma: `pub fn take_hit(&mut self) -> bool {`
+- [`Ship::respawn`](ship.rs) — De vuelta en `pose` con el casco lleno y invulnerable un momento.
+  - Firma: `pub fn respawn(&mut self, pose: Pose) {`
+
+#### Constantes
+
+- [`MAX_HULL`](ship.rs) — Puntos de casco máximos (y de partida).
+  - Declaración: `pub const MAX_HULL: u8 = 5;`
+- [`CRUISE_SPEED`](ship.rs) — Velocidad hacia adelante sin impulso, en unidades del mundo por segundo.
+  - Declaración: `pub const CRUISE_SPEED: f32 = 60.0;`
+- [`BOOST_SPEED`](ship.rs) — Velocidad hacia adelante con impulso.
+  - Declaración: `pub const BOOST_SPEED: f32 = 140.0;`
+- [`MAX_YAW_RATE`](ship.rs) — Velocidad de guiñada a máxima entrada, rad/s.
+  - Declaración: `pub const MAX_YAW_RATE: f32 = 1.4;`
+- [`MAX_PITCH_RATE`](ship.rs) — Velocidad de cabeceo a máxima entrada, rad/s.
+  - Declaración: `pub const MAX_PITCH_RATE: f32 = 1.0;`
+- [`PITCH_LIMIT`](ship.rs) — Límite de cabeceo (60 grados) en radianes.
+  - Declaración: `pub const PITCH_LIMIT: f32 = std::f32::consts::FRAC_PI_3;`
+- [`MAX_ROLL`](ship.rs) — Alabeo visual a máxima velocidad de giro, radianes.
+  - Declaración: `pub const MAX_ROLL: f32 = 0.7;`
+- [`TURN_SMOOTHING`](ship.rs) — Qué rápido siguen las velocidades de giro a la entrada (1/s).
+  - Declaración: `pub const TURN_SMOOTHING: f32 = 6.0;`
+- [`ROLL_SMOOTHING`](ship.rs) — Qué rápido sigue el alabeo a la velocidad de giro (1/s).
+  - Declaración: `pub const ROLL_SMOOTHING: f32 = 5.0;`
+- [`VELOCITY_SMOOTHING`](ship.rs) — Qué rápido se relaja la velocidad hacia la velocidad objetivo (1/s); es el amortiguamiento.
+  - Declaración: `pub const VELOCITY_SMOOTHING: f32 = 2.5;`
+- [`INVULNERABILITY_SECS`](ship.rs) — Segundos de invulnerabilidad tras un golpe o una reaparición.
+  - Declaración: `pub const INVULNERABILITY_SECS: f32 = 1.5;`
+- [`SHIP_RADIUS`](ship.rs) — Radio de la esfera de colisión de la nave.
+  - Declaración: `pub const SHIP_RADIUS: f32 = 3.0;`
 
 ### `meteors.rs`
 
@@ -101,6 +198,27 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 - [`Meteor`](meteors.rs) — `mesh_variant` en `0..MESH_VARIANTS` (4); `shade` en 0,6..1,0.
   - Firma: `pub struct Meteor { id, position, radius, mesh_variant, spin_axis, spin_speed, angle, spin_phase, drift, shade }`
 
+#### Funciones y métodos
+
+- [`MeteorField::new`](meteors.rs) — Un campo de meteoritos vacío.
+  - Firma: `pub fn new() -> Self {`
+- [`MeteorField::meteors`](meteors.rs) — Los meteoritos vivos.
+  - Firma: `pub fn meteors(&self) -> &[Meteor] {`
+- [`MeteorField::meteors_mut`](meteors.rs) — Los meteoritos vivos, mutables.
+  - Firma: `pub fn meteors_mut(&mut self) -> &mut [Meteor] {`
+- [`MeteorField::clear`](meteors.rs) — Quita todo meteorito y toda celda sembrada.
+  - Firma: `pub fn clear(&mut self) {`
+
+#### Constantes
+
+- [`CELL_SIZE`](meteors.rs) — Largo del lado de una celda de siembra.
+  - Declaración: `pub const CELL_SIZE: f32 = 80.0;`
+- [`CELL_RANGE`](meteors.rs) — Celdas que se mantienen vivas alrededor de la nave, como radio en celdas.
+  - Declaración: `pub const CELL_RANGE: i32 = 2;`
+- [`METEOR_CAP`](meteors.rs) — Máximo de meteoritos vivos.
+  - Declaración: `pub const METEOR_CAP: usize = 60;`
+- [`MESH_VARIANTS`](meteors.rs) — Número de variantes de malla (`mesh_variant` va de `0..MESH_VARIANTS`).
+  - Declaración: `pub const MESH_VARIANTS: u8 = 4;`
 
 ### `collision.rs`
 
@@ -113,6 +231,19 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 - [`Impact`](collision.rs) — Normal del obstáculo hacia la nave y velocidad de cierre.
   - Firma: `pub struct Impact { pub normal: Vec3, pub strength: f32 }`
 
+#### Funciones y métodos
+
+- [`collide_meteors`](collision.rs) — La nave contra todos los meteoritos; devuelve el impacto más fuerte, si lo hay.
+  - Firma: `pub fn collide_meteors(ship: &mut Ship, meteors: &[Meteor]) -> Option<Impact> {`
+- [`collide_planets`](collision.rs) — La nave contra todos los planetas en el tiempo `t`; los planetas son sólidos pero inofensivos.
+  - Firma: `pub fn collide_planets(ship: &mut Ship, system: &StarSystem, t: f64) -> Option<Impact> {`
+- [`collide_star`](collision.rs) — La nave contra la estrella; el contacto es sólido y quien llama aplica el daño.
+  - Firma: `pub fn collide_star(ship: &mut Ship, system: &StarSystem) -> Option<Impact> {`
+
+#### Constantes
+
+- [`METEOR_BOUNCE_SPEED`](collision.rs) — Velocidad mínima de separación tras rebotar en un meteorito.
+  - Declaración: `pub const METEOR_BOUNCE_SPEED: f32 = 25.0;`
 
 ### `approach.rs`
 
@@ -149,3 +280,22 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 - [`approached / near_gate / system_id / place_ship`](state.rs) — Consultas para el HUD y colocación de la nave (testbed; `place_ship` vuelve a sembrar los meteoros a su alrededor).
   - Firma: `pub fn approached(&self) -> Option<PlanetId> {` / `pub fn near_gate(&self) -> bool {` / `pub fn system_id(&self) -> SystemId {` / `pub fn place_ship(&mut self, position: Vec3, yaw: f32, pitch: f32) {`
 
+#### Funciones y métodos
+
+- [`SpaceState::system_id`](state.rs) — El id del sistema en que está la nave.
+  - Firma: `pub fn system_id(&self) -> SystemId {`
+- [`SpaceState::approached`](state.rs) — El planeta cuyo aterrizaje se ofrece ahora.
+  - Firma: `pub fn approached(&self) -> Option<PlanetId> {`
+- [`SpaceState::near_gate`](state.rs) — Si la puerta de salto está al alcance.
+  - Firma: `pub fn near_gate(&self) -> bool {`
+- [`SpaceState::enter`](state.rs) — Mueve la nave a la aparición del sistema `id`, conservando su casco.
+  - Firma: `pub fn enter(&mut self, id: SystemId) {`
+- [`SpaceState::set_time`](state.rs) — Fija el reloj (pruebas, escenas del testbed): los planetas van a donde estén en `seconds`.
+  - Firma: `pub fn set_time(&mut self, seconds: f64) {`
+- [`SpaceState::place_ship`](state.rs) — Coloca la nave (pruebas, escenas del testbed); no cambia el sistema.
+  - Firma: `pub fn place_ship(&mut self, position: Vec3, yaw: f32, pitch: f32) {`
+
+#### Constantes
+
+- [`MAX_STEP_SECS`](state.rs) — El paso más largo que se simula de una vez; los fotogramas mayores se recortan para que nada atraviese un planeta.
+  - Declaración: `pub const MAX_STEP_SECS: f32 = 0.05;`

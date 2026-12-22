@@ -48,6 +48,25 @@ El dominio no dibuja nada ni conoce teclas: la tienda vive en el cliente (`src/s
 - [`Offer`](catalog.rs), [`Market`](catalog.rs) — Una herramienta del estante con su precio y el mercado.
 - [`ECONOMY_SCHEMA_VERSION`](catalog.rs), [`MAX_PLANET_SPREAD`](catalog.rs) — La versión del esquema y la mayor variación de precios entre planetas (90 %).
 
+#### Funciones y métodos
+
+- [`EconomyCatalog::currency`](catalog.rs) — Cómo se llama el dinero, en plural, tal como lo escribe la tienda.
+  - Firma: `pub fn currency(&self) -> &str {`
+- [`EconomyCatalog::is_merchant`](catalog.rs) — Si una entidad de este plano comercia.
+  - Firma: `pub fn is_merchant(&self, blueprint: &str) -> bool {`
+- [`EconomyCatalog::merchant_kind`](catalog.rs) — Qué comercia una entidad de este plano, si comercia: materiales en un mercado, herramientas en una herrería.
+  - Firma: `pub fn merchant_kind(&self, blueprint: &str) -> Option<MerchantKind> {`
+- [`EconomyCatalog::stock`](catalog.rs) — Los materiales que vende un mercado, en el orden del archivo.
+  - Firma: `pub fn stock(&self) -> &[String] {`
+- [`EconomyCatalog::base_price`](catalog.rs) — Las monedas base que vale una unidad de `item`, si los poblados la compran.
+  - Firma: `pub fn base_price(&self, item: &str) -> Option<u32> {`
+- [`EconomyCatalog::goods`](catalog.rs) — Las herramientas que pueden tener los comerciantes, en el orden del archivo.
+  - Firma: `pub fn goods(&self) -> &[Good] {`
+- [`EconomyCatalog::catalog_size`](catalog.rs) — Cuántas herramientas ofrece un comerciante a la vez.
+  - Firma: `pub const fn catalog_size(&self) -> usize {`
+- [`Market::buy_price`](catalog.rs) — Las monedas que cuesta una unidad de `item` en un mercado, si la tiene: el precio que pagan los poblados, con recargo.
+  - Firma: `pub fn buy_price(&self, economy: &EconomyCatalog, item: &str) -> Option<u32> {`
+
 ### `trade.rs`
 
 - [`Wallet`](trade.rs) — Las monedas del jugador: `with`, `coins`, `earn` (satura) y `spend` (solo si alcanza).
@@ -57,6 +76,17 @@ El dominio no dibuja nada ni conoce teclas: la tienda vive en el cliente (`src/s
   - Firma: `pub fn buy_tool( toolbelt: &mut Toolbelt, wallet: &mut Wallet, market: &Market, items: &ItemCatalog, tool: &str, ) -> Result<u32, TradeError> {`
 - [`buy_item`](trade.rs) — Compra una unidad de un material del mercado y devuelve su precio.
 - [`TradeError`](trade.rs) — Por qué no hubo trato: `NothingToSell`, `NotOffered`, `TooPoor`.
+
+#### Funciones y métodos
+
+- [`Wallet::with`](trade.rs) — Una cartera con `coins` monedas.
+  - Firma: `pub const fn with(coins: u64) -> Self {`
+- [`Wallet::coins`](trade.rs) — Las monedas que tiene.
+  - Firma: `pub const fn coins(&self) -> u64 {`
+- [`Wallet::earn`](trade.rs) — Suma monedas, sin pasar del mayor número posible.
+  - Firma: `pub fn earn(&mut self, coins: u64) {`
+- [`Wallet::spend`](trade.rs) — Quita `coins` monedas si hay tantas.
+  - Firma: `pub fn spend(&mut self, coins: u64) -> bool {`
 
 ### `merchant.rs`
 

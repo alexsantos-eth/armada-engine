@@ -1,5 +1,3 @@
-//! The player's slot inventory: a fixed number of slots, each holding one stack of one item.
-
 use crate::items::{HarvestYield, ItemCatalog};
 
 /// Slots a player lands with, before any suit adds pockets.
@@ -26,9 +24,7 @@ impl Inventory {
         }
     }
 
-    /// Rebuilds a saved inventory of `capacity` slots: stacks past the capacity are lost, a stack
-    /// of an item the catalog no longer has is emptied and its id returned, and a stack above its
-    /// item's limit is cut down to it.
+    /// Rebuilds a saved inventory of `capacity` slots: stacks past the capacity are lost, a stack.
     pub fn restore(
         capacity: usize,
         saved: Vec<Option<ItemStack>>,
@@ -70,8 +66,7 @@ impl Inventory {
             .sum()
     }
 
-    /// Puts up to `amount` units of `item` away, topping up its stacks before opening empty slots,
-    /// and returns the units that did not fit.
+    /// Puts up to `amount` units of `item` away, topping up its stacks before opening empty slots.
     pub fn add(&mut self, item: &str, amount: u32, items: &ItemCatalog) -> u32 {
         self.add_with_slots(item, amount, items, |_, _| {})
     }
@@ -127,8 +122,7 @@ impl Inventory {
             .all(|y| trial.add(&y.item, y.amount, items) == 0)
     }
 
-    /// Takes `amount` units of `item`, from the last slots first, and says whether there were
-    /// enough; when there were not, nothing is taken.
+    /// Takes `amount` units of `item`, from the last slots first, and says whether there were enough.
     pub fn take(&mut self, item: &str, amount: u32) -> bool {
         if self.count(item) < amount {
             return false;

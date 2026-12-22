@@ -1,5 +1,3 @@
-//! Derived multi-cell occupancy index.
-
 use std::collections::HashMap;
 use std::fmt;
 use std::hash::{DefaultHasher, Hash, Hasher};
@@ -141,8 +139,7 @@ impl<T: Eq + Hash + Clone> SpatialIndex<T> {
         true
     }
 
-    /// Reclaims removed slots once they outnumber the live items, so an index that is moved through
-    /// repeatedly does not grow without bound.
+    /// Reclaims removed slots once they outnumber the live items, so an index.
     fn compact_if_sparse(&mut self) {
         if self.items.len() < 32 || self.len * 2 > self.items.len() {
             return;

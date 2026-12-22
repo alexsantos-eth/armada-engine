@@ -1,6 +1,3 @@
-//! The blast: every piece of a gathered entity is thrown out from the middle of it, falls, bounces
-//! once and lies there until it fades.
-
 use super::parts::{
     EntityParts, VOXELS_PER_BLOCK, VOXELS_PER_TILE, footprint_offset, model_to_grid,
 };
@@ -27,8 +24,7 @@ pub const DEBRIS_SLIDE: f64 = 0.4;
 /// Columns per second the pieces fly out at, slowest and fastest.
 pub const DEBRIS_SPEED: (f64, f64) = (0.8, 2.2);
 
-/// Blocks per second the pieces are thrown up at, lowest and highest; the higher a piece stood, the
-/// more it adds.
+/// Blocks per second the pieces are thrown up at, lowest and highest.
 pub const DEBRIS_THROW: (f64, f64) = (2.4, 4.4);
 
 /// Blocks per second of throw added for each block of height a piece stood at.
@@ -62,8 +58,7 @@ fn middle(parts: &EntityParts) -> (f64, f64) {
     (point.x, point.y)
 }
 
-/// Throws every piece of `parts` out from the middle of the entity, scattered by the stream of
-/// `seed`.
+/// Throws every piece of `parts` out from the middle of the entity, scattered by the stream of `seed`.
 pub fn blast(parts: &EntityParts, seed: u64) -> Vec<Fragment> {
     let (mid_x, mid_y) = middle(parts);
     let offset = footprint_offset(parts.tiles);
@@ -79,12 +74,10 @@ pub fn blast(parts: &EntityParts, seed: u64) -> Vec<Fragment> {
             let height = part.at[2] / VOXELS_PER_BLOCK;
             let (mut across, mut up) = (ground.x - mid_x, ground.y - mid_y);
             let length = across.hypot(up);
-            // A piece in the very middle goes any way: spread them round so they do not stack.
             let wander = ((index as f64 + turn) / count) * std::f64::consts::TAU;
             if length < 0.05 {
                 (across, up) = (wander.cos(), wander.sin());
             } else {
-                // A little off straight out, so pieces side by side do not fly in step.
                 let skew = (random.roll() - 0.5) * 0.7;
                 let (sin, cos) = skew.sin_cos();
                 (across, up) = (
@@ -154,8 +147,7 @@ pub fn pose_at(fragment: &Fragment, ms: f64) -> Option<Pose> {
     Some(Pose { at, scale, alpha })
 }
 
-/// The share of its size a piece is drawn at and how opaque it is `ms` after the blast; `None` once
-/// it is gone.
+/// The share of its size a piece is drawn at and how opaque it is `ms` after the blast; `None` once it is gone.
 pub fn look_at(ms: f64) -> Option<(f64, f64)> {
     if !(0.0..DEBRIS_MS).contains(&ms) {
         return None;

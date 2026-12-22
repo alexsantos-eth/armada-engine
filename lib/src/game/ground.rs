@@ -1,5 +1,3 @@
-//! Adapters from the world to locomotion and to reflections.
-
 use std::collections::{HashMap, HashSet};
 
 use iso::player::physics::{PlayerGround, PlayerObstacle};
@@ -59,9 +57,7 @@ fn water_cell_of(column: Option<TerrainColumn>) -> Option<WaterCell> {
     })
 }
 
-/// What the visible chunks held when a [`WaterField`] was built from them: the manager's edit
-/// count and, for every chunk, where its terrain and its entities live. A chunk that streams in,
-/// out or fills with entities changes it, and so does any hand edit.
+/// What the visible chunks held when a [`WaterField`] was built from them.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct WaterStamp {
     revision: u64,
@@ -93,16 +89,13 @@ impl WaterStamp {
     }
 }
 
-/// The water of every cell drawn this frame, by absolute cell: what the reflections and the terrain
-/// ask instead of walking the world cell by cell.
+/// The water of every cell drawn this frame, by absolute cell: what the reflections.
 pub(crate) struct WaterField {
     cells: HashMap<(i32, i32), WaterCell>,
 }
 
 impl WaterField {
-    /// The water among `chunks`, the columns of every chunk on screen, with each cell told how far
-    /// its corners lie from the shore: land, and the cells of `obstacles` standing in the water,
-    /// are shore.
+    /// The water among `chunks`, the columns of every chunk on screen.
     pub(crate) fn from_chunks<'a>(
         chunks: impl Iterator<Item = &'a [TerrainColumn]>,
         obstacles: impl IntoIterator<Item = (i32, i32)>,
@@ -128,8 +121,6 @@ impl WaterField {
             }
         }
         if let Some((min, max)) = bounds.filter(|_| !cells.is_empty()) {
-            // Land is every cell of a shown chunk that holds no water, and each obstacle in the
-            // water: a set of the few obstacles and a lookup in the water, not a set of every cell.
             let blocked: HashSet<(i32, i32)> = obstacles
                 .into_iter()
                 .filter(|at| cells.contains_key(at))

@@ -51,6 +51,17 @@ El dial del día: dónde cae la hora en una esfera (mediodía arriba, medianoche
 - [`phase_hours`](dial.rs), [`phase_start_turn`](dial.rs), [`phase_at_turn`](dial.rs) — Horas de una fase, dónde empieza en la esfera y qué fase manda en un punto de ella.
 - [`body_direction`](dial.rs) — El desplazamiento unitario (x a la derecha, y hacia abajo) del sol o la luna a una vuelta del día.
 
+#### Funciones y métodos
+
+- [`DayDial::at`](dial.rs) — El dial para el reloj en `tick` con `phase` al mando.
+  - Firma: `pub fn at(tick: u64, phase: BakePhase) -> Self {`
+- [`DayDial::turn`](dial.rs) — Cuánto lleva el día el dial, de 0 (medianoche) a casi 1.
+  - Firma: `pub fn turn(self) -> f32 {`
+- [`DayDial::sun_up`](dial.rs) — Si el sol es el astro del cielo; desde el crepúsculo es la luna.
+  - Firma: `pub fn sun_up(self) -> bool {`
+- [`DayDial::hour_minute`](dial.rs) — La hora y el minuto para la etiqueta.
+  - Firma: `pub fn hour_minute(self) -> (u32, u32) {`
+
 ## Detalles de implementación
 
 Esta sección cubre las funciones y constantes internas de producción. Describe cómo se descompone el dominio, pero no constituye un contrato de compatibilidad para consumidores externos.

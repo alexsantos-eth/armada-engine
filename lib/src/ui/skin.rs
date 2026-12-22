@@ -1,6 +1,3 @@
-//! The exported UI kit (`content/ui/`, written by `scripts/export-ui.cjs` from `web/ui/`): the
-//! manifest of pieces and colours, and the textures and fonts loaded from it.
-
 use std::collections::HashMap;
 
 use macroquad::prelude::*;
@@ -80,8 +77,7 @@ pub(crate) async fn join_in_groups<F: std::future::Future>(
 /// Where the manifest lives under `content/`.
 pub(crate) const MANIFEST_PATH: &str = "content/ui/ui.json";
 
-/// One exported piece: its PNG, its size in image pixels, the transparent room around the shape and
-/// the nine-slice border measured from the shape's edge.
+/// One exported piece: its PNG, its size in image pixels, the transparent room around the shape.
 #[derive(Clone, Debug, PartialEq, serde::Deserialize)]
 pub(crate) struct Piece {
     pub(crate) file: String,
@@ -206,8 +202,7 @@ pub(crate) struct ClaySkin {
 }
 
 impl ClaySkin {
-    /// Loads the exported kit through `path_of` (the client's content path), with an icon for each
-    /// of `item_ids`; `None` (with a warning) when the manifest, a piece or the face is missing.
+    /// Loads the exported kit through `path_of` (the client's content path), with an icon for each of `item_ids`.
     pub(crate) async fn load(
         path_of: impl Fn(&str) -> String,
         item_ids: impl Iterator<Item = String>,

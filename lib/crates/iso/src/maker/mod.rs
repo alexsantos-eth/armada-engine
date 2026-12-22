@@ -1,5 +1,3 @@
-//! The rules of the world editor: the brush, what a stroke changes, and how to take it back.
-
 mod browse;
 mod brush;
 mod dressing;

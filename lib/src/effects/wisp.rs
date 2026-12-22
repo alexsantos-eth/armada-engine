@@ -1,6 +1,3 @@
-//! The wisp that floats around the player: a small flame on a loose spring that circles, bobs and
-//! now and then darts off, shedding sparks, and lights what it passes.
-
 use iso::projection::ProjectionConfig;
 
 use crate::assets::sprites::SpriteDraw;
@@ -249,8 +246,7 @@ impl Wisp {
         self.sparks.retain(|s| s.age_ms < s.life_ms);
     }
 
-    /// Queues the flame, its glow and the sparks as light: in the scene by day, in the emissive
-    /// pass once night falls.
+    /// Queues the flame, its glow and the sparks as light: in the scene by day.
     pub fn collect(
         &self,
         time_ms: f64,

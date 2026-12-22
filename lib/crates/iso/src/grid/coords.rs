@@ -1,5 +1,3 @@
-//! Integer world, chunk, and local coordinates.
-
 use std::fmt;
 
 pub const CHUNK_SIZE: i32 = 32;

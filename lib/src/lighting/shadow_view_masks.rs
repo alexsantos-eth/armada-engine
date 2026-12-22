@@ -1,5 +1,3 @@
-//! The silhouettes a shadow is sampled from.
-
 use iso::assets::artwork_key;
 use iso::assets::{AssetManifest, InkBox, SpriteFrame};
 use iso::lighting::Silhouette;
@@ -17,11 +15,9 @@ pub struct SilhouetteMasks {
     alpha: Vec<u8>,
     /// Each silhouette's frame in the atlas, in atlas texels.
     frames: Vec<SpriteFrame>,
-    /// Where each silhouette's artwork belongs around the ground it stands on, straight out of the
-    /// manifest: what turns a frame into a caster.
+    /// Where each silhouette's artwork belongs around the ground it stands on, straight out of the manifest.
     inks: Vec<Option<InkBox>>,
-    /// Every silhouette by [`artwork_key`], so a repainted asset is found under the drawing it
-    /// overrides, which is the name the rest of the engine knows it by.
+    /// Every silhouette by [`artwork_key`], so a repainted asset is found under the drawing it overrides.
     by_artwork: HashMap<String, u32>,
 }
 
@@ -74,8 +70,7 @@ impl SilhouetteMasks {
         }
     }
 
-    /// Where the artwork at `source` belongs around the ground it stands on, or `None` when the
-    /// pipeline never measured it: such a sprite is not drawn, so it does not cast either.
+    /// Where the artwork at `source` belongs around the ground it stands.
     pub fn ink_of(&self, source: &str) -> Option<InkBox> {
         self.inks[*self.by_artwork.get(artwork_key(source))? as usize]
     }

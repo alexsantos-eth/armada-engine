@@ -1,6 +1,3 @@
-//! What a scripted run answers with: where the player ended, what stands in the world, and every
-//! shot it wrote.
-
 use serde::Serialize;
 
 use crate::grid::ChunkCoord;
@@ -65,13 +62,11 @@ pub struct Report {
     pub notes: Vec<String>,
     /// The one-shot sounds the run played, in order, by their event name (`HarvestHit`, …).
     pub sounds: Vec<String>,
-    /// The beds playing when the run ended and their levels (`Wind`, `Geyser`); a silent bed is
-    /// left out.
+    /// The beds playing when the run ended and their levels (`Wind`, `Geyser`); a silent bed is left out.
     pub ambience: std::collections::BTreeMap<String, f64>,
 }
 
-/// What a report says about an edit that changed nothing, with the state of the cell it was asked
-/// on, so the scene can be corrected without opening the game.
+/// What a report says about an edit that changed nothing.
 pub fn refusal_note(at: [i32; 2], column: Option<TerrainColumn>, standing: Option<&str>) -> String {
     let [x, y] = at;
     let cell = match column {

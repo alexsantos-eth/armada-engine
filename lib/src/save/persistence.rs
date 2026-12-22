@@ -1,5 +1,3 @@
-//! Save and load for the Macroquad client.
-
 use iso::world::ChunkManager;
 use iso::world::{ChunkArchive, WorldSave, parse_world_save};
 
@@ -11,8 +9,7 @@ const FRESH_SEED_KEY: &str = "saves/iso_fresh_seed";
 /// The argument that starts a native run on a fresh world: no save, a new seed.
 #[cfg(any(not(target_arch = "wasm32"), test))]
 const FRESH_FLAG: &str = "--fresh";
-/// The environment variable that turns fresh mode off for a native run (`FLUSH=0`); by default every
-/// run is fresh: the save is neither loaded nor written, whatever the route says.
+/// The environment variable that turns fresh mode off for a native run (`FLUSH=0`).
 #[cfg(any(not(target_arch = "wasm32"), test))]
 const FLUSH_VAR: &str = "FLUSH";
 /// Where `web/adapter.js` leaves `0` when the page asked to keep the save (`?keep`), `1` otherwise.
@@ -95,8 +92,7 @@ pub fn restore_archive(save: Option<WorldSave>) -> ChunkArchive {
     }
 }
 
-/// The systems a save carries besides the world's seed: what the player carries and the heaps on
-/// the ground.
+/// The systems a save carries besides the world's seed: what the player carries and the heaps on the ground.
 #[derive(Clone, Copy)]
 pub struct SavedSystems<'a> {
     pub carried: &'a iso::inventory::Carried,
@@ -104,8 +100,7 @@ pub struct SavedSystems<'a> {
     pub drops: &'a iso::drops::Drops,
 }
 
-/// The save written for `archive` in a world of `seed`: its chunks and the seed, so the world
-/// reopens as itself even when it was started from a fresh seed, and what the player `carried`.
+/// The save written for `archive` in a world of `seed`: its chunks and the seed.
 pub fn snapshot_of(
     archive: &ChunkArchive,
     seed: u64,
@@ -125,14 +120,12 @@ pub fn snapshot_of(
     archive.snapshot(serde_json::json!({}), systems)
 }
 
-/// The seed a world boots with: a scene's own, else one freshly drawn for `?fresh`, else the one
-/// the save recorded, else the default world's.
+/// The seed a world boots with: a scene's own, else one freshly drawn for `?fresh`.
 pub fn boot_seed(scene: Option<u64>, fresh: Option<u64>, saved: Option<u64>, default: u64) -> u64 {
     scene.or(fresh).or(saved).unwrap_or(default)
 }
 
-/// Whether a flush setting leaves fresh mode on: everything but an explicit `0`, `false`, `off` or
-/// `no` does, and so does no setting at all.
+/// Whether a flush setting leaves fresh mode on: everything but an explicit `0`, `false`, `off` or `no` does.
 fn flush_setting(value: Option<&str>) -> bool {
     !matches!(
         value
@@ -142,8 +135,7 @@ fn flush_setting(value: Option<&str>) -> bool {
     )
 }
 
-/// Whether the run is in fresh mode, which is the default: the game boots a new world and writes
-/// nothing, whatever the route says. Native turns it off with `FLUSH=0`, the browser with `?keep`.
+/// Whether the run is in fresh mode, which is the default: the game boots a new world and writes nothing.
 pub fn flush_requested() -> bool {
     #[cfg(not(target_arch = "wasm32"))]
     {
@@ -170,7 +162,7 @@ pub(crate) fn asks_for_fresh<'a>(mut arguments: impl Iterator<Item = &'a String>
     arguments.any(|argument| argument == FRESH_FLAG)
 }
 
-/// The seed a world of `nanos` since the epoch, started by process `process`, boots with.
+/// The seed a world of `nanos` since the epoch, started by process `process`.
 pub(crate) fn seed_from_clock(nanos: u64, process: u32) -> u64 {
     iso::world::fresh_seed(nanos ^ u64::from(process))
 }
@@ -190,8 +182,7 @@ pub fn clock_seed() -> u64 {
     seed_from_clock((macroquad::miniquad::date::now() * 1e9) as u64, 0)
 }
 
-/// A freshly drawn seed when this run starts a fresh world, wiping the save it would otherwise
-/// reopen.
+/// A freshly drawn seed when this run starts a fresh world, wiping the save it would otherwise reopen.
 pub fn take_fresh_seed() -> Option<u64> {
     #[cfg(not(target_arch = "wasm32"))]
     {
@@ -236,8 +227,7 @@ pub fn save_archive(archive: &ChunkArchive, seed: u64, parts: SavedSystems<'_>) 
     }
 }
 
-/// Syncs discovered chunks from a `ChunkManager` into a `ChunkArchive`, replacing any previously
-/// stored copy of the same chunk.
+/// Syncs discovered chunks from a `ChunkManager` into a `ChunkArchive`, replacing any previously stored copy.
 pub fn sync_manager_to_archive(manager: &mut ChunkManager, archive: &mut ChunkArchive) {
     for saved in manager.save_all() {
         archive.put(saved);

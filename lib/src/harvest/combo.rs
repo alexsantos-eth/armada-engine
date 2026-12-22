@@ -1,11 +1,7 @@
-//! The pickup chime climbs a scale while items are picked up one after another, and starts over
-//! after a short pause.
-
 /// Real milliseconds without a pickup after which the climb starts over.
 pub(crate) const COMBO_WINDOW_MS: f64 = 1100.0;
 
-/// Semitones above the chime's own pitch for each pickup of a run: a major scale over an octave and
-/// a half, the last one held.
+/// Semitones above the chime's own pitch for each pickup of a run: a major scale over an octave and a half.
 pub(crate) const LADDER: [i32; 10] = [0, 2, 4, 5, 7, 9, 11, 12, 14, 16];
 
 /// How long the run of pickups is.

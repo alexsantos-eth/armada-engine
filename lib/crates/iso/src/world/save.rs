@@ -1,5 +1,3 @@
-//! Saved world format (`iso-engine-2`): complete discovered chunks, player and systems.
-
 use std::collections::{HashMap, HashSet};
 
 use crate::grid::{CHUNK_SIZE, ChunkCoord, ChunkKey, chunk_key};

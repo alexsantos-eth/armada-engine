@@ -1,5 +1,3 @@
-//! The clay blob every particle is drawn as: a soft rounded lump inside the box of a voxel.
-
 use std::sync::OnceLock;
 
 use iso::player::VoxelFaces;
@@ -9,13 +7,11 @@ use macroquad::prelude::Color;
 pub(crate) const SEGMENTS: usize = 10;
 /// Corners round the rim of a cloud, enough to follow its lobes.
 pub(crate) const CLOUD_SEGMENTS: usize = 18;
-/// How many different clouds a seed can pick: the shapes are grown once and shared, so a puff of
-/// smoke costs a copy and not a few hundred sines.
+/// How many different clouds a seed can pick: the shapes are grown once and shared, so a puff.
 const CLOUD_VARIANTS: u32 = 32;
 /// Where the inner ring sits, as a share of the rim's radius.
 const INNER: f32 = 0.55;
-/// Where a cloud's solid body ends, as a share of its reach: past it the cloud fades to nothing at
-/// its rim, so a puff of smoke or dust has a soft edge and no outline.
+/// Where a cloud's solid body ends, as a share of its reach: past it the cloud fades to nothing at its rim.
 const CLOUD_BODY: f32 = 0.84;
 /// How far the highlight sits off the middle, up and to the left, as a share of the radius.
 const HIGHLIGHT: (f32, f32) = (-0.18, -0.3);
@@ -37,8 +33,7 @@ pub(crate) struct Blob {
     pub(crate) indices: Vec<u16>,
 }
 
-/// How much of the three faces a point `(across, down)` of the blob (each in `-1..=1`) shows:
-/// the top up high, the two sides split by which way it leans.
+/// How much of the three faces a point `(across, down)` of the blob (each in `-1..=1`) shows: the top up high.
 fn weights(across: f32, down: f32) -> [f32; 3] {
     let smooth = |t: f32| t * t * (3.0 - 2.0 * t);
     let top = smooth(((0.15 - down) / 1.15).clamp(0.0, 1.0));
@@ -46,15 +41,13 @@ fn weights(across: f32, down: f32) -> [f32; 3] {
     [top, 1.0 - top - right, right]
 }
 
-/// The blob that fills the box `faces` outlines: an ellipse as wide and tall as the voxel, with a
-/// middle point pulled towards the light and two rings of corners.
+/// The blob that fills the box `faces` outlines: an ellipse as wide and tall as the voxel.
 pub(crate) fn blob(faces: &VoxelFaces) -> Blob {
     static UNIT: OnceLock<Blob> = OnceLock::new();
     fit(UNIT.get_or_init(|| shape(SEGMENTS, &|_| 1.0, false)), faces)
 }
 
-/// A little cloud in the same box: round lobes bunched together, as one outline so a see-through
-/// cloud never darkens where its lobes overlap.
+/// A little cloud in the same box: round lobes bunched together, as one outline.
 pub(crate) fn cloud(faces: &VoxelFaces) -> Blob {
     static UNIT: OnceLock<Blob> = OnceLock::new();
     fit(
@@ -63,8 +56,7 @@ pub(crate) fn cloud(faces: &VoxelFaces) -> Blob {
     )
 }
 
-/// A cloud of its own shape: `seed` picks how many lobes it has, where they bunch and how big
-/// each is, so no two puffs of smoke look alike. Seed 0 is the plain [`cloud`].
+/// A cloud of its own shape: `seed` picks how many lobes it has, where they bunch and how big each is.
 pub(crate) fn cloud_of(faces: &VoxelFaces, seed: u32) -> Blob {
     if seed == 0 {
         return cloud(faces);
@@ -81,8 +73,7 @@ pub(crate) fn cloud_of(faces: &VoxelFaces, seed: u32) -> Blob {
     fit(&units[((seed - 1) % CLOUD_VARIANTS) as usize], faces)
 }
 
-/// The lobes a seed grows: a heavy middle one and four to six around it, the upper ones bigger
-/// (a cauliflower top, a thinner underside), each pushed and sized at random.
+/// The lobes a seed grows: a heavy middle one and four to six around it, the upper ones bigger.
 fn lobes_for(seed: u32) -> Vec<(f32, f32, f32)> {
     let mut state = seed.wrapping_mul(0x9E37_79B9) | 1;
     let mut next = move || {
@@ -132,9 +123,7 @@ fn reach_of(lobes: &[(f32, f32, f32)], angle: f32) -> f32 {
     reach
 }
 
-/// Fans a middle point and two rings of `segments` corners out to `radius_at(angle)` of a unit
-/// box, centred on the origin; a `soft` shape's solid rim stops short of that reach and a third
-/// ring fades from it to nothing there.
+/// Fans a middle point and two rings of `segments` corners out to `radius_at(angle)` of a unit box.
 fn shape(segments: usize, radius_at: &dyn Fn(f32) -> f32, soft: bool) -> Blob {
     let place = |across: f32, down: f32, solid: f32| Corner {
         at: (across, down),

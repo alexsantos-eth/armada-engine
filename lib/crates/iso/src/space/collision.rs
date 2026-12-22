@@ -1,8 +1,3 @@
-//! Sphere collisions for the ship against meteors, planets and the star.
-//!
-//! The ship is pushed out along the contact normal and its velocity is reflected, so it cannot
-//! pass through anything solid. Damage is decided by the caller (`Ship::take_hit`).
-
 use super::math::{Vec3, forward_from};
 use super::meteors::Meteor;
 use super::ship::{SHIP_RADIUS, Ship};

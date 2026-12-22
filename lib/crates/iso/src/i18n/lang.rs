@@ -59,8 +59,7 @@ pub fn language() -> Lang {
     }
 }
 
-/// The text of `key` in `lang`, or in English when it is missing there, or the key itself when it
-/// is missing everywhere.
+/// The text of `key` in `lang`, or in English when it is missing there.
 pub fn tr_in(lang: Lang, key: &str) -> String {
     rust_i18n::t!(key, locale = lang.code()).into_owned()
 }

@@ -1,5 +1,3 @@
-//! Camera domain module.
-
 pub mod focus;
 pub mod geometry;
 pub mod visibility;

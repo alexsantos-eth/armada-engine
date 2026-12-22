@@ -1,5 +1,3 @@
-//! Where a scripted run reads its scene from, and where it writes what it produces.
-
 use std::path::{Path, PathBuf};
 
 use iso::testbed::{Scene, is_shot_name, parse_scene};
@@ -37,8 +35,7 @@ pub(crate) fn scene_path() -> Option<PathBuf> {
     }
 }
 
-/// Where a run's output goes: `out` as the scene wrote it when it is absolute, and next to the
-/// scene file when it is not.
+/// Where a run's output goes: `out` as the scene wrote it when it is absolute, and next.
 pub(crate) fn out_dir(scene: &Path, out: &str) -> PathBuf {
     let asked = Path::new(out);
     if asked.is_absolute() {

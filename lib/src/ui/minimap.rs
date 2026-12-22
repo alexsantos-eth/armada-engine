@@ -1,6 +1,3 @@
-//! The minimap's picture: the terrain around the player painted with the kit's map colours into
-//! one small texture, redrawn when the player changes column or the world around them fills in.
-
 use iso::minimap::{MapCell, MapGrid, MapMark};
 use iso::terrain::TerrainMaterial;
 use macroquad::prelude::{FilterMode, Image, Texture2D};
@@ -9,15 +6,13 @@ use super::skin::MapColors;
 
 /// Columns from the player to the edge of the map.
 pub(crate) const RADIUS: i32 = 20;
-/// How long the picture may go without redrawing while the player stands still, for chunks that
-/// are still loading.
+/// How long the picture may go without redrawing while the player stands still, for chunks.
 const REFRESH_MS: f64 = 600.0;
 /// How much lighter or darker each level of height paints a column, and its limits.
 const SHADE_STEP: f32 = 0.05;
 const SHADE_RANGE: (f32, f32) = (0.7, 1.3);
 
-/// Where a column `(dx, dy)` from the centre falls on the screen, in pixels from the map's middle, for
-/// a map `cell` pixels per column turned an eighth of a turn like the game's isometric view.
+/// Where a column `(dx, dy)` from the centre falls on the screen, in pixels from the map's middle.
 pub(crate) fn mark_offset(dx: i32, dy: i32, cell: f32) -> (f32, f32) {
     let (across, down) = (dx as f32, -dy as f32);
     let side = std::f32::consts::FRAC_1_SQRT_2 * cell;
@@ -73,8 +68,7 @@ pub(crate) struct Refresh {
 }
 
 impl Refresh {
-    /// Ages the picture by `elapsed_ms` and says whether it must be redrawn for a player on
-    /// `centre`; if so, it is counted as redrawn.
+    /// Ages the picture by `elapsed_ms` and says whether it must be redrawn for a player on `centre`.
     pub(crate) fn due(&mut self, centre: (i32, i32), elapsed_ms: f64) -> bool {
         self.age_ms += elapsed_ms;
         if self.centre == Some(centre) && self.age_ms < REFRESH_MS {

@@ -1,5 +1,3 @@
-//! What an open shop remembers: the tab, and the row under the cursor.
-
 use iso::economy::MerchantKind;
 
 /// The two lists a merchant offers. A smithy only has the second: it sells tools and buys nothing.

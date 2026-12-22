@@ -1,5 +1,3 @@
-//! Proximity to planets and the gate, and the events the minigame emits.
-
 use super::galaxy::SystemId;
 use super::math::Vec3;
 use super::system::{PlanetId, StarSystem, planet_position};

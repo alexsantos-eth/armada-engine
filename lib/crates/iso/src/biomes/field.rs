@@ -1,11 +1,7 @@
-//! The world's biome regions: one broad field calibrated to the catalogue's shares, and one clumped
-//! picker per biome that grows its groves.
-
 use super::catalog::{Biome, BiomeCatalog};
 use crate::terrain::appearance::{NoiseField, VariantPicker, quantile, sorted_samples};
 
-/// Width of a biome region in world columns; blobs span several chunks, so a region is visible from
-/// inside it.
+/// Width of a biome region in world columns; blobs span several chunks, so a region is visible from inside it.
 pub const BIOME_FIELD_SCALE: f64 = 200.0;
 
 /// Labels for the seeded streams of each biome; changing one reshuffles that biome's groves.

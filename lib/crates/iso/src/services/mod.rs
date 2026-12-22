@@ -1,5 +1,3 @@
-//! Application-edge services: input, audio and UI.
-
 pub mod audio;
 pub mod input;
 pub mod soundscape;

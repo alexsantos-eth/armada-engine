@@ -1,6 +1,3 @@
-//! The animated entities: torch, brazier, hanging lantern, fly swarm, geyser, falling leaves and
-//! ritual candles.
-
 use iso::entities::EntityEffect;
 use iso::projection::ProjectionConfig;
 use macroquad::prelude::Color;
@@ -14,13 +11,11 @@ use crate::effects::fire::{
 /// Everything thrown off at once, across every animated entity in view.
 pub const MAX_MOTES: usize = 260;
 
-/// Model voxels per column and per block: the anchors below are measured in the models of
-/// `artifacts/vox/clay/vox_buildings.py`, whose comments name the same points.
+/// Model voxels per column and per block: the anchors below are measured in the models.
 pub(crate) const VOX_PER_COLUMN: f64 = 128.0;
 pub(crate) const VOX_PER_BLOCK: f64 = 85.0;
 
-/// A point of a model, in voxels from its tile's foot, as columns and blocks from the cell centre
-/// and the ground.
+/// A point of a model, as columns and blocks from the cell centre and the ground.
 const fn anchor(x: f64, y: f64, z: f64) -> (f64, f64, f64) {
     (x / VOX_PER_COLUMN, y / VOX_PER_COLUMN, z / VOX_PER_BLOCK)
 }
@@ -100,12 +95,10 @@ const SMOKE_LIGHT: f32 = 0.6;
 /// How strongly the light shades a falling leaf: gentler, so its underside is not near black.
 const LEAF_LIGHT: f32 = 0.6;
 
-/// The same for the geyser's drops and steam: bright voxels, so a gentler shade keeps their dark
-/// faces from going black.
+/// The same for the geyser's drops and steam: bright voxels.
 const WATER_LIGHT: f32 = 0.6;
 
-/// Blocks over the ground the flame of an entity that burns is at, if it does: where its light
-/// shines from.
+/// Blocks over the ground the flame of an entity that burns is at, if it does.
 pub fn flame_height(kind: EntityEffect) -> Option<f64> {
     match kind {
         EntityEffect::Torch => Some(TORCH_CUP.2),
@@ -201,9 +194,7 @@ impl Emitters {
         self.motes.len()
     }
 
-    /// Ages and moves every mote by `elapsed_ms` of real time, drops the spent ones and lets each
-    /// spot throw off its share of new ones at `time_ms` (the same clock `collect` draws with, so a
-    /// geyser bursts when its jet is drawn).
+    /// Ages and moves every mote by `elapsed_ms` of real time, drops the spent ones.
     pub fn update(&mut self, elapsed_ms: f64, time_ms: f64, spots: &[EffectSpot]) {
         let elapsed = elapsed_ms.max(0.0);
         let dt = elapsed / 1000.0;
@@ -247,8 +238,7 @@ impl Emitters {
         }
     }
 
-    /// Queues every spot's own moving parts (flames, the lantern, the flies) and every mote, as
-    /// voxels in the scene's depth order with the sprite they belong to.
+    /// Queues every spot's own moving parts (flames, the lantern, the flies) and every mote, as voxels.
     pub fn collect(
         &self,
         spots: &[EffectSpot],
@@ -363,7 +353,6 @@ impl Emitters {
             }
             let cloudy = matches!(mote.kind, MoteKind::Smoke | MoteKind::Steam)
                 .then(|| ((mote.phase * 1_000_003.0) as u32).max(1));
-            // Smoke and steam thin out at night, when they barely show against the dark.
             let colours = match cloudy {
                 Some(_) => colours.map(|c| Color::new(c.r, c.g, c.b, c.a * (1.0 - 0.4 * night))),
                 None => colours,
@@ -507,8 +496,7 @@ impl Emitters {
     }
 }
 
-/// How hard a geyser is blowing at `time_ms`: 0 while it is quiet, rising to 1 and falling back
-/// across the burst at the end of each cycle.
+/// How hard a geyser is blowing at `time_ms`: 0 while it is quiet, rising to 1.
 pub fn geyser_burst(time_ms: f64, phase: f64) -> f64 {
     let t = (time_ms + phase * GEYSER_CYCLE).rem_euclid(GEYSER_CYCLE);
     let into = t - (GEYSER_CYCLE - GEYSER_BURST);
@@ -553,13 +541,11 @@ struct Part {
     at: VoxelAt,
     size: f64,
     colours: [Color; 3],
-    /// Whether the light of the scene shades it (a fly, the lantern's iron) or it gives its own
-    /// (a flame, the lantern's glass).
+    /// Whether the light of the scene shades it (a fly, the lantern's iron) or it gives its own.
     lit: bool,
 }
 
-/// The fires a spot burns as light: where each stands, its size as a share of a campfire's (across
-/// and up) and the phase it flickers in.
+/// The fires a spot burns as light: where each stands, its size as a share of a campfire's (across and up).
 pub(crate) fn fires(spot: &EffectSpot) -> Vec<(VoxelAt, (f64, f64), f64)> {
     let at = spot.at;
     let phase = spot_phase(&at);
@@ -596,8 +582,7 @@ fn parts(spot: &EffectSpot, time_ms: f64) -> Vec<Part> {
     }
 }
 
-/// The lantern on its chain, swinging across the arm (along y) under the hook, its glass
-/// flickering.
+/// The lantern on its chain, swinging across the arm (along y) under the hook, its glass flickering.
 fn lantern(at: &FireSpot, time_ms: f64, phase: f64) -> Vec<Part> {
     let tau = std::f64::consts::TAU;
     let swing = LANTERN_SWING * ((time_ms / LANTERN_PERIOD + phase) * tau).sin();
@@ -784,7 +769,6 @@ fn look(mote: &Mote) -> (f64, [Color; 3]) {
             )
         }
         MoteKind::Smoke => {
-            // Each puff has its own size and a touch of its own brightness.
             let own = (mote.phase * 7.31).fract();
             let bright = (0.94 + 0.12 * (mote.phase * 3.7).fract()) as f32;
             (
@@ -800,7 +784,6 @@ fn look(mote: &Mote) -> (f64, [Color; 3]) {
             0.024,
             [0xf4fcffu32, 0xd5ecf3, 0xb3d8e2].map(|c| colour(c, (fade * 0.95) as f32)),
         ),
-        // Steam billows out wide and thins as it goes, so it reads as vapour, not cotton.
         MoteKind::Steam => (
             0.035 + 0.11 * grow,
             [0xffffffu32, 0xeef2f4, 0xdde3e6]
@@ -817,8 +800,7 @@ fn look(mote: &Mote) -> (f64, [Color; 3]) {
     }
 }
 
-/// Queues a falling leaf as a flat leaf shape that swings like a pendulum and tumbles as it goes,
-/// showing its shaded side when it turns over; once it lands it lies still.
+/// Queues a falling leaf as a flat leaf shape that swings like a pendulum and tumbles as it goes.
 fn push_leaf(
     mote: &Mote,
     colours: [Color; 3],

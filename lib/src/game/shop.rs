@@ -1,6 +1,3 @@
-//! The economy in the frame: finding the merchant in reach, opening and driving the shop from the
-//! keyboard, the pointer and scripted runs, trading, and handing the shop to the HUD.
-
 use iso::economy::{EconomyCatalog, Market, Merchant, MerchantKind, pick_merchant};
 use iso::grid::to_chunk_coord;
 use iso::inventory::Carried;
@@ -95,8 +92,7 @@ enum Click {
     Nothing,
 }
 
-/// What pressing `hit` does when the cursor sits on row `cursor`: a second press on the row
-/// already picked trades it.
+/// What pressing `hit` does when the cursor sits on row `cursor`.
 const fn click_for(hit: Hit, cursor: usize) -> Click {
     match hit {
         Hit::Tab(tab) => Click::Switch(tab),
@@ -107,8 +103,7 @@ const fn click_for(hit: Hit, cursor: usize) -> Click {
     }
 }
 
-/// The tab a shop opens on: selling when a market is in reach and something carried sells there,
-/// buying otherwise.
+/// The tab a shop opens on: selling when a market is in reach and something carried sells there.
 fn opening_tab(
     kind: MerchantKind,
     (carried, market, economy, items): (&Carried, &Market, &EconomyCatalog, &ItemCatalog),
@@ -138,8 +133,6 @@ fn greyed_toast(row: &ShopRow) -> Option<Toast> {
 
 impl Game {
     /// Whether a menu (the shop, the inventory panel or the editor's menu) is open over the world.
-    /// The rule for every menu: while one is open nothing outside it takes input (no walking,
-    /// jumping, gathering, camera, backpack or world strokes).
     pub(crate) fn menu_open(&self) -> bool {
         self.shop.is_some() || self.clay_hud.inventory_open || self.editor_menu_open()
     }
@@ -197,9 +190,7 @@ impl Game {
         pick_merchant(feet, nearby, &self.economy)
     }
 
-    /// The shop's share of a frame, before the player's input is used: restocks the shelf on a new
-    /// day, looks for a merchant, takes the commands of this frame and, while the shop is up, keeps
-    /// the player still.
+    /// The shop's share of a frame, before the player's input is used: restocks the shelf on a new day, looks.
     pub(crate) fn update_shop(&mut self, input: &mut NormalizedInput) {
         if !self.streams {
             self.shop = None;
@@ -211,7 +202,6 @@ impl Game {
             self.market = Market::open(&self.economy, self.world_seed, day);
         }
         self.merchant = self.merchant_in_reach();
-        // The gather action (E, or the round button on touch) opens the shop next to a market.
         let gather_pressed = input.gather_held && !self.gather_was_held;
         self.gather_was_held = input.gather_held;
         let mut commands: Vec<Command> = std::mem::take(&mut self.scripted_trade)
@@ -286,8 +276,7 @@ impl Game {
         }
     }
 
-    /// A press of the pointer while the shop is up: tabs switch, the close button closes, a press
-    /// outside the panel closes and a row is picked by one press and traded by a second.
+    /// A press of the pointer while the shop is up: tabs switch, the close button closes.
     fn click_shop(&mut self, x: f32, y: f32) {
         let rows = self.shop_rows();
         let Some(shop) = self.shop.as_mut() else {
@@ -312,8 +301,6 @@ impl Game {
         let Some(row) = rows.get(index) else {
             return;
         };
-        // What came of it goes up as a toast; a greyed-out row that costs too much stays
-        // quiet unless it carries a note.
         let toast = if row.enabled {
             let result = crate::shop::trade(
                 row,
@@ -361,8 +348,7 @@ impl Game {
         })
     }
 
-    /// Paints the economy over the HUD: the wallet and the shop (the market icons are painted into
-    /// the scene itself, see `loops::frame_loop`).
+    /// Paints the economy over the HUD: the wallet and the shop.
     pub(crate) fn draw_economy(&self, skin: &ClaySkin) {
         let open = self.shop_frame();
         if self.wallet.coins() > 0 || open.is_some() {

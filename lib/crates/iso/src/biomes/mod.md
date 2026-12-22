@@ -64,11 +64,17 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 
 - [`species_of`](field.rs) — Todos los pares `(índice de bioma, índice de especie)` que declaran `blueprint` como especie elegible; vacío si ningún bioma la reclama.
   - Firma: `pub fn species_of(&self, blueprint: &str) -> Vec<(usize, usize)> {`
+- [`WorldBiomes::frozen`](field.rs) — Si la columna `(x, y)` está en un lago helado: un bioma nevado, dentro de uno de sus lagos.
+  - Firma: `pub fn frozen(&self, x: i32, y: i32) -> bool {`
 
 #### Constantes
 
 - [`BIOME_FIELD_SCALE`](field.rs) — Ancho de una región de bioma en columnas de mundo; las manchas abarcan varios chunks, así que una región se ve desde dentro de ella.
   - Declaración: `pub const BIOME_FIELD_SCALE: f64 = 200.0;`
+- [`LAKE_SCALE`](field.rs) — Ancho de un lago helado en columnas del mundo: lagos pequeños, unos pocos por región nevada.
+  - Declaración: `pub const LAKE_SCALE: f64 = 10.0;`
+- [`LAKE_SHARE`](field.rs) — Parte de las columnas de un bioma nevado que cubren los lagos helados.
+  - Declaración: `pub const LAKE_SHARE: f64 = 0.16;`
 
 #### Tipos
 

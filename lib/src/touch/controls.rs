@@ -1,5 +1,3 @@
-//! The touch controls' state machine: one floating stick and its gestures.
-
 use iso::projection::GridPoint;
 use macroquad::prelude::*;
 
@@ -113,8 +111,7 @@ const KNOB_IDLE: Color = Color::from_rgba(255, 255, 255, 170);
 const KNOB_RUN: Color = Color::from_rgba(255, 150, 60, 220);
 
 impl TouchControls {
-    /// `coarse_pointer` is the platform hint (false on the desktop); the first touch flips it on
-    /// for the rest of the process.
+    /// `coarse_pointer` is the platform hint (false on the desktop); the first touch flips it on for the rest.
     pub(crate) fn new(coarse_pointer: bool) -> Self {
         Self {
             visible: coarse_pointer,
@@ -191,20 +188,17 @@ impl TouchControls {
         });
     }
 
-    /// Whether the controls are shown: either the platform reports a coarse pointer, or the player
-    /// has touched the screen at least once.
+    /// Whether the controls are shown: either the platform reports a coarse pointer.
     pub(crate) fn visible(&self) -> bool {
         self.visible
     }
 
-    /// The rect the game paints the inventory button in: a touch inside it neither jumps nor places
-    /// the stick — the game's inventory toggle is what it is for.
+    /// The rect the game paints the inventory button in: a touch inside it neither jumps nor places the stick.
     pub(crate) fn set_jump_block(&mut self, rect: Option<Rect>) {
         self.jump_block = rect;
     }
 
-    /// The rectangles of the menus drawn over the game (the editor's): touches inside them belong
-    /// to the menu, never to the stick.
+    /// The rectangles of the menus drawn over the game (the editor's): touches inside them belong to the menu.
     pub(crate) fn set_ui_blocks(&mut self, blocks: Vec<Rect>) {
         self.ui_blocks = blocks;
     }
@@ -310,8 +304,7 @@ impl TouchControls {
         })
     }
 
-    /// Where the stick is drawn: under the finger while one is down, resting in the corner
-    /// otherwise.
+    /// Where the stick is drawn: under the finger while one is down, resting in the corner otherwise.
     pub(crate) fn view(&self, width: f32, height: f32) -> StickView {
         let layout = TouchLayout::new(width, height);
         let (center, knob, active) = match self.stick {

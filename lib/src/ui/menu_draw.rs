@@ -1,7 +1,3 @@
-//! Paints the maker's menus with the kit: the gear, the umber panel, the paper chips, the gold-lit
-//! tiles with the sprite of what they stand for, the search field, the switches and the on-screen
-//! keys.
-
 use iso::assets::SpriteLayout;
 use macroquad::prelude::*;
 
@@ -145,7 +141,6 @@ fn draw_tile(skin: &ClaySkin, atlas: &SpriteAtlas, widget: &Widget, ink: Color) 
         rect.w,
         label_height,
     );
-    // A name that does not fit on one line goes on two, split at the first space.
     let room = rect.w - INSET;
     match widget.label.split_once(' ') {
         Some((first, rest)) if text_width(skin, &widget.label, 15.0) > room => {
