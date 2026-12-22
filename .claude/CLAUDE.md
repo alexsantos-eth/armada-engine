@@ -32,7 +32,10 @@ commit: `feature/pr-screenshots`, `fix/player-clipping-on-stairs`, `release/0.27
 En `lib/` solo hay un comentario: un `///` de una línea (máx. 110 caracteres) sobre cada constante,
 función, método, tipo, campo o variante, declarativo (qué es, no cómo se hace). Nada de `//`, de
 comentarios al final de línea ni de `//!`: el detalle va en el `mod.md` de la carpeta. Lo valida
-`.github/scripts/check-comments.py` (check `Comments`; los `*.test.rs` están exentos).
+`.github/scripts/check-code-docs.py` (check `Code Docs`; los `*.test.rs` están exentos).
+
+Toda carpeta de módulo tiene su `mod.md`, y cualquier cambio de código en ella se acompaña de la
+actualización de ese `mod.md` en el mismo PR (el mismo check lo exige).
 
 # Interfaz
 

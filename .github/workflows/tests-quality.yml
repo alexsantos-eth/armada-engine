@@ -2,8 +2,9 @@
 #   - Tests layout: each source file has its colocated `<name>.test.rs` and no .rs carries inline
 #     tests (.github/scripts/check-tests-layout.sh).
 #   - Coverage: line coverage of the workspace (cargo-llvm-cov) must stay above COVERAGE_MIN; the goal is > 90%.
-#   - Comments: one-line `///` docs above items only, no `//` or `//!` (.github/scripts/check-comments.py).
-# They are separate checks (`Tests layout`, `Comments`, `Coverage`); add them to the branch rule next to `CI`
+#   - Code Docs: one-line `///` docs above items only (no `//`, no `//!`), a mod.md in every module folder,
+#     and the folder's mod.md updated when its code changes (.github/scripts/check-code-docs.py).
+# They are separate checks (`Tests layout`, `Code Docs`, `Coverage`); add them to the branch rule next to `CI`
 # (lib/docs/CI.md).
 #
 # No `paths:` filter on purpose: a required check that never starts blocks the PR.
@@ -39,13 +40,19 @@ jobs:
       - uses: actions/checkout@v4
       - run: .github/scripts/check-tests-layout.sh
 
-  comments:
-    name: Comments
+  code-docs:
+    name: Code Docs
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-      - run: python3 -I .github/scripts/check-comments.py
+        with:
+          fetch-depth: 0
+      - name: Comments and a mod.md in every module
+        run: python3 -I .github/scripts/check-code-docs.py
+      - name: mod.md updated with the code (pull requests)
+        if: github.event_name == 'pull_request'
+        run: python3 -I .github/scripts/check-code-docs.py --base "origin/${{ github.base_ref }}"
 
   coverage:
     name: Coverage

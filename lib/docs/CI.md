@@ -97,7 +97,7 @@ satisfacer con un estado puesto a mano.
 - **wasm:** casi siempre es código nativo (`std::fs`, hilos, `std::time::Instant`) usado fuera de
   un `#[cfg(not(target_arch = "wasm32"))]`.
 
-## Tests (`Tests layout`, `Comments` y `Coverage`)
+## Tests (`Tests layout`, `Code Docs` y `Coverage`)
 
 `.github/workflows/tests-quality.yml` corre en cada PR contra `iso-rust` y añade tres checks (añádelos
 también a la regla de rama):
@@ -108,9 +108,11 @@ también a la regla de rama):
   `mod.rs` solo reexporta. Exentos de la primera regla: `mod.rs` (barril), `lib.rs`, `main.rs`,
   `build.rs` y los tests de integración de `tests/`. La deuda vigente está en
   `.github/tests-layout-allowlist.txt` y solo puede encoger (una entrada obsoleta falla).
-- `Comments` (`python3 -I .github/scripts/check-comments.py`, se puede correr en local): en el código de
-  `lib/` (sin `*.test.rs`) un comentario es un `///` de **una sola línea** (máx. 110 caracteres) justo
-  encima de su constante, función, método, tipo, campo o variante. Prohibidos `//`, los comentarios al
-  final de una línea de código y `//!`: lo que cuenta un módulo vive en el `mod.md` de su carpeta.
+- `Code Docs` (`python3 -I .github/scripts/check-code-docs.py [--base origin/iso-rust]`, se puede correr en
+  local): en el código de `lib/` (sin `*.test.rs`) un comentario es un `///` de **una sola línea** (máx.
+  110 caracteres) justo encima de su constante, función, método, tipo, campo o variante; prohibidos `//`,
+  los comentarios al final de línea y `//!`. Toda carpeta de módulo (con `mod.rs`) tiene su `mod.md`, y
+  con `--base` (en los PR) un cambio de código, no solo de comentarios, en un `.rs` de la carpeta exige
+  tocar también su `mod.md`: ahí vive lo que cuenta el módulo y su catálogo de API.
 - `Coverage` (comenta en el PR una tabla con la cobertura de los archivos cambiados, editada en cada push): `cargo llvm-cov` sobre el workspace (sin contar `*.test.rs` ni `tests/`); el porcentaje de
   líneas debe ser mayor que `COVERAGE_MIN` del workflow. La meta es 90.
