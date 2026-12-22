@@ -11,6 +11,7 @@ name: Tests quality
 on:
   pull_request:
     branches: [iso-rust]
+    types: [opened, synchronize, reopened, labeled, unlabeled]
   push:
     branches: [iso-rust]
   workflow_dispatch:
@@ -49,30 +50,62 @@ jobs:
         working-directory: lib
     steps:
       - uses: actions/checkout@v4
+        with:
+          # The checkout is the PR's merge commit: its first parent is the base.
+          fetch-depth: 2
+      - name: Which tests
+        id: pick
+        working-directory: .
+        env:
+          EVENT: ${{ github.event_name }}
+          LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          # Same rule as the `tests` job of ci.yml: a PR measures only the modules it changes
+          # (no floor then); the `full-test` label and every push to iso-rust measure everything.
+          if [[ "$EVENT" != pull_request ]] || grep -q '"full-test"' <<<"$LABELS"; then
+            echo "mode=full" >>"$GITHUB_OUTPUT"
+          else
+            bash .github/scripts/select-tests.sh "$BASE" >>"$GITHUB_OUTPUT"
+          fi
+          cat "$GITHUB_OUTPUT" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: System libraries (ALSA for macroquad's audio; Mesa + Xvfb for the GL checks)
+        if: steps.pick.outputs.mode != 'none'
         run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends libasound2-dev xvfb libgl1-mesa-dri libglx-mesa0 libegl1
       - name: Rust toolchain (from lib/rust-toolchain.toml)
+        if: steps.pick.outputs.mode != 'none'
         run: rustup toolchain install --no-self-update && rustup component add llvm-tools-preview
       - uses: Swatinem/rust-cache@v2
+        if: steps.pick.outputs.mode != 'none'
         with:
           workspaces: lib
           key: coverage
       - uses: taiki-e/install-action@v2
+        if: steps.pick.outputs.mode != 'none'
         with:
           tool: cargo-llvm-cov
       - name: Line coverage (test files and tests/ excluded)
+        if: steps.pick.outputs.mode != 'none'
         env:
           ARMADA_GPU_REQUIRED: "1"
           LIBGL_ALWAYS_SOFTWARE: "1"
+          MODE: ${{ steps.pick.outputs.mode }}
+          FILTERS: ${{ steps.pick.outputs.filters }}
         run: |
-          xvfb-run -a -s "-screen 0 1280x800x24" cargo llvm-cov --workspace --locked --ignore-filename-regex '\.test\.rs$|/tests/' --json --summary-only --output-path "$RUNNER_TEMP/cov.json"
+          # An empty $FILTERS (full run) leaves the list after `--` empty: every test runs.
+          xvfb-run -a -s "-screen 0 1280x800x24" cargo llvm-cov --workspace --locked --ignore-filename-regex '\.test\.rs$|/tests/' --json --summary-only --output-path "$RUNNER_TEMP/cov.json" -- $FILTERS
           pct=$(jq '.data[0].totals.lines.percent' "$RUNNER_TEMP/cov.json")
+          if [ "$MODE" != full ]; then
+            echo "Partial run (only the tests of the changed modules): $pct% of the whole workspace is not the figure to read; add the \`full-test\` label for the real one." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           echo "Line coverage: $pct% (must be > $COVERAGE_MIN%)" | tee -a "$GITHUB_STEP_SUMMARY"
           awk -v p="$pct" -v m="$COVERAGE_MIN" 'BEGIN { exit !(p > m) }' \
             || { echo "::error::line coverage $pct% is not above $COVERAGE_MIN%"; exit 1; }
       - name: Coverage of the changed files
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' && steps.pick.outputs.mode != 'none'
         env:
+          MODE: ${{ steps.pick.outputs.mode }}
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
         run: |
@@ -108,7 +141,11 @@ jobs:
               echo "$marker"
               echo "## Coverage"
               echo
-              echo "Workspace line coverage: **$(jq '.data[0].totals.lines.percent * 100 | round / 100' "$RUNNER_TEMP/cov.json")%** (floor: > $COVERAGE_MIN%, goal: > 90%)."
+              if [ "$MODE" = full ]; then
+                echo "Workspace line coverage: **$(jq '.data[0].totals.lines.percent * 100 | round / 100' "$RUNNER_TEMP/cov.json")%** (floor: > $COVERAGE_MIN%, goal: > 90%)."
+              else
+                echo "Partial run: only the tests of the changed modules ran, so there is no workspace figure and no floor. Add the \`full-test\` label for them."
+              fi
               cat "$RUNNER_TEMP/table.md"
             } > "$RUNNER_TEMP/comment.md"
             id=$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$PR/comments?per_page=100" \
