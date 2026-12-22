@@ -1,5 +1,3 @@
-//! Entity instances, deterministic placement and the validated catalog.
-
 pub mod blueprint;
 pub mod crash_site;
 pub mod decor;

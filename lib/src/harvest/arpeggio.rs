@@ -1,5 +1,3 @@
-//! The notes a rarer pickup adds to its chime, played one after another as a rising arpeggio.
-
 /// Real milliseconds between one note of the arpeggio and the next.
 pub(crate) const STEP_MS: f64 = 65.0;
 
@@ -10,8 +8,7 @@ pub(crate) struct Arpeggio {
 }
 
 impl Arpeggio {
-    /// Queues `intervals` over `base` semitones, the first one `STEP_MS` from now and each next one
-    /// a step after it. Notes still waiting from an earlier pickup stay in the queue.
+    /// Queues `intervals` over `base` semitones, the first one `STEP_MS` from now and each next one a step after it.
     pub(crate) fn queue(&mut self, base: i32, intervals: &[i32], max: i32) {
         for (index, interval) in intervals.iter().enumerate() {
             let at = STEP_MS * (index + 1) as f64;

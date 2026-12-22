@@ -1,6 +1,3 @@
-//! What a blow does to the view: the struck entity shakes for a moment, and chips burst where the
-//! hands land; a felling throws a bigger burst.
-
 use iso::grid::WorldCoord;
 use iso::harvest::HarvestTarget;
 
@@ -23,8 +20,7 @@ pub(crate) struct Burst {
 }
 
 impl Burst {
-    /// The chips it throws: a felling's bigger burst in the item's colour (the plain dust's when it
-    /// has none), a blow's strike chips otherwise.
+    /// The chips it throws: a felling's bigger burst in the item's colour (the plain dust's when it has none).
     pub(crate) fn shape(&self) -> iso::player::DustShape {
         match (self.felled, self.color) {
             (true, Some(color)) => iso::harvest::felled_chips(color),
@@ -51,8 +47,7 @@ pub(crate) struct Impacts {
     bursts: Vec<Burst>,
 }
 
-/// Sideways offset of a shaking sprite with `left_ms` of its shake to go, as a share of the tile's
-/// width: a sine that starts and ends still and dies away as it goes.
+/// Sideways offset of a shaking sprite with `left_ms` of its shake to go, as a share of the tile's width.
 pub(crate) fn shake_offset(left_ms: f64) -> f64 {
     let left = (left_ms / SHAKE_MS).clamp(0.0, 1.0);
     let gone = 1.0 - left;
@@ -60,8 +55,7 @@ pub(crate) fn shake_offset(left_ms: f64) -> f64 {
 }
 
 impl Impacts {
-    /// Takes the harvester's count of blows landed, what is being struck, what was felled this step
-    /// and the colour of what it yields; a new blow shakes the target and queues a burst.
+    /// Takes the harvester's count of blows landed, what is being struck, what was felled this step.
     pub(crate) fn notice(
         &mut self,
         strikes: u64,

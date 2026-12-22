@@ -1,8 +1,3 @@
-//! `SpaceState`: galaxy, current system, ship, meteors and clock, advanced one step at a time.
-//!
-//! Per step: ship flight, meteors, collisions (damage, respawn), approach events, then the
-//! action button (land on the approached planet, or jump through a nearby gate).
-
 use super::approach::{ApproachTracker, SpaceEvent, gate_in_range, planet_in_range};
 use super::collision::{collide_meteors, collide_planets, collide_star};
 use super::galaxy::{Galaxy, SystemId};

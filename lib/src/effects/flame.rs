@@ -1,6 +1,3 @@
-//! Flames as light: the round blobs of a fire, red at the base to yellow at the tip, drawn in the
-//! emissive pass so night never dims them and what stands in front hides them.
-
 use iso::projection::{GridPoint, ProjectionConfig, project_grid_point};
 use iso::scene_order::DrawKey;
 use macroquad::prelude::Color;
@@ -118,8 +115,7 @@ pub fn dot(centre: (f64, f64), radii: (f64, f64)) -> Vec<GlowQuad> {
     quads
 }
 
-/// A four-pointed glint of light at `centre`: two thin crossed spikes `reach` pixels long, turned
-/// by `turn` radians, bright at the middle and fading to their tips.
+/// A four-pointed glint of light at `centre`: two thin crossed spikes `reach` pixels long.
 pub fn star(centre: (f64, f64), reach: f64, turn: f64) -> Vec<GlowQuad> {
     let waist = reach * 0.16;
     (0..4)
@@ -140,9 +136,7 @@ pub fn star(centre: (f64, f64), reach: f64, turn: f64) -> Vec<GlowQuad> {
         .collect()
 }
 
-/// A leaf `length` pixels long round `centre`, pointing along `turn` (radians) and turned
-/// `flip` radians about its own length, so its width swells and narrows as it tumbles: its two
-/// halves either side of the midrib, each a fan of quads out to a rounded edge.
+/// A leaf `length` pixels long round `centre`, pointing along `turn` (radians).
 pub fn leaf(centre: (f64, f64), length: f64, turn: f64, flip: f64) -> [Vec<GlowQuad>; 2] {
     const STEPS: usize = 6;
     let along = (turn.cos(), turn.sin());
@@ -155,7 +149,6 @@ pub fn leaf(centre: (f64, f64), length: f64, turn: f64, flip: f64) -> [Vec<GlowQ
             centre.1 + along.1 * out + across.1 * side,
         )
     };
-    // The edge from tip to stalk, fullest a little towards the stalk.
     let edge = |side: f64| -> Vec<(f64, f64)> {
         (0..=STEPS)
             .map(|n| {
@@ -178,8 +171,7 @@ pub fn leaf(centre: (f64, f64), length: f64, turn: f64, flip: f64) -> [Vec<GlowQ
     [fan(edge(1.0)), fan(edge(-1.0))]
 }
 
-/// Queues one blob of flame `size` tiles wide at `at` as light, in the voxel box the scene's
-/// particles fill: a body of its side colour and a lighter crown of its top colour.
+/// Queues one blob of flame `size` tiles wide at `at` as light, in the voxel box the scene's particles fill.
 pub fn push_blob(
     key: DrawKey,
     at: VoxelAt,
@@ -202,8 +194,7 @@ pub fn push_blob(
     out.push(SpriteDraw::glow(key, crown, colours[0]).hidden_by_scene(None));
 }
 
-/// Queues a whole fire at `at` as light: the campfire's flames at `time_ms`, scaled by `(across,
-/// up)` of a campfire's.
+/// Queues a whole fire at `at` as light: the campfire's flames at `time_ms`, scaled by `(across, up)`.
 pub fn push_fire(
     key: DrawKey,
     at: VoxelAt,
@@ -223,8 +214,7 @@ pub fn push_fire(
     }
 }
 
-/// Queues the glow of something that shines on its own (a lantern's glass, the wisp) as light: a
-/// faint warm halo `radius` × 3.5 wide, and, unless `body` is off, a bright body in `tone`.
+/// Queues the glow of something that shines on its own (a lantern's glass, the wisp) as light.
 pub fn push_shine(
     key: DrawKey,
     centre: (f64, f64),
@@ -243,9 +233,7 @@ pub fn push_shine(
     }
 }
 
-/// Moves the light queued since `from` out of the emissive pass into the scene by day, when
-/// nothing dims it: the scene's own pass draws it in depth order and the glow pass, with its
-/// target and its blur, is left for the night.
+/// Moves the light queued since `from` out of the emissive pass into the scene by day, when nothing dims it.
 pub(crate) fn light_by_day(
     (draws, emissive): (&mut Vec<SpriteDraw>, &mut Vec<SpriteDraw>),
     from: usize,

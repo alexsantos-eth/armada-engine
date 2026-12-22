@@ -57,3 +57,8 @@ Esta sección cubre las funciones y constantes internas de producción. Describe
 
 - [`push`](macroquad_adapters.rs) — Añade el valor recibido a la colección o secuencia administrada.
   - Firma: `fn push(&mut self, event: UiEvent) {`
+
+#### Funciones y métodos
+
+- [`MacroquadAudio::ambient_level`](macroquad_adapters.rs) — El nivel al que suena ahora el fondo `sound`; `0.0` cuando está parado.
+  - Firma: `pub fn ambient_level(&self, sound: AmbientLoop) -> f64 {`

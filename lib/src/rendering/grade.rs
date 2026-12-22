@@ -1,5 +1,3 @@
-//! The grade applied when the offscreen scene is presented, per baked light phase.
-
 use iso::lighting::BakePhase;
 use macroquad::prelude::*;
 use miniquad::{BlendFactor, BlendState, Equation, PipelineParams};
@@ -11,11 +9,10 @@ use crate::rendering::depth_of_field::{
 };
 use crate::rendering::lens::{BOKEH_TURN_GLSL, glow_lens_glsl, lens_glsl};
 
-/// How much of each phase's saturation reaches the screen: the scene's clay colours are already
-/// vivid, so every phase is pulled a little towards grey.
+/// How much of each phase's saturation reaches the screen: the scene's clay colours are already vivid.
 const PRESENT_SATURATION: f32 = 0.93;
 
-/// The texture holding the light of the windows and doors, which the grade blurs and lays over.
+/// The texture holding the light of the windows and doors.
 const GLOW_MAP: &str = "GlowMap";
 
 const VERTEX: &str = r#"#version 100
@@ -81,15 +78,11 @@ void main() {
     colour = lensTone(colour, focus);
     float luma = dot(colour, vec3(0.299, 0.587, 0.114));
     colour = mix(vec3(luma), colour, Saturation);
-    // Moonlight: the shade goes deep indigo and what the moon touches pale lavender; the fires,
-    // added below, stay warm against it.
     float tone = dot(colour, vec3(0.299, 0.587, 0.114));
     vec3 moonlit = tone * mix(MOON_SHADE, MOON_LIT, smoothstep(0.08, 0.45, tone));
     colour = mix(colour, moonlit, Moon * MOON_TONE);
     vec3 graded = colour * Tint.rgb * vignette(uv) + Lift.rgb;
-    // Aerial haze: the land behind the player fades into the phase's air, the fires stay clear.
     graded = mix(graded, Haze.rgb, hazeShare(uv) * Haze.a);
-    // The fires are added after the tint, to the untinted scene, so a flame stays warm at night.
     vec2 pixel = vec2(uv.x, 1.0 - uv.y) * Resolution;
     float wash = 0.0;
     float halo = 0.0;
@@ -101,23 +94,17 @@ void main() {
         vec4 lamp = FireLights[i];
         vec2 away = (pixel - lamp.xy) / LightAxes;
         float far = dot(away, away);
-        // Past its reach a fire adds nothing (its halo is under 1e-6 there): skip it.
         if (far < lamp.w * lamp.w) {
             float reach = sqrt(far) / lamp.w;
             float fall = 1.0 - smoothstep(0.0, 1.0, reach);
             wash = max(wash, fall * fall * lamp.z);
             halo = max(halo, exp(-reach * reach * 14.0) * lamp.z);
-            // The bloom keeps the lamp's flicker but not the phase's response, so it reads by day too. Lamps
-            // merge by taking the strongest, so two overlapping glows read as one and never add up.
             bloom = max(bloom, exp(-reach * reach * BLOOM_FALLOFF) * lamp.z / LampResponse);
         }
     }
     vec3 warm = vec3(1.0, 0.42, 0.12);
-    // Pure addition: the colours away from a flame keep their lighting and contrast.
     colour = graded + colour * warm * wash * 1.5 + warm * halo * 0.11 + BLOOM_COLOUR * bloom * BLOOM_GAIN;
     colour = clamp(colour, 0.0, 1.0);
-    // The light of the windows and doors, drawn apart as premultiplied light, goes over the
-    // finished scene with the same blur, so a pane out of focus is soft like the wall around it.
     if (GlowOn > 0.5) {
         vec4 glow = glowBokeh(uv, radius);
         colour = glow.rgb + colour * (1.0 - glow.a);
@@ -131,8 +118,7 @@ pub const HAZE_START: f32 = 0.1;
 /// How much further back the haze takes to reach its phase's full strength.
 pub const HAZE_RAMP: f32 = 0.5;
 
-/// The share of its phase's haze a pixel takes, by how far behind the focus it sits in the depth
-/// map; it reads the depth map, so it follows the depth-of-field reader.
+/// The share of its phase's haze a pixel takes, by how far behind the focus it sits in the depth map.
 fn haze_glsl() -> String {
     format!(
         r#"
@@ -171,8 +157,7 @@ fn grade_pipeline() -> PipelineParams {
     }
 }
 
-/// How one phase's presentation reads: the multiplier on the scene, the saturation shift around the
-/// luma, and the floor added to the blacks.
+/// How one phase's presentation reads: the multiplier on the scene, the saturation shift around the luma.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct PhaseGrade {
     /// Multiplied into every scene texel. Day is the identity.
@@ -181,15 +166,13 @@ pub struct PhaseGrade {
     pub saturation: f32,
     /// Additive floor added to every channel, keeping the night from reading as a void.
     pub lift: Color,
-    /// Unit vector towards the sun in the sprites' normal-map axes (x right-down on screen, −y
-    /// left-down, z up): the sun the shadows are cast from.
+    /// Unit vector towards the sun in the sprites' normal-map axes (x right-down on screen, −y left-down, z up).
     pub sun: Vec3,
     /// How much of its bumps' shading the top of a block of terrain keeps; `1.0` all of it.
     pub relief: f32,
     /// The air the far land fades into, after the tint; its alpha is the farthest land's share.
     pub haze: Color,
-    /// The colour cast shadows sink towards instead of black (rgb), and how much of its hue a face
-    /// turned from the sun takes (alpha).
+    /// The colour cast shadows sink towards instead of black (rgb), and how much.
     pub shade: Color,
 }
 
@@ -408,10 +391,7 @@ impl GradeMaterial {
         Ok(Self { material })
     }
 
-    /// Applies the presentation uniforms, with the depth of field focused at `focus.0` and the haze
-    /// measured from `focus.1` over `depth`
-    /// and everything blurred at least `menu_blur` pixels (an open menu's backdrop), and draws what
-    /// follows with this material.
+    /// Applies the presentation uniforms, with the depth of field focused at `focus.0`.
     pub fn bind(
         &self,
         grade: &PhaseGrade,

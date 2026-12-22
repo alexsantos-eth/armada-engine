@@ -1,5 +1,3 @@
-//! Audio playback contract. The core describes what to play; the client renders it.
-
 use crate::terrain::TerrainMaterial;
 
 /// A one-shot sound requested by the game or its interface.
@@ -29,8 +27,7 @@ pub enum SoundEvent {
     RabbitHop,
     /// A crab sets a step down: a couple of clicks of its legs.
     CrabStep,
-    /// A bird in the trees around sings one short phrase; the number picks one of [`BIRD_CALLS`]
-    /// phrases.
+    /// A bird in the trees around sings one short phrase; the number picks one of [`BIRD_CALLS`] phrases.
     BirdCall(u8),
     /// A cricket in the grass chirps a short phrase, on a night now and then.
     CricketCall,
@@ -92,8 +89,7 @@ pub enum SoundLoop {
     Jetpack,
 }
 
-/// A bed of sound the world keeps under everything, each at its own volume: the client mixes all of
-/// them at once, apart from the player's own loop.
+/// A bed of sound the world keeps under everything, each at its own volume: the client mixes all.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum AmbientLoop {
     Wind,

@@ -1,6 +1,3 @@
-//! The native HUD's animation state: the warning bubble, the gains flying to their slots, the
-//! slots' bumps and the counts still in the air, from each frame's `UiFrame` and `UiGain`.
-
 use std::collections::HashMap;
 
 use iso::services::SoundEvent;
@@ -37,8 +34,7 @@ pub(crate) struct Flight {
 }
 
 impl Flight {
-    /// The screen point the flight animates to: the backpack icon when the inventory is the folded
-    /// mobile one, otherwise the slot holding the item.
+    /// The screen point the flight animates to: the backpack icon when the inventory is the folded mobile one.
     pub(crate) fn destination(&self, layout: &HudLayout) -> Option<(f32, f32)> {
         if let Some(rect) = layout.backpack {
             return Some((rect.x + rect.w / 2.0, rect.y + rect.h / 2.0));
@@ -138,8 +134,7 @@ impl ClayHud {
             .then(|| self.toggle_clock())
     }
 
-    /// Keeps one menu on screen: the shop and the editor's menu close the inventory panel, and any
-    /// open menu hides the minimap and the day dial, which come back only from their own button or key.
+    /// Keeps one menu on screen: the shop and the editor's menu close the inventory panel.
     pub(crate) fn keep_one_menu(&mut self, shop_open: bool, editor_open: bool) {
         if shop_open || editor_open {
             self.inventory_open = false;
@@ -155,9 +150,7 @@ impl ClayHud {
         std::mem::take(&mut self.inventory_open).then_some(SoundEvent::InventoryClose)
     }
 
-    /// Drives the mobile inventory with the new presses of this frame and returns the sound of
-    /// opening or closing it: a press on the backpack opens the panel; once open, a press on a tab
-    /// shows its list, and one on the close button (or outside the panel) closes it.
+    /// Drives the mobile inventory with the new presses of this frame and returns the sound.
     pub(crate) fn update_inventory(
         &mut self,
         layout: &HudLayout,
@@ -189,8 +182,7 @@ impl ClayHud {
         None
     }
 
-    /// Takes this frame's HUD state and pick-ups on a screen of `size`: each gain starts a flight
-    /// to the slot that received the units; a new full-inventory note pops a warning.
+    /// Takes this frame's HUD state and pick-ups on a screen of `size`: each gain starts a flight to the slot.
     pub(crate) fn apply(&mut self, frame: &UiFrame, gains: &[UiGain], size: (f32, f32)) {
         for gain in gains {
             let from = (gain.x * size.0, gain.y * size.1);
@@ -214,8 +206,7 @@ impl ClayHud {
         }
     }
 
-    /// Ages everything by `elapsed_ms`: landed flights hand their count to the slot and bump it,
-    /// and a bubble that has left is gone.
+    /// Ages everything by `elapsed_ms`: landed flights hand their count to the slot and bump it, and a bubble.
     pub(crate) fn advance(&mut self, elapsed_ms: f64) {
         self.clock_ms += elapsed_ms;
         if let Some(bubble) = self.bubble.as_mut() {

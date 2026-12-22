@@ -1,8 +1,3 @@
-//! Where the HUD puts its pieces on every platform: one bottom row and the action button in the
-//! corner on a desktop; with the touch controls on screen, the bar at the top (one slim row when it
-//! fits, as on a landscape phone, else rows of six) and no action button (holding the stick
-//! gathers).
-
 use macroquad::math::{Rect, Vec2};
 
 /// Gap between the bottom of the screen and the bar.
@@ -17,8 +12,7 @@ pub(crate) const SLOT_GAP: f32 = 8.0;
 const PANEL_PAD: (f32, f32, f32) = (12.0, 10.0, 12.0);
 /// A slot is this much taller than wide.
 pub(crate) const SLOT_ASPECT: f32 = 1.06;
-/// The smallest and largest slot side of a single top row with touch controls; below the smallest
-/// the bar wraps into rows of six.
+/// The smallest and largest slot side of a single top row with touch controls.
 const TOUCH_ROW_SLOT: (f32, f32) = (34.0, 44.0);
 /// The action button's side on a desktop.
 const ACTION_SIZE: f32 = 104.0;
@@ -53,8 +47,7 @@ pub(crate) struct HudLayout {
     pub(crate) slot: f32,
     pub(crate) slots: Vec<Rect>,
     pub(crate) panel: Rect,
-    /// Whether the warning bubble sits above the bar (`true` with touch controls, below on a
-    /// desktop).
+    /// Whether the warning bubble sits above the bar (`true` with touch controls, below on a desktop).
     pub(crate) prompt_below: bool,
     /// The action button, on a desktop only.
     pub(crate) action: Option<Rect>,
@@ -71,8 +64,7 @@ pub(crate) struct HudLayout {
 }
 
 impl HudLayout {
-    /// The layout of `count` slots on a `width` × `height` screen, with or without the touch
-    /// controls on it.
+    /// The layout of `count` slots on a `width` × `height` screen, with or without the touch controls on it.
     pub(crate) fn new(width: f32, height: f32, count: usize, touch: bool) -> Self {
         let count = count.max(1);
         let one_row = ((width - 48.0) / count as f32 - SLOT_GAP).min(TOUCH_ROW_SLOT.1);
@@ -126,8 +118,6 @@ impl HudLayout {
                 ACTION_SIZE,
             )
         });
-        // The backpack is the inventory on every platform: an icon in the top corner that opens
-        // the panel in the middle of the screen.
         let backpack = Some(Rect::new(
             width - BACKPACK_MARGIN - BACKPACK_SIZE,
             BACKPACK_MARGIN,

@@ -1,5 +1,3 @@
-//! Player locomotion motion-state transitions, portable and dependency-free.
-
 /// A player's motion state on the ground or in the air.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum PlayerMotionType {
@@ -42,7 +40,7 @@ pub enum PlayerMotionEvent {
     ClimbDoneWalking,
     /// In the water with its head out.
     Swim,
-    /// In the water with its head under.
+    /// In the water with its head out.
     Sink,
     /// On the ground, pushed back by a body it walked into.
     Bump,
@@ -95,8 +93,7 @@ const CLIMBING: &[(PlayerMotionEvent, PlayerMotionType)] = &[
     (PlayerMotionEvent::Sink, PlayerMotionType::Sinking),
 ];
 
-/// Transitions out of the water: the swimmer surfaces, goes under, or leaves it for the shore,
-/// where the ground and air states take over again.
+/// Transitions out of the water: the swimmer surfaces, goes under, or leaves it for the shore.
 const WATER: &[(PlayerMotionEvent, PlayerMotionType)] = &[
     (PlayerMotionEvent::Swim, PlayerMotionType::Swimming),
     (PlayerMotionEvent::Sink, PlayerMotionType::Sinking),

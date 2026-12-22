@@ -1,5 +1,3 @@
-//! The tools the player carries: equipment kept apart from the slots, never lost on death.
-
 use crate::items::{ItemCatalog, ToolDef, ToolKind};
 
 /// The carried tools, one id per unit, in the order they were gained.

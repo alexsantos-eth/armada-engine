@@ -77,6 +77,8 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 
 - [`JET_FIRE_PUFFS`](dust_view.rs) / [`JET_SMOKE_PUFFS`](dust_view.rs) — Soplos de llama y de humo vivos a la vez: uno más de los que caben en la vida de un soplo, para que el más viejo haya terminado antes de que su hueco vuelva a tocar.
   - Declaración: `pub const JET_FIRE_PUFFS: usize = (JET_FIRE.ms / JET_FIRE_EVERY_MS) as usize + 2;`
+- [`CHIP_PUFFS`](dust_view.rs) — Ráfagas de astillas de los golpes del jugador vivas a la vez, reutilizadas por turno.
+  - Declaración: `pub const CHIP_PUFFS: usize = 4;`
 
 ### `body_motion.rs`
 
@@ -134,6 +136,16 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
   - Declaración: `pub const CLIMB_STRETCH: f64 = 0.05;`
 - [`BOB_PER_SPEED`](body_motion.rs) — Balanceo de pisada por columna por tick de velocidad en suelo.
   - Declaración: `pub const BOB_PER_SPEED: f64 = 0.2;`
+- [`TAKEOFF_SMEAR`](body_motion.rs) — Estiramiento extra del cuerpo en el instante del despegue, sobre el 0,1 base del pulso: el smear.
+  - Declaración: `pub const TAKEOFF_SMEAR: f64 = 0.1;`
+- [`TAKEOFF_SHEAR`](body_motion.rs) — Radianes que el cuerpo se inclina hacia adelante al despegar, cuando sale corriendo.
+  - Declaración: `pub const TAKEOFF_SHEAR: f64 = 0.14;`
+- [`TAKEOFF_SHEAR_DRIFT`](body_motion.rs) — Columnas por tick de deriva por la pantalla a las que un despegue se inclina todo lo posible.
+  - Declaración: `pub const TAKEOFF_SHEAR_DRIFT: f64 = 0.2;`
+- [`LAUNCH_PER_ACCEL`](body_motion.rs) — Estiramiento del cuerpo por columna por tick al cuadrado que acelera en el suelo.
+  - Declaración: `pub const LAUNCH_PER_ACCEL: f64 = 1.0;`
+- [`MAX_LAUNCH`](body_motion.rs) — Lo más que se estira el cuerpo en una arrancada desde el suelo.
+  - Declaración: `pub const MAX_LAUNCH: f64 = 0.1;`
 
 ### `flip.rs`
 

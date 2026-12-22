@@ -16,6 +16,10 @@ La vista (`src/effects/windows.rs`) dibuja la luz de cada abertura en el pase em
   - Firma: `pub fn parse_windows(json: &str) -> Result<WindowCatalog, WindowsError> {`
 - [`WindowCatalog::of_sprite`](catalog.rs) — Las aberturas encendidas del edificio que se dibuja con `sprite`.
   - Firma: `pub fn of_sprite(&self, sprite: &str) -> &[Opening] {`
+- [`WindowCatalog::len`](catalog.rs) — Cuántos edificios tienen aberturas iluminadas.
+  - Firma: `pub fn len(&self) -> usize {`
+- [`WindowCatalog::is_empty`](catalog.rs) — Si ningún edificio tiene aberturas iluminadas.
+  - Firma: `pub fn is_empty(&self) -> bool {`
 
 #### Tipos
 

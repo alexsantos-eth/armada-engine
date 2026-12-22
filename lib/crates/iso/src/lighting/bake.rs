@@ -1,5 +1,3 @@
-//! Baking a chunk's ground shadows into a map, one texel per fraction of a tile.
-
 use super::shadow::{BoxMetrics, ShadowProjection, lift_reach, silhouette_matrix};
 use super::terrain::{HeightField, Horizon};
 use super::volume::ShadowVolume;
@@ -8,8 +6,7 @@ use std::rc::Rc;
 /// Texels of a shadow map per tile of world.
 pub const SHADOW_MAP_PIXELS_PER_TILE: u32 = 36;
 
-/// Tiles a chunk's map reaches past the chunk on every side, so the blur of a shadow crossing a
-/// chunk edge does not fade at the edge of the map.
+/// Tiles a chunk's map reaches past the chunk on every side, so the blur.
 pub const SHADOW_MAP_MARGIN: i32 = 1;
 
 /// Radius of the box blur the bake finishes with, in texels: the penumbra.
@@ -39,8 +36,7 @@ impl MapArea {
         self.max_x - self.min_x + 1
     }
 
-    /// The texel square of column `(x, y)` within an area drawn at `pixels_per_tile`, as `(x, y)`
-    /// of its corner counted from the area's own corner.
+    /// The texel square of column `(x, y)` within an area drawn at `pixels_per_tile`, as `(x, y)`.
     pub fn square_of(&self, x: i32, y: i32, pixels_per_tile: u32) -> Option<(u32, u32)> {
         if x < self.min_x || x > self.max_x || y < self.min_y || y > self.max_y {
             return None;
@@ -56,8 +52,7 @@ impl MapArea {
     }
 }
 
-/// The rectangle a sprite's artwork covers, in screen pixels relative to the ground point it stands
-/// on: `x` right and `y` down, so a drawing standing on the ground has a negative `top`.
+/// The rectangle a sprite's artwork covers.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct SpriteExtent {
     pub left: f64,
@@ -77,8 +72,7 @@ pub struct ShadowCaster {
     pub extent: SpriteExtent,
     /// Which silhouette the bake samples for it; the client's own index.
     pub silhouette: u32,
-    /// The slice of the artwork this caster owns, in screen pixels across, relative to its own
-    /// ground point; `None` for the whole of it.
+    /// The slice of the artwork this caster owns, in screen pixels across, relative to its own ground point.
     pub crop: Option<(f64, f64)>,
     /// What the ground bake lays for it: the silhouette, or the entity's solid volume.
     pub cast: GroundCast,
@@ -119,8 +113,7 @@ impl ShadowMap {
         }
     }
 
-    /// Clears every texel, keeping the buffer: a chunk rebakes when a neighbour appears, and the
-    /// map is the largest allocation the shadows make.
+    /// Clears every texel, keeping the buffer: a chunk rebakes when a neighbour appears.
     pub fn clear(&mut self) {
         self.alpha.fill(0);
     }
@@ -168,8 +161,7 @@ pub struct Silhouette<'a> {
 }
 
 impl Silhouette<'_> {
-    /// Coverage in `[0, 1]` at `(u, v)`, both in `[0, 1]` over the artwork, `(0, 0)` being its top
-    /// left corner.
+    /// Coverage in `[0, 1]` at `(u, v)`, both in `[0, 1]` over the artwork, `(0, 0)` being its top left corner.
     pub fn at(&self, u: f64, v: f64) -> f64 {
         if !(0.0..=1.0).contains(&u) || !(0.0..=1.0).contains(&v) {
             return 0.0;
@@ -180,8 +172,7 @@ impl Silhouette<'_> {
         )
     }
 
-    /// Coverage at a place already in plane texels, which is how the bake walks it: the place moves
-    /// by a fixed step per texel of map, so it is carried rather than worked out again.
+    /// Coverage at a place already in plane texels, which is how the bake walks it.
     pub fn at_texel(&self, x: f64, y: f64) -> f64 {
         let (x, y) = (x.floor(), y.floor());
         if x < 0.0 || y < 0.0 {
@@ -195,11 +186,10 @@ impl Silhouette<'_> {
     }
 }
 
-/// The silhouette a caster's index names, or `None` for one the client has no artwork for.
+/// The silhouette a caster's index names.
 pub type SilhouetteOf<'a, 'plane> = &'a dyn Fn(u32) -> Option<Silhouette<'plane>>;
 
-/// The stamp a [`GroundCast::Volume`] index names under the light being baked, or `None` for one
-/// the client does not have.
+/// The stamp a [`GroundCast::Volume`] index names under the light being baked, or `None`.
 pub type StampOf<'a> = &'a dyn Fn(u32) -> Option<Rc<ShadowStamp>>;
 
 /// What a caster's index resolves to: its silhouette and, for [`GroundCast::Volume`], its stamp.
@@ -241,7 +231,7 @@ const BLUR_DOWN_ROWS_PER_STEP: u32 = 64;
 
 enum Stage {
     Casters,
-    /// Walking the horizon lattice back to the sun, from this row on.
+    /// Walking the horizon lattice back to the sun.
     Horizon(u32),
     /// Shading the ground from it, from this row of columns on.
     Terrain(i32),
@@ -376,8 +366,7 @@ impl GroundBake {
     }
 }
 
-/// The steps `0..=steps` of a walk starting at `from` and moving by `step` that stay in `[low,
-/// high]`, or `None` when none of them do.
+/// The steps `0..=steps` of a walk starting at `from` and moving by `step` that stay in `[low, high]`.
 fn within(from: f64, step: f64, low: f64, high: f64, steps: u32) -> Option<(u32, u32)> {
     if step == 0.0 {
         return (from >= low && from <= high).then_some((0, steps));
@@ -408,8 +397,7 @@ fn horizon_lattice_shape(map: &ShadowMap) -> (u32, u32, u32) {
     )
 }
 
-/// Walks `rows` rows of the horizon lattice back to the sun, starting at `from`, and appends them
-/// to `out`.
+/// Walks `rows` rows of the horizon lattice back to the sun, starting at `from`, and appends them to `out`.
 fn horizon_rows(
     map: &ShadowMap,
     ground: &HeightField,
@@ -436,8 +424,7 @@ fn horizon_rows(
     last.saturating_sub(from)
 }
 
-/// Lays the ground's own shadow over `rows` rows of columns, starting at the row `from` of the
-/// map's area.
+/// Lays the ground's own shadow over `rows` rows of columns, starting at the row `from` of the map's area.
 fn lay_terrain_rows(
     map: &mut ShadowMap,
     lattice: &[Horizon],
@@ -570,8 +557,7 @@ fn clear_columns_without_ground(map: &mut ShadowMap, levels: &LevelCache) {
     }
 }
 
-/// The receiving level of every column of the area, read once: a caster walks the texels of its own
-/// shadow and asks for the same columns again and again.
+/// The receiving level of every column of the area, read once: a caster walks the texels of its own shadow.
 struct LevelCache {
     area: MapArea,
     levels: Vec<Option<f64>>,
@@ -735,8 +721,7 @@ fn lay_caster(
     }
 }
 
-/// An entity's ground shadow for one light, laid once on flat ground at its own level and kept, so
-/// that every bake after that only copies it into its map.
+/// An entity's ground shadow for one light.
 #[derive(Clone, Debug, PartialEq)]
 pub struct ShadowStamp {
     pub area: MapArea,
@@ -886,8 +871,7 @@ fn lay_stamp(
     }
 }
 
-/// Fills the texels whose centres a square of half side `half`, centred on `start` and slid along
-/// `sweep` (all in map texels), passes over.
+/// Fills the texels whose centres a square of half side `half`, centred on `start` and slid along `sweep`.
 fn stamp_swept_square(map: &mut ShadowMap, start: (f64, f64), half: f64, sweep: (f64, f64)) {
     let (width, height) = (f64::from(map.width), f64::from(map.height));
     let top = start.1 - half + sweep.1.min(0.0);
@@ -924,8 +908,7 @@ fn stamp_swept_square(map: &mut ShadowMap, start: (f64, f64), half: f64, sweep: 
     }
 }
 
-/// The caster's own slice of its artwork: the extent narrowed to `crop` and the silhouette narrowed
-/// with it, so the sampling that follows reads only that band.
+/// The caster's own slice of its artwork: the extent narrowed to `crop` and the silhouette narrowed with it.
 fn crop<'a>(
     extent: SpriteExtent,
     silhouette: Silhouette<'a>,
@@ -1050,8 +1033,7 @@ pub fn blur(map: &mut ShadowMap, radius: u32) {
     }
 }
 
-/// The first pass of the blur, across the map, walked `rows` rows from `from` at a time so it
-/// shares a frame with the game.
+/// The first pass of the blur, across the map, walked `rows` rows from `from` at a time.
 fn blur_across_rows(
     map: &mut ShadowMap,
     radius: u32,
@@ -1133,8 +1115,7 @@ fn blur_across_rows(
     (end - start) as u32
 }
 
-/// The rolling state of the blur's second pass: the window ring, the sums under it and where the
-/// column cuts stand.
+/// The rolling state of the blur's second pass: the window ring, the sums under it.
 struct BlurDownJob {
     ring: Vec<Vec<u8>>,
     sums: Vec<u32>,
@@ -1163,8 +1144,7 @@ impl BlurDownJob {
     }
 }
 
-/// The second pass of the blur, down the map, walked `rows` rows from the job's cursor so it shares
-/// a frame with the game.
+/// The second pass of the blur, down the map, walked `rows` rows from the job's cursor.
 fn blur_down_rows(
     map: &mut ShadowMap,
     span: usize,

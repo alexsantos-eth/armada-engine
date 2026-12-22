@@ -1,5 +1,3 @@
-//! The app's composition root: the window the game opens in and the boot call handed to Macroquad.
-
 use macroquad::prelude::*;
 
 use crate::game::{Game, config::GAME_TITLE};
@@ -21,8 +19,7 @@ fn window_size(asked: Option<[u32; 2]>) -> (i32, i32) {
     }
 }
 
-/// The window the game opens in: titled after the game, 960×600 unless a scene asks for another
-/// size.
+/// The window the game opens in: titled after the game, 960×600 unless a scene asks for another size.
 pub(crate) fn window_conf() -> Conf {
     let asked = crate::testbed::scene_path()
         .and_then(|path| crate::testbed::load_scene(&path).ok())
@@ -37,16 +34,14 @@ pub(crate) fn window_conf() -> Conf {
     }
 }
 
-/// The route and world seed the game boots with once the space minigame ends: landing opens the
-/// plain game on the world of the planet.
+/// The route and world seed the game boots with once the space minigame ends.
 fn after_space(exit: SpaceExit) -> (Route, Option<u64>) {
     match exit {
         SpaceExit::Land { world_seed } => (Route::Plain, Some(world_seed)),
     }
 }
 
-/// Boots the game (artwork, world, save) and runs the frame loop until exit. On the space route the
-/// minigame runs first, and the game starts when the ship lands.
+/// Boots the game (artwork, world, save) and runs the frame loop until exit.
 pub(crate) async fn run() {
     let scene = match crate::testbed::scene_path() {
         Some(path) => match crate::testbed::load_scene(&path) {
@@ -61,8 +56,7 @@ pub(crate) async fn run() {
     run_scene(scene).await;
 }
 
-/// Boots the game on `scene` (the file it came from and what it says), or plainly without one, and
-/// runs until exit.
+/// Boots the game on `scene` (the file it came from and what it says), or plainly without one.
 pub(crate) async fn run_scene(scene: Option<(std::path::PathBuf, iso::testbed::Scene)>) {
     super::init_language();
     let mut route = if scene.is_some() {
@@ -110,8 +104,6 @@ pub(crate) async fn run_scene(scene: Option<(std::path::PathBuf, iso::testbed::S
             }
         }
     }
-    // The editor can ask for the world of a seed, to play or to edit: it boots on that seed, like
-    // after landing.
     while let Some(start) = loops::run(game, route).await {
         route = if start.edit {
             Route::Maker

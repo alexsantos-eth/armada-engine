@@ -1,5 +1,3 @@
-//! How the ground is dressed: the colour zones laid over it, and which top a column grows.
-
 use super::noise::{lattice_at, value_noise};
 
 /// A smooth field over the world, in `[0, 1]`, sampled at absolute column coordinates.
@@ -11,8 +9,7 @@ pub struct NoiseField {
 }
 
 impl NoiseField {
-    /// `scale` is about the width of a blob of the field, in columns; `detail` is the weight of a
-    /// second octave at twice the frequency, which frays the blobs' edges (`0.0` for none).
+    /// `scale` is about the width of a blob of the field, in columns; `detail` is the weight.
     pub fn new(seed: u64, label: &str, scale: f64, detail: f64) -> Self {
         Self {
             seed: derive_seed(seed, label),
@@ -33,8 +30,7 @@ impl NoiseField {
     }
 }
 
-/// A stream of its own for `label` in the world of `seed`: FNV-1a over the label, mixed into the
-/// seed.
+/// A stream of its own for `label` in the world of `seed`: FNV-1a over the label, mixed into the seed.
 pub fn derive_seed(seed: u64, label: &str) -> u64 {
     let mut value: u64 = 0xcbf2_9ce4_8422_2325;
     for byte in label.as_bytes() {
@@ -46,8 +42,7 @@ pub fn derive_seed(seed: u64, label: &str) -> u64 {
     mixed ^ (mixed >> 31)
 }
 
-/// Colour zones laid over the world by one broad field: which multiplier a column's material is
-/// drawn with.
+/// Colour zones laid over the world by one broad field.
 #[derive(Clone, Debug, PartialEq)]
 pub struct TintZones {
     field: NoiseField,

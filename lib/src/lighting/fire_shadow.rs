@@ -1,5 +1,3 @@
-//! The shadows a campfire throws on the entities around it.
-
 use std::collections::HashMap;
 use std::rc::Rc;
 
@@ -10,21 +8,19 @@ use iso::lighting::{
 use crate::lighting::shadow_view::ShadowVolumes;
 use crate::lighting::shadow_view_atlas::{FIRE_SLOT_COUNT, FIRE_SLOT_TEXELS};
 
-/// Texels per tile of a fire shadow: coarser than the baked ones (36), because the strip is small
-/// and the edge of a firelit shadow is soft anyway.
+/// Texels per tile of a fire shadow: coarser than the baked ones (36), because the strip is small.
 pub const FIRE_STAMP_PIXELS_PER_TILE: u32 = 24;
 
 /// The darkest a fire's shadow gets before the fire's own brightness scales it.
 pub const FIRE_SHADOW_OPACITY: f32 = 0.7;
 
-/// Seconds a fire's shadow takes to ease in when its caster comes into the fire's reach, the way
-/// the baked ones do after a bake lands.
+/// Seconds a fire's shadow takes to ease in when its caster comes into the fire's reach.
 pub const FIRE_SHADOW_FADE_SECONDS: f32 = crate::game::config::PHASE_TRANSITION_SECONDS;
 
-/// Radius of the box blur that rounds a stamp's corners, in texels (under a tenth of a tile): a swept square is a hard parallelogram, and the baked shadows are not.
+/// Radius of the box blur that rounds a stamp's corners, in texels (under a tenth of a tile).
 const SOFTEN_TEXELS: u32 = 1;
 
-/// A caster in view: the volume it throws, and the cell and level it stands on.
+/// A caster in view: the volume it throws.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct FireCaster {
     /// Index into the shadow volumes.
@@ -63,8 +59,7 @@ pub struct FirePatch {
 }
 
 impl FirePatch {
-    /// The cells it covers, and for each the texel square of the stamp it reads: `(cell, x, y)`
-    /// with `x` and `y` the square's corner in the slot, in texels.
+    /// The cells it covers, and for each the texel square of the stamp it reads: `(cell, x, y)` with `x`.
     pub fn cells(&self) -> Vec<((i32, i32), u32, u32)> {
         let stamp = &*self.stamp;
         let per = stamp.pixels_per_tile;
@@ -105,8 +100,7 @@ pub struct FireShadows {
     stamps: HashMap<StampKey, Rc<ShadowStamp>>,
     /// What each strip slot holds right now, so an unchanged shadow is not sent again.
     held: Vec<Option<StampKey>>,
-    /// Seconds each shadow in reach has been drawn, by caster, for its fade-in; a caster that
-    /// leaves the fire's reach forgets its age and eases in again on the way back.
+    /// Seconds each shadow in reach has been drawn, by caster, for its fade-in; a caster.
     ages: HashMap<(u32, i32, i32), f32>,
 }
 
@@ -117,8 +111,7 @@ pub struct SlotWrite {
 }
 
 impl FireShadows {
-    /// Plans this frame's patches for `casters` lit by `fires`: the nearest `FIRE_SLOT_COUNT`
-    /// casters in reach win a slot.
+    /// Plans this frame's patches for `casters` lit by `fires`: the nearest `FIRE_SLOT_COUNT` casters.
     pub fn plan(
         &mut self,
         casters: &[FireCaster],
@@ -162,7 +155,6 @@ impl FireShadows {
         let mut patches = Vec::new();
         let mut writes = Vec::new();
         let mut taken = [false; FIRE_SLOT_COUNT];
-        // Casters whose shadow already sits in a slot keep it; the rest take the free ones.
         let mut pending = Vec::new();
         for (_, key, caster, strength) in wanted {
             let slot = self

@@ -1,6 +1,3 @@
-//! How a gathered entity is shown going: its pieces, the ones it was assembled from, thrown apart
-//! and falling over the spot where it stood.
-
 use iso::debris::{Body, DEBRIS_MS, EntityParts, FALL_STEP, Floor, blast, look_at, shift_to_grid};
 use iso::grid::WorldCoord;
 use iso::projection::{GridPoint, ProjectionConfig, ScreenPoint, project_block};
@@ -19,8 +16,7 @@ pub(crate) const MAX_BLASTS: usize = 6;
 pub(crate) struct Placed {
     /// The piece's sprite, `debris/p_<hash>`.
     pub(crate) sprite: String,
-    /// Columns (x, y) of the piece's origin and blocks above sea level (the entity's base plus the
-    /// piece's height).
+    /// Columns (x, y) of the piece's origin and blocks above sea level (the entity's base plus the piece's height).
     pub(crate) at: [f64; 3],
     /// Share of its size it is drawn at.
     pub(crate) scale: f64,
@@ -74,7 +70,6 @@ impl Blast {
             .iter()
             .map(|(index, body)| {
                 let part = &self.parts.parts[*index];
-                // A wide piece's sprite was rendered moved off its foot: its foot goes back by that.
                 let moved = shift_to_grid(part.shift);
                 Placed {
                     sprite: part.sprite.clone(),
@@ -88,8 +83,7 @@ impl Blast {
 }
 
 impl DebrisView {
-    /// Starts the blast of an entity of `parts` that stood on the tile `anchor`, on the block
-    /// `elevation`.
+    /// Starts the blast of an entity of `parts` that stood on the tile `anchor`, on the block `elevation`.
     pub(crate) fn spawn(
         &mut self,
         parts: &EntityParts,
@@ -119,8 +113,7 @@ impl DebrisView {
         });
     }
 
-    /// Ages every blast by `elapsed_ms` of real time, lets its pieces fall over `ground` and drops
-    /// the blasts that are over.
+    /// Ages every blast by `elapsed_ms` of real time, lets its pieces fall over `ground` and drops the blasts.
     pub(crate) fn advance(&mut self, elapsed_ms: f64, ground: &dyn Fn(i32, i32) -> Option<Floor>) {
         for blast in &mut self.blasts {
             let elapsed = elapsed_ms.max(0.0);

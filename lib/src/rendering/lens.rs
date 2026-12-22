@@ -1,11 +1,7 @@
-//! The lens of the miniature look: a disc bokeh, the tone of the focus and a vignette.
-
 /// How many taps the bokeh disc reads.
 pub const BOKEH_TAPS: usize = 24;
 
-/// The GLSL of the turn each pixel gives the bokeh's spiral: interleaved gradient noise, so
-/// neighbouring pixels read the disc at different angles and the taps blend into a smooth blur
-/// instead of showing as copies of the scene.
+/// The GLSL of the turn each pixel gives the bokeh's spiral: interleaved gradient noise.
 pub const BOKEH_TURN_GLSL: &str = r#"
 mat2 bokehTurn() {
     float noise = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
@@ -34,8 +30,7 @@ pub const VIGNETTE_START: f32 = 0.55;
 /// How much the vignette darkens the very corners.
 pub const VIGNETTE_STRENGTH: f32 = 0.14;
 
-/// The `count` taps of a Vogel spiral over the unit disc: tap `i` at radius `√((i + ½) / n)`,
-/// turned `i` golden angles.
+/// The `count` taps of a Vogel spiral over the unit disc: tap `i` at radius `√((i + ½) / n)`.
 pub fn vogel_offsets(count: usize) -> Vec<(f32, f32)> {
     (0..count)
         .map(|i| {
@@ -51,8 +46,7 @@ pub fn glsl_float(value: f32) -> String {
     format!("{value:?}")
 }
 
-/// The GLSL that blurs the glow map by the same disc as the scene: `glowBokeh`, the plain mean of
-/// the taps (the map holds premultiplied light, so a mean is the right blur).
+/// The GLSL that blurs the glow map by the same disc as the scene: `glowBokeh`, the plain mean of the taps.
 pub fn glow_lens_glsl() -> String {
     let taps: String = vogel_offsets(BOKEH_TAPS)
         .iter()

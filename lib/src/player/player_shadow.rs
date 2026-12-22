@@ -1,12 +1,7 @@
-//! The simple ground shadow that follows the player: a soft blob that leans where the phase's
-//! shadows are cast, and fades as the player rises above it.
-
 use iso::lighting::{PhaseLight, lift_reach};
 use iso::projection::{GridPoint, ProjectionConfig, ScreenPoint, project_grid_point};
 
-/// The shadow's screen-space ellipse: where it sits, how big it is, how visible, and the screen-
-/// space anisotropy that shears the blob's unsheared ground-plane shape onto the screen, stretched
-/// along the phase's shadow direction.
+/// The shadow's screen-space ellipse: where it sits, how big it is, how visible.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct PlayerShadow {
     pub centre: ScreenPoint,
@@ -16,8 +11,7 @@ pub struct PlayerShadow {
     pub shear: [[f64; 2]; 2],
 }
 
-/// The direction shadows fall along on the ground at `light`, as a screen-space unit vector, and
-/// how many screen pixels one world tile of shadow reaches in that direction.
+/// The direction shadows fall along on the ground at `light`, as a screen-space unit vector.
 pub fn shadow_direction(light: PhaseLight, projection: ProjectionConfig) -> (f64, f64, f64) {
     let origin = project_grid_point(GridPoint { x: 0.0, y: 0.0 }, projection);
     let toward = project_grid_point(
@@ -36,8 +30,7 @@ pub fn shadow_direction(light: PhaseLight, projection: ProjectionConfig) -> (f64
     (across / length, down / length, length)
 }
 
-/// How strongly the blob itself stretches along the phase's shadow direction, as a fraction of the
-/// phase's own stretch: the cast direction stays exact, the squash is only a fraction of it.
+/// How strongly the blob itself stretches along the phase's shadow direction, as a fraction.
 const CAST_STRETCH_FACTOR: f64 = 0.3;
 
 /// How wide and tall the blob is, as a fraction of the tile.
@@ -53,8 +46,7 @@ const CAST_AIR_FADE: f64 = 0.14;
 /// The phase's strongest alpha, used to normalise how strongly the phase scales the blob.
 const CAST_PHASE_REFERENCE: f64 = 0.34;
 
-/// The screen-space anisotropy of the blob: the ground square sheared along the phase's shadow
-/// direction by a damped share of the phase's stretch, then projected isometrically.
+/// The screen-space anisotropy of the blob: the ground square sheared along the phase's shadow direction.
 pub fn cast_matrix(light: PhaseLight, projection: ProjectionConfig) -> [[f64; 2]; 2] {
     let across = projection.tile_width / 2.0;
     let down = projection.tile_height / 2.0;
@@ -90,8 +82,7 @@ pub fn cast_matrix(light: PhaseLight, projection: ProjectionConfig) -> [[f64; 2]
     ]
 }
 
-/// A small flattened cast shadow centred on the feet: it shears along the phase's shadow direction,
-/// and it slides away from the feet and fades as the body rises.
+/// A small flattened cast shadow centred on the feet: it shears along the phase's shadow direction.
 pub fn player_shadow(
     ground: ScreenPoint,
     height: f64,

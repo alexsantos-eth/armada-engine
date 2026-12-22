@@ -21,6 +21,17 @@ No crea efectos de shader ni vistas de reflejo. El cliente convierte las geometr
 
 Este catálogo documenta las funciones, métodos y constantes exportados por este dominio. Incluye la firma y un enlace a la implementación; los helpers privados se mantienen junto a su código porque no forman parte del contrato estable.
 
+#### Funciones y métodos
+
+- [`ShoreField::new`](shore.rs) — El campo sobre `min..=max` (esquinas incluidas).
+  - Firma: `pub fn new(min: (i32, i32), max: (i32, i32), open: impl Fn(i32, i32) -> bool) -> Self {`
+- [`ShoreField::cell`](shore.rs) — La distancia de la casilla `(x, y)` a la orilla, en casillas; una casilla pasada [`SHORE_REACH`] lee media más.
+  - Firma: `pub fn cell(&self, x: i32, y: i32) -> f32 {`
+- [`ShoreField::corner`](shore.rs) — La distancia a la orilla en la esquina `(x, y)` de la retícula, el punto compartido por las casillas `(x - 1, y - 1)`.
+  - Firma: `pub fn corner(&self, x: i32, y: i32) -> f32 {`
+- [`ShoreField::corners`](shore.rs) — Las cuatro esquinas de la casilla `(x, y)`, desde la más cercana a la cámara, en sentido horario.
+  - Firma: `pub fn corners(&self, x: i32, y: i32) -> [f32; 4] {`
+
 ### `reflection.rs`
 
 #### Funciones y métodos

@@ -1,26 +1,20 @@
-//! What a following camera looks at while the player moves, and how it eases onto a new level.
-
 use crate::camera::ground_point_below;
 use crate::player::{PLAYER_CLIMB_MS, PlayerMotionType, PlayerRenderPosition, get_climb_rise};
 use crate::projection::{GridPoint, ProjectionConfig};
 
-/// Real milliseconds the camera takes to rise one block onto a higher top the player did not climb
-/// (a jump onto it): as long as a climb of one block, on the same curve.
+/// Real milliseconds the camera takes to rise one block onto a higher top the player did not climb.
 pub const CAMERA_RISE_MS_PER_BLOCK: f64 = PLAYER_CLIMB_MS;
 
-/// How long the level a camera shows takes to settle on the level it aims at, in real milliseconds:
-/// the time constant of a critically damped spring, so the motion has no corner at either end and
-/// none at a frame rate either.
+/// How long the level a camera shows takes to settle on the level it aims at, in real milliseconds.
 pub const CAMERA_LEVEL_SMOOTH_MS: f64 = 65.0;
 
-/// Blocks under which the level a camera shows settles on the level it aims at, once it is barely
-/// moving: a fiftieth of an elevation step, well under a pixel at any zoom this view uses.
+/// Blocks under which the level a camera shows settles on the level it aims at, once it is barely moving.
 const LEVEL_SNAP: f64 = 0.002;
 
 /// Blocks a second under which the spring counts as stopped, for the settle above.
 const LEVEL_SNAP_SPEED: f64 = 0.05;
 
-/// A rise onto a higher top in progress: from the level the camera was at, to the one it aims at.
+/// A rise onto a higher top in progress, from the level the camera was at to the one it aims at.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct Rise {
     from: f64,
@@ -28,7 +22,7 @@ struct Rise {
     ms: f64,
 }
 
-/// The level, in blocks above elevation zero, a following camera looks at.
+/// The level, in blocks above elevation zero.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct CameraFocus {
     /// The level it wants to look at: the top under the player, or its feet while they are lower.
@@ -55,28 +49,22 @@ impl CameraFocus {
         }
     }
 
-    /// The level it shows now, in blocks above elevation zero: what the last
-    /// [`advance`](Self::advance) returned.
+    /// The level it shows now, in blocks above elevation zero: what the last [`advance`](Self::advance) returned.
     pub fn level(&self) -> f64 {
         self.shown
     }
 
-    /// The level it is heading for, before any chase: the top under the player, its feet while they
-    /// are lower, or part way up a rise onto a higher top.
+    /// The level it is heading for, before any chase: the top under the player, its feet while they are lower.
     pub fn aim_level(&self) -> f64 {
         self.eased
     }
 
-    /// Whether it is still rising onto a higher top, so the camera has somewhere to go even on a
-    /// frame where the player itself did not move.
+    /// Whether it is still rising onto a higher top, so the camera has somewhere.
     pub fn rising(&self) -> bool {
         self.rise.is_some()
     }
 
-    /// The level to show for the player at `at`, `elapsed_ms` real milliseconds after the last
-    /// frame, in blocks above elevation zero: the top it stands on, its feet while they are lower,
-    /// or part way up a rise onto a higher top, which this call advances, smoothed over `smooth_ms`
-    /// ([`CAMERA_LEVEL_SMOOTH_MS`]; zero, or no frame time, shows the level itself).
+    /// The level to show for the player at `at`, `elapsed_ms` real milliseconds after the last frame.
     pub fn advance(
         &mut self,
         at: &PlayerRenderPosition,
@@ -145,8 +133,7 @@ impl CameraFocus {
         self.shown
     }
 
-    /// [`Self::advance`] as the ground point the camera centres on: the point on the ground at the
-    /// shown level that lands where the player's feet are on screen.
+    /// [`Self::advance`] as the ground point the camera centres on: the point on the ground at the shown level.
     pub fn ground(
         &mut self,
         at: &PlayerRenderPosition,

@@ -1,5 +1,3 @@
-//! What one stroke of the brush does to the chunk under it.
-
 use crate::entities::{Entity, placement_by_hand};
 use crate::grid::{WorldCoord, to_chunk_coord};
 use crate::maker::brush::{MakerBrush, MakerTool};
@@ -25,8 +23,7 @@ pub enum MakerStroke {
     Entities,
 }
 
-/// The surface a column carries at `elevation`: water below the shore, the asked material at or
-/// above it, and sand where a shore is asked to hold water.
+/// The surface a column carries at `elevation`: water below the shore, the asked material at or above it.
 fn surface_at(elevation: i32, asked: TerrainMaterial) -> TerrainMaterial {
     match (elevation < 0, asked) {
         (true, _) => TerrainMaterial::Water,

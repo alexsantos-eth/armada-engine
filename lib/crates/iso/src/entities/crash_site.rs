@@ -1,21 +1,15 @@
-//! The crash site where the player's ship lies: the one entity the world puts by the spawn on
-//! purpose, instead of rolling for it.
-
 use crate::entities::blueprint::{EntityBlueprint, EntityCatalog};
 use crate::entities::entity::{Entity, get_shape_footprint};
 use crate::grid::{CellMap, SpatialIndex, WorldCoord};
 use crate::settlements::WorldSettlements;
 use crate::terrain::{TerrainColumn, TerrainMaterial};
 
-/// The column the player spawns by in a world with no settlement near its origin (the nearest
-/// walkable one to it); see [`spawn_centre`].
+/// The column the player spawns by in a world with no settlement near its origin.
 pub const SPAWN_CENTRE: WorldCoord = WorldCoord { x: -120, y: -72 };
 /// The blueprint of the wreck.
 pub const CRASHED_SHIP: &str = "crashed_ship";
 
-/// The column the player spawns by in the world of `settlements`: the end of a road of the village
-/// nearest the origin, so the ship and the player always land beside a settlement; without one in
-/// reach, [`SPAWN_CENTRE`].
+/// The column the player spawns by in the world of `settlements`: the end of a road.
 pub fn spawn_centre(settlements: Option<&WorldSettlements>) -> WorldCoord {
     settlements
         .and_then(WorldSettlements::spawn_gate)
@@ -46,8 +40,7 @@ fn candidates(ideal: WorldCoord) -> Vec<WorldCoord> {
     spots
 }
 
-/// The elevation of the footprint at `anchor` if every column of it is dry, open ground of one
-/// level and free: a ship may lie on grass, sand or bare earth, wherever the spawn happens to be.
+/// The elevation of the footprint at `anchor` if every column of it is dry, open ground of one level and free.
 fn level_ground(
     anchor: WorldCoord,
     blueprint: &EntityBlueprint,
@@ -70,9 +63,7 @@ fn level_ground(
     Some((elevation?, footprint))
 }
 
-/// Lays the wreck in `columns` if they hold the ideal anchor behind `spawn`, on the first level, dry ground that
-/// fits its footprint without covering the spawn column. Only the chunk that holds the ideal
-/// anchor decides, so a wreck is never laid twice.
+/// Lays the wreck in `columns` if they hold the ideal anchor behind `spawn`, on the first level.
 pub fn raise_crashed_ship(
     columns: &[TerrainColumn],
     catalog: &EntityCatalog,

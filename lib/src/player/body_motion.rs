@@ -1,5 +1,3 @@
-//! Presentation-only squash, stretch, footfall bob, lean and roll for the player sprite.
-
 use iso::assets::SpriteLayout;
 use iso::player::{PLAYER_JUMP_SPEED, PlayerMotionType};
 use iso::projection::GridPoint;
@@ -10,15 +8,13 @@ use crate::player::player_view::WALK_STRIDE;
 pub const LANDING_SQUASH_MS: f64 = 180.0;
 /// Real milliseconds the body stretches after a take-off.
 pub const TAKEOFF_STRETCH_MS: f64 = 120.0;
-/// Extra stretch of the body at the instant of a take-off, on top of the pulse's base 0.1: the
-/// smear of a body shot upwards.
+/// Extra stretch of the body at the instant of a take-off, on top of the pulse's base 0.1: the smear.
 pub const TAKEOFF_SMEAR: f64 = 0.1;
 /// Radians the body shears forward at the instant of a take-off, when it leaves at a run.
 pub const TAKEOFF_SHEAR: f64 = 0.14;
 /// Column per tick of drift across the screen at which a take-off shears all it can.
 pub const TAKEOFF_SHEAR_DRIFT: f64 = 0.2;
-/// Stretch of the body per column per tick squared it speeds up on the ground: a start or a dash
-/// stretches it along the way it is pulled.
+/// Stretch of the body per column per tick squared it speeds up on the ground.
 pub const LAUNCH_PER_ACCEL: f64 = 1.0;
 /// Most the body stretches from a start on the ground.
 pub const MAX_LAUNCH: f64 = 0.1;
@@ -30,18 +26,15 @@ pub const MAX_AIR_STRETCH: f64 = 0.12;
 pub const CLIMB_STRETCH: f64 = 0.05;
 /// Footfall bob per column per tick of ground speed.
 pub const BOB_PER_SPEED: f64 = 0.2;
-/// Lean of the body, in radians, per column per tick it drifts across the screen: a walk (0.15)
-/// leans about 3 degrees, a run (0.25) about 5.
+/// Lean of the body, in radians, per column per tick it drifts across the screen: a walk.
 pub const LEAN_PER_SPEED: f64 = 0.35;
-/// Lean, in radians, per column per tick squared it speeds up across the screen: it leans into a
-/// start and back against a stop, like a body with weight.
+/// Lean, in radians, per column per tick squared it speeds up across the screen: it leans into a start.
 pub const LEAN_PER_ACCEL: f64 = 1.2;
 /// Lean back, in radians per column per tick, while it skids: heels dug in against the slide.
 pub const SKID_LEAN_PER_SPEED: f64 = 0.8;
 /// Most the body ever leans on the ground, in radians (about 9 degrees).
 pub const MAX_LEAN: f64 = 0.16;
-/// Roll of the whole body while it flies, in radians per column per tick it drifts across the
-/// screen: head first, feet rising behind it, pulled along by the jetpack.
+/// Roll of the whole body while it flies, in radians per column per tick it drifts across the screen.
 pub const FLY_ROLL_PER_SPEED: f64 = 2.3;
 /// Roll while it flies, in radians per column per tick squared it speeds up across the screen.
 pub const FLY_ROLL_PER_ACCEL: f64 = 4.0;
@@ -64,8 +57,7 @@ pub const LEAN_SPRING: LeanSpring = LeanSpring {
     damping: 0.45,
 };
 
-/// The spring of the roll while it flies: slower and floatier than the lean on foot, the body
-/// swinging under its jetpack into a turn and settling back upright when it stops.
+/// The spring of the roll while it flies: slower and floatier than the lean on foot.
 pub const FLY_ROLL_SPRING: LeanSpring = LeanSpring {
     stiffness: 8.0,
     damping: 0.5,
@@ -78,14 +70,12 @@ pub struct BodyLean {
     pub speed: f64,
 }
 
-/// How far across the screen a ground velocity drifts, in columns per tick: right (`+x -y`) is
-/// positive, towards or away from the camera nothing, so only a sideways move leans.
+/// How far across the screen a ground velocity drifts, in columns per tick: right (`+x -y`) is positive.
 pub fn screen_drift(velocity: GridPoint) -> f64 {
     (velocity.x - velocity.y) / std::f64::consts::SQRT_2
 }
 
-/// The angle the body leans towards on the ground: forward with its speed, further while it speeds
-/// up and back while it brakes, never past [`MAX_LEAN`].
+/// The angle the body leans towards on the ground: forward with its speed, further while it speeds up.
 pub fn lean_target(velocity: GridPoint, acceleration: GridPoint, skidding: bool) -> f64 {
     let per_speed = if skidding {
         -SKID_LEAN_PER_SPEED
@@ -96,16 +86,14 @@ pub fn lean_target(velocity: GridPoint, acceleration: GridPoint, skidding: bool)
     target.clamp(-MAX_LEAN, MAX_LEAN)
 }
 
-/// The angle the whole body turns towards while it flies: head first into where it goes across the
-/// screen, its feet rising behind it, never past [`MAX_FLY_ROLL`]; upright standing still.
+/// The angle the whole body turns towards while it flies: head first into where it goes across the screen.
 pub fn roll_target(velocity: GridPoint, acceleration: GridPoint) -> f64 {
     let target = FLY_ROLL_PER_SPEED * screen_drift(velocity)
         + FLY_ROLL_PER_ACCEL * screen_drift(acceleration);
     target.clamp(-MAX_FLY_ROLL, MAX_FLY_ROLL)
 }
 
-/// Moves `lean` towards `target` for `ms` of real time along the damped `spring`, in steps of at
-/// most [`LEAN_STEP_MS`] so that a long frame does not blow it up.
+/// Moves `lean` towards `target` for `ms` of real time along the damped `spring`, in steps.
 pub fn step_body_lean(lean: &mut BodyLean, target: f64, ms: f64, spring: LeanSpring) {
     let mut left = ms.max(0.0);
     while left > 0.0 {
@@ -122,10 +110,7 @@ pub fn step_body_lean(lean: &mut BodyLean, target: f64, ms: f64, spring: LeanSpr
     }
 }
 
-/// The four screen corners the body's artwork is drawn into, clockwise from its top left: the
-/// rectangle `layout`, leant `tilt` radians about the line its feet stand on (the head to the right
-/// when positive) and then turned `turned` radians about the middle of the body, [`ROLL_PIVOT`]
-/// blocks of `box_height` over `feet`.
+/// The four screen corners the body's artwork is drawn into, clockwise from its top left.
 pub fn body_quad(
     layout: SpriteLayout,
     feet: (f64, f64),
@@ -164,7 +149,7 @@ pub struct BodyScale {
 pub struct BodyMoment {
     pub motion: PlayerMotionType,
     pub speed: f64,
-    /// Its horizontal velocity, in columns per tick, which is what it leans into.
+    /// Its horizontal velocity, in columns per tick.
     pub velocity: GridPoint,
     /// How much that velocity changed over the last tick, in columns per tick squared.
     pub acceleration: GridPoint,
@@ -192,8 +177,7 @@ pub struct BodyMotion {
     roll: BodyLean,
 }
 
-/// How the body is drawn this frame: its scale about its feet, the lean about the line it stands on
-/// and the roll about the middle of its body.
+/// How the body is drawn this frame: its scale about its feet.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct BodyPose {
     pub scale: BodyScale,
@@ -216,8 +200,7 @@ impl Default for BodyMotion {
 }
 
 impl BodyMotion {
-    /// Advances the visual pulses and the two leans, and answers with how the body is drawn this
-    /// frame.
+    /// Advances the visual pulses and the two leans, and answers with how the body is drawn this frame.
     pub fn advance(&mut self, moment: BodyMoment) -> BodyPose {
         let elapsed_ms = moment.elapsed_ms.max(0.0);
         self.since_takeoff += elapsed_ms;

@@ -1,6 +1,3 @@
-//! Game content: what colour a patch of ground is drawn, and what lies on top of the grass and of
-//! the bare ground.
-
 use iso::assets::{InkBox, SpriteFrame};
 use iso::biomes::WorldBiomes;
 use iso::grid::WorldCoord;
@@ -11,8 +8,7 @@ use macroquad::prelude::{Color, WHITE};
 
 use crate::terrain::terrain_view::{MATERIAL_SLOTS, slot};
 
-/// Grass zones, from the lowest noise to the highest: lush and darker, slightly darker, plain,
-/// yellowish, dry yellow.
+/// Grass zones, from the lowest noise to the highest: lush and darker, slightly darker, plain, yellowish.
 const GRASS_TINTS: (f64, &[u32]) = (10.0, &[0xbfd5bd, 0xdde9d4, 0xffffff, 0xfff0c0, 0xffe49c]);
 
 /// Bare ground and the broader land tones: much subtler than the grass, because dirt has no season.
@@ -34,9 +30,7 @@ const GRASS_TOPS: &[(&str, f64)] = &[
     ("/assets/grass/block_mushrooms.png", 0.015),
 ];
 
-/// The looks the bare ground can take, and the share of all bare ground each should cover: whole
-/// ground blocks with the plain block's edges, so they join it anywhere, and one thing of their own
-/// inside the cell (`artifacts/vox/clay/terrain_clay.py`, `GROUND_TOPS`).
+/// The looks the bare ground can take, and the share of all bare ground each should cover.
 const GROUND_TOPS: &[(&str, f64)] = &[
     ("/assets/ground/block_dark.png", 0.09),
     ("/assets/ground/block_stones.png", 0.08),
@@ -44,17 +38,14 @@ const GROUND_TOPS: &[(&str, f64)] = &[
     ("/assets/ground/block_dry.png", 0.06),
 ];
 
-/// The looks of the snow that covers the grass of a snowy biome: three blocks with the same edges,
-/// so they join one another and are alternated cell by cell (`artifacts/vox/clay/terrain_clay.py`,
-/// `Snow`).
+/// The looks of the snow that covers the grass of a snowy biome: three blocks with the same edges.
 const SNOW_LOOKS: &[&str] = &[
     "/assets/snow/block.png",
     "/assets/snow/block_2.png",
     "/assets/snow/block_3.png",
 ];
 
-/// Resolves the tops of one material against the atlas: the ones it lacks go to `missing`, the rest
-/// come back with their chances.
+/// Resolves the tops of one material against the atlas: the ones it lacks go to `missing`.
 fn resolve_tops(
     tops: &[(&'static str, f64)],
     artwork: &impl Fn(&str) -> Option<(SpriteFrame, InkBox)>,
@@ -102,8 +93,7 @@ impl CellRoll {
     }
 }
 
-/// The other looks of each plain ground block (its `block.png` is the first), drawn one cell at a
-/// time at random where the ground grows nothing.
+/// The other looks of each plain ground block (its `block.png` is the first).
 const PLAIN_LOOKS: &[(TerrainMaterial, &[&str])] = &[
     (
         TerrainMaterial::Grass,
@@ -149,8 +139,7 @@ type Look = (SpriteFrame, InkBox);
 
 /// How a world's terrain is dressed: resolved once against the atlas and the world seed.
 pub struct TerrainLook {
-    /// The colour zones of each material, per biome; index `0` is the global look when there are no
-    /// biomes, otherwise one slot set per biome in catalogue order.
+    /// The colour zones of each material, per biome; index `0` is the global look when there are no biomes.
     tints: Vec<[Option<TintZones>; MATERIAL_SLOTS]>,
     /// The world's biomes, when the content shipped them; `None` tints every column globally.
     biomes: Option<WorldBiomes>,
@@ -160,17 +149,14 @@ pub struct TerrainLook {
     ground_tops: Option<CellRoll>,
     /// The other looks of each plain ground block, and the stream that picks one per cell.
     plains: (u64, Vec<(TerrainMaterial, Vec<Look>)>),
-    /// The snow that stands in for the grass in the snowy biomes, one look per cell at random; empty
-    /// when the atlas has none.
+    /// The snow that stands in for the grass in the snowy biomes, one look per cell at random.
     snow: (u64, Vec<Look>),
     /// The cells dressed by hand, which answer before the noise does; empty in a played world.
     dressing: Dressing,
 }
 
 impl TerrainLook {
-    /// Resolves the catalogue, asking `artwork` for the frame and the measurement of each top's;
-    /// when `biomes` is given, every biome paints its own grass and ground, otherwise the world
-    /// keeps the global palette.
+    /// Resolves the catalogue, asking `artwork` for the frame and the measurement of each top's.
     pub fn new(
         seed: u64,
         artwork: impl Fn(&str) -> Option<(SpriteFrame, InkBox)>,
@@ -236,8 +222,7 @@ impl TerrainLook {
         &mut self.dressing
     }
 
-    /// The palette of `material` at column `(x, y)`, or `None` where that material is not tinted
-    /// there.
+    /// The palette of `material` at column `(x, y)`, or `None` where that material is not tinted there.
     fn zones(&self, material: TerrainMaterial, x: i32, y: i32) -> Option<&TintZones> {
         let index = self
             .biomes
@@ -256,8 +241,7 @@ impl TerrainLook {
             .is_some_and(|world| world.biome(x, y).snowy)
     }
 
-    /// The snow block that covers the grass at column `(x, y)`, or `None` where no snow lies or the
-    /// atlas has none: a hand-dressed cell keeps its own grass.
+    /// The snow block that covers the grass at column `(x, y)`, or `None` where no snow lies or the atlas has none.
     fn snow_cover(
         &self,
         material: TerrainMaterial,
@@ -276,8 +260,7 @@ impl TerrainLook {
         looks.get(pick as usize).or(looks.last()).copied()
     }
 
-    /// How many colour zones `material` is painted from at column `(x, y)`: what a chosen zone is
-    /// an index into.
+    /// How many colour zones `material` is painted from at column `(x, y)`.
     pub fn tint_zones(&self, material: TerrainMaterial, x: i32, y: i32) -> usize {
         self.zones(material, x, y).map_or(0, TintZones::zone_count)
     }
@@ -287,7 +270,7 @@ impl TerrainLook {
         self.grass_tops.as_ref().map_or(0, |(_, looks)| looks.len())
     }
 
-    /// What a block of `material` standing on column `(x, y)` is multiplied by.
+    /// What a block of `material` standing on column `(x.
     pub fn tint(&self, material: TerrainMaterial, x: i32, y: i32) -> Color {
         let Some(zones) = self.zones(material, x, y) else {
             return WHITE;
@@ -324,8 +307,7 @@ impl TerrainLook {
         }
     }
 
-    /// Which look of the plain block column `(x, y)` shows where it grows nothing: `None` is the
-    /// block's own artwork, otherwise one of the other plain looks, picked per cell at random.
+    /// Which look of the plain block column `(x, y)` shows where it grows nothing.
     pub fn plain(
         &self,
         material: TerrainMaterial,

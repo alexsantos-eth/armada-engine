@@ -22,6 +22,10 @@ Los items del suelo no viven en los chunks ni en el catálogo de entidades: no s
   - Firma: `pub fn with_drops(mut systems: serde_json::Value, drops: &Drops) -> serde_json::Value {`
 - [`saved_drops`](ground.rs) — Los montones que registra el guardado, o `None` si es anterior a la parte o de otra versión.
   - Firma: `pub fn saved_drops(systems: &serde_json::Value, items: &ItemCatalog) -> Option<Drops> {`
+- [`Drops::spawn_pieces`](ground.rs) — Deja flotando cada pieza elegida por `plan`, donde su pieza de `parts` queda en reposo al terminar la explosión.
+  - Firma: `pub fn spawn_pieces( &mut self, felled: Felled<'_>, parts: &EntityParts, seed: u64, picks: &[PiecePick], ground: &dyn Fn(i32, i32) -> Option<Floor>, ) {`
+- [`inked_sprite`](ground.rs) — El gemelo con contorno del sprite de una pieza: `debris/p_<hash>` → `debris/i_<hash>`.
+  - Firma: `pub fn inked_sprite(sprite: &str) -> String {`
 
 #### Constantes
 
@@ -33,6 +37,14 @@ Los items del suelo no viven en los chunks ni en el catálogo de entidades: no s
 - [`PICKUP_LEVEL_REACH`](ground.rs) — Bloques máximos entre un montón y los pies para recogerlo.
   - Declaración: `pub const PICKUP_LEVEL_REACH: f64 = 1.5;`
 - [`DROPS_PART`](ground.rs) / [`DROPS_PART_VERSION`](ground.rs) — Clave y versión de la parte de los montones dentro de `systems`.
+- [`PIECE_SCATTER`](ground.rs) — Lo más lejos, en columnas, que queda una pieza flotante del centro de aquello de lo que salió.
+  - Declaración: `pub const PIECE_SCATTER: f64 = 1.3;`
+- [`MAGNET_REACH`](ground.rs) — Columnas desde los pies del jugador dentro de las cuales un montón que ya no espera es atraído.
+  - Declaración: `pub const MAGNET_REACH: f64 = 1.6;`
+- [`MAGNET_PULL`](ground.rs) — Columnas por tick que avanza un montón en el borde del imán; crece hasta [`MAGNET_PEAK`] junto a los pies.
+  - Declaración: `pub const MAGNET_PULL: f64 = 0.04;`
+- [`MAGNET_PEAK`](ground.rs) — Columnas por tick que avanza un montón justo junto a los pies.
+  - Declaración: `pub const MAGNET_PEAK: f64 = 0.22;`
 
 #### Tipos
 
@@ -41,3 +53,17 @@ Los items del suelo no viven en los chunks ni en el catálogo de entidades: no s
 - [`StackGain`](ground.rs) — El slot de destino, el ítem y las unidades depositadas durante la recogida de un montón.
 - [`Collected`](ground.rs) — Los totales recogidos por tipo de objeto, los depósitos por slot y si algo al alcance quedó fuera.
 - [`Drops`](ground.rs) — Todos los montones del suelo.
+
+### `pieces.rs`
+
+#### Funciones y métodos
+
+- [`PiecePlan::parts`](pieces.rs) — Los índices de las piezas elegidas.
+  - Firma: `pub fn parts(&self) -> Vec<usize> {`
+- [`plan_pieces`](pieces.rs) — Elige, por cada ítem de `yields`, hasta tantas piezas de `parts` como unidades tenga.
+  - Firma: `pub fn plan_pieces( parts: &EntityParts, yields: &[HarvestYield], items: &ItemCatalog, seed: u64, ) -> PiecePlan {`
+
+#### Constantes
+
+- [`MAX_PIECE_DROPS`](pieces.rs) — Lo máximo de piezas que deja flotando una tala.
+  - Declaración: `pub const MAX_PIECE_DROPS: usize = 8;`

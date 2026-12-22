@@ -33,6 +33,8 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 
 - [`collect_reflection`](reflection_view.rs) — Encola lo que el agua muestra de `sprite`, cortado a las casillas de agua que cubre.
   - Firma: `pub fn collect_reflection( sprite: ReflectionSprite, reflected: Reflected, projection: ProjectionConfig, water_at: impl Fn(i32, i32) -> Option<WaterCell>, out: &mut Vec<SpriteDraw>, ) {`
+- [`reflection_may_show`](reflection_view.rs) — Pone en cola lo que el agua muestra de `sprite`.
+  - Firma: `pub fn reflection_may_show( layout: SpriteLayout, feet_y: f64, box_height: f64, screen: (f32, f32), ) -> bool {`
 
 #### Constantes
 
@@ -56,3 +58,17 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 
 - [`smeared_tint`](reflection_view.rs) — El tinte del agua para una copia del barrido: su opacidad sobre lo ya dibujado.
   - Firma: `fn smeared_tint(alpha: f64) -> Color {`
+
+### `wake.rs`
+
+#### Funciones y métodos
+
+- [`Wake::advance`](wake.rs) — Avanza la estela `frame_ms`; `swimmer` es donde nada el jugador (celdas del mundo), si nada.
+  - Firma: `pub fn advance(&mut self, frame_ms: f32, swimmer: Option<(f32, f32)>) {`
+- [`Wake::points`](wake.rs) — Los puntos para el shader, `(x, y, strength, age)` cada uno, con la edad desde `0`.
+  - Firma: `pub fn points(&self) -> [[f32; 4]; WAKE_POINTS] {`
+
+#### Constantes
+
+- [`WAKE_POINTS`](wake.rs) — Puntos de estela que toma el shader del agua: el propio nadador y el rastro tras él.
+  - Declaración: `pub const WAKE_POINTS: usize = 6;`

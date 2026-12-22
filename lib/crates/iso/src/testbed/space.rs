@@ -1,5 +1,3 @@
-//! Staging a scene's flight: the system, the clock and where the ship starts.
-
 use crate::space::{SpaceState, SystemId, Vec3, cos, planet_position, sin, yaw_toward};
 use crate::testbed::scene::SceneSpace;
 
@@ -29,8 +27,7 @@ pub fn stage_space(state: &mut SpaceState, setup: &SceneSpace) -> Vec<String> {
     notes
 }
 
-/// Where the first of `approach`, `gate`, `belt` and `ship` that is set puts the ship, with the
-/// heading that suits it.
+/// Where the first of `approach`, `gate`, `belt` and `ship` that is set puts the ship, with the heading.
 fn placement(
     state: &SpaceState,
     setup: &SceneSpace,

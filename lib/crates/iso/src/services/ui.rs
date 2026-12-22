@@ -1,5 +1,3 @@
-//! UI event contract. The core describes what to show; the client renders it.
-
 /// A UI event the core wants surfaced.
 #[derive(Clone, Debug, PartialEq)]
 pub enum UiEvent {

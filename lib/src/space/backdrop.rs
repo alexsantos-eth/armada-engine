@@ -1,6 +1,3 @@
-//! The planet behind the loading screen: the clay planet of the space minigame (bare, without its
-//! cloud shell), turning over a violet nebula, drawn into an offscreen target so the screen can fade it like any picture.
-
 use std::cell::RefCell;
 
 use macroquad::prelude::*;
@@ -14,21 +11,18 @@ use super::nebula::Nebula;
 const FOVY: f32 = 0.6;
 /// How much of the screen's short side the planet's width takes.
 const PLANET_SHARE: f32 = 0.66;
-/// How far above the middle of the screen the planet sits, in planet radii: the message and the
-/// bar take the bottom.
+/// How far above the middle of the screen the planet sits, in planet radii: the message.
 const LIFT: f32 = 0.16;
 /// Axial tilt, radians, and the turn of the planet in radians a second.
 const TILT: f32 = 0.35;
 const SPIN: f32 = 0.32;
-/// The light that rings the whole edge of the planet: a deep violet that reaches well inside the
-/// outline (colour and strength), turning lavender-pink right at it (colour and tightness).
+/// The light that rings the whole edge of the planet: a deep violet that reaches well inside the outline.
 pub(super) const RIM: Vec4 = vec4(0.48, 0.3, 1.0, 1.15);
 pub(super) const RIM_EDGE: Vec4 = vec4(0.9, 0.62, 1.0, 1.8);
 /// The glow around the planet: its half-size in radii and its colour.
 pub(super) const HALO_HALF: f32 = 1.45;
 pub(super) const HALO: [u8; 4] = [150, 110, 255, 190];
-/// The draw-call capacity the planet's chunks need, which is also the game's from the first frame
-/// (the sprites fit it as well): see [`BASE_VERTICES`].
+/// The draw-call capacity the planet's chunks need, which is also the game's from the first frame.
 pub(crate) const BASE_VERTICES: usize = 10000;
 pub(crate) const BASE_INDICES: usize = 18000;
 
@@ -37,8 +31,7 @@ fn sun() -> Vec3 {
     vec3(-0.55, 0.5, 0.67).normalize()
 }
 
-/// Where the eye sits for a screen of `aspect` (width over height), on +z looking at the origin,
-/// so the planet (radius one) takes `PLANET_SHARE` of the short side.
+/// Where the eye sits for a screen of `aspect` (width over height), on +z looking at the origin, so the planet.
 pub(super) fn eye_for(aspect: f32) -> Vec3 {
     let aspect = if aspect.is_finite() && aspect > 0.0 {
         aspect
@@ -57,8 +50,7 @@ pub(super) fn planet_matrix(seconds: f64, body_radius: f32) -> Mat4 {
         * Mat4::from_scale(Vec3::splat(1.0 / body_radius))
 }
 
-/// A white key light with a dim violet fill, so the clay keeps its colours, and the strong violet
-/// rim the planet wears on the loading screen.
+/// A white key light with a dim violet fill, so the clay keeps its colours.
 pub(super) fn lighting() -> Lighting {
     Lighting {
         sun_color: vec3(0.95, 0.92, 0.88),
@@ -134,8 +126,7 @@ pub(crate) struct PlanetBackdrop {
 }
 
 impl PlanetBackdrop {
-    /// Fetches the mesh and compiles the shaders. It also widens Macroquad's draw calls to
-    /// what the mesh chunks need.
+    /// Fetches the mesh and compiles the shaders.
     pub(crate) async fn load() -> Result<Self, String> {
         let planet = mesh_asset::load("planet_home").await?;
         let lit = SpaceMaterial::load()?;
@@ -151,8 +142,7 @@ impl PlanetBackdrop {
         })
     }
 
-    /// Paints the planet over the whole screen at `alpha`, turned to the time of the moment. It
-    /// goes back to the default camera, which is where every caller draws.
+    /// Paints the planet over the whole screen at `alpha`, turned to the time of the moment.
     pub(crate) fn draw(&self, alpha: f32) {
         if alpha <= 0.0 {
             return;
@@ -193,7 +183,6 @@ impl PlanetBackdrop {
             render_target: Some(target.clone()),
             ..lens(eye)
         });
-        // Behind the planet, which covers its middle: the glow only shows round the edge.
         let halo = [halo()];
         self.glow.bind();
         self.glow

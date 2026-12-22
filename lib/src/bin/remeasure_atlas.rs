@@ -1,5 +1,3 @@
-//! Build tool: write the geometry of an existing atlas back into its manifest.
-
 use image::RgbaImage;
 use iso::assets::{AssetManifest, SpriteFrame, measure_ink, sidecar_tiles};
 
@@ -48,10 +46,6 @@ fn main() {
             entry.frame = Some(frame);
         }
         let measurement = if entry.source.ends_with(".png") {
-            // A raster asset is measured from its own source, which still carries the whole
-            // template canvas that the atlas frame was trimmed out of. The asset is a folder
-            // (`<stem>/sprite.png`), and its footprint comes from the `data.json` in it, or `None`
-            // for a plain 1x1x1 asset — the same default `pack_atlas` uses.
             let stem = entry.source.trim_end_matches(".png");
             let tiles = std::fs::read_to_string(format!("{asset_root}{stem}/data.json"))
                 .ok()

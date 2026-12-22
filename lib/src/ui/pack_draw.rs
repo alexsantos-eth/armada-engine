@@ -1,6 +1,3 @@
-//! Paints the mobile inventory panel with the kit: the umber panel, the two tabs, the close button
-//! and then the slots or the tool rows.
-
 use macroquad::prelude::*;
 
 use super::draw::{draw_icon, draw_label, draw_piece, fit_size, rgb, sunk, text_width};
@@ -125,7 +122,6 @@ pub(crate) fn draw_pack(
                 "shop_row"
             };
             draw_piece(skin, piece, rect, 1.0);
-            // The long name gets a smaller size so it stays inside its tab on a narrow phone.
             let size = tab_text_size(text_width(skin, name, 24.0), rect.w);
             centred(skin, name, rect, size, ink, ink);
         });

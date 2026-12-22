@@ -1,5 +1,3 @@
-//! Bounded path search on the documented world axes. Search ties follow discovery order.
-
 use std::cmp::Ordering;
 use std::collections::BinaryHeap;
 

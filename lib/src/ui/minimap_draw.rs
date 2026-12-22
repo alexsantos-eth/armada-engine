@@ -1,6 +1,3 @@
-//! Paints the compass button and the minimap: the terrain texture turned to the game's isometric
-//! view under the kit's round frame, the player's pin in the middle and their column under it.
-
 use iso::economy::MerchantKind;
 use iso::i18n::tr_with;
 use macroquad::prelude::*;
@@ -10,8 +7,7 @@ use super::hud::ClayHud;
 use super::layout::HudLayout;
 use super::skin::ClaySkin;
 
-/// The terrain's share of the frame's width: wider than the hole inside the ring (see `.ac-minimap`),
-/// so its edge hides under the ring and no gap is left between them.
+/// The terrain's share of the frame's width: wider than the hole inside the ring (see `.ac-minimap`).
 const WINDOW_SHARE: f32 = 0.9;
 /// The pin's share of the frame's width.
 const PIN_SHARE: f32 = 0.15;
@@ -48,7 +44,6 @@ pub(super) fn draw_minimap(skin: &ClaySkin, hud: &ClayHud, layout: &HudLayout) {
     let frame = layout.minimap;
     let window = frame.w * WINDOW_SHARE;
     let (cx, cy) = (frame.x + frame.w / 2.0, frame.y + frame.h / 2.0);
-    // World +x runs up and to the right on screen, so the map turns an eighth of a turn anticlockwise.
     draw_texture_ex(
         texture,
         cx - window / 2.0,

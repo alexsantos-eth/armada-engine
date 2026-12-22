@@ -1,5 +1,3 @@
-//! Terrain drawn with the atlas block sprites.
-
 use iso::assets::{
     InkBox, SNOW_PATH_BLOCK_SOURCES, SNOW_WIDE_PATH_BLOCK_SOURCES, STAIRS_BLOCK_SOURCES,
     SpriteFrame, WIDE_PATH_BLOCK_SOURCES, ink_layout, path_sprite_source, terrain_sprite_source,
@@ -134,8 +132,7 @@ impl TerrainFrames {
         self.stairs_frames[index]
     }
 
-    /// How far the artwork of any of these materials reaches above and below the ground it stands
-    /// on, in screen pixels.
+    /// How far the artwork of any of these materials reaches above and below the ground it stands.
     fn reach(&self, tile_width: f64) -> (f64, f64) {
         self.frames
             .iter()
@@ -149,9 +146,7 @@ impl TerrainFrames {
     }
 }
 
-/// How the world answers about the cells around a column: their streaming height, the water, if
-/// any, that lies on them, and the surface each of them carries, which the path blocks read to pick
-/// their connection mask.
+/// How the world answers about the cells around a column: their streaming height, the water, if any.
 pub struct Surroundings<H, W, S, T>
 where
     H: Fn(WorldCoord) -> Option<i32>,
@@ -226,8 +221,6 @@ pub fn collect_terrain_sprites<H, W, S, T>(
         });
         let floor = exposed_floor(column.elevation, [flank_y, flank_x, across]);
 
-        // What the water in front covers of this column's side: the sprite of a block that far down
-        // would be drawn over the water instead of under it.
         let covered = [
             (column.coord.x, column.coord.y.saturating_sub(1)),
             (column.coord.x.saturating_sub(1), column.coord.y),
@@ -288,15 +281,12 @@ pub fn collect_terrain_sprites<H, W, S, T>(
                 TERRAIN_LAYER,
                 projection.tile_height,
             );
-            // A water top is painted whole by the shader: the block's own sprite is drawn only for the
-            // sides that show over a lower neighbour, since its top edge would show through the seams.
             let sides_hidden = on_top
                 && block.material == TerrainMaterial::Water
                 && [flank_y, flank_x, across]
                     .iter()
                     .all(|flank| flank.is_some_and(|height| height >= column.elevation));
             if !sides_hidden {
-                // Stairs do not fill their cell, so the shadow on them is cut to their own outline.
                 let shaded = (on_top && block.material == TerrainMaterial::Stairs)
                     .then(|| stairs_shade(column.coord))
                     .flatten();
@@ -320,7 +310,6 @@ pub fn collect_terrain_sprites<H, W, S, T>(
                     )
                     .on_surface(f64::from(column.elevation)),
                 );
-                // Where the bank rises from the water, its face carries the lap of the waves.
                 let foam_key = DrawKey {
                     layer: REFLECTION_LAYER + 1,
                     ..ground_key(
@@ -354,7 +343,6 @@ pub fn collect_terrain_sprites<H, W, S, T>(
                         (at.screen_x, at.screen_y)
                     });
                     let rise = WALL_FOAM_HEIGHT * step;
-                    // Run along the bank by x on one face and by y on the other, a phase apart.
                     let (s0, s1) = if offset.1 == 1 {
                         (x, x + 1.0)
                     } else {
@@ -372,7 +360,6 @@ pub fn collect_terrain_sprites<H, W, S, T>(
                     ));
                 }
                 if water.shore.iter().any(|&reach| reach < FOAM_REACH) {
-                    // Laid after what the water mirrors, so the reflection ends under the foam.
                     out.push(
                         SpriteDraw::foam(
                             DrawKey {
@@ -397,8 +384,7 @@ pub fn collect_terrain_sprites<H, W, S, T>(
     }
 }
 
-/// The lowest block of a column that still has to be drawn: as far down as the lowest of the
-/// columns in front of it, which is one block past the drop rather than level with it.
+/// The lowest block of a column that still has to be drawn: as far down as the lowest of the columns.
 fn exposed_floor(elevation: i32, in_front: impl IntoIterator<Item = Option<i32>>) -> i32 {
     in_front
         .into_iter()

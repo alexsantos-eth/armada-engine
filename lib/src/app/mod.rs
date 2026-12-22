@@ -1,6 +1,3 @@
-//! The app domain: the client's composition root (window and boot) and the macOS `.app` bundle
-//! layout (where assets and saves live inside one).
-
 mod bootstrap;
 #[cfg(not(target_arch = "wasm32"))]
 mod bundle;

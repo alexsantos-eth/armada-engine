@@ -81,6 +81,10 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 
 - [`BUMP_DUST`](dust.rs) — El soplo que suelta un choque contra un cuerpo: una ráfaga corta en el punto de contacto (`feedback.bump_at`), lanzada hacia donde rebota el jugador (`feedback.bump_away`) y un poco hacia arriba por su costado.
   - Declaración: `pub const BUMP_DUST: DustShape = DustShape {`
+- [`SPLASH_MS`](dust.rs) — Milisegundos reales que dura un chorro de agua: más que el polvo, porque vuelve a caer.
+  - Declaración: `pub const SPLASH_MS: f64 = 460.0;`
+- [`SPLASH_FULL_SPEED`](dust.rs) — Lo fuerte que debe golpear un cuerpo el agua para la corona completa de [`SPLASH_DUST`]: a esta velocidad.
+  - Declaración: `pub const SPLASH_FULL_SPEED: f64 = 0.5;`
 
 ### `motion.rs`
 
@@ -116,6 +120,8 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 
 - [`float_settle`](swim.rs) — Cuán asentado en la superficie está un cuerpo a `depth` bloques del techo del agua: `1` justo en su profundidad de flote y `0` a un chapuzón de ella.
   - Firma: `pub fn float_settle(depth: f64) -> f64 {`
+- [`submersion`](swim.rs) — Cuánto se hunde bajo el agua un cuerpo a `depth` bloques, desde `0` flotando en la superficie.
+  - Firma: `pub fn submersion(depth: f64) -> f64 {`
 
 #### Constantes
 
@@ -364,7 +370,8 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 
 - [`PLAYER_SPAWN_RADIUS`](physics.rs) — Columnas alrededor del centro en las que se busca el spawn de un jugador nuevo.
   - Declaración: `pub const PLAYER_SPAWN_RADIUS: i32 = 32;`
-
+- [`PLAYER_ICE_GRIP`](physics.rs) — Cuánto del agarre del suelo (aceleración y frenado) queda sobre hielo.
+  - Declaración: `pub const PLAYER_ICE_GRIP: f64 = 0.2;`
 
 ## Detalles de implementación
 

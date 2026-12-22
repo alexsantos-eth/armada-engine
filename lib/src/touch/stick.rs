@@ -1,5 +1,3 @@
-//! The virtual stick's analog math.
-
 use iso::player::{PLAYER_RUN_SPEED, PLAYER_SPEED};
 use iso::projection::GridPoint;
 
@@ -7,12 +5,10 @@ use iso::projection::GridPoint;
 pub(crate) const DEADZONE: f64 = 0.18;
 /// Deflection at which the run modifier kicks in, mirroring Shift on the keyboard.
 pub(crate) const RUN_THRESHOLD: f64 = 0.8;
-/// Deflection a running stick has to drop under to walk again, so a thumb resting near
-/// [`RUN_THRESHOLD`] does not flicker between the two gaits.
+/// Deflection a running stick has to drop under to walk again.
 pub(crate) const RUN_RELEASE: f64 = 0.65;
 
-/// Columns a second the stick asks for at `magnitude`: walking speed in proportion up to
-/// [`RUN_THRESHOLD`], then on to the running speed at full tilt, with no jump where running starts.
+/// Columns a second the stick asks for at `magnitude`: walking speed in proportion up to [`RUN_THRESHOLD`].
 pub(crate) fn stick_speed(magnitude: f64) -> f64 {
     let walk = PLAYER_SPEED * magnitude.min(RUN_THRESHOLD);
     if magnitude <= RUN_THRESHOLD {
@@ -30,8 +26,7 @@ pub(crate) struct StickReading {
     pub(crate) run: bool,
 }
 
-/// Reads the stick at `(dx, dy)` screen pixels from the base centre, clamped to `radius`;
-/// `was_running` is the last reading's run flag.
+/// Reads the stick at `(dx, dy)` screen pixels from the base centre, clamped to `radius`.
 pub(crate) fn stick_reading(dx: f64, dy: f64, radius: f64, was_running: bool) -> StickReading {
     let idle = StickReading {
         walk: GridPoint { x: 0.0, y: 0.0 },

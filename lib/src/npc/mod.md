@@ -34,6 +34,8 @@ Cada personaje se dibuja con su aspecto (`iso::npc::npc_look`): el tamaño escal
 
 - [`scaled_shadow`](npc_view.rs) — La sombra de suelo de un personaje `scale` veces el tamaño del jugador: igual de ancha y honda que su cuerpo, desde el mismo sitio.
   - Firma: `pub fn scaled_shadow(shadow: PlayerShadow, scale: f64) -> PlayerShadow {`
+- [`hop_phase`](npc_view.rs) — En cuál de las cinco fases del salto está un brinco, `at` del camino (`0` despega, `1` aterriza).
+  - Firma: `pub fn hop_phase(at: f64) -> PlayerJumpPhase {`
 
 #### Tipos
 

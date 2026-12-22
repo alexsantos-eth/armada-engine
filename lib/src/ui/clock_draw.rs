@@ -1,7 +1,3 @@
-//! Paints the clock button and the day dial: the sky of the day's phases turned so that noon is on
-//! top, under the kit's round frame, with the sun or the moon riding it at the hour and the time
-//! and the phase's name below.
-
 use iso::i18n::tr_with;
 use iso::lighting::BakePhase;
 use iso::time::body_direction;
@@ -12,8 +8,7 @@ use super::hud::ClayHud;
 use super::layout::HudLayout;
 use super::skin::ClaySkin;
 
-/// The sky's share of the frame's width: wider than the hole inside the ring (see `.ac-clock-dial`)
-/// so its edge hides under the ring.
+/// The sky's share of the frame's width: wider than the hole inside the ring (see `.ac-clock-dial`).
 const WINDOW_SHARE: f32 = 0.9;
 /// The sun's and the moon's share of the frame's width.
 const BODY_SHARE: f32 = 0.2;

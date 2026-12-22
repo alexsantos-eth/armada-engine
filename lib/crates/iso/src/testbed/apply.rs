@@ -1,13 +1,10 @@
-//! What a scene's edits do to the world: the same strokes the editor's brush takes.
-
 use crate::entities::EntityCatalog;
 use crate::grid::WorldCoord;
 use crate::maker::{Dressing, MakerBrush, MakerStroke, MakerTool, apply_brush, turned_blueprint};
 use crate::testbed::scene::SceneEdit;
 use crate::world::ChunkManager;
 
-/// Where a blueprint stands in the catalog, by the name a scene calls it, turned a quarter turn
-/// when the scene asks for it.
+/// Where a blueprint stands in the catalog, by the name a scene calls it.
 pub fn blueprint_index(catalog: &EntityCatalog, id: &str, turned: bool) -> Result<usize, String> {
     let wanted = if turned {
         turned_blueprint(id).ok_or_else(|| {
@@ -52,8 +49,7 @@ pub fn brush_for(catalog: &EntityCatalog, edit: &SceneEdit) -> Result<MakerBrush
     Ok(brush)
 }
 
-/// The more telling of two strokes, so a repeated edit answers with what it managed to change
-/// rather than with the last stroke that found nothing left to do.
+/// The more telling of two strokes, so a repeated edit answers with what it managed to change rather.
 fn stronger(left: MakerStroke, right: MakerStroke) -> MakerStroke {
     let rank = |stroke: MakerStroke| match stroke {
         MakerStroke::Nothing => 0,
@@ -68,8 +64,7 @@ fn stronger(left: MakerStroke, right: MakerStroke) -> MakerStroke {
     }
 }
 
-/// Applies `edit` to the world, as many times as it asks, and answers with the most telling of its
-/// strokes.
+/// Applies `edit` to the world, as many times as it asks, and answers with the most telling of its strokes.
 pub fn apply_edit(
     manager: &mut ChunkManager,
     dressing: &mut Dressing,

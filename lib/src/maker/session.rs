@@ -1,6 +1,3 @@
-//! The editing session: the brush in hand, the menu, the pointer over the chunk and the strokes
-//! taken.
-
 use iso::grid::{CHUNK_SIZE, ChunkCoord, WorldCoord, to_chunk_coord, to_world_coord};
 use iso::lighting::BakePhase;
 use iso::maker::{
@@ -78,8 +75,7 @@ fn note_text(note: &str) -> String {
     }
 }
 
-/// Whether any of the presses of this frame lands on a piece of the menu, laid out as it was when
-/// the press happened (before the press changed it).
+/// Whether any of the presses of this frame lands on a piece of the menu.
 fn press_lands_on_menu(widgets: &[crate::maker::menu::Widget], taps: &[(f32, f32)]) -> bool {
     taps.iter().any(|(x, y)| covers(widgets, *x, *y))
 }
@@ -136,7 +132,7 @@ pub(crate) struct MakerSession {
     history: iso::maker::History,
     menu: Menu,
     laid: Laid,
-    /// Whether a tool has been taken in hand: until then the world is only looked at.
+    /// Whether a tool has been taken in hand.
     armed: bool,
     /// Whether a finger paints the world on a touch screen instead of walking.
     finger_paints: bool,
@@ -240,14 +236,12 @@ impl MakerSession {
         self.menu.typing
     }
 
-    /// Whether a point is on a piece of the menu, so a press there belongs to the menu and to
-    /// nothing drawn under it (the backpack icon, for one).
+    /// Whether a point is on a piece of the menu.
     pub(crate) fn covers(&self, x: f32, y: f32) -> bool {
         self.eaten.contains(&(x, y)) || covers(&self.laid.widgets, x, y)
     }
 
-    /// The rectangles a touch must not turn into walking or jumping: the menu where a finger is on
-    /// it, and the whole screen when fingers paint.
+    /// The rectangles a touch must not turn into walking or jumping: the menu where a finger is on it.
     pub(crate) fn touch_blocks(&self, touch: bool) -> Vec<Rect> {
         if self.menu.open || (touch && self.finger_paints) {
             return vec![Rect::new(0.0, 0.0, screen_width(), screen_height())];
@@ -261,8 +255,7 @@ impl MakerSession {
         self.note_left = if note.is_empty() { 0.0 } else { NOTE_MS };
     }
 
-    /// The centre cell of the edited chunk: where the menu reads how many choices the world offers,
-    /// so the palettes it lists are the ones this chunk is painted from.
+    /// The centre cell of the edited chunk: where the menu reads how many choices the world offers.
     fn centre(&self) -> WorldCoord {
         if self.anywhere
             && let Some(cell) = self.hovered
@@ -323,8 +316,6 @@ impl MakerSession {
         self.laid = lay(self, frame.manager.catalog());
         self.menu.page = self.menu.page.min(self.laid.pages - 1);
 
-        // Letters typed into the field; the queue is drained every frame so that what was
-        // typed while the field was not listening never turns up later.
         let mut typed = Vec::new();
         while let Some(letter) = get_char_pressed() {
             typed.push(letter);
@@ -374,8 +365,6 @@ impl MakerSession {
 
         let (pointer_x, pointer_y) = mouse_position();
         if self.menu.open {
-            // An open menu is modal: nothing outside it reaches the world, and a press that is
-            // still down when it closes is not a stroke.
             self.hovered = None;
             self.painted = None;
             self.pressed_menu = is_mouse_button_down(MouseButton::Left);
@@ -517,7 +506,6 @@ impl MakerSession {
                 self.brush.blueprint = index;
                 self.brush.tool = MakerTool::Place;
                 self.armed = true;
-                // On a touch screen the picker covers the world; the choice puts it away.
                 if self.touch_sheet() {
                     self.menu.close();
                 }

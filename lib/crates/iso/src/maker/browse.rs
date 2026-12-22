@@ -1,6 +1,3 @@
-//! Finding a blueprint among the catalog's hundred and more: the categories the menu groups them
-//! in, how a search matches, and which entries a browser lists.
-
 use super::brush::turned_blueprint;
 use crate::entities::{EntityBlueprint, EntityCatalog};
 
@@ -48,8 +45,7 @@ pub const ENTITY_CATEGORIES: [EntityCategory; 6] = [
     },
 ];
 
-/// The category a blueprint belongs to, from the folder of its sprite; the last one ("Animados")
-/// takes anything that no folder claims.
+/// The category a blueprint belongs to, from the folder of its sprite; the last takes the rest.
 pub fn category_of(blueprint: &EntityBlueprint) -> usize {
     let folder = blueprint
         .asset
@@ -74,8 +70,7 @@ pub fn display_name(id: &str) -> String {
     }
 }
 
-/// Whether `id` is the second axis of a pair the player turns between (`mead_hall_y` next to
-/// `mead_hall_x`): the menu lists the pair once, since a turn picks the other.
+/// Whether `id` is the second axis of a pair the player turns between (`mead_hall_y` next to `mead_hall_x`).
 fn is_turned_twin(catalog: &EntityCatalog, id: &str) -> bool {
     let Some(twin) = turned_blueprint(id) else {
         return false;
@@ -91,8 +86,7 @@ fn is_turned_twin(catalog: &EntityCatalog, id: &str) -> bool {
             .any(|blueprint| blueprint.id == twin)
 }
 
-/// The entry of the browser list that stands for `index`: the blueprint itself, or the first axis
-/// of its pair, so the choice in hand lights up whichever way it is turned.
+/// The entry of the browser list that stands for `index`: the blueprint itself, or the first axis of its pair.
 pub fn listed_index(catalog: &EntityCatalog, index: usize) -> usize {
     let Some(blueprint) = catalog.entities.get(index) else {
         return index;
@@ -105,8 +99,7 @@ pub fn listed_index(catalog: &EntityCatalog, index: usize) -> usize {
         .unwrap_or(index)
 }
 
-/// The blueprints a browser lists for `query` inside `category` (every one when `None`), as catalog
-/// indices in catalog order.
+/// The blueprints a browser lists for `query` inside `category` (every one when `None`), as catalog indices.
 pub fn browse_entities(
     catalog: &EntityCatalog,
     query: &str,

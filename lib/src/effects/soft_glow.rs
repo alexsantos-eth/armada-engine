@@ -1,19 +1,13 @@
-//! A soft spot of light drawn over the graded scene: a fan of flat quads whose alpha falls from
-//! the middle to nothing at the rim, so it has no edge. The fireflies, the bioluminescence of the
-//! plants and anything else that glows without a shape of its own use it.
-
 use macroquad::prelude::Color;
 
 use crate::assets::sprites::GlowQuad;
 
 /// Triangles round the spot: enough for the rim to read as round.
 const SEGMENTS: usize = 10;
-/// The rings of the fan as `(share of the radius, share of the alpha)`; the rim, at the end, is
-/// always clear.
+/// The rings of the fan as `(share of the radius, share of the alpha)`; the rim, at the end, is always clear.
 const RINGS: [(f64, f32); 2] = [(0.5, 0.3), (1.0, 0.0)];
 
-/// The quads of a spot of light at `centre` on screen, `radii` wide and tall, opaque at `alpha` in
-/// the middle.
+/// The quads of a spot of light at `centre` on screen, `radii` wide and tall, opaque at `alpha` in the middle.
 pub fn spot(centre: (f64, f64), radii: (f64, f64), alpha: f32) -> Vec<GlowQuad> {
     let point = |ring: f64, segment: usize| {
         let angle = segment as f64 / SEGMENTS as f64 * std::f64::consts::TAU;

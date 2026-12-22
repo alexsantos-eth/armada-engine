@@ -1,6 +1,3 @@
-//! What the HUD is told about the harvest: the slots, the work progress while it is under way and
-//! where it sits (above the player), the desktop action button and the full-inventory note.
-
 use crate::ui::{UiAction, UiFrame, UiGain, UiStack, UiTool};
 use iso::drops::StackGain;
 use iso::harvest::{HarvestStatus, HarvestTarget};
@@ -47,8 +44,7 @@ fn yield_name(target: &HarvestTarget, items: &ItemCatalog) -> Option<String> {
         .map(|def| def.label())
 }
 
-/// The HUD frame for what the player carries, the harvest's `status`, the hotbar's `note` (only the
-/// full-inventory one goes out) and whether the touch controls are on screen.
+/// The HUD frame for what the player carries, the harvest's `status`, the hotbar's `note`.
 pub(crate) fn hud_frame(
     carried: &Carried,
     items: &ItemCatalog,
@@ -77,7 +73,6 @@ pub(crate) fn hud_frame(
             (None, None, None)
         }
     };
-    // Next to a market the action button trades, whatever else is in reach.
     let (progress, progress_name, action) = if trade {
         (None, None, Some(trade_action()))
     } else {
@@ -144,8 +139,7 @@ pub(crate) fn gains(stacks: &[StackGain], items: &ItemCatalog, at: (f32, f32)) -
         .collect()
 }
 
-/// A screen point as shares of a `width` × `height` screen, clamped to it; the middle when the
-/// screen has no size.
+/// A screen point as shares of a `width` × `height` screen, clamped to it.
 pub(crate) fn screen_share(x: f64, y: f64, width: f32, height: f32) -> (f32, f32) {
     if width <= 0.0 || height <= 0.0 {
         return (0.5, 0.5);

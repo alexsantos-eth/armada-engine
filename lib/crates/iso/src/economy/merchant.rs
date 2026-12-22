@@ -1,5 +1,3 @@
-//! Which merchant the player can talk to from where they stand.
-
 use crate::economy::{EconomyCatalog, MerchantKind};
 use crate::entities::{Entity, get_entity_footprint_for};
 use crate::grid::WorldCoord;
@@ -23,8 +21,7 @@ pub struct Merchant {
     pub distance: f64,
 }
 
-/// The merchant among `entities` nearest to `feet` within [`TRADE_REACH`]; ties go to the smaller
-/// id, so the pick never depends on the order the entities come in.
+/// The merchant among `entities` nearest to `feet` within [`TRADE_REACH`]; ties go to the smaller id.
 pub fn pick_merchant<'a>(
     feet: Feet,
     entities: impl IntoIterator<Item = &'a Entity>,

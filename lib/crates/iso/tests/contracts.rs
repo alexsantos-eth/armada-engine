@@ -217,7 +217,6 @@ fn player_sheet_selection_matches_contract_fixture() {
             walked: sample["walked"].as_f64().unwrap(),
             stood_ms: sample["stoodMs"].as_f64().unwrap(),
             air_pose: sample["airPose"].as_i64().map(|value| value as i32),
-            // These fixtures have no swim sheet.
             swim: None,
             flip: None,
             gather: None,

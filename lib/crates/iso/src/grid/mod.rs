@@ -1,5 +1,3 @@
-//! Grid coordinates and derived spatial lookups.
-
 pub mod cell_map;
 pub mod coords;
 pub mod poisson;

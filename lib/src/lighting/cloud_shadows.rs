@@ -1,5 +1,3 @@
-//! Cloud shadows drifting over the world.
-
 use macroquad::prelude::*;
 
 /// The path the pattern is loaded from, relative to the client root.
@@ -11,11 +9,10 @@ pub const CLOUD_PERIOD_TILES: f64 = 12.0;
 /// Opacity of the whole pattern: one flat shade, so overlapping clouds never add up.
 pub const CLOUD_SHADOW_ALPHA: f32 = 0.18;
 
-/// How fast the clouds drift, as a fraction of a tile per real second: `x` across the screen, `y`
-/// down it.
+/// How fast the clouds drift, as a fraction of a tile per real second: `x` across the screen, `y` down it.
 pub const CLOUD_DRIFT: (f64, f64) = (2.0 / 40.0, 0.5 / 20.0);
 
-/// The drifting pattern of cloud shadows, and the texture it is drawn from.
+/// The drifting pattern of cloud shadows.
 pub struct CloudShadows {
     texture: Texture2D,
     /// How far the pattern has drifted, in tiles: `x` across the screen, `y` down it.
@@ -71,8 +68,7 @@ fn drift_after(drift: (f64, f64), elapsed_ms: f64) -> (f64, f64) {
     )
 }
 
-/// Where each copy of the pattern goes to cover a `screen`-sized view, given one copy's top left
-/// corner at `anchor` and a period of `period` pixels.
+/// Where each copy of the pattern goes to cover a `screen`-sized view.
 pub fn cloud_copies(anchor: (f64, f64), period: (f64, f64), screen: (f64, f64)) -> Vec<(f64, f64)> {
     if !(period.0 > 0.0 && period.1 > 0.0) {
         return Vec::new();

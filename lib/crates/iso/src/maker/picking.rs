@@ -1,5 +1,3 @@
-//! Which column a point on the screen falls on, as the eye reads the scene.
-
 use std::ops::RangeInclusive;
 
 use crate::grid::WorldCoord;

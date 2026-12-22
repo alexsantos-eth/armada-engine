@@ -1,5 +1,3 @@
-//! The maker's menus: what is on screen, where, and what a press on each piece asks for.
-
 use iso::entities::EntityCatalog;
 use iso::lighting::BakePhase;
 use iso::maker::{
@@ -17,11 +15,9 @@ const GAP: f32 = 8.0;
 const PAD: f32 = 14.0;
 /// The gear button's side.
 pub(crate) const GEAR_SIDE: f32 = 56.0;
-/// The width the HUD's backpack icon takes in the top right corner, and a gap: 56 px at a 20 px
-/// margin, so the gear sits clear of it.
+/// The width the HUD's backpack icon takes in the top right corner, and a gap: 56 px at a 20 px margin.
 const BACKPACK_ROOM: f32 = 56.0 + 20.0;
-/// A window this wide, and wider than tall, docks the panel to the right; anything else gets a
-/// sheet from the bottom, which a thumb reaches.
+/// A window this wide, and wider than tall, docks the panel to the right.
 const DOCK_MIN_WIDTH: f32 = 720.0;
 /// A panel shorter than this lays the picker out tighter.
 const COMPACT_HEIGHT: f32 = 560.0;
@@ -127,7 +123,7 @@ pub(crate) struct Widget {
     pub(crate) look: Look,
     pub(crate) label: String,
     pub(crate) action: Action,
-    /// Whether the choice is the one in hand, or the switch is on.
+    /// Whether the choice is the one in hand.
     pub(crate) on: bool,
     /// The sprite shown as a preview, if the widget has one.
     pub(crate) sprite: Option<String>,
@@ -194,8 +190,7 @@ const SEARCH_LIMIT: usize = 24;
 /// The longest seed a field takes: a `u64` has at most 20 digits.
 const SEED_LIMIT: usize = 20;
 
-/// The seed a text stands for: its number when it is one, else a hash of the text, so that any
-/// word is a seed and the same word always gives the same world; `None` when it is empty.
+/// The seed a text stands for: its number when it is one.
 pub(crate) fn seed_from_text(text: &str) -> Option<u64> {
     let text = text.trim();
     if text.is_empty() {
@@ -204,7 +199,6 @@ pub(crate) fn seed_from_text(text: &str) -> Option<u64> {
     if let Ok(number) = text.parse::<u64>() {
         return Some(number);
     }
-    // FNV-1a over the lowercased characters.
     let mut hash: u64 = 0xcbf2_9ce4_8422_2325;
     for byte in text.to_lowercase().bytes() {
         hash ^= u64::from(byte);
@@ -357,8 +351,7 @@ struct Flow {
 }
 
 impl Flow {
-    /// A row of `count` equal cells of `height`, one under the other; leaves the cursor under the
-    /// last row.
+    /// A row of `count` equal cells of `height`, one under the other; leaves the cursor under the last row.
     fn grid(&mut self, count: usize, columns: usize, height: f32) -> Vec<Rect> {
         let columns = columns.max(1);
         let cell = (self.width - GAP * (columns as f32 - 1.0)) / columns as f32;
@@ -391,8 +384,7 @@ fn is_docked(width: f32, height: f32) -> bool {
     width >= DOCK_MIN_WIDTH && width > height
 }
 
-/// The panel's rectangle for a window: docked to the right on a wide one, a sheet from the bottom
-/// on a narrow or tall one.
+/// The panel's rectangle for a window: docked to the right on a wide one.
 pub(crate) fn panel_rect(width: f32, height: f32) -> Rect {
     if is_docked(width, height) {
         let panel_width = (width * 0.38).clamp(340.0, 460.0);
@@ -413,8 +405,7 @@ pub(crate) fn panel_rect(width: f32, height: f32) -> Rect {
     )
 }
 
-/// The gear's rectangle: the top right corner, or just left of the backpack icon when the game's
-/// HUD (a streamed world) has one there.
+/// The gear's rectangle: the top right corner, or just left of the backpack icon when the game's HUD.
 pub(crate) fn gear_rect(width: f32, backpack: bool) -> Rect {
     let taken = if backpack { BACKPACK_ROOM } else { 0.0 };
     Rect::new(
@@ -461,7 +452,6 @@ pub(crate) fn lay_out(menu: &Menu, content: &Content<'_>, screen: (f32, f32)) ->
         y: panel.y + PAD,
     };
     let compact = panel.h < COMPACT_HEIGHT;
-    // The header: the tabs and the close button, or the way back from the picker.
     let close = Rect::new(flow.left + flow.width - target, flow.y, target, target);
     widgets.push(Widget::new(close, Look::Close, "X", Action::Close));
     let header_width = flow.width - target - GAP;
@@ -507,8 +497,6 @@ pub(crate) fn lay_out(menu: &Menu, content: &Content<'_>, screen: (f32, f32)) ->
         (View::Tab, Tab::Settings) => settings(&mut widgets, content, &mut flow, target, compact),
         (View::Tab, Tab::World) => world(&mut widgets, menu, content, &mut flow, target, compact),
     }
-    // A panel that has less to show than room shrinks to it, so the world stays in view: the
-    // picker keeps its full height (its pager sits at the bottom) unless the keyboard is up.
     let keys_up = menu.typing
         && content.touch
         && (menu.view == View::Picker || (menu.tab == Tab::World && menu.on_seed));
@@ -761,8 +749,7 @@ fn settings(
     }
 }
 
-/// The world tab: the seed field, a random seed and the button that starts a world with it, with
-/// the on-screen keyboard under the field while it is up.
+/// The world tab: the seed field, a random seed and the button that starts a world with it.
 fn world(
     widgets: &mut Vec<Widget>,
     menu: &Menu,
@@ -819,8 +806,7 @@ fn world(
     }
 }
 
-/// The entity picker: the search field, the categories, the previews and their pager, or the field
-/// over the on-screen keyboard while it is up.
+/// The entity picker: the search field, the categories, the previews and their pager.
 fn picker(
     widgets: &mut Vec<Widget>,
     menu: &Menu,
@@ -832,7 +818,6 @@ fn picker(
 ) -> usize {
     let on_screen_keys = menu.typing && content.touch;
     let field_height = target;
-    // The field, with the category chip beside it when the panel is short.
     let field = if compact && !on_screen_keys {
         let rect = Rect::new(flow.left, flow.y, flow.width * 0.6, field_height);
         let chip = Rect::new(
@@ -890,7 +875,6 @@ fn picker(
     let columns = if flow.width < 400.0 { 3 } else { 4 };
     let tile_width = (flow.width - GAP * (columns as f32 - 1.0)) / columns as f32;
     let tile_height = tile_width * if compact { 0.8 } else { 0.95 };
-    // Under the grid: the pager and, when there is room, the entity in hand.
     let detail_height = target + 6.0;
     let bottom = if compact {
         target
@@ -1044,8 +1028,7 @@ pub(crate) fn widget_at(widgets: &[Widget], x: f32, y: f32) -> Option<&Widget> {
         .find(|widget| widget.rect.contains(macroquad::math::vec2(x, y)))
 }
 
-/// Whether the pointer is over any piece of the menu, backing included: what the world must not be
-/// painted through, however long the button is held down.
+/// Whether the pointer is over any piece of the menu, backing included.
 pub(crate) fn covers(widgets: &[Widget], x: f32, y: f32) -> bool {
     widget_at(widgets, x, y).is_some()
 }

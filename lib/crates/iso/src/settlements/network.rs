@@ -1,6 +1,3 @@
-//! The road network between sites: every site joins its east and south neighbours, so all the
-//! world is connected and a chunk paves the same columns whoever its neighbours are.
-
 use std::collections::HashMap;
 
 use super::field::WorldSettlements;
@@ -19,10 +16,7 @@ const NORTH: usize = 2;
 const SOUTH: usize = 3;
 
 impl WorldSettlements {
-    /// Whether each column of `coords` lies on a road between sites, in the same order. A road
-    /// leaves each settlement by the end of one of its exits and runs, with one bend, to the same
-    /// end of the next settlement; a site without a village holds a junction instead, so the roads
-    /// still pass through it. Pure in the seed and the coordinates, so chunks agree on the seam.
+    /// Whether each column of `coords` lies on a road between sites, in the same order.
     pub fn roads_over(&self, coords: &[WorldCoord]) -> Vec<bool> {
         let Some(first) = coords.first() else {
             return Vec::new();
@@ -83,8 +77,7 @@ impl WorldSettlements {
             .collect()
     }
 
-    /// Where the roads meet site `(sx, sy)` on each side: the ends of the village's exits, or the
-    /// junction of an empty site on all four.
+    /// Where the roads meet site `(sx, sy)` on each side: the ends of the village's exits, or the junction.
     fn anchors_of(&self, sx: i32, sy: i32) -> [WorldCoord; 4] {
         if let Some(settlement) = self.settlement_of_site(sx, sy) {
             return settlement.gates();
@@ -105,8 +98,7 @@ impl WorldSettlements {
     }
 }
 
-/// The three straight legs of a road from `from` to `to`: out along the main axis, across at a
-/// bend picked by `roll`, and in along the main axis again.
+/// The three straight legs of a road from `from` to `to`: out along the main axis.
 fn route(from: WorldCoord, to: WorldCoord, along_x: bool, roll: f64) -> [WorldRect; 3] {
     let (a, b) = if along_x {
         (from, to)

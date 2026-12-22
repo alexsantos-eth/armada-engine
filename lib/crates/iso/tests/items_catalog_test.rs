@@ -1,5 +1,3 @@
-//! Integration test for the item catalogue.
-
 use iso::harvest::{HarvestInput, HarvestStatus, HarvestTarget, Harvester};
 use iso::inventory::{Carried, STARTING_SLOTS};
 use iso::items::{ItemCatalog, parse_items};

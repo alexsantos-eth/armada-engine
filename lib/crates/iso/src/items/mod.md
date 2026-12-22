@@ -48,6 +48,20 @@ El dominio no guarda nada ni conoce el inventario: es catálogo puro. El inventa
   - Firma: `pub fn harvest_rule(&self, blueprint: &str) -> Option<&HarvestRule> {`
 - [`ItemDef::color`](catalog.rs) — El color de sus astillas como `0xRRGGBB`, si declara uno.
   - Firma: `pub fn color(&self) -> Option<u32> {`
+- [`ItemRarity::slot_piece`](catalog.rs) — El nombre de la pieza del hueco del kit: `slot` para común, `slot_<nombre>` para el resto.
+  - Firma: `pub fn slot_piece(self) -> &'static str {`
+- [`ItemRarity::spark_tones`](catalog.rs) — Los tres tonos de las chispas que lanza al recogerse (cara alta, izquierda, derecha), en versión viva.
+  - Firma: `pub fn spark_tones(self) -> [u32; 3] {`
+- [`ItemRarity::chime_intervals`](catalog.rs) — Los semitonos sobre la nota del tintineo de recogida de las notas que gana, tocadas como arpegio a continuación.
+  - Firma: `pub fn chime_intervals(self) -> &'static [i32] {`
+- [`ItemDef::label`](catalog.rs) — Su nombre en el idioma actual; el `name` del catálogo si ninguna traducción lo tiene.
+  - Firma: `pub fn label(&self) -> String {`
+- [`ToolDef::label`](catalog.rs) — Su nombre en el idioma actual; el `name` del catálogo si ninguna traducción lo tiene.
+  - Firma: `pub fn label(&self) -> String {`
+- [`ItemCatalog::tool_ids`](catalog.rs) — El id de todas las herramientas, ordenados.
+  - Firma: `pub fn tool_ids(&self) -> Vec<&str> {`
+- [`ItemCatalog::first_tool`](catalog.rs) — La herramienta más simple de una familia: la de menor nivel (la primera por id entre iguales).
+  - Firma: `pub fn first_tool(&self, kind: ToolKind) -> Option<&ToolDef> {`
 
 #### Constantes
 

@@ -1,6 +1,3 @@
-//! Paints the toasts: a cream (or red) rounded tag with its icon, its text and, when coins moved,
-//! the coin and the amount.
-
 use macroquad::prelude::*;
 
 use super::draw::{draw_icon, draw_label, draw_piece, fit_size, rgb, text_width};

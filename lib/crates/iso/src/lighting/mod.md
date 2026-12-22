@@ -127,6 +127,18 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 
 - [`NIGHT_START_HOUR`](phases.rs) — La primera hora de la noche, inclusiva.
   - Declaración: `pub const NIGHT_START_HOUR: u64 = 20;`
+- [`MORNING_START_HOUR`](phases.rs) — La primera hora de la mañana, inclusive.
+  - Declaración: `pub const MORNING_START_HOUR: u64 = 8;`
+- [`AFTERNOON_START_HOUR`](phases.rs) — La primera hora de la tarde, inclusive.
+  - Declaración: `pub const AFTERNOON_START_HOUR: u64 = 15;`
+- [`DUSK_START_HOUR`](phases.rs) — La primera hora del crepúsculo, inclusive.
+  - Declaración: `pub const DUSK_START_HOUR: u64 = 19;`
+- [`MORNING`](phases.rs) — Mañana: el sol sube por el este, sombras más cortas que las del alba y aún inclinadas al oeste.
+  - Declaración: `pub const MORNING: PhaseLight = PhaseLight;`
+- [`AFTERNOON`](phases.rs) — Tarde: el sol baja hacia el sur, las sombras vuelven a alargarse.
+  - Declaración: `pub const AFTERNOON: PhaseLight = PhaseLight;`
+- [`DUSK`](phases.rs) — Crepúsculo: la hora azul, sin sol y con el cielo aún iluminado, sombras suaves que se apagan.
+  - Declaración: `pub const DUSK: PhaseLight = PhaseLight;`
 
 ### `received.rs`
 
@@ -259,7 +271,10 @@ leyendo siluetas.
 
 - [`shadow_box`](volume.rs) — La caja que puede cubrir la sombra del volumen: la huella barrida hasta el alcance de su punto más alto.
   - Firma: `pub fn shadow_box( &self, foot: (f64, f64), deepest: f64, light: &ShadowProjection, metrics: (f64, f64), ) -> (f64, f64, f64, f64) {`
-
+- [`VolumeColumn::runs`](volume.rs) — Los tramos de la columna de volumen.
+  - Firma: `pub fn runs(&self) -> &[(f64, f64)] {`
+- [`ShadowVolume::new`](volume.rs) — Un volumen de sombra vacío.
+  - Firma: `pub fn new(column: f64, columns: Vec<VolumeColumn>) -> Self {`
 
 ## Detalles de implementación
 
@@ -388,3 +403,17 @@ Parchear parte del mapa horneado de un chunk: cuando algo sale del mundo, solo l
   - Firma: `pub fn copy_patch(map: &ShadowMap, inner: MapArea, chunk_map: MapArea) -> PatchCopy {`
 - [`MapPatch`](patch.rs) — La parte del mapa de un chunk que un parche hornea otra vez.
 - [`PatchCopy`](patch.rs) — Texels a copiar sobre el mapa de un chunk, fila a fila, y dónde caen.
+
+### `fire.rs`
+
+#### Funciones y métodos
+
+- [`fire_projection`](fire.rs) — Cómo una hoguera en `fire` (casillas centradas) proyecta la sombra de un emisor en `foot`.
+  - Firma: `pub fn fire_projection(foot: (f64, f64), fire: (f64, f64)) -> Option<ShadowProjection> {`
+- [`fire_shadow_strength`](fire.rs) — Qué tan oscura es la sombra de una hoguera a `distance` casillas de ella, `0.0..=1.0`: plena en la mitad interior.
+  - Firma: `pub fn fire_shadow_strength(distance: f64) -> f64 {`
+
+#### Constantes
+
+- [`FIRE_SHADOW_REACH`](fire.rs) — Hasta dónde llega la luz de una hoguera sobre el suelo, en casillas. Más allá no se sombrea.
+  - Declaración: `pub const FIRE_SHADOW_REACH: f64 = 3.6;`

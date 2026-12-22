@@ -1,6 +1,3 @@
-//! The space-exploration minigame's client: meshes, shaders, camera, nebula, view, controls and the
-//! session that ties them to `iso::space`.
-
 mod backdrop;
 mod camera;
 mod glow;

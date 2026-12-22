@@ -1,5 +1,3 @@
-//! The economy content (`data/economy.json`) and the prices a planet and a day make of it.
-
 use std::collections::{BTreeMap, HashSet};
 
 use crate::entities::EntityCatalog;
@@ -121,8 +119,7 @@ impl EconomyCatalog {
         self.merchant_kind(blueprint).is_some()
     }
 
-    /// What an entity of this blueprint trades, if it trades: materials at a market, tools at a
-    /// smithy.
+    /// What an entity of this blueprint trades, if it trades: materials at a market, tools at a smithy.
     pub fn merchant_kind(&self, blueprint: &str) -> Option<MerchantKind> {
         if self.merchants.iter().any(|id| id == blueprint) {
             Some(MerchantKind::Market)
@@ -257,8 +254,7 @@ pub struct Offer {
     pub coins: u32,
 }
 
-/// What a merchant pays and charges on one planet on one day: the planet moves every price by one
-/// share, and the day picks which tools are on the shelf.
+/// What a merchant pays and charges on one planet on one day: the planet moves every price by one share.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Market {
     percent: u32,
@@ -317,8 +313,7 @@ impl Market {
         self.offers.iter().find(|offer| offer.tool == tool)
     }
 
-    /// The coins one unit of `item` costs at a market, if it stocks it: the price villages pay,
-    /// marked up.
+    /// The coins one unit of `item` costs at a market, if it stocks it: the price villages pay, marked up.
     pub fn buy_price(&self, economy: &EconomyCatalog, item: &str) -> Option<u32> {
         economy
             .stock

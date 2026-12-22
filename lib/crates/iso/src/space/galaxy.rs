@@ -1,8 +1,3 @@
-//! The galaxy: a seed that yields star systems on demand.
-//!
-//! Systems are identified by `SystemId`; each one is generated purely from the galaxy seed and its
-//! id, so the same seed always gives the same systems.
-
 use super::math::hash3;
 use super::system::StarSystem;
 

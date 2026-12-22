@@ -1,6 +1,3 @@
-//! The look-around camera: the player pans or zooms the world's camera and it springs back with a
-//! bounce. Left alone for a few seconds, it also breathes: a very slow, tiny drift.
-
 use macroquad::prelude::*;
 
 /// How far the view may be zoomed out and in.

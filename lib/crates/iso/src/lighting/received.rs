@@ -1,5 +1,3 @@
-//! The shadows one sprite receives from the others, as a grid over its own artwork.
-
 use super::bake::{ShadowCaster, SpriteExtent};
 use super::shadow::{BoxMetrics, ShadowProjection, cast_shadow_offset};
 use super::terrain::{HeightField, ShadowPoint, receiver_point};
@@ -60,8 +58,7 @@ pub struct ShadeLatticeSpec {
     pub opacity: f64,
 }
 
-/// The shadows `casters` and the ground cast on `receiver`, as a lattice described by `lattice`,
-/// scaled by `metrics`.
+/// The shadows `casters` and the ground cast on `receiver`, as a lattice described by `lattice`.
 pub fn shade_grid(
     receiver: &ShadowReceiver,
     casters: &[ShadowCaster],

@@ -1,5 +1,3 @@
-//! Where one atlas sprite goes on screen, and how big it is drawn.
-
 use crate::assets::ink::InkBox;
 use crate::projection::ScreenPoint;
 
@@ -14,8 +12,7 @@ pub struct SpriteLayout {
     pub height: f64,
 }
 
-/// Places an asset's artwork so that it lands where it was drawn, relative to `ground`: the
-/// projected centre of the top face of the cell the asset stands on.
+/// Places an asset's artwork so that it lands where it was drawn, relative to `ground`: the projected centre.
 pub fn ink_layout(ground: ScreenPoint, ink: InkBox, tile_width: f64) -> SpriteLayout {
     SpriteLayout {
         x: ground.x + ink.x * tile_width,
@@ -38,8 +35,7 @@ impl SpriteBand {
         &self.corners[..self.len]
     }
 
-    /// Where each corner reads the whole artwork, as `(along, down)` fractions of the layout's
-    /// width and height; a sheared band keeps these un-sheared.
+    /// Where each corner reads the whole artwork, as `(along, down)` fractions of the layout's width and height.
     pub fn uvs(&self) -> &[(f64, f64)] {
         &self.uvs[..self.len]
     }
@@ -92,9 +88,7 @@ pub fn footprint_band(
     Some(band)
 }
 
-/// The part of `band` between the horizontal lines at `top` and `bottom` (screen `y`, either may be
-/// open), each moved out by `bleed`: how a screen column holding several cells of a footprint is
-/// cut across, the nearer cell taking the lower part.
+/// The part of `band` between the horizontal lines at `top` and `bottom` (screen `y`, either may be open).
 pub fn band_rows(
     band: SpriteBand,
     top: Option<f64>,
@@ -111,9 +105,7 @@ pub fn band_rows(
     Some(band)
 }
 
-/// The piece of `layout` above (`top`) or below the horizontal line at `cut`, `cut` being a
-/// fraction of the height from the top, clamped to `(0, 1)`; `None` when the cut splits off
-/// nothing.
+/// The piece of `layout` above (`top`) or below the horizontal line at `cut`, `cut` being a fraction.
 pub fn sway_band(layout: SpriteLayout, cut: f64, shear: f64, top: bool) -> Option<SpriteBand> {
     if !cut.is_finite() {
         return None;
@@ -156,9 +148,7 @@ pub fn sway_band(layout: SpriteLayout, cut: f64, shear: f64, top: bool) -> Optio
     Some(band)
 }
 
-/// The quad `corners` (top-left, top-right, bottom-right, bottom-left, as a leant or turned body is drawn) cut along a wavy line into thin vertical strips, the
-/// pieces above (`top`) or below it. The line sits `cut` of the way down, rising and falling by up to
-/// `amplitude` (a fraction of the height) as a wave of `waves` crests across, shifted by `phase`.
+/// The quad `corners` cut along a wavy line into thin vertical strips, the pieces above or below it.
 pub fn wavy_bands(
     corners: [(f64, f64); 4],
     cut: f64,
@@ -203,9 +193,7 @@ pub fn wavy_bands(
         .collect()
 }
 
-/// The part of `band`, a piece of `layout`, above (`top`) or below the horizontal line at `cut`
-/// (a fraction of the layout's height from its top). The top part leans sideways by up to `shear`
-/// pixels, none at the cut and all of it at the layout's top, so a multi-cell sprite sways whole.
+/// The part of `band`, a piece of `layout`, above (`top`) or below the horizontal line at `cut`.
 pub fn sway_cut(
     band: SpriteBand,
     layout: SpriteLayout,

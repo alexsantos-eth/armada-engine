@@ -1,6 +1,3 @@
-//! Campfire effects: flickering flame voxels over the fire's coals, sparks that fly off it and
-//! smoke that climbs away.
-
 use iso::player::{VoxelFaces, voxel_faces};
 use iso::projection::{GridPoint, ProjectionConfig, project_grid_point};
 use iso::scene_order::DrawKey;
@@ -47,8 +44,7 @@ pub struct FireSpot {
     pub y: f64,
     /// Blocks above elevation zero the fire stands on.
     pub ground: f64,
-    /// How strongly it lights its surroundings, as a share of a campfire's (`light` in the
-    /// blueprint).
+    /// How strongly it lights its surroundings, as a share of a campfire's (`light` in the blueprint).
     pub light: f32,
     /// Burns at a constant strength, with no flicker.
     pub steady: bool,
@@ -110,8 +106,7 @@ impl Fire {
         self.embers.len()
     }
 
-    /// Ages every spark and wisp by `elapsed_ms` of real time, drops the spent ones and lets each
-    /// fire in `spots` throw off its share of new ones.
+    /// Ages every spark and wisp by `elapsed_ms` of real time, drops the spent ones and lets each fire.
     pub fn update(&mut self, elapsed_ms: f64, spots: &[FireSpot]) {
         let elapsed = elapsed_ms.max(0.0);
         let dt = elapsed / 1000.0;
@@ -136,8 +131,7 @@ impl Fire {
         }
     }
 
-    /// Queues the flames of every fire in `spots` and every spark and wisp as voxels in the scene's
-    /// depth order, so they sort with the campfire sprite they belong to.
+    /// Queues the flames of every fire in `spots` and every spark and wisp as voxels in the scene's depth order.
     pub fn collect(
         &self,
         spots: &[FireSpot],
@@ -255,8 +249,7 @@ pub(crate) fn spot_phase(spot: &FireSpot) -> f64 {
     hash - hash.floor()
 }
 
-/// Moves one ember over `dt` seconds: sparks climb quickly and waver, smoke climbs slowly and leans
-/// downwind.
+/// Moves one ember over `dt` seconds: sparks climb quickly and waver, smoke climbs slowly and leans downwind.
 fn rise(ember: &mut Ember, dt: f64) {
     match ember.kind {
         EmberKind::Spark => {
@@ -283,9 +276,7 @@ pub(crate) fn fade(age_ms: f64, life_ms: f64) -> f64 {
     rising.min(falling)
 }
 
-/// The colours of a wisp of smoke `grow` of the way through its life at `fade` of its alpha: lit
-/// warm by the flames under it at first, then a pale grey that thins out as it spreads, thinner
-/// still at night.
+/// The colours of a wisp of smoke `grow` of the way through its life at `fade` of its alpha.
 pub(crate) fn smoke_colours(grow: f64, fade: f64, night: f32) -> [Color; 3] {
     let warm = (1.0 - grow / SMOKE_WARM).clamp(0.0, 1.0) as f32;
     let night = f64::from(night.clamp(0.0, 1.0));
@@ -315,9 +306,7 @@ pub(crate) struct VoxelAt {
     pub(crate) height: f64,
 }
 
-/// Queues one spark as light, by day and by night: a soft warm halo, a short streak trailing below
-/// it as it climbs and a hot point at its head, hidden by whatever stands in front. The alpha of the
-/// first of `colours` is the spark's own brightness; the first is its head, the second its streak.
+/// Queues one spark as light, by day and by night: a soft warm halo.
 pub(crate) fn push_spark(
     emissive: &mut Vec<SpriteDraw>,
     (at, key, size): (VoxelAt, DrawKey, f64),
@@ -376,8 +365,7 @@ pub(crate) fn voxel_draw(
     SpriteDraw::voxel(key, faces, colours)
 }
 
-/// The depth key every flame, spark and wisp of a fire shares: exactly the sprite's own, so the
-/// stable sort keeps them just after it.
+/// The depth key every flame, spark and wisp of a fire shares: exactly the sprite's own.
 pub(crate) fn sort_key(spot: &FireSpot, projection: ProjectionConfig) -> DrawKey {
     scene_key(
         spot.x,

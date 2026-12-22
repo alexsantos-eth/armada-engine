@@ -1,6 +1,3 @@
-//! The greenery of a settlement: the patio behind each building and the scatter that fills the rest
-//! of its green ground.
-
 use crate::biomes::field::WorldBiomes;
 use crate::entities::blueprint::{EntityBlueprint, EntityCatalog, EntityLengthAxis};
 use crate::entities::entity::{Entity, get_entity_footprint_for, get_shape_footprint};
@@ -265,8 +262,7 @@ fn grove_blueprint(catalog: &EntityCatalog, at: WorldCoord, streams: &Streams) -
     None
 }
 
-/// Plants the greenery of every settlement zone covering `columns`, patios first and the blue-noise
-/// scatter after, and returns what grew in planting order.
+/// Plants the greenery of every settlement zone covering `columns`, patios first.
 #[must_use = "the greenery is part of the chunk's entities"]
 pub fn plant_greens(
     columns: &[TerrainColumn],

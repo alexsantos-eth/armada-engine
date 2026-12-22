@@ -1,5 +1,3 @@
-//! Player locomotion physics, independent of rendering and of the world's storage.
-
 use crate::grid::{ChunkCoord, WorldCoord, WorldRect};
 use crate::player::motion::{PlayerMotionEvent, PlayerMotionType, transition_player_motion};
 use crate::player::swim::{
@@ -22,7 +20,7 @@ pub const PLAYER_RUN_STEP: f64 = PLAYER_RUN_SPEED / TICKS_PER_SECOND as f64;
 pub const PLAYER_GROUND_ACCEL: f64 = 0.05;
 /// Horizontal velocity removed per tick when releasing movement on land.
 pub const PLAYER_GROUND_BRAKE: f64 = 0.03;
-/// How much of the ground's grip (acceleration and braking) is left on ice: the player slides on.
+/// How much of the ground's grip (acceleration and braking) is left on ice.
 pub const PLAYER_ICE_GRIP: f64 = 0.2;
 /// Horizontal velocity change per tick while steering in the air.
 pub const PLAYER_AIR_ACCEL: f64 = 0.04;
@@ -32,8 +30,7 @@ pub const PLAYER_AIR_BRAKE: f64 = 0.025;
 pub const PLAYER_CORNER_NUDGE: f64 = 0.04;
 /// Share of the speed it walked into a body with that the player is thrown back with.
 pub const PLAYER_BUMP_RESTITUTION: f64 = 0.9;
-/// Slowest walk into a body that throws the player back: above one tick of ground acceleration, so
-/// leaning on a body from a standstill never bounces.
+/// Slowest walk into a body that throws the player back: above one tick of ground acceleration.
 pub const PLAYER_BUMP_MIN_IMPACT: f64 = PLAYER_GROUND_ACCEL * 1.2;
 /// Share of the push back that survives each tick: half, so it dies within three or four.
 pub const PLAYER_BUMP_DECAY: f64 = 0.5;
@@ -41,8 +38,7 @@ pub const PLAYER_BUMP_DECAY: f64 = 0.5;
 pub const PLAYER_BUMP_REST: f64 = 0.01;
 /// Hardest push, in columns per tick, a body the player ends up inside throws it out with.
 pub const PLAYER_EMBED_MAX_PUSH: f64 = 0.3;
-/// Ticks after a bump during which another body only stops the player, as before bumps: walking
-/// straight back in is a lean, not a second bounce.
+/// Ticks after a bump during which another body only stops the player, as before bumps.
 pub const PLAYER_BUMP_COOLDOWN_TICKS: i32 = 12;
 /// Half the side of the square the player's feet take on the ground.
 pub const PLAYER_RADIUS: f64 = 0.2;
@@ -83,11 +79,9 @@ pub const PLAYER_CLIMB_RISE_SHARE: f64 = 0.7;
 pub const PLAYER_CLIMB_REACH: f64 = 0.25;
 /// Ticks a flight of stairs of one block lasts: it is walked up, not pulled up.
 pub const PLAYER_STAIRS_TICKS: i32 = 16;
-/// Columns of the stairs block the player has crossed when it reaches the top of the flight,
-/// measured from the edge it stepped on at: it walks almost the whole block.
+/// Columns of the stairs block the player has crossed when it reaches the top of the flight.
 pub const PLAYER_STAIRS_REACH: f64 = 0.95;
-/// Share of the top face of a flight the player crosses from its upper edge before it starts
-/// walking down the steps: the last stretch of flat top it stands on.
+/// Share of the top face of a flight the player crosses from its upper edge before it starts walking down.
 pub const PLAYER_STAIRS_DESCENT_SHARE: f64 = 0.2;
 /// Treads a flight of stairs is taken in, one step of the artwork each.
 pub const PLAYER_STAIRS_STEPS: i32 = 4;
@@ -95,8 +89,7 @@ pub const PLAYER_STAIRS_STEPS: i32 = 4;
 pub const PLAYER_STAIRS_LIFT_SHARE: f64 = 0.6;
 /// Blocks the player's body pops over the tread as it hops onto the next one.
 pub const PLAYER_STAIRS_HOP: f64 = 0.08;
-/// Share of a flight over which the sideways slide onto the stairs centreline is walked, from the
-/// point the flight starts; the rest of the flight is taken on the middle of its steps.
+/// Share of a flight over which the sideways slide onto the stairs centreline is walked.
 pub const PLAYER_STAIRS_ALIGN_SHARE: f64 = 0.4;
 /// Blocks per tick a flying player's feet rise at most.
 pub const PLAYER_FLY_SPEED: f64 = 0.15;
@@ -110,8 +103,7 @@ pub const PLAYER_LANDING_TICKS: i32 = 3;
 pub const PLAYER_TAKEOFF_TICKS: i32 = 2;
 /// Vertical speed under which a jump is at its apex.
 pub const PLAYER_APEX_SPEED: f64 = PLAYER_GRAVITY;
-/// The facings the player is drawn in: the sixteen points of the compass, counter-clockwise on
-/// screen from east, which are the rows of its sheets of poses.
+/// The facings the player is drawn in: the sixteen points of the compass.
 pub const PLAYER_FACINGS: [&str; 16] = [
     "east",
     "east-north-east",
@@ -150,8 +142,7 @@ pub fn get_climb_advance(progress: f64) -> f64 {
     harmonic((progress - PLAYER_CLIMB_RISE_SHARE) / (1.0 - PLAYER_CLIMB_RISE_SHARE))
 }
 
-/// Share of its rise a flight of stairs has taken at `progress` (0–1): one tread at a time, moving
-/// onto each step and standing on it, instead of gliding up a ramp.
+/// Share of its rise a flight of stairs has taken at `progress` (0–1): one tread at a time.
 pub fn get_stairs_rise(progress: f64) -> f64 {
     let steps = f64::from(PLAYER_STAIRS_STEPS);
     let walked = progress.clamp(0.0, 1.0) * steps;
@@ -160,8 +151,7 @@ pub fn get_stairs_rise(progress: f64) -> f64 {
     ((tread + onto) / steps).min(1.0)
 }
 
-/// Blocks the player's body is over the tread under its feet at `progress` (0–1) of a flight: a
-/// small hop onto each step, nothing as it lands on one.
+/// Blocks the player's body is over the tread under its feet at `progress` (0–1) of a flight.
 pub fn get_stairs_hop(progress: f64) -> f64 {
     let steps = f64::from(PLAYER_STAIRS_STEPS);
     let walked = progress.clamp(0.0, 1.0) * steps;
@@ -170,9 +160,7 @@ pub fn get_stairs_hop(progress: f64) -> f64 {
     PLAYER_STAIRS_HOP * crate::det_math::sin(std::f64::consts::PI * onto)
 }
 
-/// Share of the sideways slide onto the stairs centreline a flight has walked at `progress` (0–1):
-/// the first stretch of the flight, eased like a step, so the rest of it is taken on the middle of
-/// its steps instead of in a shallow sideways slide.
+/// Share of the sideways slide onto the stairs centreline a flight has walked at `progress` (0–1).
 pub fn get_stairs_align(progress: f64) -> f64 {
     harmonic(progress / PLAYER_STAIRS_ALIGN_SHARE)
 }
@@ -201,8 +189,7 @@ pub struct PlayerObstacle {
     pub walkable: bool,
     pub height: Option<f64>,
     pub elevation: Option<f64>,
-    /// Side of the square it blocks, as a fraction of the block, precomputed for the column the
-    /// obstacle stands on.
+    /// Side of the square it blocks, as a fraction of the block.
     pub collision_at: Option<f64>,
     /// Where that square is centred, for a body that moves (a character walking by).
     pub centre: Option<GridPoint>,
@@ -216,8 +203,7 @@ impl PlayerObstacle {
         self.collision_at.unwrap_or(1.0)
     }
 
-    /// Centre of the square it blocks, reported on column `(x, y)`: its own centre when it moves,
-    /// the column's otherwise.
+    /// Centre of the square it blocks, reported on column `(x, y)`: its own centre when it moves.
     pub fn centre_on(&self, x: i32, y: i32) -> GridPoint {
         self.centre.unwrap_or(GridPoint {
             x: f64::from(x),
@@ -236,7 +222,7 @@ pub struct PlayerClimb {
     pub rise: f64,
     pub ticks: i32,
     pub tick: i32,
-    /// Whether the block being climbed is a flight of stairs, walked across instead of pulled over.
+    /// Whether the block being climbed is a flight of stairs.
     pub stairs: bool,
 }
 
@@ -294,8 +280,7 @@ pub struct PlayerState {
     pub feedback: PlayerFeedback,
     pub walk: GridPoint,
     pub motion: PlayerMotionType,
-    /// The push back of the last body it walked into, in columns per tick: it moves the player on
-    /// its own, apart from `velocity`, and dies by `PLAYER_BUMP_DECAY` each tick.
+    /// The push back of the last body it walked into, in columns per tick: it moves the player on its own.
     pub knockback: GridPoint,
     /// Ticks left before walking into a body can throw the player back again.
     pub bump_cooldown: i32,
@@ -379,8 +364,7 @@ pub fn can_stand_on<G: PlayerGround>(ground: &G, x: i32, y: i32, from_elevation:
     })
 }
 
-/// Whether the player can move onto the column `(x, y)` from `from_elevation`, reaching `reach`
-/// blocks up or down.
+/// Whether the player can move onto the column `(x, y)` from `from_elevation`.
 fn is_steppable<G: PlayerGround>(
     ground: &G,
     x: i32,
@@ -454,10 +438,7 @@ fn body_overlap(point: GridPoint, x: i32, y: i32) -> (f64, f64) {
     )
 }
 
-/// The shove the game gives an idle player floating on a flight: a velocity toward its foot at walk
-/// speed, all on the axis the steps are drawn on, or `None` when he is not floating on one
-/// (walking, mid-air, on the ground outside a flight, or standing on the last tread flush with the
-/// top).
+/// The shove the game gives an idle player floating on a flight: a velocity toward its foot at walk speed.
 fn flight_shove<G: PlayerGround>(player: &PlayerState, ground: &G) -> Option<GridPoint> {
     if player.walk.x != 0.0 || player.walk.y != 0.0 {
         return None;
@@ -568,8 +549,7 @@ fn can_leave_edge<G: PlayerGround>(
     missing && fits_in_air(ground, point, from, feet)
 }
 
-/// The overlap of one axis between the body's square and the obstacle's square centred on `cell`
-/// (the column's centre, or a moving body's own) with side `side`.
+/// The overlap of one axis between the body's square and the obstacle's square centred on `cell`.
 fn square_overlap(centre: f64, cell: f64, side: f64) -> f64 {
     let overlap = (centre + PLAYER_RADIUS).min(cell + side / 2.0)
         - (centre - PLAYER_RADIUS).max(cell - side / 2.0);
@@ -617,10 +597,7 @@ fn block_reason_at<G: PlayerGround>(
     None
 }
 
-/// Whether `occ`, reported on column `at` (whose terrain is `column`), stops a body going to
-/// `point`: its square takes part of the body there, more of it than from `from` (an overlap may be
-/// walked out of, never deepened), and it stands in the body's way, which on the ground is any body
-/// it is not stood on top of and in the air one the feet at `feet` are not over.
+/// Whether `occ`, reported on column `at` (whose terrain is `column`), stops a body going to `point`.
 fn obstacle_stops(
     occ: &PlayerObstacle,
     at: (i32, i32),
@@ -657,8 +634,7 @@ fn obstacle_stops(
     feet < base + height - LANDING && feet + PLAYER_BODY_HEIGHT > base + LANDING
 }
 
-/// The way out of the bodies that stop a move from `from` to `to`, as a unit vector: from their
-/// centres to the player's, the way a hit throws it back.
+/// The way out of the bodies that stop a move from `from` to `to`, as a unit vector: from their centres.
 fn bump_away<G: PlayerGround>(
     ground: &G,
     from: GridPoint,
@@ -699,8 +675,7 @@ fn bump_away<G: PlayerGround>(
     })
 }
 
-/// Throws the player back off the body it ran into going `velocity`, out along `away`, as hard as
-/// it ran into it: a light hit, not a slide.
+/// Throws the player back off the body it ran into going `velocity`, out along `away`.
 fn bump(player: &mut PlayerState, away: GridPoint, velocity: GridPoint) {
     let impact = -(velocity.x * away.x + velocity.y * away.y);
     if player.bump_cooldown > 0 || impact < PLAYER_BUMP_MIN_IMPACT {
@@ -728,9 +703,7 @@ fn record_bump(player: &mut PlayerState, away: GridPoint) {
     feedback.bump_level = player.elevation + player.height;
 }
 
-/// The way out of the bodies the player's own body is inside at `point` with its feet at `feet` (it
-/// fell onto one, or one stepped into it), as a unit vector from their centres to its own, and how
-/// far it is to step out of the shallowest of them.
+/// The way out of the bodies the player's own body is inside at `point` with its feet at `feet`.
 fn embedded_away<G: PlayerGround>(
     ground: &G,
     point: GridPoint,
@@ -775,8 +748,7 @@ fn embedded_away<G: PlayerGround>(
     })
 }
 
-/// Throws the player out of a body it is inside, hard enough that the decaying push carries it
-/// clear: it never sinks through the ground under the body nor goes back to safety.
+/// Throws the player out of a body it is inside, hard enough that the decaying push carries it clear.
 fn eject_player<G: PlayerGround>(player: &mut PlayerState, ground: &G) {
     if is_knocked_back(player) {
         return;
@@ -800,8 +772,7 @@ fn eject_player<G: PlayerGround>(player: &mut PlayerState, ground: &G) {
     record_bump(player, away);
 }
 
-/// The ground under `point` for a body that cannot stand there only because another body takes the
-/// spot: its column, unless it is water or missing.
+/// The ground under `point` for a body that cannot stand there only because another body takes the spot.
 fn ground_under<G: PlayerGround>(ground: &G, point: GridPoint) -> Option<TerrainColumn> {
     let coord = get_player_column(point);
     ground
@@ -914,9 +885,7 @@ fn elevation_at<G: PlayerGround>(ground: &G, point: GridPoint) -> f64 {
         .unwrap_or(0.0)
 }
 
-/// The furthest point along `[near, far]` whose body fits, for when the far end of a flight of
-/// stairs is closed by an entity: a flight ends as far along its block as the body stands clear,
-/// never back at its foot.
+/// The furthest point along `[near, far]` whose body fits, for when the far end of a flight.
 fn farthest_clear_point<G: PlayerGround>(
     ground: &G,
     near: GridPoint,
@@ -1472,7 +1441,6 @@ fn step_once<G: PlayerGround>(
         .map(|s| s.elevation as f64)
         .unwrap_or(player.elevation);
     let rise = elevation - feet;
-    // No surface, no climb: a swimmer's feet sit under its own water top, not a step up.
     if !airborne && surface.is_some() && rise > PLAYER_STEP_HEIGHT {
         let stairs = surface.is_some_and(|column| column.surface == TerrainMaterial::Stairs);
         let length = (next.x - from.x).hypot(next.y - from.y);
@@ -1547,9 +1515,7 @@ fn step_once<G: PlayerGround>(
     None
 }
 
-/// The descent the player starts when it walks off the top of a flight of stairs, or `None` where
-/// it is not on one, is not walking down it, or has not yet crossed `PLAYER_STAIRS_DESCENT_SHARE`
-/// of its top face.
+/// The descent the player starts when it walks off the top of a flight of stairs.
 fn start_stairs_descent<G: PlayerGround>(
     ground: &G,
     from: GridPoint,
@@ -1673,7 +1639,6 @@ fn step_air<G: PlayerGround>(
         player.vertical_speed = Some(0.0);
         return Some("ceiling");
     }
-    // The water's top is reached, not landed on; the fall speed goes on as the plunge.
     if let Some(level) = water
         && next_speed <= 0.0
         && next_feet < level
@@ -1763,8 +1728,7 @@ fn water_over<G: PlayerGround>(ground: &G, point: GridPoint) -> Option<f64> {
     is_swimmable(found.surface).then(|| f64::from(found.elevation))
 }
 
-/// One tick of floating in water topped at `level`: the body is carried by the buoyancy spring, the
-/// swim is started if it has just gone in, and the feet are placed at the depth it reached.
+/// One tick of floating in water topped at `level`: the body is carried by the buoyancy spring.
 fn step_swim(player: &mut PlayerState, level: f64) {
     let feet = player.elevation + player.height;
     let mut swim = match player.swim {
@@ -1782,7 +1746,6 @@ fn step_swim(player: &mut PlayerState, level: f64) {
     swim.sink = sink;
     swim.depth = depth;
     swim.ticks = swim.ticks.saturating_add(1);
-    // The swell is drawn on the depth, not pushed into it; buoyancy works from the body.
     let moving = player.velocity.x != 0.0 || player.velocity.y != 0.0;
     let bob = float_bob(swim.ticks, float_settle(depth), moving);
     player.elevation = level;
@@ -1889,7 +1852,6 @@ pub fn step_player<G: PlayerGround>(player: &mut PlayerState, ground: &mut G, ti
         if grounded_at_start {
             player.coyote_ticks = PLAYER_COYOTE_TICKS;
         }
-        // The jump key does nothing in the water: there is nothing to push off.
         if player.swim.is_some() && player.jump_buffer_ticks > 0 {
             player.wants_jump = false;
             player.jump_buffer_ticks = 0;

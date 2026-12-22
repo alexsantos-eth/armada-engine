@@ -1,5 +1,3 @@
-//! An offscreen scene pass that is composited before the interface.
-
 use macroquad::prelude::*;
 
 use crate::lighting::fire_light::FireLight;
@@ -63,8 +61,7 @@ impl SceneTarget {
         set_camera(&camera);
     }
 
-    /// Returns to the framebuffer and composites the completed scene at native resolution, applying
-    /// `grade` through `material` when the grade shader loaded; untouched otherwise.
+    /// Returns to the framebuffer and composites the completed scene at native resolution.
     pub fn present(
         &self,
         material: Option<&GradeMaterial>,

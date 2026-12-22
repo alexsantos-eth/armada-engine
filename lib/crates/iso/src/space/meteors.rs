@@ -1,9 +1,3 @@
-//! Meteor field seeded per 3D cell around the ship.
-//!
-//! Each cell near the ship is seeded once from `(system seed, cell)`, so the same seed always
-//! yields the same meteors. Cells entering range spawn meteors, cells leaving range drop them.
-//! Belts are dense, the rest of space is sparse, and the total is capped (nearest kept).
-
 use super::math::{Rng, Vec3, hash3};
 use super::system::StarSystem;
 use std::collections::BTreeSet;

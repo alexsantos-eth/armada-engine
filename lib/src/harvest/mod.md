@@ -34,7 +34,6 @@ La hotbar, el globo de aviso, la nota y las ganancias los pinta el HUD de arcill
 - [`SLOT_SIZE`](hotbar.rs) — Lado máximo de un slot en píxeles. `pub(crate) const SLOT_SIZE: f32 = 54.0;`
 - [`SLOT_GAP`](hotbar.rs) — Separación entre slots. `pub(crate) const SLOT_GAP: f32 = 6.0;`
 - [`SLOT_MARGIN`](hotbar.rs) — Margen entre la barra y los bordes de la pantalla. `pub(crate) const SLOT_MARGIN: f32 = 24.0;`
-- [`FULL_NOTE`](hotbar.rs) — La nota que deja una recogida cuando algo al alcance no cupo: «Inventario lleno».
 - [`GAIN_NOTE_MS`](hotbar.rs) — Cuánto dura la nota de una recolección. `pub(crate) const GAIN_NOTE_MS: f64 = 1600.0;`
 
 #### Tipos

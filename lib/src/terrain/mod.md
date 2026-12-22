@@ -47,6 +47,10 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 
 - [`top`](terrain_view_appearance.rs) — El artwork de la cara superior que la columna `(x, y)` hace crecer, si su material hace crecer algo ahí. Una casilla vestida a mano crece lo que se le dio, o se queda plana; el resto siguen al ruido.
   - Firma: `pub fn top(&self, material: TerrainMaterial, x: i32, y: i32) -> Option<(SpriteFrame, InkBox)> {`
+- [`TerrainLook::is_snowy`](terrain_view_appearance.rs) — Si la nieve cubre la columna `(x, y)`: su bioma es nevado.
+  - Firma: `pub fn is_snowy(&self, x: i32, y: i32) -> bool {`
+- [`TerrainLook::plain`](terrain_view_appearance.rs) — Qué aspecto del bloque liso muestra la columna `(x, y)` donde no crece nada.
+  - Firma: `pub fn plain( &self, material: TerrainMaterial, x: i32, y: i32, ) -> Option<(SpriteFrame, InkBox)> {`
 
 ### `terrain_view_blocks.rs`
 
@@ -66,6 +70,12 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 
 - [`collect_terrain_sprites`](terrain_view_blocks.rs) — Encola los sprites de `columns`, que el llamante ordena y dibuja con todo lo demás. El bloque de superficie `Path` dibuja la variante cuyo mask de conexión (`iso::terrain::connection_mask` sobre las superficies de `surface_at`) corresponde; una variante ausente cae al bloque de camino plano. El terreno no se refleja en el agua; donde un muro sale del agua, encola la espuma que sube por su cara (`WallFoam`) y la de la orilla sobre el agua (`Foam`), después de los reflejos, y salta los bloques que el agua de delante tapa. `surroundings` es cómo contesta el mundo por las casillas alrededor de una columna, y `screen` es el tamaño de ventana contra el que se comprueba la visibilidad de cada bloque; el agua llega ya indexada en `WaterField`, por lo que la pasada no hace búsquedas de columnas por celda.
   - Firma: `pub fn collect_terrain_sprites<H, W, S>( columns: &[TerrainColumn], projection: ProjectionConfig, frames: &TerrainFrames, look: &TerrainLook, surroundings: Surroundings<H, W, S>, screen: (f64, f64), out: &mut Vec<SpriteDraw>, ) where H: Fn(WorldCoord) -> Option<i32>, W: Fn(i32, i32) -> Option<WaterCell>, S: Fn(WorldCoord) -> Option<TerrainMaterial> {`
+- [`TerrainFrames::snow_path`](terrain_view_blocks.rs) — El bloque de camino de `mask` puesto sobre nieve, o el liso donde el atlas no lo tiene.
+  - Firma: `pub fn snow_path(&self, mask: u8) -> Option<(SpriteFrame, InkBox)> {`
+- [`TerrainFrames::wide_path`](terrain_view_blocks.rs) — El bloque de un camino de dos columnas para `mask`, o el camino liso donde el atlas no lo tiene.
+  - Firma: `pub fn wide_path(&self, mask: u8) -> Option<(SpriteFrame, InkBox)> {`
+- [`TerrainFrames::snow_wide_path`](terrain_view_blocks.rs) — El camino de dos columnas de `mask` sobre nieve, o el camino liso de nieve donde el atlas no lo tiene.
+  - Firma: `pub fn snow_wide_path(&self, mask: u8) -> Option<(SpriteFrame, InkBox)> {`
 
 #### Tipos
 
@@ -76,7 +86,6 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 
 - [`TERRAIN_LAYER`](terrain_view_blocks.rs) — El terreno se dibuja por debajo de todo lo que se apoya en él.
   - Declaración: `pub const TERRAIN_LAYER: i32 = 0;`
-
 
 ## Detalles de implementación
 

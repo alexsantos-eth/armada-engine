@@ -1,5 +1,3 @@
-//! Chunk streaming with per-frame budgets, independent of rendering.
-
 use std::collections::{HashMap, HashSet};
 
 use super::placement_job::PlacementJob;
@@ -37,9 +35,7 @@ impl Default for ChunkRadii {
 }
 
 impl ChunkRadii {
-    /// Clamps the radii so they still grow outwards, whatever a caller asked for: a keep radius
-    /// below the prefetch radius would unload a chunk the streamer is still asking for, and the two
-    /// would fight every frame.
+    /// Clamps the radii so they still grow outwards.
     pub fn normalized(self) -> Self {
         let load = self.load.max(1);
         let prefetch = self.prefetch.max(load);
@@ -51,10 +47,7 @@ impl ChunkRadii {
     }
 }
 
-/// Manages which chunks are discovered, visible and unloaded, plus the entities living on
-/// discovered chunks.
-/// A clock and a slice of it per frame, so a build without threads can spread a chunk's placement
-/// over several frames. `now_ms` is a monotonic time in milliseconds.
+/// Manages which chunks are discovered, visible and unloaded, plus the entities living on discovered chunks.
 #[derive(Clone, Copy)]
 pub struct PlacementBudget {
     pub now_ms: fn() -> f64,
@@ -81,8 +74,7 @@ pub struct ChunkManager {
     wfc: Option<WfcCatalog>,
     /// The settlements whose zones reshape what grows where; `None` grows a zoneless world.
     settlements: Option<WorldSettlements>,
-    /// Counts the edits made from outside the stream (a column, an entity put or taken), so a
-    /// view that keeps something it worked out from the chunks knows when to work it out again.
+    /// Counts the edits made from outside the stream (a column, an entity put or taken), so a view.
     revision: u64,
 }
 
@@ -115,8 +107,7 @@ impl ChunkManager {
         }
     }
 
-    /// How many edits the world has had from outside the stream: it changes whenever a column or an
-    /// entity is put, replaced or taken away by hand.
+    /// How many edits the world has had from outside the stream: it changes whenever a column or an entity is put.
     pub fn revision(&self) -> u64 {
         self.revision
     }
@@ -146,14 +137,12 @@ impl ChunkManager {
         self.settlements.as_ref()
     }
 
-    /// The world's biomes, when the content shipped them: views read them to dress or move what
-    /// grows there (soil palette, sway strength) without owning their own copy.
+    /// The world's biomes, when the content shipped them: views read them to dress or move what grows there.
     pub fn biomes(&self) -> Option<&WorldBiomes> {
         self.biomes.as_ref()
     }
 
-    /// Runs placement as steps on this thread, within `budget` of each `tick`, instead of on a
-    /// thread (or all at once where there are none). The result is the same, only later.
+    /// Runs placement as steps on this thread, within `budget` of each `tick`, instead of on a thread.
     pub fn set_placement_budget(&mut self, budget: PlacementBudget) {
         self.budget = Some(budget);
     }
@@ -283,11 +272,7 @@ impl ChunkManager {
         }
     }
 
-    /// Makes sure the entities of a discovered `coord` are placed, waiting for its placement job if
-    /// one is still running.
-    ///
-    /// With a placement budget the wait is skipped: a chunk whose placement is still stepping
-    /// shows its entities a few frames later instead of stalling this one.
+    /// Makes sure the entities of a discovered `coord` are placed, waiting.
     pub fn ensure_entities(&mut self, coord: ChunkCoord) {
         if self.budget.is_none() {
             self.drain_job(coord);
@@ -333,8 +318,7 @@ impl ChunkManager {
         self.world.chunk(coord)
     }
 
-    /// Terrain column at an absolute world coordinate, or `None` when its chunk was never
-    /// discovered.
+    /// Terrain column at an absolute world coordinate, or `None` when its chunk was never discovered.
     pub fn column_at(&self, x: i32, y: i32) -> Option<crate::terrain::TerrainColumn> {
         let coord = crate::grid::to_chunk_coord(crate::grid::WorldCoord { x, y });
         let chunk = self.world.chunk(coord)?;
@@ -540,8 +524,7 @@ impl ChunkManager {
         &self.catalog
     }
 
-    /// Injects a chunk's terrain, bypassing generation, with no entities on it: the ground an
-    /// editor starts from.
+    /// Injects a chunk's terrain, bypassing generation, with no entities on it.
     pub fn load_columns(&mut self, coord: ChunkCoord, columns: Vec<crate::terrain::TerrainColumn>) {
         self.revision += 1;
         self.drain_job(coord);
@@ -608,8 +591,7 @@ impl ChunkManager {
     }
 }
 
-/// The per-instance state a save has to carry: everything `Entity::restore` cannot rebuild from the
-/// blueprint.
+/// The per-instance state a save has to carry: everything `Entity::restore` cannot rebuild from the blueprint.
 fn saved_entity_state(entity: &Entity) -> serde_json::Value {
     let mut state = match entity.metadata().clone() {
         serde_json::Value::Object(map) => map,

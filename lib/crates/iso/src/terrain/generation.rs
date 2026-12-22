@@ -1,11 +1,8 @@
-//! Tunable first terrain generator. Saved chunks store results rather than relying on seed replay.
-
 use super::columns::{TerrainColumn, TerrainMaterial};
 use super::noise::value_noise;
 use crate::grid::{ChunkCoord, WorldCoord, chunk_rect};
 
-/// The elevation of every column of water: the world has a single level of it, however deep the
-/// noise would dig.
+/// The elevation of every column of water: the world has a single level of it, however deep the noise would dig.
 pub const WATER_LEVEL: i32 = -1;
 
 /// The seed of the world the game boots with: the domain default and the client's configuration pin it.
@@ -144,8 +141,7 @@ impl TerrainGenerator {
     }
 }
 
-/// A chunk of flat columns at one level, all of the same surface: the ground the maker starts from,
-/// laid out in the same x-major order the generator produces.
+/// A chunk of flat columns at one level, all of the same surface: the ground the maker starts from, laid out.
 pub fn flat_chunk(
     chunk: ChunkCoord,
     elevation: i32,

@@ -1,5 +1,3 @@
-//! The rows of each tab, and carrying out the trade a row stands for.
-
 use iso::economy::{
     EconomyCatalog, Market, MerchantKind, TradeError, Wallet, buy_item, buy_tool, sell_item,
 };
@@ -48,8 +46,7 @@ pub(crate) struct ShopStock<'a> {
     pub(crate) items: &'a ItemCatalog,
 }
 
-/// The rows of `tab`: what the player can sell (items villages pay for, summed over the slots, in
-/// the catalog's id order) or what is on today's shelf (cheapest first).
+/// The rows of `tab`: what the player can sell.
 pub(crate) fn rows(tab: Tab, stock: &ShopStock<'_>) -> Vec<ShopRow> {
     match tab {
         Tab::Sell => stock
@@ -122,7 +119,6 @@ pub(crate) fn rows(tab: Tab, stock: &ShopStock<'_>) -> Vec<ShopRow> {
                         tr_with("shop.level", &[("tier", &tool.tier.to_string())])
                     },
                     coins: u64::from(offer.coins),
-                    // A tool that costs too much is only greyed out: no text says why.
                     enabled: !poor,
                     note: None,
                 })

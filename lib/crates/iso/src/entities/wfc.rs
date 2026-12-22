@@ -1,5 +1,3 @@
-//! Wave function collapse placement for the blueprints the biomes do not claim.
-
 use std::collections::{HashMap, HashSet};
 
 use crate::entities::blueprint::{EntityBlueprint, EntityCatalog};
@@ -87,8 +85,7 @@ pub enum WfcError {
         /// The missing blueprint.
         blueprint: String,
     },
-    /// A `clusters` rule has no members, a scale or multiplier that is not positive and finite,
-    /// or a threshold outside `[0, 1]`.
+    /// A `clusters` rule has no members, a scale or multiplier that is not positive and finite.
     InvalidCluster {
         /// The key the rule was declared under.
         key: String,
@@ -166,8 +163,7 @@ impl std::fmt::Display for WfcError {
 
 impl std::error::Error for WfcError {}
 
-/// Where one key grows in clumps: its weight follows a smooth noise field, `inside` the clumps
-/// and `outside` between them.
+/// Where one key grows in clumps: its weight follows a smooth noise field, `inside` the clumps.
 #[derive(Clone, Debug, PartialEq, serde::Deserialize)]
 pub struct ClusterRule {
     /// The blueprints that grow in the same clumps.
@@ -232,8 +228,7 @@ impl WfcCatalog {
     }
 }
 
-/// Parses and validates the wfc content against the entity catalogue it references, and against the
-/// biomes (when given) to demand a weight for every blueprint no biome claims.
+/// Parses and validates the wfc content against the entity catalogue it references, and against the biomes.
 pub fn parse_wfc(
     json: &str,
     entities: &EntityCatalog,
@@ -432,8 +427,7 @@ pub fn claimed_by_biomes(
         .collect()
 }
 
-/// Every column of the blueprint's footprint anchored on `at`, or `None` when it runs off the
-/// chunk's columns or hits a surface it does not admit.
+/// Every column of the blueprint's footprint anchored on `at`.
 fn footprint_cells_into(
     columns: &Columns<'_>,
     at: WorldCoord,
@@ -471,8 +465,7 @@ fn footprint_cells_into(
     true
 }
 
-/// Every column of the blueprint's footprint anchored on `at`, or `None` when it runs off the
-/// chunk's columns or hits a surface it does not admit.
+/// Every column of the blueprint's footprint anchored on `at`.
 fn footprint_cells(
     columns: &Columns<'_>,
     at: WorldCoord,
@@ -570,8 +563,7 @@ fn near(point: WorldCoord, cells: &HashSet<WorldCoord>, gap: i32) -> bool {
     false
 }
 
-/// Whether placing `blueprint` anchored on `anchor` overlaps one of the `claimed` cells, or — when
-/// `candidate` is the blueprint that was placed — lands within the same-type gap of one.
+/// Whether placing `blueprint` anchored on `anchor` overlaps one of the `claimed` cells.
 fn footprint_hits(
     anchor: WorldCoord,
     blueprint: &EntityBlueprint,
@@ -590,8 +582,7 @@ fn footprint_hits(
     false
 }
 
-/// Removes from every undecided cell the possibilities whose footprint touches `claimed`, or that
-/// sit within the same-type gap of a claimed blueprint.
+/// Removes from every undecided cell the possibilities whose footprint touches `claimed`.
 fn eliminate(
     columns: &[TerrainColumn],
     catalog: &EntityCatalog,
@@ -667,8 +658,7 @@ fn roll(seed: u64, x: i32, y: i32) -> f64 {
     )
 }
 
-/// What the solver reads besides the terrain: the weights, the settlement zones that reshape them
-/// per column, and the seed its rolls come from.
+/// What the solver reads besides the terrain: the weights, the settlement zones that reshape them per column.
 #[derive(Clone, Copy)]
 pub struct WfcContent<'a> {
     /// The weight of every blueprint and of nothing growing.
@@ -696,8 +686,7 @@ impl<'a> WfcContent<'a> {
     }
 }
 
-/// The weight of each blueprint on each column: the catalogue's weight times the multiplier of the
-/// zone covering the column and the clump field of its key.
+/// The weight of each blueprint on each column: the catalogue's weight times the multiplier.
 struct ZoneWeights {
     base: Vec<f64>,
     per_cell: Option<Vec<Vec<f64>>>,
@@ -797,8 +786,7 @@ enum SolveStage {
     Done,
 }
 
-/// The solve of one chunk as steps, so it can be spread over frames. It holds no borrow of its
-/// inputs: the caller hands the same ones to every step.
+/// The solve of one chunk as steps, so it can be spread over frames.
 pub struct WfcSolve {
     weights: ZoneWeights,
     caps: Caps,
@@ -844,8 +832,7 @@ impl WfcSolve {
         self.stage == SolveStage::Done
     }
 
-    /// Does the next unit of work with the inputs `new` was given; returns whether the solve is
-    /// done and its entities can be taken with [`finish`](Self::finish).
+    /// Does the next unit of work with the inputs `new` was given; returns whether the solve is done.
     pub fn advance(
         &mut self,
         columns: &[TerrainColumn],

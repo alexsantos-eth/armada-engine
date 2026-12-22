@@ -1,5 +1,3 @@
-//! Terrain views consume already generated columns.
-
 use iso::terrain::TerrainMaterial;
 
 /// Every terrain material, in the order the view's arrays index them.

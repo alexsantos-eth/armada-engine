@@ -1,5 +1,3 @@
-//! Asset manifest: a versioned description of the rasterized atlas and its sprites.
-
 pub mod ink;
 pub mod layout;
 pub mod manifest;

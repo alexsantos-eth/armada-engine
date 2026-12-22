@@ -1,6 +1,3 @@
-//! Determinism contract: the same seed gives the same world and the same crowd, whatever the thread
-//! timing, the `HashMap` iteration order of a run or the order chunks are asked for.
-
 use iso::entities::EntityCatalog;
 use iso::grid::{ChunkCoord, WorldCoord};
 use iso::npc::{Npcs, spawn_npcs};
@@ -74,7 +71,6 @@ fn chunk_at(world: &serde_json::Value, cx: i32, cy: i32) -> serde_json::Value {
 fn the_same_seed_streams_the_same_world_every_run() {
     let focus = ChunkCoord { cx: 0, cy: 0 };
     let first = world_around(42, focus);
-    // Fresh managers hash with fresh `RandomState`s and race their placement threads anew.
     for _ in 0..3 {
         assert_eq!(first, world_around(42, focus));
     }
@@ -130,7 +126,6 @@ fn crowd_after(seed: u64, ticks: u32, birth_order: &[ChunkCoord]) -> String {
     });
     assert!(!crowd.is_empty(), "somebody was born in the neighbourhood");
     let player = WorldCoord { x: 0, y: 0 };
-    // In two uneven bites: stepping must not depend on how the ticks are batched.
     crowd.step(&ground, player, ticks / 3);
     crowd.step(&ground, player, ticks - ticks / 3);
     crowd
@@ -175,7 +170,6 @@ fn another_seed_walks_another_crowd() {
 fn ensure_entities_places_a_chunk_without_waiting_for_the_poll() {
     let mut manager = manager(42);
     manager.set_single_focus(ChunkCoord { cx: 0, cy: 0 });
-    // One frame discovers chunks and starts their placement threads; none is polled yet.
     let found = manager.tick();
     let coord = *found.first().expect("a chunk was discovered");
     manager.ensure_entities(coord);

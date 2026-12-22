@@ -1,5 +1,3 @@
-//! The game's state and its boot: world, player, camera, artwork and saves.
-
 use iso::assets::{AssetManifest, validate_manifest};
 use iso::camera::{Camera, CameraFocus};
 use iso::entities::{EntityCatalog, validate_catalog};
@@ -141,7 +139,6 @@ pub(crate) struct Game {
     pub(crate) perf: PerfLog,
     pub(crate) audio: MacroquadAudio,
     /// The motion state the audio layer last reacted to, one frame behind `player.motion`.
-    /// The look-around view the player drags and zooms, and the input it last saw.
     pub(crate) camera_rig: crate::game::camera_rig::CameraRig,
     pub(crate) look: crate::game::camera_rig::LookInput,
     pub(crate) last_motion: Option<iso::player::PlayerMotionType>,
@@ -149,8 +146,7 @@ pub(crate) struct Game {
     pub(crate) touch: TouchControls,
     /// The logical world clock; only the fixed step advances it.
     pub(crate) clock: WorldClock,
-    /// A phase picked by hand (the maker's light setting or a scene), overriding the clock;
-    /// `None` means the phase follows the game clock.
+    /// A phase picked by hand (the maker's light setting or a scene), overriding the clock.
     pub(crate) phase_override: Option<iso::lighting::BakePhase>,
     pub(crate) tile_metrics: SceneMetrics,
     /// The editing session, on the `/maker` route only; `None` plays the streamed world.
@@ -165,8 +161,7 @@ pub(crate) struct Game {
     pub(crate) streams: bool,
     /// Whether this run loads and writes the player's save.
     pub(crate) persists: bool,
-    /// Whether what is on screen is generated and its shadows are baked and faded in, as of the end
-    /// of the last frame.
+    /// Whether what is on screen is generated and its shadows are baked and faded in, as of the end.
     pub(crate) lit: bool,
     /// The chunks the last frame drew, so a scripted report lists what its shots show.
     pub(crate) shown: Vec<iso::grid::ChunkCoord>,
@@ -174,8 +169,7 @@ pub(crate) struct Game {
     pub(crate) hide_player: bool,
     /// Whether a scripted scene leaves the wisp and its light out of the picture.
     pub(crate) hide_wisp: bool,
-    /// Whether the player is wearing the jetpack: equipment the development surfaces toggle, until
-    /// it is an item found in the world.
+    /// Whether the player is wearing the jetpack: equipment the development surfaces toggle.
     pub(crate) jetpack: bool,
     /// What can be carried, the tools and which entities yield what (`data/items.json`).
     pub(crate) items: iso::items::ItemCatalog,
@@ -189,8 +183,7 @@ pub(crate) struct Game {
     pub(crate) market: iso::economy::Market,
     /// The shop the player has open, if any; never saved.
     pub(crate) shop: Option<crate::shop::Shop>,
-    /// The shop tab a press just switched to, drawn sunk until the pointer is let go: the list
-    /// changes size with the tab, so the tab moves from under the pointer.
+    /// The shop tab a press just switched to, drawn sunk until the pointer is let go: the list changes size.
     pub(crate) shop_pressed: Option<crate::shop::Tab>,
     /// Pixels of blur behind an open menu this frame (see `rendering::backdrop`).
     pub(crate) menu_blur: f32,
@@ -212,7 +205,7 @@ pub(crate) struct Game {
     pub(crate) market_marks: Vec<crate::shop::MarketMark>,
     /// What a scripted run asked of the shop since the last frame.
     pub(crate) scripted_trade: Vec<iso::testbed::SceneTrade>,
-    /// The work on what is in reach; never saved, a reload starts the harvest over.
+    /// The work on what is in reach; never saved.
     pub(crate) harvester: iso::harvest::Harvester,
     /// What the harvest did on the last fixed step, for the prompt.
     pub(crate) harvest_status: iso::harvest::HarvestStatus,
@@ -230,8 +223,7 @@ pub(crate) struct Game {
     pub(crate) pending_sparks: Option<iso::items::ItemRarity>,
     /// What the player picked up since the last frame was drawn, for the HUD's flights.
     pub(crate) pending_gains: Vec<iso::drops::StackGain>,
-    /// The exported UI kit the HUD draws with; `None` when `content/ui/` cannot be loaded (the
-    /// plain hotbar draws instead).
+    /// The exported UI kit the HUD draws with; `None` when `content/ui/` cannot be loaded.
     pub(crate) clay_skin: Option<crate::ui::ClaySkin>,
     /// The HUD's animations.
     pub(crate) clay_hud: crate::ui::ClayHud,
@@ -241,12 +233,10 @@ pub(crate) struct Game {
     pub(crate) drop_views: crate::harvest::drop_view::DropViews,
     /// The shake of what the player strikes and the bursts of chips due; view state.
     pub(crate) impacts: crate::harvest::impact::Impacts,
-    /// The pieces each gatherable entity is built from (`content/json/entity-parts.json`), and the
-    /// entities coming apart into them; view state.
+    /// The pieces each gatherable entity is built from (`content/json/entity-parts.json`).
     pub(crate) entity_parts: iso::debris::PartsCatalog,
     pub(crate) debris: crate::harvest::debris_view::DebrisView,
-    /// Real time the wind has been blowing, for the sway of what reacts to it; accumulates frame
-    /// time like the clouds and the dust, independent of the fixed step.
+    /// Real time the wind has been blowing, for the sway of what reacts to it.
     pub(crate) wind_ms: f64,
     /// Real time since a bird last sang, for the gap between calls.
     pub(crate) since_bird_call_ms: f64,
@@ -257,9 +247,7 @@ pub(crate) struct Game {
 }
 
 impl Game {
-    /// Boots the game: loads the catalog and the artwork, restores the save if there is one,
-    /// generates the spawn area and frames the player. `landed` is the seed of the world a ship
-    /// landed on: it wins over a fresh or saved seed, and a save of another world is not restored.
+    /// Boots the game: loads the catalog and the artwork, restores the save if there is one.
     pub(crate) async fn new(
         route: Route,
         scene: Option<&iso::testbed::Scene>,
@@ -271,8 +259,6 @@ impl Game {
         validate_catalog(&catalog).expect("entity catalog validates");
         let items_json = include_str!("../../data/items.json");
         let items = iso::items::parse_items(items_json, &catalog).expect("item content validates");
-        // The loading screen shows the planet picture and is drawn with the kit, so
-        // those load first; a scripted scene is captured, not watched, and skips the screen.
         let loading = scene.is_none();
         let plain = crate::ui::LoadingScreen::new(loading, None, None);
         let backdrop = plain
@@ -433,7 +419,6 @@ impl Game {
         let flushed = crate::save::flush_requested();
         let keeps_save = route.keeps_the_save() && !flushed;
         let (fresh, save) = if route.keeps_the_save() && flushed {
-            // `FLUSH` asks for a world that is never saved, not for the default one.
             (Some(crate::save::clock_seed()), None)
         } else if keeps_save {
             let fresh = take_fresh_seed();
@@ -529,14 +514,12 @@ impl Game {
         manager.set_biomes(world_biomes);
         manager.set_wfc(wfc_catalog);
         manager.set_settlements(world_settlements);
-        // No threads on the web: the placement of a new chunk goes a few milliseconds per frame.
         #[cfg(target_arch = "wasm32")]
         manager.set_placement_budget(iso::world::PlacementBudget {
             now_ms: || get_time() * 1000.0,
             ms_per_frame: 3.0,
         });
 
-        // The editor opens one flat chunk, unless it was asked for the world of a seed.
         let blank = scene.map_or(route.edits_the_world() && landed.is_none(), |scene| {
             scene.world == iso::testbed::SceneWorld::Blank
         });
@@ -629,7 +612,6 @@ impl Game {
 
         prevent_quit();
 
-        // The editor route opens a session; so does a scene that asks to look at its menus.
         let scene_maker = scene.and_then(|scene| scene.maker.as_ref());
         let maker = (route.edits_the_world() || scene_maker.is_some()).then(|| {
             let session = if blank {

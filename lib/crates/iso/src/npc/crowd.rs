@@ -1,5 +1,3 @@
-//! Everybody alive right now: born with their chunk, stepped together, gone with their chunk.
-
 use std::collections::HashSet;
 
 use super::wander::{Npc, step_npc};
@@ -19,8 +17,7 @@ pub struct Npcs {
 }
 
 impl Npcs {
-    /// Matches the crowd to the chunks in `live`: the characters at home in a chunk that left are
-    /// dropped, and `spawn` gives birth to those of a chunk that arrived.
+    /// Matches the crowd to the chunks in `live`: the characters at home in a chunk that left are dropped.
     pub fn sync(
         &mut self,
         live: &[ChunkCoord],
@@ -49,14 +46,12 @@ impl Npcs {
         changed
     }
 
-    /// Tells the crowd where a running player is (`None` when nobody is running), for the animals
-    /// that bolt from one.
+    /// Tells the crowd where a running player is (`None` when nobody runs).
     pub fn set_threat(&mut self, threat: Option<WorldCoord>) {
         self.threat = threat;
     }
 
-    /// Tells the crowd where the player's body is and its feet's level (`None` when it does not
-    /// push anybody), so that the characters it presses on give way.
+    /// Tells the crowd where the player's body is and its feet's level (`None` when it does not push anybody).
     pub fn set_presser(&mut self, presser: Option<(GridPoint, f64)>) {
         self.presser = presser;
     }

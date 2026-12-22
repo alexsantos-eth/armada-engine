@@ -37,12 +37,13 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
   - Firma: `pub fn pave(columns: &mut [TerrainColumn], streets: &[bool]) -> usize {`
 - [`place_stairs`](roads.rs) — Convierte en gradas todo bloque de camino que queda un nivel por encima del camino de al lado, y devuelve cuántas colocó. La regla es `terrain::stairs_direction`, leída sobre una instantánea del camino anterior a cualquier cambio, así que una cuesta de varios niveles sale igual en cualquier orden de recorrido.
   - Firma: `pub fn place_stairs(columns: &mut [TerrainColumn]) -> usize {`
+- [`level_widenings`](roads.rs) — De las columnas extra del camino principal conserva solo las de terreno llano: la casilla y la calle que ensancha.
+  - Firma: `pub fn level_widenings( columns: &[TerrainColumn], streets: &[bool], widenings: &[bool], ) -> Vec<bool> {`
 
 #### Tipos
 
 - [`RoadConnector`](roads.rs) — Estructura que pide una entrada conectada a la red de caminos.
   - Declaración: `pub struct RoadConnector { ... }`
-
 
 ## Detalles de implementación
 

@@ -1,5 +1,3 @@
-//! The order of one frame: update the world, assemble the scene, draw it, paint the overlay.
-
 use iso::services::AudioService;
 use macroquad::prelude::*;
 
@@ -19,8 +17,7 @@ fn action_pressed(layout: &crate::ui::HudLayout) -> bool {
         })
 }
 
-/// How long a scripted frame counts as, whatever the window measured: one fixed step, so a scene's
-/// shots do not depend on how fast the machine drew them.
+/// How long a scripted frame counts as, whatever the window measured: one fixed step.
 const SCRIPTED_FRAME_MS: f64 = iso::simulation::STEP_MS;
 
 /// The instants the loop takes through a frame, in macroquad's seconds.
@@ -31,8 +28,7 @@ struct FrameMarks {
     after_draw: f64,
 }
 
-/// The frame's measurements for the perf log: each section's cost is the gap between two of the
-/// marks the loop took, in milliseconds.
+/// The frame's measurements for the perf log: each section's cost is the gap between two.
 fn frame_sample(
     frame_ms: f64,
     marks: FrameMarks,
@@ -55,8 +51,7 @@ fn frame_sample(
     }
 }
 
-/// Runs the game until the player quits, or until the editor asks to start a world: then it
-/// returns what to open.
+/// Runs the game until the player quits or the editor asks to start a world.
 pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::WorldStart> {
     let scripted = game.script.is_some();
     let initial_phase = game
@@ -117,7 +112,6 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
             view.projection.tile_height as f32,
         );
         if let Some(material) = game.material.as_ref() {
-            // The fires shape the faces only at night; by day their glow in the grade is enough.
             let shaping = crate::lighting::fire_light::at_night(&lamps, game.night_share);
             material.set_light(
                 (grade.sun, game.night_share),
@@ -147,8 +141,6 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
         draw_sorted(&mut game.atlas, game.material.as_ref(), &mut game.draws);
         game.draw_clouds(frame_ms, &view.projection);
         game.draw_light_shafts(frame_ms, effective_phase, grade.sun, &view.projection);
-        // The icon over a market stays out of the lens pass so it always reads sharp; while a
-        // menu blurs the world it goes into the scene and blurs with it.
         let marks_in_scene = game.menu_open() || game.menu_blur > 0.0 || game.mode_choice.is_some();
         if marks_in_scene && let Some(skin) = game.clay_skin.as_ref().filter(|_| game.streams) {
             crate::ui::draw_market_marks(skin, &game.market_marks, game.clay_hud.clock_ms);
@@ -171,12 +163,9 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
                 frame_ms,
             ),
         };
-        // The light of windows and doors is gathered in a target of its own, hiding pixel by pixel
-        // behind what stands in front, so the grade blurs it with the scene.
         let glow_on = depth_drawn && game.atlas.has_glow_material() && {
             let queue = &mut game.glow_queue;
             queue.clear();
-            // Taken out in order: a flame's bands are drawn rim first, core last.
             queue.extend(game.emissive.extract_if(.., |draw| {
                 matches!(draw.kind, crate::assets::sprites::DrawKind::Glow { .. })
             }));
@@ -200,10 +189,7 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
             game.menu_blur,
             (&lamps, tile),
         );
-        // What glows at night goes over the graded scene, so the night tint never darkens it.
         if !game.emissive.is_empty() {
-            // Without a depth map the light is drawn over the screen and hides by what covers its
-            // corners; with one it already went through its own target.
             if !glow_on {
                 crate::assets::sprites::hide_behind_scene(
                     &game.atlas,
@@ -226,7 +212,6 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
         {
             let chest = game.player_chest(&view);
             let at = crate::harvest::hud_frame::screen_share(chest.x, chest.y, width, height);
-            // The work progress appears just above the player while they harvest.
             let progress_at = game.harvest_status.target().map(|_target| {
                 let chest = game.player_chest(&view);
                 (chest.x as f32, chest.y as f32)
@@ -250,7 +235,6 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
                 frame.action.is_some() && !game.menu_open() && action_pressed(&layout);
             game.clay_hud
                 .keep_one_menu(game.shop.is_some(), game.editor_menu_open());
-            // The minimap follows the player and is painted again when they change column.
             if game.clay_hud.minimap_open {
                 let column = iso::player::physics::get_player_column(iso::projection::GridPoint {
                     x: game.player.x,
@@ -288,17 +272,13 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
                         .store(&grid, &skin.palette.map, centre, marks);
                 }
             }
-            // The day dial reads the game clock, and the phase that rules the light.
             if game.clay_hud.clock_open {
                 game.clay_hud.dial.set(
                     iso::time::DayDial::at(game.clock.tick, effective_phase),
                     &skin.palette.phases,
                 );
             }
-            // The backpack opens from a press on its icon or from the I key; Escape closes it.
-            // While the shop is open it is the menu on screen, so the backpack waits.
             if game.shop.is_none() {
-                // A press on the editor's menu belongs to the menu, whatever lies under it.
                 let presses: Vec<Touch> = crate::game::shop::pointer_taps()
                     .into_iter()
                     .filter(|(x, y)| {
@@ -315,7 +295,6 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
                     })
                     .collect();
                 let typing = game.maker.as_ref().is_some_and(|session| session.typing());
-                // The minimap is no menu: its compass and its key work whenever none is open.
                 let map_sound = if game.menu_open() {
                     None
                 } else if is_key_pressed(KeyCode::M) && !typing {

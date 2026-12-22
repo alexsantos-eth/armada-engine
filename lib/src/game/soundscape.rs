@@ -1,6 +1,3 @@
-//! The beds of the world, mixed once a frame from where the player stands: the wind of the biome
-//! and the geysers on screen.
-
 use iso::entities::EntityEffect;
 use iso::projection::GridPoint;
 use iso::services::soundscape::{
@@ -23,8 +20,7 @@ fn point_of(spot: &FireSpot) -> GridPoint {
     }
 }
 
-/// The steam of the geysers in `effects`, heard from `listener` at `time_ms` of the wind clock the
-/// jets are drawn by, so the sound swells with the burst on screen.
+/// The steam of the geysers in `effects`, heard from `listener` at `time_ms`.
 pub(crate) fn geyser_level_at(listener: GridPoint, effects: &[EffectSpot], time_ms: f64) -> f64 {
     combined(
         effects
@@ -47,8 +43,7 @@ pub(crate) fn flies_level_at(listener: GridPoint, effects: &[EffectSpot]) -> f64
     )
 }
 
-/// The birdsong of trees at `trees` (cell centres), heard from `listener`, scaled by how much birds
-/// sing in this phase (`phase_level`, from `bird_level`).
+/// The birdsong of trees at `trees` (cell centres), heard from `listener`, scaled by how much birds sing.
 pub(crate) fn birds_level(listener: GridPoint, trees: &[GridPoint], phase_level: f64) -> f64 {
     phase_level
         * combined(
@@ -59,9 +54,7 @@ pub(crate) fn birds_level(listener: GridPoint, trees: &[GridPoint], phase_level:
 }
 
 impl Game {
-    /// Now and then a bird in the trees around sings one phrase, at the volume of the birdsong
-    /// there: never within `BIRD_CALL_GAP_MS` of the last one, and rarer with fewer trees or less
-    /// light.
+    /// Now and then a bird in the trees around sings one phrase, at the volume of the birdsong there.
     fn maybe_call_a_bird(
         &mut self,
         listener: GridPoint,
@@ -88,8 +81,7 @@ impl Game {
             .play_with_volume(SoundEvent::BirdCall(phrase.min(BIRD_CALLS - 1)), level);
     }
 
-    /// Now and then, at night on grass, a cricket chirps one phrase: more often than the birds
-    /// call, never within `CRICKET_CALL_GAP_MS` of the last one.
+    /// Now and then, at night on grass, a cricket chirps one phrase: more often than the birds call.
     fn maybe_chirp_a_cricket(
         &mut self,
         listener: GridPoint,
@@ -113,8 +105,7 @@ impl Game {
         self.audio.play(SoundEvent::CricketCall);
     }
 
-    /// Mixes the beds for this frame from the player's position and eases each one there over
-    /// `frame_ms`.
+    /// Mixes the beds for this frame from the player's position and eases each one there over `frame_ms`.
     pub(crate) fn update_soundscape(&mut self, frame_ms: f64) {
         self.audio.poll_ambient();
         let listener = GridPoint {

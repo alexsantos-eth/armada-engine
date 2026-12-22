@@ -1,5 +1,3 @@
-//! Deterministic value noise sampled in absolute world coordinates.
-
 fn hash(seed: u64, x: i64, y: i64) -> u64 {
     let mut value = seed
         ^ (x as u64).wrapping_mul(0x9e37_79b9_7f4a_7c15)
@@ -13,8 +11,7 @@ fn lattice(seed: u64, x: i64, y: i64) -> f64 {
     (hash(seed, x, y) >> 11) as f64 / ((1_u64 << 53) - 1) as f64
 }
 
-/// The lattice value of one integer point, for anything that wants an unrelated number per column
-/// rather than a smooth field: the scatter inside a clump of plants, say.
+/// The lattice value of one integer point, for anything.
 pub fn lattice_at(seed: u64, x: i64, y: i64) -> f64 {
     lattice(seed, x, y)
 }

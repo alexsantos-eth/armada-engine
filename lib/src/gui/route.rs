@@ -1,5 +1,3 @@
-//! Which web route the page is served from, and what that route runs.
-
 /// What this process runs.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Route {
@@ -15,8 +13,7 @@ pub(crate) enum Route {
 }
 
 impl Route {
-    /// Whether the player can show or hide the stats with the `H` key; the editor has its own
-    /// switch in the settings.
+    /// Whether the player can show or hide the stats with the `H` key.
     pub(crate) fn toggles_overlay(self) -> bool {
         matches!(self, Self::Plain)
     }
@@ -68,8 +65,7 @@ fn browser_path() -> Option<String> {
     String::from_utf8(output).ok()
 }
 
-/// The route rule: `/maker` is the editor, `/space` the space minigame, optionally with a trailing
-/// slash; everything else is the plain presentation.
+/// The route rule: `/maker` is the editor, `/space` the space minigame, optionally with a trailing slash.
 #[cfg(any(target_arch = "wasm32", test))]
 fn route_for_path(path: &str) -> Route {
     match path.trim_end_matches('/') {
@@ -79,8 +75,7 @@ fn route_for_path(path: &str) -> Route {
     }
 }
 
-/// The route a native run takes: the game as it is presented, unless its arguments ask for the
-/// editor, for the space minigame, or for a scripted scene.
+/// The route a native run takes: the game as it is presented, unless its arguments ask for the editor.
 #[cfg(any(not(target_arch = "wasm32"), test))]
 fn native_route<'a>(arguments: impl Iterator<Item = &'a String>) -> Route {
     let mut route = Route::Plain;

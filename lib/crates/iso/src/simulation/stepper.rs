@@ -1,5 +1,3 @@
-//! Convert variable real frame time into fixed logical steps.
-
 use crate::time::TICKS_PER_SECOND;
 
 pub const STEP_MS: f64 = 1000.0 / TICKS_PER_SECOND as f64;
@@ -71,10 +69,7 @@ impl FixedStepper {
         steps
     }
 
-    /// Like [`consume_frame`](Self::consume_frame), but a frame that falls short of a tick still
-    /// takes one by borrowing the rest of it: the input of this frame reaches the simulation now
-    /// instead of at the next tick boundary. The borrowed time is repaid out of the next frames,
-    /// so the tick count over any span of real time is the same as without borrowing.
+    /// Like [`consume_frame`](Self::consume_frame), but a frame that falls short.
     pub fn consume_frame_early(&mut self, elapsed_ms: f64) -> u64 {
         let steps = self.consume_frame(elapsed_ms);
         if steps > 0 || self.paused || self.accumulator_ms < 0.0 || !elapsed_ms.is_finite() {

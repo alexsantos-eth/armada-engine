@@ -1,5 +1,3 @@
-//! The inventory's part of a save's `systems`: the slots and the tools, versioned on their own.
-
 use crate::inventory::{Inventory, ItemStack, Toolbelt};
 use crate::items::ItemCatalog;
 
@@ -55,8 +53,7 @@ pub fn with_carried(mut systems: serde_json::Value, carried: &Carried) -> serde_
     serde_json::json!({ INVENTORY_PART: value })
 }
 
-/// The load a save's `systems` records, in an inventory of `capacity` slots, or `None` when the
-/// save predates the part or carries a version this engine does not read.
+/// The load a save's `systems` records, in an inventory of `capacity` slots.
 pub fn saved_carried(
     systems: &serde_json::Value,
     capacity: usize,

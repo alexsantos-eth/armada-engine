@@ -1,13 +1,10 @@
-//! macOS `.app` bundle layout: where assets and saves live when the game runs from one.
-
 use std::path::{Path, PathBuf};
 
 use crate::game::config::GAME_TITLE;
 
 const SAVE_FILE: &str = "saves/iso_save.json";
 
-/// The `Contents/Resources` directory holding `exe`, when `exe` looks like the binary of a macOS
-/// application bundle and that directory exists.
+/// The `Contents/Resources` directory holding `exe`, when `exe` looks like the binary.
 fn resources_of(exe: &Path, is_dir: &dyn Fn(&Path) -> bool) -> Option<PathBuf> {
     let macos = exe.parent()?;
     if macos.file_name()? != "MacOS" {
@@ -27,8 +24,7 @@ fn bundle_resources() -> Option<PathBuf> {
     resources_of(&exe, &|path| path.is_dir())
 }
 
-/// Picks where an asset is fetched from: the working directory when it exists there, else the
-/// bundle's candidate, else the relative path itself.
+/// Picks where an asset is fetched from: the working directory when it exists there.
 fn decide_asset(path: &str, cwd_hit: bool, bundle_hit: Option<PathBuf>) -> String {
     if cwd_hit {
         return path.to_owned();
@@ -36,9 +32,7 @@ fn decide_asset(path: &str, cwd_hit: bool, bundle_hit: Option<PathBuf>) -> Strin
     bundle_hit.map_or_else(|| path.to_owned(), |hit| hit.to_string_lossy().into_owned())
 }
 
-/// Where a CWD-relative asset path is fetched from: as-is when it exists next to the working
-/// directory (development), from the bundle's `Contents/Resources` when running inside a `.app`,
-/// and as-is otherwise, leaving the failure mode unchanged.
+/// Where a CWD-relative asset path is fetched from: as-is when it exists next to the working directory.
 pub(crate) fn asset_path(path: &str) -> String {
     let hit = bundle_resources()
         .map(|resources| resources.join(path))
@@ -46,8 +40,7 @@ pub(crate) fn asset_path(path: &str) -> String {
     decide_asset(path, Path::new(path).exists(), hit)
 }
 
-/// Picks where the save lives: the per-user support directory inside a bundle when a home directory
-/// is known, else the development path.
+/// Picks where the save lives: the per-user support directory inside a bundle when a home directory is known.
 fn decide_save(home: Option<PathBuf>, inside_bundle: bool, title: &str) -> PathBuf {
     if inside_bundle && let Some(home) = home {
         return home
@@ -65,8 +58,7 @@ fn home_dir() -> Option<PathBuf> {
         .map(PathBuf::from)
 }
 
-/// Where the save file lives: the per-user support directory when running inside a bundle, or the
-/// development `saves/iso_save.json` relative to the working directory otherwise.
+/// Where the save file lives: the per-user support directory when running inside a bundle.
 pub(crate) fn save_path() -> PathBuf {
     decide_save(home_dir(), bundle_resources().is_some(), GAME_TITLE)
 }

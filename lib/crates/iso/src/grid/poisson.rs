@@ -1,5 +1,3 @@
-//! Blue-noise scatter over the world's columns: a Poisson disk sampling that no order can change.
-
 use crate::grid::{WorldCoord, WorldRect};
 use crate::terrain::{derive_seed, noise::lattice_at};
 
@@ -20,8 +18,7 @@ struct Candidate {
 }
 
 impl PoissonScatter {
-    /// A scatter of the world of `seed` on the stream `label`, offering one candidate per block of
-    /// `step` columns and never letting a sample reach farther than `max_radius`.
+    /// A scatter of the world of `seed` on the stream `label`, offering one candidate per block.
     pub fn new(seed: u64, label: &str, step: i32, max_radius: f64) -> Self {
         Self {
             candidate: derive_seed(seed, &format!("{label}:candidate")),
@@ -47,8 +44,7 @@ impl PoissonScatter {
         }
     }
 
-    /// Whether `one` yields to `other`: the stronger priority wins, and a tie is broken by the
-    /// column itself so that two blocks never both yield or both stand.
+    /// Whether `one` yields to `other`: the stronger priority wins, and a tie is broken by the column itself.
     fn yields_to(one: &Candidate, other: &Candidate) -> bool {
         (other.priority, other.at.x, other.at.y) > (one.priority, one.at.x, one.at.y)
     }

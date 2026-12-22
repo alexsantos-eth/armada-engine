@@ -1,9 +1,3 @@
-//! One star system: star, planets on circular orbits, meteor belts, a jump gate and a spawn pose.
-//!
-//! Units are world units and seconds. Orbits lie around the y axis. Generation lays out radial
-//! slots outward from the star, so planet orbit bands (orbit ± approach radius) and belts never
-//! overlap each other or the star.
-
 use super::galaxy::SystemId;
 use super::math::{Pose, Rng, Vec3, cos, sin, yaw_toward};
 use std::f32::consts::TAU;

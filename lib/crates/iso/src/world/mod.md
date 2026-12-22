@@ -115,6 +115,10 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 
 - [`unload_chunk`](chunk_manager.rs) — Descubre o devuelve la forma guardada del chunk; `None` si no estaba descubierto.
   - Firma: `pub fn unload_chunk(&mut self, coord: ChunkCoord) -> Option<crate::world::save::SavedChunk> {`
+- [`ChunkManager::set_placement_budget`](chunk_manager.rs) — Corre la colocación por pasos en este hilo, dentro de `budget` de cada `tick`, en vez de en un hilo aparte.
+  - Firma: `pub fn set_placement_budget(&mut self, budget: PlacementBudget) {`
+- [`ChunkManager::ensure_entities`](chunk_manager.rs) — Se asegura de que las entidades de un `coord` descubierto estén colocadas, esperando.
+  - Firma: `pub fn ensure_entities(&mut self, coord: ChunkCoord) {`
 
 ### `save.rs`
 

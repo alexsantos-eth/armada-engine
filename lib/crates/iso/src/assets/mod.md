@@ -67,6 +67,10 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 
 - [`sway_band`](layout.rs) — La pieza de `layout` por encima (`top: true`), o por debajo, de la línea horizontal en `cut` (fracción de la altura desde el borde superior, limitada a `(0, 1)`; `None` si el corte no separa nada). El borde lejano de la pieza superior queda `shear` píxeles a la derecha de donde estaría; el borde sobre el corte no se mueve, de modo que la copa se inclina alrededor del corte y el tronco queda quieto.
   - Firma: `pub fn sway_band( layout: SpriteLayout, cut: f64, shear: f64, top: bool, ) -> Option<SpriteBand> {`
+- [`wavy_bands`](layout.rs) — El cuadrilátero `corners` cortado por una línea ondulada en tiras verticales finas: las piezas de arriba o de abajo.
+  - Firma: `pub fn wavy_bands( corners: [(f64, f64); 4], cut: f64, wave: (f64, f64, f64), strips: usize, top: bool, ) -> Vec<SpriteBand> {`
+- [`sway_cut`](layout.rs) — La parte de `band`, una pieza de `layout`, por encima o por debajo de la línea horizontal en `cut`.
+  - Firma: `pub fn sway_cut( band: SpriteBand, layout: SpriteLayout, cut: f64, shear: f64, top: bool, ) -> Option<SpriteBand> {`
 
 ### `manifest.rs`
 
@@ -136,7 +140,12 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 
 - [`STAIRS_BLOCK_SOURCES`](terrain_sprites.rs) — Ruta del bloque de gradas para cada dirección hacia la que sube la escalera, en el orden del contrato (+x, +y, −x, −y). Cada archivo está dibujado en su propia orientación, nunca espejado, así que las caras iluminadas y las sombreadas se quedan donde las pone el sol.
   - Declaración: `pub const STAIRS_BLOCK_SOURCES: [(WorldCoord, &str); 4] = [...];`
-
+- [`WIDE_PATH_BLOCK_SOURCES`](terrain_sprites.rs) — Los bloques del camino de dos columnas, según la máscara de conexión.
+  - Declaración: `pub const WIDE_PATH_BLOCK_SOURCES: [&str; 16];`
+- [`SNOW_PATH_BLOCK_SOURCES`](terrain_sprites.rs) — Los mismos caminos puestos sobre nieve, para los biomas nevados.
+  - Declaración: `pub const SNOW_PATH_BLOCK_SOURCES: [&str; 16];`
+- [`SNOW_WIDE_PATH_BLOCK_SOURCES`](terrain_sprites.rs) — El camino de dos columnas puesto sobre nieve, según la máscara (véase `WIDE_PATH_BLOCK_SOURCES`).
+  - Declaración: `pub const SNOW_WIDE_PATH_BLOCK_SOURCES: [&str; 16];`
 
 ## Detalles de implementación
 
@@ -149,8 +158,6 @@ Esta sección cubre las funciones y constantes internas de producción. Describe
 - [`ink_box`](ink.rs) — Una caja medida, en las unidades propias de la plantilla, tal como la recoge el manifiesto: relativa al centro del suelo de la casilla de ancla y desplazada hacia atrás a lo largo de la huella.
   - Firma: `fn ink_box(left: f64, top: f64, width: f64, height: f64, footprint: (i32, bool)) -> InkBox {`
 
-- [`footprint_of`](ink.rs) — Hasta dónde se extiende la huella desde su ancla y a lo largo de cuál de los ejes del dibujo.
-  - Firma: `fn footprint_of(tiles: Option<&str>) -> (i32, bool) {`
 
 - [`tile_counts`](ink.rs) — Las tres cuentas de una cadena de huella, cada una al menos uno: casillas a lo largo del eje x del dibujo, casillas a lo largo de su eje y, y bloques de alto.
   - Firma: `fn tile_counts(tiles: Option<&str>) -> (i32, i32, i32) {`

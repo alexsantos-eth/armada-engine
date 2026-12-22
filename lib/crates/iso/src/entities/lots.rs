@@ -1,5 +1,3 @@
-//! The lots of a settlement: one building raised on every plot the block grid lays out.
-
 use crate::entities::blueprint::EntityCatalog;
 use crate::entities::entity::{Entity, get_shape_footprint};
 use crate::entities::placement::{PlacementContext, find_placement};
@@ -67,8 +65,7 @@ fn lots_of_block(lot: &Lot, settlements: &WorldSettlements) -> Vec<Lot> {
         .collect()
 }
 
-/// Whether `lot` is one of the (at most) [`MAX_SHOPS_PER_BLOCK`] lots of its block that may raise a
-/// shop: the ones whose anchors hash lowest, so the cap holds the same whichever chunk asks.
+/// Whether `lot` is one of the (at most) [`MAX_SHOPS_PER_BLOCK`] lots of its block that may raise a shop.
 fn may_be_shop(lot: &Lot, settlements: &WorldSettlements, stream: u64) -> bool {
     let rank = |other: &Lot| {
         lattice_at(stream, i64::from(other.anchor.x), i64::from(other.anchor.y)).to_bits()
@@ -81,8 +78,7 @@ fn may_be_shop(lot: &Lot, settlements: &WorldSettlements, stream: u64) -> bool {
         < MAX_SHOPS_PER_BLOCK
 }
 
-/// Dresses the columns of a 2×2 plot its building leaves free: a roll per column, the front one
-/// kept low so nothing hides the building behind it.
+/// Dresses the columns of a 2×2 plot its building leaves free: a roll per column, the front one kept low.
 fn dress_plot(
     lot: &Lot,
     taken: &[WorldCoord],
@@ -163,9 +159,7 @@ fn dress_plot(
     dressed
 }
 
-/// Raises one building on every lot whose anchor lies in `columns`, picked by its zone's lot
-/// weights; a pick that does not fit gives way to the next one until none is left. A 2×2 plot puts
-/// its building at the back and dresses the columns that remain.
+/// Raises one building on every lot whose anchor lies in `columns`, picked by its zone's lot weights.
 pub fn raise_lots(
     columns: &[TerrainColumn],
     catalog: &EntityCatalog,
@@ -181,8 +175,6 @@ pub fn raise_lots(
     }
     let stream = derive_seed(content.seed, LOT_LABEL);
     let shop_stream = derive_seed(content.seed, SHOP_LABEL);
-    // A plot belongs to the chunk of its back column, where its building stands: a plot straddling
-    // two chunks is raised by the one that holds the building, not lost to both.
     let reaching = WorldRect {
         min_x: area.min_x - 1,
         min_y: area.min_y - 1,

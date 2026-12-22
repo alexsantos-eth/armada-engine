@@ -1,5 +1,3 @@
-//! The fall: a piece of a gathered entity as a body that obeys the terrain.
-
 use super::blast::{DEBRIS_BOUNCE, DEBRIS_GRAVITY, DEBRIS_SLIDE, Fragment};
 
 /// Seconds of one step of the fall.
@@ -14,8 +12,7 @@ pub const REST_SPEED: f64 = 0.9;
 /// Share of its sideways speed a piece keeps when it hits a taller column and is turned back.
 pub const WALL_BOUNCE: f64 = 0.35;
 
-/// Share of its sideways speed a piece keeps when it lands in water, which takes it all but a
-/// drift.
+/// Share of its sideways speed a piece keeps when it lands in water, which takes it all but a drift.
 pub const WATER_DRAG: f64 = 0.15;
 
 /// What the piece finds under one column: how high its top is and whether it is water.
@@ -26,8 +23,7 @@ pub struct Floor {
     pub water: bool,
 }
 
-/// A piece in flight: columns along x and y and blocks above sea level, in the scene's own
-/// coordinates (the tile `(i, j)` spans `i..i + 1`).
+/// A piece in flight: columns along x and y and blocks above sea level, in the scene's own coordinates.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Body {
     pub at: [f64; 3],
@@ -46,8 +42,7 @@ fn cell(x: f64, y: f64) -> (i32, i32) {
 }
 
 impl Body {
-    /// The body of `fragment` thrown from the tile centred at `origin`, whose entity stood on the
-    /// block `base`.
+    /// The body of `fragment` thrown from the tile centred at `origin`, whose entity stood on the block `base`.
     pub fn thrown(fragment: &Fragment, origin: [f64; 2], base: f64) -> Self {
         Self {
             at: [
@@ -62,8 +57,7 @@ impl Body {
         }
     }
 
-    /// Advances the fall by one [`FALL_STEP`] over `ground`, which tells what each column holds
-    /// (`None` where the world is not there).
+    /// Advances the fall by one [`FALL_STEP`] over `ground`, which tells what each column holds.
     pub fn step(&mut self, ground: &dyn Fn(i32, i32) -> Option<Floor>) {
         if self.resting {
             return;
@@ -71,7 +65,6 @@ impl Body {
         self.age += FALL_STEP;
         let (i, j) = cell(self.at[0], self.at[1]);
         let Some(here) = ground(i, j) else {
-            // Over a world that is not there: it lies where it is.
             self.settle(Floor {
                 top: self.at[2],
                 water: false,
@@ -79,7 +72,6 @@ impl Body {
             return;
         };
         if self.at[2] < here.top {
-            // Born inside a column taller than the piece's own: it is on top of it.
             self.at[2] = here.top;
         }
         self.velocity[2] -= DEBRIS_GRAVITY * FALL_STEP;
@@ -133,8 +125,7 @@ impl Body {
     }
 }
 
-/// Lets `fragment` fly from the tile centred at `origin` (its entity on the block `base`) until it
-/// comes to rest over `ground`, and returns where it lies.
+/// Lets `fragment` fly from the tile centred at `origin` (its entity on the block `base`) until it comes.
 pub fn settle(
     fragment: &Fragment,
     origin: [f64; 2],

@@ -1,5 +1,3 @@
-//! Where the floating stick rests and how big it is.
-
 /// Screen geometry for one frame: where the stick rests and its radii, in screen pixels.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) struct TouchLayout {

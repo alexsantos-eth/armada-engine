@@ -1,5 +1,3 @@
-//! Isometric draw keys; equal keys retain insertion order when sorted stably.
-
 use std::cmp::Ordering;
 
 /// Axis followed by a multi-tile footprint from its anchor.
@@ -41,8 +39,7 @@ pub fn compare_draw_keys(a: &DrawKey, b: &DrawKey) -> Ordering {
         .then_with(|| a.layer.cmp(&b.layer))
 }
 
-/// Depth on a grid far finer than any real step (the smallest is `0.00005`) and far coarser than
-/// float noise, so depths that are the same up to rounding tie and the layer decides.
+/// Depth on a grid far finer than any real step (the smallest is `0.00005`) and far coarser than float noise.
 fn settled(depth: f64) -> i64 {
     (depth * 1e7).round() as i64
 }

@@ -1,9 +1,3 @@
-//! The ship's thruster flame: a dense stream of soft clay-orange glows that leave the nozzles with
-//! the ship's own velocity and shrink and cool as they age, longer and hotter under boost. They
-//! are so many and so close that they overlap into one plume. Behind the flame the nozzles also
-//! shed puffs of grey smoke that keep the ship's velocity, so they stay where they were left and
-//! trail behind it, swelling and fading as they go.
-
 use iso::space::Rng;
 use macroquad::models::Vertex;
 use macroquad::prelude::*;
@@ -29,8 +23,7 @@ const SMOKE_RATE: f32 = 22.0;
 const SMOKE_START: f32 = 1.0;
 /// How fast a puff billows up from the tail, in units per second.
 const SMOKE_LIFT: f32 = 3.2;
-/// How much of the ship's velocity a puff keeps: the air drags it back, so the smoke lingers near
-/// the tail instead of being left behind at once.
+/// How much of the ship's velocity a puff keeps: the air drags it back.
 const SMOKE_DRAG: f32 = 0.6;
 /// How strong a puff is (0 to 1) at its thickest.
 const SMOKE_STRENGTH: f32 = 0.7;
@@ -80,8 +73,7 @@ pub(crate) struct Flame<'a> {
     pub(crate) exhaust: Vec3,
     /// The ship's own up: the smoke billows that way, so it climbs into view above the tail.
     pub(crate) up: Vec3,
-    /// The ship's velocity: the sparks leave carrying it, so they trail instead of being left
-    /// behind.
+    /// The ship's velocity: the sparks leave carrying it, so they trail instead of being left behind.
     pub(crate) velocity: Vec3,
     pub(crate) boost: bool,
 }
@@ -129,8 +121,6 @@ impl Thrusters {
                 let d = self.rng.direction();
                 vec3(d.x, d.y, d.z) * 0.1
             };
-            // Born part-way through the frame, so it has already drifted `age` along the exhaust
-            // relative to the ship: the stream is continuous however far the ship moved.
             let age = self.rng.range(0.0, dt);
             let exhaust = (flame.exhaust + jitter) * (reach * self.rng.range(0.85, 1.15));
             self.sparks.push(Spark {
@@ -143,8 +133,7 @@ impl Thrusters {
         }
     }
 
-    /// Sheds the puffs of this frame: slow, so they fall behind the ship, and a little wider the
-    /// harder it burns.
+    /// Sheds the puffs of this frame: slow, so they fall behind the ship, and a little wider the harder it burns.
     fn emit_smoke(&mut self, flame: &Flame, dt: f32) {
         self.owed_smoke += SMOKE_RATE * dt * flame.nozzles.len() as f32;
         let (reach, size) = if flame.boost { (7.0, 0.9) } else { (5.0, 0.75) };
@@ -172,8 +161,7 @@ impl Thrusters {
         }
     }
 
-    /// The smoke quads, facing the camera whose axes are `right` and `up`, relative to `origin`,
-    /// the oldest first so the freshest puffs end up on top.
+    /// The smoke quads, facing the camera whose axes are `right` and `up`, relative to `origin`.
     pub(crate) fn smoke_quads(&self, right: Vec3, up: Vec3, origin: Vec3) -> Vec<[Vertex; 4]> {
         let mut puffs: Vec<&Puff> = self.puffs.iter().collect();
         puffs.sort_by(|a, b| b.age.total_cmp(&a.age));
@@ -184,7 +172,6 @@ impl Thrusters {
                 let rgb: Vec<u8> = (0..3)
                     .map(|k| (SMOKE_NEW[k] + (SMOKE_OLD[k] - SMOKE_NEW[k]) * t) as u8)
                     .collect();
-                // Fades in over the first sixth, so a puff never pops in, and out to nothing.
                 let fade = (t * 6.0).min(1.0) * (1.0 - t);
                 let alpha = (255.0 * SMOKE_STRENGTH * fade) as u8;
                 billboard(
@@ -199,8 +186,7 @@ impl Thrusters {
             .collect()
     }
 
-    /// The glow quads of the sparks, facing the camera whose axes are `right` and `up`, relative
-    /// to `origin`.
+    /// The glow quads of the sparks, facing the camera whose axes are `right` and `up`, relative to `origin`.
     pub(crate) fn quads(&self, right: Vec3, up: Vec3, origin: Vec3) -> Vec<[Vertex; 4]> {
         self.sparks
             .iter()

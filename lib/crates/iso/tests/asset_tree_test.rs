@@ -1,5 +1,3 @@
-//! Integration test for the asset tree, `lib/assets/<category>/<name>/`.
-
 use std::collections::BTreeSet;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -92,7 +90,7 @@ fn every_still_sprite_of_the_entity_catalog_is_a_folder() {
     for entity in entities["entities"].as_array().expect("entities") {
         let sprite = entity["asset"]["sprite"].as_str().expect("a sprite");
         if sprite.ends_with(".json") {
-            continue; // an animal: its sheet has no folder, only the grid beside it
+            continue;
         }
         let key = sprite
             .trim_start_matches("/assets/")
@@ -132,7 +130,6 @@ fn vox_files(dir: &Path, found: &mut Vec<PathBuf>) {
 
 #[test]
 fn no_voxel_model_is_left_anywhere() {
-    // Every asset is built from the kit's shapes as clay meshes: there is no .vox in between.
     let mut found = Vec::new();
     vox_files(&assets(), &mut found);
     vox_files(&assets().join("../../artifacts"), &mut found);
@@ -177,7 +174,6 @@ fn every_sheet_has_its_grid_beside_it_and_the_other_way_round() {
 
 #[test]
 fn every_loose_piece_carries_its_normal_map() {
-    // A piece with no normal map is drawn as it was baked, so its light would not follow the sun.
     let mut pieces = 0;
     for entry in fs::read_dir(assets().join("debris")).unwrap().flatten() {
         let folder = entry.path();

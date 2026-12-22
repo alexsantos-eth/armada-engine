@@ -1,5 +1,3 @@
-//! Baked shadows for the selectable light phase: the client half of [`iso::lighting`].
-
 use super::shadow_view_atlas;
 use super::shadow_view_atlas::{ShadowAtlas, atlas_uv, square_in_slot};
 use super::shadow_view_masks::SilhouetteMasks;
@@ -96,12 +94,11 @@ pub const ENTITY_SHADE_ROWS: u32 = 10;
 
 /// What one shown chunk's shadows amount to.
 struct Baked {
-    /// Whether each column's top face carries any coverage at all, indexed as the chunk's own
-    /// columns are.
+    /// Whether each column's top face carries any coverage at all, indexed as the chunk's own columns are.
     ground: Vec<bool>,
-    /// The shadows falling on the chunk's own entities, by the cell each one stands on.
+    /// The shadows falling on the chunk's own entities.
     shaded: HashMap<(i32, i32), ShadeGrid>,
-    /// The shadows falling on the chunk's stairs, by the cell each one stands on.
+    /// The shadows falling on the chunk's stairs.
     stairs: HashMap<(i32, i32), ShadeGrid>,
     /// The chunk's own entities as casters, for its neighbours' bakes and for the player.
     casters: Vec<ShadowCaster>,
@@ -119,12 +116,10 @@ pub struct ShadowScene {
     light: PhaseLight,
     masks: SilhouetteMasks,
     volumes: ShadowVolumes,
-    /// Each volume's shadow under the current light, laid the first time a bake asks for it and
-    /// copied into every map after that; a new phase forgets them all.
+    /// Each volume's shadow under the current light, laid the first time a bake asks for it.
     stamps: RefCell<HashMap<u32, Rc<ShadowStamp>>>,
     chunks: HashMap<ChunkCoord, Baked>,
-    /// One map, reused by every bake: it is over a megabyte of texels and only one chunk bakes at a
-    /// time.
+    /// One map, reused by every bake: it is over a megabyte of texels and only one chunk bakes at a time.
     scratch: ShadowMap,
     /// The maps of the shown chunks, on the GPU: the texture the scene's material samples.
     atlas: ShadowAtlas,
@@ -158,13 +153,13 @@ struct Pending {
     against: u16,
     /// The chunk's own entities as casters, kept for the [`Baked`] it becomes.
     own: Vec<ShadowCaster>,
-    /// Those of the chunk and of its eight neighbours, which is what the map is laid from.
+    /// Those of the chunk and of its eight neighbours.
     casters: Vec<ShadowCaster>,
     ground: HeightField,
     map: GroundBake,
     shade: Vec<bool>,
     shaded: HashMap<(i32, i32), ShadeGrid>,
-    /// The shadows falling on the chunk's stairs, by the cell each one stands on.
+    /// The shadows falling on the chunk's stairs.
     stairs: HashMap<(i32, i32), ShadeGrid>,
     walls: Vec<TerrainFace>,
     faces: Vec<(TerrainFace, Rc<ShadeLattice>)>,
@@ -189,7 +184,7 @@ enum Reading {
     Map,
     /// Sending the laid map to the chunk's slot of the shadow atlas.
     Upload(u32),
-    /// Reading back which columns carry any coverage, from this one on.
+    /// Reading back which columns carry any coverage.
     Ground(usize),
     /// Shading the chunk's own entities, from this one on.
     Entities(usize),
@@ -235,8 +230,7 @@ impl ShadowScene {
         self.volumes.index_of(entity.texture_source())
     }
 
-    /// Plans the shadows `fires` throw on `casters` this frame and sends the new ones to the strip
-    /// under the atlas.
+    /// Plans the shadows `fires` throw on `casters` this frame and sends the new ones to the strip under the atlas.
     pub fn plan_fire_shadows(
         &mut self,
         casters: &[crate::lighting::fire_shadow::FireCaster],
@@ -261,8 +255,7 @@ impl ShadowScene {
         self.fire_patches = patches;
     }
 
-    /// Queues this frame's fire shadows over the ground cells they cover, each at its own column's
-    /// level, to be sorted with the baked ones.
+    /// Queues this frame's fire shadows over the ground cells they cover, each at its own column's level.
     pub fn collect_fire_shadows(
         &self,
         ground_level: impl Fn(i32, i32) -> Option<f64>,
@@ -357,8 +350,7 @@ impl ShadowScene {
         self.chunks.clear();
     }
 
-    /// Drops the bake of `coord` so the next update pass bakes it again: what an edit to that
-    /// chunk's terrain or entities asks for, since its light no longer matches the ground.
+    /// Drops the bake of `coord` so the next update pass bakes it again.
     pub fn forget(&mut self, coord: ChunkCoord) {
         self.patches.retain(|patch| patch.coord != coord);
         if self
@@ -375,9 +367,7 @@ impl ShadowScene {
         }
     }
 
-    /// Takes out of the bake the shadow of what was just removed from the world: the columns of
-    /// `stale` are baked again, a patch at a time, and copied over the maps of the chunks they fall
-    /// in, instead of baking those chunks whole.
+    /// Takes out of the bake the shadow of what was just removed from the world: the columns.
     pub fn erase(&mut self, manager: &ChunkManager, stale: iso::grid::WorldRect) {
         let reach = iso::grid::WorldRect {
             min_x: stale.min_x - iso::lighting::SHADOW_MAP_MARGIN,
@@ -431,8 +421,7 @@ impl ShadowScene {
         false
     }
 
-    /// Does one piece of the patch in hand; once it is laid, copies it over its chunk's map and
-    /// reads which of its columns carry coverage now.
+    /// Does one piece of the patch in hand; once it is laid.
     fn advance_patch(&mut self, manager: &ChunkManager) {
         let Some(mut job) = self.patching.take() else {
             return;
@@ -492,9 +481,7 @@ impl ShadowScene {
         }
     }
 
-    /// Spends up to [`BAKE_BUDGET_MS`] bringing the bake up to date for `shown`, forgets what the
-    /// stream no longer holds, and eases the chunks baked for a phase change in with `dt_seconds`
-    /// of real time.
+    /// Spends up to [`BAKE_BUDGET_MS`] bringing the bake up to date for `shown`.
     pub fn update(&mut self, manager: &ChunkManager, shown: &[ChunkCoord], dt_seconds: f32) {
         let dropped: Vec<ChunkCoord> = self
             .chunks
@@ -578,8 +565,7 @@ impl ShadowScene {
         }
     }
 
-    /// The chunk most worth baking next: one that has no shadows at all before one that has shadows
-    /// baked against fewer neighbours than it has now.
+    /// The chunk most worth baking next: one that has no shadows at all before one.
     fn next_to_bake(&self, manager: &ChunkManager, shown: &[ChunkCoord]) -> Option<ChunkCoord> {
         let mut first_time = None;
         let mut again = None;
@@ -598,8 +584,7 @@ impl ShadowScene {
         first_time.or(again)
     }
 
-    /// Whether the bake has nothing left to do for `shown`: no job in hand, nothing left to bake,
-    /// and every chunk shown faded all the way in.
+    /// Whether the bake has nothing left to do for `shown`: no job in hand, nothing left to bake.
     pub fn settled(&self, manager: &ChunkManager, shown: &[ChunkCoord]) -> bool {
         if !self.casts() {
             return true;
@@ -760,8 +745,7 @@ impl ShadowScene {
         })
     }
 
-    /// Reads back which of `count` columns from `from` carry any coverage at all, appends the
-    /// answers to `out`, and says how many columns it got through — fewer at the chunk's end.
+    /// Reads back which of `count` columns from `from` carry any coverage at all, appends the answers to `out`.
     fn ground_cover(
         &self,
         manager: &ChunkManager,
@@ -813,8 +797,7 @@ impl ShadowScene {
             .collect()
     }
 
-    /// One entity as casters: one per strip of its drawing (a screen column of its footprint), each
-    /// standing on the cell that keys the strip and owning the band of the artwork that rests there.
+    /// One entity as casters: one per strip of its drawing (a screen column of its footprint).
     fn casters_for(&self, entity: &Entity) -> Vec<ShadowCaster> {
         let Some(silhouette) = self.masks.index_of(entity.texture_source()) else {
             return Vec::new();
@@ -825,14 +808,10 @@ impl ShadowScene {
         let size = entity.size();
         let strips = iso::entities::strip_count(size);
         let from_left = entity.strips_from_left();
-        // One cell along either axis moves half a tile across the screen and a quarter of one
-        // down it, the 2:1 projection the whole engine draws in.
         let (half, quarter) = (self.tile_width / 2.0, self.tile_width / 4.0);
         let step_x = if from_left { half } else { -half };
         let elevation = f64::from(entity.elevation());
         let volume = self.volumes.index_of(entity.texture_source());
-        // The volume stands on the anchor cell; the first strip lays it unless that strip is keyed
-        // by another cell, in which case a caster with no band of its own lays it.
         let anchor_keys_first = iso::entities::strip_cell(size, from_left, 0) == (0, 0);
         let caster = |(dx, dy): (i32, i32), crop, cast| ShadowCaster {
             foot: (
@@ -840,8 +819,6 @@ impl ShadowScene {
                 f64::from(entity.y() + dy) + 0.5,
             ),
             elevation,
-            // The artwork does not move: it is the ground point under it that walks
-            // along the footprint, so the extent walks back by as much.
             extent: SpriteExtent {
                 left: extent.left - f64::from(dx - dy) * half,
                 top: extent.top + f64::from(dx + dy) * quarter,
@@ -877,8 +854,7 @@ impl ShadowScene {
         Some(extent_of_ink(ink, self.tile_width))
     }
 
-    /// The lattices of the chunk's own entities, `window` of them, for the ones something shades;
-    /// returns how many it processed.
+    /// The lattices of the chunk's own entities, `window` of them, for the ones something shades.
     fn shade_entities(
         &self,
         manager: &ChunkManager,
@@ -903,7 +879,6 @@ impl ShadowScene {
                 elevation: f64::from(entity.elevation()),
                 extent,
             };
-            // Its own strips stand on every cell of its footprint and must not shade it.
             let cells = iso::entities::get_entity_footprint_for(entity);
             let others: Vec<ShadowCaster> = casters
                 .iter()
@@ -936,8 +911,7 @@ impl ShadowScene {
         processed
     }
 
-    /// The shadows falling on each stairs sprite of the chunk: it is shaded as a sprite, through its
-    /// own outline, because it does not fill its cell.
+    /// The shadows falling on each stairs sprite of the chunk: it is shaded as a sprite, through its own outline.
     fn shade_stairs(
         &self,
         manager: &ChunkManager,
@@ -964,7 +938,6 @@ impl ShadowScene {
                 continue;
             };
             let mut extent = extent_of_ink(ink, self.tile_width);
-            // The block is drawn one step below the top of its column.
             extent.top += self.box_height;
             let receiver = ShadowReceiver {
                 foot: (
@@ -996,7 +969,7 @@ impl ShadowScene {
         out
     }
 
-    /// The shadow on the stairs standing at `cell`, ready to draw the sprite with.
+    /// The shadow on the stairs standing at `cell`.
     pub fn stairs_shade(&self, coord: ChunkCoord, cell: (i32, i32)) -> Option<Rc<ShadeLattice>> {
         let baked = self.chunks.get(&coord)?;
         lattice_of(baked.stairs.get(&cell)?, fade_of(baked.born))
@@ -1017,8 +990,7 @@ impl ShadowScene {
         )
     }
 
-    /// The shadow on `window` of the exposed faces starting at `window.from`, appended to `out`;
-    /// returns how many it processed.
+    /// The shadow on `window` of the exposed faces starting at `window.from`, appended to `out`.
     fn shade_faces(
         &self,
         walls: &[TerrainFace],
@@ -1031,7 +1003,6 @@ impl ShadowScene {
         let mut processed = 0;
         for face in walls.iter().skip(window.from).take(window.count) {
             processed += 1;
-            // A stairs sprite does not fill its cell: a face shadow would spill past its silhouette.
             if face.material == TerrainMaterial::Stairs {
                 continue;
             }
@@ -1157,8 +1128,7 @@ impl ShadowScene {
         )
     }
 
-    /// How dark the baked shadows and the ground itself already make each of `points`, as the
-    /// opacity the ground shadow is drawn with there.
+    /// How dark the baked shadows and the ground itself already make each of `points`.
     pub fn shade_points(&self, manager: &ChunkManager, points: &[ShadowPoint]) -> Vec<f32> {
         let Some(first) = points.first() else {
             return Vec::new();
@@ -1203,8 +1173,7 @@ impl ShadowScene {
             .collect()
     }
 
-    /// Queues the ground shadow of every shaded column of `chunk`, to be sorted and drawn with
-    /// everything else.
+    /// Queues the ground shadow of every shaded column of `chunk`, to be sorted and drawn with everything else.
     pub fn collect_ground(
         &self,
         coord: ChunkCoord,
@@ -1333,8 +1302,7 @@ pub fn receiver_of(
     }
 }
 
-/// A lattice ready to draw a sprite with, or `None` when nothing shades it after all — or when
-/// `fade` is zero, so a chunk straight out of its bake draws as one unshaded quad.
+/// A lattice ready to draw a sprite with, or `None` when nothing shades it after all — or when `fade` is zero.
 pub fn lattice_of(grid: &ShadeGrid, fade: f32) -> Option<Rc<ShadeLattice>> {
     (fade > 0.0 && !grid.is_clear()).then(|| Rc::new(ShadeLattice::faded(grid, fade)))
 }
@@ -1348,8 +1316,7 @@ struct BakeTools<'a> {
     metrics: BoxMetrics,
 }
 
-/// Does one piece of laying `casters` and `ground` into `map` with `bake`, and says whether any was
-/// left; a volume's stamp is laid the first time it is asked for under this light and kept.
+/// Does one piece of laying `casters` and `ground` into `map` with `bake`, and says whether any was left.
 fn lay_step(
     tools: BakeTools<'_>,
     map: &mut ShadowMap,
@@ -1405,8 +1372,7 @@ fn around(coord: ChunkCoord) -> [ChunkCoord; 9] {
     all
 }
 
-/// Which of the nine chunks around `coord` the stream has, as one bit each: what a bake was made
-/// against, so it can be made again when a neighbour arrives.
+/// Which of the nine chunks around `coord` the stream has, as one bit each: what a bake was made against.
 fn neighbours_loaded(manager: &ChunkManager, coord: ChunkCoord) -> u16 {
     around(coord)
         .iter()

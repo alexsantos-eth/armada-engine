@@ -1,7 +1,3 @@
-//! The day dial's picture: a round sky split in the seven phases of the day, each in its kit
-//! colour, with the phase that rules now at full colour and the rest dimmed. It is painted again
-//! only when the phase changes.
-
 use iso::time::{DayDial, PHASES, phase_at_turn};
 use macroquad::prelude::{FilterMode, Image, Texture2D};
 
@@ -10,8 +6,7 @@ pub(crate) const SIDE: usize = 128;
 /// How much of its colour a phase that is not ruling keeps.
 const DIM: f32 = 0.6;
 
-/// The sky as RGBA bytes, row by row: transparent outside the circle, a wedge per phase with the
-/// day's turn running clockwise from midnight at the bottom.
+/// The sky as RGBA bytes, row by row: transparent outside the circle, a wedge per phase.
 pub(crate) fn paint(phases: &[[u8; 3]; 7], now: iso::lighting::BakePhase) -> Vec<u8> {
     let half = SIDE as f32 / 2.0;
     let mut bytes = Vec::with_capacity(SIDE * SIDE * 4);
@@ -40,8 +35,7 @@ pub(crate) struct DialView {
 }
 
 impl DialView {
-    /// Takes the reading of this frame, painting the sky again when its phase is not the one on
-    /// the texture.
+    /// Takes the reading of this frame, painting the sky again when its phase is not the one on the texture.
     pub(crate) fn set(&mut self, reading: DayDial, phases: &[[u8; 3]; 7]) {
         self.reading = Some(reading);
         if self.painted_for == Some(reading.phase) {

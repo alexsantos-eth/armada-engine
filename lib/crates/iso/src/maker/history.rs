@@ -1,5 +1,3 @@
-//! What the edited chunk looked like before each stroke, so a stroke can be taken back.
-
 use crate::entities::Entity;
 use crate::grid::ChunkCoord;
 use crate::maker::dressing::Dressing;

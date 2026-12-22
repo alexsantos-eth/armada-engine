@@ -1,7 +1,3 @@
-//! The pieces an entity is assembled from, as the voxel pipeline wrote them
-//! (`artifacts/vox/clay/vox_parts_pack.py` → `content/json/entity-parts.json`): where each one
-//! stands and the sprite it is drawn with (`artifacts/vox/clay/vox_debris.py`).
-
 use std::collections::HashMap;
 
 use serde::Deserialize;
@@ -19,17 +15,13 @@ pub const VOXELS_PER_BLOCK: f64 = 85.0;
 pub struct Part {
     /// The kit's name for it (`trunk`, `leaf_block`…), `box` for a loose box of the model.
     pub piece: String,
-    /// Where it stands, in voxels from the anchor tile's foot: the middle of its footprint, on its
-    /// lowest point.
+    /// Where it stands, in voxels from the anchor tile's foot: the middle of its footprint, on its lowest point.
     pub at: [f64; 3],
-    /// The sprite it is drawn with, `debris/p_<hash>`: rendered with its own origin at the foot of
-    /// the anchor tile, so it goes where the piece stands.
+    /// The sprite it is drawn with, `debris/p_<hash>`: rendered with its own origin at the foot of the anchor tile.
     pub sprite: String,
-    /// Voxels along the model's x and y that a piece too wide for the 1x1x1 canvas was moved off
-    /// the foot of its sprite when rendered; `[0, 0]` for the rest.
+    /// Voxels along the model's x and y that a piece too wide for the 1x1x1 canvas was moved off the foot.
     pub shift: [f64; 2],
-    /// Whether the piece stays floating as an item to pick up when the entity is gathered, as its
-    /// `parts.json` says: scenery pieces (the small mushrooms of a patch) are not collectable.
+    /// Whether the piece stays floating as an item to pick up when the entity is gathered.
     pub collect: bool,
 }
 
@@ -92,8 +84,7 @@ pub struct PartsCatalog {
     entities: HashMap<String, EntityParts>,
 }
 
-/// The key a sprite is found by: its path without the `/assets/` in front or the extension behind
-/// (`/assets/tree/block_2.png` → `tree/block_2`).
+/// The key a sprite is found by: its path without the `/assets/` in front or the extension behind.
 pub fn parts_key(sprite: &str) -> &str {
     let path = sprite.strip_prefix("/assets/").unwrap_or(sprite);
     path.rsplit_once('.').map_or(path, |(stem, _)| stem)
@@ -145,9 +136,7 @@ impl PartsCatalog {
     }
 }
 
-/// How far the entity's volume sits from its anchor tile's centre, in columns: a footprint runs
-/// towards +x and +y from its anchor, so a model of `tiles` is drawn from its far corner and every
-/// point of it lies `tiles - 1` columns further along than `model_to_grid` says.
+/// How far the entity's volume sits from its anchor tile's centre, in columns: a footprint runs towards +x.
 pub fn footprint_offset(tiles: [u32; 3]) -> GridPoint {
     GridPoint {
         x: f64::from(tiles[1].saturating_sub(1)),
@@ -155,9 +144,7 @@ pub fn footprint_offset(tiles: [u32; 3]) -> GridPoint {
     }
 }
 
-/// The columns a wide piece's sprite was rendered off its foot: it sits on the 2x2 canvas (see
-/// `vox_debris.py`), moved by `shift` model voxels, so its foot is `shift` along the volume that
-/// canvas draws from its far corner. `[0, 0]` (a piece that fits one tile) is not moved at all.
+/// The columns a wide piece's sprite was rendered off its foot: it sits on the 2x2 canvas.
 pub fn shift_to_grid(shift: [f64; 2]) -> GridPoint {
     if shift == [0.0, 0.0] {
         return GridPoint { x: 0.0, y: 0.0 };
@@ -170,8 +157,7 @@ pub fn shift_to_grid(shift: [f64; 2]) -> GridPoint {
     }
 }
 
-/// Where a point of the model, `(x, y)` voxels from the anchor tile's foot, lies on the ground, in
-/// columns from the anchor's centre.
+/// Where a point of the model, `(x, y)` voxels from the anchor tile's foot, lies on the ground.
 pub fn model_to_grid(x: f64, y: f64) -> GridPoint {
     GridPoint {
         x: -y / VOXELS_PER_TILE,

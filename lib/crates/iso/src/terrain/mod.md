@@ -68,6 +68,8 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 
 - [`blocks_from`](columns.rs) — Bloques desde el nivel elegido como suelo hasta la parte superior, inclusive, del más bajo al más alto.
   - Firma: `pub fn blocks_from(self, floor: i32) -> impl Iterator<Item = TerrainBlock> {`
+- [`TerrainMaterial::bears_entities`](columns.rs) — Si algo puede estar sobre un bloque de este material.
+  - Firma: `pub fn bears_entities(self) -> bool {`
 
 ### `connection_mask.rs`
 
@@ -75,6 +77,8 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 
 - [`connection_mask`](connection_mask.rs) — Las caras de `coord` que unen camino: máscara de cuatro bits con el mismo orden que la lámina de bloques de camino (`1` +x, `2` +y, `4` −x, `8` −y); una grada une como cualquier otro bloque de camino, y un vecino ausente o sin camino no une.
   - Firma: `pub fn connection_mask( coord: WorldCoord, at: impl Fn(WorldCoord) -> Option<TerrainMaterial>, ) -> u8 {`
+- [`is_wide_road`](connection_mask.rs) — Si `coord` es parte de un camino de dos columnas: está en un cuadrado de cuatro columnas de camino.
+  - Firma: `pub fn is_wide_road(coord: WorldCoord, at: impl Fn(WorldCoord) -> Option<TerrainMaterial>) -> bool {`
 
 ### `stairs.rs`
 
@@ -112,6 +116,8 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 
 - [`WORLD_SEED`](generation.rs) — La semilla con la que genera el mundo que arranca el juego: el valor por defecto del dominio y la configuración del cliente la comparten.
   - Declaración: `pub const WORLD_SEED: u64 = 937516841;`
+- [`WATER_LEVEL`](generation.rs) — La elevación de toda columna de agua: el mundo tiene un único nivel, por hondo que fuera el ruido.
+  - Declaración: `pub const WATER_LEVEL: i32 = -1;`
 
 ### `noise.rs`
 

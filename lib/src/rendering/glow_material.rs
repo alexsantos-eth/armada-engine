@@ -1,7 +1,3 @@
-//! The material light at night is drawn with: it compares each pixel's depth with the depth map the
-//! depth of field already made, so a window's light hides behind whatever stands in front of it, and
-//! lies under it, pixel by pixel.
-
 use macroquad::prelude::*;
 use miniquad::{
     BlendFactor, BlendState, BlendValue, Equation, PipelineParams, UniformDesc, UniformType,
@@ -81,8 +77,6 @@ fn pipeline() -> PipelineParams {
             BlendFactor::Value(BlendValue::SourceAlpha),
             BlendFactor::OneMinusValue(BlendValue::SourceAlpha),
         )),
-        // The light is gathered in a target of its own, which keeps how much of each pixel it
-        // covers in its alpha.
         alpha_blend: Some(BlendState::new(
             Equation::Add,
             BlendFactor::One,
@@ -92,9 +86,7 @@ fn pipeline() -> PipelineParams {
     }
 }
 
-/// What a glow vertex carries in `normal.xyz` for the shader: the least and most depth the light
-/// may take and the lift added to its pixel's height. Light on a wall stands at one depth; light on
-/// the ground (`flat`) takes the depth of each pixel it covers.
+/// What a glow vertex carries in `normal.xyz` for the shader: the least and most depth the light may take.
 pub fn span_of(stamp: DepthStamp, flat: bool) -> Vec3 {
     if flat {
         vec3(OPEN_LEAST, OPEN_MOST, stamp.lift)
@@ -152,8 +144,7 @@ impl GlowMaterial {
     }
 }
 
-/// The target the light of windows and doors is drawn in, clear where there is none: premultiplied
-/// light and its coverage, for the grade to blur and lay over the scene.
+/// The target the light of windows and doors is drawn in, clear where there is none: premultiplied light.
 pub struct GlowTarget {
     target: RenderTarget,
     size: (u32, u32),

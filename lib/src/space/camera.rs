@@ -1,9 +1,3 @@
-//! The chase camera: behind and above the ship, following its heading through critically damped
-//! springs, with the field of view opening a little under boost.
-//!
-//! Everything here is relative to the ship's position (the draw origin), so no large coordinate
-//! reaches an `f32` matrix.
-
 use iso::space::{Pose, Vec3 as DomainVec3, forward_from};
 use macroquad::prelude::*;
 
@@ -15,8 +9,7 @@ pub(crate) const BOOST_DISTANCE: f32 = 5.0;
 pub(crate) const HEIGHT: f32 = 7.5;
 /// How far ahead of the ship the camera looks.
 pub(crate) const LOOK_AHEAD: f32 = 38.0;
-/// How far below the ship's line of flight the camera aims, which lifts the ship up the screen so
-/// its flame stays in view.
+/// How far below the ship's line of flight the camera aims, which lifts the ship up the screen.
 pub(crate) const LOOK_DROP: f32 = 7.0;
 /// Field of view at cruise, radians.
 pub(crate) const FOV: f32 = 0.9;

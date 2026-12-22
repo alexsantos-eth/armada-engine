@@ -1,6 +1,3 @@
-//! The space session: the domain state, the picture and the controls, advanced one frame at a
-//! time until the player lands.
-
 use crate::ui::{ClaySkin, SpaceLayout, UiSpace, draw_clay_stick, draw_space_hud, space_layout};
 use iso::space::{PlanetId, SpaceEvent, SpaceState, SystemId, world_seed_for};
 
@@ -73,8 +70,7 @@ pub(crate) struct SpaceSession {
 }
 
 impl SpaceSession {
-    /// Loads the meshes and starts the flight at the home system's spawn; the galaxy and the
-    /// worlds landed on come from `game_seed`.
+    /// Loads the meshes and starts the flight at the home system's spawn; the galaxy.
     pub(crate) async fn load(game_seed: u64) -> Result<Self, String> {
         let state = SpaceState::new(game_seed);
         let view = SpaceView::load(game_seed, &state.ship.pose).await?;
@@ -100,7 +96,7 @@ impl SpaceSession {
         self.view.snap(&self.state);
     }
 
-    /// Advances the flight by one frame of `frame_ms` milliseconds; `Some` when it is over.
+    /// Advances the flight by one frame of `frame_ms` milliseconds.
     pub(crate) fn update(&mut self, frame_ms: f64) -> Option<SpaceExit> {
         let layout = self.layout();
         let controls = self
@@ -109,8 +105,7 @@ impl SpaceSession {
         self.update_with(frame_ms, controls.ship, controls.action)
     }
 
-    /// Advances the flight by one frame of `frame_ms` milliseconds with the given steering and
-    /// action, instead of reading them: scripted runs.
+    /// Advances the flight by one frame of `frame_ms` milliseconds with the given steering and action, instead.
     pub(crate) fn update_with(
         &mut self,
         frame_ms: f64,

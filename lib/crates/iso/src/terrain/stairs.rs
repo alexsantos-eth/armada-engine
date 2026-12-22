@@ -1,13 +1,10 @@
-//! Which way a flight of stairs climbs: the road block that steps up a whole block.
-
 use crate::grid::WorldCoord;
 use crate::terrain::TerrainMaterial;
 
 /// The sides of a column, in the order the game's contract reads them: +x, +y, -x, -y.
 const SIDES: [(i32, i32); 4] = [(1, 0), (0, 1), (-1, 0), (0, -1)];
 
-/// The side `coord` climbs toward, when the road on it steps up a whole block from the road on one
-/// of its sides: the direction away from that lower neighbour, as a unit step.
+/// The side `coord` climbs toward, when the road on it steps up a whole block from a neighbour.
 pub fn stairs_direction(
     coord: WorldCoord,
     elevation: i32,

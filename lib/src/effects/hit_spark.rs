@@ -1,6 +1,3 @@
-//! The spark a blow strikes where the hands land: a quick four-pointed glint that pops and closes,
-//! with a few short streaks flying out of it. Local to the blow: no flash, shake or pause.
-
 use iso::projection::ProjectionConfig;
 
 use crate::assets::sprites::{GlowQuad, SpriteDraw, scene_key};
@@ -39,7 +36,6 @@ impl HitSparks {
     /// Strikes a spark at `at` (a column point, `height` blocks up); a felling's is bigger.
     pub(crate) fn strike(&mut self, at: VoxelAt, felled: bool) {
         self.count = self.count.wrapping_add(1);
-        // Each blow's glint stands at its own slant, so a run of blows never repeats.
         let turn = 0.35 + 0.61 * f64::from(self.count % 7);
         self.hits.push(Hit {
             at,
@@ -88,8 +84,7 @@ impl HitSparks {
     }
 }
 
-/// The glint and the streaks of a hit spark `life` of the way through, round `centre`: the glint
-/// opens fast and closes, the streaks fly out from it and shorten as they go.
+/// The glint and the streaks of a hit spark `life` of the way through, round `centre`: the glint opens fast.
 fn shape(centre: (f64, f64), reach: f64, turn: f64, life: f64) -> (Vec<GlowQuad>, Vec<GlowQuad>) {
     let ease = |t: f64| 1.0 - (1.0 - t).powi(2);
     let open = if life < OPEN {

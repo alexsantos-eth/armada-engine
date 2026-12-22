@@ -1,17 +1,9 @@
-//! Loads the baked `.mesh` files of `content/space/` into Macroquad meshes.
-//!
-//! Format (little endian): `AMSH`, `u32` version 1, `u32` vertex count, `u32` index count; then
-//! the positions (3 × `f32`), the normals (`i8` × 4, last byte padding, scaled by 127), the colours
-//! (`u8` × 4, ambient occlusion baked in) and the `u16` triangle indices. Mesh axes: +x is the
-//! nose, +y up, +z the right wing.
-
 use std::collections::HashMap;
 
 use macroquad::models::{Mesh, Vertex};
 use macroquad::prelude::*;
 
-/// The most vertices one chunk holds: a chunk is one draw-call slice, kept under the buffer
-/// capacity the space loop asks Macroquad for.
+/// The most vertices one chunk holds: a chunk is one draw-call slice.
 pub(crate) const CHUNK_VERTICES: usize = 3000;
 
 /// The most indices one chunk holds.
@@ -43,8 +35,7 @@ fn read_u32(bytes: &[u8], at: usize) -> u32 {
     u32::from_le_bytes([bytes[at], bytes[at + 1], bytes[at + 2], bytes[at + 3]])
 }
 
-/// Parses the bytes of a `.mesh`, checking the header, the sizes and that every index points at a
-/// vertex of a whole triangle.
+/// Parses the bytes of a `.mesh`, checking the header, the sizes and that every index points at a vertex.
 pub(crate) fn parse(bytes: &[u8]) -> Result<MeshData, String> {
     if bytes.len() < HEADER_BYTES || &bytes[0..4] != MAGIC {
         return Err("not a .mesh file".to_owned());
@@ -121,8 +112,7 @@ fn vertex_of(data: &MeshData, index: usize) -> Vertex {
     }
 }
 
-/// Splits `data` into meshes of at most [`CHUNK_VERTICES`] vertices and [`CHUNK_INDICES`] indices,
-/// triangle by triangle, so that none outgrows a draw call.
+/// Splits `data` into meshes of at most [`CHUNK_VERTICES`] vertices and [`CHUNK_INDICES`] indices.
 pub(crate) fn chunks(data: &MeshData) -> Vec<Mesh> {
     let mut out = Vec::new();
     let mut vertices: Vec<Vertex> = Vec::new();

@@ -1,6 +1,3 @@
-//! Toasts: short notes with an icon that slide in at the top of the screen, stay a moment and fade
-//! away by themselves.
-
 /// How long a toast lives, in milliseconds.
 pub(crate) const LIFE_MS: f64 = 2800.0;
 /// How long it takes to slide in.

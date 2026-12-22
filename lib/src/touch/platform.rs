@@ -1,5 +1,3 @@
-//! The platform hint for touch controls: whether the primary pointer is coarse.
-
 #[cfg(target_arch = "wasm32")]
 #[link(wasm_import_module = "env")]
 unsafe extern "C" {
@@ -21,8 +19,7 @@ pub(crate) fn coarse_pointer() -> bool {
     }
 }
 
-/// Whether the browser lets the game make sound yet. A phone keeps audio silent until a tap, so
-/// the loading screen waits for one. Always true off the web.
+/// Whether the browser lets the game make sound yet.
 pub(crate) fn audio_unlocked() -> bool {
     #[cfg(target_arch = "wasm32")]
     {
@@ -34,8 +31,7 @@ pub(crate) fn audio_unlocked() -> bool {
     }
 }
 
-/// Tells the page the download is done, so it starts counting taps for "Toca para empezar". Nothing
-/// to do off the web.
+/// Tells the page the download is done, so it starts counting taps for "Toca para empezar".
 pub(crate) fn loading_done() {
     #[cfg(target_arch = "wasm32")]
     {
@@ -43,8 +39,7 @@ pub(crate) fn loading_done() {
     }
 }
 
-/// Opens the world editor: the web goes to `/maker`; a native run starts itself again with
-/// `--maker` and leaves. Returns only if that could not be done.
+/// Opens the world editor: the web goes to `/maker`; a native run starts itself again with `--maker` and leaves.
 pub(crate) fn open_maker() {
     #[cfg(target_arch = "wasm32")]
     {

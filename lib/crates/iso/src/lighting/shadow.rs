@@ -1,5 +1,3 @@
-//! Where the sun lays a shadow, in world tiles.
-
 /// An affine map of the plane: `(x, y)` goes to `(a*x + c*y + tx, b*x + d*y + ty)`.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Affine2D {
@@ -50,8 +48,7 @@ pub struct ShadowProjection {
     pub dir_x: f64,
     /// Unit direction shadows fall along on the ground, world `y`.
     pub dir_y: f64,
-    /// Ground length (tiles) of the shadow of one tile of height: `1 / tan(altitude)`, capped at
-    /// [`MAX_SHADOW_STRETCH`].
+    /// Ground length (tiles) of the shadow of one tile of height: `1 / tan(altitude)`.
     pub stretch: f64,
     /// Shadow opacity in `[0, 1]` before the phase's own strength.
     pub alpha: f64,
@@ -65,8 +62,7 @@ pub fn tiles_per_pixel_of_height(tile_width: f64) -> f64 {
     2.5_f64.sqrt() / tile_width
 }
 
-/// Tiles of world length per screen pixel *across* the shadow, where the sprite keeps its own
-/// width: a screen pixel spans `√2 / tile_width` tiles.
+/// Tiles of world length per screen pixel *across* the shadow, where the sprite keeps its own width.
 pub fn tiles_per_pixel_across(tile_width: f64) -> f64 {
     std::f64::consts::SQRT_2 / tile_width
 }
@@ -76,8 +72,7 @@ pub fn block_height_in_tiles(box_height: f64, tile_width: f64) -> f64 {
     (box_height / tile_width) * 2.5_f64.sqrt()
 }
 
-/// Lays a sprite's silhouette on the ground as its shadow: screen pixels relative to the sprite's
-/// ground point to world tiles on a ground plane.
+/// Lays a sprite's silhouette on the ground as its shadow: screen pixels relative.
 pub fn silhouette_matrix(
     light: &ShadowProjection,
     foot: (f64, f64),
@@ -126,16 +121,13 @@ pub fn cast_shadow_offset(
     ))
 }
 
-/// Farthest ground distance (tiles) the shadow of something `height` screen pixels tall can reach,
-/// `lift` blocks above the ground it falls on, with the sun as low as shadows ever get
-/// ([`MAX_SHADOW_STRETCH`]).
+/// Farthest ground distance (tiles) the shadow of something `height` screen pixels tall can reach.
 pub fn shadow_reach(height: f64, lift: f64, tile_width: f64, box_height: f64) -> f64 {
     (MAX_SHADOW_STRETCH * tiles_per_pixel_of_height(tile_width) * (height + lift * box_height))
         .max(0.0)
 }
 
-/// The artwork's box metrics: how wide a tile of world is, and how tall a block is, in screen
-/// pixels.
+/// The artwork's box metrics: how wide a tile of world is, and how tall a block is, in screen pixels.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct BoxMetrics {
     /// Width of one tile of world, in screen pixels.

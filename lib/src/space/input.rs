@@ -1,18 +1,10 @@
-//! The ship's controls: the keyboard, or the one floating stick of `touch` with one hand.
-//!
-//! Keyboard: WASD or the arrows steer (left/right yaw, up/down pitch), Shift boosts, E or Space is
-//! the action. Touch: the stick's x is yaw, its y pitch, and pushing it to the edge (the run lock
-//! on foot) is boost. The action is also the HUD's round button, clicked or tapped (a finger on it
-//! never starts the stick).
-
 use iso::space::ShipInput;
 use macroquad::prelude::*;
 
 use crate::touch::{RawTouch, RawTouchPhase, TouchControls, coarse_pointer};
 use crate::ui::SpaceLayout;
 
-/// How much of the stick's travel counts as full turn: less than the whole, so the thumb need not
-/// reach the rim.
+/// How much of the stick's travel counts as full turn: less than the whole, so the thumb need not reach the rim.
 pub(crate) const STICK_GAIN: f32 = 1.25;
 
 /// The keys that matter, as held this frame.
@@ -46,8 +38,7 @@ pub(crate) fn keyboard_ship(keys: &Keys) -> ShipInput {
     }
 }
 
-/// The ship input of a stick pushed `(dx, dy)` of its radius (screen axes: y grows downwards),
-/// with `boost` when it is pushed to the edge.
+/// The ship input of a stick pushed `(dx, dy)` of its radius (screen axes: y grows downwards).
 pub(crate) fn stick_ship(dx: f32, dy: f32, boost: bool) -> ShipInput {
     ShipInput {
         yaw: (dx * STICK_GAIN).clamp(-1.0, 1.0),

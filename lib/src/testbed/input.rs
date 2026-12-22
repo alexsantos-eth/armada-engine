@@ -1,6 +1,3 @@
-//! The input a scripted run gives the player: the frame the script decided, and nothing read from
-//! the keyboard or the screen.
-
 use iso::services::{InputService, NormalizedInput};
 
 /// The input of one scripted frame.

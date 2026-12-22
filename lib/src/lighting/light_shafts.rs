@@ -1,6 +1,3 @@
-//! Shafts of sunlight: soft diagonal bands over the villages, at most three each, each with a pool of
-//! light where it lands. They show at dawn and, fainter, by day.
-
 use iso::grid::WorldCoord;
 use iso::lighting::BakePhase;
 use iso::settlements::{Settlement, WorldSettlements};
@@ -62,8 +59,7 @@ fn zone_hash(zx: i32, zy: i32) -> u32 {
     h ^ (h >> 15)
 }
 
-/// The shafts of one village: up to [`MAX_PER_VILLAGE`] of its blocks, picked by a hash of where
-/// they stand so they are the same every time, each lighting the middle of its block.
+/// The shafts of one village: up to [`MAX_PER_VILLAGE`] of its blocks, picked by a hash of where they stand.
 pub fn village_shafts(village: &Settlement) -> Vec<Shaft> {
     let mut blocks = Vec::new();
     for i in 0..village.cols() {
@@ -138,8 +134,7 @@ pub fn approach(strength: f32, target: f32, elapsed_ms: f64) -> f32 {
     }
 }
 
-/// How far, in lengths, the tip of a shaft sits to the side of its foot under `sun`: the sun's
-/// horizontal pull on screen, so the shafts lean the way opposite to the shadows.
+/// How far, in lengths, the tip of a shaft sits to the side of its foot under `sun`.
 pub fn lean_for(sun: Vec3) -> f32 {
     ((sun.x - sun.y) * LEAN).clamp(-LEAN, LEAN)
 }
@@ -178,7 +173,7 @@ pub struct LightShafts {
     pool: Texture2D,
     /// How strong they show now, `0.0` to `1.0`.
     pub strength: f32,
-    /// The shafts of the villages near `looked_from`, looked up again once the player moves on.
+    /// The shafts of the villages near `looked_from`.
     nearby: Vec<Shaft>,
     looked_from: Option<(i32, i32)>,
 }
@@ -186,8 +181,6 @@ pub struct LightShafts {
 impl LightShafts {
     /// The shafts, hidden, with their textures built.
     pub fn new() -> Self {
-        // Across: a soft edge on both sides. Along: nothing at the top, building up and easing
-        // off at the foot where the pool takes over.
         let band = gradient(32, 96, |u, v| {
             let edge = smooth(0.0, 0.22, u.min(1.0 - u));
             edge * smooth(0.0, 0.5, v) * (1.0 - 0.95 * smooth(0.72, 1.0, v))
@@ -223,9 +216,7 @@ impl LightShafts {
         self.strength > 0.001
     }
 
-    /// Draws `shafts` under `sun` at `seconds`. `foot` projects a shaft to the screen point where
-    /// it lands; `tile` is the size of a tile on screen; shafts further than `margin` outside the
-    /// `width` × `height` view are skipped.
+    /// Draws `shafts` under `sun` at `seconds`.
     pub fn draw(
         &self,
         shafts: &[PlacedShaft],
@@ -251,7 +242,6 @@ impl LightShafts {
             let sway = (seconds * 0.25 + shaft.phase * 9.0).sin() as f32 * 0.025;
             let tip = vec2((lean + sway) * length, -length);
             let width = shaft.width * tile.0 * 0.5;
-            // The narrow band rides along one side of the broad one.
             self.band_quad(at, tip, width, BROAD_ALPHA * level);
             let side = vec2(width * 0.55, 0.0);
             self.band_quad(at + side, tip * 0.82, width * 0.42, NARROW_ALPHA * level);

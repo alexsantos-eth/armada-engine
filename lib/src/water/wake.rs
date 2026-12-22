@@ -14,10 +14,8 @@ const WAKE_STILL: f32 = 0.35;
 /// How fast the swimmer's own point fades once it leaves the water, per millisecond.
 const WAKE_FADE: f32 = 1.0 / 400.0;
 /// Columns behind the swimmer's feet the wake starts, so it leaves from behind its legs.
-/// Strength a live point never falls below, so a segment ending on it is still drawn.
 const MIN_STRENGTH: f32 = 0.001;
-/// Cells the wake sits towards the camera, so it leaves from behind the legs nearest the camera
-/// and not from behind the head, which lies further back.
+/// Cells the wake sits towards the camera, so it leaves from behind the legs nearest the camera.
 const WAKE_NEAR: f32 = 0.15;
 const WAKE_BEHIND: f32 = 0.2;
 /// Share of the set-back kept when swimming across the screen.
@@ -32,8 +30,7 @@ struct Trail {
     age_ms: f32,
 }
 
-/// The swell and foam a swimmer stirs up: its own point, which breathes with how fast it swims, and
-/// the trail it leaves, fading out behind it. The shader bends the water's net round each point.
+/// The swell and foam a swimmer stirs up: its own point, which breathes with how fast it swims.
 #[derive(Clone, Debug, Default)]
 pub struct Wake {
     head: Option<(f32, f32)>,
@@ -70,13 +67,11 @@ impl Wake {
             .map_or(0.0, |(hx, hy)| (x - hx).hypot(y - hy) / frame_ms * 1000.0);
         let swimming = (speed / WAKE_FULL_SPEED).clamp(0.0, 1.0);
         let target = WAKE_STILL + (1.0 - WAKE_STILL) * swimming;
-        // The point eases towards what the swimmer is doing, so a stroke does not flicker it.
         self.head_power += (target - self.head_power) * 0.2;
         if let Some((hx, hy)) = self.head {
             let (dx, dy) = (x - hx, y - hy);
             let length = dx.hypot(dy);
             if length > 1e-4 {
-                // The heading eases, so a turn bends the wake instead of kinking it.
                 let (nx, ny) = (
                     self.heading.0 * 0.9 + dx / length * 0.1,
                     self.heading.1 * 0.9 + dy / length * 0.1,
@@ -105,17 +100,14 @@ impl Wake {
         }
     }
 
-    /// How far behind the swimmer the wake starts, in world cells. A cell is twice as wide across
-    /// the screen as it is tall, so the sideways part of the set-back is shortened to look as far
-    /// back swimming across as swimming towards or away from the camera.
+    /// How far behind the swimmer the wake starts, in world cells.
     fn behind(&self) -> (f32, f32) {
         let (x, y) = (self.heading.0 * WAKE_BEHIND, self.heading.1 * WAKE_BEHIND);
         let (depth, across) = ((x + y) / 2.0, (x - y) / 2.0 * WAKE_ACROSS);
         (depth + across, depth - across)
     }
 
-    /// The points for the shader, `(x, y, strength, age)` each, the age going from `0` to `1` as the point dies out; a strength of
-    /// `0` is an empty slot.
+    /// The points for the shader, `(x, y, strength, age)` each, the age going from `0`.
     pub fn points(&self) -> [[f32; 4]; WAKE_POINTS] {
         let mut out = [[0.0; 4]; WAKE_POINTS];
         if let Some((x, y)) = self.head {
@@ -126,8 +118,6 @@ impl Wake {
         let last = (WAKE_POINTS - 2) as f32;
         for (at, (slot, point)) in out[1..].iter_mut().zip(self.trail.iter().rev()).enumerate() {
             let left = 1.0 - point.age_ms / WAKE_LIFE_MS;
-            // The far end tapers to nothing, by how far along the trail each point is (smoothly, as
-            // the next point nears), so the end fades out and never hops; it never reaches `0`, which would read as an empty slot.
             let taper = (1.0 - (at as f32 + self.progress) / last).max(0.0);
             *slot = [
                 point.x,

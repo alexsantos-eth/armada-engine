@@ -35,6 +35,20 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
   - Firma: `pub fn vertex( position: (f32, f32), uv: (f32, f32), colour: Color, map_uv: (f32, f32), kind: f32, ) -> Vertex {`
 
 El material mezcla los colores con alfa fuente, pero conserva el alfa opaco del render target. Así la composición posterior del target no vuelve a atenuar sprites, sombras ni nubes semitransparentes.
+- [`blob_flag`](scene_material.rs) — El `normal.x` de un vértice de grumo con luz de `strength` (limitada a 0..=7): la marca y un octavo.
+  - Firma: `pub fn blob_flag(strength: f32) -> f32 {`
+- [`blob_weights`](scene_material.rs) — El `(normal.y, normal.z)` de un vértice de grumo con luz que mira a la cara izquierda en `left`.
+  - Firma: `pub fn blob_weights(left: f32, right: f32) -> (f32, f32) {`
+- [`SceneMaterial::set_light`](scene_material.rs) — Fija la luz con que se sombrean los siguientes dibujos: el `sun`.
+  - Firma: `pub fn set_light( &self, (sun, moon): (Vec3, f32), (relief, shade): (f32, Color), lamps: &[FireLight], tile: (f32, f32), ) {`
+- [`SceneMaterial::set_time`](scene_material.rs) — Fija cuánto lleva moviéndose el agua, en segundos.
+  - Firma: `pub fn set_time(&self, seconds: f32) {`
+- [`SceneMaterial::set_wake`](scene_material.rs) — Fija los puntos donde el nadador agita el agua: `(x, y, strength, age)` en celdas del mundo.
+  - Firma: `pub fn set_wake(&self, points: &[[f32; 4]; WAKE_POINTS]) {`
+- [`SceneMaterial::set_water_plane`](scene_material.rs) — Fija dónde cae el plano del agua en pantalla: el origen del mundo allí y medio ancho y alto de celda.
+  - Firma: `pub fn set_water_plane(&self, origin: (f32, f32), half_cell: (f32, f32)) {`
+- [`sun_uniform`](scene_material.rs) — El uniforme `Sun` para la dirección hacia el sol: normalizada, y su fuerza.
+  - Firma: `pub fn sun_uniform(toward: Vec3) -> Vec4 {`
 
 #### Constantes
 
@@ -43,6 +57,26 @@ El material mezcla los colores con alfa fuente, pero conserva el alfa opaco del 
 
 - [`SHADOW`](scene_material.rs) — `normal.z` de un vértice cuyo color es la cobertura leída del atlas de sombras. La sombra no se hunde hacia el negro sino hacia el color `Shade` de la fase (`PhaseGrade::shade`, uniform `Shade`).
   - Declaración: `pub const SHADOW: f32 = 1.0;`
+- [`UNLIT`](scene_material.rs) — `normal.x` de un vértice de sprite dibujado desde una textura distinta del atlas (una hoja de poses).
+  - Declaración: `pub const UNLIT: f32 = 1.0;`
+- [`SHEET_NORMALS`](scene_material.rs) — `normal.x` de un vértice de sprite dibujado desde una hoja que lleva su propio mapa de normales en la mitad derecha.
+  - Declaración: `pub const SHEET_NORMALS: f32 = 2.0;`
+- [`TERRAIN`](scene_material.rs) — `normal.x` de un vértice de un bloque de terreno dibujado desde el atlas compartido.
+  - Declaración: `pub const TERRAIN: f32 = 3.0;`
+- [`BLOB`](scene_material.rs) — `normal.x` de un vértice de un grumo clay dibujado con luz (una hoja, una gota de agua, una mosca): no tiene mapa.
+  - Declaración: `pub const BLOB: f32 = 8.0;`
+- [`WATER`](scene_material.rs) — `normal.x` de un vértice de la cara superior de una celda de agua: el shader la pinta entera, desde `uv`.
+  - Declaración: `pub const WATER: f32 = 5.0;`
+- [`FOAM`](scene_material.rs) — `normal.x` de la espuma que la orilla pone sobre una celda de agua, tras lo que refleja el agua.
+  - Declaración: `pub const FOAM: f32 = 6.0;`
+- [`WALL_FOAM`](scene_material.rs) — `normal.x` de la espuma que sube por la cara vertical de la orilla en el borde del agua.
+  - Declaración: `pub const WALL_FOAM: f32 = 7.0;`
+- [`WOBBLE`](scene_material.rs) — Dónde empieza `normal.y` de un vértice de sprite cuando es un reflejo.
+  - Declaración: `pub const WOBBLE: f32 = 10.0;`
+- [`NORMAL_ATLAS_SOURCE`](scene_material.rs) — De dónde se carga el atlas de normales, relativo a la raíz del cliente.
+  - Declaración: `pub const NORMAL_ATLAS_SOURCE: &str = "content/images/atlas-normals.png";`
+- [`AMBIENT`](scene_material.rs) — Con qué se ilumina una cara en sombra, como parte de su color.
+  - Declaración: `pub const AMBIENT: f32 = 0.375;`
 
 ### `grade.rs`
 
@@ -108,6 +142,12 @@ El material escribe alfa opaco y se pinta con reemplazo (sin blend), de modo que
 **Sombras de color** (Tunic como referencia, Alex 2026-12-20): cada `PhaseGrade` trae `shade`. Su rgb es el color oscuro hacia el que se mezclan las sombras arrojadas (horneadas, de volumen, del jugador y de nubes: todo lo que pinta la rama `SHADOW` del shader de escena), en vez de negro: azul profundo de día, violeta al amanecer y al ocaso, índigo casi negro de noche. Su alfa es cuánto del tono de ese color toma una cara a la que no le da el sol (`light_by`: `colour *= mix(1, Shade.rgb / luma, Shade.a·(1 − sol))`, conservando el brillo): 0,12–0,14 de día, 0 de noche, donde ya manda la luna. Es un toque, no luz hemisférica (rechazada en el PR #155): no cambia cuánta luz recibe una cara, solo su tono.
 
 **Bruma por distancia** (Tunic como referencia, Alex 2026-12-20): en la misma pasada, tras el tinte y antes de sumar los fuegos, `graded = mix(graded, Haze.rgb, hazeShare(uv)·Haze.a)`. `hazeShare` lee el mismo mapa de profundidad que el DoF y sube con `smoothstep(HAZE_START, HAZE_START + HAZE_RAMP, HazeFocus − profundidad)`. `HazeFocus` (`DepthFrame::haze_focus`) es la profundidad de los pies exactos del jugador, no la de su columna redondeada como el foco del DoF: si no, la bruma salta una casilla de golpe al cruzar cada una y parpadea al caminar (lo vio Alex en iPhone): solo lo que queda detrás del jugador (arriba en pantalla) se funde con el aire; lo de delante y su entorno quedan limpios. Cada fase trae su aire (`haze`): azul claro de día, dorado por la tarde, ámbar al ocaso, índigo oscuro de noche; fuerza 0,26–0,36, nunca tapa la tierra. Se interpola con el resto del grado al cambiar de fase. Los fuegos se suman después, así que una llama lejana no se apaga en la bruma.
+- [`MORNING_GRADE`](grade.rs) — Mañana: la luz aún cálida pero ya limpia, entre el alba y el mediodía.
+  - Declaración: `pub const MORNING_GRADE: PhaseGrade = PhaseGrade;`
+- [`AFTERNOON_GRADE`](grade.rs) — Tarde: luz dorada, entre el mediodía y el atardecer.
+  - Declaración: `pub const AFTERNOON_GRADE: PhaseGrade = PhaseGrade;`
+- [`DUSK_GRADE`](grade.rs) — Crepúsculo: la hora azul, luz violeta fría con los negros empezando a levantarse.
+  - Declaración: `pub const DUSK_GRADE: PhaseGrade = PhaseGrade;`
 
 ### `depth_of_field.rs`
 
@@ -164,6 +204,12 @@ La profundidad de campo desenfoca por **profundidad isométrica** (`x + y` del m
 
 - [`DepthTarget::end`](depth_of_field.rs) — Devuelve el dibujado al pipeline de Macroquad.
   - Firma: `pub fn end(&self) {`
+- [`max_blur_radius`](depth_of_field.rs) — El radio de desenfoque pleno, en píxeles, para un objetivo de escena de `height` píxeles de alto.
+  - Firma: `pub fn max_blur_radius(height: f32) -> f32 {`
+- [`DepthFrame::haze_focus`](depth_of_field.rs) — La profundidad exacta de los pies del jugador, sin redondear a columna: la bruma se mide desde ella.
+  - Firma: `pub fn haze_focus(&self) -> f32 {`
+- [`DepthFrame::tolerance`](depth_of_field.rs) — Cuánto más cerca que un píxel puede leer el mapa de profundidad antes de que la luz sobre él cuente como cubierta: un quinto.
+  - Firma: `pub fn tolerance(&self) -> f32 {`
 
 #### Constantes
 
@@ -179,8 +225,6 @@ La profundidad de campo desenfoca por **profundidad isométrica** (`x + y` del m
 - [`TRANSITION_HEIGHT`](depth_of_field.rs) — Lo que tarda el desenfoque en llegar a su radio completo tras la banda.
   - Declaración: `pub const TRANSITION_HEIGHT: f32 = 0.20;`
 
-- [`MAX_BLUR_RADIUS_PX`](depth_of_field.rs) — El radio completo, en píxeles del target.
-  - Declaración: `pub const MAX_BLUR_RADIUS_PX: f32 = 4.0;`
 
 - [`DEPTH_MAP`](depth_of_field.rs) — El nombre del sampler del mapa en el grado.
   - Declaración: `pub const DEPTH_MAP: &str = "DepthMap";`
@@ -190,6 +234,12 @@ La profundidad de campo desenfoca por **profundidad isométrica** (`x + y` del m
 
 - [`DEPTH_FRAGMENT`](depth_of_field.rs) — El fragmento de la pasada de profundidad: prueba de alfa y profundidad en dos bytes.
   - Declaración: `pub const DEPTH_FRAGMENT: &str = r#"#version 100`
+- [`MAX_BLUR_SHARE`](depth_of_field.rs) — El radio de desenfoque pleno como parte del alto del objetivo de escena.
+  - Declaración: `pub const MAX_BLUR_SHARE: f32 = 0.009;`
+- [`MIN_MAX_BLUR_PX`](depth_of_field.rs) — El radio de desenfoque pleno nunca baja de estos píxeles, en una pantalla baja.
+  - Declaración: `pub const MIN_MAX_BLUR_PX: f32 = 4.0;`
+- [`DEPTH_MAP_SCALE`](depth_of_field.rs) — El tamaño del mapa de profundidad como parte del de la escena, en cada eje: el desenfoque lo lee por coordenadas de textura.
+  - Declaración: `pub const DEPTH_MAP_SCALE: f32 = 0.5;`
 
 ### `lens.rs`
 
@@ -205,6 +255,8 @@ La lente del aspecto de maqueta, incluida en el fragmento de presentación. **Bo
 
 - [`lens_glsl`](lens.rs) — El GLSL que incluye la presentación: `bokeh`, `lensTone` y `vignette`, con las constantes como literales.
   - Firma: `pub fn lens_glsl() -> String {`
+- [`glow_lens_glsl`](lens.rs) — El GLSL que desenfoca el mapa de brillo con el mismo disco que la escena: `glowBokeh`, la media simple de las muestras.
+  - Firma: `pub fn glow_lens_glsl() -> String {`
 
 #### Constantes
 
@@ -229,6 +281,8 @@ La lente del aspecto de maqueta, incluida en el fragmento de presentación. **Bo
 
 - [`VIGNETTE_STRENGTH`](lens.rs) — Cuánto oscurece el viñeteado las esquinas.
   - Declaración: `pub const VIGNETTE_STRENGTH: f32 = 0.14;`
+- [`BOKEH_TURN_GLSL`](lens.rs) — El GLSL del giro que cada píxel da a la espiral del bokeh: ruido de gradiente entrelazado.
+  - Declaración: `pub const BOKEH_TURN_GLSL: &str = r#" mat2 bokehTurn();`
 
 ### `render_target.rs`
 
@@ -291,6 +345,18 @@ Esta sección cubre las funciones y constantes internas de producción. Describe
 
 - `glow_material`: material de la luz de noche (ventanas y puertas); compara la profundidad de cada píxel con el mapa de la profundidad de campo y descarta lo que queda detrás de terreno o entidades. Sin material o sin mapa, `hide_behind_scene` lo oculta por esquinas.
 
+#### Funciones y métodos
+
+- [`fade`](backdrop.rs) — El desenfoque de `blur` píxeles de ancho un fotograma de `frame_ms` después.
+  - Firma: `pub fn fade(blur: f32, open: bool, frame_ms: f64) -> f32 {`
+
+#### Constantes
+
+- [`MENU_BLUR_PX`](backdrop.rs) — El desenfoque, en píxeles del objetivo de escena, con un menú del todo abierto.
+  - Declaración: `pub const MENU_BLUR_PX: f32 = 7.0;`
+- [`FADE_MS`](backdrop.rs) — Milisegundos que tarda el desenfoque en pasar de nítido a pleno (y de vuelta).
+  - Declaración: `pub const FADE_MS: f32 = 180.0;`
+
 ## Luz de ventanas y puertas con desenfoque (`glow_material.rs`)
 
 La luz de noche de ventanas y puertas (`DrawKind::Glow`) ya no se dibuja directamente sobre la pantalla: `GlowTarget` es un target propio, limpio donde no hay luz, que guarda luz premultiplicada y su cobertura. `GlowMaterial` la dibuja ahí comparando la profundidad de cada píxel con el mapa de la profundidad de campo (lo que está delante la oculta). El grado (`GlowMap`, `GlowOn`, `glow_lens_glsl`) la desenfoca con el mismo disco que la escena y la pone encima de lo graduado, así un panel fuera de foco se ve tan suave como el muro. Chispas y demás emisivos que no son `Glow` siguen dibujándose sobre la pantalla después del grado. Sin material o sin mapa de profundidad, los glows van directo a la pantalla como antes.
@@ -300,3 +366,33 @@ La luz de noche de ventanas y puertas (`DrawKind::Glow`) ya no se dibuja directa
 `gpu_check::run_suite` ejecuta checks que dibujan de verdad (compilar los shaders, pintar un `SceneTarget`, presentar con el grado) dentro de `cargo test`. Macroquad abre una sola ventana por proceso, así que el test se vuelve a lanzar a sí mismo como proceso hijo (`ARMADA_GPU_SUITE`), que abre la ventana y corre todos los checks; el padre exige que termine bien. Sin `DISPLAY` se salta; con `ARMADA_GPU_REQUIRED=1` (lo pone el CI) falla en su lugar. En local: `xvfb-run -a cargo test`; en CI, Mesa (llvmpipe) + Xvfb, también bajo `cargo llvm-cov`, así que este código de dibujo cuenta en la cobertura. Para un check nuevo basta una `fn()` más en la lista de `gpu_check.test.rs`.
 
 Los checks de `gpu_check.test.rs` también juegan escenas de `lib/scenes/` enteras con `app::run_scene` (jugador, tienda, herrería, mochila, minimapa, editor, espacio): recorren el frame loop, la UI y los menús con GL real, y eso es lo que sube la cobertura de `game/`, `ui/`, `maker/` y `space/`. Para cubrir una pantalla nueva, añade su escena a la lista.
+
+### `glow_material.rs`
+
+#### Funciones y métodos
+
+- [`span_of`](glow_material.rs) — Lo que lleva un vértice de brillo en `normal.xyz` para el shader: la menor y la mayor profundidad que puede tapar la luz.
+  - Firma: `pub fn span_of(stamp: DepthStamp, flat: bool) -> Vec3 {`
+- [`GlowMaterial::load`](glow_material.rs) — Carga el material; falla como el de la escena cuando el contexto no tiene OpenGL.
+  - Firma: `pub fn load() -> Result<Self, String> {`
+- [`GlowMaterial::aim`](glow_material.rs) — Apunta el material al `depth_map` del fotograma para el que se hizo `frame`.
+  - Firma: `pub fn aim(&self, depth_map: &Texture2D, frame: &DepthFrame) {`
+- [`GlowMaterial::bind`](glow_material.rs) — Dibuja las mallas siguientes con el material.
+  - Firma: `pub fn bind(&self) {`
+- [`GlowMaterial::release`](glow_material.rs) — Devuelve el dibujo a la tubería propia de Macroquad.
+  - Firma: `pub fn release(&self) {`
+- [`GlowTarget::new`](glow_material.rs) — Reserva el objetivo para un framebuffer de `width` por `height` píxeles.
+  - Firma: `pub fn new(width: f32, height: f32) -> Self {`
+- [`GlowTarget::resize`](glow_material.rs) — Reasigna solo si el tamaño del framebuffer cambió.
+  - Firma: `pub fn resize(&mut self, width: f32, height: f32) {`
+- [`GlowTarget::texture`](glow_material.rs) — La luz, para que la muestree el grado.
+  - Firma: `pub fn texture(&self) -> &Texture2D {`
+- [`GlowTarget::begin`](glow_material.rs) — Limpia el objetivo y dirige a él lo que se dibuje a continuación, en los píxeles de la escena.
+  - Firma: `pub fn begin(&self) {`
+
+### `gpu_check.rs`
+
+#### Funciones y métodos
+
+- [`run_suite`](gpu_check.rs) — Corre `checks` en un contexto GL: la prueba `test_name` de este binario es su propio padre e hijo.
+  - Firma: `pub fn run_suite(test_name: &str, checks: &[Check]) {`

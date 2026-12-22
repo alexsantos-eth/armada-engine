@@ -1,5 +1,3 @@
-//! Isometric projection using `f64`, matching JavaScript's numeric precision.
-
 #[derive(Clone, Copy, Debug, Default, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct GridPoint {
     pub x: f64,

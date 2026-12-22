@@ -1,6 +1,3 @@
-//! Where an entity's smoke comes from: the points of `data/emitters.json`, one list per effect.
-//! Moving a point, its drift or its draw order is an edit of that file, not of the code.
-
 use std::collections::HashMap;
 use std::sync::OnceLock;
 
@@ -24,8 +21,7 @@ pub struct EmitPoint {
     /// Columns per second along x and y, and blocks per second up.
     #[serde(default)]
     pub drift: [f64; 3],
-    /// Columns added to the cell centre the mote sorts in depth by: moves it behind (positive)
-    /// or in front of (negative) the sprite without moving it.
+    /// Columns added to the cell centre the mote sorts in depth by.
     #[serde(default)]
     pub sort: [f64; 2],
 }

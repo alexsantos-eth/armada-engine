@@ -1,6 +1,3 @@
-//! The chips a blow knocks off what is being gathered: shapes of the player's dust, coloured by the
-//! item it yields, and where on the target they burst from.
-
 use crate::grid::WorldCoord;
 use crate::player::{DUST_ALPHA, DUST_COLORS, DUST_MS, DustShape};
 use crate::projection::GridPoint;
@@ -59,8 +56,7 @@ pub fn felled_chips(color: u32) -> DustShape {
     }
 }
 
-/// Where a blow on the target anchored at `cell` lands, for a player whose feet are at `feet`:
-/// [`STRIKE_REACH`] of the way from the cell's centre towards the feet.
+/// Where a blow on the target anchored at `cell` lands, for a player whose feet are at `feet`.
 pub fn strike_point(cell: WorldCoord, feet: GridPoint) -> GridPoint {
     let (x, y) = (f64::from(cell.x), f64::from(cell.y));
     GridPoint {

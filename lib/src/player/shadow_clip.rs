@@ -1,6 +1,3 @@
-//! Clipping of the player's ground shadow to the top faces of the ground at its level, so the
-//! painted blob never spills onto the terrain's vertical faces.
-
 use iso::projection::{GridPoint, ProjectionConfig, ScreenPoint, project_block};
 
 /// A convex piece of the screen: one cell's top face, or any quad the clip accepts.
@@ -9,8 +6,7 @@ pub type ScreenQuad = [(f64, f64); 4];
 /// A vertex of the soft fan: where it lands on screen and how visible it is (the radial falloff).
 pub type ShadowVertex = ((f64, f64), f32);
 
-/// The ellipse as a convex polygon of `segments` points, centred at `centre`, radii `width / 2` by
-/// `height / 2`.
+/// The ellipse as a convex polygon of `segments` points, centred at `centre`, radii `width / 2` by `height / 2`.
 pub fn ellipse_polygon(
     centre: ScreenPoint,
     width: f64,
@@ -29,8 +25,7 @@ pub fn ellipse_polygon(
         .collect()
 }
 
-/// The rim of the blob under `shear`: the unsheared ellipse mapped through the screen-space
-/// anisotropy, so the long axis follows the phase's shadow direction.
+/// The rim of the blob under `shear`: the unsheared ellipse mapped through the screen-space anisotropy.
 pub fn sheared_ellipse(
     centre: ScreenPoint,
     width: f64,
@@ -49,8 +44,7 @@ pub fn sheared_ellipse(
         .collect()
 }
 
-/// Clips the convex `subject` against the convex quad `clip`, keeping what lies inside it and
-/// interpolating each vertex's alpha on the edges where the cut lands between two vertices.
+/// Clips the convex `subject` against the convex quad `clip`, keeping what lies inside it.
 pub fn clip_convex_vertices(subject: &[ShadowVertex], clip: &ScreenQuad) -> Vec<ShadowVertex> {
     let centre = (
         clip.iter().map(|p| p.0).sum::<f64>() / clip.len() as f64,
@@ -88,8 +82,7 @@ pub fn clip_convex_vertices(subject: &[ShadowVertex], clip: &ScreenQuad) -> Vec<
     output
 }
 
-/// The whole blob as triangles, clipped to the given top faces: the fan from the caster's own alpha
-/// at the centre to a transparent rim, one piece per cell the fan overlaps.
+/// The whole blob as triangles, clipped to the given top faces.
 pub fn cast_pieces(
     centre: ScreenPoint,
     width: f64,
@@ -121,9 +114,7 @@ pub fn cast_pieces(
     pieces
 }
 
-/// The top faces of every cell whose footprint the blob could touch, given by `outline`, and whose
-/// own top lies at the shadow's level, projected onto the plane at `elevation`: the cells at the
-/// nearest whole level, so the clip stays anchored to the feet as the player steps.
+/// The top faces of every cell whose footprint the blob could touch, given by `outline`.
 pub fn ground_diamonds(
     outline: &[(f64, f64)],
     elevation: f64,

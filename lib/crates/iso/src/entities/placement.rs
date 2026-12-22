@@ -1,5 +1,3 @@
-//! Deterministic placement of entities over materialized terrain columns.
-
 use crate::entities::blueprint::{EntityBlueprint, EntityCatalog};
 use crate::entities::entity::{Entity, get_entity_footprint_for, get_shape_footprint};
 use std::collections::HashMap;
@@ -16,8 +14,7 @@ pub struct PlacementResult {
     pub index: SpatialIndex<Entity>,
 }
 
-/// Minimum free blocks between instances of the same entity when the catalog does not say
-/// otherwise.
+/// Minimum free blocks between instances of the same entity when the catalog does not say otherwise.
 const DEFAULT_GAP: i32 = 1;
 
 /// Columns per instance of one blueprint, on average.
@@ -97,8 +94,7 @@ pub struct PlacementContent<'a> {
     pub biomes: Option<&'a WorldBiomes>,
     /// The wfc catalogue for everything else; `None` keeps the plain density roll.
     pub wfc: Option<&'a crate::entities::wfc::WfcCatalog>,
-    /// The settlements whose semantic zones reshape what grows where; `None` grows a zoneless
-    /// world, where every column reads the weights and the tree coverage as written.
+    /// The settlements whose semantic zones reshape what grows where; `None` grows a zoneless world.
     pub settlements: Option<&'a crate::settlements::WorldSettlements>,
     /// The seed the solver's rolls draw from.
     pub seed: u64,
@@ -116,11 +112,7 @@ enum PassStage {
     Done,
 }
 
-/// The placement of one chunk as a pass that can stop between steps: each [`advance`] does one
-/// blueprint or one of the later passes, so a caller without threads can spread it over frames.
-/// It holds no borrow of its inputs; the caller hands the same ones to every step.
-///
-/// [`advance`]: PlacementPass::advance
+/// The placement of one chunk as a pass that can stop between steps.
 pub struct PlacementPass {
     columns_map: CellMap<TerrainColumn>,
     placed: SpatialIndex<Entity>,
@@ -180,8 +172,7 @@ impl PlacementPass {
         matches!(self.stage, PassStage::Done)
     }
 
-    /// Does the next unit of work with the same inputs `new` was given; returns whether the pass
-    /// is done.
+    /// Does the next unit of work with the same inputs `new` was given; returns whether the pass is done.
     pub fn advance(
         &mut self,
         columns: &[TerrainColumn],
@@ -263,8 +254,7 @@ impl PlacementPass {
         }
     }
 
-    /// One step of the wfc pass; leaves for the greenery when the solve is done or there is no
-    /// catalogue.
+    /// One step of the wfc pass; leaves for the greenery when the solve is done or there is no catalogue.
     fn advance_wfc(
         &mut self,
         columns: &[TerrainColumn],
@@ -390,8 +380,7 @@ impl PlacementPass {
     }
 }
 
-/// Places entities over `columns`: the biome pass first, then a building on every settlement lot,
-/// then the wfc solver for the rest, and last the greenery of any settlement covering them.
+/// Places entities over `columns`: the biome pass first, then a building on every settlement lot.
 #[must_use = "place entities before discovering more chunks"]
 pub fn place_entities_with_content(
     columns: &[TerrainColumn],
@@ -404,8 +393,7 @@ pub fn place_entities_with_content(
     pass.finish()
 }
 
-/// Validates one instance of `blueprint` anchored at `anchor` over `columns`, with `placed` already
-/// standing: what an editor asks before it puts an entity down by hand.
+/// Validates one instance of `blueprint` anchored at `anchor` over `columns`, with `placed` already standing.
 pub fn placement_by_hand(
     anchor: WorldCoord,
     blueprint: &EntityBlueprint,

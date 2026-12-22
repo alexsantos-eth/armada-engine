@@ -1,5 +1,3 @@
-//! The vertical faces of the ground, which are the other half of where a shadow can land.
-
 use crate::terrain::TerrainMaterial;
 
 /// Which of a column's two drawn sides a face is: the one facing `-x`, or the one facing `-y`.

@@ -1,5 +1,3 @@
-//! Which pose of which sheet the player is drawn with, and which way it faces.
-
 use iso::player::{PLAYER_FACINGS, PlayerJumpPhase, PlayerMotionType, get_player_facing};
 use iso::projection::GridPoint;
 use iso::scene_order::{
@@ -13,39 +11,34 @@ pub const WALK_STRIDE: f64 = 1.4;
 /// Columns swum per cycle of the crawl: one pull of each arm.
 pub const SWIM_STRIDE: f64 = 0.75;
 
-/// Columns per frame under which a swimmer counts as floating still rather than swimming along, so
-/// that drifting to a stop settles into treading water.
+/// Columns per frame under which a swimmer counts as floating still rather than swimming along.
 pub const SWIM_MOVING: f64 = 0.0005;
 
 /// Real milliseconds one cycle of the idle sheet lasts: two beats of the monkey's dance.
 pub const IDLE_PERIOD_MS: f64 = 900.0;
 
-/// Milliseconds the player stands still before its idle cycle starts, so that stopping for an
-/// instant between two steps does not make it dance.
+/// Milliseconds the player stands still before its idle cycle starts, so that stopping.
 pub const IDLE_DELAY_MS: f64 = 300.0;
 
 /// The walk pose used in the air when there is no jump sheet: the legs furthest apart, a leap.
 pub const AIR_POSE: i32 = 3;
 
-/// How fast the feet pedal while the player skids: twice walking pace, and backwards when it has
-/// let go of the controls and is only sliding.
+/// How fast the feet pedal while the player skids: twice walking pace, and backwards when it has let go.
 pub const SKID_PEDAL: f64 = 2.0;
 
-/// The facing the player starts with, before it has walked anywhere: towards the camera, which is
-/// `south` in [`PLAYER_FACINGS`].
+/// The facing the player starts with, before it has walked anywhere: towards the camera, which is `south`.
 pub const START_FACING: usize = 12;
 
 /// Real milliseconds the figure spends on each facing it passes through while it turns.
 pub const TURN_MS_PER_FACING: f64 = 35.0;
 
-/// What one frame does to the animation: where the player is going, what it is doing, and how far
-/// it moved since the frame before.
+/// What one frame does to the animation: where the player is going, what it is doing.
 #[derive(Clone, Copy, Debug)]
 pub struct PlayerMoment {
     /// How far into a climb the player is, or `None` if it is not climbing.
     pub climbing: Option<f64>,
     pub motion: PlayerMotionType,
-    /// The way the player is heading: where it climbs to, or the direction it is walking in.
+    /// The way the player is heading: where it climbs to.
     pub direction: GridPoint,
     /// Columns covered since the frame before, for the walk cycle.
     pub moved: f64,
@@ -54,8 +47,7 @@ pub struct PlayerMoment {
     pub flip: Option<f64>,
     /// Milliseconds of real time since the frame before, for the idle cycle.
     pub elapsed_ms: f64,
-    /// How far through its blow a gathering player is (`0.0..1.0`), or `None` when it is not
-    /// gathering; `direction` then points at what it strikes.
+    /// How far through its blow a gathering player is (`0.0..1.0`), or `None` when it is not gathering.
     pub gather: Option<f64>,
 }
 
@@ -129,7 +121,6 @@ impl PlayerAnimation {
             moment.motion,
             PlayerMotionType::Swimming | PlayerMotionType::Sinking
         );
-        // With no swim sheet the walk sheet carries the swimmer, pedalling along.
         let walking = matches!(
             moment.motion,
             PlayerMotionType::Walking | PlayerMotionType::Running | PlayerMotionType::Skidding
@@ -212,8 +203,7 @@ impl PlayerAnimation {
         self.pose(frame)
     }
 
-    /// Steps the facing towards `target` by the shorter way round, one facing per
-    /// [`TURN_MS_PER_FACING`].
+    /// Steps the facing towards `target` by the shorter way round, one facing per [`TURN_MS_PER_FACING`].
     fn turn_towards(&mut self, target: usize, elapsed_ms: f64) {
         let facings = PLAYER_FACINGS.len();
         if target == self.facing {
@@ -235,8 +225,7 @@ impl PlayerAnimation {
         }
     }
 
-    /// The facing the player is drawn in, an index into [`PLAYER_FACINGS`]: what is on its back
-    /// (the jetpack's nozzles) is worked out from this.
+    /// The facing the player is drawn in, an index into [`PLAYER_FACINGS`]: what is on its back.
     pub fn facing(&self) -> usize {
         self.facing
     }
@@ -260,8 +249,7 @@ impl PlayerAnimation {
     }
 }
 
-/// Which of the five jump columns a phase uses; `Ground` never reaches here and takes the first,
-/// the same column a take-off shows.
+/// Which of the five jump columns a phase uses; `Ground` never reaches here and takes the first.
 fn phase_column(phase: PlayerJumpPhase) -> usize {
     match phase {
         PlayerJumpPhase::Ground | PlayerJumpPhase::Takeoff => 0,

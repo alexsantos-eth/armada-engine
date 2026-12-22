@@ -1,6 +1,3 @@
-//! Soft additive glows: the star's halo, the planets' halos and the thruster sparks. Each is a camera-facing quad whose brightness falls off radially; depth is tested but
-//! not written, so a planet hides a glow behind it.
-
 use macroquad::miniquad::{
     BlendFactor, BlendState, BlendValue, Comparison, CullFace, Equation, PipelineParams,
     UniformDesc, UniformType,
@@ -130,8 +127,7 @@ pub(crate) struct Twinkle {
     pub(crate) depth: f32,
 }
 
-/// One glow quad around `center`, facing along `right` and `up` (unit vectors) with half-size
-/// `half`, tinted `color` (alpha is its strength).
+/// One glow quad around `center`, facing along `right` and `up` (unit vectors) with half-size `half`.
 pub(crate) fn billboard(
     center: Vec3,
     right: Vec3,
@@ -219,8 +215,7 @@ impl GlowMaterial {
     }
 }
 
-/// The smoke shader: the same quads as the glows, but painted over the scene with ordinary alpha
-/// blending, so a puff darkens what is behind it instead of lighting it.
+/// The smoke shader: the same quads as the glows, but painted over the scene with ordinary alpha blending.
 pub(crate) struct SmokeMaterial {
     material: Material,
 }

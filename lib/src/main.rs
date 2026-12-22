@@ -1,5 +1,3 @@
-//! The engine's client: declares the domains and enters through `app`.
-
 mod app;
 mod assets;
 mod effects;

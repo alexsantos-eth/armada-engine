@@ -1,5 +1,3 @@
-//! Scene assembly: from the world and the player to the queue of sprites to draw.
-
 use iso::assets::{
     InkBox, SpriteBand, SpriteFrame, SpriteLayout, band_rows, footprint_band, ink_layout,
     reflection_asset, sway_cut, wavy_bands,
@@ -43,8 +41,6 @@ use crate::water::reflection_view::{
 };
 
 /// Tile heights above a market's ground point at which its icon floats.
-/// Milliseconds the player's reflection takes to come back after a climb.
-/// Whether the fires throw their own moving shadows at night (off: the night uses the baked ones).
 const FIRE_SHADOWS: bool = false;
 
 const REFLECTION_FADE_MS: f32 = 350.0;
@@ -56,8 +52,7 @@ const HAND_EXTRA: f64 = 0.35;
 /// Blocks above the feet the sparks of a pickup start at: about the middle of the body.
 const SPARK_LIFT: f64 = 0.2;
 
-/// This view's projection with its origin at `(origin_x, origin_y)`: the tile metrics are the
-/// scene's, the origin follows the camera.
+/// This view's projection with its origin at `(origin_x, origin_y)`: the tile metrics are the scene's.
 pub(crate) fn preview_projection(
     origin_x: f64,
     origin_y: f64,
@@ -75,8 +70,7 @@ pub(crate) fn preview_projection(
 /// How much darker than the baked shadows the player's own is, so it still reads inside them.
 const IN_SHADOW_BOOST: f64 = 1.1;
 
-/// How far, as a fraction of a tile's width, the copies that soften the player's shadow sit from
-/// the middle one, and how many share its darkness.
+/// How far, as a fraction of a tile's width, the copies.
 const SOFTEN_RADIUS: f64 = 0.012;
 const SOFTEN_COPIES: f32 = 4.0;
 
@@ -105,8 +99,7 @@ pub(crate) fn player_sheets(atlas: &SpriteAtlas) -> crate::player::player_view::
     }
 }
 
-/// How many poses an animal's sheets hold, out of the atlas: a walk sheet whose first column
-/// stands, an idle cycle and, for one that hops, the five jump phases.
+/// How many poses an animal's sheets hold, out of the atlas: a walk sheet whose first column stands.
 pub(crate) fn npc_sheets(
     atlas: &SpriteAtlas,
     art: NpcArt,
@@ -123,8 +116,7 @@ pub(crate) fn npc_sheets(
     }
 }
 
-/// Size of a heap's shadow on the ground against the player's; a loose voxel of a blast casts the
-/// same one, until it shrinks and fades.
+/// Size of a heap's shadow on the ground against the player's; a loose voxel of a blast casts the same one.
 const DROP_SHADOW_SCALE: f64 = 0.45;
 
 /// Where a loose piece's shadow falls and how strong it is.
@@ -154,8 +146,7 @@ pub(crate) fn player_key(
     )
 }
 
-/// A swimmer rides under the surface, so its body hangs below its feet's cell: the water tops of the
-/// cells around it, at its own level or lower, are drawn before it instead of cutting it off.
+/// A swimmer rides under the surface, so its body hangs below its feet's cell: the water tops.
 pub(crate) fn keep_swimmer_over_water(draws: &mut [SpriteDraw], key: DrawKey, level: f64) {
     for draw in draws {
         let Focus::Surface { top } = draw.focus else {
@@ -172,8 +163,7 @@ pub(crate) fn keep_swimmer_over_water(draws: &mut [SpriteDraw], key: DrawKey, le
     }
 }
 
-/// Queues what the water shows of `entity`, drawn from `art` (atlas texture, frame and place),
-/// standing at `stand` (its feet on screen and its elevation).
+/// Queues what the water shows of `entity`, drawn from `art` (atlas texture, frame and place).
 fn reflect_entity(
     atlas: &SpriteAtlas,
     draws: &mut Vec<SpriteDraw>,
@@ -216,8 +206,7 @@ fn reflect_entity(
 
 /// Where the water line cuts a swimmer's drawing, as a fraction of its height from the top.
 const SUBMERGED_CUT: f64 = 0.63;
-/// How far the water line rises and falls (a fraction of the height), its crests across the body,
-/// and how fast it travels (radians per millisecond).
+/// How far the water line rises and falls (a fraction of the height), its crests across the body.
 const SUBMERGED_WAVE: (f64, f64) = (0.035, 1.5);
 const SUBMERGED_SPEED: f64 = 0.004;
 /// Thin vertical strips the wavy line is cut into.
@@ -227,8 +216,7 @@ const SUBMERGED_TINT: Color = Color::new(0.16, 0.27, 0.47, 0.3);
 /// What it is multiplied by once the swimmer has sunk all the way under; between the two it blends.
 const SUNK_TINT: Color = SUBMERGED_TINT;
 
-/// A swimmer's drawing in two parts: the half above the water as it is, the half below it darkened
-/// as if the water covered it, the line between them rippling with `time_ms`.
+/// A swimmer's drawing in two parts: the half above the water as it is.
 pub(crate) fn submerged_halves(
     key: DrawKey,
     texture: usize,
@@ -237,7 +225,6 @@ pub(crate) fn submerged_halves(
     body: [(f64, f64); 4],
     (time_ms, sunk): (f64, f64),
 ) -> Vec<SpriteDraw> {
-    // Sinking, the water line climbs the body until all of it is under, tinted [`SUNK_TINT`].
     let cut = SUBMERGED_CUT * (1.0 - sunk);
     let mix = |from: f32, to: f32| from + (to - from) * sunk as f32;
     let tint = Color::new(
@@ -266,8 +253,7 @@ pub(crate) fn submerged_halves(
     piece(true).chain(piece(false)).collect()
 }
 
-/// Has the standing bands of one multi-cell sprite read at their mean depth, so the haze and the
-/// blur do not step down a wall at every cut between bands.
+/// Has the standing bands of one multi-cell sprite read at their mean depth, so the haze.
 pub(crate) fn read_as_one(bands: &mut [SpriteDraw]) {
     let standing = || bands.iter().filter(|draw| draw.focus == Focus::Standing);
     let count = standing().count();
@@ -283,8 +269,7 @@ pub(crate) fn read_as_one(bands: &mut [SpriteDraw]) {
     }
 }
 
-/// Lifts the player's key just past every piece of ground decor (`drawUnderPlayer`, the small
-/// rocks) around it that would otherwise draw after it, so a rock never covers the player.
+/// Lifts the player's key just past every piece of ground decor.
 pub(crate) fn lift_over_ground_decor(
     key: DrawKey,
     feet_elevation: f64,
@@ -316,8 +301,7 @@ pub(crate) fn lift_over_ground_decor(
 /// How many columns past its anchor the longest footprint reaches (a 2-tile grove: 1).
 pub(crate) const FOOTPRINT_REACH: i32 = 1;
 
-/// How far short of a covering cell's key a held figure stops: below the smallest real step between
-/// two keys (one column along `x`), above any `FIGURE_NUDGE`.
+/// How far short of a covering cell's key a held figure stops: below the smallest real step between two keys.
 pub(crate) const COVER_GAP: f64 = 1e-5;
 
 /// Keeps a lift over ground decor from carrying the figure past what really stands in front of it.
@@ -355,9 +339,7 @@ pub(crate) fn standing_cover(cell: WorldCoord, elevation: f64, tile_height: f64)
     )
 }
 
-/// The cover key of the column on `cell`, whose top is at `top`, against a figure whose feet are at
-/// `feet`: the lowest of its terrain blocks that rises above the feet, or `None` when the column is
-/// not higher than the feet.
+/// The cover key of the column on `cell`, whose top is at `top`, against a figure whose feet are at `feet`.
 pub(crate) fn ledge_cover(
     cell: WorldCoord,
     top: i32,
@@ -376,12 +358,10 @@ pub(crate) fn ledge_cover(
     })
 }
 
-/// How far a figure's key moves per block it stands off its column's centre: far below every step
-/// between two real keys, so it only ever settles a tie between two figures.
+/// How far a figure's key moves per block it stands off its column's centre.
 pub(crate) const FIGURE_NUDGE: f64 = 1e-6;
 
-/// Settles the order of two walking figures (the player, the NPCs) that share a column, and so its
-/// depth and layer: the one nearer the camera (the smaller `x + y`) draws after.
+/// Settles the order of two walking figures (the player, the NPCs) that share a column, and so its depth.
 pub(crate) fn nudge_figure_key(
     key: DrawKey,
     position: GridPoint,
@@ -441,8 +421,7 @@ pub(crate) fn scale_player_layout(
     }
 }
 
-/// An entity's sprite as the scene lays it out: the rectangle of its artwork and the cells of its
-/// footprint, each drawn as a band with a key of its own.
+/// An entity's sprite as the scene lays it out: the rectangle of its artwork and the cells of its footprint.
 #[derive(Clone, Copy)]
 pub(crate) struct StandingSprite<'a> {
     pub(crate) layout: SpriteLayout,
@@ -466,8 +445,7 @@ impl StandingSprite<'_> {
         strip_count(self.size)
     }
 
-    /// Where the first strip's column is on screen: the ground of the footprint's leftmost cell
-    /// (rightmost, for strips that run leftwards).
+    /// Where the first strip's column is on screen: the ground of the footprint's leftmost cell.
     pub(crate) fn strip_centre(&self) -> ScreenPoint {
         let (dx, dy) = strip_origin(self.size, !self.along_y);
         ScreenPoint {
@@ -476,9 +454,7 @@ impl StandingSprite<'_> {
         }
     }
 
-    /// The drawing cut into the parts that each stand on one cell: a strip per screen column of the
-    /// footprint, and, where a column holds several cells, cut across where they meet (the nearer
-    /// cell takes the lower part). Each comes with the centre of the cell that keys it.
+    /// The drawing cut into the parts that each stand on one cell.
     pub(crate) fn pieces(&self) -> Vec<((f64, f64), SpriteBand)> {
         let strips = self.strips();
         let from_left = !self.along_y;
@@ -493,7 +469,6 @@ impl StandingSprite<'_> {
             let cells = strip_cells(self.size, from_left, index);
             let ground = |(dx, dy): (i32, i32)| self.anchor.y + f64::from(dx + dy) * self.step.1;
             for (k, &cell) in cells.iter().enumerate() {
-                // Where this cell's diamond meets the next one up the column.
                 let top = cells.get(k + 1).map(|_| ground(cell) + self.step.1);
                 let bottom = (k > 0).then(|| ground(cell) - self.step.1);
                 if let Some(band) = band_rows(strip, top, bottom, BAND_BLEED) {
@@ -510,8 +485,7 @@ impl StandingSprite<'_> {
         out
     }
 
-    /// Whether this sprite hides `player`: one of its cells is drawn after the player and the part
-    /// of the artwork standing on that cell lies over the player's box.
+    /// Whether this sprite hides `player`: one of its cells is drawn after the player and the part.
     pub(crate) fn hides(&self, player: &Occludee, tile_height: f64) -> bool {
         if cover_share(player.area, self.layout) <= 0.0 {
             return false;
@@ -576,8 +550,7 @@ fn draw_grid(projection: ProjectionConfig, centre: WorldCoord) {
     }
 }
 
-/// The origin of the projection for this frame, from the camera, its current level and the scene's
-/// tile metrics.
+/// The origin of the projection for this frame, from the camera, its current level and the scene's tile metrics.
 pub(crate) fn frame_projection(
     camera: Camera,
     level: f64,
@@ -667,8 +640,7 @@ impl Game {
         );
     }
 
-    /// This frame's sprites: terrain and baked shadows, entities and their reflections, the player
-    /// and the dust.
+    /// This frame's sprites: terrain and baked shadows, entities and their reflections, the player and the dust.
     pub(crate) fn collect_scene(&mut self, view: &FrameView) -> SceneStats {
         let projection = view.projection;
 
@@ -717,7 +689,6 @@ impl Game {
         let drawn_before = self.draws.len();
         let moved = self.collect_player(view, &water);
         if self.hide_player {
-            // The player still moves, animates and carries the camera; only its draws go.
             self.draws.truncate(drawn_before);
         }
         self.collect_npcs(view, &water);
@@ -734,8 +705,7 @@ impl Game {
         }
     }
 
-    /// What has to stay visible this frame: the player's box at rest, standing where it is drawn,
-    /// and the key it sorts by.
+    /// What has to stay visible this frame: the player's box at rest, standing where it is drawn.
     fn player_cover(&self, view: &FrameView) -> Option<Occludee> {
         let projection = view.projection;
         let rp = &view.rp;
@@ -753,7 +723,7 @@ impl Game {
         })
     }
 
-    /// Where the player's chest is on screen this frame: the point a pick-up flies from.
+    /// Where the player's chest is on screen this frame.
     pub(crate) fn player_chest(&self, view: &FrameView) -> ScreenPoint {
         let rp = &view.rp;
         let feet = player_feet(
@@ -777,10 +747,7 @@ impl Game {
         )
     }
 
-    /// The key a walking figure (the player or an NPC) sorts by: its column and half, lifted past
-    /// the ground decor around it (see `lift_over_ground_decor`), so a small rock never covers it,
-    /// and nudged by where it stands in its column (see `nudge_figure_key`), so two figures side by
-    /// side draw in the order they stand in.
+    /// The key a walking figure (the player or an NPC) sorts by: its column and half.
     fn figure_draw_key(&self, position: GridPoint, elevation: f64, tile_height: f64) -> DrawKey {
         let column = get_player_column(position);
         let key = player_key(
@@ -791,8 +758,6 @@ impl Game {
         );
         let near =
             |cell: WorldCoord| (cell.x - column.x).abs() <= 1 && (cell.y - column.y).abs() <= 1;
-        // A footprint runs +x or +y from its anchor, so one that reaches the 3×3 around the
-        // figure is anchored at most `FOOTPRINT_REACH` columns further back.
         let mut chunks = Vec::new();
         for dy in -1 - FOOTPRINT_REACH..=1 {
             for dx in -1 - FOOTPRINT_REACH..=1 {
@@ -917,8 +882,6 @@ impl Game {
                     continue;
                 };
                 if !SpriteAtlas::on_screen(layout) {
-                    // Its picture is off screen, but what the water shows of it may not be: it
-                    // hangs below the waterline, which can be far below a tall bank.
                     let box_height = projection
                         .elevation_step
                         .unwrap_or(projection.tile_height / 2.0);
@@ -1138,8 +1101,7 @@ impl Game {
         chunks_drawn
     }
 
-    /// The player's sprite: depth key, pose, artwork or fallback, its reflection and the shadow
-    /// falling on it.
+    /// The player's sprite: depth key, pose, artwork or fallback, its reflection and the shadow falling on it.
     fn collect_player(&mut self, view: &FrameView, water: &WaterField) -> f64 {
         let projection = view.projection;
         let rp = &view.rp;
@@ -1170,8 +1132,6 @@ impl Game {
         let climbing = get_player_climb_progress(&self.player, self.stepper.interpolation_alpha());
         let moved = (rp.x - self.drawn_at.0).hypot(rp.y - self.drawn_at.1);
         let struck = self.struck_target();
-        // Swinging a tool, the player strikes with the chop sheet of the one it holds (its right
-        // hand, always); with bare hands, or a tool whose sheet is missing, it punches.
         let chop = struck.as_ref().and_then(|target| {
             let tool = iso::harvest::tool_in_hand(&target.blueprint, &self.carried, &self.items)?;
             let source = chop_sheet(&tool.id);
@@ -1182,8 +1142,6 @@ impl Game {
             let alpha = self.stepper.interpolation_alpha();
             let swing = (f64::from(self.harvester.swing()) + alpha)
                 / f64::from(iso::harvest::HARVEST_STRIKE_TICKS);
-            // The gather sheet holds two blows, one with each fist: odd blows take its second
-            // half. A blow counts in `strikes` once it lands, so one past its landing is still it.
             let landed = u64::from(self.harvester.swing() >= iso::harvest::HARVEST_STRIKE_AT);
             let blow = self.harvester.strikes().wrapping_sub(landed) % 2;
             if chop.is_some() {
@@ -1277,8 +1235,6 @@ impl Game {
                     .then_some(((rp.x + 0.5) as f32, (rp.y + 0.5) as f32));
                 self.wake.advance(frame_ms as f32, swimmer);
                 let box_height = projection.elevation_step.unwrap_or(projection.tile_height);
-                // Upright, the body is the rectangle it has always been; leant or turned, it is
-                // drawn into a quad of its own, which costs a mesh instead of a textured rect.
                 let upright = body.tilt == 0.0 && body.turned == 0.0;
                 let quad = body_quad(layout, (feet.x, feet.y), body.tilt, body.turned, box_height);
                 if self.player.swim.is_none() {
@@ -1351,9 +1307,6 @@ impl Game {
                 } else {
                     self.draws.push(sprite);
                 }
-                // The jetpack on its back, from its own sheet: one column, laid out from its own
-                // ink so it lands right whatever sheet the body is drawn from, and drawn just
-                // after the body. Swimming it is hidden: the pack has no pose lying down.
                 let pack = (self.player.jetpack && self.player.swim.is_none())
                     .then(|| self.atlas.sheet(PLAYER_JETPACK_SHEET))
                     .flatten()
@@ -1473,8 +1426,7 @@ impl Game {
         ));
     }
 
-    /// A body's shadow: its own drawing laid on the ground along the light, one piece per cell
-    /// it lands on, drawn only as dark as it adds to the baked shadows already there.
+    /// A body's shadow: its own drawing laid on the ground along the light.
     fn push_silhouette_shadow(
         (manager, shadows, draws): (
             &iso::world::ChunkManager,
@@ -1579,7 +1531,6 @@ impl Game {
                 (pose.at, level) = self.drop_views.shown(drop);
             }
             let ground = player_feet(pose.at, level, projection);
-            // A wide piece's sprite was rendered moved off its foot: its foot goes back by that.
             let foot = player_feet(
                 GridPoint {
                     x: pose.at.x - piece.shift[0],
@@ -1611,7 +1562,6 @@ impl Game {
                 (light, projection),
             );
             let key = self.figure_draw_key(pose.at, level, projection.tile_height);
-            // The ghosts of where the magnet has just drawn it from, fainter the older they are.
             for (index, (was, was_elevation)) in self
                 .drop_views
                 .trail(drop.id)
@@ -1792,7 +1742,6 @@ impl Game {
         if let Some(rarity) = self.pending_sparks.take() {
             self.pickup_sparks.burst(
                 rarity,
-                // The figure is drawn at the middle of its column, half a column past `rp`.
                 (rp.x + 0.5, rp.y + 0.5),
                 rp.elevation + rp.height + SPARK_LIFT,
                 rp.elevation,
@@ -1826,8 +1775,7 @@ impl Game {
         self.collect_debris_shadows(projection);
     }
 
-    /// The shadow under every loose voxel of an entity coming apart, like the one under a drop, so
-    /// the scrap that fades does not float shadowless beside the pieces that stay.
+    /// The shadow under every loose voxel of an entity coming apart, like the one under a drop, so the scrap.
     fn collect_debris_shadows(&mut self, projection: ProjectionConfig) {
         let light = self
             .shadows
@@ -1836,8 +1784,6 @@ impl Game {
             .unwrap_or_else(|| iso::lighting::phase_at(self.clock.tick))
             .light();
         for piece in self.debris.pieces() {
-            // A blast puts the tile (i, j) at `i..i + 1`; the player's coordinates, which the
-            // feet are placed by, have its centre at the whole number.
             let at = GridPoint {
                 x: piece.at[0] - 0.5,
                 y: piece.at[1] - 0.5,
@@ -1884,9 +1830,7 @@ impl Game {
         self.lit_fires.push(self.wisp.lamp());
     }
 
-    /// The fires that light the view and the entities that can take their shadows, gathered from
-    /// the chunks on show and the ring around them, and kept while they are off screen by as far as
-    /// a fire's light reaches.
+    /// The fires that light the view and the entities that can take their shadows.
     fn collect_light_sources(&mut self, view: &FrameView) {
         use crate::lighting::fire_light::near_view;
         self.lit_fires.clear();
@@ -1931,8 +1875,6 @@ impl Game {
                     continue;
                 }
                 if entity.fire() || flame.is_some() {
-                    // A fire's light sits a little above its coals; a torch's or a lantern's at
-                    // its own flame.
                     let lift = flame.map_or(0.0, |height| {
                         height - crate::lighting::fire_light::FIRE_LIGHT_HEIGHT
                     });
@@ -1960,7 +1902,6 @@ impl Game {
         let Some(shadows) = self.shadows.as_mut() else {
             return;
         };
-        // Off: the night keeps the ambient shadows and the fires' moving ones are not drawn.
         let share = self.night_share;
         let night = FIRE_SHADOWS && share > 0.0;
         let casters = if night { &self.fire_casters[..] } else { &[] };
@@ -1992,8 +1933,7 @@ impl Game {
         );
     }
 
-    /// The flames, sparks and smoke of the fires in view, drawn like the dust: real time, in the
-    /// scene's depth order.
+    /// The flames, sparks and smoke of the fires in view, drawn in real time in depth order.
     fn collect_fires(&mut self, view: &FrameView) {
         self.fire.update(view.frame_ms, &self.fire_spots);
         self.fire.collect(
@@ -2022,8 +1962,7 @@ impl Game {
         );
     }
 
-    /// The motes and fireflies adrift over the world, spawned and drawn like the dust: the phase
-    /// and the ground decide what is airborne, the wind decides where it goes.
+    /// The motes and fireflies adrift over the world, spawned and drawn like the dust: the phase.
     fn collect_particles(&mut self, view: &FrameView) {
         let phase = self
             .phase_override

@@ -1,11 +1,8 @@
-//! Nine-slice: an exported panel stretched to any size with its corners kept whole.
-
 use macroquad::math::Rect;
 
 use super::skin::Piece;
 
-/// The (source in image pixels, destination on screen) pairs that draw `piece` around a shape at
-/// `shape` (screen pixels, without the room around it).
+/// The (source in image pixels, destination on screen) pairs that draw `piece` around a shape at `shape`.
 pub(crate) fn nine_slice(piece: &Piece, scale: f32, shape: Rect) -> Vec<(Rect, Rect)> {
     let room = piece.pad / scale;
     let dest = Rect::new(

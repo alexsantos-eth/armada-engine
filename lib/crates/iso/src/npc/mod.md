@@ -1,6 +1,6 @@
 # NPC
 
-Este dominio contiene a los personajes no jugadores: quién nace en cada chunk, el deambular que los mueve y el conjunto de los que están vivos. Reutiliza el suelo del jugador (`iso::player::PlayerGround`) para preguntar por columnas y ocupantes, de modo que un personaje ve el mismo mundo que el jugador.
+Este dominio contiene a los personajes no jugadores: quién nace en cada chunk (según las reglas del dominio `ai`), el deambular que los mueve y el conjunto de los que están vivos. Reutiliza el suelo del jugador (`iso::player::PlayerGround`) para preguntar por columnas y ocupantes, de modo que un personaje ve el mismo mundo que el jugador.
 
 Un personaje va de casilla en casilla (las gradas y el escalar son para una lógica cuyo `NpcGait::climbs` sea cierto), y cómo llega a la siguiente lo decide el suelo (`plan_npc_step`):
 
@@ -9,7 +9,7 @@ Un personaje va de casilla en casilla (las gradas y el escalar son para una lóg
 - **Escala** un bloque exactamente un nivel más alto, de frente: camina hasta la pared, se iza con la curva del jugador (`get_climb_rise`/`get_climb_advance`, `PLAYER_CLIMB_TICKS`) y sigue andando hasta el centro.
 - **Cae** a un suelo exactamente un nivel más bajo, de frente: camina hasta pasar el borde (`NPC_DROP_EDGE`) y cae con la gravedad del jugador.
 
-No salta, no nada y no corre; un desnivel de dos bloques o más, el agua y lo sólido le cierran el paso, y nunca se aleja más de `NPC_LEASH` columnas de la casilla en la que nació. La IA es un deambular: descansa un rato, elige una vecina abierta (las ocho, empezando por una al azar), pasea de una a cuatro casillas en esa dirección y vuelve a descansar. Nadie entra en la casilla del jugador ni en una que otro personaje ocupa, cruza o a la que va.
+No nada; un desnivel de dos bloques o más, el agua y lo sólido le cierran el paso, y nunca se aleja más de `NpcGait::leash` columnas de la casilla en la que nació. La IA es un deambular: descansa un rato, elige una vecina abierta (las ocho, empezando por una al azar), pasea unas casillas en esa dirección y vuelve a descansar. Cuánto, a qué paso y si salta, huye o va de lado lo fija el `NpcGait` de su lógica (dominio `ai`). Nadie entra en la casilla del jugador ni en una que otro personaje ocupa, cruza o a la que va.
 
 Todo es determinista: quién nace sale de la semilla, del chunk y de su suelo (`derive_seed` + `lattice_at`), y cada personaje decide con su propio flujo (`DustRandom` sembrado con su id, que es la clave de su casilla de origen). Avanzan solo en el paso fijo. **No se guardan**: al volver un chunk, sus personajes nacen otra vez en casa.
 
@@ -58,6 +58,14 @@ No dibuja nada ni conoce sprites: la vista vive en el cliente (`src/npc`).
 - [`plan_npc_step`](wander.rs) — El paso que `npc` daría hacia `heading` (caminar, gradas, escalar o caer), o `None` si ese lado está cerrado.
 
 - [`step_npc`](wander.rs) — Un tick de `npc`: descansa, arranca un paseo o continúa el paso en curso.
+- [`Npc::with_gait`](wander.rs) — El mismo personaje moviéndose con `gait` en lugar de la de su lógica.
+  - Firma: `pub fn with_gait(mut self, gait: NpcGait) -> Self {`
+- [`Npc::speed`](wander.rs) — Columnas que avanza por tick ahora: el paso de su andar, o el de la huida mientras está asustado.
+  - Firma: `pub fn speed(&self) -> f64 {`
+- [`Npc::hopping`](wander.rs) — Cuánto lleva del salto en el aire (`0` despega, `1` aterriza), o `None` cuando no salta.
+  - Firma: `pub fn hopping(&self) -> Option<f64> {`
+- [`facing_for`](wander.rs) — Hacia dónde mira un personaje de `gait` mientras se dirige a `heading`, habiendo mirado a `before`.
+  - Firma: `pub fn facing_for(gait: NpcGait, heading: (i32, i32), before: GridPoint) -> GridPoint {`
 
 #### Constantes
 
@@ -67,14 +75,8 @@ No dibuja nada ni conoce sprites: la vista vive en el cliente (`src/npc`).
 - [`NPC_STEP`](wander.rs) — Columnas que avanza por tick.
   - Declaración: `pub const NPC_STEP: f64 = NPC_SPEED / TICKS_PER_SECOND as f64;`
 
-- [`NPC_LEASH`](wander.rs) — Columnas que se aleja de su casa, en cada eje.
-  - Declaración: `pub const NPC_LEASH: i32 = 6;`
 
-- [`NPC_REST_TICKS`](wander.rs) — El descanso más corto y el más largo entre dos paseos, en ticks.
-  - Declaración: `pub const NPC_REST_TICKS: (i32, i32) = (40, 160);`
 
-- [`NPC_STROLL_CELLS`](wander.rs) — Las menos y las más casillas que cubre un paseo.
-  - Declaración: `pub const NPC_STROLL_CELLS: (i32, i32) = (1, 4);`
 
 - [`NPC_BLOCKED_REST_TICKS`](wander.rs) — El descanso de quien no tiene salida, antes de volver a intentarlo.
   - Declaración: `pub const NPC_BLOCKED_REST_TICKS: i32 = 20;`
@@ -109,9 +111,10 @@ No dibuja nada ni conoce sprites: la vista vive en el cliente (`src/npc`).
 
 - [`NpcBody::covers`](body.rs) — Si su cuadrado entra en `cell`.
 
-- [`NpcBody::obstacle`](body.rs) — El cuerpo como algo con lo que choca el jugador.
 
 - [`Npcs::set_presser`](crowd.rs) — Dónde está el cuerpo del jugador, para que los personajes a los que toca cedan el paso.
+- [`NpcBody::pressed_by`](body.rs) — Si un cuerpo del jugador en `point` con los pies en `feet` lo presiona: sus cuadrados se solapan.
+  - Firma: `pub fn pressed_by(&self, point: GridPoint, feet: f64) -> bool {`
 
 #### Constantes
 
@@ -120,27 +123,24 @@ No dibuja nada ni conoce sprites: la vista vive en el cliente (`src/npc`).
 
 - [`NpcBody`](body.rs) — Dónde está el cuerpo de un personaje ahora y cuánto mide.
 
-
 ### `spawn.rs`
 
 #### Funciones y métodos
 
 - [`spawn_npcs`](spawn.rs) — Los personajes que nacen en `chunk`: para cada `NpcLogic` que declara el catálogo (`"npc"` en `entities.json`), los que da su regla de nacimiento. Misma semilla, chunk, suelo y catálogo dan siempre los mismos.
   - Firma: `pub fn spawn_npcs<G: PlayerGround>( seed: u64, chunk: ChunkCoord, ground: &G, in_village: impl Fn(i32, i32) -> bool, ) -> Vec<Npc> {`
+- [`logics_in`](spawn.rs) — Las lógicas de NPC que usa `catalog`, una vez cada una, en el orden en que aparecen.
+  - Firma: `pub fn logics_in(catalog: &EntityCatalog) -> Vec<NpcLogic> {`
+- [`kinds_in`](spawn.rs) — Los animales que declara `catalog`: toda entidad con lógica `npc` cuyo id nombra uno que el juego conoce.
+  - Firma: `pub fn kinds_in(catalog: &EntityCatalog) -> Vec<NpcKind> {`
+- [`spawn_npcs_in`](spawn.rs) — [`spawn_npcs`] para un mundo con poblados: `in_village` dice si una columna está dentro de uno.
+  - Firma: `pub fn spawn_npcs_in<G: PlayerGround>( seed: u64, chunk: ChunkCoord, ground: &G, catalog: &EntityCatalog, in_village: &dyn Fn(i32, i32) -> bool, ) -> Vec<Npc> {`
 
 #### Constantes
 
-- [`NPC_SPAWN_TRIES`](spawn.rs) — Casillas de un chunk que se prueban como casa.
-  - Declaración: `pub const NPC_SPAWN_TRIES: i32 = 96;`
 
-- [`NPC_VILLAGERS_PER_CHUNK`](spawn.rs) — Tope de personajes que un chunk da dentro de un poblado.
-  - Declaración: `pub const NPC_VILLAGERS_PER_CHUNK: usize = 20;`
 
-- [`NPC_WANDERERS_PER_CHUNK`](spawn.rs) — Tope de personajes que un chunk da fuera de un poblado.
-  - Declaración: `pub const NPC_WANDERERS_PER_CHUNK: usize = 1;`
 
-- [`NPC_WANDERER_CHANCE`](spawn.rs) — Parte de las casillas salvajes probadas que sí reciben un caminante.
-  - Declaración: `pub const NPC_WANDERER_CHANCE: f64 = 0.05;`
 
 ### `crowd.rs`
 
@@ -160,6 +160,8 @@ No dibuja nada ni conoce sprites: la vista vive en el cliente (`src/npc`).
 
 - [`Npcs::is_empty`](crowd.rs) — Si no hay nadie vivo.
   - Firma: `pub fn is_empty(&self) -> bool {`
+- [`Npcs::set_threat`](crowd.rs) — Dice a la manada dónde está un jugador que corre (`None` cuando nadie corre).
+  - Firma: `pub fn set_threat(&mut self, threat: Option<WorldCoord>) {`
 
 #### Tipos
 
@@ -174,10 +176,7 @@ No dibuja nada ni conoce sprites: la vista vive en el cliente (`src/npc`).
 
 #### Constantes
 
-- [`NPC_TINTS`](look.rs) — Los tintes por los que se multiplica el dibujo, como `0xRRGGBB`: el mono tal cual y siete pelajes que lo oscurecen o lo entibian.
 
-- [`NPC_SCALE_RANGE`](look.rs) — Lo más pequeño y lo más grande que se dibuja un personaje, como parte del tamaño del jugador.
-  - Declaración: `pub const NPC_SCALE_RANGE: (f64, f64) = (0.8, 1.15);`
 
 #### Tipos
 

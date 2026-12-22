@@ -1,6 +1,3 @@
-//! The opening shot: the world fades in from the loading screen's picture while the camera starts
-//! very far out and closes in, step by step, to its normal zoom, with the controls and the HUD away.
-
 /// How long the shot lasts, in milliseconds.
 pub(crate) const DURATION_MS: f32 = 2000.0;
 
@@ -57,15 +54,13 @@ impl Intro {
         !self.held && self.elapsed >= DURATION_MS
     }
 
-    /// The camera's zoom over its normal one: starts far out and closes in, evenly in scale
-    /// and easing out as it nears the normal view.
+    /// The camera's zoom over its normal one: starts far out and closes in, evenly in scale.
     pub(crate) fn zoom_factor(&self) -> f32 {
         let left = 1.0 - (self.elapsed / DURATION_MS).clamp(0.0, 1.0);
         START_ZOOM.powf(left * left)
     }
 
-    /// How much of the mode choice's blur is still on the world, from 1 down to 0: it clears
-    /// smoothly as the camera closes in. A held shot carries none.
+    /// How much of the mode choice's blur is still on the world, from 1 down to 0.
     pub(crate) fn blur_share(&self) -> f32 {
         if self.held {
             return 0.0;

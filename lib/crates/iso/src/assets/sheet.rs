@@ -1,5 +1,3 @@
-//! The grid of a player sprite sheet, read from its JSON sidecar beside the artwork.
-
 use serde::Deserialize;
 
 use super::ink::{InkBox, TEMPLATE_ANCHOR, TEMPLATE_BLOCK_HEIGHT, TEMPLATE_TILE_WIDTH};
@@ -32,8 +30,7 @@ impl SheetGrid {
         self.facings.len()
     }
 
-    /// The id of the group holding the pose in `column` of `facing`'s row, as the artwork names it:
-    /// `east-0`, or `east-takeoff` for a sheet whose columns are named.
+    /// The id of the group holding the pose in `column` of `facing`'s row, as the artwork names it: `east-0`.
     pub fn cell_id(&self, facing: usize, column: usize) -> Option<String> {
         let facing = self.facings.get(facing)?;
         if self.poses.is_empty() {
@@ -45,8 +42,7 @@ impl SheetGrid {
         }
     }
 
-    /// Where the artwork of every cell belongs over the ground the player stands on, in tile
-    /// widths: the `data-cell` window, which is the same for every pose.
+    /// Where the artwork of every cell belongs over the ground the player stands on, in tile widths.
     pub fn ink(&self) -> InkBox {
         InkBox {
             x: (self.cell.x - TEMPLATE_ANCHOR.0) / TEMPLATE_TILE_WIDTH,

@@ -1,6 +1,3 @@
-//! The bounding box of an asset's artwork, measured from its opaque pixels, and the template units
-//! every asset is drawn in.
-
 /// Width of one tile in the template's own units.
 pub const TEMPLATE_TILE_WIDTH: f64 = 1024.0;
 
@@ -53,10 +50,7 @@ impl InkBox {
     }
 }
 
-/// One measured box, in the template's own units, as the manifest records it: relative to the
-/// anchor cell's ground centre. The template is drawn from the footprint's far corner (the cell
-/// `(across - 1, along - 1)` from the anchor, `across` cells along grid `x` and `along` along grid
-/// `y`), so the box is shifted back to the cell the entity is anchored to.
+/// One measured box, in the template's own units, as the manifest records it: relative.
 fn ink_box(left: f64, top: f64, width: f64, height: f64, footprint: (i32, i32)) -> InkBox {
     let (along, across) = footprint;
     InkBox {
@@ -67,24 +61,19 @@ fn ink_box(left: f64, top: f64, width: f64, height: f64, footprint: (i32, i32)) 
     }
 }
 
-/// The asset that holds what the water shows of `source`, the view of its underside:
-/// `/assets/tree/block_10.png` → `/assets/tree/block_10-reflection.png`. It exists for the entities
-/// built from the kit's shapes; the packer names it so (`pack_atlas.rs`).
+/// The asset that holds what the water shows of `source`, the view of its underside.
 pub fn reflection_asset(source: &str) -> String {
     let stem = source.rsplit_once('.').map_or(source, |(stem, _)| stem);
     format!("{stem}-reflection.png")
 }
 
-/// The footprint declared by an asset's `data.json`, `"3x1x5"`: cells along x, cells along y and
-/// blocks tall.
+/// The footprint declared by an asset's `data.json`, `"3x1x5"`: cells along x, cells along y and blocks tall.
 pub fn sidecar_tiles(json: &str) -> Option<&str> {
     let tiles = json.split("\"tiles\"").nth(1)?.split('"').nth(1)?;
     (!tiles.is_empty()).then_some(tiles)
 }
 
-/// The template canvas `tiles` implies, as `(x, y, width, height)` in the template's own units: the
-/// canvas `artifacts/vox/clay/vox_render.py` draws an asset of that footprint on, so that its
-/// pixels map back to the template by it.
+/// The template canvas `tiles` implies, as `(x, y, width, height)` in the template's own units.
 pub fn template_canvas(tiles: Option<&str>) -> (f64, f64, f64, f64) {
     let (along, across, high) = tile_counts(tiles);
     let half_tile = TEMPLATE_TILE_WIDTH / 2.0;
@@ -123,8 +112,7 @@ pub fn measure_ink(
     ))
 }
 
-/// The three counts of a footprint string, each at least one: cells along the drawing's x axis,
-/// cells along its y axis, and blocks tall.
+/// The three counts of a footprint string, each at least one: cells along the drawing's x axis.
 pub fn tile_counts(tiles: Option<&str>) -> (i32, i32, i32) {
     let Some(tiles) = tiles else {
         return (1, 1, 1);

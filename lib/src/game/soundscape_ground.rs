@@ -1,6 +1,3 @@
-//! What the beds ask of the ground around the player: the nearest water for the surf, the grass
-//! for the crickets and the trees within hearing for the birds.
-
 use iso::items::{ItemCatalog, ToolKind};
 use iso::projection::GridPoint;
 use iso::services::soundscape::{HEARING_FAR, WAVES_REACH, distance};
@@ -10,8 +7,7 @@ use iso::world::ChunkManager;
 /// Columns between samples when looking for water around the player.
 const WATER_SEARCH_STEP: usize = 2;
 
-/// Columns to the nearest water around `listener`, within the reach of the surf, looking at
-/// every other column.
+/// Columns to the nearest water around `listener`, within the reach of the surf, looking at every other column.
 pub(crate) fn nearest_water(manager: &ChunkManager, listener: GridPoint) -> Option<f64> {
     let centre = iso::player::physics::get_player_column(listener);
     let reach = WAVES_REACH.ceil() as i32;
@@ -47,8 +43,7 @@ pub(crate) fn on_cricket_ground(manager: &ChunkManager, listener: GridPoint) -> 
     grass && !snowy
 }
 
-/// The trees within hearing of the player: entities gathered with an axe, by their cell centres,
-/// from the chunks around.
+/// The trees within hearing of the player: entities gathered with an axe, by their cell centres.
 pub(crate) fn trees_in_hearing(
     manager: &ChunkManager,
     items: &ItemCatalog,

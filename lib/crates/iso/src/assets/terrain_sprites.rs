@@ -1,5 +1,3 @@
-//! Which rasterized asset draws each terrain material.
-
 use crate::grid::WorldCoord;
 use crate::terrain::TerrainMaterial;
 
@@ -15,8 +13,7 @@ pub fn terrain_sprite_source(material: TerrainMaterial) -> &'static str {
     }
 }
 
-/// Source paths of the path block for every connection mask: bit `1` joins +x, `2` +y, `4` -x and
-/// `8` -y, so the index is the mask itself.
+/// Source paths of the path block for every connection mask: bit `1` joins +x, `2` +y, `4` -x and `8` -y.
 pub const PATH_BLOCK_SOURCES: [&str; 16] = [
     "/assets/path/block_0.png",
     "/assets/path/block_1.png",
@@ -36,8 +33,7 @@ pub const PATH_BLOCK_SOURCES: [&str; 16] = [
     "/assets/path/block_15.png",
 ];
 
-/// The blocks of the two-column road, by connection mask. Only the masks a cell of a two-wide road
-/// can have exist (a neighbour on two sides at right angles); the others fall back to the plain path.
+/// The blocks of the two-column road, by connection mask.
 pub const WIDE_PATH_BLOCK_SOURCES: [&str; 16] = [
     "/assets/widepath/block_0.png",
     "/assets/widepath/block_1.png",
@@ -97,8 +93,7 @@ pub const SNOW_WIDE_PATH_BLOCK_SOURCES: [&str; 16] = [
     "/assets/snowwidepath/block_15.png",
 ];
 
-/// Source path of the stairs block for every direction a flight climbs toward, in the contract
-/// order (+x, +y, -x, -y).
+/// Source path of the stairs block for every direction a flight climbs toward, in the contract order.
 pub const STAIRS_BLOCK_SOURCES: [(WorldCoord, &str); 4] = [
     (WorldCoord { x: 1, y: 0 }, "/assets/stairs/block_px.png"),
     (WorldCoord { x: 0, y: 1 }, "/assets/stairs/block_py.png"),
@@ -106,8 +101,7 @@ pub const STAIRS_BLOCK_SOURCES: [(WorldCoord, &str); 4] = [
     (WorldCoord { x: 0, y: -1 }, "/assets/stairs/block_ny.png"),
 ];
 
-/// Source path of the stairs block whose flight climbs toward `direction`, or `None` when that is
-/// not one of the four sides.
+/// Source path of the stairs block whose flight climbs toward `direction`, or `None` when that is not one.
 pub fn stairs_sprite_source(direction: WorldCoord) -> Option<&'static str> {
     STAIRS_BLOCK_SOURCES
         .iter()

@@ -1,5 +1,3 @@
-//! The post-road decor: the small props that stand on a chunk once its roads are carved.
-
 use crate::entities::blueprint::EntityCatalog;
 use crate::entities::entity::Entity;
 use crate::entities::placement::{PlacementContext, find_placement};
@@ -31,8 +29,7 @@ fn decor_roll(id: &str, x: i32, y: i32) -> u64 {
     hash ^ (hash >> 31)
 }
 
-/// Places the zero-collision blueprints on their additional surfaces, over the columns as they
-/// stand after the roads are carved.
+/// Places the zero-collision blueprints on their additional surfaces.
 pub fn place_decor(
     columns: &[TerrainColumn],
     catalog: &EntityCatalog,
