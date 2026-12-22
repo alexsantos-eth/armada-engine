@@ -1,13 +1,18 @@
 #!/usr/bin/env python3
-"""Comment rules for the Rust sources under lib/ (run from anywhere):
+"""Code docs rules for the Rust sources under lib/ (run from anywhere):
 
   1. `//!` module docs are not allowed: what a module is for lives in its folder's mod.md;
   2. `//` comments are not allowed (neither alone on a line nor after code);
   3. a `///` doc comment is one line, at most MAX_DOC characters, and sits right above the
      item it documents (const, static, fn, method, type, field, variant), never inside a body.
 
-`*.test.rs` files are exempt: tests may explain their setup. Prints GitHub annotations.
+  4. every module folder (one with a `mod.rs`) has a `mod.md`;
+  5. with `--base <ref>` (pull requests): a code change (not just comments) to a non-test .rs of a module
+     folder comes with a change to that folder's `mod.md`, so the catalog never falls behind the code.
+
+`*.test.rs` files are exempt from 1-3: tests may explain their setup. Prints GitHub annotations.
 """
+import os
 import re
 import subprocess
 import sys
@@ -67,10 +72,45 @@ def check(path: str) -> list[str]:
     return errors
 
 
+def changes_code(root: str, base: str, path: str) -> bool:
+    """Whether the diff of `path` touches anything but comments and blank lines."""
+    diff = subprocess.check_output(["git", "-C", root, "diff", "-U0", f"{base}...HEAD", "--", path], text=True)
+    for line in diff.split("\n"):
+        if line[:1] in "+-" and not line.startswith(("+++", "---")):
+            body = line[1:].strip()
+            if body and not body.startswith("//"):
+                return True
+    return False
+
+
+def folder_rules(root: str, files: list[str], base: str | None) -> list[str]:
+    errors: list[str] = []
+    modules = sorted({f.rsplit("/", 1)[0] for f in files if f.endswith("/mod.rs")})
+    for d in modules:
+        if not os.path.exists(f"{root}/{d}/mod.md"):
+            errors.append(f"::error file={d}/mod.rs::module folder without mod.md: add its catalog")
+    if base:
+        changed = subprocess.check_output(
+            ["git", "-C", root, "diff", "--name-only", "--diff-filter=AMDR", f"{base}...HEAD"], text=True
+        ).split()
+        touched = set(changed)
+        for d in modules:
+            code = [c for c in changed if c.startswith(d + "/") and c.count("/") == d.count("/") + 1
+                    and c.endswith(".rs") and not c.endswith(".test.rs") and not c.endswith("/mod.rs")]
+            code = [c for c in code if changes_code(root, base, c)]
+            if code and f"{d}/mod.md" not in touched:
+                errors.append(f"::error file={d}/mod.md::{code[0].rsplit('/', 1)[1]} changed but this mod.md did not: update the catalog")
+    return errors
+
+
 def main() -> int:
+    base = sys.argv[sys.argv.index("--base") + 1] if "--base" in sys.argv else None
     root = subprocess.check_output(["git", "rev-parse", "--show-toplevel"], text=True).strip()
     files = subprocess.check_output(["git", "-C", root, "ls-files", "lib/*.rs"], text=True).split()
-    bad = 0
+    errs = folder_rules(root, files, base)
+    for e in errs:
+        print(e)
+    bad = len(errs)
     for f in files:
         if f.endswith(".test.rs"):
             continue
@@ -79,9 +119,9 @@ def main() -> int:
             print(e.replace(f"file={root}/", "file="))
         bad += len(errs)
     if bad:
-        print(f"{bad} comment rule violation(s); see .github/scripts/check-comments.py for the rules")
+        print(f"{bad} code docs violation(s); see .github/scripts/check-code-docs.py for the rules")
         return 1
-    print("comment rules ok")
+    print("code docs rules ok")
     return 0
 
 
