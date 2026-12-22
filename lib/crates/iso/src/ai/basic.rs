@@ -183,7 +183,7 @@ pub mod chicken {
     /// Set on a brown hen's id.
     pub const HEN_ID_BIT: u64 = 1 << 60;
 
-    const fn animal(spawn_label: &'static str, id_bit: u64) -> Animal {
+    pub(crate) const fn animal(spawn_label: &'static str, id_bit: u64) -> Animal {
         Animal {
             gait: NpcGait {
                 step: SPEED / TICKS_PER_SECOND as f64,

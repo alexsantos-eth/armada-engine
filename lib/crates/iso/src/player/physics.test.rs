@@ -1381,3 +1381,98 @@ fn get_player_render_position_starts_a_takeoff_at_the_jump_speed() {
         rp.height
     );
 }
+
+#[test]
+fn a_ground_point_belongs_to_the_nearest_column() {
+    assert_eq!(
+        get_player_column(GridPoint { x: 2.4, y: -0.6 }),
+        WorldCoord { x: 2, y: -1 }
+    );
+}
+
+#[test]
+fn the_default_ground_loads_nothing_and_has_every_chunk() {
+    let mut ground = CellGround::new();
+    assert!(ground.chunk_has(ChunkCoord { cx: 3, cy: -2 }));
+    ground.load_around(GridPoint { x: 0.0, y: 0.0 });
+}
+
+#[test]
+fn the_player_cannot_stand_off_the_map_in_water_or_above_the_climb() {
+    let ground = ground_from(&["0~9"]);
+    assert!(can_stand_on(&ground, 0, 0, 0.0));
+    assert!(!can_stand_on(&ground, 5, 0, 0.0), "off the map");
+    assert!(!can_stand_on(&ground, 1, 0, 0.0), "water");
+    assert!(!can_stand_on(&ground, 2, 0, 0.0), "too high to climb");
+}
+
+#[test]
+fn a_walkable_or_a_far_off_obstacle_does_not_stop_the_player_standing() {
+    let mut ground = ground_from(&["000"]);
+    let mut walkable = obstacle(1.0);
+    walkable.walkable = true;
+    ground
+        .occupancy
+        .insert(WorldCoord { x: 0, y: 0 }, vec![walkable]);
+    // A square pushed a whole block away from the column it is listed on.
+    let mut away = obstacle(0.2);
+    away.centre = Some(GridPoint { x: 5.0, y: 5.0 });
+    ground
+        .occupancy
+        .insert(WorldCoord { x: 1, y: 0 }, vec![away]);
+    assert!(can_stand_on(&ground, 0, 0, 0.0));
+    assert!(can_stand_on(&ground, 1, 0, 0.0));
+}
+
+#[test]
+fn an_obstacle_blocks_standing_unless_it_is_low_enough_to_stand_on() {
+    let mut ground = ground_from(&["000"]);
+    ground
+        .occupancy
+        .insert(WorldCoord { x: 0, y: 0 }, vec![obstacle(1.0)]);
+    let mut high = obstacle(1.0);
+    high.elevation = Some(5.0);
+    ground
+        .occupancy
+        .insert(WorldCoord { x: 1, y: 0 }, vec![high]);
+    let mut loose = obstacle(1.0);
+    loose.elevation = None;
+    ground
+        .occupancy
+        .insert(WorldCoord { x: 2, y: 0 }, vec![loose]);
+    assert!(!can_stand_on(&ground, 0, 0, 0.0), "a solid block");
+    assert!(can_stand_on(&ground, 1, 0, 0.0), "a platform to stand on");
+    assert!(!can_stand_on(&ground, 2, 0, 0.0), "no height to stand on");
+}
+
+#[test]
+fn an_obstacle_without_a_size_blocks_the_whole_column_and_one_that_moves_reports_its_centre() {
+    let mut whole = obstacle(1.0);
+    whole.collision_at = None;
+    assert_eq!(whole.blocked_side(0.0, 0.0), 1.0);
+    assert_eq!(whole.centre_on(3, 4), GridPoint { x: 3.0, y: 4.0 });
+    whole.centre = Some(GridPoint { x: 0.5, y: 0.25 });
+    assert_eq!(whole.centre_on(3, 4), GridPoint { x: 0.5, y: 0.25 });
+}
+
+#[test]
+fn a_climb_reports_its_progress_and_treats_a_broken_alpha_as_the_end() {
+    let ground = ground_from(&["000", "000"]);
+    let mut player = create_player(&ground, GridPoint { x: 0.0, y: 0.0 });
+    let origin = GridPoint { x: 0.0, y: 0.0 };
+    player.climb = Some(PlayerClimb {
+        from: origin,
+        to: GridPoint { x: 1.0, y: 0.0 },
+        direction: GridPoint { x: 1.0, y: 0.0 },
+        feet: 0.0,
+        rise: 1.0,
+        ticks: 4,
+        tick: 2,
+        stairs: false,
+    });
+    let half = get_player_climb_progress(&player, 0.5).expect("a ledge climb");
+    assert!((half - 0.375).abs() < 1e-9, "{half}");
+    let broken = get_player_climb_progress(&player, f64::NAN).expect("a ledge climb");
+    assert!((broken - 0.5).abs() < 1e-9, "{broken}");
+    assert_eq!(get_player_render_position(&player, f64::NAN).x, player.x);
+}

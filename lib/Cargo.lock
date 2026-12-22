@@ -531,7 +531,7 @@ dependencies = [
 
 [[package]]
 name = "iso"
-version = "0.2.3"
+version = "0.2.4"
 dependencies = [
  "rust-i18n",
  "serde",
@@ -540,7 +540,7 @@ dependencies = [
 
 [[package]]
 name = "iso-core"
-version = "0.146.0"
+version = "0.147.0"
 dependencies = [
  "futures",
  "image",
