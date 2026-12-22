@@ -8,7 +8,7 @@ mismas comprobaciones que la skill `armada-commit`:
 | `rustfmt` | `cargo fmt --all -- --check` |
 | `clippy (native)` | `cargo clippy --workspace --all-targets --locked -- -D warnings` |
 | `clippy (wasm32)` | `cargo clippy --workspace --target wasm32-unknown-unknown --locked -- -D warnings` |
-| `tests` | `xvfb-run -a cargo test --workspace --locked` (Mesa llvmpipe da el OpenGL de los checks de `rendering::gpu_check`; `ARMADA_GPU_REQUIRED=1` los hace obligatorios) |
+| `tests` | `xvfb-run -a cargo test --workspace --locked -- <filtros>` (Mesa llvmpipe da el OpenGL de los checks de `rendering::gpu_check`; `ARMADA_GPU_REQUIRED=1` los hace obligatorios). En un PR corren solo los tests de los módulos que cambia; ver «Qué tests corren» |
 | `wasm build` | `cargo build --release --locked --target wasm32-unknown-unknown --bin iso-core` |
 | `CI` | Falla si cualquiera de los anteriores falla, se cancela o se salta. |
 
@@ -19,6 +19,18 @@ Los tests no se ejecutan en WebAssembly: `wasm32-unknown-unknown` no tiene un ru
 `wasm-bindgen`, y Macroquad no lo usa. En su lugar, clippy y la build release comprueban que el
 código que solo compila para la web (`#[cfg(target_arch = "wasm32")]`) sigue compilando y enlazando
 igual que en Netlify.
+
+## Qué tests corren
+
+`tests` y `Coverage` no corren todo en cada PR:
+
+- **PR contra `iso-rust`:** solo los tests de los módulos cuyos `.rs` (o `.test.rs`) cambia. El script `.github/scripts/select-tests.sh` convierte `lib/src/a/b.rs` en el filtro `a::b::` (un `mod.rs` vale por su carpeta). Si toca código del cliente (`lib/src/`), añade también `rendering::gpu_check`, el único test que juega escenas enteras.
+- **Etiqueta `full-test`:** con ella el PR corre todos los tests (poner o quitar la etiqueta relanza el CI).
+- **Todo push a `iso-rust` (cada merge):** todos los tests y el piso de cobertura.
+- **Corren todos también** si el PR toca `main.rs`, `lib.rs`, `build.rs`, `lib/data/`, `lib/assets/`, `lib/content/`, los tests de integración de `iso` o estos workflows. Docs, escenas, scripts y subidas de versión (`Cargo.toml`/`Cargo.lock`) no disparan tests.
+- **Cobertura en un PR sin etiqueta:** mide solo esos tests: la tabla de archivos cambiados sigue saliendo, pero no hay cifra del workspace ni piso. El piso (`COVERAGE_MIN`) solo se exige con `full-test` y en `iso-rust`.
+
+Probar la selección en local: `printf '%s\n' lib/src/game/frame.rs | .github/scripts/select-tests.sh -`.
 
 ## Formato de commits y título (`Format`)
 

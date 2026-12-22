@@ -13,6 +13,8 @@ name: CI
 on:
   pull_request:
     branches: [iso-rust]
+    # `labeled` / `unlabeled` so adding the `full-test` label re-runs the tests in full.
+    types: [opened, synchronize, reopened, labeled, unlabeled]
   push:
     # Also on the base branch, so rust-cache keeps a warm cache that PRs can restore from.
     branches: [iso-rust]
@@ -74,23 +76,51 @@ jobs:
         run: cargo clippy ${{ matrix.args }} --locked -- -D warnings
 
   test:
+    # A pull request runs only the tests of the modules it changes (.github/scripts/select-tests.sh);
+    # the `full-test` label, and every push to iso-rust, run all of them.
     name: tests
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with:
+          # The checkout is the PR's merge commit: its first parent is the base.
+          fetch-depth: 2
+      - name: Which tests
+        id: pick
+        working-directory: .
+        env:
+          EVENT: ${{ github.event_name }}
+          LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [[ "$EVENT" != pull_request ]] || grep -q '"full-test"' <<<"$LABELS"; then
+            echo "mode=full" >>"$GITHUB_OUTPUT"
+          else
+            bash .github/scripts/select-tests.sh "$BASE" >>"$GITHUB_OUTPUT"
+          fi
+          cat "$GITHUB_OUTPUT" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: System libraries (ALSA for macroquad's audio; Mesa + Xvfb for the GL checks)
+        if: steps.pick.outputs.mode != 'none'
         run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends libasound2-dev xvfb libgl1-mesa-dri libglx-mesa0 libegl1
       - name: Rust toolchain (from lib/rust-toolchain.toml)
+        if: steps.pick.outputs.mode != 'none'
         run: rustup toolchain install --no-self-update
       - uses: Swatinem/rust-cache@v2
+        if: steps.pick.outputs.mode != 'none'
         with:
           workspaces: lib
       - name: cargo test (under Xvfb, OpenGL by Mesa's llvmpipe)
+        if: steps.pick.outputs.mode != 'none'
         env:
           ARMADA_GPU_REQUIRED: "1"
           LIBGL_ALWAYS_SOFTWARE: "1"
-        run: xvfb-run -a -s "-screen 0 1280x800x24" cargo test --workspace --locked
+          FILTERS: ${{ steps.pick.outputs.filters }}
+        # An empty $FILTERS (full run) leaves the list after `--` empty: every test runs.
+        run: xvfb-run -a -s "-screen 0 1280x800x24" cargo test --workspace --locked -- $FILTERS
+      - name: Nothing to test
+        if: steps.pick.outputs.mode == 'none'
+        run: echo "No Rust source, data or asset changed, so no tests to run."
 
   wasm:
     name: wasm build
