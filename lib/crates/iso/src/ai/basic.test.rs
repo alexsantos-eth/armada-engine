@@ -136,3 +136,12 @@ fn a_lone_tree_is_not_a_wood() {
     let ground = ground_from(&lone);
     assert!((0..32).all(|seed| spawn(seed, HOME, &ground, NpcKind::Deer, &nowhere).is_empty()));
 }
+
+#[test]
+fn an_animal_is_built_at_run_time_the_way_it_is_at_compile_time() {
+    let built = chicken::animal("npc-chicken-spawn", chicken::CHICKEN_ID_BIT);
+    assert_eq!(built.spawn_label, chicken::CHICKEN.spawn_label);
+    assert_eq!(built.id_bit, chicken::CHICKEN.id_bit);
+    assert_eq!(built.per_chunk, chicken::PER_CHUNK);
+    assert!(built.village);
+}
