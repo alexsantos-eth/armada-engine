@@ -60,7 +60,7 @@ pub fn inside_rounded(mask: u8, fx: f64, fy: f64) -> bool {
 }
 
 /// How much further a shadow's corner rounds for every cell the light has travelled to reach it.
-pub const SOFTENING: f64 = 0.08;
+pub const SOFTENING: f64 = 0.15;
 
 /// Whether `(fx, fy)` is inside a cell whose corners in `mask` are rounded by `radius`, at most half the cell.
 pub fn inside_rounded_by(mask: u8, fx: f64, fy: f64, radius: f64) -> bool {
