@@ -325,12 +325,18 @@ vec3 light_by(vec3 colour, vec3 n, bool terrain, float gain) {
     return colour * pow(clamp(light, 0.0, 1.8), 0.4545) + MOON_TINT * rim;
 }
 
-vec3 shade(vec3 colour, vec2 at, bool sheet, bool terrain) {
+vec3 shade(vec3 colour, vec2 at, bool sheet, bool terrain, float spin) {
     vec4 map = sheet ? texture2D(Texture, at + vec2(0.5, 0.0)) : texture2D(Normals, at);
     if (map.a < 0.5) {
         return colour;
     }
-    return light_by(colour, normalize(map.rgb * 2.0 - 1.0), terrain, 1.0);
+    vec3 n = normalize(map.rgb * 2.0 - 1.0);
+    if (terrain) {
+        float c = cos(spin);
+        float s = sin(spin);
+        n = vec3(c * n.x - s * n.y, s * n.x + c * n.y, n.z);
+    }
+    return light_by(colour, n, terrain, 1.0);
 }
 
 float bayer2(vec2 cell) {
@@ -390,7 +396,7 @@ void main() {
         } else if (data.x > 0.5 && data.x < 1.5) {
             lit = sprite.rgb;
         } else {
-            lit = shade(sprite.rgb, uv, data.x > 1.5 && data.x < 2.5, data.x > 2.5 && data.x < 3.5);
+            lit = shade(sprite.rgb, uv, data.x > 1.5 && data.x < 2.5, data.x > 2.5 && data.x < 3.5, data.y);
         }
         gl_FragColor = vec4(lit, sprite.a);
     }

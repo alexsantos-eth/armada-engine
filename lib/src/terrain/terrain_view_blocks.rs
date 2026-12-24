@@ -8,7 +8,10 @@ use iso::terrain::{
     TerrainColumn, TerrainMaterial, connection_mask, is_wide_road, stairs_direction,
 };
 
-use crate::assets::sprites::{ATLAS_TEXTURE, ShadeLattice, SpriteAtlas, SpriteDraw, ground_key};
+use crate::assets::sprites::{
+    ATLAS_TEXTURE, Rounded, ShadeLattice, SpriteAtlas, SpriteDraw, ground_key,
+};
+use crate::terrain::terrain_round::{corners_of, rounds};
 use crate::terrain::terrain_view::{MATERIAL_SLOTS, MATERIALS, slot};
 use crate::terrain::terrain_view_appearance::TerrainLook;
 use crate::water::reflection_view::{REFLECTION_LAYER, WaterCell};
@@ -290,10 +293,29 @@ pub fn collect_terrain_sprites<H, W, S, T>(
                 let shaded = (on_top && block.material == TerrainMaterial::Stairs)
                     .then(|| stairs_shade(column.coord))
                     .flatten();
-                let draw = match shaded {
+                let mut draw = match shaded {
                     Some(shade) => SpriteDraw::shaded(key, ATLAS_TEXTURE, frame, layout, shade),
                     None => SpriteDraw::tinted(key, ATLAS_TEXTURE, frame, layout, tint),
                 };
+                if rounds(block.material) {
+                    let corners = corners_of(
+                        column.coord.x,
+                        column.coord.y,
+                        block.elevation,
+                        |x, y, level| {
+                            let at = WorldCoord { x, y };
+                            height_at(at).is_some_and(|height| height < level)
+                                && surface_at(at) != Some(TerrainMaterial::Stairs)
+                        },
+                    );
+                    if corners != 0 {
+                        draw = draw.rounded(Rounded {
+                            corners,
+                            anchor: (anchor.x as f32, anchor.y as f32),
+                            tile_width: projection.tile_width as f32,
+                        });
+                    }
+                }
                 out.push(draw.on_surface(f64::from(column.elevation)));
             }
             if on_top

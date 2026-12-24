@@ -5,8 +5,8 @@ use iso::assets::{InkBox, SpriteLayout, stairs_sprite_source};
 use iso::entities::Entity;
 use iso::grid::{CHUNK_SIZE, ChunkCoord, WorldCoord, to_chunk_coord};
 use iso::lighting::{
-    BakePhase, BoxMetrics, CasterShapes, GroundBake, GroundCast, HeightField, MapArea, PhaseLight,
-    SHADE_COLUMNS, SHADE_ROWS, SHADOW_MAP_PIXELS_PER_TILE, ShadeGrid, ShadeLatticeSpec,
+    BakePhase, BoxMetrics, CasterShapes, FaceAxis, GroundBake, GroundCast, HeightField, MapArea,
+    PhaseLight, SHADE_COLUMNS, SHADE_ROWS, SHADOW_MAP_PIXELS_PER_TILE, ShadeGrid, ShadeLatticeSpec,
     ShadowCaster, ShadowMap, ShadowPoint, ShadowReceiver, ShadowStamp, ShadowVolume, SpriteExtent,
     TerrainFace, parse_shadow_volumes, shade_grid, shaded_at, terrain_faces, volume_stamp,
 };
@@ -20,6 +20,7 @@ use std::rc::Rc;
 
 use crate::assets::sprites::{ShadeLattice, SpriteDraw, ground_key};
 use crate::game::config::PHASE_TRANSITION_SECONDS;
+use crate::terrain::terrain_round::{FRONT, LEFT, RIGHT, corners_of, rounds};
 
 /// The solid shape of every entity model, written by `artifacts/vox/clay/vox_shadow.py`.
 const SHADOW_VOLUMES: &[u8] = include_bytes!("../../content/volumes/shadow-volumes.bin");
@@ -308,6 +309,7 @@ impl ShadowScene {
                         texel(near, far),
                     ],
                     patch.opacity,
+                    0,
                 ));
             }
         }
@@ -743,6 +745,14 @@ impl ShadowScene {
         HeightField::new(min_x, min_y, max_x, max_y, |x, y| {
             manager.column_at(x, y).map(|c| f64::from(c.elevation))
         })
+        .with_rounding(
+            |x, y| manager.column_at(x, y).is_some_and(|c| rounds(c.surface)),
+            |x, y| {
+                manager
+                    .column_at(x, y)
+                    .is_some_and(|c| c.surface != TerrainMaterial::Stairs)
+            },
+        )
     }
 
     /// Reads back which of `count` columns from `from` carry any coverage at all, appends the answers to `out`.
@@ -1046,6 +1056,7 @@ impl ShadowScene {
         &self,
         coord: ChunkCoord,
         projection: ProjectionConfig,
+        lower: &dyn Fn(i32, i32, i32) -> bool,
         out: &mut Vec<SpriteDraw>,
     ) {
         let Some(baked) = self.chunks.get(&coord) else {
@@ -1054,6 +1065,15 @@ impl ShadowScene {
         let opacity = (self.light.opacity() * f64::from(fade_of(baked.born))) as f32;
         let (screen_w, screen_h) = (f64::from(screen_width()), f64::from(screen_height()));
         for (face, shade) in &baked.faces {
+            let mask = if rounds(face.material) {
+                corners_of(face.x, face.y, face.top.round() as i32, lower)
+            } else {
+                0
+            };
+            let ends = match face.axis {
+                FaceAxis::X => (mask & FRONT != 0, mask & LEFT != 0),
+                FaceAxis::Y => (mask & FRONT != 0, mask & RIGHT != 0),
+            };
             let corner = |along: f64, down: f64| {
                 let (x, y, level) = face.point(along, down);
                 let point = project_block(GridPoint { x, y }, level, projection);
@@ -1083,6 +1103,7 @@ impl ShadowScene {
                 corners,
                 Rc::clone(shade),
                 opacity,
+                ends,
             ));
         }
     }
@@ -1179,6 +1200,7 @@ impl ShadowScene {
         coord: ChunkCoord,
         columns: &[TerrainColumn],
         projection: ProjectionConfig,
+        lower: &dyn Fn(i32, i32, i32) -> bool,
         out: &mut Vec<SpriteDraw>,
     ) {
         let Some(baked) = self.chunks.get(&coord) else {
@@ -1247,6 +1269,11 @@ impl ShadowScene {
                 corners,
                 map_uv,
                 opacity,
+                if rounds(column.surface) {
+                    corners_of(column.coord.x, column.coord.y, column.elevation, lower)
+                } else {
+                    0
+                },
             ));
         }
     }

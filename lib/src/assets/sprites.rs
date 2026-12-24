@@ -13,6 +13,9 @@ use std::rc::Rc;
 use crate::rendering::depth_of_field::{DepthFrame, DepthStamp};
 use crate::rendering::glow_material::{GlowMaterial, span_of};
 use crate::rendering::scene_material::{Veil, vertex};
+use crate::terrain::terrain_round::{
+    ANCHOR, RADIUS, TEMPLATE_WIDTH, WallColumn, mesh_of, outline, wall_columns,
+};
 
 /// The shared atlas, which is the texture of everything that is not a sheet of player poses.
 pub const ATLAS_TEXTURE: usize = 0;
@@ -336,6 +339,51 @@ impl SpriteAtlas {
         self.submit();
     }
 
+    /// Draws a block of terrain with some corners rounded: its top cut to the curve and its walls bent round it.
+    pub fn draw_rounded(
+        &mut self,
+        frame: SpriteFrame,
+        layout: SpriteLayout,
+        tint: Color,
+        round: &Rounded,
+        terrain: bool,
+    ) {
+        let source = self.source(frame);
+        let texture = self.texture(ATLAS_TEXTURE).clone();
+        let (width, height) = (texture.width(), texture.height());
+        let shape = mesh_of(round.corners);
+        let scale = round.tile_width / TEMPLATE_WIDTH;
+        let on_screen = |at: (f32, f32)| {
+            (
+                round.anchor.0 + (at.0 - ANCHOR.0) * scale,
+                round.anchor.1 + (at.1 - ANCHOR.1) * scale,
+            )
+        };
+        let mesh = self.begin_mesh(Some(texture));
+        for point in &shape.vertices {
+            let at = on_screen(point.at);
+            let from = on_screen(point.from);
+            let u = (source.x + ((from.0 - layout.x as f32) / layout.width as f32) * source.w)
+                .clamp(source.x, source.x + source.w);
+            let v = (source.y + ((from.1 - layout.y as f32) / layout.height as f32) * source.h)
+                .clamp(source.y, source.y + source.h);
+            let mut corner = vertex(
+                at,
+                (u / width, v / height),
+                tint,
+                (0.0, 0.0),
+                crate::rendering::scene_material::SPRITE,
+            );
+            if terrain {
+                corner.normal.x = crate::rendering::scene_material::TERRAIN;
+                corner.normal.y = point.spin;
+            }
+            mesh.vertices.push(corner);
+        }
+        mesh.indices.extend_from_slice(&shape.indices);
+        self.submit();
+    }
+
     /// Draws one frame of `texture` into the rectangle `layout` describes, multiplied by `tint`.
     pub fn draw_veiled(
         &mut self,
@@ -531,46 +579,85 @@ impl SpriteAtlas {
         self.submit();
     }
 
-    /// Draws a shadow over the flat quad `corners`: a lattice of black.
+    /// Draws a shadow over the flat quad `corners`: a lattice of black, bent round the wall's rounded `ends`.
     pub fn draw_face_shadow(
         &mut self,
         corners: &[(f64, f64); 4],
         shade: &ShadeLattice,
         opacity: f32,
+        ends: (bool, bool),
     ) {
-        let (columns, rows) = (shade.columns, shade.rows);
+        let rows = shade.rows;
         let (u, v) = self.white.unwrap_or((0.0, 0.0));
         let texture = self.white.map(|_| self.textures[ATLAS_TEXTURE].clone());
+        let mut columns = wall_columns(ends.0, ends.1);
+        if ends.0 || ends.1 {
+            let (low, high) = (
+                columns.iter().map(|c| c.read).fold(f32::MAX, f32::min),
+                columns.iter().map(|c| c.read).fold(f32::MIN, f32::max),
+            );
+            for step in 1..shade.columns {
+                let read = step as f32 / shade.columns as f32;
+                if read > RADIUS && read < 1.0 - RADIUS && read > low && read < high {
+                    columns.push(WallColumn {
+                        read,
+                        along: read,
+                        inset: 0.0,
+                        turn: 0.0,
+                    });
+                }
+            }
+            columns.sort_by(|a, b| a.read.total_cmp(&b.read));
+        } else {
+            columns = (0..=shade.columns)
+                .map(|c| {
+                    let read = c as f32 / shade.columns as f32;
+                    WallColumn {
+                        read,
+                        along: read,
+                        inset: 0.0,
+                        turn: 0.0,
+                    }
+                })
+                .collect();
+        }
+        let origin = (corners[0].0 as f32, corners[0].1 as f32);
+        let along = (
+            (corners[1].0 - corners[0].0) as f32,
+            (corners[1].1 - corners[0].1) as f32,
+        );
+        let down = (
+            (corners[3].0 - corners[0].0) as f32,
+            (corners[3].1 - corners[0].1) as f32,
+        );
         let mesh = self.begin_mesh(texture);
         for row in 0..=rows {
-            let down = f64::from(row) / f64::from(rows);
-            for column in 0..=columns {
-                let along = f64::from(column) / f64::from(columns);
-                let top = (
-                    corners[0].0 + (corners[1].0 - corners[0].0) * along,
-                    corners[0].1 + (corners[1].1 - corners[0].1) * along,
-                );
-                let bottom = (
-                    corners[3].0 + (corners[2].0 - corners[3].0) * along,
-                    corners[3].1 + (corners[2].1 - corners[3].1) * along,
-                );
-                let alpha = (1.0 - shade.light_at(column, row)) * opacity;
+            let drop = row as f32 / rows as f32;
+            for column in &columns {
+                let light = shade.light_in(column.read, drop);
+                let push = column.along - column.read;
                 mesh.vertices.push(vertex(
                     (
-                        (top.0 + (bottom.0 - top.0) * down) as f32,
-                        (top.1 + (bottom.1 - top.1) * down) as f32,
+                        origin.0 + along.0 * (column.read + push) - along.0 * column.inset
+                            + down.0 * drop
+                            + 0.0,
+                        origin.1
+                            + along.1 * (column.read + push)
+                            + along.1 * column.inset
+                            + down.1 * drop,
                     ),
                     (u, v),
-                    Color::new(0.0, 0.0, 0.0, alpha),
+                    Color::new(0.0, 0.0, 0.0, (1.0 - light) * opacity),
                     (0.0, 0.0),
                     crate::rendering::scene_material::SPRITE,
                 ));
             }
         }
-        for row in 0..rows {
-            for column in 0..columns {
-                let corner = (row * (columns + 1) + column) as u16;
-                let next = corner + columns as u16 + 1;
+        let count = columns.len();
+        for row in 0..rows as usize {
+            for column in 0..count - 1 {
+                let corner = (row * count + column) as u16;
+                let next = corner + count as u16;
                 mesh.indices.extend_from_slice(&[
                     corner,
                     corner + 1,
@@ -721,28 +808,59 @@ impl SpriteAtlas {
         self.submit();
     }
 
-    /// Draws the shadow baked on a column's top face: one quad, shaded by the shadow atlas.
+    /// Draws the shadow baked on a column's top face: the cell's outline, rounded at `round`'s corners, shaded by the shadow atlas.
     pub fn draw_ground_shadow(
         &mut self,
         corners: &[(f64, f64); 4],
         map_uv: &[(f32, f32); 4],
         opacity: f32,
+        round: u8,
     ) {
         let white = self.white.unwrap_or((0.0, 0.0));
         let colour = Color::new(0.0, 0.0, 0.0, opacity);
         let texture = self.textures[ATLAS_TEXTURE].clone();
         let mesh = self.begin_mesh(Some(texture));
-        for corner in 0..4 {
-            let (x, y) = corners[corner];
+        let outline = if round == 0 {
+            vec![(0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0)]
+        } else {
+            outline(round)
+        };
+        let blend = |fx: f32, fy: f32| {
+            let weights = [
+                (1.0 - fx) * (1.0 - fy),
+                fx * (1.0 - fy),
+                fx * fy,
+                (1.0 - fx) * fy,
+            ];
+            let x: f32 = (0..4).map(|i| weights[i] * corners[i].0 as f32).sum();
+            let y: f32 = (0..4).map(|i| weights[i] * corners[i].1 as f32).sum();
+            let u: f32 = (0..4).map(|i| weights[i] * map_uv[i].0).sum();
+            let v: f32 = (0..4).map(|i| weights[i] * map_uv[i].1).sum();
+            ((x, y), (u, v))
+        };
+        let centre = blend(0.5, 0.5);
+        mesh.vertices.push(vertex(
+            centre.0,
+            white,
+            colour,
+            centre.1,
+            crate::rendering::scene_material::SHADOW,
+        ));
+        for &(fx, fy) in &outline {
+            let (at, uv) = blend(fx, fy);
             mesh.vertices.push(vertex(
-                (x as f32, y as f32),
+                at,
                 white,
                 colour,
-                map_uv[corner],
+                uv,
                 crate::rendering::scene_material::SHADOW,
             ));
         }
-        mesh.indices.extend_from_slice(&[0, 1, 2, 0, 2, 3]);
+        let count = outline.len() as u16;
+        for index in 0..count {
+            mesh.indices
+                .extend_from_slice(&[0, 1 + index, 1 + (index + 1) % count]);
+        }
         self.submit();
     }
 
@@ -1084,6 +1202,17 @@ impl ShadeLattice {
 /// How far the waves shake a reflection sideways at most, in texels of what it mirrors: enough.
 const REFLECTION_WOBBLE: f32 = 3.5;
 
+/// Which corners of a block of terrain are rounded, and where its template sits on screen.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Rounded {
+    /// The corners to round: a mask of the `terrain_round` corner bits.
+    pub corners: u8,
+    /// Where the block's ground anchor lies on screen.
+    pub anchor: (f32, f32),
+    /// The width of a tile on screen, in pixels.
+    pub tile_width: f32,
+}
+
 /// What one queued draw puts on screen.
 pub enum DrawKind {
     /// An atlas sprite, whole or cut to the band of its footprint standing on one cell.
@@ -1098,6 +1227,8 @@ pub enum DrawKind {
         tint: Color,
         /// How much of itself it keeps: below `1.0` while the player stands behind it.
         opacity: f32,
+        /// The corners of a block of terrain drawn rounded instead of as the flat sprite.
+        round: Option<Rounded>,
     },
     /// An atlas sprite drawn as a lattice, darkened by the shadows falling on it.
     Shaded {
@@ -1128,6 +1259,8 @@ pub enum DrawKind {
         map_uv: [(f32, f32); 4],
         /// How dark the shadow is drawn: the lighting phase's own opacity.
         opacity: f32,
+        /// The corners of the cell that are rounded, which the shadow stops short of.
+        round: u8,
     },
     /// What the water shows of one sprite, on one cell of water: the artwork again, cut to that cell and drawn.
     Reflection {
@@ -1185,6 +1318,8 @@ pub enum DrawKind {
         shade: Rc<ShadeLattice>,
         /// How dark the shadow is drawn: the lighting phase's own opacity.
         opacity: f32,
+        /// Whether the face's near end and its far end are rounded corners the wall bends round.
+        ends: (bool, bool),
     },
     /// One cell's share of a body's shadow: its own artwork in black over the polygon `points`.
     Silhouette {
@@ -1246,6 +1381,14 @@ impl SpriteDraw {
         Self::tinted(key, texture, frame, layout, WHITE)
     }
 
+    /// The same block of terrain with `round`'s corners drawn rounded.
+    pub fn rounded(mut self, round: Rounded) -> Self {
+        if let DrawKind::Sprite { round: own, .. } = &mut self.kind {
+            *own = Some(round);
+        }
+        self
+    }
+
     /// This draw read as a block of terrain whose column tops out at `top`; see [`Focus`].
     pub fn on_surface(mut self, top: f64) -> Self {
         self.focus = Focus::Surface { top };
@@ -1270,6 +1413,7 @@ impl SpriteDraw {
                 band: None,
                 tint,
                 opacity: 1.0,
+                round: None,
             },
         }
     }
@@ -1319,6 +1463,7 @@ impl SpriteDraw {
                 band,
                 tint: WHITE,
                 opacity: 1.0,
+                round: None,
             },
         }
     }
@@ -1440,6 +1585,7 @@ impl SpriteDraw {
         corners: [(f64, f64); 4],
         map_uv: [(f32, f32); 4],
         opacity: f32,
+        round: u8,
     ) -> Self {
         Self {
             key,
@@ -1448,6 +1594,7 @@ impl SpriteDraw {
                 corners,
                 map_uv,
                 opacity,
+                round,
             },
         }
     }
@@ -1542,6 +1689,7 @@ impl SpriteDraw {
         corners: [(f64, f64); 4],
         shade: Rc<ShadeLattice>,
         opacity: f32,
+        ends: (bool, bool),
     ) -> Self {
         Self {
             key,
@@ -1550,6 +1698,7 @@ impl SpriteDraw {
                 corners,
                 shade,
                 opacity,
+                ends,
             },
         }
     }
@@ -1733,6 +1882,14 @@ pub fn draw_depth(atlas: &mut SpriteAtlas, draws: &[SpriteDraw], frame: &DepthFr
                 atlas.draw_shaded(*texture, *frame, *layout, (shade.as_ref(), WHITE), plain);
             }
             DrawKind::Sprite {
+                frame,
+                layout,
+                band: None,
+                tint,
+                round: Some(round),
+                ..
+            } => atlas.draw_rounded(*frame, *layout, *tint, round, false),
+            DrawKind::Sprite {
                 texture,
                 frame,
                 band,
@@ -1803,8 +1960,11 @@ fn draw_queue(atlas: &mut SpriteAtlas, draws: &mut [SpriteDraw], dithered: bool)
                 band: None,
                 tint,
                 opacity,
+                round,
             } => {
-                if *opacity < 1.0 || draw.focus == Focus::Player {
+                if let Some(round) = round {
+                    atlas.draw_rounded(*frame, *layout, *tint, round, dithered);
+                } else if *opacity < 1.0 || draw.focus == Focus::Player {
                     atlas.draw_veiled(
                         *texture,
                         *frame,
@@ -1867,8 +2027,9 @@ fn draw_queue(atlas: &mut SpriteAtlas, draws: &mut [SpriteDraw], dithered: bool)
                 corners,
                 map_uv,
                 opacity,
+                round,
             } => {
-                atlas.draw_ground_shadow(corners, map_uv, *opacity);
+                atlas.draw_ground_shadow(corners, map_uv, *opacity, *round);
             }
             DrawKind::Reflection {
                 texture,
@@ -1917,8 +2078,9 @@ fn draw_queue(atlas: &mut SpriteAtlas, draws: &mut [SpriteDraw], dithered: bool)
                 corners,
                 shade,
                 opacity,
+                ends,
             } => {
-                atlas.draw_face_shadow(corners, shade, *opacity);
+                atlas.draw_face_shadow(corners, shade, *opacity, *ends);
             }
             DrawKind::Silhouette {
                 texture,

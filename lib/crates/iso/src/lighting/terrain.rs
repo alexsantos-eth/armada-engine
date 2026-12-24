@@ -39,6 +39,42 @@ pub struct HeightField {
     /// Drawn top level of each column, or [`f64::NEG_INFINITY`] where there is no ground.
     levels: Vec<f64>,
     highest: f64,
+    /// Which corners of each column are rounded, as a mask of [`ROUNDED_CORNERS`] bits; empty if none are.
+    rounded: Vec<u8>,
+}
+
+/// How far a rounded corner reaches into its cell, as a share of the cell's side.
+pub const CORNER_RADIUS: f64 = 0.3;
+
+/// The corners a cell can round: their bit, where they lie in the cell and the two neighbours at their sides.
+pub const ROUNDED_CORNERS: [(u8, (f64, f64), [(i32, i32); 2]); 4] = [
+    (1, (0.0, 0.0), [(-1, 0), (0, -1)]),
+    (2, (0.0, 1.0), [(-1, 0), (0, 1)]),
+    (4, (1.0, 0.0), [(1, 0), (0, -1)]),
+    (8, (1.0, 1.0), [(1, 0), (0, 1)]),
+];
+
+/// Whether the point `(fx, fy)` of a cell is inside it once the corners in `mask` are rounded.
+pub fn inside_rounded(mask: u8, fx: f64, fy: f64) -> bool {
+    ROUNDED_CORNERS.iter().all(|&(bit, (cx, cy), _)| {
+        if mask & bit == 0 {
+            return true;
+        }
+        let centre = (
+            if cx < 0.5 {
+                CORNER_RADIUS
+            } else {
+                1.0 - CORNER_RADIUS
+            },
+            if cy < 0.5 {
+                CORNER_RADIUS
+            } else {
+                1.0 - CORNER_RADIUS
+            },
+        );
+        let in_corner = (fx - cx).abs() < CORNER_RADIUS && (fy - cy).abs() < CORNER_RADIUS;
+        !in_corner || (fx - centre.0).hypot(fy - centre.1) <= CORNER_RADIUS
+    })
 }
 
 impl HeightField {
@@ -69,7 +105,68 @@ impl HeightField {
             height,
             levels,
             highest,
+            rounded: Vec::new(),
         }
+    }
+
+    /// The field with the corners of the columns `rounds` picks rounded where both neighbours `lowers` picks are lower.
+    pub fn with_rounding(
+        mut self,
+        rounds: impl Fn(i32, i32) -> bool,
+        lowers: impl Fn(i32, i32) -> bool,
+    ) -> Self {
+        let mut rounded = vec![0u8; self.levels.len()];
+        for y in 0..self.height {
+            for x in 0..self.width {
+                let level = self.level(x, y);
+                if !level.is_finite() || !rounds(self.min_x + x, self.min_y + y) {
+                    continue;
+                }
+                let lower = |dx: i32, dy: i32| {
+                    let other = self.level(x + dx, y + dy);
+                    other.is_finite()
+                        && other < level
+                        && lowers(self.min_x + x + dx, self.min_y + y + dy)
+                };
+                for (bit, _, sides) in ROUNDED_CORNERS {
+                    if sides.iter().all(|&(dx, dy)| lower(dx, dy)) {
+                        rounded[(y * self.width + x) as usize] |= bit;
+                    }
+                }
+            }
+        }
+        if rounded.iter().any(|&mask| mask != 0) {
+            self.rounded = rounded;
+        }
+        self
+    }
+
+    /// How far along the ray `(px, py) + t * (ray_x, ray_y)` the cell `(x, y)` is first met, entering at `entry`.
+    fn first_met(
+        &self,
+        cell: (i32, i32),
+        (px, py): (f64, f64),
+        ray: (f64, f64),
+        entry: f64,
+        exit: f64,
+    ) -> Option<f64> {
+        let mask = if self.rounded.is_empty() {
+            0
+        } else {
+            self.rounded[(cell.1 * self.width + cell.0) as usize]
+        };
+        if mask == 0 {
+            return Some(entry);
+        }
+        let (home_x, home_y) = (
+            f64::from(self.min_x + cell.0),
+            f64::from(self.min_y + cell.1),
+        );
+        let span = exit - entry;
+        let steps = ((span * ray.0.hypot(ray.1) / 0.04).ceil() as usize).clamp(1, 64);
+        (0..=steps)
+            .map(|step| entry + span * step as f64 / steps as f64)
+            .find(|&t| inside_rounded(mask, px + ray.0 * t - home_x, py + ray.1 * t - home_y))
     }
 
     /// Whether no column of the field has any ground, so every walk would come back clear.
@@ -130,14 +227,23 @@ impl HeightField {
             if x < 0 || y < 0 || x >= self.width || y >= self.height {
                 break;
             }
-            let elevation = self.level(x, y) - distance / per_tile;
-            if elevation > found.elevation {
-                found = Horizon {
-                    elevation,
-                    width: 0.1 + distance * 0.02,
-                };
+            let exit = next_x.min(next_y);
+            let level = self.level(x, y);
+            let met = if level.is_finite() {
+                self.first_met((x, y), (px, py), (ray_x, ray_y), distance, exit)
+            } else {
+                None
+            };
+            if let Some(met) = met {
+                let elevation = level - met / per_tile;
+                if elevation > found.elevation {
+                    found = Horizon {
+                        elevation,
+                        width: 0.1 + met * 0.02,
+                    };
+                }
             }
-            distance = next_x.min(next_y);
+            distance = exit;
             if self.highest - distance / per_tile <= found.elevation {
                 break;
             }
