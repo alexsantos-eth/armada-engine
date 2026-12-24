@@ -28,8 +28,8 @@ permissions:
 env:
   CARGO_TERM_COLOR: always
   CARGO_INCREMENTAL: "0"
-  # Ratchet floor: strictly greater than this passes. Today ~92.7% (the GL checks play real scenes); raise it as tests land.
-  COVERAGE_MIN: "91"
+  # Ratchet floor: strictly greater than this passes. Today ~93.3% (the GL checks play real scenes); raise it as tests land.
+  COVERAGE_MIN: "92"
 
 jobs:
   layout:

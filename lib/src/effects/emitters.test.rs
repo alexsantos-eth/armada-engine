@@ -292,3 +292,42 @@ fn a_hanging_lantern_shines_and_throws_sparks_of_light_by_day_and_night() {
     assert!(!night_glow.is_empty(), "at night it goes to the glow pass");
     assert!(day.len() > night.len());
 }
+
+fn view() -> ProjectionConfig {
+    ProjectionConfig {
+        tile_width: 128.0,
+        tile_height: 64.0,
+        elevation_step: None,
+        origin_x: 0.0,
+        origin_y: 0.0,
+    }
+}
+
+fn glows(kind: EntityEffect, seconds: f64, night: f32) -> (usize, usize) {
+    let spots = [spot(kind)];
+    let mut emitters = Emitters::new(9);
+    let time = run(&mut emitters, 0.0, seconds, &spots);
+    let (mut draws, mut emissive) = (Vec::new(), Vec::new());
+    emitters.collect(&spots, time, view(), (&mut draws, &mut emissive), night);
+    (draws.len(), emissive.len())
+}
+
+#[test]
+fn every_candle_wick_burns_as_light_and_none_as_a_voxel() {
+    let (draws, emissive) = glows(EntityEffect::Candles, 0.5, 1.0);
+    assert_eq!(draws, 0);
+    assert!(emissive >= CANDLE_WICKS.len() * 2);
+}
+
+#[test]
+fn leaves_draw_as_flat_shapes_while_they_fall_and_after_they_land() {
+    let (falling, _) = glows(EntityEffect::Leaves, 2.0, 0.0);
+    assert!(falling > 0);
+    let spots = [spot(EntityEffect::Leaves)];
+    let mut emitters = Emitters::new(9);
+    let time = run(&mut emitters, 0.0, 1.5, &spots);
+    let time = run(&mut emitters, time, 7.5, &[]);
+    let (mut draws, mut emissive) = (Vec::new(), Vec::new());
+    emitters.collect(&spots, time, view(), (&mut draws, &mut emissive), 0.0);
+    assert!(!draws.is_empty(), "{} motes", emitters.motes.len());
+}
