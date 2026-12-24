@@ -56,24 +56,25 @@ pub const ROUNDED_CORNERS: [(u8, (f64, f64), [(i32, i32); 2]); 4] = [
 
 /// Whether the point `(fx, fy)` of a cell is inside it once the corners in `mask` are rounded.
 pub fn inside_rounded(mask: u8, fx: f64, fy: f64) -> bool {
+    inside_rounded_by(mask, fx, fy, CORNER_RADIUS)
+}
+
+/// How much further a shadow's corner rounds for every cell the light has travelled to reach it.
+pub const SOFTENING: f64 = 0.08;
+
+/// Whether `(fx, fy)` is inside a cell whose corners in `mask` are rounded by `radius`, at most half the cell.
+pub fn inside_rounded_by(mask: u8, fx: f64, fy: f64, radius: f64) -> bool {
+    let radius = radius.min(0.5);
     ROUNDED_CORNERS.iter().all(|&(bit, (cx, cy), _)| {
         if mask & bit == 0 {
             return true;
         }
         let centre = (
-            if cx < 0.5 {
-                CORNER_RADIUS
-            } else {
-                1.0 - CORNER_RADIUS
-            },
-            if cy < 0.5 {
-                CORNER_RADIUS
-            } else {
-                1.0 - CORNER_RADIUS
-            },
+            if cx < 0.5 { radius } else { 1.0 - radius },
+            if cy < 0.5 { radius } else { 1.0 - radius },
         );
-        let in_corner = (fx - cx).abs() < CORNER_RADIUS && (fy - cy).abs() < CORNER_RADIUS;
-        !in_corner || (fx - centre.0).hypot(fy - centre.1) <= CORNER_RADIUS
+        let in_corner = (fx - cx).abs() < radius && (fy - cy).abs() < radius;
+        !in_corner || (fx - centre.0).hypot(fy - centre.1) <= radius
     })
 }
 
@@ -166,7 +167,15 @@ impl HeightField {
         let steps = ((span * ray.0.hypot(ray.1) / 0.04).ceil() as usize).clamp(1, 64);
         (0..=steps)
             .map(|step| entry + span * step as f64 / steps as f64)
-            .find(|&t| inside_rounded(mask, px + ray.0 * t - home_x, py + ray.1 * t - home_y))
+            .find(|&t| {
+                let radius = CORNER_RADIUS + SOFTENING * t;
+                inside_rounded_by(
+                    mask,
+                    px + ray.0 * t - home_x,
+                    py + ray.1 * t - home_y,
+                    radius,
+                )
+            })
     }
 
     /// Whether no column of the field has any ground, so every walk would come back clear.
