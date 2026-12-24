@@ -276,3 +276,7 @@ Las pisadas de los NPCs suenan en `step_npcs` (`frame.rs`): guarda `Npc::footfal
 
 - [`client_path`](state.rs) — De dónde se pide el manifiesto, según la plataforma (dos definiciones con `#[cfg]`): `./` en WASM; en nativo, la ruta tal cual si existe junto al CWD (desarrollo), y desde `Contents/Resources` del bundle cuando corre dentro de un `.app` (`crate::app`).
   - Firma: `fn client_path(path: &str) -> String {`
+
+### Esquinas redondeadas en `scene.rs`
+
+`collect_world` pasa a las sombras de suelo y de caras una consulta `around` (elevación del vecino y si cuenta, las gradas no) para que decidan qué esquinas se redondean.

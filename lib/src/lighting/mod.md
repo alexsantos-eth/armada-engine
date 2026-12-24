@@ -396,3 +396,7 @@ Las fogatas dan su brillo en el grado a cualquier hora, pero solo de noche molde
   - Declaración: `pub const FIRE_SHADOW_OPACITY: f32 = 0.7;`
 - [`FIRE_SHADOW_FADE_SECONDS`](fire_shadow.rs) — Segundos que tarda en aparecer la sombra de un fuego cuando su emisor entra en su alcance.
   - Declaración: `pub const FIRE_SHADOW_FADE_SECONDS: f32 = crate::game::config::PHASE_TRANSITION_SECONDS;`
+
+### Esquinas redondeadas en `shadow_view.rs`
+
+Las sombras de suelo y de caras reciben `around` y usan `terrain::terrain_round::corners_of`; el campo de alturas del horneado se crea `with_rounding` para que la luz respete las esquinas.

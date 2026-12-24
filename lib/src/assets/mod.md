@@ -238,3 +238,7 @@ Esta sección cubre las funciones y constantes internas de producción. Describe
   - Firma: `pub fn glow(key: DrawKey, quads: Vec<GlowQuad>, colour: Color) -> Self {`
 - [`hide_behind_scene`](sprites.rs) — Quita la luz de las esquinas de cada glow marcado que cubre una entidad (capa de entidades) que se ordena después de él: usa la máscara de cobertura del atlas (`SpriteAtlas::cover_of_frame`) y la banda del sprite.
   - Firma: `pub fn hide_behind_scene(atlas: &SpriteAtlas, scene: &[SpriteDraw], glows: &mut [SpriteDraw]) {`
+
+### Bloques de terreno redondeados (`sprites.rs`)
+
+`SpriteDraw::rounded` marca un bloque de terreno con las esquinas de `Rounded` (máscara de `terrain::terrain_round`); `SpriteAtlas::draw_rounded` lo dibuja como la malla de esa máscara en vez del cuadro plano. La sombra de suelo (`draw_ground_shadow`, con `round`) se recorta al contorno redondeado y la de caras (`draw_face_shadow`, con `ends`) dobla su retícula alrededor de la curva.

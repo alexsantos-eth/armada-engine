@@ -396,3 +396,7 @@ Los checks de `gpu_check.test.rs` también juegan escenas de `lib/scenes/` enter
 
 - [`run_suite`](gpu_check.rs) — Corre `checks` en un contexto GL: la prueba `test_name` de este binario es su propio padre e hijo.
   - Firma: `pub fn run_suite(test_name: &str, checks: &[Check]) {`
+
+### Normal girada en `scene_material.rs`
+
+En la rama de terreno del shader, `normal.y` del vértice gira la normal del mapa alrededor del eje vertical, para que la luz recorra la curva de una esquina redondeada.
