@@ -245,8 +245,8 @@ fn a_rounded_plateau_lets_light_through_its_cut_corner() {
     assert!(flat.rounded.is_empty());
     assert!(!round.rounded.is_empty());
     let sun = ShadowProjection {
-        dir_x: -0.7071,
-        dir_y: -0.7071,
+        dir_x: -std::f64::consts::FRAC_1_SQRT_2,
+        dir_y: -std::f64::consts::FRAC_1_SQRT_2,
         stretch: 1.0,
         alpha: 0.34,
     };
