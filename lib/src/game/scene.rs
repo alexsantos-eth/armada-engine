@@ -853,14 +853,16 @@ impl Game {
                 );
                 if let Some(shadows) = self.shadows.as_ref() {
                     let manager = &self.manager;
-                    let lower = |x: i32, y: i32, level: i32| {
-                        manager.column_at(x, y).is_some_and(|c| {
-                            c.surface != iso::terrain::TerrainMaterial::Stairs
-                                && c.elevation < level
+                    let around = |x: i32, y: i32| {
+                        manager.column_at(x, y).map(|c| {
+                            (
+                                c.elevation,
+                                c.surface != iso::terrain::TerrainMaterial::Stairs,
+                            )
                         })
                     };
-                    shadows.collect_ground(coord, chunk, projection, &lower, &mut self.draws);
-                    shadows.collect_faces(coord, projection, &lower, &mut self.draws);
+                    shadows.collect_ground(coord, chunk, projection, &around, &mut self.draws);
+                    shadows.collect_faces(coord, projection, &around, &mut self.draws);
                 }
             }
             let Some(entities) = self.manager.entities_chunk(coord) else {

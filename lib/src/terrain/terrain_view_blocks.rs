@@ -299,13 +299,15 @@ pub fn collect_terrain_sprites<H, W, S, T>(
                 };
                 if rounds(block.material) {
                     let corners = corners_of(
-                        column.coord.x,
-                        column.coord.y,
+                        (column.coord.x, column.coord.y),
                         block.elevation,
-                        |x, y, level| {
+                        column.elevation,
+                        |x, y| {
                             let at = WorldCoord { x, y };
-                            height_at(at).is_some_and(|height| height < level)
-                                && surface_at(at) != Some(TerrainMaterial::Stairs)
+                            Some((
+                                height_at(at)?,
+                                surface_at(at) != Some(TerrainMaterial::Stairs),
+                            ))
                         },
                     );
                     if corners != 0 {

@@ -74,21 +74,26 @@ pub fn rounds(material: iso::terrain::TerrainMaterial) -> bool {
     material == iso::terrain::TerrainMaterial::Grass
 }
 
-/// Which corners of the block at `level` on column `(x, y)` are rounded: those with both sides lower.
-pub fn corners_of(x: i32, y: i32, level: i32, lower: impl Fn(i32, i32, i32) -> bool) -> u8 {
-    let below = |dx: i32, dy: i32| lower(x + dx, y + dy, level);
+/// Which corners of the block at `level` on column `(x, y)`, topped at `top`, are rounded.
+///
+/// A corner is rounded where, at that block or any above it in the column, both sides are lower;
+/// `around` gives the elevation of a neighbour and whether it counts, or `None` where it is unknown.
+pub fn corners_of(
+    (x, y): (i32, i32),
+    level: i32,
+    top: i32,
+    around: impl Fn(i32, i32) -> Option<(i32, bool)>,
+) -> u8 {
     let mut mask = 0;
-    if below(-1, 0) && below(0, -1) {
-        mask |= FRONT;
-    }
-    if below(-1, 0) && below(0, 1) {
-        mask |= LEFT;
-    }
-    if below(1, 0) && below(0, -1) {
-        mask |= RIGHT;
-    }
-    if below(1, 0) && below(0, 1) {
-        mask |= BACK;
+    for block in level..=top.max(level) {
+        let below = |dx: i32, dy: i32| {
+            around(x + dx, y + dy).is_some_and(|(height, counts)| counts && height < block)
+        };
+        for (bit, _, sides) in iso::lighting::ROUNDED_CORNERS {
+            if sides.iter().all(|&(dx, dy)| below(dx, dy)) {
+                mask |= bit;
+            }
+        }
     }
     mask
 }

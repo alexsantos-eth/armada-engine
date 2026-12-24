@@ -1056,7 +1056,7 @@ impl ShadowScene {
         &self,
         coord: ChunkCoord,
         projection: ProjectionConfig,
-        lower: &dyn Fn(i32, i32, i32) -> bool,
+        around: &dyn Fn(i32, i32) -> Option<(i32, bool)>,
         out: &mut Vec<SpriteDraw>,
     ) {
         let Some(baked) = self.chunks.get(&coord) else {
@@ -1066,7 +1066,12 @@ impl ShadowScene {
         let (screen_w, screen_h) = (f64::from(screen_width()), f64::from(screen_height()));
         for (face, shade) in &baked.faces {
             let mask = if rounds(face.material) {
-                corners_of(face.x, face.y, face.top.round() as i32, lower)
+                corners_of(
+                    (face.x, face.y),
+                    face.top.round() as i32,
+                    around(face.x, face.y).map_or(0, |(height, _)| height),
+                    around,
+                )
             } else {
                 0
             };
@@ -1200,7 +1205,7 @@ impl ShadowScene {
         coord: ChunkCoord,
         columns: &[TerrainColumn],
         projection: ProjectionConfig,
-        lower: &dyn Fn(i32, i32, i32) -> bool,
+        around: &dyn Fn(i32, i32) -> Option<(i32, bool)>,
         out: &mut Vec<SpriteDraw>,
     ) {
         let Some(baked) = self.chunks.get(&coord) else {
@@ -1270,7 +1275,12 @@ impl ShadowScene {
                 map_uv,
                 opacity,
                 if rounds(column.surface) {
-                    corners_of(column.coord.x, column.coord.y, column.elevation, lower)
+                    corners_of(
+                        (column.coord.x, column.coord.y),
+                        column.elevation,
+                        column.elevation,
+                        around,
+                    )
                 } else {
                     0
                 },

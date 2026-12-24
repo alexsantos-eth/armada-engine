@@ -2,13 +2,18 @@ use super::*;
 
 #[test]
 fn only_corners_with_both_sides_lower_are_rounded() {
-    let lower = |x: i32, y: i32, _| x < 0 || y < 0;
-    assert_eq!(corners_of(0, 0, 1, lower), FRONT);
-    assert_eq!(corners_of(0, 0, 1, |_, _, _| false), 0);
-    assert_eq!(
-        corners_of(0, 0, 1, |_, _, _| true),
-        FRONT | LEFT | RIGHT | BACK
-    );
+    let around = |x: i32, y: i32| Some((if x < 0 || y < 0 { 0 } else { 1 }, true));
+    assert_eq!(corners_of((0, 0), 1, 1, around), FRONT);
+    assert_eq!(corners_of((0, 0), 1, 1, |_, _| None), 0);
+    assert_eq!(corners_of((0, 0), 1, 1, |_, _| Some((0, true))), 15);
+    assert_eq!(corners_of((0, 0), 1, 1, |_, _| Some((0, false))), 0);
+}
+
+#[test]
+fn a_block_keeps_the_corners_of_the_blocks_above_it() {
+    let around = |x: i32, y: i32| Some((if x < 0 || y < 0 { 1 } else { 5 }, true));
+    assert_eq!(corners_of((0, 0), 1, 1, around), 0);
+    assert_eq!(corners_of((0, 0), 1, 3, around), FRONT);
 }
 
 #[test]
