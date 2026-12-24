@@ -115,4 +115,4 @@ también a la regla de rama):
   con `--base` (en los PR) un cambio de código, no solo de comentarios, en un `.rs` de la carpeta exige
   tocar también su `mod.md`: ahí vive lo que cuenta el módulo y su catálogo de API.
 - `Coverage` (comenta en el PR una tabla con la cobertura de los archivos cambiados, editada en cada push): `cargo llvm-cov` sobre el workspace (sin contar `*.test.rs` ni `tests/`); el porcentaje de
-  líneas debe ser mayor que `COVERAGE_MIN` del workflow. La meta es 90.
+  líneas debe ser mayor que `COVERAGE_MIN` del workflow. La meta es 90; hoy el piso es 92 y se sube al ritmo de los tests.
