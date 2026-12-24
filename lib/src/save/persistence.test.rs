@@ -150,3 +150,42 @@ fn a_seed_from_the_clock_changes_with_the_time_and_the_process() {
     assert_ne!(seed_from_clock(1, 7), seed_from_clock(2, 7));
     assert_ne!(seed_from_clock(1, 7), seed_from_clock(1, 8));
 }
+
+fn explored_manager() -> (ChunkManager, Vec<iso::grid::ChunkCoord>) {
+    let generator = iso::terrain::TerrainGenerator::new(iso::terrain::TerrainConfig::default())
+        .expect("valid terrain");
+    let entities: iso::entities::EntityCatalog =
+        serde_json::from_str(include_str!("../../data/entities.json")).unwrap();
+    let mut manager = ChunkManager::new(generator, entities);
+    let shown = vec![iso::grid::ChunkCoord { cx: 0, cy: 0 }];
+    manager.set_focus(shown.clone());
+    manager.tick();
+    manager.settle();
+    (manager, shown)
+}
+
+#[test]
+fn the_discovered_chunks_are_copied_into_the_archive() {
+    let (mut manager, shown) = explored_manager();
+    let mut archive = ChunkArchive::new();
+    sync_manager_to_archive(&mut manager, &mut archive);
+    assert!(archive.get(shown[0].cx, shown[0].cy).is_some());
+}
+
+#[test]
+fn an_archived_chunk_replaces_a_freshly_generated_one() {
+    let (mut manager, shown) = explored_manager();
+    let mut archive = ChunkArchive::new();
+    sync_manager_to_archive(&mut manager, &mut archive);
+    let (mut fresh, _) = explored_manager();
+    assert!(restore_discovered_from_archive(&mut fresh, &archive, &shown).is_empty());
+    assert!(fresh.entities_chunk(shown[0]).is_some());
+    assert!(load_archive_into_manager(&mut fresh, &archive).is_empty());
+}
+
+#[test]
+fn with_nothing_archived_nothing_is_restored() {
+    let (mut manager, shown) = explored_manager();
+    let archive = ChunkArchive::new();
+    assert!(restore_discovered_from_archive(&mut manager, &archive, &shown).is_empty());
+}

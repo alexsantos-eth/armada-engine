@@ -55,3 +55,42 @@ fn crickets_sing_on_grass_but_not_on_sand_or_unloaded_ground() {
         at(500.5, 500.5)
     ));
 }
+
+fn forest_manager() -> ChunkManager {
+    let entities: iso::entities::EntityCatalog =
+        serde_json::from_str(include_str!("../../data/entities.json")).unwrap();
+    let generator = TerrainGenerator::new(TerrainConfig::default()).expect("valid terrain");
+    let mut manager = ChunkManager::new(generator, entities);
+    let shown: Vec<ChunkCoord> = (-1..=1)
+        .flat_map(|cx| (-1..=1).map(move |cy| ChunkCoord { cx, cy }))
+        .collect();
+    manager.set_focus(shown);
+    manager.tick();
+    manager.settle();
+    manager
+}
+
+fn real_items(manager: &ChunkManager) -> ItemCatalog {
+    iso::items::parse_items(include_str!("../../data/items.json"), manager.catalog()).unwrap()
+}
+
+#[test]
+fn trees_are_heard_only_within_hearing() {
+    let manager = forest_manager();
+    let items = real_items(&manager);
+    let mut heard = 0;
+    for step in 0..12 {
+        let listener = at(f64::from(step) * 5.0 - 10.0, f64::from(step) * 3.0 - 6.0);
+        let trees = trees_in_hearing(&manager, &items, listener);
+        assert!(
+            trees
+                .iter()
+                .all(|tree| distance(*tree, listener) < HEARING_FAR)
+        );
+        heard += trees.len();
+    }
+    assert!(
+        heard > 0,
+        "the default world has trees within earshot somewhere"
+    );
+}

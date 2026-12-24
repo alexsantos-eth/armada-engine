@@ -115,3 +115,99 @@ fn a_dim_fire_casts_no_shadow() {
             .is_empty()
     );
 }
+
+fn real_volumes() -> ShadowVolumes {
+    ShadowVolumes::read(include_bytes!("../../content/volumes/shadow-volumes.bin"))
+}
+
+fn metrics() -> BoxMetrics {
+    BoxMetrics {
+        tile_width: 320.0,
+        box_height: 110.0,
+    }
+}
+
+fn bonfire() -> FireSource {
+    FireSource {
+        x: 3.5,
+        y: 3.5,
+        intensity: 1.0,
+    }
+}
+
+#[test]
+fn a_caster_near_a_fire_gets_a_stamp_written_once_and_then_reused() {
+    let volumes = real_volumes();
+    assert!(volumes.get(0).is_some());
+    let mut shadows = FireShadows::default();
+    let caster = FireCaster {
+        volume: 0,
+        cell: (5, 3),
+    };
+    let (patches, writes) = shadows.plan(&[caster], &[bonfire()], &volumes, metrics(), 0.1);
+    assert_eq!(patches.len(), 1);
+    assert_eq!(writes.len(), 1);
+    assert_eq!(patches[0].slot, writes[0].slot);
+    assert_eq!(patches[0].cell, (5, 3));
+    let (again, rewrites) = shadows.plan(&[caster], &[bonfire()], &volumes, metrics(), 0.1);
+    assert_eq!(again.len(), 1);
+    assert!(rewrites.is_empty());
+    assert_eq!(again[0].slot, patches[0].slot);
+}
+
+#[test]
+fn a_shadow_eases_in_while_its_caster_stays_in_reach() {
+    let volumes = real_volumes();
+    let mut shadows = FireShadows::default();
+    let caster = FireCaster {
+        volume: 0,
+        cell: (5, 3),
+    };
+    let first = shadows
+        .plan(&[caster], &[bonfire()], &volumes, metrics(), 0.0)
+        .0;
+    assert_eq!(first[0].opacity, 0.0);
+    let mut last = 0.0;
+    for _ in 0..4 {
+        let patches = shadows
+            .plan(
+                &[caster],
+                &[bonfire()],
+                &volumes,
+                metrics(),
+                FIRE_SHADOW_FADE_SECONDS / 2.0,
+            )
+            .0;
+        assert!(patches[0].opacity >= last);
+        last = patches[0].opacity;
+    }
+    assert!(last > 0.0 && last <= FIRE_SHADOW_OPACITY);
+}
+
+#[test]
+fn a_caster_out_of_the_fires_reach_casts_nothing() {
+    let volumes = real_volumes();
+    let mut shadows = FireShadows::default();
+    let far = FireCaster {
+        volume: 0,
+        cell: (400, 400),
+    };
+    let (patches, writes) = shadows.plan(&[far], &[bonfire()], &volumes, metrics(), 0.1);
+    assert!(patches.is_empty() && writes.is_empty());
+}
+
+#[test]
+fn only_the_nearest_casters_fill_the_strip() {
+    let volumes = real_volumes();
+    let mut shadows = FireShadows::default();
+    let casters: Vec<FireCaster> = (0..FIRE_SLOT_COUNT as i32 + 4)
+        .map(|n| FireCaster {
+            volume: 0,
+            cell: (4 + n % 3, 3 + n / 3),
+        })
+        .collect();
+    let (patches, _) = shadows.plan(&casters, &[bonfire()], &volumes, metrics(), 0.1);
+    assert!(patches.len() <= FIRE_SLOT_COUNT);
+    let slots: std::collections::HashSet<usize> = patches.iter().map(|p| p.slot).collect();
+    assert_eq!(slots.len(), patches.len());
+}
