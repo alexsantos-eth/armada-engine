@@ -79,8 +79,8 @@ lib/src/maker/*                     | pr-maker-picker pr-maker-settings pr-maker
 lib/crates/iso/src/maker/*          | pr-maker-picker pr-maker-world pr-maker-phone-picker
 
 # Light, shadows, rendering
-lib/src/lighting/*                  | pr-shader-lighting pr-light-shafts pr-debris-shadows pr-campfire-light
-lib/crates/iso/src/lighting/*       | pr-shader-lighting pr-campfire-light
+lib/src/lighting/*                  | pr-shader-lighting pr-light-shafts pr-debris-shadows pr-campfire-light pr-round-corners
+lib/crates/iso/src/lighting/*       | pr-shader-lighting pr-campfire-light pr-round-corners
 lib/crates/iso/src/time/*           | pr-day-phases pr-day-dial pr-dawn-relief pr-sunset-relief
 lib/src/rendering/*                 | pr-shader-lighting pr-day-phases pr-normal-maps pr-water
 lib/src/effects/fire*               | pr-tunic-fire pr-campfire-light pr-fire-spark-glow
@@ -91,7 +91,7 @@ lib/data/emitters.json              | pr-fire-spark-glow pr-clay-particles pr-le
 lib/crates/iso/src/wind/*           | pr-grass-sway pr-forest-sway
 
 # World, terrain, water
-lib/src/terrain/*                   | pr-clay-terrain pr-terrain-seam pr-sand-rocks pr-stairs-no-plants
+lib/src/terrain/*                   | pr-clay-terrain pr-terrain-seam pr-sand-rocks pr-stairs-no-plants pr-round-corners
 lib/crates/iso/src/terrain/*        | pr-clay-terrain pr-terrain-seam pr-shore-fall
 lib/crates/iso/src/grid/*           | pr-clay-terrain pr-terrain-seam
 lib/src/water/*                     | pr-water pr-water-wake pr-water-reflections pr-swim

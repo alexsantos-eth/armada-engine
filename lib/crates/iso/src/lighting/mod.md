@@ -417,3 +417,14 @@ Parchear parte del mapa horneado de un chunk: cuando algo sale del mundo, solo l
 
 - [`FIRE_SHADOW_REACH`](fire.rs) — Hasta dónde llega la luz de una hoguera sobre el suelo, en casillas. Más allá no se sombrea.
   - Declaración: `pub const FIRE_SHADOW_REACH: f64 = 3.6;`
+
+### Esquinas redondeadas en `terrain.rs`
+
+`HeightField::with_rounding` marca, por columna, las esquinas redondeadas (`ROUNDED_CORNERS`, radio `CORNER_RADIUS`) y el recorrido del rayo de luz (`horizon`) las respeta: el rayo solo choca con la casilla donde entra en la forma redondeada (`inside_rounded_by`). El radio crece `SOFTENING` por casilla recorrida (hasta media casilla) y el borde se ensancha `CORNER_BLUR` por casilla cortada, así la esquina de una sombra larga se ve más redonda.
+
+- [`HeightField::with_rounding`](terrain.rs) — El campo con las esquinas redondeadas que `rounds` elige donde los dos vecinos que `lowers` elige son más bajos.
+  - Firma: `pub fn with_rounding(mut self, rounds: impl Fn(i32, i32) -> bool, lowers: impl Fn(i32, i32) -> bool) -> Self {`
+- [`inside_rounded`](terrain.rs) — Si un punto de la casilla está dentro con las esquinas de la máscara redondeadas.
+  - Firma: `pub fn inside_rounded(mask: u8, fx: f64, fy: f64) -> bool {`
+- [`inside_rounded_by`](terrain.rs) — Lo mismo con un radio dado, de media casilla como mucho.
+  - Firma: `pub fn inside_rounded_by(mask: u8, fx: f64, fy: f64, radius: f64) -> bool {`

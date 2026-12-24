@@ -808,7 +808,7 @@ impl SpriteAtlas {
         self.submit();
     }
 
-    /// Draws the shadow baked on a column's top face: the cell's outline, rounded at `round`'s corners, shaded by the shadow atlas.
+    /// Draws the shadow baked on a column's top face, cut to the cell's outline with `round`'s corners rounded.
     pub fn draw_ground_shadow(
         &mut self,
         corners: &[(f64, f64); 4],

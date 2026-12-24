@@ -46,8 +46,11 @@ pub struct HeightField {
 /// How far a rounded corner reaches into its cell, as a share of the cell's side.
 pub const CORNER_RADIUS: f64 = 0.3;
 
+/// One corner a cell can round: its bit, where it lies in the cell and the two neighbours at its sides.
+pub type RoundedCorner = (u8, (f64, f64), [(i32, i32); 2]);
+
 /// The corners a cell can round: their bit, where they lie in the cell and the two neighbours at their sides.
-pub const ROUNDED_CORNERS: [(u8, (f64, f64), [(i32, i32); 2]); 4] = [
+pub const ROUNDED_CORNERS: [RoundedCorner; 4] = [
     (1, (0.0, 0.0), [(-1, 0), (0, -1)]),
     (2, (0.0, 1.0), [(-1, 0), (0, 1)]),
     (4, (1.0, 0.0), [(1, 0), (0, -1)]),
@@ -60,7 +63,10 @@ pub fn inside_rounded(mask: u8, fx: f64, fy: f64) -> bool {
 }
 
 /// How much further a shadow's corner rounds for every cell the light has travelled to reach it.
-pub const SOFTENING: f64 = 0.15;
+pub const SOFTENING: f64 = 0.2;
+
+/// How much wider a shadow's edge gets for every cell of a rounded corner the light cuts through.
+pub const CORNER_BLUR: f64 = 0.3;
 
 /// Whether `(fx, fy)` is inside a cell whose corners in `mask` are rounded by `radius`, at most half the cell.
 pub fn inside_rounded_by(mask: u8, fx: f64, fy: f64, radius: f64) -> bool {
@@ -110,7 +116,7 @@ impl HeightField {
         }
     }
 
-    /// The field with the corners of the columns `rounds` picks rounded where both neighbours `lowers` picks are lower.
+    /// The field with the corners `rounds` picks rounded where both neighbours `lowers` picks are lower.
     pub fn with_rounding(
         mut self,
         rounds: impl Fn(i32, i32) -> bool,
@@ -248,7 +254,7 @@ impl HeightField {
                 if elevation > found.elevation {
                     found = Horizon {
                         elevation,
-                        width: 0.1 + met * 0.02,
+                        width: 0.1 + met * 0.02 + (met - distance) * CORNER_BLUR,
                     };
                 }
             }

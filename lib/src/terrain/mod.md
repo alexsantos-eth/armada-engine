@@ -124,3 +124,20 @@ Esta sección cubre las funciones y constantes internas de producción. Describe
 
 - [`MAX_EXPOSED_BLOCKS`](terrain_view_blocks.rs) — Hasta qué punto por debajo de su superficie se apila alguna vez una columna. Una columna junto a una fosa marina profunda.
   - Declaración: `const MAX_EXPOSED_BLOCKS: i32 = 10;`
+
+### `terrain_round.rs`
+
+Esquinas redondeadas de los bloques de suelo donde el nivel baja. Una esquina se redondea cuando sus dos lados vecinos son más bajos, en ese bloque o en cualquiera por encima en la columna (así los bloques de abajo no asoman cuadrados); el agua y las gradas no se redondean, y un vecino de gradas no cuenta como más bajo. El radio es `iso::lighting::CORNER_RADIUS` (0,3 de casilla). No hay sprites nuevos: el bloque plano del atlas se redibuja como malla en la plantilla de 512 px (`template_point`), con la cima recortada por el contorno redondeado (`outline`, con un margen de 9 px arriba para las matas del borde lejano) y cada muro doblado alrededor de la curva (`wall_columns`): la textura se lee del muro plano, la posición sigue el arco y el vector de giro (`spin`) rota la normal para que la luz recorra la curva. Las sombras usan la misma geometría: la sombra de suelo se recorta al contorno y la de caras desplaza su retícula con las mismas columnas, así no quedan huecos con degradado.
+
+- [`corners_of`](terrain_round.rs) — Qué esquinas de un bloque se redondean.
+  - Firma: `pub fn corners_of((x, y): (i32, i32), level: i32, top: i32, around: impl Fn(i32, i32) -> Option<(i32, bool)>) -> u8 {`
+- [`rounds`](terrain_round.rs) — Si los bloques de un material se dibujan redondeados.
+  - Firma: `pub fn rounds(material: iso::terrain::TerrainMaterial) -> bool {`
+- [`outline`](terrain_round.rs) — El contorno de la cima con las esquinas de la máscara redondeadas.
+  - Firma: `pub fn outline(mask: u8) -> Vec<(f32, f32)> {`
+- [`wall_columns`](terrain_round.rs) — Las columnas de un muro cuyo extremo cercano o lejano está redondeado.
+  - Firma: `pub fn wall_columns(near: bool, far: bool) -> Vec<WallColumn> {`
+- [`mesh_of`](terrain_round.rs) — La malla que dibuja un bloque con las esquinas de la máscara redondeadas, cacheada por máscara.
+  - Firma: `pub fn mesh_of(mask: u8) -> Rc<RoundMesh> {`
+- [`template_point`](terrain_round.rs) — El punto de la plantilla de un punto del plano de la casilla a una fracción de la altura del lado.
+  - Firma: `pub fn template_point(fx: f32, fy: f32, share: f32) -> (f32, f32) {`

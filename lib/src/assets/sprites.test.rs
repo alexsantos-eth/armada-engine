@@ -72,7 +72,7 @@ fn a_sprite_is_queued_opaque_and_thins_out_when_made_see_through() {
 fn only_sprites_thin_out() {
     let key = scene_key(1.5, 1.5, 0.0, 2, 140.0);
     let corners = [(0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0)];
-    let shadow = SpriteDraw::ground_shadow(key, corners, [(0.0, 0.0); 4], 0.5).see_through(0.4);
+    let shadow = SpriteDraw::ground_shadow(key, corners, [(0.0, 0.0); 4], 0.5, 0).see_through(0.4);
 
     assert!(matches!(shadow.kind, DrawKind::GroundShadow { opacity, .. } if opacity == 0.5));
 }
@@ -130,7 +130,7 @@ fn a_coat_tints_a_whole_sprite_lit_or_shaded_and_nothing_else() {
     assert!(matches!(shaded.kind, DrawKind::Shaded { tint, .. } if tint == coat));
 
     let corners = [(0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0)];
-    let shadow = SpriteDraw::ground_shadow(key, corners, [(0.0, 0.0); 4], 0.5).tinted_by(coat);
+    let shadow = SpriteDraw::ground_shadow(key, corners, [(0.0, 0.0); 4], 0.5, 0).tinted_by(coat);
     assert!(matches!(shadow.kind, DrawKind::GroundShadow { .. }));
 }
 
@@ -301,7 +301,7 @@ fn a_leaning_band_keeps_its_corners_and_its_key() {
 #[test]
 fn a_face_shadow_keeps_its_opacity() {
     let shade = Rc::new(ShadeLattice::from_coverage(1, 1, vec![0.0; 4]));
-    let draw = SpriteDraw::face_shadow(plain_key(), SQUARE, shade, 0.4);
+    let draw = SpriteDraw::face_shadow(plain_key(), SQUARE, shade, 0.4, (false, false));
     let DrawKind::FaceShadow {
         opacity, corners, ..
     } = draw.kind

@@ -221,3 +221,38 @@ fn a_receiver_point_rises_with_the_artwork_and_moves_across_the_light() {
         "a tile of screen is √2 tiles across"
     );
 }
+
+#[test]
+fn a_rounded_corner_cuts_the_cell_only_at_that_corner() {
+    assert!(inside_rounded(0, 0.0, 0.0));
+    assert!(!inside_rounded(1, 0.0, 0.0));
+    assert!(inside_rounded(1, 1.0, 1.0));
+    assert!(inside_rounded(1, 0.5, 0.5));
+    assert!(inside_rounded_by(1, 0.0, 0.0, 0.0));
+}
+
+#[test]
+fn a_rounded_plateau_lets_light_through_its_cut_corner() {
+    let level = |x: i32, y: i32| {
+        Some(if (0..3).contains(&x) && (0..3).contains(&y) {
+            1.0
+        } else {
+            0.0
+        })
+    };
+    let flat = HeightField::new(-2, -2, 4, 4, level);
+    let round = HeightField::new(-2, -2, 4, 4, level).with_rounding(|_, _| true, |_, _| true);
+    assert!(flat.rounded.is_empty());
+    assert!(!round.rounded.is_empty());
+    let sun = ShadowProjection {
+        dir_x: -0.7071,
+        dir_y: -0.7071,
+        stretch: 1.0,
+        alpha: 0.34,
+    };
+    let (sharp, soft) = (
+        flat.horizon(-0.1, -0.1, &sun, BOX, TILE),
+        round.horizon(-0.1, -0.1, &sun, BOX, TILE),
+    );
+    assert!(soft.elevation < sharp.elevation);
+}

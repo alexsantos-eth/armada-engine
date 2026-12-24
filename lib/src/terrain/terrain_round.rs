@@ -69,15 +69,15 @@ pub struct WallColumn {
     pub turn: f32,
 }
 
-/// Whether blocks of `material` are drawn with rounded corners: the trial so far is the grass.
+/// Whether blocks of `material` are drawn with rounded corners: all the ground but water and stairs.
 pub fn rounds(material: iso::terrain::TerrainMaterial) -> bool {
-    material == iso::terrain::TerrainMaterial::Grass
+    !matches!(
+        material,
+        iso::terrain::TerrainMaterial::Water | iso::terrain::TerrainMaterial::Stairs
+    )
 }
 
-/// Which corners of the block at `level` on column `(x, y)`, topped at `top`, are rounded.
-///
-/// A corner is rounded where, at that block or any above it in the column, both sides are lower;
-/// `around` gives the elevation of a neighbour and whether it counts, or `None` where it is unknown.
+/// Which corners of the block at `level` on column `(x, y)` topped at `top` are rounded: both sides lower.
 pub fn corners_of(
     (x, y): (i32, i32),
     level: i32,
