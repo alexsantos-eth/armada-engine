@@ -27,6 +27,17 @@ fn every_path_connection_mask_has_artwork_in_the_shipped_atlas() {
     }
 }
 
+#[test]
+fn every_ground_edge_mask_has_artwork_in_the_shipped_atlas() {
+    let json = include_str!("../../../../content/json/assets.manifest.json");
+    let manifest: AssetManifest = serde_json::from_str(json).expect("manifest deserializes");
+    assert_eq!(ground_edge_sprite_source(0), None);
+    for mask in 1..16u8 {
+        let source = ground_edge_sprite_source(mask).expect("a mask with a corner has artwork");
+        assert_asset_has_measured_artwork(&manifest, source);
+    }
+}
+
 fn assert_asset_has_measured_artwork(manifest: &AssetManifest, source: &str) {
     let entry = manifest
         .entries

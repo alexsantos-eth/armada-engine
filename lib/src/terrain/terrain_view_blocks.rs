@@ -1,11 +1,13 @@
 use iso::assets::{
-    InkBox, SNOW_PATH_BLOCK_SOURCES, SNOW_WIDE_PATH_BLOCK_SOURCES, STAIRS_BLOCK_SOURCES,
-    SpriteFrame, WIDE_PATH_BLOCK_SOURCES, ink_layout, path_sprite_source, terrain_sprite_source,
+    GROUND_EDGE_BLOCK_SOURCES, InkBox, SNOW_PATH_BLOCK_SOURCES, SNOW_WIDE_PATH_BLOCK_SOURCES,
+    STAIRS_BLOCK_SOURCES, SpriteFrame, WIDE_PATH_BLOCK_SOURCES, ink_layout, path_sprite_source,
+    terrain_sprite_source,
 };
 use iso::grid::WorldCoord;
 use iso::projection::{GridPoint, ProjectionConfig, ScreenPoint, project_block};
 use iso::terrain::{
-    TerrainColumn, TerrainMaterial, connection_mask, is_wide_road, stairs_direction,
+    TerrainColumn, TerrainMaterial, connection_mask, ground_edge_mask, is_wide_road,
+    stairs_direction,
 };
 
 use crate::assets::sprites::{ATLAS_TEXTURE, ShadeLattice, SpriteAtlas, SpriteDraw, ground_key};
@@ -33,6 +35,7 @@ pub struct TerrainFrames {
     snow_path_frames: [Option<(SpriteFrame, InkBox)>; 16],
     wide_path_frames: [Option<(SpriteFrame, InkBox)>; 16],
     snow_wide_path_frames: [Option<(SpriteFrame, InkBox)>; 16],
+    ground_edge_frames: [Option<(SpriteFrame, InkBox)>; GROUND_EDGE_BLOCK_SOURCES.len()],
     stairs_frames: [Option<(SpriteFrame, InkBox)>; STAIRS_BLOCK_SOURCES.len()],
 }
 
@@ -80,6 +83,12 @@ impl TerrainFrames {
                 .asset(SNOW_WIDE_PATH_BLOCK_SOURCES[mask])
                 .and_then(|asset| Some((asset.frame, asset.ink?)));
         }
+        let mut ground_edge_frames = [None; GROUND_EDGE_BLOCK_SOURCES.len()];
+        for (index, source) in GROUND_EDGE_BLOCK_SOURCES.iter().enumerate() {
+            ground_edge_frames[index] = atlas
+                .asset(source)
+                .and_then(|asset| Some((asset.frame, asset.ink?)));
+        }
         let mut stairs_frames = [None; STAIRS_BLOCK_SOURCES.len()];
         for (index, (_, source)) in STAIRS_BLOCK_SOURCES.iter().enumerate() {
             stairs_frames[index] = atlas
@@ -93,6 +102,7 @@ impl TerrainFrames {
                 snow_path_frames,
                 wide_path_frames,
                 snow_wide_path_frames,
+                ground_edge_frames,
                 stairs_frames,
             },
             missing,
@@ -122,6 +132,12 @@ impl TerrainFrames {
     /// The two-column road of `mask` laid in snow, or the plain snow path where the atlas has none.
     pub fn snow_wide_path(&self, mask: u8) -> Option<(SpriteFrame, InkBox)> {
         self.snow_wide_path_frames[usize::from(mask & 0b1111)].or_else(|| self.snow_path(mask))
+    }
+
+    /// The grass block whose corners in `mask` touch ground, or `None` when no corner does.
+    pub fn ground_edge(&self, mask: u8) -> Option<(SpriteFrame, InkBox)> {
+        let index = usize::from(mask & 0b1111).checked_sub(1)?;
+        self.ground_edge_frames[index]
     }
 
     /// The stairs block artwork whose flight climbs toward `direction`.
@@ -257,6 +273,18 @@ pub fn collect_terrain_sprites<H, W, S, T>(
                     frames.path(mask)
                 }
                 .unwrap_or((frame, ink))
+            } else if let Some(edge) = (on_top
+                && block.material == TerrainMaterial::Grass
+                && !look.is_snowy(column.coord.x, column.coord.y))
+            .then(|| {
+                ground_edge_mask(column.coord, |at| {
+                    surface_at(at) == Some(TerrainMaterial::Ground)
+                        && height_at(at) == Some(column.elevation)
+                })
+            })
+            .and_then(|mask| frames.ground_edge(mask))
+            {
+                edge
             } else {
                 let (x, y) = (column.coord.x, column.coord.y);
                 on_top

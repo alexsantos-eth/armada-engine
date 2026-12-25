@@ -33,6 +33,32 @@ pub const PATH_BLOCK_SOURCES: [&str; 16] = [
     "/assets/path/block_15.png",
 ];
 
+/// Source paths of the grass block whose corners touch ground, by corner mask `1..=15` (index `mask - 1`).
+pub const GROUND_EDGE_BLOCK_SOURCES: [&str; 15] = [
+    "/assets/groundedge/block_1.png",
+    "/assets/groundedge/block_2.png",
+    "/assets/groundedge/block_3.png",
+    "/assets/groundedge/block_4.png",
+    "/assets/groundedge/block_5.png",
+    "/assets/groundedge/block_6.png",
+    "/assets/groundedge/block_7.png",
+    "/assets/groundedge/block_8.png",
+    "/assets/groundedge/block_9.png",
+    "/assets/groundedge/block_10.png",
+    "/assets/groundedge/block_11.png",
+    "/assets/groundedge/block_12.png",
+    "/assets/groundedge/block_13.png",
+    "/assets/groundedge/block_14.png",
+    "/assets/groundedge/block_15.png",
+];
+
+/// Source path of the grass block for the ground-corner `mask`, or `None` when no corner touches ground.
+pub fn ground_edge_sprite_source(mask: u8) -> Option<&'static str> {
+    let mask = usize::from(mask & 0b1111);
+    mask.checked_sub(1)
+        .map(|index| GROUND_EDGE_BLOCK_SOURCES[index])
+}
+
 /// The blocks of the two-column road, by connection mask.
 pub const WIDE_PATH_BLOCK_SOURCES: [&str; 16] = [
     "/assets/widepath/block_0.png",

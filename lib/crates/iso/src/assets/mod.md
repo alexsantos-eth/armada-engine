@@ -130,6 +130,8 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 - [`path_sprite_source`](terrain_sprites.rs) — Ruta de origen del bloque de camino para la máscara de conexión `mask` (solo los cuatro bits bajos).
   - Firma: `pub fn path_sprite_source(mask: u8) -> &'static str {`
 
+- [`ground_edge_sprite_source`](terrain_sprites.rs) — Ruta del bloque de hierba con borde de tierra para la máscara de esquinas `mask`, o `None` si ninguna esquina toca tierra.
+  - Firma: `pub fn ground_edge_sprite_source(mask: u8) -> Option<&'static str> {`
 - [`stairs_sprite_source`](terrain_sprites.rs) — Ruta del bloque de gradas cuya subida va hacia `direction`, o `None` si no es una de las cuatro caras.
   - Firma: `pub fn stairs_sprite_source(direction: WorldCoord) -> Option<&'static str> {`
 
@@ -138,6 +140,8 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 - [`PATH_BLOCK_SOURCES`](terrain_sprites.rs) — Las dieciséis rutas de origen de los bloques de camino, una por máscara de conexión: el índice es la máscara (bit `1` se une a +x, `2` a +y, `4` a −x, `8` a −y).
   - Declaración: `pub const PATH_BLOCK_SOURCES: [&str; 16] = [`
 
+- [`GROUND_EDGE_BLOCK_SOURCES`](terrain_sprites.rs) — Los quince bloques de hierba con borde de tierra, uno por máscara de esquinas `1..=15` (índice `mask - 1`; bit `1` esquina +x −y, `2` +x +y, `4` −x +y, `8` −x −y). La máscara `0` es la hierba lisa.
+  - Declaración: `pub const GROUND_EDGE_BLOCK_SOURCES: [&str; 15] = [`
 - [`STAIRS_BLOCK_SOURCES`](terrain_sprites.rs) — Ruta del bloque de gradas para cada dirección hacia la que sube la escalera, en el orden del contrato (+x, +y, −x, −y). Cada archivo está dibujado en su propia orientación, nunca espejado, así que las caras iluminadas y las sombreadas se quedan donde las pone el sol.
   - Declaración: `pub const STAIRS_BLOCK_SOURCES: [(WorldCoord, &str); 4] = [...];`
 - [`WIDE_PATH_BLOCK_SOURCES`](terrain_sprites.rs) — Los bloques del camino de dos columnas, según la máscara de conexión.

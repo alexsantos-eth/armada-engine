@@ -91,8 +91,8 @@ lib/data/emitters.json              | pr-fire-spark-glow pr-clay-particles pr-le
 lib/crates/iso/src/wind/*           | pr-grass-sway pr-forest-sway
 
 # World, terrain, water
-lib/src/terrain/*                   | pr-clay-terrain pr-terrain-seam pr-sand-rocks pr-stairs-no-plants
-lib/crates/iso/src/terrain/*        | pr-clay-terrain pr-terrain-seam pr-shore-fall
+lib/src/terrain/*                   | pr-clay-terrain pr-terrain-seam pr-sand-rocks pr-stairs-no-plants pr-ground-edge
+lib/crates/iso/src/terrain/*        | pr-clay-terrain pr-terrain-seam pr-shore-fall pr-ground-edge
 lib/crates/iso/src/grid/*           | pr-clay-terrain pr-terrain-seam
 lib/src/water/*                     | pr-water pr-water-wake pr-water-reflections pr-swim
 lib/crates/iso/src/water/*          | pr-water pr-water-wake pr-swim
