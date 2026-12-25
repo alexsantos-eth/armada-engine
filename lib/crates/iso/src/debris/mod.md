@@ -4,6 +4,7 @@ Este dominio sabe de qué piezas está armada cada entidad y cómo salen despedi
 
 - **Las piezas** (`parts.rs`): `content/json/entity-parts.json` (de `vox_parts_pack.py`) trae, por sprite de entidad, las piezas en el orden en que se armó: el nombre en el kit, el vóxel donde está plantada (`at`, sobre su punto más bajo) y el sprite con que se dibuja (`debris/p_<hash>`, renderizado con Blender y el mismo acabado clay por `artifacts/vox/clay/vox_debris.py`, con el origen de la pieza en el pie de la casilla ancla). Una pieza más ancha que la casilla se renderiza movida (`shift`, en vóxeles) y la vista la devuelve a su sitio. Solo están las entidades con regla de recolección. Los vóxeles son los del pipeline: 128 por casilla (`VOXELS_PER_TILE`) y 85 por bloque de alto (`VOXELS_PER_BLOCK`); el archivo trae su unidad y `parse_parts` lo rechaza si no coincide. El eje del modelo va al revés que el de la rejilla (su x corre abajo a la derecha): `model_to_grid` lo cambia.
 - **La explosión** (`blast.rs`): `blast` lanza cada pieza desde el medio del volumen de la entidad hacia donde estaba, con un giro y una velocidad que salen de un flujo sembrado (`DustRandom`), más alto cuanto más alta estaba. `pose_at` es una función cerrada del tiempo desde la explosión, sin estado: un arco, un único rebote (`DEBRIS_BOUNCE`), reposo y, desde `DEBRIS_FADE_AT_MS`, se encoge hasta `DEBRIS_MIN_SCALE` y se desvanece; a los `DEBRIS_MS` ya no hay nada. La misma semilla rompe la entidad siempre igual. 
+- **La construcción** (`build.rs`): el experimento inverso. `build_pose_at` corre la explosión hacia atrás: cada pieza sale de donde acabaría tendida (`rest_of`), vuela en arco y se asienta donde estaba plantada, creciendo de `DEBRIS_MIN_SCALE` a su tamaño y opacándose. Las piezas esperan `BUILD_DELAY_PER_BLOCK_MS` por bloque de altura, así que el árbol sube del tronco a la copa; `build_ms` dice cuándo aterriza la última. Es una función cerrada del tiempo, sin estado y sin terreno (la vista pone la base de la entidad como suelo).
 - **La caída** (`fall.rs`): `Body` es una pieza que obedece al terreno, avanzada a pasos fijos (`FALL_STEP`): gravedad, rebote en lo alto de la columna que pisa (un nivel inferior, la arena), una columna más alta la devuelve, y el agua se la queda y flota (`afloat`). `settle` la deja asentarse; `Drops::spawn_pieces` lo usa para que los drops caigan al nivel de abajo o al agua, y la vista (`debris_view.rs`) hace avanzar los cuerpos de la explosión sobre el terreno real.
 
 La vista (`src/harvest/debris_view.rs`) pone el sprite de cada pieza en pantalla y lleva los relojes; nada de esto se guarda ni toca la simulación.
@@ -91,6 +92,22 @@ La vista (`src/harvest/debris_view.rs`) pone el sprite de cada pieza en pantalla
   - Declaración: `pub struct Pose { pub at: [f64; 3], pub scale: f64, pub alpha: f64 }`
 
 **Entidades largas.** Una huella de varias casillas corre hacia +x y +y desde su ancla, así que el modelo se dibuja desde la esquina lejana: `footprint_offset(tiles)` suma `tiles - 1` columnas al punto de partida de cada pieza (`blast`), y una entidad de 1×1 queda igual.
+
+### `build.rs`
+
+#### Funciones y métodos
+
+- [`build_ms`](build.rs) — Milisegundos desde que la primera pieza sale del suelo hasta que la última se asienta.
+  - Firma: `pub fn build_ms(fragments: &[Fragment]) -> f64 {`
+- [`build_pose_at`](build.rs) — Cómo se ve `fragment` a `ms` de empezar la construcción: la explosión al revés; `None` si aún espera.
+  - Firma: `pub fn build_pose_at(fragment: &Fragment, ms: f64) -> Option<Pose> {`
+
+#### Constantes
+
+- [`BUILD_DELAY_PER_BLOCK_MS`](build.rs) — Milisegundos que espera una pieza por cada bloque de altura.
+  - Declaración: `pub const BUILD_DELAY_PER_BLOCK_MS: f64 = 320.0;`
+- [`BUILD_FADE_IN`](build.rs) — Parte de su vuelo que tarda una pieza en recuperar tamaño y opacidad.
+  - Declaración: `pub const BUILD_FADE_IN: f64 = 0.35;`
 
 ### `fall.rs`
 

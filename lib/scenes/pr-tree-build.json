@@ -1,0 +1,78 @@
+{
+ "world": "procedural",
+ "window": [
+  1280,
+  800
+ ],
+ "zoom": 1.8,
+ "phase": "day",
+ "centre": [
+  -6,
+  143
+ ],
+ "player": [
+  -6,
+  143
+ ],
+ "edits": [],
+ "steps": [
+  "settle",
+  {
+   "edit": {
+    "surface": {
+     "at": [
+      -9,
+      142
+     ],
+     "material": "grass"
+    }
+   }
+  },
+  {
+   "shot": "build-0-empty.png"
+  },
+  {
+   "build": {
+    "at": [
+     -9,
+     142
+    ],
+    "blueprint": "tree_2"
+   }
+  },
+  {
+   "wait": {
+    "frames": 12
+   }
+  },
+  {
+   "shot": "build-1-trunk.png"
+  },
+  {
+   "wait": {
+    "frames": 25
+   }
+  },
+  {
+   "shot": "build-2-rising.png"
+  },
+  {
+   "wait": {
+    "frames": 25
+   }
+  },
+  {
+   "shot": "build-3-crown.png"
+  },
+  {
+   "wait": {
+    "frames": 90
+   }
+  },
+  {
+   "shot": "build-4-built.png"
+  }
+ ],
+ "out": "shots-tree-build",
+ "maxFrames": 1600
+}

@@ -218,6 +218,14 @@ pub struct SceneFly {
     pub frames: u32,
 }
 
+/// A blueprint raised out of its own debris on a cell.
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SceneBuild {
+    pub at: [i32; 2],
+    pub blueprint: String,
+}
+
 /// One step of a run, in the order the scene lists them.
 #[derive(Clone, Debug, PartialEq, Deserialize)]
 #[serde(rename_all = "lowercase", deny_unknown_fields)]
@@ -245,6 +253,8 @@ pub enum SceneStep {
     Phase(ScenePhase),
     /// Changes the world mid-run, as the scene's own edits do at the start.
     Edit(SceneEdit),
+    /// Raises a blueprint on a cell out of its debris, which flies in and assembles it.
+    Build(SceneBuild),
     /// Does something at a merchant's shop; the frame goes on with the next step.
     Trade(SceneTrade),
     /// Does something with the inventory panel.

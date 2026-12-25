@@ -2,7 +2,7 @@ use crate::lighting::BakePhase;
 use crate::services::NormalizedInput;
 use crate::space::ShipInput;
 use crate::testbed::scene::{
-    SceneClock, SceneEdit, SceneMinimap, ScenePack, SceneStep, SceneTrade,
+    SceneBuild, SceneClock, SceneEdit, SceneMinimap, ScenePack, SceneStep, SceneTrade,
 };
 
 /// What one scripted frame does, for the client to carry out.
@@ -16,6 +16,8 @@ pub struct ScriptFrame {
     pub teleport: Option<[i32; 2]>,
     /// The edits this frame makes to the world, in order.
     pub edits: Vec<SceneEdit>,
+    /// The blueprints raised out of their debris this frame, in order.
+    pub build: Vec<SceneBuild>,
     /// What the player does at a merchant's shop this frame, in order.
     pub trade: Vec<SceneTrade>,
     /// What the player does with the mobile inventory panel this frame, in order.
@@ -125,6 +127,10 @@ impl Script {
                 }
                 SceneStep::Edit(edit) => {
                     frame.edits.push(edit);
+                    self.at += 1;
+                }
+                SceneStep::Build(step) => {
+                    frame.build.push(step);
                     self.at += 1;
                 }
                 SceneStep::Trade(step) => {

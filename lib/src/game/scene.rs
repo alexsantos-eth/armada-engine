@@ -1770,6 +1770,16 @@ impl Game {
         self.debris.advance(frame_ms, &|x, y| {
             crate::harvest::debris_view::floor_at(manager, x, y)
         });
+        for built in self.debris.take_built() {
+            let anchor = iso::grid::WorldCoord {
+                x: built.x(),
+                y: built.y(),
+            };
+            self.manager.put_entity(built);
+            if let Some(shadows) = self.shadows.as_mut() {
+                shadows.forget(iso::grid::to_chunk_coord(anchor));
+            }
+        }
         self.debris
             .collect(projection, &self.atlas, &mut self.draws);
         self.collect_debris_shadows(projection);

@@ -101,6 +101,7 @@ la escena lo dice.
 { "teleport": [x, y] }                         // mueve al jugador, con la cámara ya puesta
 { "phase": "night" }                           // cambia la fase de la luz
 { "edit": { "raise": { "at": [4, 4] } } }      // una edición a mitad de corrida
+{ "build": { "at": [-9, 142], "blueprint": "tree_2" } }  // el blueprint se arma volando sus piezas (debris)
 { "trade": "open" }                            // la tienda del comerciante al alcance: "open", "sell",
                                                // "buy", "up", "down", "confirm" o "close"
 { "pack": "open" }                             // el panel de la mochila: "open", "items", "tools", "close"

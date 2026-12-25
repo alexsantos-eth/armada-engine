@@ -78,6 +78,9 @@ fn carry_out(game: &mut Game, run: &mut ScriptRun, frame: &ScriptFrame) {
     if let Some(at) = frame.teleport {
         place_player(game, at);
     }
+    for build in &frame.build {
+        take_build(game, run, build);
+    }
     game.scripted_trade.extend(frame.trade.iter().copied());
     for step in &frame.pack {
         match step {
@@ -126,6 +129,32 @@ fn take_edit(game: &mut Game, run: &mut ScriptRun, edit: &SceneEdit) {
         }
         Err(reason) => run.note(reason),
     }
+}
+
+/// Places the blueprint of `build`, takes it straight back out and has its debris fly in to raise it again.
+fn take_build(game: &mut Game, run: &mut ScriptRun, build: &iso::testbed::SceneBuild) {
+    let place = SceneEdit::Place {
+        at: build.at,
+        blueprint: build.blueprint.clone(),
+        turned: false,
+    };
+    let [x, y] = build.at;
+    take_edit(game, run, &place);
+    let Some(entity) = game.manager.remove_entity_at(x, y) else {
+        return;
+    };
+    let seed = iso::terrain::derive_seed(game.world_seed, entity.id());
+    let Some(parts) = game.entity_parts.of_sprite(entity.texture_source()) else {
+        run.note(format!("{} has no pieces to build from", build.blueprint));
+        game.manager.put_entity(entity);
+        return;
+    };
+    let elevation = game
+        .manager
+        .column_at(x, y)
+        .map_or(0, |column| column.elevation);
+    game.debris
+        .assemble(entity, &parts.clone(), elevation, seed);
 }
 
 /// Puts the player on the centre of a cell, with the camera already framing it.

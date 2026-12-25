@@ -299,3 +299,27 @@ fn clock_steps_ride_along_with_the_frame_that_takes_the_next_step() {
     assert_eq!(frame.clock, [SceneClock::Open]);
     assert_eq!(frame.shots, ["dial.png"]);
 }
+
+#[test]
+fn a_build_step_asks_for_the_blueprint_without_ending_the_frame() {
+    let build = crate::testbed::scene::SceneBuild {
+        at: [1, 2],
+        blueprint: "tree_2".into(),
+    };
+    let mut script = Script::new(
+        vec![
+            SceneStep::Build(build.clone()),
+            SceneStep::Wait { frames: 1 },
+        ],
+        10,
+    );
+    let frame = script.frame(true);
+    assert_eq!(frame.build, vec![build]);
+    assert!(
+        !SceneStep::Build(crate::testbed::scene::SceneBuild {
+            at: [0, 0],
+            blueprint: String::new()
+        })
+        .ends_the_frame()
+    );
+}

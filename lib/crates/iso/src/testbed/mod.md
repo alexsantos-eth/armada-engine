@@ -53,7 +53,7 @@ Tres decisiones que no son obvias:
 - [`SceneEdit`](scene.rs) — Un cambio al mundo, en los términos de las siete herramientas del editor.
   - Declaración: `pub enum SceneEdit { Raise, Lower, Surface, Tint, Top, Place, Erase }`
 - [`SceneStep`](scene.rs) — Un paso de la corrida.
-  - Declaración: `pub enum SceneStep { Walk, Jump, Jetpack, Gather, Wait, Settle, Teleport, Phase, Edit, Trade, Pack, Fly, Land, Shot }`
+  - Declaración: `pub enum SceneStep { Walk, Jump, Jetpack, Gather, Wait, Settle, Teleport, Phase, Edit, Build, Trade, Pack, Fly, Land, Shot }` (con `Build(SceneBuild)`: arma un blueprint volando sus piezas)
 - [`ScenePack`](scene.rs) — Lo que el jugador hace con el panel de la mochila: `Open`, `Items`, `Tools`, `Close`.
 - [`SceneTrade`](scene.rs) — Lo que el jugador hace en una tienda: `Open`, `Sell`, `Buy`, `Up`, `Down`, `Confirm`, `Close`.
 - [`SceneSpace`](scene.rs) — La cabecera `space`: sistema, nave, rumbo, reloj y qué colocación pedir (`approach`/`planet`, `gate`, `belt`).
@@ -94,7 +94,7 @@ Tres decisiones que no son obvias:
 #### Tipos
 
 - [`ScriptFrame`](script.rs) — Lo que hace un fotograma guionizado: la entrada del jugador, la fase, el teletransporte, las ediciones, el rumbo y la acción de un vuelo (`ship`, `land`), las capturas y si la corrida terminó.
-  - Declaración: `pub struct ScriptFrame { input, phase, teleport, edits, trade, pack, ship, land, shots, done, note }`
+  - Declaración: `pub struct ScriptFrame { input, phase, teleport, edits, build, trade, pack, ship, land, shots, done, note }`
 - [`Script`](script.rs) — Los pasos de una corrida y por dónde va.
   - Declaración: `pub struct Script { steps, at, left, frames, max_frames }`
 
