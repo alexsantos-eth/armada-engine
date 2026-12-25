@@ -77,15 +77,17 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 
 - [`connection_mask`](connection_mask.rs) — Las caras de `coord` que unen camino: máscara de cuatro bits con el mismo orden que la lámina de bloques de camino (`1` +x, `2` +y, `4` −x, `8` −y); una grada une como cualquier otro bloque de camino, y un vecino ausente o sin camino no une.
   - Firma: `pub fn connection_mask( coord: WorldCoord, at: impl Fn(WorldCoord) -> Option<TerrainMaterial>, ) -> u8 {`
+- [`narrow_road_mask`](connection_mask.rs) — Los lados de `coord` que unen un camino de una columna: vecinos de camino que no forman parte de un camino ancho. Una casilla ancha los dibuja estrechándose hasta el ancho del camino angosto.
+  - Firma: `pub fn narrow_road_mask( coord: WorldCoord, at: impl Fn(WorldCoord) -> Option<TerrainMaterial>, ) -> u8 {`
 - [`is_wide_road`](connection_mask.rs) — Si `coord` es parte de un camino de dos columnas: está en un cuadrado de cuatro columnas de camino.
   - Firma: `pub fn is_wide_road(coord: WorldCoord, at: impl Fn(WorldCoord) -> Option<TerrainMaterial>) -> bool {`
 
-### `ground_edge.rs`
+### `corner_mask.rs`
 
 #### Funciones y métodos
 
-- [`ground_edge_mask`](ground_edge.rs) — Las esquinas de la columna de hierba `coord` que tocan tierra desnuda, como máscara de cuatro bits del arte de borde: una esquina cuenta si alguna de las tres columnas que la comparten (los dos lados y la diagonal) es tierra. Dos columnas que comparten un lado comparten sus dos esquinas, así que sus bordes casan (Wang de esquinas).
-  - Firma: `pub fn ground_edge_mask(coord: WorldCoord, is_ground: impl Fn(WorldCoord) -> bool) -> u8 {`
+- [`corner_mask`](corner_mask.rs) — Las esquinas de la columna `coord` que tocan un vecino que `touches` acepta (tierra, arena…), como máscara de cuatro bits del arte de borde: una esquina cuenta si alguna de las tres columnas que la comparten (los dos lados y la diagonal) lo cumple. Dos columnas que comparten un lado comparten sus dos esquinas, así que sus bordes casan (Wang de esquinas).
+  - Firma: `pub fn corner_mask(coord: WorldCoord, touches: impl Fn(WorldCoord) -> bool) -> u8 {`
 
 ### `stairs.rs`
 

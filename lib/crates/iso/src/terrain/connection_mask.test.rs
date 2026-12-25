@@ -1,4 +1,4 @@
-use super::{connection_mask, is_wide_road};
+use super::{connection_mask, is_wide_road, narrow_road_mask};
 use crate::grid::WorldCoord;
 use crate::terrain::TerrainMaterial;
 use std::collections::HashMap;
@@ -93,4 +93,22 @@ fn a_cell_in_a_square_of_four_road_cells_is_part_of_a_wide_road() {
         })
     };
     assert!(!is_wide_road(WorldCoord { x: 2, y: 0 }, thin));
+}
+
+#[test]
+fn a_wide_road_joins_a_narrow_one_on_the_side_that_is_not_wide() {
+    let mut cells = vec![];
+    for x in 0..=1 {
+        for y in 0..=1 {
+            cells.push((x, y, TerrainMaterial::Path));
+        }
+    }
+    cells.push((2, 0, TerrainMaterial::Path));
+    let map = columns(&cells);
+    let at = |c: WorldCoord| map.get(&(c.x, c.y)).copied();
+    let wide_cell = WorldCoord { x: 1, y: 0 };
+    assert!(is_wide_road(wide_cell, at));
+    assert_eq!(connection_mask(wide_cell, at), 1 | 2 | 4);
+    assert_eq!(narrow_road_mask(wide_cell, at), 1);
+    assert_eq!(narrow_road_mask(WorldCoord { x: 0, y: 0 }, at), 0);
 }

@@ -34,6 +34,24 @@ pub fn is_wide_road(coord: WorldCoord, at: impl Fn(WorldCoord) -> Option<Terrain
         .any(|(dx, dy)| road(dx, 0) && road(0, dy) && road(dx, dy))
 }
 
+/// The sides of `coord` that join a road one column wide: road neighbours that are not part of a wide road.
+pub fn narrow_road_mask(
+    coord: WorldCoord,
+    at: impl Fn(WorldCoord) -> Option<TerrainMaterial>,
+) -> u8 {
+    const SIDES: [(i32, i32, u8); 4] = [(1, 0, 1), (0, 1, 2), (-1, 0, 4), (0, -1, 8)];
+    SIDES
+        .into_iter()
+        .filter(|&(dx, dy, _)| {
+            let neighbour = WorldCoord {
+                x: coord.x + dx,
+                y: coord.y + dy,
+            };
+            at(neighbour).is_some_and(is_road) && !is_wide_road(neighbour, &at)
+        })
+        .fold(0, |mask, (_, _, bit)| mask | bit)
+}
+
 #[cfg(test)]
 #[path = "connection_mask.test.rs"]
 mod tests;
