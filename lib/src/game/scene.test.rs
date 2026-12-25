@@ -868,3 +868,34 @@ fn the_bands_of_one_building_read_at_their_mean_depth() {
     read_as_one(&mut alone);
     assert_eq!(alone[0].focus, Focus::Standing);
 }
+
+/// Feet a hair under the next level put the ledge's key before the player's through the x term alone; the
+/// lift over a rock on the diagonal must still stop behind it.
+#[test]
+fn a_ledge_a_hair_above_the_feet_still_covers_a_lifted_player() {
+    use std::cmp::Ordering;
+
+    let column = WorldCoord { x: 8, y: 7 };
+    let feet = 0.95;
+    let key = player_key(column, feet, PLAYER_FRONT_LAYER, PREVIEW_TILE_HEIGHT);
+    let rock = WorldCoord { x: 7, y: 6 };
+    let lifted = lift_over_ground_decor(key, feet, [(rock, 0.0)], PREVIEW_TILE_HEIGHT);
+    let ledge_cell = WorldCoord { x: 7, y: 7 };
+    let ledge =
+        ledge_cover(ledge_cell, 2, feet, PREVIEW_TILE_HEIGHT).expect("a ledge above the feet");
+    let held = clamp_before_ledges(hold_behind_cover(key, lifted, []), [ledge]);
+    for level in 1..=2 {
+        let block = ground_key(
+            7.5,
+            7.5,
+            f64::from(level),
+            TERRAIN_LAYER,
+            PREVIEW_TILE_HEIGHT,
+        );
+        assert_eq!(
+            compare_draw_keys(&held, &block),
+            Ordering::Less,
+            "level {level} covers the player"
+        );
+    }
+}

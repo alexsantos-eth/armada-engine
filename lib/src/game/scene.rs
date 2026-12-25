@@ -328,6 +328,23 @@ pub(crate) fn hold_behind_cover(
     held
 }
 
+/// Keeps a figure just before every `ledge` in front of it, even when its own key already sorts past one.
+pub(crate) fn clamp_before_ledges(
+    held: DrawKey,
+    ledges: impl IntoIterator<Item = DrawKey>,
+) -> DrawKey {
+    let mut clamped = held;
+    for ledge in ledges {
+        if ledge.depth - COVER_GAP < clamped.depth {
+            clamped = DrawKey {
+                depth: ledge.depth - COVER_GAP,
+                ..clamped
+            };
+        }
+    }
+    clamped
+}
+
 /// The cover key of something standing on `cell` at `elevation` (a tree, a building).
 pub(crate) fn standing_cover(cell: WorldCoord, elevation: f64, tile_height: f64) -> DrawKey {
     scene_key(
@@ -772,6 +789,7 @@ impl Game {
         }
         let mut decor = Vec::new();
         let mut cover = Vec::new();
+        let mut ledges = Vec::new();
         for chunk in chunks {
             let Some(entities) = self.manager.entities_chunk(chunk) else {
                 continue;
@@ -804,12 +822,12 @@ impl Game {
                 if let Some(top) = self.manager.column_at(cell.x, cell.y).map(|c| c.elevation)
                     && let Some(ledge) = ledge_cover(cell, top, elevation, tile_height)
                 {
-                    cover.push(ledge);
+                    ledges.push(ledge);
                 }
             }
         }
         let lifted = lift_over_ground_decor(key, elevation, decor, tile_height);
-        let held = hold_behind_cover(key, lifted, cover);
+        let held = clamp_before_ledges(hold_behind_cover(key, lifted, cover), ledges);
         nudge_figure_key(held, position, column, held != key)
     }
 
