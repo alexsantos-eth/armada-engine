@@ -675,6 +675,17 @@ class GroundEdge(Path):
     def bare():
         return slab(0, False, [(0, SOIL_TOP, SOIL), (SOIL_TOP, EDGE_BED, GRASS_TOP)])
 
+    def in_bed(self, boxes):
+        """The lumps (clods, ripples) whose whole footprint lies in the bed: the fringe's own detail."""
+        out = []
+        for b in boxes:
+            x, y = b["c"][0] / SCALE, b["c"][1] / SCALE
+            reach = max(b["h"][0], b["h"][1]) / SCALE + 2
+            if all(self.bed(x + dx * reach, y + dy * reach) for dx, dy in
+                   ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1), (.7, .7), (-.7, .7), (.7, -.7), (-.7, -.7))):
+                out.append(b)
+        return out
+
     def bed(self, x, y):
         return edge_field(self.mask, x, y) + EDGE_WOBBLE * edge_wobble(x, y) > EDGE_LEVEL
 
@@ -826,6 +837,7 @@ def jobs():
         features = path.clear_of_bed(snow_edges + Snow.inside(SNOW_SEEDS[0] + wide * 16 + narrow))
         yield path, f"block_{wide * 16 + narrow}.png", f"terrain_snow_taper_{wide}_{narrow}", features + path.stones(600 + wide * 16 + narrow), path.sink()
     grass_edges = wrapped(Grass.edges())
+    sand_edges = wrapped(Sand.edges())
     for wide, narrow in TAPER_PAIRS:
         path = WideTaper(wide, narrow)
         features = path.clear_of_bed(grass_edges + Grass.inside(GRASS_SEEDS[0] + wide * 16 + narrow))
@@ -837,14 +849,17 @@ def jobs():
     for mask in range(1, 16):
         edge = GroundEdge(mask)
         features = edge.clear_of_bed(grass_edges + Grass.inside(GRASS_SEEDS[0] + mask))
+        features += edge.in_bed(ground_edges + Ground.inside(GROUND_SEEDS[0] + mask))
         yield edge, f"block_{mask}.png", f"terrain_groundedge_{mask}", features, edge.sink()
     for mask in range(1, 16):
         edge = SandEdge(mask)
         features = edge.clear_of_bed(grass_edges + Grass.inside(GRASS_SEEDS[0] + mask))
+        features += edge.in_bed(sand_edges + Sand.inside(17 + mask))
         yield edge, f"block_{mask}.png", f"terrain_sandedge_{mask}", features, edge.sink()
     for mask in range(1, 16):
         edge = GroundSandEdge(mask)
         features = edge.clear_of_bed(ground_edges + Ground.inside(GROUND_SEEDS[0] + mask))
+        features += edge.in_bed(sand_edges + Sand.inside(17 + mask))
         yield edge, f"block_{mask}.png", f"terrain_groundsandedge_{mask}", features, edge.sink()
     for mask in range(16):
         path = Path(mask)
