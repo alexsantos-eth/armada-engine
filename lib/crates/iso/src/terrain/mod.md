@@ -80,6 +80,13 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 - [`is_wide_road`](connection_mask.rs) — Si `coord` es parte de un camino de dos columnas: está en un cuadrado de cuatro columnas de camino.
   - Firma: `pub fn is_wide_road(coord: WorldCoord, at: impl Fn(WorldCoord) -> Option<TerrainMaterial>) -> bool {`
 
+### `ground_edge.rs`
+
+#### Funciones y métodos
+
+- [`ground_edge_mask`](ground_edge.rs) — Las esquinas de la columna de hierba `coord` que tocan tierra desnuda, como máscara de cuatro bits del arte de borde: una esquina cuenta si alguna de las tres columnas que la comparten (los dos lados y la diagonal) es tierra. Dos columnas que comparten un lado comparten sus dos esquinas, así que sus bordes casan (Wang de esquinas).
+  - Firma: `pub fn ground_edge_mask(coord: WorldCoord, is_ground: impl Fn(WorldCoord) -> bool) -> u8 {`
+
 ### `stairs.rs`
 
 #### Funciones y métodos

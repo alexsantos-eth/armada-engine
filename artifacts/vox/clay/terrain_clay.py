@@ -611,6 +611,46 @@ class SnowWidePath(WidePath):
     bare = staticmethod(SnowPath.bare)
 
 
+# Grass that borders bare ground: a Wang set of corners. The four corners of the cell are ground
+# or not, and the bed of earth is where the bilinear field of those corners passes EDGE_LEVEL.
+# Two cells that share an edge share its two corners, so their beds meet on it, whatever the rest.
+EDGE_BED = BED                    # the fringe lies as low as a path's bed: the lawn's rim hides no highlight
+EDGE_LEVEL = 0.72                 # field value of the fringe's border: a shore is ~36 voxels deep
+EDGE_WOBBLE = 0.1                 # how far the border wanders, in field units
+# Corner bit → its direction on the model's top plane (engine corner (+x,−y) is model (+1,−1), …).
+CORNERS = {1: (1, -1), 2: (-1, -1), 4: (-1, 1), 8: (1, 1)}
+
+
+def edge_field(mask, x, y):
+    """The corner field of `mask` at a point of the cell (voxels, clamped to the cell)."""
+    u, v = max(-1.0, min(1.0, x / HALF)), max(-1.0, min(1.0, y / HALF))
+    return sum((1 + sx * u) * (1 + sy * v) / 4 for bit, (sx, sy) in CORNERS.items() if mask & bit)
+
+
+def edge_wobble(x, y):
+    """Smooth noise that repeats every cell, so a border leaves one cell where it enters the next."""
+    a, b = 2 * math.pi * x / CELL, 2 * math.pi * y / CELL
+    return (math.sin(a + 1.3) * math.cos(b + 0.4) + 0.6 * math.sin(2 * a + b + 2.1)
+            + 0.5 * math.cos(a - 2 * b + 0.7)) / 2.1
+
+
+class GroundEdge(Path):
+    """A grass block whose lawn gives way to earth toward the ground around it: `mask` says which
+    of its four corners touch ground (1 +x−y, 2 +x+y, 4 −x+y, 8 −x−y in engine axes)."""
+    folder, floor = "groundedge", EDGE_BED
+
+    @staticmethod
+    def bare():
+        return slab(0, False, [(0, SOIL_TOP, SOIL), (SOIL_TOP, EDGE_BED, GRASS_TOP)])
+
+    def bed(self, x, y):
+        return edge_field(self.mask, x, y) + EDGE_WOBBLE * edge_wobble(x, y) > EDGE_LEVEL
+
+    def sink(self):
+        wall = self.mass()[-1]["color"]
+        return [Sink(self.bed, EDGE_BED, [(EDGE_BED - 5, EDGE_BED, SOIL)], wall)]
+
+
 def noise(x, y, seed):
     """Smooth deterministic noise in about [−1, 1], over voxels."""
     x, y = x * 4, y * 4
@@ -724,6 +764,10 @@ def jobs():
         path = WidePath(mask)
         features = path.clear_of_bed(grass_edges + Grass.inside(GRASS_SEEDS[0] + mask))
         yield path, f"block_{mask}.png", f"terrain_widepath_{mask}", features + path.stones(300 + mask), path.sink()
+    for mask in range(1, 16):
+        edge = GroundEdge(mask)
+        features = edge.clear_of_bed(grass_edges + Grass.inside(GRASS_SEEDS[0] + mask))
+        yield edge, f"block_{mask}.png", f"terrain_groundedge_{mask}", features, edge.sink()
     for mask in range(16):
         path = Path(mask)
         features = path.clear_of_bed(grass_edges + Grass.inside(GRASS_SEEDS[0] + mask))

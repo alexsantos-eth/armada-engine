@@ -35,6 +35,17 @@ fn test_frames() -> TerrainFrames {
         snow_path_frames: [None; 16],
         wide_path_frames: [None; 16],
         snow_wide_path_frames: [None; 16],
+        ground_edge_frames: std::array::from_fn(|index| {
+            Some((
+                SpriteFrame {
+                    x: 2001 + index as u32,
+                    y: 0,
+                    width: 32,
+                    height: 32,
+                },
+                block,
+            ))
+        }),
         path_frames: std::array::from_fn(|mask| {
             Some((
                 SpriteFrame {
@@ -545,4 +556,43 @@ fn a_path_variant_with_its_own_frame_wins_and_the_mask_keeps_four_bits() {
     );
     assert_eq!(frames.wide_path(3), own);
     assert_eq!(frames.snow_wide_path(3), frames.snow_path(3));
+}
+
+/// The ground-edge frames drawn, as the corner masks they answer (`x = 2000 + mask`).
+fn ground_edge_masks(draws: &[SpriteDraw]) -> Vec<u32> {
+    draws
+        .iter()
+        .filter_map(|draw| match &draw.kind {
+            DrawKind::Sprite { frame, .. } if (2001..2016).contains(&frame.x) => {
+                Some(frame.x - 2000)
+            }
+            _ => None,
+        })
+        .collect()
+}
+
+fn ground_beside_grass(elevation: i32) -> Vec<SpriteDraw> {
+    let ground = TerrainColumn {
+        surface: TerrainMaterial::Ground,
+        ..column(1, 0, elevation)
+    };
+    let columns = [column(0, 0, 2), ground];
+    collected(&columns, |_| Some(2), |_, _| None)
+}
+
+#[test]
+fn grass_beside_ground_draws_the_edge_of_its_touched_corners() {
+    assert_eq!(ground_edge_masks(&ground_beside_grass(2)), vec![1 | 2]);
+}
+
+#[test]
+fn grass_beside_ground_a_level_apart_keeps_its_plain_block() {
+    let ground = TerrainColumn {
+        surface: TerrainMaterial::Ground,
+        ..column(1, 0, 3)
+    };
+    let columns = [column(0, 0, 2), ground];
+    let height_at = |at: WorldCoord| columns.iter().find(|c| c.coord == at).map(|c| c.elevation);
+    let draws = collected(&columns, height_at, |_, _| None);
+    assert!(ground_edge_masks(&draws).is_empty());
 }

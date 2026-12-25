@@ -142,7 +142,11 @@ piedra y de construcción: muros y tejados sobre el mismo módulo de 28.
 `artifacts/vox/clay/terrain_clay.py` genera todo el terreno de suelo: hierba
 (`grass/block.png` y `block_2..4.png`), tierra (`ground/block.png`, `block_2..3.png`), arena
 (`sand/block.png`, `block_2..3.png`) y los 16 caminos (`path/block_0..15.png`, uno por máscara
-de conexión). Son terreno como las gradas: masa de borde a borde de la casilla, render clay
+de conexión). La hierba que linda con tierra usa además los 15 bloques `groundedge/block_1..15.png`
+(clase `GroundEdge`): un Wang de esquinas, donde cada esquina de la casilla toca tierra o no y el
+lecho de tierra sigue el campo bilineal de esas cuatro esquinas, con un temblor periódico por casilla;
+dos casillas que comparten un lado comparten sus dos esquinas, así que sus lechos casan
+(`ground_edge_mask` en `iso::terrain`, `TerrainFrames::ground_edge` en el cliente). Son terreno como las gradas: masa de borde a borde de la casilla, render clay
 encima del de cubos duros. La hierba gotea sobre la tierra y lleva tufos (césped en z = 79); la
 tierra, terrones y guijarros (z = 81); la arena, una costra más clara, ondas bajas y alguna
 concha (z = 81); el camino es la hierba con un lecho de tierra hundido a z = 78 que llega al
