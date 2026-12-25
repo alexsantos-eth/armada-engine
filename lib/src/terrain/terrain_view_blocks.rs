@@ -1,12 +1,13 @@
 use iso::assets::{
-    GROUND_EDGE_BLOCK_SOURCES, InkBox, SNOW_PATH_BLOCK_SOURCES, SNOW_WIDE_PATH_BLOCK_SOURCES,
-    STAIRS_BLOCK_SOURCES, SpriteFrame, WIDE_PATH_BLOCK_SOURCES, ink_layout, path_sprite_source,
-    terrain_sprite_source,
+    GROUND_EDGE_BLOCK_SOURCES, GROUND_SAND_EDGE_BLOCK_SOURCES, InkBox, SAND_EDGE_BLOCK_SOURCES,
+    SNOW_PATH_BLOCK_SOURCES, SNOW_WIDE_PATH_BLOCK_SOURCES, SNOW_WIDE_TAPER_BLOCK_SOURCES,
+    STAIRS_BLOCK_SOURCES, SpriteFrame, WIDE_PATH_BLOCK_SOURCES, WIDE_TAPER_BLOCK_SOURCES,
+    ink_layout, path_sprite_source, terrain_sprite_source, wide_taper_index,
 };
 use iso::grid::WorldCoord;
 use iso::projection::{GridPoint, ProjectionConfig, ScreenPoint, project_block};
 use iso::terrain::{
-    TerrainColumn, TerrainMaterial, connection_mask, ground_edge_mask, is_wide_road,
+    TerrainColumn, TerrainMaterial, connection_mask, corner_mask, is_wide_road, narrow_road_mask,
     stairs_direction,
 };
 
@@ -16,6 +17,7 @@ use crate::terrain::terrain_view_appearance::TerrainLook;
 use crate::water::reflection_view::{REFLECTION_LAYER, WaterCell};
 use iso::scene_order::DrawKey;
 use iso::water::cell_top;
+use macroquad::color::Color;
 use std::rc::Rc;
 
 /// Terrain draws below everything that stands on it.
@@ -28,6 +30,31 @@ const FOAM_REACH: f32 = 1.0;
 /// How high up the bank's face a wave's foam can climb, in blocks.
 const WALL_FOAM_HEIGHT: f64 = 0.55;
 
+/// A block that blends a host material into a softer one around it.
+pub struct EdgeBlock {
+    /// Where the block's artwork sits in the atlas.
+    pub frame: SpriteFrame,
+    /// Where the artwork sits within its tile.
+    pub ink: InkBox,
+    /// The material the host gives way to.
+    pub fringe: TerrainMaterial,
+    /// How many of the host's corners touch that material.
+    pub corners: u32,
+}
+
+/// How much of a blended block its fringe covers, by the number of corners that touch it.
+const FRINGE_COVER: [f32; 5] = [0.0, 0.3, 0.6, 0.85, 1.0];
+
+/// The tint of a block `cover` of which is `fringe` and the rest `host`.
+fn blend_tint(host: Color, fringe: Color, cover: f32) -> Color {
+    Color::new(
+        host.r + (fringe.r - host.r) * cover,
+        host.g + (fringe.g - host.g) * cover,
+        host.b + (fringe.b - host.b) * cover,
+        host.a,
+    )
+}
+
 /// The atlas frame for each terrain material and where its artwork sits, resolved once at startup.
 pub struct TerrainFrames {
     frames: [Option<(SpriteFrame, InkBox)>; MATERIAL_SLOTS],
@@ -35,7 +62,11 @@ pub struct TerrainFrames {
     snow_path_frames: [Option<(SpriteFrame, InkBox)>; 16],
     wide_path_frames: [Option<(SpriteFrame, InkBox)>; 16],
     snow_wide_path_frames: [Option<(SpriteFrame, InkBox)>; 16],
+    wide_taper_frames: [Option<(SpriteFrame, InkBox)>; WIDE_TAPER_BLOCK_SOURCES.len()],
+    snow_wide_taper_frames: [Option<(SpriteFrame, InkBox)>; WIDE_TAPER_BLOCK_SOURCES.len()],
     ground_edge_frames: [Option<(SpriteFrame, InkBox)>; GROUND_EDGE_BLOCK_SOURCES.len()],
+    sand_edge_frames: [Option<(SpriteFrame, InkBox)>; SAND_EDGE_BLOCK_SOURCES.len()],
+    ground_sand_edge_frames: [Option<(SpriteFrame, InkBox)>; GROUND_SAND_EDGE_BLOCK_SOURCES.len()],
     stairs_frames: [Option<(SpriteFrame, InkBox)>; STAIRS_BLOCK_SOURCES.len()],
 }
 
@@ -83,6 +114,26 @@ impl TerrainFrames {
                 .asset(SNOW_WIDE_PATH_BLOCK_SOURCES[mask])
                 .and_then(|asset| Some((asset.frame, asset.ink?)));
         }
+        let mut wide_taper_frames = [None; WIDE_TAPER_BLOCK_SOURCES.len()];
+        let mut snow_wide_taper_frames = [None; WIDE_TAPER_BLOCK_SOURCES.len()];
+        for index in 0..WIDE_TAPER_BLOCK_SOURCES.len() {
+            wide_taper_frames[index] = atlas
+                .asset(WIDE_TAPER_BLOCK_SOURCES[index])
+                .and_then(|asset| Some((asset.frame, asset.ink?)));
+            snow_wide_taper_frames[index] = atlas
+                .asset(SNOW_WIDE_TAPER_BLOCK_SOURCES[index])
+                .and_then(|asset| Some((asset.frame, asset.ink?)));
+        }
+        let mut sand_edge_frames = [None; SAND_EDGE_BLOCK_SOURCES.len()];
+        let mut ground_sand_edge_frames = [None; GROUND_SAND_EDGE_BLOCK_SOURCES.len()];
+        for index in 0..SAND_EDGE_BLOCK_SOURCES.len() {
+            sand_edge_frames[index] = atlas
+                .asset(SAND_EDGE_BLOCK_SOURCES[index])
+                .and_then(|asset| Some((asset.frame, asset.ink?)));
+            ground_sand_edge_frames[index] = atlas
+                .asset(GROUND_SAND_EDGE_BLOCK_SOURCES[index])
+                .and_then(|asset| Some((asset.frame, asset.ink?)));
+        }
         let mut ground_edge_frames = [None; GROUND_EDGE_BLOCK_SOURCES.len()];
         for (index, source) in GROUND_EDGE_BLOCK_SOURCES.iter().enumerate() {
             ground_edge_frames[index] = atlas
@@ -102,7 +153,11 @@ impl TerrainFrames {
                 snow_path_frames,
                 wide_path_frames,
                 snow_wide_path_frames,
+                wide_taper_frames,
+                snow_wide_taper_frames,
                 ground_edge_frames,
+                sand_edge_frames,
+                ground_sand_edge_frames,
                 stairs_frames,
             },
             missing,
@@ -132,6 +187,60 @@ impl TerrainFrames {
     /// The two-column road of `mask` laid in snow, or the plain snow path where the atlas has none.
     pub fn snow_wide_path(&self, mask: u8) -> Option<(SpriteFrame, InkBox)> {
         self.snow_wide_path_frames[usize::from(mask & 0b1111)].or_else(|| self.snow_path(mask))
+    }
+
+    /// The grass block whose corners in `mask` touch sand, or `None` when no corner does.
+    pub fn sand_edge(&self, mask: u8) -> Option<(SpriteFrame, InkBox)> {
+        let index = usize::from(mask & 0b1111).checked_sub(1)?;
+        self.sand_edge_frames[index]
+    }
+
+    /// The ground block whose corners in `mask` touch sand, or `None` when no corner does.
+    pub fn ground_sand_edge(&self, mask: u8) -> Option<(SpriteFrame, InkBox)> {
+        let index = usize::from(mask & 0b1111).checked_sub(1)?;
+        self.ground_sand_edge_frames[index]
+    }
+
+    /// The block that blends `host` into the softer material around it, or `None` when none touches.
+    pub fn edge_block(
+        &self,
+        host: TerrainMaterial,
+        coord: WorldCoord,
+        touches: impl Fn(WorldCoord, TerrainMaterial) -> bool,
+    ) -> Option<EdgeBlock> {
+        let corners = |material| corner_mask(coord, |at| touches(at, material));
+        let (frame, fringe, mask) = match host {
+            TerrainMaterial::Grass => {
+                let ground = corners(TerrainMaterial::Ground);
+                let sand = corners(TerrainMaterial::Sand);
+                if sand.count_ones() > ground.count_ones() || ground == 0 {
+                    (self.sand_edge(sand)?, TerrainMaterial::Sand, sand)
+                } else {
+                    (self.ground_edge(ground)?, TerrainMaterial::Ground, ground)
+                }
+            }
+            TerrainMaterial::Ground => {
+                let sand = corners(TerrainMaterial::Sand);
+                (self.ground_sand_edge(sand)?, TerrainMaterial::Sand, sand)
+            }
+            _ => return None,
+        };
+        Some(EdgeBlock {
+            frame: frame.0,
+            ink: frame.1,
+            fringe,
+            corners: mask.count_ones(),
+        })
+    }
+
+    /// The wide road block whose `narrow` sides taper to a one-column road, or `None` where the atlas has none.
+    pub fn wide_taper(&self, wide: u8, narrow: u8, snowy: bool) -> Option<(SpriteFrame, InkBox)> {
+        let index = wide_taper_index(wide, narrow)?;
+        if snowy {
+            self.snow_wide_taper_frames[index]
+        } else {
+            self.wide_taper_frames[index]
+        }
     }
 
     /// The grass block whose corners in `mask` touch ground, or `None` when no corner does.
@@ -253,6 +362,7 @@ pub fn collect_terrain_sprites<H, W, S, T>(
                 continue;
             };
             let on_top = block.elevation == column.elevation;
+            let mut blended = None;
             let (frame, ink) = if on_top && block.material == TerrainMaterial::Stairs {
                 stairs_direction(column.coord, column.elevation, |at| {
                     Some((surface_at(at)?, height_at(at)?))
@@ -263,7 +373,17 @@ pub fn collect_terrain_sprites<H, W, S, T>(
                 let mask = connection_mask(column.coord, &surface_at);
                 let snowy = look.is_snowy(column.coord.x, column.coord.y);
                 let wide = is_wide_road(column.coord, &surface_at);
-                if snowy && wide {
+                let narrow = if wide {
+                    narrow_road_mask(column.coord, &surface_at)
+                } else {
+                    0
+                };
+                if let Some(taper) = (narrow != 0)
+                    .then(|| frames.wide_taper(mask & !narrow, narrow, snowy))
+                    .flatten()
+                {
+                    Some(taper)
+                } else if snowy && wide {
                     frames.snow_wide_path(mask)
                 } else if snowy {
                     frames.snow_path(mask)
@@ -274,17 +394,20 @@ pub fn collect_terrain_sprites<H, W, S, T>(
                 }
                 .unwrap_or((frame, ink))
             } else if let Some(edge) = (on_top
-                && block.material == TerrainMaterial::Grass
+                && matches!(
+                    block.material,
+                    TerrainMaterial::Grass | TerrainMaterial::Ground
+                )
                 && !look.is_snowy(column.coord.x, column.coord.y))
             .then(|| {
-                ground_edge_mask(column.coord, |at| {
-                    surface_at(at) == Some(TerrainMaterial::Ground)
-                        && height_at(at) == Some(column.elevation)
+                frames.edge_block(block.material, column.coord, |at, material| {
+                    surface_at(at) == Some(material) && height_at(at) == Some(column.elevation)
                 })
             })
-            .and_then(|mask| frames.ground_edge(mask))
+            .flatten()
             {
-                edge
+                blended = Some((edge.fringe, edge.corners));
+                (edge.frame, edge.ink)
             } else {
                 let (x, y) = (column.coord.x, column.coord.y);
                 on_top
@@ -294,6 +417,14 @@ pub fn collect_terrain_sprites<H, W, S, T>(
                     .unwrap_or((frame, ink))
             };
             let tint = look.tint(block.material, column.coord.x, column.coord.y);
+            let tint = match blended {
+                Some((fringe, corners)) => blend_tint(
+                    tint,
+                    look.tint(fringe, column.coord.x, column.coord.y),
+                    FRINGE_COVER[corners.min(4) as usize],
+                ),
+                None => tint,
+            };
             let anchor = ScreenPoint {
                 x: top.screen_x,
                 y: top.screen_y + f64::from(column.elevation - block.elevation + 1) * step,

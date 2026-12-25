@@ -3,7 +3,7 @@ use std::collections::HashMap;
 use super::{
     MAX_EXPOSED_BLOCKS, Surroundings, TerrainFrames, collect_terrain_sprites, exposed_floor,
 };
-use iso::assets::{InkBox, SpriteFrame};
+use iso::assets::{InkBox, SpriteFrame, wide_taper_index};
 use iso::grid::WorldCoord;
 use iso::terrain::{TerrainColumn, TerrainMaterial};
 
@@ -35,6 +35,40 @@ fn test_frames() -> TerrainFrames {
         snow_path_frames: [None; 16],
         wide_path_frames: [None; 16],
         snow_wide_path_frames: [None; 16],
+        wide_taper_frames: std::array::from_fn(|index| {
+            Some((
+                SpriteFrame {
+                    x: 3000 + index as u32,
+                    y: 0,
+                    width: 32,
+                    height: 32,
+                },
+                block,
+            ))
+        }),
+        snow_wide_taper_frames: [None; 16],
+        sand_edge_frames: std::array::from_fn(|index| {
+            Some((
+                SpriteFrame {
+                    x: 4001 + index as u32,
+                    y: 0,
+                    width: 32,
+                    height: 32,
+                },
+                block,
+            ))
+        }),
+        ground_sand_edge_frames: std::array::from_fn(|index| {
+            Some((
+                SpriteFrame {
+                    x: 5001 + index as u32,
+                    y: 0,
+                    width: 32,
+                    height: 32,
+                },
+                block,
+            ))
+        }),
         ground_edge_frames: std::array::from_fn(|index| {
             Some((
                 SpriteFrame {
@@ -595,4 +629,80 @@ fn grass_beside_ground_a_level_apart_keeps_its_plain_block() {
     let height_at = |at: WorldCoord| columns.iter().find(|c| c.coord == at).map(|c| c.elevation);
     let draws = collected(&columns, height_at, |_, _| None);
     assert!(ground_edge_masks(&draws).is_empty());
+}
+
+/// The wide road cells beside a one-column road draw the taper that keeps their narrow side narrow.
+#[test]
+fn a_wide_road_cell_beside_a_narrow_road_draws_its_taper() {
+    let mut columns = vec![];
+    for x in 0..=1 {
+        for y in 0..=1 {
+            columns.push(path_column(x, y));
+        }
+    }
+    columns.push(path_column(2, 0));
+    let draws = collected(&columns, |_| Some(2), |_, _| None);
+    let tapers: Vec<u32> = draws
+        .iter()
+        .filter_map(|draw| match &draw.kind {
+            DrawKind::Sprite { frame, .. } if (3000..3016).contains(&frame.x) => {
+                Some(frame.x - 3000)
+            }
+            _ => None,
+        })
+        .collect();
+    assert_eq!(tapers, vec![wide_taper_index(2 | 4, 1).unwrap() as u32]);
+}
+
+fn frame_xs(draws: &[SpriteDraw]) -> Vec<u32> {
+    draws
+        .iter()
+        .filter_map(|draw| match &draw.kind {
+            DrawKind::Sprite { frame, .. } => Some(frame.x),
+            _ => None,
+        })
+        .collect()
+}
+
+fn beside(host: TerrainMaterial, other: TerrainMaterial) -> Vec<SpriteDraw> {
+    let host = TerrainColumn {
+        surface: host,
+        ..column(0, 0, 2)
+    };
+    let other = TerrainColumn {
+        surface: other,
+        ..column(1, 0, 2)
+    };
+    collected(&[host, other], |_| Some(2), |_, _| None)
+}
+
+#[test]
+fn grass_beside_sand_draws_the_sand_edge() {
+    let xs = frame_xs(&beside(TerrainMaterial::Grass, TerrainMaterial::Sand));
+    assert!(xs.contains(&(4000 + 3)), "corners +x−y and +x+y touch sand");
+}
+
+#[test]
+fn ground_beside_sand_draws_the_ground_sand_edge() {
+    let xs = frame_xs(&beside(TerrainMaterial::Ground, TerrainMaterial::Sand));
+    assert!(xs.contains(&(5000 + 3)));
+}
+
+#[test]
+fn grass_prefers_the_material_that_touches_more_corners() {
+    let grass = column(0, 0, 2);
+    let sand = |x, y| TerrainColumn {
+        surface: TerrainMaterial::Sand,
+        ..column(x, y, 2)
+    };
+    let ground = TerrainColumn {
+        surface: TerrainMaterial::Ground,
+        ..column(1, -1, 2)
+    };
+    let columns = [grass, sand(1, 0), sand(0, 1), ground];
+    let xs = frame_xs(&collected(&columns, |_| Some(2), |_, _| None));
+    assert!(
+        xs.contains(&(4000 + 7)),
+        "sand touches three corners, ground one"
+    );
 }

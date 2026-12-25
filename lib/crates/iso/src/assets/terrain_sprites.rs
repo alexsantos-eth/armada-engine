@@ -59,6 +59,123 @@ pub fn ground_edge_sprite_source(mask: u8) -> Option<&'static str> {
         .map(|index| GROUND_EDGE_BLOCK_SOURCES[index])
 }
 
+/// The `(wide, narrow)` side masks of the wide road blocks that join a one-column road, in sprite order.
+pub const WIDE_TAPER_PAIRS: [(u8, u8); 16] = [
+    (3, 4),
+    (3, 8),
+    (3, 12),
+    (6, 1),
+    (6, 8),
+    (6, 9),
+    (7, 8),
+    (9, 2),
+    (9, 4),
+    (9, 6),
+    (11, 4),
+    (12, 1),
+    (12, 2),
+    (12, 3),
+    (13, 2),
+    (14, 1),
+];
+
+/// Wide road blocks whose `narrow` sides taper to a one-column road, by `WIDE_TAPER_PAIRS` index.
+pub const WIDE_TAPER_BLOCK_SOURCES: [&str; 16] = [
+    "/assets/widetaper/block_52.png",
+    "/assets/widetaper/block_56.png",
+    "/assets/widetaper/block_60.png",
+    "/assets/widetaper/block_97.png",
+    "/assets/widetaper/block_104.png",
+    "/assets/widetaper/block_105.png",
+    "/assets/widetaper/block_120.png",
+    "/assets/widetaper/block_146.png",
+    "/assets/widetaper/block_148.png",
+    "/assets/widetaper/block_150.png",
+    "/assets/widetaper/block_180.png",
+    "/assets/widetaper/block_193.png",
+    "/assets/widetaper/block_194.png",
+    "/assets/widetaper/block_195.png",
+    "/assets/widetaper/block_210.png",
+    "/assets/widetaper/block_225.png",
+];
+
+/// The same tapers laid in snow.
+pub const SNOW_WIDE_TAPER_BLOCK_SOURCES: [&str; 16] = [
+    "/assets/snowwidetaper/block_52.png",
+    "/assets/snowwidetaper/block_56.png",
+    "/assets/snowwidetaper/block_60.png",
+    "/assets/snowwidetaper/block_97.png",
+    "/assets/snowwidetaper/block_104.png",
+    "/assets/snowwidetaper/block_105.png",
+    "/assets/snowwidetaper/block_120.png",
+    "/assets/snowwidetaper/block_146.png",
+    "/assets/snowwidetaper/block_148.png",
+    "/assets/snowwidetaper/block_150.png",
+    "/assets/snowwidetaper/block_180.png",
+    "/assets/snowwidetaper/block_193.png",
+    "/assets/snowwidetaper/block_194.png",
+    "/assets/snowwidetaper/block_195.png",
+    "/assets/snowwidetaper/block_210.png",
+    "/assets/snowwidetaper/block_225.png",
+];
+
+/// Index in `WIDE_TAPER_PAIRS` of a wide road cell joined wide on `wide` and to a one-column road on `narrow`.
+pub fn wide_taper_index(wide: u8, narrow: u8) -> Option<usize> {
+    WIDE_TAPER_PAIRS
+        .iter()
+        .position(|&pair| pair == (wide & 0b1111, narrow & 0b1111))
+}
+
+/// Grass blocks whose corners touch sand, by corner mask `1..=15` (index `mask - 1`).
+pub const SAND_EDGE_BLOCK_SOURCES: [&str; 15] = [
+    "/assets/sandedge/block_1.png",
+    "/assets/sandedge/block_2.png",
+    "/assets/sandedge/block_3.png",
+    "/assets/sandedge/block_4.png",
+    "/assets/sandedge/block_5.png",
+    "/assets/sandedge/block_6.png",
+    "/assets/sandedge/block_7.png",
+    "/assets/sandedge/block_8.png",
+    "/assets/sandedge/block_9.png",
+    "/assets/sandedge/block_10.png",
+    "/assets/sandedge/block_11.png",
+    "/assets/sandedge/block_12.png",
+    "/assets/sandedge/block_13.png",
+    "/assets/sandedge/block_14.png",
+    "/assets/sandedge/block_15.png",
+];
+
+/// Ground blocks whose corners touch sand, by corner mask `1..=15` (index `mask - 1`).
+pub const GROUND_SAND_EDGE_BLOCK_SOURCES: [&str; 15] = [
+    "/assets/groundsandedge/block_1.png",
+    "/assets/groundsandedge/block_2.png",
+    "/assets/groundsandedge/block_3.png",
+    "/assets/groundsandedge/block_4.png",
+    "/assets/groundsandedge/block_5.png",
+    "/assets/groundsandedge/block_6.png",
+    "/assets/groundsandedge/block_7.png",
+    "/assets/groundsandedge/block_8.png",
+    "/assets/groundsandedge/block_9.png",
+    "/assets/groundsandedge/block_10.png",
+    "/assets/groundsandedge/block_11.png",
+    "/assets/groundsandedge/block_12.png",
+    "/assets/groundsandedge/block_13.png",
+    "/assets/groundsandedge/block_14.png",
+    "/assets/groundsandedge/block_15.png",
+];
+
+/// Source path of the grass block for the sand-corner `mask`, or `None` when no corner touches sand.
+pub fn sand_edge_sprite_source(mask: u8) -> Option<&'static str> {
+    let index = usize::from(mask & 0b1111).checked_sub(1)?;
+    Some(SAND_EDGE_BLOCK_SOURCES[index])
+}
+
+/// Source path of the ground block for the sand-corner `mask`, or `None` when no corner touches sand.
+pub fn ground_sand_edge_sprite_source(mask: u8) -> Option<&'static str> {
+    let index = usize::from(mask & 0b1111).checked_sub(1)?;
+    Some(GROUND_SAND_EDGE_BLOCK_SOURCES[index])
+}
+
 /// The blocks of the two-column road, by connection mask.
 pub const WIDE_PATH_BLOCK_SOURCES: [&str; 16] = [
     "/assets/widepath/block_0.png",

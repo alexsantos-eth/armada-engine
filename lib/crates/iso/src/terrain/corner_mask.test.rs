@@ -1,10 +1,10 @@
-use super::ground_edge_mask;
+use super::corner_mask;
 use crate::grid::WorldCoord;
 
 const HERE: WorldCoord = WorldCoord { x: 5, y: 9 };
 
 fn mask_with(ground: &[(i32, i32)]) -> u8 {
-    ground_edge_mask(HERE, |at| ground.contains(&(at.x - HERE.x, at.y - HERE.y)))
+    corner_mask(HERE, |at| ground.contains(&(at.x - HERE.x, at.y - HERE.y)))
 }
 
 #[test]

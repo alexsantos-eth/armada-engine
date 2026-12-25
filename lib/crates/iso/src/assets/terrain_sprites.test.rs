@@ -38,6 +38,22 @@ fn every_ground_edge_mask_has_artwork_in_the_shipped_atlas() {
     }
 }
 
+#[test]
+fn every_sand_edge_mask_has_artwork_in_the_shipped_atlas() {
+    let json = include_str!("../../../../content/json/assets.manifest.json");
+    let manifest: AssetManifest = serde_json::from_str(json).expect("manifest deserializes");
+    assert_eq!(sand_edge_sprite_source(0), None);
+    assert_eq!(ground_sand_edge_sprite_source(0), None);
+    for mask in 1..16u8 {
+        for source in [
+            sand_edge_sprite_source(mask),
+            ground_sand_edge_sprite_source(mask),
+        ] {
+            assert_asset_has_measured_artwork(&manifest, source.expect("a corner has artwork"));
+        }
+    }
+}
+
 fn assert_asset_has_measured_artwork(manifest: &AssetManifest, source: &str) {
     let entry = manifest
         .entries
