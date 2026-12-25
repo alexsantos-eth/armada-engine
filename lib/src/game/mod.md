@@ -182,6 +182,8 @@ Las pisadas de los NPCs suenan en `step_npcs` (`frame.rs`): guarda `Npc::footfal
 - [`nudge_figure_key`](scene.rs) — Desempata a dos figuras (el jugador, los NPCs) que comparten casilla, y por tanto profundidad y capa: la más cercana a la cámara (menor `x + y`) se dibuja después. Una clave levantada sobre decoración del suelo solo avanza, para no volver detrás de la roca.
   - Firma: `pub(crate) fn nudge_figure_key( key: DrawKey, position: GridPoint, column: WorldCoord, lifted: bool, ) -> DrawKey {`
 
+- [`clamp_before_ledges`](scene.rs) — Mantiene a una figura justo antes de cada borde más alto que sus pies que tiene delante, aunque su clave ya quede después de él (con los pies a un pelo del siguiente nivel solo el término de `x` los ordena, y el salto sobre una roca la dibujaba encima del terreno).
+  - Firma: `pub(crate) fn clamp_before_ledges( held: DrawKey, ledges: impl IntoIterator<Item = DrawKey>, ) -> DrawKey {`
 - [`player_layer`](scene.rs) — Qué capa ocupa el jugador sobre la casilla que pisa.
   - Firma: `pub(crate) fn player_layer(position: GridPoint, column: WorldCoord) -> i32 {`
 - [`player_feet`](scene.rs) — Proyecta el punto donde los pies del jugador tocan la cima de su casilla.
