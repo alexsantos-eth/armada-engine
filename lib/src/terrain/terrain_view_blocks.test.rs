@@ -69,6 +69,17 @@ fn test_frames() -> TerrainFrames {
                 block,
             ))
         }),
+        ground_edge_layer_frames: std::array::from_fn(|index| {
+            Some((
+                SpriteFrame {
+                    x: 6001 + index as u32,
+                    y: 0,
+                    width: 32,
+                    height: 32,
+                },
+                block,
+            ))
+        }),
         ground_edge_frames: std::array::from_fn(|index| {
             Some((
                 SpriteFrame {
@@ -705,4 +716,44 @@ fn grass_prefers_the_material_that_touches_more_corners() {
         xs.contains(&(4000 + 7)),
         "sand touches three corners, ground one"
     );
+}
+
+/// The earth patches drawn over road cells, as the corner masks they answer (`x = 6000 + mask`).
+fn layer_masks(draws: &[SpriteDraw]) -> Vec<u32> {
+    frame_xs(draws)
+        .into_iter()
+        .filter(|x| (6001..6016).contains(x))
+        .map(|x| x - 6000)
+        .collect()
+}
+
+#[test]
+fn a_road_beside_ground_gets_the_earth_patch_of_its_touched_corners() {
+    let ground = TerrainColumn {
+        surface: TerrainMaterial::Ground,
+        ..column(1, 0, 2)
+    };
+    let draws = collected(&[path_column(0, 0), ground], |_| Some(2), |_, _| None);
+    assert_eq!(layer_masks(&draws), vec![1 | 2]);
+}
+
+#[test]
+fn a_road_with_no_ground_beside_it_gets_no_patch() {
+    let draws = collected(
+        &[path_column(0, 0), column(1, 0, 2)],
+        |_| Some(2),
+        |_, _| None,
+    );
+    assert!(layer_masks(&draws).is_empty());
+}
+
+#[test]
+fn a_road_beside_ground_a_level_apart_gets_no_patch() {
+    let ground = TerrainColumn {
+        surface: TerrainMaterial::Ground,
+        ..column(1, 0, 3)
+    };
+    let columns = [path_column(0, 0), ground];
+    let height_at = |at: WorldCoord| columns.iter().find(|c| c.coord == at).map(|c| c.elevation);
+    assert!(layer_masks(&collected(&columns, height_at, |_, _| None)).is_empty());
 }

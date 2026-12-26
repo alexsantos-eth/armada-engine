@@ -74,6 +74,8 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
   - Firma: `pub fn snow_path(&self, mask: u8) -> Option<(SpriteFrame, InkBox)> {`
 - [`TerrainFrames::ground_edge`](terrain_view_blocks.rs) — El bloque de hierba cuyas esquinas de `mask` tocan tierra, o `None` si ninguna lo hace. La hierba al mismo nivel que tierra vecina (y sin nieve) lo dibuja en vez de su bloque liso; véase `edge_block`.
   - Firma: `pub fn ground_edge(&self, mask: u8) -> Option<(SpriteFrame, InkBox)> {`
+- [`TerrainFrames::ground_edge_layer`](terrain_view_blocks.rs) — El parche de tierra de las esquinas de `mask`, o `None` si ninguna toca tierra. Un camino sin nieve lo dibuja justo encima de su bloque cuando una esquina toca tierra al mismo nivel, así el borde de hierba del camino se funde con la tierra sin variantes nuevas por combinación.
+  - Firma: `pub fn ground_edge_layer(&self, mask: u8) -> Option<(SpriteFrame, InkBox)> {`
 - [`TerrainFrames::sand_edge`](terrain_view_blocks.rs) — El bloque de hierba cuyas esquinas de `mask` tocan arena, o `None` si ninguna lo hace.
   - Firma: `pub fn sand_edge(&self, mask: u8) -> Option<(SpriteFrame, InkBox)> {`
 - [`TerrainFrames::ground_sand_edge`](terrain_view_blocks.rs) — El bloque de tierra cuyas esquinas de `mask` tocan arena, o `None` si ninguna lo hace.
