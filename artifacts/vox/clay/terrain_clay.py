@@ -45,7 +45,7 @@ import random
 import sys
 import tempfile
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 
 import asset_tree
 import mesh_lib
@@ -703,6 +703,16 @@ class GroundEdgeLayer(GroundEdge):
     def bed(self, x, y):
         return edge_field(self.mask, x, y) + EDGE_WOBBLE * edge_wobble(x, y) > self.LEVEL
 
+    def cover(self, tufts):
+        """Clods of earth standing over the lawn's tufts that rise out of the patch, so no green sticks out."""
+        out = []
+        for b in tufts:
+            x, y = b["c"][0] / SCALE, b["c"][1] / SCALE
+            size = 2 * max(b["h"][0], b["h"][1]) / SCALE + 5
+            if self.bed(x, y) and abs(x) < HALF + 8 and abs(y) < HALF + 8:
+                out.append(lump(x, y, TOP, size, SOIL_DARK))
+        return out
+
 
 class SnowWideTaper(WideTaper):
     """The same taper laid in snow."""
@@ -813,7 +823,7 @@ def render_layer(sprite, kind, features):
         mesh_lib.prism(loop, EDGE_BED - 5, EDGE_BED, SOIL, patch)
     block = mesh_lib.blender_object(patch, name="block", wobble=False)
     mesh_lib.melt(block)
-    mesh_lib.boolean(block, mesh_lib.box_mesh((-HALF, -HALF, EDGE_BED - 12), (HALF, HALF, TOP + 40)), "INTERSECT")
+    mesh_lib.boolean(block, mesh_lib.box_mesh((-HALF - 2, -HALF - 2, EDGE_BED - 12), (HALF + 2, HALF + 2, TOP + 40)), "INTERSECT")
     mesh_lib.paint(block, (), lambda point: SOIL)             # the faces the cut opened take the earth's colour
     mesh_lib.add_wobble(block)
     objects = [block]
@@ -884,7 +894,7 @@ def jobs():
         yield edge, f"block_{mask}.png", f"terrain_groundedge_{mask}", features, edge.sink()
     for mask in range(1, 16):
         edge = GroundEdgeLayer(mask)
-        yield edge, f"block_{mask}.png", f"terrain_groundedgelayer_{mask}", edge.in_bed(ground_edges + Ground.inside(GROUND_SEEDS[0] + mask)), None
+        yield edge, f"block_{mask}.png", f"terrain_groundedgelayer_{mask}", edge.in_bed(ground_edges + Ground.inside(GROUND_SEEDS[0] + mask)) + edge.cover(grass_edges), None
     for mask in range(1, 16):
         edge = SandEdge(mask)
         features = edge.clear_of_bed(grass_edges + Grass.inside(GRASS_SEEDS[0] + mask))
@@ -912,7 +922,7 @@ def main():
             os.makedirs(asset_tree.folder(label), exist_ok=True)
             if getattr(kind, "layer", False):
                 render_layer(os.path.join(tmp, "clay.png"), kind, features)
-                mask = top_mask(kind.floor)
+                mask = top_mask(kind.floor).filter(ImageFilter.MaxFilter(5))      # a hair past the cell's border
                 for sprite, target in (("clay.png", asset_tree.sprite(label)), ("clay.normal.png", asset_tree.normal(label))):
                     out = Image.open(os.path.join(tmp, sprite)).convert("RGBA").resize(SIZE, Image.LANCZOS)
                     out.putalpha(Image.composite(out.getchannel("A"), Image.new("L", SIZE, 0), mask))
