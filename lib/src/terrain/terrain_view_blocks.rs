@@ -1,8 +1,9 @@
 use iso::assets::{
-    GROUND_EDGE_BLOCK_SOURCES, GROUND_SAND_EDGE_BLOCK_SOURCES, InkBox, SAND_EDGE_BLOCK_SOURCES,
-    SNOW_PATH_BLOCK_SOURCES, SNOW_WIDE_PATH_BLOCK_SOURCES, SNOW_WIDE_TAPER_BLOCK_SOURCES,
-    STAIRS_BLOCK_SOURCES, SpriteFrame, WIDE_PATH_BLOCK_SOURCES, WIDE_TAPER_BLOCK_SOURCES,
-    ink_layout, path_sprite_source, terrain_sprite_source, wide_taper_index,
+    GROUND_EDGE_BLOCK_SOURCES, GROUND_EDGE_LAYER_BLOCK_SOURCES, GROUND_SAND_EDGE_BLOCK_SOURCES,
+    InkBox, SAND_EDGE_BLOCK_SOURCES, SNOW_PATH_BLOCK_SOURCES, SNOW_WIDE_PATH_BLOCK_SOURCES,
+    SNOW_WIDE_TAPER_BLOCK_SOURCES, STAIRS_BLOCK_SOURCES, SpriteFrame, WIDE_PATH_BLOCK_SOURCES,
+    WIDE_TAPER_BLOCK_SOURCES, ink_layout, path_sprite_source, terrain_sprite_source,
+    wide_taper_index,
 };
 use iso::grid::WorldCoord;
 use iso::projection::{GridPoint, ProjectionConfig, ScreenPoint, project_block};
@@ -65,6 +66,8 @@ pub struct TerrainFrames {
     wide_taper_frames: [Option<(SpriteFrame, InkBox)>; WIDE_TAPER_BLOCK_SOURCES.len()],
     snow_wide_taper_frames: [Option<(SpriteFrame, InkBox)>; WIDE_TAPER_BLOCK_SOURCES.len()],
     ground_edge_frames: [Option<(SpriteFrame, InkBox)>; GROUND_EDGE_BLOCK_SOURCES.len()],
+    ground_edge_layer_frames:
+        [Option<(SpriteFrame, InkBox)>; GROUND_EDGE_LAYER_BLOCK_SOURCES.len()],
     sand_edge_frames: [Option<(SpriteFrame, InkBox)>; SAND_EDGE_BLOCK_SOURCES.len()],
     ground_sand_edge_frames: [Option<(SpriteFrame, InkBox)>; GROUND_SAND_EDGE_BLOCK_SOURCES.len()],
     stairs_frames: [Option<(SpriteFrame, InkBox)>; STAIRS_BLOCK_SOURCES.len()],
@@ -140,6 +143,12 @@ impl TerrainFrames {
                 .asset(source)
                 .and_then(|asset| Some((asset.frame, asset.ink?)));
         }
+        let mut ground_edge_layer_frames = [None; GROUND_EDGE_LAYER_BLOCK_SOURCES.len()];
+        for (index, source) in GROUND_EDGE_LAYER_BLOCK_SOURCES.iter().enumerate() {
+            ground_edge_layer_frames[index] = atlas
+                .asset(source)
+                .and_then(|asset| Some((asset.frame, asset.ink?)));
+        }
         let mut stairs_frames = [None; STAIRS_BLOCK_SOURCES.len()];
         for (index, (_, source)) in STAIRS_BLOCK_SOURCES.iter().enumerate() {
             stairs_frames[index] = atlas
@@ -156,6 +165,7 @@ impl TerrainFrames {
                 wide_taper_frames,
                 snow_wide_taper_frames,
                 ground_edge_frames,
+                ground_edge_layer_frames,
                 sand_edge_frames,
                 ground_sand_edge_frames,
                 stairs_frames,
@@ -247,6 +257,12 @@ impl TerrainFrames {
     pub fn ground_edge(&self, mask: u8) -> Option<(SpriteFrame, InkBox)> {
         let index = usize::from(mask & 0b1111).checked_sub(1)?;
         self.ground_edge_frames[index]
+    }
+
+    /// The earth patch laid over a road's lawn rim for the ground corners in `mask`, or `None` when none touches.
+    pub fn ground_edge_layer(&self, mask: u8) -> Option<(SpriteFrame, InkBox)> {
+        let index = usize::from(mask & 0b1111).checked_sub(1)?;
+        self.ground_edge_layer_frames[index]
     }
 
     /// The stairs block artwork whose flight climbs toward `direction`.
@@ -363,6 +379,7 @@ pub fn collect_terrain_sprites<H, W, S, T>(
             };
             let on_top = block.elevation == column.elevation;
             let mut blended = None;
+            let mut layer = None;
             let (frame, ink) = if on_top && block.material == TerrainMaterial::Stairs {
                 stairs_direction(column.coord, column.elevation, |at| {
                     Some((surface_at(at)?, height_at(at)?))
@@ -373,6 +390,12 @@ pub fn collect_terrain_sprites<H, W, S, T>(
                 let mask = connection_mask(column.coord, &surface_at);
                 let snowy = look.is_snowy(column.coord.x, column.coord.y);
                 let wide = is_wide_road(column.coord, &surface_at);
+                if !snowy {
+                    layer = frames.ground_edge_layer(corner_mask(column.coord, |at| {
+                        surface_at(at) == Some(TerrainMaterial::Ground)
+                            && height_at(at) == Some(column.elevation)
+                    }));
+                }
                 let narrow = if wide {
                     narrow_road_mask(column.coord, &surface_at)
                 } else {
@@ -454,6 +477,14 @@ pub fn collect_terrain_sprites<H, W, S, T>(
                     None => SpriteDraw::tinted(key, ATLAS_TEXTURE, frame, layout, tint),
                 };
                 out.push(draw.on_surface(f64::from(column.elevation)));
+                if let Some((frame, ink)) = layer {
+                    let tint = look.tint(TerrainMaterial::Ground, column.coord.x, column.coord.y);
+                    let layout = ink_layout(anchor, ink, projection.tile_width);
+                    out.push(
+                        SpriteDraw::tinted(key, ATLAS_TEXTURE, frame, layout, tint)
+                            .on_surface(f64::from(column.elevation)),
+                    );
+                }
             }
             if on_top
                 && block.material == TerrainMaterial::Water

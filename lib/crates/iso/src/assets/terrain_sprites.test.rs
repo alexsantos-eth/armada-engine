@@ -39,6 +39,27 @@ fn every_ground_edge_mask_has_artwork_in_the_shipped_atlas() {
 }
 
 #[test]
+fn every_ground_edge_layer_mask_has_artwork_in_the_shipped_atlas() {
+    let json = include_str!("../../../../content/json/assets.manifest.json");
+    let manifest: AssetManifest = serde_json::from_str(json).expect("manifest deserializes");
+    assert_eq!(ground_edge_layer_sprite_source(0), None);
+    for mask in 1..16u8 {
+        let source =
+            ground_edge_layer_sprite_source(mask).expect("a mask with a corner has artwork");
+        let entry = manifest
+            .entries
+            .iter()
+            .find(|entry| artwork_key(&entry.source) == artwork_key(source))
+            .unwrap_or_else(|| panic!("{source} has no asset in the atlas"));
+        assert!(entry.primary_frame().is_some(), "{source} has no frame");
+        let ink = entry
+            .ink
+            .unwrap_or_else(|| panic!("{source} was never measured"));
+        assert!(ink.width > 0.0 && ink.height > 0.0, "{source} is empty");
+    }
+}
+
+#[test]
 fn every_sand_edge_mask_has_artwork_in_the_shipped_atlas() {
     let json = include_str!("../../../../content/json/assets.manifest.json");
     let manifest: AssetManifest = serde_json::from_str(json).expect("manifest deserializes");
