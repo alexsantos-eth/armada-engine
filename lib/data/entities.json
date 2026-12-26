@@ -4292,33 +4292,6 @@
       }
     },
     {
-      "id": "mushroom_ring",
-      "asset": {
-        "sprite": "/assets/field/block_mushroom_ring.png"
-      },
-      "shape": {
-        "height": 1,
-        "length": 2,
-        "width": 2,
-        "axis": "x",
-        "collision": [
-          0.0,
-          0.0,
-          0.0,
-          0.0
-        ]
-      },
-      "placement": {
-        "surfaces": [
-          "grass",
-          "grass"
-        ],
-        "excludedSurfaces": [
-          "stairs"
-        ]
-      }
-    },
-    {
       "id": "leaf_litter",
       "asset": {
         "drawUnderPlayer": true,

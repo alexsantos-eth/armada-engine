@@ -118,15 +118,6 @@
     {
       "place": {
         "at": [
-          17,
-          20
-        ],
-        "blueprint": "mushroom_ring"
-      }
-    },
-    {
-      "place": {
-        "at": [
           20,
           20
         ],

@@ -5,7 +5,7 @@
     "x": 0,
     "y": 0,
     "width": 4096,
-    "height": 8608
+    "height": 8600
   },
   "entries": [
     {
@@ -14,7 +14,7 @@
       "source": "/assets/animated/block_brazier.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1833,
+        "x": 1590,
         "y": 7780,
         "width": 167,
         "height": 137
@@ -39,7 +39,7 @@
       "source": "/assets/animated/block_brazier-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2199,
+        "x": 1956,
         "y": 7780,
         "width": 166,
         "height": 134
@@ -64,8 +64,8 @@
       "source": "/assets/animated/block_fly_swarm.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 451,
-        "y": 8359,
+        "x": 1,
+        "y": 8358,
         "width": 189,
         "height": 76
       },
@@ -89,8 +89,8 @@
       "source": "/assets/animated/block_fly_swarm-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3439,
-        "y": 8269,
+        "x": 3162,
+        "y": 8268,
         "width": 189,
         "height": 79
       },
@@ -114,8 +114,8 @@
       "source": "/assets/animated/block_fly_swarm_bones.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3737,
-        "y": 8269,
+        "x": 3460,
+        "y": 8268,
         "width": 174,
         "height": 77
       },
@@ -139,8 +139,8 @@
       "source": "/assets/animated/block_fly_swarm_bones-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3497,
-        "y": 8166,
+        "x": 3297,
+        "y": 8165,
         "width": 174,
         "height": 90
       },
@@ -164,8 +164,8 @@
       "source": "/assets/animated/block_fly_swarm_sand.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 761,
-        "y": 8166,
+        "x": 561,
+        "y": 8165,
         "width": 117,
         "height": 101
       },
@@ -189,8 +189,8 @@
       "source": "/assets/animated/block_fly_swarm_sand-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1,
-        "y": 8269,
+        "x": 3814,
+        "y": 8165,
         "width": 117,
         "height": 89
       },
@@ -214,8 +214,8 @@
       "source": "/assets/animated/block_geyser.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3729,
-        "y": 8050,
+        "x": 3408,
+        "y": 8049,
         "width": 180,
         "height": 102
       },
@@ -239,8 +239,8 @@
       "source": "/assets/animated/block_geyser-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3910,
-        "y": 8050,
+        "x": 3589,
+        "y": 8049,
         "width": 180,
         "height": 102
       },
@@ -314,8 +314,8 @@
       "source": "/assets/animated/block_leaf_emitter.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3046,
-        "y": 8166,
+        "x": 2846,
+        "y": 8165,
         "width": 176,
         "height": 92
       },
@@ -339,8 +339,8 @@
       "source": "/assets/animated/block_leaf_emitter-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2906,
-        "y": 8269,
+        "x": 2629,
+        "y": 8268,
         "width": 176,
         "height": 80
       },
@@ -364,8 +364,8 @@
       "source": "/assets/animated/block_ritual_candles.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1797,
-        "y": 8050,
+        "x": 1476,
+        "y": 8049,
         "width": 180,
         "height": 108
       },
@@ -389,8 +389,8 @@
       "source": "/assets/animated/block_ritual_candles-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3083,
-        "y": 8269,
+        "x": 2806,
+        "y": 8268,
         "width": 180,
         "height": 80
       },
@@ -414,7 +414,7 @@
       "source": "/assets/animated/block_torch_post.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 762,
+        "x": 519,
         "y": 7780,
         "width": 164,
         "height": 142
@@ -439,8 +439,8 @@
       "source": "/assets/animated/block_torch_post-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1995,
-        "y": 8166,
+        "x": 1795,
+        "y": 8165,
         "width": 164,
         "height": 97
       },
@@ -589,7 +589,7 @@
       "source": "/assets/barren/block_battle_spears-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2001,
+        "x": 1758,
         "y": 7780,
         "width": 197,
         "height": 137
@@ -614,7 +614,7 @@
       "source": "/assets/barren/block_bone_pile.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2669,
+        "x": 2295,
         "y": 7924,
         "width": 203,
         "height": 118
@@ -639,7 +639,7 @@
       "source": "/assets/barren/block_bone_pile-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3080,
+        "x": 2706,
         "y": 7924,
         "width": 203,
         "height": 117
@@ -664,8 +664,8 @@
       "source": "/assets/barren/block_burrow.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1,
-        "y": 8166,
+        "x": 3770,
+        "y": 8049,
         "width": 199,
         "height": 102
       },
@@ -689,8 +689,8 @@
       "source": "/assets/barren/block_burrow-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3672,
-        "y": 8166,
+        "x": 3472,
+        "y": 8165,
         "width": 199,
         "height": 90
       },
@@ -714,8 +714,8 @@
       "source": "/assets/barren/block_cairn.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1005,
-        "y": 8050,
+        "x": 684,
+        "y": 8049,
         "width": 154,
         "height": 112
       },
@@ -739,8 +739,8 @@
       "source": "/assets/barren/block_cairn-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1978,
-        "y": 8050,
+        "x": 1657,
+        "y": 8049,
         "width": 154,
         "height": 108
       },
@@ -764,8 +764,8 @@
       "source": "/assets/barren/block_dead_bush.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1,
-        "y": 7924,
+        "x": 3716,
+        "y": 7780,
         "width": 197,
         "height": 125
       },
@@ -789,8 +789,8 @@
       "source": "/assets/barren/block_dead_bush-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 201,
-        "y": 8166,
+        "x": 1,
+        "y": 8165,
         "width": 197,
         "height": 102
       },
@@ -864,8 +864,8 @@
       "source": "/assets/barren/block_dry_grass.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3072,
-        "y": 8050,
+        "x": 2751,
+        "y": 8049,
         "width": 210,
         "height": 105
       },
@@ -889,8 +889,8 @@
       "source": "/assets/barren/block_dry_grass-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2335,
-        "y": 8050,
+        "x": 2014,
+        "y": 8049,
         "width": 210,
         "height": 107
       },
@@ -914,7 +914,7 @@
       "source": "/assets/barren/block_dry_grass_2.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3284,
+        "x": 2910,
         "y": 7924,
         "width": 202,
         "height": 117
@@ -939,7 +939,7 @@
       "source": "/assets/barren/block_dry_grass_2-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 999,
+        "x": 625,
         "y": 7924,
         "width": 202,
         "height": 122
@@ -964,7 +964,7 @@
       "source": "/assets/barren/block_dry_thistle.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2564,
+        "x": 2321,
         "y": 7780,
         "width": 139,
         "height": 129
@@ -1039,8 +1039,8 @@
       "source": "/assets/barren/block_excavation_pit-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 850,
-        "y": 8050,
+        "x": 529,
+        "y": 8049,
         "width": 154,
         "height": 113
       },
@@ -1814,8 +1814,8 @@
       "source": "/assets/barren/block_ore_vein-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1567,
-        "y": 8166,
+        "x": 1367,
+        "y": 8165,
         "width": 213,
         "height": 98
       },
@@ -1864,8 +1864,8 @@
       "source": "/assets/barren/block_ore_vein_amber-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1781,
-        "y": 8166,
+        "x": 1581,
+        "y": 8165,
         "width": 213,
         "height": 98
       },
@@ -1889,8 +1889,8 @@
       "source": "/assets/barren/block_rubble.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2133,
-        "y": 8050,
+        "x": 1812,
+        "y": 8049,
         "width": 201,
         "height": 108
       },
@@ -1914,8 +1914,8 @@
       "source": "/assets/barren/block_rubble-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1365,
-        "y": 8050,
+        "x": 1044,
+        "y": 8049,
         "width": 201,
         "height": 111
       },
@@ -1964,8 +1964,8 @@
       "source": "/assets/barren/block_ruined_forge-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2663,
-        "y": 8050,
+        "x": 2342,
+        "y": 8049,
         "width": 197,
         "height": 106
       },
@@ -1989,7 +1989,7 @@
       "source": "/assets/barren/block_rusty_chain.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2366,
+        "x": 2123,
         "y": 7780,
         "width": 197,
         "height": 133
@@ -2014,8 +2014,8 @@
       "source": "/assets/barren/block_rusty_chain-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 879,
-        "y": 8166,
+        "x": 679,
+        "y": 8165,
         "width": 197,
         "height": 101
       },
@@ -2039,8 +2039,8 @@
       "source": "/assets/barren/block_skull_helmet.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 374,
-        "y": 8269,
+        "x": 97,
+        "y": 8268,
         "width": 150,
         "height": 88
       },
@@ -2064,8 +2064,8 @@
       "source": "/assets/barren/block_skull_helmet-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 525,
-        "y": 8269,
+        "x": 248,
+        "y": 8268,
         "width": 150,
         "height": 88
       },
@@ -2189,7 +2189,7 @@
       "source": "/assets/beach/block_anchor.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3800,
+        "x": 3557,
         "y": 7780,
         "width": 158,
         "height": 126
@@ -2214,8 +2214,8 @@
       "source": "/assets/beach/block_anchor-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 119,
-        "y": 8269,
+        "x": 3932,
+        "y": 8165,
         "width": 158,
         "height": 89
       },
@@ -2239,8 +2239,8 @@
       "source": "/assets/beach/block_beach_rocks.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1567,
-        "y": 8050,
+        "x": 1246,
+        "y": 8049,
         "width": 229,
         "height": 109
       },
@@ -2264,8 +2264,8 @@
       "source": "/assets/beach/block_beach_rocks-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2340,
-        "y": 8269,
+        "x": 2063,
+        "y": 8268,
         "width": 229,
         "height": 85
       },
@@ -2289,8 +2289,8 @@
       "source": "/assets/beach/block_coconuts.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1741,
-        "y": 8359,
+        "x": 1291,
+        "y": 8358,
         "width": 141,
         "height": 71
       },
@@ -2314,8 +2314,8 @@
       "source": "/assets/beach/block_coconuts-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1402,
-        "y": 8359,
+        "x": 952,
+        "y": 8358,
         "width": 141,
         "height": 73
       },
@@ -2339,8 +2339,8 @@
       "source": "/assets/beach/block_driftwood.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1443,
-        "y": 8269,
+        "x": 1166,
+        "y": 8268,
         "width": 134,
         "height": 86
       },
@@ -2364,8 +2364,8 @@
       "source": "/assets/beach/block_driftwood-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1578,
-        "y": 8269,
+        "x": 1301,
+        "y": 8268,
         "width": 134,
         "height": 86
       },
@@ -2414,7 +2414,7 @@
       "source": "/assets/beach/block_fish_rack-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1694,
+        "x": 1451,
         "y": 7780,
         "width": 138,
         "height": 138
@@ -2489,7 +2489,7 @@
       "source": "/assets/beach/block_gull_post.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 927,
+        "x": 684,
         "y": 7780,
         "width": 156,
         "height": 142
@@ -2514,8 +2514,8 @@
       "source": "/assets/beach/block_gull_post-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1,
-        "y": 8050,
+        "x": 3591,
+        "y": 7924,
         "width": 156,
         "height": 115
       },
@@ -3189,8 +3189,8 @@
       "source": "/assets/beach/block_rowboat.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 199,
-        "y": 7924,
+        "x": 3914,
+        "y": 7780,
         "width": 175,
         "height": 124
       },
@@ -3214,8 +3214,8 @@
       "source": "/assets/beach/block_rowboat-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1061,
-        "y": 8269,
+        "x": 784,
+        "y": 8268,
         "width": 176,
         "height": 87
       },
@@ -3439,8 +3439,8 @@
       "source": "/assets/building/block_campfire.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1713,
-        "y": 8269,
+        "x": 1436,
+        "y": 8268,
         "width": 158,
         "height": 86
       },
@@ -3464,8 +3464,8 @@
       "source": "/assets/building/block_campfire-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2652,
-        "y": 8166,
+        "x": 2452,
+        "y": 8165,
         "width": 158,
         "height": 93
       },
@@ -3714,7 +3714,7 @@
       "source": "/assets/building/block_runestone.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1568,
+        "x": 1194,
         "y": 7924,
         "width": 141,
         "height": 120
@@ -3739,8 +3739,8 @@
       "source": "/assets/building/block_runestone-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3872,
-        "y": 8166,
+        "x": 3672,
+        "y": 8165,
         "width": 141,
         "height": 90
       },
@@ -3814,8 +3814,8 @@
       "source": "/assets/building/block_runestone_fallen.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1077,
-        "y": 8166,
+        "x": 877,
+        "y": 8165,
         "width": 128,
         "height": 101
       },
@@ -3839,8 +3839,8 @@
       "source": "/assets/building/block_runestone_fallen-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1016,
-        "y": 8359,
+        "x": 566,
+        "y": 8358,
         "width": 128,
         "height": 75
       },
@@ -3889,7 +3889,7 @@
       "source": "/assets/building/block_runestone_pair-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1202,
+        "x": 828,
         "y": 7924,
         "width": 156,
         "height": 121
@@ -3939,7 +3939,7 @@
       "source": "/assets/building/block_runestone_tall-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3487,
+        "x": 3113,
         "y": 7924,
         "width": 151,
         "height": 116
@@ -4164,7 +4164,7 @@
       "source": "/assets/bush/block.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2940,
+        "x": 2697,
         "y": 7780,
         "width": 202,
         "height": 128
@@ -4214,8 +4214,8 @@
       "source": "/assets/bush/block_2.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1206,
-        "y": 8166,
+        "x": 1006,
+        "y": 8165,
         "width": 116,
         "height": 101
       },
@@ -4239,8 +4239,8 @@
       "source": "/assets/bush/block_2-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3223,
-        "y": 8166,
+        "x": 3023,
+        "y": 8165,
         "width": 116,
         "height": 91
       },
@@ -4264,8 +4264,8 @@
       "source": "/assets/bush/block_3.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1872,
-        "y": 8269,
+        "x": 1595,
+        "y": 8268,
         "width": 233,
         "height": 86
       },
@@ -4289,8 +4289,8 @@
       "source": "/assets/bush/block_3-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2106,
-        "y": 8269,
+        "x": 1829,
+        "y": 8268,
         "width": 233,
         "height": 86
       },
@@ -4314,8 +4314,8 @@
       "source": "/assets/bush/block_4.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1,
-        "y": 8359,
+        "x": 3635,
+        "y": 8268,
         "width": 185,
         "height": 77
       },
@@ -4339,8 +4339,8 @@
       "source": "/assets/bush/block_4-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 641,
-        "y": 8359,
+        "x": 191,
+        "y": 8358,
         "width": 185,
         "height": 76
       },
@@ -7903,8 +7903,8 @@
       "source": "/assets/debris/i_01ca75a726.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 472,
-        "y": 8499,
+        "x": 67,
+        "y": 8495,
         "width": 74,
         "height": 48
       },
@@ -7928,8 +7928,8 @@
       "source": "/assets/debris/i_031c7171df.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3035,
-        "y": 8359,
+        "x": 2585,
+        "y": 8358,
         "width": 95,
         "height": 63
       },
@@ -7953,8 +7953,8 @@
       "source": "/assets/debris/i_04632cf3a6.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3937,
-        "y": 8437,
+        "x": 3537,
+        "y": 8435,
         "width": 74,
         "height": 49
       },
@@ -7978,8 +7978,8 @@
       "source": "/assets/debris/i_04b6654d01.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2155,
-        "y": 8549,
+        "x": 1749,
+        "y": 8545,
         "width": 26,
         "height": 27
       },
@@ -8003,8 +8003,8 @@
       "source": "/assets/debris/i_07e5c7fef2.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2847,
-        "y": 8549,
+        "x": 2441,
+        "y": 8545,
         "width": 30,
         "height": 23
       },
@@ -8028,7 +8028,7 @@
       "source": "/assets/debris/i_093b83890e.png",
       "dataTiles": "2x2x1",
       "frame": {
-        "x": 3143,
+        "x": 2900,
         "y": 7780,
         "width": 220,
         "height": 127
@@ -8053,8 +8053,8 @@
       "source": "/assets/debris/i_0e6bb29ff5.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 4012,
-        "y": 8437,
+        "x": 3612,
+        "y": 8435,
         "width": 38,
         "height": 49
       },
@@ -8078,8 +8078,8 @@
       "source": "/assets/debris/i_0ea8f8f74b.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3351,
-        "y": 8499,
+        "x": 2946,
+        "y": 8495,
         "width": 42,
         "height": 40
       },
@@ -8103,8 +8103,8 @@
       "source": "/assets/debris/i_12548b4ed8.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 245,
-        "y": 8549,
+        "x": 3893,
+        "y": 8495,
         "width": 50,
         "height": 36
       },
@@ -8128,8 +8128,8 @@
       "source": "/assets/debris/i_1600b5f542.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 187,
-        "y": 8359,
+        "x": 3821,
+        "y": 8268,
         "width": 102,
         "height": 77
       },
@@ -8153,8 +8153,8 @@
       "source": "/assets/debris/i_16df418045.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 543,
-        "y": 8549,
+        "x": 137,
+        "y": 8545,
         "width": 47,
         "height": 34
       },
@@ -8178,8 +8178,8 @@
       "source": "/assets/debris/i_197769856f.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1,
-        "y": 8549,
+        "x": 3649,
+        "y": 8495,
         "width": 50,
         "height": 37
       },
@@ -8203,8 +8203,8 @@
       "source": "/assets/debris/i_1c234fec79.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1868,
-        "y": 8549,
+        "x": 1462,
+        "y": 8545,
         "width": 39,
         "height": 28
       },
@@ -8228,8 +8228,8 @@
       "source": "/assets/debris/i_1c5fb8df6f.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1409,
-        "y": 8437,
+        "x": 1009,
+        "y": 8435,
         "width": 48,
         "height": 56
       },
@@ -8253,8 +8253,8 @@
       "source": "/assets/debris/i_1dc8994163.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2535,
-        "y": 8437,
+        "x": 2135,
+        "y": 8435,
         "width": 57,
         "height": 53
       },
@@ -8278,8 +8278,8 @@
       "source": "/assets/debris/i_2169468282.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2182,
-        "y": 8549,
+        "x": 1776,
+        "y": 8545,
         "width": 39,
         "height": 27
       },
@@ -8303,8 +8303,8 @@
       "source": "/assets/debris/i_2a669cb238.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1908,
-        "y": 8549,
+        "x": 1502,
+        "y": 8545,
         "width": 38,
         "height": 28
       },
@@ -8328,8 +8328,8 @@
       "source": "/assets/debris/i_2d38404003.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1947,
-        "y": 8549,
+        "x": 1541,
+        "y": 8545,
         "width": 35,
         "height": 28
       },
@@ -8353,8 +8353,8 @@
       "source": "/assets/debris/i_314dc63ff0.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2513,
-        "y": 8359,
+        "x": 2063,
+        "y": 8358,
         "width": 70,
         "height": 65
       },
@@ -8378,8 +8378,8 @@
       "source": "/assets/debris/i_335fab7dcb.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3129,
-        "y": 8549,
+        "x": 2723,
+        "y": 8545,
         "width": 26,
         "height": 22
       },
@@ -8403,8 +8403,8 @@
       "source": "/assets/debris/i_338b0ca8d0.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 77,
-        "y": 8437,
+        "x": 3718,
+        "y": 8358,
         "width": 86,
         "height": 59
       },
@@ -8428,8 +8428,8 @@
       "source": "/assets/debris/i_33a24d18f6.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 880,
-        "y": 8549,
+        "x": 474,
+        "y": 8545,
         "width": 48,
         "height": 32
       },
@@ -8453,8 +8453,8 @@
       "source": "/assets/debris/i_35db5689fd.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3394,
-        "y": 8499,
+        "x": 2989,
+        "y": 8495,
         "width": 41,
         "height": 40
       },
@@ -8478,8 +8478,8 @@
       "source": "/assets/debris/i_3ea8c5e5e0.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 52,
-        "y": 8549,
+        "x": 3700,
+        "y": 8495,
         "width": 35,
         "height": 37
       },
@@ -8503,8 +8503,8 @@
       "source": "/assets/debris/i_419c84f63c.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2446,
-        "y": 8499,
+        "x": 2041,
+        "y": 8495,
         "width": 57,
         "height": 41
       },
@@ -8528,8 +8528,8 @@
       "source": "/assets/debris/i_47ceba325e.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2504,
-        "y": 8499,
+        "x": 2099,
+        "y": 8495,
         "width": 55,
         "height": 41
       },
@@ -8553,8 +8553,8 @@
       "source": "/assets/debris/i_4ea9eb9125.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3006,
-        "y": 8437,
+        "x": 2606,
+        "y": 8435,
         "width": 72,
         "height": 52
       },
@@ -8578,7 +8578,7 @@
       "source": "/assets/debris/i_5071860b9b.png",
       "dataTiles": "2x2x1",
       "frame": {
-        "x": 3364,
+        "x": 3121,
         "y": 7780,
         "width": 219,
         "height": 127
@@ -8603,8 +8603,8 @@
       "source": "/assets/debris/i_57599ce82a.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1644,
-        "y": 8437,
+        "x": 1244,
+        "y": 8435,
         "width": 41,
         "height": 55
       },
@@ -8628,8 +8628,8 @@
       "source": "/assets/debris/i_63088a47c2.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 688,
-        "y": 8499,
+        "x": 283,
+        "y": 8495,
         "width": 69,
         "height": 47
       },
@@ -8653,8 +8653,8 @@
       "source": "/assets/debris/i_651ed741d7.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 602,
-        "y": 8437,
+        "x": 202,
+        "y": 8435,
         "width": 48,
         "height": 57
       },
@@ -8678,8 +8678,8 @@
       "source": "/assets/debris/i_67788f2218.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 827,
-        "y": 8359,
+        "x": 377,
+        "y": 8358,
         "width": 102,
         "height": 76
       },
@@ -8703,8 +8703,8 @@
       "source": "/assets/debris/i_681e0cd13c.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2878,
-        "y": 8549,
+        "x": 2472,
+        "y": 8545,
         "width": 26,
         "height": 23
       },
@@ -8728,8 +8728,8 @@
       "source": "/assets/debris/i_6b1de6de4b.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2203,
-        "y": 8499,
+        "x": 1798,
+        "y": 8495,
         "width": 49,
         "height": 42
       },
@@ -8753,8 +8753,8 @@
       "source": "/assets/debris/i_6ba6ba8e55.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3562,
-        "y": 8437,
+        "x": 3162,
+        "y": 8435,
         "width": 72,
         "height": 50
       },
@@ -8778,8 +8778,8 @@
       "source": "/assets/debris/i_7248c2fff8.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 789,
-        "y": 8549,
+        "x": 383,
+        "y": 8545,
         "width": 34,
         "height": 33
       },
@@ -8803,8 +8803,8 @@
       "source": "/assets/debris/i_74eb25fa01.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2687,
-        "y": 8269,
+        "x": 2410,
+        "y": 8268,
         "width": 90,
         "height": 83
       },
@@ -8828,8 +8828,8 @@
       "source": "/assets/debris/i_78450461fd.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 296,
-        "y": 8549,
+        "x": 3944,
+        "y": 8495,
         "width": 50,
         "height": 36
       },
@@ -8853,8 +8853,8 @@
       "source": "/assets/debris/i_7c1d779da2.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 651,
-        "y": 8437,
+        "x": 251,
+        "y": 8435,
         "width": 48,
         "height": 57
       },
@@ -8878,8 +8878,8 @@
       "source": "/assets/debris/i_7f3064e489.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3131,
-        "y": 8359,
+        "x": 2681,
+        "y": 8358,
         "width": 97,
         "height": 63
       },
@@ -8903,8 +8903,8 @@
       "source": "/assets/debris/i_81258d52f5.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1581,
-        "y": 8499,
+        "x": 1176,
+        "y": 8495,
         "width": 60,
         "height": 43
       },
@@ -8928,8 +8928,8 @@
       "source": "/assets/debris/i_86b5c6d5c5.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2584,
-        "y": 8359,
+        "x": 2134,
+        "y": 8358,
         "width": 69,
         "height": 65
       },
@@ -8953,8 +8953,8 @@
       "source": "/assets/debris/i_870a3046a0.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1974,
-        "y": 8437,
+        "x": 1574,
+        "y": 8435,
         "width": 58,
         "height": 54
       },
@@ -8978,8 +8978,8 @@
       "source": "/assets/debris/i_8862ca0367.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3489,
-        "y": 8359,
+        "x": 3039,
+        "y": 8358,
         "width": 98,
         "height": 62
       },
@@ -9003,8 +9003,8 @@
       "source": "/assets/debris/i_88c17df09f.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 164,
-        "y": 8437,
+        "x": 3805,
+        "y": 8358,
         "width": 85,
         "height": 59
       },
@@ -9028,8 +9028,8 @@
       "source": "/assets/debris/i_8caab76325.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2222,
-        "y": 8549,
+        "x": 1816,
+        "y": 8545,
         "width": 38,
         "height": 27
       },
@@ -9053,8 +9053,8 @@
       "source": "/assets/debris/i_8e1bbfbb7c.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1642,
-        "y": 8499,
+        "x": 1237,
+        "y": 8495,
         "width": 58,
         "height": 43
       },
@@ -9078,8 +9078,8 @@
       "source": "/assets/debris/i_94d672188a.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 929,
-        "y": 8549,
+        "x": 523,
+        "y": 8545,
         "width": 32,
         "height": 32
       },
@@ -9103,8 +9103,8 @@
       "source": "/assets/debris/i_980cb64fa0.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2253,
-        "y": 8499,
+        "x": 1848,
+        "y": 8495,
         "width": 49,
         "height": 42
       },
@@ -9128,8 +9128,8 @@
       "source": "/assets/debris/i_a01954dc81.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2303,
-        "y": 8499,
+        "x": 1898,
+        "y": 8495,
         "width": 28,
         "height": 42
       },
@@ -9153,8 +9153,8 @@
       "source": "/assets/debris/i_a2f77a3eac.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3436,
-        "y": 8499,
+        "x": 3031,
+        "y": 8495,
         "width": 42,
         "height": 40
       },
@@ -9178,8 +9178,8 @@
       "source": "/assets/debris/i_a44419c54e.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1689,
-        "y": 8549,
+        "x": 1283,
+        "y": 8545,
         "width": 31,
         "height": 29
       },
@@ -9203,8 +9203,8 @@
       "source": "/assets/debris/i_a65228027d.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1273,
-        "y": 8549,
+        "x": 867,
+        "y": 8545,
         "width": 38,
         "height": 30
       },
@@ -9228,8 +9228,8 @@
       "source": "/assets/debris/i_aa87b08405.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 88,
-        "y": 8549,
+        "x": 3736,
+        "y": 8495,
         "width": 50,
         "height": 37
       },
@@ -9253,8 +9253,8 @@
       "source": "/assets/debris/i_b1096c3d16.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2332,
-        "y": 8499,
+        "x": 1927,
+        "y": 8495,
         "width": 28,
         "height": 42
       },
@@ -9278,8 +9278,8 @@
       "source": "/assets/debris/i_b28d7b616f.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2654,
-        "y": 8359,
+        "x": 2204,
+        "y": 8358,
         "width": 69,
         "height": 65
       },
@@ -9303,8 +9303,8 @@
       "source": "/assets/debris/i_b6d8b1f5a8.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 758,
-        "y": 8499,
+        "x": 353,
+        "y": 8495,
         "width": 70,
         "height": 47
       },
@@ -9328,8 +9328,8 @@
       "source": "/assets/debris/i_b7aecb9262.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2261,
-        "y": 8549,
+        "x": 1855,
+        "y": 8545,
         "width": 27,
         "height": 27
       },
@@ -9353,8 +9353,8 @@
       "source": "/assets/debris/i_bc57561bdd.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 4051,
-        "y": 8437,
+        "x": 3651,
+        "y": 8435,
         "width": 38,
         "height": 49
       },
@@ -9378,8 +9378,8 @@
       "source": "/assets/debris/i_bc94fe2b4e.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1,
-        "y": 8499,
+        "x": 3690,
+        "y": 8435,
         "width": 38,
         "height": 49
       },
@@ -9403,8 +9403,8 @@
       "source": "/assets/debris/i_c36a5367d5.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3479,
-        "y": 8499,
+        "x": 3074,
+        "y": 8495,
         "width": 42,
         "height": 40
       },
@@ -9428,8 +9428,8 @@
       "source": "/assets/debris/i_c67ef018ce.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2965,
-        "y": 8359,
+        "x": 2515,
+        "y": 8358,
         "width": 69,
         "height": 64
       },
@@ -9453,8 +9453,8 @@
       "source": "/assets/debris/i_c85da66ebe.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2560,
-        "y": 8499,
+        "x": 2155,
+        "y": 8495,
         "width": 55,
         "height": 41
       },
@@ -9478,8 +9478,8 @@
       "source": "/assets/debris/i_c8fc8e3546.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 40,
-        "y": 8499,
+        "x": 3729,
+        "y": 8435,
         "width": 73,
         "height": 49
       },
@@ -9503,8 +9503,8 @@
       "source": "/assets/debris/i_cbb9ff213b.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2361,
-        "y": 8499,
+        "x": 1956,
+        "y": 8495,
         "width": 29,
         "height": 42
       },
@@ -9528,8 +9528,8 @@
       "source": "/assets/debris/i_cc9d83f91a.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 114,
-        "y": 8499,
+        "x": 3803,
+        "y": 8435,
         "width": 40,
         "height": 49
       },
@@ -9553,8 +9553,8 @@
       "source": "/assets/debris/i_cf1d1ba292.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 547,
-        "y": 8499,
+        "x": 142,
+        "y": 8495,
         "width": 70,
         "height": 48
       },
@@ -9578,8 +9578,8 @@
       "source": "/assets/debris/i_d169fb3027.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2724,
-        "y": 8359,
+        "x": 2274,
+        "y": 8358,
         "width": 70,
         "height": 65
       },
@@ -9603,8 +9603,8 @@
       "source": "/assets/debris/i_d2293a4a06.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1312,
-        "y": 8549,
+        "x": 906,
+        "y": 8545,
         "width": 38,
         "height": 30
       },
@@ -9628,8 +9628,8 @@
       "source": "/assets/debris/i_d3576f1a0a.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 250,
-        "y": 8437,
+        "x": 3891,
+        "y": 8358,
         "width": 86,
         "height": 59
       },
@@ -9653,8 +9653,8 @@
       "source": "/assets/debris/i_d6132df0f8.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 112,
-        "y": 8587,
+        "x": 3771,
+        "y": 8545,
         "width": 22,
         "height": 19
       },
@@ -9678,8 +9678,8 @@
       "source": "/assets/debris/i_d7282ffb08.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 700,
-        "y": 8437,
+        "x": 300,
+        "y": 8435,
         "width": 72,
         "height": 57
       },
@@ -9703,8 +9703,8 @@
       "source": "/assets/debris/i_dc39feabb3.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1145,
-        "y": 8359,
+        "x": 695,
+        "y": 8358,
         "width": 41,
         "height": 74
       },
@@ -9728,8 +9728,8 @@
       "source": "/assets/debris/i_dccbeae741.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1351,
-        "y": 8549,
+        "x": 945,
+        "y": 8545,
         "width": 37,
         "height": 30
       },
@@ -9753,8 +9753,8 @@
       "source": "/assets/debris/i_de64860a8f.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1701,
-        "y": 8499,
+        "x": 1296,
+        "y": 8495,
         "width": 29,
         "height": 43
       },
@@ -9778,8 +9778,8 @@
       "source": "/assets/debris/i_ea5a815264.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2550,
-        "y": 8549,
+        "x": 2144,
+        "y": 8545,
         "width": 28,
         "height": 25
       },
@@ -9803,8 +9803,8 @@
       "source": "/assets/debris/i_ef6a28b204.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2391,
-        "y": 8499,
+        "x": 1986,
+        "y": 8495,
         "width": 54,
         "height": 42
       },
@@ -9828,8 +9828,8 @@
       "source": "/assets/debris/i_f205adaec4.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 829,
-        "y": 8499,
+        "x": 424,
+        "y": 8495,
         "width": 69,
         "height": 47
       },
@@ -9853,8 +9853,8 @@
       "source": "/assets/debris/i_f33d2ae03d.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 529,
-        "y": 8437,
+        "x": 129,
+        "y": 8435,
         "width": 72,
         "height": 58
       },
@@ -9878,8 +9878,8 @@
       "source": "/assets/debris/i_f83cb09f40.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2407,
-        "y": 8359,
+        "x": 1957,
+        "y": 8358,
         "width": 70,
         "height": 67
       },
@@ -9903,8 +9903,8 @@
       "source": "/assets/debris/i_f8d9b01f23.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2795,
-        "y": 8359,
+        "x": 2345,
+        "y": 8358,
         "width": 68,
         "height": 65
       },
@@ -9928,7 +9928,7 @@
       "source": "/assets/debris/i_fa0f86f6b0.png",
       "dataTiles": "2x2x1",
       "frame": {
-        "x": 3584,
+        "x": 3341,
         "y": 7780,
         "width": 215,
         "height": 127
@@ -9953,8 +9953,8 @@
       "source": "/assets/debris/i_fb2b99758f.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3310,
-        "y": 8437,
+        "x": 2910,
+        "y": 8435,
         "width": 55,
         "height": 51
       },
@@ -9978,8 +9978,8 @@
       "source": "/assets/debris/i_fb387f9bee.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3588,
-        "y": 8359,
+        "x": 3138,
+        "y": 8358,
         "width": 100,
         "height": 62
       },
@@ -10003,8 +10003,8 @@
       "source": "/assets/debris/i_fdd5cf77dc.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 618,
-        "y": 8499,
+        "x": 213,
+        "y": 8495,
         "width": 69,
         "height": 48
       },
@@ -10028,8 +10028,8 @@
       "source": "/assets/debris/p_01ca75a726.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1731,
-        "y": 8499,
+        "x": 1326,
+        "y": 8495,
         "width": 68,
         "height": 43
       },
@@ -10053,8 +10053,8 @@
       "source": "/assets/debris/p_0244851dec.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3900,
-        "y": 8549,
+        "x": 3494,
+        "y": 8545,
         "width": 17,
         "height": 20
       },
@@ -10078,8 +10078,8 @@
       "source": "/assets/debris/p_031c7171df.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 773,
-        "y": 8437,
+        "x": 373,
+        "y": 8435,
         "width": 89,
         "height": 57
       },
@@ -10103,8 +10103,8 @@
       "source": "/assets/debris/p_04632cf3a6.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1800,
-        "y": 8499,
+        "x": 1395,
+        "y": 8495,
         "width": 68,
         "height": 43
       },
@@ -10128,8 +10128,8 @@
       "source": "/assets/debris/p_04b6654d01.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3521,
-        "y": 8549,
+        "x": 3115,
+        "y": 8545,
         "width": 20,
         "height": 21
       },
@@ -10153,8 +10153,8 @@
       "source": "/assets/debris/p_07e5c7fef2.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 530,
-        "y": 8587,
+        "x": 97,
+        "y": 8581,
         "width": 24,
         "height": 17
       },
@@ -10178,8 +10178,8 @@
       "source": "/assets/debris/p_08d127b19a.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2033,
-        "y": 8437,
+        "x": 1633,
+        "y": 8435,
         "width": 28,
         "height": 54
       },
@@ -10203,7 +10203,7 @@
       "source": "/assets/debris/p_093b83890e.png",
       "dataTiles": "2x2x1",
       "frame": {
-        "x": 1710,
+        "x": 1336,
         "y": 7924,
         "width": 212,
         "height": 120
@@ -10228,8 +10228,8 @@
       "source": "/assets/debris/p_09ec8e34bb.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 135,
-        "y": 8587,
+        "x": 3794,
+        "y": 8545,
         "width": 15,
         "height": 19
       },
@@ -10253,8 +10253,8 @@
       "source": "/assets/debris/p_0af8934bcb.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 913,
-        "y": 8587,
+        "x": 480,
+        "y": 8581,
         "width": 14,
         "height": 16
       },
@@ -10278,8 +10278,8 @@
       "source": "/assets/debris/p_0b097ecfac.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 555,
-        "y": 8587,
+        "x": 122,
+        "y": 8581,
         "width": 16,
         "height": 17
       },
@@ -10303,8 +10303,8 @@
       "source": "/assets/debris/p_0d48388573.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 572,
-        "y": 8587,
+        "x": 139,
+        "y": 8581,
         "width": 19,
         "height": 17
       },
@@ -10328,8 +10328,8 @@
       "source": "/assets/debris/p_0e6bb29ff5.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1869,
-        "y": 8499,
+        "x": 1464,
+        "y": 8495,
         "width": 30,
         "height": 43
       },
@@ -10353,8 +10353,8 @@
       "source": "/assets/debris/p_0ea8f8f74b.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 962,
-        "y": 8549,
+        "x": 556,
+        "y": 8545,
         "width": 36,
         "height": 32
       },
@@ -10378,8 +10378,8 @@
       "source": "/assets/debris/p_0ed51313c4.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1166,
-        "y": 8587,
+        "x": 733,
+        "y": 8581,
         "width": 16,
         "height": 15
       },
@@ -10403,8 +10403,8 @@
       "source": "/assets/debris/p_0fd7b28e78.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1331,
-        "y": 8587,
+        "x": 898,
+        "y": 8581,
         "width": 14,
         "height": 12
       },
@@ -10428,8 +10428,8 @@
       "source": "/assets/debris/p_103fb7f86b.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1883,
-        "y": 8359,
+        "x": 1433,
+        "y": 8358,
         "width": 82,
         "height": 71
       },
@@ -10453,8 +10453,8 @@
       "source": "/assets/debris/p_111dc42f33.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1076,
-        "y": 8499,
+        "x": 671,
+        "y": 8495,
         "width": 48,
         "height": 45
       },
@@ -10478,8 +10478,8 @@
       "source": "/assets/debris/p_11d8acc4a5.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3918,
-        "y": 8549,
+        "x": 3512,
+        "y": 8545,
         "width": 17,
         "height": 20
       },
@@ -10503,8 +10503,8 @@
       "source": "/assets/debris/p_12548b4ed8.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1389,
-        "y": 8549,
+        "x": 983,
+        "y": 8545,
         "width": 44,
         "height": 30
       },
@@ -10528,8 +10528,8 @@
       "source": "/assets/debris/p_129a5422e1.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2611,
-        "y": 8549,
+        "x": 2205,
+        "y": 8545,
         "width": 16,
         "height": 24
       },
@@ -10553,8 +10553,8 @@
       "source": "/assets/debris/p_12cdb26de1.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 928,
-        "y": 8587,
+        "x": 495,
+        "y": 8581,
         "width": 14,
         "height": 16
       },
@@ -10578,8 +10578,8 @@
       "source": "/assets/debris/p_1322f27633.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3522,
-        "y": 8499,
+        "x": 3117,
+        "y": 8495,
         "width": 44,
         "height": 40
       },
@@ -10603,8 +10603,8 @@
       "source": "/assets/debris/p_135d7b8215.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3635,
-        "y": 8437,
+        "x": 3235,
+        "y": 8435,
         "width": 38,
         "height": 50
       },
@@ -10628,8 +10628,8 @@
       "source": "/assets/debris/p_13ef88bdc3.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 943,
-        "y": 8587,
+        "x": 510,
+        "y": 8581,
         "width": 15,
         "height": 16
       },
@@ -10653,8 +10653,8 @@
       "source": "/assets/debris/p_152b196fe6.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 592,
-        "y": 8587,
+        "x": 159,
+        "y": 8581,
         "width": 15,
         "height": 17
       },
@@ -10678,8 +10678,8 @@
       "source": "/assets/debris/p_157e7e6d6a.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3156,
-        "y": 8549,
+        "x": 2750,
+        "y": 8545,
         "width": 81,
         "height": 22
       },
@@ -10703,8 +10703,8 @@
       "source": "/assets/debris/p_15cba33d35.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 959,
-        "y": 8587,
+        "x": 526,
+        "y": 8581,
         "width": 20,
         "height": 16
       },
@@ -10728,8 +10728,8 @@
       "source": "/assets/debris/p_1600b5f542.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1966,
-        "y": 8359,
+        "x": 1516,
+        "y": 8358,
         "width": 96,
         "height": 71
       },
@@ -10753,8 +10753,8 @@
       "source": "/assets/debris/p_16c0e31322.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3936,
-        "y": 8549,
+        "x": 3530,
+        "y": 8545,
         "width": 18,
         "height": 20
       },
@@ -10778,8 +10778,8 @@
       "source": "/assets/debris/p_16df418045.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2289,
-        "y": 8549,
+        "x": 1883,
+        "y": 8545,
         "width": 42,
         "height": 27
       },
@@ -10803,8 +10803,8 @@
       "source": "/assets/debris/p_16e115a405.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2063,
-        "y": 8359,
+        "x": 1613,
+        "y": 8358,
         "width": 82,
         "height": 71
       },
@@ -10828,8 +10828,8 @@
       "source": "/assets/debris/p_183499f5ee.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1125,
-        "y": 8499,
+        "x": 720,
+        "y": 8495,
         "width": 55,
         "height": 45
       },
@@ -10853,8 +10853,8 @@
       "source": "/assets/debris/p_19171c8b9e.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 980,
-        "y": 8587,
+        "x": 547,
+        "y": 8581,
         "width": 20,
         "height": 16
       },
@@ -10878,8 +10878,8 @@
       "source": "/assets/debris/p_197769856f.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1434,
-        "y": 8549,
+        "x": 1028,
+        "y": 8545,
         "width": 44,
         "height": 30
       },
@@ -10903,8 +10903,8 @@
       "source": "/assets/debris/p_1c234fec79.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3542,
-        "y": 8549,
+        "x": 3136,
+        "y": 8545,
         "width": 31,
         "height": 21
       },
@@ -10928,8 +10928,8 @@
       "source": "/assets/debris/p_1c3039720f.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 347,
-        "y": 8549,
+        "x": 3995,
+        "y": 8495,
         "width": 14,
         "height": 35
       },
@@ -10953,8 +10953,8 @@
       "source": "/assets/debris/p_1c5fb8df6f.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3674,
-        "y": 8437,
+        "x": 3274,
+        "y": 8435,
         "width": 40,
         "height": 50
       },
@@ -10978,8 +10978,8 @@
       "source": "/assets/debris/p_1dc8994163.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 899,
-        "y": 8499,
+        "x": 494,
+        "y": 8495,
         "width": 50,
         "height": 46
       },
@@ -11003,8 +11003,8 @@
       "source": "/assets/debris/p_1e64eeb958.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3574,
-        "y": 8549,
+        "x": 3168,
+        "y": 8545,
         "width": 28,
         "height": 21
       },
@@ -11028,8 +11028,8 @@
       "source": "/assets/debris/p_2107242eaf.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2628,
-        "y": 8549,
+        "x": 2222,
+        "y": 8545,
         "width": 10,
         "height": 24
       },
@@ -11053,8 +11053,8 @@
       "source": "/assets/debris/p_2169468282.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3603,
-        "y": 8549,
+        "x": 3197,
+        "y": 8545,
         "width": 31,
         "height": 21
       },
@@ -11078,8 +11078,8 @@
       "source": "/assets/debris/p_220104ac4b.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3635,
-        "y": 8549,
+        "x": 3229,
+        "y": 8545,
         "width": 36,
         "height": 21
       },
@@ -11103,8 +11103,8 @@
       "source": "/assets/debris/p_23c457b3ec.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2639,
-        "y": 8549,
+        "x": 2233,
+        "y": 8545,
         "width": 12,
         "height": 24
       },
@@ -11128,8 +11128,8 @@
       "source": "/assets/debris/p_25c082e74d.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 323,
-        "y": 8587,
+        "x": 3982,
+        "y": 8545,
         "width": 16,
         "height": 18
       },
@@ -11153,8 +11153,8 @@
       "source": "/assets/debris/p_26b810d139.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 155,
-        "y": 8499,
+        "x": 3844,
+        "y": 8435,
         "width": 68,
         "height": 49
       },
@@ -11178,8 +11178,8 @@
       "source": "/assets/debris/p_2a669cb238.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3672,
-        "y": 8549,
+        "x": 3266,
+        "y": 8545,
         "width": 31,
         "height": 21
       },
@@ -11203,8 +11203,8 @@
       "source": "/assets/debris/p_2d38404003.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3238,
-        "y": 8549,
+        "x": 2832,
+        "y": 8545,
         "width": 29,
         "height": 22
       },
@@ -11228,8 +11228,8 @@
       "source": "/assets/debris/p_2e419bb73a.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1983,
-        "y": 8549,
+        "x": 1577,
+        "y": 8545,
         "width": 24,
         "height": 28
       },
@@ -11253,8 +11253,8 @@
       "source": "/assets/debris/p_2e5595499e.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2476,
-        "y": 8166,
+        "x": 2276,
+        "y": 8165,
         "width": 87,
         "height": 94
       },
@@ -11278,8 +11278,8 @@
       "source": "/assets/debris/p_2ec7ba347d.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1274,
-        "y": 8587,
+        "x": 841,
+        "y": 8581,
         "width": 20,
         "height": 13
       },
@@ -11303,8 +11303,8 @@
       "source": "/assets/debris/p_2f80df8c04.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3704,
-        "y": 8549,
+        "x": 3298,
+        "y": 8545,
         "width": 22,
         "height": 21
       },
@@ -11328,8 +11328,8 @@
       "source": "/assets/debris/p_314dc63ff0.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 337,
-        "y": 8437,
+        "x": 3978,
+        "y": 8358,
         "width": 63,
         "height": 59
       },
@@ -11353,8 +11353,8 @@
       "source": "/assets/debris/p_334302c91f.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3955,
-        "y": 8549,
+        "x": 3549,
+        "y": 8545,
         "width": 22,
         "height": 20
       },
@@ -11378,8 +11378,8 @@
       "source": "/assets/debris/p_335fab7dcb.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1001,
-        "y": 8587,
+        "x": 568,
+        "y": 8581,
         "width": 20,
         "height": 16
       },
@@ -11403,8 +11403,8 @@
       "source": "/assets/debris/p_338b0ca8d0.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2593,
-        "y": 8437,
+        "x": 2193,
+        "y": 8435,
         "width": 80,
         "height": 53
       },
@@ -11428,8 +11428,8 @@
       "source": "/assets/debris/p_33a24d18f6.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2332,
-        "y": 8549,
+        "x": 1926,
+        "y": 8545,
         "width": 41,
         "height": 27
       },
@@ -11453,8 +11453,8 @@
       "source": "/assets/debris/p_33f14559c5.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3864,
-        "y": 8359,
+        "x": 3414,
+        "y": 8358,
         "width": 75,
         "height": 61
       },
@@ -11478,8 +11478,8 @@
       "source": "/assets/debris/p_347274dbd1.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 340,
-        "y": 8587,
+        "x": 3999,
+        "y": 8545,
         "width": 18,
         "height": 18
       },
@@ -11503,8 +11503,8 @@
       "source": "/assets/debris/p_35db5689fd.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 824,
-        "y": 8549,
+        "x": 418,
+        "y": 8545,
         "width": 34,
         "height": 33
       },
@@ -11553,8 +11553,8 @@
       "source": "/assets/debris/p_36c58dc8a8.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1458,
-        "y": 8587,
+        "x": 1025,
+        "y": 8581,
         "width": 14,
         "height": 11
       },
@@ -11578,8 +11578,8 @@
       "source": "/assets/debris/p_37185d5782.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1686,
-        "y": 8437,
+        "x": 1286,
+        "y": 8435,
         "width": 88,
         "height": 55
       },
@@ -11603,8 +11603,8 @@
       "source": "/assets/debris/p_37c5da7127.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1346,
-        "y": 8587,
+        "x": 913,
+        "y": 8581,
         "width": 18,
         "height": 12
       },
@@ -11628,8 +11628,8 @@
       "source": "/assets/debris/p_3879e40ddc.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2146,
-        "y": 8359,
+        "x": 1696,
+        "y": 8358,
         "width": 81,
         "height": 71
       },
@@ -11653,8 +11653,8 @@
       "source": "/assets/debris/p_39a9e5901d.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3727,
-        "y": 8549,
+        "x": 3321,
+        "y": 8545,
         "width": 18,
         "height": 21
       },
@@ -11678,8 +11678,8 @@
       "source": "/assets/debris/p_3a4731c22e.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2652,
-        "y": 8549,
+        "x": 2246,
+        "y": 8545,
         "width": 27,
         "height": 24
       },
@@ -11703,8 +11703,8 @@
       "source": "/assets/debris/p_3a8c4b798d.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 359,
-        "y": 8587,
+        "x": 4018,
+        "y": 8545,
         "width": 20,
         "height": 18
       },
@@ -11728,8 +11728,8 @@
       "source": "/assets/debris/p_3ea8c5e5e0.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1479,
-        "y": 8549,
+        "x": 1073,
+        "y": 8545,
         "width": 28,
         "height": 30
       },
@@ -11753,8 +11753,8 @@
       "source": "/assets/debris/p_402ee4676d.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2616,
-        "y": 8499,
+        "x": 2211,
+        "y": 8495,
         "width": 104,
         "height": 41
       },
@@ -11778,8 +11778,8 @@
       "source": "/assets/debris/p_419c84f63c.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 591,
-        "y": 8549,
+        "x": 185,
+        "y": 8545,
         "width": 50,
         "height": 34
       },
@@ -11803,8 +11803,8 @@
       "source": "/assets/debris/p_426557b31a.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2905,
-        "y": 8549,
+        "x": 2499,
+        "y": 8545,
         "width": 82,
         "height": 23
       },
@@ -11828,8 +11828,8 @@
       "source": "/assets/debris/p_433ebacb35.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1365,
-        "y": 8587,
+        "x": 932,
+        "y": 8581,
         "width": 14,
         "height": 12
       },
@@ -11853,8 +11853,8 @@
       "source": "/assets/debris/p_43e858b5eb.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 151,
-        "y": 8587,
+        "x": 3810,
+        "y": 8545,
         "width": 19,
         "height": 19
       },
@@ -11878,8 +11878,8 @@
       "source": "/assets/debris/p_47ceba325e.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 642,
-        "y": 8549,
+        "x": 236,
+        "y": 8545,
         "width": 48,
         "height": 34
       },
@@ -11903,8 +11903,8 @@
       "source": "/assets/debris/p_498cd0d7b6.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 380,
-        "y": 8587,
+        "x": 4039,
+        "y": 8545,
         "width": 19,
         "height": 18
       },
@@ -11928,8 +11928,8 @@
       "source": "/assets/debris/p_4b7ea2f6ec.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 400,
-        "y": 8587,
+        "x": 4059,
+        "y": 8545,
         "width": 16,
         "height": 18
       },
@@ -11953,8 +11953,8 @@
       "source": "/assets/debris/p_4c2ce50290.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1295,
-        "y": 8587,
+        "x": 862,
+        "y": 8581,
         "width": 16,
         "height": 13
       },
@@ -11978,8 +11978,8 @@
       "source": "/assets/debris/p_4c545464ae.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 417,
-        "y": 8587,
+        "x": 4076,
+        "y": 8545,
         "width": 16,
         "height": 18
       },
@@ -12003,8 +12003,8 @@
       "source": "/assets/debris/p_4cda8a725a.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2721,
-        "y": 8499,
+        "x": 2316,
+        "y": 8495,
         "width": 104,
         "height": 41
       },
@@ -12028,8 +12028,8 @@
       "source": "/assets/debris/p_4cec72ecee.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 608,
-        "y": 8587,
+        "x": 175,
+        "y": 8581,
         "width": 12,
         "height": 17
       },
@@ -12053,8 +12053,8 @@
       "source": "/assets/debris/p_4d7206bd36.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3940,
-        "y": 8359,
+        "x": 3490,
+        "y": 8358,
         "width": 75,
         "height": 61
       },
@@ -12078,8 +12078,8 @@
       "source": "/assets/debris/p_4ea9eb9125.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1434,
-        "y": 8499,
+        "x": 1029,
+        "y": 8495,
         "width": 64,
         "height": 44
       },
@@ -12103,7 +12103,7 @@
       "source": "/assets/debris/p_5071860b9b.png",
       "dataTiles": "2x2x1",
       "frame": {
-        "x": 1923,
+        "x": 1549,
         "y": 7924,
         "width": 212,
         "height": 120
@@ -12128,8 +12128,8 @@
       "source": "/assets/debris/p_5440c0b777.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3978,
-        "y": 8549,
+        "x": 3572,
+        "y": 8545,
         "width": 24,
         "height": 20
       },
@@ -12153,8 +12153,8 @@
       "source": "/assets/debris/p_553dd3a511.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3746,
-        "y": 8549,
+        "x": 3340,
+        "y": 8545,
         "width": 36,
         "height": 21
       },
@@ -12178,8 +12178,8 @@
       "source": "/assets/debris/p_5647a4142f.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3784,
-        "y": 8499,
+        "x": 3379,
+        "y": 8495,
         "width": 44,
         "height": 39
       },
@@ -12203,8 +12203,8 @@
       "source": "/assets/debris/p_57040ec127.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2680,
-        "y": 8549,
+        "x": 2274,
+        "y": 8545,
         "width": 21,
         "height": 24
       },
@@ -12228,8 +12228,8 @@
       "source": "/assets/debris/p_57599ce82a.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 224,
-        "y": 8499,
+        "x": 3913,
+        "y": 8435,
         "width": 34,
         "height": 49
       },
@@ -12253,8 +12253,8 @@
       "source": "/assets/debris/p_5831518a04.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 4003,
-        "y": 8549,
+        "x": 3597,
+        "y": 8545,
         "width": 17,
         "height": 20
       },
@@ -12278,8 +12278,8 @@
       "source": "/assets/debris/p_588d4d7e1f.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1380,
-        "y": 8587,
+        "x": 947,
+        "y": 8581,
         "width": 17,
         "height": 12
       },
@@ -12303,8 +12303,8 @@
       "source": "/assets/debris/p_58f87c5257.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1473,
-        "y": 8587,
+        "x": 1040,
+        "y": 8581,
         "width": 12,
         "height": 11
       },
@@ -12328,8 +12328,8 @@
       "source": "/assets/debris/p_594f280273.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3783,
-        "y": 8549,
+        "x": 3377,
+        "y": 8545,
         "width": 14,
         "height": 21
       },
@@ -12353,8 +12353,8 @@
       "source": "/assets/debris/p_5976c21f36.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 621,
-        "y": 8587,
+        "x": 188,
+        "y": 8581,
         "width": 21,
         "height": 17
       },
@@ -12378,8 +12378,8 @@
       "source": "/assets/debris/p_5a462ae74d.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 4021,
-        "y": 8549,
+        "x": 3615,
+        "y": 8545,
         "width": 21,
         "height": 20
       },
@@ -12403,8 +12403,8 @@
       "source": "/assets/debris/p_5bb9937f2d.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3874,
-        "y": 8499,
+        "x": 3469,
+        "y": 8495,
         "width": 59,
         "height": 38
       },
@@ -12428,8 +12428,8 @@
       "source": "/assets/debris/p_63088a47c2.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2826,
-        "y": 8499,
+        "x": 2421,
+        "y": 8495,
         "width": 62,
         "height": 41
       },
@@ -12453,8 +12453,8 @@
       "source": "/assets/debris/p_63aaf22bd2.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1398,
-        "y": 8587,
+        "x": 965,
+        "y": 8581,
         "width": 14,
         "height": 12
       },
@@ -12478,8 +12478,8 @@
       "source": "/assets/debris/p_64fdafe0e6.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3798,
-        "y": 8549,
+        "x": 3392,
+        "y": 8545,
         "width": 22,
         "height": 21
       },
@@ -12503,8 +12503,8 @@
       "source": "/assets/debris/p_651ed741d7.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3715,
-        "y": 8437,
+        "x": 3315,
+        "y": 8435,
         "width": 40,
         "height": 50
       },
@@ -12528,8 +12528,8 @@
       "source": "/assets/debris/p_655d0442ba.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 4016,
-        "y": 8359,
+        "x": 3566,
+        "y": 8358,
         "width": 75,
         "height": 61
       },
@@ -12553,8 +12553,8 @@
       "source": "/assets/debris/p_65fa7981d7.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 643,
-        "y": 8587,
+        "x": 210,
+        "y": 8581,
         "width": 14,
         "height": 17
       },
@@ -12578,8 +12578,8 @@
       "source": "/assets/debris/p_6614a855d3.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 171,
-        "y": 8587,
+        "x": 3830,
+        "y": 8545,
         "width": 12,
         "height": 19
       },
@@ -12603,8 +12603,8 @@
       "source": "/assets/debris/p_67788f2218.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2228,
-        "y": 8359,
+        "x": 1778,
+        "y": 8358,
         "width": 96,
         "height": 71
       },
@@ -12628,8 +12628,8 @@
       "source": "/assets/debris/p_681e0cd13c.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1022,
-        "y": 8587,
+        "x": 589,
+        "y": 8581,
         "width": 20,
         "height": 16
       },
@@ -12653,8 +12653,8 @@
       "source": "/assets/debris/p_6b16d1ac92.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2008,
-        "y": 8549,
+        "x": 1602,
+        "y": 8545,
         "width": 38,
         "height": 28
       },
@@ -12678,8 +12678,8 @@
       "source": "/assets/debris/p_6b1de6de4b.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 362,
-        "y": 8549,
+        "x": 4010,
+        "y": 8495,
         "width": 44,
         "height": 35
       },
@@ -12703,8 +12703,8 @@
       "source": "/assets/debris/p_6ba6ba8e55.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1499,
-        "y": 8499,
+        "x": 1094,
+        "y": 8495,
         "width": 64,
         "height": 44
       },
@@ -12728,8 +12728,8 @@
       "source": "/assets/debris/p_6c32bef8b1.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3229,
-        "y": 8359,
+        "x": 2779,
+        "y": 8358,
         "width": 96,
         "height": 63
       },
@@ -12753,8 +12753,8 @@
       "source": "/assets/debris/p_6e66ef97f9.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 658,
-        "y": 8587,
+        "x": 225,
+        "y": 8581,
         "width": 16,
         "height": 17
       },
@@ -12778,8 +12778,8 @@
       "source": "/assets/debris/p_7248c2fff8.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2374,
-        "y": 8549,
+        "x": 1968,
+        "y": 8545,
         "width": 28,
         "height": 27
       },
@@ -12803,8 +12803,8 @@
       "source": "/assets/debris/p_74eb25fa01.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 930,
-        "y": 8359,
+        "x": 480,
+        "y": 8358,
         "width": 85,
         "height": 76
       },
@@ -12828,8 +12828,8 @@
       "source": "/assets/debris/p_753a7a40f9.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3268,
-        "y": 8549,
+        "x": 2862,
+        "y": 8545,
         "width": 21,
         "height": 22
       },
@@ -12853,8 +12853,8 @@
       "source": "/assets/debris/p_75c98908c3.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3290,
-        "y": 8549,
+        "x": 2884,
+        "y": 8545,
         "width": 81,
         "height": 22
       },
@@ -12878,8 +12878,8 @@
       "source": "/assets/debris/p_76a77893fc.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 259,
-        "y": 8499,
+        "x": 3948,
+        "y": 8435,
         "width": 68,
         "height": 49
       },
@@ -12903,8 +12903,8 @@
       "source": "/assets/debris/p_77c4c1124b.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3829,
-        "y": 8499,
+        "x": 3424,
+        "y": 8495,
         "width": 44,
         "height": 39
       },
@@ -12928,8 +12928,8 @@
       "source": "/assets/debris/p_78450461fd.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1508,
-        "y": 8549,
+        "x": 1102,
+        "y": 8545,
         "width": 44,
         "height": 30
       },
@@ -12953,8 +12953,8 @@
       "source": "/assets/debris/p_7a48107b1d.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1073,
-        "y": 8549,
+        "x": 667,
+        "y": 8545,
         "width": 17,
         "height": 31
       },
@@ -12978,8 +12978,8 @@
       "source": "/assets/debris/p_7b63747e45.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1413,
-        "y": 8587,
+        "x": 980,
+        "y": 8581,
         "width": 12,
         "height": 12
       },
@@ -13003,8 +13003,8 @@
       "source": "/assets/debris/p_7c1d779da2.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3756,
-        "y": 8437,
+        "x": 3356,
+        "y": 8435,
         "width": 40,
         "height": 50
       },
@@ -13028,8 +13028,8 @@
       "source": "/assets/debris/p_7c773630c6.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1486,
-        "y": 8587,
+        "x": 1053,
+        "y": 8581,
         "width": 14,
         "height": 11
       },
@@ -13053,8 +13053,8 @@
       "source": "/assets/debris/p_7f0bba2aff.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2811,
-        "y": 8166,
+        "x": 2611,
+        "y": 8165,
         "width": 117,
         "height": 93
       },
@@ -13078,8 +13078,8 @@
       "source": "/assets/debris/p_7f3064e489.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 863,
-        "y": 8437,
+        "x": 463,
+        "y": 8435,
         "width": 89,
         "height": 57
       },
@@ -13103,8 +13103,8 @@
       "source": "/assets/debris/p_81258d52f5.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 139,
-        "y": 8549,
+        "x": 3787,
+        "y": 8495,
         "width": 52,
         "height": 37
       },
@@ -13128,8 +13128,8 @@
       "source": "/assets/debris/p_813952a55c.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 328,
-        "y": 8499,
+        "x": 4017,
+        "y": 8435,
         "width": 38,
         "height": 49
       },
@@ -13153,8 +13153,8 @@
       "source": "/assets/debris/p_8346d6c0a0.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1183,
-        "y": 8587,
+        "x": 750,
+        "y": 8581,
         "width": 18,
         "height": 15
       },
@@ -13178,8 +13178,8 @@
       "source": "/assets/debris/p_85688598af.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1501,
-        "y": 8587,
+        "x": 1068,
+        "y": 8581,
         "width": 12,
         "height": 11
       },
@@ -13203,8 +13203,8 @@
       "source": "/assets/debris/p_85bbdd3b34.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 434,
-        "y": 8587,
+        "x": 1,
+        "y": 8581,
         "width": 23,
         "height": 18
       },
@@ -13228,8 +13228,8 @@
       "source": "/assets/debris/p_86aaf0d025.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 4043,
-        "y": 8549,
+        "x": 3637,
+        "y": 8545,
         "width": 22,
         "height": 20
       },
@@ -13253,8 +13253,8 @@
       "source": "/assets/debris/p_86b5c6d5c5.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 953,
-        "y": 8437,
+        "x": 553,
+        "y": 8435,
         "width": 62,
         "height": 57
       },
@@ -13278,8 +13278,8 @@
       "source": "/assets/debris/p_870a3046a0.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 950,
-        "y": 8499,
+        "x": 545,
+        "y": 8495,
         "width": 50,
         "height": 46
       },
@@ -13303,8 +13303,8 @@
       "source": "/assets/debris/p_8751576404.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 675,
-        "y": 8587,
+        "x": 242,
+        "y": 8581,
         "width": 14,
         "height": 17
       },
@@ -13328,8 +13328,8 @@
       "source": "/assets/debris/p_87cc2b323f.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1181,
-        "y": 8499,
+        "x": 776,
+        "y": 8495,
         "width": 48,
         "height": 45
       },
@@ -13353,8 +13353,8 @@
       "source": "/assets/debris/p_8862ca0367.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1458,
-        "y": 8437,
+        "x": 1058,
+        "y": 8435,
         "width": 92,
         "height": 56
       },
@@ -13378,8 +13378,8 @@
       "source": "/assets/debris/p_88c17df09f.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2674,
-        "y": 8437,
+        "x": 2274,
+        "y": 8435,
         "width": 80,
         "height": 53
       },
@@ -13403,8 +13403,8 @@
       "source": "/assets/debris/p_8a02c8f022.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 458,
-        "y": 8587,
+        "x": 25,
+        "y": 8581,
         "width": 18,
         "height": 18
       },
@@ -13428,8 +13428,8 @@
       "source": "/assets/debris/p_8ab9725af5.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3372,
-        "y": 8549,
+        "x": 2966,
+        "y": 8545,
         "width": 29,
         "height": 22
       },
@@ -13453,8 +13453,8 @@
       "source": "/assets/debris/p_8bcaa19097.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 690,
-        "y": 8587,
+        "x": 257,
+        "y": 8581,
         "width": 15,
         "height": 17
       },
@@ -13478,8 +13478,8 @@
       "source": "/assets/debris/p_8c3fc02f34.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1553,
-        "y": 8549,
+        "x": 1147,
+        "y": 8545,
         "width": 33,
         "height": 30
       },
@@ -13503,8 +13503,8 @@
       "source": "/assets/debris/p_8c43f8e22d.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1016,
-        "y": 8437,
+        "x": 616,
+        "y": 8435,
         "width": 38,
         "height": 57
       },
@@ -13528,8 +13528,8 @@
       "source": "/assets/debris/p_8caab76325.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3821,
-        "y": 8549,
+        "x": 3415,
+        "y": 8545,
         "width": 31,
         "height": 21
       },
@@ -13553,8 +13553,8 @@
       "source": "/assets/debris/p_8d888712b2.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 706,
-        "y": 8587,
+        "x": 273,
+        "y": 8581,
         "width": 26,
         "height": 17
       },
@@ -13578,8 +13578,8 @@
       "source": "/assets/debris/p_8e1bbfbb7c.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 192,
-        "y": 8549,
+        "x": 3840,
+        "y": 8495,
         "width": 52,
         "height": 37
       },
@@ -13603,8 +13603,8 @@
       "source": "/assets/debris/p_8e49d6de6f.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2458,
-        "y": 8549,
+        "x": 2052,
+        "y": 8545,
         "width": 23,
         "height": 26
       },
@@ -13628,8 +13628,8 @@
       "source": "/assets/debris/p_8ef062f17b.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 733,
-        "y": 8587,
+        "x": 300,
+        "y": 8581,
         "width": 20,
         "height": 17
       },
@@ -13653,8 +13653,8 @@
       "source": "/assets/debris/p_8ffbacd825.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 367,
-        "y": 8499,
+        "x": 4056,
+        "y": 8435,
         "width": 38,
         "height": 49
       },
@@ -13678,8 +13678,8 @@
       "source": "/assets/debris/p_9037233370.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 184,
-        "y": 8587,
+        "x": 3843,
+        "y": 8545,
         "width": 18,
         "height": 19
       },
@@ -13703,8 +13703,8 @@
       "source": "/assets/debris/p_91ebcd580d.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 203,
-        "y": 8587,
+        "x": 3862,
+        "y": 8545,
         "width": 14,
         "height": 19
       },
@@ -13728,8 +13728,8 @@
       "source": "/assets/debris/p_93145bea6c.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1721,
-        "y": 8549,
+        "x": 1315,
+        "y": 8545,
         "width": 68,
         "height": 29
       },
@@ -13753,8 +13753,8 @@
       "source": "/assets/debris/p_94d672188a.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2403,
-        "y": 8549,
+        "x": 1997,
+        "y": 8545,
         "width": 26,
         "height": 27
       },
@@ -13778,8 +13778,8 @@
       "source": "/assets/debris/p_95bd5672e4.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2889,
-        "y": 8499,
+        "x": 2484,
+        "y": 8495,
         "width": 104,
         "height": 41
       },
@@ -13803,8 +13803,8 @@
       "source": "/assets/debris/p_960409d9f2.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 754,
-        "y": 8587,
+        "x": 321,
+        "y": 8581,
         "width": 17,
         "height": 17
       },
@@ -13828,8 +13828,8 @@
       "source": "/assets/debris/p_963bbc925a.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1043,
-        "y": 8587,
+        "x": 610,
+        "y": 8581,
         "width": 16,
         "height": 16
       },
@@ -13853,8 +13853,8 @@
       "source": "/assets/debris/p_965e4bed77.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 772,
-        "y": 8587,
+        "x": 339,
+        "y": 8581,
         "width": 23,
         "height": 17
       },
@@ -13878,8 +13878,8 @@
       "source": "/assets/debris/p_96ff71a743.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2325,
-        "y": 8359,
+        "x": 1875,
+        "y": 8358,
         "width": 81,
         "height": 71
       },
@@ -13903,8 +13903,8 @@
       "source": "/assets/debris/p_980cb64fa0.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 407,
-        "y": 8549,
+        "x": 1,
+        "y": 8545,
         "width": 43,
         "height": 35
       },
@@ -13928,8 +13928,8 @@
       "source": "/assets/debris/p_988537ae2e.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 218,
-        "y": 8587,
+        "x": 3877,
+        "y": 8545,
         "width": 16,
         "height": 19
       },
@@ -13953,8 +13953,8 @@
       "source": "/assets/debris/p_99019fe7d5.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1426,
-        "y": 8587,
+        "x": 993,
+        "y": 8581,
         "width": 14,
         "height": 12
       },
@@ -13978,8 +13978,8 @@
       "source": "/assets/debris/p_9950c9f5a4.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1514,
-        "y": 8587,
+        "x": 1081,
+        "y": 8581,
         "width": 16,
         "height": 11
       },
@@ -14003,8 +14003,8 @@
       "source": "/assets/debris/p_9975c24801.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3797,
-        "y": 8437,
+        "x": 3397,
+        "y": 8435,
         "width": 38,
         "height": 50
       },
@@ -14028,8 +14028,8 @@
       "source": "/assets/debris/p_99a1f03369.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3402,
-        "y": 8549,
+        "x": 2996,
+        "y": 8545,
         "width": 14,
         "height": 22
       },
@@ -14053,8 +14053,8 @@
       "source": "/assets/debris/p_9d9be30f36.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 796,
-        "y": 8587,
+        "x": 363,
+        "y": 8581,
         "width": 14,
         "height": 17
       },
@@ -14078,8 +14078,8 @@
       "source": "/assets/debris/p_9de8e8727e.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1230,
-        "y": 8499,
+        "x": 825,
+        "y": 8495,
         "width": 48,
         "height": 45
       },
@@ -14103,8 +14103,8 @@
       "source": "/assets/debris/p_9e5e40c324.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1790,
-        "y": 8549,
+        "x": 1384,
+        "y": 8545,
         "width": 38,
         "height": 29
       },
@@ -14128,8 +14128,8 @@
       "source": "/assets/debris/p_a01954dc81.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 451,
-        "y": 8549,
+        "x": 45,
+        "y": 8545,
         "width": 22,
         "height": 35
       },
@@ -14153,8 +14153,8 @@
       "source": "/assets/debris/p_a03de15036.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3853,
-        "y": 8549,
+        "x": 3447,
+        "y": 8545,
         "width": 25,
         "height": 21
       },
@@ -14178,8 +14178,8 @@
       "source": "/assets/debris/p_a28b59f6fe.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1060,
-        "y": 8587,
+        "x": 627,
+        "y": 8581,
         "width": 13,
         "height": 16
       },
@@ -14203,8 +14203,8 @@
       "source": "/assets/debris/p_a2f77a3eac.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 999,
-        "y": 8549,
+        "x": 593,
+        "y": 8545,
         "width": 36,
         "height": 32
       },
@@ -14228,8 +14228,8 @@
       "source": "/assets/debris/p_a44419c54e.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3417,
-        "y": 8549,
+        "x": 3011,
+        "y": 8545,
         "width": 24,
         "height": 22
       },
@@ -14253,8 +14253,8 @@
       "source": "/assets/debris/p_a65228027d.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2702,
-        "y": 8549,
+        "x": 2296,
+        "y": 8545,
         "width": 32,
         "height": 24
       },
@@ -14278,8 +14278,8 @@
       "source": "/assets/debris/p_a659188c72.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1074,
-        "y": 8587,
+        "x": 641,
+        "y": 8581,
         "width": 12,
         "height": 16
       },
@@ -14303,8 +14303,8 @@
       "source": "/assets/debris/p_a76a28a58f.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1091,
-        "y": 8549,
+        "x": 685,
+        "y": 8545,
         "width": 44,
         "height": 31
       },
@@ -14328,8 +14328,8 @@
       "source": "/assets/debris/p_a7f104d892.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1587,
-        "y": 8549,
+        "x": 1181,
+        "y": 8545,
         "width": 22,
         "height": 30
       },
@@ -14353,8 +14353,8 @@
       "source": "/assets/debris/p_a80851057b.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1279,
-        "y": 8499,
+        "x": 874,
+        "y": 8495,
         "width": 48,
         "height": 45
       },
@@ -14378,8 +14378,8 @@
       "source": "/assets/debris/p_a89a5f42b9.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 811,
-        "y": 8587,
+        "x": 378,
+        "y": 8581,
         "width": 14,
         "height": 17
       },
@@ -14403,8 +14403,8 @@
       "source": "/assets/debris/p_a8c89b91a2.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2430,
-        "y": 8549,
+        "x": 2024,
+        "y": 8545,
         "width": 27,
         "height": 27
       },
@@ -14428,8 +14428,8 @@
       "source": "/assets/debris/p_a9a6d69207.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3442,
-        "y": 8549,
+        "x": 3036,
+        "y": 8545,
         "width": 18,
         "height": 22
       },
@@ -14453,8 +14453,8 @@
       "source": "/assets/debris/p_aa87b08405.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1610,
-        "y": 8549,
+        "x": 1204,
+        "y": 8545,
         "width": 44,
         "height": 30
       },
@@ -14478,8 +14478,8 @@
       "source": "/assets/debris/p_aaea481496.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 826,
-        "y": 8587,
+        "x": 393,
+        "y": 8581,
         "width": 24,
         "height": 17
       },
@@ -14503,8 +14503,8 @@
       "source": "/assets/debris/p_ab166f3d2a.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2564,
-        "y": 8166,
+        "x": 2364,
+        "y": 8165,
         "width": 87,
         "height": 94
       },
@@ -14528,8 +14528,8 @@
       "source": "/assets/debris/p_abacb211cb.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1202,
-        "y": 8587,
+        "x": 769,
+        "y": 8581,
         "width": 12,
         "height": 15
       },
@@ -14553,8 +14553,8 @@
       "source": "/assets/debris/p_ac311e09a8.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1441,
-        "y": 8587,
+        "x": 1008,
+        "y": 8581,
         "width": 16,
         "height": 12
       },
@@ -14578,8 +14578,8 @@
       "source": "/assets/debris/p_b0a3de3b4e.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1531,
-        "y": 8587,
+        "x": 1098,
+        "y": 8581,
         "width": 10,
         "height": 11
       },
@@ -14603,8 +14603,8 @@
       "source": "/assets/debris/p_b1096c3d16.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 474,
-        "y": 8549,
+        "x": 68,
+        "y": 8545,
         "width": 22,
         "height": 35
       },
@@ -14628,8 +14628,8 @@
       "source": "/assets/debris/p_b197393024.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2994,
-        "y": 8499,
+        "x": 2589,
+        "y": 8495,
         "width": 104,
         "height": 41
       },
@@ -14653,8 +14653,8 @@
       "source": "/assets/debris/p_b19c676faa.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2988,
-        "y": 8549,
+        "x": 2582,
+        "y": 8545,
         "width": 26,
         "height": 23
       },
@@ -14678,8 +14678,8 @@
       "source": "/assets/debris/p_b1c96f4e5a.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 851,
-        "y": 8587,
+        "x": 418,
+        "y": 8581,
         "width": 16,
         "height": 17
       },
@@ -14703,8 +14703,8 @@
       "source": "/assets/debris/p_b28d7b616f.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1055,
-        "y": 8437,
+        "x": 655,
+        "y": 8435,
         "width": 62,
         "height": 57
       },
@@ -14728,8 +14728,8 @@
       "source": "/assets/debris/p_b51440ea7e.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1655,
-        "y": 8549,
+        "x": 1249,
+        "y": 8545,
         "width": 33,
         "height": 30
       },
@@ -14753,8 +14753,8 @@
       "source": "/assets/debris/p_b55185b532.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1829,
-        "y": 8549,
+        "x": 1423,
+        "y": 8545,
         "width": 38,
         "height": 29
       },
@@ -14778,8 +14778,8 @@
       "source": "/assets/debris/p_b5987abe4d.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2579,
-        "y": 8549,
+        "x": 2173,
+        "y": 8545,
         "width": 31,
         "height": 25
       },
@@ -14803,8 +14803,8 @@
       "source": "/assets/debris/p_b6d8b1f5a8.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3099,
-        "y": 8499,
+        "x": 2694,
+        "y": 8495,
         "width": 62,
         "height": 41
       },
@@ -14828,8 +14828,8 @@
       "source": "/assets/debris/p_b7008382af.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3934,
-        "y": 8499,
+        "x": 3529,
+        "y": 8495,
         "width": 28,
         "height": 38
       },
@@ -14853,8 +14853,8 @@
       "source": "/assets/debris/p_b7aecb9262.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3879,
-        "y": 8549,
+        "x": 3473,
+        "y": 8545,
         "width": 20,
         "height": 21
       },
@@ -14878,8 +14878,8 @@
       "source": "/assets/debris/p_baa63baa52.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 235,
-        "y": 8587,
+        "x": 3894,
+        "y": 8545,
         "width": 19,
         "height": 19
       },
@@ -14903,8 +14903,8 @@
       "source": "/assets/debris/p_bc57561bdd.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1900,
-        "y": 8499,
+        "x": 1495,
+        "y": 8495,
         "width": 30,
         "height": 43
       },
@@ -14928,8 +14928,8 @@
       "source": "/assets/debris/p_bc94fe2b4e.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1931,
-        "y": 8499,
+        "x": 1526,
+        "y": 8495,
         "width": 30,
         "height": 43
       },
@@ -14953,8 +14953,8 @@
       "source": "/assets/debris/p_beb692124a.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3567,
-        "y": 8499,
+        "x": 3162,
+        "y": 8495,
         "width": 44,
         "height": 40
       },
@@ -14978,8 +14978,8 @@
       "source": "/assets/debris/p_bf4acbd054.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3015,
-        "y": 8549,
+        "x": 2609,
+        "y": 8545,
         "width": 30,
         "height": 23
       },
@@ -15003,8 +15003,8 @@
       "source": "/assets/debris/p_c3049a0eca.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 255,
-        "y": 8587,
+        "x": 3914,
+        "y": 8545,
         "width": 22,
         "height": 19
       },
@@ -15028,8 +15028,8 @@
       "source": "/assets/debris/p_c36a5367d5.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1036,
-        "y": 8549,
+        "x": 630,
+        "y": 8545,
         "width": 36,
         "height": 32
       },
@@ -15053,8 +15053,8 @@
       "source": "/assets/debris/p_c4016beb79.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1136,
-        "y": 8549,
+        "x": 730,
+        "y": 8545,
         "width": 52,
         "height": 31
       },
@@ -15078,8 +15078,8 @@
       "source": "/assets/debris/p_c67ef018ce.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1118,
-        "y": 8437,
+        "x": 718,
+        "y": 8435,
         "width": 62,
         "height": 57
       },
@@ -15103,8 +15103,8 @@
       "source": "/assets/debris/p_c6b1309cfb.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1,
-        "y": 8587,
+        "x": 3660,
+        "y": 8545,
         "width": 55,
         "height": 20
       },
@@ -15128,8 +15128,8 @@
       "source": "/assets/debris/p_c85da66ebe.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 691,
-        "y": 8549,
+        "x": 285,
+        "y": 8545,
         "width": 48,
         "height": 34
       },
@@ -15153,8 +15153,8 @@
       "source": "/assets/debris/p_c8fc8e3546.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1962,
-        "y": 8499,
+        "x": 1557,
+        "y": 8495,
         "width": 68,
         "height": 43
       },
@@ -15178,8 +15178,8 @@
       "source": "/assets/debris/p_c978e34176.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1189,
-        "y": 8549,
+        "x": 783,
+        "y": 8545,
         "width": 44,
         "height": 31
       },
@@ -15203,8 +15203,8 @@
       "source": "/assets/debris/p_cbb9ff213b.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 497,
-        "y": 8549,
+        "x": 91,
+        "y": 8545,
         "width": 22,
         "height": 35
       },
@@ -15228,8 +15228,8 @@
       "source": "/assets/debris/p_cbd043e4a4.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2047,
-        "y": 8549,
+        "x": 1641,
+        "y": 8545,
         "width": 38,
         "height": 28
       },
@@ -15253,8 +15253,8 @@
       "source": "/assets/debris/p_cc9d83f91a.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2031,
-        "y": 8499,
+        "x": 1626,
+        "y": 8495,
         "width": 35,
         "height": 43
       },
@@ -15278,8 +15278,8 @@
       "source": "/assets/debris/p_cdfe0c42cf.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 868,
-        "y": 8587,
+        "x": 435,
+        "y": 8581,
         "width": 24,
         "height": 17
       },
@@ -15303,8 +15303,8 @@
       "source": "/assets/debris/p_cf1d1ba292.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3162,
-        "y": 8499,
+        "x": 2757,
+        "y": 8495,
         "width": 62,
         "height": 41
       },
@@ -15328,8 +15328,8 @@
       "source": "/assets/debris/p_d0b4e6ba27.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2062,
-        "y": 8437,
+        "x": 1662,
+        "y": 8435,
         "width": 28,
         "height": 54
       },
@@ -15353,8 +15353,8 @@
       "source": "/assets/debris/p_d0c56aa2da.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2735,
-        "y": 8549,
+        "x": 2329,
+        "y": 8545,
         "width": 10,
         "height": 24
       },
@@ -15378,8 +15378,8 @@
       "source": "/assets/debris/p_d169fb3027.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 401,
-        "y": 8437,
+        "x": 1,
+        "y": 8435,
         "width": 63,
         "height": 59
       },
@@ -15403,8 +15403,8 @@
       "source": "/assets/debris/p_d2293a4a06.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2746,
-        "y": 8549,
+        "x": 2340,
+        "y": 8545,
         "width": 32,
         "height": 24
       },
@@ -15428,8 +15428,8 @@
       "source": "/assets/debris/p_d2eb81be18.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1087,
-        "y": 8587,
+        "x": 654,
+        "y": 8581,
         "width": 20,
         "height": 16
       },
@@ -15453,8 +15453,8 @@
       "source": "/assets/debris/p_d3363b94eb.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2086,
-        "y": 8549,
+        "x": 1680,
+        "y": 8545,
         "width": 68,
         "height": 28
       },
@@ -15478,8 +15478,8 @@
       "source": "/assets/debris/p_d3576f1a0a.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2755,
-        "y": 8437,
+        "x": 2355,
+        "y": 8435,
         "width": 80,
         "height": 53
       },
@@ -15503,8 +15503,8 @@
       "source": "/assets/debris/p_d43ae67fca.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1108,
-        "y": 8587,
+        "x": 675,
+        "y": 8581,
         "width": 18,
         "height": 16
       },
@@ -15528,8 +15528,8 @@
       "source": "/assets/debris/p_d46248f7cd.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3461,
-        "y": 8549,
+        "x": 3055,
+        "y": 8545,
         "width": 26,
         "height": 22
       },
@@ -15553,8 +15553,8 @@
       "source": "/assets/debris/p_d6132df0f8.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1240,
-        "y": 8587,
+        "x": 807,
+        "y": 8581,
         "width": 18,
         "height": 14
       },
@@ -15578,8 +15578,8 @@
       "source": "/assets/debris/p_d7282ffb08.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3366,
-        "y": 8437,
+        "x": 2966,
+        "y": 8435,
         "width": 64,
         "height": 51
       },
@@ -15603,8 +15603,8 @@
       "source": "/assets/debris/p_da50d28004.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1564,
-        "y": 8499,
+        "x": 1159,
+        "y": 8495,
         "width": 16,
         "height": 44
       },
@@ -15628,8 +15628,8 @@
       "source": "/assets/debris/p_dbf4398c27.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1127,
-        "y": 8587,
+        "x": 694,
+        "y": 8581,
         "width": 14,
         "height": 16
       },
@@ -15653,8 +15653,8 @@
       "source": "/assets/debris/p_dc1422198d.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1234,
-        "y": 8549,
+        "x": 828,
+        "y": 8545,
         "width": 38,
         "height": 31
       },
@@ -15678,8 +15678,8 @@
       "source": "/assets/debris/p_dc39feabb3.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2478,
-        "y": 8359,
+        "x": 2028,
+        "y": 8358,
         "width": 34,
         "height": 66
       },
@@ -15703,8 +15703,8 @@
       "source": "/assets/debris/p_dccbeae741.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3488,
-        "y": 8549,
+        "x": 3082,
+        "y": 8545,
         "width": 32,
         "height": 22
       },
@@ -15728,8 +15728,8 @@
       "source": "/assets/debris/p_ddb8193fd8.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1215,
-        "y": 8587,
+        "x": 782,
+        "y": 8581,
         "width": 11,
         "height": 15
       },
@@ -15753,8 +15753,8 @@
       "source": "/assets/debris/p_de64860a8f.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 520,
-        "y": 8549,
+        "x": 114,
+        "y": 8545,
         "width": 22,
         "height": 35
       },
@@ -15778,8 +15778,8 @@
       "source": "/assets/debris/p_df66302c51.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1542,
-        "y": 8587,
+        "x": 1109,
+        "y": 8581,
         "width": 18,
         "height": 11
       },
@@ -15803,8 +15803,8 @@
       "source": "/assets/debris/p_e1a8a57c11.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1142,
-        "y": 8587,
+        "x": 709,
+        "y": 8581,
         "width": 23,
         "height": 16
       },
@@ -15828,8 +15828,8 @@
       "source": "/assets/debris/p_e2eff29715.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 278,
-        "y": 8587,
+        "x": 3937,
+        "y": 8545,
         "width": 21,
         "height": 19
       },
@@ -15853,8 +15853,8 @@
       "source": "/assets/debris/p_e4fb71ef89.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1259,
-        "y": 8587,
+        "x": 826,
+        "y": 8581,
         "width": 14,
         "height": 14
       },
@@ -15878,8 +15878,8 @@
       "source": "/assets/debris/p_e607f80162.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 477,
-        "y": 8587,
+        "x": 44,
+        "y": 8581,
         "width": 10,
         "height": 18
       },
@@ -15903,8 +15903,8 @@
       "source": "/assets/debris/p_e7166ef665.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3326,
-        "y": 8359,
+        "x": 2876,
+        "y": 8358,
         "width": 96,
         "height": 63
       },
@@ -15928,8 +15928,8 @@
       "source": "/assets/debris/p_e86273371a.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1328,
-        "y": 8499,
+        "x": 923,
+        "y": 8495,
         "width": 55,
         "height": 45
       },
@@ -15953,8 +15953,8 @@
       "source": "/assets/debris/p_e8e6b6bc51.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1312,
-        "y": 8587,
+        "x": 879,
+        "y": 8581,
         "width": 18,
         "height": 13
       },
@@ -15978,8 +15978,8 @@
       "source": "/assets/debris/p_e97c99379c.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 859,
-        "y": 8549,
+        "x": 453,
+        "y": 8545,
         "width": 20,
         "height": 33
       },
@@ -16003,8 +16003,8 @@
       "source": "/assets/debris/p_e9ba1092f2.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1,
-        "y": 8437,
+        "x": 3642,
+        "y": 8358,
         "width": 75,
         "height": 61
       },
@@ -16028,8 +16028,8 @@
       "source": "/assets/debris/p_ea5a815264.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 300,
-        "y": 8587,
+        "x": 3959,
+        "y": 8545,
         "width": 22,
         "height": 19
       },
@@ -16053,8 +16053,8 @@
       "source": "/assets/debris/p_eaa76710b0.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3046,
-        "y": 8549,
+        "x": 2640,
+        "y": 8545,
         "width": 82,
         "height": 23
       },
@@ -16078,8 +16078,8 @@
       "source": "/assets/debris/p_eaee3571e2.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 893,
-        "y": 8587,
+        "x": 460,
+        "y": 8581,
         "width": 19,
         "height": 17
       },
@@ -16103,8 +16103,8 @@
       "source": "/assets/debris/p_ef325bb642.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 57,
-        "y": 8587,
+        "x": 3716,
+        "y": 8545,
         "width": 54,
         "height": 20
       },
@@ -16128,8 +16128,8 @@
       "source": "/assets/debris/p_ef6a28b204.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 740,
-        "y": 8549,
+        "x": 334,
+        "y": 8545,
         "width": 48,
         "height": 34
       },
@@ -16153,8 +16153,8 @@
       "source": "/assets/debris/p_f1f0af64db.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 488,
-        "y": 8587,
+        "x": 55,
+        "y": 8581,
         "width": 16,
         "height": 18
       },
@@ -16178,8 +16178,8 @@
       "source": "/assets/debris/p_f205adaec4.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3225,
-        "y": 8499,
+        "x": 2820,
+        "y": 8495,
         "width": 62,
         "height": 41
       },
@@ -16203,8 +16203,8 @@
       "source": "/assets/debris/p_f33d2ae03d.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3431,
-        "y": 8437,
+        "x": 3031,
+        "y": 8435,
         "width": 64,
         "height": 51
       },
@@ -16228,8 +16228,8 @@
       "source": "/assets/debris/p_f69b000052.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1227,
-        "y": 8587,
+        "x": 794,
+        "y": 8581,
         "width": 12,
         "height": 15
       },
@@ -16253,8 +16253,8 @@
       "source": "/assets/debris/p_f83cb09f40.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 465,
-        "y": 8437,
+        "x": 65,
+        "y": 8435,
         "width": 63,
         "height": 59
       },
@@ -16278,8 +16278,8 @@
       "source": "/assets/debris/p_f8d9b01f23.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1181,
-        "y": 8437,
+        "x": 781,
+        "y": 8435,
         "width": 62,
         "height": 57
       },
@@ -16303,8 +16303,8 @@
       "source": "/assets/debris/p_f94b237526.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1775,
-        "y": 8437,
+        "x": 1375,
+        "y": 8435,
         "width": 88,
         "height": 55
       },
@@ -16328,7 +16328,7 @@
       "source": "/assets/debris/p_fa0f86f6b0.png",
       "dataTiles": "2x2x1",
       "frame": {
-        "x": 1359,
+        "x": 985,
         "y": 7924,
         "width": 208,
         "height": 121
@@ -16353,8 +16353,8 @@
       "source": "/assets/debris/p_fb2b99758f.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1384,
-        "y": 8499,
+        "x": 979,
+        "y": 8495,
         "width": 49,
         "height": 45
       },
@@ -16378,8 +16378,8 @@
       "source": "/assets/debris/p_fb387f9bee.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1551,
-        "y": 8437,
+        "x": 1151,
+        "y": 8435,
         "width": 92,
         "height": 56
       },
@@ -16403,8 +16403,8 @@
       "source": "/assets/debris/p_fdd5cf77dc.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3288,
-        "y": 8499,
+        "x": 2883,
+        "y": 8495,
         "width": 62,
         "height": 41
       },
@@ -16428,8 +16428,8 @@
       "source": "/assets/debris/p_fde55d908e.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1672,
-        "y": 8359,
+        "x": 1222,
+        "y": 8358,
         "width": 68,
         "height": 72
       },
@@ -16453,8 +16453,8 @@
       "source": "/assets/debris/p_ffc1060e14.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 505,
-        "y": 8587,
+        "x": 72,
+        "y": 8581,
         "width": 24,
         "height": 18
       },
@@ -18435,8 +18435,8 @@
       "source": "/assets/field/block_buried_chest-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2861,
-        "y": 8050,
+        "x": 2540,
+        "y": 8049,
         "width": 210,
         "height": 106
       },
@@ -18485,7 +18485,7 @@
       "source": "/assets/field/block_collapsed_wall-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2704,
+        "x": 2461,
         "y": 7780,
         "width": 235,
         "height": 129
@@ -18610,7 +18610,7 @@
       "source": "/assets/field/block_flower_bed.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1084,
+        "x": 841,
         "y": 7780,
         "width": 242,
         "height": 142
@@ -18780,37 +18780,12 @@
       "sway": null
     },
     {
-      "id": "field_block_mushroom_ring",
-      "kind": "entity",
-      "source": "/assets/field/block_mushroom_ring.png",
-      "dataTiles": "2x2x1",
-      "frame": {
-        "x": 1,
-        "y": 7780,
-        "width": 242,
-        "height": 143
-      },
-      "frames": null,
-      "anchor": {
-        "x": 0.5,
-        "y": 1.0
-      },
-      "ink": {
-        "x": -0.378125,
-        "y": -0.514841,
-        "width": 0.75625,
-        "height": 0.446417
-      },
-      "colorVariants": 1,
-      "sway": null
-    },
-    {
       "id": "field_block_mushrooms",
       "kind": "entity",
       "source": "/assets/field/block_mushrooms.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1327,
+        "x": 1084,
         "y": 7780,
         "width": 163,
         "height": 141
@@ -18835,8 +18810,8 @@
       "source": "/assets/field/block_mushrooms-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 158,
-        "y": 8050,
+        "x": 3748,
+        "y": 7924,
         "width": 163,
         "height": 115
       },
@@ -18860,7 +18835,7 @@
       "source": "/assets/field/block_old_well.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 244,
+        "x": 1,
         "y": 7780,
         "width": 295,
         "height": 143
@@ -18910,7 +18885,7 @@
       "source": "/assets/field/block_peat_puddle.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 540,
+        "x": 297,
         "y": 7780,
         "width": 221,
         "height": 143
@@ -18935,8 +18910,8 @@
       "source": "/assets/field/block_peat_puddle-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 399,
-        "y": 8166,
+        "x": 199,
+        "y": 8165,
         "width": 221,
         "height": 102
       },
@@ -18985,8 +18960,8 @@
       "source": "/assets/field/block_shield_grave-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3283,
-        "y": 8050,
+        "x": 2962,
+        "y": 8049,
         "width": 263,
         "height": 104
       },
@@ -19035,7 +19010,7 @@
       "source": "/assets/field/block_signpost_mx-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 375,
+        "x": 1,
         "y": 7924,
         "width": 155,
         "height": 124
@@ -19085,7 +19060,7 @@
       "source": "/assets/field/block_signpost_my-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 531,
+        "x": 157,
         "y": 7924,
         "width": 155,
         "height": 124
@@ -19135,7 +19110,7 @@
       "source": "/assets/field/block_signpost_px-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 687,
+        "x": 313,
         "y": 7924,
         "width": 155,
         "height": 124
@@ -19185,7 +19160,7 @@
       "source": "/assets/field/block_signpost_py-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 843,
+        "x": 469,
         "y": 7924,
         "width": 155,
         "height": 124
@@ -19210,8 +19185,8 @@
       "source": "/assets/field/block_tall_grass.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3340,
-        "y": 8166,
+        "x": 3140,
+        "y": 8165,
         "width": 156,
         "height": 91
       },
@@ -19235,8 +19210,8 @@
       "source": "/assets/field/block_tall_grass-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2319,
-        "y": 8166,
+        "x": 2119,
+        "y": 8165,
         "width": 156,
         "height": 96
       },
@@ -19260,8 +19235,8 @@
       "source": "/assets/field/block_tall_grass_2.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1408,
-        "y": 8166,
+        "x": 1208,
+        "y": 8165,
         "width": 158,
         "height": 99
       },
@@ -19285,8 +19260,8 @@
       "source": "/assets/field/block_tall_grass_2-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2160,
-        "y": 8166,
+        "x": 1960,
+        "y": 8165,
         "width": 158,
         "height": 97
       },
@@ -19310,8 +19285,8 @@
       "source": "/assets/field/block_tall_grass_3.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 676,
-        "y": 8269,
+        "x": 399,
+        "y": 8268,
         "width": 116,
         "height": 88
       },
@@ -19335,8 +19310,8 @@
       "source": "/assets/field/block_tall_grass_3-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2929,
-        "y": 8166,
+        "x": 2729,
+        "y": 8165,
         "width": 116,
         "height": 93
       },
@@ -19360,8 +19335,8 @@
       "source": "/assets/field/block_tall_grass_4.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1323,
-        "y": 8166,
+        "x": 1123,
+        "y": 8165,
         "width": 84,
         "height": 101
       },
@@ -19385,8 +19360,8 @@
       "source": "/assets/field/block_tall_grass_4-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3547,
-        "y": 8050,
+        "x": 3226,
+        "y": 8049,
         "width": 85,
         "height": 104
       },
@@ -19410,8 +19385,8 @@
       "source": "/assets/field/block_tall_grass_5.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 793,
-        "y": 8269,
+        "x": 516,
+        "y": 8268,
         "width": 160,
         "height": 88
       },
@@ -19435,8 +19410,8 @@
       "source": "/assets/field/block_tall_grass_5-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 290,
-        "y": 8359,
+        "x": 3924,
+        "y": 8268,
         "width": 160,
         "height": 77
       },
@@ -20335,8 +20310,8 @@
       "source": "/assets/groundedgelayer/block_1.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2836,
-        "y": 8437,
+        "x": 2436,
+        "y": 8435,
         "width": 59,
         "height": 53
       },
@@ -20410,8 +20385,8 @@
       "source": "/assets/groundedgelayer/block_12.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 322,
-        "y": 8050,
+        "x": 1,
+        "y": 8049,
         "width": 206,
         "height": 115
       },
@@ -20435,8 +20410,8 @@
       "source": "/assets/groundedgelayer/block_13.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 529,
-        "y": 8050,
+        "x": 208,
+        "y": 8049,
         "width": 320,
         "height": 115
       },
@@ -20510,8 +20485,8 @@
       "source": "/assets/groundedgelayer/block_2.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3612,
-        "y": 8499,
+        "x": 3207,
+        "y": 8495,
         "width": 97,
         "height": 40
       },
@@ -20535,7 +20510,7 @@
       "source": "/assets/groundedgelayer/block_3.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2873,
+        "x": 2499,
         "y": 7924,
         "width": 206,
         "height": 118
@@ -20560,8 +20535,8 @@
       "source": "/assets/groundedgelayer/block_4.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2091,
-        "y": 8437,
+        "x": 1691,
+        "y": 8435,
         "width": 56,
         "height": 54
       },
@@ -20585,8 +20560,8 @@
       "source": "/assets/groundedgelayer/block_5.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2148,
-        "y": 8437,
+        "x": 1748,
+        "y": 8435,
         "width": 320,
         "height": 54
       },
@@ -20610,7 +20585,7 @@
       "source": "/assets/groundedgelayer/block_6.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2136,
+        "x": 1762,
         "y": 7924,
         "width": 211,
         "height": 119
@@ -20635,7 +20610,7 @@
       "source": "/assets/groundedgelayer/block_7.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2348,
+        "x": 1974,
         "y": 7924,
         "width": 320,
         "height": 119
@@ -20660,8 +20635,8 @@
       "source": "/assets/groundedgelayer/block_8.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3963,
-        "y": 8499,
+        "x": 3558,
+        "y": 8495,
         "width": 90,
         "height": 38
       },
@@ -20685,8 +20660,8 @@
       "source": "/assets/groundedgelayer/block_9.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1160,
-        "y": 8050,
+        "x": 839,
+        "y": 8049,
         "width": 204,
         "height": 112
       },
@@ -22867,7 +22842,7 @@
       "source": "/assets/house/block_garden_fence_x.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3639,
+        "x": 3265,
         "y": 7924,
         "width": 162,
         "height": 116
@@ -22892,7 +22867,7 @@
       "source": "/assets/house/block_garden_fence_y.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3802,
+        "x": 3428,
         "y": 7924,
         "width": 162,
         "height": 116
@@ -38982,8 +38957,8 @@
       "source": "/assets/rock/block.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2779,
-        "y": 8549,
+        "x": 2373,
+        "y": 8545,
         "width": 33,
         "height": 24
       },
@@ -39007,8 +38982,8 @@
       "source": "/assets/rock/block-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2813,
-        "y": 8549,
+        "x": 2407,
+        "y": 8545,
         "width": 33,
         "height": 24
       },
@@ -39032,8 +39007,8 @@
       "source": "/assets/rock/block_2.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1001,
-        "y": 8499,
+        "x": 596,
+        "y": 8495,
         "width": 74,
         "height": 46
       },
@@ -39057,8 +39032,8 @@
       "source": "/assets/rock/block_2-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3710,
-        "y": 8499,
+        "x": 3305,
+        "y": 8495,
         "width": 73,
         "height": 40
       },
@@ -39082,8 +39057,8 @@
       "source": "/assets/rock/block_3.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2067,
-        "y": 8499,
+        "x": 1662,
+        "y": 8495,
         "width": 67,
         "height": 43
       },
@@ -39107,8 +39082,8 @@
       "source": "/assets/rock/block_3-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2135,
-        "y": 8499,
+        "x": 1730,
+        "y": 8495,
         "width": 67,
         "height": 43
       },
@@ -39132,8 +39107,8 @@
       "source": "/assets/rock/block_4.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3496,
-        "y": 8437,
+        "x": 3096,
+        "y": 8435,
         "width": 65,
         "height": 51
       },
@@ -39157,8 +39132,8 @@
       "source": "/assets/rock/block_4-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 406,
-        "y": 8499,
+        "x": 1,
+        "y": 8495,
         "width": 65,
         "height": 49
       },
@@ -39182,8 +39157,8 @@
       "source": "/assets/rock/block_5.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2864,
-        "y": 8359,
+        "x": 2414,
+        "y": 8358,
         "width": 100,
         "height": 65
       },
@@ -39207,8 +39182,8 @@
       "source": "/assets/rock/block_5-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3836,
-        "y": 8437,
+        "x": 3436,
+        "y": 8435,
         "width": 100,
         "height": 50
       },
@@ -39232,8 +39207,8 @@
       "source": "/assets/rock/block_6.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3079,
-        "y": 8437,
+        "x": 2679,
+        "y": 8435,
         "width": 164,
         "height": 52
       },
@@ -39257,8 +39232,8 @@
       "source": "/assets/rock/block_6-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1244,
-        "y": 8437,
+        "x": 844,
+        "y": 8435,
         "width": 164,
         "height": 57
       },
@@ -39282,8 +39257,8 @@
       "source": "/assets/rock/block_7.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2778,
-        "y": 8269,
+        "x": 2501,
+        "y": 8268,
         "width": 127,
         "height": 81
       },
@@ -39307,8 +39282,8 @@
       "source": "/assets/rock/block_7-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1544,
-        "y": 8359,
+        "x": 1094,
+        "y": 8358,
         "width": 127,
         "height": 73
       },
@@ -39332,8 +39307,8 @@
       "source": "/assets/rock/block_8.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 621,
-        "y": 8166,
+        "x": 421,
+        "y": 8165,
         "width": 139,
         "height": 102
       },
@@ -39357,8 +39332,8 @@
       "source": "/assets/rock/block_8-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1238,
-        "y": 8269,
+        "x": 961,
+        "y": 8268,
         "width": 139,
         "height": 87
       },
@@ -39382,8 +39357,8 @@
       "source": "/assets/rock/block_9.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1378,
-        "y": 8269,
+        "x": 1101,
+        "y": 8268,
         "width": 64,
         "height": 87
       },
@@ -39407,8 +39382,8 @@
       "source": "/assets/rock/block_9-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3423,
-        "y": 8359,
+        "x": 2973,
+        "y": 8358,
         "width": 65,
         "height": 63
       },
@@ -39457,8 +39432,8 @@
       "source": "/assets/rock/block_sand.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3629,
-        "y": 8269,
+        "x": 3352,
+        "y": 8268,
         "width": 107,
         "height": 79
       },
@@ -39482,8 +39457,8 @@
       "source": "/assets/rock/block_sand-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1187,
-        "y": 8359,
+        "x": 737,
+        "y": 8358,
         "width": 107,
         "height": 74
       },
@@ -39507,8 +39482,8 @@
       "source": "/assets/rock/block_sand_2.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 954,
-        "y": 8269,
+        "x": 677,
+        "y": 8268,
         "width": 106,
         "height": 88
       },
@@ -39532,8 +39507,8 @@
       "source": "/assets/rock/block_sand_2-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1295,
-        "y": 8359,
+        "x": 845,
+        "y": 8358,
         "width": 106,
         "height": 74
       },
@@ -39557,8 +39532,8 @@
       "source": "/assets/rock/block_sand_3.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 278,
-        "y": 8269,
+        "x": 1,
+        "y": 8268,
         "width": 95,
         "height": 89
       },
@@ -39582,8 +39557,8 @@
       "source": "/assets/rock/block_sand_3-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3633,
-        "y": 8050,
+        "x": 3312,
+        "y": 8049,
         "width": 95,
         "height": 104
       },
@@ -43007,7 +42982,7 @@
       "source": "/assets/tundra/block_bush.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1491,
+        "x": 1248,
         "y": 7780,
         "width": 202,
         "height": 140
@@ -43057,8 +43032,8 @@
       "source": "/assets/tundra/block_bush_2.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2546,
-        "y": 8050,
+        "x": 2225,
+        "y": 8049,
         "width": 116,
         "height": 107
       },
@@ -43082,8 +43057,8 @@
       "source": "/assets/tundra/block_bush_2-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2570,
-        "y": 8269,
+        "x": 2293,
+        "y": 8268,
         "width": 116,
         "height": 84
       },
@@ -43107,8 +43082,8 @@
       "source": "/assets/tundra/block_drift.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3689,
-        "y": 8359,
+        "x": 3239,
+        "y": 8358,
         "width": 174,
         "height": 62
       },
@@ -43132,8 +43107,8 @@
       "source": "/assets/tundra/block_drift-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3264,
-        "y": 8269,
+        "x": 2987,
+        "y": 8268,
         "width": 174,
         "height": 80
       },
@@ -43257,8 +43232,8 @@
       "source": "/assets/tundra/block_rock.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2469,
-        "y": 8437,
+        "x": 2069,
+        "y": 8435,
         "width": 65,
         "height": 54
       },
@@ -43282,8 +43257,8 @@
       "source": "/assets/tundra/block_rock-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 3244,
-        "y": 8437,
+        "x": 2844,
+        "y": 8435,
         "width": 65,
         "height": 52
       },
@@ -43307,8 +43282,8 @@
       "source": "/assets/tundra/block_rock_2.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 1864,
-        "y": 8437,
+        "x": 1464,
+        "y": 8435,
         "width": 109,
         "height": 55
       },
@@ -43332,8 +43307,8 @@
       "source": "/assets/tundra/block_rock_2-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2896,
-        "y": 8437,
+        "x": 2496,
+        "y": 8435,
         "width": 109,
         "height": 53
       },
@@ -43357,8 +43332,8 @@
       "source": "/assets/tundra/block_rock_small.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2482,
-        "y": 8549,
+        "x": 2076,
+        "y": 8545,
         "width": 33,
         "height": 26
       },
@@ -43382,8 +43357,8 @@
       "source": "/assets/tundra/block_rock_small-reflection.png",
       "dataTiles": "1x1x1",
       "frame": {
-        "x": 2516,
-        "y": 8549,
+        "x": 2110,
+        "y": 8545,
         "width": 33,
         "height": 26
       },

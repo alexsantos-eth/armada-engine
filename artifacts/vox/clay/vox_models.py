@@ -1097,16 +1097,6 @@ def flower_pots_sand():
     return out
 
 
-def mushroom_ring():
-    """mushroom_ring: a fairy ring of toadstools and small mushrooms round a moss heart over 2 x 2 tiles."""
-    out = put("moss_patch", 64, 64, 0)
-    for k in range(8):
-        a = k * math.pi / 4
-        x, y = 64 + 62 * math.cos(a), 64 + 62 * math.sin(a)
-        out += put("toadstool", x, y, 0, "red" if k % 3 else "tan") if k % 2 == 0 else put("mushroom", x, y, 0, collect=False)
-    return out
-
-
 def leaf_litter():
     """leaf_litter: fallen leaves in ochre and rust over 2 x 2 tiles, with two small mushrooms and a pebble."""
     spots = ((0, 0), (50, 30), (110, 10), (160, 50), (20, 90), (80, 80), (140, 110), (0, 150), (60, 150), (120, 160), (170, 150), (90, 30))
@@ -1190,7 +1180,6 @@ MODELS = {
     "flower_meadow": (flower_meadow, (2, 2, 1), "field/block_flower_meadow.png"),
     "flower_pots": (flower_pots, (2, 2, 1), "field/block_flower_pots.png"),
     "flower_pots_sand": (flower_pots_sand, (2, 2, 1), "field/block_flower_pots_sand.png"),
-    "mushroom_ring": (mushroom_ring, (2, 2, 1), "field/block_mushroom_ring.png"),
     "leaf_litter": (leaf_litter, (2, 2, 1), "field/block_leaf_litter.png"),
     "flower_bed": (lambda: flower_bed(("red", "yellow", "white"), False), (1, 1, 1), "field/block_flower_bed.png"),
     "flower_bed_2": (lambda: flower_bed(("pink", "white", "yellow"), True), (1, 1, 1), "field/block_flower_bed_2.png"),
