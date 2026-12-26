@@ -59,7 +59,7 @@ Lo fuerte que suena el mundo desde donde está el jugador. Puro; el cliente junt
 - `bird_level(phase)` — Cuánto cantan los pájaros: más al amanecer, menos de día, poco al atardecer, nada de noche.
 - `bird_call_due(level, elapsed_ms, since_last_ms, roll)` — Si canta un pájaro ahora: nunca antes de `BIRD_CALL_GAP_MS` (dos minutos) desde el último, y pasado ese hueco con una probabilidad por minuto de `BIRD_CALLS_PER_MINUTE` por `level`. Con muchos árboles al amanecer sale un canto cada tres minutos más o menos; con pocos, más espaciado. Los pájaros no son un fondo continuo.
 - `geyser_level(gain, blow)` — Un géiser: `GEYSER_QUIET` del volumen mientras solo humea, entero en lo alto de la erupción.
-- `footfall_of(kind)` y `footfall_sounds(before, npcs, listener)` — La pisada de cada animal y las de los que pisaron desde `before` (ids y `Npc::footfalls`): una por tipo, al volumen del más cercano, para que una manada no se amontone; los que no se oyen quedan fuera.
+- `footfall_of(kind)` y `footfall_sounds(before, npcs, listener)` — La pisada de cada animal y las de los que pisaron desde `before` (ids y `Npc::footfalls`): una por tipo, al volumen del más cercano, para que una manada no se amontone; los que no se oyen quedan fuera. Ni la gallina, el ciervo ni el pájaro tienen pisada propia.
 - Constantes: `HEARING_NEAR`, `HEARING_FAR`, `AMBIENT_EASE_HALF_LIFE_MS`, `BIRDS_PER_TREE` (lo que suma un árbol al canto), `BIRD_CALL_GAP_MS`, `BIRD_CALLS_PER_MINUTE`, `GEYSER_QUIET`.
 
 #### Funciones y métodos
