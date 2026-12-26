@@ -1,0 +1,152 @@
+{
+  "world": "blank",
+  "window": [
+    1280,
+    800
+  ],
+  "zoom": 1.0,
+  "phase": "day",
+  "centre": [
+    16,
+    16
+  ],
+  "player": [
+    16,
+    16
+  ],
+  "hideWisp": true,
+  "edits": [
+    {
+      "place": {
+        "at": [
+          14,
+          14
+        ],
+        "blueprint": "pebble_field"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          17,
+          14
+        ],
+        "blueprint": "stone_garden"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          20,
+          14
+        ],
+        "blueprint": "grass_meadow"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          14,
+          17
+        ],
+        "material": "ground"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          14,
+          18
+        ],
+        "material": "ground"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          15,
+          17
+        ],
+        "material": "ground"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          15,
+          18
+        ],
+        "material": "ground"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          14,
+          17
+        ],
+        "blueprint": "grass_dry"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          17,
+          17
+        ],
+        "blueprint": "flower_meadow"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          20,
+          20
+        ],
+        "blueprint": "leaf_litter"
+      }
+    }
+  ],
+  "steps": [
+    "settle",
+    {
+      "teleport": [
+        16,
+        16
+      ]
+    },
+    {
+      "wait": {
+        "frames": 15
+      }
+    },
+    {
+      "shot": "decor-2x2.png"
+    },
+    {
+      "teleport": [
+        20,
+        20
+      ]
+    },
+    {
+      "walk": {
+        "dir": [
+          -1,
+          0
+        ],
+        "frames": 30
+      }
+    },
+    {
+      "wait": {
+        "frames": 10
+      }
+    },
+    {
+      "shot": "decor-2x2-walk.png"
+    }
+  ],
+  "out": "shots",
+  "maxFrames": 1500
+}
