@@ -214,6 +214,7 @@ Las pisadas de los NPCs suenan en `step_npcs` (`frame.rs`): guarda `Npc::footfal
 #### Tipos
 
 - [`Game`](state.rs) — El juego compuesto: manager, archivo de guardado, jugador, cámara, stepper, reloj del mundo (`clock`), override de fase (`phase_override`), arte, sombras, polvo, cola de dibujo, servicios (audio, UI, perf), los controles táctiles (`touch`), las métricas de casilla (`tile_metrics`), el jetpack (`jetpack`, si lo lleva puesto), el catálogo de items (`items`), lo que lleva el jugador (`carried`, guardado en `systems.inventory`), la recolección en curso (`harvester`, `harvest_status`, `gain_note`, `impacts`), los montones del suelo (`drops`, guardados en `systems.drops`, y su vista `drop_views`) y la sesión de edición (`maker`, solo en la ruta del editor).
+  - `render_scale` (`RenderScale`) decide a cuánto de la pantalla se dibuja la escena según los fotogramas perdidos; el bucle de fotogramas redimensiona con él los tres targets (escena, profundidad y luz) y la interfaz se dibuja aparte a resolución completa.
   - Audio: `MacroquadAudio` carga los veinticuatro WAVs de `content/sounds/` al arrancar (catorce sueltos, nueve bucles del jugador y dos fondos); `last_motion` es la memoria de una pasada por fotograma para los bucles.
   - Firma: `pub(crate) struct Game { ... }`
 

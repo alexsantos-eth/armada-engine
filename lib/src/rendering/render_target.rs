@@ -18,6 +18,15 @@ fn scene_camera(width: f32, height: f32) -> Camera2D {
     Camera2D::from_display_rect(Rect::new(0.0, 0.0, width, height))
 }
 
+/// The filter a target is stretched with: linear when `smooth`, nearest to keep every pixel.
+fn filter_for(smooth: bool) -> FilterMode {
+    if smooth {
+        FilterMode::Linear
+    } else {
+        FilterMode::Nearest
+    }
+}
+
 fn present_params(width: f32, height: f32) -> DrawTextureParams {
     DrawTextureParams {
         dest_size: Some(vec2(width, height)),
@@ -30,6 +39,8 @@ fn present_params(width: f32, height: f32) -> DrawTextureParams {
 pub struct SceneTarget {
     target: RenderTarget,
     size: (u32, u32),
+    /// Whether the texture is stretched with a linear filter, as it is when drawn smaller than the screen.
+    smooth: bool,
 }
 
 impl SceneTarget {
@@ -38,7 +49,11 @@ impl SceneTarget {
         let size = render_target_size(width, height);
         let target = render_target(size.0, size.1);
         target.texture.set_filter(FilterMode::Nearest);
-        Self { target, size }
+        Self {
+            target,
+            size,
+            smooth: false,
+        }
     }
 
     /// Reallocates only after the framebuffer's texture dimensions changed.
@@ -48,10 +63,18 @@ impl SceneTarget {
             return false;
         }
         let target = render_target(size.0, size.1);
-        target.texture.set_filter(FilterMode::Nearest);
+        target.texture.set_filter(filter_for(self.smooth));
         self.target = target;
         self.size = size;
         true
+    }
+
+    /// Stretches the target to the screen with a linear filter instead of nearest, and keeps that.
+    pub fn set_smooth(&mut self, smooth: bool) {
+        if smooth != self.smooth {
+            self.smooth = smooth;
+            self.target.texture.set_filter(filter_for(smooth));
+        }
     }
 
     /// Directs following scene drawing to this target.

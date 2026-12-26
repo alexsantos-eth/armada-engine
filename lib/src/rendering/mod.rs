@@ -5,5 +5,6 @@ pub mod glow_material;
 pub mod gpu_check;
 pub mod grade;
 pub mod lens;
+pub mod render_scale;
 pub mod render_target;
 pub mod scene_material;

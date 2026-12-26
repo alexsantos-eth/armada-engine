@@ -63,6 +63,8 @@ pub(crate) struct FrameClock {
     samples: usize,
     cursor: usize,
     debt_ms: f64,
+    /// The last gap between rendering updates, before any pacing.
+    raw_ms: f64,
 }
 
 impl FrameClock {
@@ -74,12 +76,19 @@ impl FrameClock {
             samples: 0,
             cursor: 0,
             debt_ms: 0.0,
+            raw_ms: DEFAULT_FRAME_MS,
         }
+    }
+
+    /// The gap the last frame really took, which the pacing leaves out.
+    pub(crate) fn raw_ms(&self) -> f64 {
+        self.raw_ms
     }
 
     /// How long this frame should count as, in milliseconds.
     pub(crate) fn tick(&mut self, timestamp_seconds: Option<f64>, fallback_ms: f64) -> f64 {
         let raw_ms = self.measure_ms(timestamp_seconds, fallback_ms);
+        self.raw_ms = raw_ms;
         self.record(raw_ms);
         match self.cadence_ms() {
             Some(cadence_ms) => self.paced_ms(raw_ms, cadence_ms),

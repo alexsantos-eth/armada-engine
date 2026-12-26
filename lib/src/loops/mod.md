@@ -51,10 +51,13 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 - [`FrameClock::tick`](clock.rs) — Cuánto cuenta que duró este fotograma, en milisegundos: parte del timestamp del navegador cuando lo hay y de la medición de la ventana cuando no, y le aplica el marcado de paso.
   - Firma: `pub(crate) fn tick(&mut self, timestamp_seconds: Option<f64>, fallback_ms: f64) -> f64 {`
 
+- [`FrameClock::raw_ms`](clock.rs) — Lo que tardó de verdad el último fotograma, sin el marcado de paso: es lo que mira `RenderScale` para saber si el móvil perdió un refresco.
+  - Firma: `pub(crate) fn raw_ms(&self) -> f64 {`
+
 #### Tipos
 
 - [`FrameClock`](clock.rs) — El reloj del fotograma: el instante anterior, la ventana de mediciones de la que sale la cadencia y el tiempo que un fotograma aplazado todavía debe.
-  - Firma: `pub(crate) struct FrameClock { last_seconds: Option<f64>, history: [f64; HISTORY_LEN], samples: usize, cursor: usize, debt_ms: f64 }`
+  - Firma: `pub(crate) struct FrameClock { last_seconds: Option<f64>, history: [f64; HISTORY_LEN], samples: usize, cursor: usize, debt_ms: f64, raw_ms: f64 }`
 
 ## Detalles de implementación
 

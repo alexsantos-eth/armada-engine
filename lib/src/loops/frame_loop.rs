@@ -93,9 +93,15 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
         game.fire_response = crate::lighting::fire_light::light_response(&grade);
         game.night_share = crate::lighting::fire_light::night_share(&grade);
 
-        game.scene_target.resize(width, height);
-        game.depth_target.resize(width, height);
-        game.glow_target.resize(width, height);
+        let scale = if scripted {
+            1.0
+        } else {
+            game.render_scale.observe(clock.raw_ms())
+        };
+        game.scene_target.set_smooth(scale < 1.0);
+        game.scene_target.resize(width * scale, height * scale);
+        game.depth_target.resize(width * scale, height * scale);
+        game.glow_target.resize(width * scale, height * scale);
         game.scene_target.begin();
         clear_background(Color::from_rgba(21, 29, 42, 255));
         let stats = game.collect_scene(&view);

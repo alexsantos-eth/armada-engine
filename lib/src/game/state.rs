@@ -80,6 +80,8 @@ pub(crate) struct Game {
     pub(crate) material: Option<SceneMaterial>,
     pub(crate) grade: Option<GradeMaterial>,
     pub(crate) scene_target: SceneTarget,
+    /// How sharp the scene is drawn: it softens while the display misses frames.
+    pub(crate) render_scale: crate::rendering::render_scale::RenderScale,
     /// The depth pass's material; without it the blur falls back to the height on screen.
     pub(crate) depth_material: Option<DepthMaterial>,
     pub(crate) depth_target: DepthTarget,
@@ -660,6 +662,7 @@ impl Game {
             material,
             grade,
             scene_target: SceneTarget::new(screen_width(), screen_height()),
+            render_scale: crate::rendering::render_scale::RenderScale::new(),
             depth_material,
             depth_target: DepthTarget::new(screen_width(), screen_height()),
             glow_target: crate::rendering::glow_material::GlowTarget::new(

@@ -184,3 +184,11 @@ fn the_default_clock_is_a_new_one() {
 fn the_native_build_has_no_browser_timestamp() {
     assert!(frame_timestamp_seconds().is_none());
 }
+
+#[test]
+fn raw_ms_is_the_gap_before_any_pacing() {
+    let (mut clock, now) = settled_at(SIXTY_HZ_S);
+    clock.tick(Some(now + 0.05), 0.0);
+
+    assert!((clock.raw_ms() - 50.0).abs() < 1e-6);
+}

@@ -284,6 +284,28 @@ La lente del aspecto de maqueta, incluida en el fragmento de presentación. **Bo
 - [`BOKEH_TURN_GLSL`](lens.rs) — El GLSL del giro que cada píxel da a la espiral del bokeh: ruido de gradiente entrelazado.
   - Declaración: `pub const BOKEH_TURN_GLSL: &str = r#" mat2 bokehTurn();`
 
+### `render_scale.rs`
+
+La resolución dinámica de la escena. `RenderScale` cuenta, por ventanas de `WINDOW_FRAMES` (dos segundos a 60 fps), los fotogramas que tardaron más de `MISSED_FRAME_MS` (un refresco perdido a 60 Hz); con `MISSES_TO_DROP` o más baja un paso de `SCALE_STEPS` (1, 0,85, 0,72) y tras `CALM_WINDOWS_TO_RISE` ventanas limpias prueba a subir uno. Si la prueba de subir falla, la espera se duplica (hasta `MAX_CALM_WINDOWS`). Un fotograma de `HIDDEN_FRAME_MS` o más es una pestaña dormida y no cuenta. Las escenas guionizadas no la usan (siempre 1). Solo se redimensionan los targets de escena, profundidad y luz: la interfaz se dibuja después sobre el framebuffer a resolución completa.
+
+#### Funciones y métodos
+
+- [`RenderScale::new`](render_scale.rs) — Empieza a máxima nitidez.
+  - Firma: `pub fn new() -> Self {`
+
+- [`RenderScale::scale`](render_scale.rs) — La parte del tamaño de la pantalla a la que se dibuja la escena ahora.
+  - Firma: `pub fn scale(&self) -> f32 {`
+
+- [`RenderScale::observe`](render_scale.rs) — Cuenta un fotograma de `frame_ms` y devuelve la escala del siguiente.
+  - Firma: `pub fn observe(&mut self, frame_ms: f64) -> f32 {`
+
+#### Constantes
+
+- [`SCALE_STEPS`](render_scale.rs) — Los escalones de tamaño, del más nítido al más blando.
+  - Declaración: `pub const SCALE_STEPS: [f32; 3] = [1.0, 0.85, 0.72];`
+
+- [`MISSED_FRAME_MS`](render_scale.rs) / [`HIDDEN_FRAME_MS`](render_scale.rs) / [`WINDOW_FRAMES`](render_scale.rs) / [`MISSES_TO_DROP`](render_scale.rs) / [`CALM_WINDOWS_TO_RISE`](render_scale.rs) / [`MAX_CALM_WINDOWS`](render_scale.rs) — Los umbrales de la ventana: fotograma perdido, pestaña dormida, tamaño de ventana, pérdidas que bajan un escalón, ventanas limpias que suben y tope de la espera.
+
 ### `render_target.rs`
 
 #### Funciones y métodos
@@ -296,6 +318,9 @@ La lente del aspecto de maqueta, incluida en el fragmento de presentación. **Bo
 
 - [`SceneTarget::resize`](render_target.rs) — Solo vuelve a reservar el target cuando cambian sus dimensiones de textura.
   - Firma: `pub fn resize(&mut self, width: f32, height: f32) -> bool {`
+
+- [`SceneTarget::set_smooth`](render_target.rs) — Estira el target a la pantalla con filtro lineal (escena dibujada por debajo de la pantalla) o nearest (a resolución completa).
+  - Firma: `pub fn set_smooth(&mut self, smooth: bool) {`
 
 - [`SceneTarget::begin`](render_target.rs) — Dirige el dibujo de escena al target offscreen conservando el sistema de coordenadas en píxeles del framebuffer.
   - Firma: `pub fn begin(&self) {`
