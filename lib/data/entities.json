@@ -4238,60 +4238,6 @@
       }
     },
     {
-      "id": "flower_pots",
-      "asset": {
-        "sprite": "/assets/field/block_flower_pots.png"
-      },
-      "shape": {
-        "height": 1,
-        "length": 2,
-        "width": 2,
-        "axis": "x",
-        "collision": [
-          0.0,
-          0.0,
-          0.0,
-          0.0
-        ]
-      },
-      "placement": {
-        "surfaces": [
-          "grass",
-          "grass"
-        ],
-        "excludedSurfaces": [
-          "stairs"
-        ]
-      }
-    },
-    {
-      "id": "flower_pots_sand",
-      "asset": {
-        "sprite": "/assets/field/block_flower_pots_sand.png"
-      },
-      "shape": {
-        "height": 1,
-        "length": 2,
-        "width": 2,
-        "axis": "x",
-        "collision": [
-          0.0,
-          0.0,
-          0.0,
-          0.0
-        ]
-      },
-      "placement": {
-        "surfaces": [
-          "grass",
-          "grass"
-        ],
-        "excludedSurfaces": [
-          "stairs"
-        ]
-      }
-    },
-    {
       "id": "leaf_litter",
       "asset": {
         "drawUnderPlayer": true,

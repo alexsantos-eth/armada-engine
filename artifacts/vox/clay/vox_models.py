@@ -1078,25 +1078,6 @@ def flower_meadow():
     return out + scatter([("grass_tuft", 90, 120, "light"), ("grass_tuft", 140, 20, "green"), ("grass_tuft", 0, 90, "green")])
 
 
-def flower_pots():
-    """flower_pots: four terracotta pots in a loose square, each with its own plant: a sunflower, two
-    wildflowers and a sprout."""
-    out = []
-    for (x, y), plant in zip(((10, 10), (110, 0), (0, 110), (120, 120)), (("sunflower", ""), ("wildflower", "white"),
-                                                                           ("wildflower", "red"), ("sprout", ""))):
-        out += put("flower_pot", x, y, 0, "clay") + put(plant[0], x, y, 10, plant[1])
-    return out
-
-
-def flower_pots_sand():
-    """flower_pots_sand: five pale clay pots in a row over two tiles, with sunflowers and wildflowers."""
-    out = []
-    for k, (x, y) in enumerate(((-10, 20), (35, 50), (80, 80), (125, 110), (170, 140))):
-        out += put("flower_pot", x, y, 0, "sand")
-        out += (put("sunflower", x, y, 10) if k % 2 == 0 else put("wildflower", x, y, 10, "red" if k == 1 else "white"))
-    return out
-
-
 def leaf_litter():
     """leaf_litter: fallen leaves in ochre and rust over 2 x 2 tiles, with two small mushrooms and a pebble."""
     spots = ((0, 0), (50, 30), (110, 10), (160, 50), (20, 90), (80, 80), (140, 110), (0, 150), (60, 150), (120, 160), (170, 150), (90, 30))
@@ -1178,8 +1159,6 @@ MODELS = {
     "grass_meadow": (grass_meadow, (2, 2, 1), "field/block_grass_meadow.png"),
     "grass_dry": (grass_dry, (2, 2, 1), "barren/block_grass_dry.png"),
     "flower_meadow": (flower_meadow, (2, 2, 1), "field/block_flower_meadow.png"),
-    "flower_pots": (flower_pots, (2, 2, 1), "field/block_flower_pots.png"),
-    "flower_pots_sand": (flower_pots_sand, (2, 2, 1), "field/block_flower_pots_sand.png"),
     "leaf_litter": (leaf_litter, (2, 2, 1), "field/block_leaf_litter.png"),
     "flower_bed": (lambda: flower_bed(("red", "yellow", "white"), False), (1, 1, 1), "field/block_flower_bed.png"),
     "flower_bed_2": (lambda: flower_bed(("pink", "white", "yellow"), True), (1, 1, 1), "field/block_flower_bed_2.png"),

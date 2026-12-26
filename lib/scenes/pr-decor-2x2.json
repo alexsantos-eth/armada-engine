@@ -101,24 +101,6 @@
       "place": {
         "at": [
           20,
-          17
-        ],
-        "blueprint": "flower_pots"
-      }
-    },
-    {
-      "place": {
-        "at": [
-          14,
-          20
-        ],
-        "blueprint": "flower_pots_sand"
-      }
-    },
-    {
-      "place": {
-        "at": [
-          20,
           20
         ],
         "blueprint": "leaf_litter"
