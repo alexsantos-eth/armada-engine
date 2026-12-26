@@ -181,6 +181,7 @@ impl Game {
             },
             self.player.elevation + self.player.height,
         )));
+        self.npcs.set_watcher(Some(player));
         self.npcs.set_threat(
             (self.player.motion == iso::player::PlayerMotionType::Running).then_some(player),
         );

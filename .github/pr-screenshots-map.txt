@@ -114,13 +114,14 @@ lib/assets/tundra/*                 | pr-tundra
 lib/assets/stairs/*                 | pr-stairs-no-plants
 
 # NPCs
-lib/src/npc/*                       | pr-chicken pr-rabbit pr-deer npc-silhouette-shadow
-lib/crates/iso/src/npc/*            | pr-chicken pr-rabbit pr-deer
-lib/crates/iso/src/ai/*             | pr-chicken pr-rabbit pr-deer
+lib/src/npc/*                       | pr-chicken pr-rabbit pr-deer pr-bird npc-silhouette-shadow
+lib/crates/iso/src/npc/*            | pr-chicken pr-rabbit pr-deer pr-bird
+lib/crates/iso/src/ai/*             | pr-chicken pr-rabbit pr-deer pr-bird
 lib/assets/chicken/*                | pr-chicken
 lib/assets/hen/*                    | pr-chicken
 lib/assets/rabbit/*                 | pr-rabbit
 lib/assets/deer/*                   | pr-deer
+lib/assets/bird/*                   | pr-bird
 lib/assets/crab/*                   | animated-entities
 
 # Space and the crashed ship

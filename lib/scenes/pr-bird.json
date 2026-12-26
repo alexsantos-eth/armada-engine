@@ -1,0 +1,61 @@
+{
+  "world": "procedural",
+  "window": [
+    1280,
+    800
+  ],
+  "zoom": 1.3,
+  "phase": "day",
+  "centre": [
+    -118,
+    -53
+  ],
+  "player": [
+    -118,
+    -53
+  ],
+  "steps": [
+    "settle",
+    {
+      "shot": "bird-0.png"
+    },
+    {
+      "walk": {
+        "dir": [
+          1,
+          0
+        ],
+        "frames": 3
+      }
+    },
+    {
+      "shot": "bird-1.png"
+    },
+    {
+      "wait": {
+        "frames": 3
+      }
+    },
+    {
+      "shot": "bird-2.png"
+    },
+    {
+      "wait": {
+        "frames": 4
+      }
+    },
+    {
+      "shot": "bird-3.png"
+    },
+    {
+      "wait": {
+        "frames": 6
+      }
+    },
+    {
+      "shot": "bird-4.png"
+    }
+  ],
+  "out": "shots",
+  "maxFrames": 1500
+}

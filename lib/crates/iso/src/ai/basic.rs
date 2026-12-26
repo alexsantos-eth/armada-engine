@@ -163,6 +163,8 @@ pub mod chicken {
         radius: 3,
         step: 2.2 / TICKS_PER_SECOND as f64,
         cells: 3,
+        alert: false,
+        lift: 0.0,
     };
     /// Side of its square at its sheet's size, in blocks.
     pub const BODY_SIDE: f64 = 0.16;
@@ -209,6 +211,66 @@ pub mod chicken {
 
     pub const CHICKEN: Animal = animal("npc-chicken-spawn", CHICKEN_ID_BIT);
     pub const HEN: Animal = animal("npc-hen-spawn", HEN_ID_BIT);
+}
+
+/// The meadow bird: it pecks about the grass, and takes wing the moment anybody comes near.
+pub mod bird {
+    use super::*;
+
+    /// How fast it hops along, in columns per simulated second.
+    pub const SPEED: f64 = 1.1;
+    /// How many columns it strays from where it was born, along either axis.
+    pub const LEASH: i32 = 6;
+    /// The shortest and the longest rest between two hops, in ticks: it stands pecking.
+    pub const REST_TICKS: (i32, i32) = (20, 120);
+    /// The fewest and the most cells one hop-walk covers.
+    pub const STROLL_CELLS: (i32, i32) = (1, 3);
+    /// The scare: a player within 4 cells, walking or not, sends it flying at 4.5 columns a second, 6 cells.
+    pub const FLEE: NpcFlee = NpcFlee {
+        radius: 4,
+        step: 4.5 / TICKS_PER_SECOND as f64,
+        cells: 6,
+        alert: true,
+        lift: 1.3,
+    };
+    /// Side of its square at its sheet's size, in blocks.
+    pub const BODY_SIDE: f64 = 0.12;
+    /// Height of its body at its sheet's size, in blocks.
+    pub const BODY_HEIGHT: f64 = 0.25;
+    /// The tints of its plumage: the sparrow brown as rendered, a darker one and a greyer one.
+    pub const TINTS: [u32; 3] = [0xff_ff_ff, 0xd8_c0_a8, 0xc4_c8_d0];
+    /// The smallest and the largest it is drawn, as a share of its sheet's size.
+    pub const SCALE_RANGE: (f64, f64) = (1.25, 1.45);
+    /// The most birds one chunk gives birth to.
+    pub const PER_CHUNK: usize = 3;
+    /// Set on a bird's id.
+    pub const ID_BIT: u64 = 1 << 58;
+
+    pub const ANIMAL: Animal = Animal {
+        gait: NpcGait {
+            step: SPEED / TICKS_PER_SECOND as f64,
+            leash: LEASH,
+            rest_ticks: REST_TICKS,
+            stroll_cells: STROLL_CELLS,
+            climbs: false,
+            drops: false,
+            sideways: false,
+            turns_back: true,
+            hop: None,
+            flee: Some(FLEE),
+        },
+        body: (BODY_SIDE, BODY_HEIGHT),
+        tints: &TINTS,
+        scale_range: SCALE_RANGE,
+        surface: TerrainMaterial::Grass,
+        spawn_label: "npc-bird-spawn",
+        spawn_tries: 64,
+        per_chunk: PER_CHUNK,
+        chance: 0.1,
+        id_bit: ID_BIT,
+        village: false,
+        woods: 0,
+    };
 }
 
 /// The stag of the woods: it grazes in the open between the trees and bolts far, and early.

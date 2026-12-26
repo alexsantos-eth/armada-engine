@@ -141,7 +141,7 @@ armada-engine/
 │   ├── packaging/            # icono de la app de macOS
 │   ├── docs/                 # arquitectura, GDD, pipeline de assets, testbed, CI…
 │   └── reference/            # capturas del README
-├── artifacts/vox/            # generadores en código (clay, player, crab, rabbit, chicken, deer, space) y scripts de Blender
+├── artifacts/vox/            # generadores en código (clay, player, crab, rabbit, chicken, deer, bird, space) y scripts de Blender
 ├── tools/sound-export/       # render de los patrones Strudel a WAV
 ├── .github/                  # CI, capturas de PR y sincronía del README
 └── .claude/ y .agents/       # instrucciones y skills del repo

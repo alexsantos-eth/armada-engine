@@ -40,6 +40,10 @@ pub struct NpcFlee {
     pub step: f64,
     /// The most cells one bolt covers before it looks about again.
     pub cells: i32,
+    /// Whether a player who only walks near it scares it too, not just one who runs.
+    pub alert: bool,
+    /// How high its feet go, in blocks, when it takes wing to bolt; `0` for an animal that runs.
+    pub lift: f64,
 }
 
 /// A hop off the ground over level ground, only for show: the step lands where a walk would.
@@ -73,6 +77,8 @@ pub enum NpcKind {
     Hen,
     /// The stag of the woods (`"deer"`), of the `basic` logic.
     Deer,
+    /// The meadow bird (`"bird"`), of the `basic` logic.
+    Bird,
 }
 
 impl NpcKind {
@@ -84,6 +90,7 @@ impl NpcKind {
             "chicken" => Some(NpcKind::Chicken),
             "hen" => Some(NpcKind::Hen),
             "deer" => Some(NpcKind::Deer),
+            "bird" => Some(NpcKind::Bird),
             _ => None,
         }
     }
@@ -91,9 +98,12 @@ impl NpcKind {
     /// The logic that drives it.
     pub fn logic(self) -> NpcLogic {
         match self {
-            NpcKind::Crab | NpcKind::Rabbit | NpcKind::Chicken | NpcKind::Hen | NpcKind::Deer => {
-                NpcLogic::Basic
-            }
+            NpcKind::Crab
+            | NpcKind::Rabbit
+            | NpcKind::Chicken
+            | NpcKind::Hen
+            | NpcKind::Deer
+            | NpcKind::Bird => NpcLogic::Basic,
         }
     }
 
@@ -105,6 +115,7 @@ impl NpcKind {
             NpcKind::Chicken => super::basic::chicken::CHICKEN,
             NpcKind::Hen => super::basic::chicken::HEN,
             NpcKind::Deer => super::basic::deer::ANIMAL,
+            NpcKind::Bird => super::basic::bird::ANIMAL,
         }
     }
 

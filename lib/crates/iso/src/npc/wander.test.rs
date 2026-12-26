@@ -726,3 +726,36 @@ fn a_chicken_never_runs_towards_the_runner() {
         }
     }
 }
+
+fn bird_at(home: WorldCoord) -> Npc {
+    let mut bird = Npc::new(NpcKind::Bird, 12, home, 0);
+    bird.rest_ticks = 100;
+    bird
+}
+
+#[test]
+fn a_bird_takes_wing_and_flies_off_without_touching_the_ground() {
+    let ground = ground_from(&["000000000000", "000000000000", "000000000000"]);
+    let mut bird = bird_at(cell(3, 1));
+    bird.fright = Some(cell(2, 1));
+    let lift = NpcKind::Bird.gait().flee.unwrap().lift;
+    let mut highest: f64 = 0.0;
+    for _ in 0..200 {
+        step_npc(&mut bird, &ground, nobody);
+        highest = highest.max(bird.pose().height);
+    }
+    assert!(bird.cell.x > 3, "it flew away from the player at its west");
+    assert!(highest > lift * 0.9 && highest <= lift + 1e-9, "{highest}");
+    assert!(!bird.flying || bird.step.is_some());
+}
+
+#[test]
+fn a_bird_that_is_not_scared_stays_on_the_ground() {
+    let ground = ground_from(&["000000000000", "000000000000", "000000000000"]);
+    let mut bird = bird_at(cell(5, 1));
+    bird.rest_ticks = 0;
+    for _ in 0..300 {
+        step_npc(&mut bird, &ground, nobody);
+        assert_eq!(bird.pose().height, 0.0);
+    }
+}

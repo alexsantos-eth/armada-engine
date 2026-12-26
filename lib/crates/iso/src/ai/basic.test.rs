@@ -80,6 +80,7 @@ fn nobody_is_born_on_water() {
         NpcKind::Chicken,
         NpcKind::Hen,
         NpcKind::Deer,
+        NpcKind::Bird,
     ] {
         assert!(
             spawn(5, HOME, &ground, kind, &everywhere).is_empty(),

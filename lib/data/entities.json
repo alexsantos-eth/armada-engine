@@ -2378,6 +2378,26 @@
       }
     },
     {
+      "id": "bird",
+      "npc": "basic",
+      "asset": {
+        "sprite": "/assets/bird/idle.json"
+      },
+      "shape": {
+        "height": 1,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ]
+      }
+    },
+    {
       "id": "flower_bed",
       "asset": {
         "sprite": "/assets/field/block_flower_bed.png"

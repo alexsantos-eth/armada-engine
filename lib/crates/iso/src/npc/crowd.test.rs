@@ -113,3 +113,17 @@ fn only_the_characters_the_player_presses_on_are_shoved() {
     npcs.step(&ground, WorldCoord { x: 0, y: 0 }, 1);
     assert!(npcs.iter().all(|npc| npc.shove.is_none()));
 }
+
+#[test]
+fn a_walking_player_scares_the_alert_animals_only() {
+    let ground = ground_from(&["0000000000", "0000000000", "0000000000"]);
+    let bird = Npc::new(NpcKind::Bird, 1, WorldCoord { x: 4, y: 1 }, 0);
+    let chicken = Npc::new(NpcKind::Chicken, 2, WorldCoord { x: 4, y: 1 }, 0);
+    let mut npcs = Npcs::default();
+    npcs.sync(&[A], |_| vec![bird, chicken]);
+    let player = WorldCoord { x: 2, y: 1 };
+    npcs.set_watcher(Some(player));
+    npcs.step(&ground, player, 1);
+    let frights: Vec<(u64, bool)> = npcs.iter().map(|n| (n.id, n.fright.is_some())).collect();
+    assert_eq!(frights, vec![(1, true), (2, false)]);
+}

@@ -12,6 +12,8 @@ pub struct Npcs {
     chunks: HashSet<ChunkCoord>,
     /// Where a running player is, if one is: the skittish animals near it bolt.
     threat: Option<WorldCoord>,
+    /// Where the player is, however it moves: the alert animals near it take wing.
+    watcher: Option<WorldCoord>,
     /// Where the player's body is and the level of its feet: whoever it presses on gives way.
     presser: Option<(GridPoint, f64)>,
 }
@@ -51,6 +53,11 @@ impl Npcs {
         self.threat = threat;
     }
 
+    /// Tells the crowd where the player is, however it moves: the alert animals near it take wing.
+    pub fn set_watcher(&mut self, watcher: Option<WorldCoord>) {
+        self.watcher = watcher;
+    }
+
     /// Tells the crowd where the player's body is and its feet's level (`None` when it does not push anybody).
     pub fn set_presser(&mut self, presser: Option<(GridPoint, f64)>) {
         self.presser = presser;
@@ -61,12 +68,16 @@ impl Npcs {
         for _ in 0..ticks {
             for index in 0..self.list.len() {
                 let mut npc = self.list[index];
-                npc.fright = self.threat.filter(|threat| {
-                    npc.gait.flee.is_some_and(|flee| {
-                        (threat.x - npc.cell.x).abs() <= flee.radius
-                            && (threat.y - npc.cell.y).abs() <= flee.radius
-                    })
-                });
+                let alert = npc.gait.flee.is_some_and(|flee| flee.alert);
+                npc.fright = self
+                    .threat
+                    .or(self.watcher.filter(|_| alert))
+                    .filter(|threat| {
+                        npc.gait.flee.is_some_and(|flee| {
+                            (threat.x - npc.cell.x).abs() <= flee.radius
+                                && (threat.y - npc.cell.y).abs() <= flee.radius
+                        })
+                    });
                 npc.shove = self
                     .presser
                     .filter(|(point, feet)| npc.body().pressed_by(*point, *feet))

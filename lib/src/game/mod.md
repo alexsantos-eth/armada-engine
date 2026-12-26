@@ -95,6 +95,9 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
   - Declaración: `pub const CHICKEN_ART: NpcArt = NpcArt;`
 - [`HEN_ART`](config.rs) — La gallina marrón del poblado: la gemela de la blanca con otro plumaje.
   - Declaración: `pub const HEN_ART: NpcArt = NpcArt;`
+- [`BIRD_ART`](config.rs) — El pájaro: picoteando parado, un pasito rápido y el aleteo del vuelo cuando echa a volar.
+  - Declaración: `pub const BIRD_ART: NpcArt = NpcArt;`
+
 - [`DEER_ART`](config.rs) — El ciervo: pastando con la cabeza baja parado, y un trote.
   - Declaración: `pub const DEER_ART: NpcArt = NpcArt;`
 - [`BUMP_LOUD_SPEED`](config.rs) — Columnas por tick contra un cuerpo a las que un golpe suena a todo volumen.

@@ -2,12 +2,13 @@
 
 use super::*;
 
-const ALL: [NpcKind; 5] = [
+const ALL: [NpcKind; 6] = [
     NpcKind::Crab,
     NpcKind::Rabbit,
     NpcKind::Chicken,
     NpcKind::Hen,
     NpcKind::Deer,
+    NpcKind::Bird,
 ];
 
 #[test]
@@ -17,6 +18,7 @@ fn an_entity_id_names_its_animal() {
     assert_eq!(NpcKind::of_entity("chicken"), Some(NpcKind::Chicken));
     assert_eq!(NpcKind::of_entity("hen"), Some(NpcKind::Hen));
     assert_eq!(NpcKind::of_entity("deer"), Some(NpcKind::Deer));
+    assert_eq!(NpcKind::of_entity("bird"), Some(NpcKind::Bird));
     assert_eq!(NpcKind::of_entity("rock"), None);
     assert_eq!(NpcKind::of_entity(""), None);
 }

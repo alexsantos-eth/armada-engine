@@ -162,6 +162,8 @@ pub struct Npc {
     pub fright: Option<WorldCoord>,
     /// Where the player is while its body presses on this character's: it gives way, whatever it was about to do.
     pub shove: Option<GridPoint>,
+    /// Whether the bolt it is on is a flight: its feet leave the ground until the bolt ends.
+    pub flying: bool,
     random: DustRandom,
 }
 
@@ -192,6 +194,7 @@ impl Npc {
             footfalls: 0,
             fright: None,
             shove: None,
+            flying: false,
             random,
         };
         npc.previous = npc.pose();
@@ -322,6 +325,12 @@ impl Npc {
 
     /// How far into the hop it is in the air on (`0` takes off, `1` lands), or `None` when it is not hopping.
     pub fn hopping(&self) -> Option<f64> {
+        if self.flying {
+            return self
+                .step
+                .filter(|step| step.kind == NpcMove::Walk)
+                .map(|_| self.progress.clamp(0.0, 1.0));
+        }
         let hop = self.gait.hop?;
         self.step
             .filter(|step| step.hop && step.kind == NpcMove::Walk)
@@ -333,6 +342,12 @@ impl Npc {
 
     /// How high a hop has its feet this tick: a parabola from the ground to the gait's height.
     fn hop_height(&self) -> f64 {
+        if let (true, Some(flee)) = (self.flying, self.gait.flee) {
+            let done = f64::from(flee.cells - 1 - self.strides_left) + self.progress;
+            let left = f64::from(self.strides_left) + 1.0 - self.progress;
+            let rise = done.min(left).clamp(0.0, 1.0);
+            return flee.lift * rise * rise * (3.0 - 2.0 * rise);
+        }
         match (self.hopping(), self.gait.hop) {
             (Some(at), Some(hop)) => hop.height * 4.0 * at * (1.0 - at),
             _ => 0.0,
@@ -495,6 +510,7 @@ pub fn step_npc<G: PlayerGround>(npc: &mut Npc, ground: &G, taken: impl Fn(World
         if let Some(player) = npc.shove {
             let away = (npc.position().x - player.x, npc.position().y - player.y);
             if let Some(give) = away_step(npc, away, ground, &taken) {
+                npc.flying = false;
                 npc.step = Some(with_hop(npc, give));
                 npc.progress = 0.0;
                 npc.direction = facing_for(npc.gait, give.heading, npc.direction);
@@ -507,6 +523,7 @@ pub fn step_npc<G: PlayerGround>(npc: &mut Npc, ground: &G, taken: impl Fn(World
             .and_then(|threat| flee_step(npc, threat, ground, &taken))
         {
             let cells = npc.gait.flee.map_or(1, |flee| flee.cells);
+            npc.flying = npc.gait.flee.is_some_and(|flee| flee.lift > 0.0);
             npc.step = Some(with_hop(npc, bolt));
             npc.progress = 0.0;
             npc.direction = facing_for(npc.gait, bolt.heading, npc.direction);
@@ -605,6 +622,7 @@ fn set_off<G: PlayerGround>(npc: &mut Npc, ground: &G, taken: impl Fn(WorldCoord
         .find_map(|heading| plan_npc_step(npc, heading, ground, &taken));
     match open {
         Some(step) => {
+            npc.flying = false;
             npc.step = Some(with_hop(npc, step));
             npc.progress = 0.0;
             npc.direction = facing_for(npc.gait, step.heading, npc.direction);
