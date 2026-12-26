@@ -10,7 +10,7 @@ Todo es dato determinista: no hay estado ni aleatoriedad propia. Quién nace en 
 
 - [`NpcLogic`](kind.rs) — La lógica de un animal: cangrejo, conejo, gallina o ciervo.
 - [`NpcGait`](kind.rs) — Cómo anda: paso, correa, descanso, paseo, y si trepa, cae, va de lado, da media vuelta, salta o huye.
-- [`NpcFlee`](kind.rs) — Cuándo y cómo huye de un jugador cercano: radio, paso, casillas, si basta con que el jugador camine (`alert`) y cuánto se eleva al huir (`lift`).
+- [`NpcFlee`](kind.rs) — Cuándo y cómo huye de un jugador cercano: radio, paso, casillas, si basta con que el jugador camine (`alert`) cuánto se eleva al huir (`lift`), cuántos ticks se queda mirando antes de salir (`delay`) y si se pierde de vista al terminar (`vanish`).
 - [`NpcHop`](kind.rs) — El salto mayor: probabilidad, altura y pasos entre saltos.
 - [`NpcLookRule`](kind.rs) — Los tintes y el rango de tamaño entre los que sale el aspecto de un personaje.
 - [`NpcKind`](kind.rs) — Cada animal del juego, con sus métodos:

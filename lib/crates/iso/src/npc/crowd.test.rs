@@ -127,3 +127,16 @@ fn a_walking_player_scares_the_alert_animals_only() {
     let frights: Vec<(u64, bool)> = npcs.iter().map(|n| (n.id, n.fright.is_some())).collect();
     assert_eq!(frights, vec![(1, true), (2, false)]);
 }
+
+#[test]
+fn a_bird_that_flew_off_leaves_the_crowd() {
+    let ground = ground_from(&["000000000000000000000000", "000000000000000000000000"]);
+    let mut bird = Npc::new(NpcKind::Bird, 1, WorldCoord { x: 3, y: 1 }, 0);
+    bird.rest_ticks = 100;
+    let mut npcs = Npcs::default();
+    npcs.sync(&[A], |_| vec![bird]);
+    let player = WorldCoord { x: 2, y: 1 };
+    npcs.set_watcher(Some(player));
+    npcs.step(&ground, player, 400);
+    assert!(npcs.is_empty());
+}

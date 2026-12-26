@@ -734,19 +734,30 @@ fn bird_at(home: WorldCoord) -> Npc {
 }
 
 #[test]
-fn a_bird_takes_wing_and_flies_off_without_touching_the_ground() {
-    let ground = ground_from(&["000000000000", "000000000000", "000000000000"]);
+fn a_bird_waits_a_moment_then_flies_off_for_good() {
+    let ground = ground_from(&["0000000000000000", "0000000000000000", "0000000000000000"]);
     let mut bird = bird_at(cell(3, 1));
     bird.fright = Some(cell(2, 1));
-    let lift = NpcKind::Bird.gait().flee.unwrap().lift;
+    let flee = NpcKind::Bird.gait().flee.unwrap();
+    for _ in 0..flee.delay {
+        step_npc(&mut bird, &ground, nobody);
+        assert!(bird.step.is_none(), "it stands watching first");
+        assert_eq!(bird.pose().height, 0.0);
+    }
     let mut highest: f64 = 0.0;
-    for _ in 0..200 {
+    for _ in 0..400 {
         step_npc(&mut bird, &ground, nobody);
         highest = highest.max(bird.pose().height);
+        if bird.gone {
+            break;
+        }
     }
+    assert!(bird.gone, "it is out of sight when the bolt ends");
     assert!(bird.cell.x > 3, "it flew away from the player at its west");
-    assert!(highest > lift * 0.9 && highest <= lift + 1e-9, "{highest}");
-    assert!(!bird.flying || bird.step.is_some());
+    assert!(
+        highest > flee.lift * 0.9 && highest <= flee.lift + 1e-9,
+        "{highest}"
+    );
 }
 
 #[test]

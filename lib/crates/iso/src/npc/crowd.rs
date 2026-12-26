@@ -92,6 +92,7 @@ impl Npcs {
                 });
                 self.list[index] = npc;
             }
+            self.list.retain(|npc| !npc.gone);
         }
     }
 

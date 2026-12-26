@@ -165,6 +165,8 @@ pub mod chicken {
         cells: 3,
         alert: false,
         lift: 0.0,
+        delay: 0,
+        vanish: false,
     };
     /// Side of its square at its sheet's size, in blocks.
     pub const BODY_SIDE: f64 = 0.16;
@@ -225,13 +227,15 @@ pub mod bird {
     pub const REST_TICKS: (i32, i32) = (20, 120);
     /// The fewest and the most cells one hop-walk covers.
     pub const STROLL_CELLS: (i32, i32) = (1, 3);
-    /// The scare: a player within 4 cells, walking or not, sends it flying at 4.5 columns a second, 6 cells.
+    /// The scare: a player within 2 cells, walking or not, is watched for 1.2 s; then it flies off for good.
     pub const FLEE: NpcFlee = NpcFlee {
-        radius: 4,
-        step: 4.5 / TICKS_PER_SECOND as f64,
-        cells: 6,
+        radius: 2,
+        step: 5.0 / TICKS_PER_SECOND as f64,
+        cells: 10,
         alert: true,
-        lift: 1.3,
+        lift: 2.6,
+        delay: 24,
+        vanish: true,
     };
     /// Side of its square at its sheet's size, in blocks.
     pub const BODY_SIDE: f64 = 0.12;

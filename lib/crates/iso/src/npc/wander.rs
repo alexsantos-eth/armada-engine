@@ -164,6 +164,10 @@ pub struct Npc {
     pub shove: Option<GridPoint>,
     /// Whether the bolt it is on is a flight: its feet leave the ground until the bolt ends.
     pub flying: bool,
+    /// Ticks it has stood watching the scare before it bolts.
+    pub startle: i32,
+    /// Whether it flew out of sight: the crowd drops it.
+    pub gone: bool,
     random: DustRandom,
 }
 
@@ -195,6 +199,8 @@ impl Npc {
             fright: None,
             shove: None,
             flying: false,
+            startle: 0,
+            gone: false,
             random,
         };
         npc.previous = npc.pose();
@@ -345,7 +351,7 @@ impl Npc {
         if let (true, Some(flee)) = (self.flying, self.gait.flee) {
             let done = f64::from(flee.cells - 1 - self.strides_left) + self.progress;
             let left = f64::from(self.strides_left) + 1.0 - self.progress;
-            let rise = done.min(left).clamp(0.0, 1.0);
+            let rise = if flee.vanish { done } else { done.min(left) }.clamp(0.0, 1.0);
             return flee.lift * rise * rise * (3.0 - 2.0 * rise);
         }
         match (self.hopping(), self.gait.hop) {
@@ -518,6 +524,17 @@ pub fn step_npc<G: PlayerGround>(npc: &mut Npc, ground: &G, taken: impl Fn(World
                 return;
             }
         }
+        let startled = npc.fright.is_some()
+            && npc.gait.flee.is_some_and(|flee| {
+                npc.startle += 1;
+                npc.startle <= flee.delay
+            });
+        if npc.fright.is_none() {
+            npc.startle = 0;
+        }
+        if startled {
+            return;
+        }
         if let Some(bolt) = npc
             .fright
             .and_then(|threat| flee_step(npc, threat, ground, &taken))
@@ -575,6 +592,7 @@ pub fn step_npc<G: PlayerGround>(npc: &mut Npc, ground: &G, taken: impl Fn(World
         return;
     }
     npc.strides_left = 0;
+    npc.gone = npc.flying && gait.flee.is_some_and(|flee| flee.vanish);
     npc.rest_ticks = pick(&mut npc.random, gait.rest_ticks.0, gait.rest_ticks.1);
 }
 

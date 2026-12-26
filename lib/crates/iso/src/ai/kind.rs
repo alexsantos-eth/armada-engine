@@ -44,6 +44,10 @@ pub struct NpcFlee {
     pub alert: bool,
     /// How high its feet go, in blocks, when it takes wing to bolt; `0` for an animal that runs.
     pub lift: f64,
+    /// Ticks it stays put, watching the player, before it bolts.
+    pub delay: i32,
+    /// Whether it flies out of sight and is gone when the bolt ends.
+    pub vanish: bool,
 }
 
 /// A hop off the ground over level ground, only for show: the step lands where a walk would.
