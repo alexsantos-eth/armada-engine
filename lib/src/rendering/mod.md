@@ -260,8 +260,11 @@ La lente del aspecto de maqueta, incluida en el fragmento de presentación. **Bo
 
 #### Constantes
 
-- [`BOKEH_TAPS`](lens.rs) — Cuántas muestras lee el disco del bokeh.
+- [`BOKEH_TAPS`](lens.rs) — Cuántas muestras lee el disco del bokeh de la escena (16).
   - Declaración: `pub const BOKEH_TAPS: usize = 16;`
+
+- [`GLOW_TAPS`](lens.rs) — Cuántas muestras lee el desenfoque del mapa de luz (8): una luz suave necesita menos que el disco de la escena, y es la mitad de lecturas de textura por píxel desenfocado.
+  - Declaración: `pub const GLOW_TAPS: usize = 8;`
 
 - [`GOLDEN_ANGLE`](lens.rs) — El giro entre muestras consecutivas de Vogel, `π(3 − √5)`.
   - Declaración: `pub const GOLDEN_ANGLE: f32 = 2.399_963;`

@@ -74,11 +74,11 @@ fn every_number_the_shader_gets_is_a_glsl_float() {
 }
 
 #[test]
-fn the_glow_blur_reads_as_many_taps_as_the_scene_blur() {
+fn the_glow_blur_reads_its_own_number_of_taps() {
     let glsl = glow_lens_glsl();
     assert_eq!(
         glsl.matches("texture2D(GlowMap, point + ").count(),
-        BOKEH_TAPS
+        GLOW_TAPS
     );
     assert!(glsl.contains("vec4 glowBokeh(vec2 point, float radius)"));
 }
@@ -88,7 +88,7 @@ fn every_bokeh_tap_is_turned_by_the_pixel_s_own_angle() {
     let lens = lens_glsl();
     let glow = glow_lens_glsl();
     assert_eq!(lens.matches("turn * vec2(").count(), BOKEH_TAPS);
-    assert_eq!(glow.matches("turn * vec2(").count(), BOKEH_TAPS);
+    assert_eq!(glow.matches("turn * vec2(").count(), GLOW_TAPS);
     assert!(BOKEH_TURN_GLSL.contains("mat2 bokehTurn()"));
     assert!(BOKEH_TURN_GLSL.contains("gl_FragCoord"));
 }

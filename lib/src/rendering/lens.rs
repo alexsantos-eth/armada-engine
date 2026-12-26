@@ -1,5 +1,8 @@
 /// How many taps the bokeh disc reads.
-pub const BOKEH_TAPS: usize = 24;
+pub const BOKEH_TAPS: usize = 16;
+
+/// How many taps the glow map's blur reads: a soft light needs fewer than the scene's disc.
+pub const GLOW_TAPS: usize = 8;
 
 /// The GLSL of the turn each pixel gives the bokeh's spiral: interleaved gradient noise.
 pub const BOKEH_TURN_GLSL: &str = r#"
@@ -48,7 +51,7 @@ pub fn glsl_float(value: f32) -> String {
 
 /// The GLSL that blurs the glow map by the same disc as the scene: `glowBokeh`, the plain mean of the taps.
 pub fn glow_lens_glsl() -> String {
-    let taps: String = vogel_offsets(BOKEH_TAPS)
+    let taps: String = vogel_offsets(GLOW_TAPS)
         .iter()
         .map(|(x, y)| {
             format!(
@@ -70,7 +73,7 @@ vec4 glowBokeh(vec2 point, float radius) {{
 {taps}    return sum / {count}.0;
 }}
 "#,
-        count = BOKEH_TAPS
+        count = GLOW_TAPS
     )
 }
 
