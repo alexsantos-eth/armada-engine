@@ -960,6 +960,8 @@ PIECES = {
     "banner": (lambda c: [box(0, 0, 0, 2, 12, 18, c, 0), box(1, 0, 7, 2, 4, 4, YELLOW, 0)], {"": RED}),
     "barrel": (lambda c: [rod(0, 0, 0, 12, 15, c, 4), rod(0, 0, 3, 13, 2, IRON, 1),
                           rod(0, 0, 10, 13, 2, IRON, 1)], {"": PLANK}),
+    "flower_pot": (lambda c: [rod(0, 0, 0, 9, 7, c, 2), rod(0, 0, 6, 12, 3, c, 1.2), rod(0, 0, 8.5, 9, 1.5, EARTH_DARK, 0.6)],
+                   dict(clay=TILE, sand=STONE_SAND)),
     "crate": (lambda c: [box(0, 0, 0, 13, 13, 12, c, 1.5), box(0, 0, 11, 9, 9, 2, CUT, 0.5)], {"": SHINGLE}),
     "loaf": (lambda c: [box(0, 0, 0, 10, 7, 5, c, 2.4)], {"": OCHRE}),
     "anvil": (lambda c: [box(0, 0, 0, 8, 8, 6, c, 1.5), box(1, 0, 6, 14, 7, 5, c, 1.5)], {"": IRON}),

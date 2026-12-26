@@ -1028,6 +1028,92 @@ def snow_drift():
     return put("snow_drift", 0, 0, 0) + put("grass_tuft", 24, -14, 0, "dry") + put("rock_s", -30, 26, 0)
 
 
+
+# ------------------------------------------------- small decor of 2 x 2 tiles, nothing to collide with
+def scatter(spots):
+    """Pieces dropped at `spots`, each (piece, x, y, variant), over the 2 x 2 footprint (-64..192 on each axis)."""
+    return [b for name, x, y, v in spots for b in put(name, x, y, 0, v)]
+
+
+def pebble_field():
+    """pebble_field: a loose spread of pebbles and two small stones over a 2 x 2 patch, a dab of moss between."""
+    return scatter([("rock_s", 20, 10, ""), ("rock_s", 120, 118, ""), ("pebble_l", 70, 30, ""), ("pebble_m", 150, 40, ""),
+                    ("pebble_s", 40, 90, ""), ("pebble_l", 96, 74, ""), ("pebble_m", -20, 60, ""), ("pebble_s", 130, 160, ""),
+                    ("pebble_s", 10, 150, ""), ("pebble_m", 60, 140, ""), ("pebble_s", 168, 100, ""), ("moss_patch", 40, 44, ""),
+                    ("moss_patch", 140, 90, "")])
+
+
+def stone_garden():
+    """stone_garden: three flat-topped stones among moss and pebbles, a small rockery over 2 x 2 tiles."""
+    return scatter([("rock_s", 30, 30, ""), ("rock_s", 100, 70, ""), ("rock_l", 140, 150, ""), ("moss_patch", 60, 60, ""),
+                    ("moss_patch", 120, 110, ""), ("pebble_l", 10, 110, ""), ("pebble_m", 70, 130, ""), ("pebble_s", 160, 40, ""),
+                    ("pebble_s", 90, 20, ""), ("grass_tuft", 0, 150, "green"), ("grass_tuft", 160, 0, "light")])
+
+
+def grass_meadow():
+    """grass_meadow: a wide stand of tall grass, ten tufts of three greens with two wildflowers and a sprout."""
+    tones = ("green", "light", "green", "green", "light", "green", "light", "green", "green", "light")
+    spots = ((-20, -20), (50, 0), (120, -24), (170, 30), (0, 50), (90, 50), (150, 90), (-30, 110), (50, 120), (120, 160))
+    return (scatter([("grass_tuft", x, y, t) for (x, y), t in zip(spots, tones)])
+            + scatter([("wildflower", 30, 80, "red"), ("wildflower", 130, 130, "white"), ("sprout", 80, 10, "")]))
+
+
+def grass_dry():
+    """grass_dry: a dry patch: straw and pale tufts of grass, a thistle-coloured sprout and two pebbles."""
+    tones = ("dry", "dry", "green", "dry", "dry", "dry", "green", "dry")
+    spots = ((-10, -10), (60, 20), (130, -10), (20, 70), (100, 90), (160, 60), (-20, 130), (80, 150))
+    return (scatter([("grass_tuft", x, y, t) for (x, y), t in zip(spots, tones)])
+            + scatter([("sprout", 150, 150, "dry"), ("sprout", 50, 110, "straw"), ("pebble_m", 120, 40, ""), ("pebble_s", 30, 30, "")]))
+
+
+def flower_meadow():
+    """flower_meadow: wildflowers and rosette blooms of every colour scattered over 2 x 2 tiles, among a few tufts."""
+    colours = ("red", "yellow", "white", "pink")
+    spots = ((0, 0), (60, 20), (120, -10), (170, 40), (30, 70), (90, 60), (150, 100), (-20, 120), (60, 140), (120, 150),
+             (170, 160), (10, 40))
+    out = []
+    for k, (x, y) in enumerate(spots):
+        out += (put("flower_big", x, y, 0, colours[k % 4]) if k % 3 == 0
+                else put("wildflower", x, y, 0, "red" if k % 4 == 1 else "white"))
+    return out + scatter([("grass_tuft", 90, 120, "light"), ("grass_tuft", 140, 20, "green"), ("grass_tuft", 0, 90, "green")])
+
+
+def flower_pots():
+    """flower_pots: four terracotta pots in a loose square, each with its own plant: a sunflower, two
+    wildflowers and a sprout."""
+    out = []
+    for (x, y), plant in zip(((10, 10), (110, 0), (0, 110), (120, 120)), (("sunflower", ""), ("wildflower", "white"),
+                                                                           ("wildflower", "red"), ("sprout", ""))):
+        out += put("flower_pot", x, y, 0, "clay") + put(plant[0], x, y, 10, plant[1])
+    return out
+
+
+def flower_pots_sand():
+    """flower_pots_sand: five pale clay pots in a row over two tiles, with sunflowers and wildflowers."""
+    out = []
+    for k, (x, y) in enumerate(((-10, 20), (35, 50), (80, 80), (125, 110), (170, 140))):
+        out += put("flower_pot", x, y, 0, "sand")
+        out += (put("sunflower", x, y, 10) if k % 2 == 0 else put("wildflower", x, y, 10, "red" if k == 1 else "white"))
+    return out
+
+
+def mushroom_ring():
+    """mushroom_ring: a fairy ring of toadstools and small mushrooms round a moss heart over 2 x 2 tiles."""
+    out = put("moss_patch", 64, 64, 0)
+    for k in range(8):
+        a = k * math.pi / 4
+        x, y = 64 + 62 * math.cos(a), 64 + 62 * math.sin(a)
+        out += put("toadstool", x, y, 0, "red" if k % 3 else "tan") if k % 2 == 0 else put("mushroom", x, y, 0, collect=False)
+    return out
+
+
+def leaf_litter():
+    """leaf_litter: fallen leaves in ochre and rust over 2 x 2 tiles, with two small mushrooms and a pebble."""
+    spots = ((0, 0), (50, 30), (110, 10), (160, 50), (20, 90), (80, 80), (140, 110), (0, 150), (60, 150), (120, 160), (170, 150), (90, 30))
+    out = scatter([("fallen_leaf", x, y, ("ochre", "rust")[k % 2]) for k, (x, y) in enumerate(spots)])
+    return out + scatter([("mushroom", 110, 60, ""), ("mushroom", 30, 120, ""), ("pebble_m", 140, 140, "")])
+
+
 MODELS = {
     "tree": (fruit_tree, (1, 1, 2), "tree/block.png"),
     "tree_2": (leafy, (1, 1, 2), "tree/block_2.png"),
@@ -1097,6 +1183,15 @@ MODELS = {
     "palm_grove_2_2x1": (lambda: palm_grove_2("x"), (2, 1, 3), "beach/block_palm_grove_2_2x1.png"),
     "palm_grove_2_1x2": (lambda: palm_grove_2("y"), (1, 2, 3), "beach/block_palm_grove_2_1x2.png"),
     "mushrooms": (mushrooms, (1, 1, 1), "field/block_mushrooms.png"),
+    "pebble_field": (pebble_field, (2, 2, 1), "rock/block_pebble_field.png"),
+    "stone_garden": (stone_garden, (2, 2, 1), "rock/block_stone_garden.png"),
+    "grass_meadow": (grass_meadow, (2, 2, 1), "field/block_grass_meadow.png"),
+    "grass_dry": (grass_dry, (2, 2, 1), "barren/block_grass_dry.png"),
+    "flower_meadow": (flower_meadow, (2, 2, 1), "field/block_flower_meadow.png"),
+    "flower_pots": (flower_pots, (2, 2, 1), "field/block_flower_pots.png"),
+    "flower_pots_sand": (flower_pots_sand, (2, 2, 1), "field/block_flower_pots_sand.png"),
+    "mushroom_ring": (mushroom_ring, (2, 2, 1), "field/block_mushroom_ring.png"),
+    "leaf_litter": (leaf_litter, (2, 2, 1), "field/block_leaf_litter.png"),
     "flower_bed": (lambda: flower_bed(("red", "yellow", "white"), False), (1, 1, 1), "field/block_flower_bed.png"),
     "flower_bed_2": (lambda: flower_bed(("pink", "white", "yellow"), True), (1, 1, 1), "field/block_flower_bed_2.png"),
     "tall_grass": (tall_grass, (1, 1, 1), "field/block_tall_grass.png"),
