@@ -694,6 +694,16 @@ class GroundEdge(Path):
         return [Sink(self.bed, EDGE_BED, [(EDGE_BED - 5, EDGE_BED, SOIL)], wall)]
 
 
+class GroundEdgeLayer(GroundEdge):
+    """The fringe of earth alone, a flat patch over a road's lawn rim: `mask` says which corners touch ground.
+    It reaches a little less far than the grass fringe, so it stays off the road's own bed."""
+    folder, floor, surface, layer = "groundedgelayer", EDGE_BED, EDGE_BED - 6, True
+    LEVEL = 0.76
+
+    def bed(self, x, y):
+        return edge_field(self.mask, x, y) + EDGE_WOBBLE * edge_wobble(x, y) > self.LEVEL
+
+
 class SnowWideTaper(WideTaper):
     """The same taper laid in snow."""
     folder = "snowwidetaper"
@@ -793,6 +803,27 @@ def render(sprite, kind, features, sinks, around):
     mesh_lib.shoot(objects, (1, 1, 1), sprite, SAMPLES)
 
 
+def render_layer(sprite, kind, features):
+    """One clay render of a patch of earth alone: its top over a margin, cut back to the cell,
+    see-through everywhere else."""
+    import bpy
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    patch = mesh_lib.Mesh()
+    for loop in mesh_lib.outlines(kind.bed, -HALF - MARGIN - 2, HALF + MARGIN + 2):
+        mesh_lib.prism(loop, EDGE_BED - 5, EDGE_BED, SOIL, patch)
+    block = mesh_lib.blender_object(patch, name="block", wobble=False)
+    mesh_lib.melt(block)
+    mesh_lib.boolean(block, mesh_lib.box_mesh((-HALF, -HALF, EDGE_BED - 12), (HALF, HALF, TOP + 40)), "INTERSECT")
+    mesh_lib.paint(block, (), lambda point: SOIL)             # the faces the cut opened take the earth's colour
+    mesh_lib.add_wobble(block)
+    objects = [block]
+    planes = [(0, HALF, 1), (1, HALF, 1), (0, -HALF, -1), (1, -HALF, -1)]
+    rest = mesh_lib.solid([b for b in features if not b.get("face") and not b.get("patch")], planes)
+    if rest.faces:
+        objects.append(mesh_lib.blender_object(rest, name="features", glow=mesh_lib.glows()))
+    mesh_lib.shoot(objects, (1, 1, 1), sprite, SAMPLES)
+
+
 def render_bare(sprite, boxes):
     """The hard render of the bare cell, sharp boxes in flat paint, that fills the silhouette."""
     import bpy
@@ -852,6 +883,9 @@ def jobs():
         features += edge.in_bed(ground_edges + Ground.inside(GROUND_SEEDS[0] + mask))
         yield edge, f"block_{mask}.png", f"terrain_groundedge_{mask}", features, edge.sink()
     for mask in range(1, 16):
+        edge = GroundEdgeLayer(mask)
+        yield edge, f"block_{mask}.png", f"terrain_groundedgelayer_{mask}", edge.in_bed(ground_edges + Ground.inside(GROUND_SEEDS[0] + mask)), None
+    for mask in range(1, 16):
         edge = SandEdge(mask)
         features = edge.clear_of_bed(grass_edges + Grass.inside(GRASS_SEEDS[0] + mask))
         features += edge.in_bed(sand_edges + Sand.inside(17 + mask))
@@ -876,6 +910,17 @@ def main():
                 continue
             layers, maps = [], []
             os.makedirs(asset_tree.folder(label), exist_ok=True)
+            if getattr(kind, "layer", False):
+                render_layer(os.path.join(tmp, "clay.png"), kind, features)
+                mask = top_mask(kind.floor)
+                for sprite, target in (("clay.png", asset_tree.sprite(label)), ("clay.normal.png", asset_tree.normal(label))):
+                    out = Image.open(os.path.join(tmp, sprite)).convert("RGBA").resize(SIZE, Image.LANCZOS)
+                    out.putalpha(Image.composite(out.getchannel("A"), Image.new("L", SIZE, 0), mask))
+                    os.makedirs(os.path.dirname(target), exist_ok=True)
+                    out.save(target)
+                asset_tree.write_data(label)
+                print("ok", label)
+                continue
             for around in (False, True):
                 render(os.path.join(tmp, "clay.png"), kind, features, finish, around)
                 for sprite, stack in (("clay.png", layers), ("clay.normal.png", maps)):

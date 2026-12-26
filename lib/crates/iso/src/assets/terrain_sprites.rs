@@ -59,6 +59,32 @@ pub fn ground_edge_sprite_source(mask: u8) -> Option<&'static str> {
         .map(|index| GROUND_EDGE_BLOCK_SOURCES[index])
 }
 
+/// Source paths of the patch of earth laid over a road's lawn rim, by corner mask `1..=15` (index `mask - 1`).
+pub const GROUND_EDGE_LAYER_BLOCK_SOURCES: [&str; 15] = [
+    "/assets/groundedgelayer/block_1.png",
+    "/assets/groundedgelayer/block_2.png",
+    "/assets/groundedgelayer/block_3.png",
+    "/assets/groundedgelayer/block_4.png",
+    "/assets/groundedgelayer/block_5.png",
+    "/assets/groundedgelayer/block_6.png",
+    "/assets/groundedgelayer/block_7.png",
+    "/assets/groundedgelayer/block_8.png",
+    "/assets/groundedgelayer/block_9.png",
+    "/assets/groundedgelayer/block_10.png",
+    "/assets/groundedgelayer/block_11.png",
+    "/assets/groundedgelayer/block_12.png",
+    "/assets/groundedgelayer/block_13.png",
+    "/assets/groundedgelayer/block_14.png",
+    "/assets/groundedgelayer/block_15.png",
+];
+
+/// Source path of the earth patch for the ground-corner `mask`, or `None` when no corner touches ground.
+pub fn ground_edge_layer_sprite_source(mask: u8) -> Option<&'static str> {
+    let mask = usize::from(mask & 0b1111);
+    mask.checked_sub(1)
+        .map(|index| GROUND_EDGE_LAYER_BLOCK_SOURCES[index])
+}
+
 /// The `(wide, narrow)` side masks of the wide road blocks that join a one-column road, in sprite order.
 pub const WIDE_TAPER_PAIRS: [(u8, u8); 16] = [
     (3, 4),
