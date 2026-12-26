@@ -231,7 +231,7 @@ pub mod bird {
     pub const FLEE: NpcFlee = NpcFlee {
         radius: 1,
         step: 3.2 / TICKS_PER_SECOND as f64,
-        cells: 7,
+        cells: 8,
         alert: true,
         lift: 0.8,
         delay: 24,

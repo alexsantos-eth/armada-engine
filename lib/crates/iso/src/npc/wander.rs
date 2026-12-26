@@ -318,6 +318,10 @@ impl Npc {
     /// Columns it advances per tick now: its gait's pace, or the bolt's while it is scared.
     pub fn speed(&self) -> f64 {
         match (self.fright, self.gait.flee) {
+            (_, Some(flee)) if self.flying && flee.vanish => {
+                let done = f64::from(flee.cells - 1 - self.strides_left);
+                flee.step * (0.3 + 0.7 * (done / 3.0).min(1.0))
+            }
             (Some(_), Some(flee)) => flee.step,
             _ => self.gait.step,
         }
@@ -353,12 +357,12 @@ impl Npc {
             let left = f64::from(self.strides_left) + 1.0 - self.progress;
             let ease = |share: f64| share * share * (3.0 - 2.0 * share);
             if flee.vanish {
-                return flee.lift
-                    * if done < 1.0 {
-                        ease(done.max(0.0))
-                    } else {
-                        done
-                    };
+                let climb = if done < 2.0 {
+                    2.0 * ease(done.max(0.0) / 2.0)
+                } else {
+                    done
+                };
+                return flee.lift * climb;
             }
             return flee.lift * ease(done.min(left).clamp(0.0, 1.0));
         }
@@ -579,14 +583,15 @@ pub fn step_npc<G: PlayerGround>(npc: &mut Npc, ground: &G, taken: impl Fn(World
     npc.progress = 0.0;
     let next = (npc.strides_left > 0)
         .then(|| {
+            let holds_course = npc.flying && gait.flee.is_some_and(|flee| flee.vanish);
             let away = npc
                 .fright
+                .filter(|_| !holds_course)
                 .and_then(|threat| flee_step(npc, threat, ground, &taken));
             away.or_else(|| plan_npc_step(npc, step.heading, ground, &taken))
                 .or_else(|| {
                     let back = (-step.heading.0, -step.heading.1);
-                    npc.gait
-                        .turns_back
+                    (npc.gait.turns_back && !holds_course)
                         .then(|| plan_npc_step(npc, back, ground, &taken))
                         .flatten()
                 })

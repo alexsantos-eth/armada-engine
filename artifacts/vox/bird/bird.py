@@ -51,7 +51,7 @@ RENDER_PERCENT = 50
 SAMPLES = 48
 
 
-def bird(lift=0.0, peck=0.0, nod=0.0, left=0.0, right=0.0, spread=0.0, breathe=0.0, tail=0.0):
+def bird(lift=0.0, peck=0.0, nod=0.0, left=0.0, right=0.0, spread=-1.0, breathe=0.0, tail=0.0):
     """The bird facing +x in one pose. Every argument is in kit units (a block is 28).
     lift: the whole body off the ground; peck: the head and breast tipped down to the ground;
     nod: the head pushed forward; left, right: that foot lifted; spread: the wings opened, from
@@ -75,9 +75,10 @@ def bird(lift=0.0, peck=0.0, nod=0.0, left=0.0, right=0.0, spread=0.0, breathe=0
         out.append(box(1, s * 2.2, z + lifted, 1.2, 1.2, 3.6, LEGS, 0.5))                  # leg
         out.append(box(2.4, s * 2.2, z + lifted, 3.4, 1.2, 0.8, LEGS, 0.4))                # foot
         # the wing, hinged at the shoulder: folded on the flank, lifted or beating down
-        angle = s * (0.25 + 1.15 * spread)
-        out.append(blob(-1.5, s * (5.2 + 5.0 * max(spread, 0.0)), body_z + 4.8 + 3.2 * spread,
-                        11, 13, 2.2, WING, rot_x(angle)))
+        open_ = (spread + 1.0) / 2.0
+        angle = s * (0.1 + 1.25 * max(spread, 0.0) + 0.3 * open_)
+        out.append(blob(-1.5, s * (4.5 + 5.6 * open_), body_z + 4.2 + 3.6 * open_,
+                        11, 6.5 + 6.5 * open_, 2.2, WING, rot_x(angle)))
     return out
 
 

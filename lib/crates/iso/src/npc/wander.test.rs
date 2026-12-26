@@ -767,3 +767,21 @@ fn a_bird_that_is_not_scared_stays_on_the_ground() {
         assert_eq!(bird.pose().height, 0.0);
     }
 }
+
+#[test]
+fn a_bird_in_flight_holds_one_course() {
+    let ground = ground_from(&["0000000000000000", "0000000000000000", "0000000000000000"]);
+    let mut bird = bird_at(cell(3, 1));
+    bird.fright = Some(cell(2, 1));
+    let mut headings = std::collections::HashSet::new();
+    for _ in 0..400 {
+        step_npc(&mut bird, &ground, nobody);
+        if bird.flying {
+            headings.extend(bird.step.map(|step| step.heading));
+        }
+        if bird.gone {
+            break;
+        }
+    }
+    assert_eq!(headings.len(), 1, "{headings:?}");
+}
