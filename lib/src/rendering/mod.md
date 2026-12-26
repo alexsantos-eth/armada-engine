@@ -284,6 +284,26 @@ La lente del aspecto de maqueta, incluida en el fragmento de presentación. **Bo
 - [`BOKEH_TURN_GLSL`](lens.rs) — El GLSL del giro que cada píxel da a la espiral del bokeh: ruido de gradiente entrelazado.
   - Declaración: `pub const BOKEH_TURN_GLSL: &str = r#" mat2 bokehTurn();`
 
+### `gpu_flags.rs`
+
+Interruptores para encontrar en un dispositivo qué pasada de GPU pierde fotogramas. En la web se leen de la consulta de la página, `?gpu=` con una lista separada por comas (`?gpu=nolamps,nowater,scale70`); en nativo, de la variable `ISO_GPU`. Sin consulta no cambia nada. `nopost` quita la profundidad, el desenfoque, el grado y el brillo; `nolight` dibuja los sprites sin el shader de luz; `noshafts` y `noclouds` quitan los rayos y las nubes; `lamps`, `normals` y `water` (como `nolamps`, `nonormals`, `nowater`) quitan esas partes dentro del shader de escena con `#define`; `mediump` pasa el shader a precisión media; `scaleNN` dibuja la escena al NN % (25 a 100) del tamaño de pantalla. La web entrega la consulta con el import `iso_route_query` de `web/adapter.js`, el segundo `unsafe` del cliente.
+
+#### Funciones y métodos
+
+- [`GpuFlags::parse`](gpu_flags.rs) — Los interruptores que pide una consulta; lo desconocido se ignora.
+  - Firma: `pub fn parse(query: &str) -> Self {`
+
+- [`GpuFlags::scene_fragment`](gpu_flags.rs) — El fragmento de la escena con los `#define` de los interruptores del shader tras su línea `#version`, y `mediump` en lugar de `highp` si se pide.
+  - Firma: `pub fn scene_fragment(&self, fragment: &str) -> String {`
+
+- [`GpuFlags::current`](gpu_flags.rs) — Los interruptores de esta sesión, leídos una vez.
+  - Firma: `pub fn current() -> Self {`
+
+#### Tipos
+
+- [`GpuFlags`](gpu_flags.rs) — Qué pasadas corren: `post`, `light`, `shafts`, `clouds`, `lamps`, `normals`, `water`, `mediump` y `scale`.
+  - Firma: `pub struct GpuFlags { pub post: bool, pub light: bool, pub shafts: bool, pub clouds: bool, pub scale: f32, pub lamps: bool, pub normals: bool, pub water: bool, pub mediump: bool }`
+
 ### `render_target.rs`
 
 #### Funciones y métodos

@@ -56,6 +56,8 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 - [`FrameClock`](clock.rs) — El reloj del fotograma: el instante anterior, la ventana de mediciones de la que sale la cadencia y el tiempo que un fotograma aplazado todavía debe.
   - Firma: `pub(crate) struct FrameClock { last_seconds: Option<f64>, history: [f64; HISTORY_LEN], samples: usize, cursor: usize, debt_ms: f64 }`
 
+El bucle de fotogramas consulta `GpuFlags` (ver `rendering/mod.md`) para saltarse la profundidad, las nubes, los rayos o el shader de luz, y para dibujar la escena a otra escala, cuando la página lo pide con `?gpu=`.
+
 ## Detalles de implementación
 
 ### `clock.rs`

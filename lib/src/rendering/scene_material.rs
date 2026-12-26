@@ -191,6 +191,9 @@ vec3 water_sheen(vec2 q, vec3 colour, float deep) {
 }
 
 vec4 water_paint(vec2 p, float shore) {
+#ifdef NO_WATER
+    return vec4(0.12, 0.55, 0.85, 0.0);
+#endif
     float t = Time;
     float deep = smoothstep(0.0, 5.0, shore);
     vec3 colour = mix(vec3(0.30, 0.82, 0.82), vec3(0.12, 0.62, 0.88), smoothstep(0.0, 0.45, deep));
@@ -254,6 +257,9 @@ vec4 water_paint(vec2 p, float shore) {
 }
 
 vec2 wake_push(vec2 p) {
+#ifdef NO_WATER
+    return vec2(0.0);
+#endif
     float t = Time;
     vec2 pw = p + 0.11 * vec2(sin(p.y * 3.1 + t * 0.7), cos(p.x * 2.7 - t * 0.6));
     vec2 push = vec2(0.0);
@@ -279,6 +285,9 @@ vec2 wake_push(vec2 p) {
 }
 
 float wall_foam(float s, float h) {
+#ifdef NO_WATER
+    return 0.0;
+#endif
     float t = Time;
     float lap = 0.5 + 0.5 * sin(t * 0.9 + s * 0.7);
     float crest = 0.10 + 0.06 * sin(s * 6.0 + t * 1.3) + 0.035 * sin(s * 13.0 - t * 1.9)
@@ -302,6 +311,7 @@ vec3 light_by(vec3 colour, vec3 n, bool terrain, float gain) {
         light = mix(light, flat_light, (1.0 - Relief) * smoothstep(0.2, 0.5, n.z));
     }
     float facing = 0.0;
+#ifndef NO_LAMPS
     for (int i = 0; i < 8; i++) {
         if (float(i) >= LightCount) {
             break;
@@ -315,6 +325,7 @@ vec3 light_by(vec3 colour, vec3 n, bool terrain, float gain) {
             facing += fall * fall * lamp.z * dot(n, to);
         }
     }
+#endif
     float rim = max(dot(n, MOON_DIR), 0.0);
     rim = Moon * rim * rim * (terrain ? MOON_RIM_GROUND : MOON_RIM);
     light *= clamp(1.0 + facing * FIRE_SHAPING, 0.5, 1.5);
@@ -326,6 +337,9 @@ vec3 light_by(vec3 colour, vec3 n, bool terrain, float gain) {
 }
 
 vec3 shade(vec3 colour, vec2 at, bool sheet, bool terrain) {
+#ifdef NO_NORMALS
+    return colour;
+#endif
     vec4 map = sheet ? texture2D(Texture, at + vec2(0.5, 0.0)) : texture2D(Normals, at);
     if (map.a < 0.5) {
         return colour;
@@ -432,7 +446,8 @@ impl SceneMaterial {
         let material = load_material(
             ShaderSource::Glsl {
                 vertex: VERTEX,
-                fragment: FRAGMENT,
+                fragment: &crate::rendering::gpu_flags::GpuFlags::current()
+                    .scene_fragment(FRAGMENT),
             },
             MaterialParams {
                 pipeline_params: scene_pipeline(),

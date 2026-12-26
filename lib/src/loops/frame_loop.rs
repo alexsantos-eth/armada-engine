@@ -93,9 +93,13 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
         game.fire_response = crate::lighting::fire_light::light_response(&grade);
         game.night_share = crate::lighting::fire_light::night_share(&grade);
 
-        game.scene_target.resize(width, height);
-        game.depth_target.resize(width, height);
-        game.glow_target.resize(width, height);
+        let gpu = crate::rendering::gpu_flags::GpuFlags::current();
+        game.scene_target
+            .resize(width * gpu.scale, height * gpu.scale);
+        game.depth_target
+            .resize(width * gpu.scale, height * gpu.scale);
+        game.glow_target
+            .resize(width * gpu.scale, height * gpu.scale);
         game.scene_target.begin();
         clear_background(Color::from_rgba(21, 29, 42, 255));
         let stats = game.collect_scene(&view);
@@ -138,18 +142,23 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
         }
 
         let after_collect = get_time();
-        draw_sorted(&mut game.atlas, game.material.as_ref(), &mut game.draws);
-        game.draw_clouds(frame_ms, &view.projection);
-        game.draw_light_shafts(frame_ms, effective_phase, grade.sun, &view.projection);
+        let lit = game.material.as_ref().filter(|_| gpu.light);
+        draw_sorted(&mut game.atlas, lit, &mut game.draws);
+        if gpu.clouds {
+            game.draw_clouds(frame_ms, &view.projection);
+        }
+        if gpu.shafts {
+            game.draw_light_shafts(frame_ms, effective_phase, grade.sun, &view.projection);
+        }
         let marks_in_scene = game.menu_open() || game.menu_blur > 0.0 || game.mode_choice.is_some();
         if marks_in_scene && let Some(skin) = game.clay_skin.as_ref().filter(|_| game.streams) {
             crate::ui::draw_market_marks(skin, &game.market_marks, game.clay_hud.clock_ms);
         }
-        let depth_drawn = game.depth_material.is_some() && game.grade.is_some();
+        let depth_drawn = game.depth_material.is_some() && game.grade.is_some() && gpu.post;
         if let Some(depth) = game
             .depth_material
             .as_ref()
-            .filter(|_| game.grade.is_some())
+            .filter(|_| game.grade.is_some() && gpu.post)
         {
             game.depth_target.begin(depth, &view.depth);
             draw_depth(&mut game.atlas, &game.draws, &view.depth);
@@ -179,7 +188,7 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
             game.atlas.release_glow();
         }
         game.scene_target.present(
-            game.grade.as_ref(),
+            game.grade.as_ref().filter(|_| gpu.post),
             &grade,
             (
                 game.depth_target.texture(),
