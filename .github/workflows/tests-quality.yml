@@ -47,12 +47,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          # The checkout is the PR's merge commit: its first parent is the base, so two commits are
+          # enough for the diff and the full history is not downloaded.
+          fetch-depth: 2
       - name: Comments and a mod.md in every module
         run: python3 -I .github/scripts/check-code-docs.py
       - name: mod.md updated with the code (pull requests)
         if: github.event_name == 'pull_request'
-        run: python3 -I .github/scripts/check-code-docs.py --base "origin/${{ github.base_ref }}"
+        run: python3 -I .github/scripts/check-code-docs.py --base HEAD^1
 
   coverage:
     name: Coverage
