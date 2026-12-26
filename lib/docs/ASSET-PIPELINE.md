@@ -149,7 +149,8 @@ dos casillas que comparten un lado comparten sus dos esquinas, así que sus lech
 (`ground_edge_mask` en `iso::terrain`, `TerrainFrames::ground_edge` en el cliente). Los caminos que lindan con tierra no tienen variante propia: encima de su bloque se dibuja un parche
 de tierra transparente (`groundedgelayer/block_1..15.png`, clase `GroundEdgeLayer`, mismo campo de esquinas
 pero con el lecho un poco más corto para no entrar en el del camino), y el cliente lo pone con
-`TerrainFrames::ground_edge_layer`. Son terreno como las gradas: masa de borde a borde de la casilla, render clay
+`TerrainFrames::ground_edge_layer`. El parche asoma un pelo sobre el borde de la casilla y lleva terrones de tierra
+sobre los tufos de hierba que cruzan el borde, para que no quede ninguna costura verde. Son terreno como las gradas: masa de borde a borde de la casilla, render clay
 encima del de cubos duros. La hierba gotea sobre la tierra y lleva tufos (césped en z = 79); la
 tierra, terrones y guijarros (z = 81); la arena, una costra más clara, ondas bajas y alguna
 concha (z = 81); el camino es la hierba con un lecho de tierra hundido a z = 78 que llega al
