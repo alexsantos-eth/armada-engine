@@ -4086,6 +4086,184 @@
           "ground"
         ]
       }
+    },
+    {
+      "id": "pebble_field",
+      "asset": {
+        "drawUnderPlayer": true,
+        "sprite": "/assets/rock/block_pebble_field.png"
+      },
+      "shape": {
+        "height": 1,
+        "length": 2,
+        "width": 2,
+        "axis": "x",
+        "collision": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass",
+          "grass"
+        ],
+        "excludedSurfaces": [
+          "stairs"
+        ]
+      }
+    },
+    {
+      "id": "stone_garden",
+      "asset": {
+        "drawUnderPlayer": true,
+        "sprite": "/assets/rock/block_stone_garden.png"
+      },
+      "shape": {
+        "height": 1,
+        "length": 2,
+        "width": 2,
+        "axis": "x",
+        "collision": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass",
+          "grass"
+        ],
+        "excludedSurfaces": [
+          "stairs"
+        ]
+      }
+    },
+    {
+      "id": "grass_meadow",
+      "asset": {
+        "drawUnderPlayer": true,
+        "sprite": "/assets/field/block_grass_meadow.png",
+        "sway": {
+          "cut": 0.45,
+          "amplitude": 1.3,
+          "period": 2600
+        }
+      },
+      "shape": {
+        "height": 1,
+        "length": 2,
+        "width": 2,
+        "axis": "x",
+        "collision": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass",
+          "grass"
+        ],
+        "excludedSurfaces": [
+          "stairs"
+        ]
+      }
+    },
+    {
+      "id": "grass_dry",
+      "asset": {
+        "drawUnderPlayer": true,
+        "sprite": "/assets/barren/block_grass_dry.png",
+        "sway": {
+          "cut": 0.45,
+          "amplitude": 1.0,
+          "period": 3000
+        }
+      },
+      "shape": {
+        "height": 1,
+        "length": 2,
+        "width": 2,
+        "axis": "x",
+        "collision": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "ground",
+          "ground"
+        ],
+        "excludedSurfaces": [
+          "stairs"
+        ]
+      }
+    },
+    {
+      "id": "flower_meadow",
+      "asset": {
+        "drawUnderPlayer": true,
+        "sprite": "/assets/field/block_flower_meadow.png"
+      },
+      "shape": {
+        "height": 1,
+        "length": 2,
+        "width": 2,
+        "axis": "x",
+        "collision": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass",
+          "grass"
+        ],
+        "excludedSurfaces": [
+          "stairs"
+        ]
+      }
+    },
+    {
+      "id": "leaf_litter",
+      "asset": {
+        "drawUnderPlayer": true,
+        "sprite": "/assets/field/block_leaf_litter.png"
+      },
+      "shape": {
+        "height": 1,
+        "length": 2,
+        "width": 2,
+        "axis": "x",
+        "collision": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass",
+          "grass"
+        ],
+        "excludedSurfaces": [
+          "stairs"
+        ]
+      }
     }
   ]
 }
