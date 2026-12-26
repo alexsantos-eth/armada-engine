@@ -132,6 +132,12 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 
 - [`ground_edge_sprite_source`](terrain_sprites.rs) — Ruta del bloque de hierba con borde de tierra para la máscara de esquinas `mask`, o `None` si ninguna esquina toca tierra.
   - Firma: `pub fn ground_edge_sprite_source(mask: u8) -> Option<&'static str> {`
+- [`sand_edge_sprite_source`](terrain_sprites.rs) — Ruta del bloque de hierba con borde de arena para la máscara de esquinas `mask`, o `None` si ninguna toca arena.
+  - Firma: `pub fn sand_edge_sprite_source(mask: u8) -> Option<&'static str> {`
+- [`ground_sand_edge_sprite_source`](terrain_sprites.rs) — Ruta del bloque de tierra con borde de arena para la máscara `mask`, o `None` si ninguna esquina toca arena.
+  - Firma: `pub fn ground_sand_edge_sprite_source(mask: u8) -> Option<&'static str> {`
+- [`wide_taper_index`](terrain_sprites.rs) — Índice en `WIDE_TAPER_PAIRS` de una casilla de camino ancho unida a otras anchas por `wide` y a un camino de una columna por `narrow`.
+  - Firma: `pub fn wide_taper_index(wide: u8, narrow: u8) -> Option<usize> {`
 - [`stairs_sprite_source`](terrain_sprites.rs) — Ruta del bloque de gradas cuya subida va hacia `direction`, o `None` si no es una de las cuatro caras.
   - Firma: `pub fn stairs_sprite_source(direction: WorldCoord) -> Option<&'static str> {`
 
@@ -142,6 +148,16 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 
 - [`GROUND_EDGE_BLOCK_SOURCES`](terrain_sprites.rs) — Los quince bloques de hierba con borde de tierra, uno por máscara de esquinas `1..=15` (índice `mask - 1`; bit `1` esquina +x −y, `2` +x +y, `4` −x +y, `8` −x −y). La máscara `0` es la hierba lisa.
   - Declaración: `pub const GROUND_EDGE_BLOCK_SOURCES: [&str; 15] = [`
+- [`SAND_EDGE_BLOCK_SOURCES`](terrain_sprites.rs) — Los quince bloques de hierba con borde de arena, por máscara de esquinas `1..=15` (índice `mask - 1`).
+  - Declaración: `pub const SAND_EDGE_BLOCK_SOURCES: [&str; 15] = [`
+- [`GROUND_SAND_EDGE_BLOCK_SOURCES`](terrain_sprites.rs) — Los quince bloques de tierra con borde de arena, por máscara de esquinas.
+  - Declaración: `pub const GROUND_SAND_EDGE_BLOCK_SOURCES: [&str; 15] = [`
+- [`WIDE_TAPER_PAIRS`](terrain_sprites.rs) — Las parejas `(ancho, angosto)` de máscaras de lados de las casillas de camino ancho que unen con uno de una columna, en el orden de sus sprites.
+  - Declaración: `pub const WIDE_TAPER_PAIRS: [(u8, u8); 16] = [`
+- [`WIDE_TAPER_BLOCK_SOURCES`](terrain_sprites.rs) — Los bloques de camino ancho cuyos lados angostos se estrechan hasta el camino de una columna, según el índice de `WIDE_TAPER_PAIRS`.
+  - Declaración: `pub const WIDE_TAPER_BLOCK_SOURCES: [&str; 16] = [`
+- [`SNOW_WIDE_TAPER_BLOCK_SOURCES`](terrain_sprites.rs) — Las mismas transiciones puestas sobre nieve.
+  - Declaración: `pub const SNOW_WIDE_TAPER_BLOCK_SOURCES: [&str; 16] = [`
 - [`STAIRS_BLOCK_SOURCES`](terrain_sprites.rs) — Ruta del bloque de gradas para cada dirección hacia la que sube la escalera, en el orden del contrato (+x, +y, −x, −y). Cada archivo está dibujado en su propia orientación, nunca espejado, así que las caras iluminadas y las sombreadas se quedan donde las pone el sol.
   - Declaración: `pub const STAIRS_BLOCK_SOURCES: [(WorldCoord, &str); 4] = [...];`
 - [`WIDE_PATH_BLOCK_SOURCES`](terrain_sprites.rs) — Los bloques del camino de dos columnas, según la máscara de conexión.

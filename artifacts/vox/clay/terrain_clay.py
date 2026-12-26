@@ -594,6 +594,38 @@ class WidePath(Path):
         return True
 
 
+# A wide cell next to a narrow road: the sides it shares with one are not widened but taper to the
+# narrow bed's own width, so the two meet in the same strip. (wide mask, narrow mask) → block id W·16+N.
+TAPER_PAIRS = [(w, n) for w in WIDE_MASKS for n in range(1, 16) if not n & w]
+
+
+class WideTaper(WidePath):
+    """A wide road cell whose sides in `narrow` join a one-column road: those sides keep their grass
+    rim, and a strip of the narrow bed's width runs from the middle of the cell out through it."""
+    folder = "widetaper"
+
+    def __init__(self, wide, narrow):
+        super().__init__(wide)
+        self.narrow = narrow
+
+    def bed(self, x, y):
+        if super().bed(x, y):
+            return True
+        edge = max(abs(x), abs(y))
+        for bit, (dx, dy) in DIRECTIONS.items():
+            if not self.narrow & bit or x * dx + y * dy < 0:
+                continue
+            across = abs(x * dy - y * dx)
+            if edge >= HALF:
+                if x * dx + y * dy >= HALF and across < STRIP / 2:
+                    return True
+                continue
+            fade = min(1.0, max(0.0, (HALF - edge) / FADE))
+            if across < STRIP / 2 + FRAY * fade * noise(x, y, self.mask):
+                return True
+        return False
+
+
 class SnowPath(Path):
     """The same bed of trodden earth sunk into snow: the path of the tundra."""
     folder = "snowpath"
@@ -643,12 +675,53 @@ class GroundEdge(Path):
     def bare():
         return slab(0, False, [(0, SOIL_TOP, SOIL), (SOIL_TOP, EDGE_BED, GRASS_TOP)])
 
+    def in_bed(self, boxes):
+        """The lumps (clods, ripples) whose whole footprint lies in the bed: the fringe's own detail."""
+        out = []
+        for b in boxes:
+            x, y = b["c"][0] / SCALE, b["c"][1] / SCALE
+            reach = max(b["h"][0], b["h"][1]) / SCALE + 2
+            if all(self.bed(x + dx * reach, y + dy * reach) for dx, dy in
+                   ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1), (.7, .7), (-.7, .7), (.7, -.7), (-.7, -.7))):
+                out.append(b)
+        return out
+
     def bed(self, x, y):
         return edge_field(self.mask, x, y) + EDGE_WOBBLE * edge_wobble(x, y) > EDGE_LEVEL
 
     def sink(self):
         wall = self.mass()[-1]["color"]
         return [Sink(self.bed, EDGE_BED, [(EDGE_BED - 5, EDGE_BED, SOIL)], wall)]
+
+
+class SnowWideTaper(WideTaper):
+    """The same taper laid in snow."""
+    folder = "snowwidetaper"
+    mass = staticmethod(Snow.mass)
+    bare = staticmethod(SnowPath.bare)
+
+
+class SandEdge(GroundEdge):
+    """A grass block whose lawn gives way to sand toward the sand around it (same corner mask)."""
+    folder = "sandedge"
+
+    def sink(self):
+        wall = self.mass()[-1]["color"]
+        return [Sink(self.bed, EDGE_BED, [(EDGE_BED - 5, EDGE_BED, SAND_TOP)], wall)]
+
+
+class GroundSandEdge(GroundEdge):
+    """A ground block whose top gives way to sand toward the sand around it: the sand is a flat
+    patch pressed a voxel into the ground, the same height as the sand blocks."""
+    folder, floor, surface = "groundsandedge", GROUND, GROUND
+    mass = staticmethod(Ground.mass)
+
+    @staticmethod
+    def bare():
+        return slab(0, False, [(0, GROUND, SOIL)])
+
+    def sink(self):
+        return [Sink(self.bed, GROUND - 1, [(GROUND - 3, GROUND - 1, SAND_TOP)], SOIL)]
 
 
 def noise(x, y, seed):
@@ -759,7 +832,16 @@ def jobs():
         path = SnowWidePath(mask)
         features = path.clear_of_bed(snow_edges + Snow.inside(SNOW_SEEDS[0] + mask))
         yield path, f"block_{mask}.png", f"terrain_snow_path_wide_{mask}", features + path.stones(400 + mask), path.sink()
+    for wide, narrow in TAPER_PAIRS:
+        path = SnowWideTaper(wide, narrow)
+        features = path.clear_of_bed(snow_edges + Snow.inside(SNOW_SEEDS[0] + wide * 16 + narrow))
+        yield path, f"block_{wide * 16 + narrow}.png", f"terrain_snow_taper_{wide}_{narrow}", features + path.stones(600 + wide * 16 + narrow), path.sink()
     grass_edges = wrapped(Grass.edges())
+    sand_edges = wrapped(Sand.edges())
+    for wide, narrow in TAPER_PAIRS:
+        path = WideTaper(wide, narrow)
+        features = path.clear_of_bed(grass_edges + Grass.inside(GRASS_SEEDS[0] + wide * 16 + narrow))
+        yield path, f"block_{wide * 16 + narrow}.png", f"terrain_taper_{wide}_{narrow}", features + path.stones(500 + wide * 16 + narrow), path.sink()
     for mask in WIDE_MASKS:
         path = WidePath(mask)
         features = path.clear_of_bed(grass_edges + Grass.inside(GRASS_SEEDS[0] + mask))
@@ -767,7 +849,18 @@ def jobs():
     for mask in range(1, 16):
         edge = GroundEdge(mask)
         features = edge.clear_of_bed(grass_edges + Grass.inside(GRASS_SEEDS[0] + mask))
+        features += edge.in_bed(ground_edges + Ground.inside(GROUND_SEEDS[0] + mask))
         yield edge, f"block_{mask}.png", f"terrain_groundedge_{mask}", features, edge.sink()
+    for mask in range(1, 16):
+        edge = SandEdge(mask)
+        features = edge.clear_of_bed(grass_edges + Grass.inside(GRASS_SEEDS[0] + mask))
+        features += edge.in_bed(sand_edges + Sand.inside(17 + mask))
+        yield edge, f"block_{mask}.png", f"terrain_sandedge_{mask}", features, edge.sink()
+    for mask in range(1, 16):
+        edge = GroundSandEdge(mask)
+        features = edge.clear_of_bed(ground_edges + Ground.inside(GROUND_SEEDS[0] + mask))
+        features += edge.in_bed(sand_edges + Sand.inside(17 + mask))
+        yield edge, f"block_{mask}.png", f"terrain_groundsandedge_{mask}", features, edge.sink()
     for mask in range(16):
         path = Path(mask)
         features = path.clear_of_bed(grass_edges + Grass.inside(GRASS_SEEDS[0] + mask))

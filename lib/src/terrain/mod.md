@@ -72,8 +72,16 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
   - Firma: `pub fn collect_terrain_sprites<H, W, S>( columns: &[TerrainColumn], projection: ProjectionConfig, frames: &TerrainFrames, look: &TerrainLook, surroundings: Surroundings<H, W, S>, screen: (f64, f64), out: &mut Vec<SpriteDraw>, ) where H: Fn(WorldCoord) -> Option<i32>, W: Fn(i32, i32) -> Option<WaterCell>, S: Fn(WorldCoord) -> Option<TerrainMaterial> {`
 - [`TerrainFrames::snow_path`](terrain_view_blocks.rs) — El bloque de camino de `mask` puesto sobre nieve, o el liso donde el atlas no lo tiene.
   - Firma: `pub fn snow_path(&self, mask: u8) -> Option<(SpriteFrame, InkBox)> {`
-- [`TerrainFrames::ground_edge`](terrain_view_blocks.rs) — El bloque de hierba cuyas esquinas de `mask` tocan tierra, o `None` si ninguna lo hace. La hierba al mismo nivel que tierra vecina (y sin nieve) lo dibuja en vez de su bloque liso.
+- [`TerrainFrames::ground_edge`](terrain_view_blocks.rs) — El bloque de hierba cuyas esquinas de `mask` tocan tierra, o `None` si ninguna lo hace. La hierba al mismo nivel que tierra vecina (y sin nieve) lo dibuja en vez de su bloque liso; véase `edge_block`.
   - Firma: `pub fn ground_edge(&self, mask: u8) -> Option<(SpriteFrame, InkBox)> {`
+- [`TerrainFrames::sand_edge`](terrain_view_blocks.rs) — El bloque de hierba cuyas esquinas de `mask` tocan arena, o `None` si ninguna lo hace.
+  - Firma: `pub fn sand_edge(&self, mask: u8) -> Option<(SpriteFrame, InkBox)> {`
+- [`TerrainFrames::ground_sand_edge`](terrain_view_blocks.rs) — El bloque de tierra cuyas esquinas de `mask` tocan arena, o `None` si ninguna lo hace.
+  - Firma: `pub fn ground_sand_edge(&self, mask: u8) -> Option<(SpriteFrame, InkBox)> {`
+- [`TerrainFrames::edge_block`](terrain_view_blocks.rs) — El bloque que funde `host` (hierba o tierra) con el material blando que lo rodea al mismo nivel: la hierba elige el material que toca más esquinas (tierra en empate) y la tierra solo se funde con arena. `None` si ninguno toca. Devuelve también el material de la franja y cuántas esquinas toca, con lo que el tinte del bloque se mezcla entre el del anfitrión y el de la franja.
+  - Firma: `pub fn edge_block( &self, host: TerrainMaterial, coord: WorldCoord, touches: impl Fn(WorldCoord, TerrainMaterial) -> bool, ) -> Option<EdgeBlock> {`
+- [`TerrainFrames::wide_taper`](terrain_view_blocks.rs) — El bloque de camino ancho cuyos lados `narrow` se estrechan hasta un camino de una columna, o `None` donde el atlas no lo tiene (entonces se dibuja el ancho liso).
+  - Firma: `pub fn wide_taper(&self, wide: u8, narrow: u8, snowy: bool) -> Option<(SpriteFrame, InkBox)> {`
 - [`TerrainFrames::wide_path`](terrain_view_blocks.rs) — El bloque de un camino de dos columnas para `mask`, o el camino liso donde el atlas no lo tiene.
   - Firma: `pub fn wide_path(&self, mask: u8) -> Option<(SpriteFrame, InkBox)> {`
 - [`TerrainFrames::snow_wide_path`](terrain_view_blocks.rs) — El camino de dos columnas de `mask` sobre nieve, o el camino liso de nieve donde el atlas no lo tiene.
