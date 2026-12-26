@@ -71,6 +71,18 @@ const float BLOOM_GAIN = 0.2;
 const vec3 MOON_SHADE = vec3(0.42, 0.7, 1.4);
 const vec3 MOON_LIT = vec3(0.85, 0.9, 1.3);
 const float MOON_TONE = 0.4;
+const float ACES_KNEE = 0.8;
+vec3 acesShoulder(vec3 colour) {
+    float peak = max(colour.r, max(colour.g, colour.b));
+    float over = max(peak - ACES_KNEE, 0.0) / (1.0 - ACES_KNEE);
+    float t = over * 1.6;
+    float squeezed = t * (2.51 * t + 0.03) / (t * (2.43 * t + 0.59) + 0.14);
+    float shoulder = ACES_KNEE + (1.0 - ACES_KNEE) * squeezed / 0.9;
+    float scaled = min(peak > ACES_KNEE ? shoulder : peak, 1.0);
+    vec3 kept = colour * (scaled / max(peak, 0.0001));
+    float white = smoothstep(ACES_KNEE, 1.6, peak);
+    return mix(kept, vec3(scaled), white * 0.5);
+}
 void main() {
     float radius = max(blurRadius(uv), MenuBlur);
     float focus = max(1.0 - radius / MaxBlurRadius, 0.0);
@@ -104,7 +116,7 @@ void main() {
     }
     vec3 warm = vec3(1.0, 0.42, 0.12);
     colour = graded + colour * warm * wash * 1.5 + warm * halo * 0.11 + BLOOM_COLOUR * bloom * BLOOM_GAIN;
-    colour = clamp(colour, 0.0, 1.0);
+    colour = acesShoulder(max(colour, 0.0));
     if (GlowOn > 0.5) {
         vec4 glow = glowBokeh(uv, radius);
         colour = glow.rgb + colour * (1.0 - glow.a);

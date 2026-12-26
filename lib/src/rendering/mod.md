@@ -80,6 +80,8 @@ El material mezcla los colores con alfa fuente, pero conserva el alfa opaco del 
 
 ### `grade.rs`
 
+Al final del grado, tras sumar luces y bloom, `acesShoulder` comprime solo lo que pasa de 0,8 (curva ACES sobre el canal máximo, con un toque de blanqueo en los picos): los medios y las sombras no cambian, así que no añade contraste. Son unas pocas operaciones ALU en la misma pasada, sin pasadas ni uniforms nuevos.
+
 #### Tipos
 
 - [`PhaseGrade`](grade.rs) — Cómo lee una fase en pantalla: el multiplicador sobre la escena, la saturación alrededor de la luma, el levantado de negros, el sol, el relieve y la bruma (`haze`: color del aire, alfa = cuánto se lleva la tierra más lejana).
