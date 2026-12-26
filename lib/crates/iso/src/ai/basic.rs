@@ -227,13 +227,13 @@ pub mod bird {
     pub const REST_TICKS: (i32, i32) = (20, 120);
     /// The fewest and the most cells one hop-walk covers.
     pub const STROLL_CELLS: (i32, i32) = (1, 3);
-    /// The scare: a player within 2 cells, walking or not, is watched for 1.2 s; then it flies off for good.
+    /// The scare: a player right next to it, walking or not, is watched for 1.2 s; then it climbs out of sight.
     pub const FLEE: NpcFlee = NpcFlee {
-        radius: 2,
-        step: 5.0 / TICKS_PER_SECOND as f64,
-        cells: 10,
+        radius: 1,
+        step: 3.2 / TICKS_PER_SECOND as f64,
+        cells: 7,
         alert: true,
-        lift: 2.6,
+        lift: 0.8,
         delay: 24,
         vanish: true,
     };
@@ -244,7 +244,7 @@ pub mod bird {
     /// The tints of its plumage: the sparrow brown as rendered, a darker one and a greyer one.
     pub const TINTS: [u32; 3] = [0xff_ff_ff, 0xd8_c0_a8, 0xc4_c8_d0];
     /// The smallest and the largest it is drawn, as a share of its sheet's size.
-    pub const SCALE_RANGE: (f64, f64) = (1.25, 1.45);
+    pub const SCALE_RANGE: (f64, f64) = (1.0, 1.15);
     /// The most birds one chunk gives birth to.
     pub const PER_CHUNK: usize = 3;
     /// Set on a bird's id.

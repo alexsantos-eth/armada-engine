@@ -754,10 +754,7 @@ fn a_bird_waits_a_moment_then_flies_off_for_good() {
     }
     assert!(bird.gone, "it is out of sight when the bolt ends");
     assert!(bird.cell.x > 3, "it flew away from the player at its west");
-    assert!(
-        highest > flee.lift * 0.9 && highest <= flee.lift + 1e-9,
-        "{highest}"
-    );
+    assert!(highest > flee.lift * 5.0, "it keeps climbing: {highest}");
 }
 
 #[test]

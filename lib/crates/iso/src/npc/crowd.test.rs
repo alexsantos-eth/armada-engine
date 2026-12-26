@@ -121,7 +121,7 @@ fn a_walking_player_scares_the_alert_animals_only() {
     let chicken = Npc::new(NpcKind::Chicken, 2, WorldCoord { x: 4, y: 1 }, 0);
     let mut npcs = Npcs::default();
     npcs.sync(&[A], |_| vec![bird, chicken]);
-    let player = WorldCoord { x: 2, y: 1 };
+    let player = WorldCoord { x: 3, y: 1 };
     npcs.set_watcher(Some(player));
     npcs.step(&ground, player, 1);
     let frights: Vec<(u64, bool)> = npcs.iter().map(|n| (n.id, n.fright.is_some())).collect();

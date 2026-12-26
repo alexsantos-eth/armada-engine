@@ -351,8 +351,16 @@ impl Npc {
         if let (true, Some(flee)) = (self.flying, self.gait.flee) {
             let done = f64::from(flee.cells - 1 - self.strides_left) + self.progress;
             let left = f64::from(self.strides_left) + 1.0 - self.progress;
-            let rise = if flee.vanish { done } else { done.min(left) }.clamp(0.0, 1.0);
-            return flee.lift * rise * rise * (3.0 - 2.0 * rise);
+            let ease = |share: f64| share * share * (3.0 - 2.0 * share);
+            if flee.vanish {
+                return flee.lift
+                    * if done < 1.0 {
+                        ease(done.max(0.0))
+                    } else {
+                        done
+                    };
+            }
+            return flee.lift * ease(done.min(left).clamp(0.0, 1.0));
         }
         match (self.hopping(), self.gait.hop) {
             (Some(at), Some(hop)) => hop.height * 4.0 * at * (1.0 - at),
