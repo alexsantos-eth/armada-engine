@@ -27,7 +27,7 @@ pub(crate) use loading::{LoadingScreen, Mode, ModePicker, TAP, draw_fade, draw_h
 pub(crate) use menu_draw::draw_maker_menu;
 pub(crate) use minimap::RADIUS as MINIMAP_RADIUS;
 pub(crate) use pack::{PackLayout, PackTab};
-pub(crate) use shop::{draw_market_marks, draw_shop, draw_wallet};
+pub(crate) use shop::{GoalView, draw_goal, draw_market_marks, draw_shop, draw_wallet};
 pub(crate) use skin::{ClaySkin, join_in_groups};
 pub(crate) use space::{SpaceLayout, UiSpace};
 pub(crate) use space_draw::{draw_space_hud, space_layout};

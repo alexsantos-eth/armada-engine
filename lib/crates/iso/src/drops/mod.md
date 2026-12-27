@@ -18,6 +18,9 @@ Los items del suelo no viven en los chunks ni en el catálogo de entidades: no s
   - Firma: `pub fn list(&self) -> &[Drop] {`
 - [`Drops::collect`](ground.rs) — Deja pasar `ticks` y recoge en el inventario los montones al alcance de los pies que ya no esperan, tanto de cada uno como quepa.
   - Firma: `pub fn collect( &mut self, feet: Feet, inventory: &mut Inventory, items: &ItemCatalog, ticks: u32, ) -> Collected {`
+- [`Drops::collect_magnetic`](ground.rs) — Como `collect`, con el imán alcanzando `magnet` veces su distancia habitual.
+  - Firma: `pub fn collect_magnetic( &mut self, feet: Feet, inventory: &mut Inventory, items: &ItemCatalog, ticks: u32, magnet: f64, ) -> Collected {`
+
 - [`with_drops`](ground.rs) — `systems` con la parte de los montones escrita; las demás partes quedan como estaban.
   - Firma: `pub fn with_drops(mut systems: serde_json::Value, drops: &Drops) -> serde_json::Value {`
 - [`saved_drops`](ground.rs) — Los montones que registra el guardado, o `None` si es anterior a la parte o de otra versión.

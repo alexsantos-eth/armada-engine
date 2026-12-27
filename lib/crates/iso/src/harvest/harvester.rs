@@ -144,7 +144,7 @@ impl Harvester {
             self.reset();
             return HarvestStatus::Done {
                 target: target.clone(),
-                yields: rule.yields.clone(),
+                yields: crate::harvest::perk_yields(&target.blueprint, carried, items),
             };
         }
         HarvestStatus::Working {

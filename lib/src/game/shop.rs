@@ -348,11 +348,34 @@ impl Game {
         })
     }
 
+    /// The next upgrade as the goal tag shows it, once the player has earned a coin.
+    pub(crate) fn goal_view(&self) -> Option<crate::ui::GoalView> {
+        let coins = self.wallet.coins();
+        if coins == 0 {
+            return None;
+        }
+        let goal = iso::economy::next_goal(&self.economy, &self.market, &self.carried)?;
+        let tool = self.items.tool(&goal.tool)?;
+        Some(crate::ui::GoalView {
+            icon: tool.id.clone(),
+            name: tool.label(),
+            have: coins.min(u64::from(goal.coins)),
+            price: u64::from(goal.coins),
+            share: goal.share(coins),
+        })
+    }
+
     /// Paints the economy over the HUD: the wallet and the shop.
     pub(crate) fn draw_economy(&self, skin: &ClaySkin) {
         let open = self.shop_frame();
         if self.wallet.coins() > 0 || open.is_some() {
             crate::ui::draw_wallet(skin, self.wallet.coins());
+        }
+        if open.is_none()
+            && !self.clay_hud.clock_open
+            && let Some(goal) = self.goal_view()
+        {
+            crate::ui::draw_goal(skin, &goal);
         }
         if let Some(frame) = open {
             let layout = ShopLayout::new(

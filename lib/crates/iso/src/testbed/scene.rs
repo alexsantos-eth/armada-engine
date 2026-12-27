@@ -369,6 +369,9 @@ pub struct Scene {
     /// What the player carries before the first step, on top of the starting tools.
     #[serde(default)]
     pub carry: Vec<SceneCarry>,
+    /// The tools, by id, the player is given before the first step besides the starting ones.
+    #[serde(default)]
+    pub tools: Vec<String>,
     /// The coins the player has before the first step.
     #[serde(default)]
     pub wallet: u64,

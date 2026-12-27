@@ -75,6 +75,11 @@
       "not_for_sale": "No longer for sale",
       "too_poor": "Not enough coins",
       "no_room": "The backpack is full"
+    },
+    "perk": {
+      "area": "Area strike",
+      "double": "Double yield",
+      "magnet": "Wide magnet"
     }
   },
   "minimap": {

@@ -44,3 +44,13 @@ fn the_text_room_never_drops_under_forty() {
 fn a_coin_and_its_number_add_up_with_the_gap() {
     assert_eq!(coin_span(26.0, 30.0), 26.0 + COIN_GAP + 30.0);
 }
+
+#[test]
+fn the_goal_tag_hangs_under_the_wallet_with_its_bar_inside() {
+    let layout = goal_layout((92.0, 25.0), 50.0);
+    assert_eq!(layout.tag.y, 81.0);
+    assert_eq!(layout.tag.x, 92.0);
+    assert!(layout.icon.x + layout.icon.w <= layout.text.0);
+    assert!(layout.bar.x + layout.bar.w <= layout.tag.x + layout.tag.w);
+    assert!(layout.bar.y + layout.bar.h <= layout.tag.y + layout.tag.h);
+}

@@ -105,6 +105,18 @@ impl ItemDef {
     }
 }
 
+/// What a tool does besides gathering faster.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, serde::Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum ToolPerk {
+    /// Felling a target takes its neighbours of the same family with it.
+    Area,
+    /// Everything a gather of its family yields is doubled.
+    Double,
+    /// Drops on the ground are drawn in from twice as far.
+    Magnet,
+}
+
 /// One tool: equipment kept apart from the inventory slots.
 #[derive(Clone, Debug, PartialEq, Eq, serde::Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -114,12 +126,32 @@ pub struct ToolDef {
     pub kind: ToolKind,
     /// Level in the tool progression, `1..=MAX_TOOL_TIER`.
     pub tier: u8,
+    /// What it does besides gathering faster, if anything.
+    #[serde(default)]
+    pub perk: Option<ToolPerk>,
 }
 
 impl ToolDef {
     /// Its name in the current language; the catalog's own `name` when no translation has it.
     pub fn label(&self) -> String {
         crate::i18n::tr_or(&format!("item.{}", self.id), &self.name)
+    }
+
+    /// Its perk in the current language, if it has one.
+    pub fn perk_label(&self) -> Option<String> {
+        self.perk
+            .map(|perk| crate::i18n::tr(&format!("shop.perk.{}", perk.key())))
+    }
+}
+
+impl ToolPerk {
+    /// The word its translation is filed under.
+    pub const fn key(self) -> &'static str {
+        match self {
+            Self::Area => "area",
+            Self::Double => "double",
+            Self::Magnet => "magnet",
+        }
     }
 }
 

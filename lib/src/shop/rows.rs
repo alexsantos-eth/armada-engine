@@ -107,23 +107,30 @@ pub(crate) fn rows(tab: Tab, stock: &ShopStock<'_>) -> Vec<ShopRow> {
                     },
                     icon: tool.id.clone(),
                     name: tool.label(),
-                    detail: if owned > 0 {
-                        tr_with(
-                            "shop.level_owned",
-                            &[
-                                ("tier", &tool.tier.to_string()),
-                                ("count", &owned.to_string()),
-                            ],
-                        )
-                    } else {
-                        tr_with("shop.level", &[("tier", &tool.tier.to_string())])
-                    },
+                    detail: tool_detail(tool, owned),
                     coins: u64::from(offer.coins),
                     enabled: !poor,
                     note: None,
                 })
             })
             .collect(),
+    }
+}
+
+/// What a tool's row says besides its name: its level, how many are carried and its perk.
+fn tool_detail(tool: &iso::items::ToolDef, owned: u32) -> String {
+    let tier = tool.tier.to_string();
+    let level = if owned > 0 {
+        tr_with(
+            "shop.level_owned",
+            &[("tier", &tier), ("count", &owned.to_string())],
+        )
+    } else {
+        tr_with("shop.level", &[("tier", &tier)])
+    };
+    match tool.perk_label() {
+        Some(perk) => format!("{level} - {perk}"),
+        None => level,
     }
 }
 

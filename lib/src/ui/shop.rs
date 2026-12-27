@@ -263,6 +263,83 @@ pub(crate) fn draw_wallet(skin: &ClaySkin, coins: u64) {
     );
 }
 
+/// The next upgrade the player is saving for, as the goal tag shows it.
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) struct GoalView {
+    /// The tool's icon, by tool id.
+    pub(crate) icon: String,
+    pub(crate) name: String,
+    /// Coins in the wallet, capped at the price.
+    pub(crate) have: u64,
+    pub(crate) price: u64,
+    /// The share of the price the wallet covers, `0.0..=1.0`.
+    pub(crate) share: f32,
+}
+
+/// Where the goal tag's parts sit.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(super) struct GoalLayout {
+    pub(super) tag: Rect,
+    pub(super) icon: Rect,
+    pub(super) text: (f32, f32),
+    pub(super) bar: Rect,
+}
+
+/// The goal tag under the wallet's tag, which starts at `wallet` and is `wallet_height` tall.
+pub(super) fn goal_layout(wallet: (f32, f32), wallet_height: f32) -> GoalLayout {
+    let tag = Rect::new(wallet.0, wallet.1 + wallet_height + 6.0, 214.0, 50.0);
+    let icon = Rect::new(tag.x + 8.0, tag.y + 6.0, 38.0, 38.0);
+    let text = (icon.x + icon.w + 8.0, tag.y + 6.0);
+    let bar = Rect::new(text.0, tag.y + 29.0, tag.w - (text.0 - tag.x) - 14.0, 10.0);
+    GoalLayout {
+        tag,
+        icon,
+        text,
+        bar,
+    }
+}
+
+/// Paints the goal tag: the tool, what the wallet holds of its price, and a bar that fills as it nears.
+pub(crate) fn draw_goal(skin: &ClaySkin, goal: &GoalView) {
+    let (x, y) = super::layout::wallet_origin(50.0);
+    let layout = goal_layout((x, y), 50.0);
+    let ink = rgb(skin.palette.ink, 1.0);
+    draw_piece(skin, "shop_row", layout.tag, 1.0);
+    if let Some(texture) = skin.items.get(&goal.icon) {
+        draw_icon(texture, layout.icon, 1.0);
+    }
+    let count = format!("{}/{}", goal.have, goal.price);
+    let size = 14.0;
+    let count_width = text_width(skin, &count, size);
+    let name = fit_size(skin, &goal.name, size, layout.bar.w - count_width - 8.0);
+    draw_label(skin, &goal.name, layout.text, name, ink, ink, 0.0);
+    draw_label(
+        skin,
+        &count,
+        (layout.bar.x + layout.bar.w - count_width, layout.text.1),
+        size,
+        ink,
+        ink,
+        0.0,
+    );
+    draw_piece(skin, "progress", layout.bar, 1.0);
+    let inset = 2.0;
+    let filled = (layout.bar.w - 2.0 * inset) * goal.share.clamp(0.0, 1.0);
+    if filled > 0.0 {
+        draw_piece(
+            skin,
+            "progress_fill",
+            Rect::new(
+                layout.bar.x + inset,
+                layout.bar.y + inset,
+                filled,
+                layout.bar.h - 2.0 * inset,
+            ),
+            1.0,
+        );
+    }
+}
+
 #[cfg(test)]
 #[path = "shop.test.rs"]
 mod tests;

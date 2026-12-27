@@ -192,13 +192,25 @@ impl Drops {
         items: &ItemCatalog,
         ticks: u32,
     ) -> Collected {
+        self.collect_magnetic(feet, inventory, items, ticks, 1.0)
+    }
+
+    /// Like [`Drops::collect`], with the magnet reaching `magnet` times its usual distance.
+    pub fn collect_magnetic(
+        &mut self,
+        feet: Feet,
+        inventory: &mut Inventory,
+        items: &ItemCatalog,
+        ticks: u32,
+        magnet: f64,
+    ) -> Collected {
         let mut collected = Collected::default();
         for drop in &mut self.list {
             drop.wait = drop.wait.saturating_sub(ticks);
             if drop.wait > 0 {
                 continue;
             }
-            draw_in(drop, feet, ticks);
+            draw_in(drop, feet, ticks, MAGNET_REACH * magnet.max(1.0));
             let near = (drop.at.x - feet.at.x).hypot(drop.at.y - feet.at.y) <= PICKUP_REACH
                 && (drop.elevation - feet.elevation).abs() <= PICKUP_LEVEL_REACH;
             if !near {
@@ -239,16 +251,16 @@ impl Drops {
 }
 
 /// Pulls `drop` towards `feet` when it lies within the magnet's reach: the closer, the faster.
-fn draw_in(drop: &mut Drop, feet: Feet, ticks: u32) {
+fn draw_in(drop: &mut Drop, feet: Feet, ticks: u32, reach: f64) {
     let (dx, dy) = (feet.at.x - drop.at.x, feet.at.y - drop.at.y);
     let distance = dx.hypot(dy);
     if distance <= PICKUP_REACH * 0.5
-        || distance > MAGNET_REACH
+        || distance > reach
         || (drop.elevation - feet.elevation).abs() > PICKUP_LEVEL_REACH
     {
         return;
     }
-    let closeness = 1.0 - distance / MAGNET_REACH;
+    let closeness = 1.0 - distance / reach;
     let speed = MAGNET_PULL + (MAGNET_PEAK - MAGNET_PULL) * closeness * closeness;
     let step = (speed * f64::from(ticks)).min(distance);
     let share = step / distance;

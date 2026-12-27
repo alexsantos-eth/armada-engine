@@ -167,25 +167,29 @@
       "id": "bone_axe",
       "name": "Hacha de hueso",
       "kind": "axe",
-      "tier": 2
+      "tier": 2,
+      "perk": "area"
     },
     {
       "id": "copper_pickaxe",
       "name": "Pico de cobre",
       "kind": "pickaxe",
-      "tier": 3
+      "tier": 3,
+      "perk": "double"
     },
     {
       "id": "vine_trap",
       "name": "Trampa de bejuco",
       "kind": "net",
-      "tier": 2
+      "tier": 2,
+      "perk": "magnet"
     },
     {
       "id": "copper_hook",
       "name": "Anzuelo de cobre",
       "kind": "net",
-      "tier": 3
+      "tier": 3,
+      "perk": "area"
     }
   ],
   "startingTools": [

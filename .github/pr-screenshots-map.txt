@@ -41,15 +41,15 @@ lib/src/game/mode_choice*           | pr-loading-modes
 
 # Harvest, items, drops, economy
 lib/src/harvest/*                   | pr-harvest pr-harvest-drops pr-harvest-juice pr-drop-outline pr-chop-tools
-lib/crates/iso/src/harvest/*        | pr-harvest pr-harvest-drops pr-harvest-juice
+lib/crates/iso/src/harvest/*        | pr-harvest pr-harvest-drops pr-harvest-juice pr-tool-perks
 lib/crates/iso/src/drops/*          | pr-harvest-drops pr-drop-outline
 lib/crates/iso/src/debris/*         | pr-debris-shadows pr-harvest
 lib/crates/iso/src/items/*          | pr-item-icons pr-tool-icons pr-pack-rarity
 lib/crates/iso/src/inventory/*      | pr-pack pr-pack-rarity
 lib/assets/item/*                   | pr-item-icons pr-tool-icons
-lib/data/items.json                 | pr-item-icons pr-pack-rarity
+lib/data/items.json                 | pr-item-icons pr-pack-rarity pr-tool-perks
 lib/src/effects/pickup_sparks*      | pr-pickup-rarity-sparks pr-pickup-sparks-bloom
-lib/crates/iso/src/economy/*        | pr-shop pr-smithy
+lib/crates/iso/src/economy/*        | pr-shop pr-smithy pr-tool-perks
 lib/data/economy.json               | pr-shop pr-smithy
 lib/src/shop/*                      | pr-shop pr-shop-narrow pr-smithy pr-smithy-narrow
 lib/src/game/shop*                  | pr-shop pr-smithy

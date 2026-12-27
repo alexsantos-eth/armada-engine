@@ -61,7 +61,7 @@ fn the_buy_tab_shows_the_shelf_and_greys_out_what_cannot_be_bought() {
     assert_eq!(buy.len(), market.offers().len());
     // A tool already owned can be bought again, and says how many are carried.
     assert_eq!(buy[0].note, None);
-    assert!(buy[0].detail.ends_with("You have 1"), "{}", buy[0].detail);
+    assert!(buy[0].detail.contains("You have 1"), "{}", buy[0].detail);
     assert!(!buy[0].enabled, "broke: nothing can be bought");
     assert!(!buy[1].detail.contains("You have"));
     // Too poor for it: greyed out, with no words about why.
@@ -156,4 +156,14 @@ fn a_market_sells_materials_and_a_smithy_sells_tools() {
     assert_eq!(said.text, "Bought Log");
     assert_eq!(carried.inventory.count("wood"), 1);
     assert_eq!(wallet.coins(), 1000 - wood.coins);
+}
+
+#[test]
+fn a_tool_row_names_its_level_and_its_perk() {
+    let (items, _) = world();
+    let axe = items.tool("bone_axe").unwrap();
+    assert_eq!(tool_detail(axe, 0), "Level 2 - Area strike");
+    assert_eq!(tool_detail(axe, 2), "Level 2 - You have 2 - Area strike");
+    let plain = items.tool("flint_axe").unwrap();
+    assert_eq!(tool_detail(plain, 0), "Level 1");
 }

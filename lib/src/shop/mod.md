@@ -24,6 +24,7 @@ La tienda abierta no se guarda: solo la cartera (`systems.economy`) y lo que cam
   - Firma: `pub(crate) fn rows(tab: Tab, stock: &ShopStock<'_>) -> Vec<ShopRow> {`
 - [`trade`](rows.rs) — Hace el trato de una fila y dice qué pasó con las palabras de la tienda.
   - Firma: `pub(crate) fn trade( row: &ShopRow, carried: &mut Carried, wallet: &mut Wallet, market: &Market, economy: &EconomyCatalog, items: &ItemCatalog, ) -> Result<String, &'static str> {`
+- La fila de una herramienta (`tool_detail`) dice su nivel, cuántas lleva y su perk (`shop.perk.*`): «Nivel 2 - Golpe en área».
 - [`ShopRow`](rows.rs), [`RowAction`](rows.rs), [`ShopStock`](rows.rs) — Una línea de la tienda, lo que hace y de dónde se lee todo.
 
 ### `mark.rs`

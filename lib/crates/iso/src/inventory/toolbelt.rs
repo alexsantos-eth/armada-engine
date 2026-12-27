@@ -1,4 +1,4 @@
-use crate::items::{ItemCatalog, ToolDef, ToolKind};
+use crate::items::{ItemCatalog, ToolDef, ToolKind, ToolPerk};
 
 /// The carried tools, one id per unit, in the order they were gained.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -67,6 +67,14 @@ impl Toolbelt {
                 Some(held) if held.tier >= tool.tier => Some(held),
                 _ => Some(tool),
             })
+    }
+
+    /// Whether a carried tool of `kind` has `perk`; `None` for `kind` asks any family.
+    pub fn has_perk(&self, perk: ToolPerk, kind: Option<ToolKind>, items: &ItemCatalog) -> bool {
+        self.tools
+            .iter()
+            .filter_map(|id| items.tool(id))
+            .any(|tool| tool.perk == Some(perk) && kind.is_none_or(|kind| tool.kind == kind))
     }
 
     /// The highest tier carried of `kind`.
