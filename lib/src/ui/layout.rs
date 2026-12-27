@@ -3,13 +3,13 @@ use macroquad::math::{Rect, Vec2};
 /// Gap between the bottom of the screen and the bar.
 pub(crate) const BOTTOM_MARGIN: f32 = 18.0;
 /// Gap between the top of the screen and the bar with touch controls.
-pub(crate) const TOP_MARGIN: f32 = 12.0;
+pub(crate) const TOP_MARGIN: f32 = 20.0;
 /// Gap between the action button and the screen's corner on a desktop.
 pub(crate) const ACTION_MARGIN: f32 = 28.0;
 /// Gap between two slots.
 pub(crate) const SLOT_GAP: f32 = 8.0;
 /// The bar's padding: sides, top and bottom.
-const PANEL_PAD: (f32, f32, f32) = (12.0, 10.0, 12.0);
+const PANEL_PAD: (f32, f32, f32) = (12.0, 16.0, 18.0);
 /// A slot is this much taller than wide.
 pub(crate) const SLOT_ASPECT: f32 = 1.06;
 /// The smallest and largest slot side of a single top row with touch controls.
