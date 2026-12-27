@@ -358,9 +358,6 @@ impl Game {
         let tool = self.items.tool(&goal.tool)?;
         Some(crate::ui::GoalView {
             icon: tool.id.clone(),
-            name: tool.label(),
-            have: coins.min(u64::from(goal.coins)),
-            price: u64::from(goal.coins),
             share: goal.share(coins),
         })
     }
@@ -369,13 +366,12 @@ impl Game {
     pub(crate) fn draw_economy(&self, skin: &ClaySkin) {
         let open = self.shop_frame();
         if self.wallet.coins() > 0 || open.is_some() {
-            crate::ui::draw_wallet(skin, self.wallet.coins());
-        }
-        if open.is_none()
-            && !self.clay_hud.clock_open
-            && let Some(goal) = self.goal_view()
-        {
-            crate::ui::draw_goal(skin, &goal);
+            let goal = if open.is_none() {
+                self.goal_view()
+            } else {
+                None
+            };
+            crate::ui::draw_wallet(skin, self.wallet.coins(), goal.as_ref());
         }
         if let Some(frame) = open {
             let layout = ShopLayout::new(

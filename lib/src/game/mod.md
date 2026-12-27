@@ -2,7 +2,7 @@
 
 Este dominio de cliente posee el juego en marcha: el arranque (`state.rs`), la configuración del juego (`config.rs`), la mitad de reglas del fotograma — entrada, ticks fijos, streaming de chunks y guardado (`frame.rs`) — y la mitad de vista — la cola de sprites de cada fotograma (`scene.rs`). `main.rs` no compone nada de esto; solo crea la ventana y cede el control a `loops`.
 
-**Perks de herramienta:** al terminar una recolección, `frame.rs` tala el objetivo con `fell` y, si se lleva una herramienta `area`, también los vecinos que `iso::harvest::area_targets` elige (cada uno con su rendimiento doblado si toca); el imán de `pick_up_drops` se estira con `magnet_factor`. La etiqueta de la siguiente mejora sale de `goal_view` (`shop.rs`): la herramienta más barata del herrero que aún no se lleva, visible desde la primera moneda.
+**Perks de herramienta:** al terminar una recolección, `frame.rs` tala el objetivo con `fell` y, si se lleva una herramienta `area`, también los vecinos que `iso::harvest::area_targets` elige (cada uno con su rendimiento doblado si toca); el imán de `pick_up_drops` se estira con `magnet_factor`. La meta sale de `goal_view` (`shop.rs`): la herramienta más barata del herrero que aún no se lleva, como icono y barra fina dentro de la cartera (visible desde la primera moneda).
 
 El mundo nunca se toca desde el dibujo: `frame.rs` muta estado, `scene.rs` solo lee y rellena la cola de dibujo. Los adaptadores de locomoción y reflexión viven en `ground.rs`.
 
