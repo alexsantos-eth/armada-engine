@@ -50,7 +50,9 @@ fn a_goal_only_widens_the_wallet_tag_and_keeps_its_bar_inside() {
     let plain = wallet_layout(40.0, false);
     let goal = wallet_layout(40.0, true);
     assert!(goal.tag.w > plain.tag.w);
-    assert_eq!(goal.tag.h, 50.0);
+    assert_eq!(plain.tag.h, 50.0);
+    assert!(goal.tag.h > plain.tag.h);
+    assert!(goal.tag.y + goal.tag.h - (goal.bar.y + goal.bar.h) >= 8.0);
     assert!(goal.bar.x + goal.bar.w <= goal.icon.x);
     assert!(goal.icon.x + goal.icon.w <= goal.tag.x + goal.tag.w);
     assert!(goal.bar.y + goal.bar.h <= goal.tag.y + goal.tag.h);

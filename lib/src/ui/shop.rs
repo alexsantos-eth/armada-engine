@@ -302,13 +302,15 @@ pub(super) struct WalletLayout {
 
 /// The wallet tag for a coin and number `count_width` wide; a goal adds its icon at the right.
 pub(super) fn wallet_layout(count_width: f32, goal: bool) -> WalletLayout {
-    let (x, y) = super::layout::wallet_origin(50.0);
+    let height = if goal { 60.0 } else { 50.0 };
+    let (x, y) = super::layout::wallet_origin(height);
     let body = count_width + 36.0;
     let width = if goal { body + 42.0 } else { body };
-    let tag = Rect::new(x, y, width, 50.0);
-    let coin = Rect::new(tag.x + 18.0, tag.y + 6.0, 30.0, 30.0);
-    let icon = Rect::new(tag.x + body - 2.0, tag.y + 8.0, 34.0, 34.0);
-    let bar = Rect::new(tag.x + 18.0, tag.y + 38.0, body - 36.0, 8.0);
+    let tag = Rect::new(x, y, width, height);
+    let coin_top = if goal { 8.0 } else { 10.0 };
+    let coin = Rect::new(tag.x + 18.0, tag.y + coin_top, 30.0, 30.0);
+    let icon = Rect::new(tag.x + body - 2.0, tag.y + 10.0, 34.0, 34.0);
+    let bar = Rect::new(tag.x + 18.0, tag.y + 43.0, body - 36.0, 8.0);
     WalletLayout {
         tag,
         coin,
