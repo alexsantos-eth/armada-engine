@@ -78,6 +78,11 @@ impl SheetAsset {
         self.frames[facing * self.columns + pose]
     }
 
+    /// How many facings it is drawn in.
+    pub fn rows(&self) -> usize {
+        self.rows
+    }
+
     /// How many poses a row holds.
     pub fn columns(&self) -> usize {
         self.columns

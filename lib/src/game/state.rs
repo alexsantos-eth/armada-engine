@@ -207,6 +207,8 @@ pub(crate) struct Game {
     pub(crate) scripted_trade: Vec<iso::testbed::SceneTrade>,
     /// The work on what is in reach; never saved.
     pub(crate) harvester: iso::harvest::Harvester,
+    /// Whether the gather button was already held the tick before.
+    pub(crate) gathering: bool,
     /// What the harvest did on the last fixed step, for the prompt.
     pub(crate) harvest_status: iso::harvest::HarvestStatus,
     /// The note of the last harvest and how long it stays up, in milliseconds.
@@ -262,7 +264,8 @@ impl Game {
             serde_json::from_str(catalog_json).expect("entity catalog is valid JSON");
         validate_catalog(&catalog).expect("entity catalog validates");
         let items_json = include_str!("../../data/items.json");
-        let items = iso::items::parse_items(items_json, &catalog).expect("item content validates");
+        let mut items =
+            iso::items::parse_items(items_json, &catalog).expect("item content validates");
         let loading = scene.is_none();
         let plain = crate::ui::LoadingScreen::new(loading, None, None);
         let backdrop = plain
@@ -487,6 +490,7 @@ impl Game {
         let combat_json = include_str!("../../data/combat.json");
         let combat_catalog = iso::combat::parse_combat(combat_json, &items, &catalog)
             .expect("combat content validates");
+        combat_catalog.teach_dismantling(&mut items);
         let fight = saved_systems
             .as_ref()
             .and_then(|systems| iso::combat::saved_combat(systems, &combat_catalog, world_seed))
@@ -762,6 +766,7 @@ impl Game {
             items,
             carried,
             harvester: iso::harvest::Harvester::default(),
+            gathering: false,
             harvest_status: iso::harvest::HarvestStatus::Idle,
             gain_note: None,
             combo: crate::harvest::combo::PickupCombo::default(),

@@ -48,7 +48,7 @@ pub struct HarvestTarget {
     pub in_reach: bool,
 }
 
-/// The harvestable entity among `entities` with the smallest gap to `feet`, within [`HARVEST_SIGHT`].
+/// The nearest harvestable of `entities` within [`HARVEST_SIGHT`] of `feet`; what is built, only touching it.
 pub fn pick_harvest_target<'a>(
     feet: Feet,
     entities: impl IntoIterator<Item = &'a Entity>,
@@ -56,9 +56,10 @@ pub fn pick_harvest_target<'a>(
 ) -> Option<HarvestTarget> {
     let mut best: Option<(f64, &Entity, WorldCoord)> = None;
     for entity in entities {
-        if items.harvest_rule(entity.type_()).is_none()
-            || (f64::from(entity.elevation()) - feet.elevation).abs() > HARVEST_LEVEL_REACH
-        {
+        let Some(rule) = items.harvest_rule(entity.type_()) else {
+            continue;
+        };
+        if (f64::from(entity.elevation()) - feet.elevation).abs() > HARVEST_LEVEL_REACH {
             continue;
         }
         let Some((distance, cell)) = get_entity_footprint_for(entity)
@@ -68,7 +69,12 @@ pub fn pick_harvest_target<'a>(
         else {
             continue;
         };
-        if distance > HARVEST_SIGHT {
+        let sight = if rule.built {
+            HARVEST_CONTACT_SLACK
+        } else {
+            HARVEST_SIGHT
+        };
+        if distance > sight {
             continue;
         }
         let closer = match best {

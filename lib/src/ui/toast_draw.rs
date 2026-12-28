@@ -1,10 +1,14 @@
 use macroquad::prelude::*;
 
-use super::draw::{draw_icon, draw_label, draw_piece, fit_size, rgb, text_width};
+use super::draw::{draw_icon, draw_label, draw_piece, rgb, text_width};
 use super::skin::ClaySkin;
+use super::text::{Align, TextBlock};
 use super::toast::{Toast, ToastIcon, ToastKind, Toasts, toast_pose};
 
+/// The height of a toast of one line, what it leaves over and under its text, and the lines it takes at most.
 const HEIGHT: f32 = 54.0;
+const AIR: f32 = 26.0;
+const LINES: f32 = 3.0;
 const GAP: f32 = 8.0;
 const TOP: f32 = 18.0;
 const PAD: f32 = 14.0;
@@ -41,29 +45,29 @@ fn coin_sign(earned: bool) -> &'static str {
     if earned { "+" } else { "-" }
 }
 
-/// The text size of a toast: shrunk on a narrow screen so it never runs off it.
-fn toast_text_size(skin: &ClaySkin, toast: &Toast) -> f32 {
-    let room = text_room(screen_width(), toast_extras(skin, toast));
-    fit_size(skin, &toast.text, TEXT_SIZE, room)
+/// The text of a toast in the lines it takes on a screen `screen` wide.
+fn toast_text(skin: &ClaySkin, toast: &Toast, screen: f32) -> TextBlock {
+    let room = text_room(screen, toast_extras(skin, toast));
+    let tall = LINES * TEXT_SIZE * 1.1;
+    TextBlock::fit(skin, &toast.text, TEXT_SIZE, (room, tall))
 }
 
-/// The width a toast takes: icon, text and the coins at its end.
-fn toast_width(skin: &ClaySkin, toast: &Toast) -> f32 {
-    let size = toast_text_size(skin, toast);
-    full_width(
-        screen_width(),
-        toast_extras(skin, toast),
-        text_width(skin, &toast.text, size),
-    )
+/// How tall a toast with a text `tall` high is.
+fn toast_height(tall: f32) -> f32 {
+    (tall + AIR).max(HEIGHT)
 }
 
-fn draw_toast(skin: &ClaySkin, toast: &Toast, top: f32) {
+/// Paints a toast from `top` down and tells how tall it is.
+fn draw_toast(skin: &ClaySkin, toast: &Toast, top: f32) -> f32 {
+    let screen = screen_width();
+    let text = toast_text(skin, toast, screen);
+    let (wide, height) = (text.width(skin), toast_height(text.height()));
     let pose = toast_pose(toast.age_ms);
     if pose.alpha <= 0.0 {
-        return;
+        return height;
     }
-    let width = toast_width(skin, toast);
-    let rect = Rect::new((screen_width() - width) / 2.0, top + pose.dy, width, HEIGHT);
+    let width = full_width(screen, toast_extras(skin, toast), wide);
+    let rect = Rect::new((screen - width) / 2.0, top + pose.dy, width, height);
     let warning = toast.kind == ToastKind::Warning;
     draw_piece(
         skin,
@@ -77,7 +81,7 @@ fn draw_toast(skin: &ClaySkin, toast: &Toast, top: f32) {
     } else {
         ink
     };
-    let icon_at = Rect::new(rect.x + PAD, rect.y + (HEIGHT - ICON) / 2.0, ICON, ICON);
+    let icon_at = Rect::new(rect.x + PAD, rect.y + (height - ICON) / 2.0, ICON, ICON);
     match &toast.icon {
         ToastIcon::Item(id) => {
             if let Some(texture) = skin.items.get(id) {
@@ -86,15 +90,15 @@ fn draw_toast(skin: &ClaySkin, toast: &Toast, top: f32) {
         }
     }
     let mut x = icon_at.x + ICON + 10.0;
-    let size = toast_text_size(skin, toast);
-    let line = rect.y + (HEIGHT - size) / 2.0;
-    draw_label(skin, &toast.text, (x, line), size, text_fill, ink, 0.0);
+    let line = rect.y + (height - text.height()) / 2.0;
+    let room = Rect::new(x, line, wide, text.height());
+    text.draw(skin, room, Align::Left, (text_fill, ink, 0.0));
     if let Some((amount, earned)) = toast.coins {
-        x += text_width(skin, &toast.text, size) + 18.0;
+        x += wide + 18.0;
         draw_piece(
             skin,
             "coin",
-            Rect::new(x, rect.y + (HEIGHT - COIN) / 2.0, COIN, COIN),
+            Rect::new(x, rect.y + (height - COIN) / 2.0, COIN, COIN),
             pose.alpha,
         );
         let sign = coin_sign(earned);
@@ -102,19 +106,21 @@ fn draw_toast(skin: &ClaySkin, toast: &Toast, top: f32) {
         draw_label(
             skin,
             &format!("{sign}{amount}"),
-            (x + COIN + 6.0, rect.y + (HEIGHT - size) / 2.0),
+            (x + COIN + 6.0, rect.y + (height - size) / 2.0),
             size,
             text_fill,
             ink,
             0.0,
         );
     }
+    height
 }
 
 /// Paints the toasts from the top of the screen down, the oldest first.
 pub(crate) fn draw_toasts(skin: &ClaySkin, toasts: &Toasts) {
-    for (row, toast) in toasts.iter().enumerate() {
-        draw_toast(skin, toast, TOP + row as f32 * (HEIGHT + GAP));
+    let mut top = TOP;
+    for toast in toasts.iter() {
+        top += draw_toast(skin, toast, top) + GAP;
     }
 }
 

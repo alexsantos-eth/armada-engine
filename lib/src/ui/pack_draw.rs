@@ -1,12 +1,13 @@
 use macroquad::prelude::*;
 
-use super::draw::{draw_icon, draw_label, draw_piece, fit_size, rgb, sunk, text_width};
+use super::draw::{draw_icon, draw_label, draw_piece, rgb, sunk, text_width};
 use super::frame::UiFrame;
 use super::hud::ClayHud;
 use super::layout::HudLayout;
 use super::pack::{PackLayout, PackTab};
 use super::shop::{centred, row_icon};
 use super::skin::ClaySkin;
+use super::text::draw_text_pair;
 use crate::combat::BUILD_ICON;
 use iso::i18n::{tr, tr_with};
 
@@ -88,25 +89,12 @@ fn draw_tool_row_body(skin: &ClaySkin, tool: &super::frame::UiTool, rect: Rect, 
         count_width = Some(width);
     }
     let room = tool_room(rect, text_x, count_width);
-    let name_size = fit_size(skin, &tool.name, 24.0, room);
-    draw_label(
-        skin,
-        &tool.name,
-        (text_x, rect.y + 7.0),
-        name_size,
-        ink,
-        ink,
-        0.0,
-    );
     let level = tr_with("pack.level", &[("tier", &tool.tier.to_string())]);
-    draw_label(
+    draw_text_pair(
         skin,
-        &level,
-        (text_x, rect.y + 33.0),
-        17.0,
-        umber,
-        umber,
-        0.0,
+        (&tool.name, 24.0, ink),
+        (&level, 17.0, umber),
+        Rect::new(text_x, rect.y + 4.0, room, rect.h - 10.0),
     );
 }
 

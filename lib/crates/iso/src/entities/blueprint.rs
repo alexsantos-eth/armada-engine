@@ -164,6 +164,9 @@ pub struct EntityPlacement {
         rename = "excludedSurfaces"
     )]
     pub excluded_surfaces: Vec<TerrainMaterial>,
+    /// Whether only the player puts it down: the world never grows one by itself.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not", rename = "byHand")]
+    pub by_hand: bool,
 }
 
 impl EntityPlacement {

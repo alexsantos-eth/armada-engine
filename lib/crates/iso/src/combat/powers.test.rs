@@ -23,7 +23,7 @@ fn the_storm_falls_on_those_close_by_and_oftener_with_its_rank() {
     assert!(first > 0 && bolts(5) > first);
 }
 
-/// Walks 200 ticks in a wide circle; the most embers seen at once and whether they burnt anyone.
+/// Walks 200 ticks in a wide circle; the most stretches seen at once and whether they burnt anyone.
 fn walked(rank: u8) -> (usize, bool) {
     let catalog = content();
     let mut combat = raid(&[(Upgrade::Trail, rank)], 6);
@@ -41,21 +41,18 @@ fn walked(rank: u8) -> (usize, bool) {
             .raiders()
             .iter()
             .any(|raider| raider.ails.has(Ailment::Burn) && !combat.wisp().is_away());
-        for ember in combat.embers() {
-            assert!(ember.glow() > 0.0 && ember.glow() <= 1.0);
-        }
     }
     (most, burnt)
 }
 
 #[test]
-fn a_walk_leaves_embers_that_set_fire_to_whoever_follows() {
+fn a_walk_leaves_a_trail_that_set_fire_to_whoever_follows() {
     let (most, burnt) = walked(5);
     assert!(most > 5 && most <= EMBERS_MAX && burnt);
 }
 
 #[test]
-fn standing_still_leaves_a_single_ember() {
+fn standing_still_leaves_a_single_stretch() {
     let mut combat = raid(&[(Upgrade::Trail, 1)], 1);
     watch(&mut combat, 20);
     assert_eq!(combat.embers().len(), 1);

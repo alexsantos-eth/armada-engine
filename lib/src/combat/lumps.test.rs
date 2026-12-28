@@ -81,3 +81,17 @@ fn a_spark_on_its_way_to_the_player_drags_its_light() {
     assert!(sparks.list()[0].flies());
     assert_eq!((draws.len(), glows.len()), (1, 2 + 3 * ECHOES as usize));
 }
+
+#[test]
+fn a_ball_of_fire_drags_its_flames_and_shines_brightest_ahead() {
+    let mut glows = Vec::new();
+    let hero = GridPoint { x: 0.0, y: 0.0 };
+    collect_fireball(
+        GridPoint { x: 1.35, y: 0.0 },
+        (hero, 0.3),
+        PROJECTION,
+        &mut glows,
+    );
+    assert!(glows.len() > TAIL.0 as usize);
+    assert!(glows.windows(2).all(|pair| pair[0].key == pair[1].key));
+}

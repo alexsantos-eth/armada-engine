@@ -131,7 +131,7 @@ def rgb(colour):
 
 def repainted(v, colour, weight, paint):
     """The skin's colours swapped by what each vertex is: the fur, the face, or the eyes."""
-    fur, face, eye = (rgb(c) for c in paint)
+    fur, face, eye = (rgb(c) for c in paint[:3])
     light = colour.mean(axis=1)
     out = np.empty_like(colour)
     # How far a colour is from the fur towards the face: the face is lighter and paler.
@@ -142,7 +142,7 @@ def repainted(v, colour, weight, paint):
     black = np.clip((0.42 - light) / 0.2, 0, 1)[:, None] * front[:, None]
     out = out * (1 - black) + eye * black
     dot = front & (colour.min(axis=1) > 0.88) & (np.abs(v[:, 1]) < 32) & (v[:, 2] > 135) & (v[:, 2] < 154)
-    out[dot] = rgb(INK)
+    out[dot] = rgb(paint[3] if len(paint) > 3 else INK)
     return np.clip(out, 0, 1)
 
 
@@ -227,7 +227,7 @@ def cloud_of(kind):
 def poses(kind, sheet, column):
     """The player's pose for a cell, the arms of the walk held the way the raider holds them."""
     if sheet == "strike":
-        return pc.pose("claw", column)
+        return pc.pose(KINDS[kind]().get("clip", "claw"), column)
     if sheet == "fall":
         return pc.pose("hurt", 0) if column == 0 else pc.pose("fall", column - 1)
     parts = pw.pose(0.0, False) if column == 0 else pw.pose((column - 1) / pw.FRAMES, True)
@@ -239,27 +239,38 @@ def poses(kind, sheet, column):
 
 
 def render_cell(job):
+    """One cell: `row` counts the facings of its own sheet, one of every `TURNS` of the player's."""
     kind, sheet, row, column = job
     pm._cloud = cloud_of(kind)
     pm.OUT_SCALE = 0.5 * K
-    return row, column, pm.render(poses(kind, sheet, column), pw.facing_yaw(row), WINDOW)
+    yaw = pw.facing_yaw(row * TURNS.get(sheet, 1))
+    parts = PLAYER_POSES[sheet](column, yaw) if sheet in PLAYER_POSES else poses(kind, sheet, column)
+    return row, column, pm.render(parts, yaw, WINDOW, sheet == "idle", sheet == "jump")
 
 
+# The sheets posed just as the player's are, `sheet: (column, yaw) -> parts`; only the helpers have them.
+PLAYER_POSES = {}
+# How many of the player's facings each row of a sheet stands for; one when it is not here.
+TURNS = {}
 COLUMNS = {"walk": pw.FRAMES + 1, "strike": len(pc.CLIPS["claw"]),
            "fall": 1 + len(pc.CLIPS["fall"])}
 
 
-def draw(kind):
-    """The sheets of a raider, unlit and as normals, cropped to the one window all of them share."""
+# The sheets cut to the same window, group by group.
+GROUPS = [list(COLUMNS)]
+
+
+def draw(kind, sheets):
+    """The `sheets` of a raider, unlit and as normals, cropped to the one window all of them share."""
     folder = os.path.join(ASSETS, FOLDER % kind)
     os.makedirs(folder, exist_ok=True)
-    rows = len(pw.FACINGS)
+    rows = {sheet: len(pw.FACINGS) // TURNS.get(sheet, 1) for sheet in sheets}
     drawn, box = {}, None
     for mode, suffix in (("unlit", ""), ("normals", ".normal")):
         os.environ["ARMADA_RENDER"] = mode
         with ProcessPoolExecutor(max_workers=4) as pool:
-            for sheet, columns in COLUMNS.items():
-                jobs = [(kind, sheet, r, c) for r in range(rows) for c in range(columns)]
+            for sheet in sheets:
+                jobs = [(kind, sheet, r, c) for r in range(rows[sheet]) for c in range(COLUMNS[sheet])]
                 for row, column, pixels in pool.map(render_cell, jobs, chunksize=4):
                     image = Image.fromarray(pixels, "RGBA")
                     drawn[sheet, suffix, row, column] = image
@@ -272,19 +283,19 @@ def draw(kind):
     # The window's corner on the template canvas once the figure is K its size about its feet.
     x = CX + (WINDOW[0] - CX) * K + box[0] / 0.5
     y = CY + (WINDOW[1] - CY) * K + box[1] / 0.5
-    for sheet, columns in COLUMNS.items():
+    for sheet in sheets:
         for suffix in ("", ".normal"):
-            page = Image.new("RGBA", (w * columns, h * rows), (0, 0, 0, 0))
-            for row in range(rows):
-                for column in range(columns):
+            page = Image.new("RGBA", (w * COLUMNS[sheet], h * rows[sheet]), (0, 0, 0, 0))
+            for row in range(rows[sheet]):
+                for column in range(COLUMNS[sheet]):
                     page.paste(drawn[sheet, suffix, row, column].crop(box), (column * w, row * h))
             page.save(os.path.join(folder, "%s%s.png" % (sheet, suffix)), optimize=True)
-        grid = {"frames": columns, "gap": 0.0, "cell": [x, y - pm.CANVAS_TOP, w / 0.5, h / 0.5],
-                "facings": pw.FACINGS}
+        grid = {"frames": COLUMNS[sheet], "gap": 0.0, "cell": [x, y - pm.CANVAS_TOP, w / 0.5, h / 0.5],
+                "facings": pw.FACINGS[::TURNS.get(sheet, 1)]}
         with open(os.path.join(folder, sheet + ".json"), "w", encoding="utf-8") as file:
             json.dump(grid, file, indent=2)
             file.write("\n")
-    print("ok", kind, "%d x %d a cell" % (w, h), flush=True)
+    print("ok", kind, ", ".join(sheets), "%d x %d a cell" % (w, h), flush=True)
 
 
 def main():
@@ -293,8 +304,12 @@ def main():
         kind, sheet, row, column, path = args[1], args[2], int(args[3]), int(args[4]), args[5]
         Image.fromarray(render_cell((kind, sheet, row, column))[2], "RGBA").save(path)
         return
-    for kind in args or KINDS:
-        draw(kind)
+    chosen = [arg for arg in args if arg in COLUMNS]
+    for kind in [arg for arg in args if arg in KINDS] or KINDS:
+        for group in GROUPS:
+            sheets = [sheet for sheet in group if not chosen or sheet in chosen]
+            if sheets:
+                draw(kind, sheets)
 
 
 if __name__ == "__main__":

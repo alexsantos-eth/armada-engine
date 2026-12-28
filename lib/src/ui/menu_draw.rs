@@ -1,12 +1,9 @@
 use iso::assets::SpriteLayout;
 use macroquad::prelude::*;
 
-use super::draw::{
-    PRESS_OFFSET, PRESS_SCALE, draw_label, draw_piece, fit_size, held_pointer, posed, rgb,
-    text_width,
-};
-use super::shop::centred_origin;
+use super::draw::{PRESS_OFFSET, PRESS_SCALE, draw_piece, held_pointer, posed, rgb, text_width};
 use super::skin::ClaySkin;
+use super::text::{Align, draw_text_in};
 use crate::assets::sprites::SpriteAtlas;
 use crate::maker::menu::{Look, Widget};
 
@@ -65,33 +62,16 @@ fn is_wide(rect: Rect) -> bool {
     rect.w > rect.h * 1.6
 }
 
-/// Writes `text` centred on `rect`, shrunk to fit.
+/// Writes `text` in the middle of `rect`, in as many lines as it takes.
 fn centred(skin: &ClaySkin, text: &str, rect: Rect, size: f32, fill: Color) {
-    let size = fit_size(skin, text, size, rect.w - INSET);
-    let width = text_width(skin, text, size);
-    draw_label(
-        skin,
-        text,
-        centred_origin(rect, width, size),
-        size,
-        fill,
-        fill,
-        0.0,
-    );
+    let room = Rect::new(rect.x + INSET / 2.0, rect.y, rect.w - INSET, rect.h);
+    draw_text_in(skin, (text, size), room, Align::Middle, (fill, fill, 0.0));
 }
 
-/// Writes `text` from the left of `rect`, shrunk to fit.
+/// Writes `text` from the left of `rect`, in as many lines as it takes.
 fn leading(skin: &ClaySkin, text: &str, rect: Rect, left: f32, size: f32, fill: Color) {
-    let size = fit_size(skin, text, size, rect.w - left - INSET);
-    draw_label(
-        skin,
-        text,
-        (rect.x + left, rect.y + (rect.h - size) / 2.0),
-        size,
-        fill,
-        fill,
-        0.0,
-    );
+    let room = Rect::new(rect.x + left, rect.y, rect.w - left - INSET, rect.h);
+    draw_text_in(skin, (text, size), room, Align::Left, (fill, fill, 0.0));
 }
 
 fn draw_tile(skin: &ClaySkin, atlas: &SpriteAtlas, widget: &Widget, ink: Color) {
@@ -141,27 +121,7 @@ fn draw_tile(skin: &ClaySkin, atlas: &SpriteAtlas, widget: &Widget, ink: Color) 
         rect.w,
         label_height,
     );
-    let room = rect.w - INSET;
-    match widget.label.split_once(' ') {
-        Some((first, rest)) if text_width(skin, &widget.label, 15.0) > room => {
-            let half = text.h / 2.0;
-            centred(
-                skin,
-                first,
-                Rect::new(text.x, text.y, text.w, half),
-                13.0,
-                ink,
-            );
-            centred(
-                skin,
-                rest,
-                Rect::new(text.x, text.y + half, text.w, half),
-                13.0,
-                ink,
-            );
-        }
-        _ => centred(skin, &widget.label, text, 15.0, ink),
-    }
+    centred(skin, &widget.label, text, 15.0, ink);
 }
 
 /// Whether `widget` is a button that sinks under a finger or the mouse held on it.

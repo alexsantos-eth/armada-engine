@@ -77,6 +77,8 @@ Los items del suelo no viven en los chunks ni en el catálogo de entidades: no s
 - [`plan_pieces`](pieces.rs) — Elige, por cada ítem de `yields`, hasta tantas piezas de `parts` como unidades tenga.
   - Firma: `pub fn plan_pieces( parts: &EntityParts, yields: &[HarvestYield], items: &ItemCatalog, seed: u64, ) -> PiecePlan {`
 
+- [`PiecePlan::load`](pieces.rs) — Reparte todas las unidades de `yields` entre las piezas elegidas y dice lo que ninguna puede llevar.
+
 #### Constantes
 
 - [`MAX_PIECE_DROPS`](pieces.rs) — Lo máximo de piezas que deja flotando una tala.

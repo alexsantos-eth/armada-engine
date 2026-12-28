@@ -232,7 +232,7 @@ impl Game {
             } => {
                 let way = way_to(at, to);
                 let gain = if kind == ShotKind::Stone { 0.55 } else { 0.75 };
-                if kind == ShotKind::Stone {
+                if kind == ShotKind::Stone && at == hero.at {
                     self.combat.toss.throw(way);
                 }
                 self.combat.fx.muzzle(kind, over(at, height), way);
@@ -325,6 +325,30 @@ impl Game {
                 level,
             } => self.leave_loot((&item, amount), at, level),
             CombatEvent::BoonTaken { kind } => self.take_boon(kind, hero),
+            CombatEvent::Blasted { cell, radius } => {
+                let level = self.ground_of(cell, hero.level);
+                let at = point_of(cell);
+                self.combat.fx.explode(over(at, level), radius);
+                self.chip_off(at, level, EARTH, true);
+                self.hear(SoundEvent::BoulderBurst, loudness(at, hero.at));
+            }
+            CombatEvent::HelperMoved { at, level } => {
+                self.combat.fx.dust(over(at, level), 0.4);
+                self.hear(SoundEvent::Land, loudness(at, hero.at) * 0.4);
+            }
+            CombatEvent::Cured { from, to } => {
+                self.combat.fx.glint(over(from, hero.level + CHEST));
+                self.combat.fx.boon(over(to, hero.level + CHEST), LEAF);
+                self.hear(SoundEvent::Boon, 0.6);
+            }
+            CombatEvent::Mended { cell } => {
+                let level = self.ground_of(cell, hero.level);
+                self.chip_off(point_of(cell), level + CHEST, TIMBER, false);
+                self.hear(
+                    SoundEvent::HarvestHit,
+                    loudness(point_of(cell), hero.at) * 0.35,
+                );
+            }
             CombatEvent::Built { cell } => {
                 let level = self.ground_of(cell, hero.level);
                 self.combat.fx.dust(over(point_of(cell), level), 1.0);
@@ -372,8 +396,8 @@ impl Game {
         }
     }
 
-    /// Leaves what a fallen raider carried on the ground, tossed a little to one side.
-    fn leave_loot(&mut self, (item, amount): (&str, u32), at: GridPoint, level: f64) {
+    /// Leaves on the ground what a fallen raider carried or a structure gave back, tossed a little to one side.
+    pub(crate) fn leave_loot(&mut self, (item, amount): (&str, u32), at: GridPoint, level: f64) {
         let Some(piece) = self.entity_parts.look(item).cloned() else {
             return;
         };
@@ -428,7 +452,8 @@ impl Game {
         let chest = over(at, level + CHEST);
         match by {
             Blow::Stone => self.combat.fx.hit(chest, way_to(hero.at, at), clay, true),
-            Blow::Dart | Blow::Coconut | Blow::Nova => {
+            Blow::Fireball => self.combat.fx.hit(chest, way_to(hero.at, at), clay, true),
+            Blow::Dart | Blow::Nova => {
                 self.combat.fx.hit(chest, GridPoint::default(), clay, false);
             }
             Blow::Thorns => self.combat.fx.hit(chest, way_to(hero.at, at), clay, false),
@@ -438,6 +463,7 @@ impl Game {
             | Blow::Fire
             | Blow::Flame
             | Blow::Bolt
+            | Blow::Blast
             | Blow::Bomb => {}
         }
         if by != Blow::Resin {

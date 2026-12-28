@@ -8,8 +8,8 @@ const SCREEN_MARGIN: f32 = 16.0;
 const PAD: f32 = 18.0;
 const GAP: f32 = 10.0;
 /// The title's height and a card's.
-const TITLE_HEIGHT: f32 = 40.0;
-const CARD_HEIGHT: f32 = 78.0;
+const TITLE_HEIGHT: f32 = 54.0;
+const CARD_HEIGHT: f32 = 92.0;
 /// Real milliseconds the menu waits before it takes a press, so a finger already coming down picks nothing.
 pub(crate) const GUARD_MS: f64 = 380.0;
 
@@ -83,7 +83,7 @@ impl LevelMenu {
 pub(crate) const fn icon_of(upgrade: Upgrade) -> CardIcon {
     match upgrade {
         Upgrade::Sling => CardIcon::Item("stone"),
-        Upgrade::Orbit => CardIcon::Item("coconut"),
+        Upgrade::Orbit => CardIcon::Item("ember"),
         Upgrade::Flame => CardIcon::Sprite("/assets/building/block_campfire.png"),
         Upgrade::Might => CardIcon::Item("flint_axe"),
         Upgrade::Haste => CardIcon::Item("leaf"),
@@ -94,7 +94,7 @@ pub(crate) const fn icon_of(upgrade: Upgrade) -> CardIcon {
         Upgrade::Eye => CardIcon::Item("horn"),
         Upgrade::Thorns => CardIcon::Item("bone"),
         Upgrade::Storm => CardIcon::Item("amber"),
-        Upgrade::Trail => CardIcon::Item("ember"),
+        Upgrade::Trail => CardIcon::Item("thruster"),
         Upgrade::Toxin => CardIcon::Item("moss_core"),
         Upgrade::Stun => CardIcon::Item("mason_hammer"),
     }

@@ -2,6 +2,7 @@ use super::ailments::Ailment;
 use super::boons::{Boon, BoonKind};
 use super::catalog::{CombatCatalog, RaiderKind, StructureKind};
 use super::field::{ArenaGround, ArenaMap, FlowField};
+use super::helpers::Helper;
 use super::hero::{Hero, Upgrade};
 use super::powers::Ember;
 use super::raider::{
@@ -65,7 +66,7 @@ pub enum Blow {
     Stone,
     Dart,
     Boulder,
-    Coconut,
+    Fireball,
     Wisp,
     Resin,
     /// The fire the wisp left on it.
@@ -80,6 +81,8 @@ pub enum Blow {
     Thorns,
     /// The bomb a raider left.
     Bomb,
+    /// A mine under its feet.
+    Blast,
 }
 
 impl Blow {
@@ -87,7 +90,7 @@ impl Blow {
     pub const fn is_the_players(self) -> bool {
         matches!(
             self,
-            Self::Stone | Self::Coconut | Self::Wisp | Self::Nova | Self::Bolt | Self::Thorns
+            Self::Stone | Self::Fireball | Self::Wisp | Self::Nova | Self::Bolt | Self::Thorns
         )
     }
 }
@@ -194,6 +197,25 @@ pub enum CombatEvent {
     BoonTaken {
         kind: BoonKind,
     },
+    /// A mine blew up, this many columns wide.
+    Blasted {
+        cell: WorldCoord,
+        radius: f64,
+    },
+    /// A helper came out of its camp, left it or caught up with the player here.
+    HelperMoved {
+        at: GridPoint,
+        level: f64,
+    },
+    /// The healer at `from` cured the player at `to`.
+    Cured {
+        from: GridPoint,
+        to: GridPoint,
+    },
+    /// The mason closed some of the cracks of the structure on `cell`.
+    Mended {
+        cell: WorldCoord,
+    },
     /// A structure finished putting itself together.
     Built {
         cell: WorldCoord,
@@ -242,11 +264,13 @@ pub struct Combat {
     pub(super) shots: Vec<Shot>,
     pub(super) sparks: Sparks,
     pub(super) structures: Vec<Structure>,
+    /// Those who live in the camps and go with the player.
+    pub(super) helpers: Vec<Helper>,
     map: Option<(ArenaMap, WorldCoord)>,
     field: Option<FlowField>,
     map_age: u32,
     field_age: u32,
-    next_id: u64,
+    pub(super) next_id: u64,
     pub(super) random: DustRandom,
     /// Ticks until the next stone.
     pub(super) sling: f64,
@@ -261,7 +285,7 @@ pub struct Combat {
     pub(super) last_ember: Option<GridPoint>,
     /// What the raiders left that works when touched.
     pub(super) boons: Vec<Boon>,
-    /// The turn of the coconuts, in radians, now and the tick before.
+    /// The turn of the balls of fire, in radians, now and the tick before.
     pub(super) spin: (f64, f64),
     pub(super) events: Vec<CombatEvent>,
 }
@@ -278,6 +302,7 @@ impl Combat {
             shots: Vec::new(),
             sparks: Sparks::default(),
             structures: Vec::new(),
+            helpers: Vec::new(),
             map: None,
             field: None,
             map_age: 0,
@@ -431,6 +456,7 @@ impl Combat {
         self.step_raiders(catalog, &map, hero);
         self.step_blows(hero);
         self.step_structures(catalog, hero);
+        self.step_helpers(catalog, (&map, ground), hero);
         self.step_shots();
         self.settle_fallen(catalog);
         self.step_boons(hero);
@@ -462,7 +488,8 @@ impl Combat {
             .as_ref()
             .is_none_or(|(_, read)| (read.x - centre.x).abs().max((read.y - centre.y).abs()) > 2);
         let idle = !self.raids.raging() && self.raiders.is_empty();
-        if self.map.is_none() || !idle && (far || self.map_age >= MAP_EVERY) {
+        let unread = idle && self.helpers.is_empty();
+        if self.map.is_none() || !unread && (far || self.map_age >= MAP_EVERY) {
             self.map = Some((ArenaMap::read(ground, centre, ARENA_RADIUS), centre));
             self.map_age = 0;
             self.field_age = FIELD_EVERY;
@@ -472,7 +499,8 @@ impl Combat {
         }
         self.field_age = 0;
         let mut prey = vec![(centre, HERO_LURE)];
-        prey.extend(self.structures.iter().map(|one| {
+        let tempting = self.structures.iter().filter(|one| one.kind.tempts());
+        prey.extend(tempting.map(|one| {
             let lure = match one.kind {
                 StructureKind::Beacon => BEACON_LURE,
                 StructureKind::Barricade => BARRICADE_LURE,
@@ -583,6 +611,7 @@ impl Combat {
         self.structures
             .iter()
             .enumerate()
+            .filter(|(_, one)| one.kind.tempts())
             .filter(|(_, one)| distance(raider.at, one.at()) <= STRUCTURE_REACH + wide)
             .min_by(|(_, a), (_, b)| {
                 distance(raider.at, a.at()).total_cmp(&distance(raider.at, b.at()))

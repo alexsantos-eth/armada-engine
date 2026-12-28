@@ -24,6 +24,14 @@
       ]
     },
     {
+      "id": "mine",
+      "levels": [
+        { "blueprint": "mine_1", "cost": [{ "item": "wood", "amount": 4 }, { "item": "stone", "amount": 5 }], "health": 40, "range": 0.75, "damage": 26, "cooldown": 160, "splash": 1.5 },
+        { "blueprint": "mine_2", "cost": [{ "item": "stone", "amount": 8 }, { "item": "ember", "amount": 1 }], "health": 60, "range": 0.8, "damage": 46, "cooldown": 140, "splash": 1.8, "burn": 3 },
+        { "blueprint": "mine_3", "cost": [{ "item": "copper_ore", "amount": 4 }, { "item": "amber", "amount": 1 }], "health": 90, "range": 0.85, "damage": 80, "cooldown": 120, "splash": 2.2, "burn": 4, "daze": 24 }
+      ]
+    },
+    {
       "id": "boulder_tower",
       "levels": [
         { "blueprint": "boulder_tower_1", "cost": [{ "item": "stone", "amount": 12 }, { "item": "wood", "amount": 8 }], "health": 130, "range": 6.0, "damage": 12, "cooldown": 52, "splash": 1.2 },
@@ -53,6 +61,14 @@
         { "blueprint": "amber_spire_1", "cost": [{ "item": "stone", "amount": 12 }, { "item": "amber", "amount": 2 }], "health": 100, "range": 5.5, "damage": 9, "cooldown": 36, "chain": 2 },
         { "blueprint": "amber_spire_2", "cost": [{ "item": "horn", "amount": 6 }, { "item": "amber", "amount": 4 }], "health": 160, "range": 6.0, "damage": 15, "cooldown": 32, "chain": 3, "daze": 12 },
         { "blueprint": "amber_spire_3", "cost": [{ "item": "amber", "amount": 6 }, { "item": "royal_gem", "amount": 1 }], "health": 240, "range": 6.6, "damage": 26, "cooldown": 28, "chain": 5, "daze": 20 }
+      ]
+    },
+    {
+      "id": "camp",
+      "levels": [
+        { "blueprint": "camp_1", "cost": [{ "item": "wood", "amount": 16 }, { "item": "leaf", "amount": 10 }, { "item": "stone", "amount": 6 }], "health": 160, "range": 4.6, "damage": 4, "cooldown": 26 },
+        { "blueprint": "camp_2", "cost": [{ "item": "wood", "amount": 20 }, { "item": "fiber", "amount": 10 }, { "item": "moss_core", "amount": 1 }], "health": 240, "range": 5.0, "damage": 7, "cooldown": 23, "mend": 8 },
+        { "blueprint": "camp_3", "cost": [{ "item": "stone", "amount": 24 }, { "item": "copper_ore", "amount": 8 }, { "item": "amber", "amount": 2 }], "health": 340, "range": 5.4, "damage": 11, "cooldown": 20, "mend": 12 }
       ]
     },
     {

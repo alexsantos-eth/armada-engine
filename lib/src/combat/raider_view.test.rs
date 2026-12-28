@@ -5,6 +5,7 @@ use iso::grid::WorldCoord;
 
 use super::*;
 use crate::combat::build::tests::catalog;
+use crate::combat::gait::{STRIDE, TURN_MS};
 
 fn raider(act: RaiderAct) -> Raider {
     let cell = WorldCoord { x: 0, y: 0 };

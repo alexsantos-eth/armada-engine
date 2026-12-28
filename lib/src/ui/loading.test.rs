@@ -1,6 +1,6 @@
 use super::{
     MESSAGE_SECONDS, MESSAGES, Mode, ModePicker, PULSE_GROWTH, PULSE_SECONDS, TAP, advance_share,
-    line_key, loading_layout, message_at, message_size, mode_at, mode_layout, wrap_lines,
+    line_key, loading_layout, message_at, message_size, mode_at, mode_layout,
 };
 
 #[test]
@@ -52,25 +52,6 @@ fn the_message_changes_every_few_seconds_and_visits_them_all_before_repeating() 
     seen.dedup();
     assert_eq!(seen.len(), MESSAGES);
     assert_eq!(message_at(-3.0), message_at(0.0));
-}
-
-#[test]
-fn a_message_wraps_into_lines_that_fit_the_column() {
-    let measure = |text: &str| text.chars().count() as f32 * 10.0;
-    let lines = wrap_lines("Convenciendo al ciervo de que no muerdes", 200.0, measure);
-    assert!(lines.len() > 1);
-    for line in &lines {
-        assert!(measure(line) <= 200.0, "{line} is too wide");
-    }
-    assert_eq!(lines.join(" "), "Convenciendo al ciervo de que no muerdes");
-}
-
-#[test]
-fn a_word_wider_than_the_column_stands_alone_and_nothing_is_lost() {
-    let measure = |text: &str| text.chars().count() as f32 * 10.0;
-    let lines = wrap_lines("a extraordinariamente b", 80.0, measure);
-    assert_eq!(lines, ["a", "extraordinariamente", "b"]);
-    assert!(wrap_lines("   ", 80.0, measure).is_empty());
 }
 
 #[test]

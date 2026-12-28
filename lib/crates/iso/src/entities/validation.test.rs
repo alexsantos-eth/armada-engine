@@ -33,6 +33,7 @@ fn blueprint(id: &str, length: i32, surfaces: Vec<TerrainMaterial>) -> EntityBlu
             additional_surfaces: vec![],
             road_access: false,
             excluded_surfaces: vec![],
+            by_hand: false,
         },
     }
 }

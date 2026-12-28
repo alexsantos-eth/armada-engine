@@ -65,7 +65,7 @@ pub struct Raider {
     pub slow: (f64, u32),
     /// What burns, poisons or dazes it.
     pub ails: Ailments,
-    /// Ticks until the orbiting coconuts can hit it again.
+    /// Ticks until the circling balls of fire can hit it again.
     pub spun: u32,
     /// The shove of the last hit, spent over the next ticks.
     pub shove: GridPoint,
@@ -270,18 +270,8 @@ impl Raider {
 
     /// Moves it by `(dx, dy)`, sliding along whatever closes the way.
     pub fn push_by(&mut self, map: &ArenaMap, dx: f64, dy: f64) {
-        let here = column_of(self.at);
-        let level = map.level(here).unwrap_or(self.level.round() as i32);
-        for (dx, dy) in [(dx, dy), (dx, 0.0), (0.0, dy)] {
-            let to = GridPoint {
-                x: self.at.x + dx,
-                y: self.at.y + dy,
-            };
-            let cell = column_of(to);
-            if cell == here || map.opens(cell, level) {
-                self.at = to;
-                return;
-            }
+        if let Some(to) = map.slide((self.at, self.level), (dx, dy)) {
+            self.at = to;
         }
     }
 

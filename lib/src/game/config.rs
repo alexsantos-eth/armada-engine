@@ -200,6 +200,55 @@ pub fn raider_art(kind: iso::combat::RaiderKind) -> RaiderArt {
 
 /// How big a raider of the player's size is drawn: its sheets hold it at 0.8 of the player's resolution.
 pub const RAIDER_SCALE: f64 = PLAYER_SCALE / 0.8;
+/// What a helper looks like: the sheets of all it does like the player, its trade and the light at its feet.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct HelperArt {
+    pub walk: &'static str,
+    pub idle: &'static str,
+    pub jump: &'static str,
+    pub climb: &'static str,
+    pub swim: &'static str,
+    pub work: &'static str,
+    /// The colour of the light at its feet at night, `0xRRGGBB`.
+    pub glow: u32,
+}
+
+/// The art of each helper.
+pub fn helper_art(kind: iso::combat::HelperKind) -> HelperArt {
+    match kind {
+        iso::combat::HelperKind::Slinger => HelperArt {
+            walk: "/assets/helper-slinger/walk.png",
+            idle: "/assets/helper-slinger/idle.png",
+            jump: "/assets/helper-slinger/jump.png",
+            climb: "/assets/helper-slinger/climb.png",
+            swim: "/assets/helper-slinger/swim.png",
+            work: "/assets/helper-slinger/strike.png",
+            glow: 0xffd08a,
+        },
+        iso::combat::HelperKind::Healer => HelperArt {
+            walk: "/assets/helper-healer/walk.png",
+            idle: "/assets/helper-healer/idle.png",
+            jump: "/assets/helper-healer/jump.png",
+            climb: "/assets/helper-healer/climb.png",
+            swim: "/assets/helper-healer/swim.png",
+            work: "/assets/helper-healer/strike.png",
+            glow: 0xffc4dc,
+        },
+        iso::combat::HelperKind::Mason => HelperArt {
+            walk: "/assets/helper-mason/walk.png",
+            idle: "/assets/helper-mason/idle.png",
+            jump: "/assets/helper-mason/jump.png",
+            climb: "/assets/helper-mason/climb.png",
+            swim: "/assets/helper-mason/swim.png",
+            work: "/assets/helper-mason/strike.png",
+            glow: 0xffe08a,
+        },
+    }
+}
+
+/// How big a helper is against the player, and how big its sheets are drawn for it: they hold 0.6 of it.
+pub const HELPER_SIZE: f64 = 0.8;
+pub const HELPER_SCALE: f64 = PLAYER_SCALE * HELPER_SIZE / 0.6;
 /// Depth added to the jetpack over the body, so the pack draws right after it.
 pub const PLAYER_JETPACK_DEPTH: f64 = 0.00001;
 /// Depth added to the machine of a tower over its body, so it draws right after it.

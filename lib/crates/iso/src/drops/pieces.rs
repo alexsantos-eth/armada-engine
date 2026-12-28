@@ -11,7 +11,7 @@ pub struct PiecePick {
     /// The index of the piece in `EntityParts::parts`.
     pub part: usize,
     pub item: String,
-    /// Units of the item collecting it gives (always one).
+    /// Units of the item collecting it gives.
     pub amount: u32,
 }
 
@@ -25,6 +25,28 @@ impl PiecePlan {
     /// The indexes of the picked pieces.
     pub fn parts(&self) -> Vec<usize> {
         self.picks.iter().map(|pick| pick.part).collect()
+    }
+
+    /// Has the picked pieces carry all of `yields` between them; tells what no piece can carry.
+    pub fn load(&mut self, yields: &[HarvestYield]) -> Vec<HarvestYield> {
+        let mut left = Vec::new();
+        for gained in yields {
+            let mut carriers: Vec<&mut PiecePick> = self
+                .picks
+                .iter_mut()
+                .filter(|pick| pick.item == gained.item)
+                .collect();
+            let count = carriers.len() as u32;
+            if count == 0 {
+                left.push(gained.clone());
+                continue;
+            }
+            for (index, pick) in carriers.iter_mut().enumerate() {
+                let extra = u32::from((index as u32) < gained.amount % count);
+                pick.amount = (gained.amount / count + extra).max(1);
+            }
+        }
+        left
     }
 }
 

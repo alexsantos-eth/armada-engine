@@ -4,7 +4,7 @@ use iso::projection::{GridPoint, ProjectionConfig};
 
 use crate::assets::sprites::SpriteDraw;
 use crate::effects::fire::{VoxelAt, colour};
-use crate::effects::flame::{push_blob, screen_of, star};
+use crate::effects::flame::{dot, push_blob, screen_of, star};
 use crate::effects::soft_glow;
 use crate::player::dust_view::{colours, offset};
 
@@ -13,6 +13,9 @@ use super::fx::{FIRE, key_of, over, push_ember};
 /// The size of a stone's light and of its red-hot body, in tiles, and the body's tones, `0xRRGGBB`.
 const EMBER: (f64, f64) = (0.095, 0.12);
 const EMBER_TONES: [u32; 3] = [0xffd870, 0xff9a30, 0xe86a1c];
+/// The size of a ball of fire, in tiles; how many flames it drags and the turn between them, in radians.
+const FIREBALL: f64 = 0.085;
+const TAIL: (u32, f64) = (12, 0.026);
 /// The lumps of a dart from its feathers to its point: how far behind the tip, their size and their clay.
 const DART: [(f64, f64, u32); 7] = [
     (0.2, 0.042, 0xe2492f),
@@ -123,6 +126,32 @@ pub(crate) fn collect_shot(
         }
         ShotKind::Boulder => {}
     }
+}
+
+/// Queues a ball of fire at `ball`, `height` blocks up, with the flames it drags on its way around `hero`.
+pub(crate) fn collect_fireball(
+    ball: GridPoint,
+    (hero, height): (GridPoint, f64),
+    projection: ProjectionConfig,
+    emissive: &mut Vec<SpriteDraw>,
+) {
+    let (dx, dy) = (ball.x - hero.x, ball.y - hero.y);
+    let head = over(ball, height);
+    let key = key_of(head, FIREBALL, projection);
+    for step in (1..=TAIL.0).rev() {
+        let share = 1.0 - f64::from(step) / f64::from(TAIL.0 + 1);
+        let (sin, cos) = (-TAIL.1 * f64::from(step)).sin_cos();
+        let at = GridPoint {
+            x: hero.x + dx * cos - dy * sin,
+            y: hero.y + dx * sin + dy * cos,
+        };
+        let point = over(at, height);
+        let radius = FIREBALL * share * projection.tile_width / 2.0;
+        let tone = colour(EMBER_TONES[if share > 0.5 { 1 } else { 2 }], share as f32);
+        let flame = dot(screen_of(point, projection), (radius, radius));
+        emissive.push(SpriteDraw::glow(key, flame, tone).hidden_by_scene(None));
+    }
+    push_ember((key, head), FIREBALL, FIRE, projection, emissive);
 }
 
 /// The step of [`SPARK_TONES`] a spark worth `worth` is drawn with.

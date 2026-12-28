@@ -4707,6 +4707,150 @@
       }
     },
     {
+      "id": "mine_1",
+      "asset": {
+        "sprite": "/assets/defence/block_mine_1.png",
+        "drawUnderPlayer": true
+      },
+      "shape": {
+        "height": 1,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ],
+        "additionalSurfaces": [
+          "ground",
+          "sand"
+        ],
+        "byHand": true
+      }
+    },
+    {
+      "id": "mine_2",
+      "asset": {
+        "sprite": "/assets/defence/block_mine_2.png",
+        "drawUnderPlayer": true
+      },
+      "shape": {
+        "height": 1,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ],
+        "additionalSurfaces": [
+          "ground",
+          "sand"
+        ],
+        "byHand": true
+      }
+    },
+    {
+      "id": "mine_3",
+      "asset": {
+        "sprite": "/assets/defence/block_mine_3.png",
+        "drawUnderPlayer": true
+      },
+      "shape": {
+        "height": 1,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ],
+        "additionalSurfaces": [
+          "ground",
+          "sand"
+        ],
+        "byHand": true
+      }
+    },
+    {
+      "id": "camp_1",
+      "asset": {
+        "sprite": "/assets/defence/block_camp_1.png"
+      },
+      "shape": {
+        "height": 2,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0.8
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ],
+        "additionalSurfaces": [
+          "ground",
+          "sand"
+        ]
+      }
+    },
+    {
+      "id": "camp_2",
+      "asset": {
+        "sprite": "/assets/defence/block_camp_2.png"
+      },
+      "shape": {
+        "height": 2,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0.8
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ],
+        "additionalSurfaces": [
+          "ground",
+          "sand"
+        ]
+      }
+    },
+    {
+      "id": "camp_3",
+      "asset": {
+        "sprite": "/assets/defence/block_camp_3.png"
+      },
+      "shape": {
+        "height": 2,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0.8
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ],
+        "additionalSurfaces": [
+          "ground",
+          "sand"
+        ]
+      }
+    },
+    {
       "id": "beacon_1",
       "asset": {
         "sprite": "/assets/defence/block_beacon_1.png",

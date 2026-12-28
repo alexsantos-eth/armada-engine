@@ -33,6 +33,7 @@ pub(crate) fn entities() -> EntityCatalog {
             additional_surfaces: vec![],
             road_access: false,
             excluded_surfaces: vec![],
+            by_hand: false,
         },
     };
     EntityCatalog {

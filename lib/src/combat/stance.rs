@@ -11,6 +11,10 @@ const KICK: f64 = 0.09;
 const SQUASH: f64 = 0.1;
 const STRETCH: f64 = 0.2;
 
+/// How flat a mine lies while it loads, and the ticks it takes to come up again.
+const SPENT: f64 = 0.4;
+const LOADS: f64 = 10.0;
+
 /// How a structure is drawn this frame against how it stands.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) struct Stance {
@@ -38,6 +42,17 @@ pub(crate) fn stance_of(
     (alpha, share): (f64, f64),
     projection: ProjectionConfig,
 ) -> Option<Stance> {
+    if one.kind == StructureKind::Mine && one.rising == 0 && one.cooldown > 0 {
+        let up = 1.0 - ((f64::from(one.cooldown) - alpha) / LOADS).clamp(0.0, 1.0);
+        let over = STRETCH * (up * std::f64::consts::PI).sin();
+        return Some(Stance {
+            shift: (0.0, 0.0),
+            scale: BodyScale {
+                x: 1.0,
+                y: SPENT + (1.0 - SPENT) * up + over,
+            },
+        });
+    }
     if one.shaken == 0 && one.recoil == 0 && one.rising == 0 {
         return None;
     }

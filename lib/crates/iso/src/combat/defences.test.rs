@@ -98,3 +98,33 @@ fn the_light_of_a_beacon_cures() {
     watch(&mut combat, 2);
     assert_eq!(combat.hero.ails.shown(), None);
 }
+
+#[test]
+fn a_mine_blows_up_under_them_and_loads_itself_again() {
+    let (mut events, mut combat) = defended(StructureKind::Mine, 1, 0);
+    let cell = WorldCoord { x: 1, y: 1 };
+    let blast =
+        |event: &CombatEvent| matches!(event, CombatEvent::Blasted { cell: at, .. } if *at == cell);
+    while !events.iter().any(blast) {
+        events.append(&mut watch(&mut combat, 1));
+    }
+    let loading = combat.structures()[0].cooldown;
+    assert!(loading > 100);
+    events.append(&mut watch(&mut combat, loading));
+    assert_eq!(combat.structures()[0].cooldown, 0);
+    let fell = |event: &CombatEvent| matches!(event, CombatEvent::Fell { .. });
+    assert!(hurt_by(&events, Blow::Blast) || events.iter().any(fell));
+    let struck = CombatEvent::StructureHurt { cell };
+    assert!(!events.contains(&struck), "nobody goes for it");
+    assert_eq!(combat.structures().len(), 1);
+}
+
+#[test]
+fn raised_mines_burn_and_daze() {
+    assert!(!ailed_by(
+        &defended(StructureKind::Mine, 1, 900).0,
+        Ailment::Daze
+    ));
+    let (events, _) = defended(StructureKind::Mine, 3, 900);
+    assert!(ailed_by(&events, Ailment::Daze) && ailed_by(&events, Ailment::Burn));
+}

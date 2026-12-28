@@ -53,6 +53,7 @@ fn rock(
             additional_surfaces: additional,
             road_access: false,
             excluded_surfaces: vec![],
+            by_hand: false,
         },
     }
 }
@@ -116,6 +117,7 @@ fn the_decor_never_covers_what_already_stands() {
             additional_surfaces: vec![],
             road_access: false,
             excluded_surfaces: vec![],
+            by_hand: false,
         },
     };
     let house = Entity::new(8, 8, &house, 2);
@@ -177,5 +179,14 @@ fn a_blueprint_without_additional_surfaces_stays_out() {
     let catalog = catalog(vec![rock("rock_small", vec![0.0], vec![])]);
     let mut placed = SpatialIndex::new();
     let decor = place_decor(&columns, &catalog, &mut placed);
+    assert!(decor.is_empty());
+}
+
+#[test]
+fn what_only_the_player_puts_down_is_not_decor() {
+    let columns = path_chunk(16);
+    let mut mine = rock("mine_1", vec![0.0], vec![TerrainMaterial::Path]);
+    mine.placement.by_hand = true;
+    let decor = place_decor(&columns, &catalog(vec![mine]), &mut SpatialIndex::new());
     assert!(decor.is_empty());
 }
