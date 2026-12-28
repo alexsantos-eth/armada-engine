@@ -1,7 +1,7 @@
 /// The uniform with how much burn, venom and daze the player feels, and the seconds of its clock.
 pub const AILS: &str = "Ails";
 
-/// The GLSL of the player's ailments: `ailSway` bends the view, `ailGhost` doubles it and `ailTone` tints its edges.
+/// The GLSL that bends (`ailSway`), doubles (`ailGhost`) and tints (`ailTone`) the view of an ailing player.
 pub const AILMENT_GLSL: &str = r#"
 uniform vec4 Ails;
 
