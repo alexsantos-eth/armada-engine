@@ -4,8 +4,12 @@ Las hordas y las defensas en pantalla. Las reglas viven en [`iso::combat`](../..
 
 **En pantalla.** El HUD queda libre: solo una barra fina de experiencia pegada al borde de arriba (en una horda o unos segundos tras recoger chispas) y barras de vida finas sobre quien está herido (jugador, bruto, rey y defensas). Los avisos usan los toasts.
 
-- **Enemigos.** Dos hojas por enemigo (`lib/assets/raider-*/{walk,strike}`), hechas con el cuerpo del jugador (`artifacts/vox/enemies/enemy_model.py`), 16 direcciones. Salen estirándose del suelo, se aplastan un poco con cada golpe y se achatan al caer; atascados en resina se tiñen de ámbar; de noche llevan una luz tenue a los pies para que su arcilla oscura se lea. Pasan por `Game::push_figure`, lo mismo que los animales: sombra, reflejo y sombreado.
-- **Lo que vuela.** Piedras y dardos son grumos de arcilla (`lumps.rs`); la roca de la catapulta y los cocos son piezas del mundo (`entity-parts.json`). Las chispas de experiencia son cuentas con destello, con otro tono según lo que valen. La llama estalla en un aro de brasas (`blast.rs`).
+- **Enemigos.** Tres hojas por enemigo (`lib/assets/raider-*/{walk,strike,fall}`), hechas con el cuerpo del jugador (`artifacts/vox/enemies/enemy_model.py`), 16 direcciones. Salen estirándose del suelo, se encogen con cada golpe, caen de espaldas por el aire y estallan en grumos de su color; los que arden sueltan brasas; atascados en resina se tiñen de ámbar; de noche llevan una luz tenue a los pies para que su arcilla oscura se lea. Pasan por `Game::push_figure`, lo mismo que los animales: sombra, reflejo y sombreado.
+- **Lo que vuela.** Piedras al rojo con estela y dardos son grumos de arcilla (`lumps.rs`); la roca de la catapulta y los cocos son piezas del mundo (`entity-parts.json`). Las chispas de experiencia son cuentas con destello que saltan y dejan un eco al volar, con otro tono según lo que valen.
+- **Efectos** (`fx.rs`). Tres cosas y nada más: motas (grumos que arden o nubes de polvo), destellos (una luz que se apaga, con un brillo corto en cruz) y aros. Cada suceso es una receta: `muzzle`, `trail`, `hit`, `scorch`, `explode`, `burst`, `dust`, `nova`, `pulse`, `glint`. Los destellos fuertes alumbran el suelo (`lamps`, hasta `LAMPS_MAX`), y junto a otras lámparas gana la mayor: nunca se suman. Sin destello blanco de pantalla ni sacudida de cámara.
+- **El cuerpo del jugador** (`toss.rs`). Una hoja para lanzar (`throw`, quieto; `throw_walk`, de cintura para arriba mientras anda) y otra para el hechizo (`cast`): la palma adelante al mandar la llama, al levantar una defensa y con la onda de una mejora. El brazo se carga antes de cada piedra. Andando, el torso gira como mucho `TWIST` direcciones respecto a las piernas.
+- **La llama** viaja de verdad: `wisp_hunt` dice a `effects::Wisp` dónde está peleando y se crece al golpear.
+- **Defensas** (`stance.rs`). Se montan con sus propias piezas (`harvest::Assembly`), rebotan al acabar, retroceden y se inclinan al disparar, tiemblan al recibir y al caer estallan en sus piezas con una explosión.
 - **Menú de mejora** (`menu.rs`). Al subir de nivel el juego se detiene y ofrece tres tarjetas; se elige con un toque, con `1`–`3` o con flechas e `Intro`. No acepta toques los primeros `GUARD_MS` para no elegir sin querer.
 - **Construir** (`build.rs`). Tercera pestaña de la mochila (o `B`): una fila por defensa con su coste. Tocarla la coloca en la primera casilla libre por delante; junto a una del mismo tipo la fila la sube de nivel.
 - **Parado** cuando hay un menú abierto, en el editor, en la toma de apertura y en las escenas que no piden hordas (`Front::live`; ver el paso `raid` en [TESTBED](../../docs/TESTBED.md)).
@@ -14,7 +18,7 @@ Las hordas y las defensas en pantalla. Las reglas viven en [`iso::combat`](../..
 
 ### `front.rs`
 
-- [`Front`](front.rs) — El único campo `Game::combat`: catálogo, batalla, animaciones, menú, barras y astillas pendientes.
+- [`Front`](front.rs) — El único campo `Game::combat`: catálogo, batalla, animaciones, efectos (`fx`), gesto del jugador (`toss`), menú, barras y astillas pendientes.
 - [`Chip`](front.rs) — Una ráfaga de astillas pendiente, que `collect_dust` entrega al polvo.
 
 ### `session.rs` (`impl Game`)
@@ -23,22 +27,29 @@ Las hordas y las defensas en pantalla. Las reglas viven en [`iso::combat`](../..
 - [`update_level_menu`](session.rs) — El menú de mejora en un frame.
 - [`build_rows`](session.rs), [`take_build_row`](session.rs), [`put_structure`](session.rs) — La lista de construir, construir o subir de nivel pagando, y colocar sin pagar (escenas).
 - [`draw_combat`](session.rs), [`draw_combat_bars`](session.rs) — Pinta los menús y las barras.
-- [`swing_of`](session.rs) — El vaivén de una defensa golpeada.
 
 ### `scene.rs` (`impl Game`)
 
 - [`collect_combat`](scene.rs) — Encola enemigos, proyectiles, chispas y barras.
-- [`structure_swing`](scene.rs) — Lo que `collect_world` desplaza una defensa golpeada.
+- [`structure_stance`](scene.rs), [`is_going_up`](scene.rs) — Cómo se planta una defensa este fotograma y si aún se está montando (entonces no se dibuja entera).
+- [`fight_lamps`](scene.rs), [`wisp_hunt`](scene.rs) — Las luces del combate y dónde pelea la llama.
 
 ### `raider_view.rs`
 
 - [`RaiderViews`](raider_view.rs), [`RaiderPose`](raider_view.rs) — Hoja, dirección, pose y aplastamiento de cada enemigo.
-- [`strike_pose`](raider_view.rs), [`body_scale`](raider_view.rs) — La columna del golpe y la deformación por estado.
+- [`RaiderSheet`](raider_view.rs) — Andar, golpear o caer.
+- [`strike_pose`](raider_view.rs), [`fall_pose`](raider_view.rs), [`body_scale`](raider_view.rs) — La columna del golpe y de la caída, y la deformación por estado.
 
-### `lumps.rs`, `blast.rs`, `bars.rs`
+### `fx.rs`, `toss.rs`, `stance.rs`
 
-- [`lump`](lumps.rs), [`shot_lumps`](lumps.rs), [`collect_spark`](lumps.rs), [`spark_step`](lumps.rs) — Los grumos de los proyectiles y las chispas.
-- [`Blasts`](blast.rs) — Los estallidos de la llama.
+- [`Fx`](fx.rs) — Todo lo que brilla, salta o echa polvo en una pelea; `advance`, `collect`, `lamps` y las recetas.
+- [`Glow`](fx.rs), [`FIRE`](fx.rs), [`TEAL`](fx.rs), [`GOLD`](fx.rs), [`RESIN`](fx.rs), [`over`](fx.rs), [`push_ember`](fx.rs) — Las parejas de color, un punto sobre el suelo y una brasa suelta.
+- [`Toss`](toss.rs), [`Gesture`](toss.rs), [`TossPose`](toss.rs) — El gesto del jugador: `throw`, `cast`, `wind`, `advance` y `pose`.
+- [`Stance`](stance.rs), [`stance_of`](stance.rs), [`posed`](stance.rs) — El desplazamiento y la deformación de una defensa y el sprite ya colocado.
+
+### `lumps.rs`, `bars.rs`
+
+- [`Lump`](lumps.rs), [`lump`](lumps.rs), [`dart_lumps`](lumps.rs), [`collect_shot`](lumps.rs), [`collect_spark`](lumps.rs), [`spark_step`](lumps.rs) — Los grumos de los proyectiles y las chispas.
 - [`Bar`](bars.rs), [`xp_rect`](bars.rs) — Dónde van las barras.
 
 ### `menu.rs`, `build.rs`
