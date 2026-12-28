@@ -53,6 +53,16 @@ pub enum SoundEvent {
     BoulderShot,
     /// A boulder bursts on the ground.
     BoulderBurst,
+    /// The wisp leaves the player's side for a raider.
+    WispLeap,
+    /// The wisp sets a raider on fire.
+    WispStrike,
+    /// A beaten raider bursts into its clay.
+    RaiderBurst,
+    /// A structure finishes putting itself together.
+    TowerReady,
+    /// The ring of a new upgrade.
+    Nova,
     /// Something hits a raider.
     RaiderHit,
     /// A raider falls apart.

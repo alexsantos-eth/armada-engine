@@ -220,6 +220,7 @@ La forma es la de siempre (Alex, 2026-12-20: las lenguas estilizadas no le gusta
   - Firma: `pub fn new(seed: u64) -> Self {`
 - [`Wisp::lamp`](wisp.rs) — La lámpara que es: constante, sin pulso ni impulso cuando se lanza.
   - Firma: `pub fn lamp(&self) -> FireSpot {`
+- [`Wisp::send`](wisp.rs), [`Hunt`](wisp.rs) — Manda la llama a pelear a un punto del aire, con el calor que crece al golpear, o la deja volver al hombro.
 - [`Wisp::update`](wisp.rs) — Mueve la llama y sus chispas `elapsed_ms` de tiempo real, persiguiendo `anchor`.
   - Firma: `pub fn update(&mut self, elapsed_ms: f64, anchor: Anchor) {`
 - [`Wisp::collect`](wisp.rs) — Pone en cola la llama, su brillo y las chispas como luz: en la escena de día.

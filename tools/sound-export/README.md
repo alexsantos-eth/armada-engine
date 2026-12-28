@@ -28,7 +28,7 @@ committing.
 
 | File           | Kind   | Cycles @ CPS 1 | Why |
 |----------------|--------|----------------|-----|
-| `jump`, `air-jump`, `land`, `skid`, `climb`, `harvest-hit`, `harvest-fell`, `item-drop`, `item-collect`, `rabbit-hop`, `crab-step`, `bird-call-1..3`, `crickets`, `bump`, `inventory-full`, `jetpack-on`, `jetpack-off`, `save`, `shop-buy`, `shop-sell`, `throw`, `dart-shot`, `boulder-shot`, `boulder-burst`, `raider-hit`, `raider-fall`, `spark-collect`, `player-hurt`, `player-fall`, `level-up`, `upgrade`, `raid-horn`, `raid-cleared`, `tower-build`, `tower-fall` | one-shot | 1 | The engine plays events whose onset is inside the first cycle; everything sounds in the first octave. |
+| `jump`, `air-jump`, `land`, `skid`, `climb`, `harvest-hit`, `harvest-fell`, `item-drop`, `item-collect`, `rabbit-hop`, `crab-step`, `bird-call-1..3`, `crickets`, `bump`, `inventory-full`, `jetpack-on`, `jetpack-off`, `save`, `shop-buy`, `shop-sell`, `throw`, `dart-shot`, `boulder-shot`, `boulder-burst`, `wisp-leap`, `wisp-strike`, `raider-burst`, `tower-ready`, `nova`, `raider-hit`, `raider-fall`, `spark-collect`, `player-hurt`, `player-fall`, `level-up`, `upgrade`, `raid-horn`, `raid-cleared`, `tower-build`, `tower-fall` | one-shot | 1 | The engine plays events whose onset is inside the first cycle; everything sounds in the first octave. |
 | `walk-*`, `run-*` (`dirt`, `grass`, `sand`, `stone`), `jetpack` | loop | 1 | Exactly one cycle, so Macroquad can loop the file seamlessly (`looped: true`). |
 | `walk-ice`, `run-ice` | loop | 1 | Same, for footsteps on ice. |
 | `wind` | ambient loop | 4 | A longer bed so the repeat is not heard. The client sets its volume every frame (biome, gusts). |

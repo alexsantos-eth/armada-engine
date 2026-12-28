@@ -497,3 +497,12 @@ fn a_gathering_player_faces_what_it_strikes_and_swings() {
         iso::player::physics::get_player_facing(GridPoint { x: 1.0, y: -1.0 })
     );
 }
+
+#[test]
+fn a_throw_turns_the_figure_at_once() {
+    let mut animation = PlayerAnimation::default();
+    animation.face(3);
+    assert_eq!(animation.facing(), 3);
+    animation.face(PLAYER_FACINGS.len() + 1);
+    assert_eq!(animation.facing(), 1);
+}

@@ -2,7 +2,7 @@
 # enemy_model.py — the night raiders: the player's own clay monkey, reshaped, repainted and dressed.
 #
 # Every raider is the mesh of ../player/model.npz with the skin weights it already has, so it moves
-# with the very poses of the player's sheets (player_walk.py, player_gather.py):
+# with the very poses of the player's sheets (player_walk.py) and the recorded ones of player_clips.py:
 #   * `shape` scales what hangs from each bone about its joint (a brute's fists, a runner's small
 #     body) and `ears` pulls the ears up and back into points;
 #   * `paint` swaps the fur, the face and the eyes, keeping the shading of the original colours;
@@ -24,7 +24,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "player"))
 sys.path.insert(0, os.path.join(HERE, "..", "clay"))
 
-import player_gather as pg       # noqa: E402
+import player_clips as pc        # noqa: E402
 import player_model as pm        # noqa: E402
 import player_walk as pw         # noqa: E402
 import vox_prefabs as vp         # noqa: E402
@@ -36,8 +36,6 @@ CX, CY = pm.CX, pm.CY
 K = 0.8
 # The window every pose is drawn in (figure units round the feet), before the sheet is fitted.
 WINDOW = (CX - 330, CY - 470, 660, 640)
-# The columns of the player's blow a strike keeps: the guard, the wind-up, the hit and the way back.
-STRIKE = (0, 2, 4, 5, 7)
 BODY, HEAD, ARM_L, ARM_R, LEG_L, LEG_R = range(6)
 
 BONE = "#eadfc4"
@@ -229,7 +227,9 @@ def cloud_of(kind):
 def poses(kind, sheet, column):
     """The player's pose for a cell, the arms of the walk held the way the raider holds them."""
     if sheet == "strike":
-        return pg.pose(STRIKE[column])
+        return pc.pose("claw", column)
+    if sheet == "fall":
+        return pc.pose("hurt", 0) if column == 0 else pc.pose("fall", column - 1)
     parts = pw.pose(0.0, False) if column == 0 else pw.pose((column - 1) / pw.FRAMES, True)
     hold = math.radians(KINDS[kind]()["arms"])
     for part, _ in parts:
@@ -245,11 +245,12 @@ def render_cell(job):
     return row, column, pm.render(poses(kind, sheet, column), pw.facing_yaw(row), WINDOW)
 
 
-COLUMNS = {"walk": pw.FRAMES + 1, "strike": len(STRIKE)}
+COLUMNS = {"walk": pw.FRAMES + 1, "strike": len(pc.CLIPS["claw"]),
+           "fall": 1 + len(pc.CLIPS["fall"])}
 
 
 def draw(kind):
-    """Both sheets of a raider, unlit and as normals, cropped to the one window all of them share."""
+    """The sheets of a raider, unlit and as normals, cropped to the one window all of them share."""
     folder = os.path.join(ASSETS, FOLDER % kind)
     os.makedirs(folder, exist_ok=True)
     rows = len(pw.FACINGS)

@@ -34,6 +34,7 @@ import player_flip
 import player_swim
 import player_gather
 import player_chop
+import player_clips
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SHEETS = os.path.join(HERE, "..", "..", "..", "lib", "assets", "player-16")
@@ -88,6 +89,9 @@ def poses_of(name, frames):
     return {"walk": walk, "idle": idle, "jump": by_index(player_jump), "climb": by_index(player_climb),
             "flip": by_index(player_flip), "swim": by_index(player_swim),
             "gather": by_index(player_gather), "chop": by_index(player_chop),
+            "throw": lambda r, c: (player_clips.pose("throw", c), player_walk.facing_yaw(r)),
+            "throw_walk": lambda r, c: (player_clips.pose("throw", c, True), player_walk.facing_yaw(r)),
+            "cast": lambda r, c: (player_clips.pose("cast", c), player_walk.facing_yaw(r)),
             "jetpack": lambda r, c: (player_walk.pose(0.0, False), player_walk.facing_yaw(r))}[name]
 
 

@@ -24,6 +24,12 @@ const FLAME_SCALE: f64 = 0.55;
 const MAX_STEP_MS: f64 = 50.0;
 /// Past this many columns from its target it jumps there instead of chasing.
 const SNAP_DISTANCE: f64 = 4.0;
+/// How hard it is pulled to where it fights, and the share of the swing it keeps there.
+const HUNT_PULL: (f64, f64) = (620.0, 0.9);
+/// Sparks per second it sheds while it fights.
+const HUNT_RATE: f64 = 130.0;
+/// How fast its flame swells and calms down, a second.
+const HEAT_RATE: f64 = 14.0;
 
 /// Where the player is: its column point and the blocks above elevation zero of its head.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -31,6 +37,15 @@ pub struct Anchor {
     pub x: f64,
     pub y: f64,
     pub head: f64,
+}
+
+/// Where the wisp goes while it fights: a point in columns and blocks, and how big its flame burns.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Hunt {
+    pub x: f64,
+    pub y: f64,
+    pub z: f64,
+    pub heat: f64,
 }
 
 /// What the wisp is up to: mostly it trails behind the player.
@@ -84,6 +99,10 @@ pub struct Wisp {
     ground: f64,
     born: bool,
     sparks: Vec<Spark>,
+    /// Where it fights this frame, if it does.
+    hunt: Option<Hunt>,
+    /// How big its flame burns against its usual size.
+    heat: f64,
     carry: f64,
     rng: u64,
 }
@@ -114,6 +133,8 @@ impl Wisp {
             ground: 0.0,
             born: false,
             sparks: Vec::with_capacity(MAX_SPARKS),
+            hunt: None,
+            heat: 1.0,
             carry: 0.0,
             rng: seed | 1,
         }
@@ -130,12 +151,22 @@ impl Wisp {
         }
     }
 
+    /// Sends the wisp to fight, or back to the player with `None`; it holds until the next call.
+    pub fn send(&mut self, hunt: Option<Hunt>) {
+        self.hunt = hunt;
+        if hunt.is_some() {
+            self.mode = Mode::Follow;
+            self.event_in_ms = self.event_in_ms.max(SETTLE_MS);
+        }
+    }
+
     /// Moves the wisp and its sparks by `elapsed_ms` of real time, chasing `anchor`.
     pub fn update(&mut self, elapsed_ms: f64, anchor: Anchor) {
         let elapsed = elapsed_ms.clamp(0.0, MAX_STEP_MS);
         let dt = elapsed / 1000.0;
         self.ground = anchor.head;
-        if !self.born || (self.x - anchor.x).hypot(self.y - anchor.y) > SNAP_DISTANCE {
+        let far = (self.x - anchor.x).hypot(self.y - anchor.y) > SNAP_DISTANCE;
+        if !self.born || far && self.hunt.is_none() {
             self.born = true;
             self.x = anchor.x;
             self.y = anchor.y;
@@ -227,7 +258,14 @@ impl Wisp {
                 }
             }
         }
-        let damping = 2.0 * f64::sqrt(stiffness) * 0.42;
+        let mut swing = 0.42;
+        if let Some(hunt) = self.hunt {
+            target = (hunt.x, hunt.y, hunt.z);
+            (stiffness, swing) = HUNT_PULL;
+        }
+        let heat = self.hunt.map_or(1.0, |hunt| hunt.heat);
+        self.heat += (heat - self.heat) * (HEAT_RATE * dt).min(1.0);
+        let damping = 2.0 * f64::sqrt(stiffness) * swing;
         let pull = |to: f64, at: f64, v: f64| stiffness * (to - at) - damping * v;
         self.vx += pull(target.0, self.x, self.vx) * dt;
         self.vy += pull(target.1, self.y, self.vy) * dt;
@@ -284,15 +322,16 @@ impl Wisp {
             (colour(0xffc060, glow as f32), false),
             emissive,
         );
+        let scale = FLAME_SCALE * self.heat;
         for flame in crate::effects::flame::flames(time_ms, 0.37) {
             crate::effects::flame::push_blob(
                 key,
                 VoxelAt {
-                    x: self.x + flame.dx * FLAME_SCALE,
-                    y: self.y + flame.dy * FLAME_SCALE,
-                    height: self.z - 0.08 + flame.height * FLAME_SCALE,
+                    x: self.x + flame.dx * scale,
+                    y: self.y + flame.dy * scale,
+                    height: self.z - 0.08 + flame.height * scale,
                 },
-                flame.size * FLAME_SCALE * 1.5,
+                flame.size * scale * 1.5,
                 flame.colours.map(|c| colour(c, 1.0)),
                 projection,
                 emissive,
@@ -381,7 +420,12 @@ impl Wisp {
 
     /// Lets the wisp shed its share of trail sparks over `dt` seconds.
     fn shed(&mut self, dt: f64) {
-        self.carry += TRAIL_RATE * dt;
+        let rate = if self.hunt.is_some() {
+            HUNT_RATE
+        } else {
+            TRAIL_RATE
+        };
+        self.carry += rate * dt;
         while self.carry >= 1.0 {
             self.carry -= 1.0;
             self.spawn(0.35);

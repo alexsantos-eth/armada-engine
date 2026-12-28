@@ -111,7 +111,7 @@ Pinta la tienda con el kit y no tiene test (excepción de GPU de `FILE_STRUCTURE
 
 - [`draw_shop`](shop.rs) — Pinta el fondo oscurecido, el panel con sus pestañas, las filas visibles, la cartera y el mensaje del último trato.
 - [`draw_market_marks`](shop.rs) — El icono que flota sobre cada mercado en pantalla (y la mano sobre la nave, siempre visible), con su vaivén.
-- [`draw_wallet`](shop.rs) — La cartera en la esquina: moneda y cuenta; con una meta (`GoalView`) suma, dentro de la misma etiqueta, el icono de la próxima herramienta y una barra fina (`progress`, `progress_fill`) que se llena al ahorrar. Sin texto ni piezas nuevas del kit, para no tapar el mundo.
+- [`draw_wallet`](shop.rs) — La cartera en la esquina: moneda y cuenta; con una meta (`GoalView`) suma, dentro de la misma etiqueta, el icono de la próxima herramienta y una barra fina (`progress`, `progress_fill`) que se llena al ahorrar. Sin texto ni piezas nuevas del kit, para no tapar el mundo. Con la mochila o la tienda abiertas no se pinta.
 
 ### `draw.rs`
 
@@ -140,6 +140,6 @@ La mochila, la brújula y el reloj se pintan antes que el panel de la mochila, y
 ### Toasts
 
 - `toast.rs` — Notas breves con icono que bajan desde arriba, se quedan `LIFE_MS` (2,8 s) y se desvanecen solas. `Toasts::push(Toast)` las muestra (máximo cuatro; la más vieja sale), `advance(frame_ms)` las envejece, `toast_pose(age_ms)` da su opacidad y desplazamiento. `Toast::new(icono, texto)` + `with_coins(monto, ganadas)` + `warning()`. El icono es un item (`ToastIcon::Item`) o una pieza del kit (`ToastIcon::Piece`, p. ej. las herramientas). Cualquier parte del juego puede lanzar una: `game.toasts.push(…)`. Lo puro va probado en `toast.test.rs`.
-- `combat_draw.rs` — Pinta lo del combate con piezas del kit: `draw_bars` (vida, `progress_life`) y `draw_xp` (experiencia, `progress_xp`), `draw_level_menu` (tarjetas de mejora) y `draw_builds` (lista de construir). La disposición y los datos son de [`combat`](../combat/mod.md). En pestañas estrechas `draw_pack` pone un icono en vez del nombre.
+- `combat_draw.rs` — Pinta lo del combate con piezas del kit: `draw_bars` (vida, `progress_life`, y la bolita de quien arde, `ail_burn`) y `draw_xp` (experiencia, `progress_xp`), `draw_level_menu` (tarjetas de mejora) y `draw_builds` (lista de construir). La disposición y los datos son de [`combat`](../combat/mod.md). En pestañas estrechas `draw_pack` pone un icono en vez del nombre.
 - `menu_draw.rs` — `draw_maker_menu` pinta los menús del editor `/maker` (engranaje, panel, fichas, fichas con la vista previa del sprite, campo de búsqueda, interruptores y teclas) desde los `Widget` que dispone `maker::menu`, con las piezas `gear`, `hotbar`, `shop_row*`, `slot*`, `field*`, `switch_*`, `key*` y `badge` del kit; la vista previa sale del atlas con `SpriteAtlas::draw`. Sin kit cae a rectángulos simples.
 - `toast_draw.rs` — `draw_toasts` las pinta de arriba abajo, centradas, con las piezas `toast` (crema) y `toast_warning` (roja) del kit. Hoy las usa la tienda al vender y comprar.

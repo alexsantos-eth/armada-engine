@@ -121,3 +121,29 @@ fn directions_are_one_long_and_a_point_has_none() {
     assert_eq!(direction(way, way), None);
     assert_eq!(column_of(point(1.6, -0.4)), WorldCoord { x: 2, y: 0 });
 }
+
+#[test]
+fn the_beaten_fly_back_facing_who_beat_them() {
+    let map = flat();
+    let mut raider = grunt(2, 1);
+    assert!(raider.hit(99.0, point(1.0, 1.0), 0.1));
+    for _ in 0..FALL_TICKS {
+        raider.age(&map);
+    }
+    assert!(raider.at.x > 2.6, "{:?}", raider.at);
+    assert!(raider.heading.x < -0.9);
+}
+
+#[test]
+fn fire_bites_until_it_goes_out_or_beats_it() {
+    let mut raider = grunt(2, 1);
+    raider.ignite(1.0, 2 * BURN_EVERY);
+    raider.ignite(0.5, 90);
+    let bites = (0..40).filter(|_| raider.smoulder()).count();
+    assert_eq!((bites, raider.health, raider.burns()), (0, 8.0, false));
+    raider.ignite(20.0, BURN_EVERY + 1);
+    assert!((0..3).any(|_| raider.smoulder()));
+    assert!(!raider.stands());
+    raider.ignite(1.0, 30);
+    assert!(!raider.burns() || raider.burn.0 == 20.0);
+}

@@ -15,14 +15,16 @@ use iso::scene_order::{CoverMask, DrawKey, Occludee, PlayerSheet, bounding_layou
 use macroquad::prelude::*;
 
 use crate::assets::sprites::{DrawKind, Focus, SpriteAtlas, SpriteDraw, ground_key, scene_key};
+use crate::combat::toss::Gesture;
 use crate::effects::ambient::SpawnEnv;
 use crate::effects::emitters::EffectSpot;
 use crate::effects::fire::FireSpot;
 use crate::game::config::{
-    BAND_BLEED, ENTITY_LAYER, NpcArt, PLAYER_BEHIND_LAYER, PLAYER_CLIMB_SHEET, PLAYER_FLIP_SHEET,
-    PLAYER_FRONT_LAYER, PLAYER_GATHER_SHEET, PLAYER_IDLE_SHEET, PLAYER_JETPACK_DEPTH,
-    PLAYER_JETPACK_SHEET, PLAYER_JUMP_SHEET, PLAYER_SCALE, PLAYER_SWIM_SHEET, PLAYER_WALK_SHEET,
-    PLAYER_XRAY, SceneMetrics, chop_sheet,
+    BAND_BLEED, ENTITY_LAYER, NpcArt, PLAYER_BEHIND_LAYER, PLAYER_CAST_SHEET, PLAYER_CLIMB_SHEET,
+    PLAYER_FLIP_SHEET, PLAYER_FRONT_LAYER, PLAYER_GATHER_SHEET, PLAYER_IDLE_SHEET,
+    PLAYER_JETPACK_DEPTH, PLAYER_JETPACK_SHEET, PLAYER_JUMP_SHEET, PLAYER_SCALE, PLAYER_SWIM_SHEET,
+    PLAYER_THROW_SHEET, PLAYER_THROW_WALK_SHEET, PLAYER_WALK_SHEET, PLAYER_XRAY, SceneMetrics,
+    TURRET_DEPTH, chop_sheet,
 };
 use crate::game::frame::FrameView;
 use crate::game::ground::{WaterField, WaterStamp};
@@ -887,7 +889,9 @@ impl Game {
                 if let Some(shake) = self.impacts.shake_of(entity.id()) {
                     ground.screen_x += shake * projection.tile_width;
                 }
-                ground.screen_x += self.structure_swing(entity) * projection.tile_width;
+                if self.is_going_up(entity) {
+                    continue;
+                }
                 let entity_texture = self
                     .atlas
                     .asset(entity.texture_source())
@@ -901,6 +905,16 @@ impl Game {
                     projection.tile_width,
                 ) else {
                     continue;
+                };
+                let layout = match self.structure_stance(entity, projection) {
+                    Some(stance) => {
+                        let foot = ScreenPoint {
+                            x: ground.screen_x,
+                            y: ground.screen_y,
+                        };
+                        crate::combat::stance::posed(layout, foot, stance)
+                    }
+                    None => layout,
                 };
                 if !SpriteAtlas::on_screen(layout) {
                     let box_height = projection
@@ -1051,6 +1065,32 @@ impl Game {
                         .is_some_and(|player| standing.hides(player, projection.tile_height));
                 let opacity = self.occlusion.opacity(entity.id(), covering) as f32;
                 let first_band = self.draws.len();
+                if let Some(layers) = self.turret_layers(entity, anchor, projection) {
+                    let key = scene_key(x, y, elevation, ENTITY_LAYER, projection.tile_height);
+                    for (step, (texture, frame, layout)) in layers.into_iter().enumerate() {
+                        let key = DrawKey {
+                            depth: key.depth + step as f64 * TURRET_DEPTH,
+                            ..key
+                        };
+                        let draw = match &shade {
+                            Some(shade) => {
+                                SpriteDraw::shaded(key, texture, frame, layout, shade.clone())
+                            }
+                            None => SpriteDraw::band(key, texture, frame, layout, None),
+                        };
+                        self.draws.push(draw.see_through(opacity));
+                    }
+                    read_as_one(&mut self.draws[first_band..]);
+                    reflect_entity(
+                        &self.atlas,
+                        &mut self.draws,
+                        entity,
+                        (entity_texture, frame, layout),
+                        (anchor, elevation),
+                        (projection, water),
+                    );
+                    continue;
+                }
                 for ((cell_x, cell_y), band) in standing.pieces() {
                     let key = scene_key(
                         cell_x,
@@ -1120,6 +1160,36 @@ impl Game {
             }
         }
         chunks_drawn
+    }
+
+    /// `pose` in the middle of a throw, if the player is on its feet and throwing, and what it does.
+    fn tossing(
+        &mut self,
+        pose: crate::player::player_view::PlayerPose,
+    ) -> (crate::player::player_view::PlayerPose, Option<Gesture>) {
+        let walking = pose.sheet == PlayerSheet::Walk && self.animation.walked() > 0.0;
+        let standing = matches!(pose.sheet, PlayerSheet::Walk | PlayerSheet::Idle);
+        let grounded = get_player_jump_phase(&self.player) == iso::player::PlayerJumpPhase::Ground;
+        if !self.combat.live || !standing || !grounded {
+            return (pose, None);
+        }
+        let Some(toss) = self.combat.toss.pose(pose.facing, walking) else {
+            return (pose, None);
+        };
+        if !walking {
+            self.animation.face(toss.facing);
+        }
+        let sheet = if walking {
+            PlayerSheet::Walk
+        } else {
+            PlayerSheet::Idle
+        };
+        let posed = crate::player::player_view::PlayerPose {
+            sheet,
+            pose: toss.pose,
+            facing: toss.facing,
+        };
+        (posed, Some(toss.gesture))
     }
 
     /// The player's sprite: depth key, pose, artwork or fallback, its reflection and the shadow falling on it.
@@ -1220,7 +1290,11 @@ impl Game {
             impact: self.player.feedback.impact,
         });
         self.drawn_at = (rp.x, rp.y);
+        let (pose, toss) = self.tossing(pose);
         let sheet = self.atlas.sheet(match pose.sheet {
+            PlayerSheet::Walk if toss.is_some() => PLAYER_THROW_WALK_SHEET,
+            PlayerSheet::Idle if toss == Some(Gesture::Throw) => PLAYER_THROW_SHEET,
+            PlayerSheet::Idle if toss == Some(Gesture::Cast) => PLAYER_CAST_SHEET,
             PlayerSheet::Walk => PLAYER_WALK_SHEET,
             PlayerSheet::Idle => PLAYER_IDLE_SHEET,
             PlayerSheet::Jump => PLAYER_JUMP_SHEET,
@@ -1889,6 +1963,8 @@ impl Game {
             return;
         }
         let rp = &view.rp;
+        let hunt = self.wisp_hunt();
+        self.wisp.send(hunt);
         self.wisp.update(
             view.frame_ms,
             crate::effects::wisp::Anchor {

@@ -186,3 +186,25 @@ fn a_living_wisp_is_a_flame_of_light_in_a_halo_with_its_sparks() {
             .all(|d| matches!(d.kind, crate::assets::sprites::DrawKind::Glow { .. }))
     );
 }
+
+#[test]
+fn it_flies_where_it_fights_and_comes_back_with_its_usual_flame() {
+    let mut wisp = Wisp::default();
+    run(&mut wisp, 60);
+    let hunt = Hunt {
+        x: 15.0,
+        y: 8.0,
+        z: 0.5,
+        heat: 1.7,
+    };
+    wisp.send(Some(hunt));
+    run(&mut wisp, 25);
+    let (x, y, _) = wisp.position();
+    assert!((x - 15.0).hypot(y - 8.0) < 0.3, "{x} {y}");
+    assert!(wisp.heat > 1.6 && wisp.live() > 20);
+    wisp.send(None);
+    run(&mut wisp, 200);
+    let (x, y, _) = wisp.position();
+    assert!((x - ANCHOR.x).hypot(y - ANCHOR.y) < 1.6);
+    assert!((wisp.heat - 1.0).abs() < 0.01);
+}

@@ -78,6 +78,7 @@ pub fn saved_combat(
             let cell = WorldCoord { x: raw.x, y: raw.y };
             let mut one = Structure::built(catalog, kind, cell, raw.ground);
             one.level = level;
+            one.rising = 0;
             one.health = raw.health.clamp(1.0, one.stats(catalog).health);
             Some(one)
         })

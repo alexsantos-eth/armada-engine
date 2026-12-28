@@ -628,9 +628,14 @@ def campfire():
 
 # ------------------------------------------------------------- what the player raises against the raids
 
-def dart_tower(level):
+# What the machine of a tower is made of at each level.
+METALS = ("timber", "steel", "copper")
+
+
+def dart_tower(level, bare=False):
     """dart_tower_<level>: a crossbow on a timber deck. Level 1 stands on four posts; 2 on a course of
-    stone, with shields and steel arms; 3 on two courses, copper arms, spears and a red banner."""
+    stone, with shields and steel arms; 3 on two courses, copper arms, spears and a red banner. `bare`,
+    only the tower and where its machine stands (vox_turrets.py)."""
     out, foot = [], (0, M, 2 * M)[level - 1]
     if foot:
         out += walls(2, 2, 0, level - 1, "grey", name="stone_block")
@@ -646,12 +651,12 @@ def dart_tower(level):
     if level == 3:
         out += [b for y in (-22, 22) for b in put("trunk_thin", -22, y, deck + 12, "timber")]
         out += face_y("banner", -14, side(2) + 1, deck - 8)
-    return out + put("crossbow", -4, 0, deck + 12, ("timber", "steel", "copper")[level - 1])
+    return (out, (-4, 0, deck + 12)) if bare else out + put("crossbow", -4, 0, deck + 12, METALS[level - 1])
 
 
-def boulder_tower(level):
+def boulder_tower(level, bare=False):
     """boulder_tower_<level>: a catapult on a stout tower of stone. Each level adds a course or a better
-    stone: grey, then banded in dark, then red with runes and iron."""
+    stone: grey, then banded in dark, then red with runes and iron. `bare`, as in dart_tower."""
     courses, stone = ((2, "grey"), (3, "grey"), (3, "dark"))[level - 1]
     out = []
     for k in range(courses):
@@ -664,7 +669,7 @@ def boulder_tower(level):
     if level == 3:
         out += face_x("rune", side(2), 0, 36, "red") + face_x("rune", side(2), 0, 64, "red")
         out += [b for y in (-24, 24) for b in put("stone_small", 24, y, top + 12, "dark")]
-    return out + put("catapult", -2, 0, top + 12, ("timber", "steel", "copper")[level - 1])
+    return (out, (-2, 0, top + 12)) if bare else out + put("catapult", -2, 0, top + 12, METALS[level - 1])
 
 
 def resin_totem(level):

@@ -22,15 +22,6 @@ fn a_heading_is_the_way_its_facing_is_drawn() {
 }
 
 #[test]
-fn a_shaken_structure_swings_and_comes_to_rest() {
-    let widest = (1..=SHAKEN_TICKS)
-        .flat_map(|ticks| (0..4).map(move |step| swing_of(ticks, f64::from(step) / 4.0).abs()))
-        .fold(0.0, f64::max);
-    assert!(widest > 0.005 && widest <= SWING);
-    assert_eq!(swing_of(0, 0.0), 0.0);
-}
-
-#[test]
 fn each_shot_has_its_own_sound() {
     assert_eq!(shot_sound(ShotKind::Stone), SoundEvent::Throw);
     assert_eq!(shot_sound(ShotKind::Dart), SoundEvent::DartShot);

@@ -4,9 +4,11 @@ use iso::projection::GridPoint;
 use iso::services::SoundEvent;
 
 use super::bars::Bar;
-use super::blast::Blasts;
+use super::fx::Fx;
 use super::menu::LevelMenu;
 use super::raider_view::RaiderViews;
+use super::toss::Toss;
+use super::turret::Turrets;
 
 /// Real milliseconds the experience bar stays up after the last spark, out of a raid.
 const XP_SHOWN_MS: f64 = 4000.0;
@@ -27,7 +29,12 @@ pub(crate) struct Front {
     /// Whether raids come at all: not in the editor nor in a scripted scene that asks for none.
     pub(crate) live: bool,
     pub(crate) views: RaiderViews,
-    pub(crate) blasts: Blasts,
+    /// What the fight throws into the air.
+    pub(crate) fx: Fx,
+    /// The throw the player is in the middle of.
+    pub(crate) toss: Toss,
+    /// Where the towers that aim are looking.
+    pub(crate) turrets: Turrets,
     /// The upgrade menu a new level opens.
     pub(crate) menu: LevelMenu,
     /// The health bars of this frame, gathered while the figures are laid out.
@@ -52,7 +59,9 @@ impl Front {
             fight,
             live,
             views: RaiderViews::default(),
-            blasts: Blasts::default(),
+            fx: Fx::default(),
+            toss: Toss::default(),
+            turrets: Turrets::default(),
             menu: LevelMenu::default(),
             bars: Vec::new(),
             chips: Vec::new(),
@@ -81,7 +90,9 @@ impl Front {
     /// Ages what is on screen by a frame.
     pub(crate) fn advance(&mut self, elapsed_ms: f64) {
         self.xp_ms = (self.xp_ms - elapsed_ms).max(0.0);
-        self.blasts.advance(elapsed_ms);
+        self.fx.advance(elapsed_ms);
+        self.toss.advance(elapsed_ms);
+        self.turrets.advance(self.fight.structures(), elapsed_ms);
         self.heard.clear();
         self.took_press = false;
     }

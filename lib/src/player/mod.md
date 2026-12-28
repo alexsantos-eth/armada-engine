@@ -181,6 +181,7 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 - [`advance`](player_view.rs) — Tiene en cuenta un frame y responde con la pose a dibujar.
   - Firma: `pub fn advance(&mut self, moment: PlayerMoment, sheets: PlayerSheets) -> PlayerPose {`
 
+- [`face`](player_view.rs) — Vuelve la figura hacia una orientación de golpe: quien lanza parado queda mirando a su blanco.
 - [`facing_name`](player_view.rs) — El nombre de la orientación con la que se dibuja al jugador, para el HUD.
   - Firma: `pub fn facing_name(&self) -> &'static str {`
 

@@ -5,10 +5,11 @@ use super::raider::{
     FALL_TICKS, RISE_TICKS, Raider, RaiderAct, STRIKE_LANDS, STRIKE_REST, STRIKE_TICKS, column_of,
     distance,
 };
-use super::shots::{Launch, Shot, ShotKind};
+use super::shots::{Shot, ShotKind};
 use super::sparks::Sparks;
 use super::structures::Structure;
 use super::waves::{RaidCue, RaidPhase, Raids, fury_of};
+use super::wisp::WispFighter;
 use crate::grid::WorldCoord;
 use crate::player::DustRandom;
 use crate::projection::GridPoint;
@@ -33,27 +34,9 @@ const STRUCTURE_REACH: f64 = 1.05;
 /// Columns more its blow still reaches once the swing began.
 const BLOW_SLACK: f64 = 0.35;
 /// Levels between a raider and the player past which neither reaches the other.
-const LEVEL_REACH: f64 = 1.3;
+pub(super) const LEVEL_REACH: f64 = 1.3;
 /// Columns two raiders of the player's size keep between them.
 const ELBOW: f64 = 0.5;
-/// Height the player's stones leave from, over the feet.
-const HERO_HAND: f64 = 0.45;
-/// Height a tower shoots from, over the ground.
-const TOWER_TOP: f64 = 1.25;
-
-/// The player's stones: reach, damage, ticks between two throws.
-const SLING_RANGE: f64 = 5.0;
-const SLING_DAMAGE: f64 = 5.0;
-const SLING_TICKS: f64 = 17.0;
-/// The coconuts: how far they circle, how much they turn a tick and how far they hit.
-pub const ORBIT_RADIUS: f64 = 1.35;
-const ORBIT_TURN: f64 = 0.17;
-const ORBIT_HIT: f64 = 0.42;
-const ORBIT_AGAIN: u32 = 9;
-/// Ticks between two bursts of the wisp.
-const FLAME_TICKS: f64 = 30.0;
-/// Health the beacon gives back a tick to a player in its light.
-const BEACON_MEND: f64 = 0.12;
 /// Coins of a raid survived, and what each raid adds.
 const SPOILS: (u32, u32) = (4, 2);
 /// Ticks of quiet after the player falls.
@@ -66,6 +49,23 @@ pub struct HeroAt {
     /// The level of the ground under it.
     pub level: f64,
     pub night: bool,
+    /// Whether its hands are full gathering: it throws nothing meanwhile.
+    pub busy: bool,
+}
+
+/// What a raider was hit by.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum Blow {
+    Stone,
+    Dart,
+    Boulder,
+    Coconut,
+    Wisp,
+    Resin,
+    /// The fire the wisp left on it.
+    Fire,
+    /// The ring a new level lets out.
+    Nova,
 }
 
 /// What happened in a tick, for the sounds, the clay that flies and the coins.
@@ -88,14 +88,18 @@ pub enum CombatEvent {
         at: GridPoint,
         level: f64,
     },
+    /// Something left `at`, that many levels up, towards `to`.
     Threw {
         kind: ShotKind,
         at: GridPoint,
+        height: f64,
+        to: GridPoint,
     },
     Hurt {
         kind: RaiderKind,
         at: GridPoint,
         level: f64,
+        by: Blow,
     },
     Fell {
         kind: RaiderKind,
@@ -103,15 +107,41 @@ pub enum CombatEvent {
         level: f64,
         coins: u32,
     },
+    /// The clay of a beaten raider burst and is gone.
+    Gone {
+        kind: RaiderKind,
+        at: GridPoint,
+        level: f64,
+    },
     /// A boulder burst here, this many columns wide.
     Burst {
         at: GridPoint,
         level: f64,
         radius: f64,
     },
-    /// The wisp burst around the player.
-    Flared {
+    /// The wisp left the player's side for a raider at `to`.
+    WispLeapt {
+        at: GridPoint,
+        to: GridPoint,
+    },
+    /// The wisp went through a raider; `radius` is how far its fire jumped, `0` when it did not.
+    WispStruck {
+        at: GridPoint,
+        level: f64,
         radius: f64,
+    },
+    /// The ring of a new upgrade went out from the player.
+    Nova {
+        radius: f64,
+    },
+    /// A totem stung everything within `radius` columns.
+    Pulsed {
+        cell: WorldCoord,
+        radius: f64,
+    },
+    /// A structure finished putting itself together.
+    Built {
+        cell: WorldCoord,
     },
     HeroHurt {
         damage: f64,
@@ -127,6 +157,7 @@ pub enum CombatEvent {
     StructureFell {
         cell: WorldCoord,
         kind: StructureKind,
+        level: u8,
     },
     Sparks {
         worth: u32,
@@ -142,21 +173,25 @@ pub struct Combat {
     pub hero: Hero,
     pub raids: Raids,
     seed: u64,
-    raiders: Vec<Raider>,
-    shots: Vec<Shot>,
+    pub(super) raiders: Vec<Raider>,
+    pub(super) shots: Vec<Shot>,
     sparks: Sparks,
-    structures: Vec<Structure>,
+    pub(super) structures: Vec<Structure>,
     map: Option<(ArenaMap, WorldCoord)>,
     field: Option<FlowField>,
     map_age: u32,
     field_age: u32,
     next_id: u64,
-    random: DustRandom,
-    sling: f64,
-    flame: f64,
+    pub(super) random: DustRandom,
+    /// Ticks until the next stone.
+    pub(super) sling: f64,
+    /// The player's flame, out hunting or beside it.
+    pub(super) wisp: WispFighter,
+    /// Whether an upgrade was just picked and its ring is due.
+    pub(super) nova: bool,
     /// The turn of the coconuts, in radians, now and the tick before.
-    spin: (f64, f64),
-    events: Vec<CombatEvent>,
+    pub(super) spin: (f64, f64),
+    pub(super) events: Vec<CombatEvent>,
 }
 
 impl Combat {
@@ -178,7 +213,8 @@ impl Combat {
             next_id: 1,
             random: DustRandom::new(seed),
             sling: 0.0,
-            flame: 0.0,
+            wisp: WispFighter::default(),
+            nova: false,
             spin: (0.0, 0.0),
             events: Vec::new(),
         }
@@ -214,6 +250,11 @@ impl Combat {
         &self.structures
     }
 
+    /// The player's flame.
+    pub const fn wisp(&self) -> &WispFighter {
+        &self.wisp
+    }
+
     /// Raiders on their feet.
     pub fn standing(&self) -> usize {
         self.raiders.iter().filter(|raider| raider.stands()).count()
@@ -227,26 +268,9 @@ impl Combat {
     /// Spends the waiting level on the upgrade at `index` of the offer.
     pub fn choose(&mut self, index: usize) -> Option<Upgrade> {
         let upgrade = *self.offer().get(index)?;
-        self.hero.pick(upgrade).then_some(upgrade)
-    }
-
-    /// Where each coconut is over the ground around `hero`, `alpha` of the way between two ticks.
-    pub fn orbit(&self, hero: GridPoint, alpha: f64) -> Vec<GridPoint> {
-        let rank = self.hero.rank(Upgrade::Orbit);
-        if rank == 0 {
-            return Vec::new();
-        }
-        let count = usize::from(rank) + 1;
-        let turn = self.spin.0 + (self.spin.1 - self.spin.0) * alpha;
-        (0..count)
-            .map(|index| {
-                let angle = turn + std::f64::consts::TAU * index as f64 / count as f64;
-                GridPoint {
-                    x: hero.x + angle.cos() * ORBIT_RADIUS,
-                    y: hero.y + angle.sin() * ORBIT_RADIUS,
-                }
-            })
-            .collect()
+        let picked = self.hero.pick(upgrade);
+        self.nova |= picked;
+        picked.then_some(upgrade)
     }
 
     /// The structure standing on `cell`, if one does.
@@ -322,6 +346,7 @@ impl Combat {
         self.hero.age();
         for raider in &mut self.raiders {
             raider.age(&map);
+            raider.smoulder();
         }
         self.step_raids(catalog, &map, hero);
         self.step_raiders(catalog, &map, hero);
@@ -598,177 +623,11 @@ impl Combat {
             self.events.push(CombatEvent::StructureFell {
                 cell,
                 kind: gone.kind,
+                level: gone.level,
             });
         } else {
             self.events.push(CombatEvent::StructureHurt { cell });
         }
-    }
-
-    /// Hits the raider at `index` for `damage` from `from`, shoving it `push` columns.
-    fn strike(&mut self, index: usize, damage: f64, from: GridPoint, push: f64) {
-        let raider = &mut self.raiders[index];
-        if !raider.stands() {
-            return;
-        }
-        let push = if raider.kind == RaiderKind::King {
-            push * 0.2
-        } else {
-            push
-        };
-        if !raider.hit(damage, from, push) {
-            self.events.push(CombatEvent::Hurt {
-                kind: raider.kind,
-                at: raider.at,
-                level: raider.level,
-            });
-        }
-    }
-
-    /// The `count` raiders nearest to `at` within `range` columns, the nearest first.
-    fn nearest(&self, at: GridPoint, range: f64, count: usize) -> Vec<usize> {
-        let mut near: Vec<(f64, usize)> = self
-            .raiders
-            .iter()
-            .enumerate()
-            .filter(|(_, raider)| raider.stands())
-            .map(|(index, raider)| (distance(raider.at, at), index))
-            .filter(|(far, _)| *far <= range)
-            .collect();
-        near.sort_by(|a, b| a.0.total_cmp(&b.0));
-        near.into_iter().take(count).map(|(_, at)| at).collect()
-    }
-
-    /// The player's own blows: stones, coconuts and the wisp's heat, each at its own pace.
-    fn step_blows(&mut self, hero: HeroAt) {
-        let (might, haste) = (self.hero.might(), self.hero.haste());
-        self.sling -= 1.0;
-        let rank = self.hero.rank(Upgrade::Sling);
-        if self.sling <= 0.0 && rank > 0 {
-            let stones = 1 + usize::from(rank >= 3) + usize::from(rank >= 5);
-            let targets = self.nearest(hero.at, SLING_RANGE * self.hero.reach(), stones);
-            if !targets.is_empty() {
-                self.sling = SLING_TICKS * haste;
-                self.events.push(CombatEvent::Threw {
-                    kind: ShotKind::Stone,
-                    at: hero.at,
-                });
-            }
-            let launch = Launch {
-                kind: ShotKind::Stone,
-                from: hero.at,
-                height: hero.level + HERO_HAND,
-                damage: SLING_DAMAGE * (1.0 + 0.25 * f64::from(rank - 1)) * might,
-                splash: 0.0,
-            };
-            for index in targets {
-                self.shots
-                    .push(Shot::at_raider(launch, &self.raiders[index]));
-            }
-        }
-        self.spin = (self.spin.1, self.spin.1 + ORBIT_TURN);
-        if self.spin.0 > std::f64::consts::TAU {
-            let turn = std::f64::consts::TAU;
-            self.spin = (self.spin.0 - turn, self.spin.1 - turn);
-        }
-        let damage = (3.0 + 1.5 * f64::from(self.hero.rank(Upgrade::Orbit))) * might;
-        for coconut in self.orbit(hero.at, 1.0) {
-            for index in 0..self.raiders.len() {
-                let raider = &self.raiders[index];
-                if raider.spun == 0
-                    && raider.stands()
-                    && (raider.level - hero.level).abs() <= LEVEL_REACH
-                    && distance(raider.at, coconut) <= ORBIT_HIT
-                {
-                    self.raiders[index].spun = ORBIT_AGAIN;
-                    self.strike(index, damage, hero.at, 0.3);
-                }
-            }
-        }
-        self.flame -= 1.0;
-        let rank = f64::from(self.hero.rank(Upgrade::Flame));
-        if rank > 0.0 && self.flame <= 0.0 {
-            let radius = 1.4 + 0.22 * rank;
-            let caught = self.nearest(hero.at, radius, usize::MAX);
-            if !caught.is_empty() {
-                self.flame = FLAME_TICKS * haste;
-                self.events.push(CombatEvent::Flared { radius });
-            }
-            for index in caught {
-                self.strike(index, (3.0 + 2.0 * rank) * might, hero.at, 0.12);
-            }
-        }
-    }
-
-    /// What stands in the arena takes its turn: towers shoot, totems slow and the beacon heals.
-    fn step_structures(&mut self, catalog: &CombatCatalog, hero: HeroAt) {
-        let calm = !self.raids.raging();
-        for index in 0..self.structures.len() {
-            self.structures[index].age(catalog, calm);
-            let one = self.structures[index].clone();
-            let at = one.at();
-            let stats = one.stats(catalog);
-            if one.kind == StructureKind::Beacon {
-                if distance(at, hero.at) <= stats.range {
-                    self.hero.mend(BEACON_MEND);
-                }
-                continue;
-            }
-            let masonry = self.hero.masonry(one.kind);
-            if one.kind == StructureKind::ResinTotem {
-                for near in self.nearest(at, stats.range, usize::MAX) {
-                    self.raiders[near].slow_down(stats.slow, 4);
-                    if one.cooldown == 0 {
-                        self.strike(near, stats.damage * masonry, at, 0.0);
-                        self.structures[index].cooldown = stats.cooldown;
-                    }
-                }
-                continue;
-            }
-            if one.cooldown > 0 {
-                continue;
-            }
-            let Some(&target) = self.nearest(at, stats.range, 1).first() else {
-                continue;
-            };
-            let kind = if one.kind == StructureKind::BoulderTower {
-                ShotKind::Boulder
-            } else {
-                ShotKind::Dart
-            };
-            let launch = Launch {
-                kind,
-                from: at,
-                height: f64::from(one.ground) + TOWER_TOP,
-                damage: stats.damage * masonry,
-                splash: stats.splash,
-            };
-            self.shots
-                .push(Shot::at_raider(launch, &self.raiders[target]));
-            self.structures[index].cooldown = stats.cooldown;
-            self.events.push(CombatEvent::Threw { kind, at });
-        }
-    }
-
-    /// Everything in the air flies a tick, and what arrives hits.
-    fn step_shots(&mut self) {
-        let mut shots = std::mem::take(&mut self.shots);
-        shots.retain_mut(|shot| {
-            if !shot.fly(&self.raiders) {
-                return true;
-            }
-            for index in shot.struck(&self.raiders) {
-                self.strike(index, shot.damage, shot.was, shot.kind.push());
-            }
-            if shot.splash > 0.0 {
-                self.events.push(CombatEvent::Burst {
-                    at: shot.at,
-                    level: shot.height,
-                    radius: shot.splash,
-                });
-            }
-            false
-        });
-        self.shots = shots;
     }
 
     /// The raiders just beaten leave their spark and coins; the ones long down are gone.
@@ -778,7 +637,7 @@ impl Combat {
                 continue;
             }
             let def = catalog.raider(raider.kind);
-            self.sparks.drop(raider.at, raider.level, def.xp);
+            self.sparks.scatter(raider.at, raider.level, def.xp);
             self.events.push(CombatEvent::Fell {
                 kind: raider.kind,
                 at: raider.at,
@@ -786,9 +645,18 @@ impl Combat {
                 coins: def.coins,
             });
         }
-        self.raiders.retain(
-            |raider| !matches!(raider.act, RaiderAct::Falling(ticks) if ticks >= FALL_TICKS),
-        );
+        let events = &mut self.events;
+        self.raiders.retain(|raider| {
+            let gone = matches!(raider.act, RaiderAct::Falling(ticks) if ticks >= FALL_TICKS);
+            if gone {
+                events.push(CombatEvent::Gone {
+                    kind: raider.kind,
+                    at: raider.at,
+                    level: raider.level,
+                });
+            }
+            !gone
+        });
         for raider in &mut self.raiders {
             if raider.act == RaiderAct::Falling(0) {
                 raider.act = RaiderAct::Falling(1);
@@ -800,6 +668,7 @@ impl Combat {
     fn fall(&mut self, hero: HeroAt) {
         self.raiders.clear();
         self.shots.clear();
+        self.wisp.recall();
         self.sparks.clear();
         self.raids.phase = RaidPhase::Calm(FALLEN_CALM);
         self.hero.health = self.hero.full_health();
@@ -815,4 +684,4 @@ impl Combat {
 
 #[cfg(test)]
 #[path = "arena.test.rs"]
-mod tests;
+pub(crate) mod tests;

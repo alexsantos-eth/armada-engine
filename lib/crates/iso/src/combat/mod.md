@@ -5,10 +5,12 @@ El combate del juego: hordas de enemigos de arcilla que salen del suelo alrededo
 **Cómo se juega.**
 
 - **Hordas** (`waves.rs`). Hay una calma (75 s la primera, 60 s de día, 35 s de noche), un aviso 8 s antes y la horda. Cada una trae más enemigos (`crowd_of`, un 35 % más de noche), más duros (`toughness_of`), que pegan más (`fury_of`) y andan más rápido (`tempo_of`). Cada quinta trae al rey. No hay más de `ALIVE_MAX` en pie a la vez; el resto espera turno. Al superarla da monedas (el doble con una baliza cerca) y las chispas vuelan al jugador.
-- **Enemigos** (`raider.rs`). `grunt` (normal), `runner` (rápido y débil, desde la 2), `brute` (lento y duro, desde la 3) y `king`. Salen entre 7 y 10 columnas del jugador donde haya camino, persiguen, golpean con un amague que se puede esquivar (`STRIKE_LANDS`) y al caer dejan una chispa de experiencia.
+- **Enemigos** (`raider.rs`). `grunt` (normal), `runner` (rápido y débil, desde la 2), `brute` (lento y duro, desde la 3) y `king`. Salen entre 7 y 10 columnas del jugador donde haya camino, persiguen, golpean con un amague que se puede esquivar (`STRIKE_LANDS`). Un golpe los encoge (`HURT_TICKS`); el último los tumba de espaldas en la dirección del golpe (`FALL_THROW`, `FALL_TICKS`) y su experiencia salta en hasta siete chispas que caen alrededor antes de poder recogerse (`HANG_TICKS`). La llama los prende (`ignite`): arden cada `BURN_EVERY` ticks.
 - **Camino** (`field.rs`). `ArenaMap` lee el terreno alrededor del jugador y `FlowField` lo inunda desde las presas (jugador, torres, baliza): todos los enemigos bajan por el mismo campo, así que cien cuestan lo mismo que uno. No cruzan agua ni saltan más de un nivel.
-- **El jugador** (`hero.rs`). Ataca solo: piedras al más cercano y, según las mejoras, cocos que giran y estallidos de la llama. Cada nivel ofrece tres mejoras al azar (sembrado) de nueve, con cinco rangos. Se cura solo tras un rato sin golpes o junto a una baliza.
-- **Defensas** (`structures.rs`). Torre de dardos (rápida, un blanco), catapulta (lenta, en área) y tótem de resina (frena), con tres niveles; la baliza cura, dobla el botín y es donde se despierta. Se reparan solas entre hordas.
+- **El jugador** (`hero.rs`). Ataca solo (`blows.rs`): piedras al más cercano y, según las mejoras, cocos que giran. `winds_up` avisa de hacia dónde va la próxima piedra para que el brazo se cargue. Mientras recolecta (`HeroAt::busy`) no lanza; la llama y los cocos siguen solos. Elegir una mejora suelta una onda (`NOVA_RADIUS`) que empuja a los de cerca. Cada nivel ofrece tres mejoras al azar (sembrado) de nueve, con cinco rangos. Se cura solo tras un rato sin golpes o junto a una baliza.
+- **La llama del jugador** (`wisp.rs`). Pelea desde el principio: se carga (`POISE_TICKS`), salta sobre un enemigo, estalla, lo prende y vuelve, o encadena más saltos según el rango de «Llama viva». Cada estado es un `WispAct`; el cliente solo la dibuja donde dice `shown`.
+- **Lo que vuela** (`shots.rs`). Piedras, dardos y rocas van en arco y despacio, para que se vean venir (`ShotKind::speed`, `lob`). Siguen a su blanco; si cae antes, la piedra pega a quien ocupe su sitio (`GRAZE_RADIUS`). Nadie dispara a un enemigo que ya tiene encima un tiro que lo tumba (`unspoken`).
+- **Defensas** (`structures.rs`). Torre de dardos (rápida, un blanco), catapulta (lenta, en área) y tótem de resina (frena), con tres niveles; la baliza cura, dobla el botín y es donde se despierta. Se reparan solas entre hordas. Al construir se montan pieza a pieza (`BUILD_TICKS`, `RAISE_TICKS` al subir de nivel) y no trabajan hasta acabar; al disparar retroceden (`RECOIL_TICKS`). Una torre mira siempre (`aim`) al enemigo al que va a disparar, también mientras recarga y desde `LOOKOUT` casillas más allá de su alcance.
 - **Caer** no quita nada: la horda se retira, se repite tras una pausa y el jugador despierta en su baliza más cercana (o donde cayó).
 
 **Dificultad.** Ajustada con partidas simuladas de 14 hordas: quieto y sin torres se cae entre la 3 y la 5; con un campamento de nivel 1 se aguanta hasta la 7–9; con uno de nivel 3, las 14.
@@ -20,8 +22,18 @@ El combate del juego: hordas de enemigos de arcilla que salen del suelo alrededo
 ### `arena.rs`
 
 - [`Combat`](arena.rs) — La batalla entera. `step` avanza un tick alrededor de `HeroAt`; `take_events` entrega lo ocurrido; `offer`/`choose` son la elección de mejora; `build`, `raise`, `nearest_of`, `structure_at` y `retain_structures` son las defensas; `orbit` dice dónde está cada coco.
-- [`CombatEvent`](arena.rs) — Lo que pasó en un tick, para el sonido, las astillas y las monedas.
-- [`ARENA_RADIUS`](arena.rs), [`RISE_RING`](arena.rs), [`TRAIL_LOST`](arena.rs), [`ORBIT_RADIUS`](arena.rs) — Las distancias de la batalla.
+- [`CombatEvent`](arena.rs) — Lo que pasó en un tick, con dónde y hacia dónde, para el sonido, los efectos y las monedas.
+- [`Blow`](arena.rs) — Con qué se dio un golpe (piedra, dardo, roca, coco, llama, resina, onda).
+- [`ARENA_RADIUS`](arena.rs), [`RISE_RING`](arena.rs), [`TRAIL_LOST`](arena.rs) — Las distancias de la batalla.
+
+### `blows.rs` (`impl Combat`)
+
+- [`orbit`](blows.rs), [`winds_up`](blows.rs) — Dónde está cada coco y hacia dónde se carga el brazo.
+- [`HERO_HAND`](blows.rs), [`TOWER_TOP`](blows.rs), [`ORBIT_RADIUS`](blows.rs), [`NOVA_RADIUS`](blows.rs) — De dónde sale cada golpe y hasta dónde llega.
+
+### `wisp.rs`
+
+- [`WispFighter`](wisp.rs), [`WispAct`](wisp.rs), [`WispSkill`](wisp.rs), [`WispCue`](wisp.rs) — La llama que pelea: qué hace, con qué fuerza y lo que avisa. `recall` la manda a casa.
 
 ### `catalog.rs`
 
@@ -52,5 +64,5 @@ El combate del juego: hordas de enemigos de arcilla que salen del suelo alrededo
 
 - [`Shot`](shots.rs), [`Launch`](shots.rs) — Lo que vuela, que sigue a su blanco.
 - [`Sparks`](sparks.rs) — Las chispas de experiencia, con imán; llenas, las nuevas se funden con la más cercana.
-- [`Structure`](structures.rs) — Una defensa en pie: nivel, vida, recarga.
+- [`Structure`](structures.rs) — Una defensa en pie: nivel, vida, recarga, montaje (`works`) retroceso (`kick`) y hacia dónde mira (`face`).
 - [`with_combat`](part.rs), [`saved_combat`](part.rs) — La parte del guardado.

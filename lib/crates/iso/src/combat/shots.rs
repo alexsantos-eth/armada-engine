@@ -16,18 +16,18 @@ impl ShotKind {
     /// Columns it covers a tick.
     pub const fn speed(self) -> f64 {
         match self {
-            Self::Stone => 0.42,
-            Self::Dart => 0.55,
-            Self::Boulder => 0.26,
+            Self::Stone => 0.24,
+            Self::Dart => 0.32,
+            Self::Boulder => 0.17,
         }
     }
 
     /// Levels it rises over the straight line at the middle of its way, for a flight of a column.
     pub const fn lob(self) -> f64 {
         match self {
-            Self::Stone => 0.08,
-            Self::Dart => 0.02,
-            Self::Boulder => 0.3,
+            Self::Stone => 0.2,
+            Self::Dart => 0.09,
+            Self::Boulder => 0.42,
         }
     }
 
@@ -45,6 +45,8 @@ impl ShotKind {
 pub const SHOT_AIM: f64 = 0.3;
 /// How close a shot has to come to hit.
 const HIT_RADIUS: f64 = 0.3;
+/// How close to where it lands a raider has to be to take a blow meant for a fallen one.
+const GRAZE_RADIUS: f64 = 0.6;
 
 /// A shot in the air.
 #[derive(Clone, Debug, PartialEq)]
@@ -117,21 +119,37 @@ impl Shot {
         distance(self.at, self.aim.0) <= HIT_RADIUS
     }
 
-    /// Whom it hits where it arrived: everybody in its burst, or its target alone.
+    /// The raider it flies after.
+    pub const fn target(&self) -> u64 {
+        self.target
+    }
+
+    /// Whom it hits where it arrived: everybody in its burst, or its target and else whoever is closest.
     pub fn struck(&self, raiders: &[Raider]) -> Vec<usize> {
-        raiders
+        let near: Vec<(usize, f64)> = raiders
             .iter()
             .enumerate()
             .filter(|(_, raider)| raider.stands())
-            .filter(|(_, raider)| {
-                if self.splash > 0.0 {
-                    distance(raider.at, self.at) <= self.splash
-                } else {
-                    raider.id == self.target
-                }
-            })
-            .map(|(index, _)| index)
-            .collect()
+            .map(|(index, raider)| (index, distance(raider.at, self.at)))
+            .collect();
+        if self.splash > 0.0 {
+            return near
+                .into_iter()
+                .filter(|(_, far)| *far <= self.splash)
+                .map(|(index, _)| index)
+                .collect();
+        }
+        if let Some((index, _)) = near
+            .iter()
+            .find(|(index, _)| raiders[*index].id == self.target)
+        {
+            return vec![*index];
+        }
+        near.into_iter()
+            .filter(|(_, far)| *far <= GRAZE_RADIUS)
+            .min_by(|a, b| a.1.total_cmp(&b.1))
+            .map(|(index, _)| vec![index])
+            .unwrap_or_default()
     }
 
     /// Where it is drawn `alpha` of the way between the last tick and this one, and how high.

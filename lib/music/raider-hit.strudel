@@ -1,15 +1,16 @@
 stack(
-  note("[d3 ~ ~ ~ ~ ~ ~ ~]")
+  note("[f3 c3] ~ ~ ~ ~ ~ ~ ~")
     .s("sine")
     .attack(0.001)
     .decay(0.06)
     .sustain(0)
-    .gain(0.32),
+    .gain(0.4),
+  s("woodblock:1 ~ ~ ~ ~ ~ ~ ~").speed(0.75).gain(0.28).lpf(1800),
   s("white ~ ~ ~ ~ ~ ~ ~")
     .attack(0.001)
-    .decay(0.025)
+    .decay(0.035)
     .sustain(0)
-    .hpf(500)
-    .lpf(2200)
-    .gain(0.16),
+    .hpf(400)
+    .lpf(2400)
+    .gain(0.22),
 )

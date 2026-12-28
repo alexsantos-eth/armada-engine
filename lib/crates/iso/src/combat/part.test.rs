@@ -21,7 +21,13 @@ fn a_saved_fight_comes_back_as_it_was() {
     assert_eq!(back.raids.wave, 6);
     assert_eq!((back.hero.level, back.hero.xp), (4, 2));
     assert_eq!(back.hero.ranks(), combat.hero.ranks());
-    assert_eq!(back.structures(), combat.structures());
+    let mut whole = combat.structures()[0].clone();
+    whole.rising = 0;
+    assert_eq!(
+        back.structures(),
+        [whole],
+        "what stood does not go up again"
+    );
 }
 
 #[test]

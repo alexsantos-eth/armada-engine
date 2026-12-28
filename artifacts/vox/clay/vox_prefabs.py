@@ -495,23 +495,32 @@ def pit(color):
             box(-1, 1, 0, 36, 28, 3, SOOT, 1)]
 
 
-def crossbow(color):
+def crossbow(color, loosed=False):
     """A tower's crossbow aimed along +x and a little down: a stock, two bent arms of `color`, the cord
-    and a loaded bolt with an iron point, on a swivel. 56 x 58 x 26, its pivot under the swivel."""
+    and a loaded bolt with an iron point, on a swivel; `loosed`, its arms sprung forward and no bolt.
+    56 x 58 x 26, its pivot under the swivel."""
     out = [rod(0, 0, 0, 13, 5, IRON, 1.6), rod(0, 0, 4, 8, 9, TIMBER, 1.6),
            stick((-19, 0, 18), (16, 0, 13), 9, TIMBER, 2.4)]
+    if loosed:
+        for s in (-1, 1):
+            out += [stick((14, 0, 16), (13, s * 16, 17), 8, color, 2.2), stick((13, s * 16, 17), (6, s * 29, 18), 6, color, 2),
+                    stick((6, s * 29, 18), (5, 0, 20), 2, ROPE)]
+        return out
     for s in (-1, 1):
         out += [stick((14, 0, 16), (8, s * 16, 17), 8, color, 2.2), stick((8, s * 16, 17), (-4, s * 27, 18), 6, color, 2),
                 stick((-4, s * 27, 18), (-12, 0, 20), 2, ROPE)]
     return out + [stick((-13, 0, 23), (26, 0, 17.6), 4, CUT, 1.2), blob(29, 0, 17.2, 12, 8, 6, IRON)]
 
 
-def catapult(color):
+def catapult(color, loosed=False):
     """A tower's catapult: two uprights and their axle of `color`, the arm thrown back and a boulder
-    waiting in its cup. 48 x 32 x 40, throwing toward +x."""
+    waiting in its cup; `loosed`, the arm flung over and its cup empty. 48 x 32 x 40, throwing toward +x."""
     out = [stick((8, s * 12, 0), (0, s * 11, 22), 5.4, color, 1.6) for s in (-1, 1)]
     out += [stick((-10, s * 12, 0), (0, s * 11, 22), 5.4, color, 1.6) for s in (-1, 1)]
-    out += [stick((0, -14, 20), (0, 14, 20), 5, IRON, 1.4), stick((12, 0, 11), (-16, 0, 29), 5.6, color, 1.6)]
+    out += [stick((0, -14, 20), (0, 14, 20), 5, IRON, 1.4)]
+    if loosed:
+        return out + [stick((-9, 0, 9), (12, 0, 43), 5.6, color, 1.6), blob(14, 0, 46, 9, 15, 15, TIMBER, rot_y(0.5))]
+    out += [stick((12, 0, 11), (-16, 0, 29), 5.6, color, 1.6)]
     return out + [blob(-18, 0, 30, 15, 15, 7, TIMBER), blob(-18, 0, 35, 13, 13, 12, ROCK)]
 
 

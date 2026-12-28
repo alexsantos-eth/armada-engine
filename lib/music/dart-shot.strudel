@@ -1,9 +1,16 @@
 stack(
-  s("woodblock:2 ~ ~ ~ ~ ~ ~ ~").speed(1.5).gain(0.4),
-  note("[b4 ~ ~ ~ ~ ~ ~ ~]")
+  s("woodblock:2 ~ ~ ~ ~ ~ ~ ~").speed(1.35).gain(0.6),
+  s("white ~ ~ ~ ~ ~ ~ ~")
+    .attack(0.012)
+    .decay(0.1)
+    .sustain(0)
+    .hpf(1400)
+    .lpf(5200)
+    .gain(0.17),
+  note("[b4 e4] ~ ~ ~ ~ ~ ~ ~")
     .s("triangle")
     .attack(0.001)
-    .decay(0.05)
+    .decay(0.07)
     .sustain(0)
-    .gain(0.16),
+    .gain(0.22),
 )

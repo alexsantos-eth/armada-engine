@@ -9,6 +9,8 @@ use crate::combat::{Bar, BuildRow, Card, CardIcon, MenuLayout, xp_rect};
 /// The fill of a health bar and of the experience bar, pieces of the kit.
 const LIFE: &str = "progress_life";
 const XP: &str = "progress_xp";
+/// The bead of a figure that burns.
+const BURN: &str = "ail_burn";
 /// The ink left round a bar's fill.
 const INSET: f32 = 2.0;
 /// The side of an item's icon in a price.
@@ -38,10 +40,15 @@ fn draw_bar(skin: &ClaySkin, rect: Rect, share: f32, fill: &str) {
     }
 }
 
-/// Paints the health bars over the hurt figures.
+/// Paints over the hurt figures their health and what ails them.
 pub(crate) fn draw_bars(skin: &ClaySkin, bars: &[Bar]) {
     for bar in bars {
-        draw_bar(skin, bar.rect(), bar.share, LIFE);
+        if let Some(share) = bar.share {
+            draw_bar(skin, bar.rect(), share, LIFE);
+        }
+        if bar.burns {
+            draw_piece(skin, BURN, bar.bead(), 1.0);
+        }
     }
 }
 

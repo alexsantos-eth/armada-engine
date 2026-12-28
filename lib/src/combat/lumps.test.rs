@@ -29,20 +29,27 @@ fn shot(catalog: &CombatCatalog, kind: ShotKind) -> Shot {
     shot
 }
 
-#[test]
-fn a_dart_trails_its_shaft_behind_its_point() {
-    let catalog = catalog();
-    let lumps = shot_lumps(&shot(&catalog, ShotKind::Dart), 1.0);
-    let point = lumps.last().unwrap();
-    assert_eq!(point.colour, POINT);
-    assert!(lumps[0].at.x < point.at.x);
+/// The draws and the glows of a shot of `kind`.
+fn queued(kind: ShotKind) -> (usize, usize) {
+    let (mut draws, mut glows) = (Vec::new(), Vec::new());
+    let shot = shot(&catalog(), kind);
+    collect_shot(&shot, 0.5, PROJECTION, (&mut draws, &mut glows));
+    (draws.len(), glows.len())
 }
 
 #[test]
-fn a_boulder_is_left_to_its_own_piece() {
-    let catalog = catalog();
-    assert!(shot_lumps(&shot(&catalog, ShotKind::Boulder), 0.5).is_empty());
-    assert_eq!(shot_lumps(&shot(&catalog, ShotKind::Stone), 0.5).len(), 2);
+fn a_dart_trails_its_feathers_behind_its_point_along_the_arc() {
+    let lumps = dart_lumps(&shot(&catalog(), ShotKind::Dart), 1.0);
+    let (tail, tip) = (lumps[0], lumps[lumps.len() - 1]);
+    assert!(tail.at.x < tip.at.x);
+    assert!(tail.height < tip.height, "it climbs at first");
+}
+
+#[test]
+fn a_stone_is_light_a_dart_is_clay_and_a_boulder_its_own_piece() {
+    assert_eq!(queued(ShotKind::Stone), (0, 5));
+    assert_eq!(queued(ShotKind::Dart), (DART.len(), 0));
+    assert_eq!(queued(ShotKind::Boulder), (0, 0));
 }
 
 #[test]
@@ -59,4 +66,17 @@ fn a_spark_is_a_bead_with_a_halo_and_a_glint() {
     let (mut draws, mut glows) = (Vec::new(), Vec::new());
     collect_spark(&sparks.list()[0], 0.5, PROJECTION, (&mut draws, &mut glows));
     assert_eq!((draws.len(), glows.len()), (1, 2));
+}
+
+#[test]
+fn a_spark_on_its_way_to_the_player_drags_its_light() {
+    let mut sparks = Sparks::default();
+    sparks.drop(GridPoint { x: 1.5, y: 0.0 }, 0.0, 1);
+    for _ in 0..16 {
+        let _ = sparks.step(GridPoint { x: 0.0, y: 0.0 }, 0.0, 3.0);
+    }
+    let (mut draws, mut glows) = (Vec::new(), Vec::new());
+    collect_spark(&sparks.list()[0], 0.5, PROJECTION, (&mut draws, &mut glows));
+    assert!(sparks.list()[0].flies());
+    assert_eq!((draws.len(), glows.len()), (1, 2 + 3 * ECHOES as usize));
 }

@@ -230,6 +230,12 @@ impl PlayerAnimation {
         self.facing
     }
 
+    /// Turns it to `facing` at once: a throw does not wait for the feet.
+    pub fn face(&mut self, facing: usize) {
+        self.facing = facing % PLAYER_FACINGS.len();
+        self.turning_ms = 0.0;
+    }
+
     /// The name of the facing the player is drawn with, for the heads-up display.
     pub fn facing_name(&self) -> &'static str {
         PLAYER_FACINGS[self.facing % PLAYER_FACINGS.len()]

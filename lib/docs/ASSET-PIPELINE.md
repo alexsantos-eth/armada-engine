@@ -24,6 +24,7 @@ viven en `assets/` como cualquier otro sprite.
 ```
 artifacts/vox/clay/vox_prefabs.py              las piezas del kit (formas)   → lib/assets/prefabs/*.glb (mallas, para verlas)
 artifacts/vox/clay/vox_models.py, vox_buildings.py  las entidades armadas    → parts.json + data.json
+artifacts/vox/clay/vox_turrets.py  las torres que apuntan: cuerpo y máquina en 16 giros → assets/turret/
 artifacts/vox/clay/terrain_clay.py             hierba, tierra, arena, nieve, hielo, caminos → lib/assets/<suelo>/block*/sprite.png
 artifacts/vox/clay/grass_clay.py               adornos Clay sobre la hierba  → lib/assets/grass/block_*/sprite.png
         │
@@ -335,7 +336,7 @@ Las hojas del jugador son render 3D del modelo, no dibujo ni voxel:
 - El modelo vive en `artifacts/vox/player/model.npz` (extraido de `artifacts/vox/player/model.glb` con `build_player_model.py`, que corre dentro de Blender o con el módulo `bpy` y sin argumentos lee y escribe junto a sí mismo), con un color y una ponderación de seis huesos por vértice
   (cuerpo, cabeza, dos brazos, dos piernas).
 - `artifacts/vox/player/player_model.py` lo dibuja con numpy y Pillow (sin Blender), hueso a hueso en su sitio:
-  compone el render de cada celda de cada hoja (walk, idle, jump, climb, flip, swim, jetpack, gather, chop) en
+  compone el render de cada celda de cada hoja (walk, idle, jump, climb, flip, swim, jetpack, gather, chop, throw, throw_walk, cast) en
   `lib/assets/player-16/<hoja>.png` y `<hoja>.normal.png`, posiciones exactas de la rejilla. La hoja del jetpack
   dibuja la mochila de `monkey.jetpack()` sobre el cuerpo de pie y conserva solo lo que el cuerpo no tapa.
 - Los módulos de poses (`player_walk.py`, `player_idle.py`, …) y `monkey.py` son la librería de poses y
@@ -345,6 +346,16 @@ Las hojas del jugador son render 3D del modelo, no dibujo ni voxel:
   `assets/player-16/` (`cell`, `frames`, `facings`, `poses`).
 - `pack_atlas` mete cada celda en `content/images/player-16_<hoja>.png` (textura propia por hoja, no el
   atlas compartido), con la rejilla descrita en el manifiesto, esquema 2: `facing * columns + pose`.
+
+### Los clips grabados (lanzar, hechizo, zarpazo, golpe y caída)
+
+`artifacts/vox/player/player_clips.json` guarda, por fotograma elegido, lo que giran y se desplazan los huesos de
+cinco clips de captura: `throw`, `cast`, `claw`, `hurt` y `fall`. `player_clips.py` lo pasa a los seis huesos del mono:
+el mono tiene brazos y piernas de una pieza, así que cada miembro apunta de su raíz a su punta, y `KEPT` dice
+qué parte del giro del cuerpo se queda para que siga plantado. De ahí salen las hojas `throw`, `throw_walk` (torso del
+lanzamiento sobre las piernas de `walk`) y `cast` del jugador y `strike` y `fall` de los enemigos. Para cambiar una
+pose se elige otro fotograma en el JSON; las hojas se rehacen con `player_model.py throw throw_walk cast` y
+`enemy_model.py`.
 
 ### El cangrejo (NPC de playa)
 
@@ -374,7 +385,8 @@ takeoff, rise, apex, fall, landing). A diferencia del cangrejo mira hacia donde 
 `artifacts/vox/enemies/enemy_model.py` los saca del **cuerpo del jugador** (`player/model.npz` con sus pesos de
 hueso): escala lo que cuelga de cada hueso, repinta pelaje, cara y ojos y les cuelga formas del kit (cuernos,
 cresta, colmillos y placas de roca, corona). Usan las poses del jugador: `walk` (columna 0 de pie y 8 de paso)
-y `strike` (guardia, amague, golpe ×2 y vuelta), en 16 direcciones y a 0,8 de su resolución; el juego los
+y las de los clips grabados: `strike` (guardia, amague, zarpazo ×2 y vuelta) y `fall` (encogerse, perder pie,
+volar, tocar el suelo y tendido), en 16 direcciones y a 0,8 de su resolución; el juego los
 agranda (`RAIDER_SCALE`). `python3 enemy_model.py --cell grunt walk 14 3 out.png` pinta una celda para mirarla;
 sin argumentos salen todas las hojas en `lib/assets/raider-<tipo>/`. Después, `scripts/build-atlas.sh`.
 

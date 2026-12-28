@@ -1,14 +1,14 @@
 stack(
-  note("[a3 d3] ~ ~ ~ ~ ~ ~ ~")
+  note("[d4 a3 f3 d3] ~ ~ ~ ~ ~ ~ ~")
     .s("triangle")
     .attack(0.001)
-    .decay(0.09)
+    .decay(0.07)
     .sustain(0)
     .gain(0.3),
   s("brown ~ ~ ~ ~ ~ ~ ~")
     .attack(0.002)
-    .decay(0.12)
+    .decay(0.1)
     .sustain(0)
     .lpf(1400)
-    .gain(0.32),
+    .gain(0.3),
 )

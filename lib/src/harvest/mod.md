@@ -10,9 +10,26 @@ La hotbar, el globo de aviso, la nota y las ganancias los pinta el HUD de arcill
 
 **Explosión** (`debris_view.rs`): al caer una entidad, `Game::step_harvest` busca sus piezas por su sprite (`Game::entity_parts`, de `content/json/entity-parts.json`) y llama a `DebrisView::spawn`; `Game::collect_dust` la envejece con el tiempo real del fotograma y encola el sprite de cada pieza (`SpriteDraw::whole` con el alfa de la pose, encogido sobre su pie, ordenado por `scene_key` donde está en ese momento; si el atlas no tiene el sprite, se salta). El movimiento es de `iso::debris`; aquí solo se colocan las piezas (`Blast::placed`, pura y probada en `debris_view.test.rs`) y se dibujan. Hasta `MAX_BLASTS` entidades a la vez. El suelo de las piezas es la base de la entidad: si caen sobre un terreno a otro nivel se ven a la altura de esa base.
 
+**Construcción** (`assembly.rs`): lo contrario de la explosión. `DebrisView::assemble` recibe las piezas de una defensa recién puesta; `Assembly` las hace volar desde el suelo hacia su sitio con `iso::debris::build_pose_at`, de abajo arriba. La entidad ya está en el mundo, pero `raises` la mantiene escondida hasta que aterriza la última. La usa [`combat`](../combat/mod.md) al construir y al subir de nivel.
+
 **Jugo de la recolección:** `combo.rs` (cada recogida sube el chime por la escala `LADDER`; tras `COMBO_WINDOW_MS` sin recoger vuelve al tono base; `AudioService::play_pitched`, con copias remuestreadas del WAV en `services/pitch.rs` al cargar, porque Macroquad no tiene velocidad de reproducción) y el imán de los drops (`iso::drops::MAGNET_REACH`, `draw_in`), que `DropViews` suaviza al dibujar (`GLIDE_MS`) con una estela constante de `TRAIL_LEN` fantasmas. Escena: `scenes/pr-harvest-juice.json`.
 
 ## Catálogo de API pública
+
+### `assembly.rs`
+
+#### Funciones y métodos
+
+- [`Assembly::new`](assembly.rs) — El montaje de `parts` sobre la casilla `cell` y el bloque `base`, en `length` ms.
+- [`Assembly::cell`](assembly.rs) — La casilla donde sube.
+- [`Assembly::age`](assembly.rs) — Envejece el montaje.
+- [`Assembly::done`](assembly.rs) — Si todas las piezas han aterrizado en su sitio.
+- [`Assembly::placed`](assembly.rs) — Cada pieza que ya salió, puesta donde la lleva el montaje.
+
+#### Tipos
+
+- [`Assembly`](assembly.rs) — Una defensa que sube de sus propias piezas.
+  - Declaración: `pub(crate) struct Assembly { .. }`
 
 ### `hotbar.rs`
 

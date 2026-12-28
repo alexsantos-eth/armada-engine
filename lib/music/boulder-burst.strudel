@@ -1,9 +1,23 @@
 stack(
-  s("bassdrum1:2 ~ ~ ~ ~ ~ ~ ~").speed(0.9).gain(0.8).lpf(900),
+  s("bassdrum1:2 ~ ~ ~ ~ ~ ~ ~").speed(0.62).gain(1).lpf(800),
+  note("[a1 ~ ~ ~ ~ ~ ~ ~]")
+    .s("sine")
+    .attack(0.002)
+    .decay(0.34)
+    .sustain(0)
+    .gain(0.7),
   s("brown ~ ~ ~ ~ ~ ~ ~")
     .attack(0.002)
-    .decay(0.22)
+    .decay(0.5)
     .sustain(0)
-    .lpf(900)
-    .gain(0.5),
+    .lpf(1500)
+    .gain(0.75),
+  s("white ~ ~ ~ ~ ~ ~ ~")
+    .attack(0.001)
+    .decay(0.06)
+    .sustain(0)
+    .hpf(700)
+    .lpf(3600)
+    .gain(0.24),
+  s("~ woodblock:2 woodblock:1 ~ ~ ~ ~ ~").speed("1 0.8 0.65 1").gain(0.16),
 )
