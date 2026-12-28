@@ -495,23 +495,32 @@ def pit(color):
             box(-1, 1, 0, 36, 28, 3, SOOT, 1)]
 
 
-def crossbow(color):
+def crossbow(color, loosed=False):
     """A tower's crossbow aimed along +x and a little down: a stock, two bent arms of `color`, the cord
-    and a loaded bolt with an iron point, on a swivel. 56 x 58 x 26, its pivot under the swivel."""
+    and a loaded bolt with an iron point, on a swivel; `loosed`, its arms sprung forward and no bolt.
+    56 x 58 x 26, its pivot under the swivel."""
     out = [rod(0, 0, 0, 13, 5, IRON, 1.6), rod(0, 0, 4, 8, 9, TIMBER, 1.6),
            stick((-19, 0, 18), (16, 0, 13), 9, TIMBER, 2.4)]
+    if loosed:
+        for s in (-1, 1):
+            out += [stick((14, 0, 16), (13, s * 16, 17), 8, color, 2.2), stick((13, s * 16, 17), (6, s * 29, 18), 6, color, 2),
+                    stick((6, s * 29, 18), (5, 0, 20), 2, ROPE)]
+        return out
     for s in (-1, 1):
         out += [stick((14, 0, 16), (8, s * 16, 17), 8, color, 2.2), stick((8, s * 16, 17), (-4, s * 27, 18), 6, color, 2),
                 stick((-4, s * 27, 18), (-12, 0, 20), 2, ROPE)]
     return out + [stick((-13, 0, 23), (26, 0, 17.6), 4, CUT, 1.2), blob(29, 0, 17.2, 12, 8, 6, IRON)]
 
 
-def catapult(color):
+def catapult(color, loosed=False):
     """A tower's catapult: two uprights and their axle of `color`, the arm thrown back and a boulder
-    waiting in its cup. 48 x 32 x 40, throwing toward +x."""
+    waiting in its cup; `loosed`, the arm flung over and its cup empty. 48 x 32 x 40, throwing toward +x."""
     out = [stick((8, s * 12, 0), (0, s * 11, 22), 5.4, color, 1.6) for s in (-1, 1)]
     out += [stick((-10, s * 12, 0), (0, s * 11, 22), 5.4, color, 1.6) for s in (-1, 1)]
-    out += [stick((0, -14, 20), (0, 14, 20), 5, IRON, 1.4), stick((12, 0, 11), (-16, 0, 29), 5.6, color, 1.6)]
+    out += [stick((0, -14, 20), (0, 14, 20), 5, IRON, 1.4)]
+    if loosed:
+        return out + [stick((-9, 0, 9), (12, 0, 43), 5.6, color, 1.6), blob(14, 0, 46, 9, 15, 15, TIMBER, rot_y(0.5))]
+    out += [stick((12, 0, 11), (-16, 0, 29), 5.6, color, 1.6)]
     return out + [blob(-18, 0, 30, 15, 15, 7, TIMBER), blob(-18, 0, 35, 13, 13, 12, ROCK)]
 
 
@@ -548,6 +557,33 @@ def crystal(color):
     out = shard(0, 0, 0, 46, 13, color)
     for turn, height, tone in ((48, 24, OCHRE), (-42, 22, color), (138, 28, color), (228, 24, OCHRE)):
         out += shard(5 * math.cos(math.radians(turn)), 5 * math.sin(math.radians(turn)), 0, height, 7.5, tone, 24, turn)
+    return out
+
+
+def fire_bowl(color, loosed=False):
+    """The bowl of a flame tower with the maw it breathes through: a hood behind the coals and a
+    copper-lipped horn along +x; `loosed`, the hood tipped forward and coals out in the horn. Its pivot is
+    the foot of the bowl."""
+    lean = 6 if loosed else 0
+    out = [box(0, 0, 0, 20, 20, 5, IRON, 2), rod(0, 0, 4, 30, 6, IRON, 2.4), rod(0, 0, 8, 37, 5, IRON, 2.2),
+           rod(0, 0, 11, 29, 3, SOOT, 1.4), ball(-4, 4, 11, 11, 11, 5, FIRE), ball(4, -5, 11, 10, 10, 5, FIRE)]
+    out += [rod(20, 0, 5, 16, 22, color, 2.4, "x"), rod(26, 0, 7, 12, 11, SOOT, 1, "x")]
+    out += ring((31, 0, 13), 8.4, 4.6, COPPER_BRIGHT, "yz")
+    out += [stick((-14, y, 11), (-12 + lean, y * 0.8, 30 - lean / 2), 7, color, 2.4) for y in (-13, -6.5, 0, 6.5, 13)]
+    out += [ball(31, 0, 8, 7, 11, 10, FIRE), ball(33, 0, 10, 6, 6, 6, YELLOW)] if loosed else []
+    return out
+
+
+def spire_head(color, loosed=False):
+    """The crystal of an amber spire in its claws, leaning along +x at who it strikes; `loosed`, it lunges
+    further and its claws spring open. Its pivot is the top of the pillar."""
+    lean, gape = (0.62, 24) if loosed else (0.34, 17)
+    out = posed(crystal(AMBER), rot_y(lean), 0, 0, 0)
+    for turn in (45, 135, 225, 315):
+        c, s = math.cos(math.radians(turn)), math.sin(math.radians(turn))
+        tip = gape - 5 if not loosed else gape + 2
+        out += [stick((c * 14, s * 14, -4), (c * gape * 1.3, s * gape * 1.3, 14), 6, color, 1.6),
+                stick((c * gape * 1.3, s * gape * 1.3, 13), (c * tip * 1.3 + 4, s * tip * 1.3, 27), 4.6, color, 1.4)]
     return out
 
 
@@ -1095,6 +1131,8 @@ PIECES = {
     "crystal": (crystal, {"": AMBER}),
     "torch_cup": (torch_cup, {"": IRON}),
     "bowl": (bowl, {"": IRON}),
+    "fire_bowl": (fire_bowl, {"timber": IRON, "steel": STEEL, "copper": COPPER}),
+    "spire_head": (spire_head, {"timber": IRON, "steel": STEEL, "copper": COPPER_BRIGHT}),
     "rod": (lambda c: [box(0, 0, 0, 4, 4, 21, c, 1.4)], {"": IRON}),          # stacks every 21
     "candle": (candle(16), dict(wax=WAX, red=RED)),
     "candle_tall": (candle(25), dict(wax=WAX, red=RED)),

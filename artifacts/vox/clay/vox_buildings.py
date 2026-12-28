@@ -628,9 +628,14 @@ def campfire():
 
 # ------------------------------------------------------------- what the player raises against the raids
 
-def dart_tower(level):
+# What the machine of a tower is made of at each level.
+METALS = ("timber", "steel", "copper")
+
+
+def dart_tower(level, bare=False):
     """dart_tower_<level>: a crossbow on a timber deck. Level 1 stands on four posts; 2 on a course of
-    stone, with shields and steel arms; 3 on two courses, copper arms, spears and a red banner."""
+    stone, with shields and steel arms; 3 on two courses, copper arms, spears and a red banner. `bare`,
+    only the tower and where its machine stands (vox_turrets.py)."""
     out, foot = [], (0, M, 2 * M)[level - 1]
     if foot:
         out += walls(2, 2, 0, level - 1, "grey", name="stone_block")
@@ -646,12 +651,12 @@ def dart_tower(level):
     if level == 3:
         out += [b for y in (-22, 22) for b in put("trunk_thin", -22, y, deck + 12, "timber")]
         out += face_y("banner", -14, side(2) + 1, deck - 8)
-    return out + put("crossbow", -4, 0, deck + 12, ("timber", "steel", "copper")[level - 1])
+    return (out, (-4, 0, deck + 12)) if bare else out + put("crossbow", -4, 0, deck + 12, METALS[level - 1])
 
 
-def boulder_tower(level):
+def boulder_tower(level, bare=False):
     """boulder_tower_<level>: a catapult on a stout tower of stone. Each level adds a course or a better
-    stone: grey, then banded in dark, then red with runes and iron."""
+    stone: grey, then banded in dark, then red with runes and iron. `bare`, as in dart_tower."""
     courses, stone = ((2, "grey"), (3, "grey"), (3, "dark"))[level - 1]
     out = []
     for k in range(courses):
@@ -664,7 +669,7 @@ def boulder_tower(level):
     if level == 3:
         out += face_x("rune", side(2), 0, 36, "red") + face_x("rune", side(2), 0, 64, "red")
         out += [b for y in (-24, 24) for b in put("stone_small", 24, y, top + 12, "dark")]
-    return out + put("catapult", -2, 0, top + 12, ("timber", "steel", "copper")[level - 1])
+    return (out, (-2, 0, top + 12)) if bare else out + put("catapult", -2, 0, top + 12, METALS[level - 1])
 
 
 def resin_totem(level):
@@ -713,7 +718,7 @@ PYRE_Z = 72
 SPIRE_Z = 68
 
 
-def flame_tower(level):
+def flame_tower(level, bare=False):
     """flame_tower_<level>: a bowl of coals held high. Level 1 on a tripod of posts; 2 on a pillar of stone
     with iron spouts; 3 on dark stone cut with red runes, copper spikes round its bowl."""
     out = []
@@ -736,19 +741,14 @@ def flame_tower(level):
         for turn in (45, 135, 225, 315):
             reach = rot_z(math.radians(turn))
             out += posed(piece("stake", "copper"), reach, *(22 * reach[i][0] for i in (0, 1)), 46)
-    out += put("bowl", 0, 0, PYRE_Z - 2)
-    return out + put("ash", 30, 22, 0)
+    out += put("ash", 30, 22, 0)
+    return (out, (0, 0, PYRE_Z - 2)) if bare else out + put("fire_bowl", 0, 0, PYRE_Z - 2, METALS[level - 1])
 
 
-def amber_spire(level):
+def amber_spire(level, bare=False):
     """amber_spire_<level>: a pillar of dark stone with a cluster of amber held in iron claws. Each level cuts
     more runes on it and grows more amber round its foot; 3 has copper claws."""
     out = pyramid([2], 0, "grey", name="stone_half") + stack("stone_block", 0, 0, 14, 2, "dark", M)
-    out += put("crystal", 0, 0, SPIRE_Z)
-    claw = COPPER_BRIGHT if level == 3 else IRON
-    for x, y in ((1, 1), (-1, 1), (1, -1), (-1, -1)):
-        out += [stick((x * 11, y * 11, 58), (x * 17, y * 17, 76), 6, claw, 1.6),
-                stick((x * 17, y * 17, 75), (x * 13, y * 13, 88), 4.6, claw, 1.4)]
     out += face_x("rune", 14, 0, 48, "cyan") + face_y("rune", 0, 14, 48, "cyan")
     if level > 1:
         out += face_x("rune", 14, 0, 20, "cyan") + face_y("rune", 0, 14, 20, "cyan")
@@ -756,7 +756,7 @@ def amber_spire(level):
         out += put("ore", x, y, 14, "amber")
     if level == 3:
         out += shard(22, -22, 13, 32, 11, AMBER, 12, -45) + shard(-22, 22, 13, 32, 11, AMBER, 12, 135)
-    return out
+    return (out, (0, 0, SPIRE_Z)) if bare else out + put("spire_head", 0, 0, SPIRE_Z, METALS[level - 1])
 
 
 def beacon():
