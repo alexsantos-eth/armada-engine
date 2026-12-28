@@ -26,6 +26,7 @@ pub(crate) fn hero_at(x: f64, y: f64) -> HeroAt {
         at: GridPoint { x, y },
         level: 0.0,
         night: false,
+        busy: false,
     }
 }
 
