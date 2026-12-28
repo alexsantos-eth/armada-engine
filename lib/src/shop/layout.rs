@@ -13,7 +13,7 @@ const TAB_WIDTH: f32 = 150.0;
 /// The close button's side.
 const CLOSE_SIZE: f32 = 42.0;
 /// A row's height and the gap under it.
-pub(crate) const ROW_HEIGHT: f32 = 58.0;
+pub(crate) const ROW_HEIGHT: f32 = 64.0;
 const ROW_GAP: f32 = 8.0;
 /// Room under the rows for the hint and the last message.
 const FOOTER: f32 = 44.0;

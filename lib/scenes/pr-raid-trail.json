@@ -19,7 +19,7 @@
     { "walk": { "dir": [-1, 0], "frames": 40, "run": true } },
     { "shot": "trail-full.png" },
     { "phase": "night" },
-    { "walk": { "dir": [0, -1], "frames": 40 } },
+    { "walk": { "dir": [1, 1], "frames": 40 } },
     { "shot": "trail-night.png" }
   ],
   "out": "shots",

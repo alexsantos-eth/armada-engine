@@ -1,9 +1,10 @@
 use iso::economy::MerchantKind;
 use macroquad::prelude::*;
 
-use super::draw::{draw_icon, draw_label, draw_piece, fit_size, rgb, sunk, sunk_while, text_width};
+use super::draw::{draw_icon, draw_label, draw_piece, rgb, sunk, sunk_while, text_width};
 use super::frame::ShopFrame;
 use super::skin::ClaySkin;
+use super::text::{Align, draw_text_in, draw_text_pair};
 use crate::shop::{MarketMark, ShopLayout, ShopRow, Tab, mark_pose, mark_rect};
 use iso::i18n::tr;
 
@@ -128,25 +129,11 @@ fn draw_row_body(skin: &ClaySkin, row: &ShopRow, rect: Rect, selected: bool, hel
     let right = rect.x + rect.w - 16.0;
     let width = coin_width(skin, &price, COIN_SIDE);
     let room = text_room(right, width, text_x);
-    let name_size = fit_size(skin, &row.name, 24.0, room);
-    draw_label(
+    draw_text_pair(
         skin,
-        &row.name,
-        (text_x, rect.y + 7.0),
-        name_size,
-        ink,
-        ink,
-        0.0,
-    );
-    let detail_size = fit_size(skin, &row.detail, 17.0, room);
-    draw_label(
-        skin,
-        &row.detail,
-        (text_x, rect.y + 33.0),
-        detail_size,
-        umber,
-        umber,
-        0.0,
+        (&row.name, 24.0, ink),
+        (&row.detail, 17.0, umber),
+        Rect::new(text_x, rect.y + 4.0, room, rect.h - 10.0),
     );
     let mut top = rect.y + (rect.h - COIN_SIDE) / 2.0;
     if let Some(note) = row.note.filter(|_| !row.enabled) {
@@ -201,8 +188,8 @@ pub(crate) fn draw_shop(skin: &ClaySkin, frame: &ShopFrame, layout: &ShopLayout)
                 tab_piece(active)
             };
             draw_piece(skin, piece, rect, 1.0);
-            let size = fit_size(skin, name, 24.0, rect.w - 2.0 * TAB_PAD);
-            centred(skin, name, rect, size, ink, ink);
+            let room = Rect::new(rect.x + TAB_PAD, rect.y, rect.w - 2.0 * TAB_PAD, rect.h);
+            draw_text_in(skin, (name, 24.0), room, Align::Middle, (ink, ink, 0.0));
         });
     }
     sunk(layout.close, true, |_| {
@@ -212,7 +199,7 @@ pub(crate) fn draw_shop(skin: &ClaySkin, frame: &ShopFrame, layout: &ShopLayout)
     if frame.rows.is_empty() {
         let empty = empty_note(frame.tab);
         let area = layout.rows.first().copied().unwrap_or(layout.panel);
-        centred(skin, &empty, area, 22.0, cream, ink);
+        draw_text_in(skin, (&empty, 22.0), area, Align::Middle, (cream, ink, 0.0));
     }
     for (slot, rect) in layout.rows.iter().enumerate() {
         let index = layout.first + slot;

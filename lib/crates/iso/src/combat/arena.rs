@@ -456,7 +456,7 @@ impl Combat {
         self.step_raiders(catalog, &map, hero);
         self.step_blows(hero);
         self.step_structures(catalog, hero);
-        self.step_helpers(catalog, &map, hero);
+        self.step_helpers(catalog, (&map, ground), hero);
         self.step_shots();
         self.settle_fallen(catalog);
         self.step_boons(hero);

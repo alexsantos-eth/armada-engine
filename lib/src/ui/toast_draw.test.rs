@@ -32,3 +32,9 @@ fn earning_and_spending_have_their_sign() {
     assert_eq!(coin_sign(true), "+");
     assert_eq!(coin_sign(false), "-");
 }
+
+#[test]
+fn a_toast_grows_with_the_lines_of_its_text() {
+    assert_eq!(toast_height(TEXT_SIZE), HEIGHT);
+    assert!(toast_height(TEXT_SIZE * 2.1) > HEIGHT + 15.0);
+}

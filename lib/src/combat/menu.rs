@@ -8,8 +8,8 @@ const SCREEN_MARGIN: f32 = 16.0;
 const PAD: f32 = 18.0;
 const GAP: f32 = 10.0;
 /// The title's height and a card's.
-const TITLE_HEIGHT: f32 = 40.0;
-const CARD_HEIGHT: f32 = 78.0;
+const TITLE_HEIGHT: f32 = 54.0;
+const CARD_HEIGHT: f32 = 92.0;
 /// Real milliseconds the menu waits before it takes a press, so a finger already coming down picks nothing.
 pub(crate) const GUARD_MS: f64 = 380.0;
 
