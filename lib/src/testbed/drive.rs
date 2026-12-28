@@ -6,7 +6,8 @@ use iso::player::physics::{create_player, get_player_render_position};
 use iso::projection::GridPoint;
 use iso::services::NormalizedInput;
 use iso::testbed::{
-    Report, Scene, SceneEdit, ScriptFrame, apply_edit, entities_in, player_of, refusal_note,
+    Report, Scene, SceneEdit, SceneRaid, ScriptFrame, apply_edit, entities_in, player_of,
+    refusal_note,
 };
 use macroquad::prelude::*;
 
@@ -92,14 +93,49 @@ fn carry_out(game: &mut Game, run: &mut ScriptRun, frame: &ScriptFrame) {
             }
             iso::testbed::ScenePack::Items => game.clay_hud.pack_tab = crate::ui::PackTab::Items,
             iso::testbed::ScenePack::Tools => game.clay_hud.pack_tab = crate::ui::PackTab::Tools,
+            iso::testbed::ScenePack::Build => game.clay_hud.pack_tab = crate::ui::PackTab::Build,
             iso::testbed::ScenePack::Close => game.clay_hud.inventory_open = false,
         }
+    }
+    for step in &frame.raid {
+        take_raid_step(game, run, *step);
     }
     for step in &frame.clock {
         game.clay_hud.clock_open = matches!(step, iso::testbed::SceneClock::Open);
     }
     for step in &frame.minimap {
         game.clay_hud.minimap_open = matches!(step, iso::testbed::SceneMinimap::Open);
+    }
+}
+
+/// Carries out a step about the raids: the first one lets them come.
+fn take_raid_step(game: &mut Game, run: &mut ScriptRun, step: SceneRaid) {
+    game.combat.live = true;
+    match step {
+        SceneRaid::Start { wave } => {
+            game.combat.fight.raids = iso::combat::Raids::before(wave);
+            game.combat.fight.raids.hurry();
+        }
+        SceneRaid::Build { kind, at, level } => {
+            let [x, y] = at;
+            if !game.put_structure(kind, iso::grid::WorldCoord { x, y }, level) {
+                run.note(format!("no room for a {} on {at:?}", kind.key()));
+            }
+        }
+        SceneRaid::Upgrade { upgrade, ranks } => {
+            let hero = &game.combat.fight.hero;
+            let mut held = hero.ranks();
+            held.retain(|(one, _)| *one != upgrade);
+            held.push((upgrade, ranks));
+            game.combat.fight.hero = iso::combat::Hero::restored(hero.level, hero.xp, &held);
+        }
+        SceneRaid::Learn(worth) => {
+            let _ = game.combat.fight.hero.learn(worth);
+        }
+        SceneRaid::Pick(index) => game.combat.scripted_choice = Some(index),
+        SceneRaid::Row(index) => {
+            let _ = game.take_build_row(index);
+        }
     }
 }
 

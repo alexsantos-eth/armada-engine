@@ -132,9 +132,12 @@ fn greyed_toast(row: &ShopRow) -> Option<Toast> {
 }
 
 impl Game {
-    /// Whether a menu (the shop, the inventory panel or the editor's menu) is open over the world.
+    /// Whether a menu (the shop, the upgrades, the inventory panel or the editor's) is open over the world.
     pub(crate) fn menu_open(&self) -> bool {
-        self.shop.is_some() || self.clay_hud.inventory_open || self.editor_menu_open()
+        self.shop.is_some()
+            || self.clay_hud.inventory_open
+            || self.editor_menu_open()
+            || self.combat.choosing()
     }
 
     /// Whether the editor's panel is open.
@@ -218,7 +221,7 @@ impl Game {
                     commands.push(Command::Click(x, y));
                 }
             }
-            if gather_pressed && self.shop.is_none() && self.merchant.is_some() {
+            if gather_pressed && !self.menu_open() && self.merchant.is_some() {
                 commands.push(Command::Open);
             }
         }
@@ -382,7 +385,6 @@ impl Game {
             );
             crate::ui::draw_shop(skin, &frame, &layout);
         }
-        crate::ui::draw_toasts(skin, &self.toasts);
     }
 }
 

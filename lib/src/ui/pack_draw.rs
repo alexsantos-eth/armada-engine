@@ -7,7 +7,13 @@ use super::layout::HudLayout;
 use super::pack::{PackLayout, PackTab};
 use super::shop::{centred, row_icon};
 use super::skin::ClaySkin;
+use crate::combat::BUILD_ICON;
 use iso::i18n::{tr, tr_with};
+
+/// A tab narrower than this shows its icon instead of its name.
+const ICON_TAB: f32 = 116.0;
+/// The side of that icon.
+const TAB_ICON: f32 = 34.0;
 
 /// The size of a tab's name: a smaller one when the long name would not fit its tab.
 fn tab_text_size(name_width: f32, tab_width: f32) -> f32 {
@@ -27,6 +33,20 @@ fn tool_room(rect: Rect, text_x: f32, count_width: Option<f32>) -> f32 {
 /// The text of how many of a tool are carried; none for a single one.
 fn count_text(count: u32) -> Option<String> {
     (count > 1).then(|| format!("x{count}"))
+}
+
+/// Paints a tab's icon in its middle: an item's or a piece of the kit.
+fn draw_tab_icon(skin: &ClaySkin, icon: &str, tab: Rect) {
+    let at = Rect::new(
+        tab.x + (tab.w - TAB_ICON) / 2.0,
+        tab.y + (tab.h - TAB_ICON) / 2.0 - 2.0,
+        TAB_ICON,
+        TAB_ICON,
+    );
+    match skin.items.get(icon) {
+        Some(texture) => draw_icon(texture, at, 1.0),
+        None => draw_piece(skin, icon, at, 1.0),
+    }
 }
 
 fn draw_tool_row(skin: &ClaySkin, tool: &super::frame::UiTool, rect: Rect) {
@@ -107,9 +127,15 @@ pub(crate) fn draw_pack(
     let ink = rgb(skin.palette.ink, 1.0);
     let cream = rgb(skin.palette.cream, 1.0);
     draw_piece(skin, "hotbar", pack.panel, 1.0);
-    for (tab, rect, key) in [
-        (PackTab::Items, pack.items, "pack.tab.items"),
-        (PackTab::Tools, pack.tools, "pack.tab.tools"),
+    for (tab, rect, key, icon) in [
+        (
+            PackTab::Items,
+            pack.items,
+            "pack.tab.items",
+            "backpack_closed",
+        ),
+        (PackTab::Tools, pack.tools, "pack.tab.tools", "flint_axe"),
+        (PackTab::Build, pack.build, "pack.tab.build", BUILD_ICON),
     ] {
         let name = tr(key);
         let name = name.as_str();
@@ -122,6 +148,10 @@ pub(crate) fn draw_pack(
                 "shop_row"
             };
             draw_piece(skin, piece, rect, 1.0);
+            if rect.w < ICON_TAB {
+                draw_tab_icon(skin, icon, rect);
+                return;
+            }
             let size = tab_text_size(text_width(skin, name, 24.0), rect.w);
             centred(skin, name, rect, size, ink, ink);
         });
@@ -145,6 +175,7 @@ pub(crate) fn draw_pack(
                 draw_tool_row(skin, tool, *rect);
             }
         }
+        PackTab::Build => {}
     }
 }
 

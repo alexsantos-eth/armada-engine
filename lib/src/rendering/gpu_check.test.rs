@@ -121,6 +121,10 @@ fn gpu_checks_run_on_a_real_opengl_context() {
             }),
             ("the smithy scene plays", || play("pr-smithy").boxed_local()),
             ("the pack scene plays", || play("pr-pack").boxed_local()),
+            ("the raid scene plays", || play("pr-raid").boxed_local()),
+            ("the raid menus scene plays", || {
+                play("pr-raid-menus").boxed_local()
+            }),
             ("the minimap scene plays", || {
                 play("pr-minimap").boxed_local()
             }),

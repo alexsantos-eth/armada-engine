@@ -1,0 +1,4 @@
+stack(
+  s("clave:2 ~ ~ ~ ~ ~ ~ ~").gain(0.4),
+  note("[g5 d6 ~ ~ ~ ~ ~ ~]").s("glockenspiel").gain(1.2),
+)

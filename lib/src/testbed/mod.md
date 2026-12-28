@@ -11,6 +11,8 @@ Se arranca con `--scene <archivo>` en la build nativa (`scripts/run-scene.sh esc
 que es también lo que elige la ruta `Route::Script`: sin overlay, sin guardado y con el jetpack
 disponible. La build web no tiene argumentos, así que nunca corre una escena.
 
+Las hordas están apagadas en las escenas hasta que una da un paso `raid` (`drive.rs`, `take_raid_step`), para que ninguna captura existente cambie.
+
 Cuatro decisiones que no son obvias:
 
 - **El jugador se conduce por el puerto, no por el teclado.** `ScriptInput` implementa

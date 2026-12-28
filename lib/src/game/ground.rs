@@ -44,6 +44,42 @@ impl PlayerGround for ChunkGround<'_> {
     }
 }
 
+/// How wide a body has to be, as a share of its cell, to stand in a raider's way.
+const RAIDER_BLOCK: f64 = 0.45;
+
+impl iso::combat::ArenaGround for ChunkGround<'_> {
+    fn level_at(&self, x: i32, y: i32) -> Option<i32> {
+        self.manager
+            .column_at(x, y)
+            .filter(|column| column.surface != TerrainMaterial::Water)
+            .map(|column| column.elevation)
+    }
+
+    fn solids_around(
+        &self,
+        centre: iso::grid::WorldCoord,
+        radius: i32,
+    ) -> Vec<iso::grid::WorldCoord> {
+        let area = iso::grid::WorldRect {
+            min_x: centre.x - radius,
+            min_y: centre.y - radius,
+            max_x: centre.x + radius,
+            max_y: centre.y + radius,
+        };
+        iso::grid::chunks_in_rect(area)
+            .into_iter()
+            .filter_map(|coord| self.manager.entities_chunk(coord))
+            .flatten()
+            .filter(|entity| !entity.walkable())
+            .flat_map(|entity| {
+                iso::entities::get_entity_footprint_for(entity)
+                    .into_iter()
+                    .filter(|cell| entity.collision_at(cell.x, cell.y) >= RAIDER_BLOCK)
+            })
+            .collect()
+    }
+}
+
 /// The water of a column, or `None` where there is none.
 fn water_cell_of(column: Option<TerrainColumn>) -> Option<WaterCell> {
     let column = column?;

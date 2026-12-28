@@ -1,6 +1,7 @@
 use macroquad::math::Rect;
 
 use super::layout::SLOT_ASPECT;
+use crate::combat::BUILD_ROWS;
 
 /// The panel's widest side.
 const PANEL_MAX_WIDTH: f32 = 520.0;
@@ -19,8 +20,11 @@ const GAP: f32 = 8.0;
 const SLOT_MAX: f32 = 64.0;
 /// A tool row's height.
 pub(crate) const TOOL_ROW: f32 = 58.0;
+/// The tallest a row of the build list gets, and the shortest on a low screen.
+const BUILD_ROW: f32 = 64.0;
+const BUILD_ROW_MIN: f32 = 46.0;
 
-/// The two lists the panel shows.
+/// The lists the panel shows.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(crate) enum PackTab {
     /// What the player carries, in slots.
@@ -28,6 +32,8 @@ pub(crate) enum PackTab {
     Items,
     /// The tools the player owns.
     Tools,
+    /// What the player can build.
+    Build,
 }
 
 /// What a point on the screen is over.
@@ -45,6 +51,7 @@ pub(crate) struct PackLayout {
     pub(crate) panel: Rect,
     pub(crate) items: Rect,
     pub(crate) tools: Rect,
+    pub(crate) build: Rect,
     pub(crate) close: Rect,
     /// The area under the tabs, where the slots or the tool rows go.
     pub(crate) content: Rect,
@@ -52,6 +59,7 @@ pub(crate) struct PackLayout {
     pub(crate) slot: f32,
     pub(crate) slots: Vec<Rect>,
     pub(crate) tool_rows: Vec<Rect>,
+    pub(crate) build_rows: Vec<Rect>,
 }
 
 impl PackLayout {
@@ -65,7 +73,10 @@ impl PackLayout {
         let rows = slot_count.max(1).div_ceil(columns);
         let grid_h = rows as f32 * slot_h + (rows - 1) as f32 * GAP;
         let tools_h = tool_count.max(1) as f32 * TOOL_ROW + (tool_count.max(1) - 1) as f32 * GAP;
-        let content_h = grid_h.max(tools_h);
+        let room = height - 2.0 * (SCREEN_MARGIN + PAD) - TAB_HEIGHT - GAP;
+        let build_row = ((room + GAP) / BUILD_ROWS as f32 - GAP).clamp(BUILD_ROW_MIN, BUILD_ROW);
+        let builds_h = BUILD_ROWS as f32 * (build_row + GAP) - GAP;
+        let content_h = grid_h.max(tools_h).max(builds_h);
         let panel_h = PAD + TAB_HEIGHT + GAP + content_h + PAD;
         let panel = Rect::new(
             (width - panel_w) / 2.0,
@@ -73,10 +84,11 @@ impl PackLayout {
             panel_w,
             panel_h,
         );
-        let tab_w = TAB_WIDTH.min((inner_w - CLOSE_SIZE - 2.0 * GAP) / 2.0);
+        let tab_w = TAB_WIDTH.min((inner_w - CLOSE_SIZE - 3.0 * GAP) / 3.0);
         let top = panel.y + PAD;
         let items = Rect::new(panel.x + PAD, top, tab_w, TAB_HEIGHT);
         let tools = Rect::new(items.x + tab_w + GAP, top, tab_w, TAB_HEIGHT);
+        let build = Rect::new(tools.x + tab_w + GAP, top, tab_w, TAB_HEIGHT);
         let close = Rect::new(
             panel.x + panel.w - PAD - CLOSE_SIZE,
             top + (TAB_HEIGHT - CLOSE_SIZE) / 2.0,
@@ -108,17 +120,31 @@ impl PackLayout {
                 )
             })
             .collect();
+        let build_rows = (0..BUILD_ROWS)
+            .map(|index| {
+                let row = content_top + index as f32 * (build_row + GAP);
+                Rect::new(panel.x + PAD, row, inner_w, build_row)
+            })
+            .collect();
         let content = Rect::new(panel.x + PAD, content_top, inner_w, content_h);
         Self {
             panel,
             items,
             tools,
+            build,
             close,
             content,
             slot,
             slots,
             tool_rows,
+            build_rows,
         }
+    }
+
+    /// The row of the build list under the point `(x, y)`, if there is one.
+    pub(crate) fn build_row_at(&self, x: f32, y: f32) -> Option<usize> {
+        let at = macroquad::math::vec2(x, y);
+        self.build_rows.iter().position(|row| row.contains(at))
     }
 
     /// What the point `(x, y)` is over.
@@ -130,6 +156,8 @@ impl PackLayout {
             PackHit::Tab(PackTab::Items)
         } else if self.tools.contains(at) {
             PackHit::Tab(PackTab::Tools)
+        } else if self.build.contains(at) {
+            PackHit::Tab(PackTab::Build)
         } else if self.panel.contains(at) {
             PackHit::Panel
         } else {

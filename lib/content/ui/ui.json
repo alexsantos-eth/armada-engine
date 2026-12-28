@@ -122,6 +122,20 @@
       "pad": 0,
       "slice": 0
     },
+    "progress_life": {
+      "file": "ui/progress_life.png",
+      "width": 212,
+      "height": 10,
+      "pad": 0,
+      "slice": 0
+    },
+    "progress_xp": {
+      "file": "ui/progress_xp.png",
+      "width": 212,
+      "height": 10,
+      "pad": 0,
+      "slice": 0
+    },
     "hotbar": {
       "file": "ui/hotbar.png",
       "width": 408,

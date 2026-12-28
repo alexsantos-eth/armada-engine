@@ -16,7 +16,7 @@ const LABEL: f32 = 20.0;
 const INSET: f32 = 10.0;
 
 /// Draws `sprite` as large as fits in `rect`, centred, with its own proportions.
-fn draw_preview(atlas: &SpriteAtlas, sprite: &str, rect: Rect) {
+pub(super) fn draw_preview(atlas: &SpriteAtlas, sprite: &str, rect: Rect) {
     let Some(asset) = atlas.asset(sprite) else {
         return;
     };

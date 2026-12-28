@@ -1,0 +1,9 @@
+stack(
+  s("bassdrum1:2 ~ ~ ~ ~ ~ ~ ~").speed(0.9).gain(0.8).lpf(900),
+  s("brown ~ ~ ~ ~ ~ ~ ~")
+    .attack(0.002)
+    .decay(0.22)
+    .sustain(0)
+    .lpf(900)
+    .gain(0.5),
+)

@@ -1,0 +1,206 @@
+use macroquad::prelude::*;
+
+use super::draw::{draw_icon, draw_label, draw_piece, fit_size, rgb, sunk, text_width};
+use super::menu_draw::draw_preview;
+use super::skin::ClaySkin;
+use crate::assets::sprites::SpriteAtlas;
+use crate::combat::{Bar, BuildRow, Card, CardIcon, MenuLayout, xp_rect};
+
+/// The fill of a health bar and of the experience bar, pieces of the kit.
+const LIFE: &str = "progress_life";
+const XP: &str = "progress_xp";
+/// The ink left round a bar's fill.
+const INSET: f32 = 2.0;
+/// The side of an item's icon in a price.
+const PRICE_ICON: f32 = 22.0;
+
+/// The length of a bar's fill: `share` of the room inside its ink, never below a sliver while it holds anything.
+fn fill_width(width: f32, share: f32) -> f32 {
+    let room = width - 2.0 * INSET;
+    let share = share.clamp(0.0, 1.0);
+    if share <= 0.0 {
+        0.0
+    } else {
+        (room * share).max(3.0).min(room)
+    }
+}
+
+fn draw_bar(skin: &ClaySkin, rect: Rect, share: f32, fill: &str) {
+    draw_piece(skin, "progress", rect, 1.0);
+    let width = fill_width(rect.w, share);
+    if width > 0.0 {
+        draw_piece(
+            skin,
+            fill,
+            Rect::new(rect.x + INSET, rect.y + INSET, width, rect.h - 2.0 * INSET),
+            1.0,
+        );
+    }
+}
+
+/// Paints the health bars over the hurt figures.
+pub(crate) fn draw_bars(skin: &ClaySkin, bars: &[Bar]) {
+    for bar in bars {
+        draw_bar(skin, bar.rect(), bar.share, LIFE);
+    }
+}
+
+/// Paints the experience bar along the top edge of the screen.
+pub(crate) fn draw_xp(skin: &ClaySkin, share: f32) {
+    draw_bar(skin, xp_rect(screen_width()), share, XP);
+}
+
+fn draw_card_icon(skin: &ClaySkin, atlas: &SpriteAtlas, icon: CardIcon, rect: Rect) {
+    match icon {
+        CardIcon::Item(id) => {
+            if let Some(texture) = skin.items.get(id) {
+                draw_icon(texture, rect, 1.0);
+            }
+        }
+        CardIcon::Sprite(sprite) => draw_preview(atlas, sprite, rect),
+    }
+}
+
+/// The square at the left of a row for its picture.
+fn picture(rect: Rect) -> Rect {
+    let side = rect.h - 18.0;
+    Rect::new(rect.x + 14.0, rect.y + 8.0, side, side)
+}
+
+fn draw_card(skin: &ClaySkin, atlas: &SpriteAtlas, card: &Card, rect: Rect, selected: bool) {
+    let ink = rgb(skin.palette.ink, 1.0);
+    let umber = rgb(skin.palette.umber, 1.0);
+    sunk(rect, true, |held| {
+        let piece = match (held, selected) {
+            (true, _) => "shop_row_pressed",
+            (false, true) => "shop_row_selected",
+            (false, false) => "shop_row",
+        };
+        draw_piece(skin, piece, rect, 1.0);
+        let icon = picture(rect);
+        draw_card_icon(skin, atlas, card.icon, icon);
+        let left = icon.x + icon.w + 12.0;
+        let right = rect.x + rect.w - 16.0;
+        let rank = text_width(skin, &card.rank, 16.0);
+        let top = rect.y + rect.h / 2.0 - 27.0;
+        draw_label(
+            skin,
+            &card.rank,
+            (right - rank, top + 5.0),
+            16.0,
+            umber,
+            umber,
+            0.0,
+        );
+        let size = fit_size(skin, &card.name, 24.0, right - rank - 10.0 - left);
+        draw_label(skin, &card.name, (left, top), size, ink, ink, 0.0);
+        let size = fit_size(skin, &card.about, 17.0, right - left);
+        draw_label(
+            skin,
+            &card.about,
+            (left, top + 29.0),
+            size,
+            umber,
+            umber,
+            0.0,
+        );
+    });
+}
+
+/// Paints the upgrade menu of a new level.
+pub(crate) fn draw_level_menu(
+    skin: &ClaySkin,
+    atlas: &SpriteAtlas,
+    (title, cards, cursor): (&str, &[Card], Option<usize>),
+    layout: &MenuLayout,
+) {
+    let ink = rgb(skin.palette.ink, 1.0);
+    let cream = rgb(skin.palette.cream, 1.0);
+    draw_piece(skin, "hotbar", layout.panel, 1.0);
+    let size = fit_size(skin, title, 30.0, layout.title.w);
+    let width = text_width(skin, title, size);
+    draw_label(
+        skin,
+        title,
+        (
+            layout.title.x + (layout.title.w - width) / 2.0,
+            layout.title.y + (layout.title.h - size) / 2.0,
+        ),
+        size,
+        cream,
+        ink,
+        2.0,
+    );
+    for (index, (card, rect)) in cards.iter().zip(&layout.cards).enumerate() {
+        draw_card(skin, atlas, card, *rect, cursor == Some(index));
+    }
+}
+
+fn draw_build_row(skin: &ClaySkin, atlas: &SpriteAtlas, row: &BuildRow, rect: Rect) {
+    let ink = rgb(skin.palette.ink, 1.0);
+    let umber = rgb(skin.palette.umber, 1.0);
+    let red = rgb(skin.palette.red, 1.0);
+    sunk(rect, row.ready, |held| {
+        let piece = match (held, row.ready) {
+            (true, _) => "shop_row_pressed",
+            (false, true) => "shop_row",
+            (false, false) => "shop_row_disabled",
+        };
+        draw_piece(skin, piece, rect, 1.0);
+        let icon = picture(rect);
+        let inset = ((rect.h - 46.0) / 2.0).clamp(2.0, 8.0);
+        draw_preview(atlas, &row.sprite, icon);
+        let left = icon.x + icon.w + 10.0;
+        let mut right = rect.x + rect.w - 14.0;
+        if !row.tag.is_empty() {
+            let width = text_width(skin, &row.tag, 15.0);
+            draw_label(
+                skin,
+                &row.tag,
+                (right - width, rect.y + inset + 4.0),
+                15.0,
+                umber,
+                umber,
+                0.0,
+            );
+            right -= width + 8.0;
+        }
+        let size = fit_size(skin, &row.name, 22.0, right - left);
+        draw_label(skin, &row.name, (left, rect.y + inset), size, ink, ink, 0.0);
+        let mut x = rect.x + rect.w - 14.0;
+        let line = rect.y + rect.h - PRICE_ICON - inset;
+        for price in row.prices.iter().rev() {
+            let text = price.amount.to_string();
+            let width = text_width(skin, &text, 18.0);
+            x -= width;
+            let fill = if price.covered { ink } else { red };
+            draw_label(skin, &text, (x, line + 2.0), 18.0, fill, fill, 0.0);
+            x -= PRICE_ICON + 3.0;
+            if let Some(texture) = skin.items.get(&price.item) {
+                draw_icon(texture, Rect::new(x, line, PRICE_ICON, PRICE_ICON), 1.0);
+            }
+            x -= 9.0;
+        }
+        let size = fit_size(skin, &row.about, 15.0, x - left);
+        draw_label(
+            skin,
+            &row.about,
+            (left, line + 4.0),
+            size,
+            umber,
+            umber,
+            0.0,
+        );
+    });
+}
+
+/// Paints the build list over the backpack's panel.
+pub(crate) fn draw_builds(skin: &ClaySkin, atlas: &SpriteAtlas, rows: &[BuildRow], at: &[Rect]) {
+    for (row, rect) in rows.iter().zip(at) {
+        draw_build_row(skin, atlas, row, *rect);
+    }
+}
+
+#[cfg(test)]
+#[path = "combat_draw.test.rs"]
+mod tests;

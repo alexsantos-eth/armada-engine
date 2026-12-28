@@ -45,6 +45,36 @@ pub enum SoundEvent {
     ShopBuy,
     /// Something was sold at the market and coins came in.
     ShopSell,
+    /// The player lets a stone fly.
+    Throw,
+    /// A dart tower shoots.
+    DartShot,
+    /// A boulder tower throws.
+    BoulderShot,
+    /// A boulder bursts on the ground.
+    BoulderBurst,
+    /// Something hits a raider.
+    RaiderHit,
+    /// A raider falls apart.
+    RaiderFall,
+    /// The player takes in a spark of experience.
+    SparkCollect,
+    /// A raider's blow lands on the player.
+    PlayerHurt,
+    /// The player falls.
+    PlayerFall,
+    /// The player reached a new level.
+    LevelUp,
+    /// The player picked the upgrade of a level.
+    Upgrade,
+    /// A raid is coming.
+    RaidHorn,
+    /// A raid is over.
+    RaidCleared,
+    /// A structure was built or raised.
+    TowerBuild,
+    /// A structure came down.
+    TowerFall,
 }
 
 /// How many different bird phrases the client bundles.

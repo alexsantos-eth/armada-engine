@@ -92,12 +92,13 @@ pub fn restore_archive(save: Option<WorldSave>) -> ChunkArchive {
     }
 }
 
-/// The systems a save carries besides the world's seed: what the player carries and the heaps on the ground.
+/// The systems a save carries besides the world's seed: what is carried, the heaps and the fight.
 #[derive(Clone, Copy)]
 pub struct SavedSystems<'a> {
     pub carried: &'a iso::inventory::Carried,
     pub wallet: &'a iso::economy::Wallet,
     pub drops: &'a iso::drops::Drops,
+    pub combat: (&'a iso::combat::Combat, &'a iso::combat::CombatCatalog),
 }
 
 /// The save written for `archive` in a world of `seed`: its chunks and the seed.
@@ -108,13 +109,12 @@ pub fn snapshot_of(
 ) -> WorldSave {
     let systems = iso::world::seed_systems(seed);
     let systems = match parts {
-        Some(parts) => iso::drops::with_drops(
-            iso::economy::with_wallet(
-                iso::inventory::with_carried(systems, parts.carried),
-                parts.wallet,
-            ),
-            parts.drops,
-        ),
+        Some(parts) => {
+            let systems = iso::inventory::with_carried(systems, parts.carried);
+            let systems = iso::economy::with_wallet(systems, parts.wallet);
+            let systems = iso::drops::with_drops(systems, parts.drops);
+            iso::combat::with_combat(systems, parts.combat.0, parts.combat.1)
+        }
         None => systems,
     };
     archive.snapshot(serde_json::json!({}), systems)

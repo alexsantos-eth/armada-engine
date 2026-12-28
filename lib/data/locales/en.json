@@ -100,7 +100,8 @@
   "pack": {
     "tab": {
       "items": "Items",
-      "tools": "Tools"
+      "tools": "Tools",
+      "build": "Build"
     },
     "no_tools": "No tools",
     "level": "Level %{tier}"
@@ -219,5 +220,79 @@
     "copper_pickaxe": "Copper pickaxe",
     "vine_trap": "Vine trap",
     "copper_hook": "Copper hook"
+  },
+  "combat": {
+    "level_up": "Level %{level}! Pick an upgrade",
+    "new": "New",
+    "rank": "%{rank}/%{max}"
+  },
+  "upgrade": {
+    "sling": {
+      "name": "Sling",
+      "about": "Harder stones, and more per throw"
+    },
+    "orbit": {
+      "name": "Coconuts",
+      "about": "One more coconut circles you"
+    },
+    "flame": {
+      "name": "Live flame",
+      "about": "Your flame bursts and burns around you"
+    },
+    "might": {
+      "name": "Might",
+      "about": "All your blows hit harder"
+    },
+    "haste": {
+      "name": "Haste",
+      "about": "You attack more often"
+    },
+    "vigor": {
+      "name": "Vigor",
+      "about": "More health, and heals you now"
+    },
+    "bark": {
+      "name": "Bark",
+      "about": "Blows hurt you less"
+    },
+    "reach": {
+      "name": "Reach",
+      "about": "Throw and draw sparks from further"
+    },
+    "mason": {
+      "name": "Mason",
+      "about": "Your towers hit harder"
+    }
+  },
+  "structure": {
+    "dart_tower": {
+      "name": "Dart tower",
+      "about": "Fast, one target"
+    },
+    "boulder_tower": {
+      "name": "Catapult",
+      "about": "Slow, hits an area"
+    },
+    "resin_totem": {
+      "name": "Resin totem",
+      "about": "Slows who goes by"
+    },
+    "beacon": {
+      "name": "Beacon",
+      "about": "Heals, doubles the spoils"
+    }
+  },
+  "build": {
+    "raise": "Raise to level %{level}",
+    "top": "Top level",
+    "short": "Not enough materials",
+    "no_room": "No room here",
+    "lost": "Lost: %{name}"
+  },
+  "raid": {
+    "nears": "Raid %{wave} is near",
+    "king": "The raid king is here!",
+    "cleared": "Raid %{wave} beaten",
+    "fell": "You fell. The raid will be back"
   }
 }

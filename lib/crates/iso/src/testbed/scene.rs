@@ -1,5 +1,6 @@
 use serde::Deserialize;
 
+use crate::combat::{StructureKind, Upgrade};
 use crate::lighting::BakePhase;
 use crate::terrain::TerrainMaterial;
 
@@ -140,8 +141,42 @@ pub enum ScenePack {
     Items,
     /// Shows the tools tab.
     Tools,
+    /// Shows the list of what can be built.
+    Build,
     /// Closes the panel.
     Close,
+}
+
+/// What a scripted run does with the raids and with what the player builds.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "lowercase", deny_unknown_fields)]
+pub enum SceneRaid {
+    /// Has raid `wave` start at once.
+    Start { wave: u32 },
+    /// Puts a structure up on a cell, free of charge.
+    Build {
+        kind: StructureKind,
+        at: [i32; 2],
+        #[serde(default = "first")]
+        level: u8,
+    },
+    /// Gives the player `ranks` ranks of an upgrade.
+    Upgrade {
+        upgrade: Upgrade,
+        #[serde(default = "first")]
+        ranks: u8,
+    },
+    /// Gives the player this much experience.
+    Learn(u32),
+    /// Picks the upgrade card of this number, from 0.
+    Pick(usize),
+    /// Takes the row of the build list of this number, from 0, paying for it.
+    Row(usize),
+}
+
+/// The level or the ranks a step gives when it does not say.
+const fn first() -> u8 {
+    1
 }
 
 /// What a scripted player does with the minimap.
@@ -249,6 +284,8 @@ pub enum SceneStep {
     Trade(SceneTrade),
     /// Does something with the inventory panel.
     Pack(ScenePack),
+    /// Does something with the raids; the frame goes on with the next step.
+    Raid(SceneRaid),
     /// Shows or hides the minimap.
     Minimap(SceneMinimap),
     /// Shows or hides the day dial.

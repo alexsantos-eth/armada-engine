@@ -383,6 +383,7 @@ impl Game {
                     carried: &self.carried,
                     wallet: &self.wallet,
                     drops: &self.drops,
+                    combat: (&self.combat.fight, &self.combat.catalog),
                 },
             );
             self.unsaved_changes = false;
@@ -461,6 +462,7 @@ impl Game {
         if typing || self.editor_menu_open() {
             input = NormalizedInput::default();
         }
+        self.update_level_menu(frame_ms);
         self.update_shop(&mut input);
         if self.menu_open() || self.intro.is_some() || self.mode_choice.is_some() {
             input = NormalizedInput::default();
@@ -531,6 +533,7 @@ impl Game {
             if self.streams {
                 self.step_npcs(ticks);
                 self.step_harvest(input.gather_held, ticks);
+                self.step_combat(ticks);
             }
             if self.player.feedback.jumps > jumps_before {
                 let air = self.player.feedback.air_jump;
@@ -674,6 +677,7 @@ impl Game {
                     carried: &self.carried,
                     wallet: &self.wallet,
                     drops: &self.drops,
+                    combat: (&self.combat.fight, &self.combat.catalog),
                 },
             );
             self.unsaved_changes = false;

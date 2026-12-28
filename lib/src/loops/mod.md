@@ -6,6 +6,8 @@ El dominio también es dueño del **reloj del frame** (`clock.rs`): cuánto cuen
 
 Existe para que la forma del frame se pueda leer de un vistazo y para que añadir una etapa nueva sea editar un solo archivo.
 
+El fotograma pinta las barras del combate bajo el HUD (`draw_combat_bars`) y, sobre él, los menús del combate (`draw_combat`) y al final los toasts. Con el menú de mejora abierto ningún otro botón recibe el toque, ni el toque que eligió la mejora (`Front::took_press`). `B` abre la lista de construir y `1`–`4` eligen su fila.
+
 ## Catálogo de API pública
 
 Este catálogo documenta las funciones, métodos y constantes exportados por este dominio. Incluye la firma y un enlace a la implementación; los helpers privados se mantienen junto al código porque no forman parte del contrato estable.

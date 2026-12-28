@@ -299,3 +299,31 @@ fn clock_steps_ride_along_with_the_frame_that_takes_the_next_step() {
     assert_eq!(frame.clock, [SceneClock::Open]);
     assert_eq!(frame.shots, ["dial.png"]);
 }
+
+#[test]
+fn the_steps_about_raids_share_the_frame_of_the_next_one() {
+    use crate::testbed::scene::{ScenePack, SceneRaid};
+    let scene = crate::testbed::parse_scene(
+        r#"{"steps": [
+            {"raid": {"start": {"wave": 5}}},
+            {"raid": {"build": {"kind": "beacon", "at": [1, 2]}}},
+            {"raid": {"upgrade": {"upgrade": "orbit"}}},
+            {"pack": "build"},
+            {"wait": {"frames": 1}}
+        ]}"#,
+    )
+    .unwrap();
+    let mut script = Script::new(scene.steps, 10);
+    let frame = script.frame(true);
+    assert_eq!(frame.raid.len(), 3);
+    assert_eq!(frame.raid[0], SceneRaid::Start { wave: 5 });
+    assert_eq!(
+        frame.raid[1],
+        SceneRaid::Build {
+            kind: crate::combat::StructureKind::Beacon,
+            at: [1, 2],
+            level: 1
+        }
+    );
+    assert_eq!(frame.pack, [ScenePack::Build]);
+}

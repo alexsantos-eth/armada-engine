@@ -29,6 +29,14 @@ ignore  | *.md
 ignore  | *.test.rs
 default | pr-spawn
 
+# Raids and defences
+lib/src/combat/*                    | pr-raid pr-raid-menus
+lib/crates/iso/src/combat/*         | pr-raid pr-raid-menus
+lib/data/combat.json                | pr-raid pr-raid-menus
+lib/assets/raider-*/*               | pr-raid
+lib/assets/defence/*                | pr-raid pr-raid-menus
+lib/src/ui/combat_draw*             | pr-raid-menus
+
 # Player and camera
 lib/src/player/*                    | pr-player-focus pr-smear-frames pr-swim pr-ship-harvest
 lib/crates/iso/src/player/*         | pr-player-focus pr-smear-frames pr-swim

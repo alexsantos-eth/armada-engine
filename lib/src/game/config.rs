@@ -147,6 +147,49 @@ pub fn npc_art(kind: iso::npc::NpcKind) -> NpcArt {
         iso::npc::NpcKind::Deer => DEER_ART,
     }
 }
+/// The sheets a raider is drawn from and the clay it is made of.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RaiderArt {
+    pub walk: &'static str,
+    pub strike: &'static str,
+    /// The colour of the chips that fly off it, `0xRRGGBB`.
+    pub clay: u32,
+    /// The colour of the light at its feet at night, `0xRRGGBB`.
+    pub glow: u32,
+}
+
+/// The art of each raider.
+pub fn raider_art(kind: iso::combat::RaiderKind) -> RaiderArt {
+    match kind {
+        iso::combat::RaiderKind::Grunt => RaiderArt {
+            walk: "/assets/raider-grunt/walk.png",
+            strike: "/assets/raider-grunt/strike.png",
+            clay: 0x7a4aa8,
+            glow: 0xc58bff,
+        },
+        iso::combat::RaiderKind::Runner => RaiderArt {
+            walk: "/assets/raider-runner/walk.png",
+            strike: "/assets/raider-runner/strike.png",
+            clay: 0xe2492f,
+            glow: 0xff8a5c,
+        },
+        iso::combat::RaiderKind::Brute => RaiderArt {
+            walk: "/assets/raider-brute/walk.png",
+            strike: "/assets/raider-brute/strike.png",
+            clay: 0x4f8a78,
+            glow: 0x8ce8c0,
+        },
+        iso::combat::RaiderKind::King => RaiderArt {
+            walk: "/assets/raider-king/walk.png",
+            strike: "/assets/raider-king/strike.png",
+            clay: 0x4a4468,
+            glow: 0xffd35c,
+        },
+    }
+}
+
+/// How big a raider of the player's size is drawn: its sheets hold it at 0.8 of the player's resolution.
+pub const RAIDER_SCALE: f64 = PLAYER_SCALE / 0.8;
 /// Depth added to the jetpack over the body, so the pack draws right after it.
 pub const PLAYER_JETPACK_DEPTH: f64 = 0.00001;
 /// How hard a landing must hit, in blocks per tick of impact, before it makes a sound.

@@ -10,6 +10,8 @@ La **ruta** decide qué se arranca (`gui::Route`, que `app::run` consulta y pasa
 
 La **cámara de mirar** (`camera_rig.rs`) mueve la cámara real: el desplazamiento va al origen de la proyección y el zoom a las métricas de casilla del fotograma. Arrastre con botón derecho o central y rueda en escritorio; dos dedos (arrastre y pellizco) en táctil. Límites `PAN_LIMIT`, `MIN_ZOOM`, `MAX_ZOOM`; al soltar (la rueda cuenta como soltada tras `WHEEL_HOLD_MS`) un muelle subamortiguado devuelve el desplazamiento y el zoom a su sitio con rebote. Tras `IDLE_DELAY_MS` (4 s) sin tocar nada (sin caminar, saltar, recolectar ni mirar, menú o toma de apertura cerrados, y la vista ya asentada) la cámara «respira»: una deriva lentísima (≈1,5 % de la pantalla, periodos de 9 a 15 s) que entra en 4 s y se retira en medio segundo en cuanto hay entrada. Nunca es sacudida. Las escenas de capturas no la usan.
 
+**Hordas:** `frame.rs` llama a `step_combat` tras la recolección y a `update_level_menu` antes de la tienda; `scene.rs` llama a `collect_combat` tras `collect_npcs` y reparte al polvo las astillas del combate. `Game::push_figure` (con `Figure`) dibuja a cualquier figura que camina (animales y enemigos): sombra de silueta, reflejo y sombreado. `ChunkGround` implementa `iso::combat::ArenaGround` y `config.rs` tiene el arte de cada enemigo (`raider_art`, `RAIDER_SCALE`). Todo lo demás vive en [`combat`](../combat/mod.md).
+
 ## Catálogo de API pública
 
 Este catálogo documenta las funciones, métodos y constantes exportados por este dominio. Incluye la firma y un enlace a la implementación; los helpers privados se mantienen junto al código porque no forman parte del contrato estable.

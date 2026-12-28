@@ -65,7 +65,7 @@ Toda superficie con contorno es `.ac-hand` más un relleno: `.ac-paper`, `.ac-cr
 | Punto de casco | `.ac-hull-pip`, `.is-empty`; tamaño `--ac-hull-pip` | — |
 | Globo de cómic | `.ac-bubble`, `__body`, `__tail`, `__amount`, `__icon`; `.is-warning`, `.is-in`, `.is-out` | `ArmadaUI.bubble(capa, { x, y, amount, item, name, text, warning, ms })` |
 | Botón de acción | `.ac-action`, `__icon`, `__label`, `__key`; `.is-pressed`, `.is-working` | `ArmadaUI.actionButton({ verb, tool, key })`, `ArmadaUI.setAction(btn, { verb, tool })`, `ArmadaUI.holdButton(btn, onChange, { refocus })` |
-| Progreso de cosecha | `.ac-progress`, `__fill`; `--ac-progress-share` de 0 a 1 | — |
+| Progreso de cosecha | `.ac-progress`, `__fill`; `--ac-progress-share` de 0 a 1; `__fill--life` (vida, roja) y `__fill--xp` (experiencia, azul) | — |
 | Número volador | `.ac-fly`, `__icon` | `ArmadaUI.fly({ from: {x, y}, to: elemento, amount, item, onLand })` |
 | Golpe | `.ac-hit` | `ArmadaUI.hit(el)` |
 | Joystick táctil | `.ac-stick`, `__knob` (`.is-running`); tamaños `--ac-stick`, `--ac-stick-knob` | — |

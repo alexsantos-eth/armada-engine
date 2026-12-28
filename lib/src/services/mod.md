@@ -4,6 +4,8 @@ Este dominio de cliente implementa con Macroquad los puertos de entrada, audio, 
 
 Cada adaptador debe conservar la semántica del trait que implementa y traducir los errores del backend a resultados comprensibles para el cliente. Las dependencias de Macroquad no deben escapar a los módulos de dominio.
 
+`SOUND_FILES` liga cada `SoundEvent` con su WAV de `content/sounds/`, incluidos los del combate.
+
 No añade reglas de juego a los puertos. Las políticas y decisiones siguen residiendo en el crate `iso`.
 
 

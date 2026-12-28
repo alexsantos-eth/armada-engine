@@ -1,0 +1,101 @@
+use iso::combat::{Combat, CombatCatalog};
+use iso::player::DustShape;
+use iso::projection::GridPoint;
+use iso::services::SoundEvent;
+
+use super::bars::Bar;
+use super::blast::Blasts;
+use super::menu::LevelMenu;
+use super::raider_view::RaiderViews;
+
+/// Real milliseconds the experience bar stays up after the last spark, out of a raid.
+const XP_SHOWN_MS: f64 = 4000.0;
+
+/// A burst of clay chips due where something was hit.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) struct Chip {
+    pub(crate) at: GridPoint,
+    pub(crate) level: f64,
+    pub(crate) shape: DustShape,
+}
+
+/// The fight as the client holds it: its rules, its state and what only the screen needs.
+pub(crate) struct Front {
+    /// What raiders and structures are (`data/combat.json`).
+    pub(crate) catalog: CombatCatalog,
+    pub(crate) fight: Combat,
+    /// Whether raids come at all: not in the editor nor in a scripted scene that asks for none.
+    pub(crate) live: bool,
+    pub(crate) views: RaiderViews,
+    pub(crate) blasts: Blasts,
+    /// The upgrade menu a new level opens.
+    pub(crate) menu: LevelMenu,
+    /// The health bars of this frame, gathered while the figures are laid out.
+    pub(crate) bars: Vec<Bar>,
+    /// The chips due, gathered from the last ticks.
+    pub(crate) chips: Vec<Chip>,
+    /// The upgrade a scripted run picks, if it asked for one.
+    pub(crate) scripted_choice: Option<usize>,
+    /// Whether the press of this frame already picked an upgrade, so nothing under the menu takes it too.
+    pub(crate) took_press: bool,
+    /// How long the experience bar still stays up.
+    xp_ms: f64,
+    /// The sounds already played for this frame's ticks, so a crowd hit at once sounds once.
+    heard: Vec<SoundEvent>,
+}
+
+impl Front {
+    /// The fight as it stands at boot.
+    pub(crate) fn new(catalog: CombatCatalog, fight: Combat, live: bool) -> Self {
+        Self {
+            catalog,
+            fight,
+            live,
+            views: RaiderViews::default(),
+            blasts: Blasts::default(),
+            menu: LevelMenu::default(),
+            bars: Vec::new(),
+            chips: Vec::new(),
+            scripted_choice: None,
+            took_press: false,
+            xp_ms: 0.0,
+            heard: Vec::new(),
+        }
+    }
+
+    /// Whether the player has an upgrade to pick: the fight waits for it.
+    pub(crate) fn choosing(&self) -> bool {
+        self.live && self.fight.hero.is_choosing()
+    }
+
+    /// Keeps the experience bar up for a while.
+    pub(crate) fn show_xp(&mut self) {
+        self.xp_ms = XP_SHOWN_MS;
+    }
+
+    /// Whether the experience bar is on screen: in a raid and for a moment after a spark.
+    pub(crate) fn xp_shown(&self) -> bool {
+        self.live && (self.fight.raids.raging() || self.xp_ms > 0.0)
+    }
+
+    /// Ages what is on screen by a frame.
+    pub(crate) fn advance(&mut self, elapsed_ms: f64) {
+        self.xp_ms = (self.xp_ms - elapsed_ms).max(0.0);
+        self.blasts.advance(elapsed_ms);
+        self.heard.clear();
+        self.took_press = false;
+    }
+
+    /// Whether `event` has not sounded yet this frame.
+    pub(crate) fn first_heard(&mut self, event: SoundEvent) -> bool {
+        let new = !self.heard.contains(&event);
+        if new {
+            self.heard.push(event);
+        }
+        new
+    }
+}
+
+#[cfg(test)]
+#[path = "front.test.rs"]
+mod tests;
