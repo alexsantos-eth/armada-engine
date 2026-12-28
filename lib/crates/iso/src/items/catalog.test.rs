@@ -239,6 +239,14 @@ fn rejects_harvesting_a_character() {
 }
 
 #[test]
+fn a_rule_may_only_tell_what_comes_back() {
+    let json = with(|value| value["harvest"][2]["built"] = true.into());
+    let catalog = parse_items(&json, &entities()).expect("validates");
+    assert!(catalog.harvest_rule("tall_grass").unwrap().built);
+    assert!(!catalog.harvest_rule("tree").unwrap().built);
+}
+
+#[test]
 fn a_rule_may_ask_for_the_hand_icon() {
     let json = with(|value| value["harvest"][2]["marked"] = true.into());
     let catalog = parse_items(&json, &entities()).expect("validates");

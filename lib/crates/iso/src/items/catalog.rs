@@ -333,6 +333,8 @@ struct RawRule {
     yields: Vec<HarvestYield>,
     #[serde(default)]
     marked: bool,
+    #[serde(default)]
+    built: bool,
 }
 
 #[derive(serde::Deserialize)]
@@ -431,7 +433,7 @@ pub fn parse_items(json: &str, entities: &EntityCatalog) -> Result<ItemCatalog, 
             ticks: raw_rule.ticks,
             yields: raw_rule.yields,
             marked: raw_rule.marked,
-            built: false,
+            built: raw_rule.built,
         });
     }
     Ok(ItemCatalog {

@@ -106,4 +106,4 @@ Cómo se ve una pieza-item en el suelo. Al aparecer vuela en arco desde lo que l
 - [`DropPose`](drop_view.rs) — Dónde se dibuja un montón: su punto en el suelo y su altura.
 - [`DropViews`](drop_view.rs) — Cuánto lleva cada montón en el suelo.
 
-**Mano de enseñanza (`marked`).** Una regla con `marked` pone sobre la entidad la pieza `harvest_mark` (una mano), siempre visible, que se dibuja con los iconos de los mercados (`MarketMark::always`). La nave estrellada la lleva: al lado, el botón abre su menú, y al desguazarla explota en sus piezas y suelta sus alerones y propulsores.
+**Mano de enseñanza (`marked`).** Una regla con `marked` pone sobre la entidad la pieza `harvest_mark` (una mano), siempre visible, que se dibuja con los iconos de los mercados (`MarketMark::always`). La nave estrellada la lleva hasta que, al lado, salen sus dos botones; no se recolecta con el botón de acción, y al desguazarla explota en sus piezas y suelta sus alerones y propulsores.

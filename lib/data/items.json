@@ -604,7 +604,8 @@
           "amount": 2
         }
       ],
-      "marked": true
+      "marked": true,
+      "built": true
     }
   ]
 }
