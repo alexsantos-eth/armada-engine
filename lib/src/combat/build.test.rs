@@ -82,7 +82,7 @@ fn beside_a_tower_the_row_raises_it() {
 fn every_shelf_and_every_entry_has_a_face_and_a_name() {
     let catalog = building();
     let find = |id: &str| Some(id.to_owned());
-    let shelves = shelf_rows(&catalog, |_| true, find);
+    let shelves = shelf_rows(&catalog, (|_: &_| true, |shelf| shelf as u32), find);
     assert_eq!(shelves.len(), catalog.groups().len() + 1);
     assert!(shelves.len() <= BUILD_ROWS, "all the shelves fit a page");
     for (index, shelf) in shelves.iter().enumerate() {

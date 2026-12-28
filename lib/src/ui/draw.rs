@@ -424,7 +424,14 @@ fn draw_backpack(skin: &ClaySkin, hud: &ClayHud, layout: &HudLayout) {
     } else {
         "backpack_closed"
     };
-    sunk(*rect, true, |_| draw_piece(skin, piece, *rect, 1.0));
+    let (fresh, shaking) = hud.news;
+    let pivot = (rect.x + rect.w / 2.0, rect.y + rect.h * 0.2);
+    let turn = shaking.map_or(0.0, motion::shake_angle);
+    posed(pivot, (1.0, 1.0), turn, (0.0, 0.0), || {
+        sunk(*rect, true, |_| draw_piece(skin, piece, *rect, 1.0));
+        let mark = super::combat_draw::alert_on(*rect, 26.0);
+        super::combat_draw::draw_alert(skin, fresh as u32, mark);
+    });
 }
 
 /// Paints the floating touch stick with the kit: the base.

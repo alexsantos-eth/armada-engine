@@ -147,6 +147,10 @@ fn take_raid_step(game: &mut Game, run: &mut ScriptRun, step: SceneRaid) {
             ails.clear();
             ails.catch(kind, 1.0, ticks);
         }
+        SceneRaid::Give(gift) => {
+            let bag = &mut game.carried.inventory;
+            let _ = bag.add(&gift.item, gift.amount, &game.items);
+        }
         SceneRaid::Learn(worth) => {
             let _ = game.combat.fight.hero.learn(worth);
         }

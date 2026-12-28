@@ -1,11 +1,12 @@
 use iso::building::{
-    BuildEntry, BuildGroup, BuildingCatalog, Raised, anchor_beside, fits_by_hand, has_needs,
-    takes_surface,
+    BuildEntry, BuildGroup, BuildingCatalog, Raised, fits_by_hand, has_needs, takes_surface,
 };
 use iso::combat::{Cost, StructureKind, price_of, stood_blueprint};
 use iso::entities::{Entity, EntityBlueprint};
 use iso::grid::{WorldCoord, WorldRect, to_chunk_coord};
+use iso::player::physics::get_player_column;
 use iso::projection::GridPoint;
+use iso::terrain::TerrainMaterial;
 
 use super::fx::over;
 use super::session::point_of;
@@ -56,13 +57,20 @@ impl Plan {
         }
     }
 
+    /// The ground it lays, unless it raises something.
+    pub(crate) fn surface(&self, catalog: &BuildingCatalog) -> Option<TerrainMaterial> {
+        self.listed(catalog)
+            .and_then(|(_, entry)| match entry.raised {
+                Raised::Surface(surface) => Some(surface),
+                Raised::Looks(_) => None,
+            })
+    }
+
     /// Whether it goes down in a line while the button is held: what closes a perimeter and the ground.
     pub(crate) fn runs_on(&self, catalog: &BuildingCatalog) -> bool {
         match self {
             Self::Defence(kind) => kind.bars() && *kind != StructureKind::Gate,
-            Self::Entry { .. } => self
-                .listed(catalog)
-                .is_some_and(|(_, entry)| matches!(entry.raised, Raised::Surface(_))),
+            Self::Entry { .. } => self.surface(catalog).is_some(),
         }
     }
 }
@@ -98,17 +106,10 @@ impl Game {
         }
     }
 
-    /// Where `plan` is anchored for a player over `under` who builds towards `side`.
-    pub(crate) fn plan_anchor(
-        &self,
-        plan: &Plan,
-        under: WorldCoord,
-        side: (i32, i32),
-    ) -> WorldCoord {
-        let size = self
-            .plan_blueprint(plan, under)
-            .map_or((1, 1), |blueprint| blueprint.shape.size());
-        anchor_beside(under, side, size)
+    /// Columns `plan` covers along x and along y.
+    pub(crate) fn plan_size(&self, plan: &Plan) -> (i32, i32) {
+        self.plan_blueprint(plan, get_player_column(self.hero_point()))
+            .map_or((1, 1), |blueprint| blueprint.shape.size())
     }
 
     /// Whether what the shelf of `plan` needs stands near `cell`.
@@ -119,9 +120,7 @@ impl Game {
 
     /// Whether `plan` fits on `cell`.
     pub(crate) fn plan_fits(&self, plan: &Plan, cell: WorldCoord) -> bool {
-        if let Some((_, entry)) = plan.listed(&self.building)
-            && let Raised::Surface(surface) = entry.raised
-        {
+        if let Some(surface) = plan.surface(&self.building) {
             return takes_surface(&self.manager, cell, surface);
         }
         self.plan_blueprint(plan, cell)
@@ -136,20 +135,14 @@ impl Game {
         if !self.plan_fits(plan, cell) {
             return false;
         }
-        let surface = plan
-            .listed(&self.building)
-            .and_then(|(_, entry)| match entry.raised {
-                Raised::Surface(surface) => Some(surface),
-                Raised::Looks(_) => None,
-            });
-        match surface {
+        match plan.surface(&self.building) {
             Some(surface) => self.lay_surface(cell, surface),
             None => self.raise_entity(plan, cell),
         }
     }
 
     /// Lays `surface` on the ground of `cell`.
-    fn lay_surface(&mut self, cell: WorldCoord, surface: iso::terrain::TerrainMaterial) -> bool {
+    fn lay_surface(&mut self, cell: WorldCoord, surface: TerrainMaterial) -> bool {
         let Some(level) = self
             .manager
             .column_at(cell.x, cell.y)

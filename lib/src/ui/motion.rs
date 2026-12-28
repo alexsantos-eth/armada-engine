@@ -1,3 +1,4 @@
+use crate::combat::SHAKE_MS;
 use macroquad::math::{Mat4, Vec3};
 
 /// How long the bubble's pop-in lasts.
@@ -15,6 +16,9 @@ pub(crate) const CHOP_MS: f64 = 360.0;
 /// How far above the higher end the flight's arc rises.
 const FLY_RISE: f32 = 110.0;
 
+/// How far something that shakes swings, in degrees, and the milliseconds of a swing.
+const SHAKE_DEGREES: f32 = 16.0;
+const SHAKE_SWING_MS: f64 = 180.0;
 /// The bubble's transform at one moment: scale, rotation (degrees), offset and opacity.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) struct BubblePose {
@@ -131,6 +135,13 @@ pub(crate) fn fly_pose(age_ms: f64, from: (f32, f32), to: (f32, f32)) -> FlyPose
 pub(crate) fn chop_angle(age_ms: f64) -> f32 {
     let phase = (age_ms.rem_euclid(CHOP_MS) / CHOP_MS) as f32;
     -22.0 * (0.5 - 0.5 * (phase * std::f32::consts::TAU).cos())
+}
+
+/// The angle (degrees) of something that shakes for attention, `age_ms` into it: swings that die down.
+pub(crate) fn shake_angle(age_ms: f64) -> f32 {
+    let left = (1.0 - age_ms / SHAKE_MS).clamp(0.0, 1.0) as f32;
+    let phase = (age_ms / SHAKE_SWING_MS) as f32 * std::f32::consts::TAU;
+    SHAKE_DEGREES * left * phase.sin()
 }
 
 /// The screen-space matrix that draws around `pivot` scaled by `scale`, turned `turn_deg` clockwise.

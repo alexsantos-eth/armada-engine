@@ -1,9 +1,9 @@
-use iso::building::fits_by_hand;
+use iso::building::{anchor_under, fits_by_hand, is_off, way_out};
 use iso::combat::{StructureKind, stood_blueprint};
 use iso::entities::{Entity, EntityBlueprint, get_shape_footprint};
 use iso::grid::WorldCoord;
 use iso::items::ToolPerk;
-use iso::player::physics::get_player_column;
+use iso::player::physics::{PLAYER_MAX_CLIMB, can_stand_on};
 use iso::projection::{GridPoint, ProjectionConfig, project_block};
 use iso::scene_order::DrawKey;
 use iso::services::{AudioService, SoundEvent};
@@ -12,19 +12,14 @@ use macroquad::prelude::{
 };
 
 use super::plan::Plan;
-use super::session::{heading_of, point_of};
+use super::session::{point_of, way_to};
 use crate::assets::sprites::SpriteDraw;
 use crate::game::Game;
 use crate::game::frame::FrameView;
+use crate::game::ground::ChunkGround;
 
-/// The share of a heading along an axis from which it aims at the next cell of that axis.
-const AIM_TURNS: f64 = 0.38;
-/// Columns the player walks the new way before the structure changes sides, and the cells it may lag behind.
-const AIM_HOLDS: f64 = 0.6;
-const AIM_LAGS: i32 = 1;
-/// Columns the camera leans towards that cell, and the half-life of the lean, in milliseconds.
-const LEAN: f64 = 0.5;
-const LEAN_HALF_MS: f64 = 160.0;
+/// Milliseconds the player has to walk off a structure before it is given up.
+const LEAVES_MS: f64 = 2500.0;
 /// The sides of the button that builds and of the one that gives up, and the gaps around and between them.
 const PLACE_SIZE: f32 = 84.0;
 const CANCEL_SIZE: f32 = 56.0;
@@ -33,25 +28,65 @@ const BETWEEN: f32 = 16.0;
 /// Tiles towards the viewer the ghost sorts ahead, so the grass in front does not hide it.
 const GHOST_AHEAD: f64 = 0.45;
 /// The tint of the ghost of a structure where it fits and where it does not.
-const GHOST_TINT: Color = Color::new(1.0, 1.0, 1.0, 0.82);
-const TAKEN_TINT: Color = Color::new(1.0, 0.45, 0.38, 0.7);
+const GHOST_TINT: Color = Color::new(1.0, 1.0, 1.0, 0.55);
+const TAKEN_TINT: Color = Color::new(1.0, 0.45, 0.38, 0.5);
 
-/// What the player is choosing a place for: it goes beside them until they confirm it.
+/// What the player is choosing a place for: it goes where they stand, and up once they walk off it.
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) struct Placing {
     pub(crate) plan: Plan,
-    /// The cell next to the player it is on, the side of the player that is, and its own anchor.
-    pub(crate) near: WorldCoord,
-    pub(crate) side: (i32, i32),
+    /// Its anchor, with the player in the middle of its cells.
     pub(crate) cell: WorldCoord,
-    /// Where the player last looked at that cell, from which its walk another way is measured.
-    pub(crate) held: GridPoint,
     /// Whether it fits there and what its shelf needs stands nearby.
     pub(crate) fits: bool,
-    /// Whether one is up already and more go down as the player walks, while the button is held.
+    /// The way off its cells, once confirmed.
+    pub(crate) leaving: Option<Leaving>,
+    /// Whether more go down as the player walks, while the button is held.
     pub(crate) laying: bool,
     /// Where the outline of each of its cells shows this frame.
     pub(crate) marks: Vec<Rect>,
+}
+
+/// How the player gets off the cells of what they confirmed.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) struct Leaving {
+    /// The cell they walk to on their own; `None` while they lay a line and walk it themselves.
+    pub(crate) to: Option<WorldCoord>,
+    /// Milliseconds left to get there.
+    pub(crate) left_ms: f64,
+}
+
+/// What walking off the cells of a structure comes to this frame.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) enum Exit {
+    /// They are off: it goes up.
+    Clear,
+    /// They still walk, this way if they do not steer.
+    Walks(Option<GridPoint>),
+    /// They cannot get out.
+    Stuck,
+}
+
+impl Leaving {
+    /// What it comes to for a player at `at` over `cell`, who steers or not, `elapsed_ms` later.
+    pub(crate) fn advance(
+        &mut self,
+        (at, steers): (GridPoint, bool),
+        (cell, size): (WorldCoord, (i32, i32)),
+        elapsed_ms: f64,
+    ) -> Exit {
+        if is_off(at, cell, size) {
+            return Exit::Clear;
+        }
+        let Some(to) = self.to.filter(|_| !steers) else {
+            return Exit::Walks(None);
+        };
+        self.left_ms -= elapsed_ms;
+        if self.left_ms <= 0.0 {
+            return Exit::Stuck;
+        }
+        Exit::Walks(Some(way_to(at, point_of(to))))
+    }
 }
 
 /// What a press on the buttons of a structure being placed asks for.
@@ -117,57 +152,6 @@ impl PlaceLayout {
     }
 }
 
-/// The cell next to the one under `at` towards `heading`.
-pub(crate) fn aimed_cell(at: GridPoint, heading: GridPoint) -> WorldCoord {
-    let long = heading.x.hypot(heading.y).max(1e-6);
-    let step = |way: f64| match way / long {
-        way if way > AIM_TURNS => 1,
-        way if way < -AIM_TURNS => -1,
-        _ => 0,
-    };
-    let under = get_player_column(at);
-    WorldCoord {
-        x: under.x + step(heading.x),
-        y: under.y + step(heading.y),
-    }
-}
-
-/// Where a structure at `cell` goes for a player now at `at` who looks to `heading`, and the new hold.
-pub(crate) fn follow_cell(
-    (cell, held): (WorldCoord, GridPoint),
-    at: GridPoint,
-    heading: GridPoint,
-) -> (WorldCoord, GridPoint) {
-    let aimed = aimed_cell(at, heading);
-    if aimed == cell {
-        return (cell, at);
-    }
-    let under = get_player_column(at);
-    let lag = (cell.x - under.x).abs().max((cell.y - under.y).abs());
-    let walked = (at.x - held.x).hypot(at.y - held.y);
-    if cell == under || lag > AIM_LAGS || walked >= AIM_HOLDS {
-        (aimed, at)
-    } else {
-        (cell, held)
-    }
-}
-
-/// How far the camera leans after `elapsed_ms`, from `lean` towards what `heading` asks, or back without one.
-pub(crate) fn leaned(lean: GridPoint, heading: Option<GridPoint>, elapsed_ms: f64) -> GridPoint {
-    let to = heading.map_or(GridPoint { x: 0.0, y: 0.0 }, |heading| {
-        let long = heading.x.hypot(heading.y).max(1e-6) / LEAN;
-        GridPoint {
-            x: heading.x / long,
-            y: heading.y / long,
-        }
-    });
-    let left = 0.5_f64.powf(elapsed_ms.max(0.0) / LEAN_HALF_MS);
-    GridPoint {
-        x: to.x + (lean.x - to.x) * left,
-        y: to.y + (lean.y - to.y) * left,
-    }
-}
-
 /// What a keyboard asks for while something is being placed.
 pub(crate) fn place_key() -> Option<PlacePress> {
     let pressed = |keys: &[KeyCode]| keys.iter().any(|key| is_key_pressed(*key));
@@ -229,34 +213,39 @@ impl Game {
 
     /// Starts choosing a place for `plan`.
     pub(crate) fn start_placing(&mut self, plan: Plan) {
-        let held = self.hero_point();
-        let near = aimed_cell(held, heading_of(self.animation.facing()));
+        let cell = anchor_under(self.hero_point(), self.plan_size(&plan), None);
         let mut placing = Placing {
             plan,
-            near,
-            side: (0, 0),
-            cell: near,
-            held,
+            cell,
             fits: false,
+            leaving: None,
             laying: false,
             marks: Vec::new(),
         };
-        self.anchor_placing(&mut placing);
+        self.check_placing(&mut placing);
         self.combat.placing = Some(placing);
-    }
-
-    /// Puts what is being placed beside the player, on the side of the cell it is on, and sees if it fits.
-    fn anchor_placing(&self, placing: &mut Placing) {
-        let under = get_player_column(self.hero_point());
-        placing.side = (placing.near.x - under.x, placing.near.y - under.y);
-        placing.cell = self.plan_anchor(&placing.plan, under, placing.side);
-        self.check_placing(placing);
     }
 
     /// Sees whether what is being placed can go up where it is.
     fn check_placing(&self, placing: &mut Placing) {
         placing.fits = self.plan_fits(&placing.plan, placing.cell)
             && self.plan_allowed(&placing.plan, placing.cell);
+    }
+
+    /// The nearest cell beside what is being placed the player can walk out to.
+    fn exit_of(&self, placing: &Placing) -> Option<WorldCoord> {
+        let ground = ChunkGround {
+            manager: &self.manager,
+        };
+        let stands = self.player.elevation;
+        let climb = |to: WorldCoord| {
+            let top = self.manager.column_at(to.x, to.y)?.elevation;
+            let climb = f64::from(top) - stands;
+            (climb.abs() <= PLAYER_MAX_CLIMB && can_stand_on(&ground, to.x, to.y, stands))
+                .then_some(climb.round() as i32)
+        };
+        let size = self.plan_size(&placing.plan);
+        way_out(self.hero_point(), placing.cell, size, climb)
     }
 
     /// Whether the button that builds is held down.
@@ -270,59 +259,56 @@ impl Game {
             || is_key_down(KeyCode::Enter)
     }
 
-    /// Keeps what is being placed beside the player, who has to walk a bit to have it change sides.
-    pub(crate) fn follow_placing(&mut self) {
+    /// Keeps what is being placed under the player, or walks them off it once confirmed; `walk` is their stick.
+    pub(crate) fn follow_placing(&mut self, walk: &mut GridPoint, elapsed_ms: f64) {
         let Some(mut placing) = self.combat.placing.take() else {
             return;
         };
-        let at = self.hero_point();
-        if placing.laying {
-            if self.holds_place() {
-                self.lay_on(placing, at);
+        let (at, size) = (self.hero_point(), self.plan_size(&placing.plan));
+        let lays = placing.laying && self.holds_place();
+        placing.leaving = placing.leaving.filter(|one| lays || one.to.is_some());
+        if let Some(leaving) = placing.leaving.as_mut() {
+            let steers = walk.x != 0.0 || walk.y != 0.0;
+            match leaving.advance((at, steers), (placing.cell, size), elapsed_ms) {
+                Exit::Clear => return self.raise_placing(placing),
+                Exit::Walks(way) => *walk = way.unwrap_or(*walk),
+                Exit::Stuck => {
+                    placing.leaving = None;
+                    let _ = self.refuse_build("build.no_room");
+                }
             }
+            self.combat.placing = Some(placing);
             return;
         }
-        let heading = heading_of(self.animation.facing());
-        let (near, held) = follow_cell((placing.near, placing.held), at, heading);
-        placing.held = held;
-        if near == placing.near {
-            self.check_placing(&mut placing);
-        } else {
-            placing.near = near;
-            self.anchor_placing(&mut placing);
-        }
-        self.combat.placing = Some(placing);
-    }
-
-    /// Goes on laying on the same side of the player as they walk, while they can pay.
-    fn lay_on(&mut self, mut placing: Placing, at: GridPoint) {
-        let under = get_player_column(at);
-        placing.cell = WorldCoord {
-            x: under.x + placing.side.0,
-            y: under.y + placing.side.1,
-        };
+        placing.laying = lays;
+        placing.cell = anchor_under(at, size, (!lays).then_some(placing.cell));
         self.check_placing(&mut placing);
-        if placing.fits {
-            if !self.can_pay(&placing.plan) {
-                let _ = self.refuse_build("build.short");
-                return;
+        if lays && placing.fits {
+            if placing.plan.surface(&self.building).is_some() {
+                return self.raise_placing(placing);
             }
-            if self.put_plan(&placing.plan, placing.cell) {
-                self.pay_plan(&placing.plan);
-                self.audio.play(SoundEvent::ItemDrop);
-                self.unsaved_changes = true;
-            }
-            self.check_placing(&mut placing);
+            placing.leaving = Some(Leaving {
+                to: None,
+                left_ms: LEAVES_MS,
+            });
         }
         self.combat.placing = Some(placing);
     }
 
-    /// Leans the view towards the structure being placed and tells how far, in columns.
-    pub(crate) fn placing_lean(&mut self, elapsed_ms: f64) -> GridPoint {
-        let placing = self.combat.placing.is_some();
-        let heading = placing.then(|| heading_of(self.animation.facing()));
-        self.combat.lean = leaned(self.combat.lean, heading, elapsed_ms);
-        self.combat.lean
+    /// Puts up what the player walked off and goes on with the next one, while they can pay for it.
+    fn raise_placing(&mut self, mut placing: Placing) {
+        placing.leaving = None;
+        if self.can_pay(&placing.plan) && self.put_plan(&placing.plan, placing.cell) {
+            self.pay_plan(&placing.plan);
+            self.celebrate_build();
+            placing.laying = placing.plan.runs_on(&self.building);
+        } else {
+            let _ = self.refuse_build("build.no_room");
+        }
+        if self.plans_left(&placing.plan) > 0 {
+            self.check_placing(&mut placing);
+            self.combat.placing = Some(placing);
+        }
     }
 
     /// Whether the buttons of a structure being placed are on screen.
@@ -336,43 +322,59 @@ impl Game {
             .then(|| PlaceLayout::new(screen_width(), screen_height()))
     }
 
-    /// Builds what is being placed, gives it up or changes its look; built, there is nothing left to place.
+    /// Confirms what is being placed, gives it up or changes its look; confirmed, the player walks off it first.
     pub(crate) fn press_placing(&mut self, press: PlacePress) {
         let Some(mut placing) = self.combat.placing.take() else {
             return;
         };
         match press {
-            PlacePress::Cancel => self.audio.play(SoundEvent::InventoryClose),
+            PlacePress::Cancel => {
+                self.audio.play(SoundEvent::InventoryClose);
+                return;
+            }
+            _ if placing.leaving.is_some() => {}
             PlacePress::Turn => {
                 placing.plan.turn(&self.building);
-                self.anchor_placing(&mut placing);
+                let size = self.plan_size(&placing.plan);
+                placing.cell = anchor_under(self.hero_point(), size, None);
+                self.check_placing(&mut placing);
                 self.audio.play(SoundEvent::ItemDrop);
-                self.combat.placing = Some(placing);
             }
-            PlacePress::Build => {
-                let refusal = if !self.can_pay(&placing.plan) {
-                    Some("build.short".to_owned())
-                } else if !self.plan_allowed(&placing.plan, placing.cell) {
-                    let group = placing.plan.listed(&self.building);
-                    let needs = group.and_then(|(group, _)| group.needs.clone());
-                    Some(format!("build.needs.{}", needs.unwrap_or_default()))
-                } else {
-                    (!self.put_plan(&placing.plan, placing.cell))
-                        .then(|| "build.no_room".to_owned())
-                };
-                if let Some(refusal) = refusal {
+            PlacePress::Build => match self.confirm_placing(&placing) {
+                Err(refusal) => {
                     let _ = self.refuse_build(&refusal);
-                    self.combat.placing = Some(placing);
-                    return;
                 }
-                self.pay_plan(&placing.plan);
-                self.celebrate_build();
-                if placing.plan.runs_on(&self.building) {
-                    placing.laying = true;
-                    self.combat.placing = Some(placing);
+                Ok(None) => return self.raise_placing(placing),
+                Ok(leaving) => {
+                    self.audio.play(SoundEvent::ItemDrop);
+                    placing.leaving = leaving;
                 }
-            }
+            },
         }
+        self.combat.placing = Some(placing);
+    }
+
+    /// How the player leaves what is being placed, nothing for the ground they may stay on, or why it cannot go up.
+    fn confirm_placing(&self, placing: &Placing) -> Result<Option<Leaving>, String> {
+        if !self.can_pay(&placing.plan) {
+            return Err("build.short".to_owned());
+        }
+        if !self.plan_allowed(&placing.plan, placing.cell) {
+            let group = placing.plan.listed(&self.building);
+            let needs = group.and_then(|(group, _)| group.needs.clone());
+            return Err(format!("build.needs.{}", needs.unwrap_or_default()));
+        }
+        if !self.plan_fits(&placing.plan, placing.cell) {
+            return Err("build.no_room".to_owned());
+        }
+        if placing.plan.surface(&self.building).is_some() {
+            return Ok(None);
+        }
+        let to = self.exit_of(placing).ok_or("build.no_room")?;
+        Ok(Some(Leaving {
+            to: Some(to),
+            left_ms: LEAVES_MS,
+        }))
     }
 
     /// Queues the ghost of what is being placed unless it stands there already, and its outline.
@@ -394,7 +396,8 @@ impl Game {
         let cells = look
             .as_ref()
             .map_or_else(|| vec![cell], |(_, shape)| get_shape_footprint(cell, shape));
-        let built = placing.laying || self.combat.fight.structure_at(cell).is_some();
+        let built = (placing.laying && placing.leaving.is_none())
+            || self.combat.fight.structure_at(cell).is_some();
         if let Some((sprite, _)) = look.filter(|_| !built) {
             self.push_ghost(&sprite, (&cells, ground), fits, projection);
         }

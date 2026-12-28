@@ -70,6 +70,8 @@ pub(crate) struct ClayHud {
     pub(crate) clock_open: bool,
     /// The sky the day dial shows.
     pub(crate) dial: DialView,
+    /// How many things can be built the player has not seen, and how long the backpack has shaken for them.
+    pub(crate) news: (usize, Option<f64>),
 }
 
 impl ClayHud {

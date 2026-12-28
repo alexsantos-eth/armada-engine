@@ -9,6 +9,7 @@ use super::feeling::Feeling;
 use super::fx::Fx;
 use super::helper_view::HelperViews;
 use super::menu::LevelMenu;
+use super::news::BuildNews;
 use super::placing::Placing;
 use super::raider_view::RaiderViews;
 use super::ship::{ShipBeside, ShipMenu};
@@ -45,6 +46,8 @@ pub(crate) struct Front {
     pub(crate) placing: Option<Placing>,
     /// The shelf of the build list that is open.
     pub(crate) shelf: Shelf,
+    /// What the player can build and has not seen yet.
+    pub(crate) news: BuildNews,
     /// Whether a scripted run holds the button that builds.
     pub(crate) scripted_hold: bool,
     /// The player's ship, if they are beside it this frame.
@@ -53,8 +56,6 @@ pub(crate) struct Front {
     pub(crate) ship_menu: Option<ShipMenu>,
     /// Whether that menu has ever been open.
     pub(crate) ship_seen: bool,
-    /// How far the camera leans towards it, in columns.
-    pub(crate) lean: GridPoint,
     /// The upgrade menu a new level opens.
     pub(crate) menu: LevelMenu,
     /// The health bars of this frame, gathered while the figures are laid out.
@@ -87,11 +88,11 @@ impl Front {
             turrets: Turrets::default(),
             placing: None,
             shelf: Shelf::default(),
+            news: BuildNews::default(),
             scripted_hold: false,
             ship: None,
             ship_menu: None,
             ship_seen: false,
-            lean: GridPoint { x: 0.0, y: 0.0 },
             menu: LevelMenu::default(),
             bars: Vec::new(),
             feeling: Feeling::default(),

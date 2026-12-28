@@ -24,6 +24,7 @@ fn catalog() -> EntityCatalog {
             },
             shape: EntityShape {
                 whole_collision: false,
+                arms: Vec::new(),
                 height: 2,
                 length: 1,
                 width: 1,
@@ -521,6 +522,7 @@ mod editing {
             },
             shape: crate::entities::EntityShape {
                 whole_collision: false,
+                arms: Vec::new(),
                 height: 1,
                 length: 2,
                 width: 1,
@@ -565,6 +567,7 @@ mod editing {
             },
             shape: crate::entities::EntityShape {
                 whole_collision: false,
+                arms: Vec::new(),
                 height: 1,
                 length: 1,
                 width: 1,

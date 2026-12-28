@@ -66,6 +66,7 @@ pub(crate) const REQUIRED_PIECES: &[&str] = &[
     "cancel_pressed",
     "swap",
     "swap_pressed",
+    "alert",
     "cell_free",
     "cell_taken",
     "shop_row_pressed",

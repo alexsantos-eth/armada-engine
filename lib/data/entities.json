@@ -11,7 +11,7 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          1
+          0.75
         ]
       },
       "placement": {
@@ -31,7 +31,7 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          1
+          0.9
         ]
       },
       "placement": {
@@ -51,7 +51,7 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          1
+          0.75
         ]
       },
       "placement": {
@@ -71,7 +71,7 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          1
+          0.8
         ]
       },
       "placement": {
@@ -91,7 +91,7 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          1
+          0.8
         ]
       },
       "placement": {
@@ -111,7 +111,7 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          1
+          0.8
         ]
       },
       "placement": {
@@ -131,7 +131,7 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          1
+          0.8
         ]
       },
       "placement": {
@@ -315,7 +315,7 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          1
+          0.7
         ]
       },
       "placement": {
@@ -335,7 +335,7 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          1
+          0.7
         ]
       },
       "placement": {
@@ -355,7 +355,7 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          1
+          0.8
         ]
       },
       "placement": {
@@ -375,7 +375,7 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          1
+          0.7
         ]
       },
       "placement": {
@@ -395,7 +395,7 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          1
+          0.5
         ]
       },
       "placement": {
@@ -415,7 +415,7 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          1
+          0.9
         ]
       },
       "placement": {
@@ -530,8 +530,8 @@
         "length": 2,
         "axis": "x",
         "collision": [
-          1,
-          1
+          0.7,
+          0.7
         ]
       },
       "placement": {
@@ -552,8 +552,8 @@
         "length": 2,
         "axis": "y",
         "collision": [
-          1,
-          1
+          0.7,
+          0.7
         ]
       },
       "placement": {
@@ -574,8 +574,8 @@
         "length": 2,
         "axis": "x",
         "collision": [
-          1,
-          1
+          0.7,
+          0.7
         ]
       },
       "placement": {
@@ -596,8 +596,8 @@
         "length": 2,
         "axis": "y",
         "collision": [
-          1,
-          1
+          0.7,
+          0.7
         ]
       },
       "placement": {
@@ -1086,7 +1086,7 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          1
+          0.7
         ]
       },
       "placement": {
@@ -1174,7 +1174,7 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          1
+          0.7
         ]
       },
       "placement": {
@@ -2507,6 +2507,10 @@
         "axis": "x",
         "collision": [
           0.2
+        ],
+        "arms": [
+          "my",
+          "py"
         ]
       },
       "placement": {
@@ -2526,6 +2530,10 @@
         "axis": "x",
         "collision": [
           0.2
+        ],
+        "arms": [
+          "mx",
+          "px"
         ]
       },
       "placement": {
@@ -2703,8 +2711,8 @@
         "length": 2,
         "axis": "x",
         "collision": [
-          1.0,
-          1.0
+          0.8,
+          0.8
         ]
       },
       "placement": {
@@ -2724,8 +2732,8 @@
         "length": 2,
         "axis": "y",
         "collision": [
-          1.0,
-          1.0
+          0.8,
+          0.8
         ]
       },
       "placement": {
@@ -2863,8 +2871,8 @@
         "length": 2,
         "axis": "x",
         "collision": [
-          1.0,
-          1.0
+          0.8,
+          0.8
         ]
       },
       "placement": {
@@ -2884,8 +2892,8 @@
         "length": 2,
         "axis": "y",
         "collision": [
-          1.0,
-          1.0
+          0.8,
+          0.8
         ]
       },
       "placement": {
@@ -3082,8 +3090,8 @@
         "length": 2,
         "axis": "x",
         "collision": [
-          1.0,
-          1.0
+          0.7,
+          0.7
         ]
       },
       "placement": {
@@ -3103,8 +3111,8 @@
         "length": 2,
         "axis": "y",
         "collision": [
-          1.0,
-          1.0
+          0.7,
+          0.7
         ]
       },
       "placement": {
@@ -3965,7 +3973,7 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          1
+          0.7
         ]
       },
       "placement": {
@@ -4356,7 +4364,7 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          0.9
+          0.5
         ]
       },
       "placement": {
@@ -4379,7 +4387,7 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          0.9
+          0.5
         ]
       },
       "placement": {
@@ -4402,7 +4410,7 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          0.9
+          0.5
         ]
       },
       "placement": {
@@ -4425,7 +4433,7 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          0.9
+          0.6
         ]
       },
       "placement": {
@@ -4448,7 +4456,7 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          0.9
+          0.6
         ]
       },
       "placement": {
@@ -4471,7 +4479,7 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          0.9
+          0.6
         ]
       },
       "placement": {
@@ -4494,7 +4502,7 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          0.6
+          0.5
         ]
       },
       "placement": {
@@ -4517,7 +4525,7 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          0.6
+          0.5
         ]
       },
       "placement": {
@@ -4540,7 +4548,7 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          0.6
+          0.5
         ]
       },
       "placement": {
@@ -4563,7 +4571,7 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          0.9
+          0.6
         ]
       },
       "placement": {
@@ -4586,7 +4594,7 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          0.9
+          0.6
         ]
       },
       "placement": {
@@ -4609,7 +4617,7 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          0.9
+          0.6
         ]
       },
       "placement": {
@@ -4634,7 +4642,7 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          0.85
+          0.5
         ]
       },
       "placement": {
@@ -4659,7 +4667,7 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          0.85
+          0.5
         ]
       },
       "placement": {
@@ -4684,7 +4692,7 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          0.85
+          0.5
         ]
       },
       "placement": {
@@ -4709,7 +4717,7 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          0.8
+          0.5
         ]
       },
       "placement": {
@@ -4734,7 +4742,7 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          0.8
+          0.5
         ]
       },
       "placement": {
@@ -4759,7 +4767,7 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          0.8
+          0.55
         ]
       },
       "placement": {
@@ -4857,7 +4865,7 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          0.8
+          0.75
         ]
       },
       "placement": {
@@ -4880,7 +4888,7 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          0.8
+          0.75
         ]
       },
       "placement": {
@@ -4903,7 +4911,7 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          0.8
+          0.75
         ]
       },
       "placement": {
@@ -4928,7 +4936,7 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          0.8
+          0.5
         ]
       },
       "placement": {
@@ -4951,7 +4959,7 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          1
+          0.3
         ]
       },
       "placement": {
@@ -4976,7 +4984,10 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          1
+          0.3
+        ],
+        "arms": [
+          "my"
         ]
       },
       "placement": {
@@ -5001,7 +5012,10 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          1
+          0.3
+        ],
+        "arms": [
+          "mx"
         ]
       },
       "placement": {
@@ -5026,7 +5040,11 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          1
+          0.3
+        ],
+        "arms": [
+          "my",
+          "mx"
         ]
       },
       "placement": {
@@ -5051,7 +5069,10 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          1
+          0.3
+        ],
+        "arms": [
+          "py"
         ]
       },
       "placement": {
@@ -5076,7 +5097,11 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          1
+          0.3
+        ],
+        "arms": [
+          "my",
+          "py"
         ]
       },
       "placement": {
@@ -5101,7 +5126,11 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          1
+          0.3
+        ],
+        "arms": [
+          "mx",
+          "py"
         ]
       },
       "placement": {
@@ -5126,7 +5155,12 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          1
+          0.3
+        ],
+        "arms": [
+          "my",
+          "mx",
+          "py"
         ]
       },
       "placement": {
@@ -5151,7 +5185,10 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          1
+          0.3
+        ],
+        "arms": [
+          "px"
         ]
       },
       "placement": {
@@ -5176,7 +5213,11 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          1
+          0.3
+        ],
+        "arms": [
+          "my",
+          "px"
         ]
       },
       "placement": {
@@ -5201,7 +5242,11 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          1
+          0.3
+        ],
+        "arms": [
+          "mx",
+          "px"
         ]
       },
       "placement": {
@@ -5226,7 +5271,12 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          1
+          0.3
+        ],
+        "arms": [
+          "my",
+          "mx",
+          "px"
         ]
       },
       "placement": {
@@ -5251,7 +5301,11 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          1
+          0.3
+        ],
+        "arms": [
+          "py",
+          "px"
         ]
       },
       "placement": {
@@ -5276,7 +5330,12 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          1
+          0.3
+        ],
+        "arms": [
+          "my",
+          "py",
+          "px"
         ]
       },
       "placement": {
@@ -5301,7 +5360,12 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          1
+          0.3
+        ],
+        "arms": [
+          "mx",
+          "py",
+          "px"
         ]
       },
       "placement": {
@@ -5326,7 +5390,13 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          1
+          0.3
+        ],
+        "arms": [
+          "my",
+          "mx",
+          "py",
+          "px"
         ]
       },
       "placement": {
@@ -5351,7 +5421,7 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          1
+          0.45
         ]
       },
       "placement": {
@@ -5376,7 +5446,10 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          1
+          0.45
+        ],
+        "arms": [
+          "my"
         ]
       },
       "placement": {
@@ -5401,7 +5474,10 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          1
+          0.45
+        ],
+        "arms": [
+          "mx"
         ]
       },
       "placement": {
@@ -5426,7 +5502,11 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          1
+          0.45
+        ],
+        "arms": [
+          "my",
+          "mx"
         ]
       },
       "placement": {
@@ -5451,7 +5531,10 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          1
+          0.45
+        ],
+        "arms": [
+          "py"
         ]
       },
       "placement": {
@@ -5476,7 +5559,11 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          1
+          0.45
+        ],
+        "arms": [
+          "my",
+          "py"
         ]
       },
       "placement": {
@@ -5501,7 +5588,11 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          1
+          0.45
+        ],
+        "arms": [
+          "mx",
+          "py"
         ]
       },
       "placement": {
@@ -5526,7 +5617,12 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          1
+          0.45
+        ],
+        "arms": [
+          "my",
+          "mx",
+          "py"
         ]
       },
       "placement": {
@@ -5551,7 +5647,10 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          1
+          0.45
+        ],
+        "arms": [
+          "px"
         ]
       },
       "placement": {
@@ -5576,7 +5675,11 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          1
+          0.45
+        ],
+        "arms": [
+          "my",
+          "px"
         ]
       },
       "placement": {
@@ -5601,7 +5704,11 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          1
+          0.45
+        ],
+        "arms": [
+          "mx",
+          "px"
         ]
       },
       "placement": {
@@ -5626,7 +5733,12 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          1
+          0.45
+        ],
+        "arms": [
+          "my",
+          "mx",
+          "px"
         ]
       },
       "placement": {
@@ -5651,7 +5763,11 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          1
+          0.45
+        ],
+        "arms": [
+          "py",
+          "px"
         ]
       },
       "placement": {
@@ -5676,7 +5792,12 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          1
+          0.45
+        ],
+        "arms": [
+          "my",
+          "py",
+          "px"
         ]
       },
       "placement": {
@@ -5701,7 +5822,12 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          1
+          0.45
+        ],
+        "arms": [
+          "mx",
+          "py",
+          "px"
         ]
       },
       "placement": {
@@ -5726,7 +5852,13 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          1
+          0.45
+        ],
+        "arms": [
+          "my",
+          "mx",
+          "py",
+          "px"
         ]
       },
       "placement": {

@@ -206,3 +206,21 @@ fn taking_a_structure_down_gives_back_most_of_all_its_levels() {
         ]
     );
 }
+
+#[test]
+fn it_counts_how_many_times_a_price_is_covered() {
+    let cost = |item: &str, amount: u32| Cost {
+        item: item.to_owned(),
+        amount,
+    };
+    let items = world_items();
+    let mut bag = Inventory::new(4);
+    let _ = bag.add("wood", 25, &items);
+    let _ = bag.add("stone", 9, &items);
+    assert_eq!(times_affordable(&bag, &[cost("wood", 6)]), 4);
+    assert_eq!(
+        times_affordable(&bag, &[cost("wood", 6), cost("stone", 4)]),
+        2
+    );
+    assert_eq!(times_affordable(&bag, &[cost("fiber", 1)]), 0);
+}

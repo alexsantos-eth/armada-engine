@@ -506,7 +506,7 @@ Lista completa de lo que toca una entidad nueva (`mi_cosa`, tipo `beach`). Salta
 4. **Catálogo**: un blueprint en `lib/data/entities.json`:
    `{"id": "mi_cosa", "asset": {"sprite": "/assets/beach/block_mi_cosa.png"}, "shape": {"height": 1,
    "length": 1, "axis": "x", "collision": [1]}, "placement": {"surfaces": ["grass"]}}`. `height` en
-   bloques, `length` y `axis` salen de la huella, `collision` es la altura sólida por casilla.
+   bloques, `length` y `axis` salen de la huella, `collision` es el lado sólido por casilla, medido sobre lo que pisa el suelo (0,3 una cerca, 0,5 una torre, 0,7 a 0,9 una casa), y `arms` (`px`, `mx`, `py`, `my`) lo estira hasta esos lados en lo que corre, como cercas y muros.
    Extras de `asset`: `sway` (árboles), `fire` o `effect` (animadas, ver más abajo).
 5. **Dónde crece**: o un bioma la reclama en `lib/data/biomes.json`, o recibe un peso en
    `weights` de `lib/data/wfc.json` (obligatorio si ningún bioma la reclama: el test lo exige);

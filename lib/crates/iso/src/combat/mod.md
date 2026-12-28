@@ -63,7 +63,7 @@ El combate del juego: hordas de enemigos de arcilla que salen del suelo alrededo
 
 - [`parse_combat`](catalog.rs) — Lee y valida `data/combat.json` contra los items y los blueprints.
 - [`CombatCatalog`](catalog.rs) — `raider`, `structure`, `level`, `of_blueprint`, `refund` (lo que devuelve desmontar; [`refund_of`](catalog.rs) para cualquier coste) y `teach_dismantling` (se lo enseña al catálogo de items).
-- [`RaiderKind`](catalog.rs), [`StructureKind`](catalog.rs), [`Cost`](catalog.rs), [`affords`](catalog.rs), [`pay`](catalog.rs), [`price_of`](catalog.rs) — Qué hay, qué cuesta (tres cuartos con el mazo de albañil en mano) y cómo se paga.
+- [`RaiderKind`](catalog.rs), [`StructureKind`](catalog.rs), [`Cost`](catalog.rs), [`affords`](catalog.rs), [`times_affordable`](catalog.rs), [`pay`](catalog.rs), [`price_of`](catalog.rs) — Qué hay, qué cuesta (tres cuartos con el mazo de albañil en mano) y cómo se paga.
 - [`HelperKind`](catalog.rs), [`HELPER_KINDS`](catalog.rs) — Los oficios de los ayudantes, en el orden en que llegan.
 - [`Affliction`](catalog.rs) — El estado que puede dejar el golpe de un enemigo: cuál, con qué probabilidad, cuánto muerde y cuánto dura.
 - [`Loot`](catalog.rs) — Lo que puede soltar un enemigo: item, cantidad y probabilidad.

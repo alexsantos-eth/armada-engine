@@ -146,6 +146,9 @@ fn gpu_checks_run_on_a_real_opengl_context() {
             ("the ship haven scene plays", || {
                 play("pr-ship-haven").boxed_local()
             }),
+            ("the build news scene plays", || {
+                play("pr-build-news").boxed_local()
+            }),
             ("the raid trail scene plays", || {
                 play("pr-raid-trail").boxed_local()
             }),

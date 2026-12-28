@@ -112,11 +112,12 @@ la escena lo dice.
 { "raid": "turn" }                             // cambia el estilo de lo que se coloca
 { "raid": { "hold": true } }                   // mantiene pulsado el botón de construir (cercas y suelos siguen al andar); false lo suelta
 { "raid": { "put": { "entry": "hut", "look": 1, "at": [8, 14] } } }  // pone gratis una entrada de building.json
-{ "raid": "place" }                            // la construye en la casilla de delante (cuesta material)
+{ "raid": "place" }                            // la confirma: el jugador se aparta y se levanta en su casilla (cuesta material)
 { "raid": "cancel" }                           // deja de colocarla
 { "raid": { "upgrade": { "upgrade": "orbit", "ranks": 3 } } }  // da rangos de una mejora
 { "raid": { "boon": { "kind": "bomb", "at": [10, 13] } } }  // deja un potenciador: "fruit", "magnet" o "bomb"
 { "raid": { "ail": { "kind": "daze", "ticks": 200 } } }  // deja un estado al jugador, solo ese: "burn", "venom" o "daze"
+{ "raid": { "give": { "item": "wood", "amount": 20 } } }  // mete material en la mochila
 { "raid": { "learn": 60 } }                    // da experiencia: puede abrir el menú de mejora, que detiene la horda
 { "raid": { "pick": 0 } }                      // elige la tarjeta 0 de ese menú
 { "pack": "open" }                             // el panel de la mochila: "open", "items", "tools", "build", "close"

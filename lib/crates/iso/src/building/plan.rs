@@ -1,6 +1,8 @@
 use super::catalog::{BuildEntry, BuildGroup, Raised};
 use crate::entities::{Entity, EntityBlueprint, get_entity_footprint_for, placement_by_hand};
 use crate::grid::{ChunkCoord, WorldCoord, WorldRect, chunks_in_rect, to_chunk_coord};
+use crate::player::physics::PLAYER_RADIUS;
+use crate::projection::GridPoint;
 use crate::terrain::TerrainMaterial;
 use crate::world::ChunkManager;
 
@@ -8,6 +10,12 @@ use crate::world::ChunkManager;
 pub const NEEDS_REACH: i32 = 12;
 /// Columns the widest entity covers from its anchor.
 const FOOTPRINT_MOST: i32 = 8;
+/// Columns past the edge of its cells the player walks before what they are placing follows them.
+pub const ANCHOR_HOLDS: f64 = 0.2;
+/// Columns of detour a block up or down is worth when walking off what goes up.
+const CLIMB_COSTS: f64 = 2.0;
+/// Columns closer a way out counts for each column it is towards the viewer, so what goes up hides nobody.
+const NEAR_VIEWER: f64 = 0.15;
 
 impl BuildEntry {
     /// The blueprint of its look number `look`, going round; `None` for a surface.
@@ -58,17 +66,48 @@ pub fn has_needs(manager: &ChunkManager, group: &BuildGroup, cell: WorldCoord) -
         })
 }
 
-/// The anchor of something of `size` that stands right beside `under`, towards `side`.
-pub fn anchor_beside(under: WorldCoord, side: (i32, i32), size: (i32, i32)) -> WorldCoord {
-    let along = |from: i32, step: i32, size: i32| match step {
-        1 => from + 1,
-        -1 => from - size,
-        _ => from - (size - 1) / 2,
+/// The anchor of something of `size` with a player at `point` in its middle, or `held` until they are off it.
+pub fn anchor_under(point: GridPoint, size: (i32, i32), held: Option<WorldCoord>) -> WorldCoord {
+    let along = |at: f64, size: i32, held: Option<i32>| {
+        let middle = at - f64::from(size - 1) / 2.0;
+        held.filter(|held| (middle - f64::from(*held)).abs() <= 0.5 + ANCHOR_HOLDS)
+            .unwrap_or_else(|| middle.round() as i32)
     };
     WorldCoord {
-        x: along(under.x, side.0, size.0),
-        y: along(under.y, side.1, size.1),
+        x: along(point.x, size.0, held.map(|held| held.x)),
+        y: along(point.y, size.1, held.map(|held| held.y)),
     }
+}
+
+/// Whether a player at `point` is off all the cells of something of `size` anchored on `cell`.
+pub fn is_off(point: GridPoint, cell: WorldCoord, size: (i32, i32)) -> bool {
+    let off = |at: f64, first: i32, size: i32| {
+        at <= f64::from(first) - 0.5 - PLAYER_RADIUS
+            || at >= f64::from(first + size) - 0.5 + PLAYER_RADIUS
+    };
+    off(point.x, cell.x, size.0) || off(point.y, cell.y, size.1)
+}
+
+/// The nearest cell beside something of `size` on `cell` that `climb` lets a player at `point` walk out to.
+pub fn way_out(
+    point: GridPoint,
+    cell: WorldCoord,
+    size: (i32, i32),
+    climb: impl Fn(WorldCoord) -> Option<i32>,
+) -> Option<WorldCoord> {
+    let at = |x: i32, y: i32| WorldCoord { x, y };
+    let across =
+        (cell.x..cell.x + size.0).flat_map(|x| [at(x, cell.y + size.1), at(x, cell.y - 1)]);
+    let along = (cell.y..cell.y + size.1).flat_map(|y| [at(cell.x + size.0, y), at(cell.x - 1, y)]);
+    let cost = |to: WorldCoord, climb: i32| {
+        let far = (f64::from(to.x) - point.x).hypot(f64::from(to.y) - point.y);
+        far + CLIMB_COSTS * f64::from(climb.abs()) - NEAR_VIEWER * f64::from(to.x + to.y)
+    };
+    across
+        .chain(along)
+        .filter_map(|to| climb(to).map(|climb| (cost(to, climb), to)))
+        .min_by(|one, other| one.0.total_cmp(&other.0))
+        .map(|(_, to)| to)
 }
 
 /// The level `blueprint` would stand at anchored on `cell`, if it fits there with what already stands.

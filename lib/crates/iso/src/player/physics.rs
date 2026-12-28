@@ -191,7 +191,7 @@ pub struct PlayerObstacle {
     pub elevation: Option<f64>,
     /// Side of the square it blocks, as a fraction of the block.
     pub collision_at: Option<f64>,
-    /// Where that square is centred, for a body that moves (a character walking by).
+    /// Where that square is centred, when it is not the middle of the column.
     pub centre: Option<GridPoint>,
 }
 

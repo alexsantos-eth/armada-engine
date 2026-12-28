@@ -493,6 +493,13 @@
       "pad": 24,
       "slice": 0
     },
+    "alert": {
+      "file": "ui/alert.png",
+      "width": 104,
+      "height": 104,
+      "pad": 24,
+      "slice": 0
+    },
     "cell_free": {
       "file": "ui/cell_free.png",
       "width": 368,

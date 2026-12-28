@@ -102,6 +102,12 @@ fn validate_blueprint(blueprint: &EntityBlueprint) -> Result<(), CatalogError> {
                 .to_owned(),
         });
     }
+    if !blueprint.shape.arms.is_empty() && (cells != 1 || blueprint.shape.whole_collision) {
+        return Err(CatalogError::InvalidShape {
+            id: blueprint.id.clone(),
+            reason: "arms are for a collision on a single cell".to_owned(),
+        });
+    }
     if blueprint.placement.surfaces.is_empty() {
         return Err(CatalogError::InvalidPlacement {
             id: blueprint.id.clone(),

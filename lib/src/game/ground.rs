@@ -27,15 +27,17 @@ impl PlayerGround for ChunkGround<'_> {
                 iso::entities::get_entity_footprint_for(entity)
                     .contains(&iso::grid::WorldCoord { x, y })
             })
-            .map(|entity| {
-                let collision = entity.collision_at(x, y);
-                PlayerObstacle {
-                    walkable: entity.walkable(),
-                    height: Some(entity.height() as f64),
-                    elevation: Some(entity.elevation() as f64),
-                    collision_at: Some(collision),
-                    centre: entity.collision_centre(x, y),
-                }
+            .flat_map(|entity| {
+                entity
+                    .collision_squares(x, y)
+                    .into_iter()
+                    .map(|square| PlayerObstacle {
+                        walkable: entity.walkable(),
+                        height: Some(entity.height() as f64),
+                        elevation: Some(entity.elevation() as f64),
+                        collision_at: Some(square.side),
+                        centre: Some(square.centre),
+                    })
             })
             .collect()
     }

@@ -487,6 +487,15 @@ pub fn affords(inventory: &Inventory, cost: &[Cost]) -> bool {
         .all(|part| inventory.count(&part.item) >= part.amount)
 }
 
+/// How many times `inventory` holds what `cost` asks for.
+pub fn times_affordable(inventory: &Inventory, cost: &[Cost]) -> u32 {
+    cost.iter()
+        .filter(|part| part.amount > 0)
+        .map(|part| inventory.count(&part.item) / part.amount)
+        .min()
+        .unwrap_or(u32::MAX)
+}
+
 /// Takes `cost` out of `inventory`, all of it or nothing.
 pub fn pay(inventory: &mut Inventory, cost: &[Cost]) -> bool {
     affords(inventory, cost)

@@ -584,6 +584,17 @@ button.ac-slot:hover { transform: translateY(-3px) rotate(-1.5deg); }
 .ac-place__glyph path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .ac-place__glyph path:first-child { stroke: var(--ac-ink); stroke-width: 19; }
 .ac-place__glyph path:last-child { stroke: var(--ac-cream); stroke-width: 9; }
+.ac-alert {
+  --ac-fill: var(--ac-red);
+  width: 28px;
+  height: 28px;
+  box-sizing: border-box;
+}
+.ac-alert::before {
+  border-width: var(--ac-line-thin);
+  border-radius: 50%;
+  box-shadow: 1px 2px 0 var(--ac-ink), var(--ac-clay-small);
+}
 .ac-cell { width: 160px; height: 80px; display: block; overflow: visible; }
 .ac-cell path { fill: none; stroke-linejoin: round; stroke-linecap: round; }
 .ac-cell path:first-child { stroke: var(--ac-ink); stroke-width: 9; }
