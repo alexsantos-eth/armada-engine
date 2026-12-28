@@ -24,6 +24,7 @@ igual que en Netlify.
 
 `tests` y `Coverage` no corren todo en cada PR:
 
+- **Dependencias optimizadas:** `[profile.dev.package."*"]` de `lib/Cargo.toml` compila las librerías externas con `opt-level = 2` también en las pruebas. Las escenas de `gpu_check` pasan casi todo su tiempo leyendo PNG: sin esto cada una tarda unas seis veces más y el check `tests` llega a su límite de 30 minutos.
 - **PR contra `iso-rust`:** solo los tests de los módulos cuyos `.rs` (o `.test.rs`) cambia. El script `.github/scripts/select-tests.sh` convierte `lib/src/a/b.rs` en el filtro `a::b::` (un `mod.rs` vale por su carpeta). Si toca código del cliente (`lib/src/`), añade también `rendering::gpu_check`, el único test que juega escenas enteras.
 - **Etiqueta `full-test`:** con ella el PR corre todos los tests (poner o quitar la etiqueta relanza el CI).
 - **Todo push a `iso-rust` (cada merge):** todos los tests y el piso de cobertura.
