@@ -93,3 +93,11 @@ fn points_land_on_what_is_under_them() {
     assert_eq!(layout.hit(slot.x, slot.y), PackHit::Panel);
     assert_eq!(layout.hit(2.0, 2.0), PackHit::Outside);
 }
+
+#[test]
+fn the_build_rows_shrink_to_fit_a_low_screen() {
+    let low = PackLayout::new(740.0, 330.0, 6, 3);
+    let last = low.build_rows[BUILD_ROWS - 1];
+    assert!(last.y + last.h <= 330.0 - 8.0);
+    assert!(last.h < PackLayout::new(740.0, 700.0, 6, 3).build_rows[0].h);
+}

@@ -20,8 +20,9 @@ const GAP: f32 = 8.0;
 const SLOT_MAX: f32 = 64.0;
 /// A tool row's height.
 pub(crate) const TOOL_ROW: f32 = 58.0;
-/// A row of the build list's height.
+/// The tallest a row of the build list gets, and the shortest on a low screen.
 const BUILD_ROW: f32 = 64.0;
+const BUILD_ROW_MIN: f32 = 46.0;
 
 /// The lists the panel shows.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -72,7 +73,9 @@ impl PackLayout {
         let rows = slot_count.max(1).div_ceil(columns);
         let grid_h = rows as f32 * slot_h + (rows - 1) as f32 * GAP;
         let tools_h = tool_count.max(1) as f32 * TOOL_ROW + (tool_count.max(1) - 1) as f32 * GAP;
-        let builds_h = BUILD_ROWS as f32 * (BUILD_ROW + GAP) - GAP;
+        let room = height - 2.0 * (SCREEN_MARGIN + PAD) - TAB_HEIGHT - GAP;
+        let build_row = ((room + GAP) / BUILD_ROWS as f32 - GAP).clamp(BUILD_ROW_MIN, BUILD_ROW);
+        let builds_h = BUILD_ROWS as f32 * (build_row + GAP) - GAP;
         let content_h = grid_h.max(tools_h).max(builds_h);
         let panel_h = PAD + TAB_HEIGHT + GAP + content_h + PAD;
         let panel = Rect::new(
@@ -119,8 +122,8 @@ impl PackLayout {
             .collect();
         let build_rows = (0..BUILD_ROWS)
             .map(|index| {
-                let row = content_top + index as f32 * (BUILD_ROW + GAP);
-                Rect::new(panel.x + PAD, row, inner_w, BUILD_ROW)
+                let row = content_top + index as f32 * (build_row + GAP);
+                Rect::new(panel.x + PAD, row, inner_w, build_row)
             })
             .collect();
         let content = Rect::new(panel.x + PAD, content_top, inner_w, content_h);
