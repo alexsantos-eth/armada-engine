@@ -35,6 +35,7 @@ lib/crates/iso/src/combat/*         | pr-raid pr-raid-feel pr-raid-menus
 lib/data/combat.json                | pr-raid pr-raid-menus
 lib/assets/raider-*/*               | pr-raid pr-raid-feel
 lib/assets/defence/*                | pr-raid pr-raid-menus
+lib/assets/turret/*                 | pr-raid pr-raid-feel
 lib/src/ui/combat_draw*             | pr-raid-menus
 
 # Player and camera

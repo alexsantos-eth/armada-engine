@@ -24,7 +24,7 @@ use crate::game::config::{
     PLAYER_FLIP_SHEET, PLAYER_FRONT_LAYER, PLAYER_GATHER_SHEET, PLAYER_IDLE_SHEET,
     PLAYER_JETPACK_DEPTH, PLAYER_JETPACK_SHEET, PLAYER_JUMP_SHEET, PLAYER_SCALE, PLAYER_SWIM_SHEET,
     PLAYER_THROW_SHEET, PLAYER_THROW_WALK_SHEET, PLAYER_WALK_SHEET, PLAYER_XRAY, SceneMetrics,
-    chop_sheet,
+    TURRET_DEPTH, chop_sheet,
 };
 use crate::game::frame::FrameView;
 use crate::game::ground::{WaterField, WaterStamp};
@@ -1065,6 +1065,32 @@ impl Game {
                         .is_some_and(|player| standing.hides(player, projection.tile_height));
                 let opacity = self.occlusion.opacity(entity.id(), covering) as f32;
                 let first_band = self.draws.len();
+                if let Some(layers) = self.turret_layers(entity, anchor, projection) {
+                    let key = scene_key(x, y, elevation, ENTITY_LAYER, projection.tile_height);
+                    for (step, (texture, frame, layout)) in layers.into_iter().enumerate() {
+                        let key = DrawKey {
+                            depth: key.depth + step as f64 * TURRET_DEPTH,
+                            ..key
+                        };
+                        let draw = match &shade {
+                            Some(shade) => {
+                                SpriteDraw::shaded(key, texture, frame, layout, shade.clone())
+                            }
+                            None => SpriteDraw::band(key, texture, frame, layout, None),
+                        };
+                        self.draws.push(draw.see_through(opacity));
+                    }
+                    read_as_one(&mut self.draws[first_band..]);
+                    reflect_entity(
+                        &self.atlas,
+                        &mut self.draws,
+                        entity,
+                        (entity_texture, frame, layout),
+                        (anchor, elevation),
+                        (projection, water),
+                    );
+                    continue;
+                }
                 for ((cell_x, cell_y), band) in standing.pieces() {
                     let key = scene_key(
                         cell_x,

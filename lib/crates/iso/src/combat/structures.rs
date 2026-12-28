@@ -29,7 +29,7 @@ pub struct Structure {
     pub shaken: u32,
     /// Ticks until it is put together; meanwhile it does nothing.
     pub rising: u32,
-    /// Ticks the recoil of its last blow still shows, and where that blow went.
+    /// Ticks the recoil of its last blow still shows, and the way it looks: to its raider.
     pub recoil: u32,
     pub aim: GridPoint,
 }
@@ -99,6 +99,11 @@ impl Structure {
     /// Kicks back from a blow sent towards `to`.
     pub fn kick(&mut self, to: GridPoint) {
         self.recoil = RECOIL_TICKS;
+        self.face(to);
+    }
+
+    /// Looks towards `to`.
+    pub fn face(&mut self, to: GridPoint) {
         if let Some(way) = direction(self.at(), to) {
             self.aim = way;
         }

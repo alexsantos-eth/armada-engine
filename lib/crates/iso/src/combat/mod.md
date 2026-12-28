@@ -10,7 +10,7 @@ El combate del juego: hordas de enemigos de arcilla que salen del suelo alrededo
 - **El jugador** (`hero.rs`). Ataca solo (`blows.rs`): piedras al más cercano y, según las mejoras, cocos que giran. `winds_up` avisa de hacia dónde va la próxima piedra para que el brazo se cargue. Elegir una mejora suelta una onda (`NOVA_RADIUS`) que empuja a los de cerca. Cada nivel ofrece tres mejoras al azar (sembrado) de nueve, con cinco rangos. Se cura solo tras un rato sin golpes o junto a una baliza.
 - **La llama del jugador** (`wisp.rs`). Pelea desde el principio: se carga (`POISE_TICKS`), salta sobre un enemigo, estalla, lo prende y vuelve, o encadena más saltos según el rango de «Llama viva». Cada estado es un `WispAct`; el cliente solo la dibuja donde dice `shown`.
 - **Lo que vuela** (`shots.rs`). Piedras, dardos y rocas van en arco y despacio, para que se vean venir (`ShotKind::speed`, `lob`). Siguen a su blanco; si cae antes, la piedra pega a quien ocupe su sitio (`GRAZE_RADIUS`). Nadie dispara a un enemigo que ya tiene encima un tiro que lo tumba (`unspoken`).
-- **Defensas** (`structures.rs`). Torre de dardos (rápida, un blanco), catapulta (lenta, en área) y tótem de resina (frena), con tres niveles; la baliza cura, dobla el botín y es donde se despierta. Se reparan solas entre hordas. Al construir se montan pieza a pieza (`BUILD_TICKS`, `RAISE_TICKS` al subir de nivel) y no trabajan hasta acabar; al disparar retroceden (`RECOIL_TICKS`, `aim`).
+- **Defensas** (`structures.rs`). Torre de dardos (rápida, un blanco), catapulta (lenta, en área) y tótem de resina (frena), con tres niveles; la baliza cura, dobla el botín y es donde se despierta. Se reparan solas entre hordas. Al construir se montan pieza a pieza (`BUILD_TICKS`, `RAISE_TICKS` al subir de nivel) y no trabajan hasta acabar; al disparar retroceden (`RECOIL_TICKS`). Una torre mira siempre (`aim`) al enemigo al que va a disparar, también mientras recarga y desde `LOOKOUT` casillas más allá de su alcance.
 - **Caer** no quita nada: la horda se retira, se repite tras una pausa y el jugador despierta en su baliza más cercana (o donde cayó).
 
 **Dificultad.** Ajustada con partidas simuladas de 14 hordas: quieto y sin torres se cae entre la 3 y la 5; con un campamento de nivel 1 se aguanta hasta la 7–9; con uno de nivel 3, las 14.
@@ -64,5 +64,5 @@ El combate del juego: hordas de enemigos de arcilla que salen del suelo alrededo
 
 - [`Shot`](shots.rs), [`Launch`](shots.rs) — Lo que vuela, que sigue a su blanco.
 - [`Sparks`](sparks.rs) — Las chispas de experiencia, con imán; llenas, las nuevas se funden con la más cercana.
-- [`Structure`](structures.rs) — Una defensa en pie: nivel, vida, recarga, montaje (`works`) y retroceso (`kick`).
+- [`Structure`](structures.rs) — Una defensa en pie: nivel, vida, recarga, montaje (`works`) retroceso (`kick`) y hacia dónde mira (`face`).
 - [`with_combat`](part.rs), [`saved_combat`](part.rs) — La parte del guardado.

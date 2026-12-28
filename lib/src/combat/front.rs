@@ -8,6 +8,7 @@ use super::fx::Fx;
 use super::menu::LevelMenu;
 use super::raider_view::RaiderViews;
 use super::toss::Toss;
+use super::turret::Turrets;
 
 /// Real milliseconds the experience bar stays up after the last spark, out of a raid.
 const XP_SHOWN_MS: f64 = 4000.0;
@@ -32,6 +33,8 @@ pub(crate) struct Front {
     pub(crate) fx: Fx,
     /// The throw the player is in the middle of.
     pub(crate) toss: Toss,
+    /// Where the towers that aim are looking.
+    pub(crate) turrets: Turrets,
     /// The upgrade menu a new level opens.
     pub(crate) menu: LevelMenu,
     /// The health bars of this frame, gathered while the figures are laid out.
@@ -58,6 +61,7 @@ impl Front {
             views: RaiderViews::default(),
             fx: Fx::default(),
             toss: Toss::default(),
+            turrets: Turrets::default(),
             menu: LevelMenu::default(),
             bars: Vec::new(),
             chips: Vec::new(),
@@ -88,6 +92,7 @@ impl Front {
         self.xp_ms = (self.xp_ms - elapsed_ms).max(0.0);
         self.fx.advance(elapsed_ms);
         self.toss.advance(elapsed_ms);
+        self.turrets.advance(self.fight.structures(), elapsed_ms);
         self.heard.clear();
         self.took_press = false;
     }

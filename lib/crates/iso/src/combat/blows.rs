@@ -11,6 +11,8 @@ use crate::projection::GridPoint;
 pub const HERO_HAND: f64 = 0.62;
 /// Height a tower shoots from, over the ground.
 pub const TOWER_TOP: f64 = 1.25;
+/// Columns past its range a tower already looks at whoever comes.
+const LOOKOUT: f64 = 2.0;
 /// The player's stones: reach, damage, ticks between two throws.
 const SLING_RANGE: f64 = 5.0;
 const SLING_DAMAGE: f64 = 5.0;
@@ -296,15 +298,16 @@ impl Combat {
         }
     }
 
-    /// A tower's turn: once it is loaded, a shot at the nearest raider.
+    /// A tower's turn: it looks at the raider it will shoot and, once it is loaded, shoots it.
     fn shoot(&mut self, index: usize, one: &Structure, stats: &StructureLevel, kind: ShotKind) {
-        if one.cooldown > 0 {
-            return;
-        }
-        let Some(&target) = self.unspoken(one.at(), stats.range, 1).first() else {
+        let Some(&target) = self.unspoken(one.at(), stats.range + LOOKOUT, 1).first() else {
             return;
         };
         let to = self.raiders[target].at;
+        self.structures[index].face(to);
+        if one.cooldown > 0 || distance(one.at(), to) > stats.range {
+            return;
+        }
         let launch = Launch {
             kind,
             from: one.at(),

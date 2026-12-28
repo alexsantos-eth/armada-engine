@@ -136,6 +136,13 @@
       "pad": 0,
       "slice": 0
     },
+    "ail_burn": {
+      "file": "ui/ail_burn.png",
+      "width": 32,
+      "height": 32,
+      "pad": 0,
+      "slice": 0
+    },
     "hotbar": {
       "file": "ui/hotbar.png",
       "width": 408,

@@ -202,6 +202,8 @@ pub fn raider_art(kind: iso::combat::RaiderKind) -> RaiderArt {
 pub const RAIDER_SCALE: f64 = PLAYER_SCALE / 0.8;
 /// Depth added to the jetpack over the body, so the pack draws right after it.
 pub const PLAYER_JETPACK_DEPTH: f64 = 0.00001;
+/// Depth added to the machine of a tower over its body, so it draws right after it.
+pub const TURRET_DEPTH: f64 = 0.00001;
 /// How hard a landing must hit, in blocks per tick of impact, before it makes a sound.
 pub const LAND_SOUND_MIN_IMPACT: f64 = 0.1;
 /// Columns per tick into a body at which a bump sounds at full volume.

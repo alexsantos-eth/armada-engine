@@ -23,7 +23,7 @@ fn tower(kind: StructureKind) -> Structure {
 #[test]
 fn a_structure_at_rest_has_no_stance() {
     assert_eq!(
-        stance_of(&tower(StructureKind::Beacon), 0.0, PROJECTION),
+        stance_of(&tower(StructureKind::Beacon), (0.0, 1.0), PROJECTION),
         None
     );
 }
@@ -33,10 +33,10 @@ fn a_shot_kicks_it_away_from_where_it_went() {
     let mut one = tower(StructureKind::BoulderTower);
     one.kick(GridPoint { x: 5.0, y: 0.0 });
     let aim = project_grid_point(GridPoint { x: 1.0, y: 0.0 }, PROJECTION).x - PROJECTION.origin_x;
-    let stance = stance_of(&one, 0.0, PROJECTION).unwrap();
+    let stance = stance_of(&one, (0.0, 1.0), PROJECTION).unwrap();
     assert!(stance.shift.0 * aim < 0.0 && stance.scale.y < 1.0);
     one.recoil = 1;
-    let later = stance_of(&one, 0.5, PROJECTION).unwrap();
+    let later = stance_of(&one, (0.5, 1.0), PROJECTION).unwrap();
     assert!(later.shift.0.abs() < stance.shift.0.abs());
 }
 
@@ -44,7 +44,7 @@ fn a_shot_kicks_it_away_from_where_it_went() {
 fn a_totem_only_squeezes_when_it_stings() {
     let mut one = tower(StructureKind::ResinTotem);
     one.kick(one.at());
-    let stance = stance_of(&one, 0.0, PROJECTION).unwrap();
+    let stance = stance_of(&one, (0.0, 1.0), PROJECTION).unwrap();
     assert_eq!(stance.shift.0, 0.0);
     assert!(stance.scale.y < 1.0 && stance.scale.x > 1.0);
 }
@@ -59,7 +59,7 @@ fn a_shaken_one_swings_and_a_raised_one_bounces() {
     let mut tallest = 0.0_f64;
     for left in 1..=RAISE_TICKS {
         one.rising = left;
-        tallest = tallest.max(stance_of(&one, 0.0, PROJECTION).unwrap().scale.y);
+        tallest = tallest.max(stance_of(&one, (0.0, 1.0), PROJECTION).unwrap().scale.y);
     }
     assert!(tallest > 1.05);
 }

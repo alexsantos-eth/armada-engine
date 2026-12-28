@@ -32,10 +32,10 @@ fn kick_of(recoil: u32, alpha: f64) -> f64 {
     left * left
 }
 
-/// The stance of `one`, `alpha` of the way between two ticks, or `None` while it just stands.
+/// The stance of what kicks back by `share`, `alpha` of the way between two ticks; `None` while it just stands.
 pub(crate) fn stance_of(
     one: &Structure,
-    alpha: f64,
+    (alpha, share): (f64, f64),
     projection: ProjectionConfig,
 ) -> Option<Stance> {
     if one.shaken == 0 && one.recoil == 0 && one.rising == 0 {
@@ -47,11 +47,11 @@ pub(crate) fn stance_of(
     let back = if one.kind == StructureKind::ResinTotem {
         0.0
     } else {
-        KICK * kick
+        KICK * kick * share
     };
     let left = ((f64::from(one.rising) - alpha) / f64::from(RAISE_TICKS)).clamp(0.0, 1.0);
     let bounce = STRETCH * left * (left * 1.5 * std::f64::consts::TAU).sin();
-    let tall = 1.0 + bounce - SQUASH * kick;
+    let tall = 1.0 + bounce - SQUASH * kick * share;
     Some(Stance {
         shift: (
             swing_of(one.shaken, alpha) * projection.tile_width - (aimed.x - origin.x) * back,
