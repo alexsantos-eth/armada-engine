@@ -30,7 +30,11 @@ fn walked(rank: u8) -> (usize, bool) {
     let (mut most, mut burnt) = (0, false);
     for tick in 0..700 {
         let turn = f64::from(tick) * 0.04;
-        combat.step(&catalog, &MEADOW, hero_at(3.0 * turn.cos(), 3.0 * turn.sin()));
+        combat.step(
+            &catalog,
+            &MEADOW,
+            hero_at(3.0 * turn.cos(), 3.0 * turn.sin()),
+        );
         combat.choose(0);
         most = most.max(combat.embers().len());
         burnt |= combat

@@ -60,7 +60,12 @@ fn the_bolt_of_a_spire_leaps_between_them_and_no_further_than_its_chain() {
 fn a_barricade_draws_their_blows_and_stings_back() {
     let (events, combat) = defended(StructureKind::Barricade, 2, 900);
     assert!(hurt_by(&events, Blow::Thorns));
-    assert!(combat.structures().iter().all(|one| one.kind == StructureKind::Barricade));
+    assert!(
+        combat
+            .structures()
+            .iter()
+            .all(|one| one.kind == StructureKind::Barricade)
+    );
 }
 
 #[test]

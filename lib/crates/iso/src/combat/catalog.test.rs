@@ -166,7 +166,10 @@ fn every_raider_may_leave_something_and_the_king_always_does() {
 #[test]
 fn a_raider_cannot_leave_what_is_no_item() {
     assert_eq!(
-        broken("\"item\": \"horn\", \"amount\": 1", "\"item\": \"tooth\", \"amount\": 1"),
+        broken(
+            "\"item\": \"horn\", \"amount\": 1",
+            "\"item\": \"tooth\", \"amount\": 1"
+        ),
         CombatError::UnknownItem("tooth".to_owned())
     );
 }

@@ -378,7 +378,7 @@ impl Fx {
             self.embers(*at, 5, (0.8, 2.2), tones, still);
         }
         if let Some(first) = path.first() {
-            self.flash(*first, tones, (0.5, 0.8, 220.0));
+            self.flash(*first, tones, (0.32, 0.8, 220.0));
         }
         if self.bolts.len() < BOLTS_MAX {
             self.bolts.push(Bolt {
@@ -439,11 +439,7 @@ impl Fx {
         self.ring(foot, tones.1, (0.9, 0.8, 380.0));
         for step in 0..12 {
             let angle = std::f64::consts::TAU * f64::from(step) / 12.0;
-            let speed = [
-                angle.cos() * 0.35,
-                angle.sin() * 0.35,
-                self.range(0.9, 1.9),
-            ];
+            let speed = [angle.cos() * 0.35, angle.sin() * 0.35, self.range(0.9, 1.9)];
             let life = self.range(420.0, 700.0);
             self.push(Look::Ember(tones), at, speed, (0.055, 0.1, 0.9, life));
         }

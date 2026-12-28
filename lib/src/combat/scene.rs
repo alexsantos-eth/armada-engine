@@ -337,8 +337,7 @@ impl Game {
     ) {
         let projection = view.projection;
         let foot = player_feet(at, height, projection);
-        let Some((frame, layout)) = self.atlas.standing(sprite, foot, projection.tile_width)
-        else {
+        let Some((frame, layout)) = self.atlas.standing(sprite, foot, projection.tile_width) else {
             return;
         };
         let texture = self.atlas.asset(sprite).map_or(0, |asset| asset.texture);
@@ -473,9 +472,8 @@ impl Game {
             let key = self.figure_draw_key(at, boon.level, projection.tile_height);
             let strength = 0.45 * boon.strength() as f32;
             let from = self.emissive.len();
-            self.emissive.push(
-                SpriteDraw::glow(key, halo, colour(tone, strength)).hidden_by_scene(None),
-            );
+            self.emissive
+                .push(SpriteDraw::glow(key, halo, colour(tone, strength)).hidden_by_scene(None));
             light_by_day(
                 (&mut self.draws, &mut self.emissive),
                 from,
@@ -494,7 +492,10 @@ impl Game {
                 self.figure_draw_key(ember.at, ember.level, projection.tile_height),
                 over(ember.at, ember.level),
                 (size, size),
-                (self.wind_ms, ember.at.x * 0.37 + ember.at.y * 0.71 + index as f64 * 0.01),
+                (
+                    self.wind_ms,
+                    ember.at.x * 0.37 + ember.at.y * 0.71 + index as f64 * 0.01,
+                ),
                 projection,
                 &mut self.emissive,
             );

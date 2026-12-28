@@ -643,9 +643,10 @@ impl Game {
     /// Takes what level `level` of `kind` costs out of the inventory.
     fn pay_level(&mut self, kind: StructureKind, level: u8) -> bool {
         let cheap = self.builds_cheap();
-        self.combat.catalog.level(kind, level).is_some_and(|level| {
-            pay(&mut self.carried.inventory, &price_of(&level.cost, cheap))
-        })
+        self.combat
+            .catalog
+            .level(kind, level)
+            .is_some_and(|level| pay(&mut self.carried.inventory, &price_of(&level.cost, cheap)))
     }
 
     /// Puts a structure of `kind` at `level` on `cell`, free of charge; tells whether it fits there.

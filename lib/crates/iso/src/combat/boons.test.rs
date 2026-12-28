@@ -16,7 +16,11 @@ fn a_roll_falls_on_every_boon_by_its_share() {
     assert_eq!(BoonKind::rolled(1.0), BoonKind::Fruit);
     let shares: f64 = BOONS.iter().map(|(_, share)| share).sum();
     assert!((shares - 1.0).abs() < 1e-9);
-    assert!(BOONS.iter().all(|(kind, _)| kind.key().starts_with("boon_")));
+    assert!(
+        BOONS
+            .iter()
+            .all(|(kind, _)| kind.key().starts_with("boon_"))
+    );
 }
 
 #[test]
@@ -26,7 +30,10 @@ fn a_fruit_comes_to_the_player_and_mends_them() {
     let mut combat = Combat::restored(1, hero, 1, Vec::new());
     let hurt = combat.hero.share();
     combat.leave_boon(BoonKind::Fruit, GridPoint { x: 1.5, y: 0.0 }, 0.0);
-    assert!(watch(&mut combat, BOON_HANGS - 1).is_empty(), "it lands first");
+    assert!(
+        watch(&mut combat, BOON_HANGS - 1).is_empty(),
+        "it lands first"
+    );
     let events = watch(&mut combat, 30);
     assert!(events.contains(&CombatEvent::BoonTaken {
         kind: BoonKind::Fruit

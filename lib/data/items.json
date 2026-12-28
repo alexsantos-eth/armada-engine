@@ -85,13 +85,7 @@
       "pieces": [
         "leaf_block",
         "leaf_tuft"
-      ],
-      "loose": {
-        "surfaces": [
-          "grass"
-        ],
-        "weight": 8
-      }
+      ]
     },
     {
       "id": "mushroom",

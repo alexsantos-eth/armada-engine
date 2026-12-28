@@ -2,8 +2,8 @@
 
 use super::*;
 use crate::combat::arena::tests::{MEADOW, hero_at};
-use crate::combat::catalog::tests::content;
 use crate::combat::catalog::StructureKind;
+use crate::combat::catalog::tests::content;
 use crate::combat::hero::Hero;
 use crate::combat::structures::BUILD_TICKS;
 use crate::grid::WorldCoord;

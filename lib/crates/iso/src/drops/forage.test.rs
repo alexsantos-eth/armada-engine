@@ -5,8 +5,7 @@ use crate::combat::catalog::tests::world_items;
 
 /// The pieces the game ships with.
 fn looks() -> PartsCatalog {
-    crate::debris::parse_parts(include_str!("../../../../content/json/entity-parts.json"))
-        .unwrap()
+    crate::debris::parse_parts(include_str!("../../../../content/json/entity-parts.json")).unwrap()
 }
 
 /// Walks `columns` along x over `surface`, a step at a time.
@@ -47,7 +46,11 @@ fn walking_brings_new_ones_and_forgets_those_left_behind() {
     let drops = walked(60, Some(TerrainMaterial::Sand));
     let count = drops.loose().count();
     assert!(count > 3 && count <= LOOSE_MAX, "{count}");
-    assert!(drops.loose().all(|one| (one.at.x - 60.0).hypot(one.at.y) <= LOOSE_LOST + LOOSE_EVERY));
+    assert!(
+        drops
+            .loose()
+            .all(|one| (one.at.x - 60.0).hypot(one.at.y) <= LOOSE_LOST + LOOSE_EVERY)
+    );
 }
 
 #[test]
