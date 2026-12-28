@@ -23,6 +23,7 @@ fn shot(catalog: &CombatCatalog, kind: ShotKind) -> Shot {
         height: 0.5,
         damage: 1.0,
         splash: 0.0,
+        venom: 0.0,
     };
     let mut shot = Shot::at_raider(launch, &raider);
     let _ = shot.fly(&[raider]);

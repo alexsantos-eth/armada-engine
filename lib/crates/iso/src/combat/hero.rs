@@ -1,5 +1,8 @@
+use super::ailments::{Ailment, Ailments, VENOM_SLOWS};
 use super::catalog::StructureKind;
+use super::raider::turned;
 use crate::player::DustRandom;
+use crate::projection::GridPoint;
 use crate::terrain::derive_seed;
 
 /// Health a new player has.
@@ -9,6 +12,10 @@ pub const MEND_AFTER: u32 = 100;
 pub const MEND_STEP: f64 = 0.2;
 /// Ticks after a blow in which no other lands.
 pub const HERO_GRACE: u32 = 8;
+/// The health an ailment always leaves the player.
+const AILMENT_LEAVES: f64 = 1.0;
+/// What a daze multiplies the time between the player's blows by.
+const DAZE_DRAGS: f64 = 1.5;
 /// How many upgrades a new level offers.
 pub const OFFER_SIZE: usize = 3;
 /// The highest level of each upgrade.
@@ -46,10 +53,14 @@ pub enum Upgrade {
     Storm,
     /// Embers left behind on the way, which set fire to whoever steps on them.
     Trail,
+    /// Stones dipped in bitter sap, which poison.
+    Toxin,
+    /// The player's blows daze now and then.
+    Stun,
 }
 
 /// Every upgrade, in the order they are drawn from.
-pub const UPGRADES: [Upgrade; 13] = [
+pub const UPGRADES: [Upgrade; 15] = [
     Upgrade::Sling,
     Upgrade::Orbit,
     Upgrade::Flame,
@@ -63,6 +74,8 @@ pub const UPGRADES: [Upgrade; 13] = [
     Upgrade::Thorns,
     Upgrade::Storm,
     Upgrade::Trail,
+    Upgrade::Toxin,
+    Upgrade::Stun,
 ];
 
 impl Upgrade {
@@ -82,6 +95,8 @@ impl Upgrade {
             Self::Thorns => "thorns",
             Self::Storm => "storm",
             Self::Trail => "trail",
+            Self::Toxin => "toxin",
+            Self::Stun => "stun",
         }
     }
 }
@@ -92,6 +107,8 @@ pub struct Hero {
     pub health: f64,
     /// Ticks since the last blow.
     pub unhurt: u32,
+    /// What burns, poisons or dazes it.
+    pub ails: Ailments,
     pub level: u32,
     /// Experience gathered towards the next level.
     pub xp: u32,
@@ -107,6 +124,7 @@ impl Default for Hero {
         Self {
             health: HERO_HEALTH,
             unhurt: MEND_AFTER,
+            ails: Ailments::default(),
             level: 1,
             xp: 0,
             ranks,
@@ -182,9 +200,35 @@ impl Hero {
         6.0 * f64::from(self.rank(Upgrade::Thorns)) * self.might()
     }
 
-    /// What the time between its blows is multiplied by.
+    /// What each bite of the venom on its stones takes; `0` without it.
+    pub fn toxin(&self) -> f64 {
+        0.8 * f64::from(self.rank(Upgrade::Toxin)) * self.might()
+    }
+
+    /// How likely a blow of its own is to daze, from 0 to 1, and for how many ticks.
+    pub fn stun(&self) -> (f64, u32) {
+        let rank = self.rank(Upgrade::Stun);
+        (0.07 * f64::from(rank), 20 + 5 * u32::from(rank))
+    }
+
+    /// What the time between its blows is multiplied by; a daze slows them.
     pub fn haste(&self) -> f64 {
-        0.88_f64.powi(i32::from(self.rank(Upgrade::Haste)))
+        let reeling = if self.ails.has(Ailment::Daze) {
+            DAZE_DRAGS
+        } else {
+            1.0
+        };
+        0.88_f64.powi(i32::from(self.rank(Upgrade::Haste))) * reeling
+    }
+
+    /// Where its feet go when it means to walk `way`: a venom shortens the step and a daze turns it.
+    pub fn stride(&self, way: GridPoint) -> GridPoint {
+        let share = 1.0 - VENOM_SLOWS * self.ails.strength(Ailment::Venom);
+        let way = turned(way, self.ails.sway(0.0));
+        GridPoint {
+            x: way.x * share,
+            y: way.y * share,
+        }
     }
 
     /// What its reach is multiplied by, for stones.
@@ -221,10 +265,14 @@ impl Hero {
         self.health = (self.health + amount).min(self.full_health());
     }
 
-    /// Lets one tick go by: the wounds close once nothing has hit it for a while.
+    /// Lets one tick go by: ailments bite but never kill, and wounds close after a while without a hit.
     pub fn age(&mut self) {
         self.unhurt = self.unhurt.saturating_add(1);
-        if self.unhurt > MEND_AFTER {
+        let bitten = self.ails.step();
+        if bitten > 0.0 {
+            self.health = (self.health - bitten).max(self.health.min(AILMENT_LEAVES));
+        }
+        if self.unhurt > MEND_AFTER && self.ails.shown().is_none() {
             self.mend(MEND_STEP);
         }
     }

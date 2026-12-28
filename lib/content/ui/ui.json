@@ -143,6 +143,20 @@
       "pad": 0,
       "slice": 0
     },
+    "ail_venom": {
+      "file": "ui/ail_venom.png",
+      "width": 80,
+      "height": 80,
+      "pad": 24,
+      "slice": 0
+    },
+    "ail_daze": {
+      "file": "ui/ail_daze.png",
+      "width": 80,
+      "height": 80,
+      "pad": 24,
+      "slice": 0
+    },
     "hotbar": {
       "file": "ui/hotbar.png",
       "width": 408,

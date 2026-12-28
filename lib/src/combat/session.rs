@@ -1,6 +1,6 @@
 use iso::combat::{
-    BOMB_RADIUS, BUILD_TICKS, Blow, BoonKind, CombatEvent, HeroAt, RaiderKind, STORM_RADIUS,
-    STRUCTURE_KINDS, ShotKind, Structure, StructureKind, pay, price_of,
+    Ailment, BOMB_RADIUS, BUILD_TICKS, Blow, BoonKind, CombatEvent, HeroAt, RaiderKind,
+    STORM_RADIUS, STRUCTURE_KINDS, ShotKind, Structure, StructureKind, pay, price_of,
 };
 use iso::entities::{Entity, EntityBlueprint, placement_by_hand};
 use iso::grid::{WorldCoord, to_chunk_coord};
@@ -126,6 +126,7 @@ impl Game {
             level: self.player.elevation + self.player.height,
             night: matches!(phase, BakePhase::Dusk | BakePhase::Night),
             busy: self.player.motion == PlayerMotionType::Gathering,
+            wet: self.player.swim.is_some(),
         }
     }
 
@@ -335,6 +336,13 @@ impl Game {
                 self.combat.fx.hit(chest, GridPoint::default(), FUR, false);
                 self.hear(SoundEvent::PlayerHurt, 1.0);
             }
+            CombatEvent::HeroAiled { ailment } => {
+                self.show_ailment(ailment, (hero.at, hero.level));
+                self.hear(SoundEvent::PlayerHurt, 0.7);
+            }
+            CombatEvent::Ailed { ailment, at, level } => {
+                self.show_ailment(ailment, (at, level));
+            }
             CombatEvent::HeroFell { wake } => {
                 let chest = over(hero.at, hero.level + CHEST);
                 self.combat.fx.burst(chest, FUR, 1.6);
@@ -402,6 +410,17 @@ impl Game {
             }
         }
         self.hear(SoundEvent::Boon, 0.9);
+    }
+
+    /// Shows `ailment` taking hold of who stands at `(at, level)`; fire only shows its bead.
+    fn show_ailment(&mut self, ailment: Ailment, (at, level): (GridPoint, f64)) {
+        let clay = match ailment {
+            Ailment::Burn => return,
+            Ailment::Venom => LEAF.1,
+            Ailment::Daze => AMBER.0,
+        };
+        let head = over(at, level + CHEST * 2.0);
+        self.combat.fx.hit(head, GridPoint::default(), clay, false);
     }
 
     /// Shows a hit on a raider at `(at, level)` made of `clay`, each blow in its own way.

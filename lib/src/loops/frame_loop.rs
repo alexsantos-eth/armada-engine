@@ -195,7 +195,7 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
                 (view.depth.focus(), view.depth.haze_focus()),
             ),
             (game.glow_target.texture(), glow_on),
-            game.menu_blur,
+            (game.menu_blur, game.combat.feeling.lens()),
             (&lamps, tile),
         );
         if !game.emissive.is_empty() {

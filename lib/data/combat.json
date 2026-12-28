@@ -2,17 +2,17 @@
   "schemaVersion": 1,
   "raiders": [
     { "id": "grunt", "health": 10, "damage": 7, "speed": 1.7, "xp": 1, "coins": 0, "size": 1.0, "fromWave": 1, "weight": 10, "loot": [{ "item": "horn", "amount": 1, "chance": 0.1 }], "boon": 0.02 },
-    { "id": "runner", "health": 6, "damage": 5, "speed": 2.7, "xp": 1, "coins": 0, "size": 0.85, "fromWave": 2, "weight": 5, "loot": [{ "item": "ember", "amount": 1, "chance": 0.12 }], "boon": 0.02 },
-    { "id": "brute", "health": 46, "damage": 15, "speed": 1.15, "xp": 5, "coins": 2, "size": 1.35, "fromWave": 3, "weight": 2, "loot": [{ "item": "moss_core", "amount": 1, "chance": 0.35 }, { "item": "horn", "amount": 2, "chance": 0.5 }], "boon": 0.12 },
-    { "id": "king", "health": 300, "damage": 24, "speed": 1.3, "xp": 30, "coins": 30, "size": 1.8, "fromWave": 5, "weight": 0, "loot": [{ "item": "royal_gem", "amount": 1, "chance": 1.0 }, { "item": "ember", "amount": 3, "chance": 1.0 }], "boon": 1.0 }
+    { "id": "runner", "health": 6, "damage": 5, "speed": 2.7, "xp": 1, "coins": 0, "size": 0.85, "fromWave": 2, "weight": 5, "loot": [{ "item": "ember", "amount": 1, "chance": 0.12 }], "boon": 0.02, "ail": { "kind": "burn", "chance": 0.35, "bite": 1.5, "ticks": 60 } },
+    { "id": "brute", "health": 46, "damage": 15, "speed": 1.15, "xp": 5, "coins": 2, "size": 1.35, "fromWave": 3, "weight": 2, "loot": [{ "item": "moss_core", "amount": 1, "chance": 0.35 }, { "item": "horn", "amount": 2, "chance": 0.5 }], "boon": 0.12, "ail": { "kind": "venom", "chance": 0.6, "bite": 1, "ticks": 120 } },
+    { "id": "king", "health": 300, "damage": 24, "speed": 1.3, "xp": 30, "coins": 30, "size": 1.8, "fromWave": 5, "weight": 0, "loot": [{ "item": "royal_gem", "amount": 1, "chance": 1.0 }, { "item": "ember", "amount": 3, "chance": 1.0 }], "boon": 1.0, "ail": { "kind": "daze", "chance": 0.5, "ticks": 54 } }
   ],
   "structures": [
     {
       "id": "dart_tower",
       "levels": [
         { "blueprint": "dart_tower_1", "cost": [{ "item": "wood", "amount": 8 }, { "item": "fiber", "amount": 4 }], "health": 90, "range": 5.0, "damage": 5, "cooldown": 15 },
-        { "blueprint": "dart_tower_2", "cost": [{ "item": "wood", "amount": 14 }, { "item": "stone", "amount": 8 }], "health": 140, "range": 5.6, "damage": 9, "cooldown": 13 },
-        { "blueprint": "dart_tower_3", "cost": [{ "item": "wood", "amount": 20 }, { "item": "copper_ore", "amount": 6 }], "health": 220, "range": 6.2, "damage": 15, "cooldown": 10 }
+        { "blueprint": "dart_tower_2", "cost": [{ "item": "wood", "amount": 14 }, { "item": "stone", "amount": 8 }], "health": 140, "range": 5.6, "damage": 9, "cooldown": 13, "venom": 1 },
+        { "blueprint": "dart_tower_3", "cost": [{ "item": "wood", "amount": 20 }, { "item": "copper_ore", "amount": 6 }], "health": 220, "range": 6.2, "damage": 15, "cooldown": 10, "venom": 2 }
       ]
     },
     {
@@ -51,8 +51,8 @@
       "id": "amber_spire",
       "levels": [
         { "blueprint": "amber_spire_1", "cost": [{ "item": "stone", "amount": 12 }, { "item": "amber", "amount": 2 }], "health": 100, "range": 5.5, "damage": 9, "cooldown": 36, "chain": 2 },
-        { "blueprint": "amber_spire_2", "cost": [{ "item": "horn", "amount": 6 }, { "item": "amber", "amount": 4 }], "health": 160, "range": 6.0, "damage": 15, "cooldown": 32, "chain": 3 },
-        { "blueprint": "amber_spire_3", "cost": [{ "item": "amber", "amount": 6 }, { "item": "royal_gem", "amount": 1 }], "health": 240, "range": 6.6, "damage": 26, "cooldown": 28, "chain": 5 }
+        { "blueprint": "amber_spire_2", "cost": [{ "item": "horn", "amount": 6 }, { "item": "amber", "amount": 4 }], "health": 160, "range": 6.0, "damage": 15, "cooldown": 32, "chain": 3, "daze": 12 },
+        { "blueprint": "amber_spire_3", "cost": [{ "item": "amber", "amount": 6 }, { "item": "royal_gem", "amount": 1 }], "health": 240, "range": 6.6, "damage": 26, "cooldown": 28, "chain": 5, "daze": 20 }
       ]
     },
     {

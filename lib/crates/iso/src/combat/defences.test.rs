@@ -1,7 +1,7 @@
 //! Tests for what the flame tower, the spire and the barricade do.
 
 use super::*;
-use crate::combat::blows::tests::{hurt_by, raid, watch};
+use crate::combat::blows::tests::{ailed_by, hurt_by, raid, watch};
 use crate::combat::catalog::tests::content;
 use crate::combat::hero::Upgrade;
 use crate::grid::WorldCoord;
@@ -25,7 +25,12 @@ fn a_flame_tower_breathes_over_a_cone_and_leaves_them_burning() {
     while !hurt_by(&events, Blow::Flame) {
         events = watch(&mut combat, 1);
     }
-    assert!(combat.raiders().iter().any(|raider| raider.burns()));
+    assert!(
+        combat
+            .raiders()
+            .iter()
+            .any(|raider| raider.ails.has(Ailment::Burn))
+    );
     let range = content()
         .level(StructureKind::FlameTower, 1)
         .map(|level| level.range);
@@ -73,4 +78,23 @@ fn whoever_strikes_a_thorny_player_gets_hurt() {
     assert!(!hurt_by(&watch(&mut raid(&[], 4), 500), Blow::Thorns));
     let events = watch(&mut raid(&[(Upgrade::Thorns, 3)], 4), 500);
     assert!(hurt_by(&events, Blow::Thorns));
+}
+
+#[test]
+fn raised_dart_towers_poison_and_raised_spires_daze() {
+    for (kind, ailment) in [
+        (StructureKind::DartTower, Ailment::Venom),
+        (StructureKind::AmberSpire, Ailment::Daze),
+    ] {
+        assert!(!ailed_by(&defended(kind, 1, 500).0, ailment));
+        assert!(ailed_by(&defended(kind, 3, 500).0, ailment));
+    }
+}
+
+#[test]
+fn the_light_of_a_beacon_cures() {
+    let (_, mut combat) = defended(StructureKind::Beacon, 1, 60);
+    combat.hero.ails.catch(Ailment::Venom, 1.0, 400);
+    watch(&mut combat, 2);
+    assert_eq!(combat.hero.ails.shown(), None);
 }

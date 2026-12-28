@@ -29,6 +29,8 @@ fn a_fruit_comes_to_the_player_and_mends_them() {
     hero.wound(60.0);
     let mut combat = Combat::restored(1, hero, 1, Vec::new());
     let hurt = combat.hero.share();
+    let venom = crate::combat::Ailment::Venom;
+    combat.hero.ails.catch(venom, 0.0, 4000);
     combat.leave_boon(BoonKind::Fruit, GridPoint { x: 1.5, y: 0.0 }, 0.0);
     assert!(
         watch(&mut combat, BOON_HANGS - 1).is_empty(),
@@ -39,6 +41,7 @@ fn a_fruit_comes_to_the_player_and_mends_them() {
         kind: BoonKind::Fruit
     }));
     assert!(combat.boons().is_empty() && combat.hero.share() > hurt + 0.3);
+    assert!(!combat.hero.ails.has(venom), "it cures too");
 }
 
 #[test]

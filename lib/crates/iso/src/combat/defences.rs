@@ -1,3 +1,4 @@
+use super::ailments::Ailment;
 use super::arena::{Blow, Combat, CombatEvent, HeroAt};
 use super::blows::TOWER_TOP;
 use super::catalog::{CombatCatalog, StructureKind, StructureLevel};
@@ -39,6 +40,7 @@ impl Combat {
             match one.kind {
                 StructureKind::Beacon => {
                     if distance(one.at(), hero.at) <= stats.range {
+                        self.hero.ails.clear();
                         self.hero.mend(BEACON_MEND);
                     }
                 }
@@ -96,6 +98,7 @@ impl Combat {
             height: f64::from(one.ground) + TOWER_TOP,
             damage: stats.damage * self.hero.masonry(one.kind),
             splash: stats.splash,
+            venom: stats.venom * self.hero.masonry(one.kind),
         };
         self.launch(launch, target);
         self.structures[index].cooldown = stats.cooldown;
@@ -121,7 +124,7 @@ impl Combat {
                 continue;
             }
             self.strike(raider, stats.damage * masonry, one.at(), (0.1, Blow::Flame));
-            self.raiders[raider].ignite(stats.burn * masonry, BREATH_BURNS);
+            self.afflict(raider, Ailment::Burn, stats.burn * masonry, BREATH_BURNS);
         }
         self.events.push(CombatEvent::Breathed {
             cell: one.cell,
@@ -160,6 +163,7 @@ impl Combat {
             let (at, level) = (self.raiders[raider].at, self.raiders[raider].level);
             path.push((at, level + BOLT_CHEST));
             self.strike(raider, damage, from, (0.15, Blow::Bolt));
+            self.afflict(raider, Ailment::Daze, 0.0, stats.daze);
             damage *= BOLT_KEEPS;
             from = at;
         }

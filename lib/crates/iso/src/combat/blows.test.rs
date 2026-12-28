@@ -56,7 +56,10 @@ fn the_wisp_leaps_from_the_start_and_leaves_them_burning() {
     let mut events = Vec::new();
     for _ in 0..400 {
         events.append(&mut watch(&mut combat, 1));
-        burning |= combat.raiders().iter().any(|raider| raider.burns());
+        burning |= combat
+            .raiders()
+            .iter()
+            .any(|raider| raider.ails.has(Ailment::Burn));
         away |= combat.wisp().is_away();
     }
     let has = |found: fn(&CombatEvent) -> bool| events.iter().any(found);
@@ -218,6 +221,7 @@ fn full_hands_throw_no_stone_until_they_are_free() {
     };
     let busy = HeroAt {
         busy: true,
+        wet: false,
         ..hero_at(0.0, 0.0)
     };
     for _ in 0..160 {
@@ -226,4 +230,20 @@ fn full_hands_throw_no_stone_until_they_are_free() {
         assert!(combat.winds_up(busy.at).is_none());
     }
     assert!(stones(watch(&mut combat, 40)) > 0);
+}
+
+/// Whether anyone caught `ailment` for the first time in `events`.
+pub(crate) fn ailed_by(events: &[CombatEvent], ailment: Ailment) -> bool {
+    events
+        .iter()
+        .any(|event| matches!(event, CombatEvent::Ailed { ailment: one, .. } if *one == ailment))
+}
+
+#[test]
+fn stones_poison_and_blows_daze_only_once_they_are_learnt() {
+    let plain = watch(&mut raid(&[(Upgrade::Orbit, 3)], 6), 500);
+    assert!(!ailed_by(&plain, Ailment::Venom) && !ailed_by(&plain, Ailment::Daze));
+    let ranks = [(Upgrade::Orbit, 3), (Upgrade::Toxin, 1), (Upgrade::Stun, 5)];
+    let learnt = watch(&mut raid(&ranks, 6), 500);
+    assert!(ailed_by(&learnt, Ailment::Venom) && ailed_by(&learnt, Ailment::Daze));
 }

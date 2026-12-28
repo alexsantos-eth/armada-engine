@@ -1,3 +1,4 @@
+pub mod ailment_lens;
 pub mod backdrop;
 pub mod depth_of_field;
 pub mod glow_material;

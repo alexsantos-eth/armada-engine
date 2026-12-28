@@ -286,6 +286,14 @@
     "trail": {
       "name": "Rastro de brasas",
       "about": "Dejas fuego por donde caminas"
+    },
+    "toxin": {
+      "name": "Savia amarga",
+      "about": "Tus piedras envenenan"
+    },
+    "stun": {
+      "name": "Aturdir",
+      "about": "Tus golpes a veces marean"
     }
   },
   "structure": {

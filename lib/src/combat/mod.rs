@@ -1,5 +1,6 @@
 pub(crate) mod bars;
 pub(crate) mod build;
+pub(crate) mod feeling;
 pub(crate) mod front;
 pub(crate) mod fx;
 pub(crate) mod lumps;

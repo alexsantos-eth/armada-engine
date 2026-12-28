@@ -1,3 +1,4 @@
+use super::ailments::Ailment;
 use super::boons::{Boon, BoonKind};
 use super::catalog::{CombatCatalog, RaiderKind, StructureKind};
 use super::field::{ArenaGround, ArenaMap, FlowField};
@@ -54,6 +55,8 @@ pub struct HeroAt {
     pub night: bool,
     /// Whether its hands are full gathering: it throws nothing meanwhile.
     pub busy: bool,
+    /// Whether it is in water, which puts out a burn.
+    pub wet: bool,
 }
 
 /// What a raider was hit by.
@@ -197,6 +200,16 @@ pub enum CombatEvent {
     },
     HeroHurt {
         damage: f64,
+    },
+    /// A blow left `ailment` on the player.
+    HeroAiled {
+        ailment: Ailment,
+    },
+    /// Something left `ailment` on a raider that did not carry it.
+    Ailed {
+        ailment: Ailment,
+        at: GridPoint,
+        level: f64,
     },
     /// The player fell; it wakes at the beacon if one stands.
     HeroFell {
@@ -406,10 +419,13 @@ impl Combat {
             return;
         };
         let centre = column_of(hero.at);
+        if hero.wet {
+            self.hero.ails.cure(Ailment::Burn);
+        }
         self.hero.age();
         for raider in &mut self.raiders {
             raider.age(&map);
-            raider.smoulder();
+            raider.suffer();
         }
         self.step_raids(catalog, &map, hero);
         self.step_raiders(catalog, &map, hero);
@@ -609,7 +625,7 @@ impl Combat {
                         if let Some(way) = super::raider::direction(raider.at, at) {
                             raider.heading = way;
                         }
-                        if raider.rest == 0 {
+                        if raider.rest == 0 && !raider.reels() {
                             raider.act = RaiderAct::Striking(0);
                         }
                     } else {
@@ -684,6 +700,7 @@ impl Combat {
         let Some(index) = prey else {
             if let Some(damage) = self.hero.wound(damage) {
                 self.events.push(CombatEvent::HeroHurt { damage });
+                self.sicken(raider, catalog);
                 self.sting(raider, self.hero.thorns(), hero.at);
             }
             return;
@@ -701,6 +718,32 @@ impl Combat {
             });
         } else {
             self.events.push(CombatEvent::StructureHurt { cell });
+        }
+    }
+
+    /// Whoever just hit the player may leave its ailment on it.
+    fn sicken(&mut self, raider: usize, catalog: &CombatCatalog) {
+        let Some(ail) = catalog.raider(self.raiders[raider].kind).ail else {
+            return;
+        };
+        if self.random.roll() >= ail.chance {
+            return;
+        }
+        if self.hero.ails.catch(ail.kind, ail.bite, ail.ticks) {
+            self.events
+                .push(CombatEvent::HeroAiled { ailment: ail.kind });
+        }
+    }
+
+    /// Leaves `ailment` on the raider at `index`, `bite` health a bite for `ticks`.
+    pub fn afflict(&mut self, index: usize, ailment: Ailment, bite: f64, ticks: u32) {
+        let raider = &mut self.raiders[index];
+        if raider.afflict(ailment, bite, ticks) {
+            self.events.push(CombatEvent::Ailed {
+                ailment,
+                at: raider.at,
+                level: raider.level,
+            });
         }
     }
 
@@ -765,6 +808,7 @@ impl Combat {
         self.embers.clear();
         self.raids.phase = RaidPhase::Calm(FALLEN_CALM);
         self.hero.health = self.hero.full_health();
+        self.hero.ails.clear();
         let wake = self
             .structures
             .iter()

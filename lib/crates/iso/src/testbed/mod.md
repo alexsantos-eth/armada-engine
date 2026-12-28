@@ -55,7 +55,7 @@ Tres decisiones que no son obvias:
 - [`SceneStep`](scene.rs) — Un paso de la corrida.
   - Declaración: `pub enum SceneStep { Walk, Jump, Jetpack, Gather, Wait, Settle, Teleport, Phase, Edit, Trade, Pack, Fly, Land, Shot }`
 - [`ScenePack`](scene.rs) — Lo que el jugador hace con el panel de la mochila: `Open`, `Items`, `Tools`, `Build`, `Close`.
-- [`SceneRaid`](scene.rs) — Lo que una escena hace con las hordas y las defensas: `Start`, `Build`, `Upgrade`, `Boon`, `Learn`, `Pick`, `Row`. Va en `ScriptFrame::raid`.
+- [`SceneRaid`](scene.rs) — Lo que una escena hace con las hordas y las defensas: `Start`, `Build`, `Upgrade`, `Boon`, `Ail`, `Learn`, `Pick`, `Row`. Va en `ScriptFrame::raid`.
 - [`SceneTrade`](scene.rs) — Lo que el jugador hace en una tienda: `Open`, `Sell`, `Buy`, `Up`, `Down`, `Confirm`, `Close`.
 - [`SceneSpace`](scene.rs) — La cabecera `space`: sistema, nave, rumbo, reloj y qué colocación pedir (`approach`/`planet`, `gate`, `belt`).
 - [`SceneFly`](scene.rs) — El paso `fly`: guiñada, cabeceo, impulso y fotogramas.

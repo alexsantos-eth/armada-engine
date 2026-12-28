@@ -1,3 +1,4 @@
+use iso::combat::Ailment;
 use macroquad::math::Rect;
 
 /// A health bar's width and height, in screen pixels.
@@ -20,8 +21,8 @@ pub(crate) struct Bar {
     pub(crate) head: (f32, f32),
     /// The health it keeps; `None` shows no bar.
     pub(crate) share: Option<f32>,
-    /// Whether it burns.
-    pub(crate) burns: bool,
+    /// What ails it, if anything.
+    pub(crate) ailment: Option<Ailment>,
     /// How wide it is against the player's.
     pub(crate) wide: f32,
 }

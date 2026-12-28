@@ -12,6 +12,16 @@ fn a_bar_fills_with_its_share_and_never_overflows() {
 }
 
 #[test]
+fn every_ailment_has_its_bead_in_the_kit() {
+    let manifest = std::fs::read_to_string("content/ui/ui.json").expect("the kit");
+    for ailment in iso::combat::AILMENTS {
+        let piece = bead_of(ailment);
+        assert!(piece.ends_with(ailment.key()));
+        assert!(manifest.contains(&format!("ui/{piece}.png")), "{piece}");
+    }
+}
+
+#[test]
 fn the_picture_stays_inside_its_row() {
     let row = Rect::new(10.0, 20.0, 300.0, 64.0);
     let icon = picture(row);

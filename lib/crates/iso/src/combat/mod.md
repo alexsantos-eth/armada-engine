@@ -5,15 +5,19 @@ El combate del juego: hordas de enemigos de arcilla que salen del suelo alrededo
 **Cómo se juega.**
 
 - **Hordas** (`waves.rs`). Hay una calma (75 s la primera, 60 s de día, 35 s de noche), un aviso 8 s antes y la horda. Cada una trae más enemigos (`crowd_of`, un 35 % más de noche), más duros (`toughness_of`), que pegan más (`fury_of`) y andan más rápido (`tempo_of`). Cada quinta trae al rey. No hay más de `ALIVE_MAX` en pie a la vez; el resto espera turno. Al superarla da monedas (el doble con una baliza cerca) y las chispas vuelan al jugador.
-- **Enemigos** (`raider.rs`). `grunt` (normal), `runner` (rápido y débil, desde la 2), `brute` (lento y duro, desde la 3) y `king`. Salen entre 7 y 10 columnas del jugador donde haya camino, persiguen, golpean con un amague que se puede esquivar (`STRIKE_LANDS`). Un golpe los encoge (`HURT_TICKS`); el último los tumba de espaldas en la dirección del golpe (`FALL_THROW`, `FALL_TICKS`) y su experiencia salta en hasta siete chispas que caen alrededor antes de poder recogerse (`HANG_TICKS`). La llama los prende (`ignite`): arden cada `BURN_EVERY` ticks.
+- **Enemigos** (`raider.rs`). `grunt` (normal), `runner` (rápido y débil, desde la 2), `brute` (lento y duro, desde la 3) y `king`. Salen entre 7 y 10 columnas del jugador donde haya camino, persiguen, golpean con un amague que se puede esquivar (`STRIKE_LANDS`). Un golpe los encoge (`HURT_TICKS`); el último los tumba de espaldas en la dirección del golpe (`FALL_THROW`, `FALL_TICKS`) y su experiencia salta en hasta siete chispas que caen alrededor antes de poder recogerse (`HANG_TICKS`). Mareados no golpean.
+- **Estados** (`ailments.rs`). Los mismos tres para enemigos y jugador (`Ailments`): **quemadura** (muerde seguido y dura poco; el agua la apaga), **veneno** (muerde despacio y mucho rato, frena y no deja cerrar las heridas) y **mareo** (tuerce cada paso; al jugador le retrasa los golpes y al enemigo no lo deja golpear). Se muestra uno solo: mareo, veneno, quemadura. Tras un mareo hay un respiro (`DAZE_STEADY`) y al rey le dura un tercio. Al jugador nunca lo matan: lo dejan en 1 de vida.
+  - *Quién los causa al jugador* (`ail` en `combat.json`): el rápido quema, el bruto envenena y el rey marea.
+  - *Quién los causa a los enemigos*: la llama, las brasas y el brasero queman; «Savia amarga» y los dardos de nivel 2 y 3 envenenan; «Aturdir» y la aguja de ámbar de nivel 2 y 3 marean.
+  - *Qué los cura*: la fruta y la luz de la baliza.
 - **Camino** (`field.rs`). `ArenaMap` lee el terreno alrededor del jugador y `FlowField` lo inunda desde las presas (jugador, torres, baliza): todos los enemigos bajan por el mismo campo, así que cien cuestan lo mismo que uno. No cruzan agua ni saltan más de un nivel.
-- **El jugador** (`hero.rs`). Ataca solo (`blows.rs`): piedras al más cercano y, según las mejoras, cocos que giran. `winds_up` avisa de hacia dónde va la próxima piedra para que el brazo se cargue. Mientras recolecta (`HeroAt::busy`) no lanza; la llama y los cocos siguen solos. Elegir una mejora suelta una onda (`NOVA_RADIUS`) que empuja a los de cerca. Cada nivel ofrece tres mejoras al azar (sembrado) de trece, con cinco rangos. Se cura solo tras un rato sin golpes o junto a una baliza. «Ojo certero» hace que a veces un golpe suyo pegue mucho más (`LandedHard`) y «Espinas» devuelve el golpe a quien le pega.
+- **El jugador** (`hero.rs`). Ataca solo (`blows.rs`): piedras al más cercano y, según las mejoras, cocos que giran. `winds_up` avisa de hacia dónde va la próxima piedra para que el brazo se cargue. Mientras recolecta (`HeroAt::busy`) no lanza; la llama y los cocos siguen solos. Elegir una mejora suelta una onda (`NOVA_RADIUS`) que empuja a los de cerca. Cada nivel ofrece tres mejoras al azar (sembrado) de quince, con cinco rangos. Se cura solo tras un rato sin golpes o junto a una baliza. «Ojo certero» hace que a veces un golpe suyo pegue mucho más (`LandedHard`) y «Espinas» devuelve el golpe a quien le pega.
 - **Lo que hace solo** (`powers.rs`). «Tormenta» deja caer un rayo sobre uno de los cercanos, que salpica a los de al lado (`STORM_RADIUS`); «Rastro de brasas» deja una brasa cada pocos pasos durante la horda, y quien la pisa arde.
 - **La llama del jugador** (`wisp.rs`). Pelea desde el principio: se carga (`POISE_TICKS`), salta sobre un enemigo, estalla, lo prende y vuelve, o encadena más saltos según el rango de «Llama viva». Cada estado es un `WispAct`; el cliente solo la dibuja donde dice `shown`.
 - **Lo que vuela** (`shots.rs`). Piedras, dardos y rocas van en arco y despacio, para que se vean venir (`ShotKind::speed`, `lob`). Siguen a su blanco; si cae antes, la piedra pega a quien ocupe su sitio (`GRAZE_RADIUS`). Nadie dispara a un enemigo que ya tiene encima un tiro que lo tumba (`unspoken`).
 - **Defensas** (`structures.rs`; lo que hace cada una, en `defences.rs`). Con tres niveles: torre de dardos (rápida, un blanco), barricada (la muralla: atrae a los enemigos y los pincha cuando la golpean), catapulta (lenta, en área), brasero (un cono de fuego de cerca que los deja ardiendo), tótem de resina (frena) y aguja de ámbar (un rayo que salta de uno a otro, cada vez con menos daño). La baliza cura, dobla el botín y es donde se despierta. Se reparan solas entre hordas. Al construir se montan pieza a pieza (`BUILD_TICKS`, `RAISE_TICKS` al subir de nivel) y no trabajan hasta acabar; al disparar retroceden (`RECOIL_TICKS`). Las que disparan (dardos, catapulta, brasero y aguja) miran siempre (`aim`) al enemigo que toca, también mientras recargan y desde `LOOKOUT` casillas más allá de su alcance.
 - **Botín** (`loot` de cada enemigo en `combat.json`). Al caer puede soltar materiales que no salen de ninguna entidad (cuerno, brasa, corazón de musgo, gema real) con los que se construyen los niveles altos; el evento `Loot` dice qué y dónde, y el cliente lo deja en el suelo.
-- **Potenciadores** (`boons.rs`). Con la probabilidad `boon`, también deja algo que actúa al tocarlo: la fruta cura, el imán llama a todas las chispas y la bomba golpea a todos los que hay a la vista. Se quedan `BOON_TICKS` y se desvanecen.
+- **Potenciadores** (`boons.rs`). Con la probabilidad `boon`, también deja algo que actúa al tocarlo: la fruta cura heridas y estados, el imán llama a todas las chispas y la bomba golpea a todos los que hay a la vista. Se quedan `BOON_TICKS` y se desvanecen.
 - **Caer** no quita nada: la horda se retira, se repite tras una pausa y el jugador despierta en su baliza más cercana (o donde cayó).
 
 **Dificultad.** Ajustada con partidas simuladas de 14 hordas: quieto y sin torres se cae entre la 3 y la 5; con un campamento de nivel 1 se aguanta hasta la 7–9; con uno de nivel 3, las 14.
@@ -21,6 +25,11 @@ El combate del juego: hordas de enemigos de arcilla que salen del suelo alrededo
 **Guardado.** Su parte versionada en `systems.combat` (`COMBAT_PART`): la horda que toca, el nivel, la experiencia, los rangos y cada estructura con su vida. Los niveles sin gastar se deducen al cargar. Los enemigos no se guardan: al volver, la horda empieza de nuevo.
 
 ## Catálogo de API pública
+
+### `ailments.rs`
+
+- [`Ailment`](ailments.rs), [`AILMENTS`](ailments.rs) — Los tres estados.
+- [`Ailments`](ailments.rs) — Los que lleva alguien: `catch`, `has`, `shown`, `strength`, `step` (lo que muerden en un tick), `sway`, `cure` y `clear`.
 
 ### `arena.rs`
 
@@ -49,6 +58,7 @@ El combate del juego: hordas de enemigos de arcilla que salen del suelo alrededo
 - [`parse_combat`](catalog.rs) — Lee y valida `data/combat.json` contra los items y los blueprints.
 - [`CombatCatalog`](catalog.rs) — `raider`, `structure`, `level` y `of_blueprint`.
 - [`RaiderKind`](catalog.rs), [`StructureKind`](catalog.rs), [`Cost`](catalog.rs), [`affords`](catalog.rs), [`pay`](catalog.rs), [`price_of`](catalog.rs) — Qué hay, qué cuesta (tres cuartos con el mazo de albañil en mano) y cómo se paga.
+- [`Affliction`](catalog.rs) — El estado que puede dejar el golpe de un enemigo: cuál, con qué probabilidad, cuánto muerde y cuánto dura.
 - [`Loot`](catalog.rs) — Lo que puede soltar un enemigo: item, cantidad y probabilidad.
 
 ### `field.rs`
@@ -58,8 +68,8 @@ El combate del juego: hordas de enemigos de arcilla que salen del suelo alrededo
 
 ### `hero.rs`
 
-- [`Hero`](hero.rs) — Vida, nivel, experiencia y rangos. `restored`, `learn`, `offer`, `pick`, `wound`, `mend` y los multiplicadores (`might`, `haste`, `reach`, `magnet`, `masonry`, `eye`, `thorns`).
-- [`Upgrade`](hero.rs), [`xp_for`](hero.rs) — Las trece mejoras y lo que cuesta cada nivel.
+- [`Hero`](hero.rs) — Vida, nivel, experiencia y rangos. `restored`, `learn`, `offer`, `pick`, `wound`, `mend` y los multiplicadores (`might`, `haste`, `reach`, `magnet`, `masonry`, `eye`, `thorns`, `toxin`, `stun`). `ails` son sus estados y `stride` lo que hacen con sus pasos.
+- [`Upgrade`](hero.rs), [`xp_for`](hero.rs) — Las quince mejoras y lo que cuesta cada nivel.
 
 ### `raider.rs`
 

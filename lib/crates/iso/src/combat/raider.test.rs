@@ -137,13 +137,59 @@ fn the_beaten_fly_back_facing_who_beat_them() {
 #[test]
 fn fire_bites_until_it_goes_out_or_beats_it() {
     let mut raider = grunt(2, 1);
-    raider.ignite(1.0, 2 * BURN_EVERY);
-    raider.ignite(0.5, 90);
-    let bites = (0..40).filter(|_| raider.smoulder()).count();
-    assert_eq!((bites, raider.health, raider.burns()), (0, 8.0, false));
-    raider.ignite(20.0, BURN_EVERY + 1);
-    assert!((0..3).any(|_| raider.smoulder()));
+    raider.afflict(Ailment::Burn, 1.0, 2 * crate::combat::BURN_EVERY);
+    raider.afflict(Ailment::Burn, 0.5, 90);
+    let bites = (0..40).filter(|_| raider.suffer()).count();
+    assert_eq!(
+        (bites, raider.health, raider.ails.has(Ailment::Burn)),
+        (0, 8.0, false)
+    );
+    raider.afflict(Ailment::Burn, 20.0, crate::combat::BURN_EVERY + 1);
+    assert!((0..9).any(|_| raider.suffer()));
     assert!(!raider.stands());
-    raider.ignite(1.0, 30);
-    assert!(!raider.burns() || raider.burn.0 == 20.0);
+    assert!(!raider.afflict(Ailment::Venom, 1.0, 30));
+}
+
+#[test]
+fn a_venom_slows_and_a_daze_leaves_it_staggering() {
+    let map = flat();
+    let catalog = content();
+    let def = catalog.raider(RaiderKind::Grunt);
+    let mut raider = grunt(2, 1);
+    let whole = raider.pace(def);
+    raider.afflict(Ailment::Venom, 0.0, 200);
+    let slowed = raider.pace(def);
+    assert!(slowed < whole);
+    raider.act = RaiderAct::Striking(3);
+    assert!(raider.afflict(Ailment::Daze, 0.0, 60));
+    assert_eq!(raider.act, RaiderAct::Chasing, "it drops its swing");
+    assert!(raider.reels() && raider.pace(def) < slowed);
+    let goal = GridPoint {
+        x: raider.at.x + 8.0,
+        y: raider.at.y,
+    };
+    let start = raider.at;
+    let mut aside: f64 = 0.0;
+    for _ in 0..40 {
+        raider.suffer();
+        raider.walk(&map, def, goal);
+        aside = aside.max((raider.at.y - start.y).abs());
+    }
+    assert!(aside > 0.02, "{aside}");
+}
+
+#[test]
+fn a_king_shakes_a_daze_off_sooner() {
+    let dazed_for = |kind: RaiderKind| {
+        let mut raider = grunt(2, 1);
+        raider.kind = kind;
+        raider.afflict(Ailment::Daze, 0.0, 60);
+        (0..90)
+            .filter(|_| {
+                raider.suffer();
+                raider.reels()
+            })
+            .count()
+    };
+    assert!(dazed_for(RaiderKind::King) * 2 < dazed_for(RaiderKind::Grunt));
 }

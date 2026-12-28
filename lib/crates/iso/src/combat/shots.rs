@@ -64,6 +64,8 @@ pub struct Shot {
     aim: (GridPoint, f64),
     pub damage: f64,
     pub splash: f64,
+    /// What each bite of the venom it carries takes; `0` without it.
+    pub venom: f64,
 }
 
 /// What a shot leaves from and what it carries.
@@ -74,6 +76,7 @@ pub struct Launch {
     pub height: f64,
     pub damage: f64,
     pub splash: f64,
+    pub venom: f64,
 }
 
 impl Shot {
@@ -90,6 +93,7 @@ impl Shot {
             aim: (target.at, target.level + SHOT_AIM),
             damage: launch.damage,
             splash: launch.splash,
+            venom: launch.venom,
         }
     }
 

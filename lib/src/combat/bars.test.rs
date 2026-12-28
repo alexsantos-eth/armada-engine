@@ -7,7 +7,7 @@ fn a_bar_floats_centred_over_the_head() {
     let bar = Bar {
         head: (100.0, 50.0),
         share: Some(0.5),
-        burns: true,
+        ailment: Some(Ailment::Burn),
         wide: 1.0,
     };
     let rect = bar.rect();
@@ -23,7 +23,7 @@ fn a_bead_sits_at_the_head_of_the_bar_or_alone_over_the_figure() {
     let bar = Bar {
         head: (100.0, 50.0),
         share: Some(0.5),
-        burns: true,
+        ailment: Some(Ailment::Burn),
         wide: 1.0,
     };
     let bead = bar.bead();

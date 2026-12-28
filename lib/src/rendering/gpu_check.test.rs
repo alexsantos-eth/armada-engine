@@ -36,7 +36,7 @@ async fn the_scene_target_keeps_what_is_drawn_in_it() {
         &grade_for(BakePhase::Day),
         (depth.texture(), (0.0, 0.0)),
         (glow.texture(), false),
-        0.0,
+        (0.0, [0.0; 4]),
         (&[], (1.0, 1.0)),
     );
     let frame = get_screen_data();
@@ -58,7 +58,7 @@ async fn presenting_through_the_grade_draws_an_opaque_frame() {
         &grade_for(BakePhase::Day),
         (depth.texture(), (0.0, 0.0)),
         (glow.texture(), false),
-        0.0,
+        (0.0, [0.0; 4]),
         (&[], (1.0, 1.0)),
     );
     let frame = get_screen_data();
@@ -127,6 +127,9 @@ fn gpu_checks_run_on_a_real_opengl_context() {
             }),
             ("the raid arsenal scene plays", || {
                 play("pr-raid-arsenal").boxed_local()
+            }),
+            ("the raid ailments scene plays", || {
+                play("pr-raid-ailments").boxed_local()
             }),
             ("the loose items scene plays", || {
                 play("pr-loose-items").boxed_local()

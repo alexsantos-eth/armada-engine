@@ -135,7 +135,10 @@ impl Combat {
         for kind in taken {
             self.events.push(CombatEvent::BoonTaken { kind });
             match kind {
-                BoonKind::Fruit => self.hero.mend(self.hero.full_health() * FRUIT_MENDS),
+                BoonKind::Fruit => {
+                    self.hero.ails.clear();
+                    self.hero.mend(self.hero.full_health() * FRUIT_MENDS);
+                }
                 BoonKind::Magnet => self.sparks.call_all(),
                 BoonKind::Bomb => {
                     let damage = BOMB_DAMAGE * self.hero.might();
