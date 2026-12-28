@@ -76,6 +76,24 @@
       "levels": [
         { "blueprint": "beacon_1", "cost": [{ "item": "wood", "amount": 10 }, { "item": "stone", "amount": 10 }], "health": 240, "range": 3.5, "damage": 0, "cooldown": 20 }
       ]
+    },
+    {
+      "id": "fence",
+      "levels": [
+        { "blueprint": "fence_1", "cost": [{ "item": "wood", "amount": 3 }], "health": 120, "range": 1.0, "damage": 0, "cooldown": 20 }
+      ]
+    },
+    {
+      "id": "wall",
+      "levels": [
+        { "blueprint": "fence_2", "cost": [{ "item": "stone", "amount": 5 }], "health": 320, "range": 1.0, "damage": 0, "cooldown": 20 }
+      ]
+    },
+    {
+      "id": "gate",
+      "levels": [
+        { "blueprint": "gate_1_x", "cost": [{ "item": "wood", "amount": 8 }, { "item": "stone", "amount": 2 }], "health": 260, "range": 1.0, "damage": 0, "cooldown": 20 }
+      ]
     }
   ]
 }

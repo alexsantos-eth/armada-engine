@@ -82,12 +82,20 @@ def built_blueprints():
         return {level["blueprint"] for one in json.load(source)["structures"] for level in one["levels"]}
 
 
+def buildable_blueprints():
+    """The blueprints of everything else the player builds, from building.json."""
+    with open(os.path.join(DATA, "building.json")) as source:
+        groups = json.load(source)["groups"]
+    return {look for group in groups for entry in group["entries"] for look in entry.get("looks", [])}
+
+
 def gathered_models():
-    """{sprite key: model} of the entities with a harvest rule and of the structures, from their
-    `parts.json`; the pieces of a structure are never picked up as items."""
-    built = built_blueprints()
+    """{sprite key: model} of the entities with a harvest rule, of the structures and of what else the
+    player builds, from their `parts.json`; only the pieces of the first are picked up as items."""
     with open(os.path.join(DATA, "items.json")) as source:
-        gathered = {b for rule in json.load(source)["harvest"] for b in rule["blueprints"]} | built
+        grown = {b for rule in json.load(source)["harvest"] for b in rule["blueprints"]}
+    built = (built_blueprints() | buildable_blueprints()) - grown
+    gathered = grown | built
     with open(os.path.join(DATA, "entities.json")) as source:
         entities = json.load(source)["entities"]
     wanted = {sprite_key(e["asset"]["sprite"]): e["id"] for e in entities if e["id"] in gathered}

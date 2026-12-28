@@ -83,6 +83,9 @@ impl std::hash::Hash for Entity {
     }
 }
 
+/// The mark of what the player put up, among the metadata.
+const BUILT: &str = "built";
+
 /// The most an entity's light can be raised to, as a share of a campfire's.
 pub const MAX_LIGHT: f64 = 7.0;
 
@@ -116,6 +119,19 @@ impl Entity {
             metadata: serde_json::Value::Object(Default::default()),
         };
         Self { x, y, data }
+    }
+
+    /// The same entity, marked as put up by the player; the mark goes in its save.
+    pub fn built(mut self) -> Self {
+        if let serde_json::Value::Object(fields) = &mut self.data.metadata {
+            fields.insert(BUILT.to_owned(), serde_json::Value::Bool(true));
+        }
+        self
+    }
+
+    /// Whether the player put it up.
+    pub fn is_built(&self) -> bool {
+        self.data.metadata.get(BUILT) == Some(&serde_json::Value::Bool(true))
     }
 
     /// Restores a saved instance of `blueprint`.

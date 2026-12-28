@@ -59,6 +59,9 @@ pub fn pick_harvest_target<'a>(
         let Some(rule) = items.harvest_rule(entity.type_()) else {
             continue;
         };
+        if rule.owned && !entity.is_built() {
+            continue;
+        }
         if (f64::from(entity.elevation()) - feet.elevation).abs() > HARVEST_LEVEL_REACH {
             continue;
         }

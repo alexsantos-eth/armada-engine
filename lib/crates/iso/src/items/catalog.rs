@@ -195,6 +195,8 @@ pub struct HarvestRule {
     pub marked: bool,
     /// Whether the player built it: only touching it takes it down.
     pub built: bool,
+    /// Whether it only holds for the ones the player put up, not for those the world grew.
+    pub owned: bool,
 }
 
 /// The validated item content.
@@ -251,8 +253,14 @@ impl ItemCatalog {
         self.rule_of.get(blueprint).map(|index| &self.rules[*index])
     }
 
-    /// Has `blueprint`, which the player builds, come down by hand after `ticks` of work and give `yields`.
-    pub fn dismantles(&mut self, blueprint: &str, ticks: u32, yields: Vec<HarvestYield>) {
+    /// Has `blueprint` come down by hand after `ticks` and give `yields`; an `owned` one, only if the player built it.
+    pub fn dismantles(
+        &mut self,
+        blueprint: &str,
+        ticks: u32,
+        yields: Vec<HarvestYield>,
+        owned: bool,
+    ) {
         self.rule_of.insert(blueprint.to_owned(), self.rules.len());
         self.rules.push(HarvestRule {
             tool: None,
@@ -261,6 +269,7 @@ impl ItemCatalog {
             yields,
             marked: false,
             built: true,
+            owned,
         });
     }
 }
@@ -432,6 +441,7 @@ pub fn parse_items(json: &str, entities: &EntityCatalog) -> Result<ItemCatalog, 
             yields: raw_rule.yields,
             marked: raw_rule.marked,
             built: false,
+            owned: false,
         });
     }
     Ok(ItemCatalog {

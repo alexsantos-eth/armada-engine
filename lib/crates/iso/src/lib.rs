@@ -5,6 +5,7 @@ rust_i18n::i18n!("../../data/locales", fallback = "en");
 pub mod ai;
 pub mod assets;
 pub mod biomes;
+pub mod building;
 pub mod camera;
 pub mod combat;
 pub mod debris;

@@ -251,3 +251,21 @@ fn a_plain_entity_blocks_its_whole_cell_and_a_missing_one_not_at_all() {
     assert_eq!(entity.light(), 1.0);
     assert_eq!(entity.collision_at(9, 9), 0.0);
 }
+
+#[test]
+fn what_the_player_puts_up_is_marked_and_the_mark_is_saved() {
+    let blueprint = blueprint("hut", 1, TerrainMaterial::Grass);
+    let grown = Entity::new(1, 2, &blueprint, 0);
+    let built = grown.clone().built();
+    assert!(!grown.is_built() && built.is_built());
+    let back = Entity::restore(
+        1,
+        2,
+        &blueprint,
+        0,
+        built.id().to_owned(),
+        None,
+        built.metadata().clone(),
+    );
+    assert!(back.is_built());
+}

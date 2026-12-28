@@ -1,6 +1,7 @@
 use serde::Deserialize;
 
 use super::ailments::Ailment;
+use super::fences::{stands_as, stood_blueprints};
 
 use crate::entities::EntityCatalog;
 use crate::inventory::Inventory;
@@ -10,9 +11,9 @@ use crate::items::{HarvestYield, ItemCatalog};
 pub const COMBAT_SCHEMA_VERSION: u32 = 1;
 
 /// The share of what was spent on a structure that taking it down gives back.
-const REFUND: (u32, u32) = (3, 4);
+pub const REFUND: (u32, u32) = (3, 4);
 /// Ticks of work that taking a structure down asks for.
-const DISMANTLE_TICKS: u32 = 50;
+pub const DISMANTLE_TICKS: u32 = 50;
 
 /// The raiders that come at the player, all of them shaped from the player's own model.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Deserialize)]
@@ -58,10 +59,16 @@ pub enum StructureKind {
     Camp,
     /// The camp's light: it heals, doubles the spoils and is where a fallen player wakes.
     Beacon,
+    /// A stretch of rails that joins the next ones and closes the way to the raiders.
+    Fence,
+    /// The same in stone, slower to break.
+    Wall,
+    /// The way through a fence: it opens for the player alone.
+    Gate,
 }
 
 /// Every structure, in the order the build list shows them.
-pub const STRUCTURE_KINDS: [StructureKind; 9] = [
+pub const STRUCTURE_KINDS: [StructureKind; 12] = [
     StructureKind::DartTower,
     StructureKind::Barricade,
     StructureKind::Mine,
@@ -71,6 +78,9 @@ pub const STRUCTURE_KINDS: [StructureKind; 9] = [
     StructureKind::AmberSpire,
     StructureKind::Camp,
     StructureKind::Beacon,
+    StructureKind::Fence,
+    StructureKind::Wall,
+    StructureKind::Gate,
 ];
 
 /// Those who live in a camp, each with its trade.
@@ -101,6 +111,9 @@ impl StructureKind {
             Self::AmberSpire => "amber_spire",
             Self::Camp => "camp",
             Self::Beacon => "beacon",
+            Self::Fence => "fence",
+            Self::Wall => "wall",
+            Self::Gate => "gate",
         }
     }
 
@@ -339,12 +352,10 @@ pub fn parse_combat(
             {
                 return Err(CombatError::UnknownItem(cost.item.clone()));
             }
-            if !entities
-                .entities
-                .iter()
-                .any(|entity| entity.id == level.blueprint)
-            {
-                return Err(CombatError::UnknownBlueprint(level.blueprint.clone()));
+            let known = |id: &String| entities.entities.iter().any(|entity| entity.id == *id);
+            let stood = stood_blueprints(structure.id, &level.blueprint);
+            if let Some(unknown) = stood.into_iter().find(|id| !known(id)) {
+                return Err(CombatError::UnknownBlueprint(unknown));
             }
         }
     }
@@ -391,10 +402,7 @@ impl CombatCatalog {
                 None => spent.push(cost.clone()),
             }
         }
-        for cost in &mut spent {
-            cost.amount = (cost.amount * REFUND.0 / REFUND.1).max(1);
-        }
-        spent
+        refund_of(&spent)
     }
 
     /// Has the items know what each level of each structure gives back when the player takes it down.
@@ -402,7 +410,7 @@ impl CombatCatalog {
         for def in &self.structures {
             for (index, level) in def.levels.iter().enumerate() {
                 let tier = index as u8 + 1;
-                let yields = self
+                let yields: Vec<HarvestYield> = self
                     .refund(def.id, tier)
                     .into_iter()
                     .map(|cost| HarvestYield {
@@ -410,7 +418,9 @@ impl CombatCatalog {
                         amount: cost.amount,
                     })
                     .collect();
-                items.dismantles(&level.blueprint, DISMANTLE_TICKS, yields);
+                for blueprint in stood_blueprints(def.id, &level.blueprint) {
+                    items.dismantles(&blueprint, DISMANTLE_TICKS, yields.clone(), false);
+                }
             }
         }
     }
@@ -421,10 +431,21 @@ impl CombatCatalog {
             let at = def
                 .levels
                 .iter()
-                .position(|level| level.blueprint == blueprint)?;
+                .position(|level| stands_as(def.id, &level.blueprint, blueprint))?;
             Some((def.id, u8::try_from(at + 1).ok()?))
         })
     }
+}
+
+/// What taking something down gives back of the `spent` on it: most of it, never all.
+pub fn refund_of(spent: &[Cost]) -> Vec<Cost> {
+    spent
+        .iter()
+        .map(|cost| Cost {
+            item: cost.item.clone(),
+            amount: (cost.amount * REFUND.0 / REFUND.1).max(1),
+        })
+        .collect()
 }
 
 /// What `cost` comes to for a builder, a quarter less with a `thrifty` tool.

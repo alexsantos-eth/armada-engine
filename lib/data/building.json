@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "groups": [
+    { "id": "paths", "entries": [
+      {"id": "road", "surface": "path", "cost": [{"item": "stone", "amount": 2}]},
+      {"id": "lawn", "surface": "grass", "cost": [{"item": "leaf", "amount": 2}]},
+      {"id": "soil", "surface": "ground", "cost": [{"item": "fiber", "amount": 2}]},
+      {"id": "beach", "surface": "sand", "cost": [{"item": "stone", "amount": 1}]}
+    ] },
+    { "id": "plants", "entries": [
+      {"id": "leafy_tree", "looks": ["tree", "tree_2", "tree_5", "tree_6", "tree_7", "tree_14", "tree_15", "tree_17", "tree_19", "tree_24", "tree_25", "tree_26", "tree_27", "tree_4", "tree_9", "tree_22"], "cost": [{"item": "wood", "amount": 6}, {"item": "leaf", "amount": 8}]},
+      {"id": "dark_tree", "looks": ["tree_3", "tree_10", "tree_11", "tree_16", "tree_21", "ground_pine", "ground_fir"], "cost": [{"item": "wood", "amount": 6}, {"item": "leaf", "amount": 8}]},
+      {"id": "birch", "looks": ["tree_18", "tree_8", "ground_bare_birch"], "cost": [{"item": "wood", "amount": 6}, {"item": "leaf", "amount": 8}]},
+      {"id": "autumn_tree", "looks": ["tree_20", "tree_13"], "cost": [{"item": "wood", "amount": 6}, {"item": "leaf", "amount": 10}]},
+      {"id": "blossom_tree", "looks": ["tree_12"], "cost": [{"item": "wood", "amount": 6}, {"item": "leaf", "amount": 12}]},
+      {"id": "palm", "looks": ["palm", "palm_young", "palm_lean", "palm_fan", "palm_bent", "palm_sprout", "palm_tall", "palm_slim", "palm_cluster"], "cost": [{"item": "wood", "amount": 8}, {"item": "leaf", "amount": 4}, {"item": "coconut", "amount": 1}]},
+      {"id": "snowy_tree", "looks": ["tundra_pine", "tundra_spruce", "tundra_fir"], "cost": [{"item": "wood", "amount": 6}, {"item": "leaf", "amount": 8}]},
+      {"id": "dry_tree", "looks": ["dead_tree", "ground_dead_pine", "ground_gnarled", "ground_juniper", "ground_split", "snag"], "cost": [{"item": "wood", "amount": 8}, {"item": "fiber", "amount": 2}]},
+      {"id": "grove", "looks": ["grove_x", "grove_y", "grove_pine_x", "grove_pine_y", "grove_autumn_x", "grove_autumn_y", "grove_birch_x", "grove_birch_y", "ground_grove_scrub_x", "ground_grove_scrub_y", "ground_grove_dead_x", "ground_grove_dead_y", "ground_grove_burnt_x", "ground_grove_burnt_y"], "cost": [{"item": "wood", "amount": 26}, {"item": "leaf", "amount": 20}]},
+      {"id": "palm_grove", "looks": ["palm_grove_x", "palm_grove_y", "palm_grove_2_x", "palm_grove_2_y"], "cost": [{"item": "wood", "amount": 28}, {"item": "leaf", "amount": 8}, {"item": "coconut", "amount": 4}]},
+      {"id": "bush", "looks": ["bush", "bush_7", "bush_2", "bush_3", "bush_4", "dead_bush", "tundra_bush", "tundra_bush_2"], "cost": [{"item": "leaf", "amount": 6}]},
+      {"id": "flowers", "looks": ["flower_bed", "flower_bed_2", "flower_meadow"], "cost": [{"item": "fiber", "amount": 6}, {"item": "leaf", "amount": 2}]},
+      {"id": "grass", "looks": ["tall_grass", "tall_grass_2", "tall_grass_3", "tall_grass_4", "tall_grass_5", "grass_meadow", "grass_dry", "dry_grass", "dry_grass_2", "dry_thistle", "leaf_litter", "tundra_drift"], "cost": [{"item": "fiber", "amount": 4}]},
+      {"id": "mushrooms", "looks": ["mushrooms", "fallen_log_x", "fallen_log_y"], "cost": [{"item": "mushroom", "amount": 5}, {"item": "wood", "amount": 4}]}
+    ] },
+    { "id": "workshops", "entries": [
+      {"id": "stall", "looks": ["market_stall"], "cost": [{"item": "wood", "amount": 30}, {"item": "leaf", "amount": 24}, {"item": "fiber", "amount": 16}]},
+      {"id": "smithy", "looks": ["smithy"], "cost": [{"item": "wood", "amount": 36}, {"item": "stone", "amount": 40}, {"item": "copper_ore", "amount": 4}]},
+      {"id": "healer", "looks": ["healer_hut"], "cost": [{"item": "wood", "amount": 24}, {"item": "stone", "amount": 30}, {"item": "leaf", "amount": 40}, {"item": "mushroom", "amount": 6}]},
+      {"id": "boathouse", "looks": ["boathouse_x", "boathouse_y"], "cost": [{"item": "wood", "amount": 60}, {"item": "leaf", "amount": 30}]},
+      {"id": "watchtower", "looks": ["watchtower"], "cost": [{"item": "wood", "amount": 24}, {"item": "stone", "amount": 50}]}
+    ] },
+    { "id": "decor", "needs": "market_stall", "entries": [
+      {"id": "campfire", "looks": ["campfire"], "cost": [{"item": "wood", "amount": 4}, {"item": "stone", "amount": 6}]},
+      {"id": "lights", "looks": ["torch_post", "brazier", "hanging_lantern", "ritual_candles"], "cost": [{"item": "wood", "amount": 4}, {"item": "stone", "amount": 3}, {"item": "ember", "amount": 1}]},
+      {"id": "signpost", "looks": ["signpost_px", "signpost_mx", "signpost_py", "signpost_my"], "cost": [{"item": "wood", "amount": 5}, {"item": "stone", "amount": 1}]},
+      {"id": "picket", "looks": ["garden_fence_x", "garden_fence_y"], "cost": [{"item": "wood", "amount": 4}]},
+      {"id": "well", "looks": ["old_well"], "cost": [{"item": "stone", "amount": 16}, {"item": "wood", "amount": 5}]},
+      {"id": "cart", "looks": ["abandoned_cart_x", "abandoned_cart_y"], "cost": [{"item": "wood", "amount": 14}]},
+      {"id": "fish_rack", "looks": ["fish_rack"], "cost": [{"item": "wood", "amount": 10}, {"item": "fiber", "amount": 4}]},
+      {"id": "boat", "looks": ["rowboat", "wreck_x", "wreck_y"], "cost": [{"item": "wood", "amount": 26}, {"item": "fiber", "amount": 6}]},
+      {"id": "harbour", "looks": ["anchor", "flag_post", "gull_post", "driftwood", "coconuts"], "cost": [{"item": "wood", "amount": 8}, {"item": "stone", "amount": 4}]},
+      {"id": "rocks", "looks": ["rock_medium", "rock_medium_2", "rock_medium_3", "rock_medium_4", "rock_sand_3", "rock_small", "rock_small_2", "rock_small_3", "rock_small_4", "rock_small_5", "rock_sand", "rock_sand_2", "beach_rocks", "tundra_rock", "tundra_rock_2", "tundra_rock_small", "pebble_field", "stone_garden"], "cost": [{"item": "stone", "amount": 10}]},
+      {"id": "cairn", "looks": ["cairn", "village_cairn", "menhir", "village_menhir"], "cost": [{"item": "stone", "amount": 10}]},
+      {"id": "runestone", "looks": ["runestone", "runestone_pair", "runestone_tall", "runestone_circle", "runestone_fallen"], "cost": [{"item": "stone", "amount": 18}]},
+      {"id": "trophies", "looks": ["skull_pole", "skull_helmet", "bone_pile", "battle_spears", "shield_grave", "totem_stub", "rusty_chain"], "cost": [{"item": "wood", "amount": 4}, {"item": "bone", "amount": 6}]},
+      {"id": "ruins", "looks": ["collapsed_wall", "rubble", "ruined_forge", "excavation_pit", "burrow", "buried_chest", "burial_mound_x", "burial_mound_y", "barrow_entrance_x", "barrow_entrance_y"], "cost": [{"item": "stone", "amount": 24}, {"item": "wood", "amount": 4}]},
+      {"id": "pond", "looks": ["peat_puddle", "geyser", "leaf_emitter"], "cost": [{"item": "stone", "amount": 10}, {"item": "fiber", "amount": 6}]}
+    ] },
+    { "id": "houses", "needs": "smithy", "entries": [
+      {"id": "hut", "looks": ["hut_moss", "hut_thatch"], "cost": [{"item": "wood", "amount": 30}, {"item": "leaf", "amount": 30}]},
+      {"id": "cottage", "looks": ["cottage_tile"], "cost": [{"item": "wood", "amount": 30}, {"item": "stone", "amount": 36}]},
+      {"id": "thatched_house", "looks": ["house_thatch"], "cost": [{"item": "wood", "amount": 44}, {"item": "fiber", "amount": 36}]},
+      {"id": "stone_house", "looks": ["house_stone"], "cost": [{"item": "stone", "amount": 60}, {"item": "leaf", "amount": 30}]},
+      {"id": "annex_house", "looks": ["house_annex"], "cost": [{"item": "wood", "amount": 50}, {"item": "stone", "amount": 24}]},
+      {"id": "two_wood_house", "looks": ["house_twowood"], "cost": [{"item": "wood", "amount": 70}]},
+      {"id": "garden_house", "looks": ["house_garden", "house_garden_stone", "house_garden_wood"], "cost": [{"item": "wood", "amount": 80}, {"item": "stone", "amount": 40}, {"item": "leaf", "amount": 40}, {"item": "fiber", "amount": 20}]},
+      {"id": "mead_hall", "looks": ["mead_hall_x", "mead_hall_y"], "cost": [{"item": "wood", "amount": 120}, {"item": "stone", "amount": 40}]},
+      {"id": "temple", "looks": ["stave_temple"], "cost": [{"item": "wood", "amount": 110}, {"item": "amber", "amount": 2}]},
+      {"id": "shrine", "looks": ["stone_shrine"], "cost": [{"item": "stone", "amount": 90}, {"item": "ember", "amount": 3}]}
+    ] }
+  ]
+}
