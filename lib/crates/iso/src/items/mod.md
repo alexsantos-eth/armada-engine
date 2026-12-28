@@ -47,7 +47,7 @@ El dominio no guarda nada ni conoce el inventario: es catálogo puro. El inventa
   - Firma: `pub fn starting_tools(&self) -> &[String] {`
 - [`ItemCatalog::harvest_rule`](catalog.rs) — Cómo se recolecta una entidad de ese blueprint, si se puede.
   - Firma: `pub fn harvest_rule(&self, blueprint: &str) -> Option<&HarvestRule> {`
-- [`ItemCatalog::dismantles`](catalog.rs) — Declara que un blueprint que construye el jugador se desmonta a mano tras un trabajo y qué devuelve (`HarvestRule::built`); con `owned`, solo los que levantó el jugador, y sustituye a la regla que tuviera.
+- [`ItemCatalog::dismantles`](catalog.rs) — Declara qué devuelve un blueprint que construye el jugador cuando lo destruye (`HarvestRule::built`); nadie lo recolecta, y sustituye a la regla que tuviera.
 - [`ItemDef::color`](catalog.rs) — El color de sus astillas como `0xRRGGBB`, si declara uno.
   - Firma: `pub fn color(&self) -> Option<u32> {`
 - [`ItemRarity::slot_piece`](catalog.rs) — El nombre de la pieza del hueco del kit: `slot` para común, `slot_<nombre>` para el resto.

@@ -7,12 +7,6 @@ use iso::items::{ItemCatalog, ItemRarity, ToolKind};
 /// The tool and the verb of holding a blueprint's harvest.
 fn action_of(blueprint: &str, carried: &Carried, items: &ItemCatalog) -> UiAction {
     let rule = items.harvest_rule(blueprint);
-    if rule.is_some_and(|rule| rule.built) {
-        return UiAction {
-            tool: crate::combat::BUILD_ICON.into(),
-            verb: iso::i18n::tr("action.dismantle"),
-        };
-    }
     let tool = rule.and_then(|rule| rule.tool);
     let verb = match tool {
         Some(ToolKind::Axe) => "axe",
@@ -34,30 +28,16 @@ fn action_of(blueprint: &str, carried: &Carried, items: &ItemCatalog) -> UiActio
     }
 }
 
-/// What the action button opens instead of gathering.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(crate) enum Opens {
-    Shop,
-    Ship,
-}
-
-/// The button next to a market or the ship: its picture and the verb of opening its menu.
-fn open_action(opens: Opens) -> UiAction {
-    let (tool, verb) = match opens {
-        Opens::Shop => ("hand", "action.trade"),
-        Opens::Ship => ("aileron", "action.ship"),
-    };
+/// The button next to a market: the hand and the verb of trading.
+fn trade_action() -> UiAction {
     UiAction {
-        tool: tool.into(),
-        verb: iso::i18n::tr(verb),
+        tool: "hand".into(),
+        verb: iso::i18n::tr("action.trade"),
     }
 }
 
-/// What the harvest's bar says: the name of its first yield, or that something built is coming down.
+/// What the harvest's bar says: the name of its first yield.
 fn yield_name(target: &HarvestTarget, items: &ItemCatalog) -> Option<String> {
-    if items.harvest_rule(&target.blueprint)?.built {
-        return Some(iso::i18n::tr("action.dismantle"));
-    }
     items
         .harvest_rule(&target.blueprint)
         .and_then(|rule| rule.yields.first())
@@ -73,7 +53,7 @@ pub(crate) fn hud_frame(
     note: Option<&str>,
     touch: bool,
     progress_at: Option<(f32, f32)>,
-    opens: Option<Opens>,
+    trades: bool,
 ) -> UiFrame {
     let (progress, progress_name, action) = match status {
         HarvestStatus::Ready { target } | HarvestStatus::Approaching { target } => (
@@ -94,9 +74,10 @@ pub(crate) fn hud_frame(
             (None, None, None)
         }
     };
-    let (progress, progress_name, action) = match opens {
-        Some(opens) => (None, None, Some(open_action(opens))),
-        None => (progress, progress_name, action),
+    let (progress, progress_name, action) = if trades {
+        (None, None, Some(trade_action()))
+    } else {
+        (progress, progress_name, action)
     };
     UiFrame {
         visible: true,

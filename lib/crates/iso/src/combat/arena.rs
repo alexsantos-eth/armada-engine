@@ -381,14 +381,6 @@ impl Combat {
         self.structures.iter().find(|one| one.cell == cell)
     }
 
-    /// The structure of `kind` nearest to `at` within `reach` columns.
-    pub fn nearest_of(&self, kind: StructureKind, at: GridPoint, reach: f64) -> Option<&Structure> {
-        self.structures
-            .iter()
-            .filter(|one| one.kind == kind && distance(one.at(), at) <= reach)
-            .min_by(|a, b| distance(a.at(), at).total_cmp(&distance(b.at(), at)))
-    }
-
     /// Puts a new structure of `kind` on `cell`; tells whether the cell was free.
     pub fn build(
         &mut self,

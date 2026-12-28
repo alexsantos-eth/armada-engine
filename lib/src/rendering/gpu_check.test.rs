@@ -143,6 +143,9 @@ fn gpu_checks_run_on_a_real_opengl_context() {
             ("the first steps scene plays", || {
                 play("pr-first-steps").boxed_local()
             }),
+            ("the owned buttons scene plays", || {
+                play("pr-owned-buttons").boxed_local()
+            }),
             ("the ship haven scene plays", || {
                 play("pr-ship-haven").boxed_local()
             }),

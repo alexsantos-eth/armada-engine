@@ -217,6 +217,7 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
         let mut stick_tool = None;
         let mut build_row = None;
         let mut placed = None;
+        let mut owned = None;
         let mut guide_away = false;
         let hud_away = game.intro.is_some() || game.mode_choice.is_some();
         game.update_news(frame_ms);
@@ -238,7 +239,7 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
                 game.gain_note.as_ref().map(|(text, _)| text.as_str()),
                 game.touch.visible(),
                 progress_at,
-                game.opens_beside(),
+                game.merchant.is_some() && !game.menu_open(),
             );
             if game.placing_shown() {
                 frame.action = None;
@@ -252,7 +253,7 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
             game.clay_hud.held =
                 frame.action.is_some() && !game.menu_open() && action_pressed(&layout);
             let menu_up =
-                game.shop.is_some() || game.combat.choosing() || game.combat.ship_menu.is_some();
+                game.shop.is_some() || game.combat.choosing() || game.combat.owned.menu.is_some();
             game.clay_hud
                 .keep_one_menu(menu_up, game.editor_menu_open());
             if game.clay_hud.minimap_open {
@@ -320,6 +321,10 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
                         .find_map(|press| buttons.press_at(press.position.x, press.position.y))
                         .or_else(crate::combat::place_key)
                 });
+                let taps = presses
+                    .iter()
+                    .map(|press| (press.position.x, press.position.y));
+                owned = game.owned_press(taps);
                 guide_away = game.guide_close().is_some_and(|close| {
                     presses.iter().any(|press| close.contains(press.position))
                 });
@@ -394,6 +399,9 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
         }
         if let Some(press) = placed {
             game.press_placing(press);
+        }
+        if let Some(press) = owned {
+            game.press_owned(press);
         }
         let after_draw = get_time();
 

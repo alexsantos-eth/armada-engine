@@ -66,7 +66,7 @@ Toda superficie con contorno es `.ac-hand` más un relleno: `.ac-paper`, `.ac-cr
 | Globo de cómic | `.ac-bubble`, `__body`, `__tail`, `__amount`, `__icon`; `.is-warning`, `.is-in`, `.is-out` | `ArmadaUI.bubble(capa, { x, y, amount, item, name, text, warning, ms })` |
 | Botón de acción | `.ac-action`, `__icon`, `__label`, `__key`; `.is-pressed`, `.is-working` | `ArmadaUI.actionButton({ verb, tool, key })`, `ArmadaUI.setAction(btn, { verb, tool })`, `ArmadaUI.holdButton(btn, onChange, { refocus })` |
 | Progreso de cosecha | `.ac-progress`, `__fill`; `--ac-progress-share` de 0 a 1; `__fill--life` (vida, roja) y `__fill--xp` (experiencia, azul) | — |
-| Colocar una construcción | `.ac-place` (construir), `--cancel`, `--swap` (cambiar de estilo), `.is-disabled`, `.is-pressed`; `.ac-cell`, `--taken` para el contorno de la casilla | — |
+| Colocar una construcción | `.ac-place` (construir), `--cancel`, `--swap` (cambiar de estilo), `--raise` (ver mejoras), `--raze` (destruir), `.is-disabled`, `.is-pressed`; `.ac-cell`, `--taken` para el contorno de la casilla | — |
 | Aviso con número | `.ac-alert`: una bolita roja sobre la esquina de algo | — |
 | Estado de una figura | `.ac-ail`, `--burn` (quemadura), `--venom` (veneno), `--daze` (mareo): una bolita junto a la barra de vida | — |
 | Número volador | `.ac-fly`, `__icon` | `ArmadaUI.fly({ from: {x, y}, to: elemento, amount, item, onLand })` |

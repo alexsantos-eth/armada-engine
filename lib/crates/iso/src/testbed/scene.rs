@@ -198,21 +198,23 @@ pub enum SceneRaid {
     Place,
     /// Gives up what is being placed.
     Cancel,
-    /// Does something at the ship's menu.
-    Ship(SceneShip),
+    /// Presses a button over what the player built, or the ship, beside them.
+    Owned(SceneOwned),
     /// Starts the guide at this step.
     Guide(GuideStep),
 }
 
-/// What a scripted player does at the menu of the ship in reach.
+/// What a scripted player does with the thing of theirs in reach.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "lowercase", deny_unknown_fields)]
-pub enum SceneShip {
+pub enum SceneOwned {
+    /// Opens the dialog of its levels.
     Open,
-    /// Presses the card that takes it apart: the first press asks, the second one does it.
-    Scrap,
-    /// Presses the card that mends it.
-    Mend,
+    /// Raises it to its next level.
+    Raise,
+    /// Destroys it; the ship asks first, so it takes two.
+    Raze,
+    /// Closes the dialog.
     Close,
 }
 

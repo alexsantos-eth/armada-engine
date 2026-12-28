@@ -129,16 +129,12 @@ fn a_harvest_forgets_the_shadows_of_the_area_around_it() {
 }
 
 #[test]
-fn what_the_player_built_is_only_picked_when_touched() {
+fn what_the_player_built_is_never_gathered() {
     let catalog = entities();
     let mut items = items();
-    items.dismantles("tree", 30, Vec::new(), false);
-    let world = [spawn(&catalog, "tree", 3, 0, 0)];
-    assert_eq!(
-        pick_harvest_target(feet(2.0, 0.0, 0.0), &world, &items),
-        None
-    );
     let touching = feet(3.0 - TOUCH, 0.0, 0.0);
-    let target = pick_harvest_target(touching, &world, &items).unwrap();
-    assert!(target.in_reach);
+    let world = [spawn(&catalog, "tree", 3, 0, 0)];
+    assert!(pick_harvest_target(touching, &world, &items).is_some());
+    items.dismantles("tree", Vec::new());
+    assert_eq!(pick_harvest_target(touching, &world, &items), None);
 }

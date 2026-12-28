@@ -977,6 +977,7 @@ impl Game {
                     Some(kind) => Some(crate::shop::merchant_piece(kind)),
                     None => hand.then_some(crate::shop::HAND_PIECE),
                 };
+                let piece = piece.filter(|_| !self.combat.owned.covers(entity.id()));
                 if let Some(piece) = piece {
                     self.market_marks.push(crate::shop::MarketMark {
                         at: (

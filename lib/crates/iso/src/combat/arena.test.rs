@@ -233,7 +233,7 @@ fn a_survived_raid_pays_more_by_the_beacon() {
 }
 
 #[test]
-fn the_nearest_structure_of_a_kind_is_found_within_reach() {
+fn a_structure_is_found_on_its_cell_until_it_is_gone() {
     let catalog = content();
     let mut combat = Combat::new(1);
     camp(
@@ -243,16 +243,11 @@ fn the_nearest_structure_of_a_kind_is_found_within_reach() {
             (StructureKind::DartTower, 3, 0, 1),
         ],
     );
-    let near = |combat: &Combat, x: f64| {
-        combat
-            .nearest_of(StructureKind::DartTower, GridPoint { x, y: 0.0 }, 1.5)
-            .map(|one| one.cell.x)
-    };
-    assert_eq!(near(&combat, 2.4), Some(3));
-    assert_eq!(near(&combat, 9.0), None);
+    let stands = |combat: &Combat, x: i32| combat.structure_at(WorldCoord { x, y: 0 }).is_some();
+    assert!(stands(&combat, 1) && stands(&combat, 3) && !stands(&combat, 9));
     assert!(!combat.raise(&catalog, WorldCoord { x: 8, y: 8 }));
     combat.retain_structures(|one| one.cell.x == 1);
-    assert_eq!(near(&combat, 2.4), Some(1));
+    assert!(stands(&combat, 1) && !stands(&combat, 3));
 }
 
 #[test]

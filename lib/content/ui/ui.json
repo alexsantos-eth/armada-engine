@@ -493,6 +493,34 @@
       "pad": 24,
       "slice": 0
     },
+    "raise": {
+      "file": "ui/raise.png",
+      "width": 160,
+      "height": 160,
+      "pad": 24,
+      "slice": 0
+    },
+    "raise_pressed": {
+      "file": "ui/raise_pressed.png",
+      "width": 160,
+      "height": 160,
+      "pad": 24,
+      "slice": 0
+    },
+    "raze": {
+      "file": "ui/raze.png",
+      "width": 160,
+      "height": 160,
+      "pad": 24,
+      "slice": 0
+    },
+    "raze_pressed": {
+      "file": "ui/raze_pressed.png",
+      "width": 160,
+      "height": 160,
+      "pad": 24,
+      "slice": 0
+    },
     "alert": {
       "file": "ui/alert.png",
       "width": 104,

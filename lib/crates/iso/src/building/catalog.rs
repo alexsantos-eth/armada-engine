@@ -2,7 +2,7 @@ use std::collections::HashSet;
 
 use serde::Deserialize;
 
-use crate::combat::{Cost, DISMANTLE_TICKS, refund_of};
+use crate::combat::{Cost, refund_of};
 use crate::entities::EntityCatalog;
 use crate::items::{HarvestYield, ItemCatalog};
 use crate::terrain::TerrainMaterial;
@@ -208,7 +208,7 @@ impl BuildingCatalog {
                 .collect();
             for look in looks {
                 if items.harvest_rule(look).is_none() {
-                    items.dismantles(look, DISMANTLE_TICKS, yields.clone(), true);
+                    items.dismantles(look, yields.clone());
                 }
             }
         }

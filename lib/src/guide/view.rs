@@ -117,7 +117,7 @@ impl Game {
         let fight = &self.combat.fight;
         let first = self.combat.catalog.level(StructureKind::DartTower, 1);
         GuideFacts {
-            ship_seen: self.combat.ship_seen,
+            ship_seen: self.combat.owned.ship_seen,
             rich: goal.is_none_or(|goal| self.wallet.coins() >= u64::from(goal.coins)),
             tooled: self
                 .carried

@@ -39,6 +39,9 @@ lib/src/combat/news*                | pr-build-news
 lib/crates/iso/src/building/*       | pr-free-building
 lib/data/building.json              | pr-free-building pr-build-shelves
 lib/src/combat/ship*                | pr-first-steps pr-ship-haven
+lib/src/combat/owned*               | pr-owned-buttons
+lib/src/combat/levels*              | pr-owned-buttons
+lib/src/ui/owned_draw*              | pr-owned-buttons
 lib/src/guide/*                     | pr-first-steps
 lib/crates/iso/src/guide/*          | pr-first-steps
 lib/src/ui/guide_draw*              | pr-first-steps

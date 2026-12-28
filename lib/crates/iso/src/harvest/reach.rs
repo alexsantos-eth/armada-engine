@@ -48,7 +48,7 @@ pub struct HarvestTarget {
     pub in_reach: bool,
 }
 
-/// The nearest harvestable of `entities` within [`HARVEST_SIGHT`] of `feet`; what is built, only touching it.
+/// The nearest harvestable of `entities` within [`HARVEST_SIGHT`] of `feet`; never what a player built.
 pub fn pick_harvest_target<'a>(
     feet: Feet,
     entities: impl IntoIterator<Item = &'a Entity>,
@@ -59,7 +59,7 @@ pub fn pick_harvest_target<'a>(
         let Some(rule) = items.harvest_rule(entity.type_()) else {
             continue;
         };
-        if rule.owned && !entity.is_built() {
+        if rule.built {
             continue;
         }
         if (f64::from(entity.elevation()) - feet.elevation).abs() > HARVEST_LEVEL_REACH {
@@ -72,12 +72,7 @@ pub fn pick_harvest_target<'a>(
         else {
             continue;
         };
-        let sight = if rule.built {
-            HARVEST_CONTACT_SLACK
-        } else {
-            HARVEST_SIGHT
-        };
-        if distance > sight {
+        if distance > HARVEST_SIGHT {
             continue;
         }
         let closer = match best {

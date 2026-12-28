@@ -10,9 +10,9 @@ use super::fx::Fx;
 use super::helper_view::HelperViews;
 use super::menu::LevelMenu;
 use super::news::BuildNews;
+use super::owned::OwnedHands;
 use super::placing::Placing;
 use super::raider_view::RaiderViews;
-use super::ship::{ShipBeside, ShipMenu};
 use super::toss::Toss;
 use super::turret::Turrets;
 
@@ -50,12 +50,8 @@ pub(crate) struct Front {
     pub(crate) news: BuildNews,
     /// Whether a scripted run holds the button that builds.
     pub(crate) scripted_hold: bool,
-    /// The player's ship, if they are beside it this frame.
-    pub(crate) ship: Option<ShipBeside>,
-    /// The ship's menu, while it is open.
-    pub(crate) ship_menu: Option<ShipMenu>,
-    /// Whether that menu has ever been open.
-    pub(crate) ship_seen: bool,
+    /// What the player does with what they built and stand beside.
+    pub(crate) owned: OwnedHands,
     /// The upgrade menu a new level opens.
     pub(crate) menu: LevelMenu,
     /// The health bars of this frame, gathered while the figures are laid out.
@@ -90,9 +86,7 @@ impl Front {
             shelf: Shelf::default(),
             news: BuildNews::default(),
             scripted_hold: false,
-            ship: None,
-            ship_menu: None,
-            ship_seen: false,
+            owned: OwnedHands::default(),
             menu: LevelMenu::default(),
             bars: Vec::new(),
             feeling: Feeling::default(),
@@ -125,9 +119,7 @@ impl Front {
         self.fx.advance(elapsed_ms);
         self.toss.advance(elapsed_ms);
         self.turrets.advance(self.fight.structures(), elapsed_ms);
-        if let Some(menu) = self.ship_menu.as_mut() {
-            menu.keys.advance(true, elapsed_ms);
-        }
+        self.owned.advance(elapsed_ms);
         self.heard.clear();
         self.took_press = false;
     }

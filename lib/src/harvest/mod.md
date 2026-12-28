@@ -14,7 +14,7 @@ La hotbar, el globo de aviso, la nota y las ganancias los pinta el HUD de arcill
 
 **Jugo de la recolección:** `combo.rs` (cada recogida sube el chime por la escala `LADDER`; tras `COMBO_WINDOW_MS` sin recoger vuelve al tono base; `AudioService::play_pitched`, con copias remuestreadas del WAV en `services/pitch.rs` al cargar, porque Macroquad no tiene velocidad de reproducción) y el imán de los drops (`iso::drops::MAGNET_REACH`, `draw_in`), que `DropViews` suaviza al dibujar (`GLIDE_MS`) con una estela constante de `TRAIL_LEN` fantasmas. Escena: `scenes/pr-harvest-juice.json`.
 
-El botón de acción de lo que construyó el jugador es el martillo y «Desmontar» (`action_of`).
+Lo que construyó el jugador no se recolecta con el botón de acción: lleva sus propios botones encima ([`combat`](../combat/mod.md)). En una tienda ese botón la abre (`trades`).
 
 ## Catálogo de API pública
 
@@ -65,9 +65,8 @@ El botón de acción de lo que construyó el jugador es el martillo y «Desmonta
 Lo que el HUD sabe de la recolección. Puro; se prueba en `hud_frame.test.rs`.
 
 - [`hud_frame`](hud_frame.rs) — El fotograma del HUD: cada slot con id, nombre y cantidad; la acción del `HarvestStatus` con herramienta (`Talar`/`axe`, `Picar`/`pickaxe`, `Atrapar`/`net`, `Recoger`/`hand`, según la regla); el progreso en centésimas mientras se trabaja, el punto arriba del jugador donde satan y el material que va a soltar (el primer rendimiento del target, nombre del `ItemDef`); de la nota solo pasa «Inventario lleno», porque las ganancias van aparte.
-  - Firma: `pub(crate) fn hud_frame( carried: &Carried, items: &ItemCatalog, status: &HarvestStatus, note: Option<&str>, touch: bool, progress_at: Option<(f32, f32)>, opens: Option<Opens>, ) -> UiFrame {`
+  - Firma: `pub(crate) fn hud_frame( carried: &Carried, items: &ItemCatalog, status: &HarvestStatus, note: Option<&str>, touch: bool, progress_at: Option<(f32, f32)>, trades: bool, ) -> UiFrame {`
 - [`gains`](hud_frame.rs) — Una ganancia por depósito en un slot, con su índice, el ítem, la cantidad y el punto de salida.
-- [`Opens`](hud_frame.rs) — Lo que abre el botón de acción en vez de recolectar: la tienda o el menú de la nave.
   - Firma: `pub(crate) fn gains(stacks: &[StackGain], items: &ItemCatalog, at: (f32, f32)) -> Vec<UiGain> {`
 - [`screen_share`](hud_frame.rs) — Un punto de pantalla como fracción del ancho y el alto, recortado a la pantalla; el centro si la pantalla no tiene tamaño.
   - Firma: `pub(crate) fn screen_share(x: f64, y: f64, width: f32, height: f32) -> (f32, f32) {`

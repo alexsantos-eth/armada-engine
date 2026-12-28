@@ -1,8 +1,6 @@
 use iso::combat::{UPGRADE_MAX, Upgrade};
 use macroquad::math::{Rect, vec2};
 
-use super::build::Price;
-
 /// The panel's widest side and the gap kept to the screen's edges.
 const PANEL_MAX_WIDTH: f32 = 460.0;
 const SCREEN_MARGIN: f32 = 16.0;
@@ -30,10 +28,6 @@ pub(crate) struct Card {
     pub(crate) about: String,
     /// The rank it would reach, as the card says it.
     pub(crate) rank: String,
-    /// The items it costs or gives.
-    pub(crate) prices: Vec<Price>,
-    /// Whether it can be taken.
-    pub(crate) ready: bool,
 }
 
 /// The state of the upgrade menu.
@@ -125,8 +119,6 @@ pub(crate) fn card_of(upgrade: Upgrade, rank: u8) -> Card {
         name: iso::i18n::tr(&format!("upgrade.{key}.name")),
         about: iso::i18n::tr(&format!("upgrade.{key}.about")),
         rank,
-        prices: Vec::new(),
-        ready: true,
     }
 }
 
@@ -141,15 +133,10 @@ pub(crate) struct MenuLayout {
 impl MenuLayout {
     /// The layout of `count` cards in the middle of a `width` × `height` screen.
     pub(crate) fn new(width: f32, height: f32, count: usize) -> Self {
-        Self::of_cards((width, height), count, CARD_HEIGHT)
-    }
-
-    /// The same with cards up to `tallest` high.
-    pub(crate) fn of_cards((width, height): (f32, f32), count: usize, tallest: f32) -> Self {
         let wide = (width - 2.0 * SCREEN_MARGIN).clamp(240.0, PANEL_MAX_WIDTH);
         let rows = count.max(1) as f32;
         let room = height - 2.0 * SCREEN_MARGIN - 2.0 * PAD - TITLE_HEIGHT - rows * GAP;
-        let card = (room / rows).clamp(52.0, tallest);
+        let card = (room / rows).clamp(52.0, CARD_HEIGHT);
         let tall = 2.0 * PAD + TITLE_HEIGHT + rows * (card + GAP);
         let panel = Rect::new(
             (width - wide) / 2.0,

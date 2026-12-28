@@ -152,7 +152,7 @@ impl Game {
             || self.clay_hud.inventory_open
             || self.editor_menu_open()
             || self.combat.choosing()
-            || self.combat.ship_menu.is_some()
+            || self.combat.owned.menu.is_some()
     }
 
     /// Whether the editor's panel is open.
@@ -216,7 +216,7 @@ impl Game {
         if !self.streams {
             self.shop = None;
             self.merchant = None;
-            self.combat.ship = None;
+            self.combat.owned.come_to(None);
             return;
         }
         let day = clock_time(self.clock.tick).day;
@@ -226,7 +226,7 @@ impl Game {
         self.merchant = self.merchant_in_reach();
         let gather_pressed = input.gather_held && !self.gather_was_held;
         self.gather_was_held = input.gather_held;
-        self.update_ship(gather_pressed && self.merchant.is_none());
+        self.update_owned();
         let mut commands: Vec<Command> = std::mem::take(&mut self.scripted_trade)
             .into_iter()
             .map(scripted)
