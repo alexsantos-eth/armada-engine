@@ -102,7 +102,8 @@ pub fn blast(parts: &EntityParts, seed: u64) -> Vec<Fragment> {
 fn flights(fragment: &Fragment) -> (f64, f64) {
     let [_, _, height] = fragment.start;
     let throw = fragment.velocity[2];
-    let first = (throw + (throw * throw + 2.0 * DEBRIS_GRAVITY * height).sqrt()) / DEBRIS_GRAVITY;
+    let rise = (throw * throw + 2.0 * DEBRIS_GRAVITY * height).max(0.0);
+    let first = (throw + rise.sqrt()) / DEBRIS_GRAVITY;
     let rebound = (throw - DEBRIS_GRAVITY * first).abs() * DEBRIS_BOUNCE;
     (first, 2.0 * rebound / DEBRIS_GRAVITY)
 }

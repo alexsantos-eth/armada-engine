@@ -138,6 +138,9 @@ pub fn ground_diamonds(
         to_grid(grid_min_x, grid_max_y),
         to_grid(grid_max_x, grid_max_y),
     ];
+    if !corners.iter().all(|(x, y)| x.is_finite() && y.is_finite()) {
+        return Vec::new();
+    }
     let (grid_min_x, grid_max_x) = bounds(corners.iter().map(|p| p.0));
     let (grid_min_y, grid_max_y) = bounds(corners.iter().map(|p| p.1));
     let mut diamonds = Vec::new();
