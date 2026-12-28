@@ -26,7 +26,7 @@ pub const TRAIL_LOST: f64 = 16.0;
 /// Ticks between two readings of the ground and of the way to the prey.
 const MAP_EVERY: u32 = 40;
 const FIELD_EVERY: u32 = 6;
-/// The head start of each prey in the flood, in columns: the beacon tempts most, then a barricade, a tower least.
+/// The head start of each prey in the flood, in columns: the beacon tempts most, then a barricade.
 const HERO_LURE: f64 = 0.0;
 const BEACON_LURE: f64 = -2.0;
 const TOWER_LURE: f64 = 2.5;

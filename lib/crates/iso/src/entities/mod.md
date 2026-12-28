@@ -361,6 +361,8 @@ Esta sección cubre las funciones y constantes internas de producción. Describe
 
 ### `blueprint.rs`
 
+- [`EntityEffect`](blueprint.rs) — Lo que anima el cliente sobre un plano: llamas (`Torch`, `Brazier`, `Pyre` en lo alto del brasero), farol, velas, humo, hojas, moscas, géiser y el brillo de un cristal (`Crystal`).
+
 #### Funciones y métodos
 
 - [`EntityShape::size`](blueprint.rs) — Casillas que cubre la huella a lo largo de `x` y de `y` de la cuadrícula.

@@ -40,7 +40,7 @@ pub(crate) struct BuildRow {
     pub(crate) ready: bool,
 }
 
-/// The row of `kind` for what the player carries, whether it builds for less and the structure of that kind beside them, if any.
+/// The row of `kind`: its price for what the player carries and the one beside them it would raise.
 pub(crate) fn build_row(
     kind: StructureKind,
     catalog: &CombatCatalog,
