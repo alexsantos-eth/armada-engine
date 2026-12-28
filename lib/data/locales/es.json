@@ -75,6 +75,11 @@
       "not_for_sale": "Ya no está en venta",
       "too_poor": "Faltan monedas",
       "no_room": "La mochila está llena"
+    },
+    "perk": {
+      "area": "Golpe en área",
+      "double": "Recolección doble",
+      "magnet": "Imán amplio"
     }
   },
   "minimap": {

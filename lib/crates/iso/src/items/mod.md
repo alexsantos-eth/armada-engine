@@ -22,7 +22,7 @@ El dominio no guarda nada ni conoce el inventario: es catálogo puro. El inventa
 ```
 
 - `stack`: unidades máximas por slot (≥ 1). `rarity`: `common`, `uncommon`, `rare`, `epic` o `legendary`. `pieces`: los nombres de pieza del kit (`iso::debris`) que representan al item cuando lo que lo da se rompe: esas piezas quedan flotando como los items que se recogen. `color` (opcional): seis dígitos hex, el color de las astillas que suelta un golpe sobre lo que lo da (`ItemDef::color`).
-- `kind`: `axe`, `pickaxe` o `net`. `tier`: `1..=10`.
+- `kind`: `axe`, `pickaxe` o `net`. `tier`: `1..=10`. `perk` (opcional): `area` (tala con el objetivo a sus vecinos de la misma familia), `double` (duplica lo que da cada recolección de su familia) o `magnet` (el imán de los montones alcanza el doble). Surte efecto con solo llevar la herramienta; el detalle está en `iso::harvest::perks`.
 - `ticks`: trabajo a mano, en ticks fijos (20 por segundo); una herramienta de nivel `n` lo divide por su multiplicador.
 - Los nombres no llevan tildes: la fuente por defecto de Macroquad no las dibuja.
 
@@ -76,12 +76,17 @@ El dominio no guarda nada ni conoce el inventario: es catálogo puro. El inventa
 
 - [`ItemRarity`](catalog.rs) — Rareza de un item (`Common`, `Uncommon`, `Rare`, `Epic`, `Legendary`); decide su banda de precio y el color de su casilla (`slot_piece`).
   - Declaración: `pub enum ItemRarity { Common, Uncommon, Rare, Epic, Legendary }`
+- [`ToolPerk`](catalog.rs) — Lo que hace una herramienta además de recolectar más rápido: `Area`, `Double` o `Magnet`; `key` da la palabra de su traducción.
+  - Declaración: `pub enum ToolPerk { Area, Double, Magnet }`
+- [`ToolDef::perk_label`](catalog.rs) — Su perk en el idioma actual, si lo tiene.
+  - Firma: `pub fn perk_label(&self) -> Option<String> {`
+
 - [`ToolKind`](catalog.rs) — Familia de una herramienta; una regla pide una.
   - Declaración: `pub enum ToolKind { Axe, Pickaxe, Net }`
 - [`ItemDef`](catalog.rs) — Un item cargable: id, nombre visible, tope por slot y rareza.
   - Declaración: `pub struct ItemDef { pub id: String, pub name: String, pub stack: u32, pub rarity: ItemRarity }`
 - [`ToolDef`](catalog.rs) — Una herramienta: equipo aparte de los slots.
-  - Declaración: `pub struct ToolDef { pub id: String, pub name: String, pub kind: ToolKind, pub tier: u8 }`
+  - Declaración: `pub struct ToolDef { pub id: String, pub name: String, pub kind: ToolKind, pub tier: u8, pub perk: Option<ToolPerk> }`
 - [`HarvestYield`](catalog.rs) — Unidades de un item que da una recolección.
   - Declaración: `pub struct HarvestYield { pub item: String, pub amount: u32 }`
 - [`HarvestRule`](catalog.rs) — Cómo se recolecta una entidad: herramienta (o `None`, a mano), nivel mínimo, trabajo en ticks a mano y lo que da y si lleva el icono de la mano (`marked`).

@@ -56,6 +56,7 @@ la terminal cada captura que escribe y una línea de resumen al acabar.
 | `carry` | Items con que empieza el jugador, `[{ "item": "wood", "amount": 14 }]`; para encuadrar una tienda con algo que vender. |
 | `hidePlayer` | `true` deja al jugador (el mono), su sombra y su reflejo fuera de las capturas; sigue andando y la cámara lo sigue. |
 | `hideWisp` | `true` quita la llama flotante y su luz de las capturas. |
+| `tools` | Ids de herramientas que recibe el jugador además de las iniciales, `["bone_axe"]`. |
 | `wallet` | Las monedas con que empieza el jugador. |
 | `downloading` | Mantiene la pantalla de carga (mochila, mensaje y barra) sobre el mundo, con ese avance (0 a 1). |
 | `modes` | `true` mantiene la elección de modo («Supervivencia» y «Creativo») sobre el mundo desenfocado, como al terminar la carga. |

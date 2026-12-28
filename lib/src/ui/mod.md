@@ -111,7 +111,7 @@ Pinta la tienda con el kit y no tiene test (excepción de GPU de `FILE_STRUCTURE
 
 - [`draw_shop`](shop.rs) — Pinta el fondo oscurecido, el panel con sus pestañas, las filas visibles, la cartera y el mensaje del último trato.
 - [`draw_market_marks`](shop.rs) — El icono que flota sobre cada mercado en pantalla (y la mano sobre la nave, siempre visible), con su vaivén.
-- [`draw_wallet`](shop.rs) — La cartera en la esquina: moneda y cuenta.
+- [`draw_wallet`](shop.rs) — La cartera en la esquina: moneda y cuenta; con una meta (`GoalView`) suma, dentro de la misma etiqueta, el icono de la próxima herramienta y una barra fina (`progress`, `progress_fill`) que se llena al ahorrar. Sin texto ni piezas nuevas del kit, para no tapar el mundo.
 
 ### `draw.rs`
 

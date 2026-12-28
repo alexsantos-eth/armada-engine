@@ -44,3 +44,17 @@ fn the_text_room_never_drops_under_forty() {
 fn a_coin_and_its_number_add_up_with_the_gap() {
     assert_eq!(coin_span(26.0, 30.0), 26.0 + COIN_GAP + 30.0);
 }
+
+#[test]
+fn a_goal_only_widens_the_wallet_tag_and_keeps_its_bar_inside() {
+    let plain = wallet_layout(40.0, false);
+    let goal = wallet_layout(40.0, true);
+    assert!(goal.tag.w > plain.tag.w);
+    assert_eq!(plain.tag.h, 50.0);
+    assert!(goal.tag.h > plain.tag.h);
+    assert!(goal.tag.y + goal.tag.h - (goal.bar.y + goal.bar.h) >= 8.0);
+    assert!(goal.bar.x + goal.bar.w <= goal.icon.x);
+    assert!(goal.icon.x + goal.icon.w <= goal.tag.x + goal.tag.w);
+    assert!(goal.bar.y + goal.bar.h <= goal.tag.y + goal.tag.h);
+    assert!(goal.coin.y + goal.coin.h <= goal.bar.y);
+}

@@ -343,3 +343,10 @@ fn a_scene_can_open_and_close_the_day_dial() {
     assert!(!SceneStep::Clock(SceneClock::Open).ends_the_frame());
     assert!(parse_scene(r#"{ "steps": [{ "clock": "spin" }] }"#).is_err());
 }
+
+#[test]
+fn a_scene_can_hand_the_player_extra_tools() {
+    let scene =
+        parse_scene(r#"{ "tools": ["bone_axe"], "steps": [{ "shot": "a.png" }] }"#).unwrap();
+    assert_eq!(scene.tools, ["bone_axe"]);
+}

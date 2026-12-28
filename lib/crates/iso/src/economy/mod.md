@@ -67,6 +67,15 @@ El dominio no dibuja nada ni conoce teclas: la tienda vive en el cliente (`src/s
 - [`Market::buy_price`](catalog.rs) — Las monedas que cuesta una unidad de `item` en un mercado, si la tiene: el precio que pagan los poblados, con recargo.
   - Firma: `pub fn buy_price(&self, economy: &EconomyCatalog, item: &str) -> Option<u32> {`
 
+### `goal.rs`
+
+- [`next_goal`](goal.rs) — La herramienta más barata del herrero que el jugador aún no lleva, a su precio en este planeta; `None` si las tiene todas.
+  - Firma: `pub fn next_goal(economy: &EconomyCatalog, market: &Market, carried: &Carried) -> Option<Goal> {`
+- [`Goal`](goal.rs) — La próxima mejora por la que ahorrar: herramienta y monedas; `share` dice qué fracción del precio cubre una cartera.
+  - Declaración: `pub struct Goal { pub tool: String, pub coins: u32 }`
+- [`Market::good_price`](catalog.rs) — Lo que cuesta una herramienta en este planeta, esté o no en el estante de hoy.
+  - Firma: `pub fn good_price(&self, economy: &EconomyCatalog, tool: &str) -> Option<u32> {`
+
 ### `trade.rs`
 
 - [`Wallet`](trade.rs) — Las monedas del jugador: `with`, `coins`, `earn` (satura) y `spend` (solo si alcanza).

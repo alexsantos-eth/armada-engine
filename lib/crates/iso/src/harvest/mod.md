@@ -9,6 +9,8 @@ Este dominio decide qué puede recolectar el jugador desde donde está y lleva e
 - **Golpes** (`harvester.rs`): mientras se trabaja, el jugador golpea a un ritmo fijo, independiente de la herramienta: un golpe cada `HARVEST_STRIKE_TICKS` ticks, que cae en el tick `HARVEST_STRIKE_AT` (la pose de impacto de la hoja `gather` del jugador y de las hojas `chop_<herramienta>` está en ese punto). `Harvester::swing` dice en qué tick del golpe va y `Harvester::strikes` cuenta los golpes dados, sin volver atrás, para que la vista note uno nuevo y sacuda la entidad y suelte astillas.
 - **Astillas** (`chips.rs`): formas del polvo del jugador (`DustShape`) con el color del item que da el objetivo (`strike_chips`, y `felled_chips`, más y más amplias, cuando cae), y el punto del objetivo donde caen las manos (`strike_point`, `STRIKE_LIFT`).
 
+- **Perks** (`perks.rs`): una herramienta de `items.json` puede llevar `perk` (`area`, `double` o `magnet`) y surte efecto con solo llevarla. `double` (`perk_yields`) duplica lo que da cada recolección de su familia (`Harvester` ya devuelve el rendimiento doblado en `Done`). `area` (`area_targets`) tala con el objetivo, hasta `AREA_MAX_EXTRA` vecinos de su misma familia y al alcance de la herramienta que estén a `AREA_RADIUS` columnas del ancla y a un bloque de altura; el cliente los tala igual que al principal. `magnet` (`magnet_factor`) multiplica por `MAGNET_FACTOR` lo que alcanza el imán de los montones (`Drops::collect_magnetic`).
+
 El trabajo en curso no se guarda: un objetivo a medias empieza de cero tras recargar. La fauna (NPC) todavía no se recolecta: los personajes nacen de la semilla y no se guardan, así que se rechaza en el catálogo.
 
 ## Catálogo de API pública
@@ -103,3 +105,23 @@ El trabajo en curso no se guarda: un objetivo a medias empieza de cero tras reca
   - Declaración: `pub const STRIKE_REACH: f64 = 0.35;`
 - [`STRIKE_LIFT`](chips.rs) — Bloques sobre la base del objetivo a los que cae el golpe: la altura de las manos.
   - Declaración: `pub const STRIKE_LIFT: f64 = 0.45;`
+
+### `perks.rs`
+
+#### Funciones y métodos
+
+- [`perk_yields`](perks.rs) — El rendimiento de un blueprint, doblado si se lleva una herramienta de su familia con el perk `double`.
+  - Firma: `pub fn perk_yields(blueprint: &str, carried: &Carried, items: &ItemCatalog) -> Vec<HarvestYield> {`
+- [`magnet_factor`](perks.rs) — El multiplicador del alcance del imán: `MAGNET_FACTOR` con una herramienta `magnet`, uno si no.
+  - Firma: `pub fn magnet_factor(carried: &Carried, items: &ItemCatalog) -> f64 {`
+- [`area_targets`](perks.rs) — Los vecinos que tala con él una herramienta `area`, del más cercano al más lejano y hasta `AREA_MAX_EXTRA`.
+  - Firma: `pub fn area_targets<'a>( primary: &HarvestTarget, entities: impl IntoIterator<Item = &'a Entity>, carried: &Carried, items: &ItemCatalog, ) -> Vec<HarvestTarget> {`
+
+#### Constantes
+
+- [`AREA_RADIUS`](perks.rs) — Columnas máximas entre el ancla talada y un vecino para que caiga con ella.
+  - Declaración: `pub const AREA_RADIUS: f64 = 2.5;`
+- [`AREA_MAX_EXTRA`](perks.rs) — Vecinos máximos que tala un golpe de área además del objetivo.
+  - Declaración: `pub const AREA_MAX_EXTRA: usize = 4;`
+- [`MAGNET_FACTOR`](perks.rs) — Cuántas veces más lejos alcanza el imán con una herramienta `magnet`.
+  - Declaración: `pub const MAGNET_FACTOR: f64 = 2.0;`

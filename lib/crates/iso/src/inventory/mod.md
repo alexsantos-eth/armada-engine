@@ -58,6 +58,9 @@ El inventario no decide qué se recolecta ni cuándo: eso es `iso::harvest`. Las
   - Firma: `pub fn best<'a>(&self, kind: ToolKind, items: &'a ItemCatalog) -> Option<&'a ToolDef> {`
 - [`Toolbelt::best_tier`](toolbelt.rs) — El nivel más alto que lleva de un tipo.
   - Firma: `pub fn best_tier(&self, kind: ToolKind, items: &ItemCatalog) -> Option<u8> {`
+- [`Toolbelt::has_perk`](toolbelt.rs) — Si lleva una herramienta con ese perk (de una familia, o de cualquiera con `None`).
+  - Firma: `pub fn has_perk(&self, perk: ToolPerk, kind: Option<ToolKind>, items: &ItemCatalog) -> bool {`
+
 - [`Toolbelt::count`](toolbelt.rs) — Cuántas unidades de la herramienta `id` se llevan.
   - Firma: `pub fn count(&self, id: &str) -> u32 {`
 - [`Toolbelt::owned`](toolbelt.rs) — Las herramientas distintas que se llevan con cuántas de cada una, en el orden en que se ganó cada una.

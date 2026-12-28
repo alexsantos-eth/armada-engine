@@ -308,6 +308,15 @@ impl Market {
         &self.offers
     }
 
+    /// The coins `tool` costs on this planet whether or not it is on today's shelf, if a smithy ever sells it.
+    pub fn good_price(&self, economy: &EconomyCatalog, tool: &str) -> Option<u32> {
+        economy
+            .goods
+            .iter()
+            .find(|good| good.tool == tool)
+            .map(|good| scaled(good.coins, self.percent))
+    }
+
     /// The offer for `tool`, if it is on the shelf today.
     pub fn offer(&self, tool: &str) -> Option<&Offer> {
         self.offers.iter().find(|offer| offer.tool == tool)

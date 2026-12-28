@@ -246,35 +246,25 @@ impl Game {
             .and_then(|first| self.items.item(&first.item))
             .and_then(iso::items::ItemDef::color);
         let mut felled = None;
-        if let iso::harvest::HarvestStatus::Done { target, yields } = &status
-            && let Some(taken) = self
-                .manager
-                .remove_entity_at(target.anchor.x, target.anchor.y)
-        {
-            if taken.id() == target.id {
-                felled = Some(target.clone());
-                let seed = iso::terrain::derive_seed(self.world_seed, &target.id);
-                let felled_at = iso::drops::Felled {
-                    id: &target.id,
-                    anchor: target.anchor,
-                    elevation: target.elevation,
-                };
-                if let Some(parts) = self.entity_parts.of_sprite(taken.texture_source()) {
-                    let plan = iso::drops::plan_pieces(parts, yields, &self.items, seed);
-                    let manager = &self.manager;
-                    let ground =
-                        |x: i32, y: i32| crate::harvest::debris_view::floor_at(manager, x, y);
-                    self.drops
-                        .spawn_pieces(felled_at, parts, seed, &plan.picks, &ground);
-                    self.debris
-                        .spawn(parts, target.anchor, target.elevation, seed, &plan.parts());
-                }
-                if let Some(shadows) = self.shadows.as_mut() {
-                    shadows.erase(&self.manager, iso::harvest::shadow_area(target.anchor));
-                }
-                self.unsaved_changes = true;
-            } else {
-                self.manager.put_entity(taken);
+        if let iso::harvest::HarvestStatus::Done { target, yields } = &status {
+            let neighbours = {
+                let manager = &self.manager;
+                let nearby = (-1..=1)
+                    .flat_map(|dx| {
+                        (-1..=1).map(move |dy| iso::grid::ChunkCoord {
+                            cx: centre.cx + dx,
+                            cy: centre.cy + dy,
+                        })
+                    })
+                    .filter_map(|coord| manager.entities_chunk(coord))
+                    .flatten();
+                iso::harvest::area_targets(target, nearby, &self.carried, &self.items)
+            };
+            felled = self.fell(target, yields);
+            for extra in neighbours {
+                let yields =
+                    iso::harvest::perk_yields(&extra.blueprint, &self.carried, &self.items);
+                self.fell(&extra, &yields);
             }
         }
         let struck = held.then(|| status.target()).flatten();
@@ -294,6 +284,41 @@ impl Game {
         self.pick_up_drops(ticks);
     }
 
+    /// Takes `target` out of the world and leaves its pieces floating; returns it when it was still there.
+    fn fell(
+        &mut self,
+        target: &iso::harvest::HarvestTarget,
+        yields: &[iso::items::HarvestYield],
+    ) -> Option<iso::harvest::HarvestTarget> {
+        let taken = self
+            .manager
+            .remove_entity_at(target.anchor.x, target.anchor.y)?;
+        if taken.id() != target.id {
+            self.manager.put_entity(taken);
+            return None;
+        }
+        let seed = iso::terrain::derive_seed(self.world_seed, &target.id);
+        let felled_at = iso::drops::Felled {
+            id: &target.id,
+            anchor: target.anchor,
+            elevation: target.elevation,
+        };
+        if let Some(parts) = self.entity_parts.of_sprite(taken.texture_source()) {
+            let plan = iso::drops::plan_pieces(parts, yields, &self.items, seed);
+            let manager = &self.manager;
+            let ground = |x: i32, y: i32| crate::harvest::debris_view::floor_at(manager, x, y);
+            self.drops
+                .spawn_pieces(felled_at, parts, seed, &plan.picks, &ground);
+            self.debris
+                .spawn(parts, target.anchor, target.elevation, seed, &plan.parts());
+        }
+        if let Some(shadows) = self.shadows.as_mut() {
+            shadows.erase(&self.manager, iso::harvest::shadow_area(target.anchor));
+        }
+        self.unsaved_changes = true;
+        Some(target.clone())
+    }
+
     /// Picks up the heaps the player stands on: what fits goes to the inventory with a note of it.
     fn pick_up_drops(&mut self, ticks: u32) {
         let feet = iso::harvest::Feet {
@@ -303,9 +328,14 @@ impl Game {
             },
             elevation: self.player.elevation,
         };
-        let collected = self
-            .drops
-            .collect(feet, &mut self.carried.inventory, &self.items, ticks);
+        let magnet = iso::harvest::magnet_factor(&self.carried, &self.items);
+        let collected = self.drops.collect_magnetic(
+            feet,
+            &mut self.carried.inventory,
+            &self.items,
+            ticks,
+            magnet,
+        );
         if !collected.gained.is_empty() {
             let raised = self.combo.pick();
             let rarest = collected

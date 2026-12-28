@@ -1,0 +1,95 @@
+{
+  "world": "procedural",
+  "window": [
+    1280,
+    800
+  ],
+  "zoom": 2.2,
+  "phase": "day",
+  "centre": [
+    -12,
+    142
+  ],
+  "player": [
+    -13,
+    142
+  ],
+  "tools": [
+    "bone_axe"
+  ],
+  "wallet": 12,
+  "edits": [
+    {
+      "surface": {
+        "at": [
+          -9,
+          142
+        ],
+        "material": "grass"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          -9,
+          142
+        ],
+        "blueprint": "tree"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          -8,
+          143
+        ],
+        "blueprint": "tree"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          -9,
+          144
+        ],
+        "blueprint": "tree"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          -7,
+          141
+        ],
+        "blueprint": "tree"
+      }
+    }
+  ],
+  "steps": [
+    "settle",
+    {
+      "wait": {
+        "frames": 30
+      }
+    },
+    {
+      "shot": "perks-0-goal.png"
+    },
+    {
+      "gather": {
+        "frames": 70
+      }
+    },
+    {
+      "shot": "perks-1-felled.png"
+    },
+    {
+      "wait": {
+        "frames": 50
+      }
+    },
+    {
+      "shot": "perks-2-drops.png"
+    }
+  ]
+}

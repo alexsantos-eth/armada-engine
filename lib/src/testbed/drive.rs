@@ -40,6 +40,11 @@ pub(crate) fn begin_with(game: &mut Game, scene: &Scene, mut run: ScriptRun) {
             run.note(format!("{} of {} did not fit", left, carry.item));
         }
     }
+    for tool in &scene.tools {
+        if !game.carried.toolbelt.give(tool, &game.items) {
+            run.note(format!("unknown tool {tool}"));
+        }
+    }
     game.wallet = iso::economy::Wallet::with(scene.wallet);
     if scene.touch {
         game.touch = crate::touch::TouchControls::new(true);

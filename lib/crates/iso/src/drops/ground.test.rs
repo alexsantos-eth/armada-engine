@@ -352,3 +352,19 @@ fn a_heap_beyond_the_magnet_stays_put() {
     drops.collect(feet, &mut Inventory::new(4), &items, PICKUP_DELAY_TICKS);
     assert_eq!(drops.list()[0].at, before);
 }
+
+#[test]
+fn a_stronger_magnet_draws_in_a_heap_the_bare_one_cannot_reach() {
+    let items = items();
+    let mut drops = Drops::default();
+    lay(&mut drops, &yields(&[("wood", 1)]));
+    let feet = Feet {
+        at: GridPoint { x: 6.5, y: 7.0 },
+        elevation: 2.0,
+    };
+    let mut inventory = Inventory::new(4);
+    drops.collect(feet, &mut inventory, &items, PICKUP_DELAY_TICKS);
+    assert_eq!(drops.list()[0].at.x, 4.0);
+    drops.collect_magnetic(feet, &mut inventory, &items, PICKUP_DELAY_TICKS, 2.0);
+    assert!(drops.list().is_empty() || drops.list()[0].at.x > 4.0);
+}

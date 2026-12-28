@@ -247,20 +247,76 @@ pub(crate) fn draw_market_marks(skin: &ClaySkin, marks: &[MarketMark], clock_ms:
     }
 }
 
-/// The wallet in the top-left corner, right of the clock button: a rounded paper tag with the coin.
-pub(crate) fn draw_wallet(skin: &ClaySkin, coins: u64) {
+pub(crate) fn draw_wallet(skin: &ClaySkin, coins: u64, goal: Option<&GoalView>) {
     let text = coins.to_string();
-    let width = coin_width(skin, &text, 30.0) + 36.0;
-    let (x, y) = super::layout::wallet_origin(50.0);
-    let rect = Rect::new(x, y, width, 50.0);
-    draw_piece(skin, "shop_row", rect, 1.0);
+    let layout = wallet_layout(coin_width(skin, &text, 30.0), goal.is_some());
+    draw_piece(skin, "shop_row", layout.tag, 1.0);
     coin_and_text(
         skin,
         &text,
-        (rect.x + 18.0, rect.y + 10.0),
+        (layout.coin.x, layout.coin.y),
         30.0,
         rgb(skin.palette.ink, 1.0),
     );
+    let Some(goal) = goal else {
+        return;
+    };
+    if let Some(texture) = skin.items.get(&goal.icon) {
+        draw_icon(texture, layout.icon, 1.0);
+    }
+    draw_piece(skin, "progress", layout.bar, 1.0);
+    let inset = 2.0;
+    let filled = (layout.bar.w - 2.0 * inset) * goal.share.clamp(0.0, 1.0);
+    if filled > 0.0 {
+        draw_piece(
+            skin,
+            "progress_fill",
+            Rect::new(
+                layout.bar.x + inset,
+                layout.bar.y + inset,
+                filled,
+                layout.bar.h - 2.0 * inset,
+            ),
+            1.0,
+        );
+    }
+}
+
+/// The next upgrade the player is saving for, as the wallet tag shows it: its icon and a fill bar.
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) struct GoalView {
+    /// The tool's icon, by tool id.
+    pub(crate) icon: String,
+    /// The share of the price the wallet covers, `0.0..=1.0`.
+    pub(crate) share: f32,
+}
+
+/// Where the wallet tag's parts sit: the coin and count, and with a goal its icon and fill bar.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(super) struct WalletLayout {
+    pub(super) tag: Rect,
+    pub(super) coin: Rect,
+    pub(super) icon: Rect,
+    pub(super) bar: Rect,
+}
+
+/// The wallet tag for a coin and number `count_width` wide; a goal adds its icon at the right.
+pub(super) fn wallet_layout(count_width: f32, goal: bool) -> WalletLayout {
+    let height = if goal { 60.0 } else { 50.0 };
+    let (x, y) = super::layout::wallet_origin(height);
+    let body = count_width + 36.0;
+    let width = if goal { body + 42.0 } else { body };
+    let tag = Rect::new(x, y, width, height);
+    let coin_top = if goal { 8.0 } else { 10.0 };
+    let coin = Rect::new(tag.x + 18.0, tag.y + coin_top, 30.0, 30.0);
+    let icon = Rect::new(tag.x + body - 2.0, tag.y + 10.0, 34.0, 34.0);
+    let bar = Rect::new(tag.x + 18.0, tag.y + 43.0, body - 36.0, 8.0);
+    WalletLayout {
+        tag,
+        coin,
+        icon,
+        bar,
+    }
 }
 
 #[cfg(test)]

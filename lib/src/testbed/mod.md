@@ -126,3 +126,5 @@ y E/S.
   - Firma: `pub(crate) fn write_shots(game: &mut Game, names: &[String]) {`
 - [`write_run_shots`](drive.rs) — Lo mismo para una corrida suelta (la del vuelo).
   - Firma: `pub(crate) fn write_run_shots(run: &mut ScriptRun, names: &[String]) {`
+
+La cabecera de la escena también reparte herramientas (`tools`, ids que `Toolbelt::give` acepta) además de `carry` y `wallet`.
