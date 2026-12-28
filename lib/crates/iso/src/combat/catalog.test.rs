@@ -173,3 +173,36 @@ fn a_raider_cannot_leave_what_is_no_item() {
         CombatError::UnknownItem("tooth".to_owned())
     );
 }
+
+#[test]
+fn taking_a_structure_down_gives_back_most_of_all_its_levels() {
+    let catalog = content();
+    let mut items = world_items();
+    catalog.teach_dismantling(&mut items);
+    for kind in STRUCTURE_KINDS {
+        for (index, level) in catalog.structure(kind).levels.iter().enumerate() {
+            let spent: u32 = catalog.structure(kind).levels[..=index]
+                .iter()
+                .flat_map(|one| &one.cost)
+                .map(|cost| cost.amount)
+                .sum();
+            let rule = items.harvest_rule(&level.blueprint).expect("a rule");
+            let back: u32 = rule.yields.iter().map(|one| one.amount).sum();
+            assert!(rule.built && back < spent && back * 2 > spent, "{kind:?}");
+        }
+    }
+    let first = catalog.refund(StructureKind::DartTower, 1);
+    assert_eq!(
+        first,
+        vec![
+            Cost {
+                item: "wood".into(),
+                amount: 6
+            },
+            Cost {
+                item: "fiber".into(),
+                amount: 3
+            }
+        ]
+    );
+}

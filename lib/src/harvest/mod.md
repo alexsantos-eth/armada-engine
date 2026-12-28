@@ -14,6 +14,8 @@ La hotbar, el globo de aviso, la nota y las ganancias los pinta el HUD de arcill
 
 **Jugo de la recolección:** `combo.rs` (cada recogida sube el chime por la escala `LADDER`; tras `COMBO_WINDOW_MS` sin recoger vuelve al tono base; `AudioService::play_pitched`, con copias remuestreadas del WAV en `services/pitch.rs` al cargar, porque Macroquad no tiene velocidad de reproducción) y el imán de los drops (`iso::drops::MAGNET_REACH`, `draw_in`), que `DropViews` suaviza al dibujar (`GLIDE_MS`) con una estela constante de `TRAIL_LEN` fantasmas. Escena: `scenes/pr-harvest-juice.json`.
 
+El botón de acción de lo que construyó el jugador es el martillo y «Desmontar» (`action_of`).
+
 ## Catálogo de API pública
 
 ### `assembly.rs`

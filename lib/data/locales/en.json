@@ -53,6 +53,7 @@
     "pickaxe": "Mine",
     "net": "Catch",
     "hand": "Gather",
+    "dismantle": "Dismantle",
     "trade": "Trade"
   },
   "shop": {

@@ -193,6 +193,8 @@ pub struct HarvestRule {
     pub yields: Vec<HarvestYield>,
     /// Whether the game floats a hand icon over it to teach that it can be gathered.
     pub marked: bool,
+    /// Whether the player built it: only touching it takes it down.
+    pub built: bool,
 }
 
 /// The validated item content.
@@ -247,6 +249,19 @@ impl ItemCatalog {
     /// How entities of `blueprint` are gathered, if they can be.
     pub fn harvest_rule(&self, blueprint: &str) -> Option<&HarvestRule> {
         self.rule_of.get(blueprint).map(|index| &self.rules[*index])
+    }
+
+    /// Has `blueprint`, which the player builds, come down by hand after `ticks` of work and give `yields`.
+    pub fn dismantles(&mut self, blueprint: &str, ticks: u32, yields: Vec<HarvestYield>) {
+        self.rule_of.insert(blueprint.to_owned(), self.rules.len());
+        self.rules.push(HarvestRule {
+            tool: None,
+            tier: 0,
+            ticks,
+            yields,
+            marked: false,
+            built: true,
+        });
     }
 }
 
@@ -416,6 +431,7 @@ pub fn parse_items(json: &str, entities: &EntityCatalog) -> Result<ItemCatalog, 
             ticks: raw_rule.ticks,
             yields: raw_rule.yields,
             marked: raw_rule.marked,
+            built: false,
         });
     }
     Ok(ItemCatalog {

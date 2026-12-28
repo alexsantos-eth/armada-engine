@@ -127,3 +127,18 @@ fn a_harvest_forgets_the_shadows_of_the_area_around_it() {
     assert_eq!(area.min_x, -HARVEST_SHADOW_SPAN);
     assert_eq!(area.max_y, HARVEST_SHADOW_SPAN);
 }
+
+#[test]
+fn what_the_player_built_is_only_picked_when_touched() {
+    let catalog = entities();
+    let mut items = items();
+    items.dismantles("tree", 30, Vec::new());
+    let world = [spawn(&catalog, "tree", 3, 0, 0)];
+    assert_eq!(
+        pick_harvest_target(feet(2.0, 0.0, 0.0), &world, &items),
+        None
+    );
+    let touching = feet(3.0 - TOUCH, 0.0, 0.0);
+    let target = pick_harvest_target(touching, &world, &items).unwrap();
+    assert!(target.in_reach);
+}

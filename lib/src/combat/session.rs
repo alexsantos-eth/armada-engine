@@ -372,8 +372,8 @@ impl Game {
         }
     }
 
-    /// Leaves what a fallen raider carried on the ground, tossed a little to one side.
-    fn leave_loot(&mut self, (item, amount): (&str, u32), at: GridPoint, level: f64) {
+    /// Leaves on the ground what a fallen raider carried or a structure gave back, tossed a little to one side.
+    pub(crate) fn leave_loot(&mut self, (item, amount): (&str, u32), at: GridPoint, level: f64) {
         let Some(piece) = self.entity_parts.look(item).cloned() else {
             return;
         };

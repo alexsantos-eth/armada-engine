@@ -16,6 +16,7 @@ El combate del juego: hordas de enemigos de arcilla que salen del suelo alrededo
 - **La llama del jugador** (`wisp.rs`). Pelea desde el principio: se carga (`POISE_TICKS`), salta sobre un enemigo, estalla, lo prende y vuelve, o encadena más saltos según el rango de «Llama viva». Cada estado es un `WispAct`; el cliente solo la dibuja donde dice `shown`.
 - **Lo que vuela** (`shots.rs`). Piedras, dardos y rocas van en arco y despacio, para que se vean venir (`ShotKind::speed`, `lob`). Siguen a su blanco; si cae antes, la piedra pega a quien ocupe su sitio (`GRAZE_RADIUS`). Nadie dispara a un enemigo que ya tiene encima un tiro que lo tumba (`unspoken`).
 - **Defensas** (`structures.rs`; lo que hace cada una, en `defences.rs`). Con tres niveles: torre de dardos (rápida, un blanco), barricada (la muralla: atrae a los enemigos y los pincha cuando la golpean), catapulta (lenta, en área), brasero (un cono de fuego de cerca que los deja ardiendo), tótem de resina (frena) y aguja de ámbar (un rayo que salta de uno a otro, cada vez con menos daño). La baliza cura, dobla el botín y es donde se despierta. Se reparan solas entre hordas. Al construir se montan pieza a pieza (`BUILD_TICKS`, `RAISE_TICKS` al subir de nivel) y no trabajan hasta acabar; al disparar retroceden (`RECOIL_TICKS`). Las que disparan (dardos, catapulta, brasero y aguja) miran siempre (`aim`) al enemigo que toca, también mientras recargan y desde `LOOKOUT` casillas más allá de su alcance.
+- **Desmontar**. El jugador puede quitar cualquier defensa con el botón de acción: recupera tres cuartos de todo lo gastado en sus niveles (`refund`), en el suelo.
 - **Botín** (`loot` de cada enemigo en `combat.json`). Al caer puede soltar materiales que no salen de ninguna entidad (cuerno, brasa, corazón de musgo, gema real) con los que se construyen los niveles altos; el evento `Loot` dice qué y dónde, y el cliente lo deja en el suelo.
 - **Potenciadores** (`boons.rs`). Con la probabilidad `boon`, también deja algo que actúa al tocarlo: la fruta cura heridas y estados, el imán llama a todas las chispas y la bomba golpea a todos los que hay a la vista. Se quedan `BOON_TICKS` y se desvanecen.
 - **Caer** no quita nada: la horda se retira, se repite tras una pausa y el jugador despierta en su baliza más cercana (o donde cayó).
@@ -56,7 +57,7 @@ El combate del juego: hordas de enemigos de arcilla que salen del suelo alrededo
 ### `catalog.rs`
 
 - [`parse_combat`](catalog.rs) — Lee y valida `data/combat.json` contra los items y los blueprints.
-- [`CombatCatalog`](catalog.rs) — `raider`, `structure`, `level` y `of_blueprint`.
+- [`CombatCatalog`](catalog.rs) — `raider`, `structure`, `level`, `of_blueprint`, `refund` (lo que devuelve desmontar) y `teach_dismantling` (se lo enseña al catálogo de items).
 - [`RaiderKind`](catalog.rs), [`StructureKind`](catalog.rs), [`Cost`](catalog.rs), [`affords`](catalog.rs), [`pay`](catalog.rs), [`price_of`](catalog.rs) — Qué hay, qué cuesta (tres cuartos con el mazo de albañil en mano) y cómo se paga.
 - [`Affliction`](catalog.rs) — El estado que puede dejar el golpe de un enemigo: cuál, con qué probabilidad, cuánto muerde y cuánto dura.
 - [`Loot`](catalog.rs) — Lo que puede soltar un enemigo: item, cantidad y probabilidad.

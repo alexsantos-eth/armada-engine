@@ -229,7 +229,15 @@ impl Game {
             at,
             elevation: self.player.elevation,
         };
-        let target = iso::harvest::pick_harvest_target(feet, nearby, &self.items);
+        let holding = held.then(|| self.harvest_status.target()).flatten();
+        let reachable = nearby.filter(|entity| {
+            let built = self
+                .items
+                .harvest_rule(entity.type_())
+                .is_some_and(|rule| rule.built);
+            !(built && held && self.gathering && holding.is_none_or(|one| one.id != entity.id()))
+        });
+        let target = iso::harvest::pick_harvest_target(feet, reachable, &self.items);
         let status = self.harvester.step(
             iso::harvest::HarvestInput {
                 held,
@@ -280,6 +288,7 @@ impl Game {
             }
             None => {}
         }
+        self.gathering = held;
         self.harvest_status = status;
         self.pick_up_drops(ticks);
     }
@@ -303,8 +312,16 @@ impl Game {
             anchor: target.anchor,
             elevation: target.elevation,
         };
+        let mut rest = Vec::new();
         if let Some(parts) = self.entity_parts.of_sprite(taken.texture_source()) {
-            let plan = iso::drops::plan_pieces(parts, yields, &self.items, seed);
+            let mut plan = iso::drops::plan_pieces(parts, yields, &self.items, seed);
+            if self
+                .items
+                .harvest_rule(&target.blueprint)
+                .is_some_and(|rule| rule.built)
+            {
+                rest = plan.load(yields);
+            }
             let manager = &self.manager;
             let ground = |x: i32, y: i32| crate::harvest::debris_view::floor_at(manager, x, y);
             self.drops
@@ -314,6 +331,14 @@ impl Game {
         }
         if let Some(shadows) = self.shadows.as_mut() {
             shadows.erase(&self.manager, iso::harvest::shadow_area(target.anchor));
+        }
+        for left in &rest {
+            let at = GridPoint {
+                x: f64::from(target.anchor.x),
+                y: f64::from(target.anchor.y),
+            };
+            let level = f64::from(target.elevation);
+            self.leave_loot((&left.item, left.amount), at, level);
         }
         self.unsaved_changes = true;
         Some(target.clone())

@@ -4,10 +4,15 @@ use super::ailments::Ailment;
 
 use crate::entities::EntityCatalog;
 use crate::inventory::Inventory;
-use crate::items::ItemCatalog;
+use crate::items::{HarvestYield, ItemCatalog};
 
 /// The version of `data/combat.json` this engine reads.
 pub const COMBAT_SCHEMA_VERSION: u32 = 1;
+
+/// The share of what was spent on a structure that taking it down gives back.
+const REFUND: (u32, u32) = (3, 4);
+/// Ticks of work that taking a structure down asks for.
+const DISMANTLE_TICKS: u32 = 50;
 
 /// The raiders that come at the player, all of them shaped from the player's own model.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Deserialize)]
@@ -338,6 +343,44 @@ impl CombatCatalog {
         self.structure(kind)
             .levels
             .get(usize::from(level).checked_sub(1)?)
+    }
+
+    /// What taking down `kind` at `level` gives back: most of all that was spent on it, never all.
+    pub fn refund(&self, kind: StructureKind, level: u8) -> Vec<Cost> {
+        let mut spent: Vec<Cost> = Vec::new();
+        let levels = &self.structure(kind).levels;
+        for cost in levels
+            .iter()
+            .take(usize::from(level))
+            .flat_map(|one| &one.cost)
+        {
+            match spent.iter_mut().find(|one| one.item == cost.item) {
+                Some(one) => one.amount += cost.amount,
+                None => spent.push(cost.clone()),
+            }
+        }
+        for cost in &mut spent {
+            cost.amount = (cost.amount * REFUND.0 / REFUND.1).max(1);
+        }
+        spent
+    }
+
+    /// Has the items know what each level of each structure gives back when the player takes it down.
+    pub fn teach_dismantling(&self, items: &mut ItemCatalog) {
+        for def in &self.structures {
+            for (index, level) in def.levels.iter().enumerate() {
+                let tier = index as u8 + 1;
+                let yields = self
+                    .refund(def.id, tier)
+                    .into_iter()
+                    .map(|cost| HarvestYield {
+                        item: cost.item,
+                        amount: cost.amount,
+                    })
+                    .collect();
+                items.dismantles(&level.blueprint, DISMANTLE_TICKS, yields);
+            }
+        }
     }
 
     /// The structure and level (from 1) an entity of `blueprint` stands for, if any.

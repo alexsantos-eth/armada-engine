@@ -6,7 +6,14 @@ use iso::items::{ItemCatalog, ItemRarity, ToolKind};
 
 /// The tool and the verb of holding a blueprint's harvest.
 fn action_of(blueprint: &str, carried: &Carried, items: &ItemCatalog) -> UiAction {
-    let tool = items.harvest_rule(blueprint).and_then(|rule| rule.tool);
+    let rule = items.harvest_rule(blueprint);
+    if rule.is_some_and(|rule| rule.built) {
+        return UiAction {
+            tool: crate::combat::BUILD_ICON.into(),
+            verb: iso::i18n::tr("action.dismantle"),
+        };
+    }
+    let tool = rule.and_then(|rule| rule.tool);
     let verb = match tool {
         Some(ToolKind::Axe) => "axe",
         Some(ToolKind::Pickaxe) => "pickaxe",
@@ -35,8 +42,11 @@ fn trade_action() -> UiAction {
     }
 }
 
-/// The name of what the harvest yields: the first yield's item, as the catalog names it.
+/// What the harvest's bar says: the name of its first yield, or that something built is coming down.
 fn yield_name(target: &HarvestTarget, items: &ItemCatalog) -> Option<String> {
+    if items.harvest_rule(&target.blueprint)?.built {
+        return Some(iso::i18n::tr("action.dismantle"));
+    }
     items
         .harvest_rule(&target.blueprint)
         .and_then(|rule| rule.yields.first())

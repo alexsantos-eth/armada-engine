@@ -104,3 +104,14 @@ fn an_entity_without_collectable_pieces_gives_nothing() {
             .is_empty()
     );
 }
+
+#[test]
+fn a_loaded_plan_carries_everything_and_tells_what_no_piece_can() {
+    let parts = parts(&["trunk", "branch", "leaf_block"]);
+    let yields = [gain("wood", 7), gain("stone", 3)];
+    let mut plan = plan_pieces(&parts, &yields, &items(), 4);
+    assert_eq!(plan.load(&yields), vec![gain("stone", 3)]);
+    let mut amounts: Vec<u32> = plan.picks.iter().map(|pick| pick.amount).collect();
+    amounts.sort_unstable();
+    assert_eq!(amounts, vec![3, 4]);
+}
