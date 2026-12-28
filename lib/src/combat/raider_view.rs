@@ -51,7 +51,7 @@ pub(crate) const fn strike_pose(tick: u32) -> usize {
     }
 }
 
-/// How the clay of a raider is squashed: it stretches out of the ground, gives under a hit and flattens as it falls.
+/// How a raider's clay is squashed: it stretches out of the ground and flattens as it falls.
 pub(crate) fn body_scale(raider: &Raider, alpha: f64) -> BodyScale {
     match raider.act {
         RaiderAct::Rising(ticks) => {
