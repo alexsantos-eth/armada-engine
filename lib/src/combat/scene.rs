@@ -43,13 +43,13 @@ const FLAMES_ON: [(f64, f64, f64, f64); 3] = [
 const COCONUT: (&str, &str) = ("/assets/beach/block_coconuts.png", "coconut");
 const BOULDER: (&str, &str) = ("/assets/rock/block_4.png", "rock_l");
 /// How big those pieces are drawn against the world's.
-const COCONUT_SIZE: f64 = 1.25;
-const BOULDER_SIZE: f64 = 0.55;
+const COCONUT_SIZE: f64 = 0.85;
+const BOULDER_SIZE: f64 = 0.36;
 /// Blocks above the ground the coconuts circle at.
 const COCONUT_LIFT: f64 = 0.22;
 /// How big the shadow of what flies is against the player's.
-const COCONUT_SHADOW: f64 = 0.42;
-const BOULDER_SHADOW: f64 = 0.7;
+const COCONUT_SHADOW: f64 = 0.3;
+const BOULDER_SHADOW: f64 = 0.46;
 /// How wide a brute's bar and the king's are against the player's.
 const BAR_WIDE: (f32, f32) = (0.7, 1.5);
 
