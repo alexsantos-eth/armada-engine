@@ -1,34 +1,50 @@
 use super::arena::{Combat, CombatEvent, HeroAt};
 use super::blows::HERO_HAND;
 use super::catalog::{CombatCatalog, HELPER_KINDS, HelperKind, StructureKind, StructureLevel};
-use super::field::ArenaMap;
+use super::field::{ArenaGround, ArenaMap, FlowField};
 use super::raider::{column_of, direction, distance};
 use super::shots::{Launch, ShotKind};
 use crate::grid::WorldCoord;
+use crate::player::physics::{
+    PlayerGround, PlayerObstacle, PlayerState, create_player, jump_player, step_player,
+};
 use crate::projection::GridPoint;
-use crate::time::TICKS_PER_SECOND;
+use crate::terrain::TerrainColumn;
 
 /// The most helpers that follow the player, whatever the camps.
 pub const HELPERS_MAX: usize = 6;
 /// Ticks a helper takes to do its work once, and the one it is done on.
 pub const WORK_TICKS: u32 = 15;
 pub const WORK_LANDS: u32 = 6;
-/// Columns a second a helper walks, and what that is multiplied by when it is left behind.
-const WALK: f64 = 3.1;
-const HURRY: f64 = 1.5;
-/// Columns from its place at which it hurries, and at which it sets off and stops.
-const BEHIND: f64 = 2.6;
-const SETS_OFF: f64 = 0.8;
-const STOPS: f64 = 0.15;
-/// Columns from the player past which it catches up at once.
-const LOST: f64 = 9.0;
-/// Columns from the player its place is, and radians between the places of two of them.
-const PLACE: f64 = 1.5;
-const PLACE_TURN: f64 = 1.25;
-/// Columns two helpers keep between them, and a helper and the player.
-const ELBOW: f64 = 0.55;
-/// Levels its feet climb or drop a tick.
-const LEVEL_STEP: f64 = 0.16;
+/// The share of the player's walk a helper goes at: it never outpaces the player.
+const PACE: f64 = 0.7;
+/// Columns from the player past which a helper makes up its mind to follow, and the ticks it takes to.
+const FAR: f64 = 4.0;
+const REACTS: u32 = 14;
+/// Ticks more each one after the first takes, so they do not set off as one.
+const REACTS_LATER: u32 = 7;
+/// Columns from the player at which it stops, and how much further back each one after the first does.
+const STOPS: f64 = 1.7;
+const STOPS_BACK: f64 = 0.45;
+/// Columns from the player past which it catches up at once, and how near it turns up.
+const LOST: f64 = 12.0;
+const TURNS_UP: f64 = 3.0;
+/// Columns one moves a tick below which it is stuck, the ticks of that before it jumps and before it gives up.
+const STUCK_STEP: f64 = 0.012;
+const STUCK_JUMP: u32 = 7;
+const STUCK_LOST: u32 = 90;
+/// Ticks a way is good for before it is looked for again.
+const ROUTE_TICKS: u32 = 16;
+/// The side of the square a helper and the player block for a helper, and how tall they are.
+const BODY_SIDE: f64 = 0.26;
+const BODY_TALL: f64 = 0.8;
+/// Columns ahead at which it turns aside from a body, how wide that is, and its way then: on and aside.
+const SKIRTS: f64 = 0.9;
+const BODY_WIDE: f64 = 0.55;
+const SKIRT_KEEPS: f64 = 0.4;
+const SKIRT_TURNS: f64 = 0.9;
+/// Columns ahead at which it waits for the one before it.
+const QUEUE: f64 = 0.75;
 /// Columns from which the healer cures the player, and ticks between two cures.
 const CURE_REACH: f64 = 3.2;
 const CURE_REST: u32 = 110;
@@ -50,26 +66,35 @@ pub enum HelperAct {
     Working(u32),
 }
 
+/// The way to `goal`, looked for `age` ticks ago.
+#[derive(Clone, Debug)]
+struct Route {
+    goal: WorldCoord,
+    field: FlowField,
+    age: u32,
+}
+
 /// One of those who live in a camp and go with the player; nobody hurts them.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug)]
 pub struct Helper {
     pub id: u64,
     pub kind: HelperKind,
     /// The camp it lives in.
     pub camp: WorldCoord,
-    pub at: GridPoint,
-    /// Where it was the tick before, for the drawing between two ticks.
-    pub was: GridPoint,
-    /// The level of its feet, now and the tick before.
-    pub level: f64,
-    pub level_was: f64,
+    /// Its body, which walks, climbs, jumps, swims and bumps into things just as the player's.
+    pub body: PlayerState,
     /// Where it looks, as a direction over the ground.
     pub heading: GridPoint,
     pub act: HelperAct,
     /// Ticks until it can work again.
     pub rest: u32,
-    /// Whether it is on its way to its place.
-    walking: bool,
+    /// Whether it is on its way to the player.
+    following: bool,
+    /// Ticks the player has been too far.
+    noticed: u32,
+    /// Ticks it has been walking without getting anywhere.
+    stuck: u32,
+    route: Option<Route>,
 }
 
 /// What a helper works on.
@@ -83,91 +108,172 @@ enum Task {
     Mend(usize),
 }
 
+/// The world as the body of a helper finds it: the ground of the fight and whoever stands in the way.
+struct HelperGround<'a, G: ?Sized> {
+    ground: &'a G,
+    others: &'a [(GridPoint, f64)],
+}
+
+impl<G: ArenaGround + ?Sized> PlayerGround for HelperGround<'_, G> {
+    fn column_at(&self, x: i32, y: i32) -> Option<TerrainColumn> {
+        self.ground.column_under(x, y)
+    }
+
+    fn occupancy_at(&self, x: i32, y: i32) -> Vec<PlayerObstacle> {
+        let mut bodies = self.ground.bodies_on(x, y);
+        let here = self
+            .others
+            .iter()
+            .filter(|(at, _)| column_of(*at) == WorldCoord { x, y });
+        bodies.extend(here.map(|(at, level)| PlayerObstacle {
+            walkable: false,
+            height: Some(BODY_TALL),
+            elevation: Some(*level),
+            collision_at: Some(BODY_SIDE),
+            centre: Some(*at),
+        }));
+        bodies
+    }
+}
+
 impl Helper {
-    /// A helper of `kind` from `camp`, standing at `at`.
-    fn new(id: u64, kind: HelperKind, camp: WorldCoord, (at, level): (GridPoint, f64)) -> Self {
+    /// A helper of `kind` from `camp`, standing at `at` on `ground`.
+    fn new<G: ArenaGround + ?Sized>(
+        id: u64,
+        kind: HelperKind,
+        camp: WorldCoord,
+        (ground, at): (&G, GridPoint),
+    ) -> Self {
+        let others = &[];
         Self {
             id,
             kind,
             camp,
-            at,
-            was: at,
-            level,
-            level_was: level,
+            body: create_player(&HelperGround { ground, others }, at),
             heading: GridPoint { x: 1.0, y: 1.0 },
             act: HelperAct::Following,
             rest: 0,
-            walking: false,
+            following: false,
+            noticed: 0,
+            stuck: 0,
+            route: None,
         }
     }
 
-    /// Where it is drawn `alpha` of the way between the last tick and this one, and its level.
-    pub fn shown(&self, alpha: f64) -> (GridPoint, f64) {
-        let mix = |from: f64, to: f64| from + (to - from) * alpha;
-        let at = GridPoint {
-            x: mix(self.was.x, self.at.x),
-            y: mix(self.was.y, self.at.y),
-        };
-        (at, mix(self.level_was, self.level))
+    /// The point of the ground its feet are over.
+    pub const fn at(&self) -> GridPoint {
+        GridPoint {
+            x: self.body.x,
+            y: self.body.y,
+        }
     }
 
-    /// Lets one tick of its timers go by and settles its feet on the ground.
-    fn age(&mut self, map: &ArenaMap) {
-        self.was = self.at;
-        self.level_was = self.level;
+    /// The level of its feet, in the air too.
+    pub fn level(&self) -> f64 {
+        self.body.elevation + self.body.height
+    }
+
+    /// Whether it is on its feet, neither in the air, in the water nor on its way up a block.
+    fn stands(&self) -> bool {
+        let body = &self.body;
+        body.climb.is_none() && body.swim.is_none() && body.vertical_speed.is_none()
+    }
+
+    /// Lets one tick of its timers go by.
+    fn age(&mut self) {
         self.rest = self.rest.saturating_sub(1);
-        if let Some(level) = map.level(column_of(self.at)) {
-            let gap = f64::from(level) - self.level;
-            self.level += gap.clamp(-LEVEL_STEP, LEVEL_STEP);
+        if let Some(route) = self.route.as_mut() {
+            route.age += 1;
         }
     }
 
     /// Looks towards `to`.
     fn face(&mut self, to: GridPoint) {
-        if let Some(way) = direction(self.at, to) {
+        if let Some(way) = direction(self.at(), to) {
             self.heading = way;
         }
     }
 
-    /// Moves it by `(dx, dy)`, sliding along whatever closes the way.
-    fn push_by(&mut self, map: &ArenaMap, dx: f64, dy: f64) {
-        if let Some(to) = map.slide((self.at, self.level), (dx, dy)) {
-            self.at = to;
-        }
+    /// Stands still.
+    fn halt(&mut self) {
+        self.body.walk = GridPoint::default();
+        self.stuck = 0;
     }
 
-    /// Walks a tick towards `goal`, faster the further it was left behind.
+    /// Heads for `goal` by the way there is around what stands in between, and jumps when it gets stuck.
     fn walk(&mut self, map: &ArenaMap, goal: GridPoint) {
-        let far = distance(self.at, goal);
-        self.walking = far > if self.walking { STOPS } else { SETS_OFF };
-        if !self.walking {
-            return;
+        let (from, to) = (column_of(self.at()), column_of(goal));
+        let fresh = |route: &Route| route.goal == to && route.age < ROUTE_TICKS;
+        if !self.route.as_ref().is_some_and(fresh) {
+            self.route = Some(Route {
+                goal: to,
+                field: FlowField::flood(map, &[(to, 0.0)]),
+                age: 0,
+            });
         }
-        let Some(way) = direction(self.at, goal) else {
-            return;
+        let next = self
+            .route
+            .as_ref()
+            .and_then(|route| route.field.toward(map, from));
+        let step = next
+            .filter(|next| *next != to)
+            .map_or(goal, |next| GridPoint {
+                x: f64::from(next.x),
+                y: f64::from(next.y),
+            });
+        let Some(way) = direction(self.at(), step).or_else(|| direction(self.at(), goal)) else {
+            return self.halt();
         };
-        self.face(goal);
-        let hurry = if far > BEHIND { HURRY } else { 1.0 };
-        let pace = (WALK * hurry / TICKS_PER_SECOND as f64).min(far);
-        self.push_by(map, way.x * pace, way.y * pace);
+        self.heading = way;
+        self.body.walk = GridPoint {
+            x: way.x * PACE,
+            y: way.y * PACE,
+        };
+        if self.stuck > 0 && self.stuck.is_multiple_of(STUCK_JUMP) {
+            jump_player(&mut self.body);
+        }
     }
 
-    /// Stands at `(at, level)` at once.
-    fn appear(&mut self, (at, level): (GridPoint, f64)) {
-        (self.at, self.was) = (at, at);
-        (self.level, self.level_was) = (level, level);
-        self.act = HelperAct::Following;
-        self.walking = false;
+    /// Turns aside from whoever of `others` stands right ahead of it.
+    fn skirt(&mut self, others: &[(GridPoint, f64)]) {
+        let (at, way) = (self.at(), self.body.walk);
+        let ahead = others.iter().find_map(|(other, _)| {
+            let (dx, dy) = (other.x - at.x, other.y - at.y);
+            let (along, aside) = (dx * way.x + dy * way.y, dy * way.x - dx * way.y);
+            let blocks = along > 0.0 && dx.hypot(dy) < SKIRTS && aside.abs() < BODY_WIDE * PACE;
+            blocks.then_some(if aside > 0.0 { -1.0 } else { 1.0 })
+        });
+        if let Some(side) = ahead {
+            self.body.walk = GridPoint {
+                x: way.x * SKIRT_KEEPS - way.y * side * SKIRT_TURNS,
+                y: way.y * SKIRT_KEEPS + way.x * side * SKIRT_TURNS,
+            };
+        }
     }
-}
 
-/// Where the helper at `index` keeps, around a player at `hero`.
-fn place_of(index: usize, hero: GridPoint) -> GridPoint {
-    let angle = 2.4 + PLACE_TURN * index as f64;
-    let far = PLACE + 0.35 * (index / 3) as f64;
-    GridPoint {
-        x: hero.x + angle.cos() * far,
-        y: hero.y + angle.sin() * far,
+    /// Whether it goes after a player at `hero`, the `index`th of them: late to notice, and only from afar.
+    fn follows(&mut self, index: usize, hero: GridPoint) -> bool {
+        let (far, late) = (distance(self.at(), hero), index as u32 * REACTS_LATER);
+        self.noticed = if far > FAR { self.noticed + 1 } else { 0 };
+        let stop = STOPS + STOPS_BACK * index as f64;
+        self.following = if self.following {
+            far > stop
+        } else {
+            self.noticed > REACTS + late
+        };
+        self.following
+    }
+
+    /// Moves its body a tick over `ground`, among `others`.
+    fn step<G: ArenaGround + ?Sized>(&mut self, ground: &G, others: &[(GridPoint, f64)]) {
+        let from = self.at();
+        step_player(&mut self.body, &mut HelperGround { ground, others }, 1);
+        let walks = self.body.walk != GridPoint::default() && self.body.climb.is_none();
+        self.stuck = if walks && distance(from, self.at()) < STUCK_STEP {
+            self.stuck + 1
+        } else {
+            0
+        };
     }
 }
 
@@ -177,53 +283,86 @@ impl Combat {
         &self.helpers
     }
 
-    /// The helpers' share of a tick: who moves in or out, and what each does.
-    pub(super) fn step_helpers(&mut self, catalog: &CombatCatalog, map: &ArenaMap, hero: HeroAt) {
-        self.muster(map, hero);
+    /// The helpers' share of a tick: who moves in or out, what each does and where its body goes.
+    pub(super) fn step_helpers<G: ArenaGround + ?Sized>(
+        &mut self,
+        catalog: &CombatCatalog,
+        (map, ground): (&ArenaMap, &G),
+        hero: HeroAt,
+    ) {
+        self.muster((map, ground), hero);
         let mut helpers = std::mem::take(&mut self.helpers);
-        for (index, helper) in helpers.iter_mut().enumerate() {
-            helper.age(map);
-            let place = place_of(index, hero.at);
-            if distance(helper.at, hero.at) > LOST {
-                self.catch_up(helper, map, hero, place);
+        for index in 0..helpers.len() {
+            let mut others: Vec<(GridPoint, f64)> = helpers
+                .iter()
+                .enumerate()
+                .filter(|(other, _)| *other != index)
+                .map(|(_, other)| (other.at(), other.level()))
+                .collect();
+            let helper = &mut helpers[index];
+            helper.age();
+            if distance(helper.at(), hero.at) > LOST || helper.stuck > STUCK_LOST {
+                let taken: Vec<GridPoint> = others.iter().map(|(at, _)| *at).collect();
+                self.catch_up(helper, (map, ground, &taken), hero);
                 continue;
             }
-            let Some(stats) = self
-                .structure_at(helper.camp)
-                .map(|camp| camp.stats(catalog))
-            else {
-                continue;
-            };
-            let task = self.task_of(helper, (catalog, stats), hero);
-            let goal = self.goal_of_task(task, stats, hero);
-            let near = goal.filter(|(goal, reach)| distance(helper.at, *goal) <= *reach);
-            if let HelperAct::Working(ticks) = helper.act {
-                helper.act = HelperAct::Working(ticks + 1);
-                if ticks == WORK_LANDS
-                    && let Some(task) = task
-                {
-                    helper.rest = self.work(helper, task, (catalog, stats), hero);
-                } else if ticks >= WORK_TICKS {
-                    helper.act = HelperAct::Following;
-                }
-                continue;
+            self.direct(helper, index, (catalog, map), hero);
+            if waits(helper, &others, hero.at) {
+                helper.halt();
             }
-            match (task, goal, near) {
-                (_, _, Some((at, _))) if helper.rest == 0 => {
-                    helper.face(at);
-                    helper.act = HelperAct::Working(0);
-                }
-                (Some(Task::Mend(_)), _, Some(_)) => {}
-                (Some(Task::Mend(_)), Some((at, _)), None) => helper.walk(map, at),
-                _ => helper.walk(map, place),
-            }
+            others.push((hero.at, hero.level));
+            helper.skirt(&others);
+            helper.step(ground, &others);
         }
-        keep_apart(&mut helpers, map, hero);
         self.helpers = helpers;
     }
 
+    /// Has `helper`, the `index`th, do its work if there is any in reach, or go where it has to.
+    fn direct(
+        &mut self,
+        helper: &mut Helper,
+        index: usize,
+        (catalog, map): (&CombatCatalog, &ArenaMap),
+        hero: HeroAt,
+    ) {
+        let Some(stats) = self
+            .structure_at(helper.camp)
+            .map(|camp| camp.stats(catalog))
+        else {
+            return;
+        };
+        let task = self.task_of(helper, (catalog, stats), hero);
+        let goal = self.goal_of_task(task, stats, hero);
+        let near = goal.filter(|(goal, reach)| distance(helper.at(), *goal) <= *reach);
+        let follows = helper.follows(index, hero.at);
+        if let HelperAct::Working(ticks) = helper.act {
+            helper.halt();
+            helper.act = HelperAct::Working(ticks + 1);
+            if ticks == WORK_LANDS
+                && let Some(task) = task
+            {
+                helper.rest = self.work(helper, task, (catalog, stats), hero);
+            } else if ticks >= WORK_TICKS {
+                helper.act = HelperAct::Following;
+            }
+            return;
+        }
+        let ready = helper.rest == 0 && helper.stands();
+        match (task, goal, near) {
+            (_, _, Some((at, _))) if ready => {
+                helper.halt();
+                helper.face(at);
+                helper.act = HelperAct::Working(0);
+            }
+            (Some(Task::Mend(_)), _, Some(_)) => helper.halt(),
+            (Some(Task::Mend(_) | Task::Cure), Some((at, _)), None) => helper.walk(map, at),
+            _ if follows => helper.walk(map, hero.at),
+            _ => helper.halt(),
+        }
+    }
+
     /// Has the helpers of every camp around: the new ones come out of it and those without one leave.
-    fn muster(&mut self, map: &ArenaMap, hero: HeroAt) {
+    fn muster<G: ArenaGround + ?Sized>(&mut self, (map, ground): (&ArenaMap, &G), hero: HeroAt) {
         let due: Vec<(WorldCoord, HelperKind)> = self
             .structures
             .iter()
@@ -239,8 +378,8 @@ impl Combat {
             let stays = due.contains(&(helper.camp, helper.kind));
             if !stays {
                 events.push(CombatEvent::HelperMoved {
-                    at: helper.at,
-                    level: helper.level,
+                    at: helper.at(),
+                    level: helper.level(),
                 });
             }
             stays
@@ -254,11 +393,13 @@ impl Combat {
                 x: f64::from(camp.x),
                 y: f64::from(camp.y),
             };
-            let Some(spot) = spot_near(map, door).or_else(|| spot_near(map, hero.at)) else {
+            let taken: Vec<GridPoint> = self.helpers.iter().map(Helper::at).collect();
+            let spot = |at| spot_near(map, at, &taken);
+            let Some(spot) = spot(door).or_else(|| spot(hero.at)) else {
                 continue;
             };
             self.helpers
-                .push(Helper::new(self.next_id, kind, camp, spot));
+                .push(Helper::new(self.next_id, kind, camp, (ground, spot.0)));
             self.next_id += 1;
             self.events.push(CombatEvent::HelperMoved {
                 at: spot.0,
@@ -267,20 +408,26 @@ impl Combat {
         }
     }
 
-    /// Brings a helper left far behind to the player's side, where there is ground for it.
-    fn catch_up(&mut self, helper: &mut Helper, map: &ArenaMap, hero: HeroAt, place: GridPoint) {
-        let spot = map
-            .level(column_of(place))
-            .map(|level| (place, f64::from(level)))
-            .or_else(|| spot_near(map, hero.at));
-        let Some(spot) = spot else {
+    /// Has a helper left far behind turn up a few columns from the player, on the side it was coming from.
+    fn catch_up<G: ArenaGround + ?Sized>(
+        &mut self,
+        helper: &mut Helper,
+        (map, ground, taken): (&ArenaMap, &G, &[GridPoint]),
+        hero: HeroAt,
+    ) {
+        let way = direction(hero.at, helper.at()).unwrap_or_default();
+        let beside = GridPoint {
+            x: hero.at.x + way.x * TURNS_UP,
+            y: hero.at.y + way.y * TURNS_UP,
+        };
+        let spot = |at| spot_near(map, at, taken);
+        let Some((at, level)) = spot(beside).or_else(|| spot(hero.at)) else {
             return;
         };
-        helper.appear(spot);
-        self.events.push(CombatEvent::HelperMoved {
-            at: spot.0,
-            level: spot.1,
-        });
+        let new = Helper::new(helper.id, helper.kind, helper.camp, (ground, at));
+        *helper = new;
+        helper.face(hero.at);
+        self.events.push(CombatEvent::HelperMoved { at, level });
     }
 
     /// What there is for `helper` to do now, if anything.
@@ -292,7 +439,7 @@ impl Combat {
     ) -> Option<Task> {
         match helper.kind {
             HelperKind::Slinger => self
-                .unspoken(helper.at, stats.range, 1)
+                .unspoken(helper.at(), stats.range, 1)
                 .first()
                 .map(|raider| Task::Sling(*raider)),
             HelperKind::Healer => {
@@ -306,7 +453,7 @@ impl Combat {
                 .filter(|(_, one)| one.works() && one.share(catalog) < 1.0)
                 .filter(|(_, one)| distance(one.at(), hero.at) <= MASON_SIGHT)
                 .min_by(|(_, a), (_, b)| {
-                    distance(a.at(), helper.at).total_cmp(&distance(b.at(), helper.at))
+                    distance(a.at(), helper.at()).total_cmp(&distance(b.at(), helper.at()))
                 })
                 .map(|(index, _)| Task::Mend(index)),
         }
@@ -338,8 +485,8 @@ impl Combat {
             Task::Sling(raider) => {
                 let launch = Launch {
                     kind: ShotKind::Stone,
-                    from: helper.at,
-                    height: helper.level + HERO_HAND,
+                    from: helper.at(),
+                    height: helper.level() + HERO_HAND,
                     damage: stats.damage * self.hero.masonry(StructureKind::Camp),
                     splash: 0.0,
                     venom: 0.0,
@@ -351,7 +498,7 @@ impl Combat {
                 self.hero.ails.clear();
                 self.hero.mend(stats.mend);
                 self.events.push(CombatEvent::Cured {
-                    from: helper.at,
+                    from: helper.at(),
                     to: hero.at,
                 });
                 CURE_REST
@@ -367,8 +514,8 @@ impl Combat {
     }
 }
 
-/// The middle of the open cell nearest to `at` with its level, `at`'s own the last.
-fn spot_near(map: &ArenaMap, at: GridPoint) -> Option<(GridPoint, f64)> {
+/// The middle and level of the open cell nearest to `at` with nobody of `taken` on it; its own the last.
+fn spot_near(map: &ArenaMap, at: GridPoint, taken: &[GridPoint]) -> Option<(GridPoint, f64)> {
     let cell = column_of(at);
     [
         (1, 0),
@@ -387,6 +534,9 @@ fn spot_near(map: &ArenaMap, at: GridPoint) -> Option<(GridPoint, f64)> {
             x: cell.x + dx,
             y: cell.y + dy,
         };
+        if taken.iter().any(|at| column_of(*at) == cell) {
+            return None;
+        }
         let level = map.level(cell)?;
         let at = GridPoint {
             x: f64::from(cell.x),
@@ -396,20 +546,17 @@ fn spot_near(map: &ArenaMap, at: GridPoint) -> Option<(GridPoint, f64)> {
     })
 }
 
-/// Pushes apart the helpers that stand on each other or on the player.
-fn keep_apart(helpers: &mut [Helper], map: &ArenaMap, hero: HeroAt) {
-    for one in 0..helpers.len() {
-        let at = helpers[one].at;
-        let others = helpers[..one].iter().map(|other| other.at);
-        let push: Vec<GridPoint> = others
-            .chain([hero.at])
-            .filter(|other| distance(*other, at) < ELBOW)
-            .map(|other| direction(other, at).unwrap_or(GridPoint { x: 0.7, y: -0.7 }))
-            .collect();
-        for way in push {
-            helpers[one].push_by(map, way.x * 0.06, way.y * 0.06);
-        }
-    }
+/// Whether `helper` waits for one of `others` right ahead of it on the way to `hero`.
+fn waits(helper: &Helper, others: &[(GridPoint, f64)], hero: GridPoint) -> bool {
+    let (at, way) = (helper.at(), helper.body.walk);
+    helper.following
+        && others.iter().any(|(other, _)| {
+            let ahead = (other.x - at.x) * way.x + (other.y - at.y) * way.y;
+            let apart = distance(*other, at);
+            apart < QUEUE
+                && ahead > 0.6 * PACE * apart
+                && distance(*other, hero) < distance(at, hero)
+        })
 }
 
 #[cfg(test)]

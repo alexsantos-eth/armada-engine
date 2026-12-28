@@ -1,8 +1,9 @@
 use macroquad::prelude::*;
 
-use super::draw::{draw_label, draw_piece, fit_size, posed, rgb, text_width};
+use super::draw::{draw_label, draw_piece, posed, rgb, text_width};
 use super::skin::ClaySkin;
 use super::space::{SpaceLayout, TAG_HEIGHT, TAG_PAD, UiSpace};
+use super::text::{Align, draw_text_in};
 
 /// Size of the system name on its tag.
 const NAME_SIZE: f32 = 24.0;
@@ -55,21 +56,10 @@ fn draw_hull(skin: &ClaySkin, ui: &UiSpace, layout: &SpaceLayout) {
 fn draw_name(skin: &ClaySkin, ui: &UiSpace, layout: &SpaceLayout) {
     let name = layout.name;
     draw_piece(skin, "toast", name, 1.0);
-    let size = fit_size(skin, &ui.system_name, NAME_SIZE, name.w - 2.0 * TAG_PAD);
-    let width = text_width(skin, &ui.system_name, size);
     let ink = rgb(skin.palette.ink, 1.0);
-    draw_label(
-        skin,
-        &ui.system_name,
-        (
-            name.x + (name.w - width) / 2.0,
-            name.y + (TAG_HEIGHT - size) / 2.0,
-        ),
-        size,
-        ink,
-        ink,
-        0.0,
-    );
+    let room = Rect::new(name.x + TAG_PAD, name.y, name.w - 2.0 * TAG_PAD, TAG_HEIGHT);
+    let text = (ui.system_name.as_str(), NAME_SIZE);
+    draw_text_in(skin, text, room, Align::Middle, (ink, ink, 0.0));
 }
 
 fn draw_action(
@@ -86,17 +76,10 @@ fn draw_action(
     let (offset, scale, piece) = action_pose(held, swell_at(clock_ms));
     posed((pivot.x, pivot.y), scale, 0.0, offset, || {
         draw_piece(skin, piece, rect, 1.0);
-        let size = fit_size(skin, verb, rect.w * 0.2, rect.w * 0.8);
-        let width = text_width(skin, verb, size);
-        draw_label(
-            skin,
-            verb,
-            (pivot.x - width / 2.0, pivot.y - size / 2.0),
-            size,
-            WHITE,
-            ink,
-            2.0,
-        );
+        let (wide, tall) = (rect.w * 0.8, rect.h * 0.6);
+        let room = Rect::new(pivot.x - wide / 2.0, pivot.y - tall / 2.0, wide, tall);
+        let tones = (WHITE, ink, 2.0);
+        draw_text_in(skin, (verb, rect.w * 0.2), room, Align::Middle, tones);
         if !ui.touch {
             let badge = Rect::new(rect.x + rect.w - 26.0, rect.y + 2.0, 26.0, 26.0);
             draw_piece(skin, "badge", badge, 1.0);

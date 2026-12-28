@@ -14,6 +14,10 @@
     {"raid": {"build": {"kind": "mine", "at": [13, 13], "level": 3}}},
     {"wait": {"frames": 150}},
     {"shot": "camp-calm.png"},
+    {"walk": {"dir": [-1, 1], "frames": 60}},
+    {"wait": {"frames": 34}},
+    {"shot": "camp-follow.png"},
+    {"walk": {"dir": [1, -1], "frames": 60}},
     {"raid": {"upgrade": {"upgrade": "vigor", "ranks": 5}}},
     {"raid": {"start": {"wave": 7}}},
     {"wait": {"frames": 110}},
@@ -33,5 +37,5 @@
     {"shot": "camp-raid-4.png"}
   ],
   "out": "shots",
-  "maxFrames": 900
+  "maxFrames": 1100
 }

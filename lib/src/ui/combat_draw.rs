@@ -1,9 +1,10 @@
 use iso::combat::Ailment;
 use macroquad::prelude::*;
 
-use super::draw::{draw_icon, draw_label, draw_piece, fit_size, rgb, sunk, text_width};
+use super::draw::{draw_icon, draw_label, draw_piece, rgb, sunk, text_width};
 use super::menu_draw::draw_preview;
 use super::skin::ClaySkin;
+use super::text::{Align, TextBlock, draw_text_in};
 use crate::assets::sprites::SpriteAtlas;
 use crate::combat::{Bar, BuildRow, Card, CardIcon, MenuLayout, PlaceLayout, Placing, xp_rect};
 
@@ -97,27 +98,33 @@ fn draw_card(skin: &ClaySkin, atlas: &SpriteAtlas, card: &Card, rect: Rect, sele
         let left = icon.x + icon.w + 12.0;
         let right = rect.x + rect.w - 16.0;
         let rank = text_width(skin, &card.rank, 16.0);
-        let top = rect.y + rect.h / 2.0 - 27.0;
         draw_label(
             skin,
             &card.rank,
-            (right - rank, top + 5.0),
+            (right - rank, rect.y + 11.0),
             16.0,
             umber,
             umber,
             0.0,
         );
-        let size = fit_size(skin, &card.name, 24.0, right - rank - 10.0 - left);
-        draw_label(skin, &card.name, (left, top), size, ink, ink, 0.0);
-        let size = fit_size(skin, &card.about, 17.0, right - left);
-        draw_label(
+        let room = Rect::new(left, rect.y + 7.0, right - left, rect.h - 18.0);
+        let about = TextBlock::fit(skin, &card.about, 17.0, (room.w, room.h - 27.0));
+        let beside = room.w - rank - 10.0;
+        let name = TextBlock::fit(
             skin,
-            &card.about,
-            (left, top + 29.0),
-            size,
-            umber,
-            umber,
-            0.0,
+            &card.name,
+            24.0,
+            (beside, room.h - about.height() - 3.0),
+        );
+        let tall = name.height() + 3.0 + about.height();
+        let top = room.y + (room.h - tall) / 2.0;
+        let under = top + name.height() + 3.0;
+        name.draw(skin, Rect { y: top, ..room }, Align::Left, (ink, ink, 0.0));
+        about.draw(
+            skin,
+            Rect { y: under, ..room },
+            Align::Left,
+            (umber, umber, 0.0),
         );
     });
 }
@@ -132,20 +139,8 @@ pub(crate) fn draw_level_menu(
     let ink = rgb(skin.palette.ink, 1.0);
     let cream = rgb(skin.palette.cream, 1.0);
     draw_piece(skin, "hotbar", layout.panel, 1.0);
-    let size = fit_size(skin, title, 30.0, layout.title.w);
-    let width = text_width(skin, title, size);
-    draw_label(
-        skin,
-        title,
-        (
-            layout.title.x + (layout.title.w - width) / 2.0,
-            layout.title.y + (layout.title.h - size) / 2.0,
-        ),
-        size,
-        cream,
-        ink,
-        2.0,
-    );
+    let tones = (cream, ink, 2.0);
+    draw_text_in(skin, (title, 30.0), layout.title, Align::Middle, tones);
     for (index, (card, rect)) in cards.iter().zip(&layout.cards).enumerate() {
         draw_card(skin, atlas, card, *rect, cursor == Some(index));
     }
@@ -180,8 +175,6 @@ fn draw_build_row(skin: &ClaySkin, atlas: &SpriteAtlas, row: &BuildRow, rect: Re
             );
             right -= width + 8.0;
         }
-        let size = fit_size(skin, &row.name, 22.0, right - left);
-        draw_label(skin, &row.name, (left, rect.y + inset), size, ink, ink, 0.0);
         let mut x = rect.x + rect.w - 14.0;
         let line = rect.y + rect.h - PRICE_ICON - inset;
         for price in row.prices.iter().rev() {
@@ -196,15 +189,18 @@ fn draw_build_row(skin: &ClaySkin, atlas: &SpriteAtlas, row: &BuildRow, rect: Re
             }
             x -= 9.0;
         }
-        let size = fit_size(skin, &row.about, 15.0, x - left);
-        draw_label(
+        let room = Rect::new(left, rect.y + 4.0, right - left, rect.h - 10.0);
+        let about = TextBlock::fit(skin, &row.about, 15.0, (x - left, room.h - 24.0));
+        let tall = room.h - about.height();
+        let name = TextBlock::fit(skin, &row.name, 22.0, (room.w, tall));
+        let spare = (tall - name.height()).max(0.0) / 3.0;
+        let (top, under) = (room.y + spare, room.y + room.h - about.height() - spare);
+        name.draw(skin, Rect { y: top, ..room }, Align::Left, (ink, ink, 0.0));
+        about.draw(
             skin,
-            &row.about,
-            (left, line + 4.0),
-            size,
-            umber,
-            umber,
-            0.0,
+            Rect { y: under, ..room },
+            Align::Left,
+            (umber, umber, 0.0),
         );
     });
 }

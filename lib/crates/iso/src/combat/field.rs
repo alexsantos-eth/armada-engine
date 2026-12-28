@@ -3,7 +3,9 @@ use std::collections::BinaryHeap;
 
 use super::raider::column_of;
 use crate::grid::WorldCoord;
+use crate::player::physics::PlayerObstacle;
 use crate::projection::GridPoint;
+use crate::terrain::{TerrainColumn, TerrainMaterial};
 
 /// What a raid needs to know of the world: the dry level of a column and what stands in the way.
 pub trait ArenaGround {
@@ -11,6 +13,19 @@ pub trait ArenaGround {
     fn level_at(&self, x: i32, y: i32) -> Option<i32>;
     /// The cells something solid stands on within `radius` columns of `centre`.
     fn solids_around(&self, centre: WorldCoord, radius: i32) -> Vec<WorldCoord>;
+    /// The column at `(x, y)` as whoever walks like the player finds it; meadow where only the level is known.
+    fn column_under(&self, x: i32, y: i32) -> Option<TerrainColumn> {
+        self.level_at(x, y).map(|elevation| TerrainColumn {
+            coord: WorldCoord { x, y },
+            elevation,
+            surface: TerrainMaterial::Grass,
+            walkable: true,
+        })
+    }
+    /// What stands on `(x, y)` for them to bump into.
+    fn bodies_on(&self, _: i32, _: i32) -> Vec<PlayerObstacle> {
+        Vec::new()
+    }
 }
 
 /// The ground of the raid: a square of columns around the player, each open at a level or closed.

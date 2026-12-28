@@ -2,6 +2,7 @@ use iso::combat::StructureKind;
 use iso::entities::{Entity, EntityBlueprint, get_shape_footprint, placement_by_hand};
 use iso::grid::{WorldCoord, to_chunk_coord};
 use iso::items::ToolPerk;
+use iso::player::physics::get_player_column;
 use iso::projection::{GridPoint, ProjectionConfig, project_block};
 use iso::scene_order::DrawKey;
 use iso::services::{AudioService, SoundEvent};
@@ -12,9 +13,12 @@ use crate::assets::sprites::SpriteDraw;
 use crate::game::Game;
 use crate::game::frame::FrameView;
 
-/// Columns from the player to the cell it aims a new structure at.
-const AIM_FAR: f64 = 2.0;
-/// The share of the way to that cell the camera leans, and the half-life of the lean, in milliseconds.
+/// The share of a heading along an axis from which it aims at the next cell of that axis.
+const AIM_TURNS: f64 = 0.38;
+/// Columns the player walks the new way before the structure changes sides, and the cells it may lag behind.
+const AIM_HOLDS: f64 = 0.6;
+const AIM_LAGS: i32 = 1;
+/// Columns the camera leans towards that cell, and the half-life of the lean, in milliseconds.
 const LEAN: f64 = 0.5;
 const LEAN_HALF_MS: f64 = 160.0;
 /// The sides of the button that builds and of the one that gives up, and the gaps around and between them.
@@ -22,8 +26,8 @@ const PLACE_SIZE: f32 = 84.0;
 const CANCEL_SIZE: f32 = 56.0;
 const EDGE: f32 = 28.0;
 const BETWEEN: f32 = 16.0;
-/// Tiles towards the viewer the ghost sorts ahead, so what grows in front does not hide it.
-const GHOST_AHEAD: f64 = 2.0;
+/// Tiles towards the viewer the ghost sorts ahead, so the grass in front does not hide it.
+const GHOST_AHEAD: f64 = 0.45;
 /// The tint of the ghost of a structure where it fits and where it does not.
 const GHOST_TINT: Color = Color::new(1.0, 1.0, 1.0, 0.82);
 const TAKEN_TINT: Color = Color::new(1.0, 0.45, 0.38, 0.7);
@@ -34,6 +38,8 @@ pub(crate) struct Placing {
     pub(crate) kind: StructureKind,
     /// The cell it would stand on.
     pub(crate) cell: WorldCoord,
+    /// Where the player last looked at that cell, from which its walk another way is measured.
+    pub(crate) held: GridPoint,
     /// Whether it fits there.
     pub(crate) fits: bool,
     /// Where the outline of each of its cells shows this frame.
@@ -91,20 +97,45 @@ impl PlaceLayout {
     }
 }
 
-/// The cell `AIM_FAR` columns from `at` towards `heading`.
+/// The cell next to the one under `at` towards `heading`.
 pub(crate) fn aimed_cell(at: GridPoint, heading: GridPoint) -> WorldCoord {
     let long = heading.x.hypot(heading.y).max(1e-6);
-    let along = |from: f64, step: f64| (from + step / long * AIM_FAR).round() as i32;
+    let step = |way: f64| match way / long {
+        way if way > AIM_TURNS => 1,
+        way if way < -AIM_TURNS => -1,
+        _ => 0,
+    };
+    let under = get_player_column(at);
     WorldCoord {
-        x: along(at.x, heading.x),
-        y: along(at.y, heading.y),
+        x: under.x + step(heading.x),
+        y: under.y + step(heading.y),
+    }
+}
+
+/// Where a structure at `cell` goes for a player now at `at` who looks to `heading`, and the new hold.
+pub(crate) fn follow_cell(
+    (cell, held): (WorldCoord, GridPoint),
+    at: GridPoint,
+    heading: GridPoint,
+) -> (WorldCoord, GridPoint) {
+    let aimed = aimed_cell(at, heading);
+    if aimed == cell {
+        return (cell, at);
+    }
+    let under = get_player_column(at);
+    let lag = (cell.x - under.x).abs().max((cell.y - under.y).abs());
+    let walked = (at.x - held.x).hypot(at.y - held.y);
+    if cell == under || lag > AIM_LAGS || walked >= AIM_HOLDS {
+        (aimed, at)
+    } else {
+        (cell, held)
     }
 }
 
 /// How far the camera leans after `elapsed_ms`, from `lean` towards what `heading` asks, or back without one.
 pub(crate) fn leaned(lean: GridPoint, heading: Option<GridPoint>, elapsed_ms: f64) -> GridPoint {
     let to = heading.map_or(GridPoint { x: 0.0, y: 0.0 }, |heading| {
-        let long = heading.x.hypot(heading.y).max(1e-6) / (AIM_FAR * LEAN);
+        let long = heading.x.hypot(heading.y).max(1e-6) / LEAN;
         GridPoint {
             x: heading.x / long,
             y: heading.y / long,
@@ -177,24 +208,28 @@ impl Game {
 
     /// Starts choosing a place for a structure of `kind`.
     pub(crate) fn start_placing(&mut self, kind: StructureKind) {
-        let cell = aimed_cell(self.hero_point(), heading_of(self.animation.facing()));
+        let held = self.hero_point();
+        let cell = aimed_cell(held, heading_of(self.animation.facing()));
         self.combat.placing = Some(Placing {
             kind,
             cell,
+            held,
             fits: self.fitted(kind, 1, cell).is_some(),
             marks: Vec::new(),
         });
     }
 
-    /// Keeps the structure being placed ahead of the player.
+    /// Keeps the structure being placed beside the player, who has to walk a bit to have it change sides.
     pub(crate) fn follow_placing(&mut self) {
-        let Some(kind) = self.combat.placing.as_ref().map(|placing| placing.kind) else {
+        let Some(placing) = self.combat.placing.as_ref() else {
             return;
         };
-        let cell = aimed_cell(self.hero_point(), heading_of(self.animation.facing()));
+        let (kind, from) = (placing.kind, (placing.cell, placing.held));
+        let heading = heading_of(self.animation.facing());
+        let (cell, held) = follow_cell(from, self.hero_point(), heading);
         let fits = self.fitted(kind, 1, cell).is_some();
         if let Some(placing) = self.combat.placing.as_mut() {
-            placing.cell = cell;
+            (placing.cell, placing.held) = (cell, held);
             placing.fits = fits;
         }
     }
@@ -218,7 +253,7 @@ impl Game {
             .then(|| PlaceLayout::new(screen_width(), screen_height()))
     }
 
-    /// Builds what is being placed, or gives it up; it goes on with another one while the player can pay.
+    /// Builds what is being placed or gives it up; either way there is nothing left to place.
     pub(crate) fn press_placing(&mut self, press: PlacePress) {
         let Some(placing) = self.combat.placing.clone() else {
             return;
@@ -234,11 +269,7 @@ impl Game {
         }
         let _ = self.pay_level(placing.kind, 1);
         self.celebrate_build();
-        if self.can_pay(placing.kind) {
-            self.follow_placing();
-        } else {
-            self.combat.placing = None;
-        }
+        self.combat.placing = None;
     }
 
     /// Queues the ghost of what is being placed unless one already stands there, and its outline.

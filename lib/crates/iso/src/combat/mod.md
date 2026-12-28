@@ -17,7 +17,7 @@ El combate del juego: hordas de enemigos de arcilla que salen del suelo alrededo
 - **Lo que vuela** (`shots.rs`). Piedras, dardos y rocas van en arco y despacio, para que se vean venir (`ShotKind::speed`, `lob`). Siguen a su blanco; si cae antes, la piedra pega a quien ocupe su sitio (`GRAZE_RADIUS`). Nadie dispara a un enemigo que ya tiene encima un tiro que lo tumba (`unspoken`).
 - **Defensas** (`structures.rs`; lo que hace cada una, en `defences.rs`). Con tres niveles: torre de dardos (rápida, un blanco), barricada (la muralla: atrae a los enemigos y los pincha cuando la golpean), catapulta (lenta, en área), brasero (un cono de fuego de cerca que los deja ardiendo), tótem de resina (frena) y aguja de ámbar (un rayo que salta de uno a otro, cada vez con menos daño). La baliza cura, dobla el botín y es donde se despierta. Se reparan solas entre hordas. Al construir se montan pieza a pieza (`BUILD_TICKS`, `RAISE_TICKS` al subir de nivel) y no trabajan hasta acabar; al disparar retroceden (`RECOIL_TICKS`). Las que disparan (dardos, catapulta, brasero y aguja) miran siempre (`aim`) al enemigo que toca, también mientras recargan y desde `LOOKOUT` casillas más allá de su alcance.
 - **Minas**. Se pisan: ni cierran el paso ni atraen a nadie (`StructureKind::tempts`). Cargadas, estallan bajo el primer enemigo que las pisa, golpean a todos los de alrededor (`splash`) y se vuelven a cargar solas (`cooldown`). La de nivel 2 deja ardiendo y la de nivel 3 además marea.
-- **Ayudantes** (`helpers.rs`). Viven en la cabaña (`StructureKind::Camp`), uno más por nivel: el **hondero** lanza piedras a los enemigos, la **curandera** cierra heridas y quita estados al jugador (`mend`), y el **albañil** va hasta la defensa agrietada más cercana y la repara, también durante la horda. Van con el jugador, cada uno en su sitio (`place_of`); si se quedan muy atrás aparecen a su lado (`LOST`). Los enemigos no los ven ni les hacen daño, no pasan de `HELPERS_MAX` y no se guardan: salen de las cabañas en pie.
+- **Ayudantes** (`helpers.rs`). Viven en la cabaña (`StructureKind::Camp`), uno más por nivel: el **hondero** lanza piedras a los enemigos, la **curandera** cierra heridas y quita estados al jugador (`mend`), y el **albañil** va hasta la defensa agrietada más cercana y la repara, también durante la horda. Su cuerpo es un `PlayerState` que mueve `step_player`: anda, trepa, salta, nada y choca igual que el jugador, con los demás y con él (`HelperGround`). No van pegados a él: se quedan donde están hasta que se aleja más de `FAR` columnas, tardan en darse cuenta (`REACTS`, más cada uno que el anterior), van a `PACE` de su paso por el camino que hay (`FlowField`), rodean a quien tienen delante (`skirt`) o esperan detrás (`waits`), saltan si se atascan y se paran a `STOPS`; muy perdidos, reaparecen a unas columnas de él (`LOST`). Los enemigos no los ven ni les hacen daño, no pasan de `HELPERS_MAX` y no se guardan: salen de las cabañas en pie.
 - **Desmontar**. El jugador puede quitar cualquier defensa con el botón de acción: recupera tres cuartos de todo lo gastado en sus niveles (`refund`), en el suelo.
 - **Botín** (`loot` de cada enemigo en `combat.json`). Al caer puede soltar materiales que no salen de ninguna entidad (cuerno, brasa, corazón de musgo, gema real) con los que se construyen los niveles altos; el evento `Loot` dice qué y dónde, y el cliente lo deja en el suelo.
 - **Potenciadores** (`boons.rs`). Con la probabilidad `boon`, también deja algo que actúa al tocarlo: la fruta cura heridas y estados, el imán llama a todas las chispas y la bomba golpea a todos los que hay a la vista. Se quedan `BOON_TICKS` y se desvanecen.
@@ -67,12 +67,12 @@ El combate del juego: hordas de enemigos de arcilla que salen del suelo alrededo
 
 ### `field.rs`
 
-- [`ArenaGround`](field.rs) — Lo que el combate pregunta al mundo: el nivel de una casilla y qué casillas están ocupadas.
+- [`ArenaGround`](field.rs) — Lo que el combate pregunta al mundo: el nivel de una casilla, qué casillas están ocupadas y, para quien anda como el jugador, la columna (`column_under`) y los cuerpos (`bodies_on`) de una casilla.
 - [`ArenaMap`](field.rs), [`FlowField`](field.rs) — El terreno leído (`slide` da el paso de quien anda por él) y el campo de flujo hacia las presas.
 
 ### `helpers.rs`
 
-- [`Helper`](helpers.rs), [`HelperAct`](helpers.rs) — Un ayudante: quién es, de qué cabaña, dónde está y qué hace. `helpers` los lista.
+- [`Helper`](helpers.rs), [`HelperAct`](helpers.rs) — Un ayudante: quién es, de qué cabaña, su cuerpo (`body`, con `at` y `level`) y qué hace. `helpers` los lista.
 - [`HELPERS_MAX`](helpers.rs), [`WORK_TICKS`](helpers.rs), [`WORK_LANDS`](helpers.rs) — Cuántos caben y lo que dura cada trabajo.
 
 ### `hero.rs`

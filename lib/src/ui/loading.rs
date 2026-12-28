@@ -3,8 +3,9 @@ use macroquad::prelude::*;
 
 use crate::space::PlanetBackdrop;
 
-use super::draw::{draw_label, draw_piece, fit_size, rgb, sunk, text_width};
+use super::draw::{draw_label, draw_piece, rgb, sunk, text_width};
 use super::skin::ClaySkin;
+use super::text::{Align, draw_text_in, wrap_lines};
 
 /// The text key shown on the web until a tap unlocks the sound.
 pub(crate) const TAP: &str = "load.tap";
@@ -140,21 +141,6 @@ pub(super) fn loading_layout(width: f32, height: f32, share: f32) -> LoadingLayo
         message_width: MESSAGE_WIDTH.min((width - 2.0 * PAD_SIDE).max(40.0)),
         message_bottom: bar.y - MESSAGE_GAP,
     }
-}
-
-/// Breaks `text` into lines no wider than `max_width` by `measure`, at spaces.
-pub(super) fn wrap_lines(text: &str, max_width: f32, measure: impl Fn(&str) -> f32) -> Vec<String> {
-    let mut lines: Vec<String> = Vec::new();
-    for word in text.split_whitespace() {
-        match lines.last_mut() {
-            Some(line) if measure(&format!("{line} {word}")) <= max_width => {
-                line.push(' ');
-                line.push_str(word);
-            }
-            _ => lines.push(word.to_owned()),
-        }
-    }
-    lines
 }
 
 /// How much of the bar is filled after a frame of `dt` seconds, given the `real` share of the load.
@@ -322,20 +308,14 @@ pub(crate) fn draw_modes(skin: &ClaySkin) {
             };
             draw_piece(skin, piece, rect, 1.0);
             let text = tr(key);
-            let size = fit_size(skin, &text, BUTTON_TEXT, rect.w - 24.0);
-            let width = text_width(skin, &text, size);
             let ink = rgb(skin.palette.ink, 1.0);
-            draw_label(
+            let room = Rect::new(rect.x + 12.0, rect.y + 6.0, rect.w - 24.0, rect.h - 12.0);
+            draw_text_in(
                 skin,
-                &text,
-                (
-                    rect.x + (rect.w - width) / 2.0,
-                    rect.y + (rect.h - size) / 2.0,
-                ),
-                size,
-                ink,
-                ink,
-                0.0,
+                (&text, BUTTON_TEXT),
+                room,
+                Align::Middle,
+                (ink, ink, 0.0),
             );
         });
     }
