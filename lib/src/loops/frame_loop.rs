@@ -214,6 +214,7 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
         let picked = std::mem::take(&mut game.pending_gains);
         let mut stick_tool = None;
         let mut build_row = None;
+        let mut placed = None;
         let hud_away = game.intro.is_some() || game.mode_choice.is_some();
         if let Some(skin) = game
             .clay_skin
@@ -226,7 +227,7 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
                 let chest = game.player_chest(&view);
                 (chest.x as f32, chest.y as f32)
             });
-            let frame = crate::harvest::hud_frame::hud_frame(
+            let mut frame = crate::harvest::hud_frame::hud_frame(
                 &game.carried,
                 &game.items,
                 &game.harvest_status,
@@ -235,6 +236,9 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
                 progress_at,
                 game.merchant.is_some() && game.shop.is_none(),
             );
+            if game.placing_shown() {
+                frame.action = None;
+            }
             let gains = crate::harvest::hud_frame::gains(&picked, &game.items, at);
             let layout = crate::ui::HudLayout::new(width, height, frame.slots.len(), frame.touch);
             let pack =
@@ -305,6 +309,12 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
                         position: vec2(x, y),
                     })
                     .collect();
+                placed = game.place_layout().and_then(|buttons| {
+                    presses
+                        .iter()
+                        .find_map(|press| buttons.press_at(press.position.x, press.position.y))
+                        .or_else(crate::combat::place_key)
+                });
                 let typing = game.maker.as_ref().is_some_and(|session| session.typing());
                 let map_sound = if game.menu_open() {
                     None
@@ -367,6 +377,9 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
         }
         if build_row.is_some_and(|row| game.take_build_row(row)) {
             game.clay_hud.inventory_open = false;
+        }
+        if let Some(press) = placed {
+            game.press_placing(press);
         }
         let after_draw = get_time();
 

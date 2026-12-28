@@ -21,7 +21,7 @@ mod text;
 mod toast;
 mod toast_draw;
 
-pub(crate) use combat_draw::{draw_bars, draw_builds, draw_level_menu, draw_xp};
+pub(crate) use combat_draw::{draw_bars, draw_builds, draw_level_menu, draw_placing, draw_xp};
 pub(crate) use draw::{draw_clay_hud, draw_clay_stick};
 pub(crate) use frame::{ShopFrame, UiAction, UiFrame, UiGain, UiStack, UiTool};
 pub(crate) use hud::ClayHud;

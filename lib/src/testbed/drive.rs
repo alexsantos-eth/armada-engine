@@ -11,6 +11,7 @@ use iso::testbed::{
 };
 use macroquad::prelude::*;
 
+use crate::combat::PlacePress;
 use crate::game::Game;
 use crate::game::ground::ChunkGround;
 use crate::testbed::run::{ScriptRun, phase_name, shots_asked, summary};
@@ -153,6 +154,8 @@ fn take_raid_step(game: &mut Game, run: &mut ScriptRun, step: SceneRaid) {
         SceneRaid::Row(index) => {
             let _ = game.take_build_row(index);
         }
+        SceneRaid::Place => game.press_placing(PlacePress::Build),
+        SceneRaid::Cancel => game.press_placing(PlacePress::Cancel),
     }
 }
 

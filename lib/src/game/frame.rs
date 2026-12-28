@@ -15,6 +15,7 @@ use iso::services::{
 };
 use macroquad::prelude::*;
 
+use crate::combat::PlaceLayout;
 use crate::game::config::{
     BUMP_LOUD_SPEED, BUMP_MIN_VOLUME, CHUNK_CULL_MARGIN, LAND_SOUND_MIN_IMPACT,
     UNBOUNDED_CAMERA_LIMITS,
@@ -454,7 +455,9 @@ impl Game {
                 touching,
             );
             self.touch.set_jump_block(hud.backpack);
-            self.touch.set_ui_blocks(vec![hud.compass, hud.clock]);
+            let mut blocks = vec![hud.compass, hud.clock];
+            blocks.extend(self.place_layout().iter().flat_map(PlaceLayout::blocks));
+            self.touch.set_ui_blocks(blocks);
         }
 
         let (input, shots): (NormalizedInput, Vec<String>) = if self.script.is_some() {
@@ -514,6 +517,10 @@ impl Game {
         self.update_shop(&mut input);
         if self.menu_open() || self.intro.is_some() || self.mode_choice.is_some() {
             input = NormalizedInput::default();
+        }
+        if self.combat.placing.is_some() {
+            input.gather_held = false;
+            self.follow_placing();
         }
         self.player.walk = input.walk;
         set_player_run(&mut self.player, input.run);
@@ -626,7 +633,12 @@ impl Game {
 
         let rp = get_player_render_position(&self.player, self.stepper.interpolation_alpha());
 
-        self.camera = camera_after_follow(self.camera, GridPoint { x: rp.x, y: rp.y }, frame_ms);
+        let lean = self.placing_lean(frame_ms);
+        let ahead = GridPoint {
+            x: rp.x + lean.x,
+            y: rp.y + lean.y,
+        };
+        self.camera = camera_after_follow(self.camera, ahead, frame_ms);
         let level =
             self.camera_focus
                 .advance(&rp, self.player.motion, frame_ms, CAMERA_LEVEL_SMOOTH_MS);

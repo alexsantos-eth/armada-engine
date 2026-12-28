@@ -174,8 +174,12 @@ pub enum SceneRaid {
     Learn(u32),
     /// Picks the upgrade card of this number, from 0.
     Pick(usize),
-    /// Takes the row of the build list of this number, from 0, paying for it.
+    /// Takes the row of the build list of this number, from 0: a new structure waits for `Place`.
     Row(usize),
+    /// Builds what is being placed on the cell ahead of the player.
+    Place,
+    /// Gives up what is being placed.
+    Cancel,
 }
 
 /// The level or the ranks a step gives when it does not say.

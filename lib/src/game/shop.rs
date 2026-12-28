@@ -47,6 +47,16 @@ fn pointer_is_down() -> bool {
         })
 }
 
+/// Whether the mouse button or a finger is down on `rect`.
+pub(crate) fn pointer_on(rect: macroquad::prelude::Rect) -> bool {
+    let (x, y) = mouse_position();
+    (is_mouse_button_down(MouseButton::Left) && rect.contains(macroquad::prelude::vec2(x, y)))
+        || touches().iter().any(|touch| {
+            !matches!(touch.phase, TouchPhase::Ended | TouchPhase::Cancelled)
+                && rect.contains(touch.position)
+        })
+}
+
 /// The keys of a real keyboard this frame, as shop commands while the shop is up (`open`).
 fn keyboard(open: bool) -> Vec<Command> {
     let mut commands = Vec::new();

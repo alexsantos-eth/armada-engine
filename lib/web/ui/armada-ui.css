@@ -563,6 +563,30 @@ button.ac-slot:hover { transform: translateY(-3px) rotate(-1.5deg); }
 }
 .ac-action.is-working .ac-action__icon { animation: ac-chop 360ms ease-in-out infinite; }
 
+/* ---------- placing a building: its two buttons and the outline of the cell it would take ---------- */
+
+.ac-place {
+  --ac-fill: var(--ac-leaf);
+  --ac-place: 84px;
+  width: var(--ac-place);
+  height: var(--ac-place);
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+}
+.ac-place::before { border-radius: var(--ac-blob-round); }
+.ac-place--cancel { --ac-fill: var(--ac-red); --ac-place: 56px; }
+.ac-place.is-disabled { --ac-fill: var(--ac-paper-shade); }
+.ac-place__glyph { width: 56%; height: 56%; overflow: visible; }
+.ac-place__glyph path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.ac-place__glyph path:first-child { stroke: var(--ac-ink); stroke-width: 19; }
+.ac-place__glyph path:last-child { stroke: var(--ac-cream); stroke-width: 9; }
+.ac-cell { width: 160px; height: 80px; display: block; overflow: visible; }
+.ac-cell path { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.ac-cell path:first-child { stroke: var(--ac-ink); stroke-width: 9; }
+.ac-cell path:last-child { stroke: var(--ac-cream); stroke-width: 4; }
+.ac-cell--taken path:last-child { stroke: var(--ac-red); }
+
 /* ---------- flying number: what was gathered, on its way to its slot ---------- */
 
 .ac-fly {

@@ -443,6 +443,55 @@
       "height": 144,
       "pad": 24,
       "slice": 0
+    },
+    "place": {
+      "file": "ui/place.png",
+      "width": 216,
+      "height": 216,
+      "pad": 24,
+      "slice": 0
+    },
+    "place_pressed": {
+      "file": "ui/place_pressed.png",
+      "width": 216,
+      "height": 216,
+      "pad": 24,
+      "slice": 0
+    },
+    "place_off": {
+      "file": "ui/place_off.png",
+      "width": 216,
+      "height": 216,
+      "pad": 24,
+      "slice": 0
+    },
+    "cancel": {
+      "file": "ui/cancel.png",
+      "width": 160,
+      "height": 160,
+      "pad": 24,
+      "slice": 0
+    },
+    "cancel_pressed": {
+      "file": "ui/cancel_pressed.png",
+      "width": 160,
+      "height": 160,
+      "pad": 24,
+      "slice": 0
+    },
+    "cell_free": {
+      "file": "ui/cell_free.png",
+      "width": 368,
+      "height": 208,
+      "pad": 24,
+      "slice": 0
+    },
+    "cell_taken": {
+      "file": "ui/cell_taken.png",
+      "width": 368,
+      "height": 208,
+      "pad": 24,
+      "slice": 0
     }
   }
 }
