@@ -70,6 +70,7 @@ impl Game {
     /// Queues the fight: the raiders, what flies, the sparks and the bars over whoever is hurt.
     pub(crate) fn collect_combat(&mut self, view: &FrameView, water: &WaterField) {
         self.combat.bars.clear();
+        self.collect_ghost(view);
         if !self.combat.live {
             return;
         }

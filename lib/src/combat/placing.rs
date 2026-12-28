@@ -1,0 +1,264 @@
+use iso::combat::StructureKind;
+use iso::entities::{Entity, EntityBlueprint, get_shape_footprint, placement_by_hand};
+use iso::grid::{WorldCoord, to_chunk_coord};
+use iso::items::ToolPerk;
+use iso::projection::{GridPoint, ProjectionConfig, project_block};
+use iso::services::{AudioService, SoundEvent};
+use macroquad::prelude::{Color, KeyCode, Rect, is_key_pressed, screen_height, screen_width};
+
+use super::session::{heading_of, point_of};
+use crate::assets::sprites::SpriteDraw;
+use crate::game::Game;
+use crate::game::frame::FrameView;
+
+/// Columns from the player to the cell it aims a new structure at.
+const AIM_FAR: f64 = 2.0;
+/// The sides of the button that builds and of the one that gives up, and their gaps to the corner and each other.
+const PLACE_SIZE: f32 = 84.0;
+const CANCEL_SIZE: f32 = 56.0;
+const EDGE: f32 = 28.0;
+const BETWEEN: f32 = 16.0;
+/// How solid the ghost of a structure looks where it fits and where it does not.
+const GHOST: (f32, f32) = (0.72, 0.42);
+/// The tint of a ghost that does not fit.
+const TAKEN_TINT: Color = Color::new(1.0, 0.5, 0.42, 1.0);
+
+/// A structure the player is choosing a place for: it goes ahead of them until they confirm it.
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) struct Placing {
+    pub(crate) kind: StructureKind,
+    /// The cell it would stand on.
+    pub(crate) cell: WorldCoord,
+    /// Whether it fits there.
+    pub(crate) fits: bool,
+    /// Where the outline of each of its cells shows this frame.
+    pub(crate) marks: Vec<Rect>,
+}
+
+/// What a press on the buttons of a structure being placed asks for.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum PlacePress {
+    Build,
+    Cancel,
+}
+
+/// Where the two buttons are, in the corner the action button of a desktop takes.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) struct PlaceLayout {
+    pub(crate) place: Rect,
+    pub(crate) cancel: Rect,
+}
+
+impl PlaceLayout {
+    /// The buttons on a screen of `width` by `height`.
+    pub(crate) fn new(width: f32, height: f32) -> Self {
+        let bottom = height - EDGE;
+        let place = Rect::new(
+            width - EDGE - PLACE_SIZE,
+            bottom - PLACE_SIZE,
+            PLACE_SIZE,
+            PLACE_SIZE,
+        );
+        Self {
+            place,
+            cancel: Rect::new(
+                place.x - BETWEEN - CANCEL_SIZE,
+                bottom - CANCEL_SIZE,
+                CANCEL_SIZE,
+                CANCEL_SIZE,
+            ),
+        }
+    }
+
+    /// What a press at `(x, y)` asks for, if it lands on a button.
+    pub(crate) fn press_at(&self, x: f32, y: f32) -> Option<PlacePress> {
+        let on = |rect: Rect| rect.contains(macroquad::prelude::vec2(x, y));
+        if on(self.place) {
+            Some(PlacePress::Build)
+        } else {
+            on(self.cancel).then_some(PlacePress::Cancel)
+        }
+    }
+
+    /// The rectangles a touch neither walks nor jumps from.
+    pub(crate) fn blocks(&self) -> [Rect; 2] {
+        [self.place, self.cancel]
+    }
+}
+
+/// The cell `AIM_FAR` columns from `at` towards `heading`.
+pub(crate) fn aimed_cell(at: GridPoint, heading: GridPoint) -> WorldCoord {
+    let long = heading.x.hypot(heading.y).max(1e-6);
+    let along = |from: f64, step: f64| (from + step / long * AIM_FAR).round() as i32;
+    WorldCoord {
+        x: along(at.x, heading.x),
+        y: along(at.y, heading.y),
+    }
+}
+
+/// What a keyboard asks for while a structure is being placed.
+pub(crate) fn place_key() -> Option<PlacePress> {
+    if is_key_pressed(KeyCode::E) || is_key_pressed(KeyCode::Enter) {
+        Some(PlacePress::Build)
+    } else {
+        is_key_pressed(KeyCode::Escape).then_some(PlacePress::Cancel)
+    }
+}
+
+/// The rectangle the outline of `cell` fills, `ground` blocks up.
+fn mark_of(cell: WorldCoord, ground: i32, projection: ProjectionConfig) -> Rect {
+    let middle = GridPoint {
+        x: f64::from(cell.x) + 0.5,
+        y: f64::from(cell.y) + 0.5,
+    };
+    let at = project_block(middle, f64::from(ground), projection);
+    let (wide, high) = (projection.tile_width as f32, projection.tile_height as f32);
+    Rect::new(
+        at.screen_x as f32 - wide / 2.0,
+        at.screen_y as f32 - high / 2.0,
+        wide,
+        high,
+    )
+}
+
+impl Game {
+    /// The blueprint called `id`.
+    pub(crate) fn blueprint(&self, id: &str) -> Option<&EntityBlueprint> {
+        self.manager
+            .catalog()
+            .entities
+            .iter()
+            .find(|blueprint| blueprint.id == id)
+    }
+
+    /// Whether a tool the player carries takes something off the price of building.
+    pub(crate) fn builds_cheap(&self) -> bool {
+        self.carried
+            .toolbelt
+            .has_perk(ToolPerk::Thrift, None, &self.items)
+    }
+
+    /// The structure of `kind` at `level` as it would stand on `cell`, if it fits there.
+    pub(crate) fn fitted(
+        &self,
+        kind: StructureKind,
+        level: u8,
+        cell: WorldCoord,
+    ) -> Option<Entity> {
+        let stats = self.combat.catalog.level(kind, level)?;
+        let blueprint = self.blueprint(&stats.blueprint)?;
+        let chunk = to_chunk_coord(cell);
+        let columns = self.manager.terrain_chunk(chunk)?;
+        let standing = self.manager.entities_chunk(chunk).unwrap_or(&[]);
+        let placed = placement_by_hand(cell, blueprint, columns, standing)?;
+        Some(Entity::new(cell.x, cell.y, blueprint, placed.elevation))
+    }
+
+    /// Starts choosing a place for a structure of `kind`.
+    pub(crate) fn start_placing(&mut self, kind: StructureKind) {
+        let cell = aimed_cell(self.hero_point(), heading_of(self.animation.facing()));
+        self.combat.placing = Some(Placing {
+            kind,
+            cell,
+            fits: self.fitted(kind, 1, cell).is_some(),
+            marks: Vec::new(),
+        });
+    }
+
+    /// Keeps the structure being placed ahead of the player.
+    pub(crate) fn follow_placing(&mut self) {
+        let Some(kind) = self.combat.placing.as_ref().map(|placing| placing.kind) else {
+            return;
+        };
+        let cell = aimed_cell(self.hero_point(), heading_of(self.animation.facing()));
+        let fits = self.fitted(kind, 1, cell).is_some();
+        if let Some(placing) = self.combat.placing.as_mut() {
+            placing.cell = cell;
+            placing.fits = fits;
+        }
+    }
+
+    /// Whether the buttons of a structure being placed are on screen.
+    pub(crate) fn placing_shown(&self) -> bool {
+        self.combat.placing.is_some() && !self.menu_open()
+    }
+
+    /// Where those buttons are now, while they show.
+    pub(crate) fn place_layout(&self) -> Option<PlaceLayout> {
+        self.placing_shown()
+            .then(|| PlaceLayout::new(screen_width(), screen_height()))
+    }
+
+    /// Builds what is being placed, or gives it up; it goes on with another one while the player can pay.
+    pub(crate) fn press_placing(&mut self, press: PlacePress) {
+        let Some(placing) = self.combat.placing.clone() else {
+            return;
+        };
+        if press == PlacePress::Cancel {
+            self.combat.placing = None;
+            self.audio.play(SoundEvent::InventoryClose);
+            return;
+        }
+        if !self.put_structure(placing.kind, placing.cell, 1) {
+            let _ = self.refuse_build("build.no_room");
+            return;
+        }
+        let _ = self.pay_level(placing.kind, 1);
+        self.celebrate_build();
+        if self.can_pay(placing.kind) {
+            self.follow_placing();
+        } else {
+            self.combat.placing = None;
+        }
+    }
+
+    /// Queues the ghost of what is being placed and works out where its outline goes.
+    pub(crate) fn collect_ghost(&mut self, view: &FrameView) {
+        let Some(placing) = self.combat.placing.as_ref() else {
+            return;
+        };
+        let (cell, fits, projection) = (placing.cell, placing.fits, view.projection);
+        let stats = self.combat.catalog.level(placing.kind, 1);
+        let look = stats
+            .and_then(|stats| self.blueprint(&stats.blueprint))
+            .map(|blueprint| (blueprint.asset.sprite.clone(), blueprint.shape.clone()));
+        let column = self.manager.column_at(cell.x, cell.y);
+        let (Some((sprite, shape)), Some(column)) = (look, column) else {
+            return;
+        };
+        let ground = column.elevation;
+        let middle = GridPoint {
+            x: f64::from(cell.x) + 0.5,
+            y: f64::from(cell.y) + 0.5,
+        };
+        let foot = project_block(middle, f64::from(ground), projection);
+        let at = iso::projection::ScreenPoint {
+            x: foot.screen_x,
+            y: foot.screen_y,
+        };
+        let texture = self.atlas.asset(&sprite).map(|asset| asset.texture);
+        let standing = self.atlas.standing(&sprite, at, projection.tile_width);
+        if let (Some(texture), Some((frame, layout))) = (texture, standing) {
+            let key =
+                self.figure_draw_key(point_of(cell), f64::from(ground), projection.tile_height);
+            let (tint, share) = if fits {
+                (macroquad::prelude::WHITE, GHOST.0)
+            } else {
+                (TAKEN_TINT, GHOST.1)
+            };
+            self.draws
+                .push(SpriteDraw::tinted(key, texture, frame, layout, tint).see_through(share));
+        }
+        let marks = get_shape_footprint(cell, &shape)
+            .into_iter()
+            .map(|cell| mark_of(cell, ground, projection))
+            .collect();
+        if let Some(placing) = self.combat.placing.as_mut() {
+            placing.marks = marks;
+        }
+    }
+}
+
+#[cfg(test)]
+#[path = "placing.test.rs"]
+mod tests;

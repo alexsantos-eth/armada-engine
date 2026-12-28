@@ -8,6 +8,7 @@ use super::feeling::Feeling;
 use super::fx::Fx;
 use super::helper_view::HelperViews;
 use super::menu::LevelMenu;
+use super::placing::Placing;
 use super::raider_view::RaiderViews;
 use super::toss::Toss;
 use super::turret::Turrets;
@@ -38,6 +39,8 @@ pub(crate) struct Front {
     pub(crate) toss: Toss,
     /// Where the towers that aim are looking.
     pub(crate) turrets: Turrets,
+    /// The structure the player is choosing a place for.
+    pub(crate) placing: Option<Placing>,
     /// The upgrade menu a new level opens.
     pub(crate) menu: LevelMenu,
     /// The health bars of this frame, gathered while the figures are laid out.
@@ -68,6 +71,7 @@ impl Front {
             fx: Fx::default(),
             toss: Toss::default(),
             turrets: Turrets::default(),
+            placing: None,
             menu: LevelMenu::default(),
             bars: Vec::new(),
             feeling: Feeling::default(),

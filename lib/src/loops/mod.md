@@ -23,7 +23,7 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 
 #### Funciones y métodos
 
-- [`run`](frame_loop.rs) — El bucle (con la ruta con la que arrancó el juego, que decide si `H` alterna el overlay): mide el frame, deja actualizar el mundo o salir, limpia el fondo, ensambla la escena, dibuja ordenada, pinta nubes, (si la ruta lo permite) el overlay, los controles táctiles y alimenta el `PerfLog`.
+- [`run`](frame_loop.rs) — El bucle (con la ruta con la que arrancó el juego, que decide si `H` alterna el overlay): mide el frame, deja actualizar el mundo o salir, limpia el fondo, ensambla la escena, dibuja ordenada, pinta nubes, (si la ruta lo permite) el overlay, los controles táctiles y alimenta el `PerfLog`. Lo que se pulsa al colocar una construcción (`place_layout`, `place_key`) se atiende tras pintar el HUD, y mientras tanto el botón de acción no sale.
   - Firma: `pub(crate) async fn run(mut game: Game, route: Route) {`
 
 ### `space_loop.rs`

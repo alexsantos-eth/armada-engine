@@ -5,7 +5,7 @@ use super::draw::{draw_icon, draw_label, draw_piece, fit_size, rgb, sunk, text_w
 use super::menu_draw::draw_preview;
 use super::skin::ClaySkin;
 use crate::assets::sprites::SpriteAtlas;
-use crate::combat::{Bar, BuildRow, Card, CardIcon, MenuLayout, xp_rect};
+use crate::combat::{Bar, BuildRow, Card, CardIcon, MenuLayout, PlaceLayout, Placing, xp_rect};
 
 /// The fill of a health bar and of the experience bar, pieces of the kit.
 const LIFE: &str = "progress_life";
@@ -214,6 +214,36 @@ pub(crate) fn draw_builds(skin: &ClaySkin, atlas: &SpriteAtlas, rows: &[BuildRow
     for (row, rect) in rows.iter().zip(at) {
         draw_build_row(skin, atlas, row, *rect);
     }
+}
+
+/// The piece the button that builds shows: held, ready, or that it would not build there.
+const fn place_piece(builds: bool, held: bool) -> &'static str {
+    match (builds, held) {
+        (false, _) => "place_off",
+        (true, true) => "place_pressed",
+        (true, false) => "place",
+    }
+}
+
+/// Paints the outline of the cells a structure would take and the two buttons that build it or give up.
+pub(crate) fn draw_placing(skin: &ClaySkin, placing: &Placing, paid: bool, layout: &PlaceLayout) {
+    let cell = if placing.fits {
+        "cell_free"
+    } else {
+        "cell_taken"
+    };
+    for mark in &placing.marks {
+        draw_piece(skin, cell, *mark, 1.0);
+    }
+    let held = |rect: Rect| crate::game::shop::pointer_on(rect);
+    let place = place_piece(placing.fits && paid, held(layout.place));
+    draw_piece(skin, place, layout.place, 1.0);
+    let cancel = if held(layout.cancel) {
+        "cancel_pressed"
+    } else {
+        "cancel"
+    };
+    draw_piece(skin, cancel, layout.cancel, 1.0);
 }
 
 #[cfg(test)]

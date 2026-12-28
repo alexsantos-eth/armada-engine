@@ -1,20 +1,13 @@
 use iso::combat::{CombatCatalog, STRUCTURE_KINDS, Structure, StructureKind, affords, price_of};
 use iso::grid::WorldCoord;
 use iso::inventory::Inventory;
-use iso::projection::GridPoint;
 
 /// How many rows the build list has.
 pub(crate) const BUILD_ROWS: usize = STRUCTURE_KINDS.len();
 /// The picture of everything about building: the smith's hammer, neither an item nor a tool of the game.
 pub(crate) const BUILD_ICON: &str = "smith_hammer";
 /// Columns from which the player raises a structure instead of building another.
-pub(crate) const RAISE_REACH: f64 = 2.3;
-/// The furthest cells from the player a structure goes up on, and the nearest, so it never pins the player.
-const BUILD_REACH: i32 = 2;
-const BUILD_GAP: f64 = 1.05;
-/// Columns a cell right ahead of the player is worth against one at its side.
-const AHEAD: f64 = 1.6;
-
+pub(crate) const RAISE_REACH: f64 = 1.5;
 /// An item a level costs and whether the player carries enough.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct Price {
@@ -78,27 +71,6 @@ pub(crate) fn build_row(
         tag,
         ready: next.is_some_and(|level| affords(inventory, &price_of(&level.cost, cheap))),
     }
-}
-
-/// The cells around `at` a structure may go up on, the ones the player looks at first.
-pub(crate) fn cells_ahead(at: GridPoint, heading: GridPoint) -> Vec<WorldCoord> {
-    let (x, y) = (at.x.round() as i32, at.y.round() as i32);
-    let long = heading.x.hypot(heading.y).max(1e-6);
-    let mut cells: Vec<(f64, WorldCoord)> = (-BUILD_REACH..=BUILD_REACH)
-        .flat_map(|dx| (-BUILD_REACH..=BUILD_REACH).map(move |dy| (dx, dy)))
-        .map(|(dx, dy)| WorldCoord {
-            x: x + dx,
-            y: y + dy,
-        })
-        .filter_map(|cell| {
-            let (dx, dy) = (f64::from(cell.x) - at.x, f64::from(cell.y) - at.y);
-            let far = dx.hypot(dy);
-            let ahead = (dx * heading.x + dy * heading.y) / (far.max(1e-6) * long);
-            (far >= BUILD_GAP).then_some((far - ahead * AHEAD, cell))
-        })
-        .collect();
-    cells.sort_by(|a, b| a.0.total_cmp(&b.0));
-    cells.into_iter().map(|(_, cell)| cell).collect()
 }
 
 #[cfg(test)]

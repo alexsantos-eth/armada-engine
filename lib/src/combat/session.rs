@@ -1,11 +1,11 @@
 use iso::combat::{
-    Ailment, BOMB_RADIUS, BUILD_TICKS, Blow, BoonKind, CombatEvent, HeroAt, RaiderKind,
-    STORM_RADIUS, STRUCTURE_KINDS, ShotKind, Structure, StructureKind, pay, price_of,
+    Ailment, BOMB_RADIUS, BUILD_TICKS, Blow, BoonKind, CombatEvent, HeroAt, RAISE_TICKS,
+    RaiderKind, STORM_RADIUS, STRUCTURE_KINDS, ShotKind, Structure, StructureKind, affords, pay,
+    price_of,
 };
-use iso::entities::{Entity, EntityBlueprint, placement_by_hand};
+use iso::entities::Entity;
 use iso::grid::{WorldCoord, to_chunk_coord};
 use iso::harvest::{felled_chips, strike_chips_of};
-use iso::items::ToolPerk;
 use iso::lighting::{BakePhase, phase_at};
 use iso::player::PlayerMotionType;
 use iso::player::physics::{create_player, find_player_spawn, get_player_render_position};
@@ -13,7 +13,7 @@ use iso::projection::GridPoint;
 use iso::services::{AudioService, SoundEvent};
 use macroquad::prelude::{KeyCode, is_key_pressed, screen_height, screen_width};
 
-use super::build::{BUILD_ICON, BuildRow, RAISE_REACH, build_row, cells_ahead};
+use super::build::{BUILD_ICON, BuildRow, RAISE_REACH, build_row};
 use super::front::Chip;
 use super::fx::{AMBER, LEAF, TEAL, over};
 use super::menu::{Card, LevelMenu, MenuKey, MenuLayout, card_of};
@@ -67,7 +67,7 @@ const fn shot_sound(kind: ShotKind) -> SoundEvent {
 }
 
 /// The middle of the ground of `cell`.
-fn point_of(cell: WorldCoord) -> GridPoint {
+pub(super) fn point_of(cell: WorldCoord) -> GridPoint {
     GridPoint {
         x: f64::from(cell.x),
         y: f64::from(cell.y),
@@ -80,7 +80,7 @@ fn way_to(from: GridPoint, to: GridPoint) -> GridPoint {
 }
 
 /// The way on the ground a figure drawn in `facing` looks, the opposite of `get_player_facing`.
-fn heading_of(facing: usize) -> GridPoint {
+pub(super) fn heading_of(facing: usize) -> GridPoint {
     let angle = facing as f64 * std::f64::consts::TAU / iso::player::PLAYER_FACINGS.len() as f64;
     let (across, up) = (angle.cos(), angle.sin());
     GridPoint {
@@ -109,7 +109,7 @@ fn menu_key() -> Option<MenuKey> {
 
 impl Game {
     /// Where the player's feet are, in columns.
-    fn hero_point(&self) -> GridPoint {
+    pub(crate) fn hero_point(&self) -> GridPoint {
         GridPoint {
             x: self.player.x,
             y: self.player.y,
@@ -608,22 +608,6 @@ impl Game {
             .nearest_of(kind, self.hero_point(), RAISE_REACH)
     }
 
-    /// The blueprint called `id`.
-    pub(crate) fn blueprint(&self, id: &str) -> Option<&EntityBlueprint> {
-        self.manager
-            .catalog()
-            .entities
-            .iter()
-            .find(|blueprint| blueprint.id == id)
-    }
-
-    /// Whether a tool the player carries takes something off the price of building.
-    fn builds_cheap(&self) -> bool {
-        self.carried
-            .toolbelt
-            .has_perk(ToolPerk::Thrift, None, &self.items)
-    }
-
     /// The rows of the build list for where the player stands and what it carries.
     pub(crate) fn build_rows(&self) -> Vec<BuildRow> {
         STRUCTURE_KINDS
@@ -643,7 +627,7 @@ impl Game {
             .collect()
     }
 
-    /// Builds the structure of row `index`, or raises the one beside the player; tells whether it did.
+    /// Starts placing the structure of row `index`, or raises the one beside the player; tells whether it did.
     pub(crate) fn take_build_row(&mut self, index: usize) -> bool {
         let rows = self.build_rows();
         let Some(row) = rows.get(index) else {
@@ -655,39 +639,44 @@ impl Game {
         if !row.ready {
             return self.refuse_build("build.short");
         }
-        let done = match row.raises {
-            Some(cell) => self.raise_structure(row.kind, cell),
-            None => self.build_near(row.kind),
-        };
-        if !done {
-            return self.refuse_build("build.no_room");
+        match row.raises {
+            Some(cell) if self.raise_structure(row.kind, cell) => {
+                self.combat.placing = None;
+                self.celebrate_build();
+                true
+            }
+            Some(_) => self.refuse_build("build.no_room"),
+            None => {
+                self.start_placing(row.kind);
+                true
+            }
         }
+    }
+
+    /// Whether the player carries what a new structure of `kind` costs.
+    pub(super) fn can_pay(&self, kind: StructureKind) -> bool {
+        let cheap = self.builds_cheap();
+        let first = self.combat.catalog.level(kind, 1);
+        first.is_some_and(|level| affords(&self.carried.inventory, &price_of(&level.cost, cheap)))
+    }
+
+    /// The sound and the gesture of something just built.
+    pub(super) fn celebrate_build(&mut self) {
         self.audio.play(SoundEvent::TowerBuild);
         self.combat.toss.cast(heading_of(self.animation.facing()));
         self.unsaved_changes = true;
-        true
     }
 
     /// Says why nothing was built.
-    fn refuse_build(&mut self, key: &str) -> bool {
+    pub(super) fn refuse_build(&mut self, key: &str) -> bool {
         let icon = ToastIcon::Item(BUILD_ICON.to_owned());
         self.toasts
             .push(Toast::new(icon, iso::i18n::tr(key)).warning());
         false
     }
 
-    /// Pays for a new structure of `kind` and puts it on the first free cell ahead of the player.
-    fn build_near(&mut self, kind: StructureKind) -> bool {
-        let at = self.hero_point();
-        let heading = heading_of(self.animation.facing());
-        cells_ahead(at, heading)
-            .into_iter()
-            .any(|cell| self.put_structure(kind, cell, 1))
-            && self.pay_level(kind, 1)
-    }
-
     /// Takes what level `level` of `kind` costs out of the inventory.
-    fn pay_level(&mut self, kind: StructureKind, level: u8) -> bool {
+    pub(super) fn pay_level(&mut self, kind: StructureKind, level: u8) -> bool {
         let cheap = self.builds_cheap();
         self.combat
             .catalog
@@ -702,22 +691,10 @@ impl Game {
         cell: WorldCoord,
         level: u8,
     ) -> bool {
-        let chunk = to_chunk_coord(cell);
-        let Some(stats) = self.combat.catalog.level(kind, level) else {
+        let Some(entity) = self.fitted(kind, level, cell) else {
             return false;
         };
-        let Some(blueprint) = self.blueprint(&stats.blueprint).cloned() else {
-            return false;
-        };
-        let Some(columns) = self.manager.terrain_chunk(chunk) else {
-            return false;
-        };
-        let standing = self.manager.entities_chunk(chunk).unwrap_or(&[]);
-        let Some(placed) = placement_by_hand(cell, &blueprint, columns, standing) else {
-            return false;
-        };
-        let ground = placed.elevation;
-        let entity = Entity::new(cell.x, cell.y, &blueprint, ground);
+        let ground = entity.elevation();
         if !self.manager.put_entity(entity) {
             return false;
         }
@@ -726,12 +703,8 @@ impl Game {
         for _ in 1..level {
             fight.raise(catalog, cell);
         }
-        if level == 1
-            && let Some(parts) = self.pieces_of(kind, level).cloned()
-        {
-            let length = f64::from(BUILD_TICKS) * TICK_MS;
-            let seed = self.clock.tick ^ u64::from(cell.y.unsigned_abs());
-            self.debris.assemble(&parts, cell, ground, (length, seed));
+        if level == 1 {
+            self.assemble_structure((kind, level), (cell, ground), BUILD_TICKS);
         }
         self.settle_structure(cell, ground);
         true
@@ -764,8 +737,23 @@ impl Game {
             .manager
             .put_entity(Entity::new(cell.x, cell.y, &blueprint, ground));
         self.combat.fight.raise(&self.combat.catalog, cell);
+        self.assemble_structure((kind, level), (cell, ground), RAISE_TICKS);
         self.settle_structure(cell, ground);
         true
+    }
+
+    /// Has the pieces of a structure fly together on `cell` for `ticks`.
+    fn assemble_structure(
+        &mut self,
+        (kind, level): (StructureKind, u8),
+        (cell, ground): (WorldCoord, i32),
+        ticks: u32,
+    ) {
+        if let Some(parts) = self.pieces_of(kind, level).cloned() {
+            let length = f64::from(ticks) * TICK_MS;
+            let seed = self.clock.tick ^ u64::from(cell.y.unsigned_abs());
+            self.debris.assemble(&parts, cell, ground, (length, seed));
+        }
     }
 
     /// Bakes the shadow of what was just built on `cell` and throws up the dust of it.
@@ -796,6 +784,9 @@ impl Game {
     pub(crate) fn draw_combat_bars(&self, skin: &crate::ui::ClaySkin) {
         if self.menu_open() {
             return;
+        }
+        if let (Some(placing), Some(layout)) = (self.combat.placing.as_ref(), self.place_layout()) {
+            crate::ui::draw_placing(skin, placing, self.can_pay(placing.kind), &layout);
         }
         crate::ui::draw_bars(skin, &self.combat.bars);
         if self.combat.xp_shown() {

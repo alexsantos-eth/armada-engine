@@ -106,7 +106,9 @@ la escena lo dice.
                                                // "buy", "up", "down", "confirm" o "close"
 { "raid": { "start": { "wave": 5 } } }          // empieza ya la horda 5 (el primer paso `raid` enciende las hordas)
 { "raid": { "build": { "kind": "dart_tower", "at": [8, 14], "level": 2 } } }  // coloca una defensa gratis
-{ "raid": { "row": 0 } }                       // toca la fila 0 de la lista de construir (cuesta material)
+{ "raid": { "row": 0 } }                       // toca la fila 0 de la lista de construir: empieza a colocarla
+{ "raid": "place" }                            // la construye en la casilla de delante (cuesta material)
+{ "raid": "cancel" }                           // deja de colocarla
 { "raid": { "upgrade": { "upgrade": "orbit", "ranks": 3 } } }  // da rangos de una mejora
 { "raid": { "boon": { "kind": "bomb", "at": [10, 13] } } }  // deja un potenciador: "fruit", "magnet" o "bomb"
 { "raid": { "ail": { "kind": "daze", "ticks": 200 } } }  // deja un estado al jugador, solo ese: "burn", "venom" o "daze"

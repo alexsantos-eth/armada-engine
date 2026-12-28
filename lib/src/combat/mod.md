@@ -17,7 +17,8 @@ Las hordas y las defensas en pantalla. Las reglas viven en [`iso::combat`](../..
 - **Botín y potenciadores.** Lo que suelta un enemigo sale volando de él y queda como un drop más (`leave_loot`); la fruta, el imán y la bomba flotan sobre su luz y parpadean antes de irse (`collect_boons`). Las brasas del rastro arden en el suelo (`collect_embers`).
 - **Desmontar.** Pegado a una defensa, el botón de acción dice «Desmontar»; al acabar cae en piezas que llevan los materiales (`game::frame::fell`) y lo que ninguna pieza representa salta al suelo (`leave_loot`).
 - **Menú de mejora** (`menu.rs`). Al subir de nivel el juego se detiene y ofrece tres tarjetas; se elige con un toque, con `1`–`3` o con flechas e `Intro`. No acepta toques los primeros `GUARD_MS` para no elegir sin querer.
-- **Construir** (`build.rs`). Tercera pestaña de la mochila (o `B`): una fila por defensa con su coste. Tocarla la coloca en la primera casilla libre por delante; junto a una del mismo tipo la fila la sube de nivel. Con el mazo de albañil en el cinturón los precios bajan a tres cuartos.
+- **Construir** (`build.rs`). Tercera pestaña de la mochila (o `B`): una fila por defensa con su coste. Tocarla cierra la mochila y empieza a colocarla; tocando una del mismo tipo (`RAISE_REACH`) la fila la sube de nivel. En los dos casos sus piezas vuelan y se arman (`assemble_structure`). Con el mazo de albañil en el cinturón los precios bajan a tres cuartos.
+- **Elegir el sitio** (`placing.rs`). La construcción va como un fantasma dos casillas por delante del jugador y se mueve con él (`follow_placing`, `collect_ghost`); el contorno de la casilla sale claro si cabe y rojo si no. Dos botones del kit en la esquina de abajo a la derecha: construir (`place`, también `E` o Intro) y dejarlo (`cancel`, Escape). Tras construir sigue con otra igual mientras alcancen los materiales. Mientras tanto no se recolecta y el botón de acción se esconde.
 - **Parado** cuando hay un menú abierto, en el editor, en la toma de apertura y en las escenas que no piden hordas (`Front::live`; ver el paso `raid` en [TESTBED](../../docs/TESTBED.md)).
 
 ## Catálogo de API
@@ -69,4 +70,5 @@ Las hordas y las defensas en pantalla. Las reglas viven en [`iso::combat`](../..
 ### `menu.rs`, `build.rs`
 
 - [`LevelMenu`](menu.rs), [`MenuKey`](menu.rs), [`MenuLayout`](menu.rs), [`Card`](menu.rs), [`card_of`](menu.rs), [`icon_of`](menu.rs) — Estado, disposición y tarjetas del menú de mejora.
-- [`BuildRow`](build.rs), [`Price`](build.rs), [`build_row`](build.rs), [`cells_ahead`](build.rs) — Las filas de construir y las casillas donde se intenta.
+- [`BuildRow`](build.rs), [`Price`](build.rs), [`build_row`](build.rs) — Las filas de construir.
+- [`Placing`](placing.rs), [`aimed_cell`](placing.rs), [`PlaceLayout`](placing.rs), [`PlacePress`](placing.rs) — La construcción que espera sitio, la casilla a la que apunta y sus dos botones.

@@ -59,6 +59,13 @@ pub(crate) const REQUIRED_PIECES: &[&str] = &[
     "key_pressed",
     "key_accent_pressed",
     "gear_pressed",
+    "place",
+    "place_pressed",
+    "place_off",
+    "cancel",
+    "cancel_pressed",
+    "cell_free",
+    "cell_taken",
     "shop_row_pressed",
 ];
 
