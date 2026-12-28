@@ -7,6 +7,7 @@ use iso::grid::{WorldCoord, to_chunk_coord};
 use iso::harvest::{felled_chips, strike_chips_of};
 use iso::items::ToolPerk;
 use iso::lighting::{BakePhase, phase_at};
+use iso::player::PlayerMotionType;
 use iso::player::physics::{create_player, find_player_spawn, get_player_render_position};
 use iso::projection::GridPoint;
 use iso::services::{AudioService, SoundEvent};
@@ -124,6 +125,7 @@ impl Game {
             at: self.hero_point(),
             level: self.player.elevation + self.player.height,
             night: matches!(phase, BakePhase::Dusk | BakePhase::Night),
+            busy: self.player.motion == PlayerMotionType::Gathering,
         }
     }
 

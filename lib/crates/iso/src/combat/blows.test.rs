@@ -199,3 +199,31 @@ fn a_tower_keeps_looking_at_who_it_will_shoot_next() {
     }
     assert!(watched > 20, "{watched}");
 }
+
+#[test]
+fn full_hands_throw_no_stone_until_they_are_free() {
+    let catalog = content();
+    let mut combat = raid(&[], 4);
+    let stones = |events: Vec<CombatEvent>| {
+        let stone = |event: &&CombatEvent| {
+            matches!(
+                event,
+                CombatEvent::Threw {
+                    kind: ShotKind::Stone,
+                    ..
+                }
+            )
+        };
+        events.iter().filter(stone).count()
+    };
+    let busy = HeroAt {
+        busy: true,
+        ..hero_at(0.0, 0.0)
+    };
+    for _ in 0..160 {
+        combat.step(&catalog, &MEADOW, busy);
+        assert_eq!(stones(combat.take_events()), 0);
+        assert!(combat.winds_up(busy.at).is_none());
+    }
+    assert!(stones(watch(&mut combat, 40)) > 0);
+}

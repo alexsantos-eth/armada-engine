@@ -52,6 +52,8 @@ pub struct HeroAt {
     /// The level of the ground under it.
     pub level: f64,
     pub night: bool,
+    /// Whether its hands are full gathering: it throws nothing meanwhile.
+    pub busy: bool,
 }
 
 /// What a raider was hit by.

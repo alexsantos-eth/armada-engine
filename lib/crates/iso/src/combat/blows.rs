@@ -170,9 +170,13 @@ impl Combat {
         self.shots.push(Shot::at_raider(launch, raider));
     }
 
-    /// The stones, at the nearest raiders.
+    /// The stones, at the nearest raiders; full hands throw none and the arm winds back once they are free.
     fn step_sling(&mut self, hero: HeroAt) {
         self.sling -= 1.0;
+        if hero.busy {
+            self.sling = self.sling.max(WIND_TICKS + 1.0);
+            return;
+        }
         let rank = self.hero.rank(Upgrade::Sling);
         if self.sling > 0.0 || rank == 0 {
             return;
