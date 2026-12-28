@@ -11,7 +11,6 @@ use macroquad::math::{Rect, vec2};
 use macroquad::prelude::{KeyCode, is_key_pressed, screen_height, screen_width};
 
 use super::build::BUILD_ICON;
-use super::fx::over;
 use super::levels::{LevelsLayout, level_cards};
 use super::menu::{LevelMenu, MenuKey};
 use super::session::menu_key;
@@ -33,8 +32,6 @@ const OVER: f32 = 24.0;
 /// The room kept to the sides and the foot of the screen, and to its top, where the clock and the backpack are.
 const EDGE: f32 = 14.0;
 const EDGE_TOP: f32 = 96.0;
-/// Columns the burst of something destroyed takes for each one it covers.
-const BURST: f64 = 0.9;
 
 /// Something the player built, or their ship, close enough to do something with it.
 #[derive(Clone, Debug, PartialEq)]
@@ -325,7 +322,7 @@ impl Game {
         }
     }
 
-    /// Blows `one` apart and leaves on the ground what it gives back.
+    /// Takes `one` apart into its pieces, as a harvest does, and leaves on the ground what it gives back.
     fn raze_owned(&mut self, one: &Owned) {
         let yields = if one.is_ship() {
             self.scrap_of(one)
@@ -346,11 +343,7 @@ impl Game {
             return;
         }
         self.combat.owned.ship_seen |= one.is_ship();
-        let far = f64::from(one.size.0.max(one.size.1)) * BURST;
-        let at = over(one.middle(), f64::from(one.ground) + 0.4);
-        self.combat.fx.explode(at, far);
-        self.combat.fx.dust(at, far + 0.5);
-        self.audio.play(SoundEvent::TowerFall);
+        self.audio.play(SoundEvent::HarvestFell);
     }
 
     /// Takes `one` to its next level, if there is one and the player can pay for it.
