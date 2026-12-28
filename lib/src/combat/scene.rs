@@ -43,16 +43,16 @@ const FLAMES_ON: [(f64, f64, f64, f64); 3] = [
 const COCONUT: (&str, &str) = ("/assets/beach/block_coconuts.png", "coconut");
 const BOULDER: (&str, &str) = ("/assets/rock/block_4.png", "rock_l");
 /// How big those pieces are drawn against the world's.
-const COCONUT_SIZE: f64 = 1.25;
-const BOULDER_SIZE: f64 = 0.55;
+const COCONUT_SIZE: f64 = 0.85;
+const BOULDER_SIZE: f64 = 0.36;
 /// Blocks above the ground the coconuts circle at.
 const COCONUT_LIFT: f64 = 0.22;
 /// How big the shadow of what flies is against the player's.
-const COCONUT_SHADOW: f64 = 0.42;
-const BOULDER_SHADOW: f64 = 0.7;
+const COCONUT_SHADOW: f64 = 0.3;
+const BOULDER_SHADOW: f64 = 0.46;
 /// How big a boon is drawn against its piece, its shadow against the player's and its halo, in tiles.
-const BOON_SIZE: f64 = 1.5;
-const BOON_SHADOW: f64 = 0.5;
+const BOON_SIZE: f64 = 1.2;
+const BOON_SHADOW: f64 = 0.42;
 const BOON_HALO: f64 = 0.24;
 /// The ticks and the blocks of the leap a new boon makes, and how it floats after it.
 const BOON_LEAP: (f64, f64) = (9.0, 0.7);

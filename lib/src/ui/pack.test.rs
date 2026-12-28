@@ -101,3 +101,18 @@ fn the_build_rows_shrink_to_fit_a_low_screen() {
     assert!(last.y + last.h <= 330.0 - 8.0);
     assert!(last.h < PackLayout::new(740.0, 700.0, 6, 3).build_rows[0].h);
 }
+
+#[test]
+fn a_list_that_does_not_fit_takes_two_columns_and_no_row_touches_another() {
+    assert_eq!(list_shape(4, 700.0, (64.0, 46.0)).0, 1);
+    let shape = list_shape(7, 260.0, (64.0, 46.0));
+    assert_eq!(shape.0, 2);
+    let area = Rect::new(10.0, 20.0, 600.0, list_height(7, shape));
+    let rows = list_rows(7, area, shape);
+    assert_eq!(rows.len(), 7);
+    for (index, row) in rows.iter().enumerate() {
+        assert!(inside(area, *row) && row.h >= 46.0);
+        assert!(rows[index + 1..].iter().all(|other| !row.overlaps(other)));
+    }
+    assert!(list_rows(0, area, list_shape(0, 260.0, (64.0, 46.0))).is_empty());
+}

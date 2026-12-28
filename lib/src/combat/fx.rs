@@ -245,9 +245,9 @@ impl Fx {
             self.owed -= 1.0;
             match kind {
                 ShotKind::Stone => self.embers(at, 1, (0.0, 0.35), FIRE, still),
-                ShotKind::Dart => self.puffs(at, 1, (0.05, 0.05), Look::Dust, still),
+                ShotKind::Dart => self.puffs(at, 1, (0.05, 0.035), Look::Dust, still),
                 ShotKind::Boulder => {
-                    self.puffs(at, 1, (0.12, 0.13), Look::Smoke, still);
+                    self.puffs(at, 1, (0.12, 0.09), Look::Smoke, still);
                     self.embers(at, 1, (0.1, 0.6), FIRE, still);
                 }
             }
