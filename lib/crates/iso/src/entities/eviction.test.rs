@@ -31,6 +31,7 @@ fn plant(length: i32) -> EntityBlueprint {
         },
         shape: EntityShape {
             whole_collision: false,
+            arms: Vec::new(),
             height: 1,
             length,
             width: 1,

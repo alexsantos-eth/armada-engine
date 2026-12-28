@@ -170,6 +170,8 @@ pub enum SceneRaid {
     Boon { kind: BoonKind, at: [i32; 2] },
     /// Leaves on the player this ailment alone, for `ticks`.
     Ail { kind: Ailment, ticks: u32 },
+    /// Puts units of an item in the backpack.
+    Give(SceneCarry),
     /// Gives the player this much experience.
     Learn(u32),
     /// Picks the upgrade card of this number, from 0.
@@ -191,7 +193,7 @@ pub enum SceneRaid {
     Turn,
     /// Holds the button that builds down, or lets it go.
     Hold(bool),
-    /// Builds what is being placed on the cell ahead of the player.
+    /// Confirms what is being placed: the player walks off it and it goes up.
     Place,
     /// Gives up what is being placed.
     Cancel,

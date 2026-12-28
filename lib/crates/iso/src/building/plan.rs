@@ -77,7 +77,7 @@ pub fn shape_size(shape: &EntityShape) -> (i32, i32) {
     }
 }
 
-/// The anchor of something of `size` with a player at `point` in its middle, or `held` until they are well off it.
+/// The anchor of something of `size` with a player at `point` in its middle, or `held` until they are off it.
 pub fn anchor_under(point: GridPoint, size: (i32, i32), held: Option<WorldCoord>) -> WorldCoord {
     let along = |at: f64, size: i32, held: Option<i32>| {
         let middle = at - f64::from(size - 1) / 2.0;

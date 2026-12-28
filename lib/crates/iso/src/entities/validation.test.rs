@@ -22,6 +22,7 @@ fn blueprint(id: &str, length: i32, surfaces: Vec<TerrainMaterial>) -> EntityBlu
         asset: asset("/assets/tree/block.svg"),
         shape: EntityShape {
             whole_collision: false,
+            arms: Vec::new(),
             height: 2,
             length,
             width: 1,
@@ -330,4 +331,15 @@ fn a_wide_footprint_takes_a_value_per_axis_cell_or_per_footprint_cell() {
     plot.placement.surfaces = vec![TerrainMaterial::Grass; 4];
     plot.shape.width = 0;
     assert!(validate_catalog(&catalog(vec![plot])).is_err());
+}
+
+#[test]
+fn rejects_arms_on_a_footprint_of_several_cells() {
+    let mut bp = blueprint(
+        "wall",
+        2,
+        vec![TerrainMaterial::Grass, TerrainMaterial::Grass],
+    );
+    bp.shape.arms = vec![crate::entities::CollisionArm::Px];
+    assert!(validate_catalog(&catalog(vec![bp])).is_err());
 }

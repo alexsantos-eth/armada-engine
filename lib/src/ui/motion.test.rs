@@ -79,3 +79,14 @@ fn a_pose_turns_and_scales_around_its_pivot() {
         "a quarter turn clockwise on screen points down: {turned:?}"
     );
 }
+
+#[test]
+fn a_shake_starts_and_ends_upright_and_dies_down() {
+    assert_eq!(shake_angle(0.0), 0.0);
+    assert_eq!(shake_angle(SHAKE_MS), 0.0);
+    let most = |from: f64| {
+        let ages = (0..200).map(|step| from + f64::from(step));
+        ages.map(|age| shake_angle(age).abs()).fold(0.0, f32::max)
+    };
+    assert!(most(0.0) > 10.0 && most(600.0) < most(0.0) / 2.0);
+}

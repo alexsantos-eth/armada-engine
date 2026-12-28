@@ -42,6 +42,7 @@ fn rock(
         },
         shape: EntityShape {
             whole_collision: false,
+            arms: Vec::new(),
             height: 1,
             length: 1,
             width: 1,
@@ -106,6 +107,7 @@ fn the_decor_never_covers_what_already_stands() {
         },
         shape: EntityShape {
             whole_collision: false,
+            arms: Vec::new(),
             height: 1,
             length: 1,
             width: 1,

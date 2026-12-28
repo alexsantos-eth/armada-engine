@@ -19,6 +19,7 @@ fn blueprint(id: &str, length: i32, surface: TerrainMaterial) -> EntityBlueprint
         },
         shape: crate::entities::blueprint::EntityShape {
             whole_collision: false,
+            arms: Vec::new(),
             height: 1,
             length,
             width: 1,
@@ -268,4 +269,31 @@ fn what_the_player_puts_up_is_marked_and_the_mark_is_saved() {
         built.metadata().clone(),
     );
     assert!(back.is_built());
+}
+
+#[test]
+fn a_fence_stretches_its_collision_to_the_sides_it_joins() {
+    let mut shape = blueprint("fence", 1, TerrainMaterial::Grass);
+    shape.shape.collision = vec![0.3];
+    shape.shape.arms = vec![CollisionArm::Px, CollisionArm::My];
+    let squares = Entity::new(4, 7, &shape, 0).collision_squares(4, 7);
+    let spans: Vec<_> = squares
+        .iter()
+        .map(|one| {
+            let half = one.side / 2.0;
+            (
+                one.centre.x - half,
+                one.centre.x + half,
+                one.centre.y - half,
+                one.centre.y + half,
+            )
+        })
+        .collect();
+    assert_eq!(spans.len(), 3);
+    let near = |one: f64, other: f64| (one - other).abs() < 1e-9;
+    assert!(near(spans[1].1, 4.5) && near(spans[1].2, 6.85), "{spans:?}");
+    assert!(near(spans[2].2, 6.5) && near(spans[2].0, 3.85), "{spans:?}");
+    shape.shape.collision = vec![0.0];
+    let none = Entity::new(4, 7, &shape, 0).collision_squares(4, 7);
+    assert!(none.iter().all(|one| one.side <= 0.0));
 }

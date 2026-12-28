@@ -2,6 +2,8 @@
 
 Este dominio de cliente posee el juego en marcha: el arranque (`state.rs`), la configuración del juego (`config.rs`), la mitad de reglas del fotograma — entrada, ticks fijos, streaming de chunks y guardado (`frame.rs`) — y la mitad de vista — la cola de sprites de cada fotograma (`scene.rs`). `main.rs` no compone nada de esto; solo crea la ventana y cede el control a `loops`.
 
+**Colisiones.** `ChunkGround::occupancy_at` da un obstáculo por cada cuadrado de `Entity::collision_squares`: una cerca trae el suyo y uno por cada lado al que se une.
+
 **Colocar una construcción:** mientras se elige sitio, `frame.rs` lo mueve con el jugador (`follow_placing`, que al confirmar lo aparta de ella), no deja recolectar y reserva sus dos botones para que el stick no los tome (`set_ui_blocks`).
 
 **Perks de herramienta:** al terminar una recolección, `frame.rs` tala el objetivo con `fell` y, si se lleva una herramienta `area`, también los vecinos que `iso::harvest::area_targets` elige (cada uno con su rendimiento doblado si toca); el imán de `pick_up_drops` se estira con `magnet_factor`. La meta sale de `goal_view` (`shop.rs`): la herramienta más barata del herrero que aún no se lleva, como icono y barra fina dentro de la cartera (visible desde la primera moneda).

@@ -1,5 +1,6 @@
 use crate::entities::blueprint::{
-    EntityBlueprint, EntityEffect, EntityLengthAxis, EntityShape, EntitySway, footprint_size,
+    CollisionArm, EntityBlueprint, EntityEffect, EntityLengthAxis, EntityShape, EntitySway,
+    footprint_size,
 };
 use crate::grid::WorldCoord;
 use crate::projection::GridPoint;
@@ -52,6 +53,8 @@ pub struct EntityData {
     pub light: Option<f64>,
     /// Per-cell or whole-footprint collision fraction.
     pub collision: Option<EntityCollision>,
+    /// The sides of its cell that collision reaches.
+    pub arms: Vec<CollisionArm>,
     /// Sprite reflected in water, multi-tile entities only.
     pub reflection_source: Option<String>,
     /// Free-form metadata.
@@ -115,6 +118,7 @@ impl Entity {
             effect: blueprint.asset.effect,
             light: blueprint.asset.light,
             collision,
+            arms: blueprint.shape.arms.clone(),
             reflection_source: blueprint.asset.reflection.clone(),
             metadata: serde_json::Value::Object(Default::default()),
         };
@@ -278,6 +282,42 @@ impl Entity {
                 sizes.get(index).copied().unwrap_or(1.0)
             }
         }
+    }
+}
+
+/// A square that blocks the way: where it is centred and its side, in columns.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct CollisionSquare {
+    pub centre: GridPoint,
+    pub side: f64,
+}
+
+impl Entity {
+    /// The squares it blocks the way in on column `(x, y)`: its own and one more for each arm it stretches.
+    pub fn collision_squares(&self, x: i32, y: i32) -> Vec<CollisionSquare> {
+        let side = self.collision_at(x, y);
+        let middle = GridPoint {
+            x: f64::from(x),
+            y: f64::from(y),
+        };
+        let own = CollisionSquare {
+            centre: self.collision_centre(x, y).unwrap_or(middle),
+            side,
+        };
+        let reach = 0.5 - side / 2.0;
+        let arms = self.data.arms.iter().map(|arm| {
+            let (dx, dy) = arm.step();
+            CollisionSquare {
+                centre: GridPoint {
+                    x: middle.x + dx * reach,
+                    y: middle.y + dy * reach,
+                },
+                side,
+            }
+        });
+        std::iter::once(own)
+            .chain(arms.filter(|_| side > 0.0))
+            .collect()
     }
 }
 

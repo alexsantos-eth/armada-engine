@@ -1,6 +1,7 @@
 use iso::building::{BuildEntry, BuildGroup, BuildingCatalog};
 use iso::combat::{
     CombatCatalog, Cost, STRUCTURE_KINDS, Structure, StructureKind, affords, price_of,
+    times_affordable,
 };
 use iso::grid::WorldCoord;
 use iso::inventory::Inventory;
@@ -55,6 +56,8 @@ pub(crate) struct BuildRow {
     pub(crate) tag: String,
     /// Whether the player can take it.
     pub(crate) ready: bool,
+    /// How many of it they can build now; of a shelf, how many of its things.
+    pub(crate) count: u32,
 }
 
 /// A press on the build list.
@@ -151,6 +154,10 @@ pub(crate) fn build_row(
         }),
         tag,
         ready: next.is_some_and(|level| affords(inventory, &price_of(&level.cost, cheap))),
+        count: next.map_or(0, |level| {
+            let times = times_affordable(inventory, &price_of(&level.cost, cheap));
+            times.min(if beside.is_some() { 1 } else { u32::MAX })
+        }),
     }
 }
 
@@ -193,15 +200,20 @@ pub(crate) fn entry_row(
         name: iso::i18n::tr(&format!("building.{}", entry.id)),
         about: lack_of(group, allowed),
         ready: allowed && affords(inventory, &cost),
+        count: if allowed {
+            times_affordable(inventory, &cost)
+        } else {
+            0
+        },
         prices: prices(cost, inventory),
         tag,
     }
 }
 
-/// The rows of the shelves: the defences and every group; `allowed` tells of what each group needs.
+/// The rows of the shelves; `allowed` tells of what each group needs, `able` what can be built of each shelf.
 pub(crate) fn shelf_rows(
     catalog: &BuildingCatalog,
-    allowed: impl Fn(&BuildGroup) -> bool,
+    (allowed, able): (impl Fn(&BuildGroup) -> bool, impl Fn(usize) -> u32),
     sprite_of: impl Fn(&str) -> Option<String>,
 ) -> Vec<BuildRow> {
     let shelf = |index: usize, id: &str, sprite: String, lack: String, count: usize| BuildRow {
@@ -216,6 +228,7 @@ pub(crate) fn shelf_rows(
         prices: Vec::new(),
         tag: count.to_string(),
         ready: true,
+        count: able(index),
     };
     let defences = sprite_of(DEFENCES_FACE).unwrap_or_default();
     let first = shelf(

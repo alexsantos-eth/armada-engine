@@ -9,6 +9,7 @@ use super::feeling::Feeling;
 use super::fx::Fx;
 use super::helper_view::HelperViews;
 use super::menu::LevelMenu;
+use super::news::BuildNews;
 use super::placing::Placing;
 use super::raider_view::RaiderViews;
 use super::toss::Toss;
@@ -44,6 +45,8 @@ pub(crate) struct Front {
     pub(crate) placing: Option<Placing>,
     /// The shelf of the build list that is open.
     pub(crate) shelf: Shelf,
+    /// What the player can build and has not seen yet.
+    pub(crate) news: BuildNews,
     /// Whether a scripted run holds the button that builds.
     pub(crate) scripted_hold: bool,
     /// The upgrade menu a new level opens.
@@ -78,6 +81,7 @@ impl Front {
             turrets: Turrets::default(),
             placing: None,
             shelf: Shelf::default(),
+            news: BuildNews::default(),
             scripted_hold: false,
             menu: LevelMenu::default(),
             bars: Vec::new(),

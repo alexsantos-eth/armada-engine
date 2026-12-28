@@ -130,3 +130,5 @@ y E/S.
   - Firma: `pub(crate) fn write_run_shots(run: &mut ScriptRun, names: &[String]) {`
 
 La cabecera de la escena también reparte herramientas (`tools`, ids que `Toolbelt::give` acepta) además de `carry` y `wallet`.
+
+El paso `raid` con `give` mete material en la mochila a mitad de escena.

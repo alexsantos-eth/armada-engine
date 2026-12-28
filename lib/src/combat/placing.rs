@@ -265,72 +265,55 @@ impl Game {
             return;
         };
         let (at, size) = (self.hero_point(), self.plan_size(&placing.plan));
+        let lays = placing.laying && self.holds_place();
+        placing.leaving = placing.leaving.filter(|one| lays || one.to.is_some());
         if let Some(leaving) = placing.leaving.as_mut() {
             let steers = walk.x != 0.0 || walk.y != 0.0;
-            let gives_up = leaving.to.is_none() && !self.holds_place();
             match leaving.advance((at, steers), (placing.cell, size), elapsed_ms) {
-                _ if gives_up => return,
-                Exit::Clear => self.raise_placing(placing),
-                Exit::Walks(way) => {
-                    *walk = way.unwrap_or(*walk);
-                    self.combat.placing = Some(placing);
-                }
+                Exit::Clear => return self.raise_placing(placing),
+                Exit::Walks(way) => *walk = way.unwrap_or(*walk),
                 Exit::Stuck => {
                     placing.leaving = None;
                     let _ = self.refuse_build("build.no_room");
-                    self.combat.placing = Some(placing);
                 }
             }
+            self.combat.placing = Some(placing);
             return;
         }
-        if placing.laying && !self.holds_place() {
-            return;
-        }
-        let held = (!placing.laying).then_some(placing.cell);
-        placing.cell = anchor_under(at, size, held);
+        placing.laying = lays;
+        placing.cell = anchor_under(at, size, (!lays).then_some(placing.cell));
         self.check_placing(&mut placing);
-        if placing.laying && placing.fits {
-            self.lay_next(placing);
-        } else {
-            self.combat.placing = Some(placing);
-        }
-    }
-
-    /// Puts up what the player walked off, and goes on with the next one of a line while the button is held.
-    fn raise_placing(&mut self, mut placing: Placing) {
-        placing.leaving = None;
-        if !self.can_pay(&placing.plan) || !self.put_plan(&placing.plan, placing.cell) {
-            let _ = self.refuse_build("build.no_room");
-            return;
-        }
-        self.pay_plan(&placing.plan);
-        self.celebrate_build();
-        if placing.plan.runs_on(&self.building) {
-            placing.laying = true;
-            self.combat.placing = Some(placing);
-        }
-    }
-
-    /// Goes on with a line on the cell under the player, while they can pay.
-    fn lay_next(&mut self, mut placing: Placing) {
-        if !self.can_pay(&placing.plan) {
-            let _ = self.refuse_build("build.short");
-        } else if placing.plan.surface(&self.building).is_some() {
-            self.raise_placing(placing);
-        } else {
+        if lays && placing.fits {
+            if placing.plan.surface(&self.building).is_some() {
+                return self.raise_placing(placing);
+            }
             placing.leaving = Some(Leaving {
                 to: None,
                 left_ms: LEAVES_MS,
             });
+        }
+        self.combat.placing = Some(placing);
+    }
+
+    /// Puts up what the player walked off and goes on with the next one, while they can pay for it.
+    fn raise_placing(&mut self, mut placing: Placing) {
+        placing.leaving = None;
+        if self.can_pay(&placing.plan) && self.put_plan(&placing.plan, placing.cell) {
+            self.pay_plan(&placing.plan);
+            self.celebrate_build();
+            placing.laying = placing.plan.runs_on(&self.building);
+        } else {
+            let _ = self.refuse_build("build.no_room");
+        }
+        if self.plans_left(&placing.plan) > 0 {
+            self.check_placing(&mut placing);
             self.combat.placing = Some(placing);
         }
     }
 
     /// Whether the buttons of a structure being placed are on screen.
     pub(crate) fn placing_shown(&self) -> bool {
-        let chosen = |placing: &Placing| placing.leaving.is_some() && !placing.laying;
-        let choosing = self.combat.placing.as_ref().is_some_and(|it| !chosen(it));
-        choosing && !self.menu_open()
+        self.combat.placing.is_some() && !self.menu_open()
     }
 
     /// Where those buttons are now, while they show.
@@ -349,7 +332,7 @@ impl Game {
                 self.audio.play(SoundEvent::InventoryClose);
                 return;
             }
-            _ if placing.leaving.is_some() || placing.laying => {}
+            _ if placing.leaving.is_some() => {}
             PlacePress::Turn => {
                 placing.plan.turn(&self.building);
                 let size = self.plan_size(&placing.plan);

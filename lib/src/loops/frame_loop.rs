@@ -218,6 +218,7 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
         let mut build_row = None;
         let mut placed = None;
         let hud_away = game.intro.is_some() || game.mode_choice.is_some();
+        game.update_news(frame_ms);
         if let Some(skin) = game
             .clay_skin
             .as_ref()

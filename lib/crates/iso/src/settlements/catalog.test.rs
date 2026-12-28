@@ -20,6 +20,7 @@ fn blueprint(id: &str) -> EntityBlueprint {
         },
         shape: EntityShape {
             whole_collision: false,
+            arms: Vec::new(),
             height: 1,
             length: 1,
             width: 1,

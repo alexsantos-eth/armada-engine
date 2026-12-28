@@ -1,8 +1,10 @@
+use std::collections::HashSet;
+
 use iso::building::has_needs;
 use iso::combat::{
-    Ailment, BOMB_RADIUS, BUILD_TICKS, Blow, BoonKind, CombatEvent, HeroAt, RAISE_TICKS,
+    Ailment, BOMB_RADIUS, BUILD_TICKS, Blow, BoonKind, CombatEvent, Cost, HeroAt, RAISE_TICKS,
     RaiderKind, STORM_RADIUS, STRUCTURE_KINDS, ShotKind, Structure, StructureKind, affords, pay,
-    price_of, stands_as, stood_blueprint,
+    price_of, stands_as, stood_blueprint, times_affordable,
 };
 use iso::entities::Entity;
 use iso::grid::{WorldCoord, to_chunk_coord};
@@ -641,7 +643,10 @@ impl Game {
                 .take(1)
                 .chain(shelf_rows(
                     &self.building,
-                    |group| has_needs(&self.manager, group, under),
+                    (
+                        |group: &_| has_needs(&self.manager, group, under),
+                        |index| self.combat.news.able_in(index),
+                    ),
                     sprite,
                 ))
                 .collect(),
@@ -657,6 +662,44 @@ impl Game {
                     .collect()
             }
         }
+    }
+
+    /// The shelf and the name of everything the player could build where they are.
+    fn buildable(&self) -> HashSet<(usize, String)> {
+        let (inventory, cheap) = (&self.carried.inventory, self.builds_cheap());
+        let pays = |cost: &[Cost]| affords(inventory, &price_of(cost, cheap));
+        let under = iso::player::physics::get_player_column(self.hero_point());
+        let defences = STRUCTURE_KINDS.into_iter().filter(|kind| {
+            let level = self.combat.catalog.level(*kind, 1);
+            level.is_some_and(|level| pays(&level.cost))
+        });
+        let groups = self.building.groups().iter().enumerate();
+        let listed = groups.flat_map(|(index, group)| {
+            let paid = group.entries.iter().filter(|entry| pays(&entry.cost));
+            let mut paid = paid.peekable();
+            let allowed = paid.peek().is_some() && has_needs(&self.manager, group, under);
+            paid.filter(move |_| allowed)
+                .map(move |entry| (index + 1, entry.id.clone()))
+        });
+        defences
+            .map(|kind| (0, kind.key().to_owned()))
+            .chain(listed)
+            .collect()
+    }
+
+    /// Keeps what the player is told they can build up to date; the open list tells it itself.
+    pub(crate) fn update_news(&mut self, frame_ms: f64) {
+        if self.combat.news.advance(frame_ms) {
+            let able = self.buildable();
+            self.combat.news.look(able);
+        }
+        let listed =
+            self.clay_hud.inventory_open && self.clay_hud.pack_tab == crate::ui::PackTab::Build;
+        if listed {
+            self.combat.news.seen();
+        }
+        let news = &self.combat.news;
+        self.clay_hud.news = (news.fresh(), news.shaking());
     }
 
     /// Answers a press on the build list; tells whether the player is done with it.
@@ -711,6 +754,11 @@ impl Game {
     /// Whether the player carries what `plan` costs.
     pub(super) fn can_pay(&self, plan: &Plan) -> bool {
         affords(&self.carried.inventory, &self.plan_cost(plan))
+    }
+
+    /// How many of `plan` the player can still pay for.
+    pub(super) fn plans_left(&self, plan: &Plan) -> u32 {
+        times_affordable(&self.carried.inventory, &self.plan_cost(plan))
     }
 
     /// Takes what `plan` costs out of the inventory.
@@ -868,8 +916,8 @@ impl Game {
         }
         if let (Some(placing), Some(layout)) = (self.combat.placing.as_ref(), self.place_layout()) {
             let looks = placing.plan.looks(&self.building);
-            let paid = self.can_pay(&placing.plan);
-            crate::ui::draw_placing(skin, placing, (paid, looks > 1), &layout);
+            let left = self.plans_left(&placing.plan);
+            crate::ui::draw_placing(skin, placing, (left, looks > 1), &layout);
         }
         crate::ui::draw_bars(skin, &self.combat.bars);
         if self.combat.xp_shown() {

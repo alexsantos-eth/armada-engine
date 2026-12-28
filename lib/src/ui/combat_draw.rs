@@ -150,6 +150,39 @@ pub(crate) fn draw_level_menu(
     }
 }
 
+/// The side of a mark that counts, and of the one on the button that builds.
+const ALERT: f32 = 26.0;
+const PLACE_ALERT: f32 = 34.0;
+/// The most a mark counts up to.
+const ALERT_MOST: u32 = 99;
+
+/// Where the mark of `side` that counts something goes over the top left corner of `rect`.
+pub(crate) fn alert_on(rect: Rect, side: f32) -> Rect {
+    Rect::new(rect.x - side * 0.25, rect.y - side * 0.25, side, side)
+}
+
+/// What a mark that counts `count` says.
+fn alert_text(count: u32) -> String {
+    if count > ALERT_MOST {
+        format!("{ALERT_MOST}+")
+    } else {
+        count.to_string()
+    }
+}
+
+/// Paints the mark that says how many there are; nothing for none.
+pub(crate) fn draw_alert(skin: &ClaySkin, count: u32, rect: Rect) {
+    if count == 0 {
+        return;
+    }
+    let ink = rgb(skin.palette.ink, 1.0);
+    let cream = rgb(skin.palette.cream, 1.0);
+    let text = alert_text(count);
+    let size = rect.h * if text.len() > 2 { 0.46 } else { 0.62 };
+    draw_piece(skin, "alert", rect, 1.0);
+    centred(skin, &text, rect, size, cream, ink);
+}
+
 fn draw_build_row(skin: &ClaySkin, atlas: &SpriteAtlas, row: &BuildRow, rect: Rect) {
     let ink = rgb(skin.palette.ink, 1.0);
     let umber = rgb(skin.palette.umber, 1.0);
@@ -164,6 +197,7 @@ fn draw_build_row(skin: &ClaySkin, atlas: &SpriteAtlas, row: &BuildRow, rect: Re
         let icon = picture(rect);
         let inset = ((rect.h - 46.0) / 2.0).clamp(2.0, 8.0);
         draw_preview(atlas, &row.sprite, icon);
+        draw_alert(skin, row.count, alert_on(icon, ALERT));
         let left = icon.x + icon.w + 10.0;
         let mut right = rect.x + rect.w - 14.0;
         if !row.tag.is_empty() {
@@ -257,7 +291,7 @@ const fn place_piece(builds: bool, held: bool) -> &'static str {
 pub(crate) fn draw_placing(
     skin: &ClaySkin,
     placing: &Placing,
-    (paid, turns): (bool, bool),
+    (left, turns): (u32, bool),
     layout: &PlaceLayout,
 ) {
     let cell = if placing.fits || placing.laying {
@@ -269,8 +303,12 @@ pub(crate) fn draw_placing(
         draw_piece(skin, cell, *mark, 1.0);
     }
     let held = |rect: Rect| crate::game::shop::pointer_on(rect);
-    let place = place_piece((placing.fits && paid) || placing.laying, held(layout.place));
+    let place = place_piece(
+        (placing.fits && left > 0 && placing.leaving.is_none()) || placing.laying,
+        held(layout.place),
+    );
     draw_piece(skin, place, layout.place, 1.0);
+    draw_alert(skin, left, alert_on(layout.place, PLACE_ALERT));
     let cancel = if held(layout.cancel) {
         "cancel_pressed"
     } else {

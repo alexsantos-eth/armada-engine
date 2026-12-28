@@ -24,7 +24,7 @@
     {"shot": "placing-assembly.png"},
     {"wait": {"frames": 40}},
     {"shot": "placing-built.png"},
-    {"teleport": [13, 15]},
+    {"teleport": [10, 10]},
     {"wait": {"frames": 20}},
     {"raid": {"shelf": 0}},
     {"raid": "more"},
