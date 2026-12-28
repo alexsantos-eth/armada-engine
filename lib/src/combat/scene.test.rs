@@ -1,15 +1,14 @@
-//! Tests for the pieces of the world the fight throws.
+//! Tests for the pictures of the fight.
 
 use super::*;
 
 #[test]
-fn the_coconuts_and_the_boulder_are_pieces_the_world_has() {
+fn the_boulder_is_a_piece_the_world_has() {
     let parts =
         iso::debris::parse_parts(include_str!("../../content/json/entity-parts.json")).unwrap();
-    for (source, piece) in [COCONUT, BOULDER] {
-        let entity = parts.of_sprite(source).expect(source);
-        assert!(entity.parts.iter().any(|part| part.piece == piece));
-    }
+    let (source, piece) = BOULDER;
+    let entity = parts.of_sprite(source).expect(source);
+    assert!(entity.parts.iter().any(|part| part.piece == piece));
 }
 
 #[test]

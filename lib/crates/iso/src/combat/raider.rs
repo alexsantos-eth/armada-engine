@@ -65,7 +65,7 @@ pub struct Raider {
     pub slow: (f64, u32),
     /// What burns, poisons or dazes it.
     pub ails: Ailments,
-    /// Ticks until the orbiting coconuts can hit it again.
+    /// Ticks until the circling balls of fire can hit it again.
     pub spun: u32,
     /// The shove of the last hit, spent over the next ticks.
     pub shove: GridPoint,

@@ -1,0 +1,27 @@
+{
+  "world": "procedural",
+  "seed": 7919,
+  "language": "es",
+  "window": [1280, 800],
+  "zoom": 1.3,
+  "phase": "day",
+  "player": [10, 13],
+  "steps": [
+    "settle",
+    { "raid": { "upgrade": { "upgrade": "trail", "ranks": 1 } } },
+    { "raid": { "upgrade": { "upgrade": "orbit", "ranks": 2 } } },
+    { "raid": { "start": { "wave": 2 } } },
+    { "wait": { "frames": 40 } },
+    { "shot": "fireballs.png" },
+    { "walk": { "dir": [1, -1], "frames": 34 } },
+    { "shot": "trail-first.png" },
+    { "raid": { "upgrade": { "upgrade": "trail", "ranks": 4 } } },
+    { "walk": { "dir": [-1, 0], "frames": 40, "run": true } },
+    { "shot": "trail-full.png" },
+    { "phase": "night" },
+    { "walk": { "dir": [0, -1], "frames": 40 } },
+    { "shot": "trail-night.png" }
+  ],
+  "out": "shots",
+  "maxFrames": 1200
+}

@@ -1,6 +1,6 @@
 use iso::assets::ink_layout;
 use iso::combat::{
-    Ailment, BoonKind, POISE_TICKS, RaiderAct, RaiderKind, ShotKind, WispAct, direction,
+    Ailment, BoonKind, POISE_TICKS, RaiderAct, RaiderKind, ShotKind, Upgrade, WispAct, direction,
 };
 use iso::grid::{WorldCoord, to_chunk_coord};
 use iso::player::physics::get_player_column;
@@ -9,13 +9,13 @@ use macroquad::prelude::Color;
 
 use super::bars::Bar;
 use super::fx::{FIRE, LAMPS_MAX, LEAF, TEAL, over};
-use super::lumps::{collect_shot, collect_spark};
+use super::lumps::{collect_fireball, collect_shot, collect_spark};
 use super::raider_view::RaiderSheet;
 use super::stance::{Stance, posed, stance_of};
 use super::turret::aims;
 use crate::assets::sprites::{SpriteAtlas, SpriteDraw};
 use crate::effects::fire::{FireSpot, colour};
-use crate::effects::flame::{light_by_day, push_fire};
+use crate::effects::flame::light_by_day;
 use crate::effects::soft_glow;
 use crate::effects::wisp::Hunt;
 use crate::game::Game;
@@ -41,16 +41,13 @@ const BODY_KICK: f64 = 0.3;
 const BURN_TINT: (f32, f32, f32) = (1.0, 0.7, 0.52);
 /// The tint of a poisoned raider.
 const VENOM_TINT: (f32, f32, f32) = (0.72, 1.0, 0.52);
-/// The sprites of the coconuts that circle the player and of a catapult's boulder: pieces of the world.
-const COCONUT: (&str, &str) = ("/assets/beach/block_coconuts.png", "coconut");
+/// The sprite of a catapult's boulder: a piece of the world.
 const BOULDER: (&str, &str) = ("/assets/rock/block_4.png", "rock_l");
 /// How big those pieces are drawn against the world's.
-const COCONUT_SIZE: f64 = 0.85;
 const BOULDER_SIZE: f64 = 0.25;
-/// Blocks above the ground the coconuts circle at.
-const COCONUT_LIFT: f64 = 0.22;
+/// Blocks above the ground the balls of fire circle at.
+const BALL_LIFT: f64 = 0.3;
 /// How big the shadow of what flies is against the player's.
-const COCONUT_SHADOW: f64 = 0.3;
 const BOULDER_SHADOW: f64 = 0.34;
 /// How big a boon is drawn against its piece, its shadow against the player's and its halo, in tiles.
 const BOON_SIZE: f64 = 1.2;
@@ -61,8 +58,11 @@ const BOON_LEAP: (f64, f64) = (9.0, 0.7);
 const BOON_FLOATS: (f64, f64, f64) = (0.18, 0.05, 6.0);
 /// Blocks over its foot the middle of a boon is.
 const BOON_MIDDLE: f64 = 0.16;
-/// How big a fresh ember of the trail burns against a campfire.
-const EMBER_SIZE: f64 = 0.5;
+/// Columns behind the player and blocks over its feet the sparks of its trail leave from.
+const TRAIL_BACK: f64 = 0.24;
+const TRAIL_LIFT: f64 = 0.24;
+/// The pace under which the player counts as standing.
+const STILL: f64 = 0.05;
 /// How wide a brute's bar and the king's are against the player's.
 const BAR_WIDE: (f32, f32) = (0.7, 1.5);
 
@@ -80,7 +80,7 @@ impl Game {
         self.collect_flying(view, alpha);
         self.collect_sparks(view, alpha);
         self.collect_boons(view, alpha);
-        self.collect_embers(view);
+        self.shed_sparks(view);
         self.collect_bars(view);
     }
 
@@ -403,7 +403,7 @@ impl Game {
             .push(SpriteDraw::whole(key, texture, frame, layout));
     }
 
-    /// Queues the stones, the darts, the boulders, the coconuts and all the light and clay of the fight.
+    /// Queues the stones, the darts, the boulders, the balls of fire and all the light and clay of the fight.
     fn collect_flying(&mut self, view: &FrameView, alpha: f64) {
         let projection = view.projection;
         let mut boulders = Vec::new();
@@ -441,16 +441,16 @@ impl Game {
                 x: view.rp.x,
                 y: view.rp.y,
             };
-            let ground = view.rp.elevation;
-            let height = ground + view.rp.height + COCONUT_LIFT;
-            for at in self.combat.fight.orbit(hero, alpha) {
-                self.push_flying_piece(
-                    view,
-                    COCONUT,
-                    (at, height, ground),
-                    (COCONUT_SIZE, COCONUT_SHADOW),
-                );
+            let height = view.rp.elevation + view.rp.height + BALL_LIFT;
+            let from = self.emissive.len();
+            for ball in self.combat.fight.orbit(hero, alpha) {
+                collect_fireball(ball, (hero, height), projection, &mut self.emissive);
             }
+            light_by_day(
+                (&mut self.draws, &mut self.emissive),
+                from,
+                self.night_share,
+            );
         }
         self.combat.fx.collect(
             projection,
@@ -517,29 +517,26 @@ impl Game {
         }
     }
 
-    /// Queues the embers the player leaves behind, each a small fire that dies down.
-    fn collect_embers(&mut self, view: &FrameView) {
-        let projection = view.projection;
-        let from = self.emissive.len();
-        for (index, ember) in self.combat.fight.embers().iter().enumerate() {
-            let size = EMBER_SIZE * ember.glow().sqrt();
-            push_fire(
-                self.figure_draw_key(ember.at, ember.level, projection.tile_height),
-                over(ember.at, ember.level),
-                (size, size),
-                (
-                    self.wind_ms,
-                    ember.at.x * 0.37 + ember.at.y * 0.71 + index as f64 * 0.01,
-                ),
-                projection,
-                &mut self.emissive,
-            );
+    /// Has the player on the move shed the sparks of its trail while a raid lasts.
+    fn shed_sparks(&mut self, view: &FrameView) {
+        let rank = self.combat.fight.hero.rank(Upgrade::Trail);
+        let pace = self.player.walk;
+        let long = pace.x.hypot(pace.y);
+        if rank == 0 || long < STILL || !self.combat.fight.raids.raging() || self.hide_player {
+            return;
         }
-        light_by_day(
-            (&mut self.draws, &mut self.emissive),
-            from,
-            self.night_share,
-        );
+        let back = GridPoint {
+            x: -pace.x / long,
+            y: -pace.y / long,
+        };
+        let from = GridPoint {
+            x: view.rp.x + back.x * TRAIL_BACK,
+            y: view.rp.y + back.y * TRAIL_BACK,
+        };
+        let height = view.rp.elevation + view.rp.height + TRAIL_LIFT;
+        self.combat
+            .fx
+            .wake(over(from, height), back, (rank, view.frame_ms));
     }
 
     /// Gathers the bars of the player and of the structures that are hurt.

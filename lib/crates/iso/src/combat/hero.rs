@@ -29,7 +29,7 @@ pub const UPGRADE_MAX: u8 = 5;
 pub enum Upgrade {
     /// Stones thrown at the nearest raider; the one a player starts with.
     Sling,
-    /// Coconuts that circle the player.
+    /// Balls of fire that circle the player.
     Orbit,
     /// The wisp bursts into heat around the player.
     Flame,

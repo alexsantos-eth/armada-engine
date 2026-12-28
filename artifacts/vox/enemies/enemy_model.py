@@ -249,12 +249,6 @@ COLUMNS = {"walk": pw.FRAMES + 1, "strike": len(pc.CLIPS["claw"]),
            "fall": 1 + len(pc.CLIPS["fall"])}
 
 
-def columns_of(kind):
-    """The sheets of `kind` and the columns of each: a helper never falls and strikes its own way."""
-    clip = KINDS[kind]().get("clip")
-    return dict(COLUMNS, strike=len(pc.CLIPS[clip])) if clip else COLUMNS
-
-
 def draw(kind):
     """The sheets of a raider, unlit and as normals, cropped to the one window all of them share."""
     folder = os.path.join(ASSETS, FOLDER % kind)

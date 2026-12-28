@@ -8,11 +8,11 @@ El combate del juego: hordas de enemigos de arcilla que salen del suelo alrededo
 - **Enemigos** (`raider.rs`). `grunt` (normal), `runner` (rápido y débil, desde la 2), `brute` (lento y duro, desde la 3) y `king`. Salen entre 7 y 10 columnas del jugador donde haya camino, persiguen, golpean con un amague que se puede esquivar (`STRIKE_LANDS`). Un golpe los encoge (`HURT_TICKS`); el último los tumba de espaldas en la dirección del golpe (`FALL_THROW`, `FALL_TICKS`) y su experiencia salta en hasta siete chispas que caen alrededor antes de poder recogerse (`HANG_TICKS`). Mareados no golpean.
 - **Estados** (`ailments.rs`). Los mismos tres para enemigos y jugador (`Ailments`): **quemadura** (muerde seguido y dura poco; el agua la apaga), **veneno** (muerde despacio y mucho rato, frena y no deja cerrar las heridas) y **mareo** (tuerce cada paso; al jugador le retrasa los golpes y al enemigo no lo deja golpear). Se muestra uno solo: mareo, veneno, quemadura. Tras un mareo hay un respiro (`DAZE_STEADY`) y al rey le dura un tercio. Al jugador nunca lo matan: lo dejan en 1 de vida.
   - *Quién los causa al jugador* (`ail` en `combat.json`): el rápido quema, el bruto envenena y el rey marea.
-  - *Quién los causa a los enemigos*: la llama, las brasas y el brasero queman; «Savia amarga» y los dardos de nivel 2 y 3 envenenan; «Aturdir» y la aguja de ámbar de nivel 2 y 3 marean.
+  - *Quién los causa a los enemigos*: la llama, las bolas de fuego, el rastro de chispas y el brasero queman; «Savia amarga» y los dardos de nivel 2 y 3 envenenan; «Aturdir» y la aguja de ámbar de nivel 2 y 3 marean.
   - *Qué los cura*: la fruta y la luz de la baliza.
 - **Camino** (`field.rs`). `ArenaMap` lee el terreno alrededor del jugador y `FlowField` lo inunda desde las presas (jugador, torres, baliza): todos los enemigos bajan por el mismo campo, así que cien cuestan lo mismo que uno. No cruzan agua ni saltan más de un nivel.
-- **El jugador** (`hero.rs`). Ataca solo (`blows.rs`): piedras al más cercano y, según las mejoras, cocos que giran. `winds_up` avisa de hacia dónde va la próxima piedra para que el brazo se cargue. Mientras recolecta (`HeroAt::busy`) no lanza; la llama y los cocos siguen solos. Elegir una mejora suelta una onda (`NOVA_RADIUS`) que empuja a los de cerca. Cada nivel ofrece tres mejoras al azar (sembrado) de quince, con cinco rangos. Se cura solo tras un rato sin golpes o junto a una baliza. «Ojo certero» hace que a veces un golpe suyo pegue mucho más (`LandedHard`) y «Espinas» devuelve el golpe a quien le pega.
-- **Lo que hace solo** (`powers.rs`). «Tormenta» deja caer un rayo sobre uno de los cercanos, que salpica a los de al lado (`STORM_RADIUS`); «Rastro de brasas» deja una brasa cada pocos pasos durante la horda, y quien la pisa arde.
+- **El jugador** (`hero.rs`). Ataca solo (`blows.rs`): piedras al más cercano y, según las mejoras, bolas de fuego que giran y queman. `winds_up` avisa de hacia dónde va la próxima piedra para que el brazo se cargue. Mientras recolecta (`HeroAt::busy`) no lanza; la llama y las bolas de fuego siguen solas. Elegir una mejora suelta una onda (`NOVA_RADIUS`) que empuja a los de cerca. Cada nivel ofrece tres mejoras al azar (sembrado) de quince, con cinco rangos. Se cura solo tras un rato sin golpes o junto a una baliza. «Ojo certero» hace que a veces un golpe suyo pegue mucho más (`LandedHard`) y «Espinas» devuelve el golpe a quien le pega.
+- **Lo que hace solo** (`powers.rs`). «Tormenta» deja caer un rayo sobre uno de los cercanos, que salpica a los de al lado (`STORM_RADIUS`); «Rastro de chispas» quema a quien va detrás: cada pocos pasos queda un tramo (`Ember`) que dura lo que sus chispas en el aire, menos de segundo y medio, y no se dibuja; quien lo cruza arde.
 - **La llama del jugador** (`wisp.rs`). Pelea desde el principio: se carga (`POISE_TICKS`), salta sobre un enemigo, estalla, lo prende y vuelve, o encadena más saltos según el rango de «Llama viva». Cada estado es un `WispAct`; el cliente solo la dibuja donde dice `shown`.
 - **Lo que vuela** (`shots.rs`). Piedras, dardos y rocas van en arco y despacio, para que se vean venir (`ShotKind::speed`, `lob`). Siguen a su blanco; si cae antes, la piedra pega a quien ocupe su sitio (`GRAZE_RADIUS`). Nadie dispara a un enemigo que ya tiene encima un tiro que lo tumba (`unspoken`).
 - **Defensas** (`structures.rs`; lo que hace cada una, en `defences.rs`). Con tres niveles: torre de dardos (rápida, un blanco), barricada (la muralla: atrae a los enemigos y los pincha cuando la golpean), catapulta (lenta, en área), brasero (un cono de fuego de cerca que los deja ardiendo), tótem de resina (frena) y aguja de ámbar (un rayo que salta de uno a otro, cada vez con menos daño). La baliza cura, dobla el botín y es donde se despierta. Se reparan solas entre hordas. Al construir se montan pieza a pieza (`BUILD_TICKS`, `RAISE_TICKS` al subir de nivel) y no trabajan hasta acabar; al disparar retroceden (`RECOIL_TICKS`). Las que disparan (dardos, catapulta, brasero y aguja) miran siempre (`aim`) al enemigo que toca, también mientras recargan y desde `LOOKOUT` casillas más allá de su alcance.
@@ -38,18 +38,18 @@ El combate del juego: hordas de enemigos de arcilla que salen del suelo alrededo
 
 - [`Combat`](arena.rs) — La batalla entera. `step` avanza un tick alrededor de `HeroAt`; `take_events` entrega lo ocurrido; `offer`/`choose` son la elección de mejora; `build`, `raise`, `nearest_of`, `structure_at` y `retain_structures` son las defensas; `orbit` dice dónde está cada coco.
 - [`CombatEvent`](arena.rs) — Lo que pasó en un tick, con dónde y hacia dónde, para el sonido, los efectos y las monedas.
-- [`Blow`](arena.rs) — Con qué se dio un golpe (piedra, dardo, roca, coco, llama, resina, onda, aliento de fuego, rayo, espinas, bomba, mina); `is_the_players` dice si cuenta su ojo certero.
+- [`Blow`](arena.rs) — Con qué se dio un golpe (piedra, dardo, roca, bola de fuego, llama, resina, onda, aliento de fuego, rayo, espinas, bomba, mina); `is_the_players` dice si cuenta su ojo certero.
 - [`ARENA_RADIUS`](arena.rs), [`RISE_RING`](arena.rs), [`TRAIL_LOST`](arena.rs) — Las distancias de la batalla.
 
 ### `blows.rs` (`impl Combat`)
 
-- [`orbit`](blows.rs), [`winds_up`](blows.rs) — Dónde está cada coco y hacia dónde se carga el brazo.
+- [`orbit`](blows.rs), [`winds_up`](blows.rs) — Dónde está cada bola de fuego y hacia dónde se carga el brazo.
 - [`HERO_HAND`](blows.rs), [`TOWER_TOP`](blows.rs), [`ORBIT_RADIUS`](blows.rs), [`NOVA_RADIUS`](blows.rs) — De dónde sale cada golpe y hasta dónde llega.
 
 ### `boons.rs`, `powers.rs`, `defences.rs` (`impl Combat`)
 
 - [`Boon`](boons.rs), [`BoonKind`](boons.rs), [`BOONS`](boons.rs), [`leave_boon`](boons.rs), [`boons`](boons.rs), [`BOMB_RADIUS`](boons.rs) — Los potenciadores del suelo y con qué frecuencia sale cada uno.
-- [`Ember`](powers.rs), [`embers`](powers.rs), [`EMBERS_MAX`](powers.rs), [`STORM_RADIUS`](powers.rs) — El rastro de brasas y la tormenta.
+- [`Ember`](powers.rs), [`embers`](powers.rs), [`EMBERS_MAX`](powers.rs), [`STORM_RADIUS`](powers.rs) — El rastro de chispas y la tormenta.
 - [`SPIRE_TOP`](defences.rs), [`BOLT_LEAP`](defences.rs) — De dónde sale el rayo de la aguja y cuánto salta.
 
 ### `wisp.rs`

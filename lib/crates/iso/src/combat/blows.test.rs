@@ -34,17 +34,28 @@ pub(crate) fn hurt_by(events: &[CombatEvent], blow: Blow) -> bool {
 }
 
 #[test]
-fn the_coconuts_circle_the_player_and_hurt() {
+fn the_balls_of_fire_circle_the_player_hurt_and_burn() {
     let mut combat = raid(&[(Upgrade::Orbit, 3)], 4);
     let here = GridPoint { x: 0.0, y: 0.0 };
-    let coconuts = combat.orbit(here, 0.5);
-    assert_eq!(coconuts.len(), 4);
+    let balls = combat.orbit(here, 0.5);
+    assert_eq!(balls.len(), 4);
     assert!(
-        coconuts
+        balls
             .iter()
             .all(|at| (distance(*at, here) - ORBIT_RADIUS).abs() < 1e-9)
     );
-    assert!(hurt_by(&watch(&mut combat, 400), Blow::Coconut));
+    let events = watch(&mut combat, 400);
+    assert!(hurt_by(&events, Blow::Fireball));
+    let burns = |event: &CombatEvent| {
+        matches!(
+            event,
+            CombatEvent::Ailed {
+                ailment: Ailment::Burn,
+                ..
+            }
+        )
+    };
+    assert!(events.iter().any(burns));
     assert!(Combat::new(1).orbit(here, 0.0).is_empty());
 }
 

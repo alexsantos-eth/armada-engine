@@ -66,7 +66,7 @@ pub enum Blow {
     Stone,
     Dart,
     Boulder,
-    Coconut,
+    Fireball,
     Wisp,
     Resin,
     /// The fire the wisp left on it.
@@ -90,7 +90,7 @@ impl Blow {
     pub const fn is_the_players(self) -> bool {
         matches!(
             self,
-            Self::Stone | Self::Coconut | Self::Wisp | Self::Nova | Self::Bolt | Self::Thorns
+            Self::Stone | Self::Fireball | Self::Wisp | Self::Nova | Self::Bolt | Self::Thorns
         )
     }
 }
@@ -285,7 +285,7 @@ pub struct Combat {
     pub(super) last_ember: Option<GridPoint>,
     /// What the raiders left that works when touched.
     pub(super) boons: Vec<Boon>,
-    /// The turn of the coconuts, in radians, now and the tick before.
+    /// The turn of the balls of fire, in radians, now and the tick before.
     pub(super) spin: (f64, f64),
     pub(super) events: Vec<CombatEvent>,
 }
