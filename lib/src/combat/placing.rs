@@ -3,6 +3,7 @@ use iso::entities::{Entity, EntityBlueprint, get_shape_footprint, placement_by_h
 use iso::grid::{WorldCoord, to_chunk_coord};
 use iso::items::ToolPerk;
 use iso::projection::{GridPoint, ProjectionConfig, project_block};
+use iso::scene_order::DrawKey;
 use iso::services::{AudioService, SoundEvent};
 use macroquad::prelude::{Color, KeyCode, Rect, is_key_pressed, screen_height, screen_width};
 
@@ -13,15 +14,19 @@ use crate::game::frame::FrameView;
 
 /// Columns from the player to the cell it aims a new structure at.
 const AIM_FAR: f64 = 2.0;
+/// The share of the way to that cell the camera leans, and the half-life of the lean, in milliseconds.
+const LEAN: f64 = 0.5;
+const LEAN_HALF_MS: f64 = 160.0;
 /// The sides of the button that builds and of the one that gives up, and their gaps to the corner and each other.
 const PLACE_SIZE: f32 = 84.0;
 const CANCEL_SIZE: f32 = 56.0;
 const EDGE: f32 = 28.0;
 const BETWEEN: f32 = 16.0;
-/// How solid the ghost of a structure looks where it fits and where it does not.
-const GHOST: (f32, f32) = (0.72, 0.42);
-/// The tint of a ghost that does not fit.
-const TAKEN_TINT: Color = Color::new(1.0, 0.5, 0.42, 1.0);
+/// Tiles towards the viewer the ghost sorts ahead, so what grows in front does not hide it.
+const GHOST_AHEAD: f64 = 2.0;
+/// The tint of the ghost of a structure where it fits and where it does not.
+const GHOST_TINT: Color = Color::new(1.0, 1.0, 1.0, 0.82);
+const TAKEN_TINT: Color = Color::new(1.0, 0.45, 0.38, 0.7);
 
 /// A structure the player is choosing a place for: it goes ahead of them until they confirm it.
 #[derive(Clone, Debug, PartialEq)]
@@ -93,6 +98,22 @@ pub(crate) fn aimed_cell(at: GridPoint, heading: GridPoint) -> WorldCoord {
     WorldCoord {
         x: along(at.x, heading.x),
         y: along(at.y, heading.y),
+    }
+}
+
+/// How far the camera leans after `elapsed_ms`, from `lean` towards what `heading` asks, or back without one.
+pub(crate) fn leaned(lean: GridPoint, heading: Option<GridPoint>, elapsed_ms: f64) -> GridPoint {
+    let to = heading.map_or(GridPoint { x: 0.0, y: 0.0 }, |heading| {
+        let long = heading.x.hypot(heading.y).max(1e-6) / (AIM_FAR * LEAN);
+        GridPoint {
+            x: heading.x / long,
+            y: heading.y / long,
+        }
+    });
+    let left = 0.5_f64.powf(elapsed_ms.max(0.0) / LEAN_HALF_MS);
+    GridPoint {
+        x: to.x + (lean.x - to.x) * left,
+        y: to.y + (lean.y - to.y) * left,
     }
 }
 
@@ -178,6 +199,14 @@ impl Game {
         }
     }
 
+    /// Leans the view towards the structure being placed and tells how far, in columns.
+    pub(crate) fn placing_lean(&mut self, elapsed_ms: f64) -> GridPoint {
+        let placing = self.combat.placing.is_some();
+        let heading = placing.then(|| heading_of(self.animation.facing()));
+        self.combat.lean = leaned(self.combat.lean, heading, elapsed_ms);
+        self.combat.lean
+    }
+
     /// Whether the buttons of a structure being placed are on screen.
     pub(crate) fn placing_shown(&self) -> bool {
         self.combat.placing.is_some() && !self.menu_open()
@@ -212,7 +241,7 @@ impl Game {
         }
     }
 
-    /// Queues the ghost of what is being placed and works out where its outline goes.
+    /// Queues the ghost of what is being placed unless one already stands there, and its outline.
     pub(crate) fn collect_ghost(&mut self, view: &FrameView) {
         let Some(placing) = self.combat.placing.as_ref() else {
             return;
@@ -238,16 +267,17 @@ impl Game {
         };
         let texture = self.atlas.asset(&sprite).map(|asset| asset.texture);
         let standing = self.atlas.standing(&sprite, at, projection.tile_width);
-        if let (Some(texture), Some((frame, layout))) = (texture, standing) {
+        let built = self.combat.fight.structure_at(cell).is_some();
+        if let (false, Some(texture), Some((frame, layout))) = (built, texture, standing) {
             let key =
                 self.figure_draw_key(point_of(cell), f64::from(ground), projection.tile_height);
-            let (tint, share) = if fits {
-                (macroquad::prelude::WHITE, GHOST.0)
-            } else {
-                (TAKEN_TINT, GHOST.1)
+            let key = DrawKey {
+                depth: key.depth + GHOST_AHEAD * projection.tile_height,
+                ..key
             };
+            let tint = if fits { GHOST_TINT } else { TAKEN_TINT };
             self.draws
-                .push(SpriteDraw::tinted(key, texture, frame, layout, tint).see_through(share));
+                .push(SpriteDraw::tinted(key, texture, frame, layout, tint));
         }
         let marks = get_shape_footprint(cell, &shape)
             .into_iter()

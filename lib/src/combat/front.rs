@@ -41,6 +41,8 @@ pub(crate) struct Front {
     pub(crate) turrets: Turrets,
     /// The structure the player is choosing a place for.
     pub(crate) placing: Option<Placing>,
+    /// How far the camera leans towards it, in columns.
+    pub(crate) lean: GridPoint,
     /// The upgrade menu a new level opens.
     pub(crate) menu: LevelMenu,
     /// The health bars of this frame, gathered while the figures are laid out.
@@ -72,6 +74,7 @@ impl Front {
             toss: Toss::default(),
             turrets: Turrets::default(),
             placing: None,
+            lean: GridPoint { x: 0.0, y: 0.0 },
             menu: LevelMenu::default(),
             bars: Vec::new(),
             feeling: Feeling::default(),

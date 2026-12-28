@@ -1,0 +1,33 @@
+{
+  "world": "procedural",
+  "seed": 7919,
+  "language": "es",
+  "window": [390, 844],
+  "zoom": 0.63,
+  "phase": "day",
+  "player": [10, 13],
+  "touch": true,
+  "carry": [
+    { "item": "wood", "amount": 40 },
+    { "item": "stone", "amount": 14 },
+    { "item": "fiber", "amount": 16 }
+  ],
+  "steps": [
+    "settle",
+    { "walk": { "dir": [1, -1], "frames": 6 } },
+    { "walk": { "dir": [0, -1], "frames": 6 } },
+    { "raid": { "row": 0 } },
+    { "wait": { "frames": 30 } },
+    { "shot": "placing-free.png" },
+    { "raid": "place" },
+    { "wait": { "frames": 10 } },
+    { "shot": "placing-assembly.png" },
+    { "wait": { "frames": 40 } },
+    { "shot": "placing-taken.png" },
+    { "walk": { "dir": [0, 1], "frames": 4 } },
+    { "wait": { "frames": 30 } },
+    { "shot": "placing-next.png" }
+  ],
+  "out": "shots",
+  "maxFrames": 900
+}

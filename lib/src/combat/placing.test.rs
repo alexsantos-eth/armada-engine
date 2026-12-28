@@ -60,3 +60,14 @@ fn an_outline_is_as_wide_as_a_tile_and_climbs_with_the_ground() {
     assert_eq!((low.w, low.h), (80.0, 40.0));
     assert!((low.y - high.y - 60.0).abs() < 1e-3);
 }
+
+#[test]
+fn the_camera_leans_halfway_to_the_cell_and_comes_back() {
+    let mut lean = at(0.0, 0.0);
+    for _ in 0..60 {
+        lean = leaned(lean, Some(at(0.5, 0.0)), 50.0);
+    }
+    assert!((lean.x - AIM_FAR * LEAN).abs() < 1e-3 && lean.y.abs() < 1e-9);
+    let first = leaned(lean, None, LEAN_HALF_MS);
+    assert!((first.x - lean.x / 2.0).abs() < 1e-9);
+}
