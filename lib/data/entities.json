@@ -1123,7 +1123,12 @@
     {
       "id": "palm_tall",
       "asset": {
-        "sprite": "/assets/beach/block_palm_tall.png", "sway": {"cut": 0.8, "amplitude": 3.0, "period": 5200}
+        "sprite": "/assets/beach/block_palm_tall.png",
+        "sway": {
+          "cut": 0.8,
+          "amplitude": 3.0,
+          "period": 5200
+        }
       },
       "shape": {
         "height": 3,
@@ -1142,7 +1147,12 @@
     {
       "id": "palm",
       "asset": {
-        "sprite": "/assets/beach/block_palm.png", "sway": {"cut": 0.72, "amplitude": 2.4, "period": 4600}
+        "sprite": "/assets/beach/block_palm.png",
+        "sway": {
+          "cut": 0.72,
+          "amplitude": 2.4,
+          "period": 4600
+        }
       },
       "shape": {
         "height": 2,
@@ -1161,7 +1171,12 @@
     {
       "id": "palm_bent",
       "asset": {
-        "sprite": "/assets/beach/block_palm_bent.png", "sway": {"cut": 0.7, "amplitude": 2.8, "period": 5000}
+        "sprite": "/assets/beach/block_palm_bent.png",
+        "sway": {
+          "cut": 0.7,
+          "amplitude": 2.8,
+          "period": 5000
+        }
       },
       "shape": {
         "height": 2,
@@ -4262,6 +4277,238 @@
         ],
         "excludedSurfaces": [
           "stairs"
+        ]
+      }
+    },
+    {
+      "id": "dart_tower_1",
+      "asset": {
+        "sprite": "/assets/defence/block_dart_tower_1.png"
+      },
+      "shape": {
+        "height": 2,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0.9
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ],
+        "additionalSurfaces": [
+          "ground",
+          "sand"
+        ]
+      }
+    },
+    {
+      "id": "dart_tower_2",
+      "asset": {
+        "sprite": "/assets/defence/block_dart_tower_2.png"
+      },
+      "shape": {
+        "height": 2,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0.9
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ],
+        "additionalSurfaces": [
+          "ground",
+          "sand"
+        ]
+      }
+    },
+    {
+      "id": "dart_tower_3",
+      "asset": {
+        "sprite": "/assets/defence/block_dart_tower_3.png"
+      },
+      "shape": {
+        "height": 2,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0.9
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ],
+        "additionalSurfaces": [
+          "ground",
+          "sand"
+        ]
+      }
+    },
+    {
+      "id": "boulder_tower_1",
+      "asset": {
+        "sprite": "/assets/defence/block_boulder_tower_1.png"
+      },
+      "shape": {
+        "height": 2,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0.9
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ],
+        "additionalSurfaces": [
+          "ground",
+          "sand"
+        ]
+      }
+    },
+    {
+      "id": "boulder_tower_2",
+      "asset": {
+        "sprite": "/assets/defence/block_boulder_tower_2.png"
+      },
+      "shape": {
+        "height": 2,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0.9
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ],
+        "additionalSurfaces": [
+          "ground",
+          "sand"
+        ]
+      }
+    },
+    {
+      "id": "boulder_tower_3",
+      "asset": {
+        "sprite": "/assets/defence/block_boulder_tower_3.png"
+      },
+      "shape": {
+        "height": 2,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0.9
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ],
+        "additionalSurfaces": [
+          "ground",
+          "sand"
+        ]
+      }
+    },
+    {
+      "id": "resin_totem_1",
+      "asset": {
+        "sprite": "/assets/defence/block_resin_totem_1.png"
+      },
+      "shape": {
+        "height": 2,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0.6
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ],
+        "additionalSurfaces": [
+          "ground",
+          "sand"
+        ]
+      }
+    },
+    {
+      "id": "resin_totem_2",
+      "asset": {
+        "sprite": "/assets/defence/block_resin_totem_2.png"
+      },
+      "shape": {
+        "height": 2,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0.6
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ],
+        "additionalSurfaces": [
+          "ground",
+          "sand"
+        ]
+      }
+    },
+    {
+      "id": "resin_totem_3",
+      "asset": {
+        "sprite": "/assets/defence/block_resin_totem_3.png"
+      },
+      "shape": {
+        "height": 2,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0.6
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ],
+        "additionalSurfaces": [
+          "ground",
+          "sand"
+        ]
+      }
+    },
+    {
+      "id": "beacon_1",
+      "asset": {
+        "sprite": "/assets/defence/block_beacon_1.png",
+        "effect": "brazier",
+        "light": 1
+      },
+      "shape": {
+        "height": 1,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0.8
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ],
+        "additionalSurfaces": [
+          "ground",
+          "sand"
         ]
       }
     }

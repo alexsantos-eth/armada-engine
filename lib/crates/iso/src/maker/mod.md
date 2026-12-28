@@ -117,7 +117,7 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 
 La búsqueda en el catálogo para el selector de entidades del editor: unas 150 entradas se encuentran por nombre o por categoría, y los pares de ejes (`mead_hall_x` / `mead_hall_y`) salen una sola vez.
 
-- [`ENTITY_CATEGORIES`](browse.rs) — Las seis categorías del selector (Casas, Árboles, Playa, Campo, Páramo, Animados), cada una con las carpetas de arte que agrupa.
+- [`ENTITY_CATEGORIES`](browse.rs) — Las seis categorías del selector (Casas, Árboles, Playa, Campo, Páramo, Animados), cada una con las carpetas de arte que agrupa (las defensas de `defence/` van en Casas).
 - [`category_of`](browse.rs) — La categoría de un blueprint, por la carpeta de su sprite.
   - Firma: `pub fn category_of(blueprint: &EntityBlueprint) -> usize {`
 - [`display_name`](browse.rs) — Un id escrito para leerse: `hut_moss` → `Hut moss`.

@@ -1,0 +1,9 @@
+stack(
+  s("bassdrum1:2 ~ ~ ~ ~ ~ ~ ~").speed(1.2).gain(0.6).lpf(800),
+  note("[g3 e3] ~ ~ ~ ~ ~ ~ ~")
+    .s("triangle")
+    .attack(0.001)
+    .decay(0.12)
+    .sustain(0)
+    .gain(0.32),
+)

@@ -1,0 +1,9 @@
+stack(
+  s("woodblock:2 ~ ~ ~ ~ ~ ~ ~").speed(1.5).gain(0.4),
+  note("[b4 ~ ~ ~ ~ ~ ~ ~]")
+    .s("triangle")
+    .attack(0.001)
+    .decay(0.05)
+    .sustain(0)
+    .gain(0.16),
+)

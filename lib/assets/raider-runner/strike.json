@@ -1,0 +1,28 @@
+{
+  "frames": 5,
+  "gap": 0.0,
+  "cell": [
+    376.0,
+    367.0,
+    272.0,
+    274.0
+  ],
+  "facings": [
+    "east",
+    "east-north-east",
+    "north-east",
+    "north-north-east",
+    "north",
+    "north-north-west",
+    "north-west",
+    "west-north-west",
+    "west",
+    "west-south-west",
+    "south-west",
+    "south-south-west",
+    "south",
+    "south-south-east",
+    "south-east",
+    "east-south-east"
+  ]
+}

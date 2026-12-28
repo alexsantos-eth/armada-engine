@@ -2,7 +2,7 @@ use crate::lighting::BakePhase;
 use crate::services::NormalizedInput;
 use crate::space::ShipInput;
 use crate::testbed::scene::{
-    SceneClock, SceneEdit, SceneMinimap, ScenePack, SceneStep, SceneTrade,
+    SceneClock, SceneEdit, SceneMinimap, ScenePack, SceneRaid, SceneStep, SceneTrade,
 };
 
 /// What one scripted frame does, for the client to carry out.
@@ -20,6 +20,8 @@ pub struct ScriptFrame {
     pub trade: Vec<SceneTrade>,
     /// What the player does with the mobile inventory panel this frame, in order.
     pub pack: Vec<ScenePack>,
+    /// What the run does with the raids this frame, in order.
+    pub raid: Vec<SceneRaid>,
     /// What the player does with the minimap this frame, in order.
     pub minimap: Vec<SceneMinimap>,
     /// What the player does with the day dial this frame, in order.
@@ -133,6 +135,10 @@ impl Script {
                 }
                 SceneStep::Pack(step) => {
                     frame.pack.push(step);
+                    self.at += 1;
+                }
+                SceneStep::Raid(step) => {
+                    frame.raid.push(step);
                     self.at += 1;
                 }
                 SceneStep::Minimap(step) => {

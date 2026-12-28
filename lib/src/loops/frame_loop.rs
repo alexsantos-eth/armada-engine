@@ -17,6 +17,13 @@ fn action_pressed(layout: &crate::ui::HudLayout) -> bool {
         })
 }
 
+/// The row of the build list a number key picked this frame, if any.
+fn build_key() -> Option<usize> {
+    [KeyCode::Key1, KeyCode::Key2, KeyCode::Key3, KeyCode::Key4]
+        .iter()
+        .position(|key| is_key_pressed(*key))
+}
+
 /// How long a scripted frame counts as, whatever the window measured: one fixed step.
 const SCRIPTED_FRAME_MS: f64 = iso::simulation::STEP_MS;
 
@@ -204,6 +211,7 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
         }
         let picked = std::mem::take(&mut game.pending_gains);
         let mut stick_tool = None;
+        let mut build_row = None;
         let hud_away = game.intro.is_some() || game.mode_choice.is_some();
         if let Some(skin) = game
             .clay_skin
@@ -233,8 +241,9 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
             game.clay_hud.advance(frame_ms);
             game.clay_hud.held =
                 frame.action.is_some() && !game.menu_open() && action_pressed(&layout);
+            let menu_up = game.shop.is_some() || game.combat.choosing();
             game.clay_hud
-                .keep_one_menu(game.shop.is_some(), game.editor_menu_open());
+                .keep_one_menu(menu_up, game.editor_menu_open());
             if game.clay_hud.minimap_open {
                 let column = iso::player::physics::get_player_column(iso::projection::GridPoint {
                     x: game.player.x,
@@ -278,7 +287,7 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
                     &skin.palette.phases,
                 );
             }
-            if game.shop.is_none() {
+            if !menu_up && !game.combat.took_press {
                 let presses: Vec<Touch> = crate::game::shop::pointer_taps()
                     .into_iter()
                     .filter(|(x, y)| {
@@ -317,6 +326,8 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
                 }
                 let sound = if is_key_pressed(KeyCode::I) && !typing {
                     Some(game.clay_hud.toggle_inventory())
+                } else if is_key_pressed(KeyCode::B) && !typing && !game.menu_open() {
+                    Some(game.clay_hud.open_builds())
                 } else if is_key_pressed(KeyCode::Escape) {
                     game.clay_hud.close_inventory()
                 } else {
@@ -325,12 +336,23 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
                 if let Some(sound) = sound {
                     game.audio.play(sound);
                 }
+                if game.clay_hud.inventory_open
+                    && game.clay_hud.pack_tab == crate::ui::PackTab::Build
+                {
+                    build_row = presses
+                        .iter()
+                        .find_map(|press| pack.build_row_at(press.position.x, press.position.y))
+                        .or_else(build_key);
+                }
             }
             game.clay_hud
-                .keep_one_menu(game.shop.is_some(), game.editor_menu_open());
+                .keep_one_menu(menu_up, game.editor_menu_open());
+            game.draw_combat_bars(skin);
             crate::ui::draw_clay_hud(skin, &game.clay_hud, &frame, &layout);
             game.toasts.advance(frame_ms);
             game.draw_economy(skin);
+            game.draw_combat(skin, &pack);
+            crate::ui::draw_toasts(skin, &game.toasts);
             stick_tool = frame.action.as_ref().map(|action| action.tool.clone());
         } else if game.streams && !hud_away {
             let prompt = crate::harvest::hotbar::prompt(&game.harvest_status);
@@ -340,6 +362,9 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
                 prompt.as_ref(),
                 game.gain_note.as_ref().map(|(text, _)| text.as_str()),
             );
+        }
+        if build_row.is_some_and(|row| game.take_build_row(row)) {
+            game.clay_hud.inventory_open = false;
         }
         let after_draw = get_time();
 

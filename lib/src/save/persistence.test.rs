@@ -81,6 +81,10 @@ fn a_saved_archive_records_what_the_player_carries_and_the_heaps_on_the_ground()
             })
         },
     );
+    let combat = crate::combat::catalog_of_the_game();
+    let mut fight = iso::combat::Combat::new(77);
+    fight.raids = iso::combat::Raids::before(4);
+    let _ = fight.hero.learn(9);
     let save = snapshot_of(
         &ChunkArchive::new(),
         77,
@@ -88,6 +92,7 @@ fn a_saved_archive_records_what_the_player_carries_and_the_heaps_on_the_ground()
             carried: &carried,
             wallet: &iso::economy::Wallet::with(31),
             drops: &drops,
+            combat: (&fight, &combat),
         }),
     );
     let restored = iso::inventory::saved_carried(&save.systems, 4, &items).unwrap();
@@ -98,6 +103,8 @@ fn a_saved_archive_records_what_the_player_carries_and_the_heaps_on_the_ground()
     );
     assert_eq!(iso::drops::saved_drops(&save.systems, &items), Some(drops));
     assert_eq!(iso::world::saved_seed(&save.systems), Some(77));
+    let kept = iso::combat::saved_combat(&save.systems, &combat, 77).unwrap();
+    assert_eq!((kept.raids.wave, kept.hero.level), (4, fight.hero.level));
 }
 
 #[test]

@@ -1,0 +1,48 @@
+//! Tests for what the player builds.
+
+use super::*;
+use crate::combat::catalog::tests::content;
+
+fn tower() -> Structure {
+    Structure::built(
+        &content(),
+        StructureKind::DartTower,
+        WorldCoord { x: 2, y: 3 },
+        1,
+    )
+}
+
+#[test]
+fn it_goes_up_to_its_last_level_whole_each_time() {
+    let catalog = content();
+    let mut one = tower();
+    assert_eq!(one.at(), GridPoint { x: 2.0, y: 3.0 });
+    one.hit(10.0);
+    assert!(one.share(&catalog) < 1.0);
+    assert!(one.raise(&catalog) && one.raise(&catalog));
+    assert_eq!((one.level, one.share(&catalog)), (3, 1.0));
+    assert!(one.above(&catalog).is_none());
+    assert!(!one.raise(&catalog));
+}
+
+#[test]
+fn it_comes_down_with_enough_blows() {
+    let mut one = tower();
+    assert!(!one.hit(50.0));
+    assert_eq!(one.shaken, SHAKEN_TICKS);
+    assert!(one.hit(50.0));
+}
+
+#[test]
+fn its_cracks_close_only_in_the_calm() {
+    let catalog = content();
+    let mut one = tower();
+    one.hit(30.0);
+    one.cooldown = 1;
+    one.age(&catalog, false);
+    assert_eq!((one.health, one.cooldown), (60.0, 0));
+    for _ in 0..400 {
+        one.age(&catalog, true);
+    }
+    assert_eq!(one.share(&catalog), 1.0);
+}

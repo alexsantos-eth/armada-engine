@@ -1,0 +1,14 @@
+stack(
+  note("[e6 ~ ~ ~ ~ ~ ~ ~]")
+    .s("sine")
+    .attack(0.001)
+    .decay(0.08)
+    .sustain(0)
+    .gain(0.14),
+  note("[b6 ~ ~ ~ ~ ~ ~ ~]")
+    .s("triangle")
+    .attack(0.001)
+    .decay(0.04)
+    .sustain(0)
+    .gain(0.06),
+)

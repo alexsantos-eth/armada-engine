@@ -100,7 +100,8 @@
   "pack": {
     "tab": {
       "items": "Objetos",
-      "tools": "Herramientas"
+      "tools": "Herramientas",
+      "build": "Construir"
     },
     "no_tools": "Sin herramientas",
     "level": "Nivel %{tier}"
@@ -219,5 +220,79 @@
     "copper_pickaxe": "Pico de cobre",
     "vine_trap": "Trampa de bejuco",
     "copper_hook": "Anzuelo de cobre"
+  },
+  "combat": {
+    "level_up": "¡Nivel %{level}! Elige una mejora",
+    "new": "Nuevo",
+    "rank": "%{rank}/%{max}"
+  },
+  "upgrade": {
+    "sling": {
+      "name": "Honda",
+      "about": "Piedras más fuertes y más por tiro"
+    },
+    "orbit": {
+      "name": "Cocos",
+      "about": "Un coco más gira a tu alrededor"
+    },
+    "flame": {
+      "name": "Llama viva",
+      "about": "Tu llama estalla y quema cerca de ti"
+    },
+    "might": {
+      "name": "Fuerza",
+      "about": "Todos tus golpes hacen más daño"
+    },
+    "haste": {
+      "name": "Rapidez",
+      "about": "Atacas más seguido"
+    },
+    "vigor": {
+      "name": "Vigor",
+      "about": "Más vida y te curas al elegirla"
+    },
+    "bark": {
+      "name": "Corteza",
+      "about": "Los golpes te hacen menos daño"
+    },
+    "reach": {
+      "name": "Alcance",
+      "about": "Tiras y atraes chispas de más lejos"
+    },
+    "mason": {
+      "name": "Albañil",
+      "about": "Tus torres pegan más fuerte"
+    }
+  },
+  "structure": {
+    "dart_tower": {
+      "name": "Torre de dardos",
+      "about": "Rápida, un blanco"
+    },
+    "boulder_tower": {
+      "name": "Catapulta",
+      "about": "Lenta, golpea en área"
+    },
+    "resin_totem": {
+      "name": "Tótem de resina",
+      "about": "Frena a quien pasa"
+    },
+    "beacon": {
+      "name": "Baliza",
+      "about": "Cura y duplica el botín"
+    }
+  },
+  "build": {
+    "raise": "Subir a nivel %{level}",
+    "top": "Nivel máximo",
+    "short": "Faltan materiales",
+    "no_room": "No hay espacio aquí",
+    "lost": "Cayó: %{name}"
+  },
+  "raid": {
+    "nears": "La horda %{wave} se acerca",
+    "king": "¡Llega el rey de la horda!",
+    "cleared": "Horda %{wave} superada",
+    "fell": "Te derribaron. La horda volverá"
   }
 }

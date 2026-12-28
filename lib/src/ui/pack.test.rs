@@ -26,11 +26,13 @@ fn everything_fits_inside_the_panel_on_phones_of_any_size() {
         (1024.0, 768.0),
     ] {
         let layout = PackLayout::new(w, h, 12, 5);
-        for rect in layout.slots.iter().chain(&layout.tool_rows).chain([
-            &layout.items,
-            &layout.tools,
-            &layout.close,
-        ]) {
+        for rect in layout
+            .slots
+            .iter()
+            .chain(&layout.tool_rows)
+            .chain(&layout.build_rows)
+            .chain([&layout.items, &layout.tools, &layout.build, &layout.close])
+        {
             assert!(inside(layout.panel, *rect), "{w}x{h}: {rect:?}");
         }
         assert!(layout.panel.x >= 0.0 && layout.panel.right() <= w);
@@ -41,7 +43,8 @@ fn everything_fits_inside_the_panel_on_phones_of_any_size() {
 fn the_tabs_and_the_close_button_do_not_overlap() {
     let layout = PackLayout::new(320.0, 568.0, 12, 4);
     assert!(layout.items.right() <= layout.tools.x);
-    assert!(layout.tools.right() <= layout.close.x);
+    assert!(layout.tools.right() <= layout.build.x);
+    assert!(layout.build.right() <= layout.close.x);
 }
 
 #[test]
@@ -75,6 +78,13 @@ fn points_land_on_what_is_under_them() {
         layout.hit(at(layout.tools).x, at(layout.tools).y),
         PackHit::Tab(PackTab::Tools)
     );
+    assert_eq!(
+        layout.hit(at(layout.build).x, at(layout.build).y),
+        PackHit::Tab(PackTab::Build)
+    );
+    let row = at(layout.build_rows[2]);
+    assert_eq!(layout.build_row_at(row.x, row.y), Some(2));
+    assert_eq!(layout.build_row_at(2.0, 2.0), None);
     assert_eq!(
         layout.hit(at(layout.close).x, at(layout.close).y),
         PackHit::Close

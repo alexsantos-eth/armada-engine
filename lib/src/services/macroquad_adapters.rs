@@ -69,7 +69,7 @@ impl InputService for MacroquadInput<'_> {
 }
 
 /// Sounds the client bundles, as one statically-generated WAV per semantic name.
-const SOUND_FILES: [(SoundEvent, &str); 24] = [
+const SOUND_FILES: [(SoundEvent, &str); 39] = [
     (SoundEvent::Jump, "jump.wav"),
     (SoundEvent::AirJump, "air-jump.wav"),
     (SoundEvent::Land, "land.wav"),
@@ -94,6 +94,21 @@ const SOUND_FILES: [(SoundEvent, &str); 24] = [
     (SoundEvent::Save, "save.wav"),
     (SoundEvent::ShopBuy, "shop-buy.wav"),
     (SoundEvent::ShopSell, "shop-sell.wav"),
+    (SoundEvent::Throw, "throw.wav"),
+    (SoundEvent::DartShot, "dart-shot.wav"),
+    (SoundEvent::BoulderShot, "boulder-shot.wav"),
+    (SoundEvent::BoulderBurst, "boulder-burst.wav"),
+    (SoundEvent::RaiderHit, "raider-hit.wav"),
+    (SoundEvent::RaiderFall, "raider-fall.wav"),
+    (SoundEvent::SparkCollect, "spark-collect.wav"),
+    (SoundEvent::PlayerHurt, "player-hurt.wav"),
+    (SoundEvent::PlayerFall, "player-fall.wav"),
+    (SoundEvent::LevelUp, "level-up.wav"),
+    (SoundEvent::Upgrade, "upgrade.wav"),
+    (SoundEvent::RaidHorn, "raid-horn.wav"),
+    (SoundEvent::RaidCleared, "raid-cleared.wav"),
+    (SoundEvent::TowerBuild, "tower-build.wav"),
+    (SoundEvent::TowerFall, "tower-fall.wav"),
 ];
 
 /// The pickup chime and the semitones it is bundled raised by: one resampled copy.

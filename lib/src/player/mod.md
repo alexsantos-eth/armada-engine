@@ -23,6 +23,8 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 - [`live`](dust_view.rs) — Cuántos soplos siguen elevándose, para el HUD y las pruebas.
   - Firma: `pub fn live(&self) -> usize {`
 
+- [`offset`](dust_view.rs), [`colours`](dust_view.rs) — Las caras de un cubo llevadas a un punto y sus tres tonos; los comparte [`combat::lumps`](../combat/mod.md).
+
 - [`chip`](dust_view.rs) — Levanta una ráfaga de astillas de un golpe donde caen las manos, lanzada según `kick`; las ráfagas viven en su propio grupo de `CHIP_PUFFS` huecos, reutilizados por turno.
   - Firma: `pub fn chip( &mut self, shape: DustShape, at: DustGround, kick: GridPoint, top_at: &impl Fn(i32, i32) -> Option<f64>, ) {`
 - [`react`](dust_view.rs) — Detecta lo que ha hecho el jugador desde el último frame y levanta el polvo correspondiente.
@@ -77,8 +79,8 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 
 - [`JET_FIRE_PUFFS`](dust_view.rs) / [`JET_SMOKE_PUFFS`](dust_view.rs) — Soplos de llama y de humo vivos a la vez: uno más de los que caben en la vida de un soplo, para que el más viejo haya terminado antes de que su hueco vuelva a tocar.
   - Declaración: `pub const JET_FIRE_PUFFS: usize = (JET_FIRE.ms / JET_FIRE_EVERY_MS) as usize + 2;`
-- [`CHIP_PUFFS`](dust_view.rs) — Ráfagas de astillas de los golpes del jugador vivas a la vez, reutilizadas por turno.
-  - Declaración: `pub const CHIP_PUFFS: usize = 4;`
+- [`CHIP_PUFFS`](dust_view.rs) — Ráfagas de astillas vivas a la vez (golpes del jugador y del combate), reutilizadas por turno.
+  - Declaración: `pub const CHIP_PUFFS: usize = 12;`
 
 ### `body_motion.rs`
 

@@ -626,6 +626,76 @@ def campfire():
     return out + put("pebble_m", 38, -22, 0) + put("pebble_s", -34, -26, 0)
 
 
+# ------------------------------------------------------------- what the player raises against the raids
+
+def dart_tower(level):
+    """dart_tower_<level>: a crossbow on a timber deck. Level 1 stands on four posts; 2 on a course of
+    stone, with shields and steel arms; 3 on two courses, copper arms, spears and a red banner."""
+    out, foot = [], (0, M, 2 * M)[level - 1]
+    if foot:
+        out += walls(2, 2, 0, level - 1, "grey", name="stone_block")
+    posts = 2 if level == 1 else 1
+    for x, y in ((-20, -20), (20, -20), (-20, 20), (20, 20)):
+        out += stack("trunk_thin", x, y, foot, posts, "timber", M)
+    deck = foot + posts * M
+    if level == 1:
+        out += put("branch_long", 20, 0, 20, "timber", turn=True) + put("branch_long", 0, 20, 34, "timber")
+    out += pyramid([2], deck, "plank", name="wall_half")
+    if level > 1:
+        out += face_x("shield", 27, -14, foot - 22, "red") + face_y("shield", 14, 27, foot - 22, "white")
+    if level == 3:
+        out += [b for y in (-22, 22) for b in put("trunk_thin", -22, y, deck + 12, "timber")]
+        out += face_y("banner", -14, side(2) + 1, deck - 8)
+    return out + put("crossbow", -4, 0, deck + 12, ("timber", "steel", "copper")[level - 1])
+
+
+def boulder_tower(level):
+    """boulder_tower_<level>: a catapult on a stout tower of stone. Each level adds a course or a better
+    stone: grey, then banded in dark, then red with runes and iron."""
+    courses, stone = ((2, "grey"), (3, "grey"), (3, "dark"))[level - 1]
+    out = []
+    for k in range(courses):
+        out += walls(2, 2, k * M, 1, "dark" if level == 2 and k == 1 else stone, name="stone_block")
+    top = courses * M
+    out += pyramid([2], top, "timber" if level == 3 else "plank", name="wall_half")
+    out += put("rock_s", 38, -14, 0) + put("pebble_l", -14, 40, 0)
+    if level > 1:
+        out += face_x("shield", side(2), -14, 6, "red") + face_y("window", 0, side(2), 32, "dark")
+    if level == 3:
+        out += face_x("rune", side(2), 0, 36, "red") + face_x("rune", side(2), 0, 64, "red")
+        out += [b for y in (-24, 24) for b in put("stone_small", 24, y, top + 12, "dark")]
+    return out + put("catapult", -2, 0, top + 12, ("timber", "steel", "copper")[level - 1])
+
+
+def resin_totem(level):
+    """resin_totem_<level>: carved faces stacked as high as the level goes, amber resin running down them
+    and pooled round the foot."""
+    faces = level + 1
+    out = [b for k in range(faces) for b in put("totem", -4, -4, k * M, ("wood", "plank")[k % 2])]
+    for k in range(faces):
+        out += put("resin", 7, 5 if k % 2 else -7, k * M + 2, "") if k == faces - 1 else []
+        out += put("resin", -4 + (6 if k % 2 else -5), 7, k * M, "", turn=True)
+    top = faces * M
+    out += put("branch", -4, 20, top - 16, "brown", turn=True) + put("branch", -4, -28, top - 16, "brown", turn=True)
+    out += put("leaf_tuft", -4, -4, top, "green") + put("ore", -4, -4, top + 9, "amber")
+    if level > 1:
+        out += put("leaf_tuft", -4, 34, top - 12, "dark") + put("leaf_tuft", -4, -42, top - 12, "dark")
+    if level == 3:
+        out += put("skull", 22, -26, 0) + put("ore", -28, 26, 0, "amber")
+    return out + put("ore", 26, 16, 0, "amber") + put("ore", -26, -24, 0, "amber")
+
+
+def beacon():
+    """beacon_1: the camp's light, an iron bowl of coals on a plinth cut with blue runes. The coals are
+    where the brazier's are, so the game lights it alike."""
+    out = pyramid([2], 0, "grey", name="stone_half")
+    out += put("stone_block", -4, -4, 14, "sand")
+    out += face_x("rune", 9, -4, 20, "cyan") + face_y("rune", -4, 9, 20, "cyan")
+    for x, y in ((-20, -20), (18, -20), (-20, 18), (18, 18)):
+        out += put("stone_small", x, y, 12, "dark")
+    return out + put("bowl", -4, -4, 42)
+
+
 # ------------------------------------------------------------- ruins and relics of the field
 
 def burial_mound(axis):
@@ -1030,6 +1100,16 @@ MODELS = {
     "geyser": (geyser, (1, 1, 1), "animated/block_geyser.png"),
     "leaf_emitter": (leaf_emitter, (1, 1, 1), "animated/block_leaf_emitter.png"),
     "ritual_candles": (ritual_candles, (1, 1, 1), "animated/block_ritual_candles.png"),
+    "dart_tower_1": (lambda: dart_tower(1), (1, 1, 2), "defence/block_dart_tower_1.png"),
+    "dart_tower_2": (lambda: dart_tower(2), (1, 1, 2), "defence/block_dart_tower_2.png"),
+    "dart_tower_3": (lambda: dart_tower(3), (1, 1, 2), "defence/block_dart_tower_3.png"),
+    "boulder_tower_1": (lambda: boulder_tower(1), (1, 1, 2), "defence/block_boulder_tower_1.png"),
+    "boulder_tower_2": (lambda: boulder_tower(2), (1, 1, 2), "defence/block_boulder_tower_2.png"),
+    "boulder_tower_3": (lambda: boulder_tower(3), (1, 1, 2), "defence/block_boulder_tower_3.png"),
+    "resin_totem_1": (lambda: resin_totem(1), (1, 1, 2), "defence/block_resin_totem_1.png"),
+    "resin_totem_2": (lambda: resin_totem(2), (1, 1, 2), "defence/block_resin_totem_2.png"),
+    "resin_totem_3": (lambda: resin_totem(3), (1, 1, 2), "defence/block_resin_totem_3.png"),
+    "beacon_1": (beacon, (1, 1, 1), "defence/block_beacon_1.png"),
 }
 
 if __name__ == "__main__":

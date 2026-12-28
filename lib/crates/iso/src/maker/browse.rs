@@ -21,7 +21,7 @@ impl EntityCategory {
 pub const ENTITY_CATEGORIES: [EntityCategory; 6] = [
     EntityCategory {
         key: "houses",
-        folders: &["house", "building"],
+        folders: &["house", "building", "defence"],
     },
     EntityCategory {
         key: "trees",

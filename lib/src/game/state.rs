@@ -227,6 +227,8 @@ pub(crate) struct Game {
     pub(crate) clay_skin: Option<crate::ui::ClaySkin>,
     /// The HUD's animations.
     pub(crate) clay_hud: crate::ui::ClayHud,
+    /// The raids, the player's upgrades and what it built; saved in the save's `systems`.
+    pub(crate) combat: crate::combat::Front,
     /// The heaps of items lying on the ground; saved in the save's `systems`.
     pub(crate) drops: iso::drops::Drops,
     /// How long each heap has been on the ground, for its toss and bob; view state.
@@ -274,6 +276,7 @@ impl Game {
                         .item_ids()
                         .into_iter()
                         .chain(items.tool_ids())
+                        .chain([crate::combat::BUILD_ICON])
                         .map(str::to_owned),
                 ),
             )
@@ -478,6 +481,14 @@ impl Game {
             .as_ref()
             .and_then(|systems| iso::drops::saved_drops(systems, &items))
             .unwrap_or_default();
+
+        let combat_json = include_str!("../../data/combat.json");
+        let combat_catalog = iso::combat::parse_combat(combat_json, &items, &catalog)
+            .expect("combat content validates");
+        let fight = saved_systems
+            .as_ref()
+            .and_then(|systems| iso::combat::saved_combat(systems, &combat_catalog, world_seed))
+            .unwrap_or_else(|| iso::combat::Combat::new(world_seed));
 
         let biomes_json = include_str!("../../data/biomes.json");
         let biomes_catalog =
@@ -759,6 +770,7 @@ impl Game {
             pending_gains: Vec::new(),
             clay_skin,
             clay_hud: crate::ui::ClayHud::default(),
+            combat: crate::combat::Front::new(combat_catalog, fight, scene.is_none() && !blank),
             impacts: crate::harvest::impact::Impacts::default(),
             entity_parts,
             debris: crate::harvest::debris_view::DebrisView::default(),

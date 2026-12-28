@@ -381,6 +381,8 @@ button.ac-slot:hover { transform: translateY(-3px) rotate(-1.5deg); }
   background-blend-mode: multiply;
   clip-path: var(--ac-progress-fill-shape);
 }
+.ac-progress__fill--life { background: var(--ac-noise), var(--ac-red); background-blend-mode: multiply; }
+.ac-progress__fill--xp { background: var(--ac-noise), var(--ac-sky); background-blend-mode: multiply; }
 .ac-progress > .ac-progress__fill {
   position: absolute;
   top: var(--ac-progress-inset);

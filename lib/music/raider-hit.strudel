@@ -1,0 +1,15 @@
+stack(
+  note("[d3 ~ ~ ~ ~ ~ ~ ~]")
+    .s("sine")
+    .attack(0.001)
+    .decay(0.06)
+    .sustain(0)
+    .gain(0.32),
+  s("white ~ ~ ~ ~ ~ ~ ~")
+    .attack(0.001)
+    .decay(0.025)
+    .sustain(0)
+    .hpf(500)
+    .lpf(2200)
+    .gain(0.16),
+)

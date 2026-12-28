@@ -39,6 +39,7 @@ El protagonista camina, corre, salta (doble salto con voltereta), nada, trepa y 
 - 🌅 **Ciclo día/atardecer/noche** con sombras horneadas y de volumen, relieve por mapas de normales, luces de fogata y de faroles, ventanas encendidas de noche, rayos de luz, bloom y profundidad de campo. Un reloj del día muestra la fase.
 - 🏃 **Movimiento completo:** caminar, correr, saltar, doble salto con voltereta, nadar, trepar y jetpack.
 - 🪓 **Recolección** de árboles, rocas y plantas con herramientas, con drops, imán al recoger e inventario en una barra de slots.
+- ⚔️ **Hordas y defensas:** enemigos de arcilla que salen del suelo cada cierto rato (más de noche, con un rey cada cinco hordas), ataque automático, mejoras al subir de nivel y torres que se construyen con lo recolectado.
 - 🛒 **Economía:** monedas, puesto de mercado (materiales) y herrería con estante diario de herramientas; los ítems tienen rareza.
 - 🗺️ **Minimapa** redondo con brújula y un único menú de mochila.
 - 🐰 **Fauna:** cangrejos en la arena, conejos en la hierba, ciervos en el bosque y gallinas en las aldeas.
@@ -141,7 +142,7 @@ armada-engine/
 │   ├── packaging/            # icono de la app de macOS
 │   ├── docs/                 # arquitectura, GDD, pipeline de assets, testbed, CI…
 │   └── reference/            # capturas del README
-├── artifacts/vox/            # generadores en código (clay, player, crab, rabbit, chicken, deer, space) y scripts de Blender
+├── artifacts/vox/            # generadores en código (clay, player, crab, rabbit, chicken, deer, enemies, space) y scripts de Blender
 ├── tools/sound-export/       # render de los patrones Strudel a WAV
 ├── .github/                  # CI, capturas de PR y sincronía del README
 └── .claude/ y .agents/       # instrucciones y skills del repo

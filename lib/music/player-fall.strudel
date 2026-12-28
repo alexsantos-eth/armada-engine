@@ -1,0 +1,9 @@
+stack(
+  note("[g3 e3 c3 g2 ~ ~ ~ ~]")
+    .s("triangle")
+    .attack(0.003)
+    .decay(0.22)
+    .sustain(0)
+    .gain(0.32),
+  s("~ ~ ~ bassdrum1:2 ~ ~ ~ ~").gain(0.6).lpf(600),
+)

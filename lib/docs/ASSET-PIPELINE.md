@@ -369,6 +369,15 @@ el modelo en segundos. Salen `lib/assets/rabbit/{idle,walk,jump}.png` y sus reji
 dos saltitos de 4 poses) y `jump` (las cinco fases del salto grande, en el orden del jugador:
 takeoff, rise, apex, fall, landing). A diferencia del cangrejo mira hacia donde va. Tarda ~2 min.
 
+### Los enemigos de las hordas
+
+`artifacts/vox/enemies/enemy_model.py` los saca del **cuerpo del jugador** (`player/model.npz` con sus pesos de
+hueso): escala lo que cuelga de cada hueso, repinta pelaje, cara y ojos y les cuelga formas del kit (cuernos,
+cresta, colmillos y placas de roca, corona). Usan las poses del jugador: `walk` (columna 0 de pie y 8 de paso)
+y `strike` (guardia, amague, golpe ×2 y vuelta), en 16 direcciones y a 0,8 de su resolución; el juego los
+agranda (`RAIDER_SCALE`). `python3 enemy_model.py --cell grunt walk 14 3 out.png` pinta una celda para mirarla;
+sin argumentos salen todas las hojas en `lib/assets/raider-<tipo>/`. Después, `scripts/build-atlas.sh`.
+
 ### La gallina y la gallina marrón (NPC de poblado)
 
 Las gallinas se dibujan con el renderer de arcilla del jugador (`artifacts/vox/player/player_render.py`,

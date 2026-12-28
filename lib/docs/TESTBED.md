@@ -104,7 +104,13 @@ la escena lo dice.
 { "edit": { "raise": { "at": [4, 4] } } }      // una edición a mitad de corrida
 { "trade": "open" }                            // la tienda del comerciante al alcance: "open", "sell",
                                                // "buy", "up", "down", "confirm" o "close"
-{ "pack": "open" }                             // el panel de la mochila: "open", "items", "tools", "close"
+{ "raid": { "start": { "wave": 5 } } }          // empieza ya la horda 5 (el primer paso `raid` enciende las hordas)
+{ "raid": { "build": { "kind": "dart_tower", "at": [8, 14], "level": 2 } } }  // coloca una defensa gratis
+{ "raid": { "row": 0 } }                       // toca la fila 0 de la lista de construir (cuesta material)
+{ "raid": { "upgrade": { "upgrade": "orbit", "ranks": 3 } } }  // da rangos de una mejora
+{ "raid": { "learn": 60 } }                    // da experiencia: puede abrir el menú de mejora, que detiene la horda
+{ "raid": { "pick": 0 } }                      // elige la tarjeta 0 de ese menú
+{ "pack": "open" }                             // el panel de la mochila: "open", "items", "tools", "build", "close"
 { "minimap": "open" }                          // muestra u oculta el minimapa: "open", "close"
 { "clock": "open" }                            // muestra u oculta el reloj del día: "open", "close"
 { "fly": { "yaw": 0.5, "pitch": 0, "boost": true, "frames": 30 } }  // en el espacio: gira, cabecea e impulsa

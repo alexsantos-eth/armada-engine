@@ -121,13 +121,27 @@ const DROP_SHADOW_SCALE: f64 = 0.45;
 
 /// Where a loose piece's shadow falls and how strong it is.
 #[derive(Clone, Copy)]
-struct PieceShadow {
-    column: WorldCoord,
-    ground: ScreenPoint,
-    elevation: f64,
-    lift: f64,
-    scale: f64,
-    strength: f64,
+pub(crate) struct PieceShadow {
+    pub(crate) column: WorldCoord,
+    pub(crate) ground: ScreenPoint,
+    pub(crate) elevation: f64,
+    pub(crate) lift: f64,
+    pub(crate) scale: f64,
+    pub(crate) strength: f64,
+}
+
+/// A walking figure laid out for this frame: an animal or a raider.
+#[derive(Clone, Copy)]
+pub(crate) struct Figure {
+    pub(crate) texture: usize,
+    pub(crate) frame: SpriteFrame,
+    pub(crate) layout: SpriteLayout,
+    pub(crate) feet: ScreenPoint,
+    pub(crate) at: GridPoint,
+    pub(crate) elevation: f64,
+    /// Blocks it is off the ground.
+    pub(crate) lift: f64,
+    pub(crate) tint: Color,
 }
 
 /// The player's depth key for this frame.
@@ -692,6 +706,7 @@ impl Game {
             self.draws.truncate(drawn_before);
         }
         self.collect_npcs(view, &water);
+        self.collect_combat(view, &water);
         self.collect_drops(view);
         self.collect_dust(view, moved);
         self.collect_particles(view);
@@ -706,7 +721,7 @@ impl Game {
     }
 
     /// What has to stay visible this frame: the player's box at rest, standing where it is drawn.
-    fn player_cover(&self, view: &FrameView) -> Option<Occludee> {
+    pub(crate) fn player_cover(&self, view: &FrameView) -> Option<Occludee> {
         let projection = view.projection;
         let rp = &view.rp;
         let ink = self
@@ -748,7 +763,12 @@ impl Game {
     }
 
     /// The key a walking figure (the player or an NPC) sorts by: its column and half.
-    fn figure_draw_key(&self, position: GridPoint, elevation: f64, tile_height: f64) -> DrawKey {
+    pub(crate) fn figure_draw_key(
+        &self,
+        position: GridPoint,
+        elevation: f64,
+        tile_height: f64,
+    ) -> DrawKey {
         let column = get_player_column(position);
         let key = player_key(
             column,
@@ -867,6 +887,7 @@ impl Game {
                 if let Some(shake) = self.impacts.shake_of(entity.id()) {
                     ground.screen_x += shake * projection.tile_width;
                 }
+                ground.screen_x += self.structure_swing(entity) * projection.tile_width;
                 let entity_texture = self
                     .atlas
                     .asset(entity.texture_source())
@@ -1381,7 +1402,7 @@ impl Game {
     }
 
     /// The ground shadow of a loose piece, clipped to the cells it lands on.
-    fn push_piece_shadow(
+    pub(crate) fn push_piece_shadow(
         (manager, draws): (&iso::world::ChunkManager, &mut Vec<SpriteDraw>),
         piece: PieceShadow,
         (light, projection): (iso::lighting::PhaseLight, ProjectionConfig),
@@ -1600,7 +1621,8 @@ impl Game {
             .map(crate::lighting::shadow_view::ShadowScene::phase)
             .unwrap_or_else(|| iso::lighting::phase_at(self.clock.tick));
         self.npc_views.begin();
-        for npc in self.npcs.iter() {
+        let npcs = std::mem::take(&mut self.npcs);
+        for npc in npcs.iter() {
             let rp = npc.render_pose(alpha);
             let at = GridPoint { x: rp.x, y: rp.y };
             let column = get_player_column(at);
@@ -1629,60 +1651,89 @@ impl Game {
             };
             let (texture, frame) = (sheet.texture, sheet.frame(pose.facing, pose.pose));
             let layout = ink_layout(feet, sheet.ink.scaled(scale), projection.tile_width);
-            let key = self.figure_draw_key(at, rp.elevation, projection.tile_height);
-            let (left, top) = (layout.x, layout.y);
-            let (right, bottom) = (left + layout.width, top + layout.height);
-            Self::push_silhouette_shadow(
-                (&self.manager, self.shadows.as_ref(), &mut self.draws),
-                (
+            self.push_figure(
+                Figure {
                     texture,
                     frame,
-                    [(left, top), (right, top), (right, bottom), (left, bottom)],
-                ),
-                feet,
-                (at.x, at.y, rp.elevation + rp.height),
-                (projection, phase),
-            );
-            let shade = self.shadows.as_ref().and_then(|shadows| {
-                let receiver = shadow_view::receiver_of(
                     layout,
                     feet,
-                    (at.x + 0.5, at.y + 0.5),
-                    rp.elevation + rp.height,
-                );
-                let home = iso::grid::to_chunk_coord(WorldCoord {
-                    x: receiver.foot.0.floor() as i32,
-                    y: receiver.foot.1.floor() as i32,
-                });
-                let fade = shadows.chunk_fade(home);
-                shadows
-                    .shade_moving(&self.manager, &receiver)
-                    .and_then(|grid| shadow_view::lattice_of(&grid, fade))
-            });
-            if !water.is_empty() {
-                collect_reflection(
-                    ReflectionSprite {
-                        texture,
-                        frame,
-                        layout,
-                        feet,
-                        elevation: rp.elevation + rp.height,
-                        lift: rp.height,
-                    },
-                    Reflected::Standing,
-                    projection,
-                    |x, y| water.at(x, y),
-                    &mut self.draws,
-                );
-            }
-            let draw = match shade {
-                Some(shade) => SpriteDraw::shaded(key, texture, frame, layout, shade),
-                None => SpriteDraw::whole(key, texture, frame, layout),
-            };
-            self.draws
-                .push(draw.tinted_by(crate::npc::npc_view::coat_color(look.tint)));
+                    at,
+                    elevation: rp.elevation,
+                    lift: rp.height,
+                    tint: crate::npc::npc_view::coat_color(look.tint),
+                },
+                water,
+                (projection, phase),
+            );
         }
+        self.npcs = npcs;
         self.npc_views.finish();
+    }
+
+    /// Queues a walking figure: its shadow on the ground, its reflection and its body, in the shade it stands in.
+    pub(crate) fn push_figure(
+        &mut self,
+        figure: Figure,
+        water: &WaterField,
+        (projection, phase): (ProjectionConfig, iso::lighting::BakePhase),
+    ) {
+        let Figure {
+            texture,
+            frame,
+            layout,
+            feet,
+            at,
+            elevation,
+            lift,
+            tint,
+        } = figure;
+        let key = self.figure_draw_key(at, elevation, projection.tile_height);
+        let (left, top) = (layout.x, layout.y);
+        let (right, bottom) = (left + layout.width, top + layout.height);
+        Self::push_silhouette_shadow(
+            (&self.manager, self.shadows.as_ref(), &mut self.draws),
+            (
+                texture,
+                frame,
+                [(left, top), (right, top), (right, bottom), (left, bottom)],
+            ),
+            feet,
+            (at.x, at.y, elevation + lift),
+            (projection, phase),
+        );
+        let shade = self.shadows.as_ref().and_then(|shadows| {
+            let receiver =
+                shadow_view::receiver_of(layout, feet, (at.x + 0.5, at.y + 0.5), elevation + lift);
+            let home = iso::grid::to_chunk_coord(WorldCoord {
+                x: receiver.foot.0.floor() as i32,
+                y: receiver.foot.1.floor() as i32,
+            });
+            let fade = shadows.chunk_fade(home);
+            shadows
+                .shade_moving(&self.manager, &receiver)
+                .and_then(|grid| shadow_view::lattice_of(&grid, fade))
+        });
+        if !water.is_empty() {
+            collect_reflection(
+                ReflectionSprite {
+                    texture,
+                    frame,
+                    layout,
+                    feet,
+                    elevation: elevation + lift,
+                    lift,
+                },
+                Reflected::Standing,
+                projection,
+                |x, y| water.at(x, y),
+                &mut self.draws,
+            );
+        }
+        let draw = match shade {
+            Some(shade) => SpriteDraw::shaded(key, texture, frame, layout, shade),
+            None => SpriteDraw::whole(key, texture, frame, layout),
+        };
+        self.draws.push(draw.tinted_by(tint));
     }
 
     /// The dust kicked up by the player's movement.
@@ -1735,6 +1786,25 @@ impl Game {
                 GridPoint {
                     x: feet.x - at.x,
                     y: feet.y - at.y,
+                },
+                &elevation_at,
+            );
+        }
+        for chip in std::mem::take(&mut self.combat.chips) {
+            self.dust.chip(
+                chip.shape,
+                DustGround {
+                    feet: chip.at,
+                    level: chip.level,
+                    ground: chip.level,
+                    moved: 0.0,
+                    facing: self.animation.facing(),
+                    elapsed_ms: frame_ms,
+                    tile_height: projection.tile_height,
+                },
+                GridPoint {
+                    x: chip.at.x - rp.x,
+                    y: chip.at.y - rp.y,
                 },
                 &elevation_at,
             );

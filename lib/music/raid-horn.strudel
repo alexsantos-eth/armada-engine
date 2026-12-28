@@ -1,0 +1,11 @@
+stack(
+  note("[d3@3 a3@4 ~]")
+    .s("sawtooth")
+    .attack(0.05)
+    .decay(0.35)
+    .sustain(0.3)
+    .release(0.1)
+    .lpf(800)
+    .gain(0.26),
+  s("bassdrum1:2 ~ ~ bassdrum1:2 ~ ~ ~ ~").gain(0.6).lpf(500),
+)

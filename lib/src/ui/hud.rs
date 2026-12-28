@@ -84,6 +84,13 @@ impl ClayHud {
         }
     }
 
+    /// Opens the panel on what can be built and returns the sound.
+    pub(crate) fn open_builds(&mut self) -> SoundEvent {
+        self.inventory_open = true;
+        self.pack_tab = PackTab::Build;
+        SoundEvent::InventoryOpen
+    }
+
     /// Shows or hides the minimap from its key or the compass and returns the sound.
     pub(crate) fn toggle_minimap(&mut self) -> SoundEvent {
         self.minimap_open = !self.minimap_open;
@@ -134,7 +141,7 @@ impl ClayHud {
             .then(|| self.toggle_clock())
     }
 
-    /// Keeps one menu on screen: the shop and the editor's menu close the inventory panel.
+    /// Keeps one menu on screen: the shop, the upgrades and the editor's menu close the inventory panel.
     pub(crate) fn keep_one_menu(&mut self, shop_open: bool, editor_open: bool) {
         if shop_open || editor_open {
             self.inventory_open = false;

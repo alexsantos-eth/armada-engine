@@ -1030,14 +1030,14 @@ def snow_drift():
 
 
 # ------------------------------------------------- small decor of 2 x 2 tiles, nothing to collide with
-def scatter(spots):
+def strew(spots):
     """Pieces dropped at `spots`, each (piece, x, y, variant), over the 2 x 2 footprint (-64..192 on each axis)."""
     return [b for name, x, y, v in spots for b in put(name, x, y, 0, v)]
 
 
 def pebble_field():
     """pebble_field: a loose spread of pebbles and two small stones over a 2 x 2 patch, a dab of moss between."""
-    return scatter([("rock_s", 20, 10, ""), ("rock_s", 120, 118, ""), ("pebble_l", 70, 30, ""), ("pebble_m", 150, 40, ""),
+    return strew([("rock_s", 20, 10, ""), ("rock_s", 120, 118, ""), ("pebble_l", 70, 30, ""), ("pebble_m", 150, 40, ""),
                     ("pebble_s", 40, 90, ""), ("pebble_l", 96, 74, ""), ("pebble_m", -20, 60, ""), ("pebble_s", 130, 160, ""),
                     ("pebble_s", 10, 150, ""), ("pebble_m", 60, 140, ""), ("pebble_s", 168, 100, ""), ("moss_patch", 40, 44, ""),
                     ("moss_patch", 140, 90, "")])
@@ -1045,7 +1045,7 @@ def pebble_field():
 
 def stone_garden():
     """stone_garden: three flat-topped stones among moss and pebbles, a small rockery over 2 x 2 tiles."""
-    return scatter([("rock_s", 30, 30, ""), ("rock_s", 100, 70, ""), ("rock_l", 140, 150, ""), ("moss_patch", 60, 60, ""),
+    return strew([("rock_s", 30, 30, ""), ("rock_s", 100, 70, ""), ("rock_l", 140, 150, ""), ("moss_patch", 60, 60, ""),
                     ("moss_patch", 120, 110, ""), ("pebble_l", 10, 110, ""), ("pebble_m", 70, 130, ""), ("pebble_s", 160, 40, ""),
                     ("pebble_s", 90, 20, ""), ("grass_tuft", 0, 150, "green"), ("grass_tuft", 160, 0, "light")])
 
@@ -1054,16 +1054,16 @@ def grass_meadow():
     """grass_meadow: a wide stand of tall grass, ten tufts of three greens with two wildflowers and a sprout."""
     tones = ("green", "light", "green", "green", "light", "green", "light", "green", "green", "light")
     spots = ((-20, -20), (50, 0), (120, -24), (170, 30), (0, 50), (90, 50), (150, 90), (-30, 110), (50, 120), (120, 160))
-    return (scatter([("grass_tuft", x, y, t) for (x, y), t in zip(spots, tones)])
-            + scatter([("wildflower", 30, 80, "red"), ("wildflower", 130, 130, "white"), ("sprout", 80, 10, "")]))
+    return (strew([("grass_tuft", x, y, t) for (x, y), t in zip(spots, tones)])
+            + strew([("wildflower", 30, 80, "red"), ("wildflower", 130, 130, "white"), ("sprout", 80, 10, "")]))
 
 
 def grass_dry():
     """grass_dry: a dry patch: straw and pale tufts of grass, a thistle-coloured sprout and two pebbles."""
     tones = ("dry", "dry", "green", "dry", "dry", "dry", "green", "dry")
     spots = ((-10, -10), (60, 20), (130, -10), (20, 70), (100, 90), (160, 60), (-20, 130), (80, 150))
-    return (scatter([("grass_tuft", x, y, t) for (x, y), t in zip(spots, tones)])
-            + scatter([("sprout", 150, 150, "dry"), ("sprout", 50, 110, "straw"), ("pebble_m", 120, 40, ""), ("pebble_s", 30, 30, "")]))
+    return (strew([("grass_tuft", x, y, t) for (x, y), t in zip(spots, tones)])
+            + strew([("sprout", 150, 150, "dry"), ("sprout", 50, 110, "straw"), ("pebble_m", 120, 40, ""), ("pebble_s", 30, 30, "")]))
 
 
 def flower_meadow():
@@ -1075,14 +1075,14 @@ def flower_meadow():
     for k, (x, y) in enumerate(spots):
         out += (put("flower_big", x, y, 0, colours[k % 4]) if k % 3 == 0
                 else put("wildflower", x, y, 0, "red" if k % 4 == 1 else "white"))
-    return out + scatter([("grass_tuft", 90, 120, "light"), ("grass_tuft", 140, 20, "green"), ("grass_tuft", 0, 90, "green")])
+    return out + strew([("grass_tuft", 90, 120, "light"), ("grass_tuft", 140, 20, "green"), ("grass_tuft", 0, 90, "green")])
 
 
 def leaf_litter():
     """leaf_litter: fallen leaves in ochre and rust over 2 x 2 tiles, with two small mushrooms and a pebble."""
     spots = ((0, 0), (50, 30), (110, 10), (160, 50), (20, 90), (80, 80), (140, 110), (0, 150), (60, 150), (120, 160), (170, 150), (90, 30))
-    out = scatter([("fallen_leaf", x, y, ("ochre", "rust")[k % 2]) for k, (x, y) in enumerate(spots)])
-    return out + scatter([("mushroom", 110, 60, ""), ("mushroom", 30, 120, ""), ("pebble_m", 140, 140, "")])
+    out = strew([("fallen_leaf", x, y, ("ochre", "rust")[k % 2]) for k, (x, y) in enumerate(spots)])
+    return out + strew([("mushroom", 110, 60, ""), ("mushroom", 30, 120, ""), ("pebble_m", 140, 140, "")])
 
 
 MODELS = {

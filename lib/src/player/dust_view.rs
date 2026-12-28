@@ -89,7 +89,7 @@ const JET_FIRE_PUFF: usize = TRAIL_PUFF + RUN_PUFFS;
 const JET_SMOKE_PUFF: usize = JET_FIRE_PUFF + JET_FIRE_PUFFS;
 
 /// Bursts of chips from the player's blows alive at once, reused in turn.
-pub const CHIP_PUFFS: usize = 4;
+pub const CHIP_PUFFS: usize = 12;
 
 /// The first burst of chips knocked off what the player gathers.
 const CHIP_PUFF: usize = JET_SMOKE_PUFF + JET_SMOKE_PUFFS;
@@ -578,7 +578,7 @@ fn voxel_key(
 }
 
 /// The voxel's faces moved to the point it stands on.
-fn offset(faces: VoxelFaces, x: f64, y: f64) -> VoxelFaces {
+pub(crate) fn offset(faces: VoxelFaces, x: f64, y: f64) -> VoxelFaces {
     let move_face = |face: [(f64, f64); 4]| face.map(|point| (point.0 + x, point.1 + y));
     VoxelFaces {
         top: move_face(faces.top),
@@ -588,7 +588,7 @@ fn offset(faces: VoxelFaces, x: f64, y: f64) -> VoxelFaces {
 }
 
 /// The three faces' colours for a cube of `shade` at `alpha`.
-fn colours(shade: u32, alpha: f64) -> [Color; 3] {
+pub(crate) fn colours(shade: u32, alpha: f64) -> [Color; 3] {
     [DUST_TOP, DUST_LEFT, DUST_RIGHT].map(|face| {
         let channel = |shift: u32| {
             let a = ((face >> shift) & 0xff) as f32 / 255.0;
