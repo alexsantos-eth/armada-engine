@@ -17,7 +17,7 @@ const AIM_FAR: f64 = 2.0;
 /// The share of the way to that cell the camera leans, and the half-life of the lean, in milliseconds.
 const LEAN: f64 = 0.5;
 const LEAN_HALF_MS: f64 = 160.0;
-/// The sides of the button that builds and of the one that gives up, and their gaps to the corner and each other.
+/// The sides of the button that builds and of the one that gives up, and the gaps around and between them.
 const PLACE_SIZE: f32 = 84.0;
 const CANCEL_SIZE: f32 = 56.0;
 const EDGE: f32 = 28.0;
