@@ -1,5 +1,6 @@
 use iso::combat::{
-    CombatEvent, HeroAt, SHAKEN_TICKS, STRUCTURE_KINDS, ShotKind, Structure, StructureKind, pay,
+    BUILD_TICKS, Blow, CombatEvent, HeroAt, RaiderKind, STRUCTURE_KINDS, ShotKind, Structure,
+    StructureKind, pay,
 };
 use iso::entities::{Entity, EntityBlueprint, placement_by_hand};
 use iso::grid::{WorldCoord, to_chunk_coord};
@@ -12,6 +13,7 @@ use macroquad::prelude::{KeyCode, is_key_pressed, screen_height, screen_width};
 
 use super::build::{BUILD_ICON, BuildRow, RAISE_REACH, build_row, cells_ahead};
 use super::front::Chip;
+use super::fx::over;
 use super::menu::{Card, LevelMenu, MenuKey, MenuLayout, card_of};
 use crate::game::Game;
 use crate::game::config::raider_art;
@@ -24,14 +26,20 @@ const HEARING: f64 = 13.0;
 const EARTH: u32 = 0x8a6a4a;
 const TIMBER: u32 = 0xb07a45;
 const ROCK: u32 = 0xa7a49b;
+/// The clay of the player.
+const FUR: u32 = 0xb5733f;
+/// Blocks under the middle of a raider its feet are, where a boulder bursts.
+const BURST_DROP: f64 = 0.25;
+/// Columns wide the ruin of a structure blows up over.
+const RUIN: f64 = 1.1;
+/// Real milliseconds of a tick.
+const TICK_MS: f64 = 1000.0 / iso::time::TICKS_PER_SECOND as f64;
 /// Blocks above the feet a hit lands on a raider.
 const CHEST: f64 = 0.3;
 /// The most bursts of chips a frame throws.
 const CHIPS_MAX: usize = 6;
 /// The world ticks read to bring in the ground around a far beacon.
 const WAKE_READS: usize = 20;
-/// The share of its width a shaken structure swings.
-const SWING: f64 = 0.035;
 /// The icons of the notes of a raid and of a fall.
 const RAID_ICON: &str = "bone";
 const FALL_ICON: &str = "mushroom";
@@ -50,18 +58,17 @@ const fn shot_sound(kind: ShotKind) -> SoundEvent {
     }
 }
 
-/// How far sideways a shaken structure is drawn, as a share of a tile's width.
-pub(crate) fn swing_of(shaken: u32, alpha: f64) -> f64 {
-    let left = (f64::from(shaken) - alpha).max(0.0) / f64::from(SHAKEN_TICKS);
-    SWING * left * (left * 3.0 * std::f64::consts::TAU).sin()
-}
-
 /// The middle of the ground of `cell`.
 fn point_of(cell: WorldCoord) -> GridPoint {
     GridPoint {
         x: f64::from(cell.x),
         y: f64::from(cell.y),
     }
+}
+
+/// The way from `from` to `to`, one long, or nowhere when they are the same point.
+fn way_to(from: GridPoint, to: GridPoint) -> GridPoint {
+    iso::combat::direction(from, to).unwrap_or_default()
 }
 
 /// The way on the ground a figure drawn in `facing` looks, the opposite of `get_player_facing`.
@@ -136,6 +143,9 @@ impl Game {
                 break;
             }
         }
+        let hero = self.hero_point();
+        let aim = self.combat.fight.winds_up(hero);
+        self.combat.toss.wind(aim.map(|to| way_to(hero, to)));
     }
 
     /// Drops the structures whose entity is no longer in a chunk that is loaded.
@@ -200,47 +210,108 @@ impl Game {
                 self.hear(SoundEvent::RaidCleared, 1.0);
                 self.unsaved_changes = true;
             }
-            CombatEvent::Rose { at, level, .. } => self.chip_off(at, level, EARTH, false),
-            CombatEvent::Threw { kind, at } => {
-                self.hear(shot_sound(kind), loudness(at, hero.at) * 0.7);
+            CombatEvent::Rose { at, level, .. } => {
+                self.combat.fx.dust(over(at, level), 0.5);
+                self.chip_off(at, level, EARTH, false);
             }
-            CombatEvent::Hurt { kind, at, level } => {
-                self.chip_off(at, level + CHEST, raider_art(kind).clay, false);
-                self.hear(SoundEvent::RaiderHit, loudness(at, hero.at) * 0.7);
+            CombatEvent::Threw {
+                kind,
+                at,
+                height,
+                to,
+            } => {
+                let way = way_to(at, to);
+                let gain = if kind == ShotKind::Stone { 0.55 } else { 0.75 };
+                if kind == ShotKind::Stone {
+                    self.combat.toss.throw(way);
+                }
+                self.combat.fx.muzzle(kind, over(at, height), way);
+                self.hear(shot_sound(kind), loudness(at, hero.at) * gain);
             }
+            CombatEvent::Hurt {
+                kind,
+                at,
+                level,
+                by,
+            } => self.show_hit((at, level), raider_art(kind).clay, by, hero),
             CombatEvent::Fell {
                 kind,
                 at,
                 level,
                 coins,
             } => {
-                self.chip_off(at, level + CHEST, raider_art(kind).clay, true);
-                self.hear(SoundEvent::RaiderFall, loudness(at, hero.at));
+                let clay = raider_art(kind).clay;
+                let chest = over(at, level + CHEST);
+                self.combat.fx.hit(chest, way_to(hero.at, at), clay, true);
+                self.hear(SoundEvent::RaiderFall, loudness(at, hero.at) * 0.8);
                 if coins > 0 {
                     self.wallet.earn(u64::from(coins));
                     self.unsaved_changes = true;
                 }
             }
-            CombatEvent::Burst { at, level, .. } => {
+            CombatEvent::Gone { kind, at, level } => {
+                let size = self.combat.catalog.raider(kind).size;
+                let middle = over(at, level + CHEST * size);
+                self.combat.fx.burst(middle, raider_art(kind).clay, size);
+                if kind == RaiderKind::King {
+                    self.combat.fx.explode(over(at, level), size);
+                    self.hear(SoundEvent::BoulderBurst, loudness(at, hero.at));
+                }
+                self.hear(SoundEvent::RaiderBurst, loudness(at, hero.at) * 0.8);
+            }
+            CombatEvent::Burst { at, level, radius } => {
+                let foot = over(at, level - BURST_DROP);
+                self.combat.fx.explode(foot, radius);
                 self.chip_off(at, level, ROCK, true);
-                self.chip_off(at, level, EARTH, true);
                 self.hear(SoundEvent::BoulderBurst, loudness(at, hero.at));
             }
-            CombatEvent::Flared { radius } => {
-                self.combat.blasts.burst(hero.at, hero.level, radius);
-                self.hear(SoundEvent::BoulderBurst, 0.35);
+            CombatEvent::WispLeapt { at, to } => {
+                self.combat.toss.cast(way_to(at, to));
+                self.hear(SoundEvent::WispLeap, loudness(at, hero.at) * 0.6);
             }
-            CombatEvent::HeroHurt { .. } => self.hear(SoundEvent::PlayerHurt, 1.0),
-            CombatEvent::HeroFell { wake } => self.wake_at(wake),
+            CombatEvent::WispStruck { at, level, radius } => {
+                self.combat.fx.scorch(over(at, level + CHEST), radius);
+                self.hear(SoundEvent::WispStrike, loudness(at, hero.at) * 0.8);
+            }
+            CombatEvent::Nova { radius } => {
+                self.combat.fx.nova(over(hero.at, hero.level), radius);
+                self.combat.toss.cast(heading_of(self.animation.facing()));
+                self.hear(SoundEvent::Nova, 0.8);
+            }
+            CombatEvent::Pulsed { cell, radius } => {
+                let level = self.ground_of(cell, hero.level);
+                self.combat.fx.pulse(over(point_of(cell), level), radius);
+            }
+            CombatEvent::Built { cell } => {
+                let level = self.ground_of(cell, hero.level);
+                self.combat.fx.dust(over(point_of(cell), level), 1.0);
+                let gain = loudness(point_of(cell), hero.at).max(0.2);
+                self.hear(SoundEvent::TowerReady, gain);
+            }
+            CombatEvent::HeroHurt { .. } => {
+                let chest = over(hero.at, hero.level + CHEST);
+                self.combat.fx.hit(chest, GridPoint::default(), FUR, false);
+                self.hear(SoundEvent::PlayerHurt, 1.0);
+            }
+            CombatEvent::HeroFell { wake } => {
+                let chest = over(hero.at, hero.level + CHEST);
+                self.combat.fx.burst(chest, FUR, 1.6);
+                self.wake_at(wake);
+            }
             CombatEvent::StructureHurt { cell } => {
+                let level = self.ground_of(cell, hero.level);
+                self.chip_off(point_of(cell), level + CHEST, TIMBER, false);
                 self.hear(
                     SoundEvent::HarvestHit,
                     loudness(point_of(cell), hero.at) * 0.6,
                 );
             }
-            CombatEvent::StructureFell { cell, kind } => self.fall_structure(cell, kind, hero),
+            CombatEvent::StructureFell { cell, kind, level } => {
+                self.fall_structure(cell, (kind, level), hero);
+            }
             CombatEvent::Sparks { .. } => {
                 self.combat.show_xp();
+                self.combat.fx.glint(over(hero.at, hero.level + CHEST));
                 self.unsaved_changes = true;
                 if self.combat.first_heard(SoundEvent::SparkCollect) {
                     let raised = self.combo.pick();
@@ -251,19 +322,54 @@ impl Game {
         }
     }
 
-    /// Takes a fallen structure out of the world and says so.
-    fn fall_structure(&mut self, cell: WorldCoord, kind: StructureKind, hero: HeroAt) {
-        let level = self
-            .manager
+    /// Shows a hit on a raider at `(at, level)` made of `clay`, each blow in its own way.
+    fn show_hit(&mut self, (at, level): (GridPoint, f64), clay: u32, by: Blow, hero: HeroAt) {
+        let chest = over(at, level + CHEST);
+        match by {
+            Blow::Stone => self.combat.fx.hit(chest, way_to(hero.at, at), clay, true),
+            Blow::Dart | Blow::Coconut | Blow::Nova => {
+                self.combat.fx.hit(chest, GridPoint::default(), clay, false);
+            }
+            Blow::Boulder | Blow::Resin | Blow::Wisp | Blow::Fire => {}
+        }
+        if by != Blow::Resin {
+            self.hear(SoundEvent::RaiderHit, loudness(at, hero.at) * 0.7);
+        }
+    }
+
+    /// The level of the ground of `cell`, or `other` where nothing is loaded.
+    fn ground_of(&self, cell: WorldCoord, other: f64) -> f64 {
+        self.manager
             .column_at(cell.x, cell.y)
-            .map_or(hero.level, |column| f64::from(column.elevation));
+            .map_or(other, |column| f64::from(column.elevation))
+    }
+
+    /// The pieces the structure `kind` is made of at `level`, if the content has them.
+    fn pieces_of(&self, kind: StructureKind, level: u8) -> Option<&iso::debris::EntityParts> {
+        let stats = self.combat.catalog.level(kind, level)?;
+        let sprite = &self.blueprint(&stats.blueprint)?.asset.sprite;
+        self.entity_parts.of_sprite(sprite)
+    }
+
+    /// Blows a fallen structure apart, takes it out of the world and says so.
+    fn fall_structure(
+        &mut self,
+        cell: WorldCoord,
+        (kind, tier): (StructureKind, u8),
+        hero: HeroAt,
+    ) {
+        let level = self.ground_of(cell, hero.level);
         let _ = self.manager.remove_entity_at(cell.x, cell.y);
         if let Some(shadows) = self.shadows.as_mut() {
             shadows.erase(&self.manager, iso::harvest::shadow_area(cell));
         }
         let at = point_of(cell);
-        self.chip_off(at, level + 0.8, TIMBER, true);
-        self.chip_off(at, level + CHEST, ROCK, true);
+        if let Some(parts) = self.pieces_of(kind, tier).cloned() {
+            let seed = self.clock.tick ^ u64::from(cell.x.unsigned_abs());
+            self.debris.spawn(&parts, cell, level as i32, seed, &[]);
+        }
+        self.combat.fx.explode(over(at, level + CHEST), RUIN);
+        self.combat.fx.dust(over(at, level), 1.4);
         self.hear(SoundEvent::TowerFall, loudness(at, hero.at).max(0.3));
         let name = iso::i18n::tr(&format!("structure.{}.name", kind.key()));
         let text = iso::i18n::tr_with("build.lost", &[("name", &name)]);
@@ -417,6 +523,7 @@ impl Game {
             return self.refuse_build("build.no_room");
         }
         self.audio.play(SoundEvent::TowerBuild);
+        self.combat.toss.cast(heading_of(self.animation.facing()));
         self.unsaved_changes = true;
         true
     }
@@ -478,6 +585,13 @@ impl Game {
         for _ in 1..level {
             fight.raise(catalog, cell);
         }
+        if level == 1
+            && let Some(parts) = self.pieces_of(kind, level).cloned()
+        {
+            let length = f64::from(BUILD_TICKS) * TICK_MS;
+            let seed = self.clock.tick ^ u64::from(cell.y.unsigned_abs());
+            self.debris.assemble(&parts, cell, ground, (length, seed));
+        }
         self.settle_structure(cell, ground);
         true
     }
@@ -518,7 +632,8 @@ impl Game {
         if let Some(shadows) = self.shadows.as_mut() {
             shadows.erase(&self.manager, iso::harvest::shadow_area(cell));
         }
-        self.chip_off(point_of(cell), f64::from(ground), EARTH, true);
+        let foot = over(point_of(cell), f64::from(ground));
+        self.combat.fx.dust(foot, 0.9);
     }
 
     /// Paints the menus of the fight: the build list over the backpack's panel and the upgrade cards.

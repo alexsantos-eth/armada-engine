@@ -4,15 +4,26 @@ use iso::projection::{GridPoint, ProjectionConfig};
 
 use crate::assets::sprites::{SpriteDraw, scene_key};
 use crate::effects::fire::{VoxelAt, colour};
-use crate::effects::flame::{screen_of, star};
+use crate::effects::flame::{push_blob, screen_of, star};
 use crate::effects::soft_glow;
 use crate::game::config::ENTITY_LAYER;
 use crate::player::dust_view::{colours, offset};
 
-/// The clay of a stone, of a dart's shaft and of its point, `0xRRGGBB`.
-const STONE: u32 = 0xb4b1a8;
-const SHAFT: u32 = 0x9a6a3c;
-const POINT: u32 = 0x4a4f5a;
+use super::fx::{FIRE, over, push_ember};
+
+/// The size of a stone's light and of its red-hot body, in tiles, and the body's tones, `0xRRGGBB`.
+const EMBER: (f64, f64) = (0.17, 0.2);
+const EMBER_TONES: [u32; 3] = [0xffd870, 0xff9a30, 0xe86a1c];
+/// The lumps of a dart from its feathers to its point: how far behind the tip, their size and their clay.
+const DART: [(f64, f64, u32); 7] = [
+    (0.42, 0.085, 0xe2492f),
+    (0.36, 0.08, 0xf4e6c8),
+    (0.29, 0.06, 0xb07a45),
+    (0.22, 0.06, 0xb07a45),
+    (0.15, 0.06, 0xb07a45),
+    (0.08, 0.07, 0x8d95a3),
+    (0.02, 0.05, 0x5d6472),
+];
 /// The tones of a spark by what it is worth: a common raider's, a brute's and the king's.
 const SPARK_TONES: [(u32, u32); 3] = [
     (0x4fd6c4, 0xb8fff4),
@@ -22,6 +33,8 @@ const SPARK_TONES: [(u32, u32); 3] = [
 /// Blocks above the ground a spark floats at, how far it bobs and the ticks of a bob.
 const SPARK_FLOAT: f64 = 0.16;
 const SPARK_BOB: (f64, f64) = (0.05, 22.0);
+/// The lights a spark drags behind on its way to the player.
+const ECHOES: u32 = 3;
 
 /// A round lump of clay in the air.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -59,32 +72,63 @@ pub(crate) fn lump(one: Lump, projection: ProjectionConfig) -> SpriteDraw {
     SpriteDraw::voxel(key, offset(faces, x, y), colours(one.colour, one.alpha))
 }
 
-/// The lumps of a stone or a dart `alpha` of the way between two ticks; a boulder is drawn from its piece.
-pub(crate) fn shot_lumps(shot: &Shot, alpha: f64) -> Vec<Lump> {
+/// The way a shot flies, one long over the ground, and the blocks it climbs a column.
+fn course(shot: &Shot) -> (GridPoint, f64) {
+    let (dx, dy) = (shot.at.x - shot.was.x, shot.at.y - shot.was.y);
+    let long = dx.hypot(dy).max(1e-6);
+    (
+        GridPoint {
+            x: dx / long,
+            y: dy / long,
+        },
+        (shot.height - shot.height_was) / long,
+    )
+}
+
+/// The lumps of a dart `alpha` of the way between two ticks, pitched along its arc: feathers, shaft, point.
+pub(crate) fn dart_lumps(shot: &Shot, alpha: f64) -> Vec<Lump> {
     let (at, height) = shot.shown(alpha);
-    let one = |back: f64, size: f64, colour: u32| {
-        let (dx, dy) = (shot.at.x - shot.was.x, shot.at.y - shot.was.y);
-        let long = dx.hypot(dy).max(1e-6);
-        Lump {
+    let (way, climb) = course(shot);
+    DART.iter()
+        .map(|&(back, size, colour)| Lump {
             at: GridPoint {
-                x: at.x - dx / long * back,
-                y: at.y - dy / long * back,
+                x: at.x - way.x * back,
+                y: at.y - way.y * back,
             },
-            height,
+            height: height - climb * back,
             size,
             colour,
             alpha: 1.0,
-        }
-    };
+        })
+        .collect()
+}
+
+/// Queues what flies `alpha` of the way between two ticks: the stone's ember or the dart; a boulder is a piece.
+pub(crate) fn collect_shot(
+    shot: &Shot,
+    alpha: f64,
+    projection: ProjectionConfig,
+    (draws, emissive): (&mut Vec<SpriteDraw>, &mut Vec<SpriteDraw>),
+) {
     match shot.kind {
-        ShotKind::Stone => vec![one(0.0, 0.12, STONE), one(0.14, 0.07, STONE)],
-        ShotKind::Dart => vec![
-            one(0.27, 0.05, SHAFT),
-            one(0.18, 0.05, SHAFT),
-            one(0.09, 0.05, SHAFT),
-            one(0.0, 0.075, POINT),
-        ],
-        ShotKind::Boulder => Vec::new(),
+        ShotKind::Stone => {
+            let (at, height) = shot.shown(alpha);
+            let at = over(at, height);
+            let key = scene_key(at.x, at.y, height, ENTITY_LAYER, projection.tile_height);
+            push_ember((key, at), EMBER.0, FIRE, projection, emissive);
+            let middle = VoxelAt {
+                height: height - EMBER.1 / 2.0,
+                ..at
+            };
+            let tones = EMBER_TONES.map(|tone| colour(tone, 1.0));
+            push_blob(key, middle, EMBER.1, tones, projection, emissive);
+        }
+        ShotKind::Dart => {
+            for one in dart_lumps(shot, alpha) {
+                draws.push(lump(one, projection));
+            }
+        }
+        ShotKind::Boulder => {}
     }
 }
 
@@ -107,7 +151,7 @@ pub(crate) fn collect_spark(
     let step = spark_step(spark.worth);
     let (tone, light) = SPARK_TONES[step];
     let age = f64::from(spark.age) + alpha;
-    let hop = (1.0 - age / 8.0).max(0.0) * 0.35;
+    let hop = spark.leap_height(alpha);
     let bob = (age / SPARK_BOB.1 * std::f64::consts::TAU + spark.was.x).sin() * SPARK_BOB.0;
     let at = GridPoint {
         x: spark.was.x + (spark.at.x - spark.was.x) * alpha,
@@ -127,6 +171,23 @@ pub(crate) fn collect_spark(
     );
     let key = bead.key;
     draws.push(bead);
+    if spark.flies() {
+        for echo in 1..=ECHOES {
+            let back = f64::from(echo) * 0.7;
+            let point = GridPoint {
+                x: at.x - (spark.at.x - spark.was.x) * back,
+                y: at.y - (spark.at.y - spark.was.y) * back,
+            };
+            let left = size * (0.8 - 0.17 * f64::from(echo));
+            push_ember(
+                (key, over(point, height)),
+                left,
+                (light, tone),
+                projection,
+                emissive,
+            );
+        }
+    }
     let centre = screen_of(
         VoxelAt {
             x: at.x + 0.5,

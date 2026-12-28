@@ -5,7 +5,7 @@ use crate::combat::catalog::tests::content;
 use crate::combat::waves::KING_EVERY;
 
 /// A meadow without end, with water past `shore` columns.
-struct Meadow {
+pub(crate) struct Meadow {
     shore: i32,
 }
 
@@ -19,9 +19,9 @@ impl ArenaGround for Meadow {
     }
 }
 
-const MEADOW: Meadow = Meadow { shore: 1000 };
+pub(crate) const MEADOW: Meadow = Meadow { shore: 1000 };
 
-fn hero_at(x: f64, y: f64) -> HeroAt {
+pub(crate) fn hero_at(x: f64, y: f64) -> HeroAt {
     HeroAt {
         at: GridPoint { x, y },
         level: 0.0,
@@ -228,36 +228,6 @@ fn a_survived_raid_pays_more_by_the_beacon() {
             })
     };
     assert_eq!(spoils(false).map(|coins| coins * 2), spoils(true));
-}
-
-#[test]
-fn the_coconuts_circle_the_player_and_hurt() {
-    let catalog = content();
-    let mut combat = Combat::restored(
-        1,
-        Hero::restored(3, 0, &[(Upgrade::Orbit, 3), (Upgrade::Flame, 2)]),
-        1,
-        Vec::new(),
-    );
-    let here = GridPoint { x: 0.0, y: 0.0 };
-    assert_eq!(combat.orbit(here, 0.5).len(), 4);
-    assert!(
-        combat
-            .orbit(here, 0.5)
-            .iter()
-            .all(|at| (distance(*at, here) - ORBIT_RADIUS).abs() < 1e-9)
-    );
-    combat.raids.hurry();
-    let mut flared = false;
-    for _ in 0..400 {
-        combat.step(&catalog, &MEADOW, hero_at(0.0, 0.0));
-        flared |= combat
-            .take_events()
-            .iter()
-            .any(|event| matches!(event, CombatEvent::Flared { .. }));
-    }
-    assert!(flared);
-    assert!(Combat::new(1).orbit(here, 0.0).is_empty());
 }
 
 #[test]

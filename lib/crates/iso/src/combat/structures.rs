@@ -1,11 +1,17 @@
 use super::catalog::{CombatCatalog, StructureKind, StructureLevel};
+use super::raider::direction;
 use crate::grid::WorldCoord;
 use crate::projection::GridPoint;
 
 /// The share of its health a structure gets back a tick while it is calm.
 const REPAIR_STEP: f64 = 0.0015;
 /// Ticks a hit shows on a structure.
-pub const SHAKEN_TICKS: u32 = 6;
+pub const SHAKEN_TICKS: u32 = 8;
+/// Ticks a new structure takes to put itself together, and one more level.
+pub const BUILD_TICKS: u32 = 30;
+pub const RAISE_TICKS: u32 = 16;
+/// Ticks a structure recoils after its blow.
+pub const RECOIL_TICKS: u32 = 7;
 
 /// A tower, a totem or a beacon standing in the world.
 #[derive(Clone, Debug, PartialEq)]
@@ -21,6 +27,11 @@ pub struct Structure {
     pub cooldown: u32,
     /// Ticks the last hit still shows.
     pub shaken: u32,
+    /// Ticks until it is put together; meanwhile it does nothing.
+    pub rising: u32,
+    /// Ticks the recoil of its last blow still shows, and where that blow went.
+    pub recoil: u32,
+    pub aim: GridPoint,
 }
 
 impl Structure {
@@ -39,6 +50,9 @@ impl Structure {
             health: catalog.structure(kind).levels[0].health,
             cooldown: 0,
             shaken: 0,
+            rising: BUILD_TICKS,
+            recoil: 0,
+            aim: GridPoint { x: 1.0, y: 0.0 },
         }
     }
 
@@ -73,7 +87,21 @@ impl Structure {
         };
         self.health = above.health;
         self.level += 1;
+        self.rising = self.rising.max(RAISE_TICKS);
         true
+    }
+
+    /// Whether it is put together and does its work.
+    pub const fn works(&self) -> bool {
+        self.rising == 0
+    }
+
+    /// Kicks back from a blow sent towards `to`.
+    pub fn kick(&mut self, to: GridPoint) {
+        self.recoil = RECOIL_TICKS;
+        if let Some(way) = direction(self.at(), to) {
+            self.aim = way;
+        }
     }
 
     /// Takes a blow; tells whether it came down.
@@ -83,14 +111,21 @@ impl Structure {
         self.health <= 0.0
     }
 
-    /// Lets a tick go by; `calm` closes its cracks.
-    pub fn age(&mut self, catalog: &CombatCatalog, calm: bool) {
+    /// Lets a tick go by; `calm` closes its cracks. Tells whether it was just put together.
+    pub fn age(&mut self, catalog: &CombatCatalog, calm: bool) -> bool {
+        let rose = self.rising == 1;
+        if rose {
+            self.shaken = SHAKEN_TICKS + 1;
+        }
+        self.rising = self.rising.saturating_sub(1);
+        self.recoil = self.recoil.saturating_sub(1);
         self.cooldown = self.cooldown.saturating_sub(1);
         self.shaken = self.shaken.saturating_sub(1);
         if calm {
             let full = self.stats(catalog).health;
             self.health = (self.health + full * REPAIR_STEP).min(full);
         }
+        rose
     }
 }
 

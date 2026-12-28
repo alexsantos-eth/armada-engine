@@ -107,8 +107,10 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
         clear_background(Color::from_rgba(21, 29, 42, 255));
         let stats = game.collect_scene(&view);
 
+        let mut lamps_on = game.lit_fires.clone();
+        lamps_on.extend(game.fight_lamps());
         let lamps = crate::lighting::fire_light::fire_lights(
-            &game.lit_fires,
+            &lamps_on,
             game.wind_ms,
             view.projection,
             game.fire_response,

@@ -6,6 +6,7 @@ use macroquad::prelude::Color;
 
 use crate::assets::sprites::{SpriteAtlas, SpriteDraw, scene_key};
 use crate::game::config::ENTITY_LAYER;
+use crate::harvest::assembly::Assembly;
 use iso::assets::SpriteLayout;
 
 /// Entities coming apart at once; the oldest gives way to a new one when they are all alive.
@@ -47,6 +48,7 @@ struct Blast {
 #[derive(Clone, Debug, Default)]
 pub(crate) struct DebrisView {
     blasts: Vec<Blast>,
+    builds: Vec<Assembly>,
 }
 
 impl Blast {
@@ -113,8 +115,31 @@ impl DebrisView {
         });
     }
 
+    /// Starts raising an entity of `parts` on the tile `cell` and the block `elevation`, in `length_ms`.
+    pub(crate) fn assemble(
+        &mut self,
+        parts: &EntityParts,
+        cell: WorldCoord,
+        elevation: i32,
+        (length_ms, seed): (f64, u64),
+    ) {
+        self.builds.retain(|build| build.cell() != cell);
+        let base = f64::from(elevation);
+        self.builds
+            .push(Assembly::new(parts, cell, base, (length_ms, seed)));
+    }
+
+    /// Whether the entity on `cell` is still flying together, so it is not drawn itself.
+    pub(crate) fn raises(&self, cell: WorldCoord) -> bool {
+        self.builds.iter().any(|build| build.cell() == cell)
+    }
+
     /// Ages every blast by `elapsed_ms` of real time, lets its pieces fall over `ground` and drops the blasts.
     pub(crate) fn advance(&mut self, elapsed_ms: f64, ground: &dyn Fn(i32, i32) -> Option<Floor>) {
+        for build in &mut self.builds {
+            build.age(elapsed_ms);
+        }
+        self.builds.retain(|build| !build.done());
         for blast in &mut self.blasts {
             let elapsed = elapsed_ms.max(0.0);
             blast.ms += elapsed;
@@ -126,7 +151,11 @@ impl DebrisView {
 
     /// Every piece still in flight, put where its fall has taken it.
     pub(crate) fn pieces(&self) -> Vec<Placed> {
-        self.blasts.iter().flat_map(Blast::placed).collect()
+        self.blasts
+            .iter()
+            .flat_map(Blast::placed)
+            .chain(self.builds.iter().flat_map(Assembly::placed))
+            .collect()
     }
 
     /// Queues every piece in flight into `draws`, each sorted where it is.
@@ -136,46 +165,44 @@ impl DebrisView {
         atlas: &SpriteAtlas,
         draws: &mut Vec<SpriteDraw>,
     ) {
-        for blast in &self.blasts {
-            for placed in blast.placed() {
-                let source = format!("/assets/{}.png", placed.sprite);
-                let projected = project_block(
-                    GridPoint {
-                        x: placed.at[0],
-                        y: placed.at[1],
-                    },
-                    placed.at[2],
-                    projection,
-                );
-                let ground = ScreenPoint {
-                    x: projected.screen_x,
-                    y: projected.screen_y,
-                };
-                let Some((frame, layout)) = atlas.standing(&source, ground, projection.tile_width)
-                else {
-                    continue;
-                };
-                let layout = scaled_about(layout, ground, placed.scale);
-                if !SpriteAtlas::on_screen(layout) {
-                    continue;
-                }
-                let texture = atlas.asset(&source).map_or(0, |asset| asset.texture);
-                let key = scene_key(
-                    placed.at[0],
-                    placed.at[1],
-                    placed.at[2],
-                    ENTITY_LAYER,
-                    projection.tile_height,
-                );
-                draws.push(
-                    SpriteDraw::whole(key, texture, frame, layout).tinted_by(Color::new(
-                        1.0,
-                        1.0,
-                        1.0,
-                        placed.alpha as f32,
-                    )),
-                );
+        for placed in self.pieces() {
+            let source = format!("/assets/{}.png", placed.sprite);
+            let projected = project_block(
+                GridPoint {
+                    x: placed.at[0],
+                    y: placed.at[1],
+                },
+                placed.at[2],
+                projection,
+            );
+            let ground = ScreenPoint {
+                x: projected.screen_x,
+                y: projected.screen_y,
+            };
+            let Some((frame, layout)) = atlas.standing(&source, ground, projection.tile_width)
+            else {
+                continue;
+            };
+            let layout = scaled_about(layout, ground, placed.scale);
+            if !SpriteAtlas::on_screen(layout) {
+                continue;
             }
+            let texture = atlas.asset(&source).map_or(0, |asset| asset.texture);
+            let key = scene_key(
+                placed.at[0],
+                placed.at[1],
+                placed.at[2],
+                ENTITY_LAYER,
+                projection.tile_height,
+            );
+            draws.push(
+                SpriteDraw::whole(key, texture, frame, layout).tinted_by(Color::new(
+                    1.0,
+                    1.0,
+                    1.0,
+                    placed.alpha as f32,
+                )),
+            );
         }
     }
 }

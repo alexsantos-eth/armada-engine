@@ -1,9 +1,17 @@
 stack(
-  s("woodblock:1 ~ ~ ~ ~ ~ ~ ~").speed(0.7).gain(0.6),
-  note("[a2 ~ ~ ~ ~ ~ ~ ~]")
+  s("woodblock:1 ~ ~ ~ ~ ~ ~ ~").speed(0.6).gain(0.94),
+  s("bassdrum1:2 ~ ~ ~ ~ ~ ~ ~").speed(1.15).gain(0.74).lpf(900),
+  s("brown ~ ~ ~ ~ ~ ~ ~")
+    .attack(0.03)
+    .decay(0.28)
+    .sustain(0)
+    .hpf(180)
+    .lpf(1300)
+    .gain(0.54),
+  note("[a2 e2] ~ ~ ~ ~ ~ ~ ~")
     .s("triangle")
     .attack(0.002)
-    .decay(0.12)
+    .decay(0.14)
     .sustain(0)
-    .gain(0.3),
+    .gain(0.41),
 )

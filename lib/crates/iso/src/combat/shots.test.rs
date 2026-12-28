@@ -65,3 +65,26 @@ fn it_still_lands_where_a_fallen_target_was() {
     let (shown, height) = shot.shown(0.0);
     assert_eq!((shown, height), (shot.was, shot.height_was));
 }
+
+#[test]
+fn a_stone_whose_target_fell_hits_whoever_took_its_place() {
+    let mut raiders = vec![raider(1, 3), raider(2, 3), raider(3, 6)];
+    let mut shot = Shot::at_raider(launch(ShotKind::Stone, 0.0), &raiders[0]);
+    raiders[0].hit(99.0, GridPoint { x: 0.0, y: 0.0 }, 0.0);
+    land(&mut shot, &raiders);
+    assert_eq!(shot.struck(&raiders), vec![1]);
+    assert_eq!(shot.target(), 1);
+}
+
+#[test]
+fn a_stone_flies_in_an_arc_slow_enough_to_be_seen() {
+    let raiders = vec![raider(1, 4)];
+    let mut shot = Shot::at_raider(launch(ShotKind::Stone, 0.0), &raiders[0]);
+    let mut ticks = 0;
+    let mut top = 0.0_f64;
+    while !shot.fly(&raiders) {
+        ticks += 1;
+        top = top.max(shot.height);
+    }
+    assert!(ticks >= 12 && top > 1.3, "{ticks} ticks, {top} levels");
+}

@@ -1,12 +1,14 @@
 pub(crate) mod bars;
-pub(crate) mod blast;
 pub(crate) mod build;
 pub(crate) mod front;
+pub(crate) mod fx;
 pub(crate) mod lumps;
 pub(crate) mod menu;
 pub(crate) mod raider_view;
 pub(crate) mod scene;
 pub(crate) mod session;
+pub(crate) mod stance;
+pub(crate) mod toss;
 
 #[cfg(test)]
 pub(crate) use build::tests::catalog as catalog_of_the_game;

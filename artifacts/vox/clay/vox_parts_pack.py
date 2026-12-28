@@ -7,7 +7,8 @@
 #
 # Each model's `parts.json` says which pieces of the voxel kit it is assembled from and where
 # each one stands (see vox_prefabs.parts_of). When the player gathers an entity the game blows
-# it apart into those pieces, so only the entities with a harvest rule in items.json are packed:
+# it apart into those pieces, so only the entities with a harvest rule in items.json are packed,
+# and the structures of combat.json, which fly together when built and apart when they fall:
 # the rest are never taken out of the world. They are found by their sprite, the same key the
 # game uses to look them up.
 #
@@ -69,10 +70,18 @@ def packed_parts(model):
     return out
 
 
+def built_blueprints():
+    """The blueprints of the structures the player builds, from combat.json."""
+    with open(os.path.join(DATA, "combat.json")) as source:
+        return {level["blueprint"] for one in json.load(source)["structures"] for level in one["levels"]}
+
+
 def gathered_models():
-    """{sprite key: model} of the entities with a harvest rule, from their `parts.json`."""
+    """{sprite key: model} of the entities with a harvest rule and of the structures, from their
+    `parts.json`; the pieces of a structure are never picked up as items."""
+    built = built_blueprints()
     with open(os.path.join(DATA, "items.json")) as source:
-        gathered = {b for rule in json.load(source)["harvest"] for b in rule["blueprints"]}
+        gathered = {b for rule in json.load(source)["harvest"] for b in rule["blueprints"]} | built
     with open(os.path.join(DATA, "entities.json")) as source:
         entities = json.load(source)["entities"]
     wanted = {sprite_key(e["asset"]["sprite"]): e["id"] for e in entities if e["id"] in gathered}
@@ -84,6 +93,10 @@ def gathered_models():
     missing = sorted(set(wanted) - set(models))
     if missing:
         sys.exit("no parts.json for " + ", ".join(f"{wanted[key]} ({key})" for key in missing))
+    for key, blueprint in wanted.items():
+        if blueprint in built:
+            for part in models[key]["parts"]:
+                part.pop("collect", None)
     return {key: models[key] for key in sorted(wanted)}
 
 

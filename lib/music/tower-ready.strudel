@@ -1,0 +1,10 @@
+stack(
+  s("woodblock:1 ~ ~ ~ ~ ~ ~ ~").speed(0.7).gain(0.6),
+  s("bassdrum1:2 ~ ~ ~ ~ ~ ~ ~").gain(0.6).lpf(700),
+  note("[g4 b4 d5 g5] ~ ~ ~ ~ ~ ~")
+    .s("triangle")
+    .attack(0.002)
+    .decay(0.14)
+    .sustain(0)
+    .gain(0.18),
+)

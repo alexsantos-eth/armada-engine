@@ -81,6 +81,11 @@ pub const PLAYER_SWIM_SHEET: &str = "/assets/player-16/swim.png";
 pub const PLAYER_FLIP_SHEET: &str = "/assets/player-16/flip.png";
 /// The blow of a gathering player, both hands brought down on what is in reach.
 pub const PLAYER_GATHER_SHEET: &str = "/assets/player-16/gather.png";
+/// An overhand throw of a player that stands and of one that walks.
+pub const PLAYER_THROW_SHEET: &str = "/assets/player-16/throw.png";
+pub const PLAYER_THROW_WALK_SHEET: &str = "/assets/player-16/throw_walk.png";
+/// The palm pushed out: the wisp sent off, a structure called up.
+pub const PLAYER_CAST_SHEET: &str = "/assets/player-16/cast.png";
 /// The sheet of a player chopping with tool `tool` (an id of `items.json`): the same overhead blow.
 pub fn chop_sheet(tool: &str) -> String {
     format!("/assets/player-16/chop_{tool}.png")
@@ -152,6 +157,7 @@ pub fn npc_art(kind: iso::npc::NpcKind) -> NpcArt {
 pub struct RaiderArt {
     pub walk: &'static str,
     pub strike: &'static str,
+    pub fall: &'static str,
     /// The colour of the chips that fly off it, `0xRRGGBB`.
     pub clay: u32,
     /// The colour of the light at its feet at night, `0xRRGGBB`.
@@ -164,24 +170,28 @@ pub fn raider_art(kind: iso::combat::RaiderKind) -> RaiderArt {
         iso::combat::RaiderKind::Grunt => RaiderArt {
             walk: "/assets/raider-grunt/walk.png",
             strike: "/assets/raider-grunt/strike.png",
+            fall: "/assets/raider-grunt/fall.png",
             clay: 0x7a4aa8,
             glow: 0xc58bff,
         },
         iso::combat::RaiderKind::Runner => RaiderArt {
             walk: "/assets/raider-runner/walk.png",
             strike: "/assets/raider-runner/strike.png",
+            fall: "/assets/raider-runner/fall.png",
             clay: 0xe2492f,
             glow: 0xff8a5c,
         },
         iso::combat::RaiderKind::Brute => RaiderArt {
             walk: "/assets/raider-brute/walk.png",
             strike: "/assets/raider-brute/strike.png",
+            fall: "/assets/raider-brute/fall.png",
             clay: 0x4f8a78,
             glow: 0x8ce8c0,
         },
         iso::combat::RaiderKind::King => RaiderArt {
             walk: "/assets/raider-king/walk.png",
             strike: "/assets/raider-king/strike.png",
+            fall: "/assets/raider-king/fall.png",
             clay: 0x4a4468,
             glow: 0xffd35c,
         },

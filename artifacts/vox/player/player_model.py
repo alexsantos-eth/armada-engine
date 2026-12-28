@@ -66,6 +66,8 @@ LEG_SHARE = 0.15
 # pixels kept around what the cells use.
 CHOP_WINDOW = (188, 131, 648, 640)
 FIT_MARGIN = 3
+# The sheets drawn in that window and then cropped to what their poses use.
+FITTED = ("chop_", "throw", "cast")
 TOOL_STEPS = 6          # divisions along each edge of a tool box's faces
 HAND_BAND = 0.3         # the arm's lowest share is the hand, where the fist closes on the handle
 
@@ -416,9 +418,10 @@ def render_cell(job):
     name, row, column = job
     cell, frames, _ = grid_of(name)
     tool = None
+    if name.startswith(FITTED):
+        cell = (CHOP_WINDOW[0], CHOP_WINDOW[1] + CANVAS_TOP, CHOP_WINDOW[2], CHOP_WINDOW[3])
     if name.startswith("chop_"):
         import player_chop
-        cell = (CHOP_WINDOW[0], CHOP_WINDOW[1] + CANVAS_TOP, CHOP_WINDOW[2], CHOP_WINDOW[3])
         tool = (name[len("chop_"):], player_chop.tool_dir(column, name))
     parts, yaw = poses_of("chop" if tool else name, frames)(row, column)
     return row, column, render(parts, yaw, cell, ease_arms=name == "idle", ease_legs=name in ("flip", "jump"),
@@ -467,7 +470,7 @@ def main():
         return
     for name in [a for a in sys.argv[1:] if a != "--lit"] or ["idle", "walk", "jump", "climb", "flip", "swim"]:
         cell, frames, rows = grid_of(name)
-        if name.startswith("chop_"):
+        if name.startswith(FITTED):
             cell = CHOP_WINDOW
         w, h = round(cell[2] * OUT_SCALE), round(cell[3] * OUT_SCALE)
         jobs = [(name, r, c) for r in range(rows) for c in range(frames)]
@@ -480,7 +483,7 @@ def main():
             with ProcessPoolExecutor(max_workers=4) as pool:
                 for row, column, pixels in pool.map(render_cell, jobs, chunksize=4):
                     sheet.paste(Image.fromarray(pixels, "RGBA"), (column * w, row * h))
-            if name.startswith("chop_"):
+            if name.startswith(FITTED):
                 sheet, box = fit_sheet(name, sheet, frames, rows, w, h, box)
             path = os.path.join(SIDECARS, "%s%s.png" % (name, suffix))
             sheet.save(path, optimize=True)

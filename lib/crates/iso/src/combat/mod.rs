@@ -1,4 +1,5 @@
 pub mod arena;
+pub mod blows;
 pub mod catalog;
 pub mod field;
 pub mod hero;
@@ -8,8 +9,10 @@ pub mod shots;
 pub mod sparks;
 pub mod structures;
 pub mod waves;
+pub mod wisp;
 
 pub use arena::*;
+pub use blows::*;
 pub use catalog::*;
 pub use field::*;
 pub use hero::*;
@@ -19,3 +22,4 @@ pub use shots::*;
 pub use sparks::*;
 pub use structures::*;
 pub use waves::*;
+pub use wisp::*;

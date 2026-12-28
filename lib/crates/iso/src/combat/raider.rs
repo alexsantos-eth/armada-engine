@@ -7,15 +7,19 @@ use crate::time::TICKS_PER_SECOND;
 
 /// Ticks a raider takes to push itself out of the ground.
 pub const RISE_TICKS: u32 = 14;
-/// Ticks a fallen raider keeps sinking into its own clay before it is gone.
-pub const FALL_TICKS: u32 = 7;
+/// Ticks a beaten raider flies back and lies before its clay bursts.
+pub const FALL_TICKS: u32 = 13;
 /// Ticks a strike takes, and the one its blow lands on.
 pub const STRIKE_TICKS: u32 = 18;
 pub const STRIKE_LANDS: u32 = 10;
 /// Ticks a raider catches its breath after a strike.
 pub const STRIKE_REST: u32 = 12;
 /// Ticks a hit shows on a raider.
-pub const HURT_TICKS: u32 = 5;
+pub const HURT_TICKS: u32 = 7;
+/// What the shove of the last blow is multiplied by, and the least columns it throws the beaten.
+const FALL_THROW: (f64, f64) = (3.0, 0.75);
+/// Ticks between two bites of the fire on a raider.
+pub const BURN_EVERY: u32 = 8;
 /// Levels a raider's feet climb or drop a tick when its column changes.
 const LEVEL_STEP: f64 = 0.16;
 
@@ -56,6 +60,8 @@ pub struct Raider {
     pub hurt: u32,
     /// The share of its speed it has lost and for how many ticks.
     pub slow: (f64, u32),
+    /// What the fire on it takes each bite and the ticks it still burns.
+    pub burn: (f64, u32),
     /// Ticks until the orbiting coconuts can hit it again.
     pub spun: u32,
     /// The shove of the last hit, spent over the next ticks.
@@ -107,6 +113,7 @@ impl Raider {
             rest: 0,
             hurt: 0,
             slow: (0.0, 0),
+            burn: (0.0, 0),
             spun: 0,
             shove: GridPoint { x: 0.0, y: 0.0 },
         }
@@ -150,7 +157,56 @@ impl Raider {
         if self.health > 0.0 {
             return false;
         }
+        self.topple(from, push);
+        true
+    }
+
+    /// Goes down thrown away from `from`, on its back.
+    fn topple(&mut self, from: GridPoint, push: f64) {
         self.act = RaiderAct::Falling(0);
+        if let Some(away) = direction(from, self.at) {
+            let far = (push * FALL_THROW.0).max(FALL_THROW.1);
+            self.shove = GridPoint {
+                x: away.x * far,
+                y: away.y * far,
+            };
+            self.heading = GridPoint {
+                x: -away.x,
+                y: -away.y,
+            };
+        }
+    }
+
+    /// Sets it on fire: `damage` a bite for `ticks`; the hottest fire holds.
+    pub fn ignite(&mut self, damage: f64, ticks: u32) {
+        if self.stands() && (self.burn.1 == 0 || damage >= self.burn.0) {
+            self.burn = (damage, ticks);
+        }
+    }
+
+    /// Whether it is on fire.
+    pub const fn burns(&self) -> bool {
+        self.burn.1 > 0
+    }
+
+    /// Lets the fire on it bite if it is time; tells whether that beat it.
+    pub fn smoulder(&mut self) -> bool {
+        if !self.burns() {
+            return false;
+        }
+        self.burn.1 -= 1;
+        if !self.burn.1.is_multiple_of(BURN_EVERY) || !self.stands() {
+            return false;
+        }
+        self.health -= self.burn.0;
+        if self.health > 0.0 {
+            return false;
+        }
+        let ahead = GridPoint {
+            x: self.at.x + self.heading.x,
+            y: self.at.y + self.heading.y,
+        };
+        self.topple(ahead, 0.0);
         true
     }
 

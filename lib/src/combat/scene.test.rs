@@ -18,6 +18,7 @@ fn every_raider_has_its_own_sheets() {
     for kind in iso::combat::RAIDER_KINDS {
         let art = raider_art(kind);
         assert!(art.walk.ends_with("walk.png") && art.strike.ends_with("strike.png"));
+        assert!(art.fall.ends_with("fall.png"));
         assert!(!seen.contains(&art.walk));
         seen.push(art.walk);
     }

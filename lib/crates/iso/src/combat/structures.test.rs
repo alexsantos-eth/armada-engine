@@ -46,3 +46,20 @@ fn its_cracks_close_only_in_the_calm() {
     }
     assert_eq!(one.share(&catalog), 1.0);
 }
+
+#[test]
+fn it_puts_itself_together_once_and_kicks_against_its_blow() {
+    let catalog = content();
+    let mut one = tower();
+    assert!(!one.works());
+    let told = (0..BUILD_TICKS + 5)
+        .filter(|_| one.age(&catalog, true))
+        .count();
+    assert!(told == 1 && one.works());
+    one.kick(GridPoint { x: 2.0, y: 9.0 });
+    assert_eq!(
+        (one.recoil, one.aim),
+        (RECOIL_TICKS, GridPoint { x: 0.0, y: 1.0 })
+    );
+    assert!(one.raise(&catalog) && !one.works());
+}

@@ -118,31 +118,40 @@ pub fn rest_of(fragment: &Fragment) -> [f64; 2] {
     ]
 }
 
+/// Where `fragment` is `t` seconds after the blast: columns from the anchor's centre, blocks above its base.
+pub(crate) fn flight_at(fragment: &Fragment, t: f64) -> [f64; 3] {
+    let [x, y, height] = fragment.start;
+    let [vx, vy, throw] = fragment.velocity;
+    let (first, second) = flights(fragment);
+    if t < first {
+        return [
+            x + vx * t,
+            y + vy * t,
+            height + throw * t - 0.5 * DEBRIS_GRAVITY * t * t,
+        ];
+    }
+    let lands = [x + vx * first, y + vy * first];
+    let rebound = (throw - DEBRIS_GRAVITY * first).abs() * DEBRIS_BOUNCE;
+    let s = (t - first).min(second);
+    [
+        lands[0] + vx * DEBRIS_SLIDE * s,
+        lands[1] + vy * DEBRIS_SLIDE * s,
+        (rebound * s - 0.5 * DEBRIS_GRAVITY * s * s).max(0.0),
+    ]
+}
+
+/// Seconds from the blast until `fragment` lies still: its flight and its bounce.
+pub(crate) fn flight_length(fragment: &Fragment) -> f64 {
+    let (first, second) = flights(fragment);
+    first + second
+}
+
 /// How `fragment` looks `ms` after the blast; `None` once it is gone.
 pub fn pose_at(fragment: &Fragment, ms: f64) -> Option<Pose> {
     if !(0.0..DEBRIS_MS).contains(&ms) {
         return None;
     }
-    let t = ms / 1000.0;
-    let [x, y, height] = fragment.start;
-    let [vx, vy, throw] = fragment.velocity;
-    let (first, second) = flights(fragment);
-    let at = if t < first {
-        [
-            x + vx * t,
-            y + vy * t,
-            height + throw * t - 0.5 * DEBRIS_GRAVITY * t * t,
-        ]
-    } else {
-        let lands = [x + vx * first, y + vy * first];
-        let rebound = (throw - DEBRIS_GRAVITY * first).abs() * DEBRIS_BOUNCE;
-        let s = (t - first).min(second);
-        [
-            lands[0] + vx * DEBRIS_SLIDE * s,
-            lands[1] + vy * DEBRIS_SLIDE * s,
-            (rebound * s - 0.5 * DEBRIS_GRAVITY * s * s).max(0.0),
-        ]
-    };
+    let at = flight_at(fragment, ms / 1000.0);
     let (scale, alpha) = look_at(ms)?;
     Some(Pose { at, scale, alpha })
 }
