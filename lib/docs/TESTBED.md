@@ -112,7 +112,7 @@ la escena lo dice.
 { "raid": "turn" }                             // cambia el estilo de lo que se coloca
 { "raid": { "hold": true } }                   // mantiene pulsado el botón de construir (cercas y suelos siguen al andar); false lo suelta
 { "raid": { "put": { "entry": "hut", "look": 1, "at": [8, 14] } } }  // pone gratis una entrada de building.json
-{ "raid": "place" }                            // la construye en la casilla de delante (cuesta material)
+{ "raid": "place" }                            // la confirma: el jugador se aparta y se levanta en su casilla (cuesta material)
 { "raid": "cancel" }                           // deja de colocarla
 { "raid": { "upgrade": { "upgrade": "orbit", "ranks": 3 } } }  // da rangos de una mejora
 { "raid": { "boon": { "kind": "bomb", "at": [10, 13] } } }  // deja un potenciador: "fruit", "magnet" o "bomb"

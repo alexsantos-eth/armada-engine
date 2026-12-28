@@ -520,7 +520,8 @@ impl Game {
         }
         if self.combat.placing.is_some() {
             input.gather_held = false;
-            self.follow_placing();
+            let paused = self.menu_open();
+            self.follow_placing(&mut input.walk, if paused { 0.0 } else { frame_ms });
         }
         self.player.walk = input.walk;
         set_player_run(&mut self.player, input.run);
@@ -633,12 +634,8 @@ impl Game {
 
         let rp = get_player_render_position(&self.player, self.stepper.interpolation_alpha());
 
-        let lean = self.placing_lean(frame_ms);
-        let ahead = GridPoint {
-            x: rp.x + lean.x,
-            y: rp.y + lean.y,
-        };
-        self.camera = camera_after_follow(self.camera, ahead, frame_ms);
+        let middle = GridPoint { x: rp.x, y: rp.y };
+        self.camera = camera_after_follow(self.camera, middle, frame_ms);
         let level =
             self.camera_focus
                 .advance(&rp, self.player.motion, frame_ms, CAMERA_LEVEL_SMOOTH_MS);

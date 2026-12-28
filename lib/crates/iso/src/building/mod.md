@@ -4,7 +4,7 @@ Lo que el jugador puede construir además de las defensas: suelos, plantas, tall
 
 - **Estantes (`BuildGroup`).** La lista va en grupos: `paths` (suelos), `plants`, `workshops` (tienda, herrería…), `decor` y `houses`. Un grupo puede pedir un edificio cerca (`needs`): la decoración, una tienda (`market_stall`); las casas, una herrería (`smithy`). `has_needs` lo busca a `NEEDS_REACH` columnas, y valen tanto los del mundo como los que levantó el jugador.
 - **Entradas (`BuildEntry`).** Una entrada pone una entidad, con uno o varios estilos (`Raised::Looks`: las dieciséis formas de árbol frondoso son una sola fila), o cambia el suelo de una columna (`Raised::Surface`). Todas cuestan material.
-- **Dónde cabe.** `fits_by_hand` usa la regla del editor (`placement_by_hand`) con todos los chunks que toca la huella; `takes_surface` solo acepta suelo seco, sin nada encima y de otro material. `anchor_beside` ancla algo ancho justo al lado del jugador, sea cual sea su tamaño y el lado.
+- **Dónde cabe.** `fits_by_hand` usa la regla del editor (`placement_by_hand`) con todos los chunks que toca la huella; `takes_surface` solo acepta suelo seco, sin nada encima y de otro material. `anchor_under` ancla algo de cualquier tamaño con el jugador en medio y lo sujeta hasta que él se aleja; `way_out` da la casilla de al lado más cercana a la que puede salir (mejor en llano y hacia la cámara, para que lo construido no lo tape) e `is_off` dice si ya dejó libres todas sus casillas.
 - **Desmontar.** `teach_dismantling` enseña al catálogo de items a desmontar cada estilo: devuelve lo mismo que una defensa (`combat::refund_of`), y solo si lo levantó el jugador (`Entity::is_built`); los del mundo siguen como estaban.
 
 Los nombres están en los textos: `building.<id>` y `building.group.<id>.{name,about}`; lo que falta cerca, en `build.needs.<blueprint>`.
@@ -36,5 +36,5 @@ Los nombres están en los textos: `building.<id>` y `building.group.<id>.{name,a
 ### `plan.rs`
 
 - [`has_needs`](plan.rs), [`NEEDS_REACH`](plan.rs) — Si lo que pide un estante está cerca.
-- [`shape_size`](plan.rs), [`anchor_beside`](plan.rs) — Cuánto ocupa una forma y dónde se ancla al lado del jugador.
+- [`shape_size`](plan.rs), [`anchor_under`](plan.rs), [`is_off`](plan.rs), [`way_out`](plan.rs), [`ANCHOR_HOLDS`](plan.rs) — Cuánto ocupa una forma, dónde se ancla bajo el jugador, si él ya salió de ella y por dónde sale.
 - [`fits_by_hand`](plan.rs), [`takes_surface`](plan.rs) — Si cabe una entidad (y a qué nivel) o si se puede cambiar el suelo.

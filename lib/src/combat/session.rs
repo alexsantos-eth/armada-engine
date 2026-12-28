@@ -80,7 +80,7 @@ pub(super) fn point_of(cell: WorldCoord) -> GridPoint {
 }
 
 /// The way from `from` to `to`, one long, or nowhere when they are the same point.
-fn way_to(from: GridPoint, to: GridPoint) -> GridPoint {
+pub(super) fn way_to(from: GridPoint, to: GridPoint) -> GridPoint {
     iso::combat::direction(from, to).unwrap_or_default()
 }
 

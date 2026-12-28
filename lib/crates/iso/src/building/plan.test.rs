@@ -71,27 +71,74 @@ fn a_road_goes_over_bare_dry_ground_only() {
     assert!(!takes_surface(&manager, cell(5, 5), road));
 }
 
+/// A point of the ground.
+const fn point(x: f64, y: f64) -> crate::projection::GridPoint {
+    crate::projection::GridPoint { x, y }
+}
+
+const SIZES: [(i32, i32); 5] = [(1, 1), (2, 1), (1, 3), (3, 3), (4, 2)];
+
 #[test]
-fn what_is_wide_stands_right_beside_the_player_on_any_side() {
-    let under = cell(10, 10);
-    for size in [(1, 1), (2, 1), (1, 3), (3, 3), (4, 2)] {
-        for side in [
-            (1, 0),
-            (-1, 0),
-            (0, 1),
-            (0, -1),
-            (1, 1),
-            (-1, 1),
-            (1, -1),
-            (-1, -1),
-        ] {
-            let at = anchor_beside(under, side, size);
-            let (last_x, last_y) = (at.x + size.0 - 1, at.y + size.1 - 1);
-            let gap = |from: i32, first: i32, last: i32| (first - from).max(from - last).max(0);
-            let far = gap(under.x, at.x, last_x).max(gap(under.y, at.y, last_y));
-            assert_eq!(far, 1, "{size:?} towards {side:?}");
+fn what_is_placed_has_the_player_in_its_middle() {
+    for size in SIZES {
+        for step in 0..30 {
+            let from = point(10.0 + f64::from(step) * 0.11, 10.0 - f64::from(step) * 0.07);
+            let at = anchor_under(from, size, None);
+            let under = crate::player::physics::get_player_column(from);
+            assert!(
+                (at.x..at.x + size.0).contains(&under.x),
+                "{size:?} {from:?}"
+            );
+            assert!(
+                (at.y..at.y + size.1).contains(&under.y),
+                "{size:?} {from:?}"
+            );
+            assert!(!is_off(from, at, size));
         }
     }
+}
+
+#[test]
+fn it_follows_only_when_the_player_is_well_off_its_cell() {
+    let first = cell(10, 10);
+    let mut held = first;
+    let mut walked = 0.0;
+    while held == first {
+        walked += 0.01;
+        held = anchor_under(point(10.0 + walked, 10.0), (1, 1), Some(held));
+    }
+    assert_eq!(held, cell(11, 10));
+    assert!(walked > 0.5 + ANCHOR_HOLDS - 0.02, "{walked}");
+    for back in [10.75, 10.6, 10.45, 10.35, 10.5] {
+        held = anchor_under(point(back, 10.0), (1, 1), Some(held));
+        assert_eq!(held, cell(11, 10), "{back}");
+    }
+}
+
+#[test]
+fn walking_to_the_way_out_leaves_all_its_cells_free() {
+    for size in SIZES {
+        let from = point(10.2, 9.9);
+        let at = anchor_under(from, size, None);
+        let out = way_out(from, at, size, |_| Some(0)).unwrap();
+        assert!(is_off(point(f64::from(out.x), f64::from(out.y)), at, size));
+    }
+}
+
+#[test]
+fn the_way_out_is_the_nearest_one_the_player_can_take() {
+    let (from, at) = (point(10.0, 10.0), cell(10, 10));
+    let open = way_out(from, at, (1, 1), |_| Some(0)).unwrap();
+    assert_eq!(
+        open.x + open.y,
+        21,
+        "towards the viewer when all are as near"
+    );
+    let back = way_out(from, at, (1, 1), |to| (to.x < 10).then_some(0));
+    assert_eq!(back, Some(cell(9, 10)));
+    let flat = way_out(from, at, (1, 1), |to| Some(i32::from(to.x + to.y > 20)));
+    assert_eq!(flat.map(|to| to.x + to.y), Some(19), "rather than climbing");
+    assert_eq!(way_out(from, at, (1, 1), |_| None), None);
 }
 
 #[test]

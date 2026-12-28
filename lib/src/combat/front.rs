@@ -46,8 +46,6 @@ pub(crate) struct Front {
     pub(crate) shelf: Shelf,
     /// Whether a scripted run holds the button that builds.
     pub(crate) scripted_hold: bool,
-    /// How far the camera leans towards it, in columns.
-    pub(crate) lean: GridPoint,
     /// The upgrade menu a new level opens.
     pub(crate) menu: LevelMenu,
     /// The health bars of this frame, gathered while the figures are laid out.
@@ -81,7 +79,6 @@ impl Front {
             placing: None,
             shelf: Shelf::default(),
             scripted_hold: false,
-            lean: GridPoint { x: 0.0, y: 0.0 },
             menu: LevelMenu::default(),
             bars: Vec::new(),
             feeling: Feeling::default(),
