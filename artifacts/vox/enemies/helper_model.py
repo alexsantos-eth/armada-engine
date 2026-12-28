@@ -6,15 +6,20 @@
 #   healer   a wreath of flowers and a cream apron; pushes its cure out with the palm
 #   mason    a yellow helmet, a leather apron and a hammer in the hand; swings it
 #
-# Two sheets each, `walk` and `strike` (its trade), at a smaller share of the player's resolution than
-# the raiders: they are drawn smaller and there are few of them.
+# The sheets of each: `walk` and `strike` (its trade), and `idle`, `jump`, `climb` and `swim`, posed by the
+# player's own generators, so a helper does all that the player does. They are drawn at a smaller share of the
+# player's resolution than the raiders, and those four in 8 facings instead of 16.
 #
 #   python3 helper_model.py --cell healer walk 14 3 out.png    one cell, for looking at
-#   python3 helper_model.py [slinger healer mason]             the sheets → lib/assets/helper-<kind>/*.png
+#   python3 helper_model.py [slinger healer mason] [idle …]    the sheets → lib/assets/helper-<kind>/*.png
 import math
 
 import enemy_model as em
 from enemy_model import ARM_R, BODY, HEAD, vp
+import player_climb  # noqa: E402
+import player_idle  # noqa: E402
+import player_jump  # noqa: E402
+import player_swim  # noqa: E402
 
 K = 0.6
 EYE, SPARK = "#2b2230", "#fff8ea"
@@ -79,6 +84,16 @@ em.KINDS = {"slinger": slinger, "healer": healer, "mason": mason}
 em.FOLDER = "helper-%s"
 em.K = K
 del em.COLUMNS["fall"]
+em.PLAYER_POSES = {
+    "idle": lambda column, yaw: player_idle.pose(column / player_idle.FRAMES, yaw),
+    "jump": lambda column, yaw: player_jump.pose(column),
+    "climb": lambda column, yaw: player_climb.pose(column),
+    "swim": lambda column, yaw: player_swim.pose(column),
+}
+em.TURNS = dict.fromkeys(em.PLAYER_POSES, 2)
+em.COLUMNS.update(idle=player_idle.FRAMES, jump=player_jump.FRAMES, climb=player_climb.FRAMES,
+                  swim=len(player_swim.POSES))
+em.GROUPS = [["walk", "strike"], *([sheet] for sheet in em.PLAYER_POSES)]
 
 if __name__ == "__main__":
     em.main()

@@ -89,19 +89,49 @@ fn every_blow_shows_something() {
     }
 }
 
+/// The wake left by a player of trail `rank` that runs two columns to the east.
+fn wake_of(rank: u8) -> Fx {
+    let mut fx = Fx::default();
+    for step in 0..=20 {
+        let x = HERE.x + 0.1 * f64::from(step);
+        fx.wake(VoxelAt { x, ..HERE }, rank);
+        fx.advance(16.0);
+    }
+    fx
+}
+
 #[test]
-fn the_trail_of_the_player_shoots_sparks_back_and_more_with_each_rank() {
-    let shed = |rank| {
-        let mut fx = Fx::default();
-        for _ in 0..20 {
-            fx.wake(HERE, EAST, (rank, 16.0));
-        }
-        fx
+fn the_wake_hangs_all_along_the_way_of_the_player_as_wide_as_its_body() {
+    let (first, last) = (wake_of(1), wake_of(5));
+    assert!(first.live() > 25 && last.live() > first.live() * 3 / 2);
+    let spread = |axis: usize| {
+        let along = last.motes.iter().map(|mote| mote.at[axis]);
+        along.clone().fold(f64::MIN, f64::max) - along.fold(f64::MAX, f64::min)
     };
-    let (first, last) = (shed(1), shed(5));
-    assert!(first.live() > 10 && last.live() > first.live() * 3 / 2);
-    assert!(last.motes.iter().all(|mote| mote.speed[0] > 0.0));
-    assert!(last.motes.iter().all(|mote| mote.floor < HERE.height));
+    assert!(spread(0) > 1.6, "along the way");
+    assert!((0.25..0.9).contains(&spread(1)), "to the sides");
+    assert!(spread(2) > 0.4, "up the body");
+    let slow = |mote: &Mote| mote.speed[0].hypot(mote.speed[1]) < 0.9;
+    assert!(
+        last.motes.iter().all(slow),
+        "it hangs, it does not shoot out"
+    );
+}
+
+#[test]
+fn a_leap_or_a_rest_leaves_no_wake() {
+    let mut fx = Fx::default();
+    fx.wake(HERE, 5);
+    fx.wake(
+        VoxelAt {
+            x: HERE.x + 9.0,
+            ..HERE
+        },
+        5,
+    );
+    fx.rest_wake();
+    fx.wake(HERE, 5);
+    assert_eq!(fx.live(), 0);
 }
 
 #[test]

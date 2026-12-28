@@ -19,6 +19,8 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 - [`frame`](sprites.rs) — El frame de la pose `pose` en la fila de `facing`, con ambos ajustados a la cuadrícula.
   - Firma: `pub fn frame(&self, facing: usize, pose: usize) -> SpriteFrame {`
 
+- [`rows`](sprites.rs) — En cuántas direcciones está dibujada.
+  - Firma: `pub fn rows(&self) -> usize {`
 - [`columns`](sprites.rs) — Cuántas poses tiene una fila.
   - Firma: `pub fn columns(&self) -> usize {`
 

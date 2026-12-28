@@ -3,12 +3,14 @@ use iso::combat::{
     Ailment, BoonKind, POISE_TICKS, RaiderAct, RaiderKind, ShotKind, Upgrade, WispAct, direction,
 };
 use iso::grid::{WorldCoord, to_chunk_coord};
-use iso::player::physics::get_player_column;
+use iso::player::physics::{get_player_column, get_player_render_position};
 use iso::projection::{GridPoint, ScreenPoint};
+use iso::scene_order::PlayerSheet;
 use macroquad::prelude::Color;
 
 use super::bars::Bar;
 use super::fx::{FIRE, LAMPS_MAX, LEAF, TEAL, over};
+use super::helper_view::row_of;
 use super::lumps::{collect_fireball, collect_shot, collect_spark};
 use super::raider_view::RaiderSheet;
 use super::stance::{Stance, posed, stance_of};
@@ -22,7 +24,7 @@ use crate::game::Game;
 use crate::game::config::{HELPER_SCALE, HELPER_SIZE, RAIDER_SCALE, helper_art, raider_art};
 use crate::game::frame::FrameView;
 use crate::game::ground::WaterField;
-use crate::game::scene::{Figure, PieceShadow, player_feet, scale_player_layout};
+use crate::game::scene::{Figure, PieceShadow, helper_sheets, player_feet, scale_player_layout};
 
 /// The tint of a raider stuck in resin.
 const RESIN_TINT: (f32, f32, f32) = (1.0, 0.84, 0.5);
@@ -58,9 +60,6 @@ const BOON_LEAP: (f64, f64) = (9.0, 0.7);
 const BOON_FLOATS: (f64, f64, f64) = (0.18, 0.05, 6.0);
 /// Blocks over its foot the middle of a boon is.
 const BOON_MIDDLE: f64 = 0.16;
-/// Columns behind the player and blocks over its feet the sparks of its trail leave from.
-const TRAIL_BACK: f64 = 0.24;
-const TRAIL_LIFT: f64 = 0.24;
 /// The pace under which the player counts as standing.
 const STILL: f64 = 0.05;
 /// How wide a brute's bar and the king's are against the player's.
@@ -267,6 +266,7 @@ impl Game {
                 elevation: level,
                 lift: pose.lift,
                 tint,
+                swim: None,
             };
             self.push_figure(figure, water, (projection, phase));
             if self.night_share > 0.0 {
@@ -282,33 +282,50 @@ impl Game {
         let phase = self.baked_phase();
         for index in 0..self.combat.fight.helpers().len() {
             let helper = &self.combat.fight.helpers()[index];
-            let (at, level) = helper.shown(alpha);
+            let shown = get_player_render_position(&helper.body, alpha);
+            let swim = helper.body.swim.as_ref();
+            let swim = swim.map(|swim| (swim.depth, swim.level));
+            let art = helper_art(helper.kind);
+            let sheets = helper_sheets(&self.atlas, art);
             let pose = self
                 .combat
                 .helpers
-                .advance(helper, at, (HELPER_SIZE, view.frame_ms));
-            let art = helper_art(helper.kind);
-            let Some(sheet) = self
-                .atlas
-                .sheet(if pose.works { art.work } else { art.walk })
-            else {
+                .advance(helper, (shown, alpha), (sheets, view.frame_ms));
+            let Some(sheet) = self.atlas.sheet(match pose.sheet {
+                None => art.work,
+                Some(PlayerSheet::Idle) => art.idle,
+                Some(PlayerSheet::Jump) => art.jump,
+                Some(PlayerSheet::Climb) => art.climb,
+                Some(PlayerSheet::Swim) => art.swim,
+                Some(_) => art.walk,
+            }) else {
                 continue;
             };
+            let at = GridPoint {
+                x: shown.x,
+                y: shown.y,
+            };
+            let level = shown.elevation + shown.height;
             let feet = player_feet(at, level, projection);
-            let layout = ink_layout(feet, sheet.ink.scaled(HELPER_SCALE), projection.tile_width);
+            let layout = scale_player_layout(
+                ink_layout(feet, sheet.ink.scaled(HELPER_SCALE), projection.tile_width),
+                feet,
+                pose.scale,
+            );
             let chunk = to_chunk_coord(get_player_column(at));
             if !self.manager.is_visible(chunk) || !SpriteAtlas::on_screen(layout) {
                 continue;
             }
             let figure = Figure {
                 texture: sheet.texture,
-                frame: sheet.frame(pose.facing, pose.pose),
+                frame: sheet.frame(row_of(pose.facing, sheet.rows()), pose.pose),
                 layout,
                 feet,
                 at,
-                elevation: level,
-                lift: 0.0,
+                elevation: shown.elevation,
+                lift: shown.height,
                 tint: Color::new(1.0, 1.0, 1.0, 1.0),
+                swim,
             };
             self.push_figure(figure, water, (projection, phase));
             if self.night_share > 0.0 {
@@ -516,26 +533,20 @@ impl Game {
         }
     }
 
-    /// Has the player on the move shed the sparks of its trail while a raid lasts.
+    /// Has the player on the move leave the sparks of its trail behind while a raid lasts.
     fn shed_sparks(&mut self, view: &FrameView) {
         let rank = self.combat.fight.hero.rank(Upgrade::Trail);
         let pace = self.player.walk;
-        let long = pace.x.hypot(pace.y);
-        if rank == 0 || long < STILL || !self.combat.fight.raids.raging() || self.hide_player {
-            return;
+        let still = pace.x.hypot(pace.y) < STILL;
+        if rank == 0 || still || !self.combat.fight.raids.raging() || self.hide_player {
+            return self.combat.fx.rest_wake();
         }
-        let back = GridPoint {
-            x: -pace.x / long,
-            y: -pace.y / long,
+        let at = GridPoint {
+            x: view.rp.x,
+            y: view.rp.y,
         };
-        let from = GridPoint {
-            x: view.rp.x + back.x * TRAIL_BACK,
-            y: view.rp.y + back.y * TRAIL_BACK,
-        };
-        let height = view.rp.elevation + view.rp.height + TRAIL_LIFT;
-        self.combat
-            .fx
-            .wake(over(from, height), back, (rank, view.frame_ms));
+        let feet = view.rp.elevation + view.rp.height;
+        self.combat.fx.wake(over(at, feet), rank);
     }
 
     /// Gathers the bars of the player and of the structures that are hurt.

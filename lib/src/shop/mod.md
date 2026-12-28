@@ -35,6 +35,6 @@ La tienda abierta no se guarda: solo la cartera (`systems.economy`) y lo que cam
 
 ### `layout.rs`
 
-- [`ShopLayout::new`](layout.rs) — Panel centrado, pestañas, botón de cierre, filas visibles (hasta 6, con desplazamiento que sigue al cursor) y pie.
+- [`ShopLayout::new`](layout.rs) — Panel centrado, pestañas, botón de cierre, filas visibles (hasta 6, altas para un nombre y dos líneas debajo, con desplazamiento que sigue al cursor) y pie.
   - Firma: `pub(crate) fn new(width: f32, height: f32, count: usize, cursor: usize) -> Self {`
 - [`ShopLayout::hit`](layout.rs) — Sobre qué está un punto (`Hit`): pestaña, fila, cierre, panel o fuera.

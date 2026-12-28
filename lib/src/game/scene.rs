@@ -20,11 +20,11 @@ use crate::effects::ambient::SpawnEnv;
 use crate::effects::emitters::EffectSpot;
 use crate::effects::fire::FireSpot;
 use crate::game::config::{
-    BAND_BLEED, ENTITY_LAYER, NpcArt, PLAYER_BEHIND_LAYER, PLAYER_CAST_SHEET, PLAYER_CLIMB_SHEET,
-    PLAYER_FLIP_SHEET, PLAYER_FRONT_LAYER, PLAYER_GATHER_SHEET, PLAYER_IDLE_SHEET,
-    PLAYER_JETPACK_DEPTH, PLAYER_JETPACK_SHEET, PLAYER_JUMP_SHEET, PLAYER_SCALE, PLAYER_SWIM_SHEET,
-    PLAYER_THROW_SHEET, PLAYER_THROW_WALK_SHEET, PLAYER_WALK_SHEET, PLAYER_XRAY, SceneMetrics,
-    TURRET_DEPTH, chop_sheet,
+    BAND_BLEED, ENTITY_LAYER, HelperArt, NpcArt, PLAYER_BEHIND_LAYER, PLAYER_CAST_SHEET,
+    PLAYER_CLIMB_SHEET, PLAYER_FLIP_SHEET, PLAYER_FRONT_LAYER, PLAYER_GATHER_SHEET,
+    PLAYER_IDLE_SHEET, PLAYER_JETPACK_DEPTH, PLAYER_JETPACK_SHEET, PLAYER_JUMP_SHEET, PLAYER_SCALE,
+    PLAYER_SWIM_SHEET, PLAYER_THROW_SHEET, PLAYER_THROW_WALK_SHEET, PLAYER_WALK_SHEET, PLAYER_XRAY,
+    SceneMetrics, TURRET_DEPTH, chop_sheet,
 };
 use crate::game::frame::FrameView;
 use crate::game::ground::{WaterField, WaterStamp};
@@ -101,6 +101,27 @@ pub(crate) fn player_sheets(atlas: &SpriteAtlas) -> crate::player::player_view::
     }
 }
 
+/// How many poses the sheets of a helper hold, out of the atlas.
+pub(crate) fn helper_sheets(
+    atlas: &SpriteAtlas,
+    art: HelperArt,
+) -> crate::player::player_view::PlayerSheets {
+    let columns = |source| atlas.sheet(source).map(|sheet| sheet.columns());
+    crate::player::player_view::PlayerSheets {
+        climb_poses: columns(art.climb).map(|columns| columns as i32),
+        swim_poses: columns(art.swim).map(|columns| columns as i32),
+        ..npc_sheets(
+            atlas,
+            NpcArt {
+                walk: art.walk,
+                idle: art.idle,
+                jump: Some(art.jump),
+                shadow_scale: 1.0,
+            },
+        )
+    }
+}
+
 /// How many poses an animal's sheets hold, out of the atlas: a walk sheet whose first column stands.
 pub(crate) fn npc_sheets(
     atlas: &SpriteAtlas,
@@ -144,6 +165,8 @@ pub(crate) struct Figure {
     /// Blocks it is off the ground.
     pub(crate) lift: f64,
     pub(crate) tint: Color,
+    /// How deep a swimmer is under the surface, and the level of that surface; `None` on land.
+    pub(crate) swim: Option<(f64, f64)>,
 }
 
 /// The player's depth key for this frame.
@@ -1735,6 +1758,7 @@ impl Game {
                     elevation: rp.elevation,
                     lift: rp.height,
                     tint: crate::npc::npc_view::coat_color(look.tint),
+                    swim: None,
                 },
                 water,
                 (projection, phase),
@@ -1760,21 +1784,21 @@ impl Game {
             elevation,
             lift,
             tint,
+            swim,
         } = figure;
         let key = self.figure_draw_key(at, elevation, projection.tile_height);
         let (left, top) = (layout.x, layout.y);
         let (right, bottom) = (left + layout.width, top + layout.height);
-        Self::push_silhouette_shadow(
-            (&self.manager, self.shadows.as_ref(), &mut self.draws),
-            (
-                texture,
-                frame,
-                [(left, top), (right, top), (right, bottom), (left, bottom)],
-            ),
-            feet,
-            (at.x, at.y, elevation + lift),
-            (projection, phase),
-        );
+        let quad = [(left, top), (right, top), (right, bottom), (left, bottom)];
+        if swim.is_none() {
+            Self::push_silhouette_shadow(
+                (&self.manager, self.shadows.as_ref(), &mut self.draws),
+                (texture, frame, quad),
+                feet,
+                (at.x, at.y, elevation + lift),
+                (projection, phase),
+            );
+        }
         let shade = self.shadows.as_ref().and_then(|shadows| {
             let receiver =
                 shadow_view::receiver_of(layout, feet, (at.x + 0.5, at.y + 0.5), elevation + lift);
@@ -1802,6 +1826,13 @@ impl Game {
                 |x, y| water.at(x, y),
                 &mut self.draws,
             );
+        }
+        if let Some((depth, level)) = swim {
+            keep_swimmer_over_water(&mut self.draws, key, level);
+            let waves = (self.wind_ms, submersion(depth));
+            self.draws
+                .extend(submerged_halves(key, texture, frame, layout, quad, waves));
+            return;
         }
         let draw = match shade {
             Some(shade) => SpriteDraw::shaded(key, texture, frame, layout, shade),

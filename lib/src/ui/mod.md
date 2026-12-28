@@ -137,9 +137,18 @@ La mochila, la brújula y el reloj se pintan antes que el panel de la mochila, y
 - `pack_draw.rs` — `draw_pack` la pinta con las piezas del kit (`hotbar`, `shop_row`, `badge`, los slots de la barra). Con el panel abierto el icono de la mochila se esconde: la X cierra. Tocar o hacer clic en una pestaña la muestra; tocar la X o fuera del panel cierra (`ClayHud::update_inventory`).
 - Mientras el panel o la tienda están abiertos el jugador no se mueve ni actúa (`Game::menu_open`) y el mundo se desenfoca detrás; los iconos flotantes de los mercados se dibujan dentro de la escena para que ese blur también los alcance. En escritorio es igual: la barra de slots de siempre se retiró y el inventario es el icono de la mochila (arriba a la derecha) que abre este mismo panel con un clic, con la tecla `I` (que también lo cierra) y `Esc` lo cierra. El botón de acción se esconde mientras el panel está abierto.
 
+### `text.rs`
+
+Cómo se escribe cualquier texto que pueda no caber: **primero más líneas, después letra más pequeña**. Nadie más encoge texto.
+
+- `TextBlock::fit(skin, texto, tamaño, (ancho, alto))` — Parte el texto en líneas a su tamaño y solo lo encoge (hasta `SHRINKS`) si esas líneas no caben en el alto; `height`, `width` y `draw` lo colocan.
+- `draw_text_in` — Un texto centrado en el alto de una caja, a la izquierda o en el medio (`Align`).
+- `draw_text_pair` — Un nombre y lo que se cuenta debajo, juntos en una caja (filas de tienda y herramientas).
+- `wrap_lines` — El corte en líneas, puro; también lo usa la pantalla de carga.
+
 ### Toasts
 
 - `toast.rs` — Notas breves con icono que bajan desde arriba, se quedan `LIFE_MS` (2,8 s) y se desvanecen solas. `Toasts::push(Toast)` las muestra (máximo cuatro; la más vieja sale), `advance(frame_ms)` las envejece, `toast_pose(age_ms)` da su opacidad y desplazamiento. `Toast::new(icono, texto)` + `with_coins(monto, ganadas)` + `warning()`. El icono es un item (`ToastIcon::Item`) o una pieza del kit (`ToastIcon::Piece`, p. ej. las herramientas). Cualquier parte del juego puede lanzar una: `game.toasts.push(…)`. Lo puro va probado en `toast.test.rs`.
 - `combat_draw.rs` — Pinta lo del combate con piezas del kit: `draw_bars` (vida, `progress_life`, y la bolita de su estado, `ail_burn`, `ail_venom` o `ail_daze`) y `draw_xp` (experiencia, `progress_xp`), `draw_level_menu` (tarjetas de mejora) y `draw_builds` (lista de construir). La disposición y los datos son de [`combat`](../combat/mod.md). En pestañas estrechas `draw_pack` pone un icono en vez del nombre.
 - `menu_draw.rs` — `draw_maker_menu` pinta los menús del editor `/maker` (engranaje, panel, fichas, fichas con la vista previa del sprite, campo de búsqueda, interruptores y teclas) desde los `Widget` que dispone `maker::menu`, con las piezas `gear`, `hotbar`, `shop_row*`, `slot*`, `field*`, `switch_*`, `key*` y `badge` del kit; la vista previa sale del atlas con `SpriteAtlas::draw`. Sin kit cae a rectángulos simples.
-- `toast_draw.rs` — `draw_toasts` las pinta de arriba abajo, centradas, con las piezas `toast` (crema) y `toast_warning` (roja) del kit. Hoy las usa la tienda al vender y comprar.
+- `toast_draw.rs` — `draw_toasts` las pinta de arriba abajo, centradas, con las piezas `toast` (crema) y `toast_warning` (roja) del kit. Un texto largo ocupa hasta tres líneas y la nota crece con él (`toast_height`). Hoy las usa la tienda al vender y comprar.

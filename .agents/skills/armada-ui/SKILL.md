@@ -135,6 +135,8 @@ cambia el flujo. Sube la versión (`armada-engine-dev`, Versionado).
 - [ ] El aspecto está en el CSS del kit (tokens, `.ac-*`) y se ve en el catálogo `/ui/`.
 - [ ] La pieza está en `export.html`, exportada a `content/ui/` y en `REQUIRED_PIECES`.
 - [ ] Layout, curvas y estado son puros y tienen test; `draw.rs` solo pinta.
+- [ ] Un texto largo se parte en líneas antes que encogerse: `ui/text.rs` (`draw_text_in`, `draw_text_pair`,
+      `TextBlock`), con caja de alto suficiente para dos líneas.
 - [ ] Todos los textos nuevos están en `en.json` y `es.json` (`iso::i18n`), con tamaño que aguante el idioma más largo.
 - [ ] Nada de HTML sobre el canvas; nada de colores o formas inventados en Rust.
 - [ ] Visto en nativo (escena) y en web (escritorio y, si aplica, móvil emulado).

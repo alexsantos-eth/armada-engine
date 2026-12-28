@@ -135,15 +135,6 @@ pub(super) fn draw_icon(texture: &Texture2D, rect: Rect, alpha: f32) {
     );
 }
 
-/// The largest font size up to `size` at which `text` fits in `room` pixels, never below a readable minimum.
-pub(super) fn fit_size(skin: &ClaySkin, text: &str, size: f32, room: f32) -> f32 {
-    let width = text_width(skin, text, size);
-    if width <= room || width <= 0.0 {
-        return size;
-    }
-    (size * room / width).floor().max(size * 0.6).max(10.0)
-}
-
 /// The glyph size to rasterise for a line `size` tall and the scale that brings it to `size`.
 fn raster(size: f32) -> (u16, f32) {
     let rasterised = size.ceil().max(1.0);

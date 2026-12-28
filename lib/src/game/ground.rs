@@ -48,6 +48,14 @@ impl PlayerGround for ChunkGround<'_> {
 const RAIDER_BLOCK: f64 = 0.45;
 
 impl iso::combat::ArenaGround for ChunkGround<'_> {
+    fn column_under(&self, x: i32, y: i32) -> Option<TerrainColumn> {
+        self.column_at(x, y)
+    }
+
+    fn bodies_on(&self, x: i32, y: i32) -> Vec<PlayerObstacle> {
+        self.occupancy_at(x, y)
+    }
+
     fn level_at(&self, x: i32, y: i32) -> Option<i32> {
         self.manager
             .column_at(x, y)

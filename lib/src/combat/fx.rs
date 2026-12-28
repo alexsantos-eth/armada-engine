@@ -54,11 +54,18 @@ const BOLTS_MAX: usize = 8;
 const SKY: f64 = 5.0;
 /// How wide the breath of a flame tower opens, in radians to each side.
 const BREATH_OPENS: f64 = 0.5;
-/// Sparks a second the player's trail sheds and what each rank adds, and the blocks they fall to the ground.
-const WAKE_RATE: (f64, f64) = (70.0, 28.0);
-const WAKE_FALL: f64 = 0.2;
-/// Seconds of its way the tail of a spark spans.
-const STREAK_S: f64 = 0.085;
+/// Sparks the player leaves behind for every column it covers, and what each rank of its trail adds.
+const WAKE_RATE: (f64, f64) = (15.0, 5.0);
+/// How far to each side of its way and how high over its feet they hang: the room its body takes.
+const WAKE_WIDE: f64 = 0.27;
+const WAKE_TALL: (f64, f64) = (0.06, 0.8);
+/// The longest way between two frames that still leaves sparks, in columns.
+const WAKE_LEAP: f64 = 1.6;
+/// Seconds of its way a spark of the wake spans, and how fast it glimmers, in radians a second.
+const WAKE_STREAK_S: f64 = 0.3;
+const WAKE_GLIMMER: f64 = 17.0;
+/// The tones a spark of the wake cools through.
+const WAKE_TONES: [Glow; 3] = [GOLD, FIRE, (0xffb070, 0xe8562a)];
 /// The clay thrown up by the ground and by rock.
 const EARTH: [u32; 2] = [0x8a6a4a, 0x6f5236];
 const ROCK: [u32; 2] = [0xa7a49b, 0x86837c];
@@ -81,8 +88,8 @@ const FLAMES: [[u32; 3]; 3] = [
 enum Look {
     /// A point of light with a halo.
     Ember(Glow),
-    /// A spark drawn out along its way, its tail dying.
-    Streak(Glow),
+    /// A spark of the player's wake: it hangs where it was left, glimmers and cools.
+    Wake,
     /// A round lump of clay.
     Clay(u32),
     /// A round lump of flame that turns to smoke.
@@ -157,6 +164,8 @@ pub(crate) struct Fx {
     owed: f64,
     /// Sparks owed by the player's trail, in fractions of one.
     owed_sparks: f64,
+    /// Where the player last left sparks.
+    wake_from: Option<VoxelAt>,
     rng: u64,
 }
 
@@ -169,6 +178,7 @@ impl Default for Fx {
             bolts: Vec::new(),
             owed: 0.0,
             owed_sparks: 0.0,
+            wake_from: None,
             rng: 0xB1A5_7ED0_C1A7_0001,
         }
     }
@@ -280,25 +290,46 @@ impl Fx {
         }
     }
 
-    /// The sparks the player's trail of `rank` sheds in `elapsed_ms`: they shoot back, fall and bounce.
-    pub(crate) fn wake(&mut self, at: VoxelAt, back: GridPoint, (rank, elapsed_ms): (u8, f64)) {
-        let rate = WAKE_RATE.0 + WAKE_RATE.1 * f64::from(rank);
-        self.owed_sparks += rate * elapsed_ms.clamp(0.0, STEP_MAX_MS) / 1000.0;
+    /// The sparks a trail of `rank` leaves hanging along the way of the player, whose feet are now at `at`.
+    pub(crate) fn wake(&mut self, at: VoxelAt, rank: u8) {
+        let Some(from) = self.wake_from.replace(at) else {
+            return;
+        };
+        let (dx, dy) = (at.x - from.x, at.y - from.y);
+        let long = dx.hypot(dy);
+        if long > WAKE_LEAP || long < 1e-6 {
+            return;
+        }
+        let way = GridPoint {
+            x: dx / long,
+            y: dy / long,
+        };
+        self.owed_sparks += (WAKE_RATE.0 + WAKE_RATE.1 * f64::from(rank)) * long;
         while self.owed_sparks >= 1.0 {
             self.owed_sparks -= 1.0;
-            let (out, side) = (self.range(1.4, 4.6), self.range(-1.1, 1.1));
+            let along = self.unit();
+            let aside = (self.range(-1.0, 1.0) + self.range(-1.0, 1.0)) / 2.0;
+            let lift = self.range(WAKE_TALL.0, WAKE_TALL.1);
+            let spot = VoxelAt {
+                x: from.x + dx * along - way.y * aside * WAKE_WIDE,
+                y: from.y + dy * along + way.x * aside * WAKE_WIDE,
+                height: from.height + (at.height - from.height) * along + lift,
+            };
+            let (drawn, spread) = (self.range(0.1, 0.6), aside * 0.24);
             let speed = [
-                back.x * out - back.y * side,
-                back.y * out + back.x * side,
-                self.range(0.4, 2.8),
+                way.x * drawn - way.y * spread,
+                way.y * drawn + way.x * spread,
+                self.range(-0.06, 0.26),
             ];
-            let tones = if self.unit() < 0.3 { GOLD } else { FIRE };
-            let shape = (self.range(0.016, 0.034), 0.8, 1.9, self.range(300.0, 760.0));
-            self.push(Look::Streak(tones), at, speed, shape);
-            if let Some(spark) = self.motes.last_mut() {
-                spark.floor = at.height - WAKE_FALL;
-            }
+            let life = self.range(700.0, 2000.0) * (1.15 - 0.45 * aside.abs());
+            let shape = (self.range(0.014, 0.036), 0.0, 1.5, life);
+            self.push(Look::Wake, spot, speed, shape);
         }
+    }
+
+    /// The player stands: its wake goes on from wherever it sets off again.
+    pub(crate) fn rest_wake(&mut self) {
+        self.wake_from = None;
     }
 
     /// A stone or a dart arrives: a glint, sparks and splinters of `clay`.
@@ -738,15 +769,18 @@ impl Mote {
             Look::Ember(tones) => {
                 push_ember((key, at), self.size * shrink, tones, projection, emissive);
             }
-            Look::Streak(tones) => {
-                let behind = |axis: usize| self.at[axis] - self.speed[axis] * STREAK_S;
+            Look::Wake => {
+                let behind = |axis: usize| self.at[axis] - self.speed[axis] * WAKE_STREAK_S;
                 let tail = VoxelAt {
                     x: behind(0),
                     y: behind(1),
                     height: behind(2),
                 };
+                let beat = self.age_ms / 1000.0 * WAKE_GLIMMER + self.life_ms;
+                let size = self.size * shrink * (0.72 + 0.28 * beat.sin());
+                let tones = WAKE_TONES[((life * 3.0) as usize).min(WAKE_TONES.len() - 1)];
                 let line = (screen_of(at, projection), screen_of(tail, projection));
-                push_streak(key, line, self.size * shrink, tones, projection, emissive);
+                push_streak(key, line, size, tones, projection, emissive);
             }
             Look::Clay(tone) => draws.push(lump(
                 Lump {
@@ -941,9 +975,11 @@ fn push_streak(
         });
         emissive.push(SpriteDraw::glow(key, quads.to_vec(), tone).hidden_by_scene(None));
     };
-    layer(half * 2.6, 0.8, colour(body, 0.28));
     layer(half, 1.0, colour(body, 1.0));
     layer(half * 0.55, 0.6, colour(core, 1.0));
+    let reach = half * SPARK_HALO.0;
+    let halo = soft_glow::spot(head, (reach, reach), 1.0);
+    emissive.push(SpriteDraw::glow(key, halo, colour(body, SPARK_HALO.1)).hidden_by_scene(None));
 }
 
 /// The floor a mote let go at `height` lands on: the block under it, or far below when it is in the air.
