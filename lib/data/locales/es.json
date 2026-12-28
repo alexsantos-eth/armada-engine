@@ -241,8 +241,8 @@
       "about": "Piedras más fuertes y más por tiro"
     },
     "orbit": {
-      "name": "Cocos",
-      "about": "Un coco más gira a tu alrededor"
+      "name": "Bolas de fuego",
+      "about": "Una más gira a tu alrededor y quema lo que toca"
     },
     "flame": {
       "name": "Llama viva",
@@ -285,8 +285,8 @@
       "about": "Caen rayos sobre los enemigos cercanos"
     },
     "trail": {
-      "name": "Rastro de brasas",
-      "about": "Dejas fuego por donde caminas"
+      "name": "Rastro de chispas",
+      "about": "Sueltas chispas que queman a quien te sigue"
     },
     "toxin": {
       "name": "Savia amarga",

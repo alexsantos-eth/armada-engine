@@ -131,6 +131,9 @@ fn gpu_checks_run_on_a_real_opengl_context() {
             ("the raid ailments scene plays", || {
                 play("pr-raid-ailments").boxed_local()
             }),
+            ("the raid trail scene plays", || {
+                play("pr-raid-trail").boxed_local()
+            }),
             ("the raid camp scene plays", || {
                 play("pr-raid-camp").boxed_local()
             }),

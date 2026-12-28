@@ -17,11 +17,13 @@ const SLING_DAMAGE: f64 = 5.0;
 const SLING_TICKS: f64 = 17.0;
 /// Ticks before a throw the arm winds back for it.
 const WIND_TICKS: f64 = 3.0;
-/// The coconuts: how far they circle, how much they turn a tick and how far they hit.
+/// The balls of fire: how far they circle, how much they turn a tick and how far they hit.
 pub const ORBIT_RADIUS: f64 = 1.35;
 const ORBIT_TURN: f64 = 0.17;
 const ORBIT_HIT: f64 = 0.42;
 const ORBIT_AGAIN: u32 = 9;
+/// Damage of each beat of the fire they set, what each rank adds, and the ticks it lasts.
+const ORBIT_BURN: (f64, f64, u32) = (0.4, 0.3, 24);
 /// Columns the wisp leaps, and what each rank adds.
 const WISP_RANGE: (f64, f64) = (3.4, 0.3);
 /// Ticks the wisp rests between two leaps, and what each rank takes off.
@@ -53,7 +55,7 @@ impl ShotKind {
 }
 
 impl Combat {
-    /// Where each coconut is over the ground around `hero`, `alpha` of the way between two ticks.
+    /// Where each ball of fire is over the ground around `hero`, `alpha` of the way between two ticks.
     pub fn orbit(&self, hero: GridPoint, alpha: f64) -> Vec<GridPoint> {
         let rank = self.hero.rank(Upgrade::Orbit);
         if rank == 0 {
@@ -72,7 +74,7 @@ impl Combat {
             .collect()
     }
 
-    /// The player's own share of a tick: stones, coconuts, the wisp and the ring of a new upgrade.
+    /// The player's own share of a tick: stones, balls of fire, the wisp and the ring of a new upgrade.
     pub(super) fn step_blows(&mut self, hero: HeroAt) {
         self.step_sling(hero);
         self.step_orbit(hero);
@@ -228,7 +230,7 @@ impl Combat {
         near.first().map(|index| self.raiders[*index].at)
     }
 
-    /// The coconuts turn and hit whoever they meet.
+    /// The balls of fire turn, hit whoever they meet and leave them burning.
     fn step_orbit(&mut self, hero: HeroAt) {
         self.spin = (self.spin.1, self.spin.1 + ORBIT_TURN);
         if self.spin.0 > std::f64::consts::TAU {
@@ -237,16 +239,18 @@ impl Combat {
         }
         let rank = f64::from(self.hero.rank(Upgrade::Orbit));
         let damage = (3.0 + 1.5 * rank) * self.hero.might();
-        for coconut in self.orbit(hero.at, 1.0) {
+        let burn = (ORBIT_BURN.0 + ORBIT_BURN.1 * rank) * self.hero.might();
+        for ball in self.orbit(hero.at, 1.0) {
             for index in 0..self.raiders.len() {
                 let raider = &self.raiders[index];
                 if raider.spun == 0
                     && raider.stands()
                     && (raider.level - hero.level).abs() <= LEVEL_REACH
-                    && distance(raider.at, coconut) <= ORBIT_HIT
+                    && distance(raider.at, ball) <= ORBIT_HIT
                 {
                     self.raiders[index].spun = ORBIT_AGAIN;
-                    self.strike(index, damage, hero.at, (0.3, Blow::Coconut));
+                    self.strike(index, damage, hero.at, (0.3, Blow::Fireball));
+                    self.afflict(index, Ailment::Burn, burn, ORBIT_BURN.2);
                 }
             }
         }

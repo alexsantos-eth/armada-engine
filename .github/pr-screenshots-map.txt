@@ -35,6 +35,7 @@ lib/src/combat/feeling*             | pr-raid-ailments
 lib/src/rendering/ailment_lens*     | pr-raid-ailments
 lib/crates/iso/src/combat/ailments* | pr-raid-ailments
 lib/crates/iso/src/combat/*         | pr-raid pr-raid-feel pr-raid-arsenal pr-raid-menus
+lib/crates/iso/src/combat/powers*   | pr-raid-trail
 lib/crates/iso/src/combat/helpers*  | pr-raid-camp
 lib/src/combat/helper_view*         | pr-raid-camp
 lib/assets/helper-*/*               | pr-raid-camp

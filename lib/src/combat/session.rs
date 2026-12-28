@@ -452,7 +452,8 @@ impl Game {
         let chest = over(at, level + CHEST);
         match by {
             Blow::Stone => self.combat.fx.hit(chest, way_to(hero.at, at), clay, true),
-            Blow::Dart | Blow::Coconut | Blow::Nova => {
+            Blow::Fireball => self.combat.fx.hit(chest, way_to(hero.at, at), clay, true),
+            Blow::Dart | Blow::Nova => {
                 self.combat.fx.hit(chest, GridPoint::default(), clay, false);
             }
             Blow::Thorns => self.combat.fx.hit(chest, way_to(hero.at, at), clay, false),

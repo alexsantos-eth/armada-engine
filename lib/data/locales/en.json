@@ -241,8 +241,8 @@
       "about": "Harder stones, and more per throw"
     },
     "orbit": {
-      "name": "Coconuts",
-      "about": "One more coconut circles you"
+      "name": "Fireballs",
+      "about": "One more circles you and burns what it touches"
     },
     "flame": {
       "name": "Live flame",
@@ -285,8 +285,8 @@
       "about": "Lightning falls on raiders close by"
     },
     "trail": {
-      "name": "Ember trail",
-      "about": "You leave fire where you walk"
+      "name": "Spark trail",
+      "about": "You shed sparks that burn whoever follows"
     },
     "toxin": {
       "name": "Bitter sap",

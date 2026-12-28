@@ -83,7 +83,7 @@ impl LevelMenu {
 pub(crate) const fn icon_of(upgrade: Upgrade) -> CardIcon {
     match upgrade {
         Upgrade::Sling => CardIcon::Item("stone"),
-        Upgrade::Orbit => CardIcon::Item("coconut"),
+        Upgrade::Orbit => CardIcon::Item("ember"),
         Upgrade::Flame => CardIcon::Sprite("/assets/building/block_campfire.png"),
         Upgrade::Might => CardIcon::Item("flint_axe"),
         Upgrade::Haste => CardIcon::Item("leaf"),
@@ -94,7 +94,7 @@ pub(crate) const fn icon_of(upgrade: Upgrade) -> CardIcon {
         Upgrade::Eye => CardIcon::Item("horn"),
         Upgrade::Thorns => CardIcon::Item("bone"),
         Upgrade::Storm => CardIcon::Item("amber"),
-        Upgrade::Trail => CardIcon::Item("ember"),
+        Upgrade::Trail => CardIcon::Item("thruster"),
         Upgrade::Toxin => CardIcon::Item("moss_core"),
         Upgrade::Stun => CardIcon::Item("mason_hammer"),
     }

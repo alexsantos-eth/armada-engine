@@ -90,6 +90,21 @@ fn every_blow_shows_something() {
 }
 
 #[test]
+fn the_trail_of_the_player_shoots_sparks_back_and_more_with_each_rank() {
+    let shed = |rank| {
+        let mut fx = Fx::default();
+        for _ in 0..20 {
+            fx.wake(HERE, EAST, (rank, 16.0));
+        }
+        fx
+    };
+    let (first, last) = (shed(1), shed(5));
+    assert!(first.live() > 10 && last.live() > first.live() * 3 / 2);
+    assert!(last.motes.iter().all(|mote| mote.speed[0] > 0.0));
+    assert!(last.motes.iter().all(|mote| mote.floor < HERE.height));
+}
+
+#[test]
 fn a_blast_leaves_smoke_that_outlives_its_fire_and_climbs() {
     let mut fx = Fx::default();
     fx.explode(HERE, 1.4);
