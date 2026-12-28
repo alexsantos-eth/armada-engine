@@ -8,6 +8,8 @@ pub const DAY_CALM: u32 = 20 * 60;
 pub const NIGHT_CALM: u32 = 20 * 35;
 /// Ticks before a raid at which its warning sounds.
 pub const WARNING_TICKS: u32 = 20 * 8;
+/// Ticks of calm left once the raids that were held are let go.
+pub const HELD_CALM: u32 = 20 * 30;
 /// Every how many raids the king leads one.
 pub const KING_EVERY: u32 = 5;
 /// The most raiders on their feet at once, and the most a raid brings.
@@ -132,6 +134,13 @@ impl Raids {
     /// Whether raiders are coming.
     pub const fn raging(&self) -> bool {
         matches!(self.phase, RaidPhase::Raid { .. })
+    }
+
+    /// Holds the calm a while before the next raid, so it never comes while this is called every tick.
+    pub fn hold(&mut self) {
+        if let RaidPhase::Calm(left) = &mut self.phase {
+            *left = (*left).max(HELD_CALM);
+        }
     }
 
     /// Ends the calm at once: the raid starts on the next tick.

@@ -444,6 +444,34 @@ def crashed_ship():
     return posed(ship(), matmul(rot_y(0.08), rot_x(0.04)), 64 + SHIP_CENTRE_X, 64 + SHIP_CENTRE_Y, -3)
 
 
+SHIP_LIFT = 24           # how high the mended ship stands on its blocks
+
+
+def mended_ship(level, bare=False):
+    """ship_<level>: the player's ship set level on four blocks, lived in. Level 1 has a lantern, a crate and a
+    barrel by the door; 2 carries a crossbow on its near wing; 3 stands on runed stone, with a flag and amber
+    grown by its nose. `bare`, as in dart_tower."""
+    x, y = 64 + SHIP_CENTRE_X, 64 + SHIP_CENTRE_Y
+    out = posed(ship(), rot_z(0), x, y, SHIP_LIFT)
+    stone = "grey" if level < 3 else "dark"
+    for u in (-30, 22):
+        for v in (-16, 16):
+            out += put("stone_block", 64 + u, 64 + v, 0, stone)
+    out += put("crate", 112, 22, 0) + put("barrel", 92, 14, 0)
+    out += stack("trunk_thin", 44, 122, 0, 2, "timber", M) + put("torch_cup", 44, 122, 2 * M)
+    place = (64 + 4, 64 + 46, SHIP_LIFT + 42)
+    if level > 1:
+        out += put("stone_small", place[0], place[1], SHIP_LIFT + 28, "dark")
+    if level > 2:
+        out += face_y("rune", 64 + 22, 64 + 30, 6, "cyan") + face_y("rune", 64 - 30, 64 + 30, 6, "cyan")
+        out += stack("rod", 20, 64, SHIP_LIFT + 60, 3, "", 14) + put("flag", 22, 64, SHIP_LIFT + 86, "red")
+        for u, v, turn in ((112, 100, 45), (100, 116, 90), (122, 84, 0)):
+            out += shard(u, v, 0, 26, 11, AMBER, 16, turn)
+    if bare:
+        return out, place
+    return out + put("crossbow", *place, METALS[level - 1]) if level > 1 else out
+
+
 # ------------------------------------------------------------------------------ buildings
 
 def healer_hut():
@@ -1226,6 +1254,9 @@ MODELS = {
     "signpost_py": (lambda: signpost("py"), (1, 1, 1), "field/block_signpost_py.png"),
     "signpost_my": (lambda: signpost("my"), (1, 1, 1), "field/block_signpost_my.png"),
     "gull_post": (gull_post, (1, 1, 1), "beach/block_gull_post.png"),
+    "ship_1": (lambda: mended_ship(1), (2, 2, 2), "building/block_ship_1.png"),
+    "ship_2": (lambda: mended_ship(2), (2, 2, 2), "building/block_ship_2.png"),
+    "ship_3": (lambda: mended_ship(3), (2, 2, 2), "building/block_ship_3.png"),
     "campfire": (campfire, (1, 1, 1), "building/block_campfire.png"),
     "burial_mound_2x1": (lambda: burial_mound("x"), (2, 1, 2), "field/block_burial_mound_2x1.png"),
     "burial_mound_1x2": (lambda: burial_mound("y"), (1, 2, 2), "field/block_burial_mound_1x2.png"),

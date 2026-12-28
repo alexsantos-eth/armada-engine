@@ -11,6 +11,7 @@ use super::helper_view::HelperViews;
 use super::menu::LevelMenu;
 use super::placing::Placing;
 use super::raider_view::RaiderViews;
+use super::ship::{ShipBeside, ShipMenu};
 use super::toss::Toss;
 use super::turret::Turrets;
 
@@ -46,6 +47,12 @@ pub(crate) struct Front {
     pub(crate) shelf: Shelf,
     /// Whether a scripted run holds the button that builds.
     pub(crate) scripted_hold: bool,
+    /// The player's ship, if they are beside it this frame.
+    pub(crate) ship: Option<ShipBeside>,
+    /// The ship's menu, while it is open.
+    pub(crate) ship_menu: Option<ShipMenu>,
+    /// Whether that menu has ever been open.
+    pub(crate) ship_seen: bool,
     /// How far the camera leans towards it, in columns.
     pub(crate) lean: GridPoint,
     /// The upgrade menu a new level opens.
@@ -81,6 +88,9 @@ impl Front {
             placing: None,
             shelf: Shelf::default(),
             scripted_hold: false,
+            ship: None,
+            ship_menu: None,
+            ship_seen: false,
             lean: GridPoint { x: 0.0, y: 0.0 },
             menu: LevelMenu::default(),
             bars: Vec::new(),
@@ -114,6 +124,9 @@ impl Front {
         self.fx.advance(elapsed_ms);
         self.toss.advance(elapsed_ms);
         self.turrets.advance(self.fight.structures(), elapsed_ms);
+        if let Some(menu) = self.ship_menu.as_mut() {
+            menu.keys.advance(true, elapsed_ms);
+        }
         self.heard.clear();
         self.took_press = false;
     }

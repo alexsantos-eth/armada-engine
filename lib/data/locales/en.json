@@ -54,7 +54,8 @@
     "net": "Catch",
     "hand": "Gather",
     "dismantle": "Dismantle",
-    "trade": "Trade"
+    "trade": "Trade",
+    "ship": "Ship"
   },
   "shop": {
     "tab": {
@@ -345,6 +346,10 @@
     "gate": {
       "name": "Gate",
       "about": "Opens only for you"
+    },
+    "ship": {
+      "name": "Ship",
+      "about": "Your haven: it heals you, and you wake here if you fall"
     }
   },
   "build": {
@@ -441,5 +446,28 @@
     "king": "The raid king is here!",
     "cleared": "Raid %{wave} beaten",
     "fell": "You fell. The raid will be back"
+  },
+  "ship": {
+    "title": "Your ship",
+    "scrap": "Scrap it",
+    "scrap_about": "It breaks for good and gives you parts to sell at the stall",
+    "sure": "Sure? Tap again",
+    "mend": "Mend it",
+    "level": "Level %{level}",
+    "top": "At its best",
+    "mend_1": "A haven: it heals you, you wake here if you fall, and raids pay double",
+    "mend_2": "It gets a crossbow that shoots at the raids",
+    "mend_3": "Tougher, and its darts carry venom",
+    "mend_top": "There is nothing left to improve",
+    "wrecked": "The ship fell: you can mend it again"
+  },
+  "guide": {
+    "ship": "Walk up to your ship and choose what to do with it",
+    "sell": "Pick things up and sell them at the village stall",
+    "tool": "Buy an axe at the smithy",
+    "gather": "Gather %{wood} wood and %{fiber} fiber",
+    "build": "Open the backpack and build a dart tower",
+    "raid": "Stay close to your defences and hold through the raid",
+    "done": "You know the basics! Explore and grow stronger"
   }
 }

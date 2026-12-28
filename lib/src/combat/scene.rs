@@ -90,7 +90,7 @@ impl Game {
         projection: iso::projection::ProjectionConfig,
     ) -> Option<Stance> {
         let one = self.structure_of(entity)?;
-        let share = if aims(one.kind) { BODY_KICK } else { 1.0 };
+        let share = if aims(one) { BODY_KICK } else { 1.0 };
         let alpha = self.stepper.interpolation_alpha();
         stance_of(one, (alpha, share), projection)
     }

@@ -106,6 +106,7 @@
     "tree_2": 0.8,
     "tree_3": 0.8
   },
+  "musts": ["market_stall", "smithy"],
   "zones": [
     {
       "id": "center",

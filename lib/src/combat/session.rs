@@ -95,7 +95,7 @@ pub(super) fn heading_of(facing: usize) -> GridPoint {
 }
 
 /// The key a real keyboard pressed on the upgrade menu this frame, if any.
-fn menu_key() -> Option<MenuKey> {
+pub(super) fn menu_key() -> Option<MenuKey> {
     [
         (KeyCode::Up, MenuKey::Up),
         (KeyCode::W, MenuKey::Up),
@@ -144,6 +144,9 @@ impl Game {
         if !self.combat.live || waits {
             return;
         }
+        if self.guide.guide.holds_raids(ticks) {
+            self.combat.fight.raids.hold();
+        }
         self.forget_missing_structures();
         self.dress_fences(self.hero_point());
         for _ in 0..ticks {
@@ -182,7 +185,7 @@ impl Game {
     }
 
     /// Plays `event` as loud as `gain`, once a frame however many times it happened.
-    fn hear(&mut self, event: SoundEvent, gain: f64) {
+    pub(super) fn hear(&mut self, event: SoundEvent, gain: f64) {
         if gain > 0.02 && self.combat.first_heard(event) {
             self.audio.play_with_volume(event, gain);
         }
@@ -519,8 +522,13 @@ impl Game {
         self.combat.fx.explode(over(at, level + CHEST), RUIN);
         self.combat.fx.dust(over(at, level), 1.4);
         self.hear(SoundEvent::TowerFall, loudness(at, hero.at).max(0.3));
-        let name = iso::i18n::tr(&format!("structure.{}.name", kind.key()));
-        let text = iso::i18n::tr_with("build.lost", &[("name", &name)]);
+        let text = if kind == StructureKind::Ship {
+            self.leave_wreck(cell, level as i32);
+            iso::i18n::tr("ship.wrecked")
+        } else {
+            let name = iso::i18n::tr(&format!("structure.{}.name", kind.key()));
+            iso::i18n::tr_with("build.lost", &[("name", &name)])
+        };
         let icon = ToastIcon::Item(BUILD_ICON.to_owned());
         self.toasts.push(Toast::new(icon, text).warning());
         self.unsaved_changes = true;
@@ -635,7 +643,7 @@ impl Game {
         match self.combat.shelf.open {
             None => STRUCTURE_KINDS
                 .into_iter()
-                .filter(|kind| self.beside(*kind).is_some())
+                .filter(|kind| kind.goes_anywhere() && self.beside(*kind).is_some())
                 .map(row)
                 .filter(|row| !row.prices.is_empty())
                 .take(1)
@@ -645,7 +653,11 @@ impl Game {
                     sprite,
                 ))
                 .collect(),
-            Some(0) => STRUCTURE_KINDS.into_iter().map(row).collect(),
+            Some(0) => STRUCTURE_KINDS
+                .into_iter()
+                .filter(|kind| kind.goes_anywhere())
+                .map(row)
+                .collect(),
             Some(index) => {
                 let Some(group) = self.building.groups().get(index - 1) else {
                     return Vec::new();
@@ -774,7 +786,7 @@ impl Game {
     }
 
     /// Pays for the next level of the structure on `cell` and swaps its entity.
-    fn raise_structure(&mut self, kind: StructureKind, cell: WorldCoord) -> bool {
+    pub(super) fn raise_structure(&mut self, kind: StructureKind, cell: WorldCoord) -> bool {
         let Some((level, ground)) = self
             .combat
             .fight
@@ -806,7 +818,7 @@ impl Game {
     }
 
     /// Has the pieces of a structure fly together on `cell` for `ticks`.
-    fn assemble_structure(
+    pub(super) fn assemble_structure(
         &mut self,
         (kind, level): (StructureKind, u8),
         (cell, ground): (WorldCoord, i32),
@@ -830,7 +842,7 @@ impl Game {
     }
 
     /// Bakes the shadow of what was just built on `cell` and throws up the dust of it.
-    fn settle_structure(&mut self, cell: WorldCoord, ground: i32) {
+    pub(super) fn settle_structure(&mut self, cell: WorldCoord, ground: i32) {
         if let Some(shadows) = self.shadows.as_mut() {
             shadows.erase(&self.manager, iso::harvest::shadow_area(cell));
         }
@@ -851,6 +863,7 @@ impl Game {
             };
             crate::ui::draw_builds(skin, &self.atlas, (&page, foot), pack);
         }
+        self.draw_ship_menu(skin);
         if self.combat.choosing() {
             let cards = self.upgrade_cards();
             let layout = MenuLayout::new(screen_width(), screen_height(), cards.len());

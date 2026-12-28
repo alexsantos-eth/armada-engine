@@ -56,11 +56,31 @@ impl Structure {
         }
     }
 
-    /// The point of the ground it stands on.
+    /// The middle of the ground it stands on.
     pub fn at(&self) -> GridPoint {
+        let half = f64::from(self.kind.side() - 1) / 2.0;
         GridPoint {
-            x: f64::from(self.cell.x),
-            y: f64::from(self.cell.y),
+            x: f64::from(self.cell.x) + half,
+            y: f64::from(self.cell.y) + half,
+        }
+    }
+
+    /// The cells it takes.
+    pub fn cells(&self) -> impl Iterator<Item = WorldCoord> + use<> {
+        let (cell, side) = (self.cell, i32::from(self.kind.side()));
+        (0..side * side).map(move |step| WorldCoord {
+            x: cell.x + step % side,
+            y: cell.y + step / side,
+        })
+    }
+
+    /// The point of its ground nearest to `from`, where whoever comes for it stops.
+    pub fn near(&self, from: GridPoint) -> GridPoint {
+        let far = f64::from(self.kind.side() - 1);
+        let within = |at: f64, corner: i32| at.clamp(f64::from(corner), f64::from(corner) + far);
+        GridPoint {
+            x: within(from.x, self.cell.x),
+            y: within(from.y, self.cell.y),
         }
     }
 

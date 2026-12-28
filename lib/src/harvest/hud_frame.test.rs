@@ -40,7 +40,7 @@ fn the_frame_lists_every_slot_with_names() {
         None,
         false,
         None,
-        false,
+        None,
     );
     assert!(frame.visible);
     assert_eq!(frame.slots.len(), 4);
@@ -62,7 +62,7 @@ fn a_tree_in_sight_is_felled_with_the_axe() {
     let status = HarvestStatus::Ready {
         target: target("tree"),
     };
-    let action = hud_frame(&carried(&items), &items, &status, None, false, None, false)
+    let action = hud_frame(&carried(&items), &items, &status, None, false, None, None)
         .action
         .unwrap();
     assert_eq!(
@@ -86,7 +86,7 @@ fn work_under_way_reports_its_share_and_where_it_sits() {
         None,
         false,
         Some((10.0, 20.0)),
-        false,
+        None,
     );
     assert_eq!(frame.progress, Some(0.33));
     assert_eq!(frame.progress_at, Some((10.0, 20.0)));
@@ -104,7 +104,7 @@ fn what_is_gathered_by_hand_is_picked_up() {
     let status = HarvestStatus::Ready {
         target: target("bush"),
     };
-    let action = hud_frame(&carried(&items), &items, &status, None, false, None, false)
+    let action = hud_frame(&carried(&items), &items, &status, None, false, None, None)
         .action
         .unwrap();
     assert_eq!(
@@ -123,7 +123,7 @@ fn a_missing_tool_shows_no_action() {
             tier: 3,
         },
     };
-    let frame = hud_frame(&carried(&items), &items, &status, None, true, None, false);
+    let frame = hud_frame(&carried(&items), &items, &status, None, true, None, None);
     assert_eq!(frame.action, None);
     assert_eq!(frame.progress, None);
 }
@@ -138,7 +138,7 @@ fn only_the_full_inventory_note_reaches_the_kit() {
         Some(crate::harvest::hotbar::full_note().as_str()),
         false,
         None,
-        false,
+        None,
     );
     assert_eq!(full.note.as_deref(), Some("Backpack full"));
     let gained = hud_frame(
@@ -148,7 +148,7 @@ fn only_the_full_inventory_note_reaches_the_kit() {
         Some("+3 Log"),
         false,
         None,
-        false,
+        None,
     );
     assert_eq!(gained.note, None);
 }
@@ -235,7 +235,7 @@ fn collecting_more_wood_keeps_a_full_stack_at_its_limit_during_the_flight() {
         None,
         false,
         None,
-        false,
+        None,
     );
     let mut hud = crate::ui::ClayHud::default();
     hud.apply(
@@ -267,33 +267,41 @@ fn a_screen_point_becomes_a_share_of_the_screen() {
 fn next_to_a_market_the_action_button_trades() {
     let items = items();
     let status = HarvestStatus::Idle;
-    let frame = hud_frame(&carried(&items), &items, &status, None, true, None, true);
+    let frame = hud_frame(
+        &carried(&items),
+        &items,
+        &status,
+        None,
+        true,
+        None,
+        Some(Opens::Shop),
+    );
     let action = frame.action.expect("the button shows next to a market");
     assert_eq!(action.verb, "Trade");
     assert_eq!(action.tool, "hand");
+    assert_eq!(open_action(Opens::Ship).verb, "Ship");
 }
 
 #[test]
 fn the_action_shows_the_best_tool_carried_of_the_family() {
     let items = items();
     let mut held = carried(&items);
-    held.toolbelt.give("copper_pickaxe", &items);
+    for tool in ["stone_pickaxe", "copper_pickaxe"] {
+        held.toolbelt.give(tool, &items);
+    }
     let status = HarvestStatus::Ready {
         target: target("rock_small"),
     };
-    let action = hud_frame(&held, &items, &status, None, false, None, false)
+    let action = hud_frame(&held, &items, &status, None, false, None, None)
         .action
         .unwrap();
     assert_eq!(action.tool, "copper_pickaxe");
-    let tools: Vec<_> = hud_frame(&held, &items, &status, None, false, None, false)
+    let tools: Vec<_> = hud_frame(&held, &items, &status, None, false, None, None)
         .tools
         .into_iter()
         .map(|tool| tool.icon)
         .collect();
-    assert_eq!(
-        tools,
-        ["flint_axe", "stone_pickaxe", "fiber_net", "copper_pickaxe"]
-    );
+    assert_eq!(tools, ["stone_pickaxe", "copper_pickaxe"]);
 }
 
 #[test]
@@ -303,7 +311,7 @@ fn what_the_player_built_is_taken_down_with_the_hammer() {
     let ready = HarvestStatus::Ready {
         target: target("barricade_1"),
     };
-    let frame = hud_frame(&carried(&items), &items, &ready, None, true, None, false);
+    let frame = hud_frame(&carried(&items), &items, &ready, None, true, None, None);
     let action = frame.action.unwrap();
     assert_eq!(action.tool, crate::combat::BUILD_ICON);
     assert_eq!(action.verb, iso::i18n::tr("action.dismantle"));

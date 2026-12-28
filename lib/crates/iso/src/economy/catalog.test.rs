@@ -100,6 +100,40 @@ fn the_shipped_content_validates() {
 }
 
 #[test]
+fn every_smithy_sells_the_first_tools_and_the_wreck_pays_for_them() {
+    let entities: EntityCatalog =
+        serde_json::from_str(include_str!("../../../../data/entities.json")).unwrap();
+    let items = parse_items(include_str!("../../../../data/items.json"), &entities).unwrap();
+    let json = include_str!("../../../../data/economy.json");
+    let economy = parse_economy(json, &items, &entities).unwrap();
+    for (seed, day) in (0..12).flat_map(|seed| (1..4).map(move |day| (seed, day))) {
+        let market = Market::open(&economy, seed, day);
+        let first: u32 = ["flint_axe", "stone_pickaxe"]
+            .into_iter()
+            .map(|tool| market.offer(tool).unwrap().coins)
+            .sum();
+        let wreck: u32 = items
+            .harvest_rule(crate::entities::crash_site::CRASHED_SHIP)
+            .unwrap()
+            .yields
+            .iter()
+            .map(|yields| yields.amount * market.sell_price(&economy, &yields.item).unwrap())
+            .sum();
+        assert!(first <= wreck, "seed {seed}: {first} over {wreck}");
+        assert_eq!(market.offers().len(), economy.catalog_size() + 2);
+    }
+}
+
+#[test]
+fn a_basic_tool_nobody_sells_is_refused() {
+    let json = with(|json| json["basics"] = serde_json::json!(["ghost"]));
+    assert_eq!(
+        parse(&json),
+        Err(EconomyError::UnknownTool { id: "ghost".into() })
+    );
+}
+
+#[test]
 fn bad_content_is_refused_by_name() {
     fn set(path: &'static str, value: serde_json::Value) -> impl FnOnce(&mut serde_json::Value) {
         move |json| *json.pointer_mut(path).unwrap() = value

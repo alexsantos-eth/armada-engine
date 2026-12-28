@@ -332,7 +332,7 @@ impl Combat {
             return;
         };
         let task = self.task_of(helper, (catalog, stats), hero);
-        let goal = self.goal_of_task(task, stats, hero);
+        let goal = self.goal_of_task((task, helper.at()), stats, hero);
         let near = goal.filter(|(goal, reach)| distance(helper.at(), *goal) <= *reach);
         let follows = helper.follows(index, hero.at);
         if let HelperAct::Working(ticks) = helper.act {
@@ -459,17 +459,17 @@ impl Combat {
         }
     }
 
-    /// Where `task` is done and from how far.
+    /// Where a helper at `from` does `task`, and from how far.
     fn goal_of_task(
         &self,
-        task: Option<Task>,
+        (task, from): (Option<Task>, GridPoint),
         stats: &StructureLevel,
         hero: HeroAt,
     ) -> Option<(GridPoint, f64)> {
         Some(match task? {
             Task::Sling(raider) => (self.raiders[raider].at, stats.range),
             Task::Cure => (hero.at, CURE_REACH),
-            Task::Mend(index) => (self.structures[index].at(), MASON_REACH),
+            Task::Mend(index) => (self.structures[index].near(from), MASON_REACH),
         })
     }
 

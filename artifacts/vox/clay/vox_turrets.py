@@ -15,18 +15,19 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 
 import asset_tree
-from vox_buildings import METALS, amber_spire, boulder_tower, dart_tower, flame_tower
+from vox_buildings import METALS, amber_spire, boulder_tower, dart_tower, flame_tower, mended_ship
 from vox_models import render
 from vox_prefabs import PIECES, catapult, crossbow, fire_bowl, posed, rot_z, spire_head
 
 TURNS = 16
 SAMPLES = 32             # as the debris: at the size of the game nobody tells it from more
-TILES = (1, 1, 2)
+TILES = {"ship": (2, 2, 2)}  # the canvas of what is not one tile wide and two blocks tall
 MACHINES = {
     "dart_tower": (dart_tower, "crossbow", crossbow),
     "boulder_tower": (boulder_tower, "catapult", catapult),
     "flame_tower": (flame_tower, "fire_bowl", fire_bowl),
     "amber_spire": (amber_spire, "spire_head", spire_head),
+    "ship": (mended_ship, "crossbow", crossbow),
 }
 POSES = {"loaded": False, "loosed": True}
 
@@ -46,15 +47,16 @@ def sprites(kind, level):
 
 def build(item):
     asset, boxes = item
+    tiles = TILES.get(asset.split("/")[1].rsplit("_", 3 if "_lo" in asset else 2)[0], (1, 1, 2))
     os.makedirs(asset_tree.folder(asset), exist_ok=True)
-    render(asset_tree.sprite(asset), boxes, TILES, SAMPLES)
-    asset_tree.write_data(asset, TILES)
+    render(asset_tree.sprite(asset), boxes, tiles, SAMPLES)
+    asset_tree.write_data(asset, tiles)
 
 
 def main(names):
     chosen = {}
     for kind in MACHINES:
-        for level in (1, 2, 3):
+        for level in (2, 3) if kind == "ship" else (1, 2, 3):
             for asset, boxes in sprites(kind, level).items():
                 if f"{kind}_{level}" in names or (not names and not os.path.exists(asset_tree.sprite(asset))):
                     chosen[asset] = boxes

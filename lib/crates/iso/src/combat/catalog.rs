@@ -65,10 +65,12 @@ pub enum StructureKind {
     Wall,
     /// The way through a fence: it opens for the player alone.
     Gate,
+    /// The player's own ship, mended where it fell: a haven that ends up shooting.
+    Ship,
 }
 
 /// Every structure, in the order the build list shows them.
-pub const STRUCTURE_KINDS: [StructureKind; 12] = [
+pub const STRUCTURE_KINDS: [StructureKind; 13] = [
     StructureKind::DartTower,
     StructureKind::Barricade,
     StructureKind::Mine,
@@ -81,6 +83,7 @@ pub const STRUCTURE_KINDS: [StructureKind; 12] = [
     StructureKind::Fence,
     StructureKind::Wall,
     StructureKind::Gate,
+    StructureKind::Ship,
 ];
 
 /// Those who live in a camp, each with its trade.
@@ -114,12 +117,28 @@ impl StructureKind {
             Self::Fence => "fence",
             Self::Wall => "wall",
             Self::Gate => "gate",
+            Self::Ship => "ship",
         }
     }
 
     /// Whether the raiders go for it; they walk over a mine without seeing it.
     pub const fn tempts(self) -> bool {
         !matches!(self, Self::Mine)
+    }
+
+    /// Whether the player heals by it, wakes at it after a fall and earns double near it.
+    pub const fn shelters(self) -> bool {
+        matches!(self, Self::Beacon | Self::Ship)
+    }
+
+    /// Whether the player builds it wherever they like; the ship only stands where it fell.
+    pub const fn goes_anywhere(self) -> bool {
+        !matches!(self, Self::Ship)
+    }
+
+    /// The columns a side of its ground takes.
+    pub const fn side(self) -> u8 {
+        if matches!(self, Self::Ship) { 2 } else { 1 }
     }
 }
 

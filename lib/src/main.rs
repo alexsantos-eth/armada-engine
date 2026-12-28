@@ -4,6 +4,7 @@ mod combat;
 mod effects;
 mod game;
 mod gui;
+mod guide;
 mod harvest;
 mod lighting;
 mod loops;

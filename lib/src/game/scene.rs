@@ -732,6 +732,7 @@ impl Game {
         }
         self.collect_npcs(view, &water);
         self.collect_combat(view, &water);
+        self.collect_guide_mark(view.projection);
         self.collect_drops(view);
         self.collect_dust(view, moved);
         self.collect_particles(view);
@@ -967,6 +968,7 @@ impl Game {
                     );
                     continue;
                 }
+                let guided = self.guides_to(entity.type_());
                 let hand = self
                     .items
                     .harvest_rule(entity.type_())
@@ -994,7 +996,7 @@ impl Game {
                                 .harvest_status
                                 .target()
                                 .is_some_and(|target| target.id == entity.id()),
-                        always: hand,
+                        always: hand || guided,
                     });
                 }
                 if entity.fire() {

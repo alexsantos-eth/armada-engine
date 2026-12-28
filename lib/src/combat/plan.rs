@@ -1,6 +1,6 @@
 use iso::building::{
     BuildEntry, BuildGroup, BuildingCatalog, Raised, anchor_beside, fits_by_hand, has_needs,
-    shape_size, takes_surface,
+    takes_surface,
 };
 use iso::combat::{Cost, StructureKind, price_of, stood_blueprint};
 use iso::entities::{Entity, EntityBlueprint};
@@ -107,7 +107,7 @@ impl Game {
     ) -> WorldCoord {
         let size = self
             .plan_blueprint(plan, under)
-            .map_or((1, 1), |blueprint| shape_size(&blueprint.shape));
+            .map_or((1, 1), |blueprint| blueprint.shape.size());
         anchor_beside(under, side, size)
     }
 
@@ -180,7 +180,7 @@ impl Game {
         if !self.manager.put_entity(entity) {
             return false;
         }
-        let (wide, deep) = shape_size(&blueprint.shape);
+        let (wide, deep) = blueprint.shape.size();
         if let Some(parts) = self
             .entity_parts
             .of_sprite(&blueprint.asset.sprite)

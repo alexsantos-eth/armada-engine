@@ -13,6 +13,7 @@ pub(crate) mod plan;
 pub(crate) mod raider_view;
 pub(crate) mod scene;
 pub(crate) mod session;
+pub(crate) mod ship;
 pub(crate) mod stance;
 pub(crate) mod toss;
 pub(crate) mod turret;
@@ -21,8 +22,9 @@ pub(crate) mod turret;
 pub(crate) use build::tests::catalog as catalog_of_the_game;
 
 pub(crate) use bars::{Bar, xp_rect};
-pub(crate) use build::{BUILD_ICON, BUILD_ROWS, BuildFoot, BuildPress, BuildRow, Shelf};
+pub(crate) use build::{BUILD_ICON, BUILD_ROWS, BuildFoot, BuildPress, BuildRow, Price, Shelf};
 pub(crate) use front::Front;
 pub(crate) use menu::{Card, CardIcon, MenuLayout};
 pub(crate) use placing::{PlaceLayout, PlacePress, Placing, place_key};
 pub(crate) use plan::Plan;
+pub(crate) use ship::{ShipLayout, ShipPress};

@@ -1,0 +1,30 @@
+{
+  "world": "procedural",
+  "seed": 7919,
+  "language": "es",
+  "window": [540, 960],
+  "zoom": 0.8,
+  "phase": "day",
+  "touch": true,
+  "steps": [
+    "settle",
+    { "raid": { "guide": "ship" } },
+    { "wait": { "frames": 30 } },
+    { "shot": "first-steps-landing.png" },
+    { "teleport": [3, 20] },
+    { "wait": { "frames": 20 } },
+    { "raid": { "ship": "open" } },
+    { "wait": { "frames": 16 } },
+    { "shot": "first-steps-ship-menu.png" },
+    { "raid": { "ship": "scrap" } },
+    { "wait": { "frames": 4 } },
+    { "shot": "first-steps-ship-sure.png" },
+    { "raid": { "ship": "scrap" } },
+    { "wait": { "frames": 5 } },
+    { "shot": "first-steps-ship-scrapped.png" },
+    { "wait": { "frames": 70 } },
+    { "shot": "first-steps-sell.png" }
+  ],
+  "out": "shots",
+  "maxFrames": 2400
+}

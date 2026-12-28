@@ -217,6 +217,7 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
         let mut stick_tool = None;
         let mut build_row = None;
         let mut placed = None;
+        let mut guide_away = false;
         let hud_away = game.intro.is_some() || game.mode_choice.is_some();
         if let Some(skin) = game
             .clay_skin
@@ -236,7 +237,7 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
                 game.gain_note.as_ref().map(|(text, _)| text.as_str()),
                 game.touch.visible(),
                 progress_at,
-                game.merchant.is_some() && game.shop.is_none(),
+                game.opens_beside(),
             );
             if game.placing_shown() {
                 frame.action = None;
@@ -249,7 +250,8 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
             game.clay_hud.advance(frame_ms);
             game.clay_hud.held =
                 frame.action.is_some() && !game.menu_open() && action_pressed(&layout);
-            let menu_up = game.shop.is_some() || game.combat.choosing();
+            let menu_up =
+                game.shop.is_some() || game.combat.choosing() || game.combat.ship_menu.is_some();
             game.clay_hud
                 .keep_one_menu(menu_up, game.editor_menu_open());
             if game.clay_hud.minimap_open {
@@ -317,6 +319,9 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
                         .find_map(|press| buttons.press_at(press.position.x, press.position.y))
                         .or_else(crate::combat::place_key)
                 });
+                guide_away = game.guide_close().is_some_and(|close| {
+                    presses.iter().any(|press| close.contains(press.position))
+                });
                 let typing = game.maker.as_ref().is_some_and(|session| session.typing());
                 let map_sound = if game.menu_open() {
                     None
@@ -362,6 +367,9 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
             game.clay_hud
                 .keep_one_menu(menu_up, game.editor_menu_open());
             game.draw_combat_bars(skin);
+            if let Some(chip) = game.guide_chip() {
+                crate::ui::draw_guide(skin, &chip);
+            }
             crate::ui::draw_clay_hud(skin, &game.clay_hud, &frame, &layout);
             game.toasts.advance(frame_ms);
             game.draw_economy(skin);
@@ -379,6 +387,9 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
         }
         if build_row.is_some_and(|row| game.press_builds(row)) {
             game.clay_hud.inventory_open = false;
+        }
+        if guide_away {
+            game.close_guide();
         }
         if let Some(press) = placed {
             game.press_placing(press);

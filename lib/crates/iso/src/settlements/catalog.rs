@@ -199,6 +199,8 @@ pub struct SettlementCatalog {
     pub greens: GreensRules,
     /// The zones in file order; indices into it are stable for one loaded catalogue.
     pub zones: Vec<SettlementZone>,
+    /// The blueprints every settlement raises on one of its lots, by their place in the entity catalog.
+    pub musts: Vec<usize>,
     plot: Vec<f64>,
 }
 
@@ -286,6 +288,11 @@ pub enum SettlementError {
     },
     /// A greenery rule was not a finite, positive, ascending set of distances.
     InvalidGreensRules,
+    /// What every settlement has to raise names no entity.
+    UnknownMust {
+        /// The unknown id.
+        id: String,
+    },
     /// A patio rule was out of range: shares outside `[0, 1]`, a descending count or a reach of no columns at all.
     InvalidPatio,
     /// A default multiplier was not finite and non-negative.
@@ -355,6 +362,9 @@ impl std::fmt::Display for SettlementError {
                 f,
                 "zone {zone} has a greens density that is not finite and non-negative"
             ),
+            SettlementError::UnknownMust { id } => {
+                write!(f, "every settlement must raise the unknown entity {id}")
+            }
             SettlementError::InvalidGreensRules => write!(
                 f,
                 "greens needs finite, positive spacings with tight no wider than spacing, near no farther than far, and a front clearance of no fewer than zero columns"
@@ -472,6 +482,8 @@ struct RawSettlements {
     zones: Vec<RawZone>,
     #[serde(default)]
     plot: HashMap<String, f64>,
+    #[serde(default)]
+    musts: Vec<String>,
 }
 
 /// Validates the block layout: a grid every block of which has a slot for each of its lots.
@@ -650,6 +662,19 @@ fn check_roles(zones: &[SettlementZone]) -> Result<(), SettlementError> {
     Ok(())
 }
 
+/// The places in the catalog of what every settlement raises: known entities that fit a plot.
+fn musts_of(raw: &[String], entities: &EntityCatalog) -> Result<Vec<usize>, SettlementError> {
+    raw.iter()
+        .map(|id| {
+            entities
+                .entities
+                .iter()
+                .position(|entity| entity.id == *id)
+                .ok_or_else(|| SettlementError::UnknownMust { id: id.clone() })
+        })
+        .collect()
+}
+
 /// Parses and validates the settlement content against the entity catalogue it places.
 pub fn parse_settlements(
     json: &str,
@@ -718,6 +743,7 @@ pub fn parse_settlements(
         wilderness,
         greens,
         zones,
+        musts: musts_of(&raw.musts, entities)?,
         plot: weights_of(&raw.plot, 0.0, "plot", entities, wfc)?,
     })
 }

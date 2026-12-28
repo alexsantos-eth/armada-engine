@@ -130,3 +130,5 @@ y E/S.
   - Firma: `pub(crate) fn write_run_shots(run: &mut ScriptRun, names: &[String]) {`
 
 La cabecera de la escena también reparte herramientas (`tools`, ids que `Toolbelt::give` acepta) además de `carry` y `wallet`.
+
+Los pasos `raid` con `ship` y `guide` tocan el menú de la nave que esté al lado y ponen la guía en un paso; en las escenas la guía está apagada hasta entonces. Una escena que tale o pique declara sus herramientas en `tools`: el jugador ya no empieza con ninguna.

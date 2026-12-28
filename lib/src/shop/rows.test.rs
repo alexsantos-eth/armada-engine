@@ -46,8 +46,17 @@ fn the_buy_tab_shows_the_shelf_and_greys_out_what_cannot_be_bought() {
     let (items, economy) = world();
     let market = market(&economy);
     let mut carried = Carried::starting(6, &items);
-    let owned = market.offers()[0].tool.clone();
-    carried.toolbelt.give(&owned, &items);
+    carried.toolbelt.give("flint_axe", &items);
+    let offers: Vec<_> = market
+        .offers()
+        .iter()
+        .filter(|offer| offer.tool != "flint_axe")
+        .collect();
+    let extra = offers
+        .iter()
+        .position(|offer| !economy.is_basic(&offer.tool))
+        .unwrap();
+    carried.toolbelt.give(&offers[extra].tool, &items);
     let wallet = Wallet::with(0);
     let stock = ShopStock {
         kind: MerchantKind::Smithy,
@@ -58,17 +67,20 @@ fn the_buy_tab_shows_the_shelf_and_greys_out_what_cannot_be_bought() {
         items: &items,
     };
     let buy = rows(Tab::Buy, &stock);
-    assert_eq!(buy.len(), market.offers().len());
+    // The first axe is of no more use to who has it: it leaves the shelf.
+    assert_eq!(buy.len(), market.offers().len() - 1);
     // A tool already owned can be bought again, and says how many are carried.
-    assert_eq!(buy[0].note, None);
-    assert!(buy[0].detail.contains("You have 1"), "{}", buy[0].detail);
-    assert!(!buy[0].enabled, "broke: nothing can be bought");
-    assert!(!buy[1].detail.contains("You have"));
+    let again = &buy[extra];
+    assert_eq!(again.note, None);
+    assert!(again.detail.contains("You have 1"), "{}", again.detail);
+    assert!(!again.enabled, "broke: nothing can be bought");
+    let other = &buy[(extra + 1) % buy.len()];
+    assert!(!other.detail.contains("You have"));
     // Too poor for it: greyed out, with no words about why.
-    assert_eq!(buy[1].note, None);
-    assert!(!buy[1].enabled);
+    assert_eq!(other.note, None);
+    assert!(!other.enabled);
     // Each row shows the icon of the tool it sells, by tool id.
-    for (row, offer) in buy.iter().zip(market.offers()) {
+    for (row, offer) in buy.iter().zip(&offers) {
         assert_eq!(row.icon, offer.tool);
     }
 }

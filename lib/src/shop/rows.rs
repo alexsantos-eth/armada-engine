@@ -100,6 +100,9 @@ pub(crate) fn rows(tab: Tab, stock: &ShopStock<'_>) -> Vec<ShopRow> {
             .filter_map(|offer| {
                 let tool = stock.items.tool(&offer.tool)?;
                 let owned = stock.carried.toolbelt.count(&offer.tool);
+                if owned > 0 && stock.economy.is_basic(&offer.tool) {
+                    return None;
+                }
                 let poor = stock.wallet.coins() < u64::from(offer.coins);
                 Some(ShopRow {
                     action: RowAction::Buy {

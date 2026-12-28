@@ -97,3 +97,5 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 
 - [`SCRIPTED_FRAME_MS`](frame_loop.rs) — Cuánto vale un fotograma mientras hay un guion corriendo: un paso fijo de la simulación, en vez de lo que midiera la ventana, para que dos corridas de la misma escena den la misma imagen.
   - Declaración: `const SCRIPTED_FRAME_MS: f64 = iso::simulation::STEP_MS;`
+
+Bajo los menús pinta la nota de la guía (`draw_guide`), y un toque en su X la quita (`close_guide`).

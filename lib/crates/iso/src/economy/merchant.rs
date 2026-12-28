@@ -21,6 +21,18 @@ pub struct Merchant {
     pub distance: f64,
 }
 
+/// Columns from `feet` to the nearest cell of `entity`, if the player can do something at it from there.
+pub fn within_reach(feet: Feet, entity: &Entity) -> Option<f64> {
+    if (f64::from(entity.elevation()) - feet.elevation).abs() > TRADE_LEVEL_REACH {
+        return None;
+    }
+    get_entity_footprint_for(entity)
+        .into_iter()
+        .map(|cell| (f64::from(cell.x) - feet.at.x).hypot(f64::from(cell.y) - feet.at.y))
+        .min_by(f64::total_cmp)
+        .filter(|distance| *distance <= TRADE_REACH)
+}
+
 /// The merchant among `entities` nearest to `feet` within [`TRADE_REACH`]; ties go to the smaller id.
 pub fn pick_merchant<'a>(
     feet: Feet,
@@ -32,24 +44,9 @@ pub fn pick_merchant<'a>(
         let Some(kind) = economy.merchant_kind(entity.type_()) else {
             continue;
         };
-        if (f64::from(entity.elevation()) - feet.elevation).abs() > TRADE_LEVEL_REACH {
-            continue;
-        }
-        let nearest = get_entity_footprint_for(entity)
-            .into_iter()
-            .map(|cell| {
-                (
-                    (f64::from(cell.x) - feet.at.x).hypot(f64::from(cell.y) - feet.at.y),
-                    cell,
-                )
-            })
-            .reduce(|a, b| if b.0 < a.0 { b } else { a });
-        let Some((distance, _)) = nearest else {
+        let Some(distance) = within_reach(feet, entity) else {
             continue;
         };
-        if distance > TRADE_REACH {
-            continue;
-        }
         let closer = best.as_ref().is_none_or(|held| {
             distance < held.distance
                 || (distance == held.distance && entity.id() < held.id.as_str())

@@ -43,7 +43,7 @@ El dominio no guarda nada ni conoce el inventario: es catálogo puro. El inventa
   - Firma: `pub fn item_ids(&self) -> Vec<&str> {`
 - [`ItemCatalog::tool`](catalog.rs) — La herramienta con ese id.
   - Firma: `pub fn tool(&self, id: &str) -> Option<&ToolDef> {`
-- [`ItemCatalog::starting_tools`](catalog.rs) — Las herramientas con que aterriza un jugador nuevo, en orden de archivo.
+- [`ItemCatalog::starting_tools`](catalog.rs) — Las herramientas con que aterriza un jugador nuevo, en orden de archivo. Hoy ninguna: la lista está vacía y las primeras se compran en la herrería.
   - Firma: `pub fn starting_tools(&self) -> &[String] {`
 - [`ItemCatalog::harvest_rule`](catalog.rs) — Cómo se recolecta una entidad de ese blueprint, si se puede.
   - Firma: `pub fn harvest_rule(&self, blueprint: &str) -> Option<&HarvestRule> {`

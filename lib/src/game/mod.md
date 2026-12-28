@@ -152,6 +152,7 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 - [`struck_target`](frame.rs) — Lo que golpea el jugador: el objetivo de la recolección mientras está en el estado `Gathering`, para la orientación del golpe, el balanceo y la sacudida.
   - Firma: `pub(crate) fn struck_target(&self) -> Option<iso::harvest::HarvestTarget> {`
 - [`step_harvest`](frame.rs) — La parte de la recolección en el paso fijo: elige lo que está al alcance en los chunks alrededor del jugador (`iso::harvest::pick_harvest_target`), avanza el trabajo mientras se mantiene `E`, pasa a `Impacts` los golpes nuevos y, al terminar, quita la entidad del mundo, deja caer su rendimiento al suelo (`iso::drops`), recoge los montones al alcance de los pies (`pick_up_drops`) y marca la partida como no guardada. Solo corre si el mundo se transmite (no en `/maker`).
+  - La nave no entra: tiene su menú (`combat/ship.rs`).
   - Firma: `fn step_harvest(&mut self, held: bool, ticks: u32) {`
 - [`toggle_jetpack`](frame.rs) — Se pone o se quita el jetpack en cualquier ruta. Devuelve si queda puesto. Lo llaman la tecla `J` de la entrada y el interruptor del HUD.
   - Firma: `pub(crate) fn toggle_jetpack(&mut self) -> bool {`
@@ -288,3 +289,5 @@ Las pisadas de los NPCs suenan en `step_npcs` (`frame.rs`): guarda `Npc::footfal
 **Lista de construir:** `Game::building` guarda `data/building.json` ya validado; `state.rs` lo carga después del combate y enseña a los items a desmontarlo.
 
 **Cartera:** `draw_economy` la pinta si hay monedas y la oculta con la mochila o la tienda abiertas (`shows_wallet`), porque en el móvil sus paneles llegan a ese sitio; la tienda ya enseña la cuenta.
+
+**Guía y nave.** `Game::guide` ([`src/guide`](../guide/mod.md)) dice al jugador nuevo qué hacer; `update_shop` busca también la nave (`update_ship`) y `menu_open` cuenta su menú. `feet` y `entities_around` son los pies del jugador y las entidades de los chunks de alrededor.

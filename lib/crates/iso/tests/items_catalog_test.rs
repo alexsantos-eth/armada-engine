@@ -40,18 +40,30 @@ fn gather(blueprint: &str, carried: &Carried, items: &ItemCatalog) -> HarvestSta
 }
 
 #[test]
-fn a_new_player_gathers_wood_stone_and_fiber() {
+fn a_new_player_gathers_by_hand_and_the_rest_with_the_first_tools() {
     let items = items();
-    let carried = Carried::starting(STARTING_SLOTS, &items);
-    for (blueprint, item) in [
-        ("tree", "wood"),
-        ("rock_small", "stone"),
-        ("tall_grass", "fiber"),
-    ] {
-        let HarvestStatus::Done { yields, .. } = gather(blueprint, &carried, &items) else {
-            panic!("a new player could not gather {blueprint}");
+    let mut carried = Carried::starting(STARTING_SLOTS, &items);
+    let gathers =
+        |carried: &Carried, blueprint: &str, item: &str| match gather(blueprint, carried, &items) {
+            HarvestStatus::Done { yields, .. } => yields[0].item == item,
+            _ => false,
         };
-        assert_eq!(yields[0].item, item);
+    assert!(items.starting_tools().is_empty());
+    for (blueprint, item) in [
+        ("tall_grass", "fiber"),
+        ("bush", "leaf"),
+        ("mushrooms", "mushroom"),
+        ("crashed_ship", "aileron"),
+    ] {
+        assert!(gathers(&carried, blueprint, item), "{blueprint}");
+    }
+    for (tool, blueprint, item) in [
+        ("flint_axe", "tree", "wood"),
+        ("stone_pickaxe", "rock_small", "stone"),
+    ] {
+        assert!(!gathers(&carried, blueprint, item), "{blueprint}");
+        assert!(carried.toolbelt.give(tool, &items));
+        assert!(gathers(&carried, blueprint, item), "{blueprint}");
     }
 }
 

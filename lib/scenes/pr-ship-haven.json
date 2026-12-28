@@ -1,0 +1,40 @@
+{
+  "world": "procedural",
+  "seed": 7919,
+  "language": "es",
+  "window": [1280, 800],
+  "zoom": 0.7,
+  "phase": "day",
+  "player": [3, 20],
+  "carry": [
+    { "item": "wood", "amount": 20 },
+    { "item": "stone", "amount": 20 },
+    { "item": "aileron", "amount": 5 }
+  ],
+  "steps": [
+    "settle",
+    {"edit": {"erase": {"at": [4, 15]}}}, {"edit": {"erase": {"at": [4, 16]}}}, {"edit": {"erase": {"at": [4, 17]}}}, {"edit": {"erase": {"at": [4, 18]}}}, {"edit": {"erase": {"at": [4, 19]}}}, {"edit": {"erase": {"at": [4, 20]}}}, {"edit": {"erase": {"at": [4, 21]}}},
+    {"edit": {"erase": {"at": [5, 15]}}}, {"edit": {"erase": {"at": [5, 16]}}}, {"edit": {"erase": {"at": [5, 17]}}}, {"edit": {"erase": {"at": [5, 18]}}}, {"edit": {"erase": {"at": [5, 19]}}}, {"edit": {"erase": {"at": [5, 20]}}}, {"edit": {"erase": {"at": [5, 21]}}},
+    {"edit": {"erase": {"at": [6, 15]}}}, {"edit": {"erase": {"at": [6, 16]}}}, {"edit": {"erase": {"at": [6, 17]}}}, {"edit": {"erase": {"at": [6, 18]}}}, {"edit": {"erase": {"at": [6, 19]}}}, {"edit": {"erase": {"at": [6, 20]}}}, {"edit": {"erase": {"at": [6, 21]}}},
+    {"edit": {"erase": {"at": [7, 15]}}}, {"edit": {"erase": {"at": [7, 16]}}}, {"edit": {"erase": {"at": [7, 17]}}}, {"edit": {"erase": {"at": [7, 18]}}}, {"edit": {"erase": {"at": [7, 19]}}}, {"edit": {"erase": {"at": [7, 20]}}}, {"edit": {"erase": {"at": [7, 21]}}},
+    {"edit": {"erase": {"at": [8, 15]}}}, {"edit": {"erase": {"at": [8, 16]}}}, {"edit": {"erase": {"at": [8, 17]}}}, {"edit": {"erase": {"at": [8, 18]}}}, {"edit": {"erase": {"at": [8, 19]}}}, {"edit": {"erase": {"at": [8, 20]}}}, {"edit": {"erase": {"at": [8, 21]}}},
+    {"edit": {"erase": {"at": [9, 15]}}}, {"edit": {"erase": {"at": [9, 16]}}}, {"edit": {"erase": {"at": [9, 17]}}}, {"edit": {"erase": {"at": [9, 18]}}}, {"edit": {"erase": {"at": [9, 19]}}}, {"edit": {"erase": {"at": [9, 20]}}}, {"edit": {"erase": {"at": [9, 21]}}},
+    {"edit": {"surface": {"at": [5, 17], "material": "grass"}}}, {"edit": {"surface": {"at": [5, 18], "material": "grass"}}}, {"edit": {"surface": {"at": [6, 17], "material": "grass"}}}, {"edit": {"surface": {"at": [6, 18], "material": "grass"}}}, {"edit": {"surface": {"at": [8, 17], "material": "grass"}}}, {"edit": {"surface": {"at": [8, 18], "material": "grass"}}}, {"edit": {"surface": {"at": [9, 17], "material": "grass"}}}, {"edit": {"surface": {"at": [9, 18], "material": "grass"}}},
+    { "raid": { "build": { "kind": "ship", "at": [5, 17], "level": 2 } } },
+    { "raid": { "build": { "kind": "ship", "at": [8, 17], "level": 3 } } },
+    { "wait": { "frames": 20 } },
+    { "raid": { "ship": "open" } },
+    { "wait": { "frames": 20 } },
+    { "shot": "ship-haven-menu.png" },
+    { "raid": { "ship": "mend" } },
+    { "wait": { "frames": 6 } },
+    { "shot": "ship-haven-mending.png" },
+    { "wait": { "frames": 40 } },
+    { "shot": "ship-haven-levels.png" },
+    { "raid": { "start": { "wave": 3 } } },
+    { "wait": { "frames": 150 } },
+    { "shot": "ship-haven-raid.png" }
+  ],
+  "out": "shots",
+  "maxFrames": 2400
+}

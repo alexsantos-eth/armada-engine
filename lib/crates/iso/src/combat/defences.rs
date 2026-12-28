@@ -9,6 +9,9 @@ use crate::projection::GridPoint;
 
 /// Columns past its range a tower already looks at whoever comes.
 const LOOKOUT: f64 = 2.0;
+/// Columns the light of the beacon and the ship's lantern reach.
+const BEACON_REACH: f64 = 3.5;
+const SHIP_REACH: f64 = 4.0;
 /// Health the beacon gives back a tick to a player in its light.
 const BEACON_MEND: f64 = 0.12;
 /// How wide the breath of a flame tower opens: the cosine of half its angle.
@@ -40,10 +43,11 @@ impl Combat {
             }
             let stats = one.stats(catalog);
             match one.kind {
-                StructureKind::Beacon => {
-                    if distance(one.at(), hero.at) <= stats.range {
-                        self.hero.ails.clear();
-                        self.hero.mend(BEACON_MEND);
+                StructureKind::Beacon => self.shelter(&one, BEACON_REACH, hero),
+                StructureKind::Ship => {
+                    self.shelter(&one, SHIP_REACH, hero);
+                    if stats.damage > 0.0 {
+                        self.shoot(index, &one, stats, ShotKind::Dart);
                     }
                 }
                 StructureKind::ResinTotem => self.pulse(index, &one, stats),
@@ -58,6 +62,14 @@ impl Combat {
                 StructureKind::DartTower => self.shoot(index, &one, stats, ShotKind::Dart),
                 StructureKind::BoulderTower => self.shoot(index, &one, stats, ShotKind::Boulder),
             }
+        }
+    }
+
+    /// A haven's turn: it cures and heals a player within `reach` columns.
+    fn shelter(&mut self, one: &Structure, reach: f64, hero: HeroAt) {
+        if distance(one.at(), hero.at) <= reach {
+            self.hero.ails.clear();
+            self.hero.mend(BEACON_MEND);
         }
     }
 
