@@ -28,3 +28,11 @@ fn the_picture_stays_inside_its_row() {
     assert!(icon.x > row.x && icon.y > row.y && icon.bottom() < row.bottom());
     assert_eq!(icon.w, icon.h);
 }
+
+#[test]
+fn the_arrow_of_a_page_key_is_square_and_in_its_middle() {
+    let key = Rect::new(10.0, 20.0, 60.0, 40.0);
+    let arrow = arrow_on(key);
+    assert_eq!(arrow.w, arrow.h);
+    assert!(arrow.h < key.h && (arrow.center() - key.center()).length() < 0.01);
+}

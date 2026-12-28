@@ -1,9 +1,7 @@
 use iso::building::{BuildEntry, BuildGroup, BuildingCatalog};
 use iso::combat::{
-    CombatCatalog, Cost, STRUCTURE_KINDS, Structure, StructureKind, affords, price_of,
-    times_affordable,
+    CombatCatalog, Cost, STRUCTURE_KINDS, StructureKind, affords, price_of, times_affordable,
 };
-use iso::grid::WorldCoord;
 use iso::inventory::Inventory;
 
 use super::plan::Plan;
@@ -12,8 +10,6 @@ use super::plan::Plan;
 pub(crate) const BUILD_ROWS: usize = 6;
 /// The picture of everything about building: the smith's hammer, neither an item nor a tool of the game.
 pub(crate) const BUILD_ICON: &str = "smith_hammer";
-/// Columns from which the player raises a structure instead of building another.
-pub(crate) const RAISE_REACH: f64 = 1.5;
 /// The blueprint whose sprite stands for the shelf of the defences.
 const DEFENCES_FACE: &str = "dart_tower_1";
 /// The sprites that stand for each kind of ground.
@@ -37,8 +33,6 @@ pub(crate) struct Price {
 pub(crate) enum RowTake {
     /// Opens a shelf: 0 the defences, then the groups of the building list.
     Open(usize),
-    /// Raises the structure of this kind on a cell to its next level.
-    Raise(StructureKind, WorldCoord),
     /// Starts choosing a place for it.
     Place(Plan),
 }
@@ -52,7 +46,7 @@ pub(crate) struct BuildRow {
     pub(crate) name: String,
     pub(crate) about: String,
     pub(crate) prices: Vec<Price>,
-    /// What the row says at its right: the level it gives, that there is no more, or how many looks it has.
+    /// What the row says at its right: how many looks it has, or how many things its shelf.
     pub(crate) tag: String,
     /// Whether the player can take it.
     pub(crate) ready: bool,
@@ -123,41 +117,25 @@ pub(super) fn prices(cost: Vec<Cost>, inventory: &Inventory) -> Vec<Price> {
         .collect()
 }
 
-/// The row of `kind`: its price for what the player carries and the one beside them it would raise.
+/// The row of `kind`, with its price for what the player carries.
 pub(crate) fn build_row(
     kind: StructureKind,
     catalog: &CombatCatalog,
-    beside: Option<&Structure>,
     (inventory, cheap): (&Inventory, bool),
     sprite_of: impl Fn(&str) -> Option<String>,
 ) -> BuildRow {
-    let level = beside.map_or(1, |one| one.level + 1);
-    let next = catalog.level(kind, level);
-    let shown = next.or_else(|| catalog.level(kind, level.saturating_sub(1)));
+    let first = &catalog.structure(kind).levels[0];
+    let cost = price_of(&first.cost, cheap);
     let key = kind.key();
-    let tag = match (beside, next) {
-        (_, None) => iso::i18n::tr("build.top"),
-        (Some(_), Some(_)) => iso::i18n::tr_with("build.raise", &[("level", &level.to_string())]),
-        (None, Some(_)) => String::new(),
-    };
     BuildRow {
-        take: beside.map_or(RowTake::Place(Plan::Defence(kind)), |one| {
-            RowTake::Raise(kind, one.cell)
-        }),
-        sprite: shown
-            .and_then(|level| sprite_of(&level.blueprint))
-            .unwrap_or_default(),
+        take: RowTake::Place(Plan::Defence(kind)),
+        sprite: sprite_of(&first.blueprint).unwrap_or_default(),
         name: iso::i18n::tr(&format!("structure.{key}.name")),
         about: iso::i18n::tr(&format!("structure.{key}.about")),
-        prices: next.map_or_else(Vec::new, |level| {
-            prices(price_of(&level.cost, cheap), inventory)
-        }),
-        tag,
-        ready: next.is_some_and(|level| affords(inventory, &price_of(&level.cost, cheap))),
-        count: next.map_or(0, |level| {
-            let times = times_affordable(inventory, &price_of(&level.cost, cheap));
-            times.min(if beside.is_some() { 1 } else { u32::MAX })
-        }),
+        ready: affords(inventory, &cost),
+        count: times_affordable(inventory, &cost),
+        prices: prices(cost, inventory),
+        tag: String::new(),
     }
 }
 

@@ -24,17 +24,17 @@
     },
     {
       "raid": {
-        "ship": "open"
+        "owned": "open"
       }
     },
     {
       "raid": {
-        "ship": "scrap"
+        "owned": "raze"
       }
     },
     {
       "raid": {
-        "ship": "scrap"
+        "owned": "raze"
       }
     },
     {

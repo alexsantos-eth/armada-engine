@@ -149,8 +149,7 @@ pub(crate) fn draw_pack(
         });
     }
     sunk(pack.close, true, |_| {
-        draw_piece(skin, "badge", pack.close, 1.0);
-        centred(skin, "X", pack.close, 22.0, ink, ink);
+        draw_piece(skin, "close", pack.close, 1.0);
     });
     match hud.pack_tab {
         PackTab::Items => {

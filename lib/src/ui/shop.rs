@@ -193,8 +193,7 @@ pub(crate) fn draw_shop(skin: &ClaySkin, frame: &ShopFrame, layout: &ShopLayout)
         });
     }
     sunk(layout.close, true, |_| {
-        draw_piece(skin, "badge", layout.close, 1.0);
-        centred(skin, "X", layout.close, 22.0, ink, ink);
+        draw_piece(skin, "close", layout.close, 1.0);
     });
     if frame.rows.is_empty() {
         let empty = empty_note(frame.tab);

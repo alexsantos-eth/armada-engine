@@ -81,6 +81,7 @@ impl Game {
         self.collect_boons(view, alpha);
         self.shed_sparks(view);
         self.collect_bars(view);
+        self.collect_owned(view);
     }
 
     /// How a structure that shoots, is hit or goes up is drawn; nothing else has a stance.

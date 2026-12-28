@@ -9,8 +9,7 @@ use super::skin::ClaySkin;
 use super::text::{Align, TextBlock, draw_text_in};
 use crate::assets::sprites::SpriteAtlas;
 use crate::combat::{
-    Bar, BuildFoot, BuildRow, Card, CardIcon, MenuLayout, PlaceLayout, Placing, Price, ShipLayout,
-    xp_rect,
+    Bar, BuildFoot, BuildRow, Card, CardIcon, MenuLayout, PlaceLayout, Placing, Price, xp_rect,
 };
 
 /// The fill of a health bar and of the experience bar, pieces of the kit.
@@ -18,8 +17,10 @@ const LIFE: &str = "progress_life";
 const XP: &str = "progress_xp";
 /// The ink left round a bar's fill.
 const INSET: f32 = 2.0;
+/// Share of a key's shorter side the arrow that turns the page takes.
+const ARROW_SHARE: f32 = 0.6;
 /// The side of an item's icon in a price.
-const PRICE_ICON: f32 = 22.0;
+pub(super) const PRICE_ICON: f32 = 22.0;
 /// The widest the picture of a row gets.
 const PICTURE_MAX: f32 = 84.0;
 
@@ -114,11 +115,10 @@ fn draw_card(skin: &ClaySkin, atlas: &SpriteAtlas, card: &Card, rect: Rect, sele
     let ink = rgb(skin.palette.ink, 1.0);
     let umber = rgb(skin.palette.umber, 1.0);
     sunk(rect, true, |held| {
-        let piece = match (card.ready, held, selected) {
-            (false, _, _) => "shop_row_disabled",
-            (true, true, _) => "shop_row_pressed",
-            (true, false, true) => "shop_row_selected",
-            (true, false, false) => "shop_row",
+        let piece = match (held, selected) {
+            (true, _) => "shop_row_pressed",
+            (false, true) => "shop_row_selected",
+            (false, false) => "shop_row",
         };
         draw_piece(skin, piece, rect, 1.0);
         let icon = picture(rect);
@@ -135,14 +135,7 @@ fn draw_card(skin: &ClaySkin, atlas: &SpriteAtlas, card: &Card, rect: Rect, sele
             umber,
             0.0,
         );
-        let priced = if card.prices.is_empty() {
-            0.0
-        } else {
-            let line = rect.y + rect.h - PRICE_ICON - 14.0;
-            draw_prices(skin, &card.prices, (right, line));
-            PRICE_ICON + 4.0
-        };
-        let room = Rect::new(left, rect.y + 7.0, right - left, rect.h - 18.0 - priced);
+        let room = Rect::new(left, rect.y + 7.0, right - left, rect.h - 18.0);
         let about = TextBlock::fit(skin, &card.about, 17.0, (room.w, room.h - 27.0));
         let beside = room.w - rank - 10.0;
         let name = TextBlock::fit(
@@ -179,21 +172,6 @@ pub(crate) fn draw_level_menu(
     for (index, (card, rect)) in cards.iter().zip(&layout.cards).enumerate() {
         draw_card(skin, atlas, card, *rect, cursor == Some(index));
     }
-}
-
-/// Paints the menu of the ship: its cards and the button that closes it.
-pub(crate) fn draw_ship_menu(
-    skin: &ClaySkin,
-    atlas: &SpriteAtlas,
-    content: (&str, &[Card], Option<usize>),
-    layout: &ShipLayout,
-) {
-    draw_level_menu(skin, atlas, content, &layout.menu);
-    let ink = rgb(skin.palette.ink, 1.0);
-    sunk(layout.close, true, |_| {
-        draw_piece(skin, "badge", layout.close, 1.0);
-        centred(skin, "X", layout.close, 22.0, ink, ink);
-    });
 }
 
 /// The side of a mark that counts, and of the one on the button that builds.
@@ -276,6 +254,13 @@ fn draw_build_row(skin: &ClaySkin, atlas: &SpriteAtlas, row: &BuildRow, rect: Re
     });
 }
 
+/// The square of the arrow in the middle of the key `rect`.
+fn arrow_on(rect: Rect) -> Rect {
+    let side = rect.w.min(rect.h) * ARROW_SHARE;
+    let (x, y) = (rect.center().x - side / 2.0, rect.center().y - side / 2.0);
+    Rect::new(x, y, side, side)
+}
+
 /// Paints the build list over the backpack's panel.
 pub(crate) fn draw_builds(
     skin: &ClaySkin,
@@ -297,8 +282,14 @@ pub(crate) fn draw_builds(
         key(pack.build_back, &iso::i18n::tr("build.back"));
     }
     if foot.pages > 1 {
-        key(pack.build_less, "<");
-        key(pack.build_more, ">");
+        let turn = |rect: Rect, arrow: &str| {
+            sunk(rect, true, |held| {
+                draw_piece(skin, if held { "key_pressed" } else { "key" }, rect, 1.0);
+                draw_piece(skin, arrow, arrow_on(rect), 1.0);
+            });
+        };
+        turn(pack.build_less, "page_less");
+        turn(pack.build_more, "page_more");
         let between = Rect::new(
             pack.build_less.right(),
             pack.build_less.y,

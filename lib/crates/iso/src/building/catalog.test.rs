@@ -101,12 +101,12 @@ fn building_something_to_gather_it_never_pays() {
 }
 
 #[test]
-fn taking_down_gives_most_back_and_only_of_what_the_player_built() {
+fn destroying_gives_most_back() {
     let mut items = world_items();
     let catalog = content();
     catalog.teach_dismantling(&mut items);
     let rule = items.harvest_rule("smithy").unwrap();
-    assert!(rule.built && rule.owned);
+    assert!(rule.built);
     let (_, smithy) = catalog.entry("smithy").unwrap();
     for (cost, gained) in smithy.cost.iter().zip(&rule.yields) {
         assert_eq!(cost.item, gained.item);

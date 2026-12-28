@@ -11,6 +11,7 @@ mod menu_draw;
 mod minimap;
 mod minimap_draw;
 mod motion;
+mod owned_draw;
 mod pack;
 mod pack_draw;
 mod shop;
@@ -22,9 +23,7 @@ mod text;
 mod toast;
 mod toast_draw;
 
-pub(crate) use combat_draw::{
-    draw_bars, draw_builds, draw_level_menu, draw_placing, draw_ship_menu, draw_xp,
-};
+pub(crate) use combat_draw::{draw_bars, draw_builds, draw_level_menu, draw_placing, draw_xp};
 pub(crate) use draw::{draw_clay_hud, draw_clay_stick};
 pub(crate) use frame::{ShopFrame, UiAction, UiFrame, UiGain, UiStack, UiTool};
 pub(crate) use guide_draw::{GuideChip, chip_close, draw_guide};
@@ -33,6 +32,7 @@ pub(crate) use layout::HudLayout;
 pub(crate) use loading::{LoadingScreen, Mode, ModePicker, TAP, draw_fade, draw_hold, draw_modes};
 pub(crate) use menu_draw::draw_maker_menu;
 pub(crate) use minimap::RADIUS as MINIMAP_RADIUS;
+pub(crate) use owned_draw::{draw_levels, draw_owned};
 pub(crate) use pack::{PackLayout, PackTab};
 pub(crate) use shop::{GoalView, draw_market_marks, draw_shop, draw_wallet};
 pub(crate) use skin::{ClaySkin, join_in_groups};

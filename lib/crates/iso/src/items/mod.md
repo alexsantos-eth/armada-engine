@@ -47,7 +47,7 @@ El dominio no guarda nada ni conoce el inventario: es catálogo puro. El inventa
   - Firma: `pub fn starting_tools(&self) -> &[String] {`
 - [`ItemCatalog::harvest_rule`](catalog.rs) — Cómo se recolecta una entidad de ese blueprint, si se puede.
   - Firma: `pub fn harvest_rule(&self, blueprint: &str) -> Option<&HarvestRule> {`
-- [`ItemCatalog::dismantles`](catalog.rs) — Declara que un blueprint que construye el jugador se desmonta a mano tras un trabajo y qué devuelve (`HarvestRule::built`); con `owned`, solo los que levantó el jugador, y sustituye a la regla que tuviera.
+- [`ItemCatalog::dismantles`](catalog.rs) — Declara qué devuelve un blueprint que construye el jugador cuando lo destruye (`HarvestRule::built`); nadie lo recolecta, y sustituye a la regla que tuviera.
 - [`ItemDef::color`](catalog.rs) — El color de sus astillas como `0xRRGGBB`, si declara uno.
   - Firma: `pub fn color(&self) -> Option<u32> {`
 - [`ItemRarity::slot_piece`](catalog.rs) — El nombre de la pieza del hueco del kit: `slot` para común, `slot_<nombre>` para el resto.
@@ -91,7 +91,7 @@ El dominio no guarda nada ni conoce el inventario: es catálogo puro. El inventa
   - Declaración: `pub struct ToolDef { pub id: String, pub name: String, pub kind: ToolKind, pub tier: u8, pub perk: Option<ToolPerk> }`
 - [`HarvestYield`](catalog.rs) — Unidades de un item que da una recolección.
   - Declaración: `pub struct HarvestYield { pub item: String, pub amount: u32 }`
-- [`HarvestRule`](catalog.rs) — Cómo se recolecta una entidad: herramienta (o `None`, a mano), nivel mínimo, trabajo en ticks a mano y lo que da y si lleva el icono de la mano (`marked`) o solo vale para lo que construyó el jugador (`owned`).
+- [`HarvestRule`](catalog.rs) — Cómo se recolecta una entidad: herramienta (o `None`, a mano), nivel mínimo, trabajo en ticks a mano y lo que da y si lleva el icono de la mano (`marked`) o solo dice lo que devuelve algo del jugador, que nadie recolecta (`built`: lo construido y la nave estrellada).
   - Declaración: `pub struct HarvestRule { pub tool: Option<ToolKind>, pub tier: u8, pub ticks: u32, pub yields: Vec<HarvestYield> }`
 - [`ItemCatalog`](catalog.rs) — El contenido validado; las búsquedas son por id, nunca por orden de `HashMap`.
   - Declaración: `pub struct ItemCatalog { ... }`

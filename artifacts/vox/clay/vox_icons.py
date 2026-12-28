@@ -22,7 +22,7 @@ from vox_parts_pack import CONTENT, DATA, loot, pieces, piece_sprite
 from vox_lib import _extent
 from vox_prefabs import (IDENTITY, box, disc, ring, AMBER, BARK, BONE, CAP, CHAR, COCONUT, COPPER, COPPER_BRIGHT, CUT, DOT, GLOW, LEAF,
                          LEAF_DARK, OCHRE, ROCK, ROCK_DARK, ROPE, ROSETTE, SCALE, STEM, WOOD, ball, blob, rod,
-                         rot_x, rot_y, rot_z, matmul, stick)
+                         rot_x, rot_y, rot_z, matmul, stick, bent)
 from vox_loot import MATERIALS
 from vox_tools import icons as tool_icons
 
@@ -339,11 +339,140 @@ def gear_pressed():
     return _gear("#d9a42a")      # a shade darker: the button sinks, so less of its light reaches us
 
 
+LEAF_BUTTON, SKY_BUTTON, OFF_BUTTON = "#6f9d3a", "#5b8fb4", "#cdbb92"
+RIMS = {LEAF_BUTTON: "#527a28", SHIP_RED: "#b23c28", SKY_BUTTON: "#41708f", GOLD: GOLD_DARK, OFF_BUTTON: "#a8966f"}
+BOMB, BOMB_SHINE, VENOM, VENOM_LIGHT, DAZE = "#3a3942", "#8d8c99", "#6fb43a", "#d6f7a8", "#8a5fc0"
+
+
+def _plate(fill):
+    """A thick round clay button in a raised rim, for the object that says what it does."""
+    return disc(46, 8, fill, "yz") + ring((3.2, 0, 23), 20.6, 4.6, RIMS[fill], plane="yz", n=28)
+
+
+def _beads(at, n, color):
+    """`n` balls close enough to read as one smooth body; `at(k)`, k from 0 to 1, tells (y, z, width) of each."""
+    out = []
+    for k in range(n):
+        y, z, d = at(k / (n - 1))
+        out.append(ball(0, y, z - d / 2, d, d, d, color))
+    return out
+
+
+def _tick(fill):
+    points = [(7, 13, 23), (7, 4, 13), (7, -13, 32.5)]
+    return _plate(fill) + [stick(points[1], end, 9, CREAM_DISC, 4) for end in (points[0], points[2])]
+
+
+def place():
+    """The button that builds: a thick cream tick on a green plate."""
+    return _tick(LEAF_BUTTON)
+
+
+def place_off():
+    return _tick(OFF_BUTTON)
+
+
+def _cross(x, z, reach, d, color):
+    return [stick((x, -reach, z - side * reach), (x, reach, z + side * reach), d, color, d / 2.2) for side in (-1, 1)]
+
+
+def cancel():
+    """The button that gives up: two crossed cream bars on a red plate."""
+    return _plate(SHIP_RED) + _cross(7, 23, 11.5, 9, CREAM_DISC)
+
+
+def close():
+    """The cream button that closes a menu, its dark cross raised on it."""
+    return disc(30, 5, CREAM_DISC, "yz") + _cross(3.6, 15, 7.4, 5, INK_BROWN)
+
+
+def swap():
+    """The button that changes the look of a building: a paintbrush over a gold plate."""
+    return _plate(GOLD) + [
+        stick((7, 14.5, 8.5), (7, 1, 23), 7, WOOD, 3), stick((7, 3, 20.8), (7, -2.5, 26.8), 10.5, CREAM_DISC, 1.6),
+        stick((7, -1.5, 25.7), (7, -8, 32.8), 12.5, SHIP_RED, 5), ball(2, -10.5, 29.8, 10, 9.5, 9.5, SHIP_RED)]
+
+
+def raise_():
+    """The button that opens the levels: a thick cream arrow pointing up on a blue plate."""
+    top = (7, 0, 35.5)
+    return _plate(SKY_BUTTON) + [stick((7, 0, 9.5), top, 9, CREAM_DISC, 3.8)] + [
+        stick((7, side * 12.5, 23), top, 9, CREAM_DISC, 4) for side in (-1, 1)] + [ball(2.5, 0, 31.2, 9, 9, 9, CREAM_DISC)]
+
+
+def raze():
+    """The button that destroys: a round black bomb with its cap and its bent rope on a red plate."""
+    return _plate(SHIP_RED) + [
+        ball(-1, 3, 5.5, 28, 28, 28, BOMB), ball(18, 8.5, 21, 8, 6.4, 6.4, BOMB_SHINE),
+        stick((8, -5.6, 28), (8, -9, 31.4), 11, BOMB, 2)] + bent(
+        [(8, -8, 30.5), (8, -12, 36), (8, -17, 34.5)], (4.4, 4.4, 4.4), CREAM_DISC)
+
+
+def _arrow(side):
+    """A chunky wooden arrowhead pointing to one side: turns the pages of a list."""
+    tip = (0, side * 9, 20)
+    return [stick((0, side * -7, 20 + up * 15), tip, 11, WOOD, 4.8) for up in (-1, 1)] + [ball(0, side * 8.4, 14.5, 11, 11, 11, WOOD)]
+
+
+def page_less():
+    return _arrow(1)
+
+
+def page_more():
+    return _arrow(-1)
+
+
+def alert():
+    """The red bead a count is written on."""
+    return [ball(0, 0, 0, 14, 30, 30, SHIP_RED)]
+
+
+def ail_burn():
+    """The bead of something on fire: an ember with its glowing heart."""
+    return [ball(0, 0, 0, 24, 30, 30, SHIP_RED), ball(6, 0, 3, 18, 20, 20, "#f58a2c"), ball(14, 0, 6, 12, 11, 11, "#ffe08a")]
+
+
+def ail_venom():
+    """The bead of something poisoned: a green drop."""
+    body = _beads(lambda k: (0, 15 + 25 * k, 30 - 26 * k ** 0.8), 22, VENOM)
+    return body + [ball(11, 6, 11, 7, 7, 9, VENOM_LIGHT)]
+
+
+def ail_daze():
+    """The bead of something dazed: a violet ball with a pale swirl."""
+    turn = [(0.8 * k, 3 + 0.6 * k) for k in range(13)]
+    swirl = [(12.4 - 0.16 * k, r * math.cos(a), 15 + r * math.sin(a)) for k, (a, r) in enumerate(turn)]
+    return [ball(0, 0, 0, 24, 30, 30, DAZE)] + bent(swirl, [4.4] * len(swirl), CREAM_DISC)
+
+
+def sun():
+    """The sun of the day dial: a gold ball in its ring of stubby rays."""
+    rays = [(math.sin(_r(45 * k)), math.cos(_r(45 * k))) for k in range(8)]
+    return [ball(0, 0, 9, 18, 28, 28, GOLD)] + [
+        stick((0, 13 * y, 23 + 13 * z), (0, 20 * y, 23 + 20 * z), 7, "#f28c2e", 3) for y, z in rays]
+
+
+def moon():
+    """The moon of the day dial: a cream crescent."""
+    def at(k):
+        a = _r(20 + 250 * k)
+        return 13 * math.sin(a), 18 + 13 * math.cos(a), 3 + 12 * math.sin(math.pi * k)
+    return _beads(at, 44, CREAM_DISC)
+
+
+def pin():
+    """Where the player is on the map: a red thumbtack seen from its head."""
+    return disc(30, 6, "#b23c28", "yz") + [ball(4, 0, 5, 14, 20, 20, SHIP_RED)]
+
+
+# Every icon is an object rendered here and seen from the front, never a flat glyph.
 # The pieces of the HUD that used to be drawn by hand in the kit's CSS, built from the same shapes and
 # lit like every item; build-ui-icons.py inks them into content/ui/items/<id>.png.
 UI_ICONS = {"backpack_closed": backpack_closed, "backpack_open": backpack_open, "coin": coin, "hand": hand,
             "compass": compass, "compass_open": compass_open, "clock": clock, "clock_open": clock_open, "hull_pip": hull_pip, "hull_pip_empty": hull_pip_empty, "badge": badge, "gear": gear,
-            "gear_pressed": gear_pressed}
+            "gear_pressed": gear_pressed, "place": place, "place_off": place_off, "cancel": cancel, "close": close,
+            "swap": swap, "raise": raise_, "raze": raze, "page_less": page_less, "page_more": page_more, "alert": alert, "ail_burn": ail_burn, "ail_venom": ail_venom,
+            "ail_daze": ail_daze, "sun": sun, "moon": moon, "pin": pin}
 
 ITEMS = {"wood": wood, "stone": stone, "fiber": fiber, "leaf": leaf, "mushroom": mushroom, "coconut": coconut,
          "bone": bone, "copper_ore": copper_ore, "amber": amber, **MATERIALS}

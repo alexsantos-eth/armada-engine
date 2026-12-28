@@ -23,7 +23,7 @@ pub(crate) fn building() -> BuildingCatalog {
         .unwrap()
 }
 
-fn row(beside: Option<&Structure>, wood: u32) -> BuildRow {
+fn row(wood: u32) -> BuildRow {
     let mut inventory = Inventory::new(8);
     let (_, items) = items();
     for item in ["wood", "fiber"] {
@@ -32,7 +32,6 @@ fn row(beside: Option<&Structure>, wood: u32) -> BuildRow {
     build_row(
         StructureKind::DartTower,
         &catalog(),
-        beside,
         (&inventory, false),
         |id| Some(id.to_owned()),
     )
@@ -40,11 +39,11 @@ fn row(beside: Option<&Structure>, wood: u32) -> BuildRow {
 
 #[test]
 fn a_row_marks_what_the_player_lacks() {
-    let poor = row(None, 4);
+    let poor = row(4);
     assert!(!poor.ready);
     let covered: Vec<bool> = poor.prices.iter().map(|price| price.covered).collect();
     assert_eq!(covered, [false, true]);
-    assert!(row(None, 8).ready);
+    assert!(row(8).ready);
     assert_eq!(poor.sprite, "dart_tower_1");
 }
 
@@ -55,7 +54,6 @@ fn a_thrifty_hand_sees_a_lower_price() {
         let row = build_row(
             StructureKind::DartTower,
             &catalog(),
-            None,
             (&inventory, cheap),
             |_| None,
         );
@@ -65,17 +63,13 @@ fn a_thrifty_hand_sees_a_lower_price() {
 }
 
 #[test]
-fn beside_a_tower_the_row_raises_it() {
-    let cell = WorldCoord { x: 3, y: 4 };
-    let mut tower = Structure::built(&catalog(), StructureKind::DartTower, cell, 0);
-    let next = row(Some(&tower), 0);
-    assert_eq!(next.take, RowTake::Raise(StructureKind::DartTower, cell));
-    assert_eq!(next.sprite, "dart_tower_2");
-    assert!(!next.tag.is_empty());
-    tower.level = 3;
-    let top = row(Some(&tower), 90);
-    assert!(top.prices.is_empty() && !top.ready);
-    assert_eq!(top.sprite, "dart_tower_3");
+fn a_row_always_builds_another_one() {
+    let rich = row(40);
+    assert_eq!(
+        rich.take,
+        RowTake::Place(Plan::Defence(StructureKind::DartTower))
+    );
+    assert!(rich.ready && rich.count > 1 && rich.tag.is_empty());
 }
 
 #[test]

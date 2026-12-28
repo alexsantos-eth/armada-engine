@@ -53,9 +53,7 @@
     "pickaxe": "Mine",
     "net": "Catch",
     "hand": "Gather",
-    "dismantle": "Dismantle",
-    "trade": "Trade",
-    "ship": "Ship"
+    "trade": "Trade"
   },
   "shop": {
     "tab": {
@@ -353,7 +351,6 @@
     }
   },
   "build": {
-    "raise": "Raise to level %{level}",
     "top": "Top level",
     "short": "Not enough materials",
     "no_room": "You can't build here",
@@ -448,26 +445,36 @@
     "fell": "You fell. The raid will be back"
   },
   "ship": {
-    "title": "Your ship",
-    "scrap": "Scrap it",
-    "scrap_about": "It breaks for good and gives you parts to sell at the stall",
-    "sure": "Sure? Tap again",
-    "mend": "Mend it",
-    "level": "Level %{level}",
-    "top": "At its best",
-    "mend_1": "A haven: it heals you, you wake here if you fall, and raids pay double",
-    "mend_2": "It gets a crossbow that shoots at the raids",
-    "mend_3": "Tougher, and its darts carry venom",
-    "mend_top": "There is nothing left to improve",
+    "sure": "Tap again to scrap the ship: it is gone for good",
+    "mend_1": "Heals you, and you wake here after a fall",
+    "mend_2": "Shoots at the raids",
+    "mend_3": "Its darts are venomous",
     "wrecked": "The ship fell: you can mend it again"
   },
   "guide": {
-    "ship": "Walk up to your ship and choose what to do with it",
+    "ship": "Walk up to your ship: mend it or scrap it",
     "sell": "Pick things up and sell them at the village stall",
     "tool": "Buy an axe at the smithy",
     "gather": "Gather %{wood} wood and %{fiber} fiber",
     "build": "Open the backpack and build a dart tower",
     "raid": "Stay close to your defences and hold through the raid",
     "done": "You know the basics! Explore and grow stronger"
+  },
+  "levels": {
+    "level": "Level %{level}",
+    "had": "You have it",
+    "raise": "Upgrade",
+    "health": "Health %{amount}",
+    "damage": "Damage %{amount}",
+    "range": "Range %{amount}",
+    "splash": "Hits an area",
+    "slow": "Slows %{amount}%",
+    "chain": "Leaps to %{amount} more",
+    "burn": "Burns",
+    "venom": "Poisons",
+    "daze": "Dazes",
+    "mend": "Heals you",
+    "thorns": "Pricks %{amount}",
+    "helpers": "Helpers %{amount}"
   }
 }

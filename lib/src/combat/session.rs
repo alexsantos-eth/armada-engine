@@ -3,8 +3,8 @@ use std::collections::HashSet;
 use iso::building::has_needs;
 use iso::combat::{
     Ailment, BOMB_RADIUS, BUILD_TICKS, Blow, BoonKind, CombatEvent, Cost, HeroAt, RAISE_TICKS,
-    RaiderKind, STORM_RADIUS, STRUCTURE_KINDS, ShotKind, Structure, StructureKind, affords, pay,
-    price_of, stands_as, stood_blueprint, times_affordable,
+    RaiderKind, STORM_RADIUS, STRUCTURE_KINDS, ShotKind, StructureKind, affords, pay, price_of,
+    stands_as, stood_blueprint, times_affordable,
 };
 use iso::entities::Entity;
 use iso::grid::{WorldCoord, to_chunk_coord};
@@ -17,8 +17,7 @@ use iso::services::{AudioService, SoundEvent};
 use macroquad::prelude::{KeyCode, is_key_pressed, screen_height, screen_width};
 
 use super::build::{
-    BUILD_ICON, BuildFoot, BuildPress, BuildRow, RAISE_REACH, RowTake, Shelf, build_row, entry_row,
-    shelf_rows,
+    BUILD_ICON, BuildFoot, BuildPress, BuildRow, RowTake, Shelf, build_row, entry_row, shelf_rows,
 };
 use super::front::Chip;
 use super::fx::{AMBER, LEAF, TEAL, over};
@@ -626,14 +625,7 @@ impl Game {
         }
     }
 
-    /// The structure of `kind` the player stands beside, which it would raise.
-    fn beside(&self, kind: StructureKind) -> Option<&Structure> {
-        self.combat
-            .fight
-            .nearest_of(kind, self.hero_point(), RAISE_REACH)
-    }
-
-    /// The rows of the open shelf, or of all the shelves under what the player could raise beside them.
+    /// The rows of the open shelf, or of all the shelves.
     pub(crate) fn build_rows(&self) -> Vec<BuildRow> {
         let purse = (&self.carried.inventory, self.builds_cheap());
         let sprite = |id: &str| {
@@ -641,23 +633,16 @@ impl Game {
                 .map(|blueprint| blueprint.asset.sprite.clone())
         };
         let under = iso::player::physics::get_player_column(self.hero_point());
-        let row = |kind| build_row(kind, &self.combat.catalog, self.beside(kind), purse, sprite);
+        let row = |kind| build_row(kind, &self.combat.catalog, purse, sprite);
         match self.combat.shelf.open {
-            None => STRUCTURE_KINDS
-                .into_iter()
-                .filter(|kind| kind.goes_anywhere() && self.beside(*kind).is_some())
-                .map(row)
-                .filter(|row| !row.prices.is_empty())
-                .take(1)
-                .chain(shelf_rows(
-                    &self.building,
-                    (
-                        |group: &_| has_needs(&self.manager, group, under),
-                        |index| self.combat.news.able_in(index),
-                    ),
-                    sprite,
-                ))
-                .collect(),
+            None => shelf_rows(
+                &self.building,
+                (
+                    |group: &_| has_needs(&self.manager, group, under),
+                    |index| self.combat.news.able_in(index),
+                ),
+                sprite,
+            ),
             Some(0) => STRUCTURE_KINDS
                 .into_iter()
                 .filter(|kind| kind.goes_anywhere())
@@ -726,7 +711,7 @@ impl Game {
         page.get(index).is_some_and(|row| self.take_build_row(row))
     }
 
-    /// Opens a shelf, starts placing what `row` offers or raises the one beside the player; tells if it is done.
+    /// Opens a shelf or starts placing what `row` offers; tells if the player is done with the list.
     fn take_build_row(&mut self, row: &BuildRow) -> bool {
         if let RowTake::Open(index) = row.take {
             self.combat.shelf = Shelf {
@@ -735,9 +720,6 @@ impl Game {
             };
             self.audio.play(SoundEvent::InventoryOpen);
             return false;
-        }
-        if row.prices.is_empty() {
-            return self.refuse_build("build.top");
         }
         if !row.ready {
             let short = row.prices.iter().any(|price| !price.covered);
@@ -749,13 +731,6 @@ impl Game {
             return self.refuse_with(text);
         }
         match row.take.clone() {
-            RowTake::Raise(kind, cell) => {
-                if !self.raise_structure(kind, cell) {
-                    return self.refuse_build("build.no_room");
-                }
-                self.combat.placing = None;
-                self.celebrate_build();
-            }
             RowTake::Place(plan) => self.start_placing(plan),
             RowTake::Open(_) => {}
         }
@@ -911,7 +886,7 @@ impl Game {
             };
             crate::ui::draw_builds(skin, &self.atlas, (&page, foot), pack);
         }
-        self.draw_ship_menu(skin);
+        self.draw_levels(skin);
         if self.combat.choosing() {
             let cards = self.upgrade_cards();
             let layout = MenuLayout::new(screen_width(), screen_height(), cards.len());
@@ -933,6 +908,7 @@ impl Game {
             crate::ui::draw_placing(skin, placing, (left, looks > 1), &layout);
         }
         crate::ui::draw_bars(skin, &self.combat.bars);
+        self.draw_owned(skin);
         if self.combat.xp_shown() {
             crate::ui::draw_xp(skin, self.combat.fight.hero.xp_share() as f32);
         }

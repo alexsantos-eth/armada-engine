@@ -10,7 +10,7 @@ pub use report::{
 };
 pub use scene::{
     Scene, SceneCarry, SceneClock, SceneEdit, SceneFly, SceneMaker, SceneMakerMenu, SceneMinimap,
-    ScenePack, ScenePhase, SceneRaid, SceneShip, SceneSpace, SceneStep, SceneTrade, SceneWorld,
+    SceneOwned, ScenePack, ScenePhase, SceneRaid, SceneSpace, SceneStep, SceneTrade, SceneWorld,
     is_shot_name, parse_scene,
 };
 pub use script::{Script, ScriptFrame};

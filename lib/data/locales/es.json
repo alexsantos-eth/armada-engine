@@ -53,9 +53,7 @@
     "pickaxe": "Picar",
     "net": "Atrapar",
     "hand": "Recoger",
-    "dismantle": "Desmontar",
-    "trade": "Comerciar",
-    "ship": "Nave"
+    "trade": "Comerciar"
   },
   "shop": {
     "tab": {
@@ -353,7 +351,6 @@
     }
   },
   "build": {
-    "raise": "Subir a nivel %{level}",
     "top": "Nivel máximo",
     "short": "Faltan materiales",
     "no_room": "Aquí no se puede construir",
@@ -448,26 +445,36 @@
     "fell": "Te derribaron. La horda volverá"
   },
   "ship": {
-    "title": "Tu nave",
-    "scrap": "Desguazar",
-    "scrap_about": "Se rompe para siempre y te da piezas para vender en el puesto",
-    "sure": "¿Seguro? Toca otra vez",
-    "mend": "Mejorar",
-    "level": "Nivel %{level}",
-    "top": "Al máximo",
-    "mend_1": "Refugio: te cura, despiertas aquí al caer y ganas el doble por horda",
-    "mend_2": "Gana una ballesta que dispara a las hordas",
-    "mend_3": "Más resistente, y sus dardos envenenan",
-    "mend_top": "Ya no se puede mejorar más",
+    "sure": "Toca otra vez para desguazar la nave: se rompe para siempre",
+    "mend_1": "Te cura y despiertas aquí al caer",
+    "mend_2": "Dispara a las hordas",
+    "mend_3": "Sus dardos envenenan",
     "wrecked": "La nave cayó: puedes volver a repararla"
   },
   "guide": {
-    "ship": "Acércate a tu nave y decide qué hacer con ella",
+    "ship": "Acércate a tu nave: mejórala o desguázala",
     "sell": "Recoge cosas y véndelas en el puesto del poblado",
     "tool": "Compra un hacha en la herrería",
     "gather": "Junta %{wood} de madera y %{fiber} de fibra",
     "build": "Abre la mochila y construye una torre de dardos",
     "raid": "Quédate cerca de tus defensas y aguanta la horda",
     "done": "¡Ya sabes lo básico! Explora y hazte fuerte"
+  },
+  "levels": {
+    "level": "Nivel %{level}",
+    "had": "Ya lo tienes",
+    "raise": "Mejorar",
+    "health": "Vida %{amount}",
+    "damage": "Daño %{amount}",
+    "range": "Alcance %{amount}",
+    "splash": "Golpe en área",
+    "slow": "Frena %{amount} %",
+    "chain": "Salta a %{amount} más",
+    "burn": "Quema",
+    "venom": "Envenena",
+    "daze": "Marea",
+    "mend": "Te cura",
+    "thorns": "Pincha %{amount}",
+    "helpers": "Ayudantes %{amount}"
   }
 }

@@ -21,7 +21,7 @@ El combate del juego: hordas de enemigos de arcilla que salen del suelo alrededo
 - **La nave** (`StructureKind::Ship`). La nave estrellada del jugador, reparada donde cayó; no sale en la lista de construir (`goes_anywhere`). Es un refugio como la baliza (`shelters`): cura, quita estados, dobla las monedas de la horda y es donde se despierta tras caer. Desde el nivel 2 dispara dardos y en el 3 envenena. Ocupa 2×2 (`side`): `Structure::at` es su centro, `cells` sus casillas y `near` el punto suyo más cercano a quien viene por ella.
 - **Minas**. Se pisan: ni cierran el paso ni atraen a nadie (`StructureKind::tempts`). Cargadas, estallan bajo el primer enemigo que las pisa, golpean a todos los de alrededor (`splash`) y se vuelven a cargar solas (`cooldown`). La de nivel 2 deja ardiendo y la de nivel 3 además marea.
 - **Ayudantes** (`helpers.rs`). Viven en la cabaña (`StructureKind::Camp`), uno más por nivel: el **hondero** lanza piedras a los enemigos, la **curandera** cierra heridas y quita estados al jugador (`mend`), y el **albañil** va hasta la defensa agrietada más cercana y la repara, también durante la horda. Su cuerpo es un `PlayerState` que mueve `step_player`: anda, trepa, salta, nada y choca igual que el jugador, con los demás y con él (`HelperGround`). No van pegados a él: se quedan donde están hasta que se aleja más de `FAR` columnas, tardan en darse cuenta (`REACTS`, más cada uno que el anterior), van a `PACE` de su paso por el camino que hay (`FlowField`), rodean a quien tienen delante (`skirt`) o esperan detrás (`waits`), saltan si se atascan y se paran a `STOPS`; muy perdidos, reaparecen a unas columnas de él (`LOST`). Los enemigos no los ven ni les hacen daño, no pasan de `HELPERS_MAX` y no se guardan: salen de las cabañas en pie.
-- **Desmontar**. El jugador puede quitar cualquier defensa con el botón de acción: recupera tres cuartos de todo lo gastado en sus niveles (`refund`), en el suelo.
+- **Destruir lo propio**. El jugador puede quitar cualquier defensa con el botón que lleva encima: recupera tres cuartos de todo lo gastado en sus niveles (`refund`), en el suelo.
 - **Botín** (`loot` de cada enemigo en `combat.json`). Al caer puede soltar materiales que no salen de ninguna entidad (cuerno, brasa, corazón de musgo, gema real) con los que se construyen los niveles altos; el evento `Loot` dice qué y dónde, y el cliente lo deja en el suelo.
 - **Potenciadores** (`boons.rs`). Con la probabilidad `boon`, también deja algo que actúa al tocarlo: la fruta cura heridas y estados, el imán llama a todas las chispas y la bomba golpea a todos los que hay a la vista. Se quedan `BOON_TICKS` y se desvanecen.
 - **Caer** no quita nada: la horda se retira, se repite tras una pausa y el jugador despierta en su baliza más cercana (o donde cayó).
@@ -39,7 +39,7 @@ El combate del juego: hordas de enemigos de arcilla que salen del suelo alrededo
 
 ### `arena.rs`
 
-- [`Combat`](arena.rs) — La batalla entera. `step` avanza un tick alrededor de `HeroAt`; `take_events` entrega lo ocurrido; `offer`/`choose` son la elección de mejora; `build`, `raise`, `nearest_of`, `structure_at` y `retain_structures` son las defensas; `orbit` dice dónde está cada coco.
+- [`Combat`](arena.rs) — La batalla entera. `step` avanza un tick alrededor de `HeroAt`; `take_events` entrega lo ocurrido; `offer`/`choose` son la elección de mejora; `build`, `raise`, `structure_at` y `retain_structures` son las defensas; `orbit` dice dónde está cada coco.
 - [`CombatEvent`](arena.rs) — Lo que pasó en un tick, con dónde y hacia dónde, para el sonido, los efectos y las monedas.
 - [`Blow`](arena.rs) — Con qué se dio un golpe (piedra, dardo, roca, bola de fuego, llama, resina, onda, aliento de fuego, rayo, espinas, bomba, mina); `is_the_players` dice si cuenta su ojo certero.
 - [`ARENA_RADIUS`](arena.rs), [`RISE_RING`](arena.rs), [`TRAIL_LOST`](arena.rs) — Las distancias de la batalla.
@@ -62,7 +62,7 @@ El combate del juego: hordas de enemigos de arcilla que salen del suelo alrededo
 ### `catalog.rs`
 
 - [`parse_combat`](catalog.rs) — Lee y valida `data/combat.json` contra los items y los blueprints.
-- [`CombatCatalog`](catalog.rs) — `raider`, `structure`, `level`, `of_blueprint`, `refund` (lo que devuelve desmontar; [`refund_of`](catalog.rs) para cualquier coste) y `teach_dismantling` (se lo enseña al catálogo de items).
+- [`CombatCatalog`](catalog.rs) — `raider`, `structure`, `level`, `of_blueprint`, `refund` (lo que devuelve destruirla; [`refund_of`](catalog.rs) para cualquier coste) y `teach_dismantling` (se lo enseña al catálogo de items).
 - [`RaiderKind`](catalog.rs), [`StructureKind`](catalog.rs), [`Cost`](catalog.rs), [`affords`](catalog.rs), [`times_affordable`](catalog.rs), [`pay`](catalog.rs), [`price_of`](catalog.rs) — Qué hay, qué cuesta (tres cuartos con el mazo de albañil en mano) y cómo se paga.
 - [`HelperKind`](catalog.rs), [`HELPER_KINDS`](catalog.rs) — Los oficios de los ayudantes, en el orden en que llegan.
 - [`Affliction`](catalog.rs) — El estado que puede dejar el golpe de un enemigo: cuál, con qué probabilidad, cuánto muerde y cuánto dura.

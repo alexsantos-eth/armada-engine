@@ -10,10 +10,8 @@ use crate::items::{HarvestYield, ItemCatalog};
 /// The version of `data/combat.json` this engine reads.
 pub const COMBAT_SCHEMA_VERSION: u32 = 1;
 
-/// The share of what was spent on a structure that taking it down gives back.
+/// The share of what was spent on a structure that destroying it gives back.
 pub const REFUND: (u32, u32) = (3, 4);
-/// Ticks of work that taking a structure down asks for.
-pub const DISMANTLE_TICKS: u32 = 50;
 
 /// The raiders that come at the player, all of them shaped from the player's own model.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Deserialize)]
@@ -438,7 +436,7 @@ impl CombatCatalog {
                     })
                     .collect();
                 for blueprint in stood_blueprints(def.id, &level.blueprint) {
-                    items.dismantles(&blueprint, DISMANTLE_TICKS, yields.clone(), false);
+                    items.dismantles(&blueprint, yields.clone());
                 }
             }
         }

@@ -15,7 +15,7 @@ use iso::services::{
 };
 use macroquad::prelude::*;
 
-use crate::combat::PlaceLayout;
+use crate::combat::{OwnedLayout, PlaceLayout};
 use crate::game::config::{
     BUMP_LOUD_SPEED, BUMP_MIN_VOLUME, CHUNK_CULL_MARGIN, LAND_SOUND_MIN_IMPACT,
     UNBOUNDED_CAMERA_LIMITS,
@@ -230,18 +230,7 @@ impl Game {
             at,
             elevation: self.player.elevation,
         };
-        let holding = held.then(|| self.harvest_status.target()).flatten();
-        let reachable = nearby.filter(|entity| {
-            if self.ship_level(entity.type_()).is_some() {
-                return false;
-            }
-            let built = self
-                .items
-                .harvest_rule(entity.type_())
-                .is_some_and(|rule| rule.built);
-            !(built && held && self.gathering && holding.is_none_or(|one| one.id != entity.id()))
-        });
-        let target = iso::harvest::pick_harvest_target(feet, reachable, &self.items);
+        let target = iso::harvest::pick_harvest_target(feet, nearby, &self.items);
         let status = self.harvester.step(
             iso::harvest::HarvestInput {
                 held,
@@ -462,6 +451,13 @@ impl Game {
             let mut blocks = vec![hud.compass, hud.clock];
             blocks.extend(self.guide_close());
             blocks.extend(self.place_layout().iter().flat_map(PlaceLayout::blocks));
+            blocks.extend(
+                self.combat
+                    .owned
+                    .buttons
+                    .iter()
+                    .flat_map(OwnedLayout::blocks),
+            );
             self.touch.set_ui_blocks(blocks);
         }
 

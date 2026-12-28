@@ -56,7 +56,7 @@ Toda superficie con contorno es `.ac-hand` más un relleno: `.ac-paper`, `.ac-cr
 | Tarjeta | `.ac-card` | — |
 | Barra de inventario | `.ac-hotbar` | `new ArmadaUI.Hotbar(el, { keys, buttons })`, `.render(slots)`, `.slotFor(item)`, `.select(i)`, `.bump(slotEl)` |
 | Mochila de inventario táctil | `.ac-backpack`, `.is-open` | — |
-| Minimapa | `.ac-minimap` (solo el aro; el terreno lo pinta el juego por el hueco), `.ac-pin` (marca del jugador); colores del terreno `--ac-map-*` | `minimap_frame`, `minimap_pin` |
+| Minimapa | `.ac-minimap` (solo el aro; el terreno lo pinta el juego por el hueco), la marca del jugador es un `.ac-object`; colores del terreno `--ac-map-*` | `minimap_frame`, `minimap_pin` |
 | Slot | `.ac-slot`, `__icon`, `__count`, `__key`; estados `.is-selected` / `[aria-pressed=true]`, `.is-empty`, `.is-bump` | lo crea `Hotbar` |
 | Fila de tienda | `.ac-row`; estados `.is-selected`, `.is-disabled` | — |
 | Toast | `.ac-row.is-toast`; `.is-warning` la pone roja | `toast`, `toast_warning` |
@@ -66,9 +66,8 @@ Toda superficie con contorno es `.ac-hand` más un relleno: `.ac-paper`, `.ac-cr
 | Globo de cómic | `.ac-bubble`, `__body`, `__tail`, `__amount`, `__icon`; `.is-warning`, `.is-in`, `.is-out` | `ArmadaUI.bubble(capa, { x, y, amount, item, name, text, warning, ms })` |
 | Botón de acción | `.ac-action`, `__icon`, `__label`, `__key`; `.is-pressed`, `.is-working` | `ArmadaUI.actionButton({ verb, tool, key })`, `ArmadaUI.setAction(btn, { verb, tool })`, `ArmadaUI.holdButton(btn, onChange, { refocus })` |
 | Progreso de cosecha | `.ac-progress`, `__fill`; `--ac-progress-share` de 0 a 1; `__fill--life` (vida, roja) y `__fill--xp` (experiencia, azul) | — |
-| Colocar una construcción | `.ac-place` (construir), `--cancel`, `--swap` (cambiar de estilo), `.is-disabled`, `.is-pressed`; `.ac-cell`, `--taken` para el contorno de la casilla | — |
-| Aviso con número | `.ac-alert`: una bolita roja sobre la esquina de algo | — |
-| Estado de una figura | `.ac-ail`, `--burn` (quemadura), `--venom` (veneno), `--daze` (mareo): una bolita junto a la barra de vida | — |
+| Icono (objeto) | `.ac-object` sobre un `<img>` de `content/ui/items/<id>.png`; lado `--ac-object`; `.is-pressed` lo oscurece. Construir `place`, `place_off`, `cancel`, `swap`; lo construido `raise`, `raze`; cerrar `close`; páginas `page_less`, `page_more`; aviso con número `alert`; estados junto a la vida `ail_burn`, `ail_venom`, `ail_daze`; reloj `sun`, `moon`; mapa `pin` | — |
+| Contorno de la casilla | `.ac-cell`, `--taken` | — |
 | Número volador | `.ac-fly`, `__icon` | `ArmadaUI.fly({ from: {x, y}, to: elemento, amount, item, onLand })` |
 | Golpe | `.ac-hit` | `ArmadaUI.hit(el)` |
 | Joystick táctil | `.ac-stick`, `__knob` (`.is-running`); tamaños `--ac-stick`, `--ac-stick-knob` | — |
@@ -76,6 +75,11 @@ Toda superficie con contorno es `.ac-hand` más un relleno: `.ac-paper`, `.ac-cr
 | Campo de búsqueda | `.ac-field` (`.is-focus` mientras recibe teclas) | — |
 | Interruptor | `.ac-switch`, `__knob`; `.is-on`; tamaños `--ac-switch-width`, `--ac-switch-height` | — |
 | Tecla de pantalla | `.ac-key` (`.is-accent` en oro) | — |
+
+**Ningún icono es plano.** Todo icono, también el de un botón, un aviso o una marca pequeña, es un objeto modelado con las formas
+del kit en `artifacts/vox/clay/vox_icons.py` (`UI_ICONS`), renderizado **de frente** y con su contorno de `build-ui-icons.py`. Nada
+de glifos SVG, degradados CSS ni letras (`X`, `<`, `>`) haciendo de icono. Los que se ven muy pequeños llevan el contorno más
+ancho (`SMALL` en `build-ui-icons.py`).
 
 `bubble` mantiene un solo globo por capa (la capa es su contenedor posicionado) y lo esconde
 solo tras `ms` (1600 por defecto); `x`, `y` son la punta de la cola en píxeles de la capa.

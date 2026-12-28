@@ -6,12 +6,12 @@ use iso::player::physics::{create_player, get_player_render_position};
 use iso::projection::GridPoint;
 use iso::services::NormalizedInput;
 use iso::testbed::{
-    Report, Scene, SceneEdit, SceneRaid, SceneShip, ScriptFrame, apply_edit, entities_in,
+    Report, Scene, SceneEdit, SceneOwned, SceneRaid, ScriptFrame, apply_edit, entities_in,
     player_of, refusal_note,
 };
 use macroquad::prelude::*;
 
-use crate::combat::{BuildPress, PlacePress, Plan, Shelf, ShipPress};
+use crate::combat::{BuildPress, OwnedPress, PlacePress, Plan, Shelf};
 use crate::game::Game;
 use crate::game::ground::ChunkGround;
 use crate::testbed::run::{ScriptRun, phase_name, shots_asked, summary};
@@ -179,11 +179,11 @@ fn take_raid_step(game: &mut Game, run: &mut ScriptRun, step: SceneRaid) {
         }
         SceneRaid::Place => game.press_placing(PlacePress::Build),
         SceneRaid::Cancel => game.press_placing(PlacePress::Cancel),
-        SceneRaid::Ship(step) => game.press_ship(match step {
-            SceneShip::Open => ShipPress::Open,
-            SceneShip::Scrap => ShipPress::Scrap,
-            SceneShip::Mend => ShipPress::Mend,
-            SceneShip::Close => ShipPress::Close,
+        SceneRaid::Owned(step) => game.press_owned(match step {
+            SceneOwned::Open => OwnedPress::Open,
+            SceneOwned::Raise => OwnedPress::Raise,
+            SceneOwned::Raze => OwnedPress::Raze,
+            SceneOwned::Close => OwnedPress::Close,
         }),
         SceneRaid::Guide(step) => {
             game.guide = crate::guide::GuideView::new(iso::guide::Guide::at(step));

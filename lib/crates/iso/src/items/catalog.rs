@@ -193,10 +193,8 @@ pub struct HarvestRule {
     pub yields: Vec<HarvestYield>,
     /// Whether the game floats a hand icon over it to teach that it can be gathered.
     pub marked: bool,
-    /// Whether the player built it: only touching it takes it down.
+    /// Whether it only tells what the player gets back from what they built: nobody gathers it.
     pub built: bool,
-    /// Whether it only holds for the ones the player put up, not for those the world grew.
-    pub owned: bool,
 }
 
 /// The validated item content.
@@ -253,23 +251,16 @@ impl ItemCatalog {
         self.rule_of.get(blueprint).map(|index| &self.rules[*index])
     }
 
-    /// Has `blueprint` come down by hand and give `yields`; an `owned` one, only if the player built it.
-    pub fn dismantles(
-        &mut self,
-        blueprint: &str,
-        ticks: u32,
-        yields: Vec<HarvestYield>,
-        owned: bool,
-    ) {
+    /// Has the `blueprint` a player built give `yields` when they destroy it.
+    pub fn dismantles(&mut self, blueprint: &str, yields: Vec<HarvestYield>) {
         self.rule_of.insert(blueprint.to_owned(), self.rules.len());
         self.rules.push(HarvestRule {
             tool: None,
             tier: 0,
-            ticks,
+            ticks: 0,
             yields,
             marked: false,
             built: true,
-            owned,
         });
     }
 }
@@ -342,6 +333,8 @@ struct RawRule {
     yields: Vec<HarvestYield>,
     #[serde(default)]
     marked: bool,
+    #[serde(default)]
+    built: bool,
 }
 
 #[derive(serde::Deserialize)]
@@ -440,8 +433,7 @@ pub fn parse_items(json: &str, entities: &EntityCatalog) -> Result<ItemCatalog, 
             ticks: raw_rule.ticks,
             yields: raw_rule.yields,
             marked: raw_rule.marked,
-            built: false,
-            owned: false,
+            built: raw_rule.built,
         });
     }
     Ok(ItemCatalog {

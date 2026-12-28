@@ -157,10 +157,7 @@ fn draw_widget_body(skin: &ClaySkin, atlas: &SpriteAtlas, widget: &Widget, held:
     match widget.look {
         Look::Panel => draw_piece(skin, "hotbar", rect, 1.0),
         Look::Gear => draw_piece(skin, if held { "gear_pressed" } else { "gear" }, rect, 1.0),
-        Look::Close => {
-            draw_piece(skin, "badge", rect, 1.0);
-            centred(skin, &widget.label, rect, 22.0, ink);
-        }
+        Look::Close => draw_piece(skin, "close", rect, 1.0),
         Look::Chip => {
             let piece = match (widget.on, held) {
                 (_, true) => "shop_row_pressed",
