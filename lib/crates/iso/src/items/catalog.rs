@@ -1,6 +1,7 @@
 use std::collections::{HashMap, HashSet};
 
 use crate::entities::EntityCatalog;
+use crate::terrain::TerrainMaterial;
 
 /// The item content schema this parser accepts.
 pub const ITEMS_SCHEMA_VERSION: u32 = 1;
@@ -71,6 +72,8 @@ pub enum ToolKind {
     Axe,
     Pickaxe,
     Net,
+    /// The builder's: it gathers nothing and helps to build.
+    Hammer,
 }
 
 /// One carriable item.
@@ -89,6 +92,18 @@ pub struct ItemDef {
     /// The pieces of the voxel kit (`iso::debris`) that stand for it: when what yields it comes apart, pieces.
     #[serde(default)]
     pub pieces: Vec<String>,
+    /// Where it turns up on its own for whoever explores, if it does.
+    #[serde(default)]
+    pub loose: Option<Loose>,
+}
+
+/// How an item lies loose in the world.
+#[derive(Clone, Debug, PartialEq, Eq, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Loose {
+    pub surfaces: Vec<TerrainMaterial>,
+    /// How often it turns up against the others of its ground.
+    pub weight: u32,
 }
 
 impl ItemDef {
@@ -115,6 +130,8 @@ pub enum ToolPerk {
     Double,
     /// Drops on the ground are drawn in from twice as far.
     Magnet,
+    /// What the player builds costs a quarter less.
+    Thrift,
 }
 
 /// One tool: equipment kept apart from the inventory slots.
@@ -151,6 +168,7 @@ impl ToolPerk {
             Self::Area => "area",
             Self::Double => "double",
             Self::Magnet => "magnet",
+            Self::Thrift => "thrift",
         }
     }
 }

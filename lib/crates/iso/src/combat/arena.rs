@@ -1,6 +1,8 @@
+use super::boons::{Boon, BoonKind};
 use super::catalog::{CombatCatalog, RaiderKind, StructureKind};
 use super::field::{ArenaGround, ArenaMap, FlowField};
 use super::hero::{Hero, Upgrade};
+use super::powers::Ember;
 use super::raider::{
     FALL_TICKS, RISE_TICKS, Raider, RaiderAct, STRIKE_LANDS, STRIKE_REST, STRIKE_TICKS, column_of,
     distance,
@@ -24,10 +26,11 @@ pub const TRAIL_LOST: f64 = 16.0;
 /// Ticks between two readings of the ground and of the way to the prey.
 const MAP_EVERY: u32 = 40;
 const FIELD_EVERY: u32 = 6;
-/// The head start of each prey in the flood, in columns: the beacon tempts most, a tower least.
+/// The head start of each prey in the flood, in columns: the beacon tempts most, then a barricade, a tower least.
 const HERO_LURE: f64 = 0.0;
 const BEACON_LURE: f64 = -2.0;
 const TOWER_LURE: f64 = 2.5;
+const BARRICADE_LURE: f64 = -1.0;
 /// Columns from which a raider of the player's size reaches the player and a structure.
 const HERO_REACH: f64 = 0.62;
 const STRUCTURE_REACH: f64 = 1.05;
@@ -64,6 +67,24 @@ pub enum Blow {
     Fire,
     /// The ring a new level lets out.
     Nova,
+    /// The breath of a flame tower.
+    Flame,
+    /// A bolt of a spire or of the storm.
+    Bolt,
+    /// What stings back whoever strikes.
+    Thorns,
+    /// The bomb a raider left.
+    Bomb,
+}
+
+impl Blow {
+    /// Whether the player deals it, and so its eye counts.
+    pub const fn is_the_players(self) -> bool {
+        matches!(
+            self,
+            Self::Stone | Self::Coconut | Self::Wisp | Self::Nova | Self::Bolt | Self::Thorns
+        )
+    }
 }
 
 /// What happened in a tick, for the sounds, the clay that flies and the coins.
@@ -137,6 +158,37 @@ pub enum CombatEvent {
         cell: WorldCoord,
         radius: f64,
     },
+    /// A blow landed far harder than the rest.
+    LandedHard {
+        at: GridPoint,
+        level: f64,
+    },
+    /// Lightning fell here.
+    Lightning {
+        at: GridPoint,
+        level: f64,
+    },
+    /// A flame tower breathed fire `reach` columns along `way`.
+    Breathed {
+        cell: WorldCoord,
+        way: GridPoint,
+        reach: f64,
+    },
+    /// A spire's bolt went through these points, the crystal first, each with its height.
+    Discharged {
+        path: Vec<(GridPoint, f64)>,
+    },
+    /// A fallen raider left an item.
+    Loot {
+        item: String,
+        amount: u32,
+        at: GridPoint,
+        level: f64,
+    },
+    /// The player touched a boon.
+    BoonTaken {
+        kind: BoonKind,
+    },
     /// A structure finished putting itself together.
     Built {
         cell: WorldCoord,
@@ -173,7 +225,7 @@ pub struct Combat {
     seed: u64,
     pub(super) raiders: Vec<Raider>,
     pub(super) shots: Vec<Shot>,
-    sparks: Sparks,
+    pub(super) sparks: Sparks,
     pub(super) structures: Vec<Structure>,
     map: Option<(ArenaMap, WorldCoord)>,
     field: Option<FlowField>,
@@ -187,6 +239,13 @@ pub struct Combat {
     pub(super) wisp: WispFighter,
     /// Whether an upgrade was just picked and its ring is due.
     pub(super) nova: bool,
+    /// Ticks until the next bolt of the storm.
+    pub(super) storm: f64,
+    /// The embers of the player's trail and where the last one fell.
+    pub(super) embers: Vec<Ember>,
+    pub(super) last_ember: Option<GridPoint>,
+    /// What the raiders left that works when touched.
+    pub(super) boons: Vec<Boon>,
     /// The turn of the coconuts, in radians, now and the tick before.
     pub(super) spin: (f64, f64),
     pub(super) events: Vec<CombatEvent>,
@@ -213,6 +272,10 @@ impl Combat {
             sling: 0.0,
             wisp: WispFighter::default(),
             nova: false,
+            storm: 0.0,
+            embers: Vec::new(),
+            last_ember: None,
+            boons: Vec::new(),
             spin: (0.0, 0.0),
             events: Vec::new(),
         }
@@ -352,6 +415,7 @@ impl Combat {
         self.step_structures(catalog, hero);
         self.step_shots();
         self.settle_fallen(catalog);
+        self.step_boons(hero);
         let taken = self.sparks.step(hero.at, hero.level, self.hero.magnet());
         if taken > 0 {
             self.events.push(CombatEvent::Sparks { worth: taken });
@@ -391,10 +455,10 @@ impl Combat {
         self.field_age = 0;
         let mut prey = vec![(centre, HERO_LURE)];
         prey.extend(self.structures.iter().map(|one| {
-            let lure = if one.kind == StructureKind::Beacon {
-                BEACON_LURE
-            } else {
-                TOWER_LURE
+            let lure = match one.kind {
+                StructureKind::Beacon => BEACON_LURE,
+                StructureKind::Barricade => BARRICADE_LURE,
+                _ => TOWER_LURE,
             };
             (one.cell, lure)
         }));
@@ -529,7 +593,9 @@ impl Combat {
                     if ticks == STRIKE_LANDS
                         && let Some(prey) = self.prey_of(&raider, def.size, hero, BLOW_SLACK)
                     {
-                        self.land_blow(prey, def.damage * fury);
+                        self.raiders[index] = raider;
+                        self.land_blow(prey, def.damage * fury, (index, hero, catalog));
+                        raider = self.raiders[index].clone();
                     }
                 }
                 RaiderAct::Chasing => {
@@ -607,14 +673,22 @@ impl Combat {
     }
 
     /// A raider's blow on the player (`None`) or on the structure at that index.
-    fn land_blow(&mut self, prey: Option<usize>, damage: f64) {
+    fn land_blow(
+        &mut self,
+        prey: Option<usize>,
+        damage: f64,
+        (raider, hero, catalog): (usize, HeroAt, &CombatCatalog),
+    ) {
         let Some(index) = prey else {
             if let Some(damage) = self.hero.wound(damage) {
                 self.events.push(CombatEvent::HeroHurt { damage });
+                self.sting(raider, self.hero.thorns(), hero.at);
             }
             return;
         };
-        let cell = self.structures[index].cell;
+        let (cell, at) = (self.structures[index].cell, self.structures[index].at());
+        let thorns = self.structures[index].stats(catalog).thorns;
+        self.sting(raider, thorns, at);
         if self.structures[index].hit(damage) {
             let gone = self.structures.remove(index);
             self.read_again();
@@ -630,6 +704,7 @@ impl Combat {
 
     /// The raiders just beaten leave their spark and coins; the ones long down are gone.
     fn settle_fallen(&mut self, catalog: &CombatCatalog) {
+        let mut boons = Vec::new();
         for raider in &self.raiders {
             if raider.act != RaiderAct::Falling(0) || raider.health > 0.0 {
                 continue;
@@ -642,6 +717,22 @@ impl Combat {
                 level: raider.level,
                 coins: def.coins,
             });
+            for loot in &def.loot {
+                if self.random.roll() < loot.chance {
+                    self.events.push(CombatEvent::Loot {
+                        item: loot.item.clone(),
+                        amount: loot.amount,
+                        at: raider.at,
+                        level: raider.level,
+                    });
+                }
+            }
+            if def.boon > 0.0 && self.random.roll() < def.boon {
+                boons.push((raider.at, raider.level, self.random.roll()));
+            }
+        }
+        for (at, level, roll) in boons {
+            self.leave_boon(BoonKind::rolled(roll), at, level);
         }
         let events = &mut self.events;
         self.raiders.retain(|raider| {
@@ -668,6 +759,8 @@ impl Combat {
         self.shots.clear();
         self.wisp.recall();
         self.sparks.clear();
+        self.boons.clear();
+        self.embers.clear();
         self.raids.phase = RaidPhase::Calm(FALLEN_CALM);
         self.hero.health = self.hero.full_health();
         let wake = self

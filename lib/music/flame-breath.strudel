@@ -1,0 +1,17 @@
+stack(
+  s("brown ~ ~ ~ ~ ~ ~ ~")
+    .attack(0.05)
+    .decay(0.42)
+    .sustain(0)
+    .hpf(180)
+    .lpf(1900)
+    .gain(1.9),
+  s("pink ~ ~ ~ ~ ~ ~ ~")
+    .attack(0.03)
+    .decay(0.24)
+    .sustain(0)
+    .hpf(900)
+    .lpf(4200)
+    .gain(0.5),
+  s("bassdrum1:2 ~ ~ ~ ~ ~ ~ ~").speed(0.9).gain(0.8).lpf(500),
+)

@@ -328,6 +328,7 @@ impl Game {
             },
             elevation: self.player.elevation,
         };
+        self.forage(feet.at);
         let magnet = iso::harvest::magnet_factor(&self.carried, &self.items);
         let collected = self.drops.collect_magnetic(
             feet,
@@ -362,6 +363,28 @@ impl Game {
                 crate::harvest::hotbar::GAIN_NOTE_MS,
             ));
         }
+    }
+
+    /// Lets loose items turn up around a player who explores; a scripted scene has them once raids are on.
+    fn forage(&mut self, at: GridPoint) {
+        if !self.streams || (self.script.is_some() && !self.combat.live) {
+            return;
+        }
+        let manager = &self.manager;
+        let spot_at = |x: i32, y: i32| {
+            let column = manager.column_at(x, y)?;
+            let cell = iso::grid::WorldCoord { x, y };
+            let taken = manager
+                .entities_chunk(to_chunk_coord(cell))?
+                .iter()
+                .any(|entity| iso::entities::get_entity_footprint_for(entity).contains(&cell));
+            (!taken).then_some(iso::drops::Spot {
+                surface: column.surface,
+                elevation: f64::from(column.elevation),
+            })
+        };
+        let content = (&self.items, &self.entity_parts);
+        self.forage.step(at, &mut self.drops, content, &spot_at);
     }
 
     /// Input, ticks and streaming for one frame.

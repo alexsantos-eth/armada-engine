@@ -1,9 +1,12 @@
 pub mod arena;
 pub mod blows;
+pub mod boons;
 pub mod catalog;
+pub mod defences;
 pub mod field;
 pub mod hero;
 pub mod part;
+pub mod powers;
 pub mod raider;
 pub mod shots;
 pub mod sparks;
@@ -13,10 +16,13 @@ pub mod wisp;
 
 pub use arena::*;
 pub use blows::*;
+pub use boons::*;
 pub use catalog::*;
+pub use defences::*;
 pub use field::*;
 pub use hero::*;
 pub use part::*;
+pub use powers::*;
 pub use raider::*;
 pub use shots::*;
 pub use sparks::*;

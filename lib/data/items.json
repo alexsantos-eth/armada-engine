@@ -19,7 +19,14 @@
         "stump",
         "branch_long",
         "branch"
-      ]
+      ],
+      "loose": {
+        "surfaces": [
+          "grass",
+          "ground"
+        ],
+        "weight": 10
+      }
     },
     {
       "id": "stone",
@@ -39,7 +46,15 @@
         "pebble_l",
         "pebble_m",
         "pebble_s"
-      ]
+      ],
+      "loose": {
+        "surfaces": [
+          "grass",
+          "ground",
+          "sand"
+        ],
+        "weight": 8
+      }
     },
     {
       "id": "fiber",
@@ -53,7 +68,13 @@
         "thistle",
         "thistle_short",
         "wildflower"
-      ]
+      ],
+      "loose": {
+        "surfaces": [
+          "grass"
+        ],
+        "weight": 8
+      }
     },
     {
       "id": "leaf",
@@ -64,7 +85,13 @@
       "pieces": [
         "leaf_block",
         "leaf_tuft"
-      ]
+      ],
+      "loose": {
+        "surfaces": [
+          "grass"
+        ],
+        "weight": 8
+      }
     },
     {
       "id": "mushroom",
@@ -75,7 +102,14 @@
       "pieces": [
         "mushroom",
         "toadstool"
-      ]
+      ],
+      "loose": {
+        "surfaces": [
+          "grass",
+          "ground"
+        ],
+        "weight": 5
+      }
     },
     {
       "id": "coconut",
@@ -86,7 +120,13 @@
       "pieces": [
         "coconut",
         "coconut_half"
-      ]
+      ],
+      "loose": {
+        "surfaces": [
+          "sand"
+        ],
+        "weight": 10
+      }
     },
     {
       "id": "bone",
@@ -99,7 +139,15 @@
         "skull",
         "rib",
         "bone"
-      ]
+      ],
+      "loose": {
+        "surfaces": [
+          "ground",
+          "sand",
+          "grass"
+        ],
+        "weight": 3
+      }
     },
     {
       "id": "copper_ore",
@@ -110,7 +158,14 @@
       "pieces": [
         "ore",
         "vein"
-      ]
+      ],
+      "loose": {
+        "surfaces": [
+          "ground",
+          "grass"
+        ],
+        "weight": 2
+      }
     },
     {
       "id": "amber",
@@ -121,7 +176,14 @@
       "pieces": [
         "vein",
         "ore"
-      ]
+      ],
+      "loose": {
+        "surfaces": [
+          "ground",
+          "sand"
+        ],
+        "weight": 1
+      }
     },
     {
       "id": "aileron",
@@ -142,6 +204,44 @@
       "pieces": [
         "ship_engine"
       ]
+    },
+    {
+      "id": "horn",
+      "name": "Cuerno",
+      "stack": 50,
+      "rarity": "uncommon",
+      "color": "d8c39a",
+      "pieces": []
+    },
+    {
+      "id": "ember",
+      "name": "Brasa",
+      "stack": 50,
+      "rarity": "uncommon",
+      "color": "f7802a",
+      "pieces": [],
+      "loose": {
+        "surfaces": [
+          "ground"
+        ],
+        "weight": 1
+      }
+    },
+    {
+      "id": "moss_core",
+      "name": "Corazón de musgo",
+      "stack": 30,
+      "rarity": "rare",
+      "color": "6f8f4a",
+      "pieces": []
+    },
+    {
+      "id": "royal_gem",
+      "name": "Gema real",
+      "stack": 20,
+      "rarity": "epic",
+      "color": "4fd6c4",
+      "pieces": []
     }
   ],
   "tools": [
@@ -190,6 +290,27 @@
       "kind": "net",
       "tier": 3,
       "perk": "area"
+    },
+    {
+      "id": "horn_axe",
+      "name": "Hacha de cuerno",
+      "kind": "axe",
+      "tier": 3,
+      "perk": "double"
+    },
+    {
+      "id": "ember_pickaxe",
+      "name": "Pico de brasa",
+      "kind": "pickaxe",
+      "tier": 4,
+      "perk": "area"
+    },
+    {
+      "id": "mason_hammer",
+      "name": "Mazo de albañil",
+      "kind": "hammer",
+      "tier": 1,
+      "perk": "thrift"
     }
   ],
   "startingTools": [

@@ -4488,6 +4488,225 @@
       }
     },
     {
+      "id": "barricade_1",
+      "asset": {
+        "sprite": "/assets/defence/block_barricade_1.png"
+      },
+      "shape": {
+        "height": 1,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0.9
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ],
+        "additionalSurfaces": [
+          "ground",
+          "sand"
+        ]
+      }
+    },
+    {
+      "id": "barricade_2",
+      "asset": {
+        "sprite": "/assets/defence/block_barricade_2.png"
+      },
+      "shape": {
+        "height": 1,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0.9
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ],
+        "additionalSurfaces": [
+          "ground",
+          "sand"
+        ]
+      }
+    },
+    {
+      "id": "barricade_3",
+      "asset": {
+        "sprite": "/assets/defence/block_barricade_3.png"
+      },
+      "shape": {
+        "height": 1,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0.9
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ],
+        "additionalSurfaces": [
+          "ground",
+          "sand"
+        ]
+      }
+    },
+    {
+      "id": "flame_tower_1",
+      "asset": {
+        "sprite": "/assets/defence/block_flame_tower_1.png",
+        "effect": "pyre",
+        "light": 1
+      },
+      "shape": {
+        "height": 2,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0.85
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ],
+        "additionalSurfaces": [
+          "ground",
+          "sand"
+        ]
+      }
+    },
+    {
+      "id": "flame_tower_2",
+      "asset": {
+        "sprite": "/assets/defence/block_flame_tower_2.png",
+        "effect": "pyre",
+        "light": 1
+      },
+      "shape": {
+        "height": 2,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0.85
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ],
+        "additionalSurfaces": [
+          "ground",
+          "sand"
+        ]
+      }
+    },
+    {
+      "id": "flame_tower_3",
+      "asset": {
+        "sprite": "/assets/defence/block_flame_tower_3.png",
+        "effect": "pyre",
+        "light": 1
+      },
+      "shape": {
+        "height": 2,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0.85
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ],
+        "additionalSurfaces": [
+          "ground",
+          "sand"
+        ]
+      }
+    },
+    {
+      "id": "amber_spire_1",
+      "asset": {
+        "sprite": "/assets/defence/block_amber_spire_1.png",
+        "effect": "crystal",
+        "light": 0.5
+      },
+      "shape": {
+        "height": 2,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0.8
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ],
+        "additionalSurfaces": [
+          "ground",
+          "sand"
+        ]
+      }
+    },
+    {
+      "id": "amber_spire_2",
+      "asset": {
+        "sprite": "/assets/defence/block_amber_spire_2.png",
+        "effect": "crystal",
+        "light": 0.6
+      },
+      "shape": {
+        "height": 2,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0.8
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ],
+        "additionalSurfaces": [
+          "ground",
+          "sand"
+        ]
+      }
+    },
+    {
+      "id": "amber_spire_3",
+      "asset": {
+        "sprite": "/assets/defence/block_amber_spire_3.png",
+        "effect": "crystal",
+        "light": 0.7
+      },
+      "shape": {
+        "height": 2,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0.8
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ],
+        "additionalSurfaces": [
+          "ground",
+          "sand"
+        ]
+      }
+    },
+    {
       "id": "beacon_1",
       "asset": {
         "sprite": "/assets/defence/block_beacon_1.png",

@@ -67,8 +67,13 @@ fn each_level_of_a_tower_beats_the_one_below() {
     let catalog = content();
     for kind in STRUCTURE_KINDS {
         for pair in catalog.structure(kind).levels.windows(2) {
-            assert!(pair[1].health > pair[0].health && pair[1].range > pair[0].range);
-            assert!(pair[1].damage > pair[0].damage && pair[1].cooldown <= pair[0].cooldown);
+            assert!(pair[1].health > pair[0].health && pair[1].cooldown <= pair[0].cooldown);
+            if kind == StructureKind::Barricade {
+                assert!(pair[1].thorns > pair[0].thorns);
+                continue;
+            }
+            assert!(pair[1].range > pair[0].range && pair[1].damage > pair[0].damage);
+            assert!(pair[1].chain >= pair[0].chain && pair[1].burn >= pair[0].burn);
         }
     }
 }
@@ -135,4 +140,33 @@ fn paying_takes_the_whole_cost_or_nothing() {
     inventory.add("fiber", cost[1].amount + 1, &items);
     assert!(pay(&mut inventory, &cost));
     assert_eq!((inventory.count("wood"), inventory.count("fiber")), (0, 1));
+}
+
+#[test]
+fn a_thrifty_hand_pays_three_quarters_rounded_up() {
+    let cost = [Cost {
+        item: "wood".to_owned(),
+        amount: 5,
+    }];
+    assert_eq!(price_of(&cost, false), cost);
+    assert_eq!(price_of(&cost, true)[0].amount, 4);
+}
+
+#[test]
+fn every_raider_may_leave_something_and_the_king_always_does() {
+    let catalog = content();
+    for kind in RAIDER_KINDS {
+        let raider = catalog.raider(kind);
+        assert!(!raider.loot.is_empty() && raider.boon > 0.0);
+    }
+    let king = catalog.raider(RaiderKind::King);
+    assert!(king.boon >= 1.0 && king.loot.iter().all(|loot| loot.chance >= 1.0));
+}
+
+#[test]
+fn a_raider_cannot_leave_what_is_no_item() {
+    assert_eq!(
+        broken("\"item\": \"horn\", \"amount\": 1", "\"item\": \"tooth\", \"amount\": 1"),
+        CombatError::UnknownItem("tooth".to_owned())
+    );
 }

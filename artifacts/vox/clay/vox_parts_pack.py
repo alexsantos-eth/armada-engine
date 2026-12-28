@@ -12,14 +12,20 @@
 # the rest are never taken out of the world. They are found by their sprite, the same key the
 # game uses to look them up.
 #
+# "looks" says which piece each item, and each boon of the raids (vox_loot.py), lies on the ground as.
+#
 # Each piece is packed as where it stands and the sprite it is drawn with: `debris/p_<hash>`, the
 # hash of its boxes, so two pieces of the same shape and colour share one sprite. vox_debris.py
 # renders those sprites with Blender.
+import functools
 import glob
 import hashlib
 import json
 import os
 import sys
+
+from vox_loot import BOONS, MATERIALS
+from vox_prefabs import _shape_entry
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LIB = os.path.join(HERE, "..", "..", "..", "lib")
@@ -100,9 +106,30 @@ def gathered_models():
     return {key: models[key] for key in sorted(wanted)}
 
 
+@functools.lru_cache(maxsize=None)
+def loot():
+    """{key: part} of what the raiders leave, the materials and the boons, in the shape of a part."""
+    return {key: dict(boxes=[_shape_entry(b, (0, 0, 0)) for b in build()])
+            for key, build in {**MATERIALS, **BOONS}.items()}
+
+
+def looks():
+    """{item or boon: its sprite and shift}: the piece each lies on the ground as when it comes off no
+    entity. An item takes the piece its icon stands for (`piece` of lib/assets/item/<id>/data.json)."""
+    out = {key: dict(sprite=piece_sprite(part)) for key, part in loot().items()}
+    known = {piece_sprite(p): piece_shift(p["boxes"]) for m in gathered_models().values() for p in m["parts"]}
+    with open(os.path.join(DATA, "items.json")) as source:
+        ids = [item["id"] for item in json.load(source)["items"] if item["id"] not in out]
+    for item in ids:
+        with open(os.path.join(ASSETS, "item", item, "data.json")) as source:
+            sprite = json.load(source)["piece"]
+        out[item] = dict(sprite=sprite, **({"shift": known[sprite]} if any(known[sprite]) else {}))
+    return {key: out[key] for key in sorted(out)}
+
+
 def pieces():
-    """{sprite: boxes} of every distinct piece the gatherable entities are made of."""
-    out = {}
+    """{sprite: boxes} of every distinct piece the gatherable entities are made of, and the loot."""
+    out = {piece_sprite(part): part["boxes"] for part in loot().values()}
     for model in gathered_models().values():
         for part in model["parts"]:
             out.setdefault(piece_sprite(part), part["boxes"])
@@ -110,13 +137,13 @@ def pieces():
 
 
 def collected_pieces():
-    """The sprites of the pieces some entity leaves floating as an item to pick up."""
-    return {piece_sprite(p) for m in gathered_models().values() for p in m["parts"] if p.get("collect")}
+    """The sprites of the pieces some entity leaves floating as an item to pick up, and the loot."""
+    return {piece_sprite(p) for p in loot().values()} | {piece_sprite(p) for m in gathered_models().values() for p in m["parts"] if p.get("collect")}
 
 
 def main():
     packed = {key: dict(tiles=model["tiles"], parts=packed_parts(model)) for key, model in gathered_models().items()}
-    document = dict(schemaVersion=1, voxelsPerTile=128, voxelsPerBlock=85, entities=packed)
+    document = dict(schemaVersion=1, voxelsPerTile=128, voxelsPerBlock=85, entities=packed, looks=looks())
     out = os.path.join(CONTENT, "entity-parts.json")
     with open(out, "w") as target:
         json.dump(document, target, separators=(",", ":"))

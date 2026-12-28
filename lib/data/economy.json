@@ -18,12 +18,19 @@
     { "item": "copper_ore", "coins": 12 },
     { "item": "amber", "coins": 20 },
     { "item": "aileron", "coins": 15 },
-    { "item": "thruster", "coins": 18 }
+    { "item": "thruster", "coins": 18 },
+    { "item": "horn", "coins": 5 },
+    { "item": "ember", "coins": 8 },
+    { "item": "moss_core", "coins": 25 },
+    { "item": "royal_gem", "coins": 80 }
   ],
   "goods": [
     { "tool": "bone_axe", "coins": 30 },
     { "tool": "vine_trap", "coins": 35 },
     { "tool": "copper_pickaxe", "coins": 120 },
-    { "tool": "copper_hook", "coins": 140 }
+    { "tool": "copper_hook", "coins": 140 },
+    { "tool": "mason_hammer", "coins": 60 },
+    { "tool": "horn_axe", "coins": 130 },
+    { "tool": "ember_pickaxe", "coins": 260 }
   ]
 }

@@ -76,7 +76,7 @@ impl DropViews {
         }
     }
 
-    /// Ages the heaps in `drops` by `elapsed_ms`; a new one starts its toss, a gone one is forgotten.
+    /// Ages the heaps in `drops` by `elapsed_ms`; a new one starts its toss unless it lay loose.
     pub(crate) fn advance(&mut self, elapsed_ms: f64, drops: &[Drop]) -> usize {
         self.ages
             .retain(|id, _| drops.iter().any(|drop| drop.id == *id));
@@ -86,7 +86,8 @@ impl DropViews {
             .retain(|id, _| drops.iter().any(|drop| drop.id == *id));
         let mut landed = 0;
         for drop in drops {
-            let age = self.ages.entry(drop.id).or_insert(-elapsed_ms);
+            let new = if drop.loose { TOSS_MS } else { -elapsed_ms };
+            let age = self.ages.entry(drop.id).or_insert(new);
             let before = *age;
             *age += elapsed_ms.max(0.0);
             if before < TOSS_MS && *age >= TOSS_MS {

@@ -18,11 +18,12 @@ import sys
 
 import asset_tree
 from vox_models import render
-from vox_parts_pack import CONTENT, DATA, pieces, piece_sprite
+from vox_parts_pack import CONTENT, DATA, loot, pieces, piece_sprite
 from vox_lib import _extent
 from vox_prefabs import (IDENTITY, box, disc, ring, AMBER, BARK, BONE, CAP, CHAR, COCONUT, COPPER, COPPER_BRIGHT, CUT, DOT, GLOW, LEAF,
                          LEAF_DARK, OCHRE, ROCK, ROCK_DARK, ROPE, ROSETTE, SCALE, STEM, WOOD, ball, blob, rod,
                          rot_x, rot_y, rot_z, matmul, stick)
+from vox_loot import MATERIALS
 from vox_tools import icons as tool_icons
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -47,7 +48,10 @@ def mean_color(boxes):
 
 def item_piece(item, shapes):
     """(sprite, boxes) of the piece that stands for `item`: the colour variant of its face piece
-    nearest to the item's own colour."""
+    nearest to the item's own colour, or its own model when it comes off no entity."""
+    if item["id"] in loot():
+        part = loot()[item["id"]]
+        return piece_sprite(part), part["boxes"]
     want = tuple(int(item["color"][2 * i:2 * i + 2], 16) for i in range(3))
     best = None
     for name in [FACE[item["id"]]] if item["id"] in FACE else item["pieces"]:
@@ -342,7 +346,7 @@ UI_ICONS = {"backpack_closed": backpack_closed, "backpack_open": backpack_open, 
             "gear_pressed": gear_pressed}
 
 ITEMS = {"wood": wood, "stone": stone, "fiber": fiber, "leaf": leaf, "mushroom": mushroom, "coconut": coconut,
-         "bone": bone, "copper_ore": copper_ore, "amber": amber}
+         "bone": bone, "copper_ore": copper_ore, "amber": amber, **MATERIALS}
 
 
 def fitted(boxes):

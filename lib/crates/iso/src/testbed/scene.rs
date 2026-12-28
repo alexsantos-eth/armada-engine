@@ -1,6 +1,6 @@
 use serde::Deserialize;
 
-use crate::combat::{StructureKind, Upgrade};
+use crate::combat::{BoonKind, StructureKind, Upgrade};
 use crate::lighting::BakePhase;
 use crate::terrain::TerrainMaterial;
 
@@ -166,6 +166,8 @@ pub enum SceneRaid {
         #[serde(default = "first")]
         ranks: u8,
     },
+    /// Leaves a boon on a cell.
+    Boon { kind: BoonKind, at: [i32; 2] },
     /// Gives the player this much experience.
     Learn(u32),
     /// Picks the upgrade card of this number, from 0.

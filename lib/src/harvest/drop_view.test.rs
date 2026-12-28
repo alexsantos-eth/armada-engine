@@ -16,7 +16,21 @@ fn drop_at(id: u64) -> Drop {
             sprite: "debris/p_test".into(),
             shift: [0.0, 0.0],
         },
+        loose: false,
     }
+}
+
+#[test]
+fn a_loose_item_lies_where_it_is_from_the_start() {
+    let drop = Drop {
+        loose: true,
+        ..drop_at(1)
+    };
+    let mut views = DropViews::landed(&[]);
+    assert_eq!(views.advance(16.0, &[drop]), 0, "nobody hears it land");
+    assert_eq!(views.advance(TOSS_MS, &[drop_at(1)]), 0);
+    assert_eq!(views.advance(TOSS_MS, &[drop_at(1), drop_at(2)]), 0);
+    assert_eq!(views.advance(TOSS_MS, &[drop_at(1), drop_at(2)]), 1);
 }
 
 #[test]

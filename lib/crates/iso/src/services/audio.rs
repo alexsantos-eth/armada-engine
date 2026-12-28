@@ -63,6 +63,12 @@ pub enum SoundEvent {
     TowerReady,
     /// The ring of a new upgrade.
     Nova,
+    /// A tower breathes fire.
+    FlameBreath,
+    /// A bolt of light goes off.
+    Bolt,
+    /// The player touches a boon.
+    Boon,
     /// Something hits a raider.
     RaiderHit,
     /// A raider falls apart.

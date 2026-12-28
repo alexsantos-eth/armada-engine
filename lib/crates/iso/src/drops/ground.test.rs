@@ -46,6 +46,7 @@ fn lay(drops: &mut Drops, gained: &[HarvestYield]) {
                     sprite: "debris/p_test".into(),
                     shift: [0.0, 0.0],
                 },
+                loose: false,
             });
             drops.next_id += 1;
         }

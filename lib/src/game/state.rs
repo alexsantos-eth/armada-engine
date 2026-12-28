@@ -231,6 +231,8 @@ pub(crate) struct Game {
     pub(crate) combat: crate::combat::Front,
     /// The heaps of items lying on the ground; saved in the save's `systems`.
     pub(crate) drops: iso::drops::Drops,
+    /// Leaves loose items on the way of a player who explores; never saved.
+    pub(crate) forage: iso::drops::Forage,
     /// How long each heap has been on the ground, for its toss and bob; view state.
     pub(crate) drop_views: crate::harvest::drop_view::DropViews,
     /// The shake of what the player strikes and the bursts of chips due; view state.
@@ -776,6 +778,7 @@ impl Game {
             debris: crate::harvest::debris_view::DebrisView::default(),
             drop_views: crate::harvest::drop_view::DropViews::landed(drops.list()),
             drops,
+            forage: iso::drops::Forage::new(iso::terrain::derive_seed(world_seed, "forage")),
         }
     }
 }

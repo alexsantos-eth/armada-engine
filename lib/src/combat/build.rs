@@ -1,4 +1,4 @@
-use iso::combat::{CombatCatalog, STRUCTURE_KINDS, Structure, StructureKind, affords};
+use iso::combat::{CombatCatalog, STRUCTURE_KINDS, Structure, StructureKind, affords, price_of};
 use iso::grid::WorldCoord;
 use iso::inventory::Inventory;
 use iso::projection::GridPoint;
@@ -40,12 +40,12 @@ pub(crate) struct BuildRow {
     pub(crate) ready: bool,
 }
 
-/// The row of `kind` for what the player carries and the structure of that kind beside them, if any.
+/// The row of `kind` for what the player carries, whether it builds for less and the structure of that kind beside them, if any.
 pub(crate) fn build_row(
     kind: StructureKind,
     catalog: &CombatCatalog,
     beside: Option<&Structure>,
-    inventory: &Inventory,
+    (inventory, cheap): (&Inventory, bool),
     sprite_of: impl Fn(&str) -> Option<String>,
 ) -> BuildRow {
     let level = beside.map_or(1, |one| one.level + 1);
@@ -65,19 +65,18 @@ pub(crate) fn build_row(
         name: iso::i18n::tr(&format!("structure.{key}.name")),
         about: iso::i18n::tr(&format!("structure.{key}.about")),
         prices: next.map_or_else(Vec::new, |level| {
-            level
-                .cost
-                .iter()
+            price_of(&level.cost, cheap)
+                .into_iter()
                 .map(|cost| Price {
-                    item: cost.item.clone(),
-                    amount: cost.amount,
                     covered: inventory.count(&cost.item) >= cost.amount,
+                    item: cost.item,
+                    amount: cost.amount,
                 })
                 .collect()
         }),
         raises: beside.map(|one| one.cell),
         tag,
-        ready: next.is_some_and(|level| affords(inventory, &level.cost)),
+        ready: next.is_some_and(|level| affords(inventory, &price_of(&level.cost, cheap))),
     }
 }
 

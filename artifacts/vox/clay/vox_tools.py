@@ -13,9 +13,10 @@
 import math
 
 from vox_lib import _extent
-from vox_prefabs import (BONE, BONE_EDGE, COPPER, COPPER_BRIGHT, FLINT, HANDLE, LEAF_DARK, MOSS, NET, ROCK,
-                         ROPE, STEEL, TIMBER, arc, ball, blob, rod, posed, rot_x, rot_y, stick)
+from vox_prefabs import (BONE, BONE_EDGE, COPPER, COPPER_BRIGHT, FIRE, FLINT, HANDLE, IRON, LEAF_DARK, MOSS, NET, ROCK,
+                         ROPE, STEEL, TIMBER, YELLOW, arc, ball, blob, rod, posed, rot_x, rot_y, stick)
 
+HORN = "#d8c39a"
 GRIP = 11 * 1.4          # voxels from the butt of the handle to the middle of the fist
 
 
@@ -73,6 +74,30 @@ def smith_hammer():
     return shaft(30, 4.5) + head + lashing(24, 4.5, TIMBER)
 
 
+def horn_axe():
+    """horn_axe: a raider's war axe turned to wood: two horns curling forward round a steel edge."""
+    blade = [blob(6, 0, 30, 11, 3.8, 15, STEEL), blob(11, 0, 30, 4.4, 2.8, 17, BONE_EDGE)]
+    blade += arc((4, 0, 30), 10, 100, 40, 5, 5, 2.4, HORN, tip=BONE_EDGE)
+    blade += arc((4, 0, 30), 10, -100, -40, 5, 5, 2.4, HORN, tip=BONE_EDGE)
+    return shaft(38) + blade + lashing(25, 4.4, TIMBER) + lashing(33, 4.4, TIMBER)
+
+
+def ember_pickaxe():
+    """ember_pickaxe: a dark iron head whose points are still red from the fire."""
+    head = [blob(0, 0, 34, 10, 9, 9, IRON), blob(0, 0, 36.5, 5, 9.6, 4, FIRE)]
+    head += arc((0, 0, 20), 14, 90, 48, 4, 6.4, 5.2, IRON) + arc((0, 0, 20), 14, 50, 13, 4, 5.2, 2.6, FIRE, tip=YELLOW)
+    head += arc((0, 0, 20), 14, 90, 128, 3, 6.4, 5.4, IRON) + arc((0, 0, 20), 14, 126, 150, 3, 5.4, 3.6, FIRE, tip=YELLOW)
+    return shaft(36) + head + lashing(24, 4.4, ROPE)
+
+
+def mason_hammer():
+    """mason_hammer: a builder's mallet, a great barrel of timber bound with two copper hoops."""
+    head = [rod(0, 0, 26, 16, 24, HANDLE, 2.6, axis="x")]
+    head += [rod(x, 0, 25.4, 17.2, 3.4, COPPER, 1.2, axis="x") for x in (-7.5, 7.5)]
+    head += [rod(x, 0, 28, 11.4, 1.6, BONE_EDGE, 0.8, axis="x") for x in (-12.2, 12.2)]
+    return shaft(28, 4.8) + head + [ball(0, 0, 40.4, 6, 6, 4, COPPER_BRIGHT)]
+
+
 def fiber_net():
     """fiber_net: a long pole with a round hoop of cord on top and a pale net bag hanging from it."""
     hoop = arc((0, 0, 41), 8, -90, 270, 14, 2, 2, ROPE, plane="yz")
@@ -122,6 +147,9 @@ TOOLS = {name: grown(build) for name, build in {
     "vine_trap": vine_trap,
     "copper_hook": copper_hook,
     "smith_hammer": smith_hammer,
+    "horn_axe": horn_axe,
+    "ember_pickaxe": ember_pickaxe,
+    "mason_hammer": mason_hammer,
 }.items()}
 
 

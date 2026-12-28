@@ -129,6 +129,18 @@ fn take_raid_step(game: &mut Game, run: &mut ScriptRun, step: SceneRaid) {
             held.push((upgrade, ranks));
             game.combat.fight.hero = iso::combat::Hero::restored(hero.level, hero.xp, &held);
         }
+        SceneRaid::Boon { kind, at } => {
+            let [x, y] = at;
+            let level = game
+                .manager
+                .column_at(x, y)
+                .map_or(0.0, |column| f64::from(column.elevation));
+            let at = iso::projection::GridPoint {
+                x: f64::from(x),
+                y: f64::from(y),
+            };
+            game.combat.fight.leave_boon(kind, at, level);
+        }
         SceneRaid::Learn(worth) => {
             let _ = game.combat.fight.hero.learn(worth);
         }

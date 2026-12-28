@@ -521,6 +521,36 @@ def resin(color):
             blob(2.4, 4, 2.5, 7, 7.4, 7, color), blob(3.6, 2, 21, 2.4, 4, 3, WHITE)]
 
 
+def stake(color):
+    """A sharpened stake leaning out over +x: a stout round shaft and a pale cut point. 26 x 8 x 36,
+    its pivot under the middle of its foot."""
+    return [stick((-8, 0, 0), (7, 0, 25), 8, WOOD, 2.2), stick((6, 0, 23.4), (10.4, 0, 30.6), 6, color, 2),
+            stick((10, 0, 30), (13, 0, 35), 3.4, color, 1.4)]
+
+
+CUT_AMBER = "#ffd06a"
+
+
+def shard(x, y, z, height, width, color, lean=0, turn=0):
+    """A cut crystal standing at (x, y, z): a square prism set edge on under a cube on its corner, which is
+    its point, all leaning `lean` degrees towards `turn`."""
+    edge = width * 0.76
+    tall = height - edge * 0.87
+    point = matmul(rot_y(math.atan(math.sqrt(2))), rot_z(math.radians(45)))
+    body = [box(0, 0, 0, width, width, tall, color, 0.8)]
+    body += posed([box(0, 0, -edge / 2, edge, edge, edge, CUT_AMBER, 0.6)], point, 0, 0, tall)
+    tilt = matmul(rot_z(math.radians(turn)), rot_y(math.radians(lean)))
+    return posed(body, tilt, x, y, z)
+
+
+def crystal(color):
+    """A cluster of cut crystals: a tall one and four that lean away from it. 30 x 30 x 46."""
+    out = shard(0, 0, 0, 46, 13, color)
+    for turn, height, tone in ((48, 24, OCHRE), (-42, 22, color), (138, 28, color), (228, 24, OCHRE)):
+        out += shard(5 * math.cos(math.radians(turn)), 5 * math.sin(math.radians(turn)), 0, height, 7.5, tone, 24, turn)
+    return out
+
+
 def torch_cup(color):
     """An iron fire cup for a post's head: a narrow foot, a flaring bowl and glowing coals heaped
     just over its rim. 14 x 14 x 13; the flame itself is drawn by the game."""
@@ -1061,6 +1091,8 @@ PIECES = {
     "crossbow": (crossbow, {"timber": HANDLE, "steel": STEEL, "copper": COPPER}),
     "catapult": (catapult, {"timber": HANDLE, "steel": STEEL, "copper": COPPER}),
     "resin": (resin, {"": AMBER}),
+    "stake": (stake, {"wood": CUT, "steel": STEEL, "copper": COPPER_BRIGHT}),
+    "crystal": (crystal, {"": AMBER}),
     "torch_cup": (torch_cup, {"": IRON}),
     "bowl": (bowl, {"": IRON}),
     "rod": (lambda c: [box(0, 0, 0, 4, 4, 21, c, 1.4)], {"": IRON}),          # stacks every 21

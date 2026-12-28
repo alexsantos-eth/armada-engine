@@ -22,7 +22,7 @@ import sys
 from vox_models import M, put, run
 import math
 
-from vox_prefabs import PLANK, rod, SOOT, TIMBER, WELL_WATER, bent, blob, box, disc, rot_z, matmul, moved, piece, posed, rot_x, rot_y, ship, spun, turned
+from vox_prefabs import AMBER, COPPER_BRIGHT, IRON, PLANK, shard, stick, rod, SOOT, TIMBER, WELL_WATER, bent, blob, box, disc, rot_z, matmul, moved, piece, posed, rot_x, rot_y, ship, spun, turned
 
 
 def cells(n):
@@ -685,6 +685,80 @@ def resin_totem(level):
     return out + put("ore", 26, 16, 0, "amber") + put("ore", -26, -24, 0, "amber")
 
 
+def barricade(level):
+    """barricade_<level>: a square of logs bristling with stakes on every side. Level 2 sits on a course of
+    stone and has steel points; 3 adds shields, a horned skull and copper points."""
+    foot = 14 if level > 1 else 0
+    out = pyramid([2], 0, "grey" if level == 2 else "dark", name="stone_half") if foot else []
+    for z, turn in ((foot, False), (foot + 9, True)):
+        for s in (-16, 16):
+            out += (put("branch_long", s, 0, z, "timber", turn=True) if turn else put("branch_long", 0, s, z, "timber"))
+    point = ("wood", "steel", "copper")[level - 1]
+    sides = ((22, 0, 0), (0, 22, 90), (-22, 0, 180), (0, -22, 270))
+    for x, y, turn in sides:
+        for s in (-12, 12):
+            dx, dy = (0, s) if x else (s, 0)
+            out += posed(piece("stake", point), rot_z(math.radians(turn)), x + dx, y + dy, foot + 6)
+    out += stack("trunk_thin", 0, 0, foot + 8, 1, "timber", M)
+    if level > 1:
+        out += face_x("shield", 25, 0, foot + 2, "red")
+    if level == 3:
+        out += face_y("shield", 0, 25, foot + 2, "white") + put("skull_horned", 0, 0, foot + 34)
+    return out
+
+
+# Where the coals of a flame tower lie, whatever its level: the game lights them there (`PYRE_BOWL` in
+# lib/src/effects/emitters.rs), and the crystal of a spire (`SPIRE_CRYSTAL`).
+PYRE_Z = 72
+SPIRE_Z = 68
+
+
+def flame_tower(level):
+    """flame_tower_<level>: a bowl of coals held high. Level 1 on a tripod of posts; 2 on a pillar of stone
+    with iron spouts; 3 on dark stone cut with red runes, copper spikes round its bowl."""
+    out = []
+    if level == 1:
+        out += pyramid([2], 0, "grey", name="stone_half")
+        for x, y in ((-14, -14), (14, -14), (-14, 14), (14, 14)):
+            out += stack("trunk_thin", x, y, 14, 2, "timber", M)
+        out += put("branch_long", 0, 14, 38, "timber") + put("branch_long", 14, 0, 38, "timber", turn=True)
+    else:
+        stone = "grey" if level == 2 else "dark"
+        out += pyramid([2], 0, stone, name="stone_half")
+        out += put("stone_block", 0, 0, 14, stone) + put("stone_block", 0, 0, 42, stone)
+        for x, y in ((-20, -20), (20, -20), (-20, 20), (20, 20)):
+            out += put("stone_small", x, y, 14, "dark")
+    if level == 2:
+        out += face_x("rune", 14, 0, 24, "red") + face_y("rune", 0, 14, 24, "red")
+    if level == 3:
+        out += face_x("rune", 14, 0, 20, "red") + face_y("rune", 0, 14, 20, "red")
+        out += face_x("rune", 14, 0, 46, "red") + face_y("rune", 0, 14, 46, "red")
+        for turn in (45, 135, 225, 315):
+            reach = rot_z(math.radians(turn))
+            out += posed(piece("stake", "copper"), reach, *(22 * reach[i][0] for i in (0, 1)), 46)
+    out += put("bowl", 0, 0, PYRE_Z - 2)
+    return out + put("ash", 30, 22, 0)
+
+
+def amber_spire(level):
+    """amber_spire_<level>: a pillar of dark stone with a cluster of amber held in iron claws. Each level cuts
+    more runes on it and grows more amber round its foot; 3 has copper claws."""
+    out = pyramid([2], 0, "grey", name="stone_half") + stack("stone_block", 0, 0, 14, 2, "dark", M)
+    out += put("crystal", 0, 0, SPIRE_Z)
+    claw = COPPER_BRIGHT if level == 3 else IRON
+    for x, y in ((1, 1), (-1, 1), (1, -1), (-1, -1)):
+        out += [stick((x * 11, y * 11, 58), (x * 17, y * 17, 76), 6, claw, 1.6),
+                stick((x * 17, y * 17, 75), (x * 13, y * 13, 88), 4.6, claw, 1.4)]
+    out += face_x("rune", 14, 0, 48, "cyan") + face_y("rune", 0, 14, 48, "cyan")
+    if level > 1:
+        out += face_x("rune", 14, 0, 20, "cyan") + face_y("rune", 0, 14, 20, "cyan")
+    for x, y in ((24, 20), (-22, 24), (22, -24))[:level]:
+        out += put("ore", x, y, 14, "amber")
+    if level == 3:
+        out += shard(22, -22, 13, 32, 11, AMBER, 12, -45) + shard(-22, 22, 13, 32, 11, AMBER, 12, 135)
+    return out
+
+
 def beacon():
     """beacon_1: the camp's light, an iron bowl of coals on a plinth cut with blue runes. The coals are
     where the brazier's are, so the game lights it alike."""
@@ -1109,6 +1183,15 @@ MODELS = {
     "resin_totem_1": (lambda: resin_totem(1), (1, 1, 2), "defence/block_resin_totem_1.png"),
     "resin_totem_2": (lambda: resin_totem(2), (1, 1, 2), "defence/block_resin_totem_2.png"),
     "resin_totem_3": (lambda: resin_totem(3), (1, 1, 2), "defence/block_resin_totem_3.png"),
+    "barricade_1": (lambda: barricade(1), (1, 1, 1), "defence/block_barricade_1.png"),
+    "barricade_2": (lambda: barricade(2), (1, 1, 1), "defence/block_barricade_2.png"),
+    "barricade_3": (lambda: barricade(3), (1, 1, 1), "defence/block_barricade_3.png"),
+    "flame_tower_1": (lambda: flame_tower(1), (1, 1, 2), "defence/block_flame_tower_1.png"),
+    "flame_tower_2": (lambda: flame_tower(2), (1, 1, 2), "defence/block_flame_tower_2.png"),
+    "flame_tower_3": (lambda: flame_tower(3), (1, 1, 2), "defence/block_flame_tower_3.png"),
+    "amber_spire_1": (lambda: amber_spire(1), (1, 1, 2), "defence/block_amber_spire_1.png"),
+    "amber_spire_2": (lambda: amber_spire(2), (1, 1, 2), "defence/block_amber_spire_2.png"),
+    "amber_spire_3": (lambda: amber_spire(3), (1, 1, 2), "defence/block_amber_spire_3.png"),
     "beacon_1": (beacon, (1, 1, 1), "defence/block_beacon_1.png"),
 }
 

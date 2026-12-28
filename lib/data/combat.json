@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "raiders": [
-    { "id": "grunt", "health": 10, "damage": 7, "speed": 1.7, "xp": 1, "coins": 0, "size": 1.0, "fromWave": 1, "weight": 10 },
-    { "id": "runner", "health": 6, "damage": 5, "speed": 2.7, "xp": 1, "coins": 0, "size": 0.85, "fromWave": 2, "weight": 5 },
-    { "id": "brute", "health": 46, "damage": 15, "speed": 1.15, "xp": 5, "coins": 2, "size": 1.35, "fromWave": 3, "weight": 2 },
-    { "id": "king", "health": 300, "damage": 24, "speed": 1.3, "xp": 30, "coins": 30, "size": 1.8, "fromWave": 5, "weight": 0 }
+    { "id": "grunt", "health": 10, "damage": 7, "speed": 1.7, "xp": 1, "coins": 0, "size": 1.0, "fromWave": 1, "weight": 10, "loot": [{ "item": "horn", "amount": 1, "chance": 0.1 }], "boon": 0.02 },
+    { "id": "runner", "health": 6, "damage": 5, "speed": 2.7, "xp": 1, "coins": 0, "size": 0.85, "fromWave": 2, "weight": 5, "loot": [{ "item": "ember", "amount": 1, "chance": 0.12 }], "boon": 0.02 },
+    { "id": "brute", "health": 46, "damage": 15, "speed": 1.15, "xp": 5, "coins": 2, "size": 1.35, "fromWave": 3, "weight": 2, "loot": [{ "item": "moss_core", "amount": 1, "chance": 0.35 }, { "item": "horn", "amount": 2, "chance": 0.5 }], "boon": 0.12 },
+    { "id": "king", "health": 300, "damage": 24, "speed": 1.3, "xp": 30, "coins": 30, "size": 1.8, "fromWave": 5, "weight": 0, "loot": [{ "item": "royal_gem", "amount": 1, "chance": 1.0 }, { "item": "ember", "amount": 3, "chance": 1.0 }], "boon": 1.0 }
   ],
   "structures": [
     {
@@ -16,6 +16,14 @@
       ]
     },
     {
+      "id": "barricade",
+      "levels": [
+        { "blueprint": "barricade_1", "cost": [{ "item": "wood", "amount": 6 }], "health": 240, "range": 1.2, "damage": 0, "cooldown": 20, "thorns": 6 },
+        { "blueprint": "barricade_2", "cost": [{ "item": "stone", "amount": 8 }, { "item": "horn", "amount": 3 }], "health": 430, "range": 1.2, "damage": 0, "cooldown": 20, "thorns": 12 },
+        { "blueprint": "barricade_3", "cost": [{ "item": "horn", "amount": 6 }, { "item": "copper_ore", "amount": 4 }], "health": 720, "range": 1.2, "damage": 0, "cooldown": 20, "thorns": 22 }
+      ]
+    },
+    {
       "id": "boulder_tower",
       "levels": [
         { "blueprint": "boulder_tower_1", "cost": [{ "item": "stone", "amount": 12 }, { "item": "wood", "amount": 8 }], "health": 130, "range": 6.0, "damage": 12, "cooldown": 52, "splash": 1.2 },
@@ -24,11 +32,27 @@
       ]
     },
     {
+      "id": "flame_tower",
+      "levels": [
+        { "blueprint": "flame_tower_1", "cost": [{ "item": "stone", "amount": 10 }, { "item": "ember", "amount": 2 }], "health": 110, "range": 2.7, "damage": 4, "cooldown": 26, "burn": 1.5 },
+        { "blueprint": "flame_tower_2", "cost": [{ "item": "stone", "amount": 16 }, { "item": "ember", "amount": 4 }], "health": 180, "range": 3.0, "damage": 7, "cooldown": 24, "burn": 2.5 },
+        { "blueprint": "flame_tower_3", "cost": [{ "item": "ember", "amount": 8 }, { "item": "moss_core", "amount": 2 }], "health": 280, "range": 3.4, "damage": 12, "cooldown": 20, "burn": 4 }
+      ]
+    },
+    {
       "id": "resin_totem",
       "levels": [
         { "blueprint": "resin_totem_1", "cost": [{ "item": "wood", "amount": 6 }, { "item": "leaf", "amount": 8 }], "health": 110, "range": 2.6, "damage": 1, "cooldown": 20, "slow": 0.4 },
         { "blueprint": "resin_totem_2", "cost": [{ "item": "wood", "amount": 10 }, { "item": "leaf", "amount": 16 }], "health": 170, "range": 3.1, "damage": 3, "cooldown": 20, "slow": 0.5 },
         { "blueprint": "resin_totem_3", "cost": [{ "item": "wood", "amount": 14 }, { "item": "amber", "amount": 3 }], "health": 260, "range": 3.7, "damage": 6, "cooldown": 20, "slow": 0.6 }
+      ]
+    },
+    {
+      "id": "amber_spire",
+      "levels": [
+        { "blueprint": "amber_spire_1", "cost": [{ "item": "stone", "amount": 12 }, { "item": "amber", "amount": 2 }], "health": 100, "range": 5.5, "damage": 9, "cooldown": 36, "chain": 2 },
+        { "blueprint": "amber_spire_2", "cost": [{ "item": "horn", "amount": 6 }, { "item": "amber", "amount": 4 }], "health": 160, "range": 6.0, "damage": 15, "cooldown": 32, "chain": 3 },
+        { "blueprint": "amber_spire_3", "cost": [{ "item": "amber", "amount": 6 }, { "item": "royal_gem", "amount": 1 }], "health": 240, "range": 6.6, "damage": 26, "cooldown": 28, "chain": 5 }
       ]
     },
     {

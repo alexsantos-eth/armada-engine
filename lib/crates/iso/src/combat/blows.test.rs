@@ -3,19 +3,20 @@
 use super::*;
 use crate::combat::arena::tests::{MEADOW, hero_at};
 use crate::combat::catalog::tests::content;
+use crate::combat::catalog::StructureKind;
 use crate::combat::hero::Hero;
 use crate::combat::structures::BUILD_TICKS;
 use crate::grid::WorldCoord;
 
 /// A fight of a player with `ranks`, in the middle of a raid.
-fn raid(ranks: &[(Upgrade, u8)], wave: u32) -> Combat {
+pub(crate) fn raid(ranks: &[(Upgrade, u8)], wave: u32) -> Combat {
     let mut combat = Combat::restored(1, Hero::restored(1, 0, ranks), wave, Vec::new());
     combat.raids.hurry();
     combat
 }
 
 /// What happens in `ticks` with the player standing still.
-fn watch(combat: &mut Combat, ticks: u32) -> Vec<CombatEvent> {
+pub(crate) fn watch(combat: &mut Combat, ticks: u32) -> Vec<CombatEvent> {
     let catalog = content();
     let mut seen = Vec::new();
     for _ in 0..ticks {
@@ -25,7 +26,7 @@ fn watch(combat: &mut Combat, ticks: u32) -> Vec<CombatEvent> {
     seen
 }
 
-fn hurt_by(events: &[CombatEvent], blow: Blow) -> bool {
+pub(crate) fn hurt_by(events: &[CombatEvent], blow: Blow) -> bool {
     events
         .iter()
         .any(|event| matches!(event, CombatEvent::Hurt { by, .. } if *by == blow))

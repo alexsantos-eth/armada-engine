@@ -37,6 +37,20 @@ pub(crate) const FIRE: Glow = (0xffe9a0, 0xff9a30);
 pub(crate) const TEAL: Glow = (0xd8fff8, 0x4fd6c4);
 pub(crate) const GOLD: Glow = (0xfff6cc, 0xf4c040);
 pub(crate) const RESIN: Glow = (0xffe2a0, 0xe8952a);
+/// The tones of a fruit.
+pub(crate) const LEAF: Glow = (0xf4ffd0, 0x9cd84a);
+/// The tones of a spire's bolt and of the storm's.
+pub(crate) const AMBER: Glow = (0xfff4cc, 0xffb02e);
+pub(crate) const STORM: Glow = (0xeef8ff, 0x86c6ff);
+/// The bends of a bolt for each column it runs, how far they stray, and half its width, in tiles.
+const BOLT_BENDS: f64 = 3.5;
+const BOLT_STRAY: f64 = 0.16;
+const BOLT_WIDE: (f64, f64) = (0.085, 0.018);
+/// The most bolts alive at once, and the blocks up lightning comes down from.
+const BOLTS_MAX: usize = 8;
+const SKY: f64 = 5.0;
+/// How wide the breath of a flame tower opens, in radians to each side.
+const BREATH_OPENS: f64 = 0.5;
 /// The clay thrown up by the ground and by rock.
 const EARTH: [u32; 2] = [0x8a6a4a, 0x6f5236];
 const ROCK: [u32; 2] = [0xa7a49b, 0x86837c];
@@ -106,12 +120,22 @@ struct Ring {
     life_ms: f64,
 }
 
+/// A crooked line of light, fixed as it was born.
+#[derive(Clone, Debug)]
+struct Bolt {
+    points: Vec<VoxelAt>,
+    tones: Glow,
+    age_ms: f64,
+    life_ms: f64,
+}
+
 /// Everything the fight throws into the air: light, fire, clay, smoke and dust. View state, never saved.
 #[derive(Clone, Debug)]
 pub(crate) struct Fx {
     motes: Vec<Mote>,
     flashes: Vec<Flash>,
     rings: Vec<Ring>,
+    bolts: Vec<Bolt>,
     /// Motes owed by the trails, in fractions of one.
     owed: f64,
     rng: u64,
@@ -123,6 +147,7 @@ impl Default for Fx {
             motes: Vec::with_capacity(MOTES_MAX),
             flashes: Vec::new(),
             rings: Vec::new(),
+            bolts: Vec::new(),
             owed: 0.0,
             rng: 0xB1A5_7ED0_C1A7_0001,
         }
@@ -153,6 +178,10 @@ impl Fx {
         for ring in &mut self.rings {
             ring.age_ms += elapsed;
         }
+        for bolt in &mut self.bolts {
+            bolt.age_ms += elapsed;
+        }
+        self.bolts.retain(|one| one.age_ms < one.life_ms);
         self.motes.retain(|one| one.age_ms < one.life_ms);
         self.flashes.retain(|one| one.age_ms < one.life_ms);
         self.rings.retain(|one| one.age_ms < one.life_ms);
@@ -318,6 +347,108 @@ impl Fx {
         self.embers(top, 5, (0.4, 1.2), RESIN, GridPoint { x: 0.0, y: 0.0 });
     }
 
+    /// A bolt runs through `path`: a crooked line, a flash at every raider and sparks off it.
+    pub(crate) fn bolt(&mut self, path: &[VoxelAt], tones: Glow) {
+        let still = GridPoint { x: 0.0, y: 0.0 };
+        let mut points = Vec::new();
+        for (index, pair) in path.windows(2).enumerate() {
+            let (from, to) = (pair[0], pair[1]);
+            let long = (to.x - from.x)
+                .hypot(to.y - from.y)
+                .hypot(to.height - from.height);
+            let bends = (long * BOLT_BENDS).ceil().max(2.0) as usize;
+            for step in usize::from(index > 0)..=bends {
+                let share = step as f64 / bends as f64;
+                let stray = if step == 0 || step == bends {
+                    0.0
+                } else {
+                    BOLT_STRAY
+                };
+                points.push(VoxelAt {
+                    x: from.x + (to.x - from.x) * share + self.range(-stray, stray),
+                    y: from.y + (to.y - from.y) * share + self.range(-stray, stray),
+                    height: from.height
+                        + (to.height - from.height) * share
+                        + self.range(-stray, stray),
+                });
+            }
+        }
+        for at in path.iter().skip(1) {
+            self.flash(*at, tones, (0.42, 0.9, 200.0));
+            self.embers(*at, 5, (0.8, 2.2), tones, still);
+        }
+        if let Some(first) = path.first() {
+            self.flash(*first, tones, (0.5, 0.8, 220.0));
+        }
+        if self.bolts.len() < BOLTS_MAX {
+            self.bolts.push(Bolt {
+                points,
+                tones,
+                age_ms: 0.0,
+                life_ms: 230.0,
+            });
+        }
+    }
+
+    /// Lightning comes down on `at` and runs out over the ground.
+    pub(crate) fn lightning(&mut self, at: VoxelAt, radius: f64) {
+        let sky = VoxelAt {
+            x: at.x - 0.5,
+            y: at.y - 0.5,
+            height: at.height + SKY,
+        };
+        self.bolt(&[sky, at], STORM);
+        self.flash(at, STORM, (0.9, 1.6, 300.0));
+        self.ring(at, STORM.1, (radius, 0.7, 360.0));
+        self.clay(at, 5, (1.2, 2.4), &EARTH);
+        self.wave(at, 7, radius * 1.4, 0.13);
+    }
+
+    /// A tower breathes fire from `at` along `way`, `reach` columns far.
+    pub(crate) fn breath(&mut self, at: VoxelAt, way: GridPoint, reach: f64) {
+        self.flash(at, FIRE, (0.7, 1.2, 320.0));
+        let heading = way.y.atan2(way.x);
+        for index in 0..20 {
+            let angle = heading + self.range(-BREATH_OPENS, BREATH_OPENS);
+            let out = reach * self.range(1.2, 2.7);
+            let speed = [angle.cos() * out, angle.sin() * out, self.range(-1.7, -0.5)];
+            let life = self.range(340.0, 560.0);
+            let size = self.range(0.13, 0.27);
+            let look = Look::Flame(FLAMES[index % FLAMES.len()]);
+            self.push(look, at, speed, (size, 0.0, 1.9, life));
+            if index % 2 == 0 {
+                self.push(Look::Ember(FIRE), at, speed, (0.05, 0.1, 1.4, life * 1.3));
+            }
+        }
+        self.puffs(at, 3, (0.5, 0.2), Look::Smoke, way);
+    }
+
+    /// A blow landed far harder than the rest: a gold star and a spray.
+    pub(crate) fn hard(&mut self, at: VoxelAt) {
+        self.flash(at, GOLD, (0.75, 0.9, 260.0));
+        self.embers(at, 9, (1.4, 3.2), GOLD, GridPoint { x: 0.0, y: 0.0 });
+    }
+
+    /// Something good is taken in: a small ring and glints that climb around the player.
+    pub(crate) fn boon(&mut self, at: VoxelAt, tones: Glow) {
+        self.flash(at, tones, (0.8, 0.9, 320.0));
+        let foot = VoxelAt {
+            height: at.height - 0.28,
+            ..at
+        };
+        self.ring(foot, tones.1, (0.9, 0.8, 380.0));
+        for step in 0..12 {
+            let angle = std::f64::consts::TAU * f64::from(step) / 12.0;
+            let speed = [
+                angle.cos() * 0.35,
+                angle.sin() * 0.35,
+                self.range(0.9, 1.9),
+            ];
+            let life = self.range(420.0, 700.0);
+            self.push(Look::Ember(tones), at, speed, (0.055, 0.1, 0.9, life));
+        }
+    }
+
     /// Experience taken in: a few glints that climb around the player.
     pub(crate) fn glint(&mut self, at: VoxelAt) {
         for _ in 0..3 {
@@ -346,6 +477,9 @@ impl Fx {
         }
         for flash in &self.flashes {
             flash.collect(projection, emissive);
+        }
+        for bolt in &self.bolts {
+            bolt.collect(projection, emissive);
         }
         for mote in &self.motes {
             mote.collect(projection, (draws, emissive), night);
@@ -647,6 +781,52 @@ impl Ring {
         let key = key_of(self.at, projection);
         emissive.push(SpriteDraw::glow(key, quads, tone).hidden_by_scene(None));
     }
+}
+
+impl Bolt {
+    /// Queues its halo and its core, brightest at birth.
+    fn collect(&self, projection: ProjectionConfig, emissive: &mut Vec<SpriteDraw>) {
+        let life = (self.age_ms / self.life_ms).clamp(0.0, 1.0);
+        let share = (1.0 - life).powf(0.7);
+        let spots: Vec<(f64, f64)> = self
+            .points
+            .iter()
+            .map(|point| screen_of(*point, projection))
+            .collect();
+        let Some(front) = self.points.last() else {
+            return;
+        };
+        let key = key_of(*front, projection);
+        for (wide, tone, alpha) in [
+            (BOLT_WIDE.0, self.tones.1, 0.7),
+            (BOLT_WIDE.1 * 2.0, self.tones.1, 1.0),
+            (BOLT_WIDE.1, self.tones.0, 1.0),
+        ] {
+            let half = wide * projection.tile_width * (0.6 + 0.4 * share);
+            let quads = spots
+                .windows(2)
+                .flat_map(|pair| strip(pair[0], pair[1], half))
+                .collect();
+            let tone = colour(tone, alpha * share as f32);
+            emissive.push(SpriteDraw::glow(key, quads, tone).hidden_by_scene(None));
+        }
+    }
+}
+
+/// A line of light from `a` to `b`, brightest along its middle and gone `half` pixels to each side.
+fn strip(a: (f64, f64), b: (f64, f64), half: f64) -> [GlowQuad; 2] {
+    let (dx, dy) = (b.0 - a.0, b.1 - a.1);
+    let long = dx.hypot(dy).max(1e-6);
+    let (nx, ny) = (-dy / long * half, dx / long * half);
+    [1.0, -1.0].map(|side| GlowQuad {
+        corners: [
+            a,
+            b,
+            (b.0 + nx * side, b.1 + ny * side),
+            (a.0 + nx * side, a.1 + ny * side),
+        ],
+        alphas: [1.0, 1.0, 0.0, 0.0],
+    })
 }
 
 /// Where something at `at` sorts in the scene.

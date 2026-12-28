@@ -24,6 +24,9 @@ const fn anchor(x: f64, y: f64, z: f64) -> (f64, f64, f64) {
 const TORCH_CUP: (f64, f64, f64) = anchor(-6.0, -6.0, 66.0);
 /// The coals in the brazier's bowl.
 const BRAZIER_BOWL: (f64, f64, f64) = anchor(-4.0, -4.0, 57.0);
+/// The coals of a flame tower (`PYRE_Z` in vox_buildings.py), and the heart of a spire's crystal (`SPIRE_Z`).
+const PYRE_BOWL: (f64, f64, f64) = anchor(0.0, 0.0, 85.0);
+const SPIRE_CRYSTAL: (f64, f64, f64) = anchor(0.0, 0.0, 88.0);
 /// The foot of the hook the lantern hangs from.
 const LANTERN_HOOK: (f64, f64, f64) = anchor(4.0, 0.0, 62.0);
 /// The geyser's mouth: the hot pool at the top of its cone.
@@ -68,6 +71,12 @@ const GRAVITY: f64 = 5.5;
 /// Sparks per second off a torch and off a brazier.
 const TORCH_SPARKS: f64 = 1.8;
 const BRAZIER_SPARKS: f64 = 5.0;
+/// Sparks per second off a spire's crystal, its halo against a tile and how strong it is.
+const CRYSTAL_SPARKS: f64 = 1.6;
+const CRYSTAL_HALO: f64 = 0.055;
+const CRYSTAL_GLOW: f32 = 0.8;
+/// Milliseconds of one breath of its light.
+const CRYSTAL_BREATH: f64 = 2600.0;
 /// Sparks per second that rise off a hanging lantern.
 const LANTERN_SPARKS: f64 = 1.4;
 /// Wisps of smoke per second off a torch (the brazier gives none).
@@ -103,6 +112,8 @@ pub fn flame_height(kind: EntityEffect) -> Option<f64> {
     match kind {
         EntityEffect::Torch => Some(TORCH_CUP.2),
         EntityEffect::Brazier => Some(BRAZIER_BOWL.2),
+        EntityEffect::Pyre => Some(PYRE_BOWL.2),
+        EntityEffect::Crystal => Some(SPIRE_CRYSTAL.2),
         EntityEffect::Lantern => Some(LANTERN_HOOK.2 - LANTERN_DROP / VOX_PER_BLOCK),
         EntityEffect::Candles => Some(CANDLE_WICKS[0].2),
         EntityEffect::Flies
@@ -310,6 +321,22 @@ impl Emitters {
                     );
                 }
             }
+            if spot.kind == EntityEffect::Crystal {
+                let heart = VoxelAt {
+                    x: spot.at.x + SPIRE_CRYSTAL.0,
+                    y: spot.at.y + SPIRE_CRYSTAL.1,
+                    height: spot.at.ground + SPIRE_CRYSTAL.2,
+                };
+                let turn = time_ms / CRYSTAL_BREATH + spot_phase(&spot.at);
+                let breath = 0.85 + 0.15 * (turn * std::f64::consts::TAU).sin() as f32;
+                crate::effects::flame::push_shine(
+                    sort_key(&spot.at, projection),
+                    crate::effects::flame::screen_of(heart, projection),
+                    CRYSTAL_HALO * projection.tile_width,
+                    (colour(0xffb02e, CRYSTAL_GLOW * breath), false),
+                    emissive,
+                );
+            }
             for part in parts(spot, time_ms) {
                 if !part.lit {
                     crate::effects::flame::push_shine(
@@ -389,12 +416,15 @@ impl Emitters {
             MoteKind::Spark => {
                 let (anchor, top) = match spot.kind {
                     EntityEffect::Brazier => (BRAZIER_BOWL, 0.26),
+                    EntityEffect::Pyre => (PYRE_BOWL, 0.26),
+                    EntityEffect::Crystal => (SPIRE_CRYSTAL, 0.05),
                     EntityEffect::Lantern => (LANTERN_HOOK, -LANTERN_DROP / VOX_PER_BLOCK),
                     _ => (TORCH_CUP, 0.2),
                 };
                 let reach = self.unit()
                     * match spot.kind {
-                        EntityEffect::Brazier => 0.07,
+                        EntityEffect::Brazier | EntityEffect::Pyre => 0.07,
+                        EntityEffect::Crystal => 0.05,
                         EntityEffect::Lantern => 0.02,
                         _ => 0.03,
                     };
@@ -515,7 +545,8 @@ fn rates(spot: &EffectSpot, time_ms: f64) -> Vec<(MoteKind, f64)> {
             (MoteKind::Spark, TORCH_SPARKS),
             (MoteKind::Smoke, TORCH_SMOKE),
         ],
-        EntityEffect::Brazier => vec![(MoteKind::Spark, BRAZIER_SPARKS)],
+        EntityEffect::Brazier | EntityEffect::Pyre => vec![(MoteKind::Spark, BRAZIER_SPARKS)],
+        EntityEffect::Crystal => vec![(MoteKind::Spark, CRYSTAL_SPARKS)],
         EntityEffect::Geyser => {
             let blow = geyser_burst(time_ms, spot_phase(&spot.at));
             vec![
@@ -556,11 +587,16 @@ pub(crate) fn fires(spot: &EffectSpot) -> Vec<(VoxelAt, (f64, f64), f64)> {
     };
     match spot.kind {
         EntityEffect::Torch => vec![(place(TORCH_CUP, 0.0), TORCH_FLAME, phase)],
-        EntityEffect::Brazier => {
+        EntityEffect::Brazier | EntityEffect::Pyre => {
             let half = BRAZIER_SPREAD / 2.0;
+            let bowl = if spot.kind == EntityEffect::Pyre {
+                PYRE_BOWL
+            } else {
+                BRAZIER_BOWL
+            };
             vec![
-                (place(BRAZIER_BOWL, -half), BRAZIER_FLAME, phase),
-                (place(BRAZIER_BOWL, half), BRAZIER_FLAME, phase + 0.37),
+                (place(bowl, -half), BRAZIER_FLAME, phase),
+                (place(bowl, half), BRAZIER_FLAME, phase + 0.37),
             ]
         }
         _ => Vec::new(),
@@ -572,12 +608,13 @@ fn parts(spot: &EffectSpot, time_ms: f64) -> Vec<Part> {
     let at = spot.at;
     let phase = spot_phase(&at);
     match spot.kind {
-        EntityEffect::Torch | EntityEffect::Brazier => Vec::new(),
+        EntityEffect::Torch | EntityEffect::Brazier | EntityEffect::Pyre => Vec::new(),
         EntityEffect::Lantern => lantern(&at, time_ms, phase),
         EntityEffect::Flies => flies(&at, time_ms, phase),
         EntityEffect::Geyser
         | EntityEffect::Leaves
         | EntityEffect::Engines
+        | EntityEffect::Crystal
         | EntityEffect::Candles => Vec::new(),
     }
 }

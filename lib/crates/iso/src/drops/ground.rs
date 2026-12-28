@@ -53,6 +53,22 @@ pub struct Drop {
     pub wait: u32,
     /// The voxel piece it is, drawn with its own sprite.
     pub piece: DropPiece,
+    /// Whether the world left it there for whoever explores, instead of coming off something.
+    #[serde(default)]
+    pub loose: bool,
+}
+
+/// An item to leave on the ground on its own, not as a piece of something felled.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Left<'a> {
+    pub item: &'a str,
+    pub amount: u32,
+    pub at: GridPoint,
+    /// Where it is tossed from.
+    pub from: GridPoint,
+    pub elevation: f64,
+    pub loose: bool,
+    pub piece: DropPiece,
 }
 
 /// What a floating piece looks like.
@@ -179,9 +195,38 @@ impl Drops {
                     sprite: inked_sprite(&part.sprite),
                     shift: model_to_grid_pair(part.shift),
                 },
+                loose: false,
             });
             self.next_id += 1;
         }
+    }
+
+    /// Leaves an item on the ground.
+    pub fn leave(&mut self, left: Left<'_>) {
+        self.list.push(Drop {
+            id: self.next_id,
+            item: left.item.to_owned(),
+            amount: left.amount,
+            at: left.at,
+            elevation: left.elevation,
+            from_elevation: left.elevation,
+            from: left.from,
+            wait: PICKUP_DELAY_TICKS,
+            piece: left.piece,
+            loose: left.loose,
+        });
+        self.next_id += 1;
+    }
+
+    /// The items the world left for whoever explores.
+    pub fn loose(&self) -> impl Iterator<Item = &Drop> {
+        self.list.iter().filter(|drop| drop.loose)
+    }
+
+    /// Forgets the loose items further than `far` columns from `at`.
+    pub fn forget_loose(&mut self, at: GridPoint, far: f64) {
+        self.list
+            .retain(|drop| !drop.loose || (drop.at.x - at.x).hypot(drop.at.y - at.y) <= far);
     }
 
     /// Lets `ticks` fixed ticks pass, then picks up every heap within [`PICKUP_REACH`] of `feet`.
@@ -278,7 +323,7 @@ pub fn inked_sprite(sprite: &str) -> String {
 }
 
 /// The columns a wide piece's `shift` (model voxels) moves its sprite by.
-fn model_to_grid_pair(shift: [f64; 2]) -> [f64; 2] {
+pub fn model_to_grid_pair(shift: [f64; 2]) -> [f64; 2] {
     let moved = shift_to_grid(shift);
     [moved.x, moved.y]
 }
