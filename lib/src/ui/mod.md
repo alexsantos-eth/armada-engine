@@ -122,6 +122,8 @@ Pinta la tienda con el kit y no tiene test (excepción de GPU de `FILE_STRUCTURE
 
 ### Minimapa y brújula
 
+La mochila, la brújula y el reloj se pintan antes que el panel de la mochila, y el que quedaría a medias bajo el panel abierto no se pinta (`in_the_clear`).
+
 - `minimap.rs` — La imagen del minimapa: `paint` pinta el `iso::minimap::MapGrid` (el terreno alrededor del jugador, radio `RADIUS`) con los colores `--ac-map-*` del kit (la hierba de un bioma nevado es nieve, `--ac-map-snow`, y el hielo `--ac-map-ice`), más claro cuanto más alto (`shade`), y `Refresh` decide cuándo repintar (al cambiar de columna o cada 600 ms por si cargan chunks). `MinimapView` guarda la textura. Puro y probado en `minimap.test.rs`.
 - `minimap_draw.rs` — `draw_compass` (botón `compass` bajo la mochila, hundido con el mapa visible) y `draw_minimap`: la textura girada un octavo de vuelta (+x sube a la derecha, como la vista isométrica) bajo el aro `minimap_frame`, las marcas de los comerciantes (`market_mark` con la moneda en los mercados, `smithy_mark` con el martillo en las herrerías, sobre su edificio) y la marca `minimap_pin` en el centro y la columna del jugador debajo (`minimap.position` en i18n).
 - `clock.rs` — La imagen del reloj del día: `paint` pinta un cielo redondo con una cuña por fase (colores `--ac-phase-*`, `Palette::phases`), el mediodía arriba y la medianoche abajo, con la fase vigente a todo color y las demás atenuadas; `DialView` guarda la textura y la repinta solo al cambiar de fase. Puro y probado en `clock.test.rs`.

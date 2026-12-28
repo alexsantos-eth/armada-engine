@@ -25,3 +25,15 @@ fn a_button_is_held_only_while_the_pointer_is_on_it() {
     assert!(!is_held_on(rect, Some((80.0, 20.0))));
     assert!(!is_held_on(rect, None));
 }
+
+#[test]
+fn a_button_hides_only_under_an_open_panel_that_reaches_it() {
+    let button = Rect::new(500.0, 80.0, 64.0, 64.0);
+    let panel = Rect::new(40.0, 16.0, 520.0, 300.0);
+    assert!(in_the_clear(button, None));
+    assert!(!in_the_clear(button, Some(panel)));
+    assert!(in_the_clear(
+        Rect::new(700.0, 80.0, 64.0, 64.0),
+        Some(panel)
+    ));
+}
