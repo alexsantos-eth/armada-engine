@@ -41,6 +41,9 @@ el dominio o el cliente, sigue además `armada-engine-dev`; esta skill manda en 
   colores o fuentes propias. Rust dibuja piezas exportadas (`draw_piece`, `nine_slice`), iconos y
   texto con la fuente del kit; los pocos trazos que pinta a mano (barra de progreso, contornos de
   texto) usan los colores de `ClaySkin::palette`, que vienen de los tokens.
+- **Ningún icono es plano: todos son objetos renderizados de frente.** Un icono nuevo (botón, aviso, estado, marca) se modela en
+  `artifacts/vox/clay/vox_icons.py` (`UI_ICONS`), se renderiza (`--render <id>`), se entinta (`build-ui-icons.py`) y entra en
+  `export.html` como `<img class="ac-object">`. Nunca un SVG, un degradado CSS ni una letra haciendo de icono.
 - **Nada de HTML sobre el canvas**, en ninguna plataforma. `web/index.html` no carga el kit.
 - **Colores, radios, tiempos y medidas son tokens** `--ac-*` en `:root`. Un valor nuevo se añade
   como token; nunca suelto en un componente. Colores planos, sin degradados; contorno de tinta con
@@ -72,8 +75,7 @@ el dominio o el cliente, sigue además `armada-engine-dev`; esta skill manda en 
 Un icono de ítem o herramienta nuevo se renderiza desnudo con `artifacts/vox/clay/vox_icons.py
 --render <id>` (`lib/assets/item/<id>/bare.png`: la pieza voxel que cae por el ítem, o el modelo de la
 herramienta) y `python3 scripts/build-ui-icons.py` (Pillow, numpy) lo recorta y le dibuja el mismo
-contorno de tinta que a todos, a `content/ui/items/<id>.png`; el contorno vive solo en ese script. Los de herramienta son símbolos SVG
-del kit (`ArmadaUI.toolIcon`).
+contorno de tinta que a todos, a `content/ui/items/<id>.png`; el contorno vive solo en ese script.
 
 ### 2. Declarar las piezas que el juego dibuja
 

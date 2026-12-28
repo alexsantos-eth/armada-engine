@@ -138,9 +138,9 @@
     },
     "ail_burn": {
       "file": "ui/ail_burn.png",
-      "width": 32,
-      "height": 32,
-      "pad": 0,
+      "width": 80,
+      "height": 80,
+      "pad": 24,
       "slice": 0
     },
     "ail_venom": {
@@ -318,6 +318,104 @@
       "pad": 24,
       "slice": 0
     },
+    "place": {
+      "file": "ui/place.png",
+      "width": 216,
+      "height": 216,
+      "pad": 24,
+      "slice": 0
+    },
+    "place_pressed": {
+      "file": "ui/place_pressed.png",
+      "width": 216,
+      "height": 216,
+      "pad": 24,
+      "slice": 0
+    },
+    "place_off": {
+      "file": "ui/place_off.png",
+      "width": 216,
+      "height": 216,
+      "pad": 24,
+      "slice": 0
+    },
+    "cancel": {
+      "file": "ui/cancel.png",
+      "width": 160,
+      "height": 160,
+      "pad": 24,
+      "slice": 0
+    },
+    "cancel_pressed": {
+      "file": "ui/cancel_pressed.png",
+      "width": 160,
+      "height": 160,
+      "pad": 24,
+      "slice": 0
+    },
+    "swap": {
+      "file": "ui/swap.png",
+      "width": 160,
+      "height": 160,
+      "pad": 24,
+      "slice": 0
+    },
+    "swap_pressed": {
+      "file": "ui/swap_pressed.png",
+      "width": 160,
+      "height": 160,
+      "pad": 24,
+      "slice": 0
+    },
+    "raise": {
+      "file": "ui/raise.png",
+      "width": 160,
+      "height": 160,
+      "pad": 24,
+      "slice": 0
+    },
+    "raise_pressed": {
+      "file": "ui/raise_pressed.png",
+      "width": 160,
+      "height": 160,
+      "pad": 24,
+      "slice": 0
+    },
+    "raze": {
+      "file": "ui/raze.png",
+      "width": 160,
+      "height": 160,
+      "pad": 24,
+      "slice": 0
+    },
+    "raze_pressed": {
+      "file": "ui/raze_pressed.png",
+      "width": 160,
+      "height": 160,
+      "pad": 24,
+      "slice": 0
+    },
+    "alert": {
+      "file": "ui/alert.png",
+      "width": 104,
+      "height": 104,
+      "pad": 24,
+      "slice": 0
+    },
+    "cell_free": {
+      "file": "ui/cell_free.png",
+      "width": 368,
+      "height": 208,
+      "pad": 24,
+      "slice": 0
+    },
+    "cell_taken": {
+      "file": "ui/cell_taken.png",
+      "width": 368,
+      "height": 208,
+      "pad": 24,
+      "slice": 0
+    },
     "shop_row_pressed": {
       "file": "ui/shop_row_pressed.png",
       "width": 448,
@@ -437,108 +535,31 @@
       "pad": 24,
       "slice": 0
     },
+    "close": {
+      "file": "ui/close.png",
+      "width": 100,
+      "height": 100,
+      "pad": 24,
+      "slice": 0
+    },
+    "page_less": {
+      "file": "ui/page_less.png",
+      "width": 100,
+      "height": 100,
+      "pad": 24,
+      "slice": 0
+    },
+    "page_more": {
+      "file": "ui/page_more.png",
+      "width": 100,
+      "height": 100,
+      "pad": 24,
+      "slice": 0
+    },
     "tool_hand": {
       "file": "ui/tool_hand.png",
       "width": 144,
       "height": 144,
-      "pad": 24,
-      "slice": 0
-    },
-    "place": {
-      "file": "ui/place.png",
-      "width": 216,
-      "height": 216,
-      "pad": 24,
-      "slice": 0
-    },
-    "place_pressed": {
-      "file": "ui/place_pressed.png",
-      "width": 216,
-      "height": 216,
-      "pad": 24,
-      "slice": 0
-    },
-    "place_off": {
-      "file": "ui/place_off.png",
-      "width": 216,
-      "height": 216,
-      "pad": 24,
-      "slice": 0
-    },
-    "cancel": {
-      "file": "ui/cancel.png",
-      "width": 160,
-      "height": 160,
-      "pad": 24,
-      "slice": 0
-    },
-    "cancel_pressed": {
-      "file": "ui/cancel_pressed.png",
-      "width": 160,
-      "height": 160,
-      "pad": 24,
-      "slice": 0
-    },
-    "swap": {
-      "file": "ui/swap.png",
-      "width": 160,
-      "height": 160,
-      "pad": 24,
-      "slice": 0
-    },
-    "swap_pressed": {
-      "file": "ui/swap_pressed.png",
-      "width": 160,
-      "height": 160,
-      "pad": 24,
-      "slice": 0
-    },
-    "raise": {
-      "file": "ui/raise.png",
-      "width": 160,
-      "height": 160,
-      "pad": 24,
-      "slice": 0
-    },
-    "raise_pressed": {
-      "file": "ui/raise_pressed.png",
-      "width": 160,
-      "height": 160,
-      "pad": 24,
-      "slice": 0
-    },
-    "raze": {
-      "file": "ui/raze.png",
-      "width": 160,
-      "height": 160,
-      "pad": 24,
-      "slice": 0
-    },
-    "raze_pressed": {
-      "file": "ui/raze_pressed.png",
-      "width": 160,
-      "height": 160,
-      "pad": 24,
-      "slice": 0
-    },
-    "alert": {
-      "file": "ui/alert.png",
-      "width": 104,
-      "height": 104,
-      "pad": 24,
-      "slice": 0
-    },
-    "cell_free": {
-      "file": "ui/cell_free.png",
-      "width": 368,
-      "height": 208,
-      "pad": 24,
-      "slice": 0
-    },
-    "cell_taken": {
-      "file": "ui/cell_taken.png",
-      "width": 368,
-      "height": 208,
       "pad": 24,
       "slice": 0
     }

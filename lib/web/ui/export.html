@@ -15,9 +15,9 @@
       body { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-start; padding: 8px; font-family: var(--ac-body); }
       [data-piece] { padding: var(--pad); display: inline-block; }
       [data-piece] > * { display: block; }
-      [data-piece="progress"], [data-piece="progress_fill"], [data-piece="progress_life"], [data-piece="progress_xp"], [data-piece="ail_burn"] { padding: 0; }
+      [data-piece="progress"], [data-piece="progress_fill"], [data-piece="progress_life"], [data-piece="progress_xp"] { padding: 0; }
       .panel { box-sizing: border-box; }
-      [data-piece] > .ac-gear, [data-piece] > .ac-place { display: grid; }
+      [data-piece] > .ac-gear { display: grid; }
       .bubble-shape::before { border-radius: var(--ac-blob-bubble); }
       .round { --ac-fill: var(--ac-red); }
       .round::before { border-radius: var(--ac-blob-round); }
@@ -40,19 +40,19 @@
     <div data-piece="compass" data-slice="0"><img class="ac-prefab" style="width: 84px; height: 84px" src="../../content/ui/items/compass.png" alt="" /></div>
     <div data-piece="compass_open" data-slice="0"><img class="ac-prefab" style="width: 84px; height: 84px" src="../../content/ui/items/compass_open.png" alt="" /></div>
     <div data-piece="minimap_frame" data-slice="0"><div class="ac-minimap"></div></div>
-    <div data-piece="minimap_pin" data-slice="0"><div class="ac-pin"></div></div>
+    <div data-piece="minimap_pin" data-slice="0"><img class="ac-object" style="--ac-object: 22px" src="../../content/ui/items/pin.png" alt="" /></div>
     <div data-piece="clock_button" data-slice="0"><img class="ac-prefab" style="width: 84px; height: 84px" src="../../content/ui/items/clock.png" alt="" /></div>
     <div data-piece="clock_button_open" data-slice="0"><img class="ac-prefab" style="width: 84px; height: 84px" src="../../content/ui/items/clock_open.png" alt="" /></div>
     <div data-piece="clock_frame" data-slice="0"><div class="ac-clock-dial"></div></div>
-    <div data-piece="clock_sun" data-slice="0"><div class="ac-sun"></div></div>
-    <div data-piece="clock_moon" data-slice="0"><div class="ac-moon"></div></div>
+    <div data-piece="clock_sun" data-slice="0"><img class="ac-object" style="--ac-object: 26px" src="../../content/ui/items/sun.png" alt="" /></div>
+    <div data-piece="clock_moon" data-slice="0"><img class="ac-object" style="--ac-object: 26px" src="../../content/ui/items/moon.png" alt="" /></div>
     <div data-piece="progress" data-slice="0"><div class="ac-progress"></div></div>
     <div data-piece="progress_fill" data-slice="0"><div class="ac-progress__fill"></div></div>
     <div data-piece="progress_life" data-slice="0"><div class="ac-progress__fill ac-progress__fill--life"></div></div>
     <div data-piece="progress_xp" data-slice="0"><div class="ac-progress__fill ac-progress__fill--xp"></div></div>
-    <div data-piece="ail_burn" data-slice="0"><div class="ac-ail ac-ail--burn"></div></div>
-    <div data-piece="ail_venom" data-slice="0"><div class="ac-ail ac-ail--venom"></div></div>
-    <div data-piece="ail_daze" data-slice="0"><div class="ac-ail ac-ail--daze"></div></div>
+    <div data-piece="ail_burn" data-slice="0"><img class="ac-object" style="--ac-object: 16px" src="../../content/ui/items/ail_burn.png" alt="" /></div>
+    <div data-piece="ail_venom" data-slice="0"><img class="ac-object" style="--ac-object: 16px" src="../../content/ui/items/ail_venom.png" alt="" /></div>
+    <div data-piece="ail_daze" data-slice="0"><img class="ac-object" style="--ac-object: 16px" src="../../content/ui/items/ail_daze.png" alt="" /></div>
     <div data-piece="hotbar" data-slice="34"><div class="panel ac-hand ac-umber" style="width: 180px; height: 110px"></div></div>
     <div data-piece="slot" data-slice="0"><div class="panel ac-slot" style="--ac-slot: 64px"></div></div>
     <div data-piece="slot_selected" data-slice="0"><div class="panel ac-slot is-selected" style="--ac-slot: 64px; transform: none"></div></div>
@@ -76,18 +76,18 @@
     <div data-piece="bubble_tail_warning" data-slice="0" class="tail"><svg viewBox="0 0 34 30"><path d="M3 2 L14 28 L31 2" fill="#e0543a" /></svg></div>
     <div data-piece="action" data-slice="0"><div class="panel ac-hand round" style="width: 104px; height: 104px"></div></div>
     <div data-piece="action_pressed" data-slice="0"><div class="panel ac-hand round is-pressed" style="width: 104px; height: 104px; transform: none"></div></div>
-    <div data-piece="place" data-slice="0"><div class="panel ac-hand ac-place"><svg class="ac-place__glyph" viewBox="0 0 48 48"><path d="M9 26 L20 37 L40 12" /><path d="M9 26 L20 37 L40 12" /></svg></div></div>
-    <div data-piece="place_pressed" data-slice="0"><div class="panel ac-hand ac-place is-pressed" style="transform: none"><svg class="ac-place__glyph" viewBox="0 0 48 48"><path d="M9 26 L20 37 L40 12" /><path d="M9 26 L20 37 L40 12" /></svg></div></div>
-    <div data-piece="place_off" data-slice="0"><div class="panel ac-hand ac-place is-disabled"><svg class="ac-place__glyph" viewBox="0 0 48 48"><path d="M9 26 L20 37 L40 12" /><path d="M9 26 L20 37 L40 12" /></svg></div></div>
-    <div data-piece="cancel" data-slice="0"><div class="panel ac-hand ac-place ac-place--cancel"><svg class="ac-place__glyph" viewBox="0 0 48 48"><path d="M12 12 L36 36 M36 12 L12 36" /><path d="M12 12 L36 36 M36 12 L12 36" /></svg></div></div>
-    <div data-piece="cancel_pressed" data-slice="0"><div class="panel ac-hand ac-place ac-place--cancel is-pressed" style="transform: none"><svg class="ac-place__glyph" viewBox="0 0 48 48"><path d="M12 12 L36 36 M36 12 L12 36" /><path d="M12 12 L36 36 M36 12 L12 36" /></svg></div></div>
-    <div data-piece="swap" data-slice="0"><div class="panel ac-hand ac-place ac-place--swap"><svg class="ac-place__glyph" viewBox="0 0 48 48"><path d="M37 20 A14 14 0 0 0 12 17 M12 8 L12 18 L22 18 M11 28 A14 14 0 0 0 36 31 M36 40 L36 30 L26 30" /><path d="M37 20 A14 14 0 0 0 12 17 M12 8 L12 18 L22 18 M11 28 A14 14 0 0 0 36 31 M36 40 L36 30 L26 30" /></svg></div></div>
-    <div data-piece="swap_pressed" data-slice="0"><div class="panel ac-hand ac-place ac-place--swap is-pressed" style="transform: none"><svg class="ac-place__glyph" viewBox="0 0 48 48"><path d="M37 20 A14 14 0 0 0 12 17 M12 8 L12 18 L22 18 M11 28 A14 14 0 0 0 36 31 M36 40 L36 30 L26 30" /><path d="M37 20 A14 14 0 0 0 12 17 M12 8 L12 18 L22 18 M11 28 A14 14 0 0 0 36 31 M36 40 L36 30 L26 30" /></svg></div></div>
-    <div data-piece="raise" data-slice="0"><div class="panel ac-hand ac-place ac-place--raise"><svg class="ac-place__glyph" viewBox="0 0 48 48"><path d="M24 39 L24 11 M11 23 L24 10 L37 23" /><path d="M24 39 L24 11 M11 23 L24 10 L37 23" /></svg></div></div>
-    <div data-piece="raise_pressed" data-slice="0"><div class="panel ac-hand ac-place ac-place--raise is-pressed" style="transform: none"><svg class="ac-place__glyph" viewBox="0 0 48 48"><path d="M24 39 L24 11 M11 23 L24 10 L37 23" /><path d="M24 39 L24 11 M11 23 L24 10 L37 23" /></svg></div></div>
-    <div data-piece="raze" data-slice="0"><div class="panel ac-hand ac-place ac-place--raze"><svg class="ac-place__glyph" viewBox="0 0 48 48"><path d="M19 17 A13 13 0 1 0 19.1 17 Z M28 21 L32 16 M31 9 L30 4 M37 11 L41 6 M39 18 L44 18" /><path d="M19 17 A13 13 0 1 0 19.1 17 Z M28 21 L32 16 M31 9 L30 4 M37 11 L41 6 M39 18 L44 18" /></svg></div></div>
-    <div data-piece="raze_pressed" data-slice="0"><div class="panel ac-hand ac-place ac-place--raze is-pressed" style="transform: none"><svg class="ac-place__glyph" viewBox="0 0 48 48"><path d="M19 17 A13 13 0 1 0 19.1 17 Z M28 21 L32 16 M31 9 L30 4 M37 11 L41 6 M39 18 L44 18" /><path d="M19 17 A13 13 0 1 0 19.1 17 Z M28 21 L32 16 M31 9 L30 4 M37 11 L41 6 M39 18 L44 18" /></svg></div></div>
-    <div data-piece="alert" data-slice="0"><div class="panel ac-hand ac-alert"></div></div>
+    <div data-piece="place" data-slice="0"><img class="ac-object" style="--ac-object: 84px" src="../../content/ui/items/place.png" alt="" /></div>
+    <div data-piece="place_pressed" data-slice="0"><img class="ac-object is-pressed" style="--ac-object: 84px" src="../../content/ui/items/place.png" alt="" /></div>
+    <div data-piece="place_off" data-slice="0"><img class="ac-object" style="--ac-object: 84px" src="../../content/ui/items/place_off.png" alt="" /></div>
+    <div data-piece="cancel" data-slice="0"><img class="ac-object" style="--ac-object: 56px" src="../../content/ui/items/cancel.png" alt="" /></div>
+    <div data-piece="cancel_pressed" data-slice="0"><img class="ac-object is-pressed" style="--ac-object: 56px" src="../../content/ui/items/cancel.png" alt="" /></div>
+    <div data-piece="swap" data-slice="0"><img class="ac-object" style="--ac-object: 56px" src="../../content/ui/items/swap.png" alt="" /></div>
+    <div data-piece="swap_pressed" data-slice="0"><img class="ac-object is-pressed" style="--ac-object: 56px" src="../../content/ui/items/swap.png" alt="" /></div>
+    <div data-piece="raise" data-slice="0"><img class="ac-object" style="--ac-object: 56px" src="../../content/ui/items/raise.png" alt="" /></div>
+    <div data-piece="raise_pressed" data-slice="0"><img class="ac-object is-pressed" style="--ac-object: 56px" src="../../content/ui/items/raise.png" alt="" /></div>
+    <div data-piece="raze" data-slice="0"><img class="ac-object" style="--ac-object: 56px" src="../../content/ui/items/raze.png" alt="" /></div>
+    <div data-piece="raze_pressed" data-slice="0"><img class="ac-object is-pressed" style="--ac-object: 56px" src="../../content/ui/items/raze.png" alt="" /></div>
+    <div data-piece="alert" data-slice="0"><img class="ac-object" style="--ac-object: 28px" src="../../content/ui/items/alert.png" alt="" /></div>
     <div data-piece="cell_free" data-slice="0"><svg class="ac-cell" viewBox="0 0 160 80"><path d="M54 13 L80 0 L106 13 M134 27 L160 40 L134 53 M106 67 L80 80 L54 67 M26 53 L0 40 L26 27" /><path d="M54 13 L80 0 L106 13 M134 27 L160 40 L134 53 M106 67 L80 80 L54 67 M26 53 L0 40 L26 27" /></svg></div>
     <div data-piece="cell_taken" data-slice="0"><svg class="ac-cell ac-cell--taken" viewBox="0 0 160 80"><path d="M54 13 L80 0 L106 13 M134 27 L160 40 L134 53 M106 67 L80 80 L54 67 M26 53 L0 40 L26 27" /><path d="M54 13 L80 0 L106 13 M134 27 L160 40 L134 53 M106 67 L80 80 L54 67 M26 53 L0 40 L26 27" /></svg></div>
     <div data-piece="shop_row_pressed" data-slice="22"><div class="panel ac-row is-pressed" style="width: 200px; height: 58px; transform: none"></div></div>
@@ -107,6 +107,9 @@
     <div data-piece="hull_pip" data-slice="0"><img class="ac-prefab" style="width: 30px; height: 24px; object-fit: fill" src="../../content/ui/items/hull_pip.png" alt="" /></div>
     <div data-piece="hull_pip_empty" data-slice="0"><img class="ac-prefab" style="width: 30px; height: 24px; object-fit: fill" src="../../content/ui/items/hull_pip_empty.png" alt="" /></div>
     <div data-piece="badge" data-slice="0"><img class="ac-prefab" style="width: 26px; height: 26px" src="../../content/ui/items/badge.png" alt="" /></div>
+    <div data-piece="close" data-slice="0"><img class="ac-object" style="--ac-object: 26px" src="../../content/ui/items/close.png" alt="" /></div>
+    <div data-piece="page_less" data-slice="0"><img class="ac-object" style="--ac-object: 26px" src="../../content/ui/items/page_less.png" alt="" /></div>
+    <div data-piece="page_more" data-slice="0"><img class="ac-object" style="--ac-object: 26px" src="../../content/ui/items/page_more.png" alt="" /></div>
     <div data-piece="tool_hand" data-slice="0" class="tool"><img class="ac-prefab" style="width: 48px; height: 48px" src="../../content/ui/items/hand.png" alt="" /></div>
 
     <script src="armada-ui.js"></script>

@@ -31,7 +31,8 @@ WOBBLE = 0.9
 WOBBLE_CELL = 11
 SUPER = 2  # the line is drawn at SUPER x SIZE and shrunk, to keep its edge smooth
 SHADOW = (5, 7)  # the kit's hard ink drop shadow (`--ac-icon-shadow`: 2px 3px at the ~46px the HUD shows), in icon pixels
-MARGIN = round(OUTLINE + WOBBLE) + 3  # transparent border kept clear for the line
+# The icons the HUD shows very small take a wider line, so it is as thick on screen as the others'.
+SMALL = {"ail_burn": 13, "ail_venom": 13, "ail_daze": 13, "alert": 8, "sun": 8, "moon": 8, "pin": 9}
 
 # The midday sun of the game (`DAY` in crates/iso/src/lighting/phases.rs) towards the light, in the axes
 # of the normal maps, and the shader's `AMBIENT + gain * max(n . sun, 0)` (rendering/scene_material.rs).
@@ -107,17 +108,19 @@ def relit(path):
 
 def icon(path):
     """The inked SIZE x SIZE icon of one bare render."""
+    line = SMALL.get(path.parent.name, OUTLINE)
+    margin = round(line + WOBBLE) + 3  # transparent border kept clear for the line
     image = relit(path)
     box = image.getchannel("A").point(lambda a: 255 if a > 8 else 0).getbbox()
     item = image.crop(box)
-    inner = (SIZE - 2 * MARGIN - max(SHADOW)) * SUPER
+    inner = (SIZE - 2 * margin - max(SHADOW)) * SUPER
     scale = inner / max(item.size)
     item = item.resize((max(1, round(item.width * scale)), max(1, round(item.height * scale))), Image.LANCZOS)
     square = Image.new("RGBA", (SIZE * SUPER, SIZE * SUPER), (0, 0, 0, 0))
     # centred together with its shadow, so the drop shadow stays inside the square
     square.paste(item, ((square.width - item.width - SHADOW[0] * SUPER) // 2, (square.height - item.height - SHADOW[1] * SUPER) // 2))
     seed = zlib.crc32(path.parent.name.encode())
-    inked = outline(square, OUTLINE * SUPER, WOBBLE * SUPER, WOBBLE_CELL * SUPER, seed)
+    inked = outline(square, line * SUPER, WOBBLE * SUPER, WOBBLE_CELL * SUPER, seed)
     return with_shadow(inked).resize((SIZE, SIZE), Image.LANCZOS)
 
 

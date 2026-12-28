@@ -1,7 +1,6 @@
 use macroquad::prelude::*;
 
 use super::draw::{draw_icon, draw_piece, rgb, sunk};
-use super::shop::centred;
 use super::skin::ClaySkin;
 use super::text::{Align, TextBlock};
 
@@ -102,8 +101,7 @@ pub(crate) fn draw_guide(skin: &ClaySkin, chip: &GuideChip) {
     text.draw(skin, at, Align::Left, (ink, ink, 0.0));
     sunk(lowered(layout.close), true, |_| {
         let close = lowered(layout.close);
-        draw_piece(skin, "badge", close, 1.0);
-        centred(skin, "X", close, 18.0, ink, ink);
+        draw_piece(skin, "close", close, 1.0);
     });
 }
 

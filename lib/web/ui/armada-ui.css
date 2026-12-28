@@ -57,10 +57,8 @@
   --ac-compass-size: 84px;
   --ac-minimap: 150px;
   --ac-minimap-ring: 10px;
-  --ac-pin: 22px;
   --ac-clock-dial: 124px;
   --ac-clock-ring: 7px;
-  --ac-clock-body: 26px;
   --ac-phase-dawn: #f2a58c;
   --ac-phase-morning: #f6d58e;
   --ac-phase-day: #7cc4ea;
@@ -384,16 +382,6 @@ button.ac-slot:hover { transform: translateY(-3px) rotate(-1.5deg); }
 .ac-progress__fill--life { background: var(--ac-noise), var(--ac-red); background-blend-mode: multiply; }
 .ac-progress__fill--xp { background: var(--ac-noise), var(--ac-sky); background-blend-mode: multiply; }
 /* What ails a figure: one clay bead at the head of its health bar. */
-.ac-ail {
-  width: 16px;
-  height: 16px;
-  box-sizing: border-box;
-  border: 2px solid var(--ac-ink);
-  border-radius: 50%;
-}
-.ac-ail--venom { background: radial-gradient(circle at 38% 36%, var(--ac-cream) 0 12%, var(--ac-rarity-uncommon) 28% 42%, var(--ac-leaf) 80%); }
-.ac-ail--daze { background: radial-gradient(circle, var(--ac-cream) 0 18%, var(--ac-phase-dusk) 30% 46%, var(--ac-rarity-epic) 58%); }
-.ac-ail--burn { background: radial-gradient(circle at 42% 62%, var(--ac-cream) 0 14%, var(--ac-gold) 30% 40%, var(--ac-red) 78%); }
 .ac-progress > .ac-progress__fill {
   position: absolute;
   top: var(--ac-progress-inset);
@@ -565,40 +553,16 @@ button.ac-slot:hover { transform: translateY(-3px) rotate(-1.5deg); }
 
 /* ---------- placing a building: its two buttons and the outline of the cell it would take ---------- */
 
-.ac-place {
-  --ac-fill: var(--ac-leaf);
-  --ac-place: 84px;
-  width: var(--ac-place);
-  height: var(--ac-place);
-  box-sizing: border-box;
-  display: grid;
-  place-items: center;
+/* An icon rendered from its 3D model, seen from the front (artifacts/vox/clay/vox_icons.py UI_ICONS): relief, ink line
+   and shadow are in the PNG. `--ac-object` is the side of the object; its shadow stays outside of it. */
+.ac-object {
+  --ac-object: 56px;
+  display: block;
+  width: calc(var(--ac-object) * 1.123);
+  height: calc(var(--ac-object) * 1.123);
+  margin: calc(var(--ac-object) * -0.031) calc(var(--ac-object) * -0.0835) calc(var(--ac-object) * -0.092) calc(var(--ac-object) * -0.0395);
 }
-.ac-place::before { border-radius: var(--ac-blob-round); }
-.ac-place--cancel { --ac-fill: var(--ac-red); --ac-place: 56px; }
-.ac-place--swap { --ac-fill: var(--ac-gold); --ac-place: 56px; }
-.ac-place--raise { --ac-fill: var(--ac-sky); --ac-place: 56px; }
-.ac-place--raze { --ac-fill: var(--ac-red); --ac-place: 56px; }
-.ac-place--swap .ac-place__glyph path:first-child { stroke-width: 15; }
-.ac-place--swap .ac-place__glyph path:last-child { stroke-width: 6; }
-.ac-place--raze .ac-place__glyph path:first-child { stroke-width: 11; fill: var(--ac-ink); }
-.ac-place--raze .ac-place__glyph path:last-child { stroke-width: 4; fill: var(--ac-cream); }
-.ac-place.is-disabled { --ac-fill: var(--ac-paper-shade); }
-.ac-place__glyph { width: 56%; height: 56%; overflow: visible; }
-.ac-place__glyph path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
-.ac-place__glyph path:first-child { stroke: var(--ac-ink); stroke-width: 19; }
-.ac-place__glyph path:last-child { stroke: var(--ac-cream); stroke-width: 9; }
-.ac-alert {
-  --ac-fill: var(--ac-red);
-  width: 28px;
-  height: 28px;
-  box-sizing: border-box;
-}
-.ac-alert::before {
-  border-width: var(--ac-line-thin);
-  border-radius: 50%;
-  box-shadow: 1px 2px 0 var(--ac-ink), var(--ac-clay-small);
-}
+.ac-object.is-pressed { filter: brightness(0.84); }
 .ac-cell { width: 160px; height: 80px; display: block; overflow: visible; }
 .ac-cell path { fill: none; stroke-linejoin: round; stroke-linecap: round; }
 .ac-cell path:first-child { stroke: var(--ac-ink); stroke-width: 9; }
@@ -839,17 +803,6 @@ button.ac-slot:hover { transform: translateY(-3px) rotate(-1.5deg); }
 }
 
 /* the player's mark on the minimap */
-.ac-pin {
-  width: var(--ac-pin);
-  height: var(--ac-pin);
-  box-sizing: border-box;
-  border: var(--ac-line-thin) solid var(--ac-ink);
-  border-radius: var(--ac-blob-round);
-  background: var(--ac-red);
-  box-shadow: 2px 3px 0 var(--ac-ink), var(--ac-clay-small);
-  filter: url(#ac-wobble);
-}
-
 /* ---------- day dial: a round window on the sky, split in the day's seven phases ---------- */
 
 /* only the ring is painted: the game fills the hole with the phases' colours */
@@ -871,17 +824,3 @@ button.ac-slot:hover { transform: translateY(-3px) rotate(-1.5deg); }
 }
 
 /* the sun and the moon that ride the dial */
-.ac-sun, .ac-moon {
-  width: var(--ac-clock-body);
-  height: var(--ac-clock-body);
-  box-sizing: border-box;
-  border: var(--ac-line-thin) solid var(--ac-ink);
-  border-radius: var(--ac-blob-round);
-  box-shadow: 2px 3px 0 var(--ac-ink), var(--ac-clay-small);
-  filter: url(#ac-wobble);
-}
-.ac-sun { background: var(--ac-gold); }
-.ac-moon {
-  background: var(--ac-cream);
-  box-shadow: 2px 3px 0 var(--ac-ink), var(--ac-clay-small), inset -7px -3px 0 -3px var(--ac-paper-shade);
-}

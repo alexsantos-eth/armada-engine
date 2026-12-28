@@ -17,6 +17,8 @@ const LIFE: &str = "progress_life";
 const XP: &str = "progress_xp";
 /// The ink left round a bar's fill.
 const INSET: f32 = 2.0;
+/// Share of a key's shorter side the arrow that turns the page takes.
+const ARROW_SHARE: f32 = 0.6;
 /// The side of an item's icon in a price.
 pub(super) const PRICE_ICON: f32 = 22.0;
 /// The widest the picture of a row gets.
@@ -252,6 +254,13 @@ fn draw_build_row(skin: &ClaySkin, atlas: &SpriteAtlas, row: &BuildRow, rect: Re
     });
 }
 
+/// The square of the arrow in the middle of the key `rect`.
+fn arrow_on(rect: Rect) -> Rect {
+    let side = rect.w.min(rect.h) * ARROW_SHARE;
+    let (x, y) = (rect.center().x - side / 2.0, rect.center().y - side / 2.0);
+    Rect::new(x, y, side, side)
+}
+
 /// Paints the build list over the backpack's panel.
 pub(crate) fn draw_builds(
     skin: &ClaySkin,
@@ -273,8 +282,14 @@ pub(crate) fn draw_builds(
         key(pack.build_back, &iso::i18n::tr("build.back"));
     }
     if foot.pages > 1 {
-        key(pack.build_less, "<");
-        key(pack.build_more, ">");
+        let turn = |rect: Rect, arrow: &str| {
+            sunk(rect, true, |held| {
+                draw_piece(skin, if held { "key_pressed" } else { "key" }, rect, 1.0);
+                draw_piece(skin, arrow, arrow_on(rect), 1.0);
+            });
+        };
+        turn(pack.build_less, "page_less");
+        turn(pack.build_more, "page_more");
         let between = Rect::new(
             pack.build_less.right(),
             pack.build_less.y,

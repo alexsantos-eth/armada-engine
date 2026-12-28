@@ -173,8 +173,7 @@ pub(crate) fn draw_levels(
         centred(skin, &iso::i18n::tr(text), layout.raise, 22.0, ink, ink);
     });
     sunk(layout.close, true, |_| {
-        draw_piece(skin, "badge", layout.close, 1.0);
-        centred(skin, "X", layout.close, 22.0, ink, ink);
+        draw_piece(skin, "close", layout.close, 1.0);
     });
 }
 

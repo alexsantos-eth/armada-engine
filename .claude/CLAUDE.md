@@ -44,6 +44,9 @@ se diseña o extiende el kit HTML/CSS de `lib/web/ui/`, se exporta a sprites con
 `lib/scripts/export-ui.cjs` (→ `lib/content/ui/`) y Macroquad lo dibuja en nativo y en web
 (`lib/src/ui/`). Nunca HTML sobre el canvas ni formas o colores inventados en Rust.
 
+Ningún icono es plano: todos son objetos modelados en `artifacts/vox/clay/vox_icons.py` y renderizados de frente
+(nada de glifos SVG, degradados CSS ni letras haciendo de icono).
+
 # Commits y títulos de PR
 
 Formato obligatorio, tanto para el título del PR como para el asunto de **cada** commit:
