@@ -33,6 +33,8 @@ const HERO_LURE: f64 = 0.0;
 const BEACON_LURE: f64 = -2.0;
 const TOWER_LURE: f64 = 2.5;
 const BARRICADE_LURE: f64 = -1.0;
+/// The columns raiders walk around a fence, a wall or a gate before breaking through.
+const BAR_LURE: f64 = 9.0;
 /// Columns from which a raider of the player's size reaches the player and a structure.
 const HERO_REACH: f64 = 0.62;
 const STRUCTURE_REACH: f64 = 1.05;
@@ -490,7 +492,11 @@ impl Combat {
         let idle = !self.raids.raging() && self.raiders.is_empty();
         let unread = idle && self.helpers.is_empty();
         if self.map.is_none() || !unread && (far || self.map_age >= MAP_EVERY) {
-            self.map = Some((ArenaMap::read(ground, centre, ARENA_RADIUS), centre));
+            let mut map = ArenaMap::read(ground, centre, ARENA_RADIUS);
+            for one in self.structures.iter().filter(|one| one.kind.bars()) {
+                map.close(one.cell);
+            }
+            self.map = Some((map, centre));
             self.map_age = 0;
             self.field_age = FIELD_EVERY;
         }
@@ -504,6 +510,7 @@ impl Combat {
             let lure = match one.kind {
                 StructureKind::Beacon => BEACON_LURE,
                 StructureKind::Barricade => BARRICADE_LURE,
+                kind if kind.bars() => BAR_LURE,
                 _ => TOWER_LURE,
             };
             (one.cell, lure)
@@ -597,10 +604,10 @@ impl Combat {
     /// The nearest prey `raider` reaches from where it is: the player, or the cell of a structure.
     fn prey_of(
         &self,
+        map: &ArenaMap,
         raider: &Raider,
-        size: f64,
+        (size, slack): (f64, f64),
         hero: HeroAt,
-        slack: f64,
     ) -> Option<Option<usize>> {
         let wide = (size - 1.0) * 0.35 + slack;
         if distance(raider.at, hero.at) <= HERO_REACH + wide
@@ -613,10 +620,17 @@ impl Combat {
             .enumerate()
             .filter(|(_, one)| one.kind.tempts())
             .filter(|(_, one)| distance(raider.at, one.at()) <= STRUCTURE_REACH + wide)
+            .filter(|(_, one)| !one.kind.bars() || self.breaks_through(map, raider, one.cell))
             .min_by(|(_, a), (_, b)| {
                 distance(raider.at, a.at()).total_cmp(&distance(raider.at, b.at()))
             })
             .map(|(index, _)| Some(index))
+    }
+
+    /// Whether the way of `raider` to its prey goes through what bars it on `cell`.
+    fn breaks_through(&self, map: &ArenaMap, raider: &Raider, cell: WorldCoord) -> bool {
+        let field = self.field.as_ref();
+        field.is_none_or(|field| field.toward(map, column_of(raider.at)) == Some(cell))
     }
 
     /// The raiders' share of a tick: rising, chasing, striking and keeping apart.
@@ -638,7 +652,7 @@ impl Combat {
                         RaiderAct::Striking(ticks + 1)
                     };
                     if ticks == STRIKE_LANDS
-                        && let Some(prey) = self.prey_of(&raider, def.size, hero, BLOW_SLACK)
+                        && let Some(prey) = self.prey_of(map, &raider, (def.size, BLOW_SLACK), hero)
                     {
                         self.raiders[index] = raider;
                         self.land_blow(prey, def.damage * fury, (index, hero, catalog));
@@ -649,7 +663,7 @@ impl Combat {
                     if distance(raider.at, hero.at) > TRAIL_LOST {
                         lost.push(raider.id);
                     }
-                    if let Some(prey) = self.prey_of(&raider, def.size, hero, 0.0) {
+                    if let Some(prey) = self.prey_of(map, &raider, (def.size, 0.0), hero) {
                         let at = prey.map_or(hero.at, |one| self.structures[one].at());
                         if let Some(way) = super::raider::direction(raider.at, at) {
                             raider.heading = way;

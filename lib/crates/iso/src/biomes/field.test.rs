@@ -24,6 +24,7 @@ fn catalog() -> BiomeCatalog {
                 },
                 shape: crate::entities::blueprint::EntityShape {
                     whole_collision: false,
+                    arms: Vec::new(),
                     height: 2,
                     length: 1,
                     width: 1,

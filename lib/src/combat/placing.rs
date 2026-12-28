@@ -1,26 +1,25 @@
-use iso::combat::StructureKind;
-use iso::entities::{Entity, EntityBlueprint, get_shape_footprint, placement_by_hand};
-use iso::grid::{WorldCoord, to_chunk_coord};
+use iso::building::{anchor_under, fits_by_hand, is_off, way_out};
+use iso::combat::{StructureKind, stood_blueprint};
+use iso::entities::{Entity, EntityBlueprint, get_shape_footprint};
+use iso::grid::WorldCoord;
 use iso::items::ToolPerk;
-use iso::player::physics::get_player_column;
+use iso::player::physics::{PLAYER_MAX_CLIMB, can_stand_on};
 use iso::projection::{GridPoint, ProjectionConfig, project_block};
 use iso::scene_order::DrawKey;
 use iso::services::{AudioService, SoundEvent};
-use macroquad::prelude::{Color, KeyCode, Rect, is_key_pressed, screen_height, screen_width};
+use macroquad::prelude::{
+    Color, KeyCode, Rect, is_key_down, is_key_pressed, screen_height, screen_width,
+};
 
-use super::session::{heading_of, point_of};
+use super::plan::Plan;
+use super::session::{point_of, way_to};
 use crate::assets::sprites::SpriteDraw;
 use crate::game::Game;
 use crate::game::frame::FrameView;
+use crate::game::ground::ChunkGround;
 
-/// The share of a heading along an axis from which it aims at the next cell of that axis.
-const AIM_TURNS: f64 = 0.38;
-/// Columns the player walks the new way before the structure changes sides, and the cells it may lag behind.
-const AIM_HOLDS: f64 = 0.6;
-const AIM_LAGS: i32 = 1;
-/// Columns the camera leans towards that cell, and the half-life of the lean, in milliseconds.
-const LEAN: f64 = 0.5;
-const LEAN_HALF_MS: f64 = 160.0;
+/// Milliseconds the player has to walk off a structure before it is given up.
+const LEAVES_MS: f64 = 2500.0;
 /// The sides of the button that builds and of the one that gives up, and the gaps around and between them.
 const PLACE_SIZE: f32 = 84.0;
 const CANCEL_SIZE: f32 = 56.0;
@@ -29,21 +28,65 @@ const BETWEEN: f32 = 16.0;
 /// Tiles towards the viewer the ghost sorts ahead, so the grass in front does not hide it.
 const GHOST_AHEAD: f64 = 0.45;
 /// The tint of the ghost of a structure where it fits and where it does not.
-const GHOST_TINT: Color = Color::new(1.0, 1.0, 1.0, 0.82);
-const TAKEN_TINT: Color = Color::new(1.0, 0.45, 0.38, 0.7);
+const GHOST_TINT: Color = Color::new(1.0, 1.0, 1.0, 0.55);
+const TAKEN_TINT: Color = Color::new(1.0, 0.45, 0.38, 0.5);
 
-/// A structure the player is choosing a place for: it goes ahead of them until they confirm it.
+/// What the player is choosing a place for: it goes where they stand, and up once they walk off it.
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) struct Placing {
-    pub(crate) kind: StructureKind,
-    /// The cell it would stand on.
+    pub(crate) plan: Plan,
+    /// Its anchor, with the player in the middle of its cells.
     pub(crate) cell: WorldCoord,
-    /// Where the player last looked at that cell, from which its walk another way is measured.
-    pub(crate) held: GridPoint,
-    /// Whether it fits there.
+    /// Whether it fits there and what its shelf needs stands nearby.
     pub(crate) fits: bool,
+    /// The way off its cells, once confirmed.
+    pub(crate) leaving: Option<Leaving>,
+    /// Whether more go down as the player walks, while the button is held.
+    pub(crate) laying: bool,
     /// Where the outline of each of its cells shows this frame.
     pub(crate) marks: Vec<Rect>,
+}
+
+/// How the player gets off the cells of what they confirmed.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) struct Leaving {
+    /// The cell they walk to on their own; `None` while they lay a line and walk it themselves.
+    pub(crate) to: Option<WorldCoord>,
+    /// Milliseconds left to get there.
+    pub(crate) left_ms: f64,
+}
+
+/// What walking off the cells of a structure comes to this frame.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) enum Exit {
+    /// They are off: it goes up.
+    Clear,
+    /// They still walk, this way if they do not steer.
+    Walks(Option<GridPoint>),
+    /// They cannot get out.
+    Stuck,
+}
+
+impl Leaving {
+    /// What it comes to for a player at `at` over `cell`, who steers or not, `elapsed_ms` later.
+    pub(crate) fn advance(
+        &mut self,
+        (at, steers): (GridPoint, bool),
+        (cell, size): (WorldCoord, (i32, i32)),
+        elapsed_ms: f64,
+    ) -> Exit {
+        if is_off(at, cell, size) {
+            return Exit::Clear;
+        }
+        let Some(to) = self.to.filter(|_| !steers) else {
+            return Exit::Walks(None);
+        };
+        self.left_ms -= elapsed_ms;
+        if self.left_ms <= 0.0 {
+            return Exit::Stuck;
+        }
+        Exit::Walks(Some(way_to(at, point_of(to))))
+    }
 }
 
 /// What a press on the buttons of a structure being placed asks for.
@@ -51,13 +94,17 @@ pub(crate) struct Placing {
 pub(crate) enum PlacePress {
     Build,
     Cancel,
+    /// Changes its look.
+    Turn,
 }
 
-/// Where the two buttons are, in the corner the action button of a desktop takes.
+/// Where the buttons are, in the corner the action button of a desktop takes.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) struct PlaceLayout {
     pub(crate) place: Rect,
     pub(crate) cancel: Rect,
+    /// The one that changes its look, over the one that builds.
+    pub(crate) turn: Rect,
 }
 
 impl PlaceLayout {
@@ -78,6 +125,12 @@ impl PlaceLayout {
                 CANCEL_SIZE,
                 CANCEL_SIZE,
             ),
+            turn: Rect::new(
+                place.right() - CANCEL_SIZE,
+                place.y - BETWEEN - CANCEL_SIZE,
+                CANCEL_SIZE,
+                CANCEL_SIZE,
+            ),
         }
     }
 
@@ -86,74 +139,28 @@ impl PlaceLayout {
         let on = |rect: Rect| rect.contains(macroquad::prelude::vec2(x, y));
         if on(self.place) {
             Some(PlacePress::Build)
+        } else if on(self.turn) {
+            Some(PlacePress::Turn)
         } else {
             on(self.cancel).then_some(PlacePress::Cancel)
         }
     }
 
     /// The rectangles a touch neither walks nor jumps from.
-    pub(crate) fn blocks(&self) -> [Rect; 2] {
-        [self.place, self.cancel]
+    pub(crate) fn blocks(&self) -> [Rect; 3] {
+        [self.place, self.cancel, self.turn]
     }
 }
 
-/// The cell next to the one under `at` towards `heading`.
-pub(crate) fn aimed_cell(at: GridPoint, heading: GridPoint) -> WorldCoord {
-    let long = heading.x.hypot(heading.y).max(1e-6);
-    let step = |way: f64| match way / long {
-        way if way > AIM_TURNS => 1,
-        way if way < -AIM_TURNS => -1,
-        _ => 0,
-    };
-    let under = get_player_column(at);
-    WorldCoord {
-        x: under.x + step(heading.x),
-        y: under.y + step(heading.y),
-    }
-}
-
-/// Where a structure at `cell` goes for a player now at `at` who looks to `heading`, and the new hold.
-pub(crate) fn follow_cell(
-    (cell, held): (WorldCoord, GridPoint),
-    at: GridPoint,
-    heading: GridPoint,
-) -> (WorldCoord, GridPoint) {
-    let aimed = aimed_cell(at, heading);
-    if aimed == cell {
-        return (cell, at);
-    }
-    let under = get_player_column(at);
-    let lag = (cell.x - under.x).abs().max((cell.y - under.y).abs());
-    let walked = (at.x - held.x).hypot(at.y - held.y);
-    if cell == under || lag > AIM_LAGS || walked >= AIM_HOLDS {
-        (aimed, at)
-    } else {
-        (cell, held)
-    }
-}
-
-/// How far the camera leans after `elapsed_ms`, from `lean` towards what `heading` asks, or back without one.
-pub(crate) fn leaned(lean: GridPoint, heading: Option<GridPoint>, elapsed_ms: f64) -> GridPoint {
-    let to = heading.map_or(GridPoint { x: 0.0, y: 0.0 }, |heading| {
-        let long = heading.x.hypot(heading.y).max(1e-6) / LEAN;
-        GridPoint {
-            x: heading.x / long,
-            y: heading.y / long,
-        }
-    });
-    let left = 0.5_f64.powf(elapsed_ms.max(0.0) / LEAN_HALF_MS);
-    GridPoint {
-        x: to.x + (lean.x - to.x) * left,
-        y: to.y + (lean.y - to.y) * left,
-    }
-}
-
-/// What a keyboard asks for while a structure is being placed.
+/// What a keyboard asks for while something is being placed.
 pub(crate) fn place_key() -> Option<PlacePress> {
-    if is_key_pressed(KeyCode::E) || is_key_pressed(KeyCode::Enter) {
+    let pressed = |keys: &[KeyCode]| keys.iter().any(|key| is_key_pressed(*key));
+    if pressed(&[KeyCode::E, KeyCode::Enter]) {
         Some(PlacePress::Build)
+    } else if pressed(&[KeyCode::R]) {
+        Some(PlacePress::Turn)
     } else {
-        is_key_pressed(KeyCode::Escape).then_some(PlacePress::Cancel)
+        pressed(&[KeyCode::Escape]).then_some(PlacePress::Cancel)
     }
 }
 
@@ -197,49 +204,111 @@ impl Game {
         level: u8,
         cell: WorldCoord,
     ) -> Option<Entity> {
-        let stats = self.combat.catalog.level(kind, level)?;
-        let blueprint = self.blueprint(&stats.blueprint)?;
-        let chunk = to_chunk_coord(cell);
-        let columns = self.manager.terrain_chunk(chunk)?;
-        let standing = self.manager.entities_chunk(chunk).unwrap_or(&[]);
-        let placed = placement_by_hand(cell, blueprint, columns, standing)?;
-        Some(Entity::new(cell.x, cell.y, blueprint, placed.elevation))
+        let base = &self.combat.catalog.level(kind, level)?.blueprint;
+        let stand = self.combat.fight.stand_on(cell);
+        let blueprint = self.blueprint(&stood_blueprint(kind, base, stand))?;
+        let ground = fits_by_hand(&self.manager, cell, blueprint)?;
+        Some(Entity::new(cell.x, cell.y, blueprint, ground))
     }
 
-    /// Starts choosing a place for a structure of `kind`.
-    pub(crate) fn start_placing(&mut self, kind: StructureKind) {
-        let held = self.hero_point();
-        let cell = aimed_cell(held, heading_of(self.animation.facing()));
-        self.combat.placing = Some(Placing {
-            kind,
+    /// Starts choosing a place for `plan`.
+    pub(crate) fn start_placing(&mut self, plan: Plan) {
+        let cell = anchor_under(self.hero_point(), self.plan_size(&plan), None);
+        let mut placing = Placing {
+            plan,
             cell,
-            held,
-            fits: self.fitted(kind, 1, cell).is_some(),
+            fits: false,
+            leaving: None,
+            laying: false,
             marks: Vec::new(),
-        });
+        };
+        self.check_placing(&mut placing);
+        self.combat.placing = Some(placing);
     }
 
-    /// Keeps the structure being placed beside the player, who has to walk a bit to have it change sides.
-    pub(crate) fn follow_placing(&mut self) {
-        let Some(placing) = self.combat.placing.as_ref() else {
+    /// Sees whether what is being placed can go up where it is.
+    fn check_placing(&self, placing: &mut Placing) {
+        placing.fits = self.plan_fits(&placing.plan, placing.cell)
+            && self.plan_allowed(&placing.plan, placing.cell);
+    }
+
+    /// The nearest cell beside what is being placed the player can walk out to.
+    fn exit_of(&self, placing: &Placing) -> Option<WorldCoord> {
+        let ground = ChunkGround {
+            manager: &self.manager,
+        };
+        let stands = self.player.elevation;
+        let climb = |to: WorldCoord| {
+            let top = self.manager.column_at(to.x, to.y)?.elevation;
+            let climb = f64::from(top) - stands;
+            (climb.abs() <= PLAYER_MAX_CLIMB && can_stand_on(&ground, to.x, to.y, stands))
+                .then_some(climb.round() as i32)
+        };
+        let size = self.plan_size(&placing.plan);
+        way_out(self.hero_point(), placing.cell, size, climb)
+    }
+
+    /// Whether the button that builds is held down.
+    fn holds_place(&self) -> bool {
+        let pressed = self
+            .place_layout()
+            .is_some_and(|layout| crate::game::shop::pointer_on(layout.place));
+        self.combat.scripted_hold
+            || pressed
+            || is_key_down(KeyCode::E)
+            || is_key_down(KeyCode::Enter)
+    }
+
+    /// Keeps what is being placed under the player, or walks them off it once confirmed; `walk` is their stick.
+    pub(crate) fn follow_placing(&mut self, walk: &mut GridPoint, elapsed_ms: f64) {
+        let Some(mut placing) = self.combat.placing.take() else {
             return;
         };
-        let (kind, from) = (placing.kind, (placing.cell, placing.held));
-        let heading = heading_of(self.animation.facing());
-        let (cell, held) = follow_cell(from, self.hero_point(), heading);
-        let fits = self.fitted(kind, 1, cell).is_some();
-        if let Some(placing) = self.combat.placing.as_mut() {
-            (placing.cell, placing.held) = (cell, held);
-            placing.fits = fits;
+        let (at, size) = (self.hero_point(), self.plan_size(&placing.plan));
+        let lays = placing.laying && self.holds_place();
+        placing.leaving = placing.leaving.filter(|one| lays || one.to.is_some());
+        if let Some(leaving) = placing.leaving.as_mut() {
+            let steers = walk.x != 0.0 || walk.y != 0.0;
+            match leaving.advance((at, steers), (placing.cell, size), elapsed_ms) {
+                Exit::Clear => return self.raise_placing(placing),
+                Exit::Walks(way) => *walk = way.unwrap_or(*walk),
+                Exit::Stuck => {
+                    placing.leaving = None;
+                    let _ = self.refuse_build("build.no_room");
+                }
+            }
+            self.combat.placing = Some(placing);
+            return;
         }
+        placing.laying = lays;
+        placing.cell = anchor_under(at, size, (!lays).then_some(placing.cell));
+        self.check_placing(&mut placing);
+        if lays && placing.fits {
+            if placing.plan.surface(&self.building).is_some() {
+                return self.raise_placing(placing);
+            }
+            placing.leaving = Some(Leaving {
+                to: None,
+                left_ms: LEAVES_MS,
+            });
+        }
+        self.combat.placing = Some(placing);
     }
 
-    /// Leans the view towards the structure being placed and tells how far, in columns.
-    pub(crate) fn placing_lean(&mut self, elapsed_ms: f64) -> GridPoint {
-        let placing = self.combat.placing.is_some();
-        let heading = placing.then(|| heading_of(self.animation.facing()));
-        self.combat.lean = leaned(self.combat.lean, heading, elapsed_ms);
-        self.combat.lean
+    /// Puts up what the player walked off and goes on with the next one, while they can pay for it.
+    fn raise_placing(&mut self, mut placing: Placing) {
+        placing.leaving = None;
+        if self.can_pay(&placing.plan) && self.put_plan(&placing.plan, placing.cell) {
+            self.pay_plan(&placing.plan);
+            self.celebrate_build();
+            placing.laying = placing.plan.runs_on(&self.building);
+        } else {
+            let _ = self.refuse_build("build.no_room");
+        }
+        if self.plans_left(&placing.plan) > 0 {
+            self.check_placing(&mut placing);
+            self.combat.placing = Some(placing);
+        }
     }
 
     /// Whether the buttons of a structure being placed are on screen.
@@ -253,70 +322,127 @@ impl Game {
             .then(|| PlaceLayout::new(screen_width(), screen_height()))
     }
 
-    /// Builds what is being placed or gives it up; either way there is nothing left to place.
+    /// Confirms what is being placed, gives it up or changes its look; confirmed, the player walks off it first.
     pub(crate) fn press_placing(&mut self, press: PlacePress) {
-        let Some(placing) = self.combat.placing.clone() else {
+        let Some(mut placing) = self.combat.placing.take() else {
             return;
         };
-        if press == PlacePress::Cancel {
-            self.combat.placing = None;
-            self.audio.play(SoundEvent::InventoryClose);
-            return;
+        match press {
+            PlacePress::Cancel => {
+                self.audio.play(SoundEvent::InventoryClose);
+                return;
+            }
+            _ if placing.leaving.is_some() => {}
+            PlacePress::Turn => {
+                placing.plan.turn(&self.building);
+                let size = self.plan_size(&placing.plan);
+                placing.cell = anchor_under(self.hero_point(), size, None);
+                self.check_placing(&mut placing);
+                self.audio.play(SoundEvent::ItemDrop);
+            }
+            PlacePress::Build => match self.confirm_placing(&placing) {
+                Err(refusal) => {
+                    let _ = self.refuse_build(&refusal);
+                }
+                Ok(None) => return self.raise_placing(placing),
+                Ok(leaving) => {
+                    self.audio.play(SoundEvent::ItemDrop);
+                    placing.leaving = leaving;
+                }
+            },
         }
-        if !self.put_structure(placing.kind, placing.cell, 1) {
-            let _ = self.refuse_build("build.no_room");
-            return;
-        }
-        let _ = self.pay_level(placing.kind, 1);
-        self.celebrate_build();
-        self.combat.placing = None;
+        self.combat.placing = Some(placing);
     }
 
-    /// Queues the ghost of what is being placed unless one already stands there, and its outline.
+    /// How the player leaves what is being placed, nothing for the ground they may stay on, or why it cannot go up.
+    fn confirm_placing(&self, placing: &Placing) -> Result<Option<Leaving>, String> {
+        if !self.can_pay(&placing.plan) {
+            return Err("build.short".to_owned());
+        }
+        if !self.plan_allowed(&placing.plan, placing.cell) {
+            let group = placing.plan.listed(&self.building);
+            let needs = group.and_then(|(group, _)| group.needs.clone());
+            return Err(format!("build.needs.{}", needs.unwrap_or_default()));
+        }
+        if !self.plan_fits(&placing.plan, placing.cell) {
+            return Err("build.no_room".to_owned());
+        }
+        if placing.plan.surface(&self.building).is_some() {
+            return Ok(None);
+        }
+        let to = self.exit_of(placing).ok_or("build.no_room")?;
+        Ok(Some(Leaving {
+            to: Some(to),
+            left_ms: LEAVES_MS,
+        }))
+    }
+
+    /// Queues the ghost of what is being placed unless it stands there already, and its outline.
     pub(crate) fn collect_ghost(&mut self, view: &FrameView) {
         let Some(placing) = self.combat.placing.as_ref() else {
             return;
         };
         let (cell, fits, projection) = (placing.cell, placing.fits, view.projection);
-        let stats = self.combat.catalog.level(placing.kind, 1);
-        let look = stats
-            .and_then(|stats| self.blueprint(&stats.blueprint))
+        let look = self
+            .plan_blueprint(&placing.plan, cell)
             .map(|blueprint| (blueprint.asset.sprite.clone(), blueprint.shape.clone()));
-        let column = self.manager.column_at(cell.x, cell.y);
-        let (Some((sprite, shape)), Some(column)) = (look, column) else {
+        let Some(ground) = self
+            .manager
+            .column_at(cell.x, cell.y)
+            .map(|column| column.elevation)
+        else {
             return;
         };
-        let ground = column.elevation;
-        let middle = GridPoint {
-            x: f64::from(cell.x) + 0.5,
-            y: f64::from(cell.y) + 0.5,
-        };
-        let foot = project_block(middle, f64::from(ground), projection);
-        let at = iso::projection::ScreenPoint {
-            x: foot.screen_x,
-            y: foot.screen_y,
-        };
-        let texture = self.atlas.asset(&sprite).map(|asset| asset.texture);
-        let standing = self.atlas.standing(&sprite, at, projection.tile_width);
-        let built = self.combat.fight.structure_at(cell).is_some();
-        if let (false, Some(texture), Some((frame, layout))) = (built, texture, standing) {
-            let key =
-                self.figure_draw_key(point_of(cell), f64::from(ground), projection.tile_height);
-            let key = DrawKey {
-                depth: key.depth + GHOST_AHEAD * projection.tile_height,
-                ..key
-            };
-            let tint = if fits { GHOST_TINT } else { TAKEN_TINT };
-            self.draws
-                .push(SpriteDraw::tinted(key, texture, frame, layout, tint));
+        let cells = look
+            .as_ref()
+            .map_or_else(|| vec![cell], |(_, shape)| get_shape_footprint(cell, shape));
+        let built = (placing.laying && placing.leaving.is_none())
+            || self.combat.fight.structure_at(cell).is_some();
+        if let Some((sprite, _)) = look.filter(|_| !built) {
+            self.push_ghost(&sprite, (&cells, ground), fits, projection);
         }
-        let marks = get_shape_footprint(cell, &shape)
+        let marks = cells
             .into_iter()
             .map(|cell| mark_of(cell, ground, projection))
             .collect();
         if let Some(placing) = self.combat.placing.as_mut() {
             placing.marks = marks;
         }
+    }
+
+    /// Queues `sprite` standing on `cells`, see-through; red where it does not fit.
+    fn push_ghost(
+        &mut self,
+        sprite: &str,
+        (cells, ground): (&[WorldCoord], i32),
+        fits: bool,
+        projection: ProjectionConfig,
+    ) {
+        let (Some(anchor), Some(front)) = (cells.first(), cells.last()) else {
+            return;
+        };
+        let middle = GridPoint {
+            x: f64::from(anchor.x) + 0.5,
+            y: f64::from(anchor.y) + 0.5,
+        };
+        let foot = project_block(middle, f64::from(ground), projection);
+        let at = iso::projection::ScreenPoint {
+            x: foot.screen_x,
+            y: foot.screen_y,
+        };
+        let texture = self.atlas.asset(sprite).map(|asset| asset.texture);
+        let standing = self.atlas.standing(sprite, at, projection.tile_width);
+        let (Some(texture), Some((frame, layout))) = (texture, standing) else {
+            return;
+        };
+        let key = self.figure_draw_key(point_of(*front), f64::from(ground), projection.tile_height);
+        let key = DrawKey {
+            depth: key.depth + GHOST_AHEAD * projection.tile_height,
+            ..key
+        };
+        let tint = if fits { GHOST_TINT } else { TAKEN_TINT };
+        self.draws
+            .push(SpriteDraw::tinted(key, texture, frame, layout, tint));
     }
 }
 

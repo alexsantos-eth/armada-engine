@@ -530,6 +530,11 @@ def resin(color):
             blob(2.4, 4, 2.5, 7, 7.4, 7, color), blob(3.6, 2, 21, 2.4, 4, 3, WHITE)]
 
 
+def post_tip(color):
+    """The cut point of a fence post: it goes on a trunk_thin. 10 x 10 x 14."""
+    return [stick((0, 0, 0), (0, 0, 7), 9, WOOD, 2.2), stick((0, 0, 5), (0, 0, 13), 5.5, color, 2)]
+
+
 def stake(color):
     """A sharpened stake leaning out over +x: a stout round shaft and a pale cut point. 26 x 8 x 36,
     its pivot under the middle of its foot."""
@@ -1138,6 +1143,7 @@ PIECES = {
     "crossbow": (crossbow, {"timber": HANDLE, "steel": STEEL, "copper": COPPER}),
     "catapult": (catapult, {"timber": HANDLE, "steel": STEEL, "copper": COPPER}),
     "resin": (resin, {"": AMBER}),
+    "post_tip": (post_tip, {"": CUT}),
     "stake": (stake, {"wood": CUT, "steel": STEEL, "copper": COPPER_BRIGHT}),
     "crystal": (crystal, {"": AMBER}),
     "mine_shell": (mine_shell, {"coconut": COCONUT, "iron": IRON, "copper": COPPER_BRIGHT}),

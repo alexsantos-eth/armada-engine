@@ -89,6 +89,8 @@ pub enum SoundEvent {
     RaidCleared,
     /// A structure was built or raised.
     TowerBuild,
+    /// A gate opens or shuts.
+    GateSwing,
     /// A structure came down.
     TowerFall,
 }

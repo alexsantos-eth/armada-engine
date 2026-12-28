@@ -177,6 +177,8 @@ pub(crate) struct Game {
     pub(crate) carried: iso::inventory::Carried,
     /// What merchants pay and charge (`data/economy.json`).
     pub(crate) economy: iso::economy::EconomyCatalog,
+    /// What the player can build besides the defences (`data/building.json`).
+    pub(crate) building: iso::building::BuildingCatalog,
     /// The player's coins; saved in the save's `systems`.
     pub(crate) wallet: iso::economy::Wallet,
     /// What this planet pays and charges today and the tools on the shelf; restocked each day.
@@ -491,6 +493,10 @@ impl Game {
         let combat_catalog = iso::combat::parse_combat(combat_json, &items, &catalog)
             .expect("combat content validates");
         combat_catalog.teach_dismantling(&mut items);
+        let building_json = include_str!("../../data/building.json");
+        let building = iso::building::parse_building(building_json, &items, &catalog)
+            .expect("building content validates");
+        building.teach_dismantling(&mut items);
         let fight = saved_systems
             .as_ref()
             .and_then(|systems| iso::combat::saved_combat(systems, &combat_catalog, world_seed))
@@ -777,6 +783,7 @@ impl Game {
             pending_gains: Vec::new(),
             clay_skin,
             clay_hud: crate::ui::ClayHud::default(),
+            building,
             combat: crate::combat::Front::new(combat_catalog, fight, scene.is_none() && !blank),
             impacts: crate::harvest::impact::Impacts::default(),
             entity_parts,

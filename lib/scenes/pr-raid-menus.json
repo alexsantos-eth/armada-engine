@@ -14,11 +14,13 @@
   ],
   "steps": [
     "settle",
+    { "raid": { "shelf": 0 } },
     { "raid": { "row": 0 } },
     { "wait": { "frames": 8 } },
     { "shot": "raid-placing.png" },
     { "raid": "place" },
     { "walk": { "dir": [1, 0], "frames": 8 } },
+    { "raid": { "shelf": 0 } },
     { "raid": { "row": 1 } },
     { "wait": { "frames": 40 } },
     { "shot": "raid-placed.png" },

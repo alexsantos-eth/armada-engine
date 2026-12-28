@@ -83,8 +83,21 @@ fn points_land_on_what_is_under_them() {
         PackHit::Tab(PackTab::Build)
     );
     let row = at(layout.build_rows[2]);
-    assert_eq!(layout.build_row_at(row.x, row.y), Some(2));
-    assert_eq!(layout.build_row_at(2.0, 2.0), None);
+    assert_eq!(
+        layout.build_press_at(row.x, row.y),
+        Some(BuildPress::Row(2))
+    );
+    for (rect, press) in [
+        (layout.build_back, BuildPress::Back),
+        (layout.build_less, BuildPress::Less),
+        (layout.build_more, BuildPress::More),
+    ] {
+        let on = at(rect);
+        assert_eq!(layout.build_press_at(on.x, on.y), Some(press));
+        assert!(layout.panel.contains(on));
+        assert!(layout.build_rows.iter().all(|row| !row.overlaps(&rect)));
+    }
+    assert_eq!(layout.build_press_at(2.0, 2.0), None);
     assert_eq!(
         layout.hit(at(layout.close).x, at(layout.close).y),
         PackHit::Close
@@ -98,7 +111,8 @@ fn points_land_on_what_is_under_them() {
 fn the_build_rows_shrink_to_fit_a_low_screen() {
     let low = PackLayout::new(740.0, 330.0, 6, 3);
     let last = low.build_rows[BUILD_ROWS - 1];
-    assert!(last.y + last.h <= 330.0 - 8.0);
+    assert!(last.y + last.h <= low.build_back.y);
+    assert!(low.build_back.bottom() <= 330.0 - 8.0);
     assert!(last.h < PackLayout::new(740.0, 700.0, 6, 3).build_rows[0].h);
 }
 

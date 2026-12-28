@@ -4,10 +4,12 @@ use iso::projection::GridPoint;
 use iso::services::SoundEvent;
 
 use super::bars::Bar;
+use super::build::Shelf;
 use super::feeling::Feeling;
 use super::fx::Fx;
 use super::helper_view::HelperViews;
 use super::menu::LevelMenu;
+use super::news::BuildNews;
 use super::placing::Placing;
 use super::raider_view::RaiderViews;
 use super::toss::Toss;
@@ -41,8 +43,12 @@ pub(crate) struct Front {
     pub(crate) turrets: Turrets,
     /// The structure the player is choosing a place for.
     pub(crate) placing: Option<Placing>,
-    /// How far the camera leans towards it, in columns.
-    pub(crate) lean: GridPoint,
+    /// The shelf of the build list that is open.
+    pub(crate) shelf: Shelf,
+    /// What the player can build and has not seen yet.
+    pub(crate) news: BuildNews,
+    /// Whether a scripted run holds the button that builds.
+    pub(crate) scripted_hold: bool,
     /// The upgrade menu a new level opens.
     pub(crate) menu: LevelMenu,
     /// The health bars of this frame, gathered while the figures are laid out.
@@ -74,7 +80,9 @@ impl Front {
             toss: Toss::default(),
             turrets: Turrets::default(),
             placing: None,
-            lean: GridPoint { x: 0.0, y: 0.0 },
+            shelf: Shelf::default(),
+            news: BuildNews::default(),
+            scripted_hold: false,
             menu: LevelMenu::default(),
             bars: Vec::new(),
             feeling: Feeling::default(),

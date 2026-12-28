@@ -81,6 +81,7 @@ const SOUNDS = [
   ['raid-horn', 1],
   ['raid-cleared', 1],
   ['tower-build', 1],
+  ['gate-swing', 1],
   ['tower-fall', 1],
   ['walk-ice', 1],
   ['run-ice', 1],

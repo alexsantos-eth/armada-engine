@@ -81,6 +81,13 @@ impl ArenaMap {
         self.levels[self.index(cell)?]
     }
 
+    /// Closes `cell` to whoever walks.
+    pub fn close(&mut self, cell: WorldCoord) {
+        if let Some(at) = self.index(cell) {
+            self.levels[at] = None;
+        }
+    }
+
     /// Whether a raider at level `from` can step onto `cell`: open, and one block up or down at most.
     pub fn opens(&self, cell: WorldCoord, from: i32) -> bool {
         self.level(cell)

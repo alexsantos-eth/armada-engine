@@ -718,6 +718,62 @@ PYRE_Z = 72
 SPIRE_Z = 68
 
 
+# The four ways a fence joins its neighbours, a bit each, on the model's plane (engine +x is model -y, +y is -x):
+# `JOINS` of iso::combat::fences lists the same sides as the engine sees them.
+JOINS = ((1, 0), (0, 1), (-1, 0), (0, -1))
+
+
+def fence_arm(level, dx, dy):
+    """What a fence puts from its middle to the edge of its cell towards (dx, dy)."""
+    turn = dy != 0
+    if level == 2:
+        out = []
+        for z, name in ((0, "stone_block"), (M, "stone_half")):
+            out += put(name, 26 * dx, 26 * dy, z, "grey" if z else "dark", turn=turn)
+            out += put(name, 51 * dx, 51 * dy, z, "dark" if z else "grey", turn=turn)
+        return out
+    out = stack("trunk_thin", 42 * dx, 42 * dy, 0, 2, "timber", M)
+    for at in (22, 44):
+        for z in (8, 24, 40):
+            out += put("branch_long", at * dx, at * dy, z, "brown", turn=turn)
+    return out
+
+
+def fence(level, joins=0):
+    """fence_<level>, fence_<level>_<joins>: a post of the player's fence and an arm to each side it joins:
+    rails between posts at level 1, a low stone wall at 2."""
+    if level == 2:
+        out = stack("stone_block", 0, 0, 0, 2, "dark", M) + put("stone_small", 0, 0, 2 * M, "grey")
+    else:
+        out = stack("trunk_thin", 0, 0, 0, 2, "timber", M) + put("post_tip", 0, 0, 2 * M - 1)
+    for bit, (dx, dy) in enumerate(JOINS):
+        if joins >> bit & 1:
+            out += fence_arm(level, dx, dy)
+    return out
+
+
+def fence_gate(level, axis, open_=False):
+    """gate_<level>_<axis>[_open]: the way through a fence that runs along `axis`: two tall posts under a
+    beam and two leaves of rails, shut across the way or swung back beside it."""
+    out = []
+    for s in (-1, 1):
+        if level == 2:
+            out += stack("stone_block", 50 * s, 0, 0, 3, "dark", M)
+        else:
+            out += stack("trunk_thin", 50 * s, 0, 0, 3, "timber", M)
+        for z in (8, 24, 40):
+            if open_:
+                out += put("branch_long", 40 * s, 20, z, "brown", turn=True)
+            else:
+                out += put("branch_long", 23 * s, 0, z, "brown")
+        edge = (40 * s, 37) if open_ else (5 * s, 0)
+        out += stack("trunk_thin", *edge, 4, 2, "brown", M - 4)
+    for x in (-36, 0, 36):
+        out += put("branch_long", x, 0, 3 * M, "timber")
+    out += face_y("shield", 0, 5, 3 * M - 10, "red" if level == 1 else "white")
+    return along(out, axis, 1)
+
+
 def flame_tower(level, bare=False):
     """flame_tower_<level>: a bowl of coals held high. Level 1 on a tripod of posts; 2 on a pillar of stone
     with iron spouts; 3 on dark stone cut with red runes, copper spikes round its bowl."""
@@ -1229,6 +1285,14 @@ MODELS = {
     "camp_3": (lambda: camp(3), (1, 1, 2), "defence/block_camp_3.png"),
     "beacon_1": (beacon, (1, 1, 1), "defence/block_beacon_1.png"),
 }
+for _level in (1, 2):
+    for _joins in range(16):
+        _name = f"fence_{_level}" + (f"_{_joins}" if _joins else "")
+        MODELS[_name] = (lambda n=_level, j=_joins: fence(n, j), (1, 1, 1), f"defence/block_{_name}.png")
+    for _axis in "xy":
+        for _open in (False, True):
+            _name = f"gate_{_level}_{_axis}" + ("_open" if _open else "")
+            MODELS[_name] = (lambda n=_level, a=_axis, o=_open: fence_gate(n, a, o), (1, 1, 2), f"defence/block_{_name}.png")
 
 if __name__ == "__main__":
     run(MODELS, sys.argv[1:])

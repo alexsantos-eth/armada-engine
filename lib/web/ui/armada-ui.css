@@ -576,11 +576,25 @@ button.ac-slot:hover { transform: translateY(-3px) rotate(-1.5deg); }
 }
 .ac-place::before { border-radius: var(--ac-blob-round); }
 .ac-place--cancel { --ac-fill: var(--ac-red); --ac-place: 56px; }
+.ac-place--swap { --ac-fill: var(--ac-gold); --ac-place: 56px; }
+.ac-place--swap .ac-place__glyph path:first-child { stroke-width: 15; }
+.ac-place--swap .ac-place__glyph path:last-child { stroke-width: 6; }
 .ac-place.is-disabled { --ac-fill: var(--ac-paper-shade); }
 .ac-place__glyph { width: 56%; height: 56%; overflow: visible; }
 .ac-place__glyph path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .ac-place__glyph path:first-child { stroke: var(--ac-ink); stroke-width: 19; }
 .ac-place__glyph path:last-child { stroke: var(--ac-cream); stroke-width: 9; }
+.ac-alert {
+  --ac-fill: var(--ac-red);
+  width: 28px;
+  height: 28px;
+  box-sizing: border-box;
+}
+.ac-alert::before {
+  border-width: var(--ac-line-thin);
+  border-radius: 50%;
+  box-shadow: 1px 2px 0 var(--ac-ink), var(--ac-clay-small);
+}
 .ac-cell { width: 160px; height: 80px; display: block; overflow: visible; }
 .ac-cell path { fill: none; stroke-linejoin: round; stroke-linecap: round; }
 .ac-cell path:first-child { stroke: var(--ac-ink); stroke-width: 9; }

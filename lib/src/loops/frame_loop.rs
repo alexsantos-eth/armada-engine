@@ -2,6 +2,7 @@ use iso::services::AudioService;
 use macroquad::prelude::*;
 
 use crate::assets::sprites::{draw_depth, draw_sorted};
+use crate::combat::BuildPress;
 use crate::game::Game;
 use crate::gui::{Route, draw_hud, push_hud_update};
 use crate::loops::clock::{FrameClock, frame_timestamp_seconds};
@@ -18,10 +19,11 @@ fn action_pressed(layout: &crate::ui::HudLayout) -> bool {
 }
 
 /// The row of the build list a number key picked this frame, if any.
-fn build_key() -> Option<usize> {
+fn build_key() -> Option<BuildPress> {
     [KeyCode::Key1, KeyCode::Key2, KeyCode::Key3, KeyCode::Key4]
         .iter()
         .position(|key| is_key_pressed(*key))
+        .map(BuildPress::Row)
 }
 
 /// How long a scripted frame counts as, whatever the window measured: one fixed step.
@@ -216,6 +218,7 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
         let mut build_row = None;
         let mut placed = None;
         let hud_away = game.intro.is_some() || game.mode_choice.is_some();
+        game.update_news(frame_ms);
         if let Some(skin) = game
             .clay_skin
             .as_ref()
@@ -353,7 +356,7 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
                 {
                     build_row = presses
                         .iter()
-                        .find_map(|press| pack.build_row_at(press.position.x, press.position.y))
+                        .find_map(|press| pack.build_press_at(press.position.x, press.position.y))
                         .or_else(build_key);
                 }
             }
@@ -375,7 +378,7 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
                 game.gain_note.as_ref().map(|(text, _)| text.as_str()),
             );
         }
-        if build_row.is_some_and(|row| game.take_build_row(row)) {
+        if build_row.is_some_and(|row| game.press_builds(row)) {
             game.clay_hud.inventory_open = false;
         }
         if let Some(press) = placed {

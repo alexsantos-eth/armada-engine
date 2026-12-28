@@ -47,7 +47,11 @@ impl Combat {
                     }
                 }
                 StructureKind::ResinTotem => self.pulse(index, &one, stats),
-                StructureKind::Barricade | StructureKind::Camp => {}
+                StructureKind::Barricade
+                | StructureKind::Camp
+                | StructureKind::Fence
+                | StructureKind::Wall
+                | StructureKind::Gate => {}
                 StructureKind::Mine => self.trip(index, &one, stats),
                 StructureKind::FlameTower => self.breathe(index, &one, stats),
                 StructureKind::AmberSpire => self.discharge(index, &one, stats),

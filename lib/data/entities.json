@@ -11,7 +11,7 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          1
+          0.75
         ]
       },
       "placement": {
@@ -31,7 +31,7 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          1
+          0.9
         ]
       },
       "placement": {
@@ -51,7 +51,7 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          1
+          0.75
         ]
       },
       "placement": {
@@ -71,7 +71,7 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          1
+          0.8
         ]
       },
       "placement": {
@@ -91,7 +91,7 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          1
+          0.8
         ]
       },
       "placement": {
@@ -111,7 +111,7 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          1
+          0.8
         ]
       },
       "placement": {
@@ -131,7 +131,7 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          1
+          0.8
         ]
       },
       "placement": {
@@ -249,7 +249,7 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          1
+          0.7
         ]
       },
       "placement": {
@@ -269,7 +269,7 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          1
+          0.7
         ]
       },
       "placement": {
@@ -289,7 +289,7 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          1
+          0.8
         ]
       },
       "placement": {
@@ -309,7 +309,7 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          1
+          0.7
         ]
       },
       "placement": {
@@ -329,7 +329,7 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          1
+          0.5
         ]
       },
       "placement": {
@@ -349,7 +349,7 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          1
+          0.9
         ]
       },
       "placement": {
@@ -464,8 +464,8 @@
         "length": 2,
         "axis": "x",
         "collision": [
-          1,
-          1
+          0.7,
+          0.7
         ]
       },
       "placement": {
@@ -486,8 +486,8 @@
         "length": 2,
         "axis": "y",
         "collision": [
-          1,
-          1
+          0.7,
+          0.7
         ]
       },
       "placement": {
@@ -508,8 +508,8 @@
         "length": 2,
         "axis": "x",
         "collision": [
-          1,
-          1
+          0.7,
+          0.7
         ]
       },
       "placement": {
@@ -530,8 +530,8 @@
         "length": 2,
         "axis": "y",
         "collision": [
-          1,
-          1
+          0.7,
+          0.7
         ]
       },
       "placement": {
@@ -1020,7 +1020,7 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          1
+          0.7
         ]
       },
       "placement": {
@@ -1108,7 +1108,7 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          1
+          0.7
         ]
       },
       "placement": {
@@ -2441,6 +2441,10 @@
         "axis": "x",
         "collision": [
           0.2
+        ],
+        "arms": [
+          "my",
+          "py"
         ]
       },
       "placement": {
@@ -2460,6 +2464,10 @@
         "axis": "x",
         "collision": [
           0.2
+        ],
+        "arms": [
+          "mx",
+          "px"
         ]
       },
       "placement": {
@@ -2637,8 +2645,8 @@
         "length": 2,
         "axis": "x",
         "collision": [
-          1.0,
-          1.0
+          0.8,
+          0.8
         ]
       },
       "placement": {
@@ -2658,8 +2666,8 @@
         "length": 2,
         "axis": "y",
         "collision": [
-          1.0,
-          1.0
+          0.8,
+          0.8
         ]
       },
       "placement": {
@@ -2797,8 +2805,8 @@
         "length": 2,
         "axis": "x",
         "collision": [
-          1.0,
-          1.0
+          0.8,
+          0.8
         ]
       },
       "placement": {
@@ -2818,8 +2826,8 @@
         "length": 2,
         "axis": "y",
         "collision": [
-          1.0,
-          1.0
+          0.8,
+          0.8
         ]
       },
       "placement": {
@@ -3016,8 +3024,8 @@
         "length": 2,
         "axis": "x",
         "collision": [
-          1.0,
-          1.0
+          0.7,
+          0.7
         ]
       },
       "placement": {
@@ -3037,8 +3045,8 @@
         "length": 2,
         "axis": "y",
         "collision": [
-          1.0,
-          1.0
+          0.7,
+          0.7
         ]
       },
       "placement": {
@@ -3899,7 +3907,7 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          1
+          0.7
         ]
       },
       "placement": {
@@ -4290,7 +4298,7 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          0.9
+          0.5
         ]
       },
       "placement": {
@@ -4313,7 +4321,7 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          0.9
+          0.5
         ]
       },
       "placement": {
@@ -4336,7 +4344,7 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          0.9
+          0.5
         ]
       },
       "placement": {
@@ -4359,7 +4367,7 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          0.9
+          0.6
         ]
       },
       "placement": {
@@ -4382,7 +4390,7 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          0.9
+          0.6
         ]
       },
       "placement": {
@@ -4405,7 +4413,7 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          0.9
+          0.6
         ]
       },
       "placement": {
@@ -4428,7 +4436,7 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          0.6
+          0.5
         ]
       },
       "placement": {
@@ -4451,7 +4459,7 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          0.6
+          0.5
         ]
       },
       "placement": {
@@ -4474,7 +4482,7 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          0.6
+          0.5
         ]
       },
       "placement": {
@@ -4497,7 +4505,7 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          0.9
+          0.6
         ]
       },
       "placement": {
@@ -4520,7 +4528,7 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          0.9
+          0.6
         ]
       },
       "placement": {
@@ -4543,7 +4551,7 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          0.9
+          0.6
         ]
       },
       "placement": {
@@ -4568,7 +4576,7 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          0.85
+          0.5
         ]
       },
       "placement": {
@@ -4593,7 +4601,7 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          0.85
+          0.5
         ]
       },
       "placement": {
@@ -4618,7 +4626,7 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          0.85
+          0.5
         ]
       },
       "placement": {
@@ -4643,7 +4651,7 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          0.8
+          0.5
         ]
       },
       "placement": {
@@ -4668,7 +4676,7 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          0.8
+          0.5
         ]
       },
       "placement": {
@@ -4693,7 +4701,7 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          0.8
+          0.55
         ]
       },
       "placement": {
@@ -4791,7 +4799,7 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          0.8
+          0.75
         ]
       },
       "placement": {
@@ -4814,7 +4822,7 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          0.8
+          0.75
         ]
       },
       "placement": {
@@ -4837,7 +4845,7 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          0.8
+          0.75
         ]
       },
       "placement": {
@@ -4862,7 +4870,7 @@
         "length": 1,
         "axis": "x",
         "collision": [
-          0.8
+          0.5
         ]
       },
       "placement": {
@@ -4873,6 +4881,1130 @@
           "ground",
           "sand"
         ]
+      }
+    },
+    {
+      "id": "fence_1",
+      "asset": {
+        "sprite": "/assets/defence/block_fence_1.png"
+      },
+      "shape": {
+        "height": 1,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0.3
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ],
+        "additionalSurfaces": [
+          "ground",
+          "sand",
+          "path"
+        ],
+        "byHand": true
+      }
+    },
+    {
+      "id": "fence_1_1",
+      "asset": {
+        "sprite": "/assets/defence/block_fence_1_1.png"
+      },
+      "shape": {
+        "height": 1,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0.3
+        ],
+        "arms": [
+          "my"
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ],
+        "additionalSurfaces": [
+          "ground",
+          "sand",
+          "path"
+        ],
+        "byHand": true
+      }
+    },
+    {
+      "id": "fence_1_2",
+      "asset": {
+        "sprite": "/assets/defence/block_fence_1_2.png"
+      },
+      "shape": {
+        "height": 1,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0.3
+        ],
+        "arms": [
+          "mx"
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ],
+        "additionalSurfaces": [
+          "ground",
+          "sand",
+          "path"
+        ],
+        "byHand": true
+      }
+    },
+    {
+      "id": "fence_1_3",
+      "asset": {
+        "sprite": "/assets/defence/block_fence_1_3.png"
+      },
+      "shape": {
+        "height": 1,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0.3
+        ],
+        "arms": [
+          "my",
+          "mx"
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ],
+        "additionalSurfaces": [
+          "ground",
+          "sand",
+          "path"
+        ],
+        "byHand": true
+      }
+    },
+    {
+      "id": "fence_1_4",
+      "asset": {
+        "sprite": "/assets/defence/block_fence_1_4.png"
+      },
+      "shape": {
+        "height": 1,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0.3
+        ],
+        "arms": [
+          "py"
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ],
+        "additionalSurfaces": [
+          "ground",
+          "sand",
+          "path"
+        ],
+        "byHand": true
+      }
+    },
+    {
+      "id": "fence_1_5",
+      "asset": {
+        "sprite": "/assets/defence/block_fence_1_5.png"
+      },
+      "shape": {
+        "height": 1,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0.3
+        ],
+        "arms": [
+          "my",
+          "py"
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ],
+        "additionalSurfaces": [
+          "ground",
+          "sand",
+          "path"
+        ],
+        "byHand": true
+      }
+    },
+    {
+      "id": "fence_1_6",
+      "asset": {
+        "sprite": "/assets/defence/block_fence_1_6.png"
+      },
+      "shape": {
+        "height": 1,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0.3
+        ],
+        "arms": [
+          "mx",
+          "py"
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ],
+        "additionalSurfaces": [
+          "ground",
+          "sand",
+          "path"
+        ],
+        "byHand": true
+      }
+    },
+    {
+      "id": "fence_1_7",
+      "asset": {
+        "sprite": "/assets/defence/block_fence_1_7.png"
+      },
+      "shape": {
+        "height": 1,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0.3
+        ],
+        "arms": [
+          "my",
+          "mx",
+          "py"
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ],
+        "additionalSurfaces": [
+          "ground",
+          "sand",
+          "path"
+        ],
+        "byHand": true
+      }
+    },
+    {
+      "id": "fence_1_8",
+      "asset": {
+        "sprite": "/assets/defence/block_fence_1_8.png"
+      },
+      "shape": {
+        "height": 1,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0.3
+        ],
+        "arms": [
+          "px"
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ],
+        "additionalSurfaces": [
+          "ground",
+          "sand",
+          "path"
+        ],
+        "byHand": true
+      }
+    },
+    {
+      "id": "fence_1_9",
+      "asset": {
+        "sprite": "/assets/defence/block_fence_1_9.png"
+      },
+      "shape": {
+        "height": 1,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0.3
+        ],
+        "arms": [
+          "my",
+          "px"
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ],
+        "additionalSurfaces": [
+          "ground",
+          "sand",
+          "path"
+        ],
+        "byHand": true
+      }
+    },
+    {
+      "id": "fence_1_10",
+      "asset": {
+        "sprite": "/assets/defence/block_fence_1_10.png"
+      },
+      "shape": {
+        "height": 1,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0.3
+        ],
+        "arms": [
+          "mx",
+          "px"
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ],
+        "additionalSurfaces": [
+          "ground",
+          "sand",
+          "path"
+        ],
+        "byHand": true
+      }
+    },
+    {
+      "id": "fence_1_11",
+      "asset": {
+        "sprite": "/assets/defence/block_fence_1_11.png"
+      },
+      "shape": {
+        "height": 1,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0.3
+        ],
+        "arms": [
+          "my",
+          "mx",
+          "px"
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ],
+        "additionalSurfaces": [
+          "ground",
+          "sand",
+          "path"
+        ],
+        "byHand": true
+      }
+    },
+    {
+      "id": "fence_1_12",
+      "asset": {
+        "sprite": "/assets/defence/block_fence_1_12.png"
+      },
+      "shape": {
+        "height": 1,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0.3
+        ],
+        "arms": [
+          "py",
+          "px"
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ],
+        "additionalSurfaces": [
+          "ground",
+          "sand",
+          "path"
+        ],
+        "byHand": true
+      }
+    },
+    {
+      "id": "fence_1_13",
+      "asset": {
+        "sprite": "/assets/defence/block_fence_1_13.png"
+      },
+      "shape": {
+        "height": 1,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0.3
+        ],
+        "arms": [
+          "my",
+          "py",
+          "px"
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ],
+        "additionalSurfaces": [
+          "ground",
+          "sand",
+          "path"
+        ],
+        "byHand": true
+      }
+    },
+    {
+      "id": "fence_1_14",
+      "asset": {
+        "sprite": "/assets/defence/block_fence_1_14.png"
+      },
+      "shape": {
+        "height": 1,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0.3
+        ],
+        "arms": [
+          "mx",
+          "py",
+          "px"
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ],
+        "additionalSurfaces": [
+          "ground",
+          "sand",
+          "path"
+        ],
+        "byHand": true
+      }
+    },
+    {
+      "id": "fence_1_15",
+      "asset": {
+        "sprite": "/assets/defence/block_fence_1_15.png"
+      },
+      "shape": {
+        "height": 1,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0.3
+        ],
+        "arms": [
+          "my",
+          "mx",
+          "py",
+          "px"
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ],
+        "additionalSurfaces": [
+          "ground",
+          "sand",
+          "path"
+        ],
+        "byHand": true
+      }
+    },
+    {
+      "id": "fence_2",
+      "asset": {
+        "sprite": "/assets/defence/block_fence_2.png"
+      },
+      "shape": {
+        "height": 1,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0.45
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ],
+        "additionalSurfaces": [
+          "ground",
+          "sand",
+          "path"
+        ],
+        "byHand": true
+      }
+    },
+    {
+      "id": "fence_2_1",
+      "asset": {
+        "sprite": "/assets/defence/block_fence_2_1.png"
+      },
+      "shape": {
+        "height": 1,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0.45
+        ],
+        "arms": [
+          "my"
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ],
+        "additionalSurfaces": [
+          "ground",
+          "sand",
+          "path"
+        ],
+        "byHand": true
+      }
+    },
+    {
+      "id": "fence_2_2",
+      "asset": {
+        "sprite": "/assets/defence/block_fence_2_2.png"
+      },
+      "shape": {
+        "height": 1,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0.45
+        ],
+        "arms": [
+          "mx"
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ],
+        "additionalSurfaces": [
+          "ground",
+          "sand",
+          "path"
+        ],
+        "byHand": true
+      }
+    },
+    {
+      "id": "fence_2_3",
+      "asset": {
+        "sprite": "/assets/defence/block_fence_2_3.png"
+      },
+      "shape": {
+        "height": 1,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0.45
+        ],
+        "arms": [
+          "my",
+          "mx"
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ],
+        "additionalSurfaces": [
+          "ground",
+          "sand",
+          "path"
+        ],
+        "byHand": true
+      }
+    },
+    {
+      "id": "fence_2_4",
+      "asset": {
+        "sprite": "/assets/defence/block_fence_2_4.png"
+      },
+      "shape": {
+        "height": 1,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0.45
+        ],
+        "arms": [
+          "py"
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ],
+        "additionalSurfaces": [
+          "ground",
+          "sand",
+          "path"
+        ],
+        "byHand": true
+      }
+    },
+    {
+      "id": "fence_2_5",
+      "asset": {
+        "sprite": "/assets/defence/block_fence_2_5.png"
+      },
+      "shape": {
+        "height": 1,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0.45
+        ],
+        "arms": [
+          "my",
+          "py"
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ],
+        "additionalSurfaces": [
+          "ground",
+          "sand",
+          "path"
+        ],
+        "byHand": true
+      }
+    },
+    {
+      "id": "fence_2_6",
+      "asset": {
+        "sprite": "/assets/defence/block_fence_2_6.png"
+      },
+      "shape": {
+        "height": 1,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0.45
+        ],
+        "arms": [
+          "mx",
+          "py"
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ],
+        "additionalSurfaces": [
+          "ground",
+          "sand",
+          "path"
+        ],
+        "byHand": true
+      }
+    },
+    {
+      "id": "fence_2_7",
+      "asset": {
+        "sprite": "/assets/defence/block_fence_2_7.png"
+      },
+      "shape": {
+        "height": 1,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0.45
+        ],
+        "arms": [
+          "my",
+          "mx",
+          "py"
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ],
+        "additionalSurfaces": [
+          "ground",
+          "sand",
+          "path"
+        ],
+        "byHand": true
+      }
+    },
+    {
+      "id": "fence_2_8",
+      "asset": {
+        "sprite": "/assets/defence/block_fence_2_8.png"
+      },
+      "shape": {
+        "height": 1,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0.45
+        ],
+        "arms": [
+          "px"
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ],
+        "additionalSurfaces": [
+          "ground",
+          "sand",
+          "path"
+        ],
+        "byHand": true
+      }
+    },
+    {
+      "id": "fence_2_9",
+      "asset": {
+        "sprite": "/assets/defence/block_fence_2_9.png"
+      },
+      "shape": {
+        "height": 1,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0.45
+        ],
+        "arms": [
+          "my",
+          "px"
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ],
+        "additionalSurfaces": [
+          "ground",
+          "sand",
+          "path"
+        ],
+        "byHand": true
+      }
+    },
+    {
+      "id": "fence_2_10",
+      "asset": {
+        "sprite": "/assets/defence/block_fence_2_10.png"
+      },
+      "shape": {
+        "height": 1,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0.45
+        ],
+        "arms": [
+          "mx",
+          "px"
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ],
+        "additionalSurfaces": [
+          "ground",
+          "sand",
+          "path"
+        ],
+        "byHand": true
+      }
+    },
+    {
+      "id": "fence_2_11",
+      "asset": {
+        "sprite": "/assets/defence/block_fence_2_11.png"
+      },
+      "shape": {
+        "height": 1,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0.45
+        ],
+        "arms": [
+          "my",
+          "mx",
+          "px"
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ],
+        "additionalSurfaces": [
+          "ground",
+          "sand",
+          "path"
+        ],
+        "byHand": true
+      }
+    },
+    {
+      "id": "fence_2_12",
+      "asset": {
+        "sprite": "/assets/defence/block_fence_2_12.png"
+      },
+      "shape": {
+        "height": 1,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0.45
+        ],
+        "arms": [
+          "py",
+          "px"
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ],
+        "additionalSurfaces": [
+          "ground",
+          "sand",
+          "path"
+        ],
+        "byHand": true
+      }
+    },
+    {
+      "id": "fence_2_13",
+      "asset": {
+        "sprite": "/assets/defence/block_fence_2_13.png"
+      },
+      "shape": {
+        "height": 1,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0.45
+        ],
+        "arms": [
+          "my",
+          "py",
+          "px"
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ],
+        "additionalSurfaces": [
+          "ground",
+          "sand",
+          "path"
+        ],
+        "byHand": true
+      }
+    },
+    {
+      "id": "fence_2_14",
+      "asset": {
+        "sprite": "/assets/defence/block_fence_2_14.png"
+      },
+      "shape": {
+        "height": 1,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0.45
+        ],
+        "arms": [
+          "mx",
+          "py",
+          "px"
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ],
+        "additionalSurfaces": [
+          "ground",
+          "sand",
+          "path"
+        ],
+        "byHand": true
+      }
+    },
+    {
+      "id": "fence_2_15",
+      "asset": {
+        "sprite": "/assets/defence/block_fence_2_15.png"
+      },
+      "shape": {
+        "height": 1,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0.45
+        ],
+        "arms": [
+          "my",
+          "mx",
+          "py",
+          "px"
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ],
+        "additionalSurfaces": [
+          "ground",
+          "sand",
+          "path"
+        ],
+        "byHand": true
+      }
+    },
+    {
+      "id": "gate_1_x",
+      "asset": {
+        "sprite": "/assets/defence/block_gate_1_x.png"
+      },
+      "shape": {
+        "height": 2,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ],
+        "additionalSurfaces": [
+          "ground",
+          "sand",
+          "path"
+        ],
+        "byHand": true
+      }
+    },
+    {
+      "id": "gate_1_x_open",
+      "asset": {
+        "sprite": "/assets/defence/block_gate_1_x_open.png"
+      },
+      "shape": {
+        "height": 2,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ],
+        "additionalSurfaces": [
+          "ground",
+          "sand",
+          "path"
+        ],
+        "byHand": true
+      }
+    },
+    {
+      "id": "gate_1_y",
+      "asset": {
+        "sprite": "/assets/defence/block_gate_1_y.png"
+      },
+      "shape": {
+        "height": 2,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ],
+        "additionalSurfaces": [
+          "ground",
+          "sand",
+          "path"
+        ],
+        "byHand": true
+      }
+    },
+    {
+      "id": "gate_1_y_open",
+      "asset": {
+        "sprite": "/assets/defence/block_gate_1_y_open.png"
+      },
+      "shape": {
+        "height": 2,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ],
+        "additionalSurfaces": [
+          "ground",
+          "sand",
+          "path"
+        ],
+        "byHand": true
+      }
+    },
+    {
+      "id": "gate_2_x",
+      "asset": {
+        "sprite": "/assets/defence/block_gate_2_x.png"
+      },
+      "shape": {
+        "height": 2,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ],
+        "additionalSurfaces": [
+          "ground",
+          "sand",
+          "path"
+        ],
+        "byHand": true
+      }
+    },
+    {
+      "id": "gate_2_x_open",
+      "asset": {
+        "sprite": "/assets/defence/block_gate_2_x_open.png"
+      },
+      "shape": {
+        "height": 2,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ],
+        "additionalSurfaces": [
+          "ground",
+          "sand",
+          "path"
+        ],
+        "byHand": true
+      }
+    },
+    {
+      "id": "gate_2_y",
+      "asset": {
+        "sprite": "/assets/defence/block_gate_2_y.png"
+      },
+      "shape": {
+        "height": 2,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ],
+        "additionalSurfaces": [
+          "ground",
+          "sand",
+          "path"
+        ],
+        "byHand": true
+      }
+    },
+    {
+      "id": "gate_2_y_open",
+      "asset": {
+        "sprite": "/assets/defence/block_gate_2_y_open.png"
+      },
+      "shape": {
+        "height": 2,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ],
+        "additionalSurfaces": [
+          "ground",
+          "sand",
+          "path"
+        ],
+        "byHand": true
       }
     }
   ]

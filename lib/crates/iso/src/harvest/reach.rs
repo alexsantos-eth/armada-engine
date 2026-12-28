@@ -59,6 +59,9 @@ pub fn pick_harvest_target<'a>(
         let Some(rule) = items.harvest_rule(entity.type_()) else {
             continue;
         };
+        if rule.owned && !entity.is_built() {
+            continue;
+        }
         if (f64::from(entity.elevation()) - feet.elevation).abs() > HARVEST_LEVEL_REACH {
             continue;
         }
@@ -102,21 +105,16 @@ pub fn pick_harvest_target<'a>(
     })
 }
 
-/// Columns left between a player with feet at `at` and the collision square `entity` has on `cell`.
+/// Columns left between a player with feet at `at` and the nearest collision square `entity` has on `cell`.
 fn gap_to(entity: &Entity, cell: WorldCoord, at: GridPoint) -> f64 {
-    let side = if entity.walkable() {
-        0.0
-    } else {
-        entity.collision_at(cell.x, cell.y)
+    let gap = |centre: GridPoint, side: f64| {
+        let apart = (centre.x - at.x).abs().max((centre.y - at.y).abs());
+        apart - PLAYER_RADIUS - side / 2.0
     };
-    let centre = entity
-        .collision_centre(cell.x, cell.y)
-        .unwrap_or(GridPoint {
-            x: f64::from(cell.x),
-            y: f64::from(cell.y),
-        });
-    let apart = (centre.x - at.x).abs().max((centre.y - at.y).abs());
-    apart - PLAYER_RADIUS - side / 2.0
+    let squares = entity.collision_squares(cell.x, cell.y).into_iter();
+    squares
+        .map(|one| gap(one.centre, if entity.walkable() { 0.0 } else { one.side }))
+        .fold(f64::INFINITY, f64::min)
 }
 
 /// The walk that takes a player whose feet are at `feet` straight towards `target`'s nearest cell.

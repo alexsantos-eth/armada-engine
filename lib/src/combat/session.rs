@@ -1,7 +1,10 @@
+use std::collections::HashSet;
+
+use iso::building::has_needs;
 use iso::combat::{
-    Ailment, BOMB_RADIUS, BUILD_TICKS, Blow, BoonKind, CombatEvent, HeroAt, RAISE_TICKS,
+    Ailment, BOMB_RADIUS, BUILD_TICKS, Blow, BoonKind, CombatEvent, Cost, HeroAt, RAISE_TICKS,
     RaiderKind, STORM_RADIUS, STRUCTURE_KINDS, ShotKind, Structure, StructureKind, affords, pay,
-    price_of,
+    price_of, stands_as, stood_blueprint, times_affordable,
 };
 use iso::entities::Entity;
 use iso::grid::{WorldCoord, to_chunk_coord};
@@ -13,10 +16,14 @@ use iso::projection::GridPoint;
 use iso::services::{AudioService, SoundEvent};
 use macroquad::prelude::{KeyCode, is_key_pressed, screen_height, screen_width};
 
-use super::build::{BUILD_ICON, BuildRow, RAISE_REACH, build_row};
+use super::build::{
+    BUILD_ICON, BuildFoot, BuildPress, BuildRow, RAISE_REACH, RowTake, Shelf, build_row, entry_row,
+    shelf_rows,
+};
 use super::front::Chip;
 use super::fx::{AMBER, LEAF, TEAL, over};
 use super::menu::{Card, LevelMenu, MenuKey, MenuLayout, card_of};
+use super::plan::Plan;
 use crate::game::Game;
 use crate::game::config::raider_art;
 use crate::game::ground::ChunkGround;
@@ -75,7 +82,7 @@ pub(super) fn point_of(cell: WorldCoord) -> GridPoint {
 }
 
 /// The way from `from` to `to`, one long, or nowhere when they are the same point.
-fn way_to(from: GridPoint, to: GridPoint) -> GridPoint {
+pub(super) fn way_to(from: GridPoint, to: GridPoint) -> GridPoint {
     iso::combat::direction(from, to).unwrap_or_default()
 }
 
@@ -140,6 +147,7 @@ impl Game {
             return;
         }
         self.forget_missing_structures();
+        self.dress_fences(self.hero_point());
         for _ in 0..ticks {
             let hero = self.hero_at();
             let ground = ChunkGround {
@@ -169,7 +177,7 @@ impl Game {
                     entities.iter().any(|entity| {
                         entity.x() == one.cell.x
                             && entity.y() == one.cell.y
-                            && entity.type_() == blueprint
+                            && stands_as(one.kind, blueprint, entity.type_())
                     })
                 })
         });
@@ -478,10 +486,18 @@ impl Game {
             .map_or(other, |column| f64::from(column.elevation))
     }
 
-    /// The pieces the structure `kind` is made of at `level`, if the content has them.
-    fn pieces_of(&self, kind: StructureKind, level: u8) -> Option<&iso::debris::EntityParts> {
-        let stats = self.combat.catalog.level(kind, level)?;
-        let sprite = &self.blueprint(&stats.blueprint)?.asset.sprite;
+    /// The pieces the structure `kind` is made of at `level` as it stands on `cell`, if the content has them.
+    fn pieces_of(
+        &self,
+        (kind, level): (StructureKind, u8),
+        cell: WorldCoord,
+    ) -> Option<&iso::debris::EntityParts> {
+        let base = &self.combat.catalog.level(kind, level)?.blueprint;
+        let stand = self.combat.fight.stand_on(cell);
+        let sprite = &self
+            .blueprint(&stood_blueprint(kind, base, stand))?
+            .asset
+            .sprite;
         self.entity_parts.of_sprite(sprite)
     }
 
@@ -498,7 +514,7 @@ impl Game {
             shadows.erase(&self.manager, iso::harvest::shadow_area(cell));
         }
         let at = point_of(cell);
-        if let Some(parts) = self.pieces_of(kind, tier).cloned() {
+        if let Some(parts) = self.pieces_of((kind, tier), cell).cloned() {
             let seed = self.clock.tick ^ u64::from(cell.x.unsigned_abs());
             self.debris.spawn(&parts, cell, level as i32, seed, &[]);
         }
@@ -609,56 +625,146 @@ impl Game {
             .nearest_of(kind, self.hero_point(), RAISE_REACH)
     }
 
-    /// The rows of the build list for where the player stands and what it carries.
+    /// The rows of the open shelf, or of all the shelves under what the player could raise beside them.
     pub(crate) fn build_rows(&self) -> Vec<BuildRow> {
-        STRUCTURE_KINDS
-            .into_iter()
-            .map(|kind| {
-                build_row(
-                    kind,
-                    &self.combat.catalog,
-                    self.beside(kind),
-                    (&self.carried.inventory, self.builds_cheap()),
-                    |id| {
-                        self.blueprint(id)
-                            .map(|blueprint| blueprint.asset.sprite.clone())
-                    },
-                )
-            })
+        let purse = (&self.carried.inventory, self.builds_cheap());
+        let sprite = |id: &str| {
+            self.blueprint(id)
+                .map(|blueprint| blueprint.asset.sprite.clone())
+        };
+        let under = iso::player::physics::get_player_column(self.hero_point());
+        let row = |kind| build_row(kind, &self.combat.catalog, self.beside(kind), purse, sprite);
+        match self.combat.shelf.open {
+            None => STRUCTURE_KINDS
+                .into_iter()
+                .filter(|kind| self.beside(*kind).is_some())
+                .map(row)
+                .filter(|row| !row.prices.is_empty())
+                .take(1)
+                .chain(shelf_rows(
+                    &self.building,
+                    (
+                        |group: &_| has_needs(&self.manager, group, under),
+                        |index| self.combat.news.able_in(index),
+                    ),
+                    sprite,
+                ))
+                .collect(),
+            Some(0) => STRUCTURE_KINDS.into_iter().map(row).collect(),
+            Some(index) => {
+                let Some(group) = self.building.groups().get(index - 1) else {
+                    return Vec::new();
+                };
+                let allowed = has_needs(&self.manager, group, under);
+                let entries = group.entries.iter();
+                entries
+                    .map(|entry| entry_row((group, allowed), entry, purse, sprite))
+                    .collect()
+            }
+        }
+    }
+
+    /// The shelf and the name of everything the player could build where they are.
+    fn buildable(&self) -> HashSet<(usize, String)> {
+        let (inventory, cheap) = (&self.carried.inventory, self.builds_cheap());
+        let pays = |cost: &[Cost]| affords(inventory, &price_of(cost, cheap));
+        let under = iso::player::physics::get_player_column(self.hero_point());
+        let defences = STRUCTURE_KINDS.into_iter().filter(|kind| {
+            let level = self.combat.catalog.level(*kind, 1);
+            level.is_some_and(|level| pays(&level.cost))
+        });
+        let groups = self.building.groups().iter().enumerate();
+        let listed = groups.flat_map(|(index, group)| {
+            let paid = group.entries.iter().filter(|entry| pays(&entry.cost));
+            let mut paid = paid.peekable();
+            let allowed = paid.peek().is_some() && has_needs(&self.manager, group, under);
+            paid.filter(move |_| allowed)
+                .map(move |entry| (index + 1, entry.id.clone()))
+        });
+        defences
+            .map(|kind| (0, kind.key().to_owned()))
+            .chain(listed)
             .collect()
     }
 
-    /// Starts placing the structure of row `index`, or raises the one beside the player; tells whether it did.
-    pub(crate) fn take_build_row(&mut self, index: usize) -> bool {
+    /// Keeps what the player is told they can build up to date; the open list tells it itself.
+    pub(crate) fn update_news(&mut self, frame_ms: f64) {
+        if self.combat.news.advance(frame_ms) {
+            let able = self.buildable();
+            self.combat.news.look(able);
+        }
+        let listed =
+            self.clay_hud.inventory_open && self.clay_hud.pack_tab == crate::ui::PackTab::Build;
+        if listed {
+            self.combat.news.seen();
+        }
+        let news = &self.combat.news;
+        self.clay_hud.news = (news.fresh(), news.shaking());
+    }
+
+    /// Answers a press on the build list; tells whether the player is done with it.
+    pub(crate) fn press_builds(&mut self, press: BuildPress) -> bool {
         let rows = self.build_rows();
-        let Some(row) = rows.get(index) else {
+        let BuildPress::Row(index) = press else {
+            self.combat.shelf.turn(press, rows.len());
+            self.audio.play(SoundEvent::InventoryOpen);
             return false;
         };
+        let page = self.combat.shelf.page_of(&rows);
+        page.get(index).is_some_and(|row| self.take_build_row(row))
+    }
+
+    /// Opens a shelf, starts placing what `row` offers or raises the one beside the player; tells if it is done.
+    fn take_build_row(&mut self, row: &BuildRow) -> bool {
+        if let RowTake::Open(index) = row.take {
+            self.combat.shelf = Shelf {
+                open: Some(index),
+                page: 0,
+            };
+            self.audio.play(SoundEvent::InventoryOpen);
+            return false;
+        }
         if row.prices.is_empty() {
             return self.refuse_build("build.top");
         }
         if !row.ready {
-            return self.refuse_build("build.short");
+            let short = row.prices.iter().any(|price| !price.covered);
+            let text = if short || row.about.is_empty() {
+                iso::i18n::tr("build.short")
+            } else {
+                row.about.clone()
+            };
+            return self.refuse_with(text);
         }
-        match row.raises {
-            Some(cell) if self.raise_structure(row.kind, cell) => {
+        match row.take.clone() {
+            RowTake::Raise(kind, cell) => {
+                if !self.raise_structure(kind, cell) {
+                    return self.refuse_build("build.no_room");
+                }
                 self.combat.placing = None;
                 self.celebrate_build();
-                true
             }
-            Some(_) => self.refuse_build("build.no_room"),
-            None => {
-                self.start_placing(row.kind);
-                true
-            }
+            RowTake::Place(plan) => self.start_placing(plan),
+            RowTake::Open(_) => {}
         }
+        self.combat.shelf = Shelf::default();
+        true
     }
 
-    /// Whether the player carries what a new structure of `kind` costs.
-    pub(super) fn can_pay(&self, kind: StructureKind) -> bool {
-        let cheap = self.builds_cheap();
-        let first = self.combat.catalog.level(kind, 1);
-        first.is_some_and(|level| affords(&self.carried.inventory, &price_of(&level.cost, cheap)))
+    /// Whether the player carries what `plan` costs.
+    pub(super) fn can_pay(&self, plan: &Plan) -> bool {
+        affords(&self.carried.inventory, &self.plan_cost(plan))
+    }
+
+    /// How many of `plan` the player can still pay for.
+    pub(super) fn plans_left(&self, plan: &Plan) -> u32 {
+        times_affordable(&self.carried.inventory, &self.plan_cost(plan))
+    }
+
+    /// Takes what `plan` costs out of the inventory.
+    pub(super) fn pay_plan(&mut self, plan: &Plan) {
+        let cost = self.plan_cost(plan);
+        let _ = pay(&mut self.carried.inventory, &cost);
     }
 
     /// The sound and the gesture of something just built.
@@ -670,9 +776,13 @@ impl Game {
 
     /// Says why nothing was built.
     pub(super) fn refuse_build(&mut self, key: &str) -> bool {
+        self.refuse_with(iso::i18n::tr(key))
+    }
+
+    /// Says `text` instead of building.
+    fn refuse_with(&mut self, text: String) -> bool {
         let icon = ToastIcon::Item(BUILD_ICON.to_owned());
-        self.toasts
-            .push(Toast::new(icon, iso::i18n::tr(key)).warning());
+        self.toasts.push(Toast::new(icon, text).warning());
         false
     }
 
@@ -750,11 +860,21 @@ impl Game {
         (cell, ground): (WorldCoord, i32),
         ticks: u32,
     ) {
-        if let Some(parts) = self.pieces_of(kind, level).cloned() {
-            let length = f64::from(ticks) * TICK_MS;
-            let seed = self.clock.tick ^ u64::from(cell.y.unsigned_abs());
-            self.debris.assemble(&parts, cell, ground, (length, seed));
+        if let Some(parts) = self.pieces_of((kind, level), cell).cloned() {
+            self.assemble_parts(&parts, (cell, ground), ticks);
         }
+    }
+
+    /// Has `parts` fly together on `cell` for `ticks`.
+    pub(super) fn assemble_parts(
+        &mut self,
+        parts: &iso::debris::EntityParts,
+        (cell, ground): (WorldCoord, i32),
+        ticks: u32,
+    ) {
+        let length = f64::from(ticks) * TICK_MS;
+        let seed = self.clock.tick ^ u64::from(cell.y.unsigned_abs());
+        self.debris.assemble(parts, cell, ground, (length, seed));
     }
 
     /// Bakes the shadow of what was just built on `cell` and throws up the dust of it.
@@ -769,7 +889,15 @@ impl Game {
     /// Paints the menus of the fight: the build list over the backpack's panel and the upgrade cards.
     pub(crate) fn draw_combat(&self, skin: &crate::ui::ClaySkin, pack: &crate::ui::PackLayout) {
         if self.clay_hud.inventory_open && self.clay_hud.pack_tab == crate::ui::PackTab::Build {
-            crate::ui::draw_builds(skin, &self.atlas, &self.build_rows(), &pack.build_rows);
+            let rows = self.build_rows();
+            let shelf = self.combat.shelf;
+            let page = shelf.page_of(&rows);
+            let foot = BuildFoot {
+                back: shelf.open.is_some(),
+                page: shelf.page,
+                pages: Shelf::pages(rows.len()),
+            };
+            crate::ui::draw_builds(skin, &self.atlas, (&page, foot), pack);
         }
         if self.combat.choosing() {
             let cards = self.upgrade_cards();
@@ -787,7 +915,9 @@ impl Game {
             return;
         }
         if let (Some(placing), Some(layout)) = (self.combat.placing.as_ref(), self.place_layout()) {
-            crate::ui::draw_placing(skin, placing, self.can_pay(placing.kind), &layout);
+            let looks = placing.plan.looks(&self.building);
+            let left = self.plans_left(&placing.plan);
+            crate::ui::draw_placing(skin, placing, (left, looks > 1), &layout);
         }
         crate::ui::draw_bars(skin, &self.combat.bars);
         if self.combat.xp_shown() {

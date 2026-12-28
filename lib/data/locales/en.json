@@ -333,14 +333,108 @@
     "camp": {
       "name": "Hut",
       "about": "One more helper each level"
+    },
+    "fence": {
+      "name": "Fence",
+      "about": "Bars the way and joins itself"
+    },
+    "wall": {
+      "name": "Wall",
+      "about": "Stone that lasts longer"
+    },
+    "gate": {
+      "name": "Gate",
+      "about": "Opens only for you"
     }
   },
   "build": {
     "raise": "Raise to level %{level}",
     "top": "Top level",
     "short": "Not enough materials",
-    "no_room": "No room here",
-    "lost": "Lost: %{name}"
+    "no_room": "You can't build here",
+    "lost": "Lost: %{name}",
+    "back": "Back",
+    "looks": "%{count} looks",
+    "needs": {
+      "market_stall": "Needs a shop nearby",
+      "smithy": "Needs a smithy nearby"
+    }
+  },
+  "building": {
+    "group": {
+      "defences": {
+        "name": "Defences",
+        "about": "Towers, traps, walls"
+      },
+      "paths": {
+        "name": "Grounds",
+        "about": "Road, lawn, soil and sand"
+      },
+      "plants": {
+        "name": "Plants",
+        "about": "Trees, bushes and flowers"
+      },
+      "workshops": {
+        "name": "Workshops",
+        "about": "Shop, smithy and more"
+      },
+      "decor": {
+        "name": "Decoration",
+        "about": "Lights, wells, boats"
+      },
+      "houses": {
+        "name": "Houses",
+        "about": "Huts, homes and temples"
+      }
+    },
+    "road": "Road",
+    "lawn": "Lawn",
+    "soil": "Soil",
+    "beach": "Sand",
+    "leafy_tree": "Leafy tree",
+    "dark_tree": "Dark tree",
+    "birch": "Birch",
+    "autumn_tree": "Autumn tree",
+    "blossom_tree": "Blossom tree",
+    "palm": "Palm",
+    "snowy_tree": "Snowy tree",
+    "dry_tree": "Dry tree",
+    "grove": "Grove",
+    "palm_grove": "Palm grove",
+    "bush": "Bush",
+    "flowers": "Flowers",
+    "grass": "Grass",
+    "mushrooms": "Mushrooms",
+    "stall": "Shop",
+    "smithy": "Smithy",
+    "healer": "Healer's house",
+    "boathouse": "Boathouse",
+    "watchtower": "Watchtower",
+    "campfire": "Campfire",
+    "lights": "Lantern",
+    "signpost": "Signpost",
+    "picket": "Garden fence",
+    "well": "Well",
+    "cart": "Cart",
+    "fish_rack": "Fish rack",
+    "boat": "Boat",
+    "harbour": "Harbour",
+    "rocks": "Rocks",
+    "cairn": "Cairn",
+    "runestone": "Runestone",
+    "trophies": "Trophies",
+    "ruins": "Ruins",
+    "pond": "Pond",
+    "hut": "Hut",
+    "cottage": "Cottage",
+    "thatched_house": "Thatched house",
+    "stone_house": "Stone house",
+    "annex_house": "House with annex",
+    "two_wood_house": "Two storey house",
+    "garden_house": "Garden house",
+    "mead_hall": "Mead hall",
+    "temple": "Temple",
+    "shrine": "Shrine"
   },
   "raid": {
     "nears": "Raid %{wave} is near",

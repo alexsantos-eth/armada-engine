@@ -19,6 +19,7 @@ fn blueprint(id: &str, length: i32, surface: TerrainMaterial) -> EntityBlueprint
         },
         shape: crate::entities::blueprint::EntityShape {
             whole_collision: false,
+            arms: Vec::new(),
             height: 1,
             length,
             width: 1,
@@ -250,4 +251,49 @@ fn a_plain_entity_blocks_its_whole_cell_and_a_missing_one_not_at_all() {
     let entity = Entity::new(2, 2, &bp, 0);
     assert_eq!(entity.light(), 1.0);
     assert_eq!(entity.collision_at(9, 9), 0.0);
+}
+
+#[test]
+fn what_the_player_puts_up_is_marked_and_the_mark_is_saved() {
+    let blueprint = blueprint("hut", 1, TerrainMaterial::Grass);
+    let grown = Entity::new(1, 2, &blueprint, 0);
+    let built = grown.clone().built();
+    assert!(!grown.is_built() && built.is_built());
+    let back = Entity::restore(
+        1,
+        2,
+        &blueprint,
+        0,
+        built.id().to_owned(),
+        None,
+        built.metadata().clone(),
+    );
+    assert!(back.is_built());
+}
+
+#[test]
+fn a_fence_stretches_its_collision_to_the_sides_it_joins() {
+    let mut shape = blueprint("fence", 1, TerrainMaterial::Grass);
+    shape.shape.collision = vec![0.3];
+    shape.shape.arms = vec![CollisionArm::Px, CollisionArm::My];
+    let squares = Entity::new(4, 7, &shape, 0).collision_squares(4, 7);
+    let spans: Vec<_> = squares
+        .iter()
+        .map(|one| {
+            let half = one.side / 2.0;
+            (
+                one.centre.x - half,
+                one.centre.x + half,
+                one.centre.y - half,
+                one.centre.y + half,
+            )
+        })
+        .collect();
+    assert_eq!(spans.len(), 3);
+    let near = |one: f64, other: f64| (one - other).abs() < 1e-9;
+    assert!(near(spans[1].1, 4.5) && near(spans[1].2, 6.85), "{spans:?}");
+    assert!(near(spans[2].2, 6.5) && near(spans[2].0, 3.85), "{spans:?}");
+    shape.shape.collision = vec![0.0];
+    let none = Entity::new(4, 7, &shape, 0).collision_squares(4, 7);
+    assert!(none.iter().all(|one| one.side <= 0.0));
 }

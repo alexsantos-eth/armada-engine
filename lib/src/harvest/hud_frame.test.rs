@@ -299,7 +299,7 @@ fn the_action_shows_the_best_tool_carried_of_the_family() {
 #[test]
 fn what_the_player_built_is_taken_down_with_the_hammer() {
     let mut items = items();
-    items.dismantles("barricade_1", 30, Vec::new());
+    items.dismantles("barricade_1", 30, Vec::new(), false);
     let ready = HarvestStatus::Ready {
         target: target("barricade_1"),
     };

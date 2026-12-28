@@ -16,6 +16,7 @@ El combate del juego: hordas de enemigos de arcilla que salen del suelo alrededo
 - **La llama del jugador** (`wisp.rs`). Pelea desde el principio: se carga (`POISE_TICKS`), salta sobre un enemigo, estalla, lo prende y vuelve, o encadena más saltos según el rango de «Llama viva». Cada estado es un `WispAct`; el cliente solo la dibuja donde dice `shown`.
 - **Lo que vuela** (`shots.rs`). Piedras, dardos y rocas van en arco y despacio, para que se vean venir (`ShotKind::speed`, `lob`). Siguen a su blanco; si cae antes, la piedra pega a quien ocupe su sitio (`GRAZE_RADIUS`). Nadie dispara a un enemigo que ya tiene encima un tiro que lo tumba (`unspoken`).
 - **Defensas** (`structures.rs`; lo que hace cada una, en `defences.rs`). Con tres niveles: torre de dardos (rápida, un blanco), barricada (la muralla: atrae a los enemigos y los pincha cuando la golpean), catapulta (lenta, en área), brasero (un cono de fuego de cerca que los deja ardiendo), tótem de resina (frena) y aguja de ámbar (un rayo que salta de uno a otro, cada vez con menos daño). La baliza cura, dobla el botín y es donde se despierta. Se reparan solas entre hordas. Al construir se montan pieza a pieza (`BUILD_TICKS`, `RAISE_TICKS` al subir de nivel) y no trabajan hasta acabar; al disparar retroceden (`RECOIL_TICKS`). Las que disparan (dardos, catapulta, brasero y aguja) miran siempre (`aim`) al enemigo que toca, también mientras recargan y desde `LOOKOUT` casillas más allá de su alcance.
+- **Cercas, muros y puertas** (`fences.rs`). Cierran un perímetro (`StructureKind::bars`): cierran su casilla en el mapa por el que andan los enemigos, así que estos las rodean si hay hueco y solo las rompen cuando su camino pasa por ellas (`breaks_through`, `BAR_LURE`). Una cerca se une sola a sus vecinas: `stand_on` mira los cuatro lados y `stood_blueprint` da la entidad que toca (`fence_1_5` une dos lados). `JOINS` va en el orden en que gira el modelo (su +x es -y aquí). La puerta sigue la línea de la cerca, es de piedra si toca un muro y tiene su versión abierta; quién la abre es cosa del cliente, y para los enemigos siempre está cerrada.
 - **Minas**. Se pisan: ni cierran el paso ni atraen a nadie (`StructureKind::tempts`). Cargadas, estallan bajo el primer enemigo que las pisa, golpean a todos los de alrededor (`splash`) y se vuelven a cargar solas (`cooldown`). La de nivel 2 deja ardiendo y la de nivel 3 además marea.
 - **Ayudantes** (`helpers.rs`). Viven en la cabaña (`StructureKind::Camp`), uno más por nivel: el **hondero** lanza piedras a los enemigos, la **curandera** cierra heridas y quita estados al jugador (`mend`), y el **albañil** va hasta la defensa agrietada más cercana y la repara, también durante la horda. Su cuerpo es un `PlayerState` que mueve `step_player`: anda, trepa, salta, nada y choca igual que el jugador, con los demás y con él (`HelperGround`). No van pegados a él: se quedan donde están hasta que se aleja más de `FAR` columnas, tardan en darse cuenta (`REACTS`, más cada uno que el anterior), van a `PACE` de su paso por el camino que hay (`FlowField`), rodean a quien tienen delante (`skirt`) o esperan detrás (`waits`), saltan si se atascan y se paran a `STOPS`; muy perdidos, reaparecen a unas columnas de él (`LOST`). Los enemigos no los ven ni les hacen daño, no pasan de `HELPERS_MAX` y no se guardan: salen de las cabañas en pie.
 - **Desmontar**. El jugador puede quitar cualquier defensa con el botón de acción: recupera tres cuartos de todo lo gastado en sus niveles (`refund`), en el suelo.
@@ -59,11 +60,17 @@ El combate del juego: hordas de enemigos de arcilla que salen del suelo alrededo
 ### `catalog.rs`
 
 - [`parse_combat`](catalog.rs) — Lee y valida `data/combat.json` contra los items y los blueprints.
-- [`CombatCatalog`](catalog.rs) — `raider`, `structure`, `level`, `of_blueprint`, `refund` (lo que devuelve desmontar) y `teach_dismantling` (se lo enseña al catálogo de items).
-- [`RaiderKind`](catalog.rs), [`StructureKind`](catalog.rs), [`Cost`](catalog.rs), [`affords`](catalog.rs), [`pay`](catalog.rs), [`price_of`](catalog.rs) — Qué hay, qué cuesta (tres cuartos con el mazo de albañil en mano) y cómo se paga.
+- [`CombatCatalog`](catalog.rs) — `raider`, `structure`, `level`, `of_blueprint`, `refund` (lo que devuelve desmontar; [`refund_of`](catalog.rs) para cualquier coste) y `teach_dismantling` (se lo enseña al catálogo de items).
+- [`RaiderKind`](catalog.rs), [`StructureKind`](catalog.rs), [`Cost`](catalog.rs), [`affords`](catalog.rs), [`times_affordable`](catalog.rs), [`pay`](catalog.rs), [`price_of`](catalog.rs) — Qué hay, qué cuesta (tres cuartos con el mazo de albañil en mano) y cómo se paga.
 - [`HelperKind`](catalog.rs), [`HELPER_KINDS`](catalog.rs) — Los oficios de los ayudantes, en el orden en que llegan.
 - [`Affliction`](catalog.rs) — El estado que puede dejar el golpe de un enemigo: cuál, con qué probabilidad, cuánto muerde y cuánto dura.
 - [`Loot`](catalog.rs) — Lo que puede soltar un enemigo: item, cantidad y probabilidad.
+
+### `fences.rs`
+
+- [`Stand`](fences.rs), [`Combat::stand_on`](fences.rs) — Qué lados une una cerca, si toca un muro y si está abierta.
+- [`stood_blueprint`](fences.rs), [`stood_blueprints`](fences.rs), [`stands_as`](fences.rs) — La entidad con que se planta, todas las posibles y si una es de ese tipo.
+- [`JOINS`](fences.rs) — Los cuatro lados, un bit cada uno.
 
 ### `field.rs`
 

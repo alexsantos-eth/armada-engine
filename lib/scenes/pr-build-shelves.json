@@ -1,0 +1,30 @@
+{
+  "world": "procedural",
+  "seed": 7919,
+  "language": "es",
+  "window": [390, 844],
+  "zoom": 0.63,
+  "phase": "day",
+  "player": [10, 13],
+  "touch": true,
+  "carry": [{"item": "wood", "amount": 90}, {"item": "stone", "amount": 90}, {"item": "fiber", "amount": 60}, {"item": "leaf", "amount": 60}, {"item": "coconut", "amount": 6}],
+  "steps": [
+    "settle",
+    {"pack": "open"},
+    {"pack": "build"},
+    {"wait": {"frames": 14}},
+    {"shot": "shelves.png"},
+    {"raid": {"shelf": 5}},
+    {"wait": {"frames": 4}},
+    {"shot": "shelf-houses-shut.png"},
+    {"raid": {"shelf": 2}},
+    {"wait": {"frames": 4}},
+    {"shot": "shelf-plants.png"},
+    {"raid": {"shelf": 0}},
+    {"raid": "more"},
+    {"wait": {"frames": 4}},
+    {"shot": "shelf-defences.png"}
+  ],
+  "out": "shots",
+  "maxFrames": 400
+}

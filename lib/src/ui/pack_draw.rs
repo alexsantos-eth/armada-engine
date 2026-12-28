@@ -138,10 +138,14 @@ pub(crate) fn draw_pack(
             draw_piece(skin, piece, rect, 1.0);
             if rect.w < ICON_TAB {
                 draw_tab_icon(skin, icon, rect);
-                return;
+            } else {
+                let size = tab_text_size(text_width(skin, name, 24.0), rect.w);
+                centred(skin, name, rect, size, ink, ink);
             }
-            let size = tab_text_size(text_width(skin, name, 24.0), rect.w);
-            centred(skin, name, rect, size, ink, ink);
+            if tab == PackTab::Build {
+                let mark = super::combat_draw::alert_on(rect, 26.0);
+                super::combat_draw::draw_alert(skin, hud.news.0 as u32, mark);
+            }
         });
     }
     sunk(pack.close, true, |_| {

@@ -148,7 +148,7 @@ pub enum ScenePack {
 }
 
 /// What a scripted run does with the raids and with what the player builds.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "lowercase", deny_unknown_fields)]
 pub enum SceneRaid {
     /// Has raid `wave` start at once.
@@ -170,13 +170,30 @@ pub enum SceneRaid {
     Boon { kind: BoonKind, at: [i32; 2] },
     /// Leaves on the player this ailment alone, for `ticks`.
     Ail { kind: Ailment, ticks: u32 },
+    /// Puts units of an item in the backpack.
+    Give(SceneCarry),
     /// Gives the player this much experience.
     Learn(u32),
     /// Picks the upgrade card of this number, from 0.
     Pick(usize),
-    /// Takes the row of the build list of this number, from 0: a new structure waits for `Place`.
+    /// Puts an entry of the building list up on a cell, free of charge.
+    Put {
+        entry: String,
+        #[serde(default)]
+        look: usize,
+        at: [i32; 2],
+    },
+    /// Takes the row of this number, from 0, of the build list's page: what is new waits for `Place`.
     Row(usize),
-    /// Builds what is being placed on the cell ahead of the player.
+    /// Turns the page of the build list.
+    More,
+    /// Opens a shelf of the build list: 0 the defences, then the groups of `data/building.json`.
+    Shelf(usize),
+    /// Changes the look of what is being placed.
+    Turn,
+    /// Holds the button that builds down, or lets it go.
+    Hold(bool),
+    /// Confirms what is being placed: the player walks off it and it goes up.
     Place,
     /// Gives up what is being placed.
     Cancel,

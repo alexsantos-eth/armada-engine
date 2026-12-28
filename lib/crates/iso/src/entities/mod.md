@@ -30,6 +30,8 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 - [`restore`](entity.rs) — Restaura una instancia guardada de `blueprint`.
   - Firma: `pub fn restore( x: i32, y: i32, blueprint: &EntityBlueprint, elevation: i32, id: String, color_variant: Option<u32>, metadata: serde_json::Value, ) -> Self {`
 
+- [`built`](entity.rs), [`is_built`](entity.rs) — Marca la instancia como levantada por el jugador (va en su metadata, así que se guarda) y si lo es.
+
 - [`x`](entity.rs) — Columna de mundo ancla de la instancia.
   - Firma: `pub fn x(&self) -> i32 {`
 
@@ -120,6 +122,7 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
   - Firma: `pub fn light(&self) -> f64 {`
 - [`Entity::collision_centre`](entity.rs) — Dónde se centra el cuadrado de colisión de la columna `(x, y)` de la huella, cuando no es el centro de la columna.
   - Firma: `pub fn collision_centre(&self, x: i32, y: i32) -> Option<GridPoint> {`
+- [`Entity::collision_squares`](entity.rs), [`CollisionSquare`](entity.rs), [`EntityShape::arms`](blueprint.rs), [`CollisionArm`](blueprint.rs) — Los cuadrados que cierran el paso en una columna. `arms` (`px`, `mx`, `py`, `my`) estira la colisión hasta esos lados de su casilla con el mismo grosor: una cerca (0,3) o un muro (0,45) cierran a lo largo sin ocupar el bloque. Solo para huellas de una casilla.
 
 #### Constantes
 

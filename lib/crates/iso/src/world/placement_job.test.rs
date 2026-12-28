@@ -44,6 +44,7 @@ fn catalog() -> EntityCatalog {
                 },
                 shape: EntityShape {
                     whole_collision: false,
+                    arms: Vec::new(),
                     height: 2,
                     length: 1,
                     width: 1,
@@ -74,6 +75,7 @@ fn catalog() -> EntityCatalog {
                 },
                 shape: EntityShape {
                     whole_collision: false,
+                    arms: Vec::new(),
                     height: 1,
                     length: 1,
                     width: 1,

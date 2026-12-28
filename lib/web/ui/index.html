@@ -230,9 +230,13 @@
             <div class="ac-hand ac-place"><svg class="ac-place__glyph" viewBox="0 0 48 48"><path d="M9 26 L20 37 L40 12" /><path d="M9 26 L20 37 L40 12" /></svg></div>
             <div class="ac-hand ac-place is-disabled"><svg class="ac-place__glyph" viewBox="0 0 48 48"><path d="M9 26 L20 37 L40 12" /><path d="M9 26 L20 37 L40 12" /></svg></div>
             <div class="ac-hand ac-place ac-place--cancel"><svg class="ac-place__glyph" viewBox="0 0 48 48"><path d="M12 12 L36 36 M36 12 L12 36" /><path d="M12 12 L36 36 M36 12 L12 36" /></svg></div>
+            <div class="ac-hand ac-place ac-place--swap"><svg class="ac-place__glyph" viewBox="0 0 48 48"><path d="M37 20 A14 14 0 0 0 12 17 M12 8 L12 18 L22 18 M11 28 A14 14 0 0 0 36 31 M36 40 L36 30 L26 30" /><path d="M37 20 A14 14 0 0 0 12 17 M12 8 L12 18 L22 18 M11 28 A14 14 0 0 0 36 31 M36 40 L36 30 L26 30" /></svg></div>
           </div>
-          <h3>Colocar una construcción · <code>.ac-place</code>, <code>--cancel</code>, <code>.is-disabled</code></h3>
-          <p>Solo mientras se elige el sitio. El contorno de la casilla es <code>.ac-cell</code> (<code>--taken</code> si no cabe); piezas <code>place*</code>, <code>cancel*</code> y <code>cell_*</code>.</p>
+          <div class="row"><div class="ac-hand ac-alert" style="display: grid; place-items: center; font: 700 16px/1 var(--ac-display); color: var(--ac-cream)">3</div></div>
+          <h3>Cuántas hay · <code>.ac-alert</code></h3>
+          <p>Una bolita roja con un número: cuántas se pueden construir (filas, estantes, botón) o cuántas son nuevas (mochila y su pestaña). Pieza <code>alert</code>.</p>
+          <h3>Colocar una construcción · <code>.ac-place</code>, <code>--cancel</code>, <code>--swap</code>, <code>.is-disabled</code></h3>
+          <p>Solo mientras se elige el sitio. El contorno de la casilla es <code>.ac-cell</code> (<code>--taken</code> si no cabe); piezas <code>place*</code>, <code>cancel*</code>, <code>swap*</code> (cambia de estilo) y <code>cell_*</code>.</p>
         </div>
         <div class="specimen">
           <div class="show" style="gap: 18px; align-items: center">

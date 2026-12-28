@@ -1,13 +1,16 @@
 pub(crate) mod bars;
 pub(crate) mod build;
 pub(crate) mod feeling;
+pub(crate) mod fencing;
 pub(crate) mod front;
 pub(crate) mod fx;
 pub(crate) mod gait;
 pub(crate) mod helper_view;
 pub(crate) mod lumps;
 pub(crate) mod menu;
+pub(crate) mod news;
 pub(crate) mod placing;
+pub(crate) mod plan;
 pub(crate) mod raider_view;
 pub(crate) mod scene;
 pub(crate) mod session;
@@ -19,7 +22,9 @@ pub(crate) mod turret;
 pub(crate) use build::tests::catalog as catalog_of_the_game;
 
 pub(crate) use bars::{Bar, xp_rect};
-pub(crate) use build::{BUILD_ICON, BUILD_ROWS, BuildRow};
+pub(crate) use build::{BUILD_ICON, BUILD_ROWS, BuildFoot, BuildPress, BuildRow, Shelf};
 pub(crate) use front::Front;
 pub(crate) use menu::{Card, CardIcon, MenuLayout};
+pub(crate) use news::SHAKE_MS;
 pub(crate) use placing::{PlaceLayout, PlacePress, Placing, place_key};
+pub(crate) use plan::Plan;

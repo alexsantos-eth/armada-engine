@@ -2,7 +2,9 @@
 
 Este dominio de cliente posee el juego en marcha: el arranque (`state.rs`), la configuración del juego (`config.rs`), la mitad de reglas del fotograma — entrada, ticks fijos, streaming de chunks y guardado (`frame.rs`) — y la mitad de vista — la cola de sprites de cada fotograma (`scene.rs`). `main.rs` no compone nada de esto; solo crea la ventana y cede el control a `loops`.
 
-**Colocar una construcción:** mientras se elige sitio, `frame.rs` lo mueve con el jugador (`follow_placing`), no deja recolectar y reserva sus dos botones para que el stick no los tome (`set_ui_blocks`).
+**Colisiones.** `ChunkGround::occupancy_at` da un obstáculo por cada cuadrado de `Entity::collision_squares`: una cerca trae el suyo y uno por cada lado al que se une.
+
+**Colocar una construcción:** mientras se elige sitio, `frame.rs` lo mueve con el jugador (`follow_placing`, que al confirmar lo aparta de ella), no deja recolectar y reserva sus dos botones para que el stick no los tome (`set_ui_blocks`).
 
 **Perks de herramienta:** al terminar una recolección, `frame.rs` tala el objetivo con `fell` y, si se lleva una herramienta `area`, también los vecinos que `iso::harvest::area_targets` elige (cada uno con su rendimiento doblado si toca); el imán de `pick_up_drops` se estira con `magnet_factor`. La meta sale de `goal_view` (`shop.rs`): la herramienta más barata del herrero que aún no se lleva, como icono y barra fina dentro de la cartera (visible desde la primera moneda).
 
@@ -284,5 +286,7 @@ Las pisadas de los NPCs suenan en `step_npcs` (`frame.rs`): guarda `Npc::footfal
 
 - [`client_path`](state.rs) — De dónde se pide el manifiesto, según la plataforma (dos definiciones con `#[cfg]`): `./` en WASM; en nativo, la ruta tal cual si existe junto al CWD (desarrollo), y desde `Contents/Resources` del bundle cuando corre dentro de un `.app` (`crate::app`).
   - Firma: `fn client_path(path: &str) -> String {`
+
+**Lista de construir:** `Game::building` guarda `data/building.json` ya validado; `state.rs` lo carga después del combate y enseña a los items a desmontarlo.
 
 **Cartera:** `draw_economy` la pinta si hay monedas y la oculta con la mochila o la tienda abiertas (`shows_wallet`), porque en el móvil sus paneles llegan a ese sitio; la tienda ya enseña la cuenta.

@@ -97,6 +97,31 @@ pub struct EntityShape {
     /// One square over the middle of the whole footprint instead of one per cell.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub whole_collision: bool,
+    /// The sides of its cell its collision reaches, as thick as it is: a fence runs, it is not a post.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub arms: Vec<CollisionArm>,
+}
+
+/// A side of a cell the collision of what stands on it reaches: towards `+x`, `-x`, `+y` or `-y`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum CollisionArm {
+    Px,
+    Mx,
+    Py,
+    My,
+}
+
+impl CollisionArm {
+    /// The way it goes from the middle of the cell.
+    pub const fn step(self) -> (f64, f64) {
+        match self {
+            Self::Px => (1.0, 0.0),
+            Self::Mx => (-1.0, 0.0),
+            Self::Py => (0.0, 1.0),
+            Self::My => (0.0, -1.0),
+        }
+    }
 }
 
 fn one_row() -> i32 {
