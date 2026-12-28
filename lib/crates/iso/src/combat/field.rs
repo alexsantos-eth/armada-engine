@@ -1,7 +1,9 @@
 use std::cmp::Ordering;
 use std::collections::BinaryHeap;
 
+use super::raider::column_of;
 use crate::grid::WorldCoord;
+use crate::projection::GridPoint;
 
 /// What a raid needs to know of the world: the dry level of a column and what stands in the way.
 pub trait ArenaGround {
@@ -68,6 +70,22 @@ impl ArenaMap {
     pub fn opens(&self, cell: WorldCoord, from: i32) -> bool {
         self.level(cell)
             .is_some_and(|level| (level - from).abs() <= 1)
+    }
+
+    /// Where someone at `at` ends up going `(dx, dy)`, sliding along whatever closes the way.
+    pub fn slide(&self, (at, level): (GridPoint, f64), (dx, dy): (f64, f64)) -> Option<GridPoint> {
+        let here = column_of(at);
+        let from = self.level(here).unwrap_or(level.round() as i32);
+        [(dx, dy), (dx, 0.0), (0.0, dy)]
+            .into_iter()
+            .map(|(dx, dy)| GridPoint {
+                x: at.x + dx,
+                y: at.y + dy,
+            })
+            .find(|to| {
+                let cell = column_of(*to);
+                cell == here || self.opens(cell, from)
+            })
     }
 }
 

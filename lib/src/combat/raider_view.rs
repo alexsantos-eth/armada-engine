@@ -1,18 +1,11 @@
 use std::collections::HashMap;
 
 use iso::combat::{FALL_TICKS, HURT_TICKS, RISE_TICKS, Raider, RaiderAct, RaiderKind};
-use iso::player::physics::get_player_facing;
 use iso::projection::GridPoint;
 
+use super::gait::Gait;
 use crate::player::body_motion::BodyScale;
 
-/// Facings a sheet draws, and the real milliseconds a raider takes to turn one of them.
-const FACINGS: i32 = 16;
-const TURN_MS: f64 = 34.0;
-/// Columns a raider of the player's size covers in a whole walk cycle.
-const STRIDE: f64 = 1.15;
-/// Columns of the walk sheet after the standing one.
-const WALK_POSES: usize = 8;
 /// Ticks a hit has a light raider thrown back, out of the ones it shows.
 const FLINCH_TICKS: u32 = 4;
 /// Ticks a beaten raider is in the air, and how high it goes, in blocks.
@@ -40,19 +33,10 @@ pub(crate) enum RaiderSheet {
     Fall,
 }
 
-#[derive(Clone, Copy, Debug)]
-struct View {
-    facing: i32,
-    turning_ms: f64,
-    walked: f64,
-    drawn_at: GridPoint,
-    seen: bool,
-}
-
 /// The animation of every raider on show, by id.
 #[derive(Debug, Default)]
 pub(crate) struct RaiderViews {
-    views: HashMap<u64, View>,
+    views: HashMap<u64, Gait>,
 }
 
 /// The column of the strike sheet `tick` ticks into a blow: guard, wind-up, the hit twice, the way back.
@@ -128,22 +112,12 @@ impl RaiderViews {
         at: GridPoint,
         (size, alpha, elapsed_ms): (f64, f64, f64),
     ) -> RaiderPose {
-        let heading = get_player_facing(raider.heading).unwrap_or(0) as i32;
-        let view = self.views.entry(raider.id).or_insert(View {
-            facing: heading,
-            turning_ms: 0.0,
-            walked: (raider.id % 8) as f64 * STRIDE / 8.0,
-            drawn_at: at,
-            seen: true,
-        });
-        let moved = (at.x - view.drawn_at.x).hypot(at.y - view.drawn_at.y);
-        view.drawn_at = at;
-        view.seen = true;
-        view.turn(heading, elapsed_ms);
+        let gait = self
+            .views
+            .entry(raider.id)
+            .or_insert_with(|| Gait::new(raider.id, raider.heading, at));
+        let moved = gait.step(raider.heading, at, elapsed_ms);
         let walking = raider.act == RaiderAct::Chasing && moved > 1e-4;
-        if walking {
-            view.walked += moved / size;
-        }
         let flinches = raider.hurt > HURT_TICKS - FLINCH_TICKS
             && !matches!(raider.kind, RaiderKind::Brute | RaiderKind::King);
         let mut lift = 0.0;
@@ -155,16 +129,12 @@ impl RaiderViews {
                 (RaiderSheet::Fall, fall_pose(ticks))
             }
             RaiderAct::Chasing if flinches => (RaiderSheet::Fall, 0),
-            _ if walking => {
-                let share = (view.walked / STRIDE).fract();
-                let step = (share * WALK_POSES as f64) as usize;
-                (RaiderSheet::Walk, 1 + step.min(WALK_POSES - 1))
-            }
+            _ if walking => (RaiderSheet::Walk, gait.stride(moved, size)),
             _ => (RaiderSheet::Walk, 0),
         };
         RaiderPose {
             sheet,
-            facing: view.facing as usize,
+            facing: gait.facing(),
             pose,
             scale: body_scale(raider, alpha),
             lift,
@@ -174,22 +144,6 @@ impl RaiderViews {
     /// Drops the view of whoever was not drawn since [`RaiderViews::begin`].
     pub(crate) fn finish(&mut self) {
         self.views.retain(|_, view| view.seen);
-    }
-}
-
-impl View {
-    /// Turns towards `target` by the shorter way round, one facing every [`TURN_MS`].
-    fn turn(&mut self, target: i32, elapsed_ms: f64) {
-        if self.facing == target {
-            self.turning_ms = 0.0;
-            return;
-        }
-        self.turning_ms += elapsed_ms.max(0.0);
-        let steps = (self.turning_ms / TURN_MS).floor();
-        self.turning_ms -= steps * TURN_MS;
-        let apart = (target - self.facing + FACINGS / 2).rem_euclid(FACINGS) - FACINGS / 2;
-        let step = (steps as i32).min(apart.abs()) * apart.signum();
-        self.facing = (self.facing + step).rem_euclid(FACINGS);
     }
 }
 

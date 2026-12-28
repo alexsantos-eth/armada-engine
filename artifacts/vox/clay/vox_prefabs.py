@@ -587,6 +587,17 @@ def spire_head(color, loosed=False):
     return out
 
 
+def mine_shell(color):
+    """The shell of a mine: a flat drum under a low dome, a ring of blunt horns round it and the glowing cap
+    that is stepped on. 50 x 50 x 26."""
+    horn = CUT if color == COCONUT else STEEL
+    out = [rod(0, 0, 0, 40, 8, color, 2.4), blob(0, 0, 8, 35, 35, 26, color), rod(0, 0, 6, 42, 3.4, SOOT, 1.2)]
+    for turn in range(0, 360, 60):
+        c, s = math.cos(math.radians(turn + 15)), math.sin(math.radians(turn + 15))
+        out += [stick((c * 13, s * 13, 14), (c * 21, s * 21, 20), 6, horn, 2)]
+    return out + [rod(0, 0, 18, 15, 5, SOOT, 1.4), rod(0, 0, 21, 10, 4.4, FIRE, 1.6)]
+
+
 def torch_cup(color):
     """An iron fire cup for a post's head: a narrow foot, a flaring bowl and glowing coals heaped
     just over its rim. 14 x 14 x 13; the flame itself is drawn by the game."""
@@ -1129,6 +1140,7 @@ PIECES = {
     "resin": (resin, {"": AMBER}),
     "stake": (stake, {"wood": CUT, "steel": STEEL, "copper": COPPER_BRIGHT}),
     "crystal": (crystal, {"": AMBER}),
+    "mine_shell": (mine_shell, {"coconut": COCONUT, "iron": IRON, "copper": COPPER_BRIGHT}),
     "torch_cup": (torch_cup, {"": IRON}),
     "bowl": (bowl, {"": IRON}),
     "fire_bowl": (fire_bowl, {"timber": IRON, "steel": STEEL, "copper": COPPER}),

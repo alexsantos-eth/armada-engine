@@ -43,6 +43,7 @@ pub fn place_decor(
     for blueprint in &catalog.entities {
         let zero_collision = blueprint.shape.collision.iter().all(|&size| size <= 0.0);
         if blueprint.npc.is_some()
+            || blueprint.placement.by_hand
             || !zero_collision
             || blueprint.placement.additional_surfaces.is_empty()
         {

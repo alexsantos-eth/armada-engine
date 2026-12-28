@@ -15,6 +15,8 @@ const BEACON_MEND: f64 = 0.12;
 const BREATH_WIDE: f64 = 0.72;
 /// Ticks the fire of a tower lasts on a raider.
 const BREATH_BURNS: u32 = 48;
+/// How far a mine throws whoever it blows up, in columns.
+const BLAST_PUSH: f64 = 0.8;
 /// Columns a bolt leaps between two raiders, and the share of its damage each leap keeps.
 pub const BOLT_LEAP: f64 = 2.8;
 const BOLT_KEEPS: f64 = 0.8;
@@ -45,7 +47,8 @@ impl Combat {
                     }
                 }
                 StructureKind::ResinTotem => self.pulse(index, &one, stats),
-                StructureKind::Barricade => {}
+                StructureKind::Barricade | StructureKind::Camp => {}
+                StructureKind::Mine => self.trip(index, &one, stats),
                 StructureKind::FlameTower => self.breathe(index, &one, stats),
                 StructureKind::AmberSpire => self.discharge(index, &one, stats),
                 StructureKind::DartTower => self.shoot(index, &one, stats, ShotKind::Dart),
@@ -73,6 +76,31 @@ impl Combat {
                 radius: stats.range,
             });
         }
+    }
+
+    /// A mine's turn: loaded and stepped on, it blows up everyone around and starts loading again.
+    fn trip(&mut self, index: usize, one: &Structure, stats: &StructureLevel) {
+        if one.cooldown > 0 || self.nearest(one.at(), stats.range, 1).is_empty() {
+            return;
+        }
+        let masonry = self.hero.masonry(one.kind);
+        self.events.push(CombatEvent::Blasted {
+            cell: one.cell,
+            radius: stats.splash,
+        });
+        for raider in self.nearest(one.at(), stats.splash, usize::MAX) {
+            self.strike(
+                raider,
+                stats.damage * masonry,
+                one.at(),
+                (BLAST_PUSH, Blow::Blast),
+            );
+            if stats.burn > 0.0 {
+                self.afflict(raider, Ailment::Burn, stats.burn * masonry, BREATH_BURNS);
+            }
+            self.afflict(raider, Ailment::Daze, 0.0, stats.daze);
+        }
+        self.structures[index].cooldown = stats.cooldown;
     }
 
     /// Has the defence at `index` look at `target`, and tells whether it can strike it now.

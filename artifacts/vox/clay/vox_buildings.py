@@ -22,7 +22,7 @@ import sys
 from vox_models import M, put, run
 import math
 
-from vox_prefabs import AMBER, COPPER_BRIGHT, IRON, PLANK, shard, stick, rod, SOOT, TIMBER, WELL_WATER, bent, blob, box, disc, rot_z, matmul, moved, piece, posed, rot_x, rot_y, ship, spun, turned
+from vox_prefabs import AMBER, COPPER_BRIGHT, FIRE, IRON, PLANK, shard, stick, rod, SOOT, TIMBER, WELL_WATER, ball, bent, blob, box, disc, rot_z, matmul, moved, piece, posed, rot_x, rot_y, ship, spun, turned
 
 
 def cells(n):
@@ -759,6 +759,35 @@ def amber_spire(level, bare=False):
     return (out, (0, 0, SPIRE_Z)) if bare else out + put("spire_head", 0, 0, SPIRE_Z, METALS[level - 1])
 
 
+def mine(level):
+    """mine_<level>: a horned shell lying on the ground, wedged with stones. Level 2 is of iron, with embers
+    round it; 3 is of copper, with amber teeth between them."""
+    out = put("mine_shell", 0, 0, 0, ("coconut", "iron", "copper")[level - 1])
+    out += put("pebble_m", 30, -14, 0) + put("pebble_s", -16, 32, 0) + put("pebble_s", -34, -8, 0)
+    if level > 1:
+        for x, y in ((26, 12), (-8, 28), (-28, 8), (8, -28)):
+            out += put("stone_small", x, y, 0, "dark") + [ball(x + 2, y + 2, 9, 9, 9, 6, FIRE)]
+    if level == 3:
+        for x, y, turn in ((22, 24, 45), (-24, 24, 135), (24, -24, -45)):
+            out += shard(x, y, 0, 25, 9, AMBER, 24, turn)
+    return out
+
+
+def camp(level):
+    """camp_<level>: the helpers' round hut, sand stone under a stepped thatch cap. Each level leaves outside
+    the trade of who moves in: a basket of coconuts, a cauldron, an anvil; 3 has a tile cap and a flag."""
+    cap = ("thatch", "turf", "tile")[level - 1]
+    out = walls(2, 2, 0, 1, "sand", name="stone_block") + walls(2, 2, 28, 1, "sand", name="stone_half")
+    out += pyramid([3, 3, 2, 2, 1], 38, cap) + put("stone_small", 0, 0, 98, "sand")
+    out += face_x("door", side(2), 0, 0) + face_y("window", 0, side(2), 12, "lit")
+    out += put("bucket", -14, 42, 0) + put("coconut", -17, 40, 11) + put("coconut", -11, 44, 11) + put("coconut", -14, 42, 16)
+    if level > 1:
+        out += put("cauldron", 46, 26, 0)
+    if level > 2:
+        out += put("anvil", 18, 44, 0) + stack("rod", 0, 0, 108, 2, "", 14) + put("flag", 2, 0, 118, "red")
+    return out
+
+
 def beacon():
     """beacon_1: the camp's light, an iron bowl of coals on a plinth cut with blue runes. The coals are
     where the brazier's are, so the game lights it alike."""
@@ -1192,6 +1221,12 @@ MODELS = {
     "amber_spire_1": (lambda: amber_spire(1), (1, 1, 2), "defence/block_amber_spire_1.png"),
     "amber_spire_2": (lambda: amber_spire(2), (1, 1, 2), "defence/block_amber_spire_2.png"),
     "amber_spire_3": (lambda: amber_spire(3), (1, 1, 2), "defence/block_amber_spire_3.png"),
+    "mine_1": (lambda: mine(1), (1, 1, 1), "defence/block_mine_1.png"),
+    "mine_2": (lambda: mine(2), (1, 1, 1), "defence/block_mine_2.png"),
+    "mine_3": (lambda: mine(3), (1, 1, 1), "defence/block_mine_3.png"),
+    "camp_1": (lambda: camp(1), (1, 1, 2), "defence/block_camp_1.png"),
+    "camp_2": (lambda: camp(2), (1, 1, 2), "defence/block_camp_2.png"),
+    "camp_3": (lambda: camp(3), (1, 1, 2), "defence/block_camp_3.png"),
     "beacon_1": (beacon, (1, 1, 1), "defence/block_beacon_1.png"),
 }
 

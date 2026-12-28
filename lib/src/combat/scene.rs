@@ -19,7 +19,7 @@ use crate::effects::flame::{light_by_day, push_fire};
 use crate::effects::soft_glow;
 use crate::effects::wisp::Hunt;
 use crate::game::Game;
-use crate::game::config::{RAIDER_SCALE, raider_art};
+use crate::game::config::{HELPER_SCALE, HELPER_SIZE, RAIDER_SCALE, helper_art, raider_art};
 use crate::game::frame::FrameView;
 use crate::game::ground::WaterField;
 use crate::game::scene::{Figure, PieceShadow, player_feet, scale_player_layout};
@@ -75,6 +75,7 @@ impl Game {
         }
         let alpha = self.stepper.interpolation_alpha();
         self.collect_raiders(view, water, alpha);
+        self.collect_helpers(view, water, alpha);
         self.collect_flying(view, alpha);
         self.collect_sparks(view, alpha);
         self.collect_boons(view, alpha);
@@ -273,6 +274,48 @@ impl Game {
             }
         }
         self.combat.views.finish();
+    }
+
+    /// Queues those who help the player.
+    fn collect_helpers(&mut self, view: &FrameView, water: &WaterField, alpha: f64) {
+        let projection = view.projection;
+        let phase = self.baked_phase();
+        for index in 0..self.combat.fight.helpers().len() {
+            let helper = &self.combat.fight.helpers()[index];
+            let (at, level) = helper.shown(alpha);
+            let pose = self
+                .combat
+                .helpers
+                .advance(helper, at, (HELPER_SIZE, view.frame_ms));
+            let art = helper_art(helper.kind);
+            let Some(sheet) = self
+                .atlas
+                .sheet(if pose.works { art.work } else { art.walk })
+            else {
+                continue;
+            };
+            let feet = player_feet(at, level, projection);
+            let layout = ink_layout(feet, sheet.ink.scaled(HELPER_SCALE), projection.tile_width);
+            let chunk = to_chunk_coord(get_player_column(at));
+            if !self.manager.is_visible(chunk) || !SpriteAtlas::on_screen(layout) {
+                continue;
+            }
+            let figure = Figure {
+                texture: sheet.texture,
+                frame: sheet.frame(pose.facing, pose.pose),
+                layout,
+                feet,
+                at,
+                elevation: level,
+                lift: 0.0,
+                tint: Color::new(1.0, 1.0, 1.0, 1.0),
+            };
+            self.push_figure(figure, water, (projection, phase));
+            if self.night_share > 0.0 {
+                self.push_night_glow((at, level), art.glow, HELPER_SIZE, projection);
+            }
+        }
+        self.combat.helpers.keep(self.combat.fight.helpers());
     }
 
     /// Queues the faint light at the feet of a raider at night, so its dark clay still reads.

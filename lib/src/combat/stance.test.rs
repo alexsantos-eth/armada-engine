@@ -82,3 +82,15 @@ fn a_stance_keeps_the_foot_where_it_is() {
     assert_eq!((drawn.x, drawn.y), (5.0, 20.0));
     assert_eq!(drawn.y + drawn.height, 40.0);
 }
+
+#[test]
+fn a_spent_mine_lies_flat_and_comes_up_when_it_is_loaded() {
+    let mut one = tower(StructureKind::Mine);
+    assert_eq!(stance_of(&one, (0.0, 1.0), PROJECTION), None);
+    one.cooldown = 100;
+    let spent = stance_of(&one, (0.0, 1.0), PROJECTION).unwrap();
+    assert_eq!(spent.scale.y, SPENT);
+    one.cooldown = 1;
+    let loaded = stance_of(&one, (1.0, 1.0), PROJECTION).unwrap();
+    assert!((loaded.scale.y - 1.0).abs() < 1e-9);
+}

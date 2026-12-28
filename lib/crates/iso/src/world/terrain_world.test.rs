@@ -109,6 +109,7 @@ fn road_enabled_structures_materialize_paths_without_overwriting_their_footprint
             additional_surfaces: vec![],
             road_access: true,
             excluded_surfaces: vec![],
+            by_hand: false,
         },
     };
     let entities = [
@@ -180,6 +181,7 @@ fn the_road_carves_through_a_zero_collision_prop_and_keeps_it_on_the_path() {
             additional_surfaces: vec![],
             road_access: true,
             excluded_surfaces: vec![],
+            by_hand: false,
         },
     };
     let rock = EntityBlueprint {
@@ -209,6 +211,7 @@ fn the_road_carves_through_a_zero_collision_prop_and_keeps_it_on_the_path() {
             additional_surfaces: vec![TerrainMaterial::Path],
             road_access: false,
             excluded_surfaces: vec![],
+            by_hand: false,
         },
     };
     let entities = [

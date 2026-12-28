@@ -270,18 +270,8 @@ impl Raider {
 
     /// Moves it by `(dx, dy)`, sliding along whatever closes the way.
     pub fn push_by(&mut self, map: &ArenaMap, dx: f64, dy: f64) {
-        let here = column_of(self.at);
-        let level = map.level(here).unwrap_or(self.level.round() as i32);
-        for (dx, dy) in [(dx, dy), (dx, 0.0), (0.0, dy)] {
-            let to = GridPoint {
-                x: self.at.x + dx,
-                y: self.at.y + dy,
-            };
-            let cell = column_of(to);
-            if cell == here || map.opens(cell, level) {
-                self.at = to;
-                return;
-            }
+        if let Some(to) = map.slide((self.at, self.level), (dx, dy)) {
+            self.at = to;
         }
     }
 

@@ -35,6 +35,7 @@ fn catalog() -> EntityCatalog {
                 additional_surfaces: vec![],
                 road_access: false,
                 excluded_surfaces: vec![],
+                by_hand: false,
             },
         }],
     }
@@ -531,6 +532,7 @@ mod editing {
                 additional_surfaces: vec![],
                 road_access: false,
                 excluded_surfaces: vec![],
+                by_hand: false,
             },
         };
         let entity = crate::entities::Entity::new(5, 6, &blueprint, 0);
@@ -574,6 +576,7 @@ mod editing {
                 additional_surfaces: vec![],
                 road_access: false,
                 excluded_surfaces: vec![],
+                by_hand: false,
             },
         };
         assert!(!manager.put_entity(crate::entities::Entity::new(0, 0, &blueprint, 0)));

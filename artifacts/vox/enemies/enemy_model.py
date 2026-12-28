@@ -131,7 +131,7 @@ def rgb(colour):
 
 def repainted(v, colour, weight, paint):
     """The skin's colours swapped by what each vertex is: the fur, the face, or the eyes."""
-    fur, face, eye = (rgb(c) for c in paint)
+    fur, face, eye = (rgb(c) for c in paint[:3])
     light = colour.mean(axis=1)
     out = np.empty_like(colour)
     # How far a colour is from the fur towards the face: the face is lighter and paler.
@@ -142,7 +142,7 @@ def repainted(v, colour, weight, paint):
     black = np.clip((0.42 - light) / 0.2, 0, 1)[:, None] * front[:, None]
     out = out * (1 - black) + eye * black
     dot = front & (colour.min(axis=1) > 0.88) & (np.abs(v[:, 1]) < 32) & (v[:, 2] > 135) & (v[:, 2] < 154)
-    out[dot] = rgb(INK)
+    out[dot] = rgb(paint[3] if len(paint) > 3 else INK)
     return np.clip(out, 0, 1)
 
 
@@ -227,7 +227,7 @@ def cloud_of(kind):
 def poses(kind, sheet, column):
     """The player's pose for a cell, the arms of the walk held the way the raider holds them."""
     if sheet == "strike":
-        return pc.pose("claw", column)
+        return pc.pose(KINDS[kind]().get("clip", "claw"), column)
     if sheet == "fall":
         return pc.pose("hurt", 0) if column == 0 else pc.pose("fall", column - 1)
     parts = pw.pose(0.0, False) if column == 0 else pw.pose((column - 1) / pw.FRAMES, True)
@@ -247,6 +247,12 @@ def render_cell(job):
 
 COLUMNS = {"walk": pw.FRAMES + 1, "strike": len(pc.CLIPS["claw"]),
            "fall": 1 + len(pc.CLIPS["fall"])}
+
+
+def columns_of(kind):
+    """The sheets of `kind` and the columns of each: a helper never falls and strikes its own way."""
+    clip = KINDS[kind]().get("clip")
+    return dict(COLUMNS, strike=len(pc.CLIPS[clip])) if clip else COLUMNS
 
 
 def draw(kind):

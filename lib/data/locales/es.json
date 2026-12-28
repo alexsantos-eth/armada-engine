@@ -325,6 +325,14 @@
     "amber_spire": {
       "name": "Aguja de ámbar",
       "about": "Rayo que salta entre varios"
+    },
+    "mine": {
+      "name": "Mina",
+      "about": "Explota al pisarla y se recarga"
+    },
+    "camp": {
+      "name": "Cabaña",
+      "about": "Un ayudante más por nivel"
     }
   },
   "build": {

@@ -6,6 +6,7 @@ use iso::services::SoundEvent;
 use super::bars::Bar;
 use super::feeling::Feeling;
 use super::fx::Fx;
+use super::helper_view::HelperViews;
 use super::menu::LevelMenu;
 use super::raider_view::RaiderViews;
 use super::toss::Toss;
@@ -30,6 +31,7 @@ pub(crate) struct Front {
     /// Whether raids come at all: not in the editor nor in a scripted scene that asks for none.
     pub(crate) live: bool,
     pub(crate) views: RaiderViews,
+    pub(crate) helpers: HelperViews,
     /// What the fight throws into the air.
     pub(crate) fx: Fx,
     /// The throw the player is in the middle of.
@@ -62,6 +64,7 @@ impl Front {
             fight,
             live,
             views: RaiderViews::default(),
+            helpers: HelperViews::default(),
             fx: Fx::default(),
             toss: Toss::default(),
             turrets: Turrets::default(),

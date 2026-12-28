@@ -44,6 +44,8 @@ pub enum StructureKind {
     DartTower,
     /// A row of stakes that holds the raiders and stings whoever strikes it.
     Barricade,
+    /// A shell on the ground that blows up under whoever steps on it, and loads itself again.
+    Mine,
     /// Slow boulders that burst on a group.
     BoulderTower,
     /// A bowl of coals that breathes fire over whoever comes close.
@@ -52,20 +54,39 @@ pub enum StructureKind {
     ResinTotem,
     /// An amber crystal whose bolts leap from raider to raider.
     AmberSpire,
+    /// The hut of the helpers that go with the player, one more each level.
+    Camp,
     /// The camp's light: it heals, doubles the spoils and is where a fallen player wakes.
     Beacon,
 }
 
 /// Every structure, in the order the build list shows them.
-pub const STRUCTURE_KINDS: [StructureKind; 7] = [
+pub const STRUCTURE_KINDS: [StructureKind; 9] = [
     StructureKind::DartTower,
     StructureKind::Barricade,
+    StructureKind::Mine,
     StructureKind::BoulderTower,
     StructureKind::FlameTower,
     StructureKind::ResinTotem,
     StructureKind::AmberSpire,
+    StructureKind::Camp,
     StructureKind::Beacon,
 ];
+
+/// Those who live in a camp, each with its trade.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum HelperKind {
+    /// Throws stones at the raiders.
+    Slinger,
+    /// Cures the wounds and the ailments of the player.
+    Healer,
+    /// Repairs what the raiders crack, also in the middle of a raid.
+    Mason,
+}
+
+/// Every helper, in the order a camp takes them in.
+pub const HELPER_KINDS: [HelperKind; 3] =
+    [HelperKind::Slinger, HelperKind::Healer, HelperKind::Mason];
 
 impl StructureKind {
     /// The key of its texts: `structure.<key>` and `structure.<key>.about`.
@@ -73,12 +94,19 @@ impl StructureKind {
         match self {
             Self::DartTower => "dart_tower",
             Self::Barricade => "barricade",
+            Self::Mine => "mine",
             Self::BoulderTower => "boulder_tower",
             Self::FlameTower => "flame_tower",
             Self::ResinTotem => "resin_totem",
             Self::AmberSpire => "amber_spire",
+            Self::Camp => "camp",
             Self::Beacon => "beacon",
         }
+    }
+
+    /// Whether the raiders go for it; they walk over a mine without seeing it.
+    pub const fn tempts(self) -> bool {
+        !matches!(self, Self::Mine)
     }
 }
 
@@ -175,6 +203,9 @@ pub struct StructureLevel {
     /// Ticks its bolt leaves a raider dazed.
     #[serde(default)]
     pub daze: u32,
+    /// Health each cure of its healer gives the player.
+    #[serde(default)]
+    pub mend: f64,
     /// Damage to whoever strikes it.
     #[serde(default)]
     pub thorns: f64,
@@ -249,6 +280,7 @@ fn level_is_sound(level: &StructureLevel) -> bool {
         && level.burn >= 0.0
         && level.venom >= 0.0
         && level.thorns >= 0.0
+        && level.mend >= 0.0
         && !level.cost.is_empty()
         && level.cost.iter().all(|cost| cost.amount > 0)
 }

@@ -33,6 +33,7 @@ fn entities() -> EntityCatalog {
             additional_surfaces: vec![],
             road_access: false,
             excluded_surfaces: vec![],
+            by_hand: false,
         },
     };
     EntityCatalog {
@@ -414,6 +415,7 @@ fn a_pier_grows_at_the_water_edge() {
                 additional_surfaces: vec![],
                 road_access: false,
                 excluded_surfaces: vec![],
+                by_hand: false,
             },
         }],
     };
@@ -725,6 +727,7 @@ fn a_blueprint_grows_on_an_additional_surface() {
                 additional_surfaces: vec![TerrainMaterial::Path],
                 road_access: false,
                 excluded_surfaces: vec![],
+                by_hand: false,
             },
         }],
     };

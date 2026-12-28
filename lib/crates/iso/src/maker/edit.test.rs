@@ -37,6 +37,7 @@ fn blueprint(id: &str, length: i32, axis: EntityLengthAxis) -> EntityBlueprint {
             additional_surfaces: vec![],
             road_access: false,
             excluded_surfaces: vec![],
+            by_hand: false,
         },
     }
 }

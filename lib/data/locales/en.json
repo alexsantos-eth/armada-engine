@@ -325,6 +325,14 @@
     "amber_spire": {
       "name": "Amber spire",
       "about": "A bolt that leaps between them"
+    },
+    "mine": {
+      "name": "Mine",
+      "about": "Blows up underfoot, then reloads"
+    },
+    "camp": {
+      "name": "Hut",
+      "about": "One more helper each level"
     }
   },
   "build": {

@@ -23,3 +23,16 @@ fn every_raider_has_its_own_sheets() {
         seen.push(art.walk);
     }
 }
+
+#[test]
+fn every_helper_has_its_own_sheets_in_the_atlas() {
+    let manifest = include_str!("../../content/json/assets.manifest.json");
+    for kind in iso::combat::HELPER_KINDS {
+        let art = helper_art(kind);
+        assert_ne!(art.walk, art.work);
+        for sheet in [art.walk, art.work] {
+            let grid = sheet.replace(".png", ".json");
+            assert!(manifest.contains(&grid), "{sheet} is not packed");
+        }
+    }
+}

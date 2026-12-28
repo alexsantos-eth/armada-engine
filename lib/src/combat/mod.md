@@ -12,6 +12,8 @@ Las hordas y las defensas en pantalla. Las reglas viven en [`iso::combat`](../..
 - **La llama** viaja de verdad: `wisp_hunt` dice a `effects::Wisp` dónde está peleando y se crece al golpear.
 - **Defensas** (`stance.rs`). Se montan con sus propias piezas (`harvest::Assembly`), rebotan al acabar, retroceden y se inclinan al disparar, tiemblan al recibir y al caer estallan en sus piezas con una explosión.
 - **Torres que apuntan** (`turret.rs`). La torre de dardos, la catapulta, el brasero y la aguja de ámbar se dibujan en dos sprites: el cuerpo quieto y su máquina, que gira hacia el enemigo al que va a disparar (`Structure::aim`) por el camino corto y en 16 direcciones, tensada o recién soltada. El retroceso lo lleva la máquina; el cuerpo solo un poco (`BODY_KICK`). El sprite entero (`lib/assets/defence/`) queda para el icono, las piezas y la sombra. El arte sale de `artifacts/vox/clay/vox_turrets.py`.
+- **Minas** (`stance.rs`). Gastada, la mina se dibuja aplastada contra el suelo y rebota cuando vuelve a estar cargada; al estallar usa la explosión de la catapulta.
+- **Ayudantes** (`helper_view.rs`). Dos hojas cada uno (`lib/assets/helper-*/{walk,strike}`, de `artifacts/vox/enemies/helper_model.py`): andar y su oficio. Son más pequeños que el jugador (`HELPER_SIZE`), aparecen y se van con una nube de polvo, y también pasan por `push_figure`. La piedra del hondero no mueve el brazo del jugador.
 - **Botín y potenciadores.** Lo que suelta un enemigo sale volando de él y queda como un drop más (`leave_loot`); la fruta, el imán y la bomba flotan sobre su luz y parpadean antes de irse (`collect_boons`). Las brasas del rastro arden en el suelo (`collect_embers`).
 - **Desmontar.** Pegado a una defensa, el botón de acción dice «Desmontar»; al acabar cae en piezas que llevan los materiales (`game::frame::fell`) y lo que ninguna pieza representa salta al suelo (`leave_loot`).
 - **Menú de mejora** (`menu.rs`). Al subir de nivel el juego se detiene y ofrece tres tarjetas; se elige con un toque, con `1`–`3` o con flechas e `Intro`. No acepta toques los primeros `GUARD_MS` para no elegir sin querer.
@@ -39,6 +41,11 @@ Las hordas y las defensas en pantalla. Las reglas viven en [`iso::combat`](../..
 - [`turret_layers`](scene.rs) — El cuerpo y la máquina de una torre que apunta, ya colocados.
 - [`structure_stance`](scene.rs), [`is_going_up`](scene.rs) — Cómo se planta una defensa este fotograma y si aún se está montando (entonces no se dibuja entera).
 - [`fight_lamps`](scene.rs), [`wisp_hunt`](scene.rs) — Las luces del combate y dónde pelea la llama.
+
+### `gait.rs`, `helper_view.rs`
+
+- [`Gait`](gait.rs) — Cómo gira y anda en pantalla cualquier figura de la pelea: `step`, `facing` y `stride`.
+- [`HelperViews`](helper_view.rs), [`HelperPose`](helper_view.rs), [`work_pose`](helper_view.rs) — Hoja, dirección y pose de cada ayudante.
 
 ### `raider_view.rs`
 

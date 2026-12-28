@@ -55,6 +55,7 @@ fn catalog() -> EntityCatalog {
                     additional_surfaces: vec![],
                     road_access: false,
                     excluded_surfaces: vec![],
+                    by_hand: false,
                 },
             },
             EntityBlueprint {
@@ -84,6 +85,7 @@ fn catalog() -> EntityCatalog {
                     additional_surfaces: vec![],
                     road_access: true,
                     excluded_surfaces: vec![],
+                    by_hand: false,
                 },
             },
         ],

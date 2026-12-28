@@ -390,6 +390,10 @@ volar, tocar el suelo y tendido), en 16 direcciones y a 0,8 de su resolución; e
 agranda (`RAIDER_SCALE`). `python3 enemy_model.py --cell grunt walk 14 3 out.png` pinta una celda para mirarla;
 sin argumentos salen todas las hojas en `lib/assets/raider-<tipo>/`. Después, `scripts/build-atlas.sh`.
 
+`helper_model.py`, a su lado, hace igual a los **ayudantes** de la cabaña (hondero, curandera y albañil): ojos y
+orejas del mono, ropa de su oficio, solo `walk` y `strike`, a 0,6 de la resolución del jugador
+(`lib/assets/helper-<tipo>/`, `HELPER_SCALE`).
+
 ### La gallina y la gallina marrón (NPC de poblado)
 
 Las gallinas se dibujan con el renderer de arcilla del jugador (`artifacts/vox/player/player_render.py`,
