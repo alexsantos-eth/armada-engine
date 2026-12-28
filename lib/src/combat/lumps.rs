@@ -2,27 +2,26 @@ use iso::combat::{Shot, ShotKind, Spark};
 use iso::player::voxel_faces;
 use iso::projection::{GridPoint, ProjectionConfig};
 
-use crate::assets::sprites::{SpriteDraw, scene_key};
+use crate::assets::sprites::SpriteDraw;
 use crate::effects::fire::{VoxelAt, colour};
 use crate::effects::flame::{push_blob, screen_of, star};
 use crate::effects::soft_glow;
-use crate::game::config::ENTITY_LAYER;
 use crate::player::dust_view::{colours, offset};
 
-use super::fx::{FIRE, over, push_ember};
+use super::fx::{FIRE, key_of, over, push_ember};
 
 /// The size of a stone's light and of its red-hot body, in tiles, and the body's tones, `0xRRGGBB`.
 const EMBER: (f64, f64) = (0.095, 0.12);
 const EMBER_TONES: [u32; 3] = [0xffd870, 0xff9a30, 0xe86a1c];
 /// The lumps of a dart from its feathers to its point: how far behind the tip, their size and their clay.
 const DART: [(f64, f64, u32); 7] = [
-    (0.28, 0.056, 0xe2492f),
-    (0.24, 0.052, 0xf4e6c8),
-    (0.19, 0.04, 0xb07a45),
-    (0.145, 0.04, 0xb07a45),
-    (0.1, 0.04, 0xb07a45),
-    (0.055, 0.046, 0x8d95a3),
-    (0.015, 0.034, 0x5d6472),
+    (0.2, 0.042, 0xe2492f),
+    (0.17, 0.038, 0xf4e6c8),
+    (0.135, 0.028, 0xb07a45),
+    (0.105, 0.028, 0xb07a45),
+    (0.075, 0.028, 0xb07a45),
+    (0.042, 0.033, 0x8d95a3),
+    (0.012, 0.025, 0x5d6472),
 ];
 /// The tones of a spark by what it is worth: a common raider's, a brute's and the king's.
 const SPARK_TONES: [(u32, u32); 3] = [
@@ -62,13 +61,7 @@ pub(crate) fn lump(one: Lump, projection: ProjectionConfig) -> SpriteDraw {
         projection.tile_height,
         projection.elevation_step.unwrap_or(projection.tile_height),
     );
-    let key = scene_key(
-        point.x,
-        point.y,
-        one.height,
-        ENTITY_LAYER,
-        projection.tile_height,
-    );
+    let key = key_of(point, one.size, projection);
     SpriteDraw::voxel(key, offset(faces, x, y), colours(one.colour, one.alpha))
 }
 
@@ -114,7 +107,7 @@ pub(crate) fn collect_shot(
         ShotKind::Stone => {
             let (at, height) = shot.shown(alpha);
             let at = over(at, height);
-            let key = scene_key(at.x, at.y, height, ENTITY_LAYER, projection.tile_height);
+            let key = key_of(at, EMBER.0 * 2.0, projection);
             push_ember((key, at), EMBER.0, FIRE, projection, emissive);
             let middle = VoxelAt {
                 height: height - EMBER.1 / 2.0,

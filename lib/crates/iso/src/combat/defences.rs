@@ -6,6 +6,8 @@ use super::shots::{Launch, ShotKind};
 use super::structures::Structure;
 use crate::projection::GridPoint;
 
+/// Columns past its range a tower already looks at whoever comes.
+const LOOKOUT: f64 = 2.0;
 /// Health the beacon gives back a tick to a player in its light.
 const BEACON_MEND: f64 = 0.12;
 /// How wide the breath of a flame tower opens: the cosine of half its angle.
@@ -71,14 +73,22 @@ impl Combat {
         }
     }
 
-    /// A tower's turn: once it is loaded, a shot at the nearest raider.
+    /// Has the defence at `index` look at `target`, and tells whether it can strike it now.
+    fn aims_at(&mut self, index: usize, target: usize, stats: &StructureLevel) -> bool {
+        let to = self.raiders[target].at;
+        let one = &mut self.structures[index];
+        one.face(to);
+        one.cooldown == 0 && distance(one.at(), to) <= stats.range
+    }
+
+    /// A tower's turn: it looks at the raider it will shoot and, once it is loaded, shoots it.
     fn shoot(&mut self, index: usize, one: &Structure, stats: &StructureLevel, kind: ShotKind) {
-        if one.cooldown > 0 {
-            return;
-        }
-        let Some(&target) = self.unspoken(one.at(), stats.range, 1).first() else {
+        let Some(&target) = self.unspoken(one.at(), stats.range + LOOKOUT, 1).first() else {
             return;
         };
+        if !self.aims_at(index, target, stats) {
+            return;
+        }
         let to = self.raiders[target].at;
         let launch = Launch {
             kind,
@@ -94,13 +104,13 @@ impl Combat {
 
     /// A flame tower's turn: once loaded, fire over everyone in the cone towards the nearest raider.
     fn breathe(&mut self, index: usize, one: &Structure, stats: &StructureLevel) {
-        if one.cooldown > 0 {
+        let Some(&first) = self.nearest(one.at(), stats.range + LOOKOUT, 1).first() else {
+            return;
+        };
+        if !self.aims_at(index, first, stats) {
             return;
         }
         let near = self.nearest(one.at(), stats.range, usize::MAX);
-        let Some(&first) = near.first() else {
-            return;
-        };
         let to = self.raiders[first].at;
         let way = direction(one.at(), to).unwrap_or_default();
         let masonry = self.hero.masonry(one.kind);
@@ -124,12 +134,12 @@ impl Combat {
 
     /// A spire's turn: once loaded, a bolt at the nearest raider that leaps on to the next ones.
     fn discharge(&mut self, index: usize, one: &Structure, stats: &StructureLevel) {
-        if one.cooldown > 0 {
-            return;
-        }
-        let Some(&first) = self.nearest(one.at(), stats.range, 1).first() else {
+        let Some(&first) = self.nearest(one.at(), stats.range + LOOKOUT, 1).first() else {
             return;
         };
+        if !self.aims_at(index, first, stats) {
+            return;
+        }
         let to = self.raiders[first].at;
         let mut hit = vec![first];
         while hit.len() <= stats.chain as usize {

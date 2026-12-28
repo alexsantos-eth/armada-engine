@@ -15,7 +15,7 @@
       body { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-start; padding: 8px; font-family: var(--ac-body); }
       [data-piece] { padding: var(--pad); display: inline-block; }
       [data-piece] > * { display: block; }
-      [data-piece="progress"], [data-piece="progress_fill"], [data-piece="progress_life"], [data-piece="progress_xp"] { padding: 0; }
+      [data-piece="progress"], [data-piece="progress_fill"], [data-piece="progress_life"], [data-piece="progress_xp"], [data-piece="ail_burn"] { padding: 0; }
       .panel { box-sizing: border-box; }
       [data-piece] > .ac-gear { display: grid; }
       .bubble-shape::before { border-radius: var(--ac-blob-bubble); }
@@ -50,6 +50,7 @@
     <div data-piece="progress_fill" data-slice="0"><div class="ac-progress__fill"></div></div>
     <div data-piece="progress_life" data-slice="0"><div class="ac-progress__fill ac-progress__fill--life"></div></div>
     <div data-piece="progress_xp" data-slice="0"><div class="ac-progress__fill ac-progress__fill--xp"></div></div>
+    <div data-piece="ail_burn" data-slice="0"><div class="ac-ail ac-ail--burn"></div></div>
     <div data-piece="hotbar" data-slice="34"><div class="panel ac-hand ac-umber" style="width: 180px; height: 110px"></div></div>
     <div data-piece="slot" data-slice="0"><div class="panel ac-slot" style="--ac-slot: 64px"></div></div>
     <div data-piece="slot_selected" data-slice="0"><div class="panel ac-slot is-selected" style="--ac-slot: 64px; transform: none"></div></div>

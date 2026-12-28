@@ -4,6 +4,7 @@ use super::*;
 use crate::combat::arena::tests::{MEADOW, hero_at};
 use crate::combat::catalog::StructureKind;
 use crate::combat::catalog::tests::content;
+use crate::combat::direction;
 use crate::combat::hero::Hero;
 use crate::combat::structures::BUILD_TICKS;
 use crate::grid::WorldCoord;
@@ -170,4 +171,31 @@ fn the_arm_winds_back_just_before_a_stone() {
         }));
     }
     assert!(threw > 3 && wound > threw, "{wound} for {threw}");
+}
+
+#[test]
+fn a_tower_keeps_looking_at_who_it_will_shoot_next() {
+    let catalog = content();
+    let cell = WorldCoord { x: 0, y: 6 };
+    let mut combat = raid(&[], 4);
+    assert!(combat.build(&catalog, StructureKind::DartTower, cell, 0));
+    let mut watched = 0;
+    for _ in 0..600 {
+        combat.step(&catalog, &MEADOW, hero_at(0.0, 0.0));
+        combat.take_events();
+        let Some(tower) = combat.structures().first().cloned() else {
+            break;
+        };
+        let range = tower.stats(&catalog).range;
+        let Some(&target) = combat.unspoken(tower.at(), range, 1).first() else {
+            continue;
+        };
+        if !tower.works() || tower.cooldown < 2 || tower.recoil > 0 {
+            continue;
+        }
+        let way = direction(tower.at(), combat.raiders[target].at).unwrap();
+        assert!(way.x * tower.aim.x + way.y * tower.aim.y > 0.9);
+        watched += 1;
+    }
+    assert!(watched > 20, "{watched}");
 }

@@ -383,6 +383,15 @@ button.ac-slot:hover { transform: translateY(-3px) rotate(-1.5deg); }
 }
 .ac-progress__fill--life { background: var(--ac-noise), var(--ac-red); background-blend-mode: multiply; }
 .ac-progress__fill--xp { background: var(--ac-noise), var(--ac-sky); background-blend-mode: multiply; }
+/* What ails a figure: one clay bead at the head of its health bar. */
+.ac-ail {
+  width: 16px;
+  height: 16px;
+  box-sizing: border-box;
+  border: 2px solid var(--ac-ink);
+  border-radius: 50%;
+}
+.ac-ail--burn { background: radial-gradient(circle at 42% 62%, var(--ac-cream) 0 14%, var(--ac-gold) 30% 40%, var(--ac-red) 78%); }
 .ac-progress > .ac-progress__fill {
   position: absolute;
   top: var(--ac-progress-inset);

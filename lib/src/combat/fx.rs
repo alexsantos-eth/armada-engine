@@ -27,6 +27,9 @@ const STEP_MAX_MS: f64 = 50.0;
 /// Points round a ring, and how thick its band is against its radius.
 const RING_POINTS: usize = 28;
 const RING_BAND: f64 = 0.3;
+/// How tall a glow is against its width, and the blocks over a floor from which a mote is in the air.
+const GLOW_TALL: f64 = 0.8;
+const ALOFT: f64 = 0.75;
 /// The longest the arms of a flash's glint reach, in tiles.
 const GLINT_MAX: f64 = 0.34;
 
@@ -56,6 +59,11 @@ const EARTH: [u32; 2] = [0x8a6a4a, 0x6f5236];
 const ROCK: [u32; 2] = [0xa7a49b, 0x86837c];
 /// The tones of dust, lit side first.
 const DUST: [u32; 3] = [0xe4d3b4, 0xc9b592, 0xa9946f];
+/// The tones of the smoke of a blast, lit side first, and how opaque it is.
+const SOOT: [u32; 3] = [0x9a918a, 0x7b726c, 0x5f5752];
+const SOOT_ALPHA: f64 = 0.85;
+/// Milliseconds after the blast by which the last of its smoke is out.
+const PLUME_LATE: f64 = 260.0;
 /// The flames of a fireball, from its heart outwards.
 const FLAMES: [[u32; 3]; 3] = [
     [0xffe27a, 0xf8c33c, 0xe0a52a],
@@ -74,6 +82,8 @@ enum Look {
     Flame([u32; 3]),
     /// A puff of smoke, warm at first.
     Smoke,
+    /// A thick, dark puff of the smoke of a blast.
+    Soot,
     /// A puff of dust.
     Dust,
 }
@@ -170,7 +180,9 @@ impl Fx {
         let dt = elapsed.min(STEP_MAX_MS) / 1000.0;
         for mote in &mut self.motes {
             mote.age_ms += elapsed;
-            mote.fly(dt);
+            if mote.age_ms > 0.0 {
+                mote.fly(dt);
+            }
         }
         for flash in &mut self.flashes {
             flash.age_ms += elapsed;
@@ -240,6 +252,7 @@ impl Fx {
             ShotKind::Boulder => 60.0,
         };
         self.owed += rate * elapsed_ms.clamp(0.0, STEP_MAX_MS) / 1000.0;
+        let from = self.motes.len();
         let still = GridPoint { x: 0.0, y: 0.0 };
         while self.owed >= 1.0 {
             self.owed -= 1.0;
@@ -252,13 +265,8 @@ impl Fx {
                 }
             }
         }
-    }
-
-    /// The fire a burning raider sheds in `elapsed_ms`.
-    pub(crate) fn smoulder(&mut self, at: VoxelAt, elapsed_ms: f64) {
-        if self.unit() < elapsed_ms.clamp(0.0, STEP_MAX_MS) / 90.0 {
-            let still = GridPoint { x: 0.0, y: 0.0 };
-            self.embers(at, 1, (0.1, 0.5), FIRE, still);
+        for mote in &mut self.motes[from..] {
+            mote.floor = f64::NEG_INFINITY;
         }
     }
 
@@ -274,8 +282,8 @@ impl Fx {
     /// The wisp goes through somebody; a `radius` over zero has its fire jump that far.
     pub(crate) fn scorch(&mut self, at: VoxelAt, radius: f64) {
         let wide = radius.max(0.45);
-        self.flash(at, FIRE, (0.55 + radius * 0.4, 1.1, 220.0));
-        self.fireball(at, 6, wide * 1.8, 0.2);
+        self.flash(at, FIRE, (0.32 + radius * 0.25, 0.9, 200.0));
+        self.fireball(at, 6, wide * 1.5, 0.09 + radius * 0.06);
         self.embers(at, 10, (1.0, 2.8), FIRE, GridPoint { x: 0.0, y: 0.0 });
         if radius > 0.0 {
             let foot = VoxelAt {
@@ -283,12 +291,13 @@ impl Fx {
                 ..at
             };
             self.ring(foot, FIRE.1, (radius * 1.2, 0.55, 340.0));
+            self.plume(at, 7, radius * 0.7);
         }
     }
 
     /// Something blows up over `radius` columns: light, a ball of fire, a wave, clay and smoke.
     pub(crate) fn explode(&mut self, at: VoxelAt, radius: f64) {
-        self.flash(at, FIRE, (0.65 + radius * 0.4, 1.7, 360.0));
+        self.flash(at, FIRE, (0.5 + radius * 0.25, 1.4, 320.0));
         self.fireball(at, 12, radius * 2.2, 0.36);
         self.ring(at, FIRE.1, (radius * 1.15, 0.75, 420.0));
         self.embers(at, 16, (1.4, 4.2), FIRE, GridPoint { x: 0.0, y: 0.0 });
@@ -301,6 +310,7 @@ impl Fx {
             Look::Smoke,
             GridPoint { x: 0.0, y: 0.0 },
         );
+        self.plume(at, 20, radius);
     }
 
     /// A beaten raider bursts into its own clay.
@@ -523,7 +533,7 @@ impl Fx {
                 speed,
                 weight,
                 drag,
-                floor: at.height - 0.6,
+                floor: floor_under(at.height),
                 size,
                 age_ms: 0.0,
                 life_ms,
@@ -584,6 +594,31 @@ impl Fx {
                 self.range(520.0, 1050.0),
             );
             self.push(look, at, speed, shape);
+        }
+    }
+
+    /// Smoke that rolls out of a blast of `radius` columns once its fire dies, climbs and spreads.
+    fn plume(&mut self, at: VoxelAt, count: usize, radius: f64) {
+        for step in 0..count {
+            let angle = self.unit() * std::f64::consts::TAU;
+            let out = radius * self.range(0.05, 0.42);
+            let from = VoxelAt {
+                x: at.x + angle.cos() * out,
+                y: at.y + angle.sin() * out,
+                height: at.height + self.range(0.05, 0.35),
+            };
+            let climb = self.range(0.35, 1.15);
+            let speed = [angle.cos() * out * 0.4, angle.sin() * out * 0.4, climb];
+            let shape = (
+                self.range(0.12, 0.25) * (0.7 + 0.3 * radius),
+                -0.03,
+                0.9,
+                self.range(900.0, 1700.0),
+            );
+            self.push(Look::Soot, from, speed, shape);
+            if let Some(mote) = self.motes.last_mut() {
+                mote.age_ms = -PLUME_LATE * step as f64 / count as f64;
+            }
         }
     }
 
@@ -656,12 +691,15 @@ impl Mote {
         (draws, emissive): (&mut Vec<SpriteDraw>, &mut Vec<SpriteDraw>),
         night: f32,
     ) {
+        if self.age_ms < 0.0 {
+            return;
+        }
         let at = VoxelAt {
             x: self.at[0],
             y: self.at[1],
             height: self.at[2],
         };
-        let key = key_of(at, projection);
+        let key = key_of(at, self.size, projection);
         let life = (self.age_ms / self.life_ms).clamp(0.0, 1.0);
         let shrink = 1.0 - life * life;
         let step = projection.elevation_step.unwrap_or(projection.tile_height);
@@ -687,6 +725,13 @@ impl Mote {
                 let tones = tones.map(|tone| colour(tone, 1.0));
                 push_blob(key, at, swell, tones, projection, emissive);
             }
+            Look::Soot => {
+                let size = self.size * (0.45 + 1.0 * life.sqrt());
+                let shade = fade(self.age_ms + 60.0, self.life_ms + 60.0);
+                let alpha = shade * SOOT_ALPHA * (1.0 - 0.4 * life);
+                let tones = SOOT.map(|tone| colour(tone, alpha as f32));
+                draws.push(voxel_draw(at, key, size, tones, projection, step).cloud());
+            }
             Look::Smoke | Look::Dust => {
                 let size = self.size * (0.6 + 0.9 * life);
                 let shade = fade(self.age_ms + 200.0, self.life_ms + 200.0);
@@ -709,7 +754,7 @@ impl Flash {
     }
 
     fn collect(&self, projection: ProjectionConfig, emissive: &mut Vec<SpriteDraw>) {
-        let key = key_of(self.at, projection);
+        let key = key_of(self.at, self.reach * GLOW_TALL * 4.0, projection);
         let centre = screen_of(self.at, projection);
         let share = self.glow();
         let reach = self.reach * projection.tile_width * (1.25 - 0.25 * share);
@@ -717,7 +762,7 @@ impl Flash {
             emissive.push(SpriteDraw::glow(key, quads, tone).hidden_by_scene(None));
         };
         push(
-            soft_glow::spot(centre, (reach, reach * 0.8), 1.0),
+            soft_glow::spot(centre, (reach, reach * GLOW_TALL), 1.0),
             colour(self.tones.1, 0.75 * share as f32),
         );
         push(
@@ -743,21 +788,20 @@ impl Ring {
     fn collect(&self, projection: ProjectionConfig, emissive: &mut Vec<SpriteDraw>) {
         let (run, share) = self.spread();
         let outer = self.radius * run;
-        let point = |radius: f64, step: usize| {
+        let place = |radius: f64, step: usize| {
             let angle = std::f64::consts::TAU * step as f64 / RING_POINTS as f64;
-            screen_of(
-                VoxelAt {
-                    x: self.at.x + radius * angle.cos(),
-                    y: self.at.y + radius * angle.sin(),
-                    height: self.at.height + 0.04,
-                },
-                projection,
-            )
+            VoxelAt {
+                x: self.at.x + radius * angle.cos(),
+                y: self.at.y + radius * angle.sin(),
+                height: self.at.height + 0.04,
+            }
         };
+        let point = |radius: f64, step: usize| screen_of(place(radius, step), projection);
         let crest = outer * (1.0 - RING_BAND * 0.3);
         let inner = outer * (1.0 - RING_BAND);
-        let mut quads = Vec::with_capacity(RING_POINTS * 2);
+        let tone = colour(self.tone, self.alpha * share as f32);
         for step in 0..RING_POINTS {
+            let mut quads = Vec::with_capacity(2);
             for (from, to, alphas) in [
                 (inner, crest, [0.0, 1.0, 1.0, 0.0]),
                 (crest, outer, [1.0, 0.0, 0.0, 1.0]),
@@ -772,10 +816,10 @@ impl Ring {
                     alphas,
                 });
             }
+            let wide = outer * std::f64::consts::TAU / RING_POINTS as f64 + outer * RING_BAND;
+            let key = key_of(place(outer, step), wide, projection);
+            emissive.push(SpriteDraw::glow(key, quads, tone).hidden_by_scene(None));
         }
-        let tone = colour(self.tone, self.alpha * share as f32);
-        let key = key_of(self.at, projection);
-        emissive.push(SpriteDraw::glow(key, quads, tone).hidden_by_scene(None));
     }
 }
 
@@ -792,7 +836,7 @@ impl Bolt {
         let Some(front) = self.points.last() else {
             return;
         };
-        let key = key_of(*front, projection);
+        let key = key_of(*front, BOLT_WIDE.0 * 2.0, projection);
         for (wide, tone, alpha) in [
             (BOLT_WIDE.0, self.tones.1, 0.7),
             (BOLT_WIDE.1 * 2.0, self.tones.1, 1.0),
@@ -825,9 +869,26 @@ fn strip(a: (f64, f64), b: (f64, f64), half: f64) -> [GlowQuad; 2] {
     })
 }
 
-/// Where something at `at` sorts in the scene.
-fn key_of(at: VoxelAt, projection: ProjectionConfig) -> DrawKey {
-    scene_key(at.x, at.y, at.height, ENTITY_LAYER, projection.tile_height)
+/// The floor a mote let go at `height` lands on: the block under it, or far below when it is in the air.
+fn floor_under(height: f64) -> f64 {
+    let floor = (height + 0.01).floor();
+    if height - floor < ALOFT {
+        floor
+    } else {
+        f64::NEG_INFINITY
+    }
+}
+
+/// Where something at `at` sorts in the scene: over the ground its `reach` columns towards the viewer hide.
+pub(crate) fn key_of(at: VoxelAt, reach: f64, projection: ProjectionConfig) -> DrawKey {
+    let near = reach / 2.0;
+    scene_key(
+        at.x - near,
+        at.y - near,
+        at.height,
+        ENTITY_LAYER,
+        projection.tile_height,
+    )
 }
 
 /// Queues a point of light `size` tiles wide with its halo, in any tone.

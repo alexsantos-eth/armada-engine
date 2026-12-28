@@ -24,6 +24,7 @@ viven en `assets/` como cualquier otro sprite.
 ```
 artifacts/vox/clay/vox_prefabs.py              las piezas del kit (formas)   → lib/assets/prefabs/*.glb (mallas, para verlas)
 artifacts/vox/clay/vox_models.py, vox_buildings.py  las entidades armadas    → parts.json + data.json
+artifacts/vox/clay/vox_turrets.py  las torres que apuntan: cuerpo y máquina en 16 giros → assets/turret/
 artifacts/vox/clay/terrain_clay.py             hierba, tierra, arena, nieve, hielo, caminos → lib/assets/<suelo>/block*/sprite.png
 artifacts/vox/clay/grass_clay.py               adornos Clay sobre la hierba  → lib/assets/grass/block_*/sprite.png
         │

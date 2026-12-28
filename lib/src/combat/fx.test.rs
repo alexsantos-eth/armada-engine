@@ -90,12 +90,28 @@ fn every_blow_shows_something() {
 }
 
 #[test]
-fn a_burning_raider_sheds_embers_now_and_then() {
+fn a_blast_leaves_smoke_that_outlives_its_fire_and_climbs() {
     let mut fx = Fx::default();
-    for _ in 0..60 {
-        fx.smoulder(HERE, 16.0);
+    fx.explode(HERE, 1.4);
+    let smoke = |fx: &Fx| {
+        let puffs: Vec<f64> = fx
+            .motes
+            .iter()
+            .filter(|mote| mote.look == Look::Soot)
+            .map(|mote| mote.at[2])
+            .collect();
+        (puffs.len(), puffs.iter().sum::<f64>() / puffs.len() as f64)
+    };
+    let (count, low) = smoke(&fx);
+    assert!(count >= 10 && fx.motes.iter().any(|mote| mote.age_ms < 0.0));
+    for _ in 0..40 {
+        fx.advance(20.0);
     }
-    assert!((3..25).contains(&fx.live()));
+    let (left, high) = smoke(&fx);
+    assert_eq!(left, count);
+    assert!(high > low + 0.2, "{low} -> {high}");
+    let flames = |look: Look| matches!(look, Look::Flame(_) | Look::Ember(_));
+    assert!(!fx.motes.iter().any(|mote| flames(mote.look)));
 }
 
 #[test]
@@ -116,7 +132,10 @@ fn clay_falls_bounces_and_smoke_climbs() {
     for _ in 0..40 {
         fx.advance(30.0);
     }
-    assert!(fx.motes[0].at[2] >= HERE.height - 0.6 && fx.motes[0].at[2] < HERE.height);
+    assert!(
+        (fx.motes[0].at[2] - HERE.height).abs() < 0.01,
+        "it rests on the block"
+    );
     assert!(fx.motes[1].at[2] > HERE.height);
 }
 
@@ -150,4 +169,49 @@ fn the_breath_a_hard_blow_and_a_boon_all_show() {
         let (draws, glows) = queued(&fx, 1.0);
         assert!(draws + glows > 0);
     }
+}
+
+/// The centre of the block of the ground of `HERE` drawn at a point of the screen.
+fn block_under((sx, sy): (f64, f64)) -> (f64, f64) {
+    let on = |x, y| {
+        let height = HERE.height;
+        screen_of(VoxelAt { x, y, height }, PROJECTION)
+    };
+    let (o, a, b) = (on(0.0, 0.0), on(1.0, 0.0), on(0.0, 1.0));
+    let (ax, ay, bx, by) = (a.0 - o.0, a.1 - o.1, b.0 - o.0, b.1 - o.1);
+    let (px, py, whole) = (sx - o.0, sy - o.1, ax * by - bx * ay);
+    let x = (px * by - bx * py) / whole;
+    let y = (ax * py - px * ay) / whole;
+    (x.floor() + 0.5, y.floor() + 0.5)
+}
+
+#[test]
+fn what_flies_over_a_level_ground_is_never_under_the_blocks_in_front() {
+    use crate::assets::sprites::ground_key;
+    use iso::scene_order::compare_draw_keys;
+    let mut fx = Fx::default();
+    fx.nova(HERE, 3.0);
+    fx.explode(HERE, 1.0);
+    for _ in 0..6 {
+        fx.advance(40.0);
+    }
+    let mut glows = Vec::new();
+    for ring in &fx.rings {
+        ring.collect(PROJECTION, &mut glows);
+    }
+    let mut near = 0;
+    for draw in &glows {
+        let crate::assets::sprites::DrawKind::Glow { quads, .. } = &draw.kind else {
+            continue;
+        };
+        for (sx, sy) in quads.iter().flat_map(|quad| quad.corners) {
+            let (x, y) = block_under((sx, sy));
+            let block = ground_key(x, y, HERE.height, 0, PROJECTION.tile_height);
+            assert!(compare_draw_keys(&block, &draw.key).is_lt(), "{x} {y}");
+            near += usize::from(x + y < HERE.x + HERE.y - 2.0);
+        }
+    }
+    assert!(near > 4, "some of it runs towards the viewer");
+    let landed = fx.motes.iter().filter(|mote| mote.weight > 0.0);
+    assert!(landed.clone().all(|mote| mote.at[2] >= HERE.height));
 }

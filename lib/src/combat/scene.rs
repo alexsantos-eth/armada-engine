@@ -2,14 +2,15 @@ use iso::assets::ink_layout;
 use iso::combat::{BoonKind, POISE_TICKS, RaiderAct, RaiderKind, ShotKind, WispAct, direction};
 use iso::grid::{WorldCoord, to_chunk_coord};
 use iso::player::physics::get_player_column;
-use iso::projection::GridPoint;
+use iso::projection::{GridPoint, ScreenPoint};
 use macroquad::prelude::Color;
 
 use super::bars::Bar;
 use super::fx::{FIRE, LAMPS_MAX, LEAF, TEAL, over};
 use super::lumps::{collect_shot, collect_spark};
 use super::raider_view::RaiderSheet;
-use super::stance::{Stance, stance_of};
+use super::stance::{Stance, posed, stance_of};
+use super::turret::aims;
 use crate::assets::sprites::{SpriteAtlas, SpriteDraw};
 use crate::effects::fire::{FireSpot, colour};
 use crate::effects::flame::{light_by_day, push_fire};
@@ -25,31 +26,28 @@ use crate::game::scene::{Figure, PieceShadow, player_feet, scale_player_layout};
 const RESIN_TINT: (f32, f32, f32) = (1.0, 0.84, 0.5);
 /// The light at a raider's feet at night: its radius against a tile and how strong it is.
 const NIGHT_GLOW: (f64, f32) = (0.62, 0.25);
-/// How much of a campfire a stone in the air and a burning raider light.
+/// How much of a campfire a stone in the air lights.
 const SHOT_LAMP: f32 = 0.55;
-const BURN_LAMP: f32 = 0.45;
 /// How far back and how high the wisp gathers itself before it leaps, in columns and blocks.
 const POISE_BACK: f64 = 0.55;
 const POISE_RISE: f64 = 0.55;
 /// How big its flame burns on its way to a raider.
-const LUNGE_HEAT: f64 = 1.9;
-/// The fires on a burning raider of the player's size: where they are, how high and how big.
-const FLAMES_ON: [(f64, f64, f64, f64); 3] = [
-    (0.12, 0.02, 0.2, 0.85),
-    (0.0, 0.16, 0.36, 0.7),
-    (0.02, -0.02, 0.58, 0.6),
-];
+const LUNGE_HEAT: f64 = 1.12;
+/// The share of a shot's kick the body of a tower takes when its machine takes it whole.
+const BODY_KICK: f64 = 0.3;
+/// What the clay of a burning raider is multiplied by.
+const BURN_TINT: (f32, f32, f32) = (1.0, 0.7, 0.52);
 /// The sprites of the coconuts that circle the player and of a catapult's boulder: pieces of the world.
 const COCONUT: (&str, &str) = ("/assets/beach/block_coconuts.png", "coconut");
 const BOULDER: (&str, &str) = ("/assets/rock/block_4.png", "rock_l");
 /// How big those pieces are drawn against the world's.
 const COCONUT_SIZE: f64 = 0.85;
-const BOULDER_SIZE: f64 = 0.36;
+const BOULDER_SIZE: f64 = 0.25;
 /// Blocks above the ground the coconuts circle at.
 const COCONUT_LIFT: f64 = 0.22;
 /// How big the shadow of what flies is against the player's.
 const COCONUT_SHADOW: f64 = 0.3;
-const BOULDER_SHADOW: f64 = 0.46;
+const BOULDER_SHADOW: f64 = 0.34;
 /// How big a boon is drawn against its piece, its shadow against the player's and its halo, in tiles.
 const BOON_SIZE: f64 = 1.2;
 const BOON_SHADOW: f64 = 0.42;
@@ -86,12 +84,40 @@ impl Game {
         entity: &iso::entities::Entity,
         projection: iso::projection::ProjectionConfig,
     ) -> Option<Stance> {
-        let cell = WorldCoord {
+        let one = self.structure_of(entity)?;
+        let share = if aims(one.kind) { BODY_KICK } else { 1.0 };
+        let alpha = self.stepper.interpolation_alpha();
+        stance_of(one, (alpha, share), projection)
+    }
+
+    /// The defence an entity is, if it is one.
+    fn structure_of(&self, entity: &iso::entities::Entity) -> Option<&iso::combat::Structure> {
+        self.combat.fight.structure_at(WorldCoord {
             x: entity.x(),
             y: entity.y(),
+        })
+    }
+
+    /// The two sprites of a tower that aims, its body and its machine, placed over `foot`.
+    pub(crate) fn turret_layers(
+        &self,
+        entity: &iso::entities::Entity,
+        foot: ScreenPoint,
+        projection: iso::projection::ProjectionConfig,
+    ) -> Option<[(usize, iso::assets::SpriteFrame, iso::assets::SpriteLayout); 2]> {
+        let one = self.structure_of(entity)?;
+        let art = self.combat.turrets.art_of(one, &self.combat.catalog)?;
+        let alpha = self.stepper.interpolation_alpha();
+        let layer = |sprite: &str, share: f64| {
+            let texture = self.atlas.asset(sprite)?.texture;
+            let (frame, layout) = self.atlas.standing(sprite, foot, projection.tile_width)?;
+            let layout = match stance_of(one, (alpha, share), projection) {
+                Some(stance) => posed(layout, foot, stance),
+                None => layout,
+            };
+            Some((texture, frame, layout))
         };
-        let one = self.combat.fight.structure_at(cell)?;
-        stance_of(one, self.stepper.interpolation_alpha(), projection)
+        Some([layer(&art.body, BODY_KICK)?, layer(&art.machine, 1.0)?])
     }
 
     /// Whether the entity on that cell is still flying together out of its pieces.
@@ -102,7 +128,7 @@ impl Game {
         })
     }
 
-    /// The lamps of the fight this frame: its bursts of light, the stones in the air and who burns.
+    /// The lamps of the fight this frame: its bursts of light and the stones in the air.
     pub(crate) fn fight_lamps(&self) -> Vec<FireSpot> {
         if !self.combat.live {
             return Vec::new();
@@ -113,11 +139,7 @@ impl Game {
         let stones = shots
             .filter(|shot| shot.kind != ShotKind::Dart)
             .map(|shot| (shot.shown(alpha), SHOT_LAMP));
-        let raiders = self.combat.fight.raiders().iter();
-        let burning = raiders
-            .filter(|raider| raider.burns() && raider.stands())
-            .map(|raider| (raider.shown(alpha), BURN_LAMP));
-        let small = stones.chain(burning).take(LAMPS_MAX);
+        let small = stones.take(LAMPS_MAX);
         lamps.extend(small.map(|((at, height), light)| {
             let at = over(at, height);
             FireSpot {
@@ -149,7 +171,10 @@ impl Game {
                     x: at.x + away.x * POISE_BACK * share,
                     y: at.y + away.y * POISE_BACK * share,
                 };
-                (over(back, height + POISE_RISE * share), 1.0 + 0.5 * share)
+                (
+                    over(back, height + POISE_RISE * share),
+                    1.0 + (LUNGE_HEAT - 1.0) * share,
+                )
             }
             WispAct::Lunging(_) => (over(at, height), LUNGE_HEAT),
             WispAct::Returning => (over(at, height), 1.0),
@@ -205,14 +230,15 @@ impl Game {
                 continue;
             }
             let marked = matches!(raider.kind, RaiderKind::Brute | RaiderKind::King);
-            if marked
+            let hurt = marked
                 && raider.stands()
                 && raider.share() < 1.0
-                && raider.act != RaiderAct::Rising(0)
-            {
+                && raider.act != RaiderAct::Rising(0);
+            if hurt || burns {
                 self.combat.bars.push(Bar {
                     head: (feet.x as f32, layout.y as f32),
-                    share: raider.share() as f32,
+                    share: hurt.then(|| raider.share() as f32),
+                    burns,
                     wide: if raider.kind == RaiderKind::King {
                         BAR_WIDE.1
                     } else {
@@ -222,6 +248,8 @@ impl Game {
             }
             let tint = if raider.slow.1 > 0 {
                 Color::new(RESIN_TINT.0, RESIN_TINT.1, RESIN_TINT.2, 1.0)
+            } else if burns {
+                Color::new(BURN_TINT.0, BURN_TINT.1, BURN_TINT.2, 1.0)
             } else {
                 macroquad::color::WHITE
             };
@@ -235,53 +263,12 @@ impl Game {
                 lift: pose.lift,
                 tint,
             };
-            let phase_of = index as f64 * 0.37;
             self.push_figure(figure, water, (projection, phase));
-            if burns {
-                self.push_flames((at, level, size), phase_of, view);
-            }
             if self.night_share > 0.0 {
                 self.push_night_glow((at, level), art.glow, size, projection);
             }
         }
         self.combat.views.finish();
-    }
-
-    /// Queues the fire on a burning raider, in front of it, and the embers it sheds.
-    fn push_flames(
-        &mut self,
-        (at, level, size): (GridPoint, f64, f64),
-        phase: f64,
-        view: &FrameView,
-    ) {
-        let projection = view.projection;
-        let front = GridPoint {
-            x: at.x + 0.3 * size,
-            y: at.y + 0.3 * size,
-        };
-        let key = self.figure_draw_key(front, level, projection.tile_height);
-        let from = self.emissive.len();
-        for (index, (dx, dy, up, scale)) in FLAMES_ON.into_iter().enumerate() {
-            let point = GridPoint {
-                x: at.x + dx * size,
-                y: at.y + dy * size,
-            };
-            push_fire(
-                key,
-                over(point, level + up * size),
-                (scale * size, scale * size),
-                (self.wind_ms, phase + 0.31 * index as f64),
-                projection,
-                &mut self.emissive,
-            );
-        }
-        light_by_day(
-            (&mut self.draws, &mut self.emissive),
-            from,
-            self.night_share,
-        );
-        let chest = over(at, level + 0.5 * size);
-        self.combat.fx.smoulder(chest, view.frame_ms);
     }
 
     /// Queues the faint light at the feet of a raider at night, so its dark clay still reads.
@@ -518,7 +505,8 @@ impl Game {
             let middle = body.area.x + body.area.width / 2.0;
             self.combat.bars.push(Bar {
                 head: (middle as f32, body.area.y as f32),
-                share: share as f32,
+                share: Some(share as f32),
+                burns: false,
                 wide: 1.0,
             });
         }
@@ -540,7 +528,8 @@ impl Game {
             };
             bars.push(Bar {
                 head: (foot.x as f32, layout.y as f32),
-                share: share as f32,
+                share: Some(share as f32),
+                burns: false,
                 wide: 1.0,
             });
         }
