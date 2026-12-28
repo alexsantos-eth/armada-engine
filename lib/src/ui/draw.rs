@@ -489,6 +489,11 @@ pub(crate) fn draw_clay_stick(
     });
 }
 
+/// Whether a button at `rect` shows whole beside the open `panel`, if one is open.
+fn in_the_clear(rect: Rect, panel: Option<Rect>) -> bool {
+    panel.is_none_or(|panel| !panel.overlaps(&rect))
+}
+
 /// Paints the whole HUD for `frame` with `skin`, as `hud` animates it.
 pub(crate) fn draw_clay_hud(skin: &ClaySkin, hud: &ClayHud, frame: &UiFrame, layout: &HudLayout) {
     if !frame.visible {
@@ -498,6 +503,21 @@ pub(crate) fn draw_clay_hud(skin: &ClaySkin, hud: &ClayHud, frame: &UiFrame, lay
         draw_progress(skin, share, frame.progress_name.as_deref(), at);
     }
     let pack_open = hud.inventory_open;
+    let panel = pack_open.then(|| {
+        let (slots, tools) = (frame.slots.len(), frame.tools.len());
+        super::pack::PackLayout::new(screen_width(), screen_height(), slots, tools).panel
+    });
+    if layout.backpack.is_none_or(|rect| in_the_clear(rect, panel)) {
+        draw_backpack(skin, hud, layout);
+    }
+    if in_the_clear(layout.compass, panel) {
+        super::minimap_draw::draw_compass(skin, hud, layout);
+    }
+    super::minimap_draw::draw_minimap(skin, hud, layout);
+    if in_the_clear(layout.clock, panel) {
+        super::clock_draw::draw_clock_button(skin, hud, layout);
+    }
+    super::clock_draw::draw_dial(skin, hud, layout);
     if pack_open {
         super::pack_draw::draw_pack(skin, hud, frame, layout, |slots| {
             draw_slots(skin, hud, frame, slots);
@@ -509,11 +529,6 @@ pub(crate) fn draw_clay_hud(skin: &ClaySkin, hud: &ClayHud, frame: &UiFrame, lay
     {
         draw_action(skin, hud, action, frame, rect);
     }
-    draw_backpack(skin, hud, layout);
-    super::minimap_draw::draw_compass(skin, hud, layout);
-    super::minimap_draw::draw_minimap(skin, hud, layout);
-    super::clock_draw::draw_clock_button(skin, hud, layout);
-    super::clock_draw::draw_dial(skin, hud, layout);
     draw_bubble(skin, hud, layout);
     draw_flights(skin, hud, layout);
 }
