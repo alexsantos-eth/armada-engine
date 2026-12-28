@@ -141,6 +141,11 @@ fn take_raid_step(game: &mut Game, run: &mut ScriptRun, step: SceneRaid) {
             };
             game.combat.fight.leave_boon(kind, at, level);
         }
+        SceneRaid::Ail { kind, ticks } => {
+            let ails = &mut game.combat.fight.hero.ails;
+            ails.clear();
+            ails.catch(kind, 1.0, ticks);
+        }
         SceneRaid::Learn(worth) => {
             let _ = game.combat.fight.hero.learn(worth);
         }

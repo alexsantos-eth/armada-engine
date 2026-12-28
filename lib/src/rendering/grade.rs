@@ -4,6 +4,7 @@ use miniquad::{BlendFactor, BlendState, Equation, PipelineParams};
 
 use crate::game::config::PHASE_TRANSITION_SECONDS;
 use crate::lighting::fire_light::{FireLight, MAX_FIRE_LIGHTS};
+use crate::rendering::ailment_lens::{AILMENT_GLSL, AILS};
 use crate::rendering::depth_of_field::{
     DEPTH_MAP, FOCAL_HALF_HEIGHT, GRADE_DEPTH_GLSL, TRANSITION_HEIGHT, max_blur_radius,
 };
@@ -72,9 +73,13 @@ const vec3 MOON_SHADE = vec3(0.42, 0.7, 1.4);
 const vec3 MOON_LIT = vec3(0.85, 0.9, 1.3);
 const float MOON_TONE = 0.4;
 void main() {
-    float radius = max(blurRadius(uv), MenuBlur);
+    vec2 seen = Ails.z > 0.0 ? ailSway(uv) : uv;
+    float radius = max(blurRadius(seen), MenuBlur);
     float focus = max(1.0 - radius / MaxBlurRadius, 0.0);
-    vec3 colour = bokeh(uv, radius);
+    vec3 colour = bokeh(seen, radius);
+    if (Ails.z > 0.0) {
+        colour = mix(colour, texture2D(Texture, seen + ailGhost()).rgb, 0.34 * Ails.z);
+    }
     colour = lensTone(colour, focus);
     float luma = dot(colour, vec3(0.299, 0.587, 0.114));
     colour = mix(vec3(luma), colour, Saturation);
@@ -106,9 +111,10 @@ void main() {
     colour = graded + colour * warm * wash * 1.5 + warm * halo * 0.11 + BLOOM_COLOUR * bloom * BLOOM_GAIN;
     colour = clamp(colour, 0.0, 1.0);
     if (GlowOn > 0.5) {
-        vec4 glow = glowBokeh(uv, radius);
+        vec4 glow = glowBokeh(seen, radius);
         colour = glow.rgb + colour * (1.0 - glow.a);
     }
+    colour = ailTone(colour, uv);
     gl_FragColor = vec4(clamp(colour, 0.0, 1.0), 1.0);
 }"#;
 
@@ -134,7 +140,7 @@ float hazeShare(vec2 point) {{
 /// The grade's fragment shader: its head, the depth-of-field reader, the haze, the lens and its body.
 fn fragment() -> String {
     format!(
-        "{FRAGMENT_HEAD}{GRADE_DEPTH_GLSL}{}{BOKEH_TURN_GLSL}{}{}{FRAGMENT_BODY}",
+        "{FRAGMENT_HEAD}{GRADE_DEPTH_GLSL}{}{BOKEH_TURN_GLSL}{}{}{AILMENT_GLSL}{FRAGMENT_BODY}",
         haze_glsl(),
         lens_glsl(),
         glow_lens_glsl()
@@ -382,6 +388,7 @@ impl GradeMaterial {
                     UniformDesc::new("GlowOn", UniformType::Float1),
                     UniformDesc::new("Haze", UniformType::Float4),
                     UniformDesc::new("HazeFocus", UniformType::Float1),
+                    UniformDesc::new(AILS, UniformType::Float4),
                     UniformDesc::new("FireLights", UniformType::Float4).array(MAX_FIRE_LIGHTS),
                 ],
                 textures: vec![DEPTH_MAP.to_owned(), GLOW_MAP.to_owned()],
@@ -399,7 +406,9 @@ impl GradeMaterial {
         (depth, glow): (&Texture2D, &Texture2D),
         (focus, menu_blur, glow_on): ((f32, f32), f32, bool),
         (lights, tile): (&[FireLight], (f32, f32)),
+        ails: [f32; 4],
     ) {
+        self.material.set_uniform(AILS, Vec4::from_array(ails));
         let mut packed = [Vec4::ZERO; MAX_FIRE_LIGHTS];
         for (slot, light) in packed.iter_mut().zip(lights) {
             *slot = vec4(light.x, light.y, light.intensity, light.radius);

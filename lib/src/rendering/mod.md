@@ -114,6 +114,8 @@ El material mezcla los colores con alfa fuente, pero conserva el alfa opaco del 
 - [`GradeMaterial::bind`](grade.rs) — Aplica los uniforms de grado y de profundidad de campo (escala de un texel del target, mapa de profundidad y foco en los pies del jugador) y dibuja lo que sigue con este material.
   - Firma: `pub fn bind(&self, grade: &PhaseGrade, texel_size: Vec2, depth: &Texture2D, focus: f32) {`
 
+- [`AILMENT_GLSL`](ailment_lens.rs), [`AILS`](ailment_lens.rs) — Lo que el jugador siente por sus estados, en la misma pasada: el mareo ondula la vista y la dobla (`ailSway`, `ailGhost`), el veneno verdea los bordes con un latido y la quemadura los enciende (`ailTone`). `Ails` lleva quemadura, veneno, mareo (0 a 1) y los segundos de su reloj; toda onda cabe entera en la vuelta del reloj. Sin estados no cuesta ninguna muestra de más. No es sacudida de cámara.
+
 - [`GradeMaterial::release`](grade.rs) — Devuelve el dibujado al pipeline propio de Macroquad, para la interfaz.
   - Firma: `pub fn release(&self) {`
 

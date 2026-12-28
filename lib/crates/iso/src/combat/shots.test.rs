@@ -21,6 +21,7 @@ fn launch(kind: ShotKind, splash: f64) -> Launch {
         height: 1.0,
         damage: 1.0,
         splash,
+        venom: 0.0,
     }
 }
 

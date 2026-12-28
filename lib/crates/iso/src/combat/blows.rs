@@ -1,3 +1,4 @@
+use super::ailments::Ailment;
 use super::arena::{Blow, Combat, CombatEvent, HeroAt, LEVEL_REACH};
 use super::catalog::RaiderKind;
 use super::hero::Upgrade;
@@ -35,6 +36,8 @@ const WISP_SPREAD: (u8, f64, f64) = (3, 0.55, 0.15);
 pub const NOVA_RADIUS: f64 = 3.2;
 const NOVA_DAMAGE: f64 = 5.0;
 const NOVA_PUSH: f64 = 0.9;
+/// Ticks a venom lasts on a raider.
+const VENOM_LASTS: u32 = 96;
 /// What a blow that lands hard is multiplied by.
 const HARD_BLOW: f64 = 2.5;
 
@@ -123,6 +126,22 @@ impl Combat {
                 level: raider.level,
                 by,
             });
+            self.season(index, by);
+        }
+    }
+
+    /// What the player's upgrades leave on a raider a blow of its own just hit.
+    fn season(&mut self, index: usize, by: Blow) {
+        if !by.is_the_players() {
+            return;
+        }
+        let toxin = self.hero.toxin();
+        if by == Blow::Stone && toxin > 0.0 {
+            self.afflict(index, Ailment::Venom, toxin, VENOM_LASTS);
+        }
+        let (chance, ticks) = self.hero.stun();
+        if chance > 0.0 && (by == Blow::Nova || self.random.roll() < chance) {
+            self.afflict(index, Ailment::Daze, 0.0, ticks);
         }
     }
 
@@ -193,6 +212,7 @@ impl Combat {
             height: hero.level + HERO_HAND,
             damage: SLING_DAMAGE * (1.0 + 0.25 * f64::from(rank - 1)) * self.hero.might(),
             splash: 0.0,
+            venom: 0.0,
         };
         for index in targets {
             self.launch(launch, index);
@@ -265,11 +285,11 @@ impl Combat {
         for near in self.nearest(at, radius, usize::MAX) {
             if near != index {
                 self.strike(near, damage * 0.5, at, (0.2, Blow::Wisp));
-                self.raiders[near].ignite(burn, WISP_BURN.2);
+                self.afflict(near, Ailment::Burn, burn, WISP_BURN.2);
             }
         }
         self.strike(index, damage, self.wisp.was, (0.3, Blow::Wisp));
-        self.raiders[index].ignite(burn, WISP_BURN.2);
+        self.afflict(index, Ailment::Burn, burn, WISP_BURN.2);
     }
 
     /// Everything in the air flies a tick, and what arrives hits.
@@ -282,6 +302,9 @@ impl Combat {
             for index in shot.struck(&self.raiders) {
                 let push = (shot.kind.push(), shot.kind.blow());
                 self.strike(index, shot.damage, shot.was, push);
+                if shot.venom > 0.0 {
+                    self.afflict(index, Ailment::Venom, shot.venom, VENOM_LASTS);
+                }
             }
             if shot.splash > 0.0 {
                 self.events.push(CombatEvent::Burst {

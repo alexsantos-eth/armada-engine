@@ -1,3 +1,4 @@
+use iso::combat::Ailment;
 use macroquad::prelude::*;
 
 use super::draw::{draw_icon, draw_label, draw_piece, fit_size, rgb, sunk, text_width};
@@ -9,8 +10,6 @@ use crate::combat::{Bar, BuildRow, Card, CardIcon, MenuLayout, xp_rect};
 /// The fill of a health bar and of the experience bar, pieces of the kit.
 const LIFE: &str = "progress_life";
 const XP: &str = "progress_xp";
-/// The bead of a figure that burns.
-const BURN: &str = "ail_burn";
 /// The ink left round a bar's fill.
 const INSET: f32 = 2.0;
 /// The side of an item's icon in a price.
@@ -40,14 +39,23 @@ fn draw_bar(skin: &ClaySkin, rect: Rect, share: f32, fill: &str) {
     }
 }
 
+/// The bead of the kit that tells of `ailment`.
+const fn bead_of(ailment: Ailment) -> &'static str {
+    match ailment {
+        Ailment::Burn => "ail_burn",
+        Ailment::Venom => "ail_venom",
+        Ailment::Daze => "ail_daze",
+    }
+}
+
 /// Paints over the hurt figures their health and what ails them.
 pub(crate) fn draw_bars(skin: &ClaySkin, bars: &[Bar]) {
     for bar in bars {
         if let Some(share) = bar.share {
             draw_bar(skin, bar.rect(), share, LIFE);
         }
-        if bar.burns {
-            draw_piece(skin, BURN, bar.bead(), 1.0);
+        if let Some(ailment) = bar.ailment {
+            draw_piece(skin, bead_of(ailment), bar.bead(), 1.0);
         }
     }
 }

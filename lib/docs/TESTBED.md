@@ -109,6 +109,7 @@ la escena lo dice.
 { "raid": { "row": 0 } }                       // toca la fila 0 de la lista de construir (cuesta material)
 { "raid": { "upgrade": { "upgrade": "orbit", "ranks": 3 } } }  // da rangos de una mejora
 { "raid": { "boon": { "kind": "bomb", "at": [10, 13] } } }  // deja un potenciador: "fruit", "magnet" o "bomb"
+{ "raid": { "ail": { "kind": "daze", "ticks": 200 } } }  // deja un estado al jugador, solo ese: "burn", "venom" o "daze"
 { "raid": { "learn": 60 } }                    // da experiencia: puede abrir el menú de mejora, que detiene la horda
 { "raid": { "pick": 0 } }                      // elige la tarjeta 0 de ese menú
 { "pack": "open" }                             // el panel de la mochila: "open", "items", "tools", "build", "close"

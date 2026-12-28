@@ -286,6 +286,14 @@
     "trail": {
       "name": "Ember trail",
       "about": "You leave fire where you walk"
+    },
+    "toxin": {
+      "name": "Bitter sap",
+      "about": "Your stones poison"
+    },
+    "stun": {
+      "name": "Stun",
+      "about": "Your blows daze now and then"
     }
   },
   "structure": {

@@ -1,3 +1,4 @@
+pub mod ailments;
 pub mod arena;
 pub mod blows;
 pub mod boons;
@@ -14,6 +15,7 @@ pub mod structures;
 pub mod waves;
 pub mod wisp;
 
+pub use ailments::*;
 pub use arena::*;
 pub use blows::*;
 pub use boons::*;

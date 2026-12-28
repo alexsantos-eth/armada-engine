@@ -40,7 +40,7 @@ fn walked(rank: u8) -> (usize, bool) {
         burnt |= combat
             .raiders()
             .iter()
-            .any(|raider| raider.burns() && !combat.wisp().is_away());
+            .any(|raider| raider.ails.has(Ailment::Burn) && !combat.wisp().is_away());
         for ember in combat.embers() {
             assert!(ember.glow() > 0.0 && ember.glow() <= 1.0);
         }

@@ -4,6 +4,7 @@ use iso::projection::GridPoint;
 use iso::services::SoundEvent;
 
 use super::bars::Bar;
+use super::feeling::Feeling;
 use super::fx::Fx;
 use super::menu::LevelMenu;
 use super::raider_view::RaiderViews;
@@ -39,6 +40,8 @@ pub(crate) struct Front {
     pub(crate) menu: LevelMenu,
     /// The health bars of this frame, gathered while the figures are laid out.
     pub(crate) bars: Vec<Bar>,
+    /// How what ails the player feels through the camera.
+    pub(crate) feeling: Feeling,
     /// The chips due, gathered from the last ticks.
     pub(crate) chips: Vec<Chip>,
     /// The upgrade a scripted run picks, if it asked for one.
@@ -64,6 +67,7 @@ impl Front {
             turrets: Turrets::default(),
             menu: LevelMenu::default(),
             bars: Vec::new(),
+            feeling: Feeling::default(),
             chips: Vec::new(),
             scripted_choice: None,
             took_press: false,

@@ -1,3 +1,4 @@
+use super::ailments::Ailment;
 use super::arena::{Blow, Combat, CombatEvent, HeroAt};
 use super::hero::Upgrade;
 use super::raider::distance;
@@ -84,13 +85,14 @@ impl Combat {
             return;
         }
         let burn = (EMBER_BURN.0 + EMBER_BURN.1 * f64::from(rank)) * self.hero.might();
-        for raider in &mut self.raiders {
-            let on_fire = |ember: &Ember| {
+        for index in 0..self.raiders.len() {
+            let raider = &self.raiders[index];
+            let on_fire = self.embers.iter().any(|ember| {
                 distance(ember.at, raider.at) <= EMBER_HIT
                     && (ember.level - raider.level).abs() <= 1.0
-            };
-            if raider.stands() && self.embers.iter().any(on_fire) {
-                raider.ignite(burn, EMBER_BURN.2);
+            });
+            if on_fire {
+                self.afflict(index, Ailment::Burn, burn, EMBER_BURN.2);
             }
         }
         let walked = self

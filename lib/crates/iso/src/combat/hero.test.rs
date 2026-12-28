@@ -100,3 +100,42 @@ fn every_upgrade_has_its_own_key() {
     let keys: std::collections::HashSet<_> = UPGRADES.iter().map(|one| one.key()).collect();
     assert_eq!(keys.len(), UPGRADES.len());
 }
+
+#[test]
+fn ailments_bite_and_hold_its_wounds_open_but_never_kill() {
+    let mut hero = Hero::default();
+    hero.wound(20.0);
+    hero.ails.catch(Ailment::Venom, 1.0, 240);
+    for _ in 0..239 {
+        hero.age();
+    }
+    assert_eq!(hero.health, 61.0);
+    hero.age();
+    hero.age();
+    assert!(hero.health > 60.0, "once it is over they close again");
+    hero.ails.catch(Ailment::Burn, 90.0, 80);
+    for _ in 0..80 {
+        hero.age();
+    }
+    assert!((1.0..1.5).contains(&hero.health), "{}", hero.health);
+}
+
+#[test]
+fn a_venom_shortens_its_stride_and_a_daze_slows_its_blows() {
+    let mut hero = Hero::default();
+    let ahead = GridPoint { x: 1.0, y: 0.0 };
+    assert_eq!((hero.stride(ahead), hero.haste()), (ahead, 1.0));
+    hero.ails.catch(Ailment::Venom, 1.0, 100);
+    hero.ails.catch(Ailment::Daze, 0.0, 100);
+    let mut aside: f64 = 0.0;
+    for _ in 0..30 {
+        hero.age();
+        aside = aside.max(hero.stride(ahead).y.abs());
+    }
+    let step = hero.stride(ahead);
+    assert!(step.x.hypot(step.y) < 0.85 && hero.haste() > 1.0);
+    assert!(aside > 0.3, "{aside}");
+    assert!(hero.toxin() == 0.0 && hero.stun().0 == 0.0);
+    let trained = Hero::restored(1, 0, &[(Upgrade::Toxin, 2), (Upgrade::Stun, 3)]);
+    assert!(trained.toxin() > 1.0 && trained.stun().0 > 0.1 && trained.stun().1 > 20);
+}

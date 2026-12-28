@@ -1,5 +1,7 @@
 use serde::Deserialize;
 
+use super::ailments::Ailment;
+
 use crate::entities::EntityCatalog;
 use crate::inventory::Inventory;
 use crate::items::ItemCatalog;
@@ -85,6 +87,19 @@ pub struct Loot {
     pub chance: f64,
 }
 
+/// The ailment a raider's blow may leave on the player.
+#[derive(Clone, Copy, Debug, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Affliction {
+    pub kind: Ailment,
+    /// How likely a blow leaves it, from 0 to 1.
+    pub chance: f64,
+    /// Health each bite takes.
+    #[serde(default)]
+    pub bite: f64,
+    pub ticks: u32,
+}
+
 /// One kind of raider: what it takes, what it does and what it leaves.
 #[derive(Clone, Debug, PartialEq, Deserialize)]
 #[serde(deny_unknown_fields, rename_all = "camelCase")]
@@ -111,6 +126,9 @@ pub struct RaiderDef {
     /// How likely it is to leave a boon, from 0 to 1.
     #[serde(default)]
     pub boon: f64,
+    /// What its blow may leave on the player.
+    #[serde(default)]
+    pub ail: Option<Affliction>,
 }
 
 /// Units of an item a level of a structure costs.
@@ -146,6 +164,12 @@ pub struct StructureLevel {
     /// Damage of each beat of the fire it sets.
     #[serde(default)]
     pub burn: f64,
+    /// Damage of each beat of the venom its darts carry.
+    #[serde(default)]
+    pub venom: f64,
+    /// Ticks its bolt leaves a raider dazed.
+    #[serde(default)]
+    pub daze: u32,
     /// Damage to whoever strikes it.
     #[serde(default)]
     pub thorns: f64,
@@ -218,6 +242,7 @@ fn level_is_sound(level: &StructureLevel) -> bool {
         && level.splash >= 0.0
         && (0.0..1.0).contains(&level.slow)
         && level.burn >= 0.0
+        && level.venom >= 0.0
         && level.thorns >= 0.0
         && !level.cost.is_empty()
         && level.cost.iter().all(|cost| cost.amount > 0)
@@ -247,6 +272,9 @@ pub fn parse_combat(
             && raider.xp > 0
             && raider.from_wave > 0
             && (0.0..=1.0).contains(&raider.boon)
+            && raider.ail.is_none_or(|ail| {
+                (0.0..=1.0).contains(&ail.chance) && ail.bite >= 0.0 && ail.ticks > 0
+            })
             && raider
                 .loot
                 .iter()

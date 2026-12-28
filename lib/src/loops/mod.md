@@ -6,7 +6,7 @@ El dominio también es dueño del **reloj del frame** (`clock.rs`): cuánto cuen
 
 Existe para que la forma del frame se pueda leer de un vistazo y para que añadir una etapa nueva sea editar un solo archivo.
 
-Las luces del fotograma incluyen las del combate (`fight_lamps`). El fotograma pinta las barras del combate bajo el HUD (`draw_combat_bars`) y, sobre él, los menús del combate (`draw_combat`) y al final los toasts. Con el menú de mejora abierto ningún otro botón recibe el toque, ni el toque que eligió la mejora (`Front::took_press`). `B` abre la lista de construir y `1`–`4` eligen su fila.
+Las luces del fotograma incluyen las del combate (`fight_lamps`) y la presentación recibe lo que siente el jugador (`combat.feeling.lens`). El fotograma pinta las barras del combate bajo el HUD (`draw_combat_bars`) y, sobre él, los menús del combate (`draw_combat`) y al final los toasts. Con el menú de mejora abierto ningún otro botón recibe el toque, ni el toque que eligió la mejora (`Front::took_press`). `B` abre la lista de construir y `1`–`4` eligen su fila.
 
 ## Catálogo de API pública
 

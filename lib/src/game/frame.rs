@@ -518,6 +518,10 @@ impl Game {
                 },
             );
         }
+        self.combat
+            .feeling
+            .advance(&self.combat.fight.hero, frame_ms);
+        self.player.walk = self.combat.fight.hero.stride(self.player.walk);
         let engaged = sought.as_ref().is_some_and(|target| target.in_reach);
         iso::player::physics::set_player_gathering(&mut self.player, engaged);
 

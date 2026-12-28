@@ -68,7 +68,7 @@ impl SceneTarget {
         grade: &PhaseGrade,
         (depth, focus): (&Texture2D, (f32, f32)),
         (glow, glow_on): (&Texture2D, bool),
-        menu_blur: f32,
+        (menu_blur, ails): (f32, [f32; 4]),
         lamps: (&[FireLight], (f32, f32)),
     ) {
         set_default_camera();
@@ -79,6 +79,7 @@ impl SceneTarget {
                 (depth, glow),
                 (focus, menu_blur, glow_on),
                 lamps,
+                ails,
             );
         }
         draw_texture_ex(

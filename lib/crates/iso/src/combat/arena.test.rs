@@ -27,6 +27,7 @@ pub(crate) fn hero_at(x: f64, y: f64) -> HeroAt {
         level: 0.0,
         night: false,
         busy: false,
+        wet: false,
     }
 }
 
@@ -252,4 +253,36 @@ fn the_nearest_structure_of_a_kind_is_found_within_reach() {
     assert!(!combat.raise(&catalog, WorldCoord { x: 8, y: 8 }));
     combat.retain_structures(|one| one.cell.x == 1);
     assert_eq!(near(&combat, 2.4), Some(1));
+}
+
+#[test]
+fn their_blows_leave_their_ailment_on_the_player_and_water_puts_a_burn_out() {
+    let catalog = content();
+    let mut combat = Combat::restored(1, Hero::default(), 5, Vec::new());
+    combat.raids.hurry();
+    let idle = HeroAt {
+        busy: true,
+        ..hero_at(0.0, 0.0)
+    };
+    let mut caught = std::collections::HashSet::new();
+    for _ in 0..1600 {
+        combat.hero.health = 100.0;
+        combat.step(&catalog, &MEADOW, idle);
+        for event in combat.take_events() {
+            if let CombatEvent::HeroAiled { ailment } = event {
+                caught.insert(ailment);
+            }
+        }
+    }
+    assert!(
+        caught.contains(&Ailment::Burn) && caught.len() > 1,
+        "{caught:?}"
+    );
+    combat.hero.ails.catch(Ailment::Burn, 1.0, 90);
+    let wet = HeroAt {
+        wet: true,
+        ..hero_at(0.0, 0.0)
+    };
+    combat.step(&catalog, &MEADOW, wet);
+    assert!(!combat.hero.ails.has(Ailment::Burn));
 }

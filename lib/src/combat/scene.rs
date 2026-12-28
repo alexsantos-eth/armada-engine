@@ -1,5 +1,7 @@
 use iso::assets::ink_layout;
-use iso::combat::{BoonKind, POISE_TICKS, RaiderAct, RaiderKind, ShotKind, WispAct, direction};
+use iso::combat::{
+    Ailment, BoonKind, POISE_TICKS, RaiderAct, RaiderKind, ShotKind, WispAct, direction,
+};
 use iso::grid::{WorldCoord, to_chunk_coord};
 use iso::player::physics::get_player_column;
 use iso::projection::{GridPoint, ScreenPoint};
@@ -37,6 +39,8 @@ const LUNGE_HEAT: f64 = 1.12;
 const BODY_KICK: f64 = 0.3;
 /// What the clay of a burning raider is multiplied by.
 const BURN_TINT: (f32, f32, f32) = (1.0, 0.7, 0.52);
+/// The tint of a poisoned raider.
+const VENOM_TINT: (f32, f32, f32) = (0.72, 1.0, 0.52);
 /// The sprites of the coconuts that circle the player and of a catapult's boulder: pieces of the world.
 const COCONUT: (&str, &str) = ("/assets/beach/block_coconuts.png", "coconut");
 const BOULDER: (&str, &str) = ("/assets/rock/block_4.png", "rock_l");
@@ -222,7 +226,7 @@ impl Game {
             {
                 continue;
             }
-            let burns = raider.burns() && raider.stands();
+            let ailment = raider.ails.shown().filter(|_| raider.stands());
             let feet = player_feet(at, level + pose.lift, projection);
             let ink = sheet.ink.scaled(RAIDER_SCALE * size);
             let layout = ink_layout(feet, ink, projection.tile_width);
@@ -234,11 +238,11 @@ impl Game {
                 && raider.stands()
                 && raider.share() < 1.0
                 && raider.act != RaiderAct::Rising(0);
-            if hurt || burns {
+            if hurt || ailment.is_some() {
                 self.combat.bars.push(Bar {
                     head: (feet.x as f32, layout.y as f32),
                     share: hurt.then(|| raider.share() as f32),
-                    burns,
+                    ailment,
                     wide: if raider.kind == RaiderKind::King {
                         BAR_WIDE.1
                     } else {
@@ -246,13 +250,13 @@ impl Game {
                     },
                 });
             }
-            let tint = if raider.slow.1 > 0 {
-                Color::new(RESIN_TINT.0, RESIN_TINT.1, RESIN_TINT.2, 1.0)
-            } else if burns {
-                Color::new(BURN_TINT.0, BURN_TINT.1, BURN_TINT.2, 1.0)
-            } else {
-                macroquad::color::WHITE
+            let (red, green, blue) = match ailment {
+                _ if raider.slow.1 > 0 => RESIN_TINT,
+                Some(Ailment::Burn) => BURN_TINT,
+                Some(Ailment::Venom) => VENOM_TINT,
+                _ => (1.0, 1.0, 1.0),
             };
+            let tint = Color::new(red, green, blue, 1.0);
             let figure = Figure {
                 texture: sheet.texture,
                 frame: sheet.frame(pose.facing, pose.pose),
@@ -497,8 +501,9 @@ impl Game {
     /// Gathers the bars of the player and of the structures that are hurt.
     fn collect_bars(&mut self, view: &FrameView) {
         let projection = view.projection;
-        let share = self.combat.fight.hero.share();
-        if share < 1.0
+        let hero = &self.combat.fight.hero;
+        let (share, ailment) = (hero.share(), hero.ails.shown());
+        if (share < 1.0 || ailment.is_some())
             && !self.hide_player
             && let Some(body) = self.player_cover(view)
         {
@@ -506,7 +511,7 @@ impl Game {
             self.combat.bars.push(Bar {
                 head: (middle as f32, body.area.y as f32),
                 share: Some(share as f32),
-                burns: false,
+                ailment,
                 wide: 1.0,
             });
         }
@@ -529,7 +534,7 @@ impl Game {
             bars.push(Bar {
                 head: (foot.x as f32, layout.y as f32),
                 share: Some(share as f32),
-                burns: false,
+                ailment: None,
                 wide: 1.0,
             });
         }

@@ -95,6 +95,8 @@ pub(crate) const fn icon_of(upgrade: Upgrade) -> CardIcon {
         Upgrade::Thorns => CardIcon::Item("bone"),
         Upgrade::Storm => CardIcon::Item("amber"),
         Upgrade::Trail => CardIcon::Item("ember"),
+        Upgrade::Toxin => CardIcon::Item("moss_core"),
+        Upgrade::Stun => CardIcon::Item("mason_hammer"),
     }
 }
 

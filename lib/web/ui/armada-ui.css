@@ -391,6 +391,8 @@ button.ac-slot:hover { transform: translateY(-3px) rotate(-1.5deg); }
   border: 2px solid var(--ac-ink);
   border-radius: 50%;
 }
+.ac-ail--venom { background: radial-gradient(circle at 38% 36%, var(--ac-cream) 0 12%, var(--ac-rarity-uncommon) 28% 42%, var(--ac-leaf) 80%); }
+.ac-ail--daze { background: radial-gradient(circle, var(--ac-cream) 0 18%, var(--ac-phase-dusk) 30% 46%, var(--ac-rarity-epic) 58%); }
 .ac-ail--burn { background: radial-gradient(circle at 42% 62%, var(--ac-cream) 0 14%, var(--ac-gold) 30% 40%, var(--ac-red) 78%); }
 .ac-progress > .ac-progress__fill {
   position: absolute;
