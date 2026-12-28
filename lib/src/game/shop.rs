@@ -131,6 +131,11 @@ fn greyed_toast(row: &ShopRow) -> Option<Toast> {
         .map(|note| Toast::new(ToastIcon::Item(row.icon.clone()), note).warning())
 }
 
+/// Whether the wallet's tag shows: with something in it and no panel over its place; a shop has its own count.
+const fn shows_wallet(coins: u64, shop: bool, pack: bool) -> bool {
+    coins > 0 && !shop && !pack
+}
+
 impl Game {
     /// Whether a menu (the shop, the upgrades, the inventory panel or the editor's) is open over the world.
     pub(crate) fn menu_open(&self) -> bool {
@@ -365,15 +370,12 @@ impl Game {
         })
     }
 
-    /// Paints the economy over the HUD: the wallet and the shop.
+    /// Paints the economy over the HUD: the wallet, unless a panel covers its place, and the shop.
     pub(crate) fn draw_economy(&self, skin: &ClaySkin) {
         let open = self.shop_frame();
-        if self.wallet.coins() > 0 || open.is_some() {
-            let goal = if open.is_none() {
-                self.goal_view()
-            } else {
-                None
-            };
+        let pack = self.clay_hud.inventory_open;
+        if shows_wallet(self.wallet.coins(), open.is_some(), pack) {
+            let goal = self.goal_view();
             crate::ui::draw_wallet(skin, self.wallet.coins(), goal.as_ref());
         }
         if let Some(frame) = open {
