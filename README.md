@@ -26,8 +26,8 @@ El protagonista camina, corre, salta (doble salto con voltereta), nada, trepa y 
 
 | Componente | Versión |
 |------------|---------|
-| **Juego (iso-core)** | **0.162.0** |
-| Dominio sin gráficos (`iso`) | 0.12.0 |
+| **Juego (iso-core)** | **0.163.0** |
+| Dominio sin gráficos (`iso`) | 0.13.0 |
 | Gráficos / ventana | Macroquad 0.4.16 |
 | Lenguaje | Rust 1.99.1 (edición 2024) |
 
