@@ -479,6 +479,20 @@
       "pad": 24,
       "slice": 0
     },
+    "swap": {
+      "file": "ui/swap.png",
+      "width": 160,
+      "height": 160,
+      "pad": 24,
+      "slice": 0
+    },
+    "swap_pressed": {
+      "file": "ui/swap_pressed.png",
+      "width": 160,
+      "height": 160,
+      "pad": 24,
+      "slice": 0
+    },
     "cell_free": {
       "file": "ui/cell_free.png",
       "width": 368,

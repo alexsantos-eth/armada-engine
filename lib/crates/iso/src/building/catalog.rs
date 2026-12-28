@@ -114,7 +114,11 @@ fn checked(
     if raw.cost.is_empty() || raw.cost.iter().any(|cost| cost.amount == 0) {
         return Err(BuildingError::Price(raw.id));
     }
-    if let Some(cost) = raw.cost.iter().find(|cost| items.item(&cost.item).is_none()) {
+    if let Some(cost) = raw
+        .cost
+        .iter()
+        .find(|cost| items.item(&cost.item).is_none())
+    {
         return Err(BuildingError::UnknownItem(cost.item.clone()));
     }
     if let Raised::Looks(looks) = &raised {

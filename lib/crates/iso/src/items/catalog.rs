@@ -253,7 +253,7 @@ impl ItemCatalog {
         self.rule_of.get(blueprint).map(|index| &self.rules[*index])
     }
 
-    /// Has `blueprint` come down by hand after `ticks` and give `yields`; an `owned` one, only if the player built it.
+    /// Has `blueprint` come down by hand and give `yields`; an `owned` one, only if the player built it.
     pub fn dismantles(
         &mut self,
         blueprint: &str,

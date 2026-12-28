@@ -106,7 +106,12 @@ la escena lo dice.
                                                // "buy", "up", "down", "confirm" o "close"
 { "raid": { "start": { "wave": 5 } } }          // empieza ya la horda 5 (el primer paso `raid` enciende las hordas)
 { "raid": { "build": { "kind": "dart_tower", "at": [8, 14], "level": 2 } } }  // coloca una defensa gratis
-{ "raid": { "row": 0 } }                       // toca la fila 0 de la lista de construir: empieza a colocarla
+{ "raid": { "shelf": 0 } }                     // abre un estante de la lista de construir: 0 las defensas, luego los grupos de building.json
+{ "raid": "more" }                             // pasa a la página siguiente del estante
+{ "raid": { "row": 0 } }                       // toca la fila 0 de la página: empieza a colocarla
+{ "raid": "turn" }                             // cambia el estilo de lo que se coloca
+{ "raid": { "hold": true } }                   // mantiene pulsado el botón de construir (cercas y suelos siguen al andar); false lo suelta
+{ "raid": { "put": { "entry": "hut", "look": 1, "at": [8, 14] } } }  // pone gratis una entrada de building.json
 { "raid": "place" }                            // la construye en la casilla de delante (cuesta material)
 { "raid": "cancel" }                           // deja de colocarla
 { "raid": { "upgrade": { "upgrade": "orbit", "ranks": 3 } } }  // da rangos de una mejora

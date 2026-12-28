@@ -100,7 +100,12 @@ fn every_way_of_standing_is_an_entity_and_tells_its_structure() {
 #[test]
 fn raiders_go_round_a_fence_with_a_gap_and_leave_it_alone() {
     let mut combat = Combat::restored(5, Hero::default(), 1, Vec::new());
-    ring(&mut combat, StructureKind::Fence, 3, &[cell(3, 0), cell(-3, 0)]);
+    ring(
+        &mut combat,
+        StructureKind::Fence,
+        3,
+        &[cell(3, 0), cell(-3, 0)],
+    );
     let built = combat.structures().len();
     combat.raids.hurry();
     let (nearest, left) = siege(&mut combat, &MEADOW, 700);

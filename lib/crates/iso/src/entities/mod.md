@@ -30,6 +30,8 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 - [`restore`](entity.rs) — Restaura una instancia guardada de `blueprint`.
   - Firma: `pub fn restore( x: i32, y: i32, blueprint: &EntityBlueprint, elevation: i32, id: String, color_variant: Option<u32>, metadata: serde_json::Value, ) -> Self {`
 
+- [`built`](entity.rs), [`is_built`](entity.rs) — Marca la instancia como levantada por el jugador (va en su metadata, así que se guarda) y si lo es.
+
 - [`x`](entity.rs) — Columna de mundo ancla de la instancia.
   - Firma: `pub fn x(&self) -> i32 {`
 

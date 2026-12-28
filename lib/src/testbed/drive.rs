@@ -11,7 +11,7 @@ use iso::testbed::{
 };
 use macroquad::prelude::*;
 
-use crate::combat::PlacePress;
+use crate::combat::{BuildPress, PlacePress, Plan, Shelf};
 use crate::game::Game;
 use crate::game::ground::ChunkGround;
 use crate::testbed::run::{ScriptRun, phase_name, shots_asked, summary};
@@ -99,7 +99,7 @@ fn carry_out(game: &mut Game, run: &mut ScriptRun, frame: &ScriptFrame) {
         }
     }
     for step in &frame.raid {
-        take_raid_step(game, run, *step);
+        take_raid_step(game, run, step.clone());
     }
     for step in &frame.clock {
         game.clay_hud.clock_open = matches!(step, iso::testbed::SceneClock::Open);
@@ -152,7 +152,26 @@ fn take_raid_step(game: &mut Game, run: &mut ScriptRun, step: SceneRaid) {
         }
         SceneRaid::Pick(index) => game.combat.scripted_choice = Some(index),
         SceneRaid::Row(index) => {
-            let _ = game.take_build_row(index);
+            let _ = game.press_builds(BuildPress::Row(index));
+        }
+        SceneRaid::More => {
+            let _ = game.press_builds(BuildPress::More);
+        }
+        SceneRaid::Shelf(open) => {
+            game.combat.shelf = Shelf {
+                open: Some(open),
+                page: 0,
+            };
+        }
+        SceneRaid::Turn => game.press_placing(PlacePress::Turn),
+        SceneRaid::Hold(held) => game.combat.scripted_hold = held,
+        SceneRaid::Put { entry, look, at } => {
+            let [x, y] = at;
+            let mut plan = Plan::entry(&entry);
+            for _ in 0..look {
+                plan.turn(&game.building);
+            }
+            let _ = game.put_plan(&plan, iso::grid::WorldCoord { x, y });
         }
         SceneRaid::Place => game.press_placing(PlacePress::Build),
         SceneRaid::Cancel => game.press_placing(PlacePress::Cancel),

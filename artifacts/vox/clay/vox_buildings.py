@@ -718,7 +718,8 @@ PYRE_Z = 72
 SPIRE_Z = 68
 
 
-# The four ways a fence joins its neighbours, a bit each: +x, +y, -x, -y (`JOINS` of iso::combat::fences).
+# The four ways a fence joins its neighbours, a bit each, on the model's plane (engine +x is model -y, +y is -x):
+# `JOINS` of iso::combat::fences lists the same sides as the engine sees them.
 JOINS = ((1, 0), (0, 1), (-1, 0), (0, -1))
 
 

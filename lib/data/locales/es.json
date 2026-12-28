@@ -333,14 +333,108 @@
     "camp": {
       "name": "Cabaña",
       "about": "Un ayudante más por nivel"
+    },
+    "fence": {
+      "name": "Cerca",
+      "about": "Cierra el paso y se une sola"
+    },
+    "wall": {
+      "name": "Muro",
+      "about": "Piedra que aguanta más"
+    },
+    "gate": {
+      "name": "Puerta",
+      "about": "Se abre solo para ti"
     }
   },
   "build": {
     "raise": "Subir a nivel %{level}",
     "top": "Nivel máximo",
     "short": "Faltan materiales",
-    "no_room": "No hay espacio aquí",
-    "lost": "Cayó: %{name}"
+    "no_room": "Aquí no se puede construir",
+    "lost": "Cayó: %{name}",
+    "back": "Volver",
+    "looks": "%{count} estilos",
+    "needs": {
+      "market_stall": "Necesita una tienda cerca",
+      "smithy": "Necesita una herrería cerca"
+    }
+  },
+  "building": {
+    "group": {
+      "defences": {
+        "name": "Defensas",
+        "about": "Torres, trampas, muros"
+      },
+      "paths": {
+        "name": "Suelos",
+        "about": "Camino, césped, tierra y arena"
+      },
+      "plants": {
+        "name": "Plantas",
+        "about": "Árboles, arbustos y flores"
+      },
+      "workshops": {
+        "name": "Talleres",
+        "about": "Tienda, herrería y más"
+      },
+      "decor": {
+        "name": "Decoración",
+        "about": "Luces, pozos, barcos"
+      },
+      "houses": {
+        "name": "Casas",
+        "about": "Cabañas, casas y templos"
+      }
+    },
+    "road": "Camino",
+    "lawn": "Césped",
+    "soil": "Tierra",
+    "beach": "Arena",
+    "leafy_tree": "Árbol frondoso",
+    "dark_tree": "Árbol oscuro",
+    "birch": "Abedul",
+    "autumn_tree": "Árbol de otoño",
+    "blossom_tree": "Árbol en flor",
+    "palm": "Palmera",
+    "snowy_tree": "Árbol nevado",
+    "dry_tree": "Árbol seco",
+    "grove": "Arboleda",
+    "palm_grove": "Palmeral",
+    "bush": "Arbusto",
+    "flowers": "Flores",
+    "grass": "Hierba",
+    "mushrooms": "Setas",
+    "stall": "Tienda",
+    "smithy": "Herrería",
+    "healer": "Casa de curación",
+    "boathouse": "Embarcadero",
+    "watchtower": "Torre vigía",
+    "campfire": "Fogata",
+    "lights": "Farol",
+    "signpost": "Letrero",
+    "picket": "Valla de jardín",
+    "well": "Pozo",
+    "cart": "Carreta",
+    "fish_rack": "Secadero de pescado",
+    "boat": "Barca",
+    "harbour": "Muelle",
+    "rocks": "Rocas",
+    "cairn": "Hito de piedras",
+    "runestone": "Piedra rúnica",
+    "trophies": "Trofeos",
+    "ruins": "Ruinas",
+    "pond": "Estanque",
+    "hut": "Choza",
+    "cottage": "Casita",
+    "thatched_house": "Casa de paja",
+    "stone_house": "Casa de piedra",
+    "annex_house": "Casa con anexo",
+    "two_wood_house": "Casa de dos pisos",
+    "garden_house": "Casa con jardín",
+    "mead_hall": "Gran salón",
+    "temple": "Templo",
+    "shrine": "Santuario"
   },
   "raid": {
     "nears": "La horda %{wave} se acerca",

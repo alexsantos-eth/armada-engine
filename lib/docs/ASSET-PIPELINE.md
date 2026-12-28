@@ -15,7 +15,7 @@ viven en `assets/` como cualquier otro sprite.
   hojas de animación, iconos de ítems, los prefabs y la tipografía (`assets/fonts/`). Se edita aquí (o
   con los generadores de `artifacts/`) y nunca a mano en `content/`.
 - **`lib/data/` son los catálogos del juego, escritos a mano**: `entities.json`, `biomes.json`, `items.json`,
-  `economy.json`, `settlements.json` y `wfc.json`. El motor los incluye con `include_str!`.
+  `economy.json`, `combat.json`, `building.json`, `settlements.json` y `wfc.json`. El motor los incluye con `include_str!`.
 - **`lib/content/` solo tiene empaquetados y salidas**, todo regenerable y commiteado (Netlify no regenera
   nada): `images/` (atlas, normales, hojas, `cloud-shadow.png`), `json/` (`assets.manifest.json` y
   `entity-parts.json`), `volumes/`, `ui/` (`export-ui.cjs`), `sounds/` (`tools/sound-export`) y `fonts/`

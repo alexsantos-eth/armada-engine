@@ -31,7 +31,12 @@ default | pr-spawn
 
 # Raids and defences
 lib/src/combat/*                    | pr-raid pr-raid-feel pr-raid-arsenal pr-raid-menus
-lib/src/combat/placing*             | pr-raid-placing
+lib/src/combat/placing*             | pr-raid-placing pr-free-building
+lib/src/combat/plan*                | pr-free-building
+lib/src/combat/fencing*             | pr-free-building
+lib/src/combat/build*               | pr-build-shelves
+lib/crates/iso/src/building/*       | pr-free-building
+lib/data/building.json              | pr-free-building pr-build-shelves
 lib/src/combat/feeling*             | pr-raid-ailments
 lib/src/rendering/ailment_lens*     | pr-raid-ailments
 lib/crates/iso/src/combat/ailments* | pr-raid-ailments

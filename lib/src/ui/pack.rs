@@ -1,7 +1,7 @@
 use macroquad::math::Rect;
 
 use super::layout::SLOT_ASPECT;
-use crate::combat::BUILD_ROWS;
+use crate::combat::{BUILD_ROWS, BuildPress};
 
 /// The panel's widest side.
 const PANEL_MAX_WIDTH: f32 = 520.0;
@@ -24,8 +24,12 @@ const SLOT_MAX: f32 = 64.0;
 pub(crate) const TOOL_ROW: f32 = 58.0;
 const TOOL_ROW_MIN: f32 = 50.0;
 /// The tallest a row of the build list gets, and the shortest on a low screen.
-const BUILD_ROW: f32 = 64.0;
+const BUILD_ROW: f32 = 70.0;
 const BUILD_ROW_MIN: f32 = 46.0;
+/// The height of the build list's foot and the widths of its way back and of its arrows.
+const FOOT_HEIGHT: f32 = 44.0;
+const BACK_WIDTH: f32 = 120.0;
+const TURN_WIDTH: f32 = 64.0;
 
 /// The lists the panel shows.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -63,6 +67,10 @@ pub(crate) struct PackLayout {
     pub(crate) slots: Vec<Rect>,
     pub(crate) tool_rows: Vec<Rect>,
     pub(crate) build_rows: Vec<Rect>,
+    /// The foot of the build list: back to the shelves, and the arrows that turn its pages.
+    pub(crate) build_back: Rect,
+    pub(crate) build_less: Rect,
+    pub(crate) build_more: Rect,
 }
 
 /// The columns and the height of the rows of a list of `count` in `room`: two when one would not fit.
@@ -101,7 +109,11 @@ impl PackLayout {
     pub(crate) fn new(width: f32, height: f32, slot_count: usize, tool_count: usize) -> Self {
         let room = height - 2.0 * (SCREEN_MARGIN + PAD) - TAB_HEIGHT - GAP;
         let tool_shape = list_shape(tool_count, room, (TOOL_ROW, TOOL_ROW_MIN));
-        let build_shape = list_shape(BUILD_ROWS, room, (BUILD_ROW, BUILD_ROW_MIN));
+        let build_shape = list_shape(
+            BUILD_ROWS,
+            room - FOOT_HEIGHT - GAP,
+            (BUILD_ROW, BUILD_ROW_MIN),
+        );
         let widest = if tool_shape.0.max(build_shape.0) > 1 {
             PANEL_TWO_WIDTH
         } else {
@@ -115,7 +127,7 @@ impl PackLayout {
         let rows = slot_count.max(1).div_ceil(columns);
         let grid_h = rows as f32 * slot_h + (rows - 1) as f32 * GAP;
         let tools_h = list_height(tool_count, tool_shape);
-        let builds_h = list_height(BUILD_ROWS, build_shape);
+        let builds_h = list_height(BUILD_ROWS, build_shape) + GAP + FOOT_HEIGHT;
         let content_h = grid_h.max(tools_h).max(builds_h);
         let panel_h = PAD + TAB_HEIGHT + GAP + content_h + PAD;
         let panel = Rect::new(
@@ -153,8 +165,14 @@ impl PackLayout {
         let content = Rect::new(panel.x + PAD, content_top, inner_w, content_h);
         let tool_rows = list_rows(tool_count, content, tool_shape);
         let build_rows = list_rows(BUILD_ROWS, content, build_shape);
+        let foot =
+            |x: f32, width: f32| Rect::new(x, content.bottom() - FOOT_HEIGHT, width, FOOT_HEIGHT);
+        let build_more = foot(content.right() - TURN_WIDTH, TURN_WIDTH);
         Self {
             panel,
+            build_back: foot(content.x, BACK_WIDTH.min(inner_w * 0.36)),
+            build_less: foot(build_more.x - 2.0 * TURN_WIDTH, TURN_WIDTH),
+            build_more,
             items,
             tools,
             build,
@@ -167,10 +185,20 @@ impl PackLayout {
         }
     }
 
-    /// The row of the build list under the point `(x, y)`, if there is one.
-    pub(crate) fn build_row_at(&self, x: f32, y: f32) -> Option<usize> {
+    /// What a press on `(x, y)` does to the build list, if anything.
+    pub(crate) fn build_press_at(&self, x: f32, y: f32) -> Option<BuildPress> {
         let at = macroquad::math::vec2(x, y);
-        self.build_rows.iter().position(|row| row.contains(at))
+        let row = self.build_rows.iter().position(|row| row.contains(at));
+        row.map(BuildPress::Row).or_else(|| {
+            [
+                (self.build_back, BuildPress::Back),
+                (self.build_less, BuildPress::Less),
+                (self.build_more, BuildPress::More),
+            ]
+            .into_iter()
+            .find(|(rect, _)| rect.contains(at))
+            .map(|(_, press)| press)
+        })
     }
 
     /// What the point `(x, y)` is over.

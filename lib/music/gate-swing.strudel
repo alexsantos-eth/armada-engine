@@ -1,0 +1,10 @@
+stack(
+  note("[c3 d3 f3] ~ ~ ~ ~ ~ ~ ~")
+    .s("sawtooth")
+    .attack(0.01)
+    .decay(0.06)
+    .sustain(0)
+    .lpf(900)
+    .gain(0.3),
+  s("~ woodblock:2 ~ ~ ~ ~ ~ ~").speed(0.7).gain(0.9),
+)

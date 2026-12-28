@@ -1,11 +1,16 @@
 use super::catalog::{BuildEntry, BuildGroup, Raised};
-use crate::entities::{Entity, get_entity_footprint_for};
+use crate::entities::{
+    Entity, EntityBlueprint, EntityLengthAxis, EntityShape, get_entity_footprint_for,
+    placement_by_hand,
+};
 use crate::grid::{ChunkCoord, WorldCoord, WorldRect, chunks_in_rect, to_chunk_coord};
 use crate::terrain::TerrainMaterial;
 use crate::world::ChunkManager;
 
 /// Columns around a cell what a shelf needs has to stand within.
 pub const NEEDS_REACH: i32 = 12;
+/// Columns the widest entity covers from its anchor.
+const FOOTPRINT_MOST: i32 = 8;
 
 impl BuildEntry {
     /// The blueprint of its look number `look`, going round; `None` for a surface.
@@ -54,6 +59,52 @@ pub fn has_needs(manager: &ChunkManager, group: &BuildGroup, cell: WorldCoord) -
             let (dx, dy) = (entity.x() - cell.x, entity.y() - cell.y);
             dx.abs().max(dy.abs()) <= NEEDS_REACH
         })
+}
+
+/// Columns something of `shape` covers along x and along y.
+pub fn shape_size(shape: &EntityShape) -> (i32, i32) {
+    match shape.axis {
+        EntityLengthAxis::X => (shape.length.max(1), shape.width.max(1)),
+        EntityLengthAxis::Y => (shape.width.max(1), shape.length.max(1)),
+    }
+}
+
+/// The anchor of something of `size` that stands right beside `under`, towards `side`.
+pub fn anchor_beside(under: WorldCoord, side: (i32, i32), size: (i32, i32)) -> WorldCoord {
+    let along = |from: i32, step: i32, size: i32| match step {
+        1 => from + 1,
+        -1 => from - size,
+        _ => from - (size - 1) / 2,
+    };
+    WorldCoord {
+        x: along(under.x, side.0, size.0),
+        y: along(under.y, side.1, size.1),
+    }
+}
+
+/// The level `blueprint` would stand at anchored on `cell`, if it fits there with what already stands.
+pub fn fits_by_hand(
+    manager: &ChunkManager,
+    cell: WorldCoord,
+    blueprint: &EntityBlueprint,
+) -> Option<i32> {
+    let (wide, deep) = shape_size(&blueprint.shape);
+    let area = WorldRect {
+        min_x: cell.x,
+        min_y: cell.y,
+        max_x: cell.x + wide - 1,
+        max_y: cell.y + deep - 1,
+    };
+    let columns: Vec<_> = chunks_in_rect(area)
+        .into_iter()
+        .filter_map(|coord| manager.terrain_chunk(coord))
+        .flatten()
+        .copied()
+        .collect();
+    let standing: Vec<Entity> = standing_in(manager, around(cell, FOOTPRINT_MOST))
+        .cloned()
+        .collect();
+    placement_by_hand(cell, blueprint, &columns, &standing).map(|placed| placed.elevation)
 }
 
 /// Whether the ground of `cell` can be laid with `surface`: dry, bare and not already so.

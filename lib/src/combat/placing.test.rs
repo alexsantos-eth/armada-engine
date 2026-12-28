@@ -63,7 +63,13 @@ fn walking_straight_keeps_it_one_cell_ahead() {
 fn the_buttons_fit_every_screen_apart_and_answer_where_they_are() {
     for (wide, high) in [(390.0, 844.0), (844.0, 390.0), (1280.0, 800.0)] {
         let layout = PlaceLayout::new(wide, high);
-        assert!(!layout.place.overlaps(&layout.cancel));
+        for (one, other) in [
+            (layout.place, layout.cancel),
+            (layout.place, layout.turn),
+            (layout.cancel, layout.turn),
+        ] {
+            assert!(!one.overlaps(&other));
+        }
         for rect in layout.blocks() {
             assert!(rect.x >= 0.0 && rect.right() <= wide && rect.bottom() <= high);
         }
@@ -73,6 +79,7 @@ fn the_buttons_fit_every_screen_apart_and_answer_where_they_are() {
         };
         assert_eq!(press(layout.place), Some(PlacePress::Build));
         assert_eq!(press(layout.cancel), Some(PlacePress::Cancel));
+        assert_eq!(press(layout.turn), Some(PlacePress::Turn));
         assert_eq!(layout.press_at(4.0, 4.0), None);
     }
 }

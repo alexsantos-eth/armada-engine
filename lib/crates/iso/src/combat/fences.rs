@@ -2,10 +2,10 @@ use super::arena::Combat;
 use super::catalog::StructureKind;
 use crate::grid::WorldCoord;
 
-/// The four sides a fence joins its neighbours by, a bit each: `JOINS` of `vox_buildings.py`.
-pub const JOINS: [(i32, i32); 4] = [(1, 0), (0, 1), (-1, 0), (0, -1)];
-/// The bits of the two sides along y.
-const ALONG_Y: u8 = 0b1010;
+/// The four sides a fence joins its neighbours by, a bit each, as the model turns: its +x is -y here.
+pub const JOINS: [(i32, i32); 4] = [(0, -1), (-1, 0), (0, 1), (1, 0)];
+/// The bits of the two sides along the model's y, which is x here.
+const MODEL_Y: u8 = 0b1010;
 /// How many ways a fence joins its neighbours.
 const WAYS: u8 = 16;
 
@@ -35,7 +35,7 @@ pub fn stood_blueprint(kind: StructureKind, base: &str, stand: Stand) -> String 
         }
         StructureKind::Gate => {
             let look = if stand.stone { 2 } else { 1 };
-            let axis = if stand.joins & ALONG_Y != 0 && stand.joins & !ALONG_Y == 0 {
+            let axis = if stand.joins & MODEL_Y != 0 && stand.joins & !MODEL_Y == 0 {
                 "y"
             } else {
                 "x"

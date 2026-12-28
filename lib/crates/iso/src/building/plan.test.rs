@@ -70,3 +70,44 @@ fn a_road_goes_over_bare_dry_ground_only() {
         .unwrap();
     assert!(!takes_surface(&manager, cell(5, 5), road));
 }
+
+#[test]
+fn what_is_wide_stands_right_beside_the_player_on_any_side() {
+    let under = cell(10, 10);
+    for size in [(1, 1), (2, 1), (1, 3), (3, 3), (4, 2)] {
+        for side in [
+            (1, 0),
+            (-1, 0),
+            (0, 1),
+            (0, -1),
+            (1, 1),
+            (-1, 1),
+            (1, -1),
+            (-1, -1),
+        ] {
+            let at = anchor_beside(under, side, size);
+            let (last_x, last_y) = (at.x + size.0 - 1, at.y + size.1 - 1);
+            let gap = |from: i32, first: i32, last: i32| (first - from).max(from - last).max(0);
+            let far = gap(under.x, at.x, last_x).max(gap(under.y, at.y, last_y));
+            assert_eq!(far, 1, "{size:?} towards {side:?}");
+        }
+    }
+}
+
+#[test]
+fn a_house_fits_where_nothing_stands_and_the_ground_is_known() {
+    let catalog = world_entities();
+    let find = |id: &str| catalog.entities.iter().find(|one| one.id == id).unwrap();
+    let wide = catalog
+        .entities
+        .iter()
+        .find(|one| shape_size(&one.shape).0 > 1)
+        .unwrap();
+    let mut manager = meadow();
+    assert_eq!(fits_by_hand(&manager, cell(4, 4), find("smithy")), Some(0));
+    let edge = cell(crate::grid::CHUNK_SIZE - 1, 4);
+    assert_eq!(fits_by_hand(&manager, edge, wide), None);
+    put(&mut manager, "smithy", cell(4, 4));
+    assert_eq!(fits_by_hand(&manager, cell(4, 4), find("tree")), None);
+    assert_eq!(fits_by_hand(&manager, cell(3, 4), wide), None);
+}

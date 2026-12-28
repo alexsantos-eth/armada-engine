@@ -9,9 +9,11 @@
   "carry": [{"item": "wood", "amount": 30}, {"item": "fiber", "amount": 8}, {"item": "stone", "amount": 12}],
   "steps": [
     "settle",
+    { "raid": { "shelf": 0 } },
     {"raid": {"row": 0}},
     {"raid": {"build": {"kind": "boulder_tower", "at": [12, 14], "level": 1}}},
     {"raid": {"build": {"kind": "resin_totem", "at": [10, 11], "level": 1}}},
+    { "raid": { "shelf": 0 } },
     {"raid": {"row": 3}},
     {"raid": {"upgrade": {"upgrade": "orbit", "ranks": 3}}},
     {"raid": {"start": {"wave": 15}}},

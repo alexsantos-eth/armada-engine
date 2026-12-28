@@ -576,6 +576,9 @@ button.ac-slot:hover { transform: translateY(-3px) rotate(-1.5deg); }
 }
 .ac-place::before { border-radius: var(--ac-blob-round); }
 .ac-place--cancel { --ac-fill: var(--ac-red); --ac-place: 56px; }
+.ac-place--swap { --ac-fill: var(--ac-gold); --ac-place: 56px; }
+.ac-place--swap .ac-place__glyph path:first-child { stroke-width: 15; }
+.ac-place--swap .ac-place__glyph path:last-child { stroke-width: 6; }
 .ac-place.is-disabled { --ac-fill: var(--ac-paper-shade); }
 .ac-place__glyph { width: 56%; height: 56%; overflow: visible; }
 .ac-place__glyph path { fill: none; stroke-linecap: round; stroke-linejoin: round; }

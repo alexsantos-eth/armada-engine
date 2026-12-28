@@ -3,10 +3,14 @@ use macroquad::prelude::*;
 
 use super::draw::{draw_icon, draw_label, draw_piece, rgb, sunk, text_width};
 use super::menu_draw::draw_preview;
+use super::pack::PackLayout;
+use super::shop::centred;
 use super::skin::ClaySkin;
 use super::text::{Align, TextBlock, draw_text_in};
 use crate::assets::sprites::SpriteAtlas;
-use crate::combat::{Bar, BuildRow, Card, CardIcon, MenuLayout, PlaceLayout, Placing, xp_rect};
+use crate::combat::{
+    Bar, BuildFoot, BuildRow, Card, CardIcon, MenuLayout, PlaceLayout, Placing, xp_rect,
+};
 
 /// The fill of a health bar and of the experience bar, pieces of the kit.
 const LIFE: &str = "progress_life";
@@ -206,9 +210,37 @@ fn draw_build_row(skin: &ClaySkin, atlas: &SpriteAtlas, row: &BuildRow, rect: Re
 }
 
 /// Paints the build list over the backpack's panel.
-pub(crate) fn draw_builds(skin: &ClaySkin, atlas: &SpriteAtlas, rows: &[BuildRow], at: &[Rect]) {
-    for (row, rect) in rows.iter().zip(at) {
+pub(crate) fn draw_builds(
+    skin: &ClaySkin,
+    atlas: &SpriteAtlas,
+    (rows, foot): (&[BuildRow], BuildFoot),
+    pack: &PackLayout,
+) {
+    for (row, rect) in rows.iter().zip(&pack.build_rows) {
         draw_build_row(skin, atlas, row, *rect);
+    }
+    let ink = rgb(skin.palette.ink, 1.0);
+    let key = |rect: Rect, text: &str| {
+        sunk(rect, true, |held| {
+            draw_piece(skin, if held { "key_pressed" } else { "key" }, rect, 1.0);
+            centred(skin, text, rect, 20.0, ink, ink);
+        });
+    };
+    if foot.back {
+        key(pack.build_back, &iso::i18n::tr("build.back"));
+    }
+    if foot.pages > 1 {
+        key(pack.build_less, "<");
+        key(pack.build_more, ">");
+        let between = Rect::new(
+            pack.build_less.right(),
+            pack.build_less.y,
+            pack.build_more.x - pack.build_less.right(),
+            pack.build_less.h,
+        );
+        let cream = rgb(skin.palette.cream, 1.0);
+        let page = format!("{}/{}", foot.page + 1, foot.pages);
+        centred(skin, &page, between, 20.0, cream, ink);
     }
 }
 
@@ -221,9 +253,14 @@ const fn place_piece(builds: bool, held: bool) -> &'static str {
     }
 }
 
-/// Paints the outline of the cells a structure would take and the two buttons that build it or give up.
-pub(crate) fn draw_placing(skin: &ClaySkin, placing: &Placing, paid: bool, layout: &PlaceLayout) {
-    let cell = if placing.fits {
+/// Paints the outline of the cells it would take and the buttons that build it, change its look or give up.
+pub(crate) fn draw_placing(
+    skin: &ClaySkin,
+    placing: &Placing,
+    (paid, turns): (bool, bool),
+    layout: &PlaceLayout,
+) {
+    let cell = if placing.fits || placing.laying {
         "cell_free"
     } else {
         "cell_taken"
@@ -232,7 +269,7 @@ pub(crate) fn draw_placing(skin: &ClaySkin, placing: &Placing, paid: bool, layou
         draw_piece(skin, cell, *mark, 1.0);
     }
     let held = |rect: Rect| crate::game::shop::pointer_on(rect);
-    let place = place_piece(placing.fits && paid, held(layout.place));
+    let place = place_piece((placing.fits && paid) || placing.laying, held(layout.place));
     draw_piece(skin, place, layout.place, 1.0);
     let cancel = if held(layout.cancel) {
         "cancel_pressed"
@@ -240,6 +277,14 @@ pub(crate) fn draw_placing(skin: &ClaySkin, placing: &Placing, paid: bool, layou
         "cancel"
     };
     draw_piece(skin, cancel, layout.cancel, 1.0);
+    if turns {
+        let turn = if held(layout.turn) {
+            "swap_pressed"
+        } else {
+            "swap"
+        };
+        draw_piece(skin, turn, layout.turn, 1.0);
+    }
 }
 
 #[cfg(test)]

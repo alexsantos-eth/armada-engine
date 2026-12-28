@@ -134,6 +134,12 @@ fn gpu_checks_run_on_a_real_opengl_context() {
             ("the placing scene plays", || {
                 play("pr-raid-placing").boxed_local()
             }),
+            ("the free building scene plays", || {
+                play("pr-free-building").boxed_local()
+            }),
+            ("the build shelves scene plays", || {
+                play("pr-build-shelves").boxed_local()
+            }),
             ("the raid trail scene plays", || {
                 play("pr-raid-trail").boxed_local()
             }),

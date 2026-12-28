@@ -285,4 +285,6 @@ Las pisadas de los NPCs suenan en `step_npcs` (`frame.rs`): guarda `Npc::footfal
 - [`client_path`](state.rs) — De dónde se pide el manifiesto, según la plataforma (dos definiciones con `#[cfg]`): `./` en WASM; en nativo, la ruta tal cual si existe junto al CWD (desarrollo), y desde `Contents/Resources` del bundle cuando corre dentro de un `.app` (`crate::app`).
   - Firma: `fn client_path(path: &str) -> String {`
 
+**Lista de construir:** `Game::building` guarda `data/building.json` ya validado; `state.rs` lo carga después del combate y enseña a los items a desmontarlo.
+
 **Cartera:** `draw_economy` la pinta si hay monedas y la oculta con la mochila o la tienda abiertas (`shows_wallet`), porque en el móvil sus paneles llegan a ese sitio; la tienda ya enseña la cuenta.
