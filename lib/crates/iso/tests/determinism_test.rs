@@ -178,3 +178,41 @@ fn ensure_entities_places_a_chunk_without_waiting_for_the_poll() {
         "the entities are there as soon as they are asked for, whatever the thread timing"
     );
 }
+
+#[test]
+fn every_world_starts_by_the_ship_and_a_village_with_a_shop_and_a_smithy() {
+    for seed in [7919, 1, 2, 3, 42] {
+        let mut manager = manager(seed);
+        let spawn = iso::entities::spawn_centre(manager.settlements());
+        assert_ne!(spawn, iso::entities::SPAWN_CENTRE, "seed {seed}: a village");
+        let home = iso::grid::to_chunk_coord(spawn);
+        manager.set_single_focus(home);
+        for _ in 0..200 {
+            manager.tick();
+        }
+        for cx in -1..=1 {
+            for cy in -1..=1 {
+                manager.ensure_entities(ChunkCoord {
+                    cx: home.cx + cx,
+                    cy: home.cy + cy,
+                });
+            }
+        }
+        let near = |id: &str, reach: i32| {
+            (-1..=1)
+                .flat_map(|cx| (-1..=1).map(move |cy| (cx, cy)))
+                .filter_map(|(cx, cy)| {
+                    manager.entities_chunk(ChunkCoord {
+                        cx: home.cx + cx,
+                        cy: home.cy + cy,
+                    })
+                })
+                .flatten()
+                .filter(|entity| entity.type_() == id)
+                .any(|one| (one.x() - spawn.x).abs().max((one.y() - spawn.y).abs()) <= reach)
+        };
+        for (id, reach) in [("crashed_ship", 10), ("market_stall", 36), ("smithy", 36)] {
+            assert!(near(id, reach), "seed {seed}: no {id} near {spawn:?}");
+        }
+    }
+}

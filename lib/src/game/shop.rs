@@ -2,7 +2,6 @@ use iso::economy::{EconomyCatalog, Market, Merchant, MerchantKind, pick_merchant
 use iso::grid::to_chunk_coord;
 use iso::inventory::Carried;
 use iso::items::ItemCatalog;
-use iso::projection::GridPoint;
 use iso::services::{AudioService, NormalizedInput, SoundEvent};
 use iso::testbed::SceneTrade;
 use iso::time::clock_time;
@@ -153,6 +152,7 @@ impl Game {
             || self.clay_hud.inventory_open
             || self.editor_menu_open()
             || self.combat.choosing()
+            || self.combat.ship_menu.is_some()
     }
 
     /// Whether the editor's panel is open.
@@ -186,26 +186,29 @@ impl Game {
 
     /// The merchant the player is next to, from the chunks around them.
     fn merchant_in_reach(&self) -> Option<Merchant> {
-        let at = GridPoint {
-            x: self.player.x,
-            y: self.player.y,
-        };
-        let centre = to_chunk_coord(iso::player::physics::get_player_column(at));
-        let manager = &self.manager;
-        let nearby = (-1..=1)
-            .flat_map(|dx| {
-                (-1..=1).map(move |dy| iso::grid::ChunkCoord {
+        pick_merchant(self.feet(), self.entities_around(1), &self.economy)
+    }
+
+    /// The player's feet, from which they reach things.
+    pub(crate) fn feet(&self) -> iso::harvest::Feet {
+        iso::harvest::Feet {
+            at: self.hero_point(),
+            elevation: self.player.elevation,
+        }
+    }
+
+    /// The entities of the chunks up to `far` chunks away from the player's.
+    pub(crate) fn entities_around(&self, far: i32) -> impl Iterator<Item = &iso::entities::Entity> {
+        let centre = to_chunk_coord(iso::player::physics::get_player_column(self.hero_point()));
+        (-far..=far)
+            .flat_map(move |dx| {
+                (-far..=far).map(move |dy| iso::grid::ChunkCoord {
                     cx: centre.cx + dx,
                     cy: centre.cy + dy,
                 })
             })
-            .filter_map(|coord| manager.entities_chunk(coord))
-            .flatten();
-        let feet = iso::harvest::Feet {
-            at,
-            elevation: self.player.elevation,
-        };
-        pick_merchant(feet, nearby, &self.economy)
+            .filter_map(|coord| self.manager.entities_chunk(coord))
+            .flatten()
     }
 
     /// The shop's share of a frame, before the player's input is used: restocks the shelf on a new day, looks.
@@ -213,6 +216,7 @@ impl Game {
         if !self.streams {
             self.shop = None;
             self.merchant = None;
+            self.combat.ship = None;
             return;
         }
         let day = clock_time(self.clock.tick).day;
@@ -222,6 +226,7 @@ impl Game {
         self.merchant = self.merchant_in_reach();
         let gather_pressed = input.gather_held && !self.gather_was_held;
         self.gather_was_held = input.gather_held;
+        self.update_ship(gather_pressed && self.merchant.is_none());
         let mut commands: Vec<Command> = std::mem::take(&mut self.scripted_trade)
             .into_iter()
             .map(scripted)

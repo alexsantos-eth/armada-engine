@@ -232,6 +232,9 @@ impl Game {
         };
         let holding = held.then(|| self.harvest_status.target()).flatten();
         let reachable = nearby.filter(|entity| {
+            if self.ship_level(entity.type_()).is_some() {
+                return false;
+            }
             let built = self
                 .items
                 .harvest_rule(entity.type_())
@@ -295,7 +298,7 @@ impl Game {
     }
 
     /// Takes `target` out of the world and leaves its pieces floating; returns it when it was still there.
-    fn fell(
+    pub(crate) fn fell(
         &mut self,
         target: &iso::harvest::HarvestTarget,
         yields: &[iso::items::HarvestYield],
@@ -433,6 +436,7 @@ impl Game {
                     wallet: &self.wallet,
                     drops: &self.drops,
                     combat: (&self.combat.fight, &self.combat.catalog),
+                    guide: &self.guide.guide,
                 },
             );
             self.unsaved_changes = false;
@@ -456,6 +460,7 @@ impl Game {
             );
             self.touch.set_jump_block(hud.backpack);
             let mut blocks = vec![hud.compass, hud.clock];
+            blocks.extend(self.guide_close());
             blocks.extend(self.place_layout().iter().flat_map(PlaceLayout::blocks));
             self.touch.set_ui_blocks(blocks);
         }
@@ -515,6 +520,7 @@ impl Game {
         }
         self.update_level_menu(frame_ms);
         self.update_shop(&mut input);
+        self.update_guide(frame_ms);
         if self.menu_open() || self.intro.is_some() || self.mode_choice.is_some() {
             input = NormalizedInput::default();
         }
@@ -739,6 +745,7 @@ impl Game {
                     wallet: &self.wallet,
                     drops: &self.drops,
                     combat: (&self.combat.fight, &self.combat.catalog),
+                    guide: &self.guide.guide,
                 },
             );
             self.unsaved_changes = false;

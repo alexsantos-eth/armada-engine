@@ -24,15 +24,16 @@ pub(crate) struct TurretArt {
     pub(crate) machine: String,
 }
 
-/// Whether towers of `kind` carry a machine that looks at who it shoots.
-pub(crate) const fn aims(kind: StructureKind) -> bool {
-    matches!(
-        kind,
+/// Whether `one` carries a machine that looks at who it shoots; the ship does from its second level.
+pub(crate) const fn aims(one: &Structure) -> bool {
+    match one.kind {
         StructureKind::DartTower
-            | StructureKind::BoulderTower
-            | StructureKind::FlameTower
-            | StructureKind::AmberSpire
-    )
+        | StructureKind::BoulderTower
+        | StructureKind::FlameTower
+        | StructureKind::AmberSpire => true,
+        StructureKind::Ship => one.level > 1,
+        _ => false,
+    }
 }
 
 /// The angle of a direction of the ground about the model: 0 along its +x, which runs down-right on screen.
@@ -57,7 +58,7 @@ impl Turrets {
     pub(crate) fn advance(&mut self, structures: &[Structure], elapsed_ms: f64) {
         let most = TURN_PACE * elapsed_ms.max(0.0) / 1000.0;
         let last = std::mem::take(&mut self.angles);
-        for one in structures.iter().filter(|one| aims(one.kind)) {
+        for one in structures.iter().filter(|one| aims(one)) {
             let wanted = angle_of(one.aim);
             let angle = last.get(&one.cell).map_or(wanted, |angle| {
                 angle + way_round(*angle, wanted).clamp(-most, most)
@@ -68,7 +69,7 @@ impl Turrets {
 
     /// The sprites `one` is drawn with, or `None` if it does not aim.
     pub(crate) fn art_of(&self, one: &Structure, catalog: &CombatCatalog) -> Option<TurretArt> {
-        if !aims(one.kind) {
+        if !aims(one) {
             return None;
         }
         let angle = self.angles.get(&one.cell).copied();

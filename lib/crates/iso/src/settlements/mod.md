@@ -22,6 +22,8 @@ Las calles miden `layout.street` columnas (2 en el contenido): dos bloques de an
 
 Este dominio no coloca nada ni modifica el terreno (solo lo consulta): responde qué zona cubre una columna, qué columnas son calle y dónde están los lotes. Quien pavimenta es `iso::paths::pave` (con `streets_over`), quien levanta las casas es `iso::entities::lots::raise_lots` (con `lots_in`), el solver wfc lee `profile_of` y el pase de vegetación lee `greens_of` y `greens_spacing`.
 
+**Edificios que no faltan (`musts`).** `data/settlements.json` nombra en `musts` los planos que todo poblado con sitio tiene al menos una vez (hoy `market_stall` y `smithy`). Al cortar el poblado, `grant_musts` da a cada uno el lote sin plaza más cercano al centro cuyo suelo es llano (`Lot::must`), y `iso::entities::lots` prueba ese plano antes que los de los pesos. `spawn_gate` solo elige poblados que los tienen todos (`Settlement::has_musts`) y busca hasta `SPAWN_SITE_RINGS` anillos de sitios, así que **el jugador siempre aparece junto a un poblado con tienda y herrería**.
+
 
 ## Catálogo de API pública
 
@@ -69,7 +71,7 @@ Este dominio no coloca nada ni modifica el terreno (solo lo consulta): responde 
 #### Tipos
 
 - [`SettlementCatalog`](catalog.rs) — El contenido validado: `spacing`, `chance`, las reglas de la cuadrícula, el perfil del yermo, las reglas de vegetación y las zonas en orden de archivo.
-  - Declaración: `pub struct SettlementCatalog { pub schema_version: u32, pub spacing: i32, pub chance: f64, pub layout: LayoutRules, pub wilderness: ZoneProfile, pub greens: GreensRules, pub zones: Vec<SettlementZone>, }`
+  - Declaración: `pub struct SettlementCatalog { pub schema_version: u32, pub spacing: i32, pub chance: f64, pub layout: LayoutRules, pub wilderness: ZoneProfile, pub greens: GreensRules, pub musts: Vec<usize>, pub zones: Vec<SettlementZone>, }`
 
 - [`LayoutRules`](catalog.rs) — Cómo se corta un poblado: banda de manzanas por eje, lado de manzana, ancho de calle, franja de borde, largo de las salidas, proporción de esquinas recortadas, proporción de manzanas delanteras que son parque y banda de lotes por manzana (nunca más que `slots`).
   - Declaración: `pub struct LayoutRules { pub blocks_min: i32, pub blocks_max: i32, pub block: i32, pub street: i32, pub edge: i32, pub exit: i32, pub trim: f64, pub front_park: f64, pub lots_min: u32, pub lots_max: u32, pub shapes: ShapeShares, }`
@@ -167,7 +169,7 @@ Este dominio no coloca nada ni modifica el terreno (solo lo consulta): responde 
   - Firma: `pub fn signposts(&self) -> Vec<Signpost> {`
 - [`Settlement::is_widening`](field.rs) — Si `(x, y)` es la columna que el camino principal toma de su orilla: la del lado de `y` bajo.
   - Firma: `pub fn is_widening(&self, x: i32, y: i32) -> bool {`
-- [`WorldSettlements::spawn_gate`](field.rs) — Una columna en un camino del poblado más cercano al origen del mundo, donde aparece un jugador nuevo.
+- [`WorldSettlements::spawn_gate`](field.rs) — Una columna en un camino del poblado con todos los `musts` más cercano al origen del mundo, donde aparece un jugador nuevo.
   - Firma: `pub fn spawn_gate(&self) -> Option<WorldCoord> {`
 - [`WorldSettlements::widenings_over`](field.rs) — Si cada columna de `coords` es una que el camino principal de su poblado toma de la orilla de al lado.
   - Firma: `pub fn widenings_over(&self, coords: &[WorldCoord]) -> Vec<bool> {`
@@ -186,7 +188,8 @@ Este dominio no coloca nada ni modifica el terreno (solo lo consulta): responde 
   - Declaración: `pub enum BlockShape { Square, Notched { high_x: bool, high_y: bool }, Shrunk { along_x: bool, high: bool }, MergedX, MergedY, Split { along_x: bool } }`
 
 - [`Lot`](field.rs) — Un lote: la columna donde se levanta el edificio, la zona cuyos pesos lo eligen y la esquina baja de su manzana, con la que una zona `uniform` hace una sola elección por manzana.
-  - Declaración: `pub struct Lot { pub anchor: WorldCoord, pub zone: usize, pub block: WorldCoord, }`
+  - Declaración: `pub struct Lot { pub anchor: WorldCoord, pub zone: usize, pub block: WorldCoord, pub must: Option<usize>, }`
+- [`Settlement::has_musts`](field.rs) — Si cada edificio que no puede faltar encontró lote.
 
 #### Constantes
 

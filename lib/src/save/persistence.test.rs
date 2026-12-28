@@ -93,6 +93,7 @@ fn a_saved_archive_records_what_the_player_carries_and_the_heaps_on_the_ground()
             wallet: &iso::economy::Wallet::with(31),
             drops: &drops,
             combat: (&fight, &combat),
+            guide: &iso::guide::Guide::landing(),
         }),
     );
     let restored = iso::inventory::saved_carried(&save.systems, 4, &items).unwrap();
@@ -103,6 +104,10 @@ fn a_saved_archive_records_what_the_player_carries_and_the_heaps_on_the_ground()
     );
     assert_eq!(iso::drops::saved_drops(&save.systems, &items), Some(drops));
     assert_eq!(iso::world::saved_seed(&save.systems), Some(77));
+    assert_eq!(
+        iso::guide::saved_guide(&save.systems),
+        Some(iso::guide::Guide::landing())
+    );
     let kept = iso::combat::saved_combat(&save.systems, &combat, 77).unwrap();
     assert_eq!((kept.raids.wave, kept.hero.level), (4, fight.hero.level));
 }

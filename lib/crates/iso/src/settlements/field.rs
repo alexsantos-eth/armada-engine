@@ -6,7 +6,7 @@ use crate::grid::{WorldCoord, WorldRect};
 use crate::terrain::{TerrainGenerator, TerrainMaterial, derive_seed, noise::lattice_at};
 
 /// Rings of candidate sites around the origin that the spawn looks through for a settlement.
-pub const SPAWN_SITE_RINGS: i32 = 3;
+pub const SPAWN_SITE_RINGS: i32 = 6;
 /// Columns the spawn stands in from the outer end of a road, so the first houses are in view.
 const SPAWN_INWARD: i32 = 4;
 /// Label for the stream that decides which candidate site hosts a settlement.
@@ -42,6 +42,8 @@ pub struct Lot {
     pub zone: usize,
     /// The low corner of the block the lot belongs to.
     pub block: WorldCoord,
+    /// The blueprint it has to raise, by its place in the catalog: one of what no settlement lacks.
+    pub must: Option<usize>,
 }
 
 /// A waymark beside one of the roads running out of a settlement.
@@ -227,6 +229,13 @@ impl Settlement {
     /// The building plots of this settlement, block by block.
     pub fn lots(&self) -> &[Lot] {
         &self.lots
+    }
+
+    /// Whether a lot of its own is kept for each of `musts`.
+    pub fn has_musts(&self, musts: &[usize]) -> bool {
+        musts
+            .iter()
+            .all(|must| self.lots.iter().any(|lot| lot.must == Some(*must)))
     }
 
     /// The index of the zone owning column `(x, y)`, or `None` when it lies outside the settlement.
@@ -449,7 +458,7 @@ impl WorldSettlements {
         self
     }
 
-    /// A column on a road of the settlement nearest the world's origin, where a new player stands: a few columns.
+    /// A column on a road of the settlement nearest the origin that has all it must, where a new player stands.
     pub fn spawn_gate(&self) -> Option<WorldCoord> {
         *self.gate.get_or_init(|| {
             let distance = |gate: &WorldCoord| i64::from(gate.x).pow(2) + i64::from(gate.y).pow(2);
@@ -460,7 +469,10 @@ impl WorldSettlements {
                         if site_x.abs().max(site_y.abs()) != ring {
                             continue;
                         }
-                        let Some(settlement) = self.settlement_of_site(site_x, site_y) else {
+                        let Some(settlement) = self
+                            .settlement_of_site(site_x, site_y)
+                            .filter(|settlement| settlement.has_musts(&self.catalog.musts))
+                        else {
                             continue;
                         };
                         let inward = [(1, 0), (-1, 0), (0, 1), (0, -1)];
@@ -721,9 +733,52 @@ impl WorldSettlements {
                 self.lay_lots(&mut settlement, i, j);
             }
         }
+        self.grant_musts(&mut settlement);
         let (ci, cj) = (cols / 2, rows / 2);
         settlement.exits = [cj, cj + 1, ci, ci + 1];
         Some(settlement)
+    }
+
+    /// Gives what every settlement raises a level plot each, the nearest to the middle that is left.
+    fn grant_musts(&self, settlement: &mut Settlement) {
+        let middle = settlement.center;
+        for must in &self.catalog.musts {
+            let far = |lot: &Lot| {
+                let (dx, dy) = (lot.anchor.x - middle.x, lot.anchor.y - middle.y);
+                (dx * dx + dy * dy, lot.anchor.x, lot.anchor.y)
+            };
+            let free = settlement
+                .lots
+                .iter_mut()
+                .filter(|lot| lot.must.is_none() && lot.span > 1)
+                .filter(|lot| self.catalog.zones[lot.zone].role != ZoneRole::Center)
+                .filter(|lot| self.is_level(lot))
+                .min_by_key(|lot| far(lot));
+            if let Some(lot) = free {
+                lot.must = Some(*must);
+            }
+        }
+    }
+
+    /// Whether the columns of `lot` lie on dry land of one level, or there is no ground to ask.
+    fn is_level(&self, lot: &Lot) -> bool {
+        let Some(generator) = &self.ground else {
+            return true;
+        };
+        let columns = (0..lot.span).flat_map(|dy| (0..lot.span).map(move |dx| (dx, dy)));
+        let mut levels = columns.map(|(dx, dy)| {
+            let column = generator.column_at(WorldCoord {
+                x: lot.anchor.x + dx,
+                y: lot.anchor.y + dy,
+            });
+            matches!(
+                column.surface,
+                TerrainMaterial::Grass | TerrainMaterial::Ground
+            )
+            .then_some(column.elevation)
+        });
+        let first = levels.next().flatten();
+        first.is_some() && levels.all(|level| level == first)
     }
 
     /// Whether the corners and the middle of `rect` stand on land, or there is no ground to ask.
@@ -947,6 +1002,7 @@ impl WorldSettlements {
                 span,
                 zone,
                 block,
+                must: None,
             });
         }
     }

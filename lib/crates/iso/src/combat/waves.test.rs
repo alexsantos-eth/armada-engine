@@ -113,3 +113,15 @@ fn raids_grow_and_stay_within_what_the_arena_holds() {
     assert_eq!(crowd_of(1000, true), RAID_MAX);
     assert!(crowd_of(4, true) > crowd_of(4, false));
 }
+
+#[test]
+fn a_held_raid_waits_and_then_gives_time() {
+    let catalog = content();
+    let mut raids = Raids::default();
+    for _ in 0..FIRST_CALM * 3 {
+        raids.hold();
+        assert_eq!(raids.step(&catalog, 0, false, 1), RaidCue::Nothing);
+    }
+    let left = (0..).find(|_| raids.step(&catalog, 0, false, 1) == RaidCue::Warned);
+    assert_eq!(left, Some(HELD_CALM - WARNING_TICKS - 2));
+}

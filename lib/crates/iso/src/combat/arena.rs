@@ -506,14 +506,14 @@ impl Combat {
         self.field_age = 0;
         let mut prey = vec![(centre, HERO_LURE)];
         let tempting = self.structures.iter().filter(|one| one.kind.tempts());
-        prey.extend(tempting.map(|one| {
+        prey.extend(tempting.flat_map(|one| {
             let lure = match one.kind {
-                StructureKind::Beacon => BEACON_LURE,
+                kind if kind.shelters() => BEACON_LURE,
                 StructureKind::Barricade => BARRICADE_LURE,
                 kind if kind.bars() => BAR_LURE,
                 _ => TOWER_LURE,
             };
-            (one.cell, lure)
+            one.cells().map(move |cell| (cell, lure))
         }));
         self.field = self
             .map
@@ -547,10 +547,9 @@ impl Combat {
                 }
                 self.sparks.call_all();
                 let mut coins = SPOILS.0 + SPOILS.1 * wave;
-                if self
-                    .nearest_of(StructureKind::Beacon, hero.at, f64::from(ARENA_RADIUS))
-                    .is_some()
-                {
+                if self.structures.iter().any(|one| {
+                    one.kind.shelters() && distance(one.at(), hero.at) <= f64::from(ARENA_RADIUS)
+                }) {
                     coins *= 2;
                 }
                 self.events.push(CombatEvent::RaidCleared { wave, coins });
@@ -619,7 +618,7 @@ impl Combat {
             .iter()
             .enumerate()
             .filter(|(_, one)| one.kind.tempts())
-            .filter(|(_, one)| distance(raider.at, one.at()) <= STRUCTURE_REACH + wide)
+            .filter(|(_, one)| distance(raider.at, one.near(raider.at)) <= STRUCTURE_REACH + wide)
             .filter(|(_, one)| !one.kind.bars() || self.breaks_through(map, raider, one.cell))
             .min_by(|(_, a), (_, b)| {
                 distance(raider.at, a.at()).total_cmp(&distance(raider.at, b.at()))
@@ -855,7 +854,7 @@ impl Combat {
         let wake = self
             .structures
             .iter()
-            .filter(|one| one.kind == StructureKind::Beacon)
+            .filter(|one| one.kind.shelters())
             .min_by(|a, b| distance(a.at(), hero.at).total_cmp(&distance(b.at(), hero.at)))
             .map(|one| one.cell);
         self.events.push(CombatEvent::HeroFell { wake });

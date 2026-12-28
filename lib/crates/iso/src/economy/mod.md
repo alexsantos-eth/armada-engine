@@ -5,6 +5,7 @@ Este dominio es la economía básica del GDD (Fase 2): las monedas del jugador, 
 - **Moneda (`Wallet`).** La lleva el jugador, no el planeta: sobrevive al viaje. Se guarda como su propia parte versionada `systems.economy` (`ECONOMY_PART`), al lado de `world`, `inventory` y `drops`; un guardado sin la parte arranca con 0 monedas.
 - **Precios (`Market`).** El planeta mueve todos los precios un porcentaje fijo (`100 ± planetSpread`, sacado de la semilla con `derive_seed`): el mismo item vale más o menos según el mundo, tanto al vender como al comprar. Los precios van en monedas enteras y nunca bajan de una.
 - **Estante diario.** De las herramientas que declara `goods`, cada día del reloj del mundo (`clock_time(tick).day`) el mercado pone `catalogSize` sobre el estante, elegidas ordenándolas por `derive_seed(semilla del día, herramienta)`. Es función de la semilla y del día, nunca de un flujo con estado, así que dos clientes ven el mismo estante. Se muestra de la más barata a la más cara.
+- **Lo básico (`basics`).** Las herramientas con que se empieza (`flint_axe`, `stone_pickaxe`) están todos los días en todas las herrerías, además de las `catalogSize` del día (`EconomyCatalog::is_basic`). El jugador aterriza sin nada: las piezas de su nave, o lo que recoja a mano, pagan las dos en cualquier planeta (lo comprueba un test).
 - **Comerciantes.** Dos tipos (`MerchantKind`): `merchants` lista los mercados (hoy el `market_stall`, zonas `center` y `market`), que compran lo recolectado y venden materiales; `smiths` lista las herrerías (hoy la `smithy`, zona `workshops`), que solo venden herramientas. Un blueprint no puede estar en las dos listas.
 - **Materiales a la venta.** `stock` son los items que el mercado vende, siempre disponibles, a su precio de compra del planeta multiplicado por `buyMarkup` (porcentaje, mínimo 100): `Market::buy_price`. El estante diario de herramientas es de la herrería. `pick_merchant` elige el más cercano a menos de `TRADE_REACH` columnas y `TRADE_LEVEL_REACH` bloques de los pies; en un empate gana el id menor.
 - **Comercio.** Vender (`sell_item`) saca del inventario hasta lo pedido (lo que lleve, si lleva menos) y paga el precio del mercado; comprar una herramienta (`buy_tool`, en la herrería) cobra el precio del estante y la da al cinturón; comprar un material (`buy_item`, en el mercado) cobra una unidad y la guarda en la mochila (`NotForSale`, `NoRoom`). No se vende lo que las aldeas no compran, ni se compra lo que no está hoy en el estante o sin monedas suficientes (una herramienta se puede comprar otra vez: el cinturón la cuenta) (`TradeError`).
@@ -23,6 +24,7 @@ El dominio no dibuja nada ni conoce teclas: la tienda vive en el cliente (`src/s
   "buyMarkup": 200,
   "planetSpread": 20,
   "catalogSize": 3,
+  "basics": ["flint_axe", "stone_pickaxe"],
   "prices": [{ "item": "wood", "coins": 2 }],
   "goods": [{ "tool": "bone_axe", "coins": 30 }]
 }
@@ -100,6 +102,7 @@ El dominio no dibuja nada ni conoce teclas: la tienda vive en el cliente (`src/s
 ### `merchant.rs`
 
 - [`pick_merchant`](merchant.rs) — El comerciante más cercano a los pies dentro del alcance.
+- [`within_reach`](merchant.rs) — A cuántas columnas de los pies está una entidad si se puede hacer algo en ella desde ahí; lo usan los comercios y la nave.
   - Firma: `pub fn pick_merchant<'a>( feet: Feet, entities: impl IntoIterator<Item = &'a Entity>, economy: &EconomyCatalog, ) -> Option<Merchant> {`
 - [`Merchant`](merchant.rs) — Un comerciante al alcance: id, ancla, blueprint y distancia.
 - [`TRADE_REACH`](merchant.rs), [`TRADE_LEVEL_REACH`](merchant.rs) — 3 columnas y 2 bloques.

@@ -36,5 +36,5 @@ Los nombres están en los textos: `building.<id>` y `building.group.<id>.{name,a
 ### `plan.rs`
 
 - [`has_needs`](plan.rs), [`NEEDS_REACH`](plan.rs) — Si lo que pide un estante está cerca.
-- [`shape_size`](plan.rs), [`anchor_under`](plan.rs), [`is_off`](plan.rs), [`way_out`](plan.rs), [`ANCHOR_HOLDS`](plan.rs) — Cuánto ocupa una forma, dónde se ancla bajo el jugador, si él ya salió de ella y por dónde sale.
+- [`anchor_under`](plan.rs), [`is_off`](plan.rs), [`way_out`](plan.rs), [`ANCHOR_HOLDS`](plan.rs) — Dónde se ancla bajo el jugador, si él ya salió de ella y por dónde sale.
 - [`fits_by_hand`](plan.rs), [`takes_surface`](plan.rs) — Si cabe una entidad (y a qué nivel) o si se puede cambiar el suelo.

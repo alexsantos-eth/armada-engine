@@ -1,4 +1,5 @@
 {
+  "tools": ["flint_axe", "stone_pickaxe"],
   "world": "procedural",
   "window": [1280, 800],
   "zoom": 2.2,

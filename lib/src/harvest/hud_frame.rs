@@ -34,11 +34,22 @@ fn action_of(blueprint: &str, carried: &Carried, items: &ItemCatalog) -> UiActio
     }
 }
 
-/// The button next to a market: the hand and the verb of opening the shop.
-fn trade_action() -> UiAction {
+/// What the action button opens instead of gathering.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Opens {
+    Shop,
+    Ship,
+}
+
+/// The button next to a market or the ship: its picture and the verb of opening its menu.
+fn open_action(opens: Opens) -> UiAction {
+    let (tool, verb) = match opens {
+        Opens::Shop => ("hand", "action.trade"),
+        Opens::Ship => ("aileron", "action.ship"),
+    };
     UiAction {
-        tool: "hand".into(),
-        verb: iso::i18n::tr("action.trade"),
+        tool: tool.into(),
+        verb: iso::i18n::tr(verb),
     }
 }
 
@@ -62,7 +73,7 @@ pub(crate) fn hud_frame(
     note: Option<&str>,
     touch: bool,
     progress_at: Option<(f32, f32)>,
-    trade: bool,
+    opens: Option<Opens>,
 ) -> UiFrame {
     let (progress, progress_name, action) = match status {
         HarvestStatus::Ready { target } | HarvestStatus::Approaching { target } => (
@@ -83,10 +94,9 @@ pub(crate) fn hud_frame(
             (None, None, None)
         }
     };
-    let (progress, progress_name, action) = if trade {
-        (None, None, Some(trade_action()))
-    } else {
-        (progress, progress_name, action)
+    let (progress, progress_name, action) = match opens {
+        Some(opens) => (None, None, Some(open_action(opens))),
+        None => (progress, progress_name, action),
     };
     UiFrame {
         visible: true,

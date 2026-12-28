@@ -14,6 +14,7 @@ pub mod drops;
 pub mod economy;
 pub mod entities;
 pub mod grid;
+pub mod guide;
 pub mod harvest;
 pub mod i18n;
 pub mod inventory;

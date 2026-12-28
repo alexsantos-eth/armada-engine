@@ -113,7 +113,7 @@ impl Shelf {
 }
 
 /// `cost` against what the player carries.
-fn prices(cost: Vec<Cost>, inventory: &Inventory) -> Vec<Price> {
+pub(super) fn prices(cost: Vec<Cost>, inventory: &Inventory) -> Vec<Price> {
     cost.into_iter()
         .map(|cost| Price {
             covered: inventory.count(&cost.item) >= cost.amount,
@@ -236,7 +236,10 @@ pub(crate) fn shelf_rows(
         "defences",
         defences,
         String::new(),
-        STRUCTURE_KINDS.len(),
+        STRUCTURE_KINDS
+            .iter()
+            .filter(|kind| kind.goes_anywhere())
+            .count(),
     );
     std::iter::once(first)
         .chain(catalog.groups().iter().enumerate().map(|(index, group)| {

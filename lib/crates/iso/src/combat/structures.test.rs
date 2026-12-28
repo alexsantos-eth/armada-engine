@@ -63,3 +63,22 @@ fn it_puts_itself_together_once_and_kicks_against_its_blow() {
     );
     assert!(one.raise(&catalog) && !one.works());
 }
+
+#[test]
+fn the_ship_takes_four_cells_and_is_reached_from_any_side() {
+    let catalog = content();
+    let ship = Structure::built(&catalog, StructureKind::Ship, WorldCoord { x: 4, y: 7 }, 1);
+    assert_eq!(ship.at(), GridPoint { x: 4.5, y: 7.5 });
+    let cells: Vec<_> = ship.cells().map(|cell| (cell.x, cell.y)).collect();
+    assert_eq!(cells, [(4, 7), (5, 7), (4, 8), (5, 8)]);
+    let near = ship.near(GridPoint { x: 9.0, y: 7.2 });
+    assert_eq!(near, GridPoint { x: 5.0, y: 7.2 });
+    let tower = Structure::built(
+        &catalog,
+        StructureKind::DartTower,
+        WorldCoord { x: 1, y: 2 },
+        1,
+    );
+    assert_eq!(tower.near(GridPoint { x: 9.0, y: 9.0 }), tower.at());
+    assert_eq!(tower.cells().count(), 1);
+}

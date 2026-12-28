@@ -9,7 +9,8 @@ use super::skin::ClaySkin;
 use super::text::{Align, TextBlock, draw_text_in};
 use crate::assets::sprites::SpriteAtlas;
 use crate::combat::{
-    Bar, BuildFoot, BuildRow, Card, CardIcon, MenuLayout, PlaceLayout, Placing, xp_rect,
+    Bar, BuildFoot, BuildRow, Card, CardIcon, MenuLayout, PlaceLayout, Placing, Price, ShipLayout,
+    xp_rect,
 };
 
 /// The fill of a health bar and of the experience bar, pieces of the kit.
@@ -19,6 +20,8 @@ const XP: &str = "progress_xp";
 const INSET: f32 = 2.0;
 /// The side of an item's icon in a price.
 const PRICE_ICON: f32 = 22.0;
+/// The widest the picture of a row gets.
+const PICTURE_MAX: f32 = 84.0;
 
 /// The length of a bar's fill: `share` of the room inside its ink, never below a sliver while it holds anything.
 fn fill_width(width: f32, share: f32) -> f32 {
@@ -81,20 +84,41 @@ fn draw_card_icon(skin: &ClaySkin, atlas: &SpriteAtlas, icon: CardIcon, rect: Re
     }
 }
 
-/// The square at the left of a row for its picture.
+/// The square at the left of a row for its picture, in the middle of a tall one.
 fn picture(rect: Rect) -> Rect {
-    let side = rect.h - 18.0;
-    Rect::new(rect.x + 14.0, rect.y + 8.0, side, side)
+    let side = (rect.h - 18.0).min(PICTURE_MAX);
+    let top = rect.y + (rect.h - 2.0 - side) / 2.0;
+    Rect::new(rect.x + 14.0, top, side, side)
+}
+
+/// Writes `prices` in a line that ends at `right` and tells where it starts.
+fn draw_prices(skin: &ClaySkin, prices: &[Price], (right, line): (f32, f32)) -> f32 {
+    let ink = rgb(skin.palette.ink, 1.0);
+    let red = rgb(skin.palette.red, 1.0);
+    let mut x = right;
+    for price in prices.iter().rev() {
+        let text = price.amount.to_string();
+        x -= text_width(skin, &text, 18.0);
+        let fill = if price.covered { ink } else { red };
+        draw_label(skin, &text, (x, line + 2.0), 18.0, fill, fill, 0.0);
+        x -= PRICE_ICON + 3.0;
+        if let Some(texture) = skin.items.get(&price.item) {
+            draw_icon(texture, Rect::new(x, line, PRICE_ICON, PRICE_ICON), 1.0);
+        }
+        x -= 9.0;
+    }
+    x
 }
 
 fn draw_card(skin: &ClaySkin, atlas: &SpriteAtlas, card: &Card, rect: Rect, selected: bool) {
     let ink = rgb(skin.palette.ink, 1.0);
     let umber = rgb(skin.palette.umber, 1.0);
     sunk(rect, true, |held| {
-        let piece = match (held, selected) {
-            (true, _) => "shop_row_pressed",
-            (false, true) => "shop_row_selected",
-            (false, false) => "shop_row",
+        let piece = match (card.ready, held, selected) {
+            (false, _, _) => "shop_row_disabled",
+            (true, true, _) => "shop_row_pressed",
+            (true, false, true) => "shop_row_selected",
+            (true, false, false) => "shop_row",
         };
         draw_piece(skin, piece, rect, 1.0);
         let icon = picture(rect);
@@ -111,7 +135,14 @@ fn draw_card(skin: &ClaySkin, atlas: &SpriteAtlas, card: &Card, rect: Rect, sele
             umber,
             0.0,
         );
-        let room = Rect::new(left, rect.y + 7.0, right - left, rect.h - 18.0);
+        let priced = if card.prices.is_empty() {
+            0.0
+        } else {
+            let line = rect.y + rect.h - PRICE_ICON - 14.0;
+            draw_prices(skin, &card.prices, (right, line));
+            PRICE_ICON + 4.0
+        };
+        let room = Rect::new(left, rect.y + 7.0, right - left, rect.h - 18.0 - priced);
         let about = TextBlock::fit(skin, &card.about, 17.0, (room.w, room.h - 27.0));
         let beside = room.w - rank - 10.0;
         let name = TextBlock::fit(
@@ -150,6 +181,21 @@ pub(crate) fn draw_level_menu(
     }
 }
 
+/// Paints the menu of the ship: its cards and the button that closes it.
+pub(crate) fn draw_ship_menu(
+    skin: &ClaySkin,
+    atlas: &SpriteAtlas,
+    content: (&str, &[Card], Option<usize>),
+    layout: &ShipLayout,
+) {
+    draw_level_menu(skin, atlas, content, &layout.menu);
+    let ink = rgb(skin.palette.ink, 1.0);
+    sunk(layout.close, true, |_| {
+        draw_piece(skin, "badge", layout.close, 1.0);
+        centred(skin, "X", layout.close, 22.0, ink, ink);
+    });
+}
+
 /// The side of a mark that counts, and of the one on the button that builds.
 const ALERT: f32 = 26.0;
 const PLACE_ALERT: f32 = 34.0;
@@ -186,7 +232,6 @@ pub(crate) fn draw_alert(skin: &ClaySkin, count: u32, rect: Rect) {
 fn draw_build_row(skin: &ClaySkin, atlas: &SpriteAtlas, row: &BuildRow, rect: Rect) {
     let ink = rgb(skin.palette.ink, 1.0);
     let umber = rgb(skin.palette.umber, 1.0);
-    let red = rgb(skin.palette.red, 1.0);
     sunk(rect, row.ready, |held| {
         let piece = match (held, row.ready) {
             (true, _) => "shop_row_pressed",
@@ -213,20 +258,8 @@ fn draw_build_row(skin: &ClaySkin, atlas: &SpriteAtlas, row: &BuildRow, rect: Re
             );
             right -= width + 8.0;
         }
-        let mut x = rect.x + rect.w - 14.0;
         let line = rect.y + rect.h - PRICE_ICON - inset;
-        for price in row.prices.iter().rev() {
-            let text = price.amount.to_string();
-            let width = text_width(skin, &text, 18.0);
-            x -= width;
-            let fill = if price.covered { ink } else { red };
-            draw_label(skin, &text, (x, line + 2.0), 18.0, fill, fill, 0.0);
-            x -= PRICE_ICON + 3.0;
-            if let Some(texture) = skin.items.get(&price.item) {
-                draw_icon(texture, Rect::new(x, line, PRICE_ICON, PRICE_ICON), 1.0);
-            }
-            x -= 9.0;
-        }
+        let x = draw_prices(skin, &row.prices, (rect.x + rect.w - 14.0, line));
         let room = Rect::new(left, rect.y + 4.0, right - left, rect.h - 10.0);
         let about = TextBlock::fit(skin, &row.about, 15.0, (x - left, room.h - 24.0));
         let tall = room.h - about.height();

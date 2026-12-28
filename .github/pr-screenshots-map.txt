@@ -38,6 +38,10 @@ lib/src/combat/build*               | pr-build-shelves pr-build-news
 lib/src/combat/news*                | pr-build-news
 lib/crates/iso/src/building/*       | pr-free-building
 lib/data/building.json              | pr-free-building pr-build-shelves
+lib/src/combat/ship*                | pr-first-steps pr-ship-haven
+lib/src/guide/*                     | pr-first-steps
+lib/crates/iso/src/guide/*          | pr-first-steps
+lib/src/ui/guide_draw*              | pr-first-steps
 lib/src/combat/feeling*             | pr-raid-ailments
 lib/src/rendering/ailment_lens*     | pr-raid-ailments
 lib/crates/iso/src/combat/ailments* | pr-raid-ailments

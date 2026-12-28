@@ -1,6 +1,5 @@
 use iso::building::{
-    BuildEntry, BuildGroup, BuildingCatalog, Raised, fits_by_hand, has_needs, shape_size,
-    takes_surface,
+    BuildEntry, BuildGroup, BuildingCatalog, Raised, fits_by_hand, has_needs, takes_surface,
 };
 use iso::combat::{Cost, StructureKind, price_of, stood_blueprint};
 use iso::entities::{Entity, EntityBlueprint};
@@ -110,7 +109,7 @@ impl Game {
     /// Columns `plan` covers along x and along y.
     pub(crate) fn plan_size(&self, plan: &Plan) -> (i32, i32) {
         self.plan_blueprint(plan, get_player_column(self.hero_point()))
-            .map_or((1, 1), |blueprint| shape_size(&blueprint.shape))
+            .map_or((1, 1), |blueprint| blueprint.shape.size())
     }
 
     /// Whether what the shelf of `plan` needs stands near `cell`.
@@ -174,7 +173,7 @@ impl Game {
         if !self.manager.put_entity(entity) {
             return false;
         }
-        let (wide, deep) = shape_size(&blueprint.shape);
+        let (wide, deep) = blueprint.shape.size();
         if let Some(parts) = self
             .entity_parts
             .of_sprite(&blueprint.asset.sprite)

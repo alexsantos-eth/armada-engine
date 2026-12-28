@@ -128,3 +128,15 @@ fn raised_mines_burn_and_daze() {
     let (events, _) = defended(StructureKind::Mine, 3, 900);
     assert!(ailed_by(&events, Ailment::Daze) && ailed_by(&events, Ailment::Burn));
 }
+
+#[test]
+fn the_mended_ship_cures_and_from_its_second_level_shoots() {
+    let (events, _) = defended(StructureKind::Ship, 1, 400);
+    assert!(!hurt_by(&events, Blow::Dart));
+    let (_, mut combat) = defended(StructureKind::Ship, 1, 60);
+    combat.hero.ails.catch(Ailment::Venom, 1.0, 400);
+    watch(&mut combat, 2);
+    assert_eq!(combat.hero.ails.shown(), None);
+    let (events, _) = defended(StructureKind::Ship, 2, 400);
+    assert!(hurt_by(&events, Blow::Dart));
+}

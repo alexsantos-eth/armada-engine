@@ -200,21 +200,23 @@ pub fn raise_lots(
                     && (blueprint.id != SHOP || shop_allowed)
             })
             .map(|(index, _)| (index, profile.lot(index)))
+            .filter(|(index, _)| lot.must != Some(*index))
             .collect();
+        let mut must = lot.must;
         let key = if content.settlements.catalog().zones[lot.zone].uniform {
             lot.block
         } else {
             lot.anchor
         };
         let mut attempt = 0;
-        while !candidates.is_empty() {
+        while must.is_some() || !candidates.is_empty() {
             let total: f64 = candidates.iter().map(|(_, weight)| weight).sum();
             let mut roll = lattice_at(
                 stream,
                 i64::from(key.x),
                 i64::from(key.y) + attempt * RETRY_STRIDE,
             ) * total;
-            let mut pick = candidates.len() - 1;
+            let mut pick = candidates.len().saturating_sub(1);
             for (slot, (_, weight)) in candidates.iter().enumerate() {
                 if roll < *weight {
                     pick = slot;
@@ -222,7 +224,7 @@ pub fn raise_lots(
                 }
                 roll -= weight;
             }
-            let (index, _) = candidates.remove(pick);
+            let index = must.take().unwrap_or_else(|| candidates.remove(pick).0);
             attempt += 1;
             let blueprint = &catalog.entities[index];
             let (nx, ny) = blueprint.shape.size();

@@ -307,11 +307,7 @@
       "perk": "thrift"
     }
   ],
-  "startingTools": [
-    "flint_axe",
-    "stone_pickaxe",
-    "fiber_net"
-  ],
+  "startingTools": [],
   "harvest": [
     {
       "blueprints": [

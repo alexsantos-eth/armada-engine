@@ -233,6 +233,8 @@ pub(crate) struct Game {
     pub(crate) clay_hud: crate::ui::ClayHud,
     /// The raids, the player's upgrades and what it built; saved in the save's `systems`.
     pub(crate) combat: crate::combat::Front,
+    /// The guide of the first steps; saved in the save's `systems`.
+    pub(crate) guide: crate::guide::GuideView,
     /// The heaps of items lying on the ground; saved in the save's `systems`.
     pub(crate) drops: iso::drops::Drops,
     /// Leaves loose items on the way of a player who explores; never saved.
@@ -546,6 +548,7 @@ impl Game {
         let blank = scene.map_or(route.edits_the_world() && landed.is_none(), |scene| {
             scene.world == iso::testbed::SceneWorld::Blank
         });
+        let guide = crate::guide::opening(saved_systems.as_ref(), scene.is_some() || blank);
         let archive = if !keeps_save {
             restore_archive(None)
         } else {
@@ -785,6 +788,7 @@ impl Game {
             clay_hud: crate::ui::ClayHud::default(),
             building,
             combat: crate::combat::Front::new(combat_catalog, fight, scene.is_none() && !blank),
+            guide: crate::guide::GuideView::new(guide),
             impacts: crate::harvest::impact::Impacts::default(),
             entity_parts,
             debris: crate::harvest::debris_view::DebrisView::default(),

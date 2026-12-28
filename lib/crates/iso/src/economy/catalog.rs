@@ -35,6 +35,8 @@ struct RawEconomy {
     planet_spread: u32,
     catalog_size: usize,
     prices: Vec<RawPrice>,
+    #[serde(default)]
+    basics: Vec<String>,
     goods: Vec<Good>,
 }
 
@@ -105,6 +107,7 @@ pub struct EconomyCatalog {
     planet_spread: u32,
     catalog_size: usize,
     prices: BTreeMap<String, u32>,
+    basics: Vec<String>,
     goods: Vec<Good>,
 }
 
@@ -145,7 +148,12 @@ impl EconomyCatalog {
         &self.goods
     }
 
-    /// How many tools a merchant has on offer at once.
+    /// Whether every smithy has `tool` on its shelf every day.
+    pub fn is_basic(&self, tool: &str) -> bool {
+        self.basics.iter().any(|id| id == tool)
+    }
+
+    /// How many tools a merchant has on offer at once, besides the basic ones.
     pub const fn catalog_size(&self) -> usize {
         self.catalog_size
     }
@@ -234,6 +242,9 @@ pub fn parse_economy(
             });
         }
     }
+    if let Some(id) = raw.basics.iter().find(|id| !stocked.contains(*id)) {
+        return Err(EconomyError::UnknownTool { id: id.clone() });
+    }
     Ok(EconomyCatalog {
         currency: raw.currency,
         merchants: raw.merchants,
@@ -243,6 +254,7 @@ pub fn parse_economy(
         planet_spread: raw.planet_spread,
         catalog_size: raw.catalog_size,
         prices,
+        basics: raw.basics,
         goods: raw.goods,
     })
 }
@@ -275,11 +287,15 @@ impl Market {
         let draw = derive_seed(seed, "economy.prices") % u64::from(2 * spread + 1);
         let percent = 100 - spread + u32::try_from(draw).unwrap_or(0);
         let shelf = derive_seed(derive_seed(seed, "economy.stock"), &day.to_string());
-        let mut ranked: Vec<&Good> = economy.goods.iter().collect();
+        let (basics, mut ranked): (Vec<&Good>, Vec<&Good>) = economy
+            .goods
+            .iter()
+            .partition(|good| economy.is_basic(&good.tool));
         ranked.sort_by_key(|good| (derive_seed(shelf, &good.tool), good.tool.clone()));
         let mut offers: Vec<Offer> = ranked
             .into_iter()
             .take(economy.catalog_size)
+            .chain(basics)
             .map(|good| Offer {
                 tool: good.tool.clone(),
                 coins: scaled(good.coins, percent),

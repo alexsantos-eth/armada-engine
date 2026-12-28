@@ -1,6 +1,7 @@
 use serde::Deserialize;
 
 use crate::combat::{Ailment, BoonKind, StructureKind, Upgrade};
+use crate::guide::GuideStep;
 use crate::lighting::BakePhase;
 use crate::terrain::TerrainMaterial;
 
@@ -197,6 +198,22 @@ pub enum SceneRaid {
     Place,
     /// Gives up what is being placed.
     Cancel,
+    /// Does something at the ship's menu.
+    Ship(SceneShip),
+    /// Starts the guide at this step.
+    Guide(GuideStep),
+}
+
+/// What a scripted player does at the menu of the ship in reach.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "lowercase", deny_unknown_fields)]
+pub enum SceneShip {
+    Open,
+    /// Presses the card that takes it apart: the first press asks, the second one does it.
+    Scrap,
+    /// Presses the card that mends it.
+    Mend,
+    Close,
 }
 
 /// The level or the ranks a step gives when it does not say.

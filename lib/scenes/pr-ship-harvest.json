@@ -10,8 +10,8 @@
     "settle",
     {
       "teleport": [
-        -121,
-        -73
+        3,
+        20
       ]
     },
     {
@@ -23,16 +23,23 @@
       "shot": "ship-hand-mark.png"
     },
     {
-      "gather": {
-        "frames": 10
+      "raid": {
+        "ship": "open"
       }
     },
     {
-      "shot": "ship-hands-working.png"
+      "raid": {
+        "ship": "scrap"
+      }
     },
     {
-      "gather": {
-        "frames": 26
+      "raid": {
+        "ship": "scrap"
+      }
+    },
+    {
+      "wait": {
+        "frames": 2
       }
     },
     {
@@ -56,5 +63,6 @@
     }
   ],
   "out": "shots-ship-harvest",
-  "maxFrames": 2400
+  "maxFrames": 2400,
+  "seed": 7919
 }

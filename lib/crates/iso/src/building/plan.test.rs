@@ -148,7 +148,7 @@ fn a_house_fits_where_nothing_stands_and_the_ground_is_known() {
     let wide = catalog
         .entities
         .iter()
-        .find(|one| shape_size(&one.shape).0 > 1)
+        .find(|one| one.shape.size().0 > 1)
         .unwrap();
     let mut manager = meadow();
     assert_eq!(fits_by_hand(&manager, cell(4, 4), find("smithy")), Some(0));

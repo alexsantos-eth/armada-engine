@@ -1,8 +1,5 @@
 use super::catalog::{BuildEntry, BuildGroup, Raised};
-use crate::entities::{
-    Entity, EntityBlueprint, EntityLengthAxis, EntityShape, get_entity_footprint_for,
-    placement_by_hand,
-};
+use crate::entities::{Entity, EntityBlueprint, get_entity_footprint_for, placement_by_hand};
 use crate::grid::{ChunkCoord, WorldCoord, WorldRect, chunks_in_rect, to_chunk_coord};
 use crate::player::physics::PLAYER_RADIUS;
 use crate::projection::GridPoint;
@@ -69,14 +66,6 @@ pub fn has_needs(manager: &ChunkManager, group: &BuildGroup, cell: WorldCoord) -
         })
 }
 
-/// Columns something of `shape` covers along x and along y.
-pub fn shape_size(shape: &EntityShape) -> (i32, i32) {
-    match shape.axis {
-        EntityLengthAxis::X => (shape.length.max(1), shape.width.max(1)),
-        EntityLengthAxis::Y => (shape.width.max(1), shape.length.max(1)),
-    }
-}
-
 /// The anchor of something of `size` with a player at `point` in its middle, or `held` until they are off it.
 pub fn anchor_under(point: GridPoint, size: (i32, i32), held: Option<WorldCoord>) -> WorldCoord {
     let along = |at: f64, size: i32, held: Option<i32>| {
@@ -127,7 +116,7 @@ pub fn fits_by_hand(
     cell: WorldCoord,
     blueprint: &EntityBlueprint,
 ) -> Option<i32> {
-    let (wide, deep) = shape_size(&blueprint.shape);
+    let (wide, deep) = blueprint.shape.size();
     let area = WorldRect {
         min_x: cell.x,
         min_y: cell.y,

@@ -1,0 +1,137 @@
+/// Ticks after which the first raid comes however far the player has got.
+pub const GUIDE_WAITS: u32 = 20 * 60 * 6;
+
+/// What the player is told to do next, from landing to their first raid.
+#[derive(
+    Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, serde::Serialize, serde::Deserialize,
+)]
+#[serde(rename_all = "snake_case")]
+pub enum GuideStep {
+    /// Look at the ship and choose what to do with it.
+    Ship,
+    /// Sell something at the market.
+    Sell,
+    /// Buy an axe at the smithy.
+    Tool,
+    /// Gather what the first defence costs.
+    Gather,
+    /// Build it.
+    Build,
+    /// Hold through the first raid.
+    Raid,
+}
+
+/// Every step, in order.
+pub const GUIDE_STEPS: [GuideStep; 6] = [
+    GuideStep::Ship,
+    GuideStep::Sell,
+    GuideStep::Tool,
+    GuideStep::Gather,
+    GuideStep::Build,
+    GuideStep::Raid,
+];
+
+/// What the player has done so far, as the game sees it.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct GuideFacts {
+    /// They have opened the ship's menu.
+    pub ship_seen: bool,
+    /// Their coins pay for a first tool.
+    pub rich: bool,
+    /// They carry an axe.
+    pub tooled: bool,
+    /// They carry what the first defence costs.
+    pub stocked: bool,
+    /// Something of theirs stands against the raids.
+    pub built: bool,
+    /// They have held through a raid.
+    pub held: bool,
+}
+
+impl GuideStep {
+    /// The key of its text: `guide.<key>`.
+    pub const fn key(self) -> &'static str {
+        match self {
+            Self::Ship => "ship",
+            Self::Sell => "sell",
+            Self::Tool => "tool",
+            Self::Gather => "gather",
+            Self::Build => "build",
+            Self::Raid => "raid",
+        }
+    }
+
+    /// Whether `facts` leave nothing to do in it; what comes later counts for what comes before.
+    const fn done(self, facts: GuideFacts) -> bool {
+        match self {
+            Self::Ship => facts.ship_seen || facts.tooled || facts.built || facts.held,
+            Self::Sell => facts.rich || facts.tooled || facts.built || facts.held,
+            Self::Tool => facts.tooled || facts.built || facts.held,
+            Self::Gather => facts.stocked || facts.built || facts.held,
+            Self::Build => facts.built || facts.held,
+            Self::Raid => facts.held,
+        }
+    }
+
+    /// The step after it, if there is one.
+    fn next(self) -> Option<Self> {
+        let at = GUIDE_STEPS.iter().position(|step| *step == self)?;
+        GUIDE_STEPS.get(at + 1).copied()
+    }
+}
+
+/// How far the player is in the guide; it only goes on, never back.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Guide {
+    /// The step they are on, or `None` once it is over.
+    pub step: Option<GuideStep>,
+    /// Ticks the first raid has been waiting for them.
+    pub waited: u32,
+}
+
+impl Guide {
+    /// The guide of a player who has just landed.
+    pub const fn landing() -> Self {
+        Self::at(GuideStep::Ship)
+    }
+
+    /// The guide at `step`.
+    pub const fn at(step: GuideStep) -> Self {
+        Self {
+            step: Some(step),
+            waited: 0,
+        }
+    }
+
+    /// The guide of who no longer needs it.
+    pub const fn over() -> Self {
+        Self {
+            step: None,
+            waited: 0,
+        }
+    }
+
+    /// Moves on past every step `facts` leave done; tells whether the step changed.
+    pub fn follow(&mut self, facts: GuideFacts) -> bool {
+        let before = self.step;
+        while let Some(step) = self.step
+            && step.done(facts)
+        {
+            self.step = step.next();
+        }
+        self.step != before
+    }
+
+    /// Lets `ticks` go by; tells whether the first raid still waits for the player.
+    pub fn holds_raids(&mut self, ticks: u32) -> bool {
+        let early = self.step.is_some_and(|step| step < GuideStep::Raid);
+        if early {
+            self.waited = self.waited.saturating_add(ticks);
+        }
+        early && self.waited < GUIDE_WAITS
+    }
+}
+
+#[cfg(test)]
+#[path = "steps.test.rs"]
+mod tests;
