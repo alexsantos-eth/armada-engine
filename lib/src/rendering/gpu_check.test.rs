@@ -125,6 +125,12 @@ fn gpu_checks_run_on_a_real_opengl_context() {
             ("the raid feel scene plays", || {
                 play("pr-raid-feel").boxed_local()
             }),
+            ("the raid arsenal scene plays", || {
+                play("pr-raid-arsenal").boxed_local()
+            }),
+            ("the loose items scene plays", || {
+                play("pr-loose-items").boxed_local()
+            }),
             ("the raid menus scene plays", || {
                 play("pr-raid-menus").boxed_local()
             }),

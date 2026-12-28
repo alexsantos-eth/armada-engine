@@ -79,7 +79,8 @@
     "perk": {
       "area": "Golpe en área",
       "double": "Recolección doble",
-      "magnet": "Imán amplio"
+      "magnet": "Imán amplio",
+      "thrift": "Construir cuesta menos"
     }
   },
   "minimap": {
@@ -219,7 +220,14 @@
     "bone_axe": "Hacha de hueso",
     "copper_pickaxe": "Pico de cobre",
     "vine_trap": "Trampa de bejuco",
-    "copper_hook": "Anzuelo de cobre"
+    "copper_hook": "Anzuelo de cobre",
+    "horn": "Cuerno",
+    "ember": "Brasa",
+    "moss_core": "Corazón de musgo",
+    "royal_gem": "Gema real",
+    "horn_axe": "Hacha de cuerno",
+    "ember_pickaxe": "Pico de brasa",
+    "mason_hammer": "Mazo de albañil"
   },
   "combat": {
     "level_up": "¡Nivel %{level}! Elige una mejora",
@@ -262,6 +270,22 @@
     "mason": {
       "name": "Albañil",
       "about": "Tus torres pegan más fuerte"
+    },
+    "eye": {
+      "name": "Ojo certero",
+      "about": "A veces un golpe pega mucho más fuerte"
+    },
+    "thorns": {
+      "name": "Espinas",
+      "about": "Quien te golpea se lastima"
+    },
+    "storm": {
+      "name": "Tormenta",
+      "about": "Caen rayos sobre los enemigos cercanos"
+    },
+    "trail": {
+      "name": "Rastro de brasas",
+      "about": "Dejas fuego por donde caminas"
     }
   },
   "structure": {
@@ -280,6 +304,18 @@
     "beacon": {
       "name": "Baliza",
       "about": "Cura y duplica el botín"
+    },
+    "barricade": {
+      "name": "Barricada",
+      "about": "Los frena y los pincha"
+    },
+    "flame_tower": {
+      "name": "Brasero",
+      "about": "Escupe fuego de cerca"
+    },
+    "amber_spire": {
+      "name": "Aguja de ámbar",
+      "about": "Rayo que salta entre varios"
     }
   },
   "build": {

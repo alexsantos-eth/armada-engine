@@ -38,10 +38,18 @@ pub enum Upgrade {
     Reach,
     /// Towers hit harder.
     Mason,
+    /// A blow now and then lands far harder.
+    Eye,
+    /// Whoever strikes the player is stung back.
+    Thorns,
+    /// Lightning falls on a raider close by every so often.
+    Storm,
+    /// Embers left behind on the way, which set fire to whoever steps on them.
+    Trail,
 }
 
 /// Every upgrade, in the order they are drawn from.
-pub const UPGRADES: [Upgrade; 9] = [
+pub const UPGRADES: [Upgrade; 13] = [
     Upgrade::Sling,
     Upgrade::Orbit,
     Upgrade::Flame,
@@ -51,6 +59,10 @@ pub const UPGRADES: [Upgrade; 9] = [
     Upgrade::Bark,
     Upgrade::Reach,
     Upgrade::Mason,
+    Upgrade::Eye,
+    Upgrade::Thorns,
+    Upgrade::Storm,
+    Upgrade::Trail,
 ];
 
 impl Upgrade {
@@ -66,6 +78,10 @@ impl Upgrade {
             Self::Bark => "bark",
             Self::Reach => "reach",
             Self::Mason => "mason",
+            Self::Eye => "eye",
+            Self::Thorns => "thorns",
+            Self::Storm => "storm",
+            Self::Trail => "trail",
         }
     }
 }
@@ -156,6 +172,16 @@ impl Hero {
         1.0 + 0.2 * f64::from(self.rank(Upgrade::Might))
     }
 
+    /// How likely a blow of its own is to land hard, from 0 to 1.
+    pub fn eye(&self) -> f64 {
+        0.08 * f64::from(self.rank(Upgrade::Eye))
+    }
+
+    /// The damage whoever strikes it takes back; `0` without thorns.
+    pub fn thorns(&self) -> f64 {
+        6.0 * f64::from(self.rank(Upgrade::Thorns)) * self.might()
+    }
+
     /// What the time between its blows is multiplied by.
     pub fn haste(&self) -> f64 {
         0.88_f64.powi(i32::from(self.rank(Upgrade::Haste)))
@@ -174,7 +200,7 @@ impl Hero {
     /// What the blows of a structure of `kind` are multiplied by.
     pub fn masonry(&self, kind: StructureKind) -> f64 {
         match kind {
-            StructureKind::Beacon => 1.0,
+            StructureKind::Beacon | StructureKind::Barricade => 1.0,
             _ => 1.0 + 0.25 * f64::from(self.rank(Upgrade::Mason)),
         }
     }

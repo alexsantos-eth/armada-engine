@@ -4,6 +4,8 @@ Este dominio guarda los items que hay en el suelo. Al derribar algo, su rendimie
 
 - **Qué cae** (`pieces.rs`, `Drops::spawn_pieces`): las propias piezas del kit de la entidad (`entity-parts.json`), no un montón genérico. Cada item de `items.json` declara en `pieces` los nombres de pieza que lo representan (`wood`: `trunk`, `log`, `branch`…) y el `parts.json` de cada modelo marca con `collect` cuáles de sus piezas se recogen (por defecto las que algún item declara; `put(..., collect=False)` en `vox_models.py` la deja de adorno, como los hongos pequeños de `mushrooms`, donde solo se recogen las setas grandes); `plan_pieces` elige, por item, entre las piezas recolectables, hasta `min(unidades, piezas de ese tipo, MAX_PIECE_DROPS)` piezas con un flujo sembrado, y **cada pieza vale una unidad**: una entidad con dos troncos da como mucho dos. Esas piezas no se desvanecen con el resto de la explosión: se quedan flotando donde caen (`rest_of`, a como mucho `PIECE_SCATTER` columnas) con su sprite (`Drop::piece`) y se recogen igual. Lo que ninguna pieza recolectable representa no cae: un test (`items_catalog_test`) exige que toda entidad recolectable tenga una pieza `collect` por cada item que da. Ya no hay montones genéricos con el icono del item.
 - **Recogerlo** (`Drops::collect`, en el paso fijo): un montón recién caído espera `PICKUP_DELAY_TICKS`; después, si los pies están a `PICKUP_REACH` columnas y `PICKUP_LEVEL_REACH` bloques, entra al inventario todo lo que cabe y el resto se queda (`Collected::refused`).
+- **Items sueltos** (`forage.rs`): además de lo que se tala, hay cosas tiradas por el terreno. Al abrir el mundo aparecen unas cuantas alrededor y, al explorar, sale una nueva cada `LOOSE_EVERY` columnas andadas, fuera de la pantalla (`LOOSE_RING`), hasta `LOOSE_MAX`; quedarse quieto no trae ninguna, y las que quedan a más de `LOOSE_LOST` se olvidan. Qué puede salir lo dice `loose` de cada item en `items.json` (superficies y peso). Se dibujan con la pieza que `looks` de `entity-parts.json` les da y se recogen como cualquier otra (`Drop::loose`).
+- **Botín**: `Drops::leave` deja un item por su cuenta, sin que venga de una entidad; lo usan los items sueltos y los enemigos.
 - **Guardado**: su propia parte versionada en `systems.drops` (`DROPS_PART`, `DROPS_PART_VERSION`), con el siguiente id para que nunca se repita. Al reabrir se dejan fuera los items que el catálogo ya no declara y los montones sin pieza de guardados anteriores.
 
 Los items del suelo no viven en los chunks ni en el catálogo de entidades: no se generan, no colisionan y no proyectan sombra horneada. El cliente los dibuja (`src/harvest/drop_view.rs`).
@@ -56,6 +58,15 @@ Los items del suelo no viven en los chunks ni en el catálogo de entidades: no s
 - [`StackGain`](ground.rs) — El slot de destino, el ítem y las unidades depositadas durante la recogida de un montón.
 - [`Collected`](ground.rs) — Los totales recogidos por tipo de objeto, los depósitos por slot y si algo al alcance quedó fuera.
 - [`Drops`](ground.rs) — Todos los montones del suelo.
+
+- [`Left`](ground.rs), [`Drops::leave`](ground.rs) — Un item que se deja en el suelo por su cuenta.
+- [`Drops::loose`](ground.rs), [`Drops::forget_loose`](ground.rs) — Los items sueltos y olvidar los que quedaron lejos.
+
+### `forage.rs`
+
+- [`Forage`](forage.rs) — Va dejando items sueltos según se anda: `new` con la semilla del mundo, `step` en el paso fijo.
+- [`Spot`](forage.rs) — Lo que una columna libre ofrece: superficie y altura.
+- [`LOOSE_MAX`](forage.rs), [`LOOSE_RING`](forage.rs), [`LOOSE_LOST`](forage.rs), [`LOOSE_EVERY`](forage.rs) — Cuántos, a qué distancia y cada cuánto.
 
 ### `pieces.rs`
 

@@ -331,3 +331,12 @@ fn leaves_draw_as_flat_shapes_while_they_fall_and_after_they_land() {
     emitters.collect(&spots, time, view(), (&mut draws, &mut emissive), 0.0);
     assert!(!draws.is_empty(), "{} motes", emitters.motes.len());
 }
+
+#[test]
+fn the_fire_of_a_flame_tower_burns_as_high_as_its_bowl_and_a_crystal_shines_alone() {
+    assert!(flame_height(EntityEffect::Pyre) > flame_height(EntityEffect::Brazier));
+    assert!(flame_height(EntityEffect::Crystal).is_some());
+    let (_, fire) = glows(EntityEffect::Pyre, 0.0, 1.0);
+    let (_, shine) = glows(EntityEffect::Crystal, 0.0, 1.0);
+    assert!(fire > 0 && shine > 0);
+}

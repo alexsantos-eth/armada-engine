@@ -139,6 +139,38 @@ fn clay_falls_bounces_and_smoke_climbs() {
     assert!(fx.motes[1].at[2] > HERE.height);
 }
 
+#[test]
+fn a_bolt_runs_crooked_from_end_to_end_and_is_gone_in_a_blink() {
+    let mut fx = Fx::default();
+    let far = VoxelAt { x: 6.5, ..HERE };
+    fx.bolt(&[HERE, far], AMBER);
+    let points = fx.bolts[0].points.clone();
+    let (first, last) = (points[0], points[points.len() - 1]);
+    assert_eq!((first.x, last.x), (HERE.x, far.x));
+    assert!(points.iter().any(|at| (at.y - HERE.y).abs() > 0.01));
+    fx.advance(400.0);
+    assert!(fx.bolts.is_empty());
+    for _ in 0..BOLTS_MAX + 4 {
+        fx.lightning(HERE, 1.2);
+    }
+    assert_eq!(fx.bolts.len(), BOLTS_MAX);
+}
+
+#[test]
+fn the_breath_a_hard_blow_and_a_boon_all_show() {
+    let shows: [fn(&mut Fx); 3] = [
+        |fx| fx.breath(HERE, EAST, 3.0),
+        |fx| fx.hard(HERE),
+        |fx| fx.boon(HERE, LEAF),
+    ];
+    for show in shows {
+        let mut fx = Fx::default();
+        show(&mut fx);
+        let (draws, glows) = queued(&fx, 1.0);
+        assert!(draws + glows > 0);
+    }
+}
+
 /// The centre of the block of the ground of `HERE` drawn at a point of the screen.
 fn block_under((sx, sy): (f64, f64)) -> (f64, f64) {
     let on = |x, y| {

@@ -1,0 +1,31 @@
+{
+  "world": "procedural",
+  "seed": 7919,
+  "language": "es",
+  "window": [844, 390],
+  "zoom": 0.9,
+  "phase": "day",
+  "player": [10, 13],
+  "touch": true,
+  "carry": [
+    { "item": "horn", "amount": 6 },
+    { "item": "ember", "amount": 9 },
+    { "item": "moss_core", "amount": 2 },
+    { "item": "royal_gem", "amount": 1 },
+    { "item": "stone", "amount": 30 }
+  ],
+  "steps": [
+    "settle",
+    { "raid": { "learn": 1 } },
+    { "wait": { "frames": 10 } },
+    { "shot": "loose-on-the-ground.png" },
+    { "pack": "open" },
+    { "wait": { "frames": 14 } },
+    { "shot": "loose-pack.png" },
+    { "pack": "build" },
+    { "wait": { "frames": 14 } },
+    { "shot": "loose-build-list.png" }
+  ],
+  "out": "shots",
+  "maxFrames": 1500
+}

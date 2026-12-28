@@ -27,7 +27,7 @@ Esta sección cubre las funciones y constantes internas de producción. Describe
   - Firma: `fn poll(&mut self) -> NormalizedInput {`
   - MacroquadInput es ahora `pub struct MacroquadInput<'a> { pub touch: &'a mut TouchControls }`: el llamante (`game::frame::update`) presta su `TouchControls` a la pasada de entrada.
 
-- `SOUND_FILES`, `LOOP_FILES` y `AMBIENT_FILES` — Correspondencia fija evento/bucle/fondo → WAV generado en `content/sounds/` (16 sueltos, incluidos los dos toques de inventario y tres frases de pájaro `BirdCall(0..3)`; 9 bucles: andar y correr por cada `Footing` más el jetpack; 2 fondos: viento y géiser). Un test comprueba que cada WAV existe y tiene su `.strudel` en `music/`.
+- `SOUND_FILES`, `LOOP_FILES` y `AMBIENT_FILES` — Correspondencia fija evento/bucle/fondo → WAV generado en `content/sounds/` (los sueltos, incluidos los dos toques de inventario y tres frases de pájaro `BirdCall(0..3)`; 9 bucles: andar y correr por cada `Footing` más el jetpack; 2 fondos: viento y géiser). Un test comprueba que cada WAV existe y tiene su `.strudel` en `music/`.
 - `load_sounds` — Carga una de esas listas a la vez (en grupos de `join_in_groups`); un archivo que no carga avisa y queda en silencio.
 - `beds_to_start` — Qué lechos ya debían sonar cuando su sonido llegó, y a qué nivel.
 - `AMBIENT_SILENCE` — Por debajo de este volumen un fondo se detiene en vez de sonar inaudible.

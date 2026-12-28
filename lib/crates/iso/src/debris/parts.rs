@@ -2,6 +2,7 @@ use std::collections::HashMap;
 
 use serde::Deserialize;
 
+use crate::drops::{DropPiece, inked_sprite, model_to_grid_pair};
 use crate::projection::GridPoint;
 
 /// Voxels across one tile: the unit the pieces are measured in, along the ground.
@@ -76,12 +77,22 @@ struct RawCatalog {
     voxels_per_tile: f64,
     voxels_per_block: f64,
     entities: HashMap<String, RawEntity>,
+    #[serde(default)]
+    looks: HashMap<String, RawLook>,
+}
+
+#[derive(Deserialize)]
+struct RawLook {
+    sprite: String,
+    #[serde(default)]
+    shift: [f64; 2],
 }
 
 /// The parts of every entity that can be blown apart, found by their sprite.
 #[derive(Clone, Debug, Default)]
 pub struct PartsCatalog {
     entities: HashMap<String, EntityParts>,
+    looks: HashMap<String, DropPiece>,
 }
 
 /// The key a sprite is found by: its path without the `/assets/` in front or the extension behind.
@@ -117,13 +128,29 @@ pub fn parse_parts(json: &str) -> Result<PartsCatalog, PartsError> {
             },
         );
     }
-    Ok(PartsCatalog { entities })
+    let looks = raw
+        .looks
+        .into_iter()
+        .map(|(key, look)| {
+            let piece = DropPiece {
+                sprite: inked_sprite(&look.sprite),
+                shift: model_to_grid_pair(look.shift),
+            };
+            (key, piece)
+        })
+        .collect();
+    Ok(PartsCatalog { entities, looks })
 }
 
 impl PartsCatalog {
     /// The parts of the entity drawn with `sprite` (`/assets/tree/block_2.png`), if it has any.
     pub fn of_sprite(&self, sprite: &str) -> Option<&EntityParts> {
         self.entities.get(parts_key(sprite))
+    }
+
+    /// The piece an item, or a boon of the raids, lies on the ground as.
+    pub fn look(&self, key: &str) -> Option<&DropPiece> {
+        self.looks.get(key)
     }
 
     /// How many entities the catalog knows.

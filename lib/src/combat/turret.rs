@@ -26,7 +26,13 @@ pub(crate) struct TurretArt {
 
 /// Whether towers of `kind` carry a machine that looks at who it shoots.
 pub(crate) const fn aims(kind: StructureKind) -> bool {
-    matches!(kind, StructureKind::DartTower | StructureKind::BoulderTower)
+    matches!(
+        kind,
+        StructureKind::DartTower
+            | StructureKind::BoulderTower
+            | StructureKind::FlameTower
+            | StructureKind::AmberSpire
+    )
 }
 
 /// The angle of a direction of the ground about the model: 0 along its +x, which runs down-right on screen.

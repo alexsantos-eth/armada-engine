@@ -1,10 +1,11 @@
 use iso::combat::{
-    BUILD_TICKS, Blow, CombatEvent, HeroAt, RaiderKind, STRUCTURE_KINDS, ShotKind, Structure,
-    StructureKind, pay,
+    BOMB_RADIUS, BUILD_TICKS, Blow, BoonKind, CombatEvent, HeroAt, RaiderKind, STORM_RADIUS,
+    STRUCTURE_KINDS, ShotKind, Structure, StructureKind, pay, price_of,
 };
 use iso::entities::{Entity, EntityBlueprint, placement_by_hand};
 use iso::grid::{WorldCoord, to_chunk_coord};
 use iso::harvest::{felled_chips, strike_chips_of};
+use iso::items::ToolPerk;
 use iso::lighting::{BakePhase, phase_at};
 use iso::player::PlayerMotionType;
 use iso::player::physics::{create_player, find_player_spawn, get_player_render_position};
@@ -14,7 +15,7 @@ use macroquad::prelude::{KeyCode, is_key_pressed, screen_height, screen_width};
 
 use super::build::{BUILD_ICON, BuildRow, RAISE_REACH, build_row, cells_ahead};
 use super::front::Chip;
-use super::fx::over;
+use super::fx::{AMBER, LEAF, TEAL, over};
 use super::menu::{Card, LevelMenu, MenuKey, MenuLayout, card_of};
 use crate::game::Game;
 use crate::game::config::raider_art;
@@ -37,6 +38,12 @@ const RUIN: f64 = 1.1;
 const TICK_MS: f64 = 1000.0 / iso::time::TICKS_PER_SECOND as f64;
 /// Blocks above the feet a hit lands on a raider.
 const CHEST: f64 = 0.3;
+/// Blocks over the ground the breath of a flame tower leaves at, and columns from its middle.
+const BREATH_HEIGHT: f64 = 1.05;
+const BREATH_OUT: f64 = 0.35;
+/// Columns to one side a raider's loot lands, and the turn between one and the next.
+const LOOT_FAR: f64 = 0.55;
+const LOOT_TURN: f64 = 2.4;
 /// The most bursts of chips a frame throws.
 const CHIPS_MAX: usize = 6;
 /// The world ticks read to bring in the ground around a far beacon.
@@ -284,6 +291,39 @@ impl Game {
                 let level = self.ground_of(cell, hero.level);
                 self.combat.fx.pulse(over(point_of(cell), level), radius);
             }
+            CombatEvent::LandedHard { at, level } => {
+                self.combat.fx.hard(over(at, level + CHEST));
+            }
+            CombatEvent::Lightning { at, level } => {
+                self.combat.fx.lightning(over(at, level), STORM_RADIUS);
+                self.hear(SoundEvent::Bolt, loudness(at, hero.at));
+            }
+            CombatEvent::Breathed { cell, way, reach } => {
+                let level = self.ground_of(cell, hero.level) + BREATH_HEIGHT;
+                let mouth = GridPoint {
+                    x: point_of(cell).x + way.x * BREATH_OUT,
+                    y: point_of(cell).y + way.y * BREATH_OUT,
+                };
+                self.combat.fx.breath(over(mouth, level), way, reach);
+                let gain = loudness(mouth, hero.at) * 0.8;
+                self.hear(SoundEvent::FlameBreath, gain);
+            }
+            CombatEvent::Discharged { path } => {
+                let gain = path.first().map_or(0.0, |(at, _)| loudness(*at, hero.at));
+                let points: Vec<_> = path
+                    .into_iter()
+                    .map(|(at, height)| over(at, height))
+                    .collect();
+                self.combat.fx.bolt(&points, AMBER);
+                self.hear(SoundEvent::Bolt, gain * 0.8);
+            }
+            CombatEvent::Loot {
+                item,
+                amount,
+                at,
+                level,
+            } => self.leave_loot((&item, amount), at, level),
+            CombatEvent::BoonTaken { kind } => self.take_boon(kind, hero),
             CombatEvent::Built { cell } => {
                 let level = self.ground_of(cell, hero.level);
                 self.combat.fx.dust(over(point_of(cell), level), 1.0);
@@ -324,6 +364,46 @@ impl Game {
         }
     }
 
+    /// Leaves what a fallen raider carried on the ground, tossed a little to one side.
+    fn leave_loot(&mut self, (item, amount): (&str, u32), at: GridPoint, level: f64) {
+        let Some(piece) = self.entity_parts.look(item).cloned() else {
+            return;
+        };
+        let angle = self.drops.list().len() as f64 * LOOT_TURN;
+        let near = GridPoint {
+            x: at.x + angle.cos() * LOOT_FAR,
+            y: at.y + angle.sin() * LOOT_FAR,
+        };
+        let column = iso::player::physics::get_player_column(near);
+        let dry = crate::harvest::debris_view::floor_at(&self.manager, column.x, column.y)
+            .is_some_and(|floor| !floor.water && (floor.top - level).abs() < 0.5);
+        self.drops.leave(iso::drops::Left {
+            item,
+            amount,
+            at: if dry { near } else { at },
+            from: at,
+            elevation: level,
+            loose: false,
+            piece,
+        });
+        self.unsaved_changes = true;
+    }
+
+    /// Shows and sounds a boon the player touched.
+    fn take_boon(&mut self, kind: BoonKind, hero: HeroAt) {
+        let chest = over(hero.at, hero.level + CHEST);
+        match kind {
+            BoonKind::Fruit => self.combat.fx.boon(chest, LEAF),
+            BoonKind::Magnet => self.combat.fx.boon(chest, TEAL),
+            BoonKind::Bomb => {
+                self.combat.fx.explode(chest, BOMB_RADIUS * 0.5);
+                self.combat.fx.nova(over(hero.at, hero.level), BOMB_RADIUS);
+                self.hear(SoundEvent::BoulderBurst, 1.0);
+            }
+        }
+        self.hear(SoundEvent::Boon, 0.9);
+    }
+
     /// Shows a hit on a raider at `(at, level)` made of `clay`, each blow in its own way.
     fn show_hit(&mut self, (at, level): (GridPoint, f64), clay: u32, by: Blow, hero: HeroAt) {
         let chest = over(at, level + CHEST);
@@ -332,7 +412,14 @@ impl Game {
             Blow::Dart | Blow::Coconut | Blow::Nova => {
                 self.combat.fx.hit(chest, GridPoint::default(), clay, false);
             }
-            Blow::Boulder | Blow::Resin | Blow::Wisp | Blow::Fire => {}
+            Blow::Thorns => self.combat.fx.hit(chest, way_to(hero.at, at), clay, false),
+            Blow::Boulder
+            | Blow::Resin
+            | Blow::Wisp
+            | Blow::Fire
+            | Blow::Flame
+            | Blow::Bolt
+            | Blow::Bomb => {}
         }
         if by != Blow::Resin {
             self.hear(SoundEvent::RaiderHit, loudness(at, hero.at) * 0.7);
@@ -486,6 +573,13 @@ impl Game {
             .find(|blueprint| blueprint.id == id)
     }
 
+    /// Whether a tool the player carries takes something off the price of building.
+    fn builds_cheap(&self) -> bool {
+        self.carried
+            .toolbelt
+            .has_perk(ToolPerk::Thrift, None, &self.items)
+    }
+
     /// The rows of the build list for where the player stands and what it carries.
     pub(crate) fn build_rows(&self) -> Vec<BuildRow> {
         STRUCTURE_KINDS
@@ -495,7 +589,7 @@ impl Game {
                     kind,
                     &self.combat.catalog,
                     self.beside(kind),
-                    &self.carried.inventory,
+                    (&self.carried.inventory, self.builds_cheap()),
                     |id| {
                         self.blueprint(id)
                             .map(|blueprint| blueprint.asset.sprite.clone())
@@ -550,10 +644,11 @@ impl Game {
 
     /// Takes what level `level` of `kind` costs out of the inventory.
     fn pay_level(&mut self, kind: StructureKind, level: u8) -> bool {
+        let cheap = self.builds_cheap();
         self.combat
             .catalog
             .level(kind, level)
-            .is_some_and(|level| pay(&mut self.carried.inventory, &level.cost))
+            .is_some_and(|level| pay(&mut self.carried.inventory, &price_of(&level.cost, cheap)))
     }
 
     /// Puts a structure of `kind` at `level` on `cell`, free of charge; tells whether it fits there.

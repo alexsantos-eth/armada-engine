@@ -30,12 +30,14 @@ ignore  | *.test.rs
 default | pr-spawn
 
 # Raids and defences
-lib/src/combat/*                    | pr-raid pr-raid-feel pr-raid-menus
-lib/crates/iso/src/combat/*         | pr-raid pr-raid-feel pr-raid-menus
-lib/data/combat.json                | pr-raid pr-raid-menus
+lib/src/combat/*                    | pr-raid pr-raid-feel pr-raid-arsenal pr-raid-menus
+lib/crates/iso/src/combat/*         | pr-raid pr-raid-feel pr-raid-arsenal pr-raid-menus
+lib/data/combat.json                | pr-raid-arsenal pr-raid-menus
 lib/assets/raider-*/*               | pr-raid pr-raid-feel
-lib/assets/defence/*                | pr-raid pr-raid-menus
-lib/assets/turret/*                 | pr-raid pr-raid-feel
+lib/assets/defence/*                | pr-raid-arsenal pr-raid-menus
+lib/assets/turret/*                 | pr-raid-arsenal pr-raid-feel
+lib/crates/iso/src/drops/forage*    | pr-loose-items
+lib/src/ui/pack*                    | pr-loose-items
 lib/src/ui/combat_draw*             | pr-raid-menus
 
 # Player and camera

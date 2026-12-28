@@ -35,19 +35,28 @@ pub const RAIDER_KINDS: [RaiderKind; 4] = [
 pub enum StructureKind {
     /// Quick darts at one raider.
     DartTower,
+    /// A row of stakes that holds the raiders and stings whoever strikes it.
+    Barricade,
     /// Slow boulders that burst on a group.
     BoulderTower,
+    /// A bowl of coals that breathes fire over whoever comes close.
+    FlameTower,
     /// A dripping totem that slows and stings everything around it.
     ResinTotem,
+    /// An amber crystal whose bolts leap from raider to raider.
+    AmberSpire,
     /// The camp's light: it heals, doubles the spoils and is where a fallen player wakes.
     Beacon,
 }
 
 /// Every structure, in the order the build list shows them.
-pub const STRUCTURE_KINDS: [StructureKind; 4] = [
+pub const STRUCTURE_KINDS: [StructureKind; 7] = [
     StructureKind::DartTower,
+    StructureKind::Barricade,
     StructureKind::BoulderTower,
+    StructureKind::FlameTower,
     StructureKind::ResinTotem,
+    StructureKind::AmberSpire,
     StructureKind::Beacon,
 ];
 
@@ -56,11 +65,24 @@ impl StructureKind {
     pub const fn key(self) -> &'static str {
         match self {
             Self::DartTower => "dart_tower",
+            Self::Barricade => "barricade",
             Self::BoulderTower => "boulder_tower",
+            Self::FlameTower => "flame_tower",
             Self::ResinTotem => "resin_totem",
+            Self::AmberSpire => "amber_spire",
             Self::Beacon => "beacon",
         }
     }
+}
+
+/// What a raider may leave on the ground when it falls.
+#[derive(Clone, Debug, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Loot {
+    pub item: String,
+    pub amount: u32,
+    /// How likely it is, from 0 to 1.
+    pub chance: f64,
 }
 
 /// One kind of raider: what it takes, what it does and what it leaves.
@@ -83,6 +105,12 @@ pub struct RaiderDef {
     pub from_wave: u32,
     /// How often it is picked against the others; `0` never is.
     pub weight: u32,
+    /// The items it may leave, each rolled on its own.
+    #[serde(default)]
+    pub loot: Vec<Loot>,
+    /// How likely it is to leave a boon, from 0 to 1.
+    #[serde(default)]
+    pub boon: f64,
 }
 
 /// Units of an item a level of a structure costs.
@@ -112,6 +140,15 @@ pub struct StructureLevel {
     /// The share of their speed raiders in range lose.
     #[serde(default)]
     pub slow: f64,
+    /// Raiders its bolt leaps to after the first.
+    #[serde(default)]
+    pub chain: u32,
+    /// Damage of each beat of the fire it sets.
+    #[serde(default)]
+    pub burn: f64,
+    /// Damage to whoever strikes it.
+    #[serde(default)]
+    pub thorns: f64,
 }
 
 /// A structure and its levels, the first one built and the rest raised over it.
@@ -160,7 +197,9 @@ impl std::fmt::Display for CombatError {
                 "combat content does not list every raider and structure once"
             ),
             Self::Number(who) => write!(f, "{who} declares a number out of range"),
-            Self::UnknownItem(item) => write!(f, "a structure costs the unknown item {item}"),
+            Self::UnknownItem(item) => {
+                write!(f, "the combat content names the unknown item {item}")
+            }
             Self::UnknownBlueprint(id) => {
                 write!(f, "a structure stands as the unknown entity {id}")
             }
@@ -178,6 +217,8 @@ fn level_is_sound(level: &StructureLevel) -> bool {
         && level.cooldown > 0
         && level.splash >= 0.0
         && (0.0..1.0).contains(&level.slow)
+        && level.burn >= 0.0
+        && level.thorns >= 0.0
         && !level.cost.is_empty()
         && level.cost.iter().all(|cost| cost.amount > 0)
 }
@@ -204,9 +245,21 @@ pub fn parse_combat(
             && raider.speed > 0.0
             && raider.size > 0.0
             && raider.xp > 0
-            && raider.from_wave > 0;
+            && raider.from_wave > 0
+            && (0.0..=1.0).contains(&raider.boon)
+            && raider
+                .loot
+                .iter()
+                .all(|loot| loot.amount > 0 && (0.0..=1.0).contains(&loot.chance));
         if !sound {
             return Err(CombatError::Number(format!("{:?}", raider.id)));
+        }
+        if let Some(loot) = raider
+            .loot
+            .iter()
+            .find(|loot| items.item(&loot.item).is_none())
+        {
+            return Err(CombatError::UnknownItem(loot.item.clone()));
         }
     }
     for structure in &raw.structures {
@@ -269,6 +322,20 @@ impl CombatCatalog {
             Some((def.id, u8::try_from(at + 1).ok()?))
         })
     }
+}
+
+/// What `cost` comes to for a builder, a quarter less with a `thrifty` tool.
+pub fn price_of(cost: &[Cost], thrifty: bool) -> Vec<Cost> {
+    cost.iter()
+        .map(|part| Cost {
+            item: part.item.clone(),
+            amount: if thrifty {
+                (part.amount * 3).div_ceil(4)
+            } else {
+                part.amount
+            },
+        })
+        .collect()
 }
 
 /// Whether `inventory` holds everything `cost` asks for.

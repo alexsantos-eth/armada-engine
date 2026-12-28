@@ -1,9 +1,8 @@
 use super::arena::{Blow, Combat, CombatEvent, HeroAt, LEVEL_REACH};
-use super::catalog::{CombatCatalog, RaiderKind, StructureKind, StructureLevel};
+use super::catalog::RaiderKind;
 use super::hero::Upgrade;
 use super::raider::distance;
 use super::shots::{Launch, Shot, ShotKind};
-use super::structures::Structure;
 use super::wisp::{WispCue, WispSkill};
 use crate::projection::GridPoint;
 
@@ -11,8 +10,6 @@ use crate::projection::GridPoint;
 pub const HERO_HAND: f64 = 0.62;
 /// Height a tower shoots from, over the ground.
 pub const TOWER_TOP: f64 = 1.25;
-/// Columns past its range a tower already looks at whoever comes.
-const LOOKOUT: f64 = 2.0;
 /// The player's stones: reach, damage, ticks between two throws.
 const SLING_RANGE: f64 = 5.0;
 const SLING_DAMAGE: f64 = 5.0;
@@ -38,8 +35,8 @@ const WISP_SPREAD: (u8, f64, f64) = (3, 0.55, 0.15);
 pub const NOVA_RADIUS: f64 = 3.2;
 const NOVA_DAMAGE: f64 = 5.0;
 const NOVA_PUSH: f64 = 0.9;
-/// Health the beacon gives back a tick to a player in its light.
-const BEACON_MEND: f64 = 0.12;
+/// What a blow that lands hard is multiplied by.
+const HARD_BLOW: f64 = 2.5;
 
 impl ShotKind {
     /// What a raider it hits was hit by.
@@ -77,6 +74,7 @@ impl Combat {
         self.step_sling(hero);
         self.step_orbit(hero);
         self.step_wisp(hero);
+        self.step_powers(hero);
         if std::mem::take(&mut self.nova) {
             self.events.push(CombatEvent::Nova {
                 radius: NOVA_RADIUS,
@@ -89,10 +87,29 @@ impl Combat {
     }
 
     /// Hits the raider at `index` for `damage` from `from`, shoving it `push` columns.
-    fn strike(&mut self, index: usize, damage: f64, from: GridPoint, (push, by): (f64, Blow)) {
-        let raider = &mut self.raiders[index];
-        if !raider.stands() {
+    pub(super) fn strike(
+        &mut self,
+        index: usize,
+        damage: f64,
+        from: GridPoint,
+        (push, by): (f64, Blow),
+    ) {
+        if !self.raiders[index].stands() {
             return;
+        }
+        let eye = if by.is_the_players() {
+            self.hero.eye()
+        } else {
+            0.0
+        };
+        let hard = eye > 0.0 && self.random.roll() < eye;
+        let damage = if hard { damage * HARD_BLOW } else { damage };
+        let raider = &mut self.raiders[index];
+        if hard {
+            self.events.push(CombatEvent::LandedHard {
+                at: raider.at,
+                level: raider.level,
+            });
         }
         let push = if raider.kind == RaiderKind::King {
             push * 0.2
@@ -110,7 +127,7 @@ impl Combat {
     }
 
     /// The `count` raiders nearest to `at` within `range` columns, the nearest first.
-    fn nearest(&self, at: GridPoint, range: f64, count: usize) -> Vec<usize> {
+    pub(super) fn nearest(&self, at: GridPoint, range: f64, count: usize) -> Vec<usize> {
         let mut near: Vec<(f64, usize)> = self
             .raiders
             .iter()
@@ -124,7 +141,7 @@ impl Combat {
     }
 
     /// Like `nearest`, without the raiders that what is in the air already beats.
-    fn unspoken(&self, at: GridPoint, range: f64, count: usize) -> Vec<usize> {
+    pub(super) fn unspoken(&self, at: GridPoint, range: f64, count: usize) -> Vec<usize> {
         self.nearest(at, range, usize::MAX)
             .into_iter()
             .filter(|index| {
@@ -142,7 +159,7 @@ impl Combat {
     }
 
     /// Sends a shot after the raider at `target`.
-    fn launch(&mut self, launch: Launch, target: usize) {
+    pub(super) fn launch(&mut self, launch: Launch, target: usize) {
         let raider = &self.raiders[target];
         self.events.push(CombatEvent::Threw {
             kind: launch.kind,
@@ -255,75 +272,6 @@ impl Combat {
         self.raiders[index].ignite(burn, WISP_BURN.2);
     }
 
-    /// What stands in the arena takes its turn: towers shoot, totems slow and the beacon heals.
-    pub(super) fn step_structures(&mut self, catalog: &CombatCatalog, hero: HeroAt) {
-        let calm = !self.raids.raging();
-        for index in 0..self.structures.len() {
-            if self.structures[index].age(catalog, calm) {
-                let cell = self.structures[index].cell;
-                self.events.push(CombatEvent::Built { cell });
-            }
-            let one = self.structures[index].clone();
-            if !one.works() {
-                continue;
-            }
-            let stats = one.stats(catalog);
-            match one.kind {
-                StructureKind::Beacon => {
-                    if distance(one.at(), hero.at) <= stats.range {
-                        self.hero.mend(BEACON_MEND);
-                    }
-                }
-                StructureKind::ResinTotem => self.pulse(index, &one, stats),
-                StructureKind::DartTower => self.shoot(index, &one, stats, ShotKind::Dart),
-                StructureKind::BoulderTower => self.shoot(index, &one, stats, ShotKind::Boulder),
-            }
-        }
-    }
-
-    /// A totem's turn: it slows whoever is near and, when it is time, stings them all.
-    fn pulse(&mut self, index: usize, one: &Structure, stats: &StructureLevel) {
-        let near = self.nearest(one.at(), stats.range, usize::MAX);
-        let stings = one.cooldown == 0 && !near.is_empty();
-        let damage = stats.damage * self.hero.masonry(one.kind);
-        for raider in near {
-            self.raiders[raider].slow_down(stats.slow, 4);
-            if stings {
-                self.strike(raider, damage, one.at(), (0.0, Blow::Resin));
-            }
-        }
-        if stings {
-            self.structures[index].cooldown = stats.cooldown;
-            self.structures[index].kick(one.at());
-            self.events.push(CombatEvent::Pulsed {
-                cell: one.cell,
-                radius: stats.range,
-            });
-        }
-    }
-
-    /// A tower's turn: it looks at the raider it will shoot and, once it is loaded, shoots it.
-    fn shoot(&mut self, index: usize, one: &Structure, stats: &StructureLevel, kind: ShotKind) {
-        let Some(&target) = self.unspoken(one.at(), stats.range + LOOKOUT, 1).first() else {
-            return;
-        };
-        let to = self.raiders[target].at;
-        self.structures[index].face(to);
-        if one.cooldown > 0 || distance(one.at(), to) > stats.range {
-            return;
-        }
-        let launch = Launch {
-            kind,
-            from: one.at(),
-            height: f64::from(one.ground) + TOWER_TOP,
-            damage: stats.damage * self.hero.masonry(one.kind),
-            splash: stats.splash,
-        };
-        self.launch(launch, target);
-        self.structures[index].cooldown = stats.cooldown;
-        self.structures[index].kick(to);
-    }
-
     /// Everything in the air flies a tick, and what arrives hits.
     pub(super) fn step_shots(&mut self) {
         let mut shots = std::mem::take(&mut self.shots);
@@ -350,4 +298,4 @@ impl Combat {
 
 #[cfg(test)]
 #[path = "blows.test.rs"]
-mod tests;
+pub(crate) mod tests;

@@ -40,6 +40,10 @@ pub enum EntityEffect {
     Candles,
     /// Smoke drifting up from the nozzles of a crashed ship's two engines.
     Engines,
+    /// The brazier's flame, held high on a tower.
+    Pyre,
+    /// A crystal that shines on its own, a spark drifting off it now and then.
+    Crystal,
 }
 
 /// Visual asset of an entity blueprint.

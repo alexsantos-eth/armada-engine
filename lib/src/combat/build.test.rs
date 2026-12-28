@@ -26,7 +26,7 @@ fn row(beside: Option<&Structure>, wood: u32) -> BuildRow {
         StructureKind::DartTower,
         &catalog(),
         beside,
-        &inventory,
+        (&inventory, false),
         |id| Some(id.to_owned()),
     )
 }
@@ -39,6 +39,22 @@ fn a_row_marks_what_the_player_lacks() {
     assert_eq!(covered, [false, true]);
     assert!(row(None, 8).ready);
     assert_eq!(poor.sprite, "dart_tower_1");
+}
+
+#[test]
+fn a_thrifty_hand_sees_a_lower_price() {
+    let price = |cheap| {
+        let inventory = Inventory::new(8);
+        let row = build_row(
+            StructureKind::DartTower,
+            &catalog(),
+            None,
+            (&inventory, cheap),
+            |_| None,
+        );
+        row.prices.iter().map(|price| price.amount).sum::<u32>()
+    };
+    assert!(price(true) < price(false));
 }
 
 #[test]

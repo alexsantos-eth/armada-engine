@@ -5,6 +5,8 @@ use crate::combat::BUILD_ROWS;
 
 /// The panel's widest side.
 const PANEL_MAX_WIDTH: f32 = 520.0;
+/// The same when a low screen lays its rows in two columns.
+const PANEL_TWO_WIDTH: f32 = 780.0;
 /// Gap kept between the panel and the screen's edges.
 const SCREEN_MARGIN: f32 = 16.0;
 /// Space around everything inside the panel.
@@ -20,6 +22,7 @@ const GAP: f32 = 8.0;
 const SLOT_MAX: f32 = 64.0;
 /// A tool row's height.
 pub(crate) const TOOL_ROW: f32 = 58.0;
+const TOOL_ROW_MIN: f32 = 50.0;
 /// The tallest a row of the build list gets, and the shortest on a low screen.
 const BUILD_ROW: f32 = 64.0;
 const BUILD_ROW_MIN: f32 = 46.0;
@@ -62,20 +65,57 @@ pub(crate) struct PackLayout {
     pub(crate) build_rows: Vec<Rect>,
 }
 
+/// The columns and the height of the rows of a list of `count` in `room`: two when one would not fit.
+fn list_shape(count: usize, room: f32, (tallest, shortest): (f32, f32)) -> (usize, f32) {
+    let height = |rows: usize| (room + GAP) / rows.max(1) as f32 - GAP;
+    let columns = if height(count) < shortest { 2 } else { 1 };
+    (
+        columns,
+        height(count.div_ceil(columns)).clamp(shortest, tallest),
+    )
+}
+
+/// How tall a list of `count` rows is in that shape.
+fn list_height(count: usize, (columns, row): (usize, f32)) -> f32 {
+    count.max(1).div_ceil(columns) as f32 * (row + GAP) - GAP
+}
+
+/// The rows of a list of `count` in that shape inside `area`, read down each column.
+fn list_rows(count: usize, area: Rect, (columns, row): (usize, f32)) -> Vec<Rect> {
+    let wide = (area.w - GAP * (columns - 1) as f32) / columns as f32;
+    let down = count.div_ceil(columns).max(1);
+    (0..count)
+        .map(|index| {
+            Rect::new(
+                area.x + (index / down) as f32 * (wide + GAP),
+                area.y + (index % down) as f32 * (row + GAP),
+                wide,
+                row,
+            )
+        })
+        .collect()
+}
+
 impl PackLayout {
     /// The layout of `slot_count` slots and `tool_count` tools on a `width` × `height` screen.
     pub(crate) fn new(width: f32, height: f32, slot_count: usize, tool_count: usize) -> Self {
-        let panel_w = (width - 2.0 * SCREEN_MARGIN).clamp(260.0, PANEL_MAX_WIDTH);
+        let room = height - 2.0 * (SCREEN_MARGIN + PAD) - TAB_HEIGHT - GAP;
+        let tool_shape = list_shape(tool_count, room, (TOOL_ROW, TOOL_ROW_MIN));
+        let build_shape = list_shape(BUILD_ROWS, room, (BUILD_ROW, BUILD_ROW_MIN));
+        let widest = if tool_shape.0.max(build_shape.0) > 1 {
+            PANEL_TWO_WIDTH
+        } else {
+            PANEL_MAX_WIDTH
+        };
+        let panel_w = (width - 2.0 * SCREEN_MARGIN).clamp(260.0, widest);
         let inner_w = panel_w - 2.0 * PAD;
         let columns = (((inner_w + GAP) / (46.0 + GAP)).floor() as usize).clamp(3, 6);
         let slot = ((inner_w - GAP * (columns - 1) as f32) / columns as f32).min(SLOT_MAX);
         let slot_h = slot * SLOT_ASPECT;
         let rows = slot_count.max(1).div_ceil(columns);
         let grid_h = rows as f32 * slot_h + (rows - 1) as f32 * GAP;
-        let tools_h = tool_count.max(1) as f32 * TOOL_ROW + (tool_count.max(1) - 1) as f32 * GAP;
-        let room = height - 2.0 * (SCREEN_MARGIN + PAD) - TAB_HEIGHT - GAP;
-        let build_row = ((room + GAP) / BUILD_ROWS as f32 - GAP).clamp(BUILD_ROW_MIN, BUILD_ROW);
-        let builds_h = BUILD_ROWS as f32 * (build_row + GAP) - GAP;
+        let tools_h = list_height(tool_count, tool_shape);
+        let builds_h = list_height(BUILD_ROWS, build_shape);
         let content_h = grid_h.max(tools_h).max(builds_h);
         let panel_h = PAD + TAB_HEIGHT + GAP + content_h + PAD;
         let panel = Rect::new(
@@ -110,23 +150,9 @@ impl PackLayout {
                 )
             })
             .collect();
-        let tool_rows = (0..tool_count)
-            .map(|index| {
-                Rect::new(
-                    panel.x + PAD,
-                    content_top + index as f32 * (TOOL_ROW + GAP),
-                    inner_w,
-                    TOOL_ROW,
-                )
-            })
-            .collect();
-        let build_rows = (0..BUILD_ROWS)
-            .map(|index| {
-                let row = content_top + index as f32 * (build_row + GAP);
-                Rect::new(panel.x + PAD, row, inner_w, build_row)
-            })
-            .collect();
         let content = Rect::new(panel.x + PAD, content_top, inner_w, content_h);
+        let tool_rows = list_rows(tool_count, content, tool_shape);
+        let build_rows = list_rows(BUILD_ROWS, content, build_shape);
         Self {
             panel,
             items,

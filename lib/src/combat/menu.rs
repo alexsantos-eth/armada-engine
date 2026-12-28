@@ -91,6 +91,10 @@ pub(crate) const fn icon_of(upgrade: Upgrade) -> CardIcon {
         Upgrade::Bark => CardIcon::Item("wood"),
         Upgrade::Reach => CardIcon::Item("copper_hook"),
         Upgrade::Mason => CardIcon::Item(super::build::BUILD_ICON),
+        Upgrade::Eye => CardIcon::Item("horn"),
+        Upgrade::Thorns => CardIcon::Item("bone"),
+        Upgrade::Storm => CardIcon::Item("amber"),
+        Upgrade::Trail => CardIcon::Item("ember"),
     }
 }
 

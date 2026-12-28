@@ -69,7 +69,7 @@ impl InputService for MacroquadInput<'_> {
 }
 
 /// Sounds the client bundles, as one statically-generated WAV per semantic name.
-const SOUND_FILES: [(SoundEvent, &str); 44] = [
+const SOUND_FILES: [(SoundEvent, &str); 47] = [
     (SoundEvent::Jump, "jump.wav"),
     (SoundEvent::AirJump, "air-jump.wav"),
     (SoundEvent::Land, "land.wav"),
@@ -103,6 +103,9 @@ const SOUND_FILES: [(SoundEvent, &str); 44] = [
     (SoundEvent::RaiderBurst, "raider-burst.wav"),
     (SoundEvent::TowerReady, "tower-ready.wav"),
     (SoundEvent::Nova, "nova.wav"),
+    (SoundEvent::FlameBreath, "flame-breath.wav"),
+    (SoundEvent::Bolt, "bolt.wav"),
+    (SoundEvent::Boon, "boon.wav"),
     (SoundEvent::RaiderHit, "raider-hit.wav"),
     (SoundEvent::RaiderFall, "raider-fall.wav"),
     (SoundEvent::SparkCollect, "spark-collect.wav"),

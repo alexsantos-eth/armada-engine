@@ -530,6 +530,63 @@ def resin(color):
             blob(2.4, 4, 2.5, 7, 7.4, 7, color), blob(3.6, 2, 21, 2.4, 4, 3, WHITE)]
 
 
+def stake(color):
+    """A sharpened stake leaning out over +x: a stout round shaft and a pale cut point. 26 x 8 x 36,
+    its pivot under the middle of its foot."""
+    return [stick((-8, 0, 0), (7, 0, 25), 8, WOOD, 2.2), stick((6, 0, 23.4), (10.4, 0, 30.6), 6, color, 2),
+            stick((10, 0, 30), (13, 0, 35), 3.4, color, 1.4)]
+
+
+CUT_AMBER = "#ffd06a"
+
+
+def shard(x, y, z, height, width, color, lean=0, turn=0):
+    """A cut crystal standing at (x, y, z): a square prism set edge on under a cube on its corner, which is
+    its point, all leaning `lean` degrees towards `turn`."""
+    edge = width * 0.76
+    tall = height - edge * 0.87
+    point = matmul(rot_y(math.atan(math.sqrt(2))), rot_z(math.radians(45)))
+    body = [box(0, 0, 0, width, width, tall, color, 0.8)]
+    body += posed([box(0, 0, -edge / 2, edge, edge, edge, CUT_AMBER, 0.6)], point, 0, 0, tall)
+    tilt = matmul(rot_z(math.radians(turn)), rot_y(math.radians(lean)))
+    return posed(body, tilt, x, y, z)
+
+
+def crystal(color):
+    """A cluster of cut crystals: a tall one and four that lean away from it. 30 x 30 x 46."""
+    out = shard(0, 0, 0, 46, 13, color)
+    for turn, height, tone in ((48, 24, OCHRE), (-42, 22, color), (138, 28, color), (228, 24, OCHRE)):
+        out += shard(5 * math.cos(math.radians(turn)), 5 * math.sin(math.radians(turn)), 0, height, 7.5, tone, 24, turn)
+    return out
+
+
+def fire_bowl(color, loosed=False):
+    """The bowl of a flame tower with the maw it breathes through: a hood behind the coals and a
+    copper-lipped horn along +x; `loosed`, the hood tipped forward and coals out in the horn. Its pivot is
+    the foot of the bowl."""
+    lean = 6 if loosed else 0
+    out = [box(0, 0, 0, 20, 20, 5, IRON, 2), rod(0, 0, 4, 30, 6, IRON, 2.4), rod(0, 0, 8, 37, 5, IRON, 2.2),
+           rod(0, 0, 11, 29, 3, SOOT, 1.4), ball(-4, 4, 11, 11, 11, 5, FIRE), ball(4, -5, 11, 10, 10, 5, FIRE)]
+    out += [rod(20, 0, 5, 16, 22, color, 2.4, "x"), rod(26, 0, 7, 12, 11, SOOT, 1, "x")]
+    out += ring((31, 0, 13), 8.4, 4.6, COPPER_BRIGHT, "yz")
+    out += [stick((-14, y, 11), (-12 + lean, y * 0.8, 30 - lean / 2), 7, color, 2.4) for y in (-13, -6.5, 0, 6.5, 13)]
+    out += [ball(31, 0, 8, 7, 11, 10, FIRE), ball(33, 0, 10, 6, 6, 6, YELLOW)] if loosed else []
+    return out
+
+
+def spire_head(color, loosed=False):
+    """The crystal of an amber spire in its claws, leaning along +x at who it strikes; `loosed`, it lunges
+    further and its claws spring open. Its pivot is the top of the pillar."""
+    lean, gape = (0.62, 24) if loosed else (0.34, 17)
+    out = posed(crystal(AMBER), rot_y(lean), 0, 0, 0)
+    for turn in (45, 135, 225, 315):
+        c, s = math.cos(math.radians(turn)), math.sin(math.radians(turn))
+        tip = gape - 5 if not loosed else gape + 2
+        out += [stick((c * 14, s * 14, -4), (c * gape * 1.3, s * gape * 1.3, 14), 6, color, 1.6),
+                stick((c * gape * 1.3, s * gape * 1.3, 13), (c * tip * 1.3 + 4, s * tip * 1.3, 27), 4.6, color, 1.4)]
+    return out
+
+
 def torch_cup(color):
     """An iron fire cup for a post's head: a narrow foot, a flaring bowl and glowing coals heaped
     just over its rim. 14 x 14 x 13; the flame itself is drawn by the game."""
@@ -1070,8 +1127,12 @@ PIECES = {
     "crossbow": (crossbow, {"timber": HANDLE, "steel": STEEL, "copper": COPPER}),
     "catapult": (catapult, {"timber": HANDLE, "steel": STEEL, "copper": COPPER}),
     "resin": (resin, {"": AMBER}),
+    "stake": (stake, {"wood": CUT, "steel": STEEL, "copper": COPPER_BRIGHT}),
+    "crystal": (crystal, {"": AMBER}),
     "torch_cup": (torch_cup, {"": IRON}),
     "bowl": (bowl, {"": IRON}),
+    "fire_bowl": (fire_bowl, {"timber": IRON, "steel": STEEL, "copper": COPPER}),
+    "spire_head": (spire_head, {"timber": IRON, "steel": STEEL, "copper": COPPER_BRIGHT}),
     "rod": (lambda c: [box(0, 0, 0, 4, 4, 21, c, 1.4)], {"": IRON}),          # stacks every 21
     "candle": (candle(16), dict(wax=WAX, red=RED)),
     "candle_tall": (candle(25), dict(wax=WAX, red=RED)),

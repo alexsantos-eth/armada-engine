@@ -90,7 +90,7 @@ Lo que un golpe hace a la vista. `Game::step_harvest` le pasa a `Impacts::notice
 
 ### `drop_view.rs`
 
-Cómo se ve una pieza-item en el suelo. Al aparecer vuela en arco desde lo que lo soltó hasta donde cae (`TOSS_MS`, `TOSS_HEIGHT`) hasta `PIECE_HOVER` sobre el suelo y luego sube y baja un poco (`BOB_LIFT`, `BOB_MS`, con una fase por id para que no floten todos a la vez). `DropViews` lleva cuánto lleva cada uno en el suelo; los que ya estaban al abrir la partida no vuelan (`DropViews::landed`). `Game::collect_drops` (`src/game/scene.rs`) dibuja cada pieza con su sprite de Blender (`Drop::piece`, el mismo `debris/p_<hash>` de la explosión) sobre una sombra pequeña (`DROP_SHADOW_SCALE` de la del jugador), ordenado con las figuras. Las reglas de movimiento son puras y se prueban en `drop_view.test.rs`.
+Cómo se ve una pieza-item en el suelo. Al aparecer vuela en arco desde lo que lo soltó hasta donde cae (`TOSS_MS`, `TOSS_HEIGHT`) hasta `PIECE_HOVER` sobre el suelo y luego sube y baja un poco (`BOB_LIFT`, `BOB_MS`, con una fase por id para que no floten todos a la vez). `DropViews` lleva cuánto lleva cada uno en el suelo; los que ya estaban al abrir la partida y los items sueltos del terreno no vuelan (`DropViews::landed`, `Drop::loose`). `Game::collect_drops` (`src/game/scene.rs`) dibuja cada pieza con su sprite de Blender (`Drop::piece`, el mismo `debris/p_<hash>` de la explosión) sobre una sombra pequeña (`DROP_SHADOW_SCALE` de la del jugador), ordenado con las figuras. Las reglas de movimiento son puras y se prueban en `drop_view.test.rs`.
 
 - [`toss`](drop_view.rs) — Dónde se dibuja un montón y a qué altura, `age_ms` después de caer.
   - Firma: `pub(crate) fn toss(age_ms: f64, drop: &Drop) -> DropPose {`

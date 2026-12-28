@@ -71,6 +71,8 @@ Lo que se mueve sobre las entidades con `asset.effect` en su blueprint (`"effect
 | -------- | ------- | ---------- |
 | `torch` | `torch_post` | La llama de la fogata a la mitad, en la copa del poste; chispas (1,8/s) y un hilo de humo (0,9/s) |
 | `engines` | `crashed_ship` | Humo gris claro y suave, más grande que el de la antorcha, que sube de las dos toberas de la nave estrellada |
+| `pyre` | `flame_tower_*` | Las dos llamas del brasero, en el cuenco alto de la torre; chispas (5/s) |
+| `crystal` | `amber_spire_*` | Un halo ámbar que respira en el cristal y alguna chispa (1,6/s) |
 | `brazier` | `brazier` | Dos llamas de la fogata lado a lado, más bajas; chispas (5/s), sin humo |
 | `lantern` | `hanging_lantern` | Farola de hierro con cristal que parpadea, colgada de tres eslabones; péndulo de 2,3 s y ±0,3 rad bajo el gancho |
 | `flies` | `fly_swarm`, `fly_swarm_bones`, `fly_swarm_sand` | 12 moscas en órbitas de Lissajous con zumbido, alrededor de un punto que deriva despacio |
@@ -85,7 +87,7 @@ Lo que se mueve sobre las entidades con `asset.effect` en su blueprint (`"effect
 - [`geyser_burst(time_ms, phase) -> f64`](emitters.rs) — 0 en reposo, sube a 1 y baja durante la ráfaga.
 - `MAX_MOTES: usize = 260` — tope global de chispas, humo, gotas, vapor y hojas.
 
-Los anclajes (la copa de la antorcha, el cuenco del brasero, el gancho de la farola, la boca del géiser, las mechas) se miden en vóxeles de los modelos de `artifacts/vox/clay/vox_buildings.py`, que los nombran en sus comentarios: si se mueve una pieza allí, hay que mover la constante aquí.
+Los anclajes (la copa de la antorcha, el cuenco del brasero, el gancho de la farola, la boca del géiser, las mechas, el cuenco del brasero alto y el cristal de la aguja) se miden en vóxeles de los modelos de `artifacts/vox/clay/vox_buildings.py`, que los nombran en sus comentarios: si se mueve una pieza allí, hay que mover la constante aquí.
 
 Las llamas de antorcha y brasero, las velas y el cristal del farol son luz (`flame.rs`): no los oscurece la noche.
 

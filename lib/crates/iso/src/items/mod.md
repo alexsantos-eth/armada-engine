@@ -22,7 +22,8 @@ El dominio no guarda nada ni conoce el inventario: es catálogo puro. El inventa
 ```
 
 - `stack`: unidades máximas por slot (≥ 1). `rarity`: `common`, `uncommon`, `rare`, `epic` o `legendary`. `pieces`: los nombres de pieza del kit (`iso::debris`) que representan al item cuando lo que lo da se rompe: esas piezas quedan flotando como los items que se recogen. `color` (opcional): seis dígitos hex, el color de las astillas que suelta un golpe sobre lo que lo da (`ItemDef::color`).
-- `kind`: `axe`, `pickaxe` o `net`. `tier`: `1..=10`. `perk` (opcional): `area` (tala con el objetivo a sus vecinos de la misma familia), `double` (duplica lo que da cada recolección de su familia) o `magnet` (el imán de los montones alcanza el doble). Surte efecto con solo llevar la herramienta; el detalle está en `iso::harvest::perks`.
+- `loose` (de un item, opcional): `surfaces` y `weight`, para que aparezca suelto por el terreno (`iso::drops::Forage`).
+- `kind`: `axe`, `pickaxe`, `net` o `hammer` (el mazo no recolecta nada). `tier`: `1..=10`. `perk` (opcional): `area` (tala con el objetivo a sus vecinos de la misma familia), `double` (duplica lo que da cada recolección de su familia) `magnet` (el imán de los montones alcanza el doble) o `thrift` (construir y subir de nivel cuesta tres cuartos). Surte efecto con solo llevar la herramienta; el detalle está en `iso::harvest::perks`.
 - `ticks`: trabajo a mano, en ticks fijos (20 por segundo); una herramienta de nivel `n` lo divide por su multiplicador.
 - Los nombres no llevan tildes: la fuente por defecto de Macroquad no las dibuja.
 
@@ -76,8 +77,8 @@ El dominio no guarda nada ni conoce el inventario: es catálogo puro. El inventa
 
 - [`ItemRarity`](catalog.rs) — Rareza de un item (`Common`, `Uncommon`, `Rare`, `Epic`, `Legendary`); decide su banda de precio y el color de su casilla (`slot_piece`).
   - Declaración: `pub enum ItemRarity { Common, Uncommon, Rare, Epic, Legendary }`
-- [`ToolPerk`](catalog.rs) — Lo que hace una herramienta además de recolectar más rápido: `Area`, `Double` o `Magnet`; `key` da la palabra de su traducción.
-  - Declaración: `pub enum ToolPerk { Area, Double, Magnet }`
+- [`ToolPerk`](catalog.rs) — Lo que hace una herramienta además de recolectar más rápido: `Area`, `Double`, `Magnet` o `Thrift`; `key` da la palabra de su traducción.
+  - Declaración: `pub enum ToolPerk { Area, Double, Magnet, Thrift }`
 - [`ToolDef::perk_label`](catalog.rs) — Su perk en el idioma actual, si lo tiene.
   - Firma: `pub fn perk_label(&self) -> Option<String> {`
 

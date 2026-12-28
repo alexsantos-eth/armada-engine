@@ -1,0 +1,15 @@
+stack(
+  note("[g5 b5 d6 g6] ~ ~ ~ ~ ~ ~")
+    .s("triangle")
+    .attack(0.002)
+    .decay(0.16)
+    .sustain(0)
+    .gain(0.34),
+  note("[~ g6 b6 d7] ~ ~ ~ ~ ~ ~")
+    .s("sine")
+    .attack(0.002)
+    .decay(0.2)
+    .sustain(0)
+    .gain(0.16),
+  s("woodblock:1 ~ ~ ~ ~ ~ ~ ~").speed(1.2).gain(0.25),
+)

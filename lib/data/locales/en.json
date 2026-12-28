@@ -79,7 +79,8 @@
     "perk": {
       "area": "Area strike",
       "double": "Double yield",
-      "magnet": "Wide magnet"
+      "magnet": "Wide magnet",
+      "thrift": "Building costs less"
     }
   },
   "minimap": {
@@ -219,7 +220,14 @@
     "bone_axe": "Bone axe",
     "copper_pickaxe": "Copper pickaxe",
     "vine_trap": "Vine trap",
-    "copper_hook": "Copper hook"
+    "copper_hook": "Copper hook",
+    "horn": "Horn",
+    "ember": "Ember",
+    "moss_core": "Moss heart",
+    "royal_gem": "Royal gem",
+    "horn_axe": "Horn axe",
+    "ember_pickaxe": "Ember pickaxe",
+    "mason_hammer": "Mason hammer"
   },
   "combat": {
     "level_up": "Level %{level}! Pick an upgrade",
@@ -262,6 +270,22 @@
     "mason": {
       "name": "Mason",
       "about": "Your towers hit harder"
+    },
+    "eye": {
+      "name": "Keen eye",
+      "about": "Now and then a blow lands far harder"
+    },
+    "thorns": {
+      "name": "Thorns",
+      "about": "Whoever strikes you gets hurt"
+    },
+    "storm": {
+      "name": "Storm",
+      "about": "Lightning falls on raiders close by"
+    },
+    "trail": {
+      "name": "Ember trail",
+      "about": "You leave fire where you walk"
     }
   },
   "structure": {
@@ -280,6 +304,18 @@
     "beacon": {
       "name": "Beacon",
       "about": "Heals, doubles the spoils"
+    },
+    "barricade": {
+      "name": "Barricade",
+      "about": "Holds them back and stings"
+    },
+    "flame_tower": {
+      "name": "Fire bowl",
+      "about": "Breathes fire up close"
+    },
+    "amber_spire": {
+      "name": "Amber spire",
+      "about": "A bolt that leaps between them"
     }
   },
   "build": {

@@ -1,19 +1,19 @@
 use iso::assets::ink_layout;
-use iso::combat::{POISE_TICKS, RaiderAct, RaiderKind, ShotKind, WispAct, direction};
+use iso::combat::{BoonKind, POISE_TICKS, RaiderAct, RaiderKind, ShotKind, WispAct, direction};
 use iso::grid::{WorldCoord, to_chunk_coord};
 use iso::player::physics::get_player_column;
 use iso::projection::{GridPoint, ScreenPoint};
 use macroquad::prelude::Color;
 
 use super::bars::Bar;
-use super::fx::{LAMPS_MAX, over};
+use super::fx::{FIRE, LAMPS_MAX, LEAF, TEAL, over};
 use super::lumps::{collect_shot, collect_spark};
 use super::raider_view::RaiderSheet;
 use super::stance::{Stance, posed, stance_of};
 use super::turret::aims;
 use crate::assets::sprites::{SpriteAtlas, SpriteDraw};
 use crate::effects::fire::{FireSpot, colour};
-use crate::effects::flame::light_by_day;
+use crate::effects::flame::{light_by_day, push_fire};
 use crate::effects::soft_glow;
 use crate::effects::wisp::Hunt;
 use crate::game::Game;
@@ -48,6 +48,17 @@ const COCONUT_LIFT: f64 = 0.22;
 /// How big the shadow of what flies is against the player's.
 const COCONUT_SHADOW: f64 = 0.3;
 const BOULDER_SHADOW: f64 = 0.34;
+/// How big a boon is drawn against its piece, its shadow against the player's and its halo, in tiles.
+const BOON_SIZE: f64 = 1.2;
+const BOON_SHADOW: f64 = 0.42;
+const BOON_HALO: f64 = 0.24;
+/// The ticks and the blocks of the leap a new boon makes, and how it floats after it.
+const BOON_LEAP: (f64, f64) = (9.0, 0.7);
+const BOON_FLOATS: (f64, f64, f64) = (0.18, 0.05, 6.0);
+/// Blocks over its foot the middle of a boon is.
+const BOON_MIDDLE: f64 = 0.16;
+/// How big a fresh ember of the trail burns against a campfire.
+const EMBER_SIZE: f64 = 0.5;
 /// How wide a brute's bar and the king's are against the player's.
 const BAR_WIDE: (f32, f32) = (0.7, 1.5);
 
@@ -62,6 +73,8 @@ impl Game {
         self.collect_raiders(view, water, alpha);
         self.collect_flying(view, alpha);
         self.collect_sparks(view, alpha);
+        self.collect_boons(view, alpha);
+        self.collect_embers(view);
         self.collect_bars(view);
     }
 
@@ -288,24 +301,33 @@ impl Game {
         &mut self,
         view: &FrameView,
         (source, piece): (&str, &str),
+        place: (GridPoint, f64, f64),
+        sizes: (f64, f64),
+    ) {
+        let sprite = self
+            .entity_parts
+            .of_sprite(source)
+            .and_then(|parts| parts.parts.iter().find(|part| part.piece == piece))
+            .map(|part| format!("/assets/{}.png", part.sprite));
+        if let Some(sprite) = sprite {
+            self.push_flying_sprite(view, &sprite, place, sizes);
+        }
+    }
+
+    /// Queues `sprite` in the air at `height` over `ground`, `size` times its own, with its shadow.
+    fn push_flying_sprite(
+        &mut self,
+        view: &FrameView,
+        sprite: &str,
         (at, height, ground): (GridPoint, f64, f64),
         (size, shadow): (f64, f64),
     ) {
         let projection = view.projection;
-        let Some(sprite) = self
-            .entity_parts
-            .of_sprite(source)
-            .and_then(|parts| parts.parts.iter().find(|part| part.piece == piece))
-            .map(|part| format!("/assets/{}.png", part.sprite))
-        else {
-            return;
-        };
         let foot = player_feet(at, height, projection);
-        let Some((frame, layout)) = self.atlas.standing(&sprite, foot, projection.tile_width)
-        else {
+        let Some((frame, layout)) = self.atlas.standing(sprite, foot, projection.tile_width) else {
             return;
         };
-        let texture = self.atlas.asset(&sprite).map_or(0, |asset| asset.texture);
+        let texture = self.atlas.asset(sprite).map_or(0, |asset| asset.texture);
         let layout = iso::assets::SpriteLayout {
             x: foot.x - layout.width * size / 2.0,
             y: foot.y - layout.height * size,
@@ -400,6 +422,72 @@ impl Game {
             );
         }
         crate::effects::flame::light_by_day(
+            (&mut self.draws, &mut self.emissive),
+            from,
+            self.night_share,
+        );
+    }
+
+    /// Queues the boons on the ground: each bobs over its shadow in a halo of its own tone.
+    fn collect_boons(&mut self, view: &FrameView, alpha: f64) {
+        let projection = view.projection;
+        for boon in self.combat.fight.boons().to_vec() {
+            let Some(sprite) = self
+                .entity_parts
+                .look(boon.kind.key())
+                .map(|look| format!("/assets/{}.png", look.sprite))
+            else {
+                continue;
+            };
+            let at = boon.shown(alpha);
+            let age = f64::from(boon.age) + alpha;
+            let leap = (age / BOON_LEAP.0).min(1.0);
+            let lift = BOON_LEAP.1 * 4.0 * leap * (1.0 - leap)
+                + leap * (BOON_FLOATS.0 + BOON_FLOATS.1 * (age / BOON_FLOATS.2).sin());
+            let size = BOON_SIZE * boon.strength().sqrt();
+            let place = (at, boon.level + lift, boon.level);
+            self.push_flying_sprite(view, &sprite, place, (size, BOON_SHADOW));
+            let tone = match boon.kind {
+                BoonKind::Fruit => LEAF.1,
+                BoonKind::Magnet => TEAL.1,
+                BoonKind::Bomb => FIRE.1,
+            };
+            let middle = over(at, boon.level + lift + BOON_MIDDLE);
+            let centre = crate::effects::flame::screen_of(middle, projection);
+            let reach = BOON_HALO * projection.tile_width * size;
+            let halo = soft_glow::spot(centre, (reach, reach), 1.0);
+            let key = self.figure_draw_key(at, boon.level, projection.tile_height);
+            let strength = 0.45 * boon.strength() as f32;
+            let from = self.emissive.len();
+            self.emissive
+                .push(SpriteDraw::glow(key, halo, colour(tone, strength)).hidden_by_scene(None));
+            light_by_day(
+                (&mut self.draws, &mut self.emissive),
+                from,
+                self.night_share,
+            );
+        }
+    }
+
+    /// Queues the embers the player leaves behind, each a small fire that dies down.
+    fn collect_embers(&mut self, view: &FrameView) {
+        let projection = view.projection;
+        let from = self.emissive.len();
+        for (index, ember) in self.combat.fight.embers().iter().enumerate() {
+            let size = EMBER_SIZE * ember.glow().sqrt();
+            push_fire(
+                self.figure_draw_key(ember.at, ember.level, projection.tile_height),
+                over(ember.at, ember.level),
+                (size, size),
+                (
+                    self.wind_ms,
+                    ember.at.x * 0.37 + ember.at.y * 0.71 + index as f64 * 0.01,
+                ),
+                projection,
+                &mut self.emissive,
+            );
+        }
+        light_by_day(
             (&mut self.draws, &mut self.emissive),
             from,
             self.night_share,

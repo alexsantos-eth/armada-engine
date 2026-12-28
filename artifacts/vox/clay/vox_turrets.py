@@ -15,14 +15,19 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 
 import asset_tree
-from vox_buildings import METALS, boulder_tower, dart_tower
+from vox_buildings import METALS, amber_spire, boulder_tower, dart_tower, flame_tower
 from vox_models import render
-from vox_prefabs import PIECES, catapult, crossbow, posed, rot_z
+from vox_prefabs import PIECES, catapult, crossbow, fire_bowl, posed, rot_z, spire_head
 
 TURNS = 16
 SAMPLES = 32             # as the debris: at the size of the game nobody tells it from more
 TILES = (1, 1, 2)
-MACHINES = {"dart_tower": (dart_tower, "crossbow", crossbow), "boulder_tower": (boulder_tower, "catapult", catapult)}
+MACHINES = {
+    "dart_tower": (dart_tower, "crossbow", crossbow),
+    "boulder_tower": (boulder_tower, "catapult", catapult),
+    "flame_tower": (flame_tower, "fire_bowl", fire_bowl),
+    "amber_spire": (amber_spire, "spire_head", spire_head),
+}
 POSES = {"loaded": False, "loosed": True}
 
 
