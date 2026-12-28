@@ -404,3 +404,14 @@ fn the_falloff_alpha_interpolates_along_the_clip_edge() {
         cut.1
     );
 }
+
+#[test]
+fn a_shadow_without_a_place_covers_no_cell() {
+    for lost in [f64::NAN, f64::INFINITY] {
+        let outline = [(lost, lost); 4];
+        let diamonds = ground_diamonds(&outline, 2.0, PROJECTION, |_, _| {
+            panic!("no cell should be asked for")
+        });
+        assert!(diamonds.is_empty());
+    }
+}

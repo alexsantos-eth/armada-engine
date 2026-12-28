@@ -148,3 +148,20 @@ fn a_fragment_comes_to_rest_where_its_pose_ends() {
     assert!(pose_at(&fragment, DEBRIS_MS).is_none());
     assert!(pose_at(&fragment, -1.0).is_none());
 }
+
+#[test]
+fn a_piece_that_starts_under_the_ground_always_has_a_place() {
+    // The buried plate of a mine: a weak throw never brings it up to the ground.
+    let mine = EntityParts {
+        tiles: [1, 1, 1],
+        parts: vec![part([0.0, 0.0, -16.0])],
+    };
+    for seed in 0..200 {
+        let fragment = blast(&mine, seed)[0];
+        for ms in [0.0, 100.0, 400.0, DEBRIS_MS - 1.0] {
+            let at = pose_at(&fragment, ms).unwrap().at;
+            assert!(at.iter().all(|v| v.is_finite()), "seed {seed}: {at:?}");
+        }
+        assert!(rest_of(&fragment).iter().all(|v| v.is_finite()));
+    }
+}
