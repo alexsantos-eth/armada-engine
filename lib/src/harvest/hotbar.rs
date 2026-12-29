@@ -69,11 +69,6 @@ pub(crate) fn prompt(status: &HarvestStatus) -> Option<Prompt> {
     }
 }
 
-/// The note a pick-up leaves when something in reach did not fit.
-pub(crate) fn full_note() -> String {
-    iso::i18n::tr("hotbar.full")
-}
-
 /// The note of what a harvest gave: `+3 Madera`, one entry per yield.
 pub(crate) fn gain_text(yields: &[HarvestYield], items: &ItemCatalog) -> String {
     yields

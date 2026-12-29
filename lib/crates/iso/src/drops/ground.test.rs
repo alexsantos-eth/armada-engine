@@ -338,6 +338,27 @@ fn a_heap_within_the_magnet_is_drawn_to_the_feet_and_picked_up() {
 }
 
 #[test]
+fn a_heap_the_full_backpack_cannot_take_is_not_drawn_in() {
+    let items = items();
+    let mut drops = Drops::default();
+    lay(&mut drops, &yields(&[("wood", 1)]));
+    let at = drops.list()[0].at;
+    let feet = Feet {
+        at: GridPoint {
+            x: at.x + 1.2,
+            y: at.y,
+        },
+        elevation: 2.0,
+    };
+    let mut full = Inventory::new(1);
+    full.add("wood", 50, &items);
+    for _ in 0..40 {
+        drops.collect(feet, &mut full, &items, PICKUP_DELAY_TICKS);
+    }
+    assert_eq!(drops.list()[0].at, at);
+}
+
+#[test]
 fn a_heap_beyond_the_magnet_stays_put() {
     let items = items();
     let mut drops = Drops::default();

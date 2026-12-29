@@ -46,12 +46,11 @@ fn yield_name(target: &HarvestTarget, items: &ItemCatalog) -> Option<String> {
         .map(|def| def.label())
 }
 
-/// The HUD frame for what the player carries, the harvest's `status`, the hotbar's `note`.
+/// The HUD frame for what the player carries, the harvest's `status`.
 pub(crate) fn hud_frame(
     carried: &Carried,
     items: &ItemCatalog,
     status: &HarvestStatus,
-    note: Option<&str>,
     touch: bool,
     progress_at: Option<(f32, f32)>,
     trades: bool,
@@ -114,9 +113,7 @@ pub(crate) fn hud_frame(
         progress_at,
         progress_name,
         action,
-        note: note
-            .filter(|text| *text == crate::harvest::hotbar::full_note())
-            .map(str::to_owned),
+        note: None,
     }
 }
 

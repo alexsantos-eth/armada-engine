@@ -239,7 +239,6 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
                 &game.carried,
                 &game.items,
                 &game.harvest_status,
-                game.gain_note.as_ref().map(|(text, _)| text.as_str()),
                 game.touch.visible(),
                 progress_at,
                 game.merchant.is_some() && !game.menu_open(),

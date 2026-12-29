@@ -4,7 +4,7 @@ La vista de la recolección: las piezas-item en el suelo, lanzadas desde lo derr
 
 Las reglas viven en `iso::harvest`, `iso::inventory` e `iso::items`; el paso fijo que las corre es `Game::step_harvest` (`src/game/frame.rs`) y el guardado de lo que lleva el jugador es `save::snapshot_of`. Esta carpeta solo traduce el estado a pantalla. Es entrada de juego, no overlay: se pinta en todas las rutas que juegan el mundo (también `/` y las corridas guionizadas, antes de escribir las capturas) y no en `/maker`. Los textos van sin tildes porque la fuente por defecto de Macroquad no las dibuja.
 
-La hotbar, el globo de aviso, la nota y las ganancias los pinta el HUD de arcilla y cómic ([`ui`](../ui/mod.md), ver [`docs/UI-KIT.md`](../../docs/UI-KIT.md)), igual en nativo y en web: `hud_frame.rs` traduce el estado a lo que ese HUD dibuja, y `draw_hotbar` queda solo para cuando faltan las piezas exportadas (`content/ui/`).
+La hotbar y las ganancias los pinta el HUD de arcilla y cómic ([`ui`](../ui/mod.md), ver [`docs/UI-KIT.md`](../../docs/UI-KIT.md)), igual en nativo y en web: `hud_frame.rs` traduce el estado a lo que ese HUD dibuja, y `draw_hotbar` queda solo para cuando faltan las piezas exportadas (`content/ui/`).
 
 `draw_hotbar` solo pinta con Macroquad y no tiene test: se comprueba con `scenes/pr-harvest.json` (excepción de GPU de `FILE_STRUCTURE.md`); la geometría, las etiquetas y la barra de progreso son puros y se prueban en `hotbar.test.rs`.
 
@@ -64,8 +64,8 @@ Lo que construyó el jugador no se recolecta con el botón de acción: lleva sus
 
 Lo que el HUD sabe de la recolección. Puro; se prueba en `hud_frame.test.rs`.
 
-- [`hud_frame`](hud_frame.rs) — El fotograma del HUD: cada slot con id, nombre y cantidad; la acción del `HarvestStatus` con herramienta (`Talar`/`axe`, `Picar`/`pickaxe`, `Atrapar`/`net`, `Desguazar`/`hammer`, `Recoger`/`hand`, según la regla; un aparato como la brújula o el reloj no recolecta y cuenta como mano); el progreso en centésimas mientras se trabaja, el punto arriba del jugador donde satan y el material que va a soltar (el primer rendimiento del target, nombre del `ItemDef`); de la nota solo pasa «Inventario lleno», porque las ganancias van aparte.
-  - Firma: `pub(crate) fn hud_frame( carried: &Carried, items: &ItemCatalog, status: &HarvestStatus, note: Option<&str>, touch: bool, progress_at: Option<(f32, f32)>, trades: bool, ) -> UiFrame {`
+- [`hud_frame`](hud_frame.rs) — El fotograma del HUD: cada slot con id, nombre y cantidad; la acción del `HarvestStatus` con herramienta (`Talar`/`axe`, `Picar`/`pickaxe`, `Atrapar`/`net`, `Desguazar`/`hammer`, `Recoger`/`hand`, según la regla; un aparato como la brújula o el reloj no recolecta y cuenta como mano); el progreso en centésimas mientras se trabaja, el punto arriba del jugador donde satan y el material que va a soltar (el primer rendimiento del target, nombre del `ItemDef`).
+  - Firma: `pub(crate) fn hud_frame( carried: &Carried, items: &ItemCatalog, status: &HarvestStatus, touch: bool, progress_at: Option<(f32, f32)>, trades: bool, ) -> UiFrame {`
 - [`gains`](hud_frame.rs) — Una ganancia por depósito en un slot, con su índice, el ítem, la cantidad y el punto de salida.
   - Firma: `pub(crate) fn gains(stacks: &[StackGain], items: &ItemCatalog, at: (f32, f32)) -> Vec<UiGain> {`
 - [`screen_share`](hud_frame.rs) — Un punto de pantalla como fracción del ancho y el alto, recortado a la pantalla; el centro si la pantalla no tiene tamaño.
