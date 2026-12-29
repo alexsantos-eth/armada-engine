@@ -4,13 +4,13 @@ use super::*;
 
 #[test]
 fn a_merchant_inside_the_round_edge_is_marked_by_its_offset_from_the_centre() {
-    let marks = marks_around((10, 20), 5, [((12, 17), MerchantKind::Market)]);
+    let marks = marks_around((10, 20), 5, [((12, 17), MarkKind::Market)]);
     assert_eq!(
         marks,
         [MapMark {
             dx: 2,
             dy: -3,
-            kind: MerchantKind::Market
+            kind: MarkKind::Market
         }]
     );
 }
@@ -21,11 +21,30 @@ fn merchants_beyond_the_radius_or_in_the_square_corner_are_left_out() {
         (0, 0),
         5,
         [
-            ((6, 0), MerchantKind::Market),
-            ((4, 4), MerchantKind::Smithy),
-            ((5, 0), MerchantKind::Smithy),
+            ((6, 0), MarkKind::Market),
+            ((4, 4), MarkKind::Smithy),
+            ((5, 0), MarkKind::Smithy),
         ],
     );
     assert_eq!(marks.len(), 1);
-    assert_eq!(marks[0].kind, MerchantKind::Smithy);
+    assert_eq!(marks[0].kind, MarkKind::Smithy);
+}
+
+#[test]
+fn only_towers_and_totems_among_structures_have_a_mark() {
+    assert_eq!(
+        MarkKind::of_structure(StructureKind::DartTower),
+        Some(MarkKind::Tower)
+    );
+    assert_eq!(
+        MarkKind::of_structure(StructureKind::ResinTotem),
+        Some(MarkKind::Tower)
+    );
+    assert_eq!(MarkKind::of_structure(StructureKind::Fence), None);
+    assert_eq!(MarkKind::of_structure(StructureKind::Ship), None);
+}
+
+#[test]
+fn a_merchant_keeps_its_kind_as_a_mark() {
+    assert_eq!(MarkKind::from(MerchantKind::Smithy), MarkKind::Smithy);
 }

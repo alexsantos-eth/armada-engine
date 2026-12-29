@@ -283,10 +283,18 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
                         .filter_map(|coord| game.manager.entities_chunk(coord))
                         .flatten()
                         .filter_map(|entity| {
-                            game.economy
-                                .merchant_kind(entity.type_())
-                                .map(|kind| ((entity.x(), entity.y()), kind))
-                        });
+                            let kind = if entity.type_() == iso::entities::crash_site::CRASHED_SHIP
+                            {
+                                Some(iso::minimap::MarkKind::Ship)
+                            } else {
+                                game.economy.merchant_kind(entity.type_()).map(Into::into)
+                            };
+                            kind.map(|kind| ((entity.x(), entity.y()), kind))
+                        })
+                        .chain(game.combat.fight.structures().iter().filter_map(|built| {
+                            iso::minimap::MarkKind::of_structure(built.kind)
+                                .map(|kind| ((built.cell.x, built.cell.y), kind))
+                        }));
                     let marks = iso::minimap::marks_around(centre, radius, merchants);
                     game.clay_hud
                         .minimap

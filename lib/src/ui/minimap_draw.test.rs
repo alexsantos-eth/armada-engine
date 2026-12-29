@@ -3,9 +3,11 @@
 use super::*;
 
 #[test]
-fn each_merchant_has_its_own_mark() {
-    assert_eq!(mark_piece(MerchantKind::Market), "market_mark");
-    assert_eq!(mark_piece(MerchantKind::Smithy), "smithy_mark");
+fn each_building_has_its_own_mark() {
+    assert_eq!(mark_piece(MarkKind::Market), "market_mark");
+    assert_eq!(mark_piece(MarkKind::Smithy), "smithy_mark");
+    assert_eq!(mark_piece(MarkKind::Ship), "ship_mark");
+    assert_eq!(mark_piece(MarkKind::Tower), "tower_mark");
 }
 
 #[test]
