@@ -282,7 +282,7 @@ scripts/build-atlas.sh
    celda a celda; las pre-renderizadas con `artifacts/vox/player/player_render.py` o
    `artifacts/vox/player/player_model.py` viven junto a su rejilla, en `lib/assets/player-16/<hoja>.png` (con `<hoja>.normal.png`).
 2. `pack_atlas` recorta cada sprite a su tinta, los coloca en estanterías en
-   `content/images/atlas.png` (4096 px de ancho) y escribe
+   `content/images/atlas.png` (8192 px de ancho, el máximo de textura que cualquier GPU móvil admite) y escribe
    `content/json/assets.manifest.json` con el frame y el `InkBox` de cada uno. La huella
    siempre viene del `.json` al lado (o es 1x1x1 por defecto); la tinta se mide de la silueta
    opaca sobre el lienzo declarado — el canvas del asset para los ordinarios, el borde de la

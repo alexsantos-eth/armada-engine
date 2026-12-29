@@ -97,6 +97,7 @@ fn deserializes_the_manifest_fixture() {
     assert_eq!(manifest.schema_version, MANIFEST_SCHEMA_VERSION);
     validate_manifest(&manifest).expect("the manifest validates");
     assert_eq!(manifest.entries.len(), 1805);
+    assert!(manifest.atlas_size.width <= 8192 && manifest.atlas_size.height <= 8192);
     for entry in &manifest.entries {
         assert!(
             entry.primary_frame().is_some(),

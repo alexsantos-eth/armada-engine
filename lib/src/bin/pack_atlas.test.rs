@@ -23,13 +23,13 @@ fn trim_keeps_a_fully_transparent_image_as_it_is() {
 
 #[test]
 fn shelve_places_left_to_right_then_wraps_to_a_new_shelf() {
-    let places = shelve([(100, 50), (4090, 10), (50, 20)].into_iter());
+    let places = shelve([(100, 50), (8186, 10), (50, 20)].into_iter());
     assert_eq!(places, vec![(1, 1), (1, 52), (1, 63)]);
 }
 
 #[test]
 fn shelve_keeps_a_sprite_that_exactly_fills_the_width() {
-    let places = shelve([(4094, 33), (1, 1)].into_iter());
+    let places = shelve([(8190, 33), (1, 1)].into_iter());
     assert_eq!(places, vec![(1, 1), (1, 35)]);
 }
 

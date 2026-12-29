@@ -7,7 +7,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 /// Width of the atlas, in pixels.
-const ATLAS_WIDTH: u32 = 4096;
+const ATLAS_WIDTH: u32 = 8192;
 
 /// Transparent border left around every sprite in the atlas.
 const PADDING: u32 = 1;
