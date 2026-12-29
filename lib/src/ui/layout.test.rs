@@ -120,7 +120,7 @@ fn the_clock_button_is_as_big_as_the_compass_in_the_top_left_corner() {
 #[test]
 fn the_wallet_sits_right_of_the_clock_button_level_with_its_middle() {
     let layout = HudLayout::new(1280.0, 800.0, 12, false);
-    let (x, y) = wallet_origin(50.0);
+    let (x, y) = wallet_origin(50.0, true);
     assert!(x >= layout.clock.x + layout.clock.w);
     assert!((y + 25.0 - (layout.clock.y + layout.clock.h / 2.0)).abs() < 1e-3);
 }

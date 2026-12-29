@@ -47,8 +47,8 @@ fn a_coin_and_its_number_add_up_with_the_gap() {
 
 #[test]
 fn a_goal_only_widens_the_wallet_tag_and_keeps_its_bar_inside() {
-    let plain = wallet_layout(40.0, false);
-    let goal = wallet_layout(40.0, true);
+    let plain = wallet_layout(40.0, false, true);
+    let goal = wallet_layout(40.0, true, true);
     assert!(goal.tag.w > plain.tag.w);
     assert_eq!(plain.tag.h, 50.0);
     assert!(goal.tag.h > plain.tag.h);
@@ -57,4 +57,11 @@ fn a_goal_only_widens_the_wallet_tag_and_keeps_its_bar_inside() {
     assert!(goal.icon.x + goal.icon.w <= goal.tag.x + goal.tag.w);
     assert!(goal.bar.y + goal.bar.h <= goal.tag.y + goal.tag.h);
     assert!(goal.coin.y + goal.coin.h <= goal.bar.y);
+}
+
+#[test]
+fn the_wallet_takes_the_corner_when_there_is_no_clock() {
+    let with_clock = wallet_layout(40.0, false, true);
+    let without = wallet_layout(40.0, false, false);
+    assert!(without.tag.x < with_clock.tag.x);
 }

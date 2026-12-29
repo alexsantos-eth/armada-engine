@@ -224,9 +224,9 @@ pub(crate) fn draw_market_marks(skin: &ClaySkin, marks: &[MarketMark], clock_ms:
     }
 }
 
-pub(crate) fn draw_wallet(skin: &ClaySkin, coins: u64, goal: Option<&GoalView>) {
+pub(crate) fn draw_wallet(skin: &ClaySkin, coins: u64, goal: Option<&GoalView>, clock: bool) {
     let text = coins.to_string();
-    let layout = wallet_layout(coin_width(skin, &text, 30.0), goal.is_some());
+    let layout = wallet_layout(coin_width(skin, &text, 30.0), goal.is_some(), clock);
     draw_piece(skin, "shop_row", layout.tag, 1.0);
     coin_and_text(
         skin,
@@ -278,9 +278,9 @@ pub(super) struct WalletLayout {
 }
 
 /// The wallet tag for a coin and number `count_width` wide; a goal adds its icon at the right.
-pub(super) fn wallet_layout(count_width: f32, goal: bool) -> WalletLayout {
+pub(super) fn wallet_layout(count_width: f32, goal: bool, clock: bool) -> WalletLayout {
     let height = if goal { 60.0 } else { 50.0 };
-    let (x, y) = super::layout::wallet_origin(height);
+    let (x, y) = super::layout::wallet_origin(height, clock);
     let body = count_width + 36.0;
     let width = if goal { body + 42.0 } else { body };
     let tag = Rect::new(x, y, width, height);
