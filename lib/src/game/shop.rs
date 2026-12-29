@@ -403,7 +403,12 @@ impl Game {
         let open = self.shop_frame();
         if shows_wallet(self.wallet.coins(), self.hud_cleared()) {
             let goal = self.goal_view();
-            crate::ui::draw_wallet(skin, self.wallet.coins(), goal.as_ref());
+            crate::ui::draw_wallet(
+                skin,
+                self.wallet.coins(),
+                goal.as_ref(),
+                !self.clay_hud.lacks_clock,
+            );
         }
         if let Some(frame) = open {
             let layout = ShopLayout::new(

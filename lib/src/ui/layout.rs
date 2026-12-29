@@ -33,12 +33,14 @@ const CLOCK_GAP: f32 = 10.0;
 /// The day dial's diameter on a desktop and with touch controls.
 const DIAL_SIZE: (f32, f32) = (128.0, 104.0);
 
-/// Where the wallet's tag starts: right of the clock button, level with its middle.
-pub(crate) fn wallet_origin(tag_height: f32) -> (f32, f32) {
-    (
-        CLOCK_MARGIN + COMPASS_SIZE + CLOCK_GAP,
-        CLOCK_MARGIN + (COMPASS_SIZE - tag_height) / 2.0,
-    )
+/// Where the wallet's tag starts: right of the clock button, or in the corner while there is no clock.
+pub(crate) fn wallet_origin(tag_height: f32, clock: bool) -> (f32, f32) {
+    let x = if clock {
+        CLOCK_MARGIN + COMPASS_SIZE + CLOCK_GAP
+    } else {
+        CLOCK_MARGIN
+    };
+    (x, CLOCK_MARGIN + (COMPASS_SIZE - tag_height) / 2.0)
 }
 
 /// The HUD's rectangles for one screen size.
