@@ -994,20 +994,6 @@
     },
     {
       "blueprints": [
-        "leaf_litter"
-      ],
-      "tool": "net",
-      "tier": 1,
-      "ticks": 15,
-      "yields": [
-        {
-          "item": "mushroom",
-          "amount": 2
-        }
-      ]
-    },
-    {
-      "blueprints": [
         "battle_spears"
       ],
       "tool": "hammer",
