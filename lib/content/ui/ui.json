@@ -562,6 +562,20 @@
       "height": 144,
       "pad": 24,
       "slice": 0
+    },
+    "ship_mark": {
+      "file": "ui/ship_mark.png",
+      "width": 176,
+      "height": 176,
+      "pad": 24,
+      "slice": 0
+    },
+    "tower_mark": {
+      "file": "ui/tower_mark.png",
+      "width": 176,
+      "height": 176,
+      "pad": 24,
+      "slice": 0
     }
   }
 }

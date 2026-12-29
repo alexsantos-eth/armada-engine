@@ -22,6 +22,8 @@ pub(crate) const REQUIRED_PIECES: &[&str] = &[
     "coin",
     "market_mark",
     "smithy_mark",
+    "ship_mark",
+    "tower_mark",
     "harvest_mark",
     "bubble",
     "bubble_warning",
