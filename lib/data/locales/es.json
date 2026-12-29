@@ -480,6 +480,21 @@
     "wrecked": "La nave cayó: puedes volver a repararla"
   },
   "guide": {
+    "touch": {
+      "walk": "Desliza el dedo por la pantalla para andar",
+      "run": "Desliza más lejos para correr",
+      "jump": "Mientras andas, toca con otro dedo para saltar",
+      "air_jump": "Toca otra vez en el aire para dar una voltereta",
+      "harvest": "Junto a algo, deja el dedo quieto para recolectar",
+      "trade": "Junto al puesto, deja el dedo quieto para abrirlo",
+      "look": "Con dos dedos mueves la cámara y la acercas",
+      "pack": "Toca la mochila para abrirla",
+      "builds": "Toca aquí para ver lo que puedes construir",
+      "place": "Toca el botón verde para construir donde estás",
+      "owned": "Toca la flecha para ver sus mejoras",
+      "map": "Toca la brújula para ver el mapa",
+      "clock": "Toca el reloj para ver la hora"
+    },
     "ship": "Acércate a tu nave: mejórala o desguázala",
     "sell": "Recoge cosas y véndelas en el puesto del poblado",
     "compass": "Abre la mochila y construye una brújula",

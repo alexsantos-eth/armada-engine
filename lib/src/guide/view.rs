@@ -2,7 +2,7 @@ use iso::combat::{StructureKind, affords};
 use iso::economy::{MerchantKind, next_goal};
 use iso::entities::Entity;
 use iso::entities::crash_site::CRASHED_SHIP;
-use iso::guide::{Guide, GuideFacts, GuideStep, saved_guide};
+use iso::guide::{Guide, GuideFacts, GuideStep, Lessons, saved_guide};
 use iso::items::ToolKind;
 use iso::projection::{GridPoint, ProjectionConfig, project_block};
 use iso::services::{AudioService, SoundEvent};
@@ -40,16 +40,19 @@ pub(crate) struct GuideView {
     /// Real milliseconds until it looks again for what the step leads to, and where that is.
     look_ms: f64,
     found: Option<(GridPoint, i32)>,
+    /// Who shows the player where to touch.
+    pub(crate) coach: super::coach::Coach,
 }
 
 impl GuideView {
     /// The view of `guide`, just opened.
-    pub(crate) const fn new(guide: Guide) -> Self {
+    pub(crate) fn new(guide: Guide) -> Self {
         Self {
             guide,
             age_ms: 0.0,
             look_ms: 0.0,
             found: None,
+            coach: super::coach::Coach::default(),
         }
     }
 
@@ -64,7 +67,10 @@ impl GuideView {
 /// The guide a game opens with: none for whoever already played without it or when `skips`.
 pub(crate) fn opening(saved: Option<&serde_json::Value>, skips: bool) -> Guide {
     match saved {
-        _ if skips => Guide::over(),
+        _ if skips => Guide {
+            lessons: Lessons::ALL,
+            ..Guide::over()
+        },
         Some(systems) => saved_guide(systems).unwrap_or_else(Guide::over),
         None => Guide::landing(),
     }
@@ -154,7 +160,7 @@ impl Game {
             if self.guide.guide.step.is_none() {
                 let icon = ToastIcon::Item(icon_of(step).to_owned());
                 let text = iso::i18n::tr("guide.done");
-                self.toasts.push(Toast::new(icon, text));
+                self.toasts.push(Toast::new(icon, text).clearing_hud());
             }
             return;
         }
@@ -238,6 +244,7 @@ impl Game {
     /// The step on screen now: none while something else asks for the player's attention.
     fn guide_step_shown(&self) -> Option<GuideStep> {
         let busy = self.menu_open()
+            || self.lesson_shown().is_some()
             || self.placing_shown()
             || self.maker.is_some()
             || self.intro.is_some()
@@ -248,6 +255,16 @@ impl Game {
 
     /// The note of the step on screen now.
     pub(crate) fn guide_chip(&self) -> Option<GuideChip> {
+        if let Some(lesson) = self.lesson_shown().filter(|_| !self.menu_open()) {
+            return Some(GuideChip {
+                icon: "hand",
+                text: iso::i18n::tr(&format!("guide.touch.{}", lesson.key())),
+                age_ms: self.guide.coach.age_ms,
+                lift: self
+                    .place_layout()
+                    .map_or(0.0, |buttons| screen_height() - buttons.turn.y),
+            });
+        }
         let step = self.guide_step_shown()?;
         let first = self.combat.catalog.level(StructureKind::DartTower, 1);
         let amount = |item: &str| {
@@ -262,6 +279,7 @@ impl Game {
             icon: icon_of(step),
             text,
             age_ms: self.guide.age_ms,
+            lift: 0.0,
         })
     }
 
@@ -276,10 +294,16 @@ impl Game {
         ))
     }
 
-    /// Puts the guide away for good.
+    /// Skips the lesson on screen, or puts the guide away for good when there is none.
     pub(crate) fn close_guide(&mut self) {
-        self.guide.guide = Guide::over();
         self.audio.play(SoundEvent::InventoryClose);
+        if self.skip_lesson() {
+            return;
+        }
+        self.guide.guide = Guide {
+            lessons: self.guide.guide.lessons,
+            ..Guide::over()
+        };
         self.unsaved_changes = true;
     }
 }

@@ -480,6 +480,21 @@
     "wrecked": "The ship fell: you can mend it again"
   },
   "guide": {
+    "touch": {
+      "walk": "Slide your finger on the screen to walk",
+      "run": "Slide further to run",
+      "jump": "While walking, tap with another finger to jump",
+      "air_jump": "Tap again in the air to flip",
+      "harvest": "Next to something, rest your finger to gather it",
+      "trade": "Next to the stall, rest your finger to open it",
+      "look": "Use two fingers to move the camera and zoom",
+      "pack": "Tap the backpack to open it",
+      "builds": "Tap here to see what you can build",
+      "place": "Tap the green button to build where you stand",
+      "owned": "Tap the arrow to see its upgrades",
+      "map": "Tap the compass to see the map",
+      "clock": "Tap the clock to see the time"
+    },
     "ship": "Walk up to your ship: mend it or scrap it",
     "sell": "Pick things up and sell them at the village stall",
     "compass": "Open the backpack and build a compass",

@@ -42,9 +42,10 @@ lib/src/combat/ship*                | pr-first-steps pr-ship-haven
 lib/src/combat/owned*               | pr-owned-buttons
 lib/src/combat/levels*              | pr-owned-buttons
 lib/src/ui/owned_draw*              | pr-owned-buttons
-lib/src/guide/*                     | pr-first-steps
-lib/crates/iso/src/guide/*          | pr-first-steps
+lib/src/guide/*                     | pr-first-steps pr-touch-guide
+lib/crates/iso/src/guide/*          | pr-first-steps pr-touch-guide
 lib/src/ui/guide_draw*              | pr-first-steps
+lib/src/ui/glove_draw*              | pr-touch-guide
 lib/src/combat/feeling*             | pr-raid-ailments
 lib/src/rendering/ailment_lens*     | pr-raid-ailments
 lib/crates/iso/src/combat/ailments* | pr-raid-ailments

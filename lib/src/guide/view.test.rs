@@ -34,7 +34,8 @@ fn a_new_step_starts_over_on_screen() {
 #[test]
 fn only_who_lands_for_the_first_time_is_guided() {
     assert_eq!(opening(None, false), Guide::landing());
-    assert_eq!(opening(None, true), Guide::over());
+    let skipped = opening(None, true);
+    assert!(skipped.step.is_none() && skipped.lessons == Lessons::ALL);
     let old = serde_json::json!({ "world": 1 });
     assert_eq!(opening(Some(&old), false), Guide::over());
     let halfway = iso::guide::with_guide(old, &Guide::at(GuideStep::Tool));
