@@ -335,7 +335,8 @@ pub(crate) fn draw_placing(
         held(layout.place),
     );
     draw_piece(skin, place, layout.place, 1.0);
-    draw_alert(skin, left, alert_on(layout.place, PLACE_ALERT));
+    let count = if left == u32::MAX { 0 } else { left };
+    draw_alert(skin, count, alert_on(layout.place, PLACE_ALERT));
     let cancel = if held(layout.cancel) {
         "cancel_pressed"
     } else {

@@ -1196,7 +1196,8 @@ impl Game {
         let walking = pose.sheet == PlayerSheet::Walk && self.animation.walked() > 0.0;
         let standing = matches!(pose.sheet, PlayerSheet::Walk | PlayerSheet::Idle);
         let grounded = get_player_jump_phase(&self.player) == iso::player::PlayerJumpPhase::Ground;
-        if !self.combat.live || !standing || !grounded {
+        let gestures = self.combat.live || self.maker.is_some();
+        if !gestures || !standing || !grounded {
             return (pose, None);
         }
         let Some(toss) = self.combat.toss.pose(pose.facing, walking) else {

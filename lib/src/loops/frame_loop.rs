@@ -329,7 +329,8 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
                         position: vec2(x, y),
                     })
                     .collect();
-                placed = game.place_layout().and_then(|buttons| {
+                let buttons = game.place_layout().filter(|_| game.maker.is_none());
+                placed = buttons.and_then(|buttons| {
                     presses
                         .iter()
                         .find_map(|press| buttons.press_at(press.position.x, press.position.y))
@@ -471,6 +472,9 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
             game.ui.messages.clear();
         }
 
+        if let Some(skin) = game.clay_skin.as_ref().filter(|_| !game.streams) {
+            game.draw_place_buttons(skin);
+        }
         if let Some(session) = game.maker.take() {
             session.draw(
                 &game.manager,

@@ -1,0 +1,38 @@
+{
+  "world": "blank",
+  "language": "es",
+  "window": [
+    1280,
+    800
+  ],
+  "zoom": 1.0,
+  "phase": "day",
+  "centre": [
+    16,
+    16
+  ],
+  "player": [
+    16,
+    16
+  ],
+  "touch": false,
+  "maker": {
+    "menu": "closed",
+    "tool": "place",
+    "blueprint": "garden_fence_y"
+  },
+  "out": "shots/pr-maker-placing-line",
+  "maxFrames": 600,
+  "steps": [
+    "settle",
+    {"shot": "ghost.png"},
+    {"raid": {"hold": true}},
+    {"raid": "place"},
+    {"wait": {"frames": 16}},
+    {"walk": {"dir": [1, 0], "frames": 50}},
+    {"shot": "laying.png"},
+    {"raid": {"hold": false}},
+    {"wait": {"frames": 50}},
+    {"shot": "laid.png"}
+  ]
+}

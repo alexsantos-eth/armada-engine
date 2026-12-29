@@ -115,6 +115,7 @@ la escena lo dice.
 { "raid": { "put": { "entry": "hut", "look": 1, "at": [8, 14] } } }  // pone gratis una entrada de building.json
 { "raid": "place" }                            // la confirma: el jugador se aparta y se levanta en su casilla (cuesta material)
 { "raid": "cancel" }                           // deja de colocarla
+                                               // (con `maker` y `tool: "place"`, estos cuatro pasos valen para la entidad en la mano)
 { "raid": { "upgrade": { "upgrade": "orbit", "ranks": 3 } } }  // da rangos de una mejora
 { "raid": { "boon": { "kind": "bomb", "at": [10, 13] } } }  // deja un potenciador: "fruit", "magnet" o "bomb"
 { "raid": { "ail": { "kind": "daze", "ticks": 200 } } }  // deja un estado al jugador, solo ese: "burn", "venom" o "daze"
