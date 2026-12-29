@@ -210,7 +210,7 @@ impl Game {
             CombatEvent::RaidNears { wave } => {
                 let text = iso::i18n::tr_with("raid.nears", &[("wave", &wave.to_string())]);
                 self.toasts
-                    .push(Toast::new(ToastIcon::Item(RAID_ICON.to_owned()), text));
+                    .push(Toast::new(ToastIcon::Item(RAID_ICON.to_owned()), text).clearing_hud());
                 self.hear(SoundEvent::RaidHorn, 0.45);
             }
             CombatEvent::RaidStarts { king, .. } => {
@@ -218,7 +218,8 @@ impl Game {
                 if king {
                     let text = iso::i18n::tr("raid.king");
                     let icon = ToastIcon::Item(RAID_ICON.to_owned());
-                    self.toasts.push(Toast::new(icon, text).warning());
+                    self.toasts
+                        .push(Toast::new(icon, text).warning().clearing_hud());
                 }
             }
             CombatEvent::RaidCleared { wave, coins } => {
@@ -936,7 +937,7 @@ impl Game {
 
     /// Paints the bars of the fight, under every menu.
     pub(crate) fn draw_combat_bars(&self, skin: &crate::ui::ClaySkin) {
-        if self.menu_open() {
+        if self.menu_open() || self.toasts.clears_hud() {
             return;
         }
         if let (Some(placing), Some(layout)) = (self.combat.placing.as_ref(), self.place_layout()) {

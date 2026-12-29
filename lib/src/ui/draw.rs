@@ -494,7 +494,7 @@ fn in_the_clear(rect: Rect, panel: Option<Rect>) -> bool {
 
 /// Paints the whole HUD for `frame` with `skin`, as `hud` animates it.
 pub(crate) fn draw_clay_hud(skin: &ClaySkin, hud: &ClayHud, frame: &UiFrame, layout: &HudLayout) {
-    if !frame.visible {
+    if !frame.visible || hud.menu_up {
         return;
     }
     if let (Some(share), Some(at)) = (frame.progress, frame.progress_at) {

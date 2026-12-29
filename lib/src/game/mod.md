@@ -290,6 +290,6 @@ Las pisadas de los NPCs suenan en `step_npcs` (`frame.rs`): guarda `Npc::footfal
 
 **Lista de construir:** `Game::building` guarda `data/building.json` ya validado; `state.rs` lo carga después del combate y dice a los items lo que devuelve cada cosa al destruirla.
 
-**Cartera:** `draw_economy` la pinta si hay monedas y la oculta con la mochila o la tienda abiertas (`shows_wallet`), porque en el móvil sus paneles llegan a ese sitio; la tienda ya enseña la cuenta.
+**Cartera:** `draw_economy` la pinta si hay monedas y la oculta con cualquier menú abierto o un aviso de horda a la vista (`shows_wallet`, `Game::hud_cleared`), porque en el móvil sus paneles llegan a ese sitio; la tienda ya enseña la cuenta.
 
 **Guía y nave.** `Game::guide` ([`src/guide`](../guide/mod.md)) dice al jugador nuevo qué hacer; `update_shop` busca lo construido que está al lado, la nave incluida (`update_owned`), y `menu_open` cuenta su diálogo de mejoras. `feet` y `entities_around` son los pies del jugador y las entidades de los chunks de alrededor.
