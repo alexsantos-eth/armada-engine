@@ -11,4 +11,4 @@ Enseña los primeros pasos de [`iso::guide`](../../crates/iso/src/guide/mod.md) 
 
 - [`GuideView`](view.rs), [`opening`](view.rs) — La guía con lo que solo necesita la pantalla y con cuál se abre una partida.
 - [`Goal`](view.rs), [`goal_of`](view.rs), [`edge_point`](view.rs) — A qué lleva un paso y dónde va su marca.
-- [`update_guide`](view.rs), [`guide_chip`](view.rs), [`guide_close`](view.rs), [`close_guide`](view.rs), [`guides_to`](view.rs), [`collect_guide_mark`](view.rs) — Lo que hace en un fotograma (`impl Game`).
+- [`update_guide`](view.rs), [`guide_chip`](view.rs), [`guide_close`](view.rs), [`close_guide`](view.rs), [`guides_to`](view.rs), [`collect_guide_mark`](view.rs) — Lo que hace en un fotograma (`impl Game`). Al completarla, el aviso «guía completa» aparta el resto de la interfaz mientras se ve.
