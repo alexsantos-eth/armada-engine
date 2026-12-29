@@ -87,7 +87,7 @@ El HUD del minijuego espacial, con las piezas del kit (no inventa formas ni colo
 
 ### `hud.rs`
 
-- [`ClayHud`](hud.rs) — El estado de las animaciones, del botón de acción y del inventario táctil.
+- [`ClayHud`](hud.rs) — El estado de las animaciones, del botón de acción y del inventario táctil; `lacks_compass` y `lacks_clock` esconden los botones, el minimapa y el dial hasta que el jugador construya la brújula y el reloj.
 - [`ClayHud::update_inventory`](hud.rs) — Abre el panel con un toque nuevo sobre la mochila; con el panel abierto, una pestaña la muestra y la X o un toque fuera lo cierra. Devuelve el sonido de apertura o cierre.
   - Firma: `pub(crate) fn update_inventory(&mut self, layout: &HudLayout, pack: &PackLayout, touches: &[Touch]) -> Option<SoundEvent>`
 - [`ClayHud::apply`](hud.rs) — Toma el fotograma y las ganancias: cada ganancia lanza un vuelo al slot donde se depositaron las unidades; una nota nueva de inventario lleno abre el globo de aviso.

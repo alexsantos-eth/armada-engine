@@ -6,10 +6,12 @@ fn it_walks_through_every_step_in_order() {
     assert!(!guide.follow(GuideFacts::default()));
     let mut facts = GuideFacts::default();
     let mut seen = vec![guide.step];
-    let deeds: [fn(&mut GuideFacts); 6] = [
+    let deeds: [fn(&mut GuideFacts); 8] = [
         |facts| facts.ship_seen = true,
         |facts| facts.rich = true,
         |facts| facts.tooled = true,
+        |facts| facts.compassed = true,
+        |facts| facts.clocked = true,
         |facts| facts.stocked = true,
         |facts| facts.built = true,
         |facts| facts.held = true,

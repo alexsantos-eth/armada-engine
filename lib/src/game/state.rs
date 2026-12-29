@@ -466,7 +466,7 @@ impl Game {
         let windows =
             iso::windows::parse_windows(include_str!("../../content/json/entity-windows.json"))
                 .expect("entity windows validate");
-        let carried = match saved_systems.as_ref().and_then(|systems| {
+        let mut carried = match saved_systems.as_ref().and_then(|systems| {
             iso::inventory::saved_carried(systems, iso::inventory::STARTING_SLOTS, &items)
         }) {
             Some(restored) => {
@@ -549,6 +549,13 @@ impl Game {
             scene.world == iso::testbed::SceneWorld::Blank
         });
         let guide = crate::guide::opening(saved_systems.as_ref(), scene.is_some() || blank);
+        if guide.step.is_none() && scene.is_none_or(|scene| !scene.no_gadgets) {
+            for gadget in ["compass", "clock"] {
+                if carried.toolbelt.count(gadget) == 0 {
+                    carried.toolbelt.give(gadget, &items);
+                }
+            }
+        }
         let archive = if !keeps_save {
             restore_archive(None)
         } else {

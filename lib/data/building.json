@@ -1,6 +1,10 @@
 {
   "schemaVersion": 1,
   "groups": [
+    { "id": "gadgets", "entries": [
+      {"id": "compass", "tool": "compass", "cost": [{"item": "wood", "amount": 4}, {"item": "stone", "amount": 3}, {"item": "fiber", "amount": 2}]},
+      {"id": "clock", "tool": "clock", "cost": [{"item": "wood", "amount": 6}, {"item": "stone", "amount": 4}, {"item": "fiber", "amount": 3}]}
+    ] },
     { "id": "paths", "entries": [
       {"id": "road", "surface": "path", "cost": [{"item": "stone", "amount": 2}]},
       {"id": "lawn", "surface": "grass", "cost": [{"item": "leaf", "amount": 2}]},

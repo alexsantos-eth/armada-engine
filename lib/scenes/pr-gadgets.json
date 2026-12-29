@@ -1,0 +1,32 @@
+{
+  "world": "procedural",
+  "seed": 7919,
+  "language": "es",
+  "window": [1280, 800],
+  "zoom": 1.6,
+  "phase": "day",
+  "player": [10, 13],
+  "noGadgets": true,
+  "carry": [{"item": "wood", "amount": 20}, {"item": "stone", "amount": 20}, {"item": "fiber", "amount": 10}],
+  "out": "shots",
+  "maxFrames": 900,
+  "steps": [
+    "settle",
+    {"shot": "gadgets-none.png"},
+    {"pack": "open"},
+    {"pack": "build"},
+    {"raid": {"shelf": 1}},
+    {"wait": {"frames": 10}},
+    {"shot": "gadgets-list.png"},
+    {"raid": {"row": 0}},
+    {"wait": {"frames": 10}},
+    {"raid": {"row": 1}},
+    {"wait": {"frames": 10}},
+    {"shot": "gadgets-made.png"},
+    {"pack": "close"},
+    {"minimap": "open"},
+    {"clock": "open"},
+    {"wait": {"frames": 10}},
+    {"shot": "gadgets-hud.png"}
+  ]
+}
