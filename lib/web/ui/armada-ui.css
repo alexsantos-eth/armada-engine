@@ -50,6 +50,7 @@
   --ac-hull-pip: 30px;
   --ac-stick: 120px;
   --ac-stick-knob: 56px;
+  --ac-touch: 96px;
   --ac-gear: 56px;
   --ac-switch-width: 64px;
   --ac-switch-height: 34px;
@@ -647,6 +648,23 @@ button.ac-slot:hover { transform: translateY(-3px) rotate(-1.5deg); }
 .ac-stick { --ac-fill: var(--ac-paper); width: var(--ac-stick); height: var(--ac-stick); }
 .ac-stick__knob { --ac-fill: var(--ac-gold); width: var(--ac-stick-knob); height: var(--ac-stick-knob); }
 .ac-stick__knob.is-running { --ac-fill: var(--ac-red); }
+
+/* the ring that opens where the guide's glove touches the glass */
+.ac-touch {
+  position: relative;
+  width: var(--ac-touch);
+  height: var(--ac-touch);
+}
+.ac-touch::before,
+.ac-touch::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 13px solid var(--ac-ink);
+  border-radius: var(--ac-blob-round);
+  filter: url(#ac-wobble);
+}
+.ac-touch::after { inset: 4px; border: 5px solid var(--ac-cream); }
 
 /* ---------- editor menus: gear button, search field, switch and on-screen key ---------- */
 

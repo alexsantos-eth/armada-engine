@@ -1,7 +1,7 @@
 use serde::Deserialize;
 
 use crate::combat::{Ailment, BoonKind, StructureKind, Upgrade};
-use crate::guide::GuideStep;
+use crate::guide::{GuideStep, Lesson};
 use crate::lighting::BakePhase;
 use crate::terrain::TerrainMaterial;
 
@@ -202,6 +202,8 @@ pub enum SceneRaid {
     Owned(SceneOwned),
     /// Starts the guide at this step.
     Guide(GuideStep),
+    /// Teaches this one with the glove, whatever the player already knows.
+    Lesson(Lesson),
 }
 
 /// What a scripted player does with the thing of theirs in reach.

@@ -27,6 +27,8 @@ pub(crate) struct GuideChip {
     pub(crate) text: String,
     /// Real milliseconds it has been up.
     pub(crate) age_ms: f64,
+    /// Pixels it sits over the foot of the screen, to leave the buttons there free.
+    pub(crate) lift: f32,
 }
 
 /// The rectangles of the note.
@@ -74,7 +76,8 @@ fn chip_layout((width, height): (f32, f32), (wide, tall): (f32, f32)) -> ChipLay
 fn laid_out(skin: &ClaySkin, chip: &GuideChip, screen: (f32, f32)) -> (TextBlock, ChipLayout) {
     let room = (text_room(screen.0), LINES * TEXT_SIZE * 1.15);
     let text = TextBlock::fit(skin, &chip.text, TEXT_SIZE, room);
-    let layout = chip_layout(screen, (text.width(skin), text.height()));
+    let foot = (screen.0, screen.1 - chip.lift);
+    let layout = chip_layout(foot, (text.width(skin), text.height()));
     (text, layout)
 }
 

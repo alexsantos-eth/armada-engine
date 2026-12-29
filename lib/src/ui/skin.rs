@@ -38,6 +38,7 @@ pub(crate) const REQUIRED_PIECES: &[&str] = &[
     "stick_base",
     "stick_knob",
     "stick_knob_run",
+    "touch_ring",
     "badge",
     "close",
     "page_less",

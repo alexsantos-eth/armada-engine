@@ -186,8 +186,13 @@ fn take_raid_step(game: &mut Game, run: &mut ScriptRun, step: SceneRaid) {
             SceneOwned::Close => OwnedPress::Close,
         }),
         SceneRaid::Guide(step) => {
-            game.guide = crate::guide::GuideView::new(iso::guide::Guide::at(step));
+            let guide = iso::guide::Guide {
+                lessons: iso::guide::Lessons::ALL,
+                ..iso::guide::Guide::at(step)
+            };
+            game.guide = crate::guide::GuideView::new(guide);
         }
+        SceneRaid::Lesson(lesson) => game.teach(lesson),
     }
 }
 
