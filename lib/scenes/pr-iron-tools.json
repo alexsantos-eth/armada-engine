@@ -16,8 +16,7 @@
   ],
   "tools": [
     "iron_axe",
-    "iron_pickaxe",
-    "trawl_net"
+    "iron_pickaxe"
   ],
   "edits": [
     {
@@ -55,24 +54,6 @@
         ],
         "blueprint": "rock_medium"
       }
-    },
-    {
-      "surface": {
-        "at": [
-          -8,
-          142
-        ],
-        "material": "grass"
-      }
-    },
-    {
-      "place": {
-        "at": [
-          -8,
-          142
-        ],
-        "blueprint": "grass_meadow"
-      }
     }
   ],
   "steps": [
@@ -103,25 +84,6 @@
     },
     {
       "shot": "iron-tools-1-pickaxe.png"
-    },
-    {
-      "teleport": [
-        -9,
-        142
-      ]
-    },
-    {
-      "wait": {
-        "frames": 40
-      }
-    },
-    {
-      "gather": {
-        "frames": 5
-      }
-    },
-    {
-      "shot": "iron-tools-2-net.png"
     }
   ],
   "out": "shots-iron-tools"
