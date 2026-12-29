@@ -38,7 +38,7 @@ Las hordas y las defensas en pantalla. Las reglas viven en [`iso::combat`](../..
 - [`step_combat`](session.rs) — Avanza la batalla los ticks del paso fijo y responde a cada `CombatEvent`.
 - [`update_level_menu`](session.rs) — El menú de mejora en un frame.
 - [`build_rows`](session.rs), [`press_builds`](session.rs), [`put_structure`](session.rs) — La lista de construir, lo que hace un toque en ella y colocar una defensa sin pagar (escenas).
-- [`draw_combat`](session.rs), [`draw_combat_bars`](session.rs) — Pinta los menús y las barras.
+- [`draw_combat`](session.rs), [`draw_combat_bars`](session.rs) — Pinta los menús y las barras; las barras se apartan con un menú abierto o con un aviso de horda a la vista (`Toast::clearing_hud`: «se acerca» y el del rey).
 
 ### `scene.rs` (`impl Game`)
 
