@@ -53,6 +53,7 @@ la terminal cada captura que escribe y una línea de resumen al acabar.
 | `zoom` | Menos de 1 aleja la cámara y cabe más mundo; más de 1 la acerca. |
 | `phase` | Fija la luz a `dawn`, `morning`, `day`, `afternoon`, `sunset`, `dusk` o `night` durante toda la corrida. |
 | `player` | La celda en la que aparece el jugador, con la cámara ya encuadrada. |
+| `noGadgets` | `true` deja al jugador sin brújula ni reloj (sin guía los lleva); para fotografiar cómo se construyen. |
 | `carry` | Items con que empieza el jugador, `[{ "item": "wood", "amount": 14 }]`; para encuadrar una tienda con algo que vender. |
 | `hidePlayer` | `true` deja al jugador (el mono), su sombra y su reflejo fuera de las capturas; sigue andando y la cámara lo sigue. |
 | `hideWisp` | `true` quita la llama flotante y su luz de las capturas. |

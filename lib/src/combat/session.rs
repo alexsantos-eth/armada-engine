@@ -634,6 +634,7 @@ impl Game {
                 .map(|blueprint| blueprint.asset.sprite.clone())
         };
         let under = iso::player::physics::get_player_column(self.hero_point());
+        let carries = |tool: &str| self.carried.toolbelt.count(tool) > 0;
         let row = |kind| build_row(kind, &self.combat.catalog, purse, sprite);
         match self.combat.shelf.open {
             None => shelf_rows(
@@ -656,7 +657,7 @@ impl Game {
                 let allowed = has_needs(&self.manager, group, under);
                 let entries = group.entries.iter();
                 entries
-                    .map(|entry| entry_row((group, allowed), entry, purse, sprite))
+                    .map(|entry| entry_row((group, allowed), entry, purse, (sprite, carries)))
                     .collect()
             }
         }
@@ -673,7 +674,14 @@ impl Game {
         });
         let groups = self.building.groups().iter().enumerate();
         let listed = groups.flat_map(|(index, group)| {
-            let paid = group.entries.iter().filter(|entry| pays(&entry.cost));
+            let owned = move |entry: &iso::building::BuildEntry| {
+                matches!(&entry.raised, iso::building::Raised::Tool(tool)
+                    if self.carried.toolbelt.count(tool) > 0)
+            };
+            let paid = group
+                .entries
+                .iter()
+                .filter(move |entry| pays(&entry.cost) && !owned(entry));
             let mut paid = paid.peekable();
             let allowed = paid.peek().is_some() && has_needs(&self.manager, group, under);
             paid.filter(move |_| allowed)
@@ -733,10 +741,39 @@ impl Game {
         }
         match row.take.clone() {
             RowTake::Place(plan) => self.start_placing(plan),
+            RowTake::Craft(tool) => {
+                self.craft_gadget(&tool);
+                return false;
+            }
             RowTake::Open(_) => {}
         }
         self.combat.shelf = Shelf::default();
         true
+    }
+
+    /// Pays for the tool `id` and puts it on the belt, once.
+    fn craft_gadget(&mut self, id: &str) {
+        let cost = self
+            .building
+            .groups()
+            .iter()
+            .flat_map(|group| &group.entries)
+            .find(|entry| matches!(&entry.raised, iso::building::Raised::Tool(tool) if tool == id))
+            .map(|entry| price_of(&entry.cost, self.builds_cheap()));
+        let Some(cost) = cost else {
+            return;
+        };
+        if self.carried.toolbelt.count(id) > 0 || !affords(&self.carried.inventory, &cost) {
+            return;
+        }
+        let _ = pay(&mut self.carried.inventory, &cost);
+        self.carried.toolbelt.give(id, &self.items);
+        self.unsaved_changes = true;
+        self.audio.play(SoundEvent::Upgrade);
+        let name = iso::i18n::tr(&format!("item.{id}"));
+        let text = iso::i18n::tr_with("build.made", &[("name", &name)]);
+        self.toasts
+            .push(Toast::new(ToastIcon::Item(id.to_owned()), text));
     }
 
     /// Whether the player carries what `plan` costs.

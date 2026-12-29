@@ -68,6 +68,10 @@ pub(crate) struct ClayHud {
     pub(crate) minimap_open: bool,
     /// The terrain the minimap shows.
     pub(crate) minimap: MinimapView,
+    /// Whether the player has yet to build the compass: its button and the minimap stay away.
+    pub(crate) lacks_compass: bool,
+    /// Whether the player has yet to build the clock: its button and the dial stay away.
+    pub(crate) lacks_clock: bool,
     /// Whether the day dial is on screen. Like the minimap it is no menu, and never shows next to one.
     pub(crate) clock_open: bool,
     /// The sky the day dial shows.
@@ -118,6 +122,7 @@ impl ClayHud {
                     && layout.compass_hit(touch.position.x, touch.position.y)
             })
             .then(|| self.toggle_minimap())
+            .filter(|_| !self.lacks_compass)
     }
 
     /// Shows or hides the day dial from its key or the clock button and returns the sound.
@@ -143,6 +148,7 @@ impl ClayHud {
                     && layout.clock_hit(touch.position.x, touch.position.y)
             })
             .then(|| self.toggle_clock())
+            .filter(|_| !self.lacks_clock)
     }
 
     /// Keeps one menu on screen: the shop, the upgrades and the editor's menu close the inventory panel.

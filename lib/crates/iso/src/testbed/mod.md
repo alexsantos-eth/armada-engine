@@ -61,7 +61,7 @@ Tres decisiones que no son obvias:
 - [`SceneFly`](scene.rs) — El paso `fly`: guiñada, cabeceo, impulso y fotogramas.
 - [`SceneCarry`](scene.rs) — Unidades de un item con que empieza el jugador.
 - [`Scene`](scene.rs) — Una corrida completa, tal como la describe `scene.json`.
-  - Declaración: `pub struct Scene { world, seed, centre, window, zoom, phase, player, carry, tools, wallet, touch, edits, steps, out, max_frames }` (`carry`: items con que empieza el jugador; `tools`: herramientas extra por id; `wallet`: sus monedas; `space`: la cabecera de una escena de espacio)
+  - Declaración: `pub struct Scene { world, seed, centre, window, zoom, phase, player, carry, tools, no_gadgets, wallet, touch, edits, steps, out, max_frames }` (`carry`: items con que empieza el jugador; `tools`: herramientas extra por id; `wallet`: sus monedas; `space`: la cabecera de una escena de espacio)
 
 #### Funciones y métodos
 

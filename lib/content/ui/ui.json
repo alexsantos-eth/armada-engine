@@ -562,6 +562,48 @@
       "height": 144,
       "pad": 24,
       "slice": 0
+    },
+    "ship_mark": {
+      "file": "ui/ship_mark.png",
+      "width": 176,
+      "height": 176,
+      "pad": 24,
+      "slice": 0
+    },
+    "dart_tower_mark": {
+      "file": "ui/dart_tower_mark.png",
+      "width": 176,
+      "height": 176,
+      "pad": 24,
+      "slice": 0
+    },
+    "boulder_tower_mark": {
+      "file": "ui/boulder_tower_mark.png",
+      "width": 176,
+      "height": 176,
+      "pad": 24,
+      "slice": 0
+    },
+    "flame_tower_mark": {
+      "file": "ui/flame_tower_mark.png",
+      "width": 176,
+      "height": 176,
+      "pad": 24,
+      "slice": 0
+    },
+    "resin_totem_mark": {
+      "file": "ui/resin_totem_mark.png",
+      "width": 176,
+      "height": 176,
+      "pad": 24,
+      "slice": 0
+    },
+    "amber_spire_mark": {
+      "file": "ui/amber_spire_mark.png",
+      "width": 176,
+      "height": 176,
+      "pad": 24,
+      "slice": 0
     }
   }
 }
