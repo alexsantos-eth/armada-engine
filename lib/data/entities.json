@@ -366,6 +366,86 @@
       }
     },
     {
+      "id": "lumber_yard",
+      "asset": {
+        "sprite": "/assets/building/block_lumber_yard.png"
+      },
+      "shape": {
+        "height": 2,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0.9
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ],
+        "roadAccess": true
+      }
+    },
+    {
+      "id": "quarry_yard",
+      "asset": {
+        "sprite": "/assets/building/block_quarry_yard.png"
+      },
+      "shape": {
+        "height": 2,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0.8
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ],
+        "roadAccess": true
+      }
+    },
+    {
+      "id": "herbalist",
+      "asset": {
+        "sprite": "/assets/building/block_herbalist.png"
+      },
+      "shape": {
+        "height": 2,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0.8
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ],
+        "roadAccess": true
+      }
+    },
+    {
+      "id": "foundry",
+      "asset": {
+        "sprite": "/assets/building/block_foundry.png"
+      },
+      "shape": {
+        "height": 2,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0.9
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ],
+        "roadAccess": true
+      }
+    },
+    {
       "id": "market_stall",
       "asset": {
         "sprite": "/assets/building/block_market_stall.png"

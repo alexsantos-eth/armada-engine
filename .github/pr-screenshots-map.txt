@@ -79,11 +79,11 @@ lib/crates/iso/src/drops/*          | pr-harvest-drops pr-drop-outline pr-pack-f
 lib/crates/iso/src/debris/*         | pr-debris-shadows pr-harvest
 lib/crates/iso/src/items/*          | pr-item-icons pr-tool-icons pr-pack-rarity
 lib/crates/iso/src/inventory/*      | pr-pack pr-pack-rarity
-lib/assets/item/*                   | pr-item-icons pr-tool-icons
+lib/assets/item/*                   | pr-item-icons pr-tool-icons pr-iron-tools
 lib/data/items.json                 | pr-item-icons pr-pack-rarity pr-tool-perks
 lib/src/effects/pickup_sparks*      | pr-pickup-rarity-sparks pr-pickup-sparks-bloom
 lib/crates/iso/src/economy/*        | pr-shop pr-smithy pr-tool-perks
-lib/data/economy.json               | pr-shop pr-smithy pr-workshops
+lib/data/economy.json               | pr-shop pr-smithy pr-workshops pr-material-shops
 lib/src/shop/*                      | pr-shop pr-shop-narrow pr-smithy pr-smithy-narrow pr-workshops
 lib/src/game/shop*                  | pr-shop pr-smithy
 

@@ -328,3 +328,55 @@ fn a_focus_on_something_that_is_no_workshop_is_refused() {
         Err(EconomyError::FocusOutsideWorkshops { id: "tree".into() })
     );
 }
+
+#[test]
+fn a_market_sells_its_own_shelf_or_the_common_stock() {
+    let json = with(|json| {
+        json["prices"]
+            .as_array_mut()
+            .unwrap()
+            .push(serde_json::json!({ "item": "fiber", "coins": 2 }));
+        json["shelves"] = serde_json::json!({ "market_stall": ["fiber"] });
+    });
+    let economy = parse(&json).unwrap();
+    assert_eq!(economy.shelf("market_stall"), ["fiber"]);
+    assert_eq!(economy.shelf("tree"), ["wood", "stone"]);
+    let market = Market::open(&economy, 5, 0);
+    assert!(market.buy_price(&economy, "fiber").is_some());
+    assert!(market.buy_price(&economy, "wood").is_some());
+}
+
+#[test]
+fn a_bad_shelf_is_refused_by_name() {
+    let shelves = |shelves: serde_json::Value| parse(&with(|json| json["shelves"] = shelves));
+    assert_eq!(
+        shelves(serde_json::json!({ "tree": ["wood"] })),
+        Err(EconomyError::ShelfOutsideMarkets { id: "tree".into() })
+    );
+    assert_eq!(
+        shelves(serde_json::json!({ "market_stall": [] })),
+        Err(EconomyError::EmptyShelf {
+            id: "market_stall".into()
+        })
+    );
+    assert_eq!(
+        shelves(serde_json::json!({ "market_stall": ["ghost"] })),
+        Err(EconomyError::UnknownItem { id: "ghost".into() })
+    );
+}
+
+#[test]
+fn every_material_the_shipped_upgrades_and_shops_need_can_be_bought() {
+    let entities: EntityCatalog =
+        serde_json::from_str(include_str!("../../../../data/entities.json")).unwrap();
+    let items = parse_items(include_str!("../../../../data/items.json"), &entities).unwrap();
+    let json = include_str!("../../../../data/economy.json");
+    let economy = parse_economy(json, &items, &entities).unwrap();
+    for id in items.item_ids() {
+        assert!(economy.is_stocked(id), "no shop sells {id}");
+    }
+    for yard in ["lumber_yard", "quarry_yard", "herbalist", "foundry"] {
+        assert_eq!(economy.merchant_kind(yard), Some(MerchantKind::Market));
+        assert_ne!(economy.shelf(yard), economy.stock(), "{yard}");
+    }
+}

@@ -216,3 +216,33 @@ fn every_world_starts_by_the_ship_and_a_village_with_a_shop_and_a_smithy() {
         }
     }
 }
+
+#[test]
+fn the_material_shops_turn_up_around_the_first_villages() {
+    let yards = ["lumber_yard", "quarry_yard", "herbalist", "foundry"];
+    for seed in [1, 42] {
+        let mut manager = manager(seed);
+        let home = iso::grid::to_chunk_coord(iso::entities::spawn_centre(manager.settlements()));
+        let mut found = std::collections::BTreeMap::new();
+        for (dx, dy) in (-4..=4).flat_map(|dx| (-4..=4).map(move |dy| (dx, dy))) {
+            let coord = ChunkCoord {
+                cx: home.cx + dx,
+                cy: home.cy + dy,
+            };
+            manager.set_single_focus(coord);
+            for _ in 0..20 {
+                manager.tick();
+            }
+            manager.ensure_entities(coord);
+            for entity in manager.entities_chunk(coord).into_iter().flatten() {
+                if yards.contains(&entity.type_()) || entity.type_() == "market_stall" {
+                    *found.entry(entity.type_().to_owned()).or_insert(0) += 1;
+                }
+            }
+        }
+        println!("seed {seed}: {found:?}");
+        for yard in yards {
+            assert!(found.contains_key(yard), "seed {seed}: no {yard} around");
+        }
+    }
+}

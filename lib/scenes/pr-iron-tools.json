@@ -1,0 +1,90 @@
+{
+  "world": "procedural",
+  "window": [
+    1280,
+    800
+  ],
+  "zoom": 2.6,
+  "phase": "day",
+  "centre": [
+    -12,
+    142
+  ],
+  "player": [
+    -12,
+    142
+  ],
+  "tools": [
+    "iron_axe",
+    "iron_pickaxe"
+  ],
+  "edits": [
+    {
+      "surface": {
+        "at": [
+          -11,
+          142
+        ],
+        "material": "grass"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          -11,
+          142
+        ],
+        "blueprint": "tree"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          -6,
+          142
+        ],
+        "material": "grass"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          -6,
+          142
+        ],
+        "blueprint": "rock_medium"
+      }
+    }
+  ],
+  "steps": [
+    "settle",
+    {
+      "gather": {
+        "frames": 6
+      }
+    },
+    {
+      "shot": "iron-tools-0-axe.png"
+    },
+    {
+      "teleport": [
+        -7,
+        142
+      ]
+    },
+    {
+      "wait": {
+        "frames": 40
+      }
+    },
+    {
+      "gather": {
+        "frames": 6
+      }
+    },
+    {
+      "shot": "iron-tools-1-pickaxe.png"
+    }
+  ],
+  "out": "shots-iron-tools"
+}

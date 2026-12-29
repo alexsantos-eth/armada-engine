@@ -157,12 +157,20 @@ fn a_village_of_the_shipped_field_is_a_grid_of_blocks_with_a_centre_homes_and_st
 }
 
 #[test]
-fn some_blocks_are_whole_markets_or_rows_of_one_trade() {
+fn the_market_mixes_its_shops_and_other_blocks_are_rows_of_one_trade() {
     let entities = entities();
     let catalog = settlements();
     let market = zone(&catalog, "market");
-    assert!(market.uniform);
-    assert!(market.profile.lot(index(&entities, "market_stall")) > 0.0);
+    assert!(!market.uniform);
+    for shop in [
+        "market_stall",
+        "lumber_yard",
+        "quarry_yard",
+        "herbalist",
+        "foundry",
+    ] {
+        assert!(market.profile.lot(index(&entities, shop)) > 0.0, "{shop}");
+    }
     assert!(zone(&catalog, "workshops").uniform);
     assert!(zone(&catalog, "row").uniform);
     assert!(!zone(&catalog, "residential").uniform);

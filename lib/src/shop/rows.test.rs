@@ -27,6 +27,7 @@ fn the_sell_tab_lists_what_is_carried_and_paid_for() {
     let stock = ShopStock {
         kind: MerchantKind::Market,
         focus: &[],
+        shelf: economy.stock(),
         carried: &carried,
         wallet: &wallet,
         market: &market,
@@ -62,6 +63,7 @@ fn the_buy_tab_shows_the_shelf_and_greys_out_what_cannot_be_bought() {
     let stock = ShopStock {
         kind: MerchantKind::Smithy,
         focus: &[],
+        shelf: economy.stock(),
         carried: &carried,
         wallet: &wallet,
         market: &market,
@@ -97,6 +99,7 @@ fn choosing_a_row_trades_and_says_so() {
     let stock = ShopStock {
         kind: MerchantKind::Market,
         focus: &[],
+        shelf: economy.stock(),
         carried: &carried,
         wallet: &wallet,
         market: &market,
@@ -147,6 +150,7 @@ fn a_market_sells_materials_and_a_smithy_sells_tools() {
     let stock = |kind, carried, wallet| ShopStock {
         kind,
         focus: &[],
+        shelf: economy.stock(),
         carried,
         wallet,
         market: &market,
@@ -198,6 +202,7 @@ fn a_workshop_shelves_its_families_and_the_basics_and_upgrades_what_is_carried()
     let stock = ShopStock {
         kind: MerchantKind::Smithy,
         focus: &sawmill,
+        shelf: economy.stock(),
         carried: &carried,
         wallet: &wallet,
         market: &market,
@@ -246,5 +251,36 @@ fn choosing_an_upgrade_swaps_the_tool_and_says_so() {
     assert_eq!(
         trade(&row, &mut carried, &mut wallet, &market, &economy, &items),
         Err("No longer for sale".to_owned())
+    );
+}
+
+#[test]
+fn a_market_shows_only_its_own_shelf_and_still_buys_everything() {
+    let (items, economy) = world();
+    let market = market(&economy);
+    let mut carried = Carried::starting(6, &items);
+    carried.inventory.add("stone", 4, &items);
+    let wallet = Wallet::with(500);
+    let shelf = economy.shelf("lumber_yard");
+    let stock = ShopStock {
+        kind: MerchantKind::Market,
+        focus: &[],
+        shelf,
+        carried: &carried,
+        wallet: &wallet,
+        market: &market,
+        economy: &economy,
+        items: &items,
+    };
+    let sold: Vec<String> = rows(Tab::Buy, &stock)
+        .into_iter()
+        .map(|row| row.icon)
+        .collect();
+    assert_eq!(sold, shelf);
+    assert!(sold.iter().any(|id| id == "plank"));
+    assert_eq!(
+        rows(Tab::Sell, &stock).len(),
+        1,
+        "stone sells at any market"
     );
 }

@@ -44,6 +44,8 @@ pub(crate) struct ShopStock<'a> {
     pub(crate) kind: MerchantKind,
     /// The tool families the workshop deals in; empty when it deals in all.
     pub(crate) focus: &'a [ToolKind],
+    /// The materials the market sells; empty at a workshop.
+    pub(crate) shelf: &'a [String],
     pub(crate) carried: &'a Carried,
     pub(crate) wallet: &'a Wallet,
     pub(crate) market: &'a Market,
@@ -76,8 +78,7 @@ pub(crate) fn rows(tab: Tab, stock: &ShopStock<'_>) -> Vec<ShopRow> {
             })
             .collect(),
         Tab::Buy if stock.kind == MerchantKind::Market => stock
-            .economy
-            .stock()
+            .shelf
             .iter()
             .filter_map(|id| {
                 let unit = stock.market.buy_price(stock.economy, id)?;

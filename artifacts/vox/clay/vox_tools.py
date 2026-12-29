@@ -17,6 +17,8 @@ from vox_prefabs import (BONE, BONE_EDGE, COPPER, COPPER_BRIGHT, FIRE, FLINT, HA
                          ROPE, STEEL, TIMBER, YELLOW, arc, ball, blob, rod, posed, rot_x, rot_y, stick)
 
 HORN = "#d8c39a"
+EDGE = "#eef3f8"
+GOLD = "#f4b934"
 GRIP = 11 * 1.4          # voxels from the butt of the handle to the middle of the fist
 
 
@@ -98,6 +100,24 @@ def mason_hammer():
     return shaft(28, 4.8) + head + [ball(0, 0, 40.4, 6, 6, 4, COPPER_BRIGHT)]
 
 
+def iron_axe():
+    """iron_axe: a bearded axe forged whole: a broad blade that hangs below its neck, bright at the edge, and a
+    square poll behind the shaft."""
+    blade = [blob(0, 0, 32, 9, 8, 10, IRON), blob(-5, 0, 32, 8, 7, 8, IRON), blob(7, 0, 31, 13, 4.6, 14, STEEL)]
+    blade += arc((3, 0, 28), 11.5, 62, -52, 7, 5.4, 4.6, STEEL)
+    blade += arc((3, 0, 28), 14, 58, -50, 7, 2.6, 2.2, EDGE)
+    return shaft(38, 4.4) + blade + [rod(0, 0, 25, 6.4, 2.4, IRON, 1), rod(0, 0, 37, 6, 3, COPPER_BRIGHT, 1.2)]
+
+
+def iron_pickaxe():
+    """iron_pickaxe: a heavy forged head of bright steel, long in the point, banded in gold where it meets
+    the shaft."""
+    head = [blob(0, 0, 34, 11, 9.5, 9.5, IRON), rod(0, 0, 28, 7.4, 3, GOLD, 1.2), rod(0, 0, 38.4, 6.4, 3, GOLD, 1.2)]
+    head += arc((0, 0, 19), 15, 88, 10, 7, 7, 2.6, STEEL, tip=EDGE)
+    head += arc((0, 0, 19), 15, 92, 154, 5, 7, 4.4, STEEL, tip=EDGE)
+    return shaft(38, 4.4) + head + lashing(22, 4.4, TIMBER)
+
+
 def fiber_net():
     """fiber_net: a long pole with a round hoop of cord on top and a pale net bag hanging from it."""
     hoop = arc((0, 0, 41), 8, -90, 270, 14, 2, 2, ROPE, plane="yz")
@@ -126,6 +146,19 @@ def copper_hook():
     return shaft(38, 3, HANDLE) + collar + hook
 
 
+def trawl_net():
+    """trawl_net: a wide iron hoop on a stout pole, a deep bag of knotted cord behind it and lead weights
+    round the mouth."""
+    hoop = arc((0, 0, 41), 10.5, -90, 270, 18, 2.6, 2.6, IRON, plane="yz")
+    bag = [blob(-4, 0, 39, 9, 17, 16, NET), blob(-9, 0, 34, 9, 12, 12, NET), blob(-13, 0, 29.5, 6, 7, 7, ROPE)]
+    cords = [stick((-1, y, z), (-13, 0, 30), 1.2, ROPE) for y, z in ((-9, 44), (9, 44), (0, 51), (-7, 35), (7, 35))]
+    weights = [ball(0, 10.5 * math.sin(a), 39.4 + 10.5 * math.cos(a), 4.2, 4.2, 4.2, COPPER)
+               for a in (math.radians(d) for d in (50, 110, 250, 310))]
+    head = [dict(b, c=(b["c"][0] * 0.86, b["c"][1] * 0.86, b["c"][2] * 0.86), h=tuple(v * 0.86 for v in b["h"]), r=b["r"] * 0.86)
+            for b in hoop + bag + cords + weights]
+    return shaft(27, 3.6, HANDLE) + head + lashing(23, 3.6)
+
+
 SIZE = 1.4         # every tool is drawn this much bigger than its measures: the monkey's fist is as
                    # wide as a handle is long, so a true-to-size tool reads as a toothpick
 
@@ -150,6 +183,9 @@ TOOLS = {name: grown(build) for name, build in {
     "horn_axe": horn_axe,
     "ember_pickaxe": ember_pickaxe,
     "mason_hammer": mason_hammer,
+    "iron_axe": iron_axe,
+    "iron_pickaxe": iron_pickaxe,
+    "trawl_net": trawl_net,
 }.items()}
 
 

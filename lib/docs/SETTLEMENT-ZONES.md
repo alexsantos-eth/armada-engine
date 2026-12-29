@@ -28,14 +28,14 @@ Cada manzana recibe una zona por su **rol** (`zones[].role`):
 | `center` | center | — | 0,6 | mead hall, templo, santuario, puestos, círculo de runas, herrería, atalaya |
 | `residential` | residential | 3,0 | 1,6 | mezcla de casas, herrería, casa del sanador, puestos |
 | `row` | residential, `uniform` | 1,2 | 1,4 | hileras de un solo tipo de casa |
-| `market` | residential, `uniform` | 0,8 | 1,0 | puestos de mercado |
+| `market` | residential | 0,8 | 1,0 | puesto de mercado, maderería, cantera, herbolario y fundición, mezclados con casas |
 | `workshops` | residential, `uniform` | 0,7 | 1,2 | herrerías o casas del sanador |
 | `green` | park | 1,2 | 2,5 | bosquetes, arbustos, runas |
 | `edge` | edge | — | 0,9 | atalayas, cobertizos, cabañas sueltas |
 | `street` | street | — | 0 | nada (calle) |
 | `verge` | verge | — | 0 | decoración baja |
 
-Una zona `uniform` elige una sola vez por manzana, así que hay manzanas que son un mercado entero o una hilera de casas del mismo tipo.
+Una zona `uniform` elige una sola vez por manzana, así que hay manzanas que son una hilera de talleres o de casas del mismo tipo; la del mercado elige en cada lote, para que las tiendas de una misma manzana sean distintas.
 
 ## Lotes
 

@@ -64,7 +64,7 @@ LEG_SHARE = 0.15
 
 # The window the chop sheets are drawn in (canvas x, y, w, h) before they are fitted, and the
 # pixels kept around what the cells use.
-CHOP_WINDOW = (188, 131, 648, 640)
+CHOP_WINDOW = (108, 131, 808, 720)
 FIT_MARGIN = 3
 # The sheets drawn in that window and then cropped to what their poses use.
 FITTED = ("chop_", "throw", "cast")

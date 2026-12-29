@@ -22,6 +22,8 @@ import sys
 from vox_models import M, put, run
 import math
 
+from vox_prefabs import (COPPER, CUT, GLASS, LEAF, LEAF_DARK, PINK, ROCK_DARK, ROPE, STONE_SAND, THISTLE_HEAD,
+                         WOOD, YELLOW, arc)
 from vox_prefabs import AMBER, COPPER_BRIGHT, FIRE, IRON, PLANK, shard, stick, rod, SOOT, TIMBER, WELL_WATER, ball, bent, blob, box, disc, rot_z, matmul, moved, piece, posed, rot_x, rot_y, ship, spun, turned
 
 
@@ -526,6 +528,112 @@ def net_loft():
         out += [b for y in (-20, 0, 20) for b in put("branch", 38, y, z, "birch", turn=True)]
     out += put("rope_coil", 24, 36, 0) + put("rope_coil", 24, 36, 4) + put("barrel", -30, -30, 0)
     return out + put("fish", 18, -34, 0) + put("crate", -30, 32, 0) + put("boat", -10, 0, 0)
+
+
+BRICK, BRICK_DARK, INGOT, INGOT_LIGHT = "#c0593d", "#a5472f", "#767d90", "#959cae"
+
+
+def lumber_yard():
+    """lumber_yard: a shed open to the front under a roof that falls to one side, two piles of sawn boards on
+    bearers before it, round logs waiting their turn and a two-man saw on a stump."""
+    out = []
+    for y in (-42, 42):
+        out += stack("trunk_thin", -44, y, 0, 4, "timber", M) + stack("trunk_thin", 0, y, 0, 3, "timber", M)
+    for k, x in enumerate((-50, -26, -2)):
+        for y in cells(4):
+            out += put("roof_block", x, y, 104 - 9 * k, "shingle")
+    for y in cells(3):                                  # the back wall of planks
+        out += put("wall_block", -40, y, 0, "plank") + put("wall_block", -40, y, M, "plank")
+    for x0, courses in ((34, 6), (-8, 9)):              # the boards, crossed by bearers every third course
+        z = 0
+        for k in range(courses):
+            if k % 3 == 0:
+                out += [box(x0, y, z, 30, 5, 4, TIMBER, 1) for y in (-26, 14)]
+                z += 4
+            out += [box(x0 + dx, -6 + (k * 5) % 4, z, 9, 66, 5, (WOOD, CUT)[(k + j) % 2], 1.2)
+                    for j, dx in enumerate((-10, 0, 10))]
+            z += 5
+    out += put("log", 18, 44, 0, turn=False) + put("log", 18, 56, 0) + put("log", 18, 50, 10)
+    return out + put("stump", 54, 44, 0) + put("leaf_tuft", 54, -46, 0, "green")
+
+
+def quarry_yard():
+    """quarry_yard: a stonecutters' yard: squared blocks piled at the back, a timber crane swinging one more on
+    its rope, a pallet of red bricks in front, a pickaxe and a cart wheel."""
+    out = []
+    for x, y, tall in ((-38, -38, 3), (-10, -38, 2), (-38, -10, 2), (18, -38, 1)):
+        for k in range(tall):
+            out += put("stone_block", x, y, k * M, ("grey", "sand", "dark")[(k + x // 28 + y // 28) % 3])
+    out += put("stone_half", 18, -38, M, "sand")
+    mast = (-12, -12)                                   # the crane: a braced mast, its boom and the load
+    out += [stick((*mast, 0), (*mast, 104), 9, TIMBER, 2), stick((-12, -12, 66), (-12, 14, 96), 5, TIMBER, 1.4),
+            stick((-12, -34, 96), (-12, 44, 106), 7, TIMBER, 2), stick((-12, 38, 104), (-12, 38, 60), 2, ROPE, 0.8),
+            ball(-12, 38, 100, 9, 9, 9, IRON), box(-12, -32, 84, 14, 14, 14, IRON, 3)]
+    out += [box(-12, 38, 38, 22, 22, 22, STONE_SAND, 3), box(-12, 38, 37.4, 24, 5, 23.4, ROPE, 1), box(-12, 38, 37.4, 5, 24, 23.4, ROPE, 1)]
+    for x in (28, 48):                                  # the pallet and its bricks, joints staggered
+        out += [box(x, -10, 0, 5, 40, 4, TIMBER, 1)]
+    for k in range(4):
+        for j in range(3):
+            out += [box(38 + dx, -23 + j * 13 + (k % 2) * 2, 4 + k * 8, 13, 12, 7.4, (BRICK, BRICK_DARK)[(j + k + (dx > 0)) % 2], 1.6)
+                    for dx in (-7, 7)]
+    out += put("wheel", 14, 44, 0) + put("pebble_l", 38, 34, 0) + put("pebble_m", 54, 46, 0)
+    return out + put("rock_s", -46, 14, 0)
+
+
+def herb_bundle(x, y, z, bloom, facing):
+    """A bunch of herbs hung head down from a cord at height z: stalks bound at the top, blooms below."""
+    out = [stick((x, y, z), (x, y, z - 8), 1.6, ROPE, 0.6), rod(x, y, z - 13, 6.5, 4, ROPE, 1.2)]
+    for k, lean in enumerate((-7, 0, 7)):
+        foot = (x, y + lean, z - 30 + abs(lean) * 0.5) if facing == "x" else (x + lean, y, z - 30 + abs(lean) * 0.5)
+        out += [stick((x, y, z - 11), foot, 3, (LEAF_DARK, LEAF, LEAF_DARK)[k], 1), ball(*foot[:2], foot[2] - 6, 9, 9, 9, bloom)]
+    return out
+
+
+def herbalist():
+    """herbalist: a stall under a pointed turf roof, bunches of herbs drying head down from its two front
+    eaves, a counter with mushrooms and jars, and sunflowers beside it."""
+    out = []
+    for x in (-38, 38):
+        for y in (-38, 38):
+            out += stack("trunk_thin", x, y, 0, 3, "birch", M)
+    out += pyramid([4, 3, 2, 1], 84, "turf")
+    out += put("trunk_thin", 0, 0, 132, "birch")
+    for y in cells(2):
+        out += put("wall_half", 20, y, 0, "plank") + put("wall_half", 20, y, 12, "timber")
+    out += put("toadstool", 22, -20, 24, "red") + put("mushroom", 24, -4, 24)
+    for y, color in ((8, GLASS), (20, AMBER)):          # the jars, each under its cork
+        out += [rod(22, y, 24, 10, 12, color, 2.4), rod(22, y, 36, 6, 4, CUT, 1.2)]
+    for along_eave, color in ((-24, THISTLE_HEAD), (0, YELLOW), (24, PINK)):
+        out += herb_bundle(44, along_eave, 84, color, "x")
+    for along_eave, color in ((-22, PINK), (4, THISTLE_HEAD)):
+        out += herb_bundle(along_eave, 44, 84, color, "y")
+    out += put("sack", -18, 26, 0) + put("crate", -34, -4, 0) + put("cauldron", 52, 20, 0)
+    return out + put("sunflower", 50, -46, 0) + put("sunflower", -46, 50, 0) + put("wildflower", 8, 56, 0, "white")
+
+
+def foundry():
+    """foundry: a great stone furnace, its arched mouth full of fire and a runnel of molten metal to the mould, a
+    square chimney of dark stone rimmed in copper, and iron bars stacked by its side."""
+    out = []
+    for z, name in ((0, "grey"), (M, "dark")):
+        for x in cells(3):
+            for y in cells(3):
+                if x > 0 and y == 0 and z == 0:
+                    continue                            # the mouth
+                out += put("stone_block", x - 14, y - 8, z, name)
+    for x in cells(2):
+        for y in cells(2):
+            out += put("stone_block", x - 18, y - 12, 2 * M, "grey")
+    for k in range(2):
+        out += put("stone_block", -22, -16, (3 + k) * M, "dark")
+    out += [box(-22, -16, 5 * M, 31, 31, 7, COPPER, 3), box(-22, -16, 5 * M + 4.4, 18, 18, 4, SOOT, 1.4)]
+    out += put("fire", 12, -8, 0) + [box(6, -8, 0, 20, 27, 26, SOOT, 3), ball(18, -8, 0, 13, 20, 20, FIRE), ball(23, -8, 0, 8, 12, 13, YELLOW)]
+    out += arc((28, -8, 14), 16, 0, 180, 7, 7, 7, ROCK_DARK, plane="yz")
+    out += [box(40, -8, 0, 26, 12, 6, IRON, 2), box(40, -8, 3, 22, 7, 4, FIRE, 1.4), box(53, -8, 3, 9, 7, 4, YELLOW, 1.4)]
+    for k in range(3):                                  # the bars, one course across the other
+        for j in range(4 - k):
+            out += [box(8 + j * 11 + k * 5.5, 48, k * 8, 9.6, 24, 7.6, (INGOT, INGOT_LIGHT)[(j + k) % 2], 2)]
+    return out + put("anvil", 50, -42, 0) + put("barrel", -36, 48, 0) + put("bucket", 52, 26, 0)
 
 
 def market_stall():
@@ -1268,6 +1376,10 @@ MODELS = {
     "smithy": (smithy, (1, 1, 2), "building/block_smithy.png"),
     "market_stall": (market_stall, (1, 1, 1), "building/block_market_stall.png"),
     "sawmill": (sawmill, (1, 1, 2), "building/block_sawmill.png"),
+    "lumber_yard": (lumber_yard, (1, 1, 2), "building/block_lumber_yard.png"),
+    "quarry_yard": (quarry_yard, (1, 1, 2), "building/block_quarry_yard.png"),
+    "herbalist": (herbalist, (1, 1, 2), "building/block_herbalist.png"),
+    "foundry": (foundry, (1, 1, 2), "building/block_foundry.png"),
     "net_loft": (net_loft, (1, 1, 2), "building/block_net_loft.png"),
     "stone_shrine": (stone_shrine, (1, 1, 2), "building/block_stone_shrine.png"),
     "watchtower": (watchtower, (1, 1, 3), "building/block_watchtower.png"),

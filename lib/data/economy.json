@@ -1,14 +1,20 @@
 {
   "schemaVersion": 1,
   "currency": "Monedas",
-  "merchants": ["market_stall"],
+  "merchants": ["market_stall", "lumber_yard", "quarry_yard", "herbalist", "foundry"],
   "smiths": ["smithy", "sawmill", "net_loft"],
   "focus": {
     "smithy": ["pickaxe", "hammer"],
     "sawmill": ["axe"],
     "net_loft": ["net"]
   },
-  "stock": ["fiber", "leaf", "wood", "stone", "mushroom", "coconut", "aileron", "thruster"],
+  "stock": ["fiber", "leaf", "wood", "stone", "mushroom", "coconut", "plank", "rope", "aileron", "thruster"],
+  "shelves": {
+    "lumber_yard": ["wood", "plank", "rope", "leaf", "fiber"],
+    "quarry_yard": ["stone", "brick", "copper_ore", "amber"],
+    "herbalist": ["fiber", "leaf", "mushroom", "coconut", "bone", "horn", "moss_core"],
+    "foundry": ["iron_bar", "copper_ore", "ember", "brick", "royal_gem"]
+  },
   "buyMarkup": 200,
   "planetSpread": 20,
   "catalogSize": 3,
@@ -27,7 +33,11 @@
     { "item": "horn", "coins": 5 },
     { "item": "ember", "coins": 8 },
     { "item": "moss_core", "coins": 25 },
-    { "item": "royal_gem", "coins": 80 }
+    { "item": "royal_gem", "coins": 80 },
+    { "item": "plank", "coins": 4 },
+    { "item": "brick", "coins": 5 },
+    { "item": "rope", "coins": 3 },
+    { "item": "iron_bar", "coins": 16 }
   ],
   "basics": ["flint_axe", "stone_pickaxe", "fiber_net"],
   "goods": [
@@ -40,6 +50,9 @@
     { "tool": "copper_hook", "coins": 140 },
     { "tool": "mason_hammer", "coins": 60 },
     { "tool": "horn_axe", "coins": 130 },
-    { "tool": "ember_pickaxe", "coins": 260 }
+    { "tool": "ember_pickaxe", "coins": 260 },
+    { "tool": "trawl_net", "coins": 320 },
+    { "tool": "iron_axe", "coins": 340 },
+    { "tool": "iron_pickaxe", "coins": 520 }
   ]
 }
