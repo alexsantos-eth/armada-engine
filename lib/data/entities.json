@@ -328,7 +328,7 @@
     {
       "id": "net_loft",
       "asset": {
-        "sprite": "/assets/house/block_hut_thatch.png"
+        "sprite": "/assets/building/block_net_loft.png"
       },
       "shape": {
         "height": 2,
@@ -348,7 +348,7 @@
     {
       "id": "sawmill",
       "asset": {
-        "sprite": "/assets/house/block_house_annex.png"
+        "sprite": "/assets/building/block_sawmill.png"
       },
       "shape": {
         "height": 2,

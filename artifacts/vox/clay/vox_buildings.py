@@ -497,6 +497,37 @@ def smithy():
     return out
 
 
+def sawmill():
+    """sawmill: an open shed on tall posts under a tile roof, a plank bench with a log laid for the
+    saw at the front, a stack of cut firewood beside it and stumps and a crate by the posts."""
+    out = []
+    for x in (-40, 40):
+        for y in (-40, 40):
+            out += stack("trunk_thin", x, y, 0, 3, "timber", M)
+    out += gable(3, 3, 84, "tile")
+    out += put("wall_half", 30, -14, 0, "plank") + put("wall_half", 30, 14, 0, "plank")
+    out += put("log", 30, -14, 12) + put("log", 30, 14, 12) + put("log", 30, 0, 24)
+    out += stack("firewood", -20, -34, 0, 5, "", 12) + stack("firewood", 10, -36, 0, 4, "", 12)
+    out += put("stump", 52, 36, 0) + put("stump", 36, 46, 0) + put("crate", -34, 30, 0)
+    return out + put("leaf_tuft", 54, -34, 0, "green")
+
+
+def net_loft():
+    """net_loft: a thatched drying shed on tall posts: a lattice of pale cord hangs at the front like
+    a net, with rope coils, a barrel and a stranded fish below."""
+    out = []
+    for x in (-40, 40):
+        for y in (-40, 40):
+            out += stack("trunk_thin", x, y, 0, 3, "timber", M)
+    out += gable(3, 3, 84, "thatch", ridge="plank")
+    for y in (-30, -10, 10, 30):                       # the net: strands down along z ...
+        out += stack("trunk_thin", 38, y, 8, 2, "birch", M)
+    for z in (14, 34, 54):                             # ... and across along y
+        out += [b for y in (-20, 0, 20) for b in put("branch", 38, y, z, "birch", turn=True)]
+    out += put("rope_coil", 24, 36, 0) + put("rope_coil", 24, 36, 4) + put("barrel", -30, -30, 0)
+    return out + put("fish", 18, -34, 0) + put("crate", -30, 32, 0) + put("boat", -10, 0, 0)
+
+
 def market_stall():
     """market_stall: a flat striped awning resting on four posts, a counter with produce."""
     out = []
@@ -1236,6 +1267,8 @@ MODELS = {
     "healer_hut": (healer_hut, (1, 1, 2), "building/block_healer_hut.png"),
     "smithy": (smithy, (1, 1, 2), "building/block_smithy.png"),
     "market_stall": (market_stall, (1, 1, 1), "building/block_market_stall.png"),
+    "sawmill": (sawmill, (1, 1, 2), "building/block_sawmill.png"),
+    "net_loft": (net_loft, (1, 1, 2), "building/block_net_loft.png"),
     "stone_shrine": (stone_shrine, (1, 1, 2), "building/block_stone_shrine.png"),
     "watchtower": (watchtower, (1, 1, 3), "building/block_watchtower.png"),
     "stave_temple": (stave_temple, (1, 1, 3), "building/block_stave_temple.png"),
