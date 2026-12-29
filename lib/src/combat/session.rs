@@ -226,8 +226,11 @@ impl Game {
                 self.wallet.earn(u64::from(coins));
                 let text = iso::i18n::tr_with("raid.cleared", &[("wave", &wave.to_string())]);
                 let icon = ToastIcon::Item(RAID_ICON.to_owned());
-                self.toasts
-                    .push(Toast::new(icon, text).with_coins(u64::from(coins), true));
+                self.toasts.push(
+                    Toast::new(icon, text)
+                        .with_coins(u64::from(coins), true)
+                        .clearing_hud(),
+                );
                 self.hear(SoundEvent::RaidCleared, 1.0);
                 self.unsaved_changes = true;
             }
