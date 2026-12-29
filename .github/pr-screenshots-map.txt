@@ -34,10 +34,10 @@ lib/src/combat/*                    | pr-raid pr-raid-feel pr-raid-arsenal pr-ra
 lib/src/combat/placing*             | pr-raid-placing pr-free-building
 lib/src/combat/plan*                | pr-free-building
 lib/src/combat/fencing*             | pr-free-building
-lib/src/combat/build*               | pr-build-shelves pr-build-news
+lib/src/combat/build*               | pr-build-shelves pr-build-news pr-gadgets
 lib/src/combat/news*                | pr-build-news
 lib/crates/iso/src/building/*       | pr-free-building
-lib/data/building.json              | pr-free-building pr-build-shelves
+lib/data/building.json              | pr-free-building pr-build-shelves pr-gadgets
 lib/src/combat/ship*                | pr-first-steps pr-ship-haven
 lib/src/combat/owned*               | pr-owned-buttons
 lib/src/combat/levels*              | pr-owned-buttons

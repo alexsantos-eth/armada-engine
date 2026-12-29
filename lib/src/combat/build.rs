@@ -1,4 +1,4 @@
-use iso::building::{BuildEntry, BuildGroup, BuildingCatalog};
+use iso::building::{BuildEntry, BuildGroup, BuildingCatalog, Raised};
 use iso::combat::{
     CombatCatalog, Cost, STRUCTURE_KINDS, StructureKind, affords, price_of, times_affordable,
 };
@@ -33,6 +33,8 @@ pub(crate) struct Price {
 pub(crate) enum RowTake {
     /// Opens a shelf: 0 the defences, then the groups of the building list.
     Open(usize),
+    /// Makes the tool of that id on the spot.
+    Craft(String),
     /// Starts choosing a place for it.
     Place(Plan),
 }
@@ -43,6 +45,8 @@ pub(crate) struct BuildRow {
     pub(crate) take: RowTake,
     /// The sprite of what would stand.
     pub(crate) sprite: String,
+    /// The item picture that stands for it when it is no sprite of the world: a tool.
+    pub(crate) icon: Option<String>,
     pub(crate) name: String,
     pub(crate) about: String,
     pub(crate) prices: Vec<Price>,
@@ -130,6 +134,7 @@ pub(crate) fn build_row(
     BuildRow {
         take: RowTake::Place(Plan::Defence(kind)),
         sprite: sprite_of(&first.blueprint).unwrap_or_default(),
+        icon: None,
         name: iso::i18n::tr(&format!("structure.{key}.name")),
         about: iso::i18n::tr(&format!("structure.{key}.about")),
         ready: affords(inventory, &cost),
@@ -163,7 +168,7 @@ pub(crate) fn entry_row(
     (group, allowed): (&BuildGroup, bool),
     entry: &BuildEntry,
     (inventory, cheap): (&Inventory, bool),
-    sprite_of: impl Fn(&str) -> Option<String>,
+    (sprite_of, carries): (impl Fn(&str) -> Option<String>, impl Fn(&str) -> bool),
 ) -> BuildRow {
     let cost = price_of(&entry.cost, cheap);
     let looks = entry.looks();
@@ -172,17 +177,43 @@ pub(crate) fn entry_row(
     } else {
         String::new()
     };
+    let tool = match &entry.raised {
+        Raised::Tool(tool) => Some(tool.clone()),
+        _ => None,
+    };
+    let owned = tool.as_ref().is_some_and(|tool| carries(tool));
+    let (take, about) = match &tool {
+        Some(tool) => (
+            RowTake::Craft(tool.clone()),
+            if owned {
+                iso::i18n::tr("build.owned")
+            } else {
+                String::new()
+            },
+        ),
+        None => (
+            RowTake::Place(Plan::entry(&entry.id)),
+            lack_of(group, allowed),
+        ),
+    };
+    let sprite = if tool.is_some() {
+        String::new()
+    } else {
+        face_of(entry, sprite_of)
+    };
+    let times = if allowed && !owned {
+        times_affordable(inventory, &cost).min(if tool.is_some() { 1 } else { u32::MAX })
+    } else {
+        0
+    };
     BuildRow {
-        take: RowTake::Place(Plan::entry(&entry.id)),
-        sprite: face_of(entry, sprite_of),
+        take,
+        sprite,
+        icon: tool,
         name: iso::i18n::tr(&format!("building.{}", entry.id)),
-        about: lack_of(group, allowed),
-        ready: allowed && affords(inventory, &cost),
-        count: if allowed {
-            times_affordable(inventory, &cost)
-        } else {
-            0
-        },
+        about,
+        ready: allowed && !owned && affords(inventory, &cost),
+        count: times,
         prices: prices(cost, inventory),
         tag,
     }
@@ -197,6 +228,7 @@ pub(crate) fn shelf_rows(
     let shelf = |index: usize, id: &str, sprite: String, lack: String, count: usize| BuildRow {
         take: RowTake::Open(index),
         sprite,
+        icon: None,
         name: iso::i18n::tr(&format!("building.group.{id}.name")),
         about: if lack.is_empty() {
             iso::i18n::tr(&format!("building.group.{id}.about"))
@@ -225,13 +257,18 @@ pub(crate) fn shelf_rows(
                 .entries
                 .first()
                 .map(|entry| face_of(entry, &sprite_of));
-            shelf(
+            let mut row = shelf(
                 index + 1,
                 &group.id,
                 face.unwrap_or_default(),
                 lack_of(group, allowed(group)),
                 group.entries.len(),
-            )
+            );
+            row.icon = group.entries.first().and_then(|entry| match &entry.raised {
+                Raised::Tool(tool) => Some(tool.clone()),
+                _ => None,
+            });
+            row
         }))
         .collect()
 }

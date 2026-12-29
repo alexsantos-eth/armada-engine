@@ -219,7 +219,10 @@ fn draw_build_row(skin: &ClaySkin, atlas: &SpriteAtlas, row: &BuildRow, rect: Re
         draw_piece(skin, piece, rect, 1.0);
         let icon = picture(rect);
         let inset = ((rect.h - 46.0) / 2.0).clamp(2.0, 8.0);
-        draw_preview(atlas, &row.sprite, icon);
+        match row.icon.as_ref().and_then(|id| skin.items.get(id)) {
+            Some(texture) => draw_icon(texture, icon, 1.0),
+            None => draw_preview(atlas, &row.sprite, icon),
+        }
         draw_alert(skin, row.count, alert_on(icon, ALERT));
         let left = icon.x + icon.w + 10.0;
         let mut right = rect.x + rect.w - 14.0;

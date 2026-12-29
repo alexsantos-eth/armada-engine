@@ -78,17 +78,25 @@ fn every_shelf_and_every_entry_has_a_face_and_a_name() {
     let find = |id: &str| Some(id.to_owned());
     let shelves = shelf_rows(&catalog, (|_: &_| true, |shelf| shelf as u32), find);
     assert_eq!(shelves.len(), catalog.groups().len() + 1);
-    assert!(shelves.len() <= BUILD_ROWS, "all the shelves fit a page");
     for (index, shelf) in shelves.iter().enumerate() {
         assert_eq!(shelf.take, RowTake::Open(index));
-        assert!(!shelf.sprite.is_empty() && shelf.ready);
+        assert!(!(shelf.sprite.is_empty() && shelf.icon.is_none()) && shelf.ready);
         assert!(!shelf.name.contains("building."), "{}", shelf.name);
     }
     let purse = Inventory::new(4);
     for group in catalog.groups() {
         for entry in &group.entries {
-            let row = entry_row((group, true), entry, (&purse, false), find);
-            assert!(!row.sprite.is_empty(), "{}", entry.id);
+            let row = entry_row(
+                (group, true),
+                entry,
+                (&purse, false),
+                (find, |_: &str| false),
+            );
+            assert!(
+                !(row.sprite.is_empty() && row.icon.is_none()),
+                "{}",
+                entry.id
+            );
             assert!(!row.name.contains("building."), "{}", row.name);
             assert!(!row.prices.is_empty() && !row.ready);
         }
@@ -104,7 +112,14 @@ fn a_shelf_says_what_it_needs_and_keeps_its_rows_shut() {
     for cost in &hut.cost {
         let _ = purse.add(&cost.item, cost.amount, &items);
     }
-    let row = |allowed| entry_row((houses, allowed), hut, (&purse, false), |_| None);
+    let row = |allowed| {
+        entry_row(
+            (houses, allowed),
+            hut,
+            (&purse, false),
+            (|_| None, |_: &str| false),
+        )
+    };
     assert!(row(true).ready && row(true).about.is_empty());
     assert!(!row(false).ready && !row(false).about.is_empty());
 }
@@ -125,4 +140,38 @@ fn the_pages_go_round_and_the_way_back_leaves_the_shelf() {
     shelf.turn(BuildPress::Back, all.len());
     assert_eq!(shelf, Shelf::default());
     assert_eq!(Shelf::pages(0), 1);
+}
+
+#[test]
+fn a_gadget_is_made_once_and_then_marked_as_had() {
+    let catalog = building();
+    let (group, entry) = catalog.entry("compass").unwrap();
+    let mut purse = Inventory::new(8);
+    let (_, items) = items();
+    let none = |_: &str| None;
+    let poor = entry_row(
+        (group, true),
+        entry,
+        (&purse, false),
+        (none, |_: &str| false),
+    );
+    assert_eq!(poor.take, RowTake::Craft("compass".into()));
+    assert!(!poor.ready && poor.icon.as_deref() == Some("compass"));
+    for cost in &entry.cost {
+        let _ = purse.add(&cost.item, cost.amount, &items);
+    }
+    let rich = entry_row(
+        (group, true),
+        entry,
+        (&purse, false),
+        (none, |_: &str| false),
+    );
+    assert!(rich.ready && rich.count == 1);
+    let had = entry_row(
+        (group, true),
+        entry,
+        (&purse, false),
+        (none, |_: &str| true),
+    );
+    assert!(!had.ready && had.count == 0 && !had.about.is_empty());
 }

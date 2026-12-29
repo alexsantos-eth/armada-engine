@@ -254,8 +254,12 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
                 frame.action.is_some() && !game.menu_open() && action_pressed(&layout);
             let menu_up =
                 game.shop.is_some() || game.combat.choosing() || game.combat.owned.menu.is_some();
+            game.clay_hud.lacks_compass = game.carried.toolbelt.count("compass") == 0;
+            game.clay_hud.lacks_clock = game.carried.toolbelt.count("clock") == 0;
             game.clay_hud
                 .keep_one_menu(menu_up, game.editor_menu_open());
+            game.clay_hud.minimap_open &= !game.clay_hud.lacks_compass;
+            game.clay_hud.clock_open &= !game.clay_hud.lacks_clock;
             if game.clay_hud.minimap_open {
                 let column = iso::player::physics::get_player_column(iso::projection::GridPoint {
                     x: game.player.x,
@@ -339,7 +343,7 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
                 let typing = game.maker.as_ref().is_some_and(|session| session.typing());
                 let map_sound = if game.menu_open() {
                     None
-                } else if is_key_pressed(KeyCode::M) && !typing {
+                } else if is_key_pressed(KeyCode::M) && !typing && !game.clay_hud.lacks_compass {
                     Some(game.clay_hud.toggle_minimap())
                 } else {
                     game.clay_hud.update_minimap(&layout, &presses)
@@ -349,7 +353,7 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
                 }
                 let clock_sound = if game.menu_open() {
                     None
-                } else if is_key_pressed(KeyCode::C) && !typing {
+                } else if is_key_pressed(KeyCode::C) && !typing && !game.clay_hud.lacks_clock {
                     Some(game.clay_hud.toggle_clock())
                 } else {
                     game.clay_hud.update_clock(&layout, &presses)

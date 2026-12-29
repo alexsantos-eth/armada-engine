@@ -31,15 +31,17 @@ fn merchants_beyond_the_radius_or_in_the_square_corner_are_left_out() {
 }
 
 #[test]
-fn only_towers_and_totems_among_structures_have_a_mark() {
-    assert_eq!(
-        MarkKind::of_structure(StructureKind::DartTower),
-        Some(MarkKind::Tower)
-    );
-    assert_eq!(
-        MarkKind::of_structure(StructureKind::ResinTotem),
-        Some(MarkKind::Tower)
-    );
+fn each_tower_and_totem_has_its_own_mark() {
+    let marked = [
+        (StructureKind::DartTower, MarkKind::DartTower),
+        (StructureKind::BoulderTower, MarkKind::BoulderTower),
+        (StructureKind::FlameTower, MarkKind::FlameTower),
+        (StructureKind::ResinTotem, MarkKind::ResinTotem),
+        (StructureKind::AmberSpire, MarkKind::AmberSpire),
+    ];
+    for (kind, mark) in marked {
+        assert_eq!(MarkKind::of_structure(kind), Some(mark));
+    }
     assert_eq!(MarkKind::of_structure(StructureKind::Fence), None);
     assert_eq!(MarkKind::of_structure(StructureKind::Ship), None);
 }

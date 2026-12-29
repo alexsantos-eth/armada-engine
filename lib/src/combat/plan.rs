@@ -62,7 +62,7 @@ impl Plan {
         self.listed(catalog)
             .and_then(|(_, entry)| match entry.raised {
                 Raised::Surface(surface) => Some(surface),
-                Raised::Looks(_) => None,
+                Raised::Looks(_) | Raised::Tool(_) => None,
             })
     }
 

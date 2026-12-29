@@ -22,7 +22,7 @@ impl BuildEntry {
     pub fn look(&self, look: usize) -> Option<&str> {
         match &self.raised {
             Raised::Looks(looks) => looks.get(look % looks.len().max(1)).map(String::as_str),
-            Raised::Surface(_) => None,
+            Raised::Surface(_) | Raised::Tool(_) => None,
         }
     }
 
@@ -30,7 +30,7 @@ impl BuildEntry {
     pub fn looks(&self) -> usize {
         match &self.raised {
             Raised::Looks(looks) => looks.len(),
-            Raised::Surface(_) => 1,
+            Raised::Surface(_) | Raised::Tool(_) => 1,
         }
     }
 }
