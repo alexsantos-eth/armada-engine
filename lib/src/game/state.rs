@@ -285,7 +285,7 @@ impl Game {
                         .item_ids()
                         .into_iter()
                         .chain(items.tool_ids())
-                        .chain([crate::combat::BUILD_ICON])
+                        .chain([crate::combat::BUILD_ICON, crate::ui::GLOVE, "hand"])
                         .map(str::to_owned),
                 ),
             )

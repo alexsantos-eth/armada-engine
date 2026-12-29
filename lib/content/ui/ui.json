@@ -444,6 +444,13 @@
       "pad": 24,
       "slice": 0
     },
+    "touch_ring": {
+      "file": "ui/touch_ring.png",
+      "width": 240,
+      "height": 240,
+      "pad": 24,
+      "slice": 0
+    },
     "gear": {
       "file": "ui/gear.png",
       "width": 160,

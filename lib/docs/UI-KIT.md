@@ -70,6 +70,7 @@ Toda superficie con contorno es `.ac-hand` más un relleno: `.ac-paper`, `.ac-cr
 | Contorno de la casilla | `.ac-cell`, `--taken` | — |
 | Número volador | `.ac-fly`, `__icon` | `ArmadaUI.fly({ from: {x, y}, to: elemento, amount, item, onLand })` |
 | Golpe | `.ac-hit` | `ArmadaUI.hit(el)` |
+| Aro del guante de la guía | `.ac-touch`; tamaño `--ac-touch` (pieza `touch_ring`; el guante es la hoja `items/glove.png`) | — |
 | Joystick táctil | `.ac-stick`, `__knob` (`.is-running`); tamaños `--ac-stick`, `--ac-stick-knob` | — |
 | Engranaje | `.ac-gear`, `__icon`; tamaño `--ac-gear` | — |
 | Campo de búsqueda | `.ac-field` (`.is-focus` mientras recibe teclas) | — |
