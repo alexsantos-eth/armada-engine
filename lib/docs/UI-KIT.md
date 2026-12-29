@@ -119,7 +119,7 @@ soltar el dedo.
 | [`src/ui/`](../src/ui/mod.md) | El cliente Rust: `skin.rs` (carga el manifest, texturas y fuente), `slice.rs` (nine-slice puro), `layout.rs` (dónde va cada pieza en escritorio y con controles táctiles), `motion.rs` (las curvas de `ac-pop`/`ac-out`/`ac-bump`/`ac-chop` y el vuelo, puras), `hud.rs` (estado de las animaciones: globo, vuelos, rebotes, cuentas en el aire) y `draw.rs` (lo pinta con Macroquad). |
 
 Cada fotograma `harvest::hud_frame` arma un `UiFrame` (slots con id, nombre y cantidad; aviso con
-verbo y herramienta, progreso y si está bloqueado; nota de inventario lleno) y un `UiGain` por
+verbo y herramienta, progreso y si está bloqueado) y un `UiGain` por
 cada slot que recibe unidades de una recogida. El número sale del pecho del jugador
 (`Game::player_chest`, `hud_frame::screen_share`) y vuela hasta el slot de destino o la mochila
 táctil. Cada slot descuenta solo sus propias unidades en vuelo. Cuando aterrizan, se actualiza

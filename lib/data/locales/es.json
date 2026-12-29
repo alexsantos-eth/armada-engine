@@ -45,7 +45,6 @@
     }
   },
   "hotbar": {
-    "full": "Inventario lleno",
     "gain": "+%{amount} %{name}"
   },
   "action": {
