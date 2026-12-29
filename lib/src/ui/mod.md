@@ -116,7 +116,7 @@ El método único de los menús: toda ventana (tienda, mochila, mejoras, niveles
 
 Pinta la tienda con el kit y no tiene test (excepción de GPU de `FILE_STRUCTURE.md`; se comprueba con `scenes/pr-shop.json`): el panel es la pieza `hotbar`, las filas y las pestañas son `shop_row`, `shop_row_selected` y `shop_row_disabled`, los precios llevan la pieza `coin`, el cierre es `badge` y los mensajes son `bubble` y el icono flotante de cada mercado es `market_mark` (`smithy_mark` en la herrería y `harvest_mark`, una mano, sobre lo que enseña a recolectar a mano, como la nave estrellada). Dónde va cada cosa lo decide `crate::shop::ShopLayout`.
 
-- [`draw_shop`](shop.rs) — Pinta el panel con sus pestañas, las filas visibles, la cartera y el mensaje del último trato.
+- [`draw_shop`](shop.rs) — Pinta el panel con sus pestañas (en un taller, «Herramientas» y «Mejorar»), las filas visibles, la cartera y el mensaje del último trato.
 - [`draw_market_marks`](shop.rs) — El icono que flota sobre cada mercado en pantalla (y la mano sobre la nave, siempre visible), con su vaivén.
 - [`draw_wallet`](shop.rs) — La cartera en la esquina: moneda y cuenta; con una meta (`GoalView`) suma, dentro de la misma etiqueta, el icono de la próxima herramienta y una barra fina (`progress`, `progress_fill`) que se llena al ahorrar. Sin texto ni piezas nuevas del kit, para no tapar el mundo. Con cualquier menú abierto no se pinta.
 
