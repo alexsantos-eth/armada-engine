@@ -424,7 +424,8 @@ fn draw_backpack(skin: &ClaySkin, hud: &ClayHud, layout: &HudLayout) {
     } else {
         "backpack_closed"
     };
-    let (fresh, shaking) = hud.news;
+    let (fresh, news_shaking) = hud.news;
+    let shaking = hud.full_shaking().or(news_shaking);
     let pivot = (rect.x + rect.w / 2.0, rect.y + rect.h * 0.2);
     let turn = shaking.map_or(0.0, motion::shake_angle);
     posed(pivot, (1.0, 1.0), turn, (0.0, 0.0), || {
