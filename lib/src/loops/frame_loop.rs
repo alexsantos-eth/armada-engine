@@ -213,6 +213,9 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
         if !marks_in_scene && let Some(skin) = game.clay_skin.as_ref().filter(|_| game.streams) {
             crate::ui::draw_market_marks(skin, &game.market_marks, game.clay_hud.clock_ms);
         }
+        if game.intro.is_none() && game.mode_choice.is_none() {
+            crate::ui::draw_scrim(game.menu_blur, crate::rendering::backdrop::MENU_BLUR_PX);
+        }
         let picked = std::mem::take(&mut game.pending_gains);
         let mut stick_tool = None;
         let mut build_row = None;
@@ -372,8 +375,9 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
             }
             game.clay_hud
                 .keep_one_menu(menu_up, game.editor_menu_open());
+            game.clay_hud.menu_up = game.menu_open() && !game.clay_hud.inventory_open;
             game.draw_combat_bars(skin);
-            if let Some(chip) = game.guide_chip() {
+            if let Some(chip) = game.guide_chip().filter(|_| !game.menu_open()) {
                 crate::ui::draw_guide(skin, &chip);
             }
             crate::ui::draw_clay_hud(skin, &game.clay_hud, &frame, &layout);

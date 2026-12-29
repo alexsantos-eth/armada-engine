@@ -62,6 +62,8 @@ pub(crate) struct ClayHud {
     pub(crate) inventory_open: bool,
     /// The list the mobile inventory is showing.
     pub(crate) pack_tab: PackTab,
+    /// Whether a menu other than the pack is open: the rest of the HUD steps aside for it.
+    pub(crate) menu_up: bool,
     /// Whether the minimap is on screen. It is not a menu (the game goes on under it) but never shows next to one.
     pub(crate) minimap_open: bool,
     /// The terrain the minimap shows.
