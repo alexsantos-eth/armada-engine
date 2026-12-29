@@ -38,7 +38,7 @@ Las hordas y las defensas en pantalla. Las reglas viven en [`iso::combat`](../..
 - [`step_combat`](session.rs) — Avanza la batalla los ticks del paso fijo y responde a cada `CombatEvent`.
 - [`update_level_menu`](session.rs) — El menú de mejora en un frame.
 - [`build_rows`](session.rs), [`press_builds`](session.rs), [`put_structure`](session.rs) — La lista de construir, lo que hace un toque en ella y colocar una defensa sin pagar (escenas).
-- [`draw_combat`](session.rs), [`draw_combat_bars`](session.rs) — Pinta los menús y las barras.
+- [`draw_combat`](session.rs), [`draw_combat_bars`](session.rs) — Pinta los menús y las barras; las barras se apartan con un menú abierto o con un aviso de horda a la vista (`Toast::clearing_hud`: «se acerca» y el del rey).
 
 ### `scene.rs` (`impl Game`)
 
@@ -84,7 +84,7 @@ Las hordas y las defensas en pantalla. Las reglas viven en [`iso::combat`](../..
 
 ### `build.rs`, `plan.rs`, `placing.rs`, `news.rs`
 
-- [`BuildRow`](build.rs), [`RowTake`](build.rs), [`Price`](build.rs), [`build_row`](build.rs), [`entry_row`](build.rs), [`shelf_rows`](build.rs) — Las filas de construir y lo que hace cada una.
+- [`BuildRow`](build.rs), [`RowTake`](build.rs), [`Price`](build.rs), [`build_row`](build.rs), [`entry_row`](build.rs), [`shelf_rows`](build.rs) — Las filas de construir y lo que hace cada una (`RowTake::Craft` fabrica un aparato al momento; `icon` es su dibujo de ítem).
 - [`Shelf`](build.rs), [`BuildPress`](build.rs), [`BuildFoot`](build.rs) — El estante abierto y su página, un toque en la lista y lo que enseña su pie.
 - [`Plan`](plan.rs) — Lo que se va a construir; en `Game`, `plan_cost`, `plan_blueprint`, `plan_anchor`, `plan_allowed`, `plan_fits` y `put_plan`.
 - [`swings_open`](fencing.rs), [`dress_fences`](fencing.rs) — Cuándo se abre una puerta y el repaso de cercas y puertas.

@@ -153,17 +153,10 @@ fn draw_row_body(skin: &ClaySkin, row: &ShopRow, rect: Rect, selected: bool, hel
     coin_and_text(skin, &price, (right - width, top), COIN_SIDE, ink);
 }
 
-/// Paints the open shop over the game: a dim backdrop, the panel with its tabs, the visible rows.
+/// Paints the open shop over the game: the panel with its tabs, the visible rows.
 pub(crate) fn draw_shop(skin: &ClaySkin, frame: &ShopFrame, layout: &ShopLayout) {
     let ink = rgb(skin.palette.ink, 1.0);
     let cream = rgb(skin.palette.cream, 1.0);
-    draw_rectangle(
-        0.0,
-        0.0,
-        screen_width(),
-        screen_height(),
-        Color::new(0.04, 0.03, 0.02, 0.45),
-    );
     draw_piece(skin, "hotbar", layout.panel, 1.0);
     let tabs: &[(Tab, Rect, &str)] = match frame.kind {
         MerchantKind::Market => &[

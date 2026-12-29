@@ -213,6 +213,9 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
         if !marks_in_scene && let Some(skin) = game.clay_skin.as_ref().filter(|_| game.streams) {
             crate::ui::draw_market_marks(skin, &game.market_marks, game.clay_hud.clock_ms);
         }
+        if game.intro.is_none() && game.mode_choice.is_none() {
+            crate::ui::draw_scrim(game.menu_blur, crate::rendering::backdrop::MENU_BLUR_PX);
+        }
         let picked = std::mem::take(&mut game.pending_gains);
         let mut stick_tool = None;
         let mut build_row = None;
@@ -254,8 +257,12 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
                 frame.action.is_some() && !game.menu_open() && action_pressed(&layout);
             let menu_up =
                 game.shop.is_some() || game.combat.choosing() || game.combat.owned.menu.is_some();
+            game.clay_hud.lacks_compass = game.carried.toolbelt.count("compass") == 0;
+            game.clay_hud.lacks_clock = game.carried.toolbelt.count("clock") == 0;
             game.clay_hud
                 .keep_one_menu(menu_up, game.editor_menu_open());
+            game.clay_hud.minimap_open &= !game.clay_hud.lacks_compass;
+            game.clay_hud.clock_open &= !game.clay_hud.lacks_clock;
             if game.clay_hud.minimap_open {
                 let column = iso::player::physics::get_player_column(iso::projection::GridPoint {
                     x: game.player.x,
@@ -283,10 +290,18 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
                         .filter_map(|coord| game.manager.entities_chunk(coord))
                         .flatten()
                         .filter_map(|entity| {
-                            game.economy
-                                .merchant_kind(entity.type_())
-                                .map(|kind| ((entity.x(), entity.y()), kind))
-                        });
+                            let kind = if entity.type_() == iso::entities::crash_site::CRASHED_SHIP
+                            {
+                                Some(iso::minimap::MarkKind::Ship)
+                            } else {
+                                game.economy.merchant_kind(entity.type_()).map(Into::into)
+                            };
+                            kind.map(|kind| ((entity.x(), entity.y()), kind))
+                        })
+                        .chain(game.combat.fight.structures().iter().filter_map(|built| {
+                            iso::minimap::MarkKind::of_structure(built.kind)
+                                .map(|kind| ((built.cell.x, built.cell.y), kind))
+                        }));
                     let marks = iso::minimap::marks_around(centre, radius, merchants);
                     game.clay_hud
                         .minimap
@@ -331,7 +346,7 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
                 let typing = game.maker.as_ref().is_some_and(|session| session.typing());
                 let map_sound = if game.menu_open() {
                     None
-                } else if is_key_pressed(KeyCode::M) && !typing {
+                } else if is_key_pressed(KeyCode::M) && !typing && !game.clay_hud.lacks_compass {
                     Some(game.clay_hud.toggle_minimap())
                 } else {
                     game.clay_hud.update_minimap(&layout, &presses)
@@ -341,7 +356,7 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
                 }
                 let clock_sound = if game.menu_open() {
                     None
-                } else if is_key_pressed(KeyCode::C) && !typing {
+                } else if is_key_pressed(KeyCode::C) && !typing && !game.clay_hud.lacks_clock {
                     Some(game.clay_hud.toggle_clock())
                 } else {
                     game.clay_hud.update_clock(&layout, &presses)
@@ -372,8 +387,10 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
             }
             game.clay_hud
                 .keep_one_menu(menu_up, game.editor_menu_open());
+            game.clay_hud.menu_up =
+                game.toasts.clears_hud() || game.menu_open() && !game.clay_hud.inventory_open;
             game.draw_combat_bars(skin);
-            if let Some(chip) = game.guide_chip() {
+            if let Some(chip) = game.guide_chip().filter(|_| !game.hud_cleared()) {
                 crate::ui::draw_guide(skin, &chip);
             }
             crate::ui::draw_clay_hud(skin, &game.clay_hud, &frame, &layout);
@@ -481,7 +498,7 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
 
         crate::testbed::write_shots(&mut game, &view.shots);
 
-        if game.touch.visible() && !game.menu_open() && game.held_share.is_none() && !hud_away {
+        if game.touch.visible() && !game.hud_cleared() && game.held_share.is_none() && !hud_away {
             match game.clay_skin.as_ref() {
                 Some(skin) => crate::ui::draw_clay_stick(
                     skin,

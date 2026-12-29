@@ -389,6 +389,18 @@
       "kind": "hammer",
       "tier": 1,
       "perk": "thrift"
+    },
+    {
+      "id": "compass",
+      "name": "Brújula",
+      "kind": "gadget",
+      "tier": 1
+    },
+    {
+      "id": "clock",
+      "name": "Reloj",
+      "kind": "gadget",
+      "tier": 1
     }
   ],
   "startingTools": [],

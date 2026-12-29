@@ -224,7 +224,7 @@ Las pisadas de los NPCs suenan en `step_npcs` (`frame.rs`): guarda `Npc::footfal
 
 #### Tipos
 
-- [`Game`](state.rs) — El juego compuesto: manager, archivo de guardado, jugador, cámara, stepper, reloj del mundo (`clock`), override de fase (`phase_override`), arte, sombras, polvo, cola de dibujo, servicios (audio, UI, perf), los controles táctiles (`touch`), las métricas de casilla (`tile_metrics`), el jetpack (`jetpack`, si lo lleva puesto), el catálogo de items (`items`), lo que lleva el jugador (`carried`, guardado en `systems.inventory`), la recolección en curso (`harvester`, `harvest_status`, `gain_note`, `impacts`), los montones del suelo (`drops`, guardados en `systems.drops`, y su vista `drop_views`) y la sesión de edición (`maker`, solo en la ruta del editor).
+- [`Game`](state.rs) — El juego compuesto: manager, archivo de guardado, jugador, cámara, stepper, reloj del mundo (`clock`), override de fase (`phase_override`), arte, sombras, polvo, cola de dibujo, servicios (audio, UI, perf), los controles táctiles (`touch`), las métricas de casilla (`tile_metrics`), el jetpack (`jetpack`, si lo lleva puesto), el catálogo de items (`items`), lo que lleva el jugador (`carried`, guardado en `systems.inventory`), la recolección en curso (`harvester`, `harvest_status`, `gain_note`, `impacts`), los montones del suelo (`drops`, guardados en `systems.drops`, y su vista `drop_views`) y la sesión de edición (`maker`, solo en la ruta del editor). Quien abre sin guía (partida anterior a ella, editor o escena) empieza con la brújula y el reloj; una escena con `noGadgets` no.
   - Audio: `MacroquadAudio` carga los veinticuatro WAVs de `content/sounds/` al arrancar (catorce sueltos, nueve bucles del jugador y dos fondos); `last_motion` es la memoria de una pasada por fotograma para los bucles.
   - Firma: `pub(crate) struct Game { ... }`
 
@@ -290,6 +290,6 @@ Las pisadas de los NPCs suenan en `step_npcs` (`frame.rs`): guarda `Npc::footfal
 
 **Lista de construir:** `Game::building` guarda `data/building.json` ya validado; `state.rs` lo carga después del combate y dice a los items lo que devuelve cada cosa al destruirla.
 
-**Cartera:** `draw_economy` la pinta si hay monedas y la oculta con la mochila o la tienda abiertas (`shows_wallet`), porque en el móvil sus paneles llegan a ese sitio; la tienda ya enseña la cuenta.
+**Cartera:** `draw_economy` la pinta si hay monedas y la oculta con cualquier menú abierto o un aviso de horda a la vista (`shows_wallet`, `Game::hud_cleared`), porque en el móvil sus paneles llegan a ese sitio; la tienda ya enseña la cuenta.
 
 **Guía y nave.** `Game::guide` ([`src/guide`](../guide/mod.md)) dice al jugador nuevo qué hacer; `update_shop` busca lo construido que está al lado, la nave incluida (`update_owned`), y `menu_open` cuenta su diálogo de mejoras. `feet` y `entities_around` son los pies del jugador y las entidades de los chunks de alrededor.

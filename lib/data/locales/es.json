@@ -233,7 +233,9 @@
     "royal_gem": "Gema real",
     "horn_axe": "Hacha de cuerno",
     "ember_pickaxe": "Pico de brasa",
-    "mason_hammer": "Mazo de albañil"
+    "mason_hammer": "Mazo de albañil",
+    "compass": "Brújula",
+    "clock": "Reloj"
   },
   "combat": {
     "level_up": "¡Nivel %{level}! Elige una mejora",
@@ -360,6 +362,8 @@
     "top": "Nivel máximo",
     "short": "Faltan materiales",
     "no_room": "Aquí no se puede construir",
+    "owned": "Ya lo tienes",
+    "made": "Fabricado: %{name}",
     "lost": "Cayó: %{name}",
     "back": "Volver",
     "looks": "%{count} estilos",
@@ -370,6 +374,10 @@
   },
   "building": {
     "group": {
+      "gadgets": {
+        "name": "Aparatos",
+        "about": "Brújula y reloj"
+      },
       "defences": {
         "name": "Defensas",
         "about": "Torres, trampas, muros"
@@ -395,6 +403,8 @@
         "about": "Cabañas, casas y templos"
       }
     },
+    "compass": "Brújula",
+    "clock": "Reloj",
     "road": "Camino",
     "lawn": "Césped",
     "soil": "Tierra",
@@ -462,6 +472,8 @@
   "guide": {
     "ship": "Acércate a tu nave: mejórala o desguázala",
     "sell": "Recoge cosas y véndelas en el puesto del poblado",
+    "compass": "Abre la mochila y construye una brújula",
+    "clock": "Ahora construye un reloj para saber la hora",
     "tool": "Compra un hacha en la herrería",
     "gather": "Junta %{wood} de madera y %{fiber} de fibra",
     "build": "Abre la mochila y construye una torre de dardos",

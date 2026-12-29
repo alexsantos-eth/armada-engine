@@ -1,0 +1,91 @@
+{
+  "world": "procedural",
+  "seed": 7919,
+  "language": "es",
+  "window": [
+    1280,
+    800
+  ],
+  "zoom": 1.6,
+  "phase": "day",
+  "player": [
+    10,
+    13
+  ],
+  "out": "shots",
+  "maxFrames": 900,
+  "steps": [
+    "settle",
+    {
+      "raid": {
+        "build": {
+          "kind": "dart_tower",
+          "at": [
+            12,
+            14
+          ]
+        }
+      }
+    },
+    {
+      "raid": {
+        "build": {
+          "kind": "boulder_tower",
+          "at": [
+            4,
+            9
+          ]
+        }
+      }
+    },
+    {
+      "raid": {
+        "build": {
+          "kind": "flame_tower",
+          "at": [
+            6,
+            14
+          ]
+        }
+      }
+    },
+    {
+      "raid": {
+        "build": {
+          "kind": "resin_totem",
+          "at": [
+            11,
+            7
+          ]
+        }
+      }
+    },
+    {
+      "raid": {
+        "build": {
+          "kind": "amber_spire",
+          "at": [
+            9,
+            12
+          ]
+        }
+      }
+    },
+    {
+      "wait": {
+        "frames": 60
+      }
+    },
+    {
+      "minimap": "open"
+    },
+    {
+      "wait": {
+        "frames": 10
+      }
+    },
+    {
+      "shot": "minimap-ship-towers.png"
+    }
+  ]
+}

@@ -23,7 +23,7 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 
 #### Funciones y métodos
 
-- [`run`](frame_loop.rs) — El bucle (con la ruta con la que arrancó el juego, que decide si `H` alterna el overlay): mide el frame, deja actualizar el mundo o salir, limpia el fondo, ensambla la escena, dibuja ordenada, pinta nubes, (si la ruta lo permite) el overlay, los controles táctiles y alimenta el `PerfLog`. Lo que se pulsa al colocar una construcción (`place_layout`, `place_key`) se atiende tras pintar el HUD, y mientras tanto el botón de acción no sale. Igual lo que se pulsa en los botones y el diálogo de lo construido (`owned_press`, `press_owned`).
+- [`run`](frame_loop.rs) — El bucle (con la ruta con la que arrancó el juego, que decide si `H` alterna el overlay): mide el frame, deja actualizar el mundo o salir, limpia el fondo, ensambla la escena, dibuja ordenada, pinta nubes, (si la ruta lo permite) el overlay, los controles táctiles y alimenta el `PerfLog`. Lo que se pulsa al colocar una construcción (`place_layout`, `place_key`) se atiende tras pintar el HUD, y mientras tanto el botón de acción no sale. Igual lo que se pulsa en los botones y el diálogo de lo construido (`owned_press`, `press_owned`). Con el minimapa abierto, junta las marcas de los mercados, la nave y las torres construidas (`MarkKind`). Sin brújula o sin reloj en la mochila cierra el minimapa o el dial e ignora `M` y `C` (`ClayHud::lacks_compass`, `lacks_clock`).
   - Firma: `pub(crate) async fn run(mut game: Game, route: Route) {`
 
 ### `space_loop.rs`
@@ -99,5 +99,7 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
   - Declaración: `const SCRIPTED_FRAME_MS: f64 = iso::simulation::STEP_MS;`
 
 Bajo los menús pinta la nota de la guía (`draw_guide`), y un toque en su X la quita (`close_guide`).
+
+Tras la escena y antes del HUD pinta el velo único de los menús (`ui::draw_scrim`, ver [`ui`](../ui/mod.md)); con un menú abierto o un aviso de horda (`Game::hud_cleared`) se apartan la guía, las barras, la cartera y el stick táctil, y `ClayHud::menu_up` oculta el HUD.
 
 Antes de pintar el HUD llama a `update_news`, que le dice a la mochila si hay algo nuevo que construir.

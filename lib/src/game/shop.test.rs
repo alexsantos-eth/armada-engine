@@ -136,8 +136,7 @@ fn a_greyed_row_only_speaks_when_it_has_a_note() {
 
 #[test]
 fn the_wallet_hides_under_the_backpack_and_the_shop() {
-    assert!(shows_wallet(6, false, false));
-    assert!(!shows_wallet(6, false, true));
-    assert!(!shows_wallet(0, false, false));
-    assert!(!shows_wallet(6, true, false));
+    assert!(shows_wallet(6, false));
+    assert!(!shows_wallet(6, true));
+    assert!(!shows_wallet(0, false));
 }

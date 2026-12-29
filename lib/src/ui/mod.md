@@ -87,7 +87,7 @@ El HUD del minijuego espacial, con las piezas del kit (no inventa formas ni colo
 
 ### `hud.rs`
 
-- [`ClayHud`](hud.rs) — El estado de las animaciones, del botón de acción y del inventario táctil.
+- [`ClayHud`](hud.rs) — El estado de las animaciones, del botón de acción y del inventario táctil; `lacks_compass` y `lacks_clock` esconden los botones, el minimapa y el dial hasta que el jugador construya la brújula y el reloj.
 - [`ClayHud::update_inventory`](hud.rs) — Abre el panel con un toque nuevo sobre la mochila; con el panel abierto, una pestaña la muestra y la X o un toque fuera lo cierra. Devuelve el sonido de apertura o cierre.
   - Firma: `pub(crate) fn update_inventory(&mut self, layout: &HudLayout, pack: &PackLayout, touches: &[Touch]) -> Option<SoundEvent>`
 - [`ClayHud::apply`](hud.rs) — Toma el fotograma y las ganancias: cada ganancia lanza un vuelo al slot donde se depositaron las unidades; una nota nueva de inventario lleno abre el globo de aviso.
@@ -105,13 +105,20 @@ El HUD del minijuego espacial, con las piezas del kit (no inventa formas ni colo
 
 - [`ShopFrame`](frame.rs) — Lo que muestra la tienda abierta: nombre de la moneda, monedas, pestaña, cursor, filas y mensaje. Lo arma `Game::shop_frame`.
 
+### `scrim.rs`
+
+El método único de los menús: toda ventana (tienda, mochila, mejoras, niveles de una estructura, menú del editor) cuenta en `Game::menu_open`, y eso fija a la vez tres cosas. El mundo se desenfoca (`rendering::backdrop`), `draw_scrim` lo vela con el mismo oscuro (`SCRIM_ALPHA`, que sube y baja con el desenfoque, nunca un rectángulo propio de cada menú) y el resto de la interfaz se aparta: con cualquier menú que no sea la mochila `ClayHud::menu_up` oculta el HUD, y se ocultan la guía, la cartera, las barras y el stick táctil. La mochila conserva su botón para cerrarla. El aviso de horda (`Toast::clearing_hud`: «se acerca» y la del rey) aparta la misma interfaz mientras se ve (`Game::hud_cleared`, `Toasts::clears_hud`), pero sin velo ni desenfoque. Un menú nuevo solo debe sumarse a `Game::menu_open`; no dibuja su propio fondo.
+
+- [`draw_scrim`](scrim.rs) — Pinta el velo oscuro sobre el mundo, tan fuerte como el desenfoque.
+- [`scrim_alpha`](scrim.rs) — La opacidad del velo para un desenfoque dado.
+
 ### `shop.rs`
 
 Pinta la tienda con el kit y no tiene test (excepción de GPU de `FILE_STRUCTURE.md`; se comprueba con `scenes/pr-shop.json`): el panel es la pieza `hotbar`, las filas y las pestañas son `shop_row`, `shop_row_selected` y `shop_row_disabled`, los precios llevan la pieza `coin`, el cierre es `badge` y los mensajes son `bubble` y el icono flotante de cada mercado es `market_mark` (`smithy_mark` en la herrería y `harvest_mark`, una mano, sobre lo que enseña a recolectar a mano, como la nave estrellada). Dónde va cada cosa lo decide `crate::shop::ShopLayout`.
 
-- [`draw_shop`](shop.rs) — Pinta el fondo oscurecido, el panel con sus pestañas, las filas visibles, la cartera y el mensaje del último trato.
+- [`draw_shop`](shop.rs) — Pinta el panel con sus pestañas, las filas visibles, la cartera y el mensaje del último trato.
 - [`draw_market_marks`](shop.rs) — El icono que flota sobre cada mercado en pantalla (y la mano sobre la nave, siempre visible), con su vaivén.
-- [`draw_wallet`](shop.rs) — La cartera en la esquina: moneda y cuenta; con una meta (`GoalView`) suma, dentro de la misma etiqueta, el icono de la próxima herramienta y una barra fina (`progress`, `progress_fill`) que se llena al ahorrar. Sin texto ni piezas nuevas del kit, para no tapar el mundo. Con la mochila o la tienda abiertas no se pinta.
+- [`draw_wallet`](shop.rs) — La cartera en la esquina: moneda y cuenta; con una meta (`GoalView`) suma, dentro de la misma etiqueta, el icono de la próxima herramienta y una barra fina (`progress`, `progress_fill`) que se llena al ahorrar. Sin texto ni piezas nuevas del kit, para no tapar el mundo. Con cualquier menú abierto no se pinta.
 
 ### `draw.rs`
 
@@ -125,7 +132,7 @@ Pinta la tienda con el kit y no tiene test (excepción de GPU de `FILE_STRUCTURE
 La mochila, la brújula y el reloj se pintan antes que el panel de la mochila, y el que quedaría a medias bajo el panel abierto no se pinta (`in_the_clear`).
 
 - `minimap.rs` — La imagen del minimapa: `paint` pinta el `iso::minimap::MapGrid` (el terreno alrededor del jugador, radio `RADIUS`) con los colores `--ac-map-*` del kit (la hierba de un bioma nevado es nieve, `--ac-map-snow`, y el hielo `--ac-map-ice`), más claro cuanto más alto (`shade`), y `Refresh` decide cuándo repintar (al cambiar de columna o cada 600 ms por si cargan chunks). `MinimapView` guarda la textura. Puro y probado en `minimap.test.rs`.
-- `minimap_draw.rs` — `draw_compass` (botón `compass` bajo la mochila, hundido con el mapa visible) y `draw_minimap`: la textura girada un octavo de vuelta (+x sube a la derecha, como la vista isométrica) bajo el aro `minimap_frame`, las marcas de los comerciantes (`market_mark` con la moneda en los mercados, `smithy_mark` con el martillo en las herrerías, sobre su edificio) y la marca `minimap_pin` en el centro y la columna del jugador debajo (`minimap.position` en i18n).
+- `minimap_draw.rs` — `draw_compass` (botón `compass` bajo la mochila, hundido con el mapa visible) y `draw_minimap`: la textura girada un octavo de vuelta (+x sube a la derecha, como la vista isométrica) bajo el aro `minimap_frame`, las marcas de los edificios sobre su sitio (`market_mark` con la moneda en los mercados, `smithy_mark` con el martillo en las herrerías, `ship_mark` con la nave modelada en Blender y una marca por torre (`dart_tower_mark`, `boulder_tower_mark`, `flame_tower_mark`, `resin_totem_mark` y `amber_spire_mark`, cada una con su icono de Blender) que construyó el jugador) y la marca `minimap_pin` en el centro y la columna del jugador debajo (`minimap.position` en i18n).
 - `clock.rs` — La imagen del reloj del día: `paint` pinta un cielo redondo con una cuña por fase (colores `--ac-phase-*`, `Palette::phases`), el mediodía arriba y la medianoche abajo, con la fase vigente a todo color y las demás atenuadas; `DialView` guarda la textura y la repinta solo al cambiar de fase. Puro y probado en `clock.test.rs`.
 - `clock_draw.rs` — `draw_clock_button` (`clock_button`, un reloj de alarma 3D azul en la esquina superior izquierda y del tamaño de la brújula; `clock_button_open` y hundido con el dial visible) y `draw_dial`: el cielo bajo el aro `clock_frame`, el sol o la luna (`clock_sun`, `clock_moon`) en su sitio de la hora (`iso::time::body_direction`) y, debajo, la hora y el nombre de la fase (`clock.reading`, `clock.phase.*` en i18n). El dial va debajo del botón (`HudLayout::dial`) y la cartera de monedas se corre a su derecha (`wallet_origin`).
 - El reloj se enciende con su botón o la tecla `C` (`ClayHud::toggle_clock`, `update_clock`), solo si no hay un menú abierto, y como el minimapa no es un menú; cualquier menú abierto lo oculta (`keep_one_menu`). En táctil su botón bloquea el toque como la brújula. Las escenas lo muestran con `{ "clock": "open" }` (`scenes/pr-day-dial.json`).

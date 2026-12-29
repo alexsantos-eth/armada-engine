@@ -1,5 +1,5 @@
-use iso::economy::MerchantKind;
 use iso::i18n::tr_with;
+use iso::minimap::MarkKind;
 use macroquad::prelude::*;
 
 use super::draw::{draw_label, draw_piece, rgb, sunk_while, text_width};
@@ -11,16 +11,22 @@ use super::skin::ClaySkin;
 const WINDOW_SHARE: f32 = 0.9;
 /// The pin's share of the frame's width.
 const PIN_SHARE: f32 = 0.15;
-/// A merchant mark's share of the frame's width.
-const MARK_SHARE: f32 = 0.18;
+/// A building mark's share of the frame's width.
+const MARK_SHARE: f32 = 0.15;
 /// The coordinates label's height.
 const LABEL_SIZE: f32 = 16.0;
 
-/// The kit piece of a merchant's mark.
-fn mark_piece(kind: MerchantKind) -> &'static str {
+/// The kit piece of a building's mark.
+fn mark_piece(kind: MarkKind) -> &'static str {
     match kind {
-        MerchantKind::Market => "market_mark",
-        MerchantKind::Smithy => "smithy_mark",
+        MarkKind::Market => "market_mark",
+        MarkKind::Smithy => "smithy_mark",
+        MarkKind::Ship => "ship_mark",
+        MarkKind::DartTower => "dart_tower_mark",
+        MarkKind::BoulderTower => "boulder_tower_mark",
+        MarkKind::FlameTower => "flame_tower_mark",
+        MarkKind::ResinTotem => "resin_totem_mark",
+        MarkKind::AmberSpire => "amber_spire_mark",
     }
 }
 

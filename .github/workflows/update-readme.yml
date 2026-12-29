@@ -1,18 +1,13 @@
-# Keeps the root README.md current:
-#
-# - Version rows: .github/scripts/sync-readme-version.sh copies the game version (lib/Cargo.toml)
-#   and the `iso` crate version (lib/crates/iso/Cargo.toml) into the table. Runs on every push.
-# - "Sobre el juego" screenshot: on a push to iso-rust that touches lib/, the native client is
-#   built and the `pr-spawn` scene (lib/scenes/pr-spawn.json) is run under Xvfb; its fresh
-#   `spawn-day.png` is force-pushed as reference.png to the `readme-assets` branch, which the
-#   README links to (iso-rust is protected, so the bot cannot commit there).
-#
-# The version rows are committed back to feature branches only. Sources of truth are the two
-# Cargo.toml files: bump them and the next push refreshes the README.
+# Refreshes the "Sobre el juego" screenshot of the root README.md. Runs only on pushes to
+# iso-rust (so it never commits to feature branches and cannot conflict with them): when the push
+# touches lib/, the native client is built and the `pr-spawn` scene is run under Xvfb; its fresh
+# `spawn-day.png` is force-pushed as reference.png to the `readme-assets` branch, which the README
+# links to (iso-rust is protected, so the bot cannot commit there).
 name: Update README
 
 on:
   push:
+    branches: [iso-rust]
   workflow_dispatch:
 
 permissions:
@@ -30,9 +25,6 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 2
-
-      - name: Sync versions in README.md
-        run: bash .github/scripts/sync-readme-version.sh
 
       - name: Decide whether to refresh the screenshot
         id: shot
@@ -94,18 +86,3 @@ jobs:
           git add reference.png
           git commit -q -m "docs(readme): refresh the pr-spawn capture"
           git push -q --force origin readme-assets
-
-      - name: Commit and push the README update
-        # Only on feature branches: iso-rust is protected and its README comes in with each PR.
-        if: github.ref_type == 'branch' && github.ref_name != 'iso-rust'
-        run: |
-          git add README.md
-          if ! git diff --cached --quiet; then
-            git config user.name "readme-sync"
-            git config user.email "readme-sync@users.noreply.github.com"
-            git commit -m "docs(readme): sync versions in README"
-            git pull --rebase origin "${{ github.ref_name }}"
-            git push origin "HEAD:refs/heads/${{ github.ref_name }}"
-          else
-            echo "README.md is already up to date"
-          fi
