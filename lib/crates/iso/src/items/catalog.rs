@@ -66,7 +66,7 @@ impl ItemRarity {
 }
 
 /// The family a tool belongs to; a harvest rule asks for one.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, serde::Deserialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, serde::Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum ToolKind {
     Axe,
@@ -148,6 +148,21 @@ pub struct ToolDef {
     /// What it does besides gathering faster, if anything.
     #[serde(default)]
     pub perk: Option<ToolPerk>,
+    /// The next tool of its family a workshop forges out of it, if there is one.
+    #[serde(default)]
+    pub upgrade: Option<ToolUpgrade>,
+}
+
+/// What a workshop asks to turn a tool into the next of its family.
+#[derive(Clone, Debug, PartialEq, Eq, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ToolUpgrade {
+    /// Id of the tool it becomes.
+    pub to: String,
+    /// Coins it costs.
+    pub coins: u32,
+    /// Materials it uses up.
+    pub needs: Vec<HarvestYield>,
 }
 
 impl ToolDef {
@@ -284,6 +299,7 @@ pub enum ItemsError {
     InvalidYield { id: String },
     InvalidWork { id: String },
     InvalidColor { id: String },
+    InvalidUpgrade { id: String },
 }
 
 impl std::fmt::Display for ItemsError {
@@ -316,6 +332,12 @@ impl std::fmt::Display for ItemsError {
             Self::InvalidWork { id } => write!(f, "harvest of {id} takes no work"),
             Self::InvalidColor { id } => {
                 write!(f, "item {id} has a colour that is not six hex digits")
+            }
+            Self::InvalidUpgrade { id } => {
+                write!(
+                    f,
+                    "tool {id} upgrades into something that is not a better tool of its family"
+                )
             }
         }
     }
@@ -381,6 +403,25 @@ pub fn parse_items(json: &str, entities: &EntityCatalog) -> Result<ItemCatalog, 
             return Err(ItemsError::InvalidTier { id: tool.id });
         }
         tools.insert(tool.id.clone(), tool);
+    }
+    for tool in tools.values() {
+        let Some(upgrade) = &tool.upgrade else {
+            continue;
+        };
+        let better = tools
+            .get(&upgrade.to)
+            .is_some_and(|next| next.kind == tool.kind && next.tier > tool.tier);
+        let paid = upgrade.coins > 0
+            && !upgrade.needs.is_empty()
+            && upgrade
+                .needs
+                .iter()
+                .all(|need| need.amount > 0 && items.contains_key(need.item.as_str()));
+        if !better || !paid {
+            return Err(ItemsError::InvalidUpgrade {
+                id: tool.id.clone(),
+            });
+        }
     }
     if let Some(id) = raw
         .starting_tools

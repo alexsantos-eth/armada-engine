@@ -12,7 +12,8 @@ fn action_of(blueprint: &str, carried: &Carried, items: &ItemCatalog) -> UiActio
         Some(ToolKind::Axe) => "axe",
         Some(ToolKind::Pickaxe) => "pickaxe",
         Some(ToolKind::Net) => "net",
-        Some(ToolKind::Hammer | ToolKind::Gadget) | None => "hand",
+        Some(ToolKind::Hammer) => "hammer",
+        Some(ToolKind::Gadget) | None => "hand",
     };
     let id = tool
         .and_then(|kind| {

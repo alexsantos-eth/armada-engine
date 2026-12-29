@@ -137,6 +137,7 @@ fn trade_toast(row: &ShopRow, result: Result<Traded, String>) -> Toast {
 /// What a greyed-out row says when picked: its note as a warning, nothing if it has none.
 fn greyed_toast(row: &ShopRow) -> Option<Toast> {
     row.note
+        .clone()
         .map(|note| Toast::new(ToastIcon::Item(row.icon.clone()), note).warning())
 }
 
@@ -173,6 +174,7 @@ impl Game {
                 .shop
                 .as_ref()
                 .map_or(MerchantKind::Market, |shop| shop.kind),
+            focus: self.shop.as_ref().map_or(&[], |shop| shop.focus.as_slice()),
             carried: &self.carried,
             wallet: &self.wallet,
             market: &self.market,
@@ -283,7 +285,13 @@ impl Game {
                         kind,
                         (&self.carried, &self.market, &self.economy, &self.items),
                     );
-                    self.shop = Some(Shop::open(kind, tab));
+                    let focus = self.merchant.as_ref().map_or_else(Vec::new, |merchant| {
+                        self.economy.workshop_focus(&merchant.blueprint).to_vec()
+                    });
+                    self.shop = Some(Shop {
+                        focus,
+                        ..Shop::open(kind, tab)
+                    });
                     self.audio.play(SoundEvent::InventoryOpen);
                 }
             }
@@ -314,7 +322,7 @@ impl Game {
         match click_for(layout.hit(x, y, rows.len()), shop.cursor) {
             Click::Switch(tab) => {
                 shop.press(ShopKey::Tab(tab), rows.len());
-                self.shop_pressed = Some(tab);
+                self.shop_pressed = Some(shop.resolve(tab));
             }
             Click::Trade(index) => self.confirm_shop(index),
             Click::Pick(index) => shop.cursor = index,

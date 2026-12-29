@@ -1,12 +1,15 @@
 use iso::economy::MerchantKind;
+use iso::items::ToolKind;
 
-/// The two lists a merchant offers. A smithy only has the second: it sells tools and buys nothing.
+/// The lists a merchant offers. A workshop has the tools and the upgrades: it buys nothing.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Tab {
     /// What the player carries that villages pay for.
     Sell,
     /// The tools on today's shelf.
     Buy,
+    /// The carried tools a workshop turns into the next of their family.
+    Upgrade,
 }
 
 /// A key the shop understands, whatever pressed it.
@@ -34,6 +37,8 @@ pub(crate) struct Shop {
     pub(crate) kind: MerchantKind,
     pub(crate) tab: Tab,
     pub(crate) cursor: usize,
+    /// The tool families a workshop deals in; empty at a market or when it deals in all.
+    pub(crate) focus: Vec<ToolKind>,
 }
 
 impl Shop {
@@ -47,6 +52,16 @@ impl Shop {
             kind,
             tab,
             cursor: 0,
+            focus: Vec::new(),
+        }
+    }
+
+    /// The tab a press of `tab` means here: a workshop's two tabs sit where a market has sell and buy.
+    pub(crate) const fn resolve(&self, tab: Tab) -> Tab {
+        match (self.kind, tab) {
+            (MerchantKind::Market, tab) => tab,
+            (MerchantKind::Smithy, Tab::Sell) => Tab::Buy,
+            (MerchantKind::Smithy, Tab::Buy | Tab::Upgrade) => Tab::Upgrade,
         }
     }
 
@@ -55,7 +70,8 @@ impl Shop {
         match key {
             ShopKey::Close => return ShopEvent::Close,
             ShopKey::Tab(tab) => {
-                if tab != self.tab && self.kind == MerchantKind::Market {
+                let tab = self.resolve(tab);
+                if tab != self.tab {
                     self.tab = tab;
                     self.cursor = 0;
                 }

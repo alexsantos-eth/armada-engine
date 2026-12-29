@@ -18,6 +18,8 @@
     "house_garden_stone": 1.0,
     "house_garden_wood": 1.0,
     "smithy": 2.5,
+    "sawmill": 0.0,
+    "net_loft": 0.0,
     "market_stall": 3.0,
     "healer_hut": 1.5,
     "stave_temple": 1.0,

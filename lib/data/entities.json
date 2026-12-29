@@ -326,6 +326,46 @@
       }
     },
     {
+      "id": "net_loft",
+      "asset": {
+        "sprite": "/assets/building/block_net_loft.png"
+      },
+      "shape": {
+        "height": 2,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0.9
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ],
+        "roadAccess": true
+      }
+    },
+    {
+      "id": "sawmill",
+      "asset": {
+        "sprite": "/assets/building/block_sawmill.png"
+      },
+      "shape": {
+        "height": 2,
+        "length": 1,
+        "axis": "x",
+        "collision": [
+          0.8
+        ]
+      },
+      "placement": {
+        "surfaces": [
+          "grass"
+        ],
+        "roadAccess": true
+      }
+    },
+    {
       "id": "market_stall",
       "asset": {
         "sprite": "/assets/building/block_market_stall.png"

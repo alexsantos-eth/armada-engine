@@ -49,6 +49,8 @@ pub enum TradeError {
     NotForSale,
     /// The backpack has no room for it.
     NoRoom,
+    /// The materials an upgrade asks for are not all carried.
+    MissingMaterials,
 }
 
 /// Sells up to `amount` units of `item` at this market and returns the coins earned.
@@ -111,6 +113,40 @@ pub fn buy_tool(
     }
     wallet.spend(u64::from(offer.coins));
     Ok(offer.coins)
+}
+
+/// Turns one carried `tool` into the next of its family for the coins and materials it asks, and returns its id.
+pub fn upgrade_tool(
+    toolbelt: &mut Toolbelt,
+    inventory: &mut Inventory,
+    wallet: &mut Wallet,
+    items: &ItemCatalog,
+    tool: &str,
+) -> Result<String, TradeError> {
+    let upgrade = items
+        .tool(tool)
+        .and_then(|def| def.upgrade.as_ref())
+        .ok_or(TradeError::NotOffered)?;
+    if toolbelt.count(tool) == 0 {
+        return Err(TradeError::NotOffered);
+    }
+    if wallet.coins() < u64::from(upgrade.coins) {
+        return Err(TradeError::TooPoor);
+    }
+    if upgrade
+        .needs
+        .iter()
+        .any(|need| inventory.count(&need.item) < need.amount)
+    {
+        return Err(TradeError::MissingMaterials);
+    }
+    for need in &upgrade.needs {
+        inventory.take(&need.item, need.amount);
+    }
+    wallet.spend(u64::from(upgrade.coins));
+    toolbelt.take(tool);
+    toolbelt.give(&upgrade.to, items);
+    Ok(upgrade.to.clone())
 }
 
 #[cfg(test)]

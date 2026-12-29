@@ -1,7 +1,7 @@
 use std::collections::{BTreeMap, HashSet};
 
 use crate::entities::EntityCatalog;
-use crate::items::ItemCatalog;
+use crate::items::{ItemCatalog, ToolKind};
 use crate::terrain::derive_seed;
 
 /// The schema of `economy.json` this parser accepts.
@@ -15,6 +15,9 @@ pub const MAX_PLANET_SPREAD: u32 = 90;
 pub struct Good {
     pub tool: String,
     pub coins: u32,
+    /// The family of the tool, filled in when the economy is validated.
+    #[serde(skip)]
+    pub kind: Option<ToolKind>,
 }
 
 #[derive(serde::Deserialize)]
@@ -37,6 +40,8 @@ struct RawEconomy {
     prices: Vec<RawPrice>,
     #[serde(default)]
     basics: Vec<String>,
+    #[serde(default)]
+    focus: BTreeMap<String, Vec<ToolKind>>,
     goods: Vec<Good>,
 }
 
@@ -56,6 +61,10 @@ pub enum EconomyError {
     NoMerchants,
     /// No smithy to sell tools in.
     NoSmiths,
+    /// A workshop focus that names a blueprint that is not a workshop.
+    FocusOutsideWorkshops {
+        id: String,
+    },
     /// A blueprint listed both as a market and as a smithy.
     BothKinds {
         id: String,
@@ -108,6 +117,7 @@ pub struct EconomyCatalog {
     catalog_size: usize,
     prices: BTreeMap<String, u32>,
     basics: Vec<String>,
+    focus: BTreeMap<String, Vec<ToolKind>>,
     goods: Vec<Good>,
 }
 
@@ -131,6 +141,11 @@ impl EconomyCatalog {
         } else {
             None
         }
+    }
+
+    /// The tool families a workshop deals in; empty when it deals in all of them.
+    pub fn workshop_focus(&self, blueprint: &str) -> &[ToolKind] {
+        self.focus.get(blueprint).map_or(&[], Vec::as_slice)
     }
 
     /// The materials a market sells, in file order.
@@ -194,6 +209,9 @@ pub fn parse_economy(
     if let Some(id) = raw.smiths.iter().find(|id| raw.merchants.contains(id)) {
         return Err(EconomyError::BothKinds { id: id.clone() });
     }
+    if let Some(id) = raw.focus.keys().find(|id| !raw.smiths.contains(id)) {
+        return Err(EconomyError::FocusOutsideWorkshops { id: id.clone() });
+    }
     if raw.buy_markup < 100 {
         return Err(EconomyError::CheapMarkup {
             found: raw.buy_markup,
@@ -225,12 +243,14 @@ pub fn parse_economy(
         }
     }
     let mut stocked = HashSet::new();
-    for good in &raw.goods {
-        if items.tool(&good.tool).is_none() {
+    let mut goods = raw.goods;
+    for good in &mut goods {
+        let Some(tool) = items.tool(&good.tool) else {
             return Err(EconomyError::UnknownTool {
                 id: good.tool.clone(),
             });
-        }
+        };
+        good.kind = Some(tool.kind);
         if good.coins == 0 {
             return Err(EconomyError::FreePrice {
                 id: good.tool.clone(),
@@ -255,7 +275,8 @@ pub fn parse_economy(
         catalog_size: raw.catalog_size,
         prices,
         basics: raw.basics,
-        goods: raw.goods,
+        focus: raw.focus,
+        goods,
     })
 }
 
@@ -264,6 +285,8 @@ pub fn parse_economy(
 pub struct Offer {
     pub tool: String,
     pub coins: u32,
+    /// The family of the tool.
+    pub kind: Option<ToolKind>,
 }
 
 /// What a merchant pays and charges on one planet on one day: the planet moves every price by one share.
@@ -287,18 +310,30 @@ impl Market {
         let draw = derive_seed(seed, "economy.prices") % u64::from(2 * spread + 1);
         let percent = 100 - spread + u32::try_from(draw).unwrap_or(0);
         let shelf = derive_seed(derive_seed(seed, "economy.stock"), &day.to_string());
-        let (basics, mut ranked): (Vec<&Good>, Vec<&Good>) = economy
+        let (basics, ranked): (Vec<&Good>, Vec<&Good>) = economy
             .goods
             .iter()
             .partition(|good| economy.is_basic(&good.tool));
-        ranked.sort_by_key(|good| (derive_seed(shelf, &good.tool), good.tool.clone()));
-        let mut offers: Vec<Offer> = ranked
+        let mut kinds: Vec<Option<ToolKind>> = ranked.iter().map(|good| good.kind).collect();
+        kinds.sort();
+        kinds.dedup();
+        let mut shelved: Vec<&Good> = Vec::new();
+        for kind in kinds {
+            let mut family: Vec<&Good> = ranked
+                .iter()
+                .copied()
+                .filter(|good| good.kind == kind)
+                .collect();
+            family.sort_by_key(|good| (derive_seed(shelf, &good.tool), good.tool.clone()));
+            shelved.extend(family.into_iter().take(economy.catalog_size));
+        }
+        let mut offers: Vec<Offer> = shelved
             .into_iter()
-            .take(economy.catalog_size)
             .chain(basics)
             .map(|good| Offer {
                 tool: good.tool.clone(),
                 coins: scaled(good.coins, percent),
+                kind: good.kind,
             })
             .collect();
         offers.sort_by_key(|offer| (offer.coins, offer.tool.clone()));

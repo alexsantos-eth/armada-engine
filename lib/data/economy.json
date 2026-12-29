@@ -2,7 +2,12 @@
   "schemaVersion": 1,
   "currency": "Monedas",
   "merchants": ["market_stall"],
-  "smiths": ["smithy"],
+  "smiths": ["smithy", "sawmill", "net_loft"],
+  "focus": {
+    "smithy": ["pickaxe", "hammer"],
+    "sawmill": ["axe"],
+    "net_loft": ["net"]
+  },
   "stock": ["fiber", "leaf", "wood", "stone", "mushroom", "coconut", "aileron", "thruster"],
   "buyMarkup": 200,
   "planetSpread": 20,
@@ -24,9 +29,10 @@
     { "item": "moss_core", "coins": 25 },
     { "item": "royal_gem", "coins": 80 }
   ],
-  "basics": ["flint_axe", "stone_pickaxe"],
+  "basics": ["flint_axe", "stone_pickaxe", "fiber_net"],
   "goods": [
     { "tool": "flint_axe", "coins": 12 },
+    { "tool": "fiber_net", "coins": 10 },
     { "tool": "stone_pickaxe", "coins": 14 },
     { "tool": "bone_axe", "coins": 30 },
     { "tool": "vine_trap", "coins": 35 },

@@ -64,6 +64,7 @@ fn empty_note(tab: Tab) -> String {
     tr(match tab {
         Tab::Sell => "shop.empty.sell",
         Tab::Buy => "shop.empty.buy",
+        Tab::Upgrade => "shop.empty.upgrade",
     })
 }
 
@@ -136,7 +137,7 @@ fn draw_row_body(skin: &ClaySkin, row: &ShopRow, rect: Rect, selected: bool, hel
         Rect::new(text_x, rect.y + 4.0, room, rect.h - 10.0),
     );
     let mut top = rect.y + (rect.h - COIN_SIDE) / 2.0;
-    if let Some(note) = row.note.filter(|_| !row.enabled) {
+    if let Some(note) = row.note.as_deref().filter(|_| !row.enabled) {
         let note_width = text_width(skin, note, 17.0);
         draw_label(
             skin,
@@ -157,18 +158,15 @@ pub(crate) fn draw_shop(skin: &ClaySkin, frame: &ShopFrame, layout: &ShopLayout)
     let ink = rgb(skin.palette.ink, 1.0);
     let cream = rgb(skin.palette.cream, 1.0);
     draw_piece(skin, "hotbar", layout.panel, 1.0);
-    let wide = Rect::new(
-        layout.sell.x,
-        layout.sell.y,
-        layout.close.x - 10.0 - layout.sell.x,
-        layout.sell.h,
-    );
     let tabs: &[(Tab, Rect, &str)] = match frame.kind {
         MerchantKind::Market => &[
             (Tab::Sell, layout.sell, "shop.tab.sell"),
             (Tab::Buy, layout.buy, "shop.tab.buy"),
         ],
-        MerchantKind::Smithy => &[(Tab::Buy, wide, "shop.tab.tools")],
+        MerchantKind::Smithy => &[
+            (Tab::Buy, layout.sell, "shop.tab.tools"),
+            (Tab::Upgrade, layout.buy, "shop.tab.upgrade"),
+        ],
     };
     for &(tab, rect, key) in tabs {
         let name = tr(key);

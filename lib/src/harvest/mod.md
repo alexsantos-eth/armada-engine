@@ -64,7 +64,7 @@ Lo que construyó el jugador no se recolecta con el botón de acción: lleva sus
 
 Lo que el HUD sabe de la recolección. Puro; se prueba en `hud_frame.test.rs`.
 
-- [`hud_frame`](hud_frame.rs) — El fotograma del HUD: cada slot con id, nombre y cantidad; la acción del `HarvestStatus` con herramienta (`Talar`/`axe`, `Picar`/`pickaxe`, `Atrapar`/`net`, `Recoger`/`hand`, según la regla; un aparato como la brújula o el reloj no recolecta y cuenta como mano); el progreso en centésimas mientras se trabaja, el punto arriba del jugador donde satan y el material que va a soltar (el primer rendimiento del target, nombre del `ItemDef`); de la nota solo pasa «Inventario lleno», porque las ganancias van aparte.
+- [`hud_frame`](hud_frame.rs) — El fotograma del HUD: cada slot con id, nombre y cantidad; la acción del `HarvestStatus` con herramienta (`Talar`/`axe`, `Picar`/`pickaxe`, `Atrapar`/`net`, `Desguazar`/`hammer`, `Recoger`/`hand`, según la regla; un aparato como la brújula o el reloj no recolecta y cuenta como mano); el progreso en centésimas mientras se trabaja, el punto arriba del jugador donde satan y el material que va a soltar (el primer rendimiento del target, nombre del `ItemDef`); de la nota solo pasa «Inventario lleno», porque las ganancias van aparte.
   - Firma: `pub(crate) fn hud_frame( carried: &Carried, items: &ItemCatalog, status: &HarvestStatus, note: Option<&str>, touch: bool, progress_at: Option<(f32, f32)>, trades: bool, ) -> UiFrame {`
 - [`gains`](hud_frame.rs) — Una ganancia por depósito en un slot, con su índice, el ítem, la cantidad y el punto de salida.
   - Firma: `pub(crate) fn gains(stacks: &[StackGain], items: &ItemCatalog, at: (f32, f32)) -> Vec<UiGain> {`

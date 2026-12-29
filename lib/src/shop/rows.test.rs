@@ -26,6 +26,7 @@ fn the_sell_tab_lists_what_is_carried_and_paid_for() {
     let wallet = Wallet::default();
     let stock = ShopStock {
         kind: MerchantKind::Market,
+        focus: &[],
         carried: &carried,
         wallet: &wallet,
         market: &market,
@@ -60,6 +61,7 @@ fn the_buy_tab_shows_the_shelf_and_greys_out_what_cannot_be_bought() {
     let wallet = Wallet::with(0);
     let stock = ShopStock {
         kind: MerchantKind::Smithy,
+        focus: &[],
         carried: &carried,
         wallet: &wallet,
         market: &market,
@@ -94,6 +96,7 @@ fn choosing_a_row_trades_and_says_so() {
     let mut wallet = Wallet::default();
     let stock = ShopStock {
         kind: MerchantKind::Market,
+        focus: &[],
         carried: &carried,
         wallet: &wallet,
         market: &market,
@@ -143,6 +146,7 @@ fn a_market_sells_materials_and_a_smithy_sells_tools() {
     let mut wallet = Wallet::with(1000);
     let stock = |kind, carried, wallet| ShopStock {
         kind,
+        focus: &[],
         carried,
         wallet,
         market: &market,
@@ -178,4 +182,69 @@ fn a_tool_row_names_its_level_and_its_perk() {
     assert_eq!(tool_detail(axe, 2), "Level 2 - You have 2 - Area strike");
     let plain = items.tool("flint_axe").unwrap();
     assert_eq!(tool_detail(plain, 0), "Level 1");
+}
+
+#[test]
+fn a_workshop_shelves_its_families_and_the_basics_and_upgrades_what_is_carried() {
+    let (items, economy) = world();
+    let market = market(&economy);
+    let mut carried = Carried::starting(6, &items);
+    carried.toolbelt.give("flint_axe", &items);
+    carried.toolbelt.give("fiber_net", &items);
+    carried.inventory.add("bone", 3, &items);
+    carried.inventory.add("wood", 4, &items);
+    let wallet = Wallet::with(500);
+    let sawmill = [iso::items::ToolKind::Axe];
+    let stock = ShopStock {
+        kind: MerchantKind::Smithy,
+        focus: &sawmill,
+        carried: &carried,
+        wallet: &wallet,
+        market: &market,
+        economy: &economy,
+        items: &items,
+    };
+    for row in rows(Tab::Buy, &stock) {
+        let tool = items.tool(&row.icon).unwrap();
+        assert!(
+            tool.kind == iso::items::ToolKind::Axe || economy.is_basic(&tool.id),
+            "{}",
+            tool.id
+        );
+    }
+    let upgrades = rows(Tab::Upgrade, &stock);
+    assert_eq!(upgrades.len(), 1, "the net is for the net loft");
+    assert_eq!(upgrades[0].icon, "bone_axe");
+    assert!(upgrades[0].enabled);
+    assert_eq!(upgrades[0].detail, "3 Bone, 4 Log");
+}
+
+#[test]
+fn choosing_an_upgrade_swaps_the_tool_and_says_so() {
+    let (items, economy) = world();
+    let market = market(&economy);
+    let mut carried = Carried::starting(6, &items);
+    carried.toolbelt.give("flint_axe", &items);
+    carried.inventory.add("bone", 3, &items);
+    carried.inventory.add("wood", 4, &items);
+    let mut wallet = Wallet::with(500);
+    let row = ShopRow {
+        action: RowAction::Upgrade {
+            tool: "flint_axe".to_owned(),
+        },
+        icon: "bone_axe".to_owned(),
+        name: String::new(),
+        detail: String::new(),
+        coins: 20,
+        enabled: true,
+        note: None,
+    };
+    let said = trade(&row, &mut carried, &mut wallet, &market, &economy, &items).unwrap();
+    assert_eq!(said.text, "Upgraded to Bone axe");
+    assert_eq!(said.coins, 20);
+    assert_eq!(carried.toolbelt.tools(), ["bone_axe"]);
+    assert_eq!(
+        trade(&row, &mut carried, &mut wallet, &market, &economy, &items),
+        Err("No longer for sale".to_owned())
+    );
 }

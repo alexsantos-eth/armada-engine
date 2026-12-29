@@ -1,0 +1,153 @@
+{
+  "world": "procedural",
+  "window": [
+    1280,
+    800
+  ],
+  "zoom": 2.6,
+  "phase": "day",
+  "centre": [
+    -12,
+    142
+  ],
+  "player": [
+    -13,
+    142
+  ],
+  "tools": [
+    "flint_axe",
+    "fiber_net"
+  ],
+  "carry": [
+    {
+      "item": "wood",
+      "amount": 14
+    },
+    {
+      "item": "bone",
+      "amount": 4
+    },
+    {
+      "item": "fiber",
+      "amount": 12
+    },
+    {
+      "item": "leaf",
+      "amount": 6
+    },
+    {
+      "item": "stone",
+      "amount": 4
+    }
+  ],
+  "wallet": 300,
+  "edits": [
+    {
+      "surface": {
+        "at": [
+          -13,
+          141
+        ],
+        "material": "grass"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          -13,
+          141
+        ],
+        "blueprint": "sawmill"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          -5,
+          141
+        ],
+        "material": "grass"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          -5,
+          141
+        ],
+        "blueprint": "net_loft"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          -5,
+          142
+        ],
+        "material": "grass"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          -4,
+          141
+        ],
+        "blueprint": "flower_bed"
+      }
+    }
+  ],
+  "steps": [
+    "settle",
+    {
+      "trade": "open"
+    },
+    {
+      "shot": "workshops-0-sawmill-tools.png"
+    },
+    {
+      "trade": "buy"
+    },
+    {
+      "shot": "workshops-1-sawmill-upgrade.png"
+    },
+    {
+      "trade": "confirm"
+    },
+    {
+      "wait": {
+        "frames": 20
+      }
+    },
+    {
+      "shot": "workshops-2-upgraded.png"
+    },
+    {
+      "trade": "close"
+    },
+    {
+      "teleport": [
+        -6,
+        142
+      ]
+    },
+    {
+      "wait": {
+        "frames": 30
+      }
+    },
+    {
+      "trade": "open"
+    },
+    {
+      "shot": "workshops-3-net-loft-tools.png"
+    },
+    {
+      "trade": "buy"
+    },
+    {
+      "shot": "workshops-4-net-loft-upgrade.png"
+    }
+  ],
+  "out": "shots-workshops"
+}

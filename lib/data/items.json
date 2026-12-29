@@ -243,40 +243,124 @@
       "id": "flint_axe",
       "name": "Hacha de pedernal",
       "kind": "axe",
-      "tier": 1
+      "tier": 1,
+      "upgrade": {
+        "to": "bone_axe",
+        "coins": 20,
+        "needs": [
+          {
+            "item": "bone",
+            "amount": 3
+          },
+          {
+            "item": "wood",
+            "amount": 4
+          }
+        ]
+      }
     },
     {
       "id": "stone_pickaxe",
       "name": "Pico de piedra",
       "kind": "pickaxe",
-      "tier": 1
+      "tier": 1,
+      "upgrade": {
+        "to": "copper_pickaxe",
+        "coins": 70,
+        "needs": [
+          {
+            "item": "copper_ore",
+            "amount": 4
+          },
+          {
+            "item": "stone",
+            "amount": 4
+          }
+        ]
+      }
     },
     {
       "id": "fiber_net",
       "name": "Red de fibra",
       "kind": "net",
-      "tier": 1
+      "tier": 1,
+      "upgrade": {
+        "to": "vine_trap",
+        "coins": 15,
+        "needs": [
+          {
+            "item": "fiber",
+            "amount": 8
+          },
+          {
+            "item": "leaf",
+            "amount": 4
+          }
+        ]
+      }
     },
     {
       "id": "bone_axe",
       "name": "Hacha de hueso",
       "kind": "axe",
       "tier": 2,
-      "perk": "area"
+      "perk": "area",
+      "upgrade": {
+        "to": "horn_axe",
+        "coins": 80,
+        "needs": [
+          {
+            "item": "horn",
+            "amount": 3
+          },
+          {
+            "item": "wood",
+            "amount": 6
+          }
+        ]
+      }
     },
     {
       "id": "copper_pickaxe",
       "name": "Pico de cobre",
       "kind": "pickaxe",
       "tier": 3,
-      "perk": "double"
+      "perk": "double",
+      "upgrade": {
+        "to": "ember_pickaxe",
+        "coins": 160,
+        "needs": [
+          {
+            "item": "ember",
+            "amount": 3
+          },
+          {
+            "item": "copper_ore",
+            "amount": 3
+          }
+        ]
+      }
     },
     {
       "id": "vine_trap",
       "name": "Trampa de bejuco",
       "kind": "net",
       "tier": 2,
-      "perk": "magnet"
+      "perk": "magnet",
+      "upgrade": {
+        "to": "copper_hook",
+        "coins": 90,
+        "needs": [
+          {
+            "item": "copper_ore",
+            "amount": 3
+          },
+          {
+            "item": "fiber",
+            "amount": 6
+          }
+        ]
+      }
     },
     {
       "id": "copper_hook",
@@ -433,7 +517,7 @@
         "ground_grove_burnt_y"
       ],
       "tool": "axe",
-      "tier": 5,
+      "tier": 3,
       "ticks": 120,
       "yields": [
         {
@@ -618,6 +702,357 @@
       ],
       "marked": true,
       "built": true
+    },
+    {
+      "blueprints": [
+        "tundra_pine",
+        "tundra_spruce",
+        "tundra_fir"
+      ],
+      "tool": "axe",
+      "tier": 1,
+      "ticks": 40,
+      "yields": [
+        {
+          "item": "wood",
+          "amount": 3
+        }
+      ]
+    },
+    {
+      "blueprints": [
+        "flag_post",
+        "gull_post",
+        "fish_rack",
+        "rowboat"
+      ],
+      "tool": "axe",
+      "tier": 1,
+      "ticks": 30,
+      "yields": [
+        {
+          "item": "wood",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "blueprints": [
+        "abandoned_cart_x",
+        "abandoned_cart_y"
+      ],
+      "tool": "axe",
+      "tier": 2,
+      "ticks": 50,
+      "yields": [
+        {
+          "item": "wood",
+          "amount": 3
+        },
+        {
+          "item": "fiber",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "blueprints": [
+        "wreck_x",
+        "wreck_y"
+      ],
+      "tool": "axe",
+      "tier": 2,
+      "ticks": 70,
+      "yields": [
+        {
+          "item": "wood",
+          "amount": 5
+        }
+      ]
+    },
+    {
+      "blueprints": [
+        "pebble_field",
+        "stone_garden"
+      ],
+      "tool": "pickaxe",
+      "tier": 1,
+      "ticks": 25,
+      "yields": [
+        {
+          "item": "stone",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "blueprints": [
+        "tundra_rock_2",
+        "collapsed_wall"
+      ],
+      "tool": "pickaxe",
+      "tier": 1,
+      "ticks": 55,
+      "yields": [
+        {
+          "item": "stone",
+          "amount": 5
+        }
+      ]
+    },
+    {
+      "blueprints": [
+        "cairn",
+        "village_cairn"
+      ],
+      "tool": "pickaxe",
+      "tier": 1,
+      "ticks": 40,
+      "yields": [
+        {
+          "item": "stone",
+          "amount": 3
+        }
+      ]
+    },
+    {
+      "blueprints": [
+        "runestone",
+        "runestone_pair",
+        "runestone_fallen"
+      ],
+      "tool": "pickaxe",
+      "tier": 3,
+      "ticks": 90,
+      "yields": [
+        {
+          "item": "stone",
+          "amount": 6
+        }
+      ]
+    },
+    {
+      "blueprints": [
+        "old_well",
+        "stone_shrine"
+      ],
+      "tool": "pickaxe",
+      "tier": 3,
+      "ticks": 80,
+      "yields": [
+        {
+          "item": "stone",
+          "amount": 7
+        }
+      ]
+    },
+    {
+      "blueprints": [
+        "runestone_tall",
+        "runestone_circle"
+      ],
+      "tool": "pickaxe",
+      "tier": 4,
+      "ticks": 120,
+      "yields": [
+        {
+          "item": "stone",
+          "amount": 9
+        }
+      ]
+    },
+    {
+      "blueprints": [
+        "barrow_entrance_x",
+        "barrow_entrance_y"
+      ],
+      "tool": "pickaxe",
+      "tier": 4,
+      "ticks": 120,
+      "yields": [
+        {
+          "item": "stone",
+          "amount": 6
+        }
+      ]
+    },
+    {
+      "blueprints": [
+        "flower_bed",
+        "flower_bed_2"
+      ],
+      "tool": "net",
+      "tier": 1,
+      "ticks": 15,
+      "yields": [
+        {
+          "item": "fiber",
+          "amount": 3
+        }
+      ]
+    },
+    {
+      "blueprints": [
+        "tundra_bush",
+        "tundra_bush_2"
+      ],
+      "tool": "net",
+      "tier": 2,
+      "ticks": 20,
+      "yields": [
+        {
+          "item": "leaf",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "blueprints": [
+        "peat_puddle"
+      ],
+      "tool": "net",
+      "tier": 2,
+      "ticks": 25,
+      "yields": [
+        {
+          "item": "fiber",
+          "amount": 3
+        }
+      ]
+    },
+    {
+      "blueprints": [
+        "skull_helmet"
+      ],
+      "tool": "hammer",
+      "tier": 1,
+      "ticks": 25,
+      "yields": [
+        {
+          "item": "bone",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "blueprints": [
+        "skull_pole"
+      ],
+      "tool": "hammer",
+      "tier": 1,
+      "ticks": 30,
+      "yields": [
+        {
+          "item": "wood",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "blueprints": [
+        "flower_meadow"
+      ],
+      "tool": "net",
+      "tier": 2,
+      "ticks": 20,
+      "yields": [
+        {
+          "item": "fiber",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "blueprints": [
+        "grass_meadow",
+        "grass_dry"
+      ],
+      "tool": "net",
+      "tier": 1,
+      "ticks": 15,
+      "yields": [
+        {
+          "item": "fiber",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "blueprints": [
+        "menhir",
+        "village_menhir"
+      ],
+      "tool": "pickaxe",
+      "tier": 3,
+      "ticks": 90,
+      "yields": [
+        {
+          "item": "stone",
+          "amount": 5
+        }
+      ]
+    },
+    {
+      "blueprints": [
+        "battle_spears"
+      ],
+      "tool": "hammer",
+      "tier": 1,
+      "ticks": 30,
+      "yields": [
+        {
+          "item": "bone",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "blueprints": [
+        "ruined_forge"
+      ],
+      "tool": "hammer",
+      "tier": 1,
+      "ticks": 45,
+      "yields": [
+        {
+          "item": "stone",
+          "amount": 3
+        },
+        {
+          "item": "wood",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "blueprints": [
+        "excavation_pit"
+      ],
+      "tool": "pickaxe",
+      "tier": 1,
+      "ticks": 40,
+      "yields": [
+        {
+          "item": "stone",
+          "amount": 3
+        }
+      ]
+    },
+    {
+      "blueprints": [
+        "burial_mound_x",
+        "burial_mound_y",
+        "shield_grave"
+      ],
+      "tool": "pickaxe",
+      "tier": 3,
+      "ticks": 70,
+      "yields": [
+        {
+          "item": "stone",
+          "amount": 4
+        }
+      ]
     }
   ]
 }
