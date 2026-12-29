@@ -375,9 +375,10 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
             }
             game.clay_hud
                 .keep_one_menu(menu_up, game.editor_menu_open());
-            game.clay_hud.menu_up = game.menu_open() && !game.clay_hud.inventory_open;
+            game.clay_hud.menu_up =
+                game.toasts.clears_hud() || game.menu_open() && !game.clay_hud.inventory_open;
             game.draw_combat_bars(skin);
-            if let Some(chip) = game.guide_chip().filter(|_| !game.menu_open()) {
+            if let Some(chip) = game.guide_chip().filter(|_| !game.hud_cleared()) {
                 crate::ui::draw_guide(skin, &chip);
             }
             crate::ui::draw_clay_hud(skin, &game.clay_hud, &frame, &layout);
@@ -485,7 +486,7 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
 
         crate::testbed::write_shots(&mut game, &view.shots);
 
-        if game.touch.visible() && !game.menu_open() && game.held_share.is_none() && !hud_away {
+        if game.touch.visible() && !game.hud_cleared() && game.held_share.is_none() && !hud_away {
             match game.clay_skin.as_ref() {
                 Some(skin) => crate::ui::draw_clay_stick(
                     skin,

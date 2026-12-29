@@ -107,7 +107,7 @@ El HUD del minijuego espacial, con las piezas del kit (no inventa formas ni colo
 
 ### `scrim.rs`
 
-El método único de los menús: toda ventana (tienda, mochila, mejoras, niveles de una estructura, menú del editor) cuenta en `Game::menu_open`, y eso fija a la vez tres cosas. El mundo se desenfoca (`rendering::backdrop`), `draw_scrim` lo vela con el mismo oscuro (`SCRIM_ALPHA`, que sube y baja con el desenfoque, nunca un rectángulo propio de cada menú) y el resto de la interfaz se aparta: con cualquier menú que no sea la mochila `ClayHud::menu_up` oculta el HUD, y se ocultan la guía, la cartera, las barras y el stick táctil. La mochila conserva su botón para cerrarla. Un menú nuevo solo debe sumarse a `Game::menu_open`; no dibuja su propio fondo.
+El método único de los menús: toda ventana (tienda, mochila, mejoras, niveles de una estructura, menú del editor) cuenta en `Game::menu_open`, y eso fija a la vez tres cosas. El mundo se desenfoca (`rendering::backdrop`), `draw_scrim` lo vela con el mismo oscuro (`SCRIM_ALPHA`, que sube y baja con el desenfoque, nunca un rectángulo propio de cada menú) y el resto de la interfaz se aparta: con cualquier menú que no sea la mochila `ClayHud::menu_up` oculta el HUD, y se ocultan la guía, la cartera, las barras y el stick táctil. La mochila conserva su botón para cerrarla. El aviso de horda (`Toast::clearing_hud`: «se acerca» y la del rey) aparta la misma interfaz mientras se ve (`Game::hud_cleared`, `Toasts::clears_hud`), pero sin velo ni desenfoque. Un menú nuevo solo debe sumarse a `Game::menu_open`; no dibuja su propio fondo.
 
 - [`draw_scrim`](scrim.rs) — Pinta el velo oscuro sobre el mundo, tan fuerte como el desenfoque.
 - [`scrim_alpha`](scrim.rs) — La opacidad del velo para un desenfoque dado.

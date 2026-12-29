@@ -155,6 +155,11 @@ impl Game {
             || self.combat.owned.menu.is_some()
     }
 
+    /// Whether the rest of the interface is hidden: behind a menu, or while an alert toast shows.
+    pub(crate) fn hud_cleared(&self) -> bool {
+        self.menu_open() || self.toasts.clears_hud()
+    }
+
     /// Whether the editor's panel is open.
     pub(crate) fn editor_menu_open(&self) -> bool {
         self.maker
@@ -388,7 +393,7 @@ impl Game {
     /// Paints the economy over the HUD: the wallet, unless a panel covers its place, and the shop.
     pub(crate) fn draw_economy(&self, skin: &ClaySkin) {
         let open = self.shop_frame();
-        if shows_wallet(self.wallet.coins(), self.menu_open()) {
+        if shows_wallet(self.wallet.coins(), self.hud_cleared()) {
             let goal = self.goal_view();
             crate::ui::draw_wallet(skin, self.wallet.coins(), goal.as_ref());
         }
