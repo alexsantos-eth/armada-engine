@@ -52,6 +52,7 @@
     "axe": "Chop",
     "pickaxe": "Mine",
     "net": "Catch",
+    "hammer": "Salvage",
     "hand": "Gather",
     "trade": "Trade"
   },
@@ -59,12 +60,16 @@
     "tab": {
       "sell": "Sell",
       "buy": "Buy",
-      "tools": "Tools"
+      "tools": "Tools",
+      "upgrade": "Upgrade"
     },
     "empty": {
       "sell": "You carry nothing that sells",
-      "buy": "Nothing left on the shelf"
+      "buy": "Nothing left on the shelf",
+      "upgrade": "Nothing here to upgrade"
     },
+    "upgraded": "Upgraded to %{name}",
+    "upgrade_to": "To %{name}",
     "owned": "You have %{count}",
     "level": "Level %{tier}",
     "level_owned": "Level %{tier} - You have %{count}",
@@ -74,7 +79,8 @@
       "nothing_to_sell": "Nothing to sell",
       "not_for_sale": "No longer for sale",
       "too_poor": "Not enough coins",
-      "no_room": "The backpack is full"
+      "no_room": "The backpack is full",
+      "missing": "Missing materials"
     },
     "perk": {
       "area": "Area strike",
@@ -409,6 +415,8 @@
     "mushrooms": "Mushrooms",
     "stall": "Shop",
     "smithy": "Smithy",
+    "sawmill": "Sawmill",
+    "net_loft": "Net loft",
     "healer": "Healer's house",
     "boathouse": "Boathouse",
     "watchtower": "Watchtower",

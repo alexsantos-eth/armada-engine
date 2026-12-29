@@ -106,7 +106,7 @@
     "tree_2": 0.8,
     "tree_3": 0.8
   },
-  "musts": ["market_stall", "smithy"],
+  "musts": ["market_stall", "smithy", "sawmill", "net_loft"],
   "zones": [
     {
       "id": "center",
@@ -274,6 +274,8 @@
       },
       "lots": {
         "smithy": 1.0,
+        "sawmill": 0.6,
+        "net_loft": 0.6,
         "healer_hut": 1.0
       },
       "greens": 1.2

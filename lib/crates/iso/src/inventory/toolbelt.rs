@@ -57,6 +57,17 @@ impl Toolbelt {
         true
     }
 
+    /// Removes one unit of the tool `id`, and says whether there was one.
+    pub fn take(&mut self, id: &str) -> bool {
+        match self.tools.iter().position(|tool| tool == id) {
+            Some(index) => {
+                self.tools.remove(index);
+                true
+            }
+            None => false,
+        }
+    }
+
     /// The best tool carried of `kind`: the highest tier, the one gained first among equals.
     pub fn best<'a>(&self, kind: ToolKind, items: &'a ItemCatalog) -> Option<&'a ToolDef> {
         self.tools

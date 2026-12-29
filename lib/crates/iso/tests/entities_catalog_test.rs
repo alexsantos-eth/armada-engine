@@ -105,7 +105,7 @@ fn entity_catalog_blueprint_count_matches_the_catalog() {
         .get("entities")
         .and_then(|v| v.as_array())
         .expect("entities array");
-    assert_eq!(entities.len(), 260, "the catalog carries 260 blueprints");
+    assert_eq!(entities.len(), 262, "the catalog carries 262 blueprints");
 }
 
 #[test]

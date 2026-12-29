@@ -26,6 +26,8 @@
     { "id": "workshops", "entries": [
       {"id": "stall", "looks": ["market_stall"], "cost": [{"item": "wood", "amount": 30}, {"item": "leaf", "amount": 24}, {"item": "fiber", "amount": 16}]},
       {"id": "smithy", "looks": ["smithy"], "cost": [{"item": "wood", "amount": 36}, {"item": "stone", "amount": 40}, {"item": "copper_ore", "amount": 4}]},
+      {"id": "sawmill", "looks": ["sawmill"], "cost": [{"item": "wood", "amount": 40}, {"item": "stone", "amount": 20}]},
+      {"id": "net_loft", "looks": ["net_loft"], "cost": [{"item": "wood", "amount": 24}, {"item": "fiber", "amount": 30}, {"item": "leaf", "amount": 20}]},
       {"id": "healer", "looks": ["healer_hut"], "cost": [{"item": "wood", "amount": 24}, {"item": "stone", "amount": 30}, {"item": "leaf", "amount": 40}, {"item": "mushroom", "amount": 6}]},
       {"id": "boathouse", "looks": ["boathouse_x", "boathouse_y"], "cost": [{"item": "wood", "amount": 60}, {"item": "leaf", "amount": 30}]},
       {"id": "watchtower", "looks": ["watchtower"], "cost": [{"item": "wood", "amount": 24}, {"item": "stone", "amount": 50}]}

@@ -52,6 +52,8 @@ El inventario no decide qué se recolecta ni cuándo: eso es `iso::harvest`. Las
   - Firma: `pub fn restore(saved: Vec<String>, items: &ItemCatalog) -> (Self, Vec<String>) {`
 - [`Toolbelt::tools`](toolbelt.rs) — Los ids de las herramientas que lleva, en el orden en que las ganó.
   - Firma: `pub fn tools(&self) -> &[String] {`
+- [`Toolbelt::take`](toolbelt.rs) — Quita una unidad de la herramienta y dice si la había (al mejorarla).
+  - Firma: `pub fn take(&mut self, id: &str) -> bool {`
 - [`Toolbelt::give`](toolbelt.rs) — Añade una herramienta y dice si era nueva y está declarada.
   - Firma: `pub fn give(&mut self, id: &str, items: &ItemCatalog) -> bool {`
 - [`Toolbelt::best`](toolbelt.rs) — La mejor herramienta que lleva de un tipo (nivel más alto; entre iguales, la primera que ganó): la que el jugador empuña.

@@ -163,3 +163,47 @@ fn buying_a_material_needs_room() {
     );
     assert_eq!(wallet.coins(), 10);
 }
+
+fn forge() -> (Toolbelt, Inventory, Wallet, ItemCatalog) {
+    let items = crate::items::parse_items(
+        include_str!("../../../../data/items.json"),
+        &serde_json::from_str(include_str!("../../../../data/entities.json")).unwrap(),
+    )
+    .unwrap();
+    let mut belt = Toolbelt::default();
+    belt.give("flint_axe", &items);
+    (belt, Inventory::new(8), Wallet::with(100), items)
+}
+
+#[test]
+fn an_upgrade_swaps_the_tool_and_takes_its_materials_and_coins() {
+    let (mut belt, mut pack, mut wallet, items) = forge();
+    pack.add("bone", 3, &items);
+    pack.add("wood", 4, &items);
+    let made = upgrade_tool(&mut belt, &mut pack, &mut wallet, &items, "flint_axe");
+    assert_eq!(made, Ok("bone_axe".to_owned()));
+    assert_eq!(belt.tools(), ["bone_axe"]);
+    assert_eq!(pack.count("bone"), 0);
+    assert_eq!(wallet.coins(), 80);
+}
+
+#[test]
+fn an_upgrade_needs_the_materials_the_coins_and_the_tool() {
+    let (mut belt, mut pack, mut wallet, items) = forge();
+    assert_eq!(
+        upgrade_tool(&mut belt, &mut pack, &mut wallet, &items, "flint_axe"),
+        Err(TradeError::MissingMaterials)
+    );
+    pack.add("bone", 3, &items);
+    pack.add("wood", 4, &items);
+    let mut poor = Wallet::with(5);
+    assert_eq!(
+        upgrade_tool(&mut belt, &mut pack, &mut poor, &items, "flint_axe"),
+        Err(TradeError::TooPoor)
+    );
+    assert_eq!(
+        upgrade_tool(&mut belt, &mut pack, &mut wallet, &items, "stone_pickaxe"),
+        Err(TradeError::NotOffered)
+    );
+    assert_eq!(belt.tools(), ["flint_axe"]);
+}

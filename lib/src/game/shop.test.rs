@@ -56,7 +56,7 @@ fn row(enabled: bool, note: Option<&'static str>) -> ShopRow {
         detail: String::new(),
         coins: 3,
         enabled,
-        note,
+        note: note.map(str::to_owned),
     }
 }
 

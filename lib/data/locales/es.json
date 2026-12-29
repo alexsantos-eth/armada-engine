@@ -52,6 +52,7 @@
     "axe": "Talar",
     "pickaxe": "Picar",
     "net": "Atrapar",
+    "hammer": "Desguazar",
     "hand": "Recoger",
     "trade": "Comerciar"
   },
@@ -59,12 +60,16 @@
     "tab": {
       "sell": "Vender",
       "buy": "Comprar",
-      "tools": "Herramientas"
+      "tools": "Herramientas",
+      "upgrade": "Mejorar"
     },
     "empty": {
       "sell": "No llevas nada que se venda",
-      "buy": "No queda nada en el estante"
+      "buy": "No queda nada en el estante",
+      "upgrade": "Aquí no hay nada que mejorar"
     },
+    "upgraded": "Mejoraste a %{name}",
+    "upgrade_to": "A %{name}",
     "owned": "Tienes %{count}",
     "level": "Nivel %{tier}",
     "level_owned": "Nivel %{tier} - Tienes %{count}",
@@ -74,7 +79,8 @@
       "nothing_to_sell": "No hay nada que vender",
       "not_for_sale": "Ya no está en venta",
       "too_poor": "Faltan monedas",
-      "no_room": "La mochila está llena"
+      "no_room": "La mochila está llena",
+      "missing": "Faltan materiales"
     },
     "perk": {
       "area": "Golpe en área",
@@ -409,6 +415,8 @@
     "mushrooms": "Setas",
     "stall": "Tienda",
     "smithy": "Herrería",
+    "sawmill": "Aserradero",
+    "net_loft": "Taller de redes",
     "healer": "Casa de curación",
     "boathouse": "Embarcadero",
     "watchtower": "Torre vigía",

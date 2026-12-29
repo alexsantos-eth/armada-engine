@@ -30,7 +30,7 @@ pub(crate) fn economy_json() -> &'static str {
         "stock": ["wood", "stone"],
         "buyMarkup": 200,
         "planetSpread": 20,
-        "catalogSize": 2,
+        "catalogSize": 1,
         "prices": [
             { "item": "wood", "coins": 2 },
             { "item": "stone", "coins": 3 },
@@ -73,7 +73,8 @@ fn the_fixture_parses() {
     assert_eq!(economy.base_price("stone"), Some(3));
     assert_eq!(economy.base_price("fiber"), None);
     assert_eq!(economy.goods().len(), 3);
-    assert_eq!(economy.catalog_size(), 2);
+    assert_eq!(economy.catalog_size(), 1);
+    assert_eq!(economy.workshop_focus("smithy"), []);
 }
 
 #[test]
@@ -120,7 +121,26 @@ fn every_smithy_sells_the_first_tools_and_the_wreck_pays_for_them() {
             .map(|yields| yields.amount * market.sell_price(&economy, &yields.item).unwrap())
             .sum();
         assert!(first <= wreck, "seed {seed}: {first} over {wreck}");
-        assert_eq!(market.offers().len(), economy.catalog_size() + 2);
+        let basics = economy
+            .goods()
+            .iter()
+            .filter(|good| economy.is_basic(&good.tool))
+            .count();
+        let mut shelved = 0;
+        for kind in [
+            crate::items::ToolKind::Axe,
+            crate::items::ToolKind::Pickaxe,
+            crate::items::ToolKind::Net,
+            crate::items::ToolKind::Hammer,
+        ] {
+            let family = economy
+                .goods()
+                .iter()
+                .filter(|good| good.kind == Some(kind) && !economy.is_basic(&good.tool))
+                .count();
+            shelved += family.min(economy.catalog_size());
+        }
+        assert_eq!(market.offers().len(), basics + shelved);
     }
 }
 
@@ -276,4 +296,35 @@ fn a_market_sells_its_stock_dearer_than_it_buys() {
     assert_eq!(market.buy_price(&economy, "wood"), Some(scaled(sell, 200)));
     assert!(market.buy_price(&economy, "wood") > Some(sell));
     assert_eq!(market.buy_price(&economy, "copper_ore"), None);
+}
+
+#[test]
+fn a_workshop_may_deal_in_some_families_only() {
+    let entities: EntityCatalog =
+        serde_json::from_str(include_str!("../../../../data/entities.json")).unwrap();
+    let items = parse_items(include_str!("../../../../data/items.json"), &entities).unwrap();
+    let economy = parse_economy(
+        include_str!("../../../../data/economy.json"),
+        &items,
+        &entities,
+    )
+    .unwrap();
+    assert_eq!(
+        economy.workshop_focus("sawmill"),
+        [crate::items::ToolKind::Axe]
+    );
+    assert_eq!(
+        economy.merchant_kind("net_loft"),
+        Some(MerchantKind::Smithy)
+    );
+    assert!(economy.workshop_focus("market_stall").is_empty());
+}
+
+#[test]
+fn a_focus_on_something_that_is_no_workshop_is_refused() {
+    let json = with(|json| json["focus"] = serde_json::json!({ "tree": ["axe"] }));
+    assert_eq!(
+        parse(&json),
+        Err(EconomyError::FocusOutsideWorkshops { id: "tree".into() })
+    );
 }
