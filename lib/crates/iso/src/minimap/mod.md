@@ -4,7 +4,7 @@ El terreno alrededor del jugador como una cuadrícula de celdas que el HUD pinta
 
 `MapGrid::sample(centre, radius, column)` lee las columnas a `radius` del centro a través de `column` (en el juego, `ChunkManager::column_at`, que responde `None` en un chunk sin descubrir). Cada celda es `MapCell::Outside` (fuera del borde redondo), `Unseen` (chunk sin descubrir) o `Land` (material y elevación de la superficie). Las filas van de arriba abajo: a la derecha es `+x` del mundo y abajo es `-y`, de modo que girar el mapa un octavo de vuelta da la vista isométrica del juego.
 
-`MapCell::Land` lleva también `snowy` (la columna está en un bioma nevado, donde su hierba es nieve). `marks_around` elige los edificios (mercados, herrerías, la nave y las torres que construyó el jugador, según `MarkKind`) a `radius` del centro como `MapMark` con su desplazamiento en columnas. `MarkKind::of_structure` dice qué estructuras tienen marca: solo torres y tótems.
+`MapCell::Land` lleva también `snowy` (la columna está en un bioma nevado, donde su hierba es nieve). `marks_around` elige los edificios (mercados, herrerías, la nave y las torres que construyó el jugador, según `MarkKind`) a `radius` del centro como `MapMark` con su desplazamiento en columnas. `MarkKind::of_structure` dice qué estructuras tienen marca: cada torre y tótem la suya (dardos, catapulta, llama, resina y ámbar).
 
 ## Catálogo de API pública
 
@@ -26,7 +26,7 @@ El terreno alrededor del jugador como una cuadrícula de celdas que el HUD pinta
 
 ### `marks.rs`
 
-- [`MarkKind`](marks.rs) — Lo que representa una marca: mercado, herrería, nave o torre.
+- [`MarkKind`](marks.rs) — Lo que representa una marca: mercado, herrería, nave o una de las cinco torres.
 - [`MapMark`](marks.rs) — Un edificio en el mapa: columnas desde el centro y su `MarkKind`.
 - [`marks_around`](marks.rs) — Los edificios dentro del borde redondo.
   - Firma: `pub fn marks_around( centre: (i32, i32), radius: i32, buildings: impl IntoIterator<Item = ((i32, i32), MarkKind)>, ) -> Vec<MapMark> {`

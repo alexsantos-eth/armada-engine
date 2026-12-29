@@ -12,66 +12,64 @@
     10,
     13
   ],
-  "carry": [
-    {
-      "item": "wood",
-      "amount": 90
-    },
-    {
-      "item": "stone",
-      "amount": 90
-    },
-    {
-      "item": "fiber",
-      "amount": 40
-    }
-  ],
   "out": "shots",
   "maxFrames": 900,
   "steps": [
     "settle",
     {
-      "walk": {
-        "dir": [
-          1,
-          0
-        ],
-        "frames": 14
+      "raid": {
+        "build": {
+          "kind": "dart_tower",
+          "at": [
+            12,
+            14
+          ]
+        }
       }
     },
     {
       "raid": {
-        "shelf": 0
+        "build": {
+          "kind": "boulder_tower",
+          "at": [
+            4,
+            9
+          ]
+        }
       }
     },
     {
       "raid": {
-        "row": 0
-      }
-    },
-    {
-      "wait": {
-        "frames": 30
-      }
-    },
-    {
-      "raid": "place"
-    },
-    {
-      "wait": {
-        "frames": 60
+        "build": {
+          "kind": "flame_tower",
+          "at": [
+            6,
+            14
+          ]
+        }
       }
     },
     {
       "raid": {
-        "hold": false
+        "build": {
+          "kind": "resin_totem",
+          "at": [
+            11,
+            7
+          ]
+        }
       }
     },
     {
-      "teleport": [
-        10,
-        4
-      ]
+      "raid": {
+        "build": {
+          "kind": "amber_spire",
+          "at": [
+            9,
+            12
+          ]
+        }
+      }
     },
     {
       "wait": {

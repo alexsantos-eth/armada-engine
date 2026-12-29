@@ -7,7 +7,11 @@ fn each_building_has_its_own_mark() {
     assert_eq!(mark_piece(MarkKind::Market), "market_mark");
     assert_eq!(mark_piece(MarkKind::Smithy), "smithy_mark");
     assert_eq!(mark_piece(MarkKind::Ship), "ship_mark");
-    assert_eq!(mark_piece(MarkKind::Tower), "tower_mark");
+    assert_eq!(mark_piece(MarkKind::DartTower), "dart_tower_mark");
+    assert_eq!(mark_piece(MarkKind::BoulderTower), "boulder_tower_mark");
+    assert_eq!(mark_piece(MarkKind::FlameTower), "flame_tower_mark");
+    assert_eq!(mark_piece(MarkKind::ResinTotem), "resin_totem_mark");
+    assert_eq!(mark_piece(MarkKind::AmberSpire), "amber_spire_mark");
 }
 
 #[test]
