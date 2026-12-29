@@ -240,7 +240,7 @@ impl Drops {
         self.collect_magnetic(feet, inventory, items, ticks, 1.0)
     }
 
-    /// Like [`Drops::collect`], with the magnet reaching `magnet` times its usual distance.
+    /// Like [`Drops::collect`], with the magnet reaching `magnet` times its usual reach (not for what won't fit).
     pub fn collect_magnetic(
         &mut self,
         feet: Feet,
@@ -255,7 +255,16 @@ impl Drops {
             if drop.wait > 0 {
                 continue;
             }
-            draw_in(drop, feet, ticks, MAGNET_REACH * magnet.max(1.0));
+            let room = inventory.fits(
+                &[HarvestYield {
+                    item: drop.item.clone(),
+                    amount: 1,
+                }],
+                items,
+            );
+            if room {
+                draw_in(drop, feet, ticks, MAGNET_REACH * magnet.max(1.0));
+            }
             let near = (drop.at.x - feet.at.x).hypot(drop.at.y - feet.at.y) <= PICKUP_REACH
                 && (drop.elevation - feet.elevation).abs() <= PICKUP_LEVEL_REACH;
             if !near {

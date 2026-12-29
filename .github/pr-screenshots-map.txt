@@ -74,7 +74,7 @@ lib/src/game/mode_choice*           | pr-loading-modes
 # Harvest, items, drops, economy
 lib/src/harvest/*                   | pr-harvest pr-harvest-drops pr-harvest-juice pr-drop-outline pr-chop-tools
 lib/crates/iso/src/harvest/*        | pr-harvest pr-harvest-drops pr-harvest-juice pr-tool-perks
-lib/crates/iso/src/drops/*          | pr-harvest-drops pr-drop-outline
+lib/crates/iso/src/drops/*          | pr-harvest-drops pr-drop-outline pr-pack-full
 lib/crates/iso/src/debris/*         | pr-debris-shadows pr-harvest
 lib/crates/iso/src/items/*          | pr-item-icons pr-tool-icons pr-pack-rarity
 lib/crates/iso/src/inventory/*      | pr-pack pr-pack-rarity

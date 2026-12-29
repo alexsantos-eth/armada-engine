@@ -45,7 +45,6 @@
     }
   },
   "hotbar": {
-    "full": "Backpack full",
     "gain": "+%{amount} %{name}"
   },
   "action": {

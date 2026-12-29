@@ -374,12 +374,8 @@ impl Game {
                 crate::harvest::hotbar::GAIN_NOTE_MS,
             ));
             self.unsaved_changes = true;
-        } else if collected.refused && self.gain_note.is_none() {
+        } else if collected.refused && self.clay_hud.shake_full() {
             self.audio.play(SoundEvent::InventoryFull);
-            self.gain_note = Some((
-                crate::harvest::hotbar::full_note(),
-                crate::harvest::hotbar::GAIN_NOTE_MS,
-            ));
         }
     }
 

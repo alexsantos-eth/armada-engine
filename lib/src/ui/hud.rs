@@ -78,9 +78,25 @@ pub(crate) struct ClayHud {
     pub(crate) dial: DialView,
     /// How many things can be built the player has not seen, and how long the backpack has shaken for them.
     pub(crate) news: (usize, Option<f64>),
+    /// How long the backpack has shaken because a pick-up did not fit.
+    full_ms: Option<f64>,
 }
 
 impl ClayHud {
+    /// Shakes the backpack for a pick-up that did not fit; tells whether it began (not while it still shakes).
+    pub(crate) fn shake_full(&mut self) -> bool {
+        let idle = self.full_shaking().is_none();
+        if idle {
+            self.full_ms = Some(0.0);
+        }
+        idle
+    }
+
+    /// How long the backpack has been shaking for a full inventory, while it does.
+    pub(crate) fn full_shaking(&self) -> Option<f64> {
+        self.full_ms
+    }
+
     /// Opens or closes the inventory panel from its key and returns the sound.
     pub(crate) fn toggle_inventory(&mut self) -> SoundEvent {
         self.inventory_open = !self.inventory_open;
@@ -226,6 +242,10 @@ impl ClayHud {
     /// Ages everything by `elapsed_ms`: landed flights hand their count to the slot and bump it, and a bubble.
     pub(crate) fn advance(&mut self, elapsed_ms: f64) {
         self.clock_ms += elapsed_ms;
+        self.full_ms = self
+            .full_ms
+            .map(|age| age + elapsed_ms)
+            .filter(|age| *age < crate::combat::SHAKE_MS);
         if let Some(bubble) = self.bubble.as_mut() {
             bubble.age_ms += elapsed_ms;
             if motion::bubble_done(bubble.age_ms) {
