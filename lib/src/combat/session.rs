@@ -804,6 +804,10 @@ impl Game {
 
     /// Says why nothing was built.
     pub(super) fn refuse_build(&mut self, key: &str) -> bool {
+        if let Some(session) = self.maker.as_mut().filter(|_| key == "build.no_room") {
+            session.refuse_place();
+            return false;
+        }
         self.refuse_with(iso::i18n::tr(key))
     }
 
@@ -938,16 +942,21 @@ impl Game {
         }
     }
 
+    /// Paints the outline and the buttons of what is being placed, while they show.
+    pub(crate) fn draw_place_buttons(&self, skin: &crate::ui::ClaySkin) {
+        if let (Some(placing), Some(layout)) = (self.combat.placing.as_ref(), self.place_layout()) {
+            let turns = self.plan_turns(&placing.plan);
+            let left = self.plans_left(&placing.plan);
+            crate::ui::draw_placing(skin, placing, (left, turns), &layout);
+        }
+    }
+
     /// Paints the bars of the fight, under every menu.
     pub(crate) fn draw_combat_bars(&self, skin: &crate::ui::ClaySkin) {
         if self.menu_open() || self.toasts.clears_hud() {
             return;
         }
-        if let (Some(placing), Some(layout)) = (self.combat.placing.as_ref(), self.place_layout()) {
-            let looks = placing.plan.looks(&self.building);
-            let left = self.plans_left(&placing.plan);
-            crate::ui::draw_placing(skin, placing, (left, looks > 1), &layout);
-        }
+        self.draw_place_buttons(skin);
         crate::ui::draw_bars(skin, &self.combat.bars);
         self.draw_owned(skin);
         if self.combat.xp_shown() {

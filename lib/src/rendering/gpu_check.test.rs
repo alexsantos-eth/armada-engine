@@ -203,6 +203,12 @@ fn gpu_checks_run_on_a_real_opengl_context() {
             ("the pr-maker-seeded scene plays", || {
                 play("pr-maker-seeded").boxed_local()
             }),
+            ("the pr-maker-placing scene plays", || {
+                play("pr-maker-placing").boxed_local()
+            }),
+            ("the pr-maker-placing-line scene plays", || {
+                play("pr-maker-placing-line").boxed_local()
+            }),
             ("the pr-maker-phone-tools scene plays", || {
                 play("pr-maker-phone-tools").boxed_local()
             }),

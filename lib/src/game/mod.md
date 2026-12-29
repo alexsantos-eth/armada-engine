@@ -4,7 +4,7 @@ Este dominio de cliente posee el juego en marcha: el arranque (`state.rs`), la c
 
 **Colisiones.** `ChunkGround::occupancy_at` da un obstáculo por cada cuadrado de `Entity::collision_squares`: una cerca trae el suyo y uno por cada lado al que se une.
 
-**Colocar una construcción:** mientras se elige sitio, `frame.rs` lo mueve con el jugador (`follow_placing`, que al confirmar lo aparta de ella), no deja recolectar y reserva sus dos botones para que el stick no los tome (`set_ui_blocks`).
+**Colocar una construcción:** mientras se elige sitio, `frame.rs` lo mueve con el jugador (`follow_placing`, que al confirmar lo aparta de ella), no deja recolectar y reserva sus botones para que el stick no los tome (`set_ui_blocks`). En el editor pasa lo mismo con la entidad en la mano (`update_editor_placing`, tras la sesión).
 
 **Perks de herramienta:** al terminar una recolección, `frame.rs` tala el objetivo con `fell` y, si se lleva una herramienta `area`, también los vecinos que `iso::harvest::area_targets` elige (cada uno con su rendimiento doblado si toca); el imán de `pick_up_drops` se estira con `magnet_factor`. Con la mochila llena lo que no cabe se queda en el suelo, sin imán, y `pick_up_drops` sacude la mochila del HUD (`ClayHud::shake_full`) con el sonido `InventoryFull`, sin aviso de texto. Un taller abre la tienda con el enfoque de sus familias de herramientas (`Shop::focus`, de `economy.json`) y la pestaña «Mejorar». La meta sale de `goal_view` (`shop.rs`): la herramienta más barata del herrero que aún no se lleva, como icono y barra fina dentro de la cartera (visible desde la primera moneda).
 

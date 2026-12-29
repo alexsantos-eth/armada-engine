@@ -63,8 +63,10 @@ scripts/run-native.sh run --locked -- --maker
 El panel de la derecha tiene las siete herramientas; también se eligen con las teclas `1` a `7`:
 subir y bajar el terreno, pintar la superficie (hierba, arena, tierra, camino, gradas, agua),
 tinte, variante de hierba, poner una entidad del catálogo y borrar. Se aplica con clic, y
-arrastrando se pinta casilla por casilla. `R` gira la entidad elegida —en este contenido, su
-hermano del otro eje, como `hotel_x` y `hotel_y`—, `[` y `]` recorren el catálogo, `,` y `.` las
+arrastrando se pinta casilla por casilla. Una entidad se pone como se construye en supervivencia: va
+como fantasma en la casilla del jugador, `E` o Intro la ponen (mantenida, deja una línea al andar) y
+`Esc` la suelta. `R` gira la entidad elegida —en este contenido, su
+hermano del otro eje, como `mead_hall_x` y `mead_hall_y`—, `[` y `]` recorren el catálogo, `,` y `.` las
 variantes de hierba, `-` y `=` las zonas de tinte, y `Ctrl+Z` deshace. El jugador sigue
 caminando por lo que construyes, con WASD.
 

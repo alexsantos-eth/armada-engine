@@ -1,4 +1,5 @@
 pub(crate) mod menu;
+mod placing;
 mod session;
 
 pub(crate) use menu::Settings;

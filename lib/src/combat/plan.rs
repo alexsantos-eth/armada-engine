@@ -22,6 +22,8 @@ pub(crate) enum Plan {
     Defence(StructureKind),
     /// An entry of the building list, in one of its looks.
     Entry { id: String, look: usize },
+    /// The blueprint of that id, free of charge: what the editor holds.
+    Free(String),
 }
 
 impl Plan {
@@ -39,7 +41,7 @@ impl Plan {
         catalog: &'a BuildingCatalog,
     ) -> Option<(&'a BuildGroup, &'a BuildEntry)> {
         match self {
-            Self::Defence(_) => None,
+            Self::Defence(_) | Self::Free(_) => None,
             Self::Entry { id, .. } => catalog.entry(id),
         }
     }
@@ -66,11 +68,12 @@ impl Plan {
             })
     }
 
-    /// Whether it goes down in a line while the button is held: what closes a perimeter and the ground.
+    /// Whether it goes down in a line while the button is held: a perimeter, the ground and the editor's.
     pub(crate) fn runs_on(&self, catalog: &BuildingCatalog) -> bool {
         match self {
             Self::Defence(kind) => kind.bars() && *kind != StructureKind::Gate,
             Self::Entry { .. } => self.surface(catalog).is_some(),
+            Self::Free(_) => true,
         }
     }
 }
@@ -87,6 +90,7 @@ impl Game {
             Plan::Entry { .. } => plan
                 .listed(&self.building)
                 .map(|(_, entry)| entry.cost.as_slice()),
+            Plan::Free(_) => None,
         };
         price_of(cost.unwrap_or_default(), self.builds_cheap())
     }
@@ -103,6 +107,7 @@ impl Game {
                 let (_, entry) = plan.listed(&self.building)?;
                 self.blueprint(entry.look(*look)?)
             }
+            Plan::Free(id) => self.blueprint(id),
         }
     }
 
@@ -169,7 +174,11 @@ impl Game {
         let Some(level) = fits_by_hand(&self.manager, cell, &blueprint) else {
             return false;
         };
-        let entity = Entity::new(cell.x, cell.y, &blueprint, level).built();
+        let entity = Entity::new(cell.x, cell.y, &blueprint, level);
+        let entity = match plan {
+            Plan::Free(_) => entity,
+            _ => entity.built(),
+        };
         if !self.manager.put_entity(entity) {
             return false;
         }

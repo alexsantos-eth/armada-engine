@@ -517,7 +517,7 @@ pub(crate) fn lay_out(menu: &Menu, content: &Content<'_>, screen: (f32, f32)) ->
     Laid { widgets, pages }
 }
 
-/// The bar that stays on screen once a tool is in hand: the tool, undo and turn.
+/// The bar that stays on screen once a tool is in hand: the tool and undo.
 fn quick_bar(widgets: &mut Vec<Widget>, content: &Content<'_>, width: f32, target: f32) {
     if !content.armed {
         return;
@@ -559,9 +559,6 @@ fn quick_bar(widgets: &mut Vec<Widget>, content: &Content<'_>, width: f32, targe
     };
     place(widgets, 170.0, Look::Tile, name, tool_action, sprite);
     place(widgets, 104.0, Look::Chip, t("undo"), Action::Undo, None);
-    if brush.tool == MakerTool::Place {
-        place(widgets, 84.0, Look::Chip, t("turn"), Action::Turn, None);
-    }
 }
 
 /// The tools tab: the tool grid and the choices of the tool in hand.
