@@ -38,6 +38,8 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 - [`loading_done`](platform.rs) — Avisa a la página (FFI `iso_loading_done`, que responde `web/adapter.js`) de que la descarga terminó: desde ese momento cuenta el toque que sostiene «Toca para empezar». No hace nada en nativo.
   - Firma: `pub(crate) fn loading_done() {`
 
+- [`TouchLayout`](layout.rs), [`RUN_THRESHOLD`](stick.rs) — También los usa el guante de la guía ([`src/guide`](../guide/mod.md)), para enseñar un stick igual al de verdad.
+
 ### `layout.rs`
 
 - [`TouchLayout`](layout.rs) — Dónde descansa el joystick (abajo a la derecha) y los radios de la base y el mando.

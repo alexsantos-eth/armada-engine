@@ -1,3 +1,5 @@
+use super::lessons::Lessons;
+
 /// Ticks after which the first raid comes however far the player has got.
 pub const GUIDE_WAITS: u32 = 20 * 60 * 6;
 
@@ -101,6 +103,8 @@ pub struct Guide {
     pub step: Option<GuideStep>,
     /// Ticks the first raid has been waiting for them.
     pub waited: u32,
+    /// What they already know how to do with their fingers.
+    pub lessons: Lessons,
 }
 
 impl Guide {
@@ -114,6 +118,7 @@ impl Guide {
         Self {
             step: Some(step),
             waited: 0,
+            lessons: Lessons::NONE,
         }
     }
 
@@ -122,6 +127,7 @@ impl Guide {
         Self {
             step: None,
             waited: 0,
+            lessons: Lessons::NONE,
         }
     }
 

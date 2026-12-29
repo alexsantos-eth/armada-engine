@@ -513,6 +513,7 @@ impl Game {
         self.update_level_menu(frame_ms);
         self.update_shop(&mut input);
         self.update_guide(frame_ms);
+        self.update_coach(&input, frame_ms);
         if self.menu_open() || self.intro.is_some() || self.mode_choice.is_some() {
             input = NormalizedInput::default();
         }

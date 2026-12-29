@@ -1,3 +1,4 @@
+use super::lessons::Lessons;
 use super::steps::{Guide, GuideStep};
 
 /// The key of the guide's part inside a save's `systems`.
@@ -10,6 +11,8 @@ struct RawPart {
     version: u32,
     step: Option<GuideStep>,
     waited: u32,
+    #[serde(default)]
+    learnt: Lessons,
 }
 
 /// `systems` with the guide written into it; other parts are kept as they are.
@@ -18,6 +21,7 @@ pub fn with_guide(mut systems: serde_json::Value, guide: &Guide) -> serde_json::
         version: GUIDE_PART_VERSION,
         step: guide.step,
         waited: guide.waited,
+        learnt: guide.lessons,
     };
     let value = serde_json::to_value(part).unwrap_or(serde_json::Value::Null);
     if let Some(object) = systems.as_object_mut() {
@@ -33,6 +37,7 @@ pub fn saved_guide(systems: &serde_json::Value) -> Option<Guide> {
     (part.version == GUIDE_PART_VERSION).then_some(Guide {
         step: part.step,
         waited: part.waited,
+        lessons: part.learnt,
     })
 }
 

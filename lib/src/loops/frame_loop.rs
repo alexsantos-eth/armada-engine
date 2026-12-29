@@ -495,6 +495,10 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
             }
         }
 
+        if let (Some(show), Some(skin)) = (game.glove(), game.clay_skin.as_ref()) {
+            crate::ui::draw_glove(skin, &show);
+        }
+
         crate::testbed::write_shots(&mut game, &view.shots);
 
         if game.touch.visible() && !game.hud_cleared() && game.held_share.is_none() && !hud_away {
