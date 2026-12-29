@@ -175,6 +175,7 @@ impl Game {
                 .as_ref()
                 .map_or(MerchantKind::Market, |shop| shop.kind),
             focus: self.shop.as_ref().map_or(&[], |shop| shop.focus.as_slice()),
+            shelf: self.shop.as_ref().map_or(&[], |shop| shop.shelf.as_slice()),
             carried: &self.carried,
             wallet: &self.wallet,
             market: &self.market,
@@ -288,8 +289,16 @@ impl Game {
                     let focus = self.merchant.as_ref().map_or_else(Vec::new, |merchant| {
                         self.economy.workshop_focus(&merchant.blueprint).to_vec()
                     });
+                    let shelf = self
+                        .merchant
+                        .as_ref()
+                        .filter(|merchant| merchant.kind == MerchantKind::Market)
+                        .map_or_else(Vec::new, |merchant| {
+                            self.economy.shelf(&merchant.blueprint).to_vec()
+                        });
                     self.shop = Some(Shop {
                         focus,
+                        shelf,
                         ..Shop::open(kind, tab)
                     });
                     self.audio.play(SoundEvent::InventoryOpen);

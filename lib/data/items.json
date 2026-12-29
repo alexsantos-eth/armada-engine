@@ -236,6 +236,38 @@
       "rarity": "epic",
       "color": "4fd6c4",
       "pieces": []
+    },
+    {
+      "id": "plank",
+      "name": "Tablón",
+      "stack": 50,
+      "rarity": "common",
+      "color": "c98f52",
+      "pieces": []
+    },
+    {
+      "id": "brick",
+      "name": "Ladrillo",
+      "stack": 50,
+      "rarity": "common",
+      "color": "c0593d",
+      "pieces": []
+    },
+    {
+      "id": "rope",
+      "name": "Cuerda",
+      "stack": 50,
+      "rarity": "common",
+      "color": "d9b878",
+      "pieces": []
+    },
+    {
+      "id": "iron_bar",
+      "name": "Hierro",
+      "stack": 30,
+      "rarity": "uncommon",
+      "color": "838b9f",
+      "pieces": []
     }
   ],
   "tools": [
@@ -367,21 +399,63 @@
       "name": "Anzuelo de cobre",
       "kind": "net",
       "tier": 3,
-      "perk": "area"
+      "perk": "area",
+      "upgrade": {
+        "to": "trawl_net",
+        "coins": 170,
+        "needs": [
+          {
+            "item": "rope",
+            "amount": 8
+          },
+          {
+            "item": "iron_bar",
+            "amount": 2
+          }
+        ]
+      }
     },
     {
       "id": "horn_axe",
       "name": "Hacha de cuerno",
       "kind": "axe",
       "tier": 3,
-      "perk": "double"
+      "perk": "double",
+      "upgrade": {
+        "to": "iron_axe",
+        "coins": 180,
+        "needs": [
+          {
+            "item": "iron_bar",
+            "amount": 3
+          },
+          {
+            "item": "plank",
+            "amount": 6
+          }
+        ]
+      }
     },
     {
       "id": "ember_pickaxe",
       "name": "Pico de brasa",
       "kind": "pickaxe",
       "tier": 4,
-      "perk": "area"
+      "perk": "area",
+      "upgrade": {
+        "to": "iron_pickaxe",
+        "coins": 240,
+        "needs": [
+          {
+            "item": "iron_bar",
+            "amount": 4
+          },
+          {
+            "item": "rope",
+            "amount": 4
+          }
+        ]
+      }
     },
     {
       "id": "mason_hammer",
@@ -389,6 +463,27 @@
       "kind": "hammer",
       "tier": 1,
       "perk": "thrift"
+    },
+    {
+      "id": "iron_axe",
+      "name": "Hacha de hierro",
+      "kind": "axe",
+      "tier": 4,
+      "perk": "double"
+    },
+    {
+      "id": "iron_pickaxe",
+      "name": "Pico de hierro",
+      "kind": "pickaxe",
+      "tier": 5,
+      "perk": "double"
+    },
+    {
+      "id": "trawl_net",
+      "name": "Red de arrastre",
+      "kind": "net",
+      "tier": 4,
+      "perk": "area"
     },
     {
       "id": "compass",

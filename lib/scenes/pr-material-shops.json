@@ -1,0 +1,992 @@
+{
+  "world": "procedural",
+  "window": [
+    1280,
+    800
+  ],
+  "zoom": 0.85,
+  "phase": "day",
+  "centre": [
+    -9,
+    140
+  ],
+  "player": [
+    -9,
+    140
+  ],
+  "tools": [
+    "horn_axe",
+    "iron_pickaxe",
+    "trawl_net"
+  ],
+  "carry": [
+    {
+      "item": "wood",
+      "amount": 14
+    },
+    {
+      "item": "plank",
+      "amount": 8
+    },
+    {
+      "item": "brick",
+      "amount": 6
+    },
+    {
+      "item": "rope",
+      "amount": 5
+    },
+    {
+      "item": "iron_bar",
+      "amount": 3
+    }
+  ],
+  "wallet": 400,
+  "edits": [
+    {
+      "surface": {
+        "at": [
+          -15,
+          139
+        ],
+        "material": "grass"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          -15,
+          140
+        ],
+        "material": "grass"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          -15,
+          141
+        ],
+        "material": "grass"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          -15,
+          142
+        ],
+        "material": "path"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          -15,
+          143
+        ],
+        "material": "grass"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          -14,
+          139
+        ],
+        "material": "grass"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          -14,
+          140
+        ],
+        "material": "grass"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          -14,
+          141
+        ],
+        "material": "grass"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          -14,
+          142
+        ],
+        "material": "path"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          -14,
+          143
+        ],
+        "material": "grass"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          -13,
+          139
+        ],
+        "material": "grass"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          -13,
+          140
+        ],
+        "material": "grass"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          -13,
+          141
+        ],
+        "material": "grass"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          -13,
+          142
+        ],
+        "material": "path"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          -13,
+          143
+        ],
+        "material": "grass"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          -12,
+          139
+        ],
+        "material": "grass"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          -12,
+          140
+        ],
+        "material": "grass"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          -12,
+          141
+        ],
+        "material": "grass"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          -12,
+          142
+        ],
+        "material": "path"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          -12,
+          143
+        ],
+        "material": "grass"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          -11,
+          139
+        ],
+        "material": "grass"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          -11,
+          140
+        ],
+        "material": "grass"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          -11,
+          141
+        ],
+        "material": "grass"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          -11,
+          142
+        ],
+        "material": "path"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          -11,
+          143
+        ],
+        "material": "grass"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          -10,
+          139
+        ],
+        "material": "grass"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          -10,
+          140
+        ],
+        "material": "grass"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          -10,
+          141
+        ],
+        "material": "grass"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          -10,
+          142
+        ],
+        "material": "path"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          -10,
+          143
+        ],
+        "material": "grass"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          -9,
+          139
+        ],
+        "material": "grass"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          -9,
+          140
+        ],
+        "material": "grass"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          -9,
+          141
+        ],
+        "material": "grass"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          -9,
+          142
+        ],
+        "material": "path"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          -9,
+          143
+        ],
+        "material": "grass"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          -8,
+          139
+        ],
+        "material": "grass"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          -8,
+          140
+        ],
+        "material": "grass"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          -8,
+          141
+        ],
+        "material": "grass"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          -8,
+          142
+        ],
+        "material": "path"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          -8,
+          143
+        ],
+        "material": "grass"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          -7,
+          139
+        ],
+        "material": "grass"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          -7,
+          140
+        ],
+        "material": "grass"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          -7,
+          141
+        ],
+        "material": "grass"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          -7,
+          142
+        ],
+        "material": "path"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          -7,
+          143
+        ],
+        "material": "grass"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          -6,
+          139
+        ],
+        "material": "grass"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          -6,
+          140
+        ],
+        "material": "grass"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          -6,
+          141
+        ],
+        "material": "grass"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          -6,
+          142
+        ],
+        "material": "path"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          -6,
+          143
+        ],
+        "material": "grass"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          -5,
+          139
+        ],
+        "material": "grass"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          -5,
+          140
+        ],
+        "material": "grass"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          -5,
+          141
+        ],
+        "material": "grass"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          -5,
+          142
+        ],
+        "material": "path"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          -5,
+          143
+        ],
+        "material": "grass"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          -4,
+          139
+        ],
+        "material": "grass"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          -4,
+          140
+        ],
+        "material": "grass"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          -4,
+          141
+        ],
+        "material": "grass"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          -4,
+          142
+        ],
+        "material": "path"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          -4,
+          143
+        ],
+        "material": "grass"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          -3,
+          139
+        ],
+        "material": "grass"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          -3,
+          140
+        ],
+        "material": "grass"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          -3,
+          141
+        ],
+        "material": "grass"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          -3,
+          142
+        ],
+        "material": "path"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          -3,
+          143
+        ],
+        "material": "grass"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          -2,
+          139
+        ],
+        "material": "grass"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          -2,
+          140
+        ],
+        "material": "grass"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          -2,
+          141
+        ],
+        "material": "grass"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          -2,
+          142
+        ],
+        "material": "path"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          -2,
+          143
+        ],
+        "material": "grass"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          -1,
+          139
+        ],
+        "material": "grass"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          -1,
+          140
+        ],
+        "material": "grass"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          -1,
+          141
+        ],
+        "material": "grass"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          -1,
+          142
+        ],
+        "material": "path"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          -1,
+          143
+        ],
+        "material": "grass"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          0,
+          139
+        ],
+        "material": "grass"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          0,
+          140
+        ],
+        "material": "grass"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          0,
+          141
+        ],
+        "material": "grass"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          0,
+          142
+        ],
+        "material": "path"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          0,
+          143
+        ],
+        "material": "grass"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          1,
+          139
+        ],
+        "material": "grass"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          1,
+          140
+        ],
+        "material": "grass"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          1,
+          141
+        ],
+        "material": "grass"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          1,
+          142
+        ],
+        "material": "path"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          1,
+          143
+        ],
+        "material": "grass"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          2,
+          139
+        ],
+        "material": "grass"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          2,
+          140
+        ],
+        "material": "grass"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          2,
+          141
+        ],
+        "material": "grass"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          2,
+          142
+        ],
+        "material": "path"
+      }
+    },
+    {
+      "surface": {
+        "at": [
+          2,
+          143
+        ],
+        "material": "grass"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          -13,
+          141
+        ],
+        "blueprint": "lumber_yard"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          -10,
+          141
+        ],
+        "blueprint": "herbalist"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          -7,
+          141
+        ],
+        "blueprint": "quarry_yard"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          -4,
+          141
+        ],
+        "blueprint": "foundry"
+      }
+    }
+  ],
+  "steps": [
+    "settle",
+    {
+      "shot": "material-shops-0-street.png"
+    },
+    {
+      "teleport": [
+        -13,
+        142
+      ]
+    },
+    {
+      "wait": {
+        "frames": 30
+      }
+    },
+    {
+      "trade": "open"
+    },
+    {
+      "trade": "buy"
+    },
+    {
+      "shot": "material-shops-1-lumber-yard.png"
+    },
+    {
+      "trade": "close"
+    },
+    {
+      "teleport": [
+        -10,
+        142
+      ]
+    },
+    {
+      "wait": {
+        "frames": 30
+      }
+    },
+    {
+      "trade": "open"
+    },
+    {
+      "trade": "buy"
+    },
+    {
+      "shot": "material-shops-2-herbalist.png"
+    },
+    {
+      "trade": "close"
+    },
+    {
+      "teleport": [
+        -7,
+        142
+      ]
+    },
+    {
+      "wait": {
+        "frames": 30
+      }
+    },
+    {
+      "trade": "open"
+    },
+    {
+      "trade": "buy"
+    },
+    {
+      "shot": "material-shops-3-quarry-yard.png"
+    },
+    {
+      "trade": "close"
+    },
+    {
+      "teleport": [
+        -4,
+        142
+      ]
+    },
+    {
+      "wait": {
+        "frames": 30
+      }
+    },
+    {
+      "trade": "open"
+    },
+    {
+      "trade": "buy"
+    },
+    {
+      "shot": "material-shops-4-foundry.png"
+    },
+    {
+      "trade": "close"
+    }
+  ],
+  "out": "shots-material-shops"
+}

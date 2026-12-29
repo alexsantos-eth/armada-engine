@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-# vox_loot.py — what the raiders leave: the materials of items.json that come off no entity, and the
-# boons that work the moment they are touched.
+# vox_loot.py — the materials of items.json that come off no entity (what the raiders leave and what
+# only the shops sell), and the boons that work the moment they are touched.
 #
 # A library, not a script. vox_icons.py enlarges each material into its icon; vox_parts_pack.py packs
 # all of them as pieces of the world ("looks" of entity-parts.json), which vox_debris.py renders like
@@ -15,6 +15,10 @@ HORN, HORN_DARK, HORN_TIP = "#d8c39a", "#a98a5c", "#f6ecd2"
 GEM, GEM_LIGHT = "#35c3b2", "#8df0e2"
 GOLD, GOLD_DARK = "#f4b934", "#d9962a"
 BOMB = "#3d3f4c"
+BOARD, BOARD_LIGHT, BOARD_END = "#c98f52", "#dba868", "#f0cf98"
+BRICK, BRICK_LIGHT, BRICK_DARK = "#c0593d", "#d2704f", "#a5472f"
+CORD, CORD_DARK = "#d9b878", "#b08c50"
+INGOT, INGOT_LIGHT, INGOT_DARK = "#838b9f", "#b4bccd", "#666d80"
 
 
 def _r(deg):
@@ -51,6 +55,36 @@ def royal_gem():
     return out + posed([box(0, 0, -4.6, 9.2, 9.2, 9.2, GEM_LIGHT, 0.6)], matmul(rot_z(_r(15)), point), 0, 0, 18.4)
 
 
+def plank():
+    """Three sawn boards, two side by side and one across them, pale at the cut ends."""
+    def board(y, z, color, yaw):
+        parts = [box(0, 0, 0, 34, 9, 5, color, 1.4), box(16.4, 0, 0.6, 2.4, 7.6, 3.8, BOARD_END, 0.8),
+                 box(-16.4, 0, 0.6, 2.4, 7.6, 3.8, BOARD_END, 0.8)]
+        return posed(parts, rot_z(_r(yaw)), 0, y, z)
+    return board(-5.2, 0, BOARD, 0) + board(5.2, 0, BOARD_LIGHT, 0) + board(0, 5.2, BOARD, 38)
+
+
+def brick():
+    """Three fired bricks: two in a course, one laid across the joint."""
+    out = [box(-1, y, 0, 24, 11, 9, color, 1.8) for y, color in ((-6.2, BRICK), (6.2, BRICK_DARK))]
+    return out + posed([box(0, 0, 0, 24, 11, 9, BRICK_LIGHT, 1.8)], rot_z(_r(68)), 0, 0, 9)
+
+
+def rope():
+    """A coil of cord, four turns high, its end lying loose in front."""
+    out = []
+    for k in range(4):
+        out += arc((0, 0, 2.6 + 4.4 * k), 11 - 0.5 * (k % 2), 0, 360, 18, 5.2, 5.2, (CORD, CORD_DARK)[k % 2], plane="xy")
+    return out + arc((11, -3, 2.4), 9, 60, -60, 6, 4.8, 4.8, CORD, plane="xy", tip=CORD_DARK)
+
+
+def iron_bar():
+    """Three iron ingots, narrower on top, piled two and one."""
+    def ingot(x, y, z, color):
+        return [box(x, y, z, 26, 11.5, 5, INGOT_DARK, 1.6), box(x, y, z + 2.6, 23, 9, 6, color, 1.8)]
+    return ingot(0, -6.6, 0, INGOT) + ingot(0, 6.6, 0, INGOT) + ingot(0, 0, 8.6, INGOT_LIGHT)
+
+
 def fruit():
     """A ripe red fruit with a leaf: health."""
     out = [blob(0, -2.4, 9, 16, 15, 17, RED), blob(0, 2.4, 9, 16, 15, 17, RED), blob(6, 3, 12.5, 4, 4, 5, "#ff9a86")]
@@ -72,5 +106,6 @@ def bomb():
     return out + [ball(-5.4, 0, 24, 6, 6, 6, FIRE), ball(-5.2, 0.4, 25.4, 3.4, 3.4, 3.6, YELLOW)]
 
 
-MATERIALS = {"horn": horn, "ember": ember, "moss_core": moss_core, "royal_gem": royal_gem}
+MATERIALS = {"horn": horn, "ember": ember, "moss_core": moss_core, "royal_gem": royal_gem,
+             "plank": plank, "brick": brick, "rope": rope, "iron_bar": iron_bar}
 BOONS = {"boon_fruit": fruit, "boon_magnet": magnet, "boon_bomb": bomb}

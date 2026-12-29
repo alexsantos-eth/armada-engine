@@ -42,6 +42,8 @@ struct RawEconomy {
     basics: Vec<String>,
     #[serde(default)]
     focus: BTreeMap<String, Vec<ToolKind>>,
+    #[serde(default)]
+    shelves: BTreeMap<String, Vec<String>>,
     goods: Vec<Good>,
 }
 
@@ -63,6 +65,14 @@ pub enum EconomyError {
     NoSmiths,
     /// A workshop focus that names a blueprint that is not a workshop.
     FocusOutsideWorkshops {
+        id: String,
+    },
+    /// A shelf that names a blueprint that is not a market.
+    ShelfOutsideMarkets {
+        id: String,
+    },
+    /// A market with a shelf of its own and nothing on it.
+    EmptyShelf {
         id: String,
     },
     /// A blueprint listed both as a market and as a smithy.
@@ -118,6 +128,7 @@ pub struct EconomyCatalog {
     prices: BTreeMap<String, u32>,
     basics: Vec<String>,
     focus: BTreeMap<String, Vec<ToolKind>>,
+    shelves: BTreeMap<String, Vec<String>>,
     goods: Vec<Good>,
 }
 
@@ -148,7 +159,20 @@ impl EconomyCatalog {
         self.focus.get(blueprint).map_or(&[], Vec::as_slice)
     }
 
-    /// The materials a market sells, in file order.
+    /// The materials the market of this blueprint sells: its own shelf, or the common stock without one.
+    pub fn shelf(&self, blueprint: &str) -> &[String] {
+        self.shelves.get(blueprint).unwrap_or(&self.stock)
+    }
+
+    /// Whether some market sells `item`.
+    pub fn is_stocked(&self, item: &str) -> bool {
+        self.stock
+            .iter()
+            .chain(self.shelves.values().flatten())
+            .any(|id| id == item)
+    }
+
+    /// The materials a market without a shelf of its own sells, in file order.
     pub fn stock(&self) -> &[String] {
         &self.stock
     }
@@ -212,6 +236,12 @@ pub fn parse_economy(
     if let Some(id) = raw.focus.keys().find(|id| !raw.smiths.contains(id)) {
         return Err(EconomyError::FocusOutsideWorkshops { id: id.clone() });
     }
+    if let Some(id) = raw.shelves.keys().find(|id| !raw.merchants.contains(id)) {
+        return Err(EconomyError::ShelfOutsideMarkets { id: id.clone() });
+    }
+    if let Some((id, _)) = raw.shelves.iter().find(|(_, shelf)| shelf.is_empty()) {
+        return Err(EconomyError::EmptyShelf { id: id.clone() });
+    }
     if raw.buy_markup < 100 {
         return Err(EconomyError::CheapMarkup {
             found: raw.buy_markup,
@@ -237,7 +267,7 @@ pub fn parse_economy(
             return Err(EconomyError::Duplicate { id: price.item });
         }
     }
-    for id in &raw.stock {
+    for id in raw.stock.iter().chain(raw.shelves.values().flatten()) {
         if !prices.contains_key(id) {
             return Err(EconomyError::UnknownItem { id: id.clone() });
         }
@@ -276,6 +306,7 @@ pub fn parse_economy(
         prices,
         basics: raw.basics,
         focus: raw.focus,
+        shelves: raw.shelves,
         goods,
     })
 }
@@ -373,12 +404,10 @@ impl Market {
         self.offers.iter().find(|offer| offer.tool == tool)
     }
 
-    /// The coins one unit of `item` costs at a market, if it stocks it: the price villages pay, marked up.
+    /// The coins one unit of `item` costs at a market, if any stocks it: the price villages pay, marked up.
     pub fn buy_price(&self, economy: &EconomyCatalog, item: &str) -> Option<u32> {
         economy
-            .stock
-            .iter()
-            .any(|id| id == item)
+            .is_stocked(item)
             .then(|| self.sell_price(economy, item))
             .flatten()
             .map(|sell| scaled(sell, economy.buy_markup))

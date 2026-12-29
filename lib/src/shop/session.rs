@@ -39,6 +39,8 @@ pub(crate) struct Shop {
     pub(crate) cursor: usize,
     /// The tool families a workshop deals in; empty at a market or when it deals in all.
     pub(crate) focus: Vec<ToolKind>,
+    /// The materials a market sells; empty at a workshop.
+    pub(crate) shelf: Vec<String>,
 }
 
 impl Shop {
@@ -53,6 +55,7 @@ impl Shop {
             tab,
             cursor: 0,
             focus: Vec::new(),
+            shelf: Vec::new(),
         }
     }
 

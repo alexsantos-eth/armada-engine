@@ -6,10 +6,12 @@ Este dominio es la economía básica del GDD (Fase 2): las monedas del jugador, 
 - **Precios (`Market`).** El planeta mueve todos los precios un porcentaje fijo (`100 ± planetSpread`, sacado de la semilla con `derive_seed`): el mismo item vale más o menos según el mundo, tanto al vender como al comprar. Los precios van en monedas enteras y nunca bajan de una.
 - **Estante diario.** De las herramientas que declara `goods`, cada día del reloj del mundo (`clock_time(tick).day`) el mercado pone `catalogSize` de cada familia (`ToolKind`) sobre el estante, elegidas ordenándolas por `derive_seed(semilla del día, herramienta)`. Es función de la semilla y del día, nunca de un flujo con estado, así que dos clientes ven el mismo estante. Se muestra de la más barata a la más cara.
 - **Lo básico (`basics`).** Las herramientas con que se empieza (`flint_axe`, `stone_pickaxe`, `fiber_net`) están todos los días en todos los talleres, además de las `catalogSize` del día (`EconomyCatalog::is_basic`). El jugador aterriza sin nada: las piezas de su nave, o lo que recoja a mano, pagan las dos en cualquier planeta (lo comprueba un test).
-- **Comerciantes.** Dos tipos (`MerchantKind`): `merchants` lista los mercados (hoy el `market_stall`, zonas `center` y `market`), que compran lo recolectado y venden materiales; `smiths` lista los talleres de herramientas (hoy `smithy`, `sawmill` y `net_loft`, zona `workshops`), que solo venden y mejoran herramientas. Un blueprint no puede estar en las dos listas.
+- **Comerciantes.** Dos tipos (`MerchantKind`): `merchants` lista los mercados (el `market_stall` y las cuatro tiendas de materiales: `lumber_yard`, `quarry_yard`, `herbalist` y `foundry`, zona `market`), que compran lo recolectado y venden materiales; `smiths` lista los talleres de herramientas (hoy `smithy`, `sawmill` y `net_loft`, zona `workshops`), que solo venden y mejoran herramientas. Un blueprint no puede estar en las dos listas.
 - **Enfoque de los talleres (`focus`).** Cada taller puede tratar solo algunas familias de herramientas: la herrería picos y mazos, el aserradero hachas, el taller de redes redes (`EconomyCatalog::workshop_focus`; vacío = todas). Su estante son las ofertas de esas familias más lo básico, y solo mejora herramientas de ellas. Un `focus` de algo que no está en `smiths` es error de carga (`FocusOutsideWorkshops`).
 - **Mejorar (`upgrade_tool`).** Una herramienta con `upgrade` en `items.json` (`to`, `coins`, `needs`) se convierte en la siguiente de su familia: gasta las monedas y los materiales, quita una unidad de la vieja y da la nueva (`MissingMaterials`, `TooPoor`, `NotOffered`).
-- **Materiales a la venta.** `stock` son los items que el mercado vende, siempre disponibles, a su precio de compra del planeta multiplicado por `buyMarkup` (porcentaje, mínimo 100): `Market::buy_price`. El estante diario de herramientas es de la herrería. `pick_merchant` elige el más cercano a menos de `TRADE_REACH` columnas y `TRADE_LEVEL_REACH` bloques de los pies; en un empate gana el id menor.
+- **Surtido por tienda (`shelves`).** Un mercado puede tener su propio surtido: la maderería madera, tablones y cuerda, la cantera piedra, ladrillo y mineral, el herbolario plantas y huesos, la fundición hierro, brasas y gemas (`EconomyCatalog::shelf`). El que no lo tiene vende `stock`. Todos compran lo mismo. Un surtido de algo que no está en `merchants` (`ShelfOutsideMarkets`) o vacío (`EmptyShelf`) es error de carga.
+- **Materiales de tienda.** `plank`, `brick`, `rope` e `iron_bar` no salen de ninguna entidad: se compran, y los piden la cantera, la fundición y las herramientas de hierro.
+- **Materiales a la venta.** `stock` son los items que vende un mercado sin surtido propio, siempre disponibles, a su precio de compra del planeta multiplicado por `buyMarkup` (porcentaje, mínimo 100): `Market::buy_price`. El estante diario de herramientas es de la herrería. `pick_merchant` elige el más cercano a menos de `TRADE_REACH` columnas y `TRADE_LEVEL_REACH` bloques de los pies; en un empate gana el id menor.
 - **Comercio.** Vender (`sell_item`) saca del inventario hasta lo pedido (lo que lleve, si lleva menos) y paga el precio del mercado; comprar una herramienta (`buy_tool`, en la herrería) cobra el precio del estante y la da al cinturón; comprar un material (`buy_item`, en el mercado) cobra una unidad y la guarda en la mochila (`NotForSale`, `NoRoom`). No se vende lo que las aldeas no compran, ni se compra lo que no está hoy en el estante o sin monedas suficientes (una herramienta se puede comprar otra vez: el cinturón la cuenta) (`TradeError`).
 
 El dominio no dibuja nada ni conoce teclas: la tienda vive en el cliente (`src/shop`).
@@ -24,6 +26,7 @@ El dominio no dibuja nada ni conoce teclas: la tienda vive en el cliente (`src/s
   "smiths": ["smithy", "sawmill"],
   "focus": { "smithy": ["pickaxe", "hammer"], "sawmill": ["axe"] },
   "stock": ["wood", "stone"],
+  "shelves": { "market_stall": ["wood"] },
   "buyMarkup": 200,
   "planetSpread": 20,
   "catalogSize": 3,
@@ -67,6 +70,10 @@ El dominio no dibuja nada ni conoce teclas: la tienda vive en el cliente (`src/s
   - Firma: `pub fn merchant_kind(&self, blueprint: &str) -> Option<MerchantKind> {`
 - [`EconomyCatalog::stock`](catalog.rs) — Los materiales que vende un mercado, en el orden del archivo.
   - Firma: `pub fn stock(&self) -> &[String] {`
+- [`EconomyCatalog::shelf`](catalog.rs) — Los materiales que vende el mercado de un plano: su surtido, o el común si no tiene.
+  - Firma: `pub fn shelf(&self, blueprint: &str) -> &[String] {`
+- [`EconomyCatalog::is_stocked`](catalog.rs) — Si algún mercado vende el item.
+  - Firma: `pub fn is_stocked(&self, item: &str) -> bool {`
 - [`EconomyCatalog::base_price`](catalog.rs) — Las monedas base que vale una unidad de `item`, si los poblados la compran.
   - Firma: `pub fn base_price(&self, item: &str) -> Option<u32> {`
 - [`EconomyCatalog::goods`](catalog.rs) — Las herramientas que pueden tener los comerciantes, en el orden del archivo.

@@ -223,7 +223,6 @@
       "id": "market",
       "role": "residential",
       "share": 0.8,
-      "uniform": true,
       "default": 0.0,
       "weights": {
         "campfire": 2.0,
@@ -243,6 +242,10 @@
       },
       "lots": {
         "market_stall": 1.0,
+        "lumber_yard": 1.0,
+        "herbalist": 1.0,
+        "quarry_yard": 1.0,
+        "foundry": 1.0,
         "house_thatch": 0.3,
         "house_stone": 0.3,
         "house_annex": 0.3,

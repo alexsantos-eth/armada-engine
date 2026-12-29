@@ -32,6 +32,10 @@
       {"id": "smithy", "looks": ["smithy"], "cost": [{"item": "wood", "amount": 36}, {"item": "stone", "amount": 40}, {"item": "copper_ore", "amount": 4}]},
       {"id": "sawmill", "looks": ["sawmill"], "cost": [{"item": "wood", "amount": 40}, {"item": "stone", "amount": 20}]},
       {"id": "net_loft", "looks": ["net_loft"], "cost": [{"item": "wood", "amount": 24}, {"item": "fiber", "amount": 30}, {"item": "leaf", "amount": 20}]},
+      {"id": "lumber_yard", "looks": ["lumber_yard"], "cost": [{"item": "wood", "amount": 50}, {"item": "leaf", "amount": 16}]},
+      {"id": "herbalist", "looks": ["herbalist"], "cost": [{"item": "wood", "amount": 24}, {"item": "leaf", "amount": 30}, {"item": "mushroom", "amount": 8}]},
+      {"id": "quarry_yard", "looks": ["quarry_yard"], "cost": [{"item": "stone", "amount": 50}, {"item": "plank", "amount": 10}, {"item": "rope", "amount": 6}]},
+      {"id": "foundry", "looks": ["foundry"], "cost": [{"item": "stone", "amount": 60}, {"item": "brick", "amount": 24}, {"item": "copper_ore", "amount": 6}]},
       {"id": "healer", "looks": ["healer_hut"], "cost": [{"item": "wood", "amount": 24}, {"item": "stone", "amount": 30}, {"item": "leaf", "amount": 40}, {"item": "mushroom", "amount": 6}]},
       {"id": "boathouse", "looks": ["boathouse_x", "boathouse_y"], "cost": [{"item": "wood", "amount": 60}, {"item": "leaf", "amount": 30}]},
       {"id": "watchtower", "looks": ["watchtower"], "cost": [{"item": "wood", "amount": 24}, {"item": "stone", "amount": 50}]}
