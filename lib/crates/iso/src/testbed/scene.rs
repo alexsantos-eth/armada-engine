@@ -453,6 +453,9 @@ pub struct Scene {
     /// The tools, by id, the player is given before the first step besides the starting ones.
     #[serde(default)]
     pub tools: Vec<String>,
+    /// Leaves the player without the compass and the clock, which a scene gives like a game with no guide.
+    #[serde(default)]
+    pub no_gadgets: bool,
     /// The coins the player has before the first step.
     #[serde(default)]
     pub wallet: u64,

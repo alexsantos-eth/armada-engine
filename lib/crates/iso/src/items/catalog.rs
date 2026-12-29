@@ -74,6 +74,8 @@ pub enum ToolKind {
     Net,
     /// The builder's: it gathers nothing and helps to build.
     Hammer,
+    /// A device that gathers nothing: it switches a button of the HUD on.
+    Gadget,
 }
 
 /// One carriable item.

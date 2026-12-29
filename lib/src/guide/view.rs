@@ -76,7 +76,11 @@ pub(crate) const fn goal_of(step: GuideStep) -> Option<Goal> {
         GuideStep::Ship => Some(Goal::Ship),
         GuideStep::Sell => Some(Goal::Merchant(MerchantKind::Market)),
         GuideStep::Tool => Some(Goal::Merchant(MerchantKind::Smithy)),
-        GuideStep::Gather | GuideStep::Build | GuideStep::Raid => None,
+        GuideStep::Compass
+        | GuideStep::Clock
+        | GuideStep::Gather
+        | GuideStep::Build
+        | GuideStep::Raid => None,
     }
 }
 
@@ -86,6 +90,8 @@ const fn icon_of(step: GuideStep) -> &'static str {
         GuideStep::Ship => "aileron",
         GuideStep::Sell => "mushroom",
         GuideStep::Tool => "flint_axe",
+        GuideStep::Compass => "compass",
+        GuideStep::Clock => "clock",
         GuideStep::Gather => "wood",
         GuideStep::Build => crate::combat::BUILD_ICON,
         GuideStep::Raid => "bone",
@@ -124,6 +130,8 @@ impl Game {
                 .toolbelt
                 .best(ToolKind::Axe, &self.items)
                 .is_some(),
+            compassed: self.carried.toolbelt.count("compass") > 0,
+            clocked: self.carried.toolbelt.count("clock") > 0,
             stocked: first.is_some_and(|level| affords(&self.carried.inventory, &level.cost)),
             built: !fight.structures().is_empty(),
             held: fight.raids.wave > 1,

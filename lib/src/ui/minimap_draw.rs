@@ -12,7 +12,7 @@ const WINDOW_SHARE: f32 = 0.9;
 /// The pin's share of the frame's width.
 const PIN_SHARE: f32 = 0.15;
 /// A building mark's share of the frame's width.
-const MARK_SHARE: f32 = 0.18;
+const MARK_SHARE: f32 = 0.15;
 /// The coordinates label's height.
 const LABEL_SIZE: f32 = 16.0;
 
@@ -22,7 +22,11 @@ fn mark_piece(kind: MarkKind) -> &'static str {
         MarkKind::Market => "market_mark",
         MarkKind::Smithy => "smithy_mark",
         MarkKind::Ship => "ship_mark",
-        MarkKind::Tower => "tower_mark",
+        MarkKind::DartTower => "dart_tower_mark",
+        MarkKind::BoulderTower => "boulder_tower_mark",
+        MarkKind::FlameTower => "flame_tower_mark",
+        MarkKind::ResinTotem => "resin_totem_mark",
+        MarkKind::AmberSpire => "amber_spire_mark",
     }
 }
 

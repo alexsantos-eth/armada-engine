@@ -84,7 +84,7 @@ El dominio no guarda nada ni conoce el inventario: es catálogo puro. El inventa
   - Firma: `pub fn perk_label(&self) -> Option<String> {`
 
 - [`ToolKind`](catalog.rs) — Familia de una herramienta; una regla pide una.
-  - Declaración: `pub enum ToolKind { Axe, Pickaxe, Net }`
+  - Declaración: `pub enum ToolKind { Axe, Pickaxe, Net, Hammer, Gadget }`
 - [`ItemDef`](catalog.rs) — Un item cargable: id, nombre visible, tope por slot y rareza.
   - Declaración: `pub struct ItemDef { pub id: String, pub name: String, pub stack: u32, pub rarity: ItemRarity }`
 - [`ToolDef`](catalog.rs) — Una herramienta: equipo aparte de los slots.

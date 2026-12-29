@@ -56,7 +56,7 @@ fn everything_the_editor_places_can_be_built() {
         .flat_map(|group| &group.entries)
         .filter_map(|entry| match &entry.raised {
             Raised::Looks(looks) => Some(looks),
-            Raised::Surface(_) => None,
+            Raised::Surface(_) | Raised::Tool(_) => None,
         })
         .flatten()
         .collect();
@@ -135,7 +135,7 @@ fn content_that_makes_no_sense_is_turned_down() {
         BuildingError::Repeated("road".into())
     );
     assert_eq!(
-        broken("\"amount\": 2", "\"amount\": 0"),
+        broken("\"stone\", \"amount\": 2", "\"stone\", \"amount\": 0"),
         BuildingError::Price("road".into())
     );
     assert_eq!(
@@ -156,4 +156,32 @@ fn content_that_makes_no_sense_is_turned_down() {
     );
     let said = BuildingError::Price("road".into()).to_string();
     assert!(said.contains("road"));
+}
+
+#[test]
+fn a_tool_entry_names_a_tool_of_the_game_and_nothing_else() {
+    let tool = |json: &str| parse_building(json, &world_items(), &world_entities());
+    let entry = |extra: &str| {
+        format!(
+            r#"{{"schemaVersion":1,"groups":[{{"id":"g","entries":[{{"id":"a",{extra},"cost":[{{"item":"wood","amount":1}}]}}]}}]}}"#
+        )
+    };
+    assert!(tool(&entry(r#""tool":"compass""#)).is_ok());
+    assert_eq!(
+        tool(&entry(r#""tool":"nothing""#)),
+        Err(BuildingError::UnknownItem("nothing".into()))
+    );
+    assert_eq!(
+        tool(&entry(r#""tool":"compass","surface":"grass""#)),
+        Err(BuildingError::Shape("a".into()))
+    );
+}
+
+#[test]
+fn the_compass_and_the_clock_are_built_from_the_first_shelf() {
+    let catalog = content();
+    for id in ["compass", "clock"] {
+        let (_, entry) = catalog.entry(id).unwrap();
+        assert_eq!(entry.raised, Raised::Tool(id.to_owned()));
+    }
 }

@@ -465,6 +465,71 @@ def pin():
     return disc(30, 6, "#b23c28", "yz") + [ball(4, 0, 5, 14, 20, 20, SHIP_RED)]
 
 
+def ship():
+    """The player's ship seen from its nose: a red hull with a cream stripe, a glass dome, cream wings, a fin
+    and two glowing engines behind."""
+    out = [box(0, 0, 6, 12, 22, 16, SHIP_RED, 6), box(5.5, 0, 9, 3, 20, 5, CREAM_DISC, 2)]
+    out.append(ball(3, 0, 15, 12, 16, 12, "#9fd6e8"))
+    for side in (-1, 1):
+        out.append(box(0, side * 17, 11, 8, 12, 3.5, CREAM_DISC, 1.5))
+        out.append(ball(-3, side * 21, 3, 9, 9, 9, "#f7812b"))
+    out.append(box(-3, 0, 21, 3, 5, 10, SHIP_RED, 1.5))
+    return out
+
+
+def dart_tower():
+    """The dart tower seen from the front: a timber tower on four legs with a crossbow on its deck."""
+    wood, bark = "#a9743c", "#6b4a2b"
+    out = [stick((0, side * 9, 0), (0, side * 6, 26), 3.4, wood, 1.6) for side in (-1, 1)]
+    out += [stick((side * 4, 0, 0), (side * 3, 0, 26), 3.4, bark, 1.6) for side in (-1, 1)]
+    out += [stick((-4, -8, 3), (4, 8, 22), 2.2, bark, 1), stick((-4, 8, 3), (4, -8, 22), 2.2, bark, 1)]
+    out.append(box(0, 0, 25, 14, 26, 4, wood, 1.5))
+    out.append(stick((5, -12, 33), (5, 12, 33), 3, bark, 1.4))
+    out.append(stick((2, 0, 30), (15, 0, 36), 2.6, "#efe0d6", 1.2))
+    out.append(ball(14, 0, 35, 5, 5, 5, "#b0b0b8"))
+    return out
+
+
+STONE_GREY, STONE_DARK, TIMBER = "#9a9aa4", "#74747e", "#a9743c"
+
+
+def boulder_tower():
+    """The boulder tower seen from the front: a stone keep with a timber arm that holds a round boulder."""
+    out = [box(0, 0, 0, 16, 24, 20, STONE_GREY, 3), box(5, 0, 14, 4, 24, 6, STONE_DARK, 2)]
+    out.append(stick((2, -9, 20), (2, 8, 36), 3.2, TIMBER, 1.5))
+    out.append(ball(2, 9, 33, 11, 11, 11, STONE_DARK))
+    out.append(ball(2, -11, 17, 8, 8, 8, "#6b4a2b"))
+    return out
+
+
+def flame_tower():
+    """The flame tower seen from the front: a stone pedestal with a bowl of coals and a fire above it."""
+    out = [box(0, 0, 0, 12, 14, 18, STONE_GREY, 3), box(0, 0, 17, 14, 26, 6, STONE_DARK, 3)]
+    out.append(ball(0, 0, 22, 12, 20, 4, "#e0543a"))
+    out.append(ball(0, 0, 24, 11, 14, 18, "#f7812b"))
+    out.append(ball(1, 0, 25, 7, 8, 12, "#ffd76c"))
+    return out
+
+
+def resin_totem():
+    """The resin totem seen from the front: a carved timber pole with a face and drops of amber running down."""
+    out = [rod(0, 0, 0, 14, 40, TIMBER, 2), box(7, 0, 22, 3, 12, 9, "#6b4a2b", 1.5)]
+    out += [ball(8, side * 3, 27, 3, 3, 3, GOLD) for side in (-1, 1)]
+    out += [ball(7, side * 4, 8, 6, 6, 9, AMBER) for side in (-1, 1)]
+    out.append(ball(1, 0, 38, 10, 10, 8, "#6b4a2b"))
+    return out
+
+
+def amber_spire():
+    """The amber spire seen from the front: a tall amber crystal with two smaller ones on a stone footing."""
+    out = [box(0, 0, 0, 16, 26, 6, STONE_GREY, 3)]
+    out.append(ball(0, 0, 5, 12, 12, 36, AMBER))
+    out.append(ball(1, -8, 5, 8, 8, 22, "#e8a52a"))
+    out.append(ball(1, 8, 5, 8, 8, 18, "#e8a52a"))
+    out.append(ball(5, 0, 14, 3, 4, 16, "#ffe9a0"))
+    return out
+
+
 # Every icon is an object rendered here and seen from the front, never a flat glyph.
 # The pieces of the HUD that used to be drawn by hand in the kit's CSS, built from the same shapes and
 # lit like every item; build-ui-icons.py inks them into content/ui/items/<id>.png.
@@ -472,7 +537,8 @@ UI_ICONS = {"backpack_closed": backpack_closed, "backpack_open": backpack_open, 
             "compass": compass, "compass_open": compass_open, "clock": clock, "clock_open": clock_open, "hull_pip": hull_pip, "hull_pip_empty": hull_pip_empty, "badge": badge, "gear": gear,
             "gear_pressed": gear_pressed, "place": place, "place_off": place_off, "cancel": cancel, "close": close,
             "swap": swap, "raise": raise_, "raze": raze, "page_less": page_less, "page_more": page_more, "alert": alert, "ail_burn": ail_burn, "ail_venom": ail_venom,
-            "ail_daze": ail_daze, "sun": sun, "moon": moon, "pin": pin}
+            "ail_daze": ail_daze, "sun": sun, "moon": moon, "pin": pin, "ship": ship, "dart_tower": dart_tower, "boulder_tower": boulder_tower, "flame_tower": flame_tower,
+            "resin_totem": resin_totem, "amber_spire": amber_spire}
 
 ITEMS = {"wood": wood, "stone": stone, "fiber": fiber, "leaf": leaf, "mushroom": mushroom, "coconut": coconut,
          "bone": bone, "copper_ore": copper_ore, "amber": amber, **MATERIALS}

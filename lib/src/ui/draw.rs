@@ -508,11 +508,11 @@ pub(crate) fn draw_clay_hud(skin: &ClaySkin, hud: &ClayHud, frame: &UiFrame, lay
     if layout.backpack.is_none_or(|rect| in_the_clear(rect, panel)) {
         draw_backpack(skin, hud, layout);
     }
-    if in_the_clear(layout.compass, panel) {
+    if !hud.lacks_compass && in_the_clear(layout.compass, panel) {
         super::minimap_draw::draw_compass(skin, hud, layout);
     }
     super::minimap_draw::draw_minimap(skin, hud, layout);
-    if in_the_clear(layout.clock, panel) {
+    if !hud.lacks_clock && in_the_clear(layout.clock, panel) {
         super::clock_draw::draw_clock_button(skin, hud, layout);
     }
     super::clock_draw::draw_dial(skin, hud, layout);

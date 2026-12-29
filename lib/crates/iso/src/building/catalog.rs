@@ -17,6 +17,8 @@ pub enum Raised {
     Looks(Vec<String>),
     /// The surface of a column.
     Surface(TerrainMaterial),
+    /// A tool of the player's, made on the spot instead of put in the world.
+    Tool(String),
 }
 
 /// One thing the player can build.
@@ -51,6 +53,7 @@ struct RawEntry {
     #[serde(default)]
     looks: Vec<String>,
     surface: Option<TerrainMaterial>,
+    tool: Option<String>,
     cost: Vec<Cost>,
 }
 
@@ -74,7 +77,7 @@ struct RawBuilding {
 pub enum BuildingError {
     Json(String),
     Schema(u32),
-    /// An entry that puts up nothing, or both an entity and a surface.
+    /// An entry that makes nothing, or more than one of an entity, a surface and a tool.
     Shape(String),
     /// An id or a blueprint listed twice.
     Repeated(String),
@@ -89,7 +92,7 @@ impl std::fmt::Display for BuildingError {
         match self {
             Self::Json(reason) => write!(f, "building content is not valid JSON: {reason}"),
             Self::Schema(found) => write!(f, "building content has schema version {found}"),
-            Self::Shape(id) => write!(f, "{id} has to be either looks or a surface"),
+            Self::Shape(id) => write!(f, "{id} has to be either looks, a surface or a tool"),
             Self::Repeated(id) => write!(f, "{id} is listed twice"),
             Self::Price(id) => write!(f, "{id} has no price"),
             Self::UnknownItem(item) => write!(f, "a price names the unknown item {item}"),
@@ -106,11 +109,17 @@ fn checked(
     seen: &mut HashSet<String>,
     (items, known): (&ItemCatalog, &HashSet<&str>),
 ) -> Result<BuildEntry, BuildingError> {
-    let raised = match (raw.looks.is_empty(), raw.surface) {
-        (false, None) => Raised::Looks(raw.looks),
-        (true, Some(surface)) => Raised::Surface(surface),
+    let raised = match (raw.looks.is_empty(), raw.surface, raw.tool) {
+        (false, None, None) => Raised::Looks(raw.looks),
+        (true, Some(surface), None) => Raised::Surface(surface),
+        (true, None, Some(tool)) => Raised::Tool(tool),
         _ => return Err(BuildingError::Shape(raw.id)),
     };
+    if let Raised::Tool(tool) = &raised
+        && items.tool(tool).is_none()
+    {
+        return Err(BuildingError::UnknownItem(tool.clone()));
+    }
     if raw.cost.is_empty() || raw.cost.iter().any(|cost| cost.amount == 0) {
         return Err(BuildingError::Price(raw.id));
     }
