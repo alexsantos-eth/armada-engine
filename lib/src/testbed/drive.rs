@@ -111,7 +111,7 @@ fn carry_out(game: &mut Game, run: &mut ScriptRun, frame: &ScriptFrame) {
 
 /// Carries out a step about the raids: the first one lets them come.
 fn take_raid_step(game: &mut Game, run: &mut ScriptRun, step: SceneRaid) {
-    game.combat.live = true;
+    game.combat.live |= game.maker.is_none();
     match step {
         SceneRaid::Start { wave } => {
             game.combat.fight.raids = iso::combat::Raids::before(wave);

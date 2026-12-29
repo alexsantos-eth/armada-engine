@@ -1,8 +1,9 @@
+use iso::entities::EntityCatalog;
 use iso::grid::{CHUNK_SIZE, ChunkCoord, WorldCoord, to_chunk_coord, to_world_coord};
 use iso::lighting::BakePhase;
 use iso::maker::{
-    MAKER_MAX_ELEVATION, MAKER_MIN_ELEVATION, MakerBrush, MakerStroke, MakerTool, apply_brush,
-    pick_column, restore, snapshot,
+    ChunkSnapshot, MAKER_MAX_ELEVATION, MAKER_MIN_ELEVATION, MakerBrush, MakerStroke, MakerTool,
+    apply_brush, pick_column, restore, snapshot,
 };
 use iso::projection::{GridPoint, ProjectionConfig, ScreenPoint, project_grid_point};
 use iso::terrain::TerrainMaterial;
@@ -56,14 +57,6 @@ fn cycled_top(current: Option<usize>, tops: usize, forward: bool) -> Option<usiz
     let at = current.map_or(0, |top| top.min(tops - 1) + 1);
     let next = cycled(at, tops + 1, forward);
     (next > 0).then(|| next - 1)
-}
-
-/// What to tell the maker after a stroke: nothing, unless a tool that can be refused was.
-fn note_for(stroke: MakerStroke, tool: MakerTool) -> &'static str {
-    match (stroke, tool) {
-        (MakerStroke::Nothing, MakerTool::Place) => "maker.note.no_room",
-        _ => "",
-    }
 }
 
 /// The words of a note: its text in the current language, nothing for no note.
@@ -120,6 +113,8 @@ pub(crate) struct MakerFrame<'a> {
     pub(crate) settings: Settings,
     /// Whether the touch controls are on screen.
     pub(crate) touch: bool,
+    /// Whether the buttons of an entity being placed are on screen, which take `R` and Escape.
+    pub(crate) placing: bool,
 }
 
 /// The editing session over one chunk.
@@ -181,7 +176,7 @@ impl MakerSession {
     pub(crate) fn opened_by(
         mut self,
         scene: &iso::testbed::SceneMaker,
-        catalog: &iso::entities::EntityCatalog,
+        catalog: &EntityCatalog,
     ) -> Self {
         use iso::testbed::SceneMakerMenu;
         let tool = scene.tool.as_deref().and_then(|name| {
@@ -243,10 +238,42 @@ impl MakerSession {
 
     /// The rectangles a touch must not turn into walking or jumping: the menu where a finger is on it.
     pub(crate) fn touch_blocks(&self, touch: bool) -> Vec<Rect> {
-        if self.menu.open || (touch && self.finger_paints) {
+        if self.menu.open || (touch && self.finger_paints && !self.places()) {
             return vec![Rect::new(0.0, 0.0, screen_width(), screen_height())];
         }
         blocked(&self.laid.widgets, self.menu.open)
+    }
+
+    /// Whether the placing tool is in hand: its entity follows the player instead of the pointer.
+    fn places(&self) -> bool {
+        self.armed && self.brush.tool == MakerTool::Place
+    }
+
+    /// The id of the entity in hand, while the placing tool is.
+    pub(crate) fn held_blueprint(&self, catalog: &EntityCatalog) -> Option<String> {
+        let blueprint = catalog.entities.get(self.brush.blueprint)?;
+        self.places().then(|| blueprint.id.clone())
+    }
+
+    /// Turns the entity in hand; tells whether the catalog has it the other way.
+    pub(crate) fn turn(&mut self, catalog: &EntityCatalog) -> bool {
+        self.brush.turn(catalog)
+    }
+
+    /// Leaves the editor with no tool in hand.
+    pub(crate) fn put_down(&mut self) {
+        self.armed = false;
+    }
+
+    /// Keeps `step`, taken before an entity went up, to take it back.
+    pub(crate) fn remember(&mut self, step: ChunkSnapshot) {
+        self.history.record(step);
+        self.say("");
+    }
+
+    /// Says the entity in hand does not fit where it is.
+    pub(crate) fn refuse_place(&mut self) {
+        self.say("maker.note.no_room");
     }
 
     /// Says something to the maker for a moment: `note` is the key of the text.
@@ -301,7 +328,7 @@ impl MakerSession {
         let mut settings = frame.settings;
         settings.finger_paints = self.finger_paints;
         let screen = (screen_width(), screen_height());
-        let lay = |session: &Self, catalog: &iso::entities::EntityCatalog| {
+        let lay = |session: &Self, catalog: &EntityCatalog| {
             let content = Content {
                 brush: &session.brush,
                 catalog,
@@ -374,7 +401,7 @@ impl MakerSession {
             self.hovered = None;
             return outcome;
         }
-        if frame.touch && !self.finger_paints {
+        if self.places() || (frame.touch && !self.finger_paints) {
             self.hovered = None;
             return outcome;
         }
@@ -423,7 +450,7 @@ impl MakerSession {
         }
         self.painted = Some(cell);
         let stroke = apply_brush(frame.manager, frame.look.dressing_mut(), &self.brush, cell);
-        self.say(note_for(stroke, self.brush.tool));
+        self.say("");
         if matches!(stroke, MakerStroke::Terrain | MakerStroke::Entities) {
             outcome.rebake = Some(chunk);
         }
@@ -435,14 +462,14 @@ impl MakerSession {
         if let Some(tool) = tool_for_key(is_key_pressed) {
             self.take_tool(tool);
         }
-        if is_key_pressed(KeyCode::Escape) {
+        if is_key_pressed(KeyCode::Escape) && !frame.placing {
             if self.menu.open {
                 self.menu.close();
             } else {
                 self.menu.open = true;
             }
         }
-        if is_key_pressed(KeyCode::R) {
+        if is_key_pressed(KeyCode::R) && !frame.placing {
             self.brush.turn(frame.manager.catalog());
         }
         for (key, forward) in [(KeyCode::RightBracket, true), (KeyCode::LeftBracket, false)] {
@@ -506,9 +533,7 @@ impl MakerSession {
                 self.brush.blueprint = index;
                 self.brush.tool = MakerTool::Place;
                 self.armed = true;
-                if self.touch_sheet() {
-                    self.menu.close();
-                }
+                self.menu.close();
             }
             Action::Category(category) => {
                 self.menu.category = category;
@@ -572,13 +597,6 @@ impl MakerSession {
             Action::Overlay => outcome.changes.push(Change::Overlay),
             Action::FingerPaints => self.finger_paints = !self.finger_paints,
         }
-    }
-
-    /// Whether the open menu is a sheet over the world, as it is on a touch screen.
-    fn touch_sheet(&self) -> bool {
-        self.laid.widgets.iter().any(|widget| {
-            widget.look == crate::maker::menu::Look::Panel && widget.rect.w >= screen_width() - 40.0
-        })
     }
 
     /// Takes the last stroke back, and says whether the light has to be baked again.

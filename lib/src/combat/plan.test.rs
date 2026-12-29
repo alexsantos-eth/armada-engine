@@ -29,6 +29,7 @@ fn only_what_closes_a_perimeter_and_the_ground_go_down_in_a_line() {
         (Plan::Defence(StructureKind::Mine), false),
         (Plan::entry("road"), true),
         (Plan::entry("palm"), false),
+        (Plan::Free("palm".to_owned()), true),
     ] {
         assert_eq!(plan.runs_on(&catalog), runs, "{plan:?}");
     }

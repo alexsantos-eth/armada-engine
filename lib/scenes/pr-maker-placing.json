@@ -1,0 +1,43 @@
+{
+  "world": "blank",
+  "language": "es",
+  "window": [
+    390,
+    844
+  ],
+  "zoom": 0.8,
+  "phase": "day",
+  "centre": [
+    16,
+    16
+  ],
+  "player": [
+    16,
+    16
+  ],
+  "touch": true,
+  "maker": {
+    "menu": "closed",
+    "tool": "place",
+    "blueprint": "mead_hall_x"
+  },
+  "out": "shots/pr-maker-placing",
+  "maxFrames": 900,
+  "steps": [
+    "settle",
+    {"wait": {"frames": 10}},
+    {"shot": "ghost.png"},
+    {"raid": "turn"},
+    {"wait": {"frames": 4}},
+    {"shot": "turned.png"},
+    {"raid": "place"},
+    {"wait": {"frames": 16}},
+    {"shot": "assembly.png"},
+    {"wait": {"frames": 40}},
+    "settle",
+    {"shot": "built.png"},
+    {"raid": "cancel"},
+    {"wait": {"frames": 6}},
+    {"shot": "cancelled.png"}
+  ]
+}

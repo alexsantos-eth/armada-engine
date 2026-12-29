@@ -435,7 +435,9 @@ impl Game {
         let touching = self.touch.visible();
         if let Some(session) = self.maker.as_ref() {
             self.touch.set_jump_block(None);
-            self.touch.set_ui_blocks(session.touch_blocks(touching));
+            let mut blocks = session.touch_blocks(touching);
+            blocks.extend(self.place_layout().iter().flat_map(PlaceLayout::blocks));
+            self.touch.set_ui_blocks(blocks);
         } else {
             let hud = crate::ui::HudLayout::new(
                 width,
@@ -657,6 +659,7 @@ impl Game {
         let depth = DepthFrame::new(projection, level, height, feet);
 
         let stream_start = get_time();
+        let placing = self.placing_shown();
         if let Some(mut session) = self.maker.take() {
             let outcome = session.update(
                 crate::maker::MakerFrame {
@@ -671,6 +674,7 @@ impl Game {
                         finger_paints: false,
                     },
                     touch: self.touch.visible(),
+                    placing,
                 },
                 frame_ms,
             );
@@ -693,6 +697,7 @@ impl Game {
             {
                 shadows.forget(chunk);
             }
+            self.update_editor_placing(placing);
         }
         if !self.streams {
             if is_quit_requested() {

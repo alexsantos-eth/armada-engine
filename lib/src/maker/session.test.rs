@@ -52,15 +52,41 @@ fn with_no_tops_the_grass_stays_plain() {
 }
 
 #[test]
-fn a_stroke_says_what_it_did_and_a_refused_one_says_why() {
-    assert_eq!(note_for(MakerStroke::Terrain, MakerTool::Raise), "");
-    assert_eq!(note_for(MakerStroke::Dressing, MakerTool::Tint), "");
-    assert_eq!(note_for(MakerStroke::Entities, MakerTool::Place), "");
-    assert_eq!(
-        note_for(MakerStroke::Nothing, MakerTool::Place),
-        "maker.note.no_room"
-    );
-    assert_eq!(note_for(MakerStroke::Nothing, MakerTool::Raise), "");
+fn an_entity_is_held_only_with_the_placing_tool_in_hand() {
+    let catalog = catalog();
+    let mut session = fresh();
+    assert_eq!(session.held_blueprint(&catalog), None);
+    let hall = catalog
+        .entities
+        .iter()
+        .position(|blueprint| blueprint.id == "mead_hall_x")
+        .expect("the hall is in the catalog");
+    session.menu.open_picker();
+    pressing(&mut session, Action::Blueprint(hall));
+    assert!(!session.menu.open, "choosing one leaves the world in sight");
+    let held = |session: &MakerSession| session.held_blueprint(&catalog);
+    assert_eq!(held(&session).as_deref(), Some("mead_hall_x"));
+    assert!(session.turn(&catalog));
+    assert_eq!(held(&session).as_deref(), Some("mead_hall_y"));
+    session.put_down();
+    assert_eq!(held(&session), None);
+    session.take_tool(MakerTool::Raise);
+    assert_eq!(held(&session), None);
+}
+
+#[test]
+fn a_finger_walks_while_an_entity_is_being_placed() {
+    let mut session = fresh();
+    session.brush.tool = MakerTool::Place;
+    session.armed = true;
+    assert!(session.touch_blocks(true).is_empty());
+}
+
+#[test]
+fn an_entity_with_no_room_says_so() {
+    let mut session = fresh();
+    session.refuse_place();
+    assert_eq!(session.note, "maker.note.no_room");
 }
 
 fn catalog() -> iso::entities::EntityCatalog {

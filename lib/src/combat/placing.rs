@@ -298,7 +298,11 @@ impl Game {
     /// Puts up what the player walked off and goes on with the next one, while they can pay for it.
     fn raise_placing(&mut self, mut placing: Placing) {
         placing.leaving = None;
+        let before = self.editor_step(&placing);
         if self.can_pay(&placing.plan) && self.put_plan(&placing.plan, placing.cell) {
+            if let (Some(session), Some(step)) = (self.maker.as_mut(), before) {
+                session.remember(step);
+            }
             self.pay_plan(&placing.plan);
             self.celebrate_build();
             placing.laying = placing.plan.runs_on(&self.building);
@@ -330,11 +334,14 @@ impl Game {
         match press {
             PlacePress::Cancel => {
                 self.audio.play(SoundEvent::InventoryClose);
+                if let (Plan::Free(_), Some(session)) = (&placing.plan, self.maker.as_mut()) {
+                    session.put_down();
+                }
                 return;
             }
             _ if placing.leaving.is_some() => {}
             PlacePress::Turn => {
-                placing.plan.turn(&self.building);
+                self.turn_plan(&mut placing.plan);
                 let size = self.plan_size(&placing.plan);
                 placing.cell = anchor_under(self.hero_point(), size, None);
                 self.check_placing(&mut placing);
@@ -370,7 +377,10 @@ impl Game {
         if placing.plan.surface(&self.building).is_some() {
             return Ok(None);
         }
-        let to = self.exit_of(placing).ok_or("build.no_room")?;
+        let to = match self.exit_of(placing) {
+            None if matches!(placing.plan, Plan::Free(_)) => return Ok(None),
+            exit => exit.ok_or("build.no_room")?,
+        };
         Ok(Some(Leaving {
             to: Some(to),
             left_ms: LEAVES_MS,

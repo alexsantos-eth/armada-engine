@@ -160,7 +160,11 @@ fn once_a_tool_is_in_hand_the_closed_editor_adds_a_quick_bar() {
     assert_eq!(actions, vec![Action::Open, Action::Open, Action::Undo]);
     let placing = laid_for(MakerTool::Place);
     let actions: Vec<Action> = placing.widgets.iter().map(|widget| widget.action).collect();
-    assert!(actions.contains(&Action::Turn) && actions.contains(&Action::Undo));
+    assert!(actions.contains(&Action::Undo));
+    assert!(
+        !actions.contains(&Action::Turn),
+        "the button beside the ghost turns it"
+    );
     assert!(placing.widgets.iter().any(|widget| widget.sprite.is_some()));
 }
 

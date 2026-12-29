@@ -11,7 +11,7 @@ Se arranca con `--scene <archivo>` en la build nativa (`scripts/run-scene.sh esc
 que es también lo que elige la ruta `Route::Script`: sin overlay, sin guardado y con el jetpack
 disponible. La build web no tiene argumentos, así que nunca corre una escena.
 
-Las hordas y los items sueltos están apagados en las escenas hasta que una da un paso `raid` (`drive.rs`, `take_raid_step`), para que ninguna captura existente cambie. `shelf` y `more` mueven la lista de construir y `row` empieza a colocar una fila; `place`, `cancel` y `turn` son los botones y `hold` mantiene pulsado el de construir. El paso `ail` deja al jugador con un solo estado, para ver su efecto de cámara.
+Las hordas y los items sueltos están apagados en las escenas hasta que una da un paso `raid` (`drive.rs`, `take_raid_step`), para que ninguna captura existente cambie. `shelf` y `more` mueven la lista de construir y `row` empieza a colocar una fila; `place`, `cancel` y `turn` son los botones y `hold` mantiene pulsado el de construir. El paso `ail` deja al jugador con un solo estado, para ver su efecto de cámara. Con el editor abierto (`maker`) un paso `raid` no las enciende: `place`, `turn`, `hold` y `cancel` mueven la entidad que se está poniendo.
 
 Cuatro decisiones que no son obvias:
 

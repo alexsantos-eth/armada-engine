@@ -71,6 +71,13 @@ impl Game {
         self.combat.bars.clear();
         self.collect_ghost(view);
         if !self.combat.live {
+            if self.maker.is_some() {
+                self.combat.fx.collect(
+                    view.projection,
+                    (&mut self.draws, &mut self.emissive),
+                    self.night_share,
+                );
+            }
             return;
         }
         let alpha = self.stepper.interpolation_alpha();

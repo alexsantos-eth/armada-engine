@@ -108,6 +108,7 @@ lib/src/gui/*                       | pr-pack pr-minimap pr-day-dial
 lib/web/ui/*                        | pr-pack pr-minimap pr-day-dial pr-shop
 lib/content/ui/*                    | pr-pack pr-minimap pr-day-dial pr-shop
 lib/assets/ui/*                     | pr-loading-screen pr-loading-modes
+lib/src/maker/placing*              | pr-maker-placing pr-maker-placing-line
 lib/src/maker/*                     | pr-maker-picker pr-maker-settings pr-maker-phone-tools
 lib/crates/iso/src/maker/*          | pr-maker-picker pr-maker-world pr-maker-phone-picker
 
