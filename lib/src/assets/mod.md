@@ -171,6 +171,7 @@ resultado y evita reservar los vectores de geometría en cada dibujo.
   - Firma: `pub fn release_glow(&mut self) {`
 - [`SpriteAtlas::draw_glow`](sprites.rs) — Dibuja luz de `colour` sobre `quads`, cada uno un cuadrilátero plano cuyas esquinas llevan su propio alfa.
   - Firma: `pub fn draw_glow(&mut self, quads: &[GlowQuad], colour: Color) {`
+  - Antes de dibujar, [`glow_reaches`](sprites.rs) descarta la luz que cae entera fuera de la pantalla y [`weld_glow`](sprites.rs) suelda los quads: cada esquina compartida va una sola vez (busca entre la primera y las últimas `WELD_REACH`) y los triángulos vacíos de los abanicos no se mandan. La imagen es la misma con una cuarta parte de los vértices.
 - [`SpriteAtlas::draw_water`](sprites.rs) — Dibuja la cara superior de una celda de agua: el cuadrilátero `corners`, cada esquina con su posición en el mundo.
   - Firma: `pub fn draw_water( &mut self, corners: &[(f64, f64); 4], world: &[(f32, f32); 4], shore: &[f32; 4], ) {`
 - [`SpriteAtlas::draw_foam`](sprites.rs) — Dibuja la espuma de la orilla sobre una celda de agua: lo que pinta `draw_water`, pero solo la espuma.
