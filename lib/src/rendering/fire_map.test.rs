@@ -15,6 +15,7 @@ fn lamp(x: f32, y: f32) -> FireLight {
         y,
         intensity: 0.3,
         radius: 3.2,
+        cold: false,
     }
 }
 
@@ -25,7 +26,7 @@ fn index(x: f32, y: f32) -> usize {
 
 #[test]
 fn no_light_reads_as_exactly_none() {
-    assert_eq!(aim_texel(Vec4::ZERO), [128, 128, 128, 0]);
+    assert_eq!(aim_texel(Vec4::ZERO), [128, 128, 128, 128]);
     assert_eq!(glow_texel(Vec4::ZERO), [0, 0, 0, 0]);
 }
 
@@ -128,5 +129,23 @@ fn the_shaders_read_the_maps_with_the_ranges_they_are_written_with() {
     let grade = include_str!("grade.rs");
     assert!(scene.contains(&format!("const float AIM_RANGE = {AIM_RANGE:?};")));
     assert!(grade.contains(&format!("const float WASH_RANGE = {WASH_RANGE:?};")));
+    assert!(grade.contains(&format!("const float EMBER_REACH = {EMBER_REACH:?};")));
     assert!(grade.contains(&format!("const float BLOOM_RANGE = {BLOOM_RANGE:?};")));
+}
+
+/// Lightning reads as cold in both maps, and a fire beside it stays warm.
+#[test]
+fn a_cold_lamp_takes_its_light_off_the_warm_channels() {
+    let bolt = FireLight {
+        cold: true,
+        ..lamp(480.0, 480.0)
+    };
+    let at = index(400.0, 480.0);
+    let aim = aim_field((&[bolt], &[]), SCREEN, TILE, &fades())[at];
+    let fire = aim_field((&[lamp(480.0, 480.0)], &[]), SCREEN, TILE, &fades())[at];
+    let glow = glow_field((&[bolt], &[]), SCREEN, TILE, 0.3, &fades())[at];
+
+    assert!((aim.w + aim.truncate().length()).abs() < 1e-5, "{aim}");
+    assert_eq!((aim.truncate(), fire.w), (fire.truncate(), 0.0));
+    assert!(glow.x > 0.0 && glow.w == 0.0, "{glow}");
 }

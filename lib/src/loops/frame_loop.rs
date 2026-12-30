@@ -109,16 +109,25 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
         clear_background(Color::from_rgba(21, 29, 42, 255));
         let stats = game.collect_scene(&view);
 
-        let mut lamps_on = game.lit_fires.clone();
-        lamps_on.extend(game.fight_lamps());
-        let lamps = crate::lighting::fire_light::fire_lights(
-            &lamps_on,
-            game.wind_ms,
-            view.projection,
-            game.fire_response,
-            (width / 2.0, height / 2.0),
-            (width, height),
+        let lamps_of = |spots: &[crate::effects::fire::FireSpot], most: usize| {
+            crate::lighting::fire_light::fire_lights(
+                spots,
+                game.wind_ms,
+                view.projection,
+                game.fire_response,
+                (width / 2.0, height / 2.0),
+                (width, height),
+                most,
+            )
+        };
+        let mut lamps = lamps_of(
+            &game.lit_fires,
+            crate::lighting::fire_light::MAX_FIRE_LIGHTS,
         );
+        lamps.extend(lamps_of(
+            &game.fight_lamps(&view),
+            crate::combat::fx::FIGHT_LAMPS,
+        ));
         let panes = crate::effects::windows::pane_lights(
             &game.window_glows,
             view.projection,

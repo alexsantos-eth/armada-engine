@@ -48,6 +48,8 @@ pub struct FireSpot {
     pub light: f32,
     /// Burns at a constant strength, with no flicker.
     pub steady: bool,
+    /// Shines blue, as lightning does, instead of like fire.
+    pub cold: bool,
 }
 
 /// The kinds of thing a fire throws off.

@@ -13,6 +13,7 @@ fn glow(door: bool) -> WindowGlow {
             ground: 1.0,
             light: 0.0,
             steady: true,
+            cold: false,
         },
         own: None,
         window: Opening {

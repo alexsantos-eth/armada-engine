@@ -45,6 +45,17 @@ fn an_explosion_lights_burns_and_leaves_nothing_behind() {
 }
 
 #[test]
+fn only_the_light_of_a_storm_is_cold() {
+    let mut fx = Fx::default();
+    fx.lightning(HERE, 1.0);
+    assert!(fx.lamps().iter().all(|lamp| lamp.cold));
+    let mut fx = Fx::default();
+    fx.bolt(&[HERE, HERE], AMBER);
+    fx.breath(HERE, EAST, 2.0);
+    assert!(fx.lamps().iter().all(|lamp| !lamp.cold));
+}
+
+#[test]
 fn a_burst_of_light_is_a_lamp_that_dies_out() {
     let mut fx = Fx::default();
     fx.explode(HERE, 1.0);

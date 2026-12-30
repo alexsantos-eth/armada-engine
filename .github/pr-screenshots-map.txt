@@ -173,7 +173,8 @@ lib/assets/prefabs/*                | pr-crashed-ship pr-village-close
 lib/src/rendering/grade.rs | pr-night-look
 lib/src/rendering/grade*           | pr-tunic-haze pr-tunic-shadows
 lib/src/rendering/scene_material.rs | pr-night-look pr-tunic-shadows
-lib/src/rendering/fire_map.rs       | pr-fire-on-trees pr-campfire-light
+lib/src/rendering/fire_map.rs       | pr-fire-on-trees pr-campfire-light pr-attack-light
+lib/src/combat/fx*                  | pr-attack-light
 lib/crates/iso/src/lighting/phases.rs | pr-night-look
 lib/src/effects/windows*            | pr-night-windows pr-window-light-on-faces
 lib/crates/iso/src/windows/*        | pr-night-windows

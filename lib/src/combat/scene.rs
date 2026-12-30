@@ -32,6 +32,8 @@ const RESIN_TINT: (f32, f32, f32) = (1.0, 0.84, 0.5);
 const NIGHT_GLOW: (f64, f32) = (0.62, 0.25);
 /// How much of a campfire a stone in the air lights.
 const SHOT_LAMP: f32 = 0.55;
+/// How much of a campfire a ball of fire round the player lights.
+const BALL_LAMP: f32 = 0.4;
 /// How far back and how high the wisp gathers itself before it leaps, in columns and blocks.
 const POISE_BACK: f64 = 0.55;
 const POISE_RISE: f64 = 0.55;
@@ -64,6 +66,15 @@ const BOON_MIDDLE: f64 = 0.16;
 const STILL: f64 = 0.05;
 /// How wide a brute's bar and the king's are against the player's.
 const BAR_WIDE: (f32, f32) = (0.7, 1.5);
+
+/// The point the balls of fire circle and the blocks up they are.
+fn balls_middle(view: &FrameView) -> (GridPoint, f64) {
+    let hero = GridPoint {
+        x: view.rp.x,
+        y: view.rp.y,
+    };
+    (hero, view.rp.elevation + view.rp.height + BALL_LIFT)
+}
 
 impl Game {
     /// Queues the fight: the raiders, what flies, the sparks and the bars over whoever is hurt.
@@ -141,18 +152,21 @@ impl Game {
         })
     }
 
-    /// The lamps of the fight this frame: its bursts of light and the stones in the air.
-    pub(crate) fn fight_lamps(&self) -> Vec<FireSpot> {
+    /// The lamps of the fight this frame: its bursts of light, what flies and the balls of fire.
+    pub(crate) fn fight_lamps(&self, view: &FrameView) -> Vec<FireSpot> {
         if !self.combat.live {
             return Vec::new();
         }
-        let alpha = self.stepper.interpolation_alpha();
         let mut lamps = self.combat.fx.lamps();
+        let alpha = self.stepper.interpolation_alpha();
+        let (hero, height) = balls_middle(view);
         let shots = self.combat.fight.shots().iter();
         let stones = shots
             .filter(|shot| shot.kind != ShotKind::Dart)
             .map(|shot| (shot.shown(alpha), SHOT_LAMP));
-        let small = stones.take(LAMPS_MAX);
+        let balls = self.combat.fight.orbit(hero, alpha);
+        let balls = balls.into_iter().map(|ball| ((ball, height), BALL_LAMP));
+        let small = stones.take(LAMPS_MAX).chain(balls);
         lamps.extend(small.map(|((at, height), light)| {
             let at = over(at, height);
             FireSpot {
@@ -161,6 +175,7 @@ impl Game {
                 ground: at.height,
                 light,
                 steady: true,
+                cold: false,
             }
         }));
         lamps
@@ -462,11 +477,7 @@ impl Game {
             self.push_flying_piece(view, BOULDER, place, (BOULDER_SIZE, BOULDER_SHADOW));
         }
         if !self.hide_player {
-            let hero = GridPoint {
-                x: view.rp.x,
-                y: view.rp.y,
-            };
-            let height = view.rp.elevation + view.rp.height + BALL_LIFT;
+            let (hero, height) = balls_middle(view);
             let from = self.emissive.len();
             for ball in self.combat.fight.orbit(hero, alpha) {
                 collect_fireball(ball, (hero, height), projection, &mut self.emissive);

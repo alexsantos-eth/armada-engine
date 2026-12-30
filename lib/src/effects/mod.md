@@ -55,7 +55,7 @@ El nacimiento se dispara con un disco de `SPAWN_RADIUS` (15) columnas alrededor 
 
 Llamas, chispas y humo de las entidades con `asset.fire` (la fogata). Mismo contrato que las partículas ambientales: tiempo real, vóxeles con `ENTITY_LAYER`, nada se guarda.
 
-- [`FireSpot`](fire.rs) — un fuego en pantalla: `x`/`y` (centro de su casilla, en columnas) y `ground` (bloques de suelo).
+- [`FireSpot`](fire.rs) — un fuego en pantalla: `x`/`y` (centro de su casilla, en columnas), `ground` (bloques de suelo) y `cold` si alumbra de azul, como un rayo.
 - [`Fire::new(seed: u64)`](fire.rs) / `Fire::default()` — la bolsa vacía.
 - [`Fire::live(&self) -> usize`](fire.rs) — chispas y volutas en el aire.
 - [`Fire::update(&mut self, elapsed_ms: f64, spots: &[FireSpot])`](fire.rs) — envejece, descarta y lanza chispas (4,5/s) y humo (2,4/s) por fuego.

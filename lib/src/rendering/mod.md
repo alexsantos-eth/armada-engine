@@ -21,6 +21,8 @@ La luz de los fuegos se calcula una vez por texel de dos mapas pequeños (96 × 
 
 Las ventanas y puertas encendidas (`PaneLight`) entran en los mismos mapas, pero solo alumbran hacia fuera de su muro (`out`). Lo que tienen delante les da la espalda a la cámara, así que parte de su luz cae desde arriba (`PANE_TOP`, el alfa del mapa de dirección) y se ve en copas y cantos. El suelo no la recibe: su mancha recta la dibuja `effects/windows.rs`. El alfa del mapa de brillo guarda cuánto conserva su color una cara cálida.
 
+Los mapas no guardan color, solo si la luz es **fría**: los rayos de la tormenta (`FireLight::cold`) restan su fuerza del alfa del mapa de dirección (128 es «nada», por encima la luz desde arriba, por debajo la fría) y no suman calor al alfa del de brillo. Con eso los dos shaders eligen entre el naranja del fuego y `BOLT_COLOUR`, sin leer más texturas.
+
 Sin luces no se pinta ni se lee nada (`FireOn`).
 
 - [`FireMap::new`](fire_map.rs) — Dos mapas a oscuras.

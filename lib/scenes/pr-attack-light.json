@@ -1,0 +1,332 @@
+{
+ "world": "procedural",
+ "seed": 7919,
+ "language": "es",
+ "window": [
+  1280,
+  800
+ ],
+ "zoom": 0.8,
+ "phase": "night",
+ "player": [
+  10,
+  13
+ ],
+ "edits": [
+  {
+   "place": {
+    "at": [
+     9,
+     10
+    ],
+    "blueprint": "tree_3"
+   }
+  },
+  {
+   "place": {
+    "at": [
+     13,
+     13
+    ],
+    "blueprint": "tree_5"
+   }
+  },
+  {
+   "place": {
+    "at": [
+     8,
+     14
+    ],
+    "blueprint": "tree_2"
+   }
+  },
+  {
+   "place": {
+    "at": [
+     12,
+     9
+    ],
+    "blueprint": "tree_5"
+   }
+  },
+  {
+   "place": {
+    "at": [
+     11,
+     15
+    ],
+    "blueprint": "runestone"
+   }
+  },
+  {
+   "place": {
+    "at": [
+     5,
+     11
+    ],
+    "blueprint": "tree_3"
+   }
+  },
+  {
+   "place": {
+    "at": [
+     6,
+     16
+    ],
+    "blueprint": "tree_5"
+   }
+  },
+  {
+   "place": {
+    "at": [
+     10,
+     18
+    ],
+    "blueprint": "tree_3"
+   }
+  },
+  {
+   "place": {
+    "at": [
+     15,
+     16
+    ],
+    "blueprint": "tree_2"
+   }
+  },
+  {
+   "place": {
+    "at": [
+     16,
+     11
+    ],
+    "blueprint": "tree_3"
+   }
+  },
+  {
+   "place": {
+    "at": [
+     13,
+     7
+    ],
+    "blueprint": "tree_2"
+   }
+  },
+  {
+   "place": {
+    "at": [
+     7,
+     7
+    ],
+    "blueprint": "tree_5"
+   }
+  },
+  {
+   "place": {
+    "at": [
+     4,
+     14
+    ],
+    "blueprint": "tree_2"
+   }
+  }
+ ],
+ "steps": [
+  "settle",
+  {
+   "raid": {
+    "build": {
+     "kind": "flame_tower",
+     "at": [
+      12,
+      12
+     ],
+     "level": 2
+    }
+   }
+  },
+  {
+   "raid": {
+    "build": {
+     "kind": "amber_spire",
+     "at": [
+      10,
+      11
+     ],
+     "level": 3
+    }
+   }
+  },
+  {
+   "raid": {
+    "build": {
+     "kind": "dart_tower",
+     "at": [
+      8,
+      12
+     ],
+     "level": 2
+    }
+   }
+  },
+  {
+   "raid": {
+    "build": {
+     "kind": "boulder_tower",
+     "at": [
+      12,
+      14
+     ],
+     "level": 2
+    }
+   }
+  },
+  {
+   "raid": {
+    "upgrade": {
+     "upgrade": "orbit",
+     "ranks": 2
+    }
+   }
+  },
+  {
+   "raid": {
+    "upgrade": {
+     "upgrade": "storm",
+     "ranks": 5
+    }
+   }
+  },
+  {
+   "raid": {
+    "start": {
+     "wave": 7
+    }
+   }
+  },
+  {
+   "wait": {
+    "frames": 180
+   }
+  },
+  {
+   "raid": {
+    "pick": 0
+   }
+  },
+  {
+   "wait": {
+    "frames": 20
+   }
+  },
+  {
+   "shot": "attack-light-1.png"
+  },
+  {
+   "raid": {
+    "pick": 0
+   }
+  },
+  {
+   "wait": {
+    "frames": 5
+   }
+  },
+  {
+   "shot": "attack-light-2.png"
+  },
+  {
+   "raid": {
+    "pick": 0
+   }
+  },
+  {
+   "wait": {
+    "frames": 5
+   }
+  },
+  {
+   "shot": "attack-light-3.png"
+  },
+  {
+   "raid": {
+    "pick": 0
+   }
+  },
+  {
+   "wait": {
+    "frames": 5
+   }
+  },
+  {
+   "shot": "attack-light-4.png"
+  },
+  {
+   "raid": {
+    "pick": 0
+   }
+  },
+  {
+   "wait": {
+    "frames": 5
+   }
+  },
+  {
+   "shot": "attack-light-5.png"
+  },
+  {
+   "raid": {
+    "pick": 0
+   }
+  },
+  {
+   "wait": {
+    "frames": 5
+   }
+  },
+  {
+   "shot": "attack-light-6.png"
+  },
+  {
+   "raid": {
+    "pick": 0
+   }
+  },
+  {
+   "wait": {
+    "frames": 5
+   }
+  },
+  {
+   "shot": "attack-light-7.png"
+  },
+  {
+   "raid": {
+    "pick": 0
+   }
+  },
+  {
+   "wait": {
+    "frames": 5
+   }
+  },
+  {
+   "shot": "attack-light-8.png"
+  },
+  {
+   "raid": {
+    "pick": 0
+   }
+  },
+  {
+   "wait": {
+    "frames": 5
+   }
+  },
+  {
+   "shot": "attack-light-9.png"
+  }
+ ],
+ "out": "shots",
+ "maxFrames": 2000
+}

@@ -359,14 +359,14 @@ Las fogatas dan su brillo en el grado a cualquier hora, pero solo de noche molde
   - Firma: `pub fn light_response(grade: &PhaseGrade) -> f32 {`
 - [`flicker`](fire_light.rs) — El parpadeo de un fuego en `time_ms`: dos senos lentos de distinto paso, nunca bajo `0.8` ni sobre `1.0`.
   - Firma: `pub fn flicker(time_ms: f64, phase: f64) -> f32 {`
-- [`fire_lights`](fire_light.rs) — Las lámparas de los fuegos de `spots`, la más brillante primero y como mucho [`MAX_FIRE_LIGHTS`]; las cercanas al borde de `view` se atenúan con `edge_fade`.
-  - Firma: `pub fn fire_lights( spots: &[FireSpot], time_ms: f64, projection: ProjectionConfig, response: f32, focus: (f32, f32), view: (f32, f32), ) -> Vec<FireLight> {`
+- [`fire_lights`](fire_light.rs) — Las lámparas de los fuegos de `spots`, la más cercana a `focus` primero y como mucho `most`; las cercanas al borde de `view` se atenúan con `edge_fade`.
+  - Firma: `pub fn fire_lights( spots: &[FireSpot], time_ms: f64, projection: ProjectionConfig, response: f32, focus: (f32, f32), view: (f32, f32), most: usize, ) -> Vec<FireLight> {`
 
 #### Constantes
 
 - [`WISP_HEAD`](fire_light.rs) — Bloques sobre los pies del jugador alrededor de los que flota la llama: cerca de su cabeza.
   - Declaración: `pub const WISP_HEAD: f64 = 0.45;`
-- [`MAX_FIRE_LIGHTS`](fire_light.rs) — Las lámparas que entran a la vez en los mapas de luz; ganan las más cercanas.
+- [`MAX_FIRE_LIGHTS`](fire_light.rs) — Los fuegos del mundo que entran a la vez en los mapas de luz; ganan los más cercanos. El combate tiene su propio tope.
   - Declaración: `pub const MAX_FIRE_LIGHTS: usize = 8;`
 - [`FIRE_RADIUS_TILES`](fire_light.rs) — Hasta dónde llega la luz de una fogata sobre el suelo, en casillas.
   - Declaración: `pub const FIRE_RADIUS_TILES: f32 = 3.2;`

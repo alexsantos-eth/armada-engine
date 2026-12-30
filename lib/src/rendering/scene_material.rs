@@ -122,6 +122,7 @@ const float MOON_RIM_GROUND = 0.05;
 const float FIRE_SHAPING = 2.0;
 const float AIM_RANGE = 0.6;
 const vec3 FIRE_COLOUR = vec3(1.0, 0.45, 0.04);
+const vec3 BOLT_COLOUR = vec3(0.3, 0.62, 1.0);
 const float FIRE_TINT = 10.0;
 const float FIRE_HEAT = 0.32;
 const float FIRE_HEAT_SHEET = 0.05;
@@ -304,10 +305,13 @@ vec3 light_by(vec3 colour, vec3 n, bool terrain, float gain, float heat) {
     }
     float facing = 0.0;
     float warmth = 0.0;
+    float cold = 0.0;
     if (FireOn > 0.5) {
         vec4 lamps = texture2D(FireAim, screen / ScreenSize);
-        vec3 aim = (lamps.rgb * 255.0 - 128.0) / 127.0;
-        float above = terrain ? 0.0 : lamps.a * max(n.z, 0.0);
+        lamps = (lamps * 255.0 - 128.0) / 127.0;
+        vec3 aim = lamps.rgb;
+        float above = terrain ? 0.0 : max(lamps.a, 0.0) * max(n.z, 0.0);
+        cold = clamp(-lamps.a / max(length(aim), 0.01), 0.0, 1.0);
         facing = (dot(n, aim) + above) * AIM_RANGE;
         warmth = (dot(n, aim * vec3(1.0, 1.0, 0.35)) + above) * AIM_RANGE;
     }
@@ -320,7 +324,7 @@ vec3 light_by(vec3 colour, vec3 n, bool terrain, float gain, float heat) {
     colour *= mix(vec3(1.0), hue, Shade.a * (1.0 - sunlit));
     vec3 lit = colour * pow(clamp(light, 0.0, 1.8), 0.4545) + MOON_TINT * rim;
     float ember = clamp(warmth * FIRE_TINT, 0.0, 1.0) * heat;
-    return mix(lit, FIRE_COLOUR * (0.45 + 0.9 * dot(lit, vec3(0.299, 0.587, 0.114))), ember);
+    return mix(lit, mix(FIRE_COLOUR, BOLT_COLOUR, cold) * (0.45 + 0.9 * dot(lit, vec3(0.299, 0.587, 0.114))), ember);
 }
 
 vec2 normal_at(vec2 at) {

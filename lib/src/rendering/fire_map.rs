@@ -1,6 +1,6 @@
 use macroquad::prelude::*;
 
-use crate::lighting::fire_light::{FireLight, MAX_FIRE_LIGHTS};
+use crate::lighting::fire_light::FireLight;
 
 /// The side of both maps, in texels: they stretch over the whole screen, whatever its size.
 pub const FIRE_MAP_SIDE: usize = 96;
@@ -33,7 +33,7 @@ const EMBER_REACH: f32 = 8.0;
 const PANE_TOP: f32 = 0.5;
 
 /// A light of no strength, in the map of directions.
-const NO_AIM: [u8; 4] = [128, 128, 128, 0];
+const NO_AIM: [u8; 4] = [128; 4];
 
 /// How a lamp fades with the squared share of its reach.
 #[derive(Clone, Copy, Default)]
@@ -171,7 +171,7 @@ fn aim_texel(aim: Vec4) -> [u8; 4] {
         channel(aim.x),
         channel(aim.y),
         channel(aim.z),
-        byte(aim.w / AIM_RANGE),
+        channel(aim.w),
     ]
 }
 
@@ -219,7 +219,7 @@ fn each_lit(
     }
 }
 
-/// The light on each texel, summed: `dot(normal, field.xyz)` is what a face takes; `w` skips the ground.
+/// The light on each texel, summed: a face takes `dot(normal, xyz)`; `w` is light from above, less the cold.
 fn aim_field(
     (lamps, panes): (&[FireLight], &[PaneLight]),
     screen: (f32, f32),
@@ -227,14 +227,17 @@ fn aim_field(
     fades: &[Fade],
 ) -> Vec<Vec4> {
     let mut field = vec![Vec4::ZERO; FIRE_MAP_SIDE * FIRE_MAP_SIDE];
-    for lamp in lamps.iter().take(MAX_FIRE_LIGHTS) {
+    for lamp in lamps {
         each_lit(lamp, screen, tile, fades, |index, away, fade| {
             let towards = vec3(
                 -(away.x + away.y),
                 -(away.x - away.y),
                 FIRE_HEIGHT * std::f32::consts::SQRT_2,
             );
-            field[index] += (towards.normalize() * fade.face * lamp.intensity).extend(0.0);
+            field[index] += {
+                let light = fade.face * lamp.intensity;
+                (towards.normalize() * light).extend(if lamp.cold { -light } else { 0.0 })
+            };
         });
     }
     for pane in panes {
@@ -256,11 +259,16 @@ fn glow_field(
     fades: &[Fade],
 ) -> Vec<Vec4> {
     let mut field = vec![Vec4::ZERO; FIRE_MAP_SIDE * FIRE_MAP_SIDE];
-    for lamp in lamps.iter().take(MAX_FIRE_LIGHTS) {
+    for lamp in lamps {
         each_lit(lamp, screen, tile, fades, |index, _, fade| {
             let glow = vec3(fade.wash, fade.halo, fade.bloom / response.max(1e-3));
             let glow = glow * lamp.intensity;
-            field[index] = field[index].max(glow.extend((glow.x * EMBER_REACH).min(1.0)));
+            let kept = if lamp.cold {
+                0.0
+            } else {
+                (glow.x * EMBER_REACH).min(1.0)
+            };
+            field[index] = field[index].max(glow.extend(kept));
         });
     }
     for pane in panes {

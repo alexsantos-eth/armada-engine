@@ -11,6 +11,7 @@ fn spot() -> FireSpot {
         ground: 2.0,
         light: 1.0,
         steady: false,
+        cold: false,
     }
 }
 
