@@ -1,3 +1,4 @@
+use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
 
 use iso::player::physics::{PlayerGround, PlayerObstacle};
@@ -43,6 +44,53 @@ impl PlayerGround for ChunkGround<'_> {
     }
     fn chunk_has(&self, coord: iso::grid::ChunkCoord) -> bool {
         self.manager.is_discovered(coord)
+    }
+}
+
+/// Which columns lie in a village, resolved a whole chunk at a time.
+pub(crate) struct VillageMap<'a> {
+    settlements: Option<&'a iso::settlements::WorldSettlements>,
+    /// The columns of every chunk asked about so far, by local index.
+    chunks: RefCell<HashMap<iso::grid::ChunkCoord, Vec<bool>>>,
+}
+
+impl<'a> VillageMap<'a> {
+    /// The map of `settlements`, with no chunk resolved yet.
+    pub(crate) fn new(settlements: Option<&'a iso::settlements::WorldSettlements>) -> Self {
+        Self {
+            settlements,
+            chunks: RefCell::default(),
+        }
+    }
+
+    /// Whether column `(x, y)` is inside a village.
+    pub(crate) fn holds(&self, x: i32, y: i32) -> bool {
+        let Some(settlements) = self.settlements else {
+            return false;
+        };
+        let cell = iso::grid::WorldCoord { x, y };
+        let (chunk, local) = (
+            iso::grid::to_chunk_coord(cell),
+            iso::grid::to_local_coord(cell),
+        );
+        self.chunks
+            .borrow_mut()
+            .entry(chunk)
+            .or_insert_with(|| {
+                let columns = iso::grid::CHUNK_SIZE;
+                let coords: Vec<iso::grid::WorldCoord> = (0..columns)
+                    .flat_map(|lx| (0..columns).map(move |ly| iso::grid::LocalCoord { lx, ly }))
+                    .map(|local| iso::grid::to_world_coord(chunk, local))
+                    .collect();
+                settlements
+                    .zones_over(&coords)
+                    .iter()
+                    .map(Option::is_some)
+                    .collect()
+            })
+            .get((local.lx * iso::grid::CHUNK_SIZE + local.ly) as usize)
+            .copied()
+            .unwrap_or(false)
     }
 }
 
