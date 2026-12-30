@@ -1,5 +1,5 @@
 use super::shadow::ShadowProjection;
-use crate::time::{TICKS_PER_DAY, TICKS_PER_HOUR};
+use crate::time::face_minute;
 
 /// A phase's sun and how strongly its shadows read.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -44,7 +44,7 @@ pub const NIGHT_START_HOUR: u64 = 21;
 
 /// The phase that rules the game clock at `tick`: the atmosphere follows the game's own 24-hour cycle.
 pub fn phase_at(tick: u64) -> BakePhase {
-    let hour = (tick % TICKS_PER_DAY) / TICKS_PER_HOUR;
+    let hour = face_minute(tick) / 60;
     match hour {
         DAWN_START_HOUR..MORNING_START_HOUR => BakePhase::Dawn,
         MORNING_START_HOUR..DAY_START_HOUR => BakePhase::Morning,

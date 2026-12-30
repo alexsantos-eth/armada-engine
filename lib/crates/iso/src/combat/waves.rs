@@ -1,13 +1,12 @@
 use super::catalog::{CombatCatalog, RaiderKind};
 use crate::player::DustRandom;
 use crate::terrain::derive_seed;
+use crate::time::Sky;
 
-/// Ticks before the first raid, and of calm between two raids by day and by night.
+/// Ticks before the first raid may come: raids only come when a phase of the day changes.
 pub const FIRST_CALM: u32 = 20 * 75;
-pub const DAY_CALM: u32 = 20 * 60;
-pub const NIGHT_CALM: u32 = 20 * 35;
-/// Ticks before a raid at which its warning sounds.
-pub const WARNING_TICKS: u32 = 20 * 8;
+/// Ticks before a phase change at which the warning of its raid sounds.
+pub const WARNING_TICKS: u64 = 20 * 12;
 /// Ticks of calm left once the raids that were held are let go.
 pub const HELD_CALM: u32 = 20 * 30;
 /// Every how many raids the king leads one.
@@ -55,6 +54,11 @@ pub struct Raids {
     /// The raid under way, or the next one while it is calm, from 1.
     pub wave: u32,
     pub phase: RaidPhase,
+    /// The last phase change the raids saw, and the one they warned of.
+    pub seen: Option<u64>,
+    pub warned: Option<u64>,
+    /// Whether the next calm tick starts the raid without waiting for a change.
+    pub due: bool,
 }
 
 impl Default for Raids {
@@ -128,6 +132,9 @@ impl Raids {
         Self {
             wave: wave.max(1),
             phase: RaidPhase::Calm(FIRST_CALM),
+            seen: None,
+            warned: None,
+            due: false,
         }
     }
 
@@ -146,7 +153,8 @@ impl Raids {
     /// Ends the calm at once: the raid starts on the next tick.
     pub fn hurry(&mut self) {
         if let RaidPhase::Calm(left) = &mut self.phase {
-            *left = 1;
+            *left = 0;
+            self.due = true;
         }
     }
 
@@ -164,16 +172,25 @@ impl Raids {
         alive: usize,
         night: bool,
         seed: u64,
+        sky: Sky,
     ) -> RaidCue {
+        let changed = self.seen.is_some_and(|seen| seen != sky.shift);
+        self.seen = Some(sky.shift);
         match &mut self.phase {
             RaidPhase::Calm(left) => {
                 *left = left.saturating_sub(1);
-                if *left == WARNING_TICKS {
-                    return RaidCue::Warned;
-                }
                 if *left > 0 {
                     return RaidCue::Nothing;
                 }
+                if !(self.due || changed) {
+                    let next = sky.shift + 1;
+                    if sky.to_change <= WARNING_TICKS && self.warned != Some(next) {
+                        self.warned = Some(next);
+                        return RaidCue::Warned;
+                    }
+                    return RaidCue::Nothing;
+                }
+                self.due = false;
                 self.phase = RaidPhase::Raid {
                     waiting: lineup(catalog, self.wave, night, seed),
                     next: 1,
@@ -192,7 +209,7 @@ impl Raids {
                 *next = next.saturating_sub(1);
                 if waiting.is_empty() && (alive == 0 || *lasted > RAID_GIVES_UP) {
                     self.wave += 1;
-                    self.phase = RaidPhase::Calm(if night { NIGHT_CALM } else { DAY_CALM });
+                    self.phase = RaidPhase::Calm(0);
                     return RaidCue::Cleared;
                 }
                 if *next > 0 || alive >= ALIVE_MAX {
