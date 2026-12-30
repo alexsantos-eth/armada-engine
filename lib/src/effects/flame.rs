@@ -6,8 +6,20 @@ use crate::assets::sprites::{GlowQuad, SpriteDraw};
 use crate::effects::fire::{VoxelAt, colour};
 use crate::effects::soft_glow;
 
-/// Points round a dot of light.
-const OUTLINE: usize = 22;
+/// The most and the fewest points round a dot of light.
+const OUTLINE: (usize, usize) = (22, 8);
+/// How far, in pixels, the straight edges of a dot may fall inside its true circle.
+const OUTLINE_SLACK: f64 = 0.15;
+
+/// How many points a dot `radius` pixels wide needs to read as round.
+fn outline_points(radius: f64) -> usize {
+    let (most, fewest) = OUTLINE;
+    if radius <= OUTLINE_SLACK {
+        return fewest;
+    }
+    let turn = (1.0 - OUTLINE_SLACK / radius).acos();
+    ((std::f64::consts::PI / turn).ceil() as usize).clamp(fewest, most)
+}
 
 /// One tongue of flame: where it stands in the cell, how it is drawn.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -88,16 +100,17 @@ pub(crate) fn screen_of(at: VoxelAt, projection: ProjectionConfig) -> (f64, f64)
 
 /// A round dot of light at `centre`, `radii` wide and tall: solid, with a thin soft rim.
 pub fn dot(centre: (f64, f64), radii: (f64, f64)) -> Vec<GlowQuad> {
+    let outline = outline_points(radii.0.max(radii.1) * 1.25);
     let point = |ring: f64, step: usize| {
-        let angle = step as f64 / OUTLINE as f64 * std::f64::consts::TAU;
+        let angle = step as f64 / outline as f64 * std::f64::consts::TAU;
         (
             centre.0 + radii.0 * ring * angle.cos(),
             centre.1 + radii.1 * ring * angle.sin(),
         )
     };
-    let mut quads = Vec::with_capacity(OUTLINE * 2);
-    for step in 0..OUTLINE {
-        let next = (step + 1) % OUTLINE;
+    let mut quads = Vec::with_capacity(outline * 2);
+    for step in 0..outline {
+        let next = (step + 1) % outline;
         quads.push(GlowQuad {
             corners: [centre, point(1.0, step), point(1.0, next), centre],
             alphas: [1.0; 4],

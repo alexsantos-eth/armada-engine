@@ -388,3 +388,39 @@ fn a_shaded_band_is_cut_to_its_band() {
     let draw = SpriteDraw::shaded_band(plain_key(), 0, test_frame(), layout, shade, band);
     assert!(matches!(draw.kind, DrawKind::Shaded { band: Some(_), .. }));
 }
+
+#[test]
+fn a_welded_glow_keeps_its_triangles_with_a_fraction_of_the_corners() {
+    let quads = crate::effects::flame::dot((50.0, 40.0), (20.0, 20.0));
+    let (mut corners, mut indices) = (Vec::new(), Vec::new());
+    weld_glow(&quads, &mut corners, &mut indices);
+
+    assert!(corners.len() * 3 < quads.len() * 4);
+    let steps = quads.len() / 2;
+    assert_eq!(indices.len(), steps * 9);
+    let whole = |quad: &GlowQuad| {
+        let at = |n: usize| (quad.corners[n], quad.alphas[n]);
+        [[at(0), at(1), at(2)], [at(0), at(2), at(3)]]
+    };
+    let wanted: Vec<_> = quads
+        .iter()
+        .flat_map(whole)
+        .filter(|[a, b, c]| a != b && b != c && a != c)
+        .collect();
+    let drawn: Vec<_> = indices
+        .chunks(3)
+        .map(|t| [t[0], t[1], t[2]].map(|n| corners[usize::from(n)]))
+        .collect();
+    assert_eq!(drawn, wanted);
+}
+
+#[test]
+fn a_glow_past_the_edge_of_the_screen_is_not_drawn() {
+    let size = (100.0, 80.0);
+    let at = |x: f64, y: f64| crate::effects::flame::dot((x, y), (4.0, 4.0));
+
+    assert!(glow_reaches(&at(50.0, 40.0), size));
+    assert!(glow_reaches(&at(-3.0, 40.0), size));
+    assert!(!glow_reaches(&at(-10.0, 40.0), size));
+    assert!(!glow_reaches(&at(50.0, 90.0), size));
+}
