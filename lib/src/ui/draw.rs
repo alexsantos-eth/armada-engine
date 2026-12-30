@@ -4,6 +4,7 @@ use super::frame::{UiAction, UiFrame};
 use super::hud::{BubbleContent, ClayHud};
 use super::layout::HudLayout;
 use super::motion;
+use super::sheet::Art;
 use super::skin::ClaySkin;
 use super::slice::nine_slice;
 use crate::controls::{self, Action};
@@ -82,7 +83,7 @@ pub(super) fn sunk_while(rect: Rect, pressable: bool, kept: bool, paint: impl Fn
     }
 }
 
-/// Runs `paint` with everything posed around `pivot`.
+/// Runs `paint` with everything posed around `pivot`; a pose that moves nothing costs no draw call.
 pub(super) fn posed(
     pivot: (f32, f32),
     scale: (f32, f32),
@@ -90,6 +91,10 @@ pub(super) fn posed(
     offset: (f32, f32),
     paint: impl FnOnce(),
 ) {
+    if motion::rests(scale, turn, offset) {
+        paint();
+        return;
+    }
     let matrix = motion::pose_matrix(
         (screen_width(), screen_height()),
         pivot,
@@ -104,18 +109,17 @@ pub(super) fn posed(
 }
 
 pub(super) fn draw_piece(skin: &ClaySkin, name: &str, shape: Rect, alpha: f32) {
-    let (Some(piece), Some(texture)) = (skin.manifest.pieces.get(name), skin.pieces.get(name))
-    else {
+    let (Some(piece), Some(art)) = (skin.manifest.pieces.get(name), skin.pieces.get(name)) else {
         return;
     };
     for (source, dest) in nine_slice(piece, skin.manifest.scale, shape) {
         draw_texture_ex(
-            texture,
+            &art.texture,
             dest.x,
             dest.y,
             faded(alpha),
             DrawTextureParams {
-                source: Some(source),
+                source: Some(art.part(source)),
                 dest_size: Some(vec2(dest.w, dest.h)),
                 ..Default::default()
             },
@@ -123,13 +127,14 @@ pub(super) fn draw_piece(skin: &ClaySkin, name: &str, shape: Rect, alpha: f32) {
     }
 }
 
-pub(super) fn draw_icon(texture: &Texture2D, rect: Rect, alpha: f32) {
+pub(super) fn draw_icon(art: &Art, rect: Rect, alpha: f32) {
     draw_texture_ex(
-        texture,
+        &art.texture,
         rect.x,
         rect.y,
         faded(alpha),
         DrawTextureParams {
+            source: Some(art.area),
             dest_size: Some(vec2(rect.w, rect.h)),
             ..Default::default()
         },
@@ -251,7 +256,7 @@ fn draw_progress(skin: &ClaySkin, share: f32, name: Option<&str>, at: (f32, f32)
 }
 
 /// The picture of a tool for the action button and the stick, and the room a drawing leaves around its shape.
-fn tool_art<'a>(skin: &'a ClaySkin, tool: &str) -> Option<(&'a Texture2D, f32)> {
+fn tool_art<'a>(skin: &'a ClaySkin, tool: &str) -> Option<(&'a Art, f32)> {
     if let Some(texture) = skin.items.get(tool) {
         return Some((texture, 0.0));
     }

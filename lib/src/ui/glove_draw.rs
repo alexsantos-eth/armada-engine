@@ -1,6 +1,7 @@
 use macroquad::prelude::*;
 
 use super::draw::{draw_clay_stick, draw_piece};
+use super::sheet::Art;
 use super::skin::ClaySkin;
 use crate::guide::{GloveShow, Hand};
 
@@ -41,23 +42,23 @@ fn turn_of(hand: &Hand) -> f32 {
 }
 
 /// Paints one hand from its sheet.
-fn draw_hand(sheet: &Texture2D, hand: &Hand, side: f32, alpha: f32) {
-    let cell = vec2(sheet.width() / COLUMNS as f32, sheet.height() / ROWS as f32);
+fn draw_hand(sheet: &Art, hand: &Hand, side: f32, alpha: f32) {
+    let cell = vec2(sheet.area.w / COLUMNS as f32, sheet.area.h / ROWS as f32);
     let (column, row) = cell_of(hand.press);
     let rect = hand_rect(hand, side);
     draw_texture_ex(
-        sheet,
+        &sheet.texture,
         rect.x,
         rect.y,
         Color::new(1.0, 1.0, 1.0, alpha),
         DrawTextureParams {
             dest_size: Some(vec2(rect.w, rect.h)),
-            source: Some(Rect::new(
+            source: Some(sheet.part(Rect::new(
                 column as f32 * cell.x,
                 row as f32 * cell.y,
                 cell.x,
                 cell.y,
-            )),
+            ))),
             flip_x: hand.left,
             rotation: turn_of(hand),
             pivot: Some(vec2(hand.at.0, hand.at.1)),

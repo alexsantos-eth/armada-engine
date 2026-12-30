@@ -90,3 +90,11 @@ fn a_shake_starts_and_ends_upright_and_dies_down() {
     };
     assert!(most(0.0) > 10.0 && most(600.0) < most(0.0) / 2.0);
 }
+
+#[test]
+fn only_a_pose_that_moves_nothing_rests() {
+    assert!(rests((1.0, 1.0), 0.0, (0.0, 0.0)));
+    assert!(!rests((0.96, 1.0), 0.0, (0.0, 0.0)));
+    assert!(!rests((1.0, 1.0), 3.0, (0.0, 0.0)));
+    assert!(!rests((1.0, 1.0), 0.0, (0.0, 4.0)));
+}
