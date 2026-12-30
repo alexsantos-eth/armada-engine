@@ -17,8 +17,10 @@ pub enum GuideStep {
     Tool,
     /// Build a clock from the backpack's list.
     Clock,
-    /// Buy a pickaxe and break the stone a compass takes.
+    /// Buy a pickaxe at the smithy.
     Pickaxe,
+    /// Break the stone a compass takes.
+    Stone,
     /// Build a compass from the backpack's list.
     Compass,
     /// Gather what the first defence costs.
@@ -30,7 +32,7 @@ pub enum GuideStep {
 }
 
 /// Every step, in order.
-pub const GUIDE_STEPS: [GuideStep; 9] = [
+pub const GUIDE_STEPS: [GuideStep; 10] = [
     GuideStep::Ship,
     GuideStep::Sell,
     GuideStep::Tool,
