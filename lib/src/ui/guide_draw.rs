@@ -5,7 +5,7 @@ use super::skin::ClaySkin;
 use super::text::{Align, TextBlock};
 
 /// The note's widest side, the gap it keeps to the screen's edges and the one inside it.
-const WIDEST: f32 = 420.0;
+pub(crate) const NOTE_WIDEST: f32 = 420.0;
 const MARGIN: f32 = 16.0;
 const PAD: f32 = 14.0;
 /// The side of its picture, of the button that puts it away and the size of its letters.
@@ -53,7 +53,7 @@ const fn extras() -> f32 {
 
 /// The room its text has on a screen `width` wide.
 fn text_room(width: f32) -> f32 {
-    (width - 2.0 * MARGIN).min(WIDEST) - extras()
+    (width - 2.0 * MARGIN).min(NOTE_WIDEST) - extras()
 }
 
 /// The note of a text `wide` by `tall` at the foot of a `width` × `height` screen.

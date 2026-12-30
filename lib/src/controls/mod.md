@@ -28,7 +28,7 @@ Para añadir una acción: su variante y sus teclas en `action.rs`, su `id` y su 
 - [`pressed`](live.rs), [`down`](live.rs) — Si la acción se pulsó en este fotograma o se mantiene.
 - [`any_pressed`](live.rs) — Si se pulsó cualquier tecla (acelera la toma de apertura).
 - [`saves`](live.rs) — Si se pidió guardar: `Save` o `Ctrl+S`.
-- [`label`](live.rs) — Lo que lleva impreso la tecla de una acción; la usa la chapa del botón de acción del HUD.
+- [`label`](live.rs) — Lo que lleva impreso la tecla de una acción; la usan la chapa del botón de acción del HUD y la guía de escritorio ([`guide`](../guide/mod.md)).
 - [`current`](live.rs), [`load`](live.rs) — Una copia del mapeo en uso y su lectura al arrancar.
 - [`ControlsMenu`](menu.rs) — La configuración abierta: página y hueco que espera (`waiting`); `update` lee un fotograma, guarda lo que cambia y dice si se cierra; `held` es la de las escenas.
 - [`ControlsLayout`](menu.rs) — Dónde va cada cosa de la configuración en una pantalla dada.
