@@ -45,7 +45,7 @@ fn the_flicker_stays_within_its_band_and_moves() {
 fn only_the_eight_nearest_fires_become_lamps() {
     let projection = projection();
     let spots: Vec<FireSpot> = (0..12).map(|i| spot(f64::from(i) * 3.0, 0.0)).collect();
-    let lights = fire_lights(&spots, 0.0, projection, 1.0, (0.0, 0.0));
+    let lights = fire_lights(&spots, 0.0, projection, 1.0, (0.0, 0.0), (1920.0, 1080.0));
     assert_eq!(lights.len(), MAX_FIRE_LIGHTS);
     let far = lights.iter().map(|l| l.x).fold(f32::MIN, f32::max);
     let kept = project_grid_point(GridPoint { x: 21.0, y: 0.0 }, projection).x as f32;
@@ -56,8 +56,22 @@ fn only_the_eight_nearest_fires_become_lamps() {
 fn a_lamp_sits_above_the_coals_and_scales_with_the_response() {
     let projection = projection();
     let at = project_grid_point(GridPoint { x: 4.0, y: 2.0 }, projection);
-    let lit = fire_lights(&[spot(4.0, 2.0)], 0.0, projection, 1.0, (0.0, 0.0))[0];
-    let dim = fire_lights(&[spot(4.0, 2.0)], 0.0, projection, 0.5, (0.0, 0.0))[0];
+    let lit = fire_lights(
+        &[spot(4.0, 2.0)],
+        0.0,
+        projection,
+        1.0,
+        (0.0, 0.0),
+        (1920.0, 1080.0),
+    )[0];
+    let dim = fire_lights(
+        &[spot(4.0, 2.0)],
+        0.0,
+        projection,
+        0.5,
+        (0.0, 0.0),
+        (1920.0, 1080.0),
+    )[0];
     assert!((f64::from(lit.x) - at.x).abs() < 1e-3);
     assert!(f64::from(lit.y) < at.y, "above the ground is up the screen");
     assert!((dim.intensity * 2.0 - lit.intensity).abs() < 1e-5);
@@ -88,8 +102,22 @@ fn a_stronger_light_burns_brighter_and_reaches_further() {
         light,
         ..spot(4.0, 2.0)
     };
-    let base = fire_lights(&[at(1.0)], 0.0, projection, 1.0, (0.0, 0.0))[0];
-    let strong = fire_lights(&[at(2.0)], 0.0, projection, 1.0, (0.0, 0.0))[0];
+    let base = fire_lights(
+        &[at(1.0)],
+        0.0,
+        projection,
+        1.0,
+        (0.0, 0.0),
+        (1920.0, 1080.0),
+    )[0];
+    let strong = fire_lights(
+        &[at(2.0)],
+        0.0,
+        projection,
+        1.0,
+        (0.0, 0.0),
+        (1920.0, 1080.0),
+    )[0];
     assert!((strong.intensity - 2.0 * base.intensity).abs() < 1e-5);
     assert!(strong.radius > base.radius);
 }
@@ -121,4 +149,13 @@ fn lamps_dim_to_the_night_share_and_vanish_when_it_is_zero() {
         (dimmed[0].x, dimmed[0].y, dimmed[0].radius),
         (3.0, 4.0, 5.0)
     );
+}
+
+#[test]
+fn edge_fade_hides_far_fires_and_keeps_near_ones() {
+    let screen = (1000.0, 600.0);
+    assert_eq!(edge_fade((500.0, 300.0), screen, 900.0, 400.0), 1.0);
+    assert_eq!(edge_fade((1900.0, 300.0), screen, 900.0, 400.0), 0.0);
+    let mid = edge_fade((1600.0, 300.0), screen, 900.0, 400.0);
+    assert!(mid > 0.0 && mid < 1.0);
 }

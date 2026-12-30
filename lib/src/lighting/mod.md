@@ -377,7 +377,11 @@ Las fogatas dan su brillo en el grado a cualquier hora, pero solo de noche molde
 - [`NIGHT_RESPONSE`](fire_light.rs) — Cuánto de su luz plena da un fuego de noche: lo más fuerte que llega.
   - Declaración: `pub const NIGHT_RESPONSE: f32 = 0.3;`
 - [`LIGHT_MARGIN_TILES`](fire_light.rs) — Cuánto más allá de la pantalla cuenta aún un fuego o un árbol para la luz, en casillas: algo más que el radio.
-  - Declaración: `pub const LIGHT_MARGIN_TILES: f64 = 5.0;`
+  - Declaración: `pub const LIGHT_MARGIN_TILES: f64 = 9.0;`
+- [`LIGHT_FADE_TILES`](fire_light.rs) — Casillas antes de ese margen en que un fuego empieza a aparecer, para que ninguno se encienda a la vista.
+  - Declaración: `pub const LIGHT_FADE_TILES: f64 = 4.0;`
+- [`edge_fade`](fire_light.rs) — Cuánta luz conserva un fuego en `point`: nada a `margin` fuera de la pantalla, toda `fade` píxeles dentro.
+  - Firma: `pub fn edge_fade(point: (f64, f64), screen: (f64, f64), margin: f64, fade: f64) -> f32 {`
 
 ### `fire_shadow.rs`
 

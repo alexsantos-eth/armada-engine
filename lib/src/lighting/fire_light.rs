@@ -22,7 +22,10 @@ pub const DAY_RESPONSE: f32 = 0.12;
 pub const NIGHT_RESPONSE: f32 = 0.3;
 
 /// How far past the screen a fire or a tree still counts for the light, in tiles: a bit more than the reach.
-pub const LIGHT_MARGIN_TILES: f64 = 5.0;
+pub const LIGHT_MARGIN_TILES: f64 = 9.0;
+
+/// How many tiles before that margin a fire starts to fade in, so none switches on within sight.
+pub const LIGHT_FADE_TILES: f64 = 4.0;
 
 /// Whether `point` (screen pixels) is within `margin` pixels of a `screen` that starts at the origin: on it.
 pub fn near_view(point: (f64, f64), screen: (f64, f64), margin: f64) -> bool {
@@ -30,6 +33,17 @@ pub fn near_view(point: (f64, f64), screen: (f64, f64), margin: f64) -> bool {
         && point.1 >= -margin
         && point.0 <= screen.0 + margin
         && point.1 <= screen.1 + margin
+}
+
+/// How much of its light a fire at `point` keeps: none at `margin` past the `screen`, all `fade` pixels inside it.
+pub fn edge_fade(point: (f64, f64), screen: (f64, f64), margin: f64, fade: f64) -> f32 {
+    let outside = (-point.0)
+        .max(point.0 - screen.0)
+        .max(-point.1)
+        .max(point.1 - screen.1)
+        .max(0.0);
+    let t = ((margin - outside) / fade).clamp(0.0, 1.0);
+    (t * t * (3.0 - 2.0 * t)) as f32
 }
 
 /// One lamp, in the scene target's pixels.
@@ -90,7 +104,10 @@ pub fn fire_lights(
     projection: ProjectionConfig,
     response: f32,
     focus: (f32, f32),
+    view: (f32, f32),
 ) -> Vec<FireLight> {
+    let margin = LIGHT_MARGIN_TILES * projection.tile_width;
+    let fade = LIGHT_FADE_TILES * projection.tile_width;
     let box_height = projection.elevation_step.unwrap_or(projection.tile_height);
     let mut lights: Vec<FireLight> = spots
         .iter()
@@ -107,10 +124,16 @@ pub fn fire_lights(
             } else {
                 flicker(time_ms, spot_phase(spot))
             };
+            let near = edge_fade(
+                (screen.x, screen.y),
+                (f64::from(view.0), f64::from(view.1)),
+                margin,
+                fade,
+            );
             FireLight {
                 x: screen.x as f32,
                 y: (screen.y - (spot.ground + FIRE_LIGHT_HEIGHT) * box_height) as f32,
-                intensity: response * flick * spot.light,
+                intensity: response * flick * spot.light * near,
                 radius: FIRE_RADIUS_TILES * (0.96 + 0.04 * flick) * spot.light.max(0.0).sqrt(),
             }
         })
