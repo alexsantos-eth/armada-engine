@@ -42,7 +42,7 @@ Las teclas se leen por acciones de [`controls`](../controls/mod.md) (`controls::
 - [`update_level_menu`](session.rs) — El menú de mejora en un frame.
 - [`build_rows`](session.rs), [`press_builds`](session.rs), [`put_structure`](session.rs) — La lista de construir, lo que hace un toque en ella y colocar una defensa sin pagar (escenas).
 - [`draw_place_buttons`](session.rs) — El contorno y los botones de lo que se coloca.
-- [`draw_combat`](session.rs), [`draw_combat_bars`](session.rs) — Pinta los menús y las barras; las barras se apartan con un menú abierto o con un aviso de horda a la vista (`Toast::clearing_hud`: «se acerca», el del rey y el de horda terminada; también el de guía completa).
+- [`draw_combat`](session.rs), [`draw_combat_bars`](session.rs) — Pinta los menús y las barras; las barras se apartan con un menú abierto o con cualquier toast a la vista.
 
 ### `scene.rs` (`impl Game`)
 
