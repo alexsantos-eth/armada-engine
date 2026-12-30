@@ -153,8 +153,10 @@ impl Game {
 
     /// The characters' share of the fixed step.
     fn step_npcs(&mut self, ticks: u32) {
-        for coord in self.manager.visible_chunks() {
-            self.manager.ensure_entities(coord);
+        if self.script.is_some() {
+            for coord in self.manager.visible_chunks() {
+                self.manager.ensure_entities(coord);
+            }
         }
         let manager = &self.manager;
         let live: Vec<iso::grid::ChunkCoord> = manager
