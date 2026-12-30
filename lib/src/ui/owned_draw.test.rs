@@ -7,6 +7,7 @@ fn card(state: LevelState, covered: bool) -> LevelCard {
         traits: Vec::new(),
         prices: vec![Price {
             item: "wood".to_owned(),
+            have: if covered { 3 } else { 1 },
             amount: 3,
             covered,
         }],
@@ -22,11 +23,11 @@ fn the_buttons_pop_past_their_size_and_settle() {
 }
 
 #[test]
-fn the_button_says_why_it_cannot_be_raised() {
+fn the_button_stays_raise_while_it_cannot_be_pressed() {
     let had = card(LevelState::Had, false);
     assert_eq!(raise_text(std::slice::from_ref(&had)).0, "build.top");
     let poor = [had.clone(), card(LevelState::Next, false)];
-    assert_eq!(raise_text(&poor), ("build.short", false));
+    assert_eq!(raise_text(&poor), ("levels.raise", false));
     let rich = [had, card(LevelState::Next, true)];
     assert_eq!(raise_text(&rich), ("levels.raise", true));
 }
@@ -34,7 +35,7 @@ fn the_button_says_why_it_cannot_be_raised() {
 #[test]
 fn narrow_columns_stack_their_prices() {
     assert_eq!(abreast(90.0, 3), 1);
-    assert_eq!(abreast(160.0, 3), 3);
+    assert_eq!(abreast(300.0, 3), 3);
     assert_eq!(abreast(40.0, 0), 1);
 }
 

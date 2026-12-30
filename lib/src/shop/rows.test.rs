@@ -221,7 +221,7 @@ fn a_workshop_shelves_its_families_and_the_basics_and_upgrades_what_is_carried()
     assert_eq!(upgrades.len(), 1, "the net is for the net loft");
     assert_eq!(upgrades[0].icon, "bone_axe");
     assert!(upgrades[0].enabled);
-    assert_eq!(upgrades[0].detail, "3 Bone, 4 Log");
+    assert_eq!(upgrades[0].detail, "3/3 Bone, 4/4 Log");
 }
 
 #[test]

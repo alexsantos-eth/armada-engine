@@ -62,6 +62,8 @@ pub(crate) struct ClayHud {
     pub(crate) inventory_open: bool,
     /// The list the mobile inventory is showing.
     pub(crate) pack_tab: PackTab,
+    /// The slot of the backpack whose item the info card tells about.
+    pub(crate) picked: Option<usize>,
     /// Whether a menu other than the pack is open: the rest of the HUD steps aside for it.
     pub(crate) menu_up: bool,
     /// Whether the minimap is on screen. It is not a menu (the game goes on under it) but never shows next to one.
@@ -100,6 +102,7 @@ impl ClayHud {
     /// Opens or closes the inventory panel from its key and returns the sound.
     pub(crate) fn toggle_inventory(&mut self) -> SoundEvent {
         self.inventory_open = !self.inventory_open;
+        self.picked = None;
         if self.inventory_open {
             self.pack_tab = PackTab::Items;
             SoundEvent::InventoryOpen
@@ -180,6 +183,7 @@ impl ClayHud {
 
     /// Closes the panel if it is open (Escape) and returns the sound.
     pub(crate) fn close_inventory(&mut self) -> Option<SoundEvent> {
+        self.picked = None;
         std::mem::take(&mut self.inventory_open).then_some(SoundEvent::InventoryClose)
     }
 
@@ -204,12 +208,22 @@ impl ClayHud {
                 continue;
             }
             match pack.hit(x, y) {
-                PackHit::Tab(tab) => self.pack_tab = tab,
+                PackHit::Tab(tab) => {
+                    self.pack_tab = tab;
+                    self.picked = None;
+                }
                 PackHit::Close | PackHit::Outside => {
                     self.inventory_open = false;
+                    self.picked = None;
                     return Some(SoundEvent::InventoryClose);
                 }
-                PackHit::Panel => {}
+                PackHit::Panel => {
+                    if self.pack_tab == PackTab::Items
+                        && let Some(slot) = pack.slot_at(x, y)
+                    {
+                        self.picked = (self.picked != Some(slot)).then_some(slot);
+                    }
+                }
             }
         }
         None

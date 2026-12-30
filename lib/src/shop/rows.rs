@@ -159,7 +159,8 @@ fn upgrade_rows(stock: &ShopStock<'_>) -> Vec<ShopRow> {
                 .iter()
                 .filter_map(|need| {
                     let item = stock.items.item(&need.item)?;
-                    Some(format!("{} {}", need.amount, item.label()))
+                    let have = stock.carried.inventory.count(&need.item);
+                    Some(format!("{have}/{} {}", need.amount, item.label()))
                 })
                 .collect();
             Some(ShopRow {

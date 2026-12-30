@@ -98,6 +98,39 @@ fn draw_tool_row_body(skin: &ClaySkin, tool: &super::frame::UiTool, rect: Rect, 
     );
 }
 
+/// Paints the card that tells about the item in the picked slot, or how to pick one.
+fn draw_info(skin: &ClaySkin, frame: &UiFrame, picked: Option<usize>, rect: Rect) {
+    let ink = rgb(skin.palette.ink, 1.0);
+    let umber = rgb(skin.palette.umber, 1.0);
+    draw_piece(skin, "shop_row", rect, 1.0);
+    let stack = picked
+        .and_then(|slot| frame.slots.get(slot))
+        .and_then(Option::as_ref);
+    let Some(stack) = stack else {
+        centred(skin, &tr("pack.info.hint"), rect, 16.0, umber, umber);
+        return;
+    };
+    let icon_at = row_icon(rect);
+    if let Some(texture) = skin.items.get(&stack.item) {
+        draw_icon(texture, icon_at, 1.0);
+    }
+    let text_x = icon_at.x + icon_at.w + 12.0;
+    let rarity = tr(stack.rarity.label_key());
+    let count = tr_with("pack.info.have", &[("count", &stack.count.to_string())]);
+    let detail = format!("{rarity} - {count}");
+    draw_text_pair(
+        skin,
+        (&stack.name, 24.0, ink),
+        (&detail, 17.0, umber),
+        Rect::new(
+            text_x,
+            rect.y + 4.0,
+            rect.right() - 16.0 - text_x,
+            rect.h - 10.0,
+        ),
+    );
+}
+
 /// Paints the open inventory panel for `frame`, in the middle of the screen.
 pub(crate) fn draw_pack(
     skin: &ClaySkin,
@@ -155,8 +188,9 @@ pub(crate) fn draw_pack(
         PackTab::Items => {
             let mut slots = layout.clone();
             slots.slot = pack.slot;
-            slots.slots = pack.slots;
+            slots.slots = pack.slots.clone();
             draw_slots(&slots);
+            draw_info(skin, frame, hud.picked, pack.info);
         }
         PackTab::Tools => {
             if frame.tools.is_empty() {

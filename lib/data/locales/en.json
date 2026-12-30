@@ -111,7 +111,11 @@
       "build": "Build"
     },
     "no_tools": "No tools",
-    "level": "Level %{tier}"
+    "level": "Level %{tier}",
+    "info": {
+      "hint": "Tap an item to see its info",
+      "have": "You have %{count}"
+    }
   },
   "space": {
     "land": "Land",
@@ -587,5 +591,12 @@
       "right_control": "Right ctrl",
       "pad_enter": "Num Enter"
     }
+  },
+  "rarity": {
+    "common": "Common",
+    "uncommon": "Uncommon",
+    "rare": "Rare",
+    "epic": "Epic",
+    "legendary": "Legendary"
   }
 }

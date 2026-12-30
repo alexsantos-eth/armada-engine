@@ -24,8 +24,17 @@ const GROUND_FACES: [(&str, &str); 4] = [
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct Price {
     pub(crate) item: String,
+    /// How many the player carries.
+    pub(crate) have: u32,
     pub(crate) amount: u32,
     pub(crate) covered: bool,
+}
+
+impl Price {
+    /// «carried/needed», the way every list tells what an item still lacks.
+    pub(crate) fn tally(&self) -> String {
+        format!("{}/{}", self.have, self.amount)
+    }
 }
 
 /// What taking a row does.
@@ -114,6 +123,7 @@ impl Shelf {
 pub(super) fn prices(cost: Vec<Cost>, inventory: &Inventory) -> Vec<Price> {
     cost.into_iter()
         .map(|cost| Price {
+            have: inventory.count(&cost.item),
             covered: inventory.count(&cost.item) >= cost.amount,
             item: cost.item,
             amount: cost.amount,

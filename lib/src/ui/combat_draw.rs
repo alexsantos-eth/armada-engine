@@ -95,13 +95,11 @@ fn picture(rect: Rect) -> Rect {
 /// Writes `prices` in a line that ends at `right` and tells where it starts.
 fn draw_prices(skin: &ClaySkin, prices: &[Price], (right, line): (f32, f32)) -> f32 {
     let ink = rgb(skin.palette.ink, 1.0);
-    let red = rgb(skin.palette.red, 1.0);
     let mut x = right;
     for price in prices.iter().rev() {
-        let text = price.amount.to_string();
+        let text = price.tally();
         x -= text_width(skin, &text, 18.0);
-        let fill = if price.covered { ink } else { red };
-        draw_label(skin, &text, (x, line + 2.0), 18.0, fill, fill, 0.0);
+        draw_label(skin, &text, (x, line + 2.0), 18.0, ink, ink, 0.0);
         x -= PRICE_ICON + 3.0;
         if let Some(texture) = skin.items.get(&price.item) {
             draw_icon(texture, Rect::new(x, line, PRICE_ICON, PRICE_ICON), 1.0);

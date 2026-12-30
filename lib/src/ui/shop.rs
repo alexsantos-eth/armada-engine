@@ -113,7 +113,6 @@ fn draw_row(skin: &ClaySkin, row: &ShopRow, rect: Rect, selected: bool) {
 fn draw_row_body(skin: &ClaySkin, row: &ShopRow, rect: Rect, selected: bool, held: bool) {
     let ink = rgb(skin.palette.ink, 1.0);
     let umber = rgb(skin.palette.umber, 1.0);
-    let red = rgb(skin.palette.red, 1.0);
     let piece = if held {
         "shop_row_pressed"
     } else {
@@ -136,20 +135,7 @@ fn draw_row_body(skin: &ClaySkin, row: &ShopRow, rect: Rect, selected: bool, hel
         (&row.detail, 17.0, umber),
         Rect::new(text_x, rect.y + 4.0, room, rect.h - 10.0),
     );
-    let mut top = rect.y + (rect.h - COIN_SIDE) / 2.0;
-    if let Some(note) = row.note.as_deref().filter(|_| !row.enabled) {
-        let note_width = text_width(skin, note, 17.0);
-        draw_label(
-            skin,
-            note,
-            (right - note_width, rect.y + 5.0),
-            17.0,
-            red,
-            red,
-            0.0,
-        );
-        top = rect.y + rect.h - COIN_SIDE - 5.0;
-    }
+    let top = rect.y + (rect.h - COIN_SIDE) / 2.0;
     coin_and_text(skin, &price, (right - width, top), COIN_SIDE, ink);
 }
 

@@ -111,7 +111,11 @@
       "build": "Construir"
     },
     "no_tools": "Sin herramientas",
-    "level": "Nivel %{tier}"
+    "level": "Nivel %{tier}",
+    "info": {
+      "hint": "Toca un objeto para ver su información",
+      "have": "Tienes %{count}"
+    }
   },
   "space": {
     "land": "Aterrizar",
@@ -587,5 +591,12 @@
       "right_control": "Ctrl der.",
       "pad_enter": "Num Intro"
     }
+  },
+  "rarity": {
+    "common": "Común",
+    "uncommon": "Poco común",
+    "rare": "Rara",
+    "epic": "Épica",
+    "legendary": "Legendaria"
   }
 }

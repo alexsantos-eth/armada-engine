@@ -59,14 +59,13 @@ const fn column_piece(state: LevelState) -> &'static str {
 
 /// How `count` prices are laid out in a room `wide`: how many go side by side.
 fn abreast(wide: f32, count: usize) -> usize {
-    let one = PRICE_ICON + 30.0;
+    let one = PRICE_ICON + 62.0;
     ((wide / one) as usize).clamp(1, count.max(1))
 }
 
 /// Writes `prices` at the foot of `room`, in as many rows as they need; tells how tall they are.
 fn draw_costs(skin: &ClaySkin, prices: &[Price], room: Rect) -> f32 {
     let ink = rgb(skin.palette.ink, 1.0);
-    let red = rgb(skin.palette.red, 1.0);
     let row = PRICE_ICON + LINE;
     let side_by_side = abreast(room.w, prices.len());
     let rows = prices.chunks(side_by_side);
@@ -75,15 +74,14 @@ fn draw_costs(skin: &ClaySkin, prices: &[Price], room: Rect) -> f32 {
         let cell = room.w / line.len() as f32;
         let top = room.bottom() - tall + index as f32 * row;
         for (place, price) in line.iter().enumerate() {
-            let text = price.amount.to_string();
+            let text = price.tally();
             let wide = PRICE_ICON + 3.0 + text_width(skin, &text, AMOUNT);
             let left = room.x + place as f32 * cell + (cell - wide) / 2.0;
             if let Some(texture) = skin.items.get(&price.item) {
                 draw_icon(texture, Rect::new(left, top, PRICE_ICON, PRICE_ICON), 1.0);
             }
-            let fill = if price.covered { ink } else { red };
             let at = (left + PRICE_ICON + 3.0, top + 2.0);
-            draw_label(skin, &text, at, AMOUNT, fill, fill, 0.0);
+            draw_label(skin, &text, at, AMOUNT, ink, ink, 0.0);
         }
     }
     tall
@@ -137,7 +135,7 @@ fn raise_text(cards: &[LevelCard]) -> (&'static str, bool) {
     match next {
         None => ("build.top", false),
         Some(card) if card.prices.iter().all(|price| price.covered) => ("levels.raise", true),
-        Some(_) => ("build.short", false),
+        Some(_) => ("levels.raise", false),
     }
 }
 
