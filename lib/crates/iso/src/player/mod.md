@@ -293,6 +293,9 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 - [`PLAYER_JUMP_BUFFER_TICKS`](physics.rs) — Ticks durante los que una pulsación de salto puede esperar al aterrizaje.
   - Declaración: `pub const PLAYER_JUMP_BUFFER_TICKS: i32 = 2;`
 
+- [`PLAYER_BOXED_RESCUE_TICKS`](physics.rs) — Ticks encajonado en el suelo intentando caminar tras los que el jugador vuelve al punto de salto.
+  - Declaración: `pub const PLAYER_BOXED_RESCUE_TICKS: i32 = 30;`
+
 - [`PLAYER_COYOTE_TICKS`](physics.rs) — Ticks durante los que el salto sigue siendo posible tras abandonar un borde.
   - Declaración: `pub const PLAYER_COYOTE_TICKS: i32 = 2;`
 
@@ -524,6 +527,12 @@ Esta sección cubre las funciones y constantes internas de producción. Describe
 
 - [`ceiling_at`](physics.rs) — Altura del techo sobre `point` (choque de cabeza), o `None` si no hay.
   - Firma: `fn ceiling_at<G: PlayerGround>( ground: &G, point: GridPoint, head: f64, next_head: f64, ) -> Option<f64> {`
+
+- [`is_boxed_in`](physics.rs) — Si ninguna de las ocho columnas vecinas se puede pisar, bajar o nadar.
+  - Firma: `fn is_boxed_in<G: PlayerGround>(player: &PlayerState, ground: &G) -> bool {`
+
+- [`rescue_boxed_in`](physics.rs) — Devuelve al jugador encajonado al punto desde el que saltó (campo `launch`).
+  - Firma: `fn rescue_boxed_in<G: PlayerGround>(player: &mut PlayerState, ground: &G) -> bool {`
 
 - [`is_flying`](physics.rs) — Si el jetpack está activo (vuelo).
   - Firma: `fn is_flying(player: &PlayerState) -> bool {`

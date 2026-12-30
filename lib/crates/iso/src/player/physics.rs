@@ -44,6 +44,8 @@ pub const PLAYER_BUMP_COOLDOWN_TICKS: i32 = 12;
 pub const PLAYER_RADIUS: f64 = 0.2;
 /// Vertical extent of the player's collision body above its feet, in blocks.
 pub const PLAYER_BODY_HEIGHT: f64 = 0.6;
+/// Ticks boxed in on the ground while trying to walk after which the player is put back where it jumped.
+pub const PLAYER_BOXED_RESCUE_TICKS: i32 = 30;
 /// Distance below the last stable surface at which a fall is rescued.
 pub const PLAYER_RESCUE_DROP: f64 = 2.0;
 /// Most blocks the player climbs up or down from one column to the next.
@@ -284,6 +286,10 @@ pub struct PlayerState {
     pub knockback: GridPoint,
     /// Ticks left before walking into a body can throw the player back again.
     pub bump_cooldown: i32,
+    /// Where the player last left the ground by jumping: where it is put back when it ends up boxed in.
+    pub launch: PlayerPosition,
+    /// Ticks the player has stood boxed in on the ground, trying to walk, with no step open to it.
+    pub boxed_ticks: i32,
 }
 
 #[derive(Clone, Copy, Debug, Default)]
@@ -1025,6 +1031,8 @@ pub fn create_player<G: PlayerGround>(ground: &G, at: GridPoint) -> PlayerState 
         motion: PlayerMotionType::Idle,
         knockback: GridPoint { x: 0.0, y: 0.0 },
         bump_cooldown: 0,
+        launch: position,
+        boxed_ticks: 0,
     }
 }
 
@@ -1684,6 +1692,58 @@ fn step_air<G: PlayerGround>(
     None
 }
 
+/// Whether none of the eight columns around the player's own can be walked, dropped or swum onto.
+fn is_boxed_in<G: PlayerGround>(player: &PlayerState, ground: &G) -> bool {
+    let here = get_player_column(GridPoint {
+        x: player.x,
+        y: player.y,
+    });
+    (-1..=1)
+        .flat_map(|dy| (-1..=1).map(move |dx| (dx, dy)))
+        .filter(|offset| *offset != (0, 0))
+        .all(|(dx, dy)| {
+            let (x, y) = (here.x + dx, here.y + dy);
+            let Some(column) = ground.column_at(x, y) else {
+                return false;
+            };
+            if is_swimmable(column.surface) || (column.elevation as f64) < player.elevation {
+                return false;
+            }
+            !can_stand_on(ground, x, y, player.elevation)
+        })
+}
+
+/// Puts a player that stays boxed in on the ground, trying to walk, back where it last jumped from.
+fn rescue_boxed_in<G: PlayerGround>(player: &mut PlayerState, ground: &G) -> bool {
+    let trying = player.walk.x != 0.0 || player.walk.y != 0.0;
+    let on_ground = player.vertical_speed.is_none() && player.climb.is_none();
+    if !on_ground || player.swim.is_some() {
+        return false;
+    }
+    if !trying {
+        return false;
+    }
+    if !is_boxed_in(player, ground) {
+        player.boxed_ticks = 0;
+        return false;
+    }
+    player.boxed_ticks += 1;
+    if player.boxed_ticks < PLAYER_BOXED_RESCUE_TICKS {
+        return false;
+    }
+    let back = player.launch;
+    player.x = back.x;
+    player.y = back.y;
+    player.elevation = back.elevation;
+    player.height = 0.0;
+    player.vertical_speed = None;
+    player.velocity = GridPoint { x: 0.0, y: 0.0 };
+    player.knockback = GridPoint { x: 0.0, y: 0.0 };
+    player.boxed_ticks = 0;
+    cancel_player_jump(player);
+    true
+}
+
 fn ceiling_at<G: PlayerGround>(
     ground: &G,
     point: GridPoint,
@@ -1841,14 +1901,22 @@ pub fn step_player<G: PlayerGround>(player: &mut PlayerState, ground: &mut G, ti
 
         let grounded_at_start = player.vertical_speed.is_none()
             && player.height == 0.0
-            && support_at(
+            && (support_at(
                 ground,
                 GridPoint {
                     x: player.x,
                     y: player.y,
                 },
             )
-            .is_some();
+            .is_some()
+                || ground_under(
+                    ground,
+                    GridPoint {
+                        x: player.x,
+                        y: player.y,
+                    },
+                )
+                .is_some());
         if grounded_at_start {
             player.coyote_ticks = PLAYER_COYOTE_TICKS;
         }
@@ -1866,6 +1934,16 @@ pub fn step_player<G: PlayerGround>(player: &mut PlayerState, ground: &mut G, ti
         }
         let air_jumped =
             !took_off && player.jump_buffer_ticks > 0 && airborne && player.air_jumps > 0;
+        if took_off {
+            player.launch = PlayerPosition {
+                x: player.x,
+                y: player.y,
+                elevation: player.elevation,
+                height: 0.0,
+                velocity: GridPoint { x: 0.0, y: 0.0 },
+                vertical_speed: None,
+            };
+        }
         if took_off || air_jumped {
             take_off(player, air_jumped);
         }
@@ -1884,6 +1962,10 @@ pub fn step_player<G: PlayerGround>(player: &mut PlayerState, ground: &mut G, ti
         }
         let block_reason = step_once(player, ground, false, shove.is_some());
         push_player(player, ground);
+        if rescue_boxed_in(player, ground) {
+            update_motion(player, false);
+            continue;
+        }
         let here = GridPoint {
             x: player.x,
             y: player.y,

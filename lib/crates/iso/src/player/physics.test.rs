@@ -1476,3 +1476,40 @@ fn a_climb_reports_its_progress_and_treats_a_broken_alpha_as_the_end() {
     assert!((broken - 0.5).abs() < 1e-9, "{broken}");
     assert_eq!(get_player_render_position(&player, f64::NAN).x, player.x);
 }
+
+/// A pit at (2, 2) two blocks deep inside a ring of high ground.
+fn deep_pit() -> CellGround {
+    ground_from(&["33333", "33333", "33033", "33333", "33333"])
+}
+
+#[test]
+fn a_player_boxed_into_a_pit_it_cannot_climb_out_of_is_put_back_where_it_jumped() {
+    let mut ground = deep_pit();
+    let mut player = create_player(&ground, GridPoint { x: 2.0, y: 2.0 });
+    player.launch = PlayerPosition {
+        x: 1.0,
+        y: 2.0,
+        elevation: 3.0,
+        ..PlayerPosition::default()
+    };
+    player.walk = GridPoint { x: 1.0, y: 0.0 };
+    for _ in 0..(PLAYER_BOXED_RESCUE_TICKS + 5) {
+        step_player(&mut player, &mut ground, 1);
+    }
+    assert_eq!(player.elevation, 3.0);
+    assert!(player.x < 1.6);
+}
+
+#[test]
+fn a_player_walking_into_a_wall_with_open_ground_beside_it_is_not_moved() {
+    let mut ground = ground_from(&["00000", "00000", "00000", "00000", "00000"]);
+    ground
+        .occupancy
+        .insert(WorldCoord { x: 3, y: 2 }, vec![obstacle(1.0)]);
+    let mut player = create_player(&ground, GridPoint { x: 2.0, y: 2.0 });
+    player.walk = GridPoint { x: 1.0, y: 0.0 };
+    for _ in 0..(PLAYER_BOXED_RESCUE_TICKS * 3) {
+        step_player(&mut player, &mut ground, 1);
+    }
+    assert!((player.x - 2.0).abs() < 0.6);
+}

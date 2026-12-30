@@ -303,6 +303,7 @@ impl Game {
                         .into_iter()
                         .chain(items.tool_ids())
                         .chain([crate::combat::BUILD_ICON, crate::ui::GLOVE, "hand"])
+                        .chain(crate::ui::MICE)
                         .map(str::to_owned),
                 ),
             )
