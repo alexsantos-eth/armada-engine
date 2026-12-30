@@ -35,7 +35,7 @@ use crate::player::player_view::PlayerAnimation;
 use crate::rendering::depth_of_field::{DepthMaterial, DepthTarget};
 use crate::rendering::grade::GradeMaterial;
 use crate::rendering::render_target::SceneTarget;
-use crate::rendering::scene_material::{NORMAL_ATLAS_SOURCE, SceneMaterial};
+use crate::rendering::scene_material::SceneMaterial;
 use crate::save::{
     boot_seed, load_archive_into_manager, load_save, restore_archive, take_fresh_seed,
 };
@@ -54,6 +54,23 @@ pub(crate) fn client_path(path: &str) -> String {
 #[cfg(not(target_arch = "wasm32"))]
 pub(crate) fn client_path(path: &str) -> String {
     crate::app::asset_path(path)
+}
+
+/// `manifest`, over the half-size artwork on a `phone` or where the GPU's texture `limit` calls for it.
+fn fitting_manifest(manifest: AssetManifest, phone: bool, limit: u32) -> AssetManifest {
+    if !iso::assets::wants_lite_atlas(phone, manifest.atlas_size.height, limit) {
+        return manifest;
+    }
+    let lite: iso::assets::LiteAtlas =
+        serde_json::from_str(include_str!("../../content/json/assets.lite.json"))
+            .expect("lite atlas is valid JSON");
+    match iso::assets::lighten_manifest(manifest.clone(), &lite) {
+        Ok(light) => light,
+        Err(id) => {
+            eprintln!("warning: the lite artwork has no {id}; the full one is loaded instead");
+            manifest
+        }
+    }
 }
 
 /// The composed game: world, player, camera, artwork and the save in flight.
@@ -297,13 +314,57 @@ impl Game {
         let manifest_json = include_str!("../../content/json/assets.manifest.json");
         let manifest: AssetManifest =
             serde_json::from_str(manifest_json).expect("asset manifest is valid JSON");
+        let texture_limit = crate::assets::sprites::max_texture_size();
+        let phone = coarse_pointer() || scene.is_some_and(|scene| scene.lite);
+        let manifest = fitting_manifest(manifest, phone, texture_limit);
         validate_manifest(&manifest).expect("asset manifest validates");
-        let atlas_path = client_path(&manifest.atlas);
-        let atlas_image = screen
-            .during(0.1, load_image(&atlas_path))
-            .await
-            .unwrap_or_else(|err| panic!("could not load the atlas at {atlas_path}: {err}"));
-        let texture = Texture2D::from_image(&atlas_image);
+        let page_count = iso::assets::atlas_page_count(manifest.atlas_size.height);
+        let grid = iso::assets::atlas_grid(page_count, texture_limit);
+        let stitched = grid.map(|(columns, rows)| {
+            crate::assets::sprites::empty_texture(
+                columns * iso::assets::ATLAS_PAGE_WIDTH,
+                rows * iso::assets::ATLAS_PAGE_HEIGHT,
+            )
+        });
+        let mut page_textures = Vec::new();
+        let mut page_origins = Vec::new();
+        let mut atlas_bytes = Vec::new();
+        for page in 0..page_count {
+            let page_path = client_path(&iso::assets::atlas_page_path(&manifest.atlas, page));
+            let image = screen
+                .during(0.1 / page_count as f32, load_image(&page_path))
+                .await
+                .unwrap_or_else(|err| panic!("could not load the atlas at {page_path}: {err}"));
+            match (&stitched, grid) {
+                (Some(texture), Some((columns, _))) => {
+                    let (left, top) = iso::assets::atlas_page_origin(page, columns);
+                    texture.update_part(
+                        &image,
+                        left as i32,
+                        top as i32,
+                        i32::from(image.width),
+                        i32::from(image.height),
+                    );
+                    page_textures.push(texture.clone());
+                    page_origins.push((left, top));
+                }
+                _ => {
+                    page_textures.push(Texture2D::from_image(&image));
+                    page_origins.push((0, 0));
+                }
+            }
+            let rows = iso::assets::atlas_page_used_rows(manifest.atlas_size.height, page) as usize;
+            let colour = rows * usize::from(image.width) * 4;
+            atlas_bytes.extend_from_slice(&image.bytes[..colour.min(image.bytes.len())]);
+        }
+        let page_uv = grid.map_or((1.0, 1.0), |(columns, rows)| {
+            (1.0 / columns as f32, 1.0 / rows as f32)
+        });
+        let atlas_image = Image {
+            bytes: atlas_bytes,
+            width: iso::assets::ATLAS_PAGE_WIDTH as u16,
+            height: manifest.atlas_size.height as u16,
+        };
         let mut sheet_textures = Vec::new();
         let mut sheet_paths: Vec<String> = manifest
             .entries
@@ -329,7 +390,7 @@ impl Game {
             }
         }
         screen.show(0.4).await;
-        let mut atlas = SpriteAtlas::new(texture, sheet_textures, &manifest);
+        let mut atlas = SpriteAtlas::new(page_textures, page_origins, sheet_textures, &manifest);
         atlas.measure_cover(
             u32::from(atlas_image.width),
             u32::from(atlas_image.height),
@@ -357,22 +418,12 @@ impl Game {
             );
         }
         let shadow_atlas = ShadowAtlas::new();
-        let normal_map = match screen
-            .during(0.55, load_texture(&client_path(NORMAL_ATLAS_SOURCE)))
-            .await
-        {
-            Ok(texture) => texture,
-            Err(err) => {
-                eprintln!(
-                    "warning: could not load the normal atlas at {NORMAL_ATLAS_SOURCE}: {err}; \
-                     the sprites are drawn without per-face light"
-                );
-                Texture2D::from_rgba8(1, 1, &[0, 0, 0, 0])
-            }
-        };
         screen.show(0.6).await;
-        let material = match SceneMaterial::load(shadow_atlas.texture(), normal_map) {
-            Ok(material) => Some(material),
+        let material = match SceneMaterial::load(shadow_atlas.texture()) {
+            Ok(material) => {
+                material.set_page_uv(page_uv);
+                Some(material)
+            }
             Err(reason) => {
                 eprintln!("warning: {reason}; se dibujara sin sombras horneadas");
                 None

@@ -1,0 +1,16 @@
+{
+  "world": "procedural",
+  "seed": 7919,
+  "window": [844, 390],
+  "zoom": 0.7,
+  "phase": "day",
+  "lite": true,
+  "steps": [
+    "settle",
+    { "shot": "lite-day.png" },
+    { "walk": { "dir": [1, 0], "frames": 20 } },
+    { "shot": "lite-walk.png" }
+  ],
+  "out": "shots",
+  "maxFrames": 1800
+}

@@ -16,6 +16,9 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 
 #### Funciones y métodos
 
+- [`set_page_uv`](scene_material.rs) — Dice al shader cuánto ocupa una página del atlas como parte de la textura de la que se dibuja.
+  - Firma: `pub fn set_page_uv(&self, page: (f32, f32)) {`
+
 - [`load`](scene_material.rs) — Carga el material y lo apunta a `shadow_map`.
   - Firma: `pub fn load(shadow_map: &Texture2D) -> Result<Self, String> {`
 
@@ -73,8 +76,6 @@ El material mezcla los colores con alfa fuente, pero conserva el alfa opaco del 
   - Declaración: `pub const WALL_FOAM: f32 = 7.0;`
 - [`WOBBLE`](scene_material.rs) — Dónde empieza `normal.y` de un vértice de sprite cuando es un reflejo.
   - Declaración: `pub const WOBBLE: f32 = 10.0;`
-- [`NORMAL_ATLAS_SOURCE`](scene_material.rs) — De dónde se carga el atlas de normales, relativo a la raíz del cliente.
-  - Declaración: `pub const NORMAL_ATLAS_SOURCE: &str = "content/images/atlas-normals.png";`
 - [`AMBIENT`](scene_material.rs) — Con qué se ilumina una cara en sombra, como parte de su color.
   - Declaración: `pub const AMBIENT: f32 = 0.375;`
 

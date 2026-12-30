@@ -1,13 +1,14 @@
 use image::RgbaImage;
 use iso::assets::{
-    AssetEntry, AssetKind, AssetManifest, InkBox, MANIFEST_SCHEMA_VERSION, SheetLayout,
-    SpriteAnchor, SpriteFrame, measure_ink, parse_sheet,
+    ATLAS_PAGE_HEIGHT, ATLAS_PAGE_ROWS, ATLAS_PAGE_WIDTH, AssetEntry, AssetKind, AssetManifest,
+    InkBox, MANIFEST_SCHEMA_VERSION, SheetLayout, SpriteAnchor, SpriteFrame, atlas_page_count,
+    atlas_page_path, atlas_page_used_rows, measure_ink, parse_sheet,
 };
 use std::fs;
 use std::path::{Path, PathBuf};
 
 /// Width of the atlas, in pixels.
-const ATLAS_WIDTH: u32 = 4096;
+const ATLAS_WIDTH: u32 = ATLAS_PAGE_WIDTH;
 
 /// Transparent border left around every sprite in the atlas.
 const PADDING: u32 = 1;
@@ -32,13 +33,7 @@ fn main() {
 
     let mut entries = Vec::new();
     let (atlas, atlas_size) = pack_assets(input_dir, &asset_roots, &mut entries);
-    atlas.save(output_atlas).expect("save atlas");
-    println!(
-        "Atlas saved: {} ({}x{})",
-        output_atlas.display(),
-        atlas_size.width,
-        atlas_size.height
-    );
+    save_pages(&atlas, atlas_size.height, output_atlas);
     pack_sheets(input_dir, output_atlas, &asset_roots, &mut entries);
 
     entries.sort_by(|a, b| a.id.cmp(&b.id));
@@ -290,15 +285,49 @@ fn trim(image: &RgbaImage) -> RgbaImage {
     image::imageops::crop_imm(image, min_x, min_y, max_x - min_x, max_y - min_y).to_image()
 }
 
-/// Where each sprite goes in an atlas [`ATLAS_WIDTH`] wide: left to right along a shelf.
+/// Cuts the stacked `atlas` into its pages and saves them beside `output`, each with room for its normals.
+fn save_pages(atlas: &RgbaImage, height: u32, output: &Path) {
+    let name = path_for_manifest(output);
+    for page in 0..atlas_page_count(height) {
+        let mut image = RgbaImage::new(ATLAS_WIDTH, ATLAS_PAGE_HEIGHT);
+        let from = page * ATLAS_PAGE_ROWS;
+        let kept = atlas_page_used_rows(height, page).min(atlas.height().saturating_sub(from));
+        let colour = image::imageops::crop_imm(atlas, 0, from, ATLAS_WIDTH, kept).to_image();
+        image::imageops::replace(&mut image, &colour, 0, 0);
+        let path = output.with_file_name(
+            Path::new(&atlas_page_path(&name, page))
+                .file_name()
+                .expect("page file name"),
+        );
+        image.save(&path).expect("save atlas page");
+        println!(
+            "Atlas page saved: {} ({}x{})",
+            path.display(),
+            image.width(),
+            image.height()
+        );
+    }
+}
+
+/// Where each sprite goes in an atlas [`ATLAS_WIDTH`] wide: along a shelf, and never across a page.
 fn shelve(sizes: impl Iterator<Item = (u32, u32)>) -> Vec<(u32, u32)> {
-    let (mut x, mut y, mut shelf) = (PADDING, PADDING, 0);
+    let (mut x, mut y, mut shelf, mut page_end) = (PADDING, PADDING, 0, ATLAS_PAGE_ROWS);
     sizes
         .map(|(width, height)| {
             if x + width + PADDING > ATLAS_WIDTH {
                 x = PADDING;
                 y += shelf + PADDING;
                 shelf = 0;
+            }
+            if y + shelf.max(height) + PADDING > page_end {
+                assert!(
+                    height + 2 * PADDING <= ATLAS_PAGE_ROWS,
+                    "a {width}x{height} sprite does not fit an atlas page"
+                );
+                x = PADDING;
+                y = page_end + PADDING;
+                shelf = 0;
+                page_end += ATLAS_PAGE_ROWS;
             }
             let place = (x, y);
             x += width + PADDING;

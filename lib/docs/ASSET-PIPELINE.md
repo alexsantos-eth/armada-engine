@@ -216,8 +216,16 @@ y las hojas del jugador (`player_model.py`), el conejo, el cangrejo y las gallin
 `pack-normals.py` ensancha la textura de cada hoja que tiene mapa (color a la izquierda, normales a
 la derecha; el vértice lleva `normal.x = SHEET_NORMALS` y el shader lee en `uv + 0.5`). Lo que no
 tiene mapa se dibuja como está (`normal.x = UNLIT`). `rasterize.py` lleva cada `.normal.png` a la resolución del atlas y `pack-normals.py` los
-empaqueta en `content/images/atlas-normals.png`, con la misma disposición que `atlas.png` pero a
-mitad de tamaño (cuesta una cuarta parte de memoria; el alfa 0 de un píxel dice «sin mapa»).
+empaqueta en cada página del atlas (`atlas.png`, `atlas-1.png`…), debajo del color de esa página y a
+mitad de tamaño (cuesta una cuarta parte de memoria; el alfa 0 de un píxel dice «sin mapa»). Una página
+tiene 4096 px de ancho y 2730 filas de color; el color ocupa los dos tercios de arriba y el normal del
+texel (x, y) está en (x / 2, 2730 + y / 2), de modo que el shader lo lee con `(u / 2, 2/3 + v / 2)` en
+cualquier página. Ninguna página pasa de 4096 px por lado, el límite de textura de las GPU móviles
+más modestas. Al cargar, si la GPU admite una textura de al menos 8192 px (`GL_MAX_TEXTURE_SIZE`),
+las páginas se pegan en una sola textura (`iso::assets::atlas_grid`: 2 × 2 para cuatro) y todo el atlas
+se dibuja en un lote, como cuando era una imagen; si no, cada página es su textura. El shader recibe
+cuánto ocupa una página en la textura (`PageUV`) para hallar las normales en cualquier caso. El manifiesto direcciona el atlas como una sola imagen alta (el `y` de un frame
+dice en qué página está; nunca cruza dos).
 `VOX_SAMPLES=N` fija las muestras de Cycles sin tocar el comando (por omisión 32: con el
 denoiser, 96 no cambia ni 1/255).
 
@@ -282,14 +290,37 @@ scripts/build-atlas.sh
    celda a celda; las pre-renderizadas con `artifacts/vox/player/player_render.py` o
    `artifacts/vox/player/player_model.py` viven junto a su rejilla, en `lib/assets/player-16/<hoja>.png` (con `<hoja>.normal.png`).
 2. `pack_atlas` recorta cada sprite a su tinta, los coloca en estanterías en
-   `content/images/atlas.png` (4096 px de ancho) y escribe
+   `content/images/atlas.png`, `atlas-1.png`… (páginas de 4096 px de ancho, cada una dentro del límite de textura de la GPU móvil) y escribe
    `content/json/assets.manifest.json` con el frame y el `InkBox` de cada uno. La huella
    siempre viene del `.json` al lado (o es 1x1x1 por defecto); la tinta se mide de la silueta
    opaca sobre el lienzo declarado — el canvas del asset para los ordinarios, el borde de la
    obra para las reflexiones (`reflection`).
-3. `content/images/cloud-shadow.png` (el patrón de las nubes) se copia tal cual al empaquetar;
+3. `scripts/lite-atlas.py` vuelve a empaquetar todo a mitad de tamaño para los móviles (ver abajo).
+4. `content/images/cloud-shadow.png` (el patrón de las nubes) se copia tal cual al empaquetar;
    es un PNG commiteado, no se genera en el empaquetado, porque el empaquetador recorta el
    borde transparente de cada sprite y un patrón recortado dejaría de repetir.
+
+#### El arte de los móviles y qué pasa cuando crece
+
+Un móvil dibuja una casilla a unos 176 px y el atlas guarda 320, así que carga una copia a mitad de tamaño:
+`content/images/lite/` (atlas y hojas) con los marcos en `content/json/assets.lite.json`. Ocupa la
+cuarta parte de la memoria de la GPU y el atlas cabe en una sola página de 4096 px, es decir, un lote en
+cualquier GPU. La elige `iso::assets::wants_lite_atlas`: puntero táctil, o un escritorio cuya GPU no puede
+juntar las páginas del atlas completo en una textura. Una escena la pide con `"lite": true`.
+
+Los bloques de suelo pierden en la copia el bisel de un texel de su contorno, que a mitad de tamaño dibujaba
+una línea en cada unión.
+
+Cuando el arte crezca:
+
+- `build-atlas.sh` dice cuánto ocupa la página ligera y avisa al pasar del 95 %.
+- Si no cabe en una, abre otra y manda a ella lo que menos se dibuja (`SELDOM` en `lite-atlas.py`: escombros,
+  torretas y defensas). Donde la textura máxima es de 8192 px o más, las páginas se juntan y sigue habiendo un
+  lote; solo las GPU de 4096 px cambian de textura, y solo cuando se dibuja algo de la segunda página.
+- El límite es de cuatro páginas ligeras (juntas en 8192 px): un test de `iso::assets::lite` falla si se
+  pasa, y ahí toca cargar por bioma o por momento del juego en vez de todo al arrancar.
+- Las hojas de animación pesan más que el atlas y cada una es su textura: una herramienta, un ayudante o un
+  enemigo nuevo suma memoria aunque el atlas no se mueva.
 
 El atlas y `content/` están commiteados: Netlify no regenera nada. Si cambias un sprite o un
 modelo, regenera el atlas, commitea `atlas.png` + manifiesto y recompila (`cargo build`): el
@@ -312,7 +343,7 @@ Al cambiar un modelo, vuelve a correr `vox_reflections.py <tipo>/<nombre> --forc
 2. Modelo: función + entrada en `MODELS` de `vox_models.py` o `vox_buildings.py`
    (`"nombre": (función, (x, y, bloques), "<tipo>/block_<nombre>.png")`); huellas `NxM` con N>1 llevan dos modelos, uno por eje.
 3. `python3 artifacts/vox/clay/vox_models.py --render <nombre>`: crea `lib/assets/<tipo>/block_<nombre>/` con
-   `parts.json`, `data.json`, `sprite.png` y `normal.png` (este último entra solo en `atlas-normals.png` con `build-atlas.sh`).
+   `parts.json`, `data.json`, `sprite.png` y `normal.png` (este último entra solo en las páginas del atlas con `build-atlas.sh`).
 4. Blueprint en `lib/data/entities.json` (`id`, `asset.sprite`, `shape`, `placement`).
 5. Dónde crece: un bioma de `biomes.json` o un peso en `wfc.json` (obligatorio si ningún bioma la reclama); poblados en `settlements.json`.
 6. Si se recolecta: `harvest` e ítems en `items.json`, luego `vox_parts_pack.py`, `vox_debris.py`, `ink-debris.py` y, para un ítem nuevo, `vox_icons.py --render` + `build-ui-icons.py`.

@@ -72,6 +72,24 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 - [`sway_cut`](layout.rs) — La parte de `band`, una pieza de `layout`, por encima o por debajo de la línea horizontal en `cut`.
   - Firma: `pub fn sway_cut( band: SpriteBand, layout: SpriteLayout, cut: f64, shear: f64, top: bool, ) -> Option<SpriteBand> {`
 
+### `lite.rs`
+
+El arte a mitad de tamaño que carga un móvil: `scripts/lite-atlas.py` lo empaqueta y `content/json/assets.lite.json`
+dice dónde cayó cada sprite. Lo demás (tinta, anclas, poses) es del manifiesto, que mide en casillas y no en píxeles.
+
+#### Funciones y métodos
+
+- [`wants_lite_atlas`](lite.rs) — Si toca cargar el arte a mitad de tamaño: en un móvil, o donde la GPU no puede juntar las páginas del atlas completo en una textura.
+  - Firma: `pub fn wants_lite_atlas(phone: bool, full_height: u32, limit: u32) -> bool {`
+
+- [`lighten_manifest`](lite.rs) — El manifiesto con cada marco llevado al arte ligero, o el id de la primera entrada que ese arte no tiene.
+  - Firma: `pub fn lighten_manifest(mut manifest: AssetManifest, lite: &LiteAtlas) -> Result<AssetManifest, String> {`
+
+#### Tipos
+
+- [`LiteAtlas`](lite.rs) — La copia a mitad de tamaño: el fichero de su primera página, sus filas y el marco o la hoja de cada id.
+- [`LiteSheet`](lite.rs) — Una hoja de poses a mitad de tamaño: su textura y el tamaño de una celda.
+
 ### `manifest.rs`
 
 #### Funciones y métodos
@@ -91,13 +109,34 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 - [`artwork_key`](manifest.rs) — La identidad de un asset sin el fichero en el que está dibujado: su ruta de origen sin extensión. Un repintado es un PNG junto al dibujo al que sustituye, mientras que `entities.json` y el resto del motor siguen nombrando el dibujo, así que ambos se encuentran en una clave que no menciona el fichero.
   - Firma: `pub fn artwork_key(source: &str) -> &str {`
 
-- [`validate_manifest`](manifest.rs) — Valida un manifiesto: versión de esquema, ids únicos, marcos dentro del atlas.
+- [`validate_manifest`](manifest.rs) — Valida un manifiesto: versión de esquema, ids únicos, marcos dentro del atlas y sin cruzar dos páginas.
   - Firma: `pub fn validate_manifest(manifest: &AssetManifest) -> Result<(), ManifestError> {`
+
+- [`atlas_page_count`](manifest.rs) — En cuántas páginas se corta un atlas de `height` filas (las páginas van apiladas una tras otra).
+  - Firma: `pub fn atlas_page_count(height: u32) -> u32 {`
+
+- [`atlas_page_used_rows`](manifest.rs) — Cuántas filas de color de la página `page` usa de verdad un atlas de `height` filas.
+  - Firma: `pub fn atlas_page_used_rows(height: u32, page: u32) -> u32 {`
+
+- [`atlas_grid`](manifest.rs) — Las `(columnas, filas)` de páginas con las que caben `count` en una sola textura de `limit` píxeles por lado, si caben.
+  - Firma: `pub fn atlas_grid(count: u32, limit: u32) -> Option<(u32, u32)> {`
+
+- [`atlas_page_origin`](manifest.rs) — Dónde está la página `page`, en píxeles, en una textura que las coloca `columns` por fila.
+  - Firma: `pub fn atlas_page_origin(page: u32, columns: u32) -> (u32, u32) {`
+
+- [`atlas_page_path`](manifest.rs) — El fichero de la página `page` del atlas en `atlas`: el propio atlas y luego `-1`, `-2`… a su lado.
+  - Firma: `pub fn atlas_page_path(atlas: &str, page: u32) -> String {`
 
 #### Constantes
 
 - [`MANIFEST_SCHEMA_VERSION`](manifest.rs) — Versión de esquema de manifiesto que este crate entiende.
   - Declaración: `pub const MANIFEST_SCHEMA_VERSION: u32 = 2;`
+- [`ATLAS_PAGE_WIDTH`](manifest.rs) — Ancho de cada página del atlas, en píxeles.
+  - Declaración: `pub const ATLAS_PAGE_WIDTH: u32 = 4096;`
+- [`ATLAS_PAGE_HEIGHT`](manifest.rs) — Alto de cada página del atlas: las filas de color y, debajo, sus normales a mitad de tamaño.
+  - Declaración: `pub const ATLAS_PAGE_HEIGHT: u32 = ATLAS_PAGE_ROWS + ATLAS_PAGE_ROWS / 2;`
+- [`ATLAS_PAGE_ROWS`](manifest.rs) — Filas de color de una página llena; sus mapas de normales ocupan debajo las filas a mitad de tamaño.
+  - Declaración: `pub const ATLAS_PAGE_ROWS: u32 = 2730;`
 
 ### `sheet.rs`
 
