@@ -16,6 +16,12 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 
 #### Funciones y métodos
 
+- [`max_texture_size`](sprites.rs) — El lado más largo, en píxeles, de una textura que acepta la GPU en uso.
+  - Firma: `pub fn max_texture_size() -> u32 {`
+
+- [`empty_texture`](sprites.rs) — Una textura vacía de `width` por `height` píxeles, filtrada como las de sprites, donde subir las páginas.
+  - Firma: `pub fn empty_texture(width: u32, height: u32) -> Texture2D {`
+
 - [`frame`](sprites.rs) — El frame de la pose `pose` en la fila de `facing`, con ambos ajustados a la cuadrícula.
   - Firma: `pub fn frame(&self, facing: usize, pose: usize) -> SpriteFrame {`
 
@@ -27,8 +33,8 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 - [`poses`](sprites.rs) — Los nombres que el dibujo da a sus columnas, cuando los nombra (las fases de un salto).
   - Firma: `pub fn poses(&self) -> &[String] {`
 
-- [`new`](sprites.rs) — Construye el acceso sobre las texturas que nombra el manifiesto: las páginas del atlas compartido y las hojas.
-  - Firma: `pub fn new( pages: Vec<Texture2D>, extra: Vec<(String, Texture2D)>, manifest: &AssetManifest, ) -> Self {`
+- [`new`](sprites.rs) — Construye el acceso sobre las texturas que nombra el manifiesto: las páginas del atlas compartido (con su origen en la textura) y las hojas.
+  - Firma: `pub fn new( pages: Vec<Texture2D>, origins: Vec<(u32, u32)>, extra: Vec<(String, Texture2D)>, manifest: &AssetManifest, ) -> Self {`
 
 - [`add_sheets`](sprites.rs) — Incorpora texturas de hoja que `new` dejó fuera; desde entonces se encuentran sus hojas y sprites.
   - Firma: `pub fn add_sheets(&mut self, extra: Vec<(String, Texture2D)>, manifest: &AssetManifest) {`

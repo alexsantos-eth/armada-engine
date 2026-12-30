@@ -140,23 +140,39 @@ pub const ATLAS_PAGE_WIDTH: u32 = 4096;
 /// Rows of colour a full atlas page holds; its normal maps take the half-size rows under them.
 pub const ATLAS_PAGE_ROWS: u32 = 2730;
 
+/// Height of every atlas page: the colour rows and, under them, their normals at half size.
+pub const ATLAS_PAGE_HEIGHT: u32 = ATLAS_PAGE_ROWS + ATLAS_PAGE_ROWS / 2;
+
 /// How many pages an atlas `height` rows tall (the pages stacked end to end) is cut into.
 pub fn atlas_page_count(height: u32) -> u32 {
     height.div_ceil(ATLAS_PAGE_ROWS).max(1)
 }
 
-/// The colour rows of page `page` in an atlas `height` rows tall, always even.
-pub fn atlas_page_rows(height: u32, page: u32) -> u32 {
-    let before = page * ATLAS_PAGE_ROWS;
+/// How many colour rows of page `page` an atlas `height` rows tall actually uses.
+pub fn atlas_page_used_rows(height: u32, page: u32) -> u32 {
     height
-        .saturating_sub(before)
+        .saturating_sub(page * ATLAS_PAGE_ROWS)
         .min(ATLAS_PAGE_ROWS)
-        .next_multiple_of(2)
 }
 
-/// The height in pixels of a page of `rows` colour rows: the colour and, under it, its normals.
-pub fn atlas_page_height(rows: u32) -> u32 {
-    rows + rows / 2
+/// The `(columns, rows)` of pages a texture of `limit` px a side can hold side by side, if `count` fit in one.
+pub fn atlas_grid(count: u32, limit: u32) -> Option<(u32, u32)> {
+    if count < 2 {
+        return None;
+    }
+    (1..=count)
+        .map(|columns| (columns, count.div_ceil(columns)))
+        .find(|&(columns, rows)| {
+            columns * ATLAS_PAGE_WIDTH <= limit && rows * ATLAS_PAGE_HEIGHT <= limit
+        })
+}
+
+/// Where page `page` sits, in pixels, in a texture that lays its pages out `columns` to a row.
+pub fn atlas_page_origin(page: u32, columns: u32) -> (u32, u32) {
+    (
+        page % columns * ATLAS_PAGE_WIDTH,
+        page / columns * ATLAS_PAGE_HEIGHT,
+    )
 }
 
 /// The file page `page` of the atlas at `atlas` lives in: the atlas itself, then `-1`, `-2`... beside it.

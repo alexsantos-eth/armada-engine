@@ -57,7 +57,7 @@ fn save_pages_cuts_the_stack_into_pages_with_room_for_the_normals() {
         .expect("page 1")
         .to_rgba8();
     assert_eq!(first.dimensions(), (ATLAS_WIDTH, 4095));
-    assert_eq!(second.dimensions(), (ATLAS_WIDTH, 153));
+    assert_eq!(second.dimensions(), (ATLAS_WIDTH, ATLAS_PAGE_HEIGHT));
     assert_eq!(second.get_pixel(0, 0), &Rgba([1, 2, 3, 255]));
     fs::remove_dir_all(&dir).expect("clean up");
 }

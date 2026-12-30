@@ -97,11 +97,14 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 - [`atlas_page_count`](manifest.rs) — En cuántas páginas se corta un atlas de `height` filas (las páginas van apiladas una tras otra).
   - Firma: `pub fn atlas_page_count(height: u32) -> u32 {`
 
-- [`atlas_page_rows`](manifest.rs) — Las filas de color de la página `page` de un atlas de `height` filas, siempre pares.
-  - Firma: `pub fn atlas_page_rows(height: u32, page: u32) -> u32 {`
+- [`atlas_page_used_rows`](manifest.rs) — Cuántas filas de color de la página `page` usa de verdad un atlas de `height` filas.
+  - Firma: `pub fn atlas_page_used_rows(height: u32, page: u32) -> u32 {`
 
-- [`atlas_page_height`](manifest.rs) — El alto en píxeles de una página de `rows` filas de color: el color y, debajo, sus normales a mitad de tamaño.
-  - Firma: `pub fn atlas_page_height(rows: u32) -> u32 {`
+- [`atlas_grid`](manifest.rs) — Las `(columnas, filas)` de páginas con las que caben `count` en una sola textura de `limit` píxeles por lado, si caben.
+  - Firma: `pub fn atlas_grid(count: u32, limit: u32) -> Option<(u32, u32)> {`
+
+- [`atlas_page_origin`](manifest.rs) — Dónde está la página `page`, en píxeles, en una textura que las coloca `columns` por fila.
+  - Firma: `pub fn atlas_page_origin(page: u32, columns: u32) -> (u32, u32) {`
 
 - [`atlas_page_path`](manifest.rs) — El fichero de la página `page` del atlas en `atlas`: el propio atlas y luego `-1`, `-2`… a su lado.
   - Firma: `pub fn atlas_page_path(atlas: &str, page: u32) -> String {`
@@ -112,6 +115,8 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
   - Declaración: `pub const MANIFEST_SCHEMA_VERSION: u32 = 2;`
 - [`ATLAS_PAGE_WIDTH`](manifest.rs) — Ancho de cada página del atlas, en píxeles.
   - Declaración: `pub const ATLAS_PAGE_WIDTH: u32 = 4096;`
+- [`ATLAS_PAGE_HEIGHT`](manifest.rs) — Alto de cada página del atlas: las filas de color y, debajo, sus normales a mitad de tamaño.
+  - Declaración: `pub const ATLAS_PAGE_HEIGHT: u32 = ATLAS_PAGE_ROWS + ATLAS_PAGE_ROWS / 2;`
 - [`ATLAS_PAGE_ROWS`](manifest.rs) — Filas de color de una página llena; sus mapas de normales ocupan debajo las filas a mitad de tamaño.
   - Declaración: `pub const ATLAS_PAGE_ROWS: u32 = 2730;`
 

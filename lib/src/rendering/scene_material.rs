@@ -99,6 +99,7 @@ varying vec2 screen;
 
 uniform sampler2D Texture;
 uniform sampler2D ShadowMap;
+uniform vec2 PageUV;
 uniform vec4 Sun;
 uniform vec2 LightAxes;
 uniform float Relief;
@@ -318,8 +319,13 @@ vec3 light_by(vec3 colour, vec3 n, bool terrain, float gain) {
     return colour * pow(clamp(light, 0.0, 1.8), 0.4545) + MOON_TINT * rim;
 }
 
+vec2 normal_at(vec2 at) {
+    vec2 local = mod(at, PageUV);
+    return at - local + vec2(local.x * 0.5, PageUV.y * 0.6666667 + local.y * 0.5);
+}
+
 vec3 shade(vec3 colour, vec2 at, bool sheet, bool terrain) {
-    vec4 map = sheet ? texture2D(Texture, at + vec2(0.5, 0.0)) : texture2D(Texture, vec2(at.x * 0.5, 2.0 / 3.0 + at.y * 0.5));
+    vec4 map = sheet ? texture2D(Texture, at + vec2(0.5, 0.0)) : texture2D(Texture, normal_at(at));
     if (map.a < 0.5) {
         return colour;
     }
@@ -429,6 +435,7 @@ impl SceneMaterial {
                 pipeline_params: scene_pipeline(),
                 textures: vec![SHADOW_MAP.to_owned()],
                 uniforms: vec![
+                    UniformDesc::new("PageUV", UniformType::Float2),
                     UniformDesc::new("Sun", UniformType::Float4),
                     UniformDesc::new("LightAxes", UniformType::Float2),
                     UniformDesc::new("LightCount", UniformType::Float1),
@@ -444,7 +451,13 @@ impl SceneMaterial {
         )
         .map_err(|error| format!("no se pudo compilar el shader de la escena: {error}"))?;
         material.set_texture(SHADOW_MAP, shadow_map.weak_clone());
+        material.set_uniform("PageUV", vec2(1.0, 1.0));
         Ok(Self { material })
+    }
+
+    /// Tells the shader how big one atlas page is as a share of the texture it is drawn from.
+    pub fn set_page_uv(&self, page: (f32, f32)) {
+        self.material.set_uniform("PageUV", vec2(page.0, page.1));
     }
 
     /// Sets the light the next draws are shaded with: the `sun`.

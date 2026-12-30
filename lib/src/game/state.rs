@@ -298,7 +298,15 @@ impl Game {
             serde_json::from_str(manifest_json).expect("asset manifest is valid JSON");
         validate_manifest(&manifest).expect("asset manifest validates");
         let page_count = iso::assets::atlas_page_count(manifest.atlas_size.height);
+        let grid = iso::assets::atlas_grid(page_count, crate::assets::sprites::max_texture_size());
+        let stitched = grid.map(|(columns, rows)| {
+            crate::assets::sprites::empty_texture(
+                columns * iso::assets::ATLAS_PAGE_WIDTH,
+                rows * iso::assets::ATLAS_PAGE_HEIGHT,
+            )
+        });
         let mut page_textures = Vec::new();
+        let mut page_origins = Vec::new();
         let mut atlas_bytes = Vec::new();
         for page in 0..page_count {
             let page_path = client_path(&iso::assets::atlas_page_path(&manifest.atlas, page));
@@ -306,16 +314,31 @@ impl Game {
                 .during(0.1 / page_count as f32, load_image(&page_path))
                 .await
                 .unwrap_or_else(|err| panic!("could not load the atlas at {page_path}: {err}"));
-            page_textures.push(Texture2D::from_image(&image));
-            let rows = iso::assets::atlas_page_rows(manifest.atlas_size.height, page) as usize;
+            match (&stitched, grid) {
+                (Some(texture), Some((columns, _))) => {
+                    let (left, top) = iso::assets::atlas_page_origin(page, columns);
+                    texture.update_part(
+                        &image,
+                        left as i32,
+                        top as i32,
+                        i32::from(image.width),
+                        i32::from(image.height),
+                    );
+                    page_textures.push(texture.clone());
+                    page_origins.push((left, top));
+                }
+                _ => {
+                    page_textures.push(Texture2D::from_image(&image));
+                    page_origins.push((0, 0));
+                }
+            }
+            let rows = iso::assets::atlas_page_used_rows(manifest.atlas_size.height, page) as usize;
             let colour = rows * usize::from(image.width) * 4;
             atlas_bytes.extend_from_slice(&image.bytes[..colour.min(image.bytes.len())]);
         }
-        atlas_bytes.truncate(
-            usize::from(iso::assets::ATLAS_PAGE_WIDTH as u16)
-                * manifest.atlas_size.height as usize
-                * 4,
-        );
+        let page_uv = grid.map_or((1.0, 1.0), |(columns, rows)| {
+            (1.0 / columns as f32, 1.0 / rows as f32)
+        });
         let atlas_image = Image {
             bytes: atlas_bytes,
             width: iso::assets::ATLAS_PAGE_WIDTH as u16,
@@ -346,7 +369,7 @@ impl Game {
             }
         }
         screen.show(0.4).await;
-        let mut atlas = SpriteAtlas::new(page_textures, sheet_textures, &manifest);
+        let mut atlas = SpriteAtlas::new(page_textures, page_origins, sheet_textures, &manifest);
         atlas.measure_cover(
             u32::from(atlas_image.width),
             u32::from(atlas_image.height),
@@ -376,7 +399,10 @@ impl Game {
         let shadow_atlas = ShadowAtlas::new();
         screen.show(0.6).await;
         let material = match SceneMaterial::load(shadow_atlas.texture()) {
-            Ok(material) => Some(material),
+            Ok(material) => {
+                material.set_page_uv(page_uv);
+                Some(material)
+            }
             Err(reason) => {
                 eprintln!("warning: {reason}; se dibujara sin sombras horneadas");
                 None

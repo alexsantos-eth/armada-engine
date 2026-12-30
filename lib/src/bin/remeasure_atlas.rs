@@ -30,7 +30,7 @@ fn stacked_pages(path: &str, height: u32) -> RgbaImage {
         let file = iso::assets::atlas_page_path(path, page);
         let image = image::open(&file).expect("open atlas page").to_rgba8();
         let from = page * iso::assets::ATLAS_PAGE_ROWS;
-        let rows = iso::assets::atlas_page_rows(height, page).min(height - from);
+        let rows = iso::assets::atlas_page_used_rows(height, page);
         let colour = image::imageops::crop_imm(&image, 0, 0, image.width(), rows).to_image();
         image::imageops::replace(&mut stacked, &colour, 0, i64::from(from));
     }

@@ -221,7 +221,10 @@ mitad de tamaño (cuesta una cuarta parte de memoria; el alfa 0 de un píxel dic
 tiene 4096 px de ancho y 2730 filas de color; el color ocupa los dos tercios de arriba y el normal del
 texel (x, y) está en (x / 2, 2730 + y / 2), de modo que el shader lo lee con `(u / 2, 2/3 + v / 2)` en
 cualquier página. Ninguna página pasa de 4096 px por lado, el límite de textura de las GPU móviles
-más modestas, y el manifiesto direcciona el atlas como una sola imagen alta (el `y` de un frame
+más modestas. Al cargar, si la GPU admite una textura de al menos 8192 px (`GL_MAX_TEXTURE_SIZE`),
+las páginas se pegan en una sola textura (`iso::assets::atlas_grid`: 2 × 2 para cuatro) y todo el atlas
+se dibuja en un lote, como cuando era una imagen; si no, cada página es su textura. El shader recibe
+cuánto ocupa una página en la textura (`PageUV`) para hallar las normales en cualquier caso. El manifiesto direcciona el atlas como una sola imagen alta (el `y` de un frame
 dice en qué página está; nunca cruza dos).
 `VOX_SAMPLES=N` fija las muestras de Cycles sin tocar el comando (por omisión 32: con el
 denoiser, 96 no cambia ni 1/255).

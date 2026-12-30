@@ -153,17 +153,21 @@ fn every_atlas_page_holds_its_colour_in_the_top_two_thirds() {
     let root = env!("CARGO_MANIFEST_DIR");
     let json = include_str!("../../content/json/assets.manifest.json");
     let manifest: iso::assets::AssetManifest = serde_json::from_str(json).expect("the manifest");
-    let height = manifest.atlas_size.height;
 
-    for page in 0..iso::assets::atlas_page_count(height) {
+    for page in 0..iso::assets::atlas_page_count(manifest.atlas_size.height) {
         let path = iso::assets::atlas_page_path(&manifest.atlas, page);
-        let (width, tall) = image::image_dimensions(format!("{root}/{path}"))
+        let size = image::image_dimensions(format!("{root}/{path}"))
             .expect("an atlas page: run scripts/build-atlas.sh");
-        let rows = iso::assets::atlas_page_rows(height, page);
-        assert_eq!(width, iso::assets::ATLAS_PAGE_WIDTH);
-        assert_eq!(tall * 2, rows * 3);
+        assert_eq!(
+            size,
+            (
+                iso::assets::ATLAS_PAGE_WIDTH,
+                iso::assets::ATLAS_PAGE_HEIGHT
+            )
+        );
+        assert_eq!(size.1 * 2, iso::assets::ATLAS_PAGE_ROWS * 3);
         assert!(
-            width.max(tall) <= 4096,
+            size.0.max(size.1) <= 4096,
             "{path} is over the smallest GPU texture limit"
         );
     }

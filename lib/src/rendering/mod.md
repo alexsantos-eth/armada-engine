@@ -16,6 +16,9 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 
 #### Funciones y métodos
 
+- [`set_page_uv`](scene_material.rs) — Dice al shader cuánto ocupa una página del atlas como parte de la textura de la que se dibuja.
+  - Firma: `pub fn set_page_uv(&self, page: (f32, f32)) {`
+
 - [`load`](scene_material.rs) — Carga el material y lo apunta a `shadow_map`.
   - Firma: `pub fn load(shadow_map: &Texture2D) -> Result<Self, String> {`
 

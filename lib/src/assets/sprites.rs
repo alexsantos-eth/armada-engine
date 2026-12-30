@@ -17,6 +17,21 @@ use crate::rendering::scene_material::{Veil, vertex};
 /// The shared atlas, which is the texture of everything that is not a sheet of player poses.
 pub const ATLAS_TEXTURE: usize = 0;
 
+/// The largest side, in pixels, of a texture the GPU in use accepts.
+pub fn max_texture_size() -> u32 {
+    let mut size = 0;
+    unsafe { miniquad::gl::glGetIntegerv(miniquad::gl::GL_MAX_TEXTURE_SIZE, &mut size) };
+    size.max(0) as u32
+}
+
+/// An empty texture `width` by `height` pixels, filtered like every sprite texture, to upload pages into.
+pub fn empty_texture(width: u32, height: u32) -> Texture2D {
+    let texture = Texture2D::from_rgba8(1, 1, &[0; 4]);
+    let context = unsafe { get_internal_gl() }.quad_context;
+    context.texture_resize(texture.raw_miniquad_id(), width, height, None);
+    texture
+}
+
 /// The asset that is nothing but opaque white, for drawing flat colour out of the shared atlas.
 pub const WHITE_PATCH: &str = "/assets/shadow/white.png";
 
@@ -24,8 +39,10 @@ pub const WHITE_PATCH: &str = "/assets/shadow/white.png";
 pub struct SpriteAtlas {
     /// Every texture the manifest names, the first page of the shared atlas first.
     textures: Vec<Texture2D>,
-    /// The pages of the shared atlas, stacked end to end: a frame's `y` says which one it is cut from.
+    /// The texture of each page of the shared atlas, stacked end to end: a frame's `y` says which one.
     pages: Vec<Texture2D>,
+    /// Where each page sits in its texture, in pixels: pages that share one texture draw in one batch.
+    origins: Vec<(u32, u32)>,
     /// The page that holds [`WHITE_PATCH`].
     white_page: usize,
     /// Which of those textures carry their normal map on the right half.
@@ -102,6 +119,7 @@ impl SpriteAtlas {
     /// Builds the lookup over the textures the manifest names: the atlas pages, and then the sheet textures.
     pub fn new(
         pages: Vec<Texture2D>,
+        origins: Vec<(u32, u32)>,
         extra: Vec<(String, Texture2D)>,
         manifest: &AssetManifest,
     ) -> Self {
@@ -109,6 +127,7 @@ impl SpriteAtlas {
         let mut this = Self {
             textures: vec![pages[0].clone()],
             pages,
+            origins,
             white_page: 0,
             sheet_normals: vec![false],
             by_artwork: HashMap::new(),
@@ -273,15 +292,14 @@ impl SpriteAtlas {
         if texture != ATLAS_TEXTURE {
             return (self.texture(texture).clone(), frame);
         }
-        let page = (frame.y / ATLAS_PAGE_ROWS) as usize;
+        let page = ((frame.y / ATLAS_PAGE_ROWS) as usize).min(self.pages.len() - 1);
+        let (left, top) = self.origins[page];
         let local = SpriteFrame {
-            y: frame.y - page as u32 * ATLAS_PAGE_ROWS,
+            x: frame.x + left,
+            y: frame.y % ATLAS_PAGE_ROWS + top,
             ..frame
         };
-        (
-            self.pages.get(page).unwrap_or(&self.pages[0]).clone(),
-            local,
-        )
+        (self.pages[page].clone(), local)
     }
 
     /// Clears the scratch mesh and points it at `texture`: a draw fills it and hands it to Macroquad.

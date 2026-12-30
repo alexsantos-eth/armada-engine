@@ -417,14 +417,39 @@ fn every_manifest_error_prints_what_was_found() {
 }
 
 #[test]
-fn an_atlas_is_cut_into_pages_of_whole_even_rows() {
+fn an_atlas_is_cut_into_pages_of_equal_size() {
     assert_eq!(atlas_page_count(1), 1);
     assert_eq!(atlas_page_count(ATLAS_PAGE_ROWS), 1);
     assert_eq!(atlas_page_count(ATLAS_PAGE_ROWS + 1), 2);
-    assert_eq!(atlas_page_rows(ATLAS_PAGE_ROWS + 101, 0), ATLAS_PAGE_ROWS);
-    assert_eq!(atlas_page_rows(ATLAS_PAGE_ROWS + 101, 1), 102);
-    assert_eq!(atlas_page_height(ATLAS_PAGE_ROWS), 4095);
-    assert!(atlas_page_height(ATLAS_PAGE_ROWS) <= 4096);
+    assert_eq!(
+        atlas_page_used_rows(ATLAS_PAGE_ROWS + 101, 0),
+        ATLAS_PAGE_ROWS
+    );
+    assert_eq!(atlas_page_used_rows(ATLAS_PAGE_ROWS + 101, 1), 101);
+    assert_eq!(ATLAS_PAGE_HEIGHT, 4095);
+    assert!(ATLAS_PAGE_HEIGHT <= 4096 && ATLAS_PAGE_WIDTH <= 4096);
+    assert_eq!(ATLAS_PAGE_HEIGHT * 2, ATLAS_PAGE_ROWS * 3);
+}
+
+#[test]
+fn pages_share_one_texture_where_the_gpu_allows_it() {
+    assert_eq!(atlas_grid(1, 16384), None);
+    assert_eq!(atlas_grid(4, 4096), None);
+    assert_eq!(atlas_grid(4, 8192), Some((2, 2)));
+    assert_eq!(atlas_grid(2, 8192), Some((1, 2)));
+    assert_eq!(atlas_grid(4, 16384), Some((1, 4)));
+    assert_eq!(atlas_grid(5, 8192), None);
+}
+
+#[test]
+fn a_page_sits_at_its_cell_of_the_shared_texture() {
+    assert_eq!(atlas_page_origin(0, 2), (0, 0));
+    assert_eq!(atlas_page_origin(1, 2), (ATLAS_PAGE_WIDTH, 0));
+    assert_eq!(
+        atlas_page_origin(3, 2),
+        (ATLAS_PAGE_WIDTH, ATLAS_PAGE_HEIGHT)
+    );
+    assert_eq!(atlas_page_origin(2, 1), (0, 2 * ATLAS_PAGE_HEIGHT));
 }
 
 #[test]

@@ -1,8 +1,8 @@
 use image::RgbaImage;
 use iso::assets::{
-    ATLAS_PAGE_ROWS, ATLAS_PAGE_WIDTH, AssetEntry, AssetKind, AssetManifest, InkBox,
-    MANIFEST_SCHEMA_VERSION, SheetLayout, SpriteAnchor, SpriteFrame, atlas_page_count,
-    atlas_page_height, atlas_page_path, atlas_page_rows, measure_ink, parse_sheet,
+    ATLAS_PAGE_HEIGHT, ATLAS_PAGE_ROWS, ATLAS_PAGE_WIDTH, AssetEntry, AssetKind, AssetManifest,
+    InkBox, MANIFEST_SCHEMA_VERSION, SheetLayout, SpriteAnchor, SpriteFrame, atlas_page_count,
+    atlas_page_path, atlas_page_used_rows, measure_ink, parse_sheet,
 };
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -289,10 +289,9 @@ fn trim(image: &RgbaImage) -> RgbaImage {
 fn save_pages(atlas: &RgbaImage, height: u32, output: &Path) {
     let name = path_for_manifest(output);
     for page in 0..atlas_page_count(height) {
-        let rows = atlas_page_rows(height, page);
-        let mut image = RgbaImage::new(ATLAS_WIDTH, atlas_page_height(rows));
+        let mut image = RgbaImage::new(ATLAS_WIDTH, ATLAS_PAGE_HEIGHT);
         let from = page * ATLAS_PAGE_ROWS;
-        let kept = rows.min(atlas.height().saturating_sub(from));
+        let kept = atlas_page_used_rows(height, page).min(atlas.height().saturating_sub(from));
         let colour = image::imageops::crop_imm(atlas, 0, from, ATLAS_WIDTH, kept).to_image();
         image::imageops::replace(&mut image, &colour, 0, 0);
         let path = output.with_file_name(
