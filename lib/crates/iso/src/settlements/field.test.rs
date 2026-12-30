@@ -1170,3 +1170,18 @@ fn the_spawn_gate_is_the_road_end_of_a_village_near_the_origin_for_any_seed() {
         );
     }
 }
+
+#[test]
+fn a_site_is_laid_out_once_and_shared_with_the_clones_of_the_world() {
+    let world = field_of(&catalog());
+    let clone = world.clone();
+    let first = (0..8)
+        .find_map(|site| world.settlement_of_site(site, 0))
+        .expect("a settlement in the first sites");
+    let site = (0..8)
+        .find(|site| clone.settlement_of_site(*site, 0).is_some())
+        .expect("the same site");
+    let again = clone.settlement_of_site(site, 0).expect("still there");
+    assert!(std::sync::Arc::ptr_eq(&first, &again));
+    assert_eq!(world.raise_site(site, 0).as_ref(), Some(&*first));
+}

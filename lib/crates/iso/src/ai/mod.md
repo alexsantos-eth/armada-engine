@@ -22,4 +22,4 @@ Todo es dato determinista: no hay estado ni aleatoriedad propia. Quién nace en 
 - [`Animal`](basic.rs) — Todo lo que distingue a un animal de la lógica `basic` de otro: id de nacimiento, dónde nace, cuánto bosque necesita.
 - [`WOODS_REACH`](basic.rs) — Radio, en casillas, en que se cuentan árboles para los animales de bosque.
 - Módulos [`crab`](basic.rs), [`rabbit`](basic.rs), [`chicken`](basic.rs) y [`deer`](basic.rs) — Las constantes de cada animal: paso, descanso, paseo, salto, huida y cantidad por chunk.
-- [`spawn`](basic.rs) — Los animales de un `kind` que nacen en un chunk, sobre su suelo y, si son de poblado, dentro de uno.
+- [`spawn`](basic.rs) — Los animales de un `kind` que nacen en un chunk, sobre su suelo y, si son de poblado, dentro de uno. Las comprobaciones van de la más barata a la más cara: que quepa en la casilla, el suelo o el poblado, y al final el bosque, que deja de contar en cuanto llega a los árboles que pide.
