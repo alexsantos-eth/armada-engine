@@ -19,7 +19,12 @@ fn the_steps_that_lead_somewhere_come_first() {
         .into_iter()
         .map(|step| goal_of(step).is_some())
         .collect();
-    assert_eq!(led, [true, true, true, false, false, false, false, false]);
+    assert_eq!(
+        led,
+        [
+            true, true, true, false, false, false, false, false, false, false
+        ]
+    );
 }
 
 #[test]

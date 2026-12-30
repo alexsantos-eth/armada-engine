@@ -15,10 +15,14 @@ pub enum GuideStep {
     Sell,
     /// Buy an axe at the smithy.
     Tool,
-    /// Build a compass from the backpack's list.
-    Compass,
     /// Build a clock from the backpack's list.
     Clock,
+    /// Buy a pickaxe at the smithy.
+    Pickaxe,
+    /// Break the stone a compass takes.
+    Stone,
+    /// Build a compass from the backpack's list.
+    Compass,
     /// Gather what the first defence costs.
     Gather,
     /// Build it.
@@ -28,12 +32,14 @@ pub enum GuideStep {
 }
 
 /// Every step, in order.
-pub const GUIDE_STEPS: [GuideStep; 8] = [
+pub const GUIDE_STEPS: [GuideStep; 10] = [
     GuideStep::Ship,
     GuideStep::Sell,
     GuideStep::Tool,
-    GuideStep::Compass,
     GuideStep::Clock,
+    GuideStep::Pickaxe,
+    GuideStep::Stone,
+    GuideStep::Compass,
     GuideStep::Gather,
     GuideStep::Build,
     GuideStep::Raid,
@@ -48,10 +54,14 @@ pub struct GuideFacts {
     pub rich: bool,
     /// They carry an axe.
     pub tooled: bool,
-    /// They carry a compass.
-    pub compassed: bool,
     /// They carry a clock.
     pub clocked: bool,
+    /// They carry a pickaxe.
+    pub picked: bool,
+    /// They carry the stone a compass takes.
+    pub quarried: bool,
+    /// They carry a compass.
+    pub compassed: bool,
     /// They carry what the first defence costs.
     pub stocked: bool,
     /// Something of theirs stands against the raids.
@@ -67,8 +77,10 @@ impl GuideStep {
             Self::Ship => "ship",
             Self::Sell => "sell",
             Self::Tool => "tool",
-            Self::Compass => "compass",
             Self::Clock => "clock",
+            Self::Pickaxe => "pickaxe",
+            Self::Stone => "stone",
+            Self::Compass => "compass",
             Self::Gather => "gather",
             Self::Build => "build",
             Self::Raid => "raid",
@@ -81,8 +93,12 @@ impl GuideStep {
             Self::Ship => facts.ship_seen || facts.tooled || facts.built || facts.held,
             Self::Sell => facts.rich || facts.tooled || facts.built || facts.held,
             Self::Tool => facts.tooled || facts.built || facts.held,
-            Self::Compass => facts.compassed || facts.built || facts.held,
             Self::Clock => facts.clocked || facts.built || facts.held,
+            Self::Pickaxe => {
+                facts.picked || facts.quarried || facts.compassed || facts.built || facts.held
+            }
+            Self::Stone => facts.quarried || facts.compassed || facts.built || facts.held,
+            Self::Compass => facts.compassed || facts.built || facts.held,
             Self::Gather => facts.stocked || facts.built || facts.held,
             Self::Build => facts.built || facts.held,
             Self::Raid => facts.held,
