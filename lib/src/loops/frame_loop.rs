@@ -117,6 +117,7 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
             view.projection,
             game.fire_response,
             (width / 2.0, height / 2.0),
+            (width, height),
         );
         let tile = (
             view.projection.tile_width as f32,
