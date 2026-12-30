@@ -97,6 +97,7 @@ fn deserializes_the_manifest_fixture() {
     assert_eq!(manifest.schema_version, MANIFEST_SCHEMA_VERSION);
     validate_manifest(&manifest).expect("the manifest validates");
     assert_eq!(manifest.entries.len(), 1805);
+    assert_eq!(manifest.atlas_size.width, ATLAS_PAGE_WIDTH);
     for entry in &manifest.entries {
         assert!(
             entry.primary_frame().is_some(),
@@ -413,4 +414,78 @@ fn every_manifest_error_prints_what_was_found() {
         .to_string()
         .contains("tree")
     );
+}
+
+#[test]
+fn an_atlas_is_cut_into_pages_of_equal_size() {
+    assert_eq!(atlas_page_count(1), 1);
+    assert_eq!(atlas_page_count(ATLAS_PAGE_ROWS), 1);
+    assert_eq!(atlas_page_count(ATLAS_PAGE_ROWS + 1), 2);
+    assert_eq!(
+        atlas_page_used_rows(ATLAS_PAGE_ROWS + 101, 0),
+        ATLAS_PAGE_ROWS
+    );
+    assert_eq!(atlas_page_used_rows(ATLAS_PAGE_ROWS + 101, 1), 101);
+    assert_eq!(ATLAS_PAGE_HEIGHT, 4095);
+    const { assert!(ATLAS_PAGE_HEIGHT <= 4096 && ATLAS_PAGE_WIDTH <= 4096) };
+    assert_eq!(ATLAS_PAGE_HEIGHT * 2, ATLAS_PAGE_ROWS * 3);
+}
+
+#[test]
+fn pages_share_one_texture_where_the_gpu_allows_it() {
+    assert_eq!(atlas_grid(1, 16384), None);
+    assert_eq!(atlas_grid(4, 4096), None);
+    assert_eq!(atlas_grid(4, 8192), Some((2, 2)));
+    assert_eq!(atlas_grid(2, 8192), Some((1, 2)));
+    assert_eq!(atlas_grid(4, 16384), Some((1, 4)));
+    assert_eq!(atlas_grid(5, 8192), None);
+}
+
+#[test]
+fn a_page_sits_at_its_cell_of_the_shared_texture() {
+    assert_eq!(atlas_page_origin(0, 2), (0, 0));
+    assert_eq!(atlas_page_origin(1, 2), (ATLAS_PAGE_WIDTH, 0));
+    assert_eq!(
+        atlas_page_origin(3, 2),
+        (ATLAS_PAGE_WIDTH, ATLAS_PAGE_HEIGHT)
+    );
+    assert_eq!(atlas_page_origin(2, 1), (0, 2 * ATLAS_PAGE_HEIGHT));
+}
+
+#[test]
+fn the_pages_of_an_atlas_sit_beside_it() {
+    assert_eq!(
+        atlas_page_path("content/images/atlas.png", 0),
+        "content/images/atlas.png"
+    );
+    assert_eq!(
+        atlas_page_path("content/images/atlas.png", 2),
+        "content/images/atlas-2.png"
+    );
+    assert_eq!(atlas_page_path("atlas", 1), "atlas-1");
+}
+
+#[test]
+fn rejects_a_frame_that_crosses_two_atlas_pages() {
+    let mut m = manifest();
+    m.atlas_size.height = 2 * ATLAS_PAGE_ROWS;
+    m.entries[0].frame = Some(SpriteFrame {
+        x: 0,
+        y: ATLAS_PAGE_ROWS - 10,
+        width: 16,
+        height: 20,
+    });
+    let err = validate_manifest(&m).unwrap_err();
+    assert!(matches!(err, ManifestError::InvalidFrame { .. }));
+}
+
+#[test]
+fn the_packed_manifest_keeps_every_frame_inside_one_page() {
+    let json = include_str!("../../../../content/json/assets.manifest.json");
+    let manifest: AssetManifest = serde_json::from_str(json).expect("manifest deserializes");
+    assert!(
+        manifest.atlas_size.height > ATLAS_PAGE_ROWS,
+        "the atlas is paged"
+    );
+    validate_manifest(&manifest).expect("the manifest validates");
 }

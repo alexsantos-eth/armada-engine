@@ -23,6 +23,20 @@ fn opaque_bounds(atlas: &RgbaImage, frame: SpriteFrame) -> Option<SpriteFrame> {
     })
 }
 
+/// The colour of every page of the atlas at `path`, stacked end to end into the one image the frames address.
+fn stacked_pages(path: &str, height: u32) -> RgbaImage {
+    let mut stacked = RgbaImage::new(iso::assets::ATLAS_PAGE_WIDTH, height);
+    for page in 0..iso::assets::atlas_page_count(height) {
+        let file = iso::assets::atlas_page_path(path, page);
+        let image = image::open(&file).expect("open atlas page").to_rgba8();
+        let from = page * iso::assets::ATLAS_PAGE_ROWS;
+        let rows = iso::assets::atlas_page_used_rows(height, page);
+        let colour = image::imageops::crop_imm(&image, 0, 0, image.width(), rows).to_image();
+        image::imageops::replace(&mut stacked, &colour, 0, i64::from(from));
+    }
+    stacked
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     if args.len() < 3 {
@@ -34,7 +48,7 @@ fn main() {
 
     let json = std::fs::read_to_string(manifest_path).expect("read manifest");
     let mut manifest: AssetManifest = serde_json::from_str(&json).expect("parse manifest");
-    let atlas = image::open(atlas_path).expect("open atlas").to_rgba8();
+    let atlas = stacked_pages(atlas_path, manifest.atlas_size.height);
 
     let (mut measured, mut unmeasured, mut sheets) = (0, Vec::new(), Vec::new());
     for entry in &mut manifest.entries {

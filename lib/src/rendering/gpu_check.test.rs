@@ -12,7 +12,7 @@ fn one_pixel(color: [u8; 4]) -> Texture2D {
 }
 
 async fn every_shader_compiles() {
-    SceneMaterial::load(&one_pixel([0; 4]), one_pixel([128, 128, 255, 255])).expect("scene");
+    SceneMaterial::load(&one_pixel([0; 4])).expect("scene");
     GradeMaterial::load().expect("grade");
     DepthMaterial::load().expect("depth");
     GlowMaterial::load().expect("glow");

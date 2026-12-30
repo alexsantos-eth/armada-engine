@@ -63,6 +63,7 @@ la terminal cada captura que escribe y una línea de resumen al acabar.
 | `modes` | `true` mantiene la elección de modo («Supervivencia», «Creativo» y, sin `touch`, «Configuración») sobre el mundo desenfocado, como al terminar la carga. |
 | `settings` | `true` mantiene abierta la configuración de las teclas de la pantalla de inicio, con un hueco esperando tecla. |
 | `intro` | Congela la toma de apertura (el mundo que sale de la imagen del planeta de la carga mientras la cámara se acerca desde un zoom muy lejano) a esos milisegundos, sin HUD ni controles; dura 2000 ms. |
+| `lite` | `true` dibuja con el arte a mitad de tamaño que carga un móvil (atlas y hojas de `content/images/lite/`). |
 | `touch` | `true` enciende los controles táctiles, como en un móvil (el stick flotante en vez del botón de acción). |
 | `space` | Hace que la corrida **empiece en el espacio**, como el minijuego de `/space`, y no en el mundo (ver «Escenas de espacio»). |
 | `maker` | Abre los menús del editor `/maker` sobre la corrida, en el estado que diga: `menu` (`closed`, `tools`, `picker`, `settings`, `world`), `tool` (`raise`, `lower`, `surface`, `tint`, `top`, `place`, `erase`), `blueprint`, `search`, `category`, `page`, `typing` (con `touch`, saca el teclado en pantalla) y `overlay`. Sin `tool`, el editor queda sin herramienta, como al abrirlo. |
