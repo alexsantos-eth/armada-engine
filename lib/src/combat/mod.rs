@@ -31,5 +31,5 @@ pub(crate) use levels::{LevelCard, LevelState, LevelsLayout};
 pub(crate) use menu::{Card, CardIcon, MenuLayout};
 pub(crate) use news::SHAKE_MS;
 pub(crate) use owned::{OwnedLayout, OwnedPress};
-pub(crate) use placing::{PlaceLayout, PlacePress, Placing, place_key};
+pub(crate) use placing::{BLOCKER_TINT, PlaceLayout, PlacePress, Placing, place_key};
 pub(crate) use plan::Plan;

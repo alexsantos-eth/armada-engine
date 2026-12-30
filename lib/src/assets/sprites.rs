@@ -1387,12 +1387,17 @@ impl SpriteDraw {
 
     /// The same draw multiplied by `tint`: a character's own coat.
     pub fn tinted_by(mut self, tint: Color) -> Self {
+        self.tint_with(tint);
+        self
+    }
+
+    /// Tints a sprite draw in place; any other draw is left as it is.
+    pub fn tint_with(&mut self, tint: Color) {
         if let DrawKind::Sprite { tint: own, .. } | DrawKind::Shaded { tint: own, .. } =
             &mut self.kind
         {
             *own = tint;
         }
-        self
     }
 
     /// One band of a sprite whose footprint covers several cells.

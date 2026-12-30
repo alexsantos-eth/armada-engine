@@ -1,4 +1,4 @@
-use iso::building::{anchor_under, fits_by_hand, is_off, way_out};
+use iso::building::{anchor_under, fits_by_hand, in_the_way, is_off, way_out};
 use iso::combat::{StructureKind, stood_blueprint};
 use iso::entities::{Entity, EntityBlueprint, get_shape_footprint};
 use iso::grid::WorldCoord;
@@ -29,6 +29,8 @@ const GHOST_AHEAD: f64 = 0.45;
 /// The tint of the ghost of a structure where it fits and where it does not.
 const GHOST_TINT: Color = Color::new(1.0, 1.0, 1.0, 0.55);
 const TAKEN_TINT: Color = Color::new(1.0, 0.45, 0.38, 0.5);
+/// The tint of what already stands where the ghost does not fit.
+pub(crate) const BLOCKER_TINT: Color = Color::new(1.0, 0.4, 0.34, 1.0);
 
 /// What the player is choosing a place for: it goes where they stand, and up once they walk off it.
 #[derive(Clone, Debug, PartialEq)]
@@ -38,6 +40,8 @@ pub(crate) struct Placing {
     pub(crate) cell: WorldCoord,
     /// Whether it fits there and what its shelf needs stands nearby.
     pub(crate) fits: bool,
+    /// The ids of what stands on its cells, while it does not fit.
+    pub(crate) blockers: Vec<String>,
     /// The way off its cells, once confirmed.
     pub(crate) leaving: Option<Leaving>,
     /// Whether more go down as the player walks, while the button is held.
@@ -216,6 +220,7 @@ impl Game {
             plan,
             cell,
             fits: false,
+            blockers: Vec::new(),
             leaving: None,
             laying: false,
             marks: Vec::new(),
@@ -228,6 +233,10 @@ impl Game {
     fn check_placing(&self, placing: &mut Placing) {
         placing.fits = self.plan_fits(&placing.plan, placing.cell)
             && self.plan_allowed(&placing.plan, placing.cell);
+        placing.blockers = match self.plan_blueprint(&placing.plan, placing.cell) {
+            Some(blueprint) if !placing.fits => in_the_way(&self.manager, placing.cell, blueprint),
+            _ => Vec::new(),
+        };
     }
 
     /// The nearest cell beside what is being placed the player can walk out to.
@@ -383,6 +392,16 @@ impl Game {
             to: Some(to),
             left_ms: LEAVES_MS,
         }))
+    }
+
+    /// Whether the entity called `id` stands where what is being placed does not fit.
+    pub(crate) fn blocks_placing(&self, id: &str) -> bool {
+        let blockers = self
+            .combat
+            .placing
+            .as_ref()
+            .map(|placing| &placing.blockers);
+        blockers.is_some_and(|ids| ids.iter().any(|one| one == id))
     }
 
     /// Queues the ghost of what is being placed unless it stands there already, and its outline.

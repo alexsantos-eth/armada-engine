@@ -158,3 +158,18 @@ fn a_house_fits_where_nothing_stands_and_the_ground_is_known() {
     assert_eq!(fits_by_hand(&manager, cell(4, 4), find("tree")), None);
     assert_eq!(fits_by_hand(&manager, cell(3, 4), wide), None);
 }
+
+#[test]
+fn what_stands_on_the_cells_is_in_the_way() {
+    let catalog = world_entities();
+    let tree = catalog
+        .entities
+        .iter()
+        .find(|one| one.id == "tree")
+        .unwrap();
+    let mut manager = meadow();
+    assert!(in_the_way(&manager, cell(4, 4), tree).is_empty());
+    put(&mut manager, "smithy", cell(4, 4));
+    assert_eq!(in_the_way(&manager, cell(4, 4), tree).len(), 1);
+    assert!(in_the_way(&manager, cell(10, 10), tree).is_empty());
+}

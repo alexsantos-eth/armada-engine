@@ -1,5 +1,7 @@
 use super::catalog::{BuildEntry, BuildGroup, Raised};
-use crate::entities::{Entity, EntityBlueprint, get_entity_footprint_for, placement_by_hand};
+use crate::entities::{
+    Entity, EntityBlueprint, get_entity_footprint_for, get_shape_footprint, placement_by_hand,
+};
 use crate::grid::{ChunkCoord, WorldCoord, WorldRect, chunks_in_rect, to_chunk_coord};
 use crate::player::physics::PLAYER_RADIUS;
 use crate::projection::GridPoint;
@@ -133,6 +135,22 @@ pub fn fits_by_hand(
         .cloned()
         .collect();
     placement_by_hand(cell, blueprint, &columns, &standing).map(|placed| placed.elevation)
+}
+
+/// The ids of what stands on the cells `blueprint` would cover anchored on `cell`.
+pub fn in_the_way(
+    manager: &ChunkManager,
+    cell: WorldCoord,
+    blueprint: &EntityBlueprint,
+) -> Vec<String> {
+    let cells = get_shape_footprint(cell, &blueprint.shape);
+    standing_in(manager, around(cell, FOOTPRINT_MOST))
+        .filter(|entity| {
+            let feet = get_entity_footprint_for(entity);
+            cells.iter().any(|cell| feet.contains(cell))
+        })
+        .map(|entity| entity.id().to_owned())
+        .collect()
 }
 
 /// Whether the ground of `cell` can be laid with `surface`: dry, bare and not already so.
