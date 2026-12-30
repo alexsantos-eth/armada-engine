@@ -8,12 +8,13 @@ use iso::items::HarvestYield;
 use iso::projection::GridPoint;
 use iso::services::{AudioService, SoundEvent};
 use macroquad::math::{Rect, vec2};
-use macroquad::prelude::{KeyCode, is_key_pressed, screen_height, screen_width};
+use macroquad::prelude::{screen_height, screen_width};
 
 use super::build::BUILD_ICON;
 use super::levels::{LevelsLayout, level_cards};
 use super::menu::{LevelMenu, MenuKey};
 use super::session::menu_key;
+use crate::controls::{self, Action};
 use crate::game::Game;
 use crate::game::frame::FrameView;
 use crate::game::scene::player_feet;
@@ -165,10 +166,10 @@ impl OwnedHands {
 
 /// What a keyboard asks for beside something the player built.
 fn owned_key(levels: bool) -> Option<OwnedPress> {
-    if levels && is_key_pressed(KeyCode::R) {
+    if levels && controls::pressed(Action::Turn) {
         Some(OwnedPress::Open)
     } else {
-        is_key_pressed(KeyCode::X).then_some(OwnedPress::Raze)
+        controls::pressed(Action::Raze).then_some(OwnedPress::Raze)
     }
 }
 
@@ -234,7 +235,7 @@ impl Game {
         };
         let count = self.combat.catalog.structure(kind).levels.len();
         let layout = LevelsLayout::new((screen_width(), screen_height()), count);
-        let press = if is_key_pressed(KeyCode::Escape) {
+        let press = if controls::pressed(Action::Back) {
             Some(OwnedPress::Close)
         } else if !menu.ready() {
             None

@@ -9,6 +9,8 @@ El reparto es el de siempre: aquí viven las decisiones, probadas sin ventana; e
 ([`src/testbed/`](../../../../src/testbed/mod.md)) lee el archivo, lleva a cabo cada fotograma y
 escribe los PNG. La guía de uso en español está en [docs/TESTBED.md](../../../../docs/TESTBED.md).
 
+`modes` y `settings` mantienen en pantalla la elección de modo y la configuración de las teclas.
+
 Tres decisiones que no son obvias:
 
 - **Las ediciones no tienen reglas propias.** Un `edit` del guion se traduce a un `MakerBrush` y

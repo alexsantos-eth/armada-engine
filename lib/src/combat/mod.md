@@ -26,6 +26,8 @@ Las hordas y las defensas en pantalla. Las reglas viven en [`iso::combat`](../..
 - **Avisar de lo que se puede construir** (`news.rs`). Cada `LOOKS_EVERY_MS`, `update_news` mira qué alcanza a construir (`buildable`: defensas y entradas cuyo coste lleva y cuyo taller está cerca). Lo que no se podía y ahora sí es **nuevo**: la mochila se sacude (`SHAKE_MS`, y descansa `SHAKE_REST_MS`) y lleva una bolita con cuántas cosas nuevas hay, igual que su pestaña, hasta que se abre la lista. Si deja de alcanzar se olvida, y avisa otra vez cuando vuelva a poderse. Dentro de la lista la bolita de cada fila dice cuántas se pueden hacer, y la de cada estante cuántas de sus cosas (`BuildRow::count`).
 - **Parado** cuando hay un menú abierto, en el editor, en la toma de apertura y en las escenas que no piden hordas (`Front::live`; ver el paso `raid` en [TESTBED](../../docs/TESTBED.md)).
 
+Las teclas se leen por acciones de [`controls`](../controls/mod.md) (`controls::pressed`, `controls::down`), nunca por `KeyCode`; las que nombra este documento son las de por defecto.
+
 ## Catálogo de API
 
 ### `front.rs`

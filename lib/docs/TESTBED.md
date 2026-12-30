@@ -60,7 +60,8 @@ la terminal cada captura que escribe y una línea de resumen al acabar.
 | `tools` | Ids de herramientas que recibe el jugador además de las iniciales, `["bone_axe"]`. |
 | `wallet` | Las monedas con que empieza el jugador. |
 | `downloading` | Mantiene la pantalla de carga (mochila, mensaje y barra) sobre el mundo, con ese avance (0 a 1). |
-| `modes` | `true` mantiene la elección de modo («Supervivencia» y «Creativo») sobre el mundo desenfocado, como al terminar la carga. |
+| `modes` | `true` mantiene la elección de modo («Supervivencia», «Creativo» y, sin `touch`, «Configuración») sobre el mundo desenfocado, como al terminar la carga. |
+| `settings` | `true` mantiene abierta la configuración de las teclas de la pantalla de inicio, con un hueco esperando tecla. |
 | `intro` | Congela la toma de apertura (el mundo que sale de la imagen del planeta de la carga mientras la cámara se acerca desde un zoom muy lejano) a esos milisegundos, sin HUD ni controles; dura 2000 ms. |
 | `lite` | `true` dibuja con el arte a mitad de tamaño que carga un móvil (atlas y hojas de `content/images/lite/`). |
 | `touch` | `true` enciende los controles táctiles, como en un móvil (el stick flotante en vez del botón de acción). |

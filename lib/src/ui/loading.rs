@@ -17,11 +17,14 @@ pub(crate) enum Mode {
     Survival,
     /// The world editor, at `/maker`.
     Creative,
+    /// The settings, where the controls are mapped.
+    Settings,
 }
 
-/// The text keys of the two buttons.
+/// The text keys of the buttons.
 const SURVIVAL: &str = "load.mode.survival";
 const CREATIVE: &str = "load.mode.creative";
+const SETTINGS: &str = "load.mode.settings";
 
 /// The buttons' size, the gap between them and the text size inside.
 const BUTTON_WIDTH: f32 = 260.0;
@@ -29,25 +32,27 @@ const BUTTON_HEIGHT: f32 = 58.0;
 const BUTTON_GAP: f32 = 16.0;
 const BUTTON_TEXT: f32 = 22.0;
 
-/// Where the two buttons go: stacked and centred, the last one where the bar was.
+/// Where the buttons go: stacked and centred, the last one where the bar was.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(super) struct ModeLayout {
     pub(super) survival: Rect,
     pub(super) creative: Rect,
+    /// Only where there is a keyboard to map.
+    pub(super) settings: Option<Rect>,
 }
 
-pub(super) fn mode_layout(width: f32, height: f32) -> ModeLayout {
+pub(super) fn mode_layout(width: f32, height: f32, settings: bool) -> ModeLayout {
     let button_width = BUTTON_WIDTH.min((width - 2.0 * PAD_SIDE).max(40.0));
     let x = (width - button_width) / 2.0;
-    let creative_y = height - PAD_BOTTOM - BUTTON_HEIGHT;
+    let from_bottom = |place: f32| {
+        let y = height - PAD_BOTTOM - BUTTON_HEIGHT - place * (BUTTON_GAP + BUTTON_HEIGHT);
+        Rect::new(x, y, button_width, BUTTON_HEIGHT)
+    };
+    let under = f32::from(u8::from(settings));
     ModeLayout {
-        survival: Rect::new(
-            x,
-            creative_y - BUTTON_GAP - BUTTON_HEIGHT,
-            button_width,
-            BUTTON_HEIGHT,
-        ),
-        creative: Rect::new(x, creative_y, button_width, BUTTON_HEIGHT),
+        survival: from_bottom(under + 1.0),
+        creative: from_bottom(under),
+        settings: settings.then(|| from_bottom(0.0)),
     }
 }
 
@@ -59,7 +64,8 @@ pub(super) fn mode_at(layout: &ModeLayout, x: f32, y: f32) -> Option<Mode> {
     } else if layout.creative.contains(point) {
         Some(Mode::Creative)
     } else {
-        None
+        let on = layout.settings.is_some_and(|rect| rect.contains(point));
+        on.then_some(Mode::Settings)
     }
 }
 
@@ -237,7 +243,7 @@ fn draw_loading(
 }
 
 /// Where a press began this frame: the mouse button or a new touch.
-fn pressed_point() -> Option<(f32, f32)> {
+pub(crate) fn pressed_point() -> Option<(f32, f32)> {
     if is_mouse_button_pressed(MouseButton::Left) {
         return Some(mouse_position());
     }
@@ -248,7 +254,7 @@ fn pressed_point() -> Option<(f32, f32)> {
 }
 
 /// Where a press let go this frame.
-fn released_point() -> Option<(f32, f32)> {
+pub(crate) fn released_point() -> Option<(f32, f32)> {
     if is_mouse_button_released(MouseButton::Left) {
         return Some(mouse_position());
     }
@@ -258,17 +264,17 @@ fn released_point() -> Option<(f32, f32)> {
         .map(|touch| (touch.position.x, touch.position.y))
 }
 
-/// Reads the presses on the two mode buttons.
+/// Reads the presses on the mode buttons.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(crate) struct ModePicker {
     began: Option<Mode>,
 }
 
 impl ModePicker {
-    /// Reads this frame's input for a screen `width` by `height`.
-    pub(crate) fn read(&mut self, width: f32, height: f32) -> Option<Mode> {
+    /// Reads this frame's input for a screen `width` by `height`, with or without the `settings`.
+    pub(crate) fn read(&mut self, width: f32, height: f32, settings: bool) -> Option<Mode> {
         self.settle(
-            &mode_layout(width, height),
+            &mode_layout(width, height, settings),
             pressed_point(),
             released_point(),
         )
@@ -292,13 +298,15 @@ impl ModePicker {
     }
 }
 
-/// Paints the two mode buttons, each sunk while the pointer is held on it.
-pub(crate) fn draw_modes(skin: &ClaySkin) {
-    let layout = mode_layout(screen_width(), screen_height());
-    for (rect, key, accent) in [
+/// Paints the mode buttons, with or without the one of the `settings`, each sunk while it is held.
+pub(crate) fn draw_modes(skin: &ClaySkin, settings: bool) {
+    let layout = mode_layout(screen_width(), screen_height(), settings);
+    let modes = [
         (layout.survival, SURVIVAL, true),
         (layout.creative, CREATIVE, false),
-    ] {
+    ];
+    let settings = layout.settings.map(|rect| (rect, SETTINGS, false));
+    for (rect, key, accent) in modes.into_iter().chain(settings) {
         sunk(rect, true, |held| {
             let piece = match (accent, held) {
                 (true, true) => "key_accent_pressed",

@@ -816,7 +816,9 @@ impl Game {
             shop_pressed: None,
             menu_blur: 0.0,
             held_share,
-            mode_choice: if scene.is_some_and(|scene| scene.modes) {
+            mode_choice: if scene.is_some_and(|scene| scene.settings) {
+                Some(crate::game::mode_choice::ModeChoice::held_settings())
+            } else if scene.is_some_and(|scene| scene.modes) {
                 Some(crate::game::mode_choice::ModeChoice::held())
             } else {
                 choosing.then(crate::game::mode_choice::ModeChoice::new)

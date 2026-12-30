@@ -59,6 +59,9 @@ pub(crate) async fn run() {
 /// Boots the game on `scene` (the file it came from and what it says), or plainly without one.
 pub(crate) async fn run_scene(scene: Option<(std::path::PathBuf, iso::testbed::Scene)>) {
     super::init_language();
+    if scene.is_none() {
+        crate::controls::load();
+    }
     let mut route = if scene.is_some() {
         Route::Script
     } else {

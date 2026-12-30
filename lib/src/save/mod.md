@@ -27,6 +27,9 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
   - Firma: `pub fn flush_requested() -> bool {`
 - [`save_archive`](persistence.rs) — Escribe la partida de un mundo de `seed`, con lo que lleva el jugador y los montones del suelo, en disco o, en WASM, en `localStorage`.
   - Firma: `pub fn save_archive(archive: &ChunkArchive, seed: u64, parts: SavedSystems<'_>) {`
+- [`load_note`](persistence.rs), [`store_note`](persistence.rs) — Lee y escribe un ajuste del jugador que no es de ningún mundo (el mapeo de teclas, `iso_controls.json`), junto a la partida en nativo y en `localStorage` (`saves/<archivo>`) en la web. `--fresh` y `?fresh` no lo borran.
+  - Firma: `pub(crate) fn load_note(file: &str) -> Option<String> {`
+  - Firma: `pub(crate) fn store_note(file: &str, text: &str) {`
 - [`load_save`](persistence.rs) — Intenta cargar un archivo de guardado del disco. Devuelve `None` ante cualquier error o al ejecutarse en WASM. En nativo la ruta la resuelve `crate::app::save_path()`: dentro de un `.app`, `~/Library/Application Support/<GAME_TITLE>/saves/iso_save.json`; fuera, `saves/iso_save.json` junto al CWD.
   - Firma: `pub async fn load_save() -> Option<WorldSave> {`
 

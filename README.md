@@ -55,6 +55,8 @@ El protagonista camina, corre, salta (doble salto con voltereta), nada, trepa y 
 
 ## 🕹️ Controles
 
+Las teclas se cambian en «Configuración», en la pantalla de inicio; estas son las de por defecto.
+
 | Acción | Teclado | Táctil |
 |--------|---------|--------|
 | Moverse | `WASD` o flechas | Joystick flotante (donde apoyes el pulgar) |

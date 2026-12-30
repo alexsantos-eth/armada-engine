@@ -95,28 +95,34 @@ fn only_the_tap_prompt_pulses_and_it_changes_size_not_opacity() {
 #[test]
 fn the_mode_buttons_are_stacked_centred_and_on_screen() {
     for (width, height) in [(1200.0, 760.0), (360.0, 740.0), (240.0, 500.0)] {
-        let layout = mode_layout(width, height);
-        for button in [layout.survival, layout.creative] {
+        let layout = mode_layout(width, height, true);
+        let settings = layout.settings.expect("it is asked for");
+        for button in [layout.survival, layout.creative, settings] {
             assert!((button.x + button.w / 2.0 - width / 2.0).abs() < 0.01);
             assert!(button.x >= 0.0 && button.x + button.w <= width);
             assert!(button.y + button.h < height);
         }
         assert!(layout.survival.y + layout.survival.h < layout.creative.y);
+        assert!(layout.creative.y + layout.creative.h < settings.y);
+        let phone = mode_layout(width, height, false);
+        assert_eq!((phone.creative, phone.settings), (settings, None));
     }
 }
 
 #[test]
 fn a_point_picks_the_button_under_it() {
-    let layout = mode_layout(800.0, 600.0);
+    let layout = mode_layout(800.0, 600.0, true);
     let on = |rect: macroquad::prelude::Rect| mode_at(&layout, rect.x + 2.0, rect.y + 2.0);
     assert_eq!(on(layout.survival), Some(Mode::Survival));
     assert_eq!(on(layout.creative), Some(Mode::Creative));
+    let settings = layout.settings.expect("it is asked for");
+    assert_eq!(on(settings), Some(Mode::Settings));
     assert_eq!(mode_at(&layout, 1.0, 1.0), None);
 }
 
 #[test]
 fn a_press_counts_only_when_it_lets_go_over_the_button_it_began_on() {
-    let layout = mode_layout(800.0, 600.0);
+    let layout = mode_layout(800.0, 600.0, true);
     let on = |rect: macroquad::prelude::Rect| Some((rect.x + 2.0, rect.y + 2.0));
     let mut picker = ModePicker::default();
     assert_eq!(picker.settle(&layout, on(layout.creative), None), None);

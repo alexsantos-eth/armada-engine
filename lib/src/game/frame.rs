@@ -16,6 +16,7 @@ use iso::services::{
 use macroquad::prelude::*;
 
 use crate::combat::{OwnedLayout, PlaceLayout};
+use crate::controls::{self, Action};
 use crate::game::config::{
     BUMP_LOUD_SPEED, BUMP_MIN_VOLUME, CHUNK_CULL_MARGIN, LAND_SOUND_MIN_IMPACT,
     UNBOUNDED_CAMERA_LIMITS,
@@ -401,16 +402,18 @@ impl Game {
         self.forage.step(at, &mut self.drops, content, &spot_at);
     }
 
+    /// The settings of the controls, while they are open.
+    fn tuning(&self) -> Option<controls::ControlsMenu> {
+        self.mode_choice.and_then(|choice| choice.settings)
+    }
+
     /// Input, ticks and streaming for one frame.
     pub(crate) fn update(&mut self, frame_ms: f64) -> Option<FrameView> {
         let typing = self.maker.as_ref().is_some_and(|session| session.typing());
-        if is_key_pressed(KeyCode::T) && !typing {
+        if controls::pressed(Action::Terrain) && !typing {
             self.show_terrain = !self.show_terrain;
         }
-        let save_requested = self.persists
-            && (is_key_pressed(KeyCode::F5)
-                || (is_key_pressed(KeyCode::S)
-                    && (is_key_down(KeyCode::LeftControl) || is_key_down(KeyCode::RightControl))));
+        let save_requested = self.persists && self.tuning().is_none() && controls::saves();
         if save_requested {
             sync_manager_to_archive(&mut self.manager, &mut self.archive);
             save_archive(
@@ -472,17 +475,19 @@ impl Game {
         };
         let mut input = input;
         let (screen_w, screen_h) = (screen_width(), screen_height());
-        let picked = self
-            .mode_choice
-            .as_mut()
-            .and_then(|choice| choice.advance(frame_ms, |picker| picker.read(screen_w, screen_h)));
+        let picked = self.mode_choice.as_mut().and_then(|choice| {
+            choice.tune(|menu| menu.update(screen_w, screen_h));
+            choice.advance(frame_ms, |picker| {
+                picker.read(screen_w, screen_h, !touching)
+            })
+        });
         match picked {
             Some(crate::ui::Mode::Survival) => {
                 self.mode_choice = None;
                 self.intro = Some(crate::game::intro::Intro::new());
             }
             Some(crate::ui::Mode::Creative) => crate::touch::open_maker(),
-            None => {}
+            Some(crate::ui::Mode::Settings) | None => {}
         }
         if let Some(intro) = self.intro.as_mut() {
             intro.advance(frame_ms, opening_tapped());
@@ -843,7 +848,7 @@ impl Game {
 
 /// Whether the player tapped, clicked or pressed a key this frame, to cut the opening shot short.
 fn opening_tapped() -> bool {
-    get_last_key_pressed().is_some()
+    controls::any_pressed()
         || is_mouse_button_pressed(MouseButton::Left)
         || touches()
             .iter()

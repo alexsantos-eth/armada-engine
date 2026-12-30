@@ -1,6 +1,7 @@
 use iso::space::ShipInput;
 use macroquad::prelude::*;
 
+use crate::controls::{self, Action};
 use crate::touch::{RawTouch, RawTouchPhase, TouchControls, coarse_pointer};
 use crate::ui::SpaceLayout;
 
@@ -59,11 +60,11 @@ pub(crate) fn merge(a: ShipInput, b: ShipInput) -> ShipInput {
 
 fn held_keys() -> Keys {
     Keys {
-        left: is_key_down(KeyCode::Left) || is_key_down(KeyCode::A),
-        right: is_key_down(KeyCode::Right) || is_key_down(KeyCode::D),
-        up: is_key_down(KeyCode::Up) || is_key_down(KeyCode::W),
-        down: is_key_down(KeyCode::Down) || is_key_down(KeyCode::S),
-        boost: is_key_down(KeyCode::LeftShift) || is_key_down(KeyCode::RightShift),
+        left: controls::down(Action::MoveLeft),
+        right: controls::down(Action::MoveRight),
+        up: controls::down(Action::MoveUp),
+        down: controls::down(Action::MoveDown),
+        boost: controls::down(Action::Run),
     }
 }
 
@@ -148,8 +149,8 @@ impl SpaceInput {
         };
         Controls {
             ship: merge(keyboard_ship(&held_keys()), stick),
-            action: is_key_pressed(KeyCode::E)
-                || is_key_pressed(KeyCode::Space)
+            action: controls::pressed(Action::Gather)
+                || controls::pressed(Action::Jump)
                 || button.is_some_and(button_pressed),
         }
     }

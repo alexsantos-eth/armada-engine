@@ -1,6 +1,7 @@
 mod clock;
 mod clock_draw;
 mod combat_draw;
+mod controls_draw;
 mod draw;
 mod frame;
 mod glove_draw;
@@ -26,13 +27,17 @@ mod toast;
 mod toast_draw;
 
 pub(crate) use combat_draw::{draw_bars, draw_builds, draw_level_menu, draw_placing, draw_xp};
+pub(crate) use controls_draw::draw_controls;
 pub(crate) use draw::{draw_clay_hud, draw_clay_stick};
 pub(crate) use frame::{ShopFrame, UiAction, UiFrame, UiGain, UiStack, UiTool};
 pub(crate) use glove_draw::{GLOVE, draw_glove};
 pub(crate) use guide_draw::{GuideChip, chip_close, draw_guide};
 pub(crate) use hud::ClayHud;
 pub(crate) use layout::HudLayout;
-pub(crate) use loading::{LoadingScreen, Mode, ModePicker, TAP, draw_fade, draw_hold, draw_modes};
+pub(crate) use loading::{
+    LoadingScreen, Mode, ModePicker, TAP, draw_fade, draw_hold, draw_modes, pressed_point,
+    released_point,
+};
 pub(crate) use menu_draw::draw_maker_menu;
 pub(crate) use minimap::RADIUS as MINIMAP_RADIUS;
 pub(crate) use owned_draw::{draw_levels, draw_owned};
