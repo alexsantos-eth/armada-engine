@@ -123,7 +123,7 @@ const float FIRE_SHAPING = 2.0;
 const float AIM_RANGE = 0.6;
 const vec3 FIRE_COLOUR = vec3(1.0, 0.45, 0.04);
 const float FIRE_TINT = 10.0;
-const float FIRE_HEAT = 0.62;
+const float FIRE_HEAT = 0.53;
 const float FIRE_HEAT_SHEET = 0.1;
 const float WATER_TILT = 3.2;
 
