@@ -123,8 +123,8 @@ const float FIRE_SHAPING = 2.0;
 const float AIM_RANGE = 0.6;
 const vec3 FIRE_COLOUR = vec3(1.0, 0.45, 0.04);
 const float FIRE_TINT = 10.0;
-const float FIRE_HEAT = 0.42;
-const float FIRE_HEAT_SHEET = 0.08;
+const float FIRE_HEAT = 0.32;
+const float FIRE_HEAT_SHEET = 0.05;
 const float WATER_TILT = 3.2;
 
 const float SOFT = 6.0;
@@ -320,7 +320,7 @@ vec3 light_by(vec3 colour, vec3 n, bool terrain, float gain, float heat) {
     colour *= mix(vec3(1.0), hue, Shade.a * (1.0 - sunlit));
     vec3 lit = colour * pow(clamp(light, 0.0, 1.8), 0.4545) + MOON_TINT * rim;
     float ember = clamp(warmth * FIRE_TINT, 0.0, 1.0) * heat;
-    return mix(lit, FIRE_COLOUR * (0.55 + 0.9 * dot(lit, vec3(0.299, 0.587, 0.114))), ember);
+    return mix(lit, FIRE_COLOUR * (0.45 + 0.9 * dot(lit, vec3(0.299, 0.587, 0.114))), ember);
 }
 
 vec2 normal_at(vec2 at) {
