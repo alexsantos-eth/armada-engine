@@ -1,5 +1,6 @@
 use super::*;
 use crate::rendering::depth_of_field::{DepthMaterial, DepthTarget};
+use crate::rendering::fire_map::FireMap;
 use crate::rendering::glow_material::{GlowMaterial, GlowTarget};
 use crate::rendering::grade::{GradeMaterial, grade_for};
 use crate::rendering::render_target::SceneTarget;
@@ -37,7 +38,7 @@ async fn the_scene_target_keeps_what_is_drawn_in_it() {
         (depth.texture(), (0.0, 0.0)),
         (glow.texture(), false),
         (0.0, [0.0; 4]),
-        (&[], (1.0, 1.0)),
+        (&FireMap::new(), false),
     );
     let frame = get_screen_data();
     assert_eq!(
@@ -59,7 +60,7 @@ async fn presenting_through_the_grade_draws_an_opaque_frame() {
         (depth.texture(), (0.0, 0.0)),
         (glow.texture(), false),
         (0.0, [0.0; 4]),
-        (&[], (1.0, 1.0)),
+        (&FireMap::new(), false),
     );
     let frame = get_screen_data();
     let pixel = frame.get_image_data()[100 * frame.width() + 100];

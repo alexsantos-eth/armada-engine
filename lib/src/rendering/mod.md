@@ -12,6 +12,22 @@ No contiene estado persistente del juego ni algoritmos de dominio. Los consumido
 
 Este catálogo documenta las funciones, métodos y constantes exportados por este dominio. Incluye la firma y un enlace a la implementación; los helpers privados se mantienen junto a su código porque no forman parte del contrato estable.
 
+### `fire_map.rs`
+
+La luz de los fuegos se calcula una vez por texel de dos mapas pequeños (96 × 96 estirados sobre la pantalla) y no una vez por píxel y por lámpara: los shaders hacen una lectura en vez de recorrer hasta ocho fuegos.
+
+- **Dirección** (`FireAim`, solo de noche): la suma de los vectores hacia cada lámpara, tan largos como fuerte es su luz. `dot(normal, vector)` da lo mismo que sumar las lámparas una a una. El shader de escena aclara con él las caras y tiñe de naranja las que miran al fuego (`FIRE_TINT`); el suelo no se tiñe (ya tiene su mancha) y las hojas de poses, como el jugador, solo un poco (`FIRE_HEAT_SHEET`), porque la llama flotante va siempre con él.
+- **Brillo** (`FireGlow`, a cualquier hora con fuegos a la vista): mancha, halo y bloom, cada uno el de la lámpara más fuerte, nunca la suma. El grado lo lee una vez. Como el tinte de noche apaga el rojo, el grado devuelve el calor a los píxeles muy naranjas que caen dentro de la mancha (`ember`).
+
+Sin fuegos no se pinta ni se lee nada (`FireOn`).
+
+- [`FireMap::new`](fire_map.rs) — Dos mapas a oscuras.
+- [`FireMap::aim`](fire_map.rs) y [`FireMap::glow`](fire_map.rs) — Las texturas de dirección y de brillo.
+- [`FireMap::paint_aim`](fire_map.rs) — Pinta la luz que moldea las caras; sin lámparas no hace nada.
+- [`FireMap::paint_glow`](fire_map.rs) — Pinta el brillo; el bloom no depende de la respuesta de la fase.
+- [`FIRE_MAP_SIDE`](fire_map.rs) — El lado de los mapas, en texels.
+- [`AIM_RANGE`, `WASH_RANGE`, `BLOOM_RANGE`](fire_map.rs) — Cuánto vale un canal lleno; cada shader repite el suyo y un test lo comprueba.
+
 ### `scene_material.rs`
 
 #### Funciones y métodos
@@ -43,7 +59,7 @@ El material mezcla los colores con alfa fuente, pero conserva el alfa opaco del 
 - [`blob_weights`](scene_material.rs) — El `(normal.y, normal.z)` de un vértice de grumo con luz que mira a la cara izquierda en `left`.
   - Firma: `pub fn blob_weights(left: f32, right: f32) -> (f32, f32) {`
 - [`SceneMaterial::set_light`](scene_material.rs) — Fija la luz con que se sombrean los siguientes dibujos: el `sun`.
-  - Firma: `pub fn set_light( &self, (sun, moon): (Vec3, f32), (relief, shade): (f32, Color), lamps: &[FireLight], tile: (f32, f32), ) {`
+  - Firma: `pub fn set_light( &self, (sun, moon): (Vec3, f32), (relief, shade): (f32, Color), (fires, lit): (&FireMap, bool), screen: (f32, f32), ) {`
 - [`SceneMaterial::set_time`](scene_material.rs) — Fija cuánto lleva moviéndose el agua, en segundos.
   - Firma: `pub fn set_time(&self, seconds: f32) {`
 - [`SceneMaterial::set_wake`](scene_material.rs) — Fija los puntos donde el nadador agita el agua: `(x, y, strength, age)` en celdas del mundo.

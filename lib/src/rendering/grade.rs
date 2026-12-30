@@ -3,11 +3,11 @@ use macroquad::prelude::*;
 use miniquad::{BlendFactor, BlendState, Equation, PipelineParams};
 
 use crate::game::config::PHASE_TRANSITION_SECONDS;
-use crate::lighting::fire_light::{FireLight, MAX_FIRE_LIGHTS};
 use crate::rendering::ailment_lens::{AILMENT_GLSL, AILS};
 use crate::rendering::depth_of_field::{
     DEPTH_MAP, FOCAL_HALF_HEIGHT, GRADE_DEPTH_GLSL, TRANSITION_HEIGHT, max_blur_radius,
 };
+use crate::rendering::fire_map::FireMap;
 use crate::rendering::lens::{BOKEH_TURN_GLSL, glow_lens_glsl, lens_glsl};
 
 /// How much of each phase's saturation reaches the screen: the scene's clay colours are already vivid.
@@ -15,6 +15,9 @@ const PRESENT_SATURATION: f32 = 0.93;
 
 /// The texture holding the light of the windows and doors.
 const GLOW_MAP: &str = "GlowMap";
+
+/// The texture holding the pool, the halo and the bloom of the fires.
+const FIRE_GLOW: &str = "FireGlow";
 
 const VERTEX: &str = r#"#version 100
 attribute vec3 position;
@@ -54,11 +57,8 @@ uniform float Saturation;
 uniform float Moon;
 uniform vec2 TexelSize;
 uniform float MenuBlur;
-uniform vec2 Resolution;
-uniform vec2 LightAxes;
-uniform float LightCount;
-uniform float LampResponse;
-uniform vec4 FireLights[8];
+uniform sampler2D FireGlow;
+uniform float FireOn;
 uniform sampler2D GlowMap;
 uniform float GlowOn;
 uniform vec4 Haze;
@@ -67,7 +67,10 @@ uniform float HazeFocus;
 
 const FRAGMENT_BODY: &str = r#"
 const vec3 BLOOM_COLOUR = vec3(1.0, 0.78, 0.18);
-const float BLOOM_FALLOFF = 9.0;
+const float EMBER_REACH = 8.0;
+const float EMBER_GAIN = 0.4;
+const float WASH_RANGE = 0.5;
+const float BLOOM_RANGE = 1.5;
 const float BLOOM_GAIN = 0.2;
 const vec3 MOON_SHADE = vec3(0.42, 0.7, 1.4);
 const vec3 MOON_LIT = vec3(0.85, 0.9, 1.3);
@@ -81,34 +84,20 @@ void main() {
         colour = mix(colour, texture2D(Texture, seen + ailGhost()).rgb, 0.34 * Ails.z);
     }
     colour = lensTone(colour, focus);
+    vec3 fires = vec3(0.0);
+    if (FireOn > 0.5) {
+        fires = texture2D(FireGlow, vec2(uv.x, 1.0 - uv.y)).rgb * vec3(WASH_RANGE, WASH_RANGE, BLOOM_RANGE);
+    }
+    float ember = Moon * smoothstep(0.3, 0.8, colour.r - colour.b) * min(fires.x * EMBER_REACH, 1.0);
     float luma = dot(colour, vec3(0.299, 0.587, 0.114));
     colour = mix(vec3(luma), colour, Saturation);
     float tone = dot(colour, vec3(0.299, 0.587, 0.114));
     vec3 moonlit = tone * mix(MOON_SHADE, MOON_LIT, smoothstep(0.08, 0.45, tone));
-    colour = mix(colour, moonlit, Moon * MOON_TONE);
+    colour = mix(colour, moonlit, Moon * MOON_TONE * (1.0 - ember));
     vec3 graded = colour * Tint.rgb * vignette(uv) + Lift.rgb;
     graded = mix(graded, Haze.rgb, hazeShare(uv) * Haze.a);
-    vec2 pixel = vec2(uv.x, 1.0 - uv.y) * Resolution;
-    float wash = 0.0;
-    float halo = 0.0;
-    float bloom = 0.0;
-    for (int i = 0; i < 8; i++) {
-        if (float(i) >= LightCount) {
-            break;
-        }
-        vec4 lamp = FireLights[i];
-        vec2 away = (pixel - lamp.xy) / LightAxes;
-        float far = dot(away, away);
-        if (far < lamp.w * lamp.w) {
-            float reach = sqrt(far) / lamp.w;
-            float fall = 1.0 - smoothstep(0.0, 1.0, reach);
-            wash = max(wash, fall * fall * lamp.z);
-            halo = max(halo, exp(-reach * reach * 14.0) * lamp.z);
-            bloom = max(bloom, exp(-reach * reach * BLOOM_FALLOFF) * lamp.z / LampResponse);
-        }
-    }
     vec3 warm = vec3(1.0, 0.42, 0.12);
-    colour = graded + colour * warm * wash * 1.5 + warm * halo * 0.11 + BLOOM_COLOUR * bloom * BLOOM_GAIN;
+    colour = graded + colour * warm * (fires.x * 1.5 + ember * EMBER_GAIN) + warm * fires.y * 0.11 + BLOOM_COLOUR * fires.z * BLOOM_GAIN;
     colour = clamp(colour, 0.0, 1.0);
     if (GlowOn > 0.5) {
         vec4 glow = glowBokeh(seen, radius);
@@ -381,17 +370,17 @@ impl GradeMaterial {
                     UniformDesc::new("TransitionHeight", UniformType::Float1),
                     UniformDesc::new("MaxBlurRadius", UniformType::Float1),
                     UniformDesc::new("MenuBlur", UniformType::Float1),
-                    UniformDesc::new("Resolution", UniformType::Float2),
-                    UniformDesc::new("LightAxes", UniformType::Float2),
-                    UniformDesc::new("LightCount", UniformType::Float1),
-                    UniformDesc::new("LampResponse", UniformType::Float1),
+                    UniformDesc::new("FireOn", UniformType::Float1),
                     UniformDesc::new("GlowOn", UniformType::Float1),
                     UniformDesc::new("Haze", UniformType::Float4),
                     UniformDesc::new("HazeFocus", UniformType::Float1),
                     UniformDesc::new(AILS, UniformType::Float4),
-                    UniformDesc::new("FireLights", UniformType::Float4).array(MAX_FIRE_LIGHTS),
                 ],
-                textures: vec![DEPTH_MAP.to_owned(), GLOW_MAP.to_owned()],
+                textures: vec![
+                    DEPTH_MAP.to_owned(),
+                    GLOW_MAP.to_owned(),
+                    FIRE_GLOW.to_owned(),
+                ],
             },
         )
         .map_err(|error| format!("no se pudo compilar el shader de grado de la escena: {error}"))?;
@@ -405,26 +394,14 @@ impl GradeMaterial {
         texel_size: Vec2,
         (depth, glow): (&Texture2D, &Texture2D),
         (focus, menu_blur, glow_on): ((f32, f32), f32, bool),
-        (lights, tile): (&[FireLight], (f32, f32)),
+        (fires, lit): (&FireMap, bool),
         ails: [f32; 4],
     ) {
         self.material.set_uniform(AILS, Vec4::from_array(ails));
-        let mut packed = [Vec4::ZERO; MAX_FIRE_LIGHTS];
-        for (slot, light) in packed.iter_mut().zip(lights) {
-            *slot = vec4(light.x, light.y, light.intensity, light.radius);
-        }
-        let count = lights.len().min(MAX_FIRE_LIGHTS) as f32;
-        let root = std::f32::consts::FRAC_1_SQRT_2;
         self.material
-            .set_uniform("Resolution", vec2(1.0 / texel_size.x, 1.0 / texel_size.y));
+            .set_uniform("FireOn", if lit { 1.0f32 } else { 0.0 });
         self.material
-            .set_uniform("LightAxes", vec2(tile.0 * root, tile.1 * root));
-        self.material.set_uniform("LightCount", count);
-        self.material.set_uniform(
-            "LampResponse",
-            crate::lighting::fire_light::light_response(grade).max(1e-3),
-        );
-        self.material.set_uniform_array("FireLights", &packed[..]);
+            .set_texture(FIRE_GLOW, fires.glow().weak_clone());
         self.material
             .set_uniform("Tint", vec4(grade.tint.r, grade.tint.g, grade.tint.b, 1.0));
         self.material

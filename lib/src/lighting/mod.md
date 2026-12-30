@@ -346,7 +346,7 @@ Esta sección cubre las funciones y constantes internas de producción. Describe
 
 ### `fire_light.rs` (solo de noche)
 
-Las fogatas dan su brillo en el grado a cualquier hora, pero solo de noche moldean las caras en el shader de escena y proyectan sombras: de día no se ven y su bucle por píxel era el coste más alto en móvil.
+Las fogatas dan su brillo en el grado a cualquier hora, pero solo de noche moldean las caras en el shader de escena y proyectan sombras: de día no se ven. Los shaders no recorren las lámparas: leen los mapas de `rendering/fire_map.rs`.
 
 - [`night_share`](fire_light.rs) — Cuánto de noche es el grado: 0 hasta el anochecer, 1 de noche, por la luma del tinte.
 - [`at_night`](fire_light.rs) — Las lámparas atenuadas a esa parte; ninguna con 0, así el shader no las recorre.
@@ -366,7 +366,7 @@ Las fogatas dan su brillo en el grado a cualquier hora, pero solo de noche molde
 
 - [`WISP_HEAD`](fire_light.rs) — Bloques sobre los pies del jugador alrededor de los que flota la llama: cerca de su cabeza.
   - Declaración: `pub const WISP_HEAD: f64 = 0.45;`
-- [`MAX_FIRE_LIGHTS`](fire_light.rs) — Las lámparas que cabe en el shader de presentación a la vez; ganan las más cercanas.
+- [`MAX_FIRE_LIGHTS`](fire_light.rs) — Las lámparas que entran a la vez en los mapas de luz; ganan las más cercanas.
   - Declaración: `pub const MAX_FIRE_LIGHTS: usize = 8;`
 - [`FIRE_RADIUS_TILES`](fire_light.rs) — Hasta dónde llega la luz de una fogata sobre el suelo, en casillas.
   - Declaración: `pub const FIRE_RADIUS_TILES: f32 = 3.2;`

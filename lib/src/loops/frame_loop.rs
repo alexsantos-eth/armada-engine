@@ -125,11 +125,12 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
         );
         if let Some(material) = game.material.as_ref() {
             let shaping = crate::lighting::fire_light::at_night(&lamps, game.night_share);
+            game.fire_map.paint_aim(&shaping, (width, height), tile);
             material.set_light(
                 (grade.sun, game.night_share),
                 (grade.relief, grade.shade),
-                &shaping,
-                tile,
+                (&game.fire_map, !shaping.is_empty()),
+                (width, height),
             );
             material.set_time((game.wind_ms / 1000.0) as f32);
             material.set_wake(&game.wake.points());
@@ -148,6 +149,9 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
                 ),
             );
         }
+
+        game.fire_map
+            .paint_glow(&lamps, (width, height), tile, game.fire_response);
 
         let after_collect = get_time();
         draw_sorted(&mut game.atlas, game.material.as_ref(), &mut game.draws);
@@ -199,7 +203,7 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
             ),
             (game.glow_target.texture(), glow_on),
             (game.menu_blur, game.combat.feeling.lens()),
-            (&lamps, tile),
+            (&game.fire_map, !lamps.is_empty()),
         );
         if !game.emissive.is_empty() {
             if !glow_on {

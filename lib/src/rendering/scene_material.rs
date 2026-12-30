@@ -3,7 +3,7 @@ use miniquad::{
     BlendFactor, BlendState, BlendValue, Equation, PipelineParams, UniformDesc, UniformType,
 };
 
-use crate::lighting::fire_light::{FireLight, MAX_FIRE_LIGHTS};
+use crate::rendering::fire_map::FireMap;
 use crate::water::wake::WAKE_POINTS;
 
 /// `normal.z` of a vertex drawn from the bound texture, which is every sprite.
@@ -48,6 +48,9 @@ pub const WOBBLE: f32 = 10.0;
 
 /// The name the shader gives the shadow atlas.
 const SHADOW_MAP: &str = "ShadowMap";
+
+/// The name the shader reads the direction and strength of the firelight by.
+const FIRE_AIM: &str = "FireAim";
 
 /// What a face in shade is lit with, as a share of its colour.
 pub const AMBIENT: f32 = 0.375;
@@ -101,12 +104,12 @@ uniform sampler2D Texture;
 uniform sampler2D ShadowMap;
 uniform vec2 PageUV;
 uniform vec4 Sun;
-uniform vec2 LightAxes;
 uniform float Relief;
 uniform float Moon;
 uniform vec4 Shade;
-uniform float LightCount;
-uniform vec4 FireLights[8];
+uniform sampler2D FireAim;
+uniform vec2 ScreenSize;
+uniform float FireOn;
 uniform float Time;
 uniform vec4 Wake[6];
 uniform vec4 Plane;
@@ -116,8 +119,12 @@ const vec3 MOON_DIR = vec3(-0.45, -0.25, 0.86);
 const vec3 MOON_TINT = vec3(1.1, 1.05, 1.25);
 const float MOON_RIM = 0.18;
 const float MOON_RIM_GROUND = 0.05;
-const float FIRE_HEIGHT = 0.4;
 const float FIRE_SHAPING = 2.0;
+const float AIM_RANGE = 0.6;
+const vec3 FIRE_COLOUR = vec3(1.0, 0.45, 0.04);
+const float FIRE_TINT = 10.0;
+const float FIRE_HEAT = 0.85;
+const float FIRE_HEAT_SHEET = 0.2;
 const float WATER_TILT = 3.2;
 
 const float SOFT = 6.0;
@@ -289,25 +296,18 @@ float wall_foam(float s, float h) {
     return clamp(foam, 0.0, 1.0);
 }
 
-vec3 light_by(vec3 colour, vec3 n, bool terrain, float gain) {
+vec3 light_by(vec3 colour, vec3 n, bool terrain, float gain, float heat) {
     float light = AMBIENT + Sun.w * max(dot(n, Sun.xyz), 0.0);
     if (terrain) {
         float flat_light = AMBIENT + Sun.w * max(Sun.z, 0.0);
         light = mix(light, flat_light, (1.0 - Relief) * smoothstep(0.2, 0.5, n.z));
     }
     float facing = 0.0;
-    for (int i = 0; i < 8; i++) {
-        if (float(i) >= LightCount) {
-            break;
-        }
-        vec4 lamp = FireLights[i];
-        vec2 away = (screen - lamp.xy) / LightAxes;
-        float far = dot(away, away);
-        if (far < lamp.w * lamp.w) {
-            float fall = 1.0 - sqrt(far) / lamp.w;
-            vec3 to = normalize(vec3(-(away.x + away.y), -(away.x - away.y), FIRE_HEIGHT * 1.4142));
-            facing += fall * fall * lamp.z * dot(n, to);
-        }
+    float warmth = 0.0;
+    if (FireOn > 0.5) {
+        vec3 aim = (texture2D(FireAim, screen / ScreenSize).rgb * 255.0 - 128.0) / 127.0;
+        facing = dot(n, aim) * AIM_RANGE;
+        warmth = dot(n, aim * vec3(1.0, 1.0, 0.35)) * AIM_RANGE;
     }
     float rim = max(dot(n, MOON_DIR), 0.0);
     rim = Moon * rim * rim * (terrain ? MOON_RIM_GROUND : MOON_RIM);
@@ -316,7 +316,9 @@ vec3 light_by(vec3 colour, vec3 n, bool terrain, float gain) {
     float sunlit = clamp(Sun.w * max(dot(n, Sun.xyz), 0.0) / (1.0 - AMBIENT), 0.0, 1.0);
     vec3 hue = Shade.rgb / max(dot(Shade.rgb, vec3(0.299, 0.587, 0.114)), 0.001);
     colour *= mix(vec3(1.0), hue, Shade.a * (1.0 - sunlit));
-    return colour * pow(clamp(light, 0.0, 1.8), 0.4545) + MOON_TINT * rim;
+    vec3 lit = colour * pow(clamp(light, 0.0, 1.8), 0.4545) + MOON_TINT * rim;
+    float ember = clamp(warmth * FIRE_TINT, 0.0, 1.0) * heat;
+    return mix(lit, FIRE_COLOUR * (0.55 + 0.9 * dot(lit, vec3(0.299, 0.587, 0.114))), ember);
 }
 
 vec2 normal_at(vec2 at) {
@@ -329,7 +331,7 @@ vec3 shade(vec3 colour, vec2 at, bool sheet, bool terrain) {
     if (map.a < 0.5) {
         return colour;
     }
-    return light_by(colour, normalize(map.rgb * 2.0 - 1.0), terrain, 1.0);
+    return light_by(colour, normalize(map.rgb * 2.0 - 1.0), terrain, 1.0, terrain ? 0.0 : (sheet ? FIRE_HEAT_SHEET : FIRE_HEAT));
 }
 
 float bayer2(vec2 cell) {
@@ -351,19 +353,19 @@ void main() {
         }
         if (data.x > 4.5 && data.x < 5.5) {
             vec3 paint = water_paint(uv, data.y).rgb;
-            gl_FragColor = vec4(light_by(paint, vec3(0.0, 0.0, 1.0), false, 1.0), 1.0);
+            gl_FragColor = vec4(light_by(paint, vec3(0.0, 0.0, 1.0), false, 1.0, 0.0), 1.0);
             return;
         }
         if (data.x > 6.5 && data.x < 7.5) {
             float foam = wall_foam(uv.x, uv.y);
             float tint = 0.35 * (1.0 - smoothstep(0.0, 0.3, uv.y)) + 0.12 * vnoise(vec2(uv.x * 6.0, uv.y * 9.0 + Time * 0.3));
             vec3 white = mix(vec3(0.97, 0.99, 1.0), vec3(0.62, 0.84, 0.92), tint);
-            gl_FragColor = vec4(light_by(white, vec3(0.0, 0.0, 1.0), false, 1.0), foam * 0.95);
+            gl_FragColor = vec4(light_by(white, vec3(0.0, 0.0, 1.0), false, 1.0, 0.0), foam * 0.95);
             return;
         }
         if (data.x > 5.5 && data.x < 6.5) {
             float foam = water_paint(uv, data.y).a;
-            gl_FragColor = vec4(light_by(vec3(0.97, 0.99, 1.0), vec3(0.0, 0.0, 1.0), false, 1.0), foam);
+            gl_FragColor = vec4(light_by(vec3(0.97, 0.99, 1.0), vec3(0.0, 0.0, 1.0), false, 1.0, 0.0), foam);
             return;
         }
         vec2 at = uv;
@@ -385,7 +387,7 @@ void main() {
             float left = data.y;
             float right = data.z * 2.5;
             vec3 n = normalize(vec3(right, -left, max(1.0 - left - right, 0.0)) + vec3(0.0, 0.0, 0.0001));
-            lit = light_by(sprite.rgb, n, false, (data.x - 8.0) * 8.0);
+            lit = light_by(sprite.rgb, n, false, (data.x - 8.0) * 8.0, FIRE_HEAT);
         } else if (data.x > 0.5 && data.x < 1.5) {
             lit = sprite.rgb;
         } else {
@@ -433,19 +435,18 @@ impl SceneMaterial {
             },
             MaterialParams {
                 pipeline_params: scene_pipeline(),
-                textures: vec![SHADOW_MAP.to_owned()],
+                textures: vec![SHADOW_MAP.to_owned(), FIRE_AIM.to_owned()],
                 uniforms: vec![
                     UniformDesc::new("PageUV", UniformType::Float2),
                     UniformDesc::new("Sun", UniformType::Float4),
-                    UniformDesc::new("LightAxes", UniformType::Float2),
-                    UniformDesc::new("LightCount", UniformType::Float1),
+                    UniformDesc::new("ScreenSize", UniformType::Float2),
+                    UniformDesc::new("FireOn", UniformType::Float1),
                     UniformDesc::new("Relief", UniformType::Float1),
                     UniformDesc::new("Moon", UniformType::Float1),
                     UniformDesc::new("Shade", UniformType::Float4),
                     UniformDesc::new("Time", UniformType::Float1),
                     UniformDesc::new("Wake", UniformType::Float4).array(WAKE_POINTS),
                     UniformDesc::new("Plane", UniformType::Float4),
-                    UniformDesc::new("FireLights", UniformType::Float4).array(MAX_FIRE_LIGHTS),
                 ],
             },
         )
@@ -465,24 +466,20 @@ impl SceneMaterial {
         &self,
         (sun, moon): (Vec3, f32),
         (relief, shade): (f32, Color),
-        lamps: &[FireLight],
-        tile: (f32, f32),
+        (fires, lit): (&FireMap, bool),
+        screen: (f32, f32),
     ) {
-        let mut packed = [Vec4::ZERO; MAX_FIRE_LIGHTS];
-        for (slot, light) in packed.iter_mut().zip(lamps) {
-            *slot = vec4(light.x, light.y, light.intensity, light.radius);
-        }
-        let root = std::f32::consts::FRAC_1_SQRT_2;
         self.material.set_uniform("Sun", sun_uniform(sun));
         self.material.set_uniform("Relief", relief);
         self.material.set_uniform("Moon", moon);
         self.material
             .set_uniform("Shade", vec4(shade.r, shade.g, shade.b, shade.a));
         self.material
-            .set_uniform("LightAxes", vec2(tile.0 * root, tile.1 * root));
+            .set_uniform("ScreenSize", vec2(screen.0, screen.1));
         self.material
-            .set_uniform("LightCount", lamps.len().min(MAX_FIRE_LIGHTS) as f32);
-        self.material.set_uniform_array("FireLights", &packed[..]);
+            .set_uniform("FireOn", if lit { 1.0f32 } else { 0.0 });
+        self.material
+            .set_texture(FIRE_AIM, fires.aim().weak_clone());
     }
 
     /// Sets how long the water has been moving for, in seconds.
