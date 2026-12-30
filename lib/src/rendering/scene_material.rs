@@ -49,12 +49,6 @@ pub const WOBBLE: f32 = 10.0;
 /// The name the shader gives the shadow atlas.
 const SHADOW_MAP: &str = "ShadowMap";
 
-/// The name the shader gives the normal atlas, laid out like the sprite atlas at half the size.
-const NORMAL_MAP: &str = "Normals";
-
-/// Where the normal atlas is loaded from, relative to the client's root.
-pub const NORMAL_ATLAS_SOURCE: &str = "content/images/atlas-normals.png";
-
 /// What a face in shade is lit with, as a share of its colour.
 pub const AMBIENT: f32 = 0.375;
 
@@ -105,7 +99,6 @@ varying vec2 screen;
 
 uniform sampler2D Texture;
 uniform sampler2D ShadowMap;
-uniform sampler2D Normals;
 uniform vec4 Sun;
 uniform vec2 LightAxes;
 uniform float Relief;
@@ -326,7 +319,7 @@ vec3 light_by(vec3 colour, vec3 n, bool terrain, float gain) {
 }
 
 vec3 shade(vec3 colour, vec2 at, bool sheet, bool terrain) {
-    vec4 map = sheet ? texture2D(Texture, at + vec2(0.5, 0.0)) : texture2D(Normals, at);
+    vec4 map = sheet ? texture2D(Texture, at + vec2(0.5, 0.0)) : texture2D(Texture, vec2(at.x * 0.5, 2.0 / 3.0 + at.y * 0.5));
     if (map.a < 0.5) {
         return colour;
     }
@@ -415,13 +408,11 @@ fn scene_pipeline() -> PipelineParams {
 /// The scene's material, bound for the whole sorted list and unbound after it.
 pub struct SceneMaterial {
     material: Material,
-    /// The normal atlas the material points at: the material only holds a weak copy.
-    _normal_map: Texture2D,
 }
 
 impl SceneMaterial {
-    /// Loads the material and points it at `shadow_map` and the sprites' `normal_map`.
-    pub fn load(shadow_map: &Texture2D, normal_map: Texture2D) -> Result<Self, String> {
+    /// Loads the material and points it at `shadow_map`.
+    pub fn load(shadow_map: &Texture2D) -> Result<Self, String> {
         let backend = unsafe { get_internal_gl().quad_context.info().backend };
         if backend != miniquad::Backend::OpenGl {
             return Err(format!(
@@ -436,7 +427,7 @@ impl SceneMaterial {
             },
             MaterialParams {
                 pipeline_params: scene_pipeline(),
-                textures: vec![SHADOW_MAP.to_owned(), NORMAL_MAP.to_owned()],
+                textures: vec![SHADOW_MAP.to_owned()],
                 uniforms: vec![
                     UniformDesc::new("Sun", UniformType::Float4),
                     UniformDesc::new("LightAxes", UniformType::Float2),
@@ -453,11 +444,7 @@ impl SceneMaterial {
         )
         .map_err(|error| format!("no se pudo compilar el shader de la escena: {error}"))?;
         material.set_texture(SHADOW_MAP, shadow_map.weak_clone());
-        material.set_texture(NORMAL_MAP, normal_map.weak_clone());
-        Ok(Self {
-            material,
-            _normal_map: normal_map,
-        })
+        Ok(Self { material })
     }
 
     /// Sets the light the next draws are shaded with: the `sun`.

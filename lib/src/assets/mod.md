@@ -27,8 +27,8 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 - [`poses`](sprites.rs) — Los nombres que el dibujo da a sus columnas, cuando los nombra (las fases de un salto).
   - Firma: `pub fn poses(&self) -> &[String] {`
 
-- [`new`](sprites.rs) — Construye el acceso sobre las texturas que nombra el manifiesto: el atlas compartido.
-  - Firma: `pub fn new( atlas: Texture2D, extra: Vec<(String, Texture2D)>, manifest: &AssetManifest, ) -> Self {`
+- [`new`](sprites.rs) — Construye el acceso sobre las texturas que nombra el manifiesto: las páginas del atlas compartido y las hojas.
+  - Firma: `pub fn new( pages: Vec<Texture2D>, extra: Vec<(String, Texture2D)>, manifest: &AssetManifest, ) -> Self {`
 
 - [`add_sheets`](sprites.rs) — Incorpora texturas de hoja que `new` dejó fuera; desde entonces se encuentran sus hojas y sprites.
   - Firma: `pub fn add_sheets(&mut self, extra: Vec<(String, Texture2D)>, manifest: &AssetManifest) {`

@@ -134,6 +134,42 @@ pub struct AssetManifest {
 /// Manifest schema version this crate understands.
 pub const MANIFEST_SCHEMA_VERSION: u32 = 2;
 
+/// Width of every atlas page, in pixels.
+pub const ATLAS_PAGE_WIDTH: u32 = 4096;
+
+/// Rows of colour a full atlas page holds; its normal maps take the half-size rows under them.
+pub const ATLAS_PAGE_ROWS: u32 = 2730;
+
+/// How many pages an atlas `height` rows tall (the pages stacked end to end) is cut into.
+pub fn atlas_page_count(height: u32) -> u32 {
+    height.div_ceil(ATLAS_PAGE_ROWS).max(1)
+}
+
+/// The colour rows of page `page` in an atlas `height` rows tall, always even.
+pub fn atlas_page_rows(height: u32, page: u32) -> u32 {
+    let before = page * ATLAS_PAGE_ROWS;
+    height
+        .saturating_sub(before)
+        .min(ATLAS_PAGE_ROWS)
+        .next_multiple_of(2)
+}
+
+/// The height in pixels of a page of `rows` colour rows: the colour and, under it, its normals.
+pub fn atlas_page_height(rows: u32) -> u32 {
+    rows + rows / 2
+}
+
+/// The file page `page` of the atlas at `atlas` lives in: the atlas itself, then `-1`, `-2`... beside it.
+pub fn atlas_page_path(atlas: &str, page: u32) -> String {
+    if page == 0 {
+        return atlas.to_owned();
+    }
+    match atlas.rfind('.') {
+        Some(dot) => format!("{}-{page}{}", &atlas[..dot], &atlas[dot..]),
+        None => format!("{atlas}-{page}"),
+    }
+}
+
 /// Errors validating a manifest.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum ManifestError {
@@ -218,6 +254,14 @@ pub fn validate_manifest(manifest: &AssetManifest) -> Result<(), ManifestError> 
                 return Err(ManifestError::InvalidFrame {
                     id: entry.id.clone(),
                     reason: "frame exceeds atlas bounds".to_owned(),
+                });
+            }
+            if entry.texture.is_none()
+                && frame.y / ATLAS_PAGE_ROWS != (frame.y + frame.height - 1) / ATLAS_PAGE_ROWS
+            {
+                return Err(ManifestError::InvalidFrame {
+                    id: entry.id.clone(),
+                    reason: "frame crosses two atlas pages".to_owned(),
                 });
             }
         }

@@ -240,7 +240,7 @@ El script solo necesita un Python con Pillow (el `.venv/` de `lib/` ya lo trae; 
 Todas las fuentes son PNG.
 
 El script reescala los PNG a 320 px por tile de mundo (`scripts/rasterize.py`) y
-después compila y ejecuta `pack_atlas`, que empaqueta `content/images/atlas.png` (4096 px de ancho) con
+después compila y ejecuta `pack_atlas`, que empaqueta `content/images/atlas.png`, `atlas-1.png`… (páginas de 4096 px de ancho) con
 su `content/json/assets.manifest.json`. Las hojas de poses del jugador no caben en el atlas sin perder
 detalle, así que se cortan celda a celda y cada hoja recibe su textura,
 `content/images/player-16_<hoja>.png`, con su rejilla descrita en el manifiesto (esquema 2); las hojas son las

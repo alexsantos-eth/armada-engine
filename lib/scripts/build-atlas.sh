@@ -9,13 +9,13 @@
 # Steps:
 #   1. Scale every PNG under the root to the shared resolution with PIL (and cut the player's
 #      sheets cell by cell).
-#   2. Compile and run the pack_atlas tool to pack them into content/images/atlas.png, one
-#      texture per sheet beside it, and generate content/json/assets.manifest.json.
+#   2. Compile and run the pack_atlas tool to pack them into the pages content/images/atlas.png,
+#      atlas-1.png... (each within the GPU texture limit), one texture per sheet beside them, and generate
+#      content/json/assets.manifest.json.
 #   2b. Spread each sprite's edge colour into the empty texels around it (scripts/bleed-atlas.py), so
 #      linear filtering leaves no dark fringe along the silhouettes.
 #   3. Pack the normal maps that sit beside the sprites (normal.png in each asset's folder) into
-#      content/images/atlas-normals.png, laid out like the atlas at half the size
-#      (scripts/pack-normals.py).
+#      the atlas pages, under the colour of each page at half the size (scripts/pack-normals.py).
 #   4. Copy the baked cloud shadow pattern into content/images/cloud-shadow.png. It is not
 #      packed as anything the artwork asks for; the packer trims every sprite's transparent
 #      border, and a trimmed pattern no longer tiles (see src/cloud_shadows.rs).
@@ -74,13 +74,14 @@ echo "Compiling pack_atlas..."
 cargo build --bin pack_atlas --quiet
 
 echo "Packing atlas..."
+rm -f content/images/atlas-[0-9]*.png content/images/atlas-normals.png
 ./target/debug/pack_atlas "$tmp_dir" content/images/atlas.png content/json/assets.manifest.json "${pack_roots[@]}"
 
 echo "Bleeding the sprite edges..."
 "$python" scripts/bleed-atlas.py content/images/atlas.png
 
 echo "Packing the normal maps..."
-"$python" scripts/pack-normals.py "$tmp_dir" content/json/assets.manifest.json content/images/atlas-normals.png
+"$python" scripts/pack-normals.py "$tmp_dir" content/json/assets.manifest.json content/images/atlas.png
 
 echo "Copying the cloud shadow pattern..."
 mkdir -p content/images
@@ -90,4 +91,4 @@ echo "Copying the display font..."
 mkdir -p content/fonts
 cp assets/fonts/Fredoka-Bold.ttf content/fonts/Fredoka-Bold.ttf
 
-echo "Done. Atlas: content/images/atlas.png, normals: content/images/atlas-normals.png, sheets: content/player_*.png, clouds: content/images/cloud-shadow.png, manifest: content/json/assets.manifest.json"
+echo "Done. Atlas pages: content/images/atlas*.png, sheets: content/player_*.png, clouds: content/images/cloud-shadow.png, manifest: content/json/assets.manifest.json"

@@ -1,6 +1,6 @@
 use iso::assets::{
-    AssetEntry, AssetManifest, InkBox, SpriteBand, SpriteFrame, SpriteLayout, artwork_key,
-    ink_layout,
+    ATLAS_PAGE_ROWS, AssetEntry, AssetManifest, InkBox, SpriteBand, SpriteFrame, SpriteLayout,
+    artwork_key, ink_layout,
 };
 use iso::lighting::ShadeGrid;
 use iso::player::VoxelFaces;
@@ -22,8 +22,12 @@ pub const WHITE_PATCH: &str = "/assets/shadow/white.png";
 
 /// The rasterized atlas plus the lookup from an asset to its frame, by [`artwork_key`].
 pub struct SpriteAtlas {
-    /// Every texture the manifest names, the shared atlas first.
+    /// Every texture the manifest names, the first page of the shared atlas first.
     textures: Vec<Texture2D>,
+    /// The pages of the shared atlas, stacked end to end: a frame's `y` says which one it is cut from.
+    pages: Vec<Texture2D>,
+    /// The page that holds [`WHITE_PATCH`].
+    white_page: usize,
     /// Which of those textures carry their normal map on the right half.
     sheet_normals: Vec<bool>,
     by_artwork: HashMap<String, SpriteAsset>,
@@ -95,16 +99,17 @@ impl SheetAsset {
 }
 
 impl SpriteAtlas {
-    /// Builds the lookup over the textures the manifest names: the shared atlas, and then the sheet textures.
+    /// Builds the lookup over the textures the manifest names: the atlas pages, and then the sheet textures.
     pub fn new(
-        atlas: Texture2D,
+        pages: Vec<Texture2D>,
         extra: Vec<(String, Texture2D)>,
         manifest: &AssetManifest,
     ) -> Self {
         debug_assert_eq!(ATLAS_TEXTURE, 0, "the shared atlas is the first texture");
-        let white_texture = atlas.clone();
         let mut this = Self {
-            textures: vec![atlas],
+            textures: vec![pages[0].clone()],
+            pages,
+            white_page: 0,
             sheet_normals: vec![false],
             by_artwork: HashMap::new(),
             sheets: HashMap::new(),
@@ -130,17 +135,19 @@ impl SpriteAtlas {
         {
             this.register(entry, ATLAS_TEXTURE);
         }
-        this.white = this
+        let white = this
             .by_artwork
             .get(artwork_key(WHITE_PATCH))
             .filter(|asset| asset.texture == ATLAS_TEXTURE)
-            .map(|asset| {
-                (
-                    (asset.frame.x as f32 + asset.frame.width as f32 / 2.0) / white_texture.width(),
-                    (asset.frame.y as f32 + asset.frame.height as f32 / 2.0)
-                        / white_texture.height(),
-                )
-            });
+            .map(|asset| asset.frame);
+        if let Some(frame) = white {
+            let (page, local) = this.page_of(ATLAS_TEXTURE, frame);
+            this.white_page = (frame.y / ATLAS_PAGE_ROWS) as usize;
+            this.white = Some((
+                (local.x as f32 + local.width as f32 / 2.0) / page.width(),
+                (local.y as f32 + local.height as f32 / 2.0) / page.height(),
+            ));
+        }
         this.add_sheets(extra, manifest);
         this
     }
@@ -261,6 +268,22 @@ impl SpriteAtlas {
         self.textures.get(index).unwrap_or(&self.textures[0])
     }
 
+    /// The texture `frame` is cut from and the frame inside it: the atlas page, or the sheet `texture` names.
+    fn page_of(&self, texture: usize, frame: SpriteFrame) -> (Texture2D, SpriteFrame) {
+        if texture != ATLAS_TEXTURE {
+            return (self.texture(texture).clone(), frame);
+        }
+        let page = (frame.y / ATLAS_PAGE_ROWS) as usize;
+        let local = SpriteFrame {
+            y: frame.y - page as u32 * ATLAS_PAGE_ROWS,
+            ..frame
+        };
+        (
+            self.pages.get(page).unwrap_or(&self.pages[0]).clone(),
+            local,
+        )
+    }
+
     /// Clears the scratch mesh and points it at `texture`: a draw fills it and hands it to Macroquad.
     fn begin_mesh(&mut self, texture: Option<Texture2D>) -> &mut Mesh {
         let mesh = &mut self.scratch;
@@ -272,9 +295,9 @@ impl SpriteAtlas {
 
     /// Draws one frame of `texture` into the rectangle `layout` describes, multiplied by `tint`.
     pub fn draw(&self, texture: usize, frame: SpriteFrame, layout: SpriteLayout, tint: Color) {
+        let (sheet, frame) = self.page_of(texture, frame);
         let source = self.source(frame);
         if texture != ATLAS_TEXTURE {
-            let sheet = self.texture(texture).clone();
             let (width, height) = (sheet.width(), sheet.height());
             let mut vertices = Vec::with_capacity(4);
             for &(along, down) in [(0.0f32, 0.0f32), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0)].iter() {
@@ -302,7 +325,7 @@ impl SpriteAtlas {
             return;
         }
         draw_texture_ex(
-            self.texture(texture),
+            &sheet,
             layout.x as f32,
             layout.y as f32,
             tint,
@@ -316,8 +339,8 @@ impl SpriteAtlas {
 
     /// Draws one frame of the shared atlas as a block of terrain: the same quad as [`Self::draw`].
     pub fn draw_terrain(&mut self, frame: SpriteFrame, layout: SpriteLayout, tint: Color) {
+        let (texture, frame) = self.page_of(ATLAS_TEXTURE, frame);
         let source = self.source(frame);
-        let texture = self.texture(ATLAS_TEXTURE).clone();
         let (width, height) = (texture.width(), texture.height());
         let mesh = self.begin_mesh(Some(texture));
         for &(along, down) in [(0.0f32, 0.0f32), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0)].iter() {
@@ -350,8 +373,8 @@ impl SpriteAtlas {
         tint: Color,
         veil: Veil,
     ) {
+        let (texture, frame) = self.page_of(texture, frame);
         let source = self.source(frame);
-        let texture = self.texture(texture).clone();
         let (width, height) = (texture.width(), texture.height());
         let mesh = self.begin_mesh(Some(texture));
         for &(along, down) in [(0.0f32, 0.0f32), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0)].iter() {
@@ -383,8 +406,8 @@ impl SpriteAtlas {
         tint: Color,
         veil: Veil,
     ) {
+        let (texture, frame) = self.page_of(texture, frame);
         let source = self.source(frame);
-        let texture = self.texture(texture).clone();
         let (width, height) = (texture.width(), texture.height());
         let mut pieces: Vec<Vec<Corner>> = Vec::new();
         let whole: Vec<Corner> = band
@@ -436,8 +459,8 @@ impl SpriteAtlas {
         corners: &[(f64, f64); 4],
         shade: Option<&ShadeLattice>,
     ) {
+        let (texture, frame) = self.page_of(texture, frame);
         let source = self.source(frame);
-        let texture = self.texture(texture).clone();
         let (width, height) = (texture.width(), texture.height());
         let (columns, rows) = shade.map_or((1, 1), |shade| (shade.columns, shade.rows));
         let mesh = self.begin_mesh(Some(texture));
@@ -494,8 +517,8 @@ impl SpriteAtlas {
         (shade, tint): (&ShadeLattice, Color),
         veil: Veil,
     ) {
+        let (texture, frame) = self.page_of(texture, frame);
         let source = self.source(frame);
-        let texture = self.texture(texture).clone();
         let (width, height) = (texture.width(), texture.height());
         let (columns, rows) = (shade.columns, shade.rows);
         let mesh = self.begin_mesh(Some(texture));
@@ -545,7 +568,7 @@ impl SpriteAtlas {
     ) {
         let (columns, rows) = (shade.columns, shade.rows);
         let (u, v) = self.white.unwrap_or((0.0, 0.0));
-        let texture = self.white.map(|_| self.textures[ATLAS_TEXTURE].clone());
+        let texture = self.white.map(|_| self.pages[self.white_page].clone());
         let mesh = self.begin_mesh(texture);
         for row in 0..=rows {
             let down = f64::from(row) / f64::from(rows);
@@ -652,7 +675,7 @@ impl SpriteAtlas {
             return;
         }
         let (u, v) = self.white.unwrap_or((0.0, 0.0));
-        let texture = self.white.map(|_| self.textures[ATLAS_TEXTURE].clone());
+        let texture = self.white.map(|_| self.pages[self.white_page].clone());
         self.begin_mesh(texture);
         let span = self.glow_span;
         let mesh = &mut self.scratch;
@@ -694,7 +717,7 @@ impl SpriteAtlas {
         use crate::assets::blob::{blob, cloud_of, shaded};
         use crate::rendering::scene_material::{blob_flag, blob_weights};
         let (u, v) = self.white.unwrap_or((0.0, 0.0));
-        let texture = self.white.map(|_| self.textures[ATLAS_TEXTURE].clone());
+        let texture = self.white.map(|_| self.pages[self.white_page].clone());
         let shape = match cloud {
             Some(seed) => cloud_of(faces, seed),
             None => blob(faces),
@@ -735,7 +758,7 @@ impl SpriteAtlas {
     ) {
         let white = self.white.unwrap_or((0.0, 0.0));
         let colour = Color::new(0.0, 0.0, 0.0, opacity);
-        let texture = self.textures[ATLAS_TEXTURE].clone();
+        let texture = self.pages[self.white_page].clone();
         let mesh = self.begin_mesh(Some(texture));
         for corner in 0..4 {
             let (x, y) = corners[corner];
@@ -798,7 +821,7 @@ impl SpriteAtlas {
         world: &[(f32, f32); 4],
         shore: &[f32; 4],
     ) {
-        let texture = self.textures[ATLAS_TEXTURE].clone();
+        let texture = self.pages[self.white_page].clone();
         let solid = self.white.filter(|_| self.stamp.is_some());
         let mesh = self.begin_mesh(Some(texture));
         for corner in 0..4 {
@@ -850,8 +873,8 @@ impl SpriteAtlas {
         if points.len() < 3 || points.len() != uv.len() {
             return;
         }
+        let (texture, frame) = self.page_of(texture, frame);
         let source = self.source(frame);
-        let texture = self.texture(texture).clone();
         let (width, height) = (texture.width(), texture.height());
         let mesh = self.begin_mesh(Some(texture));
         for (point, read) in points.iter().zip(uv) {
@@ -890,8 +913,8 @@ impl SpriteAtlas {
         if points.len() < 3 || points.len() != uv.len() || points.len() != alphas.len() {
             return;
         }
+        let (texture, frame) = self.page_of(texture, frame);
         let source = self.source(frame);
-        let texture = self.texture(texture).clone();
         let (width, height) = (texture.width(), texture.height());
         let mesh = self.begin_mesh(Some(texture));
         for ((point, read), alpha) in points.iter().zip(uv).zip(alphas) {
@@ -946,6 +969,13 @@ impl SpriteAtlas {
             }
         }
         let flag = self.scratch.texture.as_ref().map_or(0.0, |texture| {
+            if self
+                .pages
+                .iter()
+                .any(|page| page.raw_miniquad_id() == texture.raw_miniquad_id())
+            {
+                return 0.0;
+            }
             self.textures
                 .iter()
                 .position(|known| known.raw_miniquad_id() == texture.raw_miniquad_id())
