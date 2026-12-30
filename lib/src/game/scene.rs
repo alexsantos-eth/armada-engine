@@ -15,6 +15,7 @@ use iso::scene_order::{CoverMask, DrawKey, Occludee, PlayerSheet, bounding_layou
 use macroquad::prelude::*;
 
 use crate::assets::sprites::{DrawKind, Focus, SpriteAtlas, SpriteDraw, ground_key, scene_key};
+use crate::combat::BLOCKER_TINT;
 use crate::combat::toss::Gesture;
 use crate::effects::ambient::SpawnEnv;
 use crate::effects::emitters::EffectSpot;
@@ -1176,6 +1177,11 @@ impl Game {
                         ),
                     };
                     self.draws.push(draw.see_through(opacity));
+                }
+                if self.blocks_placing(entity.id()) {
+                    for draw in &mut self.draws[first_band..] {
+                        draw.tint_with(BLOCKER_TINT);
+                    }
                 }
                 read_as_one(&mut self.draws[first_band..]);
                 reflect_entity(
