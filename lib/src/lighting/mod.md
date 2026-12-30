@@ -359,8 +359,8 @@ Las fogatas dan su brillo en el grado a cualquier hora, pero solo de noche molde
   - Firma: `pub fn light_response(grade: &PhaseGrade) -> f32 {`
 - [`flicker`](fire_light.rs) — El parpadeo de un fuego en `time_ms`: dos senos lentos de distinto paso, nunca bajo `0.8` ni sobre `1.0`.
   - Firma: `pub fn flicker(time_ms: f64, phase: f64) -> f32 {`
-- [`fire_lights`](fire_light.rs) — Las lámparas de los fuegos de `spots`, la más brillante primero y como mucho [`MAX_FIRE_LIGHTS`].
-  - Firma: `pub fn fire_lights( spots: &[FireSpot], time_ms: f64, projection: ProjectionConfig, response: f32, focus: (f32, f32), ) -> Vec<FireLight> {`
+- [`fire_lights`](fire_light.rs) — Las lámparas de los fuegos de `spots`, la más brillante primero y como mucho [`MAX_FIRE_LIGHTS`]; las cercanas al borde de `view` se atenúan con `edge_fade`.
+  - Firma: `pub fn fire_lights( spots: &[FireSpot], time_ms: f64, projection: ProjectionConfig, response: f32, focus: (f32, f32), view: (f32, f32), ) -> Vec<FireLight> {`
 
 #### Constantes
 
