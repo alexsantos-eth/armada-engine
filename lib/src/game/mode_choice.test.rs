@@ -36,3 +36,27 @@ fn survival_is_said_once_the_picture_is_gone_and_creative_locks_the_buttons() {
     );
     assert_eq!(choice.advance(16.0, |_| Some(Mode::Survival)), None);
 }
+
+#[test]
+fn the_settings_open_over_the_buttons_until_they_close() {
+    let mut choice = ModeChoice::new();
+    choice.advance(f64::from(FADE_MS), |_| None);
+    choice.advance(16.0, |_| Some(Mode::Settings));
+    assert!(choice.settings.is_some());
+    assert_eq!(choice.advance(16.0, |_| Some(Mode::Survival)), None);
+    choice.tune(|_| false);
+    assert!(choice.settings.is_some());
+    choice.tune(|_| true);
+    assert!(choice.settings.is_none());
+    assert_eq!(
+        choice.advance(16.0, |_| Some(Mode::Survival)),
+        Some(Mode::Survival)
+    );
+}
+
+#[test]
+fn held_settings_stay_open() {
+    let mut held = ModeChoice::held_settings();
+    held.tune(|_| true);
+    assert!(held.settings.is_some());
+}

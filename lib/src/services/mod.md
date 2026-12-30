@@ -8,6 +8,7 @@ Cada adaptador debe conservar la semántica del trait que implementa y traducir 
 
 No añade reglas de juego a los puertos. Las políticas y decisiones siguen residiendo en el crate `iso`.
 
+Las teclas se leen por acciones de [`controls`](../controls/mod.md) (`controls::pressed`, `controls::down`), nunca por `KeyCode`; las que nombra este documento son las de por defecto.
 
 ## Catálogo de API pública
 

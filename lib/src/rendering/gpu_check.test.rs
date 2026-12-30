@@ -188,6 +188,9 @@ fn gpu_checks_run_on_a_real_opengl_context() {
             ("the pr-loading-screen scene plays", || {
                 play("pr-loading-screen").boxed_local()
             }),
+            ("the controls scene plays", || {
+                play("pr-controls").boxed_local()
+            }),
             ("the pr-intro-open scene plays", || {
                 play("pr-intro-open").boxed_local()
             }),

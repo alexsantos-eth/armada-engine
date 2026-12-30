@@ -14,7 +14,7 @@ use iso::player::PlayerMotionType;
 use iso::player::physics::{create_player, find_player_spawn, get_player_render_position};
 use iso::projection::GridPoint;
 use iso::services::{AudioService, SoundEvent};
-use macroquad::prelude::{KeyCode, is_key_pressed, screen_height, screen_width};
+use macroquad::prelude::{screen_height, screen_width};
 
 use super::build::{
     BUILD_ICON, BuildFoot, BuildPress, BuildRow, RowTake, Shelf, build_row, entry_row, shelf_rows,
@@ -23,6 +23,7 @@ use super::front::Chip;
 use super::fx::{AMBER, LEAF, TEAL, over};
 use super::menu::{Card, LevelMenu, MenuKey, MenuLayout, card_of};
 use super::plan::Plan;
+use crate::controls::{self, Action};
 use crate::game::Game;
 use crate::game::config::raider_art;
 use crate::game::ground::ChunkGround;
@@ -95,21 +96,19 @@ pub(super) fn heading_of(facing: usize) -> GridPoint {
     }
 }
 
-/// The key a real keyboard pressed on the upgrade menu this frame, if any.
+/// What the controls pressed on the upgrade menu this frame, if any.
 pub(super) fn menu_key() -> Option<MenuKey> {
     [
-        (KeyCode::Up, MenuKey::Up),
-        (KeyCode::W, MenuKey::Up),
-        (KeyCode::Down, MenuKey::Down),
-        (KeyCode::S, MenuKey::Down),
-        (KeyCode::Enter, MenuKey::Confirm),
-        (KeyCode::Space, MenuKey::Confirm),
-        (KeyCode::Key1, MenuKey::Card(0)),
-        (KeyCode::Key2, MenuKey::Card(1)),
-        (KeyCode::Key3, MenuKey::Card(2)),
+        (Action::MoveUp, MenuKey::Up),
+        (Action::MoveDown, MenuKey::Down),
+        (Action::Confirm, MenuKey::Confirm),
+        (Action::Jump, MenuKey::Confirm),
+        (Action::Pick(0), MenuKey::Card(0)),
+        (Action::Pick(1), MenuKey::Card(1)),
+        (Action::Pick(2), MenuKey::Card(2)),
     ]
     .into_iter()
-    .find(|(key, _)| is_key_pressed(*key))
+    .find(|(action, _)| controls::pressed(*action))
     .map(|(_, key)| key)
 }
 

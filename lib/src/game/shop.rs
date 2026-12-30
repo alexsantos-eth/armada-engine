@@ -7,6 +7,7 @@ use iso::testbed::SceneTrade;
 use iso::time::clock_time;
 use macroquad::prelude::*;
 
+use crate::controls::{self, Action};
 use crate::game::Game;
 use crate::shop::rows::Traded;
 use crate::shop::{Hit, RowAction, Shop, ShopEvent, ShopKey, ShopLayout, ShopRow, ShopStock, Tab};
@@ -56,22 +57,22 @@ pub(crate) fn pointer_on(rect: macroquad::prelude::Rect) -> bool {
         })
 }
 
-/// The keys of a real keyboard this frame, as shop commands while the shop is up (`open`).
+/// What the controls pressed this frame, as shop commands while the shop is up (`open`).
 fn keyboard(open: bool) -> Vec<Command> {
     let mut commands = Vec::new();
     if !open {
         return commands;
     }
-    let pressed = |keys: &[KeyCode]| keys.iter().any(|key| is_key_pressed(*key));
-    for (keys, key) in [
-        (&[KeyCode::Escape][..], ShopKey::Close),
-        (&[KeyCode::Up, KeyCode::W][..], ShopKey::Up),
-        (&[KeyCode::Down, KeyCode::S][..], ShopKey::Down),
-        (&[KeyCode::Left, KeyCode::A][..], ShopKey::Tab(Tab::Sell)),
-        (&[KeyCode::Right, KeyCode::D][..], ShopKey::Tab(Tab::Buy)),
-        (&[KeyCode::Enter, KeyCode::Space][..], ShopKey::Confirm),
+    for (action, key) in [
+        (Action::Back, ShopKey::Close),
+        (Action::MoveUp, ShopKey::Up),
+        (Action::MoveDown, ShopKey::Down),
+        (Action::MoveLeft, ShopKey::Tab(Tab::Sell)),
+        (Action::MoveRight, ShopKey::Tab(Tab::Buy)),
+        (Action::Confirm, ShopKey::Confirm),
+        (Action::Jump, ShopKey::Confirm),
     ] {
-        if pressed(keys) {
+        if controls::pressed(action) {
             commands.push(Command::Key(key));
         }
     }

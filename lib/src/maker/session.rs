@@ -11,6 +11,7 @@ use iso::world::ChunkManager;
 use macroquad::prelude::*;
 
 use crate::assets::sprites::SpriteAtlas;
+use crate::controls::{self, Action as Control};
 use crate::maker::menu::{
     Action, Content, Counts, Laid, Menu, Settings, Tab, View, blocked, covers, lay_out,
     seed_from_text, widget_at,
@@ -22,18 +23,19 @@ use crate::ui::ClaySkin;
 const HISTORY_STEPS: usize = 40;
 
 /// Which tool a key press takes in hand: the number keys, in the order of the panel.
-fn tool_for_key(pressed: impl Fn(KeyCode) -> bool) -> Option<MakerTool> {
-    const KEYS: [(KeyCode, MakerTool); 7] = [
-        (KeyCode::Key1, MakerTool::Raise),
-        (KeyCode::Key2, MakerTool::Lower),
-        (KeyCode::Key3, MakerTool::Surface),
-        (KeyCode::Key4, MakerTool::Tint),
-        (KeyCode::Key5, MakerTool::Top),
-        (KeyCode::Key6, MakerTool::Place),
-        (KeyCode::Key7, MakerTool::Erase),
+fn tool_for_key(pressed: impl Fn(Control) -> bool) -> Option<MakerTool> {
+    const TOOLS: [MakerTool; 7] = [
+        MakerTool::Raise,
+        MakerTool::Lower,
+        MakerTool::Surface,
+        MakerTool::Tint,
+        MakerTool::Top,
+        MakerTool::Place,
+        MakerTool::Erase,
     ];
-    KEYS.into_iter()
-        .find_map(|(key, tool)| pressed(key).then_some(tool))
+    (0..)
+        .zip(TOOLS)
+        .find_map(|(at, tool)| pressed(Control::Tool(at)).then_some(tool))
 }
 
 /// The next of `len` choices after `current`, wrapping around; `current` when there are none.
@@ -459,21 +461,21 @@ impl MakerSession {
 
     /// The keyboard shortcuts of the editor, read while the search field is not typing.
     fn read_keys(&mut self, frame: &MakerFrame<'_>, counts: Counts, outcome: &mut MakerOutcome) {
-        if let Some(tool) = tool_for_key(is_key_pressed) {
+        if let Some(tool) = tool_for_key(controls::pressed) {
             self.take_tool(tool);
         }
-        if is_key_pressed(KeyCode::Escape) && !frame.placing {
+        if controls::pressed(Control::Back) && !frame.placing {
             if self.menu.open {
                 self.menu.close();
             } else {
                 self.menu.open = true;
             }
         }
-        if is_key_pressed(KeyCode::R) && !frame.placing {
+        if controls::pressed(Control::Turn) && !frame.placing {
             self.brush.turn(frame.manager.catalog());
         }
-        for (key, forward) in [(KeyCode::RightBracket, true), (KeyCode::LeftBracket, false)] {
-            if is_key_pressed(key) {
+        for (action, forward) in [(Control::NextModel, true), (Control::PreviousModel, false)] {
+            if controls::pressed(action) {
                 self.brush.blueprint = cycled(
                     self.brush.blueprint,
                     frame.manager.catalog().entities.len(),
@@ -481,17 +483,17 @@ impl MakerSession {
                 );
             }
         }
-        for (key, forward) in [(KeyCode::Period, true), (KeyCode::Comma, false)] {
-            if is_key_pressed(key) {
+        for (action, forward) in [(Control::NextTop, true), (Control::PreviousTop, false)] {
+            if controls::pressed(action) {
                 self.brush.top = cycled_top(self.brush.top, counts.tops, forward);
             }
         }
-        for (key, forward) in [(KeyCode::Equal, true), (KeyCode::Minus, false)] {
-            if is_key_pressed(key) {
+        for (action, forward) in [(Control::NextTint, true), (Control::PreviousTint, false)] {
+            if controls::pressed(action) {
                 self.brush.tint = cycled(self.brush.tint, counts.tints, forward);
             }
         }
-        if is_key_pressed(KeyCode::H) {
+        if controls::pressed(Control::Overlay) {
             outcome.changes.push(Change::Overlay);
         }
     }

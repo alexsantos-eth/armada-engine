@@ -4,6 +4,8 @@ Este dominio de cliente aloja el pegamento de arranque: la ventana (`bootstrap.r
 
 Existe para concentrar lo que solo cambia con la plataforma o con la ventana: el título y el tamaño de la ventana salen de una única constante (`game::config::GAME_TITLE`), y las rutas que un `.app` reubica (assets en `Contents/Resources`, guardado en el directorio de soporte per-user) se resuelven aquí para que el resto del cliente no sepa que corre dentro de un bundle. Fuera del bundle — desarrollo con `cargo run`, builds WASM— el comportamiento es exactamente el de siempre.
 
+Antes de crear el juego, `run_scene` lee el mapeo de teclas del jugador (`controls::load`), menos en una escena guionizada.
+
 El dominio no sabe nada de Macroquad más allá de `Conf`; no posee estado, no guarda, no dibuja y no decide ticks.
 
 ## Catálogo de API pública

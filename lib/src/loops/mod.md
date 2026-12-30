@@ -9,6 +9,8 @@ Existe para que la forma del frame se pueda leer de un vistazo y para que añadi
 Las luces del fotograma incluyen las del combate (`fight_lamps`) y la presentación recibe lo que siente el jugador (`combat.feeling.lens`). El fotograma pinta las barras del combate bajo el HUD (`draw_combat_bars`) y, sobre él, los menús del combate (`draw_combat`) y al final los toasts. Con el menú de mejora abierto ningún otro botón recibe el toque, ni el toque que eligió la mejora (`Front::took_press`). `B` abre la lista de construir y `1`–`4` eligen su fila.
 El HUD no recibe ninguna nota de texto: con la mochila llena avisa la propia mochila sacudiéndose.
 
+Las teclas se leen por acciones de [`controls`](../controls/mod.md) (`controls::pressed`, `controls::down`), nunca por `KeyCode`; las que nombra este documento son las de por defecto.
+
 ## Catálogo de API pública
 
 Este catálogo documenta las funciones, métodos y constantes exportados por este dominio. Incluye la firma y un enlace a la implementación; los helpers privados se mantienen junto al código porque no forman parte del contrato estable.

@@ -18,6 +18,10 @@ La **cámara de mirar** (`camera_rig.rs`) mueve la cámara real: el desplazamien
 
 **Hordas:** la dirección que pide el jugador pasa por `Hero::stride` antes de la física: el veneno la acorta y el mareo la tuerce. `frame.rs` llama a `step_combat` tras la recolección y a `update_level_menu` antes de la tienda; `scene.rs` llama a `collect_combat` tras `collect_npcs` y reparte al polvo las astillas del combate. `Game::push_figure` (con `Figure`) dibuja a cualquier figura que camina (animales y enemigos): sombra de silueta, reflejo y sombreado. `ChunkGround` implementa `iso::combat::ArenaGround` y `config.rs` tiene el arte de cada enemigo (`raider_art`, `RAIDER_SCALE`) y de cada ayudante (`helper_art`, `HELPER_SCALE`). El jugador que lanza o hace el hechizo cambia de hoja en `tossing` (`PLAYER_THROW_SHEET`, `PLAYER_THROW_WALK_SHEET`, `PLAYER_CAST_SHEET`), solo en el suelo y si no recolecta; una defensa se dibuja con `structure_stance` y, mientras se monta, no se dibuja (`is_going_up`); una torre que apunta se dibuja en dos sprites, cuerpo y máquina (`turret_layers`, `TURRET_DEPTH`). Todo lo demás vive en [`combat`](../combat/mod.md).
 
+Las teclas se leen por acciones de [`controls`](../controls/mod.md) (`controls::pressed`, `controls::down`), nunca por `KeyCode`; las que nombra este documento son las de por defecto.
+
+**Configuración:** la elección de modo (`mode_choice.rs`) tiene, sin controles táctiles, un tercer botón que abre la configuración de las teclas (`ModeChoice::settings`, un `controls::ControlsMenu`). Mientras está abierta los botones no se leen ni se pintan (`tune` la hace correr y la cierra) y `Save` no guarda la partida. Las escenas la abren con `"settings": true` (`held_settings`).
+
 ## Catálogo de API pública
 
 Este catálogo documenta las funciones, métodos y constantes exportados por este dominio. Incluye la firma y un enlace a la implementación; los helpers privados se mantienen junto al código porque no forman parte del contrato estable.

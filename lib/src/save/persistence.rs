@@ -67,6 +67,36 @@ pub(crate) fn local_setting(key: &str) -> Option<String> {
     local_storage_get(key)
 }
 
+/// What the player keeps in `file`, next to the save: a setting that does not belong to any world.
+pub(crate) fn load_note(file: &str) -> Option<String> {
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        std::fs::read_to_string(crate::app::save_path().with_file_name(file)).ok()
+    }
+    #[cfg(target_arch = "wasm32")]
+    {
+        local_storage_get(&format!("saves/{file}"))
+    }
+}
+
+/// Keeps `text` in `file`, next to the save.
+pub(crate) fn store_note(file: &str, text: &str) {
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        let path = crate::app::save_path().with_file_name(file);
+        if let Some(directory) = path.parent() {
+            let _ = std::fs::create_dir_all(directory);
+        }
+        if let Err(err) = std::fs::write(&path, text) {
+            eprintln!("warning: could not write {}: {err}", path.display());
+        }
+    }
+    #[cfg(target_arch = "wasm32")]
+    {
+        let _ = local_storage_set(&format!("saves/{file}"), text);
+    }
+}
+
 /// Tries to load a save file from disk. Returns `None` on any error or when running on WASM.
 pub async fn load_save() -> Option<WorldSave> {
     #[cfg(not(target_arch = "wasm32"))]

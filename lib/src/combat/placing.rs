@@ -7,13 +7,12 @@ use iso::player::physics::{PLAYER_MAX_CLIMB, can_stand_on};
 use iso::projection::{GridPoint, ProjectionConfig, project_block};
 use iso::scene_order::DrawKey;
 use iso::services::{AudioService, SoundEvent};
-use macroquad::prelude::{
-    Color, KeyCode, Rect, is_key_down, is_key_pressed, screen_height, screen_width,
-};
+use macroquad::prelude::{Color, Rect, screen_height, screen_width};
 
 use super::plan::Plan;
 use super::session::{point_of, way_to};
 use crate::assets::sprites::SpriteDraw;
+use crate::controls::{self, Action};
 use crate::game::Game;
 use crate::game::frame::FrameView;
 use crate::game::ground::ChunkGround;
@@ -154,13 +153,12 @@ impl PlaceLayout {
 
 /// What a keyboard asks for while something is being placed.
 pub(crate) fn place_key() -> Option<PlacePress> {
-    let pressed = |keys: &[KeyCode]| keys.iter().any(|key| is_key_pressed(*key));
-    if pressed(&[KeyCode::E, KeyCode::Enter]) {
+    if controls::pressed(Action::Gather) || controls::pressed(Action::Confirm) {
         Some(PlacePress::Build)
-    } else if pressed(&[KeyCode::R]) {
+    } else if controls::pressed(Action::Turn) {
         Some(PlacePress::Turn)
     } else {
-        pressed(&[KeyCode::Escape]).then_some(PlacePress::Cancel)
+        controls::pressed(Action::Back).then_some(PlacePress::Cancel)
     }
 }
 
@@ -255,8 +253,8 @@ impl Game {
             .is_some_and(|layout| crate::game::shop::pointer_on(layout.place));
         self.combat.scripted_hold
             || pressed
-            || is_key_down(KeyCode::E)
-            || is_key_down(KeyCode::Enter)
+            || controls::down(Action::Gather)
+            || controls::down(Action::Confirm)
     }
 
     /// Keeps what is being placed under the player, or walks them off it once confirmed; `walk` is their stick.

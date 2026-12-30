@@ -201,3 +201,13 @@ fn with_nothing_archived_nothing_is_restored() {
     let archive = ChunkArchive::new();
     assert!(restore_discovered_from_archive(&mut manager, &archive, &shown).is_empty());
 }
+
+#[test]
+fn a_note_is_read_back_and_a_missing_one_is_nothing() {
+    let file = "test_note.json";
+    store_note(file, "kept");
+    assert_eq!(load_note(file).as_deref(), Some("kept"));
+    let path = crate::app::save_path().with_file_name(file);
+    std::fs::remove_file(path).expect("it was written");
+    assert_eq!(load_note(file), None);
+}

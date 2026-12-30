@@ -476,6 +476,9 @@ pub struct Scene {
     /// Keeps the mode choice (survival or creative) over the blurred world.
     #[serde(default)]
     pub modes: bool,
+    /// Keeps the settings of the controls open over the blurred world, waiting for a key.
+    #[serde(default)]
+    pub settings: bool,
     /// Holds the opening shot (the pull-back from the crashed ship) at this many milliseconds into it.
     #[serde(default)]
     pub intro: Option<f32>,

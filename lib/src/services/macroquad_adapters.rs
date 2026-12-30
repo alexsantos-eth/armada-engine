@@ -10,9 +10,10 @@ use macroquad::audio::Sound;
 use macroquad::experimental::coroutines::{Coroutine, start_coroutine};
 use macroquad::prelude::*;
 
+use crate::controls::{self, Action};
 use crate::touch::{RawTouch, RawTouchPhase, TouchControls};
 
-/// Input service backed by Macroquad's keyboard and, on touch devices, the virtual controls.
+/// Input service backed by the mapped controls and, on touch devices, the virtual controls.
 pub struct MacroquadInput<'a> {
     pub touch: &'a mut TouchControls,
     /// Whether the HUD's action button was held last frame.
@@ -32,10 +33,10 @@ const fn touch_phase(phase: TouchPhase) -> RawTouchPhase {
 impl InputService for MacroquadInput<'_> {
     fn poll(&mut self) -> NormalizedInput {
         let directions = ScreenDirections {
-            up: is_key_down(KeyCode::Up) || is_key_down(KeyCode::W),
-            down: is_key_down(KeyCode::Down) || is_key_down(KeyCode::S),
-            left: is_key_down(KeyCode::Left) || is_key_down(KeyCode::A),
-            right: is_key_down(KeyCode::Right) || is_key_down(KeyCode::D),
+            up: controls::down(Action::MoveUp),
+            down: controls::down(Action::MoveDown),
+            left: controls::down(Action::MoveLeft),
+            right: controls::down(Action::MoveRight),
         };
         let raw: Vec<RawTouch> = touches()
             .iter()
@@ -59,11 +60,11 @@ impl InputService for MacroquadInput<'_> {
         }
         NormalizedInput {
             walk: GridPoint { x, y },
-            jump_pressed: is_key_pressed(KeyCode::Space) || frame.jump_pressed,
-            jump_held: is_key_down(KeyCode::Space) || frame.jump_held,
-            run: is_key_down(KeyCode::LeftShift) || is_key_down(KeyCode::RightShift) || frame.run,
-            jetpack_pressed: is_key_pressed(KeyCode::J),
-            gather_held: is_key_down(KeyCode::E) || self.action_held || frame.gather_held,
+            jump_pressed: controls::pressed(Action::Jump) || frame.jump_pressed,
+            jump_held: controls::down(Action::Jump) || frame.jump_held,
+            run: controls::down(Action::Run) || frame.run,
+            jetpack_pressed: controls::pressed(Action::Jetpack),
+            gather_held: controls::down(Action::Gather) || self.action_held || frame.gather_held,
         }
     }
 }

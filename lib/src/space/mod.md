@@ -18,6 +18,8 @@ Las corridas guionizadas con `space` (ver [`src/testbed/`](../testbed/mod.md)) c
 
 La pantalla de carga reutiliza el planeta: `backdrop.rs` (`PlanetBackdrop`) dibuja la nebulosa (`nebula.rs`), un halo violeta detrás y el planeta (`planet_home`, sin nubes) inclinado y girando, con luz propia (`lighting`: blanca, relleno violeta tenue y un borde violeta fuerte en todo el contorno), en un `RenderTarget` con profundidad del tamaño de la pantalla, y lo pinta con un alfa (1 en la carga, el de la fundida después). Fija la capacidad de las llamadas de dibujo de Macroquad en `BASE_VERTICES`/`BASE_INDICES` (las que necesitan los trozos de la malla), que también es la que `loops::space_loop` restaura al aterrizar.
 
+Las teclas se leen por acciones de [`controls`](../controls/mod.md) (`controls::pressed`, `controls::down`), nunca por `KeyCode`; las que nombra este documento son las de por defecto.
+
 ## Catálogo de API pública
 
 Este catálogo documenta las funciones, métodos y constantes exportados por este dominio. Incluye la firma y un enlace a la implementación; los helpers privados se mantienen junto al código porque no forman parte del contrato estable.

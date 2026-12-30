@@ -133,6 +133,8 @@ hay botón de acción: se recolecta manteniendo quieto el joystick flotante, que
 con el kit (`draw_clay_stick`: piezas `stick_base`, `stick_knob`, `stick_knob_run` con
 la herramienta de lo que está al alcance sobre el mando). Ver [`src/touch/`](../src/touch/mod.md).
 
+La configuración de las teclas (`src/ui/controls_draw.rs`) se compone con piezas que ya existen: panel `hotbar`, filas `shop_row`, teclas `key` y `key_accent`, y `page_less`/`page_more` si hay páginas.
+
 El HUD del minijuego espacial (`src/ui/space.rs`, `space_draw.rs`) reutiliza piezas del mismo kit: la etiqueta `toast` para el nombre del sistema y para el casco, el botón redondo `action` (con la insignia `badge` de la tecla `E` en escritorio, más grande y sin tecla en táctil) y el joystick `stick_*`. Solo añade el punto de casco, `.ac-hull-pip` (`hull_pip` y `hull_pip_empty`).
 
 Es igual en nativo, en web y en las corridas guionizadas, así que las capturas automáticas de los
