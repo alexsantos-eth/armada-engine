@@ -3,6 +3,7 @@ use macroquad::prelude::*;
 
 use crate::assets::sprites::{draw_depth, draw_sorted};
 use crate::combat::BuildPress;
+use crate::controls::{self, Action};
 use crate::game::Game;
 use crate::gui::{Route, draw_hud, push_hud_update};
 use crate::loops::clock::{FrameClock, frame_timestamp_seconds};
@@ -20,10 +21,9 @@ fn action_pressed(layout: &crate::ui::HudLayout) -> bool {
 
 /// The row of the build list a number key picked this frame, if any.
 fn build_key() -> Option<BuildPress> {
-    [KeyCode::Key1, KeyCode::Key2, KeyCode::Key3, KeyCode::Key4]
-        .iter()
-        .position(|key| is_key_pressed(*key))
-        .map(BuildPress::Row)
+    (0..4)
+        .find(|row| controls::pressed(Action::Pick(*row)))
+        .map(|row| BuildPress::Row(usize::from(row)))
 }
 
 /// How long a scripted frame counts as, whatever the window measured: one fixed step.
@@ -346,7 +346,8 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
                 let typing = game.maker.as_ref().is_some_and(|session| session.typing());
                 let map_sound = if game.menu_open() {
                     None
-                } else if is_key_pressed(KeyCode::M) && !typing && !game.clay_hud.lacks_compass {
+                } else if controls::pressed(Action::Map) && !typing && !game.clay_hud.lacks_compass
+                {
                     Some(game.clay_hud.toggle_minimap())
                 } else {
                     game.clay_hud.update_minimap(&layout, &presses)
@@ -356,7 +357,8 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
                 }
                 let clock_sound = if game.menu_open() {
                     None
-                } else if is_key_pressed(KeyCode::C) && !typing && !game.clay_hud.lacks_clock {
+                } else if controls::pressed(Action::Clock) && !typing && !game.clay_hud.lacks_clock
+                {
                     Some(game.clay_hud.toggle_clock())
                 } else {
                     game.clay_hud.update_clock(&layout, &presses)
@@ -364,11 +366,11 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
                 if let Some(sound) = clock_sound {
                     game.audio.play(sound);
                 }
-                let sound = if is_key_pressed(KeyCode::I) && !typing {
+                let sound = if controls::pressed(Action::Pack) && !typing {
                     Some(game.clay_hud.toggle_inventory())
-                } else if is_key_pressed(KeyCode::B) && !typing && !game.menu_open() {
+                } else if controls::pressed(Action::Builds) && !typing && !game.menu_open() {
                     Some(game.clay_hud.open_builds())
-                } else if is_key_pressed(KeyCode::Escape) {
+                } else if controls::pressed(Action::Back) {
                     game.clay_hud.close_inventory()
                 } else {
                     game.clay_hud.update_inventory(&layout, &pack, &presses)
@@ -437,10 +439,10 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
             game.manager.discovered_count(),
         ));
         let typing = game.maker.as_ref().is_some_and(|session| session.typing());
-        if route.toggles_overlay() && is_key_pressed(KeyCode::H) {
+        if route.toggles_overlay() && controls::pressed(Action::Overlay) {
             game.show_overlay = !game.show_overlay;
         }
-        if is_key_pressed(KeyCode::P) && !typing {
+        if controls::pressed(Action::PerfLog) && !typing {
             info!("{}", game.perf.summary());
         }
 
@@ -495,7 +497,10 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
         if let Some(choice) = game.mode_choice {
             crate::ui::draw_fade(game.loading_backdrop.as_ref(), choice.veil());
             if let Some(skin) = game.clay_skin.as_ref() {
-                crate::ui::draw_modes(skin);
+                match &choice.settings {
+                    Some(menu) => crate::ui::draw_controls(skin, menu),
+                    None => crate::ui::draw_modes(skin, !game.touch.visible()),
+                }
             }
         }
 

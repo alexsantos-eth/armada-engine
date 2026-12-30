@@ -21,6 +21,7 @@ __pycache__/
 
 # Rust client save files
 /lib/saves/iso_save.json
+/lib/saves/iso_controls.json
 
 # Editor directories and files
 .vscode/*

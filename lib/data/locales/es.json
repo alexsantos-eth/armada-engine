@@ -3,7 +3,8 @@
     "tap": "Toca para empezar",
     "mode": {
       "survival": "Supervivencia",
-      "creative": "Creativo"
+      "creative": "Creativo",
+      "settings": "Configuración"
     },
     "line": {
       "00": "Preparando la aventura",
@@ -521,5 +522,53 @@
     "mend": "Te cura",
     "thorns": "Pincha %{amount}",
     "helpers": "Ayudantes %{amount}"
+  },
+  "controls": {
+    "title": "Controles",
+    "hint": "Pulsa un botón para cambiar su tecla",
+    "waiting": "Pulsa la tecla nueva. Esc cancela, Retroceso la quita",
+    "reset": "Restablecer",
+    "close": "Volver",
+    "press": "Pulsa…",
+    "none": "—",
+    "action": {
+      "move_up": "Arriba",
+      "move_down": "Abajo",
+      "move_left": "Izquierda",
+      "move_right": "Derecha",
+      "run": "Correr",
+      "jump": "Saltar",
+      "gather": "Recolectar o usar",
+      "jetpack": "Jetpack",
+      "pack": "Mochila",
+      "builds": "Construir",
+      "map": "Mapa",
+      "clock": "Reloj",
+      "turn": "Girar o mejorar",
+      "raze": "Desguazar",
+      "confirm": "Confirmar",
+      "save": "Guardar"
+    },
+    "key": {
+      "space": "Espacio",
+      "enter": "Intro",
+      "tab": "Tab",
+      "escape": "Esc",
+      "insert": "Insert",
+      "delete": "Supr",
+      "up": "Flecha arriba",
+      "down": "Flecha abajo",
+      "left": "Flecha izquierda",
+      "right": "Flecha derecha",
+      "page_up": "Re Pág",
+      "page_down": "Av Pág",
+      "home": "Inicio",
+      "end": "Fin",
+      "left_shift": "Shift izq.",
+      "right_shift": "Shift der.",
+      "left_control": "Ctrl izq.",
+      "right_control": "Ctrl der.",
+      "pad_enter": "Num Intro"
+    }
   }
 }

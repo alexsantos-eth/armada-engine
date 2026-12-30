@@ -30,6 +30,8 @@ Las elecciones que ofrece el panel (zonas de tinte, variantes de hierba) se leen
 
 La comprobación visual es `scenes/pr-maker-*.json` (la cabecera `maker` de la escena, ver `docs/TESTBED.md`) o a mano: `scripts/run-native.sh run --locked -- --maker`.
 
+Las teclas se leen por acciones de [`controls`](../controls/mod.md) (`controls::pressed`, `controls::down`), nunca por `KeyCode`; las que nombra este documento son las de por defecto.
+
 ## Catálogo de API pública
 
 ### `mod.rs`

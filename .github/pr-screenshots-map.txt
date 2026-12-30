@@ -42,6 +42,9 @@ lib/src/combat/ship*                | pr-first-steps pr-ship-haven
 lib/src/combat/owned*               | pr-owned-buttons
 lib/src/combat/levels*              | pr-owned-buttons
 lib/src/ui/owned_draw*              | pr-owned-buttons
+lib/src/controls/*                  | pr-controls pr-loading-modes
+lib/src/ui/controls_draw*           | pr-controls
+lib/src/game/mode_choice*           | pr-controls pr-loading-modes
 lib/src/guide/*                     | pr-first-steps pr-touch-guide
 lib/crates/iso/src/guide/*          | pr-first-steps pr-touch-guide
 lib/src/ui/guide_draw*              | pr-first-steps

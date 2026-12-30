@@ -1,9 +1,10 @@
 use macroquad::prelude::*;
 
-use super::draw::{draw_label, draw_piece, posed, rgb, text_width};
+use super::draw::{draw_key_badge, draw_piece, posed, rgb, text_width};
 use super::skin::ClaySkin;
 use super::space::{SpaceLayout, TAG_HEIGHT, TAG_PAD, UiSpace};
 use super::text::{Align, draw_text_in};
+use crate::controls::Action;
 
 /// Size of the system name on its tag.
 const NAME_SIZE: f32 = 24.0;
@@ -81,18 +82,7 @@ fn draw_action(
         let tones = (WHITE, ink, 2.0);
         draw_text_in(skin, (verb, rect.w * 0.2), room, Align::Middle, tones);
         if !ui.touch {
-            let badge = Rect::new(rect.x + rect.w - 26.0, rect.y + 2.0, 26.0, 26.0);
-            draw_piece(skin, "badge", badge, 1.0);
-            let key = text_width(skin, "E", 13.0);
-            draw_label(
-                skin,
-                "E",
-                (badge.x + 13.0 - key / 2.0, badge.y + 6.0),
-                13.0,
-                ink,
-                ink,
-                0.0,
-            );
+            draw_key_badge(skin, Action::Gather, (rect.x + rect.w, rect.y + 2.0));
         }
     });
 }

@@ -31,7 +31,7 @@ scripts de build seleccionan el SDK 26.5 cuando `SDKROOT` no está definido; en 
 tocan nada. `run-native.sh` equivale a `SDKROOT=/Library/Developer/CommandLineTools/SDKs/MacOSX26.5.sdk cargo run --locked`; `build-web.sh` necesita la misma guarda porque los build scripts se compilan para el host aunque el artefacto final sea WASM.
 Es un ajuste del entorno local, no una dependencia del proyecto.
 
-Flechas o WASD mueven al jugador; el clic sitúa el marcador sobre el plano del mundo. `T`
+Las teclas se mapean en «Configuración» (pantalla de inicio, `src/controls`); por defecto, flechas o WASD mueven al jugador; el clic sitúa el marcador sobre el plano del mundo. `T`
 alterna entre terreno y rejilla. En cualquier ruta, `J` (o el interruptor del HUD, con el overlay visible,
 que sigue a los botones de fase) le pone y le quita el jetpack: con él puesto, mantener la tecla
 de salto en el aire vuela. Mantener `E` junto a un árbol, una roca o una planta la recolecta:

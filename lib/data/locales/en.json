@@ -3,7 +3,8 @@
     "tap": "Tap to start",
     "mode": {
       "survival": "Survival",
-      "creative": "Creative"
+      "creative": "Creative",
+      "settings": "Settings"
     },
     "line": {
       "00": "Getting the adventure ready",
@@ -521,5 +522,53 @@
     "mend": "Heals you",
     "thorns": "Pricks %{amount}",
     "helpers": "Helpers %{amount}"
+  },
+  "controls": {
+    "title": "Controls",
+    "hint": "Press a button to change its key",
+    "waiting": "Press the new key. Esc cancels, Backspace removes it",
+    "reset": "Reset",
+    "close": "Back",
+    "press": "Press…",
+    "none": "—",
+    "action": {
+      "move_up": "Up",
+      "move_down": "Down",
+      "move_left": "Left",
+      "move_right": "Right",
+      "run": "Run",
+      "jump": "Jump",
+      "gather": "Gather or use",
+      "jetpack": "Jetpack",
+      "pack": "Backpack",
+      "builds": "Build",
+      "map": "Map",
+      "clock": "Clock",
+      "turn": "Turn or upgrade",
+      "raze": "Take apart",
+      "confirm": "Confirm",
+      "save": "Save"
+    },
+    "key": {
+      "space": "Space",
+      "enter": "Enter",
+      "tab": "Tab",
+      "escape": "Esc",
+      "insert": "Insert",
+      "delete": "Delete",
+      "up": "Up arrow",
+      "down": "Down arrow",
+      "left": "Left arrow",
+      "right": "Right arrow",
+      "page_up": "Page up",
+      "page_down": "Page down",
+      "home": "Home",
+      "end": "End",
+      "left_shift": "Left shift",
+      "right_shift": "Right shift",
+      "left_control": "Left ctrl",
+      "right_control": "Right ctrl",
+      "pad_enter": "Num Enter"
+    }
   }
 }

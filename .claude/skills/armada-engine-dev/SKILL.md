@@ -45,7 +45,7 @@ lib/
          npc,world,lighting,scene_order,water,wind,services}/
     tests/        # solo contratos que cruzan módulos y el fixture (contracts.json)
   src/           # `iso-core`: el cliente. `main.rs` es solo entrada: declara los dominios y entra por `app::run`.
-    app, assets, effects, game, gui, lighting, loops, npc, perf, player, rendering, save, services, terrain, touch, water/
+    app, assets, controls, effects, game, gui, lighting, loops, npc, perf, player, rendering, save, services, terrain, touch, water/
   content/       # json/ (entities, biomes, wfc, settlements, assets.manifest), images/ (atlas, cloud-shadow, player-16_*), sounds/ (WAVs)
   assets/        # sprites del atlas: terreno, jugador, ruta voxel y los dos fijos (nubes y sombra) (commiteado; no se despliega)
   packaging/     # icono del bundle macOS: icon-player.png + game.icns (commiteado; no se despliega)
@@ -80,6 +80,7 @@ Contratos clave (el detalle está en el `mod.md` correspondiente):
 - **Todo texto que ve el jugador va a i18n** (`iso::i18n`, catálogos `lib/data/locales/en.json` y `es.json`, mismas claves y `%{huecos}` en ambos; un test lo exige). Nunca una cadena suelta en Rust, ni siquiera "temporal": `tr("zona.clave")` o `tr_with` con valores. Los nombres de ítems y herramientas son `item.<id>`; los de datos nuevos (biomas, categorías…) siguen el mismo patrón con su propia zona. Los tests del cliente corren en inglés. Detalle en `crates/iso/src/i18n/mod.md`.
 - Errores con `Result` y contexto; nada de `panic!` ante datos externos (catálogos, guardados). `assert!` solo para invariantes internas.
 - `clippy --workspace --all-targets --locked -- -D warnings` en verde; `cargo fmt --all` limpio. **Nada de `#[allow(clippy::…)]` ni `#![allow(clippy::…)]`**: un lint de clippy no se silencia, se corrige o se reagrupa (parámetros relacionados → struct de dominio); si un lint es genuinamente inaplicable, la excepción la decide el usuario, nunca el código.
+- **Ninguna tecla suelta:** el cliente pregunta por acciones (`controls::pressed(Action::…)`, `controls::down`), nunca por `KeyCode`. Una acción nueva se añade en `src/controls/action.rs` con su tecla por defecto; si el jugador la puede mapear, va en `LISTED` y su nombre a los catálogos de textos.
 - No mezclar dominio y cliente en un mismo módulo ni importar Macroquad/`winit`-like crates en `iso`.
 - Todo archivo de comportamiento lleva su `*.test.rs` colocalizado, escrito **antes** que la implementación (test first). El test define el comportamiento; el código lo pasa después. Si el comportamiento puro está mezclado con GPU/ventana/IO, se extrae primero la lógica pura y se prueba; la parte no aislable queda documentada en el propio archivo con su comprobación manual. Las pruebas de dominio usan datos construidos a mano o el fixture de contrato.
 - Los **comentarios de documentación** (rustdoc `///`, `//!`) van en **inglés**; la documentación Markdown va en **español**.

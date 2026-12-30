@@ -3,13 +3,13 @@ use super::*;
 #[test]
 fn each_number_key_takes_its_tool_in_hand() {
     let keys = [
-        (KeyCode::Key1, MakerTool::Raise),
-        (KeyCode::Key2, MakerTool::Lower),
-        (KeyCode::Key3, MakerTool::Surface),
-        (KeyCode::Key4, MakerTool::Tint),
-        (KeyCode::Key5, MakerTool::Top),
-        (KeyCode::Key6, MakerTool::Place),
-        (KeyCode::Key7, MakerTool::Erase),
+        (Control::Tool(0), MakerTool::Raise),
+        (Control::Tool(1), MakerTool::Lower),
+        (Control::Tool(2), MakerTool::Surface),
+        (Control::Tool(3), MakerTool::Tint),
+        (Control::Tool(4), MakerTool::Top),
+        (Control::Tool(5), MakerTool::Place),
+        (Control::Tool(6), MakerTool::Erase),
     ];
     for (key, tool) in keys {
         assert_eq!(tool_for_key(|pressed| pressed == key), Some(tool));
@@ -18,7 +18,7 @@ fn each_number_key_takes_its_tool_in_hand() {
 
 #[test]
 fn a_key_that_is_not_a_tool_changes_nothing() {
-    assert_eq!(tool_for_key(|pressed| pressed == KeyCode::Key8), None);
+    assert_eq!(tool_for_key(|pressed| pressed == Control::Tool(7)), None);
     assert_eq!(tool_for_key(|_| false), None);
 }
 

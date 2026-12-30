@@ -6,6 +6,7 @@ use super::layout::HudLayout;
 use super::motion;
 use super::skin::ClaySkin;
 use super::slice::nine_slice;
+use crate::controls::{self, Action};
 use crate::touch::StickView;
 
 /// A camera that draws in screen pixels through one pose matrix.
@@ -305,19 +306,26 @@ fn draw_action(skin: &ClaySkin, hud: &ClayHud, action: &UiAction, frame: &UiFram
                 2.0,
             );
         }
-        let badge = Rect::new(rect.x + size - 26.0, rect.y + 2.0, 26.0, 26.0);
-        draw_piece(skin, "badge", badge, 1.0);
-        let k = text_width(skin, "E", 13.0);
-        draw_label(
-            skin,
-            "E",
-            (badge.x + 13.0 - k / 2.0, badge.y + 6.0),
-            13.0,
-            ink,
-            ink,
-            0.0,
-        );
+        draw_key_badge(skin, Action::Gather, (rect.x + size, rect.y + 2.0));
     });
+}
+
+/// Writes the key that asks for `action` on a badge, whose top right corner is at `(right, top)`.
+pub(super) fn draw_key_badge(skin: &ClaySkin, action: Action, (right, top): (f32, f32)) {
+    const SIDE: f32 = 26.0;
+    const TEXT: f32 = 13.0;
+    let key = controls::label(action);
+    if key.is_empty() {
+        return;
+    }
+    let long = key.chars().count() > 1;
+    let text = text_width(skin, &key, TEXT);
+    let wide = if long { text + SIDE * 0.7 } else { SIDE };
+    let badge = Rect::new(right - wide, top, wide, SIDE);
+    draw_piece(skin, if long { "key" } else { "badge" }, badge, 1.0);
+    let ink = rgb(skin.palette.ink, 1.0);
+    let at = (badge.x + (wide - text) / 2.0, top + 6.0);
+    draw_label(skin, &key, at, TEXT, ink, ink, 0.0);
 }
 
 fn draw_bubble(skin: &ClaySkin, hud: &ClayHud, layout: &HudLayout) {

@@ -1,6 +1,7 @@
 mod app;
 mod assets;
 mod combat;
+mod controls;
 mod effects;
 mod game;
 mod gui;
