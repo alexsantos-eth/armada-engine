@@ -427,7 +427,7 @@ fn an_atlas_is_cut_into_pages_of_equal_size() {
     );
     assert_eq!(atlas_page_used_rows(ATLAS_PAGE_ROWS + 101, 1), 101);
     assert_eq!(ATLAS_PAGE_HEIGHT, 4095);
-    assert!(ATLAS_PAGE_HEIGHT <= 4096 && ATLAS_PAGE_WIDTH <= 4096);
+    const { assert!(ATLAS_PAGE_HEIGHT <= 4096 && ATLAS_PAGE_WIDTH <= 4096) };
     assert_eq!(ATLAS_PAGE_HEIGHT * 2, ATLAS_PAGE_ROWS * 3);
 }
 
