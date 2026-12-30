@@ -146,6 +146,9 @@ fn gpu_checks_run_on_a_real_opengl_context() {
             ("the touch guide scene plays", || {
                 play("pr-touch-guide").boxed_local()
             }),
+            ("the keys guide scene plays", || {
+                play("pr-keys-guide").boxed_local()
+            }),
             ("the owned buttons scene plays", || {
                 play("pr-owned-buttons").boxed_local()
             }),

@@ -1,34 +1,34 @@
-/// One thing done with the fingers that the game teaches by showing where to touch.
+/// One of the controls the game teaches by showing where to touch or what to press.
 #[derive(
     Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, serde::Serialize, serde::Deserialize,
 )]
 #[serde(rename_all = "snake_case")]
 pub enum Lesson {
-    /// Drag the stick to walk.
+    /// Walk.
     Walk,
-    /// Push it to its rim to run.
+    /// Run.
     Run,
-    /// Tap with another finger while walking to jump.
+    /// Jump.
     Jump,
-    /// Press the button that builds what is being placed.
+    /// Build what is being placed.
     Place,
-    /// Press the button over something of theirs that opens its levels.
+    /// Open the levels of something of theirs.
     Owned,
-    /// Rest the finger beside a merchant to open their shop.
+    /// Open the shop of a merchant.
     Trade,
-    /// Rest the finger beside something to gather it.
+    /// Gather something.
     Harvest,
-    /// Tap twice while walking to jump again in the air.
+    /// Jump again in the air.
     AirJump,
-    /// Drag and pinch with two fingers to look around.
+    /// Look around and zoom.
     Look,
-    /// Press the compass to show the map.
+    /// Show the map.
     Map,
-    /// Press the clock to show the time.
+    /// Show the time.
     Clock,
-    /// Press the backpack to open it.
+    /// Open the backpack.
     Pack,
-    /// Press the tab of the backpack where things are built.
+    /// Open the tab of the backpack where things are built.
     Builds,
 }
 
@@ -50,7 +50,7 @@ pub const LESSONS: [Lesson; 13] = [
 ];
 
 impl Lesson {
-    /// The key of its text: `guide.touch.<key>`.
+    /// The key of its text: `guide.touch.<key>` with the fingers, `guide.keys.<key>` with a keyboard.
     pub const fn key(self) -> &'static str {
         match self {
             Self::Walk => "walk",

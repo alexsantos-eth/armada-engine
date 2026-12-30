@@ -5,7 +5,7 @@ Lo que se le dice a quien acaba de aterrizar, en ocho pasos: mirar la nave, vend
 - **Avanza sola.** `Guide::follow` recibe lo que el jugador ya hizo (`GuideFacts`) y salta todos los pasos cumplidos. Lo hecho en otro orden cuenta (quien ya tiene un hacha no tiene que vender) y nunca vuelve atrás.
 - **La primera horda espera** (`Guide::holds_raids`) hasta el último paso, o `GUIDE_WAITS` ticks (seis minutos) si el jugador va a lo suyo.
 - **Textos** en `guide.<key>` de los dos catálogos; un test lo comprueba.
-- **Lecciones** (`Lesson`, `Lessons`): los trece gestos táctiles, en el orden en que se enseñan. `Lessons::next` da la primera sin aprender de las que se pueden enseñar ahora; el cliente decide cuáles y las marca con `learn`. Textos en `guide.touch.<key>`.
+- **Lecciones** (`Lesson`, `Lessons`): los trece controles que se enseñan, en el orden en que se enseñan. `Lessons::next` da la primera sin aprender de las que se pueden enseñar ahora; el cliente decide cuáles y las marca con `learn`. Textos en `guide.touch.<key>` (dedos) y `guide.keys.<key>` (teclado, con `%{key}`).
 - **Guardado** en `systems.guide` (`GUIDE_PART`): el paso, cuánto ha esperado la horda y las lecciones aprendidas por su nombre (`learnt`; sin él, ninguna).
 
 ## Catálogo de API pública

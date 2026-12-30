@@ -7,6 +7,7 @@ mod frame;
 mod glove_draw;
 mod guide_draw;
 mod hud;
+mod keys_draw;
 mod layout;
 mod loading;
 mod menu_draw;
@@ -31,8 +32,9 @@ pub(crate) use controls_draw::draw_controls;
 pub(crate) use draw::{draw_clay_hud, draw_clay_stick};
 pub(crate) use frame::{ShopFrame, UiAction, UiFrame, UiGain, UiStack, UiTool};
 pub(crate) use glove_draw::{GLOVE, draw_glove};
-pub(crate) use guide_draw::{GuideChip, chip_close, draw_guide};
+pub(crate) use guide_draw::{GuideChip, NOTE_WIDEST, chip_close, draw_guide};
 pub(crate) use hud::ClayHud;
+pub(crate) use keys_draw::{MICE, draw_keys};
 pub(crate) use layout::HudLayout;
 pub(crate) use loading::{
     LoadingScreen, Mode, ModePicker, TAP, draw_fade, draw_hold, draw_modes, pressed_point,

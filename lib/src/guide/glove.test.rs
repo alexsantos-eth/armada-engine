@@ -27,6 +27,7 @@ fn every_gesture_lands_and_lifts_inside_the_screen() {
             Gesture::Hold,
             Gesture::Look,
             Gesture::Tap(button),
+            Gesture::Keep(button),
         ] {
             let shows = played(gesture, idle(size));
             let first = |show: &GloveShow| show.hands[0].press;
@@ -90,4 +91,16 @@ fn the_hand_that_taps_a_corner_comes_from_inside() {
     assert!(!corner(12.0).hands[0].left && !corner(12.0).hands[0].above);
     let foot = Gesture::Tap(Rect::new(300.0, 750.0, 80.0, 80.0));
     assert!(glove_show(foot, 300.0, idle(PHONE)).unwrap().hands[0].above);
+}
+
+#[test]
+fn a_button_that_is_kept_down_stays_down_longer_than_a_tapped_one() {
+    let button = Rect::new(100.0, 100.0, 60.0, 60.0);
+    let down = |gesture| {
+        (0..100)
+            .filter_map(|n| glove_show(gesture, f64::from(n) * 13.0, idle(PHONE)))
+            .filter(|show| show.hands[0].press > 0.95)
+            .count()
+    };
+    assert!(down(Gesture::Keep(button)) > 2 * down(Gesture::Tap(button)));
 }

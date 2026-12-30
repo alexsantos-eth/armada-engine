@@ -533,7 +533,29 @@ def amber_spire():
 # Every icon is an object rendered here and seen from the front, never a flat glyph.
 # The pieces of the HUD that used to be drawn by hand in the kit's CSS, built from the same shapes and
 # lit like every item; build-ui-icons.py inks them into content/ui/items/<id>.png.
-UI_ICONS = {"backpack_closed": backpack_closed, "backpack_open": backpack_open, "coin": coin, "hand": hand,
+def _mouse(right=CREAM_DISC, wheel=INK_BROWN):
+    """A desk mouse standing on its tail, seen from above: a cream shell, its two buttons and the wheel between."""
+    out = disc(36, 16, CREAM_DISC, "yz") + [box(0, 0, 14, 16, 36, 36, CREAM_DISC, 8)]
+    out += [box(5, side * 9, 27, 13, 16, 22, color, 7) for side, color in ((1, CREAM_DISC), (-1, right))]
+    out.append(box(9, 0, 30, 10, 6, 14, wheel, 3))
+    return out
+
+
+def mouse():
+    return _mouse()
+
+
+def mouse_right():
+    """The mouse with its right button down."""
+    return _mouse(right=SHIP_RED)
+
+
+def mouse_wheel():
+    """The mouse with its wheel turning."""
+    return _mouse(wheel=SHIP_RED)
+
+
+UI_ICONS = {"mouse": mouse, "mouse_right": mouse_right, "mouse_wheel": mouse_wheel, "backpack_closed": backpack_closed, "backpack_open": backpack_open, "coin": coin, "hand": hand,
             "compass": compass, "compass_open": compass_open, "clock": clock, "clock_open": clock_open, "hull_pip": hull_pip, "hull_pip_empty": hull_pip_empty, "badge": badge, "gear": gear,
             "gear_pressed": gear_pressed, "place": place, "place_off": place_off, "cancel": cancel, "close": close,
             "swap": swap, "raise": raise_, "raze": raze, "page_less": page_less, "page_more": page_more, "alert": alert, "ail_burn": ail_burn, "ail_venom": ail_venom,
