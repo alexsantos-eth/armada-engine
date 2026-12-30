@@ -35,7 +35,19 @@ pub(crate) fn merchant_piece(kind: MerchantKind) -> &'static str {
 }
 
 /// The kit piece of the hand that floats over what can be gathered by hand, tools or not.
-pub(crate) const HAND_PIECE: &str = "harvest_mark";
+const HAND_PIECE: &str = "harvest_mark";
+
+/// The kit piece that floats over a gatherable `entity_type`: the minimap's ship over the wreck, else the hand.
+pub(crate) fn hand_piece(entity_type: &str) -> &'static str {
+    if entity_type == iso::entities::crash_site::CRASHED_SHIP {
+        SHIP_PIECE
+    } else {
+        HAND_PIECE
+    }
+}
+
+/// The kit piece of the ship, the same one the minimap marks the wreck with.
+pub(crate) const SHIP_PIECE: &str = "ship_mark";
 
 /// How the icon is posed at an instant.
 #[derive(Clone, Copy, Debug, PartialEq)]
