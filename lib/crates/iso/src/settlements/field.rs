@@ -1,5 +1,5 @@
 use std::collections::HashMap;
-use std::sync::OnceLock;
+use std::sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError};
 
 use super::catalog::{LayoutRules, SettlementCatalog, ZoneProfile, ZoneRole};
 use crate::grid::{WorldCoord, WorldRect};
@@ -414,6 +414,9 @@ impl Settlement {
     }
 }
 
+/// The settlement of each candidate site already looked at, or `None` where the site hosts none.
+type RaisedSites = HashMap<(i32, i32), Option<Arc<Settlement>>>;
+
 /// The settlements of a world: the field that lays them down and the blocks inside each one.
 #[derive(Clone, Debug)]
 pub struct WorldSettlements {
@@ -430,6 +433,8 @@ pub struct WorldSettlements {
     pub(super) road: u64,
     ground: Option<TerrainGenerator>,
     gate: OnceLock<Option<WorldCoord>>,
+    /// Every site resolved so far, shared by the clones the placement threads take.
+    raised: Arc<Mutex<RaisedSites>>,
 }
 
 impl WorldSettlements {
@@ -449,12 +454,15 @@ impl WorldSettlements {
             road: derive_seed(seed, ROAD_LABEL),
             ground: None,
             gate: OnceLock::new(),
+            raised: Arc::default(),
         }
     }
 
     /// The same field laid over the terrain `generator` raises.
     pub fn on_ground(mut self, generator: TerrainGenerator) -> Self {
         self.ground = Some(generator);
+        self.gate = OnceLock::new();
+        self.raised = Arc::default();
         self
     }
 
@@ -508,6 +516,7 @@ impl WorldSettlements {
     pub fn settlement_at(&self, x: i32, y: i32) -> Option<Settlement> {
         self.settlement_reaching(x, y)
             .filter(|settlement| settlement.zone_at(x, y).is_some())
+            .map(|settlement| Settlement::clone(&settlement))
     }
 
     /// The index of the zone owning column `(x, y)`, or `None` out in the wild.
@@ -517,7 +526,7 @@ impl WorldSettlements {
     }
 
     /// The settlement of the site of `(x, y)` when the column falls within its grid and margins.
-    fn settlement_reaching(&self, x: i32, y: i32) -> Option<Settlement> {
+    fn settlement_reaching(&self, x: i32, y: i32) -> Option<Arc<Settlement>> {
         let spacing = self.catalog.spacing;
         let (site_x, site_y) = (x.div_euclid(spacing), y.div_euclid(spacing));
         let (origin, cols, rows) = self.frame_of_site(site_x, site_y)?;
@@ -539,7 +548,7 @@ impl WorldSettlements {
 
     /// The zone of every column of `coords`, in the same order.
     pub fn zones_over(&self, coords: &[WorldCoord]) -> Vec<Option<usize>> {
-        let mut sites: HashMap<(i32, i32), Option<Settlement>> = HashMap::new();
+        let mut sites: RaisedSites = HashMap::new();
         let spacing = self.catalog.spacing;
         coords
             .iter()
@@ -565,7 +574,7 @@ impl WorldSettlements {
 
     /// Whether each column of `coords` is a column the main road of its settlement takes from the verge beside it.
     pub fn widenings_over(&self, coords: &[WorldCoord]) -> Vec<bool> {
-        let mut sites: HashMap<(i32, i32), Option<Settlement>> = HashMap::new();
+        let mut sites: RaisedSites = HashMap::new();
         let spacing = self.catalog.spacing;
         coords
             .iter()
@@ -698,7 +707,22 @@ impl WorldSettlements {
     }
 
     /// The settlement the candidate site `(site_x, site_y)` hosts, when it hosts one.
-    pub(super) fn settlement_of_site(&self, site_x: i32, site_y: i32) -> Option<Settlement> {
+    pub(super) fn settlement_of_site(&self, site_x: i32, site_y: i32) -> Option<Arc<Settlement>> {
+        let key = (site_x, site_y);
+        let known = self.raised_sites().get(&key).cloned();
+        known.unwrap_or_else(|| {
+            let raised = self.raise_site(site_x, site_y).map(Arc::new);
+            self.raised_sites().entry(key).or_insert(raised).clone()
+        })
+    }
+
+    /// The sites resolved so far, held only to look one up or to add one.
+    fn raised_sites(&self) -> MutexGuard<'_, RaisedSites> {
+        self.raised.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    /// Lays out the settlement of the candidate site `(site_x, site_y)` from the seed.
+    fn raise_site(&self, site_x: i32, site_y: i32) -> Option<Settlement> {
         let (origin, cols, rows) = self.frame_of_site(site_x, site_y)?;
         let layout = self.catalog.layout;
         let mut settlement = Settlement {

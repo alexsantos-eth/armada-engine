@@ -37,3 +37,5 @@ Las **lecciones** ([`iso::guide::Lesson`](../../crates/iso/src/guide/mod.md)) en
 - [`keys`](coach.rs), [`lesson_text`](coach.rs), [`lesson_lift`](coach.rs) — Lo que se pinta del teclado y el ratón, las palabras de una lección y cuánto sube su nota (`impl Game`).
 - [`keys_show`](keys.rs), [`action_of`](keys.rs), [`has_keys`](keys.rs) — La coreografía pura de las teclas; devuelve [`KeysShow`](keys.rs) con sus [`Cap`](keys.rs) y la cara del ratón ([`MouseFace`](keys.rs)).
 - [`update_guide`](view.rs), [`guide_chip`](view.rs), [`guide_close`](view.rs), [`close_guide`](view.rs), [`guides_to`](view.rs), [`collect_guide_mark`](view.rs) — Lo que hace en un fotograma (`impl Game`). Al completarla, el aviso «guía completa» aparta el resto de la interfaz mientras se ve.
+
+**Flecha de la nave:** `view.rs` señala la nave con `shop::SHIP_PIECE` (`ship_mark`), el mismo icono que el minimapa.

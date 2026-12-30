@@ -32,6 +32,7 @@ La tienda abierta no se guarda: solo la cartera (`systems.economy`) y lo que cam
 
 - [`MarketMark`](mark.rs) — Un mercado en pantalla: dónde reposa su icono, su lado y si el jugador lo tiene al alcance.
 - [`mark_pose`](mark.rs) — La pose del icono en un instante: sube y baja (`BOB_MS`), con fase propia por mercado, y late si está al alcance.
+- [`hand_piece`](mark.rs), `SHIP_PIECE` — La pieza de lo recolectable a mano: la nave del minimapa (`ship_mark`) sobre el naufragio y la mano (`harvest_mark`) en el resto; la guía usa la misma nave.
 - [`mark_side`](mark.rs), [`mark_rect`](mark.rs) — El lado según el ancho de casilla y el cuadrado que recibe el toque.
 
 ### `layout.rs`

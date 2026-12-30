@@ -278,9 +278,12 @@ fn in_woods<G: PlayerGround>(ground: &G, home: WorldCoord, woods: usize) -> bool
                 .iter()
                 .any(|obstacle| !obstacle.walkable && obstacle.height.is_some_and(|h| h >= 1.5));
             trees += usize::from(tall);
+            if trees >= woods {
+                return true;
+            }
         }
     }
-    trees >= woods
+    false
 }
 
 /// The animals of `kind` born in `chunk`: a few, on their ground.
@@ -313,6 +316,9 @@ pub fn spawn<G: PlayerGround>(
         if chance >= animal.chance || born.iter().any(|npc| npc.home == home) {
             continue;
         }
+        if !can_npc_stand(ground, home, None) {
+            continue;
+        }
         let on_ground = if animal.village {
             in_village(home.x, home.y)
         } else {
@@ -320,8 +326,7 @@ pub fn spawn<G: PlayerGround>(
                 .column_at(home.x, home.y)
                 .is_some_and(|column| column.surface == animal.surface)
         };
-        if !on_ground || !in_woods(ground, home, animal.woods) || !can_npc_stand(ground, home, None)
-        {
+        if !on_ground || !in_woods(ground, home, animal.woods) {
             continue;
         }
         let (Some(column), Ok(key)) = (ground.column_at(home.x, home.y), cell_key(home)) else {

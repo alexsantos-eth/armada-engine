@@ -144,6 +144,11 @@ pub(crate) fn shake_angle(age_ms: f64) -> f32 {
     SHAKE_DEGREES * left * phase.sin()
 }
 
+/// Whether a pose leaves what it draws where it was.
+pub(crate) fn rests(scale: (f32, f32), turn_deg: f32, offset: (f32, f32)) -> bool {
+    scale == (1.0, 1.0) && turn_deg == 0.0 && offset == (0.0, 0.0)
+}
+
 /// The screen-space matrix that draws around `pivot` scaled by `scale`, turned `turn_deg` clockwise.
 pub(crate) fn pose_matrix(
     screen: (f32, f32),

@@ -57,6 +57,8 @@ pub struct SpriteAtlas {
     frame_masks: HashMap<(u32, u32, u32, u32), CoverMask>,
     /// The one mesh every draw is built in: Macroquad copies its vertices into the batch.
     scratch: Mesh,
+    /// The welded corners of the glow in hand, kept so its storage is reused.
+    welded: Vec<GlowCorner>,
     /// The depth the draw in hand writes, while the depth pass is drawing.
     stamp: Option<DepthStamp>,
     /// What light at night is drawn with so it hides behind the scene, once the game loads it.
@@ -141,6 +143,7 @@ impl SpriteAtlas {
             glow_bound: false,
             glow_frame: None,
             glow_span: None,
+            welded: Vec::new(),
             scratch: Mesh {
                 vertices: Vec::new(),
                 indices: Vec::new(),
@@ -689,7 +692,8 @@ impl SpriteAtlas {
 
     /// Draws light of `colour` over `quads`, each a flat quad whose corners carry their own alpha.
     pub fn draw_glow(&mut self, quads: &[GlowQuad], colour: Color) {
-        if quads.is_empty() {
+        let screen = (f64::from(screen_width()), f64::from(screen_height()));
+        if quads.is_empty() || !glow_reaches(quads, screen) {
             return;
         }
         let (u, v) = self.white.unwrap_or((0.0, 0.0));
@@ -697,29 +701,19 @@ impl SpriteAtlas {
         self.begin_mesh(texture);
         let span = self.glow_span;
         let mesh = &mut self.scratch;
-        for quad in quads {
-            let first = mesh.vertices.len() as u16;
-            for (&(x, y), &alpha) in quad.corners.iter().zip(&quad.alphas) {
-                let mut corner = vertex(
-                    (x as f32, y as f32),
-                    (u, v),
-                    Color::new(colour.r, colour.g, colour.b, colour.a * alpha),
-                    (0.0, 0.0),
-                    crate::rendering::scene_material::SPRITE,
-                );
-                if let Some(span) = span {
-                    corner.normal = vec4(span.x, span.y, span.z, 0.0);
-                }
-                mesh.vertices.push(corner);
+        weld_glow(quads, &mut self.welded, &mut mesh.indices);
+        for &((x, y), alpha) in &self.welded {
+            let mut corner = vertex(
+                (x as f32, y as f32),
+                (u, v),
+                Color::new(colour.r, colour.g, colour.b, colour.a * alpha),
+                (0.0, 0.0),
+                crate::rendering::scene_material::SPRITE,
+            );
+            if let Some(span) = span {
+                corner.normal = vec4(span.x, span.y, span.z, 0.0);
             }
-            mesh.indices.extend_from_slice(&[
-                first,
-                first + 1,
-                first + 2,
-                first,
-                first + 2,
-                first + 3,
-            ]);
+            mesh.vertices.push(corner);
         }
         self.submit();
     }
@@ -1267,6 +1261,53 @@ pub enum DrawKind {
 pub struct GlowQuad {
     pub corners: [(f64, f64); 4],
     pub alphas: [f32; 4],
+}
+
+/// One corner of a glow: where it falls on screen and how opaque the light is there.
+type GlowCorner = ((f64, f64), f32);
+
+/// How many of the last corners a new one is matched against when a glow is welded.
+const WELD_REACH: usize = 6;
+
+/// Whether any of `quads` reaches into a screen of `size` pixels.
+fn glow_reaches(quads: &[GlowQuad], size: (f64, f64)) -> bool {
+    let (mut low, mut high) = ((f64::MAX, f64::MAX), (f64::MIN, f64::MIN));
+    for &(x, y) in quads.iter().flat_map(|quad| &quad.corners) {
+        low = (low.0.min(x), low.1.min(y));
+        high = (high.0.max(x), high.1.max(y));
+    }
+    high.0 >= 0.0 && high.1 >= 0.0 && low.0 <= size.0 && low.1 <= size.1
+}
+
+/// The index of `corner` in `corners`, reusing the first one or a recent one that is the same.
+fn weld_corner(corners: &mut Vec<GlowCorner>, corner: GlowCorner) -> u16 {
+    if corners.first() == Some(&corner) {
+        return 0;
+    }
+    let recent = corners.len().saturating_sub(WELD_REACH);
+    let found = corners[recent..].iter().rposition(|known| *known == corner);
+    let index = found.map_or(corners.len(), |at| recent + at);
+    if found.is_none() {
+        corners.push(corner);
+    }
+    index as u16
+}
+
+/// Fills `corners` and `indices` with the triangles of `quads`: shared corners once, no empty triangles.
+fn weld_glow(quads: &[GlowQuad], corners: &mut Vec<GlowCorner>, indices: &mut Vec<u16>) {
+    corners.clear();
+    indices.clear();
+    for quad in quads {
+        let mut at = [0u16; 4];
+        for (slot, corner) in at.iter_mut().zip(quad.corners.iter().zip(&quad.alphas)) {
+            *slot = weld_corner(corners, (*corner.0, *corner.1));
+        }
+        for [a, b, c] in [[at[0], at[1], at[2]], [at[0], at[2], at[3]]] {
+            if a != b && b != c && a != c {
+                indices.extend_from_slice(&[a, b, c]);
+            }
+        }
+    }
 }
 
 /// What a silhouette piece is made of: its screen corners, where each reads the art, and its darkness.

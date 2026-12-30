@@ -188,3 +188,4 @@ lib/src/rendering/lens*             | pr-tunic-dof
 lib/src/rendering/depth_of_field*   | pr-tunic-dof
 lib/assets/field/*                   | pr-decor-2x2
 lib/data/wfc.json                   | pr-decor-2x2
+lib/src/shop/*       | pr-ship-harvest

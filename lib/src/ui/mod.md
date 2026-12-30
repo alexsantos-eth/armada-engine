@@ -50,8 +50,17 @@ El HUD del minijuego espacial, con las piezas del kit (no inventa formas ni colo
   - Firma: `pub(crate) fn hex_rgb(value: &str) -> Option<[u8; 3]> {`
 - [`parse_manifest`](skin.rs) — Lee y comprueba el manifest: versión 1, escala positiva, todas las piezas y colores.
   - Firma: `pub(crate) fn parse_manifest(text: &str) -> Result<UiManifest, String> {`
-- [`ClaySkin`](skin.rs) — El kit cargado: manifest, paleta, textura por pieza y por ítem, y la fuente.
+- [`ClaySkin`](skin.rs) — El kit cargado: manifest, paleta, imagen ([`Art`](sheet.rs)) por pieza y por ítem, y la fuente.
 - [`ClaySkin::load`](skin.rs) — Carga el kit por la ruta de contenido del cliente, con un icono por cada id de ítem; `None` con un aviso si falta algo.
+
+### `sheet.rs`
+
+Al cargar, las imágenes del kit se juntan en páginas de 2048 de ancho (una tanda para las piezas y otra para los iconos). Así el HUD de siempre (mochila, brújula, reloj, palanca) sale en una llamada de dibujo en vez de una por imagen, que en un iPhone costaban hasta unos 3 ms de GPU por fotograma. Cada imagen repite su borde en un margen de 2 px para que la lectura suave no toque a la vecina; el guante, más grande que `LARGEST`, conserva su textura.
+
+- [`Art`](sheet.rs) — Una imagen del kit: la textura donde está y los píxeles que son suyos.
+- [`Art::part`](sheet.rs) — Un trozo de la imagen, dado desde su esquina, en píxeles de la textura.
+- [`gather`](sheet.rs) — Pone unas imágenes en las menos texturas en que caben.
+- `lay` reparte por filas, las más altas primero; `compose` pinta las páginas; `stamp` copia una imagen con su borde.
 
 ### `slice.rs`
 
@@ -80,6 +89,7 @@ El HUD del minijuego espacial, con las piezas del kit (no inventa formas ni colo
   - Firma: `pub(crate) fn fly_pose(age_ms: f64, from: (f32, f32), to: (f32, f32)) -> FlyPose {`
 - [`chop_angle`](motion.rs) — El vaivén de la herramienta del botón mientras se trabaja (`ac-chop`).
   - Firma: `pub(crate) fn chop_angle(age_ms: f64) -> f32 {`
+- [`rests`](motion.rs) — Si una pose deja lo que dibuja donde estaba: entonces `posed` no cambia de cámara, que obligaría a cortar el lote.
 - [`pose_matrix`](motion.rs) — La matriz que escala, gira y mueve lo que se dibuja alrededor de un pivote, en píxeles de pantalla.
   - Firma: `pub(crate) fn pose_matrix( screen: (f32, f32), pivot: (f32, f32), scale: (f32, f32), turn_deg: f32, offset: (f32, f32), ) -> Mat4 {`
 - [`BubblePose`](motion.rs), [`FlyPose`](motion.rs) — Las poses del globo y del número volador.
