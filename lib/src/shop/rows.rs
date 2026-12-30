@@ -204,7 +204,7 @@ fn tool_detail(tool: &iso::items::ToolDef, owned: u32) -> String {
 /// What a trade came to: the words for it and the money that moved.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct Traded {
-    /// «Vendiste Madera», «Compraste Pico de cobre».
+    /// «Vendiste Tronco», «Compraste Pico de cobre».
     pub(crate) text: String,
     pub(crate) coins: u64,
     /// Whether the player got the coins (a sale) or paid them (a purchase).

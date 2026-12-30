@@ -313,7 +313,7 @@
     },
     {
       "id": "fiber_net",
-      "name": "Red de fibra",
+      "name": "Red de hierba",
       "kind": "net",
       "tier": 1,
       "upgrade": {
