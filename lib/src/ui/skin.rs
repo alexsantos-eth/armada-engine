@@ -2,6 +2,8 @@ use std::collections::HashMap;
 
 use macroquad::prelude::*;
 
+use super::sheet::{Art, gather};
+
 /// The pieces the native HUD draws; the manifest must carry them all.
 pub(crate) const REQUIRED_PIECES: &[&str] = &[
     "hotbar",
@@ -218,12 +220,12 @@ pub(crate) fn parse_manifest(text: &str) -> Result<UiManifest, String> {
     Ok(manifest)
 }
 
-/// The loaded kit: the manifest, a texture per piece and per item, and the display face.
+/// The loaded kit: the manifest, a picture per piece and per item, and the display face.
 pub(crate) struct ClaySkin {
     pub(crate) manifest: UiManifest,
     pub(crate) palette: Palette,
-    pub(crate) pieces: HashMap<String, Texture2D>,
-    pub(crate) items: HashMap<String, Texture2D>,
+    pub(crate) pieces: HashMap<String, Art>,
+    pub(crate) items: HashMap<String, Art>,
     pub(crate) display: Font,
 }
 
@@ -253,15 +255,16 @@ impl ClaySkin {
         let palette = manifest.palette()?;
         let pieces_loaded = join_in_groups(manifest.pieces.iter().map(|(name, piece)| async {
             let path = path_of(&format!("content/{}", piece.file));
-            (name.clone(), load_texture(&path).await)
+            (name.clone(), load_image(&path).await)
         }))
         .await;
-        let mut pieces = HashMap::new();
+        let mut names = Vec::new();
+        let mut pictures = Vec::new();
         for (name, loaded) in pieces_loaded {
             match loaded {
-                Ok(texture) => {
-                    texture.set_filter(FilterMode::Linear);
-                    pieces.insert(name, texture);
+                Ok(picture) => {
+                    names.push(name);
+                    pictures.push(picture);
                 }
                 Err(err) => {
                     warn(format!("could not load the piece {name}: {err}"));
@@ -269,19 +272,18 @@ impl ClaySkin {
                 }
             }
         }
+        let pieces = names.into_iter().zip(gather(&pictures)).collect();
         let item_ids: Vec<String> = item_ids.collect();
         let items_loaded = join_in_groups(item_ids.into_iter().map(|id| {
             let path = path_of(&format!("content/{}/{id}.png", manifest.items));
-            async move { (id, load_texture(&path).await) }
+            async move { (id, load_image(&path).await) }
         }))
         .await;
-        let mut items = HashMap::new();
-        for (id, loaded) in items_loaded {
-            if let Ok(texture) = loaded {
-                texture.set_filter(FilterMode::Linear);
-                items.insert(id, texture);
-            }
-        }
+        let (ids, icons): (Vec<_>, Vec<_>) = items_loaded
+            .into_iter()
+            .filter_map(|(id, loaded)| Some((id, loaded.ok()?)))
+            .unzip();
+        let items = ids.into_iter().zip(gather(&icons)).collect();
         let display = match load_ttf_font(&path_of(DISPLAY_FONT)).await {
             Ok(font) => font,
             Err(err) => {
