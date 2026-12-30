@@ -82,8 +82,10 @@ pub(crate) const fn goal_of(step: GuideStep) -> Option<Goal> {
         GuideStep::Ship => Some(Goal::Ship),
         GuideStep::Sell => Some(Goal::Merchant(MerchantKind::Market)),
         GuideStep::Tool => Some(Goal::Merchant(MerchantKind::Smithy)),
-        GuideStep::Compass
-        | GuideStep::Clock
+        GuideStep::Clock
+        | GuideStep::Pickaxe
+        | GuideStep::Stone
+        | GuideStep::Compass
         | GuideStep::Gather
         | GuideStep::Build
         | GuideStep::Raid => None,
@@ -96,8 +98,10 @@ const fn icon_of(step: GuideStep) -> &'static str {
         GuideStep::Ship => "aileron",
         GuideStep::Sell => "mushroom",
         GuideStep::Tool => "flint_axe",
-        GuideStep::Compass => "compass",
         GuideStep::Clock => "clock",
+        GuideStep::Pickaxe => "stone_pickaxe",
+        GuideStep::Stone => "stone",
+        GuideStep::Compass => "compass",
         GuideStep::Gather => "wood",
         GuideStep::Build => crate::combat::BUILD_ICON,
         GuideStep::Raid => "bone",
@@ -123,6 +127,19 @@ pub(crate) fn edge_point(room: Rect, target: (f32, f32)) -> (f32, f32) {
 }
 
 impl Game {
+    /// Whether the player carries the stone a compass takes.
+    fn quarried(&self) -> bool {
+        let stone = self.building.entry("compass").map_or(0, |(_, entry)| {
+            entry
+                .cost
+                .iter()
+                .filter(|cost| cost.item == "stone")
+                .map(|cost| cost.amount)
+                .sum()
+        });
+        self.carried.inventory.count("stone") >= stone
+    }
+
     /// What the player has done of what the guide teaches.
     fn guide_facts(&self) -> GuideFacts {
         let goal = next_goal(&self.economy, &self.market, &self.carried);
@@ -136,8 +153,14 @@ impl Game {
                 .toolbelt
                 .best(ToolKind::Axe, &self.items)
                 .is_some(),
-            compassed: self.carried.toolbelt.count("compass") > 0,
             clocked: self.carried.toolbelt.count("clock") > 0,
+            picked: self
+                .carried
+                .toolbelt
+                .best(ToolKind::Pickaxe, &self.items)
+                .is_some(),
+            quarried: self.quarried(),
+            compassed: self.carried.toolbelt.count("compass") > 0,
             stocked: first.is_some_and(|level| affords(&self.carried.inventory, &level.cost)),
             built: !fight.structures().is_empty(),
             held: fight.raids.wave > 1,
