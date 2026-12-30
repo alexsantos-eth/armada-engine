@@ -38,7 +38,7 @@ Las teclas se leen por acciones de [`controls`](../controls/mod.md) (`controls::
 
 ### `session.rs` (`impl Game`)
 
-- [`step_combat`](session.rs) — Avanza la batalla los ticks del paso fijo y responde a cada `CombatEvent`.
+- [`step_combat`](session.rs) — Avanza la batalla los ticks del paso fijo (dándole el `Sky` del reloj para que las hordas salgan al cambiar de fase) y responde a cada `CombatEvent`.
 - [`update_level_menu`](session.rs) — El menú de mejora en un frame.
 - [`build_rows`](session.rs), [`press_builds`](session.rs), [`put_structure`](session.rs) — La lista de construir, lo que hace un toque en ella y colocar una defensa sin pagar (escenas).
 - [`draw_place_buttons`](session.rs) — El contorno y los botones de lo que se coloca.
