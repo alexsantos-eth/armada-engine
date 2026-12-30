@@ -486,15 +486,15 @@
       "run": "Hold %{key} while walking to run",
       "jump": "Press %{key} to jump",
       "air_jump": "Press %{key} again in the air to flip",
-      "harvest": "Next to something, hold %{key} to gather it",
-      "trade": "Next to the stall, press %{key} to open it",
+      "harvest": "Next to something, hold %{key} or the red button to gather it",
+      "trade": "Next to the stall, press %{key} or the red button to open it",
       "look": "Drag with the right button to look around and zoom with the wheel",
-      "pack": "Press %{key} to open the backpack",
-      "builds": "Press %{key} to see what you can build",
-      "place": "Press %{key} to build where you stand",
-      "owned": "Press %{key} to see its upgrades",
-      "map": "Press %{key} to see the map",
-      "clock": "Press %{key} to see the time"
+      "pack": "Click the backpack or press %{key} to open it",
+      "builds": "Click the backpack or press %{key} to see what you can build",
+      "place": "Click the green button or press %{key} to build",
+      "owned": "Click the arrow or press %{key} to see its upgrades",
+      "map": "Click the compass or press %{key} to see the map",
+      "clock": "Click the clock or press %{key} to see the time"
     },
     "touch": {
       "walk": "Slide your finger on the screen to walk",

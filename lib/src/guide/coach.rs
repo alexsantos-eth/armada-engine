@@ -2,11 +2,10 @@ use iso::guide::{Guide, LESSONS, Lesson, Lessons};
 use iso::harvest::HarvestStatus;
 use iso::projection::GridPoint;
 use iso::services::{AudioService, NormalizedInput, SoundEvent};
-use macroquad::math::Rect;
 use macroquad::prelude::{screen_height, screen_width};
 
 use super::glove::{Gesture, GloveShow, Stage, glove_show};
-use super::keys::{KeysShow, Place, action_of, has_keys, keys_show};
+use super::keys::{KeysShow, action_of, has_keys, keys_show};
 use crate::controls;
 use crate::game::Game;
 use crate::ui::{HudLayout, PackLayout, PackTab};
@@ -122,7 +121,7 @@ impl Game {
             return false;
         }
         if self.menu_open() {
-            return touch && lesson == Lesson::Builds && self.clay_hud.inventory_open;
+            return lesson == Lesson::Builds && self.clay_hud.inventory_open;
         }
         if self.placing_shown() {
             let placing = self.combat.placing.as_ref();
@@ -201,11 +200,19 @@ impl Game {
         });
     }
 
-    /// How the glove shows `lesson`, on the very button it is about.
+    /// How the glove shows `lesson`, on the very button it is about; without touch, only what is clicked.
     fn gesture_of(&self, lesson: Lesson, size: (f32, f32)) -> Option<Gesture> {
         let slots = self.carried.inventory.capacity();
-        let hud = || HudLayout::new(size.0, size.1, slots, true);
+        let touch = self.touch.visible();
+        let hud = || HudLayout::new(size.0, size.1, slots, touch);
         Some(match lesson {
+            Lesson::Harvest if !touch => Gesture::Keep(hud().action?),
+            Lesson::Trade if !touch => Gesture::Tap(hud().action?),
+            Lesson::Walk | Lesson::Run | Lesson::Jump | Lesson::AirJump | Lesson::Look
+                if !touch =>
+            {
+                return None;
+            }
             Lesson::Walk => Gesture::Drag { run: false },
             Lesson::Run => Gesture::Drag { run: true },
             Lesson::Jump => Gesture::Second { twice: false },
@@ -233,17 +240,6 @@ impl Game {
         iso::i18n::tr_with(&format!("guide.keys.{}", lesson.key()), &[("key", &key)])
     }
 
-    /// The button of the screen that does the same as the key of `lesson`.
-    fn button_of(&self, lesson: Lesson, size: (f32, f32)) -> Option<Rect> {
-        let hud = HudLayout::new(size.0, size.1, self.carried.inventory.capacity(), false);
-        match lesson {
-            Lesson::Map => Some(hud.compass),
-            Lesson::Clock => Some(hud.clock),
-            Lesson::Pack | Lesson::Builds => hud.backpack,
-            _ => None,
-        }
-    }
-
     /// What the guide shows of the keyboard and the mouse this frame, without touch controls.
     pub(crate) fn keys(&self) -> Option<KeysShow> {
         let lesson = self.lesson_shown().filter(|_| !self.touch.visible())?;
@@ -251,16 +247,12 @@ impl Game {
             return None;
         }
         let size = (screen_width(), screen_height());
-        let place = Place {
-            foot: (size.0 / 2.0, size.1 - self.lesson_lift() - NOTE_ROOM),
-            beside: self.button_of(lesson, size),
-            width: size.0,
-        };
+        let foot = (size.0 / 2.0, size.1 - self.lesson_lift() - NOTE_ROOM);
         let age_ms = self.guide.coach.age_ms;
         Some(keys_show(
             lesson,
             age_ms,
-            place,
+            foot,
             controls::label,
             controls::down,
         ))
@@ -277,7 +269,7 @@ impl Game {
 
     /// What the glove shows this frame.
     pub(crate) fn glove(&self) -> Option<GloveShow> {
-        let lesson = self.lesson_shown().filter(|_| self.touch.visible())?;
+        let lesson = self.lesson_shown()?;
         if self.toasts.clears_hud() {
             return None;
         }

@@ -3,15 +3,7 @@ use iso::guide::LESSONS;
 use super::*;
 
 const SCREEN: (f32, f32) = (1200.0, 760.0);
-
-/// The place of the keys at the foot of the screen, or beside `beside`.
-fn place(beside: Option<Rect>) -> Place {
-    Place {
-        foot: (SCREEN.0 / 2.0, SCREEN.1 - 100.0),
-        beside,
-        width: SCREEN.0,
-    }
-}
+const FOOT: (f32, f32) = (600.0, 660.0);
 
 /// What is printed on the main key of `action` by default.
 fn label(action: Action) -> String {
@@ -22,7 +14,7 @@ fn label(action: Action) -> String {
 
 /// What is shown of `lesson` at `ms` to who presses nothing.
 fn shown(lesson: Lesson, ms: f64) -> KeysShow {
-    keys_show(lesson, ms, place(None), label, |_| false)
+    keys_show(lesson, ms, FOOT, label, |_| false)
 }
 
 #[test]
@@ -62,21 +54,11 @@ fn no_key_covers_another() {
 
 #[test]
 fn the_keys_follow_the_player_once_they_press_one() {
-    let show = keys_show(Lesson::Walk, 100.0, place(None), label, |action| {
+    let show = keys_show(Lesson::Walk, 100.0, FOOT, label, |action| {
         action == Action::MoveRight
     });
     let pressed: Vec<bool> = show.caps.iter().map(|cap| cap.pressed).collect();
     assert_eq!(pressed, [false, false, false, true]);
-}
-
-#[test]
-fn a_key_stands_beside_its_button_towards_the_middle() {
-    let key =
-        |button| keys_show(Lesson::Map, 0.0, place(Some(button)), label, |_| false).caps[0].rect;
-    let right = Rect::new(1130.0, 100.0, 56.0, 56.0);
-    let left = Rect::new(14.0, 14.0, 56.0, 56.0);
-    assert!(key(right).right() < right.x);
-    assert!(key(left).x > left.right());
 }
 
 #[test]

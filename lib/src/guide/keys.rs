@@ -10,10 +10,9 @@ const WALKS: [Action; 4] = [
     Action::MoveDown,
     Action::MoveRight,
 ];
-/// The side of a key with one letter, the gap between two and the one to the button a key is beside.
+/// The side of a key with one letter and the gap between two.
 const SIDE: f32 = 46.0;
 const GAP: f32 = 6.0;
-const BESIDE: f32 = 12.0;
 /// What a letter of a word adds to its key, what goes around the word and the widest a key gets.
 const LETTER: f32 = 9.0;
 const AROUND: f32 = 28.0;
@@ -60,16 +59,6 @@ pub(crate) struct KeysShow {
     pub(crate) caps: Vec<Cap>,
     pub(crate) mouse: Option<(Rect, MouseFace)>,
     pub(crate) alpha: f32,
-}
-
-/// Where the keys go on the screen.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub(crate) struct Place {
-    /// The middle of the screen and the line they stand on.
-    pub(crate) foot: (f32, f32),
-    /// The button of the screen that does the same, if there is one, and the width of the screen.
-    pub(crate) beside: Option<Rect>,
-    pub(crate) width: f32,
 }
 
 /// The action `lesson` teaches with a key; `None` for the ones that take several or the mouse.
@@ -182,19 +171,10 @@ fn walk_caps(
     caps
 }
 
-/// The key of `action` at `place`: over the note, or beside the button that does the same.
-fn cap_rect(label: &str, place: Place) -> Rect {
+/// The key with `label` on it, over the note.
+fn cap_rect(label: &str, foot: (f32, f32)) -> Rect {
     let long = wide(label);
-    let Some(button) = place.beside else {
-        return Rect::new(place.foot.0 - long / 2.0, place.foot.1 - SIDE, long, SIDE);
-    };
-    let middle = button.center();
-    let left = if middle.x > place.width / 2.0 {
-        button.x - BESIDE - long
-    } else {
-        button.right() + BESIDE
-    };
-    Rect::new(left, middle.y - SIDE / 2.0, long, SIDE)
+    Rect::new(foot.0 - long / 2.0, foot.1 - SIDE, long, SIDE)
 }
 
 /// The mouse `t` milliseconds into a look: it drags with its right button and then turns its wheel.
@@ -213,23 +193,23 @@ fn mouse(t: f64, foot: (f32, f32)) -> (Rect, MouseFace) {
     (rect, face)
 }
 
-/// What is shown of `lesson` after `age_ms`: the keys play until the player holds one, and then follow them.
+/// What `lesson` shows standing on `foot`: the keys play until the player holds one, and then follow them.
 pub(crate) fn keys_show(
     lesson: Lesson,
     age_ms: f64,
-    place: Place,
+    foot: (f32, f32),
     label: impl Fn(Action) -> String,
     down: impl Fn(Action) -> bool,
 ) -> KeysShow {
     let mut caps = match (lesson, action_of(lesson)) {
         (Lesson::Look, _) => Vec::new(),
-        (Lesson::Walk, _) => walk_caps(false, age_ms, place.foot, &label),
-        (Lesson::Run, _) => walk_caps(true, age_ms, place.foot, &label),
+        (Lesson::Walk, _) => walk_caps(false, age_ms, foot, &label),
+        (Lesson::Run, _) => walk_caps(true, age_ms, foot, &label),
         (_, None) => Vec::new(),
         (_, Some(action)) => {
             let label = label(action);
             let cap = Cap {
-                rect: cap_rect(&label, place),
+                rect: cap_rect(&label, foot),
                 label,
                 pressed: plays(lesson, age_ms),
             };
@@ -243,7 +223,7 @@ pub(crate) fn keys_show(
     }
     KeysShow {
         caps: caps.into_iter().map(|(_, cap)| cap).collect(),
-        mouse: (lesson == Lesson::Look).then(|| mouse(age_ms, place.foot)),
+        mouse: (lesson == Lesson::Look).then(|| mouse(age_ms, foot)),
         alpha: (age_ms / FADE_MS).clamp(0.0, 1.0) as f32,
     }
 }
