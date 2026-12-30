@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
-"""Packs the normal maps into content/images/atlas-normals.png, laid out like atlas.png.
+"""Packs the normal maps into the atlas pages, under the colour of each page.
 
-    pack-normals.py <rasterized_dir> <manifest.json> <atlas-normals.png>
+    pack-normals.py <rasterized_dir> <manifest.json> <atlas.png>
 
 The rasterizer leaves each normal map in `<rasterized_dir>/normals/<id>.png`, the same size as
 the sprite `<rasterized_dir>/<id>.png`. A sprite's atlas frame is its opaque bounding box, so each
 map is cut to the same box and pasted at the same place, at half resolution: a normal changes
-slowly across a face, and the atlas is the one texture that costs memory on a phone. The shader
-reads it with the sprite's own UVs.
+slowly across a face, and the atlas is the one texture that costs memory on a phone. A page holds
+`rows` rows of colour and, under them, the normals of those rows at half size: the normal of the
+colour texel (x, y) is the texel (x / 2, rows + y / 2), so the shader finds it from the sprite's own
+UVs (u / 2, 2/3 + v / 2) on every page.
 
 Alpha is the flag "this sprite has normals": 255 over the whole frame (colours are spread a few
 pixels past the silhouette so filtering never blends in black), 0 everywhere else. A sprite
@@ -20,7 +22,8 @@ import sys
 import numpy as np
 from PIL import Image, ImageFilter
 
-SCALE = 2          # the normal atlas is 1/SCALE of the colour atlas on each side
+SCALE = 2          # a page's normals are 1/SCALE of its colour on each side
+PAGE_ROWS = 2730   # colour rows of a full page (ATLAS_PAGE_ROWS in iso::assets)
 BLEED = 3          # half-resolution pixels the colours are spread past the silhouette
 
 
@@ -97,16 +100,28 @@ def widen_sheets(folder, images):
     return done
 
 
+def page_path(atlas, page):
+    """The file of page `page` of the atlas at `atlas`: the atlas itself, then `-1`, `-2` beside it."""
+    if page == 0:
+        return atlas
+    stem, extension = os.path.splitext(atlas)
+    return "%s-%d%s" % (stem, page, extension)
+
+
 def main():
     folder, manifest_path, target = sys.argv[1:4]
     images = os.path.dirname(os.path.abspath(target))
     with open(manifest_path, encoding="utf-8") as file:
         manifest = json.load(file)
-    size = manifest["atlasSize"]
-    atlas = Image.new("RGBA", (-(-size["width"] // SCALE), -(-size["height"] // SCALE)), (0, 0, 0, 0))
+    height = manifest["atlasSize"]["height"]
+    count = max(1, -(-height // PAGE_ROWS))
+    pages = [Image.open(page_path(target, page)).convert("RGBA") for page in range(count)]
+    rows = [page.height * 2 // 3 for page in pages]
     packed = 0
     for entry in manifest["entries"]:
         name = entry["id"]
+        if "texture" in entry:
+            continue
         normals = os.path.join(folder, "normals", name + ".png")
         sprite = os.path.join(folder, name + ".png")
         if not (os.path.exists(normals) and os.path.exists(sprite)):
@@ -123,11 +138,14 @@ def main():
         small = (-(-cut.width // SCALE), -(-cut.height // SCALE))
         cut = cut.resize(small, Image.LANCZOS)
         flat = bleed(cut, BLEED)
-        left, top = frame["x"] // SCALE, frame["y"] // SCALE
-        atlas.paste(flat.convert("RGBA"), (left, top))
+        page = frame["y"] // PAGE_ROWS
+        left = frame["x"] // SCALE
+        top = rows[page] + (frame["y"] - page * PAGE_ROWS) // SCALE
+        pages[page].paste(flat.convert("RGBA"), (left, top))
         packed += 1
-    atlas.save(target)
-    print("Normal atlas: %s (%dx%d, %d sprites)" % (target, atlas.width, atlas.height, packed))
+    for number, page in enumerate(pages):
+        page.save(page_path(target, number))
+    print("Atlas pages: %d, with normals for %d sprites" % (count, packed))
     print("Sheets given normals: %d" % widen_sheets(folder, images))
 
 

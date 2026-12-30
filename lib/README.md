@@ -240,7 +240,7 @@ El script solo necesita un Python con Pillow (el `.venv/` de `lib/` ya lo trae; 
 Todas las fuentes son PNG.
 
 El script reescala los PNG a 320 px por tile de mundo (`scripts/rasterize.py`) y
-después compila y ejecuta `pack_atlas`, que empaqueta `content/images/atlas.png` (4096 px de ancho) con
+después compila y ejecuta `pack_atlas`, que empaqueta `content/images/atlas.png`, `atlas-1.png`… (páginas de 4096 px de ancho) con
 su `content/json/assets.manifest.json`. Las hojas de poses del jugador no caben en el atlas sin perder
 detalle, así que se cortan celda a celda y cada hoja recibe su textura,
 `content/images/player-16_<hoja>.png`, con su rejilla descrita en el manifiesto (esquema 2); las hojas son las
@@ -253,6 +253,9 @@ cada sprite y un patrón recortado deja de repetir—, así que `content/images/
 el manifiesto existen, y el cliente avisa por consola si falta
 `assets/shadow/white.png`, el cuadrado blanco del que se dibujan las sombras sin
 cambiar de textura.
+
+Los móviles cargan una copia de todo a mitad de tamaño (`content/images/lite/`, `content/json/assets.lite.json`), que
+`build-atlas.sh` genera al final con `scripts/lite-atlas.py`; qué pasa cuando el arte crece está en `docs/ASSET-PIPELINE.md`.
 
 `cargo run --bin remeasure_atlas -- content/json/assets.manifest.json content/images/atlas.png .`
 reescribe la geometría de un atlas ya empaquetado sin rasterizar nada.

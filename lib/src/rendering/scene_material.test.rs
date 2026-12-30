@@ -146,17 +146,31 @@ fn a_degenerate_sun_falls_back_to_overhead() {
     assert_eq!(sun_uniform(Vec3::ZERO).truncate(), Vec3::Z);
 }
 
-/// `pack-normals.py` lays the normal atlas out like the sprite atlas at half the size, which is
-/// what lets the shader read both with the same UVs.
+/// `pack-normals.py` puts each page's normals under its colour at half the size, which is what lets the
+/// shader find them from the sprite's own UVs: the colour takes two thirds of the page.
 #[test]
-fn the_normal_atlas_is_the_sprite_atlas_at_half_the_size() {
+fn every_atlas_page_holds_its_colour_in_the_top_two_thirds() {
     let root = env!("CARGO_MANIFEST_DIR");
-    let (width, height) = image::image_dimensions(format!("{root}/content/images/atlas.png"))
-        .expect("the sprite atlas");
-    let normals = image::image_dimensions(format!("{root}/{NORMAL_ATLAS_SOURCE}"))
-        .expect("the normal atlas: run scripts/build-atlas.sh");
+    let json = include_str!("../../content/json/assets.manifest.json");
+    let manifest: iso::assets::AssetManifest = serde_json::from_str(json).expect("the manifest");
 
-    assert_eq!(normals, (width.div_ceil(2), height.div_ceil(2)));
+    for page in 0..iso::assets::atlas_page_count(manifest.atlas_size.height) {
+        let path = iso::assets::atlas_page_path(&manifest.atlas, page);
+        let size = image::image_dimensions(format!("{root}/{path}"))
+            .expect("an atlas page: run scripts/build-atlas.sh");
+        assert_eq!(
+            size,
+            (
+                iso::assets::ATLAS_PAGE_WIDTH,
+                iso::assets::ATLAS_PAGE_HEIGHT
+            )
+        );
+        assert_eq!(size.1 * 2, iso::assets::ATLAS_PAGE_ROWS * 3);
+        assert!(
+            size.0.max(size.1) <= 4096,
+            "{path} is over the smallest GPU texture limit"
+        );
+    }
 }
 
 /// The shader tests `normal.x` against one half to skip the normal map, and an atlas sprite carries

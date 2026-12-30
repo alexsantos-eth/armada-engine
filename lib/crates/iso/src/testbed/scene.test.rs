@@ -350,3 +350,9 @@ fn a_scene_can_hand_the_player_extra_tools() {
         parse_scene(r#"{ "tools": ["bone_axe"], "steps": [{ "shot": "a.png" }] }"#).unwrap();
     assert_eq!(scene.tools, ["bone_axe"]);
 }
+
+#[test]
+fn a_scene_draws_with_the_full_artwork_unless_it_asks_for_the_lite_one() {
+    assert!(!parse_scene("{}").unwrap().lite);
+    assert!(parse_scene(r#"{"lite": true}"#).unwrap().lite);
+}

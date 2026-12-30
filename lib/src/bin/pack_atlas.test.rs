@@ -23,7 +23,7 @@ fn trim_keeps_a_fully_transparent_image_as_it_is() {
 
 #[test]
 fn shelve_places_left_to_right_then_wraps_to_a_new_shelf() {
-    let places = shelve([(100, 50), (4090, 10), (50, 20)].into_iter());
+    let places = shelve([(100, 50), (4086, 10), (50, 20)].into_iter());
     assert_eq!(places, vec![(1, 1), (1, 52), (1, 63)]);
 }
 
@@ -31,6 +31,35 @@ fn shelve_places_left_to_right_then_wraps_to_a_new_shelf() {
 fn shelve_keeps_a_sprite_that_exactly_fills_the_width() {
     let places = shelve([(4094, 33), (1, 1)].into_iter());
     assert_eq!(places, vec![(1, 1), (1, 35)]);
+}
+
+#[test]
+fn shelve_starts_a_new_page_rather_than_cross_a_page_boundary() {
+    let tall = ATLAS_PAGE_ROWS - 2 * PADDING - 100;
+    let places = shelve([(100, tall), (4000, 200), (50, 50)].into_iter());
+    assert_eq!(places[0], (1, 1));
+    assert_eq!(places[1], (1, ATLAS_PAGE_ROWS + PADDING));
+    assert_eq!(places[2], (4002, ATLAS_PAGE_ROWS + PADDING));
+}
+
+#[test]
+fn save_pages_cuts_the_stack_into_pages_with_room_for_the_normals() {
+    let dir = std::env::temp_dir().join(format!("armada-pages-{}", std::process::id()));
+    fs::create_dir_all(&dir).expect("temp dir");
+    let height = ATLAS_PAGE_ROWS + 101;
+    let mut stacked = RgbaImage::new(ATLAS_WIDTH, height);
+    stacked.put_pixel(0, ATLAS_PAGE_ROWS, Rgba([1, 2, 3, 255]));
+    save_pages(&stacked, height, &dir.join("atlas.png"));
+    let first = image::open(dir.join("atlas.png"))
+        .expect("page 0")
+        .to_rgba8();
+    let second = image::open(dir.join("atlas-1.png"))
+        .expect("page 1")
+        .to_rgba8();
+    assert_eq!(first.dimensions(), (ATLAS_WIDTH, 4095));
+    assert_eq!(second.dimensions(), (ATLAS_WIDTH, ATLAS_PAGE_HEIGHT));
+    assert_eq!(second.get_pixel(0, 0), &Rgba([1, 2, 3, 255]));
+    fs::remove_dir_all(&dir).expect("clean up");
 }
 
 #[test]
