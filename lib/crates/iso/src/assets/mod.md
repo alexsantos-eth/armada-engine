@@ -72,6 +72,24 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 - [`sway_cut`](layout.rs) — La parte de `band`, una pieza de `layout`, por encima o por debajo de la línea horizontal en `cut`.
   - Firma: `pub fn sway_cut( band: SpriteBand, layout: SpriteLayout, cut: f64, shear: f64, top: bool, ) -> Option<SpriteBand> {`
 
+### `lite.rs`
+
+El arte a mitad de tamaño que carga un móvil: `scripts/lite-atlas.py` lo empaqueta y `content/json/assets.lite.json`
+dice dónde cayó cada sprite. Lo demás (tinta, anclas, poses) es del manifiesto, que mide en casillas y no en píxeles.
+
+#### Funciones y métodos
+
+- [`wants_lite_atlas`](lite.rs) — Si toca cargar el arte a mitad de tamaño: en un móvil, o donde la GPU no puede juntar las páginas del atlas completo en una textura.
+  - Firma: `pub fn wants_lite_atlas(phone: bool, full_height: u32, limit: u32) -> bool {`
+
+- [`lighten_manifest`](lite.rs) — El manifiesto con cada marco llevado al arte ligero, o el id de la primera entrada que ese arte no tiene.
+  - Firma: `pub fn lighten_manifest(mut manifest: AssetManifest, lite: &LiteAtlas) -> Result<AssetManifest, String> {`
+
+#### Tipos
+
+- [`LiteAtlas`](lite.rs) — La copia a mitad de tamaño: el fichero de su primera página, sus filas y el marco o la hoja de cada id.
+- [`LiteSheet`](lite.rs) — Una hoja de poses a mitad de tamaño: su textura y el tamaño de una celda.
+
 ### `manifest.rs`
 
 #### Funciones y métodos

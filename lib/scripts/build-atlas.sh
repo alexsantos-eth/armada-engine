@@ -16,6 +16,8 @@
 #      linear filtering leaves no dark fringe along the silhouettes.
 #   3. Pack the normal maps that sit beside the sprites (normal.png in each asset's folder) into
 #      the atlas pages, under the colour of each page at half the size (scripts/pack-normals.py).
+#   3b. Pack the same artwork again at half size, for phones, into content/images/lite/ and
+#      content/json/assets.lite.json (scripts/lite-atlas.py).
 #   4. Copy the baked cloud shadow pattern into content/images/cloud-shadow.png. It is not
 #      packed as anything the artwork asks for; the packer trims every sprite's transparent
 #      border, and a trimmed pattern no longer tiles (see src/cloud_shadows.rs).
@@ -82,6 +84,9 @@ echo "Bleeding the sprite edges..."
 
 echo "Packing the normal maps..."
 "$python" scripts/pack-normals.py "$tmp_dir" content/json/assets.manifest.json content/images/atlas.png
+
+echo "Packing the half-size artwork for phones..."
+"$python" scripts/lite-atlas.py content/json/assets.manifest.json content/images/atlas.png content/images/lite content/json/assets.lite.json
 
 echo "Copying the cloud shadow pattern..."
 mkdir -p content/images

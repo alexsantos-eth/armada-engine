@@ -288,6 +288,9 @@ Las pisadas de los NPCs suenan en `step_npcs` (`frame.rs`): guarda `Npc::footfal
 - [`client_path`](state.rs) — De dónde se pide el manifiesto, según la plataforma (dos definiciones con `#[cfg]`): `./` en WASM; en nativo, la ruta tal cual si existe junto al CWD (desarrollo), y desde `Contents/Resources` del bundle cuando corre dentro de un `.app` (`crate::app`).
   - Firma: `fn client_path(path: &str) -> String {`
 
+- [`fitting_manifest`](state.rs) — El manifiesto que toca cargar: el completo, o sobre el arte a mitad de tamaño en un móvil (puntero táctil o escena con `lite`) y donde la GPU no puede juntar las páginas del completo. Si al arte ligero le falta un sprite, avisa y carga el completo.
+  - Firma: `fn fitting_manifest(manifest: AssetManifest, phone: bool, limit: u32) -> AssetManifest {`
+
 **Lista de construir:** `Game::building` guarda `data/building.json` ya validado; `state.rs` lo carga después del combate y dice a los items lo que devuelve cada cosa al destruirla.
 
 **Surtido:** al abrir un mercado, `shop.rs` copia en la sesión lo que vende ese edificio (`EconomyCatalog::shelf`); un taller abre con el surtido vacío y sus familias de herramientas.

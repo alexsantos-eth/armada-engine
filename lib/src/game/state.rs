@@ -56,6 +56,23 @@ pub(crate) fn client_path(path: &str) -> String {
     crate::app::asset_path(path)
 }
 
+/// `manifest`, over the half-size artwork on a `phone` or where the GPU's texture `limit` calls for it.
+fn fitting_manifest(manifest: AssetManifest, phone: bool, limit: u32) -> AssetManifest {
+    if !iso::assets::wants_lite_atlas(phone, manifest.atlas_size.height, limit) {
+        return manifest;
+    }
+    let lite: iso::assets::LiteAtlas =
+        serde_json::from_str(include_str!("../../content/json/assets.lite.json"))
+            .expect("lite atlas is valid JSON");
+    match iso::assets::lighten_manifest(manifest.clone(), &lite) {
+        Ok(light) => light,
+        Err(id) => {
+            eprintln!("warning: the lite artwork has no {id}; the full one is loaded instead");
+            manifest
+        }
+    }
+}
+
 /// The composed game: world, player, camera, artwork and the save in flight.
 pub(crate) struct Game {
     pub(crate) manager: ChunkManager,
@@ -296,9 +313,12 @@ impl Game {
         let manifest_json = include_str!("../../content/json/assets.manifest.json");
         let manifest: AssetManifest =
             serde_json::from_str(manifest_json).expect("asset manifest is valid JSON");
+        let texture_limit = crate::assets::sprites::max_texture_size();
+        let phone = coarse_pointer() || scene.is_some_and(|scene| scene.lite);
+        let manifest = fitting_manifest(manifest, phone, texture_limit);
         validate_manifest(&manifest).expect("asset manifest validates");
         let page_count = iso::assets::atlas_page_count(manifest.atlas_size.height);
-        let grid = iso::assets::atlas_grid(page_count, crate::assets::sprites::max_texture_size());
+        let grid = iso::assets::atlas_grid(page_count, texture_limit);
         let stitched = grid.map(|(columns, rows)| {
             crate::assets::sprites::empty_texture(
                 columns * iso::assets::ATLAS_PAGE_WIDTH,

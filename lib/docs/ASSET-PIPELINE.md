@@ -295,9 +295,32 @@ scripts/build-atlas.sh
    siempre viene del `.json` al lado (o es 1x1x1 por defecto); la tinta se mide de la silueta
    opaca sobre el lienzo declarado — el canvas del asset para los ordinarios, el borde de la
    obra para las reflexiones (`reflection`).
-3. `content/images/cloud-shadow.png` (el patrón de las nubes) se copia tal cual al empaquetar;
+3. `scripts/lite-atlas.py` vuelve a empaquetar todo a mitad de tamaño para los móviles (ver abajo).
+4. `content/images/cloud-shadow.png` (el patrón de las nubes) se copia tal cual al empaquetar;
    es un PNG commiteado, no se genera en el empaquetado, porque el empaquetador recorta el
    borde transparente de cada sprite y un patrón recortado dejaría de repetir.
+
+#### El arte de los móviles y qué pasa cuando crece
+
+Un móvil dibuja una casilla a unos 176 px y el atlas guarda 320, así que carga una copia a mitad de tamaño:
+`content/images/lite/` (atlas y hojas) con los marcos en `content/json/assets.lite.json`. Ocupa la
+cuarta parte de la memoria de la GPU y el atlas cabe en una sola página de 4096 px, es decir, un lote en
+cualquier GPU. La elige `iso::assets::wants_lite_atlas`: puntero táctil, o un escritorio cuya GPU no puede
+juntar las páginas del atlas completo en una textura. Una escena la pide con `"lite": true`.
+
+Los bloques de suelo pierden en la copia el bisel de un texel de su contorno, que a mitad de tamaño dibujaba
+una línea en cada unión.
+
+Cuando el arte crezca:
+
+- `build-atlas.sh` dice cuánto ocupa la página ligera y avisa al pasar del 95 %.
+- Si no cabe en una, abre otra y manda a ella lo que menos se dibuja (`SELDOM` en `lite-atlas.py`: escombros,
+  torretas y defensas). Donde la textura máxima es de 8192 px o más, las páginas se juntan y sigue habiendo un
+  lote; solo las GPU de 4096 px cambian de textura, y solo cuando se dibuja algo de la segunda página.
+- El límite es de cuatro páginas ligeras (juntas en 8192 px): un test de `iso::assets::lite` falla si se
+  pasa, y ahí toca cargar por bioma o por momento del juego en vez de todo al arrancar.
+- Las hojas de animación pesan más que el atlas y cada una es su textura: una herramienta, un ayudante o un
+  enemigo nuevo suma memoria aunque el atlas no se mueva.
 
 El atlas y `content/` están commiteados: Netlify no regenera nada. Si cambias un sprite o un
 modelo, regenera el atlas, commitea `atlas.png` + manifiesto y recompila (`cargo build`): el

@@ -254,5 +254,8 @@ el manifiesto existen, y el cliente avisa por consola si falta
 `assets/shadow/white.png`, el cuadrado blanco del que se dibujan las sombras sin
 cambiar de textura.
 
+Los móviles cargan una copia de todo a mitad de tamaño (`content/images/lite/`, `content/json/assets.lite.json`), que
+`build-atlas.sh` genera al final con `scripts/lite-atlas.py`; qué pasa cuando el arte crece está en `docs/ASSET-PIPELINE.md`.
+
 `cargo run --bin remeasure_atlas -- content/json/assets.manifest.json content/images/atlas.png .`
 reescribe la geometría de un atlas ya empaquetado sin rasterizar nada.

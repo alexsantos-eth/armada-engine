@@ -470,6 +470,9 @@ pub struct Scene {
     /// Whether the touch controls are on, as on a phone: the inventory is then the backpack and its panel.
     #[serde(default)]
     pub touch: bool,
+    /// Draws with the half-size artwork a phone loads.
+    #[serde(default)]
+    pub lite: bool,
     /// Keeps the loading screen over the world at this share of the load (0 to 1).
     #[serde(default)]
     pub downloading: Option<f32>,
