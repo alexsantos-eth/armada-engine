@@ -196,9 +196,10 @@ impl Game {
                 let stands = self.standing_of(entity);
                 let ship = matches!(stands, Some((StructureKind::Ship, _)));
                 let ours = stands.is_some() || entity.is_built();
-                (ours && (ship || far <= REACH)).then_some((far, entity, stands))
+                let raisable = far <= REACH && self.kind_has_levels(stands);
+                (ours && (ship || far <= REACH)).then_some(((!raisable, far), entity, stands))
             })
-            .min_by(|a, b| a.0.total_cmp(&b.0))
+            .min_by(|a, b| a.0.0.cmp(&b.0.0).then(a.0.1.total_cmp(&b.0.1)))
             .map(|(_, entity, stands)| Owned {
                 id: entity.id().to_owned(),
                 cell: WorldCoord {
@@ -212,10 +213,14 @@ impl Game {
             })
     }
 
+    /// Whether a thing standing as `stands` has levels to show.
+    fn kind_has_levels(&self, stands: Option<(StructureKind, u8)>) -> bool {
+        stands.is_some_and(|(kind, _)| self.combat.catalog.structure(kind).levels.len() > 1)
+    }
+
     /// Whether `one` has levels to show.
     fn has_levels(&self, one: &Owned) -> bool {
-        one.stands
-            .is_some_and(|(kind, _)| self.combat.catalog.structure(kind).levels.len() > 1)
+        self.kind_has_levels(one.stands)
     }
 
     /// Its share of a frame: looks for what is in reach and takes what is pressed in the dialog of its levels.
