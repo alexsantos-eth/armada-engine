@@ -37,6 +37,8 @@ pub(crate) enum Gesture {
     Look,
     /// Taps a button.
     Tap(Rect),
+    /// Holds a button down.
+    Keep(Rect),
 }
 
 /// The screen the glove moves on.
@@ -257,16 +259,20 @@ fn look(t: f64, stage: Stage) -> GloveShow {
     }
 }
 
-/// A finger that taps the button at `button`, with its hand towards the middle of the screen.
-fn tap(button: Rect, t: f64, stage: Stage) -> GloveShow {
-    let t = t % TAP_MS;
+/// A finger that taps `button`, or `keeps` it down, with its hand towards the middle of the screen.
+fn tap(button: Rect, keeps: bool, t: f64, stage: Stage) -> GloveShow {
+    let t = t % if keeps { HOLD_MS } else { TAP_MS };
     let middle = button.center();
     let at = (middle.x, middle.y + button.h * 0.12);
     let beside = hand_side(stage.size.1) * HAND_BESIDE;
     GloveShow {
         hands: vec![Hand {
             at,
-            press: dip(t, TAP_DOWN, TAP_UP),
+            press: if keeps {
+                dip(t, (200.0, 380.0), (1800.0, 2000.0))
+            } else {
+                dip(t, TAP_DOWN, TAP_UP)
+            },
             left: at.0 + beside > stage.size.0,
             above: at.1 + beside > stage.size.1,
         }],
@@ -284,7 +290,8 @@ pub(crate) fn glove_show(gesture: Gesture, age_ms: f64, stage: Stage) -> Option<
         Gesture::Second { twice } => second(twice, age_ms, stage),
         Gesture::Hold => hold(age_ms, stage),
         Gesture::Look => look(age_ms, stage),
-        Gesture::Tap(button) => tap(button, age_ms, stage),
+        Gesture::Tap(button) => tap(button, false, age_ms, stage),
+        Gesture::Keep(button) => tap(button, true, age_ms, stage),
     };
     Some(GloveShow {
         side: hand_side(stage.size.1),

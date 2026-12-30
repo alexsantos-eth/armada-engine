@@ -15,7 +15,7 @@ const KEY: f32 = 14.0;
 const INSET: f32 = 10.0;
 
 /// The piece of a key: `accent` stands out, `held` is sunk.
-const fn key_piece(accent: bool, held: bool) -> &'static str {
+pub(super) const fn key_piece(accent: bool, held: bool) -> &'static str {
     match (accent, held) {
         (true, true) => "key_accent_pressed",
         (true, false) => "key_accent",

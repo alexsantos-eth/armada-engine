@@ -258,11 +258,9 @@ impl Game {
         if let Some(lesson) = self.lesson_shown().filter(|_| !self.menu_open()) {
             return Some(GuideChip {
                 icon: "hand",
-                text: iso::i18n::tr(&format!("guide.touch.{}", lesson.key())),
+                text: self.lesson_text(lesson),
                 age_ms: self.guide.coach.age_ms,
-                lift: self
-                    .place_layout()
-                    .map_or(0.0, |buttons| screen_height() - buttons.turn.y),
+                lift: self.lesson_lift(),
             });
         }
         let step = self.guide_step_shown()?;
