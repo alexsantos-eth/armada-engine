@@ -123,8 +123,8 @@ const float FIRE_SHAPING = 2.0;
 const float AIM_RANGE = 0.6;
 const vec3 FIRE_COLOUR = vec3(1.0, 0.45, 0.04);
 const float FIRE_TINT = 10.0;
-const float FIRE_HEAT = 0.53;
-const float FIRE_HEAT_SHEET = 0.1;
+const float FIRE_HEAT = 0.42;
+const float FIRE_HEAT_SHEET = 0.08;
 const float WATER_TILT = 3.2;
 
 const float SOFT = 6.0;
@@ -305,9 +305,11 @@ vec3 light_by(vec3 colour, vec3 n, bool terrain, float gain, float heat) {
     float facing = 0.0;
     float warmth = 0.0;
     if (FireOn > 0.5) {
-        vec3 aim = (texture2D(FireAim, screen / ScreenSize).rgb * 255.0 - 128.0) / 127.0;
-        facing = dot(n, aim) * AIM_RANGE;
-        warmth = dot(n, aim * vec3(1.0, 1.0, 0.35)) * AIM_RANGE;
+        vec4 lamps = texture2D(FireAim, screen / ScreenSize);
+        vec3 aim = (lamps.rgb * 255.0 - 128.0) / 127.0;
+        float above = terrain ? 0.0 : lamps.a * max(n.z, 0.0);
+        facing = (dot(n, aim) + above) * AIM_RANGE;
+        warmth = (dot(n, aim * vec3(1.0, 1.0, 0.35)) + above) * AIM_RANGE;
     }
     float rim = max(dot(n, MOON_DIR), 0.0);
     rim = Moon * rim * rim * (terrain ? MOON_RIM_GROUND : MOON_RIM);

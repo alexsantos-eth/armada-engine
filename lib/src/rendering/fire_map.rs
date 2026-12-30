@@ -26,8 +26,14 @@ const BLOOM_FALLOFF: f32 = 9.0;
 /// The samples of the falloff table.
 const STEPS: usize = 256;
 
+/// How soon the pool of a fire lets a warm face keep its colour through the grade's night.
+const EMBER_REACH: f32 = 8.0;
+
+/// How much of a window's light lands on what stands up from above, so it shows on tops and edges.
+const PANE_TOP: f32 = 0.5;
+
 /// A light of no strength, in the map of directions.
-const NO_AIM: [u8; 4] = [128, 128, 128, 255];
+const NO_AIM: [u8; 4] = [128, 128, 128, 0];
 
 /// How a lamp fades with the squared share of its reach.
 #[derive(Clone, Copy, Default)]
@@ -52,6 +58,23 @@ impl Fade {
             halo: (-squared * HALO_FALLOFF).exp(),
             bloom: (-squared * BLOOM_FALLOFF).exp(),
         }
+    }
+}
+
+/// The light of a lit window or door: it falls on what stands in front, never on its own wall.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct PaneLight {
+    /// Where it shines from, how strong and how far.
+    pub lamp: FireLight,
+    /// The unit way out of the wall, on the screen measured in tiles.
+    pub out: Vec2,
+}
+
+impl PaneLight {
+    /// How much of its light goes `away`: none back into the wall, all of it straight out.
+    fn share(&self, away: Vec2) -> f32 {
+        let ahead = away.normalize_or_zero().dot(self.out).clamp(0.0, 1.0);
+        ahead * (2.0 - ahead)
     }
 }
 
@@ -95,12 +118,17 @@ impl FireMap {
         &self.glow
     }
 
-    /// Paints the light that shapes faces, thrown by `lamps` over a `screen` of `tile`s.
-    pub fn paint_aim(&mut self, lamps: &[FireLight], screen: (f32, f32), tile: (f32, f32)) {
-        if lamps.is_empty() {
+    /// Paints the light that shapes faces, thrown by `lamps` and `panes` over a `screen` of `tile`s.
+    pub fn paint_aim(
+        &mut self,
+        (lamps, panes): (&[FireLight], &[PaneLight]),
+        screen: (f32, f32),
+        tile: (f32, f32),
+    ) {
+        if lamps.is_empty() && panes.is_empty() {
             return;
         }
-        let field = aim_field(lamps, screen, tile, &self.fades);
+        let field = aim_field((lamps, panes), screen, tile, &self.fades);
         let texels = self.aim_image.get_image_data_mut();
         for (texel, aim) in texels.iter_mut().zip(&field) {
             *texel = aim_texel(*aim);
@@ -108,18 +136,18 @@ impl FireMap {
         self.aim.update(&self.aim_image);
     }
 
-    /// Paints the glow of `lamps`, whose bloom ignores the phase's `response`.
+    /// Paints the glow of `lamps`, whose bloom ignores the phase's `response`, and the reach of `panes`.
     pub fn paint_glow(
         &mut self,
-        lamps: &[FireLight],
+        (lamps, panes): (&[FireLight], &[PaneLight]),
         screen: (f32, f32),
         tile: (f32, f32),
         response: f32,
     ) {
-        if lamps.is_empty() {
+        if lamps.is_empty() && panes.is_empty() {
             return;
         }
-        let field = glow_field(lamps, screen, tile, response, &self.fades);
+        let field = glow_field((lamps, panes), screen, tile, response, &self.fades);
         let texels = self.glow_image.get_image_data_mut();
         for (texel, glow) in texels.iter_mut().zip(&field) {
             *texel = glow_texel(*glow);
@@ -134,21 +162,26 @@ fn byte(share: f32) -> u8 {
 }
 
 /// The colour that stands for the light `aim`; no light is exactly [`NO_AIM`].
-fn aim_texel(aim: Vec3) -> [u8; 4] {
-    if aim == Vec3::ZERO {
+fn aim_texel(aim: Vec4) -> [u8; 4] {
+    if aim == Vec4::ZERO {
         return NO_AIM;
     }
     let channel = |v: f32| (128.0 + (v / AIM_RANGE).clamp(-1.0, 1.0) * 127.0).round() as u8;
-    [channel(aim.x), channel(aim.y), channel(aim.z), 255]
+    [
+        channel(aim.x),
+        channel(aim.y),
+        channel(aim.z),
+        byte(aim.w / AIM_RANGE),
+    ]
 }
 
-/// The colour that stands for a pool, a halo and a bloom.
-fn glow_texel(glow: Vec3) -> [u8; 4] {
+/// The colour that stands for a pool, a halo, a bloom and how far a warm face keeps its colour.
+fn glow_texel(glow: Vec4) -> [u8; 4] {
     [
         byte(glow.x / WASH_RANGE),
         byte(glow.y / WASH_RANGE),
         byte(glow.z / BLOOM_RANGE),
-        255,
+        byte(glow.w),
     ]
 }
 
@@ -186,14 +219,14 @@ fn each_lit(
     }
 }
 
-/// The light on each texel, summed over `lamps`: `dot(normal, field)` is what a face takes.
+/// The light on each texel, summed: `dot(normal, field.xyz)` is what a face takes; `w` skips the ground.
 fn aim_field(
-    lamps: &[FireLight],
+    (lamps, panes): (&[FireLight], &[PaneLight]),
     screen: (f32, f32),
     tile: (f32, f32),
     fades: &[Fade],
-) -> Vec<Vec3> {
-    let mut field = vec![Vec3::ZERO; FIRE_MAP_SIDE * FIRE_MAP_SIDE];
+) -> Vec<Vec4> {
+    let mut field = vec![Vec4::ZERO; FIRE_MAP_SIDE * FIRE_MAP_SIDE];
     for lamp in lamps.iter().take(MAX_FIRE_LIGHTS) {
         each_lit(lamp, screen, tile, fades, |index, away, fade| {
             let towards = vec3(
@@ -201,25 +234,39 @@ fn aim_field(
                 -(away.x - away.y),
                 FIRE_HEIGHT * std::f32::consts::SQRT_2,
             );
-            field[index] += towards.normalize() * fade.face * lamp.intensity;
+            field[index] += (towards.normalize() * fade.face * lamp.intensity).extend(0.0);
+        });
+    }
+    for pane in panes {
+        each_lit(&pane.lamp, screen, tile, fades, |index, away, fade| {
+            let light = fade.face * pane.lamp.intensity * pane.share(away);
+            let towards = vec2(-(away.x + away.y), -(away.x - away.y)).normalize_or_zero();
+            field[index] += vec4(towards.x, towards.y, 0.0, PANE_TOP) * light;
         });
     }
     field
 }
 
-/// The pool, the halo and the bloom on each texel: the strongest lamp's, never their sum.
+/// The pool, the halo, the bloom and the warmth kept on each texel: the strongest light's, never a sum.
 fn glow_field(
-    lamps: &[FireLight],
+    (lamps, panes): (&[FireLight], &[PaneLight]),
     screen: (f32, f32),
     tile: (f32, f32),
     response: f32,
     fades: &[Fade],
-) -> Vec<Vec3> {
-    let mut field = vec![Vec3::ZERO; FIRE_MAP_SIDE * FIRE_MAP_SIDE];
+) -> Vec<Vec4> {
+    let mut field = vec![Vec4::ZERO; FIRE_MAP_SIDE * FIRE_MAP_SIDE];
     for lamp in lamps.iter().take(MAX_FIRE_LIGHTS) {
         each_lit(lamp, screen, tile, fades, |index, _, fade| {
             let glow = vec3(fade.wash, fade.halo, fade.bloom / response.max(1e-3));
-            field[index] = field[index].max(glow * lamp.intensity);
+            let glow = glow * lamp.intensity;
+            field[index] = field[index].max(glow.extend((glow.x * EMBER_REACH).min(1.0)));
+        });
+    }
+    for pane in panes {
+        each_lit(&pane.lamp, screen, tile, fades, |index, away, fade| {
+            let kept = fade.wash * pane.lamp.intensity * pane.share(away) * EMBER_REACH;
+            field[index].w = field[index].w.max(kept.min(1.0));
         });
     }
     field

@@ -4,7 +4,9 @@ use iso::windows::Opening;
 
 use crate::assets::sprites::{GlowQuad, SpriteDraw, ground_key};
 use crate::effects::fire::{FireSpot, colour, sort_key};
+use crate::lighting::fire_light::{FireLight, NIGHT_RESPONSE};
 use crate::lighting::shadow_view::GROUND_SHADOW_LAYER;
+use crate::rendering::fire_map::PaneLight;
 
 /// The tone of the pane, and of the bloom round it, as `0xRRGGBB`: the bloom is the more orange.
 const PANE_TONE: u32 = 0xffc25a;
@@ -32,6 +34,13 @@ const WINDOW_STRENGTH: f32 = 0.3;
 /// The patch is cut in this many strips across and rows along, so its sides fade a little.
 const COLUMNS: usize = 8;
 const ROWS: usize = 6;
+
+/// How far the light of a door and of a window reaches what stands in front, in tiles.
+const DOOR_REACH: f32 = 2.1;
+const WINDOW_REACH: f32 = 1.6;
+/// How strong that light is next to a campfire's.
+const DOOR_LIGHT: f32 = 1.0;
+const WINDOW_LIGHT: f32 = 0.8;
 
 /// A lit opening of a building standing on `spot`.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -84,6 +93,53 @@ pub fn collect(
                 .hidden_by_scene(glow.own),
         );
     }
+}
+
+/// The light the openings in `glows` throw on what stands in front, `night` of the way into the night.
+pub fn pane_lights(
+    glows: &[WindowGlow],
+    projection: ProjectionConfig,
+    night: f32,
+) -> Vec<PaneLight> {
+    let night = night.clamp(0.0, 1.0);
+    if night <= 0.0 {
+        return Vec::new();
+    }
+    let frame = Frame {
+        projection,
+        box_height: projection.elevation_step.unwrap_or(projection.tile_height),
+    };
+    glows
+        .iter()
+        .map(|glow| {
+            let opening = &glow.window;
+            let root = (glow.spot.x + opening.at.x, glow.spot.y + opening.at.y);
+            let from = frame.at(root.0, root.1, glow.spot.ground + opening.tall / 2.0);
+            let ahead = frame.at(
+                root.0 + opening.out.x,
+                root.1 + opening.out.y,
+                glow.spot.ground + opening.tall / 2.0,
+            );
+            let out = macroquad::prelude::vec2(
+                ((ahead.0 - from.0) / projection.tile_width) as f32,
+                ((ahead.1 - from.1) / projection.tile_height) as f32,
+            );
+            let (reach, light) = if opening.door {
+                (DOOR_REACH, DOOR_LIGHT)
+            } else {
+                (WINDOW_REACH, WINDOW_LIGHT)
+            };
+            PaneLight {
+                lamp: FireLight {
+                    x: from.0 as f32,
+                    y: from.1 as f32,
+                    intensity: NIGHT_RESPONSE * light * night,
+                    radius: reach,
+                },
+                out: out.normalize_or_zero(),
+            }
+        })
+        .collect()
 }
 
 /// The direction along the wall, on the grid, perpendicular to the way out.

@@ -67,8 +67,7 @@ uniform float HazeFocus;
 
 const FRAGMENT_BODY: &str = r#"
 const vec3 BLOOM_COLOUR = vec3(1.0, 0.78, 0.18);
-const float EMBER_REACH = 8.0;
-const float EMBER_GAIN = 0.2;
+const float EMBER_GAIN = 0.14;
 const float WASH_RANGE = 0.5;
 const float BLOOM_RANGE = 1.5;
 const float BLOOM_GAIN = 0.2;
@@ -84,11 +83,11 @@ void main() {
         colour = mix(colour, texture2D(Texture, seen + ailGhost()).rgb, 0.34 * Ails.z);
     }
     colour = lensTone(colour, focus);
-    vec3 fires = vec3(0.0);
+    vec4 fires = vec4(0.0);
     if (FireOn > 0.5) {
-        fires = texture2D(FireGlow, vec2(uv.x, 1.0 - uv.y)).rgb * vec3(WASH_RANGE, WASH_RANGE, BLOOM_RANGE);
+        fires = texture2D(FireGlow, vec2(uv.x, 1.0 - uv.y)) * vec4(WASH_RANGE, WASH_RANGE, BLOOM_RANGE, 1.0);
     }
-    float ember = Moon * smoothstep(0.3, 0.8, colour.r - colour.b) * min(fires.x * EMBER_REACH, 1.0);
+    float ember = Moon * smoothstep(0.3, 0.8, colour.r - colour.b) * fires.w;
     float luma = dot(colour, vec3(0.299, 0.587, 0.114));
     colour = mix(vec3(luma), colour, Saturation);
     float tone = dot(colour, vec3(0.299, 0.587, 0.114));

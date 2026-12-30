@@ -19,7 +19,9 @@ La luz de los fuegos se calcula una vez por texel de dos mapas pequeños (96 × 
 - **Dirección** (`FireAim`, solo de noche): la suma de los vectores hacia cada lámpara, tan largos como fuerte es su luz. `dot(normal, vector)` da lo mismo que sumar las lámparas una a una. El shader de escena aclara con él las caras y tiñe de naranja las que miran al fuego (`FIRE_TINT`); el suelo no se tiñe (ya tiene su mancha) y las hojas de poses, como el jugador, solo un poco (`FIRE_HEAT_SHEET`), porque la llama flotante va siempre con él.
 - **Brillo** (`FireGlow`, a cualquier hora con fuegos a la vista): mancha, halo y bloom, cada uno el de la lámpara más fuerte, nunca la suma. El grado lo lee una vez. Como el tinte de noche apaga el rojo, el grado devuelve el calor a los píxeles muy naranjas que caen dentro de la mancha (`ember`).
 
-Sin fuegos no se pinta ni se lee nada (`FireOn`).
+Las ventanas y puertas encendidas (`PaneLight`) entran en los mismos mapas, pero solo alumbran hacia fuera de su muro (`out`). Lo que tienen delante les da la espalda a la cámara, así que parte de su luz cae desde arriba (`PANE_TOP`, el alfa del mapa de dirección) y se ve en copas y cantos. El suelo no la recibe: su mancha recta la dibuja `effects/windows.rs`. El alfa del mapa de brillo guarda cuánto conserva su color una cara cálida.
+
+Sin luces no se pinta ni se lee nada (`FireOn`).
 
 - [`FireMap::new`](fire_map.rs) — Dos mapas a oscuras.
 - [`FireMap::aim`](fire_map.rs) y [`FireMap::glow`](fire_map.rs) — Las texturas de dirección y de brillo.

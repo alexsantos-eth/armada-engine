@@ -6,7 +6,7 @@ El dominio también es dueño del **reloj del frame** (`clock.rs`): cuánto cuen
 
 Existe para que la forma del frame se pueda leer de un vistazo y para que añadir una etapa nueva sea editar un solo archivo.
 
-Antes de dibujar, el fotograma pinta los mapas de luz de los fuegos (`fire_map`). Las luces del fotograma incluyen las del combate (`fight_lamps`) y la presentación recibe lo que siente el jugador (`combat.feeling.lens`). El fotograma pinta las barras del combate bajo el HUD (`draw_combat_bars`) y, sobre él, los menús del combate (`draw_combat`) y al final los toasts. Con el menú de mejora abierto ningún otro botón recibe el toque, ni el toque que eligió la mejora (`Front::took_press`). `B` abre la lista de construir y `1`–`4` eligen su fila.
+Antes de dibujar, el fotograma pinta los mapas de luz de los fuegos y las ventanas (`fire_map`). Las luces del fotograma incluyen las del combate (`fight_lamps`) y la presentación recibe lo que siente el jugador (`combat.feeling.lens`). El fotograma pinta las barras del combate bajo el HUD (`draw_combat_bars`) y, sobre él, los menús del combate (`draw_combat`) y al final los toasts. Con el menú de mejora abierto ningún otro botón recibe el toque, ni el toque que eligió la mejora (`Front::took_press`). `B` abre la lista de construir y `1`–`4` eligen su fila.
 El HUD no recibe ninguna nota de texto: con la mochila llena avisa la propia mochila sacudiéndose.
 
 Las teclas se leen por acciones de [`controls`](../controls/mod.md) (`controls::pressed`, `controls::down`), nunca por `KeyCode`; las que nombra este documento son las de por defecto.
