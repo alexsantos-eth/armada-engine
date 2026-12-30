@@ -77,3 +77,7 @@ Esta sección cubre las funciones y constantes internas de producción. Describe
 
 - [`OUTPUT_CAPACITY`](persistence.rs) — Tope del búfer de lectura del FFI (32 MiB).
   - Declaración: `const OUTPUT_CAPACITY: usize = 32 * 1024 * 1024;`
+
+## Guardado online (Supabase)
+
+`web/cloud-save.js` sincroniza `localStorage["saves/iso_save.json"]` con la tabla `saves` de Supabase (`supabase/schema.sql`, una fila por usuario con RLS) sin tocar el código Rust. Solo actúa con `?keep` y con `url` y `anonKey` rellenos en `web/cloud-config.js`. Entra con login anónimo y guarda la sesión en `saves/iso_cloud_session`. Al cargar descarga la partida remota si es más reciente que la local (`saves/iso_save_at`), con un tope de 4 s. Cada escritura local sube la partida a los 5 s, o al ocultar la pestaña. Gana la más reciente. Hay que activar el inicio de sesión anónimo en el panel de Supabase.
