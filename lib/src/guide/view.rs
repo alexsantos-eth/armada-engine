@@ -183,7 +183,7 @@ impl Game {
             if self.guide.guide.step.is_none() {
                 let icon = ToastIcon::Item(icon_of(step).to_owned());
                 let text = iso::i18n::tr("guide.done");
-                self.toasts.push(Toast::new(icon, text).clearing_hud());
+                self.toasts.push(Toast::new(icon, text));
             }
             return;
         }

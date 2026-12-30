@@ -54,6 +54,7 @@ fn row(enabled: bool, note: Option<&'static str>) -> ShopRow {
         icon: "wood".to_owned(),
         name: "Log".to_owned(),
         detail: String::new(),
+        needs: Vec::new(),
         coins: 3,
         enabled,
         note: note.map(str::to_owned),

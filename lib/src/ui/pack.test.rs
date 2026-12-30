@@ -130,3 +130,12 @@ fn a_list_that_does_not_fit_takes_two_columns_and_no_row_touches_another() {
     }
     assert!(list_rows(0, area, list_shape(0, 260.0, (64.0, 46.0))).is_empty());
 }
+
+#[test]
+fn a_press_on_a_slot_finds_its_number() {
+    let pack = PackLayout::new(800.0, 600.0, 6, 2);
+    let at = pack.slots[3].center();
+    assert_eq!(pack.slot_at(at.x, at.y), Some(3));
+    assert_eq!(pack.slot_at(-5.0, -5.0), None);
+    assert!(pack.info.y >= pack.slots[5].bottom());
+}

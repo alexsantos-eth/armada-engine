@@ -19,7 +19,7 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 
 #### Reexportaciones
 
-- [`run`](frame_loop.rs) — El bucle principal: corre el juego hasta que el jugador pide salir.
+- [`run`](frame_loop.rs) — El bucle principal: corre el juego hasta que el jugador pide salir; con un toast a la vista el HUD se aparta, salvo la mochila abierta.
   - Firma: `pub(crate) use frame_loop::run;`
 
 ### `frame_loop.rs`

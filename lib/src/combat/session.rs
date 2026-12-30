@@ -209,7 +209,7 @@ impl Game {
             CombatEvent::RaidNears { wave } => {
                 let text = iso::i18n::tr_with("raid.nears", &[("wave", &wave.to_string())]);
                 self.toasts
-                    .push(Toast::new(ToastIcon::Item(RAID_ICON.to_owned()), text).clearing_hud());
+                    .push(Toast::new(ToastIcon::Item(RAID_ICON.to_owned()), text));
                 self.hear(SoundEvent::RaidHorn, 0.45);
             }
             CombatEvent::RaidStarts { king, .. } => {
@@ -217,19 +217,15 @@ impl Game {
                 if king {
                     let text = iso::i18n::tr("raid.king");
                     let icon = ToastIcon::Item(RAID_ICON.to_owned());
-                    self.toasts
-                        .push(Toast::new(icon, text).warning().clearing_hud());
+                    self.toasts.push(Toast::new(icon, text).warning());
                 }
             }
             CombatEvent::RaidCleared { wave, coins } => {
                 self.wallet.earn(u64::from(coins));
                 let text = iso::i18n::tr_with("raid.cleared", &[("wave", &wave.to_string())]);
                 let icon = ToastIcon::Item(RAID_ICON.to_owned());
-                self.toasts.push(
-                    Toast::new(icon, text)
-                        .with_coins(u64::from(coins), true)
-                        .clearing_hud(),
-                );
+                self.toasts
+                    .push(Toast::new(icon, text).with_coins(u64::from(coins), true));
                 self.hear(SoundEvent::RaidCleared, 1.0);
                 self.unsaved_changes = true;
             }

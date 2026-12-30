@@ -4,6 +4,7 @@ use macroquad::prelude::*;
 use super::draw::{draw_icon, draw_label, draw_piece, rgb, sunk, sunk_while, text_width};
 use super::frame::ShopFrame;
 use super::skin::ClaySkin;
+use super::tally::{TALLY_ICON, draw_tallies};
 use super::text::{Align, draw_text_in, draw_text_pair};
 use crate::shop::{MarketMark, ShopLayout, ShopRow, Tab, mark_pose, mark_rect};
 use iso::i18n::tr;
@@ -113,7 +114,6 @@ fn draw_row(skin: &ClaySkin, row: &ShopRow, rect: Rect, selected: bool) {
 fn draw_row_body(skin: &ClaySkin, row: &ShopRow, rect: Rect, selected: bool, held: bool) {
     let ink = rgb(skin.palette.ink, 1.0);
     let umber = rgb(skin.palette.umber, 1.0);
-    let red = rgb(skin.palette.red, 1.0);
     let piece = if held {
         "shop_row_pressed"
     } else {
@@ -130,26 +130,20 @@ fn draw_row_body(skin: &ClaySkin, row: &ShopRow, rect: Rect, selected: bool, hel
     let right = rect.x + rect.w - 16.0;
     let width = coin_width(skin, &price, COIN_SIDE);
     let room = text_room(right, width, text_x);
-    draw_text_pair(
-        skin,
-        (&row.name, 24.0, ink),
-        (&row.detail, 17.0, umber),
-        Rect::new(text_x, rect.y + 4.0, room, rect.h - 10.0),
-    );
-    let mut top = rect.y + (rect.h - COIN_SIDE) / 2.0;
-    if let Some(note) = row.note.as_deref().filter(|_| !row.enabled) {
-        let note_width = text_width(skin, note, 17.0);
-        draw_label(
+    if row.needs.is_empty() {
+        draw_text_pair(
             skin,
-            note,
-            (right - note_width, rect.y + 5.0),
-            17.0,
-            red,
-            red,
-            0.0,
+            (&row.name, 24.0, ink),
+            (&row.detail, 17.0, umber),
+            Rect::new(text_x, rect.y + 4.0, room, rect.h - 10.0),
         );
-        top = rect.y + rect.h - COIN_SIDE - 5.0;
+    } else {
+        let name = Rect::new(text_x, rect.y + 4.0, room, rect.h - TALLY_ICON - 16.0);
+        draw_text_in(skin, (&row.name, 24.0), name, Align::Left, (ink, ink, 0.0));
+        let line = rect.y + rect.h - TALLY_ICON - 9.0;
+        draw_tallies(skin, &row.needs, (text_x, line));
     }
+    let top = rect.y + (rect.h - COIN_SIDE) / 2.0;
     coin_and_text(skin, &price, (right - width, top), COIN_SIDE, ink);
 }
 

@@ -64,11 +64,10 @@ impl super::Toasts {
 }
 
 #[test]
-fn an_alert_toast_clears_the_hud_until_it_is_gone() {
+fn any_toast_clears_the_hud_until_it_is_gone() {
     let mut toasts = Toasts::default();
-    toasts.push(Toast::new(ToastIcon::Item("wood".into()), "a"));
     assert!(!toasts.clears_hud());
-    toasts.push(Toast::new(ToastIcon::Item("wood".into()), "b").clearing_hud());
+    toasts.push(Toast::new(ToastIcon::Item("wood".into()), "a"));
     assert!(toasts.clears_hud());
     toasts.advance(LIFE_MS + 1.0);
     assert!(!toasts.clears_hud());

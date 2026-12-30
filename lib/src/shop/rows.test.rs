@@ -127,6 +127,7 @@ fn choosing_a_row_trades_and_says_so() {
         icon: String::new(),
         name: offer.tool.clone(),
         detail: String::new(),
+        needs: Vec::new(),
         coins: u64::from(offer.coins),
         enabled: true,
         note: None,
@@ -221,7 +222,8 @@ fn a_workshop_shelves_its_families_and_the_basics_and_upgrades_what_is_carried()
     assert_eq!(upgrades.len(), 1, "the net is for the net loft");
     assert_eq!(upgrades[0].icon, "bone_axe");
     assert!(upgrades[0].enabled);
-    assert_eq!(upgrades[0].detail, "3 Bone, 4 Log");
+    let tally: Vec<String> = upgrades[0].needs.iter().map(Price::tally).collect();
+    assert_eq!(tally, ["3/3", "4/4"]);
 }
 
 #[test]
@@ -240,6 +242,7 @@ fn choosing_an_upgrade_swaps_the_tool_and_says_so() {
         icon: "bone_axe".to_owned(),
         name: String::new(),
         detail: String::new(),
+        needs: Vec::new(),
         coins: 20,
         enabled: true,
         note: None,

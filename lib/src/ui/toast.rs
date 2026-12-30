@@ -32,8 +32,6 @@ pub(crate) struct Toast {
     pub(crate) coins: Option<(u64, bool)>,
     pub(crate) kind: ToastKind,
     pub(crate) age_ms: f64,
-    /// Whether the rest of the interface steps aside while it shows.
-    pub(crate) clears_hud: bool,
 }
 
 impl Toast {
@@ -44,14 +42,7 @@ impl Toast {
             coins: None,
             kind: ToastKind::Info,
             age_ms: 0.0,
-            clears_hud: false,
         }
-    }
-
-    /// The same toast, with the rest of the interface hidden while it shows.
-    pub(crate) const fn clearing_hud(mut self) -> Self {
-        self.clears_hud = true;
-        self
     }
 
     /// The same toast with coins at its end.
@@ -109,9 +100,9 @@ impl Toasts {
         self.list.retain(|toast| toast.age_ms < LIFE_MS);
     }
 
-    /// Whether a toast on screen asks for the rest of the interface to step aside.
+    /// Whether a toast is on screen: the rest of the interface steps aside while any shows.
     pub(crate) fn clears_hud(&self) -> bool {
-        self.list.iter().any(|toast| toast.clears_hud)
+        !self.list.is_empty()
     }
 
     pub(crate) fn iter(&self) -> impl Iterator<Item = &Toast> {

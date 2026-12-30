@@ -42,6 +42,17 @@ impl ItemRarity {
         }
     }
 
+    /// The i18n key of its name.
+    pub fn label_key(self) -> &'static str {
+        match self {
+            Self::Common => "rarity.common",
+            Self::Uncommon => "rarity.uncommon",
+            Self::Rare => "rarity.rare",
+            Self::Epic => "rarity.epic",
+            Self::Legendary => "rarity.legendary",
+        }
+    }
+
     /// The three tones of the sparks it throws when picked up (lit top, left side, right side), vivid versions.
     pub fn spark_tones(self) -> [u32; 3] {
         match self {
