@@ -6,6 +6,7 @@ use super::menu_draw::draw_preview;
 use super::pack::PackLayout;
 use super::shop::centred;
 use super::skin::ClaySkin;
+use super::tally::{TALLY_GAP, TALLY_ICON, draw_tally, tally_width};
 use super::text::{Align, TextBlock, draw_text_in};
 use crate::assets::sprites::SpriteAtlas;
 use crate::combat::{
@@ -19,8 +20,6 @@ const XP: &str = "progress_xp";
 const INSET: f32 = 2.0;
 /// Share of a key's shorter side the arrow that turns the page takes.
 const ARROW_SHARE: f32 = 0.6;
-/// The side of an item's icon in a price.
-pub(super) const PRICE_ICON: f32 = 22.0;
 /// The widest the picture of a row gets.
 const PICTURE_MAX: f32 = 84.0;
 
@@ -94,17 +93,11 @@ fn picture(rect: Rect) -> Rect {
 
 /// Writes `prices` in a line that ends at `right` and tells where it starts.
 fn draw_prices(skin: &ClaySkin, prices: &[Price], (right, line): (f32, f32)) -> f32 {
-    let ink = rgb(skin.palette.ink, 1.0);
     let mut x = right;
     for price in prices.iter().rev() {
-        let text = price.tally();
-        x -= text_width(skin, &text, 18.0);
-        draw_label(skin, &text, (x, line + 2.0), 18.0, ink, ink, 0.0);
-        x -= PRICE_ICON + 3.0;
-        if let Some(texture) = skin.items.get(&price.item) {
-            draw_icon(texture, Rect::new(x, line, PRICE_ICON, PRICE_ICON), 1.0);
-        }
-        x -= 9.0;
+        x -= tally_width(skin, price);
+        draw_tally(skin, price, (x, line));
+        x -= TALLY_GAP;
     }
     x
 }
@@ -237,7 +230,7 @@ fn draw_build_row(skin: &ClaySkin, atlas: &SpriteAtlas, row: &BuildRow, rect: Re
             );
             right -= width + 8.0;
         }
-        let line = rect.y + rect.h - PRICE_ICON - inset;
+        let line = rect.y + rect.h - TALLY_ICON - inset;
         let x = draw_prices(skin, &row.prices, (rect.x + rect.w - 14.0, line));
         let room = Rect::new(left, rect.y + 4.0, right - left, rect.h - 10.0);
         let one = TextBlock::fit(skin, &row.name, 22.0, (room.w, room.h));
