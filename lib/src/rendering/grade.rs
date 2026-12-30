@@ -68,7 +68,7 @@ uniform float HazeFocus;
 const FRAGMENT_BODY: &str = r#"
 const vec3 BLOOM_COLOUR = vec3(1.0, 0.78, 0.18);
 const float EMBER_REACH = 8.0;
-const float EMBER_GAIN = 0.4;
+const float EMBER_GAIN = 0.25;
 const float WASH_RANGE = 0.5;
 const float BLOOM_RANGE = 1.5;
 const float BLOOM_GAIN = 0.2;
