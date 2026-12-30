@@ -1007,6 +1007,7 @@ impl Game {
                         ground: elevation,
                         light: 1.0,
                         steady: false,
+                        cold: false,
                     });
                 }
                 if self.night_share > 0.0 {
@@ -1022,6 +1023,7 @@ impl Game {
                                 ground: elevation,
                                 light: 0.0,
                                 steady: true,
+                                cold: false,
                             },
                             window: *window,
                             own,
@@ -1037,6 +1039,7 @@ impl Game {
                             ground: elevation,
                             light: 1.0,
                             steady: false,
+                            cold: false,
                         },
                     });
                 }
@@ -2065,6 +2068,7 @@ impl Game {
                         ground: elevation + lift,
                         light: entity.light() as f32,
                         steady: false,
+                        cold: false,
                     });
                 }
                 if let Some(volume) = volume {

@@ -135,6 +135,7 @@ pub fn pane_lights(
                     y: from.1 as f32,
                     intensity: NIGHT_RESPONSE * light * night,
                     radius: reach,
+                    cold: false,
                 },
                 out: out.normalize_or_zero(),
             }

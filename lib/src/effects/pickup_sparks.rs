@@ -127,6 +127,7 @@ impl PickupSparks {
                 ground: self.ground,
                 light: 1.0,
                 steady: false,
+                cold: false,
             },
             projection,
         );

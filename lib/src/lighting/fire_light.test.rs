@@ -19,6 +19,7 @@ fn spot(x: f64, y: f64) -> FireSpot {
         ground: 0.0,
         light: 1.0,
         steady: false,
+        cold: false,
     }
 }
 
@@ -45,7 +46,15 @@ fn the_flicker_stays_within_its_band_and_moves() {
 fn only_the_eight_nearest_fires_become_lamps() {
     let projection = projection();
     let spots: Vec<FireSpot> = (0..12).map(|i| spot(f64::from(i) * 3.0, 0.0)).collect();
-    let lights = fire_lights(&spots, 0.0, projection, 1.0, (0.0, 0.0), (1920.0, 1080.0));
+    let lights = fire_lights(
+        &spots,
+        0.0,
+        projection,
+        1.0,
+        (0.0, 0.0),
+        (1920.0, 1080.0),
+        MAX_FIRE_LIGHTS,
+    );
     assert_eq!(lights.len(), MAX_FIRE_LIGHTS);
     let far = lights.iter().map(|l| l.x).fold(f32::MIN, f32::max);
     let kept = project_grid_point(GridPoint { x: 21.0, y: 0.0 }, projection).x as f32;
@@ -63,6 +72,7 @@ fn a_lamp_sits_above_the_coals_and_scales_with_the_response() {
         1.0,
         (0.0, 0.0),
         (1920.0, 1080.0),
+        MAX_FIRE_LIGHTS,
     )[0];
     let dim = fire_lights(
         &[spot(4.0, 2.0)],
@@ -71,6 +81,7 @@ fn a_lamp_sits_above_the_coals_and_scales_with_the_response() {
         0.5,
         (0.0, 0.0),
         (1920.0, 1080.0),
+        MAX_FIRE_LIGHTS,
     )[0];
     assert!((f64::from(lit.x) - at.x).abs() < 1e-3);
     assert!(f64::from(lit.y) < at.y, "above the ground is up the screen");
@@ -109,6 +120,7 @@ fn a_stronger_light_burns_brighter_and_reaches_further() {
         1.0,
         (0.0, 0.0),
         (1920.0, 1080.0),
+        MAX_FIRE_LIGHTS,
     )[0];
     let strong = fire_lights(
         &[at(2.0)],
@@ -117,6 +129,7 @@ fn a_stronger_light_burns_brighter_and_reaches_further() {
         1.0,
         (0.0, 0.0),
         (1920.0, 1080.0),
+        MAX_FIRE_LIGHTS,
     )[0];
     assert!((strong.intensity - 2.0 * base.intensity).abs() < 1e-5);
     assert!(strong.radius > base.radius);
@@ -139,6 +152,7 @@ fn lamps_dim_to_the_night_share_and_vanish_when_it_is_zero() {
         y: 4.0,
         intensity: 1.0,
         radius: 5.0,
+        cold: false,
     };
     assert!(at_night(&[lamp], 0.0).is_empty());
     assert!(at_night(&[lamp], -1.0).is_empty());

@@ -6,7 +6,7 @@ use crate::rendering::grade::PhaseGrade;
 /// Blocks above the player's feet the wisp floats around: about its head.
 pub const WISP_HEAD: f64 = 0.45;
 
-/// The lamps the light maps take at once; the nearest ones win.
+/// The world's fires the light maps take at once; the nearest ones win.
 pub const MAX_FIRE_LIGHTS: usize = 8;
 
 /// How far a campfire's light reaches over the ground, in tiles.
@@ -57,6 +57,8 @@ pub struct FireLight {
     pub intensity: f32,
     /// How far it reaches over the ground, in tiles, flicker included.
     pub radius: f32,
+    /// Shines blue, as lightning does, instead of like fire.
+    pub cold: bool,
 }
 
 /// How strongly a lamp reads under `grade`: faint by day, strongest at night, in between at dusk and dawn.
@@ -97,7 +99,7 @@ pub fn flicker(time_ms: f64, phase: f64) -> f32 {
     (1.0 + 0.12 * slow + 0.08 * fast) as f32
 }
 
-/// The lamps of the fires in `spots`, brightest first and at most [`MAX_FIRE_LIGHTS`].
+/// The lamps of the fires in `spots`, the nearest to `focus` first and at most `most`.
 pub fn fire_lights(
     spots: &[FireSpot],
     time_ms: f64,
@@ -105,6 +107,7 @@ pub fn fire_lights(
     response: f32,
     focus: (f32, f32),
     view: (f32, f32),
+    most: usize,
 ) -> Vec<FireLight> {
     let margin = LIGHT_MARGIN_TILES * projection.tile_width;
     let fade = LIGHT_FADE_TILES * projection.tile_width;
@@ -135,12 +138,13 @@ pub fn fire_lights(
                 y: (screen.y - (spot.ground + FIRE_LIGHT_HEIGHT) * box_height) as f32,
                 intensity: response * flick * spot.light * near,
                 radius: FIRE_RADIUS_TILES * (0.96 + 0.04 * flick) * spot.light.max(0.0).sqrt(),
+                cold: spot.cold,
             }
         })
         .collect();
     let distance = |light: &FireLight| (light.x - focus.0).hypot(light.y - focus.1);
     lights.sort_by(|a, b| distance(a).total_cmp(&distance(b)));
-    lights.truncate(MAX_FIRE_LIGHTS);
+    lights.truncate(most);
     lights
 }
 

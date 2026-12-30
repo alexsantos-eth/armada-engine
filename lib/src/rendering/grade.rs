@@ -67,7 +67,9 @@ uniform float HazeFocus;
 
 const FRAGMENT_BODY: &str = r#"
 const vec3 BLOOM_COLOUR = vec3(1.0, 0.78, 0.18);
+const vec3 BOLT_COLOUR = vec3(0.3, 0.62, 1.0);
 const float EMBER_GAIN = 0.1;
+const float EMBER_REACH = 8.0;
 const float WASH_RANGE = 0.5;
 const float BLOOM_RANGE = 1.5;
 const float BLOOM_GAIN = 0.2;
@@ -95,8 +97,9 @@ void main() {
     colour = mix(colour, moonlit, Moon * MOON_TONE * (1.0 - ember));
     vec3 graded = colour * Tint.rgb * vignette(uv) + Lift.rgb;
     graded = mix(graded, Haze.rgb, hazeShare(uv) * Haze.a);
-    vec3 warm = vec3(1.0, 0.42, 0.12);
-    colour = graded + colour * warm * (fires.x * 1.5 + ember * EMBER_GAIN) + warm * fires.y * 0.11 + BLOOM_COLOUR * fires.z * BLOOM_GAIN;
+    float cold = clamp(1.0 - fires.w / clamp(fires.x * EMBER_REACH, 0.004, 1.0), 0.0, 1.0);
+    vec3 warm = mix(vec3(1.0, 0.42, 0.12), BOLT_COLOUR, cold);
+    colour = graded + colour * warm * (fires.x * 1.5 + ember * EMBER_GAIN) + warm * fires.y * 0.11 + mix(BLOOM_COLOUR, BOLT_COLOUR, cold) * fires.z * BLOOM_GAIN;
     colour = clamp(colour, 0.0, 1.0);
     if (GlowOn > 0.5) {
         vec4 glow = glowBokeh(seen, radius);

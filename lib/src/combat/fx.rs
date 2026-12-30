@@ -17,8 +17,10 @@ use super::lumps::{Lump, lump};
 pub(crate) const MOTES_MAX: usize = 420;
 const FLASHES_MAX: usize = 14;
 const RINGS_MAX: usize = 12;
-/// The lamps the fight lights at once: the scene's own fires keep the rest.
+/// The lamps the bursts of light, and the stones in the air, throw at once.
 pub(crate) const LAMPS_MAX: usize = 3;
+/// The lamps of a whole fight the light maps take, balls of fire included: apart from the world's fires.
+pub(crate) const FIGHT_LAMPS: usize = 12;
 /// Blocks a second squared everything heavy falls at, and the share of its speed a bounce keeps.
 const GRAVITY: f64 = 9.0;
 const BOUNCE: f64 = 0.35;
@@ -54,6 +56,8 @@ const BOLTS_MAX: usize = 8;
 const SKY: f64 = 5.0;
 /// How wide the breath of a flame tower opens, in radians to each side.
 const BREATH_OPENS: f64 = 0.5;
+/// The share of its reach the middle of its fire is at, and how many blocks it has come down by then.
+const BREATH_LIGHT: (f64, f64) = (0.55, 0.5);
 /// Sparks the player leaves behind for every column it covers, and what each rank of its trail adds.
 const WAKE_RATE: (f64, f64) = (15.0, 5.0);
 /// How far to each side of its way and how high over its feet they hang: the room its body takes.
@@ -237,6 +241,7 @@ impl Fx {
                 ground: flash.at.height - 0.28,
                 light: flash.light * flash.glow() as f32,
                 steady: true,
+                cold: flash.cold(),
             })
             .collect();
         lamps.sort_by(|a, b| b.light.total_cmp(&a.light));
@@ -252,7 +257,7 @@ impl Fx {
                 self.embers(at, 4, (0.8, 1.6), FIRE, way);
             }
             ShotKind::Dart => {
-                self.flash(at, GOLD, (0.26, 0.0, 90.0));
+                self.flash(at, GOLD, (0.26, 0.45, 120.0));
                 self.puffs(at, 3, (0.5, 0.11), Look::Dust, way);
                 self.clay(at, 2, (0.7, 1.2), &[0xb07a45]);
             }
@@ -479,6 +484,12 @@ impl Fx {
     /// A tower breathes fire from `at` along `way`, `reach` columns far.
     pub(crate) fn breath(&mut self, at: VoxelAt, way: GridPoint, reach: f64) {
         self.flash(at, FIRE, (0.7, 1.2, 320.0));
+        let ahead = VoxelAt {
+            x: at.x + way.x * reach * BREATH_LIGHT.0,
+            y: at.y + way.y * reach * BREATH_LIGHT.0,
+            height: at.height - BREATH_LIGHT.1,
+        };
+        self.flash(ahead, FIRE, (0.3, 1.0, 460.0));
         let heading = way.y.atan2(way.x);
         for index in 0..20 {
             let angle = heading + self.range(-BREATH_OPENS, BREATH_OPENS);
@@ -822,6 +833,12 @@ impl Mote {
 }
 
 impl Flash {
+    /// Whether its light is blue, as that of lightning.
+    fn cold(&self) -> bool {
+        let [_, red, _, blue] = self.tones.1.to_be_bytes();
+        blue > red
+    }
+
     /// The share of its light it gives now: at once, then dying out.
     fn glow(&self) -> f64 {
         let life = (self.age_ms / self.life_ms).clamp(0.0, 1.0);

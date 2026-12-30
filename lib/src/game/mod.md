@@ -2,6 +2,8 @@
 
 Este dominio de cliente posee el juego en marcha: el arranque (`state.rs`), la configuración del juego (`config.rs`), la mitad de reglas del fotograma — entrada, ticks fijos, streaming de chunks y guardado (`frame.rs`) — y la mitad de vista — la cola de sprites de cada fotograma (`scene.rs`). `main.rs` no compone nada de esto; solo crea la ventana y cede el control a `loops`.
 
+**Luces.** `collect_light_sources` reúne en `lit_fires` los fuegos del mundo y la llama flotante, todos cálidos (`FireSpot::cold` es del combate).
+
 **Colisiones.** `ChunkGround::occupancy_at` da un obstáculo por cada cuadrado de `Entity::collision_squares`: una cerca trae el suyo y uno por cada lado al que se une.
 
 **Colocar una construcción:** mientras se elige sitio, `frame.rs` lo mueve con el jugador (`follow_placing`, que al confirmar lo aparta de ella), no deja recolectar y reserva sus botones para que el stick no los tome (`set_ui_blocks`). En el editor pasa lo mismo con la entidad en la mano (`update_editor_placing`, tras la sesión).
