@@ -304,3 +304,5 @@ Las pisadas de los NPCs suenan en `step_npcs` (`frame.rs`): guarda `Npc::footfal
 **Cartera:** `draw_economy` la pinta si hay monedas y la oculta con cualquier menú abierto o un aviso de horda a la vista (`shows_wallet`, `Game::hud_cleared`), porque en el móvil sus paneles llegan a ese sitio; la tienda ya enseña la cuenta. Sin reloj en la mochila (`lacks_clock`) la cartera se pinta en la esquina izquierda, donde iría el botón del reloj.
 
 **Guía y nave.** `Game::guide` ([`src/guide`](../guide/mod.md)) dice al jugador nuevo qué hacer y `update_coach` le enseña los controles, táctiles o de teclado, con lo que acaba de hacer en este fotograma; `update_shop` busca lo construido que está al lado, la nave incluida (`update_owned`), y `menu_open` cuenta su diálogo de mejoras. `feet` y `entities_around` son los pies del jugador y las entidades de los chunks de alrededor.
+
+**Icono de lo recolectable:** `scene.rs` pone sobre lo recolectable a mano la pieza de `shop::hand_piece`: el barquito del minimapa (`ship_mark`) sobre el naufragio y la mano en el resto.
