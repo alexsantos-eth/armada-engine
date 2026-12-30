@@ -71,6 +71,8 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 
 - [`tinted_by`](sprites.rs) — El mismo dibujo multiplicado por `tint`: el pelaje de un personaje. Solo lo toman `DrawKind::Sprite` y un `DrawKind::Shaded` entero; cualquier otro tipo vuelve intacto.
   - Firma: `pub fn tinted_by(mut self, tint: Color) -> Self {`
+- [`tint_with`](sprites.rs) — Lo mismo en el sitio: tiñe un dibujo ya encolado (lo que estorba una construcción, en rojo).
+  - Firma: `pub fn tint_with(&mut self, tint: Color) {`
 
 - [`draw_quad`](sprites.rs) — Dibuja un frame dentro de un cuadrilátero (en sentido horario desde su esquina superior izquierda) como una sola malla, con o sin sombras: así se dibuja el cuerpo del jugador cuando se inclina o bascula, llevándose el arte consigo.
   - Firma: `pub fn draw_quad( &mut self, texture: usize, frame: SpriteFrame, corners: &[(f64, f64); 4], shade: Option<&ShadeLattice>, ) {`
