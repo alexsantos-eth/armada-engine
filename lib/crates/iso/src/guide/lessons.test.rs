@@ -37,7 +37,9 @@ fn they_are_saved_by_name() {
 #[test]
 fn every_lesson_has_its_text_in_both_languages() {
     for lesson in LESSONS {
-        let key = format!("guide.touch.{}", lesson.key());
-        assert_ne!(crate::i18n::tr(&key), key);
+        for device in ["touch", "keys"] {
+            let key = format!("guide.{device}.{}", lesson.key());
+            assert_ne!(crate::i18n::tr(&key), key);
+        }
     }
 }

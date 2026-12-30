@@ -7,15 +7,25 @@ Enseña los primeros pasos de [`iso::guide`](../../crates/iso/src/guide/mod.md) 
 - **No estorba.** La nota se esconde con un menú abierto, al colocar una construcción y durante una horda. Su X la quita para siempre (`close_guide`).
 - **Quién la ve.** `opening`: solo quien aterriza por primera vez; una partida anterior a la guía, el editor y las escenas abren sin ella.
 
-## El guante
+## Las lecciones
 
-Las **lecciones** ([`iso::guide::Lesson`](../../crates/iso/src/guide/mod.md)) enseñan los controles táctiles sobre el juego en vivo, sin abrir ninguna pantalla: un guante de arcilla hace el gesto en su sitio y la nota lo dice con palabras. Solo salen con controles táctiles.
+Las **lecciones** ([`iso::guide::Lesson`](../../crates/iso/src/guide/mod.md)) enseñan los controles sobre el juego en vivo, sin abrir ninguna pantalla. Con controles táctiles, un guante de arcilla hace el gesto en su sitio; en escritorio se ven las teclas y el ratón pulsándose. La nota lo dice con palabras.
 
 - **Se aprenden haciéndolas.** `update_coach` mira cada fotograma qué hace el jugador (`does`), también lo que aún no se le ha enseñado: quien ya sabe algo no lo ve nunca. Andar, correr y mirar piden mantener el gesto un momento (`practice`).
 - **Cada una a su tiempo** (`teachable`). Recolectar sale junto a algo que se recolecta, vender junto a un mercader, colocar cuando cabe lo que se construye, ver mejoras con sus botones a la vista, y mapa y reloj cuando se llevan. Mientras hay una lección, los pasos de la guía esperan.
+- **La X** salta solo la lección a la vista. Las partidas viejas también las reciben. Lo aprendido vale para los dos modos: quien ya aprendió con el dedo no lo repite con teclas.
+
+### El guante (táctil)
+
 - **Toca el botón de verdad** (`gesture_of`): los rectángulos son los del HUD, la mochila y los edificios, no copias.
 - **Se aparta** (`glove_show`) en cuanto el dedo del jugador toma el stick, salvo en los saltos, donde solo queda la mano que toca, al otro lado de la pantalla. La mano es izquierda o derecha y viene de abajo o de arriba según quepa.
-- **La X** salta solo la lección a la vista. Las partidas viejas también las reciben.
+
+### Las teclas (escritorio)
+
+- **Son las del jugador.** Lo impreso sale de [`controls::label`](../controls/mod.md), también en el texto (`%{key}` en `guide.keys.*`): si cambia una tecla en la configuración, la guía enseña la nueva. Una acción sin tecla no se enseña.
+- **Se pulsan solas** (`keys_show`) hasta que el jugador pulsa una de ellas; entonces siguen a las suyas. La pulsada se hunde y se pone dorada.
+- **Dónde.** Sobre la nota, al pie; las del mapa, el reloj y la mochila, junto a su botón. Mirar enseña un ratón que arrastra con el botón derecho y gira la rueda.
+- **Construir** se enseña con la mochila cerrada, porque su tecla la abre ya en esa pestaña. La nota solo sube al colocar si taparía los botones de la esquina (`lesson_lift`).
 
 ## Catálogo
 
@@ -24,4 +34,6 @@ Las **lecciones** ([`iso::guide::Lesson`](../../crates/iso/src/guide/mod.md)) en
 - [`Coach`](coach.rs) — La lección a la vista y lo que se ha practicado de cada una.
 - [`update_coach`](coach.rs), [`lesson_shown`](coach.rs), [`skip_lesson`](coach.rs), [`teach`](coach.rs), [`glove`](coach.rs) — Las lecciones en un fotograma, saltar una, enseñar una sola (escenas) y lo que pinta el guante (`impl Game`).
 - [`Gesture`](glove.rs), [`Stage`](glove.rs), [`glove_show`](glove.rs) — La coreografía pura de cada gesto; devuelve [`GloveShow`](glove.rs) con sus [`Hand`](glove.rs), [`TouchRing`](glove.rs) y el stick.
+- [`keys`](coach.rs), [`lesson_text`](coach.rs), [`lesson_lift`](coach.rs) — Lo que se pinta del teclado y el ratón, las palabras de una lección y cuánto sube su nota (`impl Game`).
+- [`keys_show`](keys.rs), [`Place`](keys.rs), [`action_of`](keys.rs), [`has_keys`](keys.rs) — La coreografía pura de las teclas; devuelve [`KeysShow`](keys.rs) con sus [`Cap`](keys.rs) y la cara del ratón ([`MouseFace`](keys.rs)).
 - [`update_guide`](view.rs), [`guide_chip`](view.rs), [`guide_close`](view.rs), [`close_guide`](view.rs), [`guides_to`](view.rs), [`collect_guide_mark`](view.rs) — Lo que hace en un fotograma (`impl Game`). Al completarla, el aviso «guía completa» aparta el resto de la interfaz mientras se ve.

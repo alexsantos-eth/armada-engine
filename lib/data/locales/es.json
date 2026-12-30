@@ -481,6 +481,21 @@
     "wrecked": "La nave cayó: puedes volver a repararla"
   },
   "guide": {
+    "keys": {
+      "walk": "Muévete con estas teclas",
+      "run": "Mantén %{key} mientras andas para correr",
+      "jump": "Pulsa %{key} para saltar",
+      "air_jump": "Pulsa %{key} otra vez en el aire para dar una voltereta",
+      "harvest": "Junto a algo, mantén %{key} para recolectar",
+      "trade": "Junto al puesto, pulsa %{key} para abrirlo",
+      "look": "Arrastra con el botón derecho para mirar y acerca con la rueda",
+      "pack": "Pulsa %{key} para abrir la mochila",
+      "builds": "Pulsa %{key} para ver lo que puedes construir",
+      "place": "Pulsa %{key} para construir donde estás",
+      "owned": "Pulsa %{key} para ver sus mejoras",
+      "map": "Pulsa %{key} para ver el mapa",
+      "clock": "Pulsa %{key} para ver la hora"
+    },
     "touch": {
       "walk": "Desliza el dedo por la pantalla para andar",
       "run": "Desliza más lejos para correr",

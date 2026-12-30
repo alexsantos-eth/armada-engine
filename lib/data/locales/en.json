@@ -481,6 +481,21 @@
     "wrecked": "The ship fell: you can mend it again"
   },
   "guide": {
+    "keys": {
+      "walk": "Move with these keys",
+      "run": "Hold %{key} while walking to run",
+      "jump": "Press %{key} to jump",
+      "air_jump": "Press %{key} again in the air to flip",
+      "harvest": "Next to something, hold %{key} to gather it",
+      "trade": "Next to the stall, press %{key} to open it",
+      "look": "Drag with the right button to look around and zoom with the wheel",
+      "pack": "Press %{key} to open the backpack",
+      "builds": "Press %{key} to see what you can build",
+      "place": "Press %{key} to build where you stand",
+      "owned": "Press %{key} to see its upgrades",
+      "map": "Press %{key} to see the map",
+      "clock": "Press %{key} to see the time"
+    },
     "touch": {
       "walk": "Slide your finger on the screen to walk",
       "run": "Slide further to run",

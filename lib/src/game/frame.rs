@@ -505,6 +505,7 @@ impl Game {
         } else {
             self.look.read(self.touch.camera_gesture(), frame_ms)
         };
+        let looks = looking.pan != (0.0, 0.0) || looking.zoom_factor != 1.0;
         looking.idle = !covered
             && !typing
             && input.walk == GridPoint { x: 0.0, y: 0.0 }
@@ -520,7 +521,7 @@ impl Game {
         self.update_level_menu(frame_ms);
         self.update_shop(&mut input);
         self.update_guide(frame_ms);
-        self.update_coach(&input, frame_ms);
+        self.update_coach(&input, looks, frame_ms);
         if self.menu_open() || self.intro.is_some() || self.mode_choice.is_some() {
             input = NormalizedInput::default();
         }

@@ -2,14 +2,20 @@ use iso::guide::{Guide, LESSONS, Lesson, Lessons};
 use iso::harvest::HarvestStatus;
 use iso::projection::GridPoint;
 use iso::services::{AudioService, NormalizedInput, SoundEvent};
+use macroquad::math::Rect;
 use macroquad::prelude::{screen_height, screen_width};
 
 use super::glove::{Gesture, GloveShow, Stage, glove_show};
+use super::keys::{KeysShow, Place, action_of, has_keys, keys_show};
+use crate::controls;
 use crate::game::Game;
 use crate::ui::{HudLayout, PackLayout, PackTab};
 
 /// Milliseconds between learning a lesson and being taught the next one.
 const BREATH_MS: f64 = 700.0;
+
+/// The room the keys leave under them for the note.
+const NOTE_ROOM: f32 = 96.0;
 
 /// Milliseconds a gesture has to be kept up to be learnt.
 const fn practice(lesson: Lesson) -> f64 {
@@ -21,7 +27,7 @@ const fn practice(lesson: Lesson) -> f64 {
     }
 }
 
-/// Who teaches what to do with the fingers: the lesson on screen and what the player has practised.
+/// Who teaches the controls: the lesson on screen and what the player has practised.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub(crate) struct Coach {
     /// The lesson being taught now.
@@ -64,10 +70,9 @@ impl Coach {
 }
 
 impl Game {
-    /// Whether the glove has any place on screen now: a phone, in the world and with nothing going on.
+    /// Whether a lesson has any place on screen now: in the world and with nothing going on.
     fn coaching(&self) -> bool {
-        self.touch.visible()
-            && self.streams
+        self.streams
             && self.clay_skin.is_some()
             && self.maker.is_none()
             && self.intro.is_none()
@@ -75,12 +80,11 @@ impl Game {
             && !self.combat.fight.raids.raging()
     }
 
-    /// Whether the player does what `lesson` teaches this frame.
-    fn does(&self, lesson: Lesson, input: &NormalizedInput) -> bool {
+    /// Whether the player does what `lesson` teaches this frame; `looks`, whether they moved the camera.
+    fn does(&self, lesson: Lesson, input: &NormalizedInput, looks: bool) -> bool {
         let free = !self.menu_open();
         let walks = free && input.walk != GridPoint { x: 0.0, y: 0.0 };
         let gathers = free && input.gather_held;
-        let camera = self.touch.camera_gesture();
         match lesson {
             Lesson::Walk => walks,
             Lesson::Run => walks && input.run,
@@ -96,9 +100,7 @@ impl Game {
                     )
             }
             Lesson::Trade => self.shop.is_some(),
-            Lesson::Look => {
-                free && camera.active && (camera.pan != (0.0, 0.0) || camera.pinch != 1.0)
-            }
+            Lesson::Look => free && looks,
             Lesson::Place => {
                 let placing = self.combat.placing.as_ref();
                 placing.is_some_and(|placing| placing.leaving.is_some())
@@ -115,8 +117,12 @@ impl Game {
 
     /// Whether what `lesson` teaches can be done where the player is now.
     fn teachable(&self, lesson: Lesson) -> bool {
+        let touch = self.touch.visible();
+        if !touch && !has_keys(lesson, controls::label) {
+            return false;
+        }
         if self.menu_open() {
-            return lesson == Lesson::Builds && self.clay_hud.inventory_open;
+            return touch && lesson == Lesson::Builds && self.clay_hud.inventory_open;
         }
         if self.placing_shown() {
             let placing = self.combat.placing.as_ref();
@@ -146,13 +152,13 @@ impl Game {
     }
 
     /// The coach's share of a frame: marks what the player did with `input` as learnt and picks what comes next.
-    pub(crate) fn update_coach(&mut self, input: &NormalizedInput, frame_ms: f64) {
+    pub(crate) fn update_coach(&mut self, input: &NormalizedInput, looks: bool, frame_ms: f64) {
         if self.guide.guide.lessons == Lessons::ALL || !self.coaching() {
             self.guide.coach.teach(None, frame_ms);
             return;
         }
         let mut coach = std::mem::take(&mut self.guide.coach);
-        for lesson in coach.practise(frame_ms, |lesson| self.does(lesson, input)) {
+        for lesson in coach.practise(frame_ms, |lesson| self.does(lesson, input, looks)) {
             if !self.guide.guide.lessons.learn(lesson) {
                 continue;
             }
@@ -218,9 +224,60 @@ impl Game {
         })
     }
 
+    /// The words of `lesson`: what to do with the fingers, or with the keys the player has mapped.
+    pub(super) fn lesson_text(&self, lesson: Lesson) -> String {
+        if self.touch.visible() {
+            return iso::i18n::tr(&format!("guide.touch.{}", lesson.key()));
+        }
+        let key = action_of(lesson).map(controls::label).unwrap_or_default();
+        iso::i18n::tr_with(&format!("guide.keys.{}", lesson.key()), &[("key", &key)])
+    }
+
+    /// The button of the screen that does the same as the key of `lesson`.
+    fn button_of(&self, lesson: Lesson, size: (f32, f32)) -> Option<Rect> {
+        let hud = HudLayout::new(size.0, size.1, self.carried.inventory.capacity(), false);
+        match lesson {
+            Lesson::Map => Some(hud.compass),
+            Lesson::Clock => Some(hud.clock),
+            Lesson::Pack | Lesson::Builds => hud.backpack,
+            _ => None,
+        }
+    }
+
+    /// What the guide shows of the keyboard and the mouse this frame, without touch controls.
+    pub(crate) fn keys(&self) -> Option<KeysShow> {
+        let lesson = self.lesson_shown().filter(|_| !self.touch.visible())?;
+        if self.toasts.clears_hud() || self.menu_open() {
+            return None;
+        }
+        let size = (screen_width(), screen_height());
+        let place = Place {
+            foot: (size.0 / 2.0, size.1 - self.lesson_lift() - NOTE_ROOM),
+            beside: self.button_of(lesson, size),
+            width: size.0,
+        };
+        let age_ms = self.guide.coach.age_ms;
+        Some(keys_show(
+            lesson,
+            age_ms,
+            place,
+            controls::label,
+            controls::down,
+        ))
+    }
+
+    /// Pixels the note of a lesson sits over the foot of the screen, to leave the buttons there free.
+    pub(super) fn lesson_lift(&self) -> f32 {
+        let (width, height) = (screen_width(), screen_height());
+        let reach = (width + crate::ui::NOTE_WIDEST) / 2.0;
+        self.place_layout()
+            .filter(|buttons| self.touch.visible() || reach > buttons.cancel.x)
+            .map_or(0.0, |buttons| height - buttons.turn.y)
+    }
+
     /// What the glove shows this frame.
     pub(crate) fn glove(&self) -> Option<GloveShow> {
-        let lesson = self.lesson_shown()?;
+        let lesson = self.lesson_shown().filter(|_| self.touch.visible())?;
         if self.toasts.clears_hud() {
             return None;
         }
