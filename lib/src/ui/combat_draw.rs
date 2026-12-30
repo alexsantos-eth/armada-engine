@@ -240,7 +240,16 @@ fn draw_build_row(skin: &ClaySkin, atlas: &SpriteAtlas, row: &BuildRow, rect: Re
         let line = rect.y + rect.h - PRICE_ICON - inset;
         let x = draw_prices(skin, &row.prices, (rect.x + rect.w - 14.0, line));
         let room = Rect::new(left, rect.y + 4.0, right - left, rect.h - 10.0);
+        let one = TextBlock::fit(skin, &row.name, 22.0, (room.w, room.h));
         let about = TextBlock::fit(skin, &row.about, 15.0, (x - left, room.h - 24.0));
+        let fits = !row.about.is_empty()
+            && about.height() <= room.h - one.height() - 4.0
+            && about.width(skin) <= x - left;
+        if !fits {
+            let top = room.y + (room.h - one.height()) / 2.0;
+            one.draw(skin, Rect { y: top, ..room }, Align::Left, (ink, ink, 0.0));
+            return;
+        }
         let tall = room.h - about.height();
         let name = TextBlock::fit(skin, &row.name, 22.0, (room.w, tall));
         let spare = (tall - name.height()).max(0.0) / 3.0;
