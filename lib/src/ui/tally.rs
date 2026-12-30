@@ -22,7 +22,7 @@ pub(super) fn tally_width(skin: &ClaySkin, price: &Price) -> f32 {
     tally_span(text_width(skin, &price.tally(), TALLY_TEXT))
 }
 
-/// Paints the tally of `price`, the item's icon and «carried/needed» in ink, from `(x, top)`; tells how wide it is.
+/// Paints the tally of `price` in ink from `(x, top)`: the item icon and «carried/needed»; tells its width.
 pub(super) fn draw_tally(skin: &ClaySkin, price: &Price, (x, top): (f32, f32)) -> f32 {
     let ink = rgb(skin.palette.ink, 1.0);
     let text = price.tally();
