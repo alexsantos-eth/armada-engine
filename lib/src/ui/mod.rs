@@ -24,6 +24,7 @@ mod skin;
 mod slice;
 mod space;
 mod space_draw;
+mod tally;
 mod text;
 mod toast;
 mod toast_draw;

@@ -1,0 +1,23 @@
+{
+  "world": "procedural",
+  "seed": 7919,
+  "language": "es",
+  "window": [390, 844],
+  "zoom": 0.63,
+  "phase": "day",
+  "player": [10, 13],
+  "touch": true,
+  "carry": [{"item": "wood", "amount": 4}, {"item": "stone", "amount": 2}, {"item": "fiber", "amount": 1}],
+  "steps": [
+    "settle",
+    {"pack": "open"},
+    {"wait": {"frames": 8}},
+    {"shot": "items.png"},
+    {"pack": "build"},
+    {"raid": {"shelf": 0}},
+    {"wait": {"frames": 10}},
+    {"shot": "defences.png"}
+  ],
+  "out": "shots",
+  "maxFrames": 300
+}

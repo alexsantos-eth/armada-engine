@@ -52,6 +52,8 @@ El dominio no guarda nada ni conoce el inventario: es catálogo puro. El inventa
   - Firma: `pub fn color(&self) -> Option<u32> {`
 - [`ItemRarity::slot_piece`](catalog.rs) — El nombre de la pieza del hueco del kit: `slot` para común, `slot_<nombre>` para el resto.
   - Firma: `pub fn slot_piece(self) -> &'static str {`
+- [`ItemRarity::label_key`](catalog.rs) — La clave i18n de su nombre (`rarity.common`…), que la tarjeta de la mochila traduce.
+  - Firma: `pub fn label_key(self) -> &'static str {`
 - [`ItemRarity::spark_tones`](catalog.rs) — Los tres tonos de las chispas que lanza al recogerse (cara alta, izquierda, derecha), en versión viva.
   - Firma: `pub fn spark_tones(self) -> [u32; 3] {`
 - [`ItemRarity::chime_intervals`](catalog.rs) — Los semitonos sobre la nota del tintineo de recogida de las notas que gana, tocadas como arpegio a continuación.

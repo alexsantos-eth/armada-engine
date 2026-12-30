@@ -175,3 +175,14 @@ fn a_gadget_is_made_once_and_then_marked_as_had() {
     );
     assert!(!had.ready && had.count == 0 && !had.about.is_empty());
 }
+
+#[test]
+fn a_price_tells_carried_over_needed() {
+    let price = Price {
+        item: "wood".to_owned(),
+        have: 2,
+        amount: 5,
+        covered: false,
+    };
+    assert_eq!(price.tally(), "2/5");
+}

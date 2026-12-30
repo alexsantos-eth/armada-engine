@@ -26,6 +26,8 @@ const TOOL_ROW_MIN: f32 = 50.0;
 /// The tallest a row of the build list gets, and the shortest on a low screen.
 const BUILD_ROW: f32 = 70.0;
 const BUILD_ROW_MIN: f32 = 46.0;
+/// The height of the card that tells about the item picked in the backpack.
+const INFO_HEIGHT: f32 = 64.0;
 /// The height of the build list's foot and the widths of its way back and of its arrows.
 const FOOT_HEIGHT: f32 = 44.0;
 const BACK_WIDTH: f32 = 120.0;
@@ -65,6 +67,8 @@ pub(crate) struct PackLayout {
     /// A slot's side.
     pub(crate) slot: f32,
     pub(crate) slots: Vec<Rect>,
+    /// The card under the slots that tells about the item picked.
+    pub(crate) info: Rect,
     pub(crate) tool_rows: Vec<Rect>,
     pub(crate) build_rows: Vec<Rect>,
     /// The foot of the build list: back to the shelves, and the arrows that turn its pages.
@@ -125,7 +129,8 @@ impl PackLayout {
         let slot = ((inner_w - GAP * (columns - 1) as f32) / columns as f32).min(SLOT_MAX);
         let slot_h = slot * SLOT_ASPECT;
         let rows = slot_count.max(1).div_ceil(columns);
-        let grid_h = rows as f32 * slot_h + (rows - 1) as f32 * GAP;
+        let slots_h = rows as f32 * slot_h + (rows - 1) as f32 * GAP;
+        let grid_h = slots_h + GAP + INFO_HEIGHT;
         let tools_h = list_height(tool_count, tool_shape);
         let builds_h = list_height(BUILD_ROWS, build_shape) + GAP + FOOT_HEIGHT;
         let content_h = grid_h.max(tools_h).max(builds_h);
@@ -163,6 +168,7 @@ impl PackLayout {
             })
             .collect();
         let content = Rect::new(panel.x + PAD, content_top, inner_w, content_h);
+        let info = Rect::new(content.x, content_top + slots_h + GAP, inner_w, INFO_HEIGHT);
         let tool_rows = list_rows(tool_count, content, tool_shape);
         let build_rows = list_rows(BUILD_ROWS, content, build_shape);
         let foot =
@@ -180,9 +186,16 @@ impl PackLayout {
             content,
             slot,
             slots,
+            info,
             tool_rows,
             build_rows,
         }
+    }
+
+    /// The slot under `(x, y)`, if any.
+    pub(crate) fn slot_at(&self, x: f32, y: f32) -> Option<usize> {
+        let at = macroquad::math::vec2(x, y);
+        self.slots.iter().position(|slot| slot.contains(at))
     }
 
     /// What a press on `(x, y)` does to the build list, if anything.

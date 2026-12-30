@@ -6,6 +6,7 @@ use super::menu_draw::draw_preview;
 use super::pack::PackLayout;
 use super::shop::centred;
 use super::skin::ClaySkin;
+use super::tally::{TALLY_GAP, TALLY_ICON, draw_tally, tally_width};
 use super::text::{Align, TextBlock, draw_text_in};
 use crate::assets::sprites::SpriteAtlas;
 use crate::combat::{
@@ -19,8 +20,8 @@ const XP: &str = "progress_xp";
 const INSET: f32 = 2.0;
 /// Share of a key's shorter side the arrow that turns the page takes.
 const ARROW_SHARE: f32 = 0.6;
-/// The side of an item's icon in a price.
-pub(super) const PRICE_ICON: f32 = 22.0;
+/// The height a one-line description takes, kept free under the name even when it is hidden.
+const ABOUT_LINE: f32 = 15.0;
 /// The widest the picture of a row gets.
 const PICTURE_MAX: f32 = 84.0;
 
@@ -94,19 +95,11 @@ fn picture(rect: Rect) -> Rect {
 
 /// Writes `prices` in a line that ends at `right` and tells where it starts.
 fn draw_prices(skin: &ClaySkin, prices: &[Price], (right, line): (f32, f32)) -> f32 {
-    let ink = rgb(skin.palette.ink, 1.0);
-    let red = rgb(skin.palette.red, 1.0);
     let mut x = right;
     for price in prices.iter().rev() {
-        let text = price.amount.to_string();
-        x -= text_width(skin, &text, 18.0);
-        let fill = if price.covered { ink } else { red };
-        draw_label(skin, &text, (x, line + 2.0), 18.0, fill, fill, 0.0);
-        x -= PRICE_ICON + 3.0;
-        if let Some(texture) = skin.items.get(&price.item) {
-            draw_icon(texture, Rect::new(x, line, PRICE_ICON, PRICE_ICON), 1.0);
-        }
-        x -= 9.0;
+        x -= tally_width(skin, price);
+        draw_tally(skin, price, (x, line));
+        x -= TALLY_GAP;
     }
     x
 }
@@ -239,21 +232,28 @@ fn draw_build_row(skin: &ClaySkin, atlas: &SpriteAtlas, row: &BuildRow, rect: Re
             );
             right -= width + 8.0;
         }
-        let line = rect.y + rect.h - PRICE_ICON - inset;
+        let line = rect.y + rect.h - TALLY_ICON - inset;
         let x = draw_prices(skin, &row.prices, (rect.x + rect.w - 14.0, line));
         let room = Rect::new(left, rect.y + 4.0, right - left, rect.h - 10.0);
+        let one = TextBlock::fit(skin, &row.name, 22.0, (room.w, room.h));
         let about = TextBlock::fit(skin, &row.about, 15.0, (x - left, room.h - 24.0));
-        let tall = room.h - about.height();
+        let fits = !row.about.is_empty()
+            && about.height() <= room.h - one.height() - 4.0
+            && about.width(skin) <= x - left;
+        let shown = if fits { about.height() } else { ABOUT_LINE };
+        let tall = room.h - shown;
         let name = TextBlock::fit(skin, &row.name, 22.0, (room.w, tall));
         let spare = (tall - name.height()).max(0.0) / 3.0;
         let (top, under) = (room.y + spare, room.y + room.h - about.height() - spare);
         name.draw(skin, Rect { y: top, ..room }, Align::Left, (ink, ink, 0.0));
-        about.draw(
-            skin,
-            Rect { y: under, ..room },
-            Align::Left,
-            (umber, umber, 0.0),
-        );
+        if fits {
+            about.draw(
+                skin,
+                Rect { y: under, ..room },
+                Align::Left,
+                (umber, umber, 0.0),
+            );
+        }
     });
 }
 

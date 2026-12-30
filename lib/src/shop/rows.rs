@@ -7,6 +7,7 @@ use iso::inventory::Carried;
 use iso::items::{ItemCatalog, ToolKind};
 
 use super::session::Tab;
+use crate::combat::Price;
 
 /// What choosing a row does.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -30,6 +31,8 @@ pub(crate) struct ShopRow {
     pub(crate) name: String,
     /// What is on the row besides its name: the units carried or the tool's level.
     pub(crate) detail: String,
+    /// The materials the row asks for, each with how many the player carries.
+    pub(crate) needs: Vec<Price>,
     /// Coins the row pays or costs.
     pub(crate) coins: u64,
     /// Whether choosing it does anything now.
@@ -73,6 +76,7 @@ pub(crate) fn rows(tab: Tab, stock: &ShopStock<'_>) -> Vec<ShopRow> {
                     detail: format!("x{count}"),
                     coins: u64::from(unit) * u64::from(count),
                     enabled: true,
+                    needs: Vec::new(),
                     note: None,
                 })
             })
@@ -95,6 +99,7 @@ pub(crate) fn rows(tab: Tab, stock: &ShopStock<'_>) -> Vec<ShopRow> {
                     },
                     coins: u64::from(unit),
                     enabled: stock.wallet.coins() >= u64::from(unit),
+                    needs: Vec::new(),
                     note: None,
                 })
             })
@@ -122,6 +127,7 @@ pub(crate) fn rows(tab: Tab, stock: &ShopStock<'_>) -> Vec<ShopRow> {
                     detail: tool_detail(tool, owned),
                     coins: u64::from(offer.coins),
                     enabled: !poor,
+                    needs: Vec::new(),
                     note: None,
                 })
             })
@@ -154,12 +160,17 @@ fn upgrade_rows(stock: &ShopStock<'_>) -> Vec<ShopRow> {
                 .iter()
                 .any(|need| stock.carried.inventory.count(&need.item) < need.amount);
             let poor = stock.wallet.coins() < u64::from(upgrade.coins);
-            let needs: Vec<String> = upgrade
+            let needs: Vec<Price> = upgrade
                 .needs
                 .iter()
-                .filter_map(|need| {
-                    let item = stock.items.item(&need.item)?;
-                    Some(format!("{} {}", need.amount, item.label()))
+                .map(|need| {
+                    let have = stock.carried.inventory.count(&need.item);
+                    Price {
+                        item: need.item.clone(),
+                        have,
+                        amount: need.amount,
+                        covered: have >= need.amount,
+                    }
                 })
                 .collect();
             Some(ShopRow {
@@ -168,7 +179,8 @@ fn upgrade_rows(stock: &ShopStock<'_>) -> Vec<ShopRow> {
                 },
                 icon: next.id.clone(),
                 name: tr_with("shop.upgrade_to", &[("name", &next.label())]),
-                detail: needs.join(", "),
+                detail: String::new(),
+                needs,
                 coins: u64::from(upgrade.coins),
                 enabled: !short && !poor,
                 note: if short {
@@ -203,7 +215,7 @@ fn tool_detail(tool: &iso::items::ToolDef, owned: u32) -> String {
 /// What a trade came to: the words for it and the money that moved.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct Traded {
-    /// «Vendiste Madera», «Compraste Pico de cobre».
+    /// «Vendiste Tronco», «Compraste Pico de cobre».
     pub(crate) text: String,
     pub(crate) coins: u64,
     /// Whether the player got the coins (a sale) or paid them (a purchase).

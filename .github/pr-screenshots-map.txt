@@ -95,7 +95,7 @@ lib/src/game/shop*                  | pr-shop pr-smithy
 lib/src/ui/clock*                   | pr-day-dial
 lib/src/ui/minimap*                 | pr-minimap pr-minimap-phone pr-minimap-snow pr-minimap-markets pr-minimap-towers pr-one-menu
 lib/crates/iso/src/minimap/*        | pr-minimap pr-minimap-phone pr-minimap-snow pr-minimap-markets
-lib/src/ui/pack*                    | pr-pack pr-pack-desktop pr-pack-rarity
+lib/src/ui/pack*                    | pr-pack pr-pack-desktop pr-pack-rarity pr-material-tally
 lib/src/ui/shop*                    | pr-shop pr-shop-narrow pr-smithy pr-smithy-narrow
 lib/src/ui/loading*                 | pr-loading-screen pr-loading-narrow pr-loading-modes
 lib/src/ui/space*                   | pr-space-cruise pr-space-touch

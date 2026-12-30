@@ -157,7 +157,7 @@ impl Game {
             || self.combat.owned.menu.is_some()
     }
 
-    /// Whether the rest of the interface is hidden: behind a menu, or while an alert toast shows.
+    /// Whether the rest of the interface is hidden: behind a menu, or while any toast shows.
     pub(crate) fn hud_cleared(&self) -> bool {
         self.menu_open() || self.toasts.clears_hud()
     }

@@ -69,7 +69,7 @@ pub(crate) fn prompt(status: &HarvestStatus) -> Option<Prompt> {
     }
 }
 
-/// The note of what a harvest gave: `+3 Madera`, one entry per yield.
+/// The note of what a harvest gave: `+3 Tronco`, one entry per yield.
 pub(crate) fn gain_text(yields: &[HarvestYield], items: &ItemCatalog) -> String {
     yields
         .iter()
