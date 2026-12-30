@@ -160,3 +160,13 @@ fn a_leaf_is_two_halves_that_narrow_as_it_turns_edge_on() {
     assert!(width(0.0) > 4.0 * width(1.5));
     assert!((width(0.0) - width(std::f64::consts::PI)).abs() < 1e-9);
 }
+
+#[test]
+fn a_small_dot_needs_fewer_points_than_a_large_one() {
+    assert_eq!(outline_points(0.0), 8);
+    assert_eq!(outline_points(1.0), 8);
+    assert_eq!(outline_points(200.0), 22);
+    let middling = outline_points(6.0);
+    assert!(middling > 8 && middling < 22);
+    assert_eq!(dot((0.0, 0.0), (1.0, 1.0)).len(), 16);
+}

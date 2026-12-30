@@ -124,6 +124,7 @@ La forma es la de siempre (Alex, 2026-12-20: las lenguas estilizadas no le gusta
 - [`push_shine`](flame.rs) — halo cálido y, si se pide, un cuerpo: el cristal del farol y el halo del wisp.
 - Solo de noche van al pase emisivo: de día (`night_share` = 0) [`light_by_day`](flame.rs) las pasa a la escena, así el target de luz y su desenfoque no corren por un fuego a pleno sol. El bloom de las luces lo calcula el shader del grado en la misma pasada final: no es otra pasada.
 - Chispas (`fire::push_spark`): luz de día y de noche: halo naranja, estela corta debajo y punto caliente ([`dot`](flame.rs)).
+- Cuántos puntos lleva el contorno de un [`dot`](flame.rs) depende de su radio en pantalla ([`outline_points`](flame.rs)): de 8 en una mota de un par de píxeles a 22 en una bola grande, sin separarse más de `OUTLINE_SLACK` píxeles del círculo. El polen y las chispas son decenas por fotograma, y con 22 puntos fijos sus vértices eran casi todos los de la escena en un móvil.
 
 ## Ronda 3 de VFX con Tunic como referencia (`pickup_sparks.rs`, `hit_spark.rs`, `ambient.rs`, `emitters.rs`)
 
