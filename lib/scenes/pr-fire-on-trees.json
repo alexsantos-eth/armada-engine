@@ -1,0 +1,106 @@
+{
+  "world": "blank",
+  "window": [
+    1200,
+    760
+  ],
+  "zoom": 1.3,
+  "phase": "night",
+  "centre": [
+    16,
+    16
+  ],
+  "player": [
+    16,
+    16
+  ],
+  "edits": [
+    {
+      "place": {
+        "at": [
+          16,
+          16
+        ],
+        "blueprint": "campfire"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          17,
+          15
+        ],
+        "blueprint": "tree_3"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          18,
+          17
+        ],
+        "blueprint": "tree_2"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          15,
+          14
+        ],
+        "blueprint": "tree_5"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          14,
+          16
+        ],
+        "blueprint": "runestone"
+      }
+    },
+    {
+      "place": {
+        "at": [
+          16,
+          18
+        ],
+        "blueprint": "tree_5"
+      }
+    }
+  ],
+  "steps": [
+    "settle",
+    {
+      "teleport": [
+        17,
+        17
+      ]
+    },
+    {
+      "wait": {
+        "frames": 70
+      }
+    },
+    {
+      "shot": "trees-by-the-fire.png"
+    },
+    {
+      "teleport": [
+        16,
+        13
+      ]
+    },
+    {
+      "wait": {
+        "frames": 70
+      }
+    },
+    {
+      "shot": "trees-by-the-wisp.png"
+    }
+  ],
+  "out": "shots",
+  "maxFrames": 1200
+}

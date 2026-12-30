@@ -96,6 +96,7 @@ pub(crate) struct Game {
     pub(crate) shadows: Option<ShadowScene>,
     pub(crate) material: Option<SceneMaterial>,
     pub(crate) grade: Option<GradeMaterial>,
+    pub(crate) fire_map: crate::rendering::fire_map::FireMap,
     pub(crate) scene_target: SceneTarget,
     /// The depth pass's material; without it the blur falls back to the height on screen.
     pub(crate) depth_material: Option<DepthMaterial>,
@@ -747,6 +748,7 @@ impl Game {
             scene_target: SceneTarget::new(screen_width(), screen_height()),
             depth_material,
             depth_target: DepthTarget::new(screen_width(), screen_height()),
+            fire_map: crate::rendering::fire_map::FireMap::new(),
             glow_target: crate::rendering::glow_material::GlowTarget::new(
                 screen_width(),
                 screen_height(),

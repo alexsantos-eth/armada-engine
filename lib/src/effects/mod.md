@@ -100,6 +100,8 @@ El humo y el vapor no son todos el mismo grumo: cada partícula tiene su `phase`
 
 Luz de las ventanas y puertas encendidas de los edificios, solo de noche (`night_share`): la hoja en luz cálida, un bloom en el muro hecho de cuadrados anidados que crecen desde la forma de la hoja (sin rayos; el de una puerta no baja de su pie) y una mancha recta de luz sobre el suelo delante, más corta que la altura de la hoja (`REACH_SHARE`), con un degradado suave hasta cero y más fuerte en las puertas. Todo va en el pase emisivo como `DrawKind::Glow` (quads planos con alfa por esquina), así que nada es redondo. El panel con su bloom y la mancha se marcan `hidden_by_scene` (la mancha lleva además la clave de dibujo del suelo de la casilla donde acaba): `assets::sprites::hide_behind_scene` les quita la luz en las esquinas que cubre una entidad que se dibuja después (un árbol o una casa delante); el dibujo del propio edificio (`WindowGlow::own`) nunca las tapa. El catálogo viene de `iso::windows`.
 
+- [`pane_lights`](windows.rs) — La luz que las hojas echan sobre lo que tienen delante, para los mapas de `rendering/fire_map.rs`; una puerta alcanza más y es más fuerte que una ventana.
+  - Firma: `pub fn pane_lights( glows: &[WindowGlow], projection: ProjectionConfig, night: f32, ) -> Vec<PaneLight> {`
 - [`collect`](windows.rs) — Encola la luz de cada `WindowGlow` (edificio + `Opening`) para el pase emisivo.
   - Firma: `pub fn collect(glows: &[WindowGlow], projection: ProjectionConfig, emissive: &mut Vec<SpriteDraw>, night: f32) {`
 

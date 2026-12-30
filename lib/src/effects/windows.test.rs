@@ -202,3 +202,21 @@ fn the_bloom_grows_from_the_shape_of_the_pane() {
             .all(|q| q.alphas.iter().all(|a| (*a - BLOOM_ALPHA).abs() < 1e-6))
     );
 }
+
+#[test]
+fn a_lit_window_throws_light_the_way_it_looks_and_only_at_night() {
+    let glows = [glow(true), glow(false)];
+    assert!(pane_lights(&glows, projection(), 0.0).is_empty());
+
+    let lights = pane_lights(&glows, projection(), 1.0);
+
+    assert_eq!(lights.len(), 2);
+    assert!(lights[0].lamp.intensity > lights[1].lamp.intensity);
+    assert!(lights[0].lamp.radius > lights[1].lamp.radius);
+    let ahead = project_grid_point(GridPoint { x: 2.7, y: 3.0 }, projection());
+    let root = project_grid_point(GridPoint { x: 2.7, y: 4.0 }, projection());
+    let out = lights[0].out;
+    assert!((out.length() - 1.0).abs() < 1e-5);
+    assert_eq!(out.x > 0.0, ahead.x > root.x);
+    assert_eq!(out.y > 0.0, ahead.y > root.y);
+}

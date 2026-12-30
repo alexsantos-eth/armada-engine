@@ -1,6 +1,6 @@
 use macroquad::prelude::*;
 
-use crate::lighting::fire_light::FireLight;
+use crate::rendering::fire_map::FireMap;
 use crate::rendering::grade::{GradeMaterial, PhaseGrade};
 
 /// Converts framebuffer dimensions into valid texture dimensions.
@@ -69,7 +69,7 @@ impl SceneTarget {
         (depth, focus): (&Texture2D, (f32, f32)),
         (glow, glow_on): (&Texture2D, bool),
         (menu_blur, ails): (f32, [f32; 4]),
-        lamps: (&[FireLight], (f32, f32)),
+        fires: (&FireMap, bool),
     ) {
         set_default_camera();
         if let Some(material) = material {
@@ -78,7 +78,7 @@ impl SceneTarget {
                 vec2(1.0 / self.size.0 as f32, 1.0 / self.size.1 as f32),
                 (depth, glow),
                 (focus, menu_blur, glow_on),
-                lamps,
+                fires,
                 ails,
             );
         }
