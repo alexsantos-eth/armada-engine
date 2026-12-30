@@ -7,6 +7,9 @@ Esto evita que macOS (pantallas Retina / P3) expanda los valores sRGB del
 framebuffer a un gamut más amplio y los colores se vean apagados o desaturados
 en la versión web respecto a la nativa.
 
+También apaga el antialias del lienzo salvo en /space: la escena ya llega dibujada en una textura, así
+que en el juego solo costaba memoria y tiempo de GPU en móviles (la nativa tampoco lo usa).
+
 Uso:
     python3 lib/scripts/apply_color_fix.py
 
@@ -22,7 +25,10 @@ WEB_DIR = Path(__file__).resolve().parent.parent / "web"
 BUNDLE_PATH = WEB_DIR / "mq_js_bundle.js"
 
 # Atributos que se inyectan en ambos contextos.
-ATTRS = '{alpha:false,premultipliedAlpha:false,colorSpace:"srgb"}'
+ATTRS = (
+    '{alpha:false,antialias:location.pathname.startsWith("/space"),'
+    'premultipliedAlpha:false,colorSpace:"srgb"}'
+)
 
 OLD_WEBGL1 = 'gl=canvas.getContext("webgl");'
 NEW_WEBGL1 = f'gl=canvas.getContext("webgl",{ATTRS});'
