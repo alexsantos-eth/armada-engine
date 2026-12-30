@@ -20,6 +20,8 @@ const XP: &str = "progress_xp";
 const INSET: f32 = 2.0;
 /// Share of a key's shorter side the arrow that turns the page takes.
 const ARROW_SHARE: f32 = 0.6;
+/// The height a one-line description takes, kept free under the name even when it is hidden.
+const ABOUT_LINE: f32 = 15.0;
 /// The widest the picture of a row gets.
 const PICTURE_MAX: f32 = 84.0;
 
@@ -238,22 +240,20 @@ fn draw_build_row(skin: &ClaySkin, atlas: &SpriteAtlas, row: &BuildRow, rect: Re
         let fits = !row.about.is_empty()
             && about.height() <= room.h - one.height() - 4.0
             && about.width(skin) <= x - left;
-        if !fits {
-            let top = room.y + (room.h - one.height()) / 2.0;
-            one.draw(skin, Rect { y: top, ..room }, Align::Left, (ink, ink, 0.0));
-            return;
-        }
-        let tall = room.h - about.height();
+        let shown = if fits { about.height() } else { ABOUT_LINE };
+        let tall = room.h - shown;
         let name = TextBlock::fit(skin, &row.name, 22.0, (room.w, tall));
         let spare = (tall - name.height()).max(0.0) / 3.0;
         let (top, under) = (room.y + spare, room.y + room.h - about.height() - spare);
         name.draw(skin, Rect { y: top, ..room }, Align::Left, (ink, ink, 0.0));
-        about.draw(
-            skin,
-            Rect { y: under, ..room },
-            Align::Left,
-            (umber, umber, 0.0),
-        );
+        if fits {
+            about.draw(
+                skin,
+                Rect { y: under, ..room },
+                Align::Left,
+                (umber, umber, 0.0),
+            );
+        }
     });
 }
 
