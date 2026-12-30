@@ -84,6 +84,7 @@ pub(crate) const fn goal_of(step: GuideStep) -> Option<Goal> {
         GuideStep::Tool => Some(Goal::Merchant(MerchantKind::Smithy)),
         GuideStep::Clock
         | GuideStep::Pickaxe
+        | GuideStep::Stone
         | GuideStep::Compass
         | GuideStep::Gather
         | GuideStep::Build
@@ -99,6 +100,7 @@ const fn icon_of(step: GuideStep) -> &'static str {
         GuideStep::Tool => "flint_axe",
         GuideStep::Clock => "clock",
         GuideStep::Pickaxe => "stone_pickaxe",
+        GuideStep::Stone => "stone",
         GuideStep::Compass => "compass",
         GuideStep::Gather => "wood",
         GuideStep::Build => crate::combat::BUILD_ICON,
@@ -125,7 +127,7 @@ pub(crate) fn edge_point(room: Rect, target: (f32, f32)) -> (f32, f32) {
 }
 
 impl Game {
-    /// Whether the player carries a pickaxe and the stone a compass takes.
+    /// Whether the player carries the stone a compass takes.
     fn quarried(&self) -> bool {
         let stone = self.building.entry("compass").map_or(0, |(_, entry)| {
             entry
@@ -135,11 +137,7 @@ impl Game {
                 .map(|cost| cost.amount)
                 .sum()
         });
-        self.carried
-            .toolbelt
-            .best(ToolKind::Pickaxe, &self.items)
-            .is_some()
-            && self.carried.inventory.count("stone") >= stone
+        self.carried.inventory.count("stone") >= stone
     }
 
     /// What the player has done of what the guide teaches.
@@ -156,6 +154,11 @@ impl Game {
                 .best(ToolKind::Axe, &self.items)
                 .is_some(),
             clocked: self.carried.toolbelt.count("clock") > 0,
+            picked: self
+                .carried
+                .toolbelt
+                .best(ToolKind::Pickaxe, &self.items)
+                .is_some(),
             quarried: self.quarried(),
             compassed: self.carried.toolbelt.count("compass") > 0,
             stocked: first.is_some_and(|level| affords(&self.carried.inventory, &level.cost)),

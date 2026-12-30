@@ -38,6 +38,7 @@ pub const GUIDE_STEPS: [GuideStep; 10] = [
     GuideStep::Tool,
     GuideStep::Clock,
     GuideStep::Pickaxe,
+    GuideStep::Stone,
     GuideStep::Compass,
     GuideStep::Gather,
     GuideStep::Build,
@@ -55,7 +56,9 @@ pub struct GuideFacts {
     pub tooled: bool,
     /// They carry a clock.
     pub clocked: bool,
-    /// They carry a pickaxe and the stone a compass takes.
+    /// They carry a pickaxe.
+    pub picked: bool,
+    /// They carry the stone a compass takes.
     pub quarried: bool,
     /// They carry a compass.
     pub compassed: bool,
@@ -76,6 +79,7 @@ impl GuideStep {
             Self::Tool => "tool",
             Self::Clock => "clock",
             Self::Pickaxe => "pickaxe",
+            Self::Stone => "stone",
             Self::Compass => "compass",
             Self::Gather => "gather",
             Self::Build => "build",
@@ -90,7 +94,10 @@ impl GuideStep {
             Self::Sell => facts.rich || facts.tooled || facts.built || facts.held,
             Self::Tool => facts.tooled || facts.built || facts.held,
             Self::Clock => facts.clocked || facts.built || facts.held,
-            Self::Pickaxe => facts.quarried || facts.compassed || facts.built || facts.held,
+            Self::Pickaxe => {
+                facts.picked || facts.quarried || facts.compassed || facts.built || facts.held
+            }
+            Self::Stone => facts.quarried || facts.compassed || facts.built || facts.held,
             Self::Compass => facts.compassed || facts.built || facts.held,
             Self::Gather => facts.stocked || facts.built || facts.held,
             Self::Build => facts.built || facts.held,
