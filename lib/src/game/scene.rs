@@ -975,7 +975,7 @@ impl Game {
                     .is_some_and(|rule| rule.marked);
                 let piece = match self.economy.merchant_kind(entity.type_()) {
                     Some(kind) => Some(crate::shop::merchant_piece(kind)),
-                    None => hand.then_some(crate::shop::HAND_PIECE),
+                    None => hand.then_some(crate::shop::hand_piece(entity.type_())),
                 };
                 let piece = piece.filter(|_| !self.combat.owned.covers(entity.id()));
                 if let Some(piece) = piece {

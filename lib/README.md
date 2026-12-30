@@ -181,7 +181,8 @@ Macroquad. La copia local `web/mq_js_bundle.js` lleva parches propios: los liste
 `preventDefault()` (la página no puede hacer scroll ni zoom), para que iOS Safari no aplace el
 `requestAnimationFrame` durante los toques — sin el parche, cada toque producía un fotograma
 perdido de ~47 ms con el CPU en 0. Si algún día se reemplaza el puente por uno actualizado,
-hay que re-aplicar el parche. La página referencia esos dos scripts con una `?v=` manual (ver
+hay que re-aplicar el parche. El lienzo se crea sin antialias salvo en `/space`: la escena ya llega
+dibujada en una textura, así que el multimuestreo solo encarecía la composición final en móviles. La página referencia esos dos scripts con una `?v=` manual (ver
 `web/index.html`): sin ese prefijo, la caché heurística de Safari servía el puente viejo durante
 días sin volver a pedirlo, y los arreglos del puente no llegaban al móvil. Al tocar el puente o
 el adaptador, sube el número. Aun con los listeners pasivos, iOS Safari aplaza el

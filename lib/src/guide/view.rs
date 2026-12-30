@@ -10,7 +10,7 @@ use macroquad::math::{Rect, vec2};
 use macroquad::prelude::{screen_height, screen_width};
 
 use crate::game::Game;
-use crate::shop::{HAND_PIECE, MarketMark, mark_side, merchant_piece};
+use crate::shop::{MarketMark, SHIP_PIECE, mark_side, merchant_piece};
 use crate::ui::{GuideChip, Toast, ToastIcon};
 
 /// Chunks around the player where what a step points to is looked for.
@@ -233,7 +233,7 @@ impl Game {
             at: edge,
             side: mark_side(projection.tile_width as f32),
             piece: match goal {
-                Goal::Ship => HAND_PIECE,
+                Goal::Ship => SHIP_PIECE,
                 Goal::Merchant(kind) => merchant_piece(kind),
             },
             near: false,
