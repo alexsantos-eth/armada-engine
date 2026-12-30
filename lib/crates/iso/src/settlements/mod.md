@@ -178,7 +178,7 @@ Este dominio no coloca nada ni modifica el terreno (solo lo consulta): responde 
 
 #### Tipos
 
-- [`WorldSettlements`](field.rs) — Los asentamientos de un mundo: el campo que los coloca y la cuadrícula de cada uno. Compartido, inmutable y reconstruido desde la semilla.
+- [`WorldSettlements`](field.rs) — Los asentamientos de un mundo: el campo que los coloca y la cuadrícula de cada uno. Compartido, inmutable y reconstruido desde la semilla. Recuerda cada sitio ya resuelto (`settlement_of_site`, `raise_site`) y lo comparte con sus clones, los que se llevan los hilos de colocación: levantar un poblado mira el terreno de todas sus manzanas y es caro, y los haces de luz, los animales, los lotes y los letreros preguntan muchas veces por el mismo. Antes de recordarlo, solo los haces eran un pico de 3 a 8 ms cada 4 casillas andadas.
   - Declaración: `pub struct WorldSettlements { catalog: SettlementCatalog, site: u64, ... }`
 
 - [`Settlement`](field.rs) — Un poblado: su columna central, su cuadrícula, la zona de cada manzana, sus lotes y sus salidas.

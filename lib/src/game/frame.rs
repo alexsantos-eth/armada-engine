@@ -21,7 +21,7 @@ use crate::game::config::{
     BUMP_LOUD_SPEED, BUMP_MIN_VOLUME, CHUNK_CULL_MARGIN, LAND_SOUND_MIN_IMPACT,
     UNBOUNDED_CAMERA_LIMITS,
 };
-use crate::game::ground::{ChunkGround, VillageMap};
+use crate::game::ground::ChunkGround;
 use crate::game::scene::frame_projection;
 use crate::game::state::Game;
 use crate::rendering::depth_of_field::DepthFrame;
@@ -166,8 +166,11 @@ impl Game {
             .collect();
         let ground = ChunkGround { manager };
         let seed = self.world_seed;
-        let villages = VillageMap::new(manager.settlements());
-        let in_village = |x: i32, y: i32| villages.holds(x, y);
+        let in_village = |x: i32, y: i32| {
+            manager
+                .settlements()
+                .is_some_and(|settlements| settlements.settlement_at(x, y).is_some())
+        };
         self.npcs.sync(&live, |chunk| {
             iso::npc::spawn_npcs_in(seed, chunk, &ground, manager.catalog(), &in_village)
         });
