@@ -35,7 +35,7 @@ pub fn near_view(point: (f64, f64), screen: (f64, f64), margin: f64) -> bool {
         && point.1 <= screen.1 + margin
 }
 
-/// How much of its light a fire at `point` keeps: none at `margin` past the `screen`, all `fade` pixels inside it.
+/// How much light a fire at `point` keeps: none `margin` px past the `screen`, all of it `fade` px in.
 pub fn edge_fade(point: (f64, f64), screen: (f64, f64), margin: f64, fade: f64) -> f32 {
     let outside = (-point.0)
         .max(point.0 - screen.0)
