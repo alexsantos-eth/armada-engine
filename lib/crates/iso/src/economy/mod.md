@@ -87,6 +87,8 @@ El dominio no dibuja nada ni conoce teclas: la tienda vive en el cliente (`src/s
 
 - [`next_goal`](goal.rs) — La herramienta más barata del herrero que el jugador aún no lleva, a su precio en este planeta; `None` si las tiene todas.
   - Firma: `pub fn next_goal(economy: &EconomyCatalog, market: &Market, carried: &Carried) -> Option<Goal> {`
+- [`sale_worth`](goal.rs) — Las monedas que daría vender toda la mochila en un mercado; la guía lo usa para saber si ya juntó lo de un hacha.
+  - Firma: `pub fn sale_worth(economy: &EconomyCatalog, market: &Market, inventory: &Inventory) -> u64 {`
 - [`Goal`](goal.rs) — La próxima mejora por la que ahorrar: herramienta y monedas; `share` dice qué fracción del precio cubre una cartera.
   - Declaración: `pub struct Goal { pub tool: String, pub coins: u32 }`
 - [`Market::good_price`](catalog.rs) — Lo que cuesta una herramienta en este planeta, esté o no en el estante de hoy.

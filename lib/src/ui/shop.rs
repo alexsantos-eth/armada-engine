@@ -162,7 +162,7 @@ pub(crate) fn draw_shop(skin: &ClaySkin, frame: &ShopFrame, layout: &ShopLayout)
             (Tab::Upgrade, layout.buy, "shop.tab.upgrade"),
         ],
     };
-    for &(tab, rect, key) in tabs {
+    for &(tab, rect, key) in tabs.iter().filter(|(tab, ..)| frame.hidden != Some(*tab)) {
         let name = tr(key);
         let name = name.as_str();
         let active = frame.tab == tab;

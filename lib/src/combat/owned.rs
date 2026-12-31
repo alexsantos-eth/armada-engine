@@ -52,7 +52,7 @@ impl Owned {
         }
     }
 
-    /// Whether it is the player's ship, mended or not; it can never be destroyed.
+    /// Whether it is the player's ship, mended or not.
     fn is_ship(&self) -> bool {
         matches!(self.stands, Some((StructureKind::Ship, _)))
     }
@@ -76,8 +76,9 @@ pub(crate) enum OwnedPress {
 pub(crate) struct OwnedLayout {
     /// The one that shows its levels, if it has more than one.
     pub(crate) raise: Option<Rect>,
-    /// The one that destroys it, which the ship never has.
-    pub(crate) raze: Option<Rect>,
+    pub(crate) raze: Rect,
+    /// Whether the one that destroys it shows and answers: never on the ship, nor while the guide runs.
+    pub(crate) razes: bool,
 }
 
 impl OwnedLayout {
@@ -95,7 +96,8 @@ impl OwnedLayout {
         let square = |x: f32| Rect::new(x, top, SIDE, SIDE);
         Self {
             raise: levels.then(|| square(left)),
-            raze: razes.then(|| square(left + wide - SIDE)),
+            raze: square(left + wide - SIDE),
+            razes,
         }
     }
 
@@ -105,13 +107,14 @@ impl OwnedLayout {
         if self.raise.is_some_and(on) {
             Some(OwnedPress::Open)
         } else {
-            self.raze.is_some_and(on).then_some(OwnedPress::Raze)
+            (self.razes && on(self.raze)).then_some(OwnedPress::Raze)
         }
     }
 
     /// The rectangles a touch neither walks nor jumps from.
     pub(crate) fn blocks(&self) -> impl Iterator<Item = Rect> + use<> {
-        self.raise.into_iter().chain(self.raze)
+        let raze = self.razes.then_some(self.raze);
+        self.raise.into_iter().chain(raze)
     }
 }
 
@@ -128,6 +131,8 @@ pub(crate) struct OwnedHands {
     pub(crate) menu: Option<LevelMenu>,
     /// Whether the player has seen what can be done with the ship.
     pub(crate) ship_seen: bool,
+    /// Whether the player has opened the levels of something they built.
+    pub(crate) levels_seen: bool,
 }
 
 impl OwnedHands {
@@ -163,7 +168,7 @@ impl OwnedHands {
 }
 
 /// What a keyboard asks for beside something the player built.
-fn owned_key((levels, razes): (bool, bool)) -> Option<OwnedPress> {
+fn owned_key(levels: bool, razes: bool) -> Option<OwnedPress> {
     if levels && controls::pressed(Action::Turn) {
         Some(OwnedPress::Open)
     } else {
@@ -262,7 +267,7 @@ impl Game {
     ) -> Option<OwnedPress> {
         let buttons = self.combat.owned.buttons?;
         taps.find_map(|(x, y)| buttons.press_at(x, y))
-            .or_else(|| owned_key((buttons.raise.is_some(), buttons.raze.is_some())))
+            .or_else(|| owned_key(buttons.raise.is_some(), buttons.razes))
     }
 
     /// Whether the buttons over what the player built are on screen.
@@ -293,7 +298,8 @@ impl Game {
             .map_or(foot.y, |(_, layout)| layout.y);
         let screen = (screen_width(), screen_height());
         let head = (foot.x as f32, top as f32);
-        let buttons = OwnedLayout::over(head, (self.has_levels(one), !one.is_ship()), screen);
+        let razes = !one.is_ship() && !self.guide_locks_raze();
+        let buttons = OwnedLayout::over(head, (self.has_levels(one), razes), screen);
         self.combat.owned.buttons = Some(buttons);
     }
 
@@ -307,6 +313,7 @@ impl Game {
                 if self.has_levels(&one) {
                     self.combat.owned.menu = Some(LevelMenu::default());
                     self.combat.owned.ship_seen |= one.is_ship();
+                    self.combat.owned.levels_seen |= !one.is_ship();
                     self.audio.play(SoundEvent::InventoryOpen);
                 }
             }
@@ -315,7 +322,7 @@ impl Game {
                 self.audio.play(SoundEvent::InventoryClose);
             }
             OwnedPress::Raise => self.raise_owned(&one),
-            OwnedPress::Raze if one.is_ship() => {}
+            OwnedPress::Raze if one.is_ship() || self.guide_locks_raze() => {}
             OwnedPress::Raze => self.raze_owned(&one),
         }
     }

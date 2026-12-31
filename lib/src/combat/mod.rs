@@ -25,7 +25,9 @@ pub(crate) mod turret;
 pub(crate) use build::tests::catalog as catalog_of_the_game;
 
 pub(crate) use bars::{Bar, xp_rect};
-pub(crate) use build::{BUILD_ICON, BUILD_ROWS, BuildFoot, BuildPress, BuildRow, Price, Shelf};
+pub(crate) use build::{
+    BUILD_ICON, BUILD_ROWS, BuildFoot, BuildPress, BuildRow, Price, RowTake, Shelf,
+};
 pub(crate) use front::Front;
 pub(crate) use levels::{LevelCard, LevelState, LevelsLayout};
 pub(crate) use menu::{Card, CardIcon, MenuLayout};

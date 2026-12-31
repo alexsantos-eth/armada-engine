@@ -6,17 +6,24 @@ fn it_walks_through_every_step_in_order() {
     assert!(!guide.follow(GuideFacts::default()));
     let mut facts = GuideFacts::default();
     let mut seen = vec![guide.step];
-    let deeds: [fn(&mut GuideFacts); 10] = [
+    let deeds: [fn(&mut GuideFacts); 17] = [
+        |facts| facts.ship_seen = true,
+        |facts| facts.gathered = true,
         |facts| facts.rich = true,
         |facts| facts.tooled = true,
         |facts| facts.picked = true,
         |facts| facts.quarried = true,
+        |facts| facts.lumbered = true,
+        |facts| facts.grassed = true,
         |facts| facts.compassed = true,
-        |facts| facts.ship_seen = true,
         |facts| facts.stocked = true,
         |facts| facts.built = true,
+        |facts| facts.upgraded = true,
         |facts| facts.held = true,
+        |facts| facts.clock_lumbered = true,
+        |facts| facts.clock_grassed = true,
         |facts| facts.clocked = true,
+        |facts| facts.clock_closed = true,
     ];
     for deed in deeds {
         deed(&mut facts);
@@ -24,8 +31,7 @@ fn it_walks_through_every_step_in_order() {
         seen.push(guide.step);
     }
     let all: Vec<_> = GUIDE_STEPS.into_iter().map(Some).chain([None]).collect();
-    assert_eq!(&seen[1..], &all[1..]);
-    assert_eq!(seen[0], Some(GuideStep::Sell));
+    assert_eq!(seen, all);
 }
 
 #[test]
@@ -43,7 +49,7 @@ fn what_was_done_out_of_order_counts() {
         ..GuideFacts::default()
     };
     assert!(guide.follow(facts));
-    assert_eq!(guide.step, Some(GuideStep::Raid));
+    assert_eq!(guide.step, Some(GuideStep::Upgrade));
 }
 
 #[test]

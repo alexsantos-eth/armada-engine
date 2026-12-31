@@ -70,6 +70,8 @@ pub(crate) struct ShopFrame {
     pub(crate) rows: Vec<crate::shop::ShopRow>,
     /// The tab the held pointer just pressed, which stays sunk even if it moved away.
     pub(crate) pressed: Option<crate::shop::Tab>,
+    /// The tab the guide keeps out of sight, which is neither painted nor pressed.
+    pub(crate) hidden: Option<crate::shop::Tab>,
 }
 
 #[cfg(test)]

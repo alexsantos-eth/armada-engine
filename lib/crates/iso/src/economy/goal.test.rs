@@ -28,3 +28,17 @@ fn the_share_fills_up_to_one_and_stops() {
     assert_eq!(goal.share(25), 0.25);
     assert_eq!(goal.share(500), 1.0);
 }
+
+#[test]
+fn the_backpack_is_worth_what_the_market_pays_for_what_it_buys() {
+    let (economy, items) = (economy(), items());
+    let market = Market::open(&economy, 7, 0);
+    let mut inventory = Inventory::new(4);
+    assert_eq!(sale_worth(&economy, &market, &inventory), 0);
+    inventory.add("wood", 3, &items);
+    let each = market.sell_price(&economy, "wood").unwrap_or(0);
+    assert_eq!(
+        sale_worth(&economy, &market, &inventory),
+        u64::from(each) * 3
+    );
+}

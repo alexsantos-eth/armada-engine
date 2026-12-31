@@ -14,7 +14,7 @@ fn a_mark_stays_over_what_is_on_screen_and_stops_at_the_edge_of_the_way() {
 }
 
 #[test]
-fn only_the_shops_and_the_ship_step_lead_somewhere() {
+fn only_the_ship_and_the_shops_lead_somewhere() {
     let led: Vec<bool> = GUIDE_STEPS
         .into_iter()
         .map(|step| goal_of(step).is_some())
@@ -22,7 +22,8 @@ fn only_the_shops_and_the_ship_step_lead_somewhere() {
     assert_eq!(
         led,
         [
-            true, true, false, false, false, true, false, false, false, false
+            true, false, true, true, false, false, false, false, false, false, false, false, false,
+            false, false, false, false
         ]
     );
 }

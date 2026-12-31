@@ -1,0 +1,65 @@
+{
+  "world": "procedural",
+  "seed": 7919,
+  "language": "es",
+  "window": [
+    540,
+    960
+  ],
+  "zoom": 0.8,
+  "phase": "day",
+  "player": [
+    10,
+    13
+  ],
+  "touch": true,
+  "carry": [
+    {
+      "item": "wood",
+      "amount": 40
+    },
+    {
+      "item": "stone",
+      "amount": 34
+    },
+    {
+      "item": "fiber",
+      "amount": 6
+    }
+  ],
+  "steps": [
+    "settle",
+    {
+      "raid": {
+        "lesson": "upgrades"
+      }
+    },
+    {
+      "raid": {
+        "start": {
+          "wave": 2
+        }
+      }
+    },
+    {
+      "wait": {
+        "frames": 60
+      }
+    },
+    {
+      "raid": {
+        "learn": 60
+      }
+    },
+    {
+      "wait": {
+        "frames": 14
+      }
+    },
+    {
+      "shot": "upgrade-hint.png"
+    }
+  ],
+  "out": "shots",
+  "maxFrames": 1800
+}

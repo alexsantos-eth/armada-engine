@@ -45,8 +45,8 @@ pub(crate) fn draw_owned(skin: &ClaySkin, layout: &OwnedLayout, (ready, age_ms):
     if let Some(raise) = layout.raise {
         button(raise, "raise", "raise_pressed", ready);
     }
-    if let Some(raze) = layout.raze {
-        button(raze, "raze", "raze_pressed", 0);
+    if layout.razes {
+        button(layout.raze, "raze", "raze_pressed", 0);
     }
 }
 

@@ -1,0 +1,47 @@
+{
+  "world": "procedural",
+  "seed": 7919,
+  "language": "es",
+  "window": [
+    540,
+    960
+  ],
+  "zoom": 0.8,
+  "phase": "day",
+  "touch": true,
+  "player": [
+    3,
+    20
+  ],
+  "out": "shots",
+  "maxFrames": 900,
+  "steps": [
+    "settle",
+    {
+      "raid": {
+        "guide": "collect"
+      }
+    },
+    {
+      "wait": {
+        "frames": 40
+      }
+    },
+    {
+      "shot": "collect-no-shop.png"
+    },
+    {
+      "raid": {
+        "guide": "sell"
+      }
+    },
+    {
+      "wait": {
+        "frames": 40
+      }
+    },
+    {
+      "shot": "collect-then-sell.png"
+    }
+  ]
+}

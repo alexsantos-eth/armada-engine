@@ -16,18 +16,18 @@ fn owned(id: &str, level: u8) -> Owned {
 #[test]
 fn the_buttons_go_over_it_side_by_side() {
     let both = OwnedLayout::over((200.0, 400.0), (true, true), PHONE);
-    let (raise, raze) = (both.raise.unwrap(), both.raze.unwrap());
+    let (raise, raze) = (both.raise.unwrap(), both.raze);
     assert!(raise.right() < raze.x && raise.bottom() < 400.0);
     assert!((raise.x + raze.right() - 400.0).abs() < 0.01);
     let one = OwnedLayout::over((200.0, 400.0), (false, true), PHONE);
-    assert!(one.raise.is_none() && (one.raze.unwrap().center().x - 200.0).abs() < 0.01);
+    assert!(one.raise.is_none() && (one.raze.center().x - 200.0).abs() < 0.01);
     assert_eq!(both.blocks().count(), 2);
 }
 
 #[test]
 fn the_ship_gets_no_button_to_destroy_it() {
     let ship = OwnedLayout::over((200.0, 400.0), (true, false), PHONE);
-    assert!(ship.raze.is_none() && ship.raise.is_some());
+    assert!(!ship.razes && ship.raise.is_some());
     assert_eq!(ship.blocks().count(), 1);
     let at = ship.raise.unwrap().center();
     assert_eq!(ship.press_at(at.x, at.y), Some(OwnedPress::Open));
@@ -49,7 +49,7 @@ fn a_press_opens_its_levels_or_destroys_it() {
     let layout = OwnedLayout::over((200.0, 400.0), (true, true), PHONE);
     let press = |rect: Rect| layout.press_at(rect.center().x, rect.center().y);
     assert_eq!(press(layout.raise.unwrap()), Some(OwnedPress::Open));
-    assert_eq!(press(layout.raze.unwrap()), Some(OwnedPress::Raze));
+    assert_eq!(press(layout.raze), Some(OwnedPress::Raze));
     assert_eq!(layout.press_at(5.0, 5.0), None);
 }
 

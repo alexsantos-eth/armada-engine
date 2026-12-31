@@ -64,7 +64,7 @@ pub(crate) struct KeysShow {
 /// The action `lesson` teaches with a key; `None` for the ones that take several or the mouse.
 pub(crate) const fn action_of(lesson: Lesson) -> Option<Action> {
     Some(match lesson {
-        Lesson::Walk | Lesson::Look => return None,
+        Lesson::Walk | Lesson::Look | Lesson::Upgrades => return None,
         Lesson::Run => Action::Run,
         Lesson::Jump | Lesson::AirJump => Action::Jump,
         Lesson::Harvest | Lesson::Trade | Lesson::Place => Action::Gather,
