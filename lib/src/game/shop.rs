@@ -264,7 +264,7 @@ impl Game {
             self.shop_command(command);
         }
         if self.merchant.is_none() {
-            self.close_shop();
+            self.leave_shop();
         }
         if self.shop.is_some() {
             *input = NormalizedInput {
@@ -279,6 +279,13 @@ impl Game {
     }
 
     fn close_shop(&mut self) {
+        if !self.guide_locks_shop() {
+            self.leave_shop();
+        }
+    }
+
+    /// Closes the shop whatever the guide asks.
+    fn leave_shop(&mut self) {
         if self.shop.take().is_some() {
             self.audio.play(SoundEvent::InventoryClose);
         }

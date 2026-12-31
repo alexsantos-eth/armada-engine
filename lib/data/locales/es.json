@@ -537,6 +537,10 @@
       "raise": "Toca la flecha para ver las mejoras",
       "close_shop": "Toca la X para salir de la tienda",
       "close_pack": "Toca la X para cerrar la mochila",
+      "close_shop_done": "Toca la X para salir de la tienda",
+      "sell_row": "Toca para vender",
+      "buy_axe": "Toca para comprar el hacha",
+      "buy_pickaxe": "Toca para comprar el pico",
       "close_levels": "Toca la X para cerrar las mejoras",
       "back": "Vuelve a las categorías",
       "more": "Pasa de página para ver «Aparatos»"

@@ -99,20 +99,18 @@ const fn tool_of(step: GuideStep) -> Option<ToolKind> {
     }
 }
 
+/// What the guide asks of the open shop: to trade a row, or to leave (done: at once, else after a wait).
+enum ShopAsk {
+    Trade(usize, &'static str),
+    Leave(bool),
+}
+
 /// How long a menu stays in view before the guide points at the way out of it.
 const LEAVE_MS: f64 = 1500.0;
 
 /// Whether the click `key` is a way out of a menu.
 fn is_leave(key: &str) -> bool {
     key.ends_with("close_shop") || key.ends_with("close_pack") || key.ends_with("close_levels")
-}
-
-/// Whether the shop of `kind` is where `step` is done, so it is not time to leave it.
-const fn shop_serves(step: GuideStep, kind: MerchantKind) -> bool {
-    matches!(
-        (step, kind),
-        (GuideStep::Sell, MerchantKind::Market) | (GuideStep::Tool, MerchantKind::Smithy)
-    )
 }
 
 /// What `step` leads to, if it is something that stands in the world.
@@ -380,11 +378,20 @@ impl Game {
     /// The click the step of a gadget asks for now, with the words that go with it; none when it is not asked.
     pub(super) fn gadget_click(&self, size: (f32, f32)) -> Option<(Rect, &'static str)> {
         let step = self.guide.guide.step?;
-        if let Some(shop) = self.shop.as_ref().filter(|shop| self.shop_done(step, shop)) {
-            let rows = self.shop_rows().len();
-            let layout = ShopLayout::new(size.0, size.1, rows, shop.cursor);
-            let open = self.coaching() && !self.toasts.clears_hud();
-            return open.then_some((layout.close, "guide.gadget_click.close_shop"));
+        if let Some(shop) = self.shop.as_ref() {
+            if !self.coaching() || self.toasts.clears_hud() {
+                return None;
+            }
+            let rows = self.shop_rows();
+            let layout = ShopLayout::new(size.0, size.1, rows.len(), shop.cursor);
+            return Some(match self.shop_ask(step, shop, &rows) {
+                ShopAsk::Trade(at, key) => {
+                    let place = layout.rows.get(at.checked_sub(layout.first)?)?;
+                    (*place, key)
+                }
+                ShopAsk::Leave(true) => (layout.close, "guide.gadget_click.close_shop_done"),
+                ShopAsk::Leave(false) => (layout.close, "guide.gadget_click.close_shop"),
+            });
         }
         if step == GuideStep::Upgrade {
             return self.upgrade_click(size);
@@ -476,12 +483,54 @@ impl Game {
         !ship && self.guide.guide.step.is_some()
     }
 
-    /// Whether there is nothing left to do in `shop` for `step`: not its shop, or nothing more to sell.
-    fn shop_done(&self, step: GuideStep, shop: &crate::shop::Shop) -> bool {
-        let sold = step == GuideStep::Sell
-            && shop.tab == crate::shop::Tab::Sell
-            && self.shop_rows().is_empty();
-        sold || !shop_serves(step, shop.kind)
+    /// What `step` asks of `shop` now: to buy or sell what it can, before leaving.
+    fn shop_ask(
+        &self,
+        step: GuideStep,
+        shop: &crate::shop::Shop,
+        rows: &[crate::shop::ShopRow],
+    ) -> ShopAsk {
+        let facts = self.guide_facts();
+        let buy = |kind| {
+            rows.iter().position(|row| {
+                let crate::shop::RowAction::Buy { tool } = &row.action else {
+                    return false;
+                };
+                row.enabled && self.items.tool(tool).is_some_and(|tool| tool.kind == kind)
+            })
+        };
+        match (step, shop.kind) {
+            (GuideStep::Sell, MerchantKind::Market) => {
+                let selling = shop.tab == crate::shop::Tab::Sell && !rows.is_empty();
+                if facts.rich || !selling {
+                    ShopAsk::Leave(true)
+                } else {
+                    ShopAsk::Trade(shop.cursor, "guide.gadget_click.sell_row")
+                }
+            }
+            (GuideStep::Tool, MerchantKind::Smithy) => match buy(ToolKind::Axe) {
+                _ if facts.tooled => ShopAsk::Leave(true),
+                Some(at) => ShopAsk::Trade(at, "guide.gadget_click.buy_axe"),
+                None => ShopAsk::Leave(false),
+            },
+            (GuideStep::Pickaxe, MerchantKind::Smithy) => match buy(ToolKind::Pickaxe) {
+                _ if facts.picked => ShopAsk::Leave(true),
+                Some(at) => ShopAsk::Trade(at, "guide.gadget_click.buy_pickaxe"),
+                None => ShopAsk::Leave(false),
+            },
+            _ => ShopAsk::Leave(false),
+        }
+    }
+
+    /// Whether the guide keeps the open shop from closing: there is still what the step asks to trade.
+    pub(crate) fn guide_locks_shop(&self) -> bool {
+        let (Some(step), Some(shop)) = (self.guide.guide.step, self.shop.as_ref()) else {
+            return false;
+        };
+        matches!(
+            self.shop_ask(step, shop, &self.shop_rows()),
+            ShopAsk::Trade(..)
+        )
     }
 
     /// The tab of the open shop the guide keeps out of sight: the one that is not what the step asks.

@@ -537,6 +537,10 @@
       "raise": "Tap the arrow to see the upgrades",
       "close_shop": "Tap the X to leave the shop",
       "close_pack": "Tap the X to close the backpack",
+      "close_shop_done": "Tap the X to leave the shop",
+      "sell_row": "Tap to sell",
+      "buy_axe": "Tap to buy the axe",
+      "buy_pickaxe": "Tap to buy the pickaxe",
       "close_levels": "Tap the X to close the upgrades",
       "back": "Go back to the categories",
       "more": "Turn the page to find «Gadgets»"
