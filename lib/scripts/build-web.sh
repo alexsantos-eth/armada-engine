@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Builds the browser version of the Rust client and assembles the static site
-# that gets published (Netlify's build command, and the one to serve locally).
+# that gets published (the build of .github/workflows/deploy-pages.yml and netlify.toml, and the one to serve locally).
 #
 # It needs no Node and no Python: only rustup and cargo, which Netlify's build
 # image preinstalls. The asset atlas is NOT rebuilt here, because that needs
@@ -58,6 +58,7 @@ cp web/audio-unlock.js "$out_dir/audio-unlock.js"
 cp -R content "$out_dir/content"
 cp "target/$target/release/iso-core.wasm" "$out_dir/iso-core.wasm"
 cp web/manifest.json "$out_dir/manifest.json"
+cp web/_headers "$out_dir/_headers"
 # The service worker keeps one cache per deploy; the build id is what tells two deploys apart.
 build_id="${COMMIT_REF:-$(git rev-parse --short HEAD 2>/dev/null || true)}-$(date +%s)"
 sed "s/__BUILD_ID__/$build_id/" web/sw.js > "$out_dir/sw.js"
