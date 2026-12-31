@@ -100,12 +100,12 @@ El jugador suena con WAVs generados en `content/sounds/` a partir de los patrone
 su feature `audio` (WAV/OGG vía quad-snd) y un archivo que falte hace que ese evento suene en silencio,
 sin romper el juego.
 
-Para regenerarlos tras editar un `.strudel`:
+Para regenerarlos tras editar un `.strudel` (el render es el paquete npm
+`@alexsantos-eth/armada-sound-export`, que `npx` baja solo: no hay `node_modules` en el repo):
 
 ```sh
-cd ../tools/sound-export
-npm ci
-npm run render
+scripts/render-sounds.sh            # todos
+scripts/render-sounds.sh item-drop  # solo esos
 ```
 
 Un sonido por evento: los de un solo disparo suenan al saltar (más alto en el aire),

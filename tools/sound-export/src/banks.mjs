@@ -2,13 +2,13 @@
 //
 // Strudel's REPL preloads banks of recorded samples; the renderer loads only the ones whose
 // licence lets the rendered WAVs be redistributed (see README.md, "Sample banks"). Banks are
-// fetched once from GitHub and kept in `.cache/banks/` (git-ignored), so later renders work offline.
+// fetched once from GitHub and kept in `~/.cache/armada-sound-export/banks`, so later renders work offline.
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import os from 'node:os';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 
-const CACHE_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '.cache', 'banks');
+const CACHE_DIR = path.join(process.env.XDG_CACHE_HOME ?? path.join(os.homedir(), '.cache'), 'armada-sound-export', 'banks');
 
 // Banks the sounds may use. Each entry is a strudel sample map (JSON with `_base`).
 export const BANKS = [
