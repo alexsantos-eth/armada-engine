@@ -88,7 +88,7 @@ Las teclas se leen por acciones de [`controls`](../controls/mod.md) (`controls::
 
 ### `build.rs`, `plan.rs`, `placing.rs`, `news.rs`
 
-- [`BuildRow`](build.rs), [`RowTake`](build.rs), [`Price`](build.rs) (con lo que lleva el jugador, `tally`: «tengo/necesito»), [`build_row`](build.rs), [`entry_row`](build.rs), [`shelf_rows`](build.rs) — Las filas de construir y lo que hace cada una (`RowTake::Craft` fabrica un aparato al momento y devuelve la lista a las categorías; `icon` es su dibujo de ítem).
+- [`BuildRow`](build.rs), [`RowTake`](build.rs), [`Price`](build.rs) (con lo que lleva el jugador, `tally`: «tengo/necesito»), [`build_row`](build.rs), [`entry_row`](build.rs), [`shelf_rows`](build.rs) — Las filas de construir y lo que hace cada una (`RowTake::Craft` fabrica un aparato al momento, devuelve la lista a las categorías y cierra la mochila; `icon` es su dibujo de ítem).
 - [`Shelf`](build.rs), [`BuildPress`](build.rs), [`BuildFoot`](build.rs) — El estante abierto y su página, un toque en la lista y lo que enseña su pie.
 - [`Plan`](plan.rs) — Lo que se va a construir; en `Game`, `plan_cost`, `plan_blueprint`, `plan_anchor`, `plan_allowed`, `plan_fits` y `put_plan`.
 - [`swings_open`](fencing.rs), [`dress_fences`](fencing.rs) — Cuándo se abre una puerta y el repaso de cercas y puertas.

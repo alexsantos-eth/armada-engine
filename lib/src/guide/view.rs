@@ -93,10 +93,20 @@ pub(crate) const fn goal_of(step: GuideStep) -> Option<Goal> {
         GuideStep::Clock
         | GuideStep::Pickaxe
         | GuideStep::Stone
+        | GuideStep::Wood
+        | GuideStep::Fiber
         | GuideStep::Compass
         | GuideStep::Gather
         | GuideStep::Build
         | GuideStep::Raid => None,
+    }
+}
+
+/// The item a step gathers, if it gathers one.
+const fn item_of(step: GuideStep) -> &'static str {
+    match step {
+        GuideStep::Wood => "wood",
+        _ => "fiber",
     }
 }
 
@@ -109,6 +119,8 @@ const fn icon_of(step: GuideStep) -> &'static str {
         GuideStep::Clock => "clock",
         GuideStep::Pickaxe => "stone_pickaxe",
         GuideStep::Stone => "stone",
+        GuideStep::Wood => "wood",
+        GuideStep::Fiber => "fiber",
         GuideStep::Compass => "compass",
         GuideStep::Gather => "wood",
         GuideStep::Build => crate::combat::BUILD_ICON,
@@ -135,17 +147,21 @@ pub(crate) fn edge_point(room: Rect, target: (f32, f32)) -> (f32, f32) {
 }
 
 impl Game {
-    /// Whether the player carries the stone a compass takes.
-    fn quarried(&self) -> bool {
-        let stone = self.building.entry("compass").map_or(0, |(_, entry)| {
+    /// How many of `item` a compass costs.
+    fn compass_cost(&self, item: &str) -> u32 {
+        self.building.entry("compass").map_or(0, |(_, entry)| {
             entry
                 .cost
                 .iter()
-                .filter(|cost| cost.item == "stone")
+                .filter(|cost| cost.item == item)
                 .map(|cost| cost.amount)
                 .sum()
-        });
-        self.carried.inventory.count("stone") >= stone
+        })
+    }
+
+    /// Whether the player carries what a compass takes of `item`.
+    fn carries_for_compass(&self, item: &str) -> bool {
+        self.carried.inventory.count(item) >= self.compass_cost(item)
     }
 
     /// What the player has done of what the guide teaches.
@@ -167,7 +183,9 @@ impl Game {
                 .toolbelt
                 .best(ToolKind::Pickaxe, &self.items)
                 .is_some(),
-            quarried: self.quarried(),
+            quarried: self.carries_for_compass("stone"),
+            lumbered: self.carries_for_compass("wood"),
+            grassed: self.carries_for_compass("fiber"),
             compassed: self.carried.toolbelt.count("compass") > 0,
             stocked: first.is_some_and(|level| affords(&self.carried.inventory, &level.cost)),
             built: !fight.structures().is_empty(),
@@ -375,7 +393,11 @@ impl Game {
         };
         let text = iso::i18n::tr_with(
             &format!("guide.{}", step.key()),
-            &[("wood", &amount("wood")), ("fiber", &amount("fiber"))],
+            &[
+                ("wood", &amount("wood")),
+                ("fiber", &amount("fiber")),
+                ("amount", &self.compass_cost(item_of(step)).to_string()),
+            ],
         );
         Some(GuideChip {
             icon: icon_of(step),

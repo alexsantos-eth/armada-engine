@@ -19,6 +19,10 @@ pub enum GuideStep {
     Pickaxe,
     /// Break the stone a compass takes.
     Stone,
+    /// Fell the trees whose logs a compass takes.
+    Wood,
+    /// Gather the grass a compass takes.
+    Fiber,
     /// Build a compass from the backpack's list.
     Compass,
     /// Gather what the first defence costs.
@@ -32,12 +36,14 @@ pub enum GuideStep {
 }
 
 /// Every step, in order.
-pub const GUIDE_STEPS: [GuideStep; 10] = [
+pub const GUIDE_STEPS: [GuideStep; 12] = [
     GuideStep::Ship,
     GuideStep::Sell,
     GuideStep::Tool,
     GuideStep::Pickaxe,
     GuideStep::Stone,
+    GuideStep::Wood,
+    GuideStep::Fiber,
     GuideStep::Compass,
     GuideStep::Gather,
     GuideStep::Build,
@@ -60,6 +66,10 @@ pub struct GuideFacts {
     pub picked: bool,
     /// They carry the stone a compass takes.
     pub quarried: bool,
+    /// They carry the logs a compass takes.
+    pub lumbered: bool,
+    /// They carry the grass a compass takes.
+    pub grassed: bool,
     /// They carry a compass.
     pub compassed: bool,
     /// They carry what the first defence costs.
@@ -80,6 +90,8 @@ impl GuideStep {
             Self::Clock => "clock",
             Self::Pickaxe => "pickaxe",
             Self::Stone => "stone",
+            Self::Wood => "wood",
+            Self::Fiber => "fiber",
             Self::Compass => "compass",
             Self::Gather => "gather",
             Self::Build => "build",
@@ -98,6 +110,8 @@ impl GuideStep {
                 facts.picked || facts.quarried || facts.compassed || facts.built || facts.held
             }
             Self::Stone => facts.quarried || facts.compassed || facts.built || facts.held,
+            Self::Wood => facts.lumbered || facts.compassed || facts.built || facts.held,
+            Self::Fiber => facts.grassed || facts.compassed || facts.built || facts.held,
             Self::Compass => facts.compassed || facts.built || facts.held,
             Self::Gather => facts.stocked || facts.built || facts.held,
             Self::Build => facts.built || facts.held,

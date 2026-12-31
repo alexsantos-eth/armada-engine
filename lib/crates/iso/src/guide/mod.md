@@ -1,6 +1,6 @@
 # Guía de los primeros pasos
 
-Lo que se le dice a quien acaba de aterrizar, en diez pasos: mirar la nave, vender, comprar un hacha, comprar un pico, picar la piedra, construir una brújula con ella, juntar lo que cuesta la primera defensa, construirla, aguantar la primera horda y, ya con el tiempo corriendo, construir un reloj (último paso: con él acaba la guía). Son reglas puras; el cliente ([`src/guide`](../../../../src/guide/mod.md)) reúne los hechos y los enseña.
+Lo que se le dice a quien acaba de aterrizar, en doce pasos: mirar la nave, vender, comprar un hacha, comprar un pico, picar la piedra, cortar los troncos y juntar la hierba que cuesta una brújula, construirla, juntar lo que cuesta la primera defensa, construirla, aguantar la primera horda y, ya con el tiempo corriendo, construir un reloj (último paso: con él acaba la guía). Son reglas puras; el cliente ([`src/guide`](../../../../src/guide/mod.md)) reúne los hechos y los enseña.
 
 - **Avanza sola.** `Guide::follow` recibe lo que el jugador ya hizo (`GuideFacts`) y salta todos los pasos cumplidos. Lo hecho en otro orden cuenta (quien ya tiene un hacha no tiene que vender) y nunca vuelve atrás.
 - **El tiempo espera** (`Guide::freezes_time`): el mundo nace al empezar el amanecer y el reloj no avanza hasta llegar al paso de la horda (o `GUIDE_WAITS`); entonces corre y la horda sale en el siguiente cambio de fase.

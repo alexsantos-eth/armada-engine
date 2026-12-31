@@ -741,9 +741,9 @@ impl Game {
         match row.take.clone() {
             RowTake::Place(plan) => self.start_placing(plan),
             RowTake::Craft(tool) => {
-                self.craft_gadget(&tool);
+                let made = self.craft_gadget(&tool);
                 self.combat.shelf = Shelf::default();
-                return false;
+                return made;
             }
             RowTake::Open(_) => {}
         }
@@ -751,8 +751,8 @@ impl Game {
         true
     }
 
-    /// Pays for the tool `id` and puts it on the belt, once.
-    fn craft_gadget(&mut self, id: &str) {
+    /// Pays for the tool `id` and puts it on the belt, once; tells whether it was made.
+    fn craft_gadget(&mut self, id: &str) -> bool {
         let cost = self
             .building
             .groups()
@@ -761,10 +761,10 @@ impl Game {
             .find(|entry| matches!(&entry.raised, iso::building::Raised::Tool(tool) if tool == id))
             .map(|entry| price_of(&entry.cost, self.builds_cheap()));
         let Some(cost) = cost else {
-            return;
+            return false;
         };
         if self.carried.toolbelt.count(id) > 0 || !affords(&self.carried.inventory, &cost) {
-            return;
+            return false;
         }
         let _ = pay(&mut self.carried.inventory, &cost);
         self.carried.toolbelt.give(id, &self.items);
@@ -774,6 +774,7 @@ impl Game {
         let text = iso::i18n::tr_with("build.made", &[("name", &name)]);
         self.toasts
             .push(Toast::new(ToastIcon::Item(id.to_owned()), text));
+        true
     }
 
     /// Whether the player carries what `plan` costs.

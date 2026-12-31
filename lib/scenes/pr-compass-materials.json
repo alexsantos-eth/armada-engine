@@ -1,0 +1,24 @@
+{
+  "world": "procedural",
+  "seed": 7919,
+  "language": "es",
+  "window": [540, 960],
+  "zoom": 0.8,
+  "phase": "day",
+  "touch": true,
+  "noGadgets": true,
+  "carry": [{"item": "stone", "amount": 3}],
+  "out": "shots",
+  "maxFrames": 600,
+  "player": [10, 13],
+  "tools": ["flint_axe", "stone_pickaxe"],
+  "steps": [
+    "settle",
+    {"raid": {"guide": "wood"}},
+    {"wait": {"frames": 40}},
+    {"shot": "compass-materials-wood.png"},
+    {"raid": {"guide": "fiber"}},
+    {"wait": {"frames": 40}},
+    {"shot": "compass-materials-fiber.png"}
+  ]
+}

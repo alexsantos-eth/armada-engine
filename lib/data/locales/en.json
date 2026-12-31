@@ -518,6 +518,8 @@
     },
     "ship": "Walk up to your ship: mend it or scrap it",
     "sell": "Pick things up and sell them at the village stall",
+    "wood": "Chop %{amount} logs with the axe for the compass",
+    "fiber": "Gather %{amount} grass for the compass",
     "compass": "Now build a compass: backpack, Build, Gadgets",
     "compass_click": {
       "pack": "Tap the backpack to open it",

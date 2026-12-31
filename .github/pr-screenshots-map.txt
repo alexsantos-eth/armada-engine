@@ -45,7 +45,7 @@ lib/src/ui/owned_draw*              | pr-owned-buttons
 lib/src/controls/*                  | pr-controls pr-loading-modes
 lib/src/ui/controls_draw*           | pr-controls
 lib/src/game/mode_choice*           | pr-controls pr-loading-modes
-lib/src/guide/*                     | pr-first-steps pr-touch-guide pr-keys-guide pr-compass-guide
+lib/src/guide/*                     | pr-first-steps pr-touch-guide pr-keys-guide pr-compass-guide pr-compass-materials
 lib/crates/iso/src/guide/*          | pr-first-steps pr-touch-guide pr-keys-guide
 lib/src/ui/guide_draw*              | pr-first-steps
 lib/src/ui/glove_draw*              | pr-touch-guide

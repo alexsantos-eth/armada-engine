@@ -518,6 +518,8 @@
     },
     "ship": "Acércate a tu nave: mejórala o desguázala",
     "sell": "Recoge cosas y véndelas en el puesto del poblado",
+    "wood": "Corta %{amount} troncos con el hacha para la brújula",
+    "fiber": "Junta %{amount} de hierba para la brújula",
     "compass": "Ahora construye una brújula: mochila, Construir, Aparatos",
     "compass_click": {
       "pack": "Toca la mochila para abrirla",
