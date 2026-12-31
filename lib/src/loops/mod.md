@@ -106,3 +106,5 @@ Bajo los menús pinta la nota de la guía (`draw_guide`), y un toque en su X la 
 Tras la escena y antes del HUD pinta el velo único de los menús (`ui::draw_scrim`, ver [`ui`](../ui/mod.md)); con un menú abierto o un aviso de horda (`Game::hud_cleared`) se apartan la guía, las barras, la cartera y el stick táctil, y `ClayHud::menu_up` oculta el HUD.
 
 Antes de pintar el HUD llama a `update_news`, que le dice a la mochila si hay algo nuevo que construir.
+
+La elección de modo del inicio (`draw_modes`) suma, con guardado online, la línea de la cuenta y su botón arriba (`ModeSet`, `save::cloud_status`, `save::cloud_email`).
