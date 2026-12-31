@@ -90,7 +90,7 @@ Linux corre sin pantalla con `xvfb-run`. La guía completa está en [docs/TESTBE
 ## CI
 
 Cada PR contra `iso-rust` tiene que pasar `.github/workflows/ci.yml`: `cargo fmt --check`, clippy
-con `-D warnings` (nativo y wasm32), `cargo test` y la build WASM de Netlify. Qué corre cada job y
+con `-D warnings` (nativo y wasm32), `cargo test` y la build WASM del despliegue. Qué corre cada job y
 cómo dejarlo como check obligatorio de la rama: [docs/CI.md](docs/CI.md).
 
 ## Sonidos
@@ -156,7 +156,7 @@ El sitio tiene tres rutas servidas desde la raíz del dominio:
 - `http://127.0.0.1:8765/maker` — el editor de mundo: un chunk plano y un panel de herramientas para construirlo (ver [Editar un mundo](#editar-un-mundo)).
 - `http://127.0.0.1:8765/ui/` — el catálogo del kit de UI (arcilla y cómic) con el que se pinta el HUD: muestra interactiva y cada componente. El juego no carga HTML: el kit se exporta a sprites (`node scripts/export-ui.cjs` → `content/ui/`) y lo dibuja Macroquad en nativo y en web. Guía en [`docs/UI-KIT.md`](docs/UI-KIT.md); los iconos de ítems y herramientas se recortan y se contornean con `python3 scripts/build-ui-icons.py`.
 
-`build-web.sh` publica las tres: la página `web/index.html` en `dist/index.html` y copias idénticas en `dist/maker/index.html` y `dist/space/index.html` (con barra final funciona igual). La página usa `<base href="/">`, así que las tres rutas cargan el mismo `.wasm` y el mismo `content/` desde la raíz; por eso el sitio tiene que servirse desde la raíz del dominio —como hace Netlify— y no desde un subdirectorio. La ruta la lee el cliente en WASM mediante el import `iso_route_path` (mismo patrón FFI que el almacenamiento local); la build nativa no tiene ruta y la toma de sus argumentos (`--maker`, `--space`; sin ellos, el juego, como la raíz). El servidor tiene que servir `dist/` desde la raíz, porque la página carga `iso-core.wasm`, `adapter.js` y
+`build-web.sh` publica las tres: la página `web/index.html` en `dist/index.html` y copias idénticas en `dist/maker/index.html` y `dist/space/index.html` (con barra final funciona igual). La página usa `<base href="/">`, así que las tres rutas cargan el mismo `.wasm` y el mismo `content/` desde la raíz; por eso el sitio tiene que servirse desde la raíz del dominio —como hace Cloudflare— y no desde un subdirectorio. La ruta la lee el cliente en WASM mediante el import `iso_route_path` (mismo patrón FFI que el almacenamiento local); la build nativa no tiene ruta y la toma de sus argumentos (`--maker`, `--space`; sin ellos, el juego, como la raíz). El servidor tiene que servir `dist/` desde la raíz, porque la página carga `iso-core.wasm`, `adapter.js` y
 `content/` desde la raíz del sitio; no abras el HTML con `file://`. En localhost la página añade
 un parámetro a la URL del WASM para que una recarga traiga siempre la última compilación.
 
@@ -222,15 +222,15 @@ como un tirón, y de eso se encargan las dos piezas que `adapter.js` añade al b
 
 ## Preparar despliegue
 
-El `netlify.toml` de la raíz es el único sitio que se publica, y es el de este cliente:
-`base = "lib"`, `command = "bash scripts/build-web.sh dist"` y `publish = "dist"`. No necesita
-Node —la imagen de build de Netlify trae rustup y cargo preinstalados, el toolchain lo instala
+El `wrangler.jsonc` de la raíz es el único sitio que se publica (un Worker de Cloudflare que sirve `lib/dist`
+como assets estáticos), y lo despliega `.github/workflows/deploy-cloudflare.yml` tras correr
+`bash scripts/build-web.sh dist`. No necesita Node para compilar —el toolchain lo instala
 `rust-toolchain.toml` en la primera ejecución de cargo, y `lib/` no tiene `package.json` ni
-lockfile, así que no se instala ninguna dependencia JS. Quedan en caché el toolchain,
-`~/.cargo/registry` y `lib/target`. El cliente es autocontenido: no lee ni escribe nada fuera de
+lockfile, así que no se instala ninguna dependencia JS—; `wrangler` solo sube el resultado.
+Quedan en caché el toolchain, `~/.cargo/registry` y `lib/target`. El cliente es autocontenido: no lee ni escribe nada fuera de
 `lib/`; los sprites fuente viven en `assets/` y el fixture de contrato en `crates/iso/tests/`.
 
-Netlify **no** regenera el atlas: eso necesita el empaquetado nativo de `pack_atlas`, así que
+El despliegue **no** regenera el atlas: eso necesita el empaquetado nativo de `pack_atlas`, así que
 `content/` está commiteado y `build-web.sh` solo lo copia. Si cambiaste algún sprite de `assets/`, regenera el atlas y commitéalo antes de desplegar:
 
 ```sh
