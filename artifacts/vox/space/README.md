@@ -1,53 +1,53 @@
-# Activos 3D del minijuego espacial
+# 3D assets of the space minigame
 
-Ruta clay del proyecto, sin vóxeles (ver `lib/docs/ESPACIO.md` 3.3 y la skill `armada-voxel-assets`).
+The project's clay route, without voxels (see `lib/docs/ESPACIO.md` 3.3 and the `armada-voxel-assets` skill).
 
 ## Scripts
 
-- `space_models.py` — arma cada modelo con formas del kit (cajas redondeadas, elipsoides,
-  cilindros, `vox_prefabs`, único `PALETTE`) y escribe `data.json` (y `parts.json` en `ship` y
-  `gate`, sus piezas) en `lib/assets/space/<nombre>/`. Modelos: `ship` (la misma
-  `vox_prefabs.ship()` que la nave estrellada del spawn, escalada a 42 de largo), `meteor_a..d`
-  (rocas redondeadas en grises oscuros), `planet_home` (esfera lisa de plastilina: mar azul pulido y pocos
-  continentes verdes redondos (sacados del plano de Alex `planet_home_map.png`, un mapa equirectangular: blanco tierra, negro mar), poco elevados y de borde redondeado; la costa se corta por la línea
-  del contorno, `contour_cut`, que también separa los tres tonos del mar, para que no salgan dientes de sierra), `star` y `gate` (anillo de piedra con runas).
-- `space_mesh.py` — formas → mallas de `../clay/mesh_lib.py` en Blender (`bpy`), un material por
-  color → triangulado y decimado al presupuesto → un vértice por esquina y color (bordes de color
-  nítidos) → centrado en la caja → `lib/content/space/<nombre>.mesh` y `manifest.json`.
-  Presupuestos (triángulos): nave 16000, planeta 60000 (sin decimar: el decimado rompía la costa), nubes 4000, estrella 4000, meteoro 1500,
-  portal 5000.
+- `space_models.py` — builds each model from the kit's shapes (rounded boxes, ellipsoids,
+  cylinders, `vox_prefabs`, the single `PALETTE`) and writes `data.json` (and `parts.json` for `ship` and
+  `gate`, their pieces) in `lib/assets/space/<name>/`. Models: `ship` (the same
+  `vox_prefabs.ship()` as the crashed ship at the spawn, scaled to a length of 42), `meteor_a..d`
+  (rounded rocks in dark greys), `planet_home` (a smooth plasticine sphere: polished blue sea and a few
+  round green continents (taken from Alex's drawing `planet_home_map.png`, an equirectangular map: white is land, black is sea), slightly raised and with a rounded edge; the coast is cut along the
+  contour line, `contour_cut`, which also separates the three tones of the sea, so there are no saw teeth), `star` and `gate` (a stone ring with runes).
+- `space_mesh.py` — shapes → meshes from `../clay/mesh_lib.py` in Blender (`bpy`), one material per
+  colour → triangulated and decimated to the budget → one vertex per corner and colour (sharp colour
+  edges) → centred on its box → `lib/content/space/<name>.mesh` and `manifest.json`.
+  Budgets (triangles): ship 16000, planet 60000 (not decimated: decimation broke the coast), clouds 4000, star 4000, meteor 1500,
+  gate 5000.
 
-`lib/content/space/` es salida regenerable: no se edita a mano.
+`lib/content/space/` is regenerable output: it is not edited by hand.
 
-## Regenerar
+## Regenerate
 
 ```
-pip install bpy numpy                     # una vez
-python3 artifacts/vox/space/space_mesh.py [nombre ...]     # mallas (.mesh + manifest.json) y data.json
-python3 artifacts/vox/space/space_mesh.py --preview        # además PNG en /tmp/claude-0/space-previews/
+pip install bpy numpy                     # once
+python3 artifacts/vox/space/space_mesh.py [name ...]       # meshes (.mesh + manifest.json) and data.json
+python3 artifacts/vox/space/space_mesh.py --preview        # also PNGs in /tmp/claude-0/space-previews/
 ```
 
-## Ejes
+## Axes
 
-- Modelo (ejes del kit): +x adelante (morro de la nave, eje de vuelo del portal), +z arriba,
-  +y izquierda.
-- Malla (`.mesh`, ejes del motor): **+x adelante, +y arriba, +z derecha** (regla de la mano
-  derecha: x × y = z, así −z es la izquierda). Equivale a `(x, y, z)_malla = (x, z, −y)_modelo`.
-- 1 unidad = 1 vóxel del kit (4 unidades de plantilla). Cada malla va centrada en el origen (caja
-  envolvente). La nave mira a +x; el anillo del portal está en el plano y-z (se cruza volando por +x).
+- Model (the kit's axes): +x forward (the ship's nose, the gate's flight axis), +z up,
+  +y left.
+- Mesh (`.mesh`, the engine's axes): **+x forward, +y up, +z right** (right-hand
+  rule: x × y = z, so −z is left). It equals `(x, y, z)_mesh = (x, z, −y)_model`.
+- 1 unit = 1 voxel of the kit (4 template units). Each mesh is centred on the origin (its
+  bounding box). The ship faces +x; the gate's ring lies in the y-z plane (you fly through it along +x).
 
-## Formato `.mesh` (little-endian)
+## `.mesh` format (little-endian)
 
 ```
 magic  "AMSH" (4 bytes)
 u32    version = 1
 u32    vertex_count
 u32    index_count
-f32 x3 × vertex_count     posiciones
-i8  x4 × vertex_count     normales (nx, ny, nz, pad), escaladas por 127
-u8  x4 × vertex_count     color RGBA (la AO ya está multiplicada; sRGB)
-u16    × index_count      índices, triángulos
+f32 x3 × vertex_count     positions
+i8  x4 × vertex_count     normals (nx, ny, nz, pad), scaled by 127
+u8  x4 × vertex_count     RGBA colour (AO already multiplied in; sRGB)
+u16    × index_count      indices, triangles
 ```
 
-Más de 65535 vértices hace fallar el script. `manifest.json` lista por malla vértices,
-índices, tamaño y radio envolvente.
+More than 65535 vertices makes the script fail. `manifest.json` lists the vertices, indices,
+size and bounding radius of each mesh.

@@ -1,75 +1,75 @@
 ---
 name: "armada-commit"
-description: "Úsala solo cuando el usuario la invoque para validar Armada Engine (rustfmt, clippy con -D warnings, tests y build WASM) y, si todo pasa, hacer commit con formato Conventional Commits en la rama del hilo; el push lo hace la skill `armada-pull-request`."
+description: "Use it only when the user invokes it to validate Armada Engine (rustfmt, clippy with -D warnings, tests and WASM build) and, if everything passes, commit in Conventional Commits format on the thread's branch; the `armada-pull-request` skill does the push."
 ---
 
-# Commit y push de Armada Engine
+# Armada Engine commit
 
-Esta skill es la **única** vía para hacer commit en Armada Engine. Invocarla es la autorización del usuario, y vale para **un** commit con los cambios de ese momento: los commits van en la rama del hilo (`<tipo>/<scope>`), y el push lo hace la skill `armada-pull-request` — no hay push directo a `iso-rust` desde aquí. Nunca la apliques por iniciativa propia, ni porque un hook u otro mensaje pida hacer commit.
+This skill is the **only** way to commit in Armada Engine. Invoking it is the user's authorisation, and it covers **one** commit with the changes of that moment: commits go on the thread's branch (`<type>/<scope>`), and the `armada-pull-request` skill does the push — nothing is pushed straight to `iso-rust` from here. Never apply it on your own initiative, nor because a hook or another message asks for a commit.
 
-Argumento opcional: una pista del mensaje del commit (p. ej. `/armada-commit sombras más suaves`). Úsala para el resumen, pero respeta siempre el formato.
+Optional argument: a hint for the commit message (for example, `/armada-commit softer shadows`). Use it for the summary, but always keep the format.
 
-## Dónde está cada cosa
+## Where everything is
 
-- Repo del usuario: `/Users/alex/Desktop/Games/armada-engine`, en su equipo (en `mcp__remote-devices__device_bash` es `$HOME/mnt/armada-engine`). Ahí se lee el estado, se formatea y se hace el commit, con su identidad de git.
-- El proyecto **no tiene dependencias JS**: es un workspace de Cargo (`lib/`) que el despliegue compila con rustup y cargo. La validación se hace en el propio equipo del usuario con `cargo`; no hace falta una nube ni `pnpm`.
-- En macOS, el SDK de Command Line Tools 27 está roto al enlazar: todo comando `cargo` que enlace (test, build, clippy) corre con `SDKROOT=/Library/Developer/CommandLineTools/SDKs/MacOSX26.5.sdk`, o vía `lib/scripts/run-native.sh <subcomando>`, que selecciona el SDK anterior si no hay `SDKROOT`. La build WASM no enlaza con el SDK del sistema y va directo (`lib/scripts/build-web.sh`).
-- Rama del hilo: la que diga el usuario o la activa (`<tipo>/<scope>`); base del flujo: `iso-rust`. Remoto: `https://github.com/alexsantos-eth/armada-engine`.
-- Las capturas y los informes de una corrida guionizada (`armada-visual-check`) son salida, no código: `lib/scenes/*/` está ignorado por git. Si aparecen en `git status`, no entran en el commit; una escena que merezca conservarse sí (`lib/scenes/<nombre>.json`).
+- The user's repo: `/Users/alex/Desktop/Games/armada-engine`, on their computer (in `mcp__remote-devices__device_bash` it is `$HOME/mnt/armada-engine`). That is where the state is read, the code is formatted and the commit is made, with their git identity.
+- The project has **no JS dependencies**: it is a Cargo workspace (`lib/`) the deployment builds with rustup and cargo. Validation runs on the user's own computer with `cargo`; neither a cloud nor `pnpm` is needed.
+- On macOS, the Command Line Tools 27 SDK is broken when linking: every `cargo` command that links (test, build, clippy) runs with `SDKROOT=/Library/Developer/CommandLineTools/SDKs/MacOSX26.5.sdk`, or through `lib/scripts/run-native.sh <subcommand>`, which picks the previous SDK when there is no `SDKROOT`. The WASM build does not link with the system SDK and runs directly (`lib/scripts/build-web.sh`).
+- The thread's branch: the one the user says, or the active one (`<type>/<scope>`); base of the flow: `iso-rust`. Remote: `https://github.com/alexsantos-eth/armada-engine`.
+- The screenshots and reports of a scripted run (`armada-visual-check`) are output, not code: `lib/scenes/*/` is ignored by git. If they show up in `git status`, they do not go in the commit; a scene worth keeping does (`lib/scenes/<name>.json`).
 
-Si las herramientas `mcp__remote-devices__*` no están o el equipo no responde, sigue en la máquina local donde esté el repo; si el repo no es accesible, para y díselo al usuario.
+If the `mcp__remote-devices__*` tools are missing or the computer does not answer, continue on the local machine where the repo is; if the repo is not reachable, stop and tell the user.
 
-## 1. Comprobar el estado
+## 1. Check the state
 
-En el equipo:
+On the computer:
 
 ```bash
 cd $HOME/mnt/armada-engine
-git branch --show-current          # la rama del hilo (`<tipo>/<scope>`)
+git branch --show-current          # the thread's branch (`<type>/<scope>`)
 git status --short
 git fetch origin iso-rust
-git rev-list --left-right --count origin/iso-rust...iso-rust   # <detrás> <delante>
+git rev-list --left-right --count origin/iso-rust...iso-rust   # <behind> <ahead>
 ```
 
-Para y avisa al usuario, sin commitear, si:
+Stop and tell the user, without committing, if:
 
-- no hay rama activa (detached o sin cambios);
-- no hay cambios (`git status` vacío) ni commits locales sin subir;
-- `origin/iso-rust` tiene commits que no están en local (`<detrás>` > 0): no hagas pull, rebase ni merge por tu cuenta; pregunta;
-- hay un merge, rebase o cherry-pick a medias (`.git/MERGE_HEAD`, `.git/rebase-*`).
+- there is no active branch (detached or without changes);
+- there are no changes (`git status` is empty) nor local commits to push;
+- `origin/iso-rust` has commits that are not local (`<behind>` > 0): do not pull, rebase or merge on your own; ask;
+- a merge, rebase or cherry-pick is half done (`.git/MERGE_HEAD`, `.git/rebase-*`).
 
-Si solo hay commits locales sin subir y ningún cambio nuevo, termina en el paso 5; los pushes van con `armada-pull-request`.
+If there are only local commits to push and no new change, go to step 5; pushes go through `armada-pull-request`.
 
-## 2. Formatear con rustfmt
+## 2. Format with rustfmt
 
-Antes de revisar y validar, formatea **todo** el workspace `lib/`:
+Before reviewing and validating, format the **whole** `lib/` workspace:
 
 ```bash
 cd $HOME/mnt/armada-engine/lib
 cargo fmt --all
-cargo fmt --all -- --check        # debe salir sin diferencias
+cargo fmt --all -- --check        # must come out without differences
 ```
 
-- Es el único cambio de archivos que hace esta skill (salvo el commit), y siempre entra en el commit junto con lo demás.
-- El repositorio todavía no está formateado de forma consistente en todos sus archivos: `cargo fmt --all` puede reformatear más archivos de los que toca el cambio. Dilo en el informe y menciónalo en el cuerpo del commit (`- apply rustfmt formatting`).
-- Si `--check` sigue fallando tras el formateo, para y avisa; no commitees sin formatear.
+- It is the only change this skill makes to files (besides the commit), and it always goes in the commit with the rest.
+- `cargo fmt --all` may reformat more files than the change touches. Say so in the report and mention it in the commit body (`- apply rustfmt formatting`).
+- If `--check` still fails after formatting, stop and say so; do not commit unformatted code.
 
-## 3. Revisar qué entra
+## 3. Review what goes in
 
 ```bash
 cd $HOME/mnt/armada-engine
 git status --short
 git diff --stat HEAD
-git ls-files -o --exclude-standard     # archivos nuevos
+git ls-files -o --exclude-standard     # new files
 ```
 
-- **Secretos:** nunca entran archivos `.env*`, claves (`*.pem`, `*.key`, `id_*`), credenciales ni tokens. Si alguno aparece modificado o nuevo, déjalo fuera del commit y avisa. Revisa también el diff en busca de claves pegadas en el código (`api_key`, `secret`, `token`, `-----BEGIN`); si encuentras alguna, para y pregunta.
-- **Artefactos:** `lib/dist/`, `lib/target/`, `lib/.venv/`, `lib/saves/armada_save.json`, `graphify-out/` y `.DS_Store` nunca entran (deberían estar ignorados; si no, avisa).
-- Lee el diff completo: lo necesitas para el mensaje (los cambios solo de formato se resumen, no se describen uno por uno).
+- **Secrets:** `.env*` files, keys (`*.pem`, `*.key`, `id_*`), credentials and tokens never go in. If one shows up as modified or new, leave it out of the commit and say so. Also look through the diff for keys pasted in the code (`api_key`, `secret`, `token`, `-----BEGIN`); if you find one, stop and ask.
+- **Artifacts:** `lib/dist/`, `lib/target/`, `lib/.venv/`, `lib/saves/armada_save.json`, `graphify-out/` and `.DS_Store` never go in (they should be ignored; if not, say so).
+- Read the whole diff: you need it for the message (formatting-only changes are summed up, not described one by one).
 
-## 4. Validar
+## 4. Validate
 
-En `lib/`, todo tiene que pasar:
+In `lib/`, everything has to pass:
 
 ```bash
 cd $HOME/mnt/armada-engine/lib
@@ -79,32 +79,32 @@ SDKROOT=/Library/Developer/CommandLineTools/SDKs/MacOSX26.5.sdk cargo test --wor
 SDKROOT=/Library/Developer/CommandLineTools/SDKs/MacOSX26.5.sdk cargo build --release --locked --target wasm32-unknown-unknown --bin iso-core
 ```
 
-- `cargo fmt --all -- --check` sin diferencias;
-- `cargo clippy` sin errores ni avisos (`-D warnings`);
-- `cargo test --workspace --locked` con todos los tests en verde (la cifra esperada de tests del crate `iso` se actualiza al añadirlos; no es un umbral fijo, pero ninguno puede fallar). No hay un porcentaje de cobertura global impuesto: lo importante son los tests del dominio y los fixtures de contrato.
-- `cargo build --release --locked --target wasm32-unknown-unknown --bin iso-core` sin errores (si prefieres el camino completo de despliegue, `bash scripts/build-web.sh` compila y empaqueta `dist/` igual que el despliegue).
+- `cargo fmt --all -- --check` without differences;
+- `cargo clippy` without errors or warnings (`-D warnings`);
+- `cargo test --workspace --locked` with every test green (the expected number of tests in the `iso` crate grows as they are added; it is not a fixed threshold, but none may fail). What matters is the domain tests and the contract fixtures.
+- `cargo build --release --locked --target wasm32-unknown-unknown --bin iso-core` without errors (for the full deployment path, `bash scripts/build-web.sh` builds and packs `dist/` just like the deployment).
 
-Si algo falla, **no hagas commit**. Informa qué falló (test, archivo y línea, o la regla de clippy) y para. No arregles nada dentro de esta skill: el usuario decide si se corrige con `armada-engine-dev`. No añadas `#[allow]`, ni bajes el listón de clippy, ni silencies tests para pasar.
+If something fails, **do not commit**. Report what failed (test, file and line, or the clippy rule) and stop. Do not fix anything inside this skill: the user decides whether it is fixed with `armada-engine-dev`. Do not add `#[allow]`, lower the clippy bar or silence tests to get through.
 
-## 5. Commit en el equipo
+## 5. Commit on the computer
 
-Git borra sus propios archivos `.lock`, así que antes de commitear pide permiso de borrado para el repo con `mcp__remote-devices__device_request_delete_permission` (paths: `["/Users/alex/Desktop/Games/armada-engine"]`), una sola vez por sesión. Si lo rechaza, para: sin ese permiso el commit deja `.git/index.lock` y rompe git.
+Git deletes its own `.lock` files, so before committing ask for permission to delete in the repo with `mcp__remote-devices__device_request_delete_permission` (paths: `["/Users/alex/Desktop/Games/armada-engine"]`), once per session. If it is declined, stop: without that permission the commit leaves `.git/index.lock` behind and breaks git.
 
-Comprueba que el árbol no cambió desde la validación. Luego añade solo lo revisado y commitea con el mensaje en un archivo, para conservar los saltos de línea:
+Check that the tree has not changed since the validation. Then add only what was reviewed and commit with the message in a file, to keep the line breaks:
 
 ```bash
 cd $HOME/mnt/armada-engine
-git add -A -- . ':!.env*'             # más exclusiones si el paso 3 las encontró
-git diff --cached --stat              # confirma lo que entra
+git add -A -- . ':!.env*'             # more exclusions if step 3 found them
+git diff --cached --stat              # confirm what goes in
 git commit -F lib/target/armada-commit-message.txt
 git log -1 --format='%h %s'
 ```
 
-Nunca uses `--amend`, `--no-verify` ni `git commit -a` sin revisar, ni toques otras ramas.
+Never use `--amend`, `--no-verify` or `git commit -a` without reviewing, nor touch other branches.
 
-### Formato del mensaje (siempre el mismo)
+### Message format (always the same)
 
-Conventional Commits, en inglés:
+Conventional Commits, in English:
 
 ```text
 <type>(<scope>): <summary>
@@ -115,19 +115,20 @@ Conventional Commits, en inglés:
 <attribution trailers, if the session provides them>
 ```
 
-- **type**, uno de estos (los mismos que valida el CI en los PRs, `.github/workflows/pr-format.yml`):
-  - `feat`: comportamiento nuevo (también build, assets y chore);
-  - `fix`: corrección de un error;
-  - `refactor`: cambio de estructura sin cambio de comportamiento;
-  - `perf`: rendimiento;
-  - `docs`: solo Markdown, comentarios o skills.
-- **scope** (obligatorio): el área principal tocada, en minúsculas. Puede ser un módulo del motor (`iso`, `grid`, `projection`, `paths`, `camera`, `time`, `simulation`, `terrain`, `entities`, `world`, `lighting`, `water`, `player`, `scene_order`, `rendering`, `perf`, `save`, `services`, `assets`), un área (`content`, `assets`, `painted`, `scripts`, `deploy`, `wasm`), o `deps`, `lint`, `format`, `docs`. Si toca varias áreas, usa la dominante. Con dos o más cambios independientes, pregunta si prefiere un commit por cambio y, si dice que sí, repite los pasos 5 y 6 por grupo (con una sola validación previa del conjunto).
-- **summary:** en imperativo y en minúsculas, sin punto final, y la primera línea entera con ≤ 72 caracteres. Por ejemplo: `add walking dust puffs`, no `Added dust.`.
-- **body:** de 1 a 6 viñetas con `- `, cada una con qué cambió y por qué, a 72 columnas. Sin listas de archivos ni detalles que ya muestra el diff. Si rustfmt reformateó archivos ajenos al cambio, una viñeta lo dice (`- apply rustfmt formatting`).
-- **Cambio incompatible** (p. ej. sube `SAVE_SCHEMA_VERSION` o `schemaVersion` del catálogo o cambia un contrato público): `!` tras el scope (`feat(world)!: …`) y un pie `BREAKING CHANGE: <qué se rompe>` antes de los trailers.
-- **Trailers:** al final, separadas por una línea en blanco, las líneas de atribución que pida la sesión (p. ej. `Co-Authored-By: …` y `Codex-Session: …`), si las hay.
+- **type**, one of these (the same CI validates on PRs, `.github/workflows/pr-format.yml`):
+  - `feat`: new behaviour (also build and assets);
+  - `fix`: a bug fix;
+  - `refactor`: a change of structure without a change of behaviour;
+  - `perf`: performance;
+  - `docs`: only Markdown, comments or skills;
+  - `chore`: maintenance without a change of behaviour.
+- **scope** (required): the main area touched, in lowercase. It can be an engine module (`iso`, `grid`, `projection`, `paths`, `camera`, `time`, `simulation`, `terrain`, `entities`, `world`, `lighting`, `water`, `player`, `scene_order`, `rendering`, `perf`, `save`, `services`, `assets`), an area (`content`, `assets`, `painted`, `scripts`, `deploy`, `wasm`), or `deps`, `lint`, `format`, `docs`. If it touches several areas, use the dominant one. With two or more independent changes, ask whether they prefer one commit per change and, if so, repeat steps 5 and 6 per group (with a single validation of the whole beforehand).
+- **summary:** imperative and lowercase, without a final period, and the whole first line ≤ 72 characters. For example: `add walking dust puffs`, not `Added dust.`.
+- **body:** 1 to 6 bullets with `- `, each with what changed and why, at 72 columns. No lists of files nor details the diff already shows. If rustfmt reformatted files outside the change, one bullet says so (`- apply rustfmt formatting`).
+- **Breaking change** (for example, it raises `SAVE_SCHEMA_VERSION` or the catalog's `schemaVersion`, or changes a public contract): `!` after the scope (`feat(world)!: …`) and a footer `BREAKING CHANGE: <what breaks>` before the trailers.
+- **Trailers:** at the end, after a blank line, the attribution lines the session asks for (for example, `Co-Authored-By: …` and `Codex-Session: …`), if there are any.
 
-Ejemplo:
+Example:
 
 ```text
 feat(lighting): bake terrain shadows once per chunk
@@ -136,23 +137,23 @@ feat(lighting): bake terrain shadows once per chunk
 - keep the moving player shadow out of the baked map
 ```
 
-## 6. El push
+## 6. The push
 
-El push no se hace aquí: `armada-pull-request` lo hace (`git push -u origin <rama>`). No hay push directo a `iso-rust` desde esta skill.
+The push does not happen here: `armada-pull-request` does it (`git push -u origin <branch>`). This skill never pushes to `iso-rust`.
 
-## Informe final
+## Final report
 
-Breve:
+Short:
 
-1. El commit: hash corto y la primera línea del mensaje (y el cuerpo, si el usuario no lo ha visto).
-2. Formato: cuántos archivos reformateó rustfmt (o que no hizo falta).
-3. Validación: fmt, clippy, tests (cuántos) y build WASM.
-4. Push: no se hace aquí; el flujo lo hace `armada-pull-request` (rama y rango de commits).
-5. Lo que quedó fuera del commit (secretos, artefactos) y por qué.
+1. The commit: short hash and the first line of the message (and the body, if the user has not seen it).
+2. Formatting: how many files rustfmt reformatted (or that it was not needed).
+3. Validation: fmt, clippy, tests (how many) and WASM build.
+4. Push: not done here; `armada-pull-request` does it (branch and range of commits).
+5. What was left out of the commit (secrets, artifacts) and why.
 
-## Límites
+## Limits
 
-- Un commit por invocación. Los cambios posteriores necesitan otra invocación.
-- No hay push a `iso-rust`: el push lo hace `armada-pull-request`. Nada de ramas nuevas, tags, merges, rebases, `reset` ni `--force`.
-- No modifiques código, tests ni configuración desde esta skill, salvo el formato que aplica rustfmt en el paso 2.
-- No revertir cambios del usuario ni descartar archivos que no entren en el commit: déjalos como están.
+- One commit per invocation. Later changes need another invocation.
+- No push to `iso-rust`: `armada-pull-request` pushes. No new branches, tags, merges, rebases, `reset` or `--force`.
+- Do not modify code, tests or configuration from this skill, except for the formatting rustfmt applies in step 2.
+- Do not revert the user's changes nor discard files that do not go in the commit: leave them as they are.

@@ -3,86 +3,92 @@
 - **graphify** (`.claude/skills/graphify/SKILL.md`) - any input to knowledge graph. Trigger: `/graphify`
   When the user types `/graphify`, use the installed graphify skill or instructions before doing anything else.
 
-# Ramas y pull requests
+# Language
 
-Las ramas de un PR siguen el mismo esquema que los mensajes de commit: `<tipo>/<descripcion>`.
+Everything written in this repo is in English: docs, every `mod.md`, READMEs, comments, skills, commits, PR titles
+and descriptions, issues, and whatever the GitHub Actions print or comment. The only text in two languages is the one
+the player reads (see i18n below).
 
-- `feature/` — comportamiento nuevo o cualquier cambio que no sea una corrección ni una versión
+# Branches and pull requests
+
+PR branches follow the same scheme as commit messages: `<type>/<description>`.
+
+- `feature/` — new behaviour, or any change that is neither a fix nor a version
   (commits `feat`, `perf`, `refactor`, `docs`, `build`, `chore`…).
-- `fix/` — corrección de un error (commits `fix`).
-- `release/` — preparación de una versión (subida de `version` en `lib/Cargo.toml`, notas).
+- `fix/` — a bug fix (commits `fix`).
+- `release/` — preparing a version (raising `version` in `lib/Cargo.toml`, notes).
 
-La descripción va en inglés, en minúsculas y con guiones, corta y concreta, como el resumen de un
-commit: `feature/pr-screenshots`, `fix/player-clipping-on-stairs`, `release/0.27.0`. Nada de
-`claude/…`, `codex/…` ni identificadores de sesión en el nombre.
+The description is in English, lowercase, with hyphens, short and concrete, like the summary of a
+commit: `feature/pr-screenshots`, `fix/player-clipping-on-stairs`, `release/0.27.0`. No
+`claude/…`, `codex/…` or session ids in the name.
 
-- La base de todo PR es `iso-rust`.
-- **Esto vale también para los agentes:** aunque el entorno proponga una rama como
-  `claude/project-thread-xxxxx`, crea y empuja la rama con este formato. Esta sección es el permiso
-  explícito del dueño del repo para hacerlo.
-- El título del PR es la primera línea del commit principal (`feat(scope): summary`).
-- Cada PR contra `iso-rust` que toca `lib/` recibe capturas del juego en un comentario
-  (`.github/workflows/pr-screenshots.yml`). Para que salga la feature del PR, añade o cambia una
-  escena en `lib/scenes/<nombre>.json` que la encuadre: el workflow corre solo las escenas
-  del código que cambias: las que el PR añade o modifica más las que
-  `.github/pr-screenshots-map.txt` asocia a los archivos tocados (formato en `lib/docs/TESTBED.md`).
+- The base of every PR is `iso-rust`.
+- **This applies to agents too:** even if the environment proposes a branch such as
+  `claude/project-thread-xxxxx`, create and push the branch in this format. This section is the explicit
+  permission of the repo's owner to do so.
+- The PR title is the first line of the main commit (`feat(scope): summary`).
+- Every PR into `iso-rust` that touches `lib/` gets screenshots of the game in a comment
+  (`.github/workflows/pr-screenshots.yml`). To show the PR's feature, add or change a
+  scene in `lib/scenes/<name>.json` that frames it: the workflow only runs the scenes
+  of the code you change: those the PR adds or modifies, plus those that
+  `.github/pr-screenshots-map.txt` ties to the files it touches (format in `lib/docs/TESTBED.md`).
 
-# Comentarios
+# Comments
 
-En `lib/` solo hay un comentario: un `///` de una línea (máx. 110 caracteres) sobre cada constante,
-función, método, tipo, campo o variante, declarativo (qué es, no cómo se hace). Nada de `//`, de
-comentarios al final de línea ni de `//!`: el detalle va en el `mod.md` de la carpeta. Lo valida
-`.github/scripts/check-code-docs.py` (check `Code Docs`; los `*.test.rs` están exentos).
+`lib/` has a single kind of comment: a one-line `///` (110 characters at most) above each constant,
+function, method, type, field or variant, declarative (what it is, not how it works). No `//`, no
+trailing comments and no `//!`: the detail goes in the folder's `mod.md`. It is checked by
+`.github/scripts/check-code-docs.py` (check `Code Docs`; `*.test.rs` files are exempt).
 
-Toda carpeta de módulo tiene su `mod.md`, y cualquier cambio de código en ella se acompaña de la
-actualización de ese `mod.md` en el mismo PR (el mismo check lo exige).
+Every module folder has its `mod.md`, and any code change in it comes with an
+update of that `mod.md` in the same PR (the same check requires it).
 
-# Interfaz
+# Interface
 
-Todo cambio de UI (HUD, controles táctiles, menús, diálogos, iconos) sigue la skill `armada-ui`:
-se diseña o extiende el kit HTML/CSS de `lib/web/ui/`, se exporta a sprites con
-`lib/scripts/export-ui.cjs` (→ `lib/content/ui/`) y Macroquad lo dibuja en nativo y en web
-(`lib/src/ui/`). Nunca HTML sobre el canvas ni formas o colores inventados en Rust.
+Every UI change (HUD, touch controls, menus, dialogs, icons) follows the `armada-ui` skill:
+design or extend the HTML/CSS kit in `lib/web/ui/`, export it to sprites with
+`lib/scripts/export-ui.cjs` (→ `lib/content/ui/`), and Macroquad draws it natively and on the web
+(`lib/src/ui/`). Never HTML over the canvas, nor shapes or colours made up in Rust.
 
-Ningún icono es plano: todos son objetos modelados en `artifacts/vox/clay/vox_icons.py` y renderizados de frente
-(nada de glifos SVG, degradados CSS ni letras haciendo de icono).
+No icon is flat: they are all objects modelled in `artifacts/vox/clay/vox_icons.py` and rendered from the front
+(no SVG glyphs, CSS gradients or letters standing in for icons).
 
-# Commits y títulos de PR
+# Commits and PR titles
 
-Formato obligatorio, tanto para el título del PR como para el asunto de **cada** commit:
+Required format, for the PR title and for the subject of **every** commit:
 
 ```
-<feat|fix|docs|refactor|perf|chore>(<scope>): <descripción>
+<feat|fix|docs|refactor|perf|chore>(<scope>): <description>
 ```
 
-- `feat` (también build, assets), `fix`, `docs`, `refactor`, `perf` o `chore`; el scope es obligatorio,
-  en minúsculas y puede anidar con `/`; la descripción va en inglés, imperativo, minúsculas y sin
-  punto final. Ejemplos: `feat(npc/rabbit): add hop animation`,
+- `feat` (also build, assets), `fix`, `docs`, `refactor`, `perf` or `chore`; the scope is required,
+  lowercase, and may nest with `/`; the description is in English, imperative, lowercase and without a
+  final period. Examples: `feat(npc/rabbit): add hop animation`,
   `fix(terrain): remove cracked ground variant`.
-- Lo valida `.github/workflows/pr-format.yml` (check `Format`), con las reglas de
-  `.github/scripts/check-pr-format.sh`. Detalle y flujo completo en la skill `armada-pull-request`.
+- It is checked by `.github/workflows/pr-format.yml` (check `Format`), with the rules in
+  `.github/scripts/check-pr-format.sh`. Details and the full flow in the `armada-pull-request` skill.
 
-# Dónde vive cada cosa
+# Where everything lives
 
-- `lib/assets/` es la **fuente de todo asset**: sprites, normales, `parts.json`, `data.json`,
-  hojas de animación, iconos de ítems, prefabs y tipografía. Se edita aquí (o con los generadores de
+- `lib/assets/` is the **source of every asset**: sprites, normals, `parts.json`, `data.json`,
+  animation sheets, item icons, prefabs and fonts. Edit it here (or with the generators in
   `artifacts/`).
-- `lib/data/` son los **catálogos del juego**, escritos a mano (`entities`, `biomes`, `items`, `economy`,
+- `lib/data/` holds the **game catalogs**, written by hand (`entities`, `biomes`, `items`, `economy`,
   `settlements`, `wfc`).
-- `lib/content/` **solo tiene empaquetados y salidas** regenerables (atlas, manifiesto, `entity-parts.json`,
-  sombras de volumen, `ui/`, `sounds/`, `fonts/`). Nunca se edita a mano: se vuelve a generar
+- `lib/content/` **only has packed, regenerable output** (atlas, manifest, `entity-parts.json`,
+  volume shadows, `ui/`, `sounds/`, `fonts/`). Never edit it by hand: generate it again
   (`build-atlas.sh`, `export-ui.cjs`, `sound-export`, `vox_parts_pack.py`, `vox_shadow.py`).
-- No hay ningún `.vox`: los modelos son código (generadores de `artifacts/vox`) renderizado como mallas clay en Blender.
+- There is no `.vox`: models are code (the generators in `artifacts/vox`) rendered as clay meshes in Blender.
 
-# Textos (i18n)
+# Texts (i18n)
 
-Todo texto que ve el jugador (HUD, menús, avisos, nombres de ítems, pantalla de carga) va a los
-catálogos `lib/data/locales/en.json` y `es.json` y se lee con `iso::i18n::tr`/`tr_with`; nunca una
-cadena suelta en Rust. Cada clave existe en ambos idiomas con los mismos `%{huecos}` (lo valida un
-test). Detalle en `lib/crates/iso/src/i18n/mod.md` y en las skills `armada-engine-dev` y `armada-ui`.
+Every text the player sees (HUD, menus, notices, item names, loading screen) goes in the
+catalogs `lib/data/locales/en.json` and `es.json` and is read with `iso::i18n::tr`/`tr_with`; never a
+loose string in Rust. Every key exists in both languages with the same `%{placeholders}` (a test
+checks it). Details in `lib/crates/iso/src/i18n/mod.md` and in the `armada-engine-dev` and `armada-ui` skills.
 
-# Versiones
+# Versions
 
-Toda entrega sube `version` en `lib/Cargo.toml` (juego). Si además toca el crate `iso`
-(`lib/crates/iso/`), sube también la versión de `lib/crates/iso/Cargo.toml` en el mismo cambio, y
-deja `lib/Cargo.lock` al día (`cargo check`). Detalle en la skill `armada-engine-dev`.
+Every delivery raises `version` in `lib/Cargo.toml` (the game). If it also touches the `iso` crate
+(`lib/crates/iso/`), raise the version in `lib/crates/iso/Cargo.toml` in the same change too, and
+leave `lib/Cargo.lock` up to date (`cargo check`). Details in the `armada-engine-dev` skill.
