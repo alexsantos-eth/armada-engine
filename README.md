@@ -26,8 +26,9 @@ El protagonista camina, corre, salta (doble salto con voltereta), nada, trepa y 
 
 | Componente | Versión |
 |------------|---------|
-| **Juego (iso-core)** | **0.195.0** |
-| Dominio sin gráficos (`iso`) | 0.32.0 |
+| **Juego (iso-core)** | **0.196.0** |
+| Dominio sin gráficos (`iso`) | 0.33.0 |
+| Motor isométrico (`iso-engine`) | 0.1.0 |
 | Gráficos / ventana | Macroquad 0.4.16 |
 | Lenguaje | Rust 1.99.1 (edición 2024) |
 
@@ -112,6 +113,14 @@ xvfb-run -s "-screen 0 1200x800x24" scripts/run-scene.sh scenes/pr-village.json 
 
 Guía completa en [`lib/docs/TESTBED.md`](lib/docs/TESTBED.md).
 
+### El motor
+
+El motor isométrico vive en su propio repo, [`iso-engine`](https://github.com/alexsantos-eth/iso-engine), enlazado como submódulo en `engine/`. Sin él, el juego no compila:
+
+```bash
+git submodule update --init   # la primera vez, y cuando un PR suba la versión del motor
+```
+
 ### Calidad
 
 ```bash
@@ -130,6 +139,7 @@ Cada PR contra `iso-rust` pasa `CI` (fmt, clippy nativo y wasm32, tests, build W
 armada-engine/
 ├── README.md                 # este showcase
 ├── wrangler.jsonc            # despliegue web (Cloudflare)
+├── engine/                   # submódulo iso-engine: el motor isométrico, en su propio repo
 ├── lib/                      # el juego (Rust + Macroquad)
 │   ├── Cargo.toml            # workspace; paquete iso-core
 │   ├── src/                  # cliente: app, game, player, terrain, rendering, lighting, ui, gui, npc, shop, space, maker, touch…

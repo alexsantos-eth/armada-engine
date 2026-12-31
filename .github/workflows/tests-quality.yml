@@ -69,6 +69,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          submodules: true
           # The checkout is the PR's merge commit: its first parent is the base.
           fetch-depth: 2
       - name: Elegir qué tests correr 🎯
@@ -111,7 +112,7 @@ jobs:
           FILTERS: ${{ steps.pick.outputs.filters }}
         run: |
           # An empty $FILTERS (full run) leaves the list after `--` empty: every test runs.
-          xvfb-run -a -s "-screen 0 1280x800x24" cargo llvm-cov --workspace --locked --ignore-filename-regex '\.test\.rs$|/tests/' --json --summary-only --output-path "$RUNNER_TEMP/cov.json" -- $FILTERS
+          xvfb-run -a -s "-screen 0 1280x800x24" cargo llvm-cov --workspace --locked --ignore-filename-regex '\.test\.rs$|/tests/|/engine/' --json --summary-only --output-path "$RUNNER_TEMP/cov.json" -- $FILTERS
           pct=$(jq '.data[0].totals.lines.percent' "$RUNNER_TEMP/cov.json")
           if [ "$MODE" != full ]; then
             echo "🧪 Corrida parcial (solo los tests de los módulos que cambian): $pct% no es la cifra de todo el workspace; añade la etiqueta \`full-test\` para la real." | tee -a "$GITHUB_STEP_SUMMARY"

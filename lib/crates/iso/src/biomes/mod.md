@@ -39,6 +39,8 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 
 ### `field.rs`
 
+El ruido (`NoiseField`), los bosquetes (`VariantPicker`) y la calibración (`quantile`, `sorted_samples`) son del motor, `iso_engine_core::terrain`.
+
 #### Funciones y métodos
 
 - [`new`](field.rs) — Construye el campo de biomas para `biomes`, calibrando los cortes entre zonas para que las `share` se respeten de media en la rejilla de medición.

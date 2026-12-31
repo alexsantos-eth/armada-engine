@@ -167,6 +167,7 @@ fn the_water_stamp_holds_until_the_chunks_are_edited() {
             height_scale: 48.0,
             detail_scale: 16.0,
             ground_threshold: 0.5,
+            ..iso::terrain::TerrainConfig::default()
         })
         .expect("valid config"),
         iso::entities::EntityCatalog {

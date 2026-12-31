@@ -50,6 +50,7 @@ fn generator() -> TerrainGenerator {
         height_scale: 48.0,
         detail_scale: 16.0,
         ground_threshold: 0.5,
+        ..TerrainConfig::default()
     })
     .expect("valid config")
 }

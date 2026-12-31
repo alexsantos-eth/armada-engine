@@ -15,6 +15,16 @@ función, tipo o constante; una nota superviviente se resume en una única líne
 muy breve. Los detalles de implementación y las decisiones viven en el
 `mod.md` del dominio correspondiente, no junto al código.
 
+## El motor
+
+El motor isométrico es otro repo, `iso-engine`, enlazado como submódulo de git en `engine/`. Contiene lo que
+serviría a cualquier juego isométrico (rejilla, proyección, terreno, sombras, agua, orden de dibujo…), en inglés
+y con sus propios checks. `iso` lo reexporta, así que el juego sigue importando `iso::grid` o `iso::terrain`.
+
+- Un cambio del motor va primero en un PR de `iso-engine`; después, un PR de Armada mueve el submódulo a ese commit.
+- Lo que nombra un bioma, un ítem, un sprite o un animal concreto es del juego y no entra en el motor.
+- Un valor que el juego quiera distinto se pasa por la configuración del motor (`…Config`), no se copia el código.
+
 ## Dos crates, dos responsabilidades
 
 El workspace `lib/` contiene dos crates intencionadamente distintos:
@@ -41,8 +51,8 @@ conservar una única fuente de verdad sin cruzar ese límite de dependencia.
 ## Dominios y módulos
 
 Organizar por responsabilidad, no por tipo técnico ni por pantalla. Un dominio
-propietario contiene sus tipos, reglas y pruebas: por ejemplo, `terrain`,
-`world`, `player`, `lighting` o `water` en `crates/iso/src/`; y una vista como
+propietario contiene sus tipos, reglas y pruebas: por ejemplo,
+`world`, `player`, `settlements` o `biomes` en `crates/iso/src/`; y una vista como
 `terrain`, `lighting` o `player` en el cliente.
 
 - Crear una carpeta cuando una responsabilidad tiene más de un archivo o una

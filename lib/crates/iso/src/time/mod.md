@@ -35,8 +35,8 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 
 #### Constantes
 
-- [`TICKS_PER_SECOND`](clock.rs) — Define la frecuencia base del reloj lógico en ticks por segundo.
-  - Declaración: `pub const TICKS_PER_SECOND: u64 = 20;`
+- [`TICKS_PER_SECOND`](clock.rs) — Ticks por segundo del reloj lógico (20): es la frecuencia del paso fijo del motor, reexportada.
+  - Declaración: `pub use iso_engine_core::simulation::TICKS_PER_SECOND;`
 
 - [`TICKS_PER_DAY`](clock.rs) — Define cuántos ticks lógicos forman un día de juego.
   - Declaración: `pub const TICKS_PER_DAY: u64 = 20 * 60 * TICKS_PER_SECOND;`

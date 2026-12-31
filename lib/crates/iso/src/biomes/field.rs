@@ -1,5 +1,5 @@
 use super::catalog::{Biome, BiomeCatalog};
-use crate::terrain::appearance::{NoiseField, VariantPicker, quantile, sorted_samples};
+use crate::terrain::{NoiseField, VariantPicker, quantile, sorted_samples};
 
 /// Width of a biome region in world columns; blobs span several chunks, so a region is visible from inside it.
 pub const BIOME_FIELD_SCALE: f64 = 200.0;

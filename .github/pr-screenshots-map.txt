@@ -133,17 +133,15 @@ lib/crates/iso/src/wind/*           | pr-grass-sway pr-forest-sway
 
 # World, terrain, water
 lib/src/terrain/*                   | pr-clay-terrain pr-terrain-seam pr-sand-rocks pr-stairs-no-plants pr-ground-edge pr-sand-edge pr-road-taper pr-road-ground
+engine                              | pr-spawn pr-clay-terrain pr-terrain-seam pr-water pr-village pr-shader-lighting pr-lite-atlas
 lib/crates/iso/src/terrain/*        | pr-clay-terrain pr-terrain-seam pr-shore-fall pr-ground-edge pr-sand-edge pr-road-taper pr-road-ground
-lib/crates/iso/src/grid/*           | pr-clay-terrain pr-terrain-seam
 lib/src/water/*                     | pr-water pr-water-wake pr-water-reflections pr-swim
-lib/crates/iso/src/water/*          | pr-water pr-water-wake pr-swim
 lib/crates/iso/src/world/*          | pr-spawn pr-village pr-tundra
 lib/crates/iso/src/biomes/*         | pr-spawn pr-tundra pr-ground-trees
 lib/data/biomes.json                | pr-spawn pr-tundra pr-ground-trees
 lib/data/wfc.json                   | pr-spawn pr-village
 lib/crates/iso/src/settlements/*    | pr-village pr-village-close pr-plots pr-house-garden
 lib/data/settlements.json           | pr-village pr-village-close pr-plots pr-house-garden
-lib/crates/iso/src/paths/*          | pr-village pr-signposts
 lib/assets/tree/*                   | pr-ground-trees pr-forest-sway
 lib/assets/grass/*                  | pr-grass-sway pr-bush-clumps
 lib/assets/bush/*                   | pr-bush-clumps
@@ -186,7 +184,6 @@ lib/src/effects/ambient*            | pr-night-glow pr-tunic-ambient
 lib/src/effects/soft_glow*          | pr-night-glow
 lib/src/effects/hit_spark*          | pr-harvest-juice
 lib/src/effects/emitters*           | pr-tunic-ambient pr-clay-particles
-lib/crates/iso/src/assets/lite*    | pr-lite-atlas
 lib/content/images/lite/*          | pr-lite-atlas
 lib/src/assets/blob*                | pr-clay-particles pr-tunic-ambient
 lib/src/rendering/lens*             | pr-tunic-dof

@@ -6,7 +6,7 @@
 # Prints one scene path per line (relative to lib/), or nothing when no scene applies:
 #   1. every lib/scenes/*.json the PR adds or changes;
 #   2. every scene mapped from a changed file by .github/pr-screenshots-map.txt;
-#   3. the map's `default` scenes when a changed lib/ file matches no rule.
+#   3. the map's `default` scenes when a changed lib/ file (or the engine submodule) matches no rule.
 # Files under an `ignore` rule (docs, tests, scripts...) trigger nothing. The syntax is
 # documented in the map file itself.
 set -uo pipefail
@@ -50,7 +50,7 @@ while IFS= read -r file; do
     continue
   fi
   case "$file" in
-    lib/* | .github/workflows/pr-screenshots.yml | .github/scripts/*pr-screenshots.sh | \
+    lib/* | engine | .github/workflows/pr-screenshots.yml | .github/scripts/*pr-screenshots.sh | \
       .github/scripts/select-pr-scenes.sh | .github/pr-screenshots-map.txt) ;;
     *) continue ;;
   esac
