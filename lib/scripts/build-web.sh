@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Builds the browser version of the Rust client and assembles the static site
-# that gets published (the build of .github/workflows/deploy-pages.yml and netlify.toml, and the one to serve locally).
+# that gets published (the build of .github/workflows/deploy-cloudflare.yml and netlify.toml, and the one to serve locally).
 #
 # It needs no Node and no Python: only rustup and cargo, which Netlify's build
 # image preinstalls. The asset atlas is NOT rebuilt here, because that needs
