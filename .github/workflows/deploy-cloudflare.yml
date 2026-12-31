@@ -93,7 +93,7 @@ jobs:
           else
             msg="❌ **La vista previa no se pudo publicar** 😢"$'\n\n'"🔎 Revisa la [corrida]($RUN_URL) para ver el error."
           fi
-          body="$marker"$'\n'"$msg"$'\n\n'"---"$'\n'"_Generado por [Claude Code](https://claude.ai/code)_"
+          body="$marker"$'\n'"$msg"
           id=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments?per_page=100" \
             --jq "[.[] | select(.body | contains(\"$marker\"))][0].id // empty")
           if [ -n "$id" ]; then
