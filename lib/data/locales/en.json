@@ -388,7 +388,8 @@
     "group": {
       "gadgets": {
         "name": "Gadgets",
-        "about": "Compass and clock"
+        "about": "Compass and clock",
+        "about_first": "To know where you are going"
       },
       "defences": {
         "name": "Defences",
@@ -496,6 +497,7 @@
       "look": "Drag with the right button to look around and zoom with the wheel",
       "pack": "Click the backpack or press %{key} to open it",
       "builds": "Click the backpack or press %{key} to see what you can build",
+      "upgrades": "Each level gives you a permanent upgrade to hold against the raids.",
       "place": "Click the green button or press %{key} to build",
       "owned": "Click the arrow or press %{key} to see its upgrades",
       "map": "Click the compass or press %{key} to see the map",
@@ -511,14 +513,41 @@
       "look": "Use two fingers to move the camera and zoom",
       "pack": "Tap the backpack to open it",
       "builds": "Tap here to see what you can build",
+      "upgrades": "Each level gives you a permanent upgrade to hold against the raids.",
       "place": "Tap the green button to build where you stand",
       "owned": "Tap the arrow to see its upgrades",
       "map": "Tap the compass to see the map",
       "clock": "Tap the clock to see the time"
     },
     "ship": "Walk up to your ship: mend it or scrap it",
-    "sell": "Pick things up and sell them at the village stall",
-    "compass": "Now build a compass with that rock",
+    "collect": "Gather things from the world until they are worth an axe",
+    "sell": "Take what you gathered to the village stall and sell it",
+    "wood": "Gather %{amount} logs",
+    "fiber": "Gather %{amount} grass",
+    "compass": "Now build a compass: backpack, Build, Gadgets",
+    "gadget_click": {
+      "pack": "Tap the backpack to open it",
+      "build": "Now tap «Build»",
+      "shelf": "Open «Gadgets»",
+      "make_compass": "Tap the compass to build it",
+      "make_clock": "Tap the clock to build it",
+      "make_tower": "Tap the dart tower to build it",
+      "shelf_defences": "Open «Defences»",
+      "clock": "Tap the clock to open it",
+      "raise": "Tap the arrow to see the upgrades",
+      "close_shop": "Tap the X to leave the shop",
+      "close_pack": "Tap the X to close the backpack",
+      "close_shop_done": "Tap the X to leave the shop",
+      "sell_row": "Tap to sell",
+      "buy_axe": "Tap to buy the axe",
+      "buy_pickaxe": "Tap to buy the pickaxe",
+      "close_levels": "Tap the X to close the upgrades",
+      "back": "Go back to the categories",
+      "more": "Turn the page to find «Gadgets»"
+    },
+    "upgrade": "Go to your tower and tap the arrow to see how to upgrade it",
+    "clock_wood": "Gather %{amount} logs",
+    "clock_fiber": "Gather %{amount} grass",
     "clock": "Now build a clock to know the hour",
     "pickaxe": "Buy a pickaxe at the smithy",
     "stone": "Mine some rock with the pickaxe",
@@ -526,6 +555,7 @@
     "gather": "Gather %{wood} logs and %{fiber} grass",
     "build": "Open the backpack and build a dart tower",
     "raid": "Stay close to your defences and hold through the raid",
+    "open_clock": "Open the clock to see the time of day",
     "done": "You know the basics! Explore and grow stronger"
   },
   "levels": {

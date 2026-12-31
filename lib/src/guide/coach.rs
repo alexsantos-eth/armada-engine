@@ -70,7 +70,7 @@ impl Coach {
 
 impl Game {
     /// Whether a lesson has any place on screen now: in the world and with nothing going on.
-    fn coaching(&self) -> bool {
+    pub(super) fn coaching(&self) -> bool {
         self.streams
             && self.clay_skin.is_some()
             && self.maker.is_none()
@@ -111,6 +111,7 @@ impl Game {
             Lesson::Builds => {
                 self.clay_hud.inventory_open && self.clay_hud.pack_tab == PackTab::Build
             }
+            Lesson::Upgrades => false,
         }
     }
 
@@ -128,7 +129,7 @@ impl Game {
             return lesson == Lesson::Place && placing.is_some_and(|placing| placing.fits);
         }
         match lesson {
-            Lesson::Place => false,
+            Lesson::Place | Lesson::Upgrades => false,
             Lesson::Owned => self
                 .combat
                 .owned
@@ -228,11 +229,12 @@ impl Game {
                 Gesture::Tap(PackLayout::new(size.0, size.1, slots, tools).build)
             }
             Lesson::Pack | Lesson::Builds => Gesture::Tap(hud().backpack?),
+            Lesson::Upgrades => return None,
         })
     }
 
     /// The words of `lesson`: what to do with the fingers, or with the keys the player has mapped.
-    pub(super) fn lesson_text(&self, lesson: Lesson) -> String {
+    pub(crate) fn lesson_text(&self, lesson: Lesson) -> String {
         if self.touch.visible() {
             return iso::i18n::tr(&format!("guide.touch.{}", lesson.key()));
         }
@@ -269,7 +271,6 @@ impl Game {
 
     /// What the glove shows this frame.
     pub(crate) fn glove(&self) -> Option<GloveShow> {
-        let lesson = self.lesson_shown()?;
         if self.toasts.clears_hud() {
             return None;
         }
@@ -279,6 +280,13 @@ impl Game {
             size,
             finger: stick.active.then_some(stick.center),
         };
+        if let Some((rect, key)) = self.gadget_click(size) {
+            if !self.click_ready(key) {
+                return None;
+            }
+            return glove_show(Gesture::Tap(rect), self.guide.click_ms, stage);
+        }
+        let lesson = self.lesson_shown()?;
         glove_show(
             self.gesture_of(lesson, size)?,
             self.guide.coach.age_ms,

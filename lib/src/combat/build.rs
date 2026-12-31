@@ -229,10 +229,14 @@ pub(crate) fn entry_row(
     }
 }
 
-/// The rows of the shelves; `allowed` tells of what each group needs, `able` what can be built of each shelf.
+/// The rows of the shelves, given what each group needs, what each shelf can build and what is left out.
 pub(crate) fn shelf_rows(
     catalog: &BuildingCatalog,
-    (allowed, able): (impl Fn(&BuildGroup) -> bool, impl Fn(usize) -> u32),
+    (allowed, able, hidden): (
+        impl Fn(&BuildGroup) -> bool,
+        impl Fn(usize) -> u32,
+        impl Fn(&str) -> bool,
+    ),
     sprite_of: impl Fn(&str) -> Option<String>,
 ) -> Vec<BuildRow> {
     let shelf = |index: usize, id: &str, sprite: String, lack: String, count: usize| BuildRow {
@@ -272,7 +276,11 @@ pub(crate) fn shelf_rows(
                 &group.id,
                 face.unwrap_or_default(),
                 lack_of(group, allowed(group)),
-                group.entries.len(),
+                group
+                    .entries
+                    .iter()
+                    .filter(|entry| !hidden(&entry.id))
+                    .count(),
             );
             row.icon = group.entries.first().and_then(|entry| match &entry.raised {
                 Raised::Tool(tool) => Some(tool.clone()),

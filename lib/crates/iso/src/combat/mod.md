@@ -5,7 +5,7 @@ El combate del juego: hordas de enemigos de arcilla que salen del suelo alrededo
 **Cómo se juega.**
 
 - **Hordas** (`waves.rs`). Solo hay horda justo al cambiar de fase del día (`Sky::shift`): el aviso suena `WARNING_TICKS` (12 s) antes del cambio y la horda sale al llegar; la primera espera `FIRST_CALM` (75 s). Cada una trae más enemigos (`crowd_of`, un 35 % más de noche), más duros (`toughness_of`), que pegan más (`fury_of`) y andan más rápido (`tempo_of`). Cada quinta trae al rey. No hay más de `ALIVE_MAX` en pie a la vez; el resto espera turno. Al superarla da monedas (el doble con una baliza cerca) y las chispas vuelan al jugador.
-- **La primera horda espera.** `Raids::hold` mantiene la calma mientras el jugador nuevo aprende ([`iso::guide`](../guide/mod.md)); al soltarla quedan `HELD_CALM` ticks y la horda espera al siguiente cambio de fase.
+- **La primera horda espera.** `Raids::hold` mantiene la calma mientras el jugador nuevo aprende ([`iso::guide`](../guide/mod.md)); al soltarla quedan `HELD_CALM` ticks y la horda espera al siguiente cambio de fase. Quien llega al paso de la horda con su defensa lista no espera al reloj: `Raids::summon` avisa en el acto y la horda empieza al acabar `WARNING_TICKS`.
 - **Enemigos** (`raider.rs`). `grunt` (normal), `runner` (rápido y débil, desde la 2), `brute` (lento y duro, desde la 3) y `king`. Salen entre 7 y 10 columnas del jugador donde haya camino, persiguen, golpean con un amague que se puede esquivar (`STRIKE_LANDS`). Un golpe los encoge (`HURT_TICKS`); el último los tumba de espaldas en la dirección del golpe (`FALL_THROW`, `FALL_TICKS`) y su experiencia salta en hasta siete chispas que caen alrededor antes de poder recogerse (`HANG_TICKS`). Mareados no golpean.
 - **Estados** (`ailments.rs`). Los mismos tres para enemigos y jugador (`Ailments`): **quemadura** (muerde seguido y dura poco; el agua la apaga), **veneno** (muerde despacio y mucho rato, frena y no deja cerrar las heridas) y **mareo** (tuerce cada paso; al jugador le retrasa los golpes y al enemigo no lo deja golpear). Se muestra uno solo: mareo, veneno, quemadura. Tras un mareo hay un respiro (`DAZE_STEADY`) y al rey le dura un tercio. Al jugador nunca lo matan: lo dejan en 1 de vida.
   - *Quién los causa al jugador* (`ail` en `combat.json`): el rápido quema, el bruto envenena y el rey marea.
@@ -95,7 +95,7 @@ El combate del juego: hordas de enemigos de arcilla que salen del suelo alrededo
 
 ### `waves.rs`
 
-- [`Raids`](waves.rs), [`RaidPhase`](waves.rs), [`RaidCue`](waves.rs) — El reloj de las hordas; `before` lo pone antes de una y `hurry` la adelanta.
+- [`Raids`](waves.rs), [`RaidPhase`](waves.rs), [`RaidCue`](waves.rs) — El reloj de las hordas; `before` lo pone antes de una, `hurry` la adelanta y `summon` la anuncia ya y la lanza tras el aviso.
 - [`lineup`](waves.rs) — Quién viene en cada horda.
 
 ### `shots.rs`, `sparks.rs`, `structures.rs`, `part.rs`

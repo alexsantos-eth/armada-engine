@@ -388,7 +388,8 @@
     "group": {
       "gadgets": {
         "name": "Aparatos",
-        "about": "Brújula y reloj"
+        "about": "Brújula y reloj",
+        "about_first": "Para saber a dónde vas"
       },
       "defences": {
         "name": "Defensas",
@@ -496,6 +497,7 @@
       "look": "Arrastra con el botón derecho para mirar y acerca con la rueda",
       "pack": "Haz clic en la mochila o pulsa %{key} para abrirla",
       "builds": "Haz clic en la mochila o pulsa %{key} para ver lo que puedes construir",
+      "upgrades": "Cada nivel te da una mejora permanente para resistir las hordas.",
       "place": "Haz clic en el botón verde o pulsa %{key} para construir",
       "owned": "Haz clic en la flecha o pulsa %{key} para ver sus mejoras",
       "map": "Haz clic en la brújula o pulsa %{key} para ver el mapa",
@@ -511,14 +513,41 @@
       "look": "Con dos dedos mueves la cámara y la acercas",
       "pack": "Toca la mochila para abrirla",
       "builds": "Toca aquí para ver lo que puedes construir",
+      "upgrades": "Cada nivel te da una mejora permanente para resistir las hordas.",
       "place": "Toca el botón verde para construir donde estás",
       "owned": "Toca la flecha para ver sus mejoras",
       "map": "Toca la brújula para ver el mapa",
       "clock": "Toca el reloj para ver la hora"
     },
     "ship": "Acércate a tu nave: mejórala o desguázala",
-    "sell": "Recoge cosas y véndelas en el puesto del poblado",
-    "compass": "Ahora construye una brújula con esa roca",
+    "collect": "Recoge cosas del mundo hasta juntar lo que vale un hacha",
+    "sell": "Lleva lo que juntaste al puesto del poblado y véndelo",
+    "wood": "Junta %{amount} troncos",
+    "fiber": "Junta %{amount} de hierba",
+    "compass": "Ahora construye una brújula: mochila, Construir, Aparatos",
+    "gadget_click": {
+      "pack": "Toca la mochila para abrirla",
+      "build": "Ahora toca «Construir»",
+      "shelf": "Abre «Aparatos»",
+      "make_compass": "Toca la brújula para construirla",
+      "make_clock": "Toca el reloj para construirlo",
+      "make_tower": "Toca la torre de dardos para construirla",
+      "shelf_defences": "Abre «Defensas»",
+      "clock": "Toca el reloj para abrirlo",
+      "raise": "Toca la flecha para ver las mejoras",
+      "close_shop": "Toca la X para salir de la tienda",
+      "close_pack": "Toca la X para cerrar la mochila",
+      "close_shop_done": "Toca la X para salir de la tienda",
+      "sell_row": "Toca para vender",
+      "buy_axe": "Toca para comprar el hacha",
+      "buy_pickaxe": "Toca para comprar el pico",
+      "close_levels": "Toca la X para cerrar las mejoras",
+      "back": "Vuelve a las categorías",
+      "more": "Pasa de página para ver «Aparatos»"
+    },
+    "upgrade": "Acércate a tu torre y toca la flecha para ver cómo se mejora",
+    "clock_wood": "Junta %{amount} troncos",
+    "clock_fiber": "Junta %{amount} de hierba",
     "clock": "Ahora construye un reloj para saber la hora",
     "pickaxe": "Compra un pico en la herrería",
     "stone": "Pica roca con el pico",
@@ -526,6 +555,7 @@
     "gather": "Junta %{wood} troncos y %{fiber} de hierba",
     "build": "Abre la mochila y construye una torre de dardos",
     "raid": "Quédate cerca de tus defensas y aguanta la horda",
+    "open_clock": "Abre el reloj para ver la hora del día",
     "done": "¡Ya sabes lo básico! Explora y hazte fuerte"
   },
   "levels": {

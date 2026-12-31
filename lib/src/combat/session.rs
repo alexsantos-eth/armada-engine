@@ -620,6 +620,7 @@ impl Game {
         {
             self.combat.menu = LevelMenu::default();
             self.combat.took_press = true;
+            self.guide.guide.lessons.learn(iso::guide::Lesson::Upgrades);
             self.audio.play(SoundEvent::Upgrade);
             self.unsaved_changes = true;
         }
@@ -635,15 +636,16 @@ impl Game {
         let under = iso::player::physics::get_player_column(self.hero_point());
         let carries = |tool: &str| self.carried.toolbelt.count(tool) > 0;
         let row = |kind| build_row(kind, &self.combat.catalog, purse, sprite);
-        match self.combat.shelf.open {
-            None => shelf_rows(
+        let rows = match self.combat.shelf.open {
+            None => self.hide_gadget_about(shelf_rows(
                 &self.building,
                 (
                     |group: &_| has_needs(&self.manager, group, under),
                     |index| self.combat.news.able_in(index),
+                    |id: &str| self.guide_hides(id),
                 ),
                 sprite,
-            ),
+            )),
             Some(0) => STRUCTURE_KINDS
                 .into_iter()
                 .filter(|kind| kind.goes_anywhere())
@@ -654,12 +656,16 @@ impl Game {
                     return Vec::new();
                 };
                 let allowed = has_needs(&self.manager, group, under);
-                let entries = group.entries.iter();
+                let entries = group
+                    .entries
+                    .iter()
+                    .filter(|entry| !self.guide_hides(&entry.id));
                 entries
                     .map(|entry| entry_row((group, allowed), entry, purse, (sprite, carries)))
                     .collect()
             }
-        }
+        };
+        self.guide_focus(rows)
     }
 
     /// The shelf and the name of everything the player could build where they are.
@@ -677,10 +683,9 @@ impl Game {
                 matches!(&entry.raised, iso::building::Raised::Tool(tool)
                     if self.carried.toolbelt.count(tool) > 0)
             };
-            let paid = group
-                .entries
-                .iter()
-                .filter(move |entry| pays(&entry.cost) && !owned(entry));
+            let paid = group.entries.iter().filter(move |entry| {
+                pays(&entry.cost) && !owned(entry) && !self.guide_hides(&entry.id)
+            });
             let mut paid = paid.peekable();
             let allowed = paid.peek().is_some() && has_needs(&self.manager, group, under);
             paid.filter(move |_| allowed)
@@ -741,8 +746,9 @@ impl Game {
         match row.take.clone() {
             RowTake::Place(plan) => self.start_placing(plan),
             RowTake::Craft(tool) => {
-                self.craft_gadget(&tool);
-                return false;
+                let made = self.craft_gadget(&tool);
+                self.combat.shelf = Shelf::default();
+                return made;
             }
             RowTake::Open(_) => {}
         }
@@ -750,8 +756,8 @@ impl Game {
         true
     }
 
-    /// Pays for the tool `id` and puts it on the belt, once.
-    fn craft_gadget(&mut self, id: &str) {
+    /// Pays for the tool `id` and puts it on the belt, once; tells whether it was made.
+    fn craft_gadget(&mut self, id: &str) -> bool {
         let cost = self
             .building
             .groups()
@@ -760,10 +766,10 @@ impl Game {
             .find(|entry| matches!(&entry.raised, iso::building::Raised::Tool(tool) if tool == id))
             .map(|entry| price_of(&entry.cost, self.builds_cheap()));
         let Some(cost) = cost else {
-            return;
+            return false;
         };
         if self.carried.toolbelt.count(id) > 0 || !affords(&self.carried.inventory, &cost) {
-            return;
+            return false;
         }
         let _ = pay(&mut self.carried.inventory, &cost);
         self.carried.toolbelt.give(id, &self.items);
@@ -773,6 +779,7 @@ impl Game {
         let text = iso::i18n::tr_with("build.made", &[("name", &name)]);
         self.toasts
             .push(Toast::new(ToastIcon::Item(id.to_owned()), text));
+        true
     }
 
     /// Whether the player carries what `plan` costs.
@@ -934,7 +941,16 @@ impl Game {
             let level = self.combat.fight.hero.level.to_string();
             let title = iso::i18n::tr_with("combat.level_up", &[("level", &level)]);
             let cursor = (!self.touch.visible()).then_some(self.combat.menu.cursor);
-            crate::ui::draw_level_menu(skin, &self.atlas, (&title, &cards, cursor), &layout);
+            let hint = self
+                .explains_upgrades()
+                .then(|| self.lesson_text(iso::guide::Lesson::Upgrades));
+            let hint = hint.as_deref();
+            crate::ui::draw_level_menu(
+                skin,
+                &self.atlas,
+                (&title, &cards, cursor),
+                (&layout, hint),
+            );
         }
     }
 

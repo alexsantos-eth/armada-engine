@@ -30,10 +30,12 @@ pub enum Lesson {
     Pack,
     /// Open the tab of the backpack where things are built.
     Builds,
+    /// Pick an upgrade when a level is gained: explained in the dialog itself.
+    Upgrades,
 }
 
 /// Every lesson, the first to be taught first.
-pub const LESSONS: [Lesson; 13] = [
+pub const LESSONS: [Lesson; 14] = [
     Lesson::Walk,
     Lesson::Run,
     Lesson::Jump,
@@ -47,6 +49,7 @@ pub const LESSONS: [Lesson; 13] = [
     Lesson::Clock,
     Lesson::Pack,
     Lesson::Builds,
+    Lesson::Upgrades,
 ];
 
 impl Lesson {
@@ -66,6 +69,7 @@ impl Lesson {
             Self::Clock => "clock",
             Self::Pack => "pack",
             Self::Builds => "builds",
+            Self::Upgrades => "upgrades",
         }
     }
 }
