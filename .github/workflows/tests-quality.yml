@@ -50,9 +50,9 @@ jobs:
           # The checkout is the PR's merge commit: its first parent is the base, so two commits are
           # enough for the diff and the full history is not downloaded.
           fetch-depth: 2
-      - name: Comments and a mod.md in every module
+      - name: Comentarios y un mod.md en cada módulo 📚
         run: python3 -I .github/scripts/check-code-docs.py
-      - name: mod.md updated with the code (pull requests)
+      - name: mod.md al día con el código (PRs) 📝
         if: github.event_name == 'pull_request'
         run: python3 -I .github/scripts/check-code-docs.py --base HEAD^1
 
@@ -71,7 +71,7 @@ jobs:
         with:
           # The checkout is the PR's merge commit: its first parent is the base.
           fetch-depth: 2
-      - name: Which tests
+      - name: Elegir qué tests correr 🎯
         id: pick
         working-directory: .
         env:
@@ -87,10 +87,10 @@ jobs:
             bash .github/scripts/select-tests.sh "$BASE" >>"$GITHUB_OUTPUT"
           fi
           cat "$GITHUB_OUTPUT" | tee -a "$GITHUB_STEP_SUMMARY"
-      - name: System libraries (ALSA for macroquad's audio; Mesa + Xvfb for the GL checks)
+      - name: Librerías del sistema (ALSA, Mesa y Xvfb) 🔊
         if: steps.pick.outputs.mode != 'none'
         run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends libasound2-dev xvfb libgl1-mesa-dri libglx-mesa0 libegl1
-      - name: Rust toolchain (from lib/rust-toolchain.toml)
+      - name: Toolchain de Rust (de lib/rust-toolchain.toml) 🦀
         if: steps.pick.outputs.mode != 'none'
         run: rustup toolchain install --no-self-update && rustup component add llvm-tools-preview
       - uses: Swatinem/rust-cache@v2
@@ -102,7 +102,7 @@ jobs:
         if: steps.pick.outputs.mode != 'none'
         with:
           tool: cargo-llvm-cov
-      - name: Line coverage (test files and tests/ excluded)
+      - name: Cobertura de líneas (sin archivos de test) 📊
         if: steps.pick.outputs.mode != 'none'
         env:
           ARMADA_GPU_REQUIRED: "1"
@@ -114,13 +114,13 @@ jobs:
           xvfb-run -a -s "-screen 0 1280x800x24" cargo llvm-cov --workspace --locked --ignore-filename-regex '\.test\.rs$|/tests/' --json --summary-only --output-path "$RUNNER_TEMP/cov.json" -- $FILTERS
           pct=$(jq '.data[0].totals.lines.percent' "$RUNNER_TEMP/cov.json")
           if [ "$MODE" != full ]; then
-            echo "Partial run (only the tests of the changed modules): $pct% of the whole workspace is not the figure to read; add the \`full-test\` label for the real one." | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "🧪 Corrida parcial (solo los tests de los módulos que cambian): $pct% no es la cifra de todo el workspace; añade la etiqueta \`full-test\` para la real." | tee -a "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-          echo "Line coverage: $pct% (must be > $COVERAGE_MIN%)" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "📊 Cobertura de líneas: $pct% (debe ser > $COVERAGE_MIN%)" | tee -a "$GITHUB_STEP_SUMMARY"
           awk -v p="$pct" -v m="$COVERAGE_MIN" 'BEGIN { exit !(p > m) }' \
-            || { echo "::error::line coverage $pct% is not above $COVERAGE_MIN%"; exit 1; }
-      - name: Coverage of the changed files
+            || { echo "::error::❌ la cobertura de líneas $pct% no supera $COVERAGE_MIN%"; exit 1; }
+      - name: Cobertura de los archivos cambiados 📂
         if: github.event_name == 'pull_request' && steps.pick.outputs.mode != 'none'
         env:
           MODE: ${{ steps.pick.outputs.mode }}
@@ -132,12 +132,12 @@ jobs:
             | grep -E '^lib/.*\.rs$' | sed 's/\.test\.rs$/.rs/' | sort -u > "$RUNNER_TEMP/changed.txt" || true
           {
             echo
-            echo "### Coverage of the changed files"
+            echo "### 📂 Cobertura de los archivos cambiados"
             if [ ! -s "$RUNNER_TEMP/changed.txt" ]; then
-              echo "No Rust source files changed."
+              echo "No cambió ningún archivo Rust. 🙌"
             else
               echo
-              echo "| File | Lines | Covered | Coverage |"
+              echo "| Archivo | Líneas | Cubiertas | Cobertura |"
               echo "| --- | ---: | ---: | ---: |"
               jq -r --arg root "$GITHUB_WORKSPACE/" --rawfile changed "$RUNNER_TEMP/changed.txt" '
                 ($changed | split("\n") | map(select(. != ""))) as $c
@@ -147,7 +147,7 @@ jobs:
                 | "| `\($f)` | \(.summary.lines.count) | \(.summary.lines.covered) | \(.summary.lines.percent * 100 | round / 100)% |"' \
                 "$RUNNER_TEMP/cov.json" | sort
               echo
-              echo "_Changed files absent from the table (mod.rs, entry points, bins without code) are not measured._"
+              echo "_Los archivos cambiados que no salen en la tabla (mod.rs, puntos de entrada, bins sin código) no se miden._"
             fi
           } > "$RUNNER_TEMP/table.md"
           cat "$RUNNER_TEMP/table.md" >> "$GITHUB_STEP_SUMMARY"
@@ -157,12 +157,12 @@ jobs:
             marker='<!-- tests-quality-coverage -->'
             {
               echo "$marker"
-              echo "## Coverage"
+              echo "## 🧪 Cobertura"
               echo
               if [ "$MODE" = full ]; then
-                echo "Workspace line coverage: **$(jq '.data[0].totals.lines.percent * 100 | round / 100' "$RUNNER_TEMP/cov.json")%** (floor: > $COVERAGE_MIN%, goal: > 90%)."
+                echo "📈 Cobertura de líneas del workspace: **$(jq '.data[0].totals.lines.percent * 100 | round / 100' "$RUNNER_TEMP/cov.json")%** (piso: > $COVERAGE_MIN%, meta: > 90%) 🎯."
               else
-                echo "Partial run: only the tests of the changed modules ran, so there is no workspace figure and no floor. Add the \`full-test\` label for them."
+                echo "🧪 Corrida parcial: solo corrieron los tests de los módulos que cambian, así que no hay cifra del workspace ni piso. Añade la etiqueta \`full-test\` para obtenerlos."
               fi
               cat "$RUNNER_TEMP/table.md"
             } > "$RUNNER_TEMP/comment.md"

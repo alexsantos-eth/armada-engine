@@ -51,7 +51,7 @@ done
 
 {
   echo '<!-- pr-screenshots -->'
-  echo "### Capturas del juego · \`$short\`"
+  echo "### 📸 Capturas del juego · \`$short\`"
   echo
   echo "Solo las escenas ligadas al código que cambia este PR (\`.github/pr-screenshots-map.txt\` más las escenas que añade o cambia), corridas con \`--scene\` en Linux (Xvfb). [Corrida y artefacto]($run_url)"
   echo
@@ -60,7 +60,7 @@ done
   cat "$shots/summary.md"
   echo
   if [[ -z "$published" ]]; then
-    echo "> No se pudieron subir las imágenes a la rama \`$branch\`; están en el artefacto de la corrida."
+    echo "> ⚠️ No se pudieron subir las imágenes a la rama \`$branch\`; están en el artefacto de la corrida."
   else
     for dir in "$shots"/*/; do
       scene="$(basename "$dir")"

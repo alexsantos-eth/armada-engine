@@ -47,27 +47,27 @@ def check(path: str) -> list[str]:
             in_raw = True
         s = raw.strip()
         if s.startswith("//!"):
-            errors.append(f"::error file={path},line={n}::module doc `//!`: move it to the folder's mod.md")
+            errors.append(f"::error file={path},line={n}::❌ doc de módulo `//!`: muévela al mod.md de la carpeta")
         elif s.startswith("///"):
             j = i
             while j < len(lines) and lines[j].strip().startswith("///"):
                 j += 1
             if j - i > 1:
-                errors.append(f"::error file={path},line={n}::doc comment of {j - i} lines: keep one line, the rest goes to mod.md")
+                errors.append(f"::error file={path},line={n}::doc comment of {j - i} lines: ❌ deja una sola línea, el resto va al mod.md")
             elif len(s) - 3 > MAX_DOC:
-                errors.append(f"::error file={path},line={n}::doc comment longer than {MAX_DOC} characters")
+                errors.append(f"::error file={path},line={n}::❌ el comentario de doc pasa de {MAX_DOC} caracteres")
             k = j
             while k < len(lines) and re.match(r"^\s*#\[", lines[k]):
                 k += 1
             nxt = lines[k] if k < len(lines) else ""
             if not (ITEM.match(nxt) or FIELD.match(nxt)) or re.match(r"^\s*(let|return|if|match|for|while|loop)\b", nxt):
-                errors.append(f"::error file={path},line={n}::doc comment must sit right above the item it documents")
+                errors.append(f"::error file={path},line={n}::❌ el comentario de doc debe ir justo encima de lo que documenta")
             i = j
             continue
         elif s.startswith("//"):
-            errors.append(f"::error file={path},line={n}::comment `//`: no comments in the code; declare it with a one-line doc or move it to mod.md")
+            errors.append(f"::error file={path},line={n}::❌ comentario `//`: sin comentarios en el código; usa un doc de una línea o muévelo al mod.md")
         elif "//" in strip_strings(raw):
-            errors.append(f"::error file={path},line={n}::trailing comment: no comments after code")
+            errors.append(f"::error file={path},line={n}::❌ comentario al final de línea: no se permiten")
         i += 1
     return errors
 
@@ -88,7 +88,7 @@ def folder_rules(root: str, files: list[str], base: str | None) -> list[str]:
     modules = sorted({f.rsplit("/", 1)[0] for f in files if f.endswith("/mod.rs")})
     for d in modules:
         if not os.path.exists(f"{root}/{d}/mod.md"):
-            errors.append(f"::error file={d}/mod.rs::module folder without mod.md: add its catalog")
+            errors.append(f"::error file={d}/mod.rs::❌ carpeta de módulo sin mod.md: añade su catálogo")
     if base:
         changed = subprocess.check_output(
             ["git", "-C", root, "diff", "--name-only", "--diff-filter=AMDR", f"{base}...HEAD"], text=True
@@ -99,7 +99,7 @@ def folder_rules(root: str, files: list[str], base: str | None) -> list[str]:
                     and c.endswith(".rs") and not c.endswith(".test.rs") and not c.endswith("/mod.rs")]
             code = [c for c in code if changes_code(root, base, c)]
             if code and f"{d}/mod.md" not in touched:
-                errors.append(f"::error file={d}/mod.md::{code[0].rsplit('/', 1)[1]} changed but this mod.md did not: update the catalog")
+                errors.append(f"::error file={d}/mod.md::{code[0].rsplit('/', 1)[1]} cambió pero este mod.md no: actualiza el catálogo ❌")
     return errors
 
 
@@ -119,9 +119,9 @@ def main() -> int:
             print(e.replace(f"file={root}/", "file="))
         bad += len(errs)
     if bad:
-        print(f"{bad} code docs violation(s); see .github/scripts/check-code-docs.py for the rules")
+        print(f"{bad} violación(es) de Code Docs 😬; mira .github/scripts/check-code-docs.py para las reglas")
         return 1
-    print("code docs rules ok")
+    print("✅ reglas de Code Docs ok")
     return 0
 
 
