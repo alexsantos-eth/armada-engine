@@ -10,15 +10,20 @@ Strudel at runtime, and the game ships only plain WAVs.
 ## Usage
 
 ```sh
-cd tools/sound-export
-npm ci          # installs deps and applies the local patches (patch-package)
-npm run render  # re-renders every sound into lib/content/sounds/
-npm run render -- item-drop item-collect  # only these, without re-rolling the others' noise
+cd lib
+scripts/render-sounds.sh                      # re-renders every sound into lib/content/sounds/
+scripts/render-sounds.sh item-drop item-collect  # only these, without re-rolling the others' noise
+# which is: npx @alexsantos-eth/armada-sound-export --src music --out content/sounds [name ...]
 ```
+
+The renderer is published to npm as `@alexsantos-eth/armada-sound-export` (source: this folder), so the
+repo carries no `node_modules`. The list of sounds and their length in cycles is `lib/music/sounds.json`
+(`{ "cps", "sampleRate", "sounds": { name: cycles } }`); adding a sound means adding its `.strudel`
+and a line there. To publish a new version: bump `version` here, then `npm publish` from this folder.
 
 Sounds mix superdough's built-in synths (`sine`/`triangle`/`square`/`sawtooth`/noise) with
 recorded samples from the banks in `src/banks.mjs` (see "Sample banks"). The first render of a
-sample downloads it from GitHub into `.cache/banks/` (git-ignored); after that the render is
+sample downloads it from GitHub into `~/.cache/armada-sound-export/banks`; after that the render is
 offline. Behind a proxy, run node with `NODE_USE_ENV_PROXY=1`. Expect **different** output bytes each run — the
 white/brown noise in the walk/run/skid/jetpack/… patterns is (by design) not
 seeded, so re-exporting re-rolls the noise. Audition the result before
@@ -47,16 +52,12 @@ so a broken `.strudel` can never ship silent.
   built-in synths, envelopes (`attack`/`decay`/`sustain`/`release`), filters
   (`lpf`/`hpf`) and plain-node effects render fine. This game's sounds only
   use the latter set.
-- superdough's `stop()`-after-`stop()` edge case is patched (see
-  `patches/superdough+1.3.0.patch`), as are node-web-audio-api on Windows and
-  `@kabelsalat/web`'s missing ESM `exports` field — without it, Node cannot
-  import `@strudel/core` (`SalatRepl`). The first two patches are vendored
+- superdough's `stop()`-after-`stop()` edge case, node-web-audio-api on Windows and
+  `@kabelsalat/web`'s missing ESM `exports` field are patched in place at startup by
+  `src/patch-deps.mjs` (idempotent; no `patch-package`). The first two fixes are vendored
   from [`wyote4094/rendel`](https://github.com/wyote4094/rendel) (MIT,
   Copyright (c) 2026 wyote4094), from which the offline renderer in
-  `src/offline.mjs` is adapted; `@kabelsalat/web+0.4.1.patch` is our own.
-- `patch-package` must run after `npm ci`/`npm install`; that is what the
-  `postinstall` script does. If your npm blocks it
-  (`npm warn install-scripts`), run `npx patch-package` by hand once.
+  `src/offline.mjs` is adapted.
 
 ## Legal note
 

@@ -1,97 +1,48 @@
 #!/usr/bin/env node
-// Regenerates the game's sound effects as WAV files for the Rust client.
-//
-// The `.strudel` files are the source of truth and live in `lib/music/`. They are rendered
-// here with superdough — the same audio engine the Strudel REPL uses — to 16-bit stereo PCM,
-// and written to `lib/content/sounds/<name>.wav`, which `lib/scripts/build-web.sh` copies
-// into the deployed site and the native bundle ships as a resource.
-//
-// Usage: npm ci && npm run render [-- name ...]
-//
-// With names, only those sounds are rendered, so adding one does not re-roll the noise of the
-// others.
 import { readFile, writeFile, mkdir, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { renderPattern } from './src/offline.mjs';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const SOURCE_DIR = path.join(ROOT, 'lib/music');
-const OUT_DIR = path.join(ROOT, 'lib/content/sounds');
+import { patchDependencies } from './src/patch-deps.mjs';
 
-const CPS = 1;
-const SAMPLE_RATE = 48000;
+const USAGE = 'usage: armada-sound-export [--src DIR] [--out DIR] [--manifest FILE] [name ...]';
+
+/** Reads `--flag value` options and returns them with the remaining positional names. */
+function parseArgs(argv) {
+  const options = { src: 'lib/music', out: 'lib/content/sounds', manifest: null };
+  const names = [];
+  for (let i = 0; i < argv.length; i++) {
+    const arg = argv[i];
+    if (arg === '-h' || arg === '--help') {
+      console.log(USAGE);
+      process.exit(0);
+    }
+    if (arg.startsWith('--')) {
+      const key = arg.slice(2);
+      if (!(key in options) || argv[i + 1] === undefined) {
+        console.error(USAGE);
+        process.exit(1);
+      }
+      options[key] = argv[++i];
+    } else {
+      names.push(arg);
+    }
+  }
+  return { options, names };
+}
+
+const { options, names: only } = parseArgs(process.argv.slice(2));
+const SOURCE_DIR = path.resolve(options.src);
+const OUT_DIR = path.resolve(options.out);
+const manifest = JSON.parse(await readFile(path.resolve(options.manifest ?? path.join(options.src, 'sounds.json')), 'utf8'));
+const CPS = manifest.cps ?? 1;
+const SAMPLE_RATE = manifest.sampleRate ?? 48000;
 const MIN_PEAK = 0.001;
+const SOUNDS = Object.entries(manifest.sounds);
 
-const SOUNDS = [
-  ['jump', 1],
-  ['air-jump', 1],
-  ['land', 1],
-  ['skid', 1],
-  ['climb', 1],
-  ['walk-dirt', 1],
-  ['walk-grass', 1],
-  ['walk-sand', 1],
-  ['walk-stone', 1],
-  ['walk-snow', 1],
-  ['run-dirt', 1],
-  ['run-grass', 1],
-  ['run-sand', 1],
-  ['run-stone', 1],
-  ['run-snow', 1],
-  ['jetpack', 1],
-  ['harvest-hit', 1],
-  ['harvest-fell', 1],
-  ['item-drop', 1],
-  ['item-collect', 1],
-  ['inventory-open', 1],
-  ['inventory-close', 1],
-  ['rabbit-hop', 1],
-  ['crab-step', 1],
-  ['bird-call-1', 1],
-  ['bird-call-2', 1],
-  ['bird-call-3', 1],
-  ['bump', 1],
-  ['crickets', 2],
-  ['inventory-full', 1],
-  ['jetpack-on', 1],
-  ['jetpack-off', 1],
-  ['save', 1],
-  ['shop-buy', 1],
-  ['shop-sell', 1],
-  ['throw', 1],
-  ['dart-shot', 1],
-  ['boulder-shot', 1],
-  ['boulder-burst', 1],
-  ['wisp-leap', 1],
-  ['wisp-strike', 1],
-  ['flame-breath', 1],
-  ['bolt', 1],
-  ['boon', 1],
-  ['raider-burst', 1],
-  ['tower-ready', 1],
-  ['nova', 1],
-  ['raider-hit', 1],
-  ['raider-fall', 1],
-  ['spark-collect', 1],
-  ['player-hurt', 1],
-  ['player-fall', 1],
-  ['level-up', 1],
-  ['upgrade', 1],
-  ['raid-horn', 1],
-  ['raid-cleared', 1],
-  ['tower-build', 1],
-  ['gate-swing', 1],
-  ['tower-fall', 1],
-  ['walk-ice', 1],
-  ['run-ice', 1],
-  ['wind', 4],
-  ['geyser', 2],
-  ['waves', 8],
-  ['flies', 2],
-];
+patchDependencies();
+const { renderPattern } = await import('./src/offline.mjs');
 
-const only = process.argv.slice(2);
 for (const name of only) {
   if (!SOUNDS.some(([known]) => known === name)) {
     console.error(`unknown sound: ${name}`);
