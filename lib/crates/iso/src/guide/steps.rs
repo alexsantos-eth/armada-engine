@@ -31,6 +31,8 @@ pub enum GuideStep {
     Gather,
     /// Build it.
     Build,
+    /// Open its levels and see how to raise it.
+    Upgrade,
     /// Hold through the first raid.
     Raid,
     /// Fell the trees whose logs a clock takes.
@@ -44,7 +46,7 @@ pub enum GuideStep {
 }
 
 /// Every step, in order.
-pub const GUIDE_STEPS: [GuideStep; 16] = [
+pub const GUIDE_STEPS: [GuideStep; 17] = [
     GuideStep::Ship,
     GuideStep::Collect,
     GuideStep::Sell,
@@ -56,6 +58,7 @@ pub const GUIDE_STEPS: [GuideStep; 16] = [
     GuideStep::Compass,
     GuideStep::Gather,
     GuideStep::Build,
+    GuideStep::Upgrade,
     GuideStep::Raid,
     GuideStep::ClockWood,
     GuideStep::ClockFiber,
@@ -94,6 +97,8 @@ pub struct GuideFacts {
     pub compassed: bool,
     /// They carry what the first defence costs.
     pub stocked: bool,
+    /// They have looked at how to raise what they built, or raised it.
+    pub upgraded: bool,
     /// Something of theirs stands against the raids.
     pub built: bool,
     /// They have held through a raid.
@@ -119,6 +124,7 @@ impl GuideStep {
             Self::Compass => "compass",
             Self::Gather => "gather",
             Self::Build => "build",
+            Self::Upgrade => "upgrade",
             Self::Raid => "raid",
         }
     }
@@ -145,6 +151,7 @@ impl GuideStep {
             Self::Compass => facts.compassed || facts.built || facts.held,
             Self::Gather => facts.stocked || facts.built || facts.held,
             Self::Build => facts.built || facts.held,
+            Self::Upgrade => facts.upgraded || facts.held,
             Self::Raid => facts.held,
         }
     }

@@ -522,8 +522,8 @@
     "ship": "Acércate a tu nave: mejórala o desguázala",
     "collect": "Recoge cosas del mundo hasta juntar lo que vale un hacha",
     "sell": "Lleva lo que juntaste al puesto del poblado y véndelo",
-    "wood": "Corta %{amount} troncos con el hacha para la brújula",
-    "fiber": "Junta %{amount} de hierba para la brújula",
+    "wood": "Junta %{amount} troncos",
+    "fiber": "Junta %{amount} de hierba",
     "compass": "Ahora construye una brújula: mochila, Construir, Aparatos",
     "gadget_click": {
       "pack": "Toca la mochila para abrirla",
@@ -534,12 +534,14 @@
       "make_tower": "Toca la torre de dardos para construirla",
       "shelf_defences": "Abre «Defensas»",
       "clock": "Toca el reloj para abrirlo",
-      "close_clock": "Toca el reloj otra vez para cerrarlo",
+      "raise": "Toca la flecha para ver las mejoras",
+      "close_levels": "Toca la X para cerrar las mejoras",
       "back": "Vuelve a las categorías",
       "more": "Pasa de página para ver «Aparatos»"
     },
-    "clock_wood": "Corta %{amount} troncos con el hacha para el reloj",
-    "clock_fiber": "Junta %{amount} de hierba para el reloj",
+    "upgrade": "Acércate a tu torre y toca la flecha para ver cómo se mejora",
+    "clock_wood": "Junta %{amount} troncos",
+    "clock_fiber": "Junta %{amount} de hierba",
     "clock": "Ahora construye un reloj para saber la hora",
     "pickaxe": "Compra un pico en la herrería",
     "stone": "Pica roca con el pico",
@@ -547,7 +549,7 @@
     "gather": "Junta %{wood} troncos y %{fiber} de hierba",
     "build": "Abre la mochila y construye una torre de dardos",
     "raid": "Quédate cerca de tus defensas y aguanta la horda",
-    "open_clock": "Abre el reloj para ver la hora del día y ciérralo",
+    "open_clock": "Abre el reloj para ver la hora del día",
     "done": "¡Ya sabes lo básico! Explora y hazte fuerte"
   },
   "levels": {

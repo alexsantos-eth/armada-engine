@@ -43,3 +43,5 @@ Las **lecciones** ([`iso::guide::Lesson`](../../crates/iso/src/guide/mod.md)) en
 - [`update_guide`](view.rs), [`guide_chip`](view.rs), [`guide_close`](view.rs), [`close_guide`](view.rs), [`guides_to`](view.rs), [`collect_guide_mark`](view.rs) — Lo que hace en un fotograma (`impl Game`). Al completarla, `update_guide` devuelve al menú principal con «Continuar» (`ModeChoice::paused`, ver [`game`](../game/mod.md)) y el aviso «guía completa» es un toast más, y todo toast aparta el resto de la interfaz mientras se ve.
 
 **Flecha de la nave:** `view.rs` señala la nave con `shop::SHIP_PIECE` (`ship_mark`), el mismo icono que el minimapa.
+
+- **Mejorar torres** (`Upgrade`, tras `Build`): el guante señala el botón de mejorar sobre la torre y luego la X de sus niveles (`upgrade_click`); acaba al cerrar el diálogo. Mientras dura la guía las torres no muestran destruir (`guide_locks_raze`); la nave conserva sus botones. En `OpenClock` solo se guía a abrir el reloj; el paso acaba al cerrarlo el jugador.

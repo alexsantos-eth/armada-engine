@@ -81,6 +81,8 @@ pub(crate) struct OwnedLayout {
     /// The one that shows its levels, if it has more than one.
     pub(crate) raise: Option<Rect>,
     pub(crate) raze: Rect,
+    /// Whether the one that destroys it shows and answers: not while the guide runs.
+    pub(crate) razes: bool,
 }
 
 impl OwnedLayout {
@@ -94,6 +96,7 @@ impl OwnedLayout {
         Self {
             raise: levels.then(|| square(left)),
             raze: square(left + wide - SIDE),
+            razes: true,
         }
     }
 
@@ -103,13 +106,14 @@ impl OwnedLayout {
         if self.raise.is_some_and(on) {
             Some(OwnedPress::Open)
         } else {
-            on(self.raze).then_some(OwnedPress::Raze)
+            (self.razes && on(self.raze)).then_some(OwnedPress::Raze)
         }
     }
 
     /// The rectangles a touch neither walks nor jumps from.
     pub(crate) fn blocks(&self) -> impl Iterator<Item = Rect> + use<> {
-        self.raise.into_iter().chain([self.raze])
+        let raze = self.razes.then_some(self.raze);
+        self.raise.into_iter().chain(raze)
     }
 }
 
@@ -128,6 +132,8 @@ pub(crate) struct OwnedHands {
     sure_ms: f64,
     /// Whether the player has seen what can be done with the ship, or destroyed it.
     pub(crate) ship_seen: bool,
+    /// Whether the player has opened the levels of something they built.
+    pub(crate) levels_seen: bool,
 }
 
 impl OwnedHands {
@@ -165,11 +171,11 @@ impl OwnedHands {
 }
 
 /// What a keyboard asks for beside something the player built.
-fn owned_key(levels: bool) -> Option<OwnedPress> {
+fn owned_key(levels: bool, razes: bool) -> Option<OwnedPress> {
     if levels && controls::pressed(Action::Turn) {
         Some(OwnedPress::Open)
     } else {
-        controls::pressed(Action::Raze).then_some(OwnedPress::Raze)
+        (razes && controls::pressed(Action::Raze)).then_some(OwnedPress::Raze)
     }
 }
 
@@ -264,7 +270,7 @@ impl Game {
     ) -> Option<OwnedPress> {
         let buttons = self.combat.owned.buttons?;
         taps.find_map(|(x, y)| buttons.press_at(x, y))
-            .or_else(|| owned_key(buttons.raise.is_some()))
+            .or_else(|| owned_key(buttons.raise.is_some(), buttons.razes))
     }
 
     /// Whether the buttons over what the player built are on screen.
@@ -295,7 +301,8 @@ impl Game {
             .map_or(foot.y, |(_, layout)| layout.y);
         let screen = (screen_width(), screen_height());
         let head = (foot.x as f32, top as f32);
-        let buttons = OwnedLayout::over(head, self.has_levels(one), screen);
+        let mut buttons = OwnedLayout::over(head, self.has_levels(one), screen);
+        buttons.razes = !self.guide_locks_raze(one.is_ship());
         self.combat.owned.buttons = Some(buttons);
     }
 
@@ -309,6 +316,7 @@ impl Game {
                 if self.has_levels(&one) {
                     self.combat.owned.menu = Some(LevelMenu::default());
                     self.combat.owned.ship_seen |= one.is_ship();
+                    self.combat.owned.levels_seen |= !one.is_ship();
                     self.audio.play(SoundEvent::InventoryOpen);
                 }
             }
@@ -317,6 +325,7 @@ impl Game {
                 self.audio.play(SoundEvent::InventoryClose);
             }
             OwnedPress::Raise => self.raise_owned(&one),
+            OwnedPress::Raze if self.guide_locks_raze(one.is_ship()) => {}
             OwnedPress::Raze if one.is_ship() && self.combat.owned.sure_ms <= 0.0 => {
                 self.combat.owned.sure_ms = SURE_MS;
                 self.audio.play(SoundEvent::InventoryOpen);

@@ -81,7 +81,7 @@ Las teclas se leen por acciones de [`controls`](../controls/mod.md) (`controls::
 
 ### `owned.rs`, `levels.rs`, `ship.rs`
 
-- [`Owned`](owned.rs), [`OwnedHands`](owned.rs), [`OwnedLayout`](owned.rs), [`OwnedPress`](owned.rs) — Lo construido que está al alcance, lo que el jugador hace con ello, dónde van sus botones y qué pide un toque.
+- [`Owned`](owned.rs), [`OwnedHands`](owned.rs), [`OwnedLayout`](owned.rs), [`OwnedPress`](owned.rs) — Lo construido que está al alcance, lo que el jugador hace con ello, dónde van sus botones y qué pide un toque. Con la guía en marcha, las torres no enseñan destruir (`razes`).
 - [`update_owned`](owned.rs), [`collect_owned`](owned.rs), [`owned_press`](owned.rs), [`press_owned`](owned.rs) — El fotograma del diálogo, dónde salen los botones, qué se tocó y lo que hace.
 - [`LevelCard`](levels.rs), [`LevelState`](levels.rs), [`LevelsLayout`](levels.rs), [`level_cards`](levels.rs) — Las columnas del diálogo: qué enseña cada nivel, si ya se tiene, y sus rectángulos.
 - [`scrap_of`](ship.rs), [`raise_wreck`](ship.rs), [`leave_wreck`](ship.rs) — Lo propio de la nave.

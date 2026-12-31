@@ -23,7 +23,7 @@ fn only_the_ship_and_the_shops_lead_somewhere() {
         led,
         [
             true, false, true, true, false, false, false, false, false, false, false, false, false,
-            false, false, false
+            false, false, false, false
         ]
     );
 }

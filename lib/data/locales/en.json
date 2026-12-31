@@ -522,8 +522,8 @@
     "ship": "Walk up to your ship: mend it or scrap it",
     "collect": "Gather things from the world until they are worth an axe",
     "sell": "Take what you gathered to the village stall and sell it",
-    "wood": "Chop %{amount} logs with the axe for the compass",
-    "fiber": "Gather %{amount} grass for the compass",
+    "wood": "Gather %{amount} logs",
+    "fiber": "Gather %{amount} grass",
     "compass": "Now build a compass: backpack, Build, Gadgets",
     "gadget_click": {
       "pack": "Tap the backpack to open it",
@@ -534,12 +534,14 @@
       "make_tower": "Tap the dart tower to build it",
       "shelf_defences": "Open «Defences»",
       "clock": "Tap the clock to open it",
-      "close_clock": "Tap the clock again to close it",
+      "raise": "Tap the arrow to see the upgrades",
+      "close_levels": "Tap the X to close the upgrades",
       "back": "Go back to the categories",
       "more": "Turn the page to find «Gadgets»"
     },
-    "clock_wood": "Chop %{amount} logs with the axe for the clock",
-    "clock_fiber": "Gather %{amount} grass for the clock",
+    "upgrade": "Go to your tower and tap the arrow to see how to upgrade it",
+    "clock_wood": "Gather %{amount} logs",
+    "clock_fiber": "Gather %{amount} grass",
     "clock": "Now build a clock to know the hour",
     "pickaxe": "Buy a pickaxe at the smithy",
     "stone": "Mine some rock with the pickaxe",
@@ -547,7 +549,7 @@
     "gather": "Gather %{wood} logs and %{fiber} grass",
     "build": "Open the backpack and build a dart tower",
     "raid": "Stay close to your defences and hold through the raid",
-    "open_clock": "Open the clock to see the time of day and close it",
+    "open_clock": "Open the clock to see the time of day",
     "done": "You know the basics! Explore and grow stronger"
   },
   "levels": {

@@ -155,6 +155,8 @@ const HINT_SIZE: f32 = 19.0;
 const HINT_PAD: f32 = 12.0;
 const HINT_GAP: f32 = 10.0;
 const HINT_MARGIN: f32 = 8.0;
+/// The side of the upgrade button painted at the left of the note.
+const HINT_ICON: f32 = 44.0;
 
 /// Paints the upgrade menu of a new level.
 pub(crate) fn draw_level_menu(
@@ -180,9 +182,9 @@ pub(crate) fn draw_level_menu(
 fn draw_hint(skin: &ClaySkin, hint: &str, panel: Rect) {
     let ink = rgb(skin.palette.ink, 1.0);
     let wide = (screen_width() - 2.0 * HINT_MARGIN).min(panel.w);
-    let room = (wide - 2.0 * HINT_PAD, 3.0 * HINT_SIZE * 1.15);
+    let room = (wide - 3.0 * HINT_PAD - HINT_ICON, 3.0 * HINT_SIZE * 1.15);
     let text = TextBlock::fit(skin, hint, HINT_SIZE, room);
-    let tall = text.height() + 2.0 * HINT_PAD;
+    let tall = text.height().max(HINT_ICON) + 2.0 * HINT_PAD;
     let left = (screen_width() - wide) / 2.0;
     let above = panel.y - HINT_GAP - tall;
     let top = if above >= HINT_MARGIN {
@@ -192,10 +194,17 @@ fn draw_hint(skin: &ClaySkin, hint: &str, panel: Rect) {
     };
     let note = Rect::new(left, top, wide, tall);
     draw_piece(skin, "toast", note, 1.0);
-    let at = Rect::new(
+    let icon = Rect::new(
         left + HINT_PAD,
-        top + HINT_PAD,
-        wide - 2.0 * HINT_PAD,
+        top + (tall - HINT_ICON) / 2.0,
+        HINT_ICON,
+        HINT_ICON,
+    );
+    draw_piece(skin, "raise", icon, 1.0);
+    let at = Rect::new(
+        icon.right() + HINT_PAD,
+        top + (tall - text.height()) / 2.0,
+        room.0,
         text.height(),
     );
     text.draw(skin, at, Align::Left, (ink, ink, 0.0));

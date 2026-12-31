@@ -9,7 +9,7 @@ use iso::services::{AudioService, SoundEvent};
 use macroquad::math::{Rect, vec2};
 use macroquad::prelude::{screen_height, screen_width};
 
-use crate::combat::{BuildRow, Plan, RowTake};
+use crate::combat::{BuildRow, LevelsLayout, Plan, RowTake};
 use crate::game::Game;
 use crate::shop::{MarketMark, SHIP_PIECE, mark_side, merchant_piece};
 use crate::ui::{GuideChip, HudLayout, PackLayout, PackTab, Toast, ToastIcon};
@@ -105,6 +105,7 @@ pub(crate) const fn goal_of(step: GuideStep) -> Option<Goal> {
         | GuideStep::Compass
         | GuideStep::Gather
         | GuideStep::Build
+        | GuideStep::Upgrade
         | GuideStep::Raid => None,
     }
 }
@@ -140,7 +141,7 @@ const fn icon_of(step: GuideStep) -> &'static str {
         GuideStep::ClockFiber => "fiber",
         GuideStep::Compass => "compass",
         GuideStep::Gather => "wood",
-        GuideStep::Build => crate::combat::BUILD_ICON,
+        GuideStep::Build | GuideStep::Upgrade => crate::combat::BUILD_ICON,
         GuideStep::Raid => "bone",
     }
 }
@@ -200,6 +201,7 @@ impl Game {
                 .is_some(),
             clocked: self.carried.toolbelt.count("clock") > 0,
             clock_closed: self.guide.clock_seen && !self.clay_hud.clock_open,
+            upgraded: self.combat.owned.levels_seen && self.combat.owned.menu.is_none(),
             picked: self
                 .carried
                 .toolbelt
@@ -343,18 +345,17 @@ impl Game {
     /// The click the step of a gadget asks for now, with the words that go with it; none when it is not asked.
     pub(super) fn gadget_click(&self, size: (f32, f32)) -> Option<(Rect, &'static str)> {
         let step = self.guide.guide.step?;
+        if step == GuideStep::Upgrade {
+            return self.upgrade_click(size);
+        }
         if !self.guide_calm() {
             return None;
         }
         let slots = self.carried.inventory.capacity();
         let hud = HudLayout::new(size.0, size.1, slots, self.touch.visible());
         if step == GuideStep::OpenClock {
-            let key = if self.clay_hud.clock_open {
-                "guide.gadget_click.close_clock"
-            } else {
-                "guide.gadget_click.clock"
-            };
-            return (!self.menu_open()).then_some((hud.clock, key));
+            let open = !self.clay_hud.clock_open && !self.menu_open();
+            return open.then_some((hud.clock, "guide.gadget_click.clock"));
         }
         if !step.by_clicks() {
             return None;
@@ -406,6 +407,27 @@ impl Game {
             Some(at) => Some((*pack.build_rows.get(at)?, key)),
             None => Some((pack.build_more, "guide.gadget_click.more")),
         }
+    }
+
+    /// The click the upgrade step asks for: the raise button over what they built, then closing its levels.
+    fn upgrade_click(&self, size: (f32, f32)) -> Option<(Rect, &'static str)> {
+        if !self.coaching() || self.toasts.clears_hud() {
+            return None;
+        }
+        let owned = &self.combat.owned;
+        if owned.menu.is_some() {
+            let (kind, _) = owned.beside.as_ref()?.stands?;
+            let count = self.combat.catalog.structure(kind).levels.len();
+            let layout = LevelsLayout::new(size, count);
+            return Some((layout.close, "guide.gadget_click.close_levels"));
+        }
+        let raise = owned.buttons?.raise?;
+        Some((raise, "guide.gadget_click.raise"))
+    }
+
+    /// Whether the guide keeps the destroy button of `ship` or of a tower hidden: always for towers.
+    pub(crate) fn guide_locks_raze(&self, ship: bool) -> bool {
+        !ship && self.guide.guide.step.is_some()
     }
 
     /// Whether the guide lets the player see and open a merchant of `kind` now: only the one its step leads to.

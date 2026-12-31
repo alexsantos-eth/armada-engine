@@ -1,0 +1,77 @@
+{
+  "world": "procedural",
+  "seed": 7919,
+  "language": "es",
+  "window": [
+    430,
+    860
+  ],
+  "zoom": 0.75,
+  "phase": "day",
+  "touch": true,
+  "player": [
+    1,
+    24
+  ],
+  "carry": [
+    {
+      "item": "wood",
+      "amount": 60
+    },
+    {
+      "item": "stone",
+      "amount": 60
+    },
+    {
+      "item": "fiber",
+      "amount": 30
+    }
+  ],
+  "out": "shots",
+  "maxFrames": 2400,
+  "steps": [
+    "settle",
+    {
+      "raid": {
+        "build": {
+          "kind": "dart_tower",
+          "at": [
+            1,
+            25
+          ],
+          "level": 1
+        }
+      }
+    },
+    {
+      "raid": {
+        "guide": "upgrade"
+      }
+    },
+    {
+      "wait": {
+        "frames": 60
+      }
+    },
+    {
+      "shot": "upgrade-guide.png"
+    },
+    {
+      "raid": {
+        "owned": "open"
+      }
+    },
+    {
+      "wait": {
+        "frames": 30
+      }
+    },
+    {
+      "shot": "upgrade-guide-levels.png"
+    }
+  ],
+  "tools": [
+    "flint_axe",
+    "stone_pickaxe"
+  ]
+}
