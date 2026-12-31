@@ -29,11 +29,11 @@ jobs:
           fetch-depth: 1
           sparse-checkout: .github/scripts
           sparse-checkout-cone-mode: false
-      - name: PR title
+      - name: Título del PR 🏷️
         env:
           TITLE: ${{ github.event.pull_request.title }}
         run: .github/scripts/check-pr-format.sh title "$TITLE"
-      - name: Commits
+      - name: Commits 📝
         env:
           GH_TOKEN: ${{ github.token }}
         run: .github/scripts/check-pr-format.sh pr-commits "$GITHUB_REPOSITORY" "${{ github.event.pull_request.number }}"

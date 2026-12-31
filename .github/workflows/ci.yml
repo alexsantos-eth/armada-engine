@@ -44,9 +44,9 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - name: Rust toolchain (from lib/rust-toolchain.toml)
+      - name: Toolchain de Rust (de lib/rust-toolchain.toml) 🦀
         run: rustup toolchain install --no-self-update
-      - name: cargo fmt --check
+      - name: Revisar formato (cargo fmt) 🎨
         run: cargo fmt --all -- --check
 
   clippy:
@@ -63,16 +63,16 @@ jobs:
             args: --workspace --target wasm32-unknown-unknown
     steps:
       - uses: actions/checkout@v4
-      - name: System libraries (ALSA, for macroquad's audio)
+      - name: Librerías del sistema (ALSA para el audio) 🔊
         if: matrix.name == 'native'
         run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends libasound2-dev
-      - name: Rust toolchain (from lib/rust-toolchain.toml)
+      - name: Toolchain de Rust (de lib/rust-toolchain.toml) 🦀
         run: rustup toolchain install --no-self-update
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: lib
           key: clippy-${{ matrix.name }}
-      - name: cargo clippy
+      - name: Lint con clippy 🔍
         run: cargo clippy ${{ matrix.args }} --locked -- -D warnings
 
   test:
@@ -86,7 +86,7 @@ jobs:
         with:
           # The checkout is the PR's merge commit: its first parent is the base.
           fetch-depth: 2
-      - name: Which tests
+      - name: Elegir qué tests correr 🎯
         id: pick
         working-directory: .
         env:
@@ -100,17 +100,17 @@ jobs:
             bash .github/scripts/select-tests.sh "$BASE" >>"$GITHUB_OUTPUT"
           fi
           cat "$GITHUB_OUTPUT" | tee -a "$GITHUB_STEP_SUMMARY"
-      - name: System libraries (ALSA for macroquad's audio; Mesa + Xvfb for the GL checks)
+      - name: Librerías del sistema (ALSA, Mesa y Xvfb) 🔊
         if: steps.pick.outputs.mode != 'none'
         run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends libasound2-dev xvfb libgl1-mesa-dri libglx-mesa0 libegl1
-      - name: Rust toolchain (from lib/rust-toolchain.toml)
+      - name: Toolchain de Rust (de lib/rust-toolchain.toml) 🦀
         if: steps.pick.outputs.mode != 'none'
         run: rustup toolchain install --no-self-update
       - uses: Swatinem/rust-cache@v2
         if: steps.pick.outputs.mode != 'none'
         with:
           workspaces: lib
-      - name: cargo test (under Xvfb, OpenGL by Mesa's llvmpipe)
+      - name: Correr tests (Xvfb + Mesa llvmpipe) 🧪
         if: steps.pick.outputs.mode != 'none'
         env:
           ARMADA_GPU_REQUIRED: "1"
@@ -118,9 +118,9 @@ jobs:
           FILTERS: ${{ steps.pick.outputs.filters }}
         # An empty $FILTERS (full run) leaves the list after `--` empty: every test runs.
         run: xvfb-run -a -s "-screen 0 1280x800x24" cargo test --workspace --locked -- $FILTERS
-      - name: Nothing to test
+      - name: Nada que probar 😴
         if: steps.pick.outputs.mode == 'none'
-        run: echo "No Rust source, data or asset changed, so no tests to run."
+        run: echo "😴 No cambió código Rust, datos ni assets, así que no hay tests que correr."
 
   wasm:
     name: wasm build
@@ -128,14 +128,14 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - name: Rust toolchain (from lib/rust-toolchain.toml)
+      - name: Toolchain de Rust (de lib/rust-toolchain.toml) 🦀
         run: rustup toolchain install --no-self-update
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: lib
       # The same command the Cloudflare deploy runs (scripts/build-web.sh), so a PR that would break the
       # deploy fails here first.
-      - name: cargo build --target wasm32-unknown-unknown
+      - name: Compilar a WASM 🌐
         run: cargo build --release --locked --target wasm32-unknown-unknown --bin iso-core
 
   ci:
@@ -146,12 +146,12 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - name: Fail if a check did not pass
+      - name: Fallar si un check no pasó ❌
         if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped')
         working-directory: .
         run: |
-          echo "::error::A required check did not pass: fmt=${{ needs.fmt.result }} clippy=${{ needs.clippy.result }} test=${{ needs.test.result }} wasm=${{ needs.wasm.result }}"
+          echo "::error::❌ Un check obligatorio no pasó: fmt=${{ needs.fmt.result }} clippy=${{ needs.clippy.result }} test=${{ needs.test.result }} wasm=${{ needs.wasm.result }}"
           exit 1
-      - name: All green
+      - name: Todo en verde ✅
         working-directory: .
-        run: echo "fmt, clippy, tests and the wasm build passed."
+        run: echo "✅ fmt, clippy, tests y build wasm pasaron 🎉"

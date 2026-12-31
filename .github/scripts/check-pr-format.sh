@@ -18,7 +18,7 @@ PATTERN="^(${TYPES})\\(([a-z0-9]+([/_-][a-z0-9]+)*)\\)!?: [^ ].*[^ .]$|^(${TYPES
 problem() {
   local s=$1
   if [[ ! $s =~ $PATTERN ]]; then
-    echo "does not match <${TYPES}>(<scope>): <description>"
+    echo "no cumple <${TYPES}>(<ámbito>): <descripción>"
   fi
 }
 
@@ -27,10 +27,10 @@ check() { # label subject
   local why
   why=$(problem "$2")
   if [[ -n $why ]]; then
-    echo "::error title=Invalid $1::\"$2\" $why"
+    echo "::error title=$1 inválido ❌::\"$2\" $why"
     fail=1
   else
-    echo "ok   $1: $2"
+    echo "✅ $1: $2"
   fi
 }
 
@@ -60,10 +60,10 @@ esac
 if [[ $fail -ne 0 ]]; then
   {
     echo
-    echo "Expected: <${TYPES}>(<scope>): <description>"
+    echo "📝 Se espera: <${TYPES}>(<ámbito>): <descripción>"
     echo "  feat(npc/rabbit): add hop animation"
     echo "  fix(terrain): remove cracked ground variant"
-    echo "More in .claude/CLAUDE.md (Ramas y pull requests)."
+    echo "ℹ️ Más en .claude/CLAUDE.md (Ramas y pull requests)."
   } >&2
 fi
 exit $fail

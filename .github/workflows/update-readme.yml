@@ -26,7 +26,7 @@ jobs:
         with:
           fetch-depth: 2
 
-      - name: Decide whether to refresh the screenshot
+      - name: Decidir si refrescar la captura 🤔
         id: shot
         run: |
           refresh=false
@@ -38,14 +38,14 @@ jobs:
           fi
           echo "refresh=$refresh" >>"$GITHUB_OUTPUT"
 
-      - name: System libraries (GL, ALSA, Xvfb)
+      - name: Librerías del sistema (GL, ALSA, Xvfb) 🔊
         if: steps.shot.outputs.refresh == 'true'
         run: |
           sudo apt-get update -q
           sudo apt-get install -y -q --no-install-recommends \
             xvfb xauth libasound2-dev libgl1 libegl1 libglx-mesa0 libgl1-mesa-dri
 
-      - name: Rust toolchain (from lib/rust-toolchain.toml)
+      - name: Toolchain de Rust (de lib/rust-toolchain.toml) 🦀
         if: steps.shot.outputs.refresh == 'true'
         working-directory: lib
         run: rustup toolchain install
@@ -55,12 +55,12 @@ jobs:
         with:
           workspaces: lib
 
-      - name: Build the native client
+      - name: Compilar el cliente nativo 🏗️
         if: steps.shot.outputs.refresh == 'true'
         working-directory: lib
         run: cargo build --release --locked --bin iso-core
 
-      - name: Take a fresh pr-spawn capture and publish it
+      - name: Tomar captura nueva de pr-spawn y publicarla 📸
         if: steps.shot.outputs.refresh == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
@@ -72,7 +72,7 @@ jobs:
             "$RUNNER_TEMP/scenes.txt" || true
           png="$(find "$RUNNER_TEMP/shots/pr-spawn" -name spawn-day.png | head -n 1)"
           if [[ -z "$png" ]]; then
-            echo "::warning::pr-spawn produced no spawn-day.png; keeping the old README screenshot"
+            echo "::warning::⚠️ pr-spawn no produjo spawn-day.png; se conserva la captura anterior del README"
             exit 0
           fi
           # iso-rust only takes pushes that pass its required checks, so the image lives on its

@@ -53,16 +53,16 @@ for scene in "${scenes[@]}"; do
     notes="$(python3 -c 'import json,sys; print("; ".join(json.load(open(sys.argv[1])).get("notes", [])))' "$report" 2>/dev/null)"
   fi
   if ((status == 124)); then
-    verdict="timed out after ${scene_timeout}s"
+    verdict="⏱️ tiempo agotado tras ${scene_timeout}s"
   elif ((status != 0)); then
-    verdict="exited with $status"
+    verdict="❌ terminó con código $status"
   else
-    verdict="ok"
+    verdict="✅ ok"
   fi
   printf '| `%s` | %s | %d | %ds | %s |\n' "$name" "$verdict" "$shots" "$elapsed" "${notes:-}" >>"$summary"
 done
 
 if ((total == 0)); then
-  echo "no scene produced a screenshot" >&2
+  echo "😕 ninguna escena produjo capturas" >&2
   exit 1
 fi
