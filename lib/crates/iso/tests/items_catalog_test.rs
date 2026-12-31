@@ -53,7 +53,6 @@ fn a_new_player_gathers_by_hand_and_the_rest_with_the_first_tools() {
         ("tall_grass", "fiber"),
         ("bush", "leaf"),
         ("mushrooms", "mushroom"),
-        ("crashed_ship", "aileron"),
     ] {
         assert!(gathers(&carried, blueprint, item), "{blueprint}");
     }

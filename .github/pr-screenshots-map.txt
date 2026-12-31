@@ -67,7 +67,7 @@ lib/src/ui/pack*                    | pr-loose-items
 lib/src/ui/combat_draw*             | pr-raid-menus
 
 # Player and camera
-lib/src/player/*                    | pr-player-focus pr-smear-frames pr-swim pr-ship-harvest
+lib/src/player/*                    | pr-player-focus pr-smear-frames pr-swim
 lib/crates/iso/src/player/*         | pr-player-focus pr-smear-frames pr-swim
 lib/assets/player*/*                | pr-player-focus pr-smear-frames pr-chop-tools
 lib/src/touch/*                     | pr-spawn-close
@@ -193,4 +193,3 @@ lib/src/rendering/lens*             | pr-tunic-dof
 lib/src/rendering/depth_of_field*   | pr-tunic-dof
 lib/assets/field/*                   | pr-decor-2x2
 lib/data/wfc.json                   | pr-decor-2x2
-lib/src/shop/*       | pr-ship-harvest

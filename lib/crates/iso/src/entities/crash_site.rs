@@ -19,10 +19,12 @@ pub fn spawn_centre(settlements: Option<&WorldSettlements>) -> WorldCoord {
 /// Where the ship would lie if the ground allowed: behind the spawn, its nose toward it.
 fn ideal_anchor(spawn: WorldCoord) -> WorldCoord {
     WorldCoord {
-        x: spawn.x - 3,
-        y: spawn.y - 1,
+        x: spawn.x - 9,
+        y: spawn.y - 3,
     }
 }
+/// The columns between the spawn and the nearest of the ship, so its buttons stay away at the landing.
+const KEEPS_OFF: f64 = 4.0;
 /// How far from the ideal anchor the wreck may settle, in columns, when the ground is not flat.
 const SEARCH: i32 = 6;
 
@@ -87,7 +89,10 @@ pub fn raise_crashed_ship(
         else {
             continue;
         };
-        if footprint.contains(&spawn) {
+        let near = |cell: &WorldCoord| {
+            f64::from(cell.x - spawn.x).hypot(f64::from(cell.y - spawn.y)) < KEEPS_OFF
+        };
+        if footprint.iter().any(near) {
             continue;
         }
         let entity = Entity::new(spot.x, spot.y, blueprint, elevation);

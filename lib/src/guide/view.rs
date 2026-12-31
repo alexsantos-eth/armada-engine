@@ -24,6 +24,8 @@ const LOOK_MS: f64 = 700.0;
 const EDGE: f32 = 40.0;
 /// The same from the top, under the buttons of the corners.
 const EDGE_TOP: f32 = 96.0;
+/// The room kept at the foot of the screen for the guide's note, so the mark never sits under it.
+const EDGE_BOTTOM: f32 = 150.0;
 /// Blocks over the ground a mark floats at.
 const MARK_LIFT: f64 = 1.6;
 
@@ -374,7 +376,12 @@ impl Game {
         let shown = project_block(place, f64::from(ground) + MARK_LIFT, projection);
         let target = (shown.screen_x as f32, shown.screen_y as f32);
         let (wide, high) = (screen_width(), screen_height());
-        let room = Rect::new(EDGE, EDGE_TOP, wide - 2.0 * EDGE, high - EDGE_TOP - EDGE);
+        let room = Rect::new(
+            EDGE,
+            EDGE_TOP,
+            wide - 2.0 * EDGE,
+            high - EDGE_TOP - EDGE_BOTTOM,
+        );
         let edge = edge_point(room, target);
         if edge == target {
             return;
@@ -421,7 +428,7 @@ impl Game {
                 ShopAsk::Leave(false) => (layout.close, "guide.gadget_click.close_shop"),
             });
         }
-        if step == GuideStep::Upgrade {
+        if step == GuideStep::Upgrade || self.combat.owned.menu.is_some() {
             return self.upgrade_click(size);
         }
         if !self.guide_calm() {
@@ -490,7 +497,7 @@ impl Game {
         }
     }
 
-    /// The click the upgrade step asks for: the raise button over what they built, then closing its levels.
+    /// The click for what they built: its raise button, then closing its levels (at any step).
     fn upgrade_click(&self, size: (f32, f32)) -> Option<(Rect, &'static str)> {
         if !self.coaching() || self.toasts.clears_hud() {
             return None;
@@ -506,9 +513,9 @@ impl Game {
         Some((raise, "guide.gadget_click.raise"))
     }
 
-    /// Whether the guide keeps the destroy button of `ship` or of a tower hidden: always for towers.
-    pub(crate) fn guide_locks_raze(&self, ship: bool) -> bool {
-        !ship && self.guide.guide.step.is_some()
+    /// Whether the guide keeps the destroy button of what the player built hidden.
+    pub(crate) fn guide_locks_raze(&self) -> bool {
+        self.guide.guide.step.is_some()
     }
 
     /// What `step` asks of `shop` now: to buy or sell what it can, before leaving.

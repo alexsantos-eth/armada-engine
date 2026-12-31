@@ -18,12 +18,6 @@
     { "wait": { "frames": 16 } },
     { "shot": "first-steps-ship-menu.png" },
     { "raid": { "owned": "close" } },
-    { "raid": { "owned": "raze" } },
-    { "wait": { "frames": 4 } },
-    { "shot": "first-steps-ship-sure.png" },
-    { "raid": { "owned": "raze" } },
-    { "wait": { "frames": 5 } },
-    { "shot": "first-steps-ship-scrapped.png" },
     { "wait": { "frames": 70 } },
     { "shot": "first-steps-sell.png" }
   ],
