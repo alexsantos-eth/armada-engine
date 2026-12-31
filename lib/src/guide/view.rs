@@ -469,7 +469,7 @@ impl Game {
         }
     }
 
-    /// The click the upgrade step asks for: the raise button over what they built, then closing its levels (at any step).
+    /// The click for what they built: its raise button, then closing its levels (at any step).
     fn upgrade_click(&self, size: (f32, f32)) -> Option<(Rect, &'static str)> {
         if !self.coaching() || self.toasts.clears_hud() {
             return None;
