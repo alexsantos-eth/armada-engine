@@ -418,6 +418,11 @@ impl Game {
         }
     }
 
+    /// Whether the upgrade menu explains what upgrades are: until the player has picked their first.
+    pub(crate) fn explains_upgrades(&self) -> bool {
+        !self.guide.guide.lessons.knows(iso::guide::Lesson::Upgrades)
+    }
+
     /// Whether the build list leaves out the entry `entry`: the guide has not come to the clock yet.
     pub(crate) fn guide_hides(&self, entry: &str) -> bool {
         let step = self.guide.guide.step;

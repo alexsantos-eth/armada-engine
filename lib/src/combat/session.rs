@@ -620,6 +620,7 @@ impl Game {
         {
             self.combat.menu = LevelMenu::default();
             self.combat.took_press = true;
+            self.guide.guide.lessons.learn(iso::guide::Lesson::Upgrades);
             self.audio.play(SoundEvent::Upgrade);
             self.unsaved_changes = true;
         }
@@ -939,7 +940,16 @@ impl Game {
             let level = self.combat.fight.hero.level.to_string();
             let title = iso::i18n::tr_with("combat.level_up", &[("level", &level)]);
             let cursor = (!self.touch.visible()).then_some(self.combat.menu.cursor);
-            crate::ui::draw_level_menu(skin, &self.atlas, (&title, &cards, cursor), &layout);
+            let hint = self
+                .explains_upgrades()
+                .then(|| self.lesson_text(iso::guide::Lesson::Upgrades));
+            let hint = hint.as_deref();
+            crate::ui::draw_level_menu(
+                skin,
+                &self.atlas,
+                (&title, &cards, cursor),
+                (&layout, hint),
+            );
         }
     }
 

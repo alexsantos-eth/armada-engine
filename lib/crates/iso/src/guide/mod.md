@@ -6,7 +6,7 @@ Lo que se le dice a quien acaba de aterrizar, en dieciséis pasos: mirar la nave
 - **El tiempo espera** (`Guide::freezes_time`): el mundo nace al empezar el amanecer y el reloj no avanza hasta llegar al paso de la horda (o `GUIDE_WAITS`); entonces corre y la horda sale en el siguiente cambio de fase.
 - **La primera horda espera** (`Guide::holds_raids`) hasta el último paso, o `GUIDE_WAITS` ticks (seis minutos) si el jugador va a lo suyo.
 - **Textos** en `guide.<key>` de los dos catálogos; un test lo comprueba.
-- **Lecciones** (`Lesson`, `Lessons`): los trece controles que se enseñan, en el orden en que se enseñan. `Lessons::next` da la primera sin aprender de las que se pueden enseñar ahora; el cliente decide cuáles y las marca con `learn`. Textos en `guide.touch.<key>` (dedos) y `guide.keys.<key>` (teclado, con `%{key}`).
+- **Lecciones** (`Lesson`, `Lessons`): los catorce controles que se enseñan, en el orden en que se enseñan. `Lessons::next` da la primera sin aprender de las que se pueden enseñar ahora; el cliente decide cuáles y las marca con `learn`. Textos en `guide.touch.<key>` (dedos) y `guide.keys.<key>` (teclado, con `%{key}`). `Upgrades` no se enseña con guante: su texto es la nota que sale sobre el diálogo de mejoras hasta que el jugador elige la primera.
 - **Guardado** en `systems.guide` (`GUIDE_PART`): el paso, cuánto ha esperado la horda y las lecciones aprendidas por su nombre (`learnt`; sin él, ninguna).
 
 ## Catálogo de API pública
