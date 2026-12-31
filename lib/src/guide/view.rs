@@ -9,7 +9,7 @@ use iso::services::{AudioService, SoundEvent};
 use macroquad::math::{Rect, vec2};
 use macroquad::prelude::{screen_height, screen_width};
 
-use crate::combat::RowTake;
+use crate::combat::{BuildRow, Plan, RowTake};
 use crate::game::Game;
 use crate::shop::{MarketMark, SHIP_PIECE, mark_side, merchant_piece};
 use crate::ui::{GuideChip, HudLayout, PackLayout, PackTab, Toast, ToastIcon};
@@ -91,6 +91,7 @@ pub(crate) const fn goal_of(step: GuideStep) -> Option<Goal> {
         GuideStep::Sell => Some(Goal::Merchant(MerchantKind::Market)),
         GuideStep::Tool => Some(Goal::Merchant(MerchantKind::Smithy)),
         GuideStep::Clock
+        | GuideStep::OpenClock
         | GuideStep::Pickaxe
         | GuideStep::Stone
         | GuideStep::Wood
@@ -126,7 +127,7 @@ const fn icon_of(step: GuideStep) -> &'static str {
         GuideStep::Ship => "aileron",
         GuideStep::Sell => "mushroom",
         GuideStep::Tool => "flint_axe",
-        GuideStep::Clock => "clock",
+        GuideStep::Clock | GuideStep::OpenClock => "clock",
         GuideStep::Pickaxe => "stone_pickaxe",
         GuideStep::Stone => "stone",
         GuideStep::Wood => "wood",
@@ -190,6 +191,7 @@ impl Game {
                 .best(ToolKind::Axe, &self.items)
                 .is_some(),
             clocked: self.carried.toolbelt.count("clock") > 0,
+            clock_opened: self.clay_hud.clock_open,
             picked: self
                 .carried
                 .toolbelt
@@ -330,46 +332,86 @@ impl Game {
 
     /// The click the step of a gadget asks for now, with the words that go with it; none when it is not asked.
     pub(super) fn gadget_click(&self, size: (f32, f32)) -> Option<(Rect, &'static str)> {
-        let step = self.guide.guide.step.filter(|step| step.is_gadget())?;
-        let gadget = gadget_of(step);
+        let step = self.guide.guide.step?;
         if !self.guide_calm() {
             return None;
         }
         let slots = self.carried.inventory.capacity();
-        let tools = self.carried.toolbelt.tools().len();
-        if !self.clay_hud.inventory_open {
-            let backpack = HudLayout::new(size.0, size.1, slots, self.touch.visible()).backpack?;
-            return Some((backpack, "guide.gadget_click.pack"));
+        let hud = HudLayout::new(size.0, size.1, slots, self.touch.visible());
+        if step == GuideStep::OpenClock {
+            let shown = !self.menu_open() && !self.clay_hud.clock_open;
+            return shown.then_some((hud.clock, "guide.gadget_click.clock"));
         }
+        if !step.by_clicks() {
+            return None;
+        }
+        if !self.clay_hud.inventory_open {
+            return Some((hud.backpack?, "guide.gadget_click.pack"));
+        }
+        let tools = self.carried.toolbelt.tools().len();
         let pack = PackLayout::new(size.0, size.1, slots, tools);
         if self.clay_hud.pack_tab != PackTab::Build {
             return Some((pack.build, "guide.gadget_click.build"));
         }
-        let gadgets = self
-            .building
-            .groups()
-            .iter()
-            .position(|g| g.id == GADGETS)?
-            + 1;
-        let rows = self.build_rows();
-        let page = self.combat.shelf.page_of(&rows);
-        let want = match self.combat.shelf.open {
-            None => (RowTake::Open(gadgets), "guide.gadget_click.shelf"),
-            Some(open) if open == gadgets => (
-                RowTake::Craft(gadget.to_owned()),
-                if gadget == "clock" {
+        let (shelf, make, shelf_key, make_key) = match step {
+            GuideStep::Build => (
+                0,
+                RowTake::Place(Plan::Defence(StructureKind::DartTower)),
+                "guide.gadget_click.shelf_defences",
+                "guide.gadget_click.make_tower",
+            ),
+            _ => {
+                let gadget = gadget_of(step);
+                let at = self
+                    .building
+                    .groups()
+                    .iter()
+                    .position(|g| g.id == GADGETS)?
+                    + 1;
+                let make_key = if gadget == "clock" {
                     "guide.gadget_click.make_clock"
                 } else {
                     "guide.gadget_click.make_compass"
-                },
-            ),
+                };
+                (
+                    at,
+                    RowTake::Craft(gadget.to_owned()),
+                    "guide.gadget_click.shelf",
+                    make_key,
+                )
+            }
+        };
+        let rows = self.build_rows();
+        let page = self.combat.shelf.page_of(&rows);
+        let (want, key) = match self.combat.shelf.open {
+            None => (RowTake::Open(shelf), shelf_key),
+            Some(open) if open == shelf => (make, make_key),
             Some(_) => return Some((pack.build_back, "guide.gadget_click.back")),
         };
-        let at = page.iter().position(|row| row.take == want.0);
-        match at {
-            Some(at) => Some((*pack.build_rows.get(at)?, want.1)),
+        match page.iter().position(|row| row.take == want) {
+            Some(at) => Some((*pack.build_rows.get(at)?, key)),
             None => Some((pack.build_more, "guide.gadget_click.more")),
         }
+    }
+
+    /// Whether the build list leaves out the entry `entry`: the guide has not come to the clock yet.
+    pub(crate) fn guide_hides(&self, entry: &str) -> bool {
+        let step = self.guide.guide.step;
+        entry == "clock" && step.is_some_and(|step| step < GuideStep::ClockWood)
+    }
+
+    /// Rewrites what the gadgets shelf says of itself while the guide leaves the clock out of it.
+    pub(crate) fn hide_gadget_about(&self, mut rows: Vec<BuildRow>) -> Vec<BuildRow> {
+        let at = self.building.groups().iter().position(|g| g.id == GADGETS);
+        if let Some(at) = at.filter(|_| self.guide_hides("clock")) {
+            for row in rows
+                .iter_mut()
+                .filter(|row| row.take == RowTake::Open(at + 1))
+            {
+                row.about = iso::i18n::tr("building.group.gadgets.about_first");
+            }
+        }
+        rows
     }
 
     /// Whether the guide asks for a click now, so its note shows even over the backpack.
@@ -391,7 +433,7 @@ impl Game {
     pub(crate) fn guide_chip(&self) -> Option<GuideChip> {
         if let Some(key) = self.guide.click.filter(|_| !self.toasts.clears_hud()) {
             return Some(GuideChip {
-                icon: self.guide.guide.step.map_or("compass", gadget_of),
+                icon: self.guide.guide.step.map_or("compass", icon_of),
                 text: iso::i18n::tr(key),
                 age_ms: self.guide.age_ms,
                 lift: 0.0,

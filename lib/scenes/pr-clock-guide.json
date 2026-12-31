@@ -32,7 +32,9 @@
   ],
   "tools": [
     "flint_axe",
-    "stone_pickaxe"
+    "stone_pickaxe",
+    "compass",
+    "clock"
   ],
   "steps": [
     "settle",
@@ -80,6 +82,22 @@
     },
     {
       "shot": "clock-guide-made.png"
+    },
+    {
+      "pack": "close"
+    },
+    {
+      "raid": {
+        "guide": "open_clock"
+      }
+    },
+    {
+      "wait": {
+        "frames": 40
+      }
+    },
+    {
+      "shot": "clock-guide-open.png"
     }
   ]
 }

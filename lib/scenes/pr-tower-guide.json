@@ -1,0 +1,80 @@
+{
+  "world": "procedural",
+  "seed": 7919,
+  "language": "es",
+  "window": [
+    540,
+    960
+  ],
+  "zoom": 0.8,
+  "phase": "day",
+  "touch": true,
+  "noGadgets": false,
+  "carry": [
+    {
+      "item": "wood",
+      "amount": 20
+    },
+    {
+      "item": "fiber",
+      "amount": 10
+    },
+    {
+      "item": "stone",
+      "amount": 10
+    }
+  ],
+  "out": "shots",
+  "maxFrames": 1500,
+  "player": [
+    10,
+    13
+  ],
+  "tools": [
+    "flint_axe",
+    "stone_pickaxe"
+  ],
+  "steps": [
+    "settle",
+    {
+      "raid": {
+        "guide": "build"
+      }
+    },
+    {
+      "wait": {
+        "frames": 40
+      }
+    },
+    {
+      "shot": "tower-guide-pack.png"
+    },
+    {
+      "pack": "open"
+    },
+    {
+      "pack": "build"
+    },
+    {
+      "wait": {
+        "frames": 40
+      }
+    },
+    {
+      "shot": "tower-guide-shelf.png"
+    },
+    {
+      "raid": {
+        "shelf": 0
+      }
+    },
+    {
+      "wait": {
+        "frames": 40
+      }
+    },
+    {
+      "shot": "tower-guide-make.png"
+    }
+  ]
+}

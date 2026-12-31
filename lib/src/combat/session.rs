@@ -636,14 +636,15 @@ impl Game {
         let carries = |tool: &str| self.carried.toolbelt.count(tool) > 0;
         let row = |kind| build_row(kind, &self.combat.catalog, purse, sprite);
         match self.combat.shelf.open {
-            None => shelf_rows(
+            None => self.hide_gadget_about(shelf_rows(
                 &self.building,
                 (
                     |group: &_| has_needs(&self.manager, group, under),
                     |index| self.combat.news.able_in(index),
+                    |id: &str| self.guide_hides(id),
                 ),
                 sprite,
-            ),
+            )),
             Some(0) => STRUCTURE_KINDS
                 .into_iter()
                 .filter(|kind| kind.goes_anywhere())
@@ -654,7 +655,10 @@ impl Game {
                     return Vec::new();
                 };
                 let allowed = has_needs(&self.manager, group, under);
-                let entries = group.entries.iter();
+                let entries = group
+                    .entries
+                    .iter()
+                    .filter(|entry| !self.guide_hides(&entry.id));
                 entries
                     .map(|entry| entry_row((group, allowed), entry, purse, (sprite, carries)))
                     .collect()
@@ -677,10 +681,9 @@ impl Game {
                 matches!(&entry.raised, iso::building::Raised::Tool(tool)
                     if self.carried.toolbelt.count(tool) > 0)
             };
-            let paid = group
-                .entries
-                .iter()
-                .filter(move |entry| pays(&entry.cost) && !owned(entry));
+            let paid = group.entries.iter().filter(move |entry| {
+                pays(&entry.cost) && !owned(entry) && !self.guide_hides(&entry.id)
+            });
             let mut paid = paid.peekable();
             let allowed = paid.peek().is_some() && has_needs(&self.manager, group, under);
             paid.filter(move |_| allowed)

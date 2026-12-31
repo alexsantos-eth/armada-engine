@@ -23,7 +23,7 @@ fn the_steps_that_lead_somewhere_come_first() {
         led,
         [
             true, true, true, false, false, false, false, false, false, false, false, false, false,
-            false
+            false, false
         ]
     );
 }

@@ -35,12 +35,14 @@ pub enum GuideStep {
     ClockWood,
     /// Gather the grass a clock takes.
     ClockFiber,
-    /// Build a clock from the backpack's list: the last step, once the time runs.
+    /// Build a clock from the backpack's list, once the time runs.
     Clock,
+    /// Open the clock: the last step.
+    OpenClock,
 }
 
 /// Every step, in order.
-pub const GUIDE_STEPS: [GuideStep; 14] = [
+pub const GUIDE_STEPS: [GuideStep; 15] = [
     GuideStep::Ship,
     GuideStep::Sell,
     GuideStep::Tool,
@@ -55,6 +57,7 @@ pub const GUIDE_STEPS: [GuideStep; 14] = [
     GuideStep::ClockWood,
     GuideStep::ClockFiber,
     GuideStep::Clock,
+    GuideStep::OpenClock,
 ];
 
 /// What the player has done so far, as the game sees it.
@@ -72,6 +75,8 @@ pub struct GuideFacts {
     pub clock_grassed: bool,
     /// They carry a clock.
     pub clocked: bool,
+    /// They have the clock's dial open.
+    pub clock_opened: bool,
     /// They carry a pickaxe.
     pub picked: bool,
     /// They carry the stone a compass takes.
@@ -100,6 +105,7 @@ impl GuideStep {
             Self::ClockWood => "clock_wood",
             Self::ClockFiber => "clock_fiber",
             Self::Clock => "clock",
+            Self::OpenClock => "open_clock",
             Self::Pickaxe => "pickaxe",
             Self::Stone => "stone",
             Self::Wood => "wood",
@@ -119,7 +125,8 @@ impl GuideStep {
             Self::Tool => facts.tooled || facts.built || facts.held,
             Self::ClockWood => facts.clock_lumbered || facts.clocked,
             Self::ClockFiber => facts.clock_grassed || facts.clocked,
-            Self::Clock => facts.clocked,
+            Self::Clock => facts.clocked || facts.clock_opened,
+            Self::OpenClock => facts.clock_opened,
             Self::Pickaxe => {
                 facts.picked || facts.quarried || facts.compassed || facts.built || facts.held
             }
@@ -133,9 +140,9 @@ impl GuideStep {
         }
     }
 
-    /// Whether it asks the player to build a gadget, by the clicks of the backpack.
-    pub const fn is_gadget(self) -> bool {
-        matches!(self, Self::Compass | Self::Clock)
+    /// Whether it asks the player to build something, by the clicks of the backpack.
+    pub const fn by_clicks(self) -> bool {
+        matches!(self, Self::Compass | Self::Clock | Self::Build)
     }
 
     /// The step after it, if there is one.
