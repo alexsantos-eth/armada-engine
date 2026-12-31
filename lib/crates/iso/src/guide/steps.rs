@@ -31,12 +31,16 @@ pub enum GuideStep {
     Build,
     /// Hold through the first raid.
     Raid,
+    /// Fell the trees whose logs a clock takes.
+    ClockWood,
+    /// Gather the grass a clock takes.
+    ClockFiber,
     /// Build a clock from the backpack's list: the last step, once the time runs.
     Clock,
 }
 
 /// Every step, in order.
-pub const GUIDE_STEPS: [GuideStep; 12] = [
+pub const GUIDE_STEPS: [GuideStep; 14] = [
     GuideStep::Ship,
     GuideStep::Sell,
     GuideStep::Tool,
@@ -48,6 +52,8 @@ pub const GUIDE_STEPS: [GuideStep; 12] = [
     GuideStep::Gather,
     GuideStep::Build,
     GuideStep::Raid,
+    GuideStep::ClockWood,
+    GuideStep::ClockFiber,
     GuideStep::Clock,
 ];
 
@@ -60,6 +66,10 @@ pub struct GuideFacts {
     pub rich: bool,
     /// They carry an axe.
     pub tooled: bool,
+    /// They carry the logs a clock takes.
+    pub clock_lumbered: bool,
+    /// They carry the grass a clock takes.
+    pub clock_grassed: bool,
     /// They carry a clock.
     pub clocked: bool,
     /// They carry a pickaxe.
@@ -87,6 +97,8 @@ impl GuideStep {
             Self::Ship => "ship",
             Self::Sell => "sell",
             Self::Tool => "tool",
+            Self::ClockWood => "clock_wood",
+            Self::ClockFiber => "clock_fiber",
             Self::Clock => "clock",
             Self::Pickaxe => "pickaxe",
             Self::Stone => "stone",
@@ -105,6 +117,8 @@ impl GuideStep {
             Self::Ship => facts.ship_seen || facts.tooled || facts.built || facts.held,
             Self::Sell => facts.rich || facts.tooled || facts.built || facts.held,
             Self::Tool => facts.tooled || facts.built || facts.held,
+            Self::ClockWood => facts.clock_lumbered || facts.clocked,
+            Self::ClockFiber => facts.clock_grassed || facts.clocked,
             Self::Clock => facts.clocked,
             Self::Pickaxe => {
                 facts.picked || facts.quarried || facts.compassed || facts.built || facts.held
@@ -117,6 +131,11 @@ impl GuideStep {
             Self::Build => facts.built || facts.held,
             Self::Raid => facts.held,
         }
+    }
+
+    /// Whether it asks the player to build a gadget, by the clicks of the backpack.
+    pub const fn is_gadget(self) -> bool {
+        matches!(self, Self::Compass | Self::Clock)
     }
 
     /// The step after it, if there is one.

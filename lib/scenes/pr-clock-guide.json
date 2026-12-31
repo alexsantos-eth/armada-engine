@@ -1,0 +1,85 @@
+{
+  "world": "procedural",
+  "seed": 7919,
+  "language": "es",
+  "window": [
+    540,
+    960
+  ],
+  "zoom": 0.8,
+  "phase": "day",
+  "touch": true,
+  "noGadgets": true,
+  "carry": [
+    {
+      "item": "wood",
+      "amount": 20
+    },
+    {
+      "item": "stone",
+      "amount": 20
+    },
+    {
+      "item": "fiber",
+      "amount": 10
+    }
+  ],
+  "out": "shots",
+  "maxFrames": 1500,
+  "player": [
+    10,
+    13
+  ],
+  "tools": [
+    "flint_axe",
+    "stone_pickaxe"
+  ],
+  "steps": [
+    "settle",
+    {
+      "raid": {
+        "guide": "clock"
+      }
+    },
+    {
+      "wait": {
+        "frames": 40
+      }
+    },
+    {
+      "shot": "clock-guide-pack.png"
+    },
+    {
+      "pack": "open"
+    },
+    {
+      "pack": "build"
+    },
+    {
+      "raid": {
+        "shelf": 1
+      }
+    },
+    {
+      "wait": {
+        "frames": 40
+      }
+    },
+    {
+      "shot": "clock-guide-make.png"
+    },
+    {
+      "raid": {
+        "row": 1
+      }
+    },
+    {
+      "wait": {
+        "frames": 20
+      }
+    },
+    {
+      "shot": "clock-guide-made.png"
+    }
+  ]
+}

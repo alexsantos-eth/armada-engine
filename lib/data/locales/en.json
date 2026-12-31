@@ -521,14 +521,17 @@
     "wood": "Chop %{amount} logs with the axe for the compass",
     "fiber": "Gather %{amount} grass for the compass",
     "compass": "Now build a compass: backpack, Build, Gadgets",
-    "compass_click": {
+    "gadget_click": {
       "pack": "Tap the backpack to open it",
       "build": "Now tap «Build»",
       "shelf": "Open «Gadgets»",
-      "make": "Tap the compass to build it",
+      "make_compass": "Tap the compass to build it",
+      "make_clock": "Tap the clock to build it",
       "back": "Go back to the categories",
       "more": "Turn the page to find «Gadgets»"
     },
+    "clock_wood": "Chop %{amount} logs with the axe for the clock",
+    "clock_fiber": "Gather %{amount} grass for the clock",
     "clock": "Now build a clock to know the hour",
     "pickaxe": "Buy a pickaxe at the smithy",
     "stone": "Mine some rock with the pickaxe",

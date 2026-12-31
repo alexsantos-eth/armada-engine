@@ -95,6 +95,8 @@ pub(crate) const fn goal_of(step: GuideStep) -> Option<Goal> {
         | GuideStep::Stone
         | GuideStep::Wood
         | GuideStep::Fiber
+        | GuideStep::ClockWood
+        | GuideStep::ClockFiber
         | GuideStep::Compass
         | GuideStep::Gather
         | GuideStep::Build
@@ -105,8 +107,16 @@ pub(crate) const fn goal_of(step: GuideStep) -> Option<Goal> {
 /// The item a step gathers, if it gathers one.
 const fn item_of(step: GuideStep) -> &'static str {
     match step {
-        GuideStep::Wood => "wood",
+        GuideStep::Wood | GuideStep::ClockWood => "wood",
         _ => "fiber",
+    }
+}
+
+/// The gadget `step` is about, if it is about one.
+const fn gadget_of(step: GuideStep) -> &'static str {
+    match step {
+        GuideStep::ClockWood | GuideStep::ClockFiber | GuideStep::Clock => "clock",
+        _ => "compass",
     }
 }
 
@@ -121,6 +131,8 @@ const fn icon_of(step: GuideStep) -> &'static str {
         GuideStep::Stone => "stone",
         GuideStep::Wood => "wood",
         GuideStep::Fiber => "fiber",
+        GuideStep::ClockWood => "wood",
+        GuideStep::ClockFiber => "fiber",
         GuideStep::Compass => "compass",
         GuideStep::Gather => "wood",
         GuideStep::Build => crate::combat::BUILD_ICON,
@@ -147,9 +159,9 @@ pub(crate) fn edge_point(room: Rect, target: (f32, f32)) -> (f32, f32) {
 }
 
 impl Game {
-    /// How many of `item` a compass costs.
-    fn compass_cost(&self, item: &str) -> u32 {
-        self.building.entry("compass").map_or(0, |(_, entry)| {
+    /// How many of `item` the gadget `gadget` costs.
+    fn gadget_cost(&self, gadget: &str, item: &str) -> u32 {
+        self.building.entry(gadget).map_or(0, |(_, entry)| {
             entry
                 .cost
                 .iter()
@@ -159,9 +171,9 @@ impl Game {
         })
     }
 
-    /// Whether the player carries what a compass takes of `item`.
-    fn carries_for_compass(&self, item: &str) -> bool {
-        self.carried.inventory.count(item) >= self.compass_cost(item)
+    /// Whether the player carries what the gadget `gadget` takes of `item`.
+    fn carries_for(&self, gadget: &str, item: &str) -> bool {
+        self.carried.inventory.count(item) >= self.gadget_cost(gadget, item)
     }
 
     /// What the player has done of what the guide teaches.
@@ -183,9 +195,11 @@ impl Game {
                 .toolbelt
                 .best(ToolKind::Pickaxe, &self.items)
                 .is_some(),
-            quarried: self.carries_for_compass("stone"),
-            lumbered: self.carries_for_compass("wood"),
-            grassed: self.carries_for_compass("fiber"),
+            quarried: self.carries_for("compass", "stone"),
+            lumbered: self.carries_for("compass", "wood"),
+            grassed: self.carries_for("compass", "fiber"),
+            clock_lumbered: self.carries_for("clock", "wood"),
+            clock_grassed: self.carries_for("clock", "fiber"),
             compassed: self.carried.toolbelt.count("compass") > 0,
             stocked: first.is_some_and(|level| affords(&self.carried.inventory, &level.cost)),
             built: !fight.structures().is_empty(),
@@ -196,7 +210,7 @@ impl Game {
     /// The guide's share of a frame: goes on with what the player did and looks for where they go next.
     pub(crate) fn update_guide(&mut self, frame_ms: f64) {
         let size = (screen_width(), screen_height());
-        let click = self.compass_click(size).map(|(_, key)| key);
+        let click = self.gadget_click(size).map(|(_, key)| key);
         if click == self.guide.click {
             self.guide.click_ms += frame_ms;
         } else {
@@ -314,20 +328,22 @@ impl Game {
         self.guide.guide.step.filter(|_| !busy)
     }
 
-    /// The click the compass step asks for now, with the words that go with it; none when it is not asked.
-    pub(super) fn compass_click(&self, size: (f32, f32)) -> Option<(Rect, &'static str)> {
-        if self.guide.guide.step != Some(GuideStep::Compass) || !self.guide_calm() {
+    /// The click the step of a gadget asks for now, with the words that go with it; none when it is not asked.
+    pub(super) fn gadget_click(&self, size: (f32, f32)) -> Option<(Rect, &'static str)> {
+        let step = self.guide.guide.step.filter(|step| step.is_gadget())?;
+        let gadget = gadget_of(step);
+        if !self.guide_calm() {
             return None;
         }
         let slots = self.carried.inventory.capacity();
         let tools = self.carried.toolbelt.tools().len();
         if !self.clay_hud.inventory_open {
             let backpack = HudLayout::new(size.0, size.1, slots, self.touch.visible()).backpack?;
-            return Some((backpack, "guide.compass_click.pack"));
+            return Some((backpack, "guide.gadget_click.pack"));
         }
         let pack = PackLayout::new(size.0, size.1, slots, tools);
         if self.clay_hud.pack_tab != PackTab::Build {
-            return Some((pack.build, "guide.compass_click.build"));
+            return Some((pack.build, "guide.gadget_click.build"));
         }
         let gadgets = self
             .building
@@ -338,17 +354,21 @@ impl Game {
         let rows = self.build_rows();
         let page = self.combat.shelf.page_of(&rows);
         let want = match self.combat.shelf.open {
-            None => (RowTake::Open(gadgets), "guide.compass_click.shelf"),
+            None => (RowTake::Open(gadgets), "guide.gadget_click.shelf"),
             Some(open) if open == gadgets => (
-                RowTake::Craft("compass".to_owned()),
-                "guide.compass_click.make",
+                RowTake::Craft(gadget.to_owned()),
+                if gadget == "clock" {
+                    "guide.gadget_click.make_clock"
+                } else {
+                    "guide.gadget_click.make_compass"
+                },
             ),
-            Some(_) => return Some((pack.build_back, "guide.compass_click.back")),
+            Some(_) => return Some((pack.build_back, "guide.gadget_click.back")),
         };
         let at = page.iter().position(|row| row.take == want.0);
         match at {
             Some(at) => Some((*pack.build_rows.get(at)?, want.1)),
-            None => Some((pack.build_more, "guide.compass_click.more")),
+            None => Some((pack.build_more, "guide.gadget_click.more")),
         }
     }
 
@@ -371,7 +391,7 @@ impl Game {
     pub(crate) fn guide_chip(&self) -> Option<GuideChip> {
         if let Some(key) = self.guide.click.filter(|_| !self.toasts.clears_hud()) {
             return Some(GuideChip {
-                icon: "compass",
+                icon: self.guide.guide.step.map_or("compass", gadget_of),
                 text: iso::i18n::tr(key),
                 age_ms: self.guide.age_ms,
                 lift: 0.0,
@@ -396,7 +416,10 @@ impl Game {
             &[
                 ("wood", &amount("wood")),
                 ("fiber", &amount("fiber")),
-                ("amount", &self.compass_cost(item_of(step)).to_string()),
+                (
+                    "amount",
+                    &self.gadget_cost(gadget_of(step), item_of(step)).to_string(),
+                ),
             ],
         );
         Some(GuideChip {

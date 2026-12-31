@@ -521,14 +521,17 @@
     "wood": "Corta %{amount} troncos con el hacha para la brújula",
     "fiber": "Junta %{amount} de hierba para la brújula",
     "compass": "Ahora construye una brújula: mochila, Construir, Aparatos",
-    "compass_click": {
+    "gadget_click": {
       "pack": "Toca la mochila para abrirla",
       "build": "Ahora toca «Construir»",
       "shelf": "Abre «Aparatos»",
-      "make": "Toca la brújula para construirla",
+      "make_compass": "Toca la brújula para construirla",
+      "make_clock": "Toca el reloj para construirlo",
       "back": "Vuelve a las categorías",
       "more": "Pasa de página para ver «Aparatos»"
     },
+    "clock_wood": "Corta %{amount} troncos con el hacha para el reloj",
+    "clock_fiber": "Junta %{amount} de hierba para el reloj",
     "clock": "Ahora construye un reloj para saber la hora",
     "pickaxe": "Compra un pico en la herrería",
     "stone": "Pica roca con el pico",
