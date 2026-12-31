@@ -186,7 +186,7 @@ impl Game {
     }
 
     /// The rows of the tab the open shop is on; empty when it is closed.
-    fn shop_rows(&self) -> Vec<ShopRow> {
+    pub(crate) fn shop_rows(&self) -> Vec<ShopRow> {
         self.shop
             .as_ref()
             .map(|shop| crate::shop::rows(shop.tab, &self.shop_stock()))

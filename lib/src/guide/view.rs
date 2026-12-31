@@ -11,7 +11,7 @@ use macroquad::prelude::{screen_height, screen_width};
 
 use crate::combat::{BuildRow, LevelsLayout, Plan, RowTake};
 use crate::game::Game;
-use crate::shop::{MarketMark, SHIP_PIECE, mark_side, merchant_piece};
+use crate::shop::{MarketMark, SHIP_PIECE, ShopLayout, mark_side, merchant_piece};
 use crate::ui::{GuideChip, HudLayout, PackLayout, PackTab, Toast, ToastIcon};
 
 /// The shelf of the build list the gadgets are on.
@@ -85,6 +85,16 @@ pub(crate) fn opening(saved: Option<&serde_json::Value>, skips: bool) -> Guide {
         Some(systems) => saved_guide(systems).unwrap_or_else(Guide::over),
         None => Guide::landing(),
     }
+}
+
+/// Whether the shop of `kind` is where `step` is done, so it is not time to leave it.
+const fn shop_serves(step: GuideStep, kind: MerchantKind) -> bool {
+    matches!(
+        (step, kind),
+        (GuideStep::Sell, MerchantKind::Market)
+            | (GuideStep::Tool, MerchantKind::Smithy)
+            | (GuideStep::Pickaxe, _)
+    )
 }
 
 /// What `step` leads to, if it is something that stands in the world.
@@ -345,6 +355,16 @@ impl Game {
     /// The click the step of a gadget asks for now, with the words that go with it; none when it is not asked.
     pub(super) fn gadget_click(&self, size: (f32, f32)) -> Option<(Rect, &'static str)> {
         let step = self.guide.guide.step?;
+        if let Some(shop) = self
+            .shop
+            .as_ref()
+            .filter(|shop| !shop_serves(step, shop.kind))
+        {
+            let rows = self.shop_rows().len();
+            let layout = ShopLayout::new(size.0, size.1, rows, shop.cursor);
+            let open = self.coaching() && !self.toasts.clears_hud();
+            return open.then_some((layout.close, "guide.gadget_click.close_shop"));
+        }
         if step == GuideStep::Upgrade {
             return self.upgrade_click(size);
         }

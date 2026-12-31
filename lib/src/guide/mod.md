@@ -45,3 +45,4 @@ Las **lecciones** ([`iso::guide::Lesson`](../../crates/iso/src/guide/mod.md)) en
 **Flecha de la nave:** `view.rs` señala la nave con `shop::SHIP_PIECE` (`ship_mark`), el mismo icono que el minimapa.
 
 - **Mejorar torres** (`Upgrade`, tras `Build`): el guante señala el botón de mejorar sobre la torre y luego la X de sus niveles (`upgrade_click`); acaba al cerrar el diálogo. Mientras dura la guía las torres no muestran destruir (`guide_locks_raze`); la nave conserva sus botones. En `OpenClock` solo se guía a abrir el reloj; el paso acaba al cerrarlo el jugador.
+- **Salir de una tienda** (`shop_serves`): con una tienda abierta que no es donde se hace el paso (vender en el mercado, comprar en la herrería, o el pico, en cualquiera), el guante señala su X (`close_shop`).
