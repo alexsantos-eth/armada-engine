@@ -482,15 +482,19 @@ impl Game {
         };
         let mut input = input;
         let (screen_w, screen_h) = (screen_width(), screen_height());
+        let signed = self
+            .mode_choice
+            .as_mut()
+            .and_then(|choice| choice.ask(|picker| picker.read(screen_w, screen_h)));
+        if signed == Some(crate::ui::SignInChoice::Google) {
+            self.mode_choice = None;
+            self.write_save();
+            crate::save::cloud_login();
+        }
         let picked = self.mode_choice.as_mut().and_then(|choice| {
             choice.tune(|menu| menu.update(screen_w, screen_h));
-            choice.advance(frame_ms, |picker| {
-                picker.read(
-                    screen_w,
-                    screen_h,
-                    crate::ui::ModeSet::new(!touching, crate::save::cloud_status()),
-                )
-            })
+            let set = choice.set(!touching);
+            choice.advance(frame_ms, |picker| picker.read(screen_w, screen_h, set))
         });
         match picked {
             Some(crate::ui::Mode::Survival) => {
@@ -498,10 +502,19 @@ impl Game {
                 self.intro = Some(crate::game::intro::Intro::new());
             }
             Some(crate::ui::Mode::Creative) => crate::touch::open_maker(),
-            Some(crate::ui::Mode::Account) => match crate::save::cloud_status() {
-                crate::save::CloudStatus::Linked => crate::save::cloud_logout(),
-                _ => crate::save::cloud_login(),
-            },
+            Some(crate::ui::Mode::Continue) => self.mode_choice = None,
+            Some(crate::ui::Mode::Account) => {
+                if crate::save::cloud_status() == crate::save::CloudStatus::Linked {
+                    crate::save::cloud_logout();
+                } else if let Some(choice) = self.mode_choice.as_mut() {
+                    choice.open_sign_in();
+                }
+            }
+            Some(crate::ui::Mode::Save) => {
+                if let Some(choice) = self.mode_choice.as_mut() {
+                    choice.open_sign_in();
+                }
+            }
             Some(crate::ui::Mode::Settings) | None => {}
         }
         if let Some(intro) = self.intro.as_mut() {
@@ -535,7 +548,6 @@ impl Game {
         }
         self.update_level_menu(frame_ms);
         self.update_shop(&mut input);
-        self.update_sign_in();
         self.update_guide(frame_ms);
         self.update_coach(&input, looks, frame_ms);
         if self.menu_open() || self.intro.is_some() || self.mode_choice.is_some() {

@@ -611,6 +611,20 @@
       "height": 176,
       "pad": 24,
       "slice": 0
+    },
+    "save": {
+      "file": "ui/save.png",
+      "width": 160,
+      "height": 160,
+      "pad": 24,
+      "slice": 0
+    },
+    "save_pressed": {
+      "file": "ui/save_pressed.png",
+      "width": 160,
+      "height": 160,
+      "pad": 24,
+      "slice": 0
     }
   }
 }

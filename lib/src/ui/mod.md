@@ -186,5 +186,5 @@ Cómo se escribe cualquier texto que pueda no caber: **primero más líneas, des
 ### `signin_draw.rs`
 
 - [`SignInChoice`](signin_draw.rs), [`SignInPicker`](signin_draw.rs) — Lo que se elige en el diálogo de Google (continuar o «Ahora no») y quien lo lee: un toque cuenta si empieza y acaba en el mismo botón.
-- [`draw_sign_in`](signin_draw.rs) — Pinta el diálogo (`shop_row` de panel, `key_accent` y `key` de botones) sobre el velo de todo menú. Cuenta en `Game::menu_open`.
-- El inicio (`loading.rs`) suma, con guardado online, la línea de la cuenta y su botón arriba (`ModeSet`, `Mode::Account`): «Cerrar sesión» con Google, «Continuar con Google» como invitado.
+- [`draw_sign_in`](signin_draw.rs) — Pinta el diálogo (`shop_row` de panel, `key_accent` y `key` de botones) en lugar de los botones del menú principal, cuando el jugador toca la cuenta de invitado o el disco.
+- El inicio (`loading.rs`) suma «Continuar» (arriba de la pila, con `key_accent`), y con guardado online la línea de la cuenta y su botón arriba (`ModeSet`, `Mode::Account`: «Cerrar sesión» con cuenta, «Cuenta de invitado» de invitado) y, solo de invitado, el disco (`save`, `save_pressed`, un objeto de Blender `vox_icons.py: save`) a su lado (`Mode::Save`).

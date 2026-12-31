@@ -18,8 +18,12 @@ pub(crate) enum Mode {
     Survival,
     /// The world editor, at `/maker`.
     Creative,
-    /// The account: sign in with Google, or sign out.
+    /// The account: sign out when linked, the Google dialog when a guest.
     Account,
+    /// The disk: the dialog that keeps the save under a Google account.
+    Save,
+    /// Back to the game, where it was left.
+    Continue,
     /// The settings, where the controls are mapped.
     Settings,
 }
@@ -31,14 +35,17 @@ pub(crate) struct ModeSet {
     pub(crate) settings: bool,
     /// The state of the online save, when there is one.
     pub(crate) account: Option<CloudStatus>,
+    /// Whether there is a game to go back to.
+    pub(crate) resume: bool,
 }
 
 impl ModeSet {
     /// The buttons for a device with or without a keyboard and an online save in `cloud`.
-    pub(crate) fn new(settings: bool, cloud: CloudStatus) -> Self {
+    pub(crate) fn new(settings: bool, cloud: CloudStatus, resume: bool) -> Self {
         Self {
             settings,
             account: (cloud != CloudStatus::Off).then_some(cloud),
+            resume,
         }
     }
 }
@@ -47,6 +54,7 @@ impl ModeSet {
 const SURVIVAL: &str = "load.mode.survival";
 const CREATIVE: &str = "load.mode.creative";
 const SETTINGS: &str = "load.mode.settings";
+const CONTINUE: &str = "load.mode.continue";
 
 /// The buttons' size, the gap between them and the text size inside.
 const BUTTON_WIDTH: f32 = 260.0;
@@ -61,8 +69,12 @@ pub(super) struct ModeLayout {
     pub(super) creative: Rect,
     /// Only where there is a keyboard to map.
     pub(super) settings: Option<Rect>,
+    /// Only with a game to go back to: above the other buttons.
+    pub(super) resume: Option<Rect>,
     /// Only with an online save: the line that names the account, and its button, at the top.
     pub(super) account: Option<(Rect, Rect)>,
+    /// Only as a guest with an online save: the disk beside the account's button.
+    pub(super) save: Option<Rect>,
 }
 
 pub(super) fn mode_layout(width: f32, height: f32, set: ModeSet) -> ModeLayout {
@@ -74,22 +86,38 @@ pub(super) fn mode_layout(width: f32, height: f32, set: ModeSet) -> ModeLayout {
         Rect::new(x, y, button_width, BUTTON_HEIGHT)
     };
     let under = f32::from(u8::from(settings));
+    let account = set.account.map(|status| {
+        let caption = Rect::new(x, PAD_TOP, button_width, CAPTION_HEIGHT);
+        let row = caption.bottom() + 6.0;
+        if status == CloudStatus::Anonymous {
+            let side = ACCOUNT_HEIGHT;
+            let button = Rect::new(x, row, button_width - side - 10.0, side);
+            let disk = Rect::new(x + button_width - side, row, side, side);
+            (caption, button, Some(disk))
+        } else {
+            (
+                caption,
+                Rect::new(x, row, button_width, ACCOUNT_HEIGHT),
+                None,
+            )
+        }
+    });
     ModeLayout {
         survival: from_bottom(under + 1.0),
         creative: from_bottom(under),
         settings: settings.then(|| from_bottom(0.0)),
-        account: set.account.map(|_| {
-            let caption = Rect::new(x, PAD_TOP, button_width, CAPTION_HEIGHT);
-            let button = Rect::new(x, caption.bottom() + 6.0, button_width, ACCOUNT_HEIGHT);
-            (caption, button)
-        }),
+        resume: set.resume.then(|| from_bottom(under + 2.0)),
+        account: account.map(|(caption, button, _)| (caption, button)),
+        save: account.and_then(|(_, _, disk)| disk),
     }
 }
 
 /// The mode whose button holds the point `(x, y)`, if any.
 pub(super) fn mode_at(layout: &ModeLayout, x: f32, y: f32) -> Option<Mode> {
     let point = vec2(x, y);
-    if layout.survival.contains(point) {
+    if layout.resume.is_some_and(|rect| rect.contains(point)) {
+        Some(Mode::Continue)
+    } else if layout.survival.contains(point) {
         Some(Mode::Survival)
     } else if layout.creative.contains(point) {
         Some(Mode::Creative)
@@ -98,6 +126,8 @@ pub(super) fn mode_at(layout: &ModeLayout, x: f32, y: f32) -> Option<Mode> {
         .is_some_and(|(_, button)| button.contains(point))
     {
         Some(Mode::Account)
+    } else if layout.save.is_some_and(|rect| rect.contains(point)) {
+        Some(Mode::Save)
     } else {
         let on = layout.settings.is_some_and(|rect| rect.contains(point));
         on.then_some(Mode::Settings)
@@ -344,10 +374,16 @@ pub(crate) fn draw_modes(skin: &ClaySkin, set: ModeSet, email: Option<&str>) {
     if let (Some((caption, button)), Some(status)) = (layout.account, set.account) {
         draw_account(skin, status, email, (caption, button));
     }
-    let modes = [
-        (layout.survival, SURVIVAL, true),
+    if let Some(disk) = layout.save {
+        sunk(disk, true, |held| {
+            draw_piece(skin, if held { "save_pressed" } else { "save" }, disk, 1.0);
+        });
+    }
+    let resume = layout.resume.map(|rect| (rect, CONTINUE, true));
+    let modes = resume.into_iter().chain([
+        (layout.survival, SURVIVAL, layout.resume.is_none()),
         (layout.creative, CREATIVE, false),
-    ];
+    ]);
     let settings = layout.settings.map(|rect| (rect, SETTINGS, false));
     for (rect, key, accent) in modes.into_iter().chain(settings) {
         sunk(rect, true, |held| {
@@ -400,7 +436,7 @@ fn draw_account(
     let key = if status == CloudStatus::Linked {
         "account.out"
     } else {
-        "signin.google"
+        "account.guest_button"
     };
     sunk(button, true, |held| {
         let piece = if held { "key_pressed" } else { "key" };

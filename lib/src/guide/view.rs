@@ -184,7 +184,7 @@ impl Game {
                 let icon = ToastIcon::Item(icon_of(step).to_owned());
                 let text = iso::i18n::tr("guide.done");
                 self.toasts.push(Toast::new(icon, text));
-                self.offer_sign_in();
+                self.mode_choice = Some(crate::game::mode_choice::ModeChoice::paused());
             }
             return;
         }

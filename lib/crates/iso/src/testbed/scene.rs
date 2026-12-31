@@ -482,6 +482,9 @@ pub struct Scene {
     /// Keeps the settings of the controls open over the blurred world, waiting for a key.
     #[serde(default)]
     pub settings: bool,
+    /// Holds the menu the game returns to after the guide, with the online save as "anonymous" or "linked".
+    #[serde(default)]
+    pub paused: Option<String>,
     /// Keeps the dialog that offers to sign in with Google open over the blurred world.
     #[serde(default)]
     pub sign_in: bool,

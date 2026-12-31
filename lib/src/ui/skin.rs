@@ -86,6 +86,8 @@ pub(crate) const REQUIRED_PIECES: &[&str] = &[
     "cell_free",
     "cell_taken",
     "shop_row_pressed",
+    "save",
+    "save_pressed",
 ];
 
 /// Waits for all of `futures`, at most `JOIN_GROUP` at a time.

@@ -4,7 +4,8 @@
     "mode": {
       "survival": "Survival",
       "creative": "Creative",
-      "settings": "Settings"
+      "settings": "Settings",
+      "continue": "Continue"
     },
     "line": {
       "00": "Getting the adventure ready",
@@ -609,6 +610,7 @@
     "signed": "Account: %{email}",
     "linked": "Signed in with Google",
     "guest": "Playing as a guest",
-    "out": "Sign out"
+    "out": "Sign out",
+    "guest_button": "Guest account"
   }
 }

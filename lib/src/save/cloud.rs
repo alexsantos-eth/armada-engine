@@ -6,10 +6,15 @@ unsafe extern "C" {
     fn iso_cloud_logout();
 }
 
+use std::sync::atomic::{AtomicU8, Ordering};
+
 use super::persistence::load_note;
 
 /// The note where the page leaves the email of the linked account.
 const EMAIL_NOTE: &str = "iso_cloud_email";
+
+/// The status a scripted scene fakes for the menus: 0 none, 1 anonymous, 2 linked.
+static PREVIEW: AtomicU8 = AtomicU8::new(0);
 
 /// How the online save of this run stands.
 #[cfg_attr(
@@ -41,6 +46,10 @@ pub fn status_of(code: i32) -> CloudStatus {
 
 /// How the online save of this run stands now.
 pub fn cloud_status() -> CloudStatus {
+    match PREVIEW.load(Ordering::Relaxed) {
+        0 => {}
+        code => return status_of(i32::from(code)),
+    }
     #[cfg(target_arch = "wasm32")]
     {
         status_of(unsafe { iso_cloud_status() })
@@ -67,8 +76,21 @@ pub fn cloud_logout() {
     }
 }
 
+/// Makes the menus show `how` ("anonymous" or "linked") as a scripted scene photographs them.
+pub fn preview_cloud(how: &str) {
+    let code = match how {
+        "anonymous" => 1,
+        "linked" => 2,
+        _ => 0,
+    };
+    PREVIEW.store(code, Ordering::Relaxed);
+}
+
 /// The email of the Google account the save is linked to, while there is one.
 pub fn cloud_email() -> Option<String> {
+    if PREVIEW.load(Ordering::Relaxed) == 2 {
+        return Some("alex@example.com".to_owned());
+    }
     load_note(EMAIL_NOTE).filter(|email| !email.trim().is_empty())
 }
 

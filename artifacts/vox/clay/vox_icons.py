@@ -386,6 +386,20 @@ def close():
     return disc(30, 5, CREAM_DISC, "yz") + _cross(3.6, 15, 7.4, 5, INK_BROWN)
 
 
+FLOPPY, FLOPPY_DARK, METAL, METAL_DARK = "#3f6fa8", "#2f5483", "#cfd4dc", "#6b7380"
+
+
+def save():
+    """The button that keeps the game: a blue floppy disk with its metal shutter on top and a cream label."""
+    return [box(0, 0, 0, 8, 44, 44, FLOPPY, 4.5),
+            box(4.2, 0, 3, 3, 36, 8, FLOPPY_DARK, 1.2),
+            box(4.6, 4, 26, 5, 24, 16, METAL, 1.6),
+            box(7.4, 8, 30, 2, 6, 9, METAL_DARK, 0.8),
+            box(4.4, 0, 6, 5, 34, 20, CREAM_DISC, 1.8),
+            box(7.2, 0, 17, 2, 22, 2, INK_BROWN, 0.8),
+            box(7.2, 0, 12, 2, 22, 2, INK_BROWN, 0.8)]
+
+
 def swap():
     """The button that changes the look of a building: a paintbrush over a gold plate."""
     return _plate(GOLD) + [
@@ -558,7 +572,7 @@ def mouse_wheel():
 UI_ICONS = {"mouse": mouse, "mouse_right": mouse_right, "mouse_wheel": mouse_wheel, "backpack_closed": backpack_closed, "backpack_open": backpack_open, "coin": coin, "hand": hand,
             "compass": compass, "compass_open": compass_open, "clock": clock, "clock_open": clock_open, "hull_pip": hull_pip, "hull_pip_empty": hull_pip_empty, "badge": badge, "gear": gear,
             "gear_pressed": gear_pressed, "place": place, "place_off": place_off, "cancel": cancel, "close": close,
-            "swap": swap, "raise": raise_, "raze": raze, "page_less": page_less, "page_more": page_more, "alert": alert, "ail_burn": ail_burn, "ail_venom": ail_venom,
+            "swap": swap, "save": save, "raise": raise_, "raze": raze, "page_less": page_less, "page_more": page_more, "alert": alert, "ail_burn": ail_burn, "ail_venom": ail_venom,
             "ail_daze": ail_daze, "sun": sun, "moon": moon, "pin": pin, "ship": ship, "dart_tower": dart_tower, "boulder_tower": boulder_tower, "flame_tower": flame_tower,
             "resin_totem": resin_totem, "amber_spire": amber_spire}
 

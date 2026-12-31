@@ -88,4 +88,5 @@ Con `?login` en la URL, `cloud-save.js` lleva al jugador a Google (Supabase Auth
 
 - [`CloudStatus`](cloud.rs), [`cloud_status`](cloud.rs) — Cómo está el guardado online: apagado (nativo o sin ajustes), anónimo o con cuenta. En la web lo pregunta al FFI `iso_cloud_status` de `adapter.js`.
 - [`cloud_login`](cloud.rs), [`cloud_logout`](cloud.rs) — Mandan a Google (`iso_cloud_login`) o cierran la sesión y reinician como invitado (`iso_cloud_logout`).
+- [`preview_cloud`](cloud.rs) — Hace que los menús muestren un estado (`anonymous` o `linked`) en las escenas guionizadas (`paused`).
 - [`cloud_email`](cloud.rs) — El correo de la cuenta, de la nota `saves/iso_cloud_email` que deja `cloud-save.js`.
