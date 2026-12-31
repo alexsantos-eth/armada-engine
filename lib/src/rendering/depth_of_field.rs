@@ -14,16 +14,16 @@ pub const DEPTH_MIN: f32 = -1.0;
 pub const DEPTH_SPAN: f32 = 3.0;
 
 /// Half the height of the band around the focus that stays perfectly sharp (CoC 0).
-pub const FOCAL_HALF_HEIGHT: f32 = 0.06;
+pub const FOCAL_HALF_HEIGHT: f32 = 0.16;
 
 /// How far past the focal band the blur takes to reach its full radius: a long, gentle ramp.
 pub const TRANSITION_HEIGHT: f32 = 0.34;
 
 /// The full blur radius as a share of the scene target's height.
-pub const MAX_BLUR_SHARE: f32 = 0.022;
+pub const MAX_BLUR_SHARE: f32 = 0.009;
 
 /// The full blur radius never drops below this many pixels, on a short screen.
-pub const MIN_MAX_BLUR_PX: f32 = 9.0;
+pub const MIN_MAX_BLUR_PX: f32 = 4.0;
 
 /// The full blur radius, in pixels, for a scene target `height` pixels tall.
 pub fn max_blur_radius(height: f32) -> f32 {
