@@ -139,21 +139,21 @@ fn the_seed_a_world_boots_with_prefers_a_scene_then_a_fresh_draw_then_the_save()
 }
 
 #[test]
-fn fresh_mode_is_on_unless_a_setting_turns_it_off() {
-    assert!(flush_setting(None));
-    assert!(flush_setting(Some("1")));
-    assert!(flush_setting(Some("")));
-    for off in ["0", "false", "OFF", " no "] {
-        assert!(!flush_setting(Some(off)));
+fn fresh_mode_is_off_unless_a_setting_turns_it_on() {
+    assert!(!flush_setting(None));
+    assert!(!flush_setting(Some("")));
+    assert!(!flush_setting(Some("0")));
+    for on in ["1", "true", "ON", " yes "] {
+        assert!(flush_setting(Some(on)));
     }
 }
 
 #[test]
-fn a_native_run_is_fresh_by_default_and_flush_zero_keeps_the_save() {
+fn a_native_run_keeps_the_save_by_default_and_flush_one_is_fresh() {
     unsafe { std::env::remove_var(FLUSH_VAR) };
-    assert!(flush_requested());
-    unsafe { std::env::set_var(FLUSH_VAR, "0") };
     assert!(!flush_requested());
+    unsafe { std::env::set_var(FLUSH_VAR, "1") };
+    assert!(flush_requested());
     unsafe { std::env::remove_var(FLUSH_VAR) };
 }
 
