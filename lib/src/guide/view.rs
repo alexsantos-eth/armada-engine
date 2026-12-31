@@ -95,7 +95,7 @@ pub(crate) const fn goal_of(step: GuideStep) -> Option<Goal> {
 /// The item whose picture goes with `step`.
 const fn icon_of(step: GuideStep) -> &'static str {
     match step {
-        GuideStep::Ship => "aileron",
+        GuideStep::Ship => "amber",
         GuideStep::Sell => "mushroom",
         GuideStep::Tool => "flint_axe",
         GuideStep::Clock => "clock",

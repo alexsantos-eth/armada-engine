@@ -479,7 +479,6 @@
     "fell": "Te derribaron. La horda volverá"
   },
   "ship": {
-    "sure": "Toca otra vez para desguazar la nave: se rompe para siempre",
     "mend_1": "Te cura y despiertas aquí al caer",
     "mend_2": "Dispara a las hordas",
     "mend_3": "Sus dardos envenenan",
@@ -516,7 +515,7 @@
       "map": "Toca la brújula para ver el mapa",
       "clock": "Toca el reloj para ver la hora"
     },
-    "ship": "Acércate a tu nave: mejórala o desguázala",
+    "ship": "Acércate a tu nave: mejórala",
     "sell": "Recoge cosas y véndelas en el puesto del poblado",
     "compass": "Ahora construye una brújula con esa roca",
     "clock": "Ahora construye un reloj para saber la hora",
