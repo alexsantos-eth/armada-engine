@@ -18,7 +18,7 @@ El toolchain sale de `lib/rust-toolchain.toml` y la caché de `Swatinem/rust-cac
 Los tests no se ejecutan en WebAssembly: `wasm32-unknown-unknown` no tiene un runner sin
 `wasm-bindgen`, y Macroquad no lo usa. En su lugar, clippy y la build release comprueban que el
 código que solo compila para la web (`#[cfg(target_arch = "wasm32")]`) sigue compilando y enlazando
-igual que en Netlify.
+igual que en el despliegue.
 
 ## Qué tests corren
 

@@ -12,7 +12,7 @@ Argumento opcional: una pista del mensaje del commit (p. ej. `/armada-commit som
 ## Dónde está cada cosa
 
 - Repo del usuario: `/Users/alex/Desktop/Games/armada-engine`, en su equipo (en `mcp__remote-devices__device_bash` es `$HOME/mnt/armada-engine`). Ahí se lee el estado, se formatea y se hace el commit, con su identidad de git.
-- El proyecto **no tiene dependencias JS**: es un workspace de Cargo (`lib/`) que Netlify compila con rustup y cargo preinstalados. La validación se hace en el propio equipo del usuario con `cargo`; no hace falta una nube ni `pnpm`.
+- El proyecto **no tiene dependencias JS**: es un workspace de Cargo (`lib/`) que el despliegue compila con rustup y cargo. La validación se hace en el propio equipo del usuario con `cargo`; no hace falta una nube ni `pnpm`.
 - En macOS, el SDK de Command Line Tools 27 está roto al enlazar: todo comando `cargo` que enlace (test, build, clippy) corre con `SDKROOT=/Library/Developer/CommandLineTools/SDKs/MacOSX26.5.sdk`, o vía `lib/scripts/run-native.sh <subcomando>`, que selecciona el SDK anterior si no hay `SDKROOT`. La build WASM no enlaza con el SDK del sistema y va directo (`lib/scripts/build-web.sh`).
 - Rama del hilo: la que diga el usuario o la activa (`<tipo>/<scope>`); base del flujo: `iso-rust`. Remoto: `https://github.com/alexsantos-eth/armada-engine`.
 - Las capturas y los informes de una corrida guionizada (`armada-visual-check`) son salida, no código: `lib/scenes/*/` está ignorado por git. Si aparecen en `git status`, no entran en el commit; una escena que merezca conservarse sí (`lib/scenes/<nombre>.json`).
@@ -82,7 +82,7 @@ SDKROOT=/Library/Developer/CommandLineTools/SDKs/MacOSX26.5.sdk cargo build --re
 - `cargo fmt --all -- --check` sin diferencias;
 - `cargo clippy` sin errores ni avisos (`-D warnings`);
 - `cargo test --workspace --locked` con todos los tests en verde (la cifra esperada de tests del crate `iso` se actualiza al añadirlos; no es un umbral fijo, pero ninguno puede fallar). No hay un porcentaje de cobertura global impuesto: lo importante son los tests del dominio y los fixtures de contrato.
-- `cargo build --release --locked --target wasm32-unknown-unknown --bin iso-core` sin errores (si prefieres el camino completo de despliegue, `bash scripts/build-web.sh` compila y empaqueta `dist/` igual que Netlify).
+- `cargo build --release --locked --target wasm32-unknown-unknown --bin iso-core` sin errores (si prefieres el camino completo de despliegue, `bash scripts/build-web.sh` compila y empaqueta `dist/` igual que el despliegue).
 
 Si algo falla, **no hagas commit**. Informa qué falló (test, archivo y línea, o la regla de clippy) y para. No arregles nada dentro de esta skill: el usuario decide si se corrige con `armada-engine-dev`. No añadas `#[allow]`, ni bajes el listón de clippy, ni silencies tests para pasar.
 
@@ -121,7 +121,7 @@ Conventional Commits, en inglés:
   - `refactor`: cambio de estructura sin cambio de comportamiento;
   - `perf`: rendimiento;
   - `docs`: solo Markdown, comentarios o skills.
-- **scope** (obligatorio): el área principal tocada, en minúsculas. Puede ser un módulo del motor (`iso`, `grid`, `projection`, `paths`, `camera`, `time`, `simulation`, `terrain`, `entities`, `world`, `lighting`, `water`, `player`, `scene_order`, `rendering`, `perf`, `save`, `services`, `assets`), un área (`content`, `assets`, `painted`, `scripts`, `netlify`, `wasm`), o `deps`, `lint`, `format`, `docs`. Si toca varias áreas, usa la dominante. Con dos o más cambios independientes, pregunta si prefiere un commit por cambio y, si dice que sí, repite los pasos 5 y 6 por grupo (con una sola validación previa del conjunto).
+- **scope** (obligatorio): el área principal tocada, en minúsculas. Puede ser un módulo del motor (`iso`, `grid`, `projection`, `paths`, `camera`, `time`, `simulation`, `terrain`, `entities`, `world`, `lighting`, `water`, `player`, `scene_order`, `rendering`, `perf`, `save`, `services`, `assets`), un área (`content`, `assets`, `painted`, `scripts`, `deploy`, `wasm`), o `deps`, `lint`, `format`, `docs`. Si toca varias áreas, usa la dominante. Con dos o más cambios independientes, pregunta si prefiere un commit por cambio y, si dice que sí, repite los pasos 5 y 6 por grupo (con una sola validación previa del conjunto).
 - **summary:** en imperativo y en minúsculas, sin punto final, y la primera línea entera con ≤ 72 caracteres. Por ejemplo: `add walking dust puffs`, no `Added dust.`.
 - **body:** de 1 a 6 viñetas con `- `, cada una con qué cambió y por qué, a 72 columnas. Sin listas de archivos ni detalles que ya muestra el diff. Si rustfmt reformateó archivos ajenos al cambio, una viñeta lo dice (`- apply rustfmt formatting`).
 - **Cambio incompatible** (p. ej. sube `SAVE_SCHEMA_VERSION` o `schemaVersion` del catálogo o cambia un contrato público): `!` tras el scope (`feat(world)!: …`) y un pie `BREAKING CHANGE: <qué se rompe>` antes de los trailers.
