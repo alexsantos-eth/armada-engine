@@ -531,6 +531,7 @@
       "make_tower": "Toca la torre de dardos para construirla",
       "shelf_defences": "Abre «Defensas»",
       "clock": "Toca el reloj para abrirlo",
+      "close_clock": "Toca el reloj otra vez para cerrarlo",
       "back": "Vuelve a las categorías",
       "more": "Pasa de página para ver «Aparatos»"
     },
@@ -543,7 +544,7 @@
     "gather": "Junta %{wood} troncos y %{fiber} de hierba",
     "build": "Abre la mochila y construye una torre de dardos",
     "raid": "Quédate cerca de tus defensas y aguanta la horda",
-    "open_clock": "Abre el reloj para ver la hora del día",
+    "open_clock": "Abre el reloj para ver la hora del día y ciérralo",
     "done": "¡Ya sabes lo básico! Explora y hazte fuerte"
   },
   "levels": {

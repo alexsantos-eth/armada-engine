@@ -531,6 +531,7 @@
       "make_tower": "Tap the dart tower to build it",
       "shelf_defences": "Open «Defences»",
       "clock": "Tap the clock to open it",
+      "close_clock": "Tap the clock again to close it",
       "back": "Go back to the categories",
       "more": "Turn the page to find «Gadgets»"
     },
@@ -543,7 +544,7 @@
     "gather": "Gather %{wood} logs and %{fiber} grass",
     "build": "Open the backpack and build a dart tower",
     "raid": "Stay close to your defences and hold through the raid",
-    "open_clock": "Open the clock to see the time of day",
+    "open_clock": "Open the clock to see the time of day and close it",
     "done": "You know the basics! Explore and grow stronger"
   },
   "levels": {

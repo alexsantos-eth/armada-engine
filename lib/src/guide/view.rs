@@ -46,6 +46,8 @@ pub(crate) struct GuideView {
     /// Real milliseconds the click the compass step asks for has been the same one, and which it is.
     pub(crate) click_ms: f64,
     click: Option<&'static str>,
+    /// Whether the player has opened the clock's dial during its last step.
+    clock_seen: bool,
     /// Who shows the player where to touch.
     pub(crate) coach: super::coach::Coach,
 }
@@ -60,6 +62,7 @@ impl GuideView {
             found: None,
             click_ms: 0.0,
             click: None,
+            clock_seen: false,
             coach: super::coach::Coach::default(),
         }
     }
@@ -191,7 +194,7 @@ impl Game {
                 .best(ToolKind::Axe, &self.items)
                 .is_some(),
             clocked: self.carried.toolbelt.count("clock") > 0,
-            clock_opened: self.clay_hud.clock_open,
+            clock_closed: self.guide.clock_seen && !self.clay_hud.clock_open,
             picked: self
                 .carried
                 .toolbelt
@@ -212,6 +215,8 @@ impl Game {
     /// The guide's share of a frame: goes on with what the player did and looks for where they go next.
     pub(crate) fn update_guide(&mut self, frame_ms: f64) {
         let size = (screen_width(), screen_height());
+        let seeing = self.guide.guide.step == Some(GuideStep::OpenClock);
+        self.guide.clock_seen |= seeing && self.clay_hud.clock_open;
         let click = self.gadget_click(size).map(|(_, key)| key);
         if click == self.guide.click {
             self.guide.click_ms += frame_ms;
@@ -339,8 +344,12 @@ impl Game {
         let slots = self.carried.inventory.capacity();
         let hud = HudLayout::new(size.0, size.1, slots, self.touch.visible());
         if step == GuideStep::OpenClock {
-            let shown = !self.menu_open() && !self.clay_hud.clock_open;
-            return shown.then_some((hud.clock, "guide.gadget_click.clock"));
+            let key = if self.clay_hud.clock_open {
+                "guide.gadget_click.close_clock"
+            } else {
+                "guide.gadget_click.clock"
+            };
+            return (!self.menu_open()).then_some((hud.clock, key));
         }
         if !step.by_clicks() {
             return None;

@@ -97,7 +97,26 @@
       }
     },
     {
-      "shot": "clock-guide-open.png"
+      "clock": "open"
+    },
+    {
+      "wait": {
+        "frames": 30
+      }
+    },
+    {
+      "shot": "clock-guide-dial.png"
+    },
+    {
+      "clock": "close"
+    },
+    {
+      "wait": {
+        "frames": 30
+      }
+    },
+    {
+      "shot": "clock-guide-done.png"
     }
   ]
 }

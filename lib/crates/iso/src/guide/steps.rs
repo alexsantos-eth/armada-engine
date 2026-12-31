@@ -37,7 +37,7 @@ pub enum GuideStep {
     ClockFiber,
     /// Build a clock from the backpack's list, once the time runs.
     Clock,
-    /// Open the clock: the last step.
+    /// Open the clock and close it again: the last step.
     OpenClock,
 }
 
@@ -75,8 +75,8 @@ pub struct GuideFacts {
     pub clock_grassed: bool,
     /// They carry a clock.
     pub clocked: bool,
-    /// They have the clock's dial open.
-    pub clock_opened: bool,
+    /// They have opened the clock's dial and closed it again.
+    pub clock_closed: bool,
     /// They carry a pickaxe.
     pub picked: bool,
     /// They carry the stone a compass takes.
@@ -125,8 +125,8 @@ impl GuideStep {
             Self::Tool => facts.tooled || facts.built || facts.held,
             Self::ClockWood => facts.clock_lumbered || facts.clocked,
             Self::ClockFiber => facts.clock_grassed || facts.clocked,
-            Self::Clock => facts.clocked || facts.clock_opened,
-            Self::OpenClock => facts.clock_opened,
+            Self::Clock => facts.clocked || facts.clock_closed,
+            Self::OpenClock => facts.clock_closed,
             Self::Pickaxe => {
                 facts.picked || facts.quarried || facts.compassed || facts.built || facts.held
             }

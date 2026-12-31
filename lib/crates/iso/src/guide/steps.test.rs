@@ -21,7 +21,7 @@ fn it_walks_through_every_step_in_order() {
         |facts| facts.clock_lumbered = true,
         |facts| facts.clock_grassed = true,
         |facts| facts.clocked = true,
-        |facts| facts.clock_opened = true,
+        |facts| facts.clock_closed = true,
     ];
     for deed in deeds {
         deed(&mut facts);
