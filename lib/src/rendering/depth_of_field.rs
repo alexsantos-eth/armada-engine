@@ -20,10 +20,10 @@ pub const FOCAL_HALF_HEIGHT: f32 = 0.06;
 pub const TRANSITION_HEIGHT: f32 = 0.34;
 
 /// The full blur radius as a share of the scene target's height.
-pub const MAX_BLUR_SHARE: f32 = 0.009;
+pub const MAX_BLUR_SHARE: f32 = 0.014;
 
 /// The full blur radius never drops below this many pixels, on a short screen.
-pub const MIN_MAX_BLUR_PX: f32 = 4.0;
+pub const MIN_MAX_BLUR_PX: f32 = 6.0;
 
 /// The full blur radius, in pixels, for a scene target `height` pixels tall.
 pub fn max_blur_radius(height: f32) -> f32 {
