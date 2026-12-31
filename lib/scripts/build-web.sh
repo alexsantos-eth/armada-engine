@@ -59,12 +59,23 @@ cp -R content "$out_dir/content"
 cp "target/$target/release/iso-core.wasm" "$out_dir/iso-core.wasm"
 cp web/manifest.json "$out_dir/manifest.json"
 cp web/_headers "$out_dir/_headers"
-# The service worker keeps one cache per deploy; the build id is what tells two deploys apart.
-build_id="${COMMIT_REF:-$(git rev-parse --short HEAD 2>/dev/null || true)}-$(date +%s)"
-sed "s/__BUILD_ID__/$build_id/" web/sw.js > "$out_dir/sw.js"
+cp web/sw.js "$out_dir/sw.js"
 cp -R web/icons "$out_dir/icons"
 cp -R web/splash "$out_dir/splash"
 cp -R web/ui "$out_dir/ui"
+
+echo "==> Hashing the files for the service worker"
+sha=(sha256sum)
+command -v sha256sum >/dev/null || sha=(shasum -a 256)
+(
+  cd "$out_dir"
+  find . -type f ! -name sw.js ! -name _headers ! -name asset-hashes.json ! -path ./index.html \
+    ! -path ./maker/index.html ! -path ./space/index.html ! -name manifest.json | LC_ALL=C sort |
+    while IFS= read -r file; do
+      printf '%s %s\n' "$("${sha[@]}" "$file" | cut -c1-16)" "${file#.}"
+    done |
+    awk 'BEGIN { printf "{" } { printf "%s\"%s\":\"%s\"", (NR > 1 ? "," : ""), $2, $1 } END { print "}" }'
+) > "$out_dir/asset-hashes.json"
 
 echo "==> Done"
 du -h -d 1 "$out_dir" | sort -h
