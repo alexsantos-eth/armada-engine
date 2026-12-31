@@ -975,12 +975,12 @@ impl Game {
                     .harvest_rule(entity.type_())
                     .is_some_and(|rule| rule.marked);
                 let piece = match self.economy.merchant_kind(entity.type_()) {
-                    Some(kind) => Some(crate::shop::merchant_piece(kind)),
+                    Some(kind) => self
+                        .guide_allows(kind)
+                        .then(|| crate::shop::merchant_piece(kind)),
                     None => hand.then_some(crate::shop::hand_piece(entity.type_())),
                 };
-                let piece = piece
-                    .filter(|_| !self.combat.owned.covers(entity.id()))
-                    .filter(|_| hand || !self.guide_gathers());
+                let piece = piece.filter(|_| !self.combat.owned.covers(entity.id()));
                 if let Some(piece) = piece {
                     self.market_marks.push(crate::shop::MarketMark {
                         at: (

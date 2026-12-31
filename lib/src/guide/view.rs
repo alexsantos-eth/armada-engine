@@ -408,9 +408,14 @@ impl Game {
         }
     }
 
-    /// Whether the guide asks the player only to gather: no shop shows nor opens meanwhile.
-    pub(crate) fn guide_gathers(&self) -> bool {
-        self.guide.guide.step == Some(GuideStep::Collect)
+    /// Whether the guide lets the player see and open a merchant of `kind` now: only the one its step leads to.
+    pub(crate) fn guide_allows(&self, kind: MerchantKind) -> bool {
+        match self.guide.guide.step {
+            Some(GuideStep::Collect) => false,
+            Some(GuideStep::Sell) => kind == MerchantKind::Market,
+            Some(GuideStep::Tool) => kind == MerchantKind::Smithy,
+            _ => true,
+        }
     }
 
     /// Whether the build list leaves out the entry `entry`: the guide has not come to the clock yet.

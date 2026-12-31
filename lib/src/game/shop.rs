@@ -232,7 +232,9 @@ impl Game {
         if self.market.day() != day {
             self.market = Market::open(&self.economy, self.world_seed, day);
         }
-        self.merchant = self.merchant_in_reach().filter(|_| !self.guide_gathers());
+        self.merchant = self
+            .merchant_in_reach()
+            .filter(|merchant| self.guide_allows(merchant.kind));
         let gather_pressed = input.gather_held && !self.gather_was_held;
         self.gather_was_held = input.gather_held;
         self.update_owned();
