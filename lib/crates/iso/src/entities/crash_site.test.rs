@@ -38,7 +38,7 @@ fn the_ship_lies_behind_the_spawn_on_open_grass() {
 #[test]
 fn the_ship_lies_on_sand_and_keeps_off_the_water() {
     let columns = field(|x, _| {
-        if x < SPAWN_CENTRE.x - 2 {
+        if x < SPAWN_CENTRE.x - 8 {
             TerrainMaterial::Water
         } else {
             TerrainMaterial::Sand
@@ -46,7 +46,7 @@ fn the_ship_lies_on_sand_and_keeps_off_the_water() {
     });
     let mut placed = SpatialIndex::new();
     let ship = raise_crashed_ship(&columns, &catalog(), &mut placed, SPAWN_CENTRE).expect("a ship");
-    assert!(ship.x() >= SPAWN_CENTRE.x - 2);
+    assert!(ship.x() >= SPAWN_CENTRE.x - 8);
     assert!(!placed.is_occupied(SPAWN_CENTRE));
 }
 

@@ -480,7 +480,6 @@
     "fell": "You fell. The raid will be back"
   },
   "ship": {
-    "sure": "Tap again to scrap the ship: it is gone for good",
     "mend_1": "Heals you, and you wake here after a fall",
     "mend_2": "Shoots at the raids",
     "mend_3": "Its darts are venomous",
@@ -519,7 +518,7 @@
       "map": "Tap the compass to see the map",
       "clock": "Tap the clock to see the time"
     },
-    "ship": "Walk up to your ship: mend it or scrap it",
+    "ship": "Walk up to your ship: mend it",
     "collect": "Gather things from the world until they are worth an axe",
     "sell": "Take what you gathered to the village stall and sell it",
     "wood": "Gather %{amount} logs",

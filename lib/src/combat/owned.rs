@@ -10,7 +10,6 @@ use iso::services::{AudioService, SoundEvent};
 use macroquad::math::{Rect, vec2};
 use macroquad::prelude::{screen_height, screen_width};
 
-use super::build::BUILD_ICON;
 use super::levels::{LevelsLayout, level_cards};
 use super::menu::{LevelMenu, MenuKey};
 use super::session::menu_key;
@@ -18,14 +17,11 @@ use crate::controls::{self, Action};
 use crate::game::Game;
 use crate::game::frame::FrameView;
 use crate::game::scene::player_feet;
-use crate::ui::{Toast, ToastIcon};
 
 /// Columns from which the player does something with what they built; the ship is reached like a shop.
 const REACH: f64 = 1.6;
 /// Milliseconds beside the same thing before its buttons come up, so walking along a fence shows none.
 const SETTLES_MS: f64 = 220.0;
-/// Milliseconds the first press on the button that destroys the ship waits for the second one.
-const SURE_MS: f64 = 3500.0;
 /// The side of the buttons, the gap between them and the one over what they belong to.
 const SIDE: f32 = 56.0;
 const BETWEEN: f32 = 14.0;
@@ -81,14 +77,19 @@ pub(crate) struct OwnedLayout {
     /// The one that shows its levels, if it has more than one.
     pub(crate) raise: Option<Rect>,
     pub(crate) raze: Rect,
-    /// Whether the one that destroys it shows and answers: not while the guide runs.
+    /// Whether the one that destroys it shows and answers: never on the ship, nor while the guide runs.
     pub(crate) razes: bool,
 }
 
 impl OwnedLayout {
     /// The buttons over `head` on a `width` × `height` screen, kept inside it.
-    pub(crate) fn over(head: (f32, f32), levels: bool, (width, height): (f32, f32)) -> Self {
-        let wide = if levels { 2.0 * SIDE + BETWEEN } else { SIDE };
+    pub(crate) fn over(head: (f32, f32), kinds: (bool, bool), (width, height): (f32, f32)) -> Self {
+        let (levels, razes) = kinds;
+        let wide = if levels && razes {
+            2.0 * SIDE + BETWEEN
+        } else {
+            SIDE
+        };
         let left = (head.0 - wide / 2.0).clamp(EDGE, (width - EDGE - wide).max(EDGE));
         let lowest = (height - EDGE - SIDE).max(EDGE_TOP);
         let top = (head.1 - OVER - SIDE).clamp(EDGE_TOP, lowest);
@@ -96,7 +97,7 @@ impl OwnedLayout {
         Self {
             raise: levels.then(|| square(left)),
             raze: square(left + wide - SIDE),
-            razes: true,
+            razes,
         }
     }
 
@@ -128,9 +129,7 @@ pub(crate) struct OwnedHands {
     pub(crate) buttons: Option<OwnedLayout>,
     /// The dialog of its levels, while it is open.
     pub(crate) menu: Option<LevelMenu>,
-    /// Milliseconds left to press again and destroy the ship.
-    sure_ms: f64,
-    /// Whether the player has seen what can be done with the ship, or destroyed it.
+    /// Whether the player has seen what can be done with the ship.
     pub(crate) ship_seen: bool,
     /// Whether the player has opened the levels of something they built.
     pub(crate) levels_seen: bool,
@@ -140,7 +139,6 @@ impl OwnedHands {
     /// Ages it by a frame.
     pub(crate) fn advance(&mut self, elapsed_ms: f64) {
         self.beside_ms += elapsed_ms;
-        self.sure_ms = (self.sure_ms - elapsed_ms).max(0.0);
         if let Some(menu) = self.menu.as_mut() {
             menu.advance(true, elapsed_ms);
         }
@@ -151,7 +149,6 @@ impl OwnedHands {
         let id = |one: &Option<Owned>| one.as_ref().map(|one| (one.id.clone(), one.stands));
         if id(&self.beside) != id(&beside) {
             self.beside_ms = 0.0;
-            self.sure_ms = 0.0;
             self.menu = None;
             self.buttons = None;
         }
@@ -301,8 +298,8 @@ impl Game {
             .map_or(foot.y, |(_, layout)| layout.y);
         let screen = (screen_width(), screen_height());
         let head = (foot.x as f32, top as f32);
-        let mut buttons = OwnedLayout::over(head, self.has_levels(one), screen);
-        buttons.razes = !self.guide_locks_raze(one.is_ship());
+        let razes = !one.is_ship() && !self.guide_locks_raze();
+        let buttons = OwnedLayout::over(head, (self.has_levels(one), razes), screen);
         self.combat.owned.buttons = Some(buttons);
     }
 
@@ -325,26 +322,15 @@ impl Game {
                 self.audio.play(SoundEvent::InventoryClose);
             }
             OwnedPress::Raise => self.raise_owned(&one),
-            OwnedPress::Raze if self.guide_locks_raze(one.is_ship()) => {}
-            OwnedPress::Raze if one.is_ship() && self.combat.owned.sure_ms <= 0.0 => {
-                self.combat.owned.sure_ms = SURE_MS;
-                self.audio.play(SoundEvent::InventoryOpen);
-                let icon = ToastIcon::Item(BUILD_ICON.to_owned());
-                let toast = Toast::new(icon, iso::i18n::tr("ship.sure"));
-                self.toasts.push(toast.warning());
-            }
+            OwnedPress::Raze if one.is_ship() || self.guide_locks_raze() => {}
             OwnedPress::Raze => self.raze_owned(&one),
         }
     }
 
     /// Takes `one` apart into its pieces, as a harvest does, and leaves on the ground what it gives back.
     fn raze_owned(&mut self, one: &Owned) {
-        let yields = if one.is_ship() {
-            self.scrap_of(one)
-        } else {
-            let rule = self.items.harvest_rule(&one.blueprint);
-            rule.map_or_else(Vec::<HarvestYield>::new, |rule| rule.yields.clone())
-        };
+        let rule = self.items.harvest_rule(&one.blueprint);
+        let yields = rule.map_or_else(Vec::<HarvestYield>::new, |rule| rule.yields.clone());
         let target = HarvestTarget {
             id: one.id.clone(),
             blueprint: one.blueprint.clone(),
@@ -357,7 +343,6 @@ impl Game {
         if self.fell(&target, &yields).is_none() {
             return;
         }
-        self.combat.owned.ship_seen |= one.is_ship();
         self.audio.play(SoundEvent::HarvestFell);
     }
 

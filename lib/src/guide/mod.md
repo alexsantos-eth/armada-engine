@@ -42,9 +42,9 @@ Las **lecciones** ([`iso::guide::Lesson`](../../crates/iso/src/guide/mod.md)) en
 - [`keys_show`](keys.rs), [`action_of`](keys.rs), [`has_keys`](keys.rs) — La coreografía pura de las teclas; devuelve [`KeysShow`](keys.rs) con sus [`Cap`](keys.rs) y la cara del ratón ([`MouseFace`](keys.rs)).
 - [`update_guide`](view.rs), [`guide_chip`](view.rs), [`guide_close`](view.rs), [`close_guide`](view.rs), [`guides_to`](view.rs), [`collect_guide_mark`](view.rs) — Lo que hace en un fotograma (`impl Game`). Al completarla, `update_guide` devuelve al menú principal con «Continuar» (`ModeChoice::paused`, ver [`game`](../game/mod.md)) y el aviso «guía completa» es un toast más, y todo toast aparta el resto de la interfaz mientras se ve.
 
-**Flecha de la nave:** `view.rs` señala la nave con `shop::SHIP_PIECE` (`ship_mark`), el mismo icono que el minimapa.
+**Flecha de la nave:** su marca en el borde nunca baja de `EDGE_BOTTOM`, para que la nota del pie no la tape; y el diálogo de niveles de la nave (o de lo construido) abierto en cualquier paso recibe el guante de salir (`upgrade_click`) pasado `LEAVE_MS`. `view.rs` señala la nave con `shop::SHIP_PIECE` (`ship_mark`), el mismo icono que el minimapa.
 
-- **Mejorar torres** (`Upgrade`, tras `Build`): el guante señala el botón de mejorar sobre la torre y luego la X de sus niveles (`upgrade_click`); acaba al cerrar el diálogo. Mientras dura la guía las torres no muestran destruir (`guide_locks_raze`); la nave conserva sus botones. En `OpenClock` solo se guía a abrir el reloj; el paso acaba al cerrarlo el jugador.
+- **Mejorar torres** (`Upgrade`, tras `Build`): el guante señala el botón de mejorar sobre la torre y luego la X de sus niveles (`upgrade_click`); acaba al cerrar el diálogo. Mientras dura la guía lo construido no muestra destruir (`guide_locks_raze`) y la nave nunca lo muestra. En `OpenClock` solo se guía a abrir el reloj; el paso acaba al cerrarlo el jugador.
 - **Salir de una tienda** (`close_shop`): ver la regla de abajo.
 - **Salir de la mochila**: con la mochila abierta en un paso que no guía por clics, el guante señala su X (`close_pack`).
 - Las señales para salir de un menú (`close_shop`, `close_pack`, `close_levels`) salen cuando el menú lleva abierto `LEAVE_MS` (1,5 s) para que el jugador lo vea; si el menú ya llevaba más tiempo, salen en cuanto se cumple la condición.
