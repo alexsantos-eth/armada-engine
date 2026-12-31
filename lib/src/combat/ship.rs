@@ -36,3 +36,7 @@ impl Game {
         }
     }
 }
+
+#[cfg(test)]
+#[path = "ship.test.rs"]
+mod tests;
