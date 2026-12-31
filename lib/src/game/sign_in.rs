@@ -7,11 +7,16 @@ use crate::ui::{SignInChoice, SignInPicker};
 /// The note that remembers the dialog was shown, so it comes up once.
 const ASKED_NOTE: &str = "iso_signin_asked";
 
+/// Whether the dialog should come up: a saving run, never shown before, with an anonymous online save.
+pub(super) fn should_offer(persists: bool, asked: bool, status: CloudStatus) -> bool {
+    persists && !asked && status == CloudStatus::Anonymous
+}
+
 impl Game {
     /// Opens the dialog that offers to sign in with Google, once, when the save is online but anonymous.
     pub(crate) fn offer_sign_in(&mut self) {
         let asked = load_note(ASKED_NOTE).is_some();
-        if self.persists && !asked && cloud_status() == CloudStatus::Anonymous {
+        if should_offer(self.persists, asked, cloud_status()) {
             store_note(ASKED_NOTE, "1");
             self.sign_in = Some(SignInPicker::default());
         }
@@ -35,3 +40,7 @@ impl Game {
         }
     }
 }
+
+#[cfg(test)]
+#[path = "sign_in.test.rs"]
+mod tests;
