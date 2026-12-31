@@ -96,6 +96,9 @@ fn an_upgrade_lets_out_a_ring_that_shoves_the_crowd() {
     let mut combat = raid(&[], 4);
     while !combat.hero.is_choosing() {
         watch(&mut combat, 1);
+        if !combat.raids.raging() {
+            combat.raids.hurry();
+        }
     }
     assert!(combat.choose(0).is_some());
     let events = watch(&mut combat, 1);

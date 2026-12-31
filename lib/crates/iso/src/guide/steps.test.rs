@@ -10,13 +10,13 @@ fn it_walks_through_every_step_in_order() {
         |facts| facts.ship_seen = true,
         |facts| facts.rich = true,
         |facts| facts.tooled = true,
-        |facts| facts.clocked = true,
         |facts| facts.picked = true,
         |facts| facts.quarried = true,
         |facts| facts.compassed = true,
         |facts| facts.stocked = true,
         |facts| facts.built = true,
         |facts| facts.held = true,
+        |facts| facts.clocked = true,
     ];
     for deed in deeds {
         deed(&mut facts);
@@ -52,6 +52,17 @@ fn the_first_raid_waits_but_not_for_ever() {
     assert!(!guide.holds_raids(GUIDE_WAITS));
     assert!(!Guide::at(GuideStep::Raid).holds_raids(1));
     assert!(!Guide::over().holds_raids(1));
+}
+
+#[test]
+fn time_stands_still_until_the_guide_is_ready_for_the_first_raid() {
+    let mut guide = Guide::landing();
+    assert!(guide.freezes_time());
+    assert!(!Guide::at(GuideStep::Raid).freezes_time());
+    assert!(!Guide::at(GuideStep::Clock).freezes_time());
+    assert!(!Guide::over().freezes_time());
+    guide.holds_raids(GUIDE_WAITS);
+    assert!(!guide.freezes_time());
 }
 
 #[test]

@@ -16,6 +16,8 @@ La **ruta** decide qué se arranca (`gui::Route`, que `app::run` consulta y pasa
 
 La **cámara de mirar** (`camera_rig.rs`) mueve la cámara real: el desplazamiento va al origen de la proyección y el zoom a las métricas de casilla del fotograma. Arrastre con botón derecho o central y rueda en escritorio; dos dedos (arrastre y pellizco) en táctil. Límites `PAN_LIMIT`, `MIN_ZOOM`, `MAX_ZOOM`; al soltar (la rueda cuenta como soltada tras `WHEEL_HOLD_MS`) un muelle subamortiguado devuelve el desplazamiento y el zoom a su sitio con rebote. Tras `IDLE_DELAY_MS` (4 s) sin tocar nada (sin caminar, saltar, recolectar ni mirar, menú o toma de apertura cerrados, y la vista ya asentada) la cámara «respira»: una deriva lentísima (≈1,5 % de la pantalla, periodos de 9 a 15 s) que entra en 4 s y se retira en medio segundo en cuanto hay entrada. Nunca es sacudida. Las escenas de capturas no la usan.
 
+**Reloj:** `frame.rs` avanza el reloj del mundo en el paso fijo salvo mientras la guía lo congela (`Guide::freezes_time`, del arranque hasta el paso de la primera horda).
+
 **Items sueltos:** `forage` (`frame.rs`) deja en el paso fijo cosas para recoger en casillas libres, sin agua ni caminos, alrededor de quien explora (`iso::drops::Forage`).
 
 **Entrar a un chunk nuevo.** `step_npcs` solo espera a que terminen de colocarse las entidades (`ChunkManager::ensure_entities`) en las escenas guionizadas, que así salen siempre iguales. Jugando no se espera: el hilo de colocación aterriza unos fotogramas después, fuera de pantalla, y los animales del chunk nacen entonces. Esperar costaba un fotograma de 10 a 20 ms por chunk, un tirón visible al caminar.

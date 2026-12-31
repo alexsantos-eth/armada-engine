@@ -21,6 +21,12 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 - [`advance`](clock.rs) — Avanza atómicamente; el desbordamiento deja el reloj sin cambios.
   - Firma: `pub fn advance(&mut self, ticks: u64) -> Result<u64, ClockOverflow> {`
 
+- [`sky_at`](clock.rs) — Cuántos cambios de fase lleva el mundo y cuántos ticks faltan para el siguiente (`Sky`); las hordas salen en ellos.
+  - Firma: `pub fn sky_at(tick: u64) -> Sky {`
+
+- [`face_minute`](clock.rs) — El minuto del día que marca la esfera: la noche dura la mitad real (4 h 30) y su tiempo se reparte entre las otras fases, que la esfera muestra con sus horas de siempre.
+  - Firma: `pub fn face_minute(tick: u64) -> u64 {`
+
 - [`clock_time`](clock.rs) — Hora del día (`ClockTime`) correspondiente a `tick`.
   - Firma: `pub fn clock_time(tick: u64) -> ClockTime {`
 
@@ -39,7 +45,7 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
   - Declaración: `pub const TICKS_PER_HOUR: u64 = TICKS_PER_DAY / 24;`
 
 - [`WORLD_START_TICK`](clock.rs) — Define el tick lógico desde el que comienza un mundo nuevo.
-  - Declaración: `pub const WORLD_START_TICK: u64 = 7 * TICKS_PER_HOUR;`
+  - Declaración: `pub const WORLD_START_TICK: u64 = 6 * TICKS_PER_HOUR;`
 
 
 ### `dial.rs`

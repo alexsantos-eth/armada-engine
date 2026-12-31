@@ -29,6 +29,7 @@ fn helper() -> Helper {
         at: GridPoint { x: 0.0, y: 0.0 },
         level: 0.0,
         night: false,
+        sky: Default::default(),
         busy: false,
         wet: false,
     };

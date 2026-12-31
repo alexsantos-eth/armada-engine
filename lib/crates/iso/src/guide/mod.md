@@ -1,8 +1,9 @@
 # Guía de los primeros pasos
 
-Lo que se le dice a quien acaba de aterrizar, en diez pasos: mirar la nave, vender, comprar un hacha, construir un reloj (sin piedra), comprar un pico, picar la piedra, construir una brújula con ella, juntar lo que cuesta la primera defensa, construirla y aguantar la primera horda. Son reglas puras; el cliente ([`src/guide`](../../../../src/guide/mod.md)) reúne los hechos y los enseña.
+Lo que se le dice a quien acaba de aterrizar, en diez pasos: mirar la nave, vender, comprar un hacha, comprar un pico, picar la piedra, construir una brújula con ella, juntar lo que cuesta la primera defensa, construirla, aguantar la primera horda y, ya con el tiempo corriendo, construir un reloj (último paso: con él acaba la guía). Son reglas puras; el cliente ([`src/guide`](../../../../src/guide/mod.md)) reúne los hechos y los enseña.
 
 - **Avanza sola.** `Guide::follow` recibe lo que el jugador ya hizo (`GuideFacts`) y salta todos los pasos cumplidos. Lo hecho en otro orden cuenta (quien ya tiene un hacha no tiene que vender) y nunca vuelve atrás.
+- **El tiempo espera** (`Guide::freezes_time`): el mundo nace al empezar el amanecer y el reloj no avanza hasta llegar al paso de la horda (o `GUIDE_WAITS`); entonces corre y la horda sale en el siguiente cambio de fase.
 - **La primera horda espera** (`Guide::holds_raids`) hasta el último paso, o `GUIDE_WAITS` ticks (seis minutos) si el jugador va a lo suyo.
 - **Textos** en `guide.<key>` de los dos catálogos; un test lo comprueba.
 - **Lecciones** (`Lesson`, `Lessons`): los trece controles que se enseñan, en el orden en que se enseñan. `Lessons::next` da la primera sin aprender de las que se pueden enseñar ahora; el cliente decide cuáles y las marca con `learn`. Textos en `guide.touch.<key>` (dedos) y `guide.keys.<key>` (teclado, con `%{key}`).
@@ -14,7 +15,7 @@ Lo que se le dice a quien acaba de aterrizar, en diez pasos: mirar la nave, vend
 
 - [`GuideStep`](steps.rs), [`GUIDE_STEPS`](steps.rs) — Los pasos, en orden, y la clave de su texto (`key`).
 - [`GuideFacts`](steps.rs) — Lo que el jugador ya hizo.
-- [`Guide`](steps.rs) — Por dónde va: `landing`, `at`, `over`, `follow` y `holds_raids`.
+- [`Guide`](steps.rs) — Por dónde va: `landing`, `at`, `over`, `follow`, `holds_raids` y `freezes_time`.
 - [`GUIDE_WAITS`](steps.rs) — Lo que la primera horda espera como mucho.
 
 ### `lessons.rs`

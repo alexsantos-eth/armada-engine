@@ -591,7 +591,9 @@ impl Game {
         };
         let ticks = frame_ticks(consumed);
         if ticks > 0 {
-            let _ = self.clock.advance(u64::from(ticks));
+            if !self.guide.guide.freezes_time() {
+                let _ = self.clock.advance(u64::from(ticks));
+            }
             let jumps_before = self.player.feedback.jumps;
             let landings_before = self.player.feedback.landings;
             let bumps_before = self.player.feedback.bumps;
