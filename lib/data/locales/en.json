@@ -518,7 +518,15 @@
     },
     "ship": "Walk up to your ship: mend it or scrap it",
     "sell": "Pick things up and sell them at the village stall",
-    "compass": "Now build a compass with that rock",
+    "compass": "Now build a compass: backpack, Build, Gadgets",
+    "compass_click": {
+      "pack": "Tap the backpack to open it",
+      "build": "Now tap «Build»",
+      "shelf": "Open «Gadgets»",
+      "make": "Tap the compass to build it",
+      "back": "Go back to the categories",
+      "more": "Turn the page to find «Gadgets»"
+    },
     "clock": "Now build a clock to know the hour",
     "pickaxe": "Buy a pickaxe at the smithy",
     "stone": "Mine some rock with the pickaxe",

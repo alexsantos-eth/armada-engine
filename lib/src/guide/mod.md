@@ -4,6 +4,7 @@ Enseña los primeros pasos de [`iso::guide`](../../crates/iso/src/guide/mod.md) 
 
 - **Los hechos** (`guide_facts`) salen de la cartera, de si lleva reloj, pico, brújula y la piedra que ésta cuesta (`quarried`), las herramientas, la mochila, las defensas, la horda que toca y si ya se vieron los botones de la nave (`OwnedHands::ship_seen`). `update_guide` los pasa a la guía en cada fotograma sin menú; al cambiar de paso suena y la nota vuelve a subir.
 - **La marca.** Los pasos de la nave, la tienda y la herrería llevan a algo del mundo (`goal_of`). Si está en pantalla, su icono flota siempre encima (`guides_to`); si no, `collect_guide_mark` lo pone en el borde, en su dirección (`edge_point`). Se busca entre los chunks cargados cada `LOOK_MS`.
+- **El paso de la brújula guía con clics** (`compass_click`): el guante señala, uno tras otro, la mochila, la pestaña Construir, la categoría Aparatos y la brújula (o Volver y la página si hace falta), y la nota repite el clic aunque la mochila esté abierta (`guide_clicks`). Al fabricar un aparato la lista vuelve a las categorías. Al llegar al paso de la horda con la defensa lista se llama a `Raids::summon`.
 - **No estorba.** La nota se esconde con un menú abierto, al colocar una construcción y durante una horda. Su X la quita para siempre (`close_guide`).
 - **Quién la ve.** `opening`: solo quien aterriza por primera vez; una partida anterior a la guía, el editor y las escenas abren sin ella.
 

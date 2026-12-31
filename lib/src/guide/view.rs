@@ -9,10 +9,13 @@ use iso::services::{AudioService, SoundEvent};
 use macroquad::math::{Rect, vec2};
 use macroquad::prelude::{screen_height, screen_width};
 
+use crate::combat::RowTake;
 use crate::game::Game;
 use crate::shop::{MarketMark, SHIP_PIECE, mark_side, merchant_piece};
-use crate::ui::{GuideChip, Toast, ToastIcon};
+use crate::ui::{GuideChip, HudLayout, PackLayout, PackTab, Toast, ToastIcon};
 
+/// The shelf of the build list the gadgets are on.
+const GADGETS: &str = "gadgets";
 /// Chunks around the player where what a step points to is looked for.
 const LOOKS: i32 = 3;
 /// Real milliseconds between two looks for it.
@@ -40,6 +43,9 @@ pub(crate) struct GuideView {
     /// Real milliseconds until it looks again for what the step leads to, and where that is.
     look_ms: f64,
     found: Option<(GridPoint, i32)>,
+    /// Real milliseconds the click the compass step asks for has been the same one, and which it is.
+    pub(crate) click_ms: f64,
+    click: Option<&'static str>,
     /// Who shows the player where to touch.
     pub(crate) coach: super::coach::Coach,
 }
@@ -52,6 +58,8 @@ impl GuideView {
             age_ms: 0.0,
             look_ms: 0.0,
             found: None,
+            click_ms: 0.0,
+            click: None,
             coach: super::coach::Coach::default(),
         }
     }
@@ -169,6 +177,14 @@ impl Game {
 
     /// The guide's share of a frame: goes on with what the player did and looks for where they go next.
     pub(crate) fn update_guide(&mut self, frame_ms: f64) {
+        let size = (screen_width(), screen_height());
+        let click = self.compass_click(size).map(|(_, key)| key);
+        if click == self.guide.click {
+            self.guide.click_ms += frame_ms;
+        } else {
+            self.guide.click = click;
+            self.guide.click_ms = 0.0;
+        }
         let Some(step) = self.guide.guide.step else {
             return;
         };
@@ -180,6 +196,9 @@ impl Game {
             self.guide.turn();
             self.audio.play(SoundEvent::Upgrade);
             self.unsaved_changes = true;
+            if self.guide.guide.step == Some(GuideStep::Raid) {
+                self.combat.fight.raids.summon();
+            }
             if self.guide.guide.step.is_none() {
                 let icon = ToastIcon::Item(icon_of(step).to_owned());
                 let text = iso::i18n::tr("guide.done");
@@ -277,8 +296,69 @@ impl Game {
         self.guide.guide.step.filter(|_| !busy)
     }
 
+    /// The click the compass step asks for now, with the words that go with it; none when it is not asked.
+    pub(super) fn compass_click(&self, size: (f32, f32)) -> Option<(Rect, &'static str)> {
+        if self.guide.guide.step != Some(GuideStep::Compass) || !self.guide_calm() {
+            return None;
+        }
+        let slots = self.carried.inventory.capacity();
+        let tools = self.carried.toolbelt.tools().len();
+        if !self.clay_hud.inventory_open {
+            let backpack = HudLayout::new(size.0, size.1, slots, self.touch.visible()).backpack?;
+            return Some((backpack, "guide.compass_click.pack"));
+        }
+        let pack = PackLayout::new(size.0, size.1, slots, tools);
+        if self.clay_hud.pack_tab != PackTab::Build {
+            return Some((pack.build, "guide.compass_click.build"));
+        }
+        let gadgets = self
+            .building
+            .groups()
+            .iter()
+            .position(|g| g.id == GADGETS)?
+            + 1;
+        let rows = self.build_rows();
+        let page = self.combat.shelf.page_of(&rows);
+        let want = match self.combat.shelf.open {
+            None => (RowTake::Open(gadgets), "guide.compass_click.shelf"),
+            Some(open) if open == gadgets => (
+                RowTake::Craft("compass".to_owned()),
+                "guide.compass_click.make",
+            ),
+            Some(_) => return Some((pack.build_back, "guide.compass_click.back")),
+        };
+        let at = page.iter().position(|row| row.take == want.0);
+        match at {
+            Some(at) => Some((*pack.build_rows.get(at)?, want.1)),
+            None => Some((pack.build_more, "guide.compass_click.more")),
+        }
+    }
+
+    /// Whether the guide asks for a click now, so its note shows even over the backpack.
+    pub(crate) const fn guide_clicks(&self) -> bool {
+        self.guide.click.is_some()
+    }
+
+    /// Whether nothing else asks for the player's attention, so the guide may point at the screen.
+    fn guide_calm(&self) -> bool {
+        let busy = self.lesson_shown().is_some()
+            || self.placing_shown()
+            || self.shop.is_some()
+            || self.combat.choosing()
+            || self.combat.owned.menu.is_some();
+        !busy && self.coaching()
+    }
+
     /// The note of the step on screen now.
     pub(crate) fn guide_chip(&self) -> Option<GuideChip> {
+        if let Some(key) = self.guide.click.filter(|_| !self.toasts.clears_hud()) {
+            return Some(GuideChip {
+                icon: "compass",
+                text: iso::i18n::tr(key),
+                age_ms: self.guide.age_ms,
+                lift: 0.0,
+            });
+        }
         if let Some(lesson) = self.lesson_shown().filter(|_| !self.menu_open()) {
             return Some(GuideChip {
                 icon: "hand",

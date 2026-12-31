@@ -59,6 +59,8 @@ pub struct Raids {
     pub warned: Option<u64>,
     /// Whether the next calm tick starts the raid without waiting for a change.
     pub due: bool,
+    /// Ticks left before a summoned raid starts, once its warning has sounded.
+    pub lead: Option<u32>,
 }
 
 impl Default for Raids {
@@ -135,6 +137,7 @@ impl Raids {
             seen: None,
             warned: None,
             due: false,
+            lead: None,
         }
     }
 
@@ -155,6 +158,16 @@ impl Raids {
         if let RaidPhase::Calm(left) = &mut self.phase {
             *left = 0;
             self.due = true;
+        }
+    }
+
+    /// Warns of the raid now and starts it once the warning time is over, whatever the sky says.
+    pub fn summon(&mut self) {
+        if let RaidPhase::Calm(left) = &mut self.phase
+            && self.lead.is_none()
+        {
+            *left = 0;
+            self.lead = Some(WARNING_TICKS as u32 + 1);
         }
     }
 
@@ -181,6 +194,18 @@ impl Raids {
                 *left = left.saturating_sub(1);
                 if *left > 0 {
                     return RaidCue::Nothing;
+                }
+                if let Some(lead) = self.lead.as_mut() {
+                    *lead = lead.saturating_sub(1);
+                    if *lead as u64 == WARNING_TICKS {
+                        self.warned = Some(sky.shift + 1);
+                        return RaidCue::Warned;
+                    }
+                    if *lead > 0 {
+                        return RaidCue::Nothing;
+                    }
+                    self.lead = None;
+                    self.due = true;
                 }
                 if !(self.due || changed) {
                     let next = sky.shift + 1;

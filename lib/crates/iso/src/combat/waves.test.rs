@@ -91,6 +91,7 @@ fn a_raid_nobody_ends_gives_up() {
         seen: None,
         warned: None,
         due: false,
+        lead: None,
     };
     assert_eq!(
         raids.step(&catalog, 4, false, 1, Sky::default()),
@@ -146,4 +147,20 @@ fn a_held_raid_waits_for_the_next_change() {
         RaidCue::Nothing
     );
     assert!(!raids.raging());
+}
+
+#[test]
+fn a_summoned_raid_warns_at_once_and_starts_after_the_warning() {
+    let catalog = content();
+    let mut raids = Raids::before(1);
+    raids.summon();
+    let sky = Sky::default();
+    assert_eq!(raids.step(&catalog, 0, false, 1, sky), RaidCue::Warned);
+    for _ in 1..WARNING_TICKS {
+        assert_eq!(raids.step(&catalog, 0, false, 1, sky), RaidCue::Nothing);
+    }
+    assert!(matches!(
+        raids.step(&catalog, 0, false, 1, sky),
+        RaidCue::Started { .. }
+    ));
 }

@@ -1,0 +1,33 @@
+{
+  "world": "procedural",
+  "seed": 7919,
+  "language": "es",
+  "window": [540, 960],
+  "zoom": 0.8,
+  "phase": "day",
+  "touch": true,
+  "noGadgets": true,
+  "carry": [{"item": "wood", "amount": 20}, {"item": "stone", "amount": 20}, {"item": "fiber", "amount": 10}],
+  "out": "shots",
+  "maxFrames": 1500,
+  "player": [10, 13],
+  "tools": ["flint_axe", "stone_pickaxe"],
+  "steps": [
+    "settle",
+    {"raid": {"guide": "compass"}},
+    {"wait": {"frames": 40}},
+    {"shot": "compass-guide-pack.png"},
+    {"pack": "open"},
+    {"wait": {"frames": 40}},
+    {"shot": "compass-guide-tab.png"},
+    {"pack": "build"},
+    {"wait": {"frames": 40}},
+    {"shot": "compass-guide-shelf.png"},
+    {"raid": {"shelf": 1}},
+    {"wait": {"frames": 40}},
+    {"shot": "compass-guide-make.png"},
+    {"raid": {"row": 0}},
+    {"wait": {"frames": 20}},
+    {"shot": "compass-guide-made.png"}
+  ]
+}

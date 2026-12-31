@@ -742,6 +742,7 @@ impl Game {
             RowTake::Place(plan) => self.start_placing(plan),
             RowTake::Craft(tool) => {
                 self.craft_gadget(&tool);
+                self.combat.shelf = Shelf::default();
                 return false;
             }
             RowTake::Open(_) => {}

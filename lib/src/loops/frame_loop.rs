@@ -412,7 +412,10 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
             let pack_up = game.clay_hud.inventory_open;
             game.clay_hud.menu_up = (game.toasts.clears_hud() || game.menu_open()) && !pack_up;
             game.draw_combat_bars(skin);
-            if let Some(chip) = game.guide_chip().filter(|_| !game.hud_cleared()) {
+            if let Some(chip) = game
+                .guide_chip()
+                .filter(|_| !game.hud_cleared() || game.guide_clicks())
+            {
                 crate::ui::draw_guide(skin, &chip);
             }
             crate::ui::draw_clay_hud(skin, &game.clay_hud, &frame, &layout);

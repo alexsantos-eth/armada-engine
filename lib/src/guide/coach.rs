@@ -70,7 +70,7 @@ impl Coach {
 
 impl Game {
     /// Whether a lesson has any place on screen now: in the world and with nothing going on.
-    fn coaching(&self) -> bool {
+    pub(super) fn coaching(&self) -> bool {
         self.streams
             && self.clay_skin.is_some()
             && self.maker.is_none()
@@ -269,7 +269,6 @@ impl Game {
 
     /// What the glove shows this frame.
     pub(crate) fn glove(&self) -> Option<GloveShow> {
-        let lesson = self.lesson_shown()?;
         if self.toasts.clears_hud() {
             return None;
         }
@@ -279,6 +278,10 @@ impl Game {
             size,
             finger: stick.active.then_some(stick.center),
         };
+        if let Some((rect, _)) = self.compass_click(size) {
+            return glove_show(Gesture::Tap(rect), self.guide.click_ms, stage);
+        }
+        let lesson = self.lesson_shown()?;
         glove_show(
             self.gesture_of(lesson, size)?,
             self.guide.coach.age_ms,

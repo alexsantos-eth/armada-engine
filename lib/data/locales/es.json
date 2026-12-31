@@ -518,7 +518,15 @@
     },
     "ship": "Acércate a tu nave: mejórala o desguázala",
     "sell": "Recoge cosas y véndelas en el puesto del poblado",
-    "compass": "Ahora construye una brújula con esa roca",
+    "compass": "Ahora construye una brújula: mochila, Construir, Aparatos",
+    "compass_click": {
+      "pack": "Toca la mochila para abrirla",
+      "build": "Ahora toca «Construir»",
+      "shelf": "Abre «Aparatos»",
+      "make": "Toca la brújula para construirla",
+      "back": "Vuelve a las categorías",
+      "more": "Pasa de página para ver «Aparatos»"
+    },
     "clock": "Ahora construye un reloj para saber la hora",
     "pickaxe": "Compra un pico en la herrería",
     "stone": "Pica roca con el pico",
