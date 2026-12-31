@@ -38,4 +38,4 @@ Las **lecciones** ([`iso::guide::Lesson`](../../crates/iso/src/guide/mod.md)) en
 - [`keys_show`](keys.rs), [`action_of`](keys.rs), [`has_keys`](keys.rs) — La coreografía pura de las teclas; devuelve [`KeysShow`](keys.rs) con sus [`Cap`](keys.rs) y la cara del ratón ([`MouseFace`](keys.rs)).
 - [`update_guide`](view.rs), [`guide_chip`](view.rs), [`guide_close`](view.rs), [`close_guide`](view.rs), [`guides_to`](view.rs), [`collect_guide_mark`](view.rs) — Lo que hace en un fotograma (`impl Game`). Al completarla, `update_guide` devuelve al menú principal con «Continuar» (`ModeChoice::paused`, ver [`game`](../game/mod.md)) y el aviso «guía completa» es un toast más, y todo toast aparta el resto de la interfaz mientras se ve.
 
-**Flecha de la nave:** `view.rs` señala la nave con `shop::SHIP_PIECE` (`ship_mark`), el mismo icono que el minimapa.
+**Flecha de la nave:** solo sale en su paso (después de la brújula, antes de reunir materiales); la nave cae a unas 9 columnas del aterrizaje (`KEEPS_OFF` en `iso::entities::crash_site`) para que sus botones no salgan al empezar. `view.rs` señala la nave con `shop::SHIP_PIECE` (`ship_mark`), el mismo icono que el minimapa.

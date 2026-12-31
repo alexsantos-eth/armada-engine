@@ -7,12 +7,12 @@ fn it_walks_through_every_step_in_order() {
     let mut facts = GuideFacts::default();
     let mut seen = vec![guide.step];
     let deeds: [fn(&mut GuideFacts); 10] = [
-        |facts| facts.ship_seen = true,
         |facts| facts.rich = true,
         |facts| facts.tooled = true,
         |facts| facts.picked = true,
         |facts| facts.quarried = true,
         |facts| facts.compassed = true,
+        |facts| facts.ship_seen = true,
         |facts| facts.stocked = true,
         |facts| facts.built = true,
         |facts| facts.held = true,
@@ -24,7 +24,8 @@ fn it_walks_through_every_step_in_order() {
         seen.push(guide.step);
     }
     let all: Vec<_> = GUIDE_STEPS.into_iter().map(Some).chain([None]).collect();
-    assert_eq!(seen, all);
+    assert_eq!(&seen[1..], &all[1..]);
+    assert_eq!(seen[0], Some(GuideStep::Sell));
 }
 
 #[test]

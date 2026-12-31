@@ -9,8 +9,6 @@ pub const GUIDE_WAITS: u32 = 20 * 60 * 6;
 )]
 #[serde(rename_all = "snake_case")]
 pub enum GuideStep {
-    /// Look at the ship and choose what to do with it.
-    Ship,
     /// Sell something at the market.
     Sell,
     /// Buy an axe at the smithy.
@@ -21,6 +19,8 @@ pub enum GuideStep {
     Stone,
     /// Build a compass from the backpack's list.
     Compass,
+    /// Look at the ship and mend it.
+    Ship,
     /// Gather what the first defence costs.
     Gather,
     /// Build it.
@@ -33,12 +33,12 @@ pub enum GuideStep {
 
 /// Every step, in order.
 pub const GUIDE_STEPS: [GuideStep; 10] = [
-    GuideStep::Ship,
     GuideStep::Sell,
     GuideStep::Tool,
     GuideStep::Pickaxe,
     GuideStep::Stone,
     GuideStep::Compass,
+    GuideStep::Ship,
     GuideStep::Gather,
     GuideStep::Build,
     GuideStep::Raid,
@@ -90,7 +90,7 @@ impl GuideStep {
     /// Whether `facts` leave nothing to do in it; what comes later counts for what comes before.
     const fn done(self, facts: GuideFacts) -> bool {
         match self {
-            Self::Ship => facts.ship_seen || facts.tooled || facts.built || facts.held,
+            Self::Ship => facts.ship_seen || facts.stocked || facts.built || facts.held,
             Self::Sell => facts.rich || facts.tooled || facts.built || facts.held,
             Self::Tool => facts.tooled || facts.built || facts.held,
             Self::Clock => facts.clocked,
@@ -126,7 +126,7 @@ pub struct Guide {
 impl Guide {
     /// The guide of a player who has just landed.
     pub const fn landing() -> Self {
-        Self::at(GuideStep::Ship)
+        Self::at(GuideStep::Sell)
     }
 
     /// The guide at `step`.
