@@ -91,9 +91,7 @@ pub(crate) fn opening(saved: Option<&serde_json::Value>, skips: bool) -> Guide {
 const fn shop_serves(step: GuideStep, kind: MerchantKind) -> bool {
     matches!(
         (step, kind),
-        (GuideStep::Sell, MerchantKind::Market)
-            | (GuideStep::Tool, MerchantKind::Smithy)
-            | (GuideStep::Pickaxe, _)
+        (GuideStep::Sell, MerchantKind::Market) | (GuideStep::Tool, MerchantKind::Smithy)
     )
 }
 
