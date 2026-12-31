@@ -97,7 +97,7 @@ const fn tool_of(step: GuideStep) -> Option<ToolKind> {
 }
 
 /// How long a menu stays in view before the guide points at the way out of it.
-const LEAVE_MS: f64 = 3500.0;
+const LEAVE_MS: f64 = 1500.0;
 
 /// Whether the click `key` is a way out of a menu.
 fn is_leave(key: &str) -> bool {
