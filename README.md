@@ -26,7 +26,7 @@ El protagonista camina, corre, salta (doble salto con voltereta), nada, trepa y 
 
 | Componente | Versión |
 |------------|---------|
-| **Juego (iso-core)** | **0.186.0** |
+| **Juego (iso-core)** | **0.187.0** |
 | Dominio sin gráficos (`iso`) | 0.27.0 |
 | Gráficos / ventana | Macroquad 0.4.16 |
 | Lenguaje | Rust 1.99.1 (edición 2024) |
@@ -99,7 +99,7 @@ La ventana abre a **960×600 px**. El mundo sale de la semilla predeterminada; n
 
 ### Web (WASM)
 
-`lib/scripts/build-web.sh` compila el cliente a WASM y se despliega en Cloudflare Pages desde `.github/workflows/deploy-pages.yml` (producción al mergear a `iso-rust`, una URL de vista previa por PR; `netlify.toml` sigue como alternativa).
+`lib/scripts/build-web.sh` compila el cliente a WASM y se despliega en Cloudflare (Worker `armada` con assets estáticos, `wrangler.jsonc`) desde `.github/workflows/deploy-cloudflare.yml` (producción al mergear a `iso-rust`, una URL de vista previa por PR; `netlify.toml` sigue como alternativa).
 
 ### Probar sin teclado
 
