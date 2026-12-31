@@ -87,6 +87,15 @@ pub(crate) fn opening(saved: Option<&serde_json::Value>, skips: bool) -> Guide {
     }
 }
 
+/// The tool family the shop rows of `step` are about, if the step buys one.
+const fn tool_of(step: GuideStep) -> Option<ToolKind> {
+    match step {
+        GuideStep::Tool => Some(ToolKind::Axe),
+        GuideStep::Pickaxe => Some(ToolKind::Pickaxe),
+        _ => None,
+    }
+}
+
 /// How long a menu stays in view before the guide points at the way out of it.
 const LEAVE_MS: f64 = 3500.0;
 
@@ -361,11 +370,7 @@ impl Game {
     /// The click the step of a gadget asks for now, with the words that go with it; none when it is not asked.
     pub(super) fn gadget_click(&self, size: (f32, f32)) -> Option<(Rect, &'static str)> {
         let step = self.guide.guide.step?;
-        if let Some(shop) = self
-            .shop
-            .as_ref()
-            .filter(|shop| !shop_serves(step, shop.kind))
-        {
+        if let Some(shop) = self.shop.as_ref().filter(|shop| self.shop_done(step, shop)) {
             let rows = self.shop_rows().len();
             let layout = ShopLayout::new(size.0, size.1, rows, shop.cursor);
             let open = self.coaching() && !self.toasts.clears_hud();
@@ -459,6 +464,64 @@ impl Game {
     /// Whether the guide keeps the destroy button of `ship` or of a tower hidden: always for towers.
     pub(crate) fn guide_locks_raze(&self, ship: bool) -> bool {
         !ship && self.guide.guide.step.is_some()
+    }
+
+    /// Whether there is nothing left to do in `shop` for `step`: not its shop, or nothing more to sell.
+    fn shop_done(&self, step: GuideStep, shop: &crate::shop::Shop) -> bool {
+        let sold = step == GuideStep::Sell
+            && shop.tab == crate::shop::Tab::Sell
+            && self.shop_rows().is_empty();
+        sold || !shop_serves(step, shop.kind)
+    }
+
+    /// The tab of the open shop the guide keeps out of sight: the one that is not what the step asks.
+    pub(crate) fn guide_hidden_tab(&self) -> Option<crate::shop::Tab> {
+        use crate::shop::Tab;
+        let step = self.guide.guide.step?;
+        match (step, self.shop.as_ref()?.kind) {
+            (GuideStep::Sell, MerchantKind::Market) => Some(Tab::Buy),
+            (GuideStep::Tool | GuideStep::Pickaxe, MerchantKind::Smithy) => Some(Tab::Upgrade),
+            _ => None,
+        }
+    }
+
+    /// Whether the guide leaves `row` of the shop in view: while it buys a tool, only that tool's.
+    pub(crate) fn guide_shows_row(&self, row: &crate::shop::ShopRow) -> bool {
+        let Some(kind) = self.guide.guide.step.and_then(tool_of) else {
+            return true;
+        };
+        match &row.action {
+            crate::shop::RowAction::Buy { tool } => {
+                self.items.tool(tool).is_some_and(|tool| tool.kind == kind)
+            }
+            _ => true,
+        }
+    }
+
+    /// Keeps of the build list only what the step builds: its shelf, and in it only what it asks for.
+    pub(crate) fn guide_focus(&self, rows: Vec<BuildRow>) -> Vec<BuildRow> {
+        let Some(step) = self.guide.guide.step.filter(|step| step.by_clicks()) else {
+            return rows;
+        };
+        let gadgets = self
+            .building
+            .groups()
+            .iter()
+            .position(|group| group.id == GADGETS)
+            .map(|at| RowTake::Open(at + 1));
+        let wanted: Vec<RowTake> = match step {
+            GuideStep::Build => vec![
+                RowTake::Open(0),
+                RowTake::Place(Plan::Defence(StructureKind::DartTower)),
+            ],
+            _ => gadgets
+                .into_iter()
+                .chain([RowTake::Craft(gadget_of(step).to_owned())])
+                .collect(),
+        };
+        rows.into_iter()
+            .filter(|row| wanted.contains(&row.take))
+            .collect()
     }
 
     /// Whether the guide lets the player see and open a merchant of `kind` now: only the one its step leads to.

@@ -636,7 +636,7 @@ impl Game {
         let under = iso::player::physics::get_player_column(self.hero_point());
         let carries = |tool: &str| self.carried.toolbelt.count(tool) > 0;
         let row = |kind| build_row(kind, &self.combat.catalog, purse, sprite);
-        match self.combat.shelf.open {
+        let rows = match self.combat.shelf.open {
             None => self.hide_gadget_about(shelf_rows(
                 &self.building,
                 (
@@ -664,7 +664,8 @@ impl Game {
                     .map(|entry| entry_row((group, allowed), entry, purse, (sprite, carries)))
                     .collect()
             }
-        }
+        };
+        self.guide_focus(rows)
     }
 
     /// The shelf and the name of everything the player could build where they are.

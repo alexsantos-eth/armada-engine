@@ -187,10 +187,14 @@ impl Game {
 
     /// The rows of the tab the open shop is on; empty when it is closed.
     pub(crate) fn shop_rows(&self) -> Vec<ShopRow> {
-        self.shop
+        let rows = self
+            .shop
             .as_ref()
             .map(|shop| crate::shop::rows(shop.tab, &self.shop_stock()))
-            .unwrap_or_default()
+            .unwrap_or_default();
+        rows.into_iter()
+            .filter(|row| self.guide_shows_row(row))
+            .collect()
     }
 
     /// The merchant the player is next to, from the chunks around them.
@@ -313,6 +317,9 @@ impl Game {
     }
 
     fn press_shop(&mut self, key: ShopKey) {
+        if matches!(key, ShopKey::Tab(tab) if self.guide_hidden_tab() == Some(tab)) {
+            return;
+        }
         let len = self.shop_rows().len();
         let Some(shop) = self.shop.as_mut() else {
             return;
@@ -326,12 +333,14 @@ impl Game {
 
     /// A press of the pointer while the shop is up: tabs switch, the close button closes.
     fn click_shop(&mut self, x: f32, y: f32) {
+        let hidden = self.guide_hidden_tab();
         let rows = self.shop_rows();
         let Some(shop) = self.shop.as_mut() else {
             return;
         };
         let layout = ShopLayout::new(screen_width(), screen_height(), rows.len(), shop.cursor);
         match click_for(layout.hit(x, y, rows.len()), shop.cursor) {
+            Click::Switch(tab) if hidden == Some(tab) => {}
             Click::Switch(tab) => {
                 shop.press(ShopKey::Tab(tab), rows.len());
                 self.shop_pressed = Some(shop.resolve(tab));
@@ -393,6 +402,7 @@ impl Game {
             cursor: shop.cursor,
             rows: self.shop_rows(),
             pressed: self.shop_pressed,
+            hidden: self.guide_hidden_tab(),
         })
     }
 
