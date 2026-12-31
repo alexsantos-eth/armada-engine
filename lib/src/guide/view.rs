@@ -45,6 +45,8 @@ pub(crate) struct GuideView {
     found: Option<(GridPoint, i32)>,
     /// Real milliseconds the click the compass step asks for has been the same one, and which it is.
     pub(crate) click_ms: f64,
+    /// Milliseconds the menu in view has been open.
+    menu_ms: f64,
     click: Option<&'static str>,
     /// Whether the player has opened the clock's dial during its last step.
     clock_seen: bool,
@@ -61,6 +63,7 @@ impl GuideView {
             look_ms: 0.0,
             found: None,
             click_ms: 0.0,
+            menu_ms: 0.0,
             click: None,
             clock_seen: false,
             coach: super::coach::Coach::default(),
@@ -249,6 +252,13 @@ impl Game {
         let size = (screen_width(), screen_height());
         let seeing = self.guide.guide.step == Some(GuideStep::OpenClock);
         self.guide.clock_seen |= seeing && self.clay_hud.clock_open;
+        let menu =
+            self.shop.is_some() || self.clay_hud.inventory_open || self.combat.owned.menu.is_some();
+        self.guide.menu_ms = if menu {
+            self.guide.menu_ms + frame_ms
+        } else {
+            0.0
+        };
         let click = self.gadget_click(size).map(|(_, key)| key);
         if click == self.guide.click {
             self.guide.click_ms += frame_ms;
@@ -564,22 +574,14 @@ impl Game {
         self.click_key().is_some()
     }
 
-    /// The note of the click asked now: a way out of a menu waits `LEAVE_MS` so the player can look.
+    /// The note of the click asked now: a way out of a menu shows once the menu has been open `LEAVE_MS`.
     fn click_key(&self) -> Option<&'static str> {
-        self.guide
-            .click
-            .filter(|key| !is_leave(key) || self.guide.click_ms >= LEAVE_MS)
-    }
-
-    /// How long the glove has been asking for the click shown, for its animation.
-    pub(crate) fn click_age_ms(&self, key: &str) -> f64 {
-        let wait = if is_leave(key) { LEAVE_MS } else { 0.0 };
-        (self.guide.click_ms - wait).max(0.0)
+        self.guide.click.filter(|key| self.click_ready(key))
     }
 
     /// Whether the click `key` is shown yet.
     pub(crate) fn click_ready(&self, key: &str) -> bool {
-        !is_leave(key) || (self.guide.click == Some(key) && self.guide.click_ms >= LEAVE_MS)
+        !is_leave(key) || self.guide.menu_ms >= LEAVE_MS
     }
 
     /// Whether nothing else asks for the player's attention, so the guide may point at the screen.

@@ -284,7 +284,7 @@ impl Game {
             if !self.click_ready(key) {
                 return None;
             }
-            return glove_show(Gesture::Tap(rect), self.click_age_ms(key), stage);
+            return glove_show(Gesture::Tap(rect), self.guide.click_ms, stage);
         }
         let lesson = self.lesson_shown()?;
         glove_show(
