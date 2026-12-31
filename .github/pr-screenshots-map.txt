@@ -75,6 +75,9 @@ lib/crates/iso/src/camera/*         | pr-player-focus pr-intro-open
 lib/src/game/camera_rig*            | pr-player-focus pr-intro-open
 lib/src/game/intro*                 | pr-intro-open pr-intro-wide
 lib/src/game/mode_choice*           | pr-loading-modes
+lib/src/game/mode_choice*           | pr-paused-menu pr-paused-linked pr-sign-in
+lib/src/ui/signin_draw*             | pr-sign-in
+lib/src/save/cloud*                 | pr-sign-in
 
 # Harvest, items, drops, economy
 lib/src/harvest/*                   | pr-harvest pr-harvest-drops pr-harvest-juice pr-drop-outline pr-chop-tools

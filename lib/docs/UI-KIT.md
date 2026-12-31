@@ -66,7 +66,7 @@ Toda superficie con contorno es `.ac-hand` más un relleno: `.ac-paper`, `.ac-cr
 | Globo de cómic | `.ac-bubble`, `__body`, `__tail`, `__amount`, `__icon`; `.is-warning`, `.is-in`, `.is-out` | `ArmadaUI.bubble(capa, { x, y, amount, item, name, text, warning, ms })` |
 | Botón de acción | `.ac-action`, `__icon`, `__label`, `__key`; `.is-pressed`, `.is-working` | `ArmadaUI.actionButton({ verb, tool, key })`, `ArmadaUI.setAction(btn, { verb, tool })`, `ArmadaUI.holdButton(btn, onChange, { refocus })` |
 | Progreso de cosecha | `.ac-progress`, `__fill`; `--ac-progress-share` de 0 a 1; `__fill--life` (vida, roja) y `__fill--xp` (experiencia, azul) | — |
-| Icono (objeto) | `.ac-object` sobre un `<img>` de `content/ui/items/<id>.png`; lado `--ac-object`; `.is-pressed` lo oscurece. Construir `place`, `place_off`, `cancel`, `swap`; lo construido `raise`, `raze`; cerrar `close`; páginas `page_less`, `page_more`; aviso con número `alert`; estados junto a la vida `ail_burn`, `ail_venom`, `ail_daze`; reloj `sun`, `moon`; mapa `pin` | — |
+| Icono (objeto) | `.ac-object` sobre un `<img>` de `content/ui/items/<id>.png`; lado `--ac-object`; `.is-pressed` lo oscurece. Construir `place`, `place_off`, `cancel`, `swap`; guardar (disco) `save`; lo construido `raise`, `raze`; cerrar `close`; páginas `page_less`, `page_more`; aviso con número `alert`; estados junto a la vida `ail_burn`, `ail_venom`, `ail_daze`; reloj `sun`, `moon`; mapa `pin` | — |
 | Contorno de la casilla | `.ac-cell`, `--taken` | — |
 | Número volador | `.ac-fly`, `__icon` | `ArmadaUI.fly({ from: {x, y}, to: elemento, amount, item, onLand })` |
 | Golpe | `.ac-hit` | `ArmadaUI.hit(el)` |

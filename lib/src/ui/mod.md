@@ -182,3 +182,9 @@ Cómo se escribe cualquier texto que pueda no caber: **primero más líneas, des
 - La mochila se sacude con `motion::shake_angle` mientras `ClayHud::news` lo pide (algo nuevo que construir, [`combat`](../combat/mod.md)).
 - `menu_draw.rs` — `draw_maker_menu` pinta los menús del editor `/maker` (engranaje, panel, fichas, fichas con la vista previa del sprite, campo de búsqueda, interruptores y teclas) desde los `Widget` que dispone `maker::menu`, con las piezas `gear`, `hotbar`, `shop_row*`, `slot*`, `field*`, `switch_*`, `key*` y `close` del kit; la vista previa sale del atlas con `SpriteAtlas::draw`. Sin kit cae a rectángulos simples.
 - `toast_draw.rs` — `draw_toasts` las pinta de arriba abajo, centradas, con las piezas `toast` (crema) y `toast_warning` (roja) del kit. Un texto largo ocupa hasta tres líneas y la nota crece con él (`toast_height`). Hoy las usa la tienda al vender y comprar.
+
+### `signin_draw.rs`
+
+- [`SignInChoice`](signin_draw.rs), [`SignInPicker`](signin_draw.rs) — Lo que se elige en el diálogo de Google (continuar o «Ahora no») y quien lo lee: un toque cuenta si empieza y acaba en el mismo botón.
+- [`draw_sign_in`](signin_draw.rs) — Pinta el diálogo (`shop_row` de panel, `key_accent` y `key` de botones) en lugar de los botones del menú principal, cuando el jugador toca la cuenta de invitado o el disco.
+- El inicio (`loading.rs`) suma «Continuar» (arriba de la pila, con `key_accent`), y con guardado online la línea de la cuenta y su botón arriba (`ModeSet`, `Mode::Account`: «Cerrar sesión» con cuenta, «Cuenta de invitado» de invitado) y, solo de invitado, el disco (`save`, `save_pressed`, un objeto de Blender `vox_icons.py: save`) a su lado (`Mode::Save`).

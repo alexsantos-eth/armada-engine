@@ -404,6 +404,24 @@ impl Game {
         self.forage.step(at, &mut self.drops, content, &spot_at);
     }
 
+    /// Writes the game to its save now.
+    pub(crate) fn write_save(&mut self) {
+        sync_manager_to_archive(&mut self.manager, &mut self.archive);
+        save_archive(
+            &self.archive,
+            self.world_seed,
+            crate::save::SavedSystems {
+                carried: &self.carried,
+                wallet: &self.wallet,
+                drops: &self.drops,
+                combat: (&self.combat.fight, &self.combat.catalog),
+                guide: &self.guide.guide,
+            },
+        );
+        self.unsaved_changes = false;
+        self.last_save = get_time();
+    }
+
     /// The settings of the controls, while they are open.
     fn tuning(&self) -> Option<controls::ControlsMenu> {
         self.mode_choice.and_then(|choice| choice.settings)
@@ -417,20 +435,7 @@ impl Game {
         }
         let save_requested = self.persists && self.tuning().is_none() && controls::saves();
         if save_requested {
-            sync_manager_to_archive(&mut self.manager, &mut self.archive);
-            save_archive(
-                &self.archive,
-                self.world_seed,
-                crate::save::SavedSystems {
-                    carried: &self.carried,
-                    wallet: &self.wallet,
-                    drops: &self.drops,
-                    combat: (&self.combat.fight, &self.combat.catalog),
-                    guide: &self.guide.guide,
-                },
-            );
-            self.unsaved_changes = false;
-            self.last_save = get_time();
+            self.write_save();
             self.audio.play(SoundEvent::Save);
         }
 
@@ -477,11 +482,19 @@ impl Game {
         };
         let mut input = input;
         let (screen_w, screen_h) = (screen_width(), screen_height());
+        let signed = self
+            .mode_choice
+            .as_mut()
+            .and_then(|choice| choice.ask(|picker| picker.read(screen_w, screen_h)));
+        if signed == Some(crate::ui::SignInChoice::Google) {
+            self.mode_choice = None;
+            self.write_save();
+            crate::save::cloud_login();
+        }
         let picked = self.mode_choice.as_mut().and_then(|choice| {
             choice.tune(|menu| menu.update(screen_w, screen_h));
-            choice.advance(frame_ms, |picker| {
-                picker.read(screen_w, screen_h, !touching)
-            })
+            let set = choice.set(!touching);
+            choice.advance(frame_ms, |picker| picker.read(screen_w, screen_h, set))
         });
         match picked {
             Some(crate::ui::Mode::Survival) => {
@@ -489,6 +502,19 @@ impl Game {
                 self.intro = Some(crate::game::intro::Intro::new());
             }
             Some(crate::ui::Mode::Creative) => crate::touch::open_maker(),
+            Some(crate::ui::Mode::Continue) => self.mode_choice = None,
+            Some(crate::ui::Mode::Account) => {
+                if crate::save::cloud_status() == crate::save::CloudStatus::Linked {
+                    crate::save::cloud_logout();
+                } else if let Some(choice) = self.mode_choice.as_mut() {
+                    choice.open_sign_in();
+                }
+            }
+            Some(crate::ui::Mode::Save) => {
+                if let Some(choice) = self.mode_choice.as_mut() {
+                    choice.open_sign_in();
+                }
+            }
             Some(crate::ui::Mode::Settings) | None => {}
         }
         if let Some(intro) = self.intro.as_mut() {
@@ -744,20 +770,7 @@ impl Game {
 
         let quitting = is_quit_requested();
         if self.persists && should_save_on_quit(self.unsaved_changes, quitting) {
-            sync_manager_to_archive(&mut self.manager, &mut self.archive);
-            save_archive(
-                &self.archive,
-                self.world_seed,
-                crate::save::SavedSystems {
-                    carried: &self.carried,
-                    wallet: &self.wallet,
-                    drops: &self.drops,
-                    combat: (&self.combat.fight, &self.combat.catalog),
-                    guide: &self.guide.guide,
-                },
-            );
-            self.unsaved_changes = false;
-            self.last_save = get_time();
+            self.write_save();
         }
         if quitting {
             return None;

@@ -517,9 +517,14 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
         if let Some(choice) = game.mode_choice {
             crate::ui::draw_fade(game.loading_backdrop.as_ref(), choice.veil());
             if let Some(skin) = game.clay_skin.as_ref() {
-                match &choice.settings {
-                    Some(menu) => crate::ui::draw_controls(skin, menu),
-                    None => crate::ui::draw_modes(skin, !game.touch.visible()),
+                match (&choice.settings, &choice.signin) {
+                    (Some(menu), _) => crate::ui::draw_controls(skin, menu),
+                    (None, Some(_)) => crate::ui::draw_sign_in(skin),
+                    (None, None) => crate::ui::draw_modes(
+                        skin,
+                        choice.set(!game.touch.visible()),
+                        crate::save::cloud_email().as_deref(),
+                    ),
                 }
             }
         }

@@ -9,7 +9,7 @@ El reparto es el de siempre: aquí viven las decisiones, probadas sin ventana; e
 ([`src/testbed/`](../../../../src/testbed/mod.md)) lee el archivo, lleva a cabo cada fotograma y
 escribe los PNG. La guía de uso en español está en [docs/TESTBED.md](../../../../docs/TESTBED.md).
 
-`modes` y `settings` mantienen en pantalla la elección de modo y la configuración de las teclas.
+`modes` y `settings` mantienen en pantalla la elección de modo y la configuración de las teclas; `signIn`, el diálogo que ofrece entrar con Google; `paused`, el menú al que vuelve el juego tras la guía.
 
 Tres decisiones que no son obvias:
 

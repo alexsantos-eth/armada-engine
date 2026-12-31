@@ -819,7 +819,12 @@ impl Game {
             shop_pressed: None,
             menu_blur: 0.0,
             held_share,
-            mode_choice: if scene.is_some_and(|scene| scene.settings) {
+            mode_choice: if let Some(how) = scene.and_then(|scene| scene.paused.as_deref()) {
+                crate::save::preview_cloud(how);
+                Some(crate::game::mode_choice::ModeChoice::held_paused())
+            } else if scene.is_some_and(|scene| scene.sign_in) {
+                Some(crate::game::mode_choice::ModeChoice::held_sign_in())
+            } else if scene.is_some_and(|scene| scene.settings) {
                 Some(crate::game::mode_choice::ModeChoice::held_settings())
             } else if scene.is_some_and(|scene| scene.modes) {
                 Some(crate::game::mode_choice::ModeChoice::held())

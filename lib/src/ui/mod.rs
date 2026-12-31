@@ -20,6 +20,7 @@ mod pack_draw;
 mod scrim;
 mod sheet;
 mod shop;
+mod signin_draw;
 mod skin;
 mod slice;
 mod space;
@@ -39,7 +40,7 @@ pub(crate) use hud::ClayHud;
 pub(crate) use keys_draw::{MICE, draw_keys};
 pub(crate) use layout::HudLayout;
 pub(crate) use loading::{
-    LoadingScreen, Mode, ModePicker, TAP, draw_fade, draw_hold, draw_modes, pressed_point,
+    LoadingScreen, Mode, ModePicker, ModeSet, TAP, draw_fade, draw_hold, draw_modes, pressed_point,
     released_point,
 };
 pub(crate) use menu_draw::draw_maker_menu;
@@ -48,6 +49,7 @@ pub(crate) use owned_draw::{draw_levels, draw_owned};
 pub(crate) use pack::{PackLayout, PackTab};
 pub(crate) use scrim::draw_scrim;
 pub(crate) use shop::{GoalView, draw_market_marks, draw_shop, draw_wallet};
+pub(crate) use signin_draw::{SignInChoice, SignInPicker, draw_sign_in};
 pub(crate) use skin::{ClaySkin, join_in_groups};
 pub(crate) use space::{SpaceLayout, UiSpace};
 pub(crate) use space_draw::{draw_space_hud, space_layout};
