@@ -16,7 +16,7 @@ viven en `assets/` como cualquier otro sprite.
   con los generadores de `artifacts/`) y nunca a mano en `content/`.
 - **`lib/data/` son los catálogos del juego, escritos a mano**: `entities.json`, `biomes.json`, `items.json`,
   `economy.json`, `combat.json`, `building.json`, `settlements.json` y `wfc.json`. El motor los incluye con `include_str!`.
-- **`lib/content/` solo tiene empaquetados y salidas**, todo regenerable y commiteado (Netlify no regenera
+- **`lib/content/` solo tiene empaquetados y salidas**, todo regenerable y commiteado (el despliegue no regenera
   nada): `images/` (atlas, normales, hojas, `cloud-shadow.png`), `json/` (`assets.manifest.json` y
   `entity-parts.json`), `volumes/`, `ui/` (`export-ui.cjs`), `sounds/` (`tools/sound-export`) y `fonts/`
   (copia de `assets/fonts/`). No se edita: se vuelve a generar.
@@ -322,7 +322,7 @@ Cuando el arte crezca:
 - Las hojas de animación pesan más que el atlas y cada una es su textura: una herramienta, un ayudante o un
   enemigo nuevo suma memoria aunque el atlas no se mueva.
 
-El atlas y `content/` están commiteados: Netlify no regenera nada. Si cambias un sprite o un
+El atlas y `content/` están commiteados: el despliegue no regenera nada. Si cambias un sprite o un
 modelo, regenera el atlas, commitea `atlas.png` + manifiesto y recompila (`cargo build`): el
 binario lleva el manifiesto dentro, y con un atlas nuevo y un binario viejo los sprites salen
 recortados.

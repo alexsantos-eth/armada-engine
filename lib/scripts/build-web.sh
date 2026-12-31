@@ -1,16 +1,15 @@
 #!/usr/bin/env bash
 # Builds the browser version of the Rust client and assembles the static site
-# that gets published (the build of .github/workflows/deploy-cloudflare.yml and netlify.toml, and the one to serve locally).
+# that gets published (the build of .github/workflows/deploy-cloudflare.yml, and the one to serve locally).
 #
-# It needs no Node and no Python: only rustup and cargo, which Netlify's build
-# image preinstalls. The asset atlas is NOT rebuilt here, because that needs
+# It needs no Node and no Python: only rustup and cargo. The asset atlas is NOT rebuilt here, because that needs
 # python3 with cairosvg and the native pack_atlas binary (see build-atlas.sh);
 # content/ is committed instead, and this script just copies it.
 #
 # Steps:
 #   1. Install the toolchain rust-toolchain.toml pins, with its wasm32 target.
-#      Netlify ships rustup and cargo but no toolchain at all, so this is what
-#      makes the build work there; locally it is a no-op.
+#      A fresh runner has rustup but no pinned toolchain, so this is what makes the
+#      build work there; locally it is a no-op.
 #   2. Compile the client to WebAssembly (release, locked).
 #   3. Copy the loader page, its adapter, the UI kit (web/ui/), content/, the .wasm and the
 #      PWA files (manifest.json, sw.js, icons/, splash/) into the output directory.
