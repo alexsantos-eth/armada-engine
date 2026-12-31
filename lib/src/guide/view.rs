@@ -579,7 +579,7 @@ impl Game {
 
     /// Whether the click `key` is shown yet.
     pub(crate) fn click_ready(&self, key: &str) -> bool {
-        !is_leave(key) || self.guide.click_ms >= LEAVE_MS
+        !is_leave(key) || (self.guide.click == Some(key) && self.guide.click_ms >= LEAVE_MS)
     }
 
     /// Whether nothing else asks for the player's attention, so the guide may point at the screen.
