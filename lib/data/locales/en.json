@@ -518,7 +518,8 @@
       "clock": "Tap the clock to see the time"
     },
     "ship": "Walk up to your ship: mend it or scrap it",
-    "sell": "Pick things up and sell them at the village stall",
+    "collect": "Gather things from the world until they are worth an axe",
+    "sell": "Take what you gathered to the village stall and sell it",
     "wood": "Chop %{amount} logs with the axe for the compass",
     "fiber": "Gather %{amount} grass for the compass",
     "compass": "Now build a compass: backpack, Build, Gadgets",

@@ -518,7 +518,8 @@
       "clock": "Toca el reloj para ver la hora"
     },
     "ship": "Acércate a tu nave: mejórala o desguázala",
-    "sell": "Recoge cosas y véndelas en el puesto del poblado",
+    "collect": "Recoge cosas del mundo hasta juntar lo que vale un hacha",
+    "sell": "Lleva lo que juntaste al puesto del poblado y véndelo",
     "wood": "Corta %{amount} troncos con el hacha para la brújula",
     "fiber": "Junta %{amount} de hierba para la brújula",
     "compass": "Ahora construye una brújula: mochila, Construir, Aparatos",

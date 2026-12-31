@@ -1,5 +1,5 @@
 use iso::combat::{StructureKind, affords};
-use iso::economy::{MerchantKind, next_goal};
+use iso::economy::{MerchantKind, next_goal, sale_worth};
 use iso::entities::Entity;
 use iso::entities::crash_site::CRASHED_SHIP;
 use iso::guide::{Guide, GuideFacts, GuideStep, Lessons, saved_guide};
@@ -93,7 +93,8 @@ pub(crate) const fn goal_of(step: GuideStep) -> Option<Goal> {
         GuideStep::Ship => Some(Goal::Ship),
         GuideStep::Sell => Some(Goal::Merchant(MerchantKind::Market)),
         GuideStep::Tool => Some(Goal::Merchant(MerchantKind::Smithy)),
-        GuideStep::Clock
+        GuideStep::Collect
+        | GuideStep::Clock
         | GuideStep::OpenClock
         | GuideStep::Pickaxe
         | GuideStep::Stone
@@ -128,7 +129,7 @@ const fn gadget_of(step: GuideStep) -> &'static str {
 const fn icon_of(step: GuideStep) -> &'static str {
     match step {
         GuideStep::Ship => "aileron",
-        GuideStep::Sell => "mushroom",
+        GuideStep::Collect | GuideStep::Sell => "mushroom",
         GuideStep::Tool => "flint_axe",
         GuideStep::Clock | GuideStep::OpenClock => "clock",
         GuideStep::Pickaxe => "stone_pickaxe",
@@ -187,6 +188,10 @@ impl Game {
         let first = self.combat.catalog.level(StructureKind::DartTower, 1);
         GuideFacts {
             ship_seen: self.combat.owned.ship_seen,
+            gathered: goal.as_ref().is_none_or(|goal| {
+                let worth = sale_worth(&self.economy, &self.market, &self.carried.inventory);
+                self.wallet.coins() + worth >= u64::from(goal.coins)
+            }),
             rich: goal.is_none_or(|goal| self.wallet.coins() >= u64::from(goal.coins)),
             tooled: self
                 .carried
@@ -401,6 +406,11 @@ impl Game {
             Some(at) => Some((*pack.build_rows.get(at)?, key)),
             None => Some((pack.build_more, "guide.gadget_click.more")),
         }
+    }
+
+    /// Whether the guide asks the player only to gather: no shop shows nor opens meanwhile.
+    pub(crate) fn guide_gathers(&self) -> bool {
+        self.guide.guide.step == Some(GuideStep::Collect)
     }
 
     /// Whether the build list leaves out the entry `entry`: the guide has not come to the clock yet.

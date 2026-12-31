@@ -1,5 +1,5 @@
 use crate::economy::{EconomyCatalog, Market};
-use crate::inventory::Carried;
+use crate::inventory::{Carried, Inventory};
 
 /// The next upgrade worth saving for: a tool the player lacks, with what it costs on this planet.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -28,6 +28,19 @@ pub fn next_goal(economy: &EconomyCatalog, market: &Market, carried: &Carried) -
             })
         })
         .min_by(|a, b| a.coins.cmp(&b.coins).then_with(|| a.tool.cmp(&b.tool)))
+}
+
+/// The coins the whole backpack would fetch at `market`.
+pub fn sale_worth(economy: &EconomyCatalog, market: &Market, inventory: &Inventory) -> u64 {
+    inventory
+        .slots()
+        .iter()
+        .flatten()
+        .filter_map(|stack| {
+            let price = market.sell_price(economy, &stack.item)?;
+            Some(u64::from(price) * u64::from(stack.count))
+        })
+        .sum()
 }
 
 #[cfg(test)]

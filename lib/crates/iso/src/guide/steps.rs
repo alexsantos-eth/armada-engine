@@ -11,7 +11,9 @@ pub const GUIDE_WAITS: u32 = 20 * 60 * 6;
 pub enum GuideStep {
     /// Look at the ship and choose what to do with it.
     Ship,
-    /// Sell something at the market.
+    /// Gather things until they are worth an axe, away from the shops.
+    Collect,
+    /// Sell them at the market.
     Sell,
     /// Buy an axe at the smithy.
     Tool,
@@ -42,8 +44,9 @@ pub enum GuideStep {
 }
 
 /// Every step, in order.
-pub const GUIDE_STEPS: [GuideStep; 15] = [
+pub const GUIDE_STEPS: [GuideStep; 16] = [
     GuideStep::Ship,
+    GuideStep::Collect,
     GuideStep::Sell,
     GuideStep::Tool,
     GuideStep::Pickaxe,
@@ -65,6 +68,8 @@ pub const GUIDE_STEPS: [GuideStep; 15] = [
 pub struct GuideFacts {
     /// They have seen what can be done with the ship, or destroyed it.
     pub ship_seen: bool,
+    /// What they carry, sold, would pay for a first tool.
+    pub gathered: bool,
     /// Their coins pay for a first tool.
     pub rich: bool,
     /// They carry an axe.
@@ -100,6 +105,7 @@ impl GuideStep {
     pub const fn key(self) -> &'static str {
         match self {
             Self::Ship => "ship",
+            Self::Collect => "collect",
             Self::Sell => "sell",
             Self::Tool => "tool",
             Self::ClockWood => "clock_wood",
@@ -121,6 +127,9 @@ impl GuideStep {
     const fn done(self, facts: GuideFacts) -> bool {
         match self {
             Self::Ship => facts.ship_seen || facts.tooled || facts.built || facts.held,
+            Self::Collect => {
+                facts.gathered || facts.rich || facts.tooled || facts.built || facts.held
+            }
             Self::Sell => facts.rich || facts.tooled || facts.built || facts.held,
             Self::Tool => facts.tooled || facts.built || facts.held,
             Self::ClockWood => facts.clock_lumbered || facts.clocked,
