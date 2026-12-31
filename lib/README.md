@@ -214,11 +214,12 @@ como un tirón, y de eso se encargan las dos piezas que `adapter.js` añade al b
   argumento `--fresh` hace lo mismo: borra `saves/iso_save.json` junto al CWD (o en la carpeta
   `Application Support` de un `.app`) y tira la semilla del reloj. Una partida anterior a la
   semilla guardada se reabre con la semilla por defecto.
-- **'Fresh' por defecto (`FLUSH`, `?keep`).** Cada ejecución arranca un mundo nuevo, con una semilla del
-  reloj (`save::clock_seed`), y no carga ni guarda partida, sin importar la ruta (`save::flush_requested`
-  y el `keeps_save` del arranque de `game::state`). Para conservar la partida: en nativo, `FLUSH=0`
-  (también `false`, `off` o `no`); en la web, `?keep` en la URL (`web/adapter.js` deja `saves/iso_flush`
-  en `0` o `1` antes de arrancar). El editor y las corridas guionizadas no cambian.
+- **Guardado por defecto (`FLUSH`, `?flush`).** La partida se carga y se guarda sola. Para un mundo
+  desechable, con una semilla del reloj (`save::clock_seed`), que no carga ni guarda partida, sin
+  importar la ruta (`save::flush_requested` y el `keeps_save` del arranque de `game::state`): en nativo,
+  `FLUSH=1` (también `true`, `on` o `yes`); en la web, `?flush` en la URL (`web/adapter.js` deja
+  `saves/iso_flush` en `1` o `0` antes de arrancar). En la web, con `web/cloud-config.js` relleno, la
+  partida también se sincroniza con Supabase (`web/cloud-save.js`). El editor y las corridas guionizadas no cambian.
 
 ## Preparar despliegue
 

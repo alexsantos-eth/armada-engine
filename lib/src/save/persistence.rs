@@ -9,10 +9,10 @@ const FRESH_SEED_KEY: &str = "saves/iso_fresh_seed";
 /// The argument that starts a native run on a fresh world: no save, a new seed.
 #[cfg(any(not(target_arch = "wasm32"), test))]
 const FRESH_FLAG: &str = "--fresh";
-/// The environment variable that turns fresh mode off for a native run (`FLUSH=0`).
+/// The environment variable that turns fresh mode on for a native run (`FLUSH=1`).
 #[cfg(any(not(target_arch = "wasm32"), test))]
 const FLUSH_VAR: &str = "FLUSH";
-/// Where `web/adapter.js` leaves `0` when the page asked to keep the save (`?keep`), `1` otherwise.
+/// Where `web/adapter.js` leaves `1` when the page asked for a fresh world (`?flush`), `0` otherwise.
 #[cfg(target_arch = "wasm32")]
 const FLUSH_KEY: &str = "saves/iso_flush";
 
@@ -157,17 +157,17 @@ pub fn boot_seed(scene: Option<u64>, fresh: Option<u64>, saved: Option<u64>, def
     scene.or(fresh).or(saved).unwrap_or(default)
 }
 
-/// Whether a flush setting leaves fresh mode on: everything but an explicit `0`, `false`, `off` or `no` does.
+/// Whether a flush setting turns fresh mode on: only an explicit `1`, `true`, `on` or `yes` does.
 fn flush_setting(value: Option<&str>) -> bool {
-    !matches!(
+    matches!(
         value
             .map(|value| value.trim().to_ascii_lowercase())
             .as_deref(),
-        Some("0" | "false" | "off" | "no")
+        Some("1" | "true" | "on" | "yes")
     )
 }
 
-/// Whether the run is in fresh mode, which is the default: the game boots a new world and writes nothing.
+/// Whether the run is in fresh mode, which is opt-in: the game boots a new world and writes nothing.
 pub fn flush_requested() -> bool {
     #[cfg(not(target_arch = "wasm32"))]
     {
