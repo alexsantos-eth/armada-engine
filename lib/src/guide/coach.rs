@@ -280,8 +280,11 @@ impl Game {
             size,
             finger: stick.active.then_some(stick.center),
         };
-        if let Some((rect, _)) = self.gadget_click(size) {
-            return glove_show(Gesture::Tap(rect), self.guide.click_ms, stage);
+        if let Some((rect, key)) = self.gadget_click(size) {
+            if !self.click_ready(key) {
+                return None;
+            }
+            return glove_show(Gesture::Tap(rect), self.click_age_ms(key), stage);
         }
         let lesson = self.lesson_shown()?;
         glove_show(

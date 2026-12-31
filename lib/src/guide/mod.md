@@ -47,3 +47,4 @@ Las **lecciones** ([`iso::guide::Lesson`](../../crates/iso/src/guide/mod.md)) en
 - **Mejorar torres** (`Upgrade`, tras `Build`): el guante señala el botón de mejorar sobre la torre y luego la X de sus niveles (`upgrade_click`); acaba al cerrar el diálogo. Mientras dura la guía las torres no muestran destruir (`guide_locks_raze`); la nave conserva sus botones. En `OpenClock` solo se guía a abrir el reloj; el paso acaba al cerrarlo el jugador.
 - **Salir de una tienda** (`shop_serves`): con una tienda abierta que no es donde se hace el paso (vender en el mercado, comprar el hacha en la herrería), el guante señala su X (`close_shop`).
 - **Salir de la mochila**: con la mochila abierta en un paso que no guía por clics, el guante señala su X (`close_pack`).
+- Las señales para salir de un menú (`close_shop`, `close_pack`, `close_levels`) esperan unos segundos (`LEAVE_MS`) para que el jugador vea el menú antes del guante y la nota.
