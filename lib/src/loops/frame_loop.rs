@@ -519,7 +519,11 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
             if let Some(skin) = game.clay_skin.as_ref() {
                 match &choice.settings {
                     Some(menu) => crate::ui::draw_controls(skin, menu),
-                    None => crate::ui::draw_modes(skin, !game.touch.visible()),
+                    None => crate::ui::draw_modes(
+                        skin,
+                        crate::ui::ModeSet::new(!game.touch.visible(), crate::save::cloud_status()),
+                        crate::save::cloud_email().as_deref(),
+                    ),
                 }
             }
         }

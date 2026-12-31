@@ -203,6 +203,8 @@ pub(crate) struct Game {
     pub(crate) market: iso::economy::Market,
     /// The shop the player has open, if any; never saved.
     pub(crate) shop: Option<crate::shop::Shop>,
+    /// The dialog that offers to sign in with Google, while it is open.
+    pub(crate) sign_in: Option<crate::ui::SignInPicker>,
     /// The shop tab a press just switched to, drawn sunk until the pointer is let go: the list changes size.
     pub(crate) shop_pressed: Option<crate::shop::Tab>,
     /// Pixels of blur behind an open menu this frame (see `rendering::backdrop`).
@@ -816,6 +818,9 @@ impl Game {
             economy,
             wallet,
             shop: None,
+            sign_in: scene
+                .is_some_and(|scene| scene.sign_in)
+                .then(crate::ui::SignInPicker::default),
             shop_pressed: None,
             menu_blur: 0.0,
             held_share,

@@ -598,5 +598,17 @@
     "rare": "Rare",
     "epic": "Epic",
     "legendary": "Legendary"
+  },
+  "signin": {
+    "title": "Keep your progress",
+    "body": "Sign in with Google to never lose your game and play it on any device.",
+    "google": "Continue with Google",
+    "later": "Not now"
+  },
+  "account": {
+    "signed": "Account: %{email}",
+    "linked": "Signed in with Google",
+    "guest": "Playing as a guest",
+    "out": "Sign out"
   }
 }

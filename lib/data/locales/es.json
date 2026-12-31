@@ -598,5 +598,17 @@
     "rare": "Rara",
     "epic": "Épica",
     "legendary": "Legendaria"
+  },
+  "signin": {
+    "title": "Guarda tu progreso",
+    "body": "Entra con Google para no perder tu partida y seguir en cualquier dispositivo.",
+    "google": "Continuar con Google",
+    "later": "Ahora no"
+  },
+  "account": {
+    "signed": "Cuenta: %{email}",
+    "linked": "Sesión iniciada con Google",
+    "guest": "Jugando como invitado",
+    "out": "Cerrar sesión"
   }
 }

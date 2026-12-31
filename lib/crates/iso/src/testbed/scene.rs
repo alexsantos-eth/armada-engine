@@ -482,6 +482,9 @@ pub struct Scene {
     /// Keeps the settings of the controls open over the blurred world, waiting for a key.
     #[serde(default)]
     pub settings: bool,
+    /// Keeps the dialog that offers to sign in with Google open over the blurred world.
+    #[serde(default)]
+    pub sign_in: bool,
     /// Holds the opening shot (the pull-back from the crashed ship) at this many milliseconds into it.
     #[serde(default)]
     pub intro: Option<f32>,

@@ -151,6 +151,7 @@ impl Game {
     /// Whether a menu (the shop, the upgrades, the inventory panel or the editor's) is open over the world.
     pub(crate) fn menu_open(&self) -> bool {
         self.shop.is_some()
+            || self.sign_in.is_some()
             || self.clay_hud.inventory_open
             || self.editor_menu_open()
             || self.combat.choosing()
@@ -419,6 +420,9 @@ impl Game {
                 goal.as_ref(),
                 !self.clay_hud.lacks_clock,
             );
+        }
+        if self.sign_in.is_some() {
+            crate::ui::draw_sign_in(skin);
         }
         if let Some(frame) = open {
             let layout = ShopLayout::new(

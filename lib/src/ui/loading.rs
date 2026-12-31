@@ -1,6 +1,7 @@
-use iso::i18n::tr;
+use iso::i18n::{tr, tr_with};
 use macroquad::prelude::*;
 
+use crate::save::CloudStatus;
 use crate::space::PlanetBackdrop;
 
 use super::draw::{draw_label, draw_piece, rgb, sunk, text_width};
@@ -17,8 +18,29 @@ pub(crate) enum Mode {
     Survival,
     /// The world editor, at `/maker`.
     Creative,
+    /// The account: sign in with Google, or sign out.
+    Account,
     /// The settings, where the controls are mapped.
     Settings,
+}
+
+/// Which buttons the mode choice offers besides the two modes.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) struct ModeSet {
+    /// Whether there is a keyboard to map.
+    pub(crate) settings: bool,
+    /// The state of the online save, when there is one.
+    pub(crate) account: Option<CloudStatus>,
+}
+
+impl ModeSet {
+    /// The buttons for a device with or without a keyboard and an online save in `cloud`.
+    pub(crate) fn new(settings: bool, cloud: CloudStatus) -> Self {
+        Self {
+            settings,
+            account: (cloud != CloudStatus::Off).then_some(cloud),
+        }
+    }
 }
 
 /// The text keys of the buttons.
@@ -39,9 +61,12 @@ pub(super) struct ModeLayout {
     pub(super) creative: Rect,
     /// Only where there is a keyboard to map.
     pub(super) settings: Option<Rect>,
+    /// Only with an online save: the line that names the account, and its button, at the top.
+    pub(super) account: Option<(Rect, Rect)>,
 }
 
-pub(super) fn mode_layout(width: f32, height: f32, settings: bool) -> ModeLayout {
+pub(super) fn mode_layout(width: f32, height: f32, set: ModeSet) -> ModeLayout {
+    let settings = set.settings;
     let button_width = BUTTON_WIDTH.min((width - 2.0 * PAD_SIDE).max(40.0));
     let x = (width - button_width) / 2.0;
     let from_bottom = |place: f32| {
@@ -53,6 +78,11 @@ pub(super) fn mode_layout(width: f32, height: f32, settings: bool) -> ModeLayout
         survival: from_bottom(under + 1.0),
         creative: from_bottom(under),
         settings: settings.then(|| from_bottom(0.0)),
+        account: set.account.map(|_| {
+            let caption = Rect::new(x, PAD_TOP, button_width, CAPTION_HEIGHT);
+            let button = Rect::new(x, caption.bottom() + 6.0, button_width, ACCOUNT_HEIGHT);
+            (caption, button)
+        }),
     }
 }
 
@@ -63,6 +93,11 @@ pub(super) fn mode_at(layout: &ModeLayout, x: f32, y: f32) -> Option<Mode> {
         Some(Mode::Survival)
     } else if layout.creative.contains(point) {
         Some(Mode::Creative)
+    } else if layout
+        .account
+        .is_some_and(|(_, button)| button.contains(point))
+    {
+        Some(Mode::Account)
     } else {
         let on = layout.settings.is_some_and(|rect| rect.contains(point));
         on.then_some(Mode::Settings)
@@ -111,6 +146,11 @@ const BAR_INSET: f32 = 3.0;
 /// The gap the message and the bar keep from the sides and the bottom of the screen.
 const PAD_SIDE: f32 = 28.0;
 const PAD_BOTTOM: f32 = 40.0;
+const PAD_TOP: f32 = 24.0;
+/// The account line's height, its button's height and the size of the letters of both.
+const CAPTION_HEIGHT: f32 = 24.0;
+const ACCOUNT_HEIGHT: f32 = 48.0;
+const CAPTION_TEXT: f32 = 18.0;
 
 /// The message: its size, the widest it grows before it wraps and the gap above the bar.
 const MESSAGE_SIZE: f32 = 17.0;
@@ -271,10 +311,10 @@ pub(crate) struct ModePicker {
 }
 
 impl ModePicker {
-    /// Reads this frame's input for a screen `width` by `height`, with or without the `settings`.
-    pub(crate) fn read(&mut self, width: f32, height: f32, settings: bool) -> Option<Mode> {
+    /// Reads this frame's input for a screen `width` by `height` with the buttons of `set`.
+    pub(crate) fn read(&mut self, width: f32, height: f32, set: ModeSet) -> Option<Mode> {
         self.settle(
-            &mode_layout(width, height, settings),
+            &mode_layout(width, height, set),
             pressed_point(),
             released_point(),
         )
@@ -298,9 +338,12 @@ impl ModePicker {
     }
 }
 
-/// Paints the mode buttons, with or without the one of the `settings`, each sunk while it is held.
-pub(crate) fn draw_modes(skin: &ClaySkin, settings: bool) {
-    let layout = mode_layout(screen_width(), screen_height(), settings);
+/// Paints the mode buttons of `set`, each sunk while it is held, and the account's line with its `email`.
+pub(crate) fn draw_modes(skin: &ClaySkin, set: ModeSet, email: Option<&str>) {
+    let layout = mode_layout(screen_width(), screen_height(), set);
+    if let (Some((caption, button)), Some(status)) = (layout.account, set.account) {
+        draw_account(skin, status, email, (caption, button));
+    }
     let modes = [
         (layout.survival, SURVIVAL, true),
         (layout.creative, CREATIVE, false),
@@ -327,6 +370,56 @@ pub(crate) fn draw_modes(skin: &ClaySkin, settings: bool) {
             );
         });
     }
+}
+
+/// Paints the account's line and its button: sign out when linked, sign in with Google when a guest.
+fn draw_account(
+    skin: &ClaySkin,
+    status: CloudStatus,
+    email: Option<&str>,
+    (caption, button): (Rect, Rect),
+) {
+    let line = match (status, email) {
+        (CloudStatus::Linked, Some(email)) => tr_with("account.signed", &[("email", email)]),
+        (CloudStatus::Linked, None) => tr("account.linked"),
+        _ => tr("account.guest"),
+    };
+    let width = text_width(skin, &line, CAPTION_TEXT);
+    draw_label(
+        skin,
+        &line,
+        (
+            caption.x + (caption.w - width) / 2.0,
+            caption.y + (caption.h - CAPTION_TEXT) / 2.0,
+        ),
+        CAPTION_TEXT,
+        rgb(skin.palette.cream, 1.0),
+        rgb(skin.palette.ink, 1.0),
+        2.0,
+    );
+    let key = if status == CloudStatus::Linked {
+        "account.out"
+    } else {
+        "signin.google"
+    };
+    sunk(button, true, |held| {
+        let piece = if held { "key_pressed" } else { "key" };
+        draw_piece(skin, piece, button, 1.0);
+        let ink = rgb(skin.palette.ink, 1.0);
+        let room = Rect::new(
+            button.x + 12.0,
+            button.y + 4.0,
+            button.w - 24.0,
+            button.h - 8.0,
+        );
+        draw_text_in(
+            skin,
+            (&tr(key), BUTTON_TEXT),
+            room,
+            Align::Middle,
+            (ink, ink, 0.0),
+        );
+    });
 }
 
 /// Lays the loading screen's `backdrop` (or the plain ground) over whatever is on screen at `alpha`.

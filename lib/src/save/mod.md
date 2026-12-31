@@ -83,3 +83,9 @@ Esta sección cubre las funciones y constantes internas de producción. Describe
 `web/cloud-save.js` sincroniza `localStorage["saves/iso_save.json"]` con la tabla `saves` de Supabase (`supabase/schema.sql`, una fila por usuario con RLS) sin tocar el código Rust. Actúa salvo con `?flush` y con `url` y `anonKey` rellenos en `web/cloud-config.js`. Entra con login anónimo y guarda la sesión en `saves/iso_cloud_session`. Al cargar descarga la partida remota si es más reciente que la local (`saves/iso_save_at`), con un tope de 4 s. Cada escritura local sube la partida a los 5 s, o al ocultar la pestaña. Gana la más reciente. Hay que activar el inicio de sesión anónimo en el panel de Supabase.
 
 Con `?login` en la URL, `cloud-save.js` lleva al jugador a Google (Supabase Auth): si la sesión es anónima la vincula a su cuenta de Google (`identities/authorize`) y conserva la partida; si esa cuenta ya existe, o no hay sesión, entra con ella y baja su partida. Supabase devuelve los tokens en el `#hash` de la URL y el script los guarda y limpia. Hace falta activar el proveedor Google y *Allow manual linking* en Supabase, y añadir la URL del sitio en Authentication → URL Configuration.
+
+### `cloud.rs`
+
+- [`CloudStatus`](cloud.rs), [`cloud_status`](cloud.rs) — Cómo está el guardado online: apagado (nativo o sin ajustes), anónimo o con cuenta. En la web lo pregunta al FFI `iso_cloud_status` de `adapter.js`.
+- [`cloud_login`](cloud.rs), [`cloud_logout`](cloud.rs) — Mandan a Google (`iso_cloud_login`) o cierran la sesión y reinician como invitado (`iso_cloud_logout`).
+- [`cloud_email`](cloud.rs) — El correo de la cuenta, de la nota `saves/iso_cloud_email` que deja `cloud-save.js`.

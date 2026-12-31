@@ -1,6 +1,8 @@
+use crate::save::CloudStatus;
+
 use super::{
-    MESSAGE_SECONDS, MESSAGES, Mode, ModePicker, PULSE_GROWTH, PULSE_SECONDS, TAP, advance_share,
-    line_key, loading_layout, message_at, message_size, mode_at, mode_layout,
+    MESSAGE_SECONDS, MESSAGES, Mode, ModePicker, ModeSet, PULSE_GROWTH, PULSE_SECONDS, TAP,
+    advance_share, line_key, loading_layout, message_at, message_size, mode_at, mode_layout,
 };
 
 #[test]
@@ -95,7 +97,7 @@ fn only_the_tap_prompt_pulses_and_it_changes_size_not_opacity() {
 #[test]
 fn the_mode_buttons_are_stacked_centred_and_on_screen() {
     for (width, height) in [(1200.0, 760.0), (360.0, 740.0), (240.0, 500.0)] {
-        let layout = mode_layout(width, height, true);
+        let layout = mode_layout(width, height, ModeSet::new(true, CloudStatus::Off));
         let settings = layout.settings.expect("it is asked for");
         for button in [layout.survival, layout.creative, settings] {
             assert!((button.x + button.w / 2.0 - width / 2.0).abs() < 0.01);
@@ -104,25 +106,27 @@ fn the_mode_buttons_are_stacked_centred_and_on_screen() {
         }
         assert!(layout.survival.y + layout.survival.h < layout.creative.y);
         assert!(layout.creative.y + layout.creative.h < settings.y);
-        let phone = mode_layout(width, height, false);
+        let phone = mode_layout(width, height, ModeSet::new(false, CloudStatus::Off));
         assert_eq!((phone.creative, phone.settings), (settings, None));
     }
 }
 
 #[test]
 fn a_point_picks_the_button_under_it() {
-    let layout = mode_layout(800.0, 600.0, true);
+    let layout = mode_layout(800.0, 600.0, ModeSet::new(true, CloudStatus::Linked));
     let on = |rect: macroquad::prelude::Rect| mode_at(&layout, rect.x + 2.0, rect.y + 2.0);
     assert_eq!(on(layout.survival), Some(Mode::Survival));
     assert_eq!(on(layout.creative), Some(Mode::Creative));
     let settings = layout.settings.expect("it is asked for");
     assert_eq!(on(settings), Some(Mode::Settings));
+    let (_, account) = layout.account.expect("a linked save has an account");
+    assert_eq!(on(account), Some(Mode::Account));
     assert_eq!(mode_at(&layout, 1.0, 1.0), None);
 }
 
 #[test]
 fn a_press_counts_only_when_it_lets_go_over_the_button_it_began_on() {
-    let layout = mode_layout(800.0, 600.0, true);
+    let layout = mode_layout(800.0, 600.0, ModeSet::new(true, CloudStatus::Linked));
     let on = |rect: macroquad::prelude::Rect| Some((rect.x + 2.0, rect.y + 2.0));
     let mut picker = ModePicker::default();
     assert_eq!(picker.settle(&layout, on(layout.creative), None), None);
