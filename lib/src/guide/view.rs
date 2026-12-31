@@ -1,5 +1,5 @@
 use iso::combat::{StructureKind, affords};
-use iso::economy::{MerchantKind, next_goal, sale_worth};
+use iso::economy::{Goal as Saving, MerchantKind, next_goal, sale_worth};
 use iso::entities::Entity;
 use iso::entities::crash_site::CRASHED_SHIP;
 use iso::guide::{Guide, GuideFacts, GuideStep, Lessons, saved_guide};
@@ -208,9 +208,37 @@ impl Game {
         self.carried.inventory.count(item) >= self.gadget_cost(gadget, item)
     }
 
+    /// What the player saves for: the cheapest axe while they have none, then the next tool in line.
+    pub(crate) fn guide_goal(&self) -> Option<Saving> {
+        let axeless = self
+            .carried
+            .toolbelt
+            .best(ToolKind::Axe, &self.items)
+            .is_none();
+        let axe = self
+            .economy
+            .goods()
+            .iter()
+            .filter(|good| {
+                self.items
+                    .tool(&good.tool)
+                    .is_some_and(|tool| tool.kind == ToolKind::Axe)
+            })
+            .filter_map(|good| {
+                let coins = self.market.good_price(&self.economy, &good.tool)?;
+                Some(Saving {
+                    tool: good.tool.clone(),
+                    coins,
+                })
+            })
+            .min_by(|a, b| a.coins.cmp(&b.coins).then_with(|| a.tool.cmp(&b.tool)));
+        axe.filter(|_| axeless)
+            .or_else(|| next_goal(&self.economy, &self.market, &self.carried))
+    }
+
     /// What the player has done of what the guide teaches.
     fn guide_facts(&self) -> GuideFacts {
-        let goal = next_goal(&self.economy, &self.market, &self.carried);
+        let goal = self.guide_goal();
         let fight = &self.combat.fight;
         let first = self.combat.catalog.level(StructureKind::DartTower, 1);
         GuideFacts {

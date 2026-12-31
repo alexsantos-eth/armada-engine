@@ -419,7 +419,7 @@ impl Game {
         if coins == 0 {
             return None;
         }
-        let goal = iso::economy::next_goal(&self.economy, &self.market, &self.carried)?;
+        let goal = self.guide_goal()?;
         let tool = self.items.tool(&goal.tool)?;
         Some(crate::ui::GoalView {
             icon: tool.id.clone(),
