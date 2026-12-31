@@ -71,7 +71,7 @@ jobs:
           url=$(grep -Eo 'https://[a-zA-Z0-9.-]+\.workers\.dev' deploy.log | grep "^https://$ALIAS-" | tail -1)
           echo "url=$url" >>"$GITHUB_OUTPUT"
       - name: Comment the preview URL on the PR
-        if: steps.gate.outputs.ready == 'true' && github.event_name == 'pull_request'
+        if: steps.gate.outputs.ready == 'true' && github.event_name == 'pull_request' && steps.deploy.outputs.url != ''
         env:
           GH_TOKEN: ${{ github.token }}
           URL: ${{ steps.deploy.outputs.url }}
