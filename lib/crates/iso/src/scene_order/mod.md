@@ -1,154 +1,154 @@
 # Scene order
 
-Este dominio calcula claves estables de profundidad, capas y presupuestos de streaming. Define el orden lógico con el que los elementos isométricos deben presentarse, independiente de cómo un backend concrete el dibujo.
+This domain computes stable depth keys, layers and streaming budgets. It defines the logical order isometric elements must be shown in, whatever backend draws them.
 
-También decide la oclusión del jugador (`occlusion.rs`): qué sprites lo tapan —se dibujan después y su arte, medido con una `CoverMask`, cae sobre su caja— y cuánto se aclara cada uno mientras dura (`OcclusionFades`, 200 ms de ida y de vuelta). Son reglas puras sobre rectángulos de pantalla y claves; el cliente pone los rectángulos y dibuja el resultado.
+It also decides the player's occlusion (`occlusion.rs`): which sprites cover them —they are drawn later and their art, measured with a `CoverMask`, falls over the player's box— and how much each one lightens while it lasts (`OcclusionFades`, 200 ms each way). They are pure rules over screen rectangles and keys; the client provides the rectangles and draws the result.
 
-Las claves deben ser comparables, reproducibles y suficientes para evitar ambigüedades entre elementos solapados. Los presupuestos expresan decisiones de datos y no ajustes específicos de rendimiento de GPU.
+Keys must be comparable, reproducible and enough to avoid ambiguity between overlapping elements. Budgets express data decisions, not particular GPU performance settings.
 
-No ordena comandos de una biblioteca gráfica ni gestiona buffers. El renderer consume las claves ya calculadas.
+It does not sort commands of a graphics library or manage buffers. The renderer consumes the computed keys.
 
 
-## Catálogo de API pública
+## Public API
 
-Este catálogo documenta las funciones, métodos y constantes exportados por este dominio. Incluye la firma y un enlace a la implementación; los helpers privados se mantienen junto a su código porque no forman parte del contrato estable.
+The functions, methods and constants this domain exports, with their signature and a link to the implementation. Private helpers are documented next to their code, because they are not part of the stable contract.
 
 ### `budgets.rs`
 
-#### Constantes
+#### Constants
 
-- [`CHUNK_LOAD_RADIUS`](budgets.rs) — Chunks necesarios alrededor de cada chunk en foco (`stream()`): el anillo que un chunk mostrado necesita para sus bordes.
-  - Declaración: `pub const CHUNK_LOAD_RADIUS: i32 = 1;`
+- [`CHUNK_LOAD_RADIUS`](budgets.rs) — Chunks needed around each focus chunk (`stream()`): the ring a shown chunk needs for its edges.
+  - Declaration: `pub const CHUNK_LOAD_RADIUS: i32 = 1;`
 
-- [`CHUNK_PREFETCH_RADIUS`](budgets.rs) — Define el radio de chunks que debe solicitarse de forma anticipada alrededor del área de interés.
-  - Declaración: `pub const CHUNK_PREFETCH_RADIUS: i32 = 2;`
+- [`CHUNK_PREFETCH_RADIUS`](budgets.rs) — Radius of chunks to ask for ahead of time around the area of interest.
+  - Declaration: `pub const CHUNK_PREFETCH_RADIUS: i32 = 2;`
 
-- [`CHUNK_KEEP_RADIUS`](budgets.rs) — Define el radio de chunks que debe conservarse alrededor del área de interés.
-  - Declaración: `pub const CHUNK_KEEP_RADIUS: i32 = 3;`
+- [`CHUNK_KEEP_RADIUS`](budgets.rs) — Radius of chunks to keep around the area of interest.
+  - Declaration: `pub const CHUNK_KEEP_RADIUS: i32 = 3;`
 
-- [`CHUNKS_LOADED_PER_FRAME`](budgets.rs) — Limita cuántos chunks pueden cargarse en un fotograma.
-  - Declaración: `pub const CHUNKS_LOADED_PER_FRAME: i32 = 1;`
+- [`CHUNKS_LOADED_PER_FRAME`](budgets.rs) — How many chunks may be loaded in one frame.
+  - Declaration: `pub const CHUNKS_LOADED_PER_FRAME: i32 = 1;`
 
-- [`CHUNKS_SHOWN_PER_FRAME`](budgets.rs) — Limita cuántos chunks pueden hacerse visibles en un fotograma.
-  - Declaración: `pub const CHUNKS_SHOWN_PER_FRAME: i32 = 1;`
+- [`CHUNKS_SHOWN_PER_FRAME`](budgets.rs) — How many chunks may become visible in one frame.
+  - Declaration: `pub const CHUNKS_SHOWN_PER_FRAME: i32 = 1;`
 
-- [`CHUNKS_HIDDEN_PER_FRAME`](budgets.rs) — Limita cuántos chunks ocultos pueden procesarse en un fotograma.
-  - Declaración: `pub const CHUNKS_HIDDEN_PER_FRAME: i32 = 1;`
+- [`CHUNKS_HIDDEN_PER_FRAME`](budgets.rs) — How many hidden chunks may be processed in one frame.
+  - Declaration: `pub const CHUNKS_HIDDEN_PER_FRAME: i32 = 1;`
 
 ### `frame_selection.rs`
 
-#### Funciones y métodos
+#### Functions and methods
 
-- [`select_player_frame`](frame_selection.rs) — Elige la hoja y la columna con prioridad de nadar, trepar, el mortal, saltar, recolectar, idle y caminar. Recolectando, [`GatherInput`](frame_selection.rs) da la hoja del golpe (`PlayerSheet::Gather`) en la columna de la parte del golpe hecha (`swing`, de 0 a 1). En el agua manda [`SwimInput`](frame_selection.rs): la hoja de nado, con la columna de flotar, la del crol o la de bucear. En el aire, [`FlipInput`](frame_selection.rs) manda sobre las poses de salto: la hoja del mortal, en la columna que marca la parte del giro hecha.
-  - Firma: `pub fn select_player_frame(input: PlayerFrameInput) -> PlayerFrame {`
+- [`select_player_frame`](frame_selection.rs) — Picks the sheet and the column with the priority swim, climb, flip, jump, gather, idle and walk. When gathering, [`GatherInput`](frame_selection.rs) gives the sheet of the blow (`PlayerSheet::Gather`) at the column of the share of the blow done (`swing`, from 0 to 1). In the water [`SwimInput`](frame_selection.rs) rules: the swimming sheet, with the column of floating, that of the crawl or that of diving. In the air, [`FlipInput`](frame_selection.rs) wins over the jumping poses: the flip's sheet, at the column marked by the share of the turn done.
+  - Signature: `pub fn select_player_frame(input: PlayerFrameInput) -> PlayerFrame {`
 
 ### `occlusion.rs`
 
-#### Tipos
+#### Types
 
-- [`Occludee`](occlusion.rs) — Lo que debe seguir a la vista: su caja en pantalla (`area`) y la clave con la que se dibuja (`key`).
-  - Declaración: `pub struct Occludee {`
+- [`Occludee`](occlusion.rs) — What must stay visible: its box on screen and the key it is drawn with.
+  - Declaration: `pub struct Occludee {`
 
-- [`CoverMask`](occlusion.rs) — Dónde es sólido el arte de un sprite, en una rejilla gruesa sobre su frame: lo que su rectángulo no dice de las esquinas de una copa o la pendiente de un tejado.
-  - Declaración: `pub struct CoverMask {`
+- [`CoverMask`](occlusion.rs) — Where a sprite's art is solid, on a coarse grid over its frame: what its rectangle does not say about the corners of a crown or the slope of a roof.
+  - Declaration: `pub struct CoverMask {`
 
-- [`OcclusionFades`](occlusion.rs) — El fundido de cada sprite que tapa al jugador o que aún está volviendo de taparlo.
-  - Declaración: `pub struct OcclusionFades {`
+- [`OcclusionFades`](occlusion.rs) — The fade of every sprite that hides the player or is still coming back from hiding it.
+  - Declaration: `pub struct OcclusionFades {`
 
-#### Funciones y métodos
+#### Functions and methods
 
-- [`hidden_by`](occlusion.rs) — Si un sprite dibujado con `key` que cubre la parte `share` del sujeto lo tapa: se dibuja después y cubre al menos `OCCLUSION_MIN_COVER`.
-  - Firma: `pub fn hidden_by(&self, key: DrawKey, share: f64) -> bool {`
+- [`hidden_by`](occlusion.rs) — Whether a sprite drawn with `key` and lying over `share` of this hides it: it is drawn later.
+  - Signature: `pub fn hidden_by(&self, key: DrawKey, share: f64) -> bool {`
 
-- [`cover_share`](occlusion.rs) — Parte del área de `subject` sobre la que cae el rectángulo `over`, en `[0, 1]`.
-  - Firma: `pub fn cover_share(subject: SpriteLayout, over: SpriteLayout) -> f64 {`
+- [`cover_share`](occlusion.rs) — The share of `subject`'s area that `over` lies on, in `[0, 1]`.
+  - Signature: `pub fn cover_share(subject: SpriteLayout, over: SpriteLayout) -> f64 {`
 
-- [`bounding_layout`](occlusion.rs) — La caja recta que encierra `points` (las esquinas de una banda); `None` sin puntos.
-  - Firma: `pub fn bounding_layout(points: &[(f64, f64)]) -> Option<SpriteLayout> {`
+- [`bounding_layout`](occlusion.rs) — The upright box around `points`, for a band of a sprite; `None` without points.
+  - Signature: `pub fn bounding_layout(points: &[(f64, f64)]) -> Option<SpriteLayout> {`
 
-- [`from_alpha`](occlusion.rs) — Lee la máscara de un frame de `width` × `height` píxeles con alfa `alpha_at(x, y)`: una celda es sólida si la mayoría de los nueve píxeles que sondea pasan de medio alfa.
-  - Firma: `pub fn from_alpha(width: u32, height: u32, alpha_at: impl Fn(u32, u32) -> u8) -> Self {`
+- [`from_alpha`](occlusion.rs) — Reads the mask of a frame of `width` × `height` pixels with alpha `alpha_at(x, y)`: a cell is solid when most of the nine pixels it probes are over half alpha.
+  - Signature: `pub fn from_alpha(width: u32, height: u32, alpha_at: impl Fn(u32, u32) -> u8) -> Self {`
 
-- [`solid_at`](occlusion.rs) — Si el arte es sólido a `along` de su ancho y `down` de su alto, ambos en `[0, 1)`.
-  - Firma: `pub fn solid_at(&self, along: f64, down: f64) -> bool {`
+- [`solid_at`](occlusion.rs) — Whether the artwork is solid `along` its width and `down` its height, both in `[0, 1)`.
+  - Signature: `pub fn solid_at(&self, along: f64, down: f64) -> bool {`
 
-- [`share_over`](occlusion.rs) — Parte de `subject` que cubre el arte dibujado en `sprite`, contando solo lo que cae dentro de `within` (la banda de una casilla); sondea `OCCLUDEE_PROBES` puntos.
-  - Firma: `pub fn share_over( &self, subject: SpriteLayout, sprite: SpriteLayout, within: SpriteLayout, ) -> f64 {`
+- [`share_over`](occlusion.rs) — Share of `subject` covered by the art drawn at `sprite`, counting only what falls inside `within` (a tile's band); it probes `OCCLUDEE_PROBES` points.
+  - Signature: `pub fn share_over( &self, subject: SpriteLayout, sprite: SpriteLayout, within: SpriteLayout, ) -> f64 {`
 
-- [`begin`](occlusion.rs) — Abre un fotograma `elapsed_ms` después del anterior: olvida lo que no se dibujó en él y lo que ya volvió del todo.
-  - Firma: `pub fn begin(&mut self, elapsed_ms: f64) {`
+- [`begin`](occlusion.rs) — Opens a frame `elapsed_ms` after the last: forgets what was not drawn in it and what has fully come back.
+  - Signature: `pub fn begin(&mut self, elapsed_ms: f64) {`
 
-- [`opacity`](occlusion.rs) — Opacidad con la que se dibuja el sprite `id` este fotograma; lo acerca a `OCCLUDER_OPACITY` mientras `covering` y lo devuelve a `1.0` cuando no. Una llamada por sprite y fotograma.
-  - Firma: `pub fn opacity(&mut self, id: &str, covering: bool) -> f64 {`
+- [`opacity`](occlusion.rs) — Opacity sprite `id` is drawn with this frame; it moves it towards `OCCLUDER_OPACITY` while `covering` and back to `1.0` when not. One call per sprite and frame.
+  - Signature: `pub fn opacity(&mut self, id: &str, covering: bool) -> f64 {`
 
-- [`is_idle`](occlusion.rs) — Si no hay nada aclarado ni volviendo.
-  - Firma: `pub fn is_idle(&self) -> bool {`
+- [`is_idle`](occlusion.rs) — Whether nothing is faded or fading.
+  - Signature: `pub fn is_idle(&self) -> bool {`
 
-#### Constantes
+#### Constants
 
-- [`OCCLUSION_FADE_MS`](occlusion.rs) — Lo que tarda un sprite en apartarse, y en volver.
-  - Declaración: `pub const OCCLUSION_FADE_MS: f64 = 200.0;`
+- [`OCCLUSION_FADE_MS`](occlusion.rs) — How long an occluder takes to fade out of the way, and to come back.
+  - Declaration: `pub const OCCLUSION_FADE_MS: f64 = 200.0;`
 
-- [`OCCLUDER_OPACITY`](occlusion.rs) — Cuánto conserva de sí un sprite mientras el jugador está detrás.
-  - Declaración: `pub const OCCLUDER_OPACITY: f64 = 0.4;`
+- [`OCCLUDER_OPACITY`](occlusion.rs) — How much of itself an occluder keeps while the player stands behind it.
+  - Declaration: `pub const OCCLUDER_OPACITY: f64 = 0.4;`
 
-- [`OCCLUSION_MIN_COVER`](occlusion.rs) — Parte de la caja del jugador que un sprite debe cubrir para contar como que lo tapa.
-  - Declaración: `pub const OCCLUSION_MIN_COVER: f64 = 0.2;`
+- [`OCCLUSION_MIN_COVER`](occlusion.rs) — The share of the player's box a sprite has to lie over before it counts as hiding it.
+  - Declaration: `pub const OCCLUSION_MIN_COVER: f64 = 0.2;`
 
-- [`COVER_MASK_CELLS`](occlusion.rs) — Celdas por lado de una `CoverMask`, como máximo.
-  - Declaración: `pub const COVER_MASK_CELLS: u32 = 24;`
+- [`COVER_MASK_CELLS`](occlusion.rs) — How many cells a [`CoverMask`] has along each side, at most.
+  - Declaration: `pub const COVER_MASK_CELLS: u32 = 24;`
 
-- [`OCCLUDEE_PROBES`](occlusion.rs) — La rejilla de puntos, a lo ancho y a lo alto, en la que se sondea la caja del jugador.
-  - Declaración: `pub const OCCLUDEE_PROBES: (u32, u32) = (6, 10);`
+- [`OCCLUDEE_PROBES`](occlusion.rs) — The grid of points the player's box is probed at, across and down.
+  - Declaration: `pub const OCCLUDEE_PROBES: (u32, u32) = (6, 10);`
 
 ### `order.rs`
 
-#### Funciones y métodos
+#### Functions and methods
 
-- [`get_draw_depth`](order.rs) — Profundidad de un bloque proyectado o de una loseta de una huella.
-  - Firma: `pub fn get_draw_depth( base_screen_y: f64, elevation: f64, x: f64, tile_height: f64, tile: i32, axis: LengthAxis, ) -> f64 {`
+- [`get_draw_depth`](order.rs) — Depth of a projected block or one tile of a footprint.
+  - Signature: `pub fn get_draw_depth( base_screen_y: f64, elevation: f64, x: f64, tile_height: f64, tile: i32, axis: LengthAxis, ) -> f64 {`
 
-- [`compare_draw_keys`](order.rs) — Orden para sort estable. Las entradas son profundidades proyectadas finitas de la escena. La profundidad se compara redondeada a 1e-7, así que dos profundidades iguales salvo por el ruido del coma flotante empatan y decide la capa (el suelo no tapa un trozo de sprite por un redondeo).
-  - Firma: `pub fn compare_draw_keys(a: &DrawKey, b: &DrawKey) -> Ordering {`
+- [`compare_draw_keys`](order.rs) — Order for a stable sort. The inputs are finite projected depths of the scene. Depth is compared rounded to 1e-7, so two depths equal but for floating-point noise tie and the layer decides (the ground does not cover a piece of sprite because of rounding).
+  - Signature: `pub fn compare_draw_keys(a: &DrawKey, b: &DrawKey) -> Ordering {`
 
 ### `poses.rs`
 
-#### Funciones y métodos
+#### Functions and methods
 
-- [`jump_pose`](poses.rs) — Pose de salto para `phase` según la tabla `poses` (o `None` si no hay).
-  - Firma: `pub fn jump_pose(phase: JumpPhase, poses: JumpPoses) -> Option<i32> {`
+- [`jump_pose`](poses.rs) — Jump pose for `phase` by the `poses` table (or `None` when there is none).
+  - Signature: `pub fn jump_pose(phase: JumpPhase, poses: JumpPoses) -> Option<i32> {`
 
-- [`climb_pose`](poses.rs) — Secciones de igual longitud de un ascenso, limitadas a sus columnas primera y última.
-  - Firma: `pub fn climb_pose(progress: f64, frames: i32) -> i32 {`
+- [`climb_pose`](poses.rs) — Equal-length sections of a climb, clamped to its first and last columns.
+  - Signature: `pub fn climb_pose(progress: f64, frames: i32) -> i32 {`
 
-- [`idle_pose`](poses.rs) — Columna de reposo tras milisegundos reales transcurridos, en bucle una vez por periodo.
-  - Firma: `pub fn idle_pose(ms: f64, frames: i32, period: f64) -> i32 {`
+- [`idle_pose`](poses.rs) — Idle column after real elapsed milliseconds, looping once per period.
+  - Signature: `pub fn idle_pose(ms: f64, frames: i32, period: f64) -> i32 {`
 
-- [`walk_pose`](poses.rs) — Columna de caminar por distancia, incluido el pedaleo hacia atrás; cero es estar de pie.
-  - Firma: `pub fn walk_pose(distance: f64, frames: i32, stride: f64) -> i32 {`
+- [`walk_pose`](poses.rs) — Walk column by distance, including backwards pedalling; zero is standing.
+  - Signature: `pub fn walk_pose(distance: f64, frames: i32, stride: f64) -> i32 {`
 
-- [`swim_pose`](poses.rs) — Columna de nado por distancia nadada: un ciclo del crol cada `stride` columnas, repartido entre las columnas que hay desde flotar (la primera) hasta bucear (la última).
-  - Firma: `pub fn swim_pose(distance: f64, columns: i32, stride: f64) -> i32 {`
+- [`swim_pose`](poses.rs) — Swimming column by distance swum: one crawl cycle every `stride` columns, shared out among the columns between floating (the first) and diving (the last).
+  - Signature: `pub fn swim_pose(distance: f64, columns: i32, stride: f64) -> i32 {`
 
-- [`swim_dive_pose`](poses.rs) — La columna con la que se dibuja a quien está bajo la superficie: la última de la hoja.
-  - Firma: `pub fn swim_dive_pose(columns: i32) -> i32 {`
+- [`swim_dive_pose`](poses.rs) — The column a swimmer under the surface is drawn with: the last one of the sheet.
+  - Signature: `pub fn swim_dive_pose(columns: i32) -> i32 {`
 
-- [`flip_pose`](poses.rs) — Columna del mortal por la parte del giro hecha, de `0.0` a `1.0`: las columnas de la hoja son los pasos iguales de una vuelta entera.
-  - Firma: `pub fn flip_pose(turned: f64, columns: i32) -> i32 {`
+- [`flip_pose`](poses.rs) — Flip column by the share of the turn done, from `0.0` to `1.0`: the sheet's columns are the equal steps of a whole turn.
+  - Signature: `pub fn flip_pose(turned: f64, columns: i32) -> i32 {`
 
-#### Constantes
+#### Constants
 
-- [`SWIM_FLOAT_POSE`](poses.rs) — La columna de la hoja de nado en la que la figura se mantiene a flote: la primera.
-  - Declaración: `pub const SWIM_FLOAT_POSE: i32 = 0;`
+- [`SWIM_FLOAT_POSE`](poses.rs) — The column of the swim sheet the figure treads water in: the first one.
+  - Declaration: `pub const SWIM_FLOAT_POSE: i32 = 0;`
 
 
-## Detalles de implementación
+## Implementation details
 
-Esta sección cubre las funciones y constantes internas de producción. Describe cómo se descompone el dominio, pero no constituye un contrato de compatibilidad para consumidores externos.
+The internal functions and constants. They show how the domain is broken down and are not a compatibility contract.
 
 ### `budgets.rs`
 
-#### Constantes internas
+#### Internal constants
 
-- [`_`](budgets.rs) — Asserts de compilación de los presupuestos: carga > 0 y carga ≤ prefetch ≤ keep.
-  - Declaración: `const _: () = {`
+- [`_`](budgets.rs) — Compile-time asserts of the budgets: load > 0 and load ≤ prefetch ≤ keep.
+  - Declaration: `const _: () = {`

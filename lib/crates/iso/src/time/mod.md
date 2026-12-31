@@ -1,80 +1,80 @@
 # Time
 
-Este dominio define el reloj lógico del juego y sus conversiones temporales. Ofrece una representación estable del paso del tiempo sin depender de relojes del sistema ni de la frecuencia de actualización.
+This domain defines the game's logical clock and its time conversions. It offers a stable view of the passing of time without depending on system clocks or on the update rate.
 
-Las unidades y límites de conversión deben ser explícitos para evitar mezclar tiempo real, ticks y fases de simulación. Las reglas temporales compartidas se centralizan aquí.
+Units and conversion limits must be explicit so that real time, ticks and simulation phases do not mix. Shared time rules are gathered here.
 
-No obtiene la hora actual ni programa eventos de plataforma. Los clientes alimentan el reloj lógico con el tiempo que observan.
+It does not read the current time or schedule platform events. Clients feed the logical clock with the time they observe.
 
 
-## Catálogo de API pública
+## Public API
 
-Este catálogo documenta las funciones, métodos y constantes exportados por este dominio. Incluye la firma y un enlace a la implementación; los helpers privados se mantienen junto a su código porque no forman parte del contrato estable.
+The functions, methods and constants this domain exports, with their signature and a link to the implementation. Private helpers are documented next to their code, because they are not part of the stable contract.
 
 ### `clock.rs`
 
-#### Funciones y métodos
+#### Functions and methods
 
-- [`new`](clock.rs) — Construye una instancia nueva con los valores iniciales indicados por los parámetros.
-  - Firma: `pub fn new(tick: u64) -> Self {`
+- [`new`](clock.rs) — Builds a new instance with the initial values given by the parameters.
+  - Signature: `pub fn new(tick: u64) -> Self {`
 
-- [`advance`](clock.rs) — Avanza atómicamente; el desbordamiento deja el reloj sin cambios.
-  - Firma: `pub fn advance(&mut self, ticks: u64) -> Result<u64, ClockOverflow> {`
+- [`advance`](clock.rs) — Advance atomically; overflow leaves the clock unchanged.
+  - Signature: `pub fn advance(&mut self, ticks: u64) -> Result<u64, ClockOverflow> {`
 
-- [`sky_at`](clock.rs) — Cuántos cambios de fase lleva el mundo y cuántos ticks faltan para el siguiente (`Sky`); las hordas salen en ellos.
-  - Firma: `pub fn sky_at(tick: u64) -> Sky {`
+- [`sky_at`](clock.rs) — The phase changes passed by `tick` and the ticks left until the next one.
+  - Signature: `pub fn sky_at(tick: u64) -> Sky {`
 
-- [`face_minute`](clock.rs) — El minuto del día que marca la esfera: la noche dura la mitad real (4 h 30) y su tiempo se reparte entre las otras fases, que la esfera muestra con sus horas de siempre.
-  - Firma: `pub fn face_minute(tick: u64) -> u64 {`
+- [`face_minute`](clock.rs) — The minute of the day the dial shows: the night lasts half as long in real time (4 h 30), and its time is shared out between the other phases, which the dial shows with their usual hours.
+  - Signature: `pub fn face_minute(tick: u64) -> u64 {`
 
-- [`clock_time`](clock.rs) — Hora del día (`ClockTime`) correspondiente a `tick`.
-  - Firma: `pub fn clock_time(tick: u64) -> ClockTime {`
+- [`clock_time`](clock.rs) — The time of day (`ClockTime`) at `tick`.
+  - Signature: `pub fn clock_time(tick: u64) -> ClockTime {`
 
-- [`format_clock_time`](clock.rs) — Formatea `time` como `HH:MM` (24 h).
-  - Firma: `pub fn format_clock_time(time: ClockTime) -> String {`
+- [`format_clock_time`](clock.rs) — Formats `time` as `HH:MM` (24 h).
+  - Signature: `pub fn format_clock_time(time: ClockTime) -> String {`
 
-#### Constantes
+#### Constants
 
-- [`TICKS_PER_SECOND`](clock.rs) — Define la frecuencia base del reloj lógico en ticks por segundo.
-  - Declaración: `pub const TICKS_PER_SECOND: u64 = 20;`
+- [`TICKS_PER_SECOND`](clock.rs) — The base rate of the logical clock in ticks per second.
+  - Declaration: `pub const TICKS_PER_SECOND: u64 = 20;`
 
-- [`TICKS_PER_DAY`](clock.rs) — Define cuántos ticks lógicos forman un día de juego.
-  - Declaración: `pub const TICKS_PER_DAY: u64 = 20 * 60 * TICKS_PER_SECOND;`
+- [`TICKS_PER_DAY`](clock.rs) — How many logical ticks make up a game day.
+  - Declaration: `pub const TICKS_PER_DAY: u64 = 20 * 60 * TICKS_PER_SECOND;`
 
-- [`TICKS_PER_HOUR`](clock.rs) — Define cuántos ticks lógicos forman una hora de juego.
-  - Declaración: `pub const TICKS_PER_HOUR: u64 = TICKS_PER_DAY / 24;`
+- [`TICKS_PER_HOUR`](clock.rs) — How many logical ticks make up a game hour.
+  - Declaration: `pub const TICKS_PER_HOUR: u64 = TICKS_PER_DAY / 24;`
 
-- [`WORLD_START_TICK`](clock.rs) — Define el tick lógico desde el que comienza un mundo nuevo.
-  - Declaración: `pub const WORLD_START_TICK: u64 = 6 * TICKS_PER_HOUR;`
+- [`WORLD_START_TICK`](clock.rs) — The logical tick a new world starts from.
+  - Declaration: `pub const WORLD_START_TICK: u64 = 6 * TICKS_PER_HOUR;`
 
 
 ### `dial.rs`
 
-El dial del día: dónde cae la hora en una esfera (mediodía arriba, medianoche abajo, amanecer a la izquierda) y qué fase manda ahí.
+The day dial: where the hour falls on a dial (noon at the top, midnight at the bottom, dawn on the left) and which phase rules there.
 
-- [`DayDial`](dial.rs) — La hora (minutos desde medianoche) y la fase vigente; `at(tick, fase)` lee el reloj y, si una escena fuerza otra fase, se coloca en el medio de esa fase.
-- [`PHASES`](dial.rs) — Las siete fases en el orden del día.
-- [`phase_hours`](dial.rs), [`phase_start_turn`](dial.rs), [`phase_at_turn`](dial.rs) — Horas de una fase, dónde empieza en la esfera y qué fase manda en un punto de ella.
-- [`body_direction`](dial.rs) — El desplazamiento unitario (x a la derecha, y hacia abajo) del sol o la luna a una vuelta del día.
+- [`DayDial`](dial.rs) — The hour (minutes since midnight) and the current phase; `at(tick, phase)` reads the clock and, when a scene forces another phase, sits in the middle of that phase.
+- [`PHASES`](dial.rs) — Every phase in the order the day runs through them, from the dawn.
+- [`phase_hours`](dial.rs), [`phase_start_turn`](dial.rs), [`phase_at_turn`](dial.rs) — The hours of a phase, where it starts on the dial and which phase rules at a point of it.
+- [`body_direction`](dial.rs) — The unit offset from the middle of the dial (x right, y down) of the body at `turn`: noon on top.
 
-#### Funciones y métodos
+#### Functions and methods
 
-- [`DayDial::at`](dial.rs) — El dial para el reloj en `tick` con `phase` al mando.
-  - Firma: `pub fn at(tick: u64, phase: BakePhase) -> Self {`
-- [`DayDial::turn`](dial.rs) — Cuánto lleva el día el dial, de 0 (medianoche) a casi 1.
-  - Firma: `pub fn turn(self) -> f32 {`
-- [`DayDial::sun_up`](dial.rs) — Si el sol es el astro del cielo; desde el crepúsculo es la luna.
-  - Firma: `pub fn sun_up(self) -> bool {`
-- [`DayDial::hour_minute`](dial.rs) — La hora y el minuto para la etiqueta.
-  - Firma: `pub fn hour_minute(self) -> (u32, u32) {`
+- [`DayDial::at`](dial.rs) — The dial for the clock at `tick` with `phase` ruling.
+  - Signature: `pub fn at(tick: u64, phase: BakePhase) -> Self {`
+- [`DayDial::turn`](dial.rs) — How far round the day the dial is, from 0 (midnight) to just under 1.
+  - Signature: `pub fn turn(self) -> f32 {`
+- [`DayDial::sun_up`](dial.rs) — Whether the sun is the body in the sky; from dusk on it is the moon.
+  - Signature: `pub fn sun_up(self) -> bool {`
+- [`DayDial::hour_minute`](dial.rs) — The hour and the minute for the label.
+  - Signature: `pub fn hour_minute(self) -> (u32, u32) {`
 
-## Detalles de implementación
+## Implementation details
 
-Esta sección cubre las funciones y constantes internas de producción. Describe cómo se descompone el dominio, pero no constituye un contrato de compatibilidad para consumidores externos.
+The internal functions and constants. They show how the domain is broken down and are not a compatibility contract.
 
 ### `clock.rs`
 
-#### Funciones internas
+#### Internal functions
 
-- [`default`](clock.rs) — Implementación de `Default`: el reloj arranca en `WORLD_START_TICK`.
-  - Firma: `fn default() -> Self {`
+- [`default`](clock.rs) — `Default`: the clock starts at `WORLD_START_TICK`.
+  - Signature: `fn default() -> Self {`

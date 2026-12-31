@@ -1,128 +1,128 @@
 # Harvest
 
-Este dominio decide qué puede recolectar el jugador desde donde está y lleva el trabajo de recolectarlo. Es la Fase 1 del GDD: agarrar recursos del mundo (árboles, rocas, plantas) y llenarlos en el inventario.
+This domain decides what the player can harvest from where they stand and carries the work of harvesting it. It is Phase 1 of the GDD: taking resources from the world (trees, rocks, plants) and filling the inventory with them.
 
-- **Alcance** (`reach.rs`): de las entidades con regla en `items.json`, la que deja menos hueco (`gap`) entre el cuerpo del jugador y el cuadrado de colisión más cercano de una casilla de su huella, medido por el eje en que están más lejos, como la colisión (`PLAYER_RADIUS` más medio lado de colisión). Se elige hasta `HARVEST_SIGHT` columnas de hueco y `HARVEST_LEVEL_REACH` bloques de altura; el objetivo dice cuál es esa casilla (`nearest`). Está al alcance (`in_reach`) solo cuando el hueco cabe en `HARVEST_CONTACT_SLACK`: el jugador golpea lo más cerca que deja la colisión. Si no, con la tecla mantenida la recolección queda en `Approaching` y el cliente lo hace caminar hacia esa casilla (`approach_walk`), frenando a lo largo de `HARVEST_APPROACH_EASE` hasta `HARVEST_APPROACH_CREEP` para llegar sin chocar ni rebotar. Un empate lo gana el id menor, así que el orden en que llegan las entidades no importa.
-- **Lo construido** (`HarvestRule::built`): lo que levantó el jugador nunca se elige; su regla solo dice qué devuelve cuando él lo destruye con su botón.
-- **Trabajo** (`harvester.rs`): mientras se mantiene la tecla de recolectar sobre el mismo objetivo, cada tick fijo suma la velocidad de la mejor herramienta del tipo pedido (`tool_speed_tenths`). Soltar la tecla pausa el trabajo; cambiar de objetivo o perderlo de alcance empieza de cero. Sin la herramienta o el nivel pedidos el objetivo queda bloqueado y no avanza; un inventario lleno no lo bloquea: el rendimiento cae al suelo (`iso::drops`) y lo que no cabe espera ahí.
-- Al terminar (`HarvestStatus::Done`), quien llama saca la entidad del mundo (`ChunkManager::remove_entity_at`), pide a las sombras que borren la suya: solo las columnas donde podía caer (`shadow_area`, `HARVEST_SHADOW_SPAN`) se hornean otra vez, en parches pequeños copiados sobre el mapa de cada chunk (`iso::lighting::patch`), sin rehornear chunks enteros, y deja flotando en el suelo las piezas que representan el rendimiento (`iso::drops::plan_pieces` y `Drops::spawn_pieces`); la entidad quitada viaja con su chunk en el guardado, así que no vuelve al reabrir.
+- **Reach** (`reach.rs`): of the entities with a rule in `items.json`, the one that leaves the smallest gap (`gap`) between the player's body and the nearest collision square of a tile of its footprint, measured along the axis where they are farthest apart, like collision (`PLAYER_RADIUS` plus half a collision side). It is chosen up to `HARVEST_SIGHT` columns of gap and `HARVEST_LEVEL_REACH` blocks of height; the target says which tile that is (`nearest`). It is within reach (`in_reach`) only when the gap fits in `HARVEST_CONTACT_SLACK`: the player strikes as close as collision allows. Otherwise, with the key held, harvesting stays in `Approaching` and the client walks the player towards that tile (`approach_walk`), slowing down along `HARVEST_APPROACH_EASE` to `HARVEST_APPROACH_CREEP` so as to arrive without bumping or bouncing. The lower id wins a tie, so the order entities arrive in does not matter.
+- **What is built** (`HarvestRule::built`): what the player raised is never chosen; its rule only says what it gives back when they destroy it with its button.
+- **Work** (`harvester.rs`): while the harvest key is held over the same target, each fixed tick adds the speed of the best tool of the required kind (`tool_speed_tenths`). Releasing the key pauses the work; changing target or losing it from reach starts from zero. Without the required tool or tier the target is blocked and does not advance; a full inventory does not block it: the yield falls to the ground (`iso::drops`) and what does not fit waits there.
+- When done (`HarvestStatus::Done`), the caller takes the entity out of the world (`ChunkManager::remove_entity_at`), asks the shadows to erase its own: only the columns where it could fall (`shadow_area`, `HARVEST_SHADOW_SPAN`) are baked again, in small patches copied over each chunk's map (`iso::lighting::patch`), without baking whole chunks again, and leaves the pieces that stand for the yield floating on the ground (`iso::drops::plan_pieces` and `Drops::spawn_pieces`); the removed entity travels with its chunk in the save, so it does not come back on reopening.
 
-- **Golpes** (`harvester.rs`): mientras se trabaja, el jugador golpea a un ritmo fijo, independiente de la herramienta: un golpe cada `HARVEST_STRIKE_TICKS` ticks, que cae en el tick `HARVEST_STRIKE_AT` (la pose de impacto de la hoja `gather` del jugador y de las hojas `chop_<herramienta>` está en ese punto). `Harvester::swing` dice en qué tick del golpe va y `Harvester::strikes` cuenta los golpes dados, sin volver atrás, para que la vista note uno nuevo y sacuda la entidad y suelte astillas.
-- **Astillas** (`chips.rs`): formas del polvo del jugador (`DustShape`) con el color del item que da el objetivo (`strike_chips`, y `felled_chips`, más y más amplias, cuando cae), y el punto del objetivo donde caen las manos (`strike_point`, `STRIKE_LIFT`).
+- **Strikes** (`harvester.rs`): while working, the player strikes at a fixed pace, whatever the tool: one strike every `HARVEST_STRIKE_TICKS` ticks, landing on tick `HARVEST_STRIKE_AT` (the impact pose of the player's `gather` sheet and of the `chop_<tool>` sheets is at that point). `Harvester::swing` says which tick of the strike it is on and `Harvester::strikes` counts the strikes given, never going back, so that the view notices a new one and shakes the entity and lets chips fly.
+- **Chips** (`chips.rs`): shapes of the player's dust (`DustShape`) with the colour of the item the target gives (`strike_chips`, and `felled_chips`, more and wider, when it falls), and the point of the target the hands land on (`strike_point`, `STRIKE_LIFT`).
 
-- **Perks** (`perks.rs`): una herramienta de `items.json` puede llevar `perk` (`area`, `double` o `magnet`) y surte efecto con solo llevarla. `double` (`perk_yields`) duplica lo que da cada recolección de su familia (`Harvester` ya devuelve el rendimiento doblado en `Done`). `area` (`area_targets`) tala con el objetivo, hasta `AREA_MAX_EXTRA` vecinos de su misma familia y al alcance de la herramienta que estén a `AREA_RADIUS` columnas del ancla y a un bloque de altura; el cliente los tala igual que al principal. `magnet` (`magnet_factor`) multiplica por `MAGNET_FACTOR` lo que alcanza el imán de los montones (`Drops::collect_magnetic`).
+- **Perks** (`perks.rs`): a tool in `items.json` may have a `perk` (`area`, `double` or `magnet`) and it works just by carrying it. `double` (`perk_yields`) doubles what each harvest of its family gives (`Harvester` already returns the doubled yield in `Done`). `area` (`area_targets`) fells, along with the target, up to `AREA_MAX_EXTRA` neighbours of its same family and within the tool's reach that are within `AREA_RADIUS` columns of the anchor and one block of height; the client fells them just like the main one. `magnet` (`magnet_factor`) multiplies by `MAGNET_FACTOR` how far the magnet of the heaps reaches (`Drops::collect_magnetic`).
 
-El trabajo en curso no se guarda: un objetivo a medias empieza de cero tras recargar. La fauna (NPC) todavía no se recolecta: los personajes nacen de la semilla y no se guardan, así que se rechaza en el catálogo.
+Work in progress is not saved: a half-done target starts from zero after reloading. Fauna (NPC) is not harvested yet: characters are born from the seed and are not saved, so the catalog rejects it.
 
-## Catálogo de API pública
+## Public API
 
 ### `reach.rs`
 
-#### Funciones y métodos
+#### Functions and methods
 
-- [`pick_harvest_target`](reach.rs) — La entidad recolectable más cercana a los pies dentro del alcance; los empates los gana el id menor.
-  - Firma: `pub fn pick_harvest_target<'a>( feet: Feet, entities: impl IntoIterator<Item = &'a Entity>, items: &ItemCatalog, ) -> Option<HarvestTarget> {`
+- [`pick_harvest_target`](reach.rs) — The nearest harvestable of `entities` within [`HARVEST_SIGHT`] of `feet`; never what a player built.
+  - Signature: `pub fn pick_harvest_target<'a>( feet: Feet, entities: impl IntoIterator<Item = &'a Entity>, items: &ItemCatalog, ) -> Option<HarvestTarget> {`
 
-- [`approach_walk`](reach.rs) — La caminata que lleva al jugador en línea recta hacia la casilla más cercana del objetivo: entera de lejos, frenando hasta `HARVEST_APPROACH_CREEP` en el último `HARVEST_APPROACH_EASE` de hueco; quieta si ya está ahí.
-  - Firma: `pub fn approach_walk(target: &HarvestTarget, feet: GridPoint) -> GridPoint {`
-- [`shadow_area`](reach.rs) — Las columnas sobre las que pudo caer la sombra horneada de una entidad recolectada: el área cuyo horneado queda viejo al quitarla.
-  - Firma: `pub fn shadow_area(anchor: WorldCoord) -> crate::grid::WorldRect {`
+- [`approach_walk`](reach.rs) — The walk that takes the player in a straight line to the target's nearest tile: at full pace from afar, slowing down to `HARVEST_APPROACH_CREEP` over the last `HARVEST_APPROACH_EASE` of gap; still when already there.
+  - Signature: `pub fn approach_walk(target: &HarvestTarget, feet: GridPoint) -> GridPoint {`
+- [`shadow_area`](reach.rs) — The columns around a harvested entity at `anchor` its baked shadow may have fallen.
+  - Signature: `pub fn shadow_area(anchor: WorldCoord) -> crate::grid::WorldRect {`
 
-#### Constantes
+#### Constants
 
-- [`HARVEST_SIGHT`](reach.rs) — Hueco máximo con el que se elige un objetivo; más allá de `HARVEST_CONTACT_SLACK` el jugador camina hasta él.
-  - Declaración: `pub const HARVEST_SIGHT: f64 = 3.5;`
-- [`HARVEST_SHADOW_SPAN`](reach.rs) — Columnas alrededor del ancla sobre las que pudo caer su sombra horneada.
-  - Declaración: `pub const HARVEST_SHADOW_SPAN: i32 = 8;`
-- [`HARVEST_CONTACT_SLACK`](reach.rs) — Hueco, en columnas, entre los cuerpos con el que el jugador ya golpea: lo que cubre un tick de paso lento.
-  - Declaración: `pub const HARVEST_CONTACT_SLACK: f64 = 0.08;`
-- [`HARVEST_APPROACH_EASE`](reach.rs) — Hueco a lo largo del cual el acercamiento frena de un paso entero a uno lento.
-  - Declaración: `pub const HARVEST_APPROACH_EASE: f64 = 0.6;`
-- [`HARVEST_APPROACH_CREEP`](reach.rs) — Fracción más lenta de un paso a la que frena el acercamiento.
-  - Declaración: `pub const HARVEST_APPROACH_CREEP: f64 = 0.25;`
-- [`HARVEST_LEVEL_REACH`](reach.rs) — Bloques máximos entre la base de la entidad y los pies.
-  - Declaración: `pub const HARVEST_LEVEL_REACH: f64 = 2.0;`
+- [`HARVEST_SIGHT`](reach.rs) — Farthest the player may be from touching an entity for it to be picked at all, in columns.
+  - Declaration: `pub const HARVEST_SIGHT: f64 = 3.5;`
+- [`HARVEST_SHADOW_SPAN`](reach.rs) — Columns around a harvested entity's anchor its baked shadow may fall on.
+  - Declaration: `pub const HARVEST_SHADOW_SPAN: i32 = 8;`
+- [`HARVEST_CONTACT_SLACK`](reach.rs) — Columns of gap left between the player's body and the entity's at which it strikes.
+  - Declaration: `pub const HARVEST_CONTACT_SLACK: f64 = 0.08;`
+- [`HARVEST_APPROACH_EASE`](reach.rs) — Gap, in columns, over which the approach slows from a full walk down to a creep.
+  - Declaration: `pub const HARVEST_APPROACH_EASE: f64 = 0.6;`
+- [`HARVEST_APPROACH_CREEP`](reach.rs) — Slowest share of a full walk the approach eases down to.
+  - Declaration: `pub const HARVEST_APPROACH_CREEP: f64 = 0.25;`
+- [`HARVEST_LEVEL_REACH`](reach.rs) — Most blocks an entity's base may sit above or below the player's feet.
+  - Declaration: `pub const HARVEST_LEVEL_REACH: f64 = 2.0;`
 
-#### Tipos
+#### Types
 
-- [`Feet`](reach.rs) — Dónde están los pies del jugador: punto de columna (centros enteros) y altura.
-  - Declaración: `pub struct Feet { pub at: GridPoint, pub elevation: f64 }`
-- [`HarvestTarget`](reach.rs) — Una entidad recolectable: id de instancia, ancla, blueprint y el bloque sobre el que se apoya.
-  - Declaración: `pub struct HarvestTarget { pub id: String, pub anchor: WorldCoord, pub blueprint: String, pub elevation: i32, pub nearest: WorldCoord, pub gap: f64, pub in_reach: bool }`
+- [`Feet`](reach.rs) — Where the player's feet are: the column point (column centres are integers) and its height.
+  - Declaration: `pub struct Feet { pub at: GridPoint, pub elevation: f64 }`
+- [`HarvestTarget`](reach.rs) — A harvestable entity: instance id, anchor, blueprint and the block it rests on.
+  - Declaration: `pub struct HarvestTarget { pub id: String, pub anchor: WorldCoord, pub blueprint: String, pub elevation: i32, pub nearest: WorldCoord, pub gap: f64, pub in_reach: bool }`
 
 ### `harvester.rs`
 
-#### Funciones y métodos
+#### Functions and methods
 
-- [`HarvestStatus::target`](harvester.rs) — El objetivo al alcance, pase lo que pase con él; `None` en `Idle`.
-  - Firma: `pub fn target(&self) -> Option<&HarvestTarget> {`
-- [`Harvester::swing`](harvester.rs) — Ticks del golpe en curso, de `0` a `HARVEST_STRIKE_TICKS`; `0` es arriba, al empezar a bajar.
-  - Firma: `pub fn swing(&self) -> u32 {`
-- [`Harvester::strikes`](harvester.rs) — Golpes dados desde que existe este recolector; nunca baja.
-  - Firma: `pub fn strikes(&self) -> u64 {`
+- [`HarvestStatus::target`](harvester.rs) — The target in reach, whatever is happening to it; `None` when idle.
+  - Signature: `pub fn target(&self) -> Option<&HarvestTarget> {`
+- [`Harvester::swing`](harvester.rs) — Ticks into the current blow of the swing, `0..HARVEST_STRIKE_TICKS`; `0` is the top.
+  - Signature: `pub fn swing(&self) -> u32 {`
+- [`Harvester::strikes`](harvester.rs) — Blows landed since this harvester was made; never goes back, so a view can tell a new one.
+  - Signature: `pub fn strikes(&self) -> u64 {`
 
-- [`Harvester::step`](harvester.rs) — Avanza la recolección `ticks` ticks con lo que lleva el jugador y dice qué pasó.
-  - Firma: `pub fn step( &mut self, input: HarvestInput<'_>, carried: &Carried, items: &ItemCatalog, ) -> HarvestStatus {`
+- [`Harvester::step`](harvester.rs) — Advances the harvest `input.ticks` ticks with what the player `carried`.
+  - Signature: `pub fn step( &mut self, input: HarvestInput<'_>, carried: &Carried, items: &ItemCatalog, ) -> HarvestStatus {`
 
-- [`tool_in_hand`](harvester.rs) — La herramienta que el jugador blande contra un blueprint: la mejor que lleva del tipo que pide su regla; `None` si se recolecta a mano o no la lleva.
-  - Firma: `pub fn tool_in_hand<'a>( blueprint: &str, carried: &Carried, items: &'a ItemCatalog, ) -> Option<&'a ToolDef> {`
+- [`tool_in_hand`](harvester.rs) — The tool the player swings against a blueprint: the best one carried of the kind its rule asks for; `None` when it is harvested by hand or it is not carried.
+  - Signature: `pub fn tool_in_hand<'a>( blueprint: &str, carried: &Carried, items: &'a ItemCatalog, ) -> Option<&'a ToolDef> {`
 
-#### Constantes
+#### Constants
 
-- [`HARVEST_STRIKE_TICKS`](harvester.rs) — Ticks de un ciclo de animación y sonido: alzar, golpear, seguir.
-  - Declaración: `pub const HARVEST_STRIKE_TICKS: u32 = 6;`
-- [`HARVEST_STRIKE_AT`](harvester.rs) — Tick del golpe en que caen las manos.
-  - Declaración: `pub const HARVEST_STRIKE_AT: u32 = 3;`
+- [`HARVEST_STRIKE_TICKS`](harvester.rs) — Fixed ticks of one feedback cycle: wind up, strike, follow through.
+  - Declaration: `pub const HARVEST_STRIKE_TICKS: u32 = 6;`
+- [`HARVEST_STRIKE_AT`](harvester.rs) — Tick of the swing on which the blow lands; the gather sheet's strike pose matches it.
+  - Declaration: `pub const HARVEST_STRIKE_AT: u32 = 3;`
 
-#### Tipos
+#### Types
 
-- [`HarvestBlock`](harvester.rs) — Por qué un objetivo no se puede recolectar: falta la herramienta (`NeedsTool { kind, tier }`).
-  - Declaración: `pub enum HarvestBlock { NeedsTool { kind: ToolKind, tier: u8 } }`
-- [`HarvestStatus`](harvester.rs) — Lo que hizo la recolección en este paso: `Idle`, `Ready`, `Approaching` (tecla mantenida, objetivo fuera de alcance: caminar hacia él), `Blocked`, `Working { progress, total }` (décimas de tick a mano; también en pausa, con la tecla suelta) o `Done { target, yields }`.
-  - Declaración: `pub enum HarvestStatus { Idle, Ready { .. }, Blocked { .. }, Working { .. }, Done { .. } }`
-- [`HarvestInput`](harvester.rs) — La entrada de un paso: tecla mantenida, objetivo en alcance y ticks.
-  - Declaración: `pub struct HarvestInput<'a> { pub held: bool, pub target: Option<&'a HarvestTarget>, pub ticks: u32 }`
-- [`Harvester`](harvester.rs) — El trabajo sobre el objetivo actual; se conserva al soltar la tecla y se pierde al cambiar de objetivo, perderlo de alcance o quedar bloqueado.
-  - Declaración: `pub struct Harvester { ... }`
+- [`HarvestBlock`](harvester.rs) — Why a target cannot be harvested: the tool is missing (`NeedsTool { kind, tier }`).
+  - Declaration: `pub enum HarvestBlock { NeedsTool { kind: ToolKind, tier: u8 } }`
+- [`HarvestStatus`](harvester.rs) — What the harvest did in this step: `Idle`, `Ready`, `Approaching` (key held, target out of reach: walk towards it), `Blocked`, `Working { progress, total }` (tenths of a tick by hand; also when paused, with the key released) or `Done { target, yields }`.
+  - Declaration: `pub enum HarvestStatus { Idle, Ready { .. }, Blocked { .. }, Working { .. }, Done { .. } }`
+- [`HarvestInput`](harvester.rs) — One fixed step's input to the harvest.
+  - Declaration: `pub struct HarvestInput<'a> { pub held: bool, pub target: Option<&'a HarvestTarget>, pub ticks: u32 }`
+- [`Harvester`](harvester.rs) — The work done on the current target; kept while the key is let go, dropped when the target changes.
+  - Declaration: `pub struct Harvester { ... }`
 
 ### `chips.rs`
 
-#### Funciones y métodos
+#### Functions and methods
 
-- [`darker`](chips.rs) — Un color al 60 %, la cara en sombra de una astilla.
-  - Firma: `pub fn darker(color: u32) -> u32 {`
-- [`strike_chips`](chips.rs) — La ráfaga de un golpe: pocas astillas pequeñas lanzadas hacia el jugador y hacia arriba.
-  - Firma: `pub fn strike_chips(color: u32) -> DustShape {`
-- [`strike_chips_of`](chips.rs) — `strike_chips` de un item que puede no declarar color; sin él, polvo.
-  - Firma: `pub fn strike_chips_of(color: Option<u32>) -> DustShape {`
-- [`felled_chips`](chips.rs) — La ráfaga del último golpe, cuando el objetivo cae: más astillas, más amplias y más largas.
-  - Firma: `pub fn felled_chips(color: u32) -> DustShape {`
-- [`strike_point`](chips.rs) — Dónde cae un golpe sobre el objetivo anclado en `cell`: `STRIKE_REACH` del camino desde el centro de la casilla hacia los pies.
-  - Firma: `pub fn strike_point(cell: WorldCoord, feet: GridPoint) -> GridPoint {`
+- [`darker`](chips.rs) — `color` darkened to 60 %, the shaded side of a chip.
+  - Signature: `pub fn darker(color: u32) -> u32 {`
+- [`strike_chips`](chips.rs) — The burst of one blow: a few small chips thrown back towards the player and up.
+  - Signature: `pub fn strike_chips(color: u32) -> DustShape {`
+- [`strike_chips_of`](chips.rs) — [`strike_chips`] of an item that may not declare a colour; without one, plain dust.
+  - Signature: `pub fn strike_chips_of(color: Option<u32>) -> DustShape {`
+- [`felled_chips`](chips.rs) — The burst of the last blow, when the target gives way: more chips, wider and longer.
+  - Signature: `pub fn felled_chips(color: u32) -> DustShape {`
+- [`strike_point`](chips.rs) — Where a blow on the target anchored at `cell` lands, for a player whose feet are at `feet`.
+  - Signature: `pub fn strike_point(cell: WorldCoord, feet: GridPoint) -> GridPoint {`
 
-#### Constantes
+#### Constants
 
-- [`STRIKE_REACH`](chips.rs) — Parte del camino desde la casilla del objetivo hacia el jugador en la que cae el golpe.
-  - Declaración: `pub const STRIKE_REACH: f64 = 0.35;`
-- [`STRIKE_LIFT`](chips.rs) — Bloques sobre la base del objetivo a los que cae el golpe: la altura de las manos.
-  - Declaración: `pub const STRIKE_LIFT: f64 = 0.45;`
+- [`STRIKE_REACH`](chips.rs) — Share of the way from the target's cell towards the player at which a blow lands.
+  - Declaration: `pub const STRIKE_REACH: f64 = 0.35;`
+- [`STRIKE_LIFT`](chips.rs) — Blocks above the target's base at which a blow lands: about the height of the hands.
+  - Declaration: `pub const STRIKE_LIFT: f64 = 0.45;`
 
 ### `perks.rs`
 
-#### Funciones y métodos
+#### Functions and methods
 
-- [`perk_yields`](perks.rs) — El rendimiento de un blueprint, doblado si se lleva una herramienta de su familia con el perk `double`.
-  - Firma: `pub fn perk_yields(blueprint: &str, carried: &Carried, items: &ItemCatalog) -> Vec<HarvestYield> {`
-- [`magnet_factor`](perks.rs) — El multiplicador del alcance del imán: `MAGNET_FACTOR` con una herramienta `magnet`, uno si no.
-  - Firma: `pub fn magnet_factor(carried: &Carried, items: &ItemCatalog) -> f64 {`
-- [`area_targets`](perks.rs) — Los vecinos que tala con él una herramienta `area`, del más cercano al más lejano y hasta `AREA_MAX_EXTRA`.
-  - Firma: `pub fn area_targets<'a>( primary: &HarvestTarget, entities: impl IntoIterator<Item = &'a Entity>, carried: &Carried, items: &ItemCatalog, ) -> Vec<HarvestTarget> {`
+- [`perk_yields`](perks.rs) — The yields of gathering `blueprint`, doubled when a carried tool of its family has the double perk.
+  - Signature: `pub fn perk_yields(blueprint: &str, carried: &Carried, items: &ItemCatalog) -> Vec<HarvestYield> {`
+- [`magnet_factor`](perks.rs) — The reach multiplier of the drop magnet: [`MAGNET_FACTOR`] with a magnet tool carried, else one.
+  - Signature: `pub fn magnet_factor(carried: &Carried, items: &ItemCatalog) -> f64 {`
+- [`area_targets`](perks.rs) — The neighbours of `primary` an area tool fells with it, nearest first, at most [`AREA_MAX_EXTRA`].
+  - Signature: `pub fn area_targets<'a>( primary: &HarvestTarget, entities: impl IntoIterator<Item = &'a Entity>, carried: &Carried, items: &ItemCatalog, ) -> Vec<HarvestTarget> {`
 
-#### Constantes
+#### Constants
 
-- [`AREA_RADIUS`](perks.rs) — Columnas máximas entre el ancla talada y un vecino para que caiga con ella.
-  - Declaración: `pub const AREA_RADIUS: f64 = 2.5;`
-- [`AREA_MAX_EXTRA`](perks.rs) — Vecinos máximos que tala un golpe de área además del objetivo.
-  - Declaración: `pub const AREA_MAX_EXTRA: usize = 4;`
-- [`MAGNET_FACTOR`](perks.rs) — Cuántas veces más lejos alcanza el imán con una herramienta `magnet`.
-  - Declaración: `pub const MAGNET_FACTOR: f64 = 2.0;`
+- [`AREA_RADIUS`](perks.rs) — Farthest, in columns, a neighbour may stand from the felled anchor to fall with it.
+  - Declaration: `pub const AREA_RADIUS: f64 = 2.5;`
+- [`AREA_MAX_EXTRA`](perks.rs) — Most neighbours one blow of an area tool fells besides the target.
+  - Declaration: `pub const AREA_MAX_EXTRA: usize = 4;`
+- [`MAGNET_FACTOR`](perks.rs) — How many times farther the magnet of a tool reaches than the bare one.
+  - Declaration: `pub const MAGNET_FACTOR: f64 = 2.0;`

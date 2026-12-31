@@ -1,63 +1,63 @@
 # Paths
 
-Este dominio resuelve rutas deterministas sobre la rejilla. Expone las estructuras y la búsqueda necesarias para recorrer el mundo sin conocer la escena, los controles ni el renderer.
+This domain solves deterministic routes over the grid. It exposes the structures and the search needed to cross the world without knowing the scene, the controls or the renderer.
 
-Los costes, vecindades y criterios de transitabilidad deben declararse como datos o dependencias explícitas. Una ruta calculada debe ser reproducible para las mismas entradas y no modificar el estado del mundo durante la consulta.
+Costs, neighbourhoods and what can be walked must be declared as data or explicit dependencies. A computed route must be reproducible for the same inputs and must not change the world's state while it is asked for.
 
-No anima personajes ni decide la intención del jugador; esos consumidores interpretan la ruta resultante desde sus propios dominios.
+It neither animates characters nor decides what the player intends; those consumers read the resulting route from their own domains.
 
 
-## Catálogo de API pública
+## Public API
 
-Este catálogo documenta las funciones, métodos y constantes exportados por este dominio. Incluye la firma y un enlace a la implementación; los helpers privados se mantienen junto a su código porque no forman parte del contrato estable.
+The functions, methods and constants this domain exports, with their signature and a link to the implementation. Private helpers are documented next to their code, because they are not part of the stable contract.
 
 ### `astar.rs`
 
-#### Funciones y métodos
+#### Functions and methods
 
-- [`find_path`](astar.rs) — Encuentra un camino más barato por vecinos laterales dentro de un rectángulo inclusivo.
-  - Firma: `pub fn find_path<G, C, H>( area: WorldRect, starts: &[WorldCoord], mut is_goal: G, mut cost: C, mut heuristic: H, ) -> Option<Vec<WorldCoord>> where G: FnMut(WorldCoord) -> bool, C: FnMut(WorldCoord, WorldCoord) -> f64, H: FnMut(WorldCoord) -> f64, {`
+- [`find_path`](astar.rs) — Find a cheapest side-neighbour path inside an inclusive rectangle.
+  - Signature: `pub fn find_path<G, C, H>( area: WorldRect, starts: &[WorldCoord], mut is_goal: G, mut cost: C, mut heuristic: H, ) -> Option<Vec<WorldCoord>> where G: FnMut(WorldCoord) -> bool, C: FnMut(WorldCoord, WorldCoord) -> f64, H: FnMut(WorldCoord) -> f64, {`
 
-#### Constantes
+#### Constants
 
-- [`PATH_STEPS`](astar.rs) — Vecinos laterales en el mismo orden que el contrato del juego: +x, +y, -x, -y.
-  - Declaración: `pub const PATH_STEPS: [WorldCoord; 4] = [ WorldCoord { x: 1, y: 0 }, WorldCoord { x: 0, y: 1 }, WorldCoord { x: -1, y: 0 }, WorldCoord { x: 0, y: -1 }, ];`
+- [`PATH_STEPS`](astar.rs) — Side neighbours in the same order as the game contract: +x, +y, -x, -y.
+  - Declaration: `pub const PATH_STEPS: [WorldCoord; 4] = [ WorldCoord { x: 1, y: 0 }, WorldCoord { x: 0, y: 1 }, WorldCoord { x: -1, y: 0 }, WorldCoord { x: 0, y: -1 }, ];`
 
 ### `roads.rs`
 
-#### Funciones y métodos
+#### Functions and methods
 
-- [`new`](roads.rs) — Construye un conector de estructura con sus casillas laterales de acceso, ordenadas y sin duplicados.
-  - Firma: `pub fn new(anchor: WorldCoord, access_cells: impl IntoIterator<Item = WorldCoord>) -> Self {`
-- [`access_cells`](roads.rs) — Devuelve las casillas candidatas para la entrada de camino de la estructura.
-  - Firma: `pub fn access_cells(&self) -> &[WorldCoord] {`
-- [`connect_roads`](roads.rs) — Materializa un árbol de caminos determinista entre conectores, sin cruzar agua, ocupación ni desniveles mayores a un bloque, y convierte en gradas cada bloque que queda un nivel por encima del camino contiguo. Todo camino ya pavimentado (las calles de un poblado) entra en la red desde el principio, así que un edificio que ya toca una calle no traza nada.
-  - Firma: `pub fn connect_roads(columns: &mut [TerrainColumn], connectors: &[RoadConnector], occupied: &[WorldCoord]) -> usize {`
-- [`pave`](roads.rs) — Pavimenta cada columna de tierra que `streets` marca, en orden de columna, y pone las gradas de sus cuestas; devuelve cuántas pavimentó. El agua y lo no transitable quedan como estaban.
-  - Firma: `pub fn pave(columns: &mut [TerrainColumn], streets: &[bool]) -> usize {`
-- [`place_stairs`](roads.rs) — Convierte en gradas todo bloque de camino que queda un nivel por encima del camino de al lado, y devuelve cuántas colocó. La regla es `terrain::stairs_direction`, leída sobre una instantánea del camino anterior a cualquier cambio, así que una cuesta de varios niveles sale igual en cualquier orden de recorrido.
-  - Firma: `pub fn place_stairs(columns: &mut [TerrainColumn]) -> usize {`
-- [`level_widenings`](roads.rs) — De las columnas extra del camino principal conserva solo las de terreno llano: la casilla y la calle que ensancha.
-  - Firma: `pub fn level_widenings( columns: &[TerrainColumn], streets: &[bool], widenings: &[bool], ) -> Vec<bool> {`
+- [`new`](roads.rs) — Creates a structure connector with all of its candidate access cells.
+  - Signature: `pub fn new(anchor: WorldCoord, access_cells: impl IntoIterator<Item = WorldCoord>) -> Self {`
+- [`access_cells`](roads.rs) — Candidate cells that can become the structure's road entrance.
+  - Signature: `pub fn access_cells(&self) -> &[WorldCoord] {`
+- [`connect_roads`](roads.rs) — Lays a deterministic road tree between connectors, without crossing water, occupied tiles or steps above one block, and turns into stairs every block left one level over the road next to it. Every road already paved (a village's streets) enters the network from the start, so a building that already touches a street draws nothing.
+  - Signature: `pub fn connect_roads(columns: &mut [TerrainColumn], connectors: &[RoadConnector], occupied: &[WorldCoord]) -> usize {`
+- [`pave`](roads.rs) — Paves every land column `streets` marks, in column order, and lays the stairs of its climbs; returns how many it paved. Water and what cannot be walked stay as they were.
+  - Signature: `pub fn pave(columns: &mut [TerrainColumn], streets: &[bool]) -> usize {`
+- [`place_stairs`](roads.rs) — Turns into stairs every road block left one level over the road beside it, and returns how many it laid. The rule is `terrain::stairs_direction`, read over a snapshot of the road before any change, so a climb of several levels comes out the same in any walking order.
+  - Signature: `pub fn place_stairs(columns: &mut [TerrainColumn]) -> usize {`
+- [`level_widenings`](roads.rs) — Keeps of the main road's extra columns only those on level ground: the cell, the street cell it widens.
+  - Signature: `pub fn level_widenings( columns: &[TerrainColumn], streets: &[bool], widenings: &[bool], ) -> Vec<bool> {`
 
-#### Tipos
+#### Types
 
-- [`RoadConnector`](roads.rs) — Estructura que pide una entrada conectada a la red de caminos.
-  - Declaración: `pub struct RoadConnector { ... }`
+- [`RoadConnector`](roads.rs) — One structure that needs one of its free neighbouring cells connected to the road network.
+  - Declaration: `pub struct RoadConnector { ... }`
 
-## Detalles de implementación
+## Implementation details
 
-Esta sección cubre las funciones y constantes internas de producción. Describe cómo se descompone el dominio, pero no constituye un contrato de compatibilidad para consumidores externos.
+The internal functions and constants. They show how the domain is broken down and are not a compatibility contract.
 
 ### `astar.rs`
 
-#### Funciones internas
+#### Internal functions
 
-- [`eq`](astar.rs) — Igualdad por coste/coordenada de la entrada en la cola.
-  - Firma: `fn eq(&self, other: &Self) -> bool {`
+- [`eq`](astar.rs) — Equality by the cost/coordinate of the queue entry.
+  - Signature: `fn eq(&self, other: &Self) -> bool {`
 
-- [`partial_cmp`](astar.rs) — Orden parcial por coste para la cola (inverso del natural).
-  - Firma: `fn partial_cmp(&self, other: &Self) -> Option<Ordering> {`
+- [`partial_cmp`](astar.rs) — Partial order by cost for the queue (the reverse of the natural one).
+  - Signature: `fn partial_cmp(&self, other: &Self) -> Option<Ordering> {`
 
-- [`cmp`](astar.rs) — Orden total por coste para la cola (inverso del natural).
-  - Firma: `fn cmp(&self, other: &Self) -> Ordering {`
+- [`cmp`](astar.rs) — Total order by cost for the queue (the reverse of the natural one).
+  - Signature: `fn cmp(&self, other: &Self) -> Ordering {`

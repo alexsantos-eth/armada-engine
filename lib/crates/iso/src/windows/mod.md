@@ -1,27 +1,27 @@
 # Windows
 
-Las ventanas y puertas encendidas de los edificios, que dan luz solo de noche.
+The lit windows and doors of buildings, which give light only at night.
 
-- **El catálogo** (`catalog.rs`): `content/json/entity-windows.json` (de `artifacts/vox/clay/vox_windows_pack.py`, que lee los `parts.json`) trae, por sprite de edificio, el centro de la cara exterior de cada abertura: las ventanas `lit` (las `dark` no brillan; quedan fuera las que el alero tapa, `WALL_TOP`) y las puertas. Cada una lleva el muro en que está (`x` o `y`) y el tamaño del cristal o la hoja. Los vóxeles son los del pipeline (128 por casilla, 85 por bloque) y `parse_windows` rechaza otra unidad. La posición pasa del modelo a la rejilla con `model_to_grid` y `footprint_offset`, igual que las piezas de `debris`; el sentido hacia fuera del muro también (+x del modelo es −y de la rejilla, +y es −x).
+- **The catalog** (`catalog.rs`): `content/json/entity-windows.json` (from `artifacts/vox/clay/vox_windows_pack.py`, which reads the `parts.json` files) holds, per building sprite, the centre of the outer face of each opening: the `lit` windows (the `dark` ones do not glow; those covered by the eaves, `WALL_TOP`, are left out) and the doors. Each one carries the wall it is on (`x` or `y`) and the size of the glass or the leaf. The voxels are the pipeline's (128 per tile, 85 per block) and `parse_windows` rejects any other unit. The position goes from the model to the grid with `model_to_grid` and `footprint_offset`, like the pieces of `debris`; so does the outward direction of the wall (the model's +x is the grid's −y, +y is −x).
 
-La vista (`src/effects/windows.rs`) dibuja la luz de cada abertura en el pase emisivo, sin tocar la simulación.
+The view (`src/effects/windows.rs`) draws the light of each opening in the emissive pass, without touching the simulation.
 
-## Catálogo de API pública
+## Public API
 
 ### `catalog.rs`
 
-#### Funciones y métodos
+#### Functions and methods
 
-- [`parse_windows`](catalog.rs) — Lee `content/json/entity-windows.json`.
-  - Firma: `pub fn parse_windows(json: &str) -> Result<WindowCatalog, WindowsError> {`
-- [`WindowCatalog::of_sprite`](catalog.rs) — Las aberturas encendidas del edificio que se dibuja con `sprite`.
-  - Firma: `pub fn of_sprite(&self, sprite: &str) -> &[Opening] {`
-- [`WindowCatalog::len`](catalog.rs) — Cuántos edificios tienen aberturas iluminadas.
-  - Firma: `pub fn len(&self) -> usize {`
-- [`WindowCatalog::is_empty`](catalog.rs) — Si ningún edificio tiene aberturas iluminadas.
-  - Firma: `pub fn is_empty(&self) -> bool {`
+- [`parse_windows`](catalog.rs) — Reads `content/json/entity-windows.json`.
+  - Signature: `pub fn parse_windows(json: &str) -> Result<WindowCatalog, WindowsError> {`
+- [`WindowCatalog::of_sprite`](catalog.rs) — The lit openings of the building drawn with `sprite` (`/assets/house/block_house_stone.png`).
+  - Signature: `pub fn of_sprite(&self, sprite: &str) -> &[Opening] {`
+- [`WindowCatalog::len`](catalog.rs) — How many buildings have lit openings.
+  - Signature: `pub fn len(&self) -> usize {`
+- [`WindowCatalog::is_empty`](catalog.rs) — Whether no building has lit openings.
+  - Signature: `pub fn is_empty(&self) -> bool {`
 
-#### Tipos
+#### Types
 
-- [`Opening`](catalog.rs) — Una ventana o puerta encendida: el centro de su hoja en la cara exterior del muro (`at` en columnas desde el ancla, `height` en bloques), su tamaño (`width` en columnas, `tall` en bloques), hacia dónde sale la luz (`out`) y si es puerta.
-  - Declaración: `pub struct Opening { pub at: GridPoint, pub height: f64, pub width: f64, pub tall: f64, pub out: GridPoint, pub door: bool }`
+- [`Opening`](catalog.rs) — A lit window or door: the centre of its leaf on the outer face of the wall (`at` in columns from the anchor, `height` in blocks), its size (`width` in columns, `tall` in blocks), which way the light goes out (`out`) and whether it is a door.
+  - Declaration: `pub struct Opening { pub at: GridPoint, pub height: f64, pub width: f64, pub tall: f64, pub out: GridPoint, pub door: bool }`

@@ -1,25 +1,25 @@
 # AI
 
-Este dominio dice cómo es cada animal: su lógica (`NpcLogic`), cómo anda (`NpcGait`), cuánto mide, qué aspecto puede tener y dónde nace. El deambular que los mueve y el conjunto de los vivos viven en el dominio `npc`, que lee de aquí.
+This domain says what each animal is like: its logic (`NpcLogic`), how it walks (`NpcGait`), how big it is, how it may look and where it is born. The wandering that moves them and the set of living ones are in the `npc` domain, which reads from here.
 
-Todo es dato determinista: no hay estado ni aleatoriedad propia. Quién nace en un chunk sale de la semilla, del chunk y de su suelo, igual que en `npc`. Añadir un animal es añadir un módulo con su `Animal` en `basic.rs` y su variante en `NpcKind`.
+Everything is deterministic data: there is no state or randomness of its own. Who is born in a chunk comes from the seed, the chunk and its ground, just as in `npc`. Adding an animal means adding a module with its `Animal` in `basic.rs` and its variant in `NpcKind`.
 
-## Catálogo de API pública
+## Public API
 
 ### `kind.rs`
 
-- [`NpcLogic`](kind.rs) — La lógica de un animal: cangrejo, conejo, gallina o ciervo.
-- [`NpcGait`](kind.rs) — Cómo anda: paso, correa, descanso, paseo, y si trepa, cae, va de lado, da media vuelta, salta o huye.
-- [`NpcFlee`](kind.rs) — Cuándo y cómo huye de un jugador cercano: radio, paso y casillas.
-- [`NpcHop`](kind.rs) — El salto mayor: probabilidad, altura y pasos entre saltos.
-- [`NpcLookRule`](kind.rs) — Los tintes y el rango de tamaño entre los que sale el aspecto de un personaje.
-- [`NpcKind`](kind.rs) — Cada animal del juego, con sus métodos:
-  - [`NpcKind::of_entity`](kind.rs) — El animal que nombra el id de una entidad, si lo hay.
-  - [`NpcKind::logic`](kind.rs), [`NpcKind::animal`](kind.rs), [`NpcKind::gait`](kind.rs), [`NpcKind::body_size`](kind.rs), [`NpcKind::look_rule`](kind.rs) — Su lógica, sus reglas de nacimiento, su andar, su tamaño de cuerpo y su regla de aspecto.
+- [`NpcLogic`](kind.rs) — Which logic drives an NPC: the value of the `npc` key of an entity.
+- [`NpcGait`](kind.rs) — How a logic moves: its pace, its leash, its rests and its strolls, and what ground it may take.
+- [`NpcFlee`](kind.rs) — A scare: the animal bolts from a running player within `radius` cells.
+- [`NpcHop`](kind.rs) — A hop off the ground over level ground, only for show: the step lands where a walk would.
+- [`NpcLookRule`](kind.rs) — How one character looks: tints and size range of its logic.
+- [`NpcKind`](kind.rs) — Which animal an NPC is: the entity of the catalog that declares it, driven by its logic.
+  - [`NpcKind::of_entity`](kind.rs) — The animal the catalog entity `id` stands for, if the game knows one by that name.
+  - [`NpcKind::logic`](kind.rs), [`NpcKind::animal`](kind.rs), [`NpcKind::gait`](kind.rs), [`NpcKind::body_size`](kind.rs), [`NpcKind::look_rule`](kind.rs) — Its logic, its birth rules, its gait, its body size and its look rule.
 
 ### `basic.rs`
 
-- [`Animal`](basic.rs) — Todo lo que distingue a un animal de la lógica `basic` de otro: id de nacimiento, dónde nace, cuánto bosque necesita.
-- [`WOODS_REACH`](basic.rs) — Radio, en casillas, en que se cuentan árboles para los animales de bosque.
-- Módulos [`crab`](basic.rs), [`rabbit`](basic.rs), [`chicken`](basic.rs) y [`deer`](basic.rs) — Las constantes de cada animal: paso, descanso, paseo, salto, huida y cantidad por chunk.
-- [`spawn`](basic.rs) — Los animales de un `kind` que nacen en un chunk, sobre su suelo y, si son de poblado, dentro de uno. Las comprobaciones van de la más barata a la más cara: que quepa en la casilla, el suelo o el poblado, y al final el bosque, que deja de contar en cuanto llega a los árboles que pide.
+- [`Animal`](basic.rs) — Everything that tells one animal of the `basic` logic from another: birth id, where it is born, how much forest it needs.
+- [`WOODS_REACH`](basic.rs) — How far from a home, in cells along either axis, the cover of the woods is counted.
+- Modules [`crab`](basic.rs), [`rabbit`](basic.rs), [`chicken`](basic.rs) and [`deer`](basic.rs) — The constants of each animal: step, rest, stroll, hop, flight and number per chunk.
+- [`spawn`](basic.rs) — The animals of a `kind` born in a chunk, on their ground and, when they are village animals, inside one. The checks go from cheapest to dearest: that it fits in the tile, the ground or the village, and last the forest, which stops counting as soon as it reaches the trees it asks for.
