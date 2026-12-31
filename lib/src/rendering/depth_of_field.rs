@@ -14,7 +14,7 @@ pub const DEPTH_MIN: f32 = -1.0;
 pub const DEPTH_SPAN: f32 = 3.0;
 
 /// Half the height of the band around the focus that stays perfectly sharp (CoC 0).
-pub const FOCAL_HALF_HEIGHT: f32 = 0.16;
+pub const FOCAL_HALF_HEIGHT: f32 = 0.20;
 
 /// How far past the focal band the blur takes to reach its full radius: a long, gentle ramp.
 pub const TRANSITION_HEIGHT: f32 = 0.34;
