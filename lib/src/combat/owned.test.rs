@@ -15,19 +15,28 @@ fn owned(id: &str, level: u8) -> Owned {
 
 #[test]
 fn the_buttons_go_over_it_side_by_side() {
-    let both = OwnedLayout::over((200.0, 400.0), true, PHONE);
-    let raise = both.raise.unwrap();
-    assert!(raise.right() < both.raze.x && raise.bottom() < 400.0);
-    assert!((raise.x + both.raze.right() - 400.0).abs() < 0.01);
-    let one = OwnedLayout::over((200.0, 400.0), false, PHONE);
+    let both = OwnedLayout::over((200.0, 400.0), (true, true), PHONE);
+    let (raise, raze) = (both.raise.unwrap(), both.raze);
+    assert!(raise.right() < raze.x && raise.bottom() < 400.0);
+    assert!((raise.x + raze.right() - 400.0).abs() < 0.01);
+    let one = OwnedLayout::over((200.0, 400.0), (false, true), PHONE);
     assert!(one.raise.is_none() && (one.raze.center().x - 200.0).abs() < 0.01);
     assert_eq!(both.blocks().count(), 2);
 }
 
 #[test]
+fn the_ship_gets_no_button_to_destroy_it() {
+    let ship = OwnedLayout::over((200.0, 400.0), (true, false), PHONE);
+    assert!(!ship.razes && ship.raise.is_some());
+    assert_eq!(ship.blocks().count(), 1);
+    let at = ship.raise.unwrap().center();
+    assert_eq!(ship.press_at(at.x, at.y), Some(OwnedPress::Open));
+}
+
+#[test]
 fn the_buttons_never_leave_the_screen_nor_cover_its_corners() {
     for head in [(-50.0, -90.0), (900.0, 2000.0)] {
-        let layout = OwnedLayout::over(head, true, PHONE);
+        let layout = OwnedLayout::over(head, (true, true), PHONE);
         for rect in layout.blocks() {
             assert!(rect.x >= EDGE && rect.right() <= PHONE.0 - EDGE + 0.01);
             assert!(rect.y >= EDGE_TOP && rect.bottom() <= PHONE.1 - EDGE + 0.01);
@@ -37,7 +46,7 @@ fn the_buttons_never_leave_the_screen_nor_cover_its_corners() {
 
 #[test]
 fn a_press_opens_its_levels_or_destroys_it() {
-    let layout = OwnedLayout::over((200.0, 400.0), true, PHONE);
+    let layout = OwnedLayout::over((200.0, 400.0), (true, true), PHONE);
     let press = |rect: Rect| layout.press_at(rect.center().x, rect.center().y);
     assert_eq!(press(layout.raise.unwrap()), Some(OwnedPress::Open));
     assert_eq!(press(layout.raze), Some(OwnedPress::Raze));

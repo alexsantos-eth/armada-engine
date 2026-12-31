@@ -69,7 +69,7 @@ pub const GUIDE_STEPS: [GuideStep; 17] = [
 /// What the player has done so far, as the game sees it.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct GuideFacts {
-    /// They have seen what can be done with the ship, or destroyed it.
+    /// They have seen what can be done with the ship.
     pub ship_seen: bool,
     /// What they carry, sold, would pay for a first tool.
     pub gathered: bool,
