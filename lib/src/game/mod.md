@@ -312,3 +312,5 @@ Las pisadas de los NPCs suenan en `step_npcs` (`frame.rs`): guarda `Npc::footfal
 **Icono de lo recolectable:** `scene.rs` pone sobre lo recolectable a mano la pieza de `shop::hand_piece`: el barquito del minimapa (`ship_mark`) sobre el naufragio y la mano en el resto.
 
 **Menú tras la guía y Google:** al completar la guía (`update_guide`), el juego vuelve al menú principal (`ModeChoice::paused`, sin imagen que fundir): «Continuar» sigue donde se dejó, y están los demás botones y, con guardado online, la cuenta (`Mode::Account`: «Cerrar sesión» con cuenta; de invitado abre el diálogo) y, solo de invitado, el disco (`Mode::Save`) que abre el mismo diálogo de Google (`ModeChoice::signin`, `ui::signin_draw`). «Continuar con Google» escribe la partida (`Game::write_save`) y manda a Google (`save::cloud_login`); «Ahora no» vuelve a los botones. Las escenas: `"signIn": true` (`held_sign_in`) y `"paused": "anonymous" | "linked"` (`held_paused`).
+
+La meta que enseña `goal_view` es la de `guide_goal`: el hacha más barata mientras el jugador no lleva ninguna.
