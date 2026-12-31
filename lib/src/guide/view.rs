@@ -378,7 +378,12 @@ impl Game {
             return open.then_some((hud.clock, "guide.gadget_click.clock"));
         }
         if !step.by_clicks() {
-            return None;
+            if !self.clay_hud.inventory_open {
+                return None;
+            }
+            let tools = self.carried.toolbelt.tools().len();
+            let pack = PackLayout::new(size.0, size.1, slots, tools);
+            return Some((pack.close, "guide.gadget_click.close_pack"));
         }
         if !self.clay_hud.inventory_open {
             return Some((hud.backpack?, "guide.gadget_click.pack"));
