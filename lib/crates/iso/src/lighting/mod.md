@@ -85,7 +85,7 @@ Este catálogo documenta las funciones, métodos y constantes exportados por est
 
 #### Funciones y métodos
 
-- [`phase_at`](phases.rs) — La fase que gobierna el reloj del juego en `tick`: la atmósfera sigue el ciclo de 24 h del mundo.
+- [`phase_at`](phases.rs) — La fase que gobierna el reloj del juego en `tick`: la atmósfera sigue el ciclo del mundo; las fases se miden en horas de la esfera (`iso::time::face_minute`), así la noche dura la mitad real.
   - Firma: `pub fn phase_at(tick: u64) -> BakePhase {`
 
 - [`opacity`](phases.rs) — La opacidad a la que se dibujan sus sombras.

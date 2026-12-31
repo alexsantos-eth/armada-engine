@@ -133,7 +133,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: lib
-      # The same command Netlify runs (scripts/build-web.sh), so a PR that would break the
+      # The same command the Cloudflare deploy runs (scripts/build-web.sh), so a PR that would break the
       # deploy fails here first.
       - name: cargo build --target wasm32-unknown-unknown
         run: cargo build --release --locked --target wasm32-unknown-unknown --bin iso-core

@@ -5,8 +5,9 @@ use crate::time::{WORLD_START_TICK, WorldClock};
 fn the_dial_reads_the_clock_when_its_phase_rules() {
     let dial = DayDial::at(WORLD_START_TICK, phase_at(WORLD_START_TICK));
     assert_eq!(dial.phase, BakePhase::Dawn);
-    assert_eq!(dial.hour_minute(), (7, 0));
-    let tick = WorldClock::new(13 * TICKS_PER_HOUR + TICKS_PER_HOUR / 2).tick;
+    assert_eq!(dial.hour_minute(), (6, 0));
+    let found = (6 * TICKS_PER_HOUR..).find(|tick| crate::time::face_minute(*tick) == 13 * 60 + 30);
+    let tick = WorldClock::new(found.unwrap()).tick;
     let noon = DayDial::at(tick, BakePhase::Day);
     assert_eq!(noon.hour_minute(), (13, 30));
 }

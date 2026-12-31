@@ -18,6 +18,7 @@ use crate::grid::WorldCoord;
 use crate::player::DustRandom;
 use crate::projection::GridPoint;
 use crate::terrain::derive_seed;
+use crate::time::Sky;
 
 /// Columns around the player the raid is played on.
 pub const ARENA_RADIUS: i32 = 17;
@@ -56,6 +57,8 @@ pub struct HeroAt {
     /// The level of the ground under it.
     pub level: f64,
     pub night: bool,
+    /// Where the clock stands among the phases of the day.
+    pub sky: Sky,
     /// Whether its hands are full gathering: it throws nothing meanwhile.
     pub busy: bool,
     /// Whether it is in water, which puts out a burn.
@@ -518,7 +521,7 @@ impl Combat {
         let wave = self.raids.wave;
         match self
             .raids
-            .step(catalog, self.standing(), hero.night, self.seed)
+            .step(catalog, self.standing(), hero.night, self.seed, hero.sky)
         {
             RaidCue::Nothing => {}
             RaidCue::Warned => self.events.push(CombatEvent::RaidNears { wave }),

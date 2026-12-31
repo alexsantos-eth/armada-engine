@@ -130,6 +130,7 @@ impl Game {
             at: self.hero_point(),
             level: self.player.elevation + self.player.height,
             night: matches!(phase, BakePhase::Dusk | BakePhase::Night),
+            sky: iso::time::sky_at(self.clock.tick),
             busy: self.player.motion == PlayerMotionType::Gathering,
             wet: self.player.swim.is_some(),
         }

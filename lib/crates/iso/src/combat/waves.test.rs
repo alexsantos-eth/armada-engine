@@ -2,24 +2,31 @@
 
 use super::*;
 use crate::combat::catalog::tests::content;
+use crate::time::Sky;
+
+fn sky(shift: u64, to_change: u64) -> Sky {
+    Sky { shift, to_change }
+}
 
 #[test]
-fn the_calm_warns_before_the_raid_starts() {
+fn raids_come_only_at_a_phase_change_and_warn_before_it() {
     let catalog = content();
-    let mut raids = Raids::default();
-    let mut warned = None;
-    for tick in 1..=FIRST_CALM {
-        match raids.step(&catalog, 0, false, 1) {
-            RaidCue::Warned => warned = Some(tick),
-            RaidCue::Started { king } => {
-                assert!(!king);
-                assert_eq!(tick, FIRST_CALM);
-            }
-            RaidCue::Nothing => {}
-            other => panic!("{other:?} in the calm"),
-        }
+    let mut raids = Raids::before(1);
+    let mut cues = Vec::new();
+    for tick in 0..FIRST_CALM + 10 {
+        raids.step(&catalog, 0, false, 1, sky(3, 5000));
+        assert!(!raids.raging(), "{tick}");
     }
-    assert_eq!(warned, Some(FIRST_CALM - WARNING_TICKS));
+    assert_eq!(
+        raids.step(&catalog, 0, false, 1, sky(3, WARNING_TICKS)),
+        RaidCue::Warned
+    );
+    assert_eq!(
+        raids.step(&catalog, 0, false, 1, sky(3, WARNING_TICKS - 1)),
+        RaidCue::Nothing
+    );
+    cues.push(raids.step(&catalog, 0, false, 1, sky(4, 5000)));
+    assert_eq!(cues, [RaidCue::Started { king: false }]);
     assert!(raids.raging());
 }
 
@@ -29,12 +36,12 @@ fn a_raid_ends_when_the_last_one_falls_and_the_next_is_bigger() {
     let mut raids = Raids::before(1);
     raids.hurry();
     assert_eq!(
-        raids.step(&catalog, 0, true, 1),
+        raids.step(&catalog, 0, true, 1, Sky::default()),
         RaidCue::Started { king: false }
     );
     let mut risen = 0;
     loop {
-        match raids.step(&catalog, 1, true, 1) {
+        match raids.step(&catalog, 1, true, 1, Sky::default()) {
             RaidCue::Rise(_) => risen += 1,
             RaidCue::Nothing => {}
             other => panic!("{other:?} with raiders on their feet"),
@@ -43,11 +50,11 @@ fn a_raid_ends_when_the_last_one_falls_and_the_next_is_bigger() {
             break;
         }
     }
-    assert_eq!(raids.step(&catalog, 0, true, 1), RaidCue::Cleared);
     assert_eq!(
-        (raids.wave, raids.phase.clone()),
-        (2, RaidPhase::Calm(NIGHT_CALM))
+        raids.step(&catalog, 0, true, 1, Sky::default()),
+        RaidCue::Cleared
     );
+    assert_eq!((raids.wave, raids.phase.clone()), (2, RaidPhase::Calm(0)));
     assert!(crowd_of(2, true) > crowd_of(1, true));
 }
 
@@ -57,13 +64,16 @@ fn a_full_arena_and_a_lost_raider_wait_their_turn() {
     let mut raids = Raids::before(1);
     raids.requeue(RaiderKind::Grunt);
     raids.hurry();
-    raids.step(&catalog, 0, false, 1);
+    raids.step(&catalog, 0, false, 1, Sky::default());
     for _ in 0..200 {
-        assert_eq!(raids.step(&catalog, ALIVE_MAX, false, 1), RaidCue::Nothing);
+        assert_eq!(
+            raids.step(&catalog, ALIVE_MAX, false, 1, Sky::default()),
+            RaidCue::Nothing
+        );
     }
     raids.requeue(RaiderKind::King);
     assert_eq!(
-        raids.step(&catalog, 0, false, 1),
+        raids.step(&catalog, 0, false, 1, Sky::default()),
         RaidCue::Rise(RaiderKind::King)
     );
 }
@@ -78,8 +88,14 @@ fn a_raid_nobody_ends_gives_up() {
             next: 0,
             lasted: RAID_GIVES_UP,
         },
+        seen: None,
+        warned: None,
+        due: false,
     };
-    assert_eq!(raids.step(&catalog, 4, false, 1), RaidCue::Cleared);
+    assert_eq!(
+        raids.step(&catalog, 4, false, 1, Sky::default()),
+        RaidCue::Cleared
+    );
 }
 
 #[test]
@@ -115,13 +131,19 @@ fn raids_grow_and_stay_within_what_the_arena_holds() {
 }
 
 #[test]
-fn a_held_raid_waits_and_then_gives_time() {
+fn a_held_raid_waits_for_the_next_change() {
     let catalog = content();
     let mut raids = Raids::default();
     for _ in 0..FIRST_CALM * 3 {
         raids.hold();
-        assert_eq!(raids.step(&catalog, 0, false, 1), RaidCue::Nothing);
+        assert_eq!(
+            raids.step(&catalog, 0, false, 1, sky(1, 3000)),
+            RaidCue::Nothing
+        );
     }
-    let left = (0..).find(|_| raids.step(&catalog, 0, false, 1) == RaidCue::Warned);
-    assert_eq!(left, Some(HELD_CALM - WARNING_TICKS - 2));
+    assert_eq!(
+        raids.step(&catalog, 0, false, 1, sky(2, 3000)),
+        RaidCue::Nothing
+    );
+    assert!(!raids.raging());
 }

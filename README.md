@@ -26,8 +26,8 @@ El protagonista camina, corre, salta (doble salto con voltereta), nada, trepa y 
 
 | Componente | Versión |
 |------------|---------|
-| **Juego (iso-core)** | **0.187.0** |
-| Dominio sin gráficos (`iso`) | 0.27.0 |
+| **Juego (iso-core)** | **0.191.0** |
+| Dominio sin gráficos (`iso`) | 0.29.0 |
 | Gráficos / ventana | Macroquad 0.4.16 |
 | Lenguaje | Rust 1.99.1 (edición 2024) |
 
@@ -99,7 +99,7 @@ La ventana abre a **960×600 px**. El mundo sale de la semilla predeterminada; n
 
 ### Web (WASM)
 
-`lib/scripts/build-web.sh` compila el cliente a WASM y Netlify lo despliega (`netlify.toml`, base `lib`).
+`lib/scripts/build-web.sh` compila el cliente a WASM y se despliega en Cloudflare (Worker `armada` con assets estáticos, `wrangler.jsonc`) desde `.github/workflows/deploy-cloudflare.yml` (producción al mergear a `iso-rust`, una URL de vista previa por PR).
 
 ### Probar sin teclado
 
@@ -129,7 +129,7 @@ Cada PR contra `iso-rust` pasa `CI` (fmt, clippy nativo y wasm32, tests, build W
 ```
 armada-engine/
 ├── README.md                 # este showcase
-├── netlify.toml              # despliegue web
+├── wrangler.jsonc            # despliegue web (Cloudflare)
 ├── lib/                      # el juego (Rust + Macroquad)
 │   ├── Cargo.toml            # workspace; paquete iso-core
 │   ├── src/                  # cliente: app, game, player, terrain, rendering, lighting, ui, gui, npc, shop, space, maker, touch…

@@ -1,16 +1,15 @@
 #!/usr/bin/env bash
 # Builds the browser version of the Rust client and assembles the static site
-# that gets published (Netlify's build command, and the one to serve locally).
+# that gets published (the build of .github/workflows/deploy-cloudflare.yml, and the one to serve locally).
 #
-# It needs no Node and no Python: only rustup and cargo, which Netlify's build
-# image preinstalls. The asset atlas is NOT rebuilt here, because that needs
+# It needs no Node and no Python: only rustup and cargo. The asset atlas is NOT rebuilt here, because that needs
 # python3 with cairosvg and the native pack_atlas binary (see build-atlas.sh);
 # content/ is committed instead, and this script just copies it.
 #
 # Steps:
 #   1. Install the toolchain rust-toolchain.toml pins, with its wasm32 target.
-#      Netlify ships rustup and cargo but no toolchain at all, so this is what
-#      makes the build work there; locally it is a no-op.
+#      A fresh runner has rustup but no pinned toolchain, so this is what makes the
+#      build work there; locally it is a no-op.
 #   2. Compile the client to WebAssembly (release, locked).
 #   3. Copy the loader page, its adapter, the UI kit (web/ui/), content/, the .wasm and the
 #      PWA files (manifest.json, sw.js, icons/, splash/) into the output directory.
@@ -60,12 +59,24 @@ cp web/cloud-save.js "$out_dir/cloud-save.js"
 cp -R content "$out_dir/content"
 cp "target/$target/release/iso-core.wasm" "$out_dir/iso-core.wasm"
 cp web/manifest.json "$out_dir/manifest.json"
-# The service worker keeps one cache per deploy; the build id is what tells two deploys apart.
-build_id="${COMMIT_REF:-$(git rev-parse --short HEAD 2>/dev/null || true)}-$(date +%s)"
-sed "s/__BUILD_ID__/$build_id/" web/sw.js > "$out_dir/sw.js"
+cp web/_headers "$out_dir/_headers"
+cp web/sw.js "$out_dir/sw.js"
 cp -R web/icons "$out_dir/icons"
 cp -R web/splash "$out_dir/splash"
 cp -R web/ui "$out_dir/ui"
+
+echo "==> Hashing the files for the service worker"
+sha=(sha256sum)
+command -v sha256sum >/dev/null || sha=(shasum -a 256)
+(
+  cd "$out_dir"
+  find . -type f ! -name sw.js ! -name _headers ! -name asset-hashes.json ! -path ./index.html \
+    ! -path ./maker/index.html ! -path ./space/index.html ! -name manifest.json | LC_ALL=C sort |
+    while IFS= read -r file; do
+      printf '%s %s\n' "$("${sha[@]}" "$file" | cut -c1-16)" "${file#.}"
+    done |
+    awk 'BEGIN { printf "{" } { printf "%s\"%s\":\"%s\"", (NR > 1 ? "," : ""), $2, $1 } END { print "}" }'
+) > "$out_dir/asset-hashes.json"
 
 echo "==> Done"
 du -h -d 1 "$out_dir" | sort -h

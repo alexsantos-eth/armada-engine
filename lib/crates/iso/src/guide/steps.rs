@@ -15,8 +15,6 @@ pub enum GuideStep {
     Sell,
     /// Buy an axe at the smithy.
     Tool,
-    /// Build a clock from the backpack's list.
-    Clock,
     /// Buy a pickaxe at the smithy.
     Pickaxe,
     /// Break the stone a compass takes.
@@ -29,6 +27,8 @@ pub enum GuideStep {
     Build,
     /// Hold through the first raid.
     Raid,
+    /// Build a clock from the backpack's list: the last step, once the time runs.
+    Clock,
 }
 
 /// Every step, in order.
@@ -36,13 +36,13 @@ pub const GUIDE_STEPS: [GuideStep; 10] = [
     GuideStep::Ship,
     GuideStep::Sell,
     GuideStep::Tool,
-    GuideStep::Clock,
     GuideStep::Pickaxe,
     GuideStep::Stone,
     GuideStep::Compass,
     GuideStep::Gather,
     GuideStep::Build,
     GuideStep::Raid,
+    GuideStep::Clock,
 ];
 
 /// What the player has done so far, as the game sees it.
@@ -93,7 +93,7 @@ impl GuideStep {
             Self::Ship => facts.ship_seen || facts.tooled || facts.built || facts.held,
             Self::Sell => facts.rich || facts.tooled || facts.built || facts.held,
             Self::Tool => facts.tooled || facts.built || facts.held,
-            Self::Clock => facts.clocked || facts.built || facts.held,
+            Self::Clock => facts.clocked,
             Self::Pickaxe => {
                 facts.picked || facts.quarried || facts.compassed || facts.built || facts.held
             }
@@ -156,6 +156,11 @@ impl Guide {
             self.step = step.next();
         }
         self.step != before
+    }
+
+    /// Whether the world's clock stands still: from the landing until the guide is ready for the first raid.
+    pub fn freezes_time(&self) -> bool {
+        self.step.is_some_and(|step| step < GuideStep::Raid) && self.waited < GUIDE_WAITS
     }
 
     /// Lets `ticks` go by; tells whether the first raid still waits for the player.

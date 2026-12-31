@@ -90,7 +90,7 @@ Linux corre sin pantalla con `xvfb-run`. La guía completa está en [docs/TESTBE
 ## CI
 
 Cada PR contra `iso-rust` tiene que pasar `.github/workflows/ci.yml`: `cargo fmt --check`, clippy
-con `-D warnings` (nativo y wasm32), `cargo test` y la build WASM de Netlify. Qué corre cada job y
+con `-D warnings` (nativo y wasm32), `cargo test` y la build WASM del despliegue. Qué corre cada job y
 cómo dejarlo como check obligatorio de la rama: [docs/CI.md](docs/CI.md).
 
 ## Sonidos
@@ -156,13 +156,13 @@ El sitio tiene tres rutas servidas desde la raíz del dominio:
 - `http://127.0.0.1:8765/maker` — el editor de mundo: un chunk plano y un panel de herramientas para construirlo (ver [Editar un mundo](#editar-un-mundo)).
 - `http://127.0.0.1:8765/ui/` — el catálogo del kit de UI (arcilla y cómic) con el que se pinta el HUD: muestra interactiva y cada componente. El juego no carga HTML: el kit se exporta a sprites (`node scripts/export-ui.cjs` → `content/ui/`) y lo dibuja Macroquad en nativo y en web. Guía en [`docs/UI-KIT.md`](docs/UI-KIT.md); los iconos de ítems y herramientas se recortan y se contornean con `python3 scripts/build-ui-icons.py`.
 
-`build-web.sh` publica las tres: la página `web/index.html` en `dist/index.html` y copias idénticas en `dist/maker/index.html` y `dist/space/index.html` (con barra final funciona igual). La página usa `<base href="/">`, así que las tres rutas cargan el mismo `.wasm` y el mismo `content/` desde la raíz; por eso el sitio tiene que servirse desde la raíz del dominio —como hace Netlify— y no desde un subdirectorio. La ruta la lee el cliente en WASM mediante el import `iso_route_path` (mismo patrón FFI que el almacenamiento local); la build nativa no tiene ruta y la toma de sus argumentos (`--maker`, `--space`; sin ellos, el juego, como la raíz). El servidor tiene que servir `dist/` desde la raíz, porque la página carga `iso-core.wasm`, `adapter.js` y
+`build-web.sh` publica las tres: la página `web/index.html` en `dist/index.html` y copias idénticas en `dist/maker/index.html` y `dist/space/index.html` (con barra final funciona igual). La página usa `<base href="/">`, así que las tres rutas cargan el mismo `.wasm` y el mismo `content/` desde la raíz; por eso el sitio tiene que servirse desde la raíz del dominio —como hace Cloudflare— y no desde un subdirectorio. La ruta la lee el cliente en WASM mediante el import `iso_route_path` (mismo patrón FFI que el almacenamiento local); la build nativa no tiene ruta y la toma de sus argumentos (`--maker`, `--space`; sin ellos, el juego, como la raíz). El servidor tiene que servir `dist/` desde la raíz, porque la página carga `iso-core.wasm`, `adapter.js` y
 `content/` desde la raíz del sitio; no abras el HTML con `file://`. En localhost la página añade
 un parámetro a la URL del WASM para que una recarga traiga siempre la última compilación.
 
 **Pantalla de carga y toma de apertura.** Mientras se baja el `.wasm` y el arte, el juego muestra su pantalla de carga (mensaje y barra abajo). Al terminar la descarga completa, el cliente llama al import `iso_loading_done` y muestra «Toca para empezar»: solo cuenta un toque posterior (`web/index.html` lo registra y `iso_audio_unlocked` lo pide junto al audio de la página). Con ese toque entra la toma de apertura (`game/intro.rs`): el mundo ya cargado aparece con un fundido desde la imagen del planeta de la carga mientras la cámara empieza muy alejada y se acerca poco a poco al zoom por defecto, sin HUD ni controles (2 s; un toque la acelera). No añade descargas. Nativo la muestra igual, sin el paso del toque.
 
-**PWA instalable.** La página declara `manifest.json` (nombre «Yorch Adventure», modo `standalone`, colores `#122034`) con los iconos de `web/icons/` (192, 512, maskable 512 y `apple-touch-icon` 180), generados desde `packaging/icon-player.png` con Pillow. El `sw.js` mínimo no cachea nada: solo hace que el sitio sea instalable, y cada carga va a la red como siempre. Jugar sin conexión necesitaría una estrategia de caché y subir la versión de caché en cada despliegue, y no está hecho.
+**PWA instalable.** La página declara `manifest.json` (nombre «Yorch Adventure», modo `standalone`, colores `#122034`) con los iconos de `web/icons/` (192, 512, maskable 512 y `apple-touch-icon` 180), generados desde `packaging/icon-player.png` con Pillow. El `sw.js` guarda los archivos del juego en una sola caché (`iso-files`) con la clave `<ruta>?h=<hash>`: `build-web.sh` escribe `asset-hashes.json` con el hash de cada archivo y, tras un despliegue, el jugador que vuelve solo baja los archivos cuyo hash cambió (los demás salen de la caché sin tocar la red y los obsoletos se borran). La página, `sw.js`, `manifest.json` y el propio `asset-hashes.json` nunca se cachean. En local no hay `asset-hashes.json` y no se cachea nada.
 
 `scripts/build-web.sh [directorio]` (por defecto `dist/`, ignorado por git) instala el toolchain
 que fija `rust-toolchain.toml` con su target `wasm32-unknown-unknown`, compila
@@ -223,15 +223,15 @@ como un tirón, y de eso se encargan las dos piezas que `adapter.js` añade al b
 
 ## Preparar despliegue
 
-El `netlify.toml` de la raíz es el único sitio que se publica, y es el de este cliente:
-`base = "lib"`, `command = "bash scripts/build-web.sh dist"` y `publish = "dist"`. No necesita
-Node —la imagen de build de Netlify trae rustup y cargo preinstalados, el toolchain lo instala
+El `wrangler.jsonc` de la raíz es el único sitio que se publica (un Worker de Cloudflare que sirve `lib/dist`
+como assets estáticos), y lo despliega `.github/workflows/deploy-cloudflare.yml` tras correr
+`bash scripts/build-web.sh dist`. No necesita Node para compilar —el toolchain lo instala
 `rust-toolchain.toml` en la primera ejecución de cargo, y `lib/` no tiene `package.json` ni
-lockfile, así que no se instala ninguna dependencia JS. Quedan en caché el toolchain,
-`~/.cargo/registry` y `lib/target`. El cliente es autocontenido: no lee ni escribe nada fuera de
+lockfile, así que no se instala ninguna dependencia JS—; `wrangler` solo sube el resultado.
+Quedan en caché el toolchain, `~/.cargo/registry` y `lib/target`. El cliente es autocontenido: no lee ni escribe nada fuera de
 `lib/`; los sprites fuente viven en `assets/` y el fixture de contrato en `crates/iso/tests/`.
 
-Netlify **no** regenera el atlas: eso necesita el empaquetado nativo de `pack_atlas`, así que
+El despliegue **no** regenera el atlas: eso necesita el empaquetado nativo de `pack_atlas`, así que
 `content/` está commiteado y `build-web.sh` solo lo copia. Si cambiaste algún sprite de `assets/`, regenera el atlas y commitéalo antes de desplegar:
 
 ```sh
