@@ -1,501 +1,501 @@
-# Pipeline de assets
+# Asset pipeline
 
-Cómo se genera un asset de Armada, desde las piezas clay hasta el píxel en pantalla. Todo lo
-que se cita aquí está en el repositorio: los modelos y las piezas en `artifacts/`, la
-rasterización y el empaquetado del atlas en `lib/scripts/`.
+How an Armada asset is made, from the clay pieces to the pixel on screen. Everything
+cited here is in the repository: the models and the pieces in `artifacts/`, the
+rasterising and packing of the atlas in `lib/scripts/`.
 
-El flujo oficial es **la ruta clay**: el asset se arma en código con piezas reutilizables del kit y se
-renderiza a sprite como mallas en Blender. No llama a ningún modelo de imagen y no cuesta nada. Lo único que no pasa
-por esa ruta son dos sprites fijos —el patrón de nubes y el téxel blanco de las sombras— y
-viven en `assets/` como cualquier otro sprite.
+The official flow is **the clay route**: the asset is built in code with reusable kit pieces and
+rendered to a sprite as meshes in Blender. It calls no image model and costs nothing. The only things that do not go
+through that route are two fixed sprites —the cloud pattern and the white texel of the shadows—, which
+live in `assets/` like any other sprite.
 
-## Dónde vive cada cosa
+## Where each thing lives
 
-- **`lib/assets/` es la fuente de todo asset**: sprites, normales, `parts.json`, `data.json`,
-  hojas de animación, iconos de ítems, los prefabs y la tipografía (`assets/fonts/`). Se edita aquí (o
-  con los generadores de `artifacts/`) y nunca a mano en `content/`.
-- **`lib/data/` son los catálogos del juego, escritos a mano**: `entities.json`, `biomes.json`, `items.json`,
-  `economy.json`, `combat.json`, `building.json`, `settlements.json` y `wfc.json`. El motor los incluye con `include_str!`.
-- **`lib/content/` solo tiene empaquetados y salidas**, todo regenerable y commiteado (el despliegue no regenera
-  nada): `images/` (atlas, normales, hojas, `cloud-shadow.png`), `json/` (`assets.manifest.json` y
-  `entity-parts.json`), `volumes/`, `ui/` (`export-ui.cjs`), `sounds/` (`tools/sound-export`) y `fonts/`
-  (copia de `assets/fonts/`). No se edita: se vuelve a generar.
+- **`lib/assets/` is the source of every asset**: sprites, normals, `parts.json`, `data.json`,
+  animation sheets, item icons, the prefabs and the typeface (`assets/fonts/`). It is edited here (or
+  with the generators of `artifacts/`) and never by hand in `content/`.
+- **`lib/data/` are the game's catalogs, written by hand**: `entities.json`, `biomes.json`, `items.json`,
+  `economy.json`, `combat.json`, `building.json`, `settlements.json` and `wfc.json`. The engine includes them with `include_str!`.
+- **`lib/content/` only holds packages and outputs**, all of it regenerable and committed (the deployment regenerates
+  nothing): `images/` (atlas, normals, sheets, `cloud-shadow.png`), `json/` (`assets.manifest.json` and
+  `entity-parts.json`), `volumes/`, `ui/` (`export-ui.cjs`), `sounds/` (`tools/sound-export`) and `fonts/`
+  (a copy of `assets/fonts/`). It is not edited: it is generated again.
 
 ```
-artifacts/vox/clay/vox_prefabs.py              las piezas del kit (formas)   → lib/assets/prefabs/*.glb (mallas, para verlas)
-artifacts/vox/clay/vox_models.py, vox_buildings.py  las entidades armadas    → parts.json + data.json
-artifacts/vox/clay/vox_turrets.py  las torres que apuntan: cuerpo y máquina en 16 giros → assets/turret/
-artifacts/vox/clay/terrain_clay.py             hierba, tierra, arena, nieve, hielo, caminos → lib/assets/<suelo>/block*/sprite.png
-artifacts/vox/clay/grass_clay.py               adornos Clay sobre la hierba  → lib/assets/grass/block_*/sprite.png
+artifacts/vox/clay/vox_prefabs.py              the kit's pieces (shapes)     → lib/assets/prefabs/*.glb (meshes, to look at them)
+artifacts/vox/clay/vox_models.py, vox_buildings.py  the assembled entities   → parts.json + data.json
+artifacts/vox/clay/vox_turrets.py  the towers that aim: body and machine in 16 turns → assets/turret/
+artifacts/vox/clay/terrain_clay.py             grass, earth, sand, snow, ice, roads → lib/assets/<ground>/block*/sprite.png
+artifacts/vox/clay/grass_clay.py               clay ornaments over the grass → lib/assets/grass/block_*/sprite.png
         │
         ▼
-artifacts/vox/clay/mesh_render.py + mesh_lib.py (Blender)   formas → mallas clay → sprite sobre el lienzo de plantilla
+artifacts/vox/clay/mesh_render.py + mesh_lib.py (Blender)   shapes → clay meshes → sprite over the template canvas
         │
         ▼
-lib/assets/<tipo>/<nombre>/{sprite.png, normal.png, data.json}
+lib/assets/<type>/<name>/{sprite.png, normal.png, data.json}
         │
         ▼
 lib/scripts/build-atlas.sh            rasterize.py → pack_atlas → atlas.png + assets.manifest.json
         │
         ▼
-cargo build                           el manifiesto va dentro del binario (include_str!)
+cargo build                           the manifest goes inside the binary (include_str!)
 ```
 
-**Un asset es una carpeta.** `lib/assets/<tipo>/<nombre>/` guarda todo lo suyo: `sprite.png` (el color,
-sin luz), `normal.png` (su mapa de normales), `data.json` (`id`, `name` —lo que el maker enseña— y
-`tiles`, la huella, p. ej. `"2x1x2"`) y, si es una entidad armada, `parts.json` (las piezas de las que se
-armó, con la forma y el giro de cada una).
+**An asset is a folder.** `lib/assets/<type>/<name>/` keeps everything of its own: `sprite.png` (the colour,
+without light), `normal.png` (its normal map), `data.json` (`id`, `name` —what the maker shows— and
+`tiles`, the footprint, e.g. `"2x1x2"`) and, for an assembled entity, `parts.json` (the pieces it was
+built from, with the shape and the turn of each one).
 
-**Desde 0.87.0 las piezas del kit son mallas, no vóxeles.** Cada forma de una pieza (caja redondeada,
-elipsoide, cilindro, girada o inclinada) se hace sólido clay directamente en Blender (`mesh_lib.py`); las
-entidades, sus reflejos, el debris, los iconos y los adornos de hierba se renderizan así (`mesh_render.py`,
-32 muestras con denoise). Las sombras de volumen (`vox_shadow.py`) se muestrean de las mismas formas.
-Para una pieza curva usa `rod` (cilindro de pie o tumbado), `ball` (elipsoide) o `shape`/`rot`/`posed`. Nunca armes una forma con filas de cubitos o puntos seguidos: una rama, un tallo o una hoja de hierba es `stick` (palo entre dos puntos, con cualquier inclinación) o `bent` (varios palos que se meten uno en otro siguiendo una curva); un arco, un aro o un disco es `arc`, `ring` o `disc` (un cilindro entero); una hoja o fronda es `leaf_arc` (elipsoides aplanados en curva) y una piedra girada es `posed` con `rot_z` (así se arma el brocal redondo del pozo). Los cascos de barco salen de `hull`/`strake` en `vox_buildings.py`: tablas curvas solapadas.
-**Desde 0.88.0 no queda ningún `.vox`** (ni lector ni escritor): el terreno, las escaleras, el cangrejo,
-el conejo, las herramientas y los modelos de /space también salen de mallas (sección 2, «Sin vóxeles»).
-El juego busca el sprite por `/assets/<tipo>/<nombre>.png`
-(la carpeta y `sprite.png` son cosa del empaquetador: `rasterize.py` y `pack_atlas.rs`), así que
-`entities.json` y el manifiesto no cambian. `artifacts/vox/clay/asset_tree.py` dice dónde va cada
-archivo; los generadores lo usan. Las hojas de animación (jugador, conejo,
-cangrejo, gallinas) no son carpetas de sprite: solo su rejilla `<hoja>.json` junto al tipo. Los iconos viven en
-`lib/assets/item/<id>/` (`bare.png`, su render desnudo, y `data.json`, con la pieza de la que sale). Las piezas del
-kit se exportan a `lib/assets/prefabs/` (como `.glb`) para verlas. Las carpetas sin `sprite.png`
-no son sprites: `rasterize.py` las ignora. El test `no_voxel_model_is_left_anywhere` falla si vuelve un `.vox`.
+**Since 0.87.0 the kit's pieces are meshes, not voxels.** Each shape of a piece (rounded box,
+ellipsoid, cylinder, turned or leaning) becomes a clay solid directly in Blender (`mesh_lib.py`); the
+entities, their reflections, the debris, the icons and the grass ornaments are rendered this way (`mesh_render.py`,
+32 samples with denoise). The volume shadows (`vox_shadow.py`) are sampled from the same shapes.
+For a curved piece use `rod` (a standing or lying cylinder), `ball` (ellipsoid) or `shape`/`rot`/`posed`. Never build a shape with rows of little cubes or a run of dots: a branch, a stem or a blade of grass is `stick` (a stick between two points, at any angle) or `bent` (several sticks that go into each other along a curve); an arch, a hoop or a disc is `arc`, `ring` or `disc` (a whole cylinder); a leaf or frond is `leaf_arc` (flattened ellipsoids on a curve) and a turned stone is `posed` with `rot_z` (this is how the round rim of the well is built). The ship hulls come from `hull`/`strake` in `vox_buildings.py`: overlapping curved planks.
+**Since 0.88.0 no `.vox` is left** (neither a reader nor a writer): the terrain, the stairs, the crab,
+the rabbit, the tools and the /space models also come from meshes (section 2, "Without voxels").
+The game looks a sprite up by `/assets/<type>/<name>.png`
+(the folder and `sprite.png` are the packer's business: `rasterize.py` and `pack_atlas.rs`), so
+`entities.json` and the manifest do not change. `artifacts/vox/clay/asset_tree.py` says where each
+file goes; the generators use it. The animation sheets (player, rabbit,
+crab, chickens) are not sprite folders: only their grid `<sheet>.json` next to the type. The icons live in
+`lib/assets/item/<id>/` (`bare.png`, their bare render, and `data.json`, with the piece they come from). The kit's
+pieces are exported to `lib/assets/prefabs/` (as `.glb`) to look at them. Folders without `sprite.png`
+are not sprites: `rasterize.py` ignores them. The test `no_voxel_model_is_left_anywhere` fails when a `.vox` comes back.
 
-Los sprites que no salen de un generador (el agua, la sombra blanca y el patrón de nubes) son fijos: el PNG que hay en `assets/` es la fuente y se cambia reemplazándolo. Los demás se regeneran con `artifacts/vox/clay/vox_models.py --render` / `vox_buildings.py --render` o con su generador.
+The sprites that do not come from a generator (the water, the white shadow and the cloud pattern) are fixed: the PNG in `assets/` is the source, and it is changed by replacing it. The others are regenerated with `artifacts/vox/clay/vox_models.py --render` / `vox_buildings.py --render` or with their generator.
 
-## 1. El lienzo de plantilla
+## 1. The template canvas
 
-Todo asset se dibuja sobre el mismo lienzo, que depende sólo de su huella `along x across x high`
-(casillas a lo largo, a lo ancho y bloques de alto):
+Every asset is drawn over the same canvas, which depends only on its footprint `along x across x high`
+(tiles along, tiles across and blocks high):
 
-- ancho = `512 * (along + across)`
-- alto = `256 * (along + across) + 341 * high`
+- width = `512 * (along + across)`
+- height = `256 * (along + across) + 341 * high`
 
-Un bloque de terreno 1x1x1 mide 1024 × 853: el techo es el rombo `(512,0) (1024,256) (512,512)
-(0,256)` y las caras bajan 341. El motor mide la caja de tinta sobre ese lienzo
-(`pack_atlas`), así que **un asset que no respete el lienzo sale desplazado o con otro tamaño**.
-El atlas guarda 320 px por casilla; la resolución del fichero fuente da igual mientras conserve
-la proporción del lienzo. (Excepción: las reflexiones del agua, que no rellenan un bloque sino
-una banda bajo la línea de agua — ver sección 4.)
+A 1x1x1 terrain block measures 1024 × 853: the top is the rhombus `(512,0) (1024,256) (512,512)
+(0,256)` and the faces go down 341. The engine measures the ink box over that canvas
+(`pack_atlas`), so **an asset that does not respect the canvas comes out shifted or at another size**.
+The atlas keeps 320 px per tile; the resolution of the source file does not matter as long as it keeps
+the canvas's proportion. (Exception: water reflections, which do not fill a block but
+a band under the water line — see section 4.)
 
-La huella se declara en un `<nombre>.json` junto al fichero: `{"tiles": "2x1x2"}`. Obligatorio
-cuando la huella no es 1x1x1 (o cuando la huella declara `reflection`).
+The footprint is declared in a `<name>.json` next to the file: `{"tiles": "2x1x2"}`. Required
+when the footprint is not 1x1x1 (or when the footprint declares `reflection`).
 
-**Huellas de n×m casillas.** Una entidad puede ocupar un rectángulo: `shape.length` casillas a lo largo
-de `axis` por `shape.width` filas a lo ancho (hacia `+y` con el eje `x`, hacia `+x` con el eje `y`),
-con la casilla ancla en una esquina. `collision` y `placement.surfaces` traen un valor por casilla a
-lo largo del eje (se repite en cada fila) o uno por casilla de toda la huella, fila a fila desde la
-del ancla (la casa con jardín: `[1, 1, 1, 1]`). El `tiles` del
-sprite es `<casillas en y>x<casillas en x>x<alto>` (`3x2x2` = 2 en x, 3 en y); el lienzo y el
-modelo se dibujan desde la esquina lejana (`x+nx-1, y+ny-1`), y el motor corta el dibujo en una
-franja por columna de pantalla que cubre la huella (`nx + ny - 1`), cada una con la clave de
-profundidad de la casilla más lejana de esa columna. Hoy ninguna huella pasa de 2 casillas por lado
-(el límite de 256 vóxeles por eje era del `.vox`, que ya no existe).
+**Footprints of n×m tiles.** An entity can take a rectangle: `shape.length` tiles along
+`axis` by `shape.width` rows across (towards `+y` with the `x` axis, towards `+x` with the `y` axis),
+with the anchor tile at a corner. `collision` and `placement.surfaces` carry one value per tile
+along the axis (repeated on each row) or one per tile of the whole footprint, row by row from
+the anchor's (the house with a garden: `[1, 1, 1, 1]`). The sprite's `tiles`
+is `<tiles in y>x<tiles in x>x<height>` (`3x2x2` = 2 in x, 3 in y); the canvas and the
+model are drawn from the far corner (`x+nx-1, y+ny-1`), and the engine cuts the drawing into one
+strip per screen column the footprint covers (`nx + ny - 1`), each with the depth
+key of the farthest tile of that column. Today no footprint goes over 2 tiles per side
+(the limit of 256 voxels per axis belonged to `.vox`, which no longer exists).
 
-## 2. La ruta clay (el flujo oficial)
+## 2. The clay route (the official flow)
 
-Una entidad no se dibuja: **se arma con piezas reutilizables del kit** (un bloque de hoja, un
-tramo de tronco, una fruta) y el modelo armado se renderiza a sprite. Todas las entidades
-comparten las mismas piezas, la misma paleta y la misma luz, y por eso se ven de la misma
-familia. La especificación completa (medidas, estilo, paleta, kit y cómo crear piezas) está en
-la skill `armada-voxel-assets`; aquí va el resumen operativo.
+An entity is not drawn: **it is built with reusable kit pieces** (a leaf block, a
+stretch of trunk, a fruit), and the assembled model is rendered to a sprite. All the entities
+share the same pieces, the same palette and the same light, which is why they look like the same
+family. The complete specification (measures, style, palette, kit and how to create pieces) is in
+the skill `armada-voxel-assets`; here goes the operational summary.
 
-### Piezas
+### Pieces
 
-`artifacts/vox/clay/vox_prefabs.py` define las piezas (y las exporta a `lib/assets/prefabs/*.glb`): bloque de hoja, tronco, rama,
-fruta, flor… La unidad de medida sigue llamándose vóxel: son 4 unidades de plantilla (una casilla, 128 vóxeles; un bloque de alto,
-85), las piezas encajan en un módulo de 28 vóxeles y dejan 1 vóxel de aire por lado, y todas
-las piezas usan la misma paleta (un color por material, plano, sin luz horneada).
+`artifacts/vox/clay/vox_prefabs.py` defines the pieces (and exports them to `lib/assets/prefabs/*.glb`): leaf block, trunk, branch,
+fruit, flower… The unit of measure is still called a voxel: it is 4 template units (a tile, 128 voxels; a block of height,
+85), the pieces fit a module of 28 voxels and leave 1 voxel of air per side, and all
+of them use the same palette (one colour per material, flat, without baked light).
 
-### Modelo
+### Model
 
-`artifacts/vox/clay/vox_models.py` arma las entidades con las piezas (los trece árboles, el arbusto, los
-tres bosquecillos en sus dos orientaciones, las tres piedras pequeñas `rock_small*` y las dos
-piedras medianas `rock_medium` y `rock_medium_2`); sus sprites quedan en `lib/assets/<tipo>/<nombre>/`. El modelo ocupa
-**el volumen entero de su huella** (128 × 128 × 170 para un árbol 1x1x2), con el pie en el
-centro del suelo de la casilla ancla.
+`artifacts/vox/clay/vox_models.py` builds the entities with the pieces (the thirteen trees, the bush, the
+three groves in their two orientations, the three small rocks `rock_small*` and the two
+medium rocks `rock_medium` and `rock_medium_2`); their sprites stay in `lib/assets/<type>/<name>/`. The model takes
+**the whole volume of its footprint** (128 × 128 × 170 for a 1x1x2 tree), with its foot at the
+centre of the ground of the anchor tile.
 
-### Cómo se arma, en JSON (`parts.json`)
+### How it is built, as JSON (`parts.json`)
 
-Cada pieza lleva `collect`: si se queda flotando como ítem al recolectar la entidad. Por defecto lo es toda pieza que algún ítem de `items.json` declara en `pieces`; para dejar una de adorno, `put(..., collect=False)` en el modelo (los hongos pequeños de `mushrooms`) y `vox_models.py --parts` + `vox_parts_pack.py`.
+Each piece carries `collect`: whether it stays floating as an item when the entity is harvested. By default that is every piece some item of `items.json` declares in `pieces`; to leave one as an ornament, `put(..., collect=False)` in the model (the small mushrooms of `mushrooms`) and `vox_models.py --parts` + `vox_parts_pack.py`.
 
-Cada modelo de `vox_models.py` y `vox_buildings.py` escribe en su carpeta un
-`parts.json` (en la carpeta del asset) con **las piezas del kit de las que se armó**: por pieza,
-su nombre (`trunk`, `leaf_block`…), el vóxel donde está plantada (`at`: el medio de su huella, sobre su
-punto más bajo, en vóxeles desde el pie de la casilla ancla) y sus cajas (`c` centro y `h` medios
-tamaños, en vóxeles desde `at`, y `color`). `vox_prefabs.piece()` marca cada instancia y `parts_of`
-las agrupa una vez colocadas con `moved`, `turned` y `spun`; una caja suelta del modelo cuenta como una
-pieza llamada `box`. `python3 vox_models.py --parts` escribe solo estos JSON.
+Each model of `vox_models.py` and `vox_buildings.py` writes in its folder a
+`parts.json` (in the asset's folder) with **the kit pieces it was built from**: per piece,
+its name (`trunk`, `leaf_block`…), the voxel where it is planted (`at`: the middle of its footprint, over its
+lowest point, in voxels from the foot of the anchor tile) and its boxes (`c` centre and `h` half
+sizes, in voxels from `at`, and `color`). `vox_prefabs.piece()` marks each instance and `parts_of`
+groups them once placed with `moved`, `turned` and `spun`; a loose box of the model counts as a
+piece called `box`. `python3 vox_models.py --parts` writes only these JSON files.
 
-`python3 artifacts/vox/clay/vox_parts_pack.py` junta los de las entidades con regla de recolección en
-`items.json` en `lib/content/json/entity-parts.json` (por pieza: nombre, dónde está, su sprite `debris/p_<hash>`, el hash de sus cajas, y `collect` si al talar queda flotando como ítem), que el juego lee (`iso::debris::parse_parts`) para
-hacer estallar la entidad en sus piezas al recolectarla. Se busca por el sprite (`tree/block_2`). `python3 artifacts/vox/clay/vox_debris.py` renderiza con Blender (clay, 32 muestras, unos 7 s cada una) un sprite por pieza distinta que falte en `lib/assets/debris/` (con nombres, esos aunque existan), con el origen de la pieza en el pie de la casilla; una pieza más ancha que una casilla va en un lienzo 2x2 y movida 64 vóxeles (`shift` en el JSON). Las piezas `collect` se renderizan igual, sin contorno, y `python3 lib/scripts/ink-debris.py` les dibuja el mismo contorno de tinta de los iconos (`build-ui-icons.py`) desde su propio `p_<hash>/sprite.png` hacia `lib/assets/debris/i_<hash>/`, para distinguir lo recolectable del escombro. Después `build-atlas.sh` y recompilar. Al
-añadir una entidad recolectable hay que regenerar todo; el test
-`the_packed_entities_read_and_cover_every_harvestable_sprite` falla si falta alguna.
+`python3 artifacts/vox/clay/vox_parts_pack.py` gathers those of the entities with a harvest rule in
+`items.json` into `lib/content/json/entity-parts.json` (per piece: name, where it is, its sprite `debris/p_<hash>`, the hash of its boxes, and `collect` when it stays floating as an item on felling), which the game reads (`iso::debris::parse_parts`) to
+make the entity burst into its pieces when harvested. It is looked up by the sprite (`tree/block_2`). `python3 artifacts/vox/clay/vox_debris.py` renders with Blender (clay, 32 samples, some 7 s each) one sprite per different piece missing in `lib/assets/debris/` (with names, those even if they exist), with the piece's origin at the foot of the tile; a piece wider than a tile goes on a 2x2 canvas and moved by 64 voxels (`shift` in the JSON). The `collect` pieces are rendered the same, without an outline, and `python3 lib/scripts/ink-debris.py` draws on them the same ink outline as the icons (`build-ui-icons.py`) from their own `p_<hash>/sprite.png` into `lib/assets/debris/i_<hash>/`, to tell what can be gathered from the debris. Then `build-atlas.sh` and rebuild. When
+adding a harvestable entity everything has to be regenerated; the test
+`the_packed_entities_read_and_cover_every_harvestable_sprite` fails when one is missing.
 
-`artifacts/vox/clay/vox_buildings.py` hace lo mismo con lo construido (las cinco piedras rúnicas,
-las tres casas y los edificios, los de dos casillas en sus dos orientaciones) con las piezas de
-piedra y de construcción: muros y tejados sobre el mismo módulo de 28.
+`artifacts/vox/clay/vox_buildings.py` does the same with what is built (the five runestones,
+the three houses and the buildings, the two-tile ones in their two orientations) with the pieces of
+stone and construction: walls and roofs over the same module of 28.
 
-`artifacts/vox/clay/vox_icons.py` renderiza los iconos **desnudos** de cada ítem y herramienta a `lib/assets/item/<id>/bare.png`: el icono de un ítem es su modelo de malla propio en `ITEMS` (troncos, guijarros, hojas, hongo…, con piezas curvas: `stick`, `blob`, `rod`, `ball`), ampliado hasta llenar la casilla; un ítem sin modelo usa la pieza `collect` que el juego suelta por él (`FACE` fija otra). El de una herramienta es su modelo (`vox_tools.py`: palo redondo, cabezas curvas con `arc`) girado entero, sin escalones. Ese mismo modelo es el que lleva el jugador en la mano: `player_model.py` lo arma con la geometría de `mesh_lib.py`, así que tras cambiar una herramienta hay que volver a dibujar su hoja `chop_<id>` (unos 3 min cada una). El **contorno de tinta** (`#1a120d`, el `--ac-ink` del kit) no se hornea en esos renders: `lib/scripts/build-ui-icons.py` lo dibuja al recortar, igual para todos (ítems y herramientas), con ancho y ondulación como constantes (`OUTLINE`, `WOBBLE`), así que cambiar la línea nunca obliga a volver a renderizar. Tras cambiar un icono o el contorno: `python3 lib/scripts/build-ui-icons.py` y `node lib/scripts/export-ui.cjs`.
+`artifacts/vox/clay/vox_icons.py` renders the **bare** icons of each item and tool to `lib/assets/item/<id>/bare.png`: an item's icon is its own mesh model in `ITEMS` (logs, pebbles, leaves, mushroom…, with curved pieces: `stick`, `blob`, `rod`, `ball`), enlarged until it fills the tile; an item without a model uses the `collect` piece the game drops for it (`FACE` fixes another). A tool's icon is its model (`vox_tools.py`: a round handle, curved heads with `arc`) turned whole, without steps. That same model is the one the player carries in hand: `player_model.py` builds it with the geometry of `mesh_lib.py`, so after changing a tool its sheet `chop_<id>` has to be drawn again (some 3 min each). The **ink outline** (`#1a120d`, the kit's `--ac-ink`) is not baked into those renders: `lib/scripts/build-ui-icons.py` draws it on trimming, the same for all (items and tools), with its width and wobble as constants (`OUTLINE`, `WOBBLE`), so changing the line never forces a new render. After changing an icon or the outline: `python3 lib/scripts/build-ui-icons.py` and `node lib/scripts/export-ui.cjs`.
 
-El **guante de la guía** es el único icono animado: `artifacts/vox/clay/vox_glove.py` posa la misma mano en ocho fotogramas de un toque (`lib/assets/hand/glove/tap_<n>.png`) y `python3 lib/scripts/build-ui-icons.py glove` los entinta en la hoja `lib/content/ui/items/glove.png`, con la yema siempre en el mismo punto de la celda (`GLOVE_HOT`, repetido en `src/ui/glove_draw.rs`).
+The **guide's glove** is the only animated icon: `artifacts/vox/clay/vox_glove.py` poses the same hand in eight frames of a tap (`lib/assets/hand/glove/tap_<n>.png`) and `python3 lib/scripts/build-ui-icons.py glove` inks them into the sheet `lib/content/ui/items/glove.png`, with the fingertip always at the same point of the cell (`GLOVE_HOT`, repeated in `src/ui/glove_draw.rs`).
 
-`artifacts/vox/clay/terrain_clay.py` genera todo el terreno de suelo: hierba
-(`grass/block.png` y `block_2..4.png`), tierra (`ground/block.png`, `block_2..3.png`), arena
-(`sand/block.png`, `block_2..3.png`) y los 16 caminos (`path/block_0..15.png`, uno por máscara
-de conexión). La hierba que linda con tierra usa además los 15 bloques `groundedge/block_1..15.png`
-(clase `GroundEdge`): un Wang de esquinas, donde cada esquina de la casilla toca tierra o no y el
-lecho de tierra sigue el campo bilineal de esas cuatro esquinas, con un temblor periódico por casilla;
-dos casillas que comparten un lado comparten sus dos esquinas, así que sus lechos casan
-(`ground_edge_mask` en `iso::terrain`, `TerrainFrames::ground_edge` en el cliente). Los caminos que lindan con tierra no tienen variante propia: encima de su bloque se dibuja un parche
-de tierra transparente (`groundedgelayer/block_1..15.png`, clase `GroundEdgeLayer`, mismo campo de esquinas
-pero con el lecho un poco más corto para no entrar en el del camino), y el cliente lo pone con
-`TerrainFrames::ground_edge_layer`. El parche asoma un pelo sobre el borde de la casilla y lleva terrones de tierra
-sobre los tufos de hierba que cruzan el borde, para que no quede ninguna costura verde. Son terreno como las gradas: masa de borde a borde de la casilla, render clay
-encima del de cubos duros. La hierba gotea sobre la tierra y lleva tufos (césped en z = 79); la
-tierra, terrones y guijarros (z = 81); la arena, una costra más clara, ondas bajas y alguna
-concha (z = 81); el camino es la hierba con un lecho de tierra hundido a z = 78 que llega al
-centro de cada borde unido con 66 de ancho. Nada pasa de z = 85.
+`artifacts/vox/clay/terrain_clay.py` generates all the ground terrain: grass
+(`grass/block.png` and `block_2..4.png`), earth (`ground/block.png`, `block_2..3.png`), sand
+(`sand/block.png`, `block_2..3.png`) and the 16 roads (`path/block_0..15.png`, one per connection
+mask). Grass that borders earth also uses the 15 blocks `groundedge/block_1..15.png`
+(class `GroundEdge`): a corner Wang set, where each corner of the tile touches earth or not and the
+earth bed follows the bilinear field of those four corners, with a jitter periodic per tile;
+two tiles that share a side share its two corners, so their beds match
+(`ground_edge_mask` in `iso::terrain`, `TerrainFrames::ground_edge` in the client). Roads that border earth have no variant of their own: over their block goes a transparent
+earth patch (`groundedgelayer/block_1..15.png`, class `GroundEdgeLayer`, the same corner field
+but with a slightly shorter bed so as not to enter the road's), which the client puts with
+`TerrainFrames::ground_edge_layer`. The patch sticks out a hair over the tile's edge and carries clods of earth
+over the grass tufts that cross the edge, so that no green seam is left. They are terrain like the stairs: mass from edge to edge of the tile, a clay render
+over that of hard cubes. The grass drips over the earth and carries tufts (lawn at z = 79); the
+earth, clods and pebbles (z = 81); the sand, a lighter crust, low ripples and the odd
+shell (z = 81); the road is the grass with an earth bed sunk to z = 78 that reaches the
+centre of each joined edge at 66 wide. Nothing goes over z = 85.
 
-**Empalman sin corte**: el patrón es periódico (lo que sale por un borde entra por el opuesto) y
-lo que cruza los bordes sale de una semilla por material, común a todas sus variantes; solo el
-interior cambia. El terreno alterna las variantes casilla a casilla donde no hay adorno
-(`PLAIN_LOOKS` en `src/terrain/terrain_view_appearance.rs`). El clay se modela sobre un margen
-de las vecinas y se recorta a la casilla con una caja booleana (`mesh_lib.boolean`): el techo con
-margen por los cuatro lados, los lados con margen solo detrás, y se componen por la máscara del
-rombo de la superficie.
+**They join without a break**: the pattern is periodic (what leaves by one edge enters by the opposite one) and
+what crosses the edges comes from one seed per material, shared by all its variants; only the
+inside changes. The terrain alternates the variants tile by tile where there is no ornament
+(`PLAIN_LOOKS` in `src/terrain/terrain_view_appearance.rs`). The clay is modelled over a margin
+of the neighbours and cut to the tile with a boolean box (`mesh_lib.boolean`): the top with a
+margin on all four sides, the sides with a margin only behind, composed through the mask of the
+surface's rhombus.
 
-La tierra tiene además cuatro **looks propios** que salen del mismo script con los mismos bordes
-(`GROUND_TOPS`): `ground/block_dark.png` (manchas de tierra más honda), `block_stones.png` (losas medio hundidas y
-grava), `block_damp.png` (hondonada húmeda con agua y una mata de junco) y `block_dry.png`
-(matas de hierba seca). Como cada uno es un bloque entero, su caja de tinta es la del bloque
-llano; el terreno los reparte casilla a casilla (`GROUND_TOPS` en
-`src/terrain/terrain_view_appearance.rs`, ~30 % de la tierra), no por manchas de ruido como la
-hierba: la tierra sale en parches pequeños y las manchas dejaban algunos sin ninguna variante. Colores nuevos: `SOIL_DEEP`, `SOIL_WET` (`CRACK` quedó sin uso al quitar la tierra agrietada).
+Earth also has four **looks of its own** that come from the same script with the same edges
+(`GROUND_TOPS`): `ground/block_dark.png` (patches of deeper earth), `block_stones.png` (half-sunk slabs and
+gravel), `block_damp.png` (a damp hollow with water and a clump of reed) and `block_dry.png`
+(clumps of dry grass). As each one is a whole block, its ink box is that of the plain
+block; the terrain deals them out tile by tile (`GROUND_TOPS` in
+`src/terrain/terrain_view_appearance.rs`, ~30 % of the earth), not by patches of noise like
+grass: earth comes out in small patches, and noise left some without any variant. New colours: `SOIL_DEEP`, `SOIL_WET` (`CRACK` was left unused when the cracked earth was removed).
 
-`artifacts/vox/clay/grass_clay.py` arma las variantes del techo de hierba encima de ese bloque
-(se rehace después de él): lo que se arma con piezas del kit es el adorno (flores, hojas caídas,
-guijarros, setas), de pie en z = 0 de un volumen 1x1x1, y su render se compone encima del bloque
-con un desplazamiento de −(341 − 24) px del lienzo: un bloque menos los 6 vóxeles que el césped
-queda bajo el tope.
-Sus sprites sustituyen a las variantes del bloque.
+`artifacts/vox/clay/grass_clay.py` builds the variants of the grass top over that block
+(it is redone after it): what is built with kit pieces is the ornament (flowers, fallen leaves,
+pebbles, mushrooms), standing at z = 0 of a 1x1x1 volume, and its render is composed over the block
+with an offset of −(341 − 24) px of the canvas: one block less the 6 voxels the lawn
+stays below the top.
+Its sprites replace the block's variants.
 
 ### Sprite
 
-`artifacts/vox/clay/mesh_render.py` renderiza las formas de un modelo (un JSON con sus cajas, en unidades
-del kit) como mallas clay con Blender (Cycles) sobre el lienzo de plantilla; `vox_models.py`,
-`vox_buildings.py`, `vox_debris.py` y `vox_icons.py` escriben ese JSON y lo llaman por cada sprite:
+`artifacts/vox/clay/mesh_render.py` renders a model's shapes (a JSON with its boxes, in kit
+units) as clay meshes with Blender (Cycles) over the template canvas; `vox_models.py`,
+`vox_buildings.py`, `vox_debris.py` and `vox_icons.py` write that JSON and call it for each sprite:
 
 ```sh
-python3 artifacts/vox/clay/vox_models.py --render tree_7      # arma, renderiza y escribe la carpeta
+python3 artifacts/vox/clay/vox_models.py --render tree_7      # builds, renders and writes the folder
 python3 artifacts/vox/clay/mesh_render.py shapes.json sprite.png [--samples N] [--below]
 ```
 
-Vale Blender o el módulo de pip (`pip install bpy`). En macOS basta con tener
-`/Applications/Blender.app`. `mesh_lib.py` hace las mallas y la escena; `vox_render.py` solo guarda
-la escena común (cámara, cielo, material clay y el pase de normales). Cámara ortográfica a 45° y 30°
-(el 2:1 de las casillas) con el modelo aplastado a √(2/3) de su alto, porque un bloque del juego
-mide 341 sobre 512; sin sombra en el suelo, que la dibuja el juego.
+Either Blender or the pip module will do (`pip install bpy`). On macOS having
+`/Applications/Blender.app` is enough. `mesh_lib.py` makes the meshes and the scene; `vox_render.py` only keeps
+the shared scene (camera, sky, clay material and the normals pass). An orthographic camera at 45° and 30°
+(the tiles' 2:1) with the model flattened to √(2/3) of its height, because a block of the game
+measures 341 over 512; no shadow on the ground, which the game draws.
 
-**Sin luz y con mapa de normales.** El sprite sale sin sol —solo un cielo blanco uniforme, o sea
-el color de paleta con la oclusión ambiental entre piezas— y junto a él `normal.png` (`<sprite>.normal.png` si el PNG no está en una carpeta de asset), la
-misma vista con la normal de cada píxel como color (`rgb = normal * 0.5 + 0.5`, en los ejes del
-modelo: x hacia abajo a la derecha en pantalla, −y hacia abajo a la izquierda, z arriba, tras el
-aplastado) y el alfa del sprite. El juego pone la luz: el shader de la escena
-(`rendering::scene_material`) ilumina cada píxel con `AMBIENT + sol * max(n·sol, 0)`, donde el sol
-es el de la fase (el mismo que da la dirección de las sombras: `rendering::grade::PhaseGrade::sun`)
-y la ecuación está calibrada para que al mediodía salga lo que salía horneado (techo 1, cara
-derecha 0,93, izquierda 0,64); además las hogueras cercanas aclaran las caras que las miran y
-oscurecen las de atrás. También
-llevan mapa el terreno (`terrain_clay.py`, `grass_clay.py`, `vox_stairs.py` componen el mapa igual
-que el color), los escombros y las piezas con contorno (`ink-debris.py` copia el mapa de la pieza),
-y las hojas del jugador (`player_model.py`), el conejo, el cangrejo y las gallinas
-(`chicken_render.py`): esas hojas se dibujan sin luz y dejan al lado `<hoja>.normal.png`.
-`pack-normals.py` ensancha la textura de cada hoja que tiene mapa (color a la izquierda, normales a
-la derecha; el vértice lleva `normal.x = SHEET_NORMALS` y el shader lee en `uv + 0.5`). Lo que no
-tiene mapa se dibuja como está (`normal.x = UNLIT`). `rasterize.py` lleva cada `.normal.png` a la resolución del atlas y `pack-normals.py` los
-empaqueta en cada página del atlas (`atlas.png`, `atlas-1.png`…), debajo del color de esa página y a
-mitad de tamaño (cuesta una cuarta parte de memoria; el alfa 0 de un píxel dice «sin mapa»). Una página
-tiene 4096 px de ancho y 2730 filas de color; el color ocupa los dos tercios de arriba y el normal del
-texel (x, y) está en (x / 2, 2730 + y / 2), de modo que el shader lo lee con `(u / 2, 2/3 + v / 2)` en
-cualquier página. Ninguna página pasa de 4096 px por lado, el límite de textura de las GPU móviles
-más modestas. Al cargar, si la GPU admite una textura de al menos 8192 px (`GL_MAX_TEXTURE_SIZE`),
-las páginas se pegan en una sola textura (`iso::assets::atlas_grid`: 2 × 2 para cuatro) y todo el atlas
-se dibuja en un lote, como cuando era una imagen; si no, cada página es su textura. El shader recibe
-cuánto ocupa una página en la textura (`PageUV`) para hallar las normales en cualquier caso. El manifiesto direcciona el atlas como una sola imagen alta (el `y` de un frame
-dice en qué página está; nunca cruza dos).
-`VOX_SAMPLES=N` fija las muestras de Cycles sin tocar el comando (por omisión 32: con el
-denoiser, 96 no cambia ni 1/255).
+**Without light and with a normal map.** The sprite comes out without sun —only a uniform white sky, that is,
+the palette's colour with the ambient occlusion between pieces— and next to it `normal.png` (`<sprite>.normal.png` when the PNG is not in an asset folder), the
+same view with each pixel's normal as its colour (`rgb = normal * 0.5 + 0.5`, in the model's
+axes: x down and to the right on screen, −y down and to the left, z up, after the
+flattening) and the sprite's alpha. The game provides the light: the scene's shader
+(`rendering::scene_material`) lights each pixel with `AMBIENT + sun * max(n·sun, 0)`, where the sun
+is the phase's (the same that gives the direction of the shadows: `rendering::grade::PhaseGrade::sun`)
+and the equation is calibrated so that at noon it gives what used to come out baked (top 1, right
+face 0.93, left 0.64); nearby campfires also lighten the faces that look at them and
+darken those behind. The terrain (`terrain_clay.py`, `grass_clay.py`, `vox_stairs.py` compose the map the same
+as the colour), the debris and the outlined pieces (`ink-debris.py` copies the piece's map) also carry a
+map,
+and so do the sheets of the player (`player_model.py`), the rabbit, the crab and the chickens
+(`chicken_render.py`): those sheets are drawn without light and leave `<sheet>.normal.png` next to them.
+`pack-normals.py` widens the texture of each sheet that has a map (colour on the left, normals on
+the right; the vertex carries `normal.x = SHEET_NORMALS` and the shader reads at `uv + 0.5`). What has no
+map is drawn as it is (`normal.x = UNLIT`). `rasterize.py` takes each `.normal.png` to the atlas's resolution and `pack-normals.py`
+packs them in each page of the atlas (`atlas.png`, `atlas-1.png`…), below that page's colour and at
+half size (it costs a quarter of memory; a pixel with alpha 0 says "without a map"). A page
+is 4096 px wide and has 2730 rows of colour; the colour takes the upper two thirds, and the normal of the
+texel (x, y) is at (x / 2, 2730 + y / 2), so the shader reads it with `(u / 2, 2/3 + v / 2)` on
+any page. No page goes over 4096 px per side, the texture limit of the most modest phone
+GPUs. On loading, when the GPU admits a texture of at least 8192 px (`GL_MAX_TEXTURE_SIZE`),
+the pages are stuck together in a single texture (`iso::assets::atlas_grid`: 2 × 2 for four) and the whole atlas
+is drawn in one batch, as when it was one image; otherwise each page is its texture. The shader receives
+how much of the texture a page takes (`PageUV`) to find the normals in either case. The manifest addresses the atlas as a single tall image (a frame's `y`
+says which page it is on; it never crosses two).
+`VOX_SAMPLES=N` sets the Cycles samples without touching the command (32 by default: with the
+denoiser, 96 does not change even 1/255).
 
-Acabado clay: cada forma es una malla redondeada con una ligera irregularidad de arcilla amasada y
-un material mate con algo de brillo y de luz que cala; las piezas no se funden entre sí (cada una
-sigue siendo un trozo suelto, el que sale como escombro). Cada sprite tarda de 10 a 60 s en CPU.
+Clay finish: each shape is a rounded mesh with a slight irregularity of kneaded clay and
+a matt material with some shine and some light that soaks in; the pieces do not melt into each other (each one
+is still a loose chunk, the one that comes out as debris). Each sprite takes from 10 to 60 s on a CPU.
 
-### Sin vóxeles (0.88.0)
+### Without voxels (0.88.0)
 
-Lo que en 0.87.0 aún pasaba por `.vox` también es malla:
+What in 0.87.0 still went through `.vox` is a mesh too:
 
-- **Terreno** (`terrain_clay.py`): la masa del bloque son losas duras (`mesh_lib.solid`, sin
-  redondeo), los relieves de cara (goteos de hierba, costras) sobresalen `RELIEF` (0,8) y se
-  recortan en los planos de la casilla; los lechos hundidos (caminos, charcos) son `Sink`: un
-  contorno suave de su máscara (`mesh_lib.outlines`) que se resta con booleano y se rellena con sus
-  capas. Después `melt` (Remesh + Smooth, recolorea por la cara más cercana), `paint` (colores por
-  caja redondeada y parches), el recorte booleano a la casilla y la irregularidad clay.
-- **Gradas** (`vox_stairs.py`): la masa fundida con `melt` y las piedras del adorno como objeto aparte,
-  para que sigan redondas.
-- **Cangrejo y conejo** (`crab.py`, `rabbit.py`): `models()` da las formas de cada pose y se
-  renderizan como objetos de `mesh_lib`; ya no hay `states/`.
-- **Herramientas en mano**: `player_model.py` las arma desde `vox_tools.py` (solo librería).
-- **/space** (`artifacts/vox/space/`): `space_models.py` arma nave, meteoritos, planeta, nubes,
-  estrella y portal con formas del kit; `space_mesh.py` los convierte en malla con Blender (un
-  material por color, triangulado y diezmado a su presupuesto) y escribe los `.mesh` (AMSH) de
-  `lib/content/space/`. La nave es la misma `vox_prefabs.ship()` de la nave estrellada del spawn.
+- **Terrain** (`terrain_clay.py`): the block's mass is hard slabs (`mesh_lib.solid`, without
+  rounding), the reliefs of the faces (drips of grass, crusts) stick out by `RELIEF` (0.8) and are
+  cut at the tile's planes; the sunk beds (roads, puddles) are `Sink`: a
+  smooth outline of their mask (`mesh_lib.outlines`) subtracted with a boolean and filled with its
+  layers. Then `melt` (Remesh + Smooth, recoloured by the nearest face), `paint` (colours by
+  rounded box and patches), the boolean cut to the tile and the clay irregularity.
+- **Stairs** (`vox_stairs.py`): the mass melted with `melt` and the ornament's stones as a separate object,
+  so that they stay round.
+- **Crab and rabbit** (`crab.py`, `rabbit.py`): `models()` gives the shapes of each pose, and they are
+  rendered as `mesh_lib` objects; there is no `states/` any more.
+- **Tools in hand**: `player_model.py` builds them from `vox_tools.py` (a library only).
+- **/space** (`artifacts/vox/space/`): `space_models.py` builds ship, meteors, planet, clouds,
+  star and gate with kit shapes; `space_mesh.py` turns them into a mesh with Blender (one
+  material per colour, triangulated and decimated to its budget) and writes the `.mesh` files (AMSH) of
+  `lib/content/space/`. The ship is the same `vox_prefabs.ship()` as the crashed ship at the spawn.
 
-`vox_lib.py` queda solo con la matemática de las formas (distancia firmada y caja).
+`vox_lib.py` is left only with the mathematics of the shapes (signed distance and box).
 
-### Motor
+### Engine
 
-Como cualquier PNG: `scripts/build-atlas.sh` (sección 4), y recompilar: el binario lleva el
-manifiesto dentro, y con un atlas nuevo y un binario viejo los sprites salen recortados.
+Like any PNG: `scripts/build-atlas.sh` (section 4), and rebuild: the binary carries the
+manifest inside, and with a new atlas and an old binary the sprites come out cut wrong.
 
-## 3. Los sprites: `assets/`
+## 3. The sprites: `assets/`
 
-Todos los sprites son PNG y la huella se declara en un `.json` al lado cuando no es 1x1x1. Todo vive en una sola carpeta:
+Every sprite is a PNG, and its footprint is declared in a `.json` next to it when it is not 1x1x1. Everything lives in a single folder:
 
-- `lib/assets/` — el terreno (hierba, tierra, arena, caminos, agua), los sprites
-  creados por la ruta clay (árboles, arbusto, bosquecillos, el bloque de hierba y sus
-  variantes con adornos, las piedras rúnicas, las casas y los edificios,
-  `artifacts/vox/clay/vox_buildings.py`; el terreno de suelo —hierba, tierra, arena y caminos— sale de
-  `artifacts/vox/clay/terrain_clay.py`) y los dos sprites fijos que no pasan por la ruta clay: el
-  patrón de nubes (`assets/cloud/cloud-shadow.png`) y el téxel blanco que el agua y las sombras
-  necesitan (`assets/shadow/white.png`).
+- `lib/assets/` — the terrain (grass, earth, sand, roads, water), the sprites
+  created by the clay route (trees, bush, groves, the grass block and its
+  variants with ornaments, the runestones, the houses and the buildings,
+  `artifacts/vox/clay/vox_buildings.py`; the ground terrain —grass, earth, sand and roads— comes from
+  `artifacts/vox/clay/terrain_clay.py`) and the two fixed sprites that do not go through the clay route: the
+  cloud pattern (`assets/cloud/cloud-shadow.png`) and the white texel the water and the shadows
+  need (`assets/shadow/white.png`).
 
-Las cuatro gradas (`assets/stairs/block_{px,py,nx,ny}.png`) salen de
-`artifacts/vox/clay/vox_stairs.py`. Son terreno, no entidad: la masa son prismas rectos de
-borde a borde de la casilla (sin redondeo ni aire a los lados) y encima van piezas del kit; el
-sprite compone el render clay sobre el render de cubos duros de la masa sola, para que la
-silueta sea la casilla entera y los bloques empalmen.
+The four stairs (`assets/stairs/block_{px,py,nx,ny}.png`) come from
+`artifacts/vox/clay/vox_stairs.py`. They are terrain, not an entity: the mass is straight prisms from
+edge to edge of the tile (with neither rounding nor air at the sides), with kit pieces on top; the
+sprite composes the clay render over the render of hard cubes of the mass alone, so that the
+silhouette is the whole tile and the blocks join.
 
-Un asset se arma en código con `artifacts/vox/clay/vox_models.py` (`vox_buildings.py` si es algo construido, `artifacts/vox/clay/grass_clay.py` si es un adorno del techo de hierba), se renderiza a un PNG en su carpeta y se regenera el atlas (`scripts/build-atlas.sh`). El generador es la fuente y el PNG, su salida.
+An asset is built in code with `artifacts/vox/clay/vox_models.py` (`vox_buildings.py` for something built, `artifacts/vox/clay/grass_clay.py` for an ornament of the grass top), rendered to a PNG in its folder, and the atlas is regenerated (`scripts/build-atlas.sh`). The generator is the source and the PNG its output.
 
-## 4. Entrada al motor
+## 4. Into the engine
 
 ```sh
 scripts/build-atlas.sh
 ```
 
-1. `scripts/rasterize.py` reescala cada PNG a 320 px por tile y corta las hojas del jugador
-   celda a celda; las pre-renderizadas con `artifacts/vox/player/player_render.py` o
-   `artifacts/vox/player/player_model.py` viven junto a su rejilla, en `lib/assets/player-16/<hoja>.png` (con `<hoja>.normal.png`).
-2. `pack_atlas` recorta cada sprite a su tinta, los coloca en estanterías en
-   `content/images/atlas.png`, `atlas-1.png`… (páginas de 4096 px de ancho, cada una dentro del límite de textura de la GPU móvil) y escribe
-   `content/json/assets.manifest.json` con el frame y el `InkBox` de cada uno. La huella
-   siempre viene del `.json` al lado (o es 1x1x1 por defecto); la tinta se mide de la silueta
-   opaca sobre el lienzo declarado — el canvas del asset para los ordinarios, el borde de la
-   obra para las reflexiones (`reflection`).
-3. `scripts/lite-atlas.py` vuelve a empaquetar todo a mitad de tamaño para los móviles (ver abajo).
-4. `content/images/cloud-shadow.png` (el patrón de las nubes) se copia tal cual al empaquetar;
-   es un PNG commiteado, no se genera en el empaquetado, porque el empaquetador recorta el
-   borde transparente de cada sprite y un patrón recortado dejaría de repetir.
+1. `scripts/rasterize.py` rescales each PNG to 320 px per tile and cuts the player's sheets
+   cell by cell; the ones pre-rendered with `artifacts/vox/player/player_render.py` or
+   `artifacts/vox/player/player_model.py` live next to their grid, in `lib/assets/player-16/<sheet>.png` (with `<sheet>.normal.png`).
+2. `pack_atlas` trims each sprite to its ink, places them on shelves in
+   `content/images/atlas.png`, `atlas-1.png`… (pages 4096 px wide, each within the texture limit of a phone's GPU) and writes
+   `content/json/assets.manifest.json` with the frame and the `InkBox` of each one. The footprint
+   always comes from the `.json` next to it (or is 1x1x1 by default); the ink is measured from the opaque
+   silhouette over the declared canvas — the asset's canvas for ordinary ones, the edge of the
+   artwork for reflections (`reflection`).
+3. `scripts/lite-atlas.py` packs everything again at half size for phones (see below).
+4. `content/images/cloud-shadow.png` (the cloud pattern) is copied as it is on packing;
+   it is a committed PNG, not generated by the packing, because the packer trims each sprite's
+   transparent border and a trimmed pattern would stop repeating.
 
-#### El arte de los móviles y qué pasa cuando crece
+#### The phones' art and what happens when it grows
 
-Un móvil dibuja una casilla a unos 176 px y el atlas guarda 320, así que carga una copia a mitad de tamaño:
-`content/images/lite/` (atlas y hojas) con los marcos en `content/json/assets.lite.json`. Ocupa la
-cuarta parte de la memoria de la GPU y el atlas cabe en una sola página de 4096 px, es decir, un lote en
-cualquier GPU. La elige `iso::assets::wants_lite_atlas`: puntero táctil, o un escritorio cuya GPU no puede
-juntar las páginas del atlas completo en una textura. Una escena la pide con `"lite": true`.
+A phone draws a tile at some 176 px and the atlas keeps 320, so it loads a half-size copy:
+`content/images/lite/` (atlas and sheets) with its frames in `content/json/assets.lite.json`. It takes a
+quarter of the GPU memory, and the atlas fits in a single page of 4096 px, that is, one batch on
+any GPU. `iso::assets::wants_lite_atlas` picks it: a touch pointer, or a desktop whose GPU cannot
+join the full atlas's pages in one texture. A scene asks for it with `"lite": true`.
 
-Los bloques de suelo pierden en la copia el bisel de un texel de su contorno, que a mitad de tamaño dibujaba
-una línea en cada unión.
+In the copy the ground blocks lose the one-texel bevel of their outline, which at half size drew
+a line at each joint.
 
-Cuando el arte crezca:
+When the art grows:
 
-- `build-atlas.sh` dice cuánto ocupa la página ligera y avisa al pasar del 95 %.
-- Si no cabe en una, abre otra y manda a ella lo que menos se dibuja (`SELDOM` en `lite-atlas.py`: escombros,
-  torretas y defensas). Donde la textura máxima es de 8192 px o más, las páginas se juntan y sigue habiendo un
-  lote; solo las GPU de 4096 px cambian de textura, y solo cuando se dibuja algo de la segunda página.
-- El límite es de cuatro páginas ligeras (juntas en 8192 px): un test de `iso::assets::lite` falla si se
-  pasa, y ahí toca cargar por bioma o por momento del juego en vez de todo al arrancar.
-- Las hojas de animación pesan más que el atlas y cada una es su textura: una herramienta, un ayudante o un
-  enemigo nuevo suma memoria aunque el atlas no se mueva.
+- `build-atlas.sh` says how full the light page is and warns past 95 %.
+- When it does not fit in one, it opens another and sends there what is drawn least (`SELDOM` in `lite-atlas.py`: debris,
+  turrets and defences). Where the maximum texture is 8192 px or more, the pages are joined and there is still one
+  batch; only the 4096 px GPUs change texture, and only when something of the second page is drawn.
+- The limit is four light pages (joined in 8192 px): a test of `iso::assets::lite` fails when it is
+  exceeded, and then it is time to load by biome or by moment of the game instead of everything on start.
+- The animation sheets weigh more than the atlas and each one is its own texture: a new tool, helper or
+  enemy adds memory even when the atlas does not move.
 
-El atlas y `content/` están commiteados: el despliegue no regenera nada. Si cambias un sprite o un
-modelo, regenera el atlas, commitea `atlas.png` + manifiesto y recompila (`cargo build`): el
-binario lleva el manifiesto dentro, y con un atlas nuevo y un binario viejo los sprites salen
-recortados.
+The atlas and `content/` are committed: the deployment regenerates nothing. When you change a sprite or a
+model, regenerate the atlas, commit `atlas.png` + manifest and rebuild (`cargo build`): the
+binary carries the manifest inside, and with a new atlas and an old binary the sprites come out
+cut wrong.
 
-### El reflejo en el agua
+### The reflection in the water
 
-Cada entidad colocada que sale de un modelo lleva en su carpeta `reflection.png` y `reflection.normal.png`: la vista de
-su parte de abajo, que es lo que muestra el agua. Salen de `python3 artifacts/vox/clay/vox_reflections.py`
-(`mesh_render.py --below`: el modelo vuelto del revés sobre su base y visto por la misma cámara, sobre el lienzo del
-propio asset). `rasterize.py` los empaqueta como un asset aparte, `<tipo>/<nombre>-reflection`, con la huella del
-original, y `pack_atlas` baja su caja de tinta una altura de asset para que cuelgue de la línea de agua. El juego
-dibuja ese sprite (`reflect_entity`) y, si una entidad no lo tiene (jugador, animales, NPCs), vuelve a voltear el sprite.
-Al cambiar un modelo, vuelve a correr `vox_reflections.py <tipo>/<nombre> --force`.
+Each placed entity that comes from a model carries in its folder `reflection.png` and `reflection.normal.png`: the view of
+its underside, which is what the water shows. They come from `python3 artifacts/vox/clay/vox_reflections.py`
+(`mesh_render.py --below`: the model turned upside down over its base and seen by the same camera, over the asset's
+own canvas). `rasterize.py` packs them as a separate asset, `<type>/<name>-reflection`, with the original's
+footprint, and `pack_atlas` lowers its ink box by one asset height so that it hangs from the water line. The game
+draws that sprite (`reflect_entity`) and, when an entity does not have it (player, animals, NPCs), goes back to flipping the sprite.
+On changing a model, run `vox_reflections.py <type>/<name> --force` again.
 
-### Una entidad nueva, de principio a fin
+### A new entity, from start to finish
 
-1. Pieza nueva del kit, solo si hace falta: `vox_prefabs.py` (color al final de `PALETTE`), que escribe `lib/assets/prefabs/`.
-2. Modelo: función + entrada en `MODELS` de `vox_models.py` o `vox_buildings.py`
-   (`"nombre": (función, (x, y, bloques), "<tipo>/block_<nombre>.png")`); huellas `NxM` con N>1 llevan dos modelos, uno por eje.
-3. `python3 artifacts/vox/clay/vox_models.py --render <nombre>`: crea `lib/assets/<tipo>/block_<nombre>/` con
-   `parts.json`, `data.json`, `sprite.png` y `normal.png` (este último entra solo en las páginas del atlas con `build-atlas.sh`).
-4. Blueprint en `lib/data/entities.json` (`id`, `asset.sprite`, `shape`, `placement`).
-5. Dónde crece: un bioma de `biomes.json` o un peso en `wfc.json` (obligatorio si ningún bioma la reclama); poblados en `settlements.json`.
-6. Si se recolecta: `harvest` e ítems en `items.json`, luego `vox_parts_pack.py`, `vox_debris.py`, `ink-debris.py` y, para un ítem nuevo, `vox_icons.py --render` + `build-ui-icons.py`.
-7. `vox_shadow.py`, `build-atlas.sh` y recompilar `iso-core`.
-8. Escena en `lib/scenes/` para las capturas del PR, `cargo test --workspace --locked`, contadores a mano
-   (`entities_catalog_test.rs`, `manifest.test.rs`, `wfc_catalog_test.rs`) y subir `version` en `lib/Cargo.toml`.
+1. A new kit piece, only when needed: `vox_prefabs.py` (colour at the end of `PALETTE`), which writes `lib/assets/prefabs/`.
+2. Model: a function + an entry in `MODELS` of `vox_models.py` or `vox_buildings.py`
+   (`"name": (function, (x, y, blocks), "<type>/block_<name>.png")`); `NxM` footprints with N>1 take two models, one per axis.
+3. `python3 artifacts/vox/clay/vox_models.py --render <name>`: creates `lib/assets/<type>/block_<name>/` with
+   `parts.json`, `data.json`, `sprite.png` and `normal.png` (the last one goes into the atlas pages on its own with `build-atlas.sh`).
+4. Blueprint in `lib/data/entities.json` (`id`, `asset.sprite`, `shape`, `placement`).
+5. Where it grows: a biome of `biomes.json` or a weight in `wfc.json` (required when no biome claims it); villages in `settlements.json`.
+6. When it is harvested: `harvest` and items in `items.json`, then `vox_parts_pack.py`, `vox_debris.py`, `ink-debris.py` and, for a new item, `vox_icons.py --render` + `build-ui-icons.py`.
+7. `vox_shadow.py`, `build-atlas.sh` and rebuild `iso-core`.
+8. A scene in `lib/scenes/` for the PR's screenshots, `cargo test --workspace --locked`, counters by hand
+   (`entities_catalog_test.rs`, `manifest.test.rs`, `wfc_catalog_test.rs`) and bump `version` in `lib/Cargo.toml`.
 
-## 5. Verificación
+## 5. Verification
 
-- `cargo test --workspace --locked`: los contadores de `manifest.test.rs`,
-  `entities_catalog_test.rs` y `wfc_catalog_test.rs` hay que moverlos a mano al añadir assets.
-  `terrain_view_appearance.rs` comprueba que cada techo de hierba mide lo mismo que el bloque
-  llano — la composición de `artifacts/vox/clay/grass_clay.py` lo respeta por construcción (los adornos se quedan
-  dentro de la silueta del bloque).
-- La skill `armada-visual-check` (una escena `blank` con la entidad a una casilla del jugador,
-  de día) es la comprobación visual real: que la sprite esté plantada en su casilla, que la
-  sombra del juego salga de su pie y que el tamaño case con vecinas.
+- `cargo test --workspace --locked`: the counters of `manifest.test.rs`,
+  `entities_catalog_test.rs` and `wfc_catalog_test.rs` have to be moved by hand when adding assets.
+  `terrain_view_appearance.rs` checks that each grass top measures the same as the plain
+  block — the composition of `artifacts/vox/clay/grass_clay.py` respects it by construction (the ornaments stay
+  inside the block's silhouette).
+- The skill `armada-visual-check` (a `blank` scene with the entity one tile away from the player,
+  by day) is the real visual check: that the sprite is planted on its tile, that the
+  game's shadow leaves its foot and that its size matches its neighbours.
 
-## 6. El pipeline del jugador
+## 6. The player's pipeline
 
-Las hojas del jugador son render 3D del modelo, no dibujo ni voxel:
+The player's sheets are a 3D render of the model, neither a drawing nor voxels:
 
-- El modelo vive en `artifacts/vox/player/model.npz` (extraido de `artifacts/vox/player/model.glb` con `build_player_model.py`, que corre dentro de Blender o con el módulo `bpy` y sin argumentos lee y escribe junto a sí mismo), con un color y una ponderación de seis huesos por vértice
-  (cuerpo, cabeza, dos brazos, dos piernas).
-- `artifacts/vox/player/player_model.py` lo dibuja con numpy y Pillow (sin Blender), hueso a hueso en su sitio:
-  compone el render de cada celda de cada hoja (walk, idle, jump, climb, flip, swim, jetpack, gather, chop, throw, throw_walk, cast) en
-  `lib/assets/player-16/<hoja>.png` y `<hoja>.normal.png`, posiciones exactas de la rejilla. La hoja del jetpack
-  dibuja la mochila de `monkey.jetpack()` sobre el cuerpo de pie y conserva solo lo que el cuerpo no tapa.
-- Los módulos de poses (`player_walk.py`, `player_idle.py`, …) y `monkey.py` son la librería de poses y
-  geometría: `player_model.py` y `player_render.py` los importan. No dibujan nada por sí mismos.
-- `scripts/rasterize.py` corta las celdas de cada hoja en `sheets/player-16_<hoja>/<fila>-<col>.png`
-  dentro del directorio de trabajo del empaquetador, leyendo la rejilla de los `.json` de
+- The model lives in `artifacts/vox/player/model.npz` (extracted from `artifacts/vox/player/model.glb` with `build_player_model.py`, which runs inside Blender or with the `bpy` module and, without arguments, reads and writes next to itself), with a colour and a weighting of six bones per vertex
+  (body, head, two arms, two legs).
+- `artifacts/vox/player/player_model.py` draws it with numpy and Pillow (without Blender), bone by bone in its place:
+  it composes the render of each cell of each sheet (walk, idle, jump, climb, flip, swim, jetpack, gather, chop, throw, throw_walk, cast) into
+  `lib/assets/player-16/<sheet>.png` and `<sheet>.normal.png`, at the grid's exact positions. The jetpack's sheet
+  draws the pack of `monkey.jetpack()` over the standing body and keeps only what the body does not cover.
+- The pose modules (`player_walk.py`, `player_idle.py`, …) and `monkey.py` are the library of poses and
+  geometry: `player_model.py` and `player_render.py` import them. They draw nothing by themselves.
+- `scripts/rasterize.py` cuts the cells of each sheet into `sheets/player-16_<sheet>/<row>-<col>.png`
+  inside the packer's working directory, reading the grid from the `.json` files of
   `assets/player-16/` (`cell`, `frames`, `facings`, `poses`).
-- `pack_atlas` mete cada celda en `content/images/player-16_<hoja>.png` (textura propia por hoja, no el
-  atlas compartido), con la rejilla descrita en el manifiesto, esquema 2: `facing * columns + pose`.
+- `pack_atlas` puts each cell in `content/images/player-16_<sheet>.png` (a texture per sheet, not the
+  shared atlas), with the grid described in the manifest, schema 2: `facing * columns + pose`.
 
-### Los clips grabados (lanzar, hechizo, zarpazo, golpe y caída)
+### The recorded clips (throw, spell, claw, hit and fall)
 
-`artifacts/vox/player/player_clips.json` guarda, por fotograma elegido, lo que giran y se desplazan los huesos de
-cinco clips de captura: `throw`, `cast`, `claw`, `hurt` y `fall`. `player_clips.py` lo pasa a los seis huesos del mono:
-el mono tiene brazos y piernas de una pieza, así que cada miembro apunta de su raíz a su punta, y `KEPT` dice
-qué parte del giro del cuerpo se queda para que siga plantado. De ahí salen las hojas `throw`, `throw_walk` (torso del
-lanzamiento sobre las piernas de `walk`) y `cast` del jugador y `strike` y `fall` de los enemigos. Para cambiar una
-pose se elige otro fotograma en el JSON; las hojas se rehacen con `player_model.py throw throw_walk cast` y
+`artifacts/vox/player/player_clips.json` keeps, per chosen frame, how far the bones turn and shift in
+five capture clips: `throw`, `cast`, `claw`, `hurt` and `fall`. `player_clips.py` passes it to the monkey's six bones:
+the monkey has arms and legs of one piece, so each limb points from its root to its tip, and `KEPT` says
+what share of the body's turn stays so that it remains planted. From there come the player's sheets `throw`, `throw_walk` (the throw's
+torso over the legs of `walk`) and `cast`, and the enemies' `strike` and `fall`. To change a
+pose another frame is chosen in the JSON; the sheets are redone with `player_model.py throw throw_walk cast` and
 `enemy_model.py`.
 
-### El cangrejo (NPC de playa)
+### The crab (beach NPC)
 
-El cangrejo también va en hojas, por la ruta clay: `artifacts/vox/crab/crab.py` lo arma
-con cajas del kit (`vox_prefabs.box`, paleta del kit, sin suelo propio) y, con `--render`
-(Blender o el módulo `bpy`), renderiza las mallas de cada pose en las 16 direcciones con el
-acabado clay de `mesh_lib`, girando el modelo sobre
-su pie con el sol fijo. Salen `lib/assets/crab/{idle,walk}.png` y sus rejillas
-`lib/assets/crab/{idle,walk}.json`: `idle` (8 poses, pinzas y respiración) y `walk` (columna 0
-de pie y dos zancadas de 4 poses: el cangrejo corretea de lado). `rasterize.py` corta cualquier
-`<tipo>/<hoja>.png` que tenga su `<hoja>.json` al lado, y `pack_atlas` da a cada hoja su textura
-(`content/images/crab_<hoja>.png`). Se dibuja a la escala de su hoja (no a `PLAYER_SCALE`).
-Tarda ~2 min en 4 núcleos.
+The crab goes in sheets too, by the clay route: `artifacts/vox/crab/crab.py` builds it
+with kit boxes (`vox_prefabs.box`, the kit's palette, without ground of its own) and, with `--render`
+(Blender or the `bpy` module), renders the meshes of each pose in the 16 directions with the
+clay finish of `mesh_lib`, turning the model over
+its foot with the sun fixed. Out come `lib/assets/crab/{idle,walk}.png` and their grids
+`lib/assets/crab/{idle,walk}.json`: `idle` (8 poses, claws and breathing) and `walk` (column 0
+standing and two strides of 4 poses: the crab scuttles sideways). `rasterize.py` cuts any
+`<type>/<sheet>.png` with its `<sheet>.json` next to it, and `pack_atlas` gives each sheet its texture
+(`content/images/crab_<sheet>.png`). It is drawn at its sheet's scale (not at `PLAYER_SCALE`).
+It takes ~2 min on 4 cores.
 
-### El conejo (NPC de pradera)
+### The rabbit (meadow NPC)
 
-El conejo sigue la ruta del cangrejo: `artifacts/vox/rabbit/rabbit.py` lo arma con cajas del kit
-(pelaje `FUR`, vientre blanco, orejas rosadas) y, con `--render`, renderiza las 16 direcciones con el acabado clay.
-`--preview` renderiza solo una dirección de cada pose en `lib/target/rabbit-preview.png` para juzgar
-el modelo en segundos. Salen `lib/assets/rabbit/{idle,walk,jump}.png` y sus rejillas
-`lib/assets/rabbit/*.json`: `idle` (8 poses, sentado: nariz, orejas, flancos), `walk` (columna 0 sentado y
-dos saltitos de 4 poses) y `jump` (las cinco fases del salto grande, en el orden del jugador:
-takeoff, rise, apex, fall, landing). A diferencia del cangrejo mira hacia donde va. Tarda ~2 min.
+The rabbit follows the crab's route: `artifacts/vox/rabbit/rabbit.py` builds it with kit boxes
+(fur `FUR`, white belly, pink ears) and, with `--render`, renders the 16 directions with the clay finish.
+`--preview` renders only one direction of each pose into `lib/target/rabbit-preview.png` to judge
+the model in seconds. Out come `lib/assets/rabbit/{idle,walk,jump}.png` and their grids
+`lib/assets/rabbit/*.json`: `idle` (8 poses, sitting: nose, ears, flanks), `walk` (column 0 sitting and
+two little hops of 4 poses) and `jump` (the five phases of the big jump, in the player's order:
+takeoff, rise, apex, fall, landing). Unlike the crab, it looks where it goes. It takes ~2 min.
 
-### Los enemigos de las hordas
+### The enemies of the hordes
 
-`artifacts/vox/enemies/enemy_model.py` los saca del **cuerpo del jugador** (`player/model.npz` con sus pesos de
-hueso): escala lo que cuelga de cada hueso, repinta pelaje, cara y ojos y les cuelga formas del kit (cuernos,
-cresta, colmillos y placas de roca, corona). Usan las poses del jugador: `walk` (columna 0 de pie y 8 de paso)
-y las de los clips grabados: `strike` (guardia, amague, zarpazo ×2 y vuelta) y `fall` (encogerse, perder pie,
-volar, tocar el suelo y tendido), en 16 direcciones y a 0,8 de su resolución; el juego los
-agranda (`RAIDER_SCALE`). `python3 enemy_model.py --cell grunt walk 14 3 out.png` pinta una celda para mirarla;
-sin argumentos salen todas las hojas en `lib/assets/raider-<tipo>/`. Después, `scripts/build-atlas.sh`.
+`artifacts/vox/enemies/enemy_model.py` takes them from the **player's body** (`player/model.npz` with its bone
+weights): it scales what hangs from each bone, repaints fur, face and eyes and hangs kit shapes on them (horns,
+crest, fangs and rock plates, crown). They use the player's poses: `walk` (column 0 standing and 8 of the step)
+and those of the recorded clips: `strike` (guard, feint, claw ×2 and back) and `fall` (cower, lose footing,
+fly, touch the ground and lie down), in 16 directions and at 0.8 of its resolution; the game
+enlarges them (`RAIDER_SCALE`). `python3 enemy_model.py --cell grunt walk 14 3 out.png` paints one cell to look at it;
+without arguments every sheet comes out in `lib/assets/raider-<kind>/`. Then, `scripts/build-atlas.sh`.
 
-`helper_model.py`, a su lado, hace igual a los **ayudantes** de la cabaña (hondero, curandera y albañil): ojos y
-orejas del mono, ropa de su oficio, a 0,6 de la resolución del jugador (`lib/assets/helper-<tipo>/`,
-`HELPER_SCALE`): `walk` y `strike` en 16 direcciones, y `idle`, `jump`, `climb` y `swim`, con las poses del
-jugador, en 8 (`TURNS`). `python3 helper_model.py idle jump` saca solo esas hojas.
+`helper_model.py`, next to it, does the same for the **helpers** of the hut (slinger, healer and mason): the monkey's eyes and
+ears, clothes of their trade, at 0.6 of the player's resolution (`lib/assets/helper-<kind>/`,
+`HELPER_SCALE`): `walk` and `strike` in 16 directions, and `idle`, `jump`, `climb` and `swim`, with the player's
+poses, in 8 (`TURNS`). `python3 helper_model.py idle jump` makes only those sheets.
 
-### La gallina y la gallina marrón (NPC de poblado)
+### The chicken and the brown hen (village NPCs)
 
-Las gallinas se dibujan con el renderer de arcilla del jugador (`artifacts/vox/player/player_render.py`,
-cajas redondeadas fundidas en una sola masa suave), no con el flujo de Blender: `artifacts/vox/chicken/chicken_render.py`
-sustituye las piezas del mono (cuerpo ovoide, cabeza, pico, cresta, papada, alas pegadas, cola, patas amarillas)
-y usa las rejillas del jugador, así que sus sidecars son los de `idle` y `walk` del jugador. Salen
-`lib/assets/chicken/{idle,walk}.png` (blanca, `NpcKind::Chicken`) y, con `--colour brown`,
-`lib/assets/hen/{idle,walk}.png` (marrón, `NpcKind::Hen`), más `lib/assets/{chicken,hen}/*.json`. En `idle` la
-cabeza baja a picotear el suelo (8 poses); en `walk` van las del jugador (columna 0 quieta y 8 zancadas).
-`--cell <hoja> <fila> <columna> out.png` dibuja una sola celda para mirarla (5 s). Necesita numpy y Pillow; tarda ~10 min por color en 4 núcleos. Se dibuja a la escala del jugador (`SCALE_RANGE` 1,1–1,3 de su hoja).
+The chickens are drawn with the player's clay renderer (`artifacts/vox/player/player_render.py`,
+rounded boxes melted into a single smooth mass), not with the Blender flow: `artifacts/vox/chicken/chicken_render.py`
+replaces the monkey's pieces (egg-shaped body, head, beak, comb, wattle, folded wings, tail, yellow legs)
+and uses the player's grids, so its sidecars are those of the player's `idle` and `walk`. Out come
+`lib/assets/chicken/{idle,walk}.png` (white, `NpcKind::Chicken`) and, with `--colour brown`,
+`lib/assets/hen/{idle,walk}.png` (brown, `NpcKind::Hen`), plus `lib/assets/{chicken,hen}/*.json`. In `idle` the
+head goes down to peck the ground (8 poses); in `walk` go the player's (column 0 still and 8 strides).
+`--cell <sheet> <row> <column> out.png` draws a single cell to look at it (5 s). It needs numpy and Pillow; it takes ~10 min per colour on 4 cores. It is drawn at the player's scale (`SCALE_RANGE` 1.1–1.3 of its sheet).
 
-### Decoración del campo abierto
+### Decoration of the open field
 
-`lib/assets/field/` guarda las entidades que llenan la hierba fuera de poblados: setas, dos
-manchas de hierba alta, charco de turba con cañas, tronco caído (2 casillas), túmulo funerario
-(2 casillas, 2 bloques), muro derrumbado, pozo viejo, tumba de escudo y lanza, carro abandonado
-(2 casillas), cofre semienterrado y tótem. Salen de `vox_models.py` (las de naturaleza) y
-`vox_buildings.py` (ruinas y objetos) con las piezas del campo de `vox_prefabs.py` (`toadstool`,
+`lib/assets/field/` keeps the entities that fill the grass outside villages: mushrooms, two
+patches of tall grass, a peat puddle with reeds, a fallen log (2 tiles), a burial mound
+(2 tiles, 2 blocks), a collapsed wall, an old well, a grave with shield and spear, an abandoned cart
+(2 tiles), a half-buried chest and a totem. They come from `vox_models.py` (the natural ones) and
+`vox_buildings.py` (ruins and objects) with the field pieces of `vox_prefabs.py` (`toadstool`,
 `grass_tuft`, `reed`, `puddle`, `log_long`, `root_plate`, `turf_block`, `wheel`, `spear`,
-`chest`, `totem`…). Se colocan por las familias `meadow`, `barrow`, `ruins` y `cart` de
-`wfc.json`, con multiplicador en `settlements.json` → `wilderness.weights` (las zonas de poblado
-no las listan, así que nunca salen dentro). Solo la hierba alta lleva `drawUnderPlayer` y colisión 0.
+`chest`, `totem`…). They are placed by the families `meadow`, `barrow`, `ruins` and `cart` of
+`wfc.json`, with a multiplier in `settlements.json` → `wilderness.weights` (the village zones
+do not list them, so they never come out inside one). Only the tall grass carries `drawUnderPlayer` and collision 0.
 
-### Decoración del suelo de tierra
+### Decoration of the earth ground
 
-`lib/assets/barren/` guarda las entidades que solo crecen en la superficie `ground` (la tierra
-desnuda): veta de mineral (hierro y ámbar), montón de huesos, mojón de losas, menhir (2 bloques),
-entrada de túmulo (2 casillas, bloquea), forja en ruinas, hoyo de excavación con pico, cardo
-seco, cadena oxidada y yelmo sobre cráneo, árbol muerto (2 bloques), tocón
-partido, matorral seco, hierba seca (dos), cascotes, lanzas de una batalla, madriguera y poste con
-cráneo de buey (2 bloques), en madera muerta (`dead` de los troncos, color `DEADWOOD`). Salen de
-`vox_models.py` (huesos, cardo, madera muerta y hierba seca) y
-`vox_buildings.py` (el resto) con las piezas del suelo de `vox_prefabs.py` (`bone`, `rib`,
+`lib/assets/barren/` keeps the entities that only grow on the `ground` surface (bare
+earth): an ore vein (iron and amber), a heap of bones, a cairn of slabs, a menhir (2 blocks),
+a barrow entrance (2 tiles, it blocks), a ruined forge, a digging pit with a pickaxe, a dry
+thistle, a rusty chain and a helmet over a skull, a dead tree (2 blocks), a split
+stump, dry scrub, dry grass (two), rubble, the spears of a battle, a burrow and a post with an
+ox skull (2 blocks), in dead wood (`dead` of the trunks, colour `DEADWOOD`). They come from
+`vox_models.py` (bones, thistle, dead wood and dry grass) and
+`vox_buildings.py` (the rest) with the ground pieces of `vox_prefabs.py` (`bone`, `rib`,
 `skull`, `helmet`, `link`, `pickaxe`, `thistle`, `vein`, `flat_stone`, `menhir`, `ash`, `pit`…).
-Su blueprint pide `"surfaces": ["ground"]` y se colocan por las familias `thistle`, `remains`,
-`outcrop`, `diggings`, `barrow_entrance`, `deadwood` y `debris` de `wfc.json`, con multiplicador
-en `settlements.json` → `wilderness.weights`. Con los pesos actuales una casilla de tierra
-lleva entidad un 28 % de las veces. Todas
-tienen colisión salvo la cadena oxidada y la hierba seca, que llevan `drawUnderPlayer` y
-colisión 0.
+Their blueprint asks for `"surfaces": ["ground"]`, and they are placed by the families `thistle`, `remains`,
+`outcrop`, `diggings`, `barrow_entrance`, `deadwood` and `debris` of `wfc.json`, with a multiplier
+in `settlements.json` → `wilderness.weights`. With the current weights an earth tile
+carries an entity 28 % of the time. All of them
+have a collision except the rusty chain and the dry grass, which carry `drawUnderPlayer` and
+collision 0.
 
-### Entidades animadas
+### Animated entities
 
-`lib/assets/animated/` guarda las entidades que el juego anima en tiempo real: antorcha en poste,
-brasero de hierro, farola colgante, enjambre de moscas (sobre un charco en hierba, una osamenta en
-tierra o peces muertos en arena), géiser (solo tierra), hojarasca que recibe hojas cayendo (hierba)
-y velas rituales sobre una losa de altar. El modelo (`vox_buildings.py`) lleva solo lo que está
-quieto —el poste con su copa de brasas, el cuenco, el brazo con el gancho, las velas con su mecha,
-el cono de sínter con su poza—; las llamas, la farola, las moscas, el vapor, el agua y las hojas
-los dibuja el cliente (`src/effects/emitters.rs`) según `"effect"` en el blueprint (`torch`,
-`brazier`, `lantern`, `flies`, `geyser`, `leaves`, `candles`). Los anclajes de cada efecto están
-escritos junto a cada modelo y repetidos en `emitters.rs`: si se mueve uno, se mueve el otro.
-`"light"` (por defecto 1, el de una fogata; hasta 7) dice cuánto ilumina el entorno una entidad que arde
-(`torch`, `brazier`, `lantern`, `candles` y `fire`): alcance y brillo de su luz de noche.
-Piezas nuevas: `torch_cup`, `bowl`, `rod`, `candle*`, `wax`, `sinter*`, `hot_pool`, `fish_flat`;
-colores `WAX`, `SINTER`, `HOT_WATER`. Se colocan por las familias `lights` y `flies` de
-`wfc.json` (más `geyser`, `leaf_emitter`, `ritual_candles`), en `wilderness.weights` y en las
-zonas de poblado (centro, mercado, talleres, borde y arcén para las luces).
+`lib/assets/animated/` keeps the entities the game animates in real time: a torch on a post,
+an iron brazier, a hanging lantern, a swarm of flies (over a puddle on grass, bones on
+earth or dead fish on sand), a geyser (earth only), leaf litter that receives falling leaves (grass)
+and ritual candles on an altar slab. The model (`vox_buildings.py`) carries only what is
+still —the post with its cup of embers, the bowl, the arm with the hook, the candles with their wick,
+the sinter cone with its pool—; the flames, the lantern, the flies, the steam, the water and the leaves
+are drawn by the client (`src/effects/emitters.rs`) by `"effect"` in the blueprint (`torch`,
+`brazier`, `lantern`, `flies`, `geyser`, `leaves`, `candles`). The anchors of each effect are
+written next to each model and repeated in `emitters.rs`: when one moves, so does the other.
+`"light"` (1 by default, a campfire's; up to 7) says how much a burning entity lights its surroundings
+(`torch`, `brazier`, `lantern`, `candles` and `fire`): the reach and brightness of its light at night.
+New pieces: `torch_cup`, `bowl`, `rod`, `candle*`, `wax`, `sinter*`, `hot_pool`, `fish_flat`;
+colours `WAX`, `SINTER`, `HOT_WATER`. They are placed by the families `lights` and `flies` of
+`wfc.json` (plus `geyser`, `leaf_emitter`, `ritual_candles`), in `wilderness.weights` and in the
+village zones (centre, market, workshops, edge and verge for the lights).
 
-## 7. Coste
+## 7. Cost
 
-Cero. La ruta clay no llama a ningún modelo de imagen. El posprocesado tampoco: ajustar fuerza,
-tono o empalme se hace sobre el render o sobre las constantes del pipeline.
+Zero. The clay route calls no image model. Neither does the post-processing: adjusting strength,
+tone or joints is done over the render or over the pipeline's constants.
 
-## Tundra (nieve)
+## Tundra (snow)
 
-El bioma `tundra` (`data/biomes.json`, `"snowy": true`) usa tres bloques de nieve (`assets/snow/block*`, clase `Snow` de `terrain_clay.py`) en lugar de la hierba, y sus caminos son los dieciséis `assets/snowpath/block_*` (`SnowPath`): el terreno los reparte casilla a casilla (`SNOW_LOOKS` en `src/terrain/terrain_view_appearance.rs`, `snow_path()` en `terrain_view_blocks.rs`). Sus pinos, arbustos, rocas y ventisca salen de `vox_models.py` (`tundra_*`, `assets/tundra/`) con las variantes `snow` de las hojas y las piezas `rock_s_snow`, `rock_l_snow` y `snow_drift`.
+The biome `tundra` (`data/biomes.json`, `"snowy": true`) uses three snow blocks (`assets/snow/block*`, class `Snow` of `terrain_clay.py`) instead of grass, and its roads are the sixteen `assets/snowpath/block_*` (`SnowPath`): the terrain deals them out tile by tile (`SNOW_LOOKS` in `src/terrain/terrain_view_appearance.rs`, `snow_path()` in `terrain_view_blocks.rs`). Its pines, bushes, rocks and snowdrifts come from `vox_models.py` (`tundra_*`, `assets/tundra/`) with the `snow` variants of the leaves and the pieces `rock_s_snow`, `rock_l_snow` and `snow_drift`.
 
-Los lagos helados son terreno: `WorldBiomes::frozen` (ruido `LAKE_SCALE`, `LAKE_SHARE` de las columnas nevadas) convierte la hierba en `TerrainMaterial::Ice` al colocar el chunk (`placement_job.rs`, fuera de los poblados). El hielo se camina, no admite entidades y el jugador conserva `PLAYER_ICE_GRIP` de su agarre al acelerar y frenar, así que patina. Su bloque es `assets/ice/block*` (`IceBlock`).
+The frozen lakes are terrain: `WorldBiomes::frozen` (noise `LAKE_SCALE`, `LAKE_SHARE` of the snowy columns) turns the grass into `TerrainMaterial::Ice` when placing the chunk (`placement_job.rs`, outside villages). Ice can be walked on and admits no entities, and the player keeps `PLAYER_ICE_GRIP` of their grip when speeding up and braking, so they slide. Its block is `assets/ice/block*` (`IceBlock`).
 
-Nieve ambiental: `AmbientKind::Snow` (`src/effects/ambient.rs`) cae sobre los biomas nevados a cualquier hora. Pasos: `Footing::Snow` (hierba, caminos y gradas de un bioma nevado) con `walk-snow` / `run-snow` (`music/*.strudel`, `tools/sound-export`).
+Ambient snow: `AmbientKind::Snow` (`src/effects/ambient.rs`) falls over the snowy biomes at any hour. Footsteps: `Footing::Snow` (grass, roads and stairs of a snowy biome) with `walk-snow` / `run-snow` (`music/*.strudel`, `tools/sound-export`).

@@ -1,18 +1,18 @@
-# Probar el juego sin tocar el teclado (`scene.json`)
+# Trying the game without touching the keyboard (`scene.json`)
 
-El juego puede correr desde un archivo en vez de desde una persona: se describe un mundo y una
-lista de pasos, se ejecuta un comando, y salen capturas PNG y un informe JSON. Está pensado para
-que un agente pueda colocar entidades, cambiar el terreno, mover al jugador y mirar el resultado
-sin que nadie esté delante.
+The game can run from a file instead of from a person: you describe a world and a
+list of steps, run a command, and out come PNG screenshots and a JSON report. It is meant for
+an agent to be able to place entities, change the terrain, move the player and look at the result
+with nobody in front.
 
 ```bash
 scripts/run-scene.sh scenes/scene.json
 ```
 
-El proceso abre su ventana, construye la escena, toma lo que le pidan y **sale solo**. Imprime en
-la terminal cada captura que escribe y una línea de resumen al acabar.
+The process opens its window, builds the scene, takes what it is asked for and **exits on its own**. It prints
+each screenshot it writes in the terminal, and a summary line at the end.
 
-## Un ejemplo completo
+## A complete example
 
 ```json
 {
@@ -29,55 +29,55 @@ la terminal cada captura que escribe y una línea de resumen al acabar.
   ],
   "steps": [
     "settle",
-    { "shot": "antes.png" },
+    { "shot": "before.png" },
     { "walk": { "dir": [1, 0], "frames": 20 } },
     "jump",
     { "wait": { "frames": 15 } },
     { "phase": "sunset" },
     "settle",
-    { "shot": "despues.png" }
+    { "shot": "after.png" }
   ],
-  "out": "capturas",
+  "out": "shots",
   "maxFrames": 600
 }
 ```
 
-## La cabecera
+## The header
 
-| Campo | Qué hace |
+| Field | What it does |
 | --- | --- |
-| `world` | `"procedural"` (el mundo del juego, por defecto) o `"blank"` (un chunk plano de hierba, como `/maker`). |
-| `seed` | La semilla del mundo procedural; sin ella, la del juego. |
-| `centre` | La celda alrededor de la que abre el mundo. En `blank` se aplana el chunk que la contiene. |
-| `window` | Tamaño de la ventana en píxeles, `[ancho, alto]`. Por defecto 960 × 600. |
-| `zoom` | Menos de 1 aleja la cámara y cabe más mundo; más de 1 la acerca. |
-| `phase` | Fija la luz a `dawn`, `morning`, `day`, `afternoon`, `sunset`, `dusk` o `night` durante toda la corrida. |
-| `player` | La celda en la que aparece el jugador, con la cámara ya encuadrada. |
-| `noGadgets` | `true` deja al jugador sin brújula ni reloj (sin guía los lleva); para fotografiar cómo se construyen. |
-| `carry` | Items con que empieza el jugador, `[{ "item": "wood", "amount": 14 }]`; para encuadrar una tienda con algo que vender. |
-| `hidePlayer` | `true` deja al jugador (el mono), su sombra y su reflejo fuera de las capturas; sigue andando y la cámara lo sigue. |
-| `hideWisp` | `true` quita la llama flotante y su luz de las capturas. |
-| `tools` | Ids de herramientas que recibe el jugador además de las iniciales, `["bone_axe"]`. |
-| `wallet` | Las monedas con que empieza el jugador. |
-| `downloading` | Mantiene la pantalla de carga (mochila, mensaje y barra) sobre el mundo, con ese avance (0 a 1). |
-| `modes` | `true` mantiene la elección de modo («Supervivencia», «Creativo» y, sin `touch`, «Configuración») sobre el mundo desenfocado, como al terminar la carga. |
-| `paused` | `"anonymous"` o `"linked"` mantiene el menú al que vuelve el juego al acabar la guía (con «Continuar», la cuenta y, de invitado, el disco), con el guardado online en ese estado. |
-| `signIn` | `true` mantiene abierto el diálogo que ofrece entrar con Google, sobre el mundo desenfocado. |
-| `settings` | `true` mantiene abierta la configuración de las teclas de la pantalla de inicio, con un hueco esperando tecla. |
-| `intro` | Congela la toma de apertura (el mundo que sale de la imagen del planeta de la carga mientras la cámara se acerca desde un zoom muy lejano) a esos milisegundos, sin HUD ni controles; dura 2000 ms. |
-| `lite` | `true` dibuja con el arte a mitad de tamaño que carga un móvil (atlas y hojas de `content/images/lite/`). |
-| `touch` | `true` enciende los controles táctiles, como en un móvil (el stick flotante en vez del botón de acción). |
-| `space` | Hace que la corrida **empiece en el espacio**, como el minijuego de `/space`, y no en el mundo (ver «Escenas de espacio»). |
-| `maker` | Abre los menús del editor `/maker` sobre la corrida, en el estado que diga: `menu` (`closed`, `tools`, `picker`, `settings`, `world`), `tool` (`raise`, `lower`, `surface`, `tint`, `top`, `place`, `erase`), `blueprint`, `search`, `category`, `page`, `typing` (con `touch`, saca el teclado en pantalla) y `overlay`. Sin `tool`, el editor queda sin herramienta, como al abrirlo. |
-| `edits` | Lo que se construye antes del primer paso (ver abajo). |
-| `steps` | Los pasos de la corrida. Sin pasos: esperar la luz y tomar `scene.png`. |
-| `out` | Carpeta de salida, relativa al propio archivo de escena. Por defecto `shots`. |
-| `maxFrames` | Tope de fotogramas; por defecto 600 (treinta segundos al paso fijo). |
+| `world` | `"procedural"` (the game's world, the default) or `"blank"` (a flat chunk of grass, like `/maker`). |
+| `seed` | The seed of the procedural world; without it, the game's. |
+| `centre` | The cell the world opens around. In `blank` the chunk that contains it is flattened. |
+| `window` | Window size in pixels, `[width, height]`. 960 × 600 by default. |
+| `zoom` | Below 1 it pulls the camera back and more world fits; above 1 it brings it closer. |
+| `phase` | Fixes the light to `dawn`, `morning`, `day`, `afternoon`, `sunset`, `dusk` or `night` for the whole run. |
+| `player` | The cell the player appears on, with the camera already framed. |
+| `noGadgets` | `true` leaves the player without compass or clock (without the guide they carry them); to photograph how they are built. |
+| `carry` | Items the player starts with, `[{ "item": "wood", "amount": 14 }]`; to frame a shop with something to sell. |
+| `hidePlayer` | `true` leaves the player (the monkey), their shadow and their reflection out of the screenshots; they still walk and the camera follows them. |
+| `hideWisp` | `true` takes the floating flame and its light out of the screenshots. |
+| `tools` | Ids of tools the player receives besides the starting ones, `["bone_axe"]`. |
+| `wallet` | The coins the player starts with. |
+| `downloading` | Holds the loading screen (backpack, message and bar) over the world, at that progress (0 to 1). |
+| `modes` | `true` holds the choice of mode ("Survival", "Creative" and, without `touch`, "Settings") over the blurred world, as when loading ends. |
+| `paused` | `"anonymous"` or `"linked"` holds the menu the game goes back to when the guide ends (with "Continue", the account and, for a guest, the disk), with the online save in that state. |
+| `signIn` | `true` holds open the dialog that offers signing in with Google, over the blurred world. |
+| `settings` | `true` holds open the key settings of the start screen, with a slot waiting for a key. |
+| `intro` | Freezes the opening shot (the world coming out of the loading screen's planet image while the camera closes in from a very distant zoom) at those milliseconds, without HUD or controls; it lasts 2000 ms. |
+| `lite` | `true` draws with the half-size art a phone loads (atlas and sheets of `content/images/lite/`). |
+| `touch` | `true` turns the touch controls on, as on a phone (the floating stick instead of the action button). |
+| `space` | Makes the run **start in space**, as the `/space` minigame, and not in the world (see "Space scenes"). |
+| `maker` | Opens the menus of the `/maker` editor over the run, in the state it says: `menu` (`closed`, `tools`, `picker`, `settings`, `world`), `tool` (`raise`, `lower`, `surface`, `tint`, `top`, `place`, `erase`), `blueprint`, `search`, `category`, `page`, `typing` (with `touch`, it brings up the on-screen keyboard) and `overlay`. Without `tool`, the editor has no tool, as when opened. |
+| `edits` | What is built before the first step (see below). |
+| `steps` | The steps of the run. Without steps: wait for the light and take `scene.png`. |
+| `out` | Output folder, relative to the scene file itself. `shots` by default. |
+| `maxFrames` | Limit of frames; 600 by default (thirty seconds at the fixed step). |
 
-## Las ediciones
+## The edits
 
-Son las siete herramientas del editor `/maker`, con las mismas reglas: lo que el editor
-rechazaría también lo rechaza una escena.
+They are the seven tools of the `/maker` editor, with the same rules: what the editor
+would reject, a scene rejects too.
 
 ```json
 { "raise":   { "at": [x, y], "times": 2 } }
@@ -89,66 +89,66 @@ rechazaría también lo rechaza una escena.
 { "erase":   { "at": [x, y] } }
 ```
 
-`blueprint` es el `id` tal como aparece en `data/entities.json`. `turned: true` coge el
-hermano del otro eje (`mead_hall_x` → `mead_hall_y`); un blueprint sin eje en el nombre no gira, y
-la escena lo dice.
+`blueprint` is the `id` as it appears in `data/entities.json`. `turned: true` takes the
+sibling of the other axis (`mead_hall_x` → `mead_hall_y`); a blueprint without an axis in its name does not turn, and
+the scene says so.
 
-## Los pasos
+## The steps
 
 ```json
-"settle"                                       // espera a que la luz esté al día
-"jump"                                         // un fotograma de la tecla de salto
-"jetpack"                                      // pone o quita la mochila
-{ "gather": { "frames": 40 } }                 // mantiene la tecla de recolectar, quieto
-                                               // (un "shot" justo después la sigue manteniendo,
-                                               //  para capturar el golpe a medias)
-{ "wait": { "frames": 20 } }                   // 20 fotogramas sin tocar nada
+"settle"                                       // waits until the light is up to date
+"jump"                                         // one frame of the jump key
+"jetpack"                                      // puts the jetpack on or takes it off
+{ "gather": { "frames": 40 } }                 // holds the harvest key, standing still
+                                               // (a "shot" right after goes on holding it,
+                                               //  to capture the blow halfway)
+{ "wait": { "frames": 20 } }                   // 20 frames without touching anything
 { "walk": { "dir": [1, 0], "frames": 40, "run": true } }
-{ "teleport": [x, y] }                         // mueve al jugador, con la cámara ya puesta
-{ "phase": "night" }                           // cambia la fase de la luz
-{ "edit": { "raise": { "at": [4, 4] } } }      // una edición a mitad de corrida
-{ "trade": "open" }                            // la tienda del comerciante al alcance: "open", "sell",
-                                               // "buy", "up", "down", "confirm" o "close"
-{ "raid": { "start": { "wave": 5 } } }          // empieza ya la horda 5 (el primer paso `raid` enciende las hordas)
-{ "raid": { "build": { "kind": "dart_tower", "at": [8, 14], "level": 2 } } }  // coloca una defensa gratis
-{ "raid": { "shelf": 0 } }                     // abre un estante de la lista de construir: 0 las defensas, luego los grupos de building.json
-{ "raid": "more" }                             // pasa a la página siguiente del estante
-{ "raid": { "row": 0 } }                       // toca la fila 0 de la página: empieza a colocarla
-{ "raid": "turn" }                             // cambia el estilo de lo que se coloca
-{ "raid": { "hold": true } }                   // mantiene pulsado el botón de construir (cercas y suelos siguen al andar); false lo suelta
-{ "raid": { "put": { "entry": "hut", "look": 1, "at": [8, 14] } } }  // pone gratis una entrada de building.json
-{ "raid": "place" }                            // la confirma: el jugador se aparta y se levanta en su casilla (cuesta material)
-{ "raid": "cancel" }                           // deja de colocarla
-                                               // (con `maker` y `tool: "place"`, estos cuatro pasos valen para la entidad en la mano)
-{ "raid": { "upgrade": { "upgrade": "orbit", "ranks": 3 } } }  // da rangos de una mejora
-{ "raid": { "boon": { "kind": "bomb", "at": [10, 13] } } }  // deja un potenciador: "fruit", "magnet" o "bomb"
-{ "raid": { "ail": { "kind": "daze", "ticks": 200 } } }  // deja un estado al jugador, solo ese: "burn", "venom" o "daze"
-{ "raid": { "give": { "item": "wood", "amount": 20 } } }  // mete material en la mochila
-{ "raid": { "learn": 60 } }                    // da experiencia: puede abrir el menú de mejora, que detiene la horda
-{ "raid": { "pick": 0 } }                      // elige la tarjeta 0 de ese menú
-{ "pack": "open" }                             // el panel de la mochila: "open", "items", "tools", "build", "close"
-{ "minimap": "open" }                          // muestra u oculta el minimapa: "open", "close"
-{ "clock": "open" }                            // muestra u oculta el reloj del día: "open", "close"
-{ "fly": { "yaw": 0.5, "pitch": 0, "boost": true, "frames": 30 } }  // en el espacio: gira, cabecea e impulsa
-"land"                                         // en el espacio: pulsa la acción (aterrizar o saltar)
-{ "shot": "nombre.png" }                       // escribe el fotograma
+{ "teleport": [x, y] }                         // moves the player, with the camera already in place
+{ "phase": "night" }                           // changes the phase of the light
+{ "edit": { "raise": { "at": [4, 4] } } }      // an edit halfway through the run
+{ "trade": "open" }                            // the shop of the merchant within reach: "open", "sell",
+                                               // "buy", "up", "down", "confirm" or "close"
+{ "raid": { "start": { "wave": 5 } } }          // starts horde 5 now (the first `raid` step turns the hordes on)
+{ "raid": { "build": { "kind": "dart_tower", "at": [8, 14], "level": 2 } } }  // places a defence for free
+{ "raid": { "shelf": 0 } }                     // opens a shelf of the build list: 0 the defences, then the groups of building.json
+{ "raid": "more" }                             // goes to the shelf's next page
+{ "raid": { "row": 0 } }                       // touches row 0 of the page: starts placing it
+{ "raid": "turn" }                             // changes the style of what is being placed
+{ "raid": { "hold": true } }                   // holds the build button (fences and floors go on while walking); false releases it
+{ "raid": { "put": { "entry": "hut", "look": 1, "at": [8, 14] } } }  // puts an entry of building.json for free
+{ "raid": "place" }                            // confirms it: the player steps aside and it rises on their tile (it costs material)
+{ "raid": "cancel" }                           // stops placing it
+                                               // (with `maker` and `tool: "place"`, these four steps work for the entity in hand)
+{ "raid": { "upgrade": { "upgrade": "orbit", "ranks": 3 } } }  // gives ranks of an upgrade
+{ "raid": { "boon": { "kind": "bomb", "at": [10, 13] } } }  // leaves a power-up: "fruit", "magnet" or "bomb"
+{ "raid": { "ail": { "kind": "daze", "ticks": 200 } } }  // leaves the player an ailment, only that one: "burn", "venom" or "daze"
+{ "raid": { "give": { "item": "wood", "amount": 20 } } }  // puts material in the backpack
+{ "raid": { "learn": 60 } }                    // gives experience: it may open the upgrade menu, which stops the horde
+{ "raid": { "pick": 0 } }                      // chooses card 0 of that menu
+{ "pack": "open" }                             // the backpack's panel: "open", "items", "tools", "build", "close"
+{ "minimap": "open" }                          // shows or hides the minimap: "open", "close"
+{ "clock": "open" }                            // shows or hides the day clock: "open", "close"
+{ "fly": { "yaw": 0.5, "pitch": 0, "boost": true, "frames": 30 } }  // in space: turns, pitches and boosts
+"land"                                         // in space: presses the action (land or jump)
+{ "shot": "name.png" }                         // writes the frame
 ```
 
-`dir` va en los ejes del mundo, no en los de la pantalla: `[1, 0]` es `+x` (arriba a la derecha) y
-`[0, 1]` es `+y` (arriba a la izquierda). Se normaliza, así que `[3, 4]` vale.
+`dir` goes along the world's axes, not the screen's: `[1, 0]` is `+x` (up and to the right) and
+`[0, 1]` is `+y` (up and to the left). It is normalised, so `[3, 4]` is fine.
 
-**`settle` es la pieza importante.** El horneado de sombras gasta solo 2 ms por fotograma y
-además entra con un fundido, así que una captura tomada demasiado pronto sale sin sombras. En vez
-de adivinar una espera, `settle` repite fotograma hasta que todos los chunks en pantalla están
-generados y su luz horneada y fundida del todo. Si `maxFrames` se agota antes, la corrida para y
-el informe lo dice.
+**`settle` is the important piece.** The shadow bake spends only 2 ms per frame and
+also comes in with a fade, so a screenshot taken too early comes out without shadows. Instead of
+guessing a wait, `settle` repeats the frame until every chunk on screen is
+generated with its light baked and fully faded in. When `maxFrames` runs out first, the run stops and
+the report says so.
 
-Un `shot` termina su fotograma, así que lo que venga después (un `teleport`, otra fase) no
-contamina la imagen que acaba de salir.
+A `shot` ends its frame, so whatever comes next (a `teleport`, another phase) does not
+contaminate the image that has just come out.
 
-## Escenas de espacio
+## Space scenes
 
-Con el campo `space` la corrida **vuela** en vez de andar: abre el minijuego (`SpaceSession`), coloca la nave y ejecuta los mismos pasos de siempre (`wait`, `settle`, `shot`…) con el mismo paso fijo por fotograma, así que dos corridas dan la misma imagen. `touch: true` enciende los controles táctiles (el botón de acción sale más grande y sin tecla), y `window` y `seed` valen igual (la semilla es la de la galaxia).
+With the `space` field the run **flies** instead of walking: it opens the minigame (`SpaceSession`), places the ship and runs the usual steps (`wait`, `settle`, `shot`…) with the same fixed step per frame, so two runs give the same image. `touch: true` turns the touch controls on (the action button comes out larger and without a key), and `window` and `seed` work the same (the seed is the galaxy's).
 
 ```json
 {
@@ -156,45 +156,45 @@ Con el campo `space` la corrida **vuela** en vez de andar: abre el minijuego (`S
   "space": { "system": 0, "t": 12.0, "approach": true, "planet": 0 },
   "steps": [
     { "wait": { "frames": 8 } },
-    { "shot": "planeta.png" },
+    { "shot": "planet.png" },
     { "fly": { "yaw": 0.4, "boost": true, "frames": 30 } },
     "land",
     "settle",
-    { "shot": "mundo.png" }
+    { "shot": "world.png" }
   ]
 }
 ```
 
-| Campo de `space` | Qué hace |
+| Field of `space` | What it does |
 | --- | --- |
-| `system` | El sistema solar, contando desde 0 (el natal por defecto). El HUD lo llama «Sistema N+1». |
-| `t` | Segundos desde que empezó el vuelo: dónde están los planetas en sus órbitas (0 por defecto). |
-| `ship` | Dónde está la nave, `[x, y, z]` en unidades del mundo. Sin ella, en la aparición del sistema. |
-| `facing` | El rumbo, `[guiñada, cabeceo]` en radianes. Gana sobre el que elija la colocación. |
-| `approach` | `true` pone la nave dentro del radio de aproximación del planeta `planet` (índice, 0 por defecto), pasándole al lado y con el aviso «Aterrizar» ya puesto. |
-| `gate` | `true` pone la nave a tiro del portal de salto («Saltar»). |
-| `belt` | El índice de un cinturón de meteoros: la nave aparece en medio, volando a lo largo. |
+| `system` | The solar system, counting from 0 (the home one by default). The HUD calls it "System N+1". |
+| `t` | Seconds since the flight began: where the planets are on their orbits (0 by default). |
+| `ship` | Where the ship is, `[x, y, z]` in world units. Without it, at the system's spawn. |
+| `facing` | The heading, `[yaw, pitch]` in radians. It wins over the one the placement chooses. |
+| `approach` | `true` puts the ship inside the approach radius of the planet `planet` (index, 0 by default), passing by it with the "Land" prompt already up. |
+| `gate` | `true` puts the ship within reach of the jump gate ("Jump"). |
+| `belt` | The index of a meteor belt: the ship appears in the middle, flying along it. |
 
-Gana el primero que esté puesto de `approach`, `gate`, `belt` y `ship`. Un planeta o cinturón que no existe no rompe la escena: la nave se queda en la aparición y el informe lo anota.
+The first one set of `approach`, `gate`, `belt` and `ship` wins. A planet or belt that does not exist does not break the scene: the ship stays at the spawn and the report notes it.
 
-Los pasos del vuelo son `fly` (mantiene guiñada y cabeceo de −1 a 1, y `boost`, durante `frames` fotogramas) y `land`, que pulsa la acción un fotograma: sobre un planeta aproximado **aterriza**, y la corrida **sigue en el mundo** de ese planeta con el resto de pasos (`settle` y `shot` ya miran el mundo; `phase`, `edits`, `player`, `carry` y `zoom` de la cabecera se aplican entonces). Junto al portal, `land` salta al sistema siguiente y se queda en el espacio. Si no había nada a tiro el informe dice «land did nothing». Los pasos de andar (`walk`, `jump`…) no hacen nada en el espacio.
+The steps of the flight are `fly` (holds yaw and pitch from −1 to 1, and `boost`, for `frames` frames) and `land`, which presses the action for one frame: over an approached planet it **lands**, and the run **goes on in the world** of that planet with the rest of the steps (`settle` and `shot` now look at the world; `phase`, `edits`, `player`, `carry` and `zoom` of the header apply then). Next to the gate, `land` jumps to the next system and stays in space. When nothing was within reach the report says "land did nothing". The walking steps (`walk`, `jump`…) do nothing in space.
 
-El informe de una corrida que acaba en el espacio lleva `"phase": "space"` y un objeto `space` con el sistema, la posición de la nave, el casco, el verbo del botón de acción y el tiempo:
+The report of a run that ends in space carries `"phase": "space"` and a `space` object with the system, the ship's position, the hull, the verb of the action button (in the game's language) and the time:
 
 ```json
 "space": { "system": 0, "ship": [334.6, 0.0, 636.9], "hull": 5, "prompt": "Aterrizar", "time": 14.55 }
 ```
 
-## El informe
+## The report
 
-Junto a las capturas queda un `report.json`:
+Next to the screenshots there is a `report.json`:
 
 ```json
 {
   "frames": 54,
   "stepsTaken": 5,
   "steps": 5,
-  "shots": ["antes.png", "despues.png"],
+  "shots": ["before.png", "after.png"],
   "phase": "sunset",
   "player": { "x": 17.3, "y": 16.5, "elevation": 0.0, "cell": [17, 16] },
   "entities": [{ "blueprint": "runestone_tall", "cell": [14, 16], "elevation": 0 }],
@@ -204,85 +204,85 @@ Junto a las capturas queda un `report.json`:
 }
 ```
 
-`sounds` son los sonidos sueltos que hizo sonar la corrida, en orden y por el nombre de su evento
-(`SoundEvent`); los bucles de andar, correr y jetpack no aparecen. `ambience` son los fondos que
-sonaban al acabar (viento, géiser) con su volumen, ya atenuado por la distancia; uno
-en silencio no aparece. Así se comprueba que una acción o un lugar suenan sin escucharlos.
+`sounds` are the one-shot sounds the run played, in order and by the name of their event
+(`SoundEvent`); the loops of walking, running and the jetpack do not appear. `ambience` are the backgrounds
+playing at the end (wind, geyser) with their volume, already dimmed by distance; a
+silent one does not appear. This is how to check that an action or a place makes a sound without listening.
 
-`entities` lista lo que hay en pie en los chunks que dibujó el último fotograma, ordenado por
-celda, de modo que dos corridas de la misma escena responden igual. `notes` recoge lo que salió
-distinto de lo pedido; una edición que no entró dice por qué:
+`entities` lists what stands in the chunks drawn by the last frame, sorted by
+cell, so that two runs of the same scene answer the same. `notes` gathers what came out
+other than asked; an edit that did not go in says why:
 
 ```
 an edit on [-118, -72] changed nothing: the cell is Ground at elevation 1
 ```
 
-Con eso se corrige la escena sin abrir el juego: ahí hacía falta hierba.
+With that the scene is fixed without opening the game: grass was needed there.
 
-## Escenas guardadas
+## Saved scenes
 
-En `lib/scenes/` viven las escenas que sirven para comprobar algo más de una vez:
+`lib/scenes/` holds the scenes that serve to check something more than once:
 
-- `scene.json` — el ejemplo del formato, sobre un chunk plano.
-- `village-greens.json` — un poblado completo con su vegetación: zona central limpia, patios detrás de las casas y el cinturón de arboleda. Centrada en `(267, 204)` con la semilla del juego, `zoom` 0,45 para que entren varios chunks. Es la escena con la que se miran los cambios de `iso::settlements` y de `iso::entities::greenery`.
-- `pr-space-cruise.json`, `pr-space-planet.json`, `pr-space-belt.json`, `pr-space-gate.json`, `pr-space-touch.json` y `pr-space-land.json` — el minijuego espacial: crucero, planeta con «Aterrizar», cinturón de meteoros con impulso, portal con «Saltar», el HUD táctil y la llegada al mundo tras aterrizar. Se corren con `xvfb-run -s "-screen 0 1200x800x24" scripts/run-scene.sh scenes/pr-space-planet.json`.
-- `pr-spawn.json` y `pr-village.json` — las que corre el workflow de capturas en cada PR (ver más abajo).
+- `scene.json` — the example of the format, on a flat chunk.
+- `village-greens.json` — a complete village with its vegetation: a clear central area, yards behind the houses and the belt of trees. Centred on `(267, 204)` with the game's seed, `zoom` 0.45 so that several chunks fit. It is the scene for looking at changes to `iso::settlements` and `iso::entities::greenery`.
+- `pr-space-cruise.json`, `pr-space-planet.json`, `pr-space-belt.json`, `pr-space-gate.json`, `pr-space-touch.json` and `pr-space-land.json` — the space minigame: cruise, planet with "Land", meteor belt with boost, gate with "Jump", the touch HUD and the arrival in the world after landing. They run with `xvfb-run -s "-screen 0 1200x800x24" scripts/run-scene.sh scenes/pr-space-planet.json`.
+- `pr-spawn.json` and `pr-village.json` — general scenes of the pull request screenshots (see below).
 
 ```sh
 cd lib
-scripts/run-scene.sh scenes/village-greens.json   # deja scenes/shots/village-greens.png
+scripts/run-scene.sh scenes/village-greens.json   # leaves scenes/shots/village-greens.png
 ```
 
-Las capturas y el `report.json` caen en `scenes/shots/`, que no se commitea.
+The screenshots and the `report.json` fall in `scenes/shots/`, which is not committed.
 
-## Determinismo
+## Determinism
 
-Mientras hay guion, el fotograma cuenta siempre como un paso fijo de la simulación, no como lo
-que midiera la ventana. El jugador, el oleaje, el polvo y las nubes avanzan igual en cada corrida
-por rápido o lento que dibuje la máquina, así que dos corridas de la misma escena dan la misma
-imagen.
+While there is a script, the frame always counts as one fixed step of the simulation, not as what
+the window measured. The player, the swell, the dust and the clouds advance the same in every run
+however fast or slowly the machine draws, so two runs of the same scene give the same
+image.
 
-## Correrlo sin pantalla
+## Running it without a screen
 
-La corrida necesita una ventana con GL, pero no necesita a nadie mirándola: en Linux basta un
-servidor X virtual.
+The run needs a window with GL, but it needs nobody looking at it: on Linux a
+virtual X server is enough.
 
 ```bash
-xvfb-run -s "-screen 0 1200x800x24" ./target/debug/iso-core --scene escenas/scene.json
+xvfb-run -s "-screen 0 1200x800x24" ./target/debug/iso-core --scene scenes/scene.json
 ```
 
-Así es como se comprueba desde un contenedor sin pantalla. En macOS se corre con
-`scripts/run-scene.sh` y la ventana tiene que estar abierta y sin minimizar.
+This is how it is checked from a container without a screen. On macOS it runs with
+`scripts/run-scene.sh`, and the window has to be open and not minimised.
 
-## Límites conocidos
+## Known limits
 
-- En una escena de espacio la cabecera del mundo (`world`, `centre`, `edits`…) no se usa hasta que `land` abre el mundo; `zoom` y `phase` tampoco afectan al vuelo.
-- Es solo nativo: la build web no tiene argumentos con los que nombrar una escena.
-- Una corrida guionizada no lee ni escribe la partida guardada, y tampoco pinta el overlay.
-- En `blank` se aplana un único chunk (32 × 32 celdas); una celda fuera de él no existe y la
-  edición lo dice.
-- Con un `zoom` muy bajo puede entrar en pantalla más mundo del que el radio de chunks carga; el
-  `settle` esperaría hasta agotar `maxFrames`, y el informe lo deja anotado.
+- In a space scene the world's header (`world`, `centre`, `edits`…) is not used until `land` opens the world; `zoom` and `phase` do not affect the flight either.
+- It is native only: the web build has no arguments to name a scene with.
+- A scripted run neither reads nor writes the saved game, and does not paint the overlay either.
+- In `blank` a single chunk is flattened (32 × 32 cells); a cell outside it does not exist and the
+  edit says so.
+- With a very low `zoom` more world may come on screen than the chunk radius loads;
+  `settle` would wait until `maxFrames` runs out, and the report notes it.
 
-## Capturas en cada pull request
+## Screenshots on each pull request
 
-`.github/workflows/pr-screenshots.yml` corre escenas en cada PR contra `iso-rust` que toque
-`lib/`: compila el binario nativo en release, corre las escenas con Xvfb y deja las capturas en un
-comentario del PR (que se actualiza en cada push) y en un artefacto de la corrida.
+`.github/workflows/pr-screenshots.yml` runs scenes on each PR against `iso-rust` that touches
+`lib/`: it builds the native binary in release, runs the scenes with Xvfb and leaves the screenshots in a
+comment on the PR (updated on each push) and in an artifact of the run.
 
-Qué escenas corren (solo las del código que el PR cambia; `select-pr-scenes.sh`):
+Which scenes run (only those of the code the PR changes; `select-pr-scenes.sh`):
 
-- toda `lib/scenes/*.json` que el PR añada o cambie (también las `pr-*`). Es la forma de mostrar
-  la feature: una escena que la encuadre (con `edits`, `place`, `teleport` o una `seed`) entra sola
-  en el comentario;
-- las escenas que `.github/pr-screenshots-map.txt` asocia a cada archivo cambiado (`lib/src/ui/clock*`
-  → `pr-day-dial`, `lib/src/npc/*` → las de NPC…). Al añadir una feature con escena, añade su regla;
-- si un archivo de `lib/` no encaja en ninguna regla, la línea `default` (`pr-spawn`);
-- docs, tests, scripts, empaquetado y locales están en `ignore`: un PR solo con eso no compila ni
-  comenta nada.
+- every `lib/scenes/*.json` the PR adds or changes (the `pr-*` ones too). It is the way to show
+  the feature: a scene that frames it (with `edits`, `place`, `teleport` or a `seed`) goes
+  into the comment on its own;
+- the scenes `.github/pr-screenshots-map.txt` associates with each changed file (`lib/src/ui/clock*`
+  → `pr-day-dial`, `lib/src/npc/*` → the NPC ones…). When you add a feature with a scene, add its rule;
+- when a file of `lib/` matches no rule, the `default` line (`pr-spawn`);
+- docs, tests, scripts, packaging and locales are in `ignore`: a PR with only those neither builds nor
+  comments anything.
 
-Las imágenes se suben a la rama huérfana `pr-screenshots` (`pr-<n>/<sha>/…`), que solo guarda
-PNGs y nunca se mergea; al cerrar el PR se borra su carpeta, pero los comentarios antiguos siguen
-viéndose porque enlazan el commit que las publicó. Una escena que falla o agota su tiempo
-(`SCENE_TIMEOUT`, 300 s) aparece en la tabla del comentario sin parar el resto. Los scripts están en
+The images are uploaded to the orphan branch `pr-screenshots` (`pr-<n>/<sha>/…`), which only keeps
+PNGs and is never merged; on closing the PR its folder is deleted, but old comments can still be
+seen because they link the commit that published them. A scene that fails or runs out of time
+(`SCENE_TIMEOUT`, 300 s) appears in the comment's table without stopping the rest. The scripts are in
 `.github/scripts/`.
