@@ -122,7 +122,7 @@ fn rejects_malformed_json_with_context() {
 #[test]
 fn rejects_an_empty_catalog() {
     let error = parse_biomes(r#"{ "schemaVersion": 1, "biomes": [] }"#, &entities()).unwrap_err();
-    assert_eq!(error, BiomeError::NoBiomes);
+    assert_eq!(error, BiomeError::Rules(BiomeRuleError::NoBiomes));
 }
 
 #[test]
@@ -137,7 +137,10 @@ fn rejects_duplicate_biome_ids() {
         ]
     }"#;
     let error = parse_biomes(json, &entities()).unwrap_err();
-    assert_eq!(error, BiomeError::DuplicateId { id: "a".to_owned() });
+    assert_eq!(
+        error,
+        BiomeError::Rules(BiomeRuleError::DuplicateId { id: "a".to_owned() })
+    );
 }
 
 #[test]
@@ -152,7 +155,7 @@ fn rejects_non_finite_or_zero_shares() {
         let error = parse_biomes(&json, &entities()).unwrap_err();
         assert_eq!(
             error,
-            BiomeError::InvalidShare { id: "a".to_owned() },
+            BiomeError::Rules(BiomeRuleError::InvalidShare { id: "a".to_owned() }),
             "share {share} must be rejected"
         );
     }
@@ -170,7 +173,7 @@ fn rejects_out_of_range_tree_coverage() {
         let error = parse_biomes(&json, &entities()).unwrap_err();
         assert_eq!(
             error,
-            BiomeError::InvalidTreeCoverage { id: "a".to_owned() },
+            BiomeError::Rules(BiomeRuleError::InvalidCoverage { id: "a".to_owned() }),
             "coverage {coverage} must be rejected"
         );
     }
@@ -189,10 +192,10 @@ fn rejects_non_positive_or_non_finite_weights() {
         let error = parse_biomes(&json, &entities()).unwrap_err();
         assert_eq!(
             error,
-            BiomeError::InvalidWeight {
+            BiomeError::Rules(BiomeRuleError::InvalidWeight {
                 biome: "a".to_owned(),
                 blueprint: "tree".to_owned(),
-            }
+            })
         );
     }
 }
@@ -210,10 +213,10 @@ fn rejects_a_blueprint_that_the_entity_catalog_does_not_have() {
     let error = parse_biomes(json, &entities()).unwrap_err();
     assert_eq!(
         error,
-        BiomeError::UnknownBlueprint {
+        BiomeError::Rules(BiomeRuleError::UnknownBlueprint {
             biome: "a".to_owned(),
             blueprint: "baobab".to_owned(),
-        }
+        })
     );
 }
 
@@ -289,7 +292,7 @@ fn rejects_an_empty_biome_id() {
         ]
     }"#;
     let error = parse_biomes(json, &entities()).unwrap_err();
-    assert_eq!(error, BiomeError::EmptyId);
+    assert_eq!(error, BiomeError::Rules(BiomeRuleError::EmptyId));
 }
 
 #[test]
@@ -314,51 +317,26 @@ fn rejects_an_empty_palette() {
 
 #[test]
 fn every_biome_error_prints_what_was_found() {
-    let errors = [
-        BiomeError::Json("expected value".to_owned()),
-        BiomeError::UnsupportedSchema {
-            found: 7,
-            expected: 1,
-        },
-        BiomeError::NoBiomes,
-        BiomeError::EmptyId,
-        BiomeError::DuplicateId { id: "a".to_owned() },
-        BiomeError::InvalidShare { id: "a".to_owned() },
-        BiomeError::InvalidTreeCoverage { id: "a".to_owned() },
-        BiomeError::InvalidWeight {
-            biome: "a".to_owned(),
-            blueprint: "tree".to_owned(),
-        },
-        BiomeError::UnknownBlueprint {
-            biome: "a".to_owned(),
-            blueprint: "baobab".to_owned(),
-        },
-        BiomeError::InvalidColor {
-            biome: "a".to_owned(),
-            field: "grassTints",
-            value: "xyz".to_owned(),
-        },
-        BiomeError::InvalidWindStrength { id: "a".to_owned() },
-    ];
-    for error in errors {
-        let message = error.to_string();
-        assert!(!message.is_empty(), "{error:?} prints something");
-        assert!(!message.contains('{'), "{message} interpolates every value");
+    let id = || "taiga".to_owned();
+    let unsupported = BiomeError::UnsupportedSchema {
+        found: 7,
+        expected: 1,
+    };
+    let color = BiomeError::InvalidColor {
+        biome: id(),
+        field: "grassTints",
+        value: "xyz".to_owned(),
+    };
+    for (error, found) in [
+        (
+            BiomeError::Json("expected value".to_owned()),
+            "expected value",
+        ),
+        (unsupported, "7"),
+        (BiomeRuleError::InvalidShare { id: id() }.into(), "taiga"),
+        (color, "xyz"),
+        (BiomeError::InvalidWindStrength { id: id() }, "taiga"),
+    ] {
+        assert!(error.to_string().contains(found), "{error:?}");
     }
-    assert!(
-        BiomeError::UnsupportedSchema {
-            found: 7,
-            expected: 1
-        }
-        .to_string()
-        .contains('7')
-    );
-    assert!(
-        BiomeError::UnknownBlueprint {
-            biome: "a".to_owned(),
-            blueprint: "baobab".to_owned()
-        }
-        .to_string()
-        .contains("baobab")
-    );
 }

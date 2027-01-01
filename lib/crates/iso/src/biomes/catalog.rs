@@ -1,18 +1,11 @@
-use std::collections::HashSet;
+use iso_engine_core::biomes::{check_biomes, check_species};
 
 use crate::entities::EntityCatalog;
 
+pub use iso_engine_core::biomes::{BiomeError as BiomeRuleError, Species as BiomeTree};
+
 /// The schema version of the biomes content this validator accepts.
 pub const BIOMES_SCHEMA_VERSION: u32 = 1;
-
-/// One tree species a biome can grow, with the relative weight it takes inside its groves.
-#[derive(Clone, Debug, PartialEq)]
-pub struct BiomeTree {
-    /// The blueprint (`entities.json`) this entry makes eligible; must exist there.
-    pub blueprint: String,
-    /// Relative share of the biome's groves; only positive, finite weights are allowed.
-    pub weight: f64,
-}
 
 /// A single biome: its share of the world, its groves and its soil palette.
 #[derive(Clone, Debug, PartialEq)]
@@ -56,39 +49,8 @@ pub enum BiomeError {
         /// What this engine accepts.
         expected: u32,
     },
-    /// The catalogue declares no biome at all.
-    NoBiomes,
-    /// A biome id was empty.
-    EmptyId,
-    /// Two biomes share an id.
-    DuplicateId {
-        /// The duplicated id.
-        id: String,
-    },
-    /// A share was not a positive, finite number.
-    InvalidShare {
-        /// The offending biome.
-        id: String,
-    },
-    /// A tree coverage was not in `(0, 1]`.
-    InvalidTreeCoverage {
-        /// The offending biome.
-        id: String,
-    },
-    /// A species weight was not a positive, finite number.
-    InvalidWeight {
-        /// The biome the weight was declared in.
-        biome: String,
-        /// The blueprint the weight was declared for.
-        blueprint: String,
-    },
-    /// A blueprint the biomes content references is not in the entity catalogue.
-    UnknownBlueprint {
-        /// The biome that references it.
-        biome: String,
-        /// The missing blueprint.
-        blueprint: String,
-    },
+    /// The biomes do not make a world.
+    Rules(BiomeRuleError),
     /// A soil tint was not a six-digit hex multiplier.
     InvalidColor {
         /// The biome the value was declared in.
@@ -113,29 +75,7 @@ impl std::fmt::Display for BiomeError {
                 f,
                 "unsupported biomes schema version {found}, expected {expected}"
             ),
-            BiomeError::NoBiomes => write!(f, "the biomes catalogue declares no biome"),
-            BiomeError::EmptyId => write!(f, "biome id must not be empty"),
-            BiomeError::DuplicateId { id } => write!(f, "duplicate biome id: {id}"),
-            BiomeError::InvalidShare { id } => {
-                write!(
-                    f,
-                    "biome {id} has an invalid share: expected a positive, finite number"
-                )
-            }
-            BiomeError::InvalidTreeCoverage { id } => {
-                write!(
-                    f,
-                    "biome {id} has an invalid treeCoverage: expected a value in (0, 1]"
-                )
-            }
-            BiomeError::InvalidWeight { biome, blueprint } => write!(
-                f,
-                "biome {biome} gives blueprint {blueprint} an invalid weight: expected a positive, finite number"
-            ),
-            BiomeError::UnknownBlueprint { biome, blueprint } => write!(
-                f,
-                "biome {biome} references blueprint {blueprint}, which the entity catalogue does not have"
-            ),
+            BiomeError::Rules(error) => write!(f, "{error}"),
             BiomeError::InvalidColor {
                 biome,
                 field,
@@ -154,10 +94,28 @@ impl std::fmt::Display for BiomeError {
 
 impl std::error::Error for BiomeError {}
 
-#[derive(serde::Deserialize)]
-struct RawBiomeTree {
-    blueprint: String,
-    weight: f64,
+impl From<BiomeRuleError> for BiomeError {
+    fn from(error: BiomeRuleError) -> Self {
+        Self::Rules(error)
+    }
+}
+
+impl iso_engine_core::biomes::Biome for Biome {
+    fn id(&self) -> &str {
+        &self.id
+    }
+
+    fn share(&self) -> f64 {
+        self.share
+    }
+
+    fn coverage(&self) -> f64 {
+        self.tree_coverage
+    }
+
+    fn species(&self) -> &[BiomeTree] {
+        &self.trees
+    }
 }
 
 #[derive(serde::Deserialize)]
@@ -167,7 +125,7 @@ struct RawBiome {
     share: f64,
     tree_coverage: f64,
     #[serde(default)]
-    trees: Vec<RawBiomeTree>,
+    trees: Vec<BiomeTree>,
     #[serde(default = "default_wind_strength")]
     wind_strength: f64,
     grass_tints: Vec<String>,
@@ -198,67 +156,29 @@ pub fn parse_biomes(json: &str, entities: &EntityCatalog) -> Result<BiomeCatalog
             expected: BIOMES_SCHEMA_VERSION,
         });
     }
-    if raw.biomes.is_empty() {
-        return Err(BiomeError::NoBiomes);
+    let mut biomes = Vec::with_capacity(raw.biomes.len());
+    for biome in raw.biomes {
+        if !biome.wind_strength.is_finite() || biome.wind_strength < 0.0 {
+            return Err(BiomeError::InvalidWindStrength { id: biome.id });
+        }
+        biomes.push(Biome {
+            grass_tints: parse_palette(&biome.id, "grassTints", &biome.grass_tints)?,
+            ground_tints: parse_palette(&biome.id, "groundTints", &biome.ground_tints)?,
+            id: biome.id,
+            share: biome.share,
+            tree_coverage: biome.tree_coverage,
+            trees: biome.trees,
+            wind_strength: biome.wind_strength,
+            snowy: biome.snowy,
+        });
     }
-    let blueprint_ids: HashSet<&str> = entities
+    let known: Vec<&str> = entities
         .entities
         .iter()
         .map(|blueprint| blueprint.id.as_str())
         .collect();
-    let mut seen = HashSet::new();
-    let mut biomes = Vec::with_capacity(raw.biomes.len());
-    for raw_biome in raw.biomes {
-        if raw_biome.id.is_empty() {
-            return Err(BiomeError::EmptyId);
-        }
-        if !seen.insert(raw_biome.id.clone()) {
-            return Err(BiomeError::DuplicateId { id: raw_biome.id });
-        }
-        if !raw_biome.share.is_finite() || raw_biome.share <= 0.0 {
-            return Err(BiomeError::InvalidShare { id: raw_biome.id });
-        }
-        if !raw_biome.wind_strength.is_finite() || raw_biome.wind_strength < 0.0 {
-            return Err(BiomeError::InvalidWindStrength { id: raw_biome.id });
-        }
-        if !raw_biome.tree_coverage.is_finite()
-            || raw_biome.tree_coverage <= 0.0
-            || raw_biome.tree_coverage > 1.0
-        {
-            return Err(BiomeError::InvalidTreeCoverage { id: raw_biome.id });
-        }
-        let mut trees = Vec::with_capacity(raw_biome.trees.len());
-        for tree in raw_biome.trees {
-            if !tree.weight.is_finite() || tree.weight <= 0.0 {
-                return Err(BiomeError::InvalidWeight {
-                    biome: raw_biome.id,
-                    blueprint: tree.blueprint,
-                });
-            }
-            if !blueprint_ids.contains(tree.blueprint.as_str()) {
-                return Err(BiomeError::UnknownBlueprint {
-                    biome: raw_biome.id,
-                    blueprint: tree.blueprint,
-                });
-            }
-            trees.push(BiomeTree {
-                blueprint: tree.blueprint,
-                weight: tree.weight,
-            });
-        }
-        let grass_tints = parse_palette(&raw_biome.id, "grassTints", &raw_biome.grass_tints)?;
-        let ground_tints = parse_palette(&raw_biome.id, "groundTints", &raw_biome.ground_tints)?;
-        biomes.push(Biome {
-            id: raw_biome.id,
-            share: raw_biome.share,
-            tree_coverage: raw_biome.tree_coverage,
-            trees,
-            wind_strength: raw_biome.wind_strength,
-            grass_tints,
-            ground_tints,
-            snowy: raw_biome.snowy,
-        });
-    }
+    check_biomes(&biomes)?;
+    check_species(&biomes, &known)?;
     Ok(BiomeCatalog {
         schema_version: raw.schema_version,
         biomes,
