@@ -1,4 +1,4 @@
-# Refreshes the "Sobre el juego" screenshot of the root README.md. Runs only on pushes to
+# Refreshes the "About the game" screenshot of the root README.md. Runs only on pushes to
 # iso-rust (so it never commits to feature branches and cannot conflict with them): when the push
 # touches lib/, the native client is built and the `pr-spawn` scene is run under Xvfb; its fresh
 # `spawn-day.png` is force-pushed as reference.png to the `readme-assets` branch, which the README
@@ -26,7 +26,7 @@ jobs:
         with:
           fetch-depth: 2
 
-      - name: Decidir si refrescar la captura 🤔
+      - name: Decide whether to refresh the screenshot 🤔
         id: shot
         run: |
           refresh=false
@@ -38,14 +38,14 @@ jobs:
           fi
           echo "refresh=$refresh" >>"$GITHUB_OUTPUT"
 
-      - name: Librerías del sistema (GL, ALSA, Xvfb) 🔊
+      - name: System libraries (GL, ALSA, Xvfb) 🔊
         if: steps.shot.outputs.refresh == 'true'
         run: |
           sudo apt-get update -q
           sudo apt-get install -y -q --no-install-recommends \
             xvfb xauth libasound2-dev libgl1 libegl1 libglx-mesa0 libgl1-mesa-dri
 
-      - name: Toolchain de Rust (de lib/rust-toolchain.toml) 🦀
+      - name: Rust toolchain (from lib/rust-toolchain.toml) 🦀
         if: steps.shot.outputs.refresh == 'true'
         working-directory: lib
         run: rustup toolchain install
@@ -55,12 +55,12 @@ jobs:
         with:
           workspaces: lib
 
-      - name: Compilar el cliente nativo 🏗️
+      - name: Build the native client 🏗️
         if: steps.shot.outputs.refresh == 'true'
         working-directory: lib
         run: cargo build --release --locked --bin iso-core
 
-      - name: Tomar captura nueva de pr-spawn y publicarla 📸
+      - name: Take a new pr-spawn screenshot and publish it 📸
         if: steps.shot.outputs.refresh == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
@@ -72,7 +72,7 @@ jobs:
             "$RUNNER_TEMP/scenes.txt" || true
           png="$(find "$RUNNER_TEMP/shots/pr-spawn" -name spawn-day.png | head -n 1)"
           if [[ -z "$png" ]]; then
-            echo "::warning::⚠️ pr-spawn no produjo spawn-day.png; se conserva la captura anterior del README"
+            echo "::warning::⚠️ pr-spawn produced no spawn-day.png; the README keeps its previous screenshot"
             exit 0
           fi
           # iso-rust only takes pushes that pass its required checks, so the image lives on its
