@@ -1,109 +1,109 @@
-# Harvest (cliente)
+# Harvest (client)
 
-La vista de la recolección: las piezas-item en el suelo, lanzadas desde lo derribado y flotando sobre su sombra (`drop_view.rs`), la sacudida de lo golpeado y las ráfagas de astillas (`impact.rs`), las piezas que salen despedidas cuando lo golpeado cae (`debris_view.rs`), la barra de slots del inventario (abajo en el centro; con controles táctiles, un icono de mochila arriba), la barra de progreso mientras se trabaja, encima de la entidad que se está cosechando, y la nota de lo ganado (`+3 Tronco`) durante `GAIN_NOTE_MS`.
+The view of harvesting: the item pieces on the ground, thrown from what was felled and floating over their shadow (`drop_view.rs`), the shake of what is hit and the bursts of chips (`impact.rs`), the pieces that fly off when what was hit falls (`debris_view.rs`), the inventory's slot bar (at the bottom centre; with touch controls, a backpack icon at the top), the progress bar while working, over the entity being harvested, and the note of what was gained (`+3 Log`) for `GAIN_NOTE_MS`.
 
-Las reglas viven en `iso::harvest`, `iso::inventory` e `iso::items`; el paso fijo que las corre es `Game::step_harvest` (`src/game/frame.rs`) y el guardado de lo que lleva el jugador es `save::snapshot_of`. Esta carpeta solo traduce el estado a pantalla. Es entrada de juego, no overlay: se pinta en todas las rutas que juegan el mundo (también `/` y las corridas guionizadas, antes de escribir las capturas) y no en `/maker`. Los textos van sin tildes porque la fuente por defecto de Macroquad no las dibuja.
+The rules live in `iso::harvest`, `iso::inventory` and `iso::items`; the fixed step that runs them is `Game::step_harvest` (`src/game/frame.rs`), and saving what the player carries is `save::snapshot_of`. This folder only turns state into screen. It is game input, not overlay: it is painted on every route that plays the world (`/` and scripted runs too, before writing the screenshots) and not in `/maker`. The texts go without accents because Macroquad's default font does not draw them.
 
-La hotbar y las ganancias los pinta el HUD de arcilla y cómic ([`ui`](../ui/mod.md), ver [`docs/UI-KIT.md`](../../docs/UI-KIT.md)), igual en nativo y en web: `hud_frame.rs` traduce el estado a lo que ese HUD dibuja, y `draw_hotbar` queda solo para cuando faltan las piezas exportadas (`content/ui/`).
+The hotbar and the gains are painted by the clay and comic HUD ([`ui`](../ui/mod.md), see [`docs/UI-KIT.md`](../../docs/UI-KIT.md)), the same in native and on the web: `hud_frame.rs` turns state into what that HUD draws, and `draw_hotbar` is only left for when the exported pieces (`content/ui/`) are missing.
 
-`draw_hotbar` solo pinta con Macroquad y no tiene test: se comprueba con `scenes/pr-harvest.json` (excepción de GPU de `FILE_STRUCTURE.md`); la geometría, las etiquetas y la barra de progreso son puros y se prueban en `hotbar.test.rs`.
+`draw_hotbar` only paints with Macroquad and has no test: it is checked with `scenes/pr-harvest.json` (GPU exception of `FILE_STRUCTURE.md`); the geometry, the labels and the progress bar are pure and tested in `hotbar.test.rs`.
 
-**Explosión** (`debris_view.rs`): al caer una entidad, `Game::step_harvest` busca sus piezas por su sprite (`Game::entity_parts`, de `content/json/entity-parts.json`) y llama a `DebrisView::spawn`; `Game::collect_dust` la envejece con el tiempo real del fotograma y encola el sprite de cada pieza (`SpriteDraw::whole` con el alfa de la pose, encogido sobre su pie, ordenado por `scene_key` donde está en ese momento; si el atlas no tiene el sprite, se salta). El movimiento es de `iso::debris`; aquí solo se colocan las piezas (`Blast::placed`, pura y probada en `debris_view.test.rs`) y se dibujan. Hasta `MAX_BLASTS` entidades a la vez. El suelo de las piezas es la base de la entidad: si caen sobre un terreno a otro nivel se ven a la altura de esa base.
+**Blast** (`debris_view.rs`): when an entity falls, `Game::step_harvest` looks up its pieces by its sprite (`Game::entity_parts`, from `content/json/entity-parts.json`) and calls `DebrisView::spawn`; `Game::collect_dust` ages it with the frame's real time and queues each piece's sprite (`SpriteDraw::whole` with the pose's alpha, shrunk on its foot, sorted by `scene_key` where it is at that moment; when the atlas lacks the sprite, it is skipped). The movement belongs to `iso::debris`; here the pieces are only placed (`Blast::placed`, pure and tested in `debris_view.test.rs`) and drawn. Up to `MAX_BLASTS` entities at once. The pieces' ground is the entity's base: when they fall on terrain at another level they are seen at the height of that base.
 
-**Construcción** (`assembly.rs`): lo contrario de la explosión. `DebrisView::assemble` recibe las piezas de una defensa recién puesta; `Assembly` las hace volar desde el suelo hacia su sitio con `iso::debris::build_pose_at`, de abajo arriba. La entidad ya está en el mundo, pero `raises` la mantiene escondida hasta que aterriza la última. La usa [`combat`](../combat/mod.md) al construir y al subir de nivel.
+**Construction** (`assembly.rs`): the opposite of the blast. `DebrisView::assemble` receives the pieces of a defence just placed; `Assembly` makes them fly from the ground to their place with `iso::debris::build_pose_at`, from the bottom up. The entity is already in the world, but `raises` keeps it hidden until the last one lands. [`combat`](../combat/mod.md) uses it when building and levelling up.
 
-**Jugo de la recolección:** `combo.rs` (cada recogida sube el chime por la escala `LADDER`; tras `COMBO_WINDOW_MS` sin recoger vuelve al tono base; `AudioService::play_pitched`, con copias remuestreadas del WAV en `services/pitch.rs` al cargar, porque Macroquad no tiene velocidad de reproducción) y el imán de los drops (`iso::drops::MAGNET_REACH`, `draw_in`), que `DropViews` suaviza al dibujar (`GLIDE_MS`) con una estela constante de `TRAIL_LEN` fantasmas. Escena: `scenes/pr-harvest-juice.json`.
+**Harvest juice:** `combo.rs` (each pick-up raises the chime along the scale `LADDER`; after `COMBO_WINDOW_MS` without picking up it goes back to the base tone; `AudioService::play_pitched`, with resampled copies of the WAV made in `services/pitch.rs` on load, because Macroquad has no playback speed) and the magnet of the drops (`iso::drops::MAGNET_REACH`, `draw_in`), which `DropViews` smooths when drawing (`GLIDE_MS`) with a constant trail of `TRAIL_LEN` ghosts. Scene: `scenes/pr-harvest-juice.json`.
 
-Lo que construyó el jugador no se recolecta con el botón de acción: lleva sus propios botones encima ([`combat`](../combat/mod.md)). En una tienda ese botón la abre (`trades`).
+What the player built is not harvested with the action button: it carries its own buttons above it ([`combat`](../combat/mod.md)). At a shop that button opens it (`trades`).
 
-## Catálogo de API pública
+## Public API
 
 ### `assembly.rs`
 
-#### Funciones y métodos
+#### Functions and methods
 
-- [`Assembly::new`](assembly.rs) — El montaje de `parts` sobre la casilla `cell` y el bloque `base`, en `length` ms.
-- [`Assembly::cell`](assembly.rs) — La casilla donde sube.
-- [`Assembly::age`](assembly.rs) — Envejece el montaje.
-- [`Assembly::done`](assembly.rs) — Si todas las piezas han aterrizado en su sitio.
-- [`Assembly::placed`](assembly.rs) — Cada pieza que ya salió, puesta donde la lleva el montaje.
+- [`Assembly::new`](assembly.rs) — The build in `length` ms of an entity made of `parts` on the tile `cell` and the block `base`.
+- [`Assembly::cell`](assembly.rs) — The tile it goes up on.
+- [`Assembly::age`](assembly.rs) — Ages the build by `elapsed_ms` of real time.
+- [`Assembly::done`](assembly.rs) — Whether every piece has landed in its place.
+- [`Assembly::placed`](assembly.rs) — Every piece that has started to fly, put where the build has taken it.
 
-#### Tipos
+#### Types
 
-- [`Assembly`](assembly.rs) — Una defensa que sube de sus propias piezas.
-  - Declaración: `pub(crate) struct Assembly { .. }`
+- [`Assembly`](assembly.rs) — An entity going up out of its own debris: the pieces fly in while the entity itself is not drawn.
+  - Declaration: `pub(crate) struct Assembly { .. }`
 
 ### `hotbar.rs`
 
-#### Funciones y métodos
+#### Functions and methods
 
-- [`slot_rects`](hotbar.rs) — Los cuadrados de `capacity` slots en una fila centrada abajo, encogidos si la fila no cabe entre los márgenes.
-  - Firma: `pub(crate) fn slot_rects(width: f32, height: f32, capacity: usize) -> Vec<SlotRect> {`
-- [`slot_label`](hotbar.rs) — Nombre y cantidad de una pila tal como los escribe el slot.
-  - Firma: `pub(crate) fn slot_label(stack: &ItemStack, items: &ItemCatalog) -> (String, String) {`
-- [`prompt`](hotbar.rs) — La barra de progreso del harvest mientras está en marcha, con su fracción hecha.
-  - Firma: `pub(crate) fn prompt(status: &HarvestStatus) -> Option<Prompt> {`
-- [`gain_text`](hotbar.rs) — La nota de lo que dio una recolección, una entrada por rendimiento.
-  - Firma: `pub(crate) fn gain_text(yields: &[HarvestYield], items: &ItemCatalog) -> String {`
-- [`draw_hotbar`](hotbar.rs) — Pinta los slots, la barra de progreso mientras se trabaja y la nota.
-  - Firma: `pub(crate) fn draw_hotbar( carried: &Carried, items: &ItemCatalog, prompt: Option<&Prompt>, note: Option<&str>, ) {`
+- [`slot_rects`](hotbar.rs) — The squares of `capacity` slots in a row centred along the bottom of a `width` × `height` screen.
+  - Signature: `pub(crate) fn slot_rects(width: f32, height: f32, capacity: usize) -> Vec<SlotRect> {`
+- [`slot_label`](hotbar.rs) — A stack's name and count as the slot writes them.
+  - Signature: `pub(crate) fn slot_label(stack: &ItemStack, items: &ItemCatalog) -> (String, String) {`
+- [`prompt`](hotbar.rs) — The harvest's progress while it is under way (share 0–1).
+  - Signature: `pub(crate) fn prompt(status: &HarvestStatus) -> Option<Prompt> {`
+- [`gain_text`](hotbar.rs) — The note of what a harvest gave: `+3 Tronco`, one entry per yield.
+  - Signature: `pub(crate) fn gain_text(yields: &[HarvestYield], items: &ItemCatalog) -> String {`
+- [`draw_hotbar`](hotbar.rs) — Paints the slots, the progress bar while the harvest is under way and the note of the last harvest.
+  - Signature: `pub(crate) fn draw_hotbar( carried: &Carried, items: &ItemCatalog, prompt: Option<&Prompt>, note: Option<&str>, ) {`
 
-#### Constantes
+#### Constants
 
-- [`SLOT_SIZE`](hotbar.rs) — Lado máximo de un slot en píxeles. `pub(crate) const SLOT_SIZE: f32 = 54.0;`
-- [`SLOT_GAP`](hotbar.rs) — Separación entre slots. `pub(crate) const SLOT_GAP: f32 = 6.0;`
-- [`SLOT_MARGIN`](hotbar.rs) — Margen entre la barra y los bordes de la pantalla. `pub(crate) const SLOT_MARGIN: f32 = 24.0;`
-- [`GAIN_NOTE_MS`](hotbar.rs) — Cuánto dura la nota de una recolección. `pub(crate) const GAIN_NOTE_MS: f64 = 1600.0;`
+- [`SLOT_SIZE`](hotbar.rs) — Largest side of one slot, in screen pixels.
+- [`SLOT_GAP`](hotbar.rs) — Gap between slots. `pub(crate) const SLOT_GAP: f32 = 6.0;`
+- [`SLOT_MARGIN`](hotbar.rs) — Margin between the bar and the edges of the screen. `pub(crate) const SLOT_MARGIN: f32 = 24.0;`
+- [`GAIN_NOTE_MS`](hotbar.rs) — How long the note of a harvest stays up, in milliseconds.
 
-#### Tipos
+#### Types
 
-- [`SlotRect`](hotbar.rs) — El cuadrado de un slot en pantalla.
-- [`Prompt`](hotbar.rs) — La barra de progreso del harvest mientras está en marcha (su fracción hecha).
+- [`SlotRect`](hotbar.rs) — One slot's square on screen.
+- [`Prompt`](hotbar.rs) — The progress bar of a harvest under way (share 0–1).
 
 ### `hud_frame.rs`
 
-Lo que el HUD sabe de la recolección. Puro; se prueba en `hud_frame.test.rs`.
+What the HUD knows about harvesting. Pure; tested in `hud_frame.test.rs`.
 
-- [`hud_frame`](hud_frame.rs) — El fotograma del HUD: cada slot con id, nombre y cantidad; la acción del `HarvestStatus` con herramienta (`Talar`/`axe`, `Picar`/`pickaxe`, `Atrapar`/`net`, `Desguazar`/`hammer`, `Recoger`/`hand`, según la regla; un aparato como la brújula o el reloj no recolecta y cuenta como mano); el progreso en centésimas mientras se trabaja, el punto arriba del jugador donde satan y el material que va a soltar (el primer rendimiento del target, nombre del `ItemDef`).
-  - Firma: `pub(crate) fn hud_frame( carried: &Carried, items: &ItemCatalog, status: &HarvestStatus, touch: bool, progress_at: Option<(f32, f32)>, trades: bool, ) -> UiFrame {`
-- [`gains`](hud_frame.rs) — Una ganancia por depósito en un slot, con su índice, el ítem, la cantidad y el punto de salida.
-  - Firma: `pub(crate) fn gains(stacks: &[StackGain], items: &ItemCatalog, at: (f32, f32)) -> Vec<UiGain> {`
-- [`screen_share`](hud_frame.rs) — Un punto de pantalla como fracción del ancho y el alto, recortado a la pantalla; el centro si la pantalla no tiene tamaño.
-  - Firma: `pub(crate) fn screen_share(x: f64, y: f64, width: f32, height: f32) -> (f32, f32) {`
+- [`hud_frame`](hud_frame.rs) — The HUD's frame: each slot with id, name and quantity; the action of the `HarvestStatus` with its tool (Chop/`axe`, Mine/`pickaxe`, Catch/`net`, Break up/`hammer`, Pick up/`hand`, by the rule; a gadget such as the compass or the clock does not harvest and counts as the hand); the progress in hundredths while working, the point above the player where they jump, and the material it is going to drop (the target's first yield, name from the `ItemDef`).
+  - Signature: `pub(crate) fn hud_frame( carried: &Carried, items: &ItemCatalog, status: &HarvestStatus, touch: bool, progress_at: Option<(f32, f32)>, trades: bool, ) -> UiFrame {`
+- [`gains`](hud_frame.rs) — One flying gain per slot deposit, starting at `at` (shares of the screen).
+  - Signature: `pub(crate) fn gains(stacks: &[StackGain], items: &ItemCatalog, at: (f32, f32)) -> Vec<UiGain> {`
+- [`screen_share`](hud_frame.rs) — A screen point as a fraction of the width and the height, clamped to the screen; the centre when the screen has no size.
+  - Signature: `pub(crate) fn screen_share(x: f64, y: f64, width: f32, height: f32) -> (f32, f32) {`
 
 ### `impact.rs`
 
-Lo que un golpe hace a la vista. `Game::step_harvest` le pasa a `Impacts::notice` la cuenta de golpes del recolector, lo golpeado, lo derribado en ese paso y el color del item que da; un golpe nuevo sacude la entidad (`SHAKE_MS`, `SHAKE_AMPLITUDE` del ancho de la casilla, `SHAKE_SWINGS` vaivenes que se apagan) y deja una ráfaga pendiente; un derribo deja una ráfaga grande. `notice` devuelve el `Blow` que notó y `step_harvest` lo hace sonar (`HarvestHit` o `HarvestFell`). La escena corre el ancla de la entidad con `shake_of` al colocarla y entrega las ráfagas al polvo (`DustPuffs::chip`). Todo es puro y se prueba en `impact.test.rs`.
+What a strike does to the view. `Game::step_harvest` passes `Impacts::notice` the harvester's count of strikes, what was hit, what was felled in that step and the colour of the item it gives; a new strike shakes the entity (`SHAKE_MS`, `SHAKE_AMPLITUDE` of the tile's width, `SHAKE_SWINGS` swings that die out) and leaves a burst pending; a felling leaves a large burst. `notice` returns the `Blow` it noticed and `step_harvest` gives it sound (`HarvestHit` or `HarvestFell`). The scene shifts the entity's anchor with `shake_of` when placing it and hands the bursts over to the dust (`DustPuffs::chip`). It is all pure and tested in `impact.test.rs`.
 
-- [`shake_offset`](impact.rs) — Desplazamiento lateral de un sprite que se sacude, en partes del ancho de la casilla: un seno que empieza y acaba quieto y se apaga.
-  - Firma: `pub(crate) fn shake_offset(left_ms: f64) -> f64 {`
-- [`Impacts::notice`](impact.rs) — Nota un golpe o un derribo nuevos: sacude el objetivo y deja la ráfaga pendiente.
-  - Firma: `pub(crate) fn notice( &mut self, strikes: u64, struck: Option<&HarvestTarget>, felled: Option<&HarvestTarget>, color: Option<u32>, ) -> Option<Blow> {`
-- [`Impacts::advance`](impact.rs) — Envejece la sacudida.
-  - Firma: `pub(crate) fn advance(&mut self, elapsed_ms: f64) {`
-- [`Impacts::shake_of`](impact.rs) — El desplazamiento de una entidad mientras se sacude.
-  - Firma: `pub(crate) fn shake_of(&self, id: &str) -> Option<f64> {`
-- [`Impacts::take_bursts`](impact.rs) — Las ráfagas pendientes, vaciadas.
-  - Firma: `pub(crate) fn take_bursts(&mut self) -> Vec<Burst> {`
-- [`SHAKE_MS`](impact.rs), [`SHAKE_AMPLITUDE`](impact.rs), [`SHAKE_SWINGS`](impact.rs) — Duración, amplitud y vaivenes de la sacudida.
-- [`Burst`](impact.rs) — Una ráfaga pendiente: ancla, bloque, color y si es un derribo.
-- [`Blow`](impact.rs) — Lo que hizo el golpe de un paso, para su sonido: `Strike` o `Felled`.
-- [`Impacts`](impact.rs) — Sacudida y ráfagas en vuelo.
+- [`shake_offset`](impact.rs) — Sideways offset of a shaking sprite with `left_ms` of its shake to go, as a share of the tile's width.
+  - Signature: `pub(crate) fn shake_offset(left_ms: f64) -> f64 {`
+- [`Impacts::notice`](impact.rs) — Takes the harvester's count of blows landed, what is being struck, what was felled this step.
+  - Signature: `pub(crate) fn notice( &mut self, strikes: u64, struck: Option<&HarvestTarget>, felled: Option<&HarvestTarget>, color: Option<u32>, ) -> Option<Blow> {`
+- [`Impacts::advance`](impact.rs) — Ages the shake by `elapsed_ms` of real time.
+  - Signature: `pub(crate) fn advance(&mut self, elapsed_ms: f64) {`
+- [`Impacts::shake_of`](impact.rs) — The sideways offset of entity `id`, as a share of the tile's width, while it shakes.
+  - Signature: `pub(crate) fn shake_of(&self, id: &str) -> Option<f64> {`
+- [`Impacts::take_bursts`](impact.rs) — The bursts due, emptied out.
+  - Signature: `pub(crate) fn take_bursts(&mut self) -> Vec<Burst> {`
+- [`SHAKE_MS`](impact.rs), [`SHAKE_AMPLITUDE`](impact.rs), [`SHAKE_SWINGS`](impact.rs) — Duration, amplitude and swings of the shake.
+- [`Burst`](impact.rs) — A burst of chips the dust is due to raise.
+- [`Blow`](impact.rs) — What a step's blow did, for the sound it makes.
+- [`Impacts`](impact.rs) — The shakes and bursts in flight.
 
 ### `drop_view.rs`
 
-Cómo se ve una pieza-item en el suelo. Al aparecer vuela en arco desde lo que lo soltó hasta donde cae (`TOSS_MS`, `TOSS_HEIGHT`) hasta `PIECE_HOVER` sobre el suelo y luego sube y baja un poco (`BOB_LIFT`, `BOB_MS`, con una fase por id para que no floten todos a la vez). `DropViews` lleva cuánto lleva cada uno en el suelo; los que ya estaban al abrir la partida y los items sueltos del terreno no vuelan (`DropViews::landed`, `Drop::loose`). `Game::collect_drops` (`src/game/scene.rs`) dibuja cada pieza con su sprite de Blender (`Drop::piece`, el mismo `debris/p_<hash>` de la explosión) sobre una sombra pequeña (`DROP_SHADOW_SCALE` de la del jugador), ordenado con las figuras. Las reglas de movimiento son puras y se prueban en `drop_view.test.rs`.
+How an item piece looks on the ground. On appearing it flies in an arc from what let it go to where it falls (`TOSS_MS`, `TOSS_HEIGHT`) up to `PIECE_HOVER` over the ground, and then bobs a little (`BOB_LIFT`, `BOB_MS`, with a phase per id so that they do not all float at once). `DropViews` keeps how long each one has been on the ground; those already there on opening the game and the terrain's loose items do not fly (`DropViews::landed`, `Drop::loose`). `Game::collect_drops` (`src/game/scene.rs`) draws each piece with its Blender sprite (`Drop::piece`, the same `debris/p_<hash>` as the blast) over a small shadow (`DROP_SHADOW_SCALE` of the player's), sorted with the figures. The movement rules are pure and tested in `drop_view.test.rs`.
 
-- [`toss`](drop_view.rs) — Dónde se dibuja un montón y a qué altura, `age_ms` después de caer.
-  - Firma: `pub(crate) fn toss(age_ms: f64, drop: &Drop) -> DropPose {`
-- [`DropViews::landed`](drop_view.rs) — Vistas de montones que ya estaban en el suelo: ninguno vuela.
-  - Firma: `pub(crate) fn landed(drops: &[Drop]) -> Self {`
-- [`DropViews::advance`](drop_view.rs) — Envejece los montones; uno nuevo empieza a volar y uno que ya no está se olvida. Devuelve cuántos terminaron su vuelo en esa llamada, y `collect_drops` hace sonar `ItemDrop` si fue alguno.
-  - Firma: `pub(crate) fn advance(&mut self, elapsed_ms: f64, drops: &[Drop]) -> usize {`
-- [`DropViews::age`](drop_view.rs) — Cuánto lleva un montón en el suelo.
-  - Firma: `pub(crate) fn age(&self, id: u64) -> f64 {`
-- [`TOSS_MS`](drop_view.rs), [`TOSS_HEIGHT`](drop_view.rs), [`BOB_LIFT`](drop_view.rs), [`BOB_MS`](drop_view.rs) — Duración y altura del lanzamiento, y altura y periodo del vaivén.
-- [`DropPose`](drop_view.rs) — Dónde se dibuja un montón: su punto en el suelo y su altura.
-- [`DropViews`](drop_view.rs) — Cuánto lleva cada montón en el suelo.
+- [`toss`](drop_view.rs) — The pose of `drop` `age_ms` after it was dropped.
+  - Signature: `pub(crate) fn toss(age_ms: f64, drop: &Drop) -> DropPose {`
+- [`DropViews::landed`](drop_view.rs) — Views of heaps that were already lying there (a save reopened).
+  - Signature: `pub(crate) fn landed(drops: &[Drop]) -> Self {`
+- [`DropViews::advance`](drop_view.rs) — Ages the heaps; a new one starts flying and one that is gone is forgotten. Returns how many ended their flight in that call, and `collect_drops` plays `ItemDrop` when any did.
+  - Signature: `pub(crate) fn advance(&mut self, elapsed_ms: f64, drops: &[Drop]) -> usize {`
+- [`DropViews::age`](drop_view.rs) — How long heap `id` has been on the ground; `0.0` for one it does not hold.
+  - Signature: `pub(crate) fn age(&self, id: u64) -> f64 {`
+- [`TOSS_MS`](drop_view.rs), [`TOSS_HEIGHT`](drop_view.rs), [`BOB_LIFT`](drop_view.rs), [`BOB_MS`](drop_view.rs) — Duration and height of the toss, and height and period of the bobbing.
+- [`DropPose`](drop_view.rs) — Where a heap is drawn: its point on the ground and how far above it.
+- [`DropViews`](drop_view.rs) — How long each heap on show has been on the ground, in real milliseconds.
 
-**Mano de enseñanza (`marked`).** Una regla con `marked` pone sobre la entidad la pieza `harvest_mark` (una mano), siempre visible, que se dibuja con los iconos de los mercados (`MarketMark::always`). La nave estrellada la lleva hasta que, al lado, salen sus dos botones; no se recolecta con el botón de acción, y al desguazarla explota en sus piezas y suelta sus alerones y propulsores.
+**Teaching hand (`marked`).** A rule with `marked` puts the `harvest_mark` piece (a hand) over the entity, always visible, drawn with the market icons (`MarketMark::always`). The crashed ship has it until, next to it, its buttons come out; it is not harvested with the action button.

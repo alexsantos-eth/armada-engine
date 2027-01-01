@@ -1,191 +1,191 @@
-# Clay (HUD nativo del kit de UI)
+# Clay (the UI kit's native HUD)
 
-El kit de UI de arcilla y cómic (`web/ui/`, ver [`docs/UI-KIT.md`](../../docs/UI-KIT.md)) dibujado con Macroquad. `scripts/export-ui.cjs` pinta cada pieza del kit con el CSS real a PNG en `content/ui/` y escribe `content/ui/ui.json` (tamaño, margen alrededor de la forma, borde de nine-slice y colores de los tokens). Este dominio carga esas piezas y la fuente Fredoka, las estira con nine-slice, las coloca (`layout.rs`) y las anima con las curvas del CSS. Pinta el `UiFrame`/`UiGain` que arma `harvest::hud_frame`.
+The clay and comic UI kit (`web/ui/`, see [`docs/UI-KIT.md`](../../docs/UI-KIT.md)) drawn with Macroquad. `scripts/export-ui.cjs` paints each piece of the kit with the real CSS to PNG in `content/ui/` and writes `content/ui/ui.json` (size, margin around the shape, nine-slice border and token colours). This domain loads those pieces and the Fredoka font, stretches them with nine-slice, places them (`layout.rs`) and animates them with the CSS curves. It paints the `UiFrame`/`UiGain` that `harvest::hud_frame` puts together.
 
-Es el único HUD del juego: se usa igual en nativo, en web y en las corridas guionizadas (por eso las capturas de los PR muestran el HUD tal como se juega). Si falta `content/ui/` o la fuente, `ClaySkin::load` devuelve `None` y el cliente pinta la hotbar simple de `harvest::hotbar`.
+It is the game's only HUD: it is the same in native, on the web and in scripted runs (which is why PR screenshots show the HUD as it is played). When `content/ui/` or the font is missing, `ClaySkin::load` returns `None` and the client paints the plain hotbar of `harvest::hotbar`.
 
-La pantalla de carga (`loading.rs`) dibuja el planeta clay de `/space` girando sobre una nebulosa violeta animada, pintada por shader (`space::PlanetBackdrop`, la malla `content/space/planet_home.mesh` sin nubes; se baja una vez y gira mientras dura toda la carga) con, abajo en la pantalla, el mensaje (con salto de línea y relleno a los lados, para pantallas angostas) sobre la barra de progreso (piezas del kit y fuente Fredoka). La descarga es una sola y completa: `Game::new` carga la malla del planeta y el kit y redibuja la pantalla cada fotograma mientras espera el atlas, todas las hojas y los sonidos (un canvas web no conserva nada entre fotogramas); no queda nada por bajar al empezar. El mensaje cambia cada 4 s recorriendo una lista larga en un orden fijo mezclado (`MESSAGES`, 36 líneas, sin el de los aldeanos; para añadir más basta con sumar líneas y mantener el paso 7 coprimo con la longitud), y la barra avanza siempre: alcanza el avance real y entre etapas sigue subiendo sin llegar nunca al final hasta que todo está descargado (`advance_share`). Al terminar, en la ruta normal el planeta se funde (`game/mode_choice.rs`, 0,7 s; sigue girando) con el mundo ya generado, desenfocado como detrás de un menú, y salen los botones del kit (`key_accent` y `key`, con su versión hundida; `loading::ModePicker` los lee, un toque cuenta si se suelta sobre el botón donde empezó): «Supervivencia» sigue con la toma de apertura (`game/intro.rs`) sobre ese mismo mundo (la cámara espera ya con el zoom de salida de la toma, así que no hay corte, y el blur se aclara con suavidad durante ella: `Intro::blur_share`) y «Creativo» abre `/maker` (`touch::open_maker`: en la web va a esa ruta; en nativo relanza el proceso con `--maker`). El toque del botón es el que desbloquea el sonido. Sin controles táctiles hay un tercer botón, «Configuración» (`Mode::Settings`), que abre el mapeo de teclas. En las demás rutas la pantalla se sostiene con «Toca para empezar», que late (cambia de tamaño, nunca de opacidad: `message_size`), (en la web, ver `touch::loading_done`) y sigue la toma de apertura (`game/intro.rs`). El splash de iOS (`web/splash/`, enlazado en `web/index.html`) sigue saliendo de las imágenes `assets/ui/loading-backdrop/{landscape,portrait}.png` con `python3 scripts/build-loading-backdrop.py`; el juego ya no las dibuja. Las escenas guionizadas no la muestran; `pr-loading-screen.json` y `pr-loading-narrow.json` (`"downloading": 0.55`) la fotografían.
+The loading screen (`loading.rs`) draws the clay planet of `/space` turning over an animated violet nebula, painted by shader (`space::PlanetBackdrop`, the mesh `content/space/planet_home.mesh` without clouds; it is downloaded once and turns for the whole load), with the message (wrapped and padded at the sides, for narrow screens) at the bottom of the screen above the progress bar (kit pieces and the Fredoka font). The download is a single, complete one: `Game::new` loads the planet's mesh and the kit and redraws the screen every frame while it waits for the atlas, every sheet and the sounds (a web canvas keeps nothing between frames); nothing is left to download on starting. The message changes every 4 s, walking a long list in a fixed shuffled order (`MESSAGES`, 36 lines, without the villagers' one; to add more just add lines and keep the step 7 coprime with the length), and the bar always moves forward: it reaches the real progress and between stages keeps rising without ever getting to the end until everything is downloaded (`advance_share`). When it ends, on the normal route the planet fades (`game/mode_choice.rs`, 0.7 s; still turning) into the world already generated, blurred as behind a menu, and the kit's buttons come out (`key_accent` and `key`, with their pressed version; `loading::ModePicker` reads them, a touch counts when it is released over the button where it began): "Survival" goes on with the opening shot (`game/intro.rs`) over that same world (the camera already waits at the shot's starting zoom, so there is no cut, and the blur clears smoothly during it: `Intro::blur_share`) and "Creative" opens `/maker` (`touch::open_maker`: on the web it goes to that route; in native it relaunches the process with `--maker`). The touch on the button is what unlocks sound. Without touch controls there is a third button, "Settings" (`Mode::Settings`), which opens the key mapping. On the other routes the screen is held with "Tap to start", which beats (it changes size, never opacity: `message_size`) (on the web, see `touch::loading_done`), and the opening shot follows (`game/intro.rs`). The iOS splash (`web/splash/`, linked in `web/index.html`) still comes from the images `assets/ui/loading-backdrop/{landscape,portrait}.png` with `python3 scripts/build-loading-backdrop.py`; the game no longer draws them. Scripted scenes do not show it; `pr-loading-screen.json` and `pr-loading-narrow.json` (`"downloading": 0.55`) photograph it.
 
-Todo es puro y se prueba (`skin`, `slice`, `layout`, `motion`, `hud`) salvo `draw.rs`, que solo llama a Macroquad y se comprueba con `scenes/pr-harvest.json` (excepción de GPU de `FILE_STRUCTURE.md`). Las rotaciones y escalas se aplican con una cámara de matriz propia (`pose_matrix`), como un `transform` de CSS con su origen en el pivote.
+Everything is pure and tested (`skin`, `slice`, `layout`, `motion`, `hud`) except `draw.rs`, which only calls Macroquad and is checked with `scenes/pr-harvest.json` (GPU exception of `FILE_STRUCTURE.md`). Rotations and scales are applied with a camera with its own matrix (`pose_matrix`), like a CSS `transform` with its origin at the pivot.
 
-## Catálogo de API pública
+## Public API
 
 ### `mod.rs`
 
-- Reexporta `draw_clay_hud`, `draw_clay_stick`, `draw_space_hud`, `space_layout`, `SpaceLayout`, `UiSpace`, `UiFrame`, `UiGain`, `UiAction`, `UiStack`, `ClayHud`, `HudLayout` y `ClaySkin`.
+- Re-exports `draw_clay_hud`, `draw_clay_stick`, `draw_space_hud`, `space_layout`, `SpaceLayout`, `UiSpace`, `UiFrame`, `UiGain`, `UiAction`, `UiStack`, `ClayHud`, `HudLayout` and `ClaySkin`.
 
 ### `frame.rs`
 
-- [`UiStack`](frame.rs) — Una pila en un slot: id del item, nombre y cantidad.
-- [`UiAction`](frame.rs) — El botón de acción del HUD: la herramienta y el verbo del harvest.
-- [`UiFrame`](frame.rs) — Lo que muestra el HUD este fotograma: visible, controles táctiles en pantalla, slots, progreso (0–1), el punto arriba del jugador dónde satan, el material que va a soltar y nota; acción del botón de acción.
-- [`UiGain`](frame.rs) — Un depósito de la recogida con su slot, ítem, nombre, cantidad y punto de salida en fracciones de pantalla.
+- [`UiStack`](frame.rs) — One stack in a slot, as the kit shows it.
+- [`UiAction`](frame.rs) — The desktop action button: the tool and the verb of holding it.
+- [`UiFrame`](frame.rs) — What the HUD shows this frame: visible, touch controls on screen, slots, progress (0–1), the point above the player where they jump, the material it is going to drop and note; action of the action button.
+- [`UiGain`](frame.rs) — The units picked up into one slot, with their flight origin as shares of the screen.
 
-### `space.rs` y `space_draw.rs`
+### `space.rs` and `space_draw.rs`
 
-El HUD del minijuego espacial, con las piezas del kit (no inventa formas ni colores): una etiqueta `toast` arriba a la izquierda con tantos puntos de casco como casco máximo (`hull_pip` llenos y `hull_pip_empty` los perdidos), otra arriba en el centro con el nombre del sistema (texto Fredoka en tinta) y, abajo a la derecha, el botón redondo `action` con el verbo («Aterrizar», «Saltar») que late un poco, se hunde al pulsarlo y lleva la tecla `E` salvo en táctil, donde es un 15 % más grande. `SpaceLayout` es geometría pura (`action_hit` para el clic o el toque); `draw_space_hud` solo pinta.
+The HUD of the space minigame, with the kit's pieces (it makes up no shapes or colours): a `toast` label at the top left with as many hull dots as the maximum hull (`hull_pip` full and `hull_pip_empty` the lost ones), another at the top centre with the system's name (Fredoka text in ink) and, at the bottom right, the round `action` button with the verb ("Land", "Jump") that beats a little, sinks when pressed and carries the `E` key except on touch, where it is 15% larger. `SpaceLayout` is pure geometry (`action_hit` for the click or touch); `draw_space_hud` only paints.
 
-- [`UiSpace`](space.rs) — Lo que muestra el HUD del espacio: casco, casco máximo, verbo del botón (si hay algo que hacer), nombre del sistema y si el táctil está encendido.
-- [`SpaceLayout`](space.rs) — Dónde va cada pieza para un tamaño de pantalla: la etiqueta del casco y sus puntos, la del nombre (que se estrecha antes de pisar el casco) y el botón.
-  - Firma: `pub(crate) fn new(width: f32, height: f32, max_hull: u8, name_width: f32, touch: bool) -> Self {`
-- [`space_layout`, `draw_space_hud`](space_draw.rs) — El layout con la anchura real del nombre y el pintado de todo el HUD.
-  - Firma: `pub(crate) fn draw_space_hud(skin: &ClaySkin, ui: &UiSpace, layout: &SpaceLayout, clock_ms: f64, held: bool) {`
+- [`UiSpace`](space.rs) — What the space HUD shows: hull, maximum hull, the button's verb (when there is something to do), the system's name and whether touch is on.
+- [`SpaceLayout`](space.rs) — Where each piece goes for a screen size: the hull label and its dots, that of the name (which narrows before stepping on the hull) and the button.
+  - Signature: `pub(crate) fn new(width: f32, height: f32, max_hull: u8, name_width: f32, touch: bool) -> Self {`
+- [`space_layout`, `draw_space_hud`](space_draw.rs) — The layout with the real width of the name, and the painting of the whole HUD.
+  - Signature: `pub(crate) fn draw_space_hud(skin: &ClaySkin, ui: &UiSpace, layout: &SpaceLayout, clock_ms: f64, held: bool) {`
 
 ### `loading.rs`
 
-- [`LoadingScreen`](loading.rs) — La pantalla de carga: `show` dibuja un fotograma con el avance dado (el mensaje lo elige el tiempo, la barra lo suaviza) y `during` ejecuta una espera dibujándola cada fotograma; `wait_until` la sostiene con un mensaje fijo hasta que algo se cumple. Apagada para las escenas guionizadas.
-  - Firma: `pub(crate) fn new( enabled: bool, backdrop: Option<&'a PlanetBackdrop>, skin: Option<&'a ClaySkin>, ) -> Self {`
+- [`LoadingScreen`](loading.rs) — The loading screen: `show` draws a frame with the given progress (time picks the message, the bar smooths it) and `during` runs a wait drawing it every frame; `wait_until` holds it with a fixed message until something is met. Off for scripted scenes.
+  - Signature: `pub(crate) fn new( enabled: bool, backdrop: Option<&'a PlanetBackdrop>, skin: Option<&'a ClaySkin>, ) -> Self {`
 
 ### `skin.rs`
 
-- [`REQUIRED_PIECES`](skin.rs) — Las piezas que el HUD dibuja; el manifest debe traerlas todas.
-- [`MANIFEST_PATH`](skin.rs) — `content/ui/ui.json`.
-- [`DISPLAY_FONT`](skin.rs) — `content/fonts/Fredoka-Bold.ttf`, la fuente display del kit (copia de `assets/fonts/`).
-- [`Piece`](skin.rs) — Una pieza exportada: PNG, tamaño en píxeles de imagen, margen alrededor de la forma y borde de nine-slice.
-- [`UiManifest`](skin.rs) — El manifest exportado: versión, escala, carpeta de iconos, colores y piezas.
-- [`Palette`](skin.rs) — Los colores del kit que el HUD pinta a mano (tinta, crema, marrón, rojo, verde).
-- [`UiManifest::palette`](skin.rs) — La paleta, o `None` si falta un token.
-  - Firma: `pub(crate) fn palette(&self) -> Option<Palette> {`
-- [`hex_rgb`](skin.rs) — `#rrggbb` (con o sin almohadilla) como RGB.
-  - Firma: `pub(crate) fn hex_rgb(value: &str) -> Option<[u8; 3]> {`
-- [`parse_manifest`](skin.rs) — Lee y comprueba el manifest: versión 1, escala positiva, todas las piezas y colores.
-  - Firma: `pub(crate) fn parse_manifest(text: &str) -> Result<UiManifest, String> {`
-- [`ClaySkin`](skin.rs) — El kit cargado: manifest, paleta, imagen ([`Art`](sheet.rs)) por pieza y por ítem, y la fuente.
-- [`ClaySkin::load`](skin.rs) — Carga el kit por la ruta de contenido del cliente, con un icono por cada id de ítem; `None` con un aviso si falta algo.
+- [`REQUIRED_PIECES`](skin.rs) — The pieces the native HUD draws; the manifest must carry them all.
+- [`MANIFEST_PATH`](skin.rs) — Where the manifest lives under `content/`.
+- [`DISPLAY_FONT`](skin.rs) — Fredoka Bold, the kit's display face: numbers, buttons, prompts and bubbles.
+- [`Piece`](skin.rs) — One exported piece: its PNG, its size in image pixels, the transparent room around the shape.
+- [`UiManifest`](skin.rs) — The exported manifest: version, scale, icon folder, colours and pieces.
+- [`Palette`](skin.rs) — The kit's colours the native HUD paints with, as RGB.
+- [`UiManifest::palette`](skin.rs) — The colours the HUD needs, or `None` when a token is missing or malformed.
+  - Signature: `pub(crate) fn palette(&self) -> Option<Palette> {`
+- [`hex_rgb`](skin.rs) — `#rrggbb` (the hash optional) as RGB.
+  - Signature: `pub(crate) fn hex_rgb(value: &str) -> Option<[u8; 3]> {`
+- [`parse_manifest`](skin.rs) — Reads and checks the manifest: schema 1, a positive scale, every required piece and colour.
+  - Signature: `pub(crate) fn parse_manifest(text: &str) -> Result<UiManifest, String> {`
+- [`ClaySkin`](skin.rs) — The loaded kit: the manifest, a picture per piece and per item, and the display face.
+- [`ClaySkin::load`](skin.rs) — Loads the exported kit through `path_of` (the client's content path), with an icon for each of `item_ids`.
 
 ### `sheet.rs`
 
-Al cargar, las imágenes del kit se juntan en páginas de 2048 de ancho (una tanda para las piezas y otra para los iconos). Así el HUD de siempre (mochila, brújula, reloj, palanca) sale en una llamada de dibujo en vez de una por imagen, que en un iPhone costaban hasta unos 3 ms de GPU por fotograma. Cada imagen repite su borde en un margen de 2 px para que la lectura suave no toque a la vecina; el guante, más grande que `LARGEST`, conserva su textura.
+On load, the kit's images are gathered into pages 2048 wide (one batch for the pieces and another for the icons). So the usual HUD (backpack, compass, clock, stick) goes out in one draw call instead of one per image, which on an iPhone cost up to some 3 ms of GPU per frame. Each image repeats its edge in a 2 px margin so that smooth sampling does not touch its neighbour; the glove, larger than `LARGEST`, keeps its own texture.
 
-- [`Art`](sheet.rs) — Una imagen del kit: la textura donde está y los píxeles que son suyos.
-- [`Art::part`](sheet.rs) — Un trozo de la imagen, dado desde su esquina, en píxeles de la textura.
-- [`gather`](sheet.rs) — Pone unas imágenes en las menos texturas en que caben.
-- `lay` reparte por filas, las más altas primero; `compose` pinta las páginas; `stamp` copia una imagen con su borde.
+- [`Art`](sheet.rs) — A picture of the kit: the texture it is on and the pixels of it that are its own.
+- [`Art::part`](sheet.rs) — The part `source` of the picture, given from its own corner, in pixels of the texture.
+- [`gather`](sheet.rs) — Puts `pictures` on as few textures as they fit in, so drawing one after another is one draw call.
+- `lay` lays them out in rows, the tallest first; `compose` paints the pages; `stamp` copies an image with its edge.
 
 ### `slice.rs`
 
-- [`nine_slice`](slice.rs) — Los pares (origen en la imagen, destino en pantalla) que dibujan una pieza alrededor de una forma: uno si la pieza no tiene borde, nueve si lo tiene, con las esquinas a su tamaño exportado y encogidas si la forma es más pequeña.
-  - Firma: `pub(crate) fn nine_slice(piece: &Piece, scale: f32, shape: Rect) -> Vec<(Rect, Rect)> {`
+- [`nine_slice`](slice.rs) — The pairs (source in the image, destination on screen) that draw a piece around a shape: one when the piece has no border, nine when it does, with the corners at their exported size and shrunk when the shape is smaller.
+  - Signature: `pub(crate) fn nine_slice(piece: &Piece, scale: f32, shape: Rect) -> Vec<(Rect, Rect)> {`
 
 ### `layout.rs`
 
-- [`HudLayout`](layout.rs) — Los rectángulos del HUD para un tamaño de pantalla: lado de slot, slots, panel, ancla del aviso y botón de acción (solo en escritorio).
-- [`HudLayout::new`](layout.rs) — Una fila centrada abajo en escritorio (slots de 30 a 54 px) con el botón de acción en la esquina; con controles táctiles, la barra arriba (una fila fina de 34 a 44 px si cabe, si no filas de seis) y sin botón de acción.
-  - Firma: `pub(crate) fn new(width: f32, height: f32, count: usize, touch: bool) -> Self {`
-- [`HudLayout::action_hit`](layout.rs) — Si un punto cae en el botón de acción (redondo).
-  - Firma: `pub(crate) fn action_hit(&self, x: f32, y: f32) -> bool {`
-- [`BOTTOM_MARGIN`](layout.rs), [`TOP_MARGIN`](layout.rs), [`ACTION_MARGIN`](layout.rs), [`SLOT_GAP`](layout.rs), [`SLOT_ASPECT`](layout.rs) — Las medidas del HUD en escritorio.
-- [`TOUCH_ROW_SLOT`](layout.rs) — El lado mínimo y máximo de un slot en la fila única táctil; por debajo, la barra pasa a filas de seis.
+- [`HudLayout`](layout.rs) — The HUD's rectangles for a screen size: slot side, slots, panel, anchor of the notice and action button (desktop only).
+- [`HudLayout::new`](layout.rs) — A row centred at the bottom on desktop (slots of 30 to 54 px) with the action button in the corner; with touch controls, the bar at the top (a thin row of 34 to 44 px when it fits, otherwise rows of six) and no action button.
+  - Signature: `pub(crate) fn new(width: f32, height: f32, count: usize, touch: bool) -> Self {`
+- [`HudLayout::action_hit`](layout.rs) — Whether `(x, y)` lands on the action button (its round shape).
+  - Signature: `pub(crate) fn action_hit(&self, x: f32, y: f32) -> bool {`
+- [`BOTTOM_MARGIN`](layout.rs), [`TOP_MARGIN`](layout.rs), [`ACTION_MARGIN`](layout.rs), [`SLOT_GAP`](layout.rs), [`SLOT_ASPECT`](layout.rs) — The HUD's measures on desktop.
+- [`TOUCH_ROW_SLOT`](layout.rs) — The smallest and largest slot side of a single top row with touch controls.
 
 ### `motion.rs`
 
-- [`bubble_pose`](motion.rs) — El globo a una edad: entra pequeño con sacudida (`ac-pop`), descansa y se va subiendo y desvaneciéndose (`ac-out`).
-  - Firma: `pub(crate) fn bubble_pose(age_ms: f64) -> BubblePose {`
-- [`bubble_done`](motion.rs) — Si el globo terminó de irse.
-  - Firma: `pub(crate) fn bubble_done(age_ms: f64) -> bool {`
-- [`bump_pose`](motion.rs) — El rebote de un slot (`ac-bump`): escala x, escala y y giro.
-  - Firma: `pub(crate) fn bump_pose(age_ms: f64) -> (f32, f32, f32) {`
-- [`fly_pose`](motion.rs) — Un número volando del jugador a su slot: parábola que sube 110 px sobre el extremo más alto, crece, se sacude cada vez menos y se desvanece al final (`ArmadaUI.fly`).
-  - Firma: `pub(crate) fn fly_pose(age_ms: f64, from: (f32, f32), to: (f32, f32)) -> FlyPose {`
-- [`chop_angle`](motion.rs) — El vaivén de la herramienta del botón mientras se trabaja (`ac-chop`).
-  - Firma: `pub(crate) fn chop_angle(age_ms: f64) -> f32 {`
-- [`rests`](motion.rs) — Si una pose deja lo que dibuja donde estaba: entonces `posed` no cambia de cámara, que obligaría a cortar el lote.
-- [`pose_matrix`](motion.rs) — La matriz que escala, gira y mueve lo que se dibuja alrededor de un pivote, en píxeles de pantalla.
-  - Firma: `pub(crate) fn pose_matrix( screen: (f32, f32), pivot: (f32, f32), scale: (f32, f32), turn_deg: f32, offset: (f32, f32), ) -> Mat4 {`
-- [`BubblePose`](motion.rs), [`FlyPose`](motion.rs) — Las poses del globo y del número volador.
-- [`POP_MS`](motion.rs), [`BUBBLE_HOLD_MS`](motion.rs), [`OUT_MS`](motion.rs), [`BUMP_MS`](motion.rs), [`FLY_MS`](motion.rs), [`CHOP_MS`](motion.rs) — Las duraciones del CSS y del JS del kit.
+- [`bubble_pose`](motion.rs) — The bubble `age_ms` after it popped: the pop-in with its shake, a rest, then the exit.
+  - Signature: `pub(crate) fn bubble_pose(age_ms: f64) -> BubblePose {`
+- [`bubble_done`](motion.rs) — Whether the bubble has finished leaving.
+  - Signature: `pub(crate) fn bubble_done(age_ms: f64) -> bool {`
+- [`bump_pose`](motion.rs) — A slot's bump `age_ms` after it started: scale x, scale y and rotation (degrees).
+  - Signature: `pub(crate) fn bump_pose(age_ms: f64) -> (f32, f32, f32) {`
+- [`fly_pose`](motion.rs) — A number flying from the player to its slot: a parabola that rises 110 px over the higher end, grows, shakes less and less and fades at the end (`ArmadaUI.fly`).
+  - Signature: `pub(crate) fn fly_pose(age_ms: f64, from: (f32, f32), to: (f32, f32)) -> FlyPose {`
+- [`chop_angle`](motion.rs) — The working tool's angle (degrees) `age_ms` into its swing loop.
+  - Signature: `pub(crate) fn chop_angle(age_ms: f64) -> f32 {`
+- [`rests`](motion.rs) — Whether a pose leaves what it draws where it was: then `posed` does not change camera, which would force the batch to be cut.
+- [`pose_matrix`](motion.rs) — The screen-space matrix that draws around `pivot` scaled by `scale`, turned `turn_deg` clockwise.
+  - Signature: `pub(crate) fn pose_matrix( screen: (f32, f32), pivot: (f32, f32), scale: (f32, f32), turn_deg: f32, offset: (f32, f32), ) -> Mat4 {`
+- [`BubblePose`](motion.rs), [`FlyPose`](motion.rs) — The poses of the bubble and of the flying number.
+- [`POP_MS`](motion.rs), [`BUBBLE_HOLD_MS`](motion.rs), [`OUT_MS`](motion.rs), [`BUMP_MS`](motion.rs), [`FLY_MS`](motion.rs), [`CHOP_MS`](motion.rs) — The durations of the kit's CSS and JS.
 
 ### `hud.rs`
 
-- [`ClayHud`](hud.rs) — El estado de las animaciones, del botón de acción y del inventario táctil; `lacks_compass` y `lacks_clock` esconden los botones, el minimapa y el dial hasta que el jugador construya la brújula y el reloj.
-- [`ClayHud::update_inventory`](hud.rs) — Abre el panel con un toque nuevo sobre la mochila; con el panel abierto, una pestaña la muestra y la X o un toque fuera lo cierra. Devuelve el sonido de apertura o cierre.
-  - Firma: `pub(crate) fn update_inventory(&mut self, layout: &HudLayout, pack: &PackLayout, touches: &[Touch]) -> Option<SoundEvent>`
-- [`ClayHud::shake_full`](hud.rs) — Sacude la mochila porque algo recogido no cupo; dice si empezó (no mientras ya se sacude).
-  - Firma: `pub(crate) fn shake_full(&mut self) -> bool {`
-- [`ClayHud::full_shaking`](hud.rs) — Cuánto lleva sacudiéndose la mochila por estar llena, mientras lo hace.
-  - Firma: `pub(crate) fn full_shaking(&self) -> Option<f64> {`
-- [`ClayHud::apply`](hud.rs) — Toma el fotograma y las ganancias: cada ganancia lanza un vuelo al slot donde se depositaron las unidades; una nota nueva abre el globo de aviso.
-  - Firma: `pub(crate) fn apply(&mut self, frame: &UiFrame, gains: &[UiGain], size: (f32, f32)) {`
-- [`ClayHud::advance`](hud.rs) — Envejece todo; un vuelo que aterriza entrega su cuenta y hace rebotar el slot.
-  - Firma: `pub(crate) fn advance(&mut self, elapsed_ms: f64) {`
-- [`ClayHud::shown_count`](hud.rs) — Lo que muestra un slot: su cuenta menos lo que aún vuela hacia él.
-  - Firma: `pub(crate) fn shown_count(&self, slot: usize, count: u32) -> u32 {`
-- [`ClayHud::bump_age`](hud.rs) — Cuánto lleva rebotando un slot, si rebota.
-  - Firma: `pub(crate) fn bump_age(&self, slot: usize) -> Option<f64> {`
-- [`Flight`](hud.rs) — Un vuelo en curso: item, cantidad, de dónde sale, a qué slot va (o, con los controles táctiles, a la mochila) y a cuánto tiempo.
-- [`BubbleContent`](hud.rs), [`Bubble`](hud.rs) — Qué dice el globo de aviso.
+- [`ClayHud`](hud.rs) — The state of the animations, the action button and the touch inventory; `lacks_compass` and `lacks_clock` hide the buttons, the minimap and the dial until the player builds the compass and the clock.
+- [`ClayHud::update_inventory`](hud.rs) — Opens the panel with a new touch on the backpack; with the panel open, a tab shows it and the X or a touch outside closes it. Returns the opening or closing sound.
+  - Signature: `pub(crate) fn update_inventory(&mut self, layout: &HudLayout, pack: &PackLayout, touches: &[Touch]) -> Option<SoundEvent>`
+- [`ClayHud::shake_full`](hud.rs) — Shakes the backpack for a pick-up that did not fit; tells whether it began (not while it still shakes).
+  - Signature: `pub(crate) fn shake_full(&mut self) -> bool {`
+- [`ClayHud::full_shaking`](hud.rs) — How long the backpack has been shaking for a full inventory, while it does.
+  - Signature: `pub(crate) fn full_shaking(&self) -> Option<f64> {`
+- [`ClayHud::apply`](hud.rs) — Takes this frame's HUD state and pick-ups on a screen of `size`: each gain starts a flight to the slot.
+  - Signature: `pub(crate) fn apply(&mut self, frame: &UiFrame, gains: &[UiGain], size: (f32, f32)) {`
+- [`ClayHud::advance`](hud.rs) — Ages everything by `elapsed_ms`: landed flights hand their count to the slot and bump it, and a bubble.
+  - Signature: `pub(crate) fn advance(&mut self, elapsed_ms: f64) {`
+- [`ClayHud::shown_count`](hud.rs) — The count a slot shows: what it holds minus what is still flying to it.
+  - Signature: `pub(crate) fn shown_count(&self, slot: usize, count: u32) -> u32 {`
+- [`ClayHud::bump_age`](hud.rs) — How long slot `slot` has been bumping, if it is.
+  - Signature: `pub(crate) fn bump_age(&self, slot: usize) -> Option<f64> {`
+- [`Flight`](hud.rs) — A flight in progress: item, quantity, where it comes from, which slot it goes to (or, with touch controls, the backpack) and how far along it is.
+- [`BubbleContent`](hud.rs), [`Bubble`](hud.rs) — What the notice bubble says.
 
-### `frame.rs` (tienda)
+### `frame.rs` (shop)
 
-- [`ShopFrame`](frame.rs) — Lo que muestra la tienda abierta: nombre de la moneda, monedas, pestaña, cursor, filas y mensaje. Lo arma `Game::shop_frame`.
+- [`ShopFrame`](frame.rs) — What the open shop shows: name of the currency, coins, tab, cursor, rows and message. `Game::shop_frame` puts it together.
 
 ### `scrim.rs`
 
-El método único de los menús: toda ventana (tienda, mochila, mejoras, niveles de una estructura, menú del editor) cuenta en `Game::menu_open`, y eso fija a la vez tres cosas. El mundo se desenfoca (`rendering::backdrop`), `draw_scrim` lo vela con el mismo oscuro (`SCRIM_ALPHA`, que sube y baja con el desenfoque, nunca un rectángulo propio de cada menú) y el resto de la interfaz se aparta: con cualquier menú que no sea la mochila `ClayHud::menu_up` oculta el HUD, y se ocultan la guía, la cartera, las barras y el stick táctil. La mochila conserva su botón para cerrarla. Todo toast (los de arriba: horda, guía, tienda, avisos) aparta la misma interfaz mientras se ve (`Game::hud_cleared`, `Toasts::clears_hud`), pero sin velo ni desenfoque. Un menú nuevo solo debe sumarse a `Game::menu_open`; no dibuja su propio fondo.
+The single way of menus: every window (shop, backpack, upgrades, levels of a structure, editor menu) counts in `Game::menu_open`, and that settles three things at once. The world blurs (`rendering::backdrop`), `draw_scrim` veils it with the same dark (`SCRIM_ALPHA`, which rises and falls with the blur, never a rectangle of each menu's own) and the rest of the interface steps aside: with any menu other than the backpack `ClayHud::menu_up` hides the HUD, and the guide, the wallet, the bars and the touch stick are hidden. The backpack keeps its button to close it. Every toast (the ones at the top: horde, guide, shop, notices) moves the same interface aside while it shows (`Game::hud_cleared`, `Toasts::clears_hud`), but without veil or blur. A new menu only has to be added to `Game::menu_open`; it does not draw a background of its own.
 
-- [`draw_scrim`](scrim.rs) — Pinta el velo oscuro sobre el mundo, tan fuerte como el desenfoque.
-- [`scrim_alpha`](scrim.rs) — La opacidad del velo para un desenfoque dado.
+- [`draw_scrim`](scrim.rs) — Paints the one dark veil every menu and dialog sits on, as clear as the blur is.
+- [`scrim_alpha`](scrim.rs) — The veil's opacity once the world behind the menu is `blur` of `full` pixels out of focus.
 
 ### `shop.rs`
 
-Pinta la tienda con el kit y no tiene test (excepción de GPU de `FILE_STRUCTURE.md`; se comprueba con `scenes/pr-shop.json`): el panel es la pieza `hotbar`, las filas y las pestañas son `shop_row`, `shop_row_selected` y `shop_row_disabled`, los precios llevan la pieza `coin`, el cierre es `badge` y los mensajes son `bubble` y el icono flotante de cada mercado es `market_mark` (`smithy_mark` en la herrería y `harvest_mark`, una mano, sobre lo que enseña a recolectar a mano, como la nave estrellada). Dónde va cada cosa lo decide `crate::shop::ShopLayout`.
+It paints the shop with the kit and has no test (GPU exception of `FILE_STRUCTURE.md`; it is checked with `scenes/pr-shop.json`): the panel is the `hotbar` piece, rows and tabs are `shop_row`, `shop_row_selected` and `shop_row_disabled`, prices carry the `coin` piece, the close button is `badge`, messages are `bubble`, and the icon floating over each market is `market_mark` (`smithy_mark` at the smithy and `harvest_mark`, a hand, over what teaches gathering by hand, like the crashed ship). Where each thing goes is decided by `crate::shop::ShopLayout`.
 
-- [`draw_shop`](shop.rs) — Pinta el panel con sus pestañas (en un taller, «Herramientas» y «Mejorar»), las filas visibles, la cartera y el mensaje del último trato.
-- [`draw_market_marks`](shop.rs) — El icono que flota sobre cada mercado en pantalla (y la mano sobre la nave, siempre visible), con su vaivén.
-- [`draw_wallet`](shop.rs) — La cartera en la esquina: moneda y cuenta; con una meta (`GoalView`) suma, dentro de la misma etiqueta, el icono de la próxima herramienta y una barra fina (`progress`, `progress_fill`) que se llena al ahorrar. Sin texto ni piezas nuevas del kit, para no tapar el mundo. Con cualquier menú abierto no se pinta. Sin reloj (`lacks_clock`) se corre a la esquina izquierda.
+- [`draw_shop`](shop.rs) — Paints the panel with its tabs (at a workshop, "Tools" and "Upgrade"), the visible rows, the wallet and the message of the last deal.
+- [`draw_market_marks`](shop.rs) — The icon floating over the market in reach (or the hand over the wreck), bobbing and pulsing.
+- [`draw_wallet`](shop.rs) — The wallet in the corner: coin and count; with a goal (`GoalView`) it adds, inside the same label, the icon of the next tool and a thin bar (`progress`, `progress_fill`) that fills up while saving. No text or new kit pieces, so as not to cover the world. With any menu open it is not painted. Without a clock (`lacks_clock`) it moves to the left corner.
 
 ### `draw.rs`
 
-- [`draw_clay_stick`](draw.rs) — Pinta el joystick táctil flotante con el kit: la base y el mando (rojo en carrera) y, si hay algo al alcance, su herramienta sobre el mando, que se balancea mientras el joystick quieto recolecta. Invisible mientras el stick descansa idle. No-op si no hay dedo.
-  - Firma: `pub(crate) fn draw_clay_stick( skin: &ClaySkin, view: &StickView, tool: Option<&str>, clock_ms: f64, ) {`
-- [`draw_clay_hud`](draw.rs) — Pinta la barra de progreso con el material que va a soltar arriba del jugador, el panel y los slots, el botón de acción, el globo de aviso y los números voladores. Dibuja la mochila cerrada o abierta según el estado del inventario táctil. La pieza `progress` es el fondo oscuro de la barra y `progress_fill` se estira dentro de su contorno según el avance.
-  - Firma: `pub(crate) fn draw_clay_hud(skin: &ClaySkin, hud: &ClayHud, frame: &UiFrame, layout: &HudLayout) {`
+- [`draw_clay_stick`](draw.rs) — Paints the floating touch joystick with the kit: the base and the knob (red when running) and, when something is within reach, its tool over the knob, which swings while the still joystick gathers. Invisible while the stick rests idle. No-op without a finger.
+  - Signature: `pub(crate) fn draw_clay_stick( skin: &ClaySkin, view: &StickView, tool: Option<&str>, clock_ms: f64, ) {`
+- [`draw_clay_hud`](draw.rs) — Paints the progress bar with the material it is going to drop above the player, the panel and the slots, the action button, the notice bubble and the flying numbers. It draws the backpack closed or open by the state of the touch inventory. The `progress` piece is the bar's dark background, and `progress_fill` stretches inside its outline by the progress.
+  - Signature: `pub(crate) fn draw_clay_hud(skin: &ClaySkin, hud: &ClayHud, frame: &UiFrame, layout: &HudLayout) {`
 
-### Minimapa y brújula
+### Minimap and compass
 
-La mochila, la brújula y el reloj se pintan antes que el panel de la mochila, y el que quedaría a medias bajo el panel abierto no se pinta (`in_the_clear`).
+The backpack, the compass and the clock are painted before the backpack's panel, and whichever would be left half under the open panel is not painted (`in_the_clear`).
 
-- `minimap.rs` — La imagen del minimapa: `paint` pinta el `iso::minimap::MapGrid` (el terreno alrededor del jugador, radio `RADIUS`) con los colores `--ac-map-*` del kit (la hierba de un bioma nevado es nieve, `--ac-map-snow`, y el hielo `--ac-map-ice`), más claro cuanto más alto (`shade`), y `Refresh` decide cuándo repintar (al cambiar de columna o cada 600 ms por si cargan chunks). `MinimapView` guarda la textura. Puro y probado en `minimap.test.rs`.
-- `minimap_draw.rs` — `draw_compass` (botón `compass` bajo la mochila, hundido con el mapa visible) y `draw_minimap`: la textura girada un octavo de vuelta (+x sube a la derecha, como la vista isométrica) bajo el aro `minimap_frame`, las marcas de los edificios sobre su sitio (`market_mark` con la moneda en los mercados, `smithy_mark` con el martillo en las herrerías, `ship_mark` con la nave modelada en Blender y una marca por torre (`dart_tower_mark`, `boulder_tower_mark`, `flame_tower_mark`, `resin_totem_mark` y `amber_spire_mark`, cada una con su icono de Blender) que construyó el jugador) y la marca `minimap_pin` en el centro y la columna del jugador debajo (`minimap.position` en i18n).
-- `clock.rs` — La imagen del reloj del día: `paint` pinta un cielo redondo con una cuña por fase (colores `--ac-phase-*`, `Palette::phases`), el mediodía arriba y la medianoche abajo, con la fase vigente a todo color y las demás atenuadas; `DialView` guarda la textura y la repinta solo al cambiar de fase. Puro y probado en `clock.test.rs`.
-- `clock_draw.rs` — `draw_clock_button` (`clock_button`, un reloj de alarma 3D azul en la esquina superior izquierda y del tamaño de la brújula; `clock_button_open` y hundido con el dial visible) y `draw_dial`: el cielo bajo el aro `clock_frame`, el sol o la luna (`clock_sun`, `clock_moon`) en su sitio de la hora (`iso::time::body_direction`) y, debajo, la hora y el nombre de la fase (`clock.reading`, `clock.phase.*` en i18n). El dial va debajo del botón (`HudLayout::dial`) y la cartera de monedas se corre a su derecha (`wallet_origin`); sin reloj en la mochila la cartera ocupa la esquina izquierda.
-- El reloj se enciende con su botón o la tecla `C` (`ClayHud::toggle_clock`, `update_clock`), solo si no hay un menú abierto, y como el minimapa no es un menú; cualquier menú abierto lo oculta (`keep_one_menu`). En táctil su botón bloquea el toque como la brújula. Las escenas lo muestran con `{ "clock": "open" }` (`scenes/pr-day-dial.json`).
-- El minimapa se enciende con la brújula o la tecla `M` (`ClayHud::toggle_minimap`, `update_minimap`), solo si no hay un menú abierto, y no es un menú: el jugador sigue moviéndose y actuando. En táctil la brújula bloquea el toque como la mochila (`Game` → `set_ui_blocks`). Las escenas lo muestran con `{ "minimap": "open" }`.
+- `minimap.rs` — The minimap's image: `paint` paints the `iso::minimap::MapGrid` (the terrain around the player, radius `RADIUS`) with the kit's `--ac-map-*` colours (the grass of a snowy biome is snow, `--ac-map-snow`, and ice `--ac-map-ice`), lighter the higher it is (`shade`), and `Refresh` decides when to repaint (on changing column, or every 600 ms in case chunks load). `MinimapView` keeps the texture. Pure and tested in `minimap.test.rs`.
+- `minimap_draw.rs` — `draw_compass` (the `compass` button under the backpack, pressed while the map shows) and `draw_minimap`: the texture turned an eighth of a turn (+x goes up to the right, like the isometric view) under the `minimap_frame` ring, the marks of the buildings over their place (`market_mark` with the coin on markets, `smithy_mark` with the hammer on smithies, `ship_mark` with the ship modelled in Blender, and one mark per tower (`dart_tower_mark`, `boulder_tower_mark`, `flame_tower_mark`, `resin_totem_mark` and `amber_spire_mark`, each with its Blender icon) the player built) and the `minimap_pin` mark at the centre, with the player's column below (`minimap.position` in i18n).
+- `clock.rs` — The day clock's image: `paint` paints a round sky with a wedge per phase (colours `--ac-phase-*`, `Palette::phases`), noon at the top and midnight at the bottom, with the current phase in full colour and the others dimmed; `DialView` keeps the texture and repaints it only when the phase changes. Pure and tested in `clock.test.rs`.
+- `clock_draw.rs` — `draw_clock_button` (`clock_button`, a blue 3D alarm clock in the top left corner, the size of the compass; `clock_button_open` and pressed while the dial shows) and `draw_dial`: the sky under the `clock_frame` ring, the sun or the moon (`clock_sun`, `clock_moon`) at its place for the hour (`iso::time::body_direction`) and, below, the time and the name of the phase (`clock.reading`, `clock.phase.*` in i18n). The dial goes under the button (`HudLayout::dial`) and the coin wallet moves to its right (`wallet_origin`); without a clock in the backpack the wallet takes the left corner.
+- The clock is turned on with its button or the `C` key (`ClayHud::toggle_clock`, `update_clock`), only when no menu is open, and like the minimap it is not a menu; any open menu hides it (`keep_one_menu`). On touch its button blocks the touch like the compass. Scenes show it with `{ "clock": "open" }` (`scenes/pr-day-dial.json`).
+- The minimap is turned on with the compass or the `M` key (`ClayHud::toggle_minimap`, `update_minimap`), only when no menu is open, and it is not a menu: the player keeps moving and acting. On touch the compass blocks the touch like the backpack (`Game` → `set_ui_blocks`). Scenes show it with `{ "minimap": "open" }`.
 
-### Inventario (mochila)
+### Inventory (backpack)
 
-- `pack.rs` — Dónde va el panel de la mochila: una caja en el centro de la pantalla, como la del mercado, con tres pestañas («Objetos», «Herramientas» y «Construir», cuyas filas `build_rows` y su pie, `build_back`, `build_less` y `build_more`, llena el combate, y `build_press_at` dice qué se tocó; las listas de filas pasan a dos columnas cuando la pantalla es baja o no caben en una, `list_shape`), la X para cerrar, y debajo los slots en cuadrícula con la tarjeta de información del ítem elegido (`info`, `slot_at`) o las herramientas en filas (`PackLayout::new`, `PackLayout::hit`, `PackTab`, `PackHit`). Puro y probado en `pack.test.rs`.
-- `pack_draw.rs` — `draw_pack` la pinta con las piezas del kit (`hotbar`, `shop_row`, `close`, los slots de la barra). Con el panel abierto el icono de la mochila se esconde: la X cierra. Tocar o hacer clic en una pestaña la muestra; tocar la X o fuera del panel cierra (`ClayHud::update_inventory`). En «Objetos», tocar un slot lo elige (`ClayHud::picked`; otro toque lo suelta) y la tarjeta de abajo dice su nombre, rareza y cuántos lleva (`draw_info`).
-- Mientras el panel o la tienda están abiertos el jugador no se mueve ni actúa (`Game::menu_open`) y el mundo se desenfoca detrás; los iconos flotantes de los mercados se dibujan dentro de la escena para que ese blur también los alcance. En escritorio es igual: la barra de slots de siempre se retiró y el inventario es el icono de la mochila (arriba a la derecha) que abre este mismo panel con un clic, con la tecla `I` (que también lo cierra) y `Esc` lo cierra. El botón de acción se esconde mientras el panel está abierto.
+- `pack.rs` — Where the backpack's panel goes: a box at the centre of the screen, like the market's, with three tabs ("Items", "Tools" and "Build", whose rows `build_rows` and foot, `build_back`, `build_less` and `build_more`, are filled by combat, and `build_press_at` says what was touched; lists of rows go to two columns when the screen is low or they do not fit in one, `list_shape`), the X to close, and below, the slots in a grid with the info card of the chosen item (`info`, `slot_at`) or the tools in rows (`PackLayout::new`, `PackLayout::hit`, `PackTab`, `PackHit`). Pure and tested in `pack.test.rs`.
+- `pack_draw.rs` — `draw_pack` paints it with the kit's pieces (`hotbar`, `shop_row`, `close`, the bar's slots). With the panel open the backpack icon hides: the X closes. Touching or clicking a tab shows it; touching the X or outside the panel closes (`ClayHud::update_inventory`). In "Items", touching a slot picks it (`ClayHud::picked`; another touch lets it go) and the card below tells its name, rarity and how many are carried (`draw_info`).
+- While the panel or the shop are open the player neither moves nor acts (`Game::menu_open`) and the world blurs behind; the icons floating over markets are drawn inside the scene so that this blur reaches them too. On desktop it is the same: the old slot bar was removed, and the inventory is the backpack icon (top right) that opens this same panel with a click or with the `I` key (which also closes it), and `Esc` closes it. The action button hides while the panel is open.
 
 ### `text.rs`
 
-Cómo se escribe cualquier texto que pueda no caber: **primero más líneas, después letra más pequeña**. Nadie más encoge texto.
+How any text that may not fit is written: **first more lines, then smaller letters**. Nobody else shrinks text.
 
-- `TextBlock::fit(skin, texto, tamaño, (ancho, alto))` — Parte el texto en líneas a su tamaño y solo lo encoge (hasta `SHRINKS`) si esas líneas no caben en el alto; `height`, `width` y `draw` lo colocan.
-- `draw_text_in` — Un texto centrado en el alto de una caja, a la izquierda o en el medio (`Align`).
-- `draw_text_pair` — Un nombre y lo que se cuenta debajo, juntos en una caja (filas de tienda y herramientas).
-- `wrap_lines` — El corte en líneas, puro; también lo usa la pantalla de carga.
+- `TextBlock::fit(skin, text, size, (width, height))` — Splits the text into lines at its size and only shrinks it (down to `SHRINKS`) when those lines do not fit the height; `height`, `width` and `draw` place it.
+- `draw_text_in` — A text centred in a box's height, at the left or in the middle (`Align`).
+- `draw_text_pair` — A name and what is told below it, together in a box (rows of the shop and of tools).
+- `wrap_lines` — The line breaking, pure; the loading screen uses it too.
 
 ### Toasts
 
-- `toast.rs` — Notas breves con icono que bajan desde arriba, se quedan `LIFE_MS` (2,8 s) y se desvanecen solas. `Toasts::push(Toast)` las muestra (máximo cuatro; la más vieja sale), `advance(frame_ms)` las envejece, `toast_pose(age_ms)` da su opacidad y desplazamiento. `Toast::new(icono, texto)` (todo toast que se ve aparta el resto de la interfaz: `Toasts::clears_hud`) + `with_coins(monto, ganadas)` + `warning()`. El icono es un item (`ToastIcon::Item`) o una pieza del kit (`ToastIcon::Piece`, p. ej. las herramientas). Cualquier parte del juego puede lanzar una: `game.toasts.push(…)`. Lo puro va probado en `toast.test.rs`.
-- `combat_draw.rs` — Pinta lo del combate con piezas del kit: `draw_bars` (vida, `progress_life`, y la bolita de su estado, `ail_burn`, `ail_venom` o `ail_daze`) y `draw_xp` (experiencia, `progress_xp`), `draw_alert` (la bolita `alert` con un número, sobre la esquina que da `alert_on`: filas y estantes de construir, botón de construir, mochila y su pestaña), `draw_placing` (contorno de la casilla, `cell_free` o `cell_taken`, y los botones `place`, `cancel` y `swap` mientras se elige sitio), `draw_level_menu` (tarjetas de mejora y, la primera vez, una nota que explica para qué sirven) y `draw_builds` (lista de construir y su pie de páginas, con las flechas `page_less` y `page_more`). La disposición y los datos son de [`combat`](../combat/mod.md). En pestañas estrechas `draw_pack` pone un icono en vez del nombre. El botón de construir no lleva cuenta cuando lo que se coloca es gratis (el editor).
-- `controls_draw.rs` — `draw_controls` pinta la configuración de las teclas ([`controls`](../controls/mod.md)) con piezas del kit: panel `hotbar`, una fila `shop_row` por acción y sus dos teclas (`key`; `key_accent` la que espera).
-- `draw.rs::draw_key_badge` — La tecla de una acción sobre su botón: la chapa redonda `badge` si es una letra y la pieza `key` si es una palabra.
-- `glove_draw.rs` — `draw_glove` pinta el guante que enseña a tocar ([`src/guide`](../guide/mod.md)): el stick que arrastra, el aro `touch_ring` donde toca y las manos, de la hoja `items/glove.png` (8 fotogramas, `GLOVE`), espejadas si son izquierdas y giradas si vienen de arriba.
-- `keys_draw.rs` — `draw_keys` pinta las teclas (piezas `key` y `key_accent_pressed`) y el ratón (`MICE`: `items/mouse*.png`) con que la guía enseña los controles en escritorio.
-- `guide_draw.rs` — `draw_guide` pinta la nota de la guía al pie de la pantalla (piezas `toast` y `close`): icono, hasta dos líneas de texto y una X para quitarla; `chip_close` dice dónde está esa X.
-- `tally.rs` — El componente de un material: icono del ítem y «tengo/necesito» en tinta, siempre igual (`draw_tally`, `tally_width`, `draw_tallies`). Lo usan la lista de construir, el diálogo de niveles y la pestaña «Mejorar» de la tienda; ninguno escribe el nombre del ítem ni pinta en otro color.
-- `owned_draw.rs` — `draw_owned` pinta los botones sobre lo construido (piezas `raise` y `raze`, esta última nunca sobre la nave, con sus `*_pressed`, y la bolita `alert` cuando ya alcanza para mejorar) y `draw_levels` el diálogo de mejoras: una columna por nivel con su dibujo, lo que da y sus materiales, y el botón de abajo. Los materiales se escriben «tengo/necesito» (`Price::tally`), siempre en tinta, sin rojo, y el botón de mejorar solo se apaga. La disposición es de [`combat`](../combat/mod.md).
-- Ningún icono es plano: cada uno es un objeto renderizado de frente (regla en [`UI-KIT.md`](../../docs/UI-KIT.md)); la X de cerrar es la pieza `close`, no una letra.
-- La mochila se sacude con `motion::shake_angle` mientras `ClayHud::news` lo pide (algo nuevo que construir, [`combat`](../combat/mod.md)).
-- `menu_draw.rs` — `draw_maker_menu` pinta los menús del editor `/maker` (engranaje, panel, fichas, fichas con la vista previa del sprite, campo de búsqueda, interruptores y teclas) desde los `Widget` que dispone `maker::menu`, con las piezas `gear`, `hotbar`, `shop_row*`, `slot*`, `field*`, `switch_*`, `key*` y `close` del kit; la vista previa sale del atlas con `SpriteAtlas::draw`. Sin kit cae a rectángulos simples.
-- `toast_draw.rs` — `draw_toasts` las pinta de arriba abajo, centradas, con las piezas `toast` (crema) y `toast_warning` (roja) del kit. Un texto largo ocupa hasta tres líneas y la nota crece con él (`toast_height`). Hoy las usa la tienda al vender y comprar.
+- `toast.rs` — Short notes with an icon that come down from the top, stay for `LIFE_MS` (2.8 s) and fade on their own. `Toasts::push(Toast)` shows them (four at most; the oldest leaves), `advance(frame_ms)` ages them, `toast_pose(age_ms)` gives their opacity and offset. `Toast::new(icon, text)` (every visible toast moves the rest of the interface aside: `Toasts::clears_hud`) + `with_coins(amount, earned)` + `warning()`. The icon is an item (`ToastIcon::Item`) or a kit piece (`ToastIcon::Piece`, e.g. the tools). Any part of the game can throw one: `game.toasts.push(…)`. The pure part is tested in `toast.test.rs`.
+- `combat_draw.rs` — Paints combat with kit pieces: `draw_bars` (life, `progress_life`, and the bead of its ailment, `ail_burn`, `ail_venom` or `ail_daze`) and `draw_xp` (experience, `progress_xp`), `draw_alert` (the `alert` bead with a number, over the corner given by `alert_on`: rows and shelves of the build list, build button, backpack and its tab), `draw_placing` (outline of the tile, `cell_free` or `cell_taken`, and the `place`, `cancel` and `swap` buttons while choosing a place), `draw_level_menu` (upgrade cards and, the first time, a note that explains what they are for) and `draw_builds` (the build list and its page foot, with the `page_less` and `page_more` arrows). The layout and the data belong to [`combat`](../combat/mod.md). On narrow tabs `draw_pack` puts an icon instead of the name. The build button shows no count when what is placed is free (the editor).
+- `controls_draw.rs` — `draw_controls` paints the key settings ([`controls`](../controls/mod.md)) with kit pieces: `hotbar` panel, a `shop_row` per action and its two keys (`key`; `key_accent` the one waiting).
+- `draw.rs::draw_key_badge` — The key of an action over its button: the round `badge` when it is a letter and the `key` piece when it is a word.
+- `glove_draw.rs` — `draw_glove` paints the glove that teaches touching ([`src/guide`](../guide/mod.md)): the stick it drags, the `touch_ring` where it touches and the hands, from the sheet `items/glove.png` (8 frames, `GLOVE`), mirrored when left and turned when they come from above.
+- `keys_draw.rs` — `draw_keys` paints the keys (`key` and `key_accent_pressed` pieces) and the mouse (`MICE`: `items/mouse*.png`) the guide teaches the desktop controls with.
+- `guide_draw.rs` — `draw_guide` paints the guide's note at the foot of the screen (`toast` and `close` pieces): icon, up to two lines of text and an X to dismiss it; `chip_close` says where that X is.
+- `tally.rs` — The component of a material: the item's icon and "have/need" in ink, always the same (`draw_tally`, `tally_width`, `draw_tallies`). The build list, the levels dialog and the shop's "Upgrade" tab use it; none writes the item's name or paints in another colour.
+- `owned_draw.rs` — `draw_owned` paints the buttons over what is built (`raise` and `raze` pieces, the latter never over the ship, with their `*_pressed`, and the `alert` bead when there is already enough to upgrade) and `draw_levels` the upgrades dialog: one column per level with its picture, what it gives and its materials, and the button below. Materials are written "have/need" (`Price::tally`), always in ink, never red, and the upgrade button only dims. The layout belongs to [`combat`](../combat/mod.md).
+- No icon is flat: each one is an object rendered from the front (rule in [`UI-KIT.md`](../../docs/UI-KIT.md)); the closing X is the `close` piece, not a letter.
+- The backpack shakes with `motion::shake_angle` while `ClayHud::news` asks for it (something new to build, [`combat`](../combat/mod.md)).
+- `menu_draw.rs` — `draw_maker_menu` paints the menus of the `/maker` editor (gear, panel, chips, chips with the sprite's preview, search field, switches and keys) from the `Widget`s `maker::menu` lays out, with the kit's `gear`, `hotbar`, `shop_row*`, `slot*`, `field*`, `switch_*`, `key*` and `close` pieces; the preview comes from the atlas with `SpriteAtlas::draw`. Without the kit it falls back to plain rectangles.
+- `toast_draw.rs` — `draw_toasts` paints them from top to bottom, centred, with the kit's `toast` (cream) and `toast_warning` (red) pieces. A long text takes up to three lines and the note grows with it (`toast_height`). Today the shop uses them when selling and buying.
 
 ### `signin_draw.rs`
 
-- [`SignInChoice`](signin_draw.rs), [`SignInPicker`](signin_draw.rs) — Lo que se elige en el diálogo de Google (continuar o «Ahora no») y quien lo lee: un toque cuenta si empieza y acaba en el mismo botón.
-- [`draw_sign_in`](signin_draw.rs) — Pinta el diálogo (`shop_row` de panel, `key_accent` y `key` de botones) en lugar de los botones del menú principal, cuando el jugador toca la cuenta de invitado o el disco.
-- El inicio (`loading.rs`) suma «Continuar» (arriba de la pila, con `key_accent`), y con guardado online la línea de la cuenta y su botón arriba (`ModeSet`, `Mode::Account`: «Cerrar sesión» con cuenta, «Cuenta de invitado» de invitado) y, solo de invitado, el disco (`save`, `save_pressed`, un objeto de Blender `vox_icons.py: save`) a su lado (`Mode::Save`).
-- La nota del menú de mejoras lleva a la izquierda el icono del botón de mejorar (`draw_hint`).
+- [`SignInChoice`](signin_draw.rs), [`SignInPicker`](signin_draw.rs) — What is chosen in the Google dialog (go on or "Not now") and who reads it: a touch counts when it starts and ends on the same button.
+- [`draw_sign_in`](signin_draw.rs) — Paints the dialog (`shop_row` as the panel, `key_accent` and `key` as buttons) instead of the main menu's buttons, when the player touches the guest account or the disk.
+- The start (`loading.rs`) adds "Continue" (at the top of the stack, with `key_accent`), and with online saving the account's line and its button at the top (`ModeSet`, `Mode::Account`: "Sign out" with an account, "Guest account" as a guest) and, only as a guest, the disk (`save`, `save_pressed`, a Blender object `vox_icons.py: save`) beside it (`Mode::Save`).
+- The note of the upgrades menu shows the upgrade button's icon at its left (`draw_hint`).

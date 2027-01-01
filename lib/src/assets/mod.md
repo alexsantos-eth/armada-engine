@@ -1,251 +1,251 @@
 # Assets
 
-Este dominio de cliente gestiona el atlas de Macroquad, las hojas de sprites y las órdenes de dibujo que consumen los contratos de `iso::assets`. Traduce datos de contenido del núcleo a recursos y coordenadas que entiende el backend gráfico.
+This client domain handles the Macroquad atlas, the sprite sheets and the draw commands that consume the contracts of `iso::assets`. It turns content data of the core into resources and coordinates the graphics backend understands.
 
-Debe conservar la separación entre manifestos del dominio y recursos cargados del cliente. Las conversiones de UV, medidas de textura y caché de atlas se concentran aquí para no duplicarse en vistas de terreno o entidades.
+It must keep the split between the domain's manifests and the client's loaded resources. UV conversions, texture measures and the atlas cache are gathered here so that they are not repeated in the terrain or entity views.
 
-No redefine la semántica de los assets ni modifica sus manifiestos. Los cambios de contenido se realizan en `iso::assets`.
-
-
-## Catálogo de API pública
-
-Este catálogo documenta las funciones, métodos y constantes exportados por este dominio. Incluye la firma y un enlace a la implementación; los helpers privados se mantienen junto a su código porque no forman parte del contrato estable.
+It does not redefine what assets mean or change their manifests. Content changes are made in `iso::assets`.
 
 
-### `sprites.rs`
+## Public API
 
-#### Funciones y métodos
+The functions, methods and constants this domain exports, with their signature and a link to the implementation. Private helpers are documented next to their code, because they are not part of the stable contract.
 
-- [`max_texture_size`](sprites.rs) — El lado más largo, en píxeles, de una textura que acepta la GPU en uso.
-  - Firma: `pub fn max_texture_size() -> u32 {`
-
-- [`empty_texture`](sprites.rs) — Una textura vacía de `width` por `height` píxeles, filtrada como las de sprites, donde subir las páginas.
-  - Firma: `pub fn empty_texture(width: u32, height: u32) -> Texture2D {`
-
-- [`frame`](sprites.rs) — El frame de la pose `pose` en la fila de `facing`, con ambos ajustados a la cuadrícula.
-  - Firma: `pub fn frame(&self, facing: usize, pose: usize) -> SpriteFrame {`
-
-- [`rows`](sprites.rs) — En cuántas direcciones está dibujada.
-  - Firma: `pub fn rows(&self) -> usize {`
-- [`columns`](sprites.rs) — Cuántas poses tiene una fila.
-  - Firma: `pub fn columns(&self) -> usize {`
-
-- [`poses`](sprites.rs) — Los nombres que el dibujo da a sus columnas, cuando los nombra (las fases de un salto).
-  - Firma: `pub fn poses(&self) -> &[String] {`
-
-- [`new`](sprites.rs) — Construye el acceso sobre las texturas que nombra el manifiesto: las páginas del atlas compartido (con su origen en la textura) y las hojas.
-  - Firma: `pub fn new( pages: Vec<Texture2D>, origins: Vec<(u32, u32)>, extra: Vec<(String, Texture2D)>, manifest: &AssetManifest, ) -> Self {`
-
-- [`add_sheets`](sprites.rs) — Incorpora texturas de hoja que `new` dejó fuera; desde entonces se encuentran sus hojas y sprites.
-  - Firma: `pub fn add_sheets(&mut self, extra: Vec<(String, Texture2D)>, manifest: &AssetManifest) {`
-
-- [`has_white_patch`](sprites.rs) — Si el atlas incluye [`WHITE_PATCH`]. Sin él las sombras se dibujan igualmente.
-  - Firma: `pub fn has_white_patch(&self) -> bool {`
-
-- [`asset`](sprites.rs) — El sprite empaquetado para `source`, o `None` si el atlas no lo tiene.
-  - Firma: `pub fn asset(&self, source: &str) -> Option<SpriteAsset> {`
-
-- [`sheet`](sprites.rs) — La hoja de poses en `source`, para las animaciones del jugador.
-  - Firma: `pub fn sheet(&self, source: &str) -> Option<&SheetAsset> {`
-
-- [`standing`](sprites.rs) — El frame para algo situado sobre `ground` y el rectángulo en el que dibujarlo.
-  - Firma: `pub fn standing( &self, source: &str, ground: ScreenPoint, tile_width: f64, ) -> Option<(SpriteFrame, SpriteLayout)> {`
-
-- [`draw`](sprites.rs) — Dibuja un frame de `texture` en el rectángulo que describe `layout`, multiplicado por `tint`.
-  - Firma: `pub fn draw(&self, texture: usize, frame: SpriteFrame, layout: SpriteLayout, tint: Color) {`
-
-- [`draw_band`](sprites.rs) — Dibuja la parte de un frame que cae dentro de `band`.
-  - Firma: `pub fn draw_band( &self, texture: usize, frame: SpriteFrame, band: &SpriteBand, shade: Option<&ShadeLattice>, veil: Veil, ) {`
-
-- [`draw_veiled`](sprites.rs) — Dibuja un frame entero en `layout`, multiplicado por `tint` y aclarado por `veil`: el sprite completo tras el que está el jugador. Es una malla de cuatro vértices porque `draw_texture_ex` no deja escribir `normal.w`.
-  - Firma: `pub fn draw_veiled( &mut self, texture: usize, frame: SpriteFrame, layout: SpriteLayout, tint: Color, veil: Veil, ) {`
-
-- [`measure_cover`](sprites.rs) — Mide dónde es sólido cada sprite del atlas compartido, a partir de los píxeles RGBA del propio atlas; se llama una vez al arrancar, antes de soltar la imagen.
-  - Firma: `pub fn measure_cover(&mut self, width: u32, height: u32, rgba: &[u8]) {`
-
-- [`cover_mask`](sprites.rs) — La `CoverMask` del arte de `source`, si se midió.
-  - Firma: `pub fn cover_mask(&self, source: &str) -> Option<&CoverMask> {`
-
-- [`see_through`](sprites.rs) — El mismo dibujo conservando `opacity` de sí: el sprite de una entidad tras la que está el jugador. Solo se aclaran `DrawKind::Sprite` y `DrawKind::Shaded`; cualquier otro tipo vuelve intacto.
-  - Firma: `pub fn see_through(mut self, opacity: f32) -> Self {`
-
-- [`tinted_by`](sprites.rs) — El mismo dibujo multiplicado por `tint`: el pelaje de un personaje. Solo lo toman `DrawKind::Sprite` y un `DrawKind::Shaded` entero; cualquier otro tipo vuelve intacto.
-  - Firma: `pub fn tinted_by(mut self, tint: Color) -> Self {`
-- [`tint_with`](sprites.rs) — Lo mismo en el sitio: tiñe un dibujo ya encolado (lo que estorba una construcción, en rojo).
-  - Firma: `pub fn tint_with(&mut self, tint: Color) {`
-
-- [`draw_quad`](sprites.rs) — Dibuja un frame dentro de un cuadrilátero (en sentido horario desde su esquina superior izquierda) como una sola malla, con o sin sombras: así se dibuja el cuerpo del jugador cuando se inclina o bascula, llevándose el arte consigo.
-  - Firma: `pub fn draw_quad( &mut self, texture: usize, frame: SpriteFrame, corners: &[(f64, f64); 4], shade: Option<&ShadeLattice>, ) {`
-- [`leaning`](sprites.rs) — Encola un sprite dibujado en un cuadrilátero propio en vez de en un rectángulo recto: el jugador inclinado o basculando.
-  - Firma: `pub fn leaning( key: DrawKey, texture: usize, frame: SpriteFrame, corners: [(f64, f64); 4], shade: Option<Rc<ShadeLattice>,> ) -> Self {`
-- [`draw_shaded`](sprites.rs) — Dibuja un frame como una retícula de quads, con cada esquina oscurecida por las sombras que caen sobre ella.
-  - Firma: `pub fn draw_shaded( &mut self, texture: usize, frame: SpriteFrame, layout: SpriteLayout, shade: &ShadeLattice, veil: Veil, ) {`
-
-- [`draw_face_shadow`](sprites.rs) — Dibuja una sombra sobre el quad plano `corners`: una retícula de negro.
-  - Firma: `pub fn draw_face_shadow(&mut self, corners: &[(f64, f64); 4], shade: &ShadeLattice, opacity: f32) {`
-
-- [`draw_voxel`](sprites.rs) — Dibuja una partícula: un grumo de arcilla que llena el voxel, con el color corrido de la cara superior a las laterales, como una única malla.
-  - Firma: `pub fn draw_voxel(&mut self, faces: &VoxelFaces, colours: &[Color; 3], lit: bool) {`
-
-- [`draw_ground_shadow`](sprites.rs) — Dibuja la sombra horneada en la cara superior de una columna: un quad, sombreado por el atlas de sombras.
-  - Firma: `pub fn draw_ground_shadow( &mut self, corners: &[(f64, f64); 4], map_uv: &[(f32, f32); 4], opacity: f32, ) {`
-
-- [`draw_reflection`](sprites.rs) — Dibuja el dibujo de un sprite como lo muestra el agua: el polígono `points` sobre la superficie del agua, cada
-  esquina leyendo su `uv`. Un desenfoque real queda aplazado a la fase de render target.
-  - Firma: `pub fn draw_reflection( &mut self, texture: usize, frame: SpriteFrame, points: &[(f64, f64)], uv: &[(f64, f64)], colour: Color, ) {`
-
-- [`draw_ground_ellipse`](sprites.rs) — Dibuja las piezas ya recortadas de la sombra elíptica del jugador mediante la misma malla de trabajo reutilizada por el resto de la cola.
-
-- [`on_screen_in`](sprites.rs) — Si `layout` caería en algún punto de `screen`.
-  - Firma: `pub fn on_screen_in(layout: SpriteLayout, screen: (f32, f32)) -> bool {`
-
-- [`on_screen`](sprites.rs) — Si `layout` caería en algún punto de la pantalla.
-  - Firma: `pub fn on_screen(layout: SpriteLayout) -> bool {`
-
-- [`faded`](sprites.rs) — Construye en una sola pasada la retícula que dibuja `grid`, aplicando `fade` a la oscuridad; se comparte por referencia contada entre los dibujos de una entidad.
-  - Firma: `pub fn faded(grid: &ShadeGrid, fade: f32) -> Self {`
-
-- [`from_coverage`](sprites.rs) — Una retícula directamente a partir de valores de cobertura, fila a fila.
-  - Firma: `pub fn from_coverage(columns: u32, rows: u32, coverage: Vec<f32>) -> Self {`
-
-- [`whole`](sprites.rs) — Un sprite dibujado completo, que es todo lo situado sobre una única casilla.
-  - Firma: `pub fn whole(key: DrawKey, texture: usize, frame: SpriteFrame, layout: SpriteLayout) -> Self {`
-
-- [`tinted`](sprites.rs) — Un sprite dibujado completo y multiplicado por `tint`: un bloque de terreno en una zona de color.
-  - Firma: `pub fn tinted( key: DrawKey, texture: usize, frame: SpriteFrame, layout: SpriteLayout, tint: Color, ) -> Self {`
-
-- [`band`](sprites.rs) — Una banda de un sprite cuya huella abarca varias casillas.
-  - Firma: `pub fn band( key: DrawKey, texture: usize, frame: SpriteFrame, layout: SpriteLayout, band: Option<SpriteBand>, ) -> Self {`
-
-- [`shaded`](sprites.rs) — Un sprite oscurecido por las sombras que caen sobre él.
-  - Firma: `pub fn shaded( key: DrawKey, texture: usize, frame: SpriteFrame, layout: SpriteLayout, shade: Rc<ShadeLattice>, ) -> Self {`
-
-- [`shaded_band`](sprites.rs) — Una banda de un sprite que abarca varias casillas, oscurecida por las sombras que caen sobre ella.
-  - Firma: `pub fn shaded_band( key: DrawKey, texture: usize, frame: SpriteFrame, layout: SpriteLayout, shade: Rc<ShadeLattice>, band: SpriteBand, ) -> Self {`
-
-- [`ground_shadow`](sprites.rs) — La sombra horneada en la cara superior de una columna, leída del atlas de sombras.
-  - Firma: `pub fn ground_shadow( key: DrawKey, corners: [(f64, f64); 4], map_uv: [(f32, f32); 4], opacity: f32, ) -> Self {`
-
-- [`reflection`](sprites.rs) — La parte de lo reflejado por el agua que corresponde a una casilla de agua.
-  - Firma: `pub fn reflection( key: DrawKey, texture: usize, frame: SpriteFrame, points: Vec<(f64, f64)>, uv: Vec<(f64, f64)>, colour: Color, ) -> Self {`
-
-- [`voxel`](sprites.rs) — Un voxel de una bocanada del polvo del jugador.
-  - Firma: `pub fn voxel(key: DrawKey, faces: VoxelFaces, colours: [Color; 3]) -> Self {`
-
-- [`face_shadow`](sprites.rs) — Una sombra sobre una cara vertical expuesta del terreno.
-  - Firma: `pub fn face_shadow( key: DrawKey, corners: [(f64, f64); 4], shade: Rc<ShadeLattice>, opacity: f32, ) -> Self {`
-
-- [`ground_ellipse`](sprites.rs) — Una mancha blanda sobre el suelo, con degradado de núcleo a borde y sesgo de pantalla `shear`, recortada a las caras superiores de las casillas en las que puede apoyarse (`clip`); lista vacía de `clip` la pinta entera.
-  - Firma: `pub fn ground_ellipse( key: DrawKey, centre: ScreenPoint, width: f64, height: f64, alpha: f32, shear: [[f64; 2]; 2], clip: Vec<[(f64, f64); 4]>, ) -> Self {`
-
-- [`draw_depth`](sprites.rs) — Redibuja la lista ya ordenada como profundidades para la profundidad de campo, con el material de profundidad ligado por quien llama: solo lo sólido y en pie, nunca sombras, reflejos ni sprites vistos a través (X-Ray).
-  - Firma: `pub fn draw_depth(atlas: &mut SpriteAtlas, draws: &[SpriteDraw], frame: &DepthFrame) {`
-
-- [`SpriteDraw::on_surface`](sprites.rs) — Marca el draw como bloque de terreno cuya columna acaba en `top` (`Focus::Surface`).
-  - Firma: `pub fn on_surface(mut self, top: f64) -> Self {`
-
-- [`Focus`](sprites.rs) — Cómo coloca en profundidad un draw la pasada de profundidad de campo: `Standing` (todo el sprite a la profundidad de su casilla) `Surface { top }` (cara superior leída píxel a píxel) o `Player` (píxeles visibles con radio de desenfoque cero).
-  - Declaración: `pub enum Focus { Standing, Player, Surface { top: f64 } }`
-
-- [`draw_sorted`](sprites.rs) — Ordena los sprites encolados de lejos a cerca y los dibuja, con `material` enlazado durante todo el proceso.
-  - Firma: `pub fn draw_sorted( atlas: &mut SpriteAtlas, material: Option<&crate::rendering::scene_material::SceneMaterial>, draws: &mut [SpriteDraw], ) {`
-
-`SpriteAtlas` conserva una malla `Mesh` de trabajo. Las funciones de dibujo la vacían y rellenan;
-`draw_mesh` de Macroquad copia sus vértices al batch, por lo que la reutilización no cambia el
-resultado y evita reservar los vectores de geometría en cada dibujo.
-
-- [`scene_key`](sprites.rs) — Clave de profundidad de algo situado en la casilla cuyo centro es `(x, y)`, a la elevación `elevation`.
-  - Firma: `pub fn scene_key(x: f64, y: f64, elevation: f64, layer: i32, tile_height: f64) -> DrawKey {`
-
-- [`ground_key`](sprites.rs) — Clave de profundidad de la superficie de una casilla: el terreno en sí, y lo pintado sobre él.
-  - Firma: `pub fn ground_key(x: f64, y: f64, elevation: f64, layer: i32, tile_height: f64) -> DrawKey {`
-- [`SpriteAtlas::cover_of_frame`](sprites.rs) — Dónde es sólido el arte dibujado desde `frame`, si se midió.
-  - Firma: `pub fn cover_of_frame(&self, frame: SpriteFrame) -> Option<&CoverMask> {`
-- [`SpriteAtlas::draw_terrain`](sprites.rs) — Dibuja un cuadro del atlas compartido como bloque de terreno: el mismo cuadrilátero que [`Self::draw`].
-  - Firma: `pub fn draw_terrain(&mut self, frame: SpriteFrame, layout: SpriteLayout, tint: Color) {`
-- [`SpriteAtlas::set_glow_material`](sprites.rs) — Da al atlas el material con que se dibuja la luz para esconderse tras la escena.
-  - Firma: `pub fn set_glow_material(&mut self, material: Option<GlowMaterial>) {`
-- [`SpriteAtlas::has_glow_material`](sprites.rs) — Si hay material de brillo con que dibujar luz.
-  - Firma: `pub fn has_glow_material(&self) -> bool {`
-- [`SpriteAtlas::aim_glow`](sprites.rs) — Apunta el material de brillo al `depth_map` de este fotograma.
-  - Firma: `pub fn aim_glow(&mut self, depth_map: &Texture2D, frame: &DepthFrame) -> bool {`
-- [`SpriteAtlas::release_glow`](sprites.rs) — Vuelve a dibujar la luz sin más, sobre todo.
-  - Firma: `pub fn release_glow(&mut self) {`
-- [`SpriteAtlas::draw_glow`](sprites.rs) — Dibuja luz de `colour` sobre `quads`, cada uno un cuadrilátero plano cuyas esquinas llevan su propio alfa.
-  - Firma: `pub fn draw_glow(&mut self, quads: &[GlowQuad], colour: Color) {`
-  - Antes de dibujar, [`glow_reaches`](sprites.rs) descarta la luz que cae entera fuera de la pantalla y [`weld_glow`](sprites.rs) suelda los quads: cada esquina compartida va una sola vez (busca entre la primera y las últimas `WELD_REACH`) y los triángulos vacíos de los abanicos no se mandan. La imagen es la misma con una cuarta parte de los vértices.
-- [`SpriteAtlas::draw_water`](sprites.rs) — Dibuja la cara superior de una celda de agua: el cuadrilátero `corners`, cada esquina con su posición en el mundo.
-  - Firma: `pub fn draw_water( &mut self, corners: &[(f64, f64); 4], world: &[(f32, f32); 4], shore: &[f32; 4], ) {`
-- [`SpriteAtlas::draw_foam`](sprites.rs) — Dibuja la espuma de la orilla sobre una celda de agua: lo que pinta `draw_water`, pero solo la espuma.
-  - Firma: `pub fn draw_foam( &mut self, corners: &[(f64, f64); 4], world: &[(f32, f32); 4], shore: &[f32; 4], ) {`
-- [`SpriteAtlas::draw_wall_foam`](sprites.rs) — Dibuja la espuma de una ola que sube por la cara de la orilla.
-  - Firma: `pub fn draw_wall_foam(&mut self, corners: &[(f64, f64); 4], along: &[(f32, f32); 4]) {`
-- [`SpriteAtlas::draw_silhouette`](sprites.rs) — Dibuja el arte de un sprite como sombra en el suelo: el polígono `points`.
-  - Firma: `pub fn draw_silhouette( &mut self, texture: usize, frame: SpriteFrame, points: &[(f64, f64)], uv: &[(f64, f64)], alphas: &[f32], ) {`
-- [`SpriteDraw::fade_reflection`](sprites.rs) — Un reflejo dibujado a `share` de su opacidad; cualquier otro dibujo queda como está.
-  - Firma: `pub fn fade_reflection(&mut self, share: f32) {`
-- [`SpriteDraw::water`](sprites.rs) — La cara superior de una celda de agua, pintada por el shader de la escena sobre `corners`.
-  - Firma: `pub fn water( key: DrawKey, corners: [(f64, f64); 4], world: [(f32, f32); 4], shore: [f32; 4], ) -> Self {`
-- [`SpriteDraw::foam`](sprites.rs) — La espuma a lo largo de la orilla de una celda de agua, pintada sobre sus reflejos.
-  - Firma: `pub fn foam( key: DrawKey, corners: [(f64, f64); 4], world: [(f32, f32); 4], shore: [f32; 4], ) -> Self {`
-- [`SpriteDraw::wall_foam`](sprites.rs) — La espuma de una ola en la cara vertical de la orilla, sobre sus reflejos.
-  - Firma: `pub fn wall_foam(key: DrawKey, corners: [(f64, f64); 4], along: [(f32, f32); 4]) -> Self {`
-- [`SpriteDraw::hidden_by_scene`](sprites.rs) — Este dibujo, si es un brillo, oculto donde la escena dibuja algo delante.
-  - Firma: `pub fn hidden_by_scene(mut self, own: Option<SpriteFrame>) -> Self {`
-- [`SpriteDraw::lit`](sprites.rs) — Este dibujo, si es un vóxel, sombreado por la luz de la escena en vez de dibujado tal cual: para lo que recibe luz.
-  - Firma: `pub fn lit(mut self, strength: f32) -> Self {`
-- [`SpriteDraw::cloud`](sprites.rs) — Este dibujo, si es un vóxel, dibujado como una nubecilla en vez de una bola redonda: para humo, vapor, polvo.
-  - Firma: `pub fn cloud(mut self) -> Self {`
-- [`SpriteDraw::cloud_seeded`](sprites.rs) — La misma nube, de la forma que crece `seed`, para que un hilo de humo no tenga dos bocanadas iguales.
-  - Firma: `pub fn cloud_seeded(mut self, seed: u32) -> Self {`
-- [`SpriteDraw::silhouette`](sprites.rs) — La parte de una celda de la sombra proyectada de un cuerpo, dibujada con el arte del propio cuerpo.
-  - Firma: `pub fn silhouette( key: DrawKey, texture: usize, frame: SpriteFrame, (points, uv, alphas): SilhouetteCorners, ) -> Self {`
-
-#### Constantes
-
-- [`ATLAS_TEXTURE`](sprites.rs) — El atlas compartido, que es la textura de todo lo que no es una hoja de poses del jugador.
-  - Declaración: `pub const ATLAS_TEXTURE: usize = 0;`
-
-- [`WHITE_PATCH`](sprites.rs) — El asset que no es más que blanco opaco, para dibujar color plano a partir del atlas compartido.
-  - Declaración: `pub const WHITE_PATCH: &str = "/assets/shadow/white.png";`
-
-## Detalles de implementación
-
-Esta sección cubre las funciones y constantes internas de producción. Describe cómo se descompone el dominio, pero no constituye un contrato de compatibilidad para consumidores externos.
 
 ### `sprites.rs`
 
-#### Funciones internas
+#### Functions and methods
 
-- [`texture`](sprites.rs) — La textura que nombra una orden de dibujo, o el atlas compartido si nombra una que no está cargada.
-  - Firma: `fn texture(&self, index: usize) -> &Texture2D {`
+- [`max_texture_size`](sprites.rs) — The largest side, in pixels, of a texture the GPU in use accepts.
+  - Signature: `pub fn max_texture_size() -> u32 {`
 
-- [`draw_polygon`](sprites.rs) — Dibuja el dibujo de `frame` sobre el polígono convexo `points`.
-  - Firma: `fn draw_polygon( &self, texture: usize, frame: SpriteFrame, points: &[(f64, f64)], uv: &[(f64, f64)], colour: Color, ) {`
+- [`empty_texture`](sprites.rs) — An empty texture `width` by `height` pixels, filtered like every sprite texture, to upload pages into.
+  - Signature: `pub fn empty_texture(width: u32, height: u32) -> Texture2D {`
 
-- [`source`](sprites.rs) — Los píxeles del frame en el atlas, con medio texel de margen por cada lado.
-  - Firma: `fn source(&self, frame: SpriteFrame) -> Rect {`
+- [`frame`](sprites.rs) — The frame of pose `pose` in `facing`'s row, with both wrapped into the grid: an animation.
+  - Signature: `pub fn frame(&self, facing: usize, pose: usize) -> SpriteFrame {`
 
-- [`faded`](sprites.rs) — La retícula horneada con el `fade` del horneado (smooth para el fade-in tras un horneado; `0.0` levanta toda la retícula a totalmente iluminada y `1.0` conserva las sombras de la rejilla). Construida en una sola pasada, sin copia que escalar.
-  - Firma: `pub fn faded(grid: &ShadeGrid, fade: f32) -> Self {`
+- [`rows`](sprites.rs) — How many facings it is drawn in.
+  - Signature: `pub fn rows(&self) -> usize {`
+- [`columns`](sprites.rs) — How many poses a row holds.
+  - Signature: `pub fn columns(&self) -> usize {`
 
-- [`light_in`](sprites.rs) — La luz `along` a través de la retícula y `down` por ella, ambas en `[0, 1]`.
-  - Firma: `fn light_in(&self, along: f32, down: f32) -> f32 {`
+- [`poses`](sprites.rs) — The names the artwork gives its columns, where it names them (a jump's phases); empty for a numbered cycle.
+  - Signature: `pub fn poses(&self) -> &[String] {`
 
-- [`light_at`](sprites.rs) — Intensidad de luz del atlas en `column`,`row` (0..1) para el horneado.
-  - Firma: `fn light_at(&self, column: u32, row: u32) -> f32 {`
+- [`new`](sprites.rs) — Builds the lookup over the textures the manifest names: the atlas pages, and then the sheet textures.
+  - Signature: `pub fn new( pages: Vec<Texture2D>, origins: Vec<(u32, u32)>, extra: Vec<(String, Texture2D)>, manifest: &AssetManifest, ) -> Self {`
 
-- [`draw_queue`](sprites.rs) — Dibuja `draws` en orden ya ordenado con el atlas y el material.
-  - Firma: `fn draw_queue(atlas: &SpriteAtlas, draws: &mut [SpriteDraw]) {`
+- [`add_sheets`](sprites.rs) — Brings sheet textures that were left out of [`Self::new`], each under the path the manifest gave it.
+  - Signature: `pub fn add_sheets(&mut self, extra: Vec<(String, Texture2D)>, manifest: &AssetManifest) {`
 
-#### Constantes internas
+- [`has_white_patch`](sprites.rs) — Whether the atlas includes [`WHITE_PATCH`]. Without it shadows are drawn all the same.
+  - Signature: `pub fn has_white_patch(&self) -> bool {`
 
-- [`INSET`](sprites.rs) — Desborde de medio texel para el muestreo del atlas.
-  - Declaración: `const INSET: f32 = 0.5;`
+- [`asset`](sprites.rs) — The packed sprite for `source`, or `None` when the atlas lacks it.
+  - Signature: `pub fn asset(&self, source: &str) -> Option<SpriteAsset> {`
 
-## Luz sobre la escena (`DrawKind::Glow`)
+- [`sheet`](sprites.rs) — The sheet of poses at `source`, for the player's animations.
+  - Signature: `pub fn sheet(&self, source: &str) -> Option<&SheetAsset> {`
 
-- [`SpriteDraw::glow`](sprites.rs) — Luz de un color sobre quads planos (`GlowQuad`: cuatro esquinas y el alfa de cada una), para el pase emisivo. `.hidden_by_scene(own)` la marca para que lo que la escena dibuja delante la tape (salvo el sprite `own`, el del edificio del que sale).
-  - Firma: `pub fn glow(key: DrawKey, quads: Vec<GlowQuad>, colour: Color) -> Self {`
-- [`hide_behind_scene`](sprites.rs) — Quita la luz de las esquinas de cada glow marcado que cubre una entidad (capa de entidades) que se ordena después de él: usa la máscara de cobertura del atlas (`SpriteAtlas::cover_of_frame`) y la banda del sprite.
-  - Firma: `pub fn hide_behind_scene(atlas: &SpriteAtlas, scene: &[SpriteDraw], glows: &mut [SpriteDraw]) {`
+- [`standing`](sprites.rs) — The frame for something standing on `ground` and the rectangle to draw it.
+  - Signature: `pub fn standing( &self, source: &str, ground: ScreenPoint, tile_width: f64, ) -> Option<(SpriteFrame, SpriteLayout)> {`
+
+- [`draw`](sprites.rs) — Draws one frame of `texture` into the rectangle `layout` describes, multiplied by `tint`.
+  - Signature: `pub fn draw(&self, texture: usize, frame: SpriteFrame, layout: SpriteLayout, tint: Color) {`
+
+- [`draw_band`](sprites.rs) — Draws the part of a frame that falls inside `band`, which is a piece of the same artwork.
+  - Signature: `pub fn draw_band( &self, texture: usize, frame: SpriteFrame, band: &SpriteBand, shade: Option<&ShadeLattice>, veil: Veil, ) {`
+
+- [`draw_veiled`](sprites.rs) — Draws a whole frame at `layout`, multiplied by `tint` and lightened by `veil`: the complete sprite the player stands behind. It is a mesh of four vertices because `draw_texture_ex` does not let `normal.w` be written.
+  - Signature: `pub fn draw_veiled( &mut self, texture: usize, frame: SpriteFrame, layout: SpriteLayout, tint: Color, veil: Veil, ) {`
+
+- [`measure_cover`](sprites.rs) — Measures where each sprite of the shared atlas is solid, from the RGBA pixels of the atlas itself; it is called once on start, before letting go of the image.
+  - Signature: `pub fn measure_cover(&mut self, width: u32, height: u32, rgba: &[u8]) {`
+
+- [`cover_mask`](sprites.rs) — Where the artwork of `source` is solid, if it was measured.
+  - Signature: `pub fn cover_mask(&self, source: &str) -> Option<&CoverMask> {`
+
+- [`see_through`](sprites.rs) — The same draw keeping `opacity` of itself: the sprite of an entity the player stands behind. Only `DrawKind::Sprite` and `DrawKind::Shaded` lighten; any other kind comes back untouched.
+  - Signature: `pub fn see_through(mut self, opacity: f32) -> Self {`
+
+- [`tinted_by`](sprites.rs) — The same draw multiplied by `tint`: a character's coat. Only `DrawKind::Sprite` and a whole `DrawKind::Shaded` take it; any other kind comes back untouched.
+  - Signature: `pub fn tinted_by(mut self, tint: Color) -> Self {`
+- [`tint_with`](sprites.rs) — Tints a sprite draw in place; any other draw is left as it is.
+  - Signature: `pub fn tint_with(&mut self, tint: Color) {`
+
+- [`draw_quad`](sprites.rs) — Draws a frame inside a quadrilateral (clockwise from its top left corner) as a single mesh, with or without shadows: this is how the player's body is drawn when it leans or rolls, taking the art with it.
+  - Signature: `pub fn draw_quad( &mut self, texture: usize, frame: SpriteFrame, corners: &[(f64, f64); 4], shade: Option<&ShadeLattice>, ) {`
+- [`leaning`](sprites.rs) — One band of a sprite that spans several cells, darkened by the shadows falling on it.
+  - Signature: `pub fn leaning( key: DrawKey, texture: usize, frame: SpriteFrame, corners: [(f64, f64); 4], shade: Option<Rc<ShadeLattice>,> ) -> Self {`
+- [`draw_shaded`](sprites.rs) — Draws a frame as a lattice of quads, with each corner darkened by the shadows falling on it.
+  - Signature: `pub fn draw_shaded( &mut self, texture: usize, frame: SpriteFrame, layout: SpriteLayout, shade: &ShadeLattice, veil: Veil, ) {`
+
+- [`draw_face_shadow`](sprites.rs) — Draws a shadow over the flat quad `corners`: a lattice of black.
+  - Signature: `pub fn draw_face_shadow(&mut self, corners: &[(f64, f64); 4], shade: &ShadeLattice, opacity: f32) {`
+
+- [`draw_voxel`](sprites.rs) — Draws one particle: a clay blob (or little cloud) that fills the voxel `faces` outline, as one mesh.
+  - Signature: `pub fn draw_voxel(&mut self, faces: &VoxelFaces, colours: &[Color; 3], lit: bool) {`
+
+- [`draw_ground_shadow`](sprites.rs) — Draws the shadow baked on a column's top face: one quad, shaded by the shadow atlas.
+  - Signature: `pub fn draw_ground_shadow( &mut self, corners: &[(f64, f64); 4], map_uv: &[(f32, f32); 4], opacity: f32, ) {`
+
+- [`draw_reflection`](sprites.rs) — Draws a sprite's artwork as the water shows it: the polygon `points` on a water top.
+  corner reading its `uv`. A real blur is left for the render target stage.
+  - Signature: `pub fn draw_reflection( &mut self, texture: usize, frame: SpriteFrame, points: &[(f64, f64)], uv: &[(f64, f64)], colour: Color, ) {`
+
+- [`draw_ground_ellipse`](sprites.rs) — Draws the already clipped pieces of the player's elliptical shadow with the same working mesh the rest of the queue reuses.
+
+- [`on_screen_in`](sprites.rs) — Whether `layout` would land anywhere within `screen`.
+  - Signature: `pub fn on_screen_in(layout: SpriteLayout, screen: (f32, f32)) -> bool {`
+
+- [`on_screen`](sprites.rs) — Whether `layout` would land anywhere on screen.
+  - Signature: `pub fn on_screen(layout: SpriteLayout) -> bool {`
+
+- [`faded`](sprites.rs) — The lattice that draws `grid` faded by `fade`: a corner shaded `v` keeps `1 − v · fade` of its colour.
+  - Signature: `pub fn faded(grid: &ShadeGrid, fade: f32) -> Self {`
+
+- [`from_coverage`](sprites.rs) — A lattice straight from coverage values, row by row, for a surface that has no artwork of its own.
+  - Signature: `pub fn from_coverage(columns: u32, rows: u32, coverage: Vec<f32>) -> Self {`
+
+- [`whole`](sprites.rs) — A sprite drawn whole, which is everything standing on a single cell.
+  - Signature: `pub fn whole(key: DrawKey, texture: usize, frame: SpriteFrame, layout: SpriteLayout) -> Self {`
+
+- [`tinted`](sprites.rs) — A sprite drawn whole and multiplied by `tint`: a block of ground in a colour zone.
+  - Signature: `pub fn tinted( key: DrawKey, texture: usize, frame: SpriteFrame, layout: SpriteLayout, tint: Color, ) -> Self {`
+
+- [`band`](sprites.rs) — One band of a sprite whose footprint covers several cells.
+  - Signature: `pub fn band( key: DrawKey, texture: usize, frame: SpriteFrame, layout: SpriteLayout, band: Option<SpriteBand>, ) -> Self {`
+
+- [`shaded`](sprites.rs) — A sprite darkened by the shadows falling on it.
+  - Signature: `pub fn shaded( key: DrawKey, texture: usize, frame: SpriteFrame, layout: SpriteLayout, shade: Rc<ShadeLattice>, ) -> Self {`
+
+- [`shaded_band`](sprites.rs) — One band of a sprite that spans several tiles, darkened by the shadows falling on it.
+  - Signature: `pub fn shaded_band( key: DrawKey, texture: usize, frame: SpriteFrame, layout: SpriteLayout, shade: Rc<ShadeLattice>, band: SpriteBand, ) -> Self {`
+
+- [`ground_shadow`](sprites.rs) — The shadow baked on a column's top face, read from the shadow atlas.
+  - Signature: `pub fn ground_shadow( key: DrawKey, corners: [(f64, f64); 4], map_uv: [(f32, f32); 4], opacity: f32, ) -> Self {`
+
+- [`reflection`](sprites.rs) — One water cell's share of what the water mirrors.
+  - Signature: `pub fn reflection( key: DrawKey, texture: usize, frame: SpriteFrame, points: Vec<(f64, f64)>, uv: Vec<(f64, f64)>, colour: Color, ) -> Self {`
+
+- [`voxel`](sprites.rs) — One voxel of a puff of the player's dust.
+  - Signature: `pub fn voxel(key: DrawKey, faces: VoxelFaces, colours: [Color; 3]) -> Self {`
+
+- [`face_shadow`](sprites.rs) — A shadow on one exposed vertical face of the ground.
+  - Signature: `pub fn face_shadow( key: DrawKey, corners: [(f64, f64); 4], shade: Rc<ShadeLattice>, opacity: f32, ) -> Self {`
+
+- [`ground_ellipse`](sprites.rs) — A soft patch on the ground, with a gradient from core to edge and a screen skew `shear`, clipped to the top faces of the tiles it can rest on (`clip`); an empty `clip` list paints it whole.
+  - Signature: `pub fn ground_ellipse( key: DrawKey, centre: ScreenPoint, width: f64, height: f64, alpha: f32, shear: [[f64; 2]; 2], clip: Vec<[(f64, f64); 4]>, ) -> Self {`
+
+- [`draw_depth`](sprites.rs) — Redraws the already sorted list as depths for the depth of field, with the depth material bound by the caller: only what is solid and standing, never shadows, reflections or sprites seen through (X-Ray).
+  - Signature: `pub fn draw_depth(atlas: &mut SpriteAtlas, draws: &[SpriteDraw], frame: &DepthFrame) {`
+
+- [`SpriteDraw::on_surface`](sprites.rs) — This draw read as a block of terrain whose column tops out at `top`; see [`Focus`].
+  - Signature: `pub fn on_surface(mut self, top: f64) -> Self {`
+
+- [`Focus`](sprites.rs) — How the depth-of-field pass places a draw in depth: `Standing` (the whole sprite at the depth of its tile), `Surface { top }` (top face read pixel by pixel) or `Player` (visible pixels with zero blur radius).
+  - Declaration: `pub enum Focus { Standing, Player, Surface { top: f64 } }`
+
+- [`draw_sorted`](sprites.rs) — Sorts the queued sprites far to near and draws them, with `material` bound throughout.
+  - Signature: `pub fn draw_sorted( atlas: &mut SpriteAtlas, material: Option<&crate::rendering::scene_material::SceneMaterial>, draws: &mut [SpriteDraw], ) {`
+
+`SpriteAtlas` keeps a working `Mesh`. The drawing functions empty it and fill it again;
+Macroquad's `draw_mesh` copies its vertices to the batch, so reusing it does not change the
+result and avoids allocating the geometry vectors on each draw.
+
+- [`scene_key`](sprites.rs) — Depth key of something standing on the cell whose centre is `(x, y)`, at `elevation`.
+  - Signature: `pub fn scene_key(x: f64, y: f64, elevation: f64, layer: i32, tile_height: f64) -> DrawKey {`
+
+- [`ground_key`](sprites.rs) — Depth key of a cell's surface: the terrain itself, and what is painted onto it — a baked shadow.
+  - Signature: `pub fn ground_key(x: f64, y: f64, elevation: f64, layer: i32, tile_height: f64) -> DrawKey {`
+- [`SpriteAtlas::cover_of_frame`](sprites.rs) — Where the artwork drawn from `frame` is solid, if it was measured.
+  - Signature: `pub fn cover_of_frame(&self, frame: SpriteFrame) -> Option<&CoverMask> {`
+- [`SpriteAtlas::draw_terrain`](sprites.rs) — Draws one frame of the shared atlas as a block of terrain: the same quad as [`Self::draw`].
+  - Signature: `pub fn draw_terrain(&mut self, frame: SpriteFrame, layout: SpriteLayout, tint: Color) {`
+- [`SpriteAtlas::set_glow_material`](sprites.rs) — Gives the atlas the material light is drawn with to hide behind the scene.
+  - Signature: `pub fn set_glow_material(&mut self, material: Option<GlowMaterial>) {`
+- [`SpriteAtlas::has_glow_material`](sprites.rs) — Whether there is a glow material to draw light with.
+  - Signature: `pub fn has_glow_material(&self) -> bool {`
+- [`SpriteAtlas::aim_glow`](sprites.rs) — Aims the glow material at this frame's `depth_map`.
+  - Signature: `pub fn aim_glow(&mut self, depth_map: &Texture2D, frame: &DepthFrame) -> bool {`
+- [`SpriteAtlas::release_glow`](sprites.rs) — Goes back to drawing light plain, over everything.
+  - Signature: `pub fn release_glow(&mut self) {`
+- [`SpriteAtlas::draw_glow`](sprites.rs) — Draws light of `colour` over `quads`, each a flat quad whose corners carry their own alpha.
+  - Signature: `pub fn draw_glow(&mut self, quads: &[GlowQuad], colour: Color) {`
+  - Before drawing, [`glow_reaches`](sprites.rs) drops the light that falls entirely off screen and [`weld_glow`](sprites.rs) welds the quads: each shared corner goes only once (it searches between the first one and the last `WELD_REACH`) and the empty triangles of the fans are not sent. The image is the same with a quarter of the vertices.
+- [`SpriteAtlas::draw_water`](sprites.rs) — Draws the top of a cell of water: the quad `corners`, each corner carrying its world position.
+  - Signature: `pub fn draw_water( &mut self, corners: &[(f64, f64); 4], world: &[(f32, f32); 4], shore: &[f32; 4], ) {`
+- [`SpriteAtlas::draw_foam`](sprites.rs) — Draws the foam of the shore over a cell of water: what `draw_water` paints, but only the foam.
+  - Signature: `pub fn draw_foam( &mut self, corners: &[(f64, f64); 4], world: &[(f32, f32); 4], shore: &[f32; 4], ) {`
+- [`SpriteAtlas::draw_wall_foam`](sprites.rs) — Draws the foam of a wave climbing the face of the bank.
+  - Signature: `pub fn draw_wall_foam(&mut self, corners: &[(f64, f64); 4], along: &[(f32, f32); 4]) {`
+- [`SpriteAtlas::draw_silhouette`](sprites.rs) — Draws a sprite's artwork as a shadow on the ground: the polygon `points`.
+  - Signature: `pub fn draw_silhouette( &mut self, texture: usize, frame: SpriteFrame, points: &[(f64, f64)], uv: &[(f64, f64)], alphas: &[f32], ) {`
+- [`SpriteDraw::fade_reflection`](sprites.rs) — A reflection drawn at `share` of its opacity; any other draw is left as it is.
+  - Signature: `pub fn fade_reflection(&mut self, share: f32) {`
+- [`SpriteDraw::water`](sprites.rs) — The top of a cell of water, painted by the scene shader over `corners`.
+  - Signature: `pub fn water( key: DrawKey, corners: [(f64, f64); 4], world: [(f32, f32); 4], shore: [f32; 4], ) -> Self {`
+- [`SpriteDraw::foam`](sprites.rs) — The foam along the shore of a cell of water, painted over its reflections.
+  - Signature: `pub fn foam( key: DrawKey, corners: [(f64, f64); 4], world: [(f32, f32); 4], shore: [f32; 4], ) -> Self {`
+- [`SpriteDraw::wall_foam`](sprites.rs) — The foam of a wave on the vertical face of the bank, over its reflections.
+  - Signature: `pub fn wall_foam(key: DrawKey, corners: [(f64, f64); 4], along: [(f32, f32); 4]) -> Self {`
+- [`SpriteDraw::hidden_by_scene`](sprites.rs) — This draw, if it is a glow, hidden where the scene draws something in front of it.
+  - Signature: `pub fn hidden_by_scene(mut self, own: Option<SpriteFrame>) -> Self {`
+- [`SpriteDraw::lit`](sprites.rs) — This draw, if it is a voxel, shaded by the scene's light instead of drawn as is: for a thing that is lit.
+  - Signature: `pub fn lit(mut self, strength: f32) -> Self {`
+- [`SpriteDraw::cloud`](sprites.rs) — This draw, if it is a voxel, drawn as a little cloud instead of a round blob: for smoke, steam, dust.
+  - Signature: `pub fn cloud(mut self) -> Self {`
+- [`SpriteDraw::cloud_seeded`](sprites.rs) — The same cloud, of the shape `seed` grows, so a stream of smoke has no two puffs alike.
+  - Signature: `pub fn cloud_seeded(mut self, seed: u32) -> Self {`
+- [`SpriteDraw::silhouette`](sprites.rs) — One cell's share of a body's cast shadow, drawn from the body's own artwork.
+  - Signature: `pub fn silhouette( key: DrawKey, texture: usize, frame: SpriteFrame, (points, uv, alphas): SilhouetteCorners, ) -> Self {`
+
+#### Constants
+
+- [`ATLAS_TEXTURE`](sprites.rs) — The shared atlas, which is the texture of everything that is not a sheet of player poses.
+  - Declaration: `pub const ATLAS_TEXTURE: usize = 0;`
+
+- [`WHITE_PATCH`](sprites.rs) — The asset that is nothing but opaque white, for drawing flat colour out of the shared atlas.
+  - Declaration: `pub const WHITE_PATCH: &str = "/assets/shadow/white.png";`
+
+## Implementation details
+
+The internal functions and constants. They show how the domain is broken down and are not a compatibility contract.
+
+### `sprites.rs`
+
+#### Internal functions
+
+- [`texture`](sprites.rs) — The texture a draw names, or the shared atlas if it names one that is not loaded.
+  - Signature: `fn texture(&self, index: usize) -> &Texture2D {`
+
+- [`draw_polygon`](sprites.rs) — Draws `frame`'s artwork over the convex polygon `points`, each corner reading it at the matching `uv`.
+  - Signature: `fn draw_polygon( &self, texture: usize, frame: SpriteFrame, points: &[(f64, f64)], uv: &[(f64, f64)], colour: Color, ) {`
+
+- [`source`](sprites.rs) — The frame's pixels in the atlas, pulled in by half a texel on every side.
+  - Signature: `fn source(&self, frame: SpriteFrame) -> Rect {`
+
+- [`faded`](sprites.rs) — The baked lattice with the bake's `fade` (smooth for the fade-in after a bake; `0.0` lifts the whole lattice to fully lit and `1.0` keeps the grid's shadows). Built in a single pass, without a copy to scale.
+  - Signature: `pub fn faded(grid: &ShadeGrid, fade: f32) -> Self {`
+
+- [`light_in`](sprites.rs) — The light `along` across the lattice and `down` it, both in `[0, 1]`, read between the corners around.
+  - Signature: `fn light_in(&self, along: f32, down: f32) -> f32 {`
+
+- [`light_at`](sprites.rs) — The atlas's light intensity at `column`,`row` (0..1) for the bake.
+  - Signature: `fn light_at(&self, column: u32, row: u32) -> f32 {`
+
+- [`draw_queue`](sprites.rs) — Draws `draws`, already sorted, with the atlas and the material.
+  - Signature: `fn draw_queue(atlas: &SpriteAtlas, draws: &mut [SpriteDraw]) {`
+
+#### Internal constants
+
+- [`INSET`](sprites.rs) — Half-texel overhang for sampling the atlas.
+  - Declaration: `const INSET: f32 = 0.5;`
+
+## Light over the scene (`DrawKind::Glow`)
+
+- [`SpriteDraw::glow`](sprites.rs) — Light of a colour over flat quads (`GlowQuad`: four corners and the alpha of each), for the emissive pass. `.hidden_by_scene(own)` marks it so that what the scene draws in front covers it (except the `own` sprite, that of the building it comes from).
+  - Signature: `pub fn glow(key: DrawKey, quads: Vec<GlowQuad>, colour: Color) -> Self {`
+- [`hide_behind_scene`](sprites.rs) — Takes the light off the corners of each marked glow covered by an entity (entity layer) sorted after it: it uses the atlas's cover mask (`SpriteAtlas::cover_of_frame`) and the sprite's band.
+  - Signature: `pub fn hide_behind_scene(atlas: &SpriteAtlas, scene: &[SpriteDraw], glows: &mut [SpriteDraw]) {`

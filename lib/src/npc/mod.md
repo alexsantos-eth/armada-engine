@@ -1,42 +1,42 @@
 # NPC
 
-Este dominio de cliente anima a los personajes de `iso::npc` con las hojas del mono del jugador. Cada personaje lleva la misma contabilidad de animación que el jugador (`PlayerAnimation`: giro suave entre las dieciséis orientaciones, ciclo de caminar por distancia, baile de reposo por tiempo), alimentada con lo que un personaje hace: caminar (también por las gradas), estar parado, izarse a un bloque y caer de uno. De las hojas del jugador usa `walk`, `idle`, `climb` y la pose de caída de `jump`; nunca `swim` ni `flip`.
+This client domain animates the characters of `iso::npc` with the sheets of the player's monkey. Each character keeps the same animation books as the player (`PlayerAnimation`: smooth turning between the sixteen facings, walk cycle by distance, resting dance by time), fed with what a character does: walking (on stairs too), standing, hauling itself up a block and falling off one. From the player's sheets it uses `walk`, `idle`, `climb` and the falling pose of `jump`; never `swim` or `flip`.
 
-No decide nada del deambular: `iso::npc` es la autoridad. El encolado de sus sprites (`Game::collect_npcs`, en `src/game/scene.rs`) necesita el atlas y las sombras horneadas, así que vive con el resto de la escena y dibuja a cada personaje como al jugador: su sombra de suelo, la pose, las sombras que le caen encima y su reflejo. Esa parte se comprueba mirando, con una corrida guionizada sobre el mundo procedural (`armada-visual-check`, poblado de `(267, 204)`).
+It decides nothing about the wandering: `iso::npc` is the authority. Queuing its sprites (`Game::collect_npcs`, in `src/game/scene.rs`) needs the atlas and the baked shadows, so it lives with the rest of the scene and draws each character like the player: its shadow on the ground, the pose, the shadows that fall on it and its reflection. That part is checked by looking, with a scripted run over the procedural world (`armada-visual-check`, village of `(267, 204)`).
 
-Los personajes solo existen en el mundo que se transmite (`Game::streams`): ni el editor ni una escena `blank` los tienen.
+Characters only exist in the streamed world (`Game::streams`): neither the editor nor a `blank` scene have them.
 
-Cada personaje se dibuja con su aspecto (`iso::npc::npc_look`): el tamaño escala la tinta del sprite alrededor de los pies y la sombra de suelo, y el tinte multiplica el dibujo (`SpriteDraw::tinted_by`), también bajo las sombras horneadas. El reflejo en el agua toma el tamaño pero no el tinte.
+Each character is drawn with its look (`iso::npc::npc_look`): the size scales the sprite's ink around the feet and the shadow on the ground, and the tint multiplies the drawing (`SpriteDraw::tinted_by`), also under baked shadows. The reflection in the water takes the size but not the tint.
 
-## Catálogo de API pública
+## Public API
 
 ### `npc_view.rs`
 
-#### Funciones y métodos
+#### Functions and methods
 
-- [`npc_moment`](npc_view.rs) — Lo que un fotograma de `npc` es para la animación del jugador: caminar o reposar en el suelo, el izado sobre un reborde o la caída de un bloque; nunca un salto propio, un nado o una carrera.
-  - Firma: `pub fn npc_moment(npc: &Npc, moved: f64, elapsed_ms: f64) -> PlayerMoment {`
+- [`npc_moment`](npc_view.rs) — What a frame of `npc` is to the player's animation: walking or resting on the ground, hauling up a ledge or falling off a block; never a jump of its own, a swim or a run.
+  - Signature: `pub fn npc_moment(npc: &Npc, moved: f64, elapsed_ms: f64) -> PlayerMoment {`
 
-- [`npc_sheets`](npc_view.rs) — Las hojas de las que se dibuja un personaje: todas las del jugador menos nado y mortal.
-  - Firma: `pub fn npc_sheets(sheets: PlayerSheets) -> PlayerSheets {`
+- [`npc_sheets`](npc_view.rs) — The sheets a character is drawn from: the walk, the idle and the climb ones, and the jump sheet.
+  - Signature: `pub fn npc_sheets(sheets: PlayerSheets) -> PlayerSheets {`
 
-- [`NpcViews::begin`](npc_view.rs) — Marca todas las vistas como no vistas; las que no se dibujen antes de `finish` se sueltan.
-  - Firma: `pub fn begin(&mut self) {`
+- [`NpcViews::begin`](npc_view.rs) — Marks every view unseen; the ones not drawn before [`NpcViews::finish`] are dropped.
+  - Signature: `pub fn begin(&mut self) {`
 
-- [`NpcViews::advance`](npc_view.rs) — Cuenta un fotograma de `npc`, dibujado en `at`, y responde con su pose.
-  - Firma: `pub fn advance( &mut self, npc: &Npc, at: GridPoint, elapsed_ms: f64, sheets: PlayerSheets, ) -> PlayerPose {`
+- [`NpcViews::advance`](npc_view.rs) — Takes one frame of `npc`, drawn at `at`, into account and answers with its pose.
+  - Signature: `pub fn advance( &mut self, npc: &Npc, at: GridPoint, elapsed_ms: f64, sheets: PlayerSheets, ) -> PlayerPose {`
 
-- [`NpcViews::finish`](npc_view.rs) — Suelta la vista de quien no se dibujó desde `begin`.
-  - Firma: `pub fn finish(&mut self) {`
+- [`NpcViews::finish`](npc_view.rs) — Drops the view of whoever was not drawn since [`NpcViews::begin`].
+  - Signature: `pub fn finish(&mut self) {`
 
-- [`coat_color`](npc_view.rs) — El color por el que se multiplica el dibujo de un personaje, a partir de su pelaje `0xRRGGBB`.
-  - Firma: `pub fn coat_color(tint: u32) -> macroquad::color::Color {`
+- [`coat_color`](npc_view.rs) — The colour a character's artwork is multiplied by, from its coat as `0xRRGGBB`.
+  - Signature: `pub fn coat_color(tint: u32) -> macroquad::color::Color {`
 
-- [`scaled_shadow`](npc_view.rs) — La sombra de suelo de un personaje `scale` veces el tamaño del jugador: igual de ancha y honda que su cuerpo, desde el mismo sitio.
-  - Firma: `pub fn scaled_shadow(shadow: PlayerShadow, scale: f64) -> PlayerShadow {`
-- [`hop_phase`](npc_view.rs) — En cuál de las cinco fases del salto está un brinco, `at` del camino (`0` despega, `1` aterriza).
-  - Firma: `pub fn hop_phase(at: f64) -> PlayerJumpPhase {`
+- [`scaled_shadow`](npc_view.rs) — The ground shadow of a character `scale` times the player's size: as wide and as deep as its body.
+  - Signature: `pub fn scaled_shadow(shadow: PlayerShadow, scale: f64) -> PlayerShadow {`
+- [`hop_phase`](npc_view.rs) — Which of the five jump phases a hop is in, `at` of the way through it (`0` takes off, `1` lands).
+  - Signature: `pub fn hop_phase(at: f64) -> PlayerJumpPhase {`
 
-#### Tipos
+#### Types
 
-- [`NpcViews`](npc_view.rs) — La animación de cada personaje dibujado últimamente, por id.
+- [`NpcViews`](npc_view.rs) — The animation of every character drawn lately, by id.

@@ -1,136 +1,136 @@
-# Testbed (cliente)
+# Testbed (client)
 
-Este dominio de cliente corre el juego **desde un archivo de escena** en vez de desde una
-persona al teclado: lee `scene.json`, construye el mundo que describe, conduce al jugador por el
-mismo puerto de entrada que usa el teclado, escribe en PNG los fotogramas que le piden y
-responde con un `report.json`. Las reglas viven en
-[`iso::testbed`](../../crates/iso/src/testbed/mod.md); aquí está el archivo, la ventana y el
-disco. La guía de uso está en [docs/TESTBED.md](../../docs/TESTBED.md).
+This client domain runs the game **from a scene file** instead of from a person at the
+keyboard: it reads `scene.json`, builds the world it describes, drives the player through the
+same input port the keyboard uses, writes the frames it is asked for to PNG and
+answers with a `report.json`. The rules live in
+[`iso::testbed`](../../crates/iso/src/testbed/mod.md); the file, the window and the
+disk are here. The user guide is in [docs/TESTBED.md](../../docs/TESTBED.md).
 
-Se arranca con `--scene <archivo>` en la build nativa (`scripts/run-scene.sh escena/scene.json`),
-que es también lo que elige la ruta `Route::Script`: sin overlay, sin guardado y con el jetpack
-disponible. La build web no tiene argumentos, así que nunca corre una escena.
+It is started with `--scene <file>` in the native build (`scripts/run-scene.sh scene/scene.json`),
+which is also what the `Route::Script` route picks: without overlay, without saving and with the
+jetpack available. The web build has no arguments, so it never runs a scene.
 
-Las hordas y los items sueltos están apagados en las escenas hasta que una da un paso `raid` (`drive.rs`, `take_raid_step`), para que ninguna captura existente cambie. `shelf` y `more` mueven la lista de construir y `row` empieza a colocar una fila; `place`, `cancel` y `turn` son los botones y `hold` mantiene pulsado el de construir. El paso `ail` deja al jugador con un solo estado, para ver su efecto de cámara. Con el editor abierto (`maker`) un paso `raid` no las enciende: `place`, `turn`, `hold` y `cancel` mueven la entidad que se está poniendo.
+Hordes and loose items are off in scenes until one takes a `raid` step (`drive.rs`, `take_raid_step`), so that no existing screenshot changes. `shelf` and `more` move the build list and `row` starts placing a row; `place`, `cancel` and `turn` are the buttons and `hold` keeps the build one pressed. The `ail` step leaves the player with a single ailment, to see its camera effect. With the editor open (`maker`) a `raid` step does not turn them on: `place`, `turn`, `hold` and `cancel` move the entity being placed.
 
-Cuatro decisiones que no son obvias:
+Four decisions that are not obvious:
 
-- **El jugador se conduce por el puerto, no por el teclado.** `ScriptInput` implementa
-  `iso::services::InputService` igual que `MacroquadInput`, así que la física, la animación y el
-  audio no notan la diferencia. Ese es el motivo de que esto funcione donde inyectar eventos en
-  el canvas de macroquad no funciona.
-- **El reloj del fotograma es fijo mientras hay guion** (`SCRIPTED_FRAME_MS`, un paso de la
-  simulación), no lo que midió la ventana. Dos corridas de la misma escena avanzan la simulación,
-  el oleaje, el polvo y las nubes exactamente igual, por rápido que dibujara la máquina.
-- **La captura se toma después de componer la escena**, justo tras `scene_target.present`, de
-  modo que lleva el grado de color de la fase y no lleva overlay.
-- **El informe lista lo que se ve**, no todo lo cargado: los chunks que dibujó el último
-  fotograma (`Game::shown`). Si una edición no entró, el informe dice qué había en esa celda.
+- **The player is driven through the port, not the keyboard.** `ScriptInput` implements
+  `iso::services::InputService` like `MacroquadInput`, so physics, animation and
+  audio do not notice the difference. That is why this works where injecting events into
+  macroquad's canvas does not.
+- **The frame's clock is fixed while there is a script** (`SCRIPTED_FRAME_MS`, one step of the
+  simulation), not what the window measured. Two runs of the same scene advance the simulation,
+  the swell, the dust and the clouds exactly the same, however fast the machine drew.
+- **The screenshot is taken after composing the scene**, right after `scene_target.present`, so
+  it carries the phase's colour grade and no overlay.
+- **The report lists what is seen**, not everything loaded: the chunks the last frame
+  drew (`Game::shown`). When an edit did not go in, the report says what was in that cell.
 
-## Catálogo de API pública
+## Public API
 
 ### `mod.rs`
 
-#### Reexportaciones
+#### Re-exports
 
-- [`advance`, `begin`, `write_shots`](mod.rs) — Abrir la corrida, llevar un fotograma a cabo y escribir sus capturas.
-  - Firma: `pub(crate) use drive::{advance, begin, write_shots};`
-- [`Turn`, `advance_space`, `begin_space`](space_drive.rs) — Una escena de espacio: coloca la nave y lleva cada fotograma del vuelo.
-  - Firma: `pub(crate) use space_drive::{Turn, advance_space, begin_space};`
-- [`ScriptInput`](input.rs) — La entrada de un fotograma guionizado.
-  - Firma: `pub(crate) use input::ScriptInput;`
-- [`ScriptRun`](run.rs) — La corrida en vuelo.
-  - Firma: `pub(crate) use run::ScriptRun;`
-- [`load_scene`, `out_dir`, `scene_path`](mod.rs) — De dónde sale la escena y a dónde va lo que produce.
-  - Firma: `pub(crate) use scene_file::{load_scene, out_dir, scene_path};`
+- [`advance`, `begin`, `write_shots`](mod.rs) — Open the run, carry out a frame and write its screenshots.
+  - Signature: `pub(crate) use drive::{advance, begin, write_shots};`
+- [`Turn`, `advance_space`, `begin_space`](space_drive.rs) — A space scene: it places the ship and carries out each frame of the flight.
+  - Signature: `pub(crate) use space_drive::{Turn, advance_space, begin_space};`
+- [`ScriptInput`](input.rs) — The input of one scripted frame.
+  - Signature: `pub(crate) use input::ScriptInput;`
+- [`ScriptRun`](run.rs) — A scripted run and what it has produced so far.
+  - Signature: `pub(crate) use run::ScriptRun;`
+- [`load_scene`, `out_dir`, `scene_path`](mod.rs) — Where the scene comes from and where what it produces goes.
+  - Signature: `pub(crate) use scene_file::{load_scene, out_dir, scene_path};`
 
 ### `scene_file.rs`
 
-#### Funciones y métodos
+#### Functions and methods
 
-- [`scene_argument`](scene_file.rs) — La escena que nombran unos argumentos: el valor tras `--scene`, o la cola de `--scene=…`.
-  - Firma: `pub(crate) fn scene_argument<'a>(arguments: impl Iterator<Item = &'a String>) -> Option<String> {`
-- [`scene_path`](scene_file.rs) — La escena que le pidieron a este proceso; en web, siempre `None`.
-  - Firma: `pub(crate) fn scene_path() -> Option<PathBuf> {`
-- [`out_dir`](scene_file.rs) — Dónde va la salida: `out` tal cual si es absoluta, y junto al archivo de escena si no.
-  - Firma: `pub(crate) fn out_dir(scene: &Path, out: &str) -> PathBuf {`
-- [`shot_path`](scene_file.rs) — Dónde se escribe una captura, para un nombre que la escena ya validó.
-  - Firma: `pub(crate) fn shot_path(out: &Path, name: &str) -> Option<PathBuf> {`
-- [`load_scene`](scene_file.rs) — Lee la escena y dice qué tiene mal en vez de reventar.
-  - Firma: `pub(crate) fn load_scene(path: &Path) -> Result<Scene, String> {`
+- [`scene_argument`](scene_file.rs) — The scene named by `arguments`, if any: the value after `--scene`, or the tail of `--scene=…`.
+  - Signature: `pub(crate) fn scene_argument<'a>(arguments: impl Iterator<Item = &'a String>) -> Option<String> {`
+- [`scene_path`](scene_file.rs) — The scene this process was asked to run, if it was asked to run one.
+  - Signature: `pub(crate) fn scene_path() -> Option<PathBuf> {`
+- [`out_dir`](scene_file.rs) — Where a run's output goes: `out` as the scene wrote it when it is absolute, and next.
+  - Signature: `pub(crate) fn out_dir(scene: &Path, out: &str) -> PathBuf {`
+- [`shot_path`](scene_file.rs) — Where one shot is written, for a name the scene already had checked.
+  - Signature: `pub(crate) fn shot_path(out: &Path, name: &str) -> Option<PathBuf> {`
+- [`load_scene`](scene_file.rs) — Reads the scene at `path`, saying what is wrong with it rather than panicking.
+  - Signature: `pub(crate) fn load_scene(path: &Path) -> Result<Scene, String> {`
 
-#### Constantes
+#### Constants
 
-- [`SCENE_FLAG`](scene_file.rs) — El argumento que corre una escena (`--scene`).
-  - Declaración: `pub(crate) const SCENE_FLAG: &str = "--scene";`
-- [`REPORT_FILE`](scene_file.rs) — Cómo se llama el informe de una corrida (`report.json`).
-  - Declaración: `pub(crate) const REPORT_FILE: &str = "report.json";`
+- [`SCENE_FLAG`](scene_file.rs) — The argument that runs a scene.
+  - Declaration: `pub(crate) const SCENE_FLAG: &str = "--scene";`
+- [`REPORT_FILE`](scene_file.rs) — What the report of a run is called.
+  - Declaration: `pub(crate) const REPORT_FILE: &str = "report.json";`
 
 ### `input.rs`
 
-#### Tipos
+#### Types
 
-- [`ScriptInput`](input.rs) — La entrada de un fotograma guionizado, entregada por el mismo puerto que el teclado.
-  - Declaración: `pub(crate) struct ScriptInput { pub frame: NormalizedInput }`
+- [`ScriptInput`](input.rs) — The input of a scripted frame, handed over through the same port as the keyboard.
+  - Declaration: `pub(crate) struct ScriptInput { pub frame: NormalizedInput }`
 
 ### `run.rs`
 
-#### Tipos
+#### Types
 
-- [`ScriptRun`](run.rs) — Una corrida en vuelo: los pasos que quedan, a dónde va su salida y lo que tiene que contar.
-  - Declaración: `pub(crate) struct ScriptRun { script, out, written, notes }`
+- [`ScriptRun`](run.rs) — A run in flight: the steps left, where its output goes and what it has to tell.
+  - Declaration: `pub(crate) struct ScriptRun { script, out, written, notes }`
 
-#### Funciones y métodos
+#### Functions and methods
 
-- [`new`](run.rs) — Una corrida de los pasos de una escena escribiendo en `out`.
-  - Firma: `pub(crate) fn new(scene: &Scene, out: PathBuf) -> Self {`
-- [`out`](run.rs) — Dónde se escriben las capturas y el informe de esta corrida.
-  - Firma: `pub(crate) fn out(&self) -> &Path {`
-- [`frame`](run.rs) — El fotograma que toca ahora, anotando lo que el guion tenga que decir de él.
-  - Firma: `pub(crate) fn frame(&mut self, lit: bool) -> ScriptFrame {`
-- [`note`](run.rs) — Anota algo que merece aparecer en el informe.
-  - Firma: `pub(crate) fn note(&mut self, text: String) {`
-- [`wrote`](run.rs) — Anota una captura que llegó al disco.
-  - Firma: `pub(crate) fn wrote(&mut self, name: &str) {`
-- [`report`](run.rs) — El informe de la corrida tal como está, para el estado que el cliente lee del mundo.
-  - Firma: `pub(crate) fn report(&self, player: Option<ReportPlayer>, entities: Vec<ReportEntity>, phase: BakePhase) -> Report {`
-- [`phase_name`](run.rs) — El nombre con el que una escena llama a una fase del día.
-  - Firma: `pub(crate) const fn phase_name(phase: BakePhase) -> &'static str {`
-- [`summary`](run.rs) — La línea que imprime una corrida terminada, para que la terminal diga qué pasó sin abrir el informe.
-  - Firma: `pub(crate) fn summary(report: &Report) -> String {`
-- [`shots_asked`](run.rs) — Las capturas que pide una escena, para anunciarlas antes de correr.
-  - Firma: `pub(crate) fn shots_asked(scene: &Scene) -> Vec<String> {`
+- [`new`](run.rs) — A run of `scene`'s steps writing into `out`.
+  - Signature: `pub(crate) fn new(scene: &Scene, out: PathBuf) -> Self {`
+- [`out`](run.rs) — Where this run's shots and report are written.
+  - Signature: `pub(crate) fn out(&self) -> &Path {`
+- [`frame`](run.rs) — The frame to take now, recording anything the script had to say about it.
+  - Signature: `pub(crate) fn frame(&mut self, lit: bool) -> ScriptFrame {`
+- [`note`](run.rs) — Records something worth reporting.
+  - Signature: `pub(crate) fn note(&mut self, text: String) {`
+- [`wrote`](run.rs) — Records a shot that reached the disk.
+  - Signature: `pub(crate) fn wrote(&mut self, name: &str) {`
+- [`report`](run.rs) — The report of the run as it stands, for the state the client reads off the world.
+  - Signature: `pub(crate) fn report(&self, player: Option<ReportPlayer>, entities: Vec<ReportEntity>, phase: BakePhase) -> Report {`
+- [`phase_name`](run.rs) — The name a report gives a phase of the day.
+  - Signature: `pub(crate) const fn phase_name(phase: BakePhase) -> &'static str {`
+- [`summary`](run.rs) — The one line a finished run prints, so a terminal says what happened without opening the report.
+  - Signature: `pub(crate) fn summary(report: &Report) -> String {`
+- [`shots_asked`](run.rs) — How many shots a scene asks for, so a run can say up front what it is about to write.
+  - Signature: `pub(crate) fn shots_asked(scene: &Scene) -> Vec<String> {`
 
 ### `space_drive.rs`
 
-Pegamento del vuelo (la sesión se carga con GPU), con la decisión pura `turn_after` probada aparte. `app::run` mira primero si la escena trae `space`: si la trae, `loops::run_space_scripted` vuela el guion y, si `land` aterriza la nave, entrega la `ScriptRun` ya empezada a `begin_with` para que el resto de pasos corra en el mundo del planeta (los fotogramas y los pasos cuentan juntos).
+Glue of the flight (the session is loaded with a GPU), with the pure decision `turn_after` tested apart. `app::run` first looks at whether the scene brings `space`: when it does, `loops::run_space_scripted` flies the script and, when `land` lands the ship, hands the already started `ScriptRun` to `begin_with` so that the rest of the steps run in the planet's world (frames and steps count together).
 
-- [`begin_space`](space_drive.rs) — Enciende o apaga el táctil, pone el sistema, el reloj y la nave que pide `space` y anota lo que no se pudo cumplir.
-  - Firma: `pub(crate) fn begin_space(session: &mut SpaceSession, scene: &Scene, setup: &SceneSpace, out: PathBuf) -> ScriptRun {`
-- [`advance_space`](space_drive.rs) — Toma el fotograma que toca: avanza el vuelo con lo que sostiene el guion y dice si hay que dibujarlo (`Frame`, con sus capturas), si aterrizó (`Landed`) o si el guion acabó en el espacio (`Over`, con el informe escrito).
-  - Firma: `pub(crate) fn advance_space(session: &mut SpaceSession, run: &mut ScriptRun) -> Turn {`
+- [`begin_space`](space_drive.rs) — Opens the flight `setup` describes: the touch controls, the system, the clock and the ship.
+  - Signature: `pub(crate) fn begin_space(session: &mut SpaceSession, scene: &Scene, setup: &SceneSpace, out: PathBuf) -> ScriptRun {`
+- [`advance_space`](space_drive.rs) — Takes the frame that is due: it advances the flight with what the script holds and says whether it has to be drawn (`Frame`, with its screenshots), whether it landed (`Landed`) or whether the script ended in space (`Over`, with the report written).
+  - Signature: `pub(crate) fn advance_space(session: &mut SpaceSession, run: &mut ScriptRun) -> Turn {`
 
 ### `drive.rs`
 
-Pegamento con la ventana, el mundo y el disco: sin decisiones propias, se comprueba con una
-corrida real (`scripts/run-scene.sh`), por la excepción de FILE_STRUCTURE para código atado a GPU
+Glue with the window, the world and the disk: without decisions of its own, it is checked with a
+real run (`scripts/run-scene.sh`), by the FILE_STRUCTURE exception for code tied to the GPU
 y E/S.
 
-#### Funciones y métodos
+#### Functions and methods
 
-- [`begin`](drive.rs) — Abre la corrida que describe la escena: fija su luz, construye lo que pide y pone al jugador donde lo quiere.
-  - Firma: `pub(crate) fn begin(game: &mut Game, scene: &Scene, out: PathBuf) {`
-- [`advance`](drive.rs) — Lleva a cabo el fotograma que pide el guion y devuelve la entrada del jugador; `None` termina el proceso con el informe escrito.
-  - Firma: `pub(crate) fn advance(game: &mut Game) -> Option<(NormalizedInput, Vec<String>)> {`
-- [`begin_with`](drive.rs) — Como `begin`, con una corrida que ya dio sus primeros pasos en el espacio.
-  - Firma: `pub(crate) fn begin_with(game: &mut Game, scene: &Scene, run: ScriptRun) {`
-- [`write_shots`](drive.rs) — Escribe las capturas que pidió este fotograma, ya con él en pantalla.
-  - Firma: `pub(crate) fn write_shots(game: &mut Game, names: &[String]) {`
-- [`write_run_shots`](drive.rs) — Lo mismo para una corrida suelta (la del vuelo).
-  - Firma: `pub(crate) fn write_run_shots(run: &mut ScriptRun, names: &[String]) {`
+- [`begin`](drive.rs) — Opens the run `scene` describes: pins its light, frames its camera.
+  - Signature: `pub(crate) fn begin(game: &mut Game, scene: &Scene, out: PathBuf) {`
+- [`advance`](drive.rs) — The frame the script asks for, carried out: the world changed, the player placed.
+  - Signature: `pub(crate) fn advance(game: &mut Game) -> Option<(NormalizedInput, Vec<String>)> {`
+- [`begin_with`](drive.rs) — Opens the world part of `run`, which may already have taken its first steps in space.
+  - Signature: `pub(crate) fn begin_with(game: &mut Game, scene: &Scene, run: ScriptRun) {`
+- [`write_shots`](drive.rs) — Writes the shots this frame asked for, now that the frame is on screen.
+  - Signature: `pub(crate) fn write_shots(game: &mut Game, names: &[String]) {`
+- [`write_run_shots`](drive.rs) — Writes the shots `names` of `run`, now that the frame is on screen.
+  - Signature: `pub(crate) fn write_run_shots(run: &mut ScriptRun, names: &[String]) {`
 
-La cabecera de la escena también reparte herramientas (`tools`, ids que `Toolbelt::give` acepta) además de `carry` y `wallet`.
+The scene's header also hands out tools (`tools`, ids `Toolbelt::give` accepts) besides `carry` and `wallet`.
 
-Los pasos `raid` con `owned` y `guide` tocan los botones de lo construido, o de la nave, que esté al lado y ponen la guía en un paso; en las escenas la guía está apagada hasta entonces. `lesson` enseña un solo gesto con el guante (pide `touch`). Una escena que tale o pique declara sus herramientas en `tools`: el jugador ya no empieza con ninguna.
+`raid` steps with `owned` and `guide` touch the buttons of what is built, or of the ship, next to the player, and set the guide to a step; in scenes the guide is off until then. `lesson` teaches a single gesture with the glove (it asks for `touch`). A scene that fells or mines declares its tools in `tools`: the player no longer starts with any.
 
-El paso `raid` con `give` mete material en la mochila a mitad de escena.
+The `raid` step with `give` puts material in the backpack halfway through a scene.

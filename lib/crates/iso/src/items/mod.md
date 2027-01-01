@@ -1,12 +1,12 @@
 # Items
 
-Este dominio declara lo que el jugador puede cargar (items), las herramientas que recolectan y las reglas que dicen qué entidad del mundo da qué al recolectarla. Es el contenido de `data/items.json` (`schemaVersion` 1), validado contra el catálogo de entidades al cargar: un blueprint que el catálogo no tiene, un blueprint en dos reglas, un personaje (`npc`) como objetivo o un item que no está declarado son errores de carga.
+This domain declares what the player can carry (items), the tools that harvest and the rules that say which entity of the world gives what when harvested. It is the content of `data/items.json` (`schemaVersion` 1), validated against the entity catalog on load: a blueprint the catalog lacks, a blueprint in two rules, a character (`npc`) as a target or an undeclared item are load errors.
 
-Las herramientas siguen la tabla de niveles del GDD (`TOOL_SPEED_TENTHS`: x1, x2, x3.5, x6, x10, x18, x35, x60, x100, x500). Una regla con `tool` pide una herramienta de ese tipo de nivel `tier` o mayor; una regla sin `tool` se recolecta a mano (nivel 0, velocidad x1). La velocidad se expresa en décimas enteras para que la simulación siga siendo determinista sin flotantes.
+Tools follow the GDD's tier table (`TOOL_SPEED_TENTHS`: x1, x2, x3.5, x6, x10, x18, x35, x60, x100, x500). A rule with `tool` asks for a tool of that kind of tier `tier` or higher; a rule without `tool` is harvested by hand (tier 0, speed x1). Speed is given in whole tenths so that the simulation stays deterministic without floats.
 
-El dominio no guarda nada ni conoce el inventario: es catálogo puro. El inventario vive en `iso::inventory` y la recolección en `iso::harvest`.
+The domain keeps nothing and does not know the inventory: it is a pure catalog. The inventory lives in `iso::inventory` and harvesting in `iso::harvest`.
 
-## Formato de `items.json`
+## Format of `items.json`
 
 ```json
 {
@@ -21,83 +21,83 @@ El dominio no guarda nada ni conoce el inventario: es catálogo puro. El inventa
 }
 ```
 
-- `stack`: unidades máximas por slot (≥ 1). `rarity`: `common`, `uncommon`, `rare`, `epic` o `legendary`. `pieces`: los nombres de pieza del kit (`iso::debris`) que representan al item cuando lo que lo da se rompe: esas piezas quedan flotando como los items que se recogen. `color` (opcional): seis dígitos hex, el color de las astillas que suelta un golpe sobre lo que lo da (`ItemDef::color`).
-- `loose` (de un item, opcional): `surfaces` y `weight`, para que aparezca suelto por el terreno (`iso::drops::Forage`).
-- `kind`: `axe`, `pickaxe`, `net` o `hammer` (el mazo desguaza trofeos y ruinas). `upgrade` (opcional): `to` (la siguiente herramienta de su familia, de más nivel), `coins` y `needs` (materiales); un taller la forja con `iso::economy::upgrade_tool` (`ToolUpgrade`, error `InvalidUpgrade`). Casi toda entidad con piezas recolectables tiene una regla: cada item de una regla debe tener una pieza `collect` en la entidad (lo comprueba un test), y lo que el jugador puede construir nunca da más de lo que cuesta. `tier`: `1..=10`. `perk` (opcional): `area` (tala con el objetivo a sus vecinos de la misma familia), `double` (duplica lo que da cada recolección de su familia) `magnet` (el imán de los montones alcanza el doble) o `thrift` (construir y subir de nivel cuesta tres cuartos). Surte efecto con solo llevar la herramienta; el detalle está en `iso::harvest::perks`.
-- `ticks`: trabajo a mano, en ticks fijos (20 por segundo); una herramienta de nivel `n` lo divide por su multiplicador.
-- Los nombres no llevan tildes: la fuente por defecto de Macroquad no las dibuja.
+- `stack`: most units per slot (≥ 1). `rarity`: `common`, `uncommon`, `rare`, `epic` or `legendary`. `pieces`: the kit piece names (`iso::debris`) that stand for the item when what gives it breaks: those pieces stay floating as the items to pick up. `color` (optional): six hex digits, the colour of the chips a strike on what gives it lets fly (`ItemDef::color`).
+- `loose` (of an item, optional): `surfaces` and `weight`, so that it appears loose over the terrain (`iso::drops::Forage`).
+- `kind`: `axe`, `pickaxe`, `net` or `hammer` (the mallet breaks up trophies and ruins). `upgrade` (optional): `to` (the next tool of its family, of a higher tier), `coins` and `needs` (materials); a workshop forges it with `iso::economy::upgrade_tool` (`ToolUpgrade`, error `InvalidUpgrade`). Almost every entity with collectable pieces has a rule: each item of a rule must have a `collect` piece in the entity (a test checks it), and what the player can build never gives more than it costs. `tier`: `1..=10`. `perk` (optional): `area` (fells the target's neighbours of the same family with it), `double` (doubles what each harvest of its family gives), `magnet` (the magnet of the heaps reaches twice as far) or `thrift` (building and levelling up cost three quarters). It works just by carrying the tool; the detail is in `iso::harvest::perks`.
+- `ticks`: work by hand, in fixed ticks (20 per second); a tool of tier `n` divides it by its multiplier.
+- Names carry no accents: Macroquad's default font does not draw them.
 
-## Catálogo de API pública
+## Public API
 
 ### `catalog.rs`
 
-#### Funciones y métodos
+#### Functions and methods
 
-- [`tool_speed_tenths`](catalog.rs) — Velocidad de recolección de un nivel, en décimas de la velocidad a mano; el nivel 0 es la mano y un nivel mayor que 10 vale como 10.
-  - Firma: `pub fn tool_speed_tenths(tier: u8) -> u32 {`
-- [`parse_items`](catalog.rs) — Parsea y valida el contenido de items contra el catálogo de entidades que nombran sus reglas.
-  - Firma: `pub fn parse_items(json: &str, entities: &EntityCatalog) -> Result<ItemCatalog, ItemsError> {`
-- [`ItemCatalog::item`](catalog.rs) — El item con ese id.
-  - Firma: `pub fn item(&self, id: &str) -> Option<&ItemDef> {`
-- [`ItemCatalog::item_ids`](catalog.rs) — Los ids de todos los items, ordenados (el cliente carga un icono por cada uno para el HUD nativo).
-  - Firma: `pub fn item_ids(&self) -> Vec<&str> {`
-- [`ItemCatalog::tool`](catalog.rs) — La herramienta con ese id.
-  - Firma: `pub fn tool(&self, id: &str) -> Option<&ToolDef> {`
-- [`ItemCatalog::starting_tools`](catalog.rs) — Las herramientas con que aterriza un jugador nuevo, en orden de archivo. Hoy ninguna: la lista está vacía y las primeras se compran en la herrería.
-  - Firma: `pub fn starting_tools(&self) -> &[String] {`
-- [`ItemCatalog::harvest_rule`](catalog.rs) — Cómo se recolecta una entidad de ese blueprint, si se puede.
-  - Firma: `pub fn harvest_rule(&self, blueprint: &str) -> Option<&HarvestRule> {`
-- [`ItemCatalog::dismantles`](catalog.rs) — Declara qué devuelve un blueprint que construye el jugador cuando lo destruye (`HarvestRule::built`); nadie lo recolecta, y sustituye a la regla que tuviera.
-- [`ItemDef::color`](catalog.rs) — El color de sus astillas como `0xRRGGBB`, si declara uno.
-  - Firma: `pub fn color(&self) -> Option<u32> {`
-- [`ItemRarity::slot_piece`](catalog.rs) — El nombre de la pieza del hueco del kit: `slot` para común, `slot_<nombre>` para el resto.
-  - Firma: `pub fn slot_piece(self) -> &'static str {`
-- [`ItemRarity::label_key`](catalog.rs) — La clave i18n de su nombre (`rarity.common`…), que la tarjeta de la mochila traduce.
-  - Firma: `pub fn label_key(self) -> &'static str {`
-- [`ItemRarity::spark_tones`](catalog.rs) — Los tres tonos de las chispas que lanza al recogerse (cara alta, izquierda, derecha), en versión viva.
-  - Firma: `pub fn spark_tones(self) -> [u32; 3] {`
-- [`ItemRarity::chime_intervals`](catalog.rs) — Los semitonos sobre la nota del tintineo de recogida de las notas que gana, tocadas como arpegio a continuación.
-  - Firma: `pub fn chime_intervals(self) -> &'static [i32] {`
-- [`ItemDef::label`](catalog.rs) — Su nombre en el idioma actual; el `name` del catálogo si ninguna traducción lo tiene.
-  - Firma: `pub fn label(&self) -> String {`
-- [`ToolDef::label`](catalog.rs) — Su nombre en el idioma actual; el `name` del catálogo si ninguna traducción lo tiene.
-  - Firma: `pub fn label(&self) -> String {`
-- [`ItemCatalog::tool_ids`](catalog.rs) — El id de todas las herramientas, ordenados.
-  - Firma: `pub fn tool_ids(&self) -> Vec<&str> {`
-- [`ItemCatalog::first_tool`](catalog.rs) — La herramienta más simple de una familia: la de menor nivel (la primera por id entre iguales).
-  - Firma: `pub fn first_tool(&self, kind: ToolKind) -> Option<&ToolDef> {`
+- [`tool_speed_tenths`](catalog.rs) — Gathering speed of `tier`, in tenths of the bare-hand speed; tier 0 is bare hands.
+  - Signature: `pub fn tool_speed_tenths(tier: u8) -> u32 {`
+- [`parse_items`](catalog.rs) — Parses and validates the item content against the entity catalog its rules name.
+  - Signature: `pub fn parse_items(json: &str, entities: &EntityCatalog) -> Result<ItemCatalog, ItemsError> {`
+- [`ItemCatalog::item`](catalog.rs) — The item with `id`.
+  - Signature: `pub fn item(&self, id: &str) -> Option<&ItemDef> {`
+- [`ItemCatalog::item_ids`](catalog.rs) — The ids of every item, sorted (the client loads one icon for each for the native HUD).
+  - Signature: `pub fn item_ids(&self) -> Vec<&str> {`
+- [`ItemCatalog::tool`](catalog.rs) — The tool with `id`.
+  - Signature: `pub fn tool(&self, id: &str) -> Option<&ToolDef> {`
+- [`ItemCatalog::starting_tools`](catalog.rs) — The tools a new player lands with, in file order. None today: the list is empty and the first ones are bought at the smithy.
+  - Signature: `pub fn starting_tools(&self) -> &[String] {`
+- [`ItemCatalog::harvest_rule`](catalog.rs) — How entities of `blueprint` are gathered, if they can be.
+  - Signature: `pub fn harvest_rule(&self, blueprint: &str) -> Option<&HarvestRule> {`
+- [`ItemCatalog::dismantles`](catalog.rs) — Declares what a blueprint built by the player gives back when they destroy it (`HarvestRule::built`); nobody harvests it, and it replaces the rule it had.
+- [`ItemDef::color`](catalog.rs) — The colour of its chips as `0xRRGGBB`, if it declares one.
+  - Signature: `pub fn color(&self) -> Option<u32> {`
+- [`ItemRarity::slot_piece`](catalog.rs) — The name the kit's slot piece carries: `slot` for common, `slot_<name>` for the rest.
+  - Signature: `pub fn slot_piece(self) -> &'static str {`
+- [`ItemRarity::label_key`](catalog.rs) — The i18n key of its name (`rarity.common`…), which the backpack's card translates.
+  - Signature: `pub fn label_key(self) -> &'static str {`
+- [`ItemRarity::spark_tones`](catalog.rs) — The three tones of the sparks it throws when picked up (lit top, left side, right side), vivid versions.
+  - Signature: `pub fn spark_tones(self) -> [u32; 3] {`
+- [`ItemRarity::chime_intervals`](catalog.rs) — The semitones above the pickup chime's own note of the notes it gains, played as an arpeggio after it.
+  - Signature: `pub fn chime_intervals(self) -> &'static [i32] {`
+- [`ItemDef::label`](catalog.rs) — Its name in the current language; the catalog's own `name` when no translation has it.
+  - Signature: `pub fn label(&self) -> String {`
+- [`ToolDef::label`](catalog.rs) — Its name in the current language; the catalog's own `name` when no translation has it.
+  - Signature: `pub fn label(&self) -> String {`
+- [`ItemCatalog::tool_ids`](catalog.rs) — Every tool's id, sorted.
+  - Signature: `pub fn tool_ids(&self) -> Vec<&str> {`
+- [`ItemCatalog::first_tool`](catalog.rs) — The simplest tool of a family: the lowest tier (the first by id among equals).
+  - Signature: `pub fn first_tool(&self, kind: ToolKind) -> Option<&ToolDef> {`
 
-#### Constantes
+#### Constants
 
-- [`ITEMS_SCHEMA_VERSION`](catalog.rs) — El esquema de `items.json` que acepta el parser.
-  - Declaración: `pub const ITEMS_SCHEMA_VERSION: u32 = 1;`
-- [`MAX_TOOL_TIER`](catalog.rs) — El último nivel de la progresión de herramientas.
-  - Declaración: `pub const MAX_TOOL_TIER: u8 = 10;`
-- [`TOOL_SPEED_TENTHS`](catalog.rs) — Velocidad de cada nivel en décimas de la velocidad a mano (índice 0 = nivel 1), según la tabla del GDD.
-  - Declaración: `pub const TOOL_SPEED_TENTHS: [u32; MAX_TOOL_TIER as usize] = [10, 20, 35, 60, 100, 180, 350, 600, 1000, 5000];`
+- [`ITEMS_SCHEMA_VERSION`](catalog.rs) — The item content schema this parser accepts.
+  - Declaration: `pub const ITEMS_SCHEMA_VERSION: u32 = 1;`
+- [`MAX_TOOL_TIER`](catalog.rs) — Highest tool tier, the last level of the tool progression.
+  - Declaration: `pub const MAX_TOOL_TIER: u8 = 10;`
+- [`TOOL_SPEED_TENTHS`](catalog.rs) — Gathering speed of each tool tier, in tenths of the bare-hand speed (tier 1 is index 0).
+  - Declaration: `pub const TOOL_SPEED_TENTHS: [u32; MAX_TOOL_TIER as usize] = [10, 20, 35, 60, 100, 180, 350, 600, 1000, 5000];`
 
-#### Tipos
+#### Types
 
-- [`ItemRarity`](catalog.rs) — Rareza de un item (`Common`, `Uncommon`, `Rare`, `Epic`, `Legendary`); decide su banda de precio y el color de su casilla (`slot_piece`).
-  - Declaración: `pub enum ItemRarity { Common, Uncommon, Rare, Epic, Legendary }`
-- [`ToolUpgrade`](catalog.rs) — Lo que pide un taller para convertir una herramienta en la siguiente: `to`, `coins` y `needs`.
-  - Declaración: `pub struct ToolUpgrade { pub to: String, pub coins: u32, pub needs: Vec<HarvestYield> }`
-- [`ToolPerk`](catalog.rs) — Lo que hace una herramienta además de recolectar más rápido: `Area`, `Double`, `Magnet` o `Thrift`; `key` da la palabra de su traducción.
-  - Declaración: `pub enum ToolPerk { Area, Double, Magnet, Thrift }`
-- [`ToolDef::perk_label`](catalog.rs) — Su perk en el idioma actual, si lo tiene.
-  - Firma: `pub fn perk_label(&self) -> Option<String> {`
+- [`ItemRarity`](catalog.rs) — How rare an item is, which decides its price band in the economy and the colour of its slot.
+  - Declaration: `pub enum ItemRarity { Common, Uncommon, Rare, Epic, Legendary }`
+- [`ToolUpgrade`](catalog.rs) — What a workshop asks to turn a tool into the next of its family.
+  - Declaration: `pub struct ToolUpgrade { pub to: String, pub coins: u32, pub needs: Vec<HarvestYield> }`
+- [`ToolPerk`](catalog.rs) — What a tool does besides harvesting faster: `Area`, `Double`, `Magnet` or `Thrift`; `key` gives the word of its translation.
+  - Declaration: `pub enum ToolPerk { Area, Double, Magnet, Thrift }`
+- [`ToolDef::perk_label`](catalog.rs) — Its perk in the current language, if it has one.
+  - Signature: `pub fn perk_label(&self) -> Option<String> {`
 
-- [`ToolKind`](catalog.rs) — Familia de una herramienta; una regla pide una.
-  - Declaración: `pub enum ToolKind { Axe, Pickaxe, Net, Hammer, Gadget }`
-- [`ItemDef`](catalog.rs) — Un item cargable: id, nombre visible, tope por slot y rareza.
-  - Declaración: `pub struct ItemDef { pub id: String, pub name: String, pub stack: u32, pub rarity: ItemRarity }`
-- [`ToolDef`](catalog.rs) — Una herramienta: equipo aparte de los slots.
-  - Declaración: `pub struct ToolDef { pub id: String, pub name: String, pub kind: ToolKind, pub tier: u8, pub perk: Option<ToolPerk> }`
-- [`HarvestYield`](catalog.rs) — Unidades de un item que da una recolección.
-  - Declaración: `pub struct HarvestYield { pub item: String, pub amount: u32 }`
-- [`HarvestRule`](catalog.rs) — Cómo se recolecta una entidad: herramienta (o `None`, a mano), nivel mínimo, trabajo en ticks a mano y lo que da y si lleva el icono de la mano (`marked`) o solo dice lo que devuelve algo del jugador, que nadie recolecta (`built`: lo construido y la nave estrellada).
-  - Declaración: `pub struct HarvestRule { pub tool: Option<ToolKind>, pub tier: u8, pub ticks: u32, pub yields: Vec<HarvestYield> }`
-- [`ItemCatalog`](catalog.rs) — El contenido validado; las búsquedas son por id, nunca por orden de `HashMap`.
-  - Declaración: `pub struct ItemCatalog { ... }`
-- [`ItemsError`](catalog.rs) — Todo lo que el contenido puede declarar mal: JSON ilegible, esquema no soportado, ids vacíos o repetidos, `stack` 0, nivel fuera de tabla (o una regla a mano con nivel), herramienta inicial no declarada, blueprint desconocido, repetido o que es un personaje, item desconocido, rendimiento vacío o 0, trabajo 0, color que no son seis dígitos hex.
-  - Declaración: `pub enum ItemsError { ... }`
+- [`ToolKind`](catalog.rs) — The family a tool belongs to; a harvest rule asks for one.
+  - Declaration: `pub enum ToolKind { Axe, Pickaxe, Net, Hammer, Gadget }`
+- [`ItemDef`](catalog.rs) — A carriable item: id, visible name, limit per slot and rarity.
+  - Declaration: `pub struct ItemDef { pub id: String, pub name: String, pub stack: u32, pub rarity: ItemRarity }`
+- [`ToolDef`](catalog.rs) — One tool: equipment kept apart from the inventory slots.
+  - Declaration: `pub struct ToolDef { pub id: String, pub name: String, pub kind: ToolKind, pub tier: u8, pub perk: Option<ToolPerk> }`
+- [`HarvestYield`](catalog.rs) — Units of one item a harvest gives.
+  - Declaration: `pub struct HarvestYield { pub item: String, pub amount: u32 }`
+- [`HarvestRule`](catalog.rs) — How an entity is harvested: tool (or `None`, by hand), minimum tier, work in ticks by hand, what it gives, and whether it carries the hand icon (`marked`) or only says what something of the player's gives back, which nobody harvests (`built`: what is built and the crashed ship).
+  - Declaration: `pub struct HarvestRule { pub tool: Option<ToolKind>, pub tier: u8, pub ticks: u32, pub yields: Vec<HarvestYield> }`
+- [`ItemCatalog`](catalog.rs) — The validated content; lookups are by id, never by `HashMap` order.
+  - Declaration: `pub struct ItemCatalog { ... }`
+- [`ItemsError`](catalog.rs) — Everything the content can declare wrong: unreadable JSON, unsupported schema, empty or repeated ids, `stack` 0, a tier off the table (or a rule by hand with a tier), an undeclared starting tool, a blueprint unknown, repeated or that is a character, an unknown item, an empty or 0 yield, work 0, a colour that is not six hex digits.
+  - Declaration: `pub enum ItemsError { ... }`

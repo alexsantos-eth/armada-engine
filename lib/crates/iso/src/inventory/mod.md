@@ -1,99 +1,99 @@
 # Inventory
 
-Este dominio modela lo que el jugador lleva encima: una fila fija de slots (`Inventory`), cada uno con una pila de un solo item, y un cinturón de herramientas (`Toolbelt`) aparte de los slots. La separación sigue al GDD: al morir se pierden los recursos de los slots y se conservan las herramientas.
+This domain models what the player carries: a fixed row of slots (`Inventory`), each with a stack of a single item, and a tool belt (`Toolbelt`) apart from the slots. The split follows the GDD: on death the resources in the slots are lost and the tools are kept.
 
-`Carried` agrupa las dos cosas y es lo que se guarda: su parte en `systems.inventory` del guardado (`INVENTORY_PART`, versión `INVENTORY_PART_VERSION`), al lado de la parte `world` de la semilla. El estado no vive como campos de `World`: cada sistema escribe y lee su parte versionada. Al reabrir, un item o herramienta que el catálogo ya no declara se descarta y se informa; una pila por encima del tope de su item se recorta.
+`Carried` groups both and is what is saved: its part in `systems.inventory` of the save (`INVENTORY_PART`, version `INVENTORY_PART_VERSION`), next to the seed's `world` part. The state does not live as fields of `World`: each system writes and reads its own versioned part. On reopening, an item or tool the catalog no longer declares is discarded and reported; a stack above its item's limit is trimmed.
 
-El inventario no decide qué se recolecta ni cuándo: eso es `iso::harvest`. Las pilas se rellenan antes de abrir slots vacíos y se vacían desde el último slot.
+The inventory does not decide what is harvested or when: that is `iso::harvest`. Stacks are filled before opening empty slots and emptied from the last slot.
 
-## Catálogo de API pública
+## Public API
 
 ### `slots.rs`
 
-#### Funciones y métodos
+#### Functions and methods
 
-- [`Inventory::new`](slots.rs) — Un inventario vacío de `capacity` slots.
-  - Firma: `pub fn new(capacity: usize) -> Self {`
-- [`Inventory::restore`](slots.rs) — Reconstruye un inventario guardado: pierde las pilas fuera de la capacidad, vacía (y devuelve) las de items que el catálogo no tiene y recorta las que exceden su tope.
-  - Firma: `pub fn restore( capacity: usize, saved: Vec<Option<ItemStack>>, items: &ItemCatalog, ) -> (Self, Vec<String>) {`
-- [`Inventory::capacity`](slots.rs) — Número de slots.
-  - Firma: `pub fn capacity(&self) -> usize {`
-- [`Inventory::slots`](slots.rs) — Los slots en orden.
-  - Firma: `pub fn slots(&self) -> &[Option<ItemStack>] {`
-- [`Inventory::count`](slots.rs) — Unidades de un item sumando todos los slots.
-  - Firma: `pub fn count(&self, item: &str) -> u32 {`
-- [`Inventory::add`](slots.rs) — Guarda hasta `amount` unidades (primero completa pilas, luego abre slots) y devuelve lo que no cupo; un item que el catálogo no tiene nunca cabe.
-  - Firma: `pub fn add(&mut self, item: &str, amount: u32, items: &ItemCatalog) -> u32 {`
-- [`Inventory::add_with_slots`](slots.rs) — Variante interna que informa el índice y las unidades depositadas en cada slot.
-- [`Inventory::fits`](slots.rs) — Si todos los rendimientos caben a la vez.
-  - Firma: `pub fn fits(&self, yields: &[HarvestYield], items: &ItemCatalog) -> bool {`
-- [`Inventory::take`](slots.rs) — Saca unidades desde el último slot; si no hay suficientes no saca nada.
-  - Firma: `pub fn take(&mut self, item: &str, amount: u32) -> bool {`
+- [`Inventory::new`](slots.rs) — An empty inventory of `capacity` slots.
+  - Signature: `pub fn new(capacity: usize) -> Self {`
+- [`Inventory::restore`](slots.rs) — Rebuilds a saved inventory: it loses the stacks beyond the capacity, empties (and returns) those of items the catalog does not have and trims those over their limit.
+  - Signature: `pub fn restore( capacity: usize, saved: Vec<Option<ItemStack>>, items: &ItemCatalog, ) -> (Self, Vec<String>) {`
+- [`Inventory::capacity`](slots.rs) — Number of slots.
+  - Signature: `pub fn capacity(&self) -> usize {`
+- [`Inventory::slots`](slots.rs) — The slots in order.
+  - Signature: `pub fn slots(&self) -> &[Option<ItemStack>] {`
+- [`Inventory::count`](slots.rs) — Units of `item` across every slot.
+  - Signature: `pub fn count(&self, item: &str) -> u32 {`
+- [`Inventory::add`](slots.rs) — Puts up to `amount` units of `item` away, topping up its stacks before opening empty slots.
+  - Signature: `pub fn add(&mut self, item: &str, amount: u32, items: &ItemCatalog) -> u32 {`
+- [`Inventory::add_with_slots`](slots.rs) — Like [Self::add], reporting each slot and the number of units that went into it.
+- [`Inventory::fits`](slots.rs) — Whether every one of `yields` fits at once.
+  - Signature: `pub fn fits(&self, yields: &[HarvestYield], items: &ItemCatalog) -> bool {`
+- [`Inventory::take`](slots.rs) — Takes `amount` units of `item`, from the last slots first, and says whether there were enough.
+  - Signature: `pub fn take(&mut self, item: &str, amount: u32) -> bool {`
 
-#### Constantes
+#### Constants
 
-- [`STARTING_SLOTS`](slots.rs) — Slots con que aterriza el jugador, antes de que un traje sume bolsillos.
-  - Declaración: `pub const STARTING_SLOTS: usize = 12;`
+- [`STARTING_SLOTS`](slots.rs) — Slots a player lands with, before any suit adds pockets.
+  - Declaration: `pub const STARTING_SLOTS: usize = 12;`
 
-#### Tipos
+#### Types
 
-- [`ItemStack`](slots.rs) — Unidades de un item en un slot.
-  - Declaración: `pub struct ItemStack { pub item: String, pub count: u32 }`
-- [`Inventory`](slots.rs) — Fila fija de slots; un slot vacío es `None`.
-  - Declaración: `pub struct Inventory { ... }`
+- [`ItemStack`](slots.rs) — Units of one item in one slot.
+  - Declaration: `pub struct ItemStack { pub item: String, pub count: u32 }`
+- [`Inventory`](slots.rs) — A fixed row of slots; an empty slot is `None`.
+  - Declaration: `pub struct Inventory { ... }`
 
 ### `toolbelt.rs`
 
-#### Funciones y métodos
+#### Functions and methods
 
-- [`Toolbelt::starting`](toolbelt.rs) — Las herramientas iniciales del catálogo (`startingTools`).
-  - Firma: `pub fn starting(items: &ItemCatalog) -> Self {`
-- [`Toolbelt::restore`](toolbelt.rs) — Reconstruye un cinturón guardado y devuelve las herramientas que el catálogo ya no declara.
-  - Firma: `pub fn restore(saved: Vec<String>, items: &ItemCatalog) -> (Self, Vec<String>) {`
-- [`Toolbelt::tools`](toolbelt.rs) — Los ids de las herramientas que lleva, en el orden en que las ganó.
-  - Firma: `pub fn tools(&self) -> &[String] {`
-- [`Toolbelt::take`](toolbelt.rs) — Quita una unidad de la herramienta y dice si la había (al mejorarla).
-  - Firma: `pub fn take(&mut self, id: &str) -> bool {`
-- [`Toolbelt::give`](toolbelt.rs) — Añade una herramienta y dice si era nueva y está declarada.
-  - Firma: `pub fn give(&mut self, id: &str, items: &ItemCatalog) -> bool {`
-- [`Toolbelt::best`](toolbelt.rs) — La mejor herramienta que lleva de un tipo (nivel más alto; entre iguales, la primera que ganó): la que el jugador empuña.
-  - Firma: `pub fn best<'a>(&self, kind: ToolKind, items: &'a ItemCatalog) -> Option<&'a ToolDef> {`
-- [`Toolbelt::best_tier`](toolbelt.rs) — El nivel más alto que lleva de un tipo.
-  - Firma: `pub fn best_tier(&self, kind: ToolKind, items: &ItemCatalog) -> Option<u8> {`
-- [`Toolbelt::has_perk`](toolbelt.rs) — Si lleva una herramienta con ese perk (de una familia, o de cualquiera con `None`).
-  - Firma: `pub fn has_perk(&self, perk: ToolPerk, kind: Option<ToolKind>, items: &ItemCatalog) -> bool {`
+- [`Toolbelt::starting`](toolbelt.rs) — The tools a new player lands with.
+  - Signature: `pub fn starting(items: &ItemCatalog) -> Self {`
+- [`Toolbelt::restore`](toolbelt.rs) — Rebuilds a saved toolbelt, forgetting the tools the catalog lacks and returning their ids.
+  - Signature: `pub fn restore(saved: Vec<String>, items: &ItemCatalog) -> (Self, Vec<String>) {`
+- [`Toolbelt::tools`](toolbelt.rs) — The carried tool ids, once per unit.
+  - Signature: `pub fn tools(&self) -> &[String] {`
+- [`Toolbelt::take`](toolbelt.rs) — Removes one unit of the tool `id`, and says whether there was one.
+  - Signature: `pub fn take(&mut self, id: &str) -> bool {`
+- [`Toolbelt::give`](toolbelt.rs) — Adds one unit of the tool `id`, and says whether the catalog declares it.
+  - Signature: `pub fn give(&mut self, id: &str, items: &ItemCatalog) -> bool {`
+- [`Toolbelt::best`](toolbelt.rs) — The best tool carried of `kind`: the highest tier, the one gained first among equals.
+  - Signature: `pub fn best<'a>(&self, kind: ToolKind, items: &'a ItemCatalog) -> Option<&'a ToolDef> {`
+- [`Toolbelt::best_tier`](toolbelt.rs) — The highest tier carried of `kind`.
+  - Signature: `pub fn best_tier(&self, kind: ToolKind, items: &ItemCatalog) -> Option<u8> {`
+- [`Toolbelt::has_perk`](toolbelt.rs) — Whether a carried tool of `kind` has `perk`; `None` for `kind` asks any family.
+  - Signature: `pub fn has_perk(&self, perk: ToolPerk, kind: Option<ToolKind>, items: &ItemCatalog) -> bool {`
 
-- [`Toolbelt::count`](toolbelt.rs) — Cuántas unidades de la herramienta `id` se llevan.
-  - Firma: `pub fn count(&self, id: &str) -> u32 {`
-- [`Toolbelt::owned`](toolbelt.rs) — Las herramientas distintas que se llevan con cuántas de cada una, en el orden en que se ganó cada una.
-  - Firma: `pub fn owned(&self) -> Vec<(&str, u32)> {`
+- [`Toolbelt::count`](toolbelt.rs) — How many units of the tool `id` are carried.
+  - Signature: `pub fn count(&self, id: &str) -> u32 {`
+- [`Toolbelt::owned`](toolbelt.rs) — The distinct tools carried with how many of each, in the order each was first gained.
+  - Signature: `pub fn owned(&self) -> Vec<(&str, u32)> {`
 
-#### Tipos
+#### Types
 
-- [`Toolbelt`](toolbelt.rs) — Las herramientas que lleva el jugador; nunca se pierden al morir.
-  - Declaración: `pub struct Toolbelt { ... }`
+- [`Toolbelt`](toolbelt.rs) — The carried tools, one id per unit, in the order they were gained.
+  - Declaration: `pub struct Toolbelt { ... }`
 
 ### `part.rs`
 
-#### Funciones y métodos
+#### Functions and methods
 
-- [`Carried::starting`](part.rs) — Lo que trae un jugador nuevo: slots vacíos y las herramientas iniciales.
-  - Firma: `pub fn starting(capacity: usize, items: &ItemCatalog) -> Self {`
-- [`with_carried`](part.rs) — `systems` con la parte del inventario escrita; las demás partes quedan como estaban.
-  - Firma: `pub fn with_carried(mut systems: serde_json::Value, carried: &Carried) -> serde_json::Value {`
-- [`saved_carried`](part.rs) — Lo que registra el guardado, o `None` si es anterior a la parte o de otra versión.
-  - Firma: `pub fn saved_carried( systems: &serde_json::Value, capacity: usize, items: &ItemCatalog, ) -> Option<RestoredCarried> {`
+- [`Carried::starting`](part.rs) — What a new player lands with: empty slots and the starting tools.
+  - Signature: `pub fn starting(capacity: usize, items: &ItemCatalog) -> Self {`
+- [`with_carried`](part.rs) — `systems` with the inventory part written into it; other parts are kept as they are.
+  - Signature: `pub fn with_carried(mut systems: serde_json::Value, carried: &Carried) -> serde_json::Value {`
+- [`saved_carried`](part.rs) — The load a save's `systems` records, in an inventory of `capacity` slots.
+  - Signature: `pub fn saved_carried( systems: &serde_json::Value, capacity: usize, items: &ItemCatalog, ) -> Option<RestoredCarried> {`
 
-#### Constantes
+#### Constants
 
-- [`INVENTORY_PART`](part.rs) — La clave de la parte dentro de `systems`.
-  - Declaración: `pub const INVENTORY_PART: &str = "inventory";`
-- [`INVENTORY_PART_VERSION`](part.rs) — La versión de la parte que escribe y lee este motor.
-  - Declaración: `pub const INVENTORY_PART_VERSION: u32 = 1;`
+- [`INVENTORY_PART`](part.rs) — The key of the inventory's part inside a save's `systems`.
+  - Declaration: `pub const INVENTORY_PART: &str = "inventory";`
+- [`INVENTORY_PART_VERSION`](part.rs) — The version of the inventory part this engine writes and reads.
+  - Declaration: `pub const INVENTORY_PART_VERSION: u32 = 1;`
 
-#### Tipos
+#### Types
 
-- [`Carried`](part.rs) — Todo lo que lleva el jugador: inventario y cinturón.
-  - Declaración: `pub struct Carried { pub inventory: Inventory, pub toolbelt: Toolbelt }`
-- [`RestoredCarried`](part.rs) — Lo leído de un guardado y los ids que tuvo que dejar fuera.
-  - Declaración: `pub struct RestoredCarried { pub carried: Carried, pub dropped: Vec<String> }`
+- [`Carried`](part.rs) — Everything the player carries.
+  - Declaration: `pub struct Carried { pub inventory: Inventory, pub toolbelt: Toolbelt }`
+- [`RestoredCarried`](part.rs) — A carried load read back from a save, with the ids it had to leave out.
+  - Declaration: `pub struct RestoredCarried { pub carried: Carried, pub dropped: Vec<String> }`

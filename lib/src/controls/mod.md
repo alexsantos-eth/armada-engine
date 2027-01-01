@@ -1,40 +1,40 @@
 # Controls
 
-Este dominio de cliente decide **qué botón hace qué**. El resto del juego no pregunta por teclas: pregunta por acciones (`controls::pressed(Action::Jump)`, `controls::down(Action::Run)`) y este módulo las traduce a lo que el jugador tenga mapeado. Una tecla suelta en otro módulo es un error; la única excepción es la escritura de texto en el buscador del editor (`maker`), que lee letras, Retroceso, Intro y Esc tal cual.
+This client domain decides **which button does what**. The rest of the game does not ask for keys: it asks for actions (`controls::pressed(Action::Jump)`, `controls::down(Action::Run)`) and this module turns them into whatever the player has mapped. A loose key in another module is a mistake; the only exception is typing text in the editor's search (`maker`), which reads letters, Backspace, Enter and Esc as they are.
 
-**Dispositivos.** Hoy solo hay teclado. `Button` es lo que se puede pulsar, con una variante por dispositivo (`Key`); un mando entra como otra variante con su `id`, su `label` y su lectura en `live.rs`, y su propia sección en el archivo guardado (junto a `keyboard`). Quien usa las acciones no cambia.
+**Devices.** Today there is only the keyboard. `Button` is what can be pressed, with a variant per device (`Key`); a gamepad comes in as another variant with its `id`, its `label` and its reading in `live.rs`, and its own section in the saved file (next to `keyboard`). Whoever uses the actions does not change.
 
-**Acciones.** Hay dos clases:
+**Actions.** There are two kinds:
 
-- Las **listadas** (`LISTED`), que el jugador mapea: cada una tiene dos huecos, la tecla principal y otra. Por defecto son las de siempre.
-- Las **fijas** (`Back` con `Esc`, los números `Pick` y `Tool`, los atajos del editor y las teclas de datos `T`, `H` y `P`), que no salen en la configuración. Si el jugador da su tecla a una acción listada, la fija la cede mientras la tenga.
+- The **listed** ones (`LISTED`), which the player maps: each has two slots, the main key and another. By default they are the usual ones.
+- The **fixed** ones (`Back` with `Esc`, the numbers `Pick` and `Tool`, the editor's shortcuts and the data keys `T`, `H` and `P`), which do not show in the settings. When the player gives its key to a listed action, the fixed one yields it for as long as it is taken.
 
-En los menús (tienda, mejoras, niveles) se navega con las acciones de moverse y se acepta con `Confirm` o `Jump`, así que siguen al mapeo.
+In menus (shop, upgrades, levels) the movement actions navigate and `Confirm` or `Jump` accept, so they follow the mapping.
 
-**Repetidas.** Una tecla nunca está en dos acciones listadas: al darla a una, quien la tenía se queda con la que sale (`Bindings::bind`). Si no sale ninguna, porque el hueco estaba vacío, la otra acción la pierde y se ve con una raya.
+**Repeats.** A key is never in two listed actions: on giving it to one, whoever had it keeps the one that comes out (`Bindings::bind`). When none comes out, because the slot was empty, the other action loses it and shows a dash.
 
-**Guardado.** Los cambios se guardan al momento en `iso_controls.json`, junto a la partida pero aparte de ella (`save::store_note`; en la web, `localStorage`), así que valen para todos los mundos y también cuando la partida no se guarda. `load` los lee al arrancar, menos en una escena guionizada, que corre siempre con las teclas por defecto. Un archivo ilegible o de otra versión se ignora; una acción que falte abre con sus teclas por defecto, si siguen libres.
+**Saving.** Changes are saved at once in `iso_controls.json`, next to the save but apart from it (`save::store_note`; on the web, `localStorage`), so they hold for every world and also when the game is not saved. `load` reads them on start, except in a scripted scene, which always runs with the default keys. An unreadable file or one of another version is ignored; a missing action opens with its default keys, when still free.
 
-`Ctrl+S` guarda la partida además de la acción `Save`, salvo que el jugador use `Ctrl` para otra cosa.
+`Ctrl+S` saves the game besides the `Save` action, unless the player uses `Ctrl` for something else.
 
-**La configuración** (`menu.rs`, pintada por [`ui`](../ui/mod.md) en `controls_draw.rs`) se abre con «Configuración» en la pantalla de inicio ([`game::mode_choice`](../game/mod.md)), solo sin controles táctiles. Pulsar un hueco lo deja esperando: la siguiente tecla se queda en él, `Esc` lo cancela y Retroceso lo vacía. Va en dos columnas si caben y, si no, en una, con páginas cuando falta alto.
+**The settings** (`menu.rs`, painted by [`ui`](../ui/mod.md) in `controls_draw.rs`) open with "Settings" on the start screen ([`game::mode_choice`](../game/mod.md)), only without touch controls. Pressing a slot leaves it waiting: the next key stays in it, `Esc` cancels it and Backspace empties it. It goes in two columns when they fit and, if not, in one, with pages when height is short.
 
-Para añadir una acción: su variante y sus teclas en `action.rs`, su `id` y su sitio en `LISTED` si se puede mapear, y su nombre en `controls.action.<id>` de los dos catálogos de textos.
+To add an action: its variant and its keys in `action.rs`, its `id` and its place in `LISTED` when it can be mapped, and its name in `controls.action.<id>` of both text catalogs.
 
-## Catálogo de API pública
+## Public API
 
-- [`Action`](action.rs) — Lo que el jugador puede pedir. `id` (nombre guardado, solo las listadas), `name` (texto en la configuración) y `defaults` (sus dos teclas de inicio).
-- [`Button`](button.rs) — Algo que se puede pulsar. `of_key` (si esa tecla se puede mapear), `id`/`from_id` (cómo se guarda) y `label` (lo que lleva impreso, traducido si es una palabra).
-- [`pressed`](live.rs), [`down`](live.rs) — Si la acción se pulsó en este fotograma o se mantiene.
-- [`any_pressed`](live.rs) — Si se pulsó cualquier tecla (acelera la toma de apertura).
-- [`saves`](live.rs) — Si se pidió guardar: `Save` o `Ctrl+S`.
-- [`label`](live.rs) — Lo que lleva impreso la tecla de una acción; la usan la chapa del botón de acción del HUD y la guía de escritorio ([`guide`](../guide/mod.md)).
-- [`current`](live.rs), [`load`](live.rs) — Una copia del mapeo en uso y su lectura al arrancar.
-- [`ControlsMenu`](menu.rs) — La configuración abierta: página y hueco que espera (`waiting`); `update` lee un fotograma, guarda lo que cambia y dice si se cierra; `held` es la de las escenas.
-- [`ControlsLayout`](menu.rs) — Dónde va cada cosa de la configuración en una pantalla dada.
+- [`Action`](action.rs) — What the player can ask for. `id` (saved name, only the listed ones), `name` (text in the settings) and `defaults` (its two starting keys).
+- [`Button`](button.rs) — Something that can be pressed. `of_key` (whether that key can be mapped), `id`/`from_id` (how it is saved) and `label` (what is printed on it, translated when it is a word).
+- [`pressed`](live.rs), [`down`](live.rs) — Whether the action was pressed in this frame or is held.
+- [`any_pressed`](live.rs) — Whether the player pressed anything at all this frame.
+- [`saves`](live.rs) — Whether the player asked to save this frame, with the mapped button or with Ctrl+S.
+- [`label`](live.rs) — What is printed on the key of an action; the HUD's action button badge and the desktop guide ([`guide`](../guide/mod.md)) use it.
+- [`current`](live.rs), [`load`](live.rs) — A copy of the mapping in use, and reading it on start.
+- [`ControlsMenu`](menu.rs) — The open settings: page and slot waiting (`waiting`); `update` reads a frame, saves what changes and says whether it closes; `held` is the one for scenes.
+- [`ControlsLayout`](menu.rs) — Where everything of the settings goes.
 
-## Detalles de implementación
+## Implementation details
 
-- `Bindings` (`bindings.rs`) — El mapeo, puro: `buttons`, `any`, `holds`, `bind`, `clear` y `to_json`/`from_json` (`schemaVersion` 1).
-- `ControlsMenu::settle` — La regla pura del menú a partir de un `Gesture` (dónde se pulsó, dónde se soltó y qué tecla). Un toque cuenta si se suelta donde empezó.
-- `live::CURRENT` — El mapeo de la corrida, por hilo, como el idioma de `iso::i18n`.
+- `Bindings` (`bindings.rs`) — The mapping, pure: `buttons`, `any`, `holds`, `bind`, `clear` and `to_json`/`from_json` (`schemaVersion` 1).
+- `ControlsMenu::settle` — The menu's pure rule from a `Gesture` (where it was pressed, where it was released and which key). A touch counts when it is released where it began.
+- `live::CURRENT` — The run's mapping, per thread, like the language of `iso::i18n`.

@@ -1,72 +1,72 @@
-# Maker (cliente)
+# Maker (client)
 
-Este dominio de cliente es la **superficie del editor de mundo**: los menús que se pintan sobre la escena, la casilla resaltada bajo el puntero y la sesión que convierte puntero, teclas y pulsaciones en una regla de `iso::maker`. Ninguna decisión de edición vive aquí; todas están en el dominio `maker` del crate `iso`, probadas sin ventana.
+This client domain is the **surface of the world editor**: the menus painted over the scene, the tile highlighted under the pointer and the session that turns pointer, keys and presses into a rule of `iso::maker`. No editing decision lives here; they are all in the `maker` domain of the `iso` crate, tested without a window.
 
-Solo existe en la ruta `/maker` (web) o con el argumento `--maker` (nativo): `gui::Route` lo decide una vez por proceso y `game::state` crea la sesión únicamente en ese caso (o cuando una escena trae la cabecera `maker`, para mirar los menús sin nadie delante). El resto del frame es el de siempre — el jugador camina, el reloj avanza y las sombras se hornean —, con una diferencia: en el editor **no hay streaming ni guardado**, así que el único chunk cargado es el que se edita (`MAKER_CHUNK`).
+It only exists on the `/maker` route (web) or with the `--maker` argument (native): `gui::Route` decides it once per process and `game::state` creates the session only in that case (or when a scene brings the `maker` header, to look at the menus with nobody in front). The rest of the frame is the usual one — the player walks, the clock advances and shadows are baked —, with one difference: in the editor there is **neither streaming nor saving**, so the only chunk loaded is the one being edited (`MAKER_CHUNK`).
 
-**Toda la interfaz arranca oculta.** Al abrir `/maker` solo se ve el engranaje, arriba a la derecha; no hay HUD, ni panel de datos, ni herramienta en la mano. Pulsar el engranaje (o `Esc`) abre el panel:
+**The whole interface starts hidden.** On opening `/maker` only the gear shows, at the top right; there is no HUD, data panel or tool in hand. Pressing the gear (or `Esc`) opens the panel:
 
-- **Herramientas**: las siete herramientas y deshacer, y debajo las elecciones de la que está en mano (superficie, zona de tinte, variante de hierba). Con **Poner**, la fila de la entidad y `Elegir` abren el **selector**.
-- **Selector de entidades**: campo de búsqueda, categorías, una cuadrícula paginada de fichas con la **vista previa del sprite**, y la entidad en mano con su tamaño. Se busca por nombre o por categoría (`casas`, `tree 2`). En táctil, pulsar el campo saca un **teclado en pantalla** (en escritorio escribe el teclado de verdad); elegir una entidad cierra el panel para dejar ver el mundo.
-- **Mundo**: un campo de **semilla** (número o cualquier palabra, que se convierte en número de forma estable), `Aleatoria`, `Jugar` (cierra el editor y arranca el juego normal en un mundo con esa semilla; vacía, usa una al azar; se guarda como cualquier partida) y `Editar`, que abre **el mundo de la semilla en el editor**: el mundo se transmite como en el juego (`MakerSession::over_world`, cualquier chunk cargado se puede editar, deshacer vuelve al chunk de cada trazo), pero no se carga ni se escribe ninguna partida y el vestido por casilla (tintes, variantes) no sobrevive a la descarga de un chunk.
-- **Ajustes**: agrupa lo que ya existía suelto — luz del día (Auto/Alba/Día/Tarde/Noche), terreno visible (`T`), jetpack (`J`) y datos en texto (`H`) — y, en táctil, «Pintar con el dedo» (con él activo el dedo pinta; sin él, camina con el stick).
+- **Tools**: the seven tools and undo, and below them the choices of the one in hand (surface, tint zone, grass variant). With **Place**, the entity's row and `Choose` open the **picker**.
+- **Entity picker**: search field, categories, a paged grid of chips with the **sprite's preview**, and the entity in hand with its size. Search by name or by category (`houses`, `tree 2`). On touch, pressing the field brings up an **on-screen keyboard** (on desktop the real keyboard types); choosing an entity closes the panel to let the world be seen.
+- **World**: a **seed** field (a number or any word, which is turned into a number in a stable way), `Random`, `Play` (closes the editor and starts the normal game in a world with that seed; empty, it uses a random one; it is saved like any game) and `Edit`, which opens **the seed's world in the editor**: the world is streamed as in the game (`MakerSession::over_world`, any loaded chunk can be edited, undo goes back to the chunk of each stroke), but no save is loaded or written, and the dressing per tile (tints, variants) does not survive a chunk being unloaded.
+- **Settings**: gathers what used to be loose — daylight (Auto/Dawn/Day/Afternoon/Night), visible terrain (`T`), jetpack (`J`) and data as text (`H`) — and, on touch, "Paint with the finger" (with it on the finger paints; without it, it walks with the stick).
 
-**Regla de todo el juego: un menú abierto es modal.** Mientras el panel del editor (o la tienda, o el inventario) está abierto, nada fuera de él recibe entrada: ni caminar, saltar o recolectar (el botón de acción incluido), ni la mochila, ni la cámara, ni trazos en el mundo. `Game::menu_open()` es el único sitio que lo decide; los trazos se retoman al cerrar el panel (la pulsación que lo cierra no pinta).
+**Rule of the whole game: an open menu is modal.** While the editor's panel (or the shop, or the inventory) is open, nothing outside it receives input: no walking, jumping or gathering (the action button included), no backpack, no camera, no strokes on the world. `Game::menu_open()` is the only place that decides it; strokes resume on closing the panel (the press that closes it does not paint).
 
-En cuanto se toma una herramienta, el editor muestra una **barra rápida** junto al engranaje con la herramienta (o la entidad, con su vista previa) y `Deshacer`: lo mínimo para trabajar con el panel cerrado.
+As soon as a tool is taken, the editor shows a **quick bar** next to the gear with the tool (or the entity, with its preview) and `Undo`: the least needed to work with the panel closed.
 
-**Poner funciona como construir en supervivencia** (`placing.rs` sobre [`combat::placing`](../combat/mod.md)). Elegir una entidad cierra el panel y la deja como fantasma en la casilla del jugador, que la lleva al andar; el contorno sale claro si cabe y rojo si no. Salen los mismos botones abajo a la derecha: poner (`E` o Intro), girar (`R`, solo si tiene hermano en el otro eje) y dejarlo (Escape, que suelta la herramienta). Al confirmar, el jugador se aparta y la entidad se monta con sus piezas; si no tiene por dónde salir (sobre el agua, en el aire) se pone en el acto. Manteniendo el botón se van dejando en línea al andar. Es gratis, sin cuenta ni taller cerca, y cada una es un paso de `Deshacer`. El puntero no pone entidades: con esta herramienta en la mano no resalta casillas, y en táctil el dedo camina aunque «Pintar con el dedo» esté activo. Las demás herramientas siguen con el puntero.
+**Placing works like building in survival** (`placing.rs` over [`combat::placing`](../combat/mod.md)). Choosing an entity closes the panel and leaves it as a ghost on the player's tile, who carries it when walking; the outline comes out light when it fits and red when not. The same buttons come out at the bottom right: place (`E` or Enter), turn (`R`, only when it has a sibling on the other axis) and leave it (Escape, which lets go of the tool). On confirming, the player steps aside and the entity is put together from its pieces; when they have no way out (over water, in the air) it is placed at once. Holding the button lays them in a line while walking. It is free, without a count or a workshop nearby, and each one is a step of `Undo`. The pointer does not place entities: with this tool in hand it highlights no tiles, and on touch the finger walks even with "Paint with the finger" on. The other tools still work with the pointer.
 
-**Responsive** (`menu::panel_rect`): una ventana ancha y apaisada acopla el panel a la derecha (340–460 px, alto completo); una vertical, o un móvil, lo levanta como hoja desde abajo y se encoge a su contenido para dejar ver el mundo. Con menos de 560 px de alto el selector se compacta (la categoría pasa a una ficha junto al campo y se quita el detalle). Los objetivos táctiles son de 48 px (40 con poca altura). Se pagina en vez de desplazar, para manejarlo con un pulgar. Los tests recorren cinco tamaños de ventana (móvil vertical y horizontal, tableta, portátil) comprobando que todo cabe, no se solapa y es pulsable.
+**Responsive** (`menu::panel_rect`): a wide landscape window docks the panel at the right (340–460 px, full height); a portrait one, or a phone, raises it as a sheet from the bottom and shrinks it to its content to let the world be seen. Below 560 px of height the picker becomes compact (the category moves to a chip next to the field and the detail goes). Touch targets are 48 px (40 when low). It pages instead of scrolling, to be handled with one thumb. The tests walk five window sizes (phone portrait and landscape, tablet, laptop) checking that everything fits, does not overlap and can be pressed.
 
-El reparto es deliberado:
+The split is deliberate:
 
-- `menu.rs` es **puro**: el estado (`Menu`), la disposición (`lay_out` devuelve `Widget`s con su rectángulo, aspecto y acción) y el acierto de las pulsaciones (`widget_at`, `covers`, `blocked`). De modo que el frame puede consultar qué se pulsó antes de pintar y pintar después con los mismos widgets. El dibujo está en `ui::menu_draw` y usa solo piezas del kit de UI (`lib/web/ui`).
-- `placing.rs` mantiene el fantasma de `Game::combat` igual a la entidad en la mano (`follow_editor`), atiende sus botones y da la copia del chunk para deshacer. Una elección de la lista de construir (al editar un mundo con semilla) no la toca.
-- `session.rs` guarda el pincel, el historial, el menú y la casilla bajo el puntero. Un clic o toque sobre un widget nunca llega al mundo; un arrastre aplica un trazo por casilla, y solo con una herramienta tomada. Devuelve un `MakerOutcome`: el chunk cuyo horneado de luz hay que repetir y los ajustes que el menú cambió (el juego es el dueño de la luz, el jetpack, el terreno y el panel de datos).
-- Mientras el campo de búsqueda escribe, ninguna otra tecla actúa (ni mueve al jugador).
+- `menu.rs` is **pure**: the state (`Menu`), the layout (`lay_out` returns `Widget`s with their rectangle, look and action) and the hit testing of presses (`widget_at`, `covers`, `blocked`). So the frame can ask what was pressed before painting, and paint afterwards with the same widgets. The drawing is in `ui::menu_draw` and only uses pieces of the UI kit (`lib/web/ui`).
+- `placing.rs` keeps the ghost of `Game::combat` equal to the entity in hand (`follow_editor`), attends to its buttons and gives the copy of the chunk for undoing. It does not touch a choice from the build list (when editing a world with a seed).
+- `session.rs` keeps the brush, the history, the menu and the tile under the pointer. A click or touch on a widget never reaches the world; a drag applies one stroke per tile, and only with a tool taken. It returns a `MakerOutcome`: the chunk whose light has to be baked again and the settings the menu changed (the game owns the light, the jetpack, the terrain and the data panel).
+- While the search field is typing, no other key acts (nor moves the player).
 
-Las elecciones que ofrece el panel (zonas de tinte, variantes de hierba) se leen de `TerrainLook` en el centro del chunk editado, así que son las paletas con las que ese chunk se pinta de verdad.
+The choices the panel offers (tint zones, grass variants) are read from `TerrainLook` at the centre of the edited chunk, so they are the palettes that chunk is really painted with.
 
-La comprobación visual es `scenes/pr-maker-*.json` (la cabecera `maker` de la escena, ver `docs/TESTBED.md`) o a mano: `scripts/run-native.sh run --locked -- --maker`.
+The visual check is `scenes/pr-maker-*.json` (the scene's `maker` header, see `docs/TESTBED.md`) or by hand: `scripts/run-native.sh run --locked -- --maker`.
 
-Las teclas se leen por acciones de [`controls`](../controls/mod.md) (`controls::pressed`, `controls::down`), nunca por `KeyCode`; las que nombra este documento son las de por defecto.
+Keys are read by actions of [`controls`](../controls/mod.md) (`controls::pressed`, `controls::down`), never by `KeyCode`; the ones this document names are the default ones.
 
-## Catálogo de API pública
+## Public API
 
 ### `mod.rs`
 
-- Reexporta `MakerSession`, `MakerFrame`, `Change` y `Settings`.
+- Re-exports `MakerSession`, `MakerFrame`, `Change` and `Settings`.
 
 ### `menu.rs`
 
-- [`Menu`](menu.rs) — Lo que recuerda el menú: abierto, pestaña, vista, búsqueda, si escribe, categoría y página.
-- [`Tab`](menu.rs), [`View`](menu.rs) — Las dos pestañas (Herramientas, Ajustes) y lo que muestra el panel bajo ellas (la pestaña o el selector).
-- [`Action`](menu.rs) — Lo que pide una pulsación: abrir, cerrar, herramienta, elección, categoría, página, girar, deshacer, teclas y ajustes.
-- [`Widget`](menu.rs), [`Look`](menu.rs) — Una pieza del menú (rectángulo, aspecto, texto, acción, si está activa, sprite de vista previa) y cómo se pinta.
-- [`Settings`](menu.rs), [`Counts`](menu.rs), [`Content`](menu.rs) — Los ajustes que muestra, cuántas elecciones ofrece el mundo y todo lo que lee la disposición además del menú.
-- [`lay_out`](menu.rs) — Dispone el menú para una ventana: solo el engranaje (y la barra rápida) cerrado; el panel con su pestaña o el selector abierto.
-- [`panel_rect`](menu.rs), [`gear_rect`](menu.rs) — Dónde va el panel (acoplado a la derecha o como hoja) y el engranaje (esquina superior derecha).
-- [`widget_at`](menu.rs), [`covers`](menu.rs), [`blocked`](menu.rs) — El widget bajo un punto, si el puntero está sobre algo del menú y los rectángulos que un toque no puede convertir en caminar.
-- [`tool_label`](menu.rs), [`surface_label`](menu.rs) — Los nombres (en el idioma activo) de las herramientas y las superficies.
+- [`Menu`](menu.rs) — What the menu remembers: open, tab, view, search, whether it is typing, category and page.
+- [`Tab`](menu.rs), [`View`](menu.rs) — The two tabs (Tools, Settings) and what the panel shows under them (the tab or the picker).
+- [`Action`](menu.rs) — What a press asks for: open, close, tool, choice, category, page, turn, undo, keys and settings.
+- [`Widget`](menu.rs), [`Look`](menu.rs) — A piece of the menu (rectangle, look, text, action, whether it is active, preview sprite) and how it is painted.
+- [`Settings`](menu.rs), [`Counts`](menu.rs), [`Content`](menu.rs) — The settings it shows, how many choices the world offers and everything the layout reads besides the menu.
+- [`lay_out`](menu.rs) — Lays the menu out for a window: only the gear (and the quick bar) when closed; the panel with its tab or the picker when open.
+- [`panel_rect`](menu.rs), [`gear_rect`](menu.rs) — Where the panel (docked at the right or as a sheet) and the gear (top right corner) go.
+- [`widget_at`](menu.rs), [`covers`](menu.rs), [`blocked`](menu.rs) — The widget under a point, whether the pointer is over something of the menu, and the rectangles a touch cannot turn into walking.
+- [`tool_label`](menu.rs), [`surface_label`](menu.rs) — The names (in the active language) of the tools and the surfaces.
 
 ### `session.rs`
 
-- [`MakerSession`](session.rs) — El chunk editado, el pincel, el historial, el menú y la casilla bajo el puntero.
-  - `update(frame, frame_ms) -> MakerOutcome`: dispone el menú, lee teclado y puntero y aplica como máximo un trazo.
-  - `draw(manager, projection, skin, atlas)`: pinta la casilla resaltada, el menú y el aviso.
-  - `typing()`, `touch_blocks(touch)`, `opened_by(escena, catálogo)`: si el campo tiene el teclado, qué rectángulos reserva el menú a los dedos y el arranque desde una escena.
-  - `held_blueprint`, `turn`, `put_down`, `remember`, `refuse_place`: la entidad en la mano, girarla, soltarla, guardar un paso para deshacer y avisar de que no cabe.
-- [`MakerFrame`](session.rs) — Los préstamos de un frame: `ChunkManager`, `TerrainLook`, proyección, ajustes del juego y si hay controles táctiles.
-- [`MakerOutcome`](session.rs), [`Change`](session.rs) — Lo que el frame pide al juego: volver a hornear un chunk y los ajustes que se cambiaron.
+- [`MakerSession`](session.rs) — The edited chunk, the brush, the history, the menu and the tile under the pointer.
+  - `update(frame, frame_ms) -> MakerOutcome`: lays out the menu, reads keyboard and pointer and applies one stroke at most.
+  - `draw(manager, projection, skin, atlas)`: paints the highlighted tile, the menu and the notice.
+  - `typing()`, `touch_blocks(touch)`, `opened_by(scene, catalog)`: whether the field has the keyboard, which rectangles the menu reserves from the fingers, and starting from a scene.
+  - `held_blueprint`, `turn`, `put_down`, `remember`, `refuse_place`: the entity in hand, turning it, letting it go, keeping a step to undo and telling that it does not fit.
+- [`MakerFrame`](session.rs) — A frame's borrows: `ChunkManager`, `TerrainLook`, projection, the game's settings and whether there are touch controls.
+- [`MakerOutcome`](session.rs), [`Change`](session.rs) — What the frame asks of the game: baking a chunk again and the settings that were changed.
 
 ### `placing.rs` (`impl Game`)
 
-- [`update_editor_placing`](placing.rs) — Un fotograma de poner entidades en el editor: el fantasma y sus botones.
-- [`turn_plan`](placing.rs), [`plan_turns`](placing.rs) — Pasar al siguiente aspecto de lo que se coloca y si lo tiene.
-- [`editor_step`](placing.rs) — El chunk antes de poner la entidad del editor.
+- [`update_editor_placing`](placing.rs) — Has the ghost follow the editor's tool and answers its buttons, if they `showed` when the frame began.
+- [`turn_plan`](placing.rs), [`plan_turns`](placing.rs) — Going to the next look of what is being placed, and whether it has one.
+- [`editor_step`](placing.rs) — The chunk of what the editor is about to put up as it is now, to take it back.
 
-## Detalles de implementación
+## Implementation details
 
 ### `session.rs`
 

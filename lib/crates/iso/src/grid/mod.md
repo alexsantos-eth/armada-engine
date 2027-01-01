@@ -1,225 +1,225 @@
 # Grid
 
-Este dominio proporciona las coordenadas tipadas, claves y estructuras espaciales que representan el mundo discreto por celdas y chunks. Es la base común para terreno, entidades, navegación, iluminación y streaming.
+This domain provides the typed coordinates, keys and spatial structures that stand for the discrete world of cells and chunks. It is the common base for terrain, entities, navigation, lighting and streaming.
 
-Las conversiones entre coordenadas deben vivir aquí cuando preserven la semántica de la rejilla. Los tipos nuevos deben evitar enteros sin contexto y expresar claramente si representan una celda, una columna, una posición local o un chunk.
+Conversions between coordinates must live here when they keep the grid's meaning. New types must avoid integers without context and say clearly whether they stand for a cell, a column, a local position or a chunk.
 
-No decide contenido del mundo ni conoce su representación en pantalla. Sólo define organización espacial y consultas asociadas.
+It does not decide the world's content or know how it shows on screen. It only defines spatial organisation and the queries that go with it.
 
 
-## Catálogo de API pública
+## Public API
 
-Este catálogo documenta las funciones, métodos y constantes exportados por este dominio. Incluye la firma y un enlace a la implementación; los helpers privados se mantienen junto a su código porque no forman parte del contrato estable.
+The functions, methods and constants this domain exports, with their signature and a link to the implementation. Private helpers are documented next to their code, because they are not part of the stable contract.
 
 ### `cell_map.rs`
 
-#### Funciones y métodos
+#### Functions and methods
 
-- [`new`](cell_map.rs) — Construye una instancia nueva con los valores iniciales indicados por los parámetros.
-  - Firma: `pub fn new() -> Self {`
+- [`new`](cell_map.rs) — Builds a new instance with the initial values given by the parameters.
+  - Signature: `pub fn new() -> Self {`
 
-- [`len`](cell_map.rs) — Devuelve cuántos elementos contiene actualmente la colección o el estado consultado.
-  - Firma: `pub fn len(&self) -> usize {`
+- [`len`](cell_map.rs) — How many elements the collection holds.
+  - Signature: `pub fn len(&self) -> usize {`
 
-- [`is_empty`](cell_map.rs) — Indica si la colección o el estado consultado no contiene elementos.
-  - Firma: `pub fn is_empty(&self) -> bool {`
+- [`is_empty`](cell_map.rs) — Whether the collection holds no elements.
+  - Signature: `pub fn is_empty(&self) -> bool {`
 
-- [`get`](cell_map.rs) — Devuelve una referencia al valor en `(x, y)`, o `None` si la celda está vacía. La coordenada se valida.
-  - Firma: `pub fn get(&self, coord: WorldCoord) -> Result<Option<&T>, GridCoordOutOfRange> {`
+- [`get`](cell_map.rs) — A reference to the value at `(x, y)`, or `None` when the cell is empty. The coordinate is validated.
+  - Signature: `pub fn get(&self, coord: WorldCoord) -> Result<Option<&T>, GridCoordOutOfRange> {`
 
-- [`get_mut`](cell_map.rs) — Devuelve una referencia mutable al valor en `(x, y)`, o `None` si la celda está vacía.
-  - Firma: `pub fn get_mut(&mut self, coord: WorldCoord) -> Result<Option<&mut T>, GridCoordOutOfRange> {`
+- [`get_mut`](cell_map.rs) — A mutable reference to the value at `(x, y)`, or `None` when the cell is empty.
+  - Signature: `pub fn get_mut(&mut self, coord: WorldCoord) -> Result<Option<&mut T>, GridCoordOutOfRange> {`
 
-- [`contains`](cell_map.rs) — Si hay un valor almacenado en `(x, y)`.
-  - Firma: `pub fn contains(&self, coord: WorldCoord) -> Result<bool, GridCoordOutOfRange> {`
+- [`contains`](cell_map.rs) — Whether a value is stored at `(x, y)`.
+  - Signature: `pub fn contains(&self, coord: WorldCoord) -> Result<bool, GridCoordOutOfRange> {`
 
-- [`insert`](cell_map.rs) — Devuelve el valor anterior, si lo hay. Un valor puede ser a su vez un `Option<T>`.
-  - Firma: `pub fn insert( &mut self, coord: WorldCoord, value: T, ) -> Result<Option<T>, GridCoordOutOfRange> {`
+- [`insert`](cell_map.rs) — Returns the previous value, if any. A value can itself be an `Option<T>`.
+  - Signature: `pub fn insert( &mut self, coord: WorldCoord, value: T, ) -> Result<Option<T>, GridCoordOutOfRange> {`
 
-- [`remove`](cell_map.rs) — Extrae y devuelve el valor en `(x, y)`, o `None` si no había ninguno; el cubo de su chunk se compacta si queda vacío.
-  - Firma: `pub fn remove(&mut self, coord: WorldCoord) -> Result<Option<T>, GridCoordOutOfRange> {`
+- [`remove`](cell_map.rs) — Takes out and returns the value at `(x, y)`, or `None` when there was none; its chunk's bucket is compacted when left empty.
+  - Signature: `pub fn remove(&mut self, coord: WorldCoord) -> Result<Option<T>, GridCoordOutOfRange> {`
 
-- [`entries`](cell_map.rs) — Itera `(coord, valor)` en orden estable: por chunk (orden de primera inserción) y, dentro de cada chunk, por celda en su orden de inserción.
-  - Firma: `pub fn entries(&self) -> impl Iterator<Item = (WorldCoord, &T)> {`
+- [`entries`](cell_map.rs) — Iterates `(coord, value)` in a stable order: by chunk (order of first insertion) and, inside each chunk, by cell in insertion order.
+  - Signature: `pub fn entries(&self) -> impl Iterator<Item = (WorldCoord, &T)> {`
 
-- [`values`](cell_map.rs) — Itera los valores en el mismo orden que `entries`.
-  - Firma: `pub fn values(&self) -> impl Iterator<Item = &T> {`
+- [`values`](cell_map.rs) — Iterates the values in the same order as `entries`.
+  - Signature: `pub fn values(&self) -> impl Iterator<Item = &T> {`
 
 ### `coords.rs`
 
-#### Funciones y métodos
+#### Functions and methods
 
-- [`assert_grid_coord`](coords.rs) — Comprueba que `coord` está dentro del rango `±MAX_GRID_COORD`; devuelve `GridCoordOutOfRange` en caso contrario.
-  - Firma: `pub fn assert_grid_coord(coord: WorldCoord) -> Result<(), GridCoordOutOfRange> {`
+- [`assert_grid_coord`](coords.rs) — Checks that `coord` is within `±MAX_GRID_COORD`; returns `GridCoordOutOfRange` otherwise.
+  - Signature: `pub fn assert_grid_coord(coord: WorldCoord) -> Result<(), GridCoordOutOfRange> {`
 
-- [`cell_key`](coords.rs) — Empaqueta `coord` en una `CellKey` de 64 bits; error si está fuera de rango.
-  - Firma: `pub fn cell_key(coord: WorldCoord) -> Result<CellKey, GridCoordOutOfRange> {`
+- [`cell_key`](coords.rs) — Packs `coord` into a 64-bit `CellKey`; an error when out of range.
+  - Signature: `pub fn cell_key(coord: WorldCoord) -> Result<CellKey, GridCoordOutOfRange> {`
 
-- [`cell_from_key`](coords.rs) — Desempaqueta una `CellKey` de vuelta a `WorldCoord`.
-  - Firma: `pub fn cell_from_key(key: CellKey) -> WorldCoord {`
+- [`cell_from_key`](coords.rs) — Unpacks a `CellKey` back into a `WorldCoord`.
+  - Signature: `pub fn cell_from_key(key: CellKey) -> WorldCoord {`
 
-- [`chunk_key`](coords.rs) — Empaqueta `coord` en una `ChunkKey` de 64 bits; error si está fuera de rango.
-  - Firma: `pub fn chunk_key(coord: ChunkCoord) -> Result<ChunkKey, GridCoordOutOfRange> {`
+- [`chunk_key`](coords.rs) — Packs `coord` into a 64-bit `ChunkKey`; an error when out of range.
+  - Signature: `pub fn chunk_key(coord: ChunkCoord) -> Result<ChunkKey, GridCoordOutOfRange> {`
 
-- [`chunk_from_key`](coords.rs) — Desempaqueta una `ChunkKey` de vuelta a `ChunkCoord`.
-  - Firma: `pub fn chunk_from_key(key: ChunkKey) -> ChunkCoord {`
+- [`chunk_from_key`](coords.rs) — Unpacks a `ChunkKey` back into a `ChunkCoord`.
+  - Signature: `pub fn chunk_from_key(key: ChunkKey) -> ChunkCoord {`
 
-- [`to_chunk_coord`](coords.rs) — Chunk que contiene a `coord` usando división euclídea, válida también para coordenadas negativas.
-  - Firma: `pub fn to_chunk_coord(coord: WorldCoord) -> ChunkCoord {`
+- [`to_chunk_coord`](coords.rs) — The chunk that holds `coord`, by Euclidean division, valid for negative coordinates too.
+  - Signature: `pub fn to_chunk_coord(coord: WorldCoord) -> ChunkCoord {`
 
-- [`to_local_coord`](coords.rs) — Coordenada local de `coord` dentro de su chunk (módulo euclídeo, siempre en `0..CHUNK_SIZE`).
-  - Firma: `pub fn to_local_coord(coord: WorldCoord) -> LocalCoord {`
+- [`to_local_coord`](coords.rs) — The local coordinate of `coord` inside its chunk (Euclidean modulo, always in `0..CHUNK_SIZE`).
+  - Signature: `pub fn to_local_coord(coord: WorldCoord) -> LocalCoord {`
 
-- [`to_world_coord`](coords.rs) — Coordenada de mundo de `local` dentro de `chunk`.
-  - Firma: `pub fn to_world_coord(chunk: ChunkCoord, local: LocalCoord) -> WorldCoord {`
+- [`to_world_coord`](coords.rs) — The world coordinate of `local` inside `chunk`.
+  - Signature: `pub fn to_world_coord(chunk: ChunkCoord, local: LocalCoord) -> WorldCoord {`
 
-- [`chunk_rect`](coords.rs) — Rectángulo de columnas de mundo (cerrado en ambos extremos) que cubre `chunk`.
-  - Firma: `pub fn chunk_rect(chunk: ChunkCoord) -> WorldRect {`
+- [`chunk_rect`](coords.rs) — The rectangle of world columns (closed at both ends) `chunk` covers.
+  - Signature: `pub fn chunk_rect(chunk: ChunkCoord) -> WorldRect {`
 
-- [`chunks_around`](coords.rs) — Todos los chunks del cuadrado de radio `radius` centrado en `centre`, en orden creciente de `c_y` y después de `c_x`.
-  - Firma: `pub fn chunks_around(centre: ChunkCoord, radius: i32) -> Vec<ChunkCoord> {`
+- [`chunks_around`](coords.rs) — Every chunk of the square of radius `radius` centred on `centre`, in increasing order of `c_y` and then `c_x`.
+  - Signature: `pub fn chunks_around(centre: ChunkCoord, radius: i32) -> Vec<ChunkCoord> {`
 
-- [`chunks_in_rect`](coords.rs) — Los chunks que tocan `rect`, en orden creciente de `c_y` y `c_x`; vacío si el rectángulo es inválido (`max` < `min`).
-  - Firma: `pub fn chunks_in_rect(rect: WorldRect) -> Vec<ChunkCoord> {`
+- [`chunks_in_rect`](coords.rs) — The chunks that touch `rect`, in increasing order of `c_y` and `c_x`; empty when the rectangle is invalid (`max` < `min`).
+  - Signature: `pub fn chunks_in_rect(rect: WorldRect) -> Vec<ChunkCoord> {`
 
-- [`as_u64`](coords.rs) — Devuelve la representación numérica estable de una clave de celda.
-  - Firma: `pub const fn as_u64(self) -> u64 {`
+- [`as_u64`](coords.rs) — The stable numeric form of a cell key.
+  - Signature: `pub const fn as_u64(self) -> u64 {`
 
-- [`as_u64`](coords.rs) — Devuelve la representación numérica estable de una clave de chunk.
-  - Firma: `pub const fn as_u64(self) -> u64 {`
+- [`as_u64`](coords.rs) — The stable numeric form of a chunk key.
+  - Signature: `pub const fn as_u64(self) -> u64 {`
 
-#### Constantes
+#### Constants
 
-- [`CHUNK_SIZE`](coords.rs) — Define el número de celdas de cada eje que contiene un chunk.
-  - Declaración: `pub const CHUNK_SIZE: i32 = 32;`
+- [`CHUNK_SIZE`](coords.rs) — How many cells a chunk has along each axis.
+  - Declaration: `pub const CHUNK_SIZE: i32 = 32;`
 
-- [`MAX_GRID_COORD`](coords.rs) — Define el valor absoluto máximo admitido para cada coordenada de rejilla.
-  - Declaración: `pub const MAX_GRID_COORD: i32 = (1 << 20) - 1;`
+- [`MAX_GRID_COORD`](coords.rs) — The largest absolute value admitted for each grid coordinate.
+  - Declaration: `pub const MAX_GRID_COORD: i32 = (1 << 20) - 1;`
 
 ### `poisson.rs`
 
-#### Funciones y métodos
+#### Functions and methods
 
-- [`new`](poisson.rs) — Construye un esparcido azul del mundo de `seed` sobre la corriente `label`, con un candidato por bloque de `step` columnas y un alcance máximo de `max_radius`.
-  - Firma: `pub fn new(seed: u64, label: &str, step: i32, max_radius: f64) -> Self {`
+- [`new`](poisson.rs) — Builds a blue-noise scatter of the world of `seed` on the stream `label`, with one candidate per block of `step` columns and a reach of `max_radius` at most.
+  - Signature: `pub fn new(seed: u64, label: &str, step: i32, max_radius: f64) -> Self {`
 
-- [`samples_in`](poisson.rs) — Las columnas de `area` que el esparcido conserva, en orden de bloque; `radius_at` da el hueco exigido alrededor de cada columna, o `None` para una columna rechazada.
-  - Firma: `pub fn samples_in( &self, area: WorldRect, radius_at: impl Fn(WorldCoord) -> Option<f64>, ) -> Vec<WorldCoord> {`
+- [`samples_in`](poisson.rs) — The columns of `area` the scatter keeps, in block order; `radius_at` gives the gap required around each column, or `None` for a rejected one.
+  - Signature: `pub fn samples_in( &self, area: WorldRect, radius_at: impl Fn(WorldCoord) -> Option<f64>, ) -> Vec<WorldCoord> {`
 
 
 ### `spatial_index.rs`
 
-#### Funciones y métodos
+#### Functions and methods
 
-- [`new`](spatial_index.rs) — Construye una instancia nueva con los valores iniciales indicados por los parámetros.
-  - Firma: `pub fn new() -> Self {`
+- [`new`](spatial_index.rs) — Builds a new instance with the initial values given by the parameters.
+  - Signature: `pub fn new() -> Self {`
 
-- [`len`](spatial_index.rs) — Devuelve cuántos elementos contiene actualmente la colección o el estado consultado.
-  - Firma: `pub fn len(&self) -> usize {`
+- [`len`](spatial_index.rs) — How many elements the index holds.
+  - Signature: `pub fn len(&self) -> usize {`
 
-- [`is_empty`](spatial_index.rs) — Indica si la colección o el estado consultado no contiene elementos.
-  - Firma: `pub fn is_empty(&self) -> bool {`
+- [`is_empty`](spatial_index.rs) — Whether the index holds no elements.
+  - Signature: `pub fn is_empty(&self) -> bool {`
 
-- [`contains`](spatial_index.rs) — Si hay un valor almacenado en `(x, y)`.
-  - Firma: `pub fn contains(&self, item: &T) -> bool {`
+- [`contains`](spatial_index.rs) — Whether a value is stored at `(x, y)`.
+  - Signature: `pub fn contains(&self, item: &T) -> bool {`
 
-- [`insert`](spatial_index.rs) — Inserta un elemento, ignorando las casillas repetidas en su huella.
-  - Firma: `pub fn insert(&mut self, item: T, cells: &[WorldCoord]) -> Result<(), SpatialIndexError> {`
+- [`insert`](spatial_index.rs) — Insert an item, ignoring repeated cells in its footprint.
+  - Signature: `pub fn insert(&mut self, item: T, cells: &[WorldCoord]) -> Result<(), SpatialIndexError> {`
 
-- [`remove`](spatial_index.rs) — Extrae y devuelve el valor en `(x, y)`, o `None` si no había ninguno; el cubo de su chunk se compacta si queda vacío.
-  - Firma: `pub fn remove(&mut self, item: &T) -> bool {`
+- [`remove`](spatial_index.rs) — Takes out and returns the value at `(x, y)`, or `None` when there was none; its chunk's bucket is compacted when left empty.
+  - Signature: `pub fn remove(&mut self, item: &T) -> bool {`
 
-- [`move_item`](spatial_index.rs) — Mueve un elemento existente o inserta uno que falta. Las coordenadas inválidas dejan el índice intacto.
-  - Firma: `pub fn move_item(&mut self, item: T, cells: &[WorldCoord]) -> Result<(), SpatialIndexError> {`
+- [`move_item`](spatial_index.rs) — Move an existing item or insert a missing one. Invalid coordinates leave the index intact.
+  - Signature: `pub fn move_item(&mut self, item: T, cells: &[WorldCoord]) -> Result<(), SpatialIndexError> {`
 
-- [`at`](spatial_index.rs) — Elementos que ocupan `cell`, en orden de inserción.
-  - Firma: `pub fn at(&self, cell: WorldCoord) -> impl Iterator<Item = &T> {`
+- [`at`](spatial_index.rs) — Items occupying `cell`, in insertion order.
+  - Signature: `pub fn at(&self, cell: WorldCoord) -> impl Iterator<Item = &T> {`
 
-- [`is_occupied`](spatial_index.rs) — Si al menos un item vivo tiene `cell` en su huella.
-  - Firma: `pub fn is_occupied(&self, cell: WorldCoord) -> bool {`
+- [`is_occupied`](spatial_index.rs) — Whether at least one live item has `cell` in its footprint.
+  - Signature: `pub fn is_occupied(&self, cell: WorldCoord) -> bool {`
 
-- [`cells_of`](spatial_index.rs) — La huella (casillas) de `item`, o un corte vacío si no está indexado.
-  - Firma: `pub fn cells_of(&self, item: &T) -> &[WorldCoord] {`
+- [`cells_of`](spatial_index.rs) — The footprint (cells) of `item`, or an empty slice when it is not indexed.
+  - Signature: `pub fn cells_of(&self, item: &T) -> &[WorldCoord] {`
 
-- [`items`](spatial_index.rs) — Itera los items vivos en orden de inserción.
-  - Firma: `pub fn items(&self) -> impl Iterator<Item = &T> {`
+- [`items`](spatial_index.rs) — Iterates the live items in insertion order.
+  - Signature: `pub fn items(&self) -> impl Iterator<Item = &T> {`
 
-- [`query_rect`](spatial_index.rs) — Los items vivos cuya huella toca `rect`, en orden de inserción y sin repetidos.
-  - Firma: `pub fn query_rect(&self, rect: WorldRect) -> Vec<&T> {`
+- [`query_rect`](spatial_index.rs) — The live items whose footprint touches `rect`, in insertion order and without repeats.
+  - Signature: `pub fn query_rect(&self, rect: WorldRect) -> Vec<&T> {`
 
-- [`query_rect_where`](spatial_index.rs) — Como `query_rect` pero solo los items que pasan `filter`.
-  - Firma: `pub fn query_rect_where(&self, rect: WorldRect, mut filter: impl FnMut(&T) -> bool) -> Vec<&T> {`
+- [`query_rect_where`](spatial_index.rs) — Like `query_rect`, but only the items that pass `filter`.
+  - Signature: `pub fn query_rect_where(&self, rect: WorldRect, mut filter: impl FnMut(&T) -> bool) -> Vec<&T> {`
 
-- [`any_in_rect`](spatial_index.rs) — Si algún item vivo pasa `filter` y toca `rect`; elige la vía más barata entre recorrer el rect o los items.
-  - Firma: `pub fn any_in_rect(&self, rect: WorldRect, mut filter: impl FnMut(&T) -> bool) -> bool {`
+- [`any_in_rect`](spatial_index.rs) — Whether some live item passes `filter` and touches `rect`; it picks the cheaper way between walking the rect or the items.
+  - Signature: `pub fn any_in_rect(&self, rect: WorldRect, mut filter: impl FnMut(&T) -> bool) -> bool {`
 
-- [`query_radius`](spatial_index.rs) — Consulta por radio de Chebyshev, incluidas las casillas diagonales.
-  - Firma: `pub fn query_radius(&self, centre: WorldCoord, radius: i32) -> Vec<&T> {`
+- [`query_radius`](spatial_index.rs) — Chebyshev-radius query, including diagonal cells.
+  - Signature: `pub fn query_radius(&self, centre: WorldCoord, radius: i32) -> Vec<&T> {`
 
 
-## Detalles de implementación
+## Implementation details
 
-Esta sección cubre las funciones y constantes internas de producción. Describe cómo se descompone el dominio, pero no constituye un contrato de compatibilidad para consumidores externos.
+The internal functions and constants. They show how the domain is broken down and are not a compatibility contract.
 
 ### `cell_map.rs`
 
-#### Funciones internas
+#### Internal functions
 
-- [`default`](cell_map.rs) — Implementación de `Default`: el contenedor vacío.
-  - Firma: `fn default() -> Self {`
+- [`default`](cell_map.rs) — `Default`: the empty container.
+  - Signature: `fn default() -> Self {`
 
-- [`location`](cell_map.rs) — Resuelve `(chunk, índice local)` de una coordenada, validando el rango.
-  - Firma: `fn location(coord: WorldCoord) -> Result<(ChunkCoord, i32), GridCoordOutOfRange> {`
+- [`location`](cell_map.rs) — Resolves a coordinate's `(chunk, local index)`, validating the range.
+  - Signature: `fn location(coord: WorldCoord) -> Result<(ChunkCoord, i32), GridCoordOutOfRange> {`
 
 ### `coords.rs`
 
-#### Funciones internas
+#### Internal functions
 
-- [`fmt`](coords.rs) — Formato del error para `std::fmt::Display`.
-  - Firma: `fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {`
+- [`fmt`](coords.rs) — Formats the error for `std::fmt::Display`.
+  - Signature: `fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {`
 
-- [`pack_key`](coords.rs) — Empaqueta una coordenada ya validada en `u64` (`x * SPAN + y`).
-  - Firma: `fn pack_key(coord: WorldCoord) -> Result<u64, GridCoordOutOfRange> {`
+- [`pack_key`](coords.rs) — Packs an already validated coordinate into a `u64` (`x * SPAN + y`).
+  - Signature: `fn pack_key(coord: WorldCoord) -> Result<u64, GridCoordOutOfRange> {`
 
-- [`unpack_key`](coords.rs) — Inversa de `pack_key`.
-  - Firma: `fn unpack_key(key: u64) -> WorldCoord {`
+- [`unpack_key`](coords.rs) — Inverse of `pack_key`.
+  - Signature: `fn unpack_key(key: u64) -> WorldCoord {`
 
-#### Constantes internas
+#### Internal constants
 
-- [`SPAN`](coords.rs) — Capacidad de cada eje en la clave empaquetada: `2 * MAX_GRID_COORD + 1`.
-  - Declaración: `const SPAN: u64 = (2 * MAX_GRID_COORD + 1) as u64;`
+- [`SPAN`](coords.rs) — Capacity of each axis in the packed key: `2 * MAX_GRID_COORD + 1`.
+  - Declaration: `const SPAN: u64 = (2 * MAX_GRID_COORD + 1) as u64;`
 
 ### `poisson.rs`
 
-#### Funciones internas
+#### Internal functions
 
-- [`candidate_of`](poisson.rs) — La columna candidata del bloque `(bx, by)` y la fuerza con que la sostiene, ambas derivadas de sus propias coordenadas.
-  - Firma: `fn candidate_of(&self, bx: i32, by: i32) -> Candidate {`
+- [`candidate_of`](poisson.rs) — The candidate column of the block `(bx, by)` and the strength it holds it with, both derived from its own coordinates.
+  - Signature: `fn candidate_of(&self, bx: i32, by: i32) -> Candidate {`
 
-- [`yields_to`](poisson.rs) — Si `one` cede ante `other`: gana la prioridad mayor y el empate lo rompe la propia columna.
-  - Firma: `fn yields_to(one: &Candidate, other: &Candidate) -> bool {`
+- [`yields_to`](poisson.rs) — Whether `one` yields to `other`: the stronger priority wins, and a tie is broken by the column itself.
+  - Signature: `fn yields_to(one: &Candidate, other: &Candidate) -> bool {`
 
-- [`stands`](poisson.rs) — Si un candidato se mantiene: ningún candidato más fuerte dentro del mayor de los dos radios.
-  - Firma: `fn stands( &self, candidate: Candidate, reach: i32, radius_at: &impl Fn(WorldCoord) -> Option<f64>, ) -> bool {`
+- [`stands`](poisson.rs) — Whether the candidate survives every stronger candidate around it.
+  - Signature: `fn stands( &self, candidate: Candidate, reach: i32, radius_at: &impl Fn(WorldCoord) -> Option<f64>, ) -> bool {`
 
 ### `spatial_index.rs`
 
-#### Funciones internas
+#### Internal functions
 
-- [`default`](spatial_index.rs) — Implementación de `Default`: el contenedor vacío.
-  - Firma: `fn default() -> Self {`
+- [`default`](spatial_index.rs) — `Default`: the empty container.
+  - Signature: `fn default() -> Self {`
 
-- [`hash_of`](spatial_index.rs) — Hash por defecto (`DefaultHasher`) de un item.
-  - Firma: `fn hash_of<T: Hash>(item: &T) -> u64 {`
+- [`hash_of`](spatial_index.rs) — The default hash (`DefaultHasher`) of an item.
+  - Signature: `fn hash_of<T: Hash>(item: &T) -> u64 {`
 
-- [`fmt`](spatial_index.rs) — Formato del error para `std::fmt::Display`.
-  - Firma: `fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {`
+- [`fmt`](spatial_index.rs) — Formats the error for `std::fmt::Display`.
+  - Signature: `fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {`
 
-- [`slot_of`](spatial_index.rs) — Slot que contiene `item`, encontrado por hash y confirmado por igualdad.
-  - Firma: `fn slot_of(&self, item: &T) -> Option<usize> {`
+- [`slot_of`](spatial_index.rs) — Slot holding `item`, found by hash and confirmed by equality.
+  - Signature: `fn slot_of(&self, item: &T) -> Option<usize> {`
 
-- [`live`](spatial_index.rs) — Elementos vivos con su slot, en orden de inserción.
-  - Firma: `fn live(&self) -> impl Iterator<Item = (usize, &T)> {`
+- [`live`](spatial_index.rs) — Live items with their slot, in insertion order.
+  - Signature: `fn live(&self) -> impl Iterator<Item = (usize, &T)> {`
 
-- [`compact_if_sparse`](spatial_index.rs) — Recupera los slots eliminados cuando superan en número a los elementos vivos.
-  - Firma: `fn compact_if_sparse(&mut self) {`
+- [`compact_if_sparse`](spatial_index.rs) — Reclaims removed slots once they outnumber the live items, so an index.
+  - Signature: `fn compact_if_sparse(&mut self) {`

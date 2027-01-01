@@ -1,53 +1,53 @@
-# Guía en pantalla
+# On-screen guide
 
-Enseña los primeros pasos de [`iso::guide`](../../crates/iso/src/guide/mod.md) sin tapar el mundo: una nota pequeña al pie (`draw_guide`, en [`src/ui`](../ui/mod.md)) y una marca que señala a dónde ir.
+It teaches the first steps of [`iso::guide`](../../crates/iso/src/guide/mod.md) without covering the world: a small note at the foot (`draw_guide`, in [`src/ui`](../ui/mod.md)) and a mark that points to where to go.
 
-- **Los hechos** (`guide_facts`) salen de la cartera, de si lleva reloj, pico, brújula y la piedra, los troncos y la hierba que ésta cuesta (`quarried`, `lumbered`, `grassed`) y lo que cuesta el reloj (`clock_lumbered`, `clock_grassed`), las herramientas, la mochila, las defensas, la horda que toca y si ya se vieron los botones de la nave (`OwnedHands::ship_seen`). `update_guide` los pasa a la guía en cada fotograma sin menú; al cambiar de paso suena y la nota vuelve a subir.
-- **La marca.** Los pasos de la nave, la tienda y la herrería llevan a algo del mundo (`goal_of`). Si está en pantalla, su icono flota siempre encima (`guides_to`); si no, `collect_guide_mark` lo pone en el borde, en su dirección (`edge_point`). Se busca entre los chunks cargados cada `LOOK_MS`.
-- **Los pasos de la brújula y del reloj guían con clics** (`gadget_click`): el guante señala, uno tras otro, la mochila, la pestaña Construir, la categoría Aparatos y la brújula (o Volver y la página si hace falta), y la nota repite el clic aunque la mochila esté abierta (`guide_clicks`). Antes de la brújula, y antes del reloj (`ClockWood`, `ClockFiber`), la guía pide los troncos (`Wood`) y la hierba (`Fiber`) que cuesta, tras la piedra. Al fabricar un aparato la lista vuelve a las categorías y la mochila se cierra. Al llegar al paso de la horda con la defensa lista se llama a `Raids::summon`.
-- **La torre de dardos** se guía igual (`GuideStep::Build`: mochila, Construir, Defensas, torre). **El reloj no aparece** en la lista de construir hasta que la guía llega a él (`guide_hides`, `hide_gadget_about`), aunque ya lleve los materiales. **El último paso** (`OpenClock`) señala el botón del reloj hasta abrir el dial y otra vez hasta cerrarlo; solo entonces acaba la guía.
-- **Recoger antes de vender** (`Collect`): mientras dura, ni salen los iconos de tienda ni se abren los puestos. En `Sell` solo se ve y se abre el mercado, y en `Tool` solo la herrería (`guide_allows`: `update_shop` no ve a los demás y `scene.rs` no pinta su marca). Acaba cuando lo que lleva, vendido, y sus monedas pagan un hacha (`sale_worth`); entonces `Sell` sí señala el puesto.
-- **Las mejoras se explican solas:** el diálogo de subir de nivel lleva una nota (`explains_upgrades`, texto de `Lesson::Upgrades`) hasta que se elige la primera mejora.
-- **No estorba.** La nota se esconde con un menú abierto, al colocar una construcción y durante una horda. Su X la quita para siempre (`close_guide`).
-- **Quién la ve.** `opening`: solo quien aterriza por primera vez; una partida anterior a la guía, el editor y las escenas abren sin ella.
+- **The facts** (`guide_facts`) come from the wallet, from whether they carry a clock, a pickaxe, a compass and the stone, logs and grass the latter costs (`quarried`, `lumbered`, `grassed`) and what the clock costs (`clock_lumbered`, `clock_grassed`), the tools, the backpack, the defences, the horde due and whether the ship's buttons have been seen (`OwnedHands::ship_seen`). `update_guide` passes them to the guide on each frame without a menu; when the step changes it sounds and the note comes up again.
+- **The mark.** The steps of the ship, the shop and the smithy lead to something in the world (`goal_of`). When it is on screen, its icon always floats above it (`guides_to`); otherwise, `collect_guide_mark` puts it at the edge, in its direction (`edge_point`). It is searched for among the loaded chunks every `LOOK_MS`.
+- **The steps of the compass and the clock guide with clicks** (`gadget_click`): the glove points, one after another, at the backpack, the Build tab, the Gadgets category and the compass (or Back and the page when needed), and the note repeats the click even with the backpack open (`guide_clicks`). Before the compass, and before the clock (`ClockWood`, `ClockFiber`), the guide asks for the logs (`Wood`) and the grass (`Fiber`) it costs, after the stone. On making a gadget the list goes back to the categories and the backpack closes. On reaching the horde step with the defence ready, `Raids::summon` is called.
+- **The dart tower** is guided the same way (`GuideStep::Build`: backpack, Build, Defences, tower). **The clock does not appear** in the build list until the guide reaches it (`guide_hides`, `hide_gadget_about`), even when the materials are already carried. **The last step** (`OpenClock`) points at the clock button until the dial opens and again until it closes; only then does the guide end.
+- **Gathering before selling** (`Collect`): while it lasts, neither do shop icons come out nor do the stalls open. In `Sell` only the market is seen and opened, and in `Tool` only the smithy (`guide_allows`: `update_shop` does not see the others and `scene.rs` does not paint their mark). It ends when what they carry, sold, plus their coins pay for an axe (`sale_worth`); then `Sell` does point at the stall.
+- **Upgrades explain themselves:** the levelling-up dialog carries a note (`explains_upgrades`, text of `Lesson::Upgrades`) until the first upgrade is chosen.
+- **It does not get in the way.** The note hides with a menu open, when placing a construction and during a horde. Its X dismisses it for good (`close_guide`).
+- **Who sees it.** `opening`: only those who land for the first time; a save older than the guide, the editor and scenes open without it.
 
-## Las lecciones
+## The lessons
 
-Las **lecciones** ([`iso::guide::Lesson`](../../crates/iso/src/guide/mod.md)) enseñan los controles sobre el juego en vivo, sin abrir ninguna pantalla. Con controles táctiles, un guante de arcilla hace el gesto en su sitio; en escritorio se ven las teclas y el ratón pulsándose, y el guante hace clic en lo que tiene botón. La nota lo dice con palabras.
+The **lessons** ([`iso::guide::Lesson`](../../crates/iso/src/guide/mod.md)) teach the controls over the live game, without opening any screen. With touch controls, a clay glove makes the gesture in its place; on desktop the keys and the mouse are seen being pressed, and the glove clicks on what has a button. The note says it in words.
 
-- **Se aprenden haciéndolas.** `update_coach` mira cada fotograma qué hace el jugador (`does`), también lo que aún no se le ha enseñado: quien ya sabe algo no lo ve nunca. Andar, correr y mirar piden mantener el gesto un momento (`practice`).
-- **Cada una a su tiempo** (`teachable`). Recolectar sale junto a algo que se recolecta, vender junto a un mercader, colocar cuando cabe lo que se construye, ver mejoras con sus botones a la vista, y mapa y reloj cuando se llevan. Mientras hay una lección, los pasos de la guía esperan.
-- **La X** salta solo la lección a la vista. Las partidas viejas también las reciben. Lo aprendido vale para los dos modos: quien ya aprendió con el dedo no lo repite con teclas.
+- **They are learnt by doing them.** `update_coach` looks on each frame at what the player does (`does`), also what has not been taught yet: whoever already knows something never sees it. Walking, running and looking ask for the gesture to be held for a moment (`practice`).
+- **Each in its time** (`teachable`). Gathering comes out next to something that can be gathered, selling next to a merchant, placing when what is being built fits, seeing upgrades with their buttons in view, and map and clock when they are carried. While there is a lesson, the guide's steps wait.
+- **The X** skips only the lesson in view. Old saves receive them too. What is learnt counts for both modes: whoever learnt with the finger does not repeat it with keys.
 
-### El guante
+### The glove
 
-- **Toca el botón de verdad** (`gesture_of`): los rectángulos son los del HUD, la mochila y los edificios, no copias. En escritorio solo sale para lo que se hace con clic: mapa, reloj, mochila, su pestaña de construir, colocar, mejoras y el botón de acción (que mantiene pulsado, `Keep`, al recolectar).
-- **Se aparta** (`glove_show`) en cuanto el dedo del jugador toma el stick, salvo en los saltos, donde solo queda la mano que toca, al otro lado de la pantalla. La mano es izquierda o derecha y viene de abajo o de arriba según quepa.
+- **It touches the real button** (`gesture_of`): the rectangles are those of the HUD, the backpack and the buildings, not copies. On desktop it only comes out for what is done with a click: map, clock, backpack, its build tab, placing, upgrades and the action button (which it holds down, `Keep`, when gathering).
+- **It steps aside** (`glove_show`) as soon as the player's finger takes the stick, except for jumps, where only the touching hand is left, on the other side of the screen. The hand is left or right and comes from below or above depending on where it fits.
 
-### Las teclas (escritorio)
+### The keys (desktop)
 
-- **Son las del jugador.** Lo impreso sale de [`controls::label`](../controls/mod.md), también en el texto (`%{key}` en `guide.keys.*`): si cambia una tecla en la configuración, la guía enseña la nueva. Una acción sin tecla no se enseña.
-- **Se pulsan solas** (`keys_show`) hasta que el jugador pulsa una de ellas; entonces siguen a las suyas. La pulsada se hunde y se pone dorada.
-- **Dónde.** Sobre la nota, al pie. Mirar enseña un ratón que arrastra con el botón derecho y gira la rueda.
-- **Construir** se enseña también con la mochila cerrada, porque su tecla la abre ya en esa pestaña. La nota solo sube al colocar si taparía los botones de la esquina (`lesson_lift`).
+- **They are the player's own.** What is printed comes from [`controls::label`](../controls/mod.md), in the text too (`%{key}` in `guide.keys.*`): when a key changes in the settings, the guide shows the new one. An action without a key is not taught.
+- **They press themselves** (`keys_show`) until the player presses one of them; then they follow the player's. The pressed one sinks and turns golden.
+- **Where.** Over the note, at the foot. Looking shows a mouse that drags with the right button and turns the wheel.
+- **Building** is taught with the backpack closed too, because its key opens it on that tab already. The note only goes up when placing if it would cover the corner's buttons (`lesson_lift`).
 
-## Catálogo
+## Catalog
 
-- [`GuideView`](view.rs), [`opening`](view.rs) — La guía con lo que solo necesita la pantalla y con cuál se abre una partida.
-- [`Goal`](view.rs), [`goal_of`](view.rs), [`edge_point`](view.rs) — A qué lleva un paso y dónde va su marca.
-- [`Coach`](coach.rs) — La lección a la vista y lo que se ha practicado de cada una.
-- [`update_coach`](coach.rs), [`lesson_shown`](coach.rs), [`skip_lesson`](coach.rs), [`teach`](coach.rs), [`glove`](coach.rs) — Las lecciones en un fotograma, saltar una, enseñar una sola (escenas) y lo que pinta el guante (`impl Game`).
-- [`Gesture`](glove.rs), [`Stage`](glove.rs), [`glove_show`](glove.rs) — La coreografía pura de cada gesto; devuelve [`GloveShow`](glove.rs) con sus [`Hand`](glove.rs), [`TouchRing`](glove.rs) y el stick.
-- [`keys`](coach.rs), [`lesson_text`](coach.rs), [`lesson_lift`](coach.rs) — Lo que se pinta del teclado y el ratón, las palabras de una lección y cuánto sube su nota (`impl Game`).
-- [`keys_show`](keys.rs), [`action_of`](keys.rs), [`has_keys`](keys.rs) — La coreografía pura de las teclas; devuelve [`KeysShow`](keys.rs) con sus [`Cap`](keys.rs) y la cara del ratón ([`MouseFace`](keys.rs)).
-- [`update_guide`](view.rs), [`guide_chip`](view.rs), [`guide_close`](view.rs), [`close_guide`](view.rs), [`guides_to`](view.rs), [`collect_guide_mark`](view.rs) — Lo que hace en un fotograma (`impl Game`). Al completarla, `update_guide` devuelve al menú principal con «Continuar» (`ModeChoice::paused`, ver [`game`](../game/mod.md)) y el aviso «guía completa» es un toast más, y todo toast aparta el resto de la interfaz mientras se ve.
+- [`GuideView`](view.rs), [`opening`](view.rs) — The guide with what only the screen needs, and which one a game opens with.
+- [`Goal`](view.rs), [`goal_of`](view.rs), [`edge_point`](view.rs) — What a step leads to and where its mark goes.
+- [`Coach`](coach.rs) — Who teaches the controls: the lesson on screen and what the player has practised.
+- [`update_coach`](coach.rs), [`lesson_shown`](coach.rs), [`skip_lesson`](coach.rs), [`teach`](coach.rs), [`glove`](coach.rs) — The lessons in a frame, skipping one, teaching a single one (scenes) and what the glove paints (`impl Game`).
+- [`Gesture`](glove.rs), [`Stage`](glove.rs), [`glove_show`](glove.rs) — The pure choreography of each gesture; it returns [`GloveShow`](glove.rs) with its [`Hand`](glove.rs), [`TouchRing`](glove.rs) and the stick.
+- [`keys`](coach.rs), [`lesson_text`](coach.rs), [`lesson_lift`](coach.rs) — What is painted of the keyboard and the mouse, the words of a lesson and how far its note goes up (`impl Game`).
+- [`keys_show`](keys.rs), [`action_of`](keys.rs), [`has_keys`](keys.rs) — The pure choreography of the keys; it returns [`KeysShow`](keys.rs) with its [`Cap`](keys.rs) and the mouse's face ([`MouseFace`](keys.rs)).
+- [`update_guide`](view.rs), [`guide_chip`](view.rs), [`guide_close`](view.rs), [`close_guide`](view.rs), [`guides_to`](view.rs), [`collect_guide_mark`](view.rs) — What it does in a frame (`impl Game`). On completing it, `update_guide` goes back to the main menu with "Continue" (`ModeChoice::paused`, see [`game`](../game/mod.md)), and the "guide complete" notice is one more toast; every toast moves the rest of the interface aside while it shows.
 
-**Flecha de la nave:** su marca en el borde nunca baja de `EDGE_BOTTOM`, para que la nota del pie no la tape; y el diálogo de niveles de la nave (o de lo construido) abierto en cualquier paso recibe el guante de salir (`upgrade_click`) pasado `LEAVE_MS`. `view.rs` señala la nave con `shop::SHIP_PIECE` (`ship_mark`), el mismo icono que el minimapa.
+**The ship's arrow:** its mark at the edge never goes below `EDGE_BOTTOM`, so that the note at the foot does not cover it; and the levels dialog of the ship (or of what is built), opened at any step, gets the leaving glove (`upgrade_click`) after `LEAVE_MS`. `view.rs` marks the ship with `shop::SHIP_PIECE` (`ship_mark`), the same icon as the minimap.
 
-- **Mejorar torres** (`Upgrade`, tras `Build`): el guante señala el botón de mejorar sobre la torre y luego la X de sus niveles (`upgrade_click`); acaba al cerrar el diálogo. Mientras dura la guía lo construido no muestra destruir (`guide_locks_raze`) y la nave nunca lo muestra. En `OpenClock` solo se guía a abrir el reloj; el paso acaba al cerrarlo el jugador.
-- **Salir de una tienda** (`close_shop`): ver la regla de abajo.
-- **Salir de la mochila**: con la mochila abierta en un paso que no guía por clics, el guante señala su X (`close_pack`).
-- Las señales para salir de un menú (`close_shop`, `close_pack`, `close_levels`) salen cuando el menú lleva abierto `LEAVE_MS` (1,5 s) para que el jugador lo vea; si el menú ya llevaba más tiempo, salen en cuanto se cumple la condición.
-- **Solo lo del paso**: en los pasos por clics la lista de construir muestra únicamente la categoría y la fila que pide el paso (`guide_focus`); en las tiendas se oculta la pestaña que no toca (`guide_hidden_tab`: Comprar en la venta, Mejorar en el hacha y el pico) y el paso del hacha o del pico solo ofrece esa herramienta (`guide_shows_row`). La X de la tienda sale al no quedar nada que vender (`shop_done`).
-- **La tienda no se cierra con algo por hacer** (`shop_ask`, `guide_locks_shop`): en la venta mientras no alcance para el hacha, y en el hacha o el pico mientras se pueda comprar, cerrar no hace nada y el guante señala la fila a tocar (`sell_row`, `buy_axe`, `buy_pickaxe`). En cuanto se cumple (rico, hacha o pico comprados, nada que vender) el guante de la X sale al instante (`close_shop_done`); en cualquier otro caso espera `LEAVE_MS`.
-- **La meta de venta es el hacha** (`guide_goal`): mientras el jugador no lleva hacha, `rich` y `gathered` miden el precio del hacha más barata (no el de la herramienta más barata, que podía ser la red).
+- **Upgrading towers** (`Upgrade`, after `Build`): the glove points at the upgrade button over the tower and then at the X of its levels (`upgrade_click`); it ends on closing the dialog. While the guide lasts what is built does not show destroy (`guide_locks_raze`), and the ship never does. In `OpenClock` it only guides to opening the clock; the step ends when the player closes it.
+- **Leaving a shop** (`close_shop`): see the rule below.
+- **Leaving the backpack**: with the backpack open at a step that does not guide by clicks, the glove points at its X (`close_pack`).
+- The signals to leave a menu (`close_shop`, `close_pack`, `close_levels`) come out once the menu has been open for `LEAVE_MS` (1.5 s) so that the player sees it; when the menu had been open longer, they come out as soon as the condition is met.
+- **Only what the step needs**: in steps by clicks the build list only shows the category and the row the step asks for (`guide_focus`); in shops the tab that is not due is hidden (`guide_hidden_tab`: Buy when selling, Upgrade for the axe and the pickaxe), and the axe or pickaxe step only offers that tool (`guide_shows_row`). The shop's X comes out when nothing is left to sell (`shop_done`).
+- **The shop does not close with something left to do** (`shop_ask`, `guide_locks_shop`): when selling, while there is not enough for the axe, and at the axe or the pickaxe, while it can be bought, closing does nothing and the glove points at the row to touch (`sell_row`, `buy_axe`, `buy_pickaxe`). As soon as it is met (rich, axe or pickaxe bought, nothing to sell) the glove of the X comes out at once (`close_shop_done`); in any other case it waits for `LEAVE_MS`.
+- **The selling goal is the axe** (`guide_goal`): while the player carries no axe, `rich` and `gathered` measure the price of the cheapest axe (not that of the cheapest tool, which could be the net).

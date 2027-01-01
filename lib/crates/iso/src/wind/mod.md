@@ -1,32 +1,32 @@
 # Wind
 
-Este dominio modela el empuje del viento sobre lo que se mece: el desplazamiento horizontal de la punta de un sprite con `sway` (hoy, la copa de un árbol), como función pura del tiempo real, de los parámetros del sprite (`cut`, `amplitude`, `period` de su blueprint) y de la fuerza del viento sobre su columna. Es estado de vista, como la cámara: va en tiempo real, no en ticks, y nunca se guarda ni influye en el mundo.
+This domain models the push of the wind on what sways: the horizontal displacement of the tip of a sprite with `sway` (today, the crown of a tree), as a pure function of real time, of the sprite's parameters (`cut`, `amplitude`, `period` of its blueprint) and of the strength of the wind over its column. It is view state, like the camera: it runs in real time, not in ticks, and is never saved nor affects the world.
 
-Los parámetros de mece viven en el contenido (`entities.json`, `asset.sway`); la fuerza por región, en el bioma (`windStrength` en `biomes.json`); la fase de cada instancia sale de un hash de su id, así que dos árboles vecinos no se mecen al unísono y un árbol se mece igual siempre que se muestra. El cliente decide cómo aplica el desplazamiento (hoy: la copa se dibuja sesgada alrededor del corte; el tronco no se mueve).
+The sway parameters live in the content (`entities.json`, `asset.sway`); the strength per region, in the biome (`windStrength` in `biomes.json`); each instance's phase comes from a hash of its id, so two neighbouring trees do not sway in unison and a tree always sways the same way when shown. The client decides how it applies the displacement (today: the crown is drawn skewed around the cut; the trunk does not move).
 
-No conoce texturas, sprites ni Macroquad: el cliente traduce el desplazamiento a geometría de dibujo.
+It knows no textures, sprites or Macroquad: the client turns the displacement into drawing geometry.
 
-## Catálogo de API pública
+## Public API
 
-Este catálogo documenta las funciones, métodos y constantes exportados por este dominio. Incluye la firma y un enlace a la implementación; los helpers privados se mantienen junto a su código porque no forman parte del contrato estable.
+The functions, methods and constants this domain exports, with their signature and a link to the implementation. Private helpers are documented next to their code, because they are not part of the stable contract.
 
 ### `sway.rs`
 
-#### Funciones
+#### Functions
 
-- [`sway_phase`](sway.rs) — Fase (radianes, en `[0, 2π)`) de la entidad con este `id` de instancia: un hash de él (`derive_seed(0, "sway@{id}")`), de modo que los vecinos no se mecen al unísono y la instancia se mece igual siempre que se muestra.
-  - Firma: `pub fn sway_phase(id: &str) -> f64 {`
+- [`sway_phase`](sway.rs) — Phase (radians, in `[0, 2π)`) of the entity with this instance `id`: a hash of it (`derive_seed(0, "sway@{id}")`), so neighbours do not sway in unison and the instance always sways the same way when shown.
+  - Signature: `pub fn sway_phase(id: &str) -> f64 {`
 
-- [`sway_offset`](sway.rs) — Desplazamiento horizontal de la punta del sprite (píxeles de mundo, positivo a la derecha) en el instante `time_ms`: una onda principal de `sway.period` más [`SWAY_GUST_WEIGHT`](sway.rs) de otra onda [`SWAY_GUST_RATE`](sway.rs) veces más rápida, desplazada por `phase` ([`sway_phase`](sway.rs)), nunca más allá de `sway.amplitude × strength`.
-  - Firma: `pub fn sway_offset(sway: &EntitySway, phase: f64, time_ms: f64, strength: f64) -> f64 {`
+- [`sway_offset`](sway.rs) — Horizontal displacement of the sprite's tip (world pixels, positive to the right) at the instant `time_ms`: a main wave of `sway.period` plus [`SWAY_GUST_WEIGHT`](sway.rs) of another wave [`SWAY_GUST_RATE`](sway.rs) times faster, shifted by `phase` ([`sway_phase`](sway.rs)), never beyond `sway.amplitude × strength`.
+  - Signature: `pub fn sway_offset(sway: &EntitySway, phase: f64, time_ms: f64, strength: f64) -> f64 {`
 
-#### Constantes
+#### Constants
 
-- [`DEFAULT_WIND_STRENGTH`](sway.rs) — La fuerza del viento cuando nada la dice (sin contenido de biomas): cada mecimiento a su amplitud de autor por 1,5.
-  - Declaración: `pub const DEFAULT_WIND_STRENGTH: f64 = 1.5;`
+- [`DEFAULT_WIND_STRENGTH`](sway.rs) — Strength of the wind when nothing else says (no biomes content loaded).
+  - Declaration: `pub const DEFAULT_WIND_STRENGTH: f64 = 1.5;`
 
-- [`SWAY_GUST_WEIGHT`](sway.rs) — Peso de la segunda onda, más rápida, en [`sway_offset`](sway.rs): lo que impide que un mece marque el ritmo como un metrónomo.
-  - Declaración: `pub const SWAY_GUST_WEIGHT: f64 = 0.3;`
+- [`SWAY_GUST_WEIGHT`](sway.rs) — Weight of the second, faster wave in [`sway_offset`]: what keeps a sway from ticking like a metronome.
+  - Declaration: `pub const SWAY_GUST_WEIGHT: f64 = 0.3;`
 
-- [`SWAY_GUST_RATE`](sway.rs) — Cuántas veces es más rápida la segunda onda de [`sway_offset`](sway.rs) que la primera.
-  - Declaración: `pub const SWAY_GUST_RATE: f64 = 2.3;`
+- [`SWAY_GUST_RATE`](sway.rs) — How much faster the second wave of [`sway_offset`] is than the first.
+  - Declaration: `pub const SWAY_GUST_RATE: f64 = 2.3;`

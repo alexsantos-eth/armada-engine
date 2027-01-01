@@ -1,106 +1,106 @@
-# Combate
+# Combat
 
-El combate del juego: hordas de enemigos de arcilla que salen del suelo alrededor del jugador (survivor) y las defensas que construye (tower defense). Todo son reglas puras y deterministas por tick; el cliente ([`src/combat`](../../../../src/combat/mod.md)) solo las dibuja, las hace sonar y paga lo que dan. Los números viven en [`data/combat.json`](../../../../data/combat.json).
+The game's combat: hordes of clay enemies that rise from the ground around the player (survivor) and the defences they build (tower defence). It is all pure rules, deterministic per tick; the client ([`src/combat`](../../../../src/combat/mod.md)) only draws them, gives them sound and pays what they give. The numbers live in [`data/combat.json`](../../../../data/combat.json).
 
-**Cómo se juega.**
+**How it plays.**
 
-- **Hordas** (`waves.rs`). Solo hay horda justo al cambiar de fase del día (`Sky::shift`): el aviso suena `WARNING_TICKS` (12 s) antes del cambio y la horda sale al llegar; la primera espera `FIRST_CALM` (75 s). Cada una trae más enemigos (`crowd_of`, un 35 % más de noche), más duros (`toughness_of`), que pegan más (`fury_of`) y andan más rápido (`tempo_of`). Cada quinta trae al rey. No hay más de `ALIVE_MAX` en pie a la vez; el resto espera turno. Al superarla da monedas (el doble con una baliza cerca) y las chispas vuelan al jugador.
-- **La primera horda espera.** `Raids::hold` mantiene la calma mientras el jugador nuevo aprende ([`iso::guide`](../guide/mod.md)); al soltarla quedan `HELD_CALM` ticks y la horda espera al siguiente cambio de fase. Quien llega al paso de la horda con su defensa lista no espera al reloj: `Raids::summon` avisa en el acto y la horda empieza al acabar `WARNING_TICKS`.
-- **Enemigos** (`raider.rs`). `grunt` (normal), `runner` (rápido y débil, desde la 2), `brute` (lento y duro, desde la 3) y `king`. Salen entre 7 y 10 columnas del jugador donde haya camino, persiguen, golpean con un amague que se puede esquivar (`STRIKE_LANDS`). Un golpe los encoge (`HURT_TICKS`); el último los tumba de espaldas en la dirección del golpe (`FALL_THROW`, `FALL_TICKS`) y su experiencia salta en hasta siete chispas que caen alrededor antes de poder recogerse (`HANG_TICKS`). Mareados no golpean.
-- **Estados** (`ailments.rs`). Los mismos tres para enemigos y jugador (`Ailments`): **quemadura** (muerde seguido y dura poco; el agua la apaga), **veneno** (muerde despacio y mucho rato, frena y no deja cerrar las heridas) y **mareo** (tuerce cada paso; al jugador le retrasa los golpes y al enemigo no lo deja golpear). Se muestra uno solo: mareo, veneno, quemadura. Tras un mareo hay un respiro (`DAZE_STEADY`) y al rey le dura un tercio. Al jugador nunca lo matan: lo dejan en 1 de vida.
-  - *Quién los causa al jugador* (`ail` en `combat.json`): el rápido quema, el bruto envenena y el rey marea.
-  - *Quién los causa a los enemigos*: la llama, las bolas de fuego, el rastro de chispas y el brasero queman; «Savia amarga» y los dardos de nivel 2 y 3 envenenan; «Aturdir» y la aguja de ámbar de nivel 2 y 3 marean.
-  - *Qué los cura*: la fruta y la luz de la baliza.
-- **Camino** (`field.rs`). `ArenaMap` lee el terreno alrededor del jugador y `FlowField` lo inunda desde las presas (jugador, torres, baliza): todos los enemigos bajan por el mismo campo, así que cien cuestan lo mismo que uno. No cruzan agua ni saltan más de un nivel.
-- **El jugador** (`hero.rs`). Ataca solo (`blows.rs`): piedras al más cercano y, según las mejoras, bolas de fuego que giran y queman. `winds_up` avisa de hacia dónde va la próxima piedra para que el brazo se cargue. Mientras recolecta (`HeroAt::busy`) no lanza; la llama y las bolas de fuego siguen solas. Elegir una mejora suelta una onda (`NOVA_RADIUS`) que empuja a los de cerca. Cada nivel ofrece tres mejoras al azar (sembrado) de quince, con cinco rangos. Se cura solo tras un rato sin golpes o junto a una baliza. «Ojo certero» hace que a veces un golpe suyo pegue mucho más (`LandedHard`) y «Espinas» devuelve el golpe a quien le pega.
-- **Lo que hace solo** (`powers.rs`). «Tormenta» deja caer un rayo sobre uno de los cercanos, que salpica a los de al lado (`STORM_RADIUS`); «Rastro de chispas» quema a quien va detrás: cada pocos pasos queda un tramo (`Ember`) que dura lo que sus chispas en el aire, menos de segundo y medio, y no se dibuja; quien lo cruza arde.
-- **La llama del jugador** (`wisp.rs`). Pelea desde el principio: se carga (`POISE_TICKS`), salta sobre un enemigo, estalla, lo prende y vuelve, o encadena más saltos según el rango de «Llama viva». Cada estado es un `WispAct`; el cliente solo la dibuja donde dice `shown`.
-- **Lo que vuela** (`shots.rs`). Piedras, dardos y rocas van en arco y despacio, para que se vean venir (`ShotKind::speed`, `lob`). Siguen a su blanco; si cae antes, la piedra pega a quien ocupe su sitio (`GRAZE_RADIUS`). Nadie dispara a un enemigo que ya tiene encima un tiro que lo tumba (`unspoken`).
-- **Defensas** (`structures.rs`; lo que hace cada una, en `defences.rs`). Con tres niveles: torre de dardos (rápida, un blanco), barricada (la muralla: atrae a los enemigos y los pincha cuando la golpean), catapulta (lenta, en área), brasero (un cono de fuego de cerca que los deja ardiendo), tótem de resina (frena) y aguja de ámbar (un rayo que salta de uno a otro, cada vez con menos daño). La baliza cura, dobla el botín y es donde se despierta. Se reparan solas entre hordas. Al construir se montan pieza a pieza (`BUILD_TICKS`, `RAISE_TICKS` al subir de nivel) y no trabajan hasta acabar; al disparar retroceden (`RECOIL_TICKS`). Las que disparan (dardos, catapulta, brasero y aguja) miran siempre (`aim`) al enemigo que toca, también mientras recargan y desde `LOOKOUT` casillas más allá de su alcance.
-- **Cercas, muros y puertas** (`fences.rs`). Cierran un perímetro (`StructureKind::bars`): cierran su casilla en el mapa por el que andan los enemigos, así que estos las rodean si hay hueco y solo las rompen cuando su camino pasa por ellas (`breaks_through`, `BAR_LURE`). Una cerca se une sola a sus vecinas: `stand_on` mira los cuatro lados y `stood_blueprint` da la entidad que toca (`fence_1_5` une dos lados). `JOINS` va en el orden en que gira el modelo (su +x es -y aquí). La puerta sigue la línea de la cerca, es de piedra si toca un muro y tiene su versión abierta; quién la abre es cosa del cliente, y para los enemigos siempre está cerrada.
-- **La nave** (`StructureKind::Ship`). La nave estrellada del jugador, reparada donde cayó; no sale en la lista de construir (`goes_anywhere`). Es un refugio como la baliza (`shelters`): cura, quita estados, dobla las monedas de la horda y es donde se despierta tras caer. Desde el nivel 2 dispara dardos y en el 3 envenena. Ocupa 2×2 (`side`): `Structure::at` es su centro, `cells` sus casillas y `near` el punto suyo más cercano a quien viene por ella.
-- **Minas**. Se pisan: ni cierran el paso ni atraen a nadie (`StructureKind::tempts`). Cargadas, estallan bajo el primer enemigo que las pisa, golpean a todos los de alrededor (`splash`) y se vuelven a cargar solas (`cooldown`). La de nivel 2 deja ardiendo y la de nivel 3 además marea.
-- **Ayudantes** (`helpers.rs`). Viven en la cabaña (`StructureKind::Camp`), uno más por nivel: el **hondero** lanza piedras a los enemigos, la **curandera** cierra heridas y quita estados al jugador (`mend`), y el **albañil** va hasta la defensa agrietada más cercana y la repara, también durante la horda. Su cuerpo es un `PlayerState` que mueve `step_player`: anda, trepa, salta, nada y choca igual que el jugador, con los demás y con él (`HelperGround`). No van pegados a él: se quedan donde están hasta que se aleja más de `FAR` columnas, tardan en darse cuenta (`REACTS`, más cada uno que el anterior), van a `PACE` de su paso por el camino que hay (`FlowField`), rodean a quien tienen delante (`skirt`) o esperan detrás (`waits`), saltan si se atascan y se paran a `STOPS`; muy perdidos, reaparecen a unas columnas de él (`LOST`). Los enemigos no los ven ni les hacen daño, no pasan de `HELPERS_MAX` y no se guardan: salen de las cabañas en pie.
-- **Destruir lo propio**. El jugador puede quitar cualquier defensa con el botón que lleva encima: recupera tres cuartos de todo lo gastado en sus niveles (`refund`), en el suelo.
-- **Botín** (`loot` de cada enemigo en `combat.json`). Al caer puede soltar materiales que no salen de ninguna entidad (cuerno, brasa, corazón de musgo, gema real) con los que se construyen los niveles altos; el evento `Loot` dice qué y dónde, y el cliente lo deja en el suelo.
-- **Potenciadores** (`boons.rs`). Con la probabilidad `boon`, también deja algo que actúa al tocarlo: la fruta cura heridas y estados, el imán llama a todas las chispas y la bomba golpea a todos los que hay a la vista. Se quedan `BOON_TICKS` y se desvanecen.
-- **Caer** no quita nada: la horda se retira, se repite tras una pausa y el jugador despierta en su baliza más cercana (o donde cayó).
+- **Hordes** (`waves.rs`). There is a horde only right at a change of the day's phase (`Sky::shift`): the warning sounds `WARNING_TICKS` (12 s) before the change and the horde comes out when it arrives; the first one waits for `FIRST_CALM` (75 s). Each one brings more enemies (`crowd_of`, 35% more at night), tougher (`toughness_of`), that hit harder (`fury_of`) and walk faster (`tempo_of`). Every fifth brings the king. No more than `ALIVE_MAX` stand at once; the rest wait their turn. Beating it gives coins (double with a beacon nearby) and the sparks fly to the player.
+- **The first horde waits.** `Raids::hold` keeps the calm while a new player learns ([`iso::guide`](../guide/mod.md)); once released, `HELD_CALM` ticks remain and the horde waits for the next change of phase. Whoever reaches the horde step with their defence ready does not wait for the clock: `Raids::summon` warns at once and the horde starts when `WARNING_TICKS` ends.
+- **Enemies** (`raider.rs`). `grunt` (normal), `runner` (fast and weak, from the 2nd), `brute` (slow and tough, from the 3rd) and `king`. They rise 7 to 10 columns from the player where there is a way, chase, and strike with a wind-up that can be dodged (`STRIKE_LANDS`). A blow squashes them (`HURT_TICKS`); the last one knocks them on their back in the direction of the blow (`FALL_THROW`, `FALL_TICKS`), and their experience pops out in up to seven sparks that fall around before they can be picked up (`HANG_TICKS`). Dazed, they do not strike.
+- **Ailments** (`ailments.rs`). The same three for enemies and player (`Ailments`): **burn** (bites often and is short; water puts it out), **venom** (bites slowly for long, slows down and keeps wounds from closing) and **daze** (twists every step; it delays the player's blows and keeps an enemy from striking). Only one is shown: daze, venom, burn. After a daze there is a respite (`DAZE_STEADY`), and on the king it lasts a third. They never kill the player: they leave them at 1 life.
+  - *Who gives them to the player* (`ail` in `combat.json`): the runner burns, the brute poisons and the king dazes.
+  - *What gives them to enemies*: the flame, the fireballs, the trail of sparks and the brazier burn; "Bitter sap" and darts of level 2 and 3 poison; "Stun" and the amber spire of level 2 and 3 daze.
+  - *What cures them*: fruit and the beacon's light.
+- **Way** (`field.rs`). `ArenaMap` reads the terrain around the player and `FlowField` floods it from the prey (player, towers, beacon): every enemy walks down the same field, so a hundred cost the same as one. They do not cross water or jump more than one level.
+- **The player** (`hero.rs`). Attacks on their own (`blows.rs`): stones at the nearest and, depending on the upgrades, fireballs that circle and burn. `winds_up` tells where the next stone is going so that the arm can wind up. While gathering (`HeroAt::busy`) they do not throw; the flame and the fireballs go on by themselves. Choosing an upgrade lets out a wave (`NOVA_RADIUS`) that pushes back those nearby. Each level offers three random (seeded) upgrades out of fifteen, with five ranks. They heal on their own after a while without blows, or next to a beacon. "Keen eye" makes some of their blows hit much harder (`LandedHard`), and "Thorns" returns the blow to whoever hits them.
+- **What acts by itself** (`powers.rs`). "Storm" drops a bolt on one of those nearby, which splashes the ones next to it (`STORM_RADIUS`); "Trail of sparks" burns whoever follows: every few steps a stretch is left (`Ember`) that lasts as long as its sparks in the air, less than a second and a half, and is not drawn; whoever crosses it burns.
+- **The player's flame** (`wisp.rs`). It fights from the start: it winds up (`POISE_TICKS`), leaps on an enemy, bursts, sets it on fire and comes back, or chains more leaps depending on the rank of "Living flame". Each state is a `WispAct`; the client only draws it where `shown` says.
+- **What flies** (`shots.rs`). Stones, darts and boulders go in an arc and slowly, so they can be seen coming (`ShotKind::speed`, `lob`). They follow their target; if it falls first, the stone hits whoever takes its place (`GRAZE_RADIUS`). Nobody shoots at an enemy that already has a shot coming that will knock it down (`unspoken`).
+- **Defences** (`structures.rs`; what each one does, in `defences.rs`). With three levels: dart tower (fast, one target), barricade (the wall: it draws enemies and pricks them when they hit it), catapult (slow, area), brazier (a short cone of fire that leaves them burning), resin totem (slows) and amber spire (a bolt that jumps from one to another, with less damage each time). The beacon heals, doubles the loot and is where the player wakes up. They repair themselves between hordes. When built they are put together piece by piece (`BUILD_TICKS`, `RAISE_TICKS` when levelling up) and do not work until done; when they fire they recoil (`RECOIL_TICKS`). The ones that shoot (darts, catapult, brazier and spire) always face (`aim`) the enemy whose turn it is, also while reloading and from `LOOKOUT` tiles beyond their reach.
+- **Fences, walls and gates** (`fences.rs`). They close a perimeter (`StructureKind::bars`): they shut their tile in the map enemies walk on, so these go around them when there is a gap and only break them when their way goes through them (`breaks_through`, `BAR_LURE`). A fence joins its neighbours by itself: `stand_on` looks at the four sides and `stood_blueprint` gives the matching entity (`fence_1_5` joins two sides). `JOINS` goes in the order the model turns (its +x is -y here). The gate follows the line of the fence, is made of stone when it touches a wall and has an open version; who opens it is up to the client, and for enemies it is always shut.
+- **The ship** (`StructureKind::Ship`). The player's crashed ship, repaired where it fell; it is not in the build list (`goes_anywhere`). It is a shelter like the beacon (`shelters`): it heals, clears ailments, doubles the horde's coins and is where the player wakes up after falling. From level 2 it shoots darts, and at level 3 it poisons. It takes 2×2 (`side`): `Structure::at` is its centre, `cells` its tiles and `near` its closest point to whoever comes for it.
+- **Mines**. They are stepped on: they neither block the way nor draw anyone (`StructureKind::tempts`). Loaded, they burst under the first enemy that steps on them, hit everyone around (`splash`) and load again by themselves (`cooldown`). The level 2 one leaves them burning and the level 3 one also dazes.
+- **Helpers** (`helpers.rs`). They live in the hut (`StructureKind::Camp`), one more per level: the **slinger** throws stones at enemies, the **healer** closes wounds and clears the player's ailments (`mend`), and the **mason** goes to the nearest cracked defence and repairs it, also during the horde. Their body is a `PlayerState` moved by `step_player`: it walks, climbs, jumps, swims and bumps just like the player, with the others and with the player (`HelperGround`). They do not stick to the player: they stay where they are until the player is more than `FAR` columns away, take a while to notice (`REACTS`, each one longer than the last), go at `PACE` of their step along the way there is (`FlowField`), go around whoever is in front (`skirt`) or wait behind (`waits`), jump when stuck and stop at `STOPS`; if badly lost, they appear again a few columns from the player (`LOST`). Enemies neither see nor hurt them, there are never more than `HELPERS_MAX`, and they are not saved: they come out of the huts that stand.
+- **Dismantling one's own**. The player can remove any defence with the button above it: they get back three quarters of everything spent on its levels (`refund`), on the ground.
+- **Loot** (`loot` of each enemy in `combat.json`). When falling it may drop materials that come from no entity (horn, ember, moss heart, royal gem) and build the high levels; the `Loot` event says what and where, and the client leaves it on the ground.
+- **Boons** (`boons.rs`). With the probability `boon`, it also leaves something that acts when touched: fruit heals wounds and ailments, the magnet calls every spark and the bomb hits everyone in sight. They stay for `BOON_TICKS` and fade away.
+- **Falling** takes nothing away: the horde withdraws, it is repeated after a pause and the player wakes up at their nearest beacon (or where they fell).
 
-**Dificultad.** Ajustada con partidas simuladas de 14 hordas: quieto y sin torres se cae entre la 3 y la 5; con un campamento de nivel 1 se aguanta hasta la 7–9; con uno de nivel 3, las 14.
+**Difficulty.** Tuned with simulated games of 14 hordes: standing still without towers you fall between the 3rd and the 5th; with a level 1 camp you last until the 7th to 9th; with a level 3 one, all 14.
 
-**Guardado.** Su parte versionada en `systems.combat` (`COMBAT_PART`): la horda que toca, el nivel, la experiencia, los rangos y cada estructura con su vida. Los niveles sin gastar se deducen al cargar. Los enemigos no se guardan: al volver, la horda empieza de nuevo.
+**Saving.** Its versioned part in `systems.combat` (`COMBAT_PART`): the current horde, level, experience, ranks and each structure with its life. Unspent levels are worked out on load. Enemies are not saved: on return, the horde starts again.
 
-## Catálogo de API pública
+## Public API
 
 ### `ailments.rs`
 
-- [`Ailment`](ailments.rs), [`AILMENTS`](ailments.rs) — Los tres estados.
-- [`Ailments`](ailments.rs) — Los que lleva alguien: `catch`, `has`, `shown`, `strength`, `step` (lo que muerden en un tick), `sway`, `cure` y `clear`.
+- [`Ailment`](ailments.rs), [`AILMENTS`](ailments.rs) — The three ailments.
+- [`Ailments`](ailments.rs) — The ones somebody carries: `catch`, `has`, `shown`, `strength`, `step` (what they bite in a tick), `sway`, `cure` and `clear`.
 
 ### `arena.rs`
 
-- [`Combat`](arena.rs) — La batalla entera. `step` avanza un tick alrededor de `HeroAt`; `take_events` entrega lo ocurrido; `offer`/`choose` son la elección de mejora; `build`, `raise`, `structure_at` y `retain_structures` son las defensas; `orbit` dice dónde está cada coco.
-- [`CombatEvent`](arena.rs) — Lo que pasó en un tick, con dónde y hacia dónde, para el sonido, los efectos y las monedas.
-- [`Blow`](arena.rs) — Con qué se dio un golpe (piedra, dardo, roca, bola de fuego, llama, resina, onda, aliento de fuego, rayo, espinas, bomba, mina); `is_the_players` dice si cuenta su ojo certero.
-- [`ARENA_RADIUS`](arena.rs), [`RISE_RING`](arena.rs), [`TRAIL_LOST`](arena.rs) — Las distancias de la batalla.
+- [`Combat`](arena.rs) — The whole battle. `step` advances one tick around `HeroAt`; `take_events` hands over what happened; `offer`/`choose` are the choice of upgrade; `build`, `raise`, `structure_at` and `retain_structures` are the defences; `orbit` says where each coconut is.
+- [`CombatEvent`](arena.rs) — What happened in a tick, for the sounds, the clay that flies and the coins.
+- [`Blow`](arena.rs) — What a blow was struck with (stone, dart, rock, fireball, flame, resin, wave, fire breath, lightning, thorns, bomb, mine); `is_the_players` says whether the player's sharp eye counts.
+- [`ARENA_RADIUS`](arena.rs), [`RISE_RING`](arena.rs), [`TRAIL_LOST`](arena.rs) — The distances of the battle.
 
 ### `blows.rs` (`impl Combat`)
 
-- [`orbit`](blows.rs), [`winds_up`](blows.rs) — Dónde está cada bola de fuego y hacia dónde se carga el brazo.
-- [`HERO_HAND`](blows.rs), [`TOWER_TOP`](blows.rs), [`ORBIT_RADIUS`](blows.rs), [`NOVA_RADIUS`](blows.rs) — De dónde sale cada golpe y hasta dónde llega.
+- [`orbit`](blows.rs), [`winds_up`](blows.rs) — Where each fireball is and which way the arm winds up.
+- [`HERO_HAND`](blows.rs), [`TOWER_TOP`](blows.rs), [`ORBIT_RADIUS`](blows.rs), [`NOVA_RADIUS`](blows.rs) — Where each blow comes from and how far it reaches.
 
 ### `boons.rs`, `powers.rs`, `defences.rs` (`impl Combat`)
 
-- [`Boon`](boons.rs), [`BoonKind`](boons.rs), [`BOONS`](boons.rs), [`leave_boon`](boons.rs), [`boons`](boons.rs), [`BOMB_RADIUS`](boons.rs) — Los potenciadores del suelo y con qué frecuencia sale cada uno.
-- [`Ember`](powers.rs), [`embers`](powers.rs), [`EMBERS_MAX`](powers.rs), [`STORM_RADIUS`](powers.rs) — El rastro de chispas y la tormenta.
-- [`SPIRE_TOP`](defences.rs), [`BOLT_LEAP`](defences.rs) — De dónde sale el rayo de la aguja y cuánto salta.
+- [`Boon`](boons.rs), [`BoonKind`](boons.rs), [`BOONS`](boons.rs), [`leave_boon`](boons.rs), [`boons`](boons.rs), [`BOMB_RADIUS`](boons.rs) — The boons on the ground and how often each one comes up.
+- [`Ember`](powers.rs), [`embers`](powers.rs), [`EMBERS_MAX`](powers.rs), [`STORM_RADIUS`](powers.rs) — The trail of sparks and the storm.
+- [`SPIRE_TOP`](defences.rs), [`BOLT_LEAP`](defences.rs) — Where the spire's bolt comes from and how far it jumps.
 
 ### `wisp.rs`
 
-- [`WispFighter`](wisp.rs), [`WispAct`](wisp.rs), [`WispSkill`](wisp.rs), [`WispCue`](wisp.rs) — La llama que pelea: qué hace, con qué fuerza y lo que avisa. `recall` la manda a casa.
+- [`WispFighter`](wisp.rs), [`WispAct`](wisp.rs), [`WispSkill`](wisp.rs), [`WispCue`](wisp.rs) — The flame that fights: what it does, how strongly and what it announces. `recall` sends it home.
 
 ### `catalog.rs`
 
-- [`parse_combat`](catalog.rs) — Lee y valida `data/combat.json` contra los items y los blueprints.
-- [`CombatCatalog`](catalog.rs) — `raider`, `structure`, `level`, `of_blueprint`, `refund` (lo que devuelve destruirla; [`refund_of`](catalog.rs) para cualquier coste) y `teach_dismantling` (se lo enseña al catálogo de items).
-- [`RaiderKind`](catalog.rs), [`StructureKind`](catalog.rs), [`Cost`](catalog.rs), [`affords`](catalog.rs), [`times_affordable`](catalog.rs), [`pay`](catalog.rs), [`price_of`](catalog.rs) — Qué hay, qué cuesta (tres cuartos con el mazo de albañil en mano) y cómo se paga.
-- [`HelperKind`](catalog.rs), [`HELPER_KINDS`](catalog.rs) — Los oficios de los ayudantes, en el orden en que llegan.
-- [`Affliction`](catalog.rs) — El estado que puede dejar el golpe de un enemigo: cuál, con qué probabilidad, cuánto muerde y cuánto dura.
-- [`Loot`](catalog.rs) — Lo que puede soltar un enemigo: item, cantidad y probabilidad.
+- [`parse_combat`](catalog.rs) — Parses `json` and checks it against the items and the entities it names.
+- [`CombatCatalog`](catalog.rs) — `raider`, `structure`, `level`, `of_blueprint`, `refund` (what destroying it gives back; [`refund_of`](catalog.rs) for any cost) and `teach_dismantling` (teaches it to the item catalog).
+- [`RaiderKind`](catalog.rs), [`StructureKind`](catalog.rs), [`Cost`](catalog.rs), [`affords`](catalog.rs), [`times_affordable`](catalog.rs), [`pay`](catalog.rs), [`price_of`](catalog.rs) — What there is, what it costs (three quarters with the mason's mallet in hand) and how it is paid.
+- [`HelperKind`](catalog.rs), [`HELPER_KINDS`](catalog.rs) — The helpers' trades, in the order they arrive.
+- [`Affliction`](catalog.rs) — The ailment an enemy's blow may leave: which one, how likely, how hard it bites and how long it lasts.
+- [`Loot`](catalog.rs) — What a raider may leave on the ground when it falls.
 
 ### `fences.rs`
 
-- [`Stand`](fences.rs), [`Combat::stand_on`](fences.rs) — Qué lados une una cerca, si toca un muro y si está abierta.
-- [`stood_blueprint`](fences.rs), [`stood_blueprints`](fences.rs), [`stands_as`](fences.rs) — La entidad con que se planta, todas las posibles y si una es de ese tipo.
-- [`JOINS`](fences.rs) — Los cuatro lados, un bit cada uno.
+- [`Stand`](fences.rs), [`Combat::stand_on`](fences.rs) — Which sides a fence joins, whether it touches a wall and whether it is open.
+- [`stood_blueprint`](fences.rs), [`stood_blueprints`](fences.rs), [`stands_as`](fences.rs) — The entity it is planted with, all the possible ones and whether one is of that kind.
+- [`JOINS`](fences.rs) — The four sides a fence joins its neighbours by, a bit each, as the model turns: its +x is -y here.
 
 ### `field.rs`
 
-- [`ArenaGround`](field.rs) — Lo que el combate pregunta al mundo: el nivel de una casilla, qué casillas están ocupadas y, para quien anda como el jugador, la columna (`column_under`) y los cuerpos (`bodies_on`) de una casilla.
-- [`ArenaMap`](field.rs), [`FlowField`](field.rs) — El terreno leído (`slide` da el paso de quien anda por él) y el campo de flujo hacia las presas.
+- [`ArenaGround`](field.rs) — What combat asks of the world: the level of a tile, which tiles are occupied and, for whoever walks like the player, the column (`column_under`) and the bodies (`bodies_on`) of a tile.
+- [`ArenaMap`](field.rs), [`FlowField`](field.rs) — The terrain as read (`slide` gives the step of whoever walks on it) and the flow field towards the prey.
 
 ### `helpers.rs`
 
-- [`Helper`](helpers.rs), [`HelperAct`](helpers.rs) — Un ayudante: quién es, de qué cabaña, su cuerpo (`body`, con `at` y `level`) y qué hace. `helpers` los lista.
-- [`HELPERS_MAX`](helpers.rs), [`WORK_TICKS`](helpers.rs), [`WORK_LANDS`](helpers.rs) — Cuántos caben y lo que dura cada trabajo.
+- [`Helper`](helpers.rs), [`HelperAct`](helpers.rs) — A helper: who it is, from which hut, its body (`body`, with `at` and `level`) and what it does. `helpers` lists them.
+- [`HELPERS_MAX`](helpers.rs), [`WORK_TICKS`](helpers.rs), [`WORK_LANDS`](helpers.rs) — How many fit and how long each job lasts.
 
 ### `hero.rs`
 
-- [`Hero`](hero.rs) — Vida, nivel, experiencia y rangos. `restored`, `learn`, `offer`, `pick`, `wound`, `mend` y los multiplicadores (`might`, `haste`, `reach`, `magnet`, `masonry`, `eye`, `thorns`, `toxin`, `stun`). `ails` son sus estados y `stride` lo que hacen con sus pasos.
-- [`Upgrade`](hero.rs), [`xp_for`](hero.rs) — Las quince mejoras y lo que cuesta cada nivel.
+- [`Hero`](hero.rs) — Health, level, experience and ranks. `restored`, `learn`, `offer`, `pick`, `wound`, `mend` and the multipliers (`might`, `haste`, `reach`, `magnet`, `masonry`, `eye`, `thorns`, `toxin`, `stun`). `ails` are their ailments and `stride` what those do to their steps.
+- [`Upgrade`](hero.rs), [`xp_for`](hero.rs) — The fifteen upgrades and what each level costs.
 
 ### `raider.rs`
 
-- [`Raider`](raider.rs), [`RaiderAct`](raider.rs) — Un enemigo y lo que hace: sale, persigue, golpea o cae.
+- [`Raider`](raider.rs), [`RaiderAct`](raider.rs) — An enemy and what it does: rise, chase, strike or fall.
 
 ### `waves.rs`
 
-- [`Raids`](waves.rs), [`RaidPhase`](waves.rs), [`RaidCue`](waves.rs) — El reloj de las hordas; `before` lo pone antes de una, `hurry` la adelanta y `summon` la anuncia ya y la lanza tras el aviso.
-- [`lineup`](waves.rs) — Quién viene en cada horda.
+- [`Raids`](waves.rs), [`RaidPhase`](waves.rs), [`RaidCue`](waves.rs) — The hordes' clock; `before` sets it ahead of one, `hurry` brings it forward and `summon` announces it now and launches it after the warning.
+- [`lineup`](waves.rs) — Who comes in raid `wave`, the last to rise first: the crowd drawn by weight and the king in the middle.
 
 ### `shots.rs`, `sparks.rs`, `structures.rs`, `part.rs`
 
-- [`Shot`](shots.rs), [`Launch`](shots.rs) — Lo que vuela, que sigue a su blanco.
-- [`Sparks`](sparks.rs) — Las chispas de experiencia, con imán; llenas, las nuevas se funden con la más cercana.
-- [`Structure`](structures.rs) — Una defensa en pie: nivel, vida, recarga, montaje (`works`) retroceso (`kick`) y hacia dónde mira (`face`).
-- [`with_combat`](part.rs), [`saved_combat`](part.rs) — La parte del guardado.
+- [`Shot`](shots.rs), [`Launch`](shots.rs) — What flies, following its target.
+- [`Sparks`](sparks.rs) — The sparks of experience, with a magnet; when full, new ones merge with the nearest.
+- [`Structure`](structures.rs) — A standing defence: level, health, cooldown, build-up (`works`), recoil (`kick`) and which way it faces (`face`).
+- [`with_combat`](part.rs), [`saved_combat`](part.rs) — Its part of the save.

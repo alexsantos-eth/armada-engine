@@ -1,76 +1,76 @@
 # App
 
-Este dominio de cliente aloja el pegamento de arranque: la ventana (`bootstrap.rs`), la composición que cede el control al bucle, y el layout del bundle de macOS (`bundle.rs`). No contiene comportamiento de juego ni reglas del dominio portable — el mundo vive en `game`, el dibujado en sus vistas, y la simulación en `iso`.
+This client domain holds the start-up glue: the window (`bootstrap.rs`), the composition that hands control to the loop, and the layout of the macOS bundle (`bundle.rs`). It holds no game behaviour or rules of the portable domain — the world lives in `game`, the drawing in its views, and the simulation in `iso`.
 
-Existe para concentrar lo que solo cambia con la plataforma o con la ventana: el título y el tamaño de la ventana salen de una única constante (`game::config::GAME_TITLE`), y las rutas que un `.app` reubica (assets en `Contents/Resources`, guardado en el directorio de soporte per-user) se resuelven aquí para que el resto del cliente no sepa que corre dentro de un bundle. Fuera del bundle — desarrollo con `cargo run`, builds WASM— el comportamiento es exactamente el de siempre.
+It exists to gather what only changes with the platform or the window: the window's title and size come from a single constant (`game::config::GAME_TITLE`), and the paths an `.app` relocates (assets in `Contents/Resources`, the save in the per-user support directory) are resolved here so that the rest of the client does not know it runs inside a bundle. Outside the bundle — development with `cargo run`, WASM builds — the behaviour is exactly the usual one.
 
-Antes de crear el juego, `run_scene` lee el mapeo de teclas del jugador (`controls::load`), menos en una escena guionizada.
+Before creating the game, `run_scene` reads the player's key mapping (`controls::load`), except in a scripted scene.
 
-El dominio no sabe nada de Macroquad más allá de `Conf`; no posee estado, no guarda, no dibuja y no decide ticks.
+The domain knows nothing of Macroquad beyond `Conf`; it owns no state, does not save, does not draw and does not decide ticks.
 
-## Catálogo de API pública
+## Public API
 
-Este catálogo documenta las funciones y reexportaciones del dominio, con su firma y un enlace a la implementación; los helpers privados se mantienen junto al código porque no forman parte del contrato estable.
+This catalog documents the domain's functions and re-exports, with their signature and a link to the implementation; private helpers stay next to the code because they are not part of the stable contract.
 
 ### `mod.rs`
 
-#### Reexportaciones
+#### Re-exports
 
-- [`run`](bootstrap.rs) — Arranque completo del cliente: en la ruta `Space` corre antes el minijuego espacial (`loops::run_space`) y, al aterrizar, crea el juego con la semilla del planeta y la ruta `Plain`; después cede el control al bucle de frames.
-  - Declaración: `pub(crate) use bootstrap::{run, window_conf};`
-- [`window_conf`](bootstrap.rs) — Configuración de la ventana del juego: 960 × 600 salvo que una escena guionizada pida otro tamaño (`Scene::window`).
-  - Declaración: `pub(crate) use bootstrap::{run, window_conf};`
-- [`asset_path`](bundle.rs) — Dónde se pide un asset al disco (solo builds nativas).
-  - Declaración: `pub(crate) use bundle::{asset_path, save_path};`
-- [`save_path`](bundle.rs) — Dónde vive el archivo de guardado (solo builds nativas).
-  - Declaración: `pub(crate) use bundle::{asset_path, save_path};`
-
-### `bootstrap.rs`
-
-#### Funciones y métodos
-
-- [`window_conf`](bootstrap.rs) — La ventana del juego: título [`GAME_TITLE`](../game/config.rs) y 960×600 por defecto. El icono se difiere al bundle (`None`) para que un `.app` en macOS pinte su `game.icns` y no el logo por defecto de Miniquad. Única fuente del título: cambiar el nombre del juego es editar esa constante.
-  - Firma: `pub(crate) fn window_conf() -> Conf {`
-- [`run`](bootstrap.rs) — Consulta la ruta (`gui::current`), arranca el juego con ella (arte, mundo, guardado; o el chunk plano del editor) y ejecuta el bucle de frames hasta que el jugador sale.
-  - Firma: `pub(crate) async fn run() {`
-
-### `bundle.rs`
-
-Solo se compila en builds no-WASM.
-
-#### Funciones y métodos
-
-- [`asset_path`](bundle.rs) — Dónde se pide un asset al disco: tal cual si existe junto al CWD (desarrollo); `Contents/Resources/<ruta>` del bundle cuando corre dentro de un `.app`; tal cual en otro caso (modo de fallo idéntico al desarrollo).
-  - Firma: `pub(crate) fn asset_path(path: &str) -> String {`
-- [`save_path`](bundle.rs) — Dónde vive el guardado: dentro de un `.app`, `~/Library/Application Support/<GAME_TITLE>/saves/iso_save.json`; fuera, `saves/iso_save.json` junto al CWD.
-  - Firma: `pub(crate) fn save_path() -> PathBuf {`
-
-## Detalles de implementación
-
-Esta sección cubre las funciones y constantes internas de producción. Describe cómo se descompone el dominio, pero no constituye un contrato de compatibilidad para consumidores externos.
+- [`run`](bootstrap.rs) — The client's whole start-up: on the `Space` route the space minigame runs first (`loops::run_space`) and, on landing, it creates the game with the planet's seed and the `Plain` route; then it hands control to the frame loop.
+  - Declaration: `pub(crate) use bootstrap::{run, window_conf};`
+- [`window_conf`](bootstrap.rs) — The window the game opens in: titled after the game, 960×600 unless a scene asks for another size.
+  - Declaration: `pub(crate) use bootstrap::{run, window_conf};`
+- [`asset_path`](bundle.rs) — Where a CWD-relative asset path is fetched from: as-is when it exists next to the working directory.
+  - Declaration: `pub(crate) use bundle::{asset_path, save_path};`
+- [`save_path`](bundle.rs) — Where the save file lives: the per-user support directory when running inside a bundle.
+  - Declaration: `pub(crate) use bundle::{asset_path, save_path};`
 
 ### `bootstrap.rs`
 
-No hay helpers internos; el comportamiento se comprueba en [`bootstrap.test.rs`](bootstrap.test.rs) (título de la ventana desde `GAME_TITLE`, tamaño por defecto 960×600).
+#### Functions and methods
+
+- [`window_conf`](bootstrap.rs) — The game's window: title [`GAME_TITLE`](../game/config.rs) and 960×600 by default. The icon is left to the bundle (`None`) so that an `.app` on macOS paints its `game.icns` and not Miniquad's default logo. The only source of the title: changing the game's name is editing that constant.
+  - Signature: `pub(crate) fn window_conf() -> Conf {`
+- [`run`](bootstrap.rs) — Asks for the route (`gui::current`), starts the game with it (artwork, world, save; or the editor's flat chunk) and runs the frame loop until the player quits.
+  - Signature: `pub(crate) async fn run() {`
 
 ### `bundle.rs`
 
-#### Funciones internas
+Only compiled in non-WASM builds.
 
-- [`resources_of`](bundle.rs) — El `Contents/Resources` de `exe`, cuando `exe` parece el binario de un bundle de macOS (par `Contents`/`MacOS`) y ese directorio existe; sirve a los tests con un cierre `is_dir` inyectado.
-  - Firma: `fn resources_of(exe: &Path, is_dir: &dyn Fn(&Path) -> bool) -> Option<PathBuf> {`
-- [`bundle_resources`](bundle.rs) — El `Contents/Resources` del proceso actual, o `None` fuera de un bundle.
-  - Firma: `fn bundle_resources() -> Option<PathBuf> {`
-- [`decide_asset`](bundle.rs) — La elección pura entre ruta junto al CWD, ruta del bundle o ruta tal cual; la existencia previa en disco la decide `asset_path`.
-  - Firma: `fn decide_asset(path: &str, cwd_hit: bool, bundle_hit: Option<PathBuf>) -> String {`
-- [`decide_save`](bundle.rs) — La elección pura entre el directorio de soporte per-user (dentro de un bundle, con home conocido) y la ruta de desarrollo.
-  - Firma: `fn decide_save(home: Option<PathBuf>, inside_bundle: bool, title: &str) -> PathBuf {`
-- [`home_dir`](bundle.rs) — El home del usuario desde `HOME`, o `None` si falta o está vacío.
-  - Firma: `fn home_dir() -> Option<PathBuf> {`
+#### Functions and methods
 
-#### Constantes internas
+- [`asset_path`](bundle.rs) — Where an asset is asked for on disk: as it is when it exists next to the CWD (development); the bundle's `Contents/Resources/<path>` when running inside an `.app`; as it is otherwise (the same failure mode as development).
+  - Signature: `pub(crate) fn asset_path(path: &str) -> String {`
+- [`save_path`](bundle.rs) — Where the save lives: inside an `.app`, `~/Library/Application Support/<GAME_TITLE>/saves/iso_save.json`; outside, `saves/iso_save.json` next to the CWD.
+  - Signature: `pub(crate) fn save_path() -> PathBuf {`
 
-- [`SAVE_FILE`](bundle.rs) — El nombre relativo del archivo de guardado dentro del directorio elegido.
-  - Declaración: `const SAVE_FILE: &str = "saves/iso_save.json";`
+## Implementation details
 
-Lo que toca el sistema de archivos (existencia previa, `current_exe`, `HOME`) vive en las envolturas `asset_path`/`save_path`/`bundle_resources`; la decisión es pura y está cubierta por [`bundle.test.rs`](bundle.test.rs) (9 pruebas: CWD que gana, asset servido desde el bundle, fallback a la ruta relativa, guardado en Application Support, fallbacks sin bundle y sin home, y el layout del bundle bien o mal formado).
+The internal functions and constants. They show how the domain is broken down and are not a compatibility contract.
+
+### `bootstrap.rs`
+
+There are no internal helpers; the behaviour is checked in [`bootstrap.test.rs`](bootstrap.test.rs) (window title from `GAME_TITLE`, default size 960×600).
+
+### `bundle.rs`
+
+#### Internal functions
+
+- [`resources_of`](bundle.rs) — The `Contents/Resources` of `exe`, when `exe` looks like the binary of a macOS bundle (the `Contents`/`MacOS` pair) and that directory exists; it serves the tests with an injected `is_dir` closure.
+  - Signature: `fn resources_of(exe: &Path, is_dir: &dyn Fn(&Path) -> bool) -> Option<PathBuf> {`
+- [`bundle_resources`](bundle.rs) — This process's bundle resources directory, or `None` when not running from a `.app`.
+  - Signature: `fn bundle_resources() -> Option<PathBuf> {`
+- [`decide_asset`](bundle.rs) — Picks where an asset is fetched from: the working directory when it exists there.
+  - Signature: `fn decide_asset(path: &str, cwd_hit: bool, bundle_hit: Option<PathBuf>) -> String {`
+- [`decide_save`](bundle.rs) — Picks where the save lives: the per-user support directory inside a bundle when a home directory is known.
+  - Signature: `fn decide_save(home: Option<PathBuf>, inside_bundle: bool, title: &str) -> PathBuf {`
+- [`home_dir`](bundle.rs) — The user's home directory from `HOME`, or `None` when it is unset or empty.
+  - Signature: `fn home_dir() -> Option<PathBuf> {`
+
+#### Internal constants
+
+- [`SAVE_FILE`](bundle.rs) — The relative name of the save file inside the chosen directory.
+  - Declaration: `const SAVE_FILE: &str = "saves/iso_save.json";`
+
+What touches the file system (prior existence, `current_exe`, `HOME`) lives in the wrappers `asset_path`/`save_path`/`bundle_resources`; the decision is pure and covered by [`bundle.test.rs`](bundle.test.rs) (9 tests: the CWD winning, an asset served from the bundle, the fallback to the relative path, saving in Application Support, fallbacks without a bundle and without a home, and the bundle's layout well or badly formed).

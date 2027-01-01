@@ -1,15 +1,15 @@
 # Building
 
-Lo que el jugador puede construir además de las defensas: suelos, plantas, talleres, decoración y casas. Es el contenido de `data/building.json` (`schemaVersion` 1), validado contra los items y las entidades al cargar. Un test exige que todo lo que coloca el editor (`/maker`) esté en la lista o sea una defensa; se quedan fuera los animales, la nave, las vetas de mineral y las moscas.
+What the player can build besides defences: floors, plants, workshops, decoration and houses. It is the content of `data/building.json` (`schemaVersion` 1), validated against the items and the entities on load. A test requires everything the editor (`/maker`) places to be on the list or be a defence; animals, the ship, mineral veins and flies are left out.
 
-- **Estantes (`BuildGroup`).** La lista va en grupos: `paths` (suelos), `plants`, `workshops` (tienda, herrería…), `decor` y `houses`. Un grupo puede pedir un edificio cerca (`needs`): la decoración, una tienda (`market_stall`); las casas, una herrería (`smithy`). `has_needs` lo busca a `NEEDS_REACH` columnas, y valen tanto los del mundo como los que levantó el jugador.
-- **Entradas (`BuildEntry`).** Una entrada pone una entidad, con uno o varios estilos (`Raised::Looks`: las dieciséis formas de árbol frondoso son una sola fila), cambia el suelo de una columna (`Raised::Surface`) o fabrica una herramienta del jugador al momento (`Raised::Tool`: la brújula y el reloj del estante `gadgets`, que no se colocan). Todas cuestan material.
-- **Dónde cabe.** `fits_by_hand` usa la regla del editor (`placement_by_hand`) con todos los chunks que toca la huella; `takes_surface` solo acepta suelo seco, sin nada encima y de otro material. `anchor_under` ancla algo de cualquier tamaño con el jugador en medio y lo sujeta hasta que él se aleja; `way_out` da la casilla de al lado más cercana a la que puede salir (mejor en llano y hacia la cámara, para que lo construido no lo tape) e `is_off` dice si ya dejó libres todas sus casillas.
-- **Destruir.** `teach_dismantling` enseña al catálogo de items qué devuelve cada estilo al destruirlo: lo mismo que una defensa (`combat::refund_of`). Solo se destruye lo que levantó el jugador (`Entity::is_built`); lo que ya se recolectaba (árboles, rocas) conserva su regla.
+- **Shelves (`BuildGroup`).** The list goes in groups: `paths` (floors), `plants`, `workshops` (shop, smithy…), `decor` and `houses`. A group may ask for a building nearby (`needs`): decoration, a shop (`market_stall`); houses, a smithy (`smithy`). `has_needs` looks for it within `NEEDS_REACH` columns, and both the world's and the ones the player raised count.
+- **Entries (`BuildEntry`).** An entry places an entity, with one or several looks (`Raised::Looks`: the sixteen shapes of leafy tree are a single row), changes the ground of a column (`Raised::Surface`) or makes a player tool on the spot (`Raised::Tool`: the compass and the clock of the `gadgets` shelf, which are not placed). All of them cost materials.
+- **Where it fits.** `fits_by_hand` uses the editor's rule (`placement_by_hand`) with every chunk the footprint touches; `takes_surface` only accepts dry ground with nothing on it and of another material. `anchor_under` anchors something of any size with the player in the middle and holds it until they move away; `way_out` gives the nearest neighbouring tile they can leave to (better on the level and towards the camera, so that what is built does not cover them), and `is_off` says whether they have cleared all its tiles.
+- **Dismantling.** `teach_dismantling` teaches the item catalog what each look gives back when dismantled: the same as a defence (`combat::refund_of`). Only what the player raised is dismantled (`Entity::is_built`); what could already be gathered (trees, rocks) keeps its rule.
 
-Los nombres están en los textos: `building.<id>` y `building.group.<id>.{name,about}`; lo que falta cerca, en `build.needs.<blueprint>`.
+The names are in the texts: `building.<id>` and `building.group.<id>.{name,about}`; what is missing nearby, in `build.needs.<blueprint>`.
 
-## Formato de `building.json`
+## Format of `building.json`
 
 ```json
 {
@@ -25,17 +25,17 @@ Los nombres están en los textos: `building.<id>` y `building.group.<id>.{name,a
 }
 ```
 
-## Catálogo de API pública
+## Public API
 
 ### `catalog.rs`
 
-- [`parse_building`](catalog.rs) — Parsea y valida la lista contra los items y las entidades que nombra ([`BuildingError`](catalog.rs)).
-- [`BuildingCatalog`](catalog.rs) — El contenido validado: `groups`, `entry` y `teach_dismantling`.
-- [`BuildGroup`](catalog.rs), [`BuildEntry`](catalog.rs), [`Raised`](catalog.rs) — Un estante, una entrada (`look`, `looks`) y lo que pone.
+- [`parse_building`](catalog.rs) — Parses `json` and checks it against the items and the entities it names.
+- [`BuildingCatalog`](catalog.rs) — The validated content of `data/building.json`.
+- [`BuildGroup`](catalog.rs), [`BuildEntry`](catalog.rs), [`Raised`](catalog.rs) — A shelf, an entry (`look`, `looks`) and what it places.
 
 ### `plan.rs`
 
-- [`has_needs`](plan.rs), [`NEEDS_REACH`](plan.rs) — Si lo que pide un estante está cerca.
-- [`anchor_under`](plan.rs), [`is_off`](plan.rs), [`way_out`](plan.rs), [`ANCHOR_HOLDS`](plan.rs) — Dónde se ancla bajo el jugador, si él ya salió de ella y por dónde sale.
-- [`in_the_way`](plan.rs) — Los ids de lo que ya está en las casillas que cubriría una entidad, para teñirlo de rojo.
-- [`fits_by_hand`](plan.rs), [`takes_surface`](plan.rs) — Si cabe una entidad (y a qué nivel) o si se puede cambiar el suelo.
+- [`has_needs`](plan.rs), [`NEEDS_REACH`](plan.rs) — Whether what a shelf asks for is nearby.
+- [`anchor_under`](plan.rs), [`is_off`](plan.rs), [`way_out`](plan.rs), [`ANCHOR_HOLDS`](plan.rs) — Where it is anchored under the player, whether they have left it and which way they leave.
+- [`in_the_way`](plan.rs) — The ids of what stands on the cells `blueprint` would cover anchored on `cell`.
+- [`fits_by_hand`](plan.rs), [`takes_surface`](plan.rs) — Whether an entity fits (and at which level) or the ground can be changed.
