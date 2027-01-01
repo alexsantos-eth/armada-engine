@@ -1,53 +1,53 @@
 # Simulation
 
-Este dominio implementa el acumulador de paso fijo que desacopla la simulación determinista de la frecuencia de renderizado. Define cómo convertir tiempo transcurrido en pasos de juego y en interpolación segura para la presentación.
+This domain implements the fixed-step accumulator that separates the deterministic simulation from the render rate. It defines how elapsed time turns into game steps and into safe interpolation for drawing.
 
-La lógica debe protegerse de saltos de tiempo, conservar límites de acumulación explícitos y no depender de un reloj de plataforma. Quien lo use proporciona el tiempo medido y ejecuta los pasos resultantes.
+The logic must guard against time jumps, keep explicit accumulation limits and not depend on a platform clock. Whoever uses it provides the measured time and runs the resulting steps.
 
-No actualiza la escena ni lee el reloj real por sí mismo. Es una utilidad de coordinación para sistemas de simulación.
-
-
-## Catálogo de API pública
-
-Este catálogo documenta las funciones, métodos y constantes exportados por este dominio. Incluye la firma y un enlace a la implementación; los helpers privados se mantienen junto a su código porque no forman parte del contrato estable.
-
-### `stepper.rs`
-
-#### Funciones y métodos
-
-- [`new`](stepper.rs) — Construye una instancia nueva con los valores iniciales indicados por los parámetros.
-  - Firma: `pub fn new(options: StepperOptions) -> Result<Self, InvalidStepperOptions> {`
-
-- [`consume_frame`](stepper.rs) — Acumula `elapsed_ms` y devuelve cuántos ticks debe ejecutar ahora el bucle.
-  - Firma: `pub fn consume_frame(&mut self, elapsed_ms: f64) -> u64 {`
-- [`consume_frame_early`](stepper.rs) — Como `consume_frame`, pero si el fotograma no completa un tick toma uno prestando el resto; el tiempo prestado se devuelve con los fotogramas siguientes (el acumulador queda negativo y `interpolation_alpha` vale 0). Lo usa el juego en el fotograma de un salto para que el despegue no espere al siguiente tick.
-  - Firma: `pub fn consume_frame_early(&mut self, elapsed_ms: f64) -> u64 {`
-
-- [`interpolation_alpha`](stepper.rs) — Fracción (`0..1`) del avance dentro del tick actual, para interpolar en el render.
-  - Firma: `pub fn interpolation_alpha(&self) -> f64 {`
-
-- [`set_time_scale`](stepper.rs) — Fija la escala temporal (`1.0` = tiempo real); `InvalidStepperOptions` si no es finita o positiva.
-  - Firma: `pub fn set_time_scale(&mut self, scale: f64) -> Result<(), InvalidStepperOptions> {`
-
-#### Constantes
-
-- [`STEP_MS`](stepper.rs) — Define la duración de un paso fijo de simulación en milisegundos.
-  - Declaración: `pub const STEP_MS: f64 = 1000.0 / TICKS_PER_SECOND as f64;`
-
-- [`DEFAULT_MAX_FRAME_MS`](stepper.rs) — Define el máximo intervalo de fotograma que el acumulador acepta antes de limitarlo.
-  - Declaración: `pub const DEFAULT_MAX_FRAME_MS: f64 = 250.0;`
+It does not update the scene or read the real clock by itself. It is a coordination tool for simulation systems.
 
 
-## Detalles de implementación
+## Public API
 
-Esta sección cubre las funciones y constantes internas de producción. Describe cómo se descompone el dominio, pero no constituye un contrato de compatibilidad para consumidores externos.
+The functions, methods and constants this domain exports, with their signature and a link to the implementation. Private helpers are documented next to their code, because they are not part of the stable contract.
 
 ### `stepper.rs`
 
-#### Funciones internas
+#### Functions and methods
 
-- [`default`](stepper.rs) — Implementación de `Default`: el stepper por defecto (`max_frame_ms` de 250, sin escala).
-  - Firma: `fn default() -> Self {`
+- [`new`](stepper.rs) — Builds a new instance with the initial values given by the parameters.
+  - Signature: `pub fn new(options: StepperOptions) -> Result<Self, InvalidStepperOptions> {`
 
-- [`default`](stepper.rs) — Implementación de `Default`: el stepper por defecto (`max_frame_ms` de 250, sin escala).
-  - Firma: `fn default() -> Self {`
+- [`consume_frame`](stepper.rs) — Accumulates `elapsed_ms` and returns how many ticks the loop must run now.
+  - Signature: `pub fn consume_frame(&mut self, elapsed_ms: f64) -> u64 {`
+- [`consume_frame_early`](stepper.rs) — Like `consume_frame`, but when the frame does not complete a tick it takes one by borrowing the rest; the borrowed time is paid back with the following frames (the accumulator goes negative and `interpolation_alpha` is 0). The game uses it on the frame of a jump so that the take-off does not wait for the next tick.
+  - Signature: `pub fn consume_frame_early(&mut self, elapsed_ms: f64) -> u64 {`
+
+- [`interpolation_alpha`](stepper.rs) — How far into the current tick the frame is, from 0 to 1 (0 while a borrowed tick is repaid).
+  - Signature: `pub fn interpolation_alpha(&self) -> f64 {`
+
+- [`set_time_scale`](stepper.rs) — Sets the time scale (`1.0` = real time); `InvalidStepperOptions` when it is not finite or positive.
+  - Signature: `pub fn set_time_scale(&mut self, scale: f64) -> Result<(), InvalidStepperOptions> {`
+
+#### Constants
+
+- [`STEP_MS`](stepper.rs) — How long a fixed simulation step lasts, in milliseconds.
+  - Declaration: `pub const STEP_MS: f64 = 1000.0 / TICKS_PER_SECOND as f64;`
+
+- [`DEFAULT_MAX_FRAME_MS`](stepper.rs) — The longest frame the accumulator accepts before clamping it.
+  - Declaration: `pub const DEFAULT_MAX_FRAME_MS: f64 = 250.0;`
+
+
+## Implementation details
+
+The internal functions and constants. They show how the domain is broken down and are not a compatibility contract.
+
+### `stepper.rs`
+
+#### Internal functions
+
+- [`default`](stepper.rs) — `Default`: the default stepper (`max_frame_ms` of 250, no scaling).
+  - Signature: `fn default() -> Self {`
+
+- [`default`](stepper.rs) — `Default`: the default stepper (`max_frame_ms` of 250, no scaling).
+  - Signature: `fn default() -> Self {`

@@ -1,106 +1,106 @@
 # Touch
 
-Este dominio de cliente implementa el control en pantalla para dispositivos táctiles: un único **joystick analógico flotante**. No tiene posición fija: el primer dedo que toca la pantalla coloca la base bajo el pulgar; sin dedo, descansa abajo a la derecha. La base se queda donde se colocó: arrastrar el mando más allá del borde sigue en dirección al dedo, y al soltarlo el jugador se detiene. El joystick mueve al jugador igual que el teclado, pero en analógico: el vector de caminar escala con la deflexión, y empujar hasta el tope enciende `run`, el equivalente táctil de mantener `Shift`.
+This client domain implements the on-screen control for touch devices: a single **floating analogue joystick**. It has no fixed position: the first finger that touches the screen puts the base under the thumb; without a finger, it rests at the bottom right. The base stays where it was put: dragging the knob beyond the edge goes on in the finger's direction, and on releasing it the player stops. The joystick moves the player like the keyboard, but in analogue: the walking vector scales with the deflection, and pushing to the limit turns `run` on, the touch equivalent of holding `Shift`.
 
-El mismo dedo hace el resto, con gestos:
+The same finger does the rest, with gestures:
 
-- **Mantener quieto** el joystick (dentro de la zona muerta) durante `HOLD_MS` recolecta: publica `gather_held` como la tecla `E`. Si el dedo vuelve a moverse deja de recolectar, y vuelve a hacerlo cuando descansa otra vez `HOLD_MS`.
-- **Salto** — mientras el joystick mueve al jugador, tocar cualquier parte de la pantalla publica `jump_pressed`; otro toque mientras sigue moviéndose lo publica otra vez, que en el aire es el doble salto (el flanco `jump_pressed` actúa como el `Space` del teclado). Mientras el dedo del salto está abajo publica `jump_held`: el salto variable — al soltar el dedo se corta la subida, igual que Space en el teclado. No hay candado de carrera: deslizar el dedo más allá del borde sigue la dirección del dedo con el mando en el borde; al soltarlo el jugador se detiene.
+- **Holding still** the joystick (inside the dead zone) for `HOLD_MS` gathers: it publishes `gather_held` like the `E` key. When the finger moves again it stops gathering, and does it again when it rests for another `HOLD_MS`.
+- **Jump** — while the joystick moves the player, touching any part of the screen publishes `jump_pressed`; another touch while still moving publishes it again, which in the air is the double jump (the `jump_pressed` edge acts like the keyboard's `Space`). While the jumping finger is down it publishes `jump_held`: the variable jump — on lifting the finger the rise is cut, like Space on the keyboard. There is no run lock: sliding the finger beyond the edge follows the finger's direction with the knob at the edge; on releasing it the player stops.
 
-Mientras el joystick tiene dedo, los demás dedos se ignoran salvo los que saltan: un toque nuevo mientras el jugador se mueve salta. El botón de inventario (el rectángulo `backpack_hit` de `ui`) es un rectángulo de bloqueo de saltos: un toque en él ni salta ni coloca el joystick; un toque nuevo sobre la mochila alterna el inventario, que conserva su estado al soltar el dedo. No hay botón SALTAR ni botón de acción táctil: el HUD (`ui`) no dibuja el botón de acción con controles táctiles.
+While the joystick has a finger, the other fingers are ignored except those that jump: a new touch while the player moves jumps. The inventory button (the `backpack_hit` rectangle of `ui`) is a rectangle that blocks jumps: a touch on it neither jumps nor places the joystick; a new touch on the backpack toggles the inventory, which keeps its state when the finger is lifted. There is no JUMP button nor touch action button: the HUD (`ui`) does not draw the action button with touch controls.
 
-El módulo decide dónde descansa el joystick y su tamaño (`layout`), cómo se traduce la deflexión a mundo (`stick`) y qué hace el dedo (`controls`). `platform` aporta la pista de plataforma: la build web pregunta al navegador con el import FFI `iso_pointer_coarse` (`(pointer: coarse)` o `maxTouchPoints > 0`), mismo patrón que `iso_route_path` e `iso_storage_*` de `web/adapter.js`; fuera de WASM siempre aporta `false`. En cualquier plataforma, el primer toque revela los controles el resto del proceso. En escritorio con ratón nunca aparecen.
+The module decides where the joystick rests and its size (`layout`), how the deflection is turned into the world (`stick`) and what the finger does (`controls`). `platform` brings the platform's hint: the web build asks the browser with the FFI import `iso_pointer_coarse` (`(pointer: coarse)` or `maxTouchPoints > 0`), the same pattern as `iso_route_path` and `iso_storage_*` of `web/adapter.js`; outside WASM it always brings `false`. On any platform, the first touch reveals the controls for the rest of the process. On desktop with a mouse they never appear.
 
-El joystick se pinta **siempre encima del overlay**, con independencia de la ruta: es entrada de juego, no decoración del overlay. Con el kit de UI exportado lo dibuja `ui::draw_clay_stick` (base y mando de arcilla, mando rojo en carrera y la herramienta de lo que está al alcance sobre el mando, que se balancea mientras se recolecta); sin el kit, `TouchControls::draw` pinta círculos simples. El stick descansa invisible: se dibuja solo mientras el jugador lo usa.
+The joystick is painted **always on top of the overlay**, whatever the route: it is game input, not decoration of the overlay. With the exported UI kit it is drawn by `ui::draw_clay_stick` (clay base and knob, a red knob when running, and the tool for what is within reach over the knob, swinging while gathering); without the kit, `TouchControls::draw` paints plain circles. The stick rests invisible: it is only drawn while the player uses it.
 
-El `MacroquadInput` (dominio `services`) mezcla el teclado con `TouchFrame`; cuando ambos están activos se suma el vector y se recorta a longitud 1.
+`MacroquadInput` (domain `services`) mixes the keyboard with `TouchFrame`; when both are active the vector is added and clamped to length 1.
 
-## Catálogo de API pública
+## Public API
 
-Este catálogo documenta las funciones, métodos y constantes exportados por este dominio. Incluye la firma y un enlace a la implementación; los helpers privados se mantienen junto al código porque no forman parte del contrato estable.
+This catalog documents the functions, methods and constants this domain exports. It includes the signature and a link to the implementation; private helpers stay next to the code because they are not part of the stable contract.
 
 ### `mod.rs`
 
-#### Reexportaciones
+#### Re-exports
 
-- [`TouchControls`](controls.rs) — Los controles: visibilidad, el dedo del joystick y el bloqueo de saltos del inventario.
-  - Firma: `pub(crate) use controls::{RawTouch, RawTouchPhase, StickView, TouchControls};`
-- [`StickView`](controls.rs) — Dónde se dibuja el joystick este fotograma y qué hace.
-  - Firma: `pub(crate) use controls::{RawTouch, RawTouchPhase, StickView, TouchControls};`
-- [`RawTouch`](controls.rs) — Un dedo tal y como lo ve la máquina de estados, en píxeles de pantalla.
-  - Firma: `pub(crate) use controls::{RawTouch, RawTouchPhase, StickView, TouchControls};`
-- [`RawTouchPhase`](controls.rs) — La fase del ciclo de vida de un dedo (`Started`, `Stationary`, `Moved`, `Ended`, `Cancelled`).
-  - Firma: `pub(crate) use controls::{RawTouch, RawTouchPhase, StickView, TouchControls};`
-- [`coarse_pointer`](platform.rs) — Pista de plataforma: `true` si el puntero principal es táctil (FFI en WASM; `false` nativo).
-  - Firma: `pub(crate) use platform::coarse_pointer;`
-- [`audio_unlocked`](platform.rs) — `true` cuando el jugador ya tocó la pantalla tras acabar la descarga y el navegador deja sonar el audio (FFI `iso_audio_unlocked`, que responde `web/audio-unlock.js` y `web/index.html`); siempre `true` nativo. La pantalla de carga espera aquí con «Toca para empezar» y ese toque (siempre posterior a la descarga) arranca la toma de apertura: el toque (`touchend`/`click`) reanuda los AudioContext de miniquad y pide `audioSession = "playback"` o un audio silencioso para saltarse el interruptor de silencio de iOS.
-  - Firma: `pub(crate) fn audio_unlocked() -> bool {`
-- [`loading_done`](platform.rs) — Avisa a la página (FFI `iso_loading_done`, que responde `web/adapter.js`) de que la descarga terminó: desde ese momento cuenta el toque que sostiene «Toca para empezar». No hace nada en nativo.
-  - Firma: `pub(crate) fn loading_done() {`
+- [`TouchControls`](controls.rs) — The touch controls: visibility, the stick finger, the jump touches and the inventory block.
+  - Signature: `pub(crate) use controls::{RawTouch, RawTouchPhase, StickView, TouchControls};`
+- [`StickView`](controls.rs) — Where the stick is drawn this frame and what it is doing.
+  - Signature: `pub(crate) use controls::{RawTouch, RawTouchPhase, StickView, TouchControls};`
+- [`RawTouch`](controls.rs) — One touch as the state machine sees it, in screen pixels.
+  - Signature: `pub(crate) use controls::{RawTouch, RawTouchPhase, StickView, TouchControls};`
+- [`RawTouchPhase`](controls.rs) — The lifecycle phase of one touch, mirroring macroquad's `TouchPhase` without it.
+  - Signature: `pub(crate) use controls::{RawTouch, RawTouchPhase, StickView, TouchControls};`
+- [`coarse_pointer`](platform.rs) — Whether the platform's primary pointer is coarse (touch-first device).
+  - Signature: `pub(crate) use platform::coarse_pointer;`
+- [`audio_unlocked`](platform.rs) — `true` when the player has touched the screen after the download ended and the browser lets audio play (FFI `iso_audio_unlocked`, answered by `web/audio-unlock.js` and `web/index.html`); always `true` in native. The loading screen waits here with "Tap to start", and that touch (always after the download) starts the opening shot: the touch (`touchend`/`click`) resumes miniquad's AudioContexts and asks for `audioSession = "playback"` or a silent audio to get round iOS's mute switch.
+  - Signature: `pub(crate) fn audio_unlocked() -> bool {`
+- [`loading_done`](platform.rs) — Tells the page (FFI `iso_loading_done`, answered by `web/adapter.js`) that the download is done: from that moment the touch "Tap to start" waits for counts. It does nothing in native.
+  - Signature: `pub(crate) fn loading_done() {`
 
-- [`TouchLayout`](layout.rs), [`RUN_THRESHOLD`](stick.rs) — También los usa el guante de la guía ([`src/guide`](../guide/mod.md)), para enseñar un stick igual al de verdad.
+- [`TouchLayout`](layout.rs), [`RUN_THRESHOLD`](stick.rs) — The guide's glove ([`src/guide`](../guide/mod.md)) uses them too, to show a stick just like the real one.
 
 ### `layout.rs`
 
-- [`TouchLayout`](layout.rs) — Dónde descansa el joystick (abajo a la derecha) y los radios de la base y el mando.
-  - Firma: `pub(crate) struct TouchLayout { pub(crate) rest: (f32, f32), pub(crate) radius: f32, pub(crate) knob_radius: f32 }`
-- [`TouchLayout::new`](layout.rs) — La disposición para un viewport `width` × `height`: radios escalados con la altura (0.75–1.4).
-  - Firma: `pub(crate) fn new(width: f32, height: f32) -> Self {`
+- [`TouchLayout`](layout.rs) — Screen geometry for one frame: where the stick rests and its radii, in screen pixels.
+  - Signature: `pub(crate) struct TouchLayout { pub(crate) rest: (f32, f32), pub(crate) radius: f32, pub(crate) knob_radius: f32 }`
+- [`TouchLayout::new`](layout.rs) — The layout for a `width` × `height` viewport: radii scaled with the height (0.75–1.4).
+  - Signature: `pub(crate) fn new(width: f32, height: f32) -> Self {`
 
 ### `stick.rs`
 
-#### Constantes
+#### Constants
 
-- [`DEADZONE`](stick.rs) — Deflexión por debajo de la cual el joystick lee como parado.
-  - Declaración: `pub(crate) const DEADZONE: f64 = 0.18;`
-- [`RUN_THRESHOLD`](stick.rs) — Deflexión a partir de la cual `run` se enciende, el equivalente a `Shift`.
-  - Declaración: `pub(crate) const RUN_THRESHOLD: f64 = 0.8;`
+- [`DEADZONE`](stick.rs) — Deflection below which the stick reads as idle.
+  - Declaration: `pub(crate) const DEADZONE: f64 = 0.18;`
+- [`RUN_THRESHOLD`](stick.rs) — Deflection at which the run modifier kicks in, mirroring Shift on the keyboard.
+  - Declaration: `pub(crate) const RUN_THRESHOLD: f64 = 0.8;`
 
-- [`RUN_RELEASE`](stick.rs) — Deflexión bajo la que un stick que corre vuelve a caminar: el margen evita que un pulgar apoyado cerca de `RUN_THRESHOLD` alterne entre los dos pasos.
-  - Declaración: `pub(crate) const RUN_RELEASE: f64 = 0.65;`
+- [`RUN_RELEASE`](stick.rs) — Deflection below which a running stick goes back to walking: the margin keeps a thumb resting near `RUN_THRESHOLD` from alternating between the two paces.
+  - Declaration: `pub(crate) const RUN_RELEASE: f64 = 0.65;`
 
-- [`stick_speed`](stick.rs) — Columnas por segundo que pide el stick: velocidad de caminar en proporción hasta `RUN_THRESHOLD` y de ahí hasta la de correr a fondo, sin salto donde empieza a correr (antes pasaba de 2,4 a 3,2 columnas/s de golpe y se sentía como un tirón).
-  - Firma: `pub(crate) fn stick_speed(magnitude: f64) -> f64 {`
+- [`stick_speed`](stick.rs) — Columns per second the stick asks for: walking speed in proportion up to `RUN_THRESHOLD` and from there to full running speed, without a jump where running starts (it used to go from 2.4 to 3.2 columns/s at once and felt like a jerk).
+  - Signature: `pub(crate) fn stick_speed(magnitude: f64) -> f64 {`
 
-#### Tipos y funciones
+#### Types and functions
 
-- [`StickReading`](stick.rs) — El resultado de una muestra del joystick: vector de caminar (longitud ≤ 1), magnitud analógica (0–1) y el flag `run`.
-  - Firma: `pub(crate) struct StickReading { pub(crate) walk: GridPoint, pub(crate) magnitude: f64, pub(crate) run: bool }`
-- [`stick_reading`](stick.rs) — Traduce un desplazamiento en píxeles de pantalla respecto al centro a mundo: aplica la misma transformación que el teclado (`x = across + up`, `y = up - across`), normaliza y le da el largo que pide `stick_speed` respecto a la velocidad del paso (caminar o correr); `dy` crece hacia abajo, así que se invierte para `up`. `was_running` es el `run` de la lectura anterior, para el margen de `RUN_RELEASE`.
-  - Firma: `pub(crate) fn stick_reading(dx: f64, dy: f64, radius: f64, was_running: bool) -> StickReading {`
-- [`clamp_offset`](stick.rs) — La posición del mando dibujada, recortada a `radius` para que no salga de la base.
-  - Firma: `pub(crate) fn clamp_offset(dx: f64, dy: f64, radius: f64) -> (f64, f64) {`
+- [`StickReading`](stick.rs) — What one stick sample produces: the walk vector, the analog magnitude and the run flag.
+  - Signature: `pub(crate) struct StickReading { pub(crate) walk: GridPoint, pub(crate) magnitude: f64, pub(crate) run: bool }`
+- [`stick_reading`](stick.rs) — Turns a displacement in screen pixels from the centre into the world: it applies the same transformation as the keyboard (`x = across + up`, `y = up - across`), normalises it and gives it the length `stick_speed` asks for relative to the pace's speed (walk or run); `dy` grows downwards, so it is inverted for `up`. `was_running` is the `run` of the previous reading, for the `RUN_RELEASE` margin.
+  - Signature: `pub(crate) fn stick_reading(dx: f64, dy: f64, radius: f64, was_running: bool) -> StickReading {`
+- [`clamp_offset`](stick.rs) — The knob position for an offset, clamped to `radius` so it never escapes the base.
+  - Signature: `pub(crate) fn clamp_offset(dx: f64, dy: f64, radius: f64) -> (f64, f64) {`
 
 ### `controls.rs`
 
-#### Constantes
+#### Constants
 
-- [`HOLD_MS`](controls.rs) — Cuánto debe descansar el joystick en su zona muerta para recolectar (300 ms).
+- [`HOLD_MS`](controls.rs) — How long the stick must rest in its dead zone before it gathers, in milliseconds.
 
-#### Tipos y funciones
+#### Types and functions
 
-- [`RawTouchPhase`](controls.rs) — La fase del ciclo de vida de un dedo.
-  - Firma: `pub(crate) enum RawTouchPhase { Started, Stationary, Moved, Ended, Cancelled }`
-- [`RawTouch`](controls.rs) — Un dedo en píxeles de pantalla.
-  - Firma: `pub(crate) struct RawTouch { pub(crate) id: u64, pub(crate) phase: RawTouchPhase, pub(crate) x: f32, pub(crate) y: f32 }`
-- [`TouchFrame`](controls.rs) — Lo que los controles piden este frame: `walk` analógico, `magnitude`, `run`, `jump_pressed` (flanco), `jump_held` (el salto variable: el dedo del salto sigue abajo) y `gather_held`.
-- [`StickView`](controls.rs) — Centro de la base, posición del mando, radios, si hay dedo, si corre, si recolecta.
-- [`TouchControls::new`](controls.rs) — Crea los controles; `coarse_pointer` los deja visibles desde el arranque en móviles.
-  - Firma: `pub(crate) fn new(coarse_pointer: bool) -> Self {`
-- [`TouchControls::visible`](controls.rs) — Si los controles se pintan: pista de plataforma o primer toque recibido.
-  - Firma: `pub(crate) fn visible(&self) -> bool {`
-- [`TouchControls::set_jump_block`](controls.rs) — El rectángulo del botón de inventario: un toque en él ni salta ni coloca el joystick.
-  - Firma: `pub(crate) fn set_jump_block(&mut self, rect: Option<Rect>) {`
-- [`TouchControls::update`](controls.rs) — Avanza la máquina de estados con los dedos del frame en el instante `now_ms`: el primer `Started` sin joystick lo coloca bajo el dedo; el dedo arrastra la base; quieto `HOLD_MS` recolecta; al soltar el stick el jugador se detiene; mientras el stick mueve al jugador, un `Started` nuevo (fuera del rectángulo de inventario) publica `jump_pressed` (el doble salto con el segundo) y, mientras ese dedo siga abajo, `jump_held` (salto variable). Devuelve el `TouchFrame`.
-  - Firma: `pub(crate) fn update( &mut self, width: f32, height: f32, touches: &[RawTouch], now_ms: f64, ) -> TouchFrame {`
-- [`TouchControls::view`](controls.rs) — Dónde se dibuja el joystick: bajo el dedo si hay uno, descansando en la esquina si no.
-  - Firma: `pub(crate) fn view(&self, width: f32, height: f32) -> StickView {`
-- [`TouchControls::draw`](controls.rs) — Pinta el joystick simple (círculos; el mando naranja en carrera) para cuando falta el kit de UI; no se pinta mientras el stick descansa idle. No-op si no es visible.
-  - Firma: `pub(crate) fn draw(&self) {`
+- [`RawTouchPhase`](controls.rs) — The lifecycle phase of one touch, mirroring macroquad's `TouchPhase` without it.
+  - Signature: `pub(crate) enum RawTouchPhase { Started, Stationary, Moved, Ended, Cancelled }`
+- [`RawTouch`](controls.rs) — One touch as the state machine sees it, in screen pixels.
+  - Signature: `pub(crate) struct RawTouch { pub(crate) id: u64, pub(crate) phase: RawTouchPhase, pub(crate) x: f32, pub(crate) y: f32 }`
+- [`TouchFrame`](controls.rs) — What the controls ask for this frame: analogue `walk`, `magnitude`, `run`, `jump_pressed` (edge), `jump_held` (the variable jump: the jumping finger is still down) and `gather_held`.
+- [`StickView`](controls.rs) — Where the stick is drawn this frame and what it is doing.
+- [`TouchControls::new`](controls.rs) — `coarse_pointer` is the platform hint (false on the desktop); the first touch flips it on for the rest.
+  - Signature: `pub(crate) fn new(coarse_pointer: bool) -> Self {`
+- [`TouchControls::visible`](controls.rs) — Whether the controls are shown: either the platform reports a coarse pointer.
+  - Signature: `pub(crate) fn visible(&self) -> bool {`
+- [`TouchControls::set_jump_block`](controls.rs) — The rect the game paints the inventory button in: a touch inside it neither jumps nor places the stick.
+  - Signature: `pub(crate) fn set_jump_block(&mut self, rect: Option<Rect>) {`
+- [`TouchControls::update`](controls.rs) — Advances the state machine with the frame's fingers at the instant `now_ms`: the first `Started` without a joystick places it under the finger; the finger moves the knob; still for `HOLD_MS` it gathers; on releasing the stick the player stops; while the stick moves the player, a new `Started` (outside the inventory rectangle) publishes `jump_pressed` (the double jump with the second one) and, while that finger is down, `jump_held` (variable jump). Returns the `TouchFrame`.
+  - Signature: `pub(crate) fn update( &mut self, width: f32, height: f32, touches: &[RawTouch], now_ms: f64, ) -> TouchFrame {`
+- [`TouchControls::view`](controls.rs) — Where the stick is drawn: under the finger while one is down, resting in the corner otherwise.
+  - Signature: `pub(crate) fn view(&self, width: f32, height: f32) -> StickView {`
+- [`TouchControls::draw`](controls.rs) — Paints the plain joystick (circles; the knob orange when running) for when the UI kit is missing; it is not painted while the stick rests idle. No-op when not visible.
+  - Signature: `pub(crate) fn draw(&self) {`
 
-## Detalles de implementación
+## Implementation details
 
-La conversión desde `macroquad::input::Touch` y el reloj (`get_time`) viven en `services::macroquad_adapters::poll`. Los tests cubren la colocación bajo el dedo, la base fija, los saltos por toque nuevo mientras el joystick mueve al jugador (simple y doble), el toque en el inventario bloqueado, la cancelación y un segundo dedo. La pasada de dibujo y la lectura real de `touches()` dependen de macroquad/GPU y se verifican en la build web con un móvil emulado.
+The conversion from `macroquad::input::Touch` and the clock (`get_time`) live in `services::macroquad_adapters::poll`. The tests cover placing under the finger, the fixed base, jumps by a new touch while the joystick moves the player (single and double), the blocked touch on the inventory, cancelling and a second finger. The drawing pass and the real reading of `touches()` depend on macroquad/GPU and are checked in the web build with an emulated phone.
 
 
-**Cámara:** un segundo dedo que toca con el stick quieto (sin empujar) entrega ambos dedos a la cámara (`CameraGesture`: desplazamiento del punto medio y razón del pellizco); con el stick empujado, el segundo dedo sigue saltando.
+**Camera:** a second finger that touches with the stick still (not pushed) hands both fingers to the camera (`CameraGesture`: displacement of the midpoint and pinch ratio); with the stick pushed, the second finger still jumps.

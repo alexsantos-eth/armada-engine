@@ -1,42 +1,42 @@
-# Shop (cliente)
+# Shop (client)
 
-La tienda que abre un comerciante, en el cliente. Las reglas (precios, estante, tratos) viven en [`iso::economy`](../../crates/iso/src/economy/mod.md); esta carpeta las convierte en filas que el jugador elige, recuerda lo que la tienda abierta tiene en pantalla y coloca sus piezas en cada tamaño de pantalla. Las pinta `ui::draw_shop` con el kit ([`ui`](../ui/mod.md)); el pegamento con el juego está en `src/game/shop.rs`. En «Mejorar» cada fila lleva sus materiales (`needs`, de tipo `Price`) y se pintan con el mismo componente que construir y los niveles: icono y «tengo/necesito» (la fila solo se apaga, sin texto rojo). Todo lo de aquí es puro y se prueba; los textos van sin tildes (la fuente por defecto de Macroquad no las dibuja).
+The shop a merchant opens, in the client. The rules (prices, shelf, deals) live in [`iso::economy`](../../crates/iso/src/economy/mod.md); this folder turns them into rows the player picks, remembers what the open shop has on screen and places its pieces for each screen size. `ui::draw_shop` paints them with the kit ([`ui`](../ui/mod.md)); the glue with the game is in `src/game/shop.rs`. In "Upgrade" each row carries its materials (`needs`, of type `Price`) and they are painted with the same component as building and levels: icon and "have/need" (the row only dims, without red text). Everything here is pure and tested; the texts go without accents (Macroquad's default font does not draw them).
 
-**Cómo se juega.** Sobre cada puesto de mercado (`market_stall`) en pantalla flota un icono sin texto (una moneda en un disco crema sobre el mercado, un martillo sobre la herrería; `mark.rs`) que sube y baja, pero solo mientras el jugador está al alcance de ese puesto (y entonces late). Con el puesto al alcance el botón de acción pasa a «Comerciar» y la acción de recolectar (`E` en PC, tocar el botón redondo en móvil) abre la tienda; el jugador queda quieto mientras está abierta y se cierra sola si deja de haber un comerciante al alcance.
+**How it plays.** Over each market stall (`market_stall`) on screen floats an icon without text (a coin on a cream disc over the market, a hammer over the smithy; `mark.rs`) that bobs up and down, but only while the player is within reach of that stall (and then it beats). With the stall within reach the action button becomes "Trade" and the harvest action (`E` on PC, touching the round button on a phone) opens the shop; the player stays still while it is open, and it closes by itself when there is no longer a merchant within reach.
 
-- Dos tipos de comerciante (`iso::economy::MerchantKind`). El **mercado** (`market_stall`, `lumber_yard`, `quarry_yard`, `herbalist` y `foundry`) solo vende y compra materiales: pestañas **Vender** y **Comprar** (los materiales de su surtido, `Shop::shelf`, al precio marcado). Los **talleres** (`smithy`, `sawmill` y `net_loft`, zona `workshops` del poblado) son donde se compran y se mejoran las herramientas; cada uno trata solo algunas familias (`economy.json` `focus`: la herrería picos y mazos, el aserradero hachas, el taller de redes redes) y todos ofrecen lo básico. Dos pestañas: «Herramientas» (el estante del día) y «Mejorar» (`Tab::Upgrade`): una fila por herramienta que lleva y que el taller puede convertir en la siguiente de su familia, con los materiales y las monedas; se apaga con el motivo en rojo si falta algo, y al tratarla cambia la vieja por la nueva (`RowAction::Upgrade`). Las pestañas de un taller ocupan el sitio de las de un mercado: `Shop::resolve` traduce lo que pulsa el jugador.
-- Las herramientas básicas (`EconomyCatalog::is_basic`) dejan el estante cuando el jugador ya tiene una.
-- Pestañas **Vender** (lo que lleva y las aldeas pagan, una fila por item sumando slots: elegirla vende todas las unidades) y **Comprar** (materiales en el mercado; en la herrería, el estante del día de herramientas, barato primero; una fila apagada, con su estilo disabled, es la que no se puede comprar: si no alcanzan las monedas, no dice nada; una herramienta se puede comprar otra vez y la fila dice cuántas tienes).
-- Teclado: flechas o `W`/`S` suben y bajan, flechas o `A`/`D` cambian de pestaña, `Intro` o `Espacio` tratan la fila, `Esc` cierra. Puntero y táctil: tocar una pestaña la abre, tocar una fila la elige y tocar la elegida la trata (dos toques, para no vender sin querer), tocar la X o fuera del panel cierra.
-- Cada trato suena (`ItemCollect`), vibra y deja un **toast** arriba con el icono del item o la herramienta, lo ocurrido y las monedas que se movieron («Vendiste Madera +28», «Compraste Trampa de bejuco -36»); intentar comprar lo que ya se tiene saca un toast rojo, y lo que no alcanza no dice nada. La cartera (una etiqueta rectangular redondeada con la moneda y la cuenta, sin palabras) se ve en la esquina cuando tiene monedas. Con la tienda abierta el mundo de fondo se desenfoca (`rendering::backdrop`).
+- Two kinds of merchant (`iso::economy::MerchantKind`). The **market** (`market_stall`, `lumber_yard`, `quarry_yard`, `herbalist` and `foundry`) only sells and buys materials: tabs **Sell** and **Buy** (the materials of its stock, `Shop::shelf`, at the marked price). The **workshops** (`smithy`, `sawmill` and `net_loft`, the village's `workshops` zone) are where tools are bought and upgraded; each one deals only in some families (`economy.json` `focus`: the smithy in pickaxes and mallets, the sawmill in axes, the net loft in nets) and all of them offer the basics. Two tabs: "Tools" (the day's shelf) and "Upgrade" (`Tab::Upgrade`): one row per tool the player carries that the workshop can turn into the next of its family, with the materials and the coins; it dims with the reason in red when something is missing, and on dealing it swaps the old one for the new (`RowAction::Upgrade`). A workshop's tabs take the place of a market's: `Shop::resolve` translates what the player presses.
+- Basic tools (`EconomyCatalog::is_basic`) leave the shelf when the player already has one.
+- Tabs **Sell** (what the player carries and villages pay for, one row per item adding up slots: picking it sells every unit) and **Buy** (materials at the market; at the smithy, the day's shelf of tools, cheapest first; a dimmed row, in its disabled style, is the one that cannot be bought: when the coins are not enough it says nothing; a tool can be bought again, and the row says how many you have).
+- Keyboard: arrows or `W`/`S` go up and down, arrows or `A`/`D` change tab, `Enter` or `Space` deal the row, `Esc` closes. Pointer and touch: touching a tab opens it, touching a row picks it and touching the picked one deals it (two touches, so as not to sell by accident), touching the X or outside the panel closes.
+- Each deal sounds (`ItemCollect`), vibrates and leaves a **toast** at the top with the icon of the item or tool, what happened and the coins that moved ("Sold Wood +28", "Bought Vine trap -36"); trying to buy what is already owned brings a red toast, and what cannot be afforded says nothing. The wallet (a rounded rectangular label with the coin and the count, without words) shows in the corner when it has coins. With the shop open the world behind blurs (`rendering::backdrop`).
 
-La tienda abierta no se guarda: solo la cartera (`systems.economy`) y lo que cambió en el inventario.
+The open shop is not saved: only the wallet (`systems.economy`) and what changed in the inventory.
 
-## Catálogo de API pública
+## Public API
 
 ### `session.rs`
 
-- [`Shop`](session.rs) — Una tienda abierta: pestaña, fila bajo el cursor y último mensaje. `open`, `press`, `clamp`, `say` y `advance`.
-- [`Tab`](session.rs), [`ShopKey`](session.rs), [`ShopEvent`](session.rs) — Las pestañas, las teclas que entiende (venga del teclado, del puntero o de una escena) y lo que piden al juego.
+- [`Shop`](session.rs) — An open shop: tab, row under the cursor and last message. `open`, `press`, `clamp`, `say` and `advance`.
+- [`Tab`](session.rs), [`ShopKey`](session.rs), [`ShopEvent`](session.rs) — The tabs, the keys it understands (whether from the keyboard, the pointer or a scene) and what they ask of the game.
 
 ### `rows.rs`
 
-- [`rows`](rows.rs) — Las filas de una pestaña a partir de lo que lleva el jugador, su cartera y el mercado.
-  - Firma: `pub(crate) fn rows(tab: Tab, stock: &ShopStock<'_>) -> Vec<ShopRow> {`
-- [`trade`](rows.rs) — Hace el trato de una fila y dice qué pasó con las palabras de la tienda.
-  - Firma: `pub(crate) fn trade( row: &ShopRow, carried: &mut Carried, wallet: &mut Wallet, market: &Market, economy: &EconomyCatalog, items: &ItemCatalog, ) -> Result<String, &'static str> {`
-- La fila de una herramienta (`tool_detail`) dice su nivel, cuántas lleva y su perk (`shop.perk.*`): «Nivel 2 - Golpe en área».
-- [`ShopRow`](rows.rs), [`RowAction`](rows.rs), [`ShopStock`](rows.rs) — Una línea de la tienda, lo que hace y de dónde se lee todo.
+- [`rows`](rows.rs) — The rows of a tab from what the player carries, their wallet and the market.
+  - Signature: `pub(crate) fn rows(tab: Tab, stock: &ShopStock<'_>) -> Vec<ShopRow> {`
+- [`trade`](rows.rs) — Carries out what `row` stands for and says what happened.
+  - Signature: `pub(crate) fn trade( row: &ShopRow, carried: &mut Carried, wallet: &mut Wallet, market: &Market, economy: &EconomyCatalog, items: &ItemCatalog, ) -> Result<String, &'static str> {`
+- A tool's row (`tool_detail`) tells its tier, how many are carried and its perk (`shop.perk.*`): "Tier 2 - Area strike".
+- [`ShopRow`](rows.rs), [`RowAction`](rows.rs), [`ShopStock`](rows.rs) — A line of the shop, what it does and where everything is read from.
 
 ### `mark.rs`
 
-- [`MarketMark`](mark.rs) — Un mercado en pantalla: dónde reposa su icono, su lado y si el jugador lo tiene al alcance.
-- [`mark_pose`](mark.rs) — La pose del icono en un instante: sube y baja (`BOB_MS`), con fase propia por mercado, y late si está al alcance.
-- [`hand_piece`](mark.rs), `SHIP_PIECE` — La pieza de lo recolectable a mano: la nave del minimapa (`ship_mark`) sobre el naufragio y la mano (`harvest_mark`) en el resto; la guía usa la misma nave.
-- [`mark_side`](mark.rs), [`mark_rect`](mark.rs) — El lado según el ancho de casilla y el cuadrado que recibe el toque.
+- [`MarketMark`](mark.rs) — One market on screen this frame: where its icon rests.
+- [`mark_pose`](mark.rs) — The icon's pose `clock_ms` into the game; `phase` (any number) keeps two markets from bobbing together.
+- [`hand_piece`](mark.rs), `SHIP_PIECE` — The piece of what is gathered by hand: the minimap's ship (`ship_mark`) over the wreck and the hand (`harvest_mark`) on the rest; the guide uses the same ship.
+- [`mark_side`](mark.rs), [`mark_rect`](mark.rs) — The side by the tile's width and the square that takes the touch.
 
 ### `layout.rs`
 
-- [`ShopLayout::new`](layout.rs) — Panel centrado, pestañas, botón de cierre, filas visibles (hasta 6, altas para un nombre y dos líneas debajo, con desplazamiento que sigue al cursor) y pie.
-  - Firma: `pub(crate) fn new(width: f32, height: f32, count: usize, cursor: usize) -> Self {`
-- [`ShopLayout::hit`](layout.rs) — Sobre qué está un punto (`Hit`): pestaña, fila, cierre, panel o fuera.
+- [`ShopLayout::new`](layout.rs) — Centred panel, tabs, close button, visible rows (up to 6, tall enough for a name and two lines below, scrolling after the cursor) and foot.
+  - Signature: `pub(crate) fn new(width: f32, height: f32, count: usize, cursor: usize) -> Self {`
+- [`ShopLayout::hit`](layout.rs) — What the point `(x, y)` is over; rows past the end of a short list are not rows.

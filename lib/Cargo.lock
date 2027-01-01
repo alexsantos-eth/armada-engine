@@ -531,7 +531,7 @@ dependencies = [
 
 [[package]]
 name = "iso"
-version = "0.32.0"
+version = "0.32.1"
 dependencies = [
  "rust-i18n",
  "serde",

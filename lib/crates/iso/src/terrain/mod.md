@@ -1,185 +1,185 @@
 # Terrain
 
-Este dominio modela columnas, materiales, ruido, generación, las máscaras de conexión de camino, las gradas que suben el camino de nivel y la apariencia determinista del terreno. Contiene las reglas que convierten una ubicación del mundo en datos de suelo, elevación y aspecto lógico.
+This domain models columns, materials, noise, generation, road connection masks, the stairs that take a road up a level and the deterministic look of the terrain. It holds the rules that turn a place in the world into ground, elevation and logical appearance.
 
-La generación debe ser reproducible a partir de su semilla y parámetros. Las estructuras de terreno se mantienen libres de recursos visuales para que puedan usarse en persistencia, simulación y clientes distintos.
+Generation must be reproducible from its seed and parameters. Terrain structures stay free of visual resources so that they can be used in persistence, simulation and different clients.
 
-No genera mallas, no carga sprites ni emite draw calls. Esas vistas pertenecen al cliente de presentación.
+It generates no meshes, loads no sprites and issues no draw calls. Those views belong to the presentation client.
 
 
-## Catálogo de API pública
+## Public API
 
-Este catálogo documenta las funciones, métodos y constantes exportados por este dominio. Incluye la firma y un enlace a la implementación; los helpers privados se mantienen junto a su código porque no forman parte del contrato estable.
+The functions, methods and constants this domain exports, with their signature and a link to the implementation. Private helpers are documented next to their code, because they are not part of the stable contract.
 
 ### `appearance.rs`
 
-#### Funciones y métodos
+#### Functions and methods
 
-- [`new`](appearance.rs) — `scale` es aproximadamente el ancho de un borrón del campo, en columnas.
-  - Firma: `pub fn new(seed: u64, label: &str, scale: f64, detail: f64) -> Self {`
+- [`new`](appearance.rs) — `scale` is about the width of a blob of the field, in columns; `detail` is the weight.
+  - Signature: `pub fn new(seed: u64, label: &str, scale: f64, detail: f64) -> Self {`
 
-- [`sample`](appearance.rs) — El valor del campo en la columna `(x, y)`.
-  - Firma: `pub fn sample(&self, x: i32, y: i32) -> f64 {`
+- [`sample`](appearance.rs) — The field's value at column `(x, y)`.
+  - Signature: `pub fn sample(&self, x: i32, y: i32) -> f64 {`
 
-- [`derive_seed`](appearance.rs) — Un flujo propio para `label` en el mundo de `seed`: FNV-1a sobre la etiqueta.
-  - Firma: `pub fn derive_seed(seed: u64, label: &str) -> u64 {`
+- [`derive_seed`](appearance.rs) — A stream of its own for `label` in the world of `seed`: FNV-1a over the label, mixed into the seed.
+  - Signature: `pub fn derive_seed(seed: u64, label: &str) -> u64 {`
 
-- [`new`](appearance.rs) — `colors` son multiplicadores `0xRRGGBB`, ordenados de oscuro a claro; una lista vacía no tiñe nada.
-  - Firma: `pub fn new(seed: u64, label: &str, scale: f64, colors: &[u32]) -> Option<Self> {`
+- [`new`](appearance.rs) — `colors` are `0xRRGGBB` multipliers, ordered dark to light; an empty list tints nothing.
+  - Signature: `pub fn new(seed: u64, label: &str, scale: f64, colors: &[u32]) -> Option<Self> {`
 
-- [`zone_count`](appearance.rs) — Cuántas zonas tiene la paleta: aquello de lo que una zona elegida es índice.
-  - Firma: `pub fn zone_count(&self) -> usize {`
+- [`zone_count`](appearance.rs) — How many zones this palette holds: what a chosen zone is an index into.
+  - Signature: `pub fn zone_count(&self) -> usize {`
 
-- [`color`](appearance.rs) — El multiplicador de una zona, acotado a la paleta.
-  - Firma: `pub fn color(&self, zone: usize) -> u32 {`
+- [`color`](appearance.rs) — The multiplier of zone `zone`, clamped to the palette.
+  - Signature: `pub fn color(&self, zone: usize) -> u32 {`
 
-- [`at`](appearance.rs) — El multiplicador de la columna `(x, y)`.
-  - Firma: `pub fn at(&self, x: i32, y: i32) -> u32 {`
+- [`at`](appearance.rs) — The multiplier of column `(x, y)`.
+  - Signature: `pub fn at(&self, x: i32, y: i32) -> u32 {`
 
-- [`zone_index`](appearance.rs) — En cuál de las `count` partes iguales de `[0, 1]` cae el valor de campo `value`.
-  - Firma: `pub fn zone_index(value: f64, count: usize) -> usize {`
+- [`zone_index`](appearance.rs) — Which of `count` equal shares of `[0, 1]` the field value `value` falls in.
+  - Signature: `pub fn zone_index(value: f64, count: usize) -> usize {`
 
-- [`tint_channels`](appearance.rs) — Los tres canales de un multiplicador `0xRRGGBB`, cada uno en `[0, 1]`.
-  - Firma: `pub fn tint_channels(color: u32) -> (f32, f32, f32) {`
+- [`tint_channels`](appearance.rs) — The three channels of a `0xRRGGBB` multiplier, each in `[0, 1]`.
+  - Signature: `pub fn tint_channels(color: u32) -> (f32, f32, f32) {`
 
-- [`new`](appearance.rs) — `chances` es la proporción de todas las columnas que debe cubrir cada variante.
-  - Firma: `pub fn new(seed: u64, label: &str, chances: &[f64]) -> Option<Self> {`
+- [`new`](appearance.rs) — `chances` is the share of all columns each variant should cover, in order.
+  - Signature: `pub fn new(seed: u64, label: &str, chances: &[f64]) -> Option<Self> {`
 
-- [`pick`](appearance.rs) — La variante que crece en la columna `(x, y)`, o `None` para la propia parte superior lisa del material.
-  - Firma: `pub fn pick(&self, x: i32, y: i32) -> Option<usize> {`
+- [`pick`](appearance.rs) — The variant column `(x, y)` grows, or `None` for the material's own plain top.
+  - Signature: `pub fn pick(&self, x: i32, y: i32) -> Option<usize> {`
 
-#### Constantes
+#### Constants
 
-- [`VARIANT_PATCH_SCALE`](appearance.rs) — Tamaño de un grupo de variantes, en columnas: donde las plantas crecen juntas.
-  - Declaración: `pub const VARIANT_PATCH_SCALE: f64 = 6.0;`
+- [`VARIANT_PATCH_SCALE`](appearance.rs) — Size of a clump of variants, in columns: where the plants grow together.
+  - Declaration: `pub const VARIANT_PATCH_SCALE: f64 = 6.0;`
 
-- [`VARIANT_KIND_SCALE`](appearance.rs) — Tamaño de una zona cuyos grupos son todos de un mismo tipo (un prado de flores amarillas, un rincón de hojas).
-  - Declaración: `pub const VARIANT_KIND_SCALE: f64 = 24.0;`
+- [`VARIANT_KIND_SCALE`](appearance.rs) — Size of a zone whose clumps are all of one kind (a meadow of yellow flowers, a corner of leaves).
+  - Declaration: `pub const VARIANT_KIND_SCALE: f64 = 24.0;`
 
-- [`VARIANT_PATCH_FILL`](appearance.rs) — Proporción de columnas dentro de un grupo que muestran una variante: un grupo es denso pero no sólido.
-  - Declaración: `pub const VARIANT_PATCH_FILL: f64 = 0.7;`
+- [`VARIANT_PATCH_FILL`](appearance.rs) — Share of the columns inside a clump that show a variant: a clump is dense but not solid.
+  - Declaration: `pub const VARIANT_PATCH_FILL: f64 = 0.7;`
 
 ### `columns.rs`
 
-#### Funciones y métodos
+#### Functions and methods
 
-- [`material_at`](columns.rs) — Material en un nivel relleno; los bloques bajo una superficie seca sostienen su parte superior.
-  - Firma: `pub fn material_at(self, level: i32) -> Option<TerrainMaterial> {`
+- [`material_at`](columns.rs) — Material at a filled level; blocks below a dry surface support its top.
+  - Signature: `pub fn material_at(self, level: i32) -> Option<TerrainMaterial> {`
 
-- [`blocks_from`](columns.rs) — Bloques desde el nivel elegido como suelo hasta la parte superior, inclusive, del más bajo al más alto.
-  - Firma: `pub fn blocks_from(self, floor: i32) -> impl Iterator<Item = TerrainBlock> {`
-- [`TerrainMaterial::bears_entities`](columns.rs) — Si algo puede estar sobre un bloque de este material.
-  - Firma: `pub fn bears_entities(self) -> bool {`
+- [`blocks_from`](columns.rs) — Blocks from the chosen floor through the top, inclusive, bottom first.
+  - Signature: `pub fn blocks_from(self, floor: i32) -> impl Iterator<Item = TerrainBlock> {`
+- [`TerrainMaterial::bears_entities`](columns.rs) — Whether anything may stand on a block of this material.
+  - Signature: `pub fn bears_entities(self) -> bool {`
 
 ### `connection_mask.rs`
 
-#### Funciones y métodos
+#### Functions and methods
 
-- [`connection_mask`](connection_mask.rs) — Las caras de `coord` que unen camino: máscara de cuatro bits con el mismo orden que la lámina de bloques de camino (`1` +x, `2` +y, `4` −x, `8` −y); una grada une como cualquier otro bloque de camino, y un vecino ausente o sin camino no une.
-  - Firma: `pub fn connection_mask( coord: WorldCoord, at: impl Fn(WorldCoord) -> Option<TerrainMaterial>, ) -> u8 {`
-- [`narrow_road_mask`](connection_mask.rs) — Los lados de `coord` que unen un camino de una columna: vecinos de camino que no forman parte de un camino ancho. Una casilla ancha los dibuja estrechándose hasta el ancho del camino angosto.
-  - Firma: `pub fn narrow_road_mask( coord: WorldCoord, at: impl Fn(WorldCoord) -> Option<TerrainMaterial>, ) -> u8 {`
-- [`is_wide_road`](connection_mask.rs) — Si `coord` es parte de un camino de dos columnas: está en un cuadrado de cuatro columnas de camino.
-  - Firma: `pub fn is_wide_road(coord: WorldCoord, at: impl Fn(WorldCoord) -> Option<TerrainMaterial>) -> bool {`
+- [`connection_mask`](connection_mask.rs) — The faces of `coord` that join a road: a four-bit mask in the same order as the sheet of road blocks (`1` +x, `2` +y, `4` −x, `8` −y); a stair joins like any other road block, and a missing neighbour or one without road does not.
+  - Signature: `pub fn connection_mask( coord: WorldCoord, at: impl Fn(WorldCoord) -> Option<TerrainMaterial>, ) -> u8 {`
+- [`narrow_road_mask`](connection_mask.rs) — The sides of `coord` that join a road one column wide: road neighbours that are not part of a wide road. A wide tile draws them narrowing to the width of the narrow road.
+  - Signature: `pub fn narrow_road_mask( coord: WorldCoord, at: impl Fn(WorldCoord) -> Option<TerrainMaterial>, ) -> u8 {`
+- [`is_wide_road`](connection_mask.rs) — Whether `coord` is part of a road two columns wide: it sits in a square of four road columns.
+  - Signature: `pub fn is_wide_road(coord: WorldCoord, at: impl Fn(WorldCoord) -> Option<TerrainMaterial>) -> bool {`
 
 ### `corner_mask.rs`
 
-#### Funciones y métodos
+#### Functions and methods
 
-- [`corner_mask`](corner_mask.rs) — Las esquinas de la columna `coord` que tocan un vecino que `touches` acepta (tierra, arena…), como máscara de cuatro bits del arte de borde: una esquina cuenta si alguna de las tres columnas que la comparten (los dos lados y la diagonal) lo cumple. Dos columnas que comparten un lado comparten sus dos esquinas, así que sus bordes casan (Wang de esquinas).
-  - Firma: `pub fn corner_mask(coord: WorldCoord, touches: impl Fn(WorldCoord) -> bool) -> u8 {`
+- [`corner_mask`](corner_mask.rs) — The corners of column `coord` that touch a neighbour `touches` accepts (earth, sand…), as the four-bit mask of the edge artwork: a corner counts when any of the three columns that share it (the two sides and the diagonal) meets it. Two columns that share a side share its two corners, so their edges match (corner Wang).
+  - Signature: `pub fn corner_mask(coord: WorldCoord, touches: impl Fn(WorldCoord) -> bool) -> u8 {`
 
 ### `stairs.rs`
 
-#### Funciones y métodos
+#### Functions and methods
 
-- [`stairs_direction`](stairs.rs) — La cara hacia la que sube la grada de `coord` cuando el camino que lleva encima queda un bloque entero por encima del camino de uno de sus lados: la dirección contraria a ese vecino más bajo. `None` si el camino sigue a nivel, cae más de un bloque o solo linda con suelo liso. Las caras se leen en el orden del contrato (+x, +y, −x, −y). La regla solo lee el terreno, así que el mundo materializa la grada y la vista la viste con la misma respuesta.
-  - Firma: `pub fn stairs_direction( coord: WorldCoord, elevation: i32, at: impl Fn(WorldCoord) -> Option<(TerrainMaterial, i32)>, ) -> Option<WorldCoord> {`
+- [`stairs_direction`](stairs.rs) — The face the stairs of `coord` climb towards when the road on it stands a whole block over the road on one of its sides: the direction opposite to that lower neighbour. `None` when the road goes on level, drops more than one block or only borders plain ground. Faces are read in the contract's order (+x, +y, −x, −y). The rule only reads the terrain, so the world lays the stair and the view dresses it with the same answer.
+  - Signature: `pub fn stairs_direction( coord: WorldCoord, elevation: i32, at: impl Fn(WorldCoord) -> Option<(TerrainMaterial, i32)>, ) -> Option<WorldCoord> {`
 
-- [`is_road`](stairs.rs) — Si una superficie lleva el camino: sus bloques de camino y las gradas entre sus niveles.
-  - Firma: `pub fn is_road(material: TerrainMaterial) -> bool {`
+- [`is_road`](stairs.rs) — Whether a surface carries the road: its path blocks and the flights between their levels.
+  - Signature: `pub fn is_road(material: TerrainMaterial) -> bool {`
 
 ### `generation.rs`
 
-#### Funciones y métodos
+#### Functions and methods
 
-- [`validate`](generation.rs) — Valida la configuración (ruidos finitos en rango, cotas coherentes); `InvalidTerrainConfig` si no.
-  - Firma: `pub fn validate(self) -> Result<Self, InvalidTerrainConfig> {`
+- [`validate`](generation.rs) — Validates the configuration (noises finite and in range, coherent bounds); `InvalidTerrainConfig` otherwise.
+  - Signature: `pub fn validate(self) -> Result<Self, InvalidTerrainConfig> {`
 
-- [`new`](generation.rs) — Construye una instancia nueva con los valores iniciales indicados por los parámetros.
-  - Firma: `pub fn new(config: TerrainConfig) -> Result<Self, InvalidTerrainConfig> {`
+- [`new`](generation.rs) — Builds a new instance with the initial values given by the parameters.
+  - Signature: `pub fn new(config: TerrainConfig) -> Result<Self, InvalidTerrainConfig> {`
 
-- [`flat_chunk`](generation.rs) — Un chunk de columnas planas a un nivel y de un solo material: el suelo del que parte el editor, en el mismo orden x-mayor que produce el generador.
-  - Firma: `pub fn flat_chunk( chunk: ChunkCoord, elevation: i32, surface: TerrainMaterial, ) -> Vec<TerrainColumn> {`
+- [`flat_chunk`](generation.rs) — A chunk of flat columns at one level, all of the same surface: the ground the maker starts from, laid out.
+  - Signature: `pub fn flat_chunk( chunk: ChunkCoord, elevation: i32, surface: TerrainMaterial, ) -> Vec<TerrainColumn> {`
 
-- [`height_at`](generation.rs) — Altura en una columna absoluta del mundo, independiente del orden de recorrido de chunks.
-  - Firma: `pub fn height_at(&self, coord: WorldCoord) -> i32 {`
+- [`height_at`](generation.rs) — Height at an absolute world column, independent of chunk traversal order.
+  - Signature: `pub fn height_at(&self, coord: WorldCoord) -> i32 {`
 
-- [`column_at`](generation.rs) — Genera la columna de terreno en `coord` (ruido absoluto, determinista por semilla).
-  - Firma: `pub fn column_at(&self, coord: WorldCoord) -> TerrainColumn {`
+- [`column_at`](generation.rs) — Generates the terrain column at `coord` (absolute noise, deterministic by seed).
+  - Signature: `pub fn column_at(&self, coord: WorldCoord) -> TerrainColumn {`
 
-- [`generate_chunk`](generation.rs) — Columnas en orden x-major, incluidos los límites de chunk y las coordenadas con signo.
-  - Firma: `pub fn generate_chunk(&self, chunk: ChunkCoord) -> Vec<TerrainColumn> {`
+- [`generate_chunk`](generation.rs) — Columns in x-major order, including chunk boundaries and signed coordinates.
+  - Signature: `pub fn generate_chunk(&self, chunk: ChunkCoord) -> Vec<TerrainColumn> {`
 
-#### Constantes
+#### Constants
 
-- [`WORLD_SEED`](generation.rs) — La semilla con la que genera el mundo que arranca el juego: el valor por defecto del dominio y la configuración del cliente la comparten.
-  - Declaración: `pub const WORLD_SEED: u64 = 937516841;`
-- [`WATER_LEVEL`](generation.rs) — La elevación de toda columna de agua: el mundo tiene un único nivel, por hondo que fuera el ruido.
-  - Declaración: `pub const WATER_LEVEL: i32 = -1;`
+- [`WORLD_SEED`](generation.rs) — The seed of the world the game boots with: the domain default and the client's configuration pin it.
+  - Declaration: `pub const WORLD_SEED: u64 = 937516841;`
+- [`WATER_LEVEL`](generation.rs) — The elevation of every column of water: the world has a single level of it, however deep the noise would dig.
+  - Declaration: `pub const WATER_LEVEL: i32 = -1;`
 
 ### `noise.rs`
 
-#### Funciones y métodos
+#### Functions and methods
 
-- [`lattice_at`](noise.rs) — El valor de retícula de un punto entero.
-  - Firma: `pub fn lattice_at(seed: u64, x: i64, y: i64) -> f64 {`
+- [`lattice_at`](noise.rs) — The lattice value of one integer point, for anything.
+  - Signature: `pub fn lattice_at(seed: u64, x: i64, y: i64) -> f64 {`
 
-- [`value_noise`](noise.rs) — Campo suave en `[0, 1]`; la identidad de un chunk nunca entra en el muestreo.
-  - Firma: `pub fn value_noise(seed: u64, x: f64, y: f64, scale: f64) -> f64 {`
+- [`value_noise`](noise.rs) — Smooth field in `[0, 1]`; a chunk's identity never enters the sampling.
+  - Signature: `pub fn value_noise(seed: u64, x: f64, y: f64, scale: f64) -> f64 {`
 
 
-## Detalles de implementación
+## Implementation details
 
-Esta sección cubre las funciones y constantes internas de producción. Describe cómo se descompone el dominio, pero no constituye un contrato de compatibilidad para consumidores externos.
+The internal functions and constants. They show how the domain is broken down and are not a compatibility contract.
 
 ### `appearance.rs`
 
-#### Funciones internas
+#### Internal functions
 
-- [`sorted_samples`](appearance.rs) — El campo sobre una cuadrícula fija, en orden ascendente: la muestra a partir de la cual se leen los umbrales.
-  - Firma: `fn sorted_samples(field: &NoiseField) -> Vec<f64> {`
+- [`sorted_samples`](appearance.rs) — The field over a fixed grid, ascending: the sample the thresholds are read off.
+  - Signature: `fn sorted_samples(field: &NoiseField) -> Vec<f64> {`
 
-- [`quantile`](appearance.rs) — El valor de `sorted` por debajo del cual queda `fraction` de él.
-  - Firma: `fn quantile(sorted: &[f64], fraction: f64) -> f64 {`
+- [`quantile`](appearance.rs) — The value of `sorted` below which `fraction` of it lies.
+  - Signature: `fn quantile(sorted: &[f64], fraction: f64) -> f64 {`
 
-#### Constantes internas
+#### Internal constants
 
-- [`CALIBRATION_SIDE`](appearance.rs) — Lado, en muestras, de la cuadrícula sobre la que se miden los campos para convertir proporciones en umbrales.
-  - Declaración: `const CALIBRATION_SIDE: i32 = 96;`
+- [`CALIBRATION_SIDE`](appearance.rs) — Side, in samples, of the grid the fields are measured on to turn chances into thresholds.
+  - Declaration: `const CALIBRATION_SIDE: i32 = 96;`
 
-- [`CALIBRATION_STEP`](appearance.rs) — Columnas entre dos muestras de calibración, de modo que la cuadrícula abarca muchos grupos y muchas zonas.
-  - Declaración: `const CALIBRATION_STEP: i32 = 5;`
+- [`CALIBRATION_STEP`](appearance.rs) — Columns between two calibration samples, so the grid spans many clumps and many zones.
+  - Declaration: `const CALIBRATION_STEP: i32 = 5;`
 
 ### `generation.rs`
 
-#### Funciones internas
+#### Internal functions
 
-- [`default`](generation.rs) — Implementación de `Default`: el generador con `WORLD_SEED` y parámetros estándar.
-  - Firma: `fn default() -> Self {`
+- [`default`](generation.rs) — `Default`: the generator with `WORLD_SEED` and standard parameters.
+  - Signature: `fn default() -> Self {`
 
 ### `noise.rs`
 
-#### Funciones internas
+#### Internal functions
 
-- [`hash`](noise.rs) — Hash de `(seed, x, y)` (FNV-1a mezclada): base del ruido determinista.
-  - Firma: `fn hash(seed: u64, x: i64, y: i64) -> u64 {`
+- [`hash`](noise.rs) — Hash of `(seed, x, y)` (mixed FNV-1a): the base of the deterministic noise.
+  - Signature: `fn hash(seed: u64, x: i64, y: i64) -> u64 {`
 
-- [`lattice`](noise.rs) — Valor de retícula (0..1) en `(x, y)` para `seed`.
-  - Firma: `fn lattice(seed: u64, x: i64, y: i64) -> f64 {`
+- [`lattice`](noise.rs) — Lattice value (0..1) at `(x, y)` for `seed`.
+  - Signature: `fn lattice(seed: u64, x: i64, y: i64) -> f64 {`
 
-- [`smooth`](noise.rs) — Curva de suavizado cuádrica del interpolante.
-  - Firma: `fn smooth(t: f64) -> f64 {`
+- [`smooth`](noise.rs) — The interpolant's smoothing curve.
+  - Signature: `fn smooth(t: f64) -> f64 {`
 
-- [`mix`](noise.rs) — Interpolación lineal entre `a` y `b` por `t`.
-  - Firma: `fn mix(a: f64, b: f64, t: f64) -> f64 {`
+- [`mix`](noise.rs) — Linear interpolation between `a` and `b` by `t`.
+  - Signature: `fn mix(a: f64, b: f64, t: f64) -> f64 {`

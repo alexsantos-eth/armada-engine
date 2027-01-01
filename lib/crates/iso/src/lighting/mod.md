@@ -1,419 +1,419 @@
 # Lighting
 
-Este dominio calcula luz, fases temporales, caras iluminables, recepción y proyección de sombras como datos puros. Sus resultados permiten obtener iluminación coherente sin depender de texturas, shaders o recursos de GPU.
+This domain computes light, time phases, lit faces, and the receiving and casting of shadows as pure data. Its results give consistent lighting without depending on textures, shaders or GPU resources.
 
-Los algoritmos deben ser deterministas, verificables y expresar sus entradas espaciales de forma explícita. La configuración de calidad visual que dependa del backend no debe filtrarse a estas estructuras.
+The algorithms must be deterministic, verifiable and state their spatial inputs explicitly. Visual quality settings that depend on the backend must not leak into these structures.
 
-No crea render targets ni emite órdenes de dibujo. El cliente de presentación convierte los resultados en atlas, máscaras y materiales.
+It creates no render targets and issues no draw commands. The presentation client turns the results into atlases, masks and materials.
 
 
-## Catálogo de API pública
+## Public API
 
-Este catálogo documenta las funciones, métodos y constantes exportados por este dominio. Incluye la firma y un enlace a la implementación; los helpers privados se mantienen junto a su código porque no forman parte del contrato estable.
+The functions, methods and constants this domain exports, with their signature and a link to the implementation. Private helpers are documented next to their code, because they are not part of the stable contract.
 
 ### `bake.rs`
 
-#### Funciones y métodos
+#### Functions and methods
 
-- [`around`](bake.rs) — El área que hornea un chunk de columnas `[min_x, max_x] × [min_y, max_y]`, con su margen.
-  - Firma: `pub fn around(min_x: i32, min_y: i32, max_x: i32, max_y: i32) -> Self {`
+- [`around`](bake.rs) — The area a chunk of columns `[min_x, max_x] × [min_y, max_y]` bakes, with its margin.
+  - Signature: `pub fn around(min_x: i32, min_y: i32, max_x: i32, max_y: i32) -> Self {`
 
-- [`columns`](bake.rs) — Columnas que cubre el área.
-  - Firma: `pub fn columns(&self) -> i32 {`
+- [`columns`](bake.rs) — Columns the area covers.
+  - Signature: `pub fn columns(&self) -> i32 {`
 
-- [`square_of`](bake.rs) — El cuadrado de texels de la columna `(x, y)` dentro de un área dibujada con `pixels_per_tile`.
-  - Firma: `pub fn square_of(&self, x: i32, y: i32, pixels_per_tile: u32) -> Option<(u32, u32)> {`
+- [`square_of`](bake.rs) — The texel square of column `(x, y)` within an area drawn at `pixels_per_tile`, as `(x, y)`.
+  - Signature: `pub fn square_of(&self, x: i32, y: i32, pixels_per_tile: u32) -> Option<(u32, u32)> {`
 
-- [`rows`](bake.rs) — Filas que cubre el área.
-  - Firma: `pub fn rows(&self) -> i32 {`
+- [`rows`](bake.rs) — Rows the area covers.
+  - Signature: `pub fn rows(&self) -> i32 {`
 
-- [`new`](bake.rs) — Un mapa vacío sobre `area`.
-  - Firma: `pub fn new(area: MapArea, pixels_per_tile: u32) -> Self {`
+- [`new`](bake.rs) — An empty map over `area`.
+  - Signature: `pub fn new(area: MapArea, pixels_per_tile: u32) -> Self {`
 
-- [`clear`](bake.rs) — Borra todos los texels conservando el buffer: un chunk se rehornea cuando aparece un vecino.
-  - Firma: `pub fn clear(&mut self) {`
+- [`clear`](bake.rs) — Clears every texel, keeping the buffer: a chunk rebakes when a neighbour appears.
+  - Signature: `pub fn clear(&mut self) {`
 
-- [`move_to`](bake.rs) — Apunta el mapa a otra área del mundo y lo borra.
-  - Firma: `pub fn move_to(&mut self, area: MapArea) {`
+- [`move_to`](bake.rs) — Points the map at another area of the world and clears it.
+  - Signature: `pub fn move_to(&mut self, area: MapArea) {`
 
-- [`square_of`](bake.rs) — El cuadrado de texels de una columna, como `(x.
-  - Firma: `pub fn square_of(&self, x: i32, y: i32) -> Option<(u32, u32)> {`
+- [`square_of`](bake.rs) — The texel square of one column, as `(x, y)` of its corner in texels.
+  - Signature: `pub fn square_of(&self, x: i32, y: i32) -> Option<(u32, u32)> {`
 
-- [`is_empty`](bake.rs) — Si algún texel lleva cobertura, para que el cliente pueda saltarse un chunk que nada sombrea.
-  - Firma: `pub fn is_empty(&self) -> bool {`
+- [`is_empty`](bake.rs) — Whether any texel carries coverage, so the client can skip a chunk nothing shades.
+  - Signature: `pub fn is_empty(&self) -> bool {`
 
-- [`at`](bake.rs) — Cobertura en `[0, 1]` en `(u, v)`, ambas en `[0, 1]` sobre el dibujo, siendo `(0.
-  - Firma: `pub fn at(&self, u: f64, v: f64) -> f64 {`
+- [`at`](bake.rs) — Coverage in `[0, 1]` at `(u, v)`, both in `[0, 1]` over the artwork, `(0, 0)` being its top left corner.
+  - Signature: `pub fn at(&self, u: f64, v: f64) -> f64 {`
 
-- [`at_texel`](bake.rs) — Cobertura en una posición ya expresada en texels del plano, que es como la recorre el horneado.
-  - Firma: `pub fn at_texel(&self, x: f64, y: f64) -> f64 {`
+- [`at_texel`](bake.rs) — Coverage at a place already in plane texels, which is how the bake walks it.
+  - Signature: `pub fn at_texel(&self, x: f64, y: f64) -> f64 {`
 
-- [`bake_ground_shadows`](bake.rs) — Hornea `casters` en `map` (recorrido DDA + siluetas) y después lo desenfoca.
-  - Firma: `pub fn bake_ground_shadows( map: &mut ShadowMap, casters: &[ShadowCaster], ground: Option<&HeightField>, light: &ShadowProjection, metrics: BoxMetrics, level_at: ReceivingLevel<'_>, silhouette_of: SilhouetteOf<'_, '_>, ) {`
+- [`bake_ground_shadows`](bake.rs) — Bakes `casters` into `map` (DDA walk + silhouettes) and then blurs it.
+  - Signature: `pub fn bake_ground_shadows( map: &mut ShadowMap, casters: &[ShadowCaster], ground: Option<&HeightField>, light: &ShadowProjection, metrics: BoxMetrics, level_at: ReceivingLevel<'_>, silhouette_of: SilhouetteOf<'_, '_>, ) {`
 
-- [`new`](bake.rs) — Lee los niveles sobre los que el área de `map` recibe sombras, que necesita cada paso posterior.
-  - Firma: `pub fn new(map: &ShadowMap, level_at: ReceivingLevel<'_>) -> Self {`
+- [`new`](bake.rs) — Reads the levels `map`'s area receives shadows on, which every later step needs.
+  - Signature: `pub fn new(map: &ShadowMap, level_at: ReceivingLevel<'_>) -> Self {`
 
-- [`step`](bake.rs) — Hace la siguiente pieza del horneado del mapa (un caster, unas filas del horizonte, unas filas del terreno o una ventana de filas del desenfoque) y dice si queda algo por hacer.
-  - Firma: `pub fn step( &mut self, map: &mut ShadowMap, casters: &[ShadowCaster], ground: Option<&HeightField>, light: &ShadowProjection, metrics: BoxMetrics, silhouette_of: SilhouetteOf<'_, '_>, ) -> bool {`
+- [`step`](bake.rs) — Does the next piece of the map's bake (a caster, some rows of the horizon, some rows of the terrain or a window of rows of the blur) and says whether anything is left to do.
+  - Signature: `pub fn step( &mut self, map: &mut ShadowMap, casters: &[ShadowCaster], ground: Option<&HeightField>, light: &ShadowProjection, metrics: BoxMetrics, silhouette_of: SilhouetteOf<'_, '_>, ) -> bool {`
 
-- [`blur`](bake.rs) — Un desenfoque de caja separable sobre todo el mapa: la penumbra.
-  - Firma: `pub fn blur(map: &mut ShadowMap, radius: u32) {`
+- [`blur`](bake.rs) — A separable box blur over the whole map: the penumbra.
+  - Signature: `pub fn blur(map: &mut ShadowMap, radius: u32) {`
 
-#### Constantes
+#### Constants
 
-- [`SHADOW_MAP_PIXELS_PER_TILE`](bake.rs) — Texels de un mapa de sombras por casilla de mundo.
-  - Declaración: `pub const SHADOW_MAP_PIXELS_PER_TILE: u32 = 36;`
+- [`SHADOW_MAP_PIXELS_PER_TILE`](bake.rs) — Texels of a shadow map per tile of world.
+  - Declaration: `pub const SHADOW_MAP_PIXELS_PER_TILE: u32 = 36;`
 
-- [`SHADOW_MAP_MARGIN`](bake.rs) — Casillas que el mapa de un chunk alcanza más allá del chunk por cada lado.
-  - Declaración: `pub const SHADOW_MAP_MARGIN: i32 = 1;`
+- [`SHADOW_MAP_MARGIN`](bake.rs) — Tiles a chunk's map reaches past the chunk on every side, so the blur.
+  - Declaration: `pub const SHADOW_MAP_MARGIN: i32 = 1;`
 
-- [`SHADOW_BLUR_TEXELS`](bake.rs) — Radio del desenfoque de caja con el que termina el horneado, en texels: la penumbra.
-  - Declaración: `pub const SHADOW_BLUR_TEXELS: u32 = 1;`
+- [`SHADOW_BLUR_TEXELS`](bake.rs) — Radius of the box blur the bake finishes with, in texels: the penumbra.
+  - Declaration: `pub const SHADOW_BLUR_TEXELS: u32 = 1;`
 
 ### `faces.rs`
 
-#### Funciones y métodos
+#### Functions and methods
 
-- [`point`](faces.rs) — El punto del mundo que está a `along` del camino a través de la cara y a `down` del camino hacia abajo.
-  - Firma: `pub fn point(&self, along: f64, down: f64) -> (f64, f64, f64) {`
+- [`point`](faces.rs) — The world point `along` of the way across the face and `down` of the way down it.
+  - Signature: `pub fn point(&self, along: f64, down: f64) -> (f64, f64, f64) {`
 
-- [`terrain_faces`](faces.rs) — Todas las caras expuestas de `columns`, orientadas solo hacia la cámara, divididas en los límites de bloque.
-  - Firma: `pub fn terrain_faces( columns: impl IntoIterator<Item = (i32, i32, f64, TerrainMaterial)>, level_at: impl Fn(i32, i32) -> Option<f64>, floor: f64, ) -> Vec<TerrainFace> {`
+- [`terrain_faces`](faces.rs) — Every exposed face of `columns`, towards the camera only, split at block boundaries.
+  - Signature: `pub fn terrain_faces( columns: impl IntoIterator<Item = (i32, i32, f64, TerrainMaterial)>, level_at: impl Fn(i32, i32) -> Option<f64>, floor: f64, ) -> Vec<TerrainFace> {`
 
 ### `phases.rs`
 
-#### Funciones y métodos
+#### Functions and methods
 
-- [`phase_at`](phases.rs) — La fase que gobierna el reloj del juego en `tick`: la atmósfera sigue el ciclo del mundo; las fases se miden en horas de la esfera (`iso::time::face_minute`), así la noche dura la mitad real.
-  - Firma: `pub fn phase_at(tick: u64) -> BakePhase {`
+- [`phase_at`](phases.rs) — The phase that rules the game's clock at `tick`: the atmosphere follows the world's cycle; phases are measured in hours of the dial (`iso::time::face_minute`), so the night lasts half as long in real time.
+  - Signature: `pub fn phase_at(tick: u64) -> BakePhase {`
 
-- [`opacity`](phases.rs) — La opacidad a la que se dibujan sus sombras.
-  - Firma: `pub fn opacity(&self) -> f64 {`
+- [`opacity`](phases.rs) — The opacity its shadows are drawn at, which is all the two numbers are ever used for together.
+  - Signature: `pub fn opacity(&self) -> f64 {`
 
-- [`label`](phases.rs) — El rótulo en español de una fase seleccionable.
-  - Firma: `pub const fn label(self) -> &'static str {`
+- [`label`](phases.rs) — The Spanish label the client presents for this phase.
+  - Signature: `pub const fn label(self) -> &'static str {`
 
-- [`light`](phases.rs) — La configuración de luz correspondiente a una fase seleccionable.
-  - Firma: `pub const fn light(self) -> PhaseLight {`
+- [`light`](phases.rs) — The light configuration baked for this phase.
+  - Signature: `pub const fn light(self) -> PhaseLight {`
 
-#### Tipos
+#### Types
 
-- [`BakePhase`](phases.rs) — Fase de horneado seleccionable: amanecer, día, atardecer o noche.
-  - Declaración: `pub enum BakePhase { Dawn, Day, Sunset, Night }`
+- [`BakePhase`](phases.rs) — An authored phase that can be selected for a shadow bake.
+  - Declaration: `pub enum BakePhase { Dawn, Day, Sunset, Night }`
 
-#### Constantes
+#### Constants
 
-- [`DAWN`](phases.rs) — Amanecer: el sol bajo en el este, así que las sombras se alargan y van casi rectas a lo largo del mundo `−x`.
-  - Declaración: `pub const DAWN: PhaseLight = PhaseLight {`
+- [`DAWN`](phases.rs) — Sunrise: the sun low in the east, so shadows run long and almost straight along world `−x`.
+  - Declaration: `pub const DAWN: PhaseLight = PhaseLight {`
 
-- [`DAY`](phases.rs) — Mediodía: luz desde arriba a la derecha, sombras cortas a plena intensidad.
-  - Declaración: `pub const DAY: PhaseLight = PhaseLight {`
+- [`DAY`](phases.rs) — Midday: light from the upper right, short shadows at full strength.
+  - Declaration: `pub const DAY: PhaseLight = PhaseLight {`
 
-- [`SUNSET`](phases.rs) — Atardecer: el sol bajo en el sur, sombras tan largas como las del amanecer y giradas un cuarto.
-  - Declaración: `pub const SUNSET: PhaseLight = PhaseLight {`
+- [`SUNSET`](phases.rs) — Sunset: the sun low in the south, shadows as long as dawn's and turned a quarter.
+  - Declaration: `pub const SUNSET: PhaseLight = PhaseLight {`
 
-- [`NIGHT`](phases.rs) — Noche: sin sombras de ambiente (`shadow_strength` 0); no se hornea nada y las sombras de la noche son las de las fogatas.
-  - Declaración: `pub const NIGHT: PhaseLight = PhaseLight {`
+- [`NIGHT`](phases.rs) — Night: a dim moon, its shadows soft and faint but the same ambient kind as the day's.
+  - Declaration: `pub const NIGHT: PhaseLight = PhaseLight {`
 
-- [`DAWN_START_HOUR`](phases.rs) — La primera hora del amanecer, inclusiva; antes manda la noche.
-  - Declaración: `pub const DAWN_START_HOUR: u64 = 6;`
+- [`DAWN_START_HOUR`](phases.rs) — The first hour of dawn, inclusive. Before it, night rules.
+  - Declaration: `pub const DAWN_START_HOUR: u64 = 6;`
 
-- [`DAY_START_HOUR`](phases.rs) — La primera hora del día, inclusiva.
-  - Declaración: `pub const DAY_START_HOUR: u64 = 9;`
+- [`DAY_START_HOUR`](phases.rs) — The first hour of the day, inclusive.
+  - Declaration: `pub const DAY_START_HOUR: u64 = 9;`
 
-- [`SUNSET_START_HOUR`](phases.rs) — La primera hora del atardecer, inclusiva.
-  - Declaración: `pub const SUNSET_START_HOUR: u64 = 17;`
+- [`SUNSET_START_HOUR`](phases.rs) — The first hour of the sunset, inclusive.
+  - Declaration: `pub const SUNSET_START_HOUR: u64 = 17;`
 
-- [`NIGHT_START_HOUR`](phases.rs) — La primera hora de la noche, inclusiva.
-  - Declaración: `pub const NIGHT_START_HOUR: u64 = 20;`
-- [`MORNING_START_HOUR`](phases.rs) — La primera hora de la mañana, inclusive.
-  - Declaración: `pub const MORNING_START_HOUR: u64 = 8;`
-- [`AFTERNOON_START_HOUR`](phases.rs) — La primera hora de la tarde, inclusive.
-  - Declaración: `pub const AFTERNOON_START_HOUR: u64 = 15;`
-- [`DUSK_START_HOUR`](phases.rs) — La primera hora del crepúsculo, inclusive.
-  - Declaración: `pub const DUSK_START_HOUR: u64 = 19;`
-- [`MORNING`](phases.rs) — Mañana: el sol sube por el este, sombras más cortas que las del alba y aún inclinadas al oeste.
-  - Declaración: `pub const MORNING: PhaseLight = PhaseLight;`
-- [`AFTERNOON`](phases.rs) — Tarde: el sol baja hacia el sur, las sombras vuelven a alargarse.
-  - Declaración: `pub const AFTERNOON: PhaseLight = PhaseLight;`
-- [`DUSK`](phases.rs) — Crepúsculo: la hora azul, sin sol y con el cielo aún iluminado, sombras suaves que se apagan.
-  - Declaración: `pub const DUSK: PhaseLight = PhaseLight;`
+- [`NIGHT_START_HOUR`](phases.rs) — The first hour of the night, inclusive.
+  - Declaration: `pub const NIGHT_START_HOUR: u64 = 20;`
+- [`MORNING_START_HOUR`](phases.rs) — The first hour of the morning, inclusive.
+  - Declaration: `pub const MORNING_START_HOUR: u64 = 8;`
+- [`AFTERNOON_START_HOUR`](phases.rs) — The first hour of the afternoon, inclusive.
+  - Declaration: `pub const AFTERNOON_START_HOUR: u64 = 15;`
+- [`DUSK_START_HOUR`](phases.rs) — The first hour of the dusk, inclusive.
+  - Declaration: `pub const DUSK_START_HOUR: u64 = 19;`
+- [`MORNING`](phases.rs) — Morning: the sun climbing in the east, shadows shorter than dawn's and still leaning west.
+  - Declaration: `pub const MORNING: PhaseLight = PhaseLight;`
+- [`AFTERNOON`](phases.rs) — Afternoon: the sun sinking towards the south, shadows lengthening again.
+  - Declaration: `pub const AFTERNOON: PhaseLight = PhaseLight;`
+- [`DUSK`](phases.rs) — Dusk: the blue hour, the sun gone and the sky still lit, shadows soft and fading.
+  - Declaration: `pub const DUSK: PhaseLight = PhaseLight;`
 
 ### `received.rs`
 
-#### Funciones y métodos
+#### Functions and methods
 
-- [`columns`](received.rs) — Columnas que cubre el área.
-  - Firma: `pub fn columns(&self) -> u32 {`
+- [`columns`](received.rs) — Columns the area covers.
+  - Signature: `pub fn columns(&self) -> u32 {`
 
-- [`rows`](received.rs) — Filas que cubre el área.
-  - Firma: `pub fn rows(&self) -> u32 {`
+- [`rows`](received.rs) — Rows the area covers.
+  - Signature: `pub fn rows(&self) -> u32 {`
 
-- [`at`](received.rs) — Cuán oscura es la esquina a `column` a lo ancho y a `row` hacia abajo, en `[0, 1]`.
-  - Firma: `pub fn at(&self, column: u32, row: u32) -> f32 {`
+- [`at`](received.rs) — How dark the corner `column` across and `row` down is, in `[0, 1]`.
+  - Signature: `pub fn at(&self, column: u32, row: u32) -> f32 {`
 
-- [`is_clear`](received.rs) — Si todas las esquinas están despejadas, para que el cliente vuelva a dibujar el sprite como un único quad.
-  - Firma: `pub fn is_clear(&self) -> bool {`
+- [`is_clear`](received.rs) — Whether every corner is clear, so the client draws the sprite as one quad again.
+  - Signature: `pub fn is_clear(&self) -> bool {`
 
-- [`shade_grid`](received.rs) — Calcula la rejilla `ShadeGrid` de sombra que `casters` proyectan sobre `receiver`.
-  - Firma: `pub fn shade_grid( receiver: &ShadowReceiver, casters: &[ShadowCaster], light: &ShadowProjection, metrics: BoxMetrics, silhouette_of: super::bake::SilhouetteOf<'_, '_>, ground: Option<&HeightField>, lattice: ShadeLatticeSpec, ) -> Option<ShadeGrid> {`
+- [`shade_grid`](received.rs) — The shadows `casters` and the ground cast on `receiver`, as a lattice described by `lattice`.
+  - Signature: `pub fn shade_grid( receiver: &ShadowReceiver, casters: &[ShadowCaster], light: &ShadowProjection, metrics: BoxMetrics, silhouette_of: super::bake::SilhouetteOf<'_, '_>, ground: Option<&HeightField>, lattice: ShadeLatticeSpec, ) -> Option<ShadeGrid> {`
 
-- [`shaded_at`](received.rs) — Cuán sombreado está un punto del mundo, por los casters que lo rodean y por el terreno.
-  - Firma: `pub fn shaded_at( point: ShadowPoint, casters: &[ShadowCaster], light: &ShadowProjection, tile_width: f64, box_height: f64, silhouette_of: super::bake::SilhouetteOf<'_, '_>, ground: Option<&HeightField>, ) -> f64 {`
+- [`shaded_at`](received.rs) — How shaded one point of the world is, by the casters around it and by the ground.
+  - Signature: `pub fn shaded_at( point: ShadowPoint, casters: &[ShadowCaster], light: &ShadowProjection, tile_width: f64, box_height: f64, silhouette_of: super::bake::SilhouetteOf<'_, '_>, ground: Option<&HeightField>, ) -> f64 {`
 
-#### Tipos
+#### Types
 
-- [`ShadeLatticeSpec`](received.rs) — Cómo se tiende la rejilla de sombra: su resolución y con qué opacidad cae.
-  - Declaración: `pub struct ShadeLatticeSpec { pub columns: u32, pub rows: u32, pub opacity: f64, }`
+- [`ShadeLatticeSpec`](received.rs) — How the shadow lattice is laid: its resolution and how dark it lands.
+  - Declaration: `pub struct ShadeLatticeSpec { pub columns: u32, pub rows: u32, pub opacity: f64, }`
 
-#### Constantes
+#### Constants
 
-- [`SHADE_COLUMNS`](received.rs) — Esquinas a lo ancho del dibujo de un receiver, y hacia abajo.
-  - Declaración: `pub const SHADE_COLUMNS: u32 = 8;`
+- [`SHADE_COLUMNS`](received.rs) — Corners across a receiver's artwork, and down it.
+  - Declaration: `pub const SHADE_COLUMNS: u32 = 8;`
 
-- [`SHADE_ROWS`](received.rs) — Define cuántas filas contiene la tabla de tonos de sombra recibida.
-  - Declaración: `pub const SHADE_ROWS: u32 = 16;`
+- [`SHADE_ROWS`](received.rs) — How many rows the table of received shadow tones has.
+  - Declaration: `pub const SHADE_ROWS: u32 = 16;`
 
 ### `shadow.rs`
 
-#### Funciones y métodos
+#### Functions and methods
 
-- [`apply`](shadow.rs) — Dónde cae `point`.
-  - Firma: `pub fn apply(&self, point: (f64, f64)) -> (f64, f64) {`
+- [`apply`](shadow.rs) — Where `point` lands.
+  - Signature: `pub fn apply(&self, point: (f64, f64)) -> (f64, f64) {`
 
-- [`inverse`](shadow.rs) — El mapa inverso, o `None` cuando este colapsa el plano sobre una línea.
-  - Firma: `pub fn inverse(&self) -> Option<Self> {`
+- [`inverse`](shadow.rs) — The map back, or `None` when this one collapses the plane onto a line.
+  - Signature: `pub fn inverse(&self) -> Option<Self> {`
 
-- [`tiles_per_pixel_of_height`](shadow.rs) — Casillas de longitud de mundo por píxel de pantalla de altura.
-  - Firma: `pub fn tiles_per_pixel_of_height(tile_width: f64) -> f64 {`
+- [`tiles_per_pixel_of_height`](shadow.rs) — Tiles of world length per screen pixel of height.
+  - Signature: `pub fn tiles_per_pixel_of_height(tile_width: f64) -> f64 {`
 
-- [`tiles_per_pixel_across`](shadow.rs) — Casillas de longitud de mundo por píxel de pantalla *a lo ancho* de la sombra.
-  - Firma: `pub fn tiles_per_pixel_across(tile_width: f64) -> f64 {`
+- [`tiles_per_pixel_across`](shadow.rs) — Tiles of world length per screen pixel *across* the shadow, where the sprite keeps its own width.
+  - Signature: `pub fn tiles_per_pixel_across(tile_width: f64) -> f64 {`
 
-- [`block_height_in_tiles`](shadow.rs) — Altura de un bloque en casillas de longitud de mundo (alrededor de media casilla).
-  - Firma: `pub fn block_height_in_tiles(box_height: f64, tile_width: f64) -> f64 {`
+- [`block_height_in_tiles`](shadow.rs) — Height of one block in tiles of world length (about half a tile).
+  - Signature: `pub fn block_height_in_tiles(box_height: f64, tile_width: f64) -> f64 {`
 
-- [`silhouette_matrix`](shadow.rs) — Proyecta la silueta de un sprite sobre el terreno como su sombra.
-  - Firma: `pub fn silhouette_matrix( light: &ShadowProjection, foot: (f64, f64), lift: f64, tile_width: f64, box_height: f64, ) -> Affine2D {`
+- [`silhouette_matrix`](shadow.rs) — Lays a sprite's silhouette on the ground as its shadow: screen pixels relative.
+  - Signature: `pub fn silhouette_matrix( light: &ShadowProjection, foot: (f64, f64), lift: f64, tile_width: f64, box_height: f64, ) -> Affine2D {`
 
-- [`lift_reach`](shadow.rs) — Hasta qué distancia hacia abajo desplaza la sombra un plano `lift` bloques por debajo del propio terreno del caster.
-  - Firma: `pub fn lift_reach( light: &ShadowProjection, lift: f64, tile_width: f64, box_height: f64, ) -> f64 {`
+- [`lift_reach`](shadow.rs) — How far down the shadow a plane `lift` blocks below the caster's own ground moves it, in tiles.
+  - Signature: `pub fn lift_reach( light: &ShadowProjection, lift: f64, tile_width: f64, box_height: f64, ) -> f64 {`
 
-- [`cast_shadow_offset`](shadow.rs) — Dónde proyecta el sol la silueta de un caster sobre otro recorte vertical, en píxeles de pantalla.
-  - Firma: `pub fn cast_shadow_offset( light: &ShadowProjection, caster_foot: (f64, f64), receiver_foot: (f64, f64), lift: f64, tile_width: f64, box_height: f64, ) -> Option<(f64, f64)> {`
+- [`cast_shadow_offset`](shadow.rs) — Where the sun lays a caster's silhouette on another upright cut-out, in screen pixels.
+  - Signature: `pub fn cast_shadow_offset( light: &ShadowProjection, caster_foot: (f64, f64), receiver_foot: (f64, f64), lift: f64, tile_width: f64, box_height: f64, ) -> Option<(f64, f64)> {`
 
-- [`shadow_reach`](shadow.rs) — Distancia máxima por el terreno (casillas) que puede alcanzar la sombra de algo de `height` píxeles de pantalla de alto.
-  - Firma: `pub fn shadow_reach(height: f64, lift: f64, tile_width: f64, box_height: f64) -> f64 {`
+- [`shadow_reach`](shadow.rs) — Farthest ground distance (tiles) the shadow of something `height` screen pixels tall can reach.
+  - Signature: `pub fn shadow_reach(height: f64, lift: f64, tile_width: f64, box_height: f64) -> f64 {`
 
-#### Tipos
+#### Types
 
-- [`BoxMetrics`](shadow.rs) — Métricas de la caja del dibujo: ancho de una casilla de mundo y alto de un bloque, en píxeles de pantalla.
-  - Declaración: `pub struct BoxMetrics { pub tile_width: f64, pub box_height: f64, }`
+- [`BoxMetrics`](shadow.rs) — The artwork's box metrics: how wide a tile of world is, and how tall a block is, in screen pixels.
+  - Declaration: `pub struct BoxMetrics { pub tile_width: f64, pub box_height: f64, }`
 
-#### Constantes
+#### Constants
 
-- [`MAX_SHADOW_STRETCH`](shadow.rs) — Tope a cuánto alcanza una unidad de altura cuando el sol está bajo (`1 / tan(altitude)`).
-  - Declaración: `pub const MAX_SHADOW_STRETCH: f64 = 4.0;`
+- [`MAX_SHADOW_STRETCH`](shadow.rs) — Cap on how far a unit of height reaches when the sun is low (`1 / tan(altitude)`).
+  - Declaration: `pub const MAX_SHADOW_STRETCH: f64 = 4.0;`
 
 ### `terrain.rs`
 
-#### Funciones y métodos
+#### Functions and methods
 
-- [`coverage`](terrain.rs) — Cuán sombreado está un receiver `elevation` bloques más arriba, en `[0, 1]`.
-  - Firma: `pub fn coverage(&self, elevation: f64) -> f64 {`
+- [`coverage`](terrain.rs) — How shaded a receiver `elevation` blocks up is, in `[0, 1]`.
+  - Signature: `pub fn coverage(&self, elevation: f64) -> f64 {`
 
-- [`new`](terrain.rs) — Lee todas las columnas de `min_x..=max_x` por `min_y..=max_y`, ampliadas por el alcance del rayo.
-  - Firma: `pub fn new( min_x: i32, min_y: i32, max_x: i32, max_y: i32, level_at: impl Fn(i32, i32) -> Option<f64>, ) -> Self {`
+- [`new`](terrain.rs) — Reads every column of `min_x..=max_x` by `min_y..=max_y`, grown by the ray's reach.
+  - Signature: `pub fn new( min_x: i32, min_y: i32, max_x: i32, max_y: i32, level_at: impl Fn(i32, i32) -> Option<f64>, ) -> Self {`
 
-- [`is_empty`](terrain.rs) — Si ninguna columna del campo tiene terreno, de modo que cada recorrido volvería despejado.
-  - Firma: `pub fn is_empty(&self) -> bool {`
+- [`is_empty`](terrain.rs) — Whether no column of the field has any ground, so every walk would come back clear.
+  - Signature: `pub fn is_empty(&self) -> bool {`
 
-- [`horizon`](terrain.rs) — Avanza hacia el sol desde la casilla bajo `(px, py)` y devuelve lo que encuentra.
-  - Firma: `pub fn horizon(&self, px: f64, py: f64, light: &ShadowProjection, box_height: f64, tile_width: f64) -> Horizon {`
+- [`horizon`](terrain.rs) — Walks back towards the sun from the cell under `(px, py)` and returns what it finds.
+  - Signature: `pub fn horizon(&self, px: f64, py: f64, light: &ShadowProjection, box_height: f64, tile_width: f64) -> Horizon {`
 
-- [`receiver_point`](terrain.rs) — Dónde está en el mundo un píxel de un sprite vertical.
-  - Firma: `pub fn receiver_point( foot: ShadowPoint, screen_foot: (f64, f64), screen: (f64, f64), light: &ShadowProjection, tile_width: f64, box_height: f64, ) -> ShadowPoint {`
+- [`receiver_point`](terrain.rs) — Where a pixel of an upright sprite is in the world, so the ground's horizon can be asked about it.
+  - Signature: `pub fn receiver_point( foot: ShadowPoint, screen_foot: (f64, f64), screen: (f64, f64), light: &ShadowProjection, tile_width: f64, box_height: f64, ) -> ShadowPoint {`
 
-#### Constantes
+#### Constants
 
-- [`TERRAIN_RAY_REACH`](terrain.rs) — Hasta dónde se busca el terreno a lo largo de la luz, en casillas.
-  - Declaración: `pub const TERRAIN_RAY_REACH: f64 = 12.0;`
+- [`TERRAIN_RAY_REACH`](terrain.rs) — How far back along the light the ground is searched, in tiles.
+  - Declaration: `pub const TERRAIN_RAY_REACH: f64 = 12.0;`
 
-- [`CLEAR`](terrain.rs) — Un horizonte que no sombrea nada, para un punto para el que el recorrido nunca encontró terreno.
-  - Declaración: `pub const CLEAR: Self = Self { elevation: f64::NEG_INFINITY, width: 0.1 };`
+- [`CLEAR`](terrain.rs) — A horizon that shades nothing, for a point the walk never found ground for.
+  - Declaration: `pub const CLEAR: Self = Self { elevation: f64::NEG_INFINITY, width: 0.1 };`
 
 
 ### `volume.rs`
 
-El volumen sólido de una entidad, muestreado de las formas del kit con las que se renderizó su sprite
-(`artifacts/vox/clay/vox_shadow.py` → `lib/content/volumes/shadow-volumes.bin`). El horneado de
-suelo usa su sombra precalculada en vez del recorte del sprite: la primera vez que un horneado la pide
-bajo una luz, `volume_stamp` proyecta las columnas hacia el sol sobre suelo plano y el cliente la
-guarda (`ShadowScene::stamps`, se vacía al cambiar de fase); después cada chunk solo la copia. Por qué no el recorte: el recorte confunde
-profundidad con altura y no sabe a qué lado de la entidad queda una rama, así que su sombra
-se despegaba de la entidad. Las sombras sobre otras entidades, caras y el jugador siguen
-leyendo siluetas.
+The solid volume of an entity, sampled from the kit shapes its sprite was rendered with
+(`artifacts/vox/clay/vox_shadow.py` → `lib/content/volumes/shadow-volumes.bin`). The ground bake uses
+its precomputed shadow instead of the sprite's cutout: the first time a bake asks for it under a
+light, `volume_stamp` projects the columns towards the sun over flat ground and the client
+keeps it (`ShadowScene::stamps`, emptied when the phase changes); after that each chunk only copies it. Why not the cutout: it mixes up
+depth with height and does not know on which side of the entity a branch lies, so its shadow
+came away from the entity. Shadows on other entities, faces and the player still
+read silhouettes.
 
-#### Tipos
+#### Types
 
-- [`ShadowVolume`](volume.rs) — Columnas de 1/32 de casilla con hasta dos tramos sólidos cada una (en bloques), su caja y su punto más alto.
-- [`VolumeColumn`](volume.rs) — Centro de la columna en casillas desde el centro de la celda ancla, y sus tramos.
-- [`GroundCast`](bake.rs) — Qué deja un `ShadowCaster` en el suelo: su silueta, un volumen (solo la celda ancla) o nada (las demás celdas de una entidad con volumen).
-- [`CasterShapes`](bake.rs) — Los dos resolutores que recibe el horneado: siluetas y sombras precalculadas (`StampOf`) por índice.
-- [`ShadowStamp`](bake.rs) — La sombra de un volumen bajo una luz, en téxeles del mapa, con su área en casillas relativa a la celda de la entidad.
-- [`volume_stamp`](bake.rs) — La calcula: cada tramo barre su cuadrado desde donde cae su base hasta donde cae su cima.
+- [`ShadowVolume`](volume.rs) — Columns of 1/32 of a tile with up to two solid stretches each (in blocks), its box and its highest point.
+- [`VolumeColumn`](volume.rs) — One column of a volume: a square of ground and up to two runs of solid height over it.
+- [`GroundCast`](bake.rs) — What a `ShadowCaster` leaves on the ground: its silhouette, a volume (only the anchor cell) or nothing (the other cells of an entity with a volume).
+- [`CasterShapes`](bake.rs) — What a caster's index resolves to: its silhouette and, for [`GroundCast::Volume`], its stamp.
+- [`ShadowStamp`](bake.rs) — The shadow of a volume under a light, in texels of the map, with its area in tiles relative to the entity's cell.
+- [`volume_stamp`](bake.rs) — Lays `volume`'s shadow on flat ground at its own level, as a stamp at `pixels_per_tile`.
 
-#### Funciones y métodos
+#### Functions and methods
 
-- [`parse_shadow_volumes`](volume.rs) — Lee el fichero de volúmenes; pasa los ejes del modelo (x abajo-derecha = mundo −y, y abajo-izquierda = mundo −x, ancla en la última casilla) a los del mundo.
-  - Firma: `pub fn parse_shadow_volumes(bytes: &[u8]) -> Result<Vec<(String, ShadowVolume)>, String> {`
+- [`parse_shadow_volumes`](volume.rs) — Reads the volumes file; it turns the model's axes (x down-right = world −y, and y down-left = world −x, anchor on the last tile) into the world's.
+  - Signature: `pub fn parse_shadow_volumes(bytes: &[u8]) -> Result<Vec<(String, ShadowVolume)>, String> {`
 
-- [`shadow_box`](volume.rs) — La caja que puede cubrir la sombra del volumen: la huella barrida hasta el alcance de su punto más alto.
-  - Firma: `pub fn shadow_box( &self, foot: (f64, f64), deepest: f64, light: &ShadowProjection, metrics: (f64, f64), ) -> (f64, f64, f64, f64) {`
-- [`VolumeColumn::runs`](volume.rs) — Los tramos de la columna de volumen.
-  - Firma: `pub fn runs(&self) -> &[(f64, f64)] {`
-- [`ShadowVolume::new`](volume.rs) — Un volumen de sombra vacío.
-  - Firma: `pub fn new(column: f64, columns: Vec<VolumeColumn>) -> Self {`
+- [`shadow_box`](volume.rs) — The box, in world tiles, that this volume's shadow can cover when it stands on `foot`.
+  - Signature: `pub fn shadow_box( &self, foot: (f64, f64), deepest: f64, light: &ShadowProjection, metrics: (f64, f64), ) -> (f64, f64, f64, f64) {`
+- [`VolumeColumn::runs`](volume.rs) — The runs of the volume's column.
+  - Signature: `pub fn runs(&self) -> &[(f64, f64)] {`
+- [`ShadowVolume::new`](volume.rs) — An empty shadow volume.
+  - Signature: `pub fn new(column: f64, columns: Vec<VolumeColumn>) -> Self {`
 
-## Detalles de implementación
+## Implementation details
 
-Esta sección cubre las funciones y constantes internas de producción. Describe cómo se descompone el dominio, pero no constituye un contrato de compatibilidad para consumidores externos.
+The internal functions and constants. They show how the domain is broken down and are not a compatibility contract.
 
 ### `bake.rs`
 
-#### Funciones internas
+#### Internal functions
 
-- [`within`](bake.rs) — Los pasos `0..=steps` de un recorrido que empieza en `from` y avanza con paso `step` que quedan dentro.
-  - Firma: `fn within(from: f64, step: f64, low: f64, high: f64, steps: u32) -> Option<(u32, u32)> {`
+- [`within`](bake.rs) — The steps `0..=steps` of a walk starting at `from` and moving by `step` that stay in `[low, high]`.
+  - Signature: `fn within(from: f64, step: f64, low: f64, high: f64, steps: u32) -> Option<(u32, u32)> {`
 
-- [`meet`](bake.rs) — Los pasos que retienen ambos recorridos, o `None` cuando no comparten ninguno.
-  - Firma: `fn meet(one: (u32, u32), other: (u32, u32)) -> Option<(u32, u32)> {`
+- [`meet`](bake.rs) — The steps both runs hold, or `None` when they share none.
+  - Signature: `fn meet(one: (u32, u32), other: (u32, u32)) -> Option<(u32, u32)> {`
 
-- [`horizon_lattice_shape`](bake.rs) — Proyecta sobre cada texel la sombra que el terreno proyecta sobre sí mismo.
-  - Firma: `fn horizon_lattice_shape(map: &ShadowMap) -> (u32, u32, u32) {`
+- [`horizon_lattice_shape`](bake.rs) — Lays the shadow the ground casts on itself over every texel.
+  - Signature: `fn horizon_lattice_shape(map: &ShadowMap) -> (u32, u32, u32) {`
 
-- [`horizon_rows`](bake.rs) — Recorre `rows` filas del horizonte hacia el sol desde `from` y las vuelca en `out`; devuelve las filas recorridas.
-  - Firma: `fn horizon_rows( map: &ShadowMap, ground: &HeightField, light: &ShadowProjection, metrics: BoxMetrics, from: u32, rows: u32, out: &mut Vec<Horizon>, ) -> u32 {`
+- [`horizon_rows`](bake.rs) — Walks `rows` rows of the horizon lattice back to the sun, starting at `from`, and appends them to `out`.
+  - Signature: `fn horizon_rows( map: &ShadowMap, ground: &HeightField, light: &ShadowProjection, metrics: BoxMetrics, from: u32, rows: u32, out: &mut Vec<Horizon>, ) -> u32 {`
 
-- `lay_stamp` — Copia la sombra precalculada al mapa, una pasada por nivel de terreno: en suelo más bajo se desliza luz abajo lo que alcanza el desnivel (redondeado a téxel), y solo escribe las columnas de ese nivel. Aproximación: en un escalón la sombra no se estira y lo que una columna más alta entierra sigue proyectando.
+- `lay_stamp` — Copies the precomputed shadow to the map, one pass per terrain level: on lower ground it slides down the light as far as the drop reaches (rounded to a texel), and it only writes the columns of that level. Approximation: on a step the shadow does not stretch, and what a taller column buries still casts.
 
-- `stamp_swept_square` — Rellena los téxeles cuyo centro barre un cuadrado deslizado a lo largo de la luz (línea a línea, sin muestreo).
+- `stamp_swept_square` — Fills the texels whose centre is swept by a square slid along the light (line by line, without sampling).
 
-- [`lay_terrain_rows`](bake.rs) — Proyecta la sombra propia del terreno sobre `rows` filas de columnas.
-  - Firma: `fn lay_terrain_rows( map: &mut ShadowMap, lattice: &[Horizon], levels: &LevelCache, from: i32, rows: i32, ) -> i32 {`
+- [`lay_terrain_rows`](bake.rs) — Lays the ground's own shadow over `rows` rows of columns, starting at the row `from` of the map's area.
+  - Signature: `fn lay_terrain_rows( map: &mut ShadowMap, lattice: &[Horizon], levels: &LevelCache, from: i32, rows: i32, ) -> i32 {`
 
-- [`clear_columns_without_ground`](bake.rs) — Pone en blanco el cuadrado de cada columna para la que el mundo no tiene terreno.
-  - Firma: `fn clear_columns_without_ground(map: &mut ShadowMap, levels: &LevelCache) {`
+- [`clear_columns_without_ground`](bake.rs) — Blanks the square of every column the world has no ground for.
+  - Signature: `fn clear_columns_without_ground(map: &mut ShadowMap, levels: &LevelCache) {`
 
-- [`new`](bake.rs) — Construye la caché de niveles de `area` muestreando `level_at` por columna.
-  - Firma: `fn new(area: MapArea, level_at: ReceivingLevel<'_>) -> Self {`
+- [`new`](bake.rs) — Builds the level cache of `area` by sampling `level_at` per column.
+  - Signature: `fn new(area: MapArea, level_at: ReceivingLevel<'_>) -> Self {`
 
-- [`at`](bake.rs) — Nivel de la caché en `(x, y)`, o `None` fuera del área.
-  - Firma: `fn at(&self, x: i32, y: i32) -> Option<f64> {`
+- [`at`](bake.rs) — Coverage in `[0, 1]` at `(u, v)`, both in `[0, 1]` over the artwork, `(0, 0)` being its top left corner.
+  - Signature: `fn at(&self, x: i32, y: i32) -> Option<f64> {`
 
-- [`any`](bake.rs) — Si la caché contiene al menos un nivel finito.
-  - Firma: `fn any(&self) -> bool {`
+- [`any`](bake.rs) — Whether the cache holds at least one finite level.
+  - Signature: `fn any(&self) -> bool {`
 
-- [`lay_caster`](bake.rs) — Proyecta la silueta de un caster sobre cada texel que puede alcanzar su sombra.
-  - Firma: `fn lay_caster( map: &mut ShadowMap, caster: &ShadowCaster, light: &ShadowProjection, tile_width: f64, box_height: f64, levels: &mut LevelCache, silhouette_of: SilhouetteOf<'_, '_>, ) {`
+- [`lay_caster`](bake.rs) — Lays one caster's silhouette over every texel its shadow can reach.
+  - Signature: `fn lay_caster( map: &mut ShadowMap, caster: &ShadowCaster, light: &ShadowProjection, tile_width: f64, box_height: f64, levels: &mut LevelCache, silhouette_of: SilhouetteOf<'_, '_>, ) {`
 
-- [`shadow_box`](bake.rs) — La caja que cubre la sombra de `laid` una vez que un lift la ha movido `shift` casillas hacia abajo por la luz.
-  - Firma: `fn shadow_box(laid: &[(f64, f64); 4], shift: f64, light: &ShadowProjection) -> WorldBox {`
+- [`shadow_box`](bake.rs) — The box the shadow of `laid` covers once a lift has moved it `shift` tiles down the light.
+  - Signature: `fn shadow_box(laid: &[(f64, f64); 4], shift: f64, light: &ShadowProjection) -> WorldBox {`
 
-- [`union`](bake.rs) — Caja que une `a` y `b` (mínimo y máximo por eje).
-  - Firma: `fn union(a: WorldBox, b: WorldBox) -> WorldBox {`
+- [`union`](bake.rs) — The box that joins `a` and `b` (lowest and highest per axis).
+  - Signature: `fn union(a: WorldBox, b: WorldBox) -> WorldBox {`
 
-- [`columns_touched`](bake.rs) — Las columnas de `area` que solapa `box`, o `None` cuando no toca el área en absoluto.
-  - Firma: `fn columns_touched(area: MapArea, world: WorldBox) -> Option<(i32, i32, i32, i32)> {`
+- [`columns_touched`](bake.rs) — The columns of `area` that `box` overlaps, or `None` when it misses the area altogether.
+  - Signature: `fn columns_touched(area: MapArea, world: WorldBox) -> Option<(i32, i32, i32, i32)> {`
 
-- [`texels_of`](bake.rs) — Los texels del cuadrado de una columna que solapa `box`, limitados al mapa.
-  - Firma: `fn texels_of( map: &ShadowMap, column_x: i32, column_y: i32, world: WorldBox, ) -> Option<(u32, u32, u32, u32)> {`
+- [`texels_of`](bake.rs) — The texels of one column's square that `box` overlaps, clamped to the map.
+  - Signature: `fn texels_of( map: &ShadowMap, column_x: i32, column_y: i32, world: WorldBox, ) -> Option<(u32, u32, u32, u32)> {`
 
-- [`blur_across_rows`](bake.rs) — La primera pasada del desenfoque, a lo ancho del mapa, recorriendo `rows` filas desde `from` para que comparta el frame con el juego; devuelve las filas recorridas.
-  - Firma: `fn blur_across_rows( map: &mut ShadowMap, radius: u32, levels: &LevelCache, from: u32, rows: u32, ) -> u32 {`
+- [`blur_across_rows`](bake.rs) — The first pass of the blur, across the map, walking `rows` rows from `from` so that it shares the frame with the game; returns the rows walked.
+  - Signature: `fn blur_across_rows( map: &mut ShadowMap, radius: u32, levels: &LevelCache, from: u32, rows: u32, ) -> u32 {`
 
-- [`blur_across_within_levels`](bake.test.rs) — Pasada completa del primer desenfoque, sin leer nunca a través de un desnivel del terreno; solo la usan los tests (vive en `bake.test.rs`).
-  - Firma: `fn blur_across_within_levels(map: &mut ShadowMap, radius: u32, levels: &LevelCache) {`
+- [`blur_across_within_levels`](bake.test.rs) — The whole first pass of the blur, never reading across a step in the terrain; only the tests use it (it lives in `bake.test.rs`).
+  - Signature: `fn blur_across_within_levels(map: &mut ShadowMap, radius: u32, levels: &LevelCache) {`
 
-- [`blur_down_rows`](bake.rs) — La segunda pasada del desenfoque, hacia abajo por el mapa, recorriendo `rows` filas desde el cursor de `job` para que comparta el frame con el juego; devuelve las filas recorridas.
-  - Firma: `fn blur_down_rows( map: &mut ShadowMap, span: usize, levels: &LevelCache, job: &mut BlurDownJob, rows: u32, ) -> u32 {`
+- [`blur_down_rows`](bake.rs) — The second pass of the blur, down the map, walking `rows` rows from `job`'s cursor so that it shares the frame with the game; returns the rows walked.
+  - Signature: `fn blur_down_rows( map: &mut ShadowMap, span: usize, levels: &LevelCache, job: &mut BlurDownJob, rows: u32, ) -> u32 {`
 
-- [`blur_down_within_levels`](bake.test.rs) — Pasada completa de la segunda pasada del desenfoque; solo la usan los tests (vive en `bake.test.rs`).
-  - Firma: `fn blur_down_within_levels(map: &mut ShadowMap, span: usize, levels: &LevelCache) {`
+- [`blur_down_within_levels`](bake.test.rs) — The whole second pass of the blur; only the tests use it (it lives in `bake.test.rs`).
+  - Signature: `fn blur_down_within_levels(map: &mut ShadowMap, span: usize, levels: &LevelCache) {`
 
-- [`mark_cuts`](bake.rs) — Marca los cortes (primera/última fila o cada `per_tile` cuando `flush` lo pide).
-  - Firma: `fn mark_cuts(cuts: &mut [bool], per_tile: usize, flush: impl Fn(usize) -> bool) {`
+- [`mark_cuts`](bake.rs) — Marks the cuts (first/last row, or every `per_tile` when `flush` asks for it).
+  - Signature: `fn mark_cuts(cuts: &mut [bool], per_tile: usize, flush: impl Fn(usize) -> bool) {`
 
-- [`full_window_means`](bake.rs) — Todos los cocientes a los que puede llegar una ventana completa del desenfoque, calculados una vez.
-  - Firma: `fn full_window_means(span: usize) -> Vec<u8> {`
+- [`full_window_means`](bake.rs) — Every quotient a full window of the blur can come to, worked out once.
+  - Signature: `fn full_window_means(span: usize) -> Vec<u8> {`
 
-- [`window_mean`](bake.rs) — La media de `line` sobre `at ± span`, con los extremos limitados y `means` para una ventana completa.
-  - Firma: `fn window_mean(line: &[u8], at: usize, span: usize, means: &[u8]) -> u8 {`
+- [`window_mean`](bake.rs) — The mean of `line` over `at ± span`, with the ends clamped and `means` for a full window.
+  - Signature: `fn window_mean(line: &[u8], at: usize, span: usize, means: &[u8]) -> u8 {`
 
-- [`mean`](bake.rs) — La media de `line` sobre `at ± span`, con los extremos limitados.
-  - Firma: `fn mean(line: &[u8], at: usize, span: usize) -> u8 {`
+- [`mean`](bake.rs) — The mean of `line` over `at ± span`, with the ends clamped.
+  - Signature: `fn mean(line: &[u8], at: usize, span: usize) -> u8 {`
 
-#### Constantes internas
+#### Internal constants
 
-- [`HORIZON_ROWS_PER_STEP`](bake.rs) — Filas de retícula recorridas, y filas de columnas sombreadas, en una sola pieza de trabajo.
-  - Declaración: `const HORIZON_ROWS_PER_STEP: u32 = 8;`
+- [`HORIZON_ROWS_PER_STEP`](bake.rs) — Lattice rows walked, and rows of columns shaded, in one piece of work.
+  - Declaration: `const HORIZON_ROWS_PER_STEP: u32 = 8;`
 
-- [`TERRAIN_ROWS_PER_STEP`](bake.rs) — Filas de columnas de terreno proyectadas por paso de trabajo.
-  - Declaración: `const TERRAIN_ROWS_PER_STEP: i32 = 4;`
+- [`TERRAIN_ROWS_PER_STEP`](bake.rs) — Rows of terrain columns projected per work step.
+  - Declaration: `const TERRAIN_ROWS_PER_STEP: i32 = 4;`
 
-- [`BLUR_ROWS_PER_STEP`](bake.rs) — Filas recorridas por paso en la primera pasada del desenfoque (a lo ancho del mapa).
-  - Declaración: `const BLUR_ROWS_PER_STEP: u32 = 128;`
+- [`BLUR_ROWS_PER_STEP`](bake.rs) — Rows walked per step in the blur's first pass (across the map).
+  - Declaration: `const BLUR_ROWS_PER_STEP: u32 = 128;`
 
-- [`BLUR_DOWN_ROWS_PER_STEP`](bake.rs) — Filas recorridas por paso en la segunda pasada del desenfoque (hacia abajo por el mapa).
-  - Declaración: `const BLUR_DOWN_ROWS_PER_STEP: u32 = 64;`
+- [`BLUR_DOWN_ROWS_PER_STEP`](bake.rs) — Rows walked per step in the blur's second pass (down the map).
+  - Declaration: `const BLUR_DOWN_ROWS_PER_STEP: u32 = 64;`
 
-#### Tipos internos
+#### Internal types
 
-- [`BlurDownJob`](bake.rs) — El estado rodante de la segunda pasada del desenfoque (anillo de filas, sumas acumuladas, cortes por desnivel), que viaja entre pasos para que el desenfoque recorra el mapa por ventanas de filas y no en un único paso.
-  - Declaración: `struct BlurDownJob {`
+- [`BlurDownJob`](bake.rs) — The rolling state of the blur's second pass (ring of rows, running sums, cuts at level changes), which travels between steps so that the blur walks the map by windows of rows and not in a single step.
+  - Declaration: `struct BlurDownJob {`
 
-- [`TERRAIN_SAMPLES_PER_TILE`](bake.rs) — Con qué frecuencia se pregunta por el horizonte del terreno a lo ancho de una casilla.
-  - Declaración: `const TERRAIN_SAMPLES_PER_TILE: u32 = 3;`
+- [`TERRAIN_SAMPLES_PER_TILE`](bake.rs) — How often across a tile the ground's horizon is asked about.
+  - Declaration: `const TERRAIN_SAMPLES_PER_TILE: u32 = 3;`
 
 ### `terrain.rs`
 
-#### Funciones internas
+#### Internal functions
 
-- [`level`](terrain.rs) — Altura en `(x, y)`; `NEG_INFINITY` fuera del campo.
-  - Firma: `fn level(&self, x: i32, y: i32) -> f64 {`
+- [`level`](terrain.rs) — Height at `(x, y)`; `NEG_INFINITY` outside the field.
+  - Signature: `fn level(&self, x: i32, y: i32) -> f64 {`
 
-- [`signum`](terrain.rs) — Signo de `value`: `−1`, `0` o `1`.
-  - Firma: `fn signum(value: f64) -> i32 {`
+- [`signum`](terrain.rs) — Sign of `value`: `−1`, `0` or `1`.
+  - Signature: `fn signum(value: f64) -> i32 {`
 
-#### Constantes internas
+#### Internal constants
 
-- [`SURFACE_BIAS`](terrain.rs) — A cuánta distancia por debajo del horizonte tiene que estar una superficie para contar como sombreada, en bloques.
-  - Declaración: `const SURFACE_BIAS: f64 = 0.04;`
+- [`SURFACE_BIAS`](terrain.rs) — How far under the horizon a surface has to be before it counts as shaded, in blocks.
+  - Declaration: `const SURFACE_BIAS: f64 = 0.04;`
 
 ### `patch.rs`
 
-Parchear parte del mapa horneado de un chunk: cuando algo sale del mundo, solo las columnas donde podía caer su sombra se hornean otra vez, en un mapa pequeño, y se copian encima del mapa del chunk, en vez de hornear el chunk entero.
+Patching part of a chunk's baked map: when something leaves the world, only the columns where its shadow could fall are baked again, in a small map, and copied over the chunk's map, instead of baking the whole chunk.
 
-- [`chunk_map_area`](patch.rs) — El área que hornea un chunk: sus columnas y el margen.
-  - Firma: `pub fn chunk_map_area(coord: ChunkCoord) -> MapArea {`
-- [`patch_of`](patch.rs) — El parche que necesita el mapa de `coord` para las columnas viejas `stale`, o `None` si no lo tocan. `inner` son las columnas que se copian (las viejas dentro del mapa del chunk) y `baked` las que se hornean: `inner` y una casilla alrededor, para que el desenfoque del borde lea lo mismo que el horneado del chunk, sin salir de su mapa.
-  - Firma: `pub fn patch_of(coord: ChunkCoord, stale: WorldRect) -> Option<MapPatch> {`
-- [`copy_patch`](patch.rs) — Los texels de `inner` sacados de un mapa horneado sobre un área mayor, y dónde caen en el mapa del chunk.
-  - Firma: `pub fn copy_patch(map: &ShadowMap, inner: MapArea, chunk_map: MapArea) -> PatchCopy {`
-- [`MapPatch`](patch.rs) — La parte del mapa de un chunk que un parche hornea otra vez.
-- [`PatchCopy`](patch.rs) — Texels a copiar sobre el mapa de un chunk, fila a fila, y dónde caen.
+- [`chunk_map_area`](patch.rs) — The map a chunk's bake covers: its columns and the margin around them.
+  - Signature: `pub fn chunk_map_area(coord: ChunkCoord) -> MapArea {`
+- [`patch_of`](patch.rs) — The patch `coord`'s map needs for the stale columns `stale`, or `None` when they do not touch it. `inner` are the columns copied (the stale ones inside the chunk's map) and `baked` the ones baked: `inner` and one tile around, so that the blur at the edge reads the same as the chunk's bake, without leaving its map.
+  - Signature: `pub fn patch_of(coord: ChunkCoord, stale: WorldRect) -> Option<MapPatch> {`
+- [`copy_patch`](patch.rs) — The texels of `inner` out of `map` (baked over a larger area), and where they land.
+  - Signature: `pub fn copy_patch(map: &ShadowMap, inner: MapArea, chunk_map: MapArea) -> PatchCopy {`
+- [`MapPatch`](patch.rs) — The part of one chunk's map a patch bakes again.
+- [`PatchCopy`](patch.rs) — Texels to copy over a chunk's map: `width` × `height` of them, row by row, landing at `(x, y)`.
 
 ### `fire.rs`
 
-#### Funciones y métodos
+#### Functions and methods
 
-- [`fire_projection`](fire.rs) — Cómo una hoguera en `fire` (casillas centradas) proyecta la sombra de un emisor en `foot`.
-  - Firma: `pub fn fire_projection(foot: (f64, f64), fire: (f64, f64)) -> Option<ShadowProjection> {`
-- [`fire_shadow_strength`](fire.rs) — Qué tan oscura es la sombra de una hoguera a `distance` casillas de ella, `0.0..=1.0`: plena en la mitad interior.
-  - Firma: `pub fn fire_shadow_strength(distance: f64) -> f64 {`
+- [`fire_projection`](fire.rs) — How a fire at `fire` (cell-centre tiles) lays the shadow of a caster standing at `foot`.
+  - Signature: `pub fn fire_projection(foot: (f64, f64), fire: (f64, f64)) -> Option<ShadowProjection> {`
+- [`fire_shadow_strength`](fire.rs) — How dark a fire's shadow is at `distance` tiles from the fire, `0.0..=1.0`: full over the inner half.
+  - Signature: `pub fn fire_shadow_strength(distance: f64) -> f64 {`
 
-#### Constantes
+#### Constants
 
-- [`FIRE_SHADOW_REACH`](fire.rs) — Hasta dónde llega la luz de una hoguera sobre el suelo, en casillas. Más allá no se sombrea.
-  - Declaración: `pub const FIRE_SHADOW_REACH: f64 = 3.6;`
+- [`FIRE_SHADOW_REACH`](fire.rs) — How far a fire's light reaches over the ground, in tiles. Beyond it nothing is shaded.
+  - Declaration: `pub const FIRE_SHADOW_REACH: f64 = 3.6;`

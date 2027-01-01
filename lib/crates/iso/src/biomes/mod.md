@@ -1,85 +1,85 @@
 # Biomes
 
-Este dominio modela los biomas de naturaleza del mundo: qué árboles crecen en cada región, en qué proporción, con qué paleta de suelo y con qué fuerza de viento los mece. Los biomas no aparecen en los edificios ni en las estructuras: solo naturaleza. Agrupa el catálogo de contenido (`data/biomes.json`), su validación cruzada contra el catálogo de entidades, el campo que decide qué bioma cubre cada columna y los bosquetes monospecíficos que cada bioma hace crecer.
+This domain models the world's nature biomes: which trees grow in each region, in what proportion, with which ground palette and how strongly the wind sways them. Biomes do not show in buildings or structures: only nature. It holds the content catalog (`data/biomes.json`), its cross-validation against the entity catalog, the field that decides which biome covers each column and the single-species groves each biome grows.
 
-El bioma es una función pura de la semilla y las coordenadas: no se guarda en disco, se recomputa al cargar. El crate `iso` no conoce texturas ni sprites: el cliente decide cómo se pinta cada paleta.
+The biome is a pure function of the seed and the coordinates: it is not saved to disk, it is computed again on load. The `iso` crate knows nothing of textures or sprites: the client decides how each palette is painted.
 
-No modifica la topología del terreno: agua, arena y elevación mandan sobre dónde puede crecer algo; el bioma decide qué crece y de qué color se dibuja la tierra.
+It does not change the shape of the terrain: water, sand and elevation rule over where something can grow; the biome decides what grows and what colour the earth is drawn in.
 
 
-## Catálogo de API pública
+## Public API
 
-Este catálogo documenta las funciones, métodos y constantes exportados por este dominio. Incluye la firma y un enlace a la implementación; los helpers privados se mantienen junto a su código porque no forman parte del contrato estable.
+The functions, methods and constants this domain exports, with their signature and a link to the implementation. Private helpers are documented next to their code, because they are not part of the stable contract.
 
 ### `catalog.rs`
 
-#### Funciones y métodos
+#### Functions and methods
 
-- [`parse_biomes`](catalog.rs) — Parsea y valida el contenido de biomas contra el catálogo de entidades que referencia. Una especie que el catálogo de entidades no tiene es un error de carga, no un árbol que nunca brota.
-  - Firma: `pub fn parse_biomes(json: &str, entities: &EntityCatalog) -> Result<BiomeCatalog, BiomeError> {`
+- [`parse_biomes`](catalog.rs) — Parses and validates the biome content against the entity catalog it references. A species the entity catalog does not have is a load error, not a tree that never sprouts.
+  - Signature: `pub fn parse_biomes(json: &str, entities: &EntityCatalog) -> Result<BiomeCatalog, BiomeError> {`
 
-#### Constantes
+#### Constants
 
-- [`BIOMES_SCHEMA_VERSION`](catalog.rs) — El esquema de contenido de biomas que este validador acepta.
-  - Declaración: `pub const BIOMES_SCHEMA_VERSION: u32 = 1;`
+- [`BIOMES_SCHEMA_VERSION`](catalog.rs) — The schema version of the biomes content this validator accepts.
+  - Declaration: `pub const BIOMES_SCHEMA_VERSION: u32 = 1;`
 
-#### Tipos
+#### Types
 
-- [`BiomeCatalog`](catalog.rs) — El contenido de biomas validado: la versión de esquema y los biomas en orden de archivo, estable para un catálogo cargado.
-  - Declaración: `pub struct BiomeCatalog { pub schema_version: u32, pub biomes: Vec<Biome>, }`
+- [`BiomeCatalog`](catalog.rs) — The versioned biomes catalogue, `schema_version` is [`BIOMES_SCHEMA_VERSION`].
+  - Declaration: `pub struct BiomeCatalog { pub schema_version: u32, pub biomes: Vec<Biome>, }`
 
-- [`Biome`](catalog.rs) — Un bioma: su `share` (peso relativo de cobertura mundial), su `tree_coverage` (proporción de columnas del mundo en las que brotan árboles, bosquetes incluidos), las especies elegibles con su peso, su `wind_strength` (multiplicador del sesgo con que el viento mece los sprites con `sway` en su suelo; `0` es aire quieto, `1` la amplitud de autor; opcional, por defecto `1`) sus paletas de suelo (`grassTints` para hierba y camino, `groundTints` para tierra desnuda; multiplicadores `0xRRGGBB`, de oscuro a claro) y `snowy` (opcional, por defecto `false`: su hierba se dibuja como nieve y su agua se hiela). Un bioma sin árboles es legal.
-  - Declaración: `pub struct Biome { pub id: String, pub share: f64, pub tree_coverage: f64, pub trees: Vec<BiomeTree>, pub wind_strength: f64, pub grass_tints: Vec<u32>, pub ground_tints: Vec<u32>, pub snowy: bool, }`
+- [`Biome`](catalog.rs) — A biome: its `share` (relative weight of world coverage), its `tree_coverage` (share of the world's columns where trees sprout, groves included), the eligible species with their weight, its `wind_strength` (multiplier of how far the wind sways the sprites with `sway` on its ground; `0` is still air, `1` the authored amplitude; optional, `1` by default), its ground palettes (`grassTints` for grass and road, `groundTints` for bare earth; `0xRRGGBB` multipliers, from dark to light) and `snowy` (optional, `false` by default: its grass is drawn as snow and its water freezes). A biome without trees is legal.
+  - Declaration: `pub struct Biome { pub id: String, pub share: f64, pub tree_coverage: f64, pub trees: Vec<BiomeTree>, pub wind_strength: f64, pub grass_tints: Vec<u32>, pub ground_tints: Vec<u32>, pub snowy: bool, }`
 
-- [`BiomeTree`](catalog.rs) — Una especie elegible en el bioma: el `blueprint` que la habilita y el `weight` relativo con que entra en los bosquetes.
-  - Declaración: `pub struct BiomeTree { pub blueprint: String, pub weight: f64, }`
+- [`BiomeTree`](catalog.rs) — One tree species a biome can grow, with the relative weight it takes inside its groves.
+  - Declaration: `pub struct BiomeTree { pub blueprint: String, pub weight: f64, }`
 
-- [`BiomeError`](catalog.rs) — Todo lo que el contenido de biomas puede declarar mal: esquema no soportado, JSON ilegible, catálogo vacío, ids vacíos o repetidos, `share` o `tree_coverage` no finitos o fuera de rango, pesos no positivos, `blueprint` que el catálogo de entidades no tiene, colores que no son seis dígitos hex, `windStrength` no finito o negativo.
-  - Declaración: `pub enum BiomeError { ... }`
+- [`BiomeError`](catalog.rs) — Everything the biome content can declare wrong: unsupported schema, unreadable JSON, empty catalog, empty or repeated ids, `share` or `tree_coverage` not finite or out of range, weights not positive, a `blueprint` the entity catalog does not have, colours that are not six hex digits, `windStrength` not finite or negative.
+  - Declaration: `pub enum BiomeError { ... }`
 
 ### `field.rs`
 
-#### Funciones y métodos
+#### Functions and methods
 
-- [`new`](field.rs) — Construye el campo de biomas para `biomes`, calibrando los cortes entre zonas para que las `share` se respeten de media en la rejilla de medición.
-  - Firma: `pub fn new(seed: u64, biomes: &[Biome]) -> Self {`
+- [`new`](field.rs) — Builds the biome field for `biomes`, calibrating the cuts between zones so that the `share`s hold on average over the measuring grid.
+  - Signature: `pub fn new(seed: u64, biomes: &[Biome]) -> Self {`
 
-- [`at`](field.rs) — El índice en el catálogo del bioma que cubre la columna `(x, y)`.
-  - Firma: `pub fn at(&self, x: i32, y: i32) -> usize {`
+- [`at`](field.rs) — The index into the catalogue of the biome covering column `(x, y)`.
+  - Signature: `pub fn at(&self, x: i32, y: i32) -> usize {`
 
-- [`new`](field.rs) — Construye las regiones y los bosquetes para `catalog` en el mundo de `seed`. Los bosquetes son un `VariantPicker` por bioma con el `tree_coverage` repartido entre especies según su peso: las manchas resultantes son monospecíficas.
-  - Firma: `pub fn new(seed: u64, catalog: &BiomeCatalog) -> Self {`
+- [`new`](field.rs) — Builds the regions and the groves for `catalog` in the world of `seed`. The groves are one `VariantPicker` per biome with its `tree_coverage` shared out among species by weight: the resulting patches hold a single species.
+  - Signature: `pub fn new(seed: u64, catalog: &BiomeCatalog) -> Self {`
 
-- [`biome`](field.rs) — El bioma que cubre la columna `(x, y)`.
-  - Firma: `pub fn biome(&self, x: i32, y: i32) -> &Biome {`
+- [`biome`](field.rs) — The biome covering column `(x, y)`.
+  - Signature: `pub fn biome(&self, x: i32, y: i32) -> &Biome {`
 
-- [`biomes`](field.rs) — Los biomas del catálogo, en orden de catálogo; los índices de slots de tinte se corresponden con este orden.
-  - Firma: `pub fn biomes(&self) -> &[Biome] {`
+- [`biomes`](field.rs) — The biomes of the catalogue, in catalogue order; tint slot sets are indexed the same.
+  - Signature: `pub fn biomes(&self) -> &[Biome] {`
 
-- [`biome_index`](field.rs) — El índice en el catálogo del bioma que cubre la columna `(x, y)`.
-  - Firma: `pub fn biome_index(&self, x: i32, y: i32) -> usize {`
+- [`biome_index`](field.rs) — The index into the catalogue of the biome covering column `(x, y)`.
+  - Signature: `pub fn biome_index(&self, x: i32, y: i32) -> usize {`
 
-- [`formation`](field.rs) — El índice de especie que el bioma de la columna hace crecer ahí, o `None` para suelo abierto (fuera de bosquete).
-  - Firma: `pub fn formation(&self, x: i32, y: i32) -> Option<usize> {`
+- [`formation`](field.rs) — The species index the column's biome grows there, or `None` for open ground.
+  - Signature: `pub fn formation(&self, x: i32, y: i32) -> Option<usize> {`
 
-- [`species_of`](field.rs) — Todos los pares `(índice de bioma, índice de especie)` que declaran `blueprint` como especie elegible; vacío si ningún bioma la reclama.
-  - Firma: `pub fn species_of(&self, blueprint: &str) -> Vec<(usize, usize)> {`
-- [`WorldBiomes::frozen`](field.rs) — Si la columna `(x, y)` está en un lago helado: un bioma nevado, dentro de uno de sus lagos.
-  - Firma: `pub fn frozen(&self, x: i32, y: i32) -> bool {`
+- [`species_of`](field.rs) — Every `(biome index, species index)` pair naming `blueprint` as an eligible species.
+  - Signature: `pub fn species_of(&self, blueprint: &str) -> Vec<(usize, usize)> {`
+- [`WorldBiomes::frozen`](field.rs) — Whether column `(x, y)` lies in a frozen lake: a snowy biome, inside one of its lakes.
+  - Signature: `pub fn frozen(&self, x: i32, y: i32) -> bool {`
 
-#### Constantes
+#### Constants
 
-- [`BIOME_FIELD_SCALE`](field.rs) — Ancho de una región de bioma en columnas de mundo; las manchas abarcan varios chunks, así que una región se ve desde dentro de ella.
-  - Declaración: `pub const BIOME_FIELD_SCALE: f64 = 200.0;`
-- [`LAKE_SCALE`](field.rs) — Ancho de un lago helado en columnas del mundo: lagos pequeños, unos pocos por región nevada.
-  - Declaración: `pub const LAKE_SCALE: f64 = 10.0;`
-- [`LAKE_SHARE`](field.rs) — Parte de las columnas de un bioma nevado que cubren los lagos helados.
-  - Declaración: `pub const LAKE_SHARE: f64 = 0.16;`
+- [`BIOME_FIELD_SCALE`](field.rs) — Width of a biome region in world columns; blobs span several chunks, so a region is visible from inside it.
+  - Declaration: `pub const BIOME_FIELD_SCALE: f64 = 200.0;`
+- [`LAKE_SCALE`](field.rs) — Width of a frozen lake in world columns: small lakes, a few per snowy region.
+  - Declaration: `pub const LAKE_SCALE: f64 = 10.0;`
+- [`LAKE_SHARE`](field.rs) — Share of a snowy biome's columns the frozen lakes cover.
+  - Declaration: `pub const LAKE_SHARE: f64 = 0.16;`
 
-#### Tipos
+#### Types
 
-- [`WorldBiomes`](field.rs) — Los biomas de un mundo: dónde cae cada uno (campo calibrado) y qué brota en sus bosquetes (un `VariantPicker` por bioma). Se clona barato y se reconstruye de la semilla, así que un guardado reabierto pinta las mismas regiones.
-  - Declaración: `pub struct WorldBiomes { ... }`
+- [`WorldBiomes`](field.rs) — The biomes of a world: where each one falls (calibrated field) and what sprouts in its groves (one `VariantPicker` per biome). It is cheap to clone and is rebuilt from the seed, so a reopened save paints the same regions.
+  - Declaration: `pub struct WorldBiomes { ... }`
 
-- [`BiomeField`](field.rs) — Qué bioma cubre una columna: un campo ancho cortado en tantos tramos como biomas declara el catálogo, calibrado por cuantiles para que las `share` se respeten de media.
-  - Declaración: `pub struct BiomeField { ... }`
+- [`BiomeField`](field.rs) — Which biome covers a column: a broad field cut into as many stretches as biomes the catalog declares, calibrated by quantiles so that the `share`s hold on average.
+  - Declaration: `pub struct BiomeField { ... }`

@@ -1,138 +1,138 @@
 # Terrain
 
-Este dominio de cliente construye las vistas, apariencias y bloques visibles del terreno a partir de `iso::terrain`. Traduce columnas, materiales y apariencia lógica a composiciones de sprites y órdenes de dibujo.
+This client domain builds the visible views, looks and blocks of the terrain from `iso::terrain`. It turns columns, materials and logical appearance into sprite compositions and draw commands.
 
-Debe reutilizar las convenciones de proyección, assets y orden de escena compartidas. La invalidación de vistas y la reutilización de recursos visuales se mantienen aquí, separadas de la generación del terreno.
+It must reuse the shared conventions of projection, assets and scene order. Invalidating views and reusing visual resources are kept here, apart from the generation of the terrain.
 
-No modifica la topología ni la semilla del mundo. El crate `iso` sigue siendo autoridad sobre los datos de terreno.
+It does not change the topology or the seed of the world. The `iso` crate is still the authority on terrain data.
 
 
-## Catálogo de API pública
+## Public API
 
-Este catálogo documenta las funciones, métodos y constantes exportados por este dominio. Incluye la firma y un enlace a la implementación; los helpers privados se mantienen junto a su código porque no forman parte del contrato estable.
+The functions, methods and constants this domain exports, with their signature and a link to the implementation. Private helpers are documented next to their code, because they are not part of the stable contract.
 
 ### `terrain_view.rs`
 
-#### Constantes
+#### Constants
 
-- [`MATERIALS`](terrain_view.rs) — Todos los materiales de terreno, en el orden en que los indexan los arrays de la vista.
-  - Declaración: `pub const MATERIALS: [TerrainMaterial; 6] = [ TerrainMaterial::Water, TerrainMaterial::Sand, TerrainMaterial::Ground, TerrainMaterial::Grass, TerrainMaterial::Path, TerrainMaterial::Stairs, ];`
+- [`MATERIALS`](terrain_view.rs) — Every terrain material, in the order the view's arrays index them.
+  - Declaration: `pub const MATERIALS: [TerrainMaterial; 6] = [ TerrainMaterial::Water, TerrainMaterial::Sand, TerrainMaterial::Ground, TerrainMaterial::Grass, TerrainMaterial::Path, TerrainMaterial::Stairs, ];`
 
-- [`MATERIAL_SLOTS`](terrain_view.rs) — Cuántos slots necesita un array indexado por material.
-  - Declaración: `pub const MATERIAL_SLOTS: usize = MATERIALS.len();`
+- [`MATERIAL_SLOTS`](terrain_view.rs) — How many slots an array indexed by material needs.
+  - Declaration: `pub const MATERIAL_SLOTS: usize = MATERIALS.len();`
 
-#### Funciones y métodos
+#### Functions and methods
 
-- [`slot`](terrain_view.rs) — Devuelve la posición de `material` dentro de los arrays indexados por material.
-  - Firma: `pub const fn slot(material: TerrainMaterial) -> usize {`
-
-### `terrain_view_appearance.rs`
-
-#### Funciones y métodos
-
-- [`new`](terrain_view_appearance.rs) — Resuelve el catálogo, pidiendo a `artwork` el frame y la medida de la cara superior de cada cara superior que una columna puede hacer crecer; cuando recibe los biomas del mundo, cada bioma pinta su propia hierba y tierra, si no, el mundo entero guarda la paleta global.
-  - Firma: `pub fn new( seed: u64, artwork: impl Fn(&str) -> Option<(SpriteFrame, InkBox)>, biomes: Option<&WorldBiomes>, ) -> (Self, Vec<&'static str>) {`
-
-- [`dressing_mut`](terrain_view_appearance.rs) — Las casillas vestidas a mano: donde el editor escribe sus trazos de tinte y de variante.
-  - Firma: `pub fn dressing_mut(&mut self) -> &mut Dressing {`
-
-- [`tint_zones`](terrain_view_appearance.rs) — Cuántas zonas de color tiene la paleta de un material en una columna (0 si ahí no se tiñe): aquello de lo que una zona elegida es índice.
-  - Firma: `pub fn tint_zones(&self, material: TerrainMaterial, x: i32, y: i32) -> usize {`
-
-- [`top_count`](terrain_view_appearance.rs) — Cuántas variantes puede crecer la hierba: aquello de lo que una variante elegida es índice.
-  - Firma: `pub fn top_count(&self) -> usize {`
-
-- [`tint`](terrain_view_appearance.rs) — Por lo que se multiplica un bloque de `material` apoyado en la columna `(x, y)`; con biomas, el tinte sale de la paleta del bioma que cubre la columna, sin biomas sale de la paleta global. Una casilla vestida a mano conserva su zona elegida; el resto siguen al ruido.
-  - Firma: `pub fn tint(&self, material: TerrainMaterial, x: i32, y: i32) -> Color {`
-
-- [`top`](terrain_view_appearance.rs) — El artwork de la cara superior que la columna `(x, y)` hace crecer, si su material hace crecer algo ahí. Una casilla vestida a mano crece lo que se le dio, o se queda plana; el resto siguen al ruido.
-  - Firma: `pub fn top(&self, material: TerrainMaterial, x: i32, y: i32) -> Option<(SpriteFrame, InkBox)> {`
-- [`TerrainLook::is_snowy`](terrain_view_appearance.rs) — Si la nieve cubre la columna `(x, y)`: su bioma es nevado.
-  - Firma: `pub fn is_snowy(&self, x: i32, y: i32) -> bool {`
-- [`TerrainLook::plain`](terrain_view_appearance.rs) — Qué aspecto del bloque liso muestra la columna `(x, y)` donde no crece nada.
-  - Firma: `pub fn plain( &self, material: TerrainMaterial, x: i32, y: i32, ) -> Option<(SpriteFrame, InkBox)> {`
-
-### `terrain_view_blocks.rs`
-
-#### Funciones y métodos
-
-- [`new`](terrain_view_blocks.rs) — Resuelve cada material contra el atlas: su bloque y su sprite de reflejo, y los dieciséis bloques de camino contra la máscara de conexión (bit `1` +x, `2` +y, `4` −x, `8` −y). Devuelve, por ese orden, los materiales de los que no hay bloque, los de los que no hay sprite de reflejo y las máscaras de los bloques de camino de los que no hay variante. El agua no tiene reflejo por diseño, así que nunca figura como reflejo ausente.
-  - Firma: `pub fn new( atlas: &SpriteAtlas, ) -> (Self, Vec<TerrainMaterial>, Vec<TerrainMaterial>, Vec<u8>) {`
-
-- [`frame`](terrain_view_blocks.rs) — El frame de bloque de `material`, ya resuelto contra el atlas.
-  - Firma: `pub fn frame(&self, material: TerrainMaterial) -> Option<(SpriteFrame, InkBox)> {`
-
-- [`path`](terrain_view_blocks.rs) — El bloque de camino cuyas bandas unen las caras de la máscara de conexión `mask` (solo los cuatro bits bajos).
-  - Firma: `pub fn path(&self, mask: u8) -> Option<(SpriteFrame, InkBox)> {`
-
-- [`stairs`](terrain_view_blocks.rs) — El bloque de gradas cuya subida va hacia `direction`, la que devuelve `iso::terrain::stairs_direction` para esa columna.
-  - Firma: `pub fn stairs(&self, direction: WorldCoord) -> Option<(SpriteFrame, InkBox)> {`
-
-- [`collect_terrain_sprites`](terrain_view_blocks.rs) — Encola los sprites de `columns`, que el llamante ordena y dibuja con todo lo demás. El bloque de superficie `Path` dibuja la variante cuyo mask de conexión (`iso::terrain::connection_mask` sobre las superficies de `surface_at`) corresponde; una variante ausente cae al bloque de camino plano. El terreno no se refleja en el agua; donde un muro sale del agua, encola la espuma que sube por su cara (`WallFoam`) y la de la orilla sobre el agua (`Foam`), después de los reflejos, y salta los bloques que el agua de delante tapa. `surroundings` es cómo contesta el mundo por las casillas alrededor de una columna, y `screen` es el tamaño de ventana contra el que se comprueba la visibilidad de cada bloque; el agua llega ya indexada en `WaterField`, por lo que la pasada no hace búsquedas de columnas por celda.
-  - Firma: `pub fn collect_terrain_sprites<H, W, S>( columns: &[TerrainColumn], projection: ProjectionConfig, frames: &TerrainFrames, look: &TerrainLook, surroundings: Surroundings<H, W, S>, screen: (f64, f64), out: &mut Vec<SpriteDraw>, ) where H: Fn(WorldCoord) -> Option<i32>, W: Fn(i32, i32) -> Option<WaterCell>, S: Fn(WorldCoord) -> Option<TerrainMaterial> {`
-- [`TerrainFrames::snow_path`](terrain_view_blocks.rs) — El bloque de camino de `mask` puesto sobre nieve, o el liso donde el atlas no lo tiene.
-  - Firma: `pub fn snow_path(&self, mask: u8) -> Option<(SpriteFrame, InkBox)> {`
-- [`TerrainFrames::ground_edge`](terrain_view_blocks.rs) — El bloque de hierba cuyas esquinas de `mask` tocan tierra, o `None` si ninguna lo hace. La hierba al mismo nivel que tierra vecina (y sin nieve) lo dibuja en vez de su bloque liso; véase `edge_block`.
-  - Firma: `pub fn ground_edge(&self, mask: u8) -> Option<(SpriteFrame, InkBox)> {`
-- [`TerrainFrames::ground_edge_layer`](terrain_view_blocks.rs) — El parche de tierra de las esquinas de `mask`, o `None` si ninguna toca tierra. Un camino sin nieve lo dibuja justo encima de su bloque cuando una esquina toca tierra al mismo nivel, así el borde de hierba del camino se funde con la tierra sin variantes nuevas por combinación.
-  - Firma: `pub fn ground_edge_layer(&self, mask: u8) -> Option<(SpriteFrame, InkBox)> {`
-- [`TerrainFrames::sand_edge`](terrain_view_blocks.rs) — El bloque de hierba cuyas esquinas de `mask` tocan arena, o `None` si ninguna lo hace.
-  - Firma: `pub fn sand_edge(&self, mask: u8) -> Option<(SpriteFrame, InkBox)> {`
-- [`TerrainFrames::ground_sand_edge`](terrain_view_blocks.rs) — El bloque de tierra cuyas esquinas de `mask` tocan arena, o `None` si ninguna lo hace.
-  - Firma: `pub fn ground_sand_edge(&self, mask: u8) -> Option<(SpriteFrame, InkBox)> {`
-- [`TerrainFrames::edge_block`](terrain_view_blocks.rs) — El bloque que funde `host` (hierba o tierra) con el material blando que lo rodea al mismo nivel: la hierba elige el material que toca más esquinas (tierra en empate) y la tierra solo se funde con arena. `None` si ninguno toca. Devuelve también el material de la franja y cuántas esquinas toca, con lo que el tinte del bloque se mezcla entre el del anfitrión y el de la franja.
-  - Firma: `pub fn edge_block( &self, host: TerrainMaterial, coord: WorldCoord, touches: impl Fn(WorldCoord, TerrainMaterial) -> bool, ) -> Option<EdgeBlock> {`
-- [`TerrainFrames::wide_taper`](terrain_view_blocks.rs) — El bloque de camino ancho cuyos lados `narrow` se estrechan hasta un camino de una columna, o `None` donde el atlas no lo tiene (entonces se dibuja el ancho liso).
-  - Firma: `pub fn wide_taper(&self, wide: u8, narrow: u8, snowy: bool) -> Option<(SpriteFrame, InkBox)> {`
-- [`TerrainFrames::wide_path`](terrain_view_blocks.rs) — El bloque de un camino de dos columnas para `mask`, o el camino liso donde el atlas no lo tiene.
-  - Firma: `pub fn wide_path(&self, mask: u8) -> Option<(SpriteFrame, InkBox)> {`
-- [`TerrainFrames::snow_wide_path`](terrain_view_blocks.rs) — El camino de dos columnas de `mask` sobre nieve, o el camino liso de nieve donde el atlas no lo tiene.
-  - Firma: `pub fn snow_wide_path(&self, mask: u8) -> Option<(SpriteFrame, InkBox)> {`
-
-#### Tipos
-
-- [`Surroundings`](terrain_view_blocks.rs) — Cómo contesta el mundo por las casillas alrededor de una columna: su altura de streaming, el agua, si la hay, que yace sobre ellas, y la superficie de cada una, que el bloque de superficie de camino lee para elegir su máscara de conexión.
-  - Declaración: `pub struct Surroundings<H, W, S> where H: Fn(WorldCoord) -> Option<i32>, W: Fn(i32, i32) -> Option<WaterCell>, S: Fn(WorldCoord) -> Option<TerrainMaterial> { pub height_at: H, pub water_at: W, pub surface_at: S, }`
-
-#### Constantes
-
-- [`TERRAIN_LAYER`](terrain_view_blocks.rs) — El terreno se dibuja por debajo de todo lo que se apoya en él.
-  - Declaración: `pub const TERRAIN_LAYER: i32 = 0;`
-
-## Detalles de implementación
-
-Esta sección cubre las funciones y constantes internas de producción. Describe cómo se descompone el dominio, pero no constituye un contrato de compatibilidad para consumidores externos.
+- [`slot`](terrain_view.rs) — Returns the position of `material` inside the arrays indexed by material.
+  - Signature: `pub const fn slot(material: TerrainMaterial) -> usize {`
 
 ### `terrain_view_appearance.rs`
 
-#### Constantes internas
+#### Functions and methods
 
-- [`GRASS_TINTS`](terrain_view_appearance.rs) — Zonas de hierba globales, del ruido más bajo al más alto: frondosa y más oscura, ligeramente más oscura.
-  - Declaración: `const GRASS_TINTS: (f64, &[u32]) = (10.0, &[0xbfd5bd, 0xdde9d4, 0xffffff, 0xfff0c0, 0xffe49c]);`
+- [`new`](terrain_view_appearance.rs) — Resolves the catalogue, asking `artwork` for the frame and the top-face measurement of each top a column can grow; when it receives the world's biomes, each biome paints its own grass and earth, otherwise the whole world keeps the global palette.
+  - Signature: `pub fn new( seed: u64, artwork: impl Fn(&str) -> Option<(SpriteFrame, InkBox)>, biomes: Option<&WorldBiomes>, ) -> (Self, Vec<&'static str>) {`
 
-- [`LAND_TINTS`](terrain_view_appearance.rs) — Suelo desnudo y los tonos de tierra globales: mucho más sutiles que la hierba.
-  - Declaración: `const LAND_TINTS: (f64, &[u32]) = (11.0, &[0xffffff, 0xfffbea, 0xf4f9df, 0xf2f5d6]);`
+- [`dressing_mut`](terrain_view_appearance.rs) — The cells dressed by hand: what the maker writes its strokes into.
+  - Signature: `pub fn dressing_mut(&mut self) -> &mut Dressing {`
 
-- [`GRASS_TINT_SCALE`](terrain_view_appearance.rs) — Ancho de un borrón de zona de hierba o camino, en columnas.
-  - Declaración: `const GRASS_TINT_SCALE: f64 = 10.0;`
+- [`tint_zones`](terrain_view_appearance.rs) — How many colour zones a material's palette has at a column (0 when it is not tinted there): what a chosen zone is an index of.
+  - Signature: `pub fn tint_zones(&self, material: TerrainMaterial, x: i32, y: i32) -> usize {`
 
-- [`GROUND_TINT_SCALE`](terrain_view_appearance.rs) — Ancho de un borrón de zona de tierra, en columnas.
-  - Declaración: `const GROUND_TINT_SCALE: f64 = 11.0;`
+- [`top_count`](terrain_view_appearance.rs) — How many tops the grass can grow: what a chosen top is an index into.
+  - Signature: `pub fn top_count(&self) -> usize {`
 
-- [`GRASS_TOPS`](terrain_view_appearance.rs) — Las caras superiores extra que una columna de hierba puede hacer crecer, y la proporción de toda la hierba que cada una debería cubrir.
-  - Declaración: `const GRASS_TOPS: &[(&str, f64)] = &[ ("/assets/grass/block_flowers.png", 0.05), ("/assets/grass/block_flowers_2.png", 0.04), ("/assets/grass/block_wildflowers_red.png", 0.025), ("/assets/grass/block_wildflowers_white.png", 0.025), ("/assets/grass/block_leaves.png", 0.04), ("/assets/grass/block_pebbles.png", 0.035), ("/assets/grass/block_mushrooms.png", 0.015), ];`
+- [`tint`](terrain_view_appearance.rs) — What a block of `material` resting on column `(x, y)` is multiplied by; with biomes, the tint comes from the palette of the biome that covers the column, without biomes from the global one. A tile dressed by hand keeps its chosen zone; the rest follow the noise.
+  - Signature: `pub fn tint(&self, material: TerrainMaterial, x: i32, y: i32) -> Color {`
+
+- [`top`](terrain_view_appearance.rs) — The artwork of the top face column `(x, y)` grows, when its material grows anything there. A tile dressed by hand grows what it was given, or stays plain; the rest follow the noise.
+  - Signature: `pub fn top(&self, material: TerrainMaterial, x: i32, y: i32) -> Option<(SpriteFrame, InkBox)> {`
+- [`TerrainLook::is_snowy`](terrain_view_appearance.rs) — Whether snow lies over column `(x, y)`: its biome is a snowy one.
+  - Signature: `pub fn is_snowy(&self, x: i32, y: i32) -> bool {`
+- [`TerrainLook::plain`](terrain_view_appearance.rs) — Which look of the plain block column `(x, y)` shows where it grows nothing.
+  - Signature: `pub fn plain( &self, material: TerrainMaterial, x: i32, y: i32, ) -> Option<(SpriteFrame, InkBox)> {`
 
 ### `terrain_view_blocks.rs`
 
-#### Funciones internas
+#### Functions and methods
 
-- [`reach`](terrain_view_blocks.rs) — Hasta dónde llega el artwork de cualquiera de estos materiales por encima y por debajo del suelo que.
-  - Firma: `fn reach(&self, tile_width: f64) -> (f64, f64) {`
+- [`new`](terrain_view_blocks.rs) — Resolves each material against the atlas: its block and its reflection sprite, and the sixteen road blocks by connection mask (bit `1` +x, `2` +y, `4` −x, `8` −y). It returns, in that order, the materials without a block, those without a reflection sprite and the masks of the road blocks without a variant. Water has no reflection by design, so it is never listed as a missing one.
+  - Signature: `pub fn new( atlas: &SpriteAtlas, ) -> (Self, Vec<TerrainMaterial>, Vec<TerrainMaterial>, Vec<u8>) {`
 
-- [`exposed_floor`](terrain_view_blocks.rs) — El bloque más bajo de una columna que aún debe dibujarse.
-  - Firma: `fn exposed_floor(elevation: i32, in_front: impl IntoIterator<Item = Option<i32>>) -> i32 {`
+- [`frame`](terrain_view_blocks.rs) — The block frame of `material`, already resolved against the atlas.
+  - Signature: `pub fn frame(&self, material: TerrainMaterial) -> Option<(SpriteFrame, InkBox)> {`
 
-#### Constantes internas
+- [`path`](terrain_view_blocks.rs) — The path block artwork whose strips join the sides of connection mask `mask`.
+  - Signature: `pub fn path(&self, mask: u8) -> Option<(SpriteFrame, InkBox)> {`
 
-- [`MAX_EXPOSED_BLOCKS`](terrain_view_blocks.rs) — Hasta qué punto por debajo de su superficie se apila alguna vez una columna. Una columna junto a una fosa marina profunda.
-  - Declaración: `const MAX_EXPOSED_BLOCKS: i32 = 10;`
+- [`stairs`](terrain_view_blocks.rs) — The stair block whose climb goes towards `direction`, the one `iso::terrain::stairs_direction` returns for that column.
+  - Signature: `pub fn stairs(&self, direction: WorldCoord) -> Option<(SpriteFrame, InkBox)> {`
+
+- [`collect_terrain_sprites`](terrain_view_blocks.rs) — Queues the sprites of `columns`, which the caller sorts and draws with everything else. The surface block `Path` draws the variant whose connection mask (`iso::terrain::connection_mask` over the surfaces of `surface_at`) matches; a missing variant falls back to the plain road block. The terrain does not reflect in the water; where a wall comes out of the water, it queues the foam that goes up its face (`WallFoam`) and that of the shore over the water (`Foam`), after the reflections, and it skips the blocks the water in front covers. `surroundings` is how the world answers for the tiles around a column, and `screen` is the window size each block's visibility is checked against; the water comes already indexed in `WaterField`, so the pass looks up no columns per cell.
+  - Signature: `pub fn collect_terrain_sprites<H, W, S>( columns: &[TerrainColumn], projection: ProjectionConfig, frames: &TerrainFrames, look: &TerrainLook, surroundings: Surroundings<H, W, S>, screen: (f64, f64), out: &mut Vec<SpriteDraw>, ) where H: Fn(WorldCoord) -> Option<i32>, W: Fn(i32, i32) -> Option<WaterCell>, S: Fn(WorldCoord) -> Option<TerrainMaterial> {`
+- [`TerrainFrames::snow_path`](terrain_view_blocks.rs) — The path block of `mask` laid in snow, or the plain one where the atlas has none.
+  - Signature: `pub fn snow_path(&self, mask: u8) -> Option<(SpriteFrame, InkBox)> {`
+- [`TerrainFrames::ground_edge`](terrain_view_blocks.rs) — The grass block whose corners of `mask` touch earth, or `None` when none does. Grass on the same level as neighbouring earth (and without snow) draws it instead of its plain block; see `edge_block`.
+  - Signature: `pub fn ground_edge(&self, mask: u8) -> Option<(SpriteFrame, InkBox)> {`
+- [`TerrainFrames::ground_edge_layer`](terrain_view_blocks.rs) — The earth patch of the corners of `mask`, or `None` when none touches earth. A road without snow draws it right over its block when a corner touches earth on the same level, so the road's grass edge melts into the earth without new variants per combination.
+  - Signature: `pub fn ground_edge_layer(&self, mask: u8) -> Option<(SpriteFrame, InkBox)> {`
+- [`TerrainFrames::sand_edge`](terrain_view_blocks.rs) — The grass block whose corners in `mask` touch sand, or `None` when no corner does.
+  - Signature: `pub fn sand_edge(&self, mask: u8) -> Option<(SpriteFrame, InkBox)> {`
+- [`TerrainFrames::ground_sand_edge`](terrain_view_blocks.rs) — The ground block whose corners in `mask` touch sand, or `None` when no corner does.
+  - Signature: `pub fn ground_sand_edge(&self, mask: u8) -> Option<(SpriteFrame, InkBox)> {`
+- [`TerrainFrames::edge_block`](terrain_view_blocks.rs) — The block that blends `host` (grass or earth) with the soft material around it on the same level: grass picks the material that touches the most corners (earth in a tie) and earth only blends with sand. `None` when none touches. It also returns the strip's material and how many corners it touches, with which the block's tint is mixed between the host's and the strip's.
+  - Signature: `pub fn edge_block( &self, host: TerrainMaterial, coord: WorldCoord, touches: impl Fn(WorldCoord, TerrainMaterial) -> bool, ) -> Option<EdgeBlock> {`
+- [`TerrainFrames::wide_taper`](terrain_view_blocks.rs) — The wide road block whose `narrow` sides taper to a one-column road, or `None` where the atlas has none.
+  - Signature: `pub fn wide_taper(&self, wide: u8, narrow: u8, snowy: bool) -> Option<(SpriteFrame, InkBox)> {`
+- [`TerrainFrames::wide_path`](terrain_view_blocks.rs) — The block of a two-column road for `mask`, or the plain path where the atlas has none.
+  - Signature: `pub fn wide_path(&self, mask: u8) -> Option<(SpriteFrame, InkBox)> {`
+- [`TerrainFrames::snow_wide_path`](terrain_view_blocks.rs) — The two-column road of `mask` laid in snow, or the plain snow path where the atlas has none.
+  - Signature: `pub fn snow_wide_path(&self, mask: u8) -> Option<(SpriteFrame, InkBox)> {`
+
+#### Types
+
+- [`Surroundings`](terrain_view_blocks.rs) — How the world answers for the tiles around a column: their streaming height, the water, if any, lying over them, and the surface of each one, which the road surface block reads to choose its connection mask.
+  - Declaration: `pub struct Surroundings<H, W, S> where H: Fn(WorldCoord) -> Option<i32>, W: Fn(i32, i32) -> Option<WaterCell>, S: Fn(WorldCoord) -> Option<TerrainMaterial> { pub height_at: H, pub water_at: W, pub surface_at: S, }`
+
+#### Constants
+
+- [`TERRAIN_LAYER`](terrain_view_blocks.rs) — Terrain draws below everything that stands on it.
+  - Declaration: `pub const TERRAIN_LAYER: i32 = 0;`
+
+## Implementation details
+
+The internal functions and constants. They show how the domain is broken down and are not a compatibility contract.
+
+### `terrain_view_appearance.rs`
+
+#### Internal constants
+
+- [`GRASS_TINTS`](terrain_view_appearance.rs) — Grass zones, from the lowest noise to the highest: lush and darker, slightly darker, plain, yellowish.
+  - Declaration: `const GRASS_TINTS: (f64, &[u32]) = (10.0, &[0xbfd5bd, 0xdde9d4, 0xffffff, 0xfff0c0, 0xffe49c]);`
+
+- [`LAND_TINTS`](terrain_view_appearance.rs) — Bare ground and the broader land tones: much subtler than the grass, because dirt has no season.
+  - Declaration: `const LAND_TINTS: (f64, &[u32]) = (11.0, &[0xffffff, 0xfffbea, 0xf4f9df, 0xf2f5d6]);`
+
+- [`GRASS_TINT_SCALE`](terrain_view_appearance.rs) — Scale of the grass and path colour zones, in world columns.
+  - Declaration: `const GRASS_TINT_SCALE: f64 = 10.0;`
+
+- [`GROUND_TINT_SCALE`](terrain_view_appearance.rs) — Scale of the bare-ground colour zones, in world columns.
+  - Declaration: `const GROUND_TINT_SCALE: f64 = 11.0;`
+
+- [`GRASS_TOPS`](terrain_view_appearance.rs) — The extra tops a grass column can grow, and the share of all grass each should cover.
+  - Declaration: `const GRASS_TOPS: &[(&str, f64)] = &[ ("/assets/grass/block_flowers.png", 0.05), ("/assets/grass/block_flowers_2.png", 0.04), ("/assets/grass/block_wildflowers_red.png", 0.025), ("/assets/grass/block_wildflowers_white.png", 0.025), ("/assets/grass/block_leaves.png", 0.04), ("/assets/grass/block_pebbles.png", 0.035), ("/assets/grass/block_mushrooms.png", 0.015), ];`
+
+### `terrain_view_blocks.rs`
+
+#### Internal functions
+
+- [`reach`](terrain_view_blocks.rs) — How far the artwork of any of these materials reaches above and below the ground it stands.
+  - Signature: `fn reach(&self, tile_width: f64) -> (f64, f64) {`
+
+- [`exposed_floor`](terrain_view_blocks.rs) — The lowest block of a column that still has to be drawn: as far down as the lowest of the columns.
+  - Signature: `fn exposed_floor(elevation: i32, in_front: impl IntoIterator<Item = Option<i32>>) -> i32 {`
+
+#### Internal constants
+
+- [`MAX_EXPOSED_BLOCKS`](terrain_view_blocks.rs) — How far below its surface a column is ever stacked: that of a column next to a deep sea pit.
+  - Declaration: `const MAX_EXPOSED_BLOCKS: i32 = 10;`
