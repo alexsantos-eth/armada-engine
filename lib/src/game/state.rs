@@ -35,6 +35,7 @@ use crate::services::{MacroquadAudio, MacroquadUi};
 use crate::terrain::terrain_view_appearance::TerrainLook;
 use crate::terrain::terrain_view_blocks::TerrainFrames;
 use crate::touch::{TouchControls, coarse_pointer};
+use iso_engine::blocks::BlockArt;
 use iso_engine::lighting::BoxMetrics;
 use iso_engine::perf::PerfLog;
 use iso_engine::presentation::{DepthMap, DepthMaterial, GradeConfig, GradeMaterial, SceneTarget};
@@ -469,7 +470,8 @@ impl Game {
         };
         atlas.set_glow_material(glow_material);
         let shadows = material.is_some().then_some(shadows);
-        let (terrain_frames, missing_terrain, missing_paths) = TerrainFrames::new(&atlas);
+        let (terrain_frames, missing_terrain, missing_paths) =
+            TerrainFrames::new(|source| BlockArt::find(&atlas, source));
         for material in &missing_terrain {
             eprintln!("warning: the atlas has no block for {material:?}; it will not be drawn");
         }
@@ -580,11 +582,7 @@ impl Game {
 
         let (terrain_look, missing_tops) = TerrainLook::new(
             terrain_config.seed,
-            |source| {
-                atlas
-                    .asset(source)
-                    .and_then(|asset| Some((asset.frame, asset.ink?)))
-            },
+            |source| BlockArt::find(&atlas, source),
             Some(&world_biomes),
         );
         for source in &missing_tops {

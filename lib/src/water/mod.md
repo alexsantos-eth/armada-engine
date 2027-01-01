@@ -19,12 +19,10 @@ The functions, methods and constants this domain exports, with their signature a
 
 #### Types
 
-- [`WaterCell`](reflection_view.rs) — The water of one cell, to something being mirrored in it.
-  - Signature: `pub struct WaterCell { pub level: f64, pub elevation: f64, }`
+The water of each cell (its level and the distance of its corners to the shore) is `iso::water::WaterCell`, from the engine.
+
 - [`Reflected`](reflection_view.rs) — What the water is showing. `Standing` flips a standing sprite; `AsDrawn` places it as it is drawn (the terrain's reflection sprite, made to hang from the water line).
   - Signature: `pub enum Reflected { Standing, AsDrawn, }`
-
-- [`WaterCell::shore`](reflection_view.rs) — Distance to the shore, in tiles, of each corner of the water tile, from the one nearest the camera and clockwise.
 
 - [`ReflectionSprite`](reflection_view.rs) — The sprite being reflected and the terrain it stands on: the atlas slot the drawing comes from, the artwork's place on screen and where its feet are, in blocks over the ground — `lift` included for a jump, whose arc the water shows too.
   - Signature: `pub struct ReflectionSprite { pub texture: usize, pub frame: SpriteFrame, pub layout: SpriteLayout, pub feet: ScreenPoint, pub elevation: f64, pub lift: f64, }`

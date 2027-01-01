@@ -37,10 +37,11 @@ use crate::player::body_motion::{BodyMoment, BodyScale, body_quad};
 use crate::player::dust_view::DustGround;
 use crate::player::flip::FlipMoment;
 use crate::player::player_view::{PlayerMoment, jump_poses};
-use crate::terrain::terrain_view_blocks::{Surroundings, TERRAIN_LAYER, collect_terrain_sprites};
+use crate::terrain::terrain_view_blocks::{DressedTerrain, TERRAIN_LAYER, TerrainLand};
 use crate::water::reflection_view::{
     Reflected, ReflectionSprite, collect_reflection, reflection_may_show,
 };
+use iso_engine::blocks::collect_blocks;
 use iso_engine::lighting::{ShadowReceiver, SilhouetteCaster, round_shadow};
 use iso_engine::shadows::{
     FireCaster, FireSource, SilhouetteArt, SilhouetteStyle, push_silhouette_shadow, receiver_of,
@@ -875,26 +876,17 @@ impl Game {
             if self.show_terrain
                 && let Some(chunk) = self.manager.terrain_chunk(coord)
             {
-                collect_terrain_sprites(
-                    chunk,
-                    projection,
-                    &self.terrain_frames,
-                    &self.terrain_look,
-                    Surroundings {
-                        height_at: |point| {
-                            self.manager
-                                .column_at(point.x, point.y)
-                                .map(|c| c.elevation)
-                        },
-                        water_at: |x, y| water.at(x, y),
-                        surface_at: |point| {
-                            self.manager.column_at(point.x, point.y).map(|c| c.surface)
-                        },
-                        stairs_shade: |at| self.shadows.as_ref()?.shade_on_stairs(coord, at),
-                    },
-                    (f64::from(screen_width()), f64::from(screen_height())),
-                    &mut self.draws,
-                );
+                let land = TerrainLand {
+                    manager: &self.manager,
+                    water,
+                    shadows: self.shadows.as_ref(),
+                };
+                let dressed = DressedTerrain {
+                    frames: &self.terrain_frames,
+                    look: &self.terrain_look,
+                };
+                let screen = (f64::from(screen_width()), f64::from(screen_height()));
+                collect_blocks(&land, &dressed, chunk, projection, screen, &mut self.draws);
                 if let Some(shadows) = self.shadows.as_ref() {
                     shadows.collect_ground(coord, chunk, projection, &mut self.draws);
                     shadows.collect_faces(coord, projection, &mut self.draws);

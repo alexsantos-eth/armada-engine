@@ -11,12 +11,15 @@ fn shipped() -> AssetManifest {
 }
 
 /// The lookup the client gives `TerrainLook::new`, over a manifest instead of a GPU atlas.
-fn artwork(manifest: &AssetManifest) -> impl Fn(&str) -> Option<(SpriteFrame, InkBox)> + '_ {
+fn artwork(manifest: &AssetManifest) -> impl Fn(&str) -> Option<BlockArt> + '_ {
     move |source: &str| {
         let entry = manifest.entries.iter().find(|entry| {
             iso::assets::artwork_key(&entry.source) == iso::assets::artwork_key(source)
         })?;
-        Some((entry.primary_frame()?, entry.ink?))
+        Some(BlockArt {
+            frame: entry.primary_frame()?,
+            ink: entry.ink?,
+        })
     }
 }
 
@@ -41,11 +44,11 @@ fn a_top_stands_in_its_cell_exactly_where_the_plain_block_does() {
     let manifest = shipped();
     let plain = artwork(&manifest)("/assets/grass/block.png")
         .expect("the plain grass block")
-        .1;
+        .ink;
     for (source, _) in GRASS_TOPS {
         let ink = artwork(&manifest)(source)
             .unwrap_or_else(|| panic!("{source}"))
-            .1;
+            .ink;
         assert_eq!(
             ink, plain,
             "{source} is not drawn on the plain block's template"
@@ -98,11 +101,11 @@ fn every_ground_top_is_in_the_atlas_on_the_plain_blocks_template() {
         .ground_tops
         .as_ref()
         .expect("the bare ground has looks");
-    assert_eq!(roll.looks.len(), GROUND_TOPS.len());
+    assert_eq!(roll.1.len(), GROUND_TOPS.len());
     let plain = artwork(&manifest)("/assets/ground/block.png")
         .expect("the plain ground block")
-        .1;
-    for (_, ink) in &roll.looks {
+        .ink;
+    for BlockArt { ink, .. } in &roll.1 {
         assert_eq!(*ink, plain);
     }
     let total: f64 = GROUND_TOPS.iter().map(|(_, chance)| chance).sum();
@@ -282,7 +285,7 @@ fn the_dressing_follows_the_world_seed() {
                 (
                     look.tint(TerrainMaterial::Grass, x, y).g,
                     look.top(TerrainMaterial::Grass, x, y)
-                        .map(|(frame, _)| frame.x),
+                        .map(|art| art.frame.x),
                 )
             })
             .collect()
@@ -292,7 +295,7 @@ fn the_dressing_follows_the_world_seed() {
 }
 
 /// The shipped biomes content, read and cross-validated the way the client does it.
-fn shipped_biomes() -> iso::biomes::WorldBiomes {
+pub(crate) fn shipped_biomes() -> iso::biomes::WorldBiomes {
     let entities: iso::entities::EntityCatalog =
         serde_json::from_str(include_str!("../../data/entities.json"))
             .expect("the entity catalog is valid JSON");
@@ -334,14 +337,15 @@ fn snow_covers_the_grass_of_the_snowy_biomes_only() {
     assert!(missing.is_empty(), "the atlas is missing {missing:?}");
     let plain = artwork(&manifest)("/assets/grass/block.png")
         .expect("the plain grass block")
-        .1;
+        .ink;
     let snowy = columns(400).filter(|&(x, y)| look.is_snowy(x * 3, y * 3));
     let mut covered = 0;
     for (x, y) in snowy {
         let (x, y) = (x * 3, y * 3);
-        let (_, ink) = look
+        let ink = look
             .top(TerrainMaterial::Grass, x, y)
-            .expect("snow lies on the grass of a snowy biome");
+            .expect("snow lies on the grass of a snowy biome")
+            .ink;
         // Same template; the clay of the drifts may stand an atlas pixel off the grass's tufts.
         assert_eq!((ink.x, ink.width), (plain.x, plain.width));
         assert!(
@@ -543,8 +547,8 @@ fn plain_ground_alternates_its_looks() {
             (share - even).abs() < 0.05,
             "{share} of the {material:?} keeps its block.png"
         );
-        for (frame, _) in looks {
-            assert!(picked.iter().flatten().any(|(picked, _)| picked == frame));
+        for look in looks {
+            assert!(picked.iter().flatten().any(|picked| picked == look));
         }
     }
     for material in [TerrainMaterial::Path, TerrainMaterial::Water] {

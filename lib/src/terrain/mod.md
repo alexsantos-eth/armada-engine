@@ -31,7 +31,7 @@ The functions, methods and constants this domain exports, with their signature a
 #### Functions and methods
 
 - [`new`](terrain_view_appearance.rs) — Resolves the catalogue, asking `artwork` for the frame and the top-face measurement of each top a column can grow; when it receives the world's biomes, each biome paints its own grass and earth, otherwise the whole world keeps the global palette.
-  - Signature: `pub fn new( seed: u64, artwork: impl Fn(&str) -> Option<(SpriteFrame, InkBox)>, biomes: Option<&WorldBiomes>, ) -> (Self, Vec<&'static str>) {`
+  - Signature: `pub fn new( seed: u64, artwork: impl Fn(&str) -> Option<BlockArt>, biomes: Option<&WorldBiomes>, ) -> (Self, Vec<&'static str>) {`
 
 - [`dressing_mut`](terrain_view_appearance.rs) — The cells dressed by hand: what the maker writes its strokes into.
   - Signature: `pub fn dressing_mut(&mut self) -> &mut Dressing {`
@@ -46,58 +46,36 @@ The functions, methods and constants this domain exports, with their signature a
   - Signature: `pub fn tint(&self, material: TerrainMaterial, x: i32, y: i32) -> Color {`
 
 - [`top`](terrain_view_appearance.rs) — The artwork of the top face column `(x, y)` grows, when its material grows anything there. A tile dressed by hand grows what it was given, or stays plain; the rest follow the noise.
-  - Signature: `pub fn top(&self, material: TerrainMaterial, x: i32, y: i32) -> Option<(SpriteFrame, InkBox)> {`
+  - Signature: `pub fn top(&self, material: TerrainMaterial, x: i32, y: i32) -> Option<BlockArt> {`
 - [`TerrainLook::is_snowy`](terrain_view_appearance.rs) — Whether snow lies over column `(x, y)`: its biome is a snowy one.
   - Signature: `pub fn is_snowy(&self, x: i32, y: i32) -> bool {`
 - [`TerrainLook::plain`](terrain_view_appearance.rs) — Which look of the plain block column `(x, y)` shows where it grows nothing.
-  - Signature: `pub fn plain( &self, material: TerrainMaterial, x: i32, y: i32, ) -> Option<(SpriteFrame, InkBox)> {`
+  - Signature: `pub fn plain( &self, material: TerrainMaterial, x: i32, y: i32, ) -> Option<BlockArt> {`
 
 ### `terrain_view_blocks.rs`
 
-#### Functions and methods
-
-- [`new`](terrain_view_blocks.rs) — Resolves each material against the atlas: its block and its reflection sprite, and the sixteen road blocks by connection mask (bit `1` +x, `2` +y, `4` −x, `8` −y). It returns, in that order, the materials without a block, those without a reflection sprite and the masks of the road blocks without a variant. Water has no reflection by design, so it is never listed as a missing one.
-  - Signature: `pub fn new( atlas: &SpriteAtlas, ) -> (Self, Vec<TerrainMaterial>, Vec<TerrainMaterial>, Vec<u8>) {`
-
-- [`frame`](terrain_view_blocks.rs) — The block frame of `material`, already resolved against the atlas.
-  - Signature: `pub fn frame(&self, material: TerrainMaterial) -> Option<(SpriteFrame, InkBox)> {`
-
-- [`path`](terrain_view_blocks.rs) — The path block artwork whose strips join the sides of connection mask `mask`.
-  - Signature: `pub fn path(&self, mask: u8) -> Option<(SpriteFrame, InkBox)> {`
-
-- [`stairs`](terrain_view_blocks.rs) — The stair block whose climb goes towards `direction`, the one `iso::terrain::stairs_direction` returns for that column.
-  - Signature: `pub fn stairs(&self, direction: WorldCoord) -> Option<(SpriteFrame, InkBox)> {`
-
-- [`collect_terrain_sprites`](terrain_view_blocks.rs) — Queues the sprites of `columns`, which the caller sorts and draws with everything else. The surface block `Path` draws the variant whose connection mask (`iso::terrain::connection_mask` over the surfaces of `surface_at`) matches; a missing variant falls back to the plain road block. The terrain does not reflect in the water; where a wall comes out of the water, it queues the foam that goes up its face (`WallFoam`) and that of the shore over the water (`Foam`), after the reflections, and it skips the blocks the water in front covers. `surroundings` is how the world answers for the tiles around a column, and `screen` is the window size each block's visibility is checked against; the water comes already indexed in `WaterField`, so the pass looks up no columns per cell.
-  - Signature: `pub fn collect_terrain_sprites<H, W, S>( columns: &[TerrainColumn], projection: ProjectionConfig, frames: &TerrainFrames, look: &TerrainLook, surroundings: Surroundings<H, W, S>, screen: (f64, f64), out: &mut Vec<SpriteDraw>, ) where H: Fn(WorldCoord) -> Option<i32>, W: Fn(i32, i32) -> Option<WaterCell>, S: Fn(WorldCoord) -> Option<TerrainMaterial> {`
-- [`TerrainFrames::snow_path`](terrain_view_blocks.rs) — The path block of `mask` laid in snow, or the plain one where the atlas has none.
-  - Signature: `pub fn snow_path(&self, mask: u8) -> Option<(SpriteFrame, InkBox)> {`
-- [`TerrainFrames::ground_edge`](terrain_view_blocks.rs) — The grass block whose corners of `mask` touch earth, or `None` when none does. Grass on the same level as neighbouring earth (and without snow) draws it instead of its plain block; see `edge_block`.
-  - Signature: `pub fn ground_edge(&self, mask: u8) -> Option<(SpriteFrame, InkBox)> {`
-- [`TerrainFrames::ground_edge_layer`](terrain_view_blocks.rs) — The earth patch of the corners of `mask`, or `None` when none touches earth. A road without snow draws it right over its block when a corner touches earth on the same level, so the road's grass edge melts into the earth without new variants per combination.
-  - Signature: `pub fn ground_edge_layer(&self, mask: u8) -> Option<(SpriteFrame, InkBox)> {`
-- [`TerrainFrames::sand_edge`](terrain_view_blocks.rs) — The grass block whose corners in `mask` touch sand, or `None` when no corner does.
-  - Signature: `pub fn sand_edge(&self, mask: u8) -> Option<(SpriteFrame, InkBox)> {`
-- [`TerrainFrames::ground_sand_edge`](terrain_view_blocks.rs) — The ground block whose corners in `mask` touch sand, or `None` when no corner does.
-  - Signature: `pub fn ground_sand_edge(&self, mask: u8) -> Option<(SpriteFrame, InkBox)> {`
-- [`TerrainFrames::edge_block`](terrain_view_blocks.rs) — The block that blends `host` (grass or earth) with the soft material around it on the same level: grass picks the material that touches the most corners (earth in a tie) and earth only blends with sand. `None` when none touches. It also returns the strip's material and how many corners it touches, with which the block's tint is mixed between the host's and the strip's.
-  - Signature: `pub fn edge_block( &self, host: TerrainMaterial, coord: WorldCoord, touches: impl Fn(WorldCoord, TerrainMaterial) -> bool, ) -> Option<EdgeBlock> {`
-- [`TerrainFrames::wide_taper`](terrain_view_blocks.rs) — The wide road block whose `narrow` sides taper to a one-column road, or `None` where the atlas has none.
-  - Signature: `pub fn wide_taper(&self, wide: u8, narrow: u8, snowy: bool) -> Option<(SpriteFrame, InkBox)> {`
-- [`TerrainFrames::wide_path`](terrain_view_blocks.rs) — The block of a two-column road for `mask`, or the plain path where the atlas has none.
-  - Signature: `pub fn wide_path(&self, mask: u8) -> Option<(SpriteFrame, InkBox)> {`
-- [`TerrainFrames::snow_wide_path`](terrain_view_blocks.rs) — The two-column road of `mask` laid in snow, or the plain snow path where the atlas has none.
-  - Signature: `pub fn snow_wide_path(&self, mask: u8) -> Option<(SpriteFrame, InkBox)> {`
+The ground is drawn by `iso_engine::blocks::collect_blocks`: which blocks of a column show, their depth, the roads, the edges, the stairs and the shade on them are the engine's. This file gives it the game's artwork (`TerrainFrames`), what the biomes and the maker put over it (`DressedTerrain`) and the world to read (`TerrainLand`).
 
 #### Types
 
-- [`Surroundings`](terrain_view_blocks.rs) — How the world answers for the tiles around a column: their streaming height, the water, if any, lying over them, and the surface of each one, which the road surface block reads to choose its connection mask.
-  - Declaration: `pub struct Surroundings<H, W, S> where H: Fn(WorldCoord) -> Option<i32>, W: Fn(i32, i32) -> Option<WaterCell>, S: Fn(WorldCoord) -> Option<TerrainMaterial> { pub height_at: H, pub water_at: W, pub surface_at: S, }`
+- [`TerrainFrames`](terrain_view_blocks.rs) — The blocks of the ground, resolved once against the atlas: a `BlockSet` with the plain blocks, the stairs, the roads (one and two columns wide, and the tapers between them), the edges of grass with earth, grass with sand and earth with sand, and the earth patches over a road's corners; plus the same roads laid in snow. A snow road the atlas lacks falls back to the plain one.
+  - Declaration: `pub struct TerrainFrames { blocks: BlockSet<TerrainMaterial>, snow_roads: RoadArt, }`
+
+- [`DressedTerrain`](terrain_view_blocks.rs) — The `BlockLook` of the game. Over the bare blocks it lays the snow of the snowy biomes (which covers the roads and hides the edges), the plants and stones of `TerrainLook::top`, the alternate plain looks and the tints. An edge wins over a plant: a block that blends with its neighbour grows nothing.
+  - Declaration: `pub struct DressedTerrain<'a> { pub frames: &'a TerrainFrames, pub look: &'a TerrainLook, }`
+
+- [`TerrainLand`](terrain_view_blocks.rs) — The `BlockWorld` of the game: columns from the `ChunkManager`, water from the frame's `WaterField` and the shade of the stairs from the baked shadows.
+  - Declaration: `pub struct TerrainLand<'a> { pub manager: &'a ChunkManager, pub water: &'a WaterField, pub shadows: Option<&'a ShadowScene>, }`
+
+#### Functions and methods
+
+- [`TerrainFrames::new`](terrain_view_blocks.rs) — Resolves every block with `art`, which finds a source in the atlas. It returns, in that order, the blocks, the materials without one and the masks of the road blocks that are missing.
+  - Signature: `pub fn new(art: impl Fn(&str) -> Option<BlockArt>) -> (Self, Vec<TerrainMaterial>, Vec<u8>) {`
 
 #### Constants
 
-- [`TERRAIN_LAYER`](terrain_view_blocks.rs) — Terrain draws below everything that stands on it.
-  - Declaration: `pub const TERRAIN_LAYER: i32 = 0;`
+- [`TERRAIN_LAYER`](terrain_view_blocks.rs) — Terrain draws below everything that stands on it. It is the engine's default layer for blocks.
+  - Declaration: `pub const TERRAIN_LAYER: i32 = BlockConfig::DEFAULT.layer;`
 
 ## Implementation details
 
@@ -126,13 +104,5 @@ The internal functions and constants. They show how the domain is broken down an
 
 #### Internal functions
 
-- [`reach`](terrain_view_blocks.rs) — How far the artwork of any of these materials reaches above and below the ground it stands.
-  - Signature: `fn reach(&self, tile_width: f64) -> (f64, f64) {`
-
-- [`exposed_floor`](terrain_view_blocks.rs) — The lowest block of a column that still has to be drawn: as far down as the lowest of the columns.
-  - Signature: `fn exposed_floor(elevation: i32, in_front: impl IntoIterator<Item = Option<i32>>) -> i32 {`
-
-#### Internal constants
-
-- [`MAX_EXPOSED_BLOCKS`](terrain_view_blocks.rs) — How far below its surface a column is ever stacked: that of a column next to a deep sea pit.
-  - Declaration: `const MAX_EXPOSED_BLOCKS: i32 = 10;`
+- [`edges`](terrain_view_blocks.rs) — The artwork of edge blocks, whose sources start at the mask `1`.
+  - Signature: `fn edges(sources: &[&str; 15], art: &impl Fn(&str) -> Option<BlockArt>) -> MaskArt {`

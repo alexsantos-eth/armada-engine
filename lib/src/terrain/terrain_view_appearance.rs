@@ -1,9 +1,8 @@
-use iso::assets::{InkBox, SpriteFrame};
 use iso::biomes::WorldBiomes;
 use iso::grid::WorldCoord;
 use iso::maker::Dressing;
-use iso::terrain::noise::lattice_at;
-use iso::terrain::{TerrainMaterial, TintZones, VariantPicker, tint_channels};
+use iso::terrain::{CellPicker, TerrainMaterial, TintZones, VariantPicker, look_of, tint_channels};
+use iso_engine::blocks::BlockArt;
 use macroquad::prelude::{Color, WHITE};
 
 use crate::terrain::terrain_view::{MATERIAL_SLOTS, slot};
@@ -48,9 +47,9 @@ const SNOW_LOOKS: &[&str] = &[
 /// Resolves the tops of one material against the atlas: the ones it lacks go to `missing`.
 fn resolve_tops(
     tops: &[(&'static str, f64)],
-    artwork: &impl Fn(&str) -> Option<(SpriteFrame, InkBox)>,
+    artwork: &impl Fn(&str) -> Option<BlockArt>,
     missing: &mut Vec<&'static str>,
-) -> (Vec<f64>, Vec<Look>) {
+) -> (Vec<f64>, Vec<BlockArt>) {
     let mut chances = Vec::new();
     let mut looks = Vec::new();
     for (source, chance) in tops {
@@ -63,34 +62,6 @@ fn resolve_tops(
         }
     }
     (chances, looks)
-}
-
-/// Looks rolled one cell at a time: each covers its chance of the cells, wherever they are.
-struct CellRoll {
-    seed: u64,
-    /// The running sum of the chances: a roll under the `n`th picks look `n`.
-    below: Vec<f64>,
-    looks: Vec<Look>,
-}
-
-impl CellRoll {
-    fn new(seed: u64, chances: &[f64], looks: Vec<Look>) -> Option<Self> {
-        let mut total = 0.0;
-        let below: Vec<f64> = chances
-            .iter()
-            .map(|chance| {
-                total += chance.max(0.0);
-                total
-            })
-            .collect();
-        (total > 0.0).then_some(Self { seed, below, looks })
-    }
-
-    fn pick(&self, x: i32, y: i32) -> Option<Look> {
-        let roll = lattice_at(self.seed, i64::from(x), i64::from(y));
-        let at = self.below.iter().position(|limit| roll < *limit)?;
-        self.looks.get(at).copied()
-    }
 }
 
 /// The other looks of each plain ground block (its `block.png` is the first).
@@ -134,9 +105,6 @@ fn paint_zones(
     tints
 }
 
-/// One artwork a terrain block can be drawn with: its frame in the atlas and its measurement.
-type Look = (SpriteFrame, InkBox);
-
 /// How a world's terrain is dressed: resolved once against the atlas and the world seed.
 pub struct TerrainLook {
     /// The colour zones of each material, per biome; index `0` is the global look when there are no biomes.
@@ -144,13 +112,13 @@ pub struct TerrainLook {
     /// The world's biomes, when the content shipped them; `None` tints every column globally.
     biomes: Option<WorldBiomes>,
     /// Where the grass grows something, and the artwork of each top it can grow.
-    grass_tops: Option<(VariantPicker, Vec<(SpriteFrame, InkBox)>)>,
+    grass_tops: Option<(VariantPicker, Vec<BlockArt>)>,
     /// Where the bare ground takes one of its own looks, and the artwork of each.
-    ground_tops: Option<CellRoll>,
+    ground_tops: Option<(CellPicker, Vec<BlockArt>)>,
     /// The other looks of each plain ground block, and the stream that picks one per cell.
-    plains: (u64, Vec<(TerrainMaterial, Vec<Look>)>),
+    plains: (u64, Vec<(TerrainMaterial, Vec<BlockArt>)>),
     /// The snow that stands in for the grass in the snowy biomes, one look per cell at random.
-    snow: (u64, Vec<Look>),
+    snow: (u64, Vec<BlockArt>),
     /// The cells dressed by hand, which answer before the noise does; empty in a played world.
     dressing: Dressing,
 }
@@ -159,7 +127,7 @@ impl TerrainLook {
     /// Resolves the catalogue, asking `artwork` for the frame and the measurement of each top's.
     pub fn new(
         seed: u64,
-        artwork: impl Fn(&str) -> Option<(SpriteFrame, InkBox)>,
+        artwork: impl Fn(&str) -> Option<BlockArt>,
         biomes: Option<&WorldBiomes>,
     ) -> (Self, Vec<&'static str>) {
         let tints = match biomes {
@@ -183,7 +151,8 @@ impl TerrainLook {
         let grass_tops = VariantPicker::new(seed, "terrain-variants:grass", &chances)
             .map(|picker| (picker, looks));
         let (chances, looks) = resolve_tops(GROUND_TOPS, &artwork, &mut missing);
-        let ground_tops = CellRoll::new(seed ^ 0x6a09_e667_f3bc_c909, &chances, looks);
+        let ground_tops =
+            CellPicker::new(seed ^ 0x6a09_e667_f3bc_c909, &chances).map(|picker| (picker, looks));
         let mut plains = Vec::new();
         for (material, sources) in PLAIN_LOOKS {
             let mut looks = Vec::new();
@@ -242,12 +211,7 @@ impl TerrainLook {
     }
 
     /// The snow block that covers the grass at column `(x, y)`, or `None` where no snow lies or the atlas has none.
-    fn snow_cover(
-        &self,
-        material: TerrainMaterial,
-        x: i32,
-        y: i32,
-    ) -> Option<(SpriteFrame, InkBox)> {
+    fn snow_cover(&self, material: TerrainMaterial, x: i32, y: i32) -> Option<BlockArt> {
         let (seed, looks) = &self.snow;
         if material != TerrainMaterial::Grass
             || looks.is_empty()
@@ -256,8 +220,7 @@ impl TerrainLook {
         {
             return None;
         }
-        let pick = lattice_at(*seed, i64::from(x), i64::from(y)) * looks.len() as f64;
-        looks.get(pick as usize).or(looks.last()).copied()
+        looks.get(look_of(*seed, x, y, looks.len())).copied()
     }
 
     /// How many colour zones `material` is painted from at column `(x, y)`.
@@ -287,7 +250,7 @@ impl TerrainLook {
     }
 
     /// The artwork of the top column `(x, y)` grows, if its material grows anything there.
-    pub fn top(&self, material: TerrainMaterial, x: i32, y: i32) -> Option<(SpriteFrame, InkBox)> {
+    pub fn top(&self, material: TerrainMaterial, x: i32, y: i32) -> Option<BlockArt> {
         if let Some(snow) = self.snow_cover(material, x, y) {
             return Some(snow);
         }
@@ -297,7 +260,8 @@ impl TerrainLook {
         let (picker, looks) = match material {
             TerrainMaterial::Grass => self.grass_tops.as_ref()?,
             TerrainMaterial::Ground if chosen.is_none() => {
-                return self.ground_tops.as_ref()?.pick(x, y);
+                let (picker, looks) = self.ground_tops.as_ref()?;
+                return looks.get(picker.pick(x, y)?).copied();
             }
             _ => return None,
         };
@@ -308,12 +272,7 @@ impl TerrainLook {
     }
 
     /// Which look of the plain block column `(x, y)` shows where it grows nothing.
-    pub fn plain(
-        &self,
-        material: TerrainMaterial,
-        x: i32,
-        y: i32,
-    ) -> Option<(SpriteFrame, InkBox)> {
+    pub fn plain(&self, material: TerrainMaterial, x: i32, y: i32) -> Option<BlockArt> {
         if let Some(snow) = self.snow_cover(material, x, y) {
             return Some(snow);
         }
@@ -322,12 +281,11 @@ impl TerrainLook {
         if looks.is_empty() {
             return None;
         }
-        let pick = lattice_at(*seed, i64::from(x), i64::from(y)) * (looks.len() + 1) as f64;
-        let pick = (pick as usize).min(looks.len());
+        let pick = look_of(*seed, x, y, looks.len() + 1);
         pick.checked_sub(1).and_then(|at| looks.get(at).copied())
     }
 }
 
 #[cfg(test)]
 #[path = "terrain_view_appearance.test.rs"]
-mod tests;
+pub(crate) mod tests;

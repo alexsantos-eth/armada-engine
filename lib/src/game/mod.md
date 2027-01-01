@@ -251,7 +251,7 @@ The camera's height is the engine's `CameraFocus`: `frame.rs` advances it with t
 
 #### Internal functions
 
-- [`water_cell_of`](ground.rs) — The pure rule: a column with water → `WaterCell` with its own level and elevation; any other material or no column → `None`. `WaterField` applies it once when building the frame's index.
+- [`water_cell_of`](ground.rs) — The pure rule: a column with water → `iso::water::WaterCell` with its own level and elevation; any other material or no column → `None`. `WaterField` applies it once when building the frame's index.
   - Signature: `fn water_cell_of(column: Option<TerrainColumn>) -> Option<WaterCell> {`
 
 ### `frame.rs`

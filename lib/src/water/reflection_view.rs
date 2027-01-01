@@ -1,8 +1,8 @@
 use iso::assets::{SpriteFrame, SpriteLayout};
 use iso::projection::{ProjectionConfig, ScreenPoint};
 use iso::water::{
-    ReflectedSprite, blur_radius, blur_taps, cell_top, lay_on_water, mirror_sprite, piece_depth,
-    reflection_cells, reflection_piece, smear_sprite, waterline,
+    ReflectedSprite, WaterCell, blur_radius, blur_taps, cell_top, lay_on_water, mirror_sprite,
+    piece_depth, reflection_cells, reflection_piece, smear_sprite, waterline,
 };
 use macroquad::prelude::Color;
 
@@ -24,17 +24,6 @@ pub const REFLECTION_LAYER: i32 = crate::lighting::shadow_view::GROUND_SHADOW_LA
 
 /// How far from its drawing the water still shows of something, in blocks: the search window opens.
 pub const MAX_REFLECTION_DROP: f64 = 4.0;
-
-/// The water of one cell, to something being mirrored in it.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct WaterCell {
-    /// The level its top is drawn at, in blocks.
-    pub level: f64,
-    /// The elevation it sorts by, in blocks: the column's own, like its terrain and its shadows.
-    pub elevation: f64,
-    /// How far each corner of its top lies from the shore, in cells, from the corner towards the camera, clockwise.
-    pub shore: [f32; 4],
-}
 
 /// What the water is being shown.
 #[derive(Clone, Copy, Debug, PartialEq)]
