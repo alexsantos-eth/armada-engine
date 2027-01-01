@@ -104,13 +104,13 @@ pub async fn load_save() -> Option<WorldSave> {
         let path = crate::app::save_path();
         let contents = std::fs::read_to_string(&path).ok()?;
         let json: serde_json::Value = serde_json::from_str(&contents).ok()?;
-        parse_world_save(json).ok()
+        parse_world_save(&json).ok()
     }
     #[cfg(target_arch = "wasm32")]
     {
         let contents = local_storage_get(STORAGE_KEY)?;
         let json: serde_json::Value = serde_json::from_str(&contents).ok()?;
-        parse_world_save(json).ok()
+        parse_world_save(&json).ok()
     }
 }
 

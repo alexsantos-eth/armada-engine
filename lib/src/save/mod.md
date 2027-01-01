@@ -90,3 +90,4 @@ With `?login` in the URL, `cloud-save.js` takes the player to Google (Supabase A
 - [`cloud_login`](cloud.rs), [`cloud_logout`](cloud.rs) — Send the player to Google (`iso_cloud_login`), or close the session and restart as a guest (`iso_cloud_logout`).
 - [`preview_cloud`](cloud.rs) — Makes the menus show `how` ("anonymous" or "linked") as a scripted scene photographs them.
 - [`cloud_email`](cloud.rs) — The email of the Google account the save is linked to, while there is one.
+- The format, its parser and the archive are the engine's (`iso::world`); this folder only reads and writes the text.
