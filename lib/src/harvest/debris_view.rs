@@ -1,4 +1,4 @@
-use iso::debris::{Body, DEBRIS_MS, EntityParts, FALL_STEP, Floor, blast, look_at, shift_to_grid};
+use iso::debris::{Body, DEBRIS, EntityParts, Floor, MODEL, blast};
 use iso::grid::WorldCoord;
 use iso::projection::{GridPoint, ProjectionConfig, ScreenPoint, project_block};
 use iso::terrain::TerrainMaterial;
@@ -54,25 +54,25 @@ pub(crate) struct DebrisView {
 impl Blast {
     /// Steps every piece's fall to catch up with the clock.
     fn fall(&mut self, ground: &dyn Fn(i32, i32) -> Option<Floor>) {
-        let step_ms = FALL_STEP * 1000.0;
+        let step_ms = DEBRIS.fall_step * 1000.0;
         while self.owed >= step_ms {
             self.owed -= step_ms;
             for (_, body) in &mut self.bodies {
-                body.step(ground);
+                body.step(&DEBRIS, ground);
             }
         }
     }
 
     /// Every piece that is still there, put where its fall has taken it.
     fn placed(&self) -> Vec<Placed> {
-        let Some((scale, alpha)) = look_at(self.ms) else {
+        let Some((scale, alpha)) = DEBRIS.look_at(self.ms) else {
             return Vec::new();
         };
         self.bodies
             .iter()
             .map(|(index, body)| {
                 let part = &self.parts.parts[*index];
-                let moved = shift_to_grid(part.shift);
+                let moved = MODEL.shift_to_grid(part.shift);
                 Placed {
                     sprite: part.sprite.clone(),
                     at: [body.at[0] - moved.x, body.at[1] - moved.y, body.at[2]],
@@ -146,7 +146,7 @@ impl DebrisView {
             blast.owed += elapsed;
             blast.fall(ground);
         }
-        self.blasts.retain(|blast| blast.ms < DEBRIS_MS);
+        self.blasts.retain(|blast| blast.ms < DEBRIS.duration_ms);
     }
 
     /// Every piece still in flight, put where its fall has taken it.

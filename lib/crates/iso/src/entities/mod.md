@@ -93,26 +93,13 @@ The functions, methods and constants this domain exports, with their signature a
 - [`collision_at`](entity.rs) — Side of the square, centred on column `(x, y)`, in which the entity blocks movement. With `width > 1`, `collision` carries one value per tile along the axis (repeated on every row) or one per tile of the whole footprint, row by row from the anchor's.
   - Signature: `pub fn collision_at(&self, x: i32, y: i32) -> f64 {`
 
-- [`get_entity_footprint`](entity.rs) — Columns covered by a one-row footprint of `length` blocks anchored at `anchor`, along `axis`.
-  - Signature: `pub fn get_entity_footprint( anchor: WorldCoord, length: i32, axis: EntityLengthAxis, ) -> Vec<WorldCoord> {`
-
-- [`get_area_footprint`](entity.rs) — Columns of a footprint of `length` blocks along the axis and `width` rows across, anchored at `anchor`, row by row (the anchor's first).
-  - Signature: `pub fn get_area_footprint( anchor: WorldCoord, length: i32, width: i32, axis: EntityLengthAxis, ) -> Vec<WorldCoord> {`
-
 - [`get_shape_footprint`](entity.rs) — Columns a `shape` covers when anchored at `anchor`.
   - Signature: `pub fn get_shape_footprint(anchor: WorldCoord, shape: &EntityShape) -> Vec<WorldCoord> {`
 
-- [`strip_count`](entity.rs) — Strips a footprint of `size` cells along grid `x` and `y` is drawn in: one per screen column its cells cover.
-  - Signature: `pub fn strip_count(size: (i32, i32)) -> i32 {`
+- [`Entity::footprint`](entity.rs) — The cells it covers from its anchor, as the engine's [`Footprint`](../../../../../engine/crates/iso-engine-core/src/footprint/mod.md).
+  - Signature: `pub fn footprint(&self) -> Footprint {`
 
-- [`strip_origin`](entity.rs) — The tile (offset from the anchor) in whose screen column the first strip starts.
-  - Signature: `pub fn strip_origin(size: (i32, i32), from_left: bool) -> (i32, i32) {`
-
-- [`strip_cells`](entity.rs) — Every tile of the footprint (offsets from the anchor) in the screen column of strip `index`, from the nearest to the camera to the farthest; the column's drawing is cut where they meet.
-  - Signature: `pub fn strip_cells(size: (i32, i32), from_left: bool, index: i32) -> Vec<(i32, i32)> {`
-
-- [`strip_cell`](entity.rs) — The tile (offset from the anchor) that gives strip `index` its depth key: the farthest of its column, so what is inside the footprint is drawn over the strips at its height or in front, and what is outside sorts against the whole footprint.
-  - Signature: `pub fn strip_cell(size: (i32, i32), from_left: bool, index: i32) -> (i32, i32) {`
+- `strip_count`, `strip_origin`, `strip_cell` and `strip_cells` are the engine's too: a wide drawing is cut in one strip per screen column. The farthest cell of a column gives its strip the depth key, so what is inside the footprint is drawn over it.
 
 - [`get_entity_footprint_for`](entity.rs) — Columns covered by an entity.
   - Signature: `pub fn get_entity_footprint_for(entity: &Entity) -> Vec<WorldCoord> {`
@@ -124,7 +111,7 @@ The functions, methods and constants this domain exports, with their signature a
   - Signature: `pub fn light(&self) -> f64 {`
 - [`Entity::collision_centre`](entity.rs) — Where the collision square of footprint column `(x, y)` is centred, when it is not the column's own middle.
   - Signature: `pub fn collision_centre(&self, x: i32, y: i32) -> Option<GridPoint> {`
-- [`Entity::collision_squares`](entity.rs), [`CollisionSquare`](entity.rs), [`EntityShape::arms`](blueprint.rs), [`CollisionArm`](blueprint.rs) — The squares that close the way in a column. `arms` (`px`, `mx`, `py`, `my`) stretches the collision to those sides of its tile with the same thickness: a fence (0.3) or a wall (0.45) close lengthwise without filling the block. Only for one-tile footprints.
+- [`Entity::collision_squares`](entity.rs), [`EntityShape::arms`](blueprint.rs), [`CollisionSquare` and `CollisionArm`](../../../../../engine/crates/iso-engine-core/src/footprint/mod.md) — The squares that close the way in a column. `arms` (`px`, `mx`, `py`, `my`) stretches the collision to those sides of its tile with the same thickness: a fence (0.3) or a wall (0.45) close lengthwise without filling the block. Only for one-tile footprints.
 
 #### Constants
 
@@ -370,16 +357,8 @@ The internal functions and constants. They show how the domain is broken down an
 
 #### Functions and methods
 
-- [`EntityShape::size`](blueprint.rs) — Cells the footprint covers along grid `x` and along grid `y`.
-  - Signature: `pub fn size(&self) -> (i32, i32) {`
-- [`EntityShape::cell_count`](blueprint.rs) — Cells of the whole footprint.
-  - Signature: `pub fn cell_count(&self) -> usize {`
-- [`EntityShape::offset_of`](blueprint.rs) — Where the cell at (`along`, `across`) of the footprint sits from the anchor, in grid cells.
-  - Signature: `pub fn offset_of(&self, along: i32, across: i32) -> (i32, i32) {`
-- [`EntityShape::slot_of`](blueprint.rs) — Which entry of a list per tile (`collision`, `surfaces`) matches the given tile.
-  - Signature: `pub fn slot_of(&self, entries: usize, along: i32, across: i32) -> usize {`
-- [`footprint_size`](blueprint.rs) — Cells along grid `x` and along grid `y` of a footprint of `length` by `width` cells.
-  - Signature: `pub fn footprint_size(length: i32, width: i32, axis: EntityLengthAxis) -> (i32, i32) {`
+- [`EntityShape::footprint`](blueprint.rs) — The cells it covers from its anchor; its `cell_count`, `offset_of` and `entry_of` are the engine's, and `size` is a shortcut.
+  - Signature: `pub const fn footprint(&self) -> Footprint {`
 - [`EntityPlacement::allows_on`](blueprint.rs) — Whether the entity may stand on `material`: the terrain must bear entities.
   - Signature: `pub fn allows_on(&self, material: TerrainMaterial) -> bool {`
 

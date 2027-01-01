@@ -1,5 +1,5 @@
 use super::pieces::PiecePick;
-use crate::debris::{EntityParts, Floor, blast, settle, shift_to_grid};
+use crate::debris::{DEBRIS, EntityParts, Floor, MODEL, blast};
 use crate::grid::WorldCoord;
 use crate::harvest::Feet;
 use crate::inventory::Inventory;
@@ -151,7 +151,7 @@ impl Drops {
                     water: false,
                 })
             };
-            let level = settle(&fragment, origin, base, &flat);
+            let level = DEBRIS.settle(&fragment, origin, base, &flat);
             let from_start = [
                 level.at[0] - origin[0] - fragment.start[0],
                 level.at[1] - origin[1] - fragment.start[1],
@@ -175,7 +175,7 @@ impl Drops {
                 f64::from(felled.anchor.x) + 0.5,
                 f64::from(felled.anchor.y) + 0.5,
             ];
-            let landed = settle(&fragment, origin, f64::from(felled.elevation), ground);
+            let landed = DEBRIS.settle(&fragment, origin, f64::from(felled.elevation), ground);
             self.list.push(Drop {
                 id: self.next_id,
                 item: pick.item.clone(),
@@ -333,7 +333,7 @@ pub fn inked_sprite(sprite: &str) -> String {
 
 /// The columns a wide piece's `shift` (model voxels) moves its sprite by.
 pub fn model_to_grid_pair(shift: [f64; 2]) -> [f64; 2] {
-    let moved = shift_to_grid(shift);
+    let moved = MODEL.shift_to_grid(shift);
     [moved.x, moved.y]
 }
 

@@ -37,14 +37,6 @@ fn rejects_other_units_and_other_json() {
 }
 
 #[test]
-fn the_models_axes_run_the_other_way_to_the_grids() {
-    let point = model_to_grid(64.0, 0.0);
-    assert_eq!((point.x, point.y), (0.0, -0.5));
-    let point = model_to_grid(0.0, -128.0);
-    assert_eq!((point.x, point.y), (1.0, 0.0));
-}
-
-#[test]
 fn the_packed_entities_read_and_cover_every_harvestable_sprite() {
     let catalog = parse_parts(include_str!("../../../../content/json/entity-parts.json")).unwrap();
     assert!(!catalog.is_empty());
@@ -118,13 +110,4 @@ fn a_patch_of_mushrooms_only_lets_its_big_toadstools_be_collected() {
         .map(|part| part.piece.as_str())
         .collect();
     assert_eq!(collectable, ["toadstool"; 4]);
-}
-
-#[test]
-fn a_wide_pieces_sprite_foot_is_its_shift_along_the_far_cornered_canvas() {
-    let none = shift_to_grid([0.0, 0.0]);
-    assert_eq!((none.x, none.y), (0.0, 0.0));
-    // Moved to the middle of the 2x2 volume, half a column towards +x and +y of the anchor's centre.
-    let moved = shift_to_grid([64.0, 64.0]);
-    assert!((moved.x - 0.5).abs() < 1e-9 && (moved.y - 0.5).abs() < 1e-9);
 }

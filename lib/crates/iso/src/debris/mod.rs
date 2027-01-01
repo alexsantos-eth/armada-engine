@@ -1,9 +1,7 @@
-pub mod blast;
-pub mod build;
-pub mod fall;
 pub mod parts;
 
-pub use blast::*;
-pub use build::*;
-pub use fall::*;
+pub use iso_engine_core::debris::{
+    Body, DebrisConfig, EntityParts, Floor, Fragment, ModelUnits, Part, PartsError, Pose, blast,
+    volume_offset,
+};
 pub use parts::*;

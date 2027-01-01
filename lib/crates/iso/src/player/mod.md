@@ -21,13 +21,7 @@ The functions, methods and constants this domain exports, with their signature a
 - [`mix_color`](dust.rs) — The colour `share` (`0` → `1`) of the way from `from` to `to`, channel by channel, rounded towards `from`.
   - Signature: `pub fn mix_color(colors: (u32, u32), share: f64) -> u32 {`
 
-- [`new`](dust.rs) — The stream of `seed`, which is the count of puffs raised so far.
-  - Signature: `pub fn new(seed: u64) -> Self {`
-
-- [`roll`](dust.rs) — The next number of the stream, in `[0, 1)`. SplitMix64, as `terrain::noise` hashes.
-  - Signature: `pub fn roll(&mut self) -> f64 {`
-
-- [`get_dust_voxels`](dust.rs) — The voxels of a puff of dust of `shape`, scattered by the stream of `seed`.
+- [`get_dust_voxels`](dust.rs) — The voxels of a puff of dust of `shape`, scattered by the engine's [`RandomStream`](../../../../../engine/crates/iso-engine-core/src/random/mod.md) of `seed`.
   - Signature: `pub fn get_dust_voxels( shape: DustShape, seed: u64, kick: GridPoint, origin: GridPoint, ) -> Vec<DustVoxel> {`
 
 - [`get_dust_voxel_at`](dust.rs) — Where `voxel` is `progress` of the way through its puff's life (`0` → `1`): in columns from the feet.

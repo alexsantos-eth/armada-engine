@@ -1,20 +1,14 @@
 use crate::entities::blueprint::{
     CollisionArm, EntityBlueprint, EntityEffect, EntityLengthAxis, EntityShape, EntitySway,
-    footprint_size,
 };
 use crate::grid::WorldCoord;
 use crate::projection::GridPoint;
+use iso_engine_core::footprint::Footprint;
 
-/// How an entity blocks movement, block by block: a single fraction for the whole footprint.
-#[derive(Clone, Debug, PartialEq)]
-pub enum EntityCollision {
-    /// Same fraction for every occupied cell.
-    Uniform(f64),
-    /// One fraction per cell along the footprint axis, or per cell.
-    PerCell(Vec<f64>),
-    /// One square over the middle of the whole footprint: its side as a fraction of the footprint's longer side.
-    Whole(f64),
-}
+pub use iso_engine_core::footprint::{
+    Collision as EntityCollision, CollisionSquare, strip_cell, strip_cells, strip_count,
+    strip_origin,
+};
 
 /// All serializable data of one entity instance.
 #[derive(Clone, Debug)]
@@ -91,6 +85,9 @@ const BUILT: &str = "built";
 
 /// The most an entity's light can be raised to, as a share of a campfire's.
 pub const MAX_LIGHT: f64 = 7.0;
+
+/// What an entity blocks when nothing says otherwise.
+const SOLID: EntityCollision = EntityCollision::Uniform(1.0);
 
 impl Entity {
     /// Creates a standing entity anchored at `(x, y)` on `elevation`, from a validated blueprint.
@@ -221,188 +218,64 @@ impl Entity {
         &self.data.metadata
     }
 
-    /// Cells the footprint covers along grid `x` and along grid `y`.
-    pub fn size(&self) -> (i32, i32) {
-        footprint_size(
-            self.data.length,
-            self.data.width,
-            self.data.length_axis.unwrap_or(EntityLengthAxis::X),
-        )
+    /// The cells it covers from its anchor.
+    pub fn footprint(&self) -> Footprint {
+        let axis = self.data.length_axis.unwrap_or_default();
+        Footprint::new(self.data.length, self.data.width, axis)
     }
 
-    /// Where the cell at grid `(x, y)` sits in the footprint, as (cells along the axis, cells across it).
-    fn slot_at(&self, x: i32, y: i32) -> Option<(i32, i32)> {
-        let (nx, ny) = self.size();
-        let (dx, dy) = (x - self.x, y - self.y);
-        if dx < 0 || dy < 0 || dx >= nx || dy >= ny {
-            return None;
-        }
-        Some(match self.data.length_axis {
-            Some(EntityLengthAxis::Y) => (dy, dx),
-            _ => (dx, dy),
-        })
+    /// Cells the footprint covers along grid `x` and along grid `y`.
+    pub fn size(&self) -> (i32, i32) {
+        self.footprint().size()
     }
 
     /// Whether the entity's drawing is cut into strips from left to right across the screen.
     pub fn strips_from_left(&self) -> bool {
-        self.data.length_axis != Some(EntityLengthAxis::Y)
+        self.footprint().strips_from_left()
+    }
+
+    /// The column it is anchored at.
+    fn anchor(&self) -> WorldCoord {
+        WorldCoord {
+            x: self.x,
+            y: self.y,
+        }
+    }
+
+    /// How it blocks the way: its whole footprint when its blueprint says nothing.
+    fn collision(&self) -> &EntityCollision {
+        self.data.collision.as_ref().unwrap_or(&SOLID)
     }
 
     /// Where the collision square of footprint column `(x, y)` is centred, when it is not the column's own middle.
     pub fn collision_centre(&self, x: i32, y: i32) -> Option<GridPoint> {
-        let Some(EntityCollision::Whole(_)) = self.data.collision else {
-            return None;
-        };
-        self.slot_at(x, y)?;
-        let (nx, ny) = self.size();
-        Some(GridPoint {
-            x: f64::from(self.x) + f64::from(nx - 1) / 2.0,
-            y: f64::from(self.y) + f64::from(ny - 1) / 2.0,
-        })
+        let cell = WorldCoord { x, y };
+        self.collision()
+            .centre_at(self.footprint(), self.anchor(), cell)
     }
 
     /// Side of the square, centred on column `(x, y)`, the entity blocks movement in, as a fraction of the block.
     pub fn collision_at(&self, x: i32, y: i32) -> f64 {
-        let Some((along, across)) = self.slot_at(x, y) else {
-            return 0.0;
-        };
-        match &self.data.collision {
-            None => 1.0,
-            Some(EntityCollision::Uniform(size)) => *size,
-            Some(EntityCollision::Whole(share)) => {
-                let (nx, ny) = self.size();
-                share * f64::from(nx.max(ny))
-            }
-            Some(EntityCollision::PerCell(sizes)) => {
-                let index = if sizes.len() > self.data.length.max(1) as usize {
-                    (across * self.data.length.max(1) + along) as usize
-                } else {
-                    along as usize
-                };
-                sizes.get(index).copied().unwrap_or(1.0)
-            }
-        }
+        self.collision()
+            .side_at(self.footprint(), (x - self.x, y - self.y))
     }
-}
 
-/// A square that blocks the way: where it is centred and its side, in columns.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct CollisionSquare {
-    pub centre: GridPoint,
-    pub side: f64,
-}
-
-impl Entity {
     /// The squares it blocks the way in on column `(x, y)`: its own and one more for each arm it stretches.
     pub fn collision_squares(&self, x: i32, y: i32) -> Vec<CollisionSquare> {
-        let side = self.collision_at(x, y);
-        let middle = GridPoint {
-            x: f64::from(x),
-            y: f64::from(y),
-        };
-        let own = CollisionSquare {
-            centre: self.collision_centre(x, y).unwrap_or(middle),
-            side,
-        };
-        let reach = 0.5 - side / 2.0;
-        let arms = self.data.arms.iter().map(|arm| {
-            let (dx, dy) = arm.step();
-            CollisionSquare {
-                centre: GridPoint {
-                    x: middle.x + dx * reach,
-                    y: middle.y + dy * reach,
-                },
-                side,
-            }
-        });
-        std::iter::once(own)
-            .chain(arms.filter(|_| side > 0.0))
-            .collect()
+        let cell = WorldCoord { x, y };
+        self.collision()
+            .squares_at(self.footprint(), self.anchor(), cell, &self.data.arms)
     }
-}
-
-/// Strips a footprint of `size` cells along grid `x` and `y` is drawn in: one per screen column its cells cover.
-pub fn strip_count(size: (i32, i32)) -> i32 {
-    size.0 + size.1 - 1
-}
-
-/// The footprint cell, as an offset from the anchor.
-pub fn strip_origin(size: (i32, i32), from_left: bool) -> (i32, i32) {
-    if from_left {
-        (0, size.1 - 1)
-    } else {
-        (size.0 - 1, 0)
-    }
-}
-
-/// The footprint cell, as an offset from the anchor, that keys the `index`-th strip of the drawing.
-pub fn strip_cell(size: (i32, i32), from_left: bool, index: i32) -> (i32, i32) {
-    strip_cells(size, from_left, index)
-        .last()
-        .copied()
-        .unwrap_or((0, 0))
-}
-
-/// Every footprint cell (offsets from the anchor) in the screen column of the `index`-th strip.
-pub fn strip_cells(size: (i32, i32), from_left: bool, index: i32) -> Vec<(i32, i32)> {
-    let column = if from_left {
-        index - (size.1 - 1)
-    } else {
-        (size.0 - 1) - index
-    };
-    let first = column.max(0);
-    let last = (size.0 - 1).min(column + size.1 - 1);
-    (first..=last).map(|i| (i, i - column)).collect()
-}
-
-/// Columns covered by a one-row footprint of `length` blocks anchored at `anchor`, along `axis`.
-pub fn get_entity_footprint(
-    anchor: WorldCoord,
-    length: i32,
-    axis: EntityLengthAxis,
-) -> Vec<WorldCoord> {
-    get_area_footprint(anchor, length, 1, axis)
-}
-
-/// Columns covered by a footprint of `length` blocks along `axis` and `width` rows across it.
-pub fn get_area_footprint(
-    anchor: WorldCoord,
-    length: i32,
-    width: i32,
-    axis: EntityLengthAxis,
-) -> Vec<WorldCoord> {
-    let mut footprint = Vec::with_capacity((length.max(1) * width.max(1)) as usize);
-    for across in 0..width.max(1) {
-        for along in 0..length.max(1) {
-            let (dx, dy) = match axis {
-                EntityLengthAxis::X => (along, across),
-                EntityLengthAxis::Y => (across, along),
-            };
-            footprint.push(WorldCoord {
-                x: anchor.x + dx,
-                y: anchor.y + dy,
-            });
-        }
-    }
-    footprint
 }
 
 /// Columns a `shape` covers when anchored at `anchor`.
 pub fn get_shape_footprint(anchor: WorldCoord, shape: &EntityShape) -> Vec<WorldCoord> {
-    get_area_footprint(anchor, shape.length, shape.width, shape.axis)
+    shape.footprint().cells(anchor)
 }
 
 /// Columns covered by an entity.
 pub fn get_entity_footprint_for(entity: &Entity) -> Vec<WorldCoord> {
-    get_area_footprint(
-        WorldCoord {
-            x: entity.x,
-            y: entity.y,
-        },
-        entity.length(),
-        entity.width(),
-        entity.data.length_axis.unwrap_or(EntityLengthAxis::X),
-    )
+    entity.footprint().cells(entity.anchor())
 }
 
 #[cfg(test)]

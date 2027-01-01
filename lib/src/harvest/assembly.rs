@@ -1,4 +1,4 @@
-use iso::debris::{EntityParts, Fragment, blast, build_ms, build_pose_at, shift_to_grid};
+use iso::debris::{DEBRIS, EntityParts, Fragment, MODEL, blast};
 use iso::grid::WorldCoord;
 
 use super::debris_view::Placed;
@@ -30,7 +30,7 @@ impl Assembly {
     ) -> Self {
         let fragments = blast(parts, seed);
         Self {
-            pace: build_ms(&fragments) / length.max(1.0),
+            pace: DEBRIS.build_ms(&fragments) / length.max(1.0),
             length,
             parts: parts.clone(),
             fragments,
@@ -61,9 +61,9 @@ impl Assembly {
         self.fragments
             .iter()
             .filter_map(|fragment| {
-                let pose = build_pose_at(fragment, self.ms * self.pace)?;
+                let pose = DEBRIS.build_pose_at(fragment, self.ms * self.pace)?;
                 let part = &self.parts.parts[fragment.part];
-                let moved = shift_to_grid(part.shift);
+                let moved = MODEL.shift_to_grid(part.shift);
                 Some(Placed {
                     sprite: part.sprite.clone(),
                     at: [

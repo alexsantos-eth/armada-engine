@@ -440,7 +440,7 @@ fn footprint_cells_into(
     for (across, along) in
         (0..shape.width.max(1)).flat_map(|r| (0..shape.length.max(1)).map(move |c| (r, c)))
     {
-        let (dx, dy) = shape.offset_of(along, across);
+        let (dx, dy) = shape.footprint().offset_of(along, across);
         let (x, y) = (at.x + dx, at.y + dy);
         let Some(column) = columns.column(x, y) else {
             return false;
@@ -449,7 +449,7 @@ fn footprint_cells_into(
             return false;
         }
         let required = surfaces
-            .get(shape.slot_of(surfaces.len(), along, across))
+            .get(shape.footprint().entry_of(surfaces.len(), along, across))
             .copied()
             .unwrap_or(surfaces[0]);
         let stands_on_anchor = (along, across) == (0, 0)
@@ -471,7 +471,7 @@ fn footprint_cells(
     at: WorldCoord,
     blueprint: &EntityBlueprint,
 ) -> Option<Vec<WorldCoord>> {
-    let mut cells = Vec::with_capacity(blueprint.shape.cell_count());
+    let mut cells = Vec::with_capacity(blueprint.shape.footprint().cell_count());
     footprint_cells_into(columns, at, blueprint, &mut cells).then_some(cells)
 }
 
@@ -875,7 +875,7 @@ impl WfcSolve {
             return;
         }
         let columns_view = Columns::of(columns);
-        let mut scratch = Vec::with_capacity(blueprint.shape.cell_count());
+        let mut scratch = Vec::with_capacity(blueprint.shape.footprint().cell_count());
         for (cell, column) in columns.iter().enumerate() {
             if self.weights.at(cell, bp) <= 0.0 {
                 continue;

@@ -271,7 +271,7 @@ pub(crate) struct Game {
     /// Real milliseconds since a cricket last chirped.
     pub(crate) since_cricket_call_ms: f64,
     /// The draws that decide when a bird sings and which phrase.
-    pub(crate) bird_random: iso::player::DustRandom,
+    pub(crate) bird_random: iso::random::RandomStream,
 }
 
 impl Game {
@@ -807,7 +807,7 @@ impl Game {
             wind_ms: 0.0,
             since_bird_call_ms: 0.0,
             since_cricket_call_ms: 0.0,
-            bird_random: iso::player::DustRandom::new(world_seed),
+            bird_random: iso::random::RandomStream::new(world_seed),
             market: iso::economy::Market::open(
                 &economy,
                 world_seed,

@@ -335,11 +335,7 @@ fn the_solver_never_overlaps_entities_already_placed() {
             .unwrap(),
         0,
     );
-    let footprint = crate::entities::get_entity_footprint(
-        crate::grid::WorldCoord { x: 5, y: 5 },
-        1,
-        EntityLengthAxis::X,
-    );
+    let footprint = crate::entities::get_entity_footprint_for(&rock);
     assert!(placed.insert(rock, &footprint).is_ok());
     let grown = solve_chunk(
         &columns,

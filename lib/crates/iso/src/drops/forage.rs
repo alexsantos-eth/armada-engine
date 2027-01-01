@@ -1,8 +1,8 @@
 use super::ground::{Drops, Left};
 use crate::debris::PartsCatalog;
 use crate::items::ItemCatalog;
-use crate::player::DustRandom;
 use crate::projection::GridPoint;
+use crate::random::RandomStream;
 use crate::terrain::TerrainMaterial;
 
 /// The most loose items lying around the player at once.
@@ -32,7 +32,7 @@ pub struct Spot {
 pub struct Forage {
     /// Where the player was when the last one turned up.
     last: Option<GridPoint>,
-    random: DustRandom,
+    random: RandomStream,
 }
 
 impl Forage {
@@ -40,7 +40,7 @@ impl Forage {
     pub fn new(seed: u64) -> Self {
         Self {
             last: None,
-            random: DustRandom::new(seed),
+            random: RandomStream::new(seed),
         }
     }
 

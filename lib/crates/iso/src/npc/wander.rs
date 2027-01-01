@@ -1,10 +1,11 @@
 use crate::ai::{NpcGait, NpcKind};
 use crate::grid::WorldCoord;
 use crate::player::{
-    DustRandom, PLAYER_CLIMB_TICKS, PLAYER_GRAVITY, PlayerGround, get_climb_advance,
-    get_climb_rise, get_stairs_hop, get_stairs_rise,
+    PLAYER_CLIMB_TICKS, PLAYER_GRAVITY, PlayerGround, get_climb_advance, get_climb_rise,
+    get_stairs_hop, get_stairs_rise,
 };
 use crate::projection::GridPoint;
+use crate::random::RandomStream;
 use crate::terrain::{TerrainMaterial, stairs_direction};
 use crate::time::TICKS_PER_SECOND;
 
@@ -162,13 +163,13 @@ pub struct Npc {
     pub fright: Option<WorldCoord>,
     /// Where the player is while its body presses on this character's: it gives way, whatever it was about to do.
     pub shove: Option<GridPoint>,
-    random: DustRandom,
+    random: RandomStream,
 }
 
 impl Npc {
     /// A character of `kind` born on `home`, at `elevation`, resting for a first while drawn from its own stream.
     pub fn new(kind: NpcKind, id: u64, home: WorldCoord, elevation: i32) -> Self {
-        let mut random = DustRandom::new(id);
+        let mut random = RandomStream::new(id);
         let facing = HEADINGS[pick(&mut random, 0, HEADINGS.len() as i32 - 1) as usize];
         let rest_ticks = pick(&mut random, 0, kind.gait().rest_ticks.1);
         let mut npc = Self {
@@ -369,7 +370,7 @@ fn unit((dx, dy): (i32, i32)) -> GridPoint {
 }
 
 /// A whole number from `low` to `high`, both included, off `random`.
-fn pick(random: &mut DustRandom, low: i32, high: i32) -> i32 {
+fn pick(random: &mut RandomStream, low: i32, high: i32) -> i32 {
     let span = f64::from(high - low + 1);
     low + ((random.roll() * span) as i32).min(high - low)
 }

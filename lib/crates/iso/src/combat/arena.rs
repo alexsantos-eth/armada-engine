@@ -15,8 +15,8 @@ use super::structures::Structure;
 use super::waves::{RaidCue, RaidPhase, Raids, fury_of};
 use super::wisp::WispFighter;
 use crate::grid::WorldCoord;
-use crate::player::DustRandom;
 use crate::projection::GridPoint;
+use crate::random::RandomStream;
 use crate::terrain::derive_seed;
 use crate::time::Sky;
 
@@ -276,7 +276,7 @@ pub struct Combat {
     map_age: u32,
     field_age: u32,
     pub(super) next_id: u64,
-    pub(super) random: DustRandom,
+    pub(super) random: RandomStream,
     /// Ticks until the next stone.
     pub(super) sling: f64,
     /// The player's flame, out hunting or beside it.
@@ -313,7 +313,7 @@ impl Combat {
             map_age: 0,
             field_age: 0,
             next_id: 1,
-            random: DustRandom::new(seed),
+            random: RandomStream::new(seed),
             sling: 0.0,
             wisp: WispFighter::default(),
             nova: false,

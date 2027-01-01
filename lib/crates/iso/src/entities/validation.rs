@@ -86,7 +86,7 @@ fn validate_blueprint(blueprint: &EntityBlueprint) -> Result<(), CatalogError> {
         });
     }
     let length = blueprint.shape.length as usize;
-    let cells = blueprint.shape.cell_count();
+    let cells = blueprint.shape.footprint().cell_count();
     if blueprint.shape.whole_collision && blueprint.shape.collision.len() != 1 {
         return Err(CatalogError::InvalidShape {
             id: blueprint.id.clone(),
