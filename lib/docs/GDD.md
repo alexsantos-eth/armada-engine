@@ -2,151 +2,151 @@
 
 Nov 21, 2026 - @Alex
 
-## Vision del juego
+## Vision of the game
 
-Armada es un juego de exploration, supervivencia y progresion en el que el jugador controla a un viajero espacial que cae en planetas procedurales, recolecta recursos, mejora sus herramientas, construye naves y conquista mundos cada vez mas hostiles.
+Armada is a game of exploration, survival and progression in which the player controls a space traveller who falls onto procedural planets, gathers resources, improves their tools, builds ships and conquers ever more hostile worlds.
 
-El loop central es: **aterriza sin nada -> recolecta con herramientas rudimentarias -> vende en aldeas -> compra mejoras -> recolecta mas rapido -> construye nave -> viaja al siguiente planeta -> repite con mas dificultad**.
+The core loop is: **land with nothing -> gather with crude tools -> sell in villages -> buy upgrades -> gather faster -> build a ship -> travel to the next planet -> repeat with more difficulty**.
 
-Cada planeta es una semilla procedural diferente: bioma, fauna y aldeas propias. \*\*Todos los recursos del juego existen en todos los planetas desde el primero\*\* — cristales exoticos, nucleos estelares y componentes de alta tecnologia estan ahi desde el dia 1. La diferencia es la accesibilidad: sin las herramientas correctas, encontrarlos es casi imposible. El jugador no conquista planetas mas faciles conforme avanza; se vuelve mas capaz de extraer lo que siempre estuvo ahi. El reto es el jugador, no el mundo.
+Each planet is a different procedural seed: its own biome, fauna and villages. \*\*Every resource of the game exists on every planet from the first one\*\* — exotic crystals, stellar cores and high technology components are there from day 1. The difference is how reachable they are: without the right tools, finding them is almost impossible. The player does not conquer easier planets as they advance; they become more able to extract what was always there. The challenge is the player, not the world.
 
-**Genero:** exploration / survival / idle progression\
-**Referencia principal:** No Man's Sky + Idle Miner\
-**Plataforma objetivo:** macOS nativo + web (WASM)
+**Genre:** exploration / survival / idle progression\
+**Main reference:** No Man's Sky + Idle Miner\
+**Target platform:** native macOS + web (WASM)
 
-## Progresion de herramientas
+## Tool progression
 
-La progresion tiene 10 niveles agrupados en 4 eras. Cada nivel multiplica la velocidad de recoleccion del anterior y desbloquea acceso a recursos nuevos. Los saltos entre eras son graduales: cada era tiene al menos 2-3 niveles intermedios.
+The progression has 10 levels grouped into 4 eras. Each level multiplies the gathering speed of the previous one and opens access to new resources. The jumps between eras are gradual: each era has at least 2-3 intermediate levels.
 
-### Era 1 — Primitiva (planetas 1-2)
+### Era 1 — Primitive (planets 1-2)
 
-| Nivel | Herramientas | Mult. recoleccion | Desbloquea |
+| Level | Tools | Gathering mult. | Unlocks |
 | --- | --- | --- | --- |
-| 1 — Piedra | Hacha de pedernal, pico de piedra, red de fibra | x1 | Madera, piedra, fauna pequena |
-| 2 — Hueso | Hacha de hueso, lanza, trampa de bejuco | x2 | Fauna mediana, raices |
-| 3 — Cobre | Pico de cobre, cuchillo, anzuelo de cobre | x3.5 | Minerales superficiales, peces |
+| 1 — Stone | Flint axe, stone pickaxe, fibre net | x1 | Wood, stone, small fauna |
+| 2 — Bone | Bone axe, spear, vine trap | x2 | Medium fauna, roots |
+| 3 — Copper | Copper pickaxe, knife, copper hook | x3.5 | Surface minerals, fish |
 
-### Era 2 — Mecanica (planetas 2-4)
+### Era 2 — Mechanical (planets 2-4)
 
-| Nivel | Herramientas | Mult. recoleccion | Desbloquea |
+| Level | Tools | Gathering mult. | Unlocks |
 | --- | --- | --- | --- |
-| 4 — Hierro | Hacha de hierro, pico de hierro, cepo de acero | x6 | Venas de hierro, rocas profundas |
-| 5 — Acero | Sierra manual, barrena, red de acero | x10 | Arboles grandes, minerales medios |
-| 6 — Engranaje | Taladora a manivela, triturador portatil | x18 | Recursos compuestos, fauna rara |
+| 4 — Iron | Iron axe, iron pickaxe, steel trap | x6 | Iron veins, deep rocks |
+| 5 — Steel | Hand saw, auger, steel net | x10 | Large trees, medium minerals |
+| 6 — Gear | Hand-cranked feller, portable crusher | x18 | Composite resources, rare fauna |
 
-### Era 3 — Electrica (planetas 4-6)
+### Era 3 — Electric (planets 4-6)
 
-| Nivel | Herramientas | Mult. recoleccion | Desbloquea |
+| Level | Tools | Gathering mult. | Unlocks |
 | --- | --- | --- | --- |
-| 7 — Basica | Sierra electrica, dron explorador, escaner de recursos | x35 | Cristales energeticos, minerales raros |
-| 8 — Avanzada | Taladro laser, recolector de plasma, red cuantica | x60 | Esencia de fauna, compuestos exoticos |
+| 7 — Basic | Electric saw, scout drone, resource scanner | x35 | Energy crystals, rare minerals |
+| 8 — Advanced | Laser drill, plasma collector, quantum net | x60 | Fauna essence, exotic compounds |
 
-### Era 4 — Automata (planetas 6+)
+### Era 4 — Automaton (planets 6+)
 
-| Nivel | Herramientas | Mult. recoleccion | Desbloquea |
+| Level | Tools | Gathering mult. | Unlocks |
 | --- | --- | --- | --- |
-| 9 — Basico | Automata recolector (1 recurso), extractor fijo | x100 | Recoleccion pasiva, nucleos estelares |
-| 10 — Flota | Flota de automatas, nave minera, IA conquistadora | x500+ | Conquista idle, planetas en paralelo |
+| 9 — Basic | Gathering automaton (1 resource), fixed extractor | x100 | Passive gathering, stellar cores |
+| 10 — Fleet | Fleet of automatons, mining ship, conquering AI | x500+ | Idle conquest, planets in parallel |
 
-### Equipo espacial (paralelo a las herramientas)
+### Space gear (alongside the tools)
 
-El traje y el equipo del viajero se mejoran en la misma tienda que las herramientas. Cada nivel de traje reduce el dano de fauna hostil y amplifica capacidades del jetpack.
+The traveller's suit and gear are upgraded at the same shop as the tools. Each suit level reduces the damage of hostile fauna and amplifies the jetpack's abilities.
 
-| Nivel de traje | Mejoras clave |
+| Suit level | Key upgrades |
 | --- | --- |
-| 1 — Ropa de viaje | Sin proteccion, jetpack x1 |
-| 2 — Traje reforzado | -20% dano, jetpack x1.3, bolsillos extra |
-| 3 — Armadura ligera | -40% dano, jetpack x1.6, escaner de flora |
-| 4 — Armadura mecanica | -60% dano, jetpack x2, radar de recursos |
-| 5 — Exoesqueleto | -80% dano, jetpack x3, recoleccion automatica de suelo |
-| 6 — Traje de asalto | Inmune a fauna nivel 1-3, jetpack x5, escudo de energia |
+| 1 — Travel clothes | No protection, jetpack x1 |
+| 2 — Reinforced suit | -20% damage, jetpack x1.3, extra pockets |
+| 3 — Light armour | -40% damage, jetpack x1.6, flora scanner |
+| 4 — Mechanical armour | -60% damage, jetpack x2, resource radar |
+| 5 — Exoskeleton | -80% damage, jetpack x3, automatic gathering from the ground |
+| 6 — Assault suit | Immune to level 1-3 fauna, jetpack x5, energy shield |
 
-El jugador desbloquea herramientas en cuatro eras. Cada era multiplica la velocidad de recoleccion y abre recursos nuevos inaccesibles en la era anterior.
+The player unlocks tools in four eras. Each era multiplies the gathering speed and opens new resources out of reach in the previous one.
 
-| Era | Herramientas ejemplo | Multiplicador de recoleccion |
+| Era | Example tools | Gathering multiplier |
 | --- | --- | --- |
-| Rudimentaria | Hacha de piedra, pico de madera, red de mano | x1 (base) |
-| Mecanica | Hacha de acero, pico de hierro, trampa de resorte | x5 |
-| Electrica | Sierra electrica, taladro laser, dron recolector | x25 |
-| Automatas | Maquinas cosechadoras, conquistas idle, flota minera | x100+ |
+| Crude | Stone axe, wooden pickaxe, hand net | x1 (base) |
+| Mechanical | Steel axe, iron pickaxe, spring trap | x5 |
+| Electric | Electric saw, laser drill, gathering drone | x25 |
+| Automatons | Harvesting machines, idle conquests, mining fleet | x100+ |
 
-Las herramientas se compran en las aldeas con la moneda del planeta o se craftean combinando recursos. Las electricas requieren un componente raro que solo aparece en planetas de nivel 3+. Los automatas se programan para recolectar recursos especificos y enviarlos automaticamente al inventario del jugador aunque este explore otro planeta.
+Tools are bought in the villages with the planet's currency or crafted by combining resources. Electric ones need a rare component that only appears on planets of level 3+. Automatons are programmed to gather specific resources and send them automatically to the player's inventory even while they explore another planet.
 
-## Economia
+## Economy
 
-Cada planeta tiene su propia moneda local y un catalogo de recursos que las aldeas compran. El jugador vende lo recolectado en las aldeas para obtener moneda y comprar mejoras o partes de nave.
+Each planet has its own local currency and a catalog of resources the villages buy. The player sells what they gather in the villages to get currency and buy upgrades or ship parts.
 
-**Recursos:**
+**Resources:**
 
-- Comunes (madera, piedra, fibra): disponibles desde el nivel 1, precio bajo
-- Raros (cristal energetico, mineral rojo, esencia de fauna): aparecen en planetas de nivel 2+, precio alto
-- Exoticos (nucleo estelar, fragmento de artefacto): solo en planetas de nivel 4+, necesarios para automatas y naves avanzadas
+- Common (wood, stone, fibre): available from level 1, low price
+- Rare (energy crystal, red mineral, fauna essence): appear on planets of level 2+, high price
+- Exotic (stellar core, artefact fragment): only on planets of level 4+, needed for automatons and advanced ships
 
-**Comercio en aldeas:**
+**Trade in villages:**
 
-- Cada aldea tiene un catalogo que rota cada ciclo dia/noche
-- Las herramientas, mejoras y partes de nave se compran con moneda del planeta actual
-- Los automatas se financian con recursos exoticos, no con moneda
+- Each village has a catalog that rotates every day/night cycle
+- Tools, upgrades and ship parts are bought with the current planet's currency
+- Automatons are paid for with exotic resources, not with currency
 
-**Dinero entre planetas:** La moneda no desaparece al viajar entre planetas, pero su valor cambia: cada planeta tiene sus propios precios, así que la misma cantidad compra más o menos según el nuevo mundo. El jugador conserva herramientas, partes y autómatas.
+**Money between planets:** Currency does not disappear when travelling between planets, but its value changes: each planet has its own prices, so the same amount buys more or less depending on the new world. The player keeps tools, parts and automatons.
 
-## Viaje entre planetas
+## Travel between planets
 
-Cuando el jugador reune las partes necesarias puede construir una nave en cualquier zona abierta del planeta actual. Al despegar se genera un nuevo planeta (semilla aleatoria) con dificultad escalada segun el numero de planetas visitados.
+When the player gathers the necessary parts they can build a ship in any open area of the current planet. On taking off a new planet is generated (random seed) with difficulty scaled by the number of planets visited.
 
-**Partes de nave (progresion):**
+**Ship parts (progression):**
 
-| Nave | Partes requeridas | Planetas accesibles |
+| Ship | Parts required | Reachable planets |
 | --- | --- | --- |
-| Capsula de escape | Motor rudimentario + casco | Planetas nivel 1-2 |
-| Nave ligera | Motor mecanico + generador + casco reforzado | Planetas nivel 1-3 |
-| Nave de asalto | Motor electrico + escudo + IA de navegacion | Planetas nivel 1-5 |
-| Nave nodriza | Nucleo estelar x3 + automata piloto | Todos los niveles |
+| Escape pod | Crude engine + hull | Planets of level 1-2 |
+| Light ship | Mechanical engine + generator + reinforced hull | Planets of level 1-3 |
+| Assault ship | Electric engine + shield + navigation AI | Planets of level 1-5 |
+| Mothership | Stellar core x3 + automaton pilot | Every level |
 
-**Por que viajar a otro planeta:**
+**Why travel to another planet:**
 
-Todos los planetas tienen la misma dificultad base. El jugador no viaja porque el mundo escale, sino porque cada planeta tiene una semilla distinta con aldeas y biomas unicos. Viajar da acceso a distribuciones geograficas diferentes de los mismos recursos, aldeas con catalogos frescos, y la sensacion de conquista de explorar algo nuevo con un equipo mas poderoso. El reto siempre es el jugador: un planeta nuevo con equipo de nivel 10 se recorre en minutos; con equipo de nivel 1 tarda horas. Lo mismo aplica a los enemigos: desde el primer planeta hay criaturas faciles (conejos, cangrejos) y criaturas que pueden matar al jugador sin el equipo adecuado. El jugador aprende a leer el terreno y evitar lo que aun no puede vencer.
+Every planet has the same base difficulty. The player does not travel because the world scales, but because each planet has a different seed with unique villages and biomes. Travelling gives access to different geographic distributions of the same resources, villages with fresh catalogs, and the feeling of conquest of exploring something new with more powerful gear. The challenge is always the player: a new planet with level 10 gear is crossed in minutes; with level 1 gear it takes hours. The same goes for enemies: from the first planet there are easy creatures (rabbits, crabs) and creatures that can kill the player without the right gear. The player learns to read the terrain and avoid what they cannot beat yet.
 
-- Fauna mas agresiva
-- Recursos comunes mas escasos, raros mas frecuentes
-- Nuevos biomas que bloquean zonas sin herramientas adecuadas
-- Aldeas mas grandes con mejores catalogos
-- Algunos planetas con recursos valiosos cobran una tarifa de entrada al aterrizar
+- More aggressive fauna
+- Common resources scarcer, rare ones more frequent
+- New biomes that block areas without the right tools
+- Larger villages with better catalogs
+- Some planets with valuable resources charge an entry fee on landing
 
-**Semilla:** el jugador puede guardar la semilla de un planeta favorito para volver a el con la nave.
+**Seed:** the player can keep the seed of a favourite planet to go back to it with the ship.
 
-## Combate y muerte
+## Combat and death
 
-Todos los enemigos existen en todos los planetas desde el nivel 1. La dificultad percibida depende del equipo del jugador, no de la semilla.
+Every enemy exists on every planet from level 1. The difficulty felt depends on the player's gear, not on the seed.
 
-| Tipo de enemigo | Comportamiento | Peligro sin equipo | Peligro con traje nivel 4+ |
+| Kind of enemy | Behaviour | Danger without gear | Danger with a level 4+ suit |
 | --- | --- | --- | --- |
-| Conejo, cangrejo | Huye o ignora al jugador | Ninguno | Ninguno |
-| Bestia territorial | Ataca si el jugador se acerca | Alto | Bajo |
-| Depredador rapido | Persigue activamente al jugador | Letal | Moderado |
-| Coloso | Enorme, defiende zonas de recursos raros | Letal x2 | Alto |
-| Swarm (enjambre) | Muchos individuos debiles que rodean | Letal | Bajo |
+| Rabbit, crab | Flees or ignores the player | None | None |
+| Territorial beast | Attacks when the player gets close | High | Low |
+| Fast predator | Actively chases the player | Lethal | Moderate |
+| Colossus | Huge, defends areas of rare resources | Lethal x2 | High |
+| Swarm | Many weak individuals that surround | Lethal | Low |
 
-**Vida y muerte:**
+**Health and death:**
 
-- El jugador tiene una barra de vida protegida por su traje; sin traje, unos pocos golpes lo matan.
-- Al morir, cae en el lugar de su muerte y deja un **mochila de recursos** con todo lo que llevaba encima.
-- El jugador reaparece en la ultima aldea visitada sin recursos, pero conserva herramientas equipadas y traje.
-- Puede volver al punto de muerte a recuperar la mochila; si muere de nuevo antes de llegar, la mochila anterior desaparece.
-- Esta mecanica crea tension real: salir a recolectar lejos de una aldea con recursos valiosos es un riesgo calculado.
+- The player has a health bar protected by their suit; without a suit, a few blows kill them.
+- On dying, they fall where they died and leave a **backpack of resources** with everything they carried.
+- The player reappears in the last visited village without resources, but keeps their equipped tools and suit.
+- They can go back to the point of death to recover the backpack; if they die again before getting there, the previous backpack disappears.
+- This mechanic creates real tension: going out to gather far from a village with valuable resources is a calculated risk.
 
-## Fases de desarrollo
+## Development phases
 
-Cada fase entrega un loop jugable completo antes de pasar a la siguiente.
+Each phase delivers a complete playable loop before moving on to the next.
 
-| Fase | Que entrega | Prerequisito tecnico |
+| Phase | What it delivers | Technical prerequisite |
 | --- | --- | --- |
-| 0. Fundacion determinista | Toda la simulacion (worldgen, NPCs, fisica, combate) usa RNG determinista con semilla; dos clientes con la misma semilla producen el mismo estado. Base necesaria para multijugador. | Prerequisito de todo lo demas |
-| 1. Inventario y recoleccion | El jugador puede agarrar items del mundo (arboles, rocas, fauna) y llenarlos a un inventario con slots | Colision con entidades existentes |
-| 2. Economia basica | Aldeas con NPC vendedor, moneda, catalogo de items; el jugador vende y compra herramientas | Fase 1 |
-| 3. Herramientas rudimentarias y mecanicas | Dos primeras eras funcionales; la herramienta activa acelera la recoleccion del item correcto | Fase 2 |
-| 4. Nave y viaje | Receta de nave en el inventario; al completarla se genera un nuevo planeta mas dificil | Fase 3 |
-| 5. Herramientas electricas y automatas | Era 3 y 4; los automatas se colocan en el mundo y recolectan en idle | Fase 4 |
-| 6. Pulido: fauna hostil y escalado | Criaturas con IA de ataque; dificultad por numero de planeta visitado | Fase 5 |
+| 0. Deterministic foundation | The whole simulation (worldgen, NPCs, physics, combat) uses a deterministic seeded RNG; two clients with the same seed produce the same state. Needed as the base for multiplayer. | Prerequisite of everything else |
+| 1. Inventory and gathering | The player can take items from the world (trees, rocks, fauna) and fill an inventory with slots | Collision with existing entities |
+| 2. Basic economy | Villages with a selling NPC, currency, item catalog; the player sells and buys tools | Phase 1 |
+| 3. Crude and mechanical tools | The first two eras working; the active tool speeds up gathering the right item | Phase 2 |
+| 4. Ship and travel | A ship recipe in the inventory; completing it generates a new, harder planet | Phase 3 |
+| 5. Electric tools and automatons | Eras 3 and 4; automatons are placed in the world and gather while idle | Phase 4 |
+| 6. Polish: hostile fauna and scaling | Creatures with attacking AI; difficulty by number of the visited planet | Phase 5 |
 
-**Prioridad inmediata:** Fase 3 (herramientas rudimentarias y mecanicas). Las fases 0, 1 y 2 estan hechas: la economia basica (moneda, puesto de mercado que compra y vende, estante diario) esta en `iso::economy` y `src/shop`.
+**Immediate priority:** Phase 3 (crude and mechanical tools). Phases 0, 1 and 2 are done: the basic economy (currency, a market stall that buys and sells, a daily shelf) is in `iso::economy` and `src/shop`.

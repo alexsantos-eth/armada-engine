@@ -1,599 +1,599 @@
 ---
 name: "armada-voxel-assets"
-description: "Úsala para crear o cambiar assets de Armada Engine por la ruta clay: los sprites se arman en código con las piezas (prefabs) del kit y se renderizan como mallas clay en Blender sobre el lienzo de la casilla (sin .vox). Es la fuente oficial de las reglas de assets (sustituyó al flujo SVG/fal.ai). También sirve para añadir piezas nuevas al kit."
+description: "Use it to create or change Armada Engine assets by the clay route: sprites are built in code with the kit's pieces (prefabs) and rendered as clay meshes in Blender over the tile's canvas (without .vox). It is the official source of the asset rules (it replaced the SVG/fal.ai flow). It also serves to add new pieces to the kit."
 ---
 
-# Assets clay de Armada: kit de piezas y mallas en Blender
+# Armada's clay assets: a kit of pieces and meshes in Blender
 
-**Desde 0.88.0 no existe ningún `.vox`** (ni lector ni escritor; el test `no_voxel_model_is_left_anywhere`
-lo vigila). Las piezas son formas (cajas redondeadas, elipsoides, cilindros, giradas o cizalladas) que
-`mesh_lib.py` convierte en mallas. «Vóxel» queda solo como unidad de medida (4 unidades de plantilla).
+**Since 0.88.0 no `.vox` exists** (neither a reader nor a writer; the test `no_voxel_model_is_left_anywhere`
+watches it). The pieces are shapes (rounded boxes, ellipsoids, cylinders, turned or sheared) that
+`mesh_lib.py` turns into meshes. "Voxel" is left only as a unit of measure (4 template units).
 
-Una entidad no se dibuja: **se arma con piezas reutilizables** (un bloque de hoja, un
-tramo de tronco, una fruta) y el modelo armado se renderiza a sprite. Todas las entidades
-comparten las mismas piezas, la misma paleta y la misma luz, y por eso se ven de la misma
-familia. No se llama a ningún modelo de imagen y no cuesta nada.
+An entity is not drawn: **it is built with reusable pieces** (a leaf block, a
+stretch of trunk, a fruit) and the assembled model is rendered to a sprite. All the entities
+share the same pieces, the same palette and the same light, which is why they look like the same
+family. No image model is called and it costs nothing.
 
-Este es el único flujo de assets del repo.
-Todas las entidades (naturaleza, piedras rúnicas, casas y edificios) están migradas y viven en `lib/assets/`, junto con el terreno y los dos sprites fijos —el patrón de nubes y el téxel blanco— (ver `lib/docs/ASSET-PIPELINE.md`).
+This is the only asset flow in the repo.
+All the entities (nature, runestones, houses and buildings) are migrated and live in `lib/assets/`, together with the terrain and the two fixed sprites —the cloud pattern and the white texel— (see `lib/docs/ASSET-PIPELINE.md`).
 
-**Dónde vive cada cosa:** `lib/assets/` es la fuente de todo asset (sprites, normales, `parts.json`,
-`data.json`, hojas, iconos, prefabs, tipografía). `lib/data/` son los catálogos del juego escritos a mano
-(`entities`, `biomes`, `items`, `economy`, `settlements`, `wfc`). `lib/content/` solo tiene empaquetados y
-salidas regenerables (atlas, manifiesto, `entity-parts.json`, sombras, `ui/`, `sounds/`, `fonts/`): nunca se
-edita a mano, se vuelve a generar.
+**Where each thing lives:** `lib/assets/` is the source of every asset (sprites, normals, `parts.json`,
+`data.json`, sheets, icons, prefabs, typeface). `lib/data/` are the game's catalogs written by hand
+(`entities`, `biomes`, `items`, `economy`, `settlements`, `wfc`). `lib/content/` only holds packages and
+regenerable outputs (atlas, manifest, `entity-parts.json`, shadows, `ui/`, `sounds/`, `fonts/`): it is never
+edited by hand, it is generated again.
 
 ```
-artifacts/vox/clay/vox_prefabs.py   las piezas del kit            → lib/assets/prefabs/*.glb
-artifacts/vox/clay/vox_models.py    naturaleza armada             → lib/assets/<tipo>/<nombre>/{sprite,normal}.png + parts.json
-artifacts/vox/clay/vox_buildings.py piedras, casas y edificios    → lo mismo
-artifacts/vox/clay/vox_icons.py     iconos desnudos de ítems y herramientas → lib/assets/item/<id>/bare.png
-artifacts/vox/clay/vox_stairs.py    las cuatro gradas (terreno)   → lib/assets/stairs/block_*/
-artifacts/vox/clay/terrain_clay.py  hierba, tierra, arena, nieve, hielo y caminos (terreno)
-artifacts/vox/clay/mesh_render.py   Blender: formas → sprite PNG  → lib/assets/<dir>/<asset>/sprite.png
-artifacts/vox/clay/vox_shadow.py    volúmenes de sombra de las formas → lib/content/volumes/shadow-volumes.bin
-artifacts/vox/space/space_mesh.py   modelos 3D de /space          → lib/content/space/*.mesh
-lib/scripts/build-atlas.sh sprite → atlas y manifiesto   (y recompilar el juego)
+artifacts/vox/clay/vox_prefabs.py   the kit's pieces              → lib/assets/prefabs/*.glb
+artifacts/vox/clay/vox_models.py    assembled nature              → lib/assets/<type>/<name>/{sprite,normal}.png + parts.json
+artifacts/vox/clay/vox_buildings.py stones, houses and buildings  → the same
+artifacts/vox/clay/vox_icons.py     bare icons of items and tools → lib/assets/item/<id>/bare.png
+artifacts/vox/clay/vox_stairs.py    the four stairs (terrain)     → lib/assets/stairs/block_*/
+artifacts/vox/clay/terrain_clay.py  grass, earth, sand, snow, ice and roads (terrain)
+artifacts/vox/clay/mesh_render.py   Blender: shapes → PNG sprite  → lib/assets/<dir>/<asset>/sprite.png
+artifacts/vox/clay/vox_shadow.py    shadow volumes of the shapes  → lib/content/volumes/shadow-volumes.bin
+artifacts/vox/space/space_mesh.py   3D models of /space           → lib/content/space/*.mesh
+lib/scripts/build-atlas.sh sprite → atlas and manifest   (and rebuild the game)
 ```
 
-`artifacts/vox/clay/mesh_lib.py` es el núcleo que comparten (formas → mallas clay → escena y render);
-`vox_lib.py` guarda solo la matemática de las formas y `vox_render.py` la escena común (cámara, cielo,
-material, normales). Blender (o `pip install bpy`) hace falta para renderizar.
+`artifacts/vox/clay/mesh_lib.py` is the core they share (shapes → clay meshes → scene and render);
+`vox_lib.py` keeps only the mathematics of the shapes and `vox_render.py` the common scene (camera, sky,
+material, normals). Blender (or `pip install bpy`) is needed to render.
 
-## 1. Las medidas que no se cambian
+## 1. The measures that do not change
 
-| Regla | Valor |
+| Rule | Value |
 | --- | --- |
-| Escala | 1 vóxel = 4 unidades de plantilla (4 px del lienzo) |
-| Casilla | 128 × 128 vóxeles |
-| Altura de un bloque | 85 vóxeles (2 bloques: 170; 3 bloques: 255) |
-| Módulo | 28 vóxeles. Tres módulos son un bloque de alto |
-| Junta | cada pieza deja 1 vóxel de aire por lado: dos vecinas enseñan una junta de 2 |
-| Redondeo | radio del 40 al 45 % del lado menor de la pieza |
-| Pivote de una pieza | centro de su base |
+| Scale | 1 voxel = 4 template units (4 px of the canvas) |
+| Tile | 128 × 128 voxels |
+| Height of a block | 85 voxels (2 blocks: 170; 3 blocks: 255) |
+| Module | 28 voxels. Three modules are one block of height |
+| Joint | each piece leaves 1 voxel of air per side: two neighbours show a joint of 2 |
+| Rounding | a radius of 40 to 45 % of the piece's smallest side |
+| Pivot of a piece | the centre of its base |
 
-Ejes del modelo: **x** baja hacia la derecha en pantalla, **y** baja hacia la izquierda, **z**
-sube. El pie de la casilla ancla es `(0, 0, 0)`. La cara `+x` es la iluminada (abajo a la
-derecha) y la cara `+y` la que queda en sombra (abajo a la izquierda).
+Axes of the model: **x** goes down to the right on screen, **y** goes down to the left, **z**
+goes up. The foot of the anchor tile is `(0, 0, 0)`. The `+x` face is the lit one (bottom
+right) and the `+y` face the one left in shadow (bottom left).
 
-**Un modelo ocupa el volumen entero de su huella**: 128 por casilla en x e y, 85 por bloque
-de alto (un árbol 1x1x2 es 128 × 128 × 170). Así el modelo dice dónde está plantada la entidad
-dentro de su casilla, y el render cae en el lienzo sin más datos.
+**A model takes the whole volume of its footprint**: 128 per tile in x and y, 85 per block
+of height (a 1x1x2 tree is 128 × 128 × 170). This way the model says where the entity is planted
+inside its tile, and the render lands on the canvas without more data.
 
-## 2. Estilo
+## 2. Style
 
-- **Pocas piezas, grandes y legibles.** El detalle viene de la silueta y de dónde va cada
-  pieza, no de la cantidad. Un árbol lleva de 15 a 35 piezas.
-- **Las juntas se ven.** Cada pieza se lee como un trozo de arcilla aparte. Las hojas van
-  siempre en la rejilla del módulo (centros a múltiplos de 28, o a ±14 en un 2x2); nunca se
-  funden dos bloques en uno.
-- **Capas que se van cerrando.** Las copas se arman por capas con los patrones de
-  `vox_models.py`: `RING` (3x3 sin el bloque del frente), `FULL` (3x3), `PLUS` (una cruz) y
-  `QUAD` (2x2). De abajo arriba cada capa es igual o menor que la anterior, y arriba va un
-  bloque o una punta (`leaf_cap`).
-- **El frente de la capa más baja va vacío** (`RING`, o `QUAD[:3]`), y la copa se desplaza de
-  2 a 6 vóxeles hacia atrás (x e y negativos). Si no, el bloque del frente tapa el tronco.
-- **Un solo acento por entidad**: fruta, hojas rojas o setas. Va **en la cara** de un bloque:
-  el centro de la fruta en el plano de la cara (`x = centro del bloque + 13`, o lo mismo en
-  y), a media altura del bloque. Metida más adentro queda enterrada y no se ve.
-- **Sin suelo propio.** Ninguna entidad lleva losa, tarima, lecho de grava ni base de ningún
-  tipo: pisa directamente el terreno de su casilla, y sus piezas empiezan en z = 0. (Regla de
-  Alex, 2026-11-16. Un zócalo de piedra bajo un muro es muro, no suelo.)
-- **Sin sombra en el suelo.** El juego dibuja la sombra de cada entidad; el modelo no lleva
-  ninguna pieza que la imite.
-- **Los árboles miden dos bloques**: llegan a z = 164–170. Un árbol «pequeño» es un árbol de
-  dos bloques con menos copa, nunca uno más bajo. Arbustos, rocas, tocones y props no tienen
-  esa regla.
-- **Entidades de dos casillas**: se escriben una vez en ejes locales (`u` a lo largo, `v` a lo
-  ancho, desde el centro de la huella) y se generan las dos orientaciones desde ahí, como
-  hace `grove(axis)`. Nunca se espeja un sprite: el espejo cambia la cara iluminada por la
-  de sombra.
+- **Few pieces, big and readable.** The detail comes from the silhouette and from where each
+  piece goes, not from the amount. A tree has 15 to 35 pieces.
+- **The joints show.** Each piece reads as a separate chunk of clay. The leaves always go
+  on the module's grid (centres at multiples of 28, or at ±14 in a 2x2); two blocks are never
+  melted into one.
+- **Layers that close in.** Crowns are built in layers with the patterns of
+  `vox_models.py`: `RING` (3x3 without the front block), `FULL` (3x3), `PLUS` (a cross) and
+  `QUAD` (2x2). From bottom to top each layer is equal to or smaller than the previous one, and on top goes a
+  block or a tip (`leaf_cap`).
+- **The front of the lowest layer stays empty** (`RING`, or `QUAD[:3]`), and the crown is moved
+  2 to 6 voxels backwards (negative x and y). Otherwise the front block hides the trunk.
+- **A single accent per entity**: fruit, red leaves or mushrooms. It goes **on the face** of a block:
+  the centre of the fruit on the plane of the face (`x = centre of the block + 13`, or the same in
+  y), at half the block's height. Put further in, it is buried and does not show.
+- **No ground of its own.** No entity carries a slab, platform, bed of gravel or base of any
+  kind: it stands directly on the terrain of its tile, and its pieces start at z = 0. (Alex's
+  rule, 2026-11-16. A stone plinth under a wall is wall, not ground.)
+- **No shadow on the ground.** The game draws each entity's shadow; the model carries
+  no piece that imitates it.
+- **Trees measure two blocks**: they reach z = 164–170. A "small" tree is a tree of
+  two blocks with less crown, never a shorter one. Bushes, rocks, stumps and props do not have
+  that rule.
+- **Two-tile entities**: they are written once in local axes (`u` along, `v`
+  across, from the centre of the footprint) and the two orientations are generated from there, as
+  `grove(axis)` does. A sprite is never mirrored: the mirror swaps the lit face for the
+  one in shadow.
 
-## 3. Paleta
+## 3. Palette
 
-Una sola paleta para todo el kit, colores planos de material. El modelo **no lleva luz
-pintada**: la pone el render. Una variante de color es otro índice de la misma pieza, no una
-pieza nueva.
+A single palette for the whole kit, flat material colours. The model **carries no painted
+light**: the render puts it there. A colour variant is another index of the same piece, not a
+new piece.
 
-| Material | Color | Uso |
+| Material | Colour | Use |
 | --- | --- | --- |
-| `LEAF` | `#80c034` | hoja de casi todos los árboles y del arbusto |
-| `LEAF_DARK` | `#4c8f3a` | coníferas |
-| `LEAF_AUTUMN` | `#f0a830` | abedul de otoño |
-| `ROSETTE` | `#6fb81e` | hojas a ras de suelo, tallos, brotes |
-| `WOOD` | `#8a5a30` | troncos y ramas |
-| `BIRCH` / `BIRCH_MARK` | `#f1ece1` / `#4a4038` | corteza de abedul y sus marcas |
-| `BARK` | `#7a5a3a` | tronco caído |
-| `CUT` | `#d9b98a` | madera recién cortada (tocón, extremos del tronco) |
-| `MOSS` | `#6f8f4a` | musgo sobre roca o madera |
-| `RED` / `WHITE` / `YELLOW` / `PINK` | `#d9463a` / `#f4f1e6` / `#f4bd43` / `#f7a8c9` | fruta, pétalos, centro de flor, copa de cerezo (`blossom`) |
-| `CAP` / `STEM` / `DOT` | `#b5473a` / `#eee8d8` / `#fff2dc` | seta |
-| `OCHRE` / `RUST` | `#d9a441` / `#c9702e` | hojas caídas |
-| `ROCK` / `ROCK_DARK` | `#9a9a96` / `#7c7c7a` | piedra |
-| `STONE_SAND` / `STONE_CLAY` | `#d8c9a3` / `#c8694a` | piedra clara y piedra roja |
-| `GRAVEL` / `DIRT` | `#b8ae9c` / `#a8794f` | sin uso desde que las entidades no llevan suelo |
-| `RUNE_BLUE` / `RUNE_CYAN` / `RUNE_DARK` | `#3f8fd9` / `#49c8c0` / `#8a3a2a` | runas (las rojas usan `RED`) |
-| `PLANK` / `TIMBER` / `PLASTER` | `#a8713d` / `#5e3d24` / `#eadfc4` | tabla, madera oscura, revoco |
-| `DOOR` | `#b98345` | hoja de puerta |
-| `THATCH` / `TURF` / `TILE` | `#e3c56a` / `#69a83c` / `#d9703a` | paja, tepe, teja |
-| `SHINGLE` / `SHINGLE_DARK` | `#9a5b2e` / `#8a3f2c` | tablilla clara y oscura |
-| `GLOW` / `IRON` / `FIRE` / `BREW` | `#ffd66b` / `#4a4a52` / `#f7802a` / `#5fd03a` | ventana encendida, hierro, fuego, caldero |
-| `STEP` / `STEP_DEEP` / `TREAD` | `#a79e8d` / `#8f8777` / `#c6bfae` | masa, cimiento y huella de las gradas |
-| `PEAT` / `BOG` / `REED` / `CATTAIL` / `WELL_WATER` | `#5b4532` / `#4f6b5c` / `#b3a85a` / `#73472a` / `#2f5470` | turba, agua del charco, caña, espadaña, agua del pozo |
-| `BONE` / `ASH` / `SOOT` / `RUSTED` | `#e6dab8` / `#9b968e` / `#3b3632` / `#9c5a36` | hueso, ceniza, hollín y boca oscura, hierro oxidado |
-| `THISTLE` / `THISTLE_HEAD` / `AMBER` / `STEEL` | `#8c6b45` / `#9a7096` / `#eda23a` / `#b9bec6` | cardo seco y su flor, ámbar, acero y veta de hierro |
-| `SOIL_DEEP` / `SOIL_WET` / `CRACK` / `DEADWOOD` | `#8f8a3e` / `#7a7536` / `#55512a` / `#8e8576` | looks de la tierra (tierra honda, húmeda; `CRACK` sin uso) y madera muerta |
+| `LEAF` | `#80c034` | leaf of almost every tree and of the bush |
+| `LEAF_DARK` | `#4c8f3a` | conifers |
+| `LEAF_AUTUMN` | `#f0a830` | autumn birch |
+| `ROSETTE` | `#6fb81e` | leaves at ground level, stems, sprouts |
+| `WOOD` | `#8a5a30` | trunks and branches |
+| `BIRCH` / `BIRCH_MARK` | `#f1ece1` / `#4a4038` | birch bark and its marks |
+| `BARK` | `#7a5a3a` | fallen log |
+| `CUT` | `#d9b98a` | freshly cut wood (stump, ends of the log) |
+| `MOSS` | `#6f8f4a` | moss over rock or wood |
+| `RED` / `WHITE` / `YELLOW` / `PINK` | `#d9463a` / `#f4f1e6` / `#f4bd43` / `#f7a8c9` | fruit, petals, flower centre, cherry crown (`blossom`) |
+| `CAP` / `STEM` / `DOT` | `#b5473a` / `#eee8d8` / `#fff2dc` | mushroom |
+| `OCHRE` / `RUST` | `#d9a441` / `#c9702e` | fallen leaves |
+| `ROCK` / `ROCK_DARK` | `#9a9a96` / `#7c7c7a` | stone |
+| `STONE_SAND` / `STONE_CLAY` | `#d8c9a3` / `#c8694a` | light stone and red stone |
+| `GRAVEL` / `DIRT` | `#b8ae9c` / `#a8794f` | unused since entities carry no ground |
+| `RUNE_BLUE` / `RUNE_CYAN` / `RUNE_DARK` | `#3f8fd9` / `#49c8c0` / `#8a3a2a` | runes (the red ones use `RED`) |
+| `PLANK` / `TIMBER` / `PLASTER` | `#a8713d` / `#5e3d24` / `#eadfc4` | plank, dark wood, plaster |
+| `DOOR` | `#b98345` | door leaf |
+| `THATCH` / `TURF` / `TILE` | `#e3c56a` / `#69a83c` / `#d9703a` | thatch, turf, roof tile |
+| `SHINGLE` / `SHINGLE_DARK` | `#9a5b2e` / `#8a3f2c` | light and dark shingle |
+| `GLOW` / `IRON` / `FIRE` / `BREW` | `#ffd66b` / `#4a4a52` / `#f7802a` / `#5fd03a` | lit window, iron, fire, cauldron |
+| `STEP` / `STEP_DEEP` / `TREAD` | `#a79e8d` / `#8f8777` / `#c6bfae` | mass, foundation and tread of the stairs |
+| `PEAT` / `BOG` / `REED` / `CATTAIL` / `WELL_WATER` | `#5b4532` / `#4f6b5c` / `#b3a85a` / `#73472a` / `#2f5470` | peat, puddle water, reed, cattail, well water |
+| `BONE` / `ASH` / `SOOT` / `RUSTED` | `#e6dab8` / `#9b968e` / `#3b3632` / `#9c5a36` | bone, ash, soot and dark mouth, rusty iron |
+| `THISTLE` / `THISTLE_HEAD` / `AMBER` / `STEEL` | `#8c6b45` / `#9a7096` / `#eda23a` / `#b9bec6` | dry thistle and its flower, amber, steel and iron vein |
+| `SOIL_DEEP` / `SOIL_WET` / `CRACK` / `DEADWOOD` | `#8f8a3e` / `#7a7536` / `#55512a` / `#8e8576` | looks of the earth (deep, damp; `CRACK` unused) and dead wood |
 
-Un material nuevo se añade como constante en `vox_prefabs.py` **y a la lista `PALETTE`**
-(si falta, el script se detiene), **siempre al final**: los índices que ya guardan `parts.json` y los volúmenes no se mueven. Elige tonos medios y saturados: el render los oscurece en
-las caras en sombra por su cuenta. Como mucho 255 colores.
+A new material is added as a constant in `vox_prefabs.py` **and to the `PALETTE` list**
+(when it is missing, the script stops), **always at the end**: the indices `parts.json` and the volumes already keep do not move. Choose medium, saturated tones: the render darkens them on
+the faces in shadow by itself. At most 255 colours.
 
-## 4. Los kits
+## 4. The kits
 
-Tamaños en vóxeles, ancho × fondo × alto. Las variantes son el sufijo de la pieza
-(`leaf_block_dark`) y el argumento `variant` al armar.
+Sizes in voxels, width × depth × height. The variants are the piece's suffix
+(`leaf_block_dark`) and the `variant` argument when building.
 
-### Kit 1: naturaleza
+### Kit 1: nature
 
-| Pieza | Tamaño | Variantes | Uso |
+| Piece | Size | Variants | Use |
 | --- | --- | --- | --- |
-| `leaf_block` | 26 × 26 × 26 | green, dark, autumn, blossom | el bloque de copa; una celda del módulo |
-| `leaf_block_small` | 20 × 20 × 20 | green, dark, autumn, blossom | capas altas más estrechas (celda de 22) |
-| `leaf_cap` | 32 × 32 × 24 | green, dark, autumn, blossom | remate ancho de una copa |
-| `leaf_slab` | 36 × 36 × 12 | green, dark, autumn, blossom | copa plana (celda de 38, capas cada 13) |
-| `leaf_tuft` | 20 × 20 × 11 | green, dark, autumn, blossom | mata baja, almohadilla de rama (celda de 21) |
-| `trunk` | 14 × 14 × 28 | brown, birch | tronco; se apila cada 28 |
-| `trunk_thin` | 9 × 9 × 28 | brown, birch, timber | rama vertical, retoño; en `timber`, poste |
-| `branch` | 26 × 8 × 8 | brown, birch | brazo horizontal (a lo largo de x; `turn=True` para y) |
-| `stump` | 16 × 16 × 14 | — | tocón con el corte claro |
-| `log` | 30 × 12 × 13 | — | tronco caído con musgo |
-| `firewood` | 30 × 12 × 12 | — | leño cortado, sin musgo (fogata) |
-| `fruit` | 7 × 7 × 7 | — | el acento rojo |
-| `flower_big` | 17 × 17 × 11 | white, red, yellow, pink | flor sobre su roseta |
-| `wildflower` | 11 × 11 × 16 | red, white | flor de tallo |
-| `mushroom` | 10 × 9 × 11 | — | seta |
-| `sprout` | 14 × 14 × 13 | — | tres briznas |
-| `fallen_leaf` | 15 × 11 × 2 | ochre, rust | hoja en el suelo |
-| `pebble_s` / `_m` / `_l` | hasta 12 × 10 × 6 | — | guijarros |
-| `rock_s` | 14 × 12 × 8 | — | piedra suelta |
-| `rock_l` | 30 × 26 × 19 | — | roca con losa de musgo |
+| `leaf_block` | 26 × 26 × 26 | green, dark, autumn, blossom | the crown block; one cell of the module |
+| `leaf_block_small` | 20 × 20 × 20 | green, dark, autumn, blossom | narrower high layers (cell of 22) |
+| `leaf_cap` | 32 × 32 × 24 | green, dark, autumn, blossom | wide finish of a crown |
+| `leaf_slab` | 36 × 36 × 12 | green, dark, autumn, blossom | flat crown (cell of 38, layers every 13) |
+| `leaf_tuft` | 20 × 20 × 11 | green, dark, autumn, blossom | low clump, branch pad (cell of 21) |
+| `trunk` | 14 × 14 × 28 | brown, birch | trunk; stacks every 28 |
+| `trunk_thin` | 9 × 9 × 28 | brown, birch, timber | vertical branch, sapling; in `timber`, a post |
+| `branch` | 26 × 8 × 8 | brown, birch | horizontal arm (along x; `turn=True` for y) |
+| `stump` | 16 × 16 × 14 | — | stump with a light cut |
+| `log` | 30 × 12 × 13 | — | fallen log with moss |
+| `firewood` | 30 × 12 × 12 | — | cut log, without moss (campfire) |
+| `fruit` | 7 × 7 × 7 | — | the red accent |
+| `flower_big` | 17 × 17 × 11 | white, red, yellow, pink | flower over its rosette |
+| `wildflower` | 11 × 11 × 16 | red, white | stemmed flower |
+| `mushroom` | 10 × 9 × 11 | — | mushroom |
+| `sprout` | 14 × 14 × 13 | — | three blades |
+| `fallen_leaf` | 15 × 11 × 2 | ochre, rust | leaf on the ground |
+| `pebble_s` / `_m` / `_l` | up to 12 × 10 × 6 | — | pebbles |
+| `rock_s` | 14 × 12 × 8 | — | loose stone |
+| `rock_l` | 30 × 26 × 19 | — | rock with a slab of moss |
 
-### Kit 2: piedra
+### Kit 2: stone
 
-| Pieza | Tamaño | Variantes | Uso |
+| Piece | Size | Variants | Use |
 | --- | --- | --- | --- |
-| `stone_block` | 26 × 26 × 26 | grey, dark, sand, clay | sillar: una celda del módulo (muros, torre, gradas de un santuario) |
-| `stone_half` | 26 × 26 × 12 | grey, dark, sand, clay | zócalo, escalón, muro bajo |
-| `stone_small` | 14 × 14 × 14 | grey, dark, sand, clay | hilada de chimenea, plinto, brasero |
-| `standing_stone` | 22 × 16 × 54 | grey, sand | piedra rúnica |
-| `standing_stone_tall` | 24 × 17 × 78 | grey, sand | la alta: casi el bloque entero (85) |
-| `standing_stone_small` | 16 × 13 × 30 | grey, sand | la baja, o el pie de una rota |
-| `stone_lying` | 54 × 20 × 10 | grey, sand | piedra caída (a lo largo de x) |
-| `moss_patch` | 10 × 8 × 3 | — | musgo suelto sobre piedra, teja o suelo |
-| `rune` | 2 × 9 × 12 | blue, cyan, red, dark | glifo prensado en una cara `+x` (`turn=True` para `+y`) |
-| `rune_flat` | 12 × 9 × 2 | blue, cyan, red, dark | el mismo glifo tumbado sobre una cara de arriba |
+| `stone_block` | 26 × 26 × 26 | grey, dark, sand, clay | ashlar: one cell of the module (walls, tower, steps of a shrine) |
+| `stone_half` | 26 × 26 × 12 | grey, dark, sand, clay | plinth, step, low wall |
+| `stone_small` | 14 × 14 × 14 | grey, dark, sand, clay | chimney course, plinth, brazier |
+| `standing_stone` | 22 × 16 × 54 | grey, sand | runestone |
+| `standing_stone_tall` | 24 × 17 × 78 | grey, sand | the tall one: almost the whole block (85) |
+| `standing_stone_small` | 16 × 13 × 30 | grey, sand | the short one, or the foot of a broken one |
+| `stone_lying` | 54 × 20 × 10 | grey, sand | fallen stone (along x) |
+| `moss_patch` | 10 × 8 × 3 | — | loose moss over stone, roof tile or ground |
+| `rune` | 2 × 9 × 12 | blue, cyan, red, dark | glyph pressed into a `+x` face (`turn=True` for `+y`) |
+| `rune_flat` | 12 × 9 × 2 | blue, cyan, red, dark | the same glyph lying on a top face |
 
-### Kit 3: construcción
+### Kit 3: construction
 
-| Pieza | Tamaño | Variantes | Uso |
+| Piece | Size | Variants | Use |
 | --- | --- | --- | --- |
-| `wall_block` | 26 × 26 × 26 | plank, timber, plaster | una celda de muro |
-| `wall_half` | 26 × 26 × 12 | plank, timber, plaster | relleno del hastial, mostrador, galería de una torre, barandilla |
-| `roof_block` | 26 × 26 × 12 | thatch, turf, tile, shingle, dark, red, white | una hilada de tejado; `red`/`white` son lona |
-| `ridge` | 26 × 8 × 6 | timber, plank | cumbrera |
-| `trunk_thin` (`timber`) | 9 × 9 × 28 | — | poste y esquina de entramado (la pieza del kit 1 en otro color) |
-| `door` | 5 × 20 × 32 | — | puerta con marco, sobre una cara |
-| `window` | 5 × 16 × 16 | lit, dark | ventana con marco: encendida o tronera |
-| `shield` | 5 × 15 × 15 | red, white | escudo redondo |
-| `dragon` | 16 × 6 × 20 | timber, plank | cabeza tallada que remata la cumbrera (mira a `+x`) |
-| `banner` | 3 × 12 × 18 | — | estandarte |
-| `barrel` / `crate` / `loaf` | hasta 13 × 13 × 15 | — | atrezo de puerta y de mercado |
-| `anvil` / `fire` / `cauldron` | hasta 14 × 14 × 12 | — | herrería, brasero, sanador |
-| `boat` | 45 × 14 × 14 | — | bote varado |
+| `wall_block` | 26 × 26 × 26 | plank, timber, plaster | one cell of wall |
+| `wall_half` | 26 × 26 × 12 | plank, timber, plaster | gable filling, counter, tower gallery, railing |
+| `roof_block` | 26 × 26 × 12 | thatch, turf, tile, shingle, dark, red, white | one course of roof; `red`/`white` are canvas |
+| `ridge` | 26 × 8 × 6 | timber, plank | ridge beam |
+| `trunk_thin` (`timber`) | 9 × 9 × 28 | — | post and corner of a timber frame (kit 1's piece in another colour) |
+| `door` | 5 × 20 × 32 | — | door with a frame, on a face |
+| `window` | 5 × 16 × 16 | lit, dark | window with a frame: lit or an arrow slit |
+| `shield` | 5 × 15 × 15 | red, white | round shield |
+| `dragon` | 16 × 6 × 20 | timber, plank | carved head that finishes the ridge (looks at `+x`) |
+| `banner` | 3 × 12 × 18 | — | banner |
+| `barrel` / `crate` / `loaf` | up to 13 × 13 × 15 | — | props for a door and a market |
+| `anvil` / `fire` / `cauldron` | up to 14 × 14 × 12 | — | smithy, brazier, healer |
+| `boat` | 45 × 14 × 14 | — | beached boat |
 
-### Piezas del campo abierto
+### Pieces of the open field
 
-| Pieza | Tamaño | Variantes | Uso |
+| Piece | Size | Variants | Use |
 | --- | --- | --- | --- |
-| `toadstool` | 27 × 25 × 27 | red, tan | seta grande con motas |
-| `grass_tuft` | ~34 × 34 × 34 | green, light, dry | mata de hierba alta en abanico |
-| `reed` / `puddle` | 5 × 5 × 36 / 52 × 40 × 4 | — | caña con espadaña; charco de turba (pieza plana, no suelo) |
-| `log_long` / `root_plate` | 150 × 20 × 19 / 10 × 46 × 50 | — | tronco caído de dos casillas y su cepa arrancada |
-| `turf_block` | 26 × 26 × 26 | turf, moss | celda de un túmulo de hierba |
-| `wheel` / `wheel_flat` | 32 × 7 × 32 | — | rueda de carro de pie (cara a `+y`) o tumbada |
-| `spear` / `shovel` | hasta 11 × 11 × 80 | — | lanza clavada; pala |
-| `chest` / `coin` / `clod` | 34 × 25 × 25 / 5 / 14 × 12 × 7 | clod: earth, dark | cofre, moneda, terrón |
-| `totem` | 22 × 22 × 28 | timber, wood, plank | tramo tallado de tótem (cara a `+x`), se apila cada 28 |
-| `bucket` / `sack` / `well_water` | — | — | cubo, saco, agua de pozo |
+| `toadstool` | 27 × 25 × 27 | red, tan | big spotted mushroom |
+| `grass_tuft` | ~34 × 34 × 34 | green, light, dry | fan-shaped clump of tall grass |
+| `reed` / `puddle` | 5 × 5 × 36 / 52 × 40 × 4 | — | reed with a cattail; peat puddle (a flat piece, not ground) |
+| `log_long` / `root_plate` | 150 × 20 × 19 / 10 × 46 × 50 | — | two-tile fallen log and its torn-out root |
+| `turf_block` | 26 × 26 × 26 | turf, moss | cell of a grass mound |
+| `wheel` / `wheel_flat` | 32 × 7 × 32 | — | cart wheel standing (facing `+y`) or lying |
+| `spear` / `shovel` | up to 11 × 11 × 80 | — | planted spear; shovel |
+| `chest` / `coin` / `clod` | 34 × 25 × 25 / 5 / 14 × 12 × 7 | clod: earth, dark | chest, coin, clod |
+| `totem` | 22 × 22 × 28 | timber, wood, plank | carved stretch of a totem (facing `+x`), stacks every 28 |
+| `bucket` / `sack` / `well_water` | — | — | bucket, sack, well water |
 
-Una caja tiene el radio limitado por su lado más fino, así que **nada redondo sale de una sola
-caja**: `disc(d, t, color, plano)` en `vox_prefabs.py` arma un disco por filas (ruedas, cepa).
-Las entidades del campo (`lib/assets/field/`) solo crecen en hierba fuera de poblados: familias
-`meadow`, `barrow`, `ruins` y `cart` de `wfc.json`, con peso en `settlements.json` →
-`wilderness.weights`. La hierba alta lleva `drawUnderPlayer` y
-colisión 0; las demás (setas y charco incluidos), colisión de 0,2 a 0,6.
+A box has its radius limited by its thinnest side, so **nothing round comes out of a single
+box**: `disc(d, t, color, plane)` in `vox_prefabs.py` builds a disc in rows (wheels, root).
+The field entities (`lib/assets/field/`) only grow on grass outside villages: families
+`meadow`, `barrow`, `ruins` and `cart` of `wfc.json`, with a weight in `settlements.json` →
+`wilderness.weights`. The tall grass carries `drawUnderPlayer` and
+collision 0; the others (mushrooms and puddle included), a collision of 0.2 to 0.6.
 
-### Piezas del suelo de tierra
+### Pieces of the earth ground
 
-| Pieza | Tamaño | Variantes | Uso |
+| Piece | Size | Variants | Use |
 | --- | --- | --- | --- |
-| `bone` / `rib` / `skull` / `skull_horned` | 24 × 7 × 5 / 3 × 30 × 18 / 12 × 11 × 13 / 22 × 31 × 16 | — | hueso largo, costilla en arco (a lo ancho de y), cráneo y cráneo de buey (miran a `+x`) |
-| `helmet` / `sword` / `shield_flat` | 17 × 17 × 11 / 50 × 12 × 4 / 26 × 26 × 5 | helmet: iron, rusted; shield_flat: red, white | yelmo (pivote en el borde, nasal 5 por debajo), espada tirada, escudo boca arriba |
-| `link` / `link_up` | 12 × 8 × 3 / 12 × 3 × 8 | rusted, iron | eslabones tumbado y de canto; alternados cada 9 forman una cadena |
-| `pickaxe` | 23 × 20 × 51 | — | pico apoyado, inclinado hacia `+x` (`spun` para otras direcciones) |
-| `thistle` / `thistle_short` | ~23 × 22 × 52 / 38 | — | cardo seco con hojas en púas y tres cabezas |
-| `vein` / `ore` | 3 × 20 × 16 / 8 × 7 × 6 | iron, amber | veta prensada en una cara `+x` (pivote en la cara) y pepita suelta |
-| `flat_stone` / `flat_stone_small` | 32 × 26 × 8 / 22 × 18 × 8 | grey, dark, sand, clay | losas de un mojón, se apilan cada 9 |
-| `menhir` | 32 × 22 × 150 | grey, sand | menhir de granito de casi dos bloques |
-| `ash` / `pit` / `mouth` | 22 × 18 × 9 / 50 × 44 × 3 / 6 × 30 × 54 | — | montón de ceniza, fondo de un hoyo (pieza plana, no suelo), boca oscura de una puerta |
-| troncos y ramas en `dead` | — | `dead` (`DEADWOOD` `#8e8576`) | madera muerta: árbol muerto, tocón partido, matorral seco |
+| `bone` / `rib` / `skull` / `skull_horned` | 24 × 7 × 5 / 3 × 30 × 18 / 12 × 11 × 13 / 22 × 31 × 16 | — | long bone, arched rib (across y), skull and ox skull (they look at `+x`) |
+| `helmet` / `sword` / `shield_flat` | 17 × 17 × 11 / 50 × 12 × 4 / 26 × 26 × 5 | helmet: iron, rusted; shield_flat: red, white | helmet (pivot on the rim, nasal 5 below), dropped sword, shield face up |
+| `link` / `link_up` | 12 × 8 × 3 / 12 × 3 × 8 | rusted, iron | links lying and on edge; alternated every 9 they form a chain |
+| `pickaxe` | 23 × 20 × 51 | — | resting pickaxe, leaning towards `+x` (`spun` for other directions) |
+| `thistle` / `thistle_short` | ~23 × 22 × 52 / 38 | — | dry thistle with spiky leaves and three heads |
+| `vein` / `ore` | 3 × 20 × 16 / 8 × 7 × 6 | iron, amber | vein pressed into a `+x` face (pivot on the face) and loose nugget |
+| `flat_stone` / `flat_stone_small` | 32 × 26 × 8 / 22 × 18 × 8 | grey, dark, sand, clay | slabs of a cairn, they stack every 9 |
+| `menhir` | 32 × 22 × 150 | grey, sand | granite menhir of almost two blocks |
+| `ash` / `pit` / `mouth` | 22 × 18 × 9 / 50 × 44 × 3 / 6 × 30 × 54 | — | heap of ash, bottom of a pit (a flat piece, not ground), dark mouth of a door |
+| trunks and branches in `dead` | — | `dead` (`DEADWOOD` `#8e8576`) | dead wood: dead tree, split stump, dry scrub |
 
-Las entidades del suelo de tierra (`lib/assets/barren/`) solo crecen en la superficie `ground`
-(`placement.surfaces: ["ground"]`, sin `additionalSurfaces`), fuera de poblados: familias
-`thistle`, `remains`, `outcrop`, `diggings`, `barrow_entrance`, `deadwood` y `debris` de
-`wfc.json`, con peso en `wilderness.weights`. Todas tienen colisión (de 0,15 a 0,5) salvo la
-cadena y la hierba seca, que llevan `drawUnderPlayer` y colisión 0; la entrada del túmulo
-bloquea sus dos casillas (1,0).
+The entities of the earth ground (`lib/assets/barren/`) only grow on the `ground` surface
+(`placement.surfaces: ["ground"]`, without `additionalSurfaces`), outside villages: families
+`thistle`, `remains`, `outcrop`, `diggings`, `barrow_entrance`, `deadwood` and `debris` of
+`wfc.json`, with a weight in `wilderness.weights`. All of them have a collision (0.15 to 0.5) except the
+chain and the dry grass, which carry `drawUnderPlayer` and collision 0; the barrow entrance
+blocks its two tiles (1.0).
 
-La tierra tiene también sus **looks de terreno** (`ground/block_dark`, `_stones`,
-`_damp`, `_dry`): bloques enteros de `terrain_clay.py` (`GROUND_TOPS`) con los bordes del llano
-y algo propio dentro (manchas `SOIL_DEEP`, losas hundidas,
-agua `BOG` sobre `SOIL_WET`, matas secas). El motor los reparte casilla a casilla, ~30 % de
-la tierra (`GROUND_TOPS` en `src/terrain/terrain_view_appearance.rs`).
+Earth also has its **terrain looks** (`ground/block_dark`, `_stones`,
+`_damp`, `_dry`): whole blocks of `terrain_clay.py` (`GROUND_TOPS`) with the edges of the plain one
+and something of their own inside (`SOIL_DEEP` patches, sunk slabs,
+`BOG` water over `SOIL_WET`, dry clumps). The engine deals them out tile by tile, ~30 % of
+the earth (`GROUND_TOPS` in `src/terrain/terrain_view_appearance.rs`).
 
-Las piezas de cara (`door`, `window`, `shield`, `rune`, `banner`) tienen el pivote **en el
-plano de la cara**: se colocan con `x` igual al plano del muro y la mitad queda prensada
-dentro, igual que la fruta.
+The face pieces (`door`, `window`, `shield`, `rune`, `banner`) have their pivot **on the
+plane of the face**: they are placed with `x` equal to the wall's plane and half stays pressed
+inside, the same as the fruit.
 
-### Qué kit usar y cómo se combinan
+### Which kit to use and how they combine
 
-| Quiero hacer… | Kit | Dónde | Piezas base |
+| I want to make… | Kit | Where | Base pieces |
 | --- | --- | --- | --- |
-| árbol, arbusto, bosquecillo | 1 | `vox_models.py` | `trunk` + capas de `leaf_*` + un acento |
-| adorno del techo de hierba | 1 | `grass_clay.py` | `flower_big`, `wildflower`, `sprout`, `mushroom`, `pebble_*` |
-| piedra rúnica, ruina, menhir | 2 | `vox_buildings.py` | `standing_stone*` + `rune` + `moss_patch` |
-| obra de piedra (torre, santuario, zócalo) | 2 | `vox_buildings.py` | `stone_block` / `stone_half` con `walls` o `pyramid` |
-| casa, salón, cobertizo, puesto | 3 (+2) | `vox_buildings.py` | `wall_block` + `roof_block` + piezas de cara + atrezo |
-| gradas | 2 | `vox_stairs.py` | masa recta propia + `stone_small`, `pebble_*`, `moss_patch` |
-| suelo: hierba, tierra, arena, caminos | — | `terrain_clay.py` | masa recta propia + bultos redondos; patrón periódico que empalma (sección 9) |
+| tree, bush, grove | 1 | `vox_models.py` | `trunk` + layers of `leaf_*` + one accent |
+| ornament of the grass top | 1 | `grass_clay.py` | `flower_big`, `wildflower`, `sprout`, `mushroom`, `pebble_*` |
+| runestone, ruin, menhir | 2 | `vox_buildings.py` | `standing_stone*` + `rune` + `moss_patch` |
+| stonework (tower, shrine, plinth) | 2 | `vox_buildings.py` | `stone_block` / `stone_half` with `walls` or `pyramid` |
+| house, hall, shed, stall | 3 (+2) | `vox_buildings.py` | `wall_block` + `roof_block` + face pieces + props |
+| stairs | 2 | `vox_stairs.py` | straight mass of its own + `stone_small`, `pebble_*`, `moss_patch` |
+| ground: grass, earth, sand, roads | — | `terrain_clay.py` | straight mass of its own + round lumps; a periodic pattern that joins (section 9) |
 
-Los kits **se mezclan**: comparten módulo (28), junta y paleta. Una casa lleva zócalo y
-chimenea del kit 2, postes (`trunk_thin` en `timber`) y una mata (`leaf_tuft`) del kit 1; una
-piedra rúnica lleva guijarros y rocas del kit 1. Lo que no se mezcla son los papeles: una
-pieza de hoja no hace de tejado ni un `wall_block` de roca.
+The kits **mix**: they share module (28), joint and palette. A house carries a plinth and
+chimney from kit 2, posts (`trunk_thin` in `timber`) and a clump (`leaf_tuft`) from kit 1; a
+runestone carries pebbles and rocks from kit 1. What does not mix are the roles: a
+leaf piece does not act as a roof, nor a `wall_block` as a rock.
 
-Cotas que cuadran las piezas entre sí (todo en vóxeles):
+Heights that make the pieces fit together (all in voxels):
 
-| Se apila | Sube por pieza | Ejemplo |
+| What stacks | Rises per piece | Example |
 | --- | --- | --- |
-| `wall_block`, `stone_block`, `leaf_block`, `trunk`, `trunk_thin` | 28 | dos hiladas de muro = 56; dos postes = 56 |
-| `wall_half`, `stone_half`, `roof_block` | 12 | zócalo de 12 + dos hiladas = 68 |
-| `stone_small` | 14 | chimenea de tres = 42 |
-| una hilada de `gable` o de `pyramid` | 12 arriba, 14 adentro | tejado sobre 3 celdas: 4 hiladas = 48, más la cumbrera 6 |
+| `wall_block`, `stone_block`, `leaf_block`, `trunk`, `trunk_thin` | 28 | two courses of wall = 56; two posts = 56 |
+| `wall_half`, `stone_half`, `roof_block` | 12 | plinth of 12 + two courses = 68 |
+| `stone_small` | 14 | chimney of three = 42 |
+| one course of `gable` or `pyramid` | 12 up, 14 in | roof over 3 cells: 4 courses = 48, plus the ridge 6 |
 
-Con eso se calcula la altura antes de armar: casa de 3 celdas con zócalo = 12 + 56 − 4 + 48 +
-6 = 118 de 170. Lo que apoya en otra pieza empieza **exactamente** en su cota de arriba: un
-techo plano sobre dos postes va en z = 56, no «más o menos encima» (el toldo del mercado flotó
-por eso).
+With that the height is worked out before building: a house of 3 cells with a plinth = 12 + 56 − 4 + 48 +
+6 = 118 of 170. What rests on another piece starts **exactly** at its top height: a
+flat roof over two posts goes at z = 56, not "more or less on top" (the market's awning floated
+because of that).
 
-`python3 artifacts/vox/clay/vox_prefabs.py` exporta cada pieza como `.glb` (`lib/assets/prefabs/`), para
-verlas en cualquier visor 3D; `vox_models.py` no los lee, usa las mismas definiciones directamente.
-La exportación no es determinista: restaura con git los `.glb` de piezas que no cambiaste.
+`python3 artifacts/vox/clay/vox_prefabs.py` exports each piece as a `.glb` (`lib/assets/prefabs/`), to
+look at them in any 3D viewer; `vox_models.py` does not read them, it uses the same definitions directly.
+The export is not deterministic: restore with git the `.glb` files of the pieces you did not change.
 
-### Crear una pieza nueva
+### Creating a new piece
 
-Hazlo cuando una entidad necesite una forma que ninguna pieza da. Antes comprueba que no se
-resuelve con una existente girada, apilada o en otro color.
+Do it when an entity needs a shape no piece gives. Check first that it is not
+solved with an existing one turned, stacked or in another colour.
 
-1. Añade una entrada a `PIECES` en `vox_prefabs.py`: `"nombre": (constructor, variantes)`.
-   El constructor recibe el color y devuelve una lista de `box(x, y, z0, ancho, fondo, alto,
-   color, radio)` en vóxeles, con el pivote en el centro de la base. Las variantes son
-   `{nombre: color}`, o `{"": color}` si solo hay una.
-2. **Tamaño**: si la pieza va en la rejilla, mide el módulo menos 2 (26 en un módulo de 28,
-   54 en dos). Si es un prop suelto, el tamaño que pida, entero.
-3. **Radio**: 40–45 % del lado menor. Por debajo del 30 % se lee como un cubo; por encima del
-   48 %, como un cojín. Muros y sillares van más rectos (15–20 %) para leerse como obra.
-4. Los detalles de otro color (el corte del tocón, las marcas del abedul) son cajas pequeñas
-   **después** de la principal: la última caja gana donde se pisan.
-5. Una pieza de cara (puerta, escudo, glifo) lleva el pivote en el plano de la cara y mira a
-   `+x`; para `+y` se gira al colocarla.
-6. Regenera el kit y mira la pieza antes de usarla (sección 6).
+1. Add an entry to `PIECES` in `vox_prefabs.py`: `"name": (builder, variants)`.
+   The builder receives the colour and returns a list of `box(x, y, z0, width, depth, height,
+   color, radius)` in voxels, with the pivot at the centre of the base. The variants are
+   `{name: colour}`, or `{"": colour}` when there is only one.
+2. **Size**: when the piece goes on the grid, it measures the module minus 2 (26 in a module of 28,
+   54 in two). When it is a loose prop, whatever size it asks for, a whole number.
+3. **Radius**: 40–45 % of the smallest side. Below 30 % it reads as a cube; above
+   48 %, as a cushion. Walls and ashlars go straighter (15–20 %) to read as masonry.
+4. Details in another colour (the stump's cut, the birch's marks) are small boxes
+   **after** the main one: the last box wins where they overlap.
+5. A face piece (door, shield, glyph) has its pivot on the plane of the face and looks at
+   `+x`; for `+y` it is turned when placed.
+6. Regenerate the kit and look at the piece before using it (section 6).
 
-Mantén el kit corto: una pieza nueva tiene que servir a más de una entidad o ser lo que hace
-reconocible a una. No se crean piezas de suelo (losa, tarima): las entidades no llevan.
+Keep the kit short: a new piece has to serve more than one entity or be what makes one
+recognisable. No ground pieces (slab, platform) are created: entities carry none.
 
-## 5. Armar una entidad
+## 5. Building an entity
 
-En `vox_models.py` (naturaleza) o `vox_buildings.py` (lo construido), una función por entidad
-que devuelve la lista de cajas, y una entrada en `MODELS`: `"nombre": (función, (casillas_x,
-casillas_y, bloques), "dir/asset.png")`. La ruta es el PNG que el render sustituye, bajo
+In `vox_models.py` (nature) or `vox_buildings.py` (what is built), one function per entity
+that returns the list of boxes, and an entry in `MODELS`: `"name": (function, (tiles_x,
+tiles_y, blocks), "dir/asset.png")`. The path is the PNG the render replaces, under
 `lib/assets/`.
 
-Ayudas disponibles (posiciones en vóxeles):
+Helpers available (positions in voxels):
 
-- `put(pieza, x, y, z, variant="", turn=False)` — una pieza con su base en z.
-- `layer(celdas, x, y, z, variant="green", name="leaf_block", cell=28)` — una capa de hojas
-  sobre un patrón (`RING`, `FULL`, `PLUS`, `QUAD`) alrededor de (x, y).
-- `trunk(x, y, tramos, variant="brown", name="trunk")` — tramos apilados desde el suelo.
-- `fruits([(x, y, z), …])` — los acentos.
+- `put(piece, x, y, z, variant="", turn=False)` — a piece with its base at z.
+- `layer(cells, x, y, z, variant="green", name="leaf_block", cell=28)` — a layer of leaves
+  over a pattern (`RING`, `FULL`, `PLUS`, `QUAD`) around (x, y).
+- `trunk(x, y, stretches, variant="brown", name="trunk")` — stretches stacked from the ground.
+- `fruits([(x, y, z), …])` — the accents.
 
-Receta de un árbol, de abajo arriba:
+Recipe of a tree, from bottom to top:
 
 ```python
 def fruit_tree():
-    c = -6                                              # la copa, hacia atrás
-    return (trunk(0, 0, 3)                              # 3 tramos: 84 de tronco
-            + layer(RING, c, c, 84)                     # 3x3 sin el bloque del frente
-            + layer(PLUS, c, c, 112)                    # una cruz
-            + layer([(0, 0)], c, c, 140)                # un bloque arriba: llega a 166
-            + fruits([(35, 1, 94), (-11, 35, 101)]))    # en las caras x = c+28+13, y = c+28+13
+    c = -6                                              # the crown, backwards
+    return (trunk(0, 0, 3)                              # 3 stretches: 84 of trunk
+            + layer(RING, c, c, 84)                     # 3x3 without the front block
+            + layer(PLUS, c, c, 112)                    # a cross
+            + layer([(0, 0)], c, c, 140)                # one block on top: it reaches 166
+            + fruits([(35, 1, 94), (-11, 35, 101)]))    # on the faces x = c+28+13, y = c+28+13
 ```
 
-Las alturas se cuadran con el módulo: tronco visible + 28 por capa + la punta = 164 a 170.
-Si un modelo se sale del volumen de su huella, el script se detiene y dice por cuánto.
+The heights are matched to the module: visible trunk + 28 per layer + the tip = 164 to 170.
+When a model leaves the volume of its footprint, the script stops and says by how much.
 
-`python3 artifacts/vox/clay/vox_models.py` escribe todos los modelos; con nombres detrás, solo esos.
+`python3 artifacts/vox/clay/vox_models.py` writes every model; with names after it, only those.
 
-**Cómo se arma, en JSON.** Cada modelo escribe también `parts.json` en la carpeta de su asset: las
-piezas del kit de las que se armó (nombre, color, el vóxel donde está plantada y sus cajas), que es lo
-que usa el juego para hacer estallar la entidad en esas piezas al recolectarla. `--parts` escribe solo
-esos JSON, sin renderizar. Las entidades con regla de recolección en `items.json` se empaquetan en
-`lib/content/json/entity-parts.json` con `python3 artifacts/vox/clay/vox_parts_pack.py`, y
-`python3 artifacts/vox/clay/vox_debris.py` renderiza con Blender el sprite de cada pieza distinta (`lib/assets/debris/`); luego atlas y recompilar.
+**How it is built, as JSON.** Each model also writes `parts.json` in its asset's folder: the
+kit pieces it was built from (name, colour, the voxel where it is planted and its boxes), which is what
+the game uses to make the entity burst into those pieces when harvested. `--parts` writes only
+those JSON files, without rendering. The entities with a harvest rule in `items.json` are packed into
+`lib/content/json/entity-parts.json` with `python3 artifacts/vox/clay/vox_parts_pack.py`, and
+`python3 artifacts/vox/clay/vox_debris.py` renders with Blender the sprite of each different piece (`lib/assets/debris/`); then atlas and rebuild.
 
-### Armar un edificio (`vox_buildings.py`)
+### Building a building (`vox_buildings.py`)
 
-Los edificios, casas y piedras rúnicas viven en `artifacts/vox/clay/vox_buildings.py`, con su
-propio `MODELS` y el mismo uso (`python3 artifacts/vox/clay/vox_buildings.py --render smithy`).
-Un edificio se escribe **una vez con la cumbrera a lo largo de x**, alrededor de `(0, 0)`:
+Buildings, houses and runestones live in `artifacts/vox/clay/vox_buildings.py`, with its
+own `MODELS` and the same use (`python3 artifacts/vox/clay/vox_buildings.py --render smithy`).
+A building is written **once with its ridge along x**, around `(0, 0)`:
 
-- `walls(nu, nv, z, hiladas, variante, name="wall_block", rise=28, skip=())` — el perímetro de
-  un rectángulo de `nu × nv` celdas. `skip` deja celdas abiertas (un portón). El interior va
-  hueco: lo tapa el tejado.
-- `gable(nu, nv, z, variante, fill=None, ridge="timber")` — tejado a dos aguas: cada hilada
-  entra 14 y sube 12, el alero vuela 14 por los cuatro lados y `fill` cierra los hastiales con
-  `wall_half`. Empieza 4 por debajo del remate del muro.
-- `pyramid(tamaños, z, variante, name="roof_block", rise=12)` — hiladas cuadradas; repetir un
-  tamaño (`[4, 4, 3, 3, 2, 2, 1]`) da un cono más empinado. Con `stone_block` y `rise=28` es
-  una pirámide de sillares.
-- `face_x(pieza, plano_x, y, z, variante)` / `face_y(pieza, x, plano_y, z, variante)` — una
-  pieza de cara; `side(n)` da el plano exterior de `n` celdas (`n · 14 − 1`).
-- `along(cajas, eje)` — coloca un edificio de dos casillas sobre su huella en x o en y.
-- `cells(n)` — los centros de `n` celdas alrededor de 0 (`cells(3)` = −28, 0, 28), para
-  repartir escudos, ventanas o postes sobre la rejilla.
-- `stack(pieza, x, y, z, cuántas, variante, sube)` — la misma pieza apilada: postes
-  (`sube` 28), chimenea de `stone_small` (`sube` 14).
+- `walls(nu, nv, z, courses, variant, name="wall_block", rise=28, skip=())` — the perimeter of
+  a rectangle of `nu × nv` cells. `skip` leaves cells open (a gate). The inside is
+  hollow: the roof covers it.
+- `gable(nu, nv, z, variant, fill=None, ridge="timber")` — a gabled roof: each course
+  goes in 14 and up 12, the eaves overhang 14 on all four sides and `fill` closes the gables with
+  `wall_half`. It starts 4 below the top of the wall.
+- `pyramid(sizes, z, variant, name="roof_block", rise=12)` — square courses; repeating a
+  size (`[4, 4, 3, 3, 2, 2, 1]`) gives a steeper cone. With `stone_block` and `rise=28` it is
+  a pyramid of ashlars.
+- `face_x(piece, plane_x, y, z, variant)` / `face_y(piece, x, plane_y, z, variant)` — a
+  face piece; `side(n)` gives the outer plane of `n` cells (`n · 14 − 1`).
+- `along(boxes, axis)` — places a two-tile building over its footprint in x or in y.
+- `cells(n)` — the centres of `n` cells around 0 (`cells(3)` = −28, 0, 28), to
+  spread shields, windows or posts over the grid.
+- `stack(piece, x, y, z, count, variant, rise)` — the same piece stacked: posts
+  (`rise` 28), a chimney of `stone_small` (`rise` 14).
 
-Reglas de los edificios:
+Rules of the buildings:
 
-- **Una casilla admite 3 celdas de muro** (84) más el alero (112 de 128). Una huella de dos
-  casillas, hasta 7 de largo. Con 4 celdas el alero se sale y el script se detiene.
-- **Puerta y acento en la cara `+x`** (la iluminada), ventana o escudos en la `+y`. Lo que se
-  ponga en `−x` o `−y` no se ve nunca.
-- Como mucho **un material de muro y uno de tejado** por edificio, más el zócalo de piedra.
-- Un edificio ocupa el volumen de su huella como cualquier modelo: 1 bloque los puestos y las
-  piedras, 2 las casas, 3 la torre y el templo.
-- **Sin suelo propio**: muros, postes y atrezo arrancan en z = 0 sobre la hierba.
+- **One tile admits 3 cells of wall** (84) plus the eaves (112 of 128). A two-tile
+  footprint, up to 7 long. With 4 cells the eaves stick out and the script stops.
+- **Door and accent on the `+x` face** (the lit one), window or shields on the `+y`. What is
+  put on `−x` or `−y` is never seen.
+- At most **one wall material and one roof material** per building, plus the stone plinth.
+- A building takes the volume of its footprint like any model: 1 block for stalls and
+  stones, 2 for houses, 3 for the tower and the temple.
+- **No ground of its own**: walls, posts and props start at z = 0 over the grass.
 
-Recetas, una por tipo (las de `vox_buildings.py`, resumidas):
+Recipes, one per kind (those of `vox_buildings.py`, shortened):
 
 ```python
-def runestone_pair():            # kit 2: piedras sueltas sobre la hierba, sin suelo propio
+def runestone_pair():            # kit 2: loose stones over the grass, no ground of its own
     return (put("standing_stone_tall", -14, -12, 0, "grey")
-            + face_x("rune", -2, -12, 53, "red")            # plano = centro −14 + mitad del ancho 12
+            + face_x("rune", -2, -12, 53, "red")            # plane = centre −14 + half the width 12
             + put("standing_stone", 20, 14, 0, "sand") + face_x("rune", 31, 14, 31, "red")
             + put("moss_patch", -4, 6, 0) + put("rock_s", -26, 26, 0))
 
-def cottage_tile():              # kit 3 + 2: casa de una casilla, dos bloques
-    top = 12 + 56                                           # zócalo + dos hiladas
+def cottage_tile():              # kit 3 + 2: a one-tile house, two blocks
+    top = 12 + 56                                           # plinth + two courses
     out = walls(3, 3, 0, 1, "grey", name="stone_half") + walls(3, 3, 12, 2, "plaster")
-    for x, y in ((41, 41), (41, -41), (-41, 41)):           # esquinas vistas: entramado
+    for x, y in ((41, 41), (41, -41), (-41, 41)):           # visible corners: timber frame
         out += stack("trunk_thin", x, y, 12, 2, "timber", M)
-    out += gable(3, 3, top - 4, "tile", fill="plaster")     # el tejado muerde 4 del muro
-    out += stack("stone_small", -28, -22, top + 20, 3, "grey", 14)      # chimenea, detrás
+    out += gable(3, 3, top - 4, "tile", fill="plaster")     # the roof bites 4 of the wall
+    out += stack("stone_small", -28, -22, top + 20, 3, "grey", 14)      # chimney, behind
     return out + face_x("door", side(3), 0, 12) + face_y("window", -14, side(3), 34, "lit")
 
-def smithy():                    # cobertizo abierto: postes en vez de muros
+def smithy():                    # an open shed: posts instead of walls
     out = [b for x in (-40, 40) for y in (-40, 40) for b in stack("trunk_thin", x, y, 0, 2, "timber", M)]
-    out += gable(3, 3, 56, "shingle")                       # apoya en la cota de los postes
+    out += gable(3, 3, 56, "shingle")                       # rests at the height of the posts
     return out + put("stone_block", 0, -28, 0, "dark") + put("fire", 0, -28, 26) + put("anvil", 16, 14, 0)
 
-def watchtower():                # tres bloques: fuste de sillares, galería y caseta
+def watchtower():                # three blocks: a shaft of ashlars, a gallery and a hut
     deck = 5 * M
     out = walls(2, 2, 0, 5, "grey", name="stone_block") + pyramid([4], deck, "plank", name="wall_half")
     return out + walls(2, 2, deck + 12, 1, "plank") + gable(2, 2, deck + 36, "turf", fill="plank")
 
-def mead_hall(axis):             # dos casillas: se escribe a lo largo de x y `along` lo coloca
+def mead_hall(axis):             # two tiles: written along x and `along` places it
     out = walls(7, 3, 0, 1, "grey", name="stone_half") + walls(7, 3, 12, 2, "timber")
     out += gable(7, 3, 64, "shingle", fill="timber", ridge="plank") + face_x("door", side(7), 0, 12)
-    for n, x in enumerate(cells(7)[1:-1]):                  # la fila de escudos, en la cara +y
+    for n, x in enumerate(cells(7)[1:-1]):                  # the row of shields, on the +y face
         out += face_y("shield", x, side(3), 34, "red" if n % 2 == 0 else "white")
-    return along(out, axis)      # MODELS: "mead_hall_2x1" con "x" y (2, 1, 2); "_1x2" con "y" y (1, 2, 2)
+    return along(out, axis)      # MODELS: "mead_hall_2x1" with "x" and (2, 1, 2); "_1x2" with "y" and (1, 2, 2)
 ```
 
-Lo que da carácter a cada edificio con las mismas piezas: el **material** (un muro y un
-tejado), la **forma del tejado** (`gable` bajo, `pyramid` empinada, plano de lona), **una
-pieza propia** (dragón, chimenea, caldero, bote, yunque) y el atrezo junto a la puerta.
+What gives each building its character with the same pieces: the **material** (one wall and one
+roof), the **shape of the roof** (a low `gable`, a steep `pyramid`, a flat canvas), **a
+piece of its own** (dragon, chimney, cauldron, boat, anvil) and the props next to the door.
 
-Los colores de `GLOWING` en `vox_prefabs.py` brillan en el sprite (fuego del motor de la nave).
+The colours of `GLOWING` in `vox_prefabs.py` glow in the sprite (the fire of the ship's engine).
 
-## 6. Renderizar
+## 6. Rendering
 
 ```sh
-python3 artifacts/vox/clay/vox_models.py --render tree_3 bush        # arma y renderiza sobre sus assets
-python3 artifacts/vox/clay/vox_buildings.py --render smithy          # lo mismo para lo construido
-python3 artifacts/vox/clay/mesh_render.py shapes.json sprite.png [--below]   # un JSON de formas
+python3 artifacts/vox/clay/vox_models.py --render tree_3 bush        # builds and renders over their assets
+python3 artifacts/vox/clay/vox_buildings.py --render smithy          # the same for what is built
+python3 artifacts/vox/clay/mesh_render.py shapes.json sprite.png [--below]   # a JSON of shapes
 ```
 
-Vale Blender o el módulo de pip (`pip install bpy`). Tarda de 10 a 60 s por sprite en CPU
-(32 muestras con denoiser; `VOX_SAMPLES=N` lo cambia).
+Either Blender or the pip module will do (`pip install bpy`). It takes 10 to 60 s per sprite on a CPU
+(32 samples with a denoiser; `VOX_SAMPLES=N` changes it).
 
-Lo que hacen `mesh_lib.py` y `vox_render.py`, y por qué no se toca a la ligera:
+What `mesh_lib.py` and `vox_render.py` do, and why it is not touched lightly:
 
-- **Cámara**: ortográfica, girada 45° y elevada 30° (el 2:1 de las casillas), con el modelo
-  **aplastado a √(2/3) de su alto**: un bloque del juego mide 341 sobre una casilla de 512,
-  más bajo de lo que esa cámara enseña un cubo. Con eso el render cae en el lienzo de
-  plantilla al píxel: 1024 × 1194 para 1x1x2, pie en (512, 938).
-- **Luz**: por defecto el sprite sale **sin luz direccional**: solo un cielo blanco uniforme,
-  es decir, el color de paleta con la oclusión ambiental entre piezas (el albedo). Junto a él
-  sale `normal.png` en la misma carpeta, la misma vista con la normal de cada píxel en el color
-  (`rgb = normal * 0.5 + 0.5`, ejes del modelo tras el aplastado) y el alfa del sprite. El juego
-  ilumina el sprite desde esos dos, por fase: `src/rendering/scene_material.rs` calcula
-  `AMBIENT + sol * max(n·sol, 0)` con el mismo cielo (`SKY` = 0,375) y un sol que reproduce
-  los tonos de siempre al mediodía (techo 1, cara derecha 0,93, izquierda 0,64), y suma la luz
-  de las hogueras. `SKY` vale también para el shader: si se cambia, cambia `AMBIENT` allí (un test lo comprueba).
-- **Color**: transformación de vista «Standard». Con AgX o Filmic los colores de paleta se
-  apagan.
-- **Acabado clay**: cada forma es una malla redondeada (las piezas no se funden: cada una es un
-  trozo suelto, el que sale como escombro), con una leve irregularidad de arcilla amasada y un
-  material mate con algo de brillo y de luz que cala. Las constantes `CLAY_*` gradúan cada efecto; cámbialas para todo el juego a la
-  vez, no para una entidad, y vuelve a renderizar todas.
-- **Fondo transparente y sin suelo**, así que no hay sombra proyectada en el sprite.
+- **Camera**: orthographic, turned 45° and raised 30° (the tiles' 2:1), with the model
+  **flattened to √(2/3) of its height**: a block of the game measures 341 over a tile of 512,
+  lower than that camera shows a cube. With that the render lands on the template's canvas
+  to the pixel: 1024 × 1194 for 1x1x2, foot at (512, 938).
+- **Light**: by default the sprite comes out **without directional light**: only a uniform white sky,
+  that is, the palette's colour with the ambient occlusion between pieces (the albedo). Next to it
+  comes `normal.png` in the same folder, the same view with each pixel's normal as its colour
+  (`rgb = normal * 0.5 + 0.5`, the model's axes after the flattening) and the sprite's alpha. The game
+  lights the sprite from those two, per phase: `src/rendering/scene_material.rs` computes
+  `AMBIENT + sun * max(n·sun, 0)` with the same sky (`SKY` = 0.375) and a sun that reproduces
+  the usual tones at noon (top 1, right face 0.93, left 0.64), and adds the light
+  of the campfires. `SKY` holds for the shader too: when it changes, change `AMBIENT` there (a test checks it).
+- **Colour**: the "Standard" view transform. With AgX or Filmic the palette's colours turn
+  dull.
+- **Clay finish**: each shape is a rounded mesh (the pieces do not melt: each one is a
+  loose chunk, the one that comes out as debris), with a slight irregularity of kneaded clay and a
+  matt material with some shine and some light that soaks in. The `CLAY_*` constants grade each effect; change them for the whole game at
+  once, not for one entity, and render them all again.
+- **Transparent background and no ground**, so there is no cast shadow in the sprite.
 
-Mira siempre el PNG antes de seguir. Lo que suele fallar: un bloque del frente que tapa el
-tronco, fruta enterrada, una copa que no llega arriba, piezas que se pisan (se funden en un
-bulto sin junta) o que flotan sin apoyo (un techo por encima de sus postes).
+Always look at the PNG before going on. What usually fails: a front block that hides the
+trunk, buried fruit, a crown that does not reach the top, pieces that overlap (they melt into a
+lump without a joint) or that float without support (a roof above its posts).
 
-## 7. Meterlo al juego
+## 7. Putting it in the game
 
-1. Un asset es una carpeta, `lib/assets/<tipo>/<nombre>/`: `sprite.png`, `normal.png`, `data.json`
-   (`id`, `name` para el maker y `tiles`, la huella, p. ej. `"1x1x2"`) y `parts.json`
-   (`asset_tree.py` dice dónde va cada uno; los generadores los escriben). Su entrada en
-   `lib/data/entities.json` declara el sprite `/assets/<tipo>/<nombre>.png`: la carpeta no
-   cambia esa ruta.
+1. An asset is a folder, `lib/assets/<type>/<name>/`: `sprite.png`, `normal.png`, `data.json`
+   (`id`, `name` for the maker and `tiles`, the footprint, e.g. `"1x1x2"`) and `parts.json`
+   (`asset_tree.py` says where each one goes; the generators write them). Its entry in
+   `lib/data/entities.json` declares the sprite `/assets/<type>/<name>.png`: the folder does not
+   change that path.
 2. `lib/scripts/build-atlas.sh`.
-   Y `python3 artifacts/vox/clay/vox_shadow.py`: la sombra que la entidad proyecta en el suelo
-   se hornea desde sus formas, no desde el sprite. Sin volumen, la entidad cae al recorte del
-   sprite, que deja la sombra despegada.
-3. **Recompila el juego** (`cargo build --locked --bin iso-core`). El binario lleva dentro el
-   manifiesto: con atlas nuevo y binario viejo los sprites salen recortados y mezclados.
-4. Compruébalo corriendo con la skill `armada-visual-check`: una escena `blank` con la
-   entidad a una casilla del jugador, de día. Mira que esté plantada en su casilla, que la
-   sombra del juego salga de su pie y que el tamaño case con las vecinas.
-5. `cargo test --workspace --locked`. Al añadir entidades o assets hay contadores a mano en
-   `manifest.test.rs`, `entities_catalog_test.rs` y `wfc_catalog_test.rs`.
-6. Si cambian las piezas, las reglas o el render, actualiza en el mismo cambio esta skill y
+   And `python3 artifacts/vox/clay/vox_shadow.py`: the shadow the entity casts on the ground
+   is baked from its shapes, not from the sprite. Without a volume, the entity falls back to the sprite's
+   cut-out, which leaves the shadow detached.
+3. **Rebuild the game** (`cargo build --locked --bin iso-core`). The binary carries the
+   manifest inside: with a new atlas and an old binary the sprites come out cut and mixed up.
+4. Check it running with the skill `armada-visual-check`: a `blank` scene with the
+   entity one tile away from the player, by day. See that it is planted on its tile, that the
+   game's shadow leaves its foot and that its size matches its neighbours.
+5. `cargo test --workspace --locked`. When adding entities or assets there are counters by hand in
+   `manifest.test.rs`, `entities_catalog_test.rs` and `wfc_catalog_test.rs`.
+6. When the pieces, the rules or the render change, update in the same change this skill and
    `lib/docs/ASSET-PIPELINE.md`.
 
-El commit y el push solo los hace `armada-commit`, cuando el usuario la invoca, salvo que el
-usuario haya pedido trabajar directamente en la rama.
+The commit and the push are only made by `armada-commit`, when the user invokes it, unless the
+user has asked to work directly on the branch.
 
-Una entidad con llama (`campfire`, `"fire": true` en su blueprint) lleva en el modelo solo piedras, leños y brasas (`fire`): las llamas, las chispas y el humo los anima el cliente (`src/effects/fire.rs`), no el atlas.
+An entity with a flame (`campfire`, `"fire": true` in its blueprint) carries in its model only stones, logs and embers (`fire`): the flames, the sparks and the smoke are animated by the client (`src/effects/fire.rs`), not by the atlas.
 
-Lo mismo vale para las entidades animadas de `lib/assets/animated/` (`"effect"` en el blueprint:
-`torch`, `brazier`, `lantern`, `flies`, `geyser`, `leaves`, `candles`): el modelo lleva solo lo
-quieto y `src/effects/emitters.rs` dibuja lo que se mueve. Sus anclajes (copa, cuenco, gancho,
-mechas, boca del géiser) se apuntan en el comentario del modelo y en `emitters.rs`; si se mueve
-una pieza, se mueven los dos. Piezas: `torch_cup`, `bowl`, `rod` (se apila cada 21), `candle`,
+The same holds for the animated entities of `lib/assets/animated/` (`"effect"` in the blueprint:
+`torch`, `brazier`, `lantern`, `flies`, `geyser`, `leaves`, `candles`): the model carries only what
+is still and `src/effects/emitters.rs` draws what moves. Their anchors (cup, bowl, hook,
+wicks, geyser mouth) are noted in the model's comment and in `emitters.rs`; when a
+piece moves, both move. Pieces: `torch_cup`, `bowl`, `rod` (stacks every 21), `candle`,
 `candle_tall`, `candle_short` (wax, red), `wax`, `sinter`/`sinter_small`, `hot_pool`,
-`fish_flat`; colores `WAX` `#f3e6c2`, `SINTER` `#d9d0b6`, `HOT_WATER` `#5fb8c8`.
+`fish_flat`; colours `WAX` `#f3e6c2`, `SINTER` `#d9d0b6`, `HOT_WATER` `#5fb8c8`.
 
-### Una entidad nueva, de principio a fin
+### A new entity, from start to finish
 
-Lista completa de lo que toca una entidad nueva (`mi_cosa`, tipo `beach`). Salta los pasos que no apliquen.
+The complete list of what a new entity touches (`my_thing`, type `beach`). Skip the steps that do not apply.
 
-1. **Piezas** (solo si el kit no alcanza): constante de color al final de `PALETTE` y pieza en
-   `PIECES` de `vox_prefabs.py` (sección 4); `python3 artifacts/vox/clay/vox_prefabs.py` escribe
-   `lib/assets/prefabs/`. No toques el orden de la paleta.
-2. **Modelo**: una función que devuelve cajas y su entrada en `MODELS` de `vox_models.py` (naturaleza)
-   o `vox_buildings.py` (lo construido): `"mi_cosa": (mi_cosa, (1, 1, 1), "beach/block_mi_cosa.png")`.
-   Huella `NxM` con N>1 pide dos modelos, `_NxM` (eje `x`) y `_MxN` (eje `y`), generados, no espejados.
-   Sin suelo propio, piezas desde z = 0.
-3. **Generar y mirar**: `python3 artifacts/vox/clay/vox_models.py --render mi_cosa` (o `vox_buildings.py`).
-   Crea la carpeta `lib/assets/beach/block_mi_cosa/` con `parts.json`, `data.json`
-   (`id`, `name` para el maker, `tiles`), `sprite.png` y `normal.png` (el mapa de normales: el render siempre lo escribe y `build-atlas.sh`
-   lo empaqueta en `atlas-normals.png`, así que la entidad recibe la luz del juego sin pasos extra). Abre el PNG antes de seguir.
-4. **Catálogo**: un blueprint en `lib/data/entities.json`:
-   `{"id": "mi_cosa", "asset": {"sprite": "/assets/beach/block_mi_cosa.png"}, "shape": {"height": 1,
-   "length": 1, "axis": "x", "collision": [1]}, "placement": {"surfaces": ["grass"]}}`. `height` en
-   bloques, `length` y `axis` salen de la huella, `collision` es el lado sólido por casilla, medido sobre lo que pisa el suelo (0,3 una cerca, 0,5 una torre, 0,7 a 0,9 una casa), y `arms` (`px`, `mx`, `py`, `my`) lo estira hasta esos lados en lo que corre, como cercas y muros.
-   Extras de `asset`: `sway` (árboles), `fire` o `effect` (animadas, ver más abajo).
-5. **Dónde crece**: o un bioma la reclama en `lib/data/biomes.json`, o recibe un peso en
-   `weights` de `lib/data/wfc.json` (obligatorio si ningún bioma la reclama: el test lo exige);
-   `families`/`maxPerChunk` limitan cuántas por chunk. Para los poblados, `settlements.json`.
-6. **Si se recolecta**: añade su blueprint a `harvest` en `lib/data/items.json` (herramienta,
-   `tier`, `ticks`, `yields`) y, si suelta un ítem nuevo, el ítem con sus `pieces`. Luego
-   `vox_models.py --parts` (y `vox_buildings.py --parts`), `vox_parts_pack.py`, `vox_debris.py`
-   (piezas nuevas) y `lib/scripts/ink-debris.py` (contorno de las `collect`). Un ítem nuevo
-   también necesita `vox_icons.py --render <id>` y `lib/scripts/build-ui-icons.py` (ver iconos).
-7. **Empaquetar**: `python3 artifacts/vox/clay/vox_shadow.py` (sombra de volumen),
-   `lib/scripts/build-atlas.sh`, y `cargo build --locked --bin iso-core`: el manifiesto va dentro del binario.
-8. **Verlo en el juego**: una escena en `lib/scenes/` que lo encuadre (skill `armada-visual-check`);
-   el PR la corre y comenta las capturas.
-9. **Tests y versión**: `cargo test --workspace --locked`. Contadores a mano que suben:
-   `entities_catalog_test.rs` (blueprints), `manifest.test.rs` (entradas del manifiesto) y
-   `wfc_catalog_test.rs` si cambian pesos. `asset_tree_test.rs` comprueba solo la carpeta (`data.json`,
-   `parts.json`) y que no vuelva ningún `.vox`. Sube `version` en `lib/Cargo.toml` y actualiza esta skill y
-   `lib/docs/ASSET-PIPELINE.md` si cambia algo del flujo.
+1. **Pieces** (only when the kit falls short): a colour constant at the end of `PALETTE` and a piece in
+   `PIECES` of `vox_prefabs.py` (section 4); `python3 artifacts/vox/clay/vox_prefabs.py` writes
+   `lib/assets/prefabs/`. Do not touch the order of the palette.
+2. **Model**: a function that returns boxes and its entry in `MODELS` of `vox_models.py` (nature)
+   or `vox_buildings.py` (what is built): `"my_thing": (my_thing, (1, 1, 1), "beach/block_my_thing.png")`.
+   An `NxM` footprint with N>1 asks for two models, `_NxM` (axis `x`) and `_MxN` (axis `y`), generated, not mirrored.
+   No ground of its own, pieces from z = 0.
+3. **Generate and look**: `python3 artifacts/vox/clay/vox_models.py --render my_thing` (or `vox_buildings.py`).
+   It creates the folder `lib/assets/beach/block_my_thing/` with `parts.json`, `data.json`
+   (`id`, `name` for the maker, `tiles`), `sprite.png` and `normal.png` (the normal map: the render always writes it and `build-atlas.sh`
+   packs it into the atlas pages, so the entity receives the game's light without extra steps). Open the PNG before going on.
+4. **Catalog**: a blueprint in `lib/data/entities.json`:
+   `{"id": "my_thing", "asset": {"sprite": "/assets/beach/block_my_thing.png"}, "shape": {"height": 1,
+   "length": 1, "axis": "x", "collision": [1]}, "placement": {"surfaces": ["grass"]}}`. `height` in
+   blocks, `length` and `axis` come from the footprint, `collision` is the solid side per tile, measured over what touches the ground (0.3 a fence, 0.5 a tower, 0.7 to 0.9 a house), and `arms` (`px`, `mx`, `py`, `my`) stretches it to those sides on what runs on, like fences and walls.
+   Extras of `asset`: `sway` (trees), `fire` or `effect` (animated ones, see above).
+5. **Where it grows**: either a biome claims it in `lib/data/biomes.json`, or it receives a weight in
+   `weights` of `lib/data/wfc.json` (required when no biome claims it: the test demands it);
+   `families`/`maxPerChunk` limit how many per chunk. For villages, `settlements.json`.
+6. **When it is harvested**: add its blueprint to `harvest` in `lib/data/items.json` (tool,
+   `tier`, `ticks`, `yields`) and, when it drops a new item, the item with its `pieces`. Then
+   `vox_models.py --parts` (and `vox_buildings.py --parts`), `vox_parts_pack.py`, `vox_debris.py`
+   (new pieces) and `lib/scripts/ink-debris.py` (outline of the `collect` ones). A new item
+   also needs `vox_icons.py --render <id>` and `lib/scripts/build-ui-icons.py` (see icons).
+7. **Pack**: `python3 artifacts/vox/clay/vox_shadow.py` (volume shadow),
+   `lib/scripts/build-atlas.sh`, and `cargo build --locked --bin iso-core`: the manifest goes inside the binary.
+8. **See it in the game**: a scene in `lib/scenes/` that frames it (skill `armada-visual-check`);
+   the PR runs it and comments the screenshots.
+9. **Tests and version**: `cargo test --workspace --locked`. Counters by hand that go up:
+   `entities_catalog_test.rs` (blueprints), `manifest.test.rs` (manifest entries) and
+   `wfc_catalog_test.rs` when weights change. `asset_tree_test.rs` checks the folder by itself (`data.json`,
+   `parts.json`) and that no `.vox` comes back. Bump `version` in `lib/Cargo.toml` and update this skill and
+   `lib/docs/ASSET-PIPELINE.md` when something of the flow changes.
 
-Lo que **no** se hace: dibujar el sprite a mano o con un modelo de imagen, escribir a mano lo que sale de un generador, ni añadir ramas por entidad en `scene` o `render` (el contenido es datos).
+What is **not** done: drawing the sprite by hand or with an image model, writing by hand what comes out of a generator, or adding per-entity branches in `scene` or `render` (the content is data).
 
-### Los iconos de ítems y herramientas (`vox_icons.py`)
+### The icons of items and tools (`vox_icons.py`)
 
-Lo que cae al derribar algo son las **piezas** de la entidad marcadas `collect` (ver
-`vox_parts_pack.py`). El icono de un ítem (HUD, tienda) es esa misma pieza, ampliada para llenar la
-casilla; el de una herramienta, su modelo inclinado de `vox_tools.py`.
-`python3 artifacts/vox/clay/vox_icons.py --render [<id> …]` los deja **desnudos** en
-`lib/assets/item/<id>/bare.png` (`FACE` elige otra pieza si la primera de `pieces` no es buena cara).
-El contorno de tinta no se hornea: `lib/scripts/build-ui-icons.py` lo dibuja igual para todos al
-recortar a `content/ui/items/`, y luego `node lib/scripts/export-ui.cjs` (ver `lib/docs/ASSET-PIPELINE.md`).
+What drops on felling something are the entity's **pieces** marked `collect` (see
+`vox_parts_pack.py`). An item's icon (HUD, shop) is its own mesh model in `ITEMS` or, without one, that same
+`collect` piece, enlarged to fill the tile; a tool's, its leaning model of `vox_tools.py`.
+`python3 artifacts/vox/clay/vox_icons.py --render [<id> …]` leaves them **bare** in
+`lib/assets/item/<id>/bare.png` (`FACE` picks another piece when the first of `pieces` is not a good face).
+The ink outline is not baked: `lib/scripts/build-ui-icons.py` draws it the same for all when
+trimming to `content/ui/items/`, and then `node lib/scripts/export-ui.cjs` (see `lib/docs/ASSET-PIPELINE.md`).
 
-## 8. Antes de entregar
+## 8. Before delivering
 
-- [ ] El modelo ocupa el volumen de su huella y el script lo escribe sin quejarse.
-- [ ] Solo piezas del kit y colores de la paleta; las piezas nuevas siguen la sección 4.
-- [ ] Hojas en la rejilla del módulo, juntas visibles, frente de la capa baja vacío.
-- [ ] Árboles a dos bloques (z 164–170); un solo acento, puesto en una cara.
-- [ ] Edificios: 3 celdas por casilla, puerta en `+x`, un muro y un tejado, nada flotando.
-- [ ] Sin suelo propio (ni losa ni tarima) y sin sombra propia en el suelo; dos orientaciones generadas, no espejadas.
-- [ ] Viste el sprite renderizado y la entidad dentro del juego, y adjuntas las dos imágenes.
-- [ ] Atlas regenerado, juego recompilado y tests en verde.
-- [ ] Entregas el sprite, `parts.json` y los cambios de `vox_prefabs.py` / `vox_models.py` / `vox_buildings.py`.
-- [ ] Si se recolecta: `vox_models.py --parts` (y `vox_buildings.py --parts`) `vox_parts_pack.py` y `vox_debris.py` al día, atlas regenerado y `entity-parts.json` en el commit.
+- [ ] The model takes the volume of its footprint and the script writes it without complaint.
+- [ ] Only kit pieces and palette colours; new pieces follow section 4.
+- [ ] Leaves on the module's grid, visible joints, the front of the low layer empty.
+- [ ] Trees at two blocks (z 164–170); a single accent, placed on a face.
+- [ ] Buildings: 3 cells per tile, door on `+x`, one wall and one roof, nothing floating.
+- [ ] No ground of its own (neither slab nor platform) and no shadow of its own on the ground; two orientations generated, not mirrored.
+- [ ] You saw the rendered sprite and the entity inside the game, and you attach both images.
+- [ ] Atlas regenerated, game rebuilt and tests green.
+- [ ] You deliver the sprite, `parts.json` and the changes to `vox_prefabs.py` / `vox_models.py` / `vox_buildings.py`.
+- [ ] When it is harvested: `vox_models.py --parts` (and `vox_buildings.py --parts`), `vox_parts_pack.py` and `vox_debris.py` up to date, atlas regenerated and `entity-parts.json` in the commit.
 
-## 9. El techo de hierba con adornos
+## 9. The grass top with ornaments
 
-`artifacts/vox/clay/grass_clay.py` genera las variantes del bloque de hierba (`block_flowers.png`,
+`artifacts/vox/clay/grass_clay.py` generates the variants of the grass block (`block_flowers.png`,
 `block_flowers_2.png`, `block_wildflowers_red.png`, `block_wildflowers_white.png`,
-`block_leaves.png`, `block_pebbles.png`, `block_mushrooms.png`). El bloque llano
-`assets/grass/block.png` sale de `artifacts/vox/clay/terrain_clay.py` (que hace también la tierra,
-la arena y los 16 caminos, ver `lib/docs/ASSET-PIPELINE.md`), con tres hermanos
-(`block_2..4.png`) que el terreno alterna casilla a casilla: terreno como las gradas (masa de borde a borde, render clay sobre el
-de cubos duros), con la hierba goteando sobre la tierra y tufos redondos; el césped queda en
-z = 79 y los tufos llegan a 85. **Empalman sin corte**: lo que cruza un borde reaparece por el
-opuesto (patrón periódico) y sale de una semilla común a las cuatro, así que cualquier par casa;
-solo el interior cambia. El clay se modela sobre un margen de las vecinas y luego se recorta a
-la casilla con una caja booleana (`mesh_lib.boolean`): el techo con margen alrededor, los lados
-con margen solo detrás, y se componen por la máscara del rombo del césped.
-Se rehace primero el bloque y después las variantes. Lo que se arma con piezas del kit en
-`grass_clay.py` es solo el adorno, de pie sobre un volumen 1x1x1 con la base en z = 0, y el
-render se compone encima del bloque con un desplazamiento vertical de −(341 − 6 · 4) px del
-lienzo: un bloque menos los 6 vóxeles que el césped queda bajo el tope, para que el adorno pise
-el césped y no la punta de los tufos. En el
-lienzo 1x1x1 el plano de suelo del adorno y la cara de arriba del bloque caen en el mismo
-sitio, así que los dos encajan al píxel.
+`block_leaves.png`, `block_pebbles.png`, `block_mushrooms.png`). The plain block
+`assets/grass/block.png` comes from `artifacts/vox/clay/terrain_clay.py` (which also makes the earth,
+the sand and the 16 roads, see `lib/docs/ASSET-PIPELINE.md`), with three siblings
+(`block_2..4.png`) the terrain alternates tile by tile: terrain like the stairs (mass from edge to edge, a clay render over
+that of hard cubes), with the grass dripping over the earth and round tufts; the lawn stays at
+z = 79 and the tufts reach 85. **They join without a break**: what crosses one edge reappears at the
+opposite one (a periodic pattern) and comes from a seed common to all four, so any pair matches;
+only the inside changes. The clay is modelled over a margin of the neighbours and then cut to
+the tile with a boolean box (`mesh_lib.boolean`): the top with a margin all around, the sides
+with a margin only behind, and they are composed through the mask of the lawn's rhombus.
+The block is redone first and the variants afterwards. What is built with kit pieces in
+`grass_clay.py` is only the ornament, standing on a 1x1x1 volume with its base at z = 0, and the
+render is composed over the block with a vertical offset of −(341 − 6 · 4) px of the
+canvas: one block less the 6 voxels the lawn stays below the top, so that the ornament stands on
+the lawn and not on the tips of the tufts. On the
+1x1x1 canvas the ornament's ground plane and the block's top face fall in the same
+place, so the two fit to the pixel.
 
-Los adornos se quedan bajos y dentro de la silueta del bloque, de modo que la caja de tinta de
-cada variante es la del bloque llano: el atlas mide el adorno como el bloque y el terreno lo
-dibuja donde dibuja el bloque. Regenerar: `python3 artifacts/vox/clay/grass_clay.py` (escribe los PNG sobre el bloque). Si cambian las piezas que un
-adorno usa, el kit o el render, se rehacen todos y el atlas se reconstruye igual que siempre.
+The ornaments stay low and inside the block's silhouette, so that the ink box of
+each variant is that of the plain block: the atlas measures the ornament like the block and the terrain
+draws it where it draws the block. Regenerate: `python3 artifacts/vox/clay/grass_clay.py` (it writes the PNGs over the block). When the pieces an
+ornament uses, the kit or the render change, all of them are redone and the atlas is rebuilt as always.
 
-## 10. Las gradas (terreno por la ruta clay)
+## 10. The stairs (terrain by the clay route)
 
-`artifacts/vox/clay/vox_stairs.py` genera `lib/assets/stairs/block_{px,py,nx,ny}.png`. Una grada es **terreno**, y eso cambia tres reglas de las entidades:
+`artifacts/vox/clay/vox_stairs.py` generates `lib/assets/stairs/block_{px,py,nx,ny}.png`. A flight of stairs is **terrain**, and that changes three rules of the entities:
 
-- **Llena la casilla.** La masa son cajas de radio 0 de borde a borde (128 vóxeles), sin aire a
-  los lados: con juntas, la columna enseñaría una ranura contra sus vecinas. Solo el adorno
-  (bordillos `stone_small`, guijarros, `moss_patch`) son piezas del kit con su redondeo.
-- **Cuatro bandas de 32 de fondo que suben a 21, 42, 64 y 85**: la última huella queda a ras
-  del suelo de la casilla de arriba, y nada pasa de z = 85. Si cambian las bandas hay que mover
-  `PLAYER_STAIRS_STEPS` en el motor.
-- **La franja pisada** mide 66 de ancho y va hundida 5, lo mismo que la tira de tierra de un
-  camino, para que el camino entre y salga sin salto.
+- **It fills the tile.** The mass is boxes of radius 0 from edge to edge (128 voxels), without air at
+  the sides: with joints, the column would show a slit against its neighbours. Only the ornament
+  (`stone_small` kerbs, pebbles, `moss_patch`) is kit pieces with their rounding.
+- **Four bands 32 deep that rise to 21, 42, 64 and 85**: the last tread is flush
+  with the ground of the tile above, and nothing goes over z = 85. When the bands change,
+  `PLAYER_STAIRS_STEPS` in the engine has to move.
+- **The trodden strip** is 66 wide and sunk by 5, the same as the earth strip of a
+  road, so that the road enters and leaves without a jump.
 
-La masa se funde en una sola piel (`mesh_lib.melt`: Remesh + Smooth, recoloreada por la cara más
-cercana) para que no queden surcos entre cajas; el adorno va como objeto aparte y sigue redondo.
-El sprite compone ese render sobre el de cubos duros de la masa sola, que rellena la rendija del
-borde con la misma piedra. Sale a 512 × 427, como todo el terreno.
-El tramo se escribe una vez subiendo hacia `−y` y se coloca para las otras tres direcciones
-(`LAYOUT`); cada una se renderiza en su orientación, nunca se espeja el sprite.
+The mass melts into a single skin (`mesh_lib.melt`: Remesh + Smooth, recoloured by the nearest
+face) so that no grooves are left between boxes; the ornament goes as a separate object and stays round.
+The sprite composes that render over the one of hard cubes of the mass alone, which fills the slit at the
+edge with the same stone. It comes out at 512 × 427, like all the terrain.
+The flight is written once rising towards `−y` and placed for the other three directions
+(`LAYOUT`); each one is rendered in its orientation, the sprite is never mirrored.

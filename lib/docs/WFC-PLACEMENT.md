@@ -1,23 +1,23 @@
-# Colocación de entidades por Wave Function Collapse
+# Entity placement by Wave Function Collapse
 
-`iso::entities::wfc` coloca las entidades que ningún bioma reclama (edificios, cobertizos de barcas, arbustos, runas, decoración del suelo, luces y emisores) con coherencia local y determinismo total. Los árboles los gobierna `iso::biomes`; el solver gobierna todo lo demás y comprueba el solapamiento contra lo ya colocado en el mismo `SpatialIndex`.
+`iso::entities::wfc` places the entities no biome claims (buildings, boathouses, bushes, runes, ground decoration, lights and emitters) with local coherence and full determinism. Trees are ruled by `iso::biomes`; the solver rules everything else and checks overlaps against what is already placed in the same `SpatialIndex`.
 
-## Garantías
+## Guarantees
 
-- **Determinismo por semilla.** Misma semilla y mismas coordenadas dan el mismo mundo, sea cual sea el orden en que se descubren los chunks. El solver usa una corriente derivada con `derive_seed` y rompe los empates con `lattice_at`; ni el azar global ni el orden de un `HashMap` entran en una decisión.
-- **Chunk autocontenido.** Las restricciones salen del terreno (superficie y elevación) y de las reglas del contenido, nunca de las entidades de los chunks vecinos. Un chunk sale igual solo que junto a sus vecinos, y no hay propagación de fronteras entre chunks.
-- **Sin contradicciones.** La vacancia siempre es una posibilidad de toda columna y nunca se elimina, así que el mosaico no necesita retroceso ni reinicios.
+- **Determinism from the seed.** The same seed and the same coordinates give the same world, whatever the order chunks are discovered in. The solver uses a stream derived with `derive_seed` and breaks ties with `lattice_at`; neither global randomness nor the order of a `HashMap` enters a decision.
+- **Self-contained chunk.** The constraints come from the terrain (surface and elevation) and from the content's rules, never from the entities of neighbouring chunks. A chunk comes out the same alone as next to its neighbours, and nothing propagates across chunk borders.
+- **No contradictions.** Leaving a column empty is always a possibility and is never removed, so the mosaic needs neither backtracking nor restarts.
 
-## Modelo de decisión
+## Decision model
 
-1. Cada columna del chunk abre con el conjunto de blueprints cuya huella y superficie la admiten (huella completa dentro del chunk, elevación uniforme en las celdas secas), más la vacancia.
-2. Al asignar una celda, sus celdas de huella quedan reclamadas: desaparecen las posibilidades de las demás celdas cuya huella toca la reclamada, y las del mismo blueprint a menos de una celda de Chebyshev (hueco de 1 entre mismos tipos).
-3. Se observa la celda sin decidir de menor entropía; la elección pesa cada blueprint por su peso, más `emptyWeight` para la vacancia. Los empates los rompe `lattice_at`.
-4. Las entidades de varias casillas (muelles, edificios largos) entran como anclas con su huella completa, y las celdas intermedias quedan reclamadas para el mosaico.
+1. Each column of the chunk opens with the set of blueprints whose footprint and surface admit it (whole footprint inside the chunk, uniform elevation on dry cells), plus leaving it empty.
+2. On assigning a cell, the cells of its footprint are claimed: the possibilities of the other cells whose footprint touches the claimed one disappear, and so do those of the same blueprint within one Chebyshev cell (a gap of 1 between equals).
+3. The undecided cell of lowest entropy is observed; the choice weighs each blueprint by its weight, plus `emptyWeight` for leaving it empty. Ties are broken by `lattice_at`.
+4. Entities of several tiles (docks, long buildings) enter as anchors with their whole footprint, and the cells in between are claimed for the mosaic.
 
-Una zona de poblado multiplica el peso de cada blueprint en sus columnas (un `0` lo saca de las posibilidades) y el perfil `wilderness` rige fuera de todo poblado; ver [SETTLEMENT-ZONES.md](SETTLEMENT-ZONES.md). Los edificios de un poblado no los reparte el solver: los levanta `iso::entities::lots` sobre lotes fijos y el solver solo rellena.
+A village zone multiplies the weight of each blueprint in its columns (a `0` takes it out of the possibilities), and the `wilderness` profile rules outside every village; see [SETTLEMENT-ZONES.md](SETTLEMENT-ZONES.md). A village's buildings are not dealt by the solver: `iso::entities::lots` raises them on fixed lots and the solver only fills in.
 
-## Contenido: `data/wfc.json` (`schemaVersion` 2)
+## Content: `data/wfc.json` (`schemaVersion` 2)
 
 ```jsonc
 {
@@ -29,25 +29,25 @@ Una zona de poblado multiplica el peso de cada blueprint en sus columnas (un `0`
 }
 ```
 
-- `weights`: un peso finito y positivo por blueprint que ningún bioma reclama. Los blueprints que los biomas reclaman no reciben peso.
-- `emptyWeight`: cuánto pesa dejar la casilla vacía; fija la densidad general.
-- `families`: grupos de blueprints que comparten techo (por ejemplo `mead_hall` junta `mead_hall_x` y `mead_hall_y`). Una familia no puede repetir el id de un blueprint.
-- `maxPerChunk`: techo por chunk, por blueprint o por familia; finito y mayor que cero.
-- `clusters` (opcional): reglas de agrupación por nombre. Cada una lista `members` (blueprints que crecen en los mismos grupos), `scale` (celdas por ciclo del ruido: el tamaño del grupo), `threshold` (valor de ruido a partir del cual la celda está dentro de un grupo, en `[0, 1]`), `inside` y `outside` (multiplicadores del peso dentro de un grupo y entre grupos). Los miembros comparten un campo de ruido, así que arbustos y hierba salen en grupos pequeños mezclados en vez de repartidos por igual.
+- `weights`: a finite, positive weight for each blueprint no biome claims. Blueprints claimed by biomes get no weight.
+- `emptyWeight`: how much leaving the tile empty weighs; it sets the overall density.
+- `families`: groups of blueprints that share a limit (for instance `mead_hall` joins `mead_hall_x` and `mead_hall_y`). A family cannot repeat a blueprint's id.
+- `maxPerChunk`: limit per chunk, by blueprint or by family; finite and above zero.
+- `clusters` (optional): clustering rules by name. Each one lists `members` (blueprints that grow in the same clusters), `scale` (cells per cycle of the noise: the size of the cluster), `threshold` (noise value from which the cell is inside a cluster, in `[0, 1]`), `inside` and `outside` (multipliers of the weight inside a cluster and between clusters). Members share a noise field, so bushes and grass come out in small mixed clusters instead of evenly spread.
 
-`parse_wfc` valida el contenido contra el catálogo de entidades y los biomas con las mismas puertas que `biomes.json`: pesos finitos y positivos, blueprints citados existentes, claves conocidas y un peso para cada blueprint no reclamado, de modo que nada quede fuera del mundo en silencio. La superficie y la elevación viven en el catálogo de entidades y no se duplican aquí.
+`parse_wfc` validates the content against the entity catalog and the biomes with the same gates as `biomes.json`: finite and positive weights, cited blueprints that exist, known keys and a weight for each unclaimed blueprint, so that nothing is silently left out of the world. Surface and elevation live in the entity catalog and are not duplicated here.
 
-## Integración
+## Integration
 
-- `ChunkManager::set_wfc(WfcCatalog)` se llama en el arranque, antes del primer descubrimiento, igual que `set_biomes` y `set_settlements`. No toca el streaming ni el guardado.
-- `place_entities_with_content(columns, catalog, rules, PlacementContent { biomes, wfc, seed })` junta los pases sobre el mismo `SpatialIndex`: biomas primero, lotes de poblado después y wfc al final. Sin catálogo wfc (`wfc: None`) queda el pase de biomas con la tirada de densidad, que es lo que ejercitan los tests del dominio.
-- Terreno, superficies y elevación no cambian, y el guardado tampoco: una entidad guardada es un blueprint y una posición.
+- `ChunkManager::set_wfc(WfcCatalog)` is called on start, before the first discovery, like `set_biomes` and `set_settlements`. It touches neither the streaming nor the save.
+- `place_entities_with_content(columns, catalog, rules, PlacementContent { biomes, wfc, seed })` joins the passes over the same `SpatialIndex`: biomes first, village lots next and wfc last. Without a wfc catalog (`wfc: None`) what remains is the biome pass with the density roll, which is what the domain's tests exercise.
+- Terrain, surfaces and elevation do not change, and neither does the save: a saved entity is a blueprint and a position.
 
-## Coste
+## Cost
 
-Un chunk de 32 × 32 tiene 1024 celdas y cada una guarda un conjunto de posibilidades acotado por el catálogo. Una pasada por chunk en el descubrimiento es barata; antes de optimizar nada se mide con `src/perf`.
+A 32 × 32 chunk has 1024 cells, and each one keeps a set of possibilities bounded by the catalog. One pass per chunk on discovery is cheap; before optimising anything, measure with `src/perf`.
 
-## Fuera del diseño
+## Outside the design
 
-- La vecindad declarativa en el contenido (hoy solo el hueco de 1 entre mismos tipos y los techos por familia).
-- El cruce de chunks: un techo `maxPerChunk` no sabe de poblados que caen a caballo de dos chunks.
+- Declarative neighbourhoods in the content (today only the gap of 1 between equals and the limits per family).
+- Crossing chunks: a `maxPerChunk` limit does not know about villages that straddle two chunks.

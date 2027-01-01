@@ -1,75 +1,75 @@
-# Poblados y zonas semánticas
+# Villages and semantic zones
 
-El mundo no esparce edificios: los agrupa en poblados, y cada poblado es una **cuadrícula de manzanas cortada por calles**. `iso::settlements` es una capa pura que corre antes del WFC: no coloca nada ni toca el terreno, solo responde qué zona cubre una columna, dónde están las calles y dónde va cada casa. El contenido vive en `data/settlements.json` (`schemaVersion` 2) y lo valida `iso::settlements::parse_settlements` contra el catálogo de entidades y las familias de `wfc.json`. El resumen del contrato está en [ARCHITECTURE.md](ARCHITECTURE.md#poblados-y-zonas-semánticas) y el catálogo de la API en el `mod.md` de `iso::settlements`.
+The world does not scatter buildings: it gathers them in villages, and each village is a **grid of blocks cut by streets**. `iso::settlements` is a pure layer that runs before the WFC: it neither places anything nor touches the terrain, it only answers which zone covers a column, where the streets are and where each house goes. The content lives in `data/settlements.json` (`schemaVersion` 2) and is validated by `iso::settlements::parse_settlements` against the entity catalog and the families of `wfc.json`. The summary of the contract is in [ARCHITECTURE.md](ARCHITECTURE.md#villages-and-semantic-zones) and the API catalog in the `mod.md` of `iso::settlements`.
 
-## Sitios
+## Sites
 
-Los candidatos forman una rejilla de `spacing` columnas (46). Cada sitio hospeda un poblado con probabilidad `chance` (0,9), y el poblado se desplaza dentro de su celda sin salirse de ella. La validación exige un `spacing` mayor que el poblado más ancho posible con sus márgenes, así que una columna pertenece como mucho a un poblado y resolverla es mirar solo el sitio de su propia celda.
+The candidates form a grid of `spacing` columns (46). Each site hosts a village with probability `chance` (0.9), and the village is shifted inside its cell without leaving it. Validation requires a `spacing` larger than the widest possible village with its margins, so a column belongs to one village at most, and resolving it means looking only at the site of its own cell.
 
-Todo es función pura de la semilla y de las coordenadas absolutas: no se guarda, se recomputa al cargar, y un chunk sale igual solo que junto a sus vecinos. El campo se tiende sobre el terreno (`WorldSettlements::on_ground`, con el mismo `TerrainGenerator` del mundo): una manzana cuyas esquinas o centro no son tierra firme (hierba o tierra) se recorta, y un sitio cuya manzana central no lo es no hospeda poblado.
+Everything is a pure function of the seed and the absolute coordinates: it is not saved but computed again on load, and a chunk comes out the same alone as next to its neighbours. The field is laid over the terrain (`WorldSettlements::on_ground`, with the world's own `TerrainGenerator`): a block whose corners or centre are not dry land (grass or earth) is trimmed, and a site whose central block is not hosts no village.
 
-## Trazado
+## Layout
 
-Cada poblado tira su tamaño (`layout.blocks`, de 3 × 3 a 5 × 5 manzanas de `layout.block` = 5 columnas, con calles de `layout.street` = 1). Una franja `edge` de `layout.edge` columnas rodea la rejilla y cada lado abre una calle que sigue `layout.exit` columnas hacia el campo, de modo que el poblado se visita de frente y nunca encierra al jugador entre paredes de casas.
+Each village rolls its size (`layout.blocks`, from 3 × 3 to 5 × 5 blocks of `layout.block` = 5 columns, with streets of `layout.street` = 1). A strip `edge` of `layout.edge` columns surrounds the grid, and each side opens a street that goes on for `layout.exit` columns into the field, so the village is entered head-on and never locks the player in between walls of houses.
 
-Cada manzana recibe una zona por su **rol** (`zones[].role`):
+Each block gets a zone by its **role** (`zones[].role`):
 
-- `center`: la manzana del medio, la plaza con el mead hall o el templo.
-- `residential` y `park`: el resto, repartido según `share`. Las manzanas del lado de la cámara (fila y columna 0, las de `x`/`y` bajas) son parque con probabilidad `frontPark`.
-- Cada esquina de una rejilla de 3 × 3 o más se recorta con probabilidad `trim`, de modo que el contorno no sale cuadrado. Las calles rodean toda manzana que queda en pie.
-- `layout.shapes` rompe la monotonía: una manzana pierde una esquina de medio lado (`notch`), una fila entera (`shrink`), se traga la calle hacia su vecina de `+x` o `+y` para formar una manzana doble (`merge`) o se parte en dos con un callejón (`split`). Lo que pierde pasa a calle, y la plaza central siempre queda cuadrada.
+- `center`: the middle block, the square with the mead hall or the temple.
+- `residential` and `park`: the rest, shared out by `share`. The blocks on the camera's side (row and column 0, those of low `x`/`y`) are a park with probability `frontPark`.
+- Each corner of a grid of 3 × 3 or more is trimmed with probability `trim`, so that the outline does not come out square. Streets surround every block left standing.
+- `layout.shapes` breaks the monotony: a block loses a corner of half a side (`notch`) or a whole row (`shrink`), swallows the street towards its `+x` or `+y` neighbour to form a double block (`merge`) or is split in two by an alley (`split`). What it loses becomes street, and the central square always stays square.
 
-**Nada tapa una calle.** La cámara mira desde `x`/`y` bajas, así que lo que está en el `-x`/`-y` de una calle se dibuja delante de ella. Toda casilla de manzana cuyo vecino `+x` o `+y` es calle pasa a la zona `verge` (`ZoneRole::Verge`), que solo admite decoración baja (arbustos, rocas, runas, fogatas; altura 1), sin lotes ni árboles. Es también donde más faroles colgantes (`hanging_lantern`) salen, para alumbrar la orilla de las calles; llevan su propio techo `maxPerChunk` (10), fuera de la familia `lights`.
+**Nothing covers a street.** The camera looks from low `x`/`y`, so what is on the `-x`/`-y` side of a street is drawn in front of it. Every block tile whose `+x` or `+y` neighbour is a street goes to the `verge` zone (`ZoneRole::Verge`), which only admits low decoration (bushes, rocks, runes, campfires; height 1), with neither lots nor trees. It is also where most hanging lanterns (`hanging_lantern`) come out, to light the side of the streets; they carry their own `maxPerChunk` limit (10), outside the `lights` family.
 
-## Zonas del contenido
+## Zones of the content
 
-| Zona | Rol | `share` | `greens` | Qué levanta |
+| Zone | Role | `share` | `greens` | What it raises |
 | --- | --- | --- | --- | --- |
-| `center` | center | — | 0,6 | mead hall, templo, santuario, puestos, círculo de runas, herrería, atalaya |
-| `residential` | residential | 3,0 | 1,6 | mezcla de casas, herrería, casa del sanador, puestos |
-| `row` | residential, `uniform` | 1,2 | 1,4 | hileras de un solo tipo de casa |
-| `market` | residential | 0,8 | 1,0 | puesto de mercado, maderería, cantera, herbolario y fundición, mezclados con casas |
-| `workshops` | residential, `uniform` | 0,7 | 1,2 | herrerías o casas del sanador |
-| `green` | park | 1,2 | 2,5 | bosquetes, arbustos, runas |
-| `edge` | edge | — | 0,9 | atalayas, cobertizos, cabañas sueltas |
-| `street` | street | — | 0 | nada (calle) |
-| `verge` | verge | — | 0 | decoración baja |
+| `center` | center | — | 0.6 | mead hall, temple, shrine, stalls, circle of runes, smithy, watchtower |
+| `residential` | residential | 3.0 | 1.6 | mix of houses, smithy, healer's house, stalls |
+| `row` | residential, `uniform` | 1.2 | 1.4 | rows of a single kind of house |
+| `market` | residential | 0.8 | 1.0 | market stall, timber yard, quarry, herbalist and foundry, mixed with houses |
+| `workshops` | residential, `uniform` | 0.7 | 1.2 | smithies or healer's houses |
+| `green` | park | 1.2 | 2.5 | groves, bushes, runes |
+| `edge` | edge | — | 0.9 | watchtowers, sheds, stray cabins |
+| `street` | street | — | 0 | nothing (street) |
+| `verge` | verge | — | 0 | low decoration |
 
-Una zona `uniform` elige una sola vez por manzana, así que hay manzanas que son una hilera de talleres o de casas del mismo tipo; la del mercado elige en cada lote, para que las tiendas de una misma manzana sean distintas.
+A `uniform` zone chooses once per block, so some blocks are a row of workshops or of houses of the same kind; the market one chooses on each lot, so that the shops of a block are different.
 
-## Lotes
+## Lots
 
-`iso::entities::lots::raise_lots` levanta un edificio en cada lote justo después del pase de biomas y antes del WFC, elegido por los pesos `lots` de su zona; si el preferido no cabe, cede al siguiente.
+`iso::entities::lots::raise_lots` raises a building on each lot right after the biome pass and before the WFC, chosen by the `lots` weights of its zone; when the preferred one does not fit, it gives way to the next.
 
-- Un parque levanta un lote en cada casilla de su zona de un mismo color del damero (bosquetes, runas o fogatas), así que sale tupido.
-- `musts` (hoy `market_stall` y `smithy`) son los edificios que todo poblado con sitio levanta al menos una vez, en el lote llano más cercano al centro; el jugador aparece junto a un poblado que los tiene todos.
-- El resto de manzanas, plaza incluida, levanta entre `layout.lots.min` y `layout.lots.max` lotes (2 a 4) de **2×2 casillas** (`Lot.span` = 2), sobre una retícula de dos desde la esquina baja de la manzana, fuera del verge, tocando una calle. El edificio (un modelo de 1×1, de 2×1 o los de 2×2) se pone al fondo del lote (la esquina de mayor `x + y`) y las casillas que deja libres se visten con los pesos `plot` de `settlements.json` (cercas, camas de flores, setas, troncos, rocas, arbustos y algún árbol; el 85 % de las casillas lleva algo). La casilla del frente nunca lleva nada de más de un bloque, para que no tape el edificio. Es menos edificios por manzana, a propósito. Un lote pertenece al chunk de su casilla de fondo, donde está el edificio.
-- Una manzana levanta como mucho **2 tiendas** (`market_stall`, `MAX_SHOPS_PER_BLOCK`): los dos lotes de la manzana con menor hash de ancla son los únicos que pueden elegirla, así que el tope vale igual con cualquier chunk que pregunte. Las manzanas de mercado mezclan casas con los puestos.
-- Con `layout.innerLots`, una manzana de barrio llena después sus casillas interiores del mismo color con una segunda fila de casas que `connect_roads` une a la calle; la plaza se queda solo con el contorno.
-- Antes de colocar nada, la tierra desnuda de las manzanas y su verge pasa a hierba para que ningún lote se quede vacío por la superficie.
+- A park raises a lot on every tile of its zone of one colour of the chequerboard (groves, runes or campfires), so it comes out dense.
+- `musts` (today `market_stall` and `smithy`) are the buildings every village with room raises at least once, on the flat lot nearest the centre; the player appears next to a village that has them all.
+- The other blocks, square included, raise between `layout.lots.min` and `layout.lots.max` lots (2 to 4) of **2×2 tiles** (`Lot.span` = 2), on a grid of two from the block's low corner, off the verge, touching a street. The building (a 1×1 model, a 2×1 one or the 2×2 ones) goes at the back of the lot (the corner of greatest `x + y`), and the tiles it leaves free are dressed with the `plot` weights of `settlements.json` (fences, flower beds, mushrooms, logs, rocks, bushes and the odd tree; 85 % of the tiles carry something). The front tile never carries anything over one block, so that it does not cover the building. That is fewer buildings per block, on purpose. A lot belongs to the chunk of its back tile, where the building is.
+- A block raises **2 shops** at most (`market_stall`, `MAX_SHOPS_PER_BLOCK`): the two lots of the block with the lowest anchor hash are the only ones that can choose it, so the limit holds whichever chunk asks. Market blocks mix houses with the stalls.
+- With `layout.innerLots`, a residential block then fills its inner tiles of the same colour with a second row of houses that `connect_roads` joins to the street; the square keeps only its outline.
+- Before placing anything, the bare earth of the blocks and their verge becomes grass, so that no lot is left empty because of its surface.
 
-Los perfiles ponen a `0` el peso wfc de las casas en todas las zonas: una casa solo existe en un poblado, levantada por un lote. El perfil `wilderness` rige fuera de todo poblado, mantiene los edificios a `0` y multiplica rocas, arbustos, fogatas, runas, bosquetes y palmares, de modo que el campo entre poblados no queda vacío.
+The profiles set the wfc weight of houses to `0` in every zone: a house only exists in a village, raised by a lot. The `wilderness` profile rules outside every village, keeps buildings at `0` and multiplies rocks, bushes, campfires, runes, groves and palm groves, so that the field between villages is not left empty.
 
-## Calles
+## Streets
 
-`iso::paths::pave` convierte en camino toda columna de tierra que `WorldSettlements::streets_over` marca y pone las gradas de sus cuestas. Como el trazado es función de la semilla, una calle cruza de un chunk a otro sin cortes. Después `connect_roads` une lo que tenga `roadAccess`, arrancando con todo camino ya pavimentado dentro de la red: una casa del poblado, que ya toca su calle, no traza nada, y un edificio suelto del campo traza su ramal hasta la calle más cercana del chunk.
+`iso::paths::pave` turns into road every earth column `WorldSettlements::streets_over` marks and lays the stairs of its climbs. As the layout is a function of the seed, a street crosses from one chunk to another without cuts. Then `connect_roads` joins whatever has `roadAccess`, starting with every road already paved inside the network: a village house, which already touches its street, draws nothing, and a stray building in the field draws its branch to the nearest street of the chunk.
 
-## Red entre poblados
+## Network between villages
 
-`WorldSettlements::roads_over` (`settlements/network.rs`) conecta todo el mundo: cada sitio de la rejilla se une a sus vecinos del este y del sur. Un poblado entrega el final de sus cuatro salidas (`Settlement::gates`: oeste, este, norte, sur) y un sitio sin poblado pone un cruce en un punto de su celda. Cada camino sale recto del extremo, se dobla una vez en un punto que sale de la semilla y entra recto en el extremo vecino, de ancho 1. Todo es función pura de la semilla y de las coordenadas, así que dos chunks vecinos pavimentan las mismas columnas en su costura. Al pavimentar, la red se salta la tierra desnuda (`ground`) y el agua: los parches de tierra son pequeños, el camino se corta en un borde y sigue en el otro. Las gradas las pone `place_stairs` como en las calles, sin dobles paralelas.
+`WorldSettlements::roads_over` (`settlements/network.rs`) connects the whole world: each site of the grid joins its east and south neighbours. A village offers the end of its four exits (`Settlement::gates`: west, east, north, south), and a site without a village puts a crossing at a point of its cell. Each road leaves its end straight, bends once at a point that comes from the seed and enters the neighbouring end straight, with a width of 1. Everything is a pure function of the seed and the coordinates, so two neighbouring chunks pave the same columns at their seam. When paving, the network skips bare earth (`ground`) and water: the earth patches are small, and the road stops at one edge and goes on at the other. The stairs are laid by `place_stairs` as in the streets, without parallel doubles.
 
-## Vegetación
+## Vegetation
 
-Dentro de un poblado los árboles no vienen del bioma: el pase de biomas se salta toda columna cubierta por un asentamiento y `iso::entities::greenery::plant_greens` siembra la vegetación después de que los edificios están en pie. Las reglas comunes viven en el bloque `greens` de `settlements.json` y la densidad por zona en el `greens` de cada zona.
+Inside a village the trees do not come from the biome: the biome pass skips every column covered by a settlement, and `iso::entities::greenery::plant_greens` sows the vegetation once the buildings stand. The common rules live in the `greens` block of `settlements.json` and the density per zone in each zone's `greens`.
 
-**El patio.** Cada edificio (todo blueprint con `roadAccess`) tira `patio.chance` (0,85) y cuelga entre `patio.min` y `patio.max` (2 a 4) plantas de su **parte trasera**, siguiendo su eje hasta `patio.reach` (2) columnas. La altura en pantalla baja al crecer `x + y`, así que la fachada mira hacia las columnas de menor `x` y menor `y` y la trasera es `+x`, `+y`: el patio queda detrás de la casa, nunca entre ella y la cámara. Una proporción `patio.groveChance` (0,18) de esas plantas es un bosquete de 2 × 2. La especie sale siempre del bioma de debajo.
+**The yard.** Each building (every blueprint with `roadAccess`) rolls `patio.chance` (0.85) and hangs between `patio.min` and `patio.max` (2 to 4) plants from its **back side**, following its axis up to `patio.reach` (2) columns. Height on screen goes down as `x + y` grows, so the facade looks towards the columns of lower `x` and lower `y` and the back is `+x`, `+y`: the yard stays behind the house, never between it and the camera. A share `patio.groveChance` (0.18) of those plants is a 2 × 2 grove. The species always comes from the biome underneath.
 
-**El esparcido.** El resto del suelo libre lo llena `iso::grid::PoissonScatter`: el mundo se corta en bloques, cada bloque ofrece una columna candidata y una prioridad derivadas de sus propias coordenadas, y una candidata se mantiene si ninguna más fuerte cae dentro del radio. El radio vale `tight` (2) pegado a una pared, `spacing` (6) a partir de `far` (9) columnas de todo edificio e interpola entre ambos; la densidad de la zona lo divide. Las columnas del despeje delantero (`front`, 2 columnas en diagonal decreciente desde cada celda de edificio) se rechazan, así que nada crece delante de una puerta.
+**The scatter.** The rest of the free ground is filled by `iso::grid::PoissonScatter`: the world is cut into blocks, each block offers a candidate column and a priority derived from its own coordinates, and a candidate stays when no stronger one falls inside the radius. The radius is `tight` (2) right against a wall, `spacing` (6) from `far` (9) columns off every building, and interpolates between both; the zone's density divides it. The columns of the front clearing (`front`, 2 columns on a decreasing diagonal from each building cell) are rejected, so nothing grows in front of a door.
 
-Cada columna se decide sola, sin lista de muestras activas y sin mirar a los vecinos, por lo que el esparcido es el mismo mire el chunk a quien mire. El precio es que las muestras son máximos locales de prioridad y salen algo más ralas que un Poisson empaquetado; la densidad se compensa en el contenido, no en el código.
+Each column decides on its own, without a list of active samples and without looking at its neighbours, so the scatter is the same whichever chunk looks at it. The price is that samples are local maxima of priority and come out somewhat sparser than a packed Poisson; density is made up for in the content, not in the code.
 
-## Límites
+## Limits
 
-- Los techos `maxPerChunk` son por chunk y los lotes no los consultan, así que un poblado a caballo de dos chunks puede repetir un edificio único.
-- `connect_roads` no conoce las zonas, y una calle que cruza un desnivel de más de un bloque no lo salva.
-- Un poblado en pendiente reparte sus edificios por niveles, porque el WFC exige elevación uniforme por huella.
+- The `maxPerChunk` limits are per chunk and lots do not consult them, so a village straddling two chunks may repeat a unique building.
+- `connect_roads` does not know about zones, and a street that crosses a drop of more than one block does not bridge it.
+- A village on a slope spreads its buildings over levels, because the WFC requires a uniform elevation per footprint.
