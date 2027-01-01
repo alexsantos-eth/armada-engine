@@ -10,6 +10,7 @@ use crate::controls::{self, Action};
 use crate::game::Game;
 use crate::gui::{Route, draw_hud, push_hud_update};
 use crate::loops::clock::{FrameClock, frame_timestamp_seconds};
+use crate::rendering::scene_material::SceneMaterial;
 
 /// Whether the mouse or a finger is down on the HUD's action button.
 fn action_pressed(layout: &crate::ui::HudLayout) -> bool {
@@ -173,7 +174,8 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
             .paint_glow(&lamps, &panes, light_view, game.fire_response);
 
         let after_collect = get_time();
-        draw_sorted(&mut game.atlas, game.material.as_ref(), &mut game.draws);
+        let scene_material = game.material.as_ref().map(SceneMaterial::material);
+        draw_sorted(&mut game.atlas, scene_material, &mut game.draws);
         game.draw_clouds(frame_ms, &view.projection);
         game.draw_light_shafts(frame_ms, effective_phase, grade.sun, &view.projection);
         let marks_in_scene = game.menu_open() || game.menu_blur > 0.0 || game.mode_choice.is_some();

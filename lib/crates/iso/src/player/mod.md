@@ -30,8 +30,7 @@ The functions, methods and constants this domain exports, with their signature a
 - [`get_dust_column`](dust.rs) — The column a voxel of dust at `point` (on the ground, in columns) is drawn with, for feet at `feet`.
   - Signature: `pub fn get_dust_column( point: GridPoint, feet: GridPoint, level: f64, top_at: impl Fn(i32, i32) -> Option<f64>, ) -> DustColumn {`
 
-- [`voxel_faces`](dust.rs) — A small voxel standing on the ground, `size` tiles wide, its bottom centred on a point: its top.
-  - Signature: `pub fn voxel_faces(size: f64, tile_width: f64, tile_height: f64, box_height: f64) -> VoxelFaces {`
+- `VoxelFaces` and `voxel_faces` are the engine's (`iso_engine_core::projection`), re-exported here for the dust.
 
 - [`jet_nozzle`](dust.rs) — Where a jetpack's nozzles are, in columns from the feet, on the back of a player drawn in `facing`.
   - Signature: `pub fn jet_nozzle(facing: usize, facings: usize) -> GridPoint {`

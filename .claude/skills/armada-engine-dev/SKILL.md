@@ -36,7 +36,7 @@ When writing, reviewing or refactoring **any Rust code** (`.rs`, `Cargo.toml`, b
 
 ## Architecture
 
-Two crates, in `lib/`, over the isometric engine (`engine/`, a submodule of the repo `iso-engine`; `git submodule update --init` before compiling). `iso` re-exports the engine: `grid`, `paths`, `projection`, `simulation`, `det_math`, `water` and almost all of `terrain`, `lighting`, `scene_order`, `assets` and `camera` live in `engine/crates/iso-engine-core`. The client also uses `iso_engine` (`engine/crates/iso-engine`), which draws: the last pass over the scene (`presentation`), lamps and windows (`lights`), and the tests with OpenGL (`gpu`). A change there goes in a PR of `iso-engine`, and then the submodule is moved here; to adjust a value from the game, its `…Config` is used.
+Two crates, in `lib/`, over the isometric engine (`engine/`, a submodule of the repo `iso-engine`; `git submodule update --init` before compiling). `iso` re-exports the engine: `grid`, `paths`, `projection`, `simulation`, `det_math`, `water` and almost all of `terrain`, `lighting`, `scene_order`, `assets` and `camera` live in `engine/crates/iso-engine-core`. The client also uses `iso_engine` (`engine/crates/iso-engine`), which draws: the atlas and the queue of sprites (`sprites`), the last pass over the scene (`presentation`), lamps and windows (`lights`), and the tests with OpenGL (`gpu`). A change there goes in a PR of `iso-engine`, and then the submodule is moved here; to adjust a value from the game, its `…Config` is used.
 
 ```text
 lib/
