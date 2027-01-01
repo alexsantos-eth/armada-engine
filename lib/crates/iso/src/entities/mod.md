@@ -189,10 +189,9 @@ The functions, methods and constants this domain exports, with their signature a
 
 ### `wfc.rs`
 
-#### Functions and methods
+The solver, its rules and their JSON are the engine's, [`wfc`](../../../../../engine/crates/iso-engine-core/src/wfc/mod.md). What is here tells it about Armada: `EntityBlueprint` implements its `Blueprint` (surfaces per cell, the extra ones of the anchor, and no characters), and the zones of the villages are its multipliers.
 
-- [`weight_of`](wfc.rs) — The weight of `blueprint`, or `0.0` when the content does not list it (it never grows).
-  - Signature: `pub fn weight_of(&self, blueprint: &str) -> f64 {`
+#### Functions and methods
 
 - [`parse_wfc`](wfc.rs) — Parses and validates the wfc content against the entity catalog it references, and against the biomes (when given) to require a weight for each blueprint no biome claims.
   - Signature: `pub fn parse_wfc( json: &str, entities: &EntityCatalog, biomes: Option<&crate::biomes::catalog::BiomeCatalog>, ) -> Result<WfcCatalog, WfcError> {`
@@ -209,28 +208,19 @@ The functions, methods and constants this domain exports, with their signature a
 
 - [`WfcContent::in_settlements`](wfc.rs) — The same content, with the settlement field whose zones reshape the weights.
   - Signature: `pub fn in_settlements(mut self, settlements: Option<&'a WorldSettlements>) -> Self {`
-- [`WfcSolve::is_done`](wfc.rs) — Whether the solve has finished.
-  - Signature: `pub fn is_done(&self) -> bool {`
-- [`WfcSolve::advance`](wfc.rs) — Does the next unit of work with the inputs `new` was given; returns whether the solve is done.
-  - Signature: `pub fn advance( &mut self, columns: &[TerrainColumn], catalog: &EntityCatalog, content: WfcContent<'_>, claimed: &[bool], ) -> bool {`
-- [`WfcSolve::finish`](wfc.rs) — The entities the solve grew, in column order, standing in `placed`.
-  - Signature: `pub fn finish( self, columns: &[TerrainColumn], catalog: &EntityCatalog, placed: &mut SpatialIndex<Entity>, ) -> Vec<Entity> {`
-
-#### Constants
-
-- [`WFC_SCHEMA_VERSION`](wfc.rs) — The schema version of the wfc content this validator accepts.
-  - Declaration: `pub const WFC_SCHEMA_VERSION: u32 = 2;`
+- [`WfcContent::input`](wfc.rs) — What the engine's solver reads to fill `columns` with `catalog`. It is the same in every step.
+  - Signature: `pub fn input<'b>( self, columns: &'b [TerrainColumn], catalog: &'b EntityCatalog, ) -> WfcInput<'b, EntityBlueprint> {`
+- [`begin_wfc`](wfc.rs) — The solve of `columns` around what is `placed`, without the blueprints the biomes have `claimed`. `PlacementPass` advances it a step at a time.
+  - Signature: `pub fn begin_wfc( columns: &[TerrainColumn], catalog: &EntityCatalog, content: WfcContent<'_>, claimed: &[bool], placed: &SpatialIndex<Entity>, ) -> WfcSolve {`
+- [`raise_grown`](wfc.rs) — Turns what a solve grew into entities standing in `placed`, in the same order.
+  - Signature: `pub fn raise_grown( grown: &[Grown], catalog: &EntityCatalog, placed: &mut SpatialIndex<Entity>, ) -> Vec<Entity> {`
 
 #### Types
 
 - [`WfcContent`](wfc.rs) — What the solver reads besides the terrain: the weights, the settlement zones that reshape them per column.
   - Declaration: `pub struct WfcContent<'a> { pub wfc: &'a WfcCatalog, pub settlements: Option<&'a WorldSettlements>, pub seed: u64, }`
 
-- [`WfcCatalog`](wfc.rs) — The validated wfc content: `emptyWeight` (how much "nothing grows here" weighs against a blueprint), the weights per blueprint, `families` (groups that share a limit: `mead_hall` joins `mead_hall_x`/`mead_hall_y`) and `maxPerChunk` (limit per chunk, indexed by family or blueprint id). Blueprints no biome claims must appear in `weights`, or they would silently be missing from the world.
-  - Declaration: `pub struct WfcCatalog { pub schema_version: u32, pub empty_weight: f64, pub weights: HashMap<String, f64>, pub families: HashMap<String, Vec<String>>, pub max_per_chunk: HashMap<String, f64>, }`
-
-- [`WfcError`](wfc.rs) — Everything the wfc content can declare wrong: unsupported schema, unreadable JSON, `emptyWeight` or weights not positive, a `blueprint` the entity catalog does not have, an unclaimed blueprint nobody weighs, limit keys that match nothing, limits under 1, empty families, blueprints repeated between families or families that clash with a blueprint.
-  - Declaration: `pub enum WfcError { ... }`
+- `WfcCatalog`, `WfcError` and `WfcSolve` — The engine's `WfcRules`, `WfcError` and `WfcSolve`. Blueprints no biome claims must appear in `weights`, or they would silently be missing from the world. `families` are groups that share a limit: `mead_hall` joins `mead_hall_x` and `mead_hall_y`.
 
 ### `validation.rs`
 

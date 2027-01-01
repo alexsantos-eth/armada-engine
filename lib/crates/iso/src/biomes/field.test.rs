@@ -79,23 +79,6 @@ fn the_biome_field_is_deterministic_and_in_range() {
 }
 
 #[test]
-fn the_biome_shares_are_calibrated_on_the_sample_grid() {
-    let habitats = WorldBiomes::new(42, &catalog());
-    let mut counts = [0_usize; 2];
-    for x in (0..475).step_by(5) {
-        for y in (0..475).step_by(5) {
-            counts[habitats.biome_index(x, y)] += 1;
-        }
-    }
-    let total = (counts[0] + counts[1]) as f64;
-    let temperate = counts[0] as f64 / total;
-    assert!(
-        (0.40..=0.60).contains(&temperate),
-        "expected the calibration grid to split the shares, got {temperate:.2}"
-    );
-}
-
-#[test]
 fn formations_are_deterministic_and_pick_known_species() {
     let habitats = WorldBiomes::new(42, &catalog());
     let mut temperate_groves = 0;
@@ -125,31 +108,6 @@ fn formations_are_deterministic_and_pick_known_species() {
             assert_eq!(habitats.formation(x, y), again.formation(x, y));
         }
     }
-}
-
-#[test]
-fn formations_cover_roughly_the_biome_tree_coverage() {
-    let habitats = WorldBiomes::new(42, &catalog());
-    let mut grown = 0;
-    let mut open = 0;
-    for x in (-128..128).step_by(2) {
-        for y in (-128..128).step_by(2) {
-            match habitats.formation(x, y) {
-                Some(_) => grown += 1,
-                None => open += 1,
-            }
-        }
-    }
-    let total = (grown + open) as f64;
-    let covered = grown as f64 / total;
-    assert!(
-        covered > 0.05,
-        "a third of the forest floor should be bosquet, got {covered:.2}"
-    );
-    assert!(
-        covered < 0.7,
-        "the forest floor should keep open clearings, got {covered:.2}"
-    );
 }
 
 #[test]

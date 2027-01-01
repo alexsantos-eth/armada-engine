@@ -29,7 +29,6 @@ fn shipped_wfc_content_validates_against_entities_and_biomes() {
         Some(&biomes),
     )
     .expect("the shipped wfc content validates");
-    assert_eq!(wfc.schema_version, 2);
     assert_eq!(
         wfc.weights.len(),
         219,

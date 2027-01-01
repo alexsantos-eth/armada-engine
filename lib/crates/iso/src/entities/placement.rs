@@ -107,7 +107,7 @@ enum PassStage {
     Blueprint(usize),
     Lots,
     /// The wfc solve, started on the first step of the stage.
-    Wfc(Option<Box<(crate::entities::wfc::WfcSolve, Vec<bool>)>>),
+    Wfc(Option<Box<crate::entities::wfc::WfcSolve>>),
     Greens,
     Done,
 }
@@ -261,7 +261,7 @@ impl PlacementPass {
         catalog: &EntityCatalog,
         content: PlacementContent<'_>,
     ) {
-        use crate::entities::wfc::{WfcContent, WfcSolve, claimed_by_biomes};
+        use crate::entities::wfc::{WfcContent, begin_wfc, claimed_by_biomes, raise_grown};
         let Some(wfc) = content.wfc else {
             self.stage = PassStage::Greens;
             return;
@@ -271,20 +271,22 @@ impl PlacementPass {
             return;
         };
         let running = solve.get_or_insert_with(|| {
-            Box::new((
-                WfcSolve::new(columns, catalog, wfc_content, &self.placed),
-                claimed_by_biomes(catalog, content.biomes),
+            let claimed = claimed_by_biomes(catalog, content.biomes);
+            Box::new(begin_wfc(
+                columns,
+                catalog,
+                wfc_content,
+                &claimed,
+                &self.placed,
             ))
         });
-        let (solve, claimed) = &mut **running;
-        if solve.advance(columns, catalog, wfc_content, claimed) {
+        if running.advance(wfc_content.input(columns, catalog)) {
             let PassStage::Wfc(Some(running)) =
                 std::mem::replace(&mut self.stage, PassStage::Greens)
             else {
                 return;
             };
-            let (solve, _) = *running;
-            let mut grown = solve.finish(columns, catalog, &mut self.placed);
+            let mut grown = raise_grown(&running.finish(), catalog, &mut self.placed);
             self.entities.append(&mut grown);
         }
     }
