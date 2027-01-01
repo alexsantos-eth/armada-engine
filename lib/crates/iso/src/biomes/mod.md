@@ -39,6 +39,8 @@ The functions, methods and constants this domain exports, with their signature a
 
 ### `field.rs`
 
+The noise (`NoiseField`), the groves (`VariantPicker`) and the calibration (`quantile`, `sorted_samples`) belong to the engine, `iso_engine_core::terrain`.
+
 #### Functions and methods
 
 - [`new`](field.rs) — Builds the biome field for `biomes`, calibrating the cuts between zones so that the `share`s hold on average over the measuring grid.

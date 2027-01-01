@@ -44,6 +44,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: true
       - name: Rust toolchain (from lib/rust-toolchain.toml) 🦀
         run: rustup toolchain install --no-self-update
       - name: Check formatting (cargo fmt) 🎨
@@ -63,6 +65,8 @@ jobs:
             args: --workspace --target wasm32-unknown-unknown
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: true
       - name: System libraries (ALSA for audio) 🔊
         if: matrix.name == 'native'
         run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends libasound2-dev
@@ -84,6 +88,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          submodules: true
           # The checkout is the PR's merge commit: its first parent is the base.
           fetch-depth: 2
       - name: Pick the tests to run 🎯
@@ -128,6 +133,8 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: true
       - name: Rust toolchain (from lib/rust-toolchain.toml) 🦀
         run: rustup toolchain install --no-self-update
       - uses: Swatinem/rust-cache@v2

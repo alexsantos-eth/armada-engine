@@ -9,12 +9,14 @@ on:
     branches: [iso-rust]
     paths:
       - "lib/**"
+      - "engine"
       - ".github/workflows/deploy-cloudflare.yml"
       - "wrangler.jsonc"
   pull_request:
     branches: [iso-rust]
     paths:
       - "lib/**"
+      - "engine"
       - ".github/workflows/deploy-cloudflare.yml"
       - "wrangler.jsonc"
 
@@ -45,6 +47,8 @@ jobs:
           fi
       - uses: actions/checkout@v4
         if: steps.gate.outputs.ready == 'true'
+        with:
+          submodules: true
       - name: Rust toolchain (from lib/rust-toolchain.toml) 🦀
         if: steps.gate.outputs.ready == 'true'
         run: rustup toolchain install --no-self-update

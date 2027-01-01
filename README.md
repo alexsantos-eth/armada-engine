@@ -26,8 +26,9 @@ The hero walks, runs, jumps (double jump with a flip), swims, climbs and can put
 
 | Component | Version |
 |-----------|---------|
-| **Game (iso-core)** | **0.197.3** |
-| Graphics-free domain (`iso`) | 0.32.1 |
+| **Game (iso-core)** | **0.198.0** |
+| Graphics-free domain (`iso`) | 0.33.0 |
+| Isometric engine (`iso-engine`) | 0.1.0 |
 | Graphics / window | Macroquad 0.4.16 |
 | Language | Rust 1.99.1 (edition 2024) |
 
@@ -112,6 +113,14 @@ xvfb-run -s "-screen 0 1200x800x24" scripts/run-scene.sh scenes/pr-village.json 
 
 Full guide in [`lib/docs/TESTBED.md`](lib/docs/TESTBED.md).
 
+### The engine
+
+The isometric engine lives in its own repo, [`iso-engine`](https://github.com/alexsantos-eth/iso-engine), linked as a submodule in `engine/`. Without it the game does not compile:
+
+```bash
+git submodule update --init   # the first time, and when a PR moves the engine's version
+```
+
 ### Quality
 
 ```bash
@@ -130,6 +139,7 @@ Every PR into `iso-rust` goes through `CI` (fmt, native and wasm32 clippy, tests
 armada-engine/
 ├── README.md                 # this showcase
 ├── wrangler.jsonc            # web deployment (Cloudflare)
+├── engine/                   # submodule iso-engine: the isometric engine, in its own repo
 ├── lib/                      # the game (Rust + Macroquad)
 │   ├── Cargo.toml            # workspace; package iso-core
 │   ├── src/                  # client: app, game, player, terrain, rendering, lighting, ui, gui, npc, shop, space, maker, touch…

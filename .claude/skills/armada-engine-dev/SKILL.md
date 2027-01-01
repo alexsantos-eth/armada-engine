@@ -36,13 +36,13 @@ When writing, reviewing or refactoring **any Rust code** (`.rs`, `Cargo.toml`, b
 
 ## Architecture
 
-Two crates, in `lib/`:
+Two crates, in `lib/`, over the isometric engine (`engine/`, a submodule of the repo `iso-engine`; `git submodule update --init` before compiling). `iso` re-exports the engine: `grid`, `paths`, `projection`, `simulation`, `det_math`, `water` and almost all of `terrain`, `lighting`, `scene_order`, `assets` and `camera` live in `engine/crates/iso-engine-core`. A change there goes in a PR of `iso-engine`, and then the submodule is moved here; to adjust a value from the game, its `…Config` is used.
 
 ```text
 lib/
   crates/iso/    # `iso`: portable domain. No Macroquad, GPU, browser or files.
-    src/{grid,paths,projection,camera,time,simulation,terrain,biomes,entities,settlements,
-         npc,world,lighting,scene_order,water,wind,services}/
+    src/{camera,time,terrain,biomes,entities,settlements,
+         npc,world,lighting,scene_order,wind,services}/
     tests/        # only contracts that cross modules and the fixture (contracts.json)
   src/           # `iso-core`: the client. `main.rs` is only an entry: it declares the domains and enters through `app::run`.
     app, assets, controls, effects, game, gui, lighting, loops, npc, perf, player, rendering, save, services, terrain, touch, water/

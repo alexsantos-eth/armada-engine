@@ -14,6 +14,16 @@ blocks between lines. Only one-line rustdoc (`///`) above a constant, function,
 method, type, field or variant. Implementation details and decisions live in the
 `mod.md` of their domain, not next to the code.
 
+## The engine
+
+The isometric engine is another repo, `iso-engine`, linked as a git submodule in `engine/`. It holds what
+would serve any isometric game (grid, projection, terrain, shadows, water, drawing order…), with
+its own checks. `iso` re-exports it, so the game still imports `iso::grid` or `iso::terrain`.
+
+- A change to the engine goes first in a PR of `iso-engine`; then an Armada PR moves the submodule to that commit.
+- What names a concrete biome, item, sprite or animal belongs to the game and does not enter the engine.
+- A value the game wants different is passed through the engine's configuration (`…Config`); the code is not copied.
+
 ## Two crates, two responsibilities
 
 The `lib/` workspace holds two crates that are different on purpose:
@@ -40,8 +50,8 @@ of truth can be kept without crossing that dependency boundary.
 ## Domains and modules
 
 Organise by responsibility, not by technical kind or by screen. The domain that
-owns something holds its types, rules and tests: for example `terrain`,
-`world`, `player`, `lighting` or `water` in `crates/iso/src/`; and a view such as
+owns something holds its types, rules and tests: for example
+`world`, `player`, `settlements` or `biomes` in `crates/iso/src/`; and a view such as
 `terrain`, `lighting` or `player` in the client.
 
 - Create a folder when a responsibility has more than one file or an

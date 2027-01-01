@@ -11,6 +11,7 @@ This document defines the limits, contracts and practices of the implementation 
 ## Structure and dependencies
 
 ```text
+engine/           # submodule `iso-engine`: the isometric engine, with nothing of Armada's own
 lib/
   crates/iso/     # crate `iso`: portable domain, without Macroquad
   src/            # crate `iso-core`: Macroquad client, binary and adapters
@@ -22,7 +23,7 @@ lib/
   scripts/        # utilities for the atlas, the icon, native execution and scene runs
 ```
 
-The dependency rule is `iso-core → iso`. `iso` imports neither Macroquad, browser, audio nor files of the scene; the client may use types and decisions of the domain, but the domain does not know about sprites, textures or screen resolution. When a rule needs tests without a GPU or a browser, it normally belongs to the domain. The exact structure of folders and files is that of [File structure](FILE_STRUCTURE.md).
+The dependency rule is `iso-core → iso → iso-engine-core`. The engine (`engine/`, a git submodule with its own repo, versions and checks) knows nothing of Armada: neither its catalogs, nor its sprites, nor its rules. Each setting of the engine has its default value and a configuration to change it from the game. `iso` imports neither Macroquad, browser, audio nor files of the scene; the client may use types and decisions of the domain, but the domain does not know about sprites, textures or screen resolution. When a rule needs tests without a GPU or a browser, it normally belongs to the domain. The exact structure of folders and files is that of [File structure](FILE_STRUCTURE.md).
 
 Each domain folder with a public API keeps a `mod.md` catalog in English with its functions, methods and constants: it is the reference of what each module does and where it lives. The update policy (when the code changes its `mod.md` is updated in the same change) lives in [File structure](FILE_STRUCTURE.md), and in short:
 
@@ -33,7 +34,11 @@ Each domain folder with a public API keeps a `mod.md` catalog in English with it
 
 Portable domain, crate `iso`:
 
-- [assets](../crates/iso/src/assets/mod.md), [biomes](../crates/iso/src/biomes/mod.md), [building](../crates/iso/src/building/mod.md), [camera](../crates/iso/src/camera/mod.md), [combat](../crates/iso/src/combat/mod.md), [debris](../crates/iso/src/debris/mod.md), [drops](../crates/iso/src/drops/mod.md), [economy](../crates/iso/src/economy/mod.md), [entities](../crates/iso/src/entities/mod.md), [grid](../crates/iso/src/grid/mod.md), [guide](../crates/iso/src/guide/mod.md), [harvest](../crates/iso/src/harvest/mod.md), [inventory](../crates/iso/src/inventory/mod.md), [items](../crates/iso/src/items/mod.md), [lighting](../crates/iso/src/lighting/mod.md), [maker](../crates/iso/src/maker/mod.md), [npc](../crates/iso/src/npc/mod.md), [paths](../crates/iso/src/paths/mod.md), [player](../crates/iso/src/player/mod.md), [projection](../crates/iso/src/projection/mod.md), [scene_order](../crates/iso/src/scene_order/mod.md), [services](../crates/iso/src/services/mod.md), [settlements](../crates/iso/src/settlements/mod.md), [simulation](../crates/iso/src/simulation/mod.md), [terrain](../crates/iso/src/terrain/mod.md), [testbed](../crates/iso/src/testbed/mod.md), [time](../crates/iso/src/time/mod.md), [water](../crates/iso/src/water/mod.md), [wind](../crates/iso/src/wind/mod.md), [world](../crates/iso/src/world/mod.md)
+- [assets](../crates/iso/src/assets/mod.md), [biomes](../crates/iso/src/biomes/mod.md), [building](../crates/iso/src/building/mod.md), [camera](../crates/iso/src/camera/mod.md), [combat](../crates/iso/src/combat/mod.md), [debris](../crates/iso/src/debris/mod.md), [drops](../crates/iso/src/drops/mod.md), [economy](../crates/iso/src/economy/mod.md), [entities](../crates/iso/src/entities/mod.md), [guide](../crates/iso/src/guide/mod.md), [harvest](../crates/iso/src/harvest/mod.md), [inventory](../crates/iso/src/inventory/mod.md), [items](../crates/iso/src/items/mod.md), [lighting](../crates/iso/src/lighting/mod.md), [maker](../crates/iso/src/maker/mod.md), [npc](../crates/iso/src/npc/mod.md), [player](../crates/iso/src/player/mod.md), [scene_order](../crates/iso/src/scene_order/mod.md), [services](../crates/iso/src/services/mod.md), [settlements](../crates/iso/src/settlements/mod.md), [terrain](../crates/iso/src/terrain/mod.md), [testbed](../crates/iso/src/testbed/mod.md), [time](../crates/iso/src/time/mod.md), [wind](../crates/iso/src/wind/mod.md), [world](../crates/iso/src/world/mod.md)
+
+Isometric engine, repo [`iso-engine`](https://github.com/alexsantos-eth/iso-engine) linked as a submodule in `engine/`; `iso` re-exports it, so in the game they are still `iso::grid`, `iso::terrain`, etc.:
+
+- [assets](../../engine/crates/iso-engine-core/src/assets/mod.md), [camera](../../engine/crates/iso-engine-core/src/camera/mod.md), [det_math](../../engine/crates/iso-engine-core/src/det_math/mod.md), [grid](../../engine/crates/iso-engine-core/src/grid/mod.md), [lighting](../../engine/crates/iso-engine-core/src/lighting/mod.md), [paths](../../engine/crates/iso-engine-core/src/paths/mod.md), [projection](../../engine/crates/iso-engine-core/src/projection/mod.md), [scene_order](../../engine/crates/iso-engine-core/src/scene_order/mod.md), [simulation](../../engine/crates/iso-engine-core/src/simulation/mod.md), [terrain](../../engine/crates/iso-engine-core/src/terrain/mod.md), [water](../../engine/crates/iso-engine-core/src/water/mod.md)
 
 Macroquad client, crate `iso-core`:
 

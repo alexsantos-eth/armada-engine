@@ -35,8 +35,8 @@ The functions, methods and constants this domain exports, with their signature a
 
 #### Constants
 
-- [`TICKS_PER_SECOND`](clock.rs) — The base rate of the logical clock in ticks per second.
-  - Declaration: `pub const TICKS_PER_SECOND: u64 = 20;`
+- [`TICKS_PER_SECOND`](clock.rs) — Ticks per second of the logical clock (20): it is the rate of the engine's fixed step, re-exported.
+  - Declaration: `pub use iso_engine_core::simulation::TICKS_PER_SECOND;`
 
 - [`TICKS_PER_DAY`](clock.rs) — How many logical ticks make up a game day.
   - Declaration: `pub const TICKS_PER_DAY: u64 = 20 * 60 * TICKS_PER_SECOND;`

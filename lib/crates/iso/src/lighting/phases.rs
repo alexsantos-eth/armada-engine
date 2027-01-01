@@ -1,5 +1,5 @@
-use super::shadow::ShadowProjection;
 use crate::time::face_minute;
+use iso_engine_core::lighting::ShadowProjection;
 
 /// A phase's sun and how strongly its shadows read.
 #[derive(Clone, Copy, Debug, PartialEq)]

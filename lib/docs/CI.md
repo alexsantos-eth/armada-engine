@@ -20,6 +20,9 @@ Tests do not run on WebAssembly: `wasm32-unknown-unknown` has no runner without
 code that only compiles for the web (`#[cfg(target_arch = "wasm32")]`) still compiles and links
 just as in the deployment.
 
+The engine (`engine/`) is a submodule: the checkouts that compile carry `submodules: true`. Its tests, its
+coverage and its docs are validated by the CI of its own repo; here they do not count for `COVERAGE_MIN`.
+
 ## Which tests run
 
 `tests` and `Coverage` do not run everything on every PR:
@@ -28,7 +31,7 @@ just as in the deployment.
 - **PR into `iso-rust`:** only the tests of the modules whose `.rs` (or `.test.rs`) it changes. The script `.github/scripts/select-tests.sh` turns `lib/src/a/b.rs` into the filter `a::b::` (a `mod.rs` stands for its folder). If it touches client code (`lib/src/`), it also adds `rendering::gpu_check`, the only test that plays whole scenes.
 - **`full-test` label:** with it the PR runs every test (adding or removing the label runs CI again).
 - **Every push to `iso-rust` (each merge):** every test and the coverage floor.
-- **Everything also runs** when the PR touches `main.rs`, `lib.rs`, `build.rs`, `lib/data/`, `lib/assets/`, `lib/content/`, the `iso` integration tests or these workflows. Docs, scenes, scripts and version bumps (`Cargo.toml`/`Cargo.lock`) do not trigger tests.
+- **Everything also runs** when the PR moves the engine (`engine`, the submodule) or touches `main.rs`, `lib.rs`, `build.rs`, `lib/data/`, `lib/assets/`, `lib/content/`, the `iso` integration tests or these workflows. Docs, scenes, scripts and version bumps (`Cargo.toml`/`Cargo.lock`) do not trigger tests.
 - **Coverage on a PR without the label:** measures only those tests: the table of changed files still appears, but there is no workspace figure and no floor. The floor (`COVERAGE_MIN`) is only enforced with `full-test` and on `iso-rust`.
 
 To try the selection locally: `printf '%s\n' lib/src/game/frame.rs | .github/scripts/select-tests.sh -`.

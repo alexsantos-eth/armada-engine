@@ -1,14 +1,2 @@
-pub mod appearance;
-pub mod columns;
-pub mod connection_mask;
-pub mod corner_mask;
-pub mod generation;
-pub mod noise;
-pub mod stairs;
-
-pub use appearance::*;
-pub use columns::*;
-pub use connection_mask::*;
-pub use corner_mask::*;
-pub use generation::*;
-pub use stairs::*;
+pub use iso_engine_core::terrain::DEFAULT_SEED as WORLD_SEED;
+pub use iso_engine_core::terrain::*;

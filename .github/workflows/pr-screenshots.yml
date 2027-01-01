@@ -12,6 +12,7 @@ on:
     types: [opened, synchronize, reopened, ready_for_review, closed]
     paths:
       - "lib/**"
+      - "engine"
       - ".github/workflows/pr-screenshots.yml"
       - ".github/scripts/*pr-screenshots.sh"
       - ".github/scripts/select-pr-scenes.sh"
@@ -32,6 +33,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          submodules: true
           # The checkout is the PR's merge commit: its first parent is the base, so two commits
           # are enough for the selector's diff and the full history is not downloaded.
           fetch-depth: 2
