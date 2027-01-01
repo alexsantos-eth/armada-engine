@@ -29,7 +29,7 @@ jobs:
           fetch-depth: 1
           sparse-checkout: .github/scripts
           sparse-checkout-cone-mode: false
-      - name: Título del PR 🏷️
+      - name: PR title 🏷️
         env:
           TITLE: ${{ github.event.pull_request.title }}
         run: .github/scripts/check-pr-format.sh title "$TITLE"

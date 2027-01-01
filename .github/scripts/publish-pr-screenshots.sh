@@ -51,16 +51,16 @@ done
 
 {
   echo '<!-- pr-screenshots -->'
-  echo "### 📸 Capturas del juego · \`$short\`"
+  echo "### 📸 Game screenshots · \`$short\`"
   echo
-  echo "Solo las escenas ligadas al código que cambia este PR (\`.github/pr-screenshots-map.txt\` más las escenas que añade o cambia), corridas con \`--scene\` en Linux (Xvfb). [Corrida y artefacto]($run_url)"
+  echo "Only the scenes tied to the code this PR changes (\`.github/pr-screenshots-map.txt\` plus the scenes it adds or changes), run with \`--scene\` on Linux (Xvfb). [Run and artifact]($run_url)"
   echo
-  echo '| Escena | Resultado | Capturas | Tiempo | Notas |'
+  echo '| Scene | Result | Shots | Time | Notes |'
   echo '| --- | --- | --- | --- | --- |'
   cat "$shots/summary.md"
   echo
   if [[ -z "$published" ]]; then
-    echo "> ⚠️ No se pudieron subir las imágenes a la rama \`$branch\`; están en el artefacto de la corrida."
+    echo "> ⚠️ The images could not be pushed to the \`$branch\` branch; they are in the run artifact."
   else
     for dir in "$shots"/*/; do
       scene="$(basename "$dir")"

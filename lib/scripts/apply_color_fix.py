@@ -1,19 +1,18 @@
 #!/usr/bin/env python3
 """
-Descarga mq_js_bundle.js de miniquad y le aplica un parche para forzar
-colorSpace: "srgb" al crear el contexto WebGL/WebGL2.
+Downloads miniquad's mq_js_bundle.js and patches it to force colorSpace: "srgb" when it
+creates the WebGL/WebGL2 context.
 
-Esto evita que macOS (pantallas Retina / P3) expanda los valores sRGB del
-framebuffer a un gamut más amplio y los colores se vean apagados o desaturados
-en la versión web respecto a la nativa.
+Without it, macOS (Retina / P3 displays) stretches the framebuffer's sRGB values to a wider
+gamut, and the web version looks dull or washed out next to the native one.
 
-También apaga el antialias del lienzo salvo en /space: la escena ya llega dibujada en una textura, así
-que en el juego solo costaba memoria y tiempo de GPU en móviles (la nativa tampoco lo usa).
+It also turns the canvas antialias off except in /space: the scene arrives already drawn in a texture, so
+in the game it only cost memory and GPU time on phones (the native build does not use it either).
 
-Uso:
+Usage:
     python3 lib/scripts/apply_color_fix.py
 
-El script es idempotente: si el bundle ya tiene el parche, no lo vuelve a aplicar.
+The script is idempotent: a bundle that already has the patch is left alone.
 """
 
 from pathlib import Path
@@ -24,7 +23,7 @@ BUNDLE_URL = "https://not-fl3.github.io/miniquad-samples/mq_js_bundle.js"
 WEB_DIR = Path(__file__).resolve().parent.parent / "web"
 BUNDLE_PATH = WEB_DIR / "mq_js_bundle.js"
 
-# Atributos que se inyectan en ambos contextos.
+# Attributes injected in both contexts.
 ATTRS = (
     '{alpha:false,antialias:location.pathname.startsWith("/space"),'
     'premultipliedAlpha:false,colorSpace:"srgb"}'
@@ -55,23 +54,23 @@ def patch(text: str) -> str:
     text = text.replace(OLD_WEBGL2, NEW_WEBGL2)
 
     if text == original:
-        raise RuntimeError("No se encontró el patrón de getContext para parchear.")
+        raise RuntimeError("The getContext pattern to patch was not found.")
     return text
 
 
 def main() -> None:
     WEB_DIR.mkdir(parents=True, exist_ok=True)
 
-    print(f"Descargando {BUNDLE_URL} ...")
+    print(f"Downloading {BUNDLE_URL} ...")
     text = download()
 
     if is_patched(text):
-        print("El bundle ya contiene el parche colorSpace:srgb. Nada que hacer.")
+        print("The bundle already has the colorSpace:srgb patch. Nothing to do.")
         return
 
     patched = patch(text)
     BUNDLE_PATH.write_text(patched, encoding="utf-8")
-    print(f"Parche aplicado y guardado en {BUNDLE_PATH}")
+    print(f"Patch applied and saved to {BUNDLE_PATH}")
 
 
 if __name__ == "__main__":

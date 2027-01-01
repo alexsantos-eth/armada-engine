@@ -38,24 +38,24 @@ jobs:
           # are enough for the selector's diff and the full history is not downloaded.
           fetch-depth: 2
 
-      - name: Elegir escenas del código cambiado 🎬
+      - name: Pick the scenes for the changed code 🎬
         id: pick
         run: |
           bash .github/scripts/select-pr-scenes.sh "${{ github.event.pull_request.base.sha }}" \
             >"$RUNNER_TEMP/scenes.txt"
           count=$(grep -c . "$RUNNER_TEMP/scenes.txt" || true)
           echo "count=$count" >>"$GITHUB_OUTPUT"
-          echo "### 🎬 Escenas elegidas: $count" >>"$GITHUB_STEP_SUMMARY"
+          echo "### 🎬 Scenes picked: $count" >>"$GITHUB_STEP_SUMMARY"
           sed 's/^/- /' "$RUNNER_TEMP/scenes.txt" >>"$GITHUB_STEP_SUMMARY"
 
-      - name: Librerías del sistema (GL, ALSA, Xvfb) 🔊
+      - name: System libraries (GL, ALSA, Xvfb) 🔊
         if: steps.pick.outputs.count != '0'
         run: |
           sudo apt-get update -q
           sudo apt-get install -y -q --no-install-recommends \
             xvfb xauth libasound2-dev libgl1 libegl1 libglx-mesa0 libgl1-mesa-dri
 
-      - name: Toolchain de Rust (de lib/rust-toolchain.toml) 🦀
+      - name: Rust toolchain (from lib/rust-toolchain.toml) 🦀
         if: steps.pick.outputs.count != '0'
         working-directory: lib
         run: rustup toolchain install
@@ -65,12 +65,12 @@ jobs:
         with:
           workspaces: lib
 
-      - name: Compilar el cliente nativo 🏗️
+      - name: Build the native client 🏗️
         if: steps.pick.outputs.count != '0'
         working-directory: lib
         run: cargo build --release --locked --bin iso-core
 
-      - name: Correr las escenas 🎮
+      - name: Run the scenes 🎮
         if: steps.pick.outputs.count != '0'
         id: scenes
         env:
@@ -79,7 +79,7 @@ jobs:
           bash .github/scripts/pr-screenshots.sh lib/target/release/iso-core "$RUNNER_TEMP/shots" \
             "$RUNNER_TEMP/scenes.txt"
 
-      - name: Guardar las capturas como artefacto 📦
+      - name: Keep the screenshots as an artifact 📦
         if: always() && steps.pick.outputs.count != '0'
         uses: actions/upload-artifact@v4
         with:
@@ -88,7 +88,7 @@ jobs:
           retention-days: 14
           if-no-files-found: warn
 
-      - name: Publicar las capturas 📸
+      - name: Publish the screenshots 📸
         # A fork's token cannot push or comment: the artifact is all it gets.
         if: always() && steps.scenes.outcome != 'skipped' && github.event.pull_request.head.repo.full_name == github.repository
         run: |
@@ -97,7 +97,7 @@ jobs:
             "${{ github.event.pull_request.number }}" "${{ github.event.pull_request.head.sha }}" \
             "$RUNNER_TEMP/comment.md"
 
-      - name: Comentar en el PR 💬
+      - name: Comment on the PR 💬
         if: always() && steps.scenes.outcome != 'skipped' && github.event.pull_request.head.repo.full_name == github.repository
         uses: actions/github-script@v7
         with:

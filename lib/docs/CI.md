@@ -1,73 +1,73 @@
-# CI obligatorio
+# Required CI
 
-`.github/workflows/ci.yml` corre en cada PR contra `iso-rust` (y en cada push a `iso-rust`) las
-mismas comprobaciones que la skill `armada-commit`:
+`.github/workflows/ci.yml` runs, on every PR into `iso-rust` (and on every push to `iso-rust`), the
+same checks as the `armada-commit` skill:
 
-| Job | Comando (desde `lib/`) |
+| Job | Command (from `lib/`) |
 | --- | --- |
 | `rustfmt` | `cargo fmt --all -- --check` |
 | `clippy (native)` | `cargo clippy --workspace --all-targets --locked -- -D warnings` |
 | `clippy (wasm32)` | `cargo clippy --workspace --target wasm32-unknown-unknown --locked -- -D warnings` |
-| `tests` | `xvfb-run -a cargo test --workspace --locked -- <filtros>` (Mesa llvmpipe da el OpenGL de los checks de `rendering::gpu_check`; `ARMADA_GPU_REQUIRED=1` los hace obligatorios). En un PR corren solo los tests de los módulos que cambia; ver «Qué tests corren» |
+| `tests` | `xvfb-run -a cargo test --workspace --locked -- <filters>` (Mesa llvmpipe provides OpenGL for the `rendering::gpu_check` checks; `ARMADA_GPU_REQUIRED=1` makes them mandatory). A PR runs only the tests of the modules it changes; see "Which tests run" |
 | `wasm build` | `cargo build --release --locked --target wasm32-unknown-unknown --bin iso-core` |
-| `CI` | Falla si cualquiera de los anteriores falla, se cancela o se salta. |
+| `CI` | Fails when any of the above fails, is cancelled or is skipped. |
 
-No arranca el juego ni saca capturas (eso es `pr-screenshots.yml`), así que tarda unos minutos.
-El toolchain sale de `lib/rust-toolchain.toml` y la caché de `Swatinem/rust-cache`.
+It does not start the game or take screenshots (that is `pr-screenshots.yml`), so it takes a few minutes.
+The toolchain comes from `lib/rust-toolchain.toml` and the cache from `Swatinem/rust-cache`.
 
-Los tests no se ejecutan en WebAssembly: `wasm32-unknown-unknown` no tiene un runner sin
-`wasm-bindgen`, y Macroquad no lo usa. En su lugar, clippy y la build release comprueban que el
-código que solo compila para la web (`#[cfg(target_arch = "wasm32")]`) sigue compilando y enlazando
-igual que en el despliegue.
+Tests do not run on WebAssembly: `wasm32-unknown-unknown` has no runner without
+`wasm-bindgen`, and Macroquad does not use it. Instead, clippy and the release build check that the
+code that only compiles for the web (`#[cfg(target_arch = "wasm32")]`) still compiles and links
+just as in the deployment.
 
-El motor (`engine/`) es un submódulo: los checkouts que compilan llevan `submodules: true`. Sus tests, su
-cobertura y sus docs los valida el CI de su propio repo; aquí no cuentan para `COVERAGE_MIN`.
+The engine (`engine/`) is a submodule: the checkouts that compile carry `submodules: true`. Its tests, its
+coverage and its docs are validated by the CI of its own repo; here they do not count for `COVERAGE_MIN`.
 
-## Qué tests corren
+## Which tests run
 
-`tests` y `Coverage` no corren todo en cada PR:
+`tests` and `Coverage` do not run everything on every PR:
 
-- **Dependencias optimizadas:** `[profile.dev.package."*"]` de `lib/Cargo.toml` compila las librerías externas con `opt-level = 2` también en las pruebas. Las escenas de `gpu_check` pasan casi todo su tiempo leyendo PNG: sin esto cada una tarda unas seis veces más y el check `tests` llega a su límite de 30 minutos.
-- **PR contra `iso-rust`:** solo los tests de los módulos cuyos `.rs` (o `.test.rs`) cambia. El script `.github/scripts/select-tests.sh` convierte `lib/src/a/b.rs` en el filtro `a::b::` (un `mod.rs` vale por su carpeta). Si toca código del cliente (`lib/src/`), añade también `rendering::gpu_check`, el único test que juega escenas enteras.
-- **Etiqueta `full-test`:** con ella el PR corre todos los tests (poner o quitar la etiqueta relanza el CI).
-- **Todo push a `iso-rust` (cada merge):** todos los tests y el piso de cobertura.
-- **Corren todos también** si el PR mueve el motor (`engine`, el submódulo) o toca `main.rs`, `lib.rs`, `build.rs`, `lib/data/`, `lib/assets/`, `lib/content/`, los tests de integración de `iso` o estos workflows. Docs, escenas, scripts y subidas de versión (`Cargo.toml`/`Cargo.lock`) no disparan tests.
-- **Cobertura en un PR sin etiqueta:** mide solo esos tests: la tabla de archivos cambiados sigue saliendo, pero no hay cifra del workspace ni piso. El piso (`COVERAGE_MIN`) solo se exige con `full-test` y en `iso-rust`.
+- **Optimised dependencies:** `[profile.dev.package."*"]` in `lib/Cargo.toml` compiles external libraries with `opt-level = 2` in tests too. The `gpu_check` scenes spend nearly all their time reading PNGs: without this each one takes about six times longer and the `tests` check reaches its 30-minute limit.
+- **PR into `iso-rust`:** only the tests of the modules whose `.rs` (or `.test.rs`) it changes. The script `.github/scripts/select-tests.sh` turns `lib/src/a/b.rs` into the filter `a::b::` (a `mod.rs` stands for its folder). If it touches client code (`lib/src/`), it also adds `rendering::gpu_check`, the only test that plays whole scenes.
+- **`full-test` label:** with it the PR runs every test (adding or removing the label runs CI again).
+- **Every push to `iso-rust` (each merge):** every test and the coverage floor.
+- **Everything also runs** when the PR moves the engine (`engine`, the submodule) or touches `main.rs`, `lib.rs`, `build.rs`, `lib/data/`, `lib/assets/`, `lib/content/`, the `iso` integration tests or these workflows. Docs, scenes, scripts and version bumps (`Cargo.toml`/`Cargo.lock`) do not trigger tests.
+- **Coverage on a PR without the label:** measures only those tests: the table of changed files still appears, but there is no workspace figure and no floor. The floor (`COVERAGE_MIN`) is only enforced with `full-test` and on `iso-rust`.
 
-Probar la selección en local: `printf '%s\n' lib/src/game/frame.rs | .github/scripts/select-tests.sh -`.
+To try the selection locally: `printf '%s\n' lib/src/game/frame.rs | .github/scripts/select-tests.sh -`.
 
-## Formato de commits y título (`Format`)
+## Commit and title format (`Format`)
 
-`.github/workflows/pr-format.yml` corre en cada PR contra `iso-rust` (también al editar el título)
-y falla si el título del PR o el asunto de algún commit no es
-`<feat|fix|docs|refactor|perf|chore>(<scope>): <descripción>`; los commits de merge se
-saltan. Las reglas viven en `.github/scripts/check-pr-format.sh` (se puede correr en local) y el
-flujo de ramas y PRs en la skill `armada-pull-request`. Es un check aparte de `CI`: para que
-bloquee el merge, añade también `Format` a los checks obligatorios de la regla de rama.
+`.github/workflows/pr-format.yml` runs on every PR into `iso-rust` (also when the title is edited)
+and fails when the PR title or the subject of a commit is not
+`<feat|fix|docs|refactor|perf|chore>(<scope>): <description>`; merge commits are
+skipped. The rules live in `.github/scripts/check-pr-format.sh` (it can run locally) and the
+branch and PR flow in the `armada-pull-request` skill. It is a check apart from `CI`: for it
+to block the merge, add `Format` to the required checks of the branch rule too.
 
-## Hacerlo obligatorio
+## Making it required
 
-Un workflow no puede marcarse a sí mismo como obligatorio: eso es una regla de la rama y la pone
-alguien con permisos de administrador del repo. Basta con exigir **un** check, `CI`, que resume a
-los demás; así se pueden añadir o quitar jobs sin tocar la regla.
+A workflow cannot mark itself as required: that is a branch rule, set by
+someone with admin permissions on the repo. Requiring **one** check is enough, `CI`, which sums up
+the others; that way jobs can be added or removed without touching the rule.
 
-El check tiene que haber corrido al menos una vez para que GitHub lo ofrezca en la lista (el PR
-que añade este workflow ya lo corre).
+The check must have run at least once for GitHub to offer it in the list (the PR
+that adds this workflow already runs it).
 
-### Desde la web
+### From the web
 
 1. *Settings → Rules → Rulesets → New ruleset → New branch ruleset*.
-2. Nombre: `iso-rust`; *Enforcement status*: **Active**.
+2. Name: `iso-rust`; *Enforcement status*: **Active**.
 3. *Target branches → Add target → Include by pattern*: `iso-rust`.
-4. Activar **Require status checks to pass** → *Add checks* → buscar `CI` y elegir el de
-   *GitHub Actions*. Opcional: **Require branches to be up to date before merging**.
-5. Activar **Require a pull request before merging** si aún no lo está.
+4. Turn on **Require status checks to pass** → *Add checks* → search for `CI` and pick the one from
+   *GitHub Actions*. Optional: **Require branches to be up to date before merging**.
+5. Turn on **Require a pull request before merging** if it is not on yet.
 6. *Create*.
 
-(Con *Settings → Branches → Add classic branch protection rule* sale lo mismo: patrón
+(*Settings → Branches → Add classic branch protection rule* does the same: pattern
 `iso-rust`, *Require status checks to pass before merging*, check `CI`.)
 
-### Con `gh`
+### With `gh`
 
 ```bash
 gh api -X POST repos/alexsantos-eth/armada-engine/rulesets --input - <<'EOF'
@@ -90,33 +90,33 @@ gh api -X POST repos/alexsantos-eth/armada-engine/rulesets --input - <<'EOF'
 EOF
 ```
 
-`15368` es la app de GitHub Actions; fija el check a esa fuente para que nadie lo pueda
-satisfacer con un estado puesto a mano.
+`15368` is the GitHub Actions app; it ties the check to that source, so nobody can
+satisfy it with a status set by hand.
 
-## Si falla
+## When it fails
 
-- **rustfmt:** `cargo fmt --all` en `lib/` y commitear el resultado.
-- **clippy:** arreglar el aviso; no se silencia con `#[allow]` salvo que haya un motivo escrito al
-  lado.
-- **wasm:** casi siempre es código nativo (`std::fs`, hilos, `std::time::Instant`) usado fuera de
-  un `#[cfg(not(target_arch = "wasm32"))]`.
+- **rustfmt:** run `cargo fmt --all` in `lib/` and commit the result.
+- **clippy:** fix the warning; it is not silenced with `#[allow]` unless there is a reason written
+  next to it.
+- **wasm:** it is nearly always native code (`std::fs`, threads, `std::time::Instant`) used outside
+  a `#[cfg(not(target_arch = "wasm32"))]`.
 
-## Tests (`Tests layout`, `Code Docs` y `Coverage`)
+## Tests (`Tests layout`, `Code Docs` and `Coverage`)
 
-`.github/workflows/tests-quality.yml` corre en cada PR contra `iso-rust` y añade tres checks (añádelos
-también a la regla de rama):
+`.github/workflows/tests-quality.yml` runs on every PR into `iso-rust` and adds three checks (add them
+to the branch rule too):
 
-- `Tests layout` (`.github/scripts/check-tests-layout.sh`, se puede correr en local): cada `<nombre>.rs`
-  de `lib/` tiene su `<nombre>.test.rs` al lado; ningún `.rs` lleva tests acoplados (`#[test]`,
-  `mod tests { … }`; solo vale el gancho `#[cfg(test)] #[path = "<nombre>.test.rs"] mod tests;`);
-  `mod.rs` solo reexporta. Exentos de la primera regla: `mod.rs` (barril), `lib.rs`, `main.rs`,
-  `build.rs` y los tests de integración de `tests/`. La deuda vigente está en
-  `.github/tests-layout-allowlist.txt` y solo puede encoger (una entrada obsoleta falla).
-- `Code Docs` (`python3 -I .github/scripts/check-code-docs.py [--base origin/iso-rust]`, se puede correr en
-  local): en el código de `lib/` (sin `*.test.rs`) un comentario es un `///` de **una sola línea** (máx.
-  110 caracteres) justo encima de su constante, función, método, tipo, campo o variante; prohibidos `//`,
-  los comentarios al final de línea y `//!`. Toda carpeta de módulo (con `mod.rs`) tiene su `mod.md`, y
-  con `--base` (en los PR) un cambio de código, no solo de comentarios, en un `.rs` de la carpeta exige
-  tocar también su `mod.md`: ahí vive lo que cuenta el módulo y su catálogo de API.
-- `Coverage` (comenta en el PR una tabla con la cobertura de los archivos cambiados, editada en cada push): `cargo llvm-cov` sobre el workspace (sin contar `*.test.rs` ni `tests/`); el porcentaje de
-  líneas debe ser mayor que `COVERAGE_MIN` del workflow. La meta es 90; hoy el piso es 92 y se sube al ritmo de los tests.
+- `Tests layout` (`.github/scripts/check-tests-layout.sh`, it can run locally): every `<name>.rs`
+  in `lib/` has its `<name>.test.rs` next to it; no `.rs` carries inline tests (`#[test]`,
+  `mod tests { … }`; only the hook `#[cfg(test)] #[path = "<name>.test.rs"] mod tests;` is allowed);
+  `mod.rs` only re-exports. Exempt from the first rule: `mod.rs` (barrel), `lib.rs`, `main.rs`,
+  `build.rs` and the integration tests in `tests/`. The current debt is in
+  `.github/tests-layout-allowlist.txt` and can only shrink (a stale entry fails).
+- `Code Docs` (`python3 -I .github/scripts/check-code-docs.py [--base origin/iso-rust]`, it can run
+  locally): in the code of `lib/` (without `*.test.rs`) a comment is a **single-line** `///` (110
+  characters at most) right above its constant, function, method, type, field or variant; `//`,
+  trailing comments and `//!` are not allowed. Every module folder (with a `mod.rs`) has its `mod.md`, and
+  with `--base` (on PRs) a code change, not just comments, in a `.rs` of the folder requires
+  touching its `mod.md` too: that is where what the module does and its API catalog live.
+- `Coverage` (comments a table on the PR with the coverage of the changed files, edited on every push): `cargo llvm-cov` over the workspace (without `*.test.rs` or `tests/`); the percentage of
+  lines must be above the workflow's `COVERAGE_MIN`. The goal is 90; today the floor is 92 and it goes up as tests land.

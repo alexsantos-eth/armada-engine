@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Keeps the version rows of the root README.md in sync with Cargo:
-#   "Juego (iso-core)"                -> lib/Cargo.toml
-#   "Dominio sin gráficos (`iso`)"    -> lib/crates/iso/Cargo.toml
+#   "Game (iso-core)"                -> lib/Cargo.toml
+#   "Graphics-free domain (`iso`)"    -> lib/crates/iso/Cargo.toml
 #
 # Usage:
 #   bash .github/scripts/sync-readme-version.sh          # edit README.md if out of date
@@ -58,6 +58,6 @@ sync_row() {
 CHECK=0
 [[ "${1:-}" == "--check" ]] && CHECK=1
 
-sync_row "Juego (iso-core)" lib/Cargo.toml
-sync_row 'Dominio sin gráficos (`iso`)' lib/crates/iso/Cargo.toml
+sync_row "Game (iso-core)" lib/Cargo.toml
+sync_row 'Graphics-free domain (`iso`)' lib/crates/iso/Cargo.toml
 exit "$stale"
