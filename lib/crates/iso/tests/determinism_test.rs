@@ -126,8 +126,8 @@ fn crowd_after(seed: u64, ticks: u32, birth_order: &[ChunkCoord]) -> String {
     });
     assert!(!crowd.is_empty(), "somebody was born in the neighbourhood");
     let player = WorldCoord { x: 0, y: 0 };
-    crowd.step(&ground, player, ticks / 3);
-    crowd.step(&ground, player, ticks - ticks / 3);
+    crowd.step(&ground, |cell| cell == player, ticks / 3);
+    crowd.step(&ground, |cell| cell == player, ticks - ticks / 3);
     crowd
         .iter()
         .map(|npc| format!("{npc:?}"))

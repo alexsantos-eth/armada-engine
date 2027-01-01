@@ -6,7 +6,7 @@ It decides nothing about the wandering: `iso::npc` is the authority. Queuing its
 
 Characters only exist in the streamed world (`Game::streams`): neither the editor nor a `blank` scene have them.
 
-Each character is drawn with its look (`iso::npc::npc_look`): the size scales the sprite's ink around the feet and the shadow on the ground, and the tint multiplies the drawing (`SpriteDraw::tinted_by`), also under baked shadows. The reflection in the water takes the size but not the tint.
+Each character is drawn with its look (`Npc::look`): the size scales the sprite's ink around the feet and the shadow on the ground, and the tint multiplies the drawing (`SpriteDraw::tinted_by`), also under baked shadows. The reflection in the water takes the size but not the tint.
 
 ## Public API
 

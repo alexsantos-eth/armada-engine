@@ -39,13 +39,13 @@ fn the_logic_is_read_from_its_snake_case_name() {
 #[test]
 fn each_animal_has_a_real_gait_body_and_look() {
     for kind in ALL {
-        let gait = kind.gait();
-        assert!(gait.step > 0.0 && gait.leash > 0, "{kind:?}");
+        let gait = kind.wander();
+        assert!(gait.speed > 0.0 && gait.leash > 0, "{kind:?}");
         assert!(gait.rest_ticks.0 > 0 && gait.rest_ticks.0 <= gait.rest_ticks.1);
         assert!(gait.stroll_cells.0 > 0 && gait.stroll_cells.0 <= gait.stroll_cells.1);
-        let (side, height) = kind.body_size();
+        let (side, height) = kind.body();
         assert!(side > 0.0 && height > 0.0);
-        let look = kind.look_rule();
+        let look = kind.looks();
         assert!(!look.tints.is_empty());
         assert!(look.scale.0 > 0.0 && look.scale.0 <= look.scale.1);
     }
@@ -55,9 +55,9 @@ fn each_animal_has_a_real_gait_body_and_look() {
 fn the_look_and_the_gait_come_from_the_animal() {
     for kind in ALL {
         let animal = kind.animal();
-        assert_eq!(kind.gait(), animal.gait);
-        assert_eq!(kind.body_size(), animal.body);
-        assert_eq!(kind.look_rule().scale, animal.scale_range);
+        assert_eq!(kind.wander(), animal.gait);
+        assert_eq!(kind.body(), animal.body);
+        assert_eq!(kind.looks().scale, animal.scale_range);
     }
 }
 
@@ -65,25 +65,25 @@ fn the_look_and_the_gait_come_from_the_animal() {
 fn no_two_animals_share_an_id_bit() {
     for (n, one) in ALL.iter().enumerate() {
         for other in &ALL[n + 1..] {
-            assert_ne!(one.animal().id_bit, other.animal().id_bit);
+            assert_ne!(one.animal().births.id_bits, other.animal().births.id_bits);
         }
     }
 }
 
 #[test]
 fn only_the_rabbit_hops_and_only_the_villagers_flee() {
-    assert!(NpcKind::Rabbit.gait().hop.is_some());
-    assert!(NpcKind::Crab.gait().hop.is_none());
-    assert!(NpcKind::Chicken.gait().flee.is_some());
-    assert!(NpcKind::Hen.gait().flee.is_some());
-    assert!(NpcKind::Crab.gait().flee.is_none());
-    assert!(NpcKind::Deer.gait().flee.is_none());
-    assert!(NpcKind::Crab.gait().sideways);
+    assert!(NpcKind::Rabbit.wander().hop.is_some());
+    assert!(NpcKind::Crab.wander().hop.is_none());
+    assert!(NpcKind::Chicken.wander().flee.is_some());
+    assert!(NpcKind::Hen.wander().flee.is_some());
+    assert!(NpcKind::Crab.wander().flee.is_none());
+    assert!(NpcKind::Deer.wander().flee.is_none());
+    assert!(NpcKind::Crab.wander().sideways);
     assert!(NpcKind::Chicken.animal().village && !NpcKind::Crab.animal().village);
 }
 
 #[test]
 fn the_deer_lives_in_the_woods_and_does_not_flee() {
     assert!(NpcKind::Deer.animal().woods > 0 && NpcKind::Rabbit.animal().woods == 0);
-    assert!(NpcKind::Deer.gait().flee.is_none());
+    assert!(NpcKind::Deer.wander().flee.is_none());
 }

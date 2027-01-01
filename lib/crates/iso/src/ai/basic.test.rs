@@ -1,10 +1,76 @@
 //! Tests for the `basic` logic: where each animal is born and what tells it from the others.
 
+use std::collections::HashMap;
+
 use super::*;
-use crate::grid::WorldCoord;
-use crate::npc::wander::tests::ground_from;
+use crate::grid::{CHUNK_SIZE, WorldCoord};
+use crate::player::PlayerObstacle;
+use crate::terrain::TerrainColumn;
 
 const HOME: ChunkCoord = ChunkCoord { cx: 0, cy: 0 };
+
+#[derive(Default)]
+pub(crate) struct CellGround {
+    columns: HashMap<WorldCoord, TerrainColumn>,
+    occupancy: HashMap<WorldCoord, Vec<PlayerObstacle>>,
+}
+
+impl PlayerGround for CellGround {
+    fn column_at(&self, x: i32, y: i32) -> Option<TerrainColumn> {
+        self.columns.get(&WorldCoord { x, y }).copied()
+    }
+    fn obstacles_at(&self, x: i32, y: i32) -> Vec<PlayerObstacle> {
+        self.occupancy
+            .get(&WorldCoord { x, y })
+            .cloned()
+            .unwrap_or_default()
+    }
+}
+
+/// Ground from rows of characters: a digit is grass at that level, `~` water, `s` stairs, `.` sand
+/// at level 0, `T` grass with a tree on it and a space no ground at all.
+pub(crate) fn ground_from(rows: &[&str]) -> CellGround {
+    let mut ground = CellGround::default();
+    for (y, row) in rows.iter().enumerate() {
+        for (x, ch) in row.chars().enumerate() {
+            if ch == ' ' {
+                continue;
+            }
+            let coord = WorldCoord {
+                x: x as i32,
+                y: y as i32,
+            };
+            let surface = match ch {
+                '~' => TerrainMaterial::Water,
+                's' => TerrainMaterial::Stairs,
+                '.' => TerrainMaterial::Sand,
+                _ => TerrainMaterial::Grass,
+            };
+            ground.columns.insert(
+                coord,
+                TerrainColumn {
+                    coord,
+                    elevation: ch.to_digit(10).map_or(0, |level| level as i32),
+                    surface,
+                    walkable: ch != '~',
+                },
+            );
+            if ch == 'T' {
+                ground.occupancy.insert(
+                    coord,
+                    vec![PlayerObstacle {
+                        walkable: false,
+                        height: Some(2.0),
+                        elevation: Some(0.0),
+                        side: Some(0.15),
+                        centre: None,
+                    }],
+                );
+            }
+        }
+    }
+    ground
+}
 
 fn rows(ch: &str) -> Vec<String> {
     (0..CHUNK_SIZE)
@@ -63,8 +129,8 @@ fn villagers_are_born_only_inside_a_settlement() {
 
 #[test]
 fn a_hen_and_a_chicken_differ_only_in_their_stream_and_id_bit() {
-    assert_ne!(chicken::CHICKEN.spawn_label, chicken::HEN.spawn_label);
-    assert_ne!(chicken::CHICKEN.id_bit, chicken::HEN.id_bit);
+    assert_ne!(chicken::CHICKEN.births.label, chicken::HEN.births.label);
+    assert_ne!(chicken::CHICKEN.births.id_bits, chicken::HEN.births.id_bits);
     assert_eq!(chicken::CHICKEN.gait, chicken::HEN.gait);
     assert_eq!(chicken::CHICKEN.body, chicken::HEN.body);
 }
@@ -140,8 +206,8 @@ fn a_lone_tree_is_not_a_wood() {
 #[test]
 fn an_animal_is_built_at_run_time_the_way_it_is_at_compile_time() {
     let built = chicken::animal("npc-chicken-spawn", chicken::CHICKEN_ID_BIT);
-    assert_eq!(built.spawn_label, chicken::CHICKEN.spawn_label);
-    assert_eq!(built.id_bit, chicken::CHICKEN.id_bit);
-    assert_eq!(built.per_chunk, chicken::PER_CHUNK);
+    assert_eq!(built.births.label, chicken::CHICKEN.births.label);
+    assert_eq!(built.births.id_bits, chicken::CHICKEN.births.id_bits);
+    assert_eq!(built.births.per_chunk, chicken::PER_CHUNK);
     assert!(built.village);
 }

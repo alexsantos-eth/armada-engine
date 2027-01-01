@@ -18,8 +18,8 @@ const SHEETS: PlayerSheets = PlayerSheets {
 
 /// A character that walks and climbs: the one the sheets of these tests are drawn for.
 fn walker(id: u64, home: WorldCoord, elevation: i32) -> Npc {
-    Npc::new(NpcKind::Crab, id, home, elevation).with_gait(NpcGait {
-        step: 0.02,
+    Npc::new(NpcKind::Crab, id, home, elevation).with_wander(NpcGait {
+        speed: 0.4,
         leash: 6,
         rest_ticks: (40, 160),
         stroll_cells: (1, 4),

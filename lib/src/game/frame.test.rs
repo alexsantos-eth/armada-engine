@@ -51,12 +51,7 @@ fn camera_path(jump: bool, frame_ms: f64) -> Vec<(f64, f64)> {
             &player,
             stepper.interpolation_alpha(),
         );
-        let level = focus.advance(
-            &rp,
-            player.motion,
-            frame_ms,
-            iso::camera::CAMERA_LEVEL_SMOOTH_MS,
-        );
+        let level = focus.advance(&rp, player.motion.lifts_camera(), frame_ms);
         camera = camera_after_follow(camera, GridPoint { x: rp.x, y: rp.y }, frame_ms);
         let projection = crate::game::scene::frame_projection(
             camera,
