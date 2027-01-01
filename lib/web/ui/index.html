@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -99,44 +99,44 @@
       <header>
         <h1>Armada UI kit</h1>
         <p class="lede">
-          El HUD del juego en arcilla y cómic. Mantén el botón rojo o <kbd>E</kbd> para recolectar, o toca el objetivo;
-          cambia de recurso con <kbd>1</kbd>–<kbd>4</kbd> o tocando un slot.
+          The game's HUD in clay and comic. Hold the red button or <kbd>E</kbd> to gather, or tap the target;
+          change resource with <kbd>1</kbd>–<kbd>4</kbd> or by tapping a slot.
         </p>
       </header>
 
-      <section class="stage" id="stage" aria-label="Muestra del HUD">
+      <section class="stage" id="stage" aria-label="HUD sample">
         <div class="ground"></div>
         <div class="ground b"></div>
         <div class="top">
-          <div class="ac-chip ac-hand ac-umber">Día <b>3</b> · Amanecer</div>
-          <div class="ac-chip ac-hand ac-umber">Recolectado <b id="total">0</b></div>
+          <div class="ac-chip ac-hand ac-umber">Day <b>3</b> · Dawn</div>
+          <div class="ac-chip ac-hand ac-umber">Gathered <b id="total">0</b></div>
         </div>
         <div class="center">
-          <button class="target" id="target" aria-label="Recolectar del objetivo">
+          <button class="target" id="target" aria-label="Gather from the target">
             <span class="shadow"></span>
             <svg viewBox="0 0 120 120"><use id="target-art" href="#t-wood" /></svg>
           </button>
-          <div class="target-label" id="target-label">Abedul</div>
+          <div class="target-label" id="target-label">Birch</div>
         </div>
         <div class="bottom">
           <div class="bottom-col">
-            <div id="hotbar" aria-label="Inventario"></div>
+            <div id="hotbar" aria-label="Inventory"></div>
           </div>
           <div id="action-holder"></div>
         </div>
       </section>
 
-      <h2 class="section">Componentes</h2>
+      <h2 class="section">Components</h2>
       <div class="grid">
         <div class="specimen">
-          <div class="show"><div class="ac-chip ac-hand ac-umber">Día <b>3</b></div><div class="ac-chip ac-hand ac-paper">Nivel <b>2</b></div></div>
+          <div class="show"><div class="ac-chip ac-hand ac-umber">Day <b>3</b></div><div class="ac-chip ac-hand ac-paper">Level <b>2</b></div></div>
           <h3>Chip · <code>.ac-chip</code></h3>
-          <p>Etiqueta corta sobre una píldora. Combínala con <code>.ac-hand</code> y un relleno: <code>.ac-umber</code>, <code>.ac-paper</code>, <code>.ac-gold</code>, <code>.ac-red</code>.</p>
+          <p>A short label on a pill. Combine it with <code>.ac-hand</code> and a fill: <code>.ac-umber</code>, <code>.ac-paper</code>, <code>.ac-gold</code>, <code>.ac-red</code>.</p>
         </div>
         <div class="specimen">
           <div class="show" id="spec-slots"></div>
           <h3>Slot · <code>.ac-slot</code></h3>
-          <p>Icono del ítem, cantidad con contorno y tecla opcional. <code>.is-selected</code> lo pinta de oro, <code>.is-empty</code> lo apaga y <code>.is-bump</code> lo hace rebotar.</p>
+          <p>The item's icon, an outlined amount and an optional key. <code>.is-selected</code> paints it gold, <code>.is-empty</code> dims it and <code>.is-bump</code> makes it bounce.</p>
         </div>
         <div class="specimen">
           <div class="show" style="gap: 8px; align-items: center">
@@ -146,16 +146,16 @@
             <div class="ac-slot is-epic" style="--ac-slot: 54px"></div>
             <div class="ac-slot is-legendary" style="--ac-slot: 54px"></div>
           </div>
-          <h3>Rareza · <code>.ac-slot.is-uncommon</code></h3>
-          <p>Común (papel), poco común (verde), raro (azul), épico (morado) y legendario (naranja). Se exportan como <code>slot_uncommon</code>… <code>slot_legendary</code>.</p>
+          <h3>Rarity · <code>.ac-slot.is-uncommon</code></h3>
+          <p>Common (paper), uncommon (green), rare (blue), epic (purple) and legendary (orange). They are exported as <code>slot_uncommon</code>… <code>slot_legendary</code>.</p>
         </div>
         <div class="specimen">
           <div class="show" style="gap: 8px; align-items: center">
             <div class="ac-hull-pip"></div><div class="ac-hull-pip"></div><div class="ac-hull-pip"></div>
             <div class="ac-hull-pip is-empty"></div><div class="ac-hull-pip is-empty"></div>
           </div>
-          <h3>Casco de la nave · <code>.ac-hull-pip</code></h3>
-          <p>Un punto de casco en el HUD del espacio: rojo arcilla lleno, papel apagado (<code>.is-empty</code>) cuando se ha perdido. Va sobre la etiqueta de toast; el tamaño es <code>--ac-hull-pip</code>.</p>
+          <h3>Ship's hull · <code>.ac-hull-pip</code></h3>
+          <p>One point of hull in the space HUD: full clay red, dimmed paper (<code>.is-empty</code>) once it is lost. It goes over the toast's label; its size is <code>--ac-hull-pip</code>.</p>
         </div>
         <div class="specimen">
           <div class="show" style="gap: 14px; align-items: center">
@@ -165,55 +165,55 @@
             <div class="ac-coin"></div>
             <div class="ac-mark"><div class="ac-coin"></div></div>
           </div>
-          <h3>Fila de tienda y moneda · <code>.ac-row</code>, <code>.ac-coin</code></h3>
-          <p>La fila de papel de la tienda: <code>.is-selected</code> la pinta de oro y <code>.is-disabled</code> la apaga cuando no se puede elegir. La moneda es el disco dorado de los precios. La marca de mercado (<code>.ac-mark</code>) es el icono, sin texto, que flota sobre cada puesto.</p>
+          <h3>Shop row and coin · <code>.ac-row</code>, <code>.ac-coin</code></h3>
+          <p>The shop's paper row: <code>.is-selected</code> paints it gold and <code>.is-disabled</code> dims it when it cannot be chosen. The coin is the golden disc of the prices. The market mark (<code>.ac-mark</code>) is the icon, without text, that floats over each stall.</p>
         </div>
         <div class="specimen">
           <div class="show" id="spec-bubble" style="min-height: 150px"></div>
-          <h3>Globo · <code>ArmadaUI.bubble</code></h3>
-          <p>Aparece con sacudida y se va solo. Lleva <code>+N</code> con icono o una línea de texto; <code>warning</code> lo pinta en rojo.</p>
+          <h3>Bubble · <code>ArmadaUI.bubble</code></h3>
+          <p>Appears with a shake and leaves by itself. It carries <code>+N</code> with an icon or a line of text; <code>warning</code> paints it red.</p>
         </div>
         <div class="specimen">
           <div class="show">
-            <div class="ac-minimap" role="img" aria-label="Minimapa" style="display: grid; place-items: center; background: radial-gradient(circle, var(--ac-map-grass) 40%, var(--ac-map-sand) 41% 62%, var(--ac-map-water) 63%); border-radius: 50%">
+            <div class="ac-minimap" role="img" aria-label="Minimap" style="display: grid; place-items: center; background: radial-gradient(circle, var(--ac-map-grass) 40%, var(--ac-map-sand) 41% 62%, var(--ac-map-water) 63%); border-radius: 50%">
               <img class="ac-object" style="--ac-object: 22px" src="../../content/ui/items/pin.png" alt="" />
             </div>
           </div>
-          <h3>Minimapa · <code>.ac-minimap</code>, <code>.ac-object</code></h3>
-          <p>Aro de arcilla con el terreno por dentro (colores <code>--ac-map-*</code>) y la marca roja del jugador. El juego pinta el terreno por el hueco del aro.</p>
+          <h3>Minimap · <code>.ac-minimap</code>, <code>.ac-object</code></h3>
+          <p>A clay ring with the terrain inside (<code>--ac-map-*</code> colours) and the player's red mark. The game paints the terrain through the hole of the ring.</p>
         </div>
         <div class="specimen">
           <div class="show" id="spec-action"></div>
-          <h3>Botón de acción · <code>.ac-action</code></h3>
-          <p>Redondo, se aplasta al pulsarlo y se mantiene presionado para trabajar. Icono de herramienta: hacha, pico, red o mano.</p>
+          <h3>Action button · <code>.ac-action</code></h3>
+          <p>Round, it squashes when pressed and is held down to work. Tool icon: axe, pickaxe, net or hand.</p>
         </div>
         <div class="specimen">
           <div class="show">
-            <div class="ac-backpack" role="img" aria-label="Mochila cerrada">
+            <div class="ac-backpack" role="img" aria-label="Closed backpack">
               <span class="ac-backpack__handle"></span><span class="ac-backpack__body"></span>
               <span class="ac-backpack__flap"></span><span class="ac-backpack__pocket"></span>
               <span class="ac-backpack__buckle"></span>
             </div>
-            <div class="ac-backpack is-open" role="img" aria-label="Mochila abierta">
+            <div class="ac-backpack is-open" role="img" aria-label="Open backpack">
               <span class="ac-backpack__handle"></span><span class="ac-backpack__body"></span>
               <span class="ac-backpack__flap"></span><span class="ac-backpack__mouth"></span>
               <span class="ac-backpack__pocket"></span><span class="ac-backpack__buckle"></span>
             </div>
           </div>
-          <h3>Mochila de inventario · <code>.ac-backpack</code></h3>
-          <p>En móvil, toca la mochila cerrada para abrir el inventario y la abierta para cerrarlo.</p>
+          <h3>Inventory backpack · <code>.ac-backpack</code></h3>
+          <p>On a phone, tap the closed backpack to open the inventory and the open one to close it.</p>
         </div>
         <div class="specimen" id="spec-progress">
           <div class="show">
-            <div class="ac-progress" role="progressbar" aria-label="Cosecha" aria-valuenow="0"></div>
-            <div class="ac-progress" role="progressbar" aria-label="Cosecha" aria-valuenow="60" style="--ac-progress-share: .6">
+            <div class="ac-progress" role="progressbar" aria-label="Harvest" aria-valuenow="0"></div>
+            <div class="ac-progress" role="progressbar" aria-label="Harvest" aria-valuenow="60" style="--ac-progress-share: .6">
               <div class="ac-progress__fill"></div>
             </div>
-            <div class="ac-progress" role="progressbar" aria-label="Cosecha" aria-valuenow="100" style="--ac-progress-share: 1">
+            <div class="ac-progress" role="progressbar" aria-label="Harvest" aria-valuenow="100" style="--ac-progress-share: 1">
               <div class="ac-progress__fill"></div>
             </div>
           </div>
-          <h3>Progreso de cosecha · <code>.ac-progress</code>; <code>__fill--life</code> para la vida y <code>__fill--xp</code> para la experiencia</h3>
+          <h3>Harvest progress · <code>.ac-progress</code>; <code>__fill--life</code> for health and <code>__fill--xp</code> for experience</h3>
         </div>
         <div class="specimen">
           <div class="show" style="gap: 2px; align-items: center">
@@ -222,8 +222,8 @@
             <img class="ac-object" style="--ac-object: 16px" src="../../content/ui/items/ail_daze.png" alt="" />
             <div class="ac-progress" style="--ac-progress-share: .6"><div class="ac-progress__fill ac-progress__fill--life"></div></div>
           </div>
-          <h3>Estado junto a la vida · <code>.ac-object</code></h3>
-          <p>Una sola bolita por figura, en la punta izquierda de su barra.</p>
+          <h3>Ailment next to the health · <code>.ac-object</code></h3>
+          <p>A single bead per figure, at the left end of its bar.</p>
         </div>
         <div class="specimen">
           <div class="show" style="gap: 18px; align-items: center">
@@ -235,26 +235,26 @@
             <img class="ac-object" style="--ac-object: 56px" src="../../content/ui/items/raze.png" alt="" />
           </div>
           <div class="row"><img class="ac-object" style="--ac-object: 28px" src="../../content/ui/items/alert.png" alt="" /></div>
-          <h3>Cuántas hay · <code>.ac-object</code></h3>
-          <p>Una bolita roja con un número: cuántas se pueden construir (filas, estantes, botón) o cuántas son nuevas (mochila y su pestaña). Pieza <code>alert</code>.</p>
-          <h3>Colocar una construcción · <code>.ac-object</code>, <code>.is-pressed</code></h3>
-          <p>Solo mientras se elige el sitio. El contorno de la casilla es <code>.ac-cell</code> (<code>--taken</code> si no cabe); piezas <code>place*</code>, <code>cancel*</code>, <code>swap*</code> (cambia de estilo), <code>raise*</code> y <code>raze*</code> (ver mejoras y destruir, sobre lo construido) y <code>cell_*</code>.</p>
+          <h3>How many there are · <code>.ac-object</code></h3>
+          <p>A red bead with a number: how many can be built (rows, shelves, button) or how many are new (backpack and its tab). Piece <code>alert</code>.</p>
+          <h3>Placing a building · <code>.ac-object</code>, <code>.is-pressed</code></h3>
+          <p>Only while the place is being chosen. The outline of the tile is <code>.ac-cell</code> (<code>--taken</code> when it does not fit); pieces <code>place*</code>, <code>cancel*</code>, <code>swap*</code> (changes style), <code>raise*</code> and <code>raze*</code> (see upgrades and destroy, over what is built) and <code>cell_*</code>.</p>
         </div>
         <div class="specimen">
           <div class="show" style="gap: 18px; align-items: center">
             <div class="ac-stick"><div class="ac-stick__knob"></div></div>
             <div class="ac-stick"><div class="ac-stick__knob is-running"></div></div>
           </div>
-          <h3>Joystick táctil · <code>.ac-stick</code></h3>
-          <p>Base flotante con su mando (<code>__knob</code>, rojo con <code>.is-running</code>). Solo en táctil; el juego lo dibuja desde las piezas <code>stick_*</code>.</p>
+          <h3>Touch joystick · <code>.ac-stick</code></h3>
+          <p>A floating base with its knob (<code>__knob</code>, red with <code>.is-running</code>). Touch only; the game draws it from the pieces <code>stick_*</code>.</p>
         </div>
         <div class="specimen">
           <div class="show" style="gap: 18px; align-items: center">
             <div class="ac-touch"></div>
             <img src="../../content/ui/items/glove.png" alt="" style="width: 384px" />
           </div>
-          <h3>Guante de la guía · <code>.ac-touch</code></h3>
-          <p>El guante es una hoja de ocho fotogramas (<code>items/glove.png</code>, modelada en Blender) que baja y toca; donde toca se abre el aro <code>.ac-touch</code> (pieza <code>touch_ring</code>). Enseña los gestos táctiles sobre el juego.</p>
+          <h3>The guide's glove · <code>.ac-touch</code></h3>
+          <p>The glove is a sheet of eight frames (<code>items/glove.png</code>, modelled in Blender) that comes down and taps; where it taps the ring <code>.ac-touch</code> opens (piece <code>touch_ring</code>). It teaches the touch gestures over the game.</p>
         </div>
         <div class="specimen">
           <div class="show" style="gap: 14px; align-items: center; flex-wrap: wrap">
@@ -264,22 +264,22 @@
             <div class="ac-switch"><span class="ac-switch__knob"></span></div>
             <div class="ac-switch is-on"><span class="ac-switch__knob"></span></div>
             <div class="ac-key" style="width: 44px; height: 42px">Q</div>
-            <div class="ac-key is-accent" style="width: 84px; height: 42px">Listo</div>
+            <div class="ac-key is-accent" style="width: 84px; height: 42px">Done</div>
           </div>
-          <h3>Menús del editor · <code>.ac-gear</code>, <code>.ac-field</code>, <code>.ac-switch</code>, <code>.ac-key</code></h3>
-          <p>El engranaje redondo abre el menú del editor. El campo de búsqueda es una fila crema que pasa a azul con <code>.is-focus</code> mientras recibe teclas; el interruptor (<code>.is-on</code> lo pone verde) es el de las opciones; la tecla (<code>.is-accent</code> la pone de oro) es la del teclado en pantalla de los móviles.</p>
+          <h3>Editor menus · <code>.ac-gear</code>, <code>.ac-field</code>, <code>.ac-switch</code>, <code>.ac-key</code></h3>
+          <p>The round gear opens the editor's menu. The search field is a cream row that turns blue with <code>.is-focus</code> while it takes keys; the switch (<code>.is-on</code> turns it green) is the one of the options; the key (<code>.is-accent</code> turns it gold) is the one of the phones' on-screen keyboard.</p>
         </div>
         <div class="specimen ac-card ac-hand ac-paper">
-          <h3>Tarjeta · <code style="color: var(--ac-red)">.ac-card</code></h3>
-          <p style="color: inherit">Bloque de texto sobre papel. Para menús, diálogos y tooltips largos.</p>
+          <h3>Card · <code style="color: var(--ac-red)">.ac-card</code></h3>
+          <p style="color: inherit">A block of text on paper. For menus, dialogs and long tooltips.</p>
         </div>
       </div>
 
       <h2 class="section">Tokens</h2>
       <div class="swatches" id="swatches"></div>
       <p class="note">
-        Fredoka para cifras, botones y títulos; Nunito Black para el texto. Bordes de 4 px en tinta, sombra sólida desplazada y sin
-        degradados. Guía completa en <code>lib/docs/UI-KIT.md</code>.
+        Fredoka for figures, buttons and titles; Nunito Black for the text. 4 px ink borders, a solid offset shadow and no
+        gradients. Complete guide in <code>lib/docs/UI-KIT.md</code>.
       </p>
     </div>
 
@@ -290,10 +290,10 @@
         UI.install();
         document.querySelectorAll("[data-symbol]").forEach((node) => node.appendChild(UI.symbolIcon(node.dataset.symbol)));
         const RES = [
-          { item: "wood", name: "Madera", verb: "Talar", tool: "axe", target: "Abedul", count: 12 },
-          { item: "stone", name: "Piedra", verb: "Picar", tool: "pickaxe", target: "Roca", count: 7 },
-          { item: "fiber", name: "Fibra", verb: "Recoger", tool: "hand", target: "Arbusto", count: 5 },
-          { item: "mushroom", name: "Hongo", verb: "Recoger", tool: "hand", target: "Hongos", count: 2 },
+          { item: "wood", name: "Wood", verb: "Chop", tool: "axe", target: "Birch", count: 12 },
+          { item: "stone", name: "Stone", verb: "Mine", tool: "pickaxe", target: "Rock", count: 7 },
+          { item: "fiber", name: "Grass", verb: "Gather", tool: "hand", target: "Bush", count: 5 },
+          { item: "mushroom", name: "Mushroom", verb: "Gather", tool: "hand", target: "Mushrooms", count: 2 },
         ];
         const $ = (id) => document.getElementById(id);
         let selected = 0;
@@ -304,7 +304,7 @@
         hotbar.render(stacks());
         hotbar.slots.forEach((slot, i) => slot.node.addEventListener("click", () => select(i)));
 
-        const action = UI.actionButton({ verb: "Talar", tool: "axe", key: "E" });
+        const action = UI.actionButton({ verb: "Chop", tool: "axe", key: "E" });
         $("action-holder").appendChild(action);
 
         let work = null;
@@ -383,20 +383,20 @@
         select(0);
 
         const specSlots = new UI.Hotbar($("spec-slots"));
-        specSlots.render([{ item: "wood", name: "Madera", count: 24 }, { item: "copper_ore", name: "Cobre", count: 3 }, null]);
+        specSlots.render([{ item: "wood", name: "Wood", count: 24 }, { item: "copper_ore", name: "Copper", count: 3 }, null]);
         specSlots.slots[0].node.classList.add("is-selected");
         $("spec-slots").addEventListener("click", () => specSlots.bump(specSlots.slots[1].node));
 
         const bubbleHost = $("spec-bubble");
         const popSpecimen = () => {
           const w = bubbleHost.clientWidth;
-          UI.bubble(bubbleHost, { x: w / 2, y: 100, amount: 3, item: "stone", name: "Piedra", ms: 3600000 });
+          UI.bubble(bubbleHost, { x: w / 2, y: 100, amount: 3, item: "stone", name: "Stone", ms: 3600000 });
         };
         popSpecimen();
         bubbleHost.addEventListener("click", popSpecimen);
 
         ["axe", "pickaxe", "net", "hand"].forEach((tool, i) => {
-          const b = UI.actionButton({ verb: ["Talar", "Picar", "Atrapar", "Recoger"][i], tool });
+          const b = UI.actionButton({ verb: ["Chop", "Mine", "Catch", "Gather"][i], tool });
           b.style.setProperty("--ac-action", "78px");
           if (i === 3) b.style.setProperty("--ac-fill", "var(--ac-leaf)");
           $("spec-action").appendChild(b);

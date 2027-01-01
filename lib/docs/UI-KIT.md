@@ -1,174 +1,174 @@
 # Armada UI kit
 
-La librería HTML/CSS/JS que define el aspecto de toda la interfaz del juego: el HUD y cualquier
-menú, diálogo o panel que venga después. El juego no carga HTML: el kit se **exporta a sprites** y
-Macroquad los dibuja igual en nativo y en web (ver «El HUD del juego»), así que hay un solo
-método en todas las plataformas. Estilo «arcilla y cómic», a juego con los
-sprites voxel clay: colores planos, contorno de tinta grueso que tiembla como crayón, sombra sólida
-desplazada y un grano fino de plastilina. Las cifras y los avisos son de cómic: globos que entran
-con sacudida y números con contorno que vuelan en arco hasta su slot.
+The HTML/CSS/JS library that defines the look of the game's whole interface: the HUD and any
+menu, dialog or panel that comes later. The game loads no HTML: the kit is **exported to sprites** and
+Macroquad draws them the same in native and on the web (see "The game's HUD"), so there is a single
+method on every platform. A "clay and comic" style, to match the
+voxel clay sprites: flat colours, a thick ink outline that wobbles like crayon, a solid offset
+shadow and a fine plasticine grain. Figures and notices are comic-like: bubbles that come in
+with a shake and outlined numbers that fly in an arc to their slot.
 
-| Archivo | Qué es |
+| File | What it is |
 | --- | --- |
-| [`web/ui/armada-ui.css`](../web/ui/armada-ui.css) | Tokens (`--ac-*`), componentes (`.ac-*`), animaciones. |
-| [`web/ui/armada-ui.js`](../web/ui/armada-ui.js) | `window.ArmadaUI`: construye componentes y lanza las animaciones (catálogo y exportación). Script plano, sin build. |
-| [`content/ui/items/<id>.png`](../content/ui/items/) | Iconos de los ítems: el sprite que el juego usa para el montón en el suelo, recortado y centrado en 128 px. |
-| [`web/ui/index.html`](../web/ui/index.html) | Catálogo vivo: la muestra interactiva del HUD y cada componente con sus clases. Se publica en `/ui/`. |
-| [`scripts/build-ui-icons.py`](../scripts/build-ui-icons.py) | Recorta los iconos desnudos de `lib/assets/item/<id>/bare.png` y les dibuja el contorno de tinta, igual para ítems y herramientas (necesita Pillow y numpy). |
+| [`web/ui/armada-ui.css`](../web/ui/armada-ui.css) | Tokens (`--ac-*`), components (`.ac-*`), animations. |
+| [`web/ui/armada-ui.js`](../web/ui/armada-ui.js) | `window.ArmadaUI`: builds components and fires the animations (catalog and export). Plain script, no build. |
+| [`content/ui/items/<id>.png`](../content/ui/items/) | Icons of the items: the sprite the game uses for the heap on the ground, trimmed and centred in 128 px. |
+| [`web/ui/index.html`](../web/ui/index.html) | Living catalog: the interactive sample of the HUD and each component with its classes. Published at `/ui/`. |
+| [`scripts/build-ui-icons.py`](../scripts/build-ui-icons.py) | Trims the bare icons of `lib/assets/item/<id>/bare.png` and draws their ink outline, the same for items and tools (it needs Pillow and numpy). |
 
-`build-web.sh` copia `web/ui/` tal cual a `dist/ui/` para servir el catálogo (sus iconos salen de `content/ui/items/`, la única copia, que el catálogo lee como `../content/ui/items/`); no hay paso de
-compilación. La página del juego (`web/index.html`) no carga el kit. El CSS es la única fuente del
-aspecto: nada se redibuja a mano en Rust, todo sale de las piezas exportadas.
+`build-web.sh` copies `web/ui/` as it is to `dist/ui/` to serve the catalog (its icons come from `content/ui/items/`, the only copy, which the catalog reads as `../content/ui/items/`); there is no build
+step. The game's page (`web/index.html`) does not load the kit. The CSS is the only source of the
+look: nothing is redrawn by hand in Rust, everything comes from the exported pieces.
 
-El flujo de trabajo para cualquier cambio de interfaz (diseñar o extender el kit, exportar y
-dibujar en el cliente, con cómo comprobarlo) está en la skill `armada-ui`
+The workflow for any interface change (design or extend the kit, export and
+draw it in the client, with how to check it) is in the skill `armada-ui`
 (`.claude/skills/armada-ui/SKILL.md`).
 
-## Reglas del estilo
+## Style rules
 
-- **Colores planos, sin degradados.** Todo color sale de un token `--ac-*`; un color nuevo se
-  añade como token en `:root`, nunca suelto en un componente. La textura es `--ac-noise`
-  (ruido fino multiplicado sobre el relleno), no un degradado.
-- **Contorno de tinta.** `--ac-line` (4 px) en `--ac-ink`, deformado con el filtro SVG
-  `#ac-wobble` que `ArmadaUI.install()` inyecta una vez por página. El filtro va en un
-  pseudo-elemento `::before` para que el texto quede nítido.
-- **Sombra sólida desplazada** (`--ac-shadow-x`/`--ac-shadow-y`, sin desenfoque). Al pulsar, el
-  elemento baja hacia su sombra y la sombra se encoge.
-- **Formas irregulares**: los radios `--ac-blob*` nunca son círculos ni rectángulos perfectos.
-- **Tipografía**: Fredoka (`--ac-display`) para cifras, botones, títulos y globos; Nunito Black
-  (`--ac-body`) para texto corrido. Los números sobre fondo cambiante llevan contorno
+- **Flat colours, no gradients.** Every colour comes from an `--ac-*` token; a new colour is
+  added as a token in `:root`, never loose in a component. The texture is `--ac-noise`
+  (fine noise multiplied over the fill), not a gradient.
+- **Ink outline.** `--ac-line` (4 px) in `--ac-ink`, warped with the SVG filter
+  `#ac-wobble` that `ArmadaUI.install()` injects once per page. The filter goes on a
+  `::before` pseudo-element so that the text stays sharp.
+- **Solid offset shadow** (`--ac-shadow-x`/`--ac-shadow-y`, no blur). When pressed, the
+  element moves down towards its shadow and the shadow shrinks.
+- **Irregular shapes**: the `--ac-blob*` radii are never perfect circles or rectangles.
+- **Typography**: Fredoka (`--ac-display`) for figures, buttons, titles and bubbles; Nunito Black
+  (`--ac-body`) for running text. Numbers over a changing background carry an outline
   (`.ac-outlined`, `--ac-number-stroke`).
-- **Iconos**: los de ítems son los PNG de `content/ui/items/` (`ArmadaUI.icon(id)`), con
-  `drop-shadow` de tinta (`--ac-icon-shadow`). Los de herramienta (hacha, pico, red, mano) son
-  símbolos SVG del kit (`ArmadaUI.toolIcon(kind)`).
-- **Movimiento con propósito**: pop con sacudida para lo que se gana, rebote para lo que cambia,
-  aplastado para lo que se pulsa. Con `prefers-reduced-motion` las animaciones se quitan y el
-  número volador se salta (el contador se actualiza al instante).
+- **Icons**: those of the items are the PNGs of `content/ui/items/` (`ArmadaUI.icon(id)`), with an
+  ink `drop-shadow` (`--ac-icon-shadow`). Those of the tools (axe, pickaxe, net, hand) are
+  SVG symbols of the kit (`ArmadaUI.toolIcon(kind)`).
+- **Movement with a purpose**: a pop with a shake for what is gained, a bounce for what changes,
+  a squash for what is pressed. With `prefers-reduced-motion` the animations are removed and the
+  flying number is skipped (the counter updates at once).
 
-## Componentes
+## Components
 
-Toda superficie con contorno es `.ac-hand` más un relleno: `.ac-paper`, `.ac-cream`,
-`.ac-umber`, `.ac-gold`, `.ac-red` o `.ac-leaf` (o `--ac-fill` a mano).
+Every outlined surface is `.ac-hand` plus a fill: `.ac-paper`, `.ac-cream`,
+`.ac-umber`, `.ac-gold`, `.ac-red` or `.ac-leaf` (or `--ac-fill` by hand).
 
-| Componente | Clases | JS |
+| Component | Classes | JS |
 | --- | --- | --- |
-| Chip | `.ac-chip` (+ `b` resaltado) | — |
-| Tarjeta | `.ac-card` | — |
-| Barra de inventario | `.ac-hotbar` | `new ArmadaUI.Hotbar(el, { keys, buttons })`, `.render(slots)`, `.slotFor(item)`, `.select(i)`, `.bump(slotEl)` |
-| Mochila de inventario táctil | `.ac-backpack`, `.is-open` | — |
-| Minimapa | `.ac-minimap` (solo el aro; el terreno lo pinta el juego por el hueco), la marca del jugador es un `.ac-object`; colores del terreno `--ac-map-*` | `minimap_frame`, `minimap_pin` |
-| Slot | `.ac-slot`, `__icon`, `__count`, `__key`; estados `.is-selected` / `[aria-pressed=true]`, `.is-empty`, `.is-bump` | lo crea `Hotbar` |
-| Fila de tienda | `.ac-row`; estados `.is-selected`, `.is-disabled` | — |
-| Toast | `.ac-row.is-toast`; `.is-warning` la pone roja | `toast`, `toast_warning` |
-| Moneda | `.ac-coin`; tamaño `--ac-coin` | — |
-| Marca de mercado | `.ac-mark` (lleva una `.ac-coin`); tamaño `--ac-mark` | — |
-| Punto de casco | `.ac-hull-pip`, `.is-empty`; tamaño `--ac-hull-pip` | — |
-| Globo de cómic | `.ac-bubble`, `__body`, `__tail`, `__amount`, `__icon`; `.is-warning`, `.is-in`, `.is-out` | `ArmadaUI.bubble(capa, { x, y, amount, item, name, text, warning, ms })` |
-| Botón de acción | `.ac-action`, `__icon`, `__label`, `__key`; `.is-pressed`, `.is-working` | `ArmadaUI.actionButton({ verb, tool, key })`, `ArmadaUI.setAction(btn, { verb, tool })`, `ArmadaUI.holdButton(btn, onChange, { refocus })` |
-| Progreso de cosecha | `.ac-progress`, `__fill`; `--ac-progress-share` de 0 a 1; `__fill--life` (vida, roja) y `__fill--xp` (experiencia, azul) | — |
-| Icono (objeto) | `.ac-object` sobre un `<img>` de `content/ui/items/<id>.png`; lado `--ac-object`; `.is-pressed` lo oscurece. Construir `place`, `place_off`, `cancel`, `swap`; guardar (disco) `save`; lo construido `raise`, `raze`; cerrar `close`; páginas `page_less`, `page_more`; aviso con número `alert`; estados junto a la vida `ail_burn`, `ail_venom`, `ail_daze`; reloj `sun`, `moon`; mapa `pin` | — |
-| Contorno de la casilla | `.ac-cell`, `--taken` | — |
-| Número volador | `.ac-fly`, `__icon` | `ArmadaUI.fly({ from: {x, y}, to: elemento, amount, item, onLand })` |
-| Golpe | `.ac-hit` | `ArmadaUI.hit(el)` |
-| Teclas y ratón de la guía de escritorio | `.ac-key` (piezas `key`, `key_accent_pressed`) y los iconos `items/mouse.png`, `mouse_right.png`, `mouse_wheel.png` | — |
-| Aro del guante de la guía | `.ac-touch`; tamaño `--ac-touch` (pieza `touch_ring`; el guante es la hoja `items/glove.png`) | — |
-| Joystick táctil | `.ac-stick`, `__knob` (`.is-running`); tamaños `--ac-stick`, `--ac-stick-knob` | — |
-| Engranaje | `.ac-gear`, `__icon`; tamaño `--ac-gear` | — |
-| Campo de búsqueda | `.ac-field` (`.is-focus` mientras recibe teclas) | — |
-| Interruptor | `.ac-switch`, `__knob`; `.is-on`; tamaños `--ac-switch-width`, `--ac-switch-height` | — |
-| Tecla de pantalla | `.ac-key` (`.is-accent` en oro) | — |
+| Chip | `.ac-chip` (+ highlighted `b`) | — |
+| Card | `.ac-card` | — |
+| Inventory bar | `.ac-hotbar` | `new ArmadaUI.Hotbar(el, { keys, buttons })`, `.render(slots)`, `.slotFor(item)`, `.select(i)`, `.bump(slotEl)` |
+| Touch inventory backpack | `.ac-backpack`, `.is-open` | — |
+| Minimap | `.ac-minimap` (only the ring; the game paints the terrain through the hole), the player's mark is an `.ac-object`; terrain colours `--ac-map-*` | `minimap_frame`, `minimap_pin` |
+| Slot | `.ac-slot`, `__icon`, `__count`, `__key`; states `.is-selected` / `[aria-pressed=true]`, `.is-empty`, `.is-bump` | created by `Hotbar` |
+| Shop row | `.ac-row`; states `.is-selected`, `.is-disabled` | — |
+| Toast | `.ac-row.is-toast`; `.is-warning` turns it red | `toast`, `toast_warning` |
+| Coin | `.ac-coin`; size `--ac-coin` | — |
+| Market mark | `.ac-mark` (carries an `.ac-coin`); size `--ac-mark` | — |
+| Hull dot | `.ac-hull-pip`, `.is-empty`; size `--ac-hull-pip` | — |
+| Comic bubble | `.ac-bubble`, `__body`, `__tail`, `__amount`, `__icon`; `.is-warning`, `.is-in`, `.is-out` | `ArmadaUI.bubble(layer, { x, y, amount, item, name, text, warning, ms })` |
+| Action button | `.ac-action`, `__icon`, `__label`, `__key`; `.is-pressed`, `.is-working` | `ArmadaUI.actionButton({ verb, tool, key })`, `ArmadaUI.setAction(btn, { verb, tool })`, `ArmadaUI.holdButton(btn, onChange, { refocus })` |
+| Harvest progress | `.ac-progress`, `__fill`; `--ac-progress-share` from 0 to 1; `__fill--life` (health, red) and `__fill--xp` (experience, blue) | — |
+| Icon (object) | `.ac-object` over an `<img>` of `content/ui/items/<id>.png`; side `--ac-object`; `.is-pressed` darkens it. Building `place`, `place_off`, `cancel`, `swap`; saving (disk) `save`; what is built `raise`, `raze`; closing `close`; pages `page_less`, `page_more`; notice with a number `alert`; ailments next to the health `ail_burn`, `ail_venom`, `ail_daze`; clock `sun`, `moon`; map `pin` | — |
+| Tile outline | `.ac-cell`, `--taken` | — |
+| Flying number | `.ac-fly`, `__icon` | `ArmadaUI.fly({ from: {x, y}, to: element, amount, item, onLand })` |
+| Hit | `.ac-hit` | `ArmadaUI.hit(el)` |
+| Keys and mouse of the desktop guide | `.ac-key` (pieces `key`, `key_accent_pressed`) and the icons `items/mouse.png`, `mouse_right.png`, `mouse_wheel.png` | — |
+| Ring of the guide's glove | `.ac-touch`; size `--ac-touch` (piece `touch_ring`; the glove is the sheet `items/glove.png`) | — |
+| Touch joystick | `.ac-stick`, `__knob` (`.is-running`); sizes `--ac-stick`, `--ac-stick-knob` | — |
+| Gear | `.ac-gear`, `__icon`; size `--ac-gear` | — |
+| Search field | `.ac-field` (`.is-focus` while it takes keys) | — |
+| Switch | `.ac-switch`, `__knob`; `.is-on`; sizes `--ac-switch-width`, `--ac-switch-height` | — |
+| On-screen key | `.ac-key` (`.is-accent` in gold) | — |
 
-**Ningún icono es plano.** Todo icono, también el de un botón, un aviso o una marca pequeña, es un objeto modelado con las formas
-del kit en `artifacts/vox/clay/vox_icons.py` (`UI_ICONS`), renderizado **de frente** y con su contorno de `build-ui-icons.py`. Nada
-de glifos SVG, degradados CSS ni letras (`X`, `<`, `>`) haciendo de icono. Los que se ven muy pequeños llevan el contorno más
-ancho (`SMALL` en `build-ui-icons.py`).
+**No icon is flat.** Every icon, also that of a button, a notice or a small mark, is an object modelled with the kit's
+shapes in `artifacts/vox/clay/vox_icons.py` (`UI_ICONS`), rendered **from the front** and outlined by `build-ui-icons.py`. No
+SVG glyphs, CSS gradients or letters (`X`, `<`, `>`) acting as an icon. Those seen very small carry a wider
+outline (`SMALL` in `build-ui-icons.py`).
 
-`bubble` mantiene un solo globo por capa (la capa es su contenedor posicionado) y lo esconde
-solo tras `ms` (1600 por defecto); `x`, `y` son la punta de la cola en píxeles de la capa.
-`fly` va en coordenadas de la ventana: sale de `from`, sube en parábola sacudiéndose y entra en
-el centro de `to`, y entonces llama a `onLand`. `holdButton` sigue un puntero (ratón, dedo o
-lápiz) con captura, así que soltar fuera del botón también suelta.
+`bubble` keeps a single bubble per layer (the layer is its positioned container) and hides it
+on its own after `ms` (1600 by default); `x`, `y` are the tip of the tail in the layer's pixels.
+`fly` works in window coordinates: it leaves `from`, rises in a shaking parabola and enters
+the centre of `to`, and then calls `onLand`. `holdButton` follows a pointer (mouse, finger or
+pen) with capture, so releasing outside the button releases too.
 
-## El HUD del juego (exportar a sprites)
+## The game's HUD (exporting to sprites)
 
-El juego no abre HTML en ninguna plataforma, así que el kit se congela a imágenes y Macroquad las dibuja con las mismas medidas,
-el mismo troquelado y las mismas animaciones.
+The game opens no HTML on any platform, so the kit is frozen into images and Macroquad draws them with the same measures,
+the same slicing and the same animations.
 
-La barra de cosecha usa dos piezas troqueladas, `progress` para el fondo oscuro y
-`progress_fill` para el papel verde. El cliente estira el relleno dentro del borde según el
-avance y dibuja solo el fondo cuando el avance es cero.
+The harvest bar uses two sliced pieces, `progress` for the dark background and
+`progress_fill` for the green paper. The client stretches the fill inside the border by the
+progress and draws only the background when the progress is zero.
 
-La pieza `compass` (prefab de `vox_icons.py`, vista frontal como la mochila) es el botón bajo la mochila que
-muestra u oculta el minimapa; con él visible se dibuja hundido. El minimapa no es un menú: no bloquea nada.
-Su aro es `minimap_frame`, el jugador `minimap_pin`, y los colores del terreno salen de los tokens `--ac-map-*`
-del manifiesto (`Palette::map`).
+The piece `compass` (a prefab of `vox_icons.py`, a front view like the backpack) is the button under the backpack that
+shows or hides the minimap; while it is visible it is drawn sunk. The minimap is not a menu: it blocks nothing.
+Its ring is `minimap_frame`, the player `minimap_pin`, and the terrain's colours come from the manifest's `--ac-map-*`
+tokens (`Palette::map`).
 
-El reloj del día repite ese patrón: `clock_button` (prefab de `vox_icons.py`, un reloj de alarma azul de frente; con el dial visible pasa a
-`clock_button_open`, sonando, y se dibuja hundido) está en la esquina superior izquierda, del tamaño de la brújula (la cartera de monedas queda a su derecha), y muestra u oculta el dial, que no es un menú. Su aro es
-`clock_frame` (`.ac-clock-dial`), el cielo lo pinta el juego con los tokens `--ac-phase-*` (una cuña por fase, la vigente a
-todo color) y el sol o la luna (`clock_sun`, `clock_moon`) recorren el aro a la hora del juego, con el mediodía arriba.
+The day clock repeats that pattern: `clock_button` (a prefab of `vox_icons.py`, a blue alarm clock from the front; with the dial visible it becomes
+`clock_button_open`, ringing, and is drawn sunk) sits in the top left corner, the size of the compass (the wallet stays to its right), and shows or hides the dial, which is not a menu. Its ring is
+`clock_frame` (`.ac-clock-dial`), the game paints the sky with the `--ac-phase-*` tokens (a wedge per phase, the current one in
+full colour), and the sun or the moon (`clock_sun`, `clock_moon`) travel round the ring by the game's hour, with noon at the top.
 
-Las piezas `backpack_closed` y `backpack_open` indican el estado del inventario táctil. Un toque
-alterna la barra de slots y reproduce el sonido correspondiente. La barra conserva su estado al
-soltar el dedo.
+The pieces `backpack_closed` and `backpack_open` show the state of the touch inventory. A touch
+toggles the slot bar and plays the matching sound. The bar keeps its state when
+the finger is lifted.
 
-| Pieza | Qué es |
+| Piece | What it is |
 | --- | --- |
-| [`scripts/export-ui.cjs`](../scripts/export-ui.cjs) | Node + Playwright: abre `web/ui/export.html`, fotografía cada `[data-piece]` a un PNG transparente a 2× y escribe `content/ui/ui.json` (tamaño, margen alrededor de la forma, borde de troquelado y los colores de los tokens). |
-| [`web/ui/export.html`](../web/ui/export.html) | Un `[data-piece]` por pieza, pintado con el CSS real. `data-slice` marca el borde para el nine-slice (0 = estirar entero). |
-| [`content/ui/`](../content/ui/) | La salida commiteada: PNG por pieza, `ui.json`, `items/<id>.png`. Se regenera con el script, no a mano. |
-| `assets/fonts/Fredoka-Bold.ttf` | La fuente display del kit para Macroquad (descargada de Google Fonts). Es la fuente; `build-atlas.sh` la copia a `content/fonts/`, de donde la carga el juego. |
-| [`src/ui/`](../src/ui/mod.md) | El cliente Rust: `skin.rs` (carga el manifest, texturas y fuente), `slice.rs` (nine-slice puro), `layout.rs` (dónde va cada pieza en escritorio y con controles táctiles), `motion.rs` (las curvas de `ac-pop`/`ac-out`/`ac-bump`/`ac-chop` y el vuelo, puras), `hud.rs` (estado de las animaciones: globo, vuelos, rebotes, cuentas en el aire) y `draw.rs` (lo pinta con Macroquad). |
+| [`scripts/export-ui.cjs`](../scripts/export-ui.cjs) | Node + Playwright: opens `web/ui/export.html`, photographs each `[data-piece]` into a transparent PNG at 2× and writes `content/ui/ui.json` (size, margin around the shape, slicing border and the tokens' colours). |
+| [`web/ui/export.html`](../web/ui/export.html) | One `[data-piece]` per piece, painted with the real CSS. `data-slice` marks the border for the nine-slice (0 = stretch whole). |
+| [`content/ui/`](../content/ui/) | The committed output: a PNG per piece, `ui.json`, `items/<id>.png`. It is regenerated with the script, not by hand. |
+| `assets/fonts/Fredoka-Bold.ttf` | The kit's display font for Macroquad (downloaded from Google Fonts). It is the source; `build-atlas.sh` copies it to `content/fonts/`, which the game loads it from. |
+| [`src/ui/`](../src/ui/mod.md) | The Rust client: `skin.rs` (loads the manifest, textures and font), `slice.rs` (pure nine-slice), `layout.rs` (where each piece goes on desktop and with touch controls), `motion.rs` (the curves of `ac-pop`/`ac-out`/`ac-bump`/`ac-chop` and the flight, pure), `hud.rs` (state of the animations: bubble, flights, bounces, counts in the air) and `draw.rs` (paints it with Macroquad). |
 
-Cada fotograma `harvest::hud_frame` arma un `UiFrame` (slots con id, nombre y cantidad; aviso con
-verbo y herramienta, progreso y si está bloqueado) y un `UiGain` por
-cada slot que recibe unidades de una recogida. El número sale del pecho del jugador
-(`Game::player_chest`, `hud_frame::screen_share`) y vuela hasta el slot de destino o la mochila
-táctil. Cada slot descuenta solo sus propias unidades en vuelo. Cuando aterrizan, se actualiza
-su cantidad y rebota. El verbo y la herramienta salen de la regla de recolección
-(`hacha → Talar`, `pico → Picar`, `red → Atrapar`, a mano → `Recoger`). `ClayHud` anima y
-`draw_clay_hud` pinta. El botón de acción se maneja con ratón o toque (`action_pressed` en el
-bucle) y se suma a `E` por `MacroquadInput::action_held`. Con los controles táctiles en pantalla
-la barra sube arriba (una fila fina si cabe, como en un móvil apaisado; si no, filas de seis) y no
-hay botón de acción: se recolecta manteniendo quieto el joystick flotante, que también se pinta
-con el kit (`draw_clay_stick`: piezas `stick_base`, `stick_knob`, `stick_knob_run` con
-la herramienta de lo que está al alcance sobre el mando). Ver [`src/touch/`](../src/touch/mod.md).
+Each frame `harvest::hud_frame` puts together a `UiFrame` (slots with id, name and quantity; notice with
+verb and tool, progress and whether it is blocked) and a `UiGain` for
+each slot that receives units from a harvest. The number leaves the player's chest
+(`Game::player_chest`, `hud_frame::screen_share`) and flies to the target slot or the touch
+backpack. Each slot discounts only its own units in flight. When they land, its
+quantity updates and it bounces. The verb and the tool come from the harvest rule
+(axe → "Chop", pickaxe → "Mine", net → "Catch", by hand → "Pick up"). `ClayHud` animates and
+`draw_clay_hud` paints. The action button works with mouse or touch (`action_pressed` in the
+loop) and adds to `E` through `MacroquadInput::action_held`. With the touch controls on screen
+the bar goes to the top (a thin row when it fits, as on a phone in landscape; otherwise rows of six) and there is
+no action button: harvesting is done by holding the floating joystick still, which is also painted
+with the kit (`draw_clay_stick`: pieces `stick_base`, `stick_knob`, `stick_knob_run`, with
+the tool of what is within reach over the knob). See [`src/touch/`](../src/touch/mod.md).
 
-La configuración de las teclas (`src/ui/controls_draw.rs`) se compone con piezas que ya existen: panel `hotbar`, filas `shop_row`, teclas `key` y `key_accent`, y `page_less`/`page_more` si hay páginas.
+The key settings (`src/ui/controls_draw.rs`) are composed of pieces that already exist: panel `hotbar`, rows `shop_row`, keys `key` and `key_accent`, and `page_less`/`page_more` when there are pages.
 
-El HUD del minijuego espacial (`src/ui/space.rs`, `space_draw.rs`) reutiliza piezas del mismo kit: la etiqueta `toast` para el nombre del sistema y para el casco, el botón redondo `action` (con la insignia `badge` de la tecla `E` en escritorio, más grande y sin tecla en táctil) y el joystick `stick_*`. Solo añade el punto de casco, `.ac-hull-pip` (`hull_pip` y `hull_pip_empty`).
+The HUD of the space minigame (`src/ui/space.rs`, `space_draw.rs`) reuses pieces of the same kit: the `toast` label for the name of the system and for the hull, the round button `action` (with the `badge` of the `E` key on desktop, larger and without a key on touch) and the joystick `stick_*`. It only adds the hull dot, `.ac-hull-pip` (`hull_pip` and `hull_pip_empty`).
 
-Es igual en nativo, en web y en las corridas guionizadas, así que las capturas automáticas de los
-PR muestran el HUD tal como se juega. `ClaySkin::load` devuelve `None` (con un aviso) si falta
-`content/ui/ui.json`, una pieza o la fuente; entonces el cliente pinta la hotbar simple de
+It is the same in native, on the web and in scripted runs, so the automatic screenshots of the
+PRs show the HUD as it is played. `ClaySkin::load` returns `None` (with a warning) when
+`content/ui/ui.json`, a piece or the font is missing; the client then paints the plain hotbar of
 `harvest::hotbar`.
 
-**Regenerar tras cambiar el CSS o los iconos:**
+**Regenerate after changing the CSS or the icons:**
 
 ```bash
-python3 scripts/build-ui-icons.py     # si cambiaron los iconos de lib/assets/item/ o el contorno
-node scripts/export-ui.cjs            # necesita Playwright con Chromium
+python3 scripts/build-ui-icons.py     # when the icons of lib/assets/item/ or the outline changed
+node scripts/export-ui.cjs            # needs Playwright with Chromium
 ```
 
-y commitea `content/ui/`. Si añades una pieza, decláralas en los tres sitios: `export.html`,
-`REQUIRED_PIECES` (`src/ui/skin.rs`) y donde la dibuje `draw.rs`.
+and commit `content/ui/`. When you add a piece, declare it in the three places: `export.html`,
+`REQUIRED_PIECES` (`src/ui/skin.rs`) and wherever `draw.rs` draws it.
 
-## Añadir algo al kit
+## Adding something to the kit
 
-1. Si hace falta un color, tamaño o tiempo nuevo, añádelo como token en `:root`.
-2. Escribe el componente como `.ac-<nombre>` con elementos `__parte` y estados `.is-<estado>`,
-   apoyado en `.ac-hand` o en el mismo patrón `::before` con `#ac-wobble`.
-3. Si necesita comportamiento, añade una función o clase a `ArmadaUI` en `armada-ui.js`.
-4. Añade su muestra a `web/ui/index.html` y su fila a la tabla de componentes de este documento.
-5. Si el juego la dibuja, añádela como pieza a `export.html`, vuelve a exportar y dibújala desde
+1. When a new colour, size or time is needed, add it as a token in `:root`.
+2. Write the component as `.ac-<name>` with elements `__part` and states `.is-<state>`,
+   resting on `.ac-hand` or on the same `::before` pattern with `#ac-wobble`.
+3. When it needs behaviour, add a function or class to `ArmadaUI` in `armada-ui.js`.
+4. Add its sample to `web/ui/index.html` and its row to this document's table of components.
+5. When the game draws it, add it as a piece to `export.html`, export again and draw it from
    `src/ui/`.
 
-## Relieve de arcilla y hundido al pulsar
+## Clay relief and sinking when pressed
 
-Receta tomada de clay.css (sombra exterior + una interior oscura + una clara), bajada a la escala
-del kit y puesta sobre el contorno de tinta: tokens `--ac-clay` (grande), `--ac-clay-small` y
-`--ac-clay-sunk` (interiores invertidos: la pieza se ve hundida). Una pieza pulsada (`.is-pressed`,
-o `:active` en botones) se desliza `--ac-press-x/y`, escala `--ac-press-scale` y encoge la sombra.
-Piezas exportadas: `action_pressed`, `shop_row_pressed`, `gear_pressed`, `key_pressed`,
-`key_accent_pressed`; `src/ui/menu_draw.rs` las dibuja con el mismo desplazamiento mientras el
-ratón o un dedo está sobre el botón.
+A recipe taken from clay.css (outer shadow + a dark inner one + a light one), brought down to the kit's
+scale and laid over the ink outline: tokens `--ac-clay` (large), `--ac-clay-small` and
+`--ac-clay-sunk` (inner ones inverted: the piece looks sunk). A pressed piece (`.is-pressed`,
+or `:active` on buttons) slides `--ac-press-x/y`, scales by `--ac-press-scale` and shrinks its shadow.
+Exported pieces: `action_pressed`, `shop_row_pressed`, `gear_pressed`, `key_pressed`,
+`key_accent_pressed`; `src/ui/menu_draw.rs` draws them with the same shift while the
+mouse or a finger is over the button.
