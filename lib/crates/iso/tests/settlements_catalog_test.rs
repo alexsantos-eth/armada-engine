@@ -119,7 +119,7 @@ fn only_parks_edges_and_homes_keep_their_trees_and_streets_grow_nothing() {
 fn a_village_of_the_shipped_field_is_a_grid_of_blocks_with_a_centre_homes_and_streets() {
     use std::collections::HashSet;
     let catalog = settlements();
-    let ground = iso::terrain::TerrainGenerator::new(iso::terrain::TerrainConfig::default())
+    let ground = iso::terrain::terrain_generator(iso::terrain::TerrainConfig::default())
         .expect("the default terrain is valid");
     let field = iso::settlements::WorldSettlements::new(iso::terrain::WORLD_SEED, &catalog)
         .on_ground(ground);

@@ -12,7 +12,7 @@ pub(crate) struct ChunkGround<'a> {
     pub(crate) manager: &'a ChunkManager,
 }
 
-impl PlayerGround for ChunkGround<'_> {
+impl PlayerGround<TerrainMaterial> for ChunkGround<'_> {
     fn column_at(&self, x: i32, y: i32) -> Option<TerrainColumn> {
         self.manager.column_at(x, y)
     }

@@ -267,7 +267,7 @@ pub mod deer {
 }
 
 /// The animals of `kind` born in `chunk`: a few, on their ground.
-pub fn spawn<G: PlayerGround>(
+pub fn spawn<G: PlayerGround<TerrainMaterial>>(
     seed: u64,
     chunk: ChunkCoord,
     ground: &G,

@@ -173,7 +173,6 @@ lib/assets/aileron/*                | pr-ship-aileron-thruster
 lib/assets/prefabs/*                | pr-crashed-ship pr-village-close
 lib/src/rendering/grade.rs | pr-night-look
 lib/src/rendering/grade*           | pr-tunic-haze pr-tunic-shadows
-lib/src/rendering/scene_material.rs | pr-night-look pr-tunic-shadows
 lib/src/rendering/ailment_lens*     | pr-raid-ailments
 lib/src/combat/fx*                  | pr-attack-light
 lib/crates/iso/src/lighting/phases.rs | pr-night-look

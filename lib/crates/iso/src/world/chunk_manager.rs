@@ -7,7 +7,7 @@ use crate::entities::wfc::WfcCatalog;
 use crate::entities::{Entity, EntityCatalog};
 use crate::grid::{ChunkCoord, WorldCoord};
 use crate::settlements::WorldSettlements;
-use crate::terrain::{TerrainColumn, TerrainGenerator, TerrainMaterial};
+use crate::terrain::{TerrainColumn, TerrainGenerator, TerrainMaterial, terrain_generator};
 
 /// Armada's world in memory: the engine streams it, and [`ArmadaWorld`] says what it is made of.
 pub struct ChunkManager {
@@ -215,7 +215,7 @@ impl ChunkManager {
 impl Default for ChunkManager {
     fn default() -> Self {
         Self::new(
-            TerrainGenerator::new(Default::default()).expect("default terrain config is valid"),
+            terrain_generator(Default::default()).expect("default terrain config is valid"),
             EntityCatalog {
                 schema_version: crate::entities::validation::CATALOG_SCHEMA_VERSION,
                 entities: Vec::new(),

@@ -1,6 +1,6 @@
 use super::*;
 use crate::building::catalog::tests::{content, world_entities};
-use crate::terrain::{TerrainColumn, TerrainConfig, TerrainGenerator};
+use crate::terrain::{TerrainColumn, TerrainConfig, terrain_generator};
 
 const CHUNK: ChunkCoord = ChunkCoord { cx: 0, cy: 0 };
 
@@ -10,7 +10,7 @@ fn cell(x: i32, y: i32) -> WorldCoord {
 
 /// One flat chunk of grass with nothing on it.
 fn meadow() -> ChunkManager {
-    let generator = TerrainGenerator::new(TerrainConfig::default()).unwrap();
+    let generator = terrain_generator(TerrainConfig::default()).unwrap();
     let mut manager = ChunkManager::new(generator, world_entities());
     let side = crate::grid::CHUNK_SIZE;
     let columns = (0..side * side)

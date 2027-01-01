@@ -10,8 +10,9 @@ Source of techniques: <https://github.com/gokayfem/shader-skills> (`skills/shade
 Shadertoy (`mainImage`), raymarching and the bundler; only the 2D/colour functions are of use here.
 
 ## Where the shader lives
-- Scene: `lib/src/rendering/scene_material.rs` (`FRAGMENT`; `light_by` is the lighting of every
-  sprite). A single material, GLSL ES `#version 100`, without `in/out`, without `texture()`.
+- Scene: in the engine, `engine/crates/iso-engine/src/scene/shader.rs` (`light_by` is the lighting of every
+  sprite); its values are the fields of `SceneConfig`, which the game can set in `Game::new`. A change there
+  goes in a pull request of `iso-engine`. A single material, GLSL ES `#version 100`, without `in/out`, without `texture()`.
 - Phase grade (tint, saturation, `lift`, sun, relief): `rendering/grade.rs`. The tint lives in the
   scene material; the fire lights are added after the tint.
 - Shadows baked on the CPU (`iso::lighting`); they are not touched from the shader.
@@ -27,7 +28,7 @@ Shadertoy (`mainImage`), raymarching and the bundler; only the 2D/colour functio
 ## Map of techniques already applied
 | shader-skills | Armada |
 | --- | --- |
-| `fresnelSchlick` | `water_sheen` in `scene_material.rs`: the sun's white glint on deep water according to the tilt of the swell (`WATER_TILT`); the sky reflection in patches was tried and Alex rejected it |
+| `fresnelSchlick` | `water_sheen` in `shader.rs`: the sun's white glint on deep water according to the tilt of the swell (`WaterLook::tilt`); the sky reflection in patches was tried and Alex rejected it |
 
 Pending ones that fit: `blackbody` for the colour of the fire lights.
 

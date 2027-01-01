@@ -189,7 +189,7 @@ The functions, methods and constants this domain exports, with their signature a
 
 ### `wfc.rs`
 
-The solver, its rules and their JSON are the engine's, [`wfc`](../../../../../engine/crates/iso-engine-core/src/wfc/mod.md). What is here tells it about Armada: `EntityBlueprint` implements its `Blueprint` (surfaces per cell, the extra ones of the anchor, and no characters), and the zones of the villages are its multipliers.
+The solver, its rules and their JSON are the engine's, [`wfc`](../../../../../engine/crates/iso-engine-core/src/wfc/mod.md). What is here tells it about Armada: `EntityBlueprint` implements its `Blueprint<TerrainMaterial>` (surfaces per cell, the extra ones of the anchor, and no characters), and the zones of the villages are its multipliers.
 
 #### Functions and methods
 

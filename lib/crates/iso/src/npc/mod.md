@@ -19,7 +19,7 @@ It draws nothing and knows no sprites: the view lives in the client (`src/npc`).
 - [`Npc`](spawn.rs) — One character of the game: a creature of the engine.
 - [`Npcs`](spawn.rs) — The characters of the chunks that are live.
 - [`npc_presser`](spawn.rs) — The body the characters make way for: the player's, with `PLAYER_RADIUS`.
-- [`spawn_npcs`](spawn.rs) — The characters born in `chunk`: for each animal the catalog declares, the ones its birth rule gives. The same seed, chunk, ground and catalog always give the same ones.
+- [`spawn_npcs`](spawn.rs) — The characters born in `chunk`: for each animal the catalog declares, the ones its birth rule gives. The ground is a `PlayerGround<TerrainMaterial>`. The same seed, chunk, ground and catalog always give the same ones.
 - [`spawn_npcs_in`](spawn.rs) — [`spawn_npcs`] for a world with settlements: `in_village` says whether a column is inside one.
 - [`logics_in`](spawn.rs) — The NPC logics `catalog` uses, once each, in the order they first appear.
 - [`kinds_in`](spawn.rs) — The animals `catalog` declares: every entity with an `npc` logic whose id names one the game knows.

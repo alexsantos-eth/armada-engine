@@ -1,6 +1,8 @@
 # Lighting
 
-This client domain implements in Macroquad the cloud shadows, silhouettes, atlases and views derived from `iso::lighting`. It turns the pure lighting computations into resources, masks and presentation operations.
+This client domain implements in Macroquad the silhouettes, atlases and views derived from `iso::lighting`. It turns the pure lighting computations into resources, masks and presentation operations.
+
+The shadows of the clouds are the engine's `CloudShadows`, which `Game::new` loads with the pattern of `content/images`.
 
 It must adapt the domain without introducing alternative rules of light or phase. Handling textures, auxiliary cameras and visual materials stays enclosed in this infrastructure boundary.
 
@@ -45,36 +47,6 @@ Shafts of sunlight over the villages, three per village at most and each at the 
   - Declaration: `pub const MAX_PER_VILLAGE: usize = 3;`
 - [`FADE_PER_SECOND`](light_shafts.rs) — How fast the shafts fade in or out when the phase changes, in strength per second.
   - Declaration: `pub const FADE_PER_SECOND: f32 = 0.8;`
-
-### `cloud_shadows.rs`
-
-#### Functions and methods
-
-- [`new`](cloud_shadows.rs) — The pattern at rest, drawn from `texture`.
-  - Signature: `pub fn new(texture: Texture2D) -> Self {`
-
-- [`advance`](cloud_shadows.rs) — Moves the clouds on by `elapsed_ms` of real time.
-  - Signature: `pub fn advance(&mut self, elapsed_ms: f64) {`
-
-- [`draw`](cloud_shadows.rs) — Draws the pattern over the view, as many copies as it takes to cover it.
-  - Signature: `pub fn draw(&self, origin: (f64, f64), tile: (f64, f64), screen: (f64, f64)) {`
-
-- [`cloud_copies`](cloud_shadows.rs) — Where each copy of the pattern goes to cover a `screen`-sized view.
-  - Signature: `pub fn cloud_copies(anchor: (f64, f64), period: (f64, f64), screen: (f64, f64)) -> Vec<(f64, f64)> {`
-
-#### Constants
-
-- [`CLOUD_SHADOW_SOURCE`](cloud_shadows.rs) — The path the pattern is loaded from, relative to the client root.
-  - Declaration: `pub const CLOUD_SHADOW_SOURCE: &str = "content/images/cloud-shadow.png";`
-
-- [`CLOUD_PERIOD_TILES`](cloud_shadows.rs) — How many tiles the pattern repeats over, along both screen axes.
-  - Declaration: `pub const CLOUD_PERIOD_TILES: f64 = 12.0;`
-
-- [`CLOUD_SHADOW_ALPHA`](cloud_shadows.rs) — Opacity of the whole pattern: one flat shade, so overlapping clouds never add up.
-  - Declaration: `pub const CLOUD_SHADOW_ALPHA: f32 = 0.18;`
-
-- [`CLOUD_DRIFT`](cloud_shadows.rs) — How fast the clouds drift, as a fraction of a tile per real second: `x` across the screen, `y` down it.
-  - Declaration: `pub const CLOUD_DRIFT: (f64, f64) = (2.0 / 40.0, 0.5 / 20.0);`
 
 ### `shadow_view.rs`
 

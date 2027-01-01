@@ -187,9 +187,9 @@ fn ground_of(x: f64, y: f64) -> GridPoint {
 fn the_floor_under_a_column_is_its_top_and_whether_it_is_water() {
     use iso::entities::EntityCatalog;
     use iso::grid::ChunkCoord;
-    use iso::terrain::{TerrainConfig, TerrainGenerator, flat_chunk};
+    use iso::terrain::{TerrainConfig, flat_chunk, terrain_generator};
     let generator =
-        TerrainGenerator::new(TerrainConfig::default()).expect("the default terrain is valid");
+        terrain_generator(TerrainConfig::default()).expect("the default terrain is valid");
     let catalog = EntityCatalog {
         schema_version: 1,
         entities: Vec::new(),

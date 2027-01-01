@@ -50,7 +50,7 @@ impl CellGround {
     }
 }
 
-impl PlayerGround for CellGround {
+impl PlayerGround<TerrainMaterial> for CellGround {
     fn column_at(&self, x: i32, y: i32) -> Option<TerrainColumn> {
         self.columns.get(&WorldCoord { x, y }).copied()
     }

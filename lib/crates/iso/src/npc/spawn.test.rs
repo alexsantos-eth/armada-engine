@@ -2,16 +2,17 @@ use super::*;
 use crate::ai::basic::crab::{ID_BIT, PER_CHUNK};
 use crate::ai::basic::tests::ground_from;
 use crate::grid::{CHUNK_SIZE, WorldCoord};
+use crate::terrain::TerrainMaterial;
 
 const HOME: ChunkCoord = ChunkCoord { cx: 0, cy: 0 };
 
-fn flat() -> impl PlayerGround {
+fn flat() -> impl PlayerGround<TerrainMaterial> {
     let row = "0".repeat(CHUNK_SIZE as usize);
     let rows: Vec<&str> = (0..CHUNK_SIZE).map(|_| row.as_str()).collect();
     ground_from(&rows)
 }
 
-fn beach() -> impl PlayerGround {
+fn beach() -> impl PlayerGround<TerrainMaterial> {
     let row = ".".repeat(CHUNK_SIZE as usize);
     let rows: Vec<&str> = (0..CHUNK_SIZE).map(|_| row.as_str()).collect();
     ground_from(&rows)

@@ -20,7 +20,7 @@
 #      content/json/assets.lite.json (scripts/lite-atlas.py).
 #   4. Copy the baked cloud shadow pattern into content/images/cloud-shadow.png. It is not
 #      packed as anything the artwork asks for; the packer trims every sprite's transparent
-#      border, and a trimmed pattern no longer tiles (see src/cloud_shadows.rs).
+#      border, and a trimmed pattern no longer tiles (see iso_engine::scene::CloudShadows).
 #   5. Copy the display font (assets/fonts/) into content/fonts/, where the game loads it from.
 #
 # Requires: a Python with Pillow and NumPy. Point PYTHON=/path/to/python at one if yours is not on

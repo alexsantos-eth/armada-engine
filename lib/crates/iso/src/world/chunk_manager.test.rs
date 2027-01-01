@@ -3,7 +3,7 @@ use crate::entities::blueprint::{
     EntityAsset, EntityBlueprint, EntityLengthAxis, EntityPlacement, EntityShape,
 };
 use crate::entities::validation::CATALOG_SCHEMA_VERSION;
-use crate::terrain::{TerrainConfig, TerrainGenerator, TerrainMaterial};
+use crate::terrain::{TerrainConfig, TerrainGenerator, TerrainMaterial, terrain_generator};
 
 fn catalog() -> EntityCatalog {
     EntityCatalog {
@@ -43,7 +43,7 @@ fn catalog() -> EntityCatalog {
 }
 
 fn generator() -> TerrainGenerator {
-    TerrainGenerator::new(TerrainConfig {
+    terrain_generator(TerrainConfig {
         seed: 1,
         min_elevation: -2,
         max_elevation: 2,

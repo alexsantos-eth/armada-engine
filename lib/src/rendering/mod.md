@@ -2,22 +2,21 @@
 
 This client domain holds the materials and primitives specific to Macroquad used to draw the scene and present the offscreen pass. It gathers the reusable visual components that do not stand for a rule of the world by themselves.
 
-The scene shader also does the dithering of the player's occlusion: in the sprite branch, a vertex with `normal.w > 0` discards the pixels whose 4 × 4 Bayer threshold (read from `gl_FragCoord`) is below that value. `normal.w` is 0 in everything else, including what `draw_texture_ex` draws, so nothing changes for an opaque sprite. The engine's `Veil` is what writes that value.
-
-What a vertex tells the shader in its `normal` (sprite, shadow, sheet, terrain, water, foam, blob) is listed in `iso_engine::sprites::marks`, so the branches of `FRAGMENT` and those values must move together. A baked shadow does not sink towards black but towards the phase's `Shade` colour (`PhaseGrade::shade`).
-
 Resources must have a clear owner and a lifetime controlled by the client. The public APIs of this domain must express rendering concepts and not leak decisions about terrain, entities or simulation.
 
 It holds no persistent game state or domain algorithms. Consumers hand it data already computed.
 
 ## What comes from the engine
 
-The pass that gives the scene its final look lives in `iso_engine::presentation`, and the light of fires and windows in
-`iso_engine::lights`; their guides explain how they work. Armada uses the engine's defaults, which were born here, so a value
-that only this game should change goes in the `GradeConfig` that `Game::new` loads, and not in the engine.
+The shader of the world, with its water and the shadows of the clouds, lives in `iso_engine::scene`; the pass that gives the
+scene its final look in `iso_engine::presentation`; and the light of fires and windows in `iso_engine::lights`. Their guides
+explain how they work. Armada uses the engine's defaults, which were born here, so a value that only this game should change
+goes in the `SceneConfig` or the `GradeConfig` that `Game::new` loads, and not in the engine.
 
 What those values mean for this game:
 
+- **Scene shader.** `loops::frame_loop` gives it the sun and the `shade` of the phase, and the lamps only when something is
+  lit. The water is clear turquoise with white glints; a sky reflected in it was rejected, as was a hemispheric light.
 - **Depth of field.** A strong scale-model tilt-shift, with Tunic as the reference (Alex, 2026-12-20), and a sharp band of
   40% of the height (Alex, 2026-12-31). The blur follows the isometric depth, so the crown of a tree is as sharp as its
   trunk. The body and the jetpack are `Focus::Subject` and never blur; the bands of a building share one depth
@@ -25,8 +24,8 @@ What those values mean for this game:
   into the map.
 - **Lens.** No contrast of any kind: micro-contrast was tried and removed because it left silhouettes jagged.
 - **Fires.** The light of several fires is that of the strongest and never the sum. By day they only glow; at night they
-  also shape the faces that look at them, which the scene shader tints orange (`FIRE_TINT`). The ground is not tinted, since
-  it already has its patch, and pose sheets only a little (`FIRE_HEAT_SHEET`), because the floating flame always goes with
+  also shape the faces that look at them, which the scene shader tints orange (`ShadingConfig::fire_tint`). The ground is not tinted, since
+  it already has its patch, and pose sheets only a little (`fire_heat_sheet`), because the floating flame always goes with
   the player. The bolts of the storm are the cold lamps.
 - **Windows and doors.** Their light is drawn on a target of its own and blurred with the scene, so that a pane out of focus
   is as soft as its wall. Sparks and other emissives go straight onto the screen. Without the glow material or the depth map,
@@ -36,37 +35,6 @@ What those values mean for this game:
 ## Public API
 
 The functions, methods and constants this domain exports, with their signature and a link to the implementation. Private helpers are documented next to their code, because they are not part of the stable contract.
-
-### `scene_material.rs`
-
-#### Functions and methods
-
-- [`set_page_uv`](scene_material.rs) — Tells the shader how big one atlas page is as a share of the texture it is drawn from.
-  - Signature: `pub fn set_page_uv(&self, page: (f32, f32)) {`
-
-- [`load`](scene_material.rs) — Loads the material and points it at `shadow_map`.
-  - Signature: `pub fn load(shadow_map: &Texture2D) -> Result<Self, String> {`
-
-- [`material`](scene_material.rs) — The material itself, which `draw_sorted` binds while it draws the scene.
-  - Signature: `pub fn material(&self) -> &Material {`
-
-The material blends the colours by source alpha but keeps the render target's opaque alpha. So the target's later composition does not dim semi-transparent sprites, shadows or clouds again.
-
-- [`SceneMaterial::set_light`](scene_material.rs) — Sets the light the next draws are shaded with: the `sun`.
-  - Signature: `pub fn set_light( &self, (sun, moon): (Vec3, f32), (relief, shade): (f32, Color), (fires, lit): (&LightMap, bool), screen: (f32, f32), ) {`
-- [`SceneMaterial::set_time`](scene_material.rs) — Sets how long the water has been moving for, in seconds.
-  - Signature: `pub fn set_time(&self, seconds: f32) {`
-- [`SceneMaterial::set_wake`](scene_material.rs) — Sets the points the swimmer stirs the water at: `(x, y, strength, age)` in world cells.
-  - Signature: `pub fn set_wake(&self, points: &[[f32; 4]; WAKE_POINTS]) {`
-- [`SceneMaterial::set_water_plane`](scene_material.rs) — Sets where the water's plane lies on screen: the world's origin there and half a cell's width and height.
-  - Signature: `pub fn set_water_plane(&self, origin: (f32, f32), half_cell: (f32, f32)) {`
-- [`sun_uniform`](scene_material.rs) — The `Sun` uniform for the direction towards the sun: it normalised, and its strength.
-  - Signature: `pub fn sun_uniform(toward: Vec3) -> Vec4 {`
-
-#### Constants
-
-- [`AMBIENT`](scene_material.rs) — What a face in shade is lit with, as a share of its colour.
-  - Declaration: `pub const AMBIENT: f32 = 0.375;`
 
 ### `grade.rs`
 
@@ -106,20 +74,3 @@ They compile the shaders with the game's own GLSL inside and play whole scenes o
 shop, smithy, backpack, minimap, editor, space): they walk the frame loop, the UI and the menus with real GL, and that is what
 raises the coverage of `game/`, `ui/`, `maker/` and `space/`. To cover a new screen, add its scene to the list of
 `gpu_check.test.rs`.
-
-## Implementation details
-
-The internal functions and constants. They show how the domain is broken down and are not a compatibility contract.
-
-### `scene_material.rs`
-
-#### Internal constants
-
-- [`SHADOW_MAP`](scene_material.rs) — The name the shader gives the shadow atlas. `Texture` and `_ScreenTexture` belong to Macroquad.
-  - Declaration: `const SHADOW_MAP: &str = "ShadowMap";`
-
-- [`VERTEX`](scene_material.rs) — GLSL vertex (`#version 100`) of the grade/material shader.
-  - Declaration: `const VERTEX: &str = r#"#version 100 attribute vec3 position;`
-
-- [`FRAGMENT`](scene_material.rs) — GLSL fragment (`#version 100`) of the material shader.
-  - Declaration: `const FRAGMENT: &str = r#"#version 100 #ifdef GL_FRAGMENT_PRECISION_HIGH precision highp float;`
