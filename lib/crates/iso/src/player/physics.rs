@@ -4,7 +4,6 @@ use crate::player::swim::{
     float_settle, is_under, next_float, splashes, swim_step,
 };
 use crate::projection::GridPoint;
-use crate::time::TICKS_PER_SECOND;
 use iso_engine_core::actors::{
     BodyConfig, Gait, Lift, Moves, Pace, Walker, WalkerConfig, facing_of,
 };
@@ -39,10 +38,6 @@ pub const PLAYER_MAX_CLIMB: f64 = PLAYER.body.max_climb;
 pub const PLAYER_JUMP_SPEED: f64 = PLAYER.jump.take_off_speed();
 /// Blocks per tick its feet's upward speed drops each tick in the air.
 pub const PLAYER_GRAVITY: f64 = PLAYER.jump.gravity();
-/// Ticks a climb of one block lasts.
-pub const PLAYER_CLIMB_TICKS: i32 = PLAYER.ledge.ticks;
-/// Real milliseconds a climb of one block lasts.
-pub const PLAYER_CLIMB_MS: f64 = (PLAYER_CLIMB_TICKS as f64 * 1000.0) / TICKS_PER_SECOND as f64;
 /// Blocks per tick a flying player's feet rise at most.
 pub const PLAYER_FLY_SPEED: f64 = 0.15;
 /// Blocks per tick its jetpack speeds a flying player's feet up by each tick.
@@ -339,26 +334,6 @@ pub fn get_player_climb_progress(player: &PlayerState, alpha: f64) -> Option<f64
 /// Where to draw the player `alpha` of the way from the previous tick to this one.
 pub fn get_player_render_position(player: &PlayerState, alpha: f64) -> PlayerRenderPosition {
     player.render_position(alpha)
-}
-
-/// Share of its rise a climb's feet have risen at `progress` (0–1).
-pub fn get_climb_rise(progress: f64) -> f64 {
-    PLAYER.ledge.rise(progress)
-}
-
-/// Share of the way over the edge a climb has gone at `progress` (0–1).
-pub fn get_climb_advance(progress: f64) -> f64 {
-    PLAYER.ledge.advance(progress)
-}
-
-/// Share of its rise a flight of stairs has taken at `progress` (0–1): one tread at a time.
-pub fn get_stairs_rise(progress: f64) -> f64 {
-    PLAYER.stairs.rise(progress)
-}
-
-/// Blocks the body is over the tread under its feet at `progress` (0–1) of a flight.
-pub fn get_stairs_hop(progress: f64) -> f64 {
-    PLAYER.stairs.hop_at(progress)
 }
 
 #[cfg(test)]

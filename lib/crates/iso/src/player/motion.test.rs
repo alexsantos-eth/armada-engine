@@ -210,3 +210,11 @@ fn nothing_gathers_in_the_air_or_the_water() {
         );
     }
 }
+
+#[test]
+fn only_climbs_and_flights_lift_the_camera() {
+    assert!(PlayerMotionType::Climbing.lifts_camera());
+    assert!(PlayerMotionType::Flying.lifts_camera());
+    assert!(!PlayerMotionType::Jumping.lifts_camera());
+    assert!(!PlayerMotionType::Idle.lifts_camera());
+}

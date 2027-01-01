@@ -1,7 +1,4 @@
-use iso::camera::{
-    CAMERA_FOLLOW_HALF_LIFE_MS, CAMERA_LEVEL_SMOOTH_MS, Camera, ScreenSize, follow_camera,
-    visible_chunks,
-};
+use iso::camera::{CAMERA_FOLLOW_HALF_LIFE_MS, Camera, ScreenSize, follow_camera, visible_chunks};
 use iso::grid::{WorldCoord, to_chunk_coord};
 use iso::lighting::phase_at;
 use iso::player::physics::{
@@ -178,7 +175,7 @@ impl Game {
             x: self.player.x,
             y: self.player.y,
         });
-        self.npcs.set_presser(Some((
+        self.npcs.set_presser(Some(iso::npc::npc_presser(
             GridPoint {
                 x: self.player.x,
                 y: self.player.y,
@@ -193,7 +190,7 @@ impl Game {
             .iter()
             .map(|npc| (npc.id, npc.footfalls))
             .collect();
-        self.npcs.step(&ground, player, ticks);
+        self.npcs.step(&ground, |cell| cell == player, ticks);
         let listener = GridPoint {
             x: self.player.x,
             y: self.player.y,
@@ -673,9 +670,9 @@ impl Game {
 
         let middle = GridPoint { x: rp.x, y: rp.y };
         self.camera = camera_after_follow(self.camera, middle, frame_ms);
-        let level =
-            self.camera_focus
-                .advance(&rp, self.player.motion, frame_ms, CAMERA_LEVEL_SMOOTH_MS);
+        let level = self
+            .camera_focus
+            .advance(&rp, self.player.motion.lifts_camera(), frame_ms);
         let intro_zoom = if self.mode_choice.is_some() {
             crate::game::intro::START_ZOOM
         } else {

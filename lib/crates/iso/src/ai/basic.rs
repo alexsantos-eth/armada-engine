@@ -1,10 +1,9 @@
 use crate::ai::{NpcFlee, NpcGait, NpcHop, NpcKind};
-use crate::grid::{CHUNK_SIZE, ChunkCoord, LocalCoord, WorldCoord, cell_key, to_world_coord};
-use crate::npc::wander::{Npc, can_npc_stand};
+use crate::grid::{ChunkCoord, ChunkGrid};
+use crate::npc::Npc;
 use crate::player::PlayerGround;
-use crate::random::RandomStream;
-use crate::terrain::{TerrainMaterial, derive_seed, noise::lattice_at};
-use crate::time::TICKS_PER_SECOND;
+use crate::terrain::TerrainMaterial;
+use iso_engine_core::creatures::{BirthRule, Cover};
 
 /// Everything that tells one animal of the `basic` logic from another.
 #[derive(Clone, Copy, Debug)]
@@ -18,24 +17,13 @@ pub struct Animal {
     pub scale_range: (f64, f64),
     /// The ground it is born on.
     pub surface: TerrainMaterial,
-    /// Label of the stream that decides where it is born, apart from everybody else's.
-    pub spawn_label: &'static str,
-    /// Cells of a chunk that are tried as a home.
-    pub spawn_tries: i32,
-    /// The most of them one chunk gives birth to.
-    pub per_chunk: usize,
-    /// The share of the cells tried, on its ground, that do get one.
-    pub chance: f64,
-    /// Set on the id, so that it never shares one with another animal born on the same cell.
-    pub id_bit: u64,
+    /// How many are born in a chunk, from which stream and with which bit on their ids.
+    pub births: BirthRule,
     /// Whether it is born only inside a settlement, on any dry ground, instead of on `surface`.
     pub village: bool,
-    /// The fewest cells within [`WOODS_REACH`] of its home that must hold something tall and solid (a tree).
+    /// The fewest cells around its home that must hold something tall and solid (a tree).
     pub woods: usize,
 }
-
-/// How far from a home, in cells along either axis, the cover of the woods is counted.
-pub const WOODS_REACH: i32 = 3;
 
 /// The beach crab.
 pub mod crab {
@@ -64,7 +52,7 @@ pub mod crab {
 
     pub const ANIMAL: Animal = Animal {
         gait: NpcGait {
-            step: SPEED / TICKS_PER_SECOND as f64,
+            speed: SPEED,
             leash: LEASH,
             rest_ticks: REST_TICKS,
             stroll_cells: STROLL_CELLS,
@@ -79,11 +67,14 @@ pub mod crab {
         tints: &TINTS,
         scale_range: SCALE_RANGE,
         surface: TerrainMaterial::Sand,
-        spawn_label: "npc-crab-spawn",
-        spawn_tries: 48,
-        per_chunk: PER_CHUNK,
-        chance: 0.25,
-        id_bit: ID_BIT,
+        births: BirthRule {
+            label: "npc-crab-spawn",
+            tries: 48,
+            per_chunk: PER_CHUNK,
+            chance: 0.25,
+            id_bits: ID_BIT,
+            grid: ChunkGrid::DEFAULT,
+        },
         village: false,
         woods: 0,
     };
@@ -122,7 +113,7 @@ pub mod rabbit {
 
     pub const ANIMAL: Animal = Animal {
         gait: NpcGait {
-            step: SPEED / TICKS_PER_SECOND as f64,
+            speed: SPEED,
             leash: LEASH,
             rest_ticks: REST_TICKS,
             stroll_cells: STROLL_CELLS,
@@ -137,11 +128,14 @@ pub mod rabbit {
         tints: &TINTS,
         scale_range: SCALE_RANGE,
         surface: TerrainMaterial::Grass,
-        spawn_label: "npc-rabbit-spawn",
-        spawn_tries: 48,
-        per_chunk: PER_CHUNK,
-        chance: 0.08,
-        id_bit: ID_BIT,
+        births: BirthRule {
+            label: "npc-rabbit-spawn",
+            tries: 48,
+            per_chunk: PER_CHUNK,
+            chance: 0.08,
+            id_bits: ID_BIT,
+            grid: ChunkGrid::DEFAULT,
+        },
         village: false,
         woods: 0,
     };
@@ -162,7 +156,7 @@ pub mod chicken {
     /// The scare: a running player within 3 cells sends it off at 2.2 columns a second, 3 cells.
     pub const FLEE: NpcFlee = NpcFlee {
         radius: 3,
-        step: 2.2 / TICKS_PER_SECOND as f64,
+        speed: 2.2,
         cells: 3,
     };
     /// Side of its square at its sheet's size, in blocks.
@@ -183,7 +177,7 @@ pub mod chicken {
     pub(crate) const fn animal(spawn_label: &'static str, id_bit: u64) -> Animal {
         Animal {
             gait: NpcGait {
-                step: SPEED / TICKS_PER_SECOND as f64,
+                speed: SPEED,
                 leash: LEASH,
                 rest_ticks: REST_TICKS,
                 stroll_cells: STROLL_CELLS,
@@ -198,11 +192,14 @@ pub mod chicken {
             tints: &TINTS,
             scale_range: SCALE_RANGE,
             surface: TerrainMaterial::Grass,
-            spawn_label,
-            spawn_tries: 160,
-            per_chunk: PER_CHUNK,
-            chance: 0.12,
-            id_bit,
+            births: BirthRule {
+                label: spawn_label,
+                tries: 160,
+                per_chunk: PER_CHUNK,
+                chance: 0.12,
+                id_bits: id_bit,
+                grid: ChunkGrid::DEFAULT,
+            },
             village: true,
             woods: 0,
         }
@@ -241,7 +238,7 @@ pub mod deer {
 
     pub const ANIMAL: Animal = Animal {
         gait: NpcGait {
-            step: SPEED / TICKS_PER_SECOND as f64,
+            speed: SPEED,
             leash: LEASH,
             rest_ticks: REST_TICKS,
             stroll_cells: STROLL_CELLS,
@@ -256,35 +253,17 @@ pub mod deer {
         tints: &TINTS,
         scale_range: SCALE_RANGE,
         surface: TerrainMaterial::Grass,
-        spawn_label: "npc-deer-spawn",
-        spawn_tries: 96,
-        per_chunk: PER_CHUNK,
-        chance: 0.1,
-        id_bit: ID_BIT,
+        births: BirthRule {
+            label: "npc-deer-spawn",
+            tries: 96,
+            per_chunk: PER_CHUNK,
+            chance: 0.1,
+            id_bits: ID_BIT,
+            grid: ChunkGrid::DEFAULT,
+        },
         village: false,
         woods: WOODS,
     };
-}
-
-/// Whether enough trees stand within [`WOODS_REACH`] of `home` for an animal that needs `woods`.
-fn in_woods<G: PlayerGround>(ground: &G, home: WorldCoord, woods: usize) -> bool {
-    if woods == 0 {
-        return true;
-    }
-    let mut trees = 0;
-    for dx in -WOODS_REACH..=WOODS_REACH {
-        for dy in -WOODS_REACH..=WOODS_REACH {
-            let tall = ground
-                .obstacles_at(home.x + dx, home.y + dy)
-                .iter()
-                .any(|obstacle| !obstacle.walkable && obstacle.height.is_some_and(|h| h >= 1.5));
-            trees += usize::from(tall);
-            if trees >= woods {
-                return true;
-            }
-        }
-    }
-    false
 }
 
 /// The animals of `kind` born in `chunk`: a few, on their ground.
@@ -296,53 +275,22 @@ pub fn spawn<G: PlayerGround>(
     in_village: &dyn Fn(i32, i32) -> bool,
 ) -> Vec<Npc> {
     let animal = kind.animal();
-    let stream = lattice_at(
-        derive_seed(seed, animal.spawn_label),
-        i64::from(chunk.cx),
-        i64::from(chunk.cy),
-    );
-    let mut random = RandomStream::new(stream.to_bits());
-    let mut born: Vec<Npc> = Vec::new();
-    for _ in 0..animal.spawn_tries {
-        if born.len() >= animal.per_chunk {
-            break;
-        }
-        let side = f64::from(CHUNK_SIZE);
-        let local = LocalCoord {
-            lx: ((random.roll() * side) as i32).min(CHUNK_SIZE - 1),
-            ly: ((random.roll() * side) as i32).min(CHUNK_SIZE - 1),
-        };
-        let chance = random.roll();
-        let home = to_world_coord(chunk, local);
-        if chance >= animal.chance || born.iter().any(|npc| npc.home == home) {
-            continue;
-        }
-        if !can_npc_stand(ground, home, None) {
-            continue;
-        }
-        let on_ground = if animal.village {
-            in_village(home.x, home.y)
-        } else {
-            ground
-                .column_at(home.x, home.y)
-                .is_some_and(|column| column.surface == animal.surface)
-        };
-        if !on_ground || !in_woods(ground, home, animal.woods) {
-            continue;
-        }
-        let (Some(column), Ok(key)) = (ground.column_at(home.x, home.y), cell_key(home)) else {
-            continue;
-        };
-        born.push(Npc::new(
-            kind,
-            key.as_u64() | animal.id_bit,
-            home,
-            column.elevation,
-        ));
-    }
-    born
+    let woods = Cover {
+        cells: animal.woods,
+        ..Cover::DEFAULT
+    };
+    animal
+        .births
+        .births(seed, chunk, ground, kind, |home, column| {
+            let at_home = if animal.village {
+                in_village(home.x, home.y)
+            } else {
+                column.surface == animal.surface
+            };
+            at_home && woods.stands_around(ground, home)
+        })
 }
 
 #[cfg(test)]
 #[path = "basic.test.rs"]
-mod tests;
+pub(crate) mod tests;

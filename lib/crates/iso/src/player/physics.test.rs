@@ -166,7 +166,7 @@ fn stepping_onto_a_plain_block_keeps_the_ledge_climb() {
     let player = walk_onto_stairs(&mut ground);
     let climb = player.climb.as_ref().expect("the player starts a climb");
     assert!(!climb.stairs);
-    assert_eq!(climb.ticks, PLAYER_CLIMB_TICKS);
+    assert_eq!(climb.ticks, PLAYER.ledge.ticks);
 }
 
 /// A flight is walked, so the view is told to walk it rather than to play the climb poses.

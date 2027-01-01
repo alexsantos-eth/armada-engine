@@ -1742,12 +1742,12 @@ impl Game {
                 continue;
             }
             let feet = player_feet(at, rp.elevation + rp.height, projection);
-            let art = crate::game::config::npc_art(npc.kind);
-            let sheets = self.npc_sheets.of(npc.kind);
+            let art = crate::game::config::npc_art(npc.species);
+            let sheets = self.npc_sheets.of(npc.species);
             let Some(idle) = self.atlas.sheet(art.idle) else {
                 continue;
             };
-            let look = iso::npc::npc_look(npc.kind, npc.id);
+            let look = npc.look();
             let scale = look.scale;
             let ink = idle.ink.scaled(scale);
             if !SpriteAtlas::on_screen(ink_layout(feet, ink, projection.tile_width)) {

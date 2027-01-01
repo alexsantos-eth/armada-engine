@@ -20,6 +20,13 @@ pub enum PlayerMotionType {
     Gathering,
 }
 
+impl PlayerMotionType {
+    /// Whether the camera goes up with the feet, as in a climb or a flight, instead of waiting for the landing.
+    pub fn lifts_camera(self) -> bool {
+        matches!(self, Self::Climbing | Self::Flying)
+    }
+}
+
 /// Events produced by the deterministic player step and consumed by the motion machine.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum PlayerMotionEvent {

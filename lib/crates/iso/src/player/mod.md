@@ -84,6 +84,7 @@ The functions, methods and constants this domain exports, with their signature a
 
 #### Functions and methods
 
+- [`PlayerMotionType::lifts_camera`](motion.rs) — Whether the camera goes up with the feet, as in a climb or a flight, instead of waiting for the landing.
 - [`transition_player_motion`](motion.rs) — Applies one event to `state` and returns the resulting motion state.
   - Signature: `pub fn transition_player_motion( state: PlayerMotionType, event: PlayerMotionEvent, ) -> PlayerMotionType {`
 
@@ -150,11 +151,10 @@ The body is the engine's: [`actors`](../../../../../engine/crates/iso-engine-cor
 - [`set_player_gathering`](physics.rs) — Marks whether the player is gathering (key held over something within reach). While gathering they stand still: it drops the walk and the run, so it is called after setting the walk. On the ground and still, the machine goes to `Gathering` (event `Gather`); any other ground, air or water event takes it out of there.
 - [`get_walk_direction`](physics.rs) / [`get_player_facing`](physics.rs) — The way on the ground of the keys pressed, and the facing of the sixteen that fits it.
 - [`get_player_render_position`](physics.rs) / [`get_player_jump_phase`](physics.rs) / [`get_player_climb_progress`](physics.rs) / [`is_player_skidding`](physics.rs) — Where and how to draw it. Flying counts as the apex of a jump, and swimming as the ground.
-- [`get_climb_rise`](physics.rs) / [`get_climb_advance`](physics.rs) / [`get_stairs_rise`](physics.rs) / [`get_stairs_hop`](physics.rs) — The curves of a climb and of a flight, which the animals and the camera share.
 
 #### Constants
 
-- [`PLAYER_SPEED`](physics.rs), [`PLAYER_STEP`](physics.rs), [`PLAYER_RUN_SPEED`](physics.rs), [`PLAYER_RADIUS`](physics.rs), [`PLAYER_MAX_CLIMB`](physics.rs), [`PLAYER_JUMP_SPEED`](physics.rs), [`PLAYER_GRAVITY`](physics.rs), [`PLAYER_CLIMB_TICKS`](physics.rs) and [`PLAYER_CLIMB_MS`](physics.rs) — Values of [`PLAYER`](physics.rs) that other modules read.
+- [`PLAYER_SPEED`](physics.rs), [`PLAYER_STEP`](physics.rs), [`PLAYER_RUN_SPEED`](physics.rs), [`PLAYER_RADIUS`](physics.rs), [`PLAYER_MAX_CLIMB`](physics.rs), [`PLAYER_JUMP_SPEED`](physics.rs) and [`PLAYER_GRAVITY`](physics.rs) — Values of [`PLAYER`](physics.rs) that other modules read.
 - [`PLAYER_FLY_SPEED`](physics.rs), [`PLAYER_FLY_THRUST`](physics.rs) and [`PLAYER_FLY_MAX_HEIGHT`](physics.rs) — The jetpack: 0.15 blocks per tick at most, 0.04 more each tick, up to 10 blocks over the last ground.
 - [`PLAYER_SPAWN_RADIUS`](physics.rs) — Columns around the centre a new player's spawn is searched in: 32.
 

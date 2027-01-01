@@ -59,7 +59,7 @@ How loud the world sounds from where the player is. Pure; the client gathers the
 - `bird_level(phase)` — How much the birds sing: most at dawn, less by day, little at dusk, nothing at night.
 - `bird_call_due(level, elapsed_ms, since_last_ms, roll)` — Whether a bird calls now: never before `BIRD_CALL_GAP_MS` (two minutes) since the last one, and past that gap with a probability per minute of `BIRD_CALLS_PER_MINUTE` times `level`. With many trees at dawn there is a call every three minutes or so; with few, farther apart. Birds are not a continuous background.
 - `geyser_level(gain, blow)` — A geyser: `GEYSER_QUIET` of the volume while it only steams, full at the height of the eruption.
-- `footfall_of(kind)` and `footfall_sounds(before, npcs, listener)` — Each animal's footstep and those of the ones that stepped since `before` (ids and `Npc::footfalls`): one per kind, at the volume of the nearest, so that a herd does not pile up; the ones out of hearing are left out.
+- `footfall_of(kind)` and `footfall_sounds(before, npcs, listener)` — Each animal's footstep, by its species (`Npc::species`), and those of the ones that stepped since `before` (ids and `Npc::footfalls`): one per kind, at the volume of the nearest, so that a herd does not pile up; the ones out of hearing are left out.
 - Constants: `HEARING_NEAR`, `HEARING_FAR`, `AMBIENT_EASE_HALF_LIFE_MS`, `BIRDS_PER_TREE` (what one tree adds to the singing), `BIRD_CALL_GAP_MS`, `BIRD_CALLS_PER_MINUTE`, `GEYSER_QUIET`.
 
 #### Functions and methods

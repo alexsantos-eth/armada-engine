@@ -155,7 +155,7 @@ pub fn footfall_sounds<'a>(
         if gain <= 0.0 {
             continue;
         }
-        let Some(event) = footfall_of(npc.kind) else {
+        let Some(event) = footfall_of(npc.species) else {
             continue;
         };
         match sounds.iter_mut().find(|(known, _)| *known == event) {

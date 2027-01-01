@@ -1,6 +1,6 @@
-use super::super::wander::tests::ground_from;
 use super::*;
 use crate::ai::basic::crab::{ID_BIT, PER_CHUNK};
+use crate::ai::basic::tests::ground_from;
 use crate::grid::{CHUNK_SIZE, WorldCoord};
 
 const HOME: ChunkCoord = ChunkCoord { cx: 0, cy: 0 };
@@ -45,7 +45,7 @@ fn an_entity_with_the_basic_logic_is_born_on_the_sand_only() {
     let born = spawn_npcs(1, HOME, &beach(), &catalog);
     assert!(!born.is_empty() && born.len() <= PER_CHUNK);
     for npc in &born {
-        assert_eq!(npc.kind, NpcKind::Crab);
+        assert_eq!(npc.species, NpcKind::Crab);
         assert_ne!(npc.id & ID_BIT, 0);
         assert_eq!(npc.cell, npc.home);
         assert_eq!(to_chunk(npc.home), HOME);
@@ -119,7 +119,7 @@ fn every_animal_of_a_logic_is_born_on_its_own_ground() {
         .collect();
     assert!(!born.is_empty());
     for npc in &born {
-        assert_eq!(npc.kind, NpcKind::Rabbit);
+        assert_eq!(npc.species, NpcKind::Rabbit);
         assert_ne!(npc.id & rabbit::ID_BIT, 0);
         assert_eq!(npc.id & ID_BIT, 0);
     }
@@ -128,7 +128,7 @@ fn every_animal_of_a_logic_is_born_on_its_own_ground() {
         assert!(
             spawn_npcs(seed, HOME, &beach(), &catalog)
                 .iter()
-                .all(|npc| npc.kind == NpcKind::Crab)
+                .all(|npc| npc.species == NpcKind::Crab)
         );
     }
 }
@@ -169,22 +169,22 @@ fn chickens_are_born_inside_a_village_only() {
         .flat_map(|seed| spawn_npcs_in(seed, HOME, &flat(), &catalog, &town))
         .collect();
     assert!(!born.is_empty());
-    assert!(born.iter().any(|npc| npc.kind == NpcKind::Chicken));
-    assert!(born.iter().any(|npc| npc.kind == NpcKind::Hen));
+    assert!(born.iter().any(|npc| npc.species == NpcKind::Chicken));
+    assert!(born.iter().any(|npc| npc.species == NpcKind::Hen));
     for npc in &born {
-        let bit = if npc.kind == NpcKind::Chicken {
+        let bit = if npc.species == NpcKind::Chicken {
             chicken::CHICKEN_ID_BIT
         } else {
             chicken::HEN_ID_BIT
         };
         assert_ne!(npc.id & bit, 0);
-        assert!(npc.gait.flee.is_some());
+        assert!(npc.wander.flee.is_some());
     }
     for seed in 0..8 {
         let of = |kind| {
             spawn_npcs_in(seed, HOME, &flat(), &catalog, &town)
                 .iter()
-                .filter(|npc| npc.kind == kind)
+                .filter(|npc| npc.species == kind)
                 .count()
         };
         assert!(of(NpcKind::Chicken) <= chicken::PER_CHUNK);
@@ -201,4 +201,32 @@ fn a_chicken_is_born_where_the_village_is_and_not_beyond_its_edge() {
         .collect();
     assert!(!born.is_empty());
     assert!(born.iter().all(|npc| npc.home.x < CHUNK_SIZE / 2));
+}
+
+#[test]
+fn a_rabbit_wears_its_own_coats() {
+    use crate::ai::basic::rabbit;
+    for id in 0..500 {
+        let look = Npc::new(NpcKind::Rabbit, id, WorldCoord { x: 0, y: 0 }, 0).look();
+        assert!(rabbit::TINTS.contains(&look.tint));
+        assert!(look.scale >= rabbit::SCALE_RANGE.0 && look.scale <= rabbit::SCALE_RANGE.1);
+    }
+}
+
+#[test]
+fn a_crab_scuttles_on_its_leash_and_makes_way_for_the_player() {
+    let ground = beach();
+    let home = WorldCoord { x: 8, y: 8 };
+    let mut npcs = Npcs::default();
+    npcs.sync(&[HOME], |_| vec![Npc::new(NpcKind::Crab, 3, home, 0)]);
+    let leash = crate::ai::basic::crab::LEASH;
+    for _ in 0..2_000 {
+        npcs.step(&ground, |_| false, 1);
+        let crab = npcs.iter().next().expect("the crab");
+        assert!((crab.cell.x - 8).abs() <= leash && (crab.cell.y - 8).abs() <= leash);
+    }
+    let at = npcs.iter().next().expect("the crab").position();
+    npcs.set_presser(Some(npc_presser(at, 0.0)));
+    npcs.step(&ground, |_| false, 1);
+    assert!(npcs.iter().all(|crab| crab.shove == Some(at)));
 }

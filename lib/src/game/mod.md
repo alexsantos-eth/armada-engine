@@ -188,7 +188,9 @@ The world's backgrounds and the loose bird calls, mixed once per frame from wher
 - `Game::trees_in_hearing` — The trees within `HEARING_FAR`: entities harvested with an axe, from the chunks around.
 - `Game::update_soundscape` — Wind (the biome under the player, and gusts) and geyser, each eased and handed over with `set_ambient`, and the roll of the birds.
 
-The footsteps of the NPCs sound in `step_npcs` (`frame.rs`): it keeps each one's `Npc::footfalls` before the step and plays what `footfall_sounds` returns, with `play_with_volume` by distance.
+The footsteps of the NPCs sound in `step_npcs` (`frame.rs`): it keeps each one's `Npc::footfalls` before the step and plays what `footfall_sounds` returns, with `play_with_volume` by distance. Before that step it gives the crowd the player's tile as taken, the player's body as the one to make way for (`iso::npc::npc_presser`) and, if they run, their tile as the threat.
+
+The camera's height is the engine's `CameraFocus`: `frame.rs` advances it with the player's render position and `PlayerMotionType::lifts_camera`, and hands the level to `frame_projection`.
 
 ### `scene.rs`
 
