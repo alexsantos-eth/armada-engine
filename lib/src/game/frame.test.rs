@@ -16,7 +16,7 @@ impl PlayerGround for Lawn {
             walkable: true,
         })
     }
-    fn occupancy_at(&self, _x: i32, _y: i32) -> Vec<PlayerObstacle> {
+    fn obstacles_at(&self, _x: i32, _y: i32) -> Vec<PlayerObstacle> {
         Vec::new()
     }
 }
@@ -45,11 +45,7 @@ fn camera_path(jump: bool, frame_ms: f64) -> Vec<(f64, f64)> {
         }
         let ticks = stepper.consume_frame(frame_ms);
         if ticks > 0 {
-            step_player(
-                &mut player,
-                &mut Lawn,
-                u32::try_from(ticks).unwrap_or(u32::MAX),
-            );
+            step_player(&mut player, &Lawn, u32::try_from(ticks).unwrap_or(u32::MAX));
         }
         let rp = iso::player::physics::get_player_render_position(
             &player,

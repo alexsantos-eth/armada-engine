@@ -81,7 +81,7 @@ The game's combat: hordes of clay enemies that rise from the ground around the p
 
 ### `helpers.rs`
 
-- [`Helper`](helpers.rs), [`HelperAct`](helpers.rs) — A helper: who it is, from which hut, its body (`body`, with `at` and `level`) and what it does. `helpers` lists them.
+- [`Helper`](helpers.rs), [`HelperAct`](helpers.rs) — A helper: who it is, from which hut, its body (`body`, the same as the player's: an engine `Walker`; with `at` and `level`) and what it does. `helpers` lists them.
 - [`HELPERS_MAX`](helpers.rs), [`WORK_TICKS`](helpers.rs), [`WORK_LANDS`](helpers.rs) — How many fit and how long each job lasts.
 
 ### `hero.rs`

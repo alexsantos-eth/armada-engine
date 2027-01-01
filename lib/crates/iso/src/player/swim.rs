@@ -79,11 +79,6 @@ impl PlayerSwim {
     }
 }
 
-/// Whether a column topped at `top` is water the player swims in.
-pub fn is_swimmable(surface: crate::terrain::TerrainMaterial) -> bool {
-    surface == crate::terrain::TerrainMaterial::Water
-}
-
 /// One tick of the water holding the body: the buoyancy spring towards [`PLAYER_FLOAT_DEPTH`].
 pub fn next_float(sink: f64, depth: f64) -> (f64, f64) {
     let pull = (PLAYER_FLOAT_DEPTH - depth) * PLAYER_BUOYANCY;

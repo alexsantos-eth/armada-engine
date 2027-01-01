@@ -1,1076 +1,286 @@
-use crate::grid::{ChunkCoord, WorldCoord, WorldRect};
 use crate::player::motion::{PlayerMotionEvent, PlayerMotionType, transition_player_motion};
 use crate::player::swim::{
     PLAYER_SWIM_ACCEL, PLAYER_SWIM_BRAKE, PLAYER_SWIM_EXIT_CLIMB, PlayerSwim, float_bob,
-    float_settle, is_swimmable, is_under, next_float, splashes, swim_step,
+    float_settle, is_under, next_float, splashes, swim_step,
 };
 use crate::projection::GridPoint;
-use crate::terrain::{TerrainColumn, TerrainMaterial, stairs_direction};
 use crate::time::TICKS_PER_SECOND;
+use iso_engine_core::actors::{
+    BodyConfig, Gait, Lift, Moves, Pace, Walker, WalkerConfig, facing_of,
+};
+pub use iso_engine_core::actors::{
+    Climb as PlayerClimb, FACINGS as PLAYER_FACINGS, Feedback as PlayerFeedback,
+    Ground as PlayerGround, JumpPhase as PlayerJumpPhase, Obstacle as PlayerObstacle,
+    RenderPosition as PlayerRenderPosition, ScreenDirections, WalkerPosition as PlayerPosition,
+    column_of as get_player_column,
+};
+use std::ops::{Deref, DerefMut};
 
+/// How the player walks, jumps and bumps: the engine's values, for a body that climbs ledges and swims.
+pub const PLAYER: WalkerConfig = WalkerConfig {
+    body: BodyConfig {
+        climbs_ledges: true,
+        wades: true,
+        ..BodyConfig::DEFAULT
+    },
+    ..WalkerConfig::DEFAULT
+};
 /// Walking speed of the player, in columns per second of simulation.
-pub const PLAYER_SPEED: f64 = 3.0;
+pub const PLAYER_SPEED: f64 = PLAYER.walk_speed;
 /// Maximum horizontal columns a walking player moves in one tick.
-pub const PLAYER_STEP: f64 = PLAYER_SPEED / TICKS_PER_SECOND as f64;
+pub const PLAYER_STEP: f64 = PLAYER.walk_step();
 /// Running speed of the player, in columns per second of simulation.
-pub const PLAYER_RUN_SPEED: f64 = 4.0;
-/// Maximum horizontal columns a running player moves in one tick.
-pub const PLAYER_RUN_STEP: f64 = PLAYER_RUN_SPEED / TICKS_PER_SECOND as f64;
-/// Horizontal velocity change per tick while starting or redirecting on land.
-pub const PLAYER_GROUND_ACCEL: f64 = 0.05;
-/// Horizontal velocity removed per tick when releasing movement on land.
-pub const PLAYER_GROUND_BRAKE: f64 = 0.03;
-/// How much of the ground's grip (acceleration and braking) is left on ice.
-pub const PLAYER_ICE_GRIP: f64 = 0.2;
-/// Horizontal velocity change per tick while steering in the air.
-pub const PLAYER_AIR_ACCEL: f64 = 0.04;
-/// Horizontal velocity removed per tick when releasing movement in the air.
-pub const PLAYER_AIR_BRAKE: f64 = 0.025;
-/// Maximum sideways displacement used to clear a small corner.
-pub const PLAYER_CORNER_NUDGE: f64 = 0.04;
-/// Share of the speed it walked into a body with that the player is thrown back with.
-pub const PLAYER_BUMP_RESTITUTION: f64 = 0.9;
-/// Slowest walk into a body that throws the player back: above one tick of ground acceleration.
-pub const PLAYER_BUMP_MIN_IMPACT: f64 = PLAYER_GROUND_ACCEL * 1.2;
-/// Share of the push back that survives each tick: half, so it dies within three or four.
-pub const PLAYER_BUMP_DECAY: f64 = 0.5;
-/// Push back, in columns per tick, below which it is over.
-pub const PLAYER_BUMP_REST: f64 = 0.01;
-/// Hardest push, in columns per tick, a body the player ends up inside throws it out with.
-pub const PLAYER_EMBED_MAX_PUSH: f64 = 0.3;
-/// Ticks after a bump during which another body only stops the player, as before bumps.
-pub const PLAYER_BUMP_COOLDOWN_TICKS: i32 = 12;
+pub const PLAYER_RUN_SPEED: f64 = PLAYER.run_speed;
 /// Half the side of the square the player's feet take on the ground.
-pub const PLAYER_RADIUS: f64 = 0.2;
-/// Vertical extent of the player's collision body above its feet, in blocks.
-pub const PLAYER_BODY_HEIGHT: f64 = 0.6;
-/// Ticks boxed in on the ground while trying to walk after which the player is put back where it jumped.
-pub const PLAYER_BOXED_RESCUE_TICKS: i32 = 30;
-/// Distance below the last stable surface at which a fall is rescued.
-pub const PLAYER_RESCUE_DROP: f64 = 2.0;
+pub const PLAYER_RADIUS: f64 = PLAYER.body.radius;
 /// Most blocks the player climbs up or down from one column to the next.
-pub const PLAYER_MAX_CLIMB: f64 = 1.0;
-/// Blocks the player's feet rise at the top of a jump.
-pub const PLAYER_JUMP_HEIGHT: f64 = 0.85;
-/// Ticks a jump lasts on flat ground, from take-off to landing.
-pub const PLAYER_JUMP_TICKS: i32 = 10;
-/// Ticks for which a jump press can wait for landing.
-pub const PLAYER_JUMP_BUFFER_TICKS: i32 = 2;
-/// Ticks for which jumping remains possible after leaving a ledge.
-pub const PLAYER_COYOTE_TICKS: i32 = 2;
-/// Jumps the player can take in the air before it lands.
-pub const PLAYER_AIR_JUMPS: i32 = 1;
+pub const PLAYER_MAX_CLIMB: f64 = PLAYER.body.max_climb;
 /// Blocks per tick the feet rise at take-off.
-pub const PLAYER_JUMP_SPEED: f64 = (4.0 * PLAYER_JUMP_HEIGHT) / PLAYER_JUMP_TICKS as f64;
-/// Upward speed retained when a jump key is released.
-pub const PLAYER_JUMP_CUT_SPEED: f64 = PLAYER_JUMP_SPEED * 0.6;
-/// Fastest downward speed in blocks per simulation tick.
-pub const PLAYER_MAX_FALL_SPEED: f64 = 0.6;
+pub const PLAYER_JUMP_SPEED: f64 = PLAYER.jump.take_off_speed();
 /// Blocks per tick its feet's upward speed drops each tick in the air.
-pub const PLAYER_GRAVITY: f64 =
-    (8.0 * PLAYER_JUMP_HEIGHT) / ((PLAYER_JUMP_TICKS as f64) * (PLAYER_JUMP_TICKS as f64));
-/// Blocks a top may stand above the player's feet and still be stepped onto in one tick.
-pub const PLAYER_STEP_HEIGHT: f64 = 0.25;
+pub const PLAYER_GRAVITY: f64 = PLAYER.jump.gravity();
 /// Ticks a climb of one block lasts.
-pub const PLAYER_CLIMB_TICKS: i32 = 12;
+pub const PLAYER_CLIMB_TICKS: i32 = PLAYER.ledge.ticks;
 /// Real milliseconds a climb of one block lasts.
 pub const PLAYER_CLIMB_MS: f64 = (PLAYER_CLIMB_TICKS as f64 * 1000.0) / TICKS_PER_SECOND as f64;
-/// Share of a climb its feet take to rise to the top.
-pub const PLAYER_CLIMB_RISE_SHARE: f64 = 0.7;
-/// Columns past where it reaches the higher top the player walks on during a climb.
-pub const PLAYER_CLIMB_REACH: f64 = 0.25;
-/// Ticks a flight of stairs of one block lasts: it is walked up, not pulled up.
-pub const PLAYER_STAIRS_TICKS: i32 = 16;
-/// Columns of the stairs block the player has crossed when it reaches the top of the flight.
-pub const PLAYER_STAIRS_REACH: f64 = 0.95;
-/// Share of the top face of a flight the player crosses from its upper edge before it starts walking down.
-pub const PLAYER_STAIRS_DESCENT_SHARE: f64 = 0.2;
-/// Treads a flight of stairs is taken in, one step of the artwork each.
-pub const PLAYER_STAIRS_STEPS: i32 = 4;
-/// Share of a tread's time the player spends moving onto it; the rest it stands on it.
-pub const PLAYER_STAIRS_LIFT_SHARE: f64 = 0.6;
-/// Blocks the player's body pops over the tread as it hops onto the next one.
-pub const PLAYER_STAIRS_HOP: f64 = 0.08;
-/// Share of a flight over which the sideways slide onto the stairs centreline is walked.
-pub const PLAYER_STAIRS_ALIGN_SHARE: f64 = 0.4;
 /// Blocks per tick a flying player's feet rise at most.
 pub const PLAYER_FLY_SPEED: f64 = 0.15;
 /// Blocks per tick its jetpack speeds a flying player's feet up by each tick.
 pub const PLAYER_FLY_THRUST: f64 = 0.04;
 /// Highest a flying player's feet go above the last land it stood on.
 pub const PLAYER_FLY_MAX_HEIGHT: f64 = 10.0;
-/// Ticks the player shows its landing pose after it lands.
-pub const PLAYER_LANDING_TICKS: i32 = 3;
-/// Ticks after a take-off it shows its take-off pose.
-pub const PLAYER_TAKEOFF_TICKS: i32 = 2;
-/// Vertical speed under which a jump is at its apex.
-pub const PLAYER_APEX_SPEED: f64 = PLAYER_GRAVITY;
-/// The facings the player is drawn in: the sixteen points of the compass.
-pub const PLAYER_FACINGS: [&str; 16] = [
-    "east",
-    "east-north-east",
-    "north-east",
-    "north-north-east",
-    "north",
-    "north-north-west",
-    "north-west",
-    "west-north-west",
-    "west",
-    "west-south-west",
-    "south-west",
-    "south-south-west",
-    "south",
-    "south-south-east",
-    "south-east",
-    "east-south-east",
-];
 /// Columns around the centre a new player's spawn is searched in.
 pub const PLAYER_SPAWN_RADIUS: i32 = 32;
 
-const LANDING: f64 = 1e-9;
+/// Slack, in blocks per tick, when a vertical speed is compared with the apex of a jump.
+const APEX_SLACK: f64 = 1e-9;
 
-fn harmonic(t: f64) -> f64 {
-    let clamped = t.clamp(0.0, 1.0);
-    (1.0 - crate::det_math::cos(std::f64::consts::PI * clamped)) / 2.0
-}
-
-/// Share of its rise a climb's feet have risen at `progress` (0–1).
-pub fn get_climb_rise(progress: f64) -> f64 {
-    harmonic(progress / PLAYER_CLIMB_RISE_SHARE)
-}
-
-/// Share of the way from `from` to `to` a climb has gone at `progress` (0–1).
-pub fn get_climb_advance(progress: f64) -> f64 {
-    harmonic((progress - PLAYER_CLIMB_RISE_SHARE) / (1.0 - PLAYER_CLIMB_RISE_SHARE))
-}
-
-/// Share of its rise a flight of stairs has taken at `progress` (0–1): one tread at a time.
-pub fn get_stairs_rise(progress: f64) -> f64 {
-    let steps = f64::from(PLAYER_STAIRS_STEPS);
-    let walked = progress.clamp(0.0, 1.0) * steps;
-    let tread = walked.floor().min(steps - 1.0);
-    let onto = harmonic(((walked - tread) / PLAYER_STAIRS_LIFT_SHARE).min(1.0));
-    ((tread + onto) / steps).min(1.0)
-}
-
-/// Blocks the player's body is over the tread under its feet at `progress` (0–1) of a flight.
-pub fn get_stairs_hop(progress: f64) -> f64 {
-    let steps = f64::from(PLAYER_STAIRS_STEPS);
-    let walked = progress.clamp(0.0, 1.0) * steps;
-    let tread = walked.floor().min(steps - 1.0);
-    let onto = ((walked - tread) / PLAYER_STAIRS_LIFT_SHARE).min(1.0);
-    PLAYER_STAIRS_HOP * crate::det_math::sin(std::f64::consts::PI * onto)
-}
-
-/// Share of the sideways slide onto the stairs centreline a flight has walked at `progress` (0–1).
-pub fn get_stairs_align(progress: f64) -> f64 {
-    harmonic(progress / PLAYER_STAIRS_ALIGN_SHARE)
-}
-
-/// Share of its rise and share of its advance a climb has taken at `progress` (0–1).
-pub fn get_climb_shares(stairs: bool, progress: f64) -> (f64, f64) {
-    if stairs {
-        return (get_stairs_rise(progress), progress.clamp(0.0, 1.0));
-    }
-    (get_climb_rise(progress), get_climb_advance(progress))
-}
-
-/// Why a requested walking step could not advance.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum PlayerBlockReason {
-    Terrain,
-    Obstacle,
-    Climbing,
-    Ceiling,
-    Airborne,
-}
-
-/// Something standing on a column, as the player bumps into it.
+/// Player state: a [`Walker`] of the engine, whose fields it has as its own, and the game's special moves.
 #[derive(Clone, Debug)]
-pub struct PlayerObstacle {
-    pub walkable: bool,
-    pub height: Option<f64>,
-    pub elevation: Option<f64>,
-    /// Side of the square it blocks, as a fraction of the block.
-    pub collision_at: Option<f64>,
-    /// Where that square is centred, when it is not the middle of the column.
-    pub centre: Option<GridPoint>,
-}
-
-impl PlayerObstacle {
-    pub fn blocked_side(&self, _x: f64, _y: f64) -> f64 {
-        if self.walkable {
-            return 0.0;
-        }
-        self.collision_at.unwrap_or(1.0)
-    }
-
-    /// Centre of the square it blocks, reported on column `(x, y)`: its own centre when it moves.
-    pub fn centre_on(&self, x: i32, y: i32) -> GridPoint {
-        self.centre.unwrap_or(GridPoint {
-            x: f64::from(x),
-            y: f64::from(y),
-        })
-    }
-}
-
-/// A climb in progress.
-#[derive(Clone, Debug)]
-pub struct PlayerClimb {
-    pub from: GridPoint,
-    pub to: GridPoint,
-    pub direction: GridPoint,
-    pub feet: f64,
-    pub rise: f64,
-    pub ticks: i32,
-    pub tick: i32,
-    /// Whether the block being climbed is a flight of stairs.
-    pub stairs: bool,
-}
-
-/// Feedback counters of a player.
-#[derive(Clone, Debug, Default)]
-pub struct PlayerFeedback {
-    pub jumps: i32,
-    pub landings: i32,
-    pub rejections: i32,
-    pub rejected: Option<PlayerBlockReason>,
-    pub air_ticks: i32,
-    pub landing_ticks: i32,
-    pub impact: f64,
-    pub leap: bool,
-    pub air_jump: bool,
+pub struct PlayerState {
+    /// Its body, as the engine moves it.
+    pub walker: Walker,
+    /// Whether it wears a jetpack.
+    pub jetpack: bool,
+    /// Whether the gather key is held on something in reach: the player stands and strikes.
+    pub gathering: bool,
+    /// The swim in progress, or `None` on land and in the air.
+    pub swim: Option<PlayerSwim>,
+    /// What it is doing, for its poses and sounds.
+    pub motion: PlayerMotionType,
     /// Times the player has gone into the water fast enough to raise a splash.
     pub splashes: i32,
     /// Blocks per tick it was sinking as it went in, which is how big that splash is.
     pub splash_impact: f64,
-    /// Times the player has walked into a body hard enough to be thrown back.
-    pub bumps: i32,
-    /// Columns per tick it was going into that body, which is how hard the bump was.
-    pub bump_impact: f64,
-    /// Where the last bump struck: the edge of the player's body facing what it hit.
-    pub bump_at: GridPoint,
-    /// Level of the feet when it struck.
-    pub bump_level: f64,
-    /// The way the last bump threw the player, as a unit vector away from what it hit.
-    pub bump_away: GridPoint,
 }
 
-/// Player state.
-#[derive(Clone, Debug)]
-pub struct PlayerState {
-    pub x: f64,
-    pub y: f64,
-    pub elevation: f64,
-    pub height: f64,
-    pub vertical_speed: Option<f64>,
-    pub last_safe: PlayerPosition,
-    pub wants_jump: bool,
-    pub jump_buffer_ticks: i32,
-    pub coyote_ticks: i32,
-    pub jump_held: bool,
-    pub running: bool,
-    pub air_jumps: i32,
-    pub jetpack: bool,
-    /// Whether the gather key is held on something in reach: the player stands and strikes.
-    pub gathering: bool,
-    pub velocity: GridPoint,
-    pub climb: Option<PlayerClimb>,
-    /// The swim in progress, or `None` on land and in the air.
-    pub swim: Option<PlayerSwim>,
-    pub previous: PlayerPosition,
-    pub feedback: PlayerFeedback,
-    pub walk: GridPoint,
-    pub motion: PlayerMotionType,
-    /// The push back of the last body it walked into, in columns per tick: it moves the player on its own.
-    pub knockback: GridPoint,
-    /// Ticks left before walking into a body can throw the player back again.
-    pub bump_cooldown: i32,
-    /// Where the player last left the ground by jumping: where it is put back when it ends up boxed in.
-    pub launch: PlayerPosition,
-    /// Ticks the player has stood boxed in on the ground, trying to walk, with no step open to it.
-    pub boxed_ticks: i32,
+impl Deref for PlayerState {
+    type Target = Walker;
+
+    fn deref(&self) -> &Walker {
+        &self.walker
+    }
 }
 
-#[derive(Clone, Copy, Debug, Default)]
-pub struct PlayerPosition {
-    pub x: f64,
-    pub y: f64,
-    pub elevation: f64,
-    pub height: f64,
-    /// Horizontal displacement per tick when this state was reached.
-    pub velocity: GridPoint,
-    /// Vertical displacement per tick when this state was reached; `None` resting on a surface.
-    pub vertical_speed: Option<f64>,
+impl DerefMut for PlayerState {
+    fn deref_mut(&mut self) -> &mut Walker {
+        &mut self.walker
+    }
 }
 
-/// Render position for interpolation.
-#[derive(Clone, Copy, Debug)]
-pub struct PlayerRenderPosition {
-    pub x: f64,
-    pub y: f64,
-    pub elevation: f64,
-    pub height: f64,
+/// The special moves of a player during a step: swimming, flying and gathering.
+struct PlayerMoves<'a> {
+    jetpack: bool,
+    gathering: bool,
+    flying: bool,
+    swim: &'a mut Option<PlayerSwim>,
+    motion: &'a mut PlayerMotionType,
+    splashes: &'a mut i32,
+    splash_impact: &'a mut f64,
 }
 
-/// Jump phase for animation.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum PlayerJumpPhase {
-    Ground,
-    Takeoff,
-    Rise,
-    Apex,
-    Fall,
-    Landing,
+impl PlayerMoves<'_> {
+    /// Whether the jetpack pushes `walker` up in this tick.
+    fn is_flying(&self, walker: &Walker) -> bool {
+        self.jetpack
+            && walker.jump_held
+            && walker.vertical_speed.is_some_and(|speed| {
+                *self.motion == PlayerMotionType::Flying || speed <= PLAYER_GRAVITY + APEX_SLACK
+            })
+    }
+
+    /// What `walker` did in the tick that just ended.
+    fn event_of(&self, walker: &Walker) -> PlayerMotionEvent {
+        let moved = walker.x != walker.previous.x || walker.y != walker.previous.y;
+        let climbing = *self.motion == PlayerMotionType::Climbing;
+        if walker.climb.is_some_and(|climb| !climb.stairs) {
+            return if climbing {
+                PlayerMotionEvent::ClimbTick
+            } else {
+                PlayerMotionEvent::Climb
+            };
+        }
+        if climbing {
+            return if moved {
+                PlayerMotionEvent::ClimbDoneWalking
+            } else {
+                PlayerMotionEvent::ClimbDoneIdle
+            };
+        }
+        if let Some(swim) = &*self.swim {
+            return if is_under(swim.depth) {
+                PlayerMotionEvent::Sink
+            } else {
+                PlayerMotionEvent::Swim
+            };
+        }
+        if let Some(speed) = walker.vertical_speed {
+            return match (self.flying, speed > 0.0) {
+                (true, _) => PlayerMotionEvent::Fly,
+                (false, true) => PlayerMotionEvent::Jump,
+                (false, false) => PlayerMotionEvent::Fall,
+            };
+        }
+        if walker.is_knocked_back() {
+            return PlayerMotionEvent::Bump;
+        }
+        let pace = match PLAYER.pace(walker) {
+            _ if !moved => Pace::Still,
+            Pace::Still if walker.climb.is_some() => Pace::Walking,
+            pace => pace,
+        };
+        let landing = matches!(
+            *self.motion,
+            PlayerMotionType::Jumping | PlayerMotionType::Falling | PlayerMotionType::Flying
+        );
+        match (pace, landing) {
+            (Pace::Still, true) => PlayerMotionEvent::LandIdle,
+            (Pace::Walking, true) => PlayerMotionEvent::LandWalking,
+            (Pace::Running, true) => PlayerMotionEvent::LandRunning,
+            (Pace::Skidding, true) => PlayerMotionEvent::LandSkidding,
+            (Pace::Still, false) if self.gathering => PlayerMotionEvent::Gather,
+            (Pace::Still, false) => PlayerMotionEvent::Stop,
+            (Pace::Walking, false) => PlayerMotionEvent::Walk,
+            (Pace::Running, false) => PlayerMotionEvent::Run,
+            (Pace::Skidding, false) => PlayerMotionEvent::Skid,
+        }
+    }
 }
 
-/// A world with terrain and occupancy that the player walks on.
-pub trait PlayerGround {
-    fn column_at(&self, x: i32, y: i32) -> Option<TerrainColumn>;
-    fn occupancy_at(&self, x: i32, y: i32) -> Vec<PlayerObstacle>;
-    fn chunk_has(&self, _coord: ChunkCoord) -> bool {
+impl Moves for PlayerMoves<'_> {
+    fn carries(&self) -> bool {
+        self.swim.is_some()
+    }
+
+    fn gait(&self, walker: &Walker) -> Option<Gait> {
+        self.swim.as_ref().map(|swim| Gait {
+            step: swim_step(walker.running, swim.depth),
+            accel: PLAYER_SWIM_ACCEL,
+            brake: PLAYER_SWIM_BRAKE,
+        })
+    }
+
+    fn reach(&self) -> Option<f64> {
+        Some(PLAYER_SWIM_EXIT_CLIMB)
+    }
+
+    fn jumps_in_air(&self) -> bool {
+        !self.jetpack
+    }
+
+    fn lift(&mut self, walker: &Walker) -> Option<Lift> {
+        self.flying = self.is_flying(walker);
+        self.flying.then_some(Lift {
+            thrust: PLAYER_FLY_THRUST,
+            speed: PLAYER_FLY_SPEED,
+            max_height: PLAYER_FLY_MAX_HEIGHT,
+        })
+    }
+
+    fn floats(&self) -> bool {
         true
     }
-    fn load_around(&mut self, _point: GridPoint) {}
-}
 
-/// Column the ground point `point` belongs to.
-pub fn get_player_column(point: GridPoint) -> WorldCoord {
-    WorldCoord {
-        x: point.x.round() as i32,
-        y: point.y.round() as i32,
+    fn float(&mut self, walker: &mut Walker, level: f64) {
+        let mut swim = match *self.swim {
+            Some(swim) => PlayerSwim { level, ..swim },
+            None => {
+                let sink = walker.vertical_speed.map_or(0.0, |speed| -speed);
+                if splashes(sink) {
+                    *self.splashes += 1;
+                    *self.splash_impact = sink;
+                }
+                PlayerSwim::entering(level, (level - walker.feet()).max(0.0), sink)
+            }
+        };
+        (swim.sink, swim.depth) = next_float(swim.sink, swim.depth);
+        swim.ticks = swim.ticks.saturating_add(1);
+        let moving = walker.velocity.x != 0.0 || walker.velocity.y != 0.0;
+        let bob = float_bob(swim.ticks, float_settle(swim.depth), moving);
+        walker.elevation = level;
+        walker.height = -(swim.depth + bob);
+        walker.vertical_speed = None;
+        *self.swim = Some(swim);
+    }
+
+    fn let_go(&mut self) {
+        *self.swim = None;
+    }
+
+    fn ticked(&mut self, walker: &Walker) {
+        *self.motion = transition_player_motion(*self.motion, self.event_of(walker));
+        self.flying = false;
     }
 }
 
 /// Whether the player can stand on the centre of column `(x, y)` coming from `from_elevation`.
 pub fn can_stand_on<G: PlayerGround>(ground: &G, x: i32, y: i32, from_elevation: f64) -> bool {
-    let Some(column) = ground.column_at(x, y) else {
-        return false;
-    };
-    if column.surface == TerrainMaterial::Water {
-        return false;
-    }
-    if (column.elevation as f64 - from_elevation).abs() > PLAYER_MAX_CLIMB {
-        return false;
-    }
-    ground.occupancy_at(x, y).iter().all(|occ| {
-        let side = occ.blocked_side(x as f64, y as f64);
-        if side <= 0.0 {
-            return true;
-        }
-        let centre = occ.centre_on(x, y);
-        if square_overlap(f64::from(x), centre.x, side) <= 0.0
-            || square_overlap(f64::from(y), centre.y, side) <= 0.0
-        {
-            return true;
-        }
-        occ.elevation
-            .map(|e| e >= column.elevation as f64 + PLAYER_BODY_HEIGHT - LANDING)
-            .unwrap_or(false)
-    })
+    PLAYER.body.can_stand_on(ground, x, y, from_elevation)
 }
 
-/// Whether the player can move onto the column `(x, y)` from `from_elevation`.
-fn is_steppable<G: PlayerGround>(
-    ground: &G,
-    x: i32,
-    y: i32,
-    from_elevation: f64,
-    reach: f64,
-) -> bool {
-    let Some(column) = ground.column_at(x, y) else {
-        return false;
-    };
-    if is_swimmable(column.surface) {
-        return true;
-    }
-    (column.elevation as f64 - from_elevation).abs() <= reach
-}
-
-fn clears_standing_body(occ: &PlayerObstacle, column: &TerrainColumn) -> bool {
-    occ.elevation
-        .map(|e| e >= column.elevation as f64 + PLAYER_BODY_HEIGHT - LANDING)
-        .unwrap_or(false)
-}
-
-fn support_at<G: PlayerGround>(ground: &G, point: GridPoint) -> Option<TerrainColumn> {
-    let (x, y) = (get_player_column(point).x, get_player_column(point).y);
-    let column = ground.column_at(x, y)?;
-    if column.surface == TerrainMaterial::Water {
-        return None;
-    }
-    for occ in ground.occupancy_at(x, y) {
-        let side = occ.blocked_side(x as f64, y as f64);
-        let centre = occ.centre_on(x, y);
-        if side > 0.0
-            && !clears_standing_body(&occ, &column)
-            && (point.x - centre.x).abs() < PLAYER_RADIUS + side / 2.0
-            && (point.y - centre.y).abs() < PLAYER_RADIUS + side / 2.0
-        {
-            return None;
-        }
-    }
-    Some(column)
-}
-
-/// The way the flight on column `coord` climbs, when that column carries one.
-fn flight_direction<G: PlayerGround>(ground: &G, coord: WorldCoord) -> Option<WorldCoord> {
-    let column = ground.column_at(coord.x, coord.y)?;
-    if column.surface != TerrainMaterial::Stairs {
-        return None;
-    }
-    stairs_direction(coord, column.elevation, |at| {
-        ground
-            .column_at(at.x, at.y)
-            .map(|found| (found.surface, found.elevation))
-    })
-}
-
-/// The way a body of `PLAYER_RADIUS` overlaps the cell, on each axis.
-fn body_overlap(point: GridPoint, x: i32, y: i32) -> (f64, f64) {
-    let extent =
-        |from: f64, to: f64, cell: f64| (to.min(cell + 0.5) - from.max(cell - 0.5)).max(0.0);
-    (
-        extent(
-            point.x - PLAYER_RADIUS,
-            point.x + PLAYER_RADIUS,
-            f64::from(x),
-        ),
-        extent(
-            point.y - PLAYER_RADIUS,
-            point.y + PLAYER_RADIUS,
-            f64::from(y),
-        ),
-    )
-}
-
-/// The shove the game gives an idle player floating on a flight: a velocity toward its foot at walk speed.
-fn flight_shove<G: PlayerGround>(player: &PlayerState, ground: &G) -> Option<GridPoint> {
-    if player.walk.x != 0.0 || player.walk.y != 0.0 {
-        return None;
-    }
-    if player.vertical_speed.is_some() || player.height != 0.0 || player.climb.is_some() {
-        return None;
-    }
-    let here = GridPoint {
-        x: player.x,
-        y: player.y,
-    };
-    let support = support_at(ground, here)?;
-    if support.surface != TerrainMaterial::Stairs {
-        return None;
-    }
-    let coord = get_player_column(here);
-    let up = flight_direction(ground, coord)?;
-    let along = (here.x - f64::from(coord.x)) * f64::from(up.x)
-        + (here.y - f64::from(coord.y)) * f64::from(up.y);
-    let progress = (along + 0.5).clamp(0.0, 1.0);
-    let ramp = (support.elevation - 1) as f64 + get_stairs_rise(progress);
-    if player.elevation + player.height - ramp <= PLAYER_STEP_HEIGHT {
-        return None;
-    }
-    Some(GridPoint {
-        x: -f64::from(up.x) * PLAYER_STEP,
-        y: -f64::from(up.y) * PLAYER_STEP,
-    })
-}
-
-/// Whether a walking player with its feet at `feet` may move from `from` to `to`.
-fn may_step_onto<G: PlayerGround>(ground: &G, from: GridPoint, to: GridPoint, feet: f64) -> bool {
-    let standing = get_player_column(from);
-    let body = get_player_cells(to);
-    for y in body.min_y..=body.max_y {
-        for x in body.min_x..=body.max_x {
-            let coord = WorldCoord { x, y };
-            if coord == standing {
-                continue;
-            }
-            let Some(column) = ground.column_at(x, y) else {
-                continue;
-            };
-            if f64::from(column.elevation) - feet <= PLAYER_STEP_HEIGHT {
-                if let Some(up) = flight_direction(ground, coord) {
-                    let foot = WorldCoord {
-                        x: coord.x - up.x,
-                        y: coord.y - up.y,
-                    };
-                    let edge = WorldCoord {
-                        x: coord.x + up.x,
-                        y: coord.y + up.y,
-                    };
-                    if standing != foot && standing != edge {
-                        let (from_x, from_y) = body_overlap(from, x, y);
-                        let (to_x, to_y) = body_overlap(to, x, y);
-                        if to_x > from_x + 1e-9 || to_y > from_y + 1e-9 {
-                            return false;
-                        }
-                    }
-                }
-                continue;
-            }
-            let Some(up) = flight_direction(ground, coord) else {
-                continue;
-            };
-            let foot = WorldCoord {
-                x: coord.x - up.x,
-                y: coord.y - up.y,
-            };
-            if standing != foot {
-                let (from_x, from_y) = body_overlap(from, x, y);
-                let (to_x, to_y) = body_overlap(to, x, y);
-                if to_x > from_x + 1e-9 || to_y > from_y + 1e-9 {
-                    return false;
-                }
-            }
-        }
-    }
-    true
-}
-
-fn fits_in_air<G: PlayerGround>(
-    ground: &G,
-    point: GridPoint,
-    from: Option<GridPoint>,
-    feet: f64,
-) -> bool {
-    block_reason_at(ground, point, from, 0.0, feet, true, PLAYER_MAX_CLIMB).is_none()
-}
-
-fn can_leave_edge<G: PlayerGround>(
-    ground: &G,
-    point: GridPoint,
-    from: Option<GridPoint>,
-    feet: f64,
-) -> bool {
-    let cells = get_player_cells(point);
-    let mut missing = false;
-    for x in cells.min_x..=cells.max_x {
-        for y in cells.min_y..=cells.max_y {
-            let column = ground.column_at(x, y);
-            if column.is_none_or(|c| is_swimmable(c.surface)) {
-                missing = true;
-            }
-        }
-    }
-    missing && fits_in_air(ground, point, from, feet)
-}
-
-/// The overlap of one axis between the body's square and the obstacle's square centred on `cell`.
-fn square_overlap(centre: f64, cell: f64, side: f64) -> f64 {
-    let overlap = (centre + PLAYER_RADIUS).min(cell + side / 2.0)
-        - (centre - PLAYER_RADIUS).max(cell - side / 2.0);
-    overlap.max(0.0)
-}
-
-fn block_reason_at<G: PlayerGround>(
-    ground: &G,
-    point: GridPoint,
-    from: Option<GridPoint>,
-    elevation: f64,
-    feet: f64,
-    airborne: bool,
-    reach: f64,
-) -> Option<PlayerBlockReason> {
-    let cells = get_player_cells(point);
-    for x in cells.min_x..=cells.max_x {
-        for y in cells.min_y..=cells.max_y {
-            let column = ground.column_at(x, y);
-            if column.is_none() {
-                let chunk_coord = crate::grid::to_chunk_coord(WorldCoord { x, y });
-                if !ground.chunk_has(chunk_coord) {
-                    return Some(PlayerBlockReason::Terrain);
-                }
-            }
-            if airborne {
-                if let Some(col) = column
-                    && col.surface != TerrainMaterial::Water
-                    && feet < col.elevation as f64 - LANDING
-                {
-                    return Some(PlayerBlockReason::Terrain);
-                }
-            } else if !is_steppable(ground, x, y, elevation, reach) {
-                return Some(PlayerBlockReason::Terrain);
-            }
-            if ground
-                .occupancy_at(x, y)
-                .iter()
-                .any(|occ| obstacle_stops(occ, (x, y), column, point, from, feet, airborne))
-            {
-                return Some(PlayerBlockReason::Obstacle);
-            }
-        }
-    }
-    None
-}
-
-/// Whether `occ`, reported on column `at` (whose terrain is `column`), stops a body going to `point`.
-fn obstacle_stops(
-    occ: &PlayerObstacle,
-    at: (i32, i32),
-    column: Option<TerrainColumn>,
-    point: GridPoint,
-    from: Option<GridPoint>,
-    feet: f64,
-    airborne: bool,
-) -> bool {
-    let side = occ.blocked_side(f64::from(at.0), f64::from(at.1));
-    if side <= 0.0 {
-        return false;
-    }
-    let centre = occ.centre_on(at.0, at.1);
-    let to_x = square_overlap(point.x, centre.x, side);
-    let to_y = square_overlap(point.y, centre.y, side);
-    if to_x <= 0.0 || to_y <= 0.0 {
-        return false;
-    }
-    if let Some(from) = from {
-        let from_x = square_overlap(from.x, centre.x, side);
-        let from_y = square_overlap(from.y, centre.y, side);
-        if to_x <= from_x + 1e-9 && to_y <= from_y + 1e-9 {
-            return false;
-        }
-    }
-    if !airborne {
-        return column.is_some_and(|col| !clears_standing_body(occ, &col));
-    }
-    let base = occ
-        .elevation
-        .unwrap_or(column.map(|c| c.elevation as f64).unwrap_or(0.0));
-    let height = occ.height.unwrap_or(f64::INFINITY);
-    feet < base + height - LANDING && feet + PLAYER_BODY_HEIGHT > base + LANDING
-}
-
-/// The way out of the bodies that stop a move from `from` to `to`, as a unit vector: from their centres.
-fn bump_away<G: PlayerGround>(
-    ground: &G,
-    from: GridPoint,
-    to: GridPoint,
-    feet: f64,
-    airborne: bool,
-) -> Option<GridPoint> {
-    let cells = get_player_cells(to);
-    let mut away = GridPoint { x: 0.0, y: 0.0 };
-    let mut found = false;
-    for x in cells.min_x..=cells.max_x {
-        for y in cells.min_y..=cells.max_y {
-            let column = ground.column_at(x, y);
-            for occ in ground.occupancy_at(x, y) {
-                if !obstacle_stops(&occ, (x, y), column, to, Some(from), feet, airborne) {
-                    continue;
-                }
-                found = true;
-                let centre = occ.centre_on(x, y);
-                let (dx, dy) = (from.x - centre.x, from.y - centre.y);
-                let length = dx.hypot(dy);
-                if length > 1e-9 {
-                    away.x += dx / length;
-                    away.y += dy / length;
-                } else {
-                    let (vx, vy) = (from.x - to.x, from.y - to.y);
-                    let length = vx.hypot(vy).max(1e-9);
-                    away.x += vx / length;
-                    away.y += vy / length;
-                }
-            }
-        }
-    }
-    let length = away.x.hypot(away.y);
-    (found && length > 1e-9).then(|| GridPoint {
-        x: away.x / length,
-        y: away.y / length,
-    })
-}
-
-/// Throws the player back off the body it ran into going `velocity`, out along `away`.
-fn bump(player: &mut PlayerState, away: GridPoint, velocity: GridPoint) {
-    let impact = -(velocity.x * away.x + velocity.y * away.y);
-    if player.bump_cooldown > 0 || impact < PLAYER_BUMP_MIN_IMPACT {
-        return;
-    }
-    let speed = impact * PLAYER_BUMP_RESTITUTION;
-    player.knockback = GridPoint {
-        x: away.x * speed,
-        y: away.y * speed,
-    };
-    player.bump_cooldown = PLAYER_BUMP_COOLDOWN_TICKS;
-    player.feedback.bump_impact = impact;
-    record_bump(player, away);
-}
-
-/// Counts a bump in `feedback` and notes where it struck, for the dust the client raises there.
-fn record_bump(player: &mut PlayerState, away: GridPoint) {
-    let feedback = &mut player.feedback;
-    feedback.bumps += 1;
-    feedback.bump_away = away;
-    feedback.bump_at = GridPoint {
-        x: player.x - away.x * PLAYER_RADIUS,
-        y: player.y - away.y * PLAYER_RADIUS,
-    };
-    feedback.bump_level = player.elevation + player.height;
-}
-
-/// The way out of the bodies the player's own body is inside at `point` with its feet at `feet`.
-fn embedded_away<G: PlayerGround>(
-    ground: &G,
-    point: GridPoint,
-    feet: f64,
-) -> Option<(GridPoint, f64)> {
-    let cells = get_player_cells(point);
-    let mut away = GridPoint { x: 0.0, y: 0.0 };
-    let mut depth: Option<f64> = None;
-    for x in cells.min_x..=cells.max_x {
-        for y in cells.min_y..=cells.max_y {
-            let column = ground.column_at(x, y);
-            for occ in ground.occupancy_at(x, y) {
-                if !obstacle_stops(&occ, (x, y), column, point, None, feet, true) {
-                    continue;
-                }
-                let side = occ.blocked_side(f64::from(x), f64::from(y));
-                let centre = occ.centre_on(x, y);
-                let (dx, dy) = (point.x - centre.x, point.y - centre.y);
-                let reach = PLAYER_RADIUS + side / 2.0;
-                let exit = (reach - dx.abs()).min(reach - dy.abs());
-                depth = Some(depth.map_or(exit, |d: f64| d.min(exit)));
-                let length = dx.hypot(dy);
-                if length > 1e-9 {
-                    away.x += dx / length;
-                    away.y += dy / length;
-                } else {
-                    away.x += 1.0;
-                }
-            }
-        }
-    }
-    let depth = depth?;
-    let length = away.x.hypot(away.y);
-    (length > 1e-9).then(|| {
-        (
-            GridPoint {
-                x: away.x / length,
-                y: away.y / length,
-            },
-            depth,
-        )
-    })
-}
-
-/// Throws the player out of a body it is inside, hard enough that the decaying push carries it clear.
-fn eject_player<G: PlayerGround>(player: &mut PlayerState, ground: &G) {
-    if is_knocked_back(player) {
-        return;
-    }
-    let here = GridPoint {
-        x: player.x,
-        y: player.y,
-    };
-    let feet = player.elevation + player.height;
-    let Some((away, depth)) = embedded_away(ground, here, feet) else {
-        return;
-    };
-    let speed = (depth * (1.0 - PLAYER_BUMP_DECAY) + PLAYER_BUMP_REST)
-        .clamp(PLAYER_BUMP_MIN_IMPACT, PLAYER_EMBED_MAX_PUSH);
-    player.knockback = GridPoint {
-        x: away.x * speed,
-        y: away.y * speed,
-    };
-    player.bump_cooldown = PLAYER_BUMP_COOLDOWN_TICKS;
-    player.feedback.bump_impact = speed;
-    record_bump(player, away);
-}
-
-/// The ground under `point` for a body that cannot stand there only because another body takes the spot.
-fn ground_under<G: PlayerGround>(ground: &G, point: GridPoint) -> Option<TerrainColumn> {
-    let coord = get_player_column(point);
-    ground
-        .column_at(coord.x, coord.y)
-        .filter(|column| !is_swimmable(column.surface))
-}
-
-fn is_knocked_back(player: &PlayerState) -> bool {
-    player.knockback.x != 0.0 || player.knockback.y != 0.0
-}
-
-/// Moves the player one tick of its push back and lets the push decay.
-fn push_player<G: PlayerGround>(player: &mut PlayerState, ground: &G) {
-    if !is_knocked_back(player) {
-        return;
-    }
-    let push = player.knockback;
-    player.knockback = if push.x.hypot(push.y) * PLAYER_BUMP_DECAY < PLAYER_BUMP_REST {
-        GridPoint { x: 0.0, y: 0.0 }
-    } else {
-        GridPoint {
-            x: push.x * PLAYER_BUMP_DECAY,
-            y: push.y * PLAYER_BUMP_DECAY,
-        }
-    };
-    if player.climb.is_some() {
-        player.knockback = GridPoint { x: 0.0, y: 0.0 };
-        return;
-    }
-    let from = GridPoint {
-        x: player.x,
-        y: player.y,
-    };
-    let airborne = player.vertical_speed.is_some();
-    let swimming = player.swim.is_some();
-    let reach = if swimming {
-        PLAYER_SWIM_EXIT_CLIMB
-    } else {
-        PLAYER_MAX_CLIMB
-    };
-    let feet = player.elevation + player.height;
-    let fits = |point: GridPoint| -> bool {
-        if airborne {
-            return fits_in_air(ground, point, Some(from), feet);
-        }
-        let low_enough = support_at(ground, point)
-            .is_none_or(|s| s.elevation as f64 - feet <= PLAYER_STEP_HEIGHT);
-        low_enough
-            && may_step_onto(ground, from, point, feet)
-            && (fits_within(ground, point, Some(from), player.elevation, reach)
-                || can_leave_edge(ground, point, Some(from), feet))
-    };
-    let moves = [
-        GridPoint {
-            x: from.x + push.x,
-            y: from.y + push.y,
-        },
-        GridPoint {
-            x: from.x + push.x,
-            y: from.y,
-        },
-        GridPoint {
-            x: from.x,
-            y: from.y + push.y,
-        },
-    ];
-    let Some(next) = moves
-        .into_iter()
-        .find(|m| (m.x != from.x || m.y != from.y) && fits(*m))
-    else {
-        player.knockback = GridPoint { x: 0.0, y: 0.0 };
-        return;
-    };
-    let elevation = support_at(ground, next)
-        .map(|s| s.elevation as f64)
-        .unwrap_or(player.elevation);
-    player.x = next.x;
-    player.y = next.y;
-    player.elevation = elevation;
-    player.height = if airborne || swimming {
-        feet - elevation
-    } else {
-        (feet - elevation).max(0.0)
-    };
-    if !airborne && !swimming && player.height == 0.0 {
-        player.vertical_speed = None;
-    }
-}
-
-fn fits_at<G: PlayerGround>(ground: &G, point: GridPoint, from_elevation: f64) -> bool {
-    fits_within(ground, point, None, from_elevation, PLAYER_MAX_CLIMB)
-}
-
-/// `fits_at` with the reach spelled out: a swimmer pulls itself further up than a walker steps.
-fn fits_within<G: PlayerGround>(
-    ground: &G,
-    point: GridPoint,
-    from: Option<GridPoint>,
-    from_elevation: f64,
-    reach: f64,
-) -> bool {
-    block_reason_at(ground, point, from, from_elevation, 0.0, false, reach).is_none()
-}
-
-fn elevation_at<G: PlayerGround>(ground: &G, point: GridPoint) -> f64 {
-    let (x, y) = (get_player_column(point).x, get_player_column(point).y);
-    ground
-        .column_at(x, y)
-        .map(|c| c.elevation as f64)
-        .unwrap_or(0.0)
-}
-
-/// The furthest point along `[near, far]` whose body fits, for when the far end of a flight.
-fn farthest_clear_point<G: PlayerGround>(
-    ground: &G,
-    near: GridPoint,
-    far: GridPoint,
-    elevation: f64,
-    reach: f64,
-) -> GridPoint {
-    if !fits_within(ground, near, None, elevation, reach) {
-        return near;
-    }
-    let mut best = near;
-    let mut blocked = far;
-    for _ in 0..16 {
-        let mid = GridPoint {
-            x: (best.x + blocked.x) / 2.0,
-            y: (best.y + blocked.y) / 2.0,
-        };
-        if fits_within(ground, mid, None, elevation, reach) {
-            best = mid;
-        } else {
-            blocked = mid;
-        }
-    }
-    best
-}
-
+/// Where a new player appears: the nearest column to `centre` it can stand on.
 pub fn find_player_spawn<G: PlayerGround>(ground: &G, centre: GridPoint) -> PlayerPosition {
-    let distance = |column: &TerrainColumn| -> f64 {
-        (column.coord.x as f64 - centre.x).powi(2) + (column.coord.y as f64 - centre.y).powi(2)
-    };
-    let before = |a: &TerrainColumn, b: Option<&TerrainColumn>| -> bool {
-        match b {
-            None => true,
-            Some(bb) => {
-                let da = distance(a);
-                let db = distance(bb);
-                if (da - db).abs() > f64::EPSILON {
-                    return da < db;
-                }
-                if a.coord.x != bb.coord.x {
-                    return a.coord.x < bb.coord.x;
-                }
-                a.coord.y < bb.coord.y
-            }
-        }
-    };
-    let origin = WorldCoord {
-        x: centre.x.floor() as i32,
-        y: centre.y.floor() as i32,
-    };
-    let mut walkable: Option<TerrainColumn> = None;
-    let mut any: Option<TerrainColumn> = None;
-
-    for radius in 0..=PLAYER_SPAWN_RADIUS {
-        if let Some(w) = walkable.as_ref()
-            && (radius as f64 - 1.0).powi(2) > distance(w)
-        {
-            break;
-        }
-        for dx in -radius..=radius {
-            for dy in -radius..=radius {
-                if dx.abs().max(dy.abs()) != radius {
-                    continue;
-                }
-                let column = ground.column_at(origin.x + dx, origin.y + dy);
-                if column.is_none() {
-                    continue;
-                }
-                let column = column.unwrap();
-                if before(&column, any.as_ref()) {
-                    any = Some(column);
-                }
-                if before(&column, walkable.as_ref())
-                    && can_stand_on(
-                        ground,
-                        column.coord.x,
-                        column.coord.y,
-                        column.elevation as f64,
-                    )
-                {
-                    walkable = Some(column);
-                }
-            }
-        }
-    }
-    let spawn = walkable.or(any);
-    match spawn {
-        Some(s) => PlayerPosition {
-            x: s.coord.x as f64,
-            y: s.coord.y as f64,
-            elevation: s.elevation as f64,
-            height: 0.0,
-            velocity: GridPoint { x: 0.0, y: 0.0 },
-            vertical_speed: None,
-        },
-        None => PlayerPosition {
-            x: centre.x,
-            y: centre.y,
-            elevation: 0.0,
-            height: 0.0,
-            velocity: GridPoint { x: 0.0, y: 0.0 },
-            vertical_speed: None,
-        },
-    }
+    PLAYER.body.find_spawn(ground, centre, PLAYER_SPAWN_RADIUS)
 }
 
+/// A player standing still at `at`.
 pub fn create_player<G: PlayerGround>(ground: &G, at: GridPoint) -> PlayerState {
-    let position = PlayerPosition {
-        x: at.x,
-        y: at.y,
-        elevation: elevation_at(ground, at),
-        height: 0.0,
-        velocity: GridPoint { x: 0.0, y: 0.0 },
-        vertical_speed: None,
-    };
     PlayerState {
-        x: at.x,
-        y: at.y,
-        elevation: elevation_at(ground, at),
-        height: 0.0,
-        vertical_speed: None,
-        last_safe: position,
-        wants_jump: false,
-        jump_buffer_ticks: 0,
-        coyote_ticks: 0,
-        jump_held: false,
-        running: false,
-        air_jumps: PLAYER_AIR_JUMPS,
+        walker: PLAYER.spawn(ground, at),
         jetpack: false,
         gathering: false,
-        velocity: GridPoint { x: 0.0, y: 0.0 },
-        climb: None,
         swim: None,
-        previous: position,
-        feedback: PlayerFeedback::default(),
-        walk: GridPoint { x: 0.0, y: 0.0 },
         motion: PlayerMotionType::Idle,
-        knockback: GridPoint { x: 0.0, y: 0.0 },
-        bump_cooldown: 0,
-        launch: position,
-        boxed_ticks: 0,
+        splashes: 0,
+        splash_impact: 0.0,
     }
 }
 
+/// Advances the player `ticks` ticks over `ground`.
+pub fn step_player<G: PlayerGround>(player: &mut PlayerState, ground: &G, ticks: u32) {
+    let mut moves = PlayerMoves {
+        jetpack: player.jetpack,
+        gathering: player.gathering,
+        flying: false,
+        swim: &mut player.swim,
+        motion: &mut player.motion,
+        splashes: &mut player.splashes,
+        splash_impact: &mut player.splash_impact,
+    };
+    PLAYER.step(&mut player.walker, ground, &mut moves, ticks);
+}
+
+/// The way on the ground `directions` ask for.
 pub fn get_walk_direction(directions: &ScreenDirections) -> GridPoint {
-    let across = if directions.right { 1.0 } else { 0.0 } - if directions.left { 1.0 } else { 0.0 };
-    let up = if directions.up { 1.0 } else { 0.0 } - if directions.down { 1.0 } else { 0.0 };
-    let x: f64 = across + up;
-    let y: f64 = up - across;
-    let length = x.hypot(y);
-    if length == 0.0 {
-        GridPoint { x: 0.0, y: 0.0 }
-    } else {
-        GridPoint {
-            x: x / length,
-            y: y / length,
-        }
-    }
+    directions.on_ground()
 }
 
-#[derive(Clone, Copy, Debug, Default)]
-pub struct ScreenDirections {
-    pub up: bool,
-    pub down: bool,
-    pub left: bool,
-    pub right: bool,
-}
-
+/// Which of [`PLAYER_FACINGS`] fits a player walking towards `walk`.
 pub fn get_player_facing(walk: GridPoint) -> Option<usize> {
-    let across = walk.x - walk.y;
-    let up = walk.x + walk.y;
-    if across == 0.0 && up == 0.0 {
-        return None;
-    }
-    let step = std::f64::consts::TAU / PLAYER_FACINGS.len() as f64;
-    let turn = (crate::det_math::atan2(up, across) / step).round() as i32;
-    Some(turn.rem_euclid(PLAYER_FACINGS.len() as i32) as usize)
+    facing_of(walk, PLAYER_FACINGS.len())
 }
 
+/// Puts the jetpack on or takes it off.
 pub fn set_player_jetpack(player: &mut PlayerState, jetpack: bool) {
     player.jetpack = jetpack;
 }
@@ -1084,1086 +294,71 @@ pub fn set_player_gathering(player: &mut PlayerState, gathering: bool) {
     }
 }
 
+/// Sets whether the player wants to run.
 pub fn set_player_run(player: &mut PlayerState, running: bool) {
     player.running = running;
 }
 
+/// Whether the player is sliding on after letting go or turning back.
 pub fn is_player_skidding(player: &PlayerState) -> bool {
     player.motion == PlayerMotionType::Skidding
 }
 
+/// Asks the player to jump.
 pub fn jump_player(player: &mut PlayerState) {
-    player.wants_jump = true;
-    player.jump_buffer_ticks = PLAYER_JUMP_BUFFER_TICKS;
-    player.jump_held = true;
+    PLAYER.jump(player);
 }
 
+/// Sets whether the jump key is held.
 pub fn set_player_jump_held(player: &mut PlayerState, held: bool) {
     player.jump_held = held;
 }
 
+/// Forgets the jump that was asked for.
 pub fn cancel_player_jump(player: &mut PlayerState) {
-    player.wants_jump = false;
-    player.jump_buffer_ticks = 0;
-    player.coyote_ticks = 0;
-    player.jump_held = false;
+    player.cancel_jump();
 }
 
-fn approach_velocity(current: GridPoint, desired: GridPoint, rate: f64) -> GridPoint {
-    let dx = desired.x - current.x;
-    let dy = desired.y - current.y;
-    let distance = dx.hypot(dy);
-    if distance <= rate {
-        return desired;
-    }
-    GridPoint {
-        x: current.x + (dx / distance) * rate,
-        y: current.y + (dy / distance) * rate,
-    }
-}
-
-fn is_faster_than_walk(player: &PlayerState) -> bool {
-    (player.velocity.x * player.velocity.x + player.velocity.y * player.velocity.y).sqrt()
-        > PLAYER_STEP + 1e-9
-}
-
-fn is_sliding(player: &PlayerState) -> bool {
-    let v = &player.velocity;
-    if v.x == 0.0 && v.y == 0.0 {
-        return false;
-    }
-    let w = &player.walk;
-    (w.x == 0.0 && w.y == 0.0) || v.x * w.x + v.y * w.y < 0.0
-}
-
-fn get_gait(player: &PlayerState, moved: bool) -> &'static str {
-    if !moved {
-        return "IDLE";
-    }
-    if is_sliding(player) {
-        return "SKIDDING";
-    }
-    if is_faster_than_walk(player) {
-        return "RUNNING";
-    }
-    "WALKING"
-}
-
-fn get_motion_event(player: &PlayerState, flying: bool) -> PlayerMotionEvent {
-    let moved = player.x != player.previous.x || player.y != player.previous.y;
-    if player.climb.as_ref().is_some_and(|climb| !climb.stairs) {
-        return if player.motion == PlayerMotionType::Climbing {
-            PlayerMotionEvent::ClimbTick
-        } else {
-            PlayerMotionEvent::Climb
-        };
-    }
-    if player.motion == PlayerMotionType::Climbing {
-        return if moved {
-            PlayerMotionEvent::ClimbDoneWalking
-        } else {
-            PlayerMotionEvent::ClimbDoneIdle
-        };
-    }
-    if let Some(swim) = player.swim {
-        return if is_under(swim.depth) {
-            PlayerMotionEvent::Sink
-        } else {
-            PlayerMotionEvent::Swim
-        };
-    }
-    if let Some(vs) = player.vertical_speed {
-        if flying {
-            return PlayerMotionEvent::Fly;
-        }
-        return if vs > 0.0 {
-            PlayerMotionEvent::Jump
-        } else {
-            PlayerMotionEvent::Fall
-        };
-    }
-    if is_knocked_back(player) {
-        return PlayerMotionEvent::Bump;
-    }
-    let stepped =
-        moved && (player.climb.is_some() || player.velocity.x != 0.0 || player.velocity.y != 0.0);
-    let gait = get_gait(player, stepped);
-    let air_motions = matches!(
-        player.motion,
-        PlayerMotionType::Jumping | PlayerMotionType::Falling | PlayerMotionType::Flying
-    );
-    if air_motions {
-        return match gait {
-            "IDLE" => PlayerMotionEvent::LandIdle,
-            "WALKING" => PlayerMotionEvent::LandWalking,
-            "RUNNING" => PlayerMotionEvent::LandRunning,
-            "SKIDDING" => PlayerMotionEvent::LandSkidding,
-            _ => PlayerMotionEvent::LandIdle,
-        };
-    }
-    match gait {
-        "IDLE" if player.gathering => PlayerMotionEvent::Gather,
-        "IDLE" => PlayerMotionEvent::Stop,
-        "WALKING" => PlayerMotionEvent::Walk,
-        "RUNNING" => PlayerMotionEvent::Run,
-        "SKIDDING" => PlayerMotionEvent::Skid,
-        _ => PlayerMotionEvent::Stop,
-    }
-}
-
-fn update_motion(player: &mut PlayerState, flying: bool) {
-    let event = get_motion_event(player, flying);
-    let next = transition_player_motion(player.motion, event);
-    player.motion = next;
-}
-
-fn take_off(player: &mut PlayerState, air: bool) {
-    if air {
-        player.air_jumps -= 1;
-    }
-    player.vertical_speed = Some(PLAYER_JUMP_SPEED);
-    player.wants_jump = false;
-    player.jump_buffer_ticks = 0;
-    player.coyote_ticks = 0;
-    player.feedback.jumps += 1;
-    player.feedback.air_ticks = 0;
-    player.feedback.landing_ticks = 0;
-    player.feedback.leap = true;
-    player.feedback.air_jump = air;
-}
-
-fn reject_jump(player: &mut PlayerState, reason: PlayerBlockReason) {
-    player.feedback.rejections += 1;
-    player.feedback.rejected = Some(reason);
-}
-
-fn land(player: &mut PlayerState) {
-    player.feedback.landings += 1;
-    player.feedback.landing_ticks = PLAYER_LANDING_TICKS;
-    player.feedback.leap = false;
-    player.air_jumps = PLAYER_AIR_JUMPS;
-}
-
-/// Whether the player stands on a frozen lake.
-fn on_ice<G: PlayerGround>(player: &PlayerState, ground: &G) -> bool {
-    let cell = get_player_column(GridPoint {
-        x: player.x,
-        y: player.y,
-    });
-    ground
-        .column_at(cell.x, cell.y)
-        .is_some_and(|column| column.surface == TerrainMaterial::Ice)
-}
-
-fn accelerate_player<G: PlayerGround>(player: &mut PlayerState, ground: &G) {
-    if let Some(swim) = player.swim {
-        let step = swim_step(player.running, swim.depth);
-        let desired = GridPoint {
-            x: player.walk.x * step,
-            y: player.walk.y * step,
-        };
-        let rate = if desired.x == 0.0 && desired.y == 0.0 {
-            PLAYER_SWIM_BRAKE
-        } else if player.velocity.x * desired.x + player.velocity.y * desired.y < 0.0 {
-            PLAYER_SWIM_ACCEL + PLAYER_SWIM_BRAKE
-        } else if player.velocity.x.hypot(player.velocity.y) > step + 1e-9 {
-            PLAYER_SWIM_BRAKE
-        } else {
-            PLAYER_SWIM_ACCEL
-        };
-        player.velocity = approach_velocity(player.velocity, desired, rate);
-        return;
-    }
-    let airborne = player.vertical_speed.is_some();
-    let step = if player.running {
-        PLAYER_RUN_STEP
-    } else {
-        PLAYER_STEP
-    };
-    let desired = GridPoint {
-        x: player.walk.x * step,
-        y: player.walk.y * step,
-    };
-    let turning = player.velocity.x * desired.x + player.velocity.y * desired.y < 0.0;
-    let slowing = player.velocity.x.hypot(player.velocity.y) > step + 1e-9;
-    let grip = if !airborne && on_ice(player, ground) {
-        PLAYER_ICE_GRIP
-    } else {
-        1.0
-    };
-    let rate = if airborne {
-        if desired.x == 0.0 && desired.y == 0.0 {
-            PLAYER_AIR_BRAKE
-        } else if turning {
-            PLAYER_AIR_ACCEL + PLAYER_AIR_BRAKE
-        } else {
-            PLAYER_AIR_ACCEL
-        }
-    } else if desired.x == 0.0 && desired.y == 0.0 {
-        PLAYER_GROUND_BRAKE
-    } else if turning {
-        PLAYER_GROUND_ACCEL + PLAYER_GROUND_BRAKE
-    } else if slowing {
-        PLAYER_GROUND_BRAKE
-    } else {
-        PLAYER_GROUND_ACCEL
-    };
-    player.velocity = approach_velocity(player.velocity, desired, rate * grip);
-}
-
-fn step_once<G: PlayerGround>(
-    player: &mut PlayerState,
-    ground: &G,
-    diagnose: bool,
-    shove: bool,
-) -> Option<PlayerBlockReason> {
-    let velocity = player.velocity;
-    if velocity.x == 0.0 && velocity.y == 0.0 {
-        return None;
-    }
-    let from = GridPoint {
-        x: player.x,
-        y: player.y,
-    };
-    let moves = [
-        GridPoint {
-            x: from.x + velocity.x,
-            y: from.y + velocity.y,
-        },
-        GridPoint {
-            x: from.x + velocity.x,
-            y: from.y,
-        },
-        GridPoint {
-            x: from.x,
-            y: from.y + velocity.y,
-        },
-    ];
-    let airborne = player.vertical_speed.is_some();
-    let swimming = player.swim.is_some();
-    let reach = if swimming {
-        PLAYER_SWIM_EXIT_CLIMB
-    } else {
-        PLAYER_MAX_CLIMB
-    };
-    let feet = player.elevation + player.height;
-    let vs = player.vertical_speed.unwrap_or(0.0);
-    let clearance_feet = if airborne && vs > 0.0 {
-        feet + vs - PLAYER_GRAVITY / 2.0
-    } else {
-        feet
-    };
-    let fits = |point: GridPoint| -> bool {
-        if airborne {
-            fits_in_air(ground, point, Some(from), clearance_feet)
-        } else {
-            may_step_onto(ground, from, point, feet)
-                && (fits_within(ground, point, Some(from), player.elevation, reach)
-                    || can_leave_edge(ground, point, Some(from), feet))
-        }
-    };
-    let mut next: Option<GridPoint> = None;
-    for m in &moves {
-        if (m.x != from.x || m.y != from.y) && fits(*m) {
-            next = Some(*m);
-            break;
-        }
-    }
-    if next.is_none() {
-        let nudges = if velocity.x.abs() >= velocity.y.abs() {
-            vec![
-                GridPoint {
-                    x: 0.0,
-                    y: PLAYER_CORNER_NUDGE,
-                },
-                GridPoint {
-                    x: 0.0,
-                    y: -PLAYER_CORNER_NUDGE,
-                },
-            ]
-        } else {
-            vec![
-                GridPoint {
-                    x: PLAYER_CORNER_NUDGE,
-                    y: 0.0,
-                },
-                GridPoint {
-                    x: -PLAYER_CORNER_NUDGE,
-                    y: 0.0,
-                },
-            ]
-        };
-        for nudge in &nudges {
-            let aside = GridPoint {
-                x: from.x + nudge.x,
-                y: from.y + nudge.y,
-            };
-            let around = GridPoint {
-                x: moves[0].x + nudge.x,
-                y: moves[0].y + nudge.y,
-            };
-            if fits(aside) && fits(around) {
-                next = Some(around);
-                break;
-            }
-        }
-    }
-    let next = match next {
-        Some(n) => n,
-        None => {
-            if !shove
-                && let Some(away) = bump_away(ground, from, moves[0], clearance_feet, airborne)
-            {
-                bump(player, away, velocity);
-            }
-            player.velocity = GridPoint { x: 0.0, y: 0.0 };
-            if diagnose {
-                return block_reason_at(
-                    ground,
-                    moves[0],
-                    Some(from),
-                    player.elevation,
-                    clearance_feet,
-                    airborne,
-                    reach,
-                );
-            }
-            return None;
-        }
-    };
-    player.velocity = GridPoint {
-        x: next.x - from.x,
-        y: next.y - from.y,
-    };
-    if !airborne
-        && !shove
-        && let Some(descent) = start_stairs_descent(ground, from, next, feet)
-    {
-        player.climb = Some(descent);
-        player.vertical_speed = None;
-        player.velocity = GridPoint { x: 0.0, y: 0.0 };
-        return None;
-    }
-    let surface = support_at(ground, next);
-    let elevation = surface
-        .map(|s| s.elevation as f64)
-        .unwrap_or(player.elevation);
-    let rise = elevation - feet;
-    if !airborne && surface.is_some() && rise > PLAYER_STEP_HEIGHT {
-        let stairs = surface.is_some_and(|column| column.surface == TerrainMaterial::Stairs);
-        let length = (next.x - from.x).hypot(next.y - from.y);
-        let direction = if length > 0.0 {
-            GridPoint {
-                x: (next.x - from.x) / length,
-                y: (next.y - from.y) / length,
-            }
-        } else {
-            GridPoint { x: 0.0, y: 0.0 }
-        };
-        let column = get_player_column(next);
-        let direction = match flight_direction(ground, column).filter(|_| stairs) {
-            Some(up) => GridPoint {
-                x: f64::from(up.x),
-                y: f64::from(up.y),
-            },
-            None => direction,
-        };
-        let further = if stairs {
-            GridPoint {
-                x: f64::from(column.x) + direction.x * (PLAYER_STAIRS_REACH - 0.5),
-                y: f64::from(column.y) + direction.y * (PLAYER_STAIRS_REACH - 0.5),
-            }
-        } else {
-            GridPoint {
-                x: next.x + direction.x * PLAYER_CLIMB_REACH,
-                y: next.y + direction.y * PLAYER_CLIMB_REACH,
-            }
-        };
-        let on_top = get_player_column(further);
-        let fits_top = on_top.x == column.x
-            && on_top.y == column.y
-            && fits_within(ground, further, None, elevation, reach);
-        let to = if fits_top {
-            further
-        } else if stairs {
-            farthest_clear_point(ground, next, further, elevation, reach)
-        } else {
-            next
-        };
-        let ticks = if stairs {
-            PLAYER_STAIRS_TICKS
-        } else {
-            PLAYER_CLIMB_TICKS
-        };
-        player.climb = Some(PlayerClimb {
-            from,
-            to,
-            direction,
-            feet,
-            rise,
-            ticks: (ticks as f64 * rise).round() as i32,
-            tick: 0,
-            stairs,
-        });
-        player.vertical_speed = None;
-        player.velocity = GridPoint { x: 0.0, y: 0.0 };
-        return None;
-    }
-    player.x = next.x;
-    player.y = next.y;
-    player.elevation = elevation;
-    player.height = if airborne || swimming {
-        feet - elevation
-    } else {
-        (feet - elevation).max(0.0)
-    };
-    if !airborne && !swimming && player.height == 0.0 {
-        player.vertical_speed = None;
-    }
-    None
-}
-
-/// The descent the player starts when it walks off the top of a flight of stairs.
-fn start_stairs_descent<G: PlayerGround>(
-    ground: &G,
-    from: GridPoint,
-    next: GridPoint,
-    feet: f64,
-) -> Option<PlayerClimb> {
-    let column = support_at(ground, from)?;
-    if column.surface != TerrainMaterial::Stairs {
-        return None;
-    }
-    let coord = get_player_column(from);
-    let up = stairs_direction(coord, column.elevation, |at| {
-        ground
-            .column_at(at.x, at.y)
-            .map(|found| (found.surface, found.elevation))
-    })?;
-    let down = GridPoint {
-        x: -f64::from(up.x),
-        y: -f64::from(up.y),
-    };
-    let step = GridPoint {
-        x: next.x - from.x,
-        y: next.y - from.y,
-    };
-    if step.x * down.x + step.y * down.y <= 0.0 {
-        return None;
-    }
-    let crossed =
-        (next.x - f64::from(coord.x)) * down.x + (next.y - f64::from(coord.y)) * down.y + 0.5;
-    if crossed < PLAYER_STAIRS_DESCENT_SHARE {
-        return None;
-    }
-    let below = ground.column_at(coord.x - up.x, coord.y - up.y)?;
-    if !below.walkable || below.surface == TerrainMaterial::Water {
-        return None;
-    }
-    let landing = f64::from(below.elevation);
-    let rise = landing - feet;
-    if !(-PLAYER_MAX_CLIMB..=-PLAYER_STEP_HEIGHT).contains(&rise) {
-        return None;
-    }
-    let to = GridPoint {
-        x: f64::from(coord.x - up.x),
-        y: f64::from(coord.y - up.y),
-    };
-    if !fits_at(ground, to, landing) {
-        return None;
-    }
-    let start = if get_player_column(next) == coord {
-        next
-    } else {
-        from
-    };
-    Some(PlayerClimb {
-        from: start,
-        to,
-        direction: down,
-        feet,
-        rise,
-        ticks: (PLAYER_STAIRS_TICKS as f64 * rise.abs()).round() as i32,
-        tick: 0,
-        stairs: true,
-    })
-}
-
-fn step_air<G: PlayerGround>(
-    player: &mut PlayerState,
-    ground: &G,
-    flying: bool,
-    water: Option<f64>,
-) -> Option<&'static str> {
-    let here = GridPoint {
-        x: player.x,
-        y: player.y,
-    };
-    let stable = support_at(ground, here);
-    let support = stable.or_else(|| ground_under(ground, here));
-    let top = support.map(|s| s.elevation as f64);
-    let feet = player.elevation + player.height;
-    if player.vertical_speed.is_none() {
-        if player.height > 0.0 || top.is_none() {
-            player.vertical_speed = Some(0.0);
-        } else {
-            return None;
-        }
-    }
-    let vs = player.vertical_speed.unwrap_or(0.0);
-    let speed = if vs > 0.0 && !player.jump_held {
-        vs.min(PLAYER_JUMP_CUT_SPEED)
-    } else {
-        vs
-    };
-    let roof = player.last_safe.elevation + PLAYER_FLY_MAX_HEIGHT;
-    let next_speed = if flying {
-        (PLAYER_FLY_SPEED)
-            .min(speed + PLAYER_FLY_THRUST)
-            .min((roof - feet).max(-PLAYER_FLY_SPEED))
-    } else {
-        (speed - PLAYER_GRAVITY).max(-PLAYER_MAX_FALL_SPEED)
-    };
-    let next_feet = if flying {
-        feet + next_speed
-    } else {
-        feet + (speed + next_speed) / 2.0
-    };
-    let ceiling = if (if flying { next_speed } else { speed }) > 0.0 {
-        ceiling_at(
-            ground,
-            GridPoint {
-                x: player.x,
-                y: player.y,
-            },
-            feet + PLAYER_BODY_HEIGHT,
-            next_feet + PLAYER_BODY_HEIGHT,
-        )
-    } else {
-        None
-    };
-    if let Some(ceil) = ceiling {
-        player.height = ceil - PLAYER_BODY_HEIGHT - player.elevation;
-        player.vertical_speed = Some(0.0);
-        return Some("ceiling");
-    }
-    if let Some(level) = water
-        && next_speed <= 0.0
-        && next_feet < level
-    {
-        player.height = level - player.elevation;
-        player.vertical_speed = Some(next_speed);
-        return Some("water");
-    }
-    let landed = top
-        .map(|t| speed <= 0.0 && feet >= t - LANDING && next_feet <= t + LANDING)
-        .unwrap_or(false);
-    player.height = if landed {
-        0.0
-    } else {
-        next_feet - player.elevation
-    };
-    player.vertical_speed = if landed { None } else { Some(next_speed) };
-    if landed {
-        if let Some(s) = support {
-            player.feedback.impact = (-(speed + next_speed) / 2.0).max(0.0);
-            player.elevation = s.elevation as f64;
-            if stable.is_some() {
-                player.last_safe = PlayerPosition {
-                    x: player.x,
-                    y: player.y,
-                    elevation: player.elevation,
-                    height: 0.0,
-                    velocity: GridPoint { x: 0.0, y: 0.0 },
-                    vertical_speed: None,
-                };
-            }
-            return Some("landed");
-        }
-    } else if water.is_none() && next_feet < player.last_safe.elevation - PLAYER_RESCUE_DROP {
-        let safe = player.last_safe;
-        player.x = safe.x;
-        player.y = safe.y;
-        player.elevation = safe.elevation;
-        player.height = 0.0;
-        player.vertical_speed = None;
-        return Some("rescued");
-    }
-    None
-}
-
-/// Whether none of the eight columns around the player's own can be walked, dropped or swum onto.
-fn is_boxed_in<G: PlayerGround>(player: &PlayerState, ground: &G) -> bool {
-    let here = get_player_column(GridPoint {
-        x: player.x,
-        y: player.y,
-    });
-    (-1..=1)
-        .flat_map(|dy| (-1..=1).map(move |dx| (dx, dy)))
-        .filter(|offset| *offset != (0, 0))
-        .all(|(dx, dy)| {
-            let (x, y) = (here.x + dx, here.y + dy);
-            let Some(column) = ground.column_at(x, y) else {
-                return false;
-            };
-            if is_swimmable(column.surface) || (column.elevation as f64) < player.elevation {
-                return false;
-            }
-            !can_stand_on(ground, x, y, player.elevation)
-        })
-}
-
-/// Puts a player that stays boxed in on the ground, trying to walk, back where it last jumped from.
-fn rescue_boxed_in<G: PlayerGround>(player: &mut PlayerState, ground: &G) -> bool {
-    let trying = player.walk.x != 0.0 || player.walk.y != 0.0;
-    let on_ground = player.vertical_speed.is_none() && player.climb.is_none();
-    if !on_ground || player.swim.is_some() {
-        return false;
-    }
-    if !trying {
-        return false;
-    }
-    if !is_boxed_in(player, ground) {
-        player.boxed_ticks = 0;
-        return false;
-    }
-    player.boxed_ticks += 1;
-    if player.boxed_ticks < PLAYER_BOXED_RESCUE_TICKS {
-        return false;
-    }
-    let back = player.launch;
-    player.x = back.x;
-    player.y = back.y;
-    player.elevation = back.elevation;
-    player.height = 0.0;
-    player.vertical_speed = None;
-    player.velocity = GridPoint { x: 0.0, y: 0.0 };
-    player.knockback = GridPoint { x: 0.0, y: 0.0 };
-    player.boxed_ticks = 0;
-    cancel_player_jump(player);
-    true
-}
-
-fn ceiling_at<G: PlayerGround>(
-    ground: &G,
-    point: GridPoint,
-    head: f64,
-    next_head: f64,
-) -> Option<f64> {
-    let cells = get_player_cells(point);
-    let mut ceiling: Option<f64> = None;
-    for x in cells.min_x..=cells.max_x {
-        for y in cells.min_y..=cells.max_y {
-            let column = ground.column_at(x, y);
-            for occ in ground.occupancy_at(x, y) {
-                let side = occ.blocked_side(x as f64, y as f64);
-                if side <= 0.0 {
-                    continue;
-                }
-                if (point.x - x as f64).abs() >= PLAYER_RADIUS + side / 2.0 {
-                    continue;
-                }
-                if (point.y - y as f64).abs() >= PLAYER_RADIUS + side / 2.0 {
-                    continue;
-                }
-                let base = occ
-                    .elevation
-                    .unwrap_or(column.map(|c| c.elevation as f64).unwrap_or(0.0));
-                if head <= base + LANDING
-                    && next_head > base + LANDING
-                    && (ceiling.is_none() || base < ceiling.unwrap())
-                {
-                    ceiling = Some(base);
-                }
-            }
-        }
-    }
-    ceiling
-}
-
-/// The top of the water the player is over, or `None` where the column under it is not water.
-fn water_over<G: PlayerGround>(ground: &G, point: GridPoint) -> Option<f64> {
-    let column = get_player_column(point);
-    let found = ground.column_at(column.x, column.y)?;
-    is_swimmable(found.surface).then(|| f64::from(found.elevation))
-}
-
-/// One tick of floating in water topped at `level`: the body is carried by the buoyancy spring.
-fn step_swim(player: &mut PlayerState, level: f64) {
-    let feet = player.elevation + player.height;
-    let mut swim = match player.swim {
-        Some(swim) => PlayerSwim { level, ..swim },
-        None => {
-            let sink = player.vertical_speed.map(|v| -v).unwrap_or(0.0);
-            if splashes(sink) {
-                player.feedback.splashes += 1;
-                player.feedback.splash_impact = sink;
-            }
-            PlayerSwim::entering(level, (level - feet).max(0.0), sink)
-        }
-    };
-    let (sink, depth) = next_float(swim.sink, swim.depth);
-    swim.sink = sink;
-    swim.depth = depth;
-    swim.ticks = swim.ticks.saturating_add(1);
-    let moving = player.velocity.x != 0.0 || player.velocity.y != 0.0;
-    let bob = float_bob(swim.ticks, float_settle(depth), moving);
-    player.elevation = level;
-    player.height = -(depth + bob);
-    player.vertical_speed = None;
-    player.swim = Some(swim);
-}
-
-fn is_flying(player: &PlayerState) -> bool {
-    let Some(vs) = player.vertical_speed else {
-        return false;
-    };
-    if !player.jetpack || !player.jump_held {
-        return false;
-    }
-    player.motion == PlayerMotionType::Flying || vs <= PLAYER_APEX_SPEED + LANDING
-}
-
-pub fn step_player<G: PlayerGround>(player: &mut PlayerState, ground: &mut G, ticks: u32) {
-    for tick in 0..ticks {
-        if player
-            .climb
-            .as_ref()
-            .map(|c| c.tick >= c.ticks)
-            .unwrap_or(false)
-        {
-            player.climb = None;
-        }
-        let climb = player.climb.clone();
-        let resting = player.walk.x == 0.0
-            && player.walk.y == 0.0
-            && player.velocity.x == 0.0
-            && player.velocity.y == 0.0
-            && player.vertical_speed.is_none()
-            && player.jump_buffer_ticks == 0
-            && climb.is_none()
-            && player.swim.is_none()
-            && !is_knocked_back(player);
-        if resting && tick > 0 {
-            return;
-        }
-        let (x, y, elevation, height) = (player.x, player.y, player.elevation, player.height);
-        player.previous = PlayerPosition {
-            x,
-            y,
-            elevation,
-            height,
-            velocity: player.velocity,
-            vertical_speed: player.vertical_speed,
-        };
-        if player.feedback.landing_ticks > 0 {
-            player.feedback.landing_ticks -= 1;
-        }
-
-        if let Some(mut climb) = player.climb.clone() {
-            if player.wants_jump {
-                reject_jump(player, PlayerBlockReason::Climbing);
-            }
-            player.wants_jump = false;
-            player.jump_buffer_ticks = 0;
-            player.coyote_ticks = 0;
-            player.velocity = GridPoint { x: 0.0, y: 0.0 };
-            climb.tick += 1;
-            let progress = climb.tick as f64 / climb.ticks as f64;
-            let (rise, advance) = get_climb_shares(climb.stairs, progress);
-            let mut point = GridPoint {
-                x: climb.from.x + (climb.to.x - climb.from.x) * advance,
-                y: climb.from.y + (climb.to.y - climb.from.y) * advance,
-            };
-            if climb.stairs {
-                let axis = climb.direction;
-                let lateral =
-                    axis.x * (climb.from.y - climb.to.y) - axis.y * (climb.from.x - climb.to.x);
-                let slide = lateral * ((1.0 - get_stairs_align(progress)) - (1.0 - advance));
-                point.x += -axis.y * slide;
-                point.y += axis.x * slide;
-            }
-            let feet = climb.feet + climb.rise * rise;
-            player.x = point.x;
-            player.y = point.y;
-            if climb.stairs {
-                player.elevation = feet;
-                player.height = get_stairs_hop(progress);
-            } else {
-                player.elevation = elevation_at(ground, point);
-                let h = feet - player.elevation;
-                player.height = if h > LANDING { h } else { 0.0 };
-            }
-            player.climb = Some(climb);
-            update_motion(player, false);
-            continue;
-        }
-
-        let grounded_at_start = player.vertical_speed.is_none()
-            && player.height == 0.0
-            && (support_at(
-                ground,
-                GridPoint {
-                    x: player.x,
-                    y: player.y,
-                },
-            )
-            .is_some()
-                || ground_under(
-                    ground,
-                    GridPoint {
-                        x: player.x,
-                        y: player.y,
-                    },
-                )
-                .is_some());
-        if grounded_at_start {
-            player.coyote_ticks = PLAYER_COYOTE_TICKS;
-        }
-        if player.swim.is_some() && player.jump_buffer_ticks > 0 {
-            player.wants_jump = false;
-            player.jump_buffer_ticks = 0;
-            player.coyote_ticks = 0;
-        }
-        let took_off =
-            player.jump_buffer_ticks > 0 && (grounded_at_start || player.coyote_ticks > 0);
-        let airborne = player.vertical_speed.is_some();
-        if !took_off && airborne && player.jetpack {
-            player.wants_jump = false;
-            player.jump_buffer_ticks = 0;
-        }
-        let air_jumped =
-            !took_off && player.jump_buffer_ticks > 0 && airborne && player.air_jumps > 0;
-        if took_off {
-            player.launch = PlayerPosition {
-                x: player.x,
-                y: player.y,
-                elevation: player.elevation,
-                height: 0.0,
-                velocity: GridPoint { x: 0.0, y: 0.0 },
-                vertical_speed: None,
-            };
-        }
-        if took_off || air_jumped {
-            take_off(player, air_jumped);
-        }
-        let flying = is_flying(player);
-        if player.bump_cooldown > 0 {
-            player.bump_cooldown -= 1;
-        }
-        eject_player(player, ground);
-        accelerate_player(player, ground);
-        if is_knocked_back(player) {
-            player.velocity = GridPoint { x: 0.0, y: 0.0 };
-        }
-        let shove = flight_shove(player, ground);
-        if let Some(velocity) = shove {
-            player.velocity = velocity;
-        }
-        let block_reason = step_once(player, ground, false, shove.is_some());
-        push_player(player, ground);
-        if rescue_boxed_in(player, ground) {
-            update_motion(player, false);
-            continue;
-        }
-        let here = GridPoint {
-            x: player.x,
-            y: player.y,
-        };
-        let water = water_over(ground, here);
-        let swimming = player.swim.is_some()
-            && water.is_some_and(|level| player.elevation + player.height <= level + LANDING);
-        let air_result = match (player.climb.is_some(), swimming) {
-            (true, _) => None,
-            (false, true) => {
-                step_swim(player, water.unwrap());
-                None
-            }
-            (false, false) => {
-                player.swim = None;
-                let result = step_air(player, ground, flying, water);
-                if result == Some("water") {
-                    step_swim(player, water.unwrap());
-                    Some("splashed")
-                } else {
-                    result
-                }
-            }
-        };
-        if player.climb.is_some() {
-            player.swim = None;
-            player.wants_jump = false;
-            player.jump_buffer_ticks = 0;
-            player.coyote_ticks = 0;
-        } else if air_result == Some("rescued") {
-            cancel_player_jump(player);
-            player.velocity = GridPoint { x: 0.0, y: 0.0 };
-        } else if air_result == Some("landed") && player.jump_buffer_ticks > 0 {
-            land(player);
-            take_off(player, false);
-        } else {
-            if air_result == Some("landed") {
-                land(player);
-            } else if air_result == Some("ceiling") && (took_off || air_jumped) {
-                player.feedback.jumps -= 1;
-                player.feedback.leap = false;
-                reject_jump(player, PlayerBlockReason::Ceiling);
-            }
-            if player.jump_buffer_ticks > 0 {
-                player.jump_buffer_ticks -= 1;
-                player.wants_jump = player.jump_buffer_ticks > 0;
-                if !player.wants_jump {
-                    reject_jump(player, PlayerBlockReason::Airborne);
-                }
-            }
-            if player.vertical_speed.is_none()
-                && support_at(
-                    ground,
-                    GridPoint {
-                        x: player.x,
-                        y: player.y,
-                    },
-                )
-                .is_some()
-            {
-                player.coyote_ticks = PLAYER_COYOTE_TICKS;
-            } else if !grounded_at_start && player.coyote_ticks > 0 {
-                player.coyote_ticks -= 1;
-            }
-        }
-        if player.vertical_speed.is_none()
-            && (player.swim.is_some()
-                || support_at(
-                    ground,
-                    GridPoint {
-                        x: player.x,
-                        y: player.y,
-                    },
-                )
-                .is_some())
-        {
-            player.last_safe = PlayerPosition {
-                x: player.x,
-                y: player.y,
-                elevation: player.elevation,
-                height: 0.0,
-                velocity: GridPoint { x: 0.0, y: 0.0 },
-                vertical_speed: None,
-            };
-        }
-        player.feedback.air_ticks = if player.vertical_speed.is_none() {
-            0
-        } else {
-            player.feedback.air_ticks + 1
-        };
-        if player.vertical_speed.is_none() {
-            player.air_jumps = PLAYER_AIR_JUMPS;
-        }
-        update_motion(player, flying);
-        let _ = block_reason;
-    }
-}
-
+/// The part of a jump the player is in, for its poses.
 pub fn get_player_jump_phase(player: &PlayerState) -> PlayerJumpPhase {
     if player.swim.is_some() {
         return PlayerJumpPhase::Ground;
     }
-    if player.climb.is_some() {
-        return PlayerJumpPhase::Ground;
+    let flying = player.motion == PlayerMotionType::Flying;
+    if flying && player.climb.is_none() && player.vertical_speed.is_some() {
+        return PlayerJumpPhase::Apex;
     }
-    match player.vertical_speed {
-        None => {
-            if player.feedback.landing_ticks > 0 {
-                PlayerJumpPhase::Landing
-            } else {
-                PlayerJumpPhase::Ground
-            }
-        }
-        Some(vs) => {
-            if player.motion == PlayerMotionType::Flying {
-                return PlayerJumpPhase::Apex;
-            }
-            if player.feedback.leap && vs > 0.0 && player.feedback.air_ticks <= PLAYER_TAKEOFF_TICKS
-            {
-                return PlayerJumpPhase::Takeoff;
-            }
-            if player.feedback.leap && vs.abs() <= PLAYER_APEX_SPEED + LANDING {
-                return PlayerJumpPhase::Apex;
-            }
-            if vs > 0.0 {
-                PlayerJumpPhase::Rise
-            } else {
-                PlayerJumpPhase::Fall
-            }
-        }
-    }
+    player.jump_phase(&PLAYER.jump)
 }
 
 /// How far into a climb over a ledge the player is, for the climbing poses.
 pub fn get_player_climb_progress(player: &PlayerState, alpha: f64) -> Option<f64> {
-    let climb = player.climb.as_ref().filter(|climb| !climb.stairs)?;
-    let t = if alpha.is_finite() {
-        alpha.clamp(0.0, 1.0)
-    } else {
-        1.0
-    };
-    let progress = ((climb.tick as f64 - 1.0 + t) / climb.ticks as f64).clamp(0.0, 1.0);
-    Some(progress)
+    player.ledge_progress(alpha)
 }
 
+/// Where to draw the player `alpha` of the way from the previous tick to this one.
 pub fn get_player_render_position(player: &PlayerState, alpha: f64) -> PlayerRenderPosition {
-    let t = if alpha.is_finite() {
-        alpha.clamp(0.0, 1.0)
-    } else {
-        1.0
-    };
-    let previous = &player.previous;
-    let hermite = |from: f64, to: f64, tangent_from: f64, tangent_to: f64| {
-        let t2 = t * t;
-        let t3 = t2 * t;
-        let h00 = 2.0 * t3 - 3.0 * t2 + 1.0;
-        let h10 = t3 - 2.0 * t2 + t;
-        let h01 = -2.0 * t3 + 3.0 * t2;
-        let h11 = t3 - t2;
-        h00 * from + h10 * tangent_from + h01 * to + h11 * tangent_to
-    };
-    let tangent_x_from = previous.velocity.x;
-    let tangent_y_from = previous.velocity.y;
-    let tangent_x_to = player.velocity.x;
-    let tangent_y_to = player.velocity.y;
-    let tangent_height_from = previous
-        .vertical_speed
-        .or(player.vertical_speed)
-        .unwrap_or(0.0);
-    let tangent_height_to = player.vertical_speed.unwrap_or(0.0);
-    PlayerRenderPosition {
-        x: hermite(previous.x, player.x, tangent_x_from, tangent_x_to),
-        y: hermite(previous.y, player.y, tangent_y_from, tangent_y_to),
-        elevation: hermite(previous.elevation, player.elevation, 0.0, 0.0),
-        height: hermite(
-            previous.height,
-            player.height,
-            tangent_height_from,
-            tangent_height_to,
-        ),
-    }
+    player.render_position(alpha)
 }
 
-pub fn get_player_cells(point: GridPoint) -> crate::grid::WorldRect {
-    let min = get_player_column(GridPoint {
-        x: point.x - PLAYER_RADIUS,
-        y: point.y - PLAYER_RADIUS,
-    });
-    let max = get_player_column(GridPoint {
-        x: point.x + PLAYER_RADIUS,
-        y: point.y + PLAYER_RADIUS,
-    });
-    WorldRect {
-        min_x: min.x,
-        min_y: min.y,
-        max_x: max.x,
-        max_y: max.y,
-    }
+/// Share of its rise a climb's feet have risen at `progress` (0–1).
+pub fn get_climb_rise(progress: f64) -> f64 {
+    PLAYER.ledge.rise(progress)
+}
+
+/// Share of the way over the edge a climb has gone at `progress` (0–1).
+pub fn get_climb_advance(progress: f64) -> f64 {
+    PLAYER.ledge.advance(progress)
+}
+
+/// Share of its rise a flight of stairs has taken at `progress` (0–1): one tread at a time.
+pub fn get_stairs_rise(progress: f64) -> f64 {
+    PLAYER.stairs.rise(progress)
+}
+
+/// Blocks the body is over the tread under its feet at `progress` (0–1) of a flight.
+pub fn get_stairs_hop(progress: f64) -> f64 {
+    PLAYER.stairs.hop_at(progress)
 }
 
 #[cfg(test)]

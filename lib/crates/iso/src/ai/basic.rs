@@ -275,7 +275,7 @@ fn in_woods<G: PlayerGround>(ground: &G, home: WorldCoord, woods: usize) -> bool
     for dx in -WOODS_REACH..=WOODS_REACH {
         for dy in -WOODS_REACH..=WOODS_REACH {
             let tall = ground
-                .occupancy_at(home.x + dx, home.y + dy)
+                .obstacles_at(home.x + dx, home.y + dy)
                 .iter()
                 .any(|obstacle| !obstacle.walkable && obstacle.height.is_some_and(|h| h >= 1.5));
             trees += usize::from(tall);

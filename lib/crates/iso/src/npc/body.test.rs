@@ -76,12 +76,12 @@ fn the_player_walks_through_a_character_that_gives_way() {
     let mut crab = Npc::new(NpcKind::Crab, 3, cell(4, 1), 0);
     crab.rest_ticks = 0;
     let mut crowd = crowd_of(vec![crab]);
-    let mut ground = ground_from(&["........", "........", "........"]);
+    let ground = ground_from(&["........", "........", "........"]);
     let mut player = create_player(&ground, GridPoint { x: 1.0, y: 1.0 });
     player.walk = GridPoint { x: 1.0, y: 0.0 };
     let start = crowd.iter().next().unwrap().position();
     for _ in 0..240 {
-        step_player(&mut player, &mut ground, 1);
+        step_player(&mut player, &ground, 1);
         crowd.set_presser(Some((
             GridPoint {
                 x: player.x,

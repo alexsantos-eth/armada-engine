@@ -1,6 +1,6 @@
 # NPC
 
-This domain holds the non-player characters: who is born in each chunk (by the rules of the `ai` domain), the wandering that moves them and the set of those alive. It reuses the player's ground (`iso::player::PlayerGround`) to ask for columns and occupants, so a character sees the same world as the player.
+This domain holds the non-player characters: who is born in each chunk (by the rules of the `ai` domain), the wandering that moves them and the set of those alive. It reuses the player's ground (`iso::player::PlayerGround`, the engine's `actors::Ground`) to ask for columns and occupants, so a character sees the same world as the player.
 
 A character goes from tile to tile (stairs and climbing are for a logic whose `NpcGait::climbs` is true), and how it reaches the next one is decided by the ground (`plan_npc_step`):
 

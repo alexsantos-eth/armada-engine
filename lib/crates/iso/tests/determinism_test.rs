@@ -102,11 +102,11 @@ impl PlayerGround for Ground<'_> {
     fn column_at(&self, x: i32, y: i32) -> Option<TerrainColumn> {
         self.0.column_at(x, y)
     }
-    fn occupancy_at(&self, _x: i32, _y: i32) -> Vec<PlayerObstacle> {
+    fn obstacles_at(&self, _x: i32, _y: i32) -> Vec<PlayerObstacle> {
         Vec::new()
     }
-    fn chunk_has(&self, coord: ChunkCoord) -> bool {
-        self.0.is_discovered(coord)
+    fn is_made(&self, cell: WorldCoord) -> bool {
+        self.0.is_discovered(iso::grid::to_chunk_coord(cell))
     }
 }
 

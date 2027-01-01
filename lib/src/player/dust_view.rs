@@ -226,7 +226,7 @@ impl DustPuffs {
                 top_at,
             );
         }
-        if feedback.splashes != self.seen_splashes {
+        if player.splashes != self.seen_splashes {
             let surface = DustGround {
                 level: at.ground,
                 ..at
@@ -237,7 +237,7 @@ impl DustPuffs {
             };
             self.raise(
                 SPLASH_PUFF,
-                splash_of(feedback.splash_impact),
+                splash_of(player.splash_impact),
                 &surface,
                 in_place,
                 top_at,
@@ -266,7 +266,7 @@ impl DustPuffs {
         self.seen_landings = feedback.landings;
         self.seen_bumps = feedback.bumps;
         self.seen_jumps = feedback.jumps;
-        self.seen_splashes = feedback.splashes;
+        self.seen_splashes = player.splashes;
         self.kick(player, at, top_at);
         self.ripple(player, at, top_at);
         self.burn(player, at, top_at);

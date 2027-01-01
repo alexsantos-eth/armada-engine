@@ -392,9 +392,9 @@ pub fn can_npc_stand<G: PlayerGround>(ground: &G, cell: WorldCoord, level: Optio
         return false;
     }
     ground
-        .occupancy_at(cell.x, cell.y)
+        .obstacles_at(cell.x, cell.y)
         .iter()
-        .all(|occupant| occupant.blocked_side(f64::from(cell.x), f64::from(cell.y)) <= 0.0)
+        .all(|occupant| occupant.blocked_side() <= 0.0)
 }
 
 /// Whether `cell` is within the leash of `npc`.

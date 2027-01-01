@@ -36,7 +36,7 @@ impl PlayerGround for CellGround {
     fn column_at(&self, x: i32, y: i32) -> Option<TerrainColumn> {
         self.columns.get(&WorldCoord { x, y }).copied()
     }
-    fn occupancy_at(&self, x: i32, y: i32) -> Vec<PlayerObstacle> {
+    fn obstacles_at(&self, x: i32, y: i32) -> Vec<PlayerObstacle> {
         self.occupancy
             .get(&WorldCoord { x, y })
             .cloned()
@@ -79,7 +79,7 @@ pub(crate) fn ground_from(rows: &[&str]) -> CellGround {
                         walkable: false,
                         height: Some(2.0),
                         elevation: Some(0.0),
-                        collision_at: Some(0.15),
+                        side: Some(0.15),
                         centre: None,
                     }],
                 );

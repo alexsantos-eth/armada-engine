@@ -623,10 +623,10 @@ impl Game {
             let jumps_before = self.player.feedback.jumps;
             let landings_before = self.player.feedback.landings;
             let bumps_before = self.player.feedback.bumps;
-            let mut ground = ChunkGround {
+            let ground = ChunkGround {
                 manager: &self.manager,
             };
-            step_player(&mut self.player, &mut ground, ticks);
+            step_player(&mut self.player, &ground, ticks);
             if self.streams {
                 self.step_npcs(ticks);
                 self.step_harvest(input.gather_held, ticks);

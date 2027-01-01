@@ -338,6 +338,7 @@ The internal functions and constants. They show how the domain is broken down an
 - [`BUMP_PUFF`](dust_view.rs) — The puff of `BUMP_DUST` a bump against a body lets out, at the point of contact (`feedback.bump_at` relative to the drawn feet) and thrown by `feedback.bump_away`. It comes out once per new `feedback.bumps`.
   - Declaration: `const BUMP_PUFF: usize = 4;`
 
+- Splashes come from `PlayerState::splashes` and `splash_impact`, which are the game's own; jumps, landings and bumps from the engine's `feedback`.
 - [`PUFFS`](dust_view.rs) — The whole pool: a take-off, a landing, a splash, a ring, a bump, the trail, the jetpack's flame and smoke.
   - Declaration: `const PUFFS: usize = CHIP_PUFF + CHIP_PUFFS;`
 
