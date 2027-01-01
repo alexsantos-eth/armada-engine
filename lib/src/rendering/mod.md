@@ -2,7 +2,9 @@
 
 This client domain holds the materials and primitives specific to Macroquad used to draw the scene and present the offscreen pass. It gathers the reusable visual components that do not stand for a rule of the world by themselves.
 
-The scene shader also does the dithering of the player's occlusion: in the sprite branch, a vertex with `normal.w > 0` discards the pixels whose 4 × 4 Bayer threshold (read from `gl_FragCoord`) is below that value. `normal.w` is 0 in everything else, including what `draw_texture_ex` draws, so nothing changes for an opaque sprite. `Veil` is what writes that value.
+The scene shader also does the dithering of the player's occlusion: in the sprite branch, a vertex with `normal.w > 0` discards the pixels whose 4 × 4 Bayer threshold (read from `gl_FragCoord`) is below that value. `normal.w` is 0 in everything else, including what `draw_texture_ex` draws, so nothing changes for an opaque sprite. The engine's `Veil` is what writes that value.
+
+What a vertex tells the shader in its `normal` (sprite, shadow, sheet, terrain, water, foam, blob) is listed in `iso_engine::sprites::marks`, so the branches of `FRAGMENT` and those values must move together. A baked shadow does not sink towards black but towards the phase's `Shade` colour (`PhaseGrade::shade`).
 
 Resources must have a clear owner and a lifetime controlled by the client. The public APIs of this domain must express rendering concepts and not leak decisions about terrain, entities or simulation.
 
@@ -45,26 +47,11 @@ The functions, methods and constants this domain exports, with their signature a
 - [`load`](scene_material.rs) — Loads the material and points it at `shadow_map`.
   - Signature: `pub fn load(shadow_map: &Texture2D) -> Result<Self, String> {`
 
-- [`bind`](scene_material.rs) — Draws everything that follows with this material.
-  - Signature: `pub fn bind(&self) {`
-
-- [`release`](scene_material.rs) — Hands drawing back to Macroquad's own pipeline, for the HUD.
-  - Signature: `pub fn release(&self) {`
-
-- [`of`](scene_material.rs) — The `Veil` that leaves a sprite with `opacity` of itself; `dithered` says whether the scene's material is bound to discard the pixels (Bayer grid in the shader) or it has to fall back to normal transparency.
-  - Signature: `pub fn of(opacity: f32, dithered: bool) -> Self {`
-
-- [`over`](scene_material.rs) — The vertex with the veil on: `normal.w` carries the share of pixels to discard and the colour's alpha is multiplied by `alpha`.
-  - Signature: `pub fn over(self, mut vertex: Vertex) -> Vertex {`
-
-- [`vertex`](scene_material.rs) — One vertex of the scene: a point, where to read the bound texture, a colour.
-  - Signature: `pub fn vertex( position: (f32, f32), uv: (f32, f32), colour: Color, map_uv: (f32, f32), kind: f32, ) -> Vertex {`
+- [`material`](scene_material.rs) — The material itself, which `draw_sorted` binds while it draws the scene.
+  - Signature: `pub fn material(&self) -> &Material {`
 
 The material blends the colours by source alpha but keeps the render target's opaque alpha. So the target's later composition does not dim semi-transparent sprites, shadows or clouds again.
-- [`blob_flag`](scene_material.rs) — The `normal.x` of a lit blob vertex with `strength` (clamped to 0..=7): the flag and an eighth.
-  - Signature: `pub fn blob_flag(strength: f32) -> f32 {`
-- [`blob_weights`](scene_material.rs) — The `(normal.y, normal.z)` of a lit blob vertex that faces the left face by `left`.
-  - Signature: `pub fn blob_weights(left: f32, right: f32) -> (f32, f32) {`
+
 - [`SceneMaterial::set_light`](scene_material.rs) — Sets the light the next draws are shaded with: the `sun`.
   - Signature: `pub fn set_light( &self, (sun, moon): (Vec3, f32), (relief, shade): (f32, Color), (fires, lit): (&LightMap, bool), screen: (f32, f32), ) {`
 - [`SceneMaterial::set_time`](scene_material.rs) — Sets how long the water has been moving for, in seconds.
@@ -78,27 +65,6 @@ The material blends the colours by source alpha but keeps the render target's op
 
 #### Constants
 
-- [`SPRITE`](scene_material.rs) — `normal.z` of a vertex drawn from the bound texture, which is every sprite.
-  - Declaration: `pub const SPRITE: f32 = 0.0;`
-
-- [`SHADOW`](scene_material.rs) — `normal.z` of a vertex whose colour is the coverage read from the shadow atlas. The shadow does not sink towards black but towards the phase's `Shade` colour (`PhaseGrade::shade`, uniform `Shade`).
-  - Declaration: `pub const SHADOW: f32 = 1.0;`
-- [`UNLIT`](scene_material.rs) — `normal.x` of a sprite vertex drawn from a texture other than the atlas (a sheet of poses).
-  - Declaration: `pub const UNLIT: f32 = 1.0;`
-- [`SHEET_NORMALS`](scene_material.rs) — `normal.x` of a sprite vertex drawn from a sheet that carries its own normal map on the right half.
-  - Declaration: `pub const SHEET_NORMALS: f32 = 2.0;`
-- [`TERRAIN`](scene_material.rs) — `normal.x` of a vertex of a block of terrain drawn from the shared atlas.
-  - Declaration: `pub const TERRAIN: f32 = 3.0;`
-- [`BLOB`](scene_material.rs) — `normal.x` of a vertex of a clay blob drawn lit (a leaf, a drop of water, a fly): it has no map.
-  - Declaration: `pub const BLOB: f32 = 8.0;`
-- [`WATER`](scene_material.rs) — `normal.x` of a vertex of the top of a cell of water: the shader paints it whole, from `uv`.
-  - Declaration: `pub const WATER: f32 = 5.0;`
-- [`FOAM`](scene_material.rs) — `normal.x` of the foam the shore lays over a cell of water, after what the water mirrors.
-  - Declaration: `pub const FOAM: f32 = 6.0;`
-- [`WALL_FOAM`](scene_material.rs) — `normal.x` of the foam that climbs the vertical face of the bank at the water's edge.
-  - Declaration: `pub const WALL_FOAM: f32 = 7.0;`
-- [`WOBBLE`](scene_material.rs) — Where `normal.y` of a sprite vertex starts when it is a reflection.
-  - Declaration: `pub const WOBBLE: f32 = 10.0;`
 - [`AMBIENT`](scene_material.rs) — What a face in shade is lit with, as a share of its colour.
   - Declaration: `pub const AMBIENT: f32 = 0.375;`
 

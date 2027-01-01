@@ -16,7 +16,7 @@ Client domain (`iso-core`) that sows and draws the ambient particles: motes of p
 - [`AmbientParticles::new(seed: u64)`](ambient.rs) — the empty swarm; the client passes `WORLD_SEED`, tests a fixed seed.
 - [`AmbientParticles::live(&self) -> usize`](ambient.rs) — How many particles are in the air, for the tests and the heads-up display.
 - [`AmbientParticles::update(&mut self, elapsed_ms: f64, env: &SpawnEnv)`](ambient.rs) — Ages every particle by `elapsed_ms` of real time, spawns whatever the phase and the ground allow.
-- [`AmbientParticles::collect(&self, projection: ProjectionConfig, draws: &mut Vec<SpriteDraw>)`](ambient.rs) — queues each one as a lump of clay (the blob of `assets/blob.rs`, round and with a gradient) with `scene_key(..., ENTITY_LAYER, ...)`; they inherit the depth, the phase grade and the tilt-shift of the presentation pass.
+- [`AmbientParticles::collect(&self, projection: ProjectionConfig, draws: &mut Vec<SpriteDraw>)`](ambient.rs) — queues each one as a lump of clay (the blob of `iso_engine::sprites`, round and with a gradient) with `scene_key(..., ENTITY_LAYER, ...)`; they inherit the depth, the phase grade and the tilt-shift of the presentation pass.
 - [`fade(age_ms: f64, life_ms: f64) -> f64`](ambient.rs) — 0 at birth and at the end of life, 1 across the middle: every particle fades on both ends.
 - [`firefly_pulse(age_ms: f64, phase: f64) -> f64`](ambient.rs) — The blink of a firefly across its life, in `[0.1, 1]`.
 - `MAX_PARTICLES: usize = 200` — overall limit of the pool; below it, the rates per class decide.

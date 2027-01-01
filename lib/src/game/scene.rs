@@ -36,7 +36,6 @@ use crate::player::dust_view::DustGround;
 use crate::player::flip::FlipMoment;
 use crate::player::player_shadow::player_shadow;
 use crate::player::player_view::{PlayerMoment, jump_poses};
-use crate::player::shadow_clip;
 use crate::player::silhouette_shadow;
 use crate::terrain::terrain_view_blocks::{Surroundings, TERRAIN_LAYER, collect_terrain_sprites};
 use crate::water::reflection_view::{
@@ -1533,14 +1532,14 @@ impl Game {
         );
         shadow.alpha *= strength as f32;
 
-        let outline = shadow_clip::sheared_ellipse(
+        let outline = iso::lighting::sheared_ellipse(
             shadow.centre,
             shadow.width,
             shadow.height,
             shadow.shear,
             16,
         );
-        let clip = shadow_clip::ground_diamonds(&outline, elevation, projection, |x, y| {
+        let clip = iso::lighting::ground_diamonds(&outline, elevation, projection, |x, y| {
             manager.column_at(x, y).map(|c| c.elevation)
         });
         draws.push(SpriteDraw::ground_ellipse(

@@ -1,6 +1,7 @@
 use crate::player::physics::get_player_column;
 use crate::projection::GridPoint;
 use crate::random::RandomStream;
+pub use iso_engine_core::projection::{VoxelFaces, voxel_faces};
 
 /// Real milliseconds a puff of dust lasts, at a take-off or a landing.
 pub const DUST_MS: f64 = 360.0;
@@ -326,26 +327,6 @@ pub fn get_dust_column(
         y: column.y,
         elevation: found.min(reach),
         behind: point.x + point.y > centre.x + centre.y,
-    }
-}
-
-/// The three faces of a voxel seen from the camera, as four screen points each.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct VoxelFaces {
-    pub top: [(f64, f64); 4],
-    pub left: [(f64, f64); 4],
-    pub right: [(f64, f64); 4],
-}
-
-/// A small voxel standing on the ground, `size` tiles wide, its bottom centred on a point: its top.
-pub fn voxel_faces(size: f64, tile_width: f64, tile_height: f64, box_height: f64) -> VoxelFaces {
-    let w = size * tile_width / 2.0;
-    let t = size * tile_height / 2.0;
-    let v = size * box_height;
-    VoxelFaces {
-        top: [(0.0, -v - t), (w, -v), (0.0, -v + t), (-w, -v)],
-        left: [(-w, -v), (0.0, -v + t), (0.0, t), (-w, 0.0)],
-        right: [(0.0, -v + t), (w, -v), (w, 0.0), (0.0, t)],
     }
 }
 

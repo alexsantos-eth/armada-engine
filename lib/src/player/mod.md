@@ -245,28 +245,7 @@ The player's shadow with their real silhouette: their own drawing laid over the 
 - [`silhouette_pieces`](silhouette_shadow.rs) — The pieces of a body's shadow: its drawing projected onto the plane of each nearby ground level and kept only on the tiles of that level the sun reaches first.
   - Signature: `pub fn silhouette_pieces(caster: &Caster, light: &ShadowProjection, projection: ProjectionConfig, level_at: impl Fn(i32, i32) -> Option<i32>) -> Vec<ShadowPiece> {`
 
-### `shadow_clip.rs`
-
-#### Types
-
-- [`ScreenQuad`](shadow_clip.rs) — A convex piece of the screen: one cell's top face, or any quad the clip accepts.
-  - Signature: `pub type ScreenQuad = [(f64, f64); 4];`
-- [`ShadowVertex`](shadow_clip.rs) — A vertex of the soft fan: where it lands on screen and how visible it is (the radial falloff).
-  - Signature: `pub type ShadowVertex = ((f64, f64), f32);`
-
-#### Functions
-
-- [`ellipse_polygon`](shadow_clip.rs) — The ellipse as a convex polygon of `segments` points, centred at `centre`, radii `width / 2` by `height / 2`.
-  - Signature: `pub fn ellipse_polygon( centre: ScreenPoint, width: f64, height: f64, segments: usize, ) -> Vec<(f64, f64)> {`
-- [`sheared_ellipse`](shadow_clip.rs) — The rim of the blob under `shear`: the unsheared ellipse mapped through the screen-space anisotropy.
-  - Signature: `pub fn sheared_ellipse( centre: ScreenPoint, width: f64, height: f64, shear: [[f64; 2]; 2], segments: usize, ) -> Vec<(f64, f64)> {`
-- [`clip_convex_vertices`](shadow_clip.rs) — Clips the convex `subject` against the convex quad `clip`, keeping what lies inside it.
-  - Signature: `pub fn clip_convex_vertices(subject: &[ShadowVertex], clip: &ScreenQuad) -> Vec<ShadowVertex> {`
-- [`cast_pieces`](shadow_clip.rs) — The whole patch as triangles, clipped to the given top faces, with a gradient from core to edge; without faces to clip to, it returns the complete fan.
-  - Signature: `pub fn cast_pieces( centre: ScreenPoint, width: f64, height: f64, shear: [[f64; 2]; 2], alpha: f32, diamonds: &[ScreenQuad], segments: usize, ) -> Vec<[ShadowVertex; 3]> {`
-- [`ground_diamonds`](shadow_clip.rs) — The top faces of the tiles whose supports the patch touches (given by `outline`) and whose top is at the shadow's height, projected onto the shadow's plane; a patch without a finite position touches none.
-  - Signature: `pub fn ground_diamonds( outline: &[(f64, f64)], elevation: f64, projection: ProjectionConfig, elevation_at: impl Fn(i32, i32) -> Option<i32>, ) -> Vec<ScreenQuad> {`
-
+The soft round shadow is the engine's (`iso::lighting::cast_pieces` and `ground_diamonds`).
 
 ## Implementation details
 
@@ -307,20 +286,6 @@ The internal functions and constants. They show how the domain is broken down an
   - Declaration: `const CAST_AIR_FADE: f64 = 0.14;`
 - [`CAST_PHASE_REFERENCE`](player_shadow.rs) — The phase's strongest alpha, used to normalise how strongly the phase scales the blob.
   - Declaration: `const CAST_PHASE_REFERENCE: f64 = 0.34;`
-
-### `shadow_clip.rs`
-
-#### Internal functions
-
-- [`footprint`](shadow_clip.rs) — The top face of a tile projected onto the shadow's plane: the quadrilateral of its four corners.
-  - Signature: `fn footprint(x: i32, y: i32, elevation: f64, projection: &ProjectionConfig) -> ScreenQuad {`
-- [`bounds`](shadow_clip.rs) — The lowest and highest of an iterator of values, for the screen footprint and the range of tiles.
-  - Signature: `fn bounds(values: impl Iterator<Item = f64>) -> (f64, f64) {`
-- [`side`](shadow_clip.rs) — The sign of the side of the segment `a → b` that `p` falls on; it decides which side is the inside by comparing with the quadrilateral's centre.
-  - Signature: `fn side(a: (f64, f64), b: (f64, f64), p: (f64, f64)) -> f64 {`
-- [`intersection`](shadow_clip.rs) — The point where the segment `from → to` crosses the line of the edge `a → b`, with the alpha interpolated.
-  - Signature: `fn intersection( from: ShadowVertex, to: ShadowVertex, a: (f64, f64), b: (f64, f64), ) -> ShadowVertex {`
-
 - [`offset`](dust_view.rs) — The voxel's faces moved to the point it stands on.
   - Signature: `fn offset(faces: VoxelFaces, x: f64, y: f64) -> VoxelFaces {`
 

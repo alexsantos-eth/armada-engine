@@ -133,7 +133,7 @@ lib/crates/iso/src/wind/*           | pr-grass-sway pr-forest-sway
 
 # World, terrain, water
 lib/src/terrain/*                   | pr-clay-terrain pr-terrain-seam pr-sand-rocks pr-stairs-no-plants pr-ground-edge pr-sand-edge pr-road-taper pr-road-ground
-engine                              | pr-spawn pr-clay-terrain pr-terrain-seam pr-water pr-village pr-shader-lighting pr-lite-atlas pr-tunic-dof pr-campfire-light pr-night-windows
+engine                              | pr-spawn pr-clay-terrain pr-terrain-seam pr-water pr-village pr-shader-lighting pr-lite-atlas pr-tunic-dof pr-campfire-light pr-night-windows pr-clay-particles pr-night-glow
 lib/crates/iso/src/terrain/*        | pr-clay-terrain pr-terrain-seam pr-shore-fall pr-ground-edge pr-sand-edge pr-road-taper pr-road-ground
 lib/src/water/*                     | pr-water pr-water-wake pr-water-reflections pr-swim
 lib/crates/iso/src/world/*          | pr-spawn pr-village pr-tundra
