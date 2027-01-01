@@ -67,7 +67,7 @@ fn entity_catalog_matches_contract_fixture() {
             } else {
                 [
                     blueprint.shape.length as usize,
-                    blueprint.shape.cell_count(),
+                    blueprint.shape.footprint().cell_count(),
                 ]
                 .contains(&blueprint.shape.collision.len())
             },
@@ -82,7 +82,7 @@ fn entity_catalog_matches_contract_fixture() {
         assert!(
             [
                 blueprint.shape.length as usize,
-                blueprint.shape.cell_count()
+                blueprint.shape.footprint().cell_count()
             ]
             .contains(&blueprint.placement.surfaces.len()),
             "one surface per footprint cell for {}",

@@ -1,6 +1,6 @@
 use crate::debris::EntityParts;
 use crate::items::{HarvestYield, ItemCatalog};
-use crate::player::DustRandom;
+use crate::random::RandomStream;
 
 /// Most pieces one felling leaves floating.
 pub const MAX_PIECE_DROPS: usize = 8;
@@ -57,7 +57,7 @@ pub fn plan_pieces(
     items: &ItemCatalog,
     seed: u64,
 ) -> PiecePlan {
-    let mut random = DustRandom::new(seed ^ 0x9e37_79b9_7f4a_7c15);
+    let mut random = RandomStream::new(seed ^ 0x9e37_79b9_7f4a_7c15);
     let mut taken = vec![false; parts.parts.len()];
     let mut plan = PiecePlan::default();
     for gained in yields {

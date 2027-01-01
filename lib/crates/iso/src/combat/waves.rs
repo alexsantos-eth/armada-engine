@@ -1,5 +1,5 @@
 use super::catalog::{CombatCatalog, RaiderKind};
-use crate::player::DustRandom;
+use crate::random::RandomStream;
 use crate::terrain::derive_seed;
 use crate::time::Sky;
 
@@ -104,7 +104,7 @@ pub const fn has_king(wave: u32) -> bool {
 
 /// Who comes in raid `wave`, the last to rise first: the crowd drawn by weight and the king in the middle.
 pub fn lineup(catalog: &CombatCatalog, wave: u32, night: bool, seed: u64) -> Vec<RaiderKind> {
-    let mut random = DustRandom::new(derive_seed(seed, &format!("raid:{wave}")));
+    let mut random = RandomStream::new(derive_seed(seed, &format!("raid:{wave}")));
     let open: Vec<_> = catalog
         .raiders()
         .iter()

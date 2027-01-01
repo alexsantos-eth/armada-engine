@@ -184,7 +184,7 @@ The world's backgrounds and the loose bird calls, mixed once per frame from wher
 
 - `geyser_level_at` — The steam of the geysers, which grows with their eruption: it uses `geyser_burst` with the wind's clock, the same one the jet is drawn with.
 - `birds_level` — The singing of the trees around (`BIRDS_PER_TREE` per tree, attenuated and combined) times how much they sing in the phase (`bird_level`). It is both the probability and the volume of a call.
-- `Game::maybe_call_a_bird` — Birds are not a background: each frame adds to `since_bird_call_ms` and, past `BIRD_CALL_GAP_MS` (two minutes), it looks for the trees and rolls `bird_call_due` with `bird_random` (the world's seed). When due, one of the `BIRD_CALLS` phrases plays at `birds_level`.
+- `Game::maybe_call_a_bird` — Birds are not a background: each frame adds to `since_bird_call_ms` and, past `BIRD_CALL_GAP_MS` (two minutes), it looks for the trees and rolls `bird_call_due` with `bird_random` (an `iso::random::RandomStream` of the world's seed). When due, one of the `BIRD_CALLS` phrases plays at `birds_level`.
 - `Game::trees_in_hearing` — The trees within `HEARING_FAR`: entities harvested with an axe, from the chunks around.
 - `Game::update_soundscape` — Wind (the biome under the player, and gusts) and geyser, each eased and handed over with `set_ambient`, and the roll of the birds.
 

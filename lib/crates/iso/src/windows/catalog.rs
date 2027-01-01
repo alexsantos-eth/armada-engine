@@ -2,9 +2,7 @@ use std::collections::HashMap;
 
 use serde::Deserialize;
 
-use crate::debris::{
-    VOXELS_PER_BLOCK, VOXELS_PER_TILE, footprint_offset, model_to_grid, parts_key,
-};
+use crate::debris::{MODEL, parts_key, volume_offset};
 use crate::projection::GridPoint;
 
 /// One lit opening, a window or a door: the middle of its pane on the outer face of a wall.
@@ -75,19 +73,19 @@ pub struct WindowCatalog {
 /// Reads `content/json/entity-windows.json`.
 pub fn parse_windows(json: &str) -> Result<WindowCatalog, WindowsError> {
     let raw: RawCatalog = serde_json::from_str(json).map_err(WindowsError::Json)?;
-    if raw.voxels_per_tile != VOXELS_PER_TILE || raw.voxels_per_block != VOXELS_PER_BLOCK {
+    if raw.voxels_per_tile != MODEL.per_tile || raw.voxels_per_block != MODEL.per_block {
         return Err(WindowsError::Units);
     }
     let buildings = raw
         .entities
         .into_iter()
         .map(|(key, building)| {
-            let corner = footprint_offset(building.tiles);
+            let corner = volume_offset(building.tiles);
             let openings = building
                 .openings
                 .iter()
                 .map(|opening| {
-                    let moved = model_to_grid(opening.at[0], opening.at[1]);
+                    let moved = MODEL.to_grid(opening.at[0], opening.at[1]);
                     let out = if opening.face == "x" {
                         GridPoint { x: 0.0, y: -1.0 }
                     } else {
@@ -98,9 +96,9 @@ pub fn parse_windows(json: &str) -> Result<WindowCatalog, WindowsError> {
                             x: moved.x + corner.x,
                             y: moved.y + corner.y,
                         },
-                        height: opening.at[2] / VOXELS_PER_BLOCK,
-                        width: opening.size[0] / VOXELS_PER_TILE,
-                        tall: opening.size[1] / VOXELS_PER_BLOCK,
+                        height: opening.at[2] / MODEL.per_block,
+                        width: opening.size[0] / MODEL.per_tile,
+                        tall: opening.size[1] / MODEL.per_block,
                         out,
                         door: opening.kind == "door",
                     }

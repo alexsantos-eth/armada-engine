@@ -1,8 +1,8 @@
 use super::ailments::{Ailment, Ailments, VENOM_SLOWS};
 use super::catalog::StructureKind;
 use super::raider::turned;
-use crate::player::DustRandom;
 use crate::projection::GridPoint;
+use crate::random::RandomStream;
 use crate::terrain::derive_seed;
 
 /// Health a new player has.
@@ -296,7 +296,7 @@ impl Hero {
             return Vec::new();
         }
         let spent = self.level - self.pending;
-        let mut random = DustRandom::new(derive_seed(seed, &format!("offer:{spent}")));
+        let mut random = RandomStream::new(derive_seed(seed, &format!("offer:{spent}")));
         let mut open: Vec<Upgrade> = UPGRADES
             .into_iter()
             .filter(|upgrade| self.rank(*upgrade) < UPGRADE_MAX)

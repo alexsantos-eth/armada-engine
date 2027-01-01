@@ -55,7 +55,7 @@ fn the_pieces_move_apart_and_then_fade() {
     view.advance(200.0, &level);
     let after = view.blasts[0].placed();
     assert_ne!(after[1].at, before[1].at);
-    view.advance(DEBRIS_MS - 300.0, &level);
+    view.advance(DEBRIS.duration_ms - 300.0, &level);
     let last = view.blasts[0].placed();
     assert!(last[0].alpha < 1.0 && last[0].scale < 1.0);
 }
@@ -64,7 +64,7 @@ fn the_pieces_move_apart_and_then_fade() {
 fn a_blast_ends_and_is_forgotten() {
     let mut view = spawned();
     assert_eq!(view.live(), 1);
-    view.advance(DEBRIS_MS - 1.0, &level);
+    view.advance(DEBRIS.duration_ms - 1.0, &level);
     assert_eq!(view.live(), 1);
     view.advance(2.0, &level);
     assert_eq!(view.live(), 0);
@@ -115,7 +115,7 @@ fn a_wide_piece_is_drawn_back_from_where_it_stands_by_how_far_its_sprite_was_mov
     view.spawn(&parts, WorldCoord { x: 0, y: 0 }, 0, 1, &[]);
     let placed = view.blasts[0].placed();
     // The sprite's foot is where the piece was moved to: back by that, to land it where it stands.
-    let back = iso::debris::shift_to_grid([64.0, 64.0]);
+    let back = MODEL.shift_to_grid([64.0, 64.0]);
     assert!((placed[0].at[0] - (0.5 - back.x)).abs() < 1e-9);
     assert!((placed[0].at[1] - (0.5 - back.y)).abs() < 1e-9);
 }
@@ -166,7 +166,7 @@ fn every_piece_in_flight_is_listed_for_its_shadow() {
     assert_eq!(view.pieces(), view.blasts[0].placed());
     view.spawn(&tree(), WorldCoord { x: 9, y: 9 }, 0, 5, &[]);
     assert_eq!(view.pieces().len(), 4);
-    view.advance(DEBRIS_MS + 100.0, &level);
+    view.advance(DEBRIS.duration_ms + 100.0, &level);
     assert!(view.pieces().is_empty());
 }
 
@@ -180,7 +180,7 @@ impl super::DebrisView {
 /// The columns where the piece at model voxels `(x, y)` lies, from the anchor's centre: a
 /// convenience for tests of where a blast starts.
 fn ground_of(x: f64, y: f64) -> GridPoint {
-    iso::debris::model_to_grid(x, y)
+    MODEL.to_grid(x, y)
 }
 
 #[test]

@@ -2,7 +2,7 @@
 
 This domain says what each animal is like: its logic (`NpcLogic`), how it walks (`NpcGait`), how big it is, how it may look and where it is born. The wandering that moves them and the set of living ones are in the `npc` domain, which reads from here.
 
-Everything is deterministic data: there is no state or randomness of its own. Who is born in a chunk comes from the seed, the chunk and its ground, just as in `npc`. Adding an animal means adding a module with its `Animal` in `basic.rs` and its variant in `NpcKind`.
+Everything is deterministic data: there is no state or randomness of its own (who is born is rolled with the engine's [`RandomStream`](../../../../../engine/crates/iso-engine-core/src/random/mod.md)). Who is born in a chunk comes from the seed, the chunk and its ground, just as in `npc`. Adding an animal means adding a module with its `Animal` in `basic.rs` and its variant in `NpcKind`.
 
 ## Public API
 

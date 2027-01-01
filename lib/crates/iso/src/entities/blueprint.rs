@@ -1,13 +1,8 @@
+use iso_engine_core::footprint::Footprint;
+
 use crate::terrain::TerrainMaterial;
 
-/// Horizontal axis followed by a multi-tile footprint from its anchor.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum EntityLengthAxis {
-    #[default]
-    X,
-    Y,
-}
+pub use iso_engine_core::footprint::{CollisionArm, FootprintAxis as EntityLengthAxis};
 
 /// How an entity sways in the wind (a tree): its sprite is cut in two at `cut`, the trunk stays still.
 #[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
@@ -102,28 +97,6 @@ pub struct EntityShape {
     pub arms: Vec<CollisionArm>,
 }
 
-/// A side of a cell the collision of what stands on it reaches: towards `+x`, `-x`, `+y` or `-y`.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
-#[serde(rename_all = "lowercase")]
-pub enum CollisionArm {
-    Px,
-    Mx,
-    Py,
-    My,
-}
-
-impl CollisionArm {
-    /// The way it goes from the middle of the cell.
-    pub const fn step(self) -> (f64, f64) {
-        match self {
-            Self::Px => (1.0, 0.0),
-            Self::Mx => (-1.0, 0.0),
-            Self::Py => (0.0, 1.0),
-            Self::My => (0.0, -1.0),
-        }
-    }
-}
-
 fn one_row() -> i32 {
     1
 }
@@ -133,40 +106,14 @@ fn is_one_row(width: &i32) -> bool {
 }
 
 impl EntityShape {
+    /// The cells it covers from its anchor.
+    pub const fn footprint(&self) -> Footprint {
+        Footprint::new(self.length, self.width, self.axis)
+    }
+
     /// Cells the footprint covers along grid `x` and along grid `y`.
-    pub fn size(&self) -> (i32, i32) {
-        footprint_size(self.length, self.width, self.axis)
-    }
-
-    /// Cells of the whole footprint.
-    pub fn cell_count(&self) -> usize {
-        (self.length.max(1) * self.width.max(1)) as usize
-    }
-
-    /// Where the cell at (`along`, `across`) of the footprint sits from the anchor, in grid cells.
-    pub fn offset_of(&self, along: i32, across: i32) -> (i32, i32) {
-        match self.axis {
-            EntityLengthAxis::X => (along, across),
-            EntityLengthAxis::Y => (across, along),
-        }
-    }
-
-    /// Which entry of a per-cell list (`collision`.
-    pub fn slot_of(&self, entries: usize, along: i32, across: i32) -> usize {
-        if entries > self.length.max(1) as usize {
-            (across * self.length.max(1) + along) as usize
-        } else {
-            along as usize
-        }
-    }
-}
-
-/// Cells along grid `x` and along grid `y` of a footprint of `length` by `width` cells.
-pub fn footprint_size(length: i32, width: i32, axis: EntityLengthAxis) -> (i32, i32) {
-    let (length, width) = (length.max(1), width.max(1));
-    match axis {
-        EntityLengthAxis::X => (length, width),
-        EntityLengthAxis::Y => (width, length),
+    pub const fn size(&self) -> (i32, i32) {
+        self.footprint().size()
     }
 }
 

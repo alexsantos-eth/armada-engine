@@ -11,7 +11,7 @@ A character goes from tile to tile (stairs and climbing are for a logic whose `N
 
 It does not swim; a step of two blocks or more, water and solid things close its way, and it never goes farther than `NpcGait::leash` columns from the tile it was born on. The AI is a wandering: it rests for a while, picks an open neighbour (all eight, starting at a random one), strolls a few tiles that way and rests again. How much, at what pace and whether it hops, flees or goes sideways is set by the `NpcGait` of its logic (`ai` domain). Nobody enters the player's tile or one another character takes, crosses or is heading to.
 
-Everything is deterministic: who is born comes from the seed, the chunk and its ground (`derive_seed` + `lattice_at`), and each character decides with its own stream (`DustRandom` seeded with its id, which is the key of its home tile). They only advance in the fixed step. **They are not saved**: when a chunk comes back, its characters are born again at home.
+Everything is deterministic: who is born comes from the seed, the chunk and its ground (`derive_seed` + `lattice_at`), and each character decides with its own stream (`RandomStream` seeded with its id, which is the key of its home tile). They only advance in the fixed step. **They are not saved**: when a chunk comes back, its characters are born again at home.
 
 Each character also has a **look** (`npc_look(logic, id)`): a tint from its logic's palette and a size within its range. It comes from its id with a stream apart from the one it wanders with, so nothing is saved and it comes back looking the same.
 

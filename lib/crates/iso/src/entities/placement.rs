@@ -447,14 +447,14 @@ pub(crate) fn find_placement(
     for (across, along) in
         (0..shape.width.max(1)).flat_map(|r| (0..shape.length.max(1)).map(move |c| (r, c)))
     {
-        let (dx, dy) = shape.offset_of(along, across);
+        let (dx, dy) = shape.footprint().offset_of(along, across);
         let (x, y) = (anchor.x + dx, anchor.y + dy);
         let cell = context.column(x, y)?;
         if !blueprint.placement.allows_on(cell.surface) {
             return None;
         }
         let required = surfaces
-            .get(shape.slot_of(surfaces.len(), along, across))
+            .get(shape.footprint().entry_of(surfaces.len(), along, across))
             .copied()
             .unwrap_or(surfaces[0]);
         let stands_on_anchor = (along, across) == (0, 0)

@@ -1,5 +1,6 @@
 use crate::player::physics::get_player_column;
 use crate::projection::GridPoint;
+use crate::random::RandomStream;
 
 /// Real milliseconds a puff of dust lasts, at a take-off or a landing.
 pub const DUST_MS: f64 = 360.0;
@@ -233,31 +234,6 @@ pub fn mix_color(colors: (u32, u32), share: f64) -> u32 {
     color
 }
 
-/// A stream of numbers in `[0, 1)` from one seed.
-#[derive(Clone, Copy, Debug)]
-pub struct DustRandom {
-    state: u64,
-}
-
-impl DustRandom {
-    /// The stream of `seed`, which is the count of puffs raised so far.
-    pub fn new(seed: u64) -> Self {
-        Self {
-            state: seed.wrapping_mul(0x9e37_79b9_7f4a_7c15) ^ 0x6a09_e667_f3bc_c909,
-        }
-    }
-
-    /// The next number of the stream, in `[0, 1)`. SplitMix64, as `terrain::noise` hashes.
-    pub fn roll(&mut self) -> f64 {
-        self.state = self.state.wrapping_add(0x9e37_79b9_7f4a_7c15);
-        let mut value = self.state;
-        value = (value ^ (value >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
-        value = (value ^ (value >> 27)).wrapping_mul(0x94d0_49bb_1331_11eb);
-        value ^= value >> 31;
-        (value >> 11) as f64 / (1_u64 << 53) as f64
-    }
-}
-
 /// The voxels of a puff of dust of `shape`, scattered by the stream of `seed`.
 pub fn get_dust_voxels(
     shape: DustShape,
@@ -265,7 +241,7 @@ pub fn get_dust_voxels(
     kick: GridPoint,
     origin: GridPoint,
 ) -> Vec<DustVoxel> {
-    let mut random = DustRandom::new(seed);
+    let mut random = RandomStream::new(seed);
     let turn = random.roll();
     (0..shape.voxels)
         .map(|index| {

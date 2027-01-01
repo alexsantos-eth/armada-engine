@@ -157,7 +157,7 @@ fn birds_call_rarely_and_never_back_to_back() {
     );
     // Over a long stretch at full song, with a uniform stream of rolls, a call comes every
     // gap plus about a minute: one every two to four minutes.
-    let mut random = crate::player::DustRandom::new(11);
+    let mut random = crate::random::RandomStream::new(11);
     let frame = 16.0;
     let minutes = 600.0;
     let mut since = BIRD_CALL_GAP_MS;
@@ -202,7 +202,7 @@ fn crickets_sing_only_at_night_and_not_back_to_back() {
     assert!(cricket_call_due(16.0, CRICKET_CALL_GAP_MS, 0.0));
     assert!(!cricket_call_due(16.0, CRICKET_CALL_GAP_MS, 0.9));
     // A call every gap plus about 40 s: more often than the birds' two to four minutes.
-    let mut random = crate::player::DustRandom::new(5);
+    let mut random = crate::random::RandomStream::new(5);
     let frame = 16.0;
     let mut since = CRICKET_CALL_GAP_MS;
     let mut calls = 0;

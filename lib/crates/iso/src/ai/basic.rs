@@ -1,7 +1,8 @@
 use crate::ai::{NpcFlee, NpcGait, NpcHop, NpcKind};
 use crate::grid::{CHUNK_SIZE, ChunkCoord, LocalCoord, WorldCoord, cell_key, to_world_coord};
 use crate::npc::wander::{Npc, can_npc_stand};
-use crate::player::{DustRandom, PlayerGround};
+use crate::player::PlayerGround;
+use crate::random::RandomStream;
 use crate::terrain::{TerrainMaterial, derive_seed, noise::lattice_at};
 use crate::time::TICKS_PER_SECOND;
 
@@ -300,7 +301,7 @@ pub fn spawn<G: PlayerGround>(
         i64::from(chunk.cx),
         i64::from(chunk.cy),
     );
-    let mut random = DustRandom::new(stream.to_bits());
+    let mut random = RandomStream::new(stream.to_bits());
     let mut born: Vec<Npc> = Vec::new();
     for _ in 0..animal.spawn_tries {
         if born.len() >= animal.per_chunk {
