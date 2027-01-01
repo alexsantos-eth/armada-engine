@@ -314,3 +314,5 @@ The footsteps of the NPCs sound in `step_npcs` (`frame.rs`): it keeps each one's
 **Menu after the guide, and Google:** on completing the guide (`update_guide`), the game goes back to the main menu (`ModeChoice::paused`, without an image to fade): "Continue" goes on where it was left, and there are the other buttons and, with online saving, the account (`Mode::Account`: "Sign out" with an account; as a guest it opens the dialog) and, only as a guest, the disk (`Mode::Save`) that opens the same Google dialog (`ModeChoice::signin`, `ui::signin_draw`). "Continue with Google" writes the save (`Game::write_save`) and goes to Google (`save::cloud_login`); "Not now" goes back to the buttons. The scenes: `"signIn": true` (`held_sign_in`) and `"paused": "anonymous" | "linked"` (`held_paused`).
 
 The goal `goal_view` shows is that of `guide_goal`: the cheapest axe while the player carries none.
+
+On the web there are no threads, so `Game` gives its `ChunkManager` a `PlacementBudget` of 3 ms per tick: the entities of a new chunk appear some frames after its terrain.

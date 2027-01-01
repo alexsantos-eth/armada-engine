@@ -595,7 +595,7 @@ impl Game {
         #[cfg(target_arch = "wasm32")]
         manager.set_placement_budget(iso::world::PlacementBudget {
             now_ms: || get_time() * 1000.0,
-            ms_per_frame: 3.0,
+            ms_per_tick: 3.0,
         });
 
         let blank = scene.map_or(route.edits_the_world() && landed.is_none(), |scene| {

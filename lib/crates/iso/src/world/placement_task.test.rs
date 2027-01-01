@@ -1,11 +1,9 @@
 use super::*;
-use crate::biomes::{WorldBiomes, parse_biomes};
-use crate::entities::EntityCatalog;
+use crate::biomes::parse_biomes;
 use crate::entities::blueprint::{
     EntityAsset, EntityBlueprint, EntityLengthAxis, EntityPlacement, EntityShape,
 };
 use crate::entities::validation::CATALOG_SCHEMA_VERSION;
-use crate::terrain::{TerrainColumn, TerrainMaterial};
 
 fn grass_columns(chunk: crate::grid::ChunkCoord) -> Vec<TerrainColumn> {
     let min_x = chunk.cx * crate::grid::CHUNK_SIZE;
@@ -111,24 +109,32 @@ fn biomes(seed: u64, catalog: &EntityCatalog) -> WorldBiomes {
     WorldBiomes::new(seed, &biomes)
 }
 
-fn content() -> ChunkContent {
-    ChunkContent {
+fn growth() -> Growth {
+    Growth {
         biomes: Some(biomes(1, &catalog())),
         wfc: None,
         settlements: None,
     }
 }
 
-fn job(chunk: crate::grid::ChunkCoord) -> PlacementJob {
-    PlacementJob::spawn(chunk, grass_columns(chunk), catalog(), content())
+/// Runs a placement from start to finish, and says in how many steps.
+fn place(columns: Vec<TerrainColumn>, growth: Growth) -> (PlacedChunk<Entity>, usize) {
+    let mut task = PlacementTask::new(columns, Arc::new(catalog()), growth);
+    for steps in 1.. {
+        if let Some(placed) = task.step() {
+            assert!(task.step().is_none(), "a chunk is handed over once");
+            return (placed, steps);
+        }
+    }
+    unreachable!("a placement ends")
 }
 
 #[test]
 fn the_placement_worker_produces_entities_in_the_same_place_twice() {
     let chunk = crate::grid::ChunkCoord { cx: 0, cy: 0 };
 
-    let first = job(chunk).take_outcome(true).expect("first outcome");
-    let second = job(chunk).take_outcome(true).expect("second outcome");
+    let first = place(grass_columns(chunk), growth()).0;
+    let second = place(grass_columns(chunk), growth()).0;
 
     assert!(!first.entities.is_empty(), "a meadow grows something");
     assert_eq!(first.entities.len(), second.entities.len());
@@ -152,7 +158,8 @@ fn the_placement_worker_produces_entities_in_the_same_place_twice() {
 fn the_placement_worker_materializes_road_cells_for_road_access_blueprints() {
     let chunk = crate::grid::ChunkCoord { cx: 0, cy: 0 };
 
-    let outcome = job(chunk).take_outcome(true).expect("outcome");
+    let (outcome, steps) = place(grass_columns(chunk), growth());
+    assert!(steps > 3, "the work is cut in steps");
     let roads = outcome
         .columns
         .iter()
@@ -171,39 +178,6 @@ fn the_placement_worker_materializes_road_cells_for_road_access_blueprints() {
         outcome.columns.iter().all(|column| column.elevation == 0),
         "roads materialized in place keep the ground level"
     );
-}
-
-#[test]
-fn an_inline_placement_is_identical_to_a_spawned_one() {
-    let chunk = crate::grid::ChunkCoord { cx: 0, cy: 0 };
-
-    let grass = grass_columns(chunk);
-    let from_worker = place(grass_columns(chunk), catalog(), content());
-    let from_thread = PlacementJob::spawn(chunk, grass_columns(chunk), catalog(), content())
-        .take_outcome(true)
-        .expect("threaded outcome");
-
-    assert_eq!(grass.len(), from_worker.columns.len());
-    assert_eq!(from_worker.entities.len(), from_thread.entities.len());
-    for (one, other) in from_worker.entities.iter().zip(from_thread.entities.iter()) {
-        assert_eq!(
-            (one.x(), one.y(), one.type_()),
-            (other.x(), other.y(), other.type_())
-        );
-    }
-    for (one, other) in from_worker.columns.iter().zip(from_thread.columns.iter()) {
-        assert_eq!(one.surface, other.surface);
-    }
-}
-
-#[test]
-fn a_job_that_is_taken_cannot_be_taken_again() {
-    let chunk = crate::grid::ChunkCoord { cx: 0, cy: 0 };
-    let mut job = PlacementJob::spawn(chunk, grass_columns(chunk), catalog(), content());
-
-    assert!(job.take_outcome(true).is_some());
-    assert!(job.take_outcome(true).is_none());
-    assert!(job.is_finished());
 }
 
 fn village(catalog: &EntityCatalog) -> crate::settlements::WorldSettlements {
@@ -243,14 +217,12 @@ fn a_settlement_chunk_paves_its_streets_and_raises_a_house_on_every_lot() {
     let columns = grass_columns(chunk);
     let coords: Vec<_> = columns.iter().map(|column| column.coord).collect();
     let streets = settlements.streets_over(&coords);
-    let content = ChunkContent {
+    let content = Growth {
         biomes: None,
         wfc: None,
         settlements: Some(settlements.clone()),
     };
-    let outcome = PlacementJob::spawn(chunk, columns, catalog, content)
-        .take_outcome(true)
-        .expect("outcome");
+    let outcome = place(columns, content).0;
 
     assert!(streets.iter().any(|&street| street));
     for (column, &street) in outcome.columns.iter().zip(&streets) {
@@ -315,14 +287,12 @@ fn a_settlement_chunk_on_bare_ground_still_raises_a_house_on_every_lot() {
             ..column
         })
         .collect();
-    let content = ChunkContent {
+    let content = Growth {
         biomes: None,
         wfc: None,
         settlements: Some(settlements.clone()),
     };
-    let outcome = PlacementJob::spawn(chunk, columns, catalog, content)
-        .take_outcome(true)
-        .expect("outcome");
+    let outcome = place(columns, content).0;
     let area = crate::grid::WorldRect {
         min_x: 0,
         min_y: 0,
@@ -346,40 +316,46 @@ fn a_settlement_chunk_on_bare_ground_still_raises_a_house_on_every_lot() {
     }
 }
 
-#[test]
-fn a_stepped_placement_is_identical_to_a_spawned_one_however_it_is_sliced() {
-    let chunk = crate::grid::ChunkCoord { cx: 0, cy: 0 };
-    let whole = PlacementJob::spawn(chunk, grass_columns(chunk), catalog(), content())
-        .take_outcome(true)
-        .expect("whole outcome");
+/// A blueprint of the catalog, blocking `collision` of its cell.
+fn blocking(id: &str, collision: f64) -> EntityBlueprint {
+    let found = catalog().entities.into_iter().find(|kind| kind.id == id);
+    let mut blueprint = found.expect("in the catalog");
+    blueprint.shape.collision = vec![collision];
+    blueprint
+}
 
-    let mut stepped = PlacementJob::stepped(chunk, grass_columns(chunk), catalog(), content());
-    let mut frames = 0;
-    while !stepped.advance(&mut || true) {
-        frames += 1;
-    }
-    let sliced = stepped.take_outcome(false).expect("sliced outcome");
-
-    assert!(frames > 3, "one step per call makes it take several calls");
-    assert_eq!(whole.entities.len(), sliced.entities.len());
-    for (one, other) in whole.entities.iter().zip(sliced.entities.iter()) {
-        assert_eq!(
-            (one.x(), one.y(), one.type_(), one.elevation()),
-            (other.x(), other.y(), other.type_(), other.elevation())
-        );
-    }
-    for (one, other) in whole.columns.iter().zip(sliced.columns.iter()) {
-        assert_eq!((one.surface, one.walkable), (other.surface, other.walkable));
-    }
+fn surface_at(columns: &[TerrainColumn], x: i32, y: i32) -> TerrainMaterial {
+    let coord = WorldCoord { x, y };
+    let column = columns.iter().find(|column| column.coord == coord);
+    column.expect("in the chunk").surface
 }
 
 #[test]
-fn a_stepped_job_is_not_ready_until_its_steps_are_done_and_waiting_finishes_it() {
-    let chunk = crate::grid::ChunkCoord { cx: 0, cy: 0 };
-    let mut job = PlacementJob::stepped(chunk, grass_columns(chunk), catalog(), content());
+fn houses_are_joined_by_a_road_that_leaves_their_own_ground_alone() {
+    let mut columns = grass_columns(crate::grid::ChunkCoord { cx: 0, cy: 0 });
+    let house = blocking("house", 1.0);
+    let houses = [Entity::new(4, 4, &house, 0), Entity::new(12, 4, &house, 0)];
 
-    assert!(!job.is_finished());
-    assert!(job.take_outcome(false).is_none());
-    assert!(!job.is_finished(), "asking early does not lose the job");
-    assert!(job.take_outcome(true).is_some());
+    assert_eq!(connect_roads_into(&mut columns, &houses), 2);
+    assert_eq!(surface_at(&columns, 4, 4), TerrainMaterial::Grass);
+    assert_eq!(surface_at(&columns, 12, 4), TerrainMaterial::Grass);
+    let paved = |column: &TerrainColumn| column.surface == TerrainMaterial::Path;
+    assert!(columns.iter().any(paved));
+}
+
+#[test]
+fn a_road_runs_under_what_does_not_block() {
+    let mut columns = grass_columns(crate::grid::ChunkCoord { cx: 0, cy: 0 });
+    for column in columns.iter_mut().filter(|column| column.coord.y != 8) {
+        *column = TerrainColumn::new(column.coord, -1, TerrainMaterial::Water);
+    }
+    let house = blocking("house", 1.0);
+    let entities = [
+        Entity::new(2, 7, &house, 0),
+        Entity::new(13, 7, &house, 0),
+        Entity::new(8, 8, &blocking("tree", 0.0), 0),
+    ];
+
+    assert_eq!(connect_roads_into(&mut columns, &entities), 2);
+    assert_eq!(surface_at(&columns, 8, 8), TerrainMaterial::Path);
 }
