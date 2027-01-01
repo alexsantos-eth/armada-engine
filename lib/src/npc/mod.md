@@ -32,8 +32,6 @@ Each character is drawn with its look (`Npc::look`): the size scales the sprite'
 - [`coat_color`](npc_view.rs) — The colour a character's artwork is multiplied by, from its coat as `0xRRGGBB`.
   - Signature: `pub fn coat_color(tint: u32) -> macroquad::color::Color {`
 
-- [`scaled_shadow`](npc_view.rs) — The ground shadow of a character `scale` times the player's size: as wide and as deep as its body.
-  - Signature: `pub fn scaled_shadow(shadow: PlayerShadow, scale: f64) -> PlayerShadow {`
 - [`hop_phase`](npc_view.rs) — Which of the five jump phases a hop is in, `at` of the way through it (`0` takes off, `1` lands).
   - Signature: `pub fn hop_phase(at: f64) -> PlayerJumpPhase {`
 

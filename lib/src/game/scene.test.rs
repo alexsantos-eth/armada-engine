@@ -4,11 +4,13 @@ use crate::game::config::{
     CHUNK_CULL_MARGIN, ENTITY_LAYER, PLAYER_BEHIND_LAYER, PLAYER_FRONT_LAYER,
     PREVIEW_ELEVATION_STEP, PREVIEW_TILE_HEIGHT, PREVIEW_TILE_WIDTH, SceneMetrics,
 };
-use crate::lighting::shadow_view::GROUND_SHADOW_LAYER;
-use crate::lighting::shadow_view_atlas::SLOT_COUNT;
+use crate::lighting::shadow_view::{GROUND_SHADOW_LAYER, SHADOWS};
 use crate::terrain::terrain_view_blocks::TERRAIN_LAYER;
 use iso::camera::{Camera, ScreenSize, visible_chunks};
 use iso::scene_order::compare_draw_keys;
+
+/// How many chunks have room in the shadow atlas.
+const SLOT_COUNT: usize = SHADOWS.chunks();
 
 /// The shadow atlas holds nine chunks; the camera may not ask for more than it holds.
 #[test]

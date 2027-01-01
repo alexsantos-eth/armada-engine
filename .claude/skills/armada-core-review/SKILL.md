@@ -53,7 +53,7 @@ Macroquad (and Miniquad underneath) is the base of the client; it does not bring
 - Macroquad is only used in `iso-core`; the domain (`iso`) does not know it exists. `cargo build -p iso` compiles without anything graphical.
 - The ticker sets the frames, but the engine advances with its own fixed-step clock (`simulation`), fed with the frame's real time; never the other way round.
 - The hot parts of the render (drawing depth, clipping bands, baked shadows) live in `iso::scene_order` or in the client, **not** in Macroquad; Macroquad only runs the batch.
-- Measure before optimising: `?perf`/`iso_engine::perf` give the frame log; atlas and shadows have their budgets (`BAKE_BUDGET_MS`), checkable with fake scenes.
+- Measure before optimising: `?perf`/`iso_engine::perf` give the frame log; atlas and shadows have their budgets (`SHADOWS.budget_ms`), checkable with fake scenes.
 - Do not bring new dependencies into `iso` to save yourself 20 lines in the client: the domain is portable; the client is where the platform lives.
 
 ## Audit list
@@ -102,7 +102,7 @@ Review each point. Mark only what you really find in the code, with file and lin
 
 - Solutions of our own that Macroquad/Miniquad already provide (textures, shaders, render to texture): only acceptable once the decision is documented in `ARCHITECTURE.md` (e.g. the CPU shadow bake and the atlas of nine slots).
 - O(n²) work on hot paths; avoidable per-frame allocations; lookup by chunk/cell (`SpatialIndex`), never comparisons between all the entities.
-- Bounded fan-out: a per-frame budget for everything that redoes something per chunk (`BAKE_BUDGET_MS`, `ChunkManager` with radii 1/2/3).
+- Bounded fan-out: a per-frame budget for everything that redoes something per chunk (`SHADOWS.budget_ms`, `ChunkManager` with radii 1/2/3).
 - Stable, bounded isometric depth order (`scene_order`, `sprites::scene_key`).
 
 ### 8. Quality and maintainability
