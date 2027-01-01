@@ -1,5 +1,5 @@
 use super::*;
-use crate::time::{TICKS_PER_DAY, TICKS_PER_HOUR, WORLD_START_TICK, face_minute};
+use crate::time::{TICKS_PER_DAY, TICKS_PER_HOUR, WORLD_START_TICK};
 
 /// Every phase's direction is written out as two constants, so the one thing to check is that they
 /// still describe a direction.
@@ -56,7 +56,7 @@ fn bake_phases_name_and_resolve_each_authored_light() {
 
 fn face_hour(hour: u64) -> u64 {
     (6 * TICKS_PER_HOUR..8 * TICKS_PER_DAY)
-        .find(|tick| face_minute(*tick) == hour % 24 * 60)
+        .find(|tick| DAY_CYCLE.at(*tick).minute == hour % 24 * 60)
         .unwrap()
 }
 

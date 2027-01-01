@@ -329,7 +329,7 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
             }
             if game.clay_hud.clock_open {
                 game.clay_hud.dial.set(
-                    iso::time::DayDial::at(game.clock.tick, effective_phase),
+                    iso::time::dial_at(game.clock.tick, effective_phase),
                     &skin.palette.phases,
                 );
             }
@@ -479,7 +479,7 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
                 elevation,
                 chunks_alive,
             );
-            let time_text = iso::time::format_clock_time(iso::time::clock_time(game.clock.tick));
+            let time_text = iso::time::clock_time(game.clock.tick).to_string();
             draw_hud(
                 &mut game.ui,
                 &game.perf,

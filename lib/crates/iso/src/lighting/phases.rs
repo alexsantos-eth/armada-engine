@@ -1,19 +1,5 @@
-use crate::time::face_minute;
-use iso_engine_core::lighting::ShadowProjection;
-
-/// A phase's sun and how strongly its shadows read.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct PhaseLight {
-    pub shadow: ShadowProjection,
-    pub shadow_strength: f64,
-}
-
-impl PhaseLight {
-    /// The opacity its shadows are drawn at, which is all the two numbers are ever used for together.
-    pub fn opacity(&self) -> f64 {
-        self.shadow.alpha * self.shadow_strength
-    }
-}
+use crate::time::DAY_CYCLE;
+use iso_engine_core::lighting::{PhaseLight, ShadowProjection};
 
 /// An authored phase that can be selected for a shadow bake.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -27,33 +13,9 @@ pub enum BakePhase {
     Night,
 }
 
-/// The first hour of dawn, inclusive. Before it, night rules.
-pub const DAWN_START_HOUR: u64 = 6;
-/// The first hour of the morning, inclusive.
-pub const MORNING_START_HOUR: u64 = 8;
-/// The first hour of the day, inclusive.
-pub const DAY_START_HOUR: u64 = 10;
-/// The first hour of the afternoon, inclusive.
-pub const AFTERNOON_START_HOUR: u64 = 15;
-/// The first hour of the sunset, inclusive.
-pub const SUNSET_START_HOUR: u64 = 17;
-/// The first hour of the dusk, inclusive.
-pub const DUSK_START_HOUR: u64 = 19;
-/// The first hour of the night, inclusive.
-pub const NIGHT_START_HOUR: u64 = 21;
-
 /// The phase that rules the game clock at `tick`: the atmosphere follows the game's own 24-hour cycle.
 pub fn phase_at(tick: u64) -> BakePhase {
-    let hour = face_minute(tick) / 60;
-    match hour {
-        DAWN_START_HOUR..MORNING_START_HOUR => BakePhase::Dawn,
-        MORNING_START_HOUR..DAY_START_HOUR => BakePhase::Morning,
-        DAY_START_HOUR..AFTERNOON_START_HOUR => BakePhase::Day,
-        AFTERNOON_START_HOUR..SUNSET_START_HOUR => BakePhase::Afternoon,
-        SUNSET_START_HOUR..DUSK_START_HOUR => BakePhase::Sunset,
-        DUSK_START_HOUR..NIGHT_START_HOUR => BakePhase::Dusk,
-        _ => BakePhase::Night,
-    }
+    DAY_CYCLE.phase_at(tick)
 }
 
 impl BakePhase {

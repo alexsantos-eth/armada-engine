@@ -1,4 +1,4 @@
-use iso::time::{DayDial, PHASES, phase_at_turn};
+use iso::time::{DAY_CYCLE, DayDial, PHASES};
 use macroquad::prelude::{FilterMode, Image, Texture2D};
 
 /// The texture's side in pixels.
@@ -15,7 +15,7 @@ pub(crate) fn paint(phases: &[[u8; 3]; 7], now: iso::lighting::BakePhase) -> Vec
             let (dx, dy) = (col as f32 + 0.5 - half, row as f32 + 0.5 - half);
             let edge = (half - dx.hypot(dy)).clamp(0.0, 1.0);
             let turn = 0.5 + dx.atan2(-dy) / std::f32::consts::TAU;
-            let phase = phase_at_turn(turn);
+            let phase = DAY_CYCLE.phase_at_turn(turn);
             let index = PHASES.iter().position(|each| *each == phase).unwrap_or(0);
             let keep = if phase == now { 1.0 } else { DIM };
             let rgb = phases[index].map(|channel| (f32::from(channel) * keep).round() as u8);
