@@ -16,7 +16,7 @@ impl PlayerGround for ChunkGround<'_> {
     fn column_at(&self, x: i32, y: i32) -> Option<TerrainColumn> {
         self.manager.column_at(x, y)
     }
-    fn occupancy_at(&self, x: i32, y: i32) -> Vec<PlayerObstacle> {
+    fn obstacles_at(&self, x: i32, y: i32) -> Vec<PlayerObstacle> {
         let coord = iso::grid::to_chunk_coord(iso::grid::WorldCoord { x, y });
         let Some(entities) = self.manager.entities_chunk(coord) else {
             return Vec::new();
@@ -35,14 +35,14 @@ impl PlayerGround for ChunkGround<'_> {
                         walkable: entity.walkable(),
                         height: Some(entity.height() as f64),
                         elevation: Some(entity.elevation() as f64),
-                        collision_at: Some(square.side),
+                        side: Some(square.side),
                         centre: Some(square.centre),
                     })
             })
             .collect()
     }
-    fn chunk_has(&self, coord: iso::grid::ChunkCoord) -> bool {
-        self.manager.is_discovered(coord)
+    fn is_made(&self, cell: iso::grid::WorldCoord) -> bool {
+        self.manager.is_discovered(iso::grid::to_chunk_coord(cell))
     }
 }
 
@@ -55,7 +55,7 @@ impl iso::combat::ArenaGround for ChunkGround<'_> {
     }
 
     fn bodies_on(&self, x: i32, y: i32) -> Vec<PlayerObstacle> {
-        self.occupancy_at(x, y)
+        self.obstacles_at(x, y)
     }
 
     fn level_at(&self, x: i32, y: i32) -> Option<i32> {

@@ -4,6 +4,8 @@ This domain says what each animal is like: its logic (`NpcLogic`), how it walks 
 
 Everything is deterministic data: there is no state or randomness of its own (who is born is rolled with the engine's [`RandomStream`](../../../../../engine/crates/iso-engine-core/src/random/mod.md)). Who is born in a chunk comes from the seed, the chunk and its ground, just as in `npc`. Adding an animal means adding a module with its `Animal` in `basic.rs` and its variant in `NpcKind`.
 
+The rules read the world through the engine's `actors::Ground` (`iso::player::PlayerGround`): for example, an animal that lives in the `woods` counts the tall things of `obstacles_at` around its home before being born there.
+
 ## Public API
 
 ### `kind.rs`

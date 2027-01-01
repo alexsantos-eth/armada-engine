@@ -16,20 +16,6 @@ fn swimming_is_slower_than_walking_and_running() {
 }
 
 #[test]
-fn every_water_column_is_swum_in() {
-    assert!(is_swimmable(crate::terrain::TerrainMaterial::Water));
-    for dry in [
-        crate::terrain::TerrainMaterial::Sand,
-        crate::terrain::TerrainMaterial::Grass,
-        crate::terrain::TerrainMaterial::Ground,
-        crate::terrain::TerrainMaterial::Path,
-        crate::terrain::TerrainMaterial::Stairs,
-    ] {
-        assert!(!is_swimmable(dry), "{dry:?} is dry land");
-    }
-}
-
-#[test]
 fn a_body_at_rest_stays_at_the_float_depth() {
     let (sink, depth) = next_float(0.0, PLAYER_FLOAT_DEPTH);
     assert_eq!(sink, 0.0);

@@ -4,7 +4,7 @@ This client domain owns the running game: the start (`state.rs`), the game's con
 
 **Lights.** `collect_light_sources` gathers in `lit_fires` the world's fires and the floating flame, all warm (`FireSpot::cold` belongs to combat).
 
-**Collisions.** `ChunkGround::occupancy_at` gives an obstacle for each square of `Entity::collision_squares`: a fence brings its own and one per side it joins.
+**Collisions.** `ChunkGround::obstacles_at` gives an obstacle for each square of `Entity::collision_squares`: a fence brings its own and one per side it joins.
 
 **Placing a construction:** while a place is being chosen, `frame.rs` moves it with the player (`follow_placing`, which on confirming moves them out of it), does not let them gather and reserves its buttons so that the stick does not take them (`set_ui_blocks`). In the editor the same happens with the entity in hand (`update_editor_placing`, after the session).
 

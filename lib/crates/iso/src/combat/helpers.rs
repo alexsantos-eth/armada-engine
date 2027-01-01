@@ -119,7 +119,7 @@ impl<G: ArenaGround + ?Sized> PlayerGround for HelperGround<'_, G> {
         self.ground.column_under(x, y)
     }
 
-    fn occupancy_at(&self, x: i32, y: i32) -> Vec<PlayerObstacle> {
+    fn obstacles_at(&self, x: i32, y: i32) -> Vec<PlayerObstacle> {
         let mut bodies = self.ground.bodies_on(x, y);
         let here = self
             .others
@@ -129,7 +129,7 @@ impl<G: ArenaGround + ?Sized> PlayerGround for HelperGround<'_, G> {
             walkable: false,
             height: Some(BODY_TALL),
             elevation: Some(*level),
-            collision_at: Some(BODY_SIDE),
+            side: Some(BODY_SIDE),
             centre: Some(*at),
         }));
         bodies
@@ -161,7 +161,7 @@ impl Helper {
     }
 
     /// The point of the ground its feet are over.
-    pub const fn at(&self) -> GridPoint {
+    pub fn at(&self) -> GridPoint {
         GridPoint {
             x: self.body.x,
             y: self.body.y,
@@ -267,7 +267,7 @@ impl Helper {
     /// Moves its body a tick over `ground`, among `others`.
     fn step<G: ArenaGround + ?Sized>(&mut self, ground: &G, others: &[(GridPoint, f64)]) {
         let from = self.at();
-        step_player(&mut self.body, &mut HelperGround { ground, others }, 1);
+        step_player(&mut self.body, &HelperGround { ground, others }, 1);
         let walks = self.body.walk != GridPoint::default() && self.body.climb.is_none();
         self.stuck = if walks && distance(from, self.at()) < STUCK_STEP {
             self.stuck + 1

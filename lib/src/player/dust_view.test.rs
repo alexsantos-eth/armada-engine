@@ -27,7 +27,7 @@ impl PlayerGround for Lawn {
             walkable: true,
         })
     }
-    fn occupancy_at(&self, _x: i32, _y: i32) -> Vec<PlayerObstacle> {
+    fn obstacles_at(&self, _x: i32, _y: i32) -> Vec<PlayerObstacle> {
         Vec::new()
     }
 }
@@ -329,11 +329,8 @@ fn going_into_the_water_throws_up_a_splash() {
     swim_react(&mut dust, &player, 0.0);
     assert_eq!(dust.live(), 0, "floating alone throws up nothing");
 
-    player.feedback = PlayerFeedback {
-        splashes: 1,
-        splash_impact: 0.4,
-        ..PlayerFeedback::default()
-    };
+    player.splashes = 1;
+    player.splash_impact = 0.4;
     swim_react(&mut dust, &player, 0.0);
     assert_eq!(dust.live(), 2, "the crown of water and the ring it leaves");
 

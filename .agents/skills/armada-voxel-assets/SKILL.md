@@ -587,7 +587,7 @@ ornament uses, the kit or the render change, all of them are redone and the atla
   (`stone_small` kerbs, pebbles, `moss_patch`) is kit pieces with their rounding.
 - **Four bands 32 deep that rise to 21, 42, 64 and 85**: the last tread is flush
   with the ground of the tile above, and nothing goes over z = 85. When the bands change,
-  `PLAYER_STAIRS_STEPS` in the engine has to move.
+  `stairs.steps` of `iso::player::PLAYER` has to move.
 - **The trodden strip** is 66 wide and sunk by 5, the same as the earth strip of a
   road, so that the road enters and leaves without a jump.
 
