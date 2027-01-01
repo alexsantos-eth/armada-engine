@@ -1,90 +1,90 @@
 # 🗺️ Yorch Adventure
 
-> Un mundo isométrico en voxeles de arcilla, generado proceduralmente, donde aterrizas en un planeta, recolectas recursos, comercias en las aldeas y mejoras tus herramientas.
+> An isometric clay-voxel world, generated procedurally, where you land on a planet, gather resources, trade in the villages and upgrade your tools.
 
 ---
 
 <p align="center">
-  <img src="./lib/reference/yorch-adventure-banner.jpg" alt="Yorch Adventure — Yorch explora una costa tropical, un bosque y una aldea isométrica" width="900" />
+  <img src="./lib/reference/yorch-adventure-banner.jpg" alt="Yorch Adventure — Yorch explores a tropical coast, a forest and an isometric village" width="900" />
 </p>
 
 ---
 
-## 🎮 Sobre el juego
+## 🎮 About the game
 
-**Yorch Adventure** (nombre en clave *Armada*) es un juego de exploración y supervivencia isométrico escrito en Rust sobre [Macroquad], y corre nativo (macOS) y en la web (WASM). El terreno se genera desde una semilla y se transmite por trozos (*chunks*) a medida que avanzas, con sombras dinámicas que giran con el ciclo día/atardecer/noche, luces puntuales, reflejos en el agua, partículas y sonido posicional.
+**Yorch Adventure** (codename *Armada*) is an isometric exploration and survival game written in Rust on [Macroquad]. It runs natively (macOS) and on the web (WASM). The terrain is generated from a seed and streamed in chunks as you move, with dynamic shadows that turn with the day/sunset/night cycle, point lights, water reflections, particles and positional sound.
 
-El protagonista camina, corre, salta (doble salto con voltereta), nada, trepa y puede ponerse un jetpack para volar. Recolecta madera, piedra y plantas con las herramientas que lleva, vende en el puesto de mercado de las aldeas, compra materiales y mejora sus herramientas en la herrería con las monedas ganadas. El bucle completo (herramientas, tienda, naves y nuevos planetas) está en el [diseño del juego](lib/docs/GDD.md).
+The hero walks, runs, jumps (double jump with a flip), swims, climbs and can put on a jetpack to fly. They gather wood, stone and plants with the tools they carry, sell at the village market stall, buy materials and upgrade their tools at the smithy with the coins they earn. The full loop (tools, shop, ships and new planets) is in the [game design](lib/docs/GDD.md).
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/alexsantos-eth/armada-engine/readme-assets/reference.png" alt="Captura reciente del juego: el mono protagonista en el punto de aparición, con el terreno isométrico a su alrededor" width="800" />
+  <img src="https://raw.githubusercontent.com/alexsantos-eth/armada-engine/readme-assets/reference.png" alt="Recent screenshot of the game: the monkey hero at the spawn point, surrounded by isometric terrain" width="800" />
   <br>
-  <em>Captura fresca del punto de aparición (escena <code>pr-spawn</code>), regenerada automáticamente en cada cambio de <code>lib/</code> en <code>iso-rust</code>.</em>
+  <em>Fresh screenshot of the spawn point (scene <code>pr-spawn</code>), taken again automatically on every change to <code>lib/</code> in <code>iso-rust</code>.</em>
 </p>
 
-### 🔖 Versión
+### 🔖 Version
 
-| Componente | Versión |
-|------------|---------|
-| **Juego (iso-core)** | **0.197.2** |
-| Dominio sin gráficos (`iso`) | 0.32.1 |
-| Gráficos / ventana | Macroquad 0.4.16 |
-| Lenguaje | Rust 1.99.1 (edición 2024) |
-
----
-
-## ✨ Características
-
-- 🌍 **Mundo procedural** por semilla: biomas (bosque templado, taiga, bosque de otoño, sabana y tundra, con playas, arena y nieve), colocación con WFC, caminos, escaleras y aldeas con zonas, letreros en las salidas y la nave estrellada del jugador.
-- 🌅 **Ciclo día/atardecer/noche** con sombras horneadas y de volumen, relieve por mapas de normales, luces de fogata y de faroles, ventanas encendidas de noche, rayos de luz, bloom y profundidad de campo. Un reloj del día muestra la fase.
-- 🏃 **Movimiento completo:** caminar, correr, saltar, doble salto con voltereta, nadar, trepar y jetpack.
-- 🪓 **Recolección** de árboles, rocas y plantas con herramientas, con drops, imán al recoger e inventario en una barra de slots.
-- ⚔️ **Hordas y defensas:** enemigos de arcilla que salen del suelo cada cierto rato (más de noche, con un rey cada cinco hordas), ataque automático, mejoras al subir de nivel y torres que se construyen con lo recolectado.
-- 🛒 **Economía:** monedas, puesto de mercado (materiales) y herrería con estante diario de herramientas; los ítems tienen rareza.
-- 🗺️ **Minimapa** redondo con brújula y un único menú de mochila.
-- 🐰 **Fauna:** cangrejos en la arena, conejos en la hierba, ciervos en el bosque y gallinas en las aldeas.
-- 🚀 **Minijuego espacial** 3D en tercera persona (ruta `/space`) para viajar entre planetas.
-- 🧰 **Editor** de mundos en la ruta `/maker` (modo «Creativo» de la pantalla de carga, o `--maker` en nativo).
-- 🌐 **Español e inglés** (`--lang=` en nativo, `?lang=` en la web).
-- 💾 **Guardado** de la partida.
-- 📱 **Controles táctiles** con un único joystick flotante, pensados para jugar a una mano.
-- 🎵 **Sonido** generado desde patrones de [Strudel](https://strudel.cc), con volumen según la distancia.
-- 🎨 **Arte clay**: piezas de un kit de prefabs armadas en código y renderizadas como mallas en Blender.
+| Component | Version |
+|-----------|---------|
+| **Game (iso-core)** | **0.197.2** |
+| Graphics-free domain (`iso`) | 0.32.1 |
+| Graphics / window | Macroquad 0.4.16 |
+| Language | Rust 1.99.1 (edition 2024) |
 
 ---
 
-## 🕹️ Controles
+## ✨ Features
 
-Las teclas se cambian en «Configuración», en la pantalla de inicio; estas son las de por defecto.
-
-| Acción | Teclado | Táctil |
-|--------|---------|--------|
-| Moverse | `WASD` o flechas | Joystick flotante (donde apoyes el pulgar) |
-| Correr | `Mayús` | Empujar el joystick a tope |
-| Saltar | `Espacio` | Tocar la pantalla mientras te mueves |
-| Doble salto / voltereta | `Espacio` en el aire | Otro toque mientras sigues moviéndote |
-| Jetpack | `J` (poner/quitar); con él, mantener `Espacio` en el aire | Interruptor del HUD |
-| Recolectar | Mantener `E` junto al objeto | Mantener el joystick quieto |
-| Guardar partida | `F5` o `Ctrl+S` | — |
-| Mochila | `I` (`Esc` la cierra) | Botón del HUD |
-| Minimapa | `M` | Botón de brújula |
-| Reloj del día | `C` | Botón del reloj |
-| Alternar terreno / rejilla | `T` | — |
-| Ver rendimiento | `P` | — |
-| Mostrar/ocultar el panel | `H` | — |
-
-En el editor `/maker`, `1`–`7` eligen herramienta, `R` gira la entidad, `H` muestra los datos y el botón de la barra deshace.
+- 🌍 **Procedural world** from a seed: biomes (temperate forest, taiga, autumn forest, savanna and tundra, with beaches, sand and snow), WFC placement, roads, stairs and zoned villages, signposts at their exits and the player's crashed ship.
+- 🌅 **Day/sunset/night cycle** with baked and volume shadows, relief from normal maps, campfire and lamppost lights, windows lit at night, light shafts, bloom and depth of field. A day clock shows the phase.
+- 🏃 **Full movement:** walk, run, jump, double jump with a flip, swim, climb and jetpack.
+- 🪓 **Gathering** trees, rocks and plants with tools, with drops, a pick-up magnet and an inventory in a slot bar.
+- ⚔️ **Hordes and defences:** clay enemies that rise from the ground every so often (more at night, with a king every five hordes), automatic attack, upgrades on level up and towers built with what you gather.
+- 🛒 **Economy:** coins, a market stall (materials) and a smithy with a daily shelf of tools; items have a rarity.
+- 🗺️ Round **minimap** with a compass and a single backpack menu.
+- 🐰 **Wildlife:** crabs on the sand, rabbits on the grass, deer in the forest and chickens in the villages.
+- 🚀 Third-person 3D **space minigame** (route `/space`) to travel between planets.
+- 🧰 World **editor** at the route `/maker` ("Creative" mode on the loading screen, or `--maker` natively).
+- 🌐 **Spanish and English** (`--lang=` natively, `?lang=` on the web).
+- 💾 **Saved** games.
+- 📱 **Touch controls** with a single floating joystick, made to play with one hand.
+- 🎵 **Sound** generated from [Strudel](https://strudel.cc) patterns, with volume by distance.
+- 🎨 **Clay art**: pieces of a prefab kit assembled in code and rendered as meshes in Blender.
 
 ---
 
-## 🛠️ Cómo ejecutar
+## 🕹️ Controls
 
-### Requisitos
+Keys can be changed in "Settings", on the start screen; these are the defaults.
 
-- [Rust](https://rustup.rs/): `lib/rust-toolchain.toml` fija la versión.
-- En Linux, `libasound2-dev` (ALSA), incluso para los tests.
+| Action | Keyboard | Touch |
+|--------|----------|-------|
+| Move | `WASD` or arrows | Floating joystick (wherever you rest your thumb) |
+| Run | `Shift` | Push the joystick all the way |
+| Jump | `Space` | Tap the screen while moving |
+| Double jump / flip | `Space` in the air | Another tap while still moving |
+| Jetpack | `J` (on/off); while wearing it, hold `Space` in the air | HUD switch |
+| Gather | Hold `E` next to the object | Hold the joystick still |
+| Save the game | `F5` or `Ctrl+S` | — |
+| Backpack | `I` (`Esc` closes it) | HUD button |
+| Minimap | `M` | Compass button |
+| Day clock | `C` | Clock button |
+| Toggle terrain / grid | `T` | — |
+| Show performance | `P` | — |
+| Show/hide the panel | `H` | — |
 
-### Nativo
+In the `/maker` editor, `1`–`7` pick a tool, `R` turns the entity, `H` shows the data and the bar's button undoes.
+
+---
+
+## 🛠️ How to run it
+
+### Requirements
+
+- [Rust](https://rustup.rs/): `lib/rust-toolchain.toml` pins the version.
+- On Linux, `libasound2-dev` (ALSA), even for the tests.
+
+### Native
 
 ```bash
 git clone https://github.com/alexsantos-eth/armada-engine.git
@@ -92,27 +92,27 @@ cd armada-engine/lib
 
 scripts/run-native.sh                           # cargo run --locked
 scripts/run-native.sh run --release --locked    # release
-scripts/run-native.sh run --locked -- --maker   # editor de mundos
+scripts/run-native.sh run --locked -- --maker   # world editor
 ```
 
-La ventana abre a **960×600 px**. El mundo sale de la semilla predeterminada; no hay nada que configurar.
+The window opens at **960×600 px**. The world comes from the default seed; there is nothing to configure.
 
 ### Web (WASM)
 
-`lib/scripts/build-web.sh` compila el cliente a WASM y se despliega en Cloudflare (Worker `armada` con assets estáticos, `wrangler.jsonc`) desde `.github/workflows/deploy-cloudflare.yml` (producción al mergear a `iso-rust`, una URL de vista previa por PR).
+`lib/scripts/build-web.sh` compiles the client to WASM. `.github/workflows/deploy-cloudflare.yml` deploys it to Cloudflare (the `armada` Worker with static assets, `wrangler.jsonc`): production when a PR merges into `iso-rust`, and one preview URL per PR.
 
-### Probar sin teclado
+### Testing without a keyboard
 
-Una escena JSON describe el mundo, lo que se construye, al jugador y una lista de pasos; el juego la ejecuta, guarda capturas PNG y un `report.json`, y sale:
+A JSON scene describes the world, what is built, the player and a list of steps; the game runs it, saves PNG screenshots and a `report.json`, and quits:
 
 ```bash
 cd lib
-xvfb-run -s "-screen 0 1200x800x24" scripts/run-scene.sh scenes/pr-village.json   # en Linux sin pantalla
+xvfb-run -s "-screen 0 1200x800x24" scripts/run-scene.sh scenes/pr-village.json   # on Linux without a display
 ```
 
-Guía completa en [`lib/docs/TESTBED.md`](lib/docs/TESTBED.md).
+Full guide in [`lib/docs/TESTBED.md`](lib/docs/TESTBED.md).
 
-### Calidad
+### Quality
 
 ```bash
 cd lib
@@ -120,61 +120,61 @@ scripts/run-native.sh test --workspace --locked
 scripts/run-native.sh clippy --workspace --all-targets --locked -- -D warnings
 ```
 
-Cada PR contra `iso-rust` pasa `CI` (fmt, clippy nativo y wasm32, tests, build WASM) y `Format` (título y commits `<feat|fix|docs|refactor|perf>(scope): descripción`). Detalle en [`lib/docs/CI.md`](lib/docs/CI.md).
+Every PR into `iso-rust` goes through `CI` (fmt, native and wasm32 clippy, tests, WASM build) and `Format` (title and commits `<feat|fix|docs|refactor|perf|chore>(scope): description`). Details in [`lib/docs/CI.md`](lib/docs/CI.md).
 
 ---
 
-## 🧱 Estructura del proyecto
+## 🧱 Project structure
 
 ```
 armada-engine/
-├── README.md                 # este showcase
-├── wrangler.jsonc            # despliegue web (Cloudflare)
-├── lib/                      # el juego (Rust + Macroquad)
-│   ├── Cargo.toml            # workspace; paquete iso-core
-│   ├── src/                  # cliente: app, game, player, terrain, rendering, lighting, ui, gui, npc, shop, space, maker, touch…
-│   ├── crates/iso/           # dominio sin dependencias gráficas (mundo, biomas, economía, npc, ai, i18n…)
-│   ├── assets/               # fuente de todo asset: sprites, normales, parts.json, prefabs, iconos
-│   ├── data/                 # catálogos a mano: entities, biomes, items, economy, settlements, wfc
-│   ├── content/              # empaquetados y salidas regenerables: atlas, ui, sounds, fonts
-│   ├── scenes/               # escenas JSON del testbed y de las capturas de los PR
-│   ├── web/                  # shell web y kit de UI clay (HTML/CSS) en web/ui
-│   ├── music/                # patrones de sonido (.strudel)
+├── README.md                 # this showcase
+├── wrangler.jsonc            # web deployment (Cloudflare)
+├── lib/                      # the game (Rust + Macroquad)
+│   ├── Cargo.toml            # workspace; package iso-core
+│   ├── src/                  # client: app, game, player, terrain, rendering, lighting, ui, gui, npc, shop, space, maker, touch…
+│   ├── crates/iso/           # graphics-free domain (world, biomes, economy, npc, ai, i18n…)
+│   ├── assets/               # source of every asset: sprites, normals, parts.json, prefabs, icons
+│   ├── data/                 # hand-written catalogs: entities, biomes, items, economy, settlements, wfc
+│   ├── content/              # packed, regenerable output: atlas, ui, sounds, fonts
+│   ├── scenes/               # JSON scenes for the testbed and the PR screenshots
+│   ├── web/                  # web shell, and the clay UI kit (HTML/CSS) in web/ui
+│   ├── music/                # sound patterns (.strudel)
 │   ├── scripts/              # run-native, run-scene, build-web, build-atlas, export-ui…
-│   ├── packaging/            # icono de la app de macOS
-│   ├── docs/                 # arquitectura, GDD, pipeline de assets, testbed, CI…
-│   └── reference/            # capturas del README
-├── artifacts/vox/            # generadores en código (clay, player, crab, rabbit, chicken, deer, enemies, space) y scripts de Blender
-├── tools/sound-export/       # render de los patrones Strudel a WAV
-├── .github/                  # CI, capturas de PR y sincronía del README
-└── .claude/ y .agents/       # instrucciones y skills del repo
+│   ├── packaging/            # macOS app icon
+│   ├── docs/                 # architecture, GDD, asset pipeline, testbed, CI…
+│   └── reference/            # README images
+├── artifacts/vox/            # generators in code (clay, player, crab, rabbit, chicken, deer, enemies, space) and Blender scripts
+├── tools/sound-export/       # renders the Strudel patterns to WAV
+├── .github/                  # CI, PR screenshots and README refresh
+└── .claude/ and .agents/     # instructions and skills of the repo
 ```
 
-`lib/content/` nunca se edita a mano: se regenera con los scripts del proyecto.
+`lib/content/` is never edited by hand: the project's scripts regenerate it.
 
-### 📚 Documentación
+### 📚 Documentation
 
-| Tema | Documento |
-|------|-----------|
-| Arquitectura del motor | [`ARCHITECTURE.md`](lib/docs/ARCHITECTURE.md) |
-| Diseño del juego | [`GDD.md`](lib/docs/GDD.md) |
-| Pipeline de assets | [`ASSET-PIPELINE.md`](lib/docs/ASSET-PIPELINE.md) |
-| Kit de UI | [`UI-KIT.md`](lib/docs/UI-KIT.md) |
-| Testbed de escenas | [`TESTBED.md`](lib/docs/TESTBED.md) |
-| Aldeas y colocación | [`SETTLEMENT-ZONES.md`](lib/docs/SETTLEMENT-ZONES.md), [`WFC-PLACEMENT.md`](lib/docs/WFC-PLACEMENT.md) |
-| Espacio y planetas | [`ESPACIO.md`](lib/docs/ESPACIO.md), [`PLANETAS.md`](lib/docs/PLANETAS.md) |
-| Prácticas, estructura de archivos y CI | [`PRACTICES.md`](lib/docs/PRACTICES.md), [`FILE_STRUCTURE.md`](lib/docs/FILE_STRUCTURE.md), [`CI.md`](lib/docs/CI.md) |
+| Topic | Document |
+|-------|----------|
+| Engine architecture | [`ARCHITECTURE.md`](lib/docs/ARCHITECTURE.md) |
+| Game design | [`GDD.md`](lib/docs/GDD.md) |
+| Asset pipeline | [`ASSET-PIPELINE.md`](lib/docs/ASSET-PIPELINE.md) |
+| UI kit | [`UI-KIT.md`](lib/docs/UI-KIT.md) |
+| Scene testbed | [`TESTBED.md`](lib/docs/TESTBED.md) |
+| Villages and placement | [`SETTLEMENT-ZONES.md`](lib/docs/SETTLEMENT-ZONES.md), [`WFC-PLACEMENT.md`](lib/docs/WFC-PLACEMENT.md) |
+| Space and planets | [`ESPACIO.md`](lib/docs/ESPACIO.md), [`PLANETAS.md`](lib/docs/PLANETAS.md) |
+| Practices, file structure and CI | [`PRACTICES.md`](lib/docs/PRACTICES.md), [`FILE_STRUCTURE.md`](lib/docs/FILE_STRUCTURE.md), [`CI.md`](lib/docs/CI.md) |
 
 ---
 
-## 📄 Licencia
+## 📄 License
 
-Proyecto de motor de juego privado. Los assets de arte (sprites, generadores de modelos, renders clay) son parte del kit oficial de *Yorch Adventure*.
+Private game engine project. The art assets (sprites, model generators, clay renders) are part of the official *Yorch Adventure* kit.
 
 ---
 
 <p align="center">
-  <b>Yorch Adventure</b> — camina, salta, recolecta, vuela. Un mundo de arcilla te espera.
+  <b>Yorch Adventure</b> — walk, jump, gather, fly. A clay world is waiting for you.
 </p>
 
 [Macroquad]: https://macroquad.rs

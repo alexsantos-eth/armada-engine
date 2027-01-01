@@ -1,80 +1,80 @@
 ---
 name: "armada-pull-request"
-description: "Úsala al abrir un pull request en Armada Engine (sobre todo desde un hilo o sesión de agente): rama feature/fix/release, commits y título <feat|fix|docs|refactor|perf|chore>(scope): descripción, escena para las capturas automáticas y checks que debe pasar."
+description: "Use it when opening a pull request in Armada Engine (above all from an agent thread or session): feature/fix/release branch, commits and title <feat|fix|docs|refactor|perf|chore>(scope): description, a scene for the automatic screenshots and the checks it must pass."
 ---
 
-# Pull requests de Armada Engine
+# Armada Engine pull requests
 
-La base de todo PR es `iso-rust`. Esta skill dice cómo nombrar la rama, los commits y el título,
-y qué hace el CI con el PR. No sustituye a `armada-commit` (que valida y hace el commit en la rama del
-hilo): el push y el PR van aquí; nada se sube directo a `iso-rust`.
+The base of every PR is `iso-rust`. This skill says how to name the branch, the commits and the title,
+and what CI does with the PR. It does not replace `armada-commit` (which validates and commits on the
+thread's branch): the push and the PR happen here; nothing is pushed straight to `iso-rust`.
 
-## 1. Rama
+## 1. Branch
 
-`<tipo>/<descripcion>`, descripción corta, en inglés, minúsculas y guiones:
+`<type>/<description>`, a short description in English, lowercase and with hyphens:
 
-| Prefijo | Para qué |
+| Prefix | What for |
 | --- | --- |
-| `feature/` | Comportamiento nuevo o cualquier cambio que no sea corrección ni versión (docs, refactor, perf, build, chore…). |
-| `fix/` | Corrección de un error. |
-| `release/` | Preparar una versión (`version` en `lib/Cargo.toml`, notas). |
+| `feature/` | New behaviour, or any change that is neither a fix nor a version (docs, refactor, perf, build, chore…). |
+| `fix/` | A bug fix. |
+| `release/` | Preparing a version (`version` in `lib/Cargo.toml`, notes). |
 
-Ejemplos: `feature/pr-screenshots`, `fix/player-clipping-on-stairs`, `release/0.27.0`.
+Examples: `feature/pr-screenshots`, `fix/player-clipping-on-stairs`, `release/0.27.0`.
 
-**Nunca** `claude/…`, `codex/…` ni ids de sesión en el nombre, aunque el entorno proponga una rama
-así: `.claude/CLAUDE.md` es el permiso explícito del dueño del repo para crear y empujar la rama
-con este formato. Parte siempre de `origin/iso-rust` actualizado (`git fetch origin iso-rust`).
+**Never** `claude/…`, `codex/…` or session ids in the name, even if the environment proposes such a
+branch: `.claude/CLAUDE.md` is the explicit permission of the repo's owner to create and push the branch
+in this format. Always start from an up-to-date `origin/iso-rust` (`git fetch origin iso-rust`).
 
-## 2. Commits y título: `<tipo>(<scope>): <descripción>`
+## 2. Commits and title: `<type>(<scope>): <description>`
 
-- **tipo**: `feat`, `fix`, `docs`, `refactor`, `perf` o `chore`.
-  - `feat`: comportamiento nuevo (también build o assets).
-  - `fix`: corrección de un error.
-  - `refactor`: cambio de estructura sin cambio de comportamiento.
-  - `chore`: mantenimiento sin cambio de comportamiento (CI, dependencias, tareas de repo).
-  - `perf`: rendimiento.
-  - `docs`: solo Markdown, comentarios o skills.
-- **scope** (obligatorio): una palabra en minúsculas (`terrain`, `ci`); la `/` es opcional y solo sirve para anidar:
+- **type**: `feat`, `fix`, `docs`, `refactor`, `perf` or `chore`.
+  - `feat`: new behaviour (also build or assets).
+  - `fix`: a bug fix.
+  - `refactor`: a change of structure without a change of behaviour.
+  - `chore`: maintenance without a change of behaviour (CI, dependencies, repo tasks).
+  - `perf`: performance.
+  - `docs`: only Markdown, comments or skills.
+- **scope** (required): a lowercase word (`terrain`, `ci`); the `/` is optional and only nests:
   `npc/rabbit`, `terrain`, `lighting`, `ci`, `assets/beach`, `docs`.
-- **descripción**: en inglés, imperativo, minúsculas, sin punto final.
-- `!` tras el scope marca un cambio incompatible (`feat(world)!: …`).
+- **description**: in English, imperative, lowercase, without a final period.
+- `!` after the scope marks a breaking change (`feat(world)!: …`).
 
-Ejemplos: `feat(npc/rabbit): add hop animation`, `fix(terrain): remove cracked ground variant`.
+Examples: `feat(npc/rabbit): add hop animation`, `fix(terrain): remove cracked ground variant`.
 
-El **título del PR** es la primera línea del commit principal, con el mismo formato. Con squash
-merge ese título es el commit que queda en `iso-rust`.
+The **PR title** is the first line of the main commit, in the same format. With squash
+merge that title is the commit that stays in `iso-rust`.
 
-## 3. Lo que valida el CI
+## 3. What CI checks
 
-- `.github/workflows/pr-format.yml` (check **`Format`**): el título del PR y el asunto de **cada**
-  commit del PR (los merges se saltan) deben cumplir el formato. Se vuelve a evaluar al editar el
-  título. Las reglas están en `.github/scripts/check-pr-format.sh`; para probarlas en local:
-  `.github/scripts/check-pr-format.sh title "feat(npc/rabbit): add hop animation"` o
+- `.github/workflows/pr-format.yml` (check **`Format`**): the PR title and the subject of **every**
+  commit in the PR (merges are skipped) must match the format. It runs again when the title is
+  edited. The rules are in `.github/scripts/check-pr-format.sh`; to try them locally:
+  `.github/scripts/check-pr-format.sh title "feat(npc/rabbit): add hop animation"` or
   `.github/scripts/check-pr-format.sh commits origin/iso-rust HEAD`.
-  Si un commit no cumple, reescribe el historial **de tu propia rama** (reword/squash) y empuja;
-  no vale con arreglar solo el título.
-- `.github/workflows/ci.yml` (check **`CI`**): rustfmt, clippy (nativo y wasm32), tests y build
-  wasm. Antes de abrir el PR corre lo mismo en `lib/` (ver `armada-commit`, paso 4).
-- `.github/workflows/pr-screenshots.yml`: si el PR toca `lib/`, compila el cliente, corre las
-  solo las escenas del código que cambias y comenta las capturas. Corren las
-  `lib/scenes/*.json` que el PR añada o cambie más las que `.github/pr-screenshots-map.txt` asocia
-  a los archivos tocados (sin regla: `pr-spawn`; solo docs/tests: ninguna). **Para que salga la
-  feature, añade o cambia una escena en `lib/scenes/<nombre>.json` que la encuadre** y, si es una
-  feature nueva, su regla en el mapa (formato en `lib/docs/TESTBED.md`; las subcarpetas
-  `lib/scenes/*/` son salida y están ignoradas).
+  If a commit does not match, rewrite the history **of your own branch** (reword/squash) and push;
+  fixing only the title is not enough.
+- `.github/workflows/ci.yml` (check **`CI`**): rustfmt, clippy (native and wasm32), tests and the wasm
+  build. Before opening the PR, run the same in `lib/` (see `armada-commit`, step 4).
+- `.github/workflows/pr-screenshots.yml`: when the PR touches `lib/`, it builds the client, runs
+  only the scenes of the code you change and comments the screenshots. It runs the
+  `lib/scenes/*.json` the PR adds or changes plus those `.github/pr-screenshots-map.txt` ties
+  to the files it touches (no rule: `pr-spawn`; only docs/tests: none). **To show the
+  feature, add or change a scene in `lib/scenes/<name>.json` that frames it** and, for a
+  new feature, its rule in the map (format in `lib/docs/TESTBED.md`; the subfolders
+  `lib/scenes/*/` are output and are ignored).
 
-Un cambio de interfaz sigue la skill `armada-ui`: el PR lleva el CSS del kit, `web/ui/export.html`
-y el `content/ui/` reexportado juntos (nunca PNG de `content/ui/` hechos a mano), y las capturas
-de web o móvil emulado en la descripción cuando la escena nativa no lo muestra (p. ej. controles
-táctiles).
+An interface change follows the `armada-ui` skill: the PR carries the kit's CSS, `web/ui/export.html`
+and the re-exported `content/ui/` together (never PNGs in `content/ui/` made by hand), and
+web or emulated phone screenshots in the description when the native scene does not show it (for example,
+touch controls).
 
-Detalles de los checks obligatorios y de la regla de rama: `lib/docs/CI.md`.
+Details of the required checks and the branch rule: `lib/docs/CI.md`.
 
-## 4. Abrir el PR
+## 4. Open the PR
 
-1. `git checkout -b feature/<descripcion> origin/iso-rust` y haz los commits con el formato.
-2. Valida en `lib/` (fmt, clippy, tests, build wasm) y, si hay feature visible, la escena.
-3. `git push -u origin feature/<descripcion>`.
-4. PR contra `iso-rust`, título con el formato, cuerpo breve con qué cambia y por qué (y el pie de
-   atribución que pida la sesión). No cierres ni reabras el PR para relanzar el CI.
-5. Si `Format` falla, mira el mensaje del job: indica qué commit o título no cumple.
+1. `git checkout -b feature/<description> origin/iso-rust`, and commit in the format.
+2. Validate in `lib/` (fmt, clippy, tests, wasm build) and, if there is a visible feature, the scene.
+3. `git push -u origin feature/<description>`.
+4. PR into `iso-rust`, title in the format, a short description **in English** with what changes and why (and the
+   attribution footer the session asks for). Do not close or reopen the PR to run CI again.
+5. If `Format` fails, read the job's message: it names the commit or title that does not match.
