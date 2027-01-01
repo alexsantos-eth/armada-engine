@@ -7,7 +7,7 @@ The algorithms must be deterministic, verifiable and state their spatial inputs 
 It creates no render targets and issues no draw commands. The presentation client turns the results into atlases, masks and materials.
 
 
-**Engine.** The shadow bake, the faces, the received shadow, the volume of the entities and the shadows of the fires live in the isometric engine, `iso_engine_core::lighting` ([mod.md](../../../../../engine/crates/iso-engine-core/src/lighting/mod.md)), and this module re-exports them: the game uses them as before, as `iso::lighting`. Only what belongs to Armada stays here.
+**Engine.** The shadow bake, the faces, the received shadow, the volume of the entities, the shadows of the fires and the type of a phase's light (`PhaseLight`) live in the isometric engine, `iso_engine_core::lighting` ([mod.md](../../../../../engine/crates/iso-engine-core/src/lighting/mod.md)), and this module re-exports them: the game uses them as before, as `iso::lighting`. Only what belongs to Armada stays here.
 
 ## Public API
 
@@ -17,11 +17,8 @@ The functions, methods and constants this domain exports, with their signature a
 
 #### Functions and methods
 
-- [`phase_at`](phases.rs) — The phase that rules the game's clock at `tick`: the atmosphere follows the world's cycle; phases are measured in hours of the dial (`iso::time::face_minute`), so the night lasts half as long in real time.
+- [`phase_at`](phases.rs) — The phase that rules the game's clock at `tick`, read from `iso::time::DAY_CYCLE`, where the length of each phase lives.
   - Signature: `pub fn phase_at(tick: u64) -> BakePhase {`
-
-- [`opacity`](phases.rs) — The opacity its shadows are drawn at, which is all the two numbers are ever used for together.
-  - Signature: `pub fn opacity(&self) -> f64 {`
 
 - [`label`](phases.rs) — The Spanish label the client presents for this phase.
   - Signature: `pub const fn label(self) -> &'static str {`
@@ -32,7 +29,7 @@ The functions, methods and constants this domain exports, with their signature a
 #### Types
 
 - [`BakePhase`](phases.rs) — An authored phase that can be selected for a shadow bake.
-  - Declaration: `pub enum BakePhase { Dawn, Day, Sunset, Night }`
+  - Declaration: `pub enum BakePhase { Dawn, Morning, Day, Afternoon, Sunset, Dusk, Night }`
 
 #### Constants
 
@@ -48,23 +45,6 @@ The functions, methods and constants this domain exports, with their signature a
 - [`NIGHT`](phases.rs) — Night: a dim moon, its shadows soft and faint but the same ambient kind as the day's.
   - Declaration: `pub const NIGHT: PhaseLight = PhaseLight {`
 
-- [`DAWN_START_HOUR`](phases.rs) — The first hour of dawn, inclusive. Before it, night rules.
-  - Declaration: `pub const DAWN_START_HOUR: u64 = 6;`
-
-- [`DAY_START_HOUR`](phases.rs) — The first hour of the day, inclusive.
-  - Declaration: `pub const DAY_START_HOUR: u64 = 9;`
-
-- [`SUNSET_START_HOUR`](phases.rs) — The first hour of the sunset, inclusive.
-  - Declaration: `pub const SUNSET_START_HOUR: u64 = 17;`
-
-- [`NIGHT_START_HOUR`](phases.rs) — The first hour of the night, inclusive.
-  - Declaration: `pub const NIGHT_START_HOUR: u64 = 20;`
-- [`MORNING_START_HOUR`](phases.rs) — The first hour of the morning, inclusive.
-  - Declaration: `pub const MORNING_START_HOUR: u64 = 8;`
-- [`AFTERNOON_START_HOUR`](phases.rs) — The first hour of the afternoon, inclusive.
-  - Declaration: `pub const AFTERNOON_START_HOUR: u64 = 15;`
-- [`DUSK_START_HOUR`](phases.rs) — The first hour of the dusk, inclusive.
-  - Declaration: `pub const DUSK_START_HOUR: u64 = 19;`
 - [`MORNING`](phases.rs) — Morning: the sun climbing in the east, shadows shorter than dawn's and still leaning west.
   - Declaration: `pub const MORNING: PhaseLight = PhaseLight;`
 - [`AFTERNOON`](phases.rs) — Afternoon: the sun sinking towards the south, shadows lengthening again.

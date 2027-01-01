@@ -1,17 +1,41 @@
+use iso_engine_core::time::{DayCycle, DayPhase};
+
+use crate::lighting::BakePhase;
+
 pub use iso_engine_core::simulation::TICKS_PER_SECOND;
+pub use iso_engine_core::time::{ClockOverflow, ClockTime, WORLD_START_TICK, WorldClock};
 
+/// Ticks in a game day: twenty minutes.
 pub const TICKS_PER_DAY: u64 = 20 * 60 * TICKS_PER_SECOND;
+/// Ticks in a twenty-fourth of a day; the face of the clock runs at its own pace.
 pub const TICKS_PER_HOUR: u64 = TICKS_PER_DAY / 24;
-pub const WORLD_START_TICK: u64 = 6 * TICKS_PER_HOUR;
 
-/// Quarter hours (250 ticks) from midnight at which the real day starts counting: the dawn.
-const DAWN_QUARTERS: u64 = 24;
-/// Quarter hours each phase lasts, from the dawn: the night is half of what the clock face shows.
-const REAL_QUARTERS: [u64; 7] = [11, 11, 23, 11, 11, 11, 18];
-/// Quarter hours each phase spans on the clock face, from the dawn.
-const FACE_QUARTERS: [u64; 7] = [8, 8, 20, 8, 8, 8, 36];
-/// Ticks in a quarter hour.
-const QUARTER: u64 = TICKS_PER_DAY / 96;
+/// A phase that lasts `quarters` of 250 ticks and takes `hours` on the face of the clock.
+const fn phase(phase: BakePhase, quarters: u64, hours: u64) -> DayPhase<BakePhase> {
+    DayPhase {
+        phase,
+        ticks: quarters * (TICKS_PER_DAY / 96),
+        minutes: hours * 60,
+    }
+}
+
+/// Every phase from the dawn: the night lasts half of what the clock face shows.
+const DAY_PHASES: [DayPhase<BakePhase>; 7] = [
+    phase(BakePhase::Dawn, 11, 2),
+    phase(BakePhase::Morning, 11, 2),
+    phase(BakePhase::Day, 23, 5),
+    phase(BakePhase::Afternoon, 11, 2),
+    phase(BakePhase::Sunset, 11, 2),
+    phase(BakePhase::Dusk, 11, 2),
+    phase(BakePhase::Night, 18, 9),
+];
+
+/// Armada's day: its dawn is at six and every world starts with it.
+pub const DAY_CYCLE: DayCycle<'static, BakePhase> =
+    match DayCycle::new(&DAY_PHASES, WORLD_START_TICK, 6 * 60) {
+        Ok(cycle) => cycle,
+        Err(_) => panic!("the phases make a day"),
+    };
 
 /// Where the clock stands among the phases, for what happens at their change.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -24,84 +48,16 @@ pub struct Sky {
 
 /// The phase changes passed by `tick` and the ticks left until the next one.
 pub fn sky_at(tick: u64) -> Sky {
-    let since = (tick + TICKS_PER_DAY - DAWN_QUARTERS * QUARTER) % TICKS_PER_DAY;
-    let days = (tick + TICKS_PER_DAY - DAWN_QUARTERS * QUARTER) / TICKS_PER_DAY;
-    let mut start = 0;
-    for (index, quarters) in REAL_QUARTERS.iter().enumerate() {
-        let end = start + quarters * QUARTER;
-        if since < end {
-            return Sky {
-                shift: days * 7 + index as u64,
-                to_change: end - since,
-            };
-        }
-        start = end;
-    }
-    Sky::default()
-}
-
-/// The minute of the day the clock face shows at `tick`: real phases stretched to their face hours.
-pub fn face_minute(tick: u64) -> u64 {
-    let since = (tick + TICKS_PER_DAY - DAWN_QUARTERS * QUARTER) % TICKS_PER_DAY;
-    let (mut real, mut face) = (0, 0);
-    for (quarters, shown) in REAL_QUARTERS.iter().zip(FACE_QUARTERS) {
-        let end = real + quarters * QUARTER;
-        if since < end {
-            let into = (since - real) * shown * 15 / (quarters * QUARTER);
-            return (DAWN_QUARTERS * 15 + face * 15 + into) % (24 * 60);
-        }
-        real = end;
-        face += shown;
-    }
-    0
-}
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct WorldClock {
-    pub tick: u64,
-}
-
-impl Default for WorldClock {
-    fn default() -> Self {
-        Self {
-            tick: WORLD_START_TICK,
-        }
+    let now = DAY_CYCLE.at(tick);
+    Sky {
+        shift: now.changes,
+        to_change: now.to_change,
     }
 }
 
-impl WorldClock {
-    pub fn new(tick: u64) -> Self {
-        Self { tick }
-    }
-
-    /// Advance atomically; overflow leaves the clock unchanged.
-    pub fn advance(&mut self, ticks: u64) -> Result<u64, ClockOverflow> {
-        self.tick = self.tick.checked_add(ticks).ok_or(ClockOverflow)?;
-        Ok(self.tick)
-    }
-}
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct ClockOverflow;
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct ClockTime {
-    pub day: u64,
-    pub hour: u8,
-    pub minute: u8,
-}
-
+/// The day and the hour the clock face shows at `tick`.
 pub fn clock_time(tick: u64) -> ClockTime {
-    let minutes = face_minute(tick);
-    ClockTime {
-        day: tick / TICKS_PER_DAY,
-        hour: (minutes / 60) as u8,
-        minute: (minutes % 60) as u8,
-    }
-}
-
-pub fn format_clock_time(time: ClockTime) -> String {
-    format!("{:02}:{:02}", time.hour, time.minute)
+    DAY_CYCLE.clock_time(tick)
 }
 
 #[cfg(test)]

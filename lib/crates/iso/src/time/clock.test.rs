@@ -23,7 +23,7 @@ fn clock_starts_at_six_and_advances_by_ticks() {
             minute: 0
         }
     );
-    assert_eq!(format_clock_time(clock_time(clock.tick)), "06:00");
+    assert_eq!(clock_time(clock.tick).to_string(), "06:00");
 }
 
 #[test]
@@ -44,5 +44,5 @@ fn the_night_lasts_half_and_the_phases_change_in_order() {
     assert_eq!(sky.to_change, 11 * TICKS_PER_DAY / 96);
     assert_eq!(sky_at(dawn + sky.to_change).shift, sky.shift + 1);
     assert_eq!(sky_at(dawn + TICKS_PER_DAY).shift, sky.shift + 7);
-    assert_eq!(face_minute(dawn), 6 * 60);
+    assert_eq!(DAY_CYCLE.at(dawn).minute, 6 * 60);
 }

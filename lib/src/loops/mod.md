@@ -19,7 +19,7 @@ This catalog documents the functions, methods and constants this domain exports.
 
 #### Re-exports
 
-- [`run`](frame_loop.rs) — The main loop: runs the game until the player asks to quit; with a toast in view the HUD steps aside, except the open backpack.
+- [`run`](frame_loop.rs) — The main loop: runs the game until the player asks to quit; with a toast in view the HUD steps aside, except the open backpack. The time in the overlay comes from `iso::time::clock_time` and the dial's from `iso::time::dial_at`.
   - Signature: `pub(crate) use frame_loop::run;`
 
 ### `frame_loop.rs`

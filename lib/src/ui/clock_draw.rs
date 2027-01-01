@@ -1,6 +1,6 @@
 use iso::i18n::tr_with;
 use iso::lighting::BakePhase;
-use iso::time::body_direction;
+use iso::time::{dial_direction, sun_up};
 use macroquad::prelude::*;
 
 use super::draw::{draw_label, draw_piece, rgb, sunk_while, text_width};
@@ -63,10 +63,10 @@ pub(super) fn draw_dial(skin: &ClaySkin, hud: &ClayHud, layout: &HudLayout) {
         },
     );
     draw_piece(skin, "clock_frame", frame, 1.0);
-    let (dx, dy) = body_direction(reading.turn());
+    let (dx, dy) = dial_direction(reading.turn());
     let size = frame.w * BODY_SHARE;
     let orbit = frame.w * ORBIT_SHARE;
-    let piece = if reading.sun_up() {
+    let piece = if sun_up(reading.phase) {
         "clock_sun"
     } else {
         "clock_moon"
