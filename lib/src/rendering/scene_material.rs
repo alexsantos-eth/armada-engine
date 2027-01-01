@@ -3,8 +3,8 @@ use miniquad::{
     BlendFactor, BlendState, BlendValue, Equation, PipelineParams, UniformDesc, UniformType,
 };
 
-use crate::rendering::fire_map::FireMap;
 use crate::water::wake::WAKE_POINTS;
+use iso_engine::lights::LightMap;
 
 /// `normal.z` of a vertex drawn from the bound texture, which is every sprite.
 pub const SPRITE: f32 = 0.0;
@@ -472,7 +472,7 @@ impl SceneMaterial {
         &self,
         (sun, moon): (Vec3, f32),
         (relief, shade): (f32, Color),
-        (fires, lit): (&FireMap, bool),
+        (fires, lit): (&LightMap, bool),
         screen: (f32, f32),
     ) {
         self.material.set_uniform("Sun", sun_uniform(sun));

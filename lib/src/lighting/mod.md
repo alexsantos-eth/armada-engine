@@ -344,44 +344,9 @@ The internal functions and constants. They show how the domain is broken down an
 - [`default`](shadow_view_atlas.rs) — `Default`: the empty shadow atlas.
   - Signature: `fn default() -> Self {`
 
-### `fire_light.rs` (only at night)
+### Lamps
 
-Campfires give their glow in the grade at any time, but only at night do they model faces in the scene shader and cast shadows: by day they are not seen. The shaders do not walk the lamps: they read the maps of `rendering/fire_map.rs`.
-
-- [`night_share`](fire_light.rs) — How far into the night `grade` is, `0.0` at dusk and earlier, `1.0` at night: the fires shape the light.
-- [`at_night`](fire_light.rs) — `lamps` dimmed to `share` of their light, none when it is zero.
-
-#### Functions and methods
-
-- [`near_view`](fire_light.rs) — Whether `point` (screen pixels) is within `margin` pixels of a `screen` that starts at the origin: on it.
-  - Signature: `pub fn near_view(point: (f64, f64), screen: (f64, f64), margin: f64) -> bool {`
-- [`light_response`](fire_light.rs) — How strongly a lamp reads under `grade`: faint by day, strongest at night, in between at dusk and dawn.
-  - Signature: `pub fn light_response(grade: &PhaseGrade) -> f32 {`
-- [`flicker`](fire_light.rs) — The flicker of a fire at `time_ms`: two slow sines of different pace, never below `0.8` or above `1.2`.
-  - Signature: `pub fn flicker(time_ms: f64, phase: f64) -> f32 {`
-- [`fire_lights`](fire_light.rs) — The lamps of the fires in `spots`, the nearest to `focus` first and at most `most`; those near the edge of `view` dim with `edge_fade`.
-  - Signature: `pub fn fire_lights( spots: &[FireSpot], time_ms: f64, projection: ProjectionConfig, response: f32, focus: (f32, f32), view: (f32, f32), most: usize, ) -> Vec<FireLight> {`
-
-#### Constants
-
-- [`WISP_HEAD`](fire_light.rs) — Blocks above the player's feet the wisp floats around: about its head.
-  - Declaration: `pub const WISP_HEAD: f64 = 0.45;`
-- [`MAX_FIRE_LIGHTS`](fire_light.rs) — The world's fires that go into the light maps at once; the nearest win. Combat has its own limit.
-  - Declaration: `pub const MAX_FIRE_LIGHTS: usize = 8;`
-- [`FIRE_RADIUS_TILES`](fire_light.rs) — How far a campfire's light reaches over the ground, in tiles.
-  - Declaration: `pub const FIRE_RADIUS_TILES: f32 = 3.2;`
-- [`FIRE_LIGHT_HEIGHT`](fire_light.rs) — Blocks above the coals the light sits at: the middle of the flames.
-  - Declaration: `pub const FIRE_LIGHT_HEIGHT: f64 = 0.28;`
-- [`DAY_RESPONSE`](fire_light.rs) — How much of the light a fire throws by day, next to the night's `1.0`.
-  - Declaration: `pub const DAY_RESPONSE: f32 = 0.12;`
-- [`NIGHT_RESPONSE`](fire_light.rs) — How much of its full light a fire throws at night: the loudest it ever gets.
-  - Declaration: `pub const NIGHT_RESPONSE: f32 = 0.3;`
-- [`LIGHT_MARGIN_TILES`](fire_light.rs) — How far past the screen a fire or a tree still counts for the light, in tiles: a bit more than the reach.
-  - Declaration: `pub const LIGHT_MARGIN_TILES: f64 = 9.0;`
-- [`LIGHT_FADE_TILES`](fire_light.rs) — How many tiles before that margin a fire starts to fade in, so none switches on within sight.
-  - Declaration: `pub const LIGHT_FADE_TILES: f64 = 4.0;`
-- [`edge_fade`](fire_light.rs) — How much light a fire at `point` keeps: none `margin` px past the `screen`, all of it `fade` px in.
-  - Signature: `pub fn edge_fade(point: (f64, f64), screen: (f64, f64), margin: f64, fade: f64) -> f32 {`
+The lamps are the engine's (`iso_engine::lights`, `LampConfig::DEFAULT`). Combat has its own limit of lamps apart from the world's. Campfires give their glow in the grade at any time, but only at night (`rendering::grade::night_share`) do they model faces in the scene shader and cast shadows: by day they are not seen.
 
 ### `fire_shadow.rs`
 

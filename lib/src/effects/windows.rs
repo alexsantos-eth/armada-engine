@@ -1,12 +1,11 @@
 use iso::assets::SpriteFrame;
 use iso::projection::{GridPoint, ProjectionConfig, project_grid_point};
 use iso::windows::Opening;
+use iso_engine::lights::{Lamp, LampConfig, PaneLight};
 
 use crate::assets::sprites::{GlowQuad, SpriteDraw, ground_key};
 use crate::effects::fire::{FireSpot, colour, sort_key};
-use crate::lighting::fire_light::{FireLight, NIGHT_RESPONSE};
 use crate::lighting::shadow_view::GROUND_SHADOW_LAYER;
-use crate::rendering::fire_map::PaneLight;
 
 /// The tone of the pane, and of the bloom round it, as `0xRRGGBB`: the bloom is the more orange.
 const PANE_TONE: u32 = 0xffc25a;
@@ -130,10 +129,10 @@ pub fn pane_lights(
                 (WINDOW_REACH, WINDOW_LIGHT)
             };
             PaneLight {
-                lamp: FireLight {
+                lamp: Lamp {
                     x: from.0 as f32,
                     y: from.1 as f32,
-                    intensity: NIGHT_RESPONSE * light * night,
+                    intensity: LampConfig::DEFAULT.strength * light * night,
                     radius: reach,
                     cold: false,
                 },

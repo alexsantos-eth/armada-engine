@@ -145,7 +145,7 @@ The functions, methods and constants this domain exports, with their signature a
   - Signature: `pub fn on_surface(mut self, top: f64) -> Self {`
 
 - [`Focus`](sprites.rs) — How the depth-of-field pass places a draw in depth: `Standing` (the whole sprite at the depth of its tile), `Surface { top }` (top face read pixel by pixel) or `Player` (visible pixels with zero blur radius).
-  - Declaration: `pub enum Focus { Standing, Player, Surface { top: f64 } }`
+  - Declaration: `pub use iso_engine::presentation::Focus;`
 
 - [`draw_sorted`](sprites.rs) — Sorts the queued sprites far to near and draws them, with `material` bound throughout.
   - Signature: `pub fn draw_sorted( atlas: &mut SpriteAtlas, material: Option<&crate::rendering::scene_material::SceneMaterial>, draws: &mut [SpriteDraw], ) {`
@@ -155,10 +155,10 @@ Macroquad's `draw_mesh` copies its vertices to the batch, so reusing it does not
 result and avoids allocating the geometry vectors on each draw.
 
 - [`scene_key`](sprites.rs) — Depth key of something standing on the cell whose centre is `(x, y)`, at `elevation`.
-  - Signature: `pub fn scene_key(x: f64, y: f64, elevation: f64, layer: i32, tile_height: f64) -> DrawKey {`
+  - It comes from the engine, through `iso::scene_order`.
 
 - [`ground_key`](sprites.rs) — Depth key of a cell's surface: the terrain itself, and what is painted onto it — a baked shadow.
-  - Signature: `pub fn ground_key(x: f64, y: f64, elevation: f64, layer: i32, tile_height: f64) -> DrawKey {`
+  - It comes from the engine, through `iso::scene_order`.
 - [`SpriteAtlas::cover_of_frame`](sprites.rs) — Where the artwork drawn from `frame` is solid, if it was measured.
   - Signature: `pub fn cover_of_frame(&self, frame: SpriteFrame) -> Option<&CoverMask> {`
 - [`SpriteAtlas::draw_terrain`](sprites.rs) — Draws one frame of the shared atlas as a block of terrain: the same quad as [`Self::draw`].
@@ -168,7 +168,7 @@ result and avoids allocating the geometry vectors on each draw.
 - [`SpriteAtlas::has_glow_material`](sprites.rs) — Whether there is a glow material to draw light with.
   - Signature: `pub fn has_glow_material(&self) -> bool {`
 - [`SpriteAtlas::aim_glow`](sprites.rs) — Aims the glow material at this frame's `depth_map`.
-  - Signature: `pub fn aim_glow(&mut self, depth_map: &Texture2D, frame: &DepthFrame) -> bool {`
+  - Signature: `pub fn aim_glow(&mut self, depth_map: &DepthMap, frame: &DepthFrame) -> bool {`
 - [`SpriteAtlas::release_glow`](sprites.rs) — Goes back to drawing light plain, over everything.
   - Signature: `pub fn release_glow(&mut self) {`
 - [`SpriteAtlas::draw_glow`](sprites.rs) — Draws light of `colour` over `quads`, each a flat quad whose corners carry their own alpha.

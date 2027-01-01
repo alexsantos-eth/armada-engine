@@ -2,9 +2,9 @@ use iso::player::physics::PlayerState;
 use iso::services::{UiEvent, UiService};
 use macroquad::prelude::*;
 
-use crate::perf::PerfLog;
 use crate::player::player_view::PlayerAnimation;
 use crate::services::MacroquadUi;
+use iso_engine::perf::PerfLog;
 
 /// What the stats text needs from the world besides the perf log.
 pub(crate) struct HudWorld<'a> {

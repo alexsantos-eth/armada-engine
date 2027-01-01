@@ -73,7 +73,7 @@ fn the_geyser_is_quiet_most_of_its_cycle_and_bursts_at_the_end() {
 #[test]
 fn the_geyser_throws_water_only_while_it_blows() {
     let geyser = spot(EntityEffect::Geyser);
-    let phase = spot_phase(&geyser.at);
+    let phase = geyser.at.phase();
     let quiet_start = -phase * GEYSER_CYCLE;
     let mut emitters = Emitters::new(2);
     run(&mut emitters, quiet_start, 2.5, &[geyser]);
@@ -88,7 +88,7 @@ fn the_geyser_throws_water_only_while_it_blows() {
 #[test]
 fn drops_fall_back_and_vanish_at_the_mouth() {
     let geyser = spot(EntityEffect::Geyser);
-    let start = -spot_phase(&geyser.at) * GEYSER_CYCLE + GEYSER_CYCLE - GEYSER_BURST * 0.7;
+    let start = -geyser.at.phase() * GEYSER_CYCLE + GEYSER_CYCLE - GEYSER_BURST * 0.7;
     let mut emitters = Emitters::new(2);
     let time = run(&mut emitters, start, 0.2, &[geyser]);
     run(&mut emitters, time, 1.6, &[]);

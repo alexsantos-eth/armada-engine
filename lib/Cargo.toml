@@ -1,6 +1,6 @@
 [package]
 name = "iso-core"
-version = "0.198.6"
+version = "0.198.7"
 edition = "2024"
 default-run = "iso-core"
 autobins = false
@@ -23,6 +23,7 @@ resolver = "2"
 
 [dependencies]
 iso = { path = "crates/iso" }
+iso-engine = { path = "../engine/crates/iso-engine" }
 image = "0.24"
 futures = "0.3"
 macroquad = { version = "0.4.16", features = ["audio"] }

@@ -4,9 +4,7 @@ use macroquad::prelude::Color;
 
 use crate::assets::sprites::SpriteDraw;
 use crate::effects::emit_points::points;
-use crate::effects::fire::{
-    FireSpot, VoxelAt, colour, fade, push_spark, sort_key, spot_phase, voxel_draw,
-};
+use crate::effects::fire::{FireSpot, VoxelAt, colour, fade, push_spark, sort_key, voxel_draw};
 
 /// Everything thrown off at once, across every animated entity in view.
 pub const MAX_MOTES: usize = 260;
@@ -310,7 +308,7 @@ impl Emitters {
                 );
             }
             if spot.kind == EntityEffect::Candles {
-                let phase = spot_phase(&spot.at);
+                let phase = spot.at.phase();
                 for (n, wick) in wicks(&spot.at).enumerate() {
                     push_candle(
                         sort_key(&spot.at, projection),
@@ -327,7 +325,7 @@ impl Emitters {
                     y: spot.at.y + SPIRE_CRYSTAL.1,
                     height: spot.at.ground + SPIRE_CRYSTAL.2,
                 };
-                let turn = time_ms / CRYSTAL_BREATH + spot_phase(&spot.at);
+                let turn = time_ms / CRYSTAL_BREATH + spot.at.phase();
                 let breath = 0.85 + 0.15 * (turn * std::f64::consts::TAU).sin() as f32;
                 crate::effects::flame::push_shine(
                     sort_key(&spot.at, projection),
@@ -476,7 +474,7 @@ impl Emitters {
                 let spread = self.range(0.05, 0.3);
                 mote.vx = spread * angle.cos();
                 mote.vy = spread * angle.sin();
-                let blow = geyser_burst(time_ms, spot_phase(&spot.at));
+                let blow = geyser_burst(time_ms, spot.at.phase());
                 mote.vz = self.range(3.0, 4.3) * (0.6 + 0.4 * blow);
                 mote.life_ms = 2600.0;
             }
@@ -548,7 +546,7 @@ fn rates(spot: &EffectSpot, time_ms: f64) -> Vec<(MoteKind, f64)> {
         EntityEffect::Brazier | EntityEffect::Pyre => vec![(MoteKind::Spark, BRAZIER_SPARKS)],
         EntityEffect::Crystal => vec![(MoteKind::Spark, CRYSTAL_SPARKS)],
         EntityEffect::Geyser => {
-            let blow = geyser_burst(time_ms, spot_phase(&spot.at));
+            let blow = geyser_burst(time_ms, spot.at.phase());
             vec![
                 (MoteKind::Drop, GEYSER_DROPS * blow),
                 (
@@ -579,7 +577,7 @@ struct Part {
 /// The fires a spot burns as light: where each stands, its size as a share of a campfire's (across and up).
 pub(crate) fn fires(spot: &EffectSpot) -> Vec<(VoxelAt, (f64, f64), f64)> {
     let at = spot.at;
-    let phase = spot_phase(&at);
+    let phase = at.phase();
     let place = |anchor: (f64, f64, f64), dx: f64| VoxelAt {
         x: at.x + anchor.0 + dx,
         y: at.y + anchor.1 - dx,
@@ -606,7 +604,7 @@ pub(crate) fn fires(spot: &EffectSpot) -> Vec<(VoxelAt, (f64, f64), f64)> {
 /// The moving parts a spot draws on its own at `time_ms`: flames, the lantern, the flies.
 fn parts(spot: &EffectSpot, time_ms: f64) -> Vec<Part> {
     let at = spot.at;
-    let phase = spot_phase(&at);
+    let phase = at.phase();
     match spot.kind {
         EntityEffect::Torch | EntityEffect::Brazier | EntityEffect::Pyre => Vec::new(),
         EntityEffect::Lantern => lantern(&at, time_ms, phase),

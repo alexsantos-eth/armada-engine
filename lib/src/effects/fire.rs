@@ -36,21 +36,7 @@ const SPARK_HALO_TONE: u32 = 0xff9a3c;
 const SPARK_STREAK: f64 = 4.0;
 
 /// A fire burning on a column: its cell centre in columns and the ground under it in blocks.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct FireSpot {
-    /// Column east of the fire's cell centre, fractional.
-    pub x: f64,
-    /// Column south of the fire's cell centre, fractional.
-    pub y: f64,
-    /// Blocks above elevation zero the fire stands on.
-    pub ground: f64,
-    /// How strongly it lights its surroundings, as a share of a campfire's (`light` in the blueprint).
-    pub light: f32,
-    /// Burns at a constant strength, with no flicker.
-    pub steady: bool,
-    /// Shines blue, as lightning does, instead of like fire.
-    pub cold: bool,
-}
+pub type FireSpot = iso_engine::lights::LampSpot;
 
 /// The kinds of thing a fire throws off.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -154,7 +140,7 @@ impl Fire {
                 sort_key(spot, projection),
                 at,
                 (1.0, 1.0),
-                (time_ms, spot_phase(spot)),
+                (time_ms, spot.phase()),
                 projection,
                 emissive,
             );
@@ -243,12 +229,6 @@ impl Fire {
         self.rng = value;
         value.wrapping_mul(0x2545_F491_4F6C_DD1D)
     }
-}
-
-/// A stable offset in `[0, 1)` for one fire, so neighbours flicker out of step.
-pub(crate) fn spot_phase(spot: &FireSpot) -> f64 {
-    let hash = (spot.x * 12.9898 + spot.y * 78.233).sin() * 43758.5453;
-    hash - hash.floor()
 }
 
 /// Moves one ember over `dt` seconds: sparks climb quickly and waver, smoke climbs slowly and leans downwind.

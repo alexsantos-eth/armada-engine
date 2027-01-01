@@ -2,7 +2,7 @@
 
 This client domain owns the running game: the start (`state.rs`), the game's configuration (`config.rs`), the rules half of the frame — input, fixed ticks, chunk streaming and saving (`frame.rs`) — and the view half — each frame's sprite queue (`scene.rs`). `main.rs` puts none of this together; it only creates the window and hands control to `loops`.
 
-**Lights.** `collect_light_sources` gathers in `lit_fires` the world's fires and the floating flame, all warm (`FireSpot::cold` belongs to combat).
+**Lights.** `collect_light_sources` gathers in `lit_fires` the world's fires and the floating flame, all warm (`FireSpot::cold` belongs to combat). The materials of the last pass, its targets, the light map and the performance log are the engine's (`iso_engine::presentation`, `lights` and `perf`).
 
 **Collisions.** `ChunkGround::obstacles_at` gives an obstacle for each square of `Entity::collision_squares`: a fence brings its own and one per side it joins.
 

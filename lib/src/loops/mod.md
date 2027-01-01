@@ -6,7 +6,7 @@ The domain also owns the **frame clock** (`clock.rs`): how long the previous fra
 
 It exists so that the shape of the frame can be read at a glance and so that adding a new stage means editing a single file.
 
-Before drawing, the frame paints the light maps of the fires and the windows (`fire_map`). The frame's lights include those of combat (`fight_lamps`), chosen apart from the world's fires and with their own limit, and the presentation receives what the player feels (`combat.feeling.lens`). The frame paints combat's bars under the HUD (`draw_combat_bars`) and, over it, combat's menus (`draw_combat`) and at the end the toasts. With the upgrades menu open no other button receives the touch, nor the touch that chose the upgrade (`Front::took_press`). `B` opens the build list and `1`–`4` pick its row.
+Before drawing, the frame paints the light maps of the fires and the windows (the engine's `LightMap`) and the last pass gets a `FrameLook`. The frame's lights include those of combat (`fight_lamps`), chosen apart from the world's fires and with their own limit, and the presentation receives what the player feels (`combat.feeling.lens`). The frame paints combat's bars under the HUD (`draw_combat_bars`) and, over it, combat's menus (`draw_combat`) and at the end the toasts. With the upgrades menu open no other button receives the touch, nor the touch that chose the upgrade (`Front::took_press`). `B` opens the build list and `1`–`4` pick its row.
 The HUD receives no text note: with a full backpack the backpack itself tells by shaking.
 
 Keys are read by actions of [`controls`](../controls/mod.md) (`controls::pressed`, `controls::down`), never by `KeyCode`; the ones this document names are the default ones.
