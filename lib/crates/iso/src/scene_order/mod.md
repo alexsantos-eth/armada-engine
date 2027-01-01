@@ -1,53 +1,53 @@
 # Scene order
 
-Este dominio calcula claves estables de profundidad, capas y presupuestos de streaming. Define el orden lógico con el que los elementos isométricos deben presentarse, independiente de cómo un backend concrete el dibujo.
+This domain computes stable depth keys, layers and streaming budgets. It defines the logical order isometric elements must be shown in, whatever backend draws them.
 
-También decide la oclusión del jugador (`iso_engine_core::scene_order`): qué sprites lo tapan —se dibujan después y su arte, medido con una `CoverMask`, cae sobre su caja— y cuánto se aclara cada uno mientras dura (`OcclusionFades`, 200 ms de ida y de vuelta). Son reglas puras sobre rectángulos de pantalla y claves; el cliente pone los rectángulos y dibuja el resultado.
+It also decides the player's occlusion (`iso_engine_core::scene_order`): which sprites cover them —they are drawn later and their art, measured with a `CoverMask`, falls over the player's box— and how much each one lightens while it lasts (`OcclusionFades`, 200 ms each way). They are pure rules over screen rectangles and keys; the client provides the rectangles and draws the result.
 
-Las claves deben ser comparables, reproducibles y suficientes para evitar ambigüedades entre elementos solapados. Los presupuestos expresan decisiones de datos y no ajustes específicos de rendimiento de GPU.
+Keys must be comparable, reproducible and enough to avoid ambiguity between overlapping elements. Budgets express data decisions, not particular GPU performance settings.
 
-No ordena comandos de una biblioteca gráfica ni gestiona buffers. El renderer consume las claves ya calculadas.
+It does not sort commands of a graphics library or manage buffers. The renderer consumes the computed keys.
 
 
-**Motor.** La clave de profundidad, los presupuestos de streaming y la oclusión del jugador (`CoverMask`, `OcclusionFades`) viven en el motor isométrico, `iso_engine_core::scene_order` ([mod.md](../../../../../engine/crates/iso-engine-core/src/scene_order/mod.md), en inglés), y este módulo los reexporta: el juego los usa igual que antes, como `iso::scene_order`. Aquí solo queda lo propio de Armada.
+**Engine.** The depth key, the streaming budgets and the player's occlusion (`CoverMask`, `OcclusionFades`) live in the isometric engine, `iso_engine_core::scene_order` ([mod.md](../../../../../engine/crates/iso-engine-core/src/scene_order/mod.md)), and this module re-exports them: the game uses them as before, as `iso::scene_order`. Only what belongs to Armada stays here.
 
-## Catálogo de API pública
+## Public API
 
-Este catálogo documenta las funciones, métodos y constantes exportados por este dominio. Incluye la firma y un enlace a la implementación; los helpers privados se mantienen junto a su código porque no forman parte del contrato estable.
+The functions, methods and constants this domain exports, with their signature and a link to the implementation. Private helpers are documented next to their code, because they are not part of the stable contract.
 
 ### `frame_selection.rs`
 
-#### Funciones y métodos
+#### Functions and methods
 
-- [`select_player_frame`](frame_selection.rs) — Elige la hoja y la columna con prioridad de nadar, trepar, el mortal, saltar, recolectar, idle y caminar. Recolectando, [`GatherInput`](frame_selection.rs) da la hoja del golpe (`PlayerSheet::Gather`) en la columna de la parte del golpe hecha (`swing`, de 0 a 1). En el agua manda [`SwimInput`](frame_selection.rs): la hoja de nado, con la columna de flotar, la del crol o la de bucear. En el aire, [`FlipInput`](frame_selection.rs) manda sobre las poses de salto: la hoja del mortal, en la columna que marca la parte del giro hecha.
-  - Firma: `pub fn select_player_frame(input: PlayerFrameInput) -> PlayerFrame {`
+- [`select_player_frame`](frame_selection.rs) — Picks the sheet and the column with the priority swim, climb, flip, jump, gather, idle and walk. When gathering, [`GatherInput`](frame_selection.rs) gives the sheet of the blow (`PlayerSheet::Gather`) at the column of the share of the blow done (`swing`, from 0 to 1). In the water [`SwimInput`](frame_selection.rs) rules: the swimming sheet, with the column of floating, that of the crawl or that of diving. In the air, [`FlipInput`](frame_selection.rs) wins over the jumping poses: the flip's sheet, at the column marked by the share of the turn done.
+  - Signature: `pub fn select_player_frame(input: PlayerFrameInput) -> PlayerFrame {`
 
 ### `poses.rs`
 
-#### Funciones y métodos
+#### Functions and methods
 
-- [`jump_pose`](poses.rs) — Pose de salto para `phase` según la tabla `poses` (o `None` si no hay).
-  - Firma: `pub fn jump_pose(phase: JumpPhase, poses: JumpPoses) -> Option<i32> {`
+- [`jump_pose`](poses.rs) — Jump pose for `phase` by the `poses` table (or `None` when there is none).
+  - Signature: `pub fn jump_pose(phase: JumpPhase, poses: JumpPoses) -> Option<i32> {`
 
-- [`climb_pose`](poses.rs) — Secciones de igual longitud de un ascenso, limitadas a sus columnas primera y última.
-  - Firma: `pub fn climb_pose(progress: f64, frames: i32) -> i32 {`
+- [`climb_pose`](poses.rs) — Equal-length sections of a climb, clamped to its first and last columns.
+  - Signature: `pub fn climb_pose(progress: f64, frames: i32) -> i32 {`
 
-- [`idle_pose`](poses.rs) — Columna de reposo tras milisegundos reales transcurridos, en bucle una vez por periodo.
-  - Firma: `pub fn idle_pose(ms: f64, frames: i32, period: f64) -> i32 {`
+- [`idle_pose`](poses.rs) — Idle column after real elapsed milliseconds, looping once per period.
+  - Signature: `pub fn idle_pose(ms: f64, frames: i32, period: f64) -> i32 {`
 
-- [`walk_pose`](poses.rs) — Columna de caminar por distancia, incluido el pedaleo hacia atrás; cero es estar de pie.
-  - Firma: `pub fn walk_pose(distance: f64, frames: i32, stride: f64) -> i32 {`
+- [`walk_pose`](poses.rs) — Walk column by distance, including backwards pedalling; zero is standing.
+  - Signature: `pub fn walk_pose(distance: f64, frames: i32, stride: f64) -> i32 {`
 
-- [`swim_pose`](poses.rs) — Columna de nado por distancia nadada: un ciclo del crol cada `stride` columnas, repartido entre las columnas que hay desde flotar (la primera) hasta bucear (la última).
-  - Firma: `pub fn swim_pose(distance: f64, columns: i32, stride: f64) -> i32 {`
+- [`swim_pose`](poses.rs) — Swimming column by distance swum: one crawl cycle every `stride` columns, shared out among the columns between floating (the first) and diving (the last).
+  - Signature: `pub fn swim_pose(distance: f64, columns: i32, stride: f64) -> i32 {`
 
-- [`swim_dive_pose`](poses.rs) — La columna con la que se dibuja a quien está bajo la superficie: la última de la hoja.
-  - Firma: `pub fn swim_dive_pose(columns: i32) -> i32 {`
+- [`swim_dive_pose`](poses.rs) — The column a swimmer under the surface is drawn with: the last one of the sheet.
+  - Signature: `pub fn swim_dive_pose(columns: i32) -> i32 {`
 
-- [`flip_pose`](poses.rs) — Columna del mortal por la parte del giro hecha, de `0.0` a `1.0`: las columnas de la hoja son los pasos iguales de una vuelta entera.
-  - Firma: `pub fn flip_pose(turned: f64, columns: i32) -> i32 {`
+- [`flip_pose`](poses.rs) — Flip column by the share of the turn done, from `0.0` to `1.0`: the sheet's columns are the equal steps of a whole turn.
+  - Signature: `pub fn flip_pose(turned: f64, columns: i32) -> i32 {`
 
-#### Constantes
+#### Constants
 
-- [`SWIM_FLOAT_POSE`](poses.rs) — La columna de la hoja de nado en la que la figura se mantiene a flote: la primera.
-  - Declaración: `pub const SWIM_FLOAT_POSE: i32 = 0;`
+- [`SWIM_FLOAT_POSE`](poses.rs) — The column of the swim sheet the figure treads water in: the first one.
+  - Declaration: `pub const SWIM_FLOAT_POSE: i32 = 0;`
