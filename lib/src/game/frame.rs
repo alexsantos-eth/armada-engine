@@ -21,9 +21,9 @@ use crate::game::config::{
 use crate::game::ground::ChunkGround;
 use crate::game::scene::frame_projection;
 use crate::game::state::Game;
-use crate::rendering::depth_of_field::DepthFrame;
 use crate::save::{restore_discovered_from_archive, save_archive, sync_manager_to_archive};
 use crate::services::MacroquadInput;
+use iso_engine::presentation::DepthFrame;
 
 /// Ticks to simulate this frame, saturating rather than wrapping at the top of `u32`.
 fn frame_ticks(consumed: u64) -> u32 {

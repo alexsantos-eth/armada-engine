@@ -3,6 +3,8 @@ use iso::projection::ProjectionConfig;
 use crate::assets::sprites::SpriteDraw;
 use crate::effects::fire::{FireSpot, VoxelAt, colour, fade, push_spark, sort_key};
 
+/// Blocks above the player's feet the wisp floats around: about its head.
+pub const WISP_HEAD: f64 = 0.45;
 /// Sparks alive at once.
 pub const MAX_SPARKS: usize = 120;
 /// How much of a campfire's light the wisp throws at rest.

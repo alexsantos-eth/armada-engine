@@ -283,7 +283,7 @@ pub(crate) fn submerged_halves(
             .into_iter()
             .map(move |band| {
                 let mut draw = SpriteDraw::band(key, texture, frame, layout, Some(band));
-                draw.focus = Focus::Player;
+                draw.focus = Focus::Subject;
                 if top { draw } else { draw.tinted_by(tint) }
             })
     };
@@ -1427,7 +1427,7 @@ impl Game {
                     (None, true) => SpriteDraw::whole(key, texture, frame, layout),
                     _ => SpriteDraw::leaning(key, texture, frame, quad, shade.clone()),
                 };
-                sprite.focus = Focus::Player;
+                sprite.focus = Focus::Subject;
                 if let Some(depth) = self.player.swim.as_ref().map(|swim| swim.depth) {
                     self.draws.extend(submerged_halves(
                         key,
@@ -1486,7 +1486,7 @@ impl Game {
                             shade.clone(),
                         ),
                     };
-                    sprite.focus = Focus::Player;
+                    sprite.focus = Focus::Subject;
                     self.draws.push(sprite);
                 }
             }
@@ -2016,7 +2016,7 @@ impl Game {
             crate::effects::wisp::Anchor {
                 x: rp.x,
                 y: rp.y,
-                head: rp.elevation + rp.height + crate::lighting::fire_light::WISP_HEAD,
+                head: rp.elevation + rp.height + crate::effects::wisp::WISP_HEAD,
             },
         );
         self.lit_fires.push(self.wisp.lamp());
@@ -2024,7 +2024,7 @@ impl Game {
 
     /// The fires that light the view and the entities that can take their shadows.
     fn collect_light_sources(&mut self, view: &FrameView) {
-        use crate::lighting::fire_light::near_view;
+        use iso_engine::lights::{LampConfig, near_view};
         self.lit_fires.clear();
         self.fire_casters.clear();
         let mut chunks = view.culled.clone();
@@ -2044,7 +2044,7 @@ impl Game {
         let projection = view.projection;
         self.float_wisp(view);
         let screen = (f64::from(screen_width()), f64::from(screen_height()));
-        let margin = crate::lighting::fire_light::LIGHT_MARGIN_TILES * projection.tile_width;
+        let margin = LampConfig::DEFAULT.margin * projection.tile_width;
         for coord in chunks {
             let Some(entities) = self.manager.entities_chunk(coord) else {
                 continue;
@@ -2067,9 +2067,7 @@ impl Game {
                     continue;
                 }
                 if entity.fire() || flame.is_some() {
-                    let lift = flame.map_or(0.0, |height| {
-                        height - crate::lighting::fire_light::FIRE_LIGHT_HEIGHT
-                    });
+                    let lift = flame.map_or(0.0, |height| height - LampConfig::DEFAULT.height);
                     self.lit_fires.push(FireSpot {
                         x,
                         y,
@@ -2110,10 +2108,7 @@ impl Game {
                     * if spot.steady {
                         1.0
                     } else {
-                        crate::lighting::fire_light::flicker(
-                            self.wind_ms,
-                            crate::effects::fire::spot_phase(spot),
-                        )
+                        iso_engine::lights::LampConfig::DEFAULT.flicker(self.wind_ms, spot.phase())
                     },
             })
             .collect();

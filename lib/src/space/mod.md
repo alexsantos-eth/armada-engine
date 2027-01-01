@@ -16,7 +16,7 @@ The ship is drawn at `SHIP_SCALE` 0.184 (a quarter of the screen's width from th
 
 Scripted runs with `space` (see [`src/testbed/`](../testbed/mod.md)) drive the session with `stage`, `set_touch` and `update_with`, and read its `report`.
 
-The loading screen reuses the planet: `backdrop.rs` (`PlanetBackdrop`) draws the nebula (`nebula.rs`), a violet halo behind and the planet (`planet_home`, without clouds) tilted and turning, with light of its own (`lighting`: white, a faint violet fill and a strong violet rim all around the outline), into a `RenderTarget` with depth the size of the screen, and paints it with an alpha (1 while loading, that of the fade afterwards). It sets the capacity of Macroquad's draw calls to `BASE_VERTICES`/`BASE_INDICES` (what the pieces of the mesh need), which is also what `loops::space_loop` restores on landing.
+The loading screen reuses the planet: `backdrop.rs` (`PlanetBackdrop`), on a canvas as large as the engine's targets (`iso_engine::presentation::render_target_size`), draws the nebula (`nebula.rs`), a violet halo behind and the planet (`planet_home`, without clouds) tilted and turning, with light of its own (`lighting`: white, a faint violet fill and a strong violet rim all around the outline), into a `RenderTarget` with depth the size of the screen, and paints it with an alpha (1 while loading, that of the fade afterwards). It sets the capacity of Macroquad's draw calls to `BASE_VERTICES`/`BASE_INDICES` (what the pieces of the mesh need), which is also what `loops::space_loop` restores on landing.
 
 Keys are read by actions of [`controls`](../controls/mod.md) (`controls::pressed`, `controls::down`), never by `KeyCode`; the ones this document names are the default ones.
 

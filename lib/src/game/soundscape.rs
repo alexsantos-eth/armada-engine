@@ -8,7 +8,7 @@ use iso::services::soundscape::{
 use iso::services::{AmbientLoop, AudioService, BIRD_CALLS, SoundEvent};
 
 use crate::effects::emitters::{EffectSpot, geyser_burst};
-use crate::effects::fire::{FireSpot, spot_phase};
+use crate::effects::fire::FireSpot;
 use crate::game::soundscape_ground::{nearest_water, on_cricket_ground, trees_in_hearing};
 use crate::game::state::Game;
 
@@ -28,7 +28,7 @@ pub(crate) fn geyser_level_at(listener: GridPoint, effects: &[EffectSpot], time_
             .filter(|spot| spot.kind == EntityEffect::Geyser)
             .map(|spot| {
                 let gain = distance_gain(distance(point_of(&spot.at), listener));
-                geyser_level(gain, geyser_burst(time_ms, spot_phase(&spot.at)))
+                geyser_level(gain, geyser_burst(time_ms, spot.at.phase()))
             }),
     )
 }

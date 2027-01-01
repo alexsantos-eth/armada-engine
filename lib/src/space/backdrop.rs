@@ -103,7 +103,7 @@ struct Canvas {
 }
 
 fn canvas(width: f32, height: f32) -> Canvas {
-    let size = crate::rendering::render_target::render_target_size(width, height);
+    let size = iso_engine::presentation::render_target_size(width, height);
     let target = render_target_ex(
         size.0,
         size.1,
@@ -166,7 +166,7 @@ impl PlanetBackdrop {
     fn render(&self, width: f32, height: f32, seconds: f64) -> RenderTarget {
         let target = {
             let mut canvas = self.canvas.borrow_mut();
-            let size = crate::rendering::render_target::render_target_size(width, height);
+            let size = iso_engine::presentation::render_target_size(width, height);
             if canvas.size != size {
                 *canvas = self::canvas(width, height);
             }

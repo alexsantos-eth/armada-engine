@@ -53,7 +53,7 @@ Macroquad (and Miniquad underneath) is the base of the client; it does not bring
 - Macroquad is only used in `iso-core`; the domain (`iso`) does not know it exists. `cargo build -p iso` compiles without anything graphical.
 - The ticker sets the frames, but the engine advances with its own fixed-step clock (`simulation`), fed with the frame's real time; never the other way round.
 - The hot parts of the render (drawing depth, clipping bands, baked shadows) live in `iso::scene_order` or in the client, **not** in Macroquad; Macroquad only runs the batch.
-- Measure before optimising: `?perf`/`src/perf` give frame_log; atlas and shadows have their budgets (`BAKE_BUDGET_MS`), checkable with fake scenes.
+- Measure before optimising: `?perf`/`iso_engine::perf` give the frame log; atlas and shadows have their budgets (`BAKE_BUDGET_MS`), checkable with fake scenes.
 - Do not bring new dependencies into `iso` to save yourself 20 lines in the client: the domain is portable; the client is where the platform lives.
 
 ## Audit list

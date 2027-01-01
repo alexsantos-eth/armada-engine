@@ -45,7 +45,7 @@ A village zone multiplies the weight of each blueprint in its columns (a `0` tak
 
 ## Cost
 
-A 32 × 32 chunk has 1024 cells, and each one keeps a set of possibilities bounded by the catalog. One pass per chunk on discovery is cheap; before optimising anything, measure with `src/perf`.
+A 32 × 32 chunk has 1024 cells, and each one keeps a set of possibilities bounded by the catalog. One pass per chunk on discovery is cheap; before optimising anything, measure with `iso_engine::perf`.
 
 ## Outside the design
 

@@ -5,13 +5,14 @@ use iso::assets::{
 use iso::lighting::ShadeGrid;
 use iso::player::VoxelFaces;
 use iso::projection::ScreenPoint;
-use iso::scene_order::{CoverMask, DrawKey, LengthAxis, compare_draw_keys, get_draw_depth};
+pub use iso::scene_order::{CoverMask, DrawKey, compare_draw_keys, ground_key, scene_key};
+use iso_engine::lights::{GlowMaterial, depth_span};
+pub use iso_engine::presentation::Focus;
+use iso_engine::presentation::{DepthFrame, DepthMap, DepthStamp};
 use macroquad::prelude::*;
 use std::collections::HashMap;
 use std::rc::Rc;
 
-use crate::rendering::depth_of_field::{DepthFrame, DepthStamp};
-use crate::rendering::glow_material::{GlowMaterial, span_of};
 use crate::rendering::scene_material::{Veil, vertex};
 
 /// The shared atlas, which is the texture of everything that is not a sheet of player poses.
@@ -644,7 +645,7 @@ impl SpriteAtlas {
     }
 
     /// Aims the glow material at this frame's `depth_map`.
-    pub fn aim_glow(&mut self, depth_map: &Texture2D, frame: &DepthFrame) -> bool {
+    pub fn aim_glow(&mut self, depth_map: &DepthMap, frame: &DepthFrame) -> bool {
         self.glow_aimed = self.glow_material.is_some();
         self.glow_frame = Some(*frame);
         if let Some(material) = &self.glow_material {
@@ -669,7 +670,7 @@ impl SpriteAtlas {
         }
         let frame = self.glow_frame.expect("checked above");
         let flat = matches!(draw.focus, Focus::Surface { .. });
-        self.glow_span = Some(span_of(frame.stamp(draw.key, draw.focus), flat));
+        self.glow_span = Some(depth_span(frame.stamp(draw.key, draw.focus), flat));
         self.draw_glow(quads, colour);
         self.glow_span = None;
     }
@@ -683,9 +684,9 @@ impl SpriteAtlas {
         self.glow_bound = wanted;
         if let Some(material) = &self.glow_material {
             if wanted {
-                material.bind();
+                material.begin();
             } else {
-                material.release();
+                material.end();
             }
         }
     }
@@ -1321,19 +1322,6 @@ pub struct SpriteDraw {
     pub kind: DrawKind,
 }
 
-/// How the depth-of-field pass places a draw in depth, so the blur follows the isometric depth.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub enum Focus {
-    /// Something upright on its cell (an entity or a building's band): the whole artwork reads at its key's depth.
-    Standing,
-    /// A band of something standing on several cells: the whole thing reads at `depth`.
-    Spanning { depth: f64 },
-    /// A player sprite whose visible pixels always bypass the depth blur.
-    Player,
-    /// A block of terrain whose column's top face is at `top`.
-    Surface { top: f64 },
-}
-
 impl SpriteDraw {
     /// A sprite drawn whole, which is everything standing on a single cell.
     pub fn whole(key: DrawKey, texture: usize, frame: SpriteFrame, layout: SpriteLayout) -> Self {
@@ -1828,7 +1816,7 @@ pub fn draw_depth(atlas: &mut SpriteAtlas, draws: &[SpriteDraw], frame: &DepthFr
                 layout,
                 shade,
                 ..
-            } if draw.focus == Focus::Player => {
+            } if draw.focus == Focus::Subject => {
                 atlas.draw_shaded(*texture, *frame, *layout, (shade.as_ref(), WHITE), plain);
             }
             DrawKind::Sprite {
@@ -1903,7 +1891,7 @@ fn draw_queue(atlas: &mut SpriteAtlas, draws: &mut [SpriteDraw], dithered: bool)
                 tint,
                 opacity,
             } => {
-                if *opacity < 1.0 || draw.focus == Focus::Player {
+                if *opacity < 1.0 || draw.focus == Focus::Subject {
                     atlas.draw_veiled(
                         *texture,
                         *frame,
@@ -2044,30 +2032,6 @@ fn draw_queue(atlas: &mut SpriteAtlas, draws: &mut [SpriteDraw], dithered: bool)
         }
     }
     atlas.glow_run(false);
-}
-
-/// Depth key of something standing on the cell whose centre is `(x, y)`, at `elevation`.
-pub fn scene_key(x: f64, y: f64, elevation: f64, layer: i32, tile_height: f64) -> DrawKey {
-    DrawKey {
-        depth: get_draw_depth(
-            -(tile_height / 2.0) * (x + y),
-            elevation,
-            x,
-            tile_height,
-            0,
-            LengthAxis::X,
-        ),
-        layer,
-    }
-}
-
-/// Depth key of a cell's surface: the terrain itself, and what is painted onto it — a baked shadow.
-pub fn ground_key(x: f64, y: f64, elevation: f64, layer: i32, tile_height: f64) -> DrawKey {
-    let key = scene_key(x, y, elevation, layer, tile_height);
-    DrawKey {
-        depth: key.depth - tile_height / 2.0,
-        ..key
-    }
 }
 
 #[cfg(test)]

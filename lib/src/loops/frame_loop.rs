@@ -1,4 +1,7 @@
 use iso::services::AudioService;
+use iso_engine::lights::{Lamp, LampConfig, LightView};
+use iso_engine::perf::FrameSample;
+use iso_engine::presentation::{BlurFade, FrameLook, GradeTransition};
 use macroquad::prelude::*;
 
 use crate::assets::sprites::{draw_depth, draw_sorted};
@@ -7,7 +10,6 @@ use crate::controls::{self, Action};
 use crate::game::Game;
 use crate::gui::{Route, draw_hud, push_hud_update};
 use crate::loops::clock::{FrameClock, frame_timestamp_seconds};
-use crate::perf::FrameSample;
 
 /// Whether the mouse or a finger is down on the HUD's action button.
 fn action_pressed(layout: &crate::ui::HudLayout) -> bool {
@@ -68,8 +70,9 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
         .as_ref()
         .map(crate::lighting::shadow_view::ShadowScene::phase)
         .unwrap_or_else(|| iso::lighting::phase_at(game.clock.tick));
-    let mut grade_transition = crate::rendering::grade::GradeTransition::new(
+    let mut grade_transition = GradeTransition::with_seconds(
         crate::rendering::grade::grade_for(initial_phase),
+        crate::game::config::PHASE_TRANSITION_SECONDS,
     );
     let mut clock = FrameClock::new();
     loop {
@@ -99,8 +102,8 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
 
         let width = screen_width();
         let height = screen_height();
-        game.fire_response = crate::lighting::fire_light::light_response(&grade);
-        game.night_share = crate::lighting::fire_light::night_share(&grade);
+        game.fire_response = LampConfig::DEFAULT.response(&grade);
+        game.night_share = crate::rendering::grade::night_share(&grade);
 
         game.scene_target.resize(width, height);
         game.depth_target.resize(width, height);
@@ -109,21 +112,20 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
         clear_background(Color::from_rgba(21, 29, 42, 255));
         let stats = game.collect_scene(&view);
 
-        let lamps_of = |spots: &[crate::effects::fire::FireSpot], most: usize| {
-            crate::lighting::fire_light::fire_lights(
+        let lamps_of = |spots: &[crate::effects::fire::FireSpot], max: usize| {
+            LampConfig {
+                max,
+                ..LampConfig::DEFAULT
+            }
+            .lamps(
                 spots,
                 game.wind_ms,
                 view.projection,
                 game.fire_response,
-                (width / 2.0, height / 2.0),
                 (width, height),
-                most,
             )
         };
-        let mut lamps = lamps_of(
-            &game.lit_fires,
-            crate::lighting::fire_light::MAX_FIRE_LIGHTS,
-        );
+        let mut lamps = lamps_of(&game.lit_fires, LampConfig::DEFAULT.max);
         lamps.extend(lamps_of(
             &game.fight_lamps(&view),
             crate::combat::fx::FIGHT_LAMPS,
@@ -133,14 +135,16 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
             view.projection,
             game.night_share,
         );
-        let tile = (
-            view.projection.tile_width as f32,
-            view.projection.tile_height as f32,
-        );
+        let light_view = LightView {
+            screen: (width, height),
+            tile: (
+                view.projection.tile_width as f32,
+                view.projection.tile_height as f32,
+            ),
+        };
         if let Some(material) = game.material.as_ref() {
-            let shaping = crate::lighting::fire_light::at_night(&lamps, game.night_share);
-            game.fire_map
-                .paint_aim((&shaping, &panes), (width, height), tile);
+            let shaping = Lamp::dimmed(&lamps, game.night_share);
+            game.fire_map.paint_aim(&shaping, &panes, light_view);
             material.set_light(
                 (grade.sun, game.night_share),
                 (grade.relief, grade.shade),
@@ -166,7 +170,7 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
         }
 
         game.fire_map
-            .paint_glow((&lamps, &panes), (width, height), tile, game.fire_response);
+            .paint_glow(&lamps, &panes, light_view, game.fire_response);
 
         let after_collect = get_time();
         draw_sorted(&mut game.atlas, game.material.as_ref(), &mut game.draws);
@@ -187,8 +191,8 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
             game.depth_target.end();
         }
         game.menu_blur = match game.intro.filter(|intro| intro.blur_share() > 0.0) {
-            Some(intro) => crate::rendering::backdrop::MENU_BLUR_PX * intro.blur_share(),
-            None => crate::rendering::backdrop::fade(
+            Some(intro) => BlurFade::DEFAULT.radius * intro.blur_share(),
+            None => BlurFade::DEFAULT.step(
                 game.menu_blur,
                 game.menu_open() || game.mode_choice.is_some(),
                 frame_ms,
@@ -203,22 +207,28 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
             !queue.is_empty()
         };
         if glow_on {
-            game.atlas
-                .aim_glow(game.depth_target.texture(), &view.depth);
+            game.atlas.aim_glow(&game.depth_target, &view.depth);
             game.glow_target.begin();
             draw_sorted(&mut game.atlas, None, &mut game.glow_queue);
             game.atlas.release_glow();
         }
+        if let Some(material) = &game.grade {
+            material.set_effect(
+                crate::rendering::ailment_lens::AILS,
+                Vec4::from_array(game.combat.feeling.lens()),
+            );
+        }
+        let lit = !lamps.is_empty() || !panes.is_empty();
         game.scene_target.present(
             game.grade.as_ref(),
-            &grade,
-            (
-                game.depth_target.texture(),
-                (view.depth.focus(), view.depth.haze_focus()),
-            ),
-            (game.glow_target.texture(), glow_on),
-            (game.menu_blur, game.combat.feeling.lens()),
-            (&game.fire_map, !lamps.is_empty() || !panes.is_empty()),
+            &FrameLook {
+                grade,
+                night: game.night_share,
+                depth: Some((&game.depth_target, &view.depth)),
+                glow: glow_on.then_some(&game.glow_target),
+                lamps: lit.then_some(&game.fire_map),
+                blur: game.menu_blur,
+            },
         );
         if !game.emissive.is_empty() {
             if !glow_on {
@@ -234,7 +244,7 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
             crate::ui::draw_market_marks(skin, &game.market_marks, game.clay_hud.clock_ms);
         }
         if game.intro.is_none() && game.mode_choice.is_none() {
-            crate::ui::draw_scrim(game.menu_blur, crate::rendering::backdrop::MENU_BLUR_PX);
+            crate::ui::draw_scrim(game.menu_blur, BlurFade::DEFAULT.radius);
         }
         let picked = std::mem::take(&mut game.pending_gains);
         let mut stick_tool = None;

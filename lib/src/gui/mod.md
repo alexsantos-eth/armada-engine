@@ -82,7 +82,7 @@ This catalog documents the functions, methods and constants this domain exports.
 
 #### Internal functions
 
-- [`Readout`](hud.rs) — The data of the world's readout line, with the clock's time already formatted as `HH:MM`. `fps` is that of the performance window (`PerfLog::fps`), not macroquad's instant reciprocal, which a hitch sends wild.
+- [`Readout`](hud.rs) — The data of the world's readout line, with the clock's time already formatted as `HH:MM`. `fps` is that of the performance window (`iso_engine::perf::PerfLog::fps`), not macroquad's instant reciprocal, which a hitch sends wild.
   - Declaration: `struct Readout<'a> { x: f64, y: f64, elevation: i32, motion: &'a str, chunks: usize, clock: &'a str, fps: f64, frame_ms: f64, }`
 
 - [`world_readout_line`](hud.rs) — The world's readout line: position, elevation, movement, chunks, time of the world's clock and cost of the frame. Tested in `hud.test.rs`.

@@ -36,7 +36,7 @@ When writing, reviewing or refactoring **any Rust code** (`.rs`, `Cargo.toml`, b
 
 ## Architecture
 
-Two crates, in `lib/`, over the isometric engine (`engine/`, a submodule of the repo `iso-engine`; `git submodule update --init` before compiling). `iso` re-exports the engine: `grid`, `paths`, `projection`, `simulation`, `det_math`, `water` and almost all of `terrain`, `lighting`, `scene_order`, `assets` and `camera` live in `engine/crates/iso-engine-core`. A change there goes in a PR of `iso-engine`, and then the submodule is moved here; to adjust a value from the game, its `…Config` is used.
+Two crates, in `lib/`, over the isometric engine (`engine/`, a submodule of the repo `iso-engine`; `git submodule update --init` before compiling). `iso` re-exports the engine: `grid`, `paths`, `projection`, `simulation`, `det_math`, `water` and almost all of `terrain`, `lighting`, `scene_order`, `assets` and `camera` live in `engine/crates/iso-engine-core`. The client also uses `iso_engine` (`engine/crates/iso-engine`), which draws: the last pass over the scene (`presentation`), lamps and windows (`lights`), and the tests with OpenGL (`gpu`). A change there goes in a PR of `iso-engine`, and then the submodule is moved here; to adjust a value from the game, its `…Config` is used.
 
 ```text
 lib/
@@ -115,7 +115,7 @@ Key contracts (the detail is in the matching `mod.md`):
    ```
 
    `SDKROOT` is only needed on macOS when the Command Line Tools SDK is broken (`scripts/run-native.sh`, `build-atlas.sh` and `build-web.sh` select it by themselves); on other systems, run plain `cargo`. `bash scripts/build-web.sh` covers the WASM build. When the change bumps the version (see Versioning), sync the lockfile first with `cargo check`; otherwise `--locked` will fail because `iso-core` is out of step.
-5. For a visual review, invoke **`armada-visual-check`**: write a `scene.json`, run it (`lib/scripts/run-scene.sh`, or `xvfb-run` without a screen) and look at the screenshots and the `report.json`. To play it by hand, `lib/scripts/run-native.sh`. The per-frame budget is looked at with `src/perf` (frame_log).
+5. For a visual review, invoke **`armada-visual-check`**: write a `scene.json`, run it (`lib/scripts/run-scene.sh`, or `xvfb-run` without a screen) and look at the screenshots and the `report.json`. To play it by hand, `lib/scripts/run-native.sh`. The per-frame budget is looked at with `iso_engine::perf` (`PerfLog`).
 6. Update the documentation in the same change (see below) and, when the change moves structure, contracts, scripts or the versioning policy, update the affected skill in the same change (see Versioning).
 7. **Invoke `armada-core-review`** to audit the core after your change. That skill may fix deficiencies, record debt in `lib/docs/CORE_REVIEW.md` and propose an update of this skill; include its report in your final answer.
 

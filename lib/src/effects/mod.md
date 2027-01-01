@@ -55,7 +55,7 @@ Births happen in a disc of `SPAWN_RADIUS` (15) columns around the player; a part
 
 Flames, sparks and smoke of the entities with `asset.fire` (the campfire). The same contract as the ambient particles: real time, voxels with `ENTITY_LAYER`, nothing is saved.
 
-- [`FireSpot`](fire.rs) — A fire burning on a column: its cell centre in columns and the ground under it in blocks.
+- [`FireSpot`](fire.rs) — The engine's `LampSpot`, whose `phase` tells one flame's flicker from another's. A fire burning on a column: its cell centre in columns and the ground under it in blocks.
 - [`Fire::new(seed: u64)`](fire.rs) / `Fire::default()` — the empty pool.
 - [`Fire::live(&self) -> usize`](fire.rs) — How many sparks and wisps are in the air.
 - [`Fire::update(&mut self, elapsed_ms: f64, spots: &[FireSpot])`](fire.rs) — ages, drops and throws sparks (4.5/s) and smoke (2.4/s) per fire.
@@ -107,7 +107,7 @@ Light of the lit windows and doors of buildings, only at night (`night_share`): 
 
 ### `soft_glow.rs` and the fireflies
 
-Night light without a shape of its own, drawn in the emissive pass (over the grade, so the night tint does not put it out) and hidden pixel by pixel by what is drawn in front (`rendering::glow_material`).
+Night light without a shape of its own, drawn in the emissive pass (over the grade, so the night tint does not put it out) and hidden pixel by pixel by what is drawn in front (`iso_engine::lights::GlowMaterial`).
 
 - [`soft_glow::spot`](soft_glow.rs) — The quads of a spot of light at `centre` on screen, `radii` wide and tall, opaque at `alpha` in the middle.
 - Fireflies (`ambient.rs`): a pale green halo with a bright blinking point, not a voxel tinted by the grade; at dusk they glow at 40%.
@@ -225,6 +225,7 @@ The shape is the same as always (Alex, 2026-12-20: they did not like the stylise
   - Signature: `pub fn new(seed: u64) -> Self {`
 - [`Wisp::lamp`](wisp.rs) — The lamp it is: constant, with no pulse and no boost when it darts.
   - Signature: `pub fn lamp(&self) -> FireSpot {`
+- [`WISP_HEAD`](wisp.rs) — Blocks above the player's feet the wisp floats around: about its head.
 - [`Wisp::send`](wisp.rs), [`Hunt`](wisp.rs) — Sends the flame to fight at a point in the air, with the heat that grows on hitting, or lets it go back to the shoulder.
 - [`Wisp::update`](wisp.rs) — Moves the wisp and its sparks by `elapsed_ms` of real time, chasing `anchor`.
   - Signature: `pub fn update(&mut self, elapsed_ms: f64, anchor: Anchor) {`

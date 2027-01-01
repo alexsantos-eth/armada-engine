@@ -27,5 +27,8 @@ fn every_wave_closes_when_the_clock_starts_over() {
 
 #[test]
 fn it_declares_the_uniform_it_reads() {
-    assert!(AILMENT_GLSL.contains(&format!("uniform vec4 {AILS};")));
+    let effect = effect();
+    assert!(effect.glsl.contains(&format!("uniform vec4 {AILS};")));
+    assert_eq!(effect.uniforms.len(), 1);
+    assert_eq!(effect.uniforms[0].name, AILS);
 }

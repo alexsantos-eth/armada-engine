@@ -1,12 +1,8 @@
 use super::*;
-use crate::rendering::depth_of_field::{DepthMaterial, DepthTarget};
-use crate::rendering::fire_map::FireMap;
-use crate::rendering::glow_material::{GlowMaterial, GlowTarget};
-use crate::rendering::grade::{GradeMaterial, grade_for};
-use crate::rendering::render_target::SceneTarget;
 use crate::rendering::scene_material::SceneMaterial;
-use futures::FutureExt;
-use iso::lighting::BakePhase;
+use iso_engine::gpu::check;
+use iso_engine::presentation::{FrameLook, GradeConfig, GradeMaterial, SceneTarget};
+use macroquad::prelude::*;
 
 fn one_pixel(color: [u8; 4]) -> Texture2D {
     Texture2D::from_rgba8(1, 1, &color)
@@ -14,58 +10,38 @@ fn one_pixel(color: [u8; 4]) -> Texture2D {
 
 async fn every_shader_compiles() {
     SceneMaterial::load(&one_pixel([0; 4])).expect("scene");
-    GradeMaterial::load().expect("grade");
-    DepthMaterial::load().expect("depth");
-    GlowMaterial::load().expect("glow");
+    GradeMaterial::load(
+        GradeConfig::DEFAULT,
+        &crate::rendering::ailment_lens::effect(),
+    )
+    .expect("grade");
 }
 
-async fn the_scene_target_keeps_what_is_drawn_in_it() {
-    let scene = SceneTarget::new(screen_width(), screen_height());
-    scene.begin();
-    clear_background(Color::new(0.0, 0.0, 0.0, 1.0));
-    draw_rectangle(
-        0.0,
-        0.0,
-        screen_width(),
-        screen_height(),
-        Color::new(1.0, 0.0, 0.0, 1.0),
-    );
-    let depth = DepthTarget::new(screen_width(), screen_height());
-    let glow = GlowTarget::new(screen_width(), screen_height());
-    scene.present(
-        None,
-        &grade_for(BakePhase::Day),
-        (depth.texture(), (0.0, 0.0)),
-        (glow.texture(), false),
-        (0.0, [0.0; 4]),
-        (&FireMap::new(), false),
-    );
-    let frame = get_screen_data();
-    assert_eq!(
-        frame.get_image_data()[100 * frame.width() + 100],
-        [255, 0, 0, 255]
-    );
-}
-
-async fn presenting_through_the_grade_draws_an_opaque_frame() {
-    let scene = SceneTarget::new(screen_width(), screen_height());
-    scene.begin();
-    clear_background(Color::new(0.5, 0.5, 0.5, 1.0));
-    let grade = GradeMaterial::load().expect("grade");
-    let depth = DepthTarget::new(screen_width(), screen_height());
-    let glow = GlowTarget::new(screen_width(), screen_height());
-    scene.present(
-        Some(&grade),
-        &grade_for(BakePhase::Day),
-        (depth.texture(), (0.0, 0.0)),
-        (glow.texture(), false),
-        (0.0, [0.0; 4]),
-        (&FireMap::new(), false),
-    );
-    let frame = get_screen_data();
-    let pixel = frame.get_image_data()[100 * frame.width() + 100];
-    assert_eq!(pixel[3], 255);
-    assert!(pixel[0] > 0 && pixel[1] > 0 && pixel[2] > 0, "{pixel:?}");
+/// A daze waves the view but keeps a flat scene flat, and a burn lights its edges up.
+async fn an_ailment_shows_only_when_it_is_felt() {
+    let grade = Box::leak(Box::new(
+        GradeMaterial::load(
+            GradeConfig::DEFAULT,
+            &crate::rendering::ailment_lens::effect(),
+        )
+        .expect("grade"),
+    ));
+    let mut edges = Vec::new();
+    for burn in [0.0, 1.0] {
+        let scene = SceneTarget::new(screen_width(), screen_height());
+        scene.begin();
+        clear_background(Color::new(0.5, 0.5, 0.5, 1.0));
+        grade.set_effect(
+            crate::rendering::ailment_lens::AILS,
+            vec4(burn, 0.0, 1.0, 2.0),
+        );
+        scene.present(Some(grade), &FrameLook::default());
+        let frame = get_screen_data();
+        let middle = frame.get_pixel(frame.width() as u32 / 2, frame.height() as u32 / 2);
+        assert!((middle.r - 0.5).abs() < 0.01, "{middle:?}");
+        edges.push(frame.get_pixel(2, frame.height() as u32 / 2).r);
+    }
+    assert!(edges[1] > edges[0] + 0.05, "{edges:?}");
 }
 
 /// Plays the scene file `name` of `scenes/` end to end, as `--scene` does, writing into a
@@ -103,136 +79,115 @@ async fn every_scene_plays() {
 
 #[test]
 fn gpu_checks_run_on_a_real_opengl_context() {
-    run_suite(
+    SUITE.run(
         "rendering::gpu_check::tests::gpu_checks_run_on_a_real_opengl_context",
         &[
-            ("every shader compiles", || {
-                every_shader_compiles().boxed_local()
+            ("every shader compiles", || check(every_shader_compiles())),
+            ("an ailment shows only when it is felt", || {
+                check(an_ailment_shows_only_when_it_is_felt())
             }),
-            ("the scene target keeps what is drawn in it", || {
-                the_scene_target_keeps_what_is_drawn_in_it().boxed_local()
-            }),
-            ("presenting through the grade draws an opaque frame", || {
-                presenting_through_the_grade_draws_an_opaque_frame().boxed_local()
-            }),
-            ("every scene plays", || every_scene_plays().boxed_local()),
-            ("the spawn scene plays", || play("pr-spawn").boxed_local()),
-            ("the shop scene plays", || {
-                play("i18n-shop-es").boxed_local()
-            }),
-            ("the smithy scene plays", || play("pr-smithy").boxed_local()),
-            ("the pack scene plays", || play("pr-pack").boxed_local()),
-            ("the raid scene plays", || play("pr-raid").boxed_local()),
-            ("the raid feel scene plays", || {
-                play("pr-raid-feel").boxed_local()
-            }),
+            ("every scene plays", || check(every_scene_plays())),
+            ("the spawn scene plays", || check(play("pr-spawn"))),
+            ("the shop scene plays", || check(play("i18n-shop-es"))),
+            ("the smithy scene plays", || check(play("pr-smithy"))),
+            ("the pack scene plays", || check(play("pr-pack"))),
+            ("the raid scene plays", || check(play("pr-raid"))),
+            ("the raid feel scene plays", || check(play("pr-raid-feel"))),
             ("the raid arsenal scene plays", || {
-                play("pr-raid-arsenal").boxed_local()
+                check(play("pr-raid-arsenal"))
             }),
             ("the raid ailments scene plays", || {
-                play("pr-raid-ailments").boxed_local()
+                check(play("pr-raid-ailments"))
             }),
-            ("the placing scene plays", || {
-                play("pr-raid-placing").boxed_local()
-            }),
+            ("the placing scene plays", || check(play("pr-raid-placing"))),
             ("the free building scene plays", || {
-                play("pr-free-building").boxed_local()
+                check(play("pr-free-building"))
             }),
             ("the build shelves scene plays", || {
-                play("pr-build-shelves").boxed_local()
+                check(play("pr-build-shelves"))
             }),
             ("the first steps scene plays", || {
-                play("pr-first-steps").boxed_local()
+                check(play("pr-first-steps"))
             }),
             ("the touch guide scene plays", || {
-                play("pr-touch-guide").boxed_local()
+                check(play("pr-touch-guide"))
             }),
             ("the keys guide scene plays", || {
-                play("pr-keys-guide").boxed_local()
+                check(play("pr-keys-guide"))
             }),
             ("the owned buttons scene plays", || {
-                play("pr-owned-buttons").boxed_local()
+                check(play("pr-owned-buttons"))
             }),
             ("the ship haven scene plays", || {
-                play("pr-ship-haven").boxed_local()
+                check(play("pr-ship-haven"))
             }),
             ("the build news scene plays", || {
-                play("pr-build-news").boxed_local()
+                check(play("pr-build-news"))
             }),
             ("the raid trail scene plays", || {
-                play("pr-raid-trail").boxed_local()
+                check(play("pr-raid-trail"))
             }),
-            ("the raid camp scene plays", || {
-                play("pr-raid-camp").boxed_local()
-            }),
+            ("the raid camp scene plays", || check(play("pr-raid-camp"))),
             ("the loose items scene plays", || {
-                play("pr-loose-items").boxed_local()
+                check(play("pr-loose-items"))
             }),
             ("the raid menus scene plays", || {
-                play("pr-raid-menus").boxed_local()
+                check(play("pr-raid-menus"))
             }),
-            ("the minimap scene plays", || {
-                play("pr-minimap").boxed_local()
-            }),
-            ("the maker scene plays", || {
-                play("pr-maker-world").boxed_local()
-            }),
+            ("the minimap scene plays", || check(play("pr-minimap"))),
+            ("the maker scene plays", || check(play("pr-maker-world"))),
             ("the maker settings scene plays", || {
-                play("pr-maker-settings").boxed_local()
+                check(play("pr-maker-settings"))
             }),
             ("the space cruise scene plays", || {
-                play("pr-space-cruise").boxed_local()
+                check(play("pr-space-cruise"))
             }),
             ("the pr-campfire-light scene plays", || {
-                play("pr-campfire-light").boxed_local()
+                check(play("pr-campfire-light"))
             }),
-            ("the pr-harvest scene plays", || {
-                play("pr-harvest").boxed_local()
-            }),
+            ("the pr-harvest scene plays", || check(play("pr-harvest"))),
             ("the pr-loading-screen scene plays", || {
-                play("pr-loading-screen").boxed_local()
+                check(play("pr-loading-screen"))
             }),
-            ("the controls scene plays", || {
-                play("pr-controls").boxed_local()
-            }),
+            ("the controls scene plays", || check(play("pr-controls"))),
             ("the pr-intro-open scene plays", || {
-                play("pr-intro-open").boxed_local()
+                check(play("pr-intro-open"))
             }),
             ("the pr-space-touch scene plays", || {
-                play("pr-space-touch").boxed_local()
+                check(play("pr-space-touch"))
             }),
             ("the pr-space-gate scene plays", || {
-                play("pr-space-gate").boxed_local()
+                check(play("pr-space-gate"))
             }),
             ("the pr-space-belt scene plays", || {
-                play("pr-space-belt").boxed_local()
+                check(play("pr-space-belt"))
             }),
             ("the pr-maker-seeded scene plays", || {
-                play("pr-maker-seeded").boxed_local()
+                check(play("pr-maker-seeded"))
             }),
             ("the pr-maker-placing scene plays", || {
-                play("pr-maker-placing").boxed_local()
+                check(play("pr-maker-placing"))
             }),
             ("the pr-maker-placing-line scene plays", || {
-                play("pr-maker-placing-line").boxed_local()
+                check(play("pr-maker-placing-line"))
             }),
             ("the pr-maker-phone-tools scene plays", || {
-                play("pr-maker-phone-tools").boxed_local()
+                check(play("pr-maker-phone-tools"))
             }),
             ("the pr-shop-narrow scene plays", || {
-                play("pr-shop-narrow").boxed_local()
+                check(play("pr-shop-narrow"))
             }),
             ("the pr-chop-tools scene plays", || {
-                play("pr-chop-tools").boxed_local()
+                check(play("pr-chop-tools"))
             }),
             ("the pr-night-glow scene plays", || {
-                play("pr-night-glow").boxed_local()
+                check(play("pr-night-glow"))
             }),
             ("the pr-crashed-ship scene plays", || {
-                play("pr-crashed-ship").boxed_local()
+                check(play("pr-crashed-ship"))
             }),
             ("the space landing scene plays", || {
-                play("pr-space-land").boxed_local()
+                check(play("pr-space-land"))
             }),
         ],
     );

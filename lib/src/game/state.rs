@@ -27,14 +27,10 @@ use crate::lighting::shadow_view::ShadowScene;
 use crate::lighting::shadow_view_atlas::ShadowAtlas;
 use crate::lighting::shadow_view_masks::SilhouetteMasks;
 use crate::maker::MakerSession;
-use crate::perf::PerfLog;
 use crate::player::body_motion::BodyMotion;
 use crate::player::dust_view::DustPuffs;
 use crate::player::flip::FlipMotion;
 use crate::player::player_view::PlayerAnimation;
-use crate::rendering::depth_of_field::{DepthMaterial, DepthTarget};
-use crate::rendering::grade::GradeMaterial;
-use crate::rendering::render_target::SceneTarget;
 use crate::rendering::scene_material::SceneMaterial;
 use crate::save::{
     boot_seed, load_archive_into_manager, load_save, restore_archive, take_fresh_seed,
@@ -43,6 +39,8 @@ use crate::services::{MacroquadAudio, MacroquadUi};
 use crate::terrain::terrain_view_appearance::TerrainLook;
 use crate::terrain::terrain_view_blocks::TerrainFrames;
 use crate::touch::{TouchControls, coarse_pointer};
+use iso_engine::perf::PerfLog;
+use iso_engine::presentation::{DepthMap, DepthMaterial, GradeConfig, GradeMaterial, SceneTarget};
 
 /// Where a manifest path is fetched from.
 #[cfg(target_arch = "wasm32")]
@@ -96,13 +94,13 @@ pub(crate) struct Game {
     pub(crate) shadows: Option<ShadowScene>,
     pub(crate) material: Option<SceneMaterial>,
     pub(crate) grade: Option<GradeMaterial>,
-    pub(crate) fire_map: crate::rendering::fire_map::FireMap,
+    pub(crate) fire_map: iso_engine::lights::LightMap,
     pub(crate) scene_target: SceneTarget,
     /// The depth pass's material; without it the blur falls back to the height on screen.
     pub(crate) depth_material: Option<DepthMaterial>,
-    pub(crate) depth_target: DepthTarget,
+    pub(crate) depth_target: DepthMap,
     /// Where the light of windows and doors is drawn, to be blurred with the scene.
-    pub(crate) glow_target: crate::rendering::glow_material::GlowTarget,
+    pub(crate) glow_target: iso_engine::lights::GlowTarget,
     /// The glows of this frame, taken out of the emissive queue for that target.
     pub(crate) glow_queue: Vec<crate::assets::sprites::SpriteDraw>,
     pub(crate) terrain_frames: TerrainFrames,
@@ -205,7 +203,7 @@ pub(crate) struct Game {
     pub(crate) shop: Option<crate::shop::Shop>,
     /// The shop tab a press just switched to, drawn sunk until the pointer is let go: the list changes size.
     pub(crate) shop_pressed: Option<crate::shop::Tab>,
-    /// Pixels of blur behind an open menu this frame (see `rendering::backdrop`).
+    /// Pixels of blur behind an open menu this frame (see `iso_engine::presentation::BlurFade`).
     pub(crate) menu_blur: f32,
     /// The opening shot, while it plays; `None` once it is over (or for a run that has none).
     pub(crate) intro: Option<crate::game::intro::Intro>,
@@ -430,7 +428,10 @@ impl Game {
                 None
             }
         };
-        let grade = match GradeMaterial::load() {
+        let grade = match GradeMaterial::load(
+            GradeConfig::DEFAULT,
+            &crate::rendering::ailment_lens::effect(),
+        ) {
             Ok(grade) => Some(grade),
             Err(reason) => {
                 eprintln!("warning: {reason}; la escena se compone sin grado por fase");
@@ -444,7 +445,7 @@ impl Game {
                 None
             }
         };
-        let glow_material = match crate::rendering::glow_material::GlowMaterial::load() {
+        let glow_material = match iso_engine::lights::GlowMaterial::load() {
             Ok(glow) => Some(glow),
             Err(reason) => {
                 eprintln!("warning: {reason}; la luz de noche se oculta por esquinas");
@@ -747,12 +748,9 @@ impl Game {
             grade,
             scene_target: SceneTarget::new(screen_width(), screen_height()),
             depth_material,
-            depth_target: DepthTarget::new(screen_width(), screen_height()),
-            fire_map: crate::rendering::fire_map::FireMap::new(),
-            glow_target: crate::rendering::glow_material::GlowTarget::new(
-                screen_width(),
-                screen_height(),
-            ),
+            depth_target: DepthMap::new(screen_width(), screen_height()),
+            fire_map: iso_engine::lights::LightMap::new(),
+            glow_target: iso_engine::lights::GlowTarget::new(screen_width(), screen_height()),
             glow_queue: Vec::new(),
             terrain_frames,
             terrain_look,
@@ -773,7 +771,7 @@ impl Game {
             reflection_fade: 1.0,
             lit_fires: Vec::new(),
             fire_casters: Vec::new(),
-            fire_response: crate::lighting::fire_light::DAY_RESPONSE,
+            fire_response: iso_engine::lights::LampConfig::DEFAULT.day,
             night_share: 0.0,
             emitters: Emitters::default(),
             wisp: crate::effects::wisp::Wisp::default(),
