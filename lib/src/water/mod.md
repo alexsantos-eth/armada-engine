@@ -4,7 +4,7 @@ This client domain builds the views of water reflections from the geometry compu
 
 Water is never a mirror: each piece is queued as a smear of copies (`iso::water::blur_taps`) with the draw key of its tile, its own at full opacity and the ones below fainter and fainter over it; the radius comes from the depth that piece hangs at (`piece_depth`, `blur_radius`), so a piece right at the water line spends one or two copies and the sunken end up to `BLUR_TAPS`. The queuing order matters: `draw_sorted` sorts in a stable way, so the copies are composed in the order they are added.
 
-The surface of the water is painted by the scene shader (`scene_material::WATER`): each water tile is a quadrilateral of its own (`DrawKind::Water`; neighbours share identical corners and no seam is left, and the block's sprite is only drawn when its sides show over a lower neighbour) whose corners carry their position in the world and their distance to the shore (`iso::water::ShoreField`, computed per frame in `WaterField`, with the land and what stands in the water as the shore). With that the shader draws the turquoise → deep blue gradient, the animated Voronoi-like caustic net, and the foam with bubbles against the shore and around what is in the water. Whoever swims stirs the water: `wake::Wake` keeps their point and the wake they leave (up to `WAKE_POINTS`), the shader receives them in the `Wake` uniform, bends the Voronoi net into rings around each one and gathers foam there that shrinks as the wake fades; and the water tiles at their level or lower are drawn before the swimmer (`keep_swimmer_over_water`) so that their sunken body is not cut, and their drawing is split in two (`submerged_halves`): the upper part as it is and the lower one very dark, as if covered by the water, with the cut line rippling in thin strips (`wavy_bands`); on sinking completely (`iso::player::swim::submersion`) the line goes up the body until it covers it whole, with the tone `SUNK_TINT`. Reflections are stirred sideways by the swell (`WOBBLE` in the vertex's `normal.y`) and, where the player swims, by the same rings of the wake: the shader reads each pixel of the reflection as a point of the water (`Plane` uniform, `set_water_plane`) and shifts the texture with `wake_push`. The world has a single water level (`iso::terrain::WATER_LEVEL`).
+The surface of the water is painted by the scene shader (`iso_engine::scene`, its `WaterLook`): each water tile is a quadrilateral of its own (`DrawKind::Water`; neighbours share identical corners and no seam is left, and the block's sprite is only drawn when its sides show over a lower neighbour) whose corners carry their position in the world and their distance to the shore (`iso::water::ShoreField`, computed per frame in `WaterField`, with the land and what stands in the water as the shore). With that the shader draws the turquoise → deep blue gradient, the animated Voronoi-like caustic net, and the foam with bubbles against the shore and around what is in the water. Whoever swims stirs the water: `iso_engine::water::Wake` keeps their point and the wake they leave (up to `WAKE_POINTS`), the shader receives them in the `Wake` uniform, bends the Voronoi net into rings around each one and gathers foam there that shrinks as the wake fades; and the water tiles at their level or lower are drawn before the swimmer (`keep_swimmer_over_water`) so that their sunken body is not cut, and their drawing is split in two (`submerged_halves`): the upper part as it is and the lower one very dark, as if covered by the water, with the cut line rippling in thin strips (`wavy_bands`); on sinking completely (`iso::player::swim::submersion`) the line goes up the body until it covers it whole, with the tone `SUNK_TINT`. Reflections are stirred sideways by the swell (`WOBBLE` in the vertex's `normal.y`) and, where the player swims, by the same rings of the wake: the shader reads each pixel of the reflection as a point of the water (`SceneWater::view`) and shifts the texture with `wake_push`. The world has a single water level (`iso::terrain::WATER_LEVEL`).
 
 It must consume the domain's geometry without computing its clipping rules again. Backend details, such as render targets or materials, are enclosed so that they do not affect the core.
 
@@ -58,17 +58,3 @@ The functions, methods and constants this domain exports, with their signature a
 
 - [`smeared_tint`](reflection_view.rs) — What the water lays over one copy of a smeared reflection: its own tint.
   - Signature: `fn smeared_tint(alpha: f64) -> Color {`
-
-### `wake.rs`
-
-#### Functions and methods
-
-- [`Wake::advance`](wake.rs) — Moves the wake on by `frame_ms`; `swimmer` is where the player swims (world cells), if it does.
-  - Signature: `pub fn advance(&mut self, frame_ms: f32, swimmer: Option<(f32, f32)>) {`
-- [`Wake::points`](wake.rs) — The points for the shader, `(x, y, strength, age)` each, the age going from `0`.
-  - Signature: `pub fn points(&self) -> [[f32; 4]; WAKE_POINTS] {`
-
-#### Constants
-
-- [`WAKE_POINTS`](wake.rs) — Wake points the water shader takes: the swimmer itself and the trail behind it.
-  - Declaration: `pub const WAKE_POINTS: usize = 6;`

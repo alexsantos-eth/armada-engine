@@ -138,7 +138,7 @@ The body is the engine's: [`actors`](../../../../../engine/crates/iso-engine-cor
 
 - [`PLAYER`](physics.rs) — The engine's `WalkerConfig::DEFAULT`, for a body that climbs ledges (`climbs_ledges`) and goes into the water (`wades`). To change how the player feels, override a field here; `engine/docs/CONFIGURATION.md` lists them all.
 - [`PlayerState`](physics.rs) — A `Walker` plus `jetpack`, `gathering`, `swim`, `motion`, `splashes` and `splash_impact`. It dereferences to its `Walker`, so `player.x` or `player.feedback` are the body's.
-- [`PlayerGround`](physics.rs), [`PlayerObstacle`](physics.rs), [`PlayerClimb`](physics.rs), [`PlayerFeedback`](physics.rs), [`PlayerPosition`](physics.rs), [`PlayerRenderPosition`](physics.rs), [`PlayerJumpPhase`](physics.rs), [`ScreenDirections`](physics.rs), [`PLAYER_FACINGS`](physics.rs) and [`get_player_column`](physics.rs) — The engine's types, under the game's names.
+- [`PlayerGround`](physics.rs), [`PlayerObstacle`](physics.rs), [`PlayerClimb`](physics.rs), [`PlayerFeedback`](physics.rs), [`PlayerPosition`](physics.rs), [`PlayerRenderPosition`](physics.rs), [`PlayerJumpPhase`](physics.rs), [`ScreenDirections`](physics.rs), [`PLAYER_FACINGS`](physics.rs) and [`get_player_column`](physics.rs) — The engine's types, under the game's names. `PlayerGround` takes the materials of the ground: `PlayerGround<TerrainMaterial>`.
 
 #### Functions
 

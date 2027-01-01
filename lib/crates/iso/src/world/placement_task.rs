@@ -11,9 +11,9 @@ use crate::entities::{
     get_entity_footprint_for,
 };
 use crate::grid::WorldCoord;
-use crate::paths::{PATH_STEPS, RoadConnector, connect_roads, pave};
+use crate::paths::{PATH_STEPS, RoadConnector, connect_roads_with, pave_with};
 use crate::settlements::WorldSettlements;
-use crate::terrain::{TerrainColumn, TerrainMaterial, WORLD_SEED};
+use crate::terrain::{ROADS, TerrainColumn, TerrainMaterial, WORLD_SEED};
 
 /// Grows grass on the bare ground of every column `blocks` marks.
 fn turf(columns: &mut [TerrainColumn], blocks: &[bool]) -> usize {
@@ -91,12 +91,12 @@ impl PlacementTask {
         if let Some(settlements) = settlements {
             let _ = turf(&mut self.columns, &settlements.blocks_over(&coords));
             let streets = streets(&self.columns, settlements, &coords);
-            let _ = pave(&mut self.columns, &streets);
+            let _ = pave_with(ROADS, &mut self.columns, &streets);
         }
     }
 
     /// Lays the roads, evicts what lost its footing and scatters the decor.
-    fn finish(&mut self, result: PlacementResult) -> PlacedChunk<Entity> {
+    fn finish(&mut self, result: PlacementResult) -> PlacedChunk<Entity, TerrainMaterial> {
         let PlacementResult {
             mut entities,
             mut index,
@@ -111,8 +111,8 @@ impl PlacementTask {
     }
 }
 
-impl StepTask<Entity> for PlacementTask {
-    fn step(&mut self) -> Option<PlacedChunk<Entity>> {
+impl StepTask<Entity, TerrainMaterial> for PlacementTask {
+    fn step(&mut self) -> Option<PlacedChunk<Entity, TerrainMaterial>> {
         self.stage = match std::mem::replace(&mut self.stage, TaskStage::Done) {
             TaskStage::Start => {
                 self.prepare();
@@ -200,7 +200,7 @@ fn connect_roads_into(columns: &mut [TerrainColumn], entities: &[Entity]) -> usi
             )
         })
         .collect();
-    connect_roads(columns, &connectors, &occupied)
+    connect_roads_with(ROADS, columns, &connectors, &occupied)
 }
 
 #[cfg(test)]

@@ -7,7 +7,7 @@ use iso::terrain::{TerrainColumn, TerrainMaterial};
 
 struct Lawn;
 
-impl PlayerGround for Lawn {
+impl PlayerGround<TerrainMaterial> for Lawn {
     fn column_at(&self, x: i32, y: i32) -> Option<TerrainColumn> {
         Some(TerrainColumn {
             coord: WorldCoord { x, y },

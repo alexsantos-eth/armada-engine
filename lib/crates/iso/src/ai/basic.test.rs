@@ -6,6 +6,7 @@ use super::*;
 use crate::grid::{CHUNK_SIZE, WorldCoord};
 use crate::player::PlayerObstacle;
 use crate::terrain::TerrainColumn;
+use crate::terrain::TerrainMaterial;
 
 const HOME: ChunkCoord = ChunkCoord { cx: 0, cy: 0 };
 
@@ -15,7 +16,7 @@ pub(crate) struct CellGround {
     occupancy: HashMap<WorldCoord, Vec<PlayerObstacle>>,
 }
 
-impl PlayerGround for CellGround {
+impl PlayerGround<TerrainMaterial> for CellGround {
     fn column_at(&self, x: i32, y: i32) -> Option<TerrainColumn> {
         self.columns.get(&WorldCoord { x, y }).copied()
     }

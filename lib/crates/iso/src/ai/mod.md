@@ -25,4 +25,4 @@ The animals of the **`basic`** logic neither climb nor take stairs, and turn rou
 
 - [`Animal`](basic.rs) — Everything that tells one animal of the `basic` logic from another: gait, body, look, ground, births (the engine's `BirthRule`) and how much forest it needs.
 - Modules [`crab`](basic.rs), [`rabbit`](basic.rs), [`chicken`](basic.rs) and [`deer`](basic.rs) — The constants of each animal: speed, rest, stroll, hop, flight and number per chunk.
-- [`spawn`](basic.rs) — The animals of a `kind` born in a chunk, on their ground and, when they are village animals, inside one. The forest is checked last, because it is the dearest.
+- [`spawn`](basic.rs) — The animals of a `kind` born in a chunk, on their ground (a `PlayerGround` of `TerrainMaterial`) and, when they are village animals, inside one. The forest is checked last, because it is the dearest.

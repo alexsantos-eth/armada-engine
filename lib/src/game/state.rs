@@ -5,7 +5,7 @@ use iso::grid::{WorldCoord, to_chunk_coord};
 use iso::lighting::phase_at;
 use iso::player::physics::{create_player, find_player_spawn, get_player_render_position};
 use iso::simulation::FixedStepper;
-use iso::terrain::{TerrainConfig, TerrainGenerator};
+use iso::terrain::{TerrainConfig, terrain_generator};
 use iso::time::WorldClock;
 use iso::world::{ChunkArchive, ChunkManager};
 use macroquad::prelude::*;
@@ -22,7 +22,6 @@ use crate::game::config::{
 use crate::game::ground::ChunkGround;
 use crate::game::scene::{PlayerSprite, npc_sheets, player_sheets};
 use crate::gui::Route;
-use crate::lighting::cloud_shadows::{CLOUD_SHADOW_SOURCE, CloudShadows};
 use crate::lighting::shadow_view::ShadowScene;
 use crate::lighting::shadow_view_atlas::ShadowAtlas;
 use crate::lighting::shadow_view_masks::SilhouetteMasks;
@@ -31,7 +30,6 @@ use crate::player::body_motion::BodyMotion;
 use crate::player::dust_view::DustPuffs;
 use crate::player::flip::FlipMotion;
 use crate::player::player_view::PlayerAnimation;
-use crate::rendering::scene_material::SceneMaterial;
 use crate::save::{
     boot_seed, load_archive_into_manager, load_save, restore_archive, take_fresh_seed,
 };
@@ -41,6 +39,11 @@ use crate::terrain::terrain_view_blocks::TerrainFrames;
 use crate::touch::{TouchControls, coarse_pointer};
 use iso_engine::perf::PerfLog;
 use iso_engine::presentation::{DepthMap, DepthMaterial, GradeConfig, GradeMaterial, SceneTarget};
+use iso_engine::scene::{CloudShadows, SceneConfig, SceneMaterial};
+use iso_engine::water::Wake;
+
+/// The pattern of the cloud shadows, relative to the client root.
+const CLOUD_SHADOW_SOURCE: &str = "content/images/cloud-shadow.png";
 
 /// Where a manifest path is fetched from.
 #[cfg(target_arch = "wasm32")]
@@ -128,7 +131,7 @@ pub(crate) struct Game {
     /// The fires on screen this frame, gathered while the entities are laid out.
     pub(crate) fire_spots: Vec<FireSpot>,
     /// The swell and foam the swimming player stirs in the water; view state like the dust.
-    pub(crate) wake: crate::water::wake::Wake,
+    pub(crate) wake: Wake,
     /// How much of the player's reflection shows, 0 to 1: gone while climbing, fading back after.
     pub(crate) reflection_fade: f32,
     /// The fires that light the view, on screen or just off it, for the light and the shadows.
@@ -418,13 +421,13 @@ impl Game {
         }
         let shadow_atlas = ShadowAtlas::new();
         screen.show(0.6).await;
-        let material = match SceneMaterial::load(shadow_atlas.texture()) {
+        let material = match SceneMaterial::load(SceneConfig::DEFAULT, shadow_atlas.texture()) {
             Ok(material) => {
                 material.set_page_uv(page_uv);
                 Some(material)
             }
             Err(reason) => {
-                eprintln!("warning: {reason}; se dibujara sin sombras horneadas");
+                eprintln!("warning: {reason}; drawing without baked shadows");
                 None
             }
         };
@@ -434,14 +437,14 @@ impl Game {
         ) {
             Ok(grade) => Some(grade),
             Err(reason) => {
-                eprintln!("warning: {reason}; la escena se compone sin grado por fase");
+                eprintln!("warning: {reason}; the scene is presented without its grade");
                 None
             }
         };
         let depth_material = match DepthMaterial::load() {
             Ok(depth) => Some(depth),
             Err(reason) => {
-                eprintln!("warning: {reason}; el desenfoque sigue la altura en pantalla");
+                eprintln!("warning: {reason}; the blur follows the height on screen");
                 None
             }
         };
@@ -570,7 +573,7 @@ impl Game {
             iso::settlements::parse_settlements(settlements_json, &catalog, &wfc_catalog)
                 .expect("settlements content validates");
         let generator =
-            TerrainGenerator::new(terrain_config).expect("default terrain configuration is valid");
+            terrain_generator(terrain_config).expect("default terrain configuration is valid");
         let world_settlements =
             iso::settlements::WorldSettlements::new(terrain_config.seed, &settlements_catalog)
                 .on_ground(generator.clone());
@@ -767,7 +770,7 @@ impl Game {
             particles: AmbientParticles::new(WORLD_SEED),
             fire: Fire::default(),
             fire_spots: Vec::new(),
-            wake: crate::water::wake::Wake::default(),
+            wake: Wake::default(),
             reflection_fade: 1.0,
             lit_fires: Vec::new(),
             fire_casters: Vec::new(),

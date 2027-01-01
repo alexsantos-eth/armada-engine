@@ -438,10 +438,11 @@ What `mesh_lib.py` and `vox_render.py` do, and why it is not touched lightly:
   that is, the palette's colour with the ambient occlusion between pieces (the albedo). Next to it
   comes `normal.png` in the same folder, the same view with each pixel's normal as its colour
   (`rgb = normal * 0.5 + 0.5`, the model's axes after the flattening) and the sprite's alpha. The game
-  lights the sprite from those two, per phase: `src/rendering/scene_material.rs` computes
+  lights the sprite from those two, per phase: the engine's scene shader (`iso_engine::scene`) computes
   `AMBIENT + sun * max(n·sun, 0)` with the same sky (`SKY` = 0.375) and a sun that reproduces
   the usual tones at noon (top 1, right face 0.93, left 0.64), and adds the light
-  of the campfires. `SKY` holds for the shader too: when it changes, change `AMBIENT` there (a test checks it).
+  of the campfires. `SKY` holds for the shader too: when it changes, set `ShadingConfig::ambient` in
+  the `SceneConfig` of `Game::new` (a test checks the tones).
 - **Colour**: the "Standard" view transform. With AgX or Filmic the palette's colours turn
   dull.
 - **Clay finish**: each shape is a rounded mesh (the pieces do not melt: each one is a

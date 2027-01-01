@@ -2,7 +2,8 @@ use iso::entities::EntityCatalog;
 use iso::grid::{ChunkCoord, WorldCoord};
 use iso::npc::{Npcs, spawn_npcs};
 use iso::player::{PlayerGround, PlayerObstacle};
-use iso::terrain::{TerrainColumn, TerrainConfig, TerrainGenerator};
+use iso::terrain::TerrainMaterial;
+use iso::terrain::{TerrainColumn, TerrainConfig, terrain_generator};
 use iso::world::ChunkManager;
 
 fn catalog() -> EntityCatalog {
@@ -28,7 +29,7 @@ fn manager(seed: u64) -> ChunkManager {
         &wfc,
     )
     .expect("settlements validate");
-    let generator = TerrainGenerator::new(TerrainConfig {
+    let generator = terrain_generator(TerrainConfig {
         seed,
         ..TerrainConfig::default()
     })
@@ -98,7 +99,7 @@ fn a_chunk_does_not_depend_on_where_the_player_came_from() {
 /// Bare ground over a manager's terrain: enough for the crowd to be born and to wander.
 struct Ground<'a>(&'a ChunkManager);
 
-impl PlayerGround for Ground<'_> {
+impl PlayerGround<TerrainMaterial> for Ground<'_> {
     fn column_at(&self, x: i32, y: i32) -> Option<TerrainColumn> {
         self.0.column_at(x, y)
     }

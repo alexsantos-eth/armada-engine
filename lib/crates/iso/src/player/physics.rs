@@ -4,6 +4,7 @@ use crate::player::swim::{
     float_settle, is_under, next_float, splashes, swim_step,
 };
 use crate::projection::GridPoint;
+use crate::terrain::TerrainMaterial;
 use iso_engine_core::actors::{
     BodyConfig, Gait, Lift, Moves, Pace, Walker, WalkerConfig, facing_of,
 };
@@ -229,17 +230,25 @@ impl Moves for PlayerMoves<'_> {
 }
 
 /// Whether the player can stand on the centre of column `(x, y)` coming from `from_elevation`.
-pub fn can_stand_on<G: PlayerGround>(ground: &G, x: i32, y: i32, from_elevation: f64) -> bool {
+pub fn can_stand_on<G: PlayerGround<TerrainMaterial>>(
+    ground: &G,
+    x: i32,
+    y: i32,
+    from_elevation: f64,
+) -> bool {
     PLAYER.body.can_stand_on(ground, x, y, from_elevation)
 }
 
 /// Where a new player appears: the nearest column to `centre` it can stand on.
-pub fn find_player_spawn<G: PlayerGround>(ground: &G, centre: GridPoint) -> PlayerPosition {
+pub fn find_player_spawn<G: PlayerGround<TerrainMaterial>>(
+    ground: &G,
+    centre: GridPoint,
+) -> PlayerPosition {
     PLAYER.body.find_spawn(ground, centre, PLAYER_SPAWN_RADIUS)
 }
 
 /// A player standing still at `at`.
-pub fn create_player<G: PlayerGround>(ground: &G, at: GridPoint) -> PlayerState {
+pub fn create_player<G: PlayerGround<TerrainMaterial>>(ground: &G, at: GridPoint) -> PlayerState {
     PlayerState {
         walker: PLAYER.spawn(ground, at),
         jetpack: false,
@@ -252,7 +261,11 @@ pub fn create_player<G: PlayerGround>(ground: &G, at: GridPoint) -> PlayerState 
 }
 
 /// Advances the player `ticks` ticks over `ground`.
-pub fn step_player<G: PlayerGround>(player: &mut PlayerState, ground: &G, ticks: u32) {
+pub fn step_player<G: PlayerGround<TerrainMaterial>>(
+    player: &mut PlayerState,
+    ground: &G,
+    ticks: u32,
+) {
     let mut moves = PlayerMoves {
         jetpack: player.jetpack,
         gathering: player.gathering,

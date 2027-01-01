@@ -160,7 +160,7 @@ fn a_lake_reaching_an_unshown_chunk_keeps_its_open_shore() {
 fn the_water_stamp_holds_until_the_chunks_are_edited() {
     use iso::grid::ChunkCoord;
     let mut manager = iso::world::ChunkManager::new(
-        iso::terrain::TerrainGenerator::new(iso::terrain::TerrainConfig {
+        iso::terrain::terrain_generator(iso::terrain::TerrainConfig {
             seed: 1,
             min_elevation: -2,
             max_elevation: 2,

@@ -14,8 +14,8 @@ It does not access the file system, the network or a database: `src/save` writes
   wfc and settlements, each one optional). It also says how an entity is saved and restored.
 - [`placement_task.rs`](placement_task.rs) — `PlacementTask`, the placing of one chunk in short steps.
 
-The archive, the save format, its parser and the seed kept in a save are the engine's, re-exported here with their names:
-`ChunkArchive`, `WorldSave`, `parse_world_save`, `seed_systems`, `saved_seed`, `fresh_seed`.
+The archive, the save format, its parser and the seed kept in a save are the engine's: `ChunkArchive`, `SavedChunk` and
+`WorldSave`, here made of the materials of `iso::terrain`, and `parse_world_save`, `seed_systems`, `saved_seed` and `fresh_seed`.
 
 ## Placing a chunk
 

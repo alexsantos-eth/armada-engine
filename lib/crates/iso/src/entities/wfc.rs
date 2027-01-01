@@ -10,7 +10,7 @@ use iso_engine_core::wfc::{Blueprint, Grown, WfcConfig, WfcInput};
 
 pub use iso_engine_core::wfc::{WfcError, WfcRules as WfcCatalog, WfcSolve};
 
-impl Blueprint for EntityBlueprint {
+impl Blueprint<TerrainMaterial> for EntityBlueprint {
     fn id(&self) -> &str {
         &self.id
     }
@@ -112,7 +112,7 @@ impl<'a> WfcContent<'a> {
         self,
         columns: &'b [TerrainColumn],
         catalog: &'b EntityCatalog,
-    ) -> WfcInput<'b, EntityBlueprint>
+    ) -> WfcInput<'b, EntityBlueprint, TerrainMaterial>
     where
         'a: 'b,
     {

@@ -66,7 +66,7 @@ a seed**.
 
 ### 1. Palette and light per planet
 
-The clay finish comes from Blender and the light from the game (`rendering::scene_material`, day phases in
+The clay finish comes from Blender and the light from the game (`iso_engine::scene`, day phases in
 `PhaseGrade`). Changing the colour ramp and the light gives another planet **without touching a single shape**:
 purple leaves, amber water, a reddish sun.
 

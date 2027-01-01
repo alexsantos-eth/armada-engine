@@ -164,7 +164,7 @@ fn a_seed_from_the_clock_changes_with_the_time_and_the_process() {
 }
 
 fn explored_manager() -> (ChunkManager, Vec<iso::grid::ChunkCoord>) {
-    let generator = iso::terrain::TerrainGenerator::new(iso::terrain::TerrainConfig::default())
+    let generator = iso::terrain::terrain_generator(iso::terrain::TerrainConfig::default())
         .expect("valid terrain");
     let entities: iso::entities::EntityCatalog =
         serde_json::from_str(include_str!("../../data/entities.json")).unwrap();

@@ -10,6 +10,7 @@ use crate::player::physics::{
 };
 use crate::projection::GridPoint;
 use crate::terrain::TerrainColumn;
+use crate::terrain::TerrainMaterial;
 
 /// The most helpers that follow the player, whatever the camps.
 pub const HELPERS_MAX: usize = 6;
@@ -114,7 +115,7 @@ struct HelperGround<'a, G: ?Sized> {
     others: &'a [(GridPoint, f64)],
 }
 
-impl<G: ArenaGround + ?Sized> PlayerGround for HelperGround<'_, G> {
+impl<G: ArenaGround + ?Sized> PlayerGround<TerrainMaterial> for HelperGround<'_, G> {
     fn column_at(&self, x: i32, y: i32) -> Option<TerrainColumn> {
         self.ground.column_under(x, y)
     }

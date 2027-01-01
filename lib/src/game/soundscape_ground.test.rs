@@ -3,11 +3,11 @@
 use super::*;
 use iso::entities::EntityCatalog;
 use iso::grid::ChunkCoord;
-use iso::terrain::{TerrainConfig, TerrainGenerator, flat_chunk};
+use iso::terrain::{TerrainConfig, flat_chunk, terrain_generator};
 
 fn manager_of(surface: TerrainMaterial) -> ChunkManager {
     let generator =
-        TerrainGenerator::new(TerrainConfig::default()).expect("the default terrain is valid");
+        terrain_generator(TerrainConfig::default()).expect("the default terrain is valid");
     let catalog = EntityCatalog {
         schema_version: 1,
         entities: Vec::new(),
@@ -59,7 +59,7 @@ fn crickets_sing_on_grass_but_not_on_sand_or_unloaded_ground() {
 fn forest_manager() -> ChunkManager {
     let entities: iso::entities::EntityCatalog =
         serde_json::from_str(include_str!("../../data/entities.json")).unwrap();
-    let generator = TerrainGenerator::new(TerrainConfig::default()).expect("valid terrain");
+    let generator = terrain_generator(TerrainConfig::default()).expect("valid terrain");
     let mut manager = ChunkManager::new(generator, entities);
     let shown: Vec<ChunkCoord> = (-1..=1)
         .flat_map(|cx| (-1..=1).map(move |cy| ChunkCoord { cx, cy }))

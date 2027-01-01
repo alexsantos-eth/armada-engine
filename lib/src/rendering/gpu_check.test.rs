@@ -1,15 +1,9 @@
 use super::*;
-use crate::rendering::scene_material::SceneMaterial;
 use iso_engine::gpu::check;
 use iso_engine::presentation::{FrameLook, GradeConfig, GradeMaterial, SceneTarget};
 use macroquad::prelude::*;
 
-fn one_pixel(color: [u8; 4]) -> Texture2D {
-    Texture2D::from_rgba8(1, 1, &color)
-}
-
 async fn every_shader_compiles() {
-    SceneMaterial::load(&one_pixel([0; 4])).expect("scene");
     GradeMaterial::load(
         GradeConfig::DEFAULT,
         &crate::rendering::ailment_lens::effect(),

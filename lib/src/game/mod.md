@@ -142,7 +142,7 @@ This catalog documents the functions, methods and constants this domain exports.
 
 #### Types
 
-- [`ChunkGround`](ground.rs) — Wraps a `ChunkManager` so it satisfies `PlayerGround` for locomotion.
+- [`ChunkGround`](ground.rs) — Wraps a `ChunkManager` so it satisfies `PlayerGround<TerrainMaterial>` for locomotion.
   - Signature: `pub(crate) struct ChunkGround<'a> { pub(crate) manager: &'a ChunkManager }`
 
 #### Functions and methods

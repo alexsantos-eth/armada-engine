@@ -603,7 +603,7 @@ fn the_streets_of_an_area_are_exactly_its_street_zone_columns() {
 }
 
 fn ground() -> crate::terrain::TerrainGenerator {
-    crate::terrain::TerrainGenerator::new(crate::terrain::TerrainConfig::default())
+    crate::terrain::terrain_generator(crate::terrain::TerrainConfig::default())
         .expect("the default terrain is valid")
 }
 

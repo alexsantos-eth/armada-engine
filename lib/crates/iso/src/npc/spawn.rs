@@ -3,6 +3,7 @@ use crate::entities::EntityCatalog;
 use crate::grid::ChunkCoord;
 use crate::player::{PLAYER_RADIUS, PlayerGround};
 use crate::projection::GridPoint;
+use crate::terrain::TerrainMaterial;
 use iso_engine_core::creatures::{Creature, Crowd, Presser};
 
 /// One character of the game: a creature of the engine.
@@ -52,7 +53,7 @@ pub fn kinds_in(catalog: &EntityCatalog) -> Vec<NpcKind> {
 }
 
 /// The characters born in `chunk` of the world of `seed`: for each animal `catalog` declares.
-pub fn spawn_npcs<G: PlayerGround>(
+pub fn spawn_npcs<G: PlayerGround<TerrainMaterial>>(
     seed: u64,
     chunk: ChunkCoord,
     ground: &G,
@@ -62,7 +63,7 @@ pub fn spawn_npcs<G: PlayerGround>(
 }
 
 /// [`spawn_npcs`] for a world with settlements: `in_village` says whether a column is inside one.
-pub fn spawn_npcs_in<G: PlayerGround>(
+pub fn spawn_npcs_in<G: PlayerGround<TerrainMaterial>>(
     seed: u64,
     chunk: ChunkCoord,
     ground: &G,

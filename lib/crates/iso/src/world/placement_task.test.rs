@@ -118,7 +118,10 @@ fn growth() -> Growth {
 }
 
 /// Runs a placement from start to finish, and says in how many steps.
-fn place(columns: Vec<TerrainColumn>, growth: Growth) -> (PlacedChunk<Entity>, usize) {
+fn place(
+    columns: Vec<TerrainColumn>,
+    growth: Growth,
+) -> (PlacedChunk<Entity, TerrainMaterial>, usize) {
     let mut task = PlacementTask::new(columns, Arc::new(catalog()), growth);
     for steps in 1.. {
         if let Some(placed) = task.step() {

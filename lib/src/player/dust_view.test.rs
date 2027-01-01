@@ -18,7 +18,7 @@ fn flat(_x: i32, _y: i32) -> Option<f64> {
 /// Grass at elevation two as far as the player can walk, so nothing it does is blocked.
 struct Lawn;
 
-impl PlayerGround for Lawn {
+impl PlayerGround<TerrainMaterial> for Lawn {
     fn column_at(&self, x: i32, y: i32) -> Option<TerrainColumn> {
         Some(TerrainColumn {
             coord: WorldCoord { x, y },

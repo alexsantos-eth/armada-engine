@@ -216,9 +216,9 @@ fn the_editor_menu_is_open_only_while_its_panel_is() {
 }
 
 fn pressing(session: &mut MakerSession, action: Action) -> MakerOutcome {
-    use iso::terrain::{TerrainConfig, TerrainGenerator};
+    use iso::terrain::{TerrainConfig, terrain_generator};
     let generator =
-        TerrainGenerator::new(TerrainConfig::default()).expect("the default terrain is valid");
+        terrain_generator(TerrainConfig::default()).expect("the default terrain is valid");
     let mut manager = ChunkManager::new(generator, catalog());
     let (mut look, _) = TerrainLook::new(1, |_| None, None);
     let mut outcome = MakerOutcome::default();

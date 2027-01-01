@@ -1,4 +1,3 @@
-pub mod cloud_shadows;
 pub mod fire_shadow;
 pub mod light_shafts;
 pub mod shadow_view;

@@ -4,6 +4,7 @@ use crate::entities::blueprint::{
 };
 use crate::entities::validation::CATALOG_SCHEMA_VERSION;
 use crate::terrain::TerrainConfig;
+use crate::terrain::terrain_generator;
 use iso_engine_core::world::PlacementTask as _;
 
 const ORIGIN: ChunkCoord = ChunkCoord { cx: 0, cy: 0 };
@@ -44,7 +45,7 @@ fn log() -> EntityBlueprint {
 }
 
 fn world() -> ArmadaWorld {
-    let generator = TerrainGenerator::new(TerrainConfig::default()).expect("the defaults");
+    let generator = terrain_generator(TerrainConfig::default()).expect("the defaults");
     let catalog = EntityCatalog {
         schema_version: CATALOG_SCHEMA_VERSION,
         entities: vec![log()],

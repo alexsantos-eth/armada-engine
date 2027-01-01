@@ -2,6 +2,7 @@ use iso::services::AudioService;
 use iso_engine::lights::{Lamp, LampConfig, LightView};
 use iso_engine::perf::FrameSample;
 use iso_engine::presentation::{BlurFade, FrameLook, GradeTransition};
+use iso_engine::scene::{SceneLight, SceneMaterial, SceneWater};
 use macroquad::prelude::*;
 
 use crate::assets::sprites::{draw_depth, draw_sorted};
@@ -10,7 +11,6 @@ use crate::controls::{self, Action};
 use crate::game::Game;
 use crate::gui::{Route, draw_hud, push_hud_update};
 use crate::loops::clock::{FrameClock, frame_timestamp_seconds};
-use crate::rendering::scene_material::SceneMaterial;
 
 /// Whether the mouse or a finger is down on the HUD's action button.
 fn action_pressed(layout: &crate::ui::HudLayout) -> bool {
@@ -146,28 +146,21 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
         if let Some(material) = game.material.as_ref() {
             let shaping = Lamp::dimmed(&lamps, game.night_share);
             game.fire_map.paint_aim(&shaping, &panes, light_view);
-            material.set_light(
-                (grade.sun, game.night_share),
-                (grade.relief, grade.shade),
-                (&game.fire_map, !shaping.is_empty() || !panes.is_empty()),
-                (width, height),
-            );
-            material.set_time((game.wind_ms / 1000.0) as f32);
-            material.set_wake(&game.wake.points());
-            let projection = view.projection;
-            let step = projection
-                .elevation_step
-                .unwrap_or(projection.tile_height / 2.0);
-            material.set_water_plane(
-                (
-                    projection.origin_x as f32,
-                    (projection.origin_y - f64::from(iso::terrain::WATER_LEVEL) * step) as f32,
-                ),
-                (
-                    (projection.tile_width / 2.0) as f32,
-                    (projection.tile_height / 2.0) as f32,
-                ),
-            );
+            let lit = !shaping.is_empty() || !panes.is_empty();
+            let light = SceneLight {
+                sun: grade.sun,
+                moon: game.night_share,
+                relief: grade.relief,
+                shade: grade.shade,
+                lamps: lit.then_some(&game.fire_map),
+            };
+            material.set_light(&light, (width, height));
+            material.set_water(&SceneWater {
+                seconds: (game.wind_ms / 1000.0) as f32,
+                wake: &game.wake.points(),
+                view: view.projection,
+                level: f64::from(iso::terrain::WATER_LEVEL),
+            });
         }
 
         game.fire_map

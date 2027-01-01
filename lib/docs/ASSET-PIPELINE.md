@@ -204,7 +204,7 @@ the palette's colour with the ambient occlusion between pieces— and next to it
 same view with each pixel's normal as its colour (`rgb = normal * 0.5 + 0.5`, in the model's
 axes: x down and to the right on screen, −y down and to the left, z up, after the
 flattening) and the sprite's alpha. The game provides the light: the scene's shader
-(`rendering::scene_material`) lights each pixel with `AMBIENT + sun * max(n·sun, 0)`, where the sun
+(`iso_engine::scene`) lights each pixel with `AMBIENT + sun * max(n·sun, 0)`, where the sun
 is the phase's (the same that gives the direction of the shadows: `rendering::grade::PhaseGrade::sun`)
 and the equation is calibrated so that at noon it gives what used to come out baked (top 1, right
 face 0.93, left 0.64); nearby campfires also lighten the faces that look at them and

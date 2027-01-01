@@ -46,7 +46,7 @@ fn world() -> ChunkManager {
         schema_version: 1,
         entities: vec![blueprint("tree"), blueprint("rock")],
     };
-    let generator = crate::terrain::TerrainGenerator::new(crate::terrain::TerrainConfig::default())
+    let generator = crate::terrain::terrain_generator(crate::terrain::TerrainConfig::default())
         .expect("the default terrain configuration is valid");
     let mut manager = ChunkManager::new(generator, catalog);
     manager.load_columns(CHUNK, flat_chunk(CHUNK, 0, TerrainMaterial::Grass));
