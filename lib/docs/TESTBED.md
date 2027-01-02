@@ -110,6 +110,7 @@ the scene says so.
 { "trade": "open" }                            // the shop of the merchant within reach: "open", "sell",
                                                // "buy", "up", "down", "confirm" or "close"
 { "raid": { "start": { "wave": 5 } } }          // starts horde 5 now (the first `raid` step turns the hordes on)
+{ "raid": { "call": { "wave": 3, "crowd": 8 } } } // calls a horde the way the editor's Raids tab does (works with a `maker` header)
 { "raid": { "build": { "kind": "dart_tower", "at": [8, 14], "level": 2 } } }  // places a defence for free
 { "raid": { "shelf": 0 } }                     // opens a shelf of the build list: 0 the defences, then the groups of building.json
 { "raid": "more" }                             // goes to the shelf's next page

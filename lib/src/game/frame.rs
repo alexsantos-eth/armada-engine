@@ -633,6 +633,8 @@ impl Game {
             if self.streams {
                 self.step_npcs(ticks);
                 self.step_harvest(input.gather_held, ticks);
+            }
+            if self.streams || self.combat.drill {
                 self.step_combat(ticks);
             }
             if self.player.feedback.jumps > jumps_before {
@@ -700,6 +702,7 @@ impl Game {
         let stream_start = get_time();
         let placing = self.placing_shown();
         if let Some(mut session) = self.maker.take() {
+            let night = self.hero_night();
             let outcome = session.update(
                 crate::maker::MakerFrame {
                     manager: &mut self.manager,
@@ -714,6 +717,8 @@ impl Game {
                     },
                     touch: self.touch.visible(),
                     placing,
+                    raiding: self.combat.drill && self.combat.fight.raids.raging(),
+                    night,
                 },
                 frame_ms,
             );
@@ -727,6 +732,11 @@ impl Game {
                     crate::maker::Change::Terrain => self.show_terrain = !self.show_terrain,
                     crate::maker::Change::Overlay => self.show_overlay = !self.show_overlay,
                 }
+            }
+            match outcome.raid {
+                Some(crate::maker::RaidCall::Call(muster)) => self.call_raid(&muster),
+                Some(crate::maker::RaidCall::Stop) => self.stand_down(),
+                None => {}
             }
             if outcome.start.is_some() {
                 self.start_world = outcome.start;

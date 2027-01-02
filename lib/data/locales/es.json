@@ -167,7 +167,8 @@
     "tab": {
       "tools": "Herramientas",
       "settings": "Ajustes",
-      "world": "Mundo"
+      "world": "Mundo",
+      "raids": "Hordas"
     },
     "back": "Volver",
     "undo": "Deshacer",
@@ -179,7 +180,9 @@
       "entity": "Entidad",
       "daylight": "Luz del día",
       "world": "Mundo",
-      "debug": "Depuración"
+      "debug": "Depuración",
+      "raid": "Horda",
+      "raiders": "Quién viene"
     },
     "flat": "Plano",
     "pick": "Elegir",
@@ -195,6 +198,20 @@
     "play": "Jugar",
     "edit": "Editar",
     "seed_help": "Jugar o editar un mundo con esa semilla",
+    "raid": {
+      "wave": "Horda %{wave}",
+      "crowd": "%{crowd} enemigos",
+      "kind": {
+        "grunt": "Bruto",
+        "runner": "Corredor",
+        "brute": "Mole",
+        "king": "Rey"
+      },
+      "call": "Lanzar horda",
+      "again": "Repetir",
+      "stop": "Detener",
+      "help": "Al lanzarla se cierra el panel y empieza."
+    },
     "search": "Buscar",
     "nothing_found": "Nada con ese nombre",
     "before": "Antes",

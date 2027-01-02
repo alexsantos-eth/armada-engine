@@ -3,4 +3,4 @@ mod placing;
 mod session;
 
 pub(crate) use menu::Settings;
-pub(crate) use session::{Change, MakerFrame, MakerSession, WorldStart};
+pub(crate) use session::{Change, MakerFrame, MakerSession, RaidCall, WorldStart};

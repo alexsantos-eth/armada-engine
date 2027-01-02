@@ -282,3 +282,27 @@ fn their_blows_leave_their_ailment_on_the_player_and_water_puts_a_burn_out() {
     combat.step(&catalog, &MEADOW, wet);
     assert!(!combat.hero.ails.has(Ailment::Burn));
 }
+
+#[test]
+fn a_called_raid_clears_the_field_and_a_stand_down_sends_everyone_away() {
+    let catalog = crate::combat::catalog::tests::content();
+    let mut fight = Combat::new(3);
+    let muster = Muster {
+        wave: 3,
+        crowd: Some(4),
+        kinds: [true, false, false, false],
+    };
+    fight.call_raid(&catalog, &muster, false);
+    assert!(fight.raids.raging());
+    assert_eq!(fight.raids.wave, 3);
+    assert!(matches!(
+        fight.take_events().as_slice(),
+        [CombatEvent::RaidStarts {
+            wave: 3,
+            king: false
+        }]
+    ));
+    fight.stand_down();
+    assert!(!fight.raids.raging());
+    assert!(fight.raiders().is_empty());
+}

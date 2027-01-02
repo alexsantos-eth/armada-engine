@@ -63,7 +63,7 @@ The game's combat: hordes of clay enemies that rise from the ground around the p
 
 - [`parse_combat`](catalog.rs) — Parses `json` and checks it against the items and the entities it names.
 - [`CombatCatalog`](catalog.rs) — `raider`, `structure`, `level`, `of_blueprint`, `refund` (what destroying it gives back; [`refund_of`](catalog.rs) for any cost, with the engine's `share_of`) and `teach_dismantling` (teaches it to the item catalog).
-- [`RaiderKind`](catalog.rs), [`StructureKind`](catalog.rs), [`Cost`](catalog.rs), [`times_affordable`](catalog.rs), [`price_of`](catalog.rs) — What there is, what it costs (three quarters with the mason's mallet in hand) and how many times it can be paid. `Cost` is the engine's `ItemAmount`, and `Inventory::covers` and `Inventory::pay` pay it.
+- [`RaiderKind`](catalog.rs) (`name` is the word the content and the texts use), [`StructureKind`](catalog.rs), [`Cost`](catalog.rs), [`times_affordable`](catalog.rs), [`price_of`](catalog.rs) — What there is, what it costs (three quarters with the mason's mallet in hand) and how many times it can be paid. `Cost` is the engine's `ItemAmount`, and `Inventory::covers` and `Inventory::pay` pay it.
 - [`HelperKind`](catalog.rs), [`HELPER_KINDS`](catalog.rs) — The helpers' trades, in the order they arrive.
 - [`Affliction`](catalog.rs) — The ailment an enemy's blow may leave: which one, how likely, how hard it bites and how long it lasts.
 - [`Loot`](catalog.rs) — What a raider may leave on the ground when it falls.
@@ -97,6 +97,7 @@ The game's combat: hordes of clay enemies that rise from the ground around the p
 
 - [`Raids`](waves.rs), [`RaidPhase`](waves.rs), [`RaidCue`](waves.rs) — The hordes' clock; `before` sets it ahead of one, `hurry` brings it forward and `summon` announces it now and launches it after the warning.
 - [`lineup`](waves.rs) — Who comes in raid `wave`, the last to rise first: the crowd drawn by weight and the king in the middle.
+- [`Muster`](waves.rs), [`muster_lineup`](waves.rs), `WAVE_MAX` — A raid called by hand (the editor's): wave, crowd (`None` leaves it to the wave) and which kinds come; `moved_wave`, `moved_crowd` and `toggled` keep it in range. `muster_lineup` ignores `from_wave` and puts the king in only when his kind is let in. `Raids::call` starts it now and `Raids::dismiss` quiets the raids; `Combat::call_raid` and `Combat::stand_down` also clear the raiders and shots that were on the field.
 
 ### `shots.rs`, `sparks.rs`, `structures.rs`, `part.rs`
 

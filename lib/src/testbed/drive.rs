@@ -159,6 +159,14 @@ fn take_raid_step(game: &mut Game, run: &mut ScriptRun, step: SceneRaid) {
             game.combat.fight.raids = iso::combat::Raids::before(wave);
             game.combat.fight.raids.hurry();
         }
+        SceneRaid::Call { wave, crowd } => {
+            let muster = iso::combat::Muster {
+                wave,
+                crowd,
+                ..iso::combat::Muster::default()
+            };
+            game.call_raid(&muster);
+        }
         SceneRaid::Build { kind, at, level } => {
             let [x, y] = at;
             if !game.put_structure(kind, iso::grid::WorldCoord { x, y }, level) {

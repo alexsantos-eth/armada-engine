@@ -245,6 +245,27 @@ fn tabs_and_back_move_between_the_menu_pages() {
 }
 
 #[test]
+fn the_raids_tab_keeps_a_raid_and_calling_it_asks_the_game_and_puts_the_menu_away() {
+    use iso::combat::RaiderKind;
+    let mut session = fresh();
+    pressing(&mut session, Action::Open);
+    pressing(&mut session, Action::Tab(Tab::Raids));
+    pressing(&mut session, Action::RaidWave(3));
+    pressing(&mut session, Action::RaidCrowd(-2));
+    pressing(&mut session, Action::RaidKind(RaiderKind::Brute));
+    let muster = session.menu.muster;
+    assert_eq!(muster.wave, 4);
+    assert!(!muster.allows(RaiderKind::Brute));
+    assert_eq!(muster.crowd, Some(iso::combat::crowd_of(4, false) - 2));
+    let stop = pressing(&mut session, Action::RaidStop);
+    assert_eq!(stop.raid, Some(RaidCall::Stop));
+    assert!(session.menu.open);
+    let call = pressing(&mut session, Action::RaidCall);
+    assert_eq!(call.raid, Some(RaidCall::Call(muster)));
+    assert!(!session.menu.open);
+}
+
+#[test]
 fn choosing_a_brush_arms_the_editor() {
     let mut session = fresh();
     pressing(&mut session, Action::Surface(TerrainMaterial::Sand));

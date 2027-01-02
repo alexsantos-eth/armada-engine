@@ -155,6 +155,12 @@ pub enum ScenePack {
 pub enum SceneRaid {
     /// Has raid `wave` start at once.
     Start { wave: u32 },
+    /// Calls raid `wave` as the editor's raids tab does, with `crowd` raiders when it says.
+    Call {
+        wave: u32,
+        #[serde(default)]
+        crowd: Option<u32>,
+    },
     /// Puts a structure up on a cell, free of charge.
     Build {
         kind: StructureKind,
@@ -385,6 +391,8 @@ pub enum SceneMakerMenu {
     Settings,
     /// The panel on its world tab: the seed and the start button.
     World,
+    /// The panel on its raids tab: the raid to call and who comes.
+    Raids,
 }
 
 /// The editor's own state a scene starts from, so a run can look at its menus.

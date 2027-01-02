@@ -164,3 +164,63 @@ fn a_summoned_raid_warns_at_once_and_starts_after_the_warning() {
         RaidCue::Started { .. }
     ));
 }
+
+#[test]
+fn a_called_raid_brings_only_the_kinds_let_in_and_the_king_when_wanted() {
+    let catalog = content();
+    let only_runners = Muster {
+        wave: 2,
+        crowd: Some(6),
+        kinds: [false, true, false, false],
+    };
+    let line = muster_lineup(&catalog, &only_runners, false, 5);
+    assert_eq!(line, vec![RaiderKind::Runner; 6]);
+    let with_king = only_runners.toggled(RaiderKind::King);
+    let line = muster_lineup(&catalog, &with_king, false, 5);
+    assert_eq!(line.len(), 7);
+    assert_eq!(line[3], RaiderKind::King);
+    assert!(
+        muster_lineup(
+            &catalog,
+            &Muster::default().toggled(RaiderKind::Grunt),
+            false,
+            5
+        )
+        .len()
+            > 1
+    );
+}
+
+#[test]
+fn a_muster_keeps_its_numbers_in_range() {
+    let muster = Muster::default().moved_wave(-5);
+    assert_eq!(muster.wave, 1);
+    assert_eq!(muster.moved_wave(500).wave, WAVE_MAX);
+    assert_eq!(muster.moved_crowd(-100, false).crowd, Some(0));
+    assert_eq!(muster.moved_crowd(500, false).crowd, Some(RAID_MAX));
+    assert_eq!(
+        muster.moved_crowd(5, true).crowd,
+        Some(crowd_of(1, true) + 5)
+    );
+    assert!(
+        muster
+            .toggled(RaiderKind::Brute)
+            .toggled(RaiderKind::Brute)
+            .allows(RaiderKind::Brute)
+    );
+}
+
+#[test]
+fn calling_a_raid_starts_it_now_and_dismissing_it_quiets_the_raids() {
+    let catalog = content();
+    let mut raids = Raids::before(1);
+    raids.call(4, vec![RaiderKind::Grunt]);
+    assert!(raids.raging());
+    assert_eq!(raids.wave, 4);
+    assert_eq!(
+        raids.step(&catalog, 0, false, 1, sky(1, 5000)),
+        RaidCue::Rise(RaiderKind::Grunt)
+    );
+    raids.dismiss();
+    assert!(!raids.raging());
+}
