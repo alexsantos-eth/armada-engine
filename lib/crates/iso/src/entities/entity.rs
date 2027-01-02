@@ -109,7 +109,7 @@ impl Entity {
             road_access: blueprint.placement.road_access,
             texture_source: blueprint.asset.sprite.clone(),
             color_variant: None,
-            sway: blueprint.asset.sway.clone(),
+            sway: blueprint.asset.sway,
             draw_under_player: blueprint.asset.draw_under_player,
             fire: blueprint.asset.fire,
             effect: blueprint.asset.effect,

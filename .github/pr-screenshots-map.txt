@@ -129,13 +129,11 @@ lib/src/effects/flame*              | pr-tunic-fire pr-clay-particles pr-tunic-a
 lib/src/effects/wisp*               | player-wisp pr-campfire-light
 lib/src/effects/*                   | pr-fire-spark-glow pr-clay-particles pr-leaves
 lib/data/emitters.json              | pr-fire-spark-glow pr-clay-particles pr-leaves
-lib/crates/iso/src/wind/*           | pr-grass-sway pr-forest-sway
 
 # World, terrain, water
 lib/src/terrain/*                   | pr-clay-terrain pr-terrain-seam pr-sand-rocks pr-stairs-no-plants pr-ground-edge pr-sand-edge pr-road-taper pr-road-ground
-engine                              | pr-spawn pr-clay-terrain pr-terrain-seam pr-water pr-village pr-shader-lighting pr-lite-atlas pr-tunic-dof pr-campfire-light pr-night-windows pr-clay-particles pr-night-glow
+engine                              | pr-spawn pr-clay-terrain pr-terrain-seam pr-water pr-water-reflections pr-forest-sway pr-village pr-shader-lighting pr-lite-atlas pr-tunic-dof pr-campfire-light pr-night-windows pr-clay-particles pr-night-glow
 lib/crates/iso/src/terrain/*        | pr-clay-terrain pr-terrain-seam pr-shore-fall pr-ground-edge pr-sand-edge pr-road-taper pr-road-ground
-lib/src/water/*                     | pr-water pr-water-wake pr-water-reflections pr-swim
 lib/crates/iso/src/world/*          | pr-spawn pr-village pr-tundra
 lib/crates/iso/src/biomes/*         | pr-spawn pr-tundra pr-ground-trees
 lib/data/biomes.json                | pr-spawn pr-tundra pr-ground-trees

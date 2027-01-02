@@ -38,16 +38,19 @@ use crate::player::dust_view::DustGround;
 use crate::player::flip::FlipMoment;
 use crate::player::player_view::{PlayerMoment, jump_poses};
 use crate::terrain::terrain_view_blocks::{DressedTerrain, TERRAIN_LAYER, TerrainLand};
-use crate::water::reflection_view::{
-    Reflected, ReflectionSprite, collect_reflection, reflection_may_show,
-};
 use iso_engine::blocks::collect_blocks;
 use iso_engine::lighting::{ShadowReceiver, SilhouetteCaster, round_shadow};
+use iso_engine::reflections::{Reflected, ReflectionSprite, ReflectionStyle, push_reflection};
 use iso_engine::shadows::{
     FireCaster, FireSource, SilhouetteArt, SilhouetteStyle, push_silhouette_shadow, receiver_of,
 };
 use iso_engine::sprites::ShadeLattice;
+use iso_engine::wind::{WindConfig, sway_phase};
 
+/// How the water shows what stands over it.
+const REFLECTIONS: ReflectionStyle = ReflectionStyle::DEFAULT;
+/// The wind that moves the trees and the grass.
+const WIND: WindConfig = WindConfig::DEFAULT;
 /// Tile heights above a market's ground point at which its icon floats.
 const FIRE_SHADOWS: bool = false;
 
@@ -226,18 +229,21 @@ fn reflect_entity(
             Some((texture, drawn, laid, Reflected::AsDrawn))
         })
         .unwrap_or((texture, frame, layout, Reflected::Standing));
-    collect_reflection(
-        ReflectionSprite {
-            texture: mirrored.0,
-            frame: mirrored.1,
-            layout: mirrored.2,
-            feet: anchor,
-            elevation,
-            lift: 0.0,
-        },
-        mirrored.3,
-        projection,
+    push_reflection(
+        &REFLECTIONS,
         |x, y| water.at(x, y),
+        (
+            &ReflectionSprite {
+                texture: mirrored.0,
+                frame: mirrored.1,
+                layout: mirrored.2,
+                feet: anchor,
+                elevation,
+                lift: 0.0,
+            },
+            mirrored.3,
+        ),
+        projection,
         draws,
     );
 }
@@ -931,15 +937,8 @@ impl Game {
                     None => layout,
                 };
                 if !SpriteAtlas::on_screen(layout) {
-                    let box_height = projection
-                        .elevation_step
-                        .unwrap_or(projection.tile_height / 2.0);
-                    if !reflection_may_show(
-                        layout,
-                        ground.screen_y,
-                        box_height,
-                        (screen_width(), screen_height()),
-                    ) {
+                    let screen = (f64::from(screen_width()), f64::from(screen_height()));
+                    if !REFLECTIONS.may_show(layout, ground.screen_y, projection, screen) {
                         continue;
                     }
                     reflect_entity(
@@ -1057,18 +1056,10 @@ impl Game {
                     y: ground.screen_y,
                 };
                 let sway_lean = entity.sway().map(|sway| {
-                    let strength = self
-                        .manager
-                        .biomes()
-                        .map_or(iso::wind::DEFAULT_WIND_STRENGTH, |world| {
-                            world.biome(entity.x(), entity.y()).wind_strength
-                        });
-                    let offset = iso::wind::sway_offset(
-                        sway,
-                        iso::wind::sway_phase(entity.id()),
-                        self.wind_ms,
-                        strength,
-                    );
+                    let strength = self.manager.biomes().map_or(WIND.strength, |world| {
+                        world.biome(entity.x(), entity.y()).wind_strength
+                    });
+                    let offset = WIND.sway(sway, sway_phase(entity.id()), self.wind_ms, strength);
                     (sway.cut, offset)
                 });
                 let standing = StandingSprite {
@@ -1384,18 +1375,21 @@ impl Game {
                 };
                 if !water.is_empty() && self.reflection_fade > 0.0 {
                     let first = self.draws.len();
-                    collect_reflection(
-                        ReflectionSprite {
-                            texture,
-                            frame,
-                            layout,
-                            feet,
-                            elevation: rp.elevation + rp.height,
-                            lift: rp.height,
-                        },
-                        Reflected::Standing,
-                        projection,
+                    push_reflection(
+                        &REFLECTIONS,
                         |x, y| water.at(x, y),
+                        (
+                            &ReflectionSprite {
+                                texture,
+                                frame,
+                                layout,
+                                feet,
+                                elevation: rp.elevation + rp.height,
+                                lift: rp.height,
+                            },
+                            Reflected::Standing,
+                        ),
+                        projection,
                         &mut self.draws,
                     );
                     for draw in &mut self.draws[first..] {
@@ -1754,18 +1748,21 @@ impl Game {
         let receiver = receiver_of(layout, feet, (at.x + 0.5, at.y + 0.5), elevation + lift);
         let shade = self.shade_on_moving(&receiver);
         if !water.is_empty() {
-            collect_reflection(
-                ReflectionSprite {
-                    texture,
-                    frame,
-                    layout,
-                    feet,
-                    elevation: elevation + lift,
-                    lift,
-                },
-                Reflected::Standing,
-                projection,
+            push_reflection(
+                &REFLECTIONS,
                 |x, y| water.at(x, y),
+                (
+                    &ReflectionSprite {
+                        texture,
+                        frame,
+                        layout,
+                        feet,
+                        elevation: elevation + lift,
+                        lift,
+                    },
+                    Reflected::Standing,
+                ),
+                projection,
                 &mut self.draws,
             );
         }
@@ -2092,11 +2089,8 @@ impl Game {
         let height_at =
             |x: i32, y: i32| self.manager.column_at(x, y).map(|c| f64::from(c.elevation));
         let surface_at = |x: i32, y: i32| self.manager.column_at(x, y).map(|c| c.surface);
-        let wind_at = |x: i32, y: i32| {
-            biomes.map_or(iso::wind::DEFAULT_WIND_STRENGTH, |world| {
-                world.biome(x, y).wind_strength
-            })
-        };
+        let wind_at =
+            |x: i32, y: i32| biomes.map_or(WIND.strength, |world| world.biome(x, y).wind_strength);
         let snowy_at = |x: i32, y: i32| biomes.is_some_and(|world| world.biome(x, y).snowy);
         let env = SpawnEnv {
             center_x: self.player.x,

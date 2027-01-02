@@ -2,18 +2,8 @@ use iso_engine_core::footprint::Footprint;
 
 use crate::terrain::TerrainMaterial;
 
+pub use iso_engine_core::assets::SwayParams as EntitySway;
 pub use iso_engine_core::footprint::{CollisionArm, FootprintAxis as EntityLengthAxis};
-
-/// How an entity sways in the wind (a tree): its sprite is cut in two at `cut`, the trunk stays still.
-#[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct EntitySway {
-    /// Where the sprite is cut, as a fraction of its height from its top (`0`–`1`, both excluded).
-    pub cut: f64,
-    /// How far the top of the sprite leans to each side, in world pixels.
-    pub amplitude: f64,
-    /// Milliseconds of one sway there and back.
-    pub period: f64,
-}
 
 /// What the client animates over an entity's still sprite, in real time: flames, a swinging lantern.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
