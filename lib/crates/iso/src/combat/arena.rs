@@ -12,7 +12,7 @@ use super::raider::{
 use super::shots::{Shot, ShotKind};
 use super::sparks::Sparks;
 use super::structures::Structure;
-use super::waves::{RaidCue, RaidPhase, Raids, fury_of};
+use super::waves::{Muster, RaidCue, RaidPhase, Raids, fury_of, muster_lineup};
 use super::wisp::WispFighter;
 use crate::grid::WorldCoord;
 use crate::projection::GridPoint;
@@ -334,6 +334,27 @@ impl Combat {
             structures,
             ..Self::new(seed)
         }
+    }
+
+    /// Starts the raid `muster` describes now, with nobody left from before.
+    pub fn call_raid(&mut self, catalog: &CombatCatalog, muster: &Muster, night: bool) {
+        self.raiders.clear();
+        self.shots.clear();
+        let lineup = muster_lineup(catalog, muster, night, self.seed);
+        let king = lineup.contains(&RaiderKind::King);
+        self.raids.call(muster.wave, lineup);
+        self.read_again();
+        self.events.push(CombatEvent::RaidStarts {
+            wave: muster.wave,
+            king,
+        });
+    }
+
+    /// Calls the raid off and sends every raider away.
+    pub fn stand_down(&mut self) {
+        self.raiders.clear();
+        self.shots.clear();
+        self.raids.dismiss();
     }
 
     /// Every raider, the falling ones too.

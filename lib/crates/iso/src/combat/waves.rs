@@ -1,4 +1,4 @@
-use super::catalog::{CombatCatalog, RaiderKind};
+use super::catalog::{CombatCatalog, RAIDER_KINDS, RaiderDef, RaiderKind};
 use crate::random::RandomStream;
 use crate::terrain::derive_seed;
 use crate::time::Sky;
@@ -102,6 +102,92 @@ pub const fn has_king(wave: u32) -> bool {
     wave > 0 && wave.is_multiple_of(KING_EVERY)
 }
 
+/// The highest raid a hand can call.
+pub const WAVE_MAX: u32 = 99;
+
+/// A raid called by hand: which one it is, how big it is and who comes.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Muster {
+    pub wave: u32,
+    /// How many raiders come, the king aside; `None` leaves it to the wave.
+    pub crowd: Option<u32>,
+    /// Which of `RAIDER_KINDS` come, in the same order.
+    pub kinds: [bool; RAIDER_KINDS.len()],
+}
+
+impl Default for Muster {
+    fn default() -> Self {
+        Self {
+            wave: 1,
+            crowd: None,
+            kinds: [true; RAIDER_KINDS.len()],
+        }
+    }
+}
+
+impl Muster {
+    /// The same raid `steps` waves on (or back), kept between the first and `WAVE_MAX`.
+    pub fn moved_wave(self, steps: i32) -> Self {
+        let wave = (i64::from(self.wave) + i64::from(steps)).clamp(1, i64::from(WAVE_MAX));
+        Self {
+            wave: wave as u32,
+            ..self
+        }
+    }
+
+    /// The same raid with `steps` more raiders (or fewer), kept between none and `RAID_MAX`.
+    pub fn moved_crowd(self, steps: i32, night: bool) -> Self {
+        let crowd =
+            (i64::from(self.crowd_for(night)) + i64::from(steps)).clamp(0, i64::from(RAID_MAX));
+        Self {
+            crowd: Some(crowd as u32),
+            ..self
+        }
+    }
+
+    /// The same raid with `kind` let in or kept out.
+    pub fn toggled(self, kind: RaiderKind) -> Self {
+        let mut kinds = self.kinds;
+        if let Some(at) = RAIDER_KINDS.iter().position(|one| *one == kind) {
+            kinds[at] = !kinds[at];
+        }
+        Self { kinds, ..self }
+    }
+
+    /// Whether `kind` comes.
+    pub fn allows(&self, kind: RaiderKind) -> bool {
+        RAIDER_KINDS
+            .iter()
+            .position(|one| *one == kind)
+            .is_some_and(|at| self.kinds[at])
+    }
+
+    /// How many raiders come, the king aside.
+    pub fn crowd_for(&self, night: bool) -> u32 {
+        self.crowd.unwrap_or_else(|| crowd_of(self.wave, night))
+    }
+}
+
+/// Draws `count` raiders out of `open` by weight, the last to rise first.
+fn draw_crowd(open: &[&RaiderDef], count: u32, random: &mut RandomStream) -> Vec<RaiderKind> {
+    let total: u32 = open.iter().map(|def| def.weight).sum();
+    let mut crowd = Vec::new();
+    if total == 0 {
+        return crowd;
+    }
+    for _ in 0..count {
+        let mut left = (random.roll() * f64::from(total)) as u32;
+        for def in open {
+            if left < def.weight {
+                crowd.push(def.id);
+                break;
+            }
+            left -= def.weight;
+        }
+    }
+    crowd
+}
+
 /// Who comes in raid `wave`, the last to rise first: the crowd drawn by weight and the king in the middle.
 pub fn lineup(catalog: &CombatCatalog, wave: u32, night: bool, seed: u64) -> Vec<RaiderKind> {
     let mut random = RandomStream::new(derive_seed(seed, &format!("raid:{wave}")));
@@ -110,19 +196,28 @@ pub fn lineup(catalog: &CombatCatalog, wave: u32, night: bool, seed: u64) -> Vec
         .iter()
         .filter(|def| def.weight > 0 && def.from_wave <= wave)
         .collect();
-    let total: u32 = open.iter().map(|def| def.weight).sum();
-    let mut crowd = Vec::new();
-    for _ in 0..crowd_of(wave, night) {
-        let mut left = (random.roll() * f64::from(total)) as u32;
-        for def in &open {
-            if left < def.weight {
-                crowd.push(def.id);
-                break;
-            }
-            left -= def.weight;
-        }
-    }
+    let mut crowd = draw_crowd(&open, crowd_of(wave, night), &mut random);
     if has_king(wave) {
+        crowd.insert(crowd.len() / 2, RaiderKind::King);
+    }
+    crowd
+}
+
+/// Who comes in a raid called by hand: the chosen kinds at any wave, and the king only when let in.
+pub fn muster_lineup(
+    catalog: &CombatCatalog,
+    muster: &Muster,
+    night: bool,
+    seed: u64,
+) -> Vec<RaiderKind> {
+    let mut random = RandomStream::new(derive_seed(seed, &format!("raid:{}", muster.wave)));
+    let open: Vec<_> = catalog
+        .raiders()
+        .iter()
+        .filter(|def| def.weight > 0 && muster.allows(def.id))
+        .collect();
+    let mut crowd = draw_crowd(&open, muster.crowd_for(night), &mut random);
+    if muster.allows(RaiderKind::King) {
         crowd.insert(crowd.len() / 2, RaiderKind::King);
     }
     crowd
@@ -151,6 +246,24 @@ impl Raids {
         if let RaidPhase::Calm(left) = &mut self.phase {
             *left = (*left).max(HELD_CALM);
         }
+    }
+
+    /// Starts raid `wave` now with `waiting` in line, whatever the sky says.
+    pub fn call(&mut self, wave: u32, waiting: Vec<RaiderKind>) {
+        self.wave = wave.max(1);
+        self.due = false;
+        self.lead = None;
+        self.phase = RaidPhase::Raid {
+            waiting,
+            next: 1,
+            lasted: 0,
+        };
+    }
+
+    /// Calls the raid off: quiet for a long while.
+    pub fn dismiss(&mut self) {
+        self.lead = None;
+        self.phase = RaidPhase::Calm(HELD_CALM);
     }
 
     /// Ends the calm at once: the raid starts on the next tick.

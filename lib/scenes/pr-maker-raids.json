@@ -1,0 +1,30 @@
+{
+  "world": "blank",
+  "window": [
+    1280,
+    800
+  ],
+  "zoom": 1.4,
+  "phase": "day",
+  "centre": [
+    16,
+    16
+  ],
+  "player": [
+    16,
+    16
+  ],
+  "touch": false,
+  "maker": {
+    "menu": "raids",
+    "tool": "raise"
+  },
+  "edits": [],
+  "steps": [
+    "settle",
+    {
+      "shot": "maker-raids-tab.png"
+    }
+  ],
+  "out": "shots/pr-maker-raids"
+}

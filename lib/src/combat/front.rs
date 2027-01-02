@@ -34,6 +34,8 @@ pub(crate) struct Front {
     pub(crate) fight: Combat,
     /// Whether raids come at all: not in the editor nor in a scripted scene that asks for none.
     pub(crate) live: bool,
+    /// Whether the editor called a raid by hand, which then fights even where nothing else does.
+    pub(crate) drill: bool,
     pub(crate) views: RaiderViews,
     pub(crate) helpers: HelperViews,
     /// What the fight throws into the air.
@@ -77,6 +79,7 @@ impl Front {
             catalog,
             fight,
             live,
+            drill: false,
             views: RaiderViews::default(),
             helpers: HelperViews::default(),
             fx: Fx::default(),

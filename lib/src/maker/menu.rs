@@ -1,3 +1,4 @@
+use iso::combat::{Muster, RAIDER_KINDS, RaiderKind};
 use iso::entities::EntityCatalog;
 use iso::lighting::BakePhase;
 use iso::maker::{
@@ -23,6 +24,8 @@ const DOCK_MIN_WIDTH: f32 = 720.0;
 const COMPACT_HEIGHT: f32 = 560.0;
 /// A window shorter than this gets fingertip targets a little smaller, to leave room.
 const TALL_ENOUGH: f32 = 470.0;
+/// How many raiders a press on the crowd's buttons adds or takes away.
+const CROWD_STEP: i32 = 2;
 /// How many results one page of the picker shows at most, whatever the room.
 const MAX_ROWS: usize = 6;
 
@@ -33,6 +36,8 @@ pub(crate) enum Tab {
     Settings,
     /// The seed of the world and the way to start one.
     World,
+    /// The raid to call, how big it is and who comes.
+    Raids,
 }
 
 /// What the panel shows under its tabs.
@@ -87,6 +92,16 @@ pub(crate) enum Action {
     StartWorld,
     /// Opens the world of the seed in the field in the editor, to edit its terrain.
     EditWorld,
+    /// Moves the raid to call that many waves on (or back).
+    RaidWave(i32),
+    /// Moves the raid to call that many raiders up (or down).
+    RaidCrowd(i32),
+    /// Lets a kind of raider into the raid to call, or keeps it out.
+    RaidKind(RaiderKind),
+    /// Calls the raid now.
+    RaidCall,
+    /// Calls the raid off.
+    RaidStop,
 }
 
 /// How a widget is painted; the painter maps each to a piece of the kit.
@@ -167,6 +182,8 @@ pub(crate) struct Menu {
     pub(crate) seed: String,
     /// Whether the keys go to the seed field instead of the search field.
     pub(crate) on_seed: bool,
+    /// The raid the raids tab calls.
+    pub(crate) muster: Muster,
 }
 
 impl Default for Menu {
@@ -181,6 +198,7 @@ impl Default for Menu {
             page: 0,
             seed: String::new(),
             on_seed: false,
+            muster: Muster::default(),
         }
     }
 }
@@ -286,6 +304,10 @@ pub(crate) struct Content<'a> {
     pub(crate) armed: bool,
     /// Whether the game's HUD draws its backpack icon in the top right corner.
     pub(crate) backpack: bool,
+    /// Whether a raid called from the panel is under way.
+    pub(crate) raiding: bool,
+    /// Whether it is night, which brings a bigger crowd.
+    pub(crate) night: bool,
 }
 
 /// The laid-out menu.
@@ -461,13 +483,14 @@ pub(crate) fn lay_out(menu: &Menu, content: &Content<'_>, screen: (f32, f32)) ->
                 (Tab::Tools, t("tab.tools")),
                 (Tab::Settings, t("tab.settings")),
                 (Tab::World, t("tab.world")),
+                (Tab::Raids, t("tab.raids")),
             ];
-            let third = (header_width - GAP * 2.0) / 3.0;
+            let quarter = (header_width - GAP * 3.0) / 4.0;
             for (index, (tab, label)) in tabs.into_iter().enumerate() {
                 let rect = Rect::new(
-                    flow.left + index as f32 * (third + GAP),
+                    flow.left + index as f32 * (quarter + GAP),
                     flow.y,
-                    third,
+                    quarter,
                     target,
                 );
                 widgets.push(
@@ -496,6 +519,7 @@ pub(crate) fn lay_out(menu: &Menu, content: &Content<'_>, screen: (f32, f32)) ->
         (View::Tab, Tab::Tools) => tools(&mut widgets, content, &mut flow, target),
         (View::Tab, Tab::Settings) => settings(&mut widgets, content, &mut flow, target, compact),
         (View::Tab, Tab::World) => world(&mut widgets, menu, content, &mut flow, target, compact),
+        (View::Tab, Tab::Raids) => raids(&mut widgets, menu, content, &mut flow, target, compact),
     }
     let keys_up = menu.typing
         && content.touch
@@ -798,6 +822,83 @@ fn world(
             rect,
             Look::Text,
             t("seed_help"),
+            Action::Nothing,
+        ));
+    }
+}
+
+/// The raids tab: the wave and the crowd to call, who comes, and the buttons that call it or call it off.
+fn raids(
+    widgets: &mut Vec<Widget>,
+    menu: &Menu,
+    content: &Content<'_>,
+    flow: &mut Flow,
+    target: f32,
+    compact: bool,
+) {
+    let muster = &menu.muster;
+    let heading = |widgets: &mut Vec<Widget>, flow: &mut Flow, text: &str| {
+        let rect = flow.row(if compact { target * 0.5 } else { target * 0.6 });
+        widgets.push(Widget::new(rect, Look::Heading, text, Action::Nothing));
+    };
+    let stepper = |widgets: &mut Vec<Widget>, flow: &mut Flow, label: String, less, more| {
+        let cells = flow.grid(3, 3, target);
+        widgets.push(Widget::new(cells[0], Look::Chip, "-", less));
+        widgets.push(Widget::new(cells[1], Look::Text, label, Action::Nothing));
+        widgets.push(Widget::new(cells[2], Look::Chip, "+", more));
+    };
+    heading(widgets, flow, &t("head.raid"));
+    let wave = iso::i18n::tr_with("maker.raid.wave", &[("wave", &muster.wave.to_string())]);
+    stepper(
+        widgets,
+        flow,
+        wave,
+        Action::RaidWave(-1),
+        Action::RaidWave(1),
+    );
+    let crowd = iso::i18n::tr_with(
+        "maker.raid.crowd",
+        &[("crowd", &muster.crowd_for(content.night).to_string())],
+    );
+    stepper(
+        widgets,
+        flow,
+        crowd,
+        Action::RaidCrowd(-CROWD_STEP),
+        Action::RaidCrowd(CROWD_STEP),
+    );
+    heading(widgets, flow, &t("head.raiders"));
+    let cells = flow.grid(RAIDER_KINDS.len(), 4, target);
+    for (rect, kind) in cells.iter().zip(RAIDER_KINDS) {
+        widgets.push(
+            Widget::new(
+                *rect,
+                Look::Chip,
+                t(&format!("raid.kind.{}", kind.name())),
+                Action::RaidKind(kind),
+            )
+            .on(muster.allows(kind)),
+        );
+    }
+    let cells = flow.grid(2, 2, target);
+    let call = if content.raiding {
+        "raid.again"
+    } else {
+        "raid.call"
+    };
+    widgets.push(Widget::new(cells[0], Look::Chip, t(call), Action::RaidCall).on(content.raiding));
+    widgets.push(Widget::new(
+        cells[1],
+        Look::Chip,
+        t("raid.stop"),
+        Action::RaidStop,
+    ));
+    if !compact {
+        let rect = flow.row(target * 0.8);
+        widgets.push(Widget::new(
+            rect,
+            Look::Text,
+            t("raid.help"),
             Action::Nothing,
         ));
     }

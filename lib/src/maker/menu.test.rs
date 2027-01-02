@@ -69,6 +69,8 @@ fn laid(menu: &Menu, brush: &MakerBrush, touch: bool, armed: bool, screen: (f32,
         touch,
         armed,
         backpack: false,
+        raiding: false,
+        night: false,
     };
     lay_out(menu, &content, screen)
 }
@@ -113,6 +115,10 @@ fn views() -> Vec<Menu> {
             typing: true,
             on_seed: true,
             seed: "42".to_owned(),
+            ..open.clone()
+        },
+        Menu {
+            tab: Tab::Raids,
             ..open
         },
     ]
@@ -396,6 +402,8 @@ fn the_switches_and_the_light_show_the_settings_as_they_stand() {
         touch: false,
         armed: true,
         backpack: false,
+        raiding: false,
+        night: false,
     };
     let laid = lay_out(&views()[1], &content, (1440.0, 900.0));
     let on = |action| {
@@ -733,6 +741,37 @@ fn the_world_tab_can_play_or_edit_the_seed() {
     );
     let has = |action| laid.widgets.iter().any(|widget| widget.action == action);
     assert!(has(Action::StartWorld) && has(Action::EditWorld));
+}
+
+#[test]
+fn the_raids_tab_sets_the_wave_the_crowd_and_who_comes_before_calling() {
+    let menu = Menu {
+        open: true,
+        tab: Tab::Raids,
+        ..Menu::default()
+    };
+    let laid = laid(
+        &menu,
+        &brush_with(MakerTool::Raise),
+        false,
+        true,
+        (390.0, 844.0),
+    );
+    let has = |action| laid.widgets.iter().any(|widget| widget.action == action);
+    assert!(has(Action::RaidWave(-1)) && has(Action::RaidWave(1)));
+    assert!(has(Action::RaidCrowd(-CROWD_STEP)) && has(Action::RaidCrowd(CROWD_STEP)));
+    assert!(
+        RAIDER_KINDS
+            .into_iter()
+            .all(|kind| has(Action::RaidKind(kind)))
+    );
+    assert!(has(Action::RaidCall) && has(Action::RaidStop));
+    let call = laid
+        .widgets
+        .iter()
+        .find(|widget| widget.action == Action::RaidCall)
+        .expect("the call button");
+    assert!(!call.on, "nothing is under way yet");
 }
 
 #[test]

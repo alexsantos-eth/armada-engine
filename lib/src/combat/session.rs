@@ -122,15 +122,20 @@ impl Game {
         }
     }
 
-    /// The player as the raid sees it.
-    fn hero_at(&self) -> HeroAt {
+    /// Whether the light, by the clock or by hand, is that of dusk or night.
+    pub(crate) fn hero_night(&self) -> bool {
         let phase = self
             .phase_override
             .unwrap_or_else(|| phase_at(self.clock.tick));
+        matches!(phase, BakePhase::Dusk | BakePhase::Night)
+    }
+
+    /// The player as the raid sees it.
+    fn hero_at(&self) -> HeroAt {
         HeroAt {
             at: self.hero_point(),
             level: self.player.elevation + self.player.height,
-            night: matches!(phase, BakePhase::Dusk | BakePhase::Night),
+            night: self.hero_night(),
             sky: iso::time::sky_at(self.clock.tick),
             busy: self.player.motion == PlayerMotionType::Gathering,
             wet: self.player.swim.is_some(),
@@ -140,13 +145,15 @@ impl Game {
     /// The fight's share of the fixed step; it waits while a menu is open or the game has not begun.
     pub(crate) fn step_combat(&mut self, ticks: u32) {
         let waits = self.menu_open()
-            || self.maker.is_some()
+            || (self.maker.is_some() && !self.combat.drill)
             || self.intro.is_some()
             || self.mode_choice.is_some();
         if !self.combat.live || waits {
             return;
         }
-        if self.guide.guide.holds_raids(ticks) {
+        if self.guide.guide.holds_raids(ticks)
+            || (self.combat.drill && !self.combat.fight.raids.raging())
+        {
             self.combat.fight.raids.hold();
         }
         self.forget_missing_structures();
@@ -167,6 +174,22 @@ impl Game {
         let hero = self.hero_point();
         let aim = self.combat.fight.winds_up(hero);
         self.combat.toss.wind(aim.map(|to| way_to(hero, to)));
+    }
+
+    /// Calls the raid `muster` describes from the editor, and lets the fight run while it lasts.
+    pub(crate) fn call_raid(&mut self, muster: &iso::combat::Muster) {
+        let night = self.hero_at().night;
+        self.combat.live = true;
+        self.combat.drill = true;
+        self.combat
+            .fight
+            .call_raid(&self.combat.catalog, muster, night);
+    }
+
+    /// Calls off the raid the editor called: its raiders go and the fight waits again.
+    pub(crate) fn stand_down(&mut self) {
+        self.combat.drill = false;
+        self.combat.fight.stand_down();
     }
 
     /// Drops the structures whose entity is no longer in a chunk that is loaded.

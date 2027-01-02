@@ -273,7 +273,7 @@ dependencies = [
 
 [[package]]
 name = "iso"
-version = "0.40.0"
+version = "0.41.0"
 dependencies = [
  "iso-engine-core",
  "serde",
@@ -282,7 +282,7 @@ dependencies = [
 
 [[package]]
 name = "iso-core"
-version = "0.199.0"
+version = "0.200.0"
 dependencies = [
  "image",
  "iso",

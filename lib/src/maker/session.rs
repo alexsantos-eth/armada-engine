@@ -62,6 +62,15 @@ pub(crate) enum Change {
     Overlay,
 }
 
+/// What the editor asks of the raids.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum RaidCall {
+    /// Call this raid now.
+    Call(iso::combat::Muster),
+    /// Call the raid off.
+    Stop,
+}
+
 /// A world the editor was asked to open on a seed, to play or to edit.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) struct WorldStart {
@@ -79,6 +88,8 @@ pub(crate) struct MakerOutcome {
     pub(crate) changes: Vec<Change>,
     /// The world the player asked to open.
     pub(crate) start: Option<WorldStart>,
+    /// The raid the player asked to call or to call off.
+    pub(crate) raid: Option<RaidCall>,
 }
 
 /// Everything one frame of editing reaches into.
@@ -92,6 +103,10 @@ pub(crate) struct MakerFrame<'a> {
     pub(crate) touch: bool,
     /// Whether the buttons of an entity being placed are on screen, which take `R` and Escape.
     pub(crate) placing: bool,
+    /// Whether a raid called from the panel is under way.
+    pub(crate) raiding: bool,
+    /// Whether it is night, which brings a bigger crowd.
+    pub(crate) night: bool,
 }
 
 impl MakerFrame<'_> {
@@ -116,6 +131,8 @@ pub(crate) struct MakerSession {
     finger_paints: bool,
     /// The presses of this frame that landed on the menu, as it was before they changed it.
     eaten: Vec<(f32, f32)>,
+    /// Whether it was night on the last frame, for the crowd the raids tab shows.
+    night: bool,
     note: &'static str,
     note_left: f64,
 }
@@ -138,6 +155,7 @@ impl MakerSession {
             },
             finger_paints: true,
             eaten: Vec::new(),
+            night: false,
             note: "",
             note_left: 0.0,
         }
@@ -183,6 +201,10 @@ impl MakerSession {
             SceneMakerMenu::World => {
                 self.menu.open = true;
                 self.menu.tab = Tab::World;
+            }
+            SceneMakerMenu::Raids => {
+                self.menu.open = true;
+                self.menu.tab = Tab::Raids;
             }
         }
         self.menu.search.clone_from(&scene.search);
@@ -306,6 +328,8 @@ impl MakerSession {
         settings.finger_paints = self.finger_paints;
         let screen = (screen_width(), screen_height());
         let touch = frame.touch;
+        let (raiding, night) = (frame.raiding, frame.night);
+        self.night = night;
         let lay = |session: &Self, catalog: &EntityCatalog| {
             let content = Content {
                 brush: &session.editor.brush,
@@ -315,6 +339,8 @@ impl MakerSession {
                 touch,
                 armed: session.editor.armed,
                 backpack: session.editor.only.is_none(),
+                raiding,
+                night,
             };
             lay_out(&session.menu, &content, screen)
         };
@@ -497,6 +523,16 @@ impl MakerSession {
                     edit: true,
                 });
             }
+            Action::RaidWave(steps) => self.menu.muster = self.menu.muster.moved_wave(steps),
+            Action::RaidCrowd(steps) => {
+                self.menu.muster = self.menu.muster.moved_crowd(steps, self.night);
+            }
+            Action::RaidKind(kind) => self.menu.muster = self.menu.muster.toggled(kind),
+            Action::RaidCall => {
+                outcome.raid = Some(RaidCall::Call(self.menu.muster));
+                self.menu.close();
+            }
+            Action::RaidStop => outcome.raid = Some(RaidCall::Stop),
             Action::Type(letter) => self.menu.push_char(letter),
             Action::Backspace => self.menu.pop_char(),
             Action::ClearSearch => {

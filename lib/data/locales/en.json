@@ -167,7 +167,8 @@
     "tab": {
       "tools": "Tools",
       "settings": "Settings",
-      "world": "World"
+      "world": "World",
+      "raids": "Raids"
     },
     "back": "Back",
     "undo": "Undo",
@@ -179,7 +180,9 @@
       "entity": "Entity",
       "daylight": "Daylight",
       "world": "World",
-      "debug": "Debug"
+      "debug": "Debug",
+      "raid": "Raid",
+      "raiders": "Who comes"
     },
     "flat": "Flat",
     "pick": "Pick",
@@ -195,6 +198,20 @@
     "play": "Play",
     "edit": "Edit",
     "seed_help": "Play or edit a world with that seed",
+    "raid": {
+      "wave": "Raid %{wave}",
+      "crowd": "%{crowd} raiders",
+      "kind": {
+        "grunt": "Grunt",
+        "runner": "Runner",
+        "brute": "Brute",
+        "king": "King"
+      },
+      "call": "Call raid",
+      "again": "Call again",
+      "stop": "Stop",
+      "help": "Calling it closes the panel and starts the raid."
+    },
     "search": "Search",
     "nothing_found": "Nothing with that name",
     "before": "Back",

@@ -28,6 +28,18 @@ pub enum RaiderKind {
     King,
 }
 
+impl RaiderKind {
+    /// The word the content and the texts know it by.
+    pub const fn name(self) -> &'static str {
+        match self {
+            Self::Grunt => "grunt",
+            Self::Runner => "runner",
+            Self::Brute => "brute",
+            Self::King => "king",
+        }
+    }
+}
+
 /// Every raider, in the order of the catalogue.
 pub const RAIDER_KINDS: [RaiderKind; 4] = [
     RaiderKind::Grunt,
