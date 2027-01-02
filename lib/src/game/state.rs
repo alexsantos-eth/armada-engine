@@ -34,13 +34,16 @@ use crate::save::{
 use crate::services::{MacroquadAudio, MacroquadUi};
 use crate::terrain::terrain_view_appearance::TerrainLook;
 use crate::terrain::terrain_view_blocks::TerrainFrames;
-use crate::touch::{TouchControls, coarse_pointer};
+use crate::touch::{coarse_pointer, touch_controls};
 use iso_engine::blocks::BlockArt;
+use iso_engine::camera::CameraLook;
+use iso_engine::input::PointerLook;
 use iso_engine::lighting::BoxMetrics;
 use iso_engine::perf::PerfLog;
 use iso_engine::presentation::{DepthMap, DepthMaterial, GradeConfig, GradeMaterial, SceneTarget};
 use iso_engine::scene::{CloudShadows, SceneConfig, SceneMaterial};
 use iso_engine::shadows::SilhouetteMasks;
+use iso_engine::touch::TouchControls;
 use iso_engine::water::Wake;
 
 /// The pattern of the cloud shadows, relative to the client root.
@@ -159,8 +162,8 @@ pub(crate) struct Game {
     pub(crate) perf: PerfLog,
     pub(crate) audio: MacroquadAudio,
     /// The motion state the audio layer last reacted to, one frame behind `player.motion`.
-    pub(crate) camera_rig: crate::game::camera_rig::CameraRig,
-    pub(crate) look: crate::game::camera_rig::LookInput,
+    pub(crate) look: CameraLook,
+    pub(crate) pointer: PointerLook,
     pub(crate) last_motion: Option<iso::player::PlayerMotionType>,
     pub(crate) ui: MacroquadUi,
     pub(crate) touch: TouchControls,
@@ -782,11 +785,11 @@ impl Game {
             emissive: Vec::new(),
             perf: PerfLog::default(),
             audio,
-            camera_rig: Default::default(),
             look: Default::default(),
+            pointer: Default::default(),
             last_motion: None,
             ui: MacroquadUi::default(),
-            touch: TouchControls::new(coarse_pointer()),
+            touch: touch_controls(coarse_pointer()),
             tile_metrics,
             clock: WorldClock::default(),
             maker,

@@ -1,6 +1,7 @@
 use macroquad::math::Rect;
 
-use crate::touch::{StickView, TouchLayout};
+use crate::touch::TOUCH;
+use iso_engine::touch::StickView;
 
 /// Milliseconds a tap takes over and over, and when the finger lands and lifts in it.
 const TAP_MS: f64 = 1300.0;
@@ -107,7 +108,7 @@ fn hand_side(height: f32) -> f32 {
 
 /// Where the stick is shown: low and to the right, with room for the hand and the note under it.
 fn spot((width, height): (f32, f32)) -> (f32, f32) {
-    let reach = TouchLayout::new(width, height).radius;
+    let reach = TOUCH.layout.at(width, height).radius;
     let right = width - reach - hand_side(height) * HAND_BESIDE;
     (
         right.min(width * 0.66).max(reach),
@@ -117,7 +118,7 @@ fn spot((width, height): (f32, f32)) -> (f32, f32) {
 
 /// The stick at `center` pushed `far` of its reach towards `angle`.
 fn stick_at(center: (f32, f32), far: f32, angle: f32, size: (f32, f32)) -> StickView {
-    let layout = TouchLayout::new(size.0, size.1);
+    let layout = TOUCH.layout.at(size.0, size.1);
     let reach = layout.radius * far;
     StickView {
         center,
@@ -128,8 +129,8 @@ fn stick_at(center: (f32, f32), far: f32, angle: f32, size: (f32, f32)) -> Stick
         radius: layout.radius,
         knob_radius: layout.knob_radius,
         active: true,
-        run: far >= crate::touch::RUN_THRESHOLD as f32,
-        gathering: false,
+        run: far >= TOUCH.stick.run_at as f32,
+        resting: false,
     }
 }
 

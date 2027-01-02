@@ -23,6 +23,8 @@ use crate::game::scene::frame_projection;
 use crate::game::state::Game;
 use crate::save::{restore_discovered_from_archive, save_archive, sync_manager_to_archive};
 use crate::services::MacroquadInput;
+use iso_engine::camera::LookInput;
+use iso_engine::input::screen_rect;
 use iso_engine::presentation::DepthFrame;
 
 /// Ticks to simulate this frame, saturating rather than wrapping at the top of `u32`.
@@ -441,10 +443,10 @@ impl Game {
 
         let touching = self.touch.visible();
         if let Some(session) = self.maker.as_ref() {
-            self.touch.set_jump_block(None);
             let mut blocks = session.touch_blocks(touching);
             blocks.extend(self.place_layout().iter().flat_map(PlaceLayout::blocks));
-            self.touch.set_ui_blocks(blocks);
+            self.touch
+                .set_blocks(blocks.into_iter().map(screen_rect).collect());
         } else {
             let hud = crate::ui::HudLayout::new(
                 width,
@@ -452,8 +454,8 @@ impl Game {
                 self.carried.inventory.capacity(),
                 touching,
             );
-            self.touch.set_jump_block(hud.backpack);
             let mut blocks = vec![hud.compass, hud.clock];
+            blocks.extend(hud.backpack);
             blocks.extend(self.guide_close());
             blocks.extend(self.place_layout().iter().flat_map(PlaceLayout::blocks));
             blocks.extend(
@@ -463,7 +465,8 @@ impl Game {
                     .iter()
                     .flat_map(OwnedLayout::blocks),
             );
-            self.touch.set_ui_blocks(blocks);
+            self.touch
+                .set_blocks(blocks.into_iter().map(screen_rect).collect());
         }
 
         let (input, shots): (NormalizedInput, Vec<String>) = if self.script.is_some() {
@@ -526,9 +529,9 @@ impl Game {
             || self.intro.is_some()
             || self.mode_choice.is_some();
         let mut looking = if covered {
-            crate::game::camera_rig::CameraInput::default()
+            LookInput::default()
         } else {
-            self.look.read(self.touch.camera_gesture(), frame_ms)
+            self.pointer.read(self.touch.camera_gesture(), frame_ms)
         };
         let looks = looking.pan != (0.0, 0.0) || looking.zoom_factor != 1.0;
         looking.idle = !covered
@@ -539,7 +542,7 @@ impl Game {
             && !input.gather_held
             && !input.jetpack_pressed
             && self.player.motion == iso::player::PlayerMotionType::Idle;
-        self.camera_rig.step(looking, frame_ms, (width, height));
+        self.look.step(looking, frame_ms, (width, height));
         if typing || self.editor_menu_open() {
             input = NormalizedInput::default();
         }
@@ -680,9 +683,9 @@ impl Game {
         };
         let metrics = self
             .tile_metrics
-            .scaled(f64::from(self.camera_rig.zoom() * intro_zoom));
+            .scaled(f64::from(self.look.zoom() * intro_zoom));
         let mut projection = frame_projection(self.camera, level, width, height, metrics);
-        let (pan_x, pan_y) = self.camera_rig.offset((width, height));
+        let (pan_x, pan_y) = self.look.offset((width, height));
         projection.origin_x += f64::from(pan_x);
         projection.origin_y += f64::from(pan_y);
         let feet = GridPoint {

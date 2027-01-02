@@ -22,9 +22,7 @@ The internal functions and constants. They show how the domain is broken down an
 
 #### Internal functions
 
-- [`touch_phase`](macroquad_adapters.rs) — Turns the phase of `macroquad::input::Touch` into the raw phase `touch::TouchControls` understands.
-  - Signature: `const fn touch_phase(phase: TouchPhase) -> RawTouchPhase {`
-- [`poll`](macroquad_adapters.rs) — Reads the keyboard and the fingers (converted from `macroquad::input::Touch` to `RawTouch`), advances the touch controls (`TouchControls::update`), adds the keyboard's vector to the analogue one, clamped to length 1, and publishes the normalised input. `jump_pressed`, `jump_held` and `run` combine both sources; `gather_held` is `E` held; `jetpack_pressed` is the press of `J` (a press, not a hold: the client toggles the gear with it).
+- [`poll`](macroquad_adapters.rs) — Reads the keyboard and the fingers (the engine's `read_touches`), advances the touch controls (`TouchControls::update`), adds the keyboard's vector to the analogue one without going over length 1 (`add_walks`), and publishes the normalised input. `jump_pressed`, `jump_held` and `run` combine both sources; `gather_held` is `E` held; `jetpack_pressed` is the press of `J` (a press, not a hold: the client toggles the gear with it).
   - Signature: `fn poll(&mut self) -> NormalizedInput {`
   - MacroquadInput is `pub struct MacroquadInput<'a> { pub touch: &'a mut TouchControls }`: the caller (`game::frame::update`) lends its `TouchControls` to the input pass.
 

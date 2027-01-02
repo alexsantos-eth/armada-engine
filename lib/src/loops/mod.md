@@ -103,7 +103,7 @@ This catalog documents the functions, methods and constants this domain exports.
 
 Under the menus it paints the guide's note (`draw_guide`), and a touch on its X dismisses it (`close_guide`). The glove that teaches touching (`Game::glove`, `draw_glove`), or on desktop the keys (`Game::keys`, `draw_keys`), goes on top of everything, the backpack too, and before the screenshots.
 
-After the scene and before the HUD it paints the single veil of the menus (`ui::draw_scrim`, see [`ui`](../ui/mod.md)); with a menu open or a horde notice (`Game::hud_cleared`) the guide, the bars, the wallet and the touch stick step aside, and `ClayHud::menu_up` hides the HUD.
+After the scene and before the HUD it paints the single veil of the menus (`ui::draw_scrim`, see [`ui`](../ui/mod.md)); with a menu open or a horde notice (`Game::hud_cleared`) the guide, the bars, the wallet and the touch stick (the engine's `StickStyle` when the kit is missing) step aside, and `ClayHud::menu_up` hides the HUD.
 
 Before painting the HUD it calls `update_news`, which tells the backpack whether there is something new to build.
 

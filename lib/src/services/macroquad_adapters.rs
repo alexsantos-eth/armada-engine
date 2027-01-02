@@ -1,17 +1,17 @@
 use std::collections::HashMap;
 
-use iso::player::physics::{ScreenDirections, get_walk_direction};
-use iso::projection::GridPoint;
+use iso::player::physics::get_walk_direction;
 use iso::services::{
     AmbientLoop, AudioService, Footing, InputService, NormalizedInput, SoundEvent, SoundLoop,
     UiEvent, UiService,
 };
+use iso_engine::input::read_touches;
+use iso_engine::touch::{TouchControls, add_walks};
 use macroquad::audio::Sound;
 use macroquad::experimental::coroutines::{Coroutine, start_coroutine};
 use macroquad::prelude::*;
 
 use crate::controls::{self, Action};
-use crate::touch::{RawTouch, RawTouchPhase, TouchControls};
 
 /// Input service backed by the mapped controls and, on touch devices, the virtual controls.
 pub struct MacroquadInput<'a> {
@@ -20,51 +20,22 @@ pub struct MacroquadInput<'a> {
     pub action_held: bool,
 }
 
-const fn touch_phase(phase: TouchPhase) -> RawTouchPhase {
-    match phase {
-        TouchPhase::Started => RawTouchPhase::Started,
-        TouchPhase::Stationary => RawTouchPhase::Stationary,
-        TouchPhase::Moved => RawTouchPhase::Moved,
-        TouchPhase::Ended => RawTouchPhase::Ended,
-        TouchPhase::Cancelled => RawTouchPhase::Cancelled,
-    }
-}
-
 impl InputService for MacroquadInput<'_> {
     fn poll(&mut self) -> NormalizedInput {
-        let directions = ScreenDirections {
-            up: controls::down(Action::MoveUp),
-            down: controls::down(Action::MoveDown),
-            left: controls::down(Action::MoveLeft),
-            right: controls::down(Action::MoveRight),
-        };
-        let raw: Vec<RawTouch> = touches()
-            .iter()
-            .map(|touch| RawTouch {
-                id: touch.id,
-                phase: touch_phase(touch.phase),
-                x: touch.position.x,
-                y: touch.position.y,
-            })
-            .collect();
-        let frame = self
-            .touch
-            .update(screen_width(), screen_height(), &raw, get_time() * 1000.0);
-        let keyboard = get_walk_direction(&directions);
-        let mut x = keyboard.x + frame.walk.x;
-        let mut y = keyboard.y + frame.walk.y;
-        let len = x.hypot(y);
-        if len > 1.0 {
-            x /= len;
-            y /= len;
-        }
+        let frame = self.touch.update(
+            screen_width(),
+            screen_height(),
+            &read_touches(),
+            get_time() * 1000.0,
+        );
+        let keyboard = get_walk_direction(&controls::directions());
         NormalizedInput {
-            walk: GridPoint { x, y },
-            jump_pressed: controls::pressed(Action::Jump) || frame.jump_pressed,
-            jump_held: controls::down(Action::Jump) || frame.jump_held,
+            walk: add_walks(keyboard, frame.walk),
+            jump_pressed: controls::pressed(Action::Jump) || frame.tapped,
+            jump_held: controls::down(Action::Jump) || frame.tap_held,
             run: controls::down(Action::Run) || frame.run,
             jetpack_pressed: controls::pressed(Action::Jetpack),
-            gather_held: controls::down(Action::Gather) || self.action_held || frame.gather_held,
+            gather_held: controls::down(Action::Gather) || self.action_held || frame.resting,
         }
     }
 }

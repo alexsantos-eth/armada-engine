@@ -541,7 +541,7 @@ dependencies = [
 
 [[package]]
 name = "iso-core"
-version = "0.198.13"
+version = "0.198.14"
 dependencies = [
  "futures",
  "image",
@@ -554,15 +554,17 @@ dependencies = [
 
 [[package]]
 name = "iso-engine"
-version = "0.15.0"
+version = "0.16.0"
 dependencies = [
  "iso-engine-core",
  "macroquad",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]
 name = "iso-engine-core"
-version = "0.15.0"
+version = "0.16.0"
 dependencies = [
  "serde",
  "serde_json",

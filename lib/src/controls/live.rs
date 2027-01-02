@@ -1,10 +1,10 @@
 use std::cell::RefCell;
 
-use macroquad::prelude::{KeyCode, get_last_key_pressed, is_key_down, is_key_pressed};
+use iso::player::physics::ScreenDirections;
+use macroquad::prelude::{KeyCode, get_last_key_pressed};
 
-use super::action::Action;
-use super::bindings::Bindings;
-use super::button::Button;
+use super::action::{Action, Bindings};
+use super::button::label_of;
 
 /// The file next to the save the bindings live in.
 const FILE: &str = "iso_controls.json";
@@ -14,26 +14,26 @@ thread_local! {
     static CURRENT: RefCell<Bindings> = RefCell::new(Bindings::default());
 }
 
-/// Whether `button` is held down now.
-fn button_down(button: Button) -> bool {
-    let Button::Key(key) = button;
-    is_key_down(key)
-}
-
-/// Whether `button` went down this frame.
-fn button_pressed(button: Button) -> bool {
-    let Button::Key(key) = button;
-    is_key_pressed(key)
-}
-
 /// Whether the player holds down what asks for `action`.
 pub(crate) fn down(action: Action) -> bool {
-    CURRENT.with_borrow(|bindings| bindings.any(action, button_down))
+    CURRENT.with_borrow(|bindings| bindings.down(action))
+}
+
+/// Where the player walks with the keys.
+pub(crate) fn directions() -> ScreenDirections {
+    CURRENT.with_borrow(|bindings| {
+        bindings.directions([
+            Action::MoveUp,
+            Action::MoveDown,
+            Action::MoveLeft,
+            Action::MoveRight,
+        ])
+    })
 }
 
 /// Whether the player pressed what asks for `action` this frame.
 pub(crate) fn pressed(action: Action) -> bool {
-    CURRENT.with_borrow(|bindings| bindings.any(action, button_pressed))
+    CURRENT.with_borrow(|bindings| bindings.pressed(action))
 }
 
 /// Whether the player pressed anything at all this frame.
@@ -41,19 +41,9 @@ pub(crate) fn any_pressed() -> bool {
     get_last_key_pressed().is_some()
 }
 
-/// The control key of the fixed Ctrl+S that is down, unless the player gave that key something else to do.
-fn control_down(bindings: &Bindings, is: impl Fn(Button) -> bool) -> bool {
-    [KeyCode::LeftControl, KeyCode::RightControl]
-        .into_iter()
-        .map(Button::Key)
-        .any(|button| !bindings.holds(button) && is(button))
-}
-
 /// Whether the player asked to save this frame, with the mapped button or with Ctrl+S.
 pub(crate) fn saves() -> bool {
-    pressed(Action::Save)
-        || (is_key_pressed(KeyCode::S)
-            && CURRENT.with_borrow(|bindings| control_down(bindings, button_down)))
+    CURRENT.with_borrow(|bindings| bindings.pressed(Action::Save) || bindings.shortcut(KeyCode::S))
 }
 
 /// What is printed on the main button of `action`; nothing when it has none.
@@ -63,7 +53,7 @@ pub(crate) fn label(action: Action) -> String {
         .into_iter()
         .flatten()
         .next()
-        .map(Button::label)
+        .map(label_of)
         .unwrap_or_default()
 }
 

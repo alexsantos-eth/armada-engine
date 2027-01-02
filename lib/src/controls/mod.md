@@ -1,8 +1,8 @@
 # Controls
 
-This client domain decides **which button does what**. The rest of the game does not ask for keys: it asks for actions (`controls::pressed(Action::Jump)`, `controls::down(Action::Run)`) and this module turns them into whatever the player has mapped. A loose key in another module is a mistake; the only exception is typing text in the editor's search (`maker`), which reads letters, Backspace, Enter and Esc as they are.
+This client domain decides **which button does what**. The rest of the game does not ask for keys: it asks for actions (`controls::pressed(Action::Jump)`, `controls::down(Action::Run)`) and this module turns them into whatever the player has mapped. The mapping itself is the engine's ([`iso_engine::input`](../../../engine/crates/iso-engine/src/input/mod.md)): `Bindings<Action>`. Here are the actions of the game, their keys and the settings. A loose key in another module is a mistake; the only exception is typing text in the editor's search (`maker`), which reads letters, Backspace, Enter and Esc as they are.
 
-**Devices.** Today there is only the keyboard. `Button` is what can be pressed, with a variant per device (`Key`); a gamepad comes in as another variant with its `id`, its `label` and its reading in `live.rs`, and its own section in the saved file (next to `keyboard`). Whoever uses the actions does not change.
+**Devices.** Today there is only the keyboard. `Button` is what can be pressed, with a variant per device (`Key`); a gamepad comes into the engine as another variant, with its own section in the saved file (next to `keyboard`). Whoever uses the actions does not change.
 
 **Actions.** There are two kinds:
 
@@ -23,9 +23,10 @@ To add an action: its variant and its keys in `action.rs`, its `id` and its plac
 
 ## Public API
 
-- [`Action`](action.rs) — What the player can ask for. `id` (saved name, only the listed ones), `name` (text in the settings) and `defaults` (its two starting keys).
-- [`Button`](button.rs) — Something that can be pressed. `of_key` (whether that key can be mapped), `id`/`from_id` (how it is saved) and `label` (what is printed on it, translated when it is a word).
+- [`Action`](action.rs) — What the player can ask for. `name` is its text in the settings. It implements the engine's `Action`: `id` (saved name, only the listed ones) and `defaults` (its two starting keys).
+- [`label_of`](button.rs) — What is printed on a `Button`, translated when it is a word (`controls.key.<word>`).
 - [`pressed`](live.rs), [`down`](live.rs) — Whether the action was pressed in this frame or is held.
+- [`directions`](live.rs) — The four movement actions held, for the walk.
 - [`any_pressed`](live.rs) — Whether the player pressed anything at all this frame.
 - [`saves`](live.rs) — Whether the player asked to save this frame, with the mapped button or with Ctrl+S.
 - [`label`](live.rs) — What is printed on the key of an action; the HUD's action button badge and the desktop guide ([`guide`](../guide/mod.md)) use it.
@@ -35,6 +36,6 @@ To add an action: its variant and its keys in `action.rs`, its `id` and its plac
 
 ## Implementation details
 
-- `Bindings` (`bindings.rs`) — The mapping, pure: `buttons`, `any`, `holds`, `bind`, `clear` and `to_json`/`from_json` (`schemaVersion` 1).
+- `Bindings` (`action.rs`) — The engine's mapping with the actions of the game. Its file (`schemaVersion` 1) is the one the game always wrote; a test reads an old one.
 - `ControlsMenu::settle` — The menu's pure rule from a `Gesture` (where it was pressed, where it was released and which key). A touch counts when it is released where it began.
 - `live::CURRENT` — The run's mapping, per thread, like the language of `iso::i18n`.

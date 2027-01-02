@@ -1,3 +1,4 @@
+use iso_engine::touch::StickView;
 use macroquad::prelude::*;
 
 use super::frame::{UiAction, UiFrame};
@@ -8,7 +9,6 @@ use super::sheet::Art;
 use super::skin::ClaySkin;
 use super::slice::nine_slice;
 use crate::controls::{self, Action};
-use crate::touch::StickView;
 
 /// A camera that draws in screen pixels through one pose matrix.
 struct Posed(Mat4);
@@ -482,7 +482,7 @@ pub(crate) fn draw_clay_stick(
     };
     let side = k * 1.3;
     let room = room_share * side;
-    let turn = if view.gathering {
+    let turn = if view.resting {
         motion::chop_angle(clock_ms)
     } else {
         0.0

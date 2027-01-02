@@ -49,7 +49,7 @@ pub(crate) fn begin_with(game: &mut Game, scene: &Scene, mut run: ScriptRun) {
     }
     game.wallet = iso::economy::Wallet::with(scene.wallet);
     if scene.touch {
-        game.touch = crate::touch::TouchControls::new(true);
+        game.touch = crate::touch::touch_controls(true);
     }
     println!(
         "scene: {} edit(s), {} step(s), shots to write: {}",
