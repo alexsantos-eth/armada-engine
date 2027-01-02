@@ -48,6 +48,7 @@ const SCENE_FLAG: &str = "--scene";
 #[link(wasm_import_module = "env")]
 unsafe extern "C" {
     fn iso_route_path(output_ptr: *mut u8, output_capacity: usize) -> isize;
+    fn iso_open_maker();
 }
 
 /// The path the browser serves the page at, or `None` when it cannot be read.
@@ -102,6 +103,25 @@ pub(crate) fn current() -> Route {
     #[cfg(not(target_arch = "wasm32"))]
     {
         native_route(std::env::args().collect::<Vec<String>>().iter())
+    }
+}
+
+/// Opens the world editor: the web goes to `/maker`; a native run starts itself again with `--maker` and leaves.
+pub(crate) fn open_maker() {
+    #[cfg(target_arch = "wasm32")]
+    {
+        unsafe { iso_open_maker() }
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        if let Ok(exe) = std::env::current_exe()
+            && std::process::Command::new(exe)
+                .arg(MAKER_FLAG)
+                .spawn()
+                .is_ok()
+        {
+            std::process::exit(0);
+        }
     }
 }
 

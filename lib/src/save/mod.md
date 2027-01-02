@@ -30,7 +30,7 @@ The functions, methods and constants this domain exports, with their signature a
 - [`load_note`](persistence.rs), [`store_note`](persistence.rs) — Reads and writes a setting of the player's that belongs to no world (the key mapping, `iso_controls.json`), next to the save in native and in `localStorage` (`saves/<file>`) on the web. `--fresh` and `?fresh` do not erase it.
   - Signature: `pub(crate) fn load_note(file: &str) -> Option<String> {`
   - Signature: `pub(crate) fn store_note(file: &str, text: &str) {`
-- [`load_save`](persistence.rs) — Tries to load a save file from disk. Returns `None` on any error or when running in WASM. In native the path is resolved by `crate::app::save_path()`: inside an `.app`, `~/Library/Application Support/<GAME_TITLE>/saves/iso_save.json`; outside, `saves/iso_save.json` next to the CWD.
+- [`load_save`](persistence.rs) — The save, from disk or `localStorage`; `None` when there is none or it cannot be read. In native the path is resolved by `crate::app::save_path()`: inside an `.app`, `~/Library/Application Support/<GAME_TITLE>/saves/iso_save.json`; outside, `saves/iso_save.json` next to the CWD.
   - Signature: `pub async fn load_save() -> Option<WorldSave> {`
 
 - [`restore_archive`](persistence.rs) — Restores a `ChunkArchive` from a parsed save, or returns an empty archive.
@@ -55,28 +55,15 @@ The internal functions and constants. They show how the domain is broken down an
 
 #### Internal functions
 
-- [`iso_storage_get`](persistence.rs) — The browser's FFI import: reads `localStorage[key]` into a buffer and returns its length.
-  - Signature: `fn iso_storage_get( key_ptr: *const u8, key_len: usize, output_ptr: *mut u8, output_capacity: usize, ) -> isize;`
-
-- [`iso_storage_set`](persistence.rs) — The browser's FFI import: writes `value` to `localStorage[key]`; returns 0 on success.
-  - Signature: `fn iso_storage_set( key_ptr: *const u8, key_len: usize, value_ptr: *const u8, value_len: usize, ) -> i32;`
-
-- [`local_storage_get`](persistence.rs) — Reads a JSON string from `window.localStorage` on WASM.
-  - Signature: `fn local_storage_get(key: &str) -> Option<String> {`
-
-- [`local_storage_set`](persistence.rs) — Writes a JSON string to `window.localStorage` on WASM.
-  - Signature: `fn local_storage_set(key: &str, value: &str) -> bool {`
+- [`storage`](persistence.rs) — Where the game keeps its files: the engine's `iso_engine::device::Storage` over the folder of `crate::app::save_path()` in native and over `saves` on the web, whose keys (`saves/<file>`) `web/adapter.js` and `web/cloud-save.js` also use.
+  - Signature: `fn storage() -> Storage {`
 
 #### Internal constants
 
-- [`STORAGE_KEY`](persistence.rs) — The local storage key in WASM (WASM build only); it keeps the same relative name as the development file. In native it is not used: the path is resolved by `crate::app::save_path()` (see `src/app/bundle.rs`). In WASM, `web/adapter.js` erases this same key on loading the page when the URL has `?fresh` and leaves a random seed in `saves/iso_fresh_seed` (in `/maker` it is not touched); see `lib/README.md`.
+- [`SAVE_FILE`](persistence.rs) — The name of the save, in native and on the web (`saves/iso_save.json`). In WASM, `web/adapter.js` erases it on loading the page when the URL has `?fresh` and leaves a random seed in `saves/iso_fresh_seed` (in `/maker` it is not touched); see `lib/README.md`.
 
 - [`FLUSH_VAR`](persistence.rs) — Native environment variable: with `1`, `true`, `on` or `yes` it turns "fresh" mode on; without it or with another value, the game is saved.
   - Declaration: `const FLUSH_VAR: &str = "FLUSH";`
-  - Declaration: `const STORAGE_KEY: &str = "saves/iso_save.json";`
-
-- [`OUTPUT_CAPACITY`](persistence.rs) — The limit of the FFI's read buffer (32 MiB).
-  - Declaration: `const OUTPUT_CAPACITY: usize = 32 * 1024 * 1024;`
 
 ## Online saving (Supabase)
 

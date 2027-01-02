@@ -4,7 +4,7 @@ use iso_engine::touch::{StickView, TouchControls};
 use macroquad::prelude::*;
 
 use crate::controls::{self, Action};
-use crate::touch::{coarse_pointer, touch_controls};
+use crate::touch::touch_controls;
 use crate::ui::SpaceLayout;
 
 /// How much of the stick's travel counts as full turn: less than the whole, so the thumb need not reach the rim.
@@ -98,7 +98,7 @@ pub(crate) struct SpaceInput {
 impl SpaceInput {
     pub(crate) fn new() -> Self {
         Self {
-            touch: touch_controls(coarse_pointer()),
+            touch: touch_controls(iso_engine::device::is_touch_first()),
         }
     }
 

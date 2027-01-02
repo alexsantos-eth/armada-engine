@@ -1,6 +1,6 @@
 [package]
 name = "iso-core"
-version = "0.198.15"
+version = "0.198.16"
 edition = "2024"
 default-run = "iso-core"
 autobins = false
@@ -25,7 +25,6 @@ resolver = "2"
 iso = { path = "crates/iso" }
 iso-engine = { path = "../engine/crates/iso-engine" }
 image = "0.24"
-futures = "0.3"
 macroquad = { version = "0.4.16", features = ["audio"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"

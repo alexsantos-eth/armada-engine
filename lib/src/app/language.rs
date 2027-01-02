@@ -5,7 +5,7 @@ use iso::i18n::{self, Lang};
 const LANG_FLAG: &str = "--lang=";
 /// Where `web/adapter.js` leaves the `?lang=` of the address, if it has one.
 #[cfg(target_arch = "wasm32")]
-const LANG_KEY: &str = "saves/iso_lang";
+const LANG_KEY: &str = "iso_lang";
 
 /// The language a native run asks for with its `--lang=` argument.
 #[cfg(any(not(target_arch = "wasm32"), test))]
@@ -31,7 +31,7 @@ fn requested() -> Option<Lang> {
     }
     #[cfg(target_arch = "wasm32")]
     {
-        crate::save::local_setting(LANG_KEY).and_then(|tags| browser_choice(&tags))
+        crate::save::load_note(LANG_KEY).and_then(|tags| browser_choice(&tags))
     }
 }
 

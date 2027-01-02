@@ -44,7 +44,7 @@ still moving does the double jump. Sliding it past the edge with the finger down
 finger's direction; when released the player stops. To
 jump on the move with one hand a tap is enough: the touch places the joystick without jumping.
 It shows on devices with a coarse pointer or after the first touch (`/` included, because it is
-game input); the web build detects the coarse pointer with the FFI import `iso_pointer_coarse`.
+game input); the web build detects the coarse pointer with the engine's `is_touch_first`.
 On those same platforms the scene is drawn a little farther away (the tile at 70% of the
 reference, `MOBILE_ZOOM` in `src/game/config.rs`), to see more of the world on a small touch
 screen; the native build keeps the reference tile. The scene's default zoom, on any platform, is set by `DEFAULT_ZOOM` in `src/game/config.rs`: below one the scene moves away and more world fits, above one it moves closer.
@@ -172,8 +172,8 @@ output directory the page `web/index.html` (also as `maker/index.html` and `spac
 are native tools. The page has a `viewport` that turns pinch zoom off and `touch-action: none` on the canvas: on iOS Safari that keeps WebKit from recognising gestures per touch —a pause of the main thread per touch that read as lost frames—.
 
 The page loads Macroquad's official JavaScript bridge from the local copy `web/mq_js_bundle.js` and registers in
-its `env` import the `localStorage` operations, reading the route (`iso_route_path`) and
-detecting a coarse pointer (`iso_pointer_coarse`). The client does not use
+its `env` import reading the route (`iso_route_path`); `localStorage`, the coarse pointer and the sound's first tap
+come from the engine's `iso-engine.js`. The client does not use
 `web-sys`, because the `wasm-bindgen` glue code is not compatible with Macroquad's raw
 loader. The local copy carries patches of our own: the
 `touchstart`/`touchmove`/`touchend`/`touchcancel` listeners are `{passive: true}` and do not call

@@ -1,7 +1,7 @@
 # i18n
 
-The game's languages (English and Spanish) and the lookup of texts. It uses the `rust-i18n` library: the
-catalogs are `lib/data/locales/<language>.json` (nested by area: `shop.*`, `maker.*`, `item.*`,
+The game's languages (English and Spanish) and the lookup of texts. It uses `Texts` of the engine
+(`iso_engine_core::i18n`): the catalogs are `lib/data/locales/<language>.json` (nested by area: `shop.*`, `maker.*`, `item.*`,
 `load.*`…), they are embedded at compile time and work the same in native and wasm. English is the
 fallback language: a key missing in another language comes out in English, and one missing in all of
 them comes out as the key itself.

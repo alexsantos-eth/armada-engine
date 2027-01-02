@@ -1,8 +1,8 @@
 use crate::save::CloudStatus;
 
 use super::{
-    MESSAGE_SECONDS, MESSAGES, Mode, ModePicker, ModeSet, PULSE_GROWTH, PULSE_SECONDS, TAP,
-    advance_share, line_key, loading_layout, message_at, message_size, mode_at, mode_layout,
+    MESSAGES, Mode, ModePicker, ModeSet, PULSE_GROWTH, PULSE_SECONDS, TAP, line_key,
+    loading_layout, message_at, message_size, mode_at, mode_layout,
 };
 
 #[test]
@@ -41,45 +41,6 @@ fn every_message_has_something_to_say() {
         assert_ne!(message, key, "{key} is not in the catalog");
         assert!(!message.trim().is_empty());
     }
-}
-
-#[test]
-fn the_message_changes_every_few_seconds_and_visits_them_all_before_repeating() {
-    assert_ne!(message_at(0.0), message_at(MESSAGE_SECONDS + 0.1));
-    assert_eq!(message_at(0.0), message_at(MESSAGE_SECONDS - 0.1));
-    let mut seen: Vec<String> = (0..MESSAGES)
-        .map(|turn| message_at(turn as f64 * MESSAGE_SECONDS + 0.1))
-        .collect();
-    seen.sort_unstable();
-    seen.dedup();
-    assert_eq!(seen.len(), MESSAGES);
-    assert_eq!(message_at(-3.0), message_at(0.0));
-}
-
-#[test]
-fn the_bar_never_sits_still_before_the_load_is_over() {
-    let mut shown = 0.0;
-    for _ in 0..600 {
-        let next = advance_share(shown, 0.2, 1.0 / 60.0);
-        assert!(next > shown);
-        assert!(next < 0.97);
-        shown = next;
-    }
-}
-
-#[test]
-fn the_bar_catches_up_with_the_load_and_fills_only_when_it_is_over() {
-    assert!(advance_share(0.1, 0.8, 0.5) > 0.4);
-    let mut shown = 0.5;
-    for _ in 0..600 {
-        shown = advance_share(shown, 0.9, 1.0 / 60.0);
-        assert!(shown < 1.0);
-    }
-    for _ in 0..600 {
-        shown = advance_share(shown, 1.0, 1.0 / 60.0);
-    }
-    assert!(shown > 0.999);
-    assert!(advance_share(0.97, 0.3, 1.0) <= 0.97);
 }
 
 #[test]
