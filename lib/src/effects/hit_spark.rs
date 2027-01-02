@@ -1,8 +1,8 @@
 use iso::projection::ProjectionConfig;
+use iso_engine::particles::{AirPoint, light_by_day, push_glow, tone};
 
 use crate::assets::sprites::{GlowQuad, SpriteDraw, scene_key};
-use crate::effects::fire::{VoxelAt, colour};
-use crate::effects::flame::{light_by_day, screen_of, star};
+use crate::effects::flame::SHAPES;
 use crate::game::config::ENTITY_LAYER;
 
 /// Real milliseconds a hit spark lasts.
@@ -19,7 +19,7 @@ const ALPHA: f32 = 0.9;
 
 #[derive(Clone, Copy, Debug)]
 struct Hit {
-    at: VoxelAt,
+    at: AirPoint,
     age_ms: f64,
     felled: bool,
     turn: f64,
@@ -34,7 +34,7 @@ pub struct HitSparks {
 
 impl HitSparks {
     /// Strikes a spark at `at` (a column point, `height` blocks up); a felling's is bigger.
-    pub(crate) fn strike(&mut self, at: VoxelAt, felled: bool) {
+    pub(crate) fn strike(&mut self, at: AirPoint, felled: bool) {
         self.count = self.count.wrapping_add(1);
         let turn = 0.35 + 0.61 * f64::from(self.count % 7);
         self.hits.push(Hit {
@@ -70,15 +70,12 @@ impl HitSparks {
                 ENTITY_LAYER,
                 projection.tile_height,
             );
-            let centre = screen_of(hit.at, projection);
+            let centre = hit.at.on_screen(projection);
             let reach = projection.tile_width * if hit.felled { REACH.1 } else { REACH.0 };
             let (glint, streaks) = shape(centre, reach, hit.turn, life);
-            let tone = colour(TONE, ALPHA);
-            emissive.push(SpriteDraw::glow(key, glint, tone).hidden_by_scene(None));
+            push_glow(key, glint, tone(TONE, ALPHA), emissive);
             let fade = (1.0 - life) as f32;
-            emissive.push(
-                SpriteDraw::glow(key, streaks, colour(TONE, ALPHA * fade)).hidden_by_scene(None),
-            );
+            push_glow(key, streaks, tone(TONE, ALPHA * fade), emissive);
         }
         light_by_day((draws, emissive), from, night);
     }
@@ -92,7 +89,7 @@ fn shape(centre: (f64, f64), reach: f64, turn: f64, life: f64) -> (Vec<GlowQuad>
     } else {
         1.0 - ease((life - OPEN) / (1.0 - OPEN))
     };
-    let glint = star(centre, reach * open, turn);
+    let glint = SHAPES.star(centre, reach * open, turn);
     let inner = reach * (0.35 + 0.9 * ease(life));
     let outer = inner + reach * 0.5 * (1.0 - life);
     let width = reach * 0.06;

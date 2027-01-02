@@ -178,7 +178,6 @@ lib/src/effects/windows*            | pr-night-windows pr-window-light-on-faces
 lib/crates/iso/src/windows/*        | pr-night-windows
 lib/content/json/entity-windows.json | pr-night-windows
 lib/src/effects/ambient*            | pr-night-glow pr-tunic-ambient
-lib/src/effects/soft_glow*          | pr-night-glow
 lib/src/effects/hit_spark*          | pr-harvest-juice
 lib/src/effects/emitters*           | pr-tunic-ambient pr-clay-particles
 lib/content/images/lite/*          | pr-lite-atlas

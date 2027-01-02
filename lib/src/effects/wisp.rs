@@ -1,7 +1,10 @@
 use iso::projection::ProjectionConfig;
+use iso_engine::particles::{AirPoint, Births, Flight, Mote, Scatter, Swarm, light_by_day};
+use macroquad::prelude::Color;
 
 use crate::assets::sprites::SpriteDraw;
-use crate::effects::fire::{FireSpot, VoxelAt, colour, fade, push_spark, sort_key};
+use crate::effects::fire::{EMBER_EDGE_MS, FireSpot, SPARK, sort_key};
+use crate::effects::flame::{SHINE, TONGUE};
 
 /// Blocks above the player's feet the wisp floats around: about its head.
 pub const WISP_HEAD: f64 = 0.45;
@@ -68,18 +71,13 @@ enum Mode {
     },
 }
 
-#[derive(Clone, Copy, Debug)]
-struct Spark {
-    x: f64,
-    y: f64,
-    z: f64,
-    vx: f64,
-    vy: f64,
-    vz: f64,
-    age_ms: f64,
-    life_ms: f64,
-    size: f64,
-}
+/// How its sparks sink.
+const SPARK_FALL: Flight = Flight {
+    gravity: 0.25,
+    ..Flight::DEFAULT
+};
+/// The tones of a spark's point and of its streak.
+const SPARK_TONES: (Color, Color) = (Color::from_hex(0xffe58a), Color::from_hex(0xffb040));
 
 /// The wisp and its trail. View state: real time, never saved.
 #[derive(Clone, Debug)]
@@ -100,13 +98,14 @@ pub struct Wisp {
     dart_to: (f64, f64, f64),
     ground: f64,
     born: bool,
-    sparks: Vec<Spark>,
+    /// Its sparks, by their width in tiles.
+    sparks: Swarm<f64>,
     /// Where it fights this frame, if it does.
     hunt: Option<Hunt>,
     /// How big its flame burns against its usual size.
     heat: f64,
-    carry: f64,
-    rng: u64,
+    births: Births,
+    scatter: Scatter,
 }
 
 impl Default for Wisp {
@@ -134,11 +133,11 @@ impl Wisp {
             dart_to: (0.0, 0.0, 0.0),
             ground: 0.0,
             born: false,
-            sparks: Vec::with_capacity(MAX_SPARKS),
+            sparks: Swarm::new(MAX_SPARKS),
             hunt: None,
             heat: 1.0,
-            carry: 0.0,
-            rng: seed | 1,
+            births: Births::default(),
+            scatter: Scatter::new(seed),
         }
     }
 
@@ -205,7 +204,7 @@ impl Wisp {
         match self.mode {
             Mode::Follow => {
                 if self.event_in_ms <= 0.0 {
-                    match self.unit() {
+                    match self.scatter.unit() {
                         r if r < 0.4 => self.start_lap(),
                         r if r < 0.65 => self.start_dart(),
                         _ => self.start_hops(),
@@ -231,7 +230,7 @@ impl Wisp {
                         next_ms: 330.0,
                     }
                 } else {
-                    self.event_in_ms = self.range(NEXT_EVENT_MS.0, NEXT_EVENT_MS.1);
+                    self.event_in_ms = self.scatter.range(NEXT_EVENT_MS.0, NEXT_EVENT_MS.1);
                     Mode::Follow
                 };
             }
@@ -245,7 +244,7 @@ impl Wisp {
                 );
                 stiffness = 11.0;
                 self.mode = if progress >= 1.0 {
-                    self.event_in_ms = self.range(NEXT_EVENT_MS.0, NEXT_EVENT_MS.1);
+                    self.event_in_ms = self.scatter.range(NEXT_EVENT_MS.0, NEXT_EVENT_MS.1);
                     Mode::Follow
                 } else {
                     Mode::Lap { start, progress }
@@ -256,7 +255,7 @@ impl Wisp {
                 target = self.dart_to;
                 stiffness = 26.0;
                 if self.dart_left_ms <= 0.0 {
-                    self.event_in_ms = self.range(NEXT_EVENT_MS.0, NEXT_EVENT_MS.1);
+                    self.event_in_ms = self.scatter.range(NEXT_EVENT_MS.0, NEXT_EVENT_MS.1);
                     self.mode = Mode::Follow;
                 }
             }
@@ -277,14 +276,7 @@ impl Wisp {
         self.y += self.vy * dt;
         self.z += self.vz * dt;
         self.shed(dt);
-        for spark in &mut self.sparks {
-            spark.age_ms += elapsed;
-            spark.x += spark.vx * dt;
-            spark.y += spark.vy * dt;
-            spark.z += spark.vz * dt;
-            spark.vz -= 0.25 * dt;
-        }
-        self.sparks.retain(|s| s.age_ms < s.life_ms);
+        self.sparks.fly(elapsed, &SPARK_FALL);
     }
 
     /// Queues the flame, its glow and the sparks as light: in the scene by day.
@@ -311,67 +303,46 @@ impl Wisp {
             projection,
         );
         let glow = 0.75 + 0.25 * (self.clock_ms / 60.0).sin();
-        let centre = crate::effects::flame::screen_of(
-            VoxelAt {
-                x: self.x,
-                y: self.y,
-                height: self.z + 0.08,
-            },
-            projection,
-        );
-        crate::effects::flame::push_shine(
-            key,
-            centre,
-            0.06 * projection.tile_width,
-            (colour(0xffc060, glow as f32), false),
-            emissive,
-        );
+        let middle = AirPoint {
+            x: self.x,
+            y: self.y,
+            height: self.z,
+        };
+        let centre = middle.moved(0.0, 0.0, 0.08).on_screen(projection);
+        let radius = 0.06 * projection.tile_width;
+        SHINE.push_halo(key, (centre, radius), glow as f32, emissive);
         let scale = FLAME_SCALE * self.heat;
         for flame in crate::effects::flame::flames(time_ms, 0.37) {
-            crate::effects::flame::push_blob(
-                key,
-                VoxelAt {
-                    x: self.x + flame.dx * scale,
-                    y: self.y + flame.dy * scale,
-                    height: self.z - 0.08 + flame.height * scale,
-                },
-                flame.size * scale * 1.5,
-                flame.colours.map(|c| colour(c, 1.0)),
-                projection,
-                emissive,
-            );
+            let rise = flame.height * scale - 0.08;
+            let at = middle.moved(flame.dx * scale, flame.dy * scale, rise);
+            let size = flame.size * scale * 1.5;
+            TONGUE.push(key, (at, size), flame.tones(), projection, emissive);
         }
         for spark in &self.sparks {
-            let alpha = fade(spark.age_ms, spark.life_ms);
-            let shrink = 1.0 - 0.5 * (spark.age_ms / spark.life_ms);
-            push_spark(
-                emissive,
-                (
-                    VoxelAt {
-                        x: spark.x,
-                        y: spark.y,
-                        height: spark.z,
-                    },
-                    key,
-                    spark.size * shrink,
-                ),
-                [0xffe58au32, 0xffb040, 0xe57a20].map(|c| colour(c, alpha as f32)),
+            let size = spark.kind * (1.0 - 0.5 * spark.spent());
+            let shown = spark.fade(EMBER_EDGE_MS) as f32;
+            SPARK.push(
+                key,
+                (spark.at, size),
+                SPARK_TONES,
+                shown,
                 projection,
+                emissive,
             );
         }
-        crate::effects::flame::light_by_day((draws, emissive), from, night);
+        light_by_day((draws, emissive), from, night);
     }
 
     /// Picks where the next dart goes, a short way off, and nudges the wisp towards it.
     fn start_dart(&mut self) {
-        let angle = self.unit() * std::f64::consts::TAU;
-        let reach = self.range(0.12, 0.25);
+        let angle = self.scatter.angle();
+        let reach = self.scatter.range(0.12, 0.25);
         self.dart_to = (
             self.x + reach * angle.cos(),
             self.y + reach * angle.sin(),
-            self.z + self.range(0.0, 0.12),
+            self.z + self.scatter.range(0.0, 0.12),
         );
-        self.dart_left_ms = self.range(320.0, 480.0);
+        self.dart_left_ms = self.scatter.range(320.0, 480.0);
         self.mode = Mode::Dart;
         self.vx += 0.7 * angle.cos();
         self.vy += 0.7 * angle.sin();
@@ -382,8 +353,8 @@ impl Wisp {
 
     /// Starts two or three little hops towards a direction, to call the player that way.
     fn start_hops(&mut self) {
-        let angle = self.unit() * std::f64::consts::TAU;
-        let left = 1 + (self.unit() * 2.0) as u8;
+        let angle = self.scatter.angle();
+        let left = 1 + (self.scatter.unit() * 2.0) as u8;
         self.mode = Mode::Hop {
             dir: (angle.cos(), angle.sin()),
             left,
@@ -429,45 +400,39 @@ impl Wisp {
         } else {
             TRAIL_RATE
         };
-        self.carry += rate * dt;
-        while self.carry >= 1.0 {
-            self.carry -= 1.0;
+        self.births.owe(rate * dt);
+        while self.births.take() {
             self.spawn(0.35);
         }
     }
 
     /// Throws one spark off the wisp, flung at up to `speed` columns per second.
     fn spawn(&mut self, speed: f64) {
-        if self.sparks.len() >= MAX_SPARKS {
+        if self.sparks.is_full() {
             return;
         }
-        let angle = self.unit() * std::f64::consts::TAU;
-        let fling = self.unit() * speed;
-        let spark = Spark {
-            x: self.x + self.range(-0.02, 0.02),
-            y: self.y + self.range(-0.02, 0.02),
-            z: self.z + self.range(-0.02, 0.1),
-            vx: self.vx * 0.2 + fling * angle.cos(),
-            vy: self.vy * 0.2 + fling * angle.sin(),
-            vz: self.range(0.05, 0.4),
-            age_ms: 0.0,
-            life_ms: self.range(350.0, 900.0),
-            size: self.range(0.014, 0.032),
+        let chance = &mut self.scatter;
+        let angle = chance.angle();
+        let fling = chance.unit() * speed;
+        let at = AirPoint {
+            x: self.x + chance.range(-0.02, 0.02),
+            y: self.y + chance.range(-0.02, 0.02),
+            height: self.z + chance.range(-0.02, 0.1),
         };
-        self.sparks.push(spark);
-    }
-
-    fn unit(&mut self) -> f64 {
-        let mut value = self.rng;
-        value ^= value >> 12;
-        value ^= value << 25;
-        value ^= value >> 27;
-        self.rng = value;
-        (value.wrapping_mul(0x2545_F491_4F6C_DD1D) >> 11) as f64 / (1u64 << 53) as f64
-    }
-
-    fn range(&mut self, lo: f64, hi: f64) -> f64 {
-        lo + (hi - lo) * self.unit()
+        let speed = [
+            self.vx * 0.2 + fling * angle.cos(),
+            self.vy * 0.2 + fling * angle.sin(),
+            chance.range(0.05, 0.4),
+        ];
+        let life_ms = chance.range(350.0, 900.0);
+        self.sparks.throw(Mote {
+            kind: chance.range(0.014, 0.032),
+            at,
+            speed,
+            age_ms: 0.0,
+            life_ms,
+            phase: 0.0,
+        });
     }
 }
 

@@ -10,7 +10,7 @@ const PROJECTION: ProjectionConfig = ProjectionConfig {
     origin_y: 0.0,
 };
 
-const HERE: VoxelAt = VoxelAt {
+const HERE: AirPoint = AirPoint {
     x: 2.5,
     y: 3.5,
     height: 1.0,
@@ -105,7 +105,7 @@ fn wake_of(rank: u8) -> Fx {
     let mut fx = Fx::default();
     for step in 0..=20 {
         let x = HERE.x + 0.1 * f64::from(step);
-        fx.wake(VoxelAt { x, ..HERE }, rank);
+        fx.wake(AirPoint { x, ..HERE }, rank);
         fx.advance(16.0);
     }
     fx
@@ -134,7 +134,7 @@ fn a_leap_or_a_rest_leaves_no_wake() {
     let mut fx = Fx::default();
     fx.wake(HERE, 5);
     fx.wake(
-        VoxelAt {
+        AirPoint {
             x: HERE.x + 9.0,
             ..HERE
         },
@@ -198,7 +198,7 @@ fn clay_falls_bounces_and_smoke_climbs() {
 #[test]
 fn a_bolt_runs_crooked_from_end_to_end_and_is_gone_in_a_blink() {
     let mut fx = Fx::default();
-    let far = VoxelAt { x: 6.5, ..HERE };
+    let far = AirPoint { x: 6.5, ..HERE };
     fx.bolt(&[HERE, far], AMBER);
     let points = fx.bolts[0].points.clone();
     let (first, last) = (points[0], points[points.len() - 1]);
@@ -231,7 +231,7 @@ fn the_breath_a_hard_blow_and_a_boon_all_show() {
 fn block_under((sx, sy): (f64, f64)) -> (f64, f64) {
     let on = |x, y| {
         let height = HERE.height;
-        screen_of(VoxelAt { x, y, height }, PROJECTION)
+        AirPoint { x, y, height }.on_screen(PROJECTION)
     };
     let (o, a, b) = (on(0.0, 0.0), on(1.0, 0.0), on(0.0, 1.0));
     let (ax, ay, bx, by) = (a.0 - o.0, a.1 - o.1, b.0 - o.0, b.1 - o.1);

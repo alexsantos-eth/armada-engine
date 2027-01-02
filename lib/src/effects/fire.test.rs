@@ -33,9 +33,9 @@ fn a_burning_fire_throws_sparks_and_smoke_above_its_flames() {
     let mut fire = Fire::new(3);
     run(&mut fire, 2.0, &[spot()]);
     assert!(fire.live() > 0);
-    assert!(fire.embers.iter().any(|e| e.kind == EmberKind::Spark));
-    assert!(fire.embers.iter().any(|e| e.kind == EmberKind::Smoke));
-    assert!(fire.embers.iter().all(|e| e.height >= 2.0 + FLAME_TOP));
+    assert!(fire.embers.iter().any(|e| e.kind.kind == EmberKind::Spark));
+    assert!(fire.embers.iter().any(|e| e.kind.kind == EmberKind::Smoke));
+    assert!(fire.embers.iter().all(|e| e.at.height >= 2.0 + FLAME_TOP));
 }
 
 #[test]
@@ -59,36 +59,20 @@ fn the_same_seed_throws_the_same_embers() {
     let (mut a, mut b) = (Fire::new(9), Fire::new(9));
     run(&mut a, 2.0, &[spot()]);
     run(&mut b, 2.0, &[spot()]);
-    let heights = |f: &Fire| f.embers.iter().map(|e| e.height).collect::<Vec<_>>();
+    let heights = |f: &Fire| f.embers.iter().map(|e| e.at.height).collect::<Vec<_>>();
     assert_eq!(heights(&a), heights(&b));
 }
 
 #[test]
-fn fade_is_zero_at_both_ends_and_full_in_the_middle() {
-    assert_eq!(fade(0.0, 2000.0), 0.0);
-    assert_eq!(fade(2000.0, 2000.0), 0.0);
-    assert_eq!(fade(1000.0, 2000.0), 1.0);
-}
-
-#[test]
 fn smoke_climbs_slower_than_sparks() {
-    let climb = |kind| {
-        let mut ember = Ember {
-            kind,
-            source: spot(),
-            x: 0.0,
-            y: 0.0,
-            height: 0.0,
-            vx: 0.0,
-            vy: 0.0,
-            age_ms: 0.0,
-            life_ms: 2000.0,
-            phase: 0.0,
-        };
-        rise(&mut ember, 1.0);
-        ember.height
+    let mut fire = Fire::default();
+    run(&mut fire, 2.0, &[spot()]);
+    let climb = |kind: EmberKind| {
+        let ember = fire.embers.iter().find(|e| e.kind.kind == kind);
+        ember.map(|e| (e.at.height - 2.0 - FLAME_TOP) / e.age_ms)
     };
     assert!(climb(EmberKind::Spark) > climb(EmberKind::Smoke));
+    assert!(climb(EmberKind::Smoke) > Some(0.0));
 }
 
 #[test]
@@ -107,7 +91,7 @@ fn every_piece_of_a_fire_sorts_with_its_cell_however_far_it_drifts() {
     assert_ne!(key.depth, sort_key(&far, projection).depth);
     let mut fire = Fire::new(3);
     run(&mut fire, 3.0, &[spot()]);
-    assert!(fire.embers.iter().all(|e| e.source == spot()));
+    assert!(fire.embers.iter().all(|e| e.kind.source == spot()));
 }
 
 #[test]
@@ -178,7 +162,7 @@ fn projection() -> ProjectionConfig {
 fn flames_and_sparks_are_light_and_smoke_stays_in_the_scene() {
     let mut fire = Fire::new(3);
     run(&mut fire, 2.0, &[spot()]);
-    let count = |kind: EmberKind| fire.embers.iter().filter(|e| e.kind == kind).count();
+    let count = |kind: EmberKind| fire.embers.iter().filter(|e| e.kind.kind == kind).count();
     let (sparks, smoke) = (count(EmberKind::Spark), count(EmberKind::Smoke));
     assert!(sparks > 0 && smoke > 0);
     // By day the light goes with the scene, so the glow pass and its target stay idle.
@@ -223,29 +207,4 @@ fn smoke_leaves_the_fire_warm_and_thins_out_and_at_night() {
     assert!(young[0].a > old[0].a);
     assert!(smoke_colours(0.5, 1.0, 1.0)[0].a < smoke_colours(0.5, 1.0, 0.0)[0].a);
     assert_eq!(smoke_colours(0.5, 0.0, 0.0)[0].a, 0.0);
-}
-
-#[test]
-fn a_dark_spark_queues_nothing() {
-    let mut emissive = Vec::new();
-    let at = VoxelAt {
-        x: 1.0,
-        y: 1.0,
-        height: 1.0,
-    };
-    let key = sort_key(&spot(), projection());
-    push_spark(
-        &mut emissive,
-        (at, key, 0.02),
-        [colour(0xffffff, 0.0); 3],
-        projection(),
-    );
-    assert!(emissive.is_empty());
-    push_spark(
-        &mut emissive,
-        (at, key, 0.02),
-        [colour(0xffffff, 1.0); 3],
-        projection(),
-    );
-    assert_eq!(emissive.len(), 3);
 }

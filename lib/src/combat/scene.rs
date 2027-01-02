@@ -6,6 +6,7 @@ use iso::grid::{WorldCoord, to_chunk_coord};
 use iso::player::physics::{get_player_column, get_player_render_position};
 use iso::projection::{GridPoint, ScreenPoint};
 use iso::scene_order::PlayerSheet;
+use iso_engine::particles::{light_by_day, push_glow, tone as colour};
 use macroquad::prelude::Color;
 
 use super::bars::Bar;
@@ -16,9 +17,8 @@ use super::raider_view::RaiderSheet;
 use super::stance::{Stance, posed, stance_of};
 use super::turret::aims;
 use crate::assets::sprites::{SpriteAtlas, SpriteDraw};
-use crate::effects::fire::{FireSpot, colour};
-use crate::effects::flame::light_by_day;
-use crate::effects::soft_glow;
+use crate::effects::fire::FireSpot;
+use crate::effects::flame::SHAPES;
 use crate::effects::wisp::Hunt;
 use crate::game::Game;
 use crate::game::config::{HELPER_SCALE, HELPER_SIZE, RAIDER_SCALE, helper_art, raider_art};
@@ -372,15 +372,17 @@ impl Game {
             projection.tile_width * NIGHT_GLOW.0 * size,
             projection.tile_height * NIGHT_GLOW.0 * size,
         );
-        let light = soft_glow::spot((feet.x, feet.y), radii, 1.0);
+        let light = SHAPES.spot((feet.x, feet.y), radii, 1.0);
         let front = GridPoint {
             x: at.x - NIGHT_GLOW.0 * size,
             y: at.y - NIGHT_GLOW.0 * size,
         };
         let key = self.figure_draw_key(front, level, projection.tile_height);
-        self.emissive.push(
-            SpriteDraw::glow(key, light, colour(tone, NIGHT_GLOW.1 * self.night_share))
-                .hidden_by_scene(None),
+        push_glow(
+            key,
+            light,
+            colour(tone, NIGHT_GLOW.1 * self.night_share),
+            &mut self.emissive,
         );
     }
 
@@ -505,7 +507,7 @@ impl Game {
                 (&mut self.draws, &mut self.emissive),
             );
         }
-        crate::effects::flame::light_by_day(
+        light_by_day(
             (&mut self.draws, &mut self.emissive),
             from,
             self.night_share,
@@ -537,14 +539,13 @@ impl Game {
                 BoonKind::Bomb => FIRE.1,
             };
             let middle = over(at, boon.level + lift + BOON_MIDDLE);
-            let centre = crate::effects::flame::screen_of(middle, projection);
+            let centre = middle.on_screen(projection);
             let reach = BOON_HALO * projection.tile_width * size;
-            let halo = soft_glow::spot(centre, (reach, reach), 1.0);
+            let halo = SHAPES.spot(centre, (reach, reach), 1.0);
             let key = self.figure_draw_key(at, boon.level, projection.tile_height);
             let strength = 0.45 * boon.strength() as f32;
             let from = self.emissive.len();
-            self.emissive
-                .push(SpriteDraw::glow(key, halo, colour(tone, strength)).hidden_by_scene(None));
+            push_glow(key, halo, colour(tone, strength), &mut self.emissive);
             light_by_day(
                 (&mut self.draws, &mut self.emissive),
                 from,

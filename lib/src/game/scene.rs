@@ -27,7 +27,7 @@ use crate::game::config::{
     PLAYER_CLIMB_SHEET, PLAYER_FLIP_SHEET, PLAYER_FRONT_LAYER, PLAYER_GATHER_SHEET,
     PLAYER_IDLE_SHEET, PLAYER_JETPACK_DEPTH, PLAYER_JETPACK_SHEET, PLAYER_JUMP_SHEET, PLAYER_SCALE,
     PLAYER_SWIM_SHEET, PLAYER_THROW_SHEET, PLAYER_THROW_WALK_SHEET, PLAYER_WALK_SHEET, PLAYER_XRAY,
-    SceneMetrics, TURRET_DEPTH, chop_sheet,
+    SceneMetrics, TURRET_DEPTH, WIND, chop_sheet,
 };
 use crate::game::frame::FrameView;
 use crate::game::ground::{WaterField, WaterStamp};
@@ -45,12 +45,10 @@ use iso_engine::shadows::{
     FireCaster, FireSource, SilhouetteArt, SilhouetteStyle, push_silhouette_shadow, receiver_of,
 };
 use iso_engine::sprites::ShadeLattice;
-use iso_engine::wind::{WindConfig, sway_phase};
+use iso_engine::wind::sway_phase;
 
 /// How the water shows what stands over it.
 const REFLECTIONS: ReflectionStyle = ReflectionStyle::DEFAULT;
-/// The wind that moves the trees and the grass.
-const WIND: WindConfig = WindConfig::DEFAULT;
 /// Tile heights above a market's ground point at which its icon floats.
 const FIRE_SHADOWS: bool = false;
 
@@ -1809,7 +1807,7 @@ impl Game {
             let at = iso::harvest::strike_point(burst.anchor, feet);
             let level = f64::from(burst.elevation) + iso::harvest::STRIKE_LIFT;
             self.hit_sparks.strike(
-                crate::effects::fire::VoxelAt {
+                iso_engine::particles::AirPoint {
                     x: at.x + 0.5,
                     y: at.y + 0.5,
                     height: level,

@@ -288,3 +288,6 @@ pub const PHASE_TRANSITION_SECONDS: f32 = 0.6;
 #[cfg(test)]
 #[path = "config.test.rs"]
 mod tests;
+
+/// The wind that moves the trees and the grass, and pushes what floats.
+pub(crate) const WIND: iso_engine::wind::WindConfig = iso_engine::wind::WindConfig::DEFAULT;

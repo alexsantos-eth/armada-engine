@@ -27,7 +27,11 @@ fn run(emitters: &mut Emitters, from_ms: f64, seconds: f64, spots: &[EffectSpot]
 }
 
 fn count(emitters: &Emitters, kind: MoteKind) -> usize {
-    emitters.motes.iter().filter(|m| m.kind == kind).count()
+    emitters
+        .motes
+        .iter()
+        .filter(|m| m.kind.kind == kind)
+        .count()
 }
 
 #[test]
@@ -53,7 +57,12 @@ fn a_torch_throws_sparks_and_smoke_and_a_brazier_only_sparks() {
 fn sparks_start_above_the_fire_on_the_post() {
     let mut emitters = Emitters::new(9);
     run(&mut emitters, 0.0, 0.5, &[spot(EntityEffect::Torch)]);
-    assert!(emitters.motes.iter().all(|m| m.height > 2.0 + TORCH_CUP.2));
+    assert!(
+        emitters
+            .motes
+            .iter()
+            .all(|m| m.at.height > 2.0 + TORCH_CUP.2)
+    );
 }
 
 #[test]
@@ -101,11 +110,11 @@ fn leaves_fall_from_the_canopy_and_rest_on_the_ground() {
     let mut emitters = Emitters::new(4);
     run(&mut emitters, 0.0, 1.5, &[leaves]);
     assert!(count(&emitters, MoteKind::Leaf) > 0);
-    assert!(emitters.motes.iter().all(|m| m.height > 2.0 + 1.0));
+    assert!(emitters.motes.iter().all(|m| m.at.height > 2.0 + 1.0));
     let mut emitters = Emitters::new(4);
     let time = run(&mut emitters, 0.0, 1.5, &[leaves]);
     run(&mut emitters, time, 7.5, &[]);
-    assert!(emitters.motes.iter().all(|m| m.height >= 2.0));
+    assert!(emitters.motes.iter().all(|m| m.at.height >= 2.0));
     run(&mut emitters, time, 4.0, &[]);
     assert_eq!(emitters.live(), 0);
 }
@@ -220,7 +229,12 @@ fn a_motes_draw_is_lit_unless_it_glows() {
         )
     };
     assert!(draws.iter().any(lit));
-    assert!(emitters.motes.iter().any(|m| m.kind == MoteKind::Spark));
+    assert!(
+        emitters
+            .motes
+            .iter()
+            .any(|m| m.kind.kind == MoteKind::Spark)
+    );
     // What glows (the flame, the sparks) is light, never a voxel of the scene.
     assert!(!emissive.is_empty());
     assert!(
@@ -262,7 +276,7 @@ fn a_crashed_ship_smokes_from_both_engines_and_nothing_else() {
     run(&mut emitters, 0.0, 4.0, &[spot(EntityEffect::Engines)]);
     assert!(count(&emitters, MoteKind::Smoke) > 0);
     assert_eq!(count(&emitters, MoteKind::Spark), 0);
-    let sides: Vec<bool> = emitters.motes.iter().map(|m| m.x > 4.5).collect();
+    let sides: Vec<bool> = emitters.motes.iter().map(|m| m.at.x > 4.5).collect();
     assert!(sides.contains(&true) && sides.contains(&false));
 }
 
@@ -278,7 +292,12 @@ fn a_hanging_lantern_shines_and_throws_sparks_of_light_by_day_and_night() {
     let spots = [spot(EntityEffect::Lantern)];
     let mut emitters = Emitters::new(5);
     run(&mut emitters, 0.0, 6.0, &spots);
-    assert!(emitters.motes.iter().any(|m| m.kind == MoteKind::Spark));
+    assert!(
+        emitters
+            .motes
+            .iter()
+            .any(|m| m.kind.kind == MoteKind::Spark)
+    );
     let (mut day, mut day_glow) = (Vec::new(), Vec::new());
     emitters.collect(&spots, 6000.0, projection, (&mut day, &mut day_glow), 0.0);
     let (mut night, mut night_glow) = (Vec::new(), Vec::new());

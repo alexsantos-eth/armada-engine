@@ -20,7 +20,7 @@ fn sparks_rise_then_burn_out() {
     sparks.burst(ItemRarity::Rare, (3.0, 4.0), 0.5, 0.0);
     assert_eq!(sparks.sparks.len(), 16);
     sparks.update(100.0);
-    assert!(sparks.sparks.iter().all(|spark| spark.z > 0.5));
+    assert!(sparks.sparks.iter().all(|spark| spark.at.height > 0.5));
     sparks.update(2000.0);
     assert_eq!(sparks.sparks.len(), 0);
 }

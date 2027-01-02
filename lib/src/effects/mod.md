@@ -2,10 +2,14 @@
 
 Client domain (`iso-core`) that sows and draws the ambient particles: motes of pollen under the sun and fireflies at night. They are view state, like the player's dust and the clouds: they run in real time (not in ticks), are never saved and the world does not know they exist. What is in the air is decided by the effective phase and the ground under the player; where it goes, by the wind, with a slow gust modulated by real time and the strength of the biome's wind.
 
+## What comes from the engine
+
+`iso_engine::particles` has what every effect shares: the pool (`Swarm`), the flight (`Flight`), the steady births (`Births`), the scatter (`Scatter`), a point in the air (`AirPoint`) and the looks (`SparkStyle`, `BallStyle`, `ShineStyle`, `GlowShapes`, `cube_draw`). Here is what each effect is: when it is born, how it moves, its sizes and its tones. The looks the game uses are `SPARK` (`fire.rs`), `TONGUE`, `SHINE` and `SHAPES` (`flame.rs`).
+
 ## What it needs from outside
 
 - The world's clock (`Game::clock`) and the light override (`Game::phase_override`, from the editor or a scene), to know the phase with `iso::lighting::phase_at`.
-- The `ChunkManager`, for the ground's height (`column_at(...).elevation`), the surface (`c.surface`) and the strength of the biome's wind (`biomes()` → `world.biome(x, y).wind_strength`). Without biomes in play, `iso::wind::DEFAULT_WIND_STRENGTH`.
+- The `ChunkManager`, for the ground's height (`column_at(...).elevation`), the surface (`c.surface`) and the strength of the biome's wind (`biomes()` → `world.biome(x, y).wind_strength`). Without biomes in play, the strength of `game::config::WIND`, which is also the wind that pushes them.
 
 ## Public API
 
@@ -17,7 +21,6 @@ Client domain (`iso-core`) that sows and draws the ambient particles: motes of p
 - [`AmbientParticles::live(&self) -> usize`](ambient.rs) — How many particles are in the air, for the tests and the heads-up display.
 - [`AmbientParticles::update(&mut self, elapsed_ms: f64, env: &SpawnEnv)`](ambient.rs) — Ages every particle by `elapsed_ms` of real time, spawns whatever the phase and the ground allow.
 - [`AmbientParticles::collect(&self, projection: ProjectionConfig, draws: &mut Vec<SpriteDraw>)`](ambient.rs) — queues each one as a lump of clay (the blob of `iso_engine::sprites`, round and with a gradient) with `scene_key(..., ENTITY_LAYER, ...)`; they inherit the depth, the phase grade and the tilt-shift of the presentation pass.
-- [`fade(age_ms: f64, life_ms: f64) -> f64`](ambient.rs) — 0 at birth and at the end of life, 1 across the middle: every particle fades on both ends.
 - [`firefly_pulse(age_ms: f64, phase: f64) -> f64`](ambient.rs) — The blink of a firefly across its life, in `[0.1, 1]`.
 - `MAX_PARTICLES: usize = 200` — overall limit of the pool; below it, the rates per class decide.
 
@@ -44,7 +47,7 @@ Client domain (`iso-core`) that sows and draws the ambient particles: motes of p
 | Pollen | Day, dawn or dusk (12/s) | Any ground that is not water |
 | Firefly | Night (6/s) or dusk (3/s) | Grass or bare earth |
 
-Births happen in a disc of `SPAWN_RADIUS` (15) columns around the player; a particle is dropped beyond 20 columns or at the end of its life (6–9 s for pollen, 5–8 s for a firefly). The scatter comes from its own xorshift64*: the same seed and the same frames → the same swarm.
+Births happen in a disc of `SPAWN_RADIUS` (15) columns around the player; a particle is dropped beyond 20 columns or at the end of its life (6–9 s for pollen, 5–8 s for a firefly). The scatter is a `Scatter` of its own: the same seed and the same frames → the same swarm.
 
 ## Limits
 
@@ -65,7 +68,7 @@ Flames, sparks and smoke of the entities with `asset.fire` (the campfire). The s
 
 ## Animated entities (`emitters.rs`)
 
-What moves over the entities with `asset.effect` in their blueprint (`"effect": "torch"`, etc.). The atlas sprite stays still; the flames, the lantern, the flies, the steam and the leaves are drawn here as voxels, with the helpers of `fire.rs` (`flames`, `fade`, `voxel_draw`, `sort_key`). The same contract: real time, `ENTITY_LAYER`, nothing is saved.
+What moves over the entities with `asset.effect` in their blueprint (`"effect": "torch"`, etc.). The atlas sprite stays still; the flames, the lantern, the flies, the steam and the leaves are drawn here as voxels, with the engine's `cube_draw` and the `sort_key` of `fire.rs`. The same contract: real time, `ENTITY_LAYER`, nothing is saved.
 
 | `effect` | Entity | What it draws |
 | -------- | ------- | ---------- |
@@ -105,34 +108,28 @@ Light of the lit windows and doors of buildings, only at night (`night_share`): 
 - [`collect`](windows.rs) — Queues the light of every opening in `glows` for the emissive pass, `night` of the way into the night.
   - Signature: `pub fn collect(glows: &[WindowGlow], projection: ProjectionConfig, emissive: &mut Vec<SpriteDraw>, night: f32) {`
 
-### `soft_glow.rs` and the fireflies
+### Night light
 
 Night light without a shape of its own, drawn in the emissive pass (over the grade, so the night tint does not put it out) and hidden pixel by pixel by what is drawn in front (`iso_engine::lights::GlowMaterial`).
 
-- [`soft_glow::spot`](soft_glow.rs) — The quads of a spot of light at `centre` on screen, `radii` wide and tall, opaque at `alpha` in the middle.
 - Fireflies (`ambient.rs`): a pale green halo with a bright blinking point, not a voxel tinted by the grade; at dusk they glow at 40%.
-- Sparks (`fire::push_spark`): those of campfire, torch, brazier, lantern and wisp are drawn in the scene by day and, by night, over the grade, with a halo; they cross-fade with the light so as not to be drawn twice. The hanging lantern now throws sparks (1.4/s).
-
-#### Functions and methods
-
-- [`tone`](soft_glow.rs) — An `0xRRGGBB` tone as an opaque colour.
-  - Signature: `pub fn tone(rgb: u32) -> Color {`
+- Sparks (`fire::SPARK`): those of campfire, torch, brazier, lantern and wisp are drawn in the scene by day and, by night, over the grade, with a halo; they cross-fade with the light so as not to be drawn twice. The hanging lantern now throws sparks (1.4/s).
 
 ## Flames as light (`flame.rs`)
 
-The shape is the same as always (Alex, 2026-12-20: they did not like the stylised tongues): the six lumps of [`flames`](flame.rs), from the red base to the yellow tip. What is new is that they are light: each lump ([`push_blob`](flame.rs)) is a body of its side colour and a lighter crown of the top colour, drawn as `DrawKind::Glow` in the emissive pass. So the night does not put them out, what is in front covers them pixel by pixel and the DoF blurs them with the scene. `frame_loop` takes the glows out of the emissive pass without reordering them (body before crown).
+The shape is the same as always (Alex, 2026-12-20: they did not like the stylised tongues): the six lumps of [`flames`](flame.rs), from the red base to the yellow tip. What is new is that they are light: each lump ([`TONGUE`](flame.rs), a `BallStyle`) is a body of its side colour and a lighter crown of the top colour, drawn as `DrawKind::Glow` in the emissive pass. So the night does not put them out, what is in front covers them pixel by pixel and the DoF blurs them with the scene. `frame_loop` takes the glows out of the emissive pass without reordering them (body before crown).
 
 - [`push_fire`](flame.rs) — Queues a whole fire at `at` as light: the campfire's flames at `time_ms`, scaled by `(across, up)`.
-- [`push_shine`](flame.rs) — Queues the glow of something that shines on its own (a lantern's glass, the wisp) as light.
-- Only at night do they go to the emissive pass: by day (`night_share` = 0) [`light_by_day`](flame.rs) moves them to the scene, so the light target and its blur do not run for a fire in full sun. The bloom of the lights is computed by the grade shader in the same final pass: it is not another pass.
-- Sparks (`fire::push_spark`): light by day and by night: orange halo, a short trail below and a hot point ([`dot`](flame.rs)).
-- How many points the outline of a [`dot`](flame.rs) has depends on its radius on screen ([`outline_points`](flame.rs)): from 8 in a mote of a couple of pixels to 22 in a large ball, never more than `OUTLINE_SLACK` pixels off the circle. Pollen and sparks are dozens per frame, and with a fixed 22 points their vertices were almost all of the scene's on a phone.
+- [`SHINE`](flame.rs) — The glow of something that shines on its own (a lantern's glass, the wisp, a spire's crystal).
+- Only at night do they go to the emissive pass: by day (`night_share` = 0) the engine's `light_by_day` moves them to the scene, so the light target and its blur do not run for a fire in full sun. The bloom of the lights is computed by the grade shader in the same final pass: it is not another pass.
+- Sparks (`fire::SPARK`): light by day and by night: orange halo, a short trail below and a hot point (`dot`).
+- How many points the outline of a `dot` has depends on its radius on screen (`GlowShapes::corners` and `slack`): from 8 in a mote of a couple of pixels to 22 in a large ball. Pollen and sparks are dozens per frame, and with a fixed 22 points their vertices were almost all of the scene's on a phone.
 
 ## Round 3 of VFX with Tunic as the reference (`pickup_sparks.rs`, `hit_spark.rs`, `ambient.rs`, `emitters.rs`)
 
-- Pick-up glints: each spark is a soft halo of its rarity colour, a four-pointed star that twinkles ([`star`](flame.rs)) and a core. Light: with the scene by day, over the grade by night (`light_by_day`).
+- Pick-up glints: each spark is a soft halo of its rarity colour, a four-pointed star that twinkles (`star`) and a core. Light: with the scene by day, over the grade by night (`light_by_day`).
 - Harvest hit ([`hit_spark`](hit_spark.rs)): where the hands land a warm white star opens and closes in 170 ms with five strokes coming out of it; the one of felling is larger. It is local to the blow: no camera shake, screen flash or hitstop (Alex rejected them).
-- Falling leaves (`emitters::push_leaf`): a flat leaf shape ([`leaf`](flame.rs)) in two halves at the sides of the vein; it swings like a pendulum and turns over along its length (showing its shaded face); on the ground it lies still.
+- Falling leaves (`emitters::push_leaf`): a flat leaf shape (the engine's `flake`) in two halves at the sides of the vein; it swings like a pendulum and turns over along its length (showing its shaded face); on the ground it lies still.
 - Pollen (`ambient::collect_pollen`): a mote of sun, a warm veil around a point that twinkles and now and then opens into a tiny star.
 - Dust, smoke and steam: the particle clouds (`assets::blob`) have a third ring with alpha 0 at the edge, so they melt into the background; dust grows as it disperses (`DUST_SWELL`) and the geyser's steam spreads more and lightens as it rises.
 

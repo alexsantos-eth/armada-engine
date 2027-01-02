@@ -1,10 +1,14 @@
 use iso::entities::EntityEffect;
 use iso::projection::ProjectionConfig;
+use iso_engine::particles::{
+    AirPoint, Births, Flight, Mote, Scatter, Swarm, cube_draw, light_by_day, tone,
+};
 use macroquad::prelude::Color;
 
 use crate::assets::sprites::SpriteDraw;
 use crate::effects::emit_points::points;
-use crate::effects::fire::{FireSpot, VoxelAt, colour, fade, push_spark, sort_key, voxel_draw};
+use crate::effects::fire::{EMBER_EDGE_MS, FireSpot, SMOKE_FLIGHT, SPARK, sort_key, spark_glow};
+use crate::effects::flame::{SHAPES, SHINE, TONGUE, opaque};
 
 /// Everything thrown off at once, across every animated entity in view.
 pub const MAX_MOTES: usize = 260;
@@ -66,6 +70,12 @@ const GEYSER_STEAM: (f64, f64) = (1.4, 16.0);
 /// Blocks per second squared the water falls back with.
 const GRAVITY: f64 = 5.5;
 
+/// How a spark wavers as it climbs.
+const SPARK_FLIGHT: Flight = Flight {
+    waver: (0.1, 0.1),
+    waver_ms: 90.0,
+    ..Flight::DEFAULT
+};
 /// Sparks per second off a torch and off a brazier.
 const TORCH_SPARKS: f64 = 1.8;
 const BRAZIER_SPARKS: f64 = 5.0;
@@ -151,35 +161,22 @@ impl MoteKind {
     }
 }
 
-/// A spark, a wisp, a drop of water, a puff of steam or a leaf, in world columns.
+/// What a mote is, the spot it came from and how much bigger than a torch's wisp it is drawn.
 #[derive(Clone, Copy, Debug)]
-struct Mote {
+struct Thrown {
     kind: MoteKind,
-    /// The spot it came from; it sorts in depth as that spot does, wherever it drifts.
+    /// It sorts in depth as this spot does, wherever it drifts.
     source: FireSpot,
-    x: f64,
-    y: f64,
-    /// Blocks above elevation zero.
-    height: f64,
-    /// Columns per second it drifts along.
-    vx: f64,
-    vy: f64,
-    /// Blocks per second it climbs (falls, when negative).
-    vz: f64,
-    age_ms: f64,
-    life_ms: f64,
-    phase: f64,
-    /// How much bigger than a torch's wisp it is drawn.
     scale: f64,
 }
 
 /// What every animated entity in view throws off. View state: real time, never saved.
 #[derive(Clone, Debug)]
 pub struct Emitters {
-    motes: Vec<Mote>,
-    rng: u64,
-    /// Fractional births owed, one per kind of mote.
-    carry: [f64; 5],
+    motes: Swarm<Thrown>,
+    scatter: Scatter,
+    /// The births owed, one per kind of mote.
+    births: [Births; 5],
 }
 
 impl Default for Emitters {
@@ -192,9 +189,9 @@ impl Emitters {
     /// The empty bag; the scatter of what the spots throw off comes from `seed`.
     pub fn new(seed: u64) -> Self {
         Self {
-            motes: Vec::with_capacity(MAX_MOTES),
-            rng: seed | 1,
-            carry: [0.0; 5],
+            motes: Swarm::new(MAX_MOTES),
+            scatter: Scatter::new(seed),
+            births: [Births::default(); 5],
         }
     }
 
@@ -205,19 +202,14 @@ impl Emitters {
 
     /// Ages and moves every mote by `elapsed_ms` of real time, drops the spent ones.
     pub fn update(&mut self, elapsed_ms: f64, time_ms: f64, spots: &[EffectSpot]) {
-        let elapsed = elapsed_ms.max(0.0);
-        let dt = elapsed / 1000.0;
-        for mote in &mut self.motes {
-            mote.age_ms += elapsed;
-            drift(mote, dt);
-        }
-        self.motes.retain(|m| m.age_ms < m.life_ms);
+        self.motes.advance(elapsed_ms, drift);
+        let dt = elapsed_ms.max(0.0) / 1000.0;
         if dt <= 0.0 {
             return;
         }
         for spot in spots {
             for (kind, rate) in rates(spot, time_ms) {
-                self.carry[kind as usize] += rate * dt;
+                self.births[kind as usize].owe(rate * dt);
             }
         }
         for kind in [
@@ -236,13 +228,13 @@ impl Emitters {
                 })
                 .collect();
             if sources.is_empty() {
-                self.carry[kind as usize] = 0.0;
+                self.births[kind as usize].forget();
                 continue;
             }
-            while self.carry[kind as usize] >= 1.0 {
-                self.carry[kind as usize] -= 1.0;
-                let spot = *sources[(self.next() % sources.len() as u64) as usize];
-                self.throw(kind, &spot, time_ms);
+            while self.births[kind as usize].take() {
+                if let Some(spot) = self.scatter.pick(&sources) {
+                    self.throw(kind, spot, time_ms);
+                }
             }
         }
     }
@@ -256,46 +248,14 @@ impl Emitters {
         (draws, emissive): (&mut Vec<SpriteDraw>, &mut Vec<SpriteDraw>),
         night: f32,
     ) {
-        let box_height = projection.elevation_step.unwrap_or(projection.tile_height);
         let night = night.clamp(0.0, 1.0);
         let from = emissive.len();
-        for mote in self.motes.iter().filter(|m| m.kind == MoteKind::Spark) {
-            let (size, colours) = look(mote);
-            let at = VoxelAt {
-                x: mote.x,
-                y: mote.y,
-                height: mote.height,
-            };
-            push_spark(
-                emissive,
-                (at, sort_key(&mote.source, projection), size),
-                colours,
-                projection,
-            );
+        for spark in self.motes.iter().filter(|m| m.kind.kind == MoteKind::Spark) {
+            let key = sort_key(&spark.kind.source, projection);
+            let (size, tones) = look(spark);
+            let (at, glow) = ((spark.at, size), tones[0].a);
+            SPARK.push(key, at, (tones[0], tones[1]), glow, projection, emissive);
         }
-        let mut push = |source: &FireSpot,
-                        at: VoxelAt,
-                        size: f64,
-                        colours: [Color; 3],
-                        lit: Option<f32>,
-                        cloudy: Option<u32>| {
-            let draw = voxel_draw(
-                at,
-                sort_key(source, projection),
-                size,
-                colours,
-                projection,
-                box_height,
-            );
-            let draw = match lit {
-                Some(strength) => draw.lit(strength),
-                None => draw,
-            };
-            draws.push(match cloudy {
-                Some(seed) => draw.cloud_seeded(seed),
-                None => draw,
-            });
-        };
         for spot in spots {
             for (at, size, phase) in fires(spot) {
                 crate::effects::flame::push_fire(
@@ -320,95 +280,85 @@ impl Emitters {
                 }
             }
             if spot.kind == EntityEffect::Crystal {
-                let heart = VoxelAt {
+                let heart = AirPoint {
                     x: spot.at.x + SPIRE_CRYSTAL.0,
                     y: spot.at.y + SPIRE_CRYSTAL.1,
                     height: spot.at.ground + SPIRE_CRYSTAL.2,
                 };
                 let turn = time_ms / CRYSTAL_BREATH + spot.at.phase();
                 let breath = 0.85 + 0.15 * (turn * std::f64::consts::TAU).sin() as f32;
-                crate::effects::flame::push_shine(
-                    sort_key(&spot.at, projection),
-                    crate::effects::flame::screen_of(heart, projection),
+                let key = sort_key(&spot.at, projection);
+                let shine = (
+                    heart.on_screen(projection),
                     CRYSTAL_HALO * projection.tile_width,
-                    (colour(0xffb02e, CRYSTAL_GLOW * breath), false),
-                    emissive,
                 );
+                SHINE.push_halo(key, shine, CRYSTAL_GLOW * breath, emissive);
             }
             for part in parts(spot, time_ms) {
+                let key = sort_key(&spot.at, projection);
                 if !part.lit {
-                    crate::effects::flame::push_shine(
-                        sort_key(&spot.at, projection),
-                        crate::effects::flame::screen_of(part.at, projection),
+                    let shine = (
+                        part.at.on_screen(projection),
                         part.size * projection.tile_width / 2.0,
-                        (part.colours[0], true),
-                        emissive,
                     );
+                    SHINE.push(key, shine, part.colours[0], emissive);
                 }
-                push(
-                    &spot.at,
-                    part.at,
-                    part.size,
-                    part.colours,
-                    part.lit.then_some(VOXEL_LIGHT),
-                    None,
-                );
+                let draw = cube_draw(key, (part.at, part.size), part.colours, projection);
+                draws.push(if part.lit {
+                    draw.lit(VOXEL_LIGHT)
+                } else {
+                    draw
+                });
             }
         }
         let mut leaves = Vec::new();
         for mote in &self.motes {
+            let kind = mote.kind.kind;
+            let Some(light) = kind.light() else {
+                continue;
+            };
+            let key = sort_key(&mote.kind.source, projection);
             let (size, colours) = look(mote);
-            let at = VoxelAt {
-                x: mote.x,
-                y: mote.y,
-                height: mote.height,
-            };
-            if mote.kind == MoteKind::Spark {
-                continue;
+            match kind {
+                MoteKind::Leaf => push_leaf(mote, colours, key, projection, &mut leaves),
+                MoteKind::Smoke | MoteKind::Steam => {
+                    let dim = 1.0 - 0.4 * night;
+                    let colours = colours.map(|c| Color::new(c.r, c.g, c.b, c.a * dim));
+                    let seed = ((mote.phase * 1_000_003.0) as u32).max(1);
+                    let cloud = cube_draw(key, (mote.at, size), colours, projection);
+                    draws.push(cloud.lit(light).cloud_seeded(seed));
+                }
+                _ => draws.push(cube_draw(key, (mote.at, size), colours, projection).lit(light)),
             }
-            if mote.kind == MoteKind::Leaf {
-                push_leaf(
-                    mote,
-                    colours,
-                    sort_key(&mote.source, projection),
-                    projection,
-                    &mut leaves,
-                );
-                continue;
-            }
-            let cloudy = matches!(mote.kind, MoteKind::Smoke | MoteKind::Steam)
-                .then(|| ((mote.phase * 1_000_003.0) as u32).max(1));
-            let colours = match cloudy {
-                Some(_) => colours.map(|c| Color::new(c.r, c.g, c.b, c.a * (1.0 - 0.4 * night))),
-                None => colours,
-            };
-            push(&mote.source, at, size, colours, mote.kind.light(), cloudy);
         }
         draws.append(&mut leaves);
-        crate::effects::flame::light_by_day((draws, emissive), from, night);
+        light_by_day((draws, emissive), from, night);
     }
 
     /// Throws one `kind` of mote off `spot`, if there is room for it.
     fn throw(&mut self, kind: MoteKind, spot: &EffectSpot, time_ms: f64) {
-        if self.motes.len() >= MAX_MOTES {
+        if self.motes.is_full() {
             return;
         }
         let at = spot.at;
-        let phase = self.unit();
-        let angle = self.unit() * std::f64::consts::TAU;
+        let chance = &mut self.scatter;
+        let phase = chance.unit();
+        let angle = chance.angle();
         let mut mote = Mote {
-            kind,
-            source: at,
-            x: at.x,
-            y: at.y,
-            height: at.ground,
-            vx: 0.0,
-            vy: 0.0,
-            vz: 0.0,
+            kind: Thrown {
+                kind,
+                source: at,
+                scale: 1.0,
+            },
+            at: AirPoint {
+                x: at.x,
+                y: at.y,
+                height: at.ground,
+            },
+            speed: [0.0; 3],
             age_ms: 0.0,
             life_ms: 1000.0,
             phase,
-            scale: 1.0,
         };
         match kind {
             MoteKind::Spark => {
@@ -419,25 +369,25 @@ impl Emitters {
                     EntityEffect::Lantern => (LANTERN_HOOK, -LANTERN_DROP / VOX_PER_BLOCK),
                     _ => (TORCH_CUP, 0.2),
                 };
-                let reach = self.unit()
+                let reach = chance.unit()
                     * match spot.kind {
                         EntityEffect::Brazier | EntityEffect::Pyre => 0.07,
                         EntityEffect::Crystal => 0.05,
                         EntityEffect::Lantern => 0.02,
                         _ => 0.03,
                     };
-                mote.x += anchor.0 + reach * angle.cos();
-                mote.y += anchor.1 + reach * angle.sin();
-                mote.height += anchor.2 + top;
-                mote.vx = self.range(-0.22, 0.22);
-                mote.vy = self.range(-0.22, 0.22);
-                mote.vz = self.range(0.7, 1.0);
-                mote.life_ms = self.range(550.0, 1100.0);
+                mote.at.x += anchor.0 + reach * angle.cos();
+                mote.at.y += anchor.1 + reach * angle.sin();
+                mote.at.height += anchor.2 + top;
+                mote.speed[0] = chance.range(-0.22, 0.22);
+                mote.speed[1] = chance.range(-0.22, 0.22);
+                mote.speed[2] = chance.range(0.7, 1.0);
+                mote.life_ms = chance.range(550.0, 1100.0);
             }
             MoteKind::Smoke if !points(spot.kind).is_empty() => {
                 let list = points(spot.kind);
                 let total: f64 = list.iter().map(|p| p.rate).sum();
-                let mut pick = self.unit() * total;
+                let mut pick = chance.unit() * total;
                 let point = list
                     .iter()
                     .find(|p| {
@@ -446,81 +396,61 @@ impl Emitters {
                     })
                     .unwrap_or(&list[0]);
                 let anchor = point.anchor();
-                mote.x += anchor.0 + self.range(-point.spread, point.spread);
-                mote.y += anchor.1 + self.range(-point.spread, point.spread);
-                mote.height += anchor.2;
-                mote.vx = point.drift[0] * self.range(0.6, 1.4);
-                mote.vy = point.drift[1] * self.range(0.6, 1.4);
-                mote.vz = point.drift[2] * self.range(0.8, 1.2);
-                mote.life_ms = self.range(2000.0, 3000.0);
-                mote.scale = point.scale;
-                mote.source.x += point.sort[0];
-                mote.source.y += point.sort[1];
+                mote.at.x += anchor.0 + chance.range(-point.spread, point.spread);
+                mote.at.y += anchor.1 + chance.range(-point.spread, point.spread);
+                mote.at.height += anchor.2;
+                mote.speed[0] = point.drift[0] * chance.range(0.6, 1.4);
+                mote.speed[1] = point.drift[1] * chance.range(0.6, 1.4);
+                mote.speed[2] = point.drift[2] * chance.range(0.8, 1.2);
+                mote.life_ms = chance.range(2000.0, 3000.0);
+                mote.kind.scale = point.scale;
+                mote.kind.source.x += point.sort[0];
+                mote.kind.source.y += point.sort[1];
             }
             MoteKind::Smoke => {
-                mote.x += TORCH_CUP.0;
-                mote.y += TORCH_CUP.1;
-                mote.height += TORCH_CUP.2 + 0.22;
-                mote.vx = 0.08 * self.range(0.6, 1.4);
-                mote.vy = 0.07 * self.range(0.6, 1.4);
-                mote.vz = 0.38;
-                mote.life_ms = self.range(1800.0, 2600.0);
+                mote.at.x += TORCH_CUP.0;
+                mote.at.y += TORCH_CUP.1;
+                mote.at.height += TORCH_CUP.2 + 0.22;
+                mote.speed[0] = 0.08 * chance.range(0.6, 1.4);
+                mote.speed[1] = 0.07 * chance.range(0.6, 1.4);
+                mote.speed[2] = 0.38;
+                mote.life_ms = chance.range(1800.0, 2600.0);
             }
             MoteKind::Drop => {
-                let reach = self.unit() * 0.035;
-                mote.x += GEYSER_MOUTH.0 + reach * angle.cos();
-                mote.y += GEYSER_MOUTH.1 + reach * angle.sin();
-                mote.height += GEYSER_MOUTH.2;
-                let spread = self.range(0.05, 0.3);
-                mote.vx = spread * angle.cos();
-                mote.vy = spread * angle.sin();
+                let reach = chance.unit() * 0.035;
+                mote.at.x += GEYSER_MOUTH.0 + reach * angle.cos();
+                mote.at.y += GEYSER_MOUTH.1 + reach * angle.sin();
+                mote.at.height += GEYSER_MOUTH.2;
+                let spread = chance.range(0.05, 0.3);
+                mote.speed[0] = spread * angle.cos();
+                mote.speed[1] = spread * angle.sin();
                 let blow = geyser_burst(time_ms, spot.at.phase());
-                mote.vz = self.range(3.0, 4.3) * (0.6 + 0.4 * blow);
+                mote.speed[2] = chance.range(3.0, 4.3) * (0.6 + 0.4 * blow);
                 mote.life_ms = 2600.0;
             }
             MoteKind::Steam => {
-                let reach = self.unit() * 0.06;
-                mote.x += GEYSER_MOUTH.0 + reach * angle.cos();
-                mote.y += GEYSER_MOUTH.1 + reach * angle.sin();
-                mote.height += GEYSER_MOUTH.2 + self.range(0.0, 0.25);
-                mote.vx = 0.06 * self.range(0.4, 1.4);
-                mote.vy = 0.05 * self.range(0.4, 1.4);
-                mote.vz = self.range(0.35, 0.9);
-                mote.life_ms = self.range(1600.0, 2600.0);
+                let reach = chance.unit() * 0.06;
+                mote.at.x += GEYSER_MOUTH.0 + reach * angle.cos();
+                mote.at.y += GEYSER_MOUTH.1 + reach * angle.sin();
+                mote.at.height += GEYSER_MOUTH.2 + chance.range(0.0, 0.25);
+                mote.speed[0] = 0.06 * chance.range(0.4, 1.4);
+                mote.speed[1] = 0.05 * chance.range(0.4, 1.4);
+                mote.speed[2] = chance.range(0.35, 0.9);
+                mote.life_ms = chance.range(1600.0, 2600.0);
             }
             MoteKind::Leaf => {
-                let reach = LEAF_REACH * self.unit().sqrt();
-                mote.x += reach * angle.cos();
-                mote.y += reach * angle.sin();
-                let from = self.range(LEAF_FROM.0, LEAF_FROM.1);
-                mote.height += from;
-                mote.vx = self.range(-0.05, 0.05) + 0.04;
-                mote.vy = self.range(-0.05, 0.05) + 0.03;
-                mote.vz = -self.range(0.22, 0.32);
-                mote.life_ms = from / -mote.vz * 1000.0 + LEAF_REST;
+                let reach = LEAF_REACH * chance.unit().sqrt();
+                mote.at.x += reach * angle.cos();
+                mote.at.y += reach * angle.sin();
+                let from = chance.range(LEAF_FROM.0, LEAF_FROM.1);
+                mote.at.height += from;
+                mote.speed[0] = chance.range(-0.05, 0.05) + 0.04;
+                mote.speed[1] = chance.range(-0.05, 0.05) + 0.03;
+                mote.speed[2] = -chance.range(0.22, 0.32);
+                mote.life_ms = from / -mote.speed[2] * 1000.0 + LEAF_REST;
             }
         }
-        self.motes.push(mote);
-    }
-
-    /// A uniform in `[0, 1)`.
-    fn unit(&mut self) -> f64 {
-        (self.next() >> 11) as f64 / (1u64 << 53) as f64
-    }
-
-    /// A uniform in `[lo, hi)`.
-    fn range(&mut self, lo: f64, hi: f64) -> f64 {
-        lo + (hi - lo) * self.unit()
-    }
-
-    /// xorshift64*, the one source of scatter the emitters have.
-    fn next(&mut self) -> u64 {
-        let mut value = self.rng;
-        value ^= value >> 12;
-        value ^= value << 25;
-        value ^= value >> 27;
-        self.rng = value;
-        value.wrapping_mul(0x2545_F491_4F6C_DD1D)
+        self.motes.throw(mote);
     }
 }
 
@@ -567,7 +497,7 @@ fn rates(spot: &EffectSpot, time_ms: f64) -> Vec<(MoteKind, f64)> {
 
 /// One voxel of a spot's own moving parts.
 struct Part {
-    at: VoxelAt,
+    at: AirPoint,
     size: f64,
     colours: [Color; 3],
     /// Whether the light of the scene shades it (a fly, the lantern's iron) or it gives its own.
@@ -575,10 +505,10 @@ struct Part {
 }
 
 /// The fires a spot burns as light: where each stands, its size as a share of a campfire's (across and up).
-pub(crate) fn fires(spot: &EffectSpot) -> Vec<(VoxelAt, (f64, f64), f64)> {
+pub(crate) fn fires(spot: &EffectSpot) -> Vec<(AirPoint, (f64, f64), f64)> {
     let at = spot.at;
     let phase = at.phase();
-    let place = |anchor: (f64, f64, f64), dx: f64| VoxelAt {
+    let place = |anchor: (f64, f64, f64), dx: f64| AirPoint {
         x: at.x + anchor.0 + dx,
         y: at.y + anchor.1 - dx,
         height: at.ground + anchor.2,
@@ -626,18 +556,18 @@ fn lantern(at: &FireSpot, time_ms: f64, phase: f64) -> Vec<Part> {
         at.y + LANTERN_HOOK.1,
         at.ground + LANTERN_HOOK.2,
     );
-    let hang = |drop: f64| VoxelAt {
+    let hang = |drop: f64| AirPoint {
         x: hook.0,
         y: hook.1 + drop * swing.sin() / VOX_PER_COLUMN,
         height: hook.2 - drop * swing.cos() / VOX_PER_BLOCK,
     };
-    let iron = [0x5a5a64u32, 0x4a4a52, 0x3a3a42].map(|c| colour(c, 1.0));
+    let iron = [0x5a5a64u32, 0x4a4a52, 0x3a3a42].map(|c| tone(c, 1.0));
     let flicker = 0.84
         + 0.1 * ((time_ms / 97.0 + phase * 7.0).sin())
         + 0.06 * ((time_ms / 41.0 + phase * 3.0).sin());
     let glow = [0xffe58au32, 0xffd66b, 0xf2b84a].map(|c| lit(c, flicker));
     let ring = hang(LANTERN_DROP);
-    let below = |at: VoxelAt, blocks: f64| VoxelAt {
+    let below = |at: AirPoint, blocks: f64| AirPoint {
         height: at.height - blocks,
         ..at
     };
@@ -685,7 +615,7 @@ fn flies(at: &FireSpot, time_ms: f64, phase: f64) -> Vec<Part> {
         at.y + 0.07 * (time_ms / 2900.0 + phase * 5.0).cos(),
         at.ground + 0.42 + 0.06 * (time_ms / 1700.0 + phase * 3.0).sin(),
     );
-    let dark = [0x2b2a26u32, 0x1f1e1b, 0x14130f].map(|c| colour(c, 1.0));
+    let dark = [0x2b2a26u32, 0x1f1e1b, 0x14130f].map(|c| tone(c, 1.0));
     (0..FLIES)
         .map(|n| {
             let k = n as f64;
@@ -696,7 +626,7 @@ fn flies(at: &FireSpot, time_ms: f64, phase: f64) -> Vec<Part> {
             let reach = 0.06 + 0.14 * ((k * 0.37 + r) % 1.0);
             let buzz = 0.012 * (time_ms / 31.0 + k * 1.7).sin();
             Part {
-                at: VoxelAt {
+                at: AirPoint {
                     x: centre.0 + reach * a.cos() + buzz,
                     y: centre.1 + reach * (1.3 * a + r).sin() - buzz,
                     height: centre.2 + 0.16 * (a * 0.7 + k).sin() + 0.6 * buzz,
@@ -710,8 +640,8 @@ fn flies(at: &FireSpot, time_ms: f64, phase: f64) -> Vec<Part> {
 }
 
 /// The tip of each candle's wick, where its flame stands.
-fn wicks(at: &FireSpot) -> impl Iterator<Item = VoxelAt> + '_ {
-    CANDLE_WICKS.iter().map(move |wick| VoxelAt {
+fn wicks(at: &FireSpot) -> impl Iterator<Item = AirPoint> + '_ {
+    CANDLE_WICKS.iter().map(move |wick| AirPoint {
         x: at.x + wick.0,
         y: at.y + wick.1,
         height: at.ground + wick.2 - 0.004,
@@ -721,95 +651,83 @@ fn wicks(at: &FireSpot) -> impl Iterator<Item = VoxelAt> + '_ {
 /// Queues a candle's flame on `wick` as light: an orange blob with a yellow tip, wavering.
 fn push_candle(
     key: iso::scene_order::DrawKey,
-    wick: VoxelAt,
+    wick: AirPoint,
     (time_ms, own): (f64, f64),
     projection: ProjectionConfig,
     emissive: &mut Vec<SpriteDraw>,
 ) {
-    const ORANGE: [u32; 3] = [0xff9a2e, 0xf0821f, 0xd86c18];
-    const YELLOW: [u32; 3] = [0xffe27a, 0xf8cf52, 0xe2b63c];
+    const ORANGE: (u32, u32) = (0xff9a2e, 0xf0821f);
+    const YELLOW: (u32, u32) = (0xffe27a, 0xf8cf52);
     let wave = |rate: f64, offset: f64| (time_ms / rate + own + offset).sin();
     let lean = 0.004 * wave(170.0, 0.0);
-    let opaque = |c: [u32; 3]| c.map(|c| colour(c, 1.0));
-    let base = VoxelAt {
+    let base = AirPoint {
         x: wick.x + lean,
         y: wick.y - lean,
         ..wick
     };
     let size = 0.02 + 0.003 * wave(120.0, 1.0);
-    crate::effects::flame::push_blob(key, base, size, opaque(ORANGE), projection, emissive);
-    let tip = VoxelAt {
+    TONGUE.push(key, (base, size), opaque(ORANGE), projection, emissive);
+    let tip = AirPoint {
         x: wick.x + 2.0 * lean,
         y: wick.y - 2.0 * lean,
         height: wick.height + 0.022 + 0.006 * (0.5 + 0.5 * wave(90.0, 2.0)),
     };
     let size = 0.012 + 0.003 * wave(75.0, 3.0);
-    crate::effects::flame::push_blob(key, tip, size, opaque(YELLOW), projection, emissive);
+    TONGUE.push(key, (tip, size), opaque(YELLOW), projection, emissive);
 }
 
 /// Moves one mote over `dt` seconds.
-fn drift(mote: &mut Mote, dt: f64) {
+fn drift(mote: &mut Mote<Thrown>, dt: f64) {
     let tau = std::f64::consts::TAU;
-    match mote.kind {
-        MoteKind::Spark => {
-            let waver = (mote.age_ms / 90.0 + mote.phase * tau).sin();
-            mote.x += (mote.vx + 0.1 * waver) * dt;
-            mote.y += (mote.vy + 0.1 * waver.cos()) * dt;
-            mote.height += mote.vz * dt;
-        }
-        MoteKind::Smoke | MoteKind::Steam => {
-            let sway = (mote.age_ms / 520.0 + mote.phase * tau).sin();
-            mote.x += (mote.vx + 0.035 * sway) * dt;
-            mote.y += (mote.vy + 0.035 * sway.cos()) * dt;
-            mote.height += mote.vz * dt;
-        }
+    let ground = mote.kind.source.ground;
+    match mote.kind.kind {
+        MoteKind::Spark => mote.fly(&SPARK_FLIGHT, dt),
+        MoteKind::Smoke | MoteKind::Steam => mote.fly(&SMOKE_FLIGHT, dt),
         MoteKind::Drop => {
-            mote.x += mote.vx * dt;
-            mote.y += mote.vy * dt;
-            mote.vz -= GRAVITY * dt;
-            mote.height += mote.vz * dt;
-            if mote.vz < 0.0 && mote.height <= mote.source.ground + GEYSER_MOUTH.2 {
+            mote.speed[2] -= GRAVITY * dt;
+            mote.fly(&Flight::DEFAULT, dt);
+            if mote.speed[2] < 0.0 && mote.at.height <= ground + GEYSER_MOUTH.2 {
                 mote.age_ms = mote.life_ms;
             }
         }
         MoteKind::Leaf => {
-            let floor = mote.source.ground + 0.02;
-            if mote.height > floor {
+            let floor = ground + 0.02;
+            if mote.at.height > floor {
                 let flutter = (mote.age_ms / 650.0 + mote.phase * tau).sin();
-                mote.x += (mote.vx + 0.16 * flutter) * dt;
-                mote.y += (mote.vy - 0.12 * flutter) * dt;
+                mote.at.x += (mote.speed[0] + 0.16 * flutter) * dt;
+                mote.at.y += (mote.speed[1] - 0.12 * flutter) * dt;
                 let slow = 0.75 + 0.25 * (mote.age_ms / 330.0 + mote.phase * tau).cos();
-                mote.height = (mote.height + mote.vz * slow * dt).max(floor);
+                mote.at.height = (mote.at.height + mote.speed[2] * slow * dt).max(floor);
             }
         }
     }
 }
 
 /// The size and the face colours of a mote now.
-fn look(mote: &Mote) -> (f64, [Color; 3]) {
-    let fade = match mote.kind {
+fn look(mote: &Mote<Thrown>) -> (f64, [Color; 3]) {
+    let fade = match mote.kind.kind {
         MoteKind::Leaf => {
             let end = (mote.life_ms - mote.age_ms) / 600.0;
             (mote.age_ms / 300.0).min(end).clamp(0.0, 1.0)
         }
-        _ => fade(mote.age_ms, mote.life_ms),
+        _ => mote.fade(EMBER_EDGE_MS),
     };
-    let grow = (mote.age_ms / mote.life_ms).clamp(0.0, 1.0);
-    match mote.kind {
+    let grow = mote.spent();
+    match mote.kind.kind {
         MoteKind::Spark => {
-            let glow = 0.6 + 0.4 * (mote.age_ms / 70.0 + mote.phase * std::f64::consts::TAU).sin();
+            let glow = spark_glow(mote.age_ms, mote.phase);
             (
                 0.016,
-                [0xffe08au32, 0xffa638, 0xe5701c].map(|c| colour(c, (fade * glow) as f32)),
+                [0xffe08au32, 0xffa638, 0xe5701c].map(|c| tone(c, (fade * glow) as f32)),
             )
         }
         MoteKind::Smoke => {
             let own = (mote.phase * 7.31).fract();
             let bright = (0.94 + 0.12 * (mote.phase * 3.7).fract()) as f32;
             (
-                (0.035 + 0.045 * grow) * mote.scale * (0.8 + 0.55 * own),
+                (0.035 + 0.045 * grow) * mote.kind.scale * (0.8 + 0.55 * own),
                 [0xcfccc8u32, 0xadaaa6, 0x85827e].map(|c| {
-                    let base = colour(c, (fade * 0.6 * mote.scale.min(1.4)) as f32);
+                    let base = tone(c, (fade * 0.6 * mote.kind.scale.min(1.4)) as f32);
                     let lift = |channel: f32| (channel * bright).min(1.0);
                     Color::new(lift(base.r), lift(base.g), lift(base.b), base.a)
                 }),
@@ -817,12 +735,12 @@ fn look(mote: &Mote) -> (f64, [Color; 3]) {
         }
         MoteKind::Drop => (
             0.024,
-            [0xf4fcffu32, 0xd5ecf3, 0xb3d8e2].map(|c| colour(c, (fade * 0.95) as f32)),
+            [0xf4fcffu32, 0xd5ecf3, 0xb3d8e2].map(|c| tone(c, (fade * 0.95) as f32)),
         ),
         MoteKind::Steam => (
             0.035 + 0.11 * grow,
             [0xffffffu32, 0xeef2f4, 0xdde3e6]
-                .map(|c| colour(c, (fade * 0.62 * (1.0 - 0.45 * grow)) as f32)),
+                .map(|c| tone(c, (fade * 0.62 * (1.0 - 0.45 * grow)) as f32)),
         ),
         MoteKind::Leaf => {
             let colours = match (mote.phase * 3.0) as u32 {
@@ -830,26 +748,21 @@ fn look(mote: &Mote) -> (f64, [Color; 3]) {
                 1 => [0xf0a830, 0xd9952a, 0xbf8224],
                 _ => [0xc9702e, 0xb06228, 0x955322],
             };
-            (0.028, colours.map(|c| colour(c, fade as f32)))
+            (0.028, colours.map(|c| tone(c, fade as f32)))
         }
     }
 }
 
 /// Queues a falling leaf as a flat leaf shape that swings like a pendulum and tumbles as it goes.
 fn push_leaf(
-    mote: &Mote,
+    mote: &Mote<Thrown>,
     colours: [Color; 3],
     key: iso::scene_order::DrawKey,
     projection: ProjectionConfig,
     draws: &mut Vec<SpriteDraw>,
 ) {
     let tau = std::f64::consts::TAU;
-    let at = VoxelAt {
-        x: mote.x,
-        y: mote.y,
-        height: mote.height,
-    };
-    let landed = mote.height <= mote.source.ground + 0.021;
+    let landed = mote.at.height <= mote.kind.source.ground + 0.021;
     let base = mote.phase * tau;
     let (turn, flip) = if landed {
         (base, 1.0)
@@ -860,12 +773,7 @@ fn push_leaf(
         )
     };
     let length = LEAF_LENGTH * projection.tile_width;
-    let [upper, lower] = crate::effects::flame::leaf(
-        crate::effects::flame::screen_of(at, projection),
-        length,
-        turn,
-        flip,
-    );
+    let [upper, lower] = SHAPES.flake(mote.at.on_screen(projection), length, turn, flip);
     let (near, far) = if flip.cos() >= 0.0 {
         (colours[0], colours[1])
     } else {
