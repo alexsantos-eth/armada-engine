@@ -58,7 +58,7 @@ lib/crates/iso/src/combat/powers*   | pr-raid-trail
 lib/crates/iso/src/combat/helpers*  | pr-raid-camp
 lib/src/combat/helper_view*         | pr-raid-camp
 lib/assets/helper-*/*               | pr-raid-camp
-lib/content/images/helper-*         | pr-raid-camp
+lib/content/images/helper-*         | pr-helper-mason
 lib/data/combat.json                | pr-raid-arsenal pr-raid-camp pr-raid-menus
 lib/assets/raider-*/*               | pr-raid pr-raid-feel
 lib/assets/defence/*                | pr-raid-arsenal pr-raid-menus
