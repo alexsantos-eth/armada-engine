@@ -1,6 +1,7 @@
 use iso::items::{ItemCatalog, ToolKind};
 use iso::projection::GridPoint;
-use iso::services::soundscape::{HEARING_FAR, WAVES_REACH, distance};
+use iso::services::soundscape::WAVES_REACH;
+use iso::sound::{HearingConfig, columns_between};
 use iso::terrain::TerrainMaterial;
 use iso::world::ChunkManager;
 
@@ -23,7 +24,7 @@ pub(crate) fn nearest_water(manager: &ChunkManager, listener: GridPoint) -> Opti
                     x: f64::from(x) + 0.5,
                     y: f64::from(y) + 0.5,
                 };
-                let apart = distance(at, listener);
+                let apart = columns_between(at, listener);
                 nearest = Some(nearest.map_or(apart, |known| known.min(apart)));
             }
         }
@@ -50,7 +51,7 @@ pub(crate) fn trees_in_hearing(
     listener: GridPoint,
 ) -> Vec<GridPoint> {
     let centre = iso::grid::to_chunk_coord(iso::player::physics::get_player_column(listener));
-    let reach = (HEARING_FAR / f64::from(iso::grid::CHUNK_SIZE)).ceil() as i32;
+    let reach = (HearingConfig::DEFAULT.far / f64::from(iso::grid::CHUNK_SIZE)).ceil() as i32;
     let mut trees = Vec::new();
     for dx in -reach..=reach {
         for dy in -reach..=reach {
@@ -69,7 +70,7 @@ pub(crate) fn trees_in_hearing(
                     x: f64::from(entity.x()) + 0.5,
                     y: f64::from(entity.y()) + 0.5,
                 };
-                if axe && distance(at, listener) < HEARING_FAR {
+                if axe && columns_between(at, listener) < HearingConfig::DEFAULT.far {
                     trees.push(at);
                 }
             }

@@ -382,11 +382,14 @@ impl Game {
         let sheets_loaded = screen
             .during(
                 0.2,
-                crate::ui::join_in_groups(sheet_paths.iter().map(|path| {
-                    let path = path.clone();
-                    let full_path = client_path(&path);
-                    async move { (path, load_texture(&full_path).await) }
-                })),
+                iso_engine::loading::load_together(
+                    sheet_paths.iter().map(|path| {
+                        let path = path.clone();
+                        let full_path = client_path(&path);
+                        async move { (path, load_texture(&full_path).await) }
+                    }),
+                    iso_engine::loading::DEFAULT_GROUP,
+                ),
             )
             .await;
         for (path, loaded) in sheets_loaded {
@@ -717,11 +720,11 @@ impl Game {
 
         let audio = screen.during(0.8, MacroquadAudio::load()).await;
         screen.show(1.0).await;
-        crate::touch::loading_done();
+        iso_engine::audio::ask_for_tap();
         let choosing = scene.is_none() && landed.is_none() && matches!(route, Route::Plain);
         if !choosing {
             screen
-                .wait_until(crate::ui::TAP, crate::touch::audio_unlocked)
+                .wait_until(crate::ui::TAP, iso_engine::audio::tap_arrived)
                 .await;
         }
         let held_share = scene.and_then(|scene| scene.downloading);

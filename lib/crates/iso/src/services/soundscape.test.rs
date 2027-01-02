@@ -8,48 +8,6 @@ fn at(x: f64, y: f64) -> GridPoint {
 }
 
 #[test]
-fn a_source_is_full_near_falls_off_and_goes_silent_far() {
-    assert_eq!(distance_gain(0.0), 1.0);
-    assert_eq!(distance_gain(HEARING_NEAR), 1.0);
-    assert_eq!(distance_gain(HEARING_FAR), 0.0);
-    assert_eq!(distance_gain(HEARING_FAR * 3.0), 0.0);
-    assert_eq!(distance_gain(f64::NAN), 0.0);
-    let mut last = 1.0;
-    for step in 1..=20 {
-        let gain =
-            distance_gain(HEARING_NEAR + (HEARING_FAR - HEARING_NEAR) * f64::from(step) / 20.0);
-        assert!(gain <= last, "the gain never rises with distance");
-        last = gain;
-    }
-    assert!(
-        distance_gain(6.0) < 0.5,
-        "halfway out it is already well down"
-    );
-}
-
-#[test]
-fn sources_add_up_without_passing_full() {
-    assert_eq!(combined([]), 0.0);
-    assert!((combined([0.5]) - 0.5).abs() < 1e-12);
-    assert!((combined([0.5, 0.5]) - 0.75).abs() < 1e-12);
-    assert!(combined([0.9; 10]) <= 1.0);
-    assert_eq!(combined([1.0, 0.2]), 1.0);
-    assert_eq!(combined([-1.0, 2.0]), 1.0, "gains are clamped");
-}
-
-#[test]
-fn a_bed_eases_towards_its_target() {
-    assert_eq!(ease_volume(0.0, 1.0, 0.0), 0.0);
-    assert!((ease_volume(0.0, 1.0, AMBIENT_EASE_HALF_LIFE_MS) - 0.5).abs() < 1e-12);
-    assert!(ease_volume(1.0, 0.0, AMBIENT_EASE_HALF_LIFE_MS * 20.0) < 1e-5);
-    assert_eq!(ease_volume(0.4, 0.4, 16.0), 0.4);
-    assert!(
-        (ease_volume(0.2, 0.8, -5.0) - 0.2).abs() < 1e-12,
-        "time never runs backwards"
-    );
-}
-
-#[test]
 fn the_wind_is_louder_in_windier_biomes_and_gusts() {
     let calm = (0..200)
         .map(|t| wind_level(1.5, f64::from(t) * 100.0))
@@ -125,7 +83,10 @@ fn footfalls_sound_once_per_kind_at_the_nearest() {
         .iter()
         .find(|(event, _)| *event == SoundEvent::RabbitHop)
         .expect("the rabbits are heard");
-    assert_eq!(rabbit.1, distance_gain(distance(near.position(), listener)));
+    assert_eq!(
+        rabbit.1,
+        HearingConfig::DEFAULT.gain_between(near.position(), listener)
+    );
     let crabs = sounds
         .iter()
         .find(|(event, _)| *event == SoundEvent::CrabStep)
@@ -143,16 +104,16 @@ fn an_animal_born_since_is_not_a_footfall() {
 #[test]
 fn birds_call_rarely_and_never_back_to_back() {
     assert!(
-        !bird_call_due(1.0, 16.0, BIRD_CALL_GAP_MS / 2.0, 0.0),
+        !BIRD_CALLS_PACE.is_due(1.0, 16.0, BIRD_CALLS_PACE.gap_ms / 2.0, 0.0),
         "too soon"
     );
     assert!(
-        !bird_call_due(0.0, 16.0, BIRD_CALL_GAP_MS * 2.0, 0.0),
+        !BIRD_CALLS_PACE.is_due(0.0, 16.0, BIRD_CALLS_PACE.gap_ms * 2.0, 0.0),
         "no birds"
     );
-    assert!(bird_call_due(1.0, 16.0, BIRD_CALL_GAP_MS, 0.0));
+    assert!(BIRD_CALLS_PACE.is_due(1.0, 16.0, BIRD_CALLS_PACE.gap_ms, 0.0));
     assert!(
-        !bird_call_due(1.0, 16.0, BIRD_CALL_GAP_MS, 0.5),
+        !BIRD_CALLS_PACE.is_due(1.0, 16.0, BIRD_CALLS_PACE.gap_ms, 0.5),
         "a call is a rare roll"
     );
     // Over a long stretch at full song, with a uniform stream of rolls, a call comes every
@@ -160,11 +121,11 @@ fn birds_call_rarely_and_never_back_to_back() {
     let mut random = crate::random::RandomStream::new(11);
     let frame = 16.0;
     let minutes = 600.0;
-    let mut since = BIRD_CALL_GAP_MS;
+    let mut since = BIRD_CALLS_PACE.gap_ms;
     let mut calls = 0;
     for _ in 0..(minutes * 60_000.0 / frame) as u32 {
         since += frame;
-        if bird_call_due(1.0, frame, since, random.roll()) {
+        if BIRD_CALLS_PACE.is_due(1.0, frame, since, random.roll()) {
             calls += 1;
             since = 0.0;
         }
@@ -198,17 +159,17 @@ fn crickets_sing_only_at_night_and_not_back_to_back() {
     ] {
         assert!(!crickets_sing(phase));
     }
-    assert!(!cricket_call_due(16.0, CRICKET_CALL_GAP_MS / 2.0, 0.0));
-    assert!(cricket_call_due(16.0, CRICKET_CALL_GAP_MS, 0.0));
-    assert!(!cricket_call_due(16.0, CRICKET_CALL_GAP_MS, 0.9));
+    assert!(!CRICKET_CALLS_PACE.is_due(1.0, 16.0, CRICKET_CALLS_PACE.gap_ms / 2.0, 0.0));
+    assert!(CRICKET_CALLS_PACE.is_due(1.0, 16.0, CRICKET_CALLS_PACE.gap_ms, 0.0));
+    assert!(!CRICKET_CALLS_PACE.is_due(1.0, 16.0, CRICKET_CALLS_PACE.gap_ms, 0.9));
     // A call every gap plus about 40 s: more often than the birds' two to four minutes.
     let mut random = crate::random::RandomStream::new(5);
     let frame = 16.0;
-    let mut since = CRICKET_CALL_GAP_MS;
+    let mut since = CRICKET_CALLS_PACE.gap_ms;
     let mut calls = 0;
     for _ in 0..(60.0 * 60_000.0 / frame) as u32 {
         since += frame;
-        if cricket_call_due(frame, since, random.roll()) {
+        if CRICKET_CALLS_PACE.is_due(1.0, frame, since, random.roll()) {
             calls += 1;
             since = 0.0;
         }
@@ -220,6 +181,9 @@ fn crickets_sing_only_at_night_and_not_back_to_back() {
 #[test]
 fn flies_only_buzz_close_by() {
     assert!(flies_level(1.0) > 0.0);
-    assert_eq!(flies_level(HEARING_FAR / FLIES_HEARING_SCALE), 0.0);
+    assert_eq!(
+        flies_level(HearingConfig::DEFAULT.far / FLIES_HEARING_SCALE),
+        0.0
+    );
     assert!(flies_level(2.0) > flies_level(4.0));
 }

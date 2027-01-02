@@ -85,7 +85,8 @@ fn trees_are_heard_only_within_hearing() {
         assert!(
             trees
                 .iter()
-                .all(|tree| distance(*tree, listener) < HEARING_FAR)
+                .all(|tree| iso::sound::columns_between(*tree, listener)
+                    < HearingConfig::DEFAULT.far)
         );
         heard += trees.len();
     }

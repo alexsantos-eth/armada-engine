@@ -21,8 +21,4 @@ The joystick is painted **always on top of the overlay**: it is game input. `ui:
 - [`touch_controls`](config.rs) — The `TouchControls` of the game, visible from the start or not.
 - [`coarse_pointer`](platform.rs) — Whether the platform's primary pointer is coarse (touch-first device).
   - Signature: `pub(crate) use platform::coarse_pointer;`
-- [`audio_unlocked`](platform.rs) — `true` when the player has touched the screen after the download ended and the browser lets audio play (FFI `iso_audio_unlocked`, answered by `web/audio-unlock.js` and `web/index.html`); always `true` in native. The loading screen waits here with "Tap to start", and that touch (always after the download) starts the opening shot: the touch (`touchend`/`click`) resumes miniquad's AudioContexts and asks for `audioSession = "playback"` or a silent audio to get round iOS's mute switch.
-  - Signature: `pub(crate) fn audio_unlocked() -> bool {`
-- [`loading_done`](platform.rs) — Tells the page (FFI `iso_loading_done`, answered by `web/adapter.js`) that the download is done: from that moment the touch "Tap to start" waits for counts. It does nothing in native.
-  - Signature: `pub(crate) fn loading_done() {`
 - [`open_maker`](platform.rs) — Opens the world editor: the web goes to `/maker`; a native run starts itself again with `--maker` and leaves.

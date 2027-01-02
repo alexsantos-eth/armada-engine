@@ -11,7 +11,7 @@
 #      A fresh runner has rustup but no pinned toolchain, so this is what makes the
 #      build work there; locally it is a no-op.
 #   2. Compile the client to WebAssembly (release, locked).
-#   3. Copy the loader page, its adapter, the UI kit (web/ui/), content/, the .wasm and the
+#   3. Copy the loader page, its adapter, the engine's iso-engine-audio.js, the UI kit (web/ui/), content/, the .wasm and the
 #      PWA files (manifest.json, sw.js, icons/, splash/) into the output directory.
 #   4. Emit the same loader page also at maker/index.html and space/index.html: `/maker`
 #      is the world editor over one flat chunk (it can also start a world from a seed),
@@ -53,7 +53,7 @@ for route in maker space; do
 done
 cp web/mq_js_bundle.js "$out_dir/mq_js_bundle.js"
 cp web/adapter.js "$out_dir/adapter.js"
-cp web/audio-unlock.js "$out_dir/audio-unlock.js"
+cp ../engine/crates/iso-engine/web/iso-engine-audio.js "$out_dir/iso-engine-audio.js"
 cp web/cloud-config.js "$out_dir/cloud-config.js"
 cp web/cloud-save.js "$out_dir/cloud-save.js"
 cp -R content "$out_dir/content"

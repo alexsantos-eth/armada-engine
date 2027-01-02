@@ -2,8 +2,6 @@
 #[link(wasm_import_module = "env")]
 unsafe extern "C" {
     fn iso_pointer_coarse() -> i32;
-    fn iso_audio_unlocked() -> i32;
-    fn iso_loading_done();
     fn iso_open_maker();
 }
 
@@ -16,26 +14,6 @@ pub(crate) fn coarse_pointer() -> bool {
     #[cfg(not(target_arch = "wasm32"))]
     {
         false
-    }
-}
-
-/// Whether the browser lets the game make sound yet.
-pub(crate) fn audio_unlocked() -> bool {
-    #[cfg(target_arch = "wasm32")]
-    {
-        unsafe { iso_audio_unlocked() != 0 }
-    }
-    #[cfg(not(target_arch = "wasm32"))]
-    {
-        true
-    }
-}
-
-/// Tells the page the download is done, so it starts counting taps for "Toca para empezar".
-pub(crate) fn loading_done() {
-    #[cfg(target_arch = "wasm32")]
-    {
-        unsafe { iso_loading_done() }
     }
 }
 

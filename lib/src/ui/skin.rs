@@ -1,5 +1,6 @@
 use std::collections::HashMap;
 
+use iso_engine::loading::{DEFAULT_GROUP, load_together};
 use macroquad::prelude::*;
 
 use super::sheet::{Art, gather};
@@ -89,20 +90,6 @@ pub(crate) const REQUIRED_PIECES: &[&str] = &[
     "save",
     "save_pressed",
 ];
-
-/// Waits for all of `futures`, at most `JOIN_GROUP` at a time.
-pub(crate) async fn join_in_groups<F: std::future::Future>(
-    futures: impl Iterator<Item = F>,
-) -> Vec<F::Output> {
-    const JOIN_GROUP: usize = 24;
-    let mut pending: Vec<F> = futures.collect();
-    let mut done = Vec::with_capacity(pending.len());
-    while !pending.is_empty() {
-        let group: Vec<F> = pending.drain(..JOIN_GROUP.min(pending.len())).collect();
-        done.extend(futures::future::join_all(group).await);
-    }
-    done
-}
 
 /// Where the manifest lives under `content/`.
 pub(crate) const MANIFEST_PATH: &str = "content/ui/ui.json";
@@ -255,10 +242,13 @@ impl ClaySkin {
             }
         };
         let palette = manifest.palette()?;
-        let pieces_loaded = join_in_groups(manifest.pieces.iter().map(|(name, piece)| async {
-            let path = path_of(&format!("content/{}", piece.file));
-            (name.clone(), load_image(&path).await)
-        }))
+        let pieces_loaded = load_together(
+            manifest.pieces.iter().map(|(name, piece)| async {
+                let path = path_of(&format!("content/{}", piece.file));
+                (name.clone(), load_image(&path).await)
+            }),
+            DEFAULT_GROUP,
+        )
         .await;
         let mut names = Vec::new();
         let mut pictures = Vec::new();
@@ -276,10 +266,13 @@ impl ClaySkin {
         }
         let pieces = names.into_iter().zip(gather(&pictures)).collect();
         let item_ids: Vec<String> = item_ids.collect();
-        let items_loaded = join_in_groups(item_ids.into_iter().map(|id| {
-            let path = path_of(&format!("content/{}/{id}.png", manifest.items));
-            async move { (id, load_image(&path).await) }
-        }))
+        let items_loaded = load_together(
+            item_ids.into_iter().map(|id| {
+                let path = path_of(&format!("content/{}/{id}.png", manifest.items));
+                async move { (id, load_image(&path).await) }
+            }),
+            DEFAULT_GROUP,
+        )
         .await;
         let (ids, icons): (Vec<_>, Vec<_>) = items_loaded
             .into_iter()
