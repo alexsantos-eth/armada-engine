@@ -1,7 +1,7 @@
 use crate::ai::{NpcKind, NpcLogic, basic};
 use crate::entities::EntityCatalog;
 use crate::grid::ChunkCoord;
-use crate::player::{PLAYER_RADIUS, PlayerGround};
+use crate::player::PlayerGround;
 use crate::projection::GridPoint;
 use crate::terrain::TerrainMaterial;
 use iso_engine_core::creatures::{Creature, Crowd, Presser};
@@ -12,12 +12,15 @@ pub type Npc = Creature<NpcKind>;
 /// The characters of the chunks that are live.
 pub type Npcs = Crowd<NpcKind>;
 
-/// The body the characters make way for: the player at `at`, with its feet at the level `feet`.
+/// Half the side of the body that throws the characters out, as tight as the player's own body.
+const PRESSER_RADIUS: f64 = 0.13;
+
+/// The body the characters are thrown out of: the player at `at`, with its feet at the level `feet`.
 pub fn npc_presser(at: GridPoint, feet: f64) -> Presser {
     Presser {
         at,
         feet,
-        radius: PLAYER_RADIUS,
+        radius: PRESSER_RADIUS,
     }
 }
 

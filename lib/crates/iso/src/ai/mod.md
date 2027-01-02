@@ -1,6 +1,6 @@
 # AI
 
-This domain says what each animal of Armada is like: its logic (`NpcLogic`), how it walks (`NpcGait`), how big it is, how it may look and where it is born. The engine moves them (`iso_engine_core::creatures`, [mod.md](../../../../../engine/crates/iso-engine-core/src/creatures/mod.md)): `NpcKind` is its `Species`, and `NpcGait`, `NpcFlee`, `NpcHop` and `NpcLookRule` are its configuration types. Paces are in columns per second. Every gait leaves the engine's `bump` and `settle` at their defaults: when the player walks into an animal, it is thrown out of the player's body the way a helper is.
+This domain says what each animal of Armada is like: its logic (`NpcLogic`), how it walks (`NpcGait`), how big it is, how it may look and where it is born. The engine moves them (`iso_engine_core::creatures`, [mod.md](../../../../../engine/crates/iso-engine-core/src/creatures/mod.md)): `NpcKind` is its `Species`, and `NpcGait`, `NpcFlee`, `NpcHop` and `NpcLookRule` are its configuration types. Paces are in columns per second. Every gait leaves the engine's `bump` and `settle` at their defaults: when the player walks into an animal, it is thrown out of the player's body the way a helper is. Their bodies are kept close to the drawn animal (the deer's side is 0.3 columns before its scale) so that the throw starts only when the two really touch.
 
 Everything is deterministic data: there is no state or randomness of its own. Adding an animal means adding a module with its `Animal` in `basic.rs` and its variant in `NpcKind`.
 
