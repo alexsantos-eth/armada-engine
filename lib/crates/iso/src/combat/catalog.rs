@@ -4,7 +4,7 @@ use super::ailments::Ailment;
 use super::fences::{stands_as, stood_blueprints};
 
 use crate::entities::EntityCatalog;
-use crate::inventory::Inventory;
+use crate::inventory::{Inventory, ItemAmount};
 use crate::items::{HarvestYield, ItemCatalog};
 
 /// The version of `data/combat.json` this engine reads.
@@ -195,12 +195,7 @@ pub struct RaiderDef {
 }
 
 /// Units of an item a level of a structure costs.
-#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct Cost {
-    pub item: String,
-    pub amount: u32,
-}
+pub type Cost = ItemAmount;
 
 /// One level of a structure.
 #[derive(Clone, Debug, PartialEq, Deserialize)]
@@ -479,12 +474,6 @@ pub fn price_of(cost: &[Cost], thrifty: bool) -> Vec<Cost> {
         .collect()
 }
 
-/// Whether `inventory` holds everything `cost` asks for.
-pub fn affords(inventory: &Inventory, cost: &[Cost]) -> bool {
-    cost.iter()
-        .all(|part| inventory.count(&part.item) >= part.amount)
-}
-
 /// How many times `inventory` holds what `cost` asks for.
 pub fn times_affordable(inventory: &Inventory, cost: &[Cost]) -> u32 {
     cost.iter()
@@ -492,14 +481,6 @@ pub fn times_affordable(inventory: &Inventory, cost: &[Cost]) -> u32 {
         .map(|part| inventory.count(&part.item) / part.amount)
         .min()
         .unwrap_or(u32::MAX)
-}
-
-/// Takes `cost` out of `inventory`, all of it or nothing.
-pub fn pay(inventory: &mut Inventory, cost: &[Cost]) -> bool {
-    affords(inventory, cost)
-        && cost
-            .iter()
-            .all(|part| inventory.take(&part.item, part.amount))
 }
 
 #[cfg(test)]

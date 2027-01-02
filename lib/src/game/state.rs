@@ -2,6 +2,7 @@ use iso::assets::{AssetManifest, validate_manifest};
 use iso::camera::{Camera, CameraFocus};
 use iso::entities::{EntityCatalog, validate_catalog};
 use iso::grid::{WorldCoord, to_chunk_coord};
+use iso::inventory::Tools;
 use iso::lighting::phase_at;
 use iso::player::physics::{create_player, find_player_spawn, get_player_render_position};
 use iso::simulation::FixedStepper;
@@ -532,7 +533,7 @@ impl Game {
             iso::windows::parse_windows(include_str!("../../content/json/entity-windows.json"))
                 .expect("entity windows validate");
         let mut carried = match saved_systems.as_ref().and_then(|systems| {
-            iso::inventory::saved_carried(systems, iso::inventory::STARTING_SLOTS, &items)
+            iso::inventory::saved_load(systems, iso::inventory::STARTING_SLOTS, &items)
         }) {
             Some(restored) => {
                 for id in &restored.dropped {
@@ -540,7 +541,7 @@ impl Game {
                 }
                 restored.carried
             }
-            None => iso::inventory::Carried::starting(iso::inventory::STARTING_SLOTS, &items),
+            None => iso::inventory::starting_load(iso::inventory::STARTING_SLOTS, &items),
         };
 
         let economy_json = include_str!("../../data/economy.json");
@@ -612,8 +613,8 @@ impl Game {
         let guide = crate::guide::opening(saved_systems.as_ref(), scene.is_some() || blank);
         if guide.step.is_none() && scene.is_none_or(|scene| !scene.no_gadgets) {
             for gadget in ["compass", "clock"] {
-                if carried.toolbelt.count(gadget) == 0 {
-                    carried.toolbelt.give(gadget, &items);
+                if carried.belt.count(gadget) == 0 {
+                    carried.belt.gain(gadget, &items);
                 }
             }
         }

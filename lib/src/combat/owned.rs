@@ -1,4 +1,4 @@
-use iso::combat::{Cost, StructureKind, affords, price_of, times_affordable};
+use iso::combat::{Cost, StructureKind, price_of, times_affordable};
 use iso::economy::within_reach;
 use iso::entities::Entity;
 use iso::entities::crash_site::CRASHED_SHIP;
@@ -352,7 +352,7 @@ impl Game {
             let _ = self.refuse_build("build.top");
             return;
         };
-        if !affords(&self.carried.inventory, &cost) {
+        if !self.carried.inventory.covers(&cost) {
             let _ = self.refuse_build("build.short");
             return;
         }

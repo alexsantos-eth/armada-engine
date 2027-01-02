@@ -15,7 +15,7 @@ The functions, methods and constants this domain exports, with their signature a
 
 #### Functions and methods
 
-- [`snapshot_of`](persistence.rs) — The save written for a chunk archive in a world of `seed`: its chunks, the seed in `systems.world` (so that a world born from `?fresh` reopens the same) and, when given (`SavedSystems`), what the player carries in `systems.inventory` (`iso::inventory::with_carried`), the wallet in `systems.economy` (`iso::economy::with_wallet`), the heaps on the ground in `systems.drops` (`iso::drops::with_drops`), the hordes, upgrades and defences in `systems.combat` (`iso::combat::with_combat`) and how far the guide has got in `systems.guide` (`iso::guide::with_guide`).
+- [`snapshot_of`](persistence.rs) — The save written for a chunk archive in a world of `seed`: its chunks, the seed in `systems.world` (so that a world born from `?fresh` reopens the same) and, when given (`SavedSystems`), what the player carries in `systems.inventory` (`iso::inventory::INVENTORY_FORMAT`), the wallet in `systems.economy` (`iso::economy::with_wallet`), the heaps on the ground in `systems.drops` (`iso::drops::with_drops`), the hordes, upgrades and defences in `systems.combat` (`iso::combat::with_combat`) and how far the guide has got in `systems.guide` (`iso::guide::with_guide`).
   - Signature: `pub fn snapshot_of( archive: &ChunkArchive, seed: u64, parts: Option<SavedSystems<'_>>, ) -> WorldSave {`
 - [`boot_seed`](persistence.rs) — The seed the world starts with: the scene's, else the one just drawn by `?fresh`/`--fresh`, else the one the save kept, else the default one.
   - Signature: `pub fn boot_seed( scene: Option<u64>, fresh: Option<u64>, saved: Option<u64>, default: u64, ) -> u64 {`

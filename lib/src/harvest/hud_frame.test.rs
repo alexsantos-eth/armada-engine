@@ -25,7 +25,7 @@ fn target(blueprint: &str) -> HarvestTarget {
 }
 
 fn carried(items: &ItemCatalog) -> Carried {
-    let mut carried = Carried::starting(4, items);
+    let mut carried = iso::inventory::starting_load(4, items);
     carried.inventory.add("wood", 7, items);
     carried
 }
@@ -158,7 +158,7 @@ fn each_gain_flies_from_the_player() {
 #[test]
 fn collecting_more_wood_keeps_a_full_stack_at_its_limit_during_the_flight() {
     let items = items();
-    let mut carried = Carried::starting(4, &items);
+    let mut carried = iso::inventory::starting_load(4, &items);
     let limit = items.item("wood").unwrap().stack;
     carried.inventory.add("wood", limit, &items);
     let mut drops = iso::drops::Drops::default();
@@ -243,7 +243,7 @@ fn the_action_shows_the_best_tool_carried_of_the_family() {
     let items = items();
     let mut held = carried(&items);
     for tool in ["stone_pickaxe", "copper_pickaxe"] {
-        held.toolbelt.give(tool, &items);
+        held.belt.gain(tool, &items);
     }
     let status = HarvestStatus::Ready {
         target: target("rock_small"),

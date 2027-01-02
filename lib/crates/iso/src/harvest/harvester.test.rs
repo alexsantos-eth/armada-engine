@@ -43,7 +43,7 @@ fn step(
 
 #[test]
 fn nothing_in_reach_is_idle() {
-    let carried = Carried::starting(4, &items());
+    let carried = crate::inventory::starting_load(4, &items());
     let mut harvester = Harvester::default();
     assert_eq!(
         step(&mut harvester, true, None, &carried, 5),
@@ -53,7 +53,7 @@ fn nothing_in_reach_is_idle() {
 
 #[test]
 fn a_target_in_reach_is_ready_until_the_key_is_held() {
-    let carried = Carried::starting(4, &items());
+    let carried = crate::inventory::starting_load(4, &items());
     let tree = target("tree", 1);
     let mut harvester = Harvester::default();
     assert_eq!(
@@ -66,7 +66,7 @@ fn a_target_in_reach_is_ready_until_the_key_is_held() {
 
 #[test]
 fn holding_the_key_finishes_after_the_rule_s_work() {
-    let carried = Carried::starting(4, &items());
+    let carried = crate::inventory::starting_load(4, &items());
     let tree = target("tree", 1);
     let mut harvester = Harvester::default();
     assert_eq!(
@@ -92,7 +92,7 @@ fn holding_the_key_finishes_after_the_rule_s_work() {
 
 #[test]
 fn letting_go_pauses_the_work_on_the_same_target() {
-    let carried = Carried::starting(4, &items());
+    let carried = crate::inventory::starting_load(4, &items());
     let tree = target("tree", 1);
     let mut harvester = Harvester::default();
     step(&mut harvester, true, Some(&tree), &carried, 30);
@@ -108,7 +108,7 @@ fn letting_go_pauses_the_work_on_the_same_target() {
 
 #[test]
 fn changing_or_losing_the_target_starts_over() {
-    let carried = Carried::starting(4, &items());
+    let carried = crate::inventory::starting_load(4, &items());
     let tree = target("tree", 1);
     let other = target("tree", -1);
     let mut harvester = Harvester::default();
@@ -127,8 +127,8 @@ fn changing_or_losing_the_target_starts_over() {
 #[test]
 fn a_better_tool_gathers_faster() {
     let items = items();
-    let mut carried = Carried::starting(4, &items);
-    carried.toolbelt.give("copper_pickaxe", &items);
+    let mut carried = crate::inventory::starting_load(4, &items);
+    carried.belt.gain("copper_pickaxe", &items);
     let rock = target("rock_small", 1);
     let mut harvester = Harvester::default();
     assert!(matches!(
@@ -143,7 +143,7 @@ fn a_better_tool_gathers_faster() {
 
 #[test]
 fn without_the_right_tool_the_target_is_blocked() {
-    let carried = Carried::starting(4, &items());
+    let carried = crate::inventory::starting_load(4, &items());
     let vein = target("ore_vein", 1);
     let mut harvester = Harvester::default();
     assert_eq!(
@@ -163,7 +163,7 @@ fn a_hand_rule_needs_no_tool() {
     let items = items();
     let carried = Carried {
         inventory: crate::inventory::Inventory::new(1),
-        toolbelt: crate::inventory::Toolbelt::default(),
+        belt: crate::inventory::Belt::default(),
     };
     let grass = target("tall_grass", 1);
     let mut harvester = Harvester::default();
@@ -182,7 +182,7 @@ fn a_hand_rule_needs_no_tool() {
 #[test]
 fn a_full_inventory_does_not_stop_the_harvest() {
     let items = items();
-    let mut carried = Carried::starting(1, &items);
+    let mut carried = crate::inventory::starting_load(1, &items);
     carried.inventory.add("stone", 1, &items);
     let tree = target("tree", 1);
     let mut harvester = Harvester::default();
@@ -195,7 +195,7 @@ fn a_full_inventory_does_not_stop_the_harvest() {
 #[test]
 fn blows_land_on_the_beat_of_the_swing() {
     let items = items();
-    let carried = Carried::starting(4, &items);
+    let carried = crate::inventory::starting_load(4, &items);
     let tree = target("tree", 1);
     let mut harvester = Harvester::default();
     step(&mut harvester, true, Some(&tree), &carried, 2);
@@ -220,7 +220,7 @@ fn blows_land_on_the_beat_of_the_swing() {
 
 #[test]
 fn letting_go_starts_the_next_swing_from_the_top_but_keeps_the_count() {
-    let carried = Carried::starting(4, &items());
+    let carried = crate::inventory::starting_load(4, &items());
     let tree = target("tree", 1);
     let mut harvester = Harvester::default();
     step(
@@ -259,7 +259,7 @@ fn every_status_but_idle_names_its_target() {
 
 #[test]
 fn holding_the_key_on_a_target_out_of_reach_walks_up_to_it_first() {
-    let carried = Carried::starting(4, &items());
+    let carried = crate::inventory::starting_load(4, &items());
     let far = HarvestTarget {
         in_reach: false,
         ..target("tree", 3)
@@ -286,7 +286,7 @@ fn holding_the_key_on_a_target_out_of_reach_walks_up_to_it_first() {
 #[test]
 fn the_tool_in_hand_is_the_best_of_the_kind_the_target_asks_for() {
     let items = items();
-    let mut carried = Carried::starting(8, &items);
+    let mut carried = crate::inventory::starting_load(8, &items);
     let held = |blueprint, carried: &Carried| {
         tool_in_hand(blueprint, carried, &items).map(|tool| tool.id.clone())
     };
@@ -295,7 +295,7 @@ fn the_tool_in_hand_is_the_best_of_the_kind_the_target_asks_for() {
         held("rock_small", &carried).as_deref(),
         Some("stone_pickaxe")
     );
-    carried.toolbelt.give("copper_pickaxe", &items);
+    carried.belt.gain("copper_pickaxe", &items);
     assert_eq!(
         held("rock_small", &carried).as_deref(),
         Some("copper_pickaxe")

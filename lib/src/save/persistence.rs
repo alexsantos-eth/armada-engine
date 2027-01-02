@@ -75,7 +75,7 @@ pub fn snapshot_of(
     let systems = iso::world::seed_systems(seed);
     let systems = match parts {
         Some(parts) => {
-            let systems = iso::inventory::with_carried(systems, parts.carried);
+            let systems = iso::inventory::INVENTORY_FORMAT.write(systems, parts.carried);
             let systems = iso::economy::with_wallet(systems, parts.wallet);
             let systems = iso::drops::with_drops(systems, parts.drops);
             let systems = iso::guide::with_guide(systems, parts.guide);

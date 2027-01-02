@@ -1,5 +1,7 @@
 use std::collections::{HashMap, HashSet};
 
+use iso_engine_core::inventory::{ItemAmount, StackLimits};
+
 use crate::entities::EntityCatalog;
 use crate::terrain::TerrainMaterial;
 
@@ -202,12 +204,7 @@ impl ToolPerk {
 }
 
 /// Units of one item a harvest gives.
-#[derive(Clone, Debug, PartialEq, Eq, serde::Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct HarvestYield {
-    pub item: String,
-    pub amount: u32,
-}
+pub type HarvestYield = ItemAmount;
 
 /// How an entity is gathered: the tool it needs, the work it takes and what it gives.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -508,6 +505,12 @@ fn check_id(id: &str, seen: &mut HashSet<String>) -> Result<(), ItemsError> {
         return Err(ItemsError::DuplicateId { id: id.to_owned() });
     }
     Ok(())
+}
+
+impl StackLimits for ItemCatalog {
+    fn stack_of(&self, item: &str) -> Option<u32> {
+        self.item(item).map(|item| item.stack)
+    }
 }
 
 #[cfg(test)]

@@ -1,3 +1,4 @@
+use iso::inventory::Tools;
 use std::path::{Path, PathBuf};
 
 use iso::camera::CameraFocus;
@@ -43,7 +44,7 @@ pub(crate) fn begin_with(game: &mut Game, scene: &Scene, mut run: ScriptRun) {
         }
     }
     for tool in &scene.tools {
-        if !game.carried.toolbelt.give(tool, &game.items) {
+        if !game.carried.belt.gain(tool, &game.items) {
             run.note(format!("unknown tool {tool}"));
         }
     }

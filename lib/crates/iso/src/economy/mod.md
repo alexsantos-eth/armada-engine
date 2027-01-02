@@ -51,7 +51,7 @@ The domain draws nothing and knows no keys: the shop lives in the client (`src/s
 - [`EconomyCatalog::workshop_focus`](catalog.rs) — The tool families a workshop deals in; empty when it deals in all of them.
   - Signature: `pub fn workshop_focus(&self, blueprint: &str) -> &[ToolKind] {`
 - [`upgrade_tool`](trade.rs) — Turns one carried `tool` into the next of its family for the coins and materials it asks, and returns its id.
-  - Signature: `pub fn upgrade_tool( toolbelt: &mut Toolbelt, inventory: &mut Inventory, wallet: &mut Wallet, items: &ItemCatalog, tool: &str, ) -> Result<String, TradeError> {`
+  - Signature: `pub fn upgrade_tool( toolbelt: &mut Belt, inventory: &mut Inventory, wallet: &mut Wallet, items: &ItemCatalog, tool: &str, ) -> Result<String, TradeError> {`
 - [`Market::open`](catalog.rs) — The market of the planet grown from `seed` on `day` (the world clock's day count).
   - Signature: `pub fn open(economy: &EconomyCatalog, seed: u64, day: u64) -> Self {`
 - [`Market::sell_price`](catalog.rs) — The coins one unit of `item` fetches here, if villages buy it.
@@ -100,7 +100,7 @@ The domain draws nothing and knows no keys: the shop lives in the client (`src/s
 - [`sell_item`](trade.rs) — Sells up to `amount` units of `item` at this market and returns the coins earned.
   - Signature: `pub fn sell_item( inventory: &mut Inventory, wallet: &mut Wallet, market: &Market, economy: &EconomyCatalog, item: &str, amount: u32, ) -> Result<u64, TradeError> {`
 - [`buy_tool`](trade.rs) — Buys one `tool` off today's shelf into the belt and returns its price.
-  - Signature: `pub fn buy_tool( toolbelt: &mut Toolbelt, wallet: &mut Wallet, market: &Market, items: &ItemCatalog, tool: &str, ) -> Result<u32, TradeError> {`
+  - Signature: `pub fn buy_tool( toolbelt: &mut Belt, wallet: &mut Wallet, market: &Market, items: &ItemCatalog, tool: &str, ) -> Result<u32, TradeError> {`
 - [`buy_item`](trade.rs) — Buys one unit of the material `item` at a market and returns its price.
 - [`TradeError`](trade.rs) — Why there was no deal: `NothingToSell`, `NotOffered`, `TooPoor`.
 

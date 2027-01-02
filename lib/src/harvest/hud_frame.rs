@@ -2,6 +2,7 @@ use crate::ui::{UiAction, UiFrame, UiGain, UiStack, UiTool};
 use iso::drops::StackGain;
 use iso::harvest::{HarvestStatus, HarvestTarget};
 use iso::inventory::Carried;
+use iso::inventory::Tools;
 use iso::items::{ItemCatalog, ItemRarity, ToolKind};
 
 /// The tool and the verb of holding a blueprint's harvest.
@@ -18,8 +19,8 @@ fn action_of(blueprint: &str, carried: &Carried, items: &ItemCatalog) -> UiActio
     let id = tool
         .and_then(|kind| {
             carried
-                .toolbelt
-                .best(kind, items)
+                .belt
+                .best_of(kind, items)
                 .or_else(|| items.first_tool(kind))
         })
         .map_or("hand", |tool| tool.id.as_str());
@@ -98,7 +99,7 @@ pub(crate) fn hud_frame(
             })
             .collect(),
         tools: carried
-            .toolbelt
+            .belt
             .owned()
             .into_iter()
             .filter_map(|(id, count)| items.tool(id).map(|tool| (tool, count)))

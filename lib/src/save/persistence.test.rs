@@ -40,7 +40,11 @@ fn a_saved_archive_records_the_world_seed() {
     let archive = ChunkArchive::new();
     let save = snapshot_of(&archive, 77, None);
     assert_eq!(iso::world::saved_seed(&save.systems), Some(77));
-    assert!(save.systems.get(iso::inventory::INVENTORY_PART).is_none());
+    assert!(
+        save.systems
+            .get(iso::inventory::INVENTORY_FORMAT.part)
+            .is_none()
+    );
 }
 
 #[test]
@@ -48,7 +52,7 @@ fn a_saved_archive_records_what_the_player_carries_and_the_heaps_on_the_ground()
     let entities: iso::entities::EntityCatalog =
         serde_json::from_str(include_str!("../../data/entities.json")).unwrap();
     let items = iso::items::parse_items(include_str!("../../data/items.json"), &entities).unwrap();
-    let mut carried = iso::inventory::Carried::starting(4, &items);
+    let mut carried = iso::inventory::starting_load(4, &items);
     carried.inventory.add("wood", 3, &items);
     let mut drops = iso::drops::Drops::default();
     let parts = iso::debris::EntityParts {
@@ -96,7 +100,7 @@ fn a_saved_archive_records_what_the_player_carries_and_the_heaps_on_the_ground()
             guide: &iso::guide::Guide::landing(),
         }),
     );
-    let restored = iso::inventory::saved_carried(&save.systems, 4, &items).unwrap();
+    let restored = iso::inventory::saved_load(&save.systems, 4, &items).unwrap();
     assert_eq!(restored.carried, carried);
     assert_eq!(
         iso::economy::saved_wallet(&save.systems),

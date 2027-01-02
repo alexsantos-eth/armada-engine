@@ -1,8 +1,9 @@
-use iso::combat::{StructureKind, affords};
+use iso::combat::StructureKind;
 use iso::economy::{Goal as Saving, MerchantKind, next_goal, sale_worth};
 use iso::entities::Entity;
 use iso::entities::crash_site::CRASHED_SHIP;
 use iso::guide::{Guide, GuideFacts, GuideStep, Lessons, saved_guide};
+use iso::inventory::Tools;
 use iso::items::ToolKind;
 use iso::projection::{GridPoint, ProjectionConfig, project_block};
 use iso::services::{AudioService, SoundEvent};
@@ -214,8 +215,8 @@ impl Game {
     pub(crate) fn guide_goal(&self) -> Option<Saving> {
         let axeless = self
             .carried
-            .toolbelt
-            .best(ToolKind::Axe, &self.items)
+            .belt
+            .best_of(ToolKind::Axe, &self.items)
             .is_none();
         let axe = self
             .economy
@@ -252,24 +253,24 @@ impl Game {
             rich: goal.is_none_or(|goal| self.wallet.coins() >= u64::from(goal.coins)),
             tooled: self
                 .carried
-                .toolbelt
-                .best(ToolKind::Axe, &self.items)
+                .belt
+                .best_of(ToolKind::Axe, &self.items)
                 .is_some(),
-            clocked: self.carried.toolbelt.count("clock") > 0,
+            clocked: self.carried.belt.count("clock") > 0,
             clock_closed: self.guide.clock_seen && !self.clay_hud.clock_open,
             upgraded: self.combat.owned.levels_seen && self.combat.owned.menu.is_none(),
             picked: self
                 .carried
-                .toolbelt
-                .best(ToolKind::Pickaxe, &self.items)
+                .belt
+                .best_of(ToolKind::Pickaxe, &self.items)
                 .is_some(),
             quarried: self.carries_for("compass", "stone"),
             lumbered: self.carries_for("compass", "wood"),
             grassed: self.carries_for("compass", "fiber"),
             clock_lumbered: self.carries_for("clock", "wood"),
             clock_grassed: self.carries_for("clock", "fiber"),
-            compassed: self.carried.toolbelt.count("compass") > 0,
-            stocked: first.is_some_and(|level| affords(&self.carried.inventory, &level.cost)),
+            compassed: self.carried.belt.count("compass") > 0,
+            stocked: first.is_some_and(|level| self.carried.inventory.covers(&level.cost)),
             built: !fight.structures().is_empty(),
             held: fight.raids.wave > 1,
         }
@@ -444,14 +445,14 @@ impl Game {
             if !self.clay_hud.inventory_open {
                 return None;
             }
-            let tools = self.carried.toolbelt.tools().len();
+            let tools = self.carried.belt.carried().len();
             let pack = PackLayout::new(size.0, size.1, slots, tools);
             return Some((pack.close, "guide.gadget_click.close_pack"));
         }
         if !self.clay_hud.inventory_open {
             return Some((hud.backpack?, "guide.gadget_click.pack"));
         }
-        let tools = self.carried.toolbelt.tools().len();
+        let tools = self.carried.belt.carried().len();
         let pack = PackLayout::new(size.0, size.1, slots, tools);
         if self.clay_hud.pack_tab != PackTab::Build {
             return Some((pack.build, "guide.gadget_click.build"));

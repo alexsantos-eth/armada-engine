@@ -4,6 +4,7 @@ use iso::economy::{
 };
 use iso::i18n::{tr, tr_with};
 use iso::inventory::Carried;
+use iso::inventory::Tools;
 use iso::items::{ItemCatalog, ToolKind};
 
 use super::session::Tab;
@@ -113,7 +114,7 @@ pub(crate) fn rows(tab: Tab, stock: &ShopStock<'_>) -> Vec<ShopRow> {
                 if !deals_in(stock, tool.kind) && !stock.economy.is_basic(&offer.tool) {
                     return None;
                 }
-                let owned = stock.carried.toolbelt.count(&offer.tool);
+                let owned = stock.carried.belt.count(&offer.tool);
                 if owned > 0 && stock.economy.is_basic(&offer.tool) {
                     return None;
                 }
@@ -143,7 +144,7 @@ fn deals_in(stock: &ShopStock<'_>, kind: ToolKind) -> bool {
 
 /// One row for each carried tool this workshop can turn into the next of its family.
 fn upgrade_rows(stock: &ShopStock<'_>) -> Vec<ShopRow> {
-    let belt = &stock.carried.toolbelt;
+    let belt = &stock.carried.belt;
     belt.owned()
         .into_iter()
         .filter_map(|(id, _)| {
@@ -252,7 +253,7 @@ pub(crate) fn trade(
                 .map_err(refusal)
         }
         RowAction::Upgrade { tool } => upgrade_tool(
-            &mut carried.toolbelt,
+            &mut carried.belt,
             &mut carried.inventory,
             wallet,
             items,
@@ -273,7 +274,7 @@ pub(crate) fn trade(
             earned: false,
         })
         .map_err(refusal),
-        RowAction::Buy { tool } => buy_tool(&mut carried.toolbelt, wallet, market, items, tool)
+        RowAction::Buy { tool } => buy_tool(&mut carried.belt, wallet, market, items, tool)
             .map(|coins| Traded {
                 text: tr_with("shop.bought", &[("name", &row.name)]),
                 coins: u64::from(coins),
