@@ -174,6 +174,8 @@ pub enum SceneRaid {
     Blast { at: [i32; 2], tenths: u32 },
     /// Shows on a cell what a blow looks like, without anybody giving it or taking it.
     Show { blow: SceneBlow, at: [i32; 2] },
+    /// Shows on every raider a blow that takes this much off it, without taking it.
+    Wound { damage: u32, critical: bool },
     /// Leaves on the player this ailment alone, for `ticks`.
     Ail { kind: Ailment, ticks: u32 },
     /// Puts units of an item in the backpack.

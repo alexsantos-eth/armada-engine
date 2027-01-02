@@ -40,8 +40,9 @@ const NOVA_DAMAGE: f64 = 5.0;
 const NOVA_PUSH: f64 = 0.9;
 /// Ticks a venom lasts on a raider.
 const VENOM_LASTS: u32 = 96;
-/// What a blow that lands hard is multiplied by.
-const HARD_BLOW: f64 = 2.5;
+/// How likely any blow is to be critical, from 0 to 1, and what a critical one is multiplied by.
+pub const CRITICAL_CHANCE: f64 = 0.05;
+pub const CRITICAL_BLOW: f64 = 2.5;
 
 impl ShotKind {
     /// What a raider it hits was hit by.
@@ -107,15 +108,21 @@ impl Combat {
         } else {
             0.0
         };
-        let hard = eye > 0.0 && self.random.roll() < eye;
-        let damage = if hard { damage * HARD_BLOW } else { damage };
+        let critical = self.random.roll() < CRITICAL_CHANCE + eye;
+        let damage = if critical {
+            damage * CRITICAL_BLOW
+        } else {
+            damage
+        };
         let raider = &mut self.raiders[index];
-        if hard {
-            self.events.push(CombatEvent::LandedHard {
-                at: raider.at,
-                level: raider.level,
-            });
-        }
+        self.events.push(CombatEvent::Damaged {
+            id: raider.id,
+            kind: raider.kind,
+            at: raider.at,
+            level: raider.level,
+            damage,
+            critical,
+        });
         let push = if raider.kind == RaiderKind::King {
             push * 0.2
         } else {

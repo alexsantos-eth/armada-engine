@@ -198,7 +198,8 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
             let queue = &mut game.glow_queue;
             queue.clear();
             queue.extend(game.emissive.extract_if(.., |draw| {
-                matches!(draw.kind, crate::assets::sprites::DrawKind::Glow { .. })
+                use crate::assets::sprites::DrawKind;
+                matches!(draw.kind, DrawKind::Glow { .. } | DrawKind::Flash { .. })
             }));
             !queue.is_empty()
         };

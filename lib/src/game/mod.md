@@ -217,6 +217,7 @@ The camera's height is the engine's `CameraFocus`: `frame.rs` advances it with t
 
 - [`scale_player_layout`](scene.rs) — Scales the player artwork about its feet, so its contact point never slides across the ground.
   - Signature: `pub(crate) fn scale_player_layout(layout: SpriteLayout, feet: ScreenPoint, scale: BodyScale) -> SpriteLayout {`
+- `Figure` (scene.rs) — A walking figure laid out for a frame. `white` is how much the flash of a hit covers it: `push_figure` queues it over the sprite and, at night, also among the lights, where the grade does not reach.
 - [`frame_projection`](scene.rs) — The origin of the projection for this frame, from the camera, its current level and the scene's tile metrics.
   - Signature: `pub(crate) fn frame_projection(camera: Camera, level: f64, width: f32, height: f32, metrics: SceneMetrics) -> ProjectionConfig {`
 - [`draw_clouds`](scene.rs) — Draws the cloud shadows over the finished scene, under the HUD.

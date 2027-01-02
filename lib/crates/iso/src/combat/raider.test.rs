@@ -151,6 +151,18 @@ fn fire_bites_until_it_goes_out_or_beats_it() {
 }
 
 #[test]
+fn bites_are_told_in_whole_points_even_after_the_last_one() {
+    let mut raider = grunt(2, 1);
+    raider.afflict(Ailment::Burn, 0.5, 4 * crate::combat::BURN_EVERY);
+    let mut told = Vec::new();
+    for _ in 0..60 {
+        raider.suffer();
+        told.extend(raider.tell_bites());
+    }
+    assert_eq!(told, [(Ailment::Burn, 1.0), (Ailment::Burn, 1.0)]);
+}
+
+#[test]
 fn a_venom_slows_and_a_daze_leaves_it_staggering() {
     let map = flat();
     let catalog = content();

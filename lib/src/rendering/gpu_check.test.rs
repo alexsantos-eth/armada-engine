@@ -93,6 +93,9 @@ fn gpu_checks_run_on_a_real_opengl_context() {
                 check(play("pr-explosions"))
             }),
             ("the blows scene plays", || check(play("pr-blows"))),
+            ("the damage numbers scene plays", || {
+                check(play("pr-damage-numbers"))
+            }),
             ("the raid arsenal scene plays", || {
                 check(play("pr-raid-arsenal"))
             }),

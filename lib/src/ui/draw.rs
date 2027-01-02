@@ -141,6 +141,10 @@ pub(super) fn draw_icon(art: &Art, rect: Rect, alpha: f32) {
     );
 }
 
+/// How much bigger than at rest the letters of a stamp are rasterised, and the copies that outline it.
+const STAMP_FINE: f32 = 1.5;
+const STAMP_STEPS: u32 = 8;
+
 /// The glyph size to rasterise for a line `size` tall and the scale that brings it to `size`.
 fn raster(size: f32) -> (u16, f32) {
     let rasterised = size.ceil().max(1.0);
@@ -182,6 +186,36 @@ pub(super) fn draw_label(
                 params(ink),
             );
         }
+    }
+    draw_text_ex(text, x, baseline, params(fill));
+}
+
+/// Writes `text` around `middle` at `scale` times `size`, with an outline lighter to draw than a label's.
+pub(super) fn draw_stamp(
+    skin: &ClaySkin,
+    text: &str,
+    middle: (f32, f32),
+    (size, scale): (f32, f32),
+    (fill, ink, stroke): (Color, Color, f32),
+) {
+    let rasterised = (size * STAMP_FINE).ceil();
+    let scale = size * scale / rasterised;
+    let dims = measure_text(text, Some(&skin.display), rasterised as u16, scale);
+    let (x, baseline) = (
+        middle.0 - dims.width / 2.0,
+        middle.1 - dims.height / 2.0 + dims.offset_y,
+    );
+    let params = |color: Color| TextParams {
+        font: Some(&skin.display),
+        font_size: rasterised as u16,
+        font_scale: scale,
+        color,
+        ..Default::default()
+    };
+    for step in 0..STAMP_STEPS {
+        let angle = step as f32 * std::f32::consts::TAU / STAMP_STEPS as f32;
+        let (across, down) = (angle.cos() * stroke, angle.sin() * stroke);
+        draw_text_ex(text, x + across, baseline + down, params(ink));
     }
     draw_text_ex(text, x, baseline, params(fill));
 }

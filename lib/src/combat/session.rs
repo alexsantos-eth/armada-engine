@@ -15,6 +15,7 @@ use iso::player::PlayerMotionType;
 use iso::player::physics::{create_player, find_player_spawn, get_player_render_position};
 use iso::projection::GridPoint;
 use iso::services::{AudioService, SoundEvent};
+use iso_engine::particles::AirPoint;
 use macroquad::prelude::{screen_height, screen_width};
 
 use super::build::{
@@ -23,6 +24,7 @@ use super::build::{
 use super::front::Chip;
 use super::fx::{AMBER, LEAF, TEAL, over};
 use super::menu::{Card, LevelMenu, MenuKey, MenuLayout, card_of};
+use super::numbers::Tone;
 use super::plan::Plan;
 use crate::controls::{self, Action};
 use crate::game::Game;
@@ -46,6 +48,8 @@ const RUIN: f64 = 1.1;
 const TICK_MS: f64 = 1000.0 / iso::time::TICKS_PER_SECOND as f64;
 /// Blocks above the feet a hit lands on a raider.
 const CHEST: f64 = 0.3;
+/// Blocks above the feet the head of a raider as big as the player is.
+const HEAD: f64 = 0.95;
 /// Blocks over the ground the breath of a flame tower leaves at, and columns from its middle.
 const BREATH_HEIGHT: f64 = 1.05;
 const BREATH_OUT: f64 = 0.35;
@@ -123,7 +127,7 @@ impl Game {
     }
 
     /// The player as the raid sees it.
-    fn hero_at(&self) -> HeroAt {
+    pub(crate) fn hero_at(&self) -> HeroAt {
         let phase = self
             .phase_override
             .unwrap_or_else(|| phase_at(self.clock.tick));
@@ -205,8 +209,13 @@ impl Game {
         }
     }
 
+    /// Where the head of a raider of `kind` with its feet on `at` is.
+    fn head_of(&self, kind: RaiderKind, at: GridPoint, level: f64) -> AirPoint {
+        over(at, level + HEAD * self.combat.catalog.raider(kind).size)
+    }
+
     /// Puts what happened in the fight on screen, in the ears and in the wallet.
-    fn answer(&mut self, event: CombatEvent, hero: HeroAt) {
+    pub(crate) fn answer(&mut self, event: CombatEvent, hero: HeroAt) {
         match event {
             CombatEvent::RaidNears { wave } => {
                 let text = iso::i18n::tr_with("raid.nears", &[("wave", &wave.to_string())]);
@@ -303,8 +312,33 @@ impl Game {
                 let level = self.ground_of(cell, hero.level);
                 self.combat.fx.pulse(over(point_of(cell), level), radius);
             }
-            CombatEvent::LandedHard { at, level } => {
-                self.combat.fx.hard(over(at, level + CHEST));
+            CombatEvent::Damaged {
+                id,
+                kind,
+                at,
+                level,
+                damage,
+                critical,
+            } => {
+                self.combat.jolts.hit(id, critical);
+                if critical {
+                    self.combat.fx.hard(over(at, level + CHEST));
+                }
+                let tone = if critical { Tone::Critical } else { Tone::Blow };
+                let head = self.head_of(kind, at, level);
+                self.combat.numbers.add(id, head, damage, tone);
+            }
+            CombatEvent::Bitten {
+                id,
+                kind,
+                at,
+                level,
+                damage,
+                ailment,
+            } => {
+                let head = self.head_of(kind, at, level);
+                let tone = Tone::Bite(ailment);
+                self.combat.numbers.add(id, head, damage, tone);
             }
             CombatEvent::Lightning { at, level } => {
                 self.combat.fx.lightning(over(at, level), STORM_RADIUS);
@@ -974,6 +1008,7 @@ impl Game {
         }
         self.draw_place_buttons(skin);
         crate::ui::draw_bars(skin, &self.combat.bars);
+        crate::ui::draw_numbers(skin, &self.combat.floating);
         self.draw_owned(skin);
         if self.combat.xp_shown() {
             crate::ui::draw_xp(skin, self.combat.fight.hero.xp_share() as f32);

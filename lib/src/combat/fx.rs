@@ -540,9 +540,9 @@ impl Fx {
         self.puffs(at, 4, (0.7, 0.18), Look::Soot, way);
     }
 
-    /// A blow landed far harder than the rest: a gold star and a spray.
+    /// A critical blow: a gold star and a spray.
     pub(crate) fn hard(&mut self, at: AirPoint) {
-        self.flash(at, GOLD, (0.75, 0.9, 260.0));
+        self.flash(at, GOLD, (0.34, 0.45, 180.0));
         self.shards(at, 5, 1.8, (0.13, GOLD));
         self.embers(at, 6, (1.4, 3.2), GOLD, GridPoint { x: 0.0, y: 0.0 });
     }

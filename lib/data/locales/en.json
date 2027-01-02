@@ -293,7 +293,7 @@
     },
     "eye": {
       "name": "Keen eye",
-      "about": "Now and then a blow lands far harder"
+      "about": "Your blows are critical more often"
     },
     "thorns": {
       "name": "Thorns",
@@ -477,6 +477,7 @@
     "nears": "Raid %{wave} is near",
     "king": "The raid king is here!",
     "cleared": "Raid %{wave} beaten",
+    "critical": "Critical",
     "fell": "You fell. The raid will be back"
   },
   "ship": {

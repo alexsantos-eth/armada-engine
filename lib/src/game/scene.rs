@@ -167,6 +167,8 @@ pub(crate) struct Figure {
     pub(crate) tint: Color,
     /// How deep a swimmer is under the surface, and the level of that surface; `None` on land.
     pub(crate) swim: Option<(f64, f64)>,
+    /// How much of it the white of a hit covers, from 0 to 1.
+    pub(crate) white: f32,
 }
 
 /// The player's depth key for this frame.
@@ -1703,6 +1705,7 @@ impl Game {
                     lift: rp.height,
                     tint: crate::npc::npc_view::coat_color(look.tint),
                     swim: None,
+                    white: 0.0,
                 },
                 water,
                 (projection, phase),
@@ -1729,6 +1732,7 @@ impl Game {
             lift,
             tint,
             swim,
+            white,
         } = figure;
         let key = self.figure_draw_key(at, elevation, projection.tile_height);
         let (left, top) = (layout.x, layout.y);
@@ -1776,6 +1780,14 @@ impl Game {
             None => SpriteDraw::whole(key, texture, frame, layout),
         };
         self.draws.push(draw.tinted_by(tint));
+        if white > 0.0 {
+            let colour = Color { a: white, ..WHITE };
+            let flash = || SpriteDraw::flash(key, texture, frame, layout, colour);
+            if self.night_share > 0.0 {
+                self.emissive.push(flash());
+            }
+            self.draws.push(flash());
+        }
     }
 
     /// The dust kicked up by the player's movement.

@@ -1,6 +1,7 @@
 use iso::inventory::Tools;
 
 use iso::camera::CameraFocus;
+use iso::combat::CombatEvent;
 use iso::grid::to_chunk_coord;
 use iso::player::physics::{create_player, get_player_render_position};
 use iso::projection::GridPoint;
@@ -151,6 +152,28 @@ fn show_blow(game: &mut Game, blow: SceneBlow, at: [i32; 2]) {
     }
 }
 
+/// Shows on every raider what a blow that takes `damage` looks like.
+fn wound_all(game: &mut Game, damage: f64, critical: bool) {
+    let hurt: Vec<CombatEvent> = game
+        .combat
+        .fight
+        .raiders()
+        .iter()
+        .map(|raider| CombatEvent::Damaged {
+            id: raider.id,
+            kind: raider.kind,
+            at: raider.at,
+            level: raider.level,
+            damage,
+            critical,
+        })
+        .collect();
+    let hero = game.hero_at();
+    for event in hurt {
+        game.answer(event, hero);
+    }
+}
+
 /// Carries out a step about the raids: the first one lets them come.
 fn take_raid_step(game: &mut Game, run: &mut ScriptRun, step: SceneRaid) {
     game.combat.live |= game.maker.is_none();
@@ -180,6 +203,7 @@ fn take_raid_step(game: &mut Game, run: &mut ScriptRun, step: SceneRaid) {
             let (at, level) = ground_at(game, at);
             game.blow_up((at, level), (level, f64::from(tenths) / 10.0));
         }
+        SceneRaid::Wound { damage, critical } => wound_all(game, f64::from(damage), critical),
         SceneRaid::Show { blow, at } => show_blow(game, blow, at),
         SceneRaid::Ail { kind, ticks } => {
             let ails = &mut game.combat.fight.hero.ails;
