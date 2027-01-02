@@ -1,3 +1,4 @@
+use iso_engine_core::building::share_of;
 use serde::Deserialize;
 
 use super::ailments::Ailment;
@@ -5,7 +6,7 @@ use super::fences::{stands_as, stood_blueprints};
 
 use crate::entities::EntityCatalog;
 use crate::inventory::{Inventory, ItemAmount};
-use crate::items::{HarvestYield, ItemCatalog};
+use crate::items::ItemCatalog;
 
 /// The version of `data/combat.json` this engine reads.
 pub const COMBAT_SCHEMA_VERSION: u32 = 1;
@@ -422,14 +423,7 @@ impl CombatCatalog {
         for def in &self.structures {
             for (index, level) in def.levels.iter().enumerate() {
                 let tier = index as u8 + 1;
-                let yields: Vec<HarvestYield> = self
-                    .refund(def.id, tier)
-                    .into_iter()
-                    .map(|cost| HarvestYield {
-                        item: cost.item,
-                        amount: cost.amount,
-                    })
-                    .collect();
+                let yields = self.refund(def.id, tier);
                 for blueprint in stood_blueprints(def.id, &level.blueprint) {
                     items.dismantles(&blueprint, yields.clone());
                 }
@@ -451,13 +445,7 @@ impl CombatCatalog {
 
 /// What taking something down gives back of the `spent` on it: most of it, never all.
 pub fn refund_of(spent: &[Cost]) -> Vec<Cost> {
-    spent
-        .iter()
-        .map(|cost| Cost {
-            item: cost.item.clone(),
-            amount: (cost.amount * REFUND.0 / REFUND.1).max(1),
-        })
-        .collect()
+    share_of(spent, REFUND)
 }
 
 /// What `cost` comes to for a builder, a quarter less with a `thrifty` tool.

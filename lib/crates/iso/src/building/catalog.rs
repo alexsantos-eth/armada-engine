@@ -1,10 +1,11 @@
 use std::collections::HashSet;
 
+use iso_engine_core::building::{self, BuildCatalog, BuildCatalogError};
 use serde::Deserialize;
 
 use crate::combat::{Cost, refund_of};
 use crate::entities::EntityCatalog;
-use crate::items::{HarvestYield, ItemCatalog};
+use crate::items::ItemCatalog;
 use crate::terrain::TerrainMaterial;
 
 /// The version of `data/building.json` this engine reads.
@@ -21,30 +22,32 @@ pub enum Raised {
     Tool(String),
 }
 
-/// One thing the player can build.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct BuildEntry {
-    /// The key of its name: `building.<id>`.
-    pub id: String,
-    pub raised: Raised,
-    pub cost: Vec<Cost>,
+impl Raised {
+    /// The blueprint of its look number `look`, going round; `None` for a surface.
+    pub fn look(&self, look: usize) -> Option<&str> {
+        match self {
+            Self::Looks(looks) => looks.get(look % looks.len().max(1)).map(String::as_str),
+            Self::Surface(_) | Self::Tool(_) => None,
+        }
+    }
+
+    /// How many looks the player has to choose from.
+    pub fn looks(&self) -> usize {
+        match self {
+            Self::Looks(looks) => looks.len(),
+            Self::Surface(_) | Self::Tool(_) => 1,
+        }
+    }
 }
 
-/// A shelf of the list: what goes together and what has to stand nearby to build it.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct BuildGroup {
-    /// The key of its texts: `building.group.<id>`.
-    pub id: String,
-    /// The blueprint that has to stand near, if any.
-    pub needs: Option<String>,
-    pub entries: Vec<BuildEntry>,
-}
+/// One thing the player can build; the key of its name is `building.<id>`.
+pub type BuildEntry = building::BuildEntry<Raised>;
+
+/// A shelf of the list; the key of its texts is `building.group.<id>`.
+pub type BuildGroup = building::BuildGroup<Raised>;
 
 /// The validated content of `data/building.json`.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct BuildingCatalog {
-    groups: Vec<BuildGroup>,
-}
+pub type BuildingCatalog = BuildCatalog<Raised>;
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -103,7 +106,16 @@ impl std::fmt::Display for BuildingError {
 
 impl std::error::Error for BuildingError {}
 
-/// Checks one entry against the items and the entities; `seen` holds the ids already listed.
+impl From<BuildCatalogError> for BuildingError {
+    fn from(error: BuildCatalogError) -> Self {
+        match error {
+            BuildCatalogError::Repeated(id) => Self::Repeated(id),
+            BuildCatalogError::NoPrice(id) => Self::Price(id),
+        }
+    }
+}
+
+/// Checks one entry against the items and the entities; `seen` holds the looks already listed.
 fn checked(
     raw: RawEntry,
     seen: &mut HashSet<String>,
@@ -120,9 +132,6 @@ fn checked(
     {
         return Err(BuildingError::UnknownItem(tool.clone()));
     }
-    if raw.cost.is_empty() || raw.cost.iter().any(|cost| cost.amount == 0) {
-        return Err(BuildingError::Price(raw.id));
-    }
     if let Some(cost) = raw
         .cost
         .iter()
@@ -135,17 +144,14 @@ fn checked(
             if !known.contains(look.as_str()) {
                 return Err(BuildingError::UnknownBlueprint(look.clone()));
             }
-            if !seen.insert(format!("look {look}")) {
+            if !seen.insert(look.clone()) {
                 return Err(BuildingError::Repeated(look.clone()));
             }
         }
     }
-    if !seen.insert(raw.id.clone()) {
-        return Err(BuildingError::Repeated(raw.id));
-    }
     Ok(BuildEntry {
         id: raw.id,
-        raised,
+        raises: raised,
         cost: raw.cost,
     })
 }
@@ -185,40 +191,18 @@ pub fn parse_building(
             entries,
         });
     }
-    Ok(BuildingCatalog { groups })
+    Ok(BuildCatalog::new(groups)?)
 }
 
-impl BuildingCatalog {
-    /// The shelves, in the order the list shows them.
-    pub fn groups(&self) -> &[BuildGroup] {
-        &self.groups
-    }
-
-    /// The entry called `id` and the shelf it is on.
-    pub fn entry(&self, id: &str) -> Option<(&BuildGroup, &BuildEntry)> {
-        self.groups.iter().find_map(|group| {
-            let entry = group.entries.iter().find(|entry| entry.id == id)?;
-            Some((group, entry))
-        })
-    }
-
-    /// Has the items know what taking down each of these gives back; what already has a harvest keeps it.
-    pub fn teach_dismantling(&self, items: &mut ItemCatalog) {
-        for entry in self.groups.iter().flat_map(|group| &group.entries) {
-            let Raised::Looks(looks) = &entry.raised else {
-                continue;
-            };
-            let yields: Vec<HarvestYield> = refund_of(&entry.cost)
-                .into_iter()
-                .map(|cost| HarvestYield {
-                    item: cost.item,
-                    amount: cost.amount,
-                })
-                .collect();
-            for look in looks {
-                if items.harvest_rule(look).is_none() {
-                    items.dismantles(look, yields.clone());
-                }
+/// Has the items know what taking down each thing of `list` gives back; what already has a harvest keeps it.
+pub fn teach_dismantling(list: &BuildingCatalog, items: &mut ItemCatalog) {
+    for entry in list.groups().iter().flat_map(|group| &group.entries) {
+        let Raised::Looks(looks) = &entry.raises else {
+            continue;
+        };
+        for look in looks {
+            if items.harvest_rule(look).is_none() {
+                items.dismantles(look, refund_of(&entry.cost));
             }
         }
     }

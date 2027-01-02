@@ -54,7 +54,7 @@ fn everything_the_editor_places_can_be_built() {
         .groups()
         .iter()
         .flat_map(|group| &group.entries)
-        .filter_map(|entry| match &entry.raised {
+        .filter_map(|entry| match &entry.raises {
             Raised::Looks(looks) => Some(looks),
             Raised::Surface(_) | Raised::Tool(_) => None,
         })
@@ -88,7 +88,7 @@ fn building_something_to_gather_it_never_pays() {
             .iter()
             .map(|cost| u64::from(cost.amount) * u64::from(worth(&cost.item)))
             .sum();
-        for look in (0..entry.looks()).filter_map(|look| entry.look(look)) {
+        for look in (0..entry.raises.looks()).filter_map(|look| entry.raises.look(look)) {
             let given: u64 = items.harvest_rule(look).map_or(0, |rule| {
                 rule.yields
                     .iter()
@@ -104,7 +104,7 @@ fn building_something_to_gather_it_never_pays() {
 fn destroying_gives_most_back() {
     let mut items = world_items();
     let catalog = content();
-    catalog.teach_dismantling(&mut items);
+    teach_dismantling(&catalog, &mut items);
     let rule = items.harvest_rule("smithy").unwrap();
     assert!(rule.built);
     let (_, smithy) = catalog.entry("smithy").unwrap();
@@ -182,6 +182,6 @@ fn the_compass_and_the_clock_are_built_from_the_first_shelf() {
     let catalog = content();
     for id in ["compass", "clock"] {
         let (_, entry) = catalog.entry(id).unwrap();
-        assert_eq!(entry.raised, Raised::Tool(id.to_owned()));
+        assert_eq!(entry.raises, Raised::Tool(id.to_owned()));
     }
 }

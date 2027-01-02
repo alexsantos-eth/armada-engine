@@ -17,7 +17,11 @@ impl Game {
             .as_ref()
             .and_then(|session| session.held_blueprint(self.manager.catalog()))
             .map(Plan::Free);
-        let placing = self.combat.placing.as_ref().map(|placing| &placing.plan);
+        let placing = self
+            .combat
+            .placing
+            .as_ref()
+            .map(|placing| &placing.held.plan);
         if !takes_over(held.as_ref(), placing) {
             return;
         }
@@ -74,11 +78,11 @@ impl Game {
 
     /// The chunk of what the editor is about to put up as it is now, to take it back.
     pub(crate) fn editor_step(&mut self, placing: &Placing) -> Option<ChunkSnapshot> {
-        if self.maker.is_none() || !matches!(placing.plan, Plan::Free(_)) {
+        if self.maker.is_none() || !matches!(placing.held.plan, Plan::Free(_)) {
             return None;
         }
         let dressing = self.terrain_look.dressing_mut();
-        snapshot(&self.manager, dressing, to_chunk_coord(placing.cell))
+        snapshot(&self.manager, dressing, to_chunk_coord(placing.held.cell))
     }
 }
 

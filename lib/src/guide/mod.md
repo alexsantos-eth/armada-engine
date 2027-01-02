@@ -16,7 +16,7 @@ It teaches the first steps of [`iso::guide`](../../crates/iso/src/guide/mod.md) 
 The **lessons** ([`iso::guide::Lesson`](../../crates/iso/src/guide/mod.md)) teach the controls over the live game, without opening any screen. With touch controls, a clay glove makes the gesture in its place; on desktop the keys and the mouse are seen being pressed, and the glove clicks on what has a button. The note says it in words.
 
 - **They are learnt by doing them.** `update_coach` looks on each frame at what the player does (`does`), also what has not been taught yet: whoever already knows something never sees it. Walking, running and looking ask for the gesture to be held for a moment (`practice`).
-- **Each in its time** (`teachable`). Gathering comes out next to something that can be gathered, selling next to a merchant, placing when what is being built fits, seeing upgrades with their buttons in view, and map and clock when they are carried. While there is a lesson, the guide's steps wait.
+- **Each in its time** (`teachable`). Gathering comes out next to something that can be gathered, selling next to a merchant, placing when what is being built fits (`Placing::held`), seeing upgrades with their buttons in view, and map and clock when they are carried. While there is a lesson, the guide's steps wait.
 - **The X** skips only the lesson in view. Old saves receive them too. What is learnt counts for both modes: whoever learnt with the finger does not repeat it with keys.
 
 ### The glove

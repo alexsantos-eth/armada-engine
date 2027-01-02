@@ -681,7 +681,7 @@ impl Game {
         let groups = self.building.groups().iter().enumerate();
         let listed = groups.flat_map(|(index, group)| {
             let owned = move |entry: &iso::building::BuildEntry| {
-                matches!(&entry.raised, iso::building::Raised::Tool(tool)
+                matches!(&entry.raises, iso::building::Raised::Tool(tool)
                     if self.carried.belt.count(tool) > 0)
             };
             let paid = group.entries.iter().filter(move |entry| {
@@ -764,7 +764,7 @@ impl Game {
             .groups()
             .iter()
             .flat_map(|group| &group.entries)
-            .find(|entry| matches!(&entry.raised, iso::building::Raised::Tool(tool) if tool == id))
+            .find(|entry| matches!(&entry.raises, iso::building::Raised::Tool(tool) if tool == id))
             .map(|entry| price_of(&entry.cost, self.builds_cheap()));
         let Some(cost) = cost else {
             return false;
@@ -958,8 +958,8 @@ impl Game {
     /// Paints the outline and the buttons of what is being placed, while they show.
     pub(crate) fn draw_place_buttons(&self, skin: &crate::ui::ClaySkin) {
         if let (Some(placing), Some(layout)) = (self.combat.placing.as_ref(), self.place_layout()) {
-            let turns = self.plan_turns(&placing.plan);
-            let left = self.plans_left(&placing.plan);
+            let turns = self.plan_turns(&placing.held.plan);
+            let left = self.plans_left(&placing.held.plan);
             crate::ui::draw_placing(skin, placing, (left, turns), &layout);
         }
     }
