@@ -34,8 +34,8 @@ const HEAT: [(f64, [u32; TONES]); 6] = [
     (0.26, [0xfff25a, 0xffe03a, 0xffb52a, 0xff8f1e]),
     (0.5, [0xffb02c, 0xff8a20, 0xf0641a, 0xcf4614]),
     (0.68, [0xf8622c, 0xdd4522, 0xa92f1c, 0x7a2018]),
-    (0.84, [0xca9486, 0xb37e73, 0x986862, 0x825856]),
-    (1.0, [0xcfc5bc, 0xbab0a8, 0xa0978f, 0x8a817c]),
+    (0.84, [0xb7857a, 0xa07068, 0x865b57, 0x714c4b]),
+    (1.0, [0xb5aba3, 0xa0978f, 0x877e78, 0x726a66]),
 ];
 /// How much each tone of a chunk of clay keeps of its colour.
 const CLAY: [f32; TONES] = [1.12, 0.94, 0.72, 0.54];

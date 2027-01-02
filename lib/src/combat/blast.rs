@@ -35,7 +35,7 @@ const CLIMB: f64 = 0.16;
 const ROCKS: usize = 15;
 const ROCK_MS: f64 = 130.0;
 const ROCK_TONE: u32 = 0xa67c5c;
-const ASH_TONE: u32 = 0x8f8680;
+const ASH_TONE: u32 = 0x80776f;
 /// The stones that fly off burning, the milliseconds between two beads of their trail and how long a bead lasts.
 const STONES: usize = 7;
 const BEAD_MS: f64 = 54.0;

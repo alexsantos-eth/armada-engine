@@ -140,7 +140,7 @@ fn a_spent_one_is_nothing() {
 fn heat_goes_from_white_through_red_to_pale_ash() {
     let [hot, orange, red, coal] = [0.0, 0.5, 0.68, 1.0].map(|cold| heat_tones(cold, 0.0)[1]);
     assert!(hot.g > 0.9 && orange.g > red.g && red.r > 2.0 * red.g);
-    assert!((coal.r - coal.b).abs() < 0.1 && coal.r > 0.6);
+    assert!((coal.r - coal.b).abs() < 0.1 && coal.r > 0.55);
     assert_eq!(heat_tones(-1.0, 0.0), heat_tones(0.0, 0.0));
     assert_eq!(heat_tones(2.0, 0.0), heat_tones(1.0, 0.0));
 }
