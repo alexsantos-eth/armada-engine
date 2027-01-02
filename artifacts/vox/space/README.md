@@ -11,7 +11,7 @@ The project's clay route, without voxels (see `lib/docs/ESPACIO.md` 3.3 and the 
   (rounded rocks in dark greys), `planet_home` (a smooth plasticine sphere: polished blue sea and a few
   round green continents (taken from Alex's drawing `planet_home_map.png`, an equirectangular map: white is land, black is sea), slightly raised and with a rounded edge; the coast is cut along the
   contour line, `contour_cut`, which also separates the three tones of the sea, so there are no saw teeth), `star` and `gate` (a stone ring with runes).
-- `space_mesh.py` — shapes → meshes from `../clay/mesh_lib.py` in Blender (`bpy`), one material per
+- `space_mesh.py` — shapes → meshes from `../clay/clay.py` in Blender (`bpy`), one material per
   colour → triangulated and decimated to the budget → one vertex per corner and colour (sharp colour
   edges) → centred on its box → `lib/content/space/<name>.mesh` and `manifest.json`.
   Budgets (triangles): ship 16000, planet 60000 (not decimated: decimation broke the coast), clouds 4000, star 4000, meteor 1500,

@@ -5,7 +5,7 @@
 #   python3 vox_prefabs.py [out_dir]      → one .glb per piece and colour (default: lib/assets/prefabs)
 #
 # vox_models.py assembles the game's entities from these pieces. A piece is a list of shapes
-# (rounded boxes, ellipsoids, cylinders, turned or slanted) that mesh_lib.py makes into clay
+# (rounded boxes, ellipsoids, cylinders, turned or slanted) that clay.py makes into clay
 # meshes in Blender: no voxels in between. The .glb files are those meshes, for looking at the kit
 # or building with it in Blender.
 #
@@ -1286,11 +1286,12 @@ def tile_volume(tiles):
 
 
 def main():
-    import mesh_lib
+    import clay
+    from iso_assets import blender
     out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "lib", "assets", "prefabs")
-    meshes = {name + ("_" + variant if variant else ""): mesh_lib.mesh_of(build(color))
+    meshes = {name + ("_" + variant if variant else ""): clay.mesh_of(build(color))
               for name, (build, variants) in PIECES.items() for variant, color in variants.items()}
-    mesh_lib.export_pieces(meshes, out)
+    blender.export(meshes, out, clay.Clay())
     print(f"{len(meshes)} pieces → {os.path.relpath(out)}")
 
 

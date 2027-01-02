@@ -27,7 +27,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 
 def boxes_of(shape, shift):
-    """The boxes of a packed piece as vox_lib wants them: skill units, centred on the origin
+    """The boxes of a packed piece as the kit has them: skill units, centred on the origin
     moved by `shift` voxels along x and y."""
     out = []
     for b in shape:

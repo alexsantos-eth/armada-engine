@@ -84,7 +84,7 @@ fn each_grade_keeps_the_sun_its_phase_casts_shadows_from() {
 
 #[test]
 fn the_midday_sun_matches_the_one_the_sprites_were_lit_with() {
-    // vox_render.py's SUN_FROM, which the unlit sprites are shaded back to.
+    // The sun baked in the sprites of old, which the unlit sprites are shaded back to.
     let baked = vec3(0.475, -0.05, 0.625).normalize();
     assert!(grade_for(BakePhase::Day).sun.dot(baked) > 0.97);
 }

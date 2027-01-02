@@ -4,7 +4,7 @@
     python3 space_models.py [name ...]     → lib/assets/space/<name>/{data.json, parts.json}
 
 Models: ship, meteor_a..meteor_d, planet_home, star, gate. Each one is a
-mesh_lib.Mesh (vertices, faces and a colour per face, in voxels) that space_mesh.py turns into the
+iso_assets.mesh.Mesh (vertices, faces and a colour per face, in voxels) that space_mesh.py turns into the
 game's .mesh: the ship is the spawn's red-and-cream ship, piece by piece from the kit
 (vox_prefabs.ship), so its pieces stay apart for its debris; the gate's keystones and runes are
 kit pieces on a stone ring; the planet, the star and the meteors are round bodies
@@ -21,7 +21,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "clay"))
-import mesh_lib  # noqa: E402
+import clay  # noqa: E402
 import vox_prefabs as kit  # noqa: E402
 
 ASSETS = os.path.normpath(os.path.join(HERE, "..", "..", "..", "lib", "assets"))
@@ -98,7 +98,7 @@ def unit(v):
 def round_body(level, radius_of, colour_of, mesh=None):
     """A round body: every direction d of an icosphere pushed out to `radius_of(d)` (voxels, or a
     point for a body that is not round), each face painted `colour_of(direction of its middle)`."""
-    mesh = mesh or mesh_lib.Mesh()
+    mesh = mesh or clay.meshes.Mesh()
     dirs, faces = icosphere(level)
     points = []
     for d in dirs:
@@ -108,15 +108,14 @@ def round_body(level, radius_of, colour_of, mesh=None):
     mesh.verts += points
     for f in faces:
         mesh.faces.append([base + i for i in f])
-        mesh.colours.append(colour_of(unit([sum(dirs[i][k] for i in f) for k in range(3)])))
+        mesh.colors.append(colour_of(unit([sum(dirs[i][k] for i in f) for k in range(3)])))
     return mesh
 
 
 def shapes(boxes, mesh=None):
     """Kit shapes as clay solids, added to `mesh`."""
-    mesh = mesh or mesh_lib.Mesh()
-    for b in boxes:
-        mesh_lib.shape_mesh(b, mesh)
+    mesh = mesh or clay.meshes.Mesh()
+    mesh.extend(clay.mesh_of(boxes))
     return mesh
 
 
@@ -355,10 +354,10 @@ def build_planet(radius=24, seed=7):
         middle = unit([sum(dirs[i][k] for i in face) for k in range(3)])
         return PLANET_SEA_TONES[sum(tone(middle) > step for step in PLANET_TONE_STEPS)]
 
-    mesh = mesh_lib.Mesh()
+    mesh = clay.meshes.Mesh()
     mesh.verts = [[c * top(d) for c in d] for d in dirs]
     mesh.faces = faces
-    mesh.colours = [kit.PLANET_LAND if land else sea(face) for face, land in zip(faces, sides)]
+    mesh.colors = [kit.PLANET_LAND if land else sea(face) for face, land in zip(faces, sides)]
     return mesh
 
 
@@ -384,7 +383,7 @@ def build_star(radius=20, seed=5):
 def build_gate(radius=18, tube=2.6, keystones=8):
     """The stone ring standing across the flight axis (x): a torus in the y-z plane, its stone
     mottled, with fat keystones round it and a rune on both faces of each."""
-    mesh = mesh_lib.Mesh()
+    mesh = clay.meshes.Mesh()
     rings, segments = 96, 14
     for i in range(rings):
         for j in range(segments):

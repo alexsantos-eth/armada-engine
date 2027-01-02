@@ -28,7 +28,7 @@
 #
 # For the clay finish not to round the surface off where the cell stops, every block is two clay
 # renders, both shaped over a margin of the neighbouring cells (the same wrapped pattern) and cut
-# back to the cell afterwards with a boolean crop box (mesh_lib.boolean):
+# back to the cell afterwards with a boolean crop box (blender.carve):
 #
 #   - the top: the margin goes round all four sides, so the surface is one continuous field cut
 #     clean at every edge. Its sides are bare cuts, so only the top of this render is used;
@@ -48,7 +48,8 @@ import tempfile
 from PIL import Image, ImageDraw, ImageFilter
 
 import asset_tree
-import mesh_lib
+import clay
+from clay import RenderConfig, meshes
 from vox_prefabs import (BOG, EARTH, EARTH_DARK, GRASS_DEEP, GRASS_TOP, GRAVEL, REED, ROCK,
                          ROCK_DARK, SAND_BODY, SAND_TOP, SCALE, SOIL, SOIL_DARK, SOIL_DEEP, SOIL_WET,
                          ICE, SNOW, SNOW_SHADE, STONE_SAND, WATER, WHITE, box)
@@ -354,19 +355,19 @@ class Sink:
         self.inside, self.top, self.layers, self.wall = inside, top, layers, wall
 
     def loops(self):
-        return mesh_lib.outlines(self.inside, -HALF - MARGIN - 2, HALF + MARGIN + 2)
+        return meshes.outlines(self.inside, -HALF - MARGIN - 2, HALF + MARGIN + 2)
 
     def cutter(self, loops):
-        mesh = mesh_lib.Mesh()
+        mesh = meshes.Mesh()
         for loop in loops:
-            mesh_lib.prism(loop, self.top, TOP + 40, self.wall, mesh)
+            meshes.prism(loop, self.top, TOP + 40, self.wall, mesh)
         return mesh
 
     def fill(self, loops):
-        mesh = mesh_lib.Mesh()
+        mesh = meshes.Mesh()
         for z0, z1, colour in self.layers:
             for loop in loops:
-                mesh_lib.prism(loop, z0, z1, colour, mesh)
+                meshes.prism(loop, z0, z1, colour, mesh)
         return mesh
 
 
@@ -768,19 +769,20 @@ def render(sprite, kind, features, sinks, around):
     back, melted into one clay skin and cut at the cell's edges; the features standing on it are
     kit shapes cut at the same edges. Without `around` the front stays whole, a little proud of
     the cell, so the faces the camera sees are real faces with their drips."""
-    import bpy
-    bpy.ops.wm.read_factory_settings(use_empty=True)
+    from iso_assets import blender
+    blender.clear()
+    finish = clay.finish()
     mass = kind.mass(MARGIN, around) + [b for b in features if b.get("face")]
     # what is pressed into a face stops at the cell's corner, standing only its relief proud
     proud = [(0, HALF + RELIEF, 1), (1, HALF + RELIEF, 1)]
-    shapes = mesh_lib.solid(mass, sharp=True, own=lambda b: proud if b.get("face") else [])
-    block = mesh_lib.blender_object(shapes, name="block", wobble=False)
+    shapes = clay.solid(mass, sharp=True, own=lambda b: proud if b.get("face") else [])
+    block = blender.add(shapes, finish, "block", formed=False)
     for sink in sinks or ():
         loops = sink.loops()
         if loops:
-            mesh_lib.boolean(block, sink.cutter(loops))
-            mesh_lib.join(block, sink.fill(loops))
-    mesh_lib.melt(block)
+            blender.carve(block, sink.cutter(loops), finish)
+            blender.join(block, sink.fill(loops), finish)
+    blender.melt(block)
 
     def sunk(point):                     # the fill of a sink, which no box of the mass holds
         colour = None
@@ -790,56 +792,57 @@ def render(sprite, kind, features, sinks, around):
                     colour = c
         return colour
 
-    mesh_lib.paint(block, mass, sunk)
+    clay.paint(block, mass, sunk)
     patches = [b for b in features if b.get("patch")]      # flat stains painted on the bed
-    mesh_lib.paint(block, patches)
+    clay.paint(block, patches)
     # Cut back to the cell. All round, only the top is kept (the sides are bare cuts, and the
     # sprite only takes this render's top face), so the cut keeps just a thin skin under it.
     front = HALF if around else HALF + RELIEF + 1
     floor = kind.surface - 6 if around else -10
-    mesh_lib.boolean(block, mesh_lib.box_mesh((-HALF, -HALF, floor), (front, front, TOP + 40)), "INTERSECT")
+    blender.carve(block, meshes.block((-HALF, -HALF, floor), (front, front, TOP + 40)), finish, "INTERSECT")
     # the faces the cut opened take the colour of the mass behind them
     planes = ((0, -HALF), (0, front), (1, -HALF), (1, front))
-    mesh_lib.paint(block, mass, sunk, only=lambda p: max(abs(p.normal[0]), abs(p.normal[1])) > 0.95 and any(
+    clay.paint(block, mass, sunk, only=lambda p: max(abs(p.normal[0]), abs(p.normal[1])) > 0.95 and any(
         abs((p.center[axis] if axis == 0 else -p.center[axis]) - at) < 0.05 for axis, at in planes))
-    mesh_lib.add_wobble(block)
+    finish.form(block)
     objects = [block]
     planes = [(0, HALF, 1), (1, HALF, 1), (0, -HALF, -1), (1, -HALF, -1)]
     # a lump on the surface is mostly buried: only what stands over the mass is kept
-    rest = mesh_lib.solid([b for b in features if not b.get("face") and not b.get("patch")], planes,
+    rest = clay.solid([b for b in features if not b.get("face") and not b.get("patch")], planes,
                           own=lambda b: [(2, kind.surface - 1, -1)] if b.get("surface") else [])
     if rest.faces:
-        objects.append(mesh_lib.blender_object(rest, name="features", glow=mesh_lib.glows()))
-    mesh_lib.shoot(objects, (1, 1, 1), sprite, SAMPLES)
+        objects.append(blender.add(rest, finish, "features"))
+    blender.shoot(objects, (1, 1, 1), sprite, RenderConfig(samples=SAMPLES))
 
 
 def render_layer(sprite, kind, features):
     """One clay render of a patch of earth alone: its top over a margin, cut back to the cell,
     see-through everywhere else."""
-    import bpy
-    bpy.ops.wm.read_factory_settings(use_empty=True)
-    patch = mesh_lib.Mesh()
-    for loop in mesh_lib.outlines(kind.bed, -HALF - MARGIN - 2, HALF + MARGIN + 2):
-        mesh_lib.prism(loop, EDGE_BED - 5, EDGE_BED, SOIL, patch)
-    block = mesh_lib.blender_object(patch, name="block", wobble=False)
-    mesh_lib.melt(block)
-    mesh_lib.boolean(block, mesh_lib.box_mesh((-HALF - 2, -HALF - 2, EDGE_BED - 12), (HALF + 2, HALF + 2, TOP + 40)), "INTERSECT")
-    mesh_lib.paint(block, (), lambda point: SOIL)             # the faces the cut opened take the earth's colour
-    mesh_lib.add_wobble(block)
+    from iso_assets import blender
+    blender.clear()
+    finish = clay.finish()
+    patch = meshes.Mesh()
+    for loop in meshes.outlines(kind.bed, -HALF - MARGIN - 2, HALF + MARGIN + 2):
+        meshes.prism(loop, EDGE_BED - 5, EDGE_BED, SOIL, patch)
+    block = blender.add(patch, finish, "block", formed=False)
+    blender.melt(block)
+    blender.carve(block, meshes.block((-HALF - 2, -HALF - 2, EDGE_BED - 12), (HALF + 2, HALF + 2, TOP + 40)), finish, "INTERSECT")
+    clay.paint(block, (), lambda point: SOIL)             # the faces the cut opened take the earth's colour
+    finish.form(block)
     objects = [block]
     planes = [(0, HALF, 1), (1, HALF, 1), (0, -HALF, -1), (1, -HALF, -1)]
-    rest = mesh_lib.solid([b for b in features if not b.get("face") and not b.get("patch")], planes)
+    rest = clay.solid([b for b in features if not b.get("face") and not b.get("patch")], planes)
     if rest.faces:
-        objects.append(mesh_lib.blender_object(rest, name="features", glow=mesh_lib.glows()))
-    mesh_lib.shoot(objects, (1, 1, 1), sprite, SAMPLES)
+        objects.append(blender.add(rest, finish, "features"))
+    blender.shoot(objects, (1, 1, 1), sprite, RenderConfig(samples=SAMPLES))
 
 
 def render_bare(sprite, boxes):
     """The hard render of the bare cell, sharp boxes in flat paint, that fills the silhouette."""
-    import bpy
-    bpy.ops.wm.read_factory_settings(use_empty=True)
-    obj = mesh_lib.blender_object(mesh_lib.solid(boxes, sharp=True), hard=True)
-    mesh_lib.shoot([obj], (1, 1, 1), sprite, SAMPLES)
+    from iso_assets import blender
+    blender.clear()
+    obj = blender.add(clay.solid(boxes, sharp=True), bare=True)
+    blender.shoot([obj], (1, 1, 1), sprite, RenderConfig(samples=SAMPLES))
 
 
 def top_mask(floor):

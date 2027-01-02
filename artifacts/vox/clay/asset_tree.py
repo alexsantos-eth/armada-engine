@@ -13,7 +13,7 @@
 # lib/assets/item/<id>/ (an item's or tool's icon: bare.png and data.json).
 #
 # The game still finds the sprite by `/assets/<category>/<name>.png` (the folder's own name and the
-# file inside it are the packer's business: `lib/src/bin/pack_atlas.rs`), so a generator names an
+# file inside it are the packer's business: `engine/tools/iso_assets`), so a generator names an
 # asset the way it always did, "tree/block_2.png", and this says where each file of it goes.
 import json
 import os

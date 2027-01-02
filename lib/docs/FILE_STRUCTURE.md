@@ -109,7 +109,7 @@ the PR description—:
 - barrels (`mod.rs`, `lib.rs`) that only declare/re-export modules;
 - entry points (`main.rs`, `build.rs`) and the I/O wrapper of the tools in
   `src/bin/`: these do have their `<name>.test.rs` next to them with the pure logic
-  (`pack_atlas.test.rs`, `remeasure_atlas.test.rs`). Cargo discovers every `.rs` in
+  (`remeasure_atlas.test.rs`). Cargo discovers every `.rs` in
   `src/bin/` as a binary, so the `.test.rs` files there only work with `autobins = false`
   and the `[[bin]]` entries declared by hand in `Cargo.toml`;
 - files that only declare data, traits or types without behaviour of their own;

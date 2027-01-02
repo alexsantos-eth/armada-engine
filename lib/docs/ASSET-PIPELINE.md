@@ -1,8 +1,9 @@
 # Asset pipeline
 
 How an Armada asset is made, from the clay pieces to the pixel on screen. Everything
-cited here is in the repository: the models and the pieces in `artifacts/`, the
-rasterising and packing of the atlas in `lib/scripts/`.
+cited here is in the repository: the models, the pieces and the clay look in `artifacts/`. The tools under them,
+from shapes to meshes, renders, shadow volumes and the packed atlas, are the engine's
+(`engine/tools/iso_assets`, with their guide in `engine/docs/ASSETS.md`), so the submodule `engine/` has to be there.
 
 The official flow is **the clay route**: the asset is built in code with reusable kit pieces and
 rendered to a sprite as meshes in Blender. It calls no image model and costs nothing. The only things that do not go
@@ -29,13 +30,13 @@ artifacts/vox/clay/terrain_clay.py             grass, earth, sand, snow, ice, ro
 artifacts/vox/clay/grass_clay.py               clay ornaments over the grass → lib/assets/grass/block_*/sprite.png
         │
         ▼
-artifacts/vox/clay/mesh_render.py + mesh_lib.py (Blender)   shapes → clay meshes → sprite over the template canvas
+artifacts/vox/clay/mesh_render.py + clay.py over iso_assets (Blender)   shapes → clay meshes → sprite over the template canvas
         │
         ▼
 lib/assets/<type>/<name>/{sprite.png, normal.png, data.json}
         │
         ▼
-lib/scripts/build-atlas.sh            rasterize.py → pack_atlas → atlas.png + assets.manifest.json
+lib/scripts/build-atlas.sh            pack-assets.py → iso_assets.pack → atlas.png + assets.manifest.json
         │
         ▼
 cargo build                           the manifest goes inside the binary (include_str!)
@@ -47,20 +48,20 @@ without light), `normal.png` (its normal map), `data.json` (`id`, `name` —what
 built from, with the shape and the turn of each one).
 
 **Since 0.87.0 the kit's pieces are meshes, not voxels.** Each shape of a piece (rounded box,
-ellipsoid, cylinder, turned or leaning) becomes a clay solid directly in Blender (`mesh_lib.py`); the
+ellipsoid, cylinder, turned or leaning) becomes a clay solid directly in Blender (`clay.py` gives it the clay look over the engine's tools); the
 entities, their reflections, the debris, the icons and the grass ornaments are rendered this way (`mesh_render.py`,
 32 samples with denoise). The volume shadows (`vox_shadow.py`) are sampled from the same shapes.
 For a curved piece use `rod` (a standing or lying cylinder), `ball` (ellipsoid) or `shape`/`rot`/`posed`. Never build a shape with rows of little cubes or a run of dots: a branch, a stem or a blade of grass is `stick` (a stick between two points, at any angle) or `bent` (several sticks that go into each other along a curve); an arch, a hoop or a disc is `arc`, `ring` or `disc` (a whole cylinder); a leaf or frond is `leaf_arc` (flattened ellipsoids on a curve) and a turned stone is `posed` with `rot_z` (this is how the round rim of the well is built). The ship hulls come from `hull`/`strake` in `vox_buildings.py`: overlapping curved planks.
 **Since 0.88.0 no `.vox` is left** (neither a reader nor a writer): the terrain, the stairs, the crab,
 the rabbit, the tools and the /space models also come from meshes (section 2, "Without voxels").
 The game looks a sprite up by `/assets/<type>/<name>.png`
-(the folder and `sprite.png` are the packer's business: `rasterize.py` and `pack_atlas.rs`), so
+(the folder and `sprite.png` are the packer's business: `engine/tools/iso_assets/tree.py`), so
 `entities.json` and the manifest do not change. `artifacts/vox/clay/asset_tree.py` says where each
 file goes; the generators use it. The animation sheets (player, rabbit,
 crab, chickens) are not sprite folders: only their grid `<sheet>.json` next to the type. The icons live in
 `lib/assets/item/<id>/` (`bare.png`, their bare render, and `data.json`, with the piece they come from). The kit's
 pieces are exported to `lib/assets/prefabs/` (as `.glb`) to look at them. Folders without `sprite.png`
-are not sprites: `rasterize.py` ignores them. The test `no_voxel_model_is_left_anywhere` fails when a `.vox` comes back.
+are not sprites: the packer ignores them. The test `no_voxel_model_is_left_anywhere` fails when a `.vox` comes back.
 
 The sprites that do not come from a generator (the water, the white shadow and the cloud pattern) are fixed: the PNG in `assets/` is the source, and it is changed by replacing it. The others are regenerated with `artifacts/vox/clay/vox_models.py --render` / `vox_buildings.py --render` or with their generator.
 
@@ -74,7 +75,7 @@ Every asset is drawn over the same canvas, which depends only on its footprint `
 
 A 1x1x1 terrain block measures 1024 × 853: the top is the rhombus `(512,0) (1024,256) (512,512)
 (0,256)` and the faces go down 341. The engine measures the ink box over that canvas
-(`pack_atlas`), so **an asset that does not respect the canvas comes out shifted or at another size**.
+(`iso_assets/template.py`), so **an asset that does not respect the canvas comes out shifted or at another size**.
 The atlas keeps 320 px per tile; the resolution of the source file does not matter as long as it keeps
 the canvas's proportion. (Exception: water reflections, which do not fill a block but
 a band under the water line — see section 4.)
@@ -138,7 +139,7 @@ adding a harvestable entity everything has to be regenerated; the test
 the three houses and the buildings, the two-tile ones in their two orientations) with the pieces of
 stone and construction: walls and roofs over the same module of 28.
 
-`artifacts/vox/clay/vox_icons.py` renders the **bare** icons of each item and tool to `lib/assets/item/<id>/bare.png`: an item's icon is its own mesh model in `ITEMS` (logs, pebbles, leaves, mushroom…, with curved pieces: `stick`, `blob`, `rod`, `ball`), enlarged until it fills the tile; an item without a model uses the `collect` piece the game drops for it (`FACE` fixes another). A tool's icon is its model (`vox_tools.py`: a round handle, curved heads with `arc`) turned whole, without steps. That same model is the one the player carries in hand: `player_model.py` builds it with the geometry of `mesh_lib.py`, so after changing a tool its sheet `chop_<id>` has to be drawn again (some 3 min each). The **ink outline** (`#1a120d`, the kit's `--ac-ink`) is not baked into those renders: `lib/scripts/build-ui-icons.py` draws it on trimming, the same for all (items and tools), with its width and wobble as constants (`OUTLINE`, `WOBBLE`), so changing the line never forces a new render. After changing an icon or the outline: `python3 lib/scripts/build-ui-icons.py` and `node lib/scripts/export-ui.cjs`.
+`artifacts/vox/clay/vox_icons.py` renders the **bare** icons of each item and tool to `lib/assets/item/<id>/bare.png`: an item's icon is its own mesh model in `ITEMS` (logs, pebbles, leaves, mushroom…, with curved pieces: `stick`, `blob`, `rod`, `ball`), enlarged until it fills the tile; an item without a model uses the `collect` piece the game drops for it (`FACE` fixes another). A tool's icon is its model (`vox_tools.py`: a round handle, curved heads with `arc`) turned whole, without steps. That same model is the one the player carries in hand: `player_model.py` builds it with the geometry of `clay.py`, so after changing a tool its sheet `chop_<id>` has to be drawn again (some 3 min each). The **ink outline** (`#1a120d`, the kit's `--ac-ink`) is not baked into those renders: `lib/scripts/build-ui-icons.py` draws it on trimming, the same for all (items and tools), with its width and wobble as constants (`OUTLINE`, `WOBBLE`), so changing the line never forces a new render. After changing an icon or the outline: `python3 lib/scripts/build-ui-icons.py` and `node lib/scripts/export-ui.cjs`.
 
 The **guide's glove** is the only animated icon: `artifacts/vox/clay/vox_glove.py` poses the same hand in eight frames of a tap (`lib/assets/hand/glove/tap_<n>.png`) and `python3 lib/scripts/build-ui-icons.py glove` inks them into the sheet `lib/content/ui/items/glove.png`, with the fingertip always at the same point of the cell (`GLOVE_HOT`, repeated in `src/ui/glove_draw.rs`).
 
@@ -163,7 +164,7 @@ centre of each joined edge at 66 wide. Nothing goes over z = 85.
 what crosses the edges comes from one seed per material, shared by all its variants; only the
 inside changes. The terrain alternates the variants tile by tile where there is no ornament
 (`PLAIN_LOOKS` in `src/terrain/terrain_view_appearance.rs`). The clay is modelled over a margin
-of the neighbours and cut to the tile with a boolean box (`mesh_lib.boolean`): the top with a
+of the neighbours and cut to the tile with a boolean box (`blender.carve`): the top with a
 margin on all four sides, the sides with a margin only behind, composed through the mask of the
 surface's rhombus.
 
@@ -194,8 +195,8 @@ python3 artifacts/vox/clay/mesh_render.py shapes.json sprite.png [--samples N] [
 ```
 
 Either Blender or the pip module will do (`pip install bpy`). On macOS having
-`/Applications/Blender.app` is enough. `mesh_lib.py` makes the meshes and the scene; `vox_render.py` only keeps
-the shared scene (camera, sky, clay material and the normals pass). An orthographic camera at 45° and 30°
+`/Applications/Blender.app` is enough. The meshes, the scene and the normals pass are the engine's (`iso_assets/mesh.py` and `blender.py`); `clay.py` keeps
+what is Armada's: the clay finish (`Clay`, a `Finish` of the engine) and the kit's shapes as the engine's. An orthographic camera at 45° and 30°
 (the tiles' 2:1) with the model flattened to √(2/3) of its height, because a block of the game
 measures 341 over 512; no shadow on the ground, which the game draws.
 
@@ -213,9 +214,9 @@ as the colour), the debris and the outlined pieces (`ink-debris.py` copies the p
 map,
 and so do the sheets of the player (`player_model.py`), the rabbit, the crab and the chickens
 (`chicken_render.py`): those sheets are drawn without light and leave `<sheet>.normal.png` next to them.
-`pack-normals.py` widens the texture of each sheet that has a map (colour on the left, normals on
+The packer widens the texture of each sheet that has a map (colour on the left, normals on
 the right; the vertex carries `normal.x = SHEET_NORMALS` and the shader reads at `uv + 0.5`). What has no
-map is drawn as it is (`normal.x = UNLIT`). `rasterize.py` takes each `.normal.png` to the atlas's resolution and `pack-normals.py`
+map is drawn as it is (`normal.x = UNLIT`). It takes each `.normal.png` to the atlas's resolution and
 packs them in each page of the atlas (`atlas.png`, `atlas-1.png`…), below that page's colour and at
 half size (it costs a quarter of memory; a pixel with alpha 0 says "without a map"). A page
 is 4096 px wide and has 2730 rows of colour; the colour takes the upper two thirds, and the normal of the
@@ -237,23 +238,23 @@ is still a loose chunk, the one that comes out as debris). Each sprite takes fro
 
 What in 0.87.0 still went through `.vox` is a mesh too:
 
-- **Terrain** (`terrain_clay.py`): the block's mass is hard slabs (`mesh_lib.solid`, without
+- **Terrain** (`terrain_clay.py`): the block's mass is hard slabs (`clay.solid(sharp=True)`, without
   rounding), the reliefs of the faces (drips of grass, crusts) stick out by `RELIEF` (0.8) and are
   cut at the tile's planes; the sunk beds (roads, puddles) are `Sink`: a
-  smooth outline of their mask (`mesh_lib.outlines`) subtracted with a boolean and filled with its
+  smooth outline of their mask (`meshes.outlines`) subtracted with a boolean and filled with its
   layers. Then `melt` (Remesh + Smooth, recoloured by the nearest face), `paint` (colours by
   rounded box and patches), the boolean cut to the tile and the clay irregularity.
 - **Stairs** (`vox_stairs.py`): the mass melted with `melt` and the ornament's stones as a separate object,
   so that they stay round.
 - **Crab and rabbit** (`crab.py`, `rabbit.py`): `models()` gives the shapes of each pose, and they are
-  rendered as `mesh_lib` objects; there is no `states/` any more.
+  rendered by the engine's `render_sheet` with the clay finish; there is no `states/` any more.
 - **Tools in hand**: `player_model.py` builds them from `vox_tools.py` (a library only).
 - **/space** (`artifacts/vox/space/`): `space_models.py` builds ship, meteors, planet, clouds,
   star and gate with kit shapes; `space_mesh.py` turns them into a mesh with Blender (one
   material per colour, triangulated and decimated to its budget) and writes the `.mesh` files (AMSH) of
   `lib/content/space/`. The ship is the same `vox_prefabs.ship()` as the crashed ship at the spawn.
 
-`vox_lib.py` is left only with the mathematics of the shapes (signed distance and box).
+The mathematics of the shapes (signed distance and box) is the engine's `iso_assets/shapes.py`.
 
 ### Engine
 
@@ -286,16 +287,17 @@ An asset is built in code with `artifacts/vox/clay/vox_models.py` (`vox_building
 scripts/build-atlas.sh
 ```
 
-1. `scripts/rasterize.py` rescales each PNG to 320 px per tile and cuts the player's sheets
+1. `scripts/pack-assets.py` runs the engine's packer (`iso_assets.pack`) with Armada's settings (`CONFIG`).
+   It rescales each PNG to 320 px per tile and cuts the player's sheets
    cell by cell; the ones pre-rendered with `artifacts/vox/player/player_render.py` or
    `artifacts/vox/player/player_model.py` live next to their grid, in `lib/assets/player-16/<sheet>.png` (with `<sheet>.normal.png`).
-2. `pack_atlas` trims each sprite to its ink, places them on shelves in
+2. It trims each sprite to its ink, places them on shelves in
    `content/images/atlas.png`, `atlas-1.png`… (pages 4096 px wide, each within the texture limit of a phone's GPU) and writes
    `content/json/assets.manifest.json` with the frame and the `InkBox` of each one. The footprint
    always comes from the `.json` next to it (or is 1x1x1 by default); the ink is measured from the opaque
    silhouette over the declared canvas — the asset's canvas for ordinary ones, the edge of the
    artwork for reflections (`reflection`).
-3. `scripts/lite-atlas.py` packs everything again at half size for phones (see below).
+3. It packs everything again at half size for phones (see below).
 4. `content/images/cloud-shadow.png` (the cloud pattern) is copied as it is on packing;
    it is a committed PNG, not generated by the packing, because the packer trims each sprite's
    transparent border and a trimmed pattern would stop repeating.
@@ -314,7 +316,7 @@ a line at each joint.
 When the art grows:
 
 - `build-atlas.sh` says how full the light page is and warns past 95 %.
-- When it does not fit in one, it opens another and sends there what is drawn least (`SELDOM` in `lite-atlas.py`: debris,
+- When it does not fit in one, it opens another and sends there what is drawn least (`lite_last` in `pack-assets.py`: debris,
   turrets and defences). Where the maximum texture is 8192 px or more, the pages are joined and there is still one
   batch; only the 4096 px GPUs change texture, and only when something of the second page is drawn.
 - The limit is four light pages (joined in 8192 px): a test of `iso::assets::lite` fails when it is
@@ -332,8 +334,8 @@ cut wrong.
 Each placed entity that comes from a model carries in its folder `reflection.png` and `reflection.normal.png`: the view of
 its underside, which is what the water shows. They come from `python3 artifacts/vox/clay/vox_reflections.py`
 (`mesh_render.py --below`: the model turned upside down over its base and seen by the same camera, over the asset's
-own canvas). `rasterize.py` packs them as a separate asset, `<type>/<name>-reflection`, with the original's
-footprint, and `pack_atlas` lowers its ink box by one asset height so that it hangs from the water line. The game
+own canvas). The packer takes them as a separate asset, `<type>/<name>-reflection`, with the original's
+footprint, and lowers its ink box by one asset height so that it hangs from the water line. The game
 draws that sprite (`reflect_entity`) and, when an entity does not have it (player, animals, NPCs), goes back to flipping the sprite.
 On changing a model, run `vox_reflections.py <type>/<name> --force` again.
 
@@ -374,10 +376,9 @@ The player's sheets are a 3D render of the model, neither a drawing nor voxels:
   draws the pack of `monkey.jetpack()` over the standing body and keeps only what the body does not cover.
 - The pose modules (`player_walk.py`, `player_idle.py`, …) and `monkey.py` are the library of poses and
   geometry: `player_model.py` and `player_render.py` import them. They draw nothing by themselves.
-- `scripts/rasterize.py` cuts the cells of each sheet into `sheets/player-16_<sheet>/<row>-<col>.png`
-  inside the packer's working directory, reading the grid from the `.json` files of
+- The packer cuts the cells of each sheet, reading the grid from the `.json` files of
   `assets/player-16/` (`cell`, `frames`, `facings`, `poses`).
-- `pack_atlas` puts each cell in `content/images/player-16_<sheet>.png` (a texture per sheet, not the
+- It puts each cell in `content/images/player-16_<sheet>.png` (a texture per sheet, not the
   shared atlas), with the grid described in the manifest, schema 2: `facing * columns + pose`.
 
 ### The recorded clips (throw, spell, claw, hit and fall)
@@ -395,11 +396,11 @@ pose another frame is chosen in the JSON; the sheets are redone with `player_mod
 The crab goes in sheets too, by the clay route: `artifacts/vox/crab/crab.py` builds it
 with kit boxes (`vox_prefabs.box`, the kit's palette, without ground of its own) and, with `--render`
 (Blender or the `bpy` module), renders the meshes of each pose in the 16 directions with the
-clay finish of `mesh_lib`, turning the model over
+clay finish of `clay.py`, turning the model over
 its foot with the sun fixed. Out come `lib/assets/crab/{idle,walk}.png` and their grids
 `lib/assets/crab/{idle,walk}.json`: `idle` (8 poses, claws and breathing) and `walk` (column 0
-standing and two strides of 4 poses: the crab scuttles sideways). `rasterize.py` cuts any
-`<type>/<sheet>.png` with its `<sheet>.json` next to it, and `pack_atlas` gives each sheet its texture
+standing and two strides of 4 poses: the crab scuttles sideways). The packer cuts any
+`<type>/<sheet>.png` with its `<sheet>.json` next to it, and gives each sheet its texture
 (`content/images/crab_<sheet>.png`). It is drawn at its sheet's scale (not at `PLAYER_SCALE`).
 It takes ~2 min on 4 cores.
 

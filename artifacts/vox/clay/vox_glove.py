@@ -82,9 +82,8 @@ def posed(press):
 
 def main(args):
     os.makedirs(TARGET, exist_ok=True)
-    os.environ["VOX_VIEW"] = "front"
     for n in [int(a) for a in args] or range(FRAMES):
-        render(os.path.join(TARGET, f"tap_{n}.png"), posed(n / (FRAMES - 1)), (1, 1, 1))
+        render(os.path.join(TARGET, f"tap_{n}.png"), posed(n / (FRAMES - 1)), (1, 1, 1), front=True)
 
 
 if __name__ == "__main__":

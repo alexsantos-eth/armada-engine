@@ -43,11 +43,11 @@ def blender_mesh(model, budget):
     decimated to the budget."""
     data = bpy.data.meshes.new("model")
     data.from_pydata(model.verts, [], model.faces)
-    colours = sorted(set(model.colours))
+    colours = sorted(set(model.colors))
     for colour in colours:
         data.materials.append(bpy.data.materials.new(colour))
     slot = {c: n for n, c in enumerate(colours)}
-    data.polygons.foreach_set("material_index", [slot[c] for c in model.colours])
+    data.polygons.foreach_set("material_index", [slot[c] for c in model.colors])
     data.update()
     obj = bpy.data.objects.new("model", data)
     bpy.context.collection.objects.link(obj)
