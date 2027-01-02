@@ -123,6 +123,7 @@ the scene says so.
 { "raid": { "upgrade": { "upgrade": "orbit", "ranks": 3 } } }  // gives ranks of an upgrade
 { "raid": { "boon": { "kind": "bomb", "at": [10, 13] } } }  // leaves a power-up: "fruit", "magnet" or "bomb"
 { "raid": { "blast": { "at": [11, 12], "tenths": 15 } } }  // an explosion for show, tenths of a column wide: it breaks what is near but hurts nobody
+{ "raid": { "wound": { "damage": 5, "critical": false } } }  // every raider looks as if a blow took this off it, and keeps its health
 { "raid": { "show": { "blow": "storm", "at": [14, 17] } } }  // what a blow looks like: stone, dart, scorch, storm, bolt, breath, pulse, nova, hard or burst
 { "raid": { "ail": { "kind": "daze", "ticks": 200 } } }  // leaves the player an ailment, only that one: "burn", "venom" or "daze"
 { "raid": { "give": { "item": "wood", "amount": 20 } } }  // puts material in the backpack

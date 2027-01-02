@@ -1,4 +1,4 @@
-use iso::assets::ink_layout;
+use iso::assets::{SpriteLayout, ink_layout};
 use iso::combat::{
     Ailment, BoonKind, POISE_TICKS, RaiderAct, RaiderKind, ShotKind, Upgrade, WispAct, direction,
 };
@@ -80,6 +80,7 @@ impl Game {
     /// Queues the fight: the raiders, what flies, the sparks and the bars over whoever is hurt.
     pub(crate) fn collect_combat(&mut self, view: &FrameView, water: &WaterField) {
         self.combat.bars.clear();
+        self.combat.floating.clear();
         self.collect_ghost(view);
         if !self.combat.live {
             if self.maker.is_some() {
@@ -99,6 +100,7 @@ impl Game {
         self.collect_boons(view, alpha);
         self.shed_sparks(view);
         self.collect_bars(view);
+        self.combat.floating = self.combat.numbers.laid(view.projection);
         self.collect_owned(view);
     }
 
@@ -281,16 +283,23 @@ impl Game {
                 _ => (1.0, 1.0, 1.0),
             };
             let tint = Color::new(red, green, blue, 1.0);
+            let jolts = &self.combat.jolts;
+            let aside = jolts.aside(raider.id) * projection.tile_width;
+            let squashed = scale_player_layout(layout, feet, pose.scale);
             let figure = Figure {
                 texture: sheet.texture,
                 frame: sheet.frame(pose.facing, pose.pose),
-                layout: scale_player_layout(layout, feet, pose.scale),
+                layout: SpriteLayout {
+                    x: squashed.x + aside,
+                    ..squashed
+                },
                 feet,
                 at,
                 elevation: level,
                 lift: pose.lift,
                 tint,
                 swim: None,
+                white: jolts.white(raider.id),
             };
             self.push_figure(figure, water, (projection, phase));
             if self.night_share > 0.0 {
@@ -350,6 +359,7 @@ impl Game {
                 lift: shown.height,
                 tint: Color::new(1.0, 1.0, 1.0, 1.0),
                 swim,
+                white: 0.0,
             };
             self.push_figure(figure, water, (projection, phase));
             if self.night_share > 0.0 {

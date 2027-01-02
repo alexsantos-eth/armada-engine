@@ -121,6 +121,7 @@ pub(crate) struct Palette {
     pub(crate) ink: [u8; 3],
     pub(crate) cream: [u8; 3],
     pub(crate) umber: [u8; 3],
+    pub(crate) gold: [u8; 3],
     pub(crate) red: [u8; 3],
     pub(crate) leaf: [u8; 3],
     pub(crate) map: MapColors,
@@ -149,6 +150,7 @@ impl UiManifest {
             ink: token("ink")?,
             cream: token("cream")?,
             umber: token("umber")?,
+            gold: token("gold")?,
             red: token("red")?,
             leaf: token("leaf")?,
             map: MapColors {

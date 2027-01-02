@@ -12,7 +12,7 @@ The game's combat: hordes of clay enemies that rise from the ground around the p
   - *What gives them to enemies*: the flame, the fireballs, the trail of sparks and the brazier burn; "Bitter sap" and darts of level 2 and 3 poison; "Stun" and the amber spire of level 2 and 3 daze.
   - *What cures them*: fruit and the beacon's light.
 - **Way** (`field.rs`). `ArenaMap` reads the terrain around the player and `FlowField` floods it from the prey (player, towers, beacon): every enemy walks down the same field, so a hundred cost the same as one. They do not cross water or jump more than one level.
-- **The player** (`hero.rs`). Attacks on their own (`blows.rs`): stones at the nearest and, depending on the upgrades, fireballs that circle and burn. `winds_up` tells where the next stone is going so that the arm can wind up. While gathering (`HeroAt::busy`) they do not throw; the flame and the fireballs go on by themselves. Choosing an upgrade lets out a wave (`NOVA_RADIUS`) that pushes back those nearby. Each level offers three random upgrades (from a seeded [`RandomStream`](../../../../../engine/crates/iso-engine-core/src/random/mod.md), like the waves) out of fifteen, with five ranks. They heal on their own after a while without blows, or next to a beacon. "Keen eye" makes some of their blows hit much harder (`LandedHard`), and "Thorns" returns the blow to whoever hits them.
+- **The player** (`hero.rs`). Attacks on their own (`blows.rs`): stones at the nearest and, depending on the upgrades, fireballs that circle and burn. `winds_up` tells where the next stone is going so that the arm can wind up. While gathering (`HeroAt::busy`) they do not throw; the flame and the fireballs go on by themselves. Choosing an upgrade lets out a wave (`NOVA_RADIUS`) that pushes back those nearby. Each level offers three random upgrades (from a seeded [`RandomStream`](../../../../../engine/crates/iso-engine-core/src/random/mod.md), like the waves) out of fifteen, with five ranks. They heal on their own after a while without blows, or next to a beacon. Any blow, also those of the defences, can be critical (`CRITICAL_CHANCE`, 5%): it takes `CRITICAL_BLOW` (2.5) times the damage. "Keen eye" adds 8% a rank to those of the player, and "Thorns" returns the blow to whoever hits them.
 - **What acts by itself** (`powers.rs`). "Storm" drops a bolt on one of those nearby, which splashes the ones next to it (`STORM_RADIUS`); "Trail of sparks" burns whoever follows: every few steps a stretch is left (`Ember`) that lasts as long as its sparks in the air, less than a second and a half, and is not drawn; whoever crosses it burns.
 - **The player's flame** (`wisp.rs`). It fights from the start: it winds up (`POISE_TICKS`), leaps on an enemy, bursts, sets it on fire and comes back, or chains more leaps depending on the rank of "Living flame". Each state is a `WispAct`; the client only draws it where `shown` says.
 - **What flies** (`shots.rs`). Stones, darts and boulders go in an arc and slowly, so they can be seen coming (`ShotKind::speed`, `lob`). They follow their target; if it falls first, the stone hits whoever takes its place (`GRAZE_RADIUS`). Nobody shoots at an enemy that already has a shot coming that will knock it down (`unspoken`).
@@ -40,14 +40,14 @@ The game's combat: hordes of clay enemies that rise from the ground around the p
 ### `arena.rs`
 
 - [`Combat`](arena.rs) — The whole battle. `step` advances one tick around `HeroAt`; `take_events` hands over what happened; `offer`/`choose` are the choice of upgrade; `build`, `raise`, `structure_at` and `retain_structures` are the defences; `orbit` says where each coconut is.
-- [`CombatEvent`](arena.rs) — What happened in a tick, for the sounds, the clay that flies and the coins.
+- [`CombatEvent`](arena.rs) — What happened in a tick, for the sounds, the clay that flies and the coins. `Damaged` tells of every blow on a raider, also the one that beats it, with its `id`, the damage and whether it was critical; `Bitten`, of what its ailments take, in whole points (`Raider::tell_bites`).
 - [`Blow`](arena.rs) — What a blow was struck with (stone, dart, rock, fireball, flame, resin, wave, fire breath, lightning, thorns, bomb, mine); `is_the_players` says whether the player's sharp eye counts.
 - [`ARENA_RADIUS`](arena.rs), [`RISE_RING`](arena.rs), [`TRAIL_LOST`](arena.rs) — The distances of the battle.
 
 ### `blows.rs` (`impl Combat`)
 
 - [`orbit`](blows.rs), [`winds_up`](blows.rs) — Where each fireball is and which way the arm winds up.
-- [`HERO_HAND`](blows.rs), [`TOWER_TOP`](blows.rs), [`ORBIT_RADIUS`](blows.rs), [`NOVA_RADIUS`](blows.rs) — Where each blow comes from and how far it reaches.
+- [`HERO_HAND`](blows.rs), [`TOWER_TOP`](blows.rs), [`ORBIT_RADIUS`](blows.rs), [`NOVA_RADIUS`](blows.rs), [`CRITICAL_CHANCE`](blows.rs), [`CRITICAL_BLOW`](blows.rs) — Where each blow comes from how far it reaches, and how often and how hard a critical one hits.
 
 ### `boons.rs`, `powers.rs`, `defences.rs` (`impl Combat`)
 

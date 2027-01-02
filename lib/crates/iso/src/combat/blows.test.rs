@@ -261,3 +261,65 @@ fn stones_poison_and_blows_daze_only_once_they_are_learnt() {
     let learnt = watch(&mut raid(&ranks, 6), 500);
     assert!(ailed_by(&learnt, Ailment::Venom) && ailed_by(&learnt, Ailment::Daze));
 }
+
+/// A fight with one raider nothing can beat.
+fn with_an_endless_raider(ranks: &[(Upgrade, u8)]) -> Combat {
+    let mut combat = raid(ranks, 1);
+    while combat.raiders.is_empty() {
+        watch(&mut combat, 1);
+    }
+    combat.raiders.truncate(1);
+    combat.raiders[0].health = 1e12;
+    combat.take_events();
+    combat
+}
+
+/// The share of `by`'s blows that are critical.
+fn criticals(ranks: &[(Upgrade, u8)], by: Blow) -> f64 {
+    let mut combat = with_an_endless_raider(ranks);
+    let here = GridPoint { x: 0.0, y: 0.0 };
+    for _ in 0..4000 {
+        combat.strike(0, 4.0, here, (0.0, by));
+    }
+    let blows: Vec<(f64, bool)> = combat
+        .take_events()
+        .into_iter()
+        .filter_map(|event| match event {
+            CombatEvent::Damaged {
+                damage, critical, ..
+            } => Some((damage, critical)),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(blows.len(), 4000, "every blow tells its damage");
+    let hard = blows.iter().filter(|(_, critical)| *critical).count();
+    assert!(blows.iter().all(|(damage, critical)| {
+        *damage == if *critical { 4.0 * CRITICAL_BLOW } else { 4.0 }
+    }));
+    hard as f64 / 4000.0
+}
+
+#[test]
+fn some_blows_are_critical_and_a_keen_eye_finds_more_of_its_own() {
+    let eye = [(Upgrade::Eye, 5)];
+    let plain = criticals(&[], Blow::Stone);
+    let keen = criticals(&eye, Blow::Stone);
+    let tower = criticals(&eye, Blow::Dart);
+    assert!((plain - CRITICAL_CHANCE).abs() < 0.015, "{plain}");
+    assert!((keen - CRITICAL_CHANCE - 0.4).abs() < 0.03, "{keen}");
+    assert!((tower - CRITICAL_CHANCE).abs() < 0.015, "{tower}");
+}
+
+#[test]
+fn the_blow_that_beats_a_raider_tells_its_damage_too() {
+    let mut combat = with_an_endless_raider(&[]);
+    combat.raiders[0].health = 1.0;
+    let id = combat.raiders[0].id;
+    combat.strike(0, 9.0, GridPoint { x: 0.0, y: 0.0 }, (0.0, Blow::Dart));
+    let events = combat.take_events();
+    assert!(
+        matches!(events[..], [CombatEvent::Damaged { id: who, damage, .. }] if who == id && damage >= 9.0)
+    );
+    combat.strike(0, 9.0, GridPoint { x: 0.0, y: 0.0 }, (0.0, Blow::Dart));
+    assert!(combat.take_events().is_empty(), "the beaten take no more");
+}

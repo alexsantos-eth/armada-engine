@@ -1,16 +1,17 @@
 use iso::combat::Ailment;
 use macroquad::prelude::*;
 
-use super::draw::{draw_icon, draw_label, draw_piece, rgb, sunk, text_width};
+use super::draw::{draw_icon, draw_label, draw_piece, draw_stamp, rgb, sunk, text_width};
 use super::menu_draw::draw_preview;
 use super::pack::PackLayout;
 use super::shop::centred;
-use super::skin::ClaySkin;
+use super::skin::{ClaySkin, Palette};
 use super::tally::{TALLY_GAP, TALLY_ICON, draw_tally, tally_width};
 use super::text::{Align, TextBlock, draw_text_in};
 use crate::assets::sprites::SpriteAtlas;
 use crate::combat::{
-    Bar, BuildFoot, BuildRow, Card, CardIcon, MenuLayout, PlaceLayout, Placing, Price, xp_rect,
+    Bar, BuildFoot, BuildRow, Card, CardIcon, Floating, MenuLayout, PlaceLayout, Placing, Price,
+    Tone, xp_rect,
 };
 
 /// The fill of a health bar and of the experience bar, pieces of the kit.
@@ -24,6 +25,12 @@ const ARROW_SHARE: f32 = 0.6;
 const ABOUT_LINE: f32 = 15.0;
 /// The widest the picture of a row gets.
 const PICTURE_MAX: f32 = 84.0;
+
+/// How thick the outline of a number is against its height.
+const NUMBER_STROKE: f32 = 0.11;
+/// The height of the word over a critical number and how far over it goes, against the number's.
+const CRITICAL_SHARE: f32 = 0.56;
+const CRITICAL_OVER: f32 = 0.78;
 
 /// The length of a bar's fill: `share` of the room inside its ink, never below a sliver while it holds anything.
 fn fill_width(width: f32, share: f32) -> f32 {
@@ -66,6 +73,39 @@ pub(crate) fn draw_bars(skin: &ClaySkin, bars: &[Bar]) {
         }
         if let Some(ailment) = bar.ailment {
             draw_piece(skin, bead_of(ailment), bar.bead(), 1.0);
+        }
+    }
+}
+
+/// The colour of the numbers of `tone`.
+const fn ink_of(palette: &Palette, tone: Tone) -> [u8; 3] {
+    match tone {
+        Tone::Blow => palette.cream,
+        Tone::Critical => palette.gold,
+        Tone::Bite(Ailment::Burn) => palette.red,
+        Tone::Bite(Ailment::Venom | Ailment::Daze) => palette.leaf,
+    }
+}
+
+/// Paints the damage the raiders took, each number in the air over its raider.
+pub(crate) fn draw_numbers(skin: &ClaySkin, numbers: &[Floating]) {
+    for one in numbers {
+        let tones = (
+            rgb(ink_of(&skin.palette, one.tone), 1.0),
+            rgb(skin.palette.ink, 1.0),
+            one.size * NUMBER_STROKE * one.scale,
+        );
+        let sized = (one.size, one.scale);
+        draw_stamp(skin, &one.text, one.middle, sized, tones);
+        if one.tone == Tone::Critical {
+            let size = one.size * CRITICAL_SHARE;
+            let middle = (
+                one.middle.0,
+                one.middle.1 - one.size * CRITICAL_OVER * one.scale,
+            );
+            let text = iso::i18n::tr("raid.critical");
+            let tones = (tones.0, tones.1, size * NUMBER_STROKE * one.scale);
+            draw_stamp(skin, &text, middle, (size, one.scale), tones);
         }
     }
 }

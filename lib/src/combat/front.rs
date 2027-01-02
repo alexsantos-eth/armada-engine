@@ -8,8 +8,10 @@ use super::build::Shelf;
 use super::feeling::Feeling;
 use super::fx::Fx;
 use super::helper_view::HelperViews;
+use super::jolts::Jolts;
 use super::menu::LevelMenu;
 use super::news::BuildNews;
+use super::numbers::{Floating, Numbers};
 use super::owned::OwnedHands;
 use super::placing::Placing;
 use super::raider_view::RaiderViews;
@@ -35,6 +37,11 @@ pub(crate) struct Front {
     /// Whether raids come at all: not in the editor nor in a scripted scene that asks for none.
     pub(crate) live: bool,
     pub(crate) views: RaiderViews,
+    /// The raiders just hit, white and shaking.
+    pub(crate) jolts: Jolts,
+    /// The damage in the air over them, and how it is laid out this frame.
+    pub(crate) numbers: Numbers,
+    pub(crate) floating: Vec<Floating>,
     pub(crate) helpers: HelperViews,
     /// What the fight throws into the air.
     pub(crate) fx: Fx,
@@ -78,6 +85,9 @@ impl Front {
             fight,
             live,
             views: RaiderViews::default(),
+            jolts: Jolts::default(),
+            numbers: Numbers::default(),
+            floating: Vec::new(),
             helpers: HelperViews::default(),
             fx: Fx::default(),
             toss: Toss::default(),
@@ -117,6 +127,8 @@ impl Front {
     pub(crate) fn advance(&mut self, elapsed_ms: f64) {
         self.xp_ms = (self.xp_ms - elapsed_ms).max(0.0);
         self.fx.advance(elapsed_ms);
+        self.jolts.advance(elapsed_ms);
+        self.numbers.advance(elapsed_ms);
         self.toss.advance(elapsed_ms);
         self.turrets.advance(self.fight.structures(), elapsed_ms);
         self.owned.advance(elapsed_ms);

@@ -35,7 +35,9 @@ lib/src/combat/blast*               | pr-explosions
 lib/src/combat/shatter*             | pr-explosions
 lib/src/combat/flare*               | pr-explosions pr-blows
 lib/src/combat/fx*                  | pr-explosions pr-blows
+lib/src/combat/jolts*               | pr-damage-numbers
 lib/src/combat/lumps*               | pr-blows
+lib/src/combat/numbers*             | pr-damage-numbers
 lib/src/effects/chunk*              | pr-explosions pr-blows
 lib/crates/iso/src/harvest/blast*   | pr-explosions
 lib/src/combat/placing*             | pr-raid-placing pr-free-building

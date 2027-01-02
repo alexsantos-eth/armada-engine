@@ -190,7 +190,7 @@ impl Hero {
         1.0 + 0.2 * f64::from(self.rank(Upgrade::Might))
     }
 
-    /// How likely a blow of its own is to land hard, from 0 to 1.
+    /// How much likelier a blow of its own is to be critical, from 0 to 1.
     pub fn eye(&self) -> f64 {
         0.08 * f64::from(self.rank(Upgrade::Eye))
     }

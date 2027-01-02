@@ -293,7 +293,7 @@
     },
     "eye": {
       "name": "Ojo certero",
-      "about": "A veces un golpe pega mucho más fuerte"
+      "about": "Tus golpes son críticos más a menudo"
     },
     "thorns": {
       "name": "Espinas",
@@ -477,6 +477,7 @@
     "nears": "La horda %{wave} se acerca",
     "king": "¡Llega el rey de la horda!",
     "cleared": "Horda %{wave} superada",
+    "critical": "Crítico",
     "fell": "Te derribaron. La horda volverá"
   },
   "ship": {

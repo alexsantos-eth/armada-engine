@@ -171,10 +171,23 @@ pub enum CombatEvent {
         cell: WorldCoord,
         radius: f64,
     },
-    /// A blow landed far harder than the rest.
-    LandedHard {
+    /// A blow took `damage` off the raider `id`, whether or not it beat it.
+    Damaged {
+        id: u64,
+        kind: RaiderKind,
         at: GridPoint,
         level: f64,
+        damage: f64,
+        critical: bool,
+    },
+    /// An ailment has taken `damage` whole points off the raider `id` since the last time.
+    Bitten {
+        id: u64,
+        kind: RaiderKind,
+        at: GridPoint,
+        level: f64,
+        damage: f64,
+        ailment: Ailment,
     },
     /// Lightning fell here.
     Lightning {
@@ -448,6 +461,16 @@ impl Combat {
         for raider in &mut self.raiders {
             raider.age(&map);
             raider.suffer();
+            if let Some((ailment, damage)) = raider.tell_bites() {
+                self.events.push(CombatEvent::Bitten {
+                    id: raider.id,
+                    kind: raider.kind,
+                    at: raider.at,
+                    level: raider.level,
+                    damage,
+                    ailment,
+                });
+            }
         }
         self.step_raids(catalog, &map, hero);
         self.step_raiders(catalog, &map, hero);

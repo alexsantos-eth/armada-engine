@@ -65,6 +65,8 @@ pub struct Raider {
     pub slow: (f64, u32),
     /// What burns, poisons or dazes it.
     pub ails: Ailments,
+    /// The last ailment that bit it and the health nobody was told of yet.
+    pub bitten: (Option<Ailment>, f64),
     /// Ticks until the circling balls of fire can hit it again.
     pub spun: u32,
     /// The shove of the last hit, spent over the next ticks.
@@ -126,6 +128,7 @@ impl Raider {
             hurt: 0,
             slow: (0.0, 0),
             ails: Ailments::default(),
+            bitten: (None, 0.0),
             spun: 0,
             shove: GridPoint { x: 0.0, y: 0.0 },
         }
@@ -214,11 +217,13 @@ impl Raider {
 
     /// Lets its ailments bite if it is time; tells whether that beat it.
     pub fn suffer(&mut self) -> bool {
+        let shown = self.ails.shown();
         let taken = self.ails.step();
         if taken <= 0.0 || !self.stands() {
             return false;
         }
         self.health -= taken;
+        self.bitten = (shown, self.bitten.1 + taken);
         if self.health > 0.0 {
             return false;
         }
@@ -228,6 +233,14 @@ impl Raider {
         };
         self.topple(ahead, 0.0);
         true
+    }
+
+    /// The whole points its ailments have taken since the last time, and the one that shows.
+    pub fn tell_bites(&mut self) -> Option<(Ailment, f64)> {
+        let whole = self.bitten.1.floor();
+        let ailment = self.bitten.0.filter(|_| whole >= 1.0)?;
+        self.bitten.1 -= whole;
+        Some((ailment, whole))
     }
 
     /// Slows it down by `share` of its speed for `ticks`; the strongest slow holds.

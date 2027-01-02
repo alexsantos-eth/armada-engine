@@ -55,7 +55,7 @@ fn a_magnet_calls_the_sparks_from_afar() {
 
 #[test]
 fn a_bomb_hits_everyone_in_sight() {
-    let mut combat = raid(&[], 4);
+    let mut combat = raid(&[], 8);
     while combat.nearest(HERE, BOMB_RADIUS, usize::MAX).len() < 3 {
         watch(&mut combat, 1);
     }
