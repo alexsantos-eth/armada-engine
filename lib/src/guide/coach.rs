@@ -102,7 +102,7 @@ impl Game {
             Lesson::Look => free && looks,
             Lesson::Place => {
                 let placing = self.combat.placing.as_ref();
-                placing.is_some_and(|placing| placing.leaving.is_some())
+                placing.is_some_and(|placing| placing.held.leaving.is_some())
             }
             Lesson::Owned => self.combat.owned.menu.is_some(),
             Lesson::Map => self.clay_hud.minimap_open,
@@ -126,7 +126,7 @@ impl Game {
         }
         if self.placing_shown() {
             let placing = self.combat.placing.as_ref();
-            return lesson == Lesson::Place && placing.is_some_and(|placing| placing.fits);
+            return lesson == Lesson::Place && placing.is_some_and(|placing| placing.held.fits);
         }
         match lesson {
             Lesson::Place | Lesson::Upgrades => false,

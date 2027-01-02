@@ -1,4 +1,4 @@
-use iso::building::{anchor_under, fits_by_hand, in_the_way, is_off, way_out};
+use iso::building::{PLACING, fits_by_hand, in_the_way};
 use iso::combat::{StructureKind, stood_blueprint};
 use iso::entities::{Entity, EntityBlueprint, get_shape_footprint};
 use iso::grid::WorldCoord;
@@ -8,89 +8,37 @@ use iso::player::physics::{PLAYER_MAX_CLIMB, can_stand_on};
 use iso::projection::{GridPoint, ProjectionConfig, project_block};
 use iso::scene_order::DrawKey;
 use iso::services::{AudioService, SoundEvent};
+use iso_engine::building::{Placing as Held, PlacingPlayer, PlacingStep};
+use iso_engine::game::GhostStyle;
 use macroquad::prelude::{Color, Rect, screen_height, screen_width};
 
 use super::plan::Plan;
-use super::session::{point_of, way_to};
+use super::session::point_of;
 use crate::assets::sprites::SpriteDraw;
 use crate::controls::{self, Action};
 use crate::game::Game;
 use crate::game::frame::FrameView;
 use crate::game::ground::ChunkGround;
 
-/// Milliseconds the player has to walk off a structure before it is given up.
-const LEAVES_MS: f64 = 2500.0;
 /// The sides of the button that builds and of the one that gives up, and the gaps around and between them.
 const PLACE_SIZE: f32 = 84.0;
 const CANCEL_SIZE: f32 = 56.0;
 const EDGE: f32 = 28.0;
 const BETWEEN: f32 = 16.0;
-/// Tiles towards the viewer the ghost sorts ahead, so the grass in front does not hide it.
-const GHOST_AHEAD: f64 = 0.45;
-/// The tint of the ghost of a structure where it fits and where it does not.
-const GHOST_TINT: Color = Color::new(1.0, 1.0, 1.0, 0.55);
-const TAKEN_TINT: Color = Color::new(1.0, 0.45, 0.38, 0.5);
+/// How what is being placed is shown.
+const GHOST: GhostStyle = GhostStyle::DEFAULT;
 /// The tint of what already stands where the ghost does not fit.
 pub(crate) const BLOCKER_TINT: Color = Color::new(1.0, 0.4, 0.34, 1.0);
 
 /// What the player is choosing a place for: it goes where they stand, and up once they walk off it.
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) struct Placing {
-    pub(crate) plan: Plan,
-    /// Its anchor, with the player in the middle of its cells.
-    pub(crate) cell: WorldCoord,
-    /// Whether it fits there and what its shelf needs stands nearby.
-    pub(crate) fits: bool,
+    /// The plan in hand, where it goes and the player getting off it.
+    pub(crate) held: Held<Plan>,
     /// The ids of what stands on its cells, while it does not fit.
     pub(crate) blockers: Vec<String>,
-    /// The way off its cells, once confirmed.
-    pub(crate) leaving: Option<Leaving>,
-    /// Whether more go down as the player walks, while the button is held.
-    pub(crate) laying: bool,
     /// Where the outline of each of its cells shows this frame.
     pub(crate) marks: Vec<Rect>,
-}
-
-/// How the player gets off the cells of what they confirmed.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub(crate) struct Leaving {
-    /// The cell they walk to on their own; `None` while they lay a line and walk it themselves.
-    pub(crate) to: Option<WorldCoord>,
-    /// Milliseconds left to get there.
-    pub(crate) left_ms: f64,
-}
-
-/// What walking off the cells of a structure comes to this frame.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub(crate) enum Exit {
-    /// They are off: it goes up.
-    Clear,
-    /// They still walk, this way if they do not steer.
-    Walks(Option<GridPoint>),
-    /// They cannot get out.
-    Stuck,
-}
-
-impl Leaving {
-    /// What it comes to for a player at `at` over `cell`, who steers or not, `elapsed_ms` later.
-    pub(crate) fn advance(
-        &mut self,
-        (at, steers): (GridPoint, bool),
-        (cell, size): (WorldCoord, (i32, i32)),
-        elapsed_ms: f64,
-    ) -> Exit {
-        if is_off(at, cell, size) {
-            return Exit::Clear;
-        }
-        let Some(to) = self.to.filter(|_| !steers) else {
-            return Exit::Walks(None);
-        };
-        self.left_ms -= elapsed_ms;
-        if self.left_ms <= 0.0 {
-            return Exit::Stuck;
-        }
-        Exit::Walks(Some(way_to(at, point_of(to))))
-    }
 }
 
 /// What a press on the buttons of a structure being placed asks for.
@@ -216,44 +164,47 @@ impl Game {
 
     /// Starts choosing a place for `plan`.
     pub(crate) fn start_placing(&mut self, plan: Plan) {
-        let cell = anchor_under(self.hero_point(), self.plan_size(&plan), None);
-        let mut placing = Placing {
-            plan,
-            cell,
-            fits: false,
-            blockers: Vec::new(),
-            leaving: None,
-            laying: false,
+        let held = self.take_in_hand(plan);
+        self.combat.placing = Some(Placing {
+            blockers: self.blockers_of(&held),
+            held,
             marks: Vec::new(),
-        };
-        self.check_placing(&mut placing);
-        self.combat.placing = Some(placing);
+        });
     }
 
-    /// Sees whether what is being placed can go up where it is.
-    fn check_placing(&self, placing: &mut Placing) {
-        placing.fits = self.plan_fits(&placing.plan, placing.cell)
-            && self.plan_allowed(&placing.plan, placing.cell);
-        placing.blockers = match self.plan_blueprint(&placing.plan, placing.cell) {
-            Some(blueprint) if !placing.fits => in_the_way(&self.manager, placing.cell, blueprint),
+    /// `plan` under the player.
+    fn take_in_hand(&self, plan: Plan) -> Held<Plan> {
+        let shape = (
+            self.plan_size(&plan),
+            plan.surface(&self.building).is_some(),
+        );
+        Held::new(&PLACING, plan, shape, self.hero_point(), |plan, cell| {
+            self.plan_goes(plan, cell)
+        })
+    }
+
+    /// Whether `plan` can go up on `cell`.
+    fn plan_goes(&self, plan: &Plan, cell: WorldCoord) -> bool {
+        self.plan_fits(plan, cell) && self.plan_allowed(plan, cell)
+    }
+
+    /// The ids of what stands where `held` goes, while it does not fit.
+    fn blockers_of(&self, held: &Held<Plan>) -> Vec<String> {
+        match self.plan_blueprint(&held.plan, held.cell) {
+            Some(blueprint) if !held.fits => in_the_way(&self.manager, held.cell, blueprint),
             _ => Vec::new(),
-        };
+        }
     }
 
-    /// The nearest cell beside what is being placed the player can walk out to.
-    fn exit_of(&self, placing: &Placing) -> Option<WorldCoord> {
+    /// The blocks up to the cell `to`, if the player can walk there.
+    fn climb_to(&self, to: WorldCoord) -> Option<i32> {
         let ground = ChunkGround {
             manager: &self.manager,
         };
         let stands = self.player.elevation;
-        let climb = |to: WorldCoord| {
-            let top = self.manager.column_at(to.x, to.y)?.elevation;
-            let climb = f64::from(top) - stands;
-            (climb.abs() <= PLAYER_MAX_CLIMB && can_stand_on(&ground, to.x, to.y, stands))
-                .then_some(climb.round() as i32)
-        };
-        let size = self.plan_size(&placing.plan);
-        way_out(self.hero_point(), placing.cell, size, climb)
+        let climb = f64::from(self.manager.column_at(to.x, to.y)?.elevation) - stands;
+        (climb.abs() <= PLAYER_MAX_CLIMB && can_stand_on(&ground, to.x, to.y, stands))
+            .then_some(climb.round() as i32)
     }
 
     /// Whether the button that builds is held down.
@@ -272,53 +223,44 @@ impl Game {
         let Some(mut placing) = self.combat.placing.take() else {
             return;
         };
-        let (at, size) = (self.hero_point(), self.plan_size(&placing.plan));
-        let lays = placing.laying && self.holds_place();
-        placing.leaving = placing.leaving.filter(|one| lays || one.to.is_some());
-        if let Some(leaving) = placing.leaving.as_mut() {
-            let steers = walk.x != 0.0 || walk.y != 0.0;
-            match leaving.advance((at, steers), (placing.cell, size), elapsed_ms) {
-                Exit::Clear => return self.raise_placing(placing),
-                Exit::Walks(way) => *walk = way.unwrap_or(*walk),
-                Exit::Stuck => {
-                    placing.leaving = None;
-                    let _ = self.refuse_build("build.no_room");
-                }
+        placing.held.size = self.plan_size(&placing.held.plan);
+        let player = PlacingPlayer {
+            at: self.hero_point(),
+            steers: walk.x != 0.0 || walk.y != 0.0,
+            holds: self.holds_place(),
+        };
+        let goes = |plan: &Plan, cell| self.plan_goes(plan, cell);
+        match placing.held.follow(&PLACING, player, elapsed_ms, goes) {
+            PlacingStep::Raises => return self.raise_placing(placing),
+            PlacingStep::Walks(way) => *walk = way,
+            PlacingStep::Waits => {}
+            PlacingStep::Stuck => {
+                let _ = self.refuse_build("build.no_room");
             }
-            self.combat.placing = Some(placing);
-            return;
         }
-        placing.laying = lays;
-        placing.cell = anchor_under(at, size, (!lays).then_some(placing.cell));
-        self.check_placing(&mut placing);
-        if lays && placing.fits {
-            if placing.plan.surface(&self.building).is_some() {
-                return self.raise_placing(placing);
-            }
-            placing.leaving = Some(Leaving {
-                to: None,
-                left_ms: LEAVES_MS,
-            });
-        }
+        placing.blockers = self.blockers_of(&placing.held);
         self.combat.placing = Some(placing);
     }
 
     /// Puts up what the player walked off and goes on with the next one, while they can pay for it.
     fn raise_placing(&mut self, mut placing: Placing) {
-        placing.leaving = None;
         let before = self.editor_step(&placing);
-        if self.can_pay(&placing.plan) && self.put_plan(&placing.plan, placing.cell) {
+        let (plan, cell) = (placing.held.plan.clone(), placing.held.cell);
+        let mut in_line = placing.held.laying;
+        if self.can_pay(&plan) && self.put_plan(&plan, cell) {
             if let (Some(session), Some(step)) = (self.maker.as_mut(), before) {
                 session.remember(step);
             }
-            self.pay_plan(&placing.plan);
+            self.pay_plan(&plan);
             self.celebrate_build();
-            placing.laying = placing.plan.runs_on(&self.building);
+            in_line = plan.runs_on(&self.building);
         } else {
             let _ = self.refuse_build("build.no_room");
         }
-        if self.plans_left(&placing.plan) > 0 {
-            self.check_placing(&mut placing);
+        placing.held.raised(in_line);
+        if self.plans_left(&plan) > 0 {
+            placing.held.fits = self.plan_goes(&plan, cell);
+            placing.blockers = self.blockers_of(&placing.held);
             self.combat.placing = Some(placing);
         }
     }
@@ -342,57 +284,49 @@ impl Game {
         match press {
             PlacePress::Cancel => {
                 self.audio.play(SoundEvent::InventoryClose);
-                if let (Plan::Free(_), Some(session)) = (&placing.plan, self.maker.as_mut()) {
+                if let (Plan::Free(_), Some(session)) = (&placing.held.plan, self.maker.as_mut()) {
                     session.put_down();
                 }
                 return;
             }
-            _ if placing.leaving.is_some() => {}
+            _ if placing.held.leaving.is_some() => {}
             PlacePress::Turn => {
-                self.turn_plan(&mut placing.plan);
-                let size = self.plan_size(&placing.plan);
-                placing.cell = anchor_under(self.hero_point(), size, None);
-                self.check_placing(&mut placing);
+                let (mut plan, laying) = (placing.held.plan, placing.held.laying);
+                self.turn_plan(&mut plan);
+                placing.held = self.take_in_hand(plan);
+                placing.held.laying = laying;
+                placing.blockers = self.blockers_of(&placing.held);
                 self.audio.play(SoundEvent::ItemDrop);
             }
-            PlacePress::Build => match self.confirm_placing(&placing) {
+            PlacePress::Build => match self.confirm_placing(&mut placing.held) {
                 Err(refusal) => {
                     let _ = self.refuse_build(&refusal);
                 }
-                Ok(None) => return self.raise_placing(placing),
-                Ok(leaving) => {
-                    self.audio.play(SoundEvent::ItemDrop);
-                    placing.leaving = leaving;
-                }
+                Ok(true) => return self.raise_placing(placing),
+                Ok(false) => self.audio.play(SoundEvent::ItemDrop),
             },
         }
         self.combat.placing = Some(placing);
     }
 
-    /// How the player leaves what is being placed, nothing for the ground they may stay on, or why it cannot go up.
-    fn confirm_placing(&self, placing: &Placing) -> Result<Option<Leaving>, String> {
-        if !self.can_pay(&placing.plan) {
+    /// Has the player leave what is being placed; tells whether it goes up at once, or why it cannot go up.
+    fn confirm_placing(&self, held: &mut Held<Plan>) -> Result<bool, String> {
+        if !self.can_pay(&held.plan) {
             return Err("build.short".to_owned());
         }
-        if !self.plan_allowed(&placing.plan, placing.cell) {
-            let group = placing.plan.listed(&self.building);
+        if !self.plan_allowed(&held.plan, held.cell) {
+            let group = held.plan.listed(&self.building);
             let needs = group.and_then(|(group, _)| group.needs.clone());
             return Err(format!("build.needs.{}", needs.unwrap_or_default()));
         }
-        if !self.plan_fits(&placing.plan, placing.cell) {
-            return Err("build.no_room".to_owned());
+        held.fits = self.plan_fits(&held.plan, held.cell);
+        let climb = |to| self.climb_to(to);
+        match held.confirm(&PLACING, self.hero_point(), climb) {
+            PlacingStep::Raises => Ok(true),
+            PlacingStep::Stuck if held.fits && matches!(held.plan, Plan::Free(_)) => Ok(true),
+            PlacingStep::Stuck => Err("build.no_room".to_owned()),
+            PlacingStep::Waits | PlacingStep::Walks(_) => Ok(false),
         }
-        if placing.plan.surface(&self.building).is_some() {
-            return Ok(None);
-        }
-        let to = match self.exit_of(placing) {
-            None if matches!(placing.plan, Plan::Free(_)) => return Ok(None),
-            exit => exit.ok_or("build.no_room")?,
-        };
-        Ok(Some(Leaving {
-            to: Some(to),
-            left_ms: LEAVES_MS,
-        }))
     }
 
     /// Whether the entity called `id` stands where what is being placed does not fit.
@@ -410,9 +344,10 @@ impl Game {
         let Some(placing) = self.combat.placing.as_ref() else {
             return;
         };
-        let (cell, fits, projection) = (placing.cell, placing.fits, view.projection);
+        let held = &placing.held;
+        let (cell, fits, projection) = (held.cell, held.fits, view.projection);
         let look = self
-            .plan_blueprint(&placing.plan, cell)
+            .plan_blueprint(&held.plan, cell)
             .map(|blueprint| (blueprint.asset.sprite.clone(), blueprint.shape.clone()));
         let Some(ground) = self
             .manager
@@ -424,7 +359,7 @@ impl Game {
         let cells = look
             .as_ref()
             .map_or_else(|| vec![cell], |(_, shape)| get_shape_footprint(cell, shape));
-        let built = (placing.laying && placing.leaving.is_none())
+        let built = (held.laying && held.leaving.is_none())
             || self.combat.fight.structure_at(cell).is_some();
         if let Some((sprite, _)) = look.filter(|_| !built) {
             self.push_ghost(&sprite, (&cells, ground), fits, projection);
@@ -465,10 +400,10 @@ impl Game {
         };
         let key = self.figure_draw_key(point_of(*front), f64::from(ground), projection.tile_height);
         let key = DrawKey {
-            depth: key.depth + GHOST_AHEAD * projection.tile_height,
+            depth: key.depth + GHOST.ahead * projection.tile_height,
             ..key
         };
-        let tint = if fits { GHOST_TINT } else { TAKEN_TINT };
+        let tint = if fits { GHOST.tint } else { GHOST.taken_tint };
         self.draws
             .push(SpriteDraw::tinted(key, texture, frame, layout, tint));
     }

@@ -364,7 +364,7 @@ pub(crate) fn draw_placing(
     (left, turns): (u32, bool),
     layout: &PlaceLayout,
 ) {
-    let cell = if placing.fits || placing.laying {
+    let cell = if placing.held.fits || placing.held.laying {
         "cell_free"
     } else {
         "cell_taken"
@@ -374,7 +374,7 @@ pub(crate) fn draw_placing(
     }
     let held = |rect: Rect| crate::game::shop::pointer_on(rect);
     let place = place_piece(
-        (placing.fits && left > 0 && placing.leaving.is_none()) || placing.laying,
+        (placing.held.fits && left > 0 && placing.held.leaving.is_none()) || placing.held.laying,
         held(layout.place),
     );
     draw_piece(skin, place, layout.place, 1.0);

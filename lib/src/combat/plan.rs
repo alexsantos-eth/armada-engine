@@ -48,7 +48,8 @@ impl Plan {
 
     /// How many looks there are to choose from.
     pub(crate) fn looks(&self, catalog: &BuildingCatalog) -> usize {
-        self.listed(catalog).map_or(1, |(_, entry)| entry.looks())
+        self.listed(catalog)
+            .map_or(1, |(_, entry)| entry.raises.looks())
     }
 
     /// Goes on to the next look.
@@ -62,7 +63,7 @@ impl Plan {
     /// The ground it lays, unless it raises something.
     pub(crate) fn surface(&self, catalog: &BuildingCatalog) -> Option<TerrainMaterial> {
         self.listed(catalog)
-            .and_then(|(_, entry)| match entry.raised {
+            .and_then(|(_, entry)| match entry.raises {
                 Raised::Surface(surface) => Some(surface),
                 Raised::Looks(_) | Raised::Tool(_) => None,
             })
@@ -105,7 +106,7 @@ impl Game {
             }
             Plan::Entry { look, .. } => {
                 let (_, entry) = plan.listed(&self.building)?;
-                self.blueprint(entry.look(*look)?)
+                self.blueprint(entry.raises.look(*look)?)
             }
             Plan::Free(id) => self.blueprint(id),
         }

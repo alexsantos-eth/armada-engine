@@ -159,7 +159,7 @@ fn face_of(entry: &BuildEntry, sprite_of: impl Fn(&str) -> Option<String>) -> St
     let ground = GROUND_FACES.iter().find(|(id, _)| *id == entry.id);
     ground
         .map(|(_, sprite)| (*sprite).to_owned())
-        .or_else(|| sprite_of(entry.look(0)?))
+        .or_else(|| sprite_of(entry.raises.look(0)?))
         .unwrap_or_default()
 }
 
@@ -181,13 +181,13 @@ pub(crate) fn entry_row(
     (sprite_of, carries): (impl Fn(&str) -> Option<String>, impl Fn(&str) -> bool),
 ) -> BuildRow {
     let cost = price_of(&entry.cost, cheap);
-    let looks = entry.looks();
+    let looks = entry.raises.looks();
     let tag = if looks > 1 {
         iso::i18n::tr_with("build.looks", &[("count", &looks.to_string())])
     } else {
         String::new()
     };
-    let tool = match &entry.raised {
+    let tool = match &entry.raises {
         Raised::Tool(tool) => Some(tool.clone()),
         _ => None,
     };
@@ -282,7 +282,7 @@ pub(crate) fn shelf_rows(
                     .filter(|entry| !hidden(&entry.id))
                     .count(),
             );
-            row.icon = group.entries.first().and_then(|entry| match &entry.raised {
+            row.icon = group.entries.first().and_then(|entry| match &entry.raises {
                 Raised::Tool(tool) => Some(tool.clone()),
                 _ => None,
             });

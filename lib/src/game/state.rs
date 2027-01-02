@@ -564,7 +564,7 @@ impl Game {
         let building_json = include_str!("../../data/building.json");
         let building = iso::building::parse_building(building_json, &items, &catalog)
             .expect("building content validates");
-        building.teach_dismantling(&mut items);
+        iso::building::teach_dismantling(&building, &mut items);
         let fight = saved_systems
             .as_ref()
             .and_then(|systems| iso::combat::saved_combat(systems, &combat_catalog, world_seed))
