@@ -123,7 +123,7 @@ fn a_village_of_the_shipped_field_is_a_grid_of_blocks_with_a_centre_homes_and_st
         .expect("the default terrain is valid");
     let field = iso::settlements::WorldSettlements::new(iso::terrain::WORLD_SEED, &catalog)
         .on_ground(ground);
-    let spacing = catalog.spacing;
+    let spacing = catalog.config.spacing;
     let mut checked = 0;
     for site in 0..12 {
         let Some(settlement) = (site * spacing..(site + 1) * spacing)
@@ -161,7 +161,11 @@ fn the_market_mixes_its_shops_and_other_blocks_are_rows_of_one_trade() {
     let entities = entities();
     let catalog = settlements();
     let market = zone(&catalog, "market");
-    assert!(!market.uniform);
+    let is_uniform = |id: &str| {
+        let place = catalog.zones.iter().position(|zone| zone.id == id);
+        catalog.config.zones[place.expect("shipped zone")].uniform
+    };
+    assert!(!is_uniform("market"));
     for shop in [
         "market_stall",
         "lumber_yard",
@@ -171,15 +175,15 @@ fn the_market_mixes_its_shops_and_other_blocks_are_rows_of_one_trade() {
     ] {
         assert!(market.profile.lot(index(&entities, shop)) > 0.0, "{shop}");
     }
-    assert!(zone(&catalog, "workshops").uniform);
-    assert!(zone(&catalog, "row").uniform);
-    assert!(!zone(&catalog, "residential").uniform);
+    assert!(is_uniform("workshops"));
+    assert!(is_uniform("row"));
+    assert!(!is_uniform("residential"));
 }
 
 #[test]
 fn villages_are_dense_enough_to_meet_one_every_few_chunks() {
     let catalog = settlements();
-    let area = f64::from(catalog.spacing * catalog.spacing) / catalog.chance;
+    let area = f64::from(catalog.config.spacing * catalog.config.spacing) / catalog.config.chance;
     let chunk = f64::from(iso::grid::CHUNK_SIZE * iso::grid::CHUNK_SIZE);
     assert!(
         area / chunk < 5.0,
@@ -209,7 +213,7 @@ fn the_wild_scatters_more_rocks_than_the_solver_alone_would() {
 
 #[test]
 fn the_shipped_grid_breaks_the_square_of_some_blocks() {
-    let shapes = settlements().layout.shapes;
+    let shapes = settlements().config.layout.shapes;
     assert!(shapes.notch > 0.0 && shapes.shrink > 0.0 && shapes.merge > 0.0);
     assert!(shapes.split > 0.0);
     assert!(shapes.notch + shapes.shrink + shapes.merge + shapes.split < 0.75);
@@ -232,7 +236,8 @@ fn the_verge_in_front_of_every_street_grows_only_low_decor() {
     let entities = entities();
     let catalog = settlements();
     let verge = catalog
-        .verge()
+        .config
+        .zone_of(iso::settlements::ZoneRole::Verge)
         .expect("the shipped content declares a verge");
     let profile = &catalog.zones[verge].profile;
     assert_eq!(profile.greens, 0.0);

@@ -2,13 +2,11 @@ use crate::entities::blueprint::EntityCatalog;
 use crate::entities::entity::{Entity, get_shape_footprint};
 use crate::entities::placement::{PlacementContext, find_placement};
 use crate::grid::{CellMap, SpatialIndex, WorldCoord, WorldRect};
-use crate::settlements::{Lot, WorldSettlements};
+use crate::settlements::{Lot, Picks, WorldSettlements};
 use crate::terrain::{TerrainColumn, derive_seed, noise::lattice_at};
 
 /// Label for the stream that picks the building every lot raises.
 const LOT_LABEL: &str = "settlements-lot-building";
-/// Step between the lattice rows one lot reads its retries from.
-const RETRY_STRIDE: i64 = 7_919;
 
 /// What the lots pass reads besides the terrain.
 #[derive(Clone, Copy)]
@@ -46,12 +44,14 @@ pub const MAX_SHOPS_PER_BLOCK: usize = 2;
 const DRESS_LABEL: &str = "settlements-plot-dressing";
 /// Label for the stream that picks which lots of a block may be shops.
 const SHOP_LABEL: &str = "settlements-shop-lots";
+/// Rows of noise from the pick of what dresses a column to whether it is dressed at all.
+const DRESS_ROWS: i64 = 23_757;
 /// Share of the free columns of a plot that get something.
 const DRESS_CHANCE: f64 = 0.85;
 
 /// Every lot of `lot`'s block and zone, whichever chunk the block straddles.
 fn lots_of_block(lot: &Lot, settlements: &WorldSettlements) -> Vec<Lot> {
-    let reach = 3 * settlements.catalog().layout.block + 2;
+    let reach = 3 * settlements.config().layout.block + 2;
     let area = WorldRect {
         min_x: lot.block.x,
         min_y: lot.block.y,
@@ -87,13 +87,8 @@ fn dress_plot(
     placed: &mut SpatialIndex<Entity>,
     content: LotsContent<'_>,
 ) -> Vec<Entity> {
-    let pool: Vec<(usize, f64)> = catalog
-        .entities
-        .iter()
-        .enumerate()
-        .map(|(index, _)| (index, content.settlements.catalog().plot(index)))
-        .filter(|(_, weight)| *weight > 0.0)
-        .collect();
+    let weights = content.settlements.catalog();
+    let pool = (0..catalog.entities.len()).map(|index| (index, weights.plot(index)));
     let stream = derive_seed(content.seed, DRESS_LABEL);
     let inside = |cell: &WorldCoord| {
         cell.x >= lot.anchor.x
@@ -101,38 +96,16 @@ fn dress_plot(
             && cell.y >= lot.anchor.y
             && cell.y < lot.anchor.y + lot.span
     };
-    let mut cells: Vec<WorldCoord> = (0..lot.span)
-        .flat_map(|dy| {
-            (0..lot.span).map(move |dx| WorldCoord {
-                x: lot.anchor.x + dx,
-                y: lot.anchor.y + dy,
-            })
-        })
-        .filter(|cell| !taken.contains(cell))
-        .collect();
+    let mut cells: Vec<WorldCoord> = lot.cells().filter(|cell| !taken.contains(cell)).collect();
     cells.sort_by_key(|cell| (cell.x + cell.y, cell.x));
     let mut dressed = Vec::new();
     for cell in cells {
         let (x, y) = (i64::from(cell.x), i64::from(cell.y));
-        if lattice_at(stream, x, y + 3 * RETRY_STRIDE) >= DRESS_CHANCE {
+        if lattice_at(stream, x, y + DRESS_ROWS) >= DRESS_CHANCE {
             continue;
         }
         let front = cell == lot.anchor;
-        let mut options = pool.clone();
-        let mut attempt = 0;
-        while !options.is_empty() {
-            let total: f64 = options.iter().map(|(_, weight)| weight).sum();
-            let mut roll = lattice_at(stream, x, y + attempt * RETRY_STRIDE) * total;
-            let mut pick = options.len() - 1;
-            for (slot, (_, weight)) in options.iter().enumerate() {
-                if roll < *weight {
-                    pick = slot;
-                    break;
-                }
-                roll -= weight;
-            }
-            let (index, _) = options.remove(pick);
-            attempt += 1;
+        for index in Picks::new(stream, cell, pool.clone()) {
             let blueprint = &catalog.entities[index];
             if front && blueprint.shape.height > 1 {
                 continue;
@@ -190,50 +163,23 @@ pub fn raise_lots(
     for lot in lots {
         let profile = content.settlements.profile_of(Some(lot.zone));
         let shop_allowed = may_be_shop(&lot, content.settlements, shop_stream);
-        let mut candidates: Vec<(usize, f64)> = catalog
+        let candidates = catalog
             .entities
             .iter()
             .enumerate()
-            .filter(|(index, blueprint)| {
-                blueprint.npc.is_none()
-                    && profile.lot(*index) > 0.0
-                    && (blueprint.id != SHOP || shop_allowed)
+            .filter(|(_, blueprint)| {
+                blueprint.npc.is_none() && (blueprint.id != SHOP || shop_allowed)
             })
-            .map(|(index, _)| (index, profile.lot(index)))
-            .filter(|(index, _)| lot.must != Some(*index))
-            .collect();
-        let mut must = lot.must;
-        let key = if content.settlements.catalog().zones[lot.zone].uniform {
+            .map(|(index, _)| (index, profile.lot(index)));
+        let key = if content.settlements.config().zones[lot.zone].uniform {
             lot.block
         } else {
             lot.anchor
         };
-        let mut attempt = 0;
-        while must.is_some() || !candidates.is_empty() {
-            let total: f64 = candidates.iter().map(|(_, weight)| weight).sum();
-            let mut roll = lattice_at(
-                stream,
-                i64::from(key.x),
-                i64::from(key.y) + attempt * RETRY_STRIDE,
-            ) * total;
-            let mut pick = candidates.len().saturating_sub(1);
-            for (slot, (_, weight)) in candidates.iter().enumerate() {
-                if roll < *weight {
-                    pick = slot;
-                    break;
-                }
-                roll -= weight;
-            }
-            let index = must.take().unwrap_or_else(|| candidates.remove(pick).0);
-            attempt += 1;
+        for index in Picks::new(stream, key, candidates).after(lot.must) {
             let blueprint = &catalog.entities[index];
-            let (nx, ny) = blueprint.shape.size();
-            if nx > lot.span || ny > lot.span {
+            let Some(anchor) = lot.back(blueprint.shape.size()) else {
                 continue;
-            }
-            let anchor = WorldCoord {
-                x: lot.anchor.x + lot.span - nx,
-                y: lot.anchor.y + lot.span - ny,
             };
             let mut context = PlacementContext::new(&columns_map, placed);
             let Some(placement) = find_placement(anchor, blueprint, &mut context, 0) else {

@@ -193,7 +193,7 @@ Today `basic` is drawn with the crab's sheets; the view machinery starts from th
 
 ### Villages and semantic zones
 
-The world does not scatter buildings: it gathers them in villages, and each village is a **grid of blocks cut by streets**, like a residential district. The domain `iso::settlements` is the layer prior to the WFC, and it is pure: it neither places anything nor touches the terrain, it only answers which zone covers a column, where the streets are and where each house goes.
+The world does not scatter buildings: it gathers them in villages, and each village is a **grid of blocks cut by streets**, like a residential district. The domain `iso::settlements` is the layer prior to the WFC, and it is pure: it neither places anything nor touches the terrain, it only answers which zone covers a column, where the streets are and where each house goes. The mechanism is in `iso_engine_core::settlements`; Armada keeps its content and what grows on each zone.
 
 The candidate sites form a grid of `spacing` columns (46 in today's content); each site hosts a village with probability `chance` (0.9), in the order of one every two and a half chunks before dropping the sites without dry land. Each village rolls its size (`layout.blocks`, from 3×3 to 5×5 blocks of `layout.block` = 5 columns, with streets of `layout.street` = 1) and is shifted inside its cell without ever leaving it: validation requires a `spacing` larger than the widest possible village with its margins, so resolving a column only means looking at the site of its own cell.
 
@@ -216,7 +216,7 @@ With the `greens` of each zone (`0` in the streets, highest in the parks) each h
 
 The field is a pure function of the seed and the absolute coordinates: it is not saved but computed again on load, and a chunk comes out the same alone as next to its neighbours. `ChunkManager::set_settlements` hands it to the streamer on start, with the biomes and the wfc catalog. The detail of the design and the profiles of each zone are in [SETTLEMENT-ZONES.md](SETTLEMENT-ZONES.md).
 
-Streets are paved before anything is placed: `iso::paths::pave` turns into road every earth column `WorldSettlements::streets_over` marks and lays the stairs of its climbs. As the layout is a function of the seed, a street crosses from one chunk to another without cuts. Then `connect_roads` joins whatever has `roadAccess`, but starts with every road already paved inside the network, so a village house, which already touches its street, draws nothing, and a stray building in the field (a boathouse) draws its branch to the nearest street of the chunk. By design, the `maxPerChunk` limits are per chunk (lots do not consult them), and a street that crosses a drop of more than one block does not bridge it.
+Streets are paved before anything is placed: `iso::paths::pave_with` turns into road every earth column `WorldSettlements::paving_over` marks and lays the stairs of its climbs. As the layout is a function of the seed, a street crosses from one chunk to another without cuts. Then `connect_roads` joins whatever has `roadAccess`, but starts with every road already paved inside the network, so a village house, which already touches its street, draws nothing, and a stray building in the field (a boathouse) draws its branch to the nearest street of the chunk. By design, the `maxPerChunk` limits are per chunk (lots do not consult them), and a street that crosses a drop of more than one block does not bridge it.
 
 ### Biomes
 

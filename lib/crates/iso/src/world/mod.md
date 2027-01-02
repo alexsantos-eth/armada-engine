@@ -22,7 +22,8 @@ The archive, the save format, its parser and the seed kept in a save are the eng
 Each `step` of `PlacementTask` is a bounded unit of work. In order:
 
 1. The lakes of the snowy biomes freeze, outside the settlements; the bare earth of the blocks turns into grass, so that
-   their houses rise all the same; streets and roads between settlements are paved.
+   their houses rise all the same; streets and roads between settlements are paved
+   (`WorldSettlements::paving_over`), with no road over bare earth.
 2. The passes of `entities::PlacementPass`: biome trees, lots, wfc and greenery.
 3. Roads join the entities with `roadAccess`, what lost its footing is evicted and the decor is scattered.
 

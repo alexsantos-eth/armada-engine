@@ -12,7 +12,6 @@ use crate::entities::{
 };
 use crate::grid::WorldCoord;
 use crate::paths::{PATH_STEPS, RoadConnector, connect_roads_with, pave_with};
-use crate::settlements::WorldSettlements;
 use crate::terrain::{ROADS, TerrainColumn, TerrainMaterial, WORLD_SEED};
 
 /// Grows grass on the bare ground of every column `blocks` marks.
@@ -90,7 +89,9 @@ impl PlacementTask {
         }
         if let Some(settlements) = settlements {
             let _ = turf(&mut self.columns, &settlements.blocks_over(&coords));
-            let streets = streets(&self.columns, settlements, &coords);
+            let streets = settlements.paving_over(&self.columns, |column| {
+                column.surface != TerrainMaterial::Ground
+            });
             let _ = pave_with(ROADS, &mut self.columns, &streets);
         }
     }
@@ -143,31 +144,6 @@ fn content_of(growth: &Growth) -> PlacementContent<'_> {
         settlements: growth.settlements.as_ref(),
         seed: WORLD_SEED,
     }
-}
-
-/// The columns a street or a road between settlements runs over, widened where both sides are level.
-fn streets(
-    columns: &[TerrainColumn],
-    settlements: &WorldSettlements,
-    coords: &[WorldCoord],
-) -> Vec<bool> {
-    let roads = settlements.roads_over(coords);
-    let streets: Vec<bool> = settlements
-        .streets_over(coords)
-        .into_iter()
-        .zip(roads)
-        .zip(columns)
-        .map(|((street, road), column)| {
-            street || (road && column.surface != TerrainMaterial::Ground)
-        })
-        .collect();
-    let widenings =
-        crate::paths::level_widenings(columns, &streets, &settlements.widenings_over(coords));
-    streets
-        .into_iter()
-        .zip(widenings)
-        .map(|(street, widening)| street || widening)
-        .collect()
 }
 
 /// Materializes road blocks for every road-enabled entity in `columns`.

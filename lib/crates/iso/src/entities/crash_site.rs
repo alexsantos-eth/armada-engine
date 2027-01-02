@@ -12,7 +12,7 @@ pub const CRASHED_SHIP: &str = "crashed_ship";
 /// The column the player spawns by in the world of `settlements`: the end of a road.
 pub fn spawn_centre(settlements: Option<&WorldSettlements>) -> WorldCoord {
     settlements
-        .and_then(WorldSettlements::spawn_gate)
+        .and_then(|settlements| settlements.start())
         .unwrap_or(SPAWN_CENTRE)
 }
 
