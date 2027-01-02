@@ -4,7 +4,7 @@ use macroquad::prelude::*;
 use super::draw::{draw_piece, rgb, sunk};
 use super::skin::ClaySkin;
 use super::text::{Align, draw_text_in};
-use crate::controls::{Button, ControlsLayout, ControlsMenu, current};
+use crate::controls::{ControlsLayout, ControlsMenu, current, label_of};
 
 /// The size of the title, of the names and hints, of the buttons at the bottom and of the keys.
 const TITLE: f32 = 28.0;
@@ -73,7 +73,7 @@ pub(crate) fn draw_controls(skin: &ClaySkin, menu: &ControlsMenu) {
             let text = if waits {
                 tr("controls.press")
             } else {
-                button.map_or_else(|| tr("controls.none"), Button::label)
+                button.map_or_else(|| tr("controls.none"), label_of)
             };
             draw_key(skin, row.slots[slot], waits, (&text, KEY));
         }

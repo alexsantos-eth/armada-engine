@@ -1,9 +1,9 @@
 use std::collections::HashSet;
 
+use iso_engine::input::{Action as _, Button};
 use macroquad::prelude::KeyCode;
 
-use super::{Action, LISTED};
-use crate::controls::Button;
+use super::{Action, Bindings, LISTED};
 
 #[test]
 fn every_listed_action_has_its_own_id_a_name_and_a_key() {
@@ -35,4 +35,31 @@ fn a_number_picks_the_card_at_its_place() {
     assert_eq!(Action::Pick(9).defaults(), [None, None]);
     assert_eq!(Action::Pick(0).id(), None);
     assert_eq!(Action::Pick(0).name(), "");
+}
+
+#[test]
+fn the_game_opens_with_the_keys_it_always_had() {
+    let bindings = Bindings::default();
+    let asks = |action, code| bindings.any(action, |button| button == Button::Key(code));
+    assert!(asks(Action::MoveUp, KeyCode::W) && asks(Action::MoveUp, KeyCode::Up));
+    assert!(asks(Action::Run, KeyCode::LeftShift) && asks(Action::Run, KeyCode::RightShift));
+    assert!(asks(Action::Jump, KeyCode::Space));
+    assert!(asks(Action::Gather, KeyCode::E));
+    assert!(asks(Action::Back, KeyCode::Escape));
+    assert!(!asks(Action::Gather, KeyCode::Space));
+}
+
+#[test]
+fn what_players_saved_before_the_engine_read_it_still_opens() {
+    let text = r#"{"schemaVersion":1,"keyboard":{"jump":["Space","Kp0"],"gather":["F",null],"map":[null,null]}}"#;
+    let bindings = Bindings::from_json(text).expect("it is read");
+    let keys = |action| {
+        bindings
+            .buttons(action)
+            .map(|button| button.map(Button::id).unwrap_or_default())
+    };
+    assert_eq!(keys(Action::Jump), ["Space", "Kp0"]);
+    assert_eq!(keys(Action::Gather), ["F", ""]);
+    assert_eq!(keys(Action::Map), ["", ""]);
+    assert_eq!(keys(Action::MoveUp), ["W", "Up"]);
 }

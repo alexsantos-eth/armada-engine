@@ -1,6 +1,8 @@
+use iso_engine::input::{Button, Slots};
 use macroquad::prelude::KeyCode;
 
-use super::button::Button;
+/// Which buttons ask for which action.
+pub(crate) type Bindings = iso_engine::input::Bindings<Action>;
 
 /// Something the player can ask for, whatever device they ask it with.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -72,8 +74,18 @@ const DIGITS: [KeyCode; 9] = [
 ];
 
 impl Action {
-    /// The name a listed action is saved and translated under; `None` for a fixed one.
-    pub(crate) const fn id(self) -> Option<&'static str> {
+    /// What it is called in the settings.
+    pub(crate) fn name(self) -> String {
+        iso_engine::input::Action::id(self)
+            .map(|id| iso::i18n::tr(&format!("controls.action.{id}")))
+            .unwrap_or_default()
+    }
+}
+
+impl iso_engine::input::Action for Action {
+    const LISTED: &'static [Self] = &LISTED;
+
+    fn id(self) -> Option<&'static str> {
         Some(match self {
             Self::MoveUp => "move_up",
             Self::MoveDown => "move_down",
@@ -95,15 +107,7 @@ impl Action {
         })
     }
 
-    /// What it is called in the settings.
-    pub(crate) fn name(self) -> String {
-        self.id()
-            .map(|id| iso::i18n::tr(&format!("controls.action.{id}")))
-            .unwrap_or_default()
-    }
-
-    /// The keys that ask for it until the player says otherwise.
-    pub(crate) fn defaults(self) -> [Option<Button>; 2] {
+    fn defaults(self) -> Slots {
         let keys = match self {
             Self::MoveUp => [Some(KeyCode::W), Some(KeyCode::Up)],
             Self::MoveDown => [Some(KeyCode::S), Some(KeyCode::Down)],

@@ -1,8 +1,10 @@
 use iso::space::ShipInput;
+use iso_engine::input::{StickStyle, read_touches, screen_rect};
+use iso_engine::touch::{StickView, TouchControls};
 use macroquad::prelude::*;
 
 use crate::controls::{self, Action};
-use crate::touch::{RawTouch, RawTouchPhase, TouchControls, coarse_pointer};
+use crate::touch::{coarse_pointer, touch_controls};
 use crate::ui::SpaceLayout;
 
 /// How much of the stick's travel counts as full turn: less than the whole, so the thumb need not reach the rim.
@@ -68,16 +70,6 @@ fn held_keys() -> Keys {
     }
 }
 
-const fn touch_phase(phase: TouchPhase) -> RawTouchPhase {
-    match phase {
-        TouchPhase::Started => RawTouchPhase::Started,
-        TouchPhase::Stationary => RawTouchPhase::Stationary,
-        TouchPhase::Moved => RawTouchPhase::Moved,
-        TouchPhase::Ended => RawTouchPhase::Ended,
-        TouchPhase::Cancelled => RawTouchPhase::Cancelled,
-    }
-}
-
 /// Whether the mouse or a finger is down on the action button.
 pub(crate) fn button_held(layout: &SpaceLayout) -> bool {
     let (mx, my) = mouse_position();
@@ -106,14 +98,14 @@ pub(crate) struct SpaceInput {
 impl SpaceInput {
     pub(crate) fn new() -> Self {
         Self {
-            touch: TouchControls::new(coarse_pointer()),
+            touch: touch_controls(coarse_pointer()),
         }
     }
 
     /// Input as on a phone (`true`) or a desktop (`false`), for scripted runs.
     pub(crate) fn with_touch(touch: bool) -> Self {
         Self {
-            touch: TouchControls::new(touch),
+            touch: touch_controls(touch),
         }
     }
 
@@ -124,19 +116,16 @@ impl SpaceInput {
 
     /// This frame's controls; `button` is the action button when the HUD offers one.
     pub(crate) fn poll(&mut self, button: Option<&SpaceLayout>) -> Controls {
-        self.touch
-            .set_ui_blocks(button.map(|layout| layout.action).into_iter().collect());
-        let raw: Vec<RawTouch> = touches()
-            .iter()
-            .map(|touch| RawTouch {
-                id: touch.id,
-                phase: touch_phase(touch.phase),
-                x: touch.position.x,
-                y: touch.position.y,
-            })
-            .collect();
+        self.touch.set_blocks(
+            button
+                .map(|layout| screen_rect(layout.action))
+                .into_iter()
+                .collect(),
+        );
         let (width, height) = (screen_width(), screen_height());
-        let frame = self.touch.update(width, height, &raw, get_time() * 1000.0);
+        let frame = self
+            .touch
+            .update(width, height, &read_touches(), get_time() * 1000.0);
         let stick = if frame.magnitude > 0.0 {
             let view = self.touch.view(width, height);
             stick_ship(
@@ -156,13 +145,13 @@ impl SpaceInput {
     }
 
     /// The stick as it is drawn this frame.
-    pub(crate) fn stick_view(&self) -> crate::touch::StickView {
+    pub(crate) fn stick_view(&self) -> StickView {
         self.touch.view(screen_width(), screen_height())
     }
 
     /// Paints the plain stick while a finger drives it, when the kit is not loaded.
     pub(crate) fn draw(&self) {
-        self.touch.draw();
+        StickStyle::DEFAULT.draw(&self.stick_view());
     }
 }
 

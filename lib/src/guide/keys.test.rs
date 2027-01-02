@@ -1,4 +1,5 @@
 use iso::guide::LESSONS;
+use iso_engine::input::Action as _;
 
 use super::*;
 
@@ -8,7 +9,7 @@ const FOOT: (f32, f32) = (600.0, 660.0);
 /// What is printed on the main key of `action` by default.
 fn label(action: Action) -> String {
     action.defaults()[0]
-        .map(|key| key.label())
+        .map(crate::controls::label_of)
         .unwrap_or_default()
 }
 

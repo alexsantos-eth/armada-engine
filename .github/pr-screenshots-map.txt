@@ -72,7 +72,6 @@ lib/crates/iso/src/player/*         | pr-player-focus pr-smear-frames pr-swim
 lib/assets/player*/*                | pr-player-focus pr-smear-frames pr-chop-tools
 lib/src/touch/*                     | pr-spawn-close
 lib/crates/iso/src/camera/*         | pr-player-focus pr-intro-open
-lib/src/game/camera_rig*            | pr-player-focus pr-intro-open
 lib/src/game/intro*                 | pr-intro-open pr-intro-wide
 lib/src/game/mode_choice*           | pr-loading-modes
 lib/src/game/mode_choice*           | pr-paused-menu pr-paused-linked pr-sign-in

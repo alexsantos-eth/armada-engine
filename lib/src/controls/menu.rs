@@ -1,8 +1,7 @@
+use iso_engine::input::Button;
 use macroquad::prelude::{KeyCode, Rect, get_last_key_pressed, vec2};
 
-use super::action::{Action, LISTED};
-use super::bindings::Bindings;
-use super::button::Button;
+use super::action::{Action, Bindings, LISTED};
 
 /// The widest the panel grows with one column of actions and with two.
 const PANEL_WIDTHS: [f32; 2] = [460.0, 860.0];
@@ -191,7 +190,7 @@ impl ControlsMenu {
             let edit = match key {
                 KeyCode::Escape => None,
                 KeyCode::Backspace => Some(Edit::Clear(action, slot)),
-                key => Some(Edit::Bind(action, slot, Button::of_key(key)?)),
+                key => Some(Edit::Bind(action, slot, Bindings::button_of(key)?)),
             };
             self.waiting = None;
             return edit;

@@ -1,4 +1,5 @@
 use iso::services::AudioService;
+use iso_engine::input::StickStyle;
 use iso_engine::lights::{Lamp, LampConfig, LightView};
 use iso_engine::perf::FrameSample;
 use iso_engine::presentation::{BlurFade, FrameLook, GradeTransition};
@@ -554,7 +555,7 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
                     stick_tool.as_deref(),
                     game.clay_hud.clock_ms,
                 ),
-                None => game.touch.draw(),
+                None => StickStyle::DEFAULT.draw(&game.touch.view(width, height)),
             }
         }
 

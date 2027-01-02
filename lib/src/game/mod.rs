@@ -1,4 +1,3 @@
-mod camera_rig;
 pub(crate) mod config;
 pub(crate) mod frame;
 pub(crate) mod ground;

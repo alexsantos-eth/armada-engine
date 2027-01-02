@@ -1,9 +1,5 @@
-mod controls;
-mod layout;
+mod config;
 mod platform;
-mod stick;
 
-pub(crate) use controls::{CameraGesture, RawTouch, RawTouchPhase, StickView, TouchControls};
-pub(crate) use layout::TouchLayout;
+pub(crate) use config::{TOUCH, touch_controls};
 pub(crate) use platform::{audio_unlocked, coarse_pointer, loading_done, open_maker};
-pub(crate) use stick::RUN_THRESHOLD;

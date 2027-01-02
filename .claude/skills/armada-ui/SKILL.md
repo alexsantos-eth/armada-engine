@@ -54,7 +54,7 @@ the domain or the client, follow `armada-engine-dev` as well; this skill rules o
   writes on the HUD.
 - **Touch**: with the touch controls visible there is no action button; the floating joystick
   (`src/touch/`) is drawn with the `stick_*` pieces (`draw_clay_stick`). Touch positions
-  live in `src/touch/layout.rs` and the HUD's in `src/ui/layout.rs`; change both together.
+  live in `TOUCH` (`src/touch/config.rs`, the engine's `TouchConfig`) and the HUD's in `src/ui/layout.rs`; change both together.
 - `content/ui/` is regenerated with the script, **never by hand**. The export scripts overwrite,
   they do not delete (`rm -rf`/recursive `fs.rmSync` are blocked in some environments).
 
@@ -105,7 +105,7 @@ restore it with `git checkout content/ui/<piece>.png` so as not to dirty the cha
 
 1. Add the piece to `REQUIRED_PIECES` (`src/ui/skin.rs`): the test
    `the_committed_manifest_has_every_piece_the_hud_draws` fails until the export brings it.
-2. **Where**: pure geometry in `layout.rs` (or `src/touch/layout.rs`), tested.
+2. **Where**: pure geometry in `layout.rs` (or `TOUCH` in `src/touch/config.rs`), tested.
 3. **How it moves**: curves in `motion.rs`, state in `hud.rs`, both pure and tested.
 4. **What it shows**: the data arrives in `UiFrame`/`UiGain` (`frame.rs`), which
    `harvest::hud_frame` builds from the game; a new datum is added there, tested.

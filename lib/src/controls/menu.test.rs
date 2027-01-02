@@ -1,8 +1,9 @@
+use iso_engine::input::Button;
 use macroquad::prelude::{KeyCode, Rect};
 
 use super::{ControlsLayout, ControlsMenu, Edit, Gesture, Spot};
+use crate::controls::Action;
 use crate::controls::action::LISTED;
-use crate::controls::{Action, Button};
 
 /// The screens the settings have to fit in.
 const SCREENS: [(f32, f32); 4] = [

@@ -1,6 +1,6 @@
 [package]
 name = "iso-core"
-version = "0.198.13"
+version = "0.198.14"
 edition = "2024"
 default-run = "iso-core"
 autobins = false
