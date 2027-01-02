@@ -147,7 +147,7 @@ Build to WebAssembly and serve the result:
 
 ```sh
 scripts/build-web.sh
-python3 -m http.server 8765 --bind 127.0.0.1 --directory dist
+PYTHONPATH=../engine/tools python3 -m iso_web serve dist --port 8765
 ```
 
 The site has three routes served from the root of the domain:
@@ -156,17 +156,17 @@ The site has three routes served from the root of the domain:
 - `http://127.0.0.1:8765/maker` — the world editor: a flat chunk and a panel of tools to build it (see [Edit a world](#edit-a-world)).
 - `http://127.0.0.1:8765/ui/` — the catalog of the UI kit (clay and comic) the HUD is painted with: an interactive sample and every component. The game loads no HTML: the kit is exported to sprites (`node scripts/export-ui.cjs` → `content/ui/`) and Macroquad draws them natively and on the web. Guide in [`docs/UI-KIT.md`](docs/UI-KIT.md); item and tool icons are cut and outlined with `python3 scripts/build-ui-icons.py`.
 
-`build-web.sh` publishes all three: the page `web/index.html` in `dist/index.html` and identical copies in `dist/maker/index.html` and `dist/space/index.html` (a trailing slash works the same). The page uses `<base href="/">`, so the three routes load the same `.wasm` and the same `content/` from the root; that is why the site has to be served from the root of the domain —as Cloudflare does— and not from a subdirectory. The WASM client reads the route through the `iso_route_path` import (the same FFI pattern as local storage); the native build has no route and takes it from its arguments (`--maker`, `--space`; without them, the game, like the root). The server has to serve `dist/` from the root, because the page loads `iso-core.wasm`, `adapter.js` and
+`build-web.sh` puts the site together with the engine's `iso_web`, as `site.json` says (guide in [Publishing a game](../engine/docs/DEPLOYMENT.md)), and publishes all three: the page `web/index.html` in `dist/index.html` and identical copies in `dist/maker/index.html` and `dist/space/index.html` (a trailing slash works the same). The page uses `<base href="/">`, so the three routes load the same `.wasm` and the same `content/` from the root; that is why the site has to be served from the root of the domain —as Cloudflare does— and not from a subdirectory. The WASM client reads the route through the `iso_route_path` import (the same FFI pattern as local storage); the native build has no route and takes it from its arguments (`--maker`, `--space`; without them, the game, like the root). The server has to serve `dist/` from the root, because the page loads `iso-core.wasm`, `adapter.js` and
 `content/` from the root of the site; do not open the HTML with `file://`. On localhost the page adds
 a parameter to the WASM's URL so that a reload always brings the latest build.
 
 **Loading screen and opening shot.** While the `.wasm` and the artwork download, the game shows its loading screen (a message and a bar at the bottom). When the whole download ends, the client calls the `iso_loading_done` import and shows "Tap to start": only a later touch counts (`web/index.html` records it and `iso_audio_unlocked` asks for it together with the page's audio). With that touch the opening shot comes in (`game/intro.rs`): the loaded world fades in from the loading image of the planet while the camera starts far away and slowly moves closer to the default zoom, without HUD or controls (2 s; a touch speeds it up). It adds no downloads. The native build shows it too, without the touch step.
 
-**Installable PWA.** The page declares `manifest.json` (name "Yorch Adventure", `standalone` mode, colours `#122034`) with the icons in `web/icons/` (192, 512, maskable 512 and `apple-touch-icon` 180), generated from `packaging/icon-player.png` with Pillow. `sw.js` keeps the game's files in a single cache (`iso-files`) under the key `<path>?h=<hash>`: `build-web.sh` writes `asset-hashes.json` with the hash of each file and, after a deployment, a returning player only downloads the files whose hash changed (the others come from the cache without touching the network, and the obsolete ones are deleted). The page, `sw.js`, `manifest.json` and `asset-hashes.json` itself are never cached. Locally there is no `asset-hashes.json` and nothing is cached.
+**Installable PWA.** The page declares `manifest.json` (name "Yorch Adventure", `standalone` mode, colours `#122034`) with the icons in `web/icons/` (192, 512, maskable 512 and `apple-touch-icon` 180), generated from `packaging/icon-player.png` with Pillow. `sw.js`, which is the engine's, keeps the game's files in a single cache (`iso-files`) under the key `<path>?h=<hash>`: `iso_web` writes `asset-hashes.json` with the hash of each file and, after a deployment, a returning player only downloads the files whose hash changed (the others come from the cache without touching the network, and the obsolete ones are deleted). The page, `sw.js`, `manifest.json` and `asset-hashes.json` itself are never cached. On your computer it works the same, and a new build changes the hash of its `.wasm`.
 
 `scripts/build-web.sh [directory]` (`dist/` by default, ignored by git) installs the toolchain
 pinned by `rust-toolchain.toml` with its `wasm32-unknown-unknown` target, runs
-`cargo build --release --locked --target wasm32-unknown-unknown --bin iso-core`, and copies to the
+`cargo build --release --locked --target wasm32-unknown-unknown --bin iso-core`, and puts in the
 output directory the page `web/index.html` (also as `maker/index.html` and `space/index.html`), its
 `adapter.js` (the FFI imports and the start of the `.wasm`), `content/` and the `.wasm`. It only builds the client's binary: `remeasure_atlas`
 is a native tool. The page has a `viewport` that turns pinch zoom off and `touch-action: none` on the canvas: on iOS Safari that keeps WebKit from recognising gestures per touch —a pause of the main thread per touch that read as lost frames—.
@@ -224,13 +224,13 @@ like a hitch, and that is the job of the pieces `adapter.js` adds to the loop:
 
 The `wrangler.jsonc` at the root is the only site that is published (a Cloudflare Worker that serves `lib/dist`
 as static assets), and `.github/workflows/deploy-cloudflare.yml` deploys it after running
-`bash scripts/build-web.sh dist`. It does not need Node to build —cargo's first run installs the toolchain from
+`bash scripts/build-web.sh dist`. It needs a plain `python3` and no Node to build —cargo's first run installs the toolchain from
 `rust-toolchain.toml`, and `lib/` has no `package.json` or
 lockfile, so no JS dependency is installed—; `wrangler` only uploads the result.
 The toolchain, `~/.cargo/registry` and `lib/target` stay cached. The client is self-contained: it neither reads nor writes anything outside
 `lib/`; the source sprites live in `assets/` and the contract fixture in `crates/iso/tests/`.
 
-The deployment does **not** regenerate the atlas: that needs Python, so
+The deployment does **not** regenerate the atlas: that needs Pillow and NumPy, so
 `content/` is committed and `build-web.sh` only copies it. If you changed a sprite in `assets/`, regenerate the atlas and commit it before deploying:
 
 ```sh

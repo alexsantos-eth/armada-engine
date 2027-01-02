@@ -1,21 +1,20 @@
-# Which scenes a pull request gets screenshots for, by the code it changes.
+# Which scenes a pull request gets screenshots for, by the code it changes. The engine's iso_ci reads it: the format is in
+# engine/docs/DEPLOYMENT.md.
 #
-# One rule per line:   <path glob> | <scene glob> [<scene glob> ...]
-#
-# - The path glob is matched (bash `[[ == ]]`, `*` also crosses `/`) against each changed file,
-#   relative to the repo root. Every rule that matches adds its scenes: the result is the union.
-# - A scene glob is a name under lib/scenes/ without `.json` (`pr-ship-*` works).
+# - `<path glob> | <scene glob> [<scene glob> ...]`: every rule that matches a changed file adds its scenes. `*` also
+#   crosses `/`, and a scene is a name under lib/scenes/ without `.json` (`pr-ship-*` works).
 # - A scene the PR adds or changes always runs, whatever this file says.
-# - A change under lib/ that no rule matches runs the `default` scenes below.
-# - Changes that need no game (docs, tests, scripts, packaging, lockfile) are listed as `ignore`
-#   and run nothing; a PR with only those gets no screenshots at all.
-#
-# Directives:
-#   ignore  | <path glob>       the file never triggers a screenshot run
-#   default | <scene glob> ...  what runs for a code change no rule covers (keep it tiny)
+# - `default` runs for a change under lib/ that no rule covers (keep it tiny).
+# - `ignore` is for changes that need no game (docs, tests, scripts, packaging, lockfile): a PR with only those gets no
+#   screenshots at all.
 #
 # When a new feature or scene lands, add its rule here so later PRs that touch the same code
 # get its shots.
+
+scenes  | lib/scenes
+watch   | lib/*
+watch   | engine
+watch   | .github/*pr-screenshots*
 
 ignore  | lib/docs/*
 ignore  | lib/reference/*
@@ -23,6 +22,7 @@ ignore  | lib/packaging/*
 ignore  | lib/README.md
 ignore  | lib/Cargo.lock
 ignore  | lib/scripts/*
+ignore  | lib/site.json
 ignore  | lib/rust-toolchain.toml
 ignore  | lib/data/locales/*
 ignore  | *.md
