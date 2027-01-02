@@ -3,7 +3,7 @@
 #
 #   python3 artifacts/vox/rabbit/rabbit.py             writes the sheets' sidecars (.json)
 #   python3 artifacts/vox/rabbit/rabbit.py --render    …and renders the sheets with Blender (the `bpy` module)
-#   python3 artifacts/vox/rabbit/rabbit.py --preview   …renders one facing (south-east) of every pose
+#   python3 artifacts/vox/rabbit/rabbit.py --preview   …renders two facings (south-east and east) of every pose
 #                                                      into lib/target/rabbit-preview.png, to judge the model
 #
 # The rabbit is built from rounded boxes like every kit piece (vox_prefabs.box), in the palette of
@@ -21,10 +21,9 @@
 #   jump  5 poses   takeoff, rise, apex, fall, landing: the bigger hop the game lifts off the
 #                   ground now and then (the client's jump phases, in the player's order)
 #
-# Out: lib/assets/rabbit/{idle,walk,jump}.png (the rendered sheets, cut into cells by
-# lib/scripts/rasterize.py) and lib/assets/rabbit/{idle,walk,jump}.json (their sidecars). Rebuild
+# Out: lib/assets/rabbit/{idle,walk,jump}.png (the rendered sheets, cut into cells
+# by the packer) and lib/assets/rabbit/{idle,walk,jump}.json (their sidecars). Rebuild
 # the atlas afterwards (lib/scripts/build-atlas.sh) and recompile the game.
-import json
 import math
 import os
 import sys
@@ -33,25 +32,21 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 CLAY = os.path.join(HERE, "..", "clay")
 sys.path.insert(0, CLAY)
 
+import clay  # noqa: E402
+from iso_assets.template import FACINGS  # noqa: E402
+from iso_assets.tree import write_grid  # noqa: E402
 from vox_prefabs import FUR, PINK, SOOT, WHITE, box  # noqa: E402
 
 ROOT = os.path.normpath(os.path.join(HERE, "..", "..", ".."))
-SIDECARS = os.path.join(ROOT, "lib", "assets", "rabbit")
+ASSETS = os.path.join(ROOT, "lib", "assets")
 
 BELLY, EAR, EYE, GLINT = WHITE, PINK, SOOT, WHITE
-
-FACINGS = [
-    "east", "east-north-east", "north-east", "north-north-east", "north", "north-north-west",
-    "north-west", "west-north-west", "west", "west-south-west", "south-west", "south-south-west",
-    "south", "south-south-east", "south-east", "east-south-east",
-]
 
 # The cell of every pose on the 1x1x1 template canvas (1024 x 853, the foot at 512, 597), in
 # canvas pixels: x, y, width, height. Wide enough for the stretched body in every facing and
 # tall enough for the ears of a rabbit at the top of a sprite hop.
 CELL = (352, 357, 320, 300)
-# Rendered at half the canvas resolution: twice what the atlas keeps (320 px a tile).
-RENDER_PERCENT = 50
+# It is rendered at half the canvas resolution, twice what the atlas keeps (320 px a tile).
 SAMPLES = 48
 
 
@@ -139,112 +134,24 @@ def models():
     return {sheet: list(poses()) for sheet, poses in SHEETS.items()}
 
 
-def write_sidecar(sheet, frames):
-    os.makedirs(SIDECARS, exist_ok=True)
-    x, y, w, h = CELL
-    data = {
-        "frames": frames,
-        "gap": 0.0,
-        "cell": [float(x), float(y), float(w), float(h)],
-        "facings": FACINGS,
-    }
-    with open(os.path.join(SIDECARS, sheet + ".json"), "w", encoding="utf-8") as file:
-        json.dump(data, file, indent=2)
-        file.write("\n")
-
-
-def render_cells(boxes, rows, scratch, name, normals=False):
-    """Renders the pose `boxes` in the facings `rows`; returns the cell images in that order.
-    The cells are unlit, the colour of the fur with its ambient occlusion: the game lights them
-    from the normal map that `normals` renders instead (see vox_render.py)."""
-    import bpy
-
-    import mesh_lib
-    import vox_render as vr
-
-    x, y, w, h = CELL
-    bpy.ops.wm.read_factory_settings(use_empty=True)
-    mesh_lib.blender_object(mesh_lib.mesh_of(boxes), glow=mesh_lib.glows())
-    vr.setup_scene(1, 1, 1, SAMPLES)
-    scene = bpy.context.scene
-    width, height = scene.render.resolution_x, scene.render.resolution_y
-    scene.render.resolution_percentage = RENDER_PERCENT
-    scene.render.use_border = True
-    scene.render.use_crop_to_border = True
-    scene.render.border_min_x, scene.render.border_max_x = x / width, (x + w) / width
-    scene.render.border_min_y = 1 - (y + h) / height
-    scene.render.border_max_y = 1 - y / height
-    model = bpy.data.objects["model"]
-    if normals:
-        vr.show_normals(model)
-    cells = []
-    for row in rows:
-        # Facing `row` heads at row · 22.5° on the ground, counted from the screen's right
-        # towards its top; the model's +x heads that way once turned 45° more.
-        model.rotation_euler = (0, 0, math.radians(row * 22.5 + 45))
-        out = os.path.join(scratch, f"{name}_{row}.png")
-        scene.render.filepath = out
-        bpy.ops.render.render(write_still=True)
-        cells.append(out)
-    return cells
-
-
-def lay_out(columns, target):
-    """One image of `columns` (each a list of cell paths, top to bottom), side by side."""
-    from PIL import Image
-
-    first = Image.open(columns[0][0])
-    cw, ch = first.size
-    image = Image.new("RGBA", (cw * len(columns), ch * len(columns[0])))
-    for column, cells in enumerate(columns):
-        for row, cell in enumerate(cells):
-            image.paste(Image.open(cell).convert("RGBA").resize((cw, ch)), (column * cw, row * ch))
-    image.save(target)
-    return cw, ch
-
-
-def render(written):
-    """Renders every pose in every facing and lays the cells out as one sheet per animation."""
-    import tempfile
-
-    os.makedirs(SIDECARS, exist_ok=True)
-    scratch = tempfile.mkdtemp(prefix="rabbit-cells-")
-    for sheet, poses in written.items():
-        columns = []
-        for column, boxes in enumerate(poses):
-            columns.append(render_cells(boxes, range(len(FACINGS)), scratch, f"{sheet}_{column}"))
-            print(f"{sheet} pose {column}: {len(FACINGS)} facings", flush=True)
-        target = os.path.join(SIDECARS, f"{sheet}.png")
-        cw, ch = lay_out(columns, target)
-        print(f"ok {target}: {len(columns)} poses x {len(FACINGS)} facings, cell {cw} x {ch}")
-        maps = [render_cells(boxes, range(len(FACINGS)), scratch, f"{sheet}_{column}_n", normals=True)
-                for column, boxes in enumerate(poses)]
-        lay_out(maps, os.path.join(SIDECARS, f"{sheet}.normal.png"))
-        print(f"ok rabbit_{sheet}.normal.png", flush=True)
-
-
 def preview(written):
-    """Every pose of every sheet in one facing, side by side: a quick look at the model."""
-    import tempfile
-
-    scratch = tempfile.mkdtemp(prefix="rabbit-preview-")
-    south_east = FACINGS.index("south-east")
-    columns = [render_cells(boxes, [south_east, FACINGS.index("east")], scratch, f"{sheet}_{n}")
-               for sheet, poses in written.items() for n, boxes in enumerate(poses)]
+    """Every pose of every sheet in two facings, side by side: a quick look at the model."""
     target = os.path.join(ROOT, "lib", "target", "rabbit-preview.png")
-    os.makedirs(os.path.dirname(target), exist_ok=True)
-    lay_out(columns, target)
+    poses = [boxes for poses in written.values() for boxes in poses]
+    clay.render_sheet(poses, CELL, target, SAMPLES, ("south-east", "east"))
     print(f"ok {target}")
 
 
 def main():
     written = models()
-    for sheet, poses in written.items():
-        write_sidecar(sheet, len(poses))
     if "--preview" in sys.argv:
         preview(written)
-    if "--render" in sys.argv:
-        render(written)
+    for sheet, poses in written.items():
+        write_grid(ASSETS, f"rabbit/{sheet}", len(poses), CELL, FACINGS)
+        if "--render" in sys.argv:
+            target = os.path.join(ASSETS, "rabbit", f"{sheet}.png")
+            clay.render_sheet(poses, CELL, target, SAMPLES)
+            print(f"ok {target}: {len(poses)} poses x {len(FACINGS)} facings", flush=True)
 
 
 if __name__ == "__main__":

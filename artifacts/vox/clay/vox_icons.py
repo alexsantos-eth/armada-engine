@@ -19,7 +19,7 @@ import sys
 import asset_tree
 from vox_models import render
 from vox_parts_pack import CONTENT, DATA, loot, pieces, piece_sprite
-from vox_lib import _extent
+from clay import extent
 from vox_prefabs import (IDENTITY, box, disc, ring, AMBER, BARK, BONE, CAP, CHAR, COCONUT, COPPER, COPPER_BRIGHT, CUT, DOT, GLOW, LEAF,
                          LEAF_DARK, OCHRE, ROCK, ROCK_DARK, ROPE, ROSETTE, SCALE, STEM, WOOD, ball, blob, rod,
                          rot_x, rot_y, rot_z, matmul, stick, bent)
@@ -583,8 +583,8 @@ ITEMS = {"wood": wood, "stone": stone, "fiber": fiber, "leaf": leaf, "mushroom":
 def fitted(boxes):
     """The shapes of an item's icon, centred on the origin, resting on z = 0 and scaled to fill the
     tile as the enlarged pieces did."""
-    lo = [min(b["c"][a] - _extent(b)[a] for b in boxes) for a in range(3)]
-    hi = [max(b["c"][a] + _extent(b)[a] for b in boxes) for a in range(3)]
+    lo = [min(b["c"][a] - extent(b)[a] for b in boxes) for a in range(3)]
+    hi = [max(b["c"][a] + extent(b)[a] for b in boxes) for a in range(3)]
     mid = [(lo[a] + hi[a]) / 2 for a in range(2)] + [lo[2]]
     reach = max((hi[a] - lo[a]) / 2 for a in range(2))
     f = min(REACH * SCALE / reach, HEIGHT * SCALE / (hi[2] - lo[2]))
@@ -641,8 +641,7 @@ def main(args):
         asset_tree.write_data(asset, False, name=(item or {}).get("name"), **extra)
         if rendering:
             # the HUD's icons are seen straight on, the items' and the tools' from the tiles' camera
-            os.environ["VOX_VIEW"] = "front" if name in UI_ICONS else "iso"
-            render(os.path.join(asset_tree.folder(asset), "bare.png"), boxes, (1, 1, 1))
+            render(os.path.join(asset_tree.folder(asset), "bare.png"), boxes, (1, 1, 1), front=name in UI_ICONS)
 
 
 if __name__ == "__main__":

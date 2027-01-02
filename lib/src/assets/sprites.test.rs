@@ -8,7 +8,7 @@ fn what_hides_a_light_is_on_the_layer_of_the_entities() {
     );
 }
 
-/// `pack-normals.py` puts each page's normals under its colour at half the size, which is what lets the
+/// The packer puts each page's normals under its colour at half the size, which is what lets the
 /// shader find them from the sprite's own UVs: the colour takes two thirds of the page.
 #[test]
 fn every_atlas_page_holds_its_colour_in_the_top_two_thirds() {

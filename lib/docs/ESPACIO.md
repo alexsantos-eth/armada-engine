@@ -26,7 +26,7 @@ What is in section 7 is left for later.
 | --- | --- | --- |
 | Engine | Macroquad, `Camera3D` + `Mesh` + our own `Material` | It is already in the project and runs on WebGL; no wgpu. |
 | View | Chase camera behind and slightly above the ship, on a spring | Third person was asked for by Alex; the spring gives a sense of speed without motion sickness. |
-| Style | **Clay meshes baked in Blender** from the kit's shapes (the same clay meshes as the sprites, `mesh_lib.py`), exported with colour per vertex | The same finish as the rest of the game, but in real 3D. |
+| Style | **Clay meshes baked in Blender** from the kit's shapes (the same clay meshes as the sprites, `clay.py`), exported with colour per vertex | The same finish as the rest of the game, but in real 3D. |
 | Light | One sun per system (soft lambert + hemispheric ambient + rim) in the shader; no cast shadows | Cheap on phones; the clay already carries its volume in the mesh. |
 | Grade | Light saturation + vignette, like the world; **no extra contrast** | A fixed preference of Alex's. |
 | Route | `/space` on the web and `--space` in native; `/` does not change yet | It is tried apart; Alex decides later whether the game starts in space. |
@@ -125,7 +125,7 @@ outputs in `lib/content/space/<name>.mesh`. Generators in `artifacts/vox/space/`
   shader.
 - **Gate** (`gate`): a stone ring with runes (it reuses the kit's runestone pieces).
 
-`artifacts/vox/space/space_mesh.py`: shapes → clay meshes (`mesh_lib.py`) in Blender → decimate to
+`artifacts/vox/space/space_mesh.py`: shapes → clay meshes (`clay.py`) in Blender → decimate to
 a budget (ship 16k tris, planet 12k, meteor 1.5k) → colour per vertex → write `.mesh`. `content/` is
 never edited by hand: it is regenerated with this script.
 

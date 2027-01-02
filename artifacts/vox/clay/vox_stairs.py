@@ -29,7 +29,7 @@ import tempfile
 from PIL import Image
 
 import asset_tree
-import mesh_lib
+import clay
 from vox_prefabs import STEP, STEP_DEEP, TREAD, box, moved, piece, turned
 
 SAMPLES = int(os.environ.get("VOX_SAMPLES", "32"))
@@ -90,15 +90,16 @@ LAYOUT = {
 def render(mass, clutter, sprite, hard):
     """The clay render of the flight: its mass melted into one block of stone and the kit's
     pieces on its treads as they are; or with `hard` the bare cell's sharp boxes in flat paint."""
-    import bpy
-    bpy.ops.wm.read_factory_settings(use_empty=True)
-    block = mesh_lib.blender_object(mesh_lib.solid(mass, sharp=True), hard=hard, wobble=False)
+    from iso_assets import blender
+    blender.clear()
+    finish = clay.finish()
+    block = blender.add(clay.solid(mass, sharp=True), finish, bare=hard, formed=False)
     objects = [block]
     if not hard:
-        mesh_lib.melt(block)
-        mesh_lib.add_wobble(block)
-        objects.append(mesh_lib.blender_object(mesh_lib.mesh_of(clutter), name="clutter", glow=mesh_lib.glows()))
-    mesh_lib.shoot(objects, (1, 1, 1), sprite, SAMPLES)
+        blender.melt(block)
+        finish.form(block)
+        objects.append(blender.add(clay.mesh_of(clutter), finish, "clutter"))
+    blender.shoot(objects, (1, 1, 1), sprite, clay.RenderConfig(samples=SAMPLES))
 
 
 def main():

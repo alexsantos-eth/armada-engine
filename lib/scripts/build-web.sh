@@ -3,7 +3,7 @@
 # that gets published (the build of .github/workflows/deploy-cloudflare.yml, and the one to serve locally).
 #
 # It needs no Node and no Python: only rustup and cargo. The asset atlas is NOT rebuilt here, because that needs
-# python3 with cairosvg and the native pack_atlas binary (see build-atlas.sh);
+# python3 with Pillow and NumPy (see build-atlas.sh);
 # content/ is committed instead, and this script just copies it.
 #
 # Steps:

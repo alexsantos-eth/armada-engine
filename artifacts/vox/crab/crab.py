@@ -9,7 +9,7 @@
 # of its own and stands on z = 0. Unlike a prop it is drawn from a sheet, as the player is: one
 # row per facing (the 16 of PLAYER_FACINGS, east first, counter-clockwise) and one column per
 # pose. Every cell is a clay render of the same model turned on its foot, so the sun stays
-# where it is for every facing, exactly as vox_render.py lights the props.
+# where it is for every facing, exactly as the props are lit.
 #
 #   idle  8 poses   the claws open and close, the shell bobs, the eyes peek (one cycle of
 #                   the client's idle period, 0.9 s)
@@ -17,8 +17,8 @@
 #                   the other three push, the shell rocks between them. The crab walks sideways,
 #                   so these poses are drawn with the crab facing across its way.
 #
-# Out: lib/assets/crab/{idle,walk}.png (the rendered sheets, cut into cells by
-# lib/scripts/rasterize.py) and lib/assets/crab/{idle,walk}.json (their sidecars: cell, frames
+# Out: lib/assets/crab/{idle,walk}.png (the rendered sheets, cut into cells
+# by the packer) and lib/assets/crab/{idle,walk}.json (their sidecars: cell, frames
 # and facings, the grid the packer and the client read). Rebuild the atlas afterwards
 # (lib/scripts/build-atlas.sh) and recompile the game.
 import math
@@ -29,26 +29,22 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 CLAY = os.path.join(HERE, "..", "clay")
 sys.path.insert(0, CLAY)
 
+import clay  # noqa: E402
+from iso_assets.template import FACINGS  # noqa: E402
+from iso_assets.tree import write_grid  # noqa: E402
 from vox_prefabs import (BIRCH_MARK, RED, STONE_CLAY, WHITE,  # noqa: E402
                          box)
 
 ROOT = os.path.normpath(os.path.join(HERE, "..", "..", ".."))
-SIDECARS = os.path.join(ROOT, "lib", "assets", "crab")
+ASSETS = os.path.join(ROOT, "lib", "assets")
 
 SHELL, LIMB, EYE, GLINT = RED, STONE_CLAY, BIRCH_MARK, WHITE
-
-FACINGS = [
-    "east", "east-north-east", "north-east", "north-north-east", "north", "north-north-west",
-    "north-west", "west-north-west", "west", "west-south-west", "south-west", "south-south-west",
-    "south", "south-south-east", "south-east", "east-south-east",
-]
 
 # The cell of every pose on the 1x1x1 template canvas (1024 x 853, the foot at 512, 597), in
 # canvas pixels: x, y, width, height. Wide enough for the claws and legs in every facing.
 CELL = (352, 437, 320, 220)
-# Rendered at half the canvas resolution: twice what the atlas keeps (320 px a tile), so the
-# rasterizer scales every cell down and the edges stay clean.
-RENDER_PERCENT = 50
+# It is rendered at half the canvas resolution, twice what the atlas keeps (320 px a tile), so the
+# packer scales every cell down and the edges stay clean.
 SAMPLES = 48
 
 LEG_X = (-7, 0, 7)                     # the three legs of a side, back to front
@@ -125,90 +121,14 @@ def models():
     return {sheet: list(poses()) for sheet, poses in SHEETS.items()}
 
 
-def write_sidecar(sheet, frames):
-    os.makedirs(SIDECARS, exist_ok=True)
-    x, y, w, h = CELL
-    data = {
-        "frames": frames,
-        "gap": 0.0,
-        "cell": [float(x), float(y), float(w), float(h)],
-        "facings": FACINGS,
-    }
-    import json
-    with open(os.path.join(SIDECARS, sheet + ".json"), "w", encoding="utf-8") as file:
-        json.dump(data, file, indent=2)
-        file.write("\n")
-
-
-def render_sheet(sheet, poses, scratch, normals):
-    """One sheet's cells laid out as an image: the unlit colour, or with `normals` the normal map
-    (see vox_render.py: the game lights the colour from the map)."""
-    import bpy
-    from PIL import Image
-
-    import mesh_lib
-    import vox_render as vr
-
-    x, y, w, h = CELL
-    rows = []
-    suffix = "_n" if normals else ""
-    for column, boxes in enumerate(poses):
-        bpy.ops.wm.read_factory_settings(use_empty=True)
-        mesh_lib.blender_object(mesh_lib.mesh_of(boxes), glow=mesh_lib.glows())
-        vr.setup_scene(1, 1, 1, SAMPLES)
-        scene = bpy.context.scene
-        width, height = scene.render.resolution_x, scene.render.resolution_y
-        scene.render.resolution_percentage = RENDER_PERCENT
-        scene.render.use_border = True
-        scene.render.use_crop_to_border = True
-        scene.render.border_min_x, scene.render.border_max_x = x / width, (x + w) / width
-        scene.render.border_min_y = 1 - (y + h) / height
-        scene.render.border_max_y = 1 - y / height
-        model = bpy.data.objects["model"]
-        if normals:
-            vr.show_normals(model)
-        cells = []
-        for row in range(len(FACINGS)):
-            # Facing `row` heads at row · 22.5° on the ground, counted from the screen's right
-            # towards its top; the model's +x heads that way once turned 45° more.
-            model.rotation_euler = (0, 0, math.radians(row * 22.5 + 45))
-            out = os.path.join(scratch, f"{sheet}_{row}_{column}{suffix}.png")
-            scene.render.filepath = out
-            bpy.ops.render.render(write_still=True)
-            cells.append(out)
-        rows.append(cells)
-        print(f"{sheet} pose {column}: {len(cells)} facings{' (normals)' if normals else ''}", flush=True)
-    first = Image.open(rows[0][0])
-    cw, ch = first.size
-    image = Image.new("RGBA", (cw * len(rows), ch * len(FACINGS)))
-    for column, cells in enumerate(rows):
-        for row, cell in enumerate(cells):
-            image.paste(Image.open(cell).convert("RGBA").resize((cw, ch)), (column * cw, row * ch))
-    return image, len(rows), cw, ch
-
-
-def render(written):
-    """Renders every pose in every facing and lays the cells out as one sheet per animation."""
-    import tempfile
-
-    os.makedirs(SIDECARS, exist_ok=True)
-    scratch = tempfile.mkdtemp(prefix="crab-cells-")
-    for sheet, poses in written.items():
-        image, count, cw, ch = render_sheet(sheet, poses, scratch, False)
-        target = os.path.join(SIDECARS, f"{sheet}.png")
-        image.save(target)
-        print(f"ok {target}: {count} poses x {len(FACINGS)} facings, cell {cw} x {ch}")
-        maps, *_ = render_sheet(sheet, poses, scratch, True)
-        maps.save(os.path.join(SIDECARS, f"{sheet}.normal.png"))
-        print(f"ok crab_{sheet}.normal.png", flush=True)
-
-
 def main():
     written = models()
     for sheet, poses in written.items():
-        write_sidecar(sheet, len(poses))
-    if "--render" in sys.argv:
-        render(written)
+        write_grid(ASSETS, f"crab/{sheet}", len(poses), CELL, FACINGS)
+        if "--render" in sys.argv:
+            target = os.path.join(ASSETS, "crab", f"{sheet}.png")
+            clay.render_sheet(poses, CELL, target, SAMPLES)
+            print(f"ok {target}: {len(poses)} poses x {len(FACINGS)} facings", flush=True)
 
 
 if __name__ == "__main__":

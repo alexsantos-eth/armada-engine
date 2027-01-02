@@ -10,7 +10,7 @@
 #
 # The JSON sidecars beside the sheets are the source of the grid geometry (`cell`, `frames`,
 # `facings`, `poses`) and of the poses; this writes one PNG per sheet, a plain grid of cells
-# with no gap, that `lib/scripts/rasterize.py` cuts:
+# with no gap, that the packer (`lib/scripts/build-atlas.sh`) cuts:
 #
 #   python3 player_render.py [sheet ...]      -> lib/assets/player-16/<sheet>.png
 #   python3 player_render.py --cell idle 11 0 out.png      one cell, for looking at

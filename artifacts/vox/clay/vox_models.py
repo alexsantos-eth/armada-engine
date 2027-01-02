@@ -21,7 +21,7 @@ import tempfile
 import sys
 
 import asset_tree
-import vox_lib
+import clay
 from vox_prefabs import BIRCH, CHAR, DEADWOOD, SCALE, WOOD, MODULE, bent, blob, box, moved, parts_of, piece, spun, tile_volume, turned
 
 M = MODULE
@@ -1211,9 +1211,9 @@ def shapes_json(boxes, tiles):
     return path
 
 
-def render(sprite, boxes, tiles, samples=None, below=False):
+def render(sprite, boxes, tiles, samples=None, below=False, front=False):
     """Renders a model's shapes as clay meshes onto `sprite` (and its normal map beside it); with
-    `below`, what the water shows of it (mesh_render.py --below)."""
+    `below`, what the water shows of it, and with `front`, the level view of the HUD's icons."""
     here = os.path.dirname(os.path.abspath(__file__))
     source = shapes_json(boxes, tiles)
     script = os.path.join(here, "mesh_render.py")
@@ -1222,6 +1222,8 @@ def render(sprite, boxes, tiles, samples=None, below=False):
         paths += ["--samples", str(samples)]
     if below:
         paths += ["--below"]
+    if front:
+        paths += ["--front"]
     blender = shutil.which("blender")
     command = [blender, "-b", "-P", script, "--", *paths] if blender else [sys.executable, script, *paths]
     try:
@@ -1248,7 +1250,7 @@ def check_fits(name, boxes, tiles):
     """Every shape of a model inside the volume of its footprint (what lies under the ground is cut)."""
     (x0, y0, _), size = tile_volume(tiles)
     for b in boxes:
-        ext = vox_lib._extent(b)
+        ext = clay.extent(b)
         for a, lo in ((0, x0), (1, y0), (2, None)):
             low, high = (b["c"][a] - ext[a]) / SCALE, (b["c"][a] + ext[a]) / SCALE
             assert (lo is None or low >= lo - 0.5) and high <= (lo or 0) + size[a] + 0.5, \

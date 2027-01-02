@@ -11,7 +11,7 @@
 #
 # The model has no tail, so neither do the sheets. The JSON sidecar of each sheet is the
 # source of its grid, and the pose modules of its poses; this writes one PNG per sheet for
-# `lib/scripts/rasterize.py` to cut.
+# the packer (`lib/scripts/build-atlas.sh`) to cut.
 #
 #   python3 player_model.py [sheet ...]      -> lib/assets/player-16/<sheet>.png
 #   python3 player_model.py --cell idle 11 0 out.png
@@ -111,12 +111,12 @@ def tool_mesh(tool_id):
 
 def shape_mesh(boxes):
     """Shapes of the kit (boxes, ellipsoids, cylinders, turned or not) as one smooth mesh, in figure
-    units: the same clay geometry as the icons (mesh_lib.py), with area-weighted vertex normals."""
-    import mesh_lib
+    units: the same clay geometry as the icons (clay.py), with area-weighted vertex normals."""
+    import clay
     verts, tris, colours = [], [], []
     for box in boxes:
-        m = mesh_lib.shape_mesh(box)
-        sv = np.array(m.verts, np.float32) * mesh_lib.SCALE
+        m = clay.mesh_of([box])
+        sv = np.array(m.verts, np.float32) * clay.SCALE
         st = np.array([(f[0], f[i], f[i + 1]) for f in m.faces for i in range(1, len(f) - 1)], np.int64)
         # Each solid's faces turned outward (the cylinder's come wound the other way).
         a, b, c = sv[st[:, 0]], sv[st[:, 1]], sv[st[:, 2]]

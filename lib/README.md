@@ -168,8 +168,8 @@ a parameter to the WASM's URL so that a reload always brings the latest build.
 pinned by `rust-toolchain.toml` with its `wasm32-unknown-unknown` target, runs
 `cargo build --release --locked --target wasm32-unknown-unknown --bin iso-core`, and copies to the
 output directory the page `web/index.html` (also as `maker/index.html` and `space/index.html`), its
-`adapter.js` (the FFI imports and the start of the `.wasm`), `content/` and the `.wasm`. It only builds the client's binary: `pack_atlas` and `remeasure_atlas`
-are native tools. The page has a `viewport` that turns pinch zoom off and `touch-action: none` on the canvas: on iOS Safari that keeps WebKit from recognising gestures per touch —a pause of the main thread per touch that read as lost frames—.
+`adapter.js` (the FFI imports and the start of the `.wasm`), `content/` and the `.wasm`. It only builds the client's binary: `remeasure_atlas`
+is a native tool. The page has a `viewport` that turns pinch zoom off and `touch-action: none` on the canvas: on iOS Safari that keeps WebKit from recognising gestures per touch —a pause of the main thread per touch that read as lost frames—.
 
 The page loads Macroquad's official JavaScript bridge from the local copy `web/mq_js_bundle.js` and registers in
 its `env` import reading the route (`iso_route_path`); `localStorage`, the coarse pointer and the sound's first tap
@@ -230,18 +230,18 @@ lockfile, so no JS dependency is installed—; `wrangler` only uploads the resul
 The toolchain, `~/.cargo/registry` and `lib/target` stay cached. The client is self-contained: it neither reads nor writes anything outside
 `lib/`; the source sprites live in `assets/` and the contract fixture in `crates/iso/tests/`.
 
-The deployment does **not** regenerate the atlas: that needs the native `pack_atlas` packer, so
+The deployment does **not** regenerate the atlas: that needs Python, so
 `content/` is committed and `build-web.sh` only copies it. If you changed a sprite in `assets/`, regenerate the atlas and commit it before deploying:
 
 ```sh
 scripts/build-atlas.sh
 ```
 
-The script only needs a Python with Pillow (the `.venv/` in `lib/` already has it; `PYTHON=/path/to/python` picks another interpreter).
+The script only needs the submodule `engine/` and a Python with Pillow and NumPy (the `.venv/` in `lib/` already has it; `PYTHON=/path/to/python` picks another interpreter).
 Every source is a PNG.
 
-The script rescales the PNGs to 320 px per world tile (`scripts/rasterize.py`) and
-then builds and runs `pack_atlas`, which packs `content/images/atlas.png`, `atlas-1.png`… (pages 4096 px wide) with
+The script runs the engine's packer (`scripts/pack-assets.py`, over `../engine/tools/iso_assets`), which rescales the PNGs to 320 px
+per world tile and packs `content/images/atlas.png`, `atlas-1.png`… (pages 4096 px wide) with
 their `content/json/assets.manifest.json`. The player's pose sheets do not fit in the atlas without losing
 detail, so they are cut cell by cell and each sheet gets its own texture,
 `content/images/player-16_<sheet>.png`, with its grid described in the manifest (schema 2); the sheets are the
@@ -256,7 +256,7 @@ the manifest exist, and the client warns on the console when
 switching textures.
 
 Phones load a copy of everything at half size (`content/images/lite/`, `content/json/assets.lite.json`), which
-`build-atlas.sh` generates at the end with `scripts/lite-atlas.py`; what happens when the artwork grows is in `docs/ASSET-PIPELINE.md`.
+`build-atlas.sh` generates with it; what happens when the artwork grows is in `docs/ASSET-PIPELINE.md`.
 
 `cargo run --bin remeasure_atlas -- content/json/assets.manifest.json content/images/atlas.png .`
 rewrites the geometry of an already packed atlas without rasterising anything.

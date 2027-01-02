@@ -12,7 +12,7 @@
 # is drawn as rounded clay meshes by both renderers.
 import math
 
-from vox_lib import _extent
+from clay import extent
 from vox_prefabs import (BONE, BONE_EDGE, COPPER, COPPER_BRIGHT, FIRE, FLINT, HANDLE, IRON, LEAF_DARK, MOSS, NET, ROCK,
                          ROPE, STEEL, TIMBER, YELLOW, arc, ball, blob, rod, posed, rot_x, rot_y, stick)
 
@@ -196,7 +196,7 @@ def leaned(boxes, degrees=ICON_TILT):
     """The tool leaned `degrees` about the x axis through its butt, the top toward -y, and lifted
     so its lowest point rests on the ground: every shape turns whole, no staircase."""
     turned = posed(boxes, rot_x(math.radians(degrees)), 0, 0, 0)
-    low = min(b["c"][2] - _extent(b)[2] for b in turned)
+    low = min(b["c"][2] - extent(b)[2] for b in turned)
     return [dict(b, c=(b["c"][0], b["c"][1], b["c"][2] - low)) for b in turned]
 
 

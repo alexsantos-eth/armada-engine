@@ -7,7 +7,7 @@ description: "Use it to create or change Armada Engine assets by the clay route:
 
 **Since 0.88.0 no `.vox` exists** (neither a reader nor a writer; the test `no_voxel_model_is_left_anywhere`
 watches it). The pieces are shapes (rounded boxes, ellipsoids, cylinders, turned or sheared) that
-`mesh_lib.py` turns into meshes. "Voxel" is left only as a unit of measure (4 template units).
+the engine's tools (`engine/tools/iso_assets`) turn into meshes with the clay finish of `clay.py`. "Voxel" is left only as a unit of measure (4 template units).
 
 An entity is not drawn: **it is built with reusable pieces** (a leaf block, a
 stretch of trunk, a fruit) and the assembled model is rendered to a sprite. All the entities
@@ -36,9 +36,10 @@ artifacts/vox/space/space_mesh.py   3D models of /space           → lib/conten
 lib/scripts/build-atlas.sh sprite → atlas and manifest   (and rebuild the game)
 ```
 
-`artifacts/vox/clay/mesh_lib.py` is the core they share (shapes → clay meshes → scene and render);
-`vox_lib.py` keeps only the mathematics of the shapes and `vox_render.py` the common scene (camera, sky,
-material, normals). Blender (or `pip install bpy`) is needed to render.
+The core they share is the engine's package `engine/tools/iso_assets` (shapes → meshes → scene, render, shadow
+volumes and atlas; guide in `engine/docs/ASSETS.md`), so the submodule has to be there
+(`git submodule update --init engine`). `artifacts/vox/clay/clay.py` keeps what is only Armada's: the clay finish and
+the kit's shapes as the engine's. A change in the look goes in `clay.py`; one in the tools goes in the engine's repo. Blender (or `pip install bpy`) is needed to render.
 
 ## 1. The measures that do not change
 
@@ -428,7 +429,7 @@ python3 artifacts/vox/clay/mesh_render.py shapes.json sprite.png [--below]   # a
 Either Blender or the pip module will do (`pip install bpy`). It takes 10 to 60 s per sprite on a CPU
 (32 samples with a denoiser; `VOX_SAMPLES=N` changes it).
 
-What `mesh_lib.py` and `vox_render.py` do, and why it is not touched lightly:
+What the engine's scene and `clay.py` do, and why it is not touched lightly:
 
 - **Camera**: orthographic, turned 45° and raised 30° (the tiles' 2:1), with the model
   **flattened to √(2/3) of its height**: a block of the game measures 341 over a tile of 512,
@@ -447,7 +448,7 @@ What `mesh_lib.py` and `vox_render.py` do, and why it is not touched lightly:
   dull.
 - **Clay finish**: each shape is a rounded mesh (the pieces do not melt: each one is a
   loose chunk, the one that comes out as debris), with a slight irregularity of kneaded clay and a
-  matt material with some shine and some light that soaks in. The `CLAY_*` constants grade each effect; change them for the whole game at
+  matt material with some shine and some light that soaks in. The constants of `clay.py` (`WOBBLE`, `ROUGHNESS`, `GRAIN`…) grade each effect; change them for the whole game at
   once, not for one entity, and render them all again.
 - **Transparent background and no ground**, so there is no cast shadow in the sprite.
 
@@ -564,7 +565,7 @@ that of hard cubes), with the grass dripping over the earth and round tufts; the
 z = 79 and the tufts reach 85. **They join without a break**: what crosses one edge reappears at the
 opposite one (a periodic pattern) and comes from a seed common to all four, so any pair matches;
 only the inside changes. The clay is modelled over a margin of the neighbours and then cut to
-the tile with a boolean box (`mesh_lib.boolean`): the top with a margin all around, the sides
+the tile with a boolean box (`blender.carve`): the top with a margin all around, the sides
 with a margin only behind, and they are composed through the mask of the lawn's rhombus.
 The block is redone first and the variants afterwards. What is built with kit pieces in
 `grass_clay.py` is only the ornament, standing on a 1x1x1 volume with its base at z = 0, and the
@@ -592,7 +593,7 @@ ornament uses, the kit or the render change, all of them are redone and the atla
 - **The trodden strip** is 66 wide and sunk by 5, the same as the earth strip of a
   road, so that the road enters and leaves without a jump.
 
-The mass melts into a single skin (`mesh_lib.melt`: Remesh + Smooth, recoloured by the nearest
+The mass melts into a single skin (`blender.melt`: Remesh + Smooth, recoloured by the nearest
 face) so that no grooves are left between boxes; the ornament goes as a separate object and stays round.
 The sprite composes that render over the one of hard cubes of the mass alone, which fills the slit at the
 edge with the same stone. It comes out at 512 × 427, like all the terrain.
