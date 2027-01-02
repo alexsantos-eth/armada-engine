@@ -44,6 +44,7 @@ pr.LOCKS[:] = []
 # the player's resolution per unit. The figure is shifted back so its middle sits over the feet.
 K = 0.38
 WINDOW = (384, 72, 256, 232)        # its cell on the canvas: x, y, width, height; feet at (512, 256)
+DENSITY = 2                         # pixels per unit the packer keeps, as the stag is drawn about twice its size
 SHIFT = -64                         # figure units the whole deer moves along x
 
 HIP_Z = 112                         # where the legs hang from the body
@@ -222,6 +223,7 @@ def sheet(name):
         grid = json.load(file)
     grid["cell"] = [WINDOW[0], WINDOW[1] - pr.CANVAS_TOP, WINDOW[2], WINDOW[3]]
     grid["gap"] = 0.0
+    grid["density"] = DENSITY
     grid.pop("ink", None)
     with open(os.path.join(SIDECARS, name + ".json"), "w", encoding="utf-8") as file:
         json.dump(grid, file, indent=2)
