@@ -720,11 +720,11 @@ impl Game {
 
         let audio = screen.during(0.8, MacroquadAudio::load()).await;
         screen.show(1.0).await;
-        crate::touch::loading_done();
+        iso_engine::audio::ask_for_tap();
         let choosing = scene.is_none() && landed.is_none() && matches!(route, Route::Plain);
         if !choosing {
             screen
-                .wait_until(crate::ui::TAP, crate::touch::audio_unlocked)
+                .wait_until(crate::ui::TAP, iso_engine::audio::tap_arrived)
                 .await;
         }
         let held_share = scene.and_then(|scene| scene.downloading);

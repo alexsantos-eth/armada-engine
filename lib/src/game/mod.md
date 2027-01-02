@@ -178,6 +178,8 @@ The opening shot: on entering the world (route `/`, without a scene or a landing
 - [`Intro`](intro.rs) — The state of the shot: `advance` runs it, `zoom_factor` and `veil` say how to draw it, `is_done` marks the end and `held` freezes it for screenshots.
   - Signature: `pub(crate) struct Intro {`
 
+**First tap.** Browsers, Safari on iOS above all, keep the page silent until a touch. `Game::new` calls the engine's `ask_for_tap` once everything is loaded, and only a tap after that starts the routes that wait for one (`tap_arrived`). In the plain route the touch on a mode button wakes the sound.
+
 ### `soundscape.rs`
 
 The world's backgrounds and the loose bird calls, mixed once per frame from where the player is. `Game::update_soundscape` runs in the view half right after `collect_fires`, so it hears the geysers on screen (`effect_spots`); fire makes no sound; each background eases towards its level with the `ease_bed` of the engine's mixer.
