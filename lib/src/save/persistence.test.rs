@@ -70,6 +70,7 @@ fn a_saved_archive_records_what_the_player_carries_and_the_heaps_on_the_ground()
             id: "tree@0,0",
             anchor: iso::grid::WorldCoord { x: 0, y: 0 },
             elevation: 0,
+            push: iso::projection::GridPoint::default(),
         },
         &parts,
         1,

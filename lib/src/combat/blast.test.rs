@@ -113,7 +113,8 @@ fn its_glow_and_its_rays_are_never_under_the_ground_in_front() {
         let blast = blast(1.8, age);
         let mut glows = Vec::new();
         blast.collect_ground(PROJECTION, &mut glows, 1.0);
-        blast.collect_rays(PROJECTION, &mut glows);
+        let middle = blast.at.moved(0.0, 0.0, 0.2 * blast.radius);
+        blast.flare.collect(middle, PROJECTION, &mut glows);
         for draw in &glows {
             let DrawKind::Glow { quads, .. } = &draw.kind else {
                 continue;

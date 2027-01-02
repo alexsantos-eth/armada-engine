@@ -340,7 +340,7 @@ impl Game {
             gap: 0.0,
             in_reach: true,
         };
-        if self.fell(&target, &yields).is_none() {
+        if self.fell(&target, &yields, GridPoint::default()).is_none() {
             return;
         }
         self.audio.play(SoundEvent::HarvestFell);

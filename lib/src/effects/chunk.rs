@@ -40,6 +40,9 @@ const HEAT: [(f64, [u32; TONES]); 6] = [
 /// How much each tone of a chunk of clay keeps of its colour.
 const CLAY: [f32; TONES] = [1.12, 0.94, 0.72, 0.54];
 
+/// How much of its body and how much dark each tone of a chunk that shines has as it comes out.
+const SHINE: [(f32, f32); TONES] = [(0.0, 0.0), (0.45, 0.0), (0.9, 0.04), (1.0, 0.2)];
+
 /// A block with round edges, such as a rock, a puff of fire or one of its coals.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) struct Chunk {
@@ -153,6 +156,22 @@ pub(crate) fn heat_tones(cold: f64, night: f32) -> [Color; TONES] {
         let mix = |a: f32, b: f32| a + (b - a) * share;
         let mixed = Color::new(mix(a.r, b.r), mix(a.g, b.g), mix(a.b, b.b), 1.0);
         darkened(mixed, night * ((cold - DIM) / (1.0 - DIM)).max(0.0) as f32)
+    })
+}
+
+/// The tones of something that shines in `(core, body)` and dims as it is `cold` from 0 to 1.
+pub(crate) fn shine_tones((core, body): (u32, u32), cold: f64) -> [Color; TONES] {
+    let (core, body) = (tone(core, 1.0), tone(body, 1.0));
+    SHINE.map(|(own, dim)| {
+        let share = (own + cold.clamp(0.0, 1.0) as f32).min(1.0);
+        let left = 1.0 - dim - 0.3 * (cold.clamp(0.0, 1.0) as f32);
+        let mix = |a: f32, b: f32| (a + (b - a) * share) * left;
+        Color::new(
+            mix(core.r, body.r),
+            mix(core.g, body.g),
+            mix(core.b, body.b),
+            1.0,
+        )
     })
 }
 

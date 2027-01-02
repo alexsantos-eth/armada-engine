@@ -3,17 +3,20 @@ use iso::projection::{GridPoint, ProjectionConfig};
 use iso_engine::particles::{AirPoint, cube_draw, push_glow, tone as colour};
 
 use crate::assets::sprites::SpriteDraw;
-use crate::effects::flame::{SHAPES, TONGUE, opaque};
+use crate::effects::chunk::{Chunk, heat_tones};
+use crate::effects::flame::SHAPES;
 use crate::player::dust_view::colours;
 
 use super::fx::{FIRE, key_of, over, push_ember};
 
-/// The size of a stone's light and of its red-hot body, in tiles, and the body's tones, `0xRRGGBB`.
-const EMBER: (f64, f64) = (0.095, 0.12);
-const EMBER_TONES: [u32; 3] = [0xffd870, 0xff9a30, 0xe86a1c];
-/// The size of a ball of fire, in tiles; how many flames it drags and the turn between them, in radians.
-const FIREBALL: f64 = 0.085;
-const TAIL: (u32, f64) = (12, 0.026);
+/// The size of a stone's light and of its red-hot body, in tiles, how hot it is and how fast it tumbles.
+const EMBER: (f64, f64) = (0.095, 0.15);
+const EMBER_COLD: f64 = 0.22;
+const EMBER_TUMBLE: f64 = 3.2;
+/// The size of a ball of fire, in tiles; the lumps it drags, the turn between them and how cold the last is.
+const FIREBALL: f64 = 0.14;
+const TAIL: (u32, f64) = (6, 0.055);
+const TAIL_COLD: f64 = 0.7;
 /// The lumps of a dart from its feathers to its point: how far behind the tip, their size and their clay.
 const DART: [(f64, f64, u32); 7] = [
     (0.2, 0.042, 0xe2492f),
@@ -104,12 +107,14 @@ pub(crate) fn collect_shot(
             let at = over(at, height);
             let key = key_of(at, EMBER.0 * 2.0, projection);
             push_ember((key, at), EMBER.0, FIRE, projection, emissive);
-            let middle = AirPoint {
-                height: height - EMBER.1 / 2.0,
-                ..at
+            let turned = (at.x + at.y) * EMBER_TUMBLE;
+            let body = Chunk {
+                at,
+                size: EMBER.1,
+                turn: (turned, turned * 0.7),
+                seed: 0.3,
             };
-            let tones = opaque((EMBER_TONES[0], EMBER_TONES[1]));
-            TONGUE.push(key, (middle, EMBER.1), tones, projection, emissive);
+            body.push(key, heat_tones(EMBER_COLD, 0.0), projection, emissive);
         }
         ShotKind::Dart => {
             for one in dart_lumps(shot, alpha) {
@@ -129,21 +134,31 @@ pub(crate) fn collect_fireball(
 ) {
     let (dx, dy) = (ball.x - hero.x, ball.y - hero.y);
     let head = over(ball, height);
-    let key = key_of(head, FIREBALL, projection);
-    for step in (1..=TAIL.0).rev() {
-        let share = 1.0 - f64::from(step) / f64::from(TAIL.0 + 1);
+    push_ember(
+        (key_of(head, FIREBALL, projection), head),
+        FIREBALL * 0.6,
+        FIRE,
+        projection,
+        emissive,
+    );
+    for step in (0..=TAIL.0).rev() {
+        let share = f64::from(step) / f64::from(TAIL.0);
         let (sin, cos) = (-TAIL.1 * f64::from(step)).sin_cos();
         let at = GridPoint {
             x: hero.x + dx * cos - dy * sin,
             y: hero.y + dx * sin + dy * cos,
         };
-        let point = over(at, height);
-        let radius = FIREBALL * share * projection.tile_width / 2.0;
-        let tone = colour(EMBER_TONES[if share > 0.5 { 1 } else { 2 }], share as f32);
-        let flame = SHAPES.dot(point.on_screen(projection), (radius, radius));
-        push_glow(key, flame, tone, emissive);
+        let turned = (at.x + at.y) * EMBER_TUMBLE + share;
+        let lump = Chunk {
+            at: over(at, height),
+            size: FIREBALL * (1.0 - 0.72 * share),
+            turn: (turned, turned * 0.7),
+            seed: share,
+        };
+        let cold = EMBER_COLD * 0.7 + (TAIL_COLD - EMBER_COLD * 0.7) * share;
+        let key = key_of(lump.at, FIREBALL, projection);
+        lump.push(key, heat_tones(cold, 0.0), projection, emissive);
     }
-    push_ember((key, head), FIREBALL, FIRE, projection, emissive);
 }
 
 /// The step of [`SPARK_TONES`] a spark worth `worth` is drawn with.

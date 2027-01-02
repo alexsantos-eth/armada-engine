@@ -48,7 +48,8 @@ fn a_dart_trails_its_feathers_behind_its_point_along_the_arc() {
 
 #[test]
 fn a_stone_is_light_a_dart_is_clay_and_a_boulder_its_own_piece() {
-    assert_eq!(queued(ShotKind::Stone), (0, 5));
+    let (clay, light) = queued(ShotKind::Stone);
+    assert!(clay == 0 && (4..=8).contains(&light), "{light}");
     assert_eq!(queued(ShotKind::Dart), (DART.len(), 0));
     assert_eq!(queued(ShotKind::Boulder), (0, 0));
 }
@@ -93,5 +94,12 @@ fn a_ball_of_fire_drags_its_flames_and_shines_brightest_ahead() {
         &mut glows,
     );
     assert!(glows.len() > TAIL.0 as usize);
-    assert!(glows.windows(2).all(|pair| pair[0].key == pair[1].key));
+    let reds = |draw: &SpriteDraw| match &draw.kind {
+        crate::assets::sprites::DrawKind::Glow { colour, .. } => colour.g,
+        _ => 0.0,
+    };
+    assert!(
+        reds(&glows[glows.len() - 1]) > 0.9,
+        "the head is the hottest"
+    );
 }

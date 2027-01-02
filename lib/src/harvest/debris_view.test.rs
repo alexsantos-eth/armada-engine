@@ -61,6 +61,19 @@ fn the_pieces_move_apart_and_then_fade() {
 }
 
 #[test]
+fn an_explosion_drives_the_pieces_its_way() {
+    let (mut calm, mut driven) = (spawned(), spawned());
+    driven.drive(GridPoint { x: 3.0, y: 0.0 });
+    calm.advance(200.0, &level);
+    driven.advance(200.0, &level);
+    let (calm, driven) = (calm.blasts[0].placed(), driven.blasts[0].placed());
+    for (still, pushed) in calm.iter().zip(&driven) {
+        assert!(pushed.at[0] > still.at[0] + 0.2);
+    }
+    DebrisView::default().drive(GridPoint { x: 1.0, y: 0.0 });
+}
+
+#[test]
 fn a_blast_ends_and_is_forgotten() {
     let mut view = spawned();
     assert_eq!(view.live(), 1);

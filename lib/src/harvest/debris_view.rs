@@ -10,7 +10,7 @@ use crate::harvest::assembly::Assembly;
 use iso::assets::SpriteLayout;
 
 /// Entities coming apart at once; the oldest gives way to a new one when they are all alive.
-pub(crate) const MAX_BLASTS: usize = 6;
+pub(crate) const MAX_BLASTS: usize = 12;
 
 /// One piece, where it is in the scene at this moment.
 #[derive(Clone, Debug, PartialEq)]
@@ -113,6 +113,19 @@ impl DebrisView {
             ms: 0.0,
             owed: 0.0,
         });
+    }
+
+    /// Drives the pieces of the last entity that came apart `push` columns a second faster.
+    pub(crate) fn drive(&mut self, push: GridPoint) {
+        for (_, body) in self
+            .blasts
+            .last_mut()
+            .into_iter()
+            .flat_map(|one| &mut one.bodies)
+        {
+            body.velocity[0] += push.x;
+            body.velocity[1] += push.y;
+        }
     }
 
     /// Starts raising an entity of `parts` on the tile `cell` and the block `elevation`, in `length_ms`.

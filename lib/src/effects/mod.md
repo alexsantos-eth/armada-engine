@@ -105,6 +105,7 @@ The blocks with round edges the fight is made of: puffs of fire, pale ash smoke,
 
 - [`Chunk::push`](chunk.rs) — Queues it in four tones, from the lit one to the dark one.
 - [`heat_tones`](chunk.rs) — The tones of something that cools from 0 to 1: white hot, yellow, orange, red, dusty pink and pale ash (`HEAT`). As it stops giving light, the night darkens it.
+- [`shine_tones`](chunk.rs) — The tones of a block of coloured light that goes out from 0 to 1: white, its own colour and a dim one (`SHINE`).
 - [`clay_tones`](chunk.rs) — The tones of a lump of clay of one colour.
 - [`darkened`](chunk.rs) — A colour some way into the dark of the night, for what is cold but is drawn with the lights.
 

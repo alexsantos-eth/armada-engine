@@ -151,3 +151,15 @@ fn the_night_darkens_what_is_cold_and_spares_the_fire() {
     assert!(heat_tones(1.0, 1.0)[0].r < heat_tones(1.0, 0.0)[0].r * 0.6);
     assert!(clay_tones(0x8a6a4a)[0].r > clay_tones(0x8a6a4a)[3].r);
 }
+
+#[test]
+fn what_shines_goes_from_its_core_to_its_body_and_dims() {
+    let (core, body) = (0xeef8ff, 0x86c6ff);
+    let (new, old) = (
+        shine_tones((core, body), 0.0),
+        shine_tones((core, body), 1.0),
+    );
+    assert_eq!(new[0], tone(core, 1.0));
+    assert!((0..TONES).all(|index| old[index].r < new[index].r));
+    assert!(old[3].b > old[3].r, "it keeps its colour");
+}

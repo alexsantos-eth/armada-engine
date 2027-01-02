@@ -11,6 +11,7 @@ This domain decides what the player can harvest from where they stand and carrie
 - **Chips** (`chips.rs`): shapes of the player's dust (`DustShape`) with the colour of the item the target gives (`strike_chips`, and `felled_chips`, more and wider, when it falls), and the point of the target the hands land on (`strike_point`, `STRIKE_LIFT`).
 
 - **Perks** (`perks.rs`): a tool in `items.json` may have a `perk` (`area`, `double` or `magnet`) and it works just by carrying it. `double` (`perk_yields`) doubles what each harvest of its family gives (`Harvester` already returns the doubled yield in `Done`). `area` (`area_targets`) fells, along with the target, up to `AREA_MAX_EXTRA` neighbours of its same family and within the tool's reach that are within `AREA_RADIUS` columns of the anchor and one block of height; the client fells them just like the main one. `magnet` (`magnet_factor`) multiplies by `MAGNET_FACTOR` how far the magnet of the heaps reaches (`Drops::collect_magnetic`).
+- **Explosions** (`blast.rs`): `blast_targets` picks what an explosion breaks: up to `BLAST_MAX_FELLED` entities with a harvest rule within its radius and `BLAST_LEVEL_REACH` blocks, nearest first, whatever tool they ask for, never what a player built. Each comes with the speed its pieces are driven away at (`BLAST_PUSH`).
 
 Work in progress is not saved: a half-done target starts from zero after reloading. Fauna (NPC) is not harvested yet: characters are born from the seed and are not saved, so the catalog rejects it.
 
@@ -106,6 +107,27 @@ Work in progress is not saved: a half-done target starts from zero after reloadi
   - Declaration: `pub const STRIKE_REACH: f64 = 0.35;`
 - [`STRIKE_LIFT`](chips.rs) — Blocks above the target's base at which a blow lands: about the height of the hands.
   - Declaration: `pub const STRIKE_LIFT: f64 = 0.45;`
+
+### `blast.rs`
+
+#### Functions and methods
+
+- [`blast_targets`](blast.rs) — What an explosion at `at` of `radius` columns breaks, nearest first; never what a player built.
+  - Signature: `pub fn blast_targets<'a>( (at, level): (GridPoint, f64), radius: f64, entities: impl IntoIterator<Item = &'a Entity>, items: &ItemCatalog, ) -> Vec<Blasted> {`
+
+#### Constants
+
+- [`BLAST_MAX_FELLED`](blast.rs) — Most entities one explosion breaks.
+  - Declaration: `pub const BLAST_MAX_FELLED: usize = 5;`
+- [`BLAST_LEVEL_REACH`](blast.rs) — Most blocks the base of an entity may be over or under an explosion that breaks it.
+  - Declaration: `pub const BLAST_LEVEL_REACH: f64 = 1.5;`
+- [`BLAST_PUSH`](blast.rs) — Columns a second an explosion drives the pieces away from it, in its middle and at its edge.
+  - Declaration: `pub const BLAST_PUSH: (f64, f64) = (3.4, 1.6);`
+
+#### Types
+
+- [`Blasted`](blast.rs) — An entity an explosion breaks and the speed its pieces leave with.
+  - Declaration: `pub struct Blasted { pub target: HarvestTarget, pub push: GridPoint }`
 
 ### `perks.rs`
 

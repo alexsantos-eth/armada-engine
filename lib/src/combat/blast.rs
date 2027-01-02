@@ -8,6 +8,7 @@ use crate::assets::sprites::{GlowQuad, SpriteDraw};
 use crate::effects::chunk::{Chunk, clay_tones, darkened, heat_tones};
 use crate::effects::flame::{SHAPES, push_fire};
 
+use super::flare::Flare;
 use super::fx::key_of;
 
 /// Milliseconds until nothing is left of a blast.
@@ -17,11 +18,10 @@ const GRAVITY: f64 = 9.0;
 /// How wide it looks against the columns it reaches, and the widest it gets, in columns.
 const LOOKS: f64 = 0.74;
 const WIDEST: f64 = 2.0;
-/// The spikes of light it opens with, how long they last and how long they take to open, in milliseconds.
+/// The spikes of light it opens with, how long they last and their tones, from the edge to the heart.
 const RAYS: usize = 17;
-const RAY_MS: (f64, f64) = (270.0, 70.0);
-/// The tones of a spike, from its edge to its heart.
-const RAY_TONES: [(u32, f64); 2] = [(0xffee7a, 1.0), (0xfffdec, 0.5)];
+const RAY_MS: f64 = 270.0;
+const RAY_TONES: (u32, u32) = (0xfffdec, 0xffee7a);
 /// The big puffs of fire, the lumps stuck to each and the low ones that burn the longest.
 const PUFFS: usize = 4;
 const LUMPS: usize = 2;
@@ -82,9 +82,9 @@ struct Rock {
     seed: f64,
 }
 
-/// A spike of light on the screen, or a streak of it on the ground: its angle, its length and its width.
+/// A streak of light on the ground: its angle, its length and its width.
 #[derive(Clone, Copy, Debug)]
-struct Spike {
+struct Streak {
     angle: f64,
     long: f64,
     wide: f64,
@@ -96,16 +96,16 @@ pub(crate) struct Blast {
     at: AirPoint,
     radius: f64,
     age_ms: f64,
-    rays: Vec<Spike>,
+    flare: Flare,
     puffs: Vec<Puff>,
     rocks: Vec<Rock>,
     stones: Vec<Stone>,
     bits: Vec<Stone>,
-    streaks: Vec<Spike>,
+    streaks: Vec<Streak>,
 }
 
 /// From 0 to 1 as `age` goes from `from` to `to`, without corners.
-fn ease(age: f64, from: f64, to: f64) -> f64 {
+pub(super) fn ease(age: f64, from: f64, to: f64) -> f64 {
     let share = ((age - from) / (to - from)).clamp(0.0, 1.0);
     share * share * (3.0 - 2.0 * share)
 }
@@ -140,7 +140,7 @@ impl Blast {
             at,
             radius,
             age_ms: 0.0,
-            rays: rays(chance),
+            flare: Flare::new((RAYS, RAY_TONES), radius, RAY_MS, chance),
             puffs: puffs(chance),
             rocks: rocks(chance),
             stones: stones(chance, STONES, (0.12, 0.17), (1.1, 1.7)),
@@ -152,6 +152,7 @@ impl Blast {
     /// Ages it by `elapsed_ms`; says whether anything is left of it.
     pub(crate) fn advance(&mut self, elapsed_ms: f64) -> bool {
         self.age_ms += elapsed_ms;
+        let _ = self.flare.advance(elapsed_ms);
         self.age_ms < LIFE_MS
     }
 
@@ -163,7 +164,8 @@ impl Blast {
         night: f32,
     ) {
         self.collect_ground(projection, emissive, night);
-        self.collect_rays(projection, emissive);
+        let middle = self.at.moved(0.0, 0.0, 0.2 * self.radius);
+        self.flare.collect(middle, projection, emissive);
         self.collect_core(projection, emissive);
         let mut push = |chunk: Chunk, cold: f64, clay: Option<u32>| {
             let key = key_of(chunk.at, chunk.size, projection);
@@ -293,47 +295,6 @@ impl Blast {
             .collect()
     }
 
-    /// Queues the spikes of light it opens with.
-    fn collect_rays(&self, projection: ProjectionConfig, emissive: &mut Vec<SpriteDraw>) {
-        let (life, opens) = RAY_MS;
-        if self.age_ms >= life {
-            return;
-        }
-        let open = 0.35 + 0.65 * ease(self.age_ms, 0.0, opens);
-        let gone = ease(self.age_ms, opens, life);
-        let middle = self.at.moved(0.0, 0.0, 0.2 * self.radius);
-        let centre = middle.on_screen(projection);
-        let scale = self.radius * projection.tile_width;
-        for (tone, share) in RAY_TONES {
-            for ray in &self.rays {
-                let (sin, cos) = ray.angle.sin_cos();
-                let on = |out: f64, side: f64| {
-                    let (out, side) = (out * scale, side * scale);
-                    (
-                        centre.0 + cos * out - sin * side,
-                        centre.1 + (sin * out + cos * side) * 0.92,
-                    )
-                };
-                let (tip, foot) = (ray.long * open, ray.long * 0.75 * gone);
-                let waist = foot + (tip - foot) * 0.36;
-                let wide = ray.wide * share * (1.0 - gone);
-                let end = foot + (tip - foot) * (0.55 + 0.45 * share.sqrt());
-                let quad = GlowQuad {
-                    corners: [
-                        on(foot, 0.0),
-                        on(waist, wide),
-                        on(end, 0.0),
-                        on(waist, -wide),
-                    ],
-                    alphas: [1.0, 1.0, 0.75, 1.0],
-                };
-                let down = (on(tip, 0.0).1 - centre.1).max(0.0) / projection.tile_height;
-                let key = key_of(middle, self.radius * 2.0 + down * 2.0, projection);
-                push_glow(key, vec![quad], colour(tone, 1.0), emissive);
-            }
-        }
-    }
-
     /// Queues the white heat in its middle and the light around it.
     fn collect_core(&self, projection: ProjectionConfig, emissive: &mut Vec<SpriteDraw>) {
         let left = 1.0 - ease(self.age_ms, 130.0, 460.0);
@@ -418,24 +379,6 @@ fn ashen(share: f64) -> u32 {
         let (brown, coal) = (channel(ROCK_TONE), channel(ASH_TONE));
         whole | (((brown + (coal - brown) * share) as u32) << shift)
     })
-}
-
-/// The spikes of light: most of them upwards, the ones along the ground shorter.
-fn rays(chance: &mut Scatter) -> Vec<Spike> {
-    (0..RAYS)
-        .map(|index| {
-            let angle = TAU * (index as f64 + chance.range(-0.32, 0.32)) / RAYS as f64;
-            let up = (-angle.sin()).max(0.0);
-            let even = if index % 2 == 0 { 1.0 } else { 0.68 };
-            Spike {
-                angle,
-                long: (0.74 + 0.5 * up - 0.3 * angle.sin().max(0.0))
-                    * even
-                    * chance.range(0.85, 1.15),
-                wide: chance.range(0.055, 0.1),
-            }
-        })
-        .collect()
 }
 
 /// The puffs: a crown of big ones, each with lumps stuck to it, and the coals under them.
@@ -534,9 +477,9 @@ fn stones(chance: &mut Scatter, count: usize, sizes: (f64, f64), pushes: (f64, f
 }
 
 /// The streaks of light on the ground.
-fn streaks(chance: &mut Scatter) -> Vec<Spike> {
+fn streaks(chance: &mut Scatter) -> Vec<Streak> {
     (0..STREAKS)
-        .map(|index| Spike {
+        .map(|index| Streak {
             angle: TAU * (index as f64 + chance.range(-0.4, 0.4)) / STREAKS as f64,
             long: chance.range(0.62, 1.2),
             wide: chance.range(0.06, 0.13),

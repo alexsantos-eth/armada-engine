@@ -369,3 +369,17 @@ fn a_scene_draws_with_the_full_artwork_unless_it_asks_for_the_lite_one() {
     assert!(!Scene::parse("{}").unwrap().extras.lite);
     assert!(Scene::parse(r#"{"lite": true}"#).unwrap().extras.lite);
 }
+
+#[test]
+fn a_scene_shows_a_blow_by_its_name() {
+    let scene = Scene::parse(r#"{"steps": [{"raid": {"show": {"blow": "storm", "at": [3, 4]}}}]}"#)
+        .expect("storm is a blow");
+
+    assert_eq!(
+        scene.steps,
+        [SceneStep::Act(SceneAct::Raid(SceneRaid::Show {
+            blow: SceneBlow::Storm,
+            at: [3, 4],
+        }))]
+    );
+}

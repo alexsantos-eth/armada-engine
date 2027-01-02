@@ -9,6 +9,9 @@ use crate::projection::GridPoint;
 /// Farthest, in columns, a floating piece lies from the middle of what it came off.
 pub const PIECE_SCATTER: f64 = 1.3;
 
+/// Columns farther a piece may lie for each column a second an explosion drives it at.
+pub const PUSH_SCATTER: f64 = 0.4;
+
 /// Farthest the player's feet may be from a heap, in columns, to pick it up.
 pub const PICKUP_REACH: f64 = 0.55;
 
@@ -88,6 +91,8 @@ pub struct Felled<'a> {
     pub id: &'a str,
     pub anchor: WorldCoord,
     pub elevation: i32,
+    /// What an explosion adds to the speed of its pieces, in columns a second.
+    pub push: GridPoint,
 }
 
 /// Units accepted into one inventory slot while collecting a heap.
@@ -133,6 +138,7 @@ impl Drops {
             x: f64::from(felled.anchor.x),
             y: f64::from(felled.anchor.y),
         };
+        let scatter = PIECE_SCATTER + PUSH_SCATTER * felled.push.x.hypot(felled.push.y);
         for pick in picks {
             let (Some(fragment), Some(part)) =
                 (fragments.get(pick.part), parts.parts.get(pick.part))
@@ -140,6 +146,8 @@ impl Drops {
                 continue;
             };
             let mut fragment = *fragment;
+            fragment.velocity[0] += felled.push.x;
+            fragment.velocity[1] += felled.push.y;
             let origin = [
                 f64::from(felled.anchor.x) + 0.5,
                 f64::from(felled.anchor.y) + 0.5,
@@ -157,11 +165,11 @@ impl Drops {
                 level.at[1] - origin[1] - fragment.start[1],
             ];
             let length = (level.at[0] - origin[0]).hypot(level.at[1] - origin[1]);
-            if length > PIECE_SCATTER {
+            if length > scatter {
                 let (sx, sy) = (fragment.start[0], fragment.start[1]);
                 let a = from_start[0].powi(2) + from_start[1].powi(2);
                 let b = sx * from_start[0] + sy * from_start[1];
-                let c = sx * sx + sy * sy - PIECE_SCATTER * PIECE_SCATTER;
+                let c = sx * sx + sy * sy - scatter * scatter;
                 let temper = if a > 1e-12 {
                     ((-b + (b * b - a * c).max(0.0).sqrt()) / a).clamp(0.0, 1.0)
                 } else {
