@@ -29,6 +29,7 @@ fn walker(id: u64, home: WorldCoord, elevation: i32) -> Npc {
         turns_back: false,
         hop: None,
         flee: None,
+        ..NpcGait::DEFAULT
     })
 }
 

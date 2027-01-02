@@ -46,26 +46,6 @@ impl PlayerGround<TerrainMaterial> for ChunkGround<'_> {
     }
 }
 
-/// The ground of the player: the chunks, with the animals standing on it as solid bodies.
-pub(crate) struct CrowdedGround<'a> {
-    pub(crate) ground: ChunkGround<'a>,
-    pub(crate) npcs: &'a iso::npc::Npcs,
-}
-
-impl PlayerGround<TerrainMaterial> for CrowdedGround<'_> {
-    fn column_at(&self, x: i32, y: i32) -> Option<TerrainColumn> {
-        self.ground.column_at(x, y)
-    }
-    fn obstacles_at(&self, x: i32, y: i32) -> Vec<PlayerObstacle> {
-        let mut bodies = self.ground.obstacles_at(x, y);
-        bodies.extend(self.npcs.bodies_on(x, y));
-        bodies
-    }
-    fn is_made(&self, cell: iso::grid::WorldCoord) -> bool {
-        self.ground.is_made(cell)
-    }
-}
-
 /// How wide a body has to be, as a share of its cell, to stand in a raider's way.
 const RAIDER_BLOCK: f64 = 0.45;
 

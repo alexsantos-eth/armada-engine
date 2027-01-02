@@ -62,6 +62,7 @@ pub mod crab {
             turns_back: true,
             hop: None,
             flee: None,
+            ..NpcGait::DEFAULT
         },
         body: (BODY_SIDE, BODY_HEIGHT),
         tints: &TINTS,
@@ -123,6 +124,7 @@ pub mod rabbit {
             turns_back: true,
             hop: Some(HOP),
             flee: None,
+            ..NpcGait::DEFAULT
         },
         body: (BODY_SIDE, BODY_HEIGHT),
         tints: &TINTS,
@@ -187,6 +189,7 @@ pub mod chicken {
                 turns_back: true,
                 hop: None,
                 flee: Some(FLEE),
+                ..NpcGait::DEFAULT
             },
             body: (BODY_SIDE, BODY_HEIGHT),
             tints: &TINTS,
@@ -248,6 +251,7 @@ pub mod deer {
             turns_back: true,
             hop: None,
             flee: None,
+            ..NpcGait::DEFAULT
         },
         body: (BODY_SIDE, BODY_HEIGHT),
         tints: &TINTS,
