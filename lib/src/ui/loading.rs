@@ -1,4 +1,5 @@
 use iso::i18n::{tr, tr_with};
+use iso_engine::loading::{Progress, ProgressConfig, TipsConfig, draw_while};
 use macroquad::prelude::*;
 
 use crate::save::CloudStatus;
@@ -141,14 +142,9 @@ fn line_key(index: usize) -> String {
     format!("load.line.{index:02}")
 }
 
-/// Seconds each message stays up.
-const MESSAGE_SECONDS: f64 = 4.0;
-
 /// The message up at `seconds` into the load.
 pub(super) fn message_at(seconds: f64) -> String {
-    const STRIDE: usize = 7;
-    let turn = (seconds.max(0.0) / MESSAGE_SECONDS) as usize;
-    tr(&line_key((turn * STRIDE) % MESSAGES))
+    tr(&line_key(TipsConfig::DEFAULT.index(MESSAGES, seconds)))
 }
 
 /// The dark purple of the sky: what shows behind the planet and before it loads.
@@ -219,18 +215,6 @@ pub(super) fn loading_layout(width: f32, height: f32, share: f32) -> LoadingLayo
     }
 }
 
-/// How much of the bar is filled after a frame of `dt` seconds, given the `real` share of the load.
-pub(super) fn advance_share(shown: f32, real: f32, dt: f32) -> f32 {
-    const CAP: f32 = 0.97;
-    const CHASE: f32 = 6.0;
-    const CREEP: f32 = 0.08;
-    let real = real.clamp(0.0, 1.0);
-    let cap = if real >= 1.0 { 1.0 } else { CAP };
-    let chase = (real - shown).max(0.0) * (1.0 - (-CHASE * dt).exp());
-    let creep = (cap - shown).max(0.0) * (1.0 - (-CREEP * dt).exp());
-    (shown + chase + creep).min(cap)
-}
-
 /// The loading screen while the game boots.
 #[derive(Clone, Copy)]
 pub(crate) struct LoadingScreen<'a> {
@@ -240,8 +224,10 @@ pub(crate) struct LoadingScreen<'a> {
 }
 
 thread_local! {
-    /// The share of the bar drawn last frame; a browser canvas keeps nothing, and the bar eases from here.
-    static SHOWN: std::cell::Cell<f32> = const { std::cell::Cell::new(0.0) };
+    /// The bar as it was drawn last frame, which every stage of the load goes on from.
+    static BAR: std::cell::Cell<Progress> = const {
+        std::cell::Cell::new(Progress::with_config(ProgressConfig::DEFAULT))
+    };
 }
 
 impl<'a> LoadingScreen<'a> {
@@ -257,12 +243,18 @@ impl<'a> LoadingScreen<'a> {
         }
     }
 
-    /// Shows one frame with the load `share` done, under the message of the moment.
+    /// Draws the screen with the load `share` done, under the message of the moment.
+    fn draw(&self, share: f32) {
+        let mut bar = BAR.get();
+        let shown = bar.advance(share, get_frame_time());
+        BAR.set(bar);
+        draw_loading(self.backdrop, self.skin, shown, &message_at(get_time()));
+    }
+
+    /// Shows one frame with the load `share` done.
     pub(crate) async fn show(&self, share: f32) {
         if self.enabled {
-            let shown = advance_share(SHOWN.get(), share, get_frame_time());
-            SHOWN.set(shown);
-            draw_loading(self.backdrop, self.skin, shown, &message_at(get_time()));
+            self.draw(share);
             next_frame().await;
         }
     }
@@ -287,13 +279,7 @@ impl<'a> LoadingScreen<'a> {
         if !self.enabled {
             return work.await;
         }
-        let mut work = Box::pin(work);
-        loop {
-            if let std::task::Poll::Ready(done) = futures::poll!(work.as_mut()) {
-                return done;
-            }
-            self.show(share).await;
-        }
+        draw_while(work, || self.draw(share)).await
     }
 }
 

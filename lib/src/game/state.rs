@@ -34,7 +34,7 @@ use crate::save::{
 use crate::services::{MacroquadAudio, MacroquadUi};
 use crate::terrain::terrain_view_appearance::TerrainLook;
 use crate::terrain::terrain_view_blocks::TerrainFrames;
-use crate::touch::{coarse_pointer, touch_controls};
+use crate::touch::touch_controls;
 use iso_engine::blocks::BlockArt;
 use iso_engine::camera::CameraLook;
 use iso_engine::input::PointerLook;
@@ -321,7 +321,7 @@ impl Game {
         let manifest: AssetManifest =
             serde_json::from_str(manifest_json).expect("asset manifest is valid JSON");
         let texture_limit = crate::assets::sprites::max_texture_size();
-        let phone = coarse_pointer() || scene.is_some_and(|scene| scene.lite);
+        let phone = iso_engine::device::is_touch_first() || scene.is_some_and(|scene| scene.lite);
         let manifest = fitting_manifest(manifest, phone, texture_limit);
         validate_manifest(&manifest).expect("asset manifest validates");
         let page_count = iso::assets::atlas_page_count(manifest.atlas_size.height);
@@ -426,7 +426,8 @@ impl Game {
                 crate::assets::sprites::WHITE_PATCH
             );
         }
-        let metrics = SceneMetrics::for_pointer(coarse_pointer()).scaled(DEFAULT_ZOOM);
+        let metrics =
+            SceneMetrics::for_pointer(iso_engine::device::is_touch_first()).scaled(DEFAULT_ZOOM);
         let tile_metrics = match scene.and_then(|scene| scene.zoom) {
             Some(zoom) => metrics.scaled(zoom),
             None => metrics,
@@ -792,7 +793,7 @@ impl Game {
             pointer: Default::default(),
             last_motion: None,
             ui: MacroquadUi::default(),
-            touch: touch_controls(coarse_pointer()),
+            touch: touch_controls(iso_engine::device::is_touch_first()),
             tile_metrics,
             clock: WorldClock::default(),
             maker,

@@ -501,7 +501,7 @@ impl Game {
                 self.mode_choice = None;
                 self.intro = Some(crate::game::intro::Intro::new());
             }
-            Some(crate::ui::Mode::Creative) => crate::touch::open_maker(),
+            Some(crate::ui::Mode::Creative) => crate::gui::open_maker(),
             Some(crate::ui::Mode::Continue) => self.mode_choice = None,
             Some(crate::ui::Mode::Account) => {
                 if crate::save::cloud_status() == crate::save::CloudStatus::Linked {

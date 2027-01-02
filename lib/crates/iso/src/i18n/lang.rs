@@ -1,4 +1,25 @@
+use std::sync::LazyLock;
 use std::sync::atomic::{AtomicU8, Ordering};
+
+use iso_engine_core::i18n::{Texts, fill, pick_language};
+
+/// Every text of the game; English fills in for what Spanish lacks.
+static TEXTS: LazyLock<Texts> = LazyLock::new(|| {
+    Texts::parse(
+        Lang::En.code(),
+        &[
+            (
+                Lang::En.code(),
+                include_str!("../../../../data/locales/en.json"),
+            ),
+            (
+                Lang::Es.code(),
+                include_str!("../../../../data/locales/es.json"),
+            ),
+        ],
+    )
+    .expect("the catalogs of the game are checked by a test")
+});
 
 /// A language the game is translated into.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -24,15 +45,13 @@ impl Lang {
 
     /// The language a tag such as `es`, `es-MX` or `en_US.UTF-8` asks for, if it is one of ours.
     pub fn from_tag(tag: &str) -> Option<Self> {
-        let primary = tag.trim().split(['-', '_', '.', '@']).next()?;
-        Self::ALL
-            .into_iter()
-            .find(|lang| lang.code().eq_ignore_ascii_case(primary))
+        Self::from_tags([tag])
     }
 
     /// The first language a list of tags (the browser's preference order) asks for.
     pub fn from_tags<'a>(tags: impl IntoIterator<Item = &'a str>) -> Option<Self> {
-        tags.into_iter().find_map(Self::from_tag)
+        let picked = pick_language(&Self::ALL.map(Self::code), tags)?;
+        Self::ALL.into_iter().find(|lang| lang.code() == picked)
     }
 
     /// The other language, for a button that toggles between the two.
@@ -61,7 +80,7 @@ pub fn language() -> Lang {
 
 /// The text of `key` in `lang`, or in English when it is missing there.
 pub fn tr_in(lang: Lang, key: &str) -> String {
-    rust_i18n::t!(key, locale = lang.code()).into_owned()
+    TEXTS.find(lang.code(), key).unwrap_or(key).to_owned()
 }
 
 /// The text of `key` in the current language.
@@ -71,9 +90,7 @@ pub fn tr(key: &str) -> String {
 
 /// Like [`tr`], with each `%{name}` of the text replaced by its value.
 pub fn tr_with(key: &str, values: &[(&str, &str)]) -> String {
-    values.iter().fold(tr(key), |text, (name, value)| {
-        text.replace(&format!("%{{{name}}}"), value)
-    })
+    fill(&tr(key), values)
 }
 
 /// The text of `key` when the catalogs have it, else `fallback`.

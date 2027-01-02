@@ -26,6 +26,7 @@ This catalog documents the functions, methods and constants this domain exports.
   - Signature: `pub(crate) use route::{Route, current};`
 - [`current`](route.rs) — The route this process runs: the page's path on the web, the arguments natively.
   - Signature: `pub(crate) use route::{Route, current};`
+- [`open_maker`](route.rs) — Opens the world editor: the web goes to `/maker` (`iso_open_maker` of `web/adapter.js`); a native run starts itself again with `--maker` and leaves.
 
 ### `route.rs`
 

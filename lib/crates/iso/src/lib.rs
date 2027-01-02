@@ -1,7 +1,5 @@
 #![forbid(unsafe_code)]
 
-rust_i18n::i18n!("../../data/locales", fallback = "en");
-
 pub mod ai;
 pub mod assets;
 pub mod biomes;

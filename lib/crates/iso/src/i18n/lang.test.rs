@@ -31,58 +31,9 @@ fn values_fill_the_blanks() {
     );
 }
 
-fn flatten(prefix: &str, value: &serde_json::Value, into: &mut Vec<(String, String)>) {
-    match value {
-        serde_json::Value::Object(map) => {
-            for (key, inner) in map {
-                let path = if prefix.is_empty() {
-                    key.clone()
-                } else {
-                    format!("{prefix}.{key}")
-                };
-                flatten(&path, inner, into);
-            }
-        }
-        serde_json::Value::String(text) => into.push((prefix.to_owned(), text.clone())),
-        other => panic!("{prefix} is not a text: {other}"),
-    }
-}
-
-fn catalog(source: &str) -> Vec<(String, String)> {
-    let mut texts = Vec::new();
-    flatten(
-        "",
-        &serde_json::from_str(source).expect("a catalog is JSON"),
-        &mut texts,
-    );
-    texts.sort();
-    texts
-}
-
-fn blanks(text: &str) -> Vec<&str> {
-    let mut found: Vec<&str> = text
-        .split("%{")
-        .skip(1)
-        .filter_map(|rest| rest.split('}').next())
-        .collect();
-    found.sort_unstable();
-    found
-}
-
 #[test]
 fn every_language_has_the_same_texts_with_the_same_blanks() {
-    let english = catalog(include_str!("../../../../data/locales/en.json"));
-    let spanish = catalog(include_str!("../../../../data/locales/es.json"));
-    let keys =
-        |texts: &[(String, String)]| texts.iter().map(|(key, _)| key.clone()).collect::<Vec<_>>();
-    assert_eq!(keys(&english), keys(&spanish));
-    for ((key, en), (_, es)) in english.iter().zip(&spanish) {
-        assert!(
-            !en.trim().is_empty() && !es.trim().is_empty(),
-            "{key} is empty"
-        );
-        assert_eq!(blanks(en), blanks(es), "{key} fills different blanks");
-    }
+    assert_eq!(TEXTS.gaps(), []);
 }
 
 #[test]

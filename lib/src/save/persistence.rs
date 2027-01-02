@@ -1,11 +1,12 @@
 use iso::world::ChunkManager;
 use iso::world::{ChunkArchive, WorldSave, parse_world_save};
+use iso_engine::device::Storage;
 
-#[cfg(target_arch = "wasm32")]
-const STORAGE_KEY: &str = "saves/iso_save.json";
+/// The file of the save.
+const SAVE_FILE: &str = "iso_save.json";
 /// Where `web/adapter.js` leaves the seed it drew for `?fresh`, read once and cleared at boot.
 #[cfg(target_arch = "wasm32")]
-const FRESH_SEED_KEY: &str = "saves/iso_fresh_seed";
+const FRESH_SEED_KEY: &str = "iso_fresh_seed";
 /// The argument that starts a native run on a fresh world: no save, a new seed.
 #[cfg(any(not(target_arch = "wasm32"), test))]
 const FRESH_FLAG: &str = "--fresh";
@@ -14,104 +15,37 @@ const FRESH_FLAG: &str = "--fresh";
 const FLUSH_VAR: &str = "FLUSH";
 /// Where `web/adapter.js` leaves `1` when the page asked for a fresh world (`?flush`), `0` otherwise.
 #[cfg(target_arch = "wasm32")]
-const FLUSH_KEY: &str = "saves/iso_flush";
+const FLUSH_KEY: &str = "iso_flush";
 
-#[cfg(target_arch = "wasm32")]
-#[link(wasm_import_module = "env")]
-unsafe extern "C" {
-    fn iso_storage_get(
-        key_ptr: *const u8,
-        key_len: usize,
-        output_ptr: *mut u8,
-        output_capacity: usize,
-    ) -> isize;
-    fn iso_storage_set(
-        key_ptr: *const u8,
-        key_len: usize,
-        value_ptr: *const u8,
-        value_len: usize,
-    ) -> i32;
-}
-
-/// Reads a JSON string from `window.localStorage` on WASM.
-#[cfg(target_arch = "wasm32")]
-fn local_storage_get(key: &str) -> Option<String> {
-    const OUTPUT_CAPACITY: usize = 32 * 1024 * 1024;
-    let mut output = Vec::with_capacity(OUTPUT_CAPACITY);
-    let length = unsafe {
-        iso_storage_get(
-            key.as_ptr(),
-            key.len(),
-            output.as_mut_ptr(),
-            OUTPUT_CAPACITY,
-        )
-    };
-    if length < 0 || length as usize > OUTPUT_CAPACITY {
-        return None;
-    }
-    unsafe {
-        output.set_len(length as usize);
-    }
-    String::from_utf8(output).ok()
-}
-
-/// Writes a JSON string to `window.localStorage` on WASM.
-#[cfg(target_arch = "wasm32")]
-fn local_storage_set(key: &str, value: &str) -> bool {
-    unsafe { iso_storage_set(key.as_ptr(), key.len(), value.as_ptr(), value.len()) != 0 }
-}
-
-/// A note the page left in browser storage (`web/adapter.js`), if it left one.
-#[cfg(target_arch = "wasm32")]
-pub(crate) fn local_setting(key: &str) -> Option<String> {
-    local_storage_get(key)
-}
-
-/// What the player keeps in `file`, next to the save: a setting that does not belong to any world.
-pub(crate) fn load_note(file: &str) -> Option<String> {
+/// Where the game keeps its save and the player's settings.
+fn storage() -> Storage {
     #[cfg(not(target_arch = "wasm32"))]
     {
-        std::fs::read_to_string(crate::app::save_path().with_file_name(file)).ok()
+        let path = crate::app::save_path();
+        Storage::new(path.parent().unwrap_or(&path))
     }
     #[cfg(target_arch = "wasm32")]
     {
-        local_storage_get(&format!("saves/{file}"))
+        Storage::new("saves")
     }
+}
+
+/// What the player keeps in `file`, next to the save, or a note the page left there (`web/adapter.js`).
+pub(crate) fn load_note(file: &str) -> Option<String> {
+    storage().read(file)
 }
 
 /// Keeps `text` in `file`, next to the save.
 pub(crate) fn store_note(file: &str, text: &str) {
-    #[cfg(not(target_arch = "wasm32"))]
-    {
-        let path = crate::app::save_path().with_file_name(file);
-        if let Some(directory) = path.parent() {
-            let _ = std::fs::create_dir_all(directory);
-        }
-        if let Err(err) = std::fs::write(&path, text) {
-            eprintln!("warning: could not write {}: {err}", path.display());
-        }
-    }
-    #[cfg(target_arch = "wasm32")]
-    {
-        let _ = local_storage_set(&format!("saves/{file}"), text);
+    if let Err(err) = storage().write(file, text) {
+        eprintln!("warning: {err}");
     }
 }
 
-/// Tries to load a save file from disk. Returns `None` on any error or when running on WASM.
+/// The save, if there is one that can be read.
 pub async fn load_save() -> Option<WorldSave> {
-    #[cfg(not(target_arch = "wasm32"))]
-    {
-        let path = crate::app::save_path();
-        let contents = std::fs::read_to_string(&path).ok()?;
-        let json: serde_json::Value = serde_json::from_str(&contents).ok()?;
-        parse_world_save(&json).ok()
-    }
-    #[cfg(target_arch = "wasm32")]
-    {
-        let contents = local_storage_get(STORAGE_KEY)?;
-        let json: serde_json::Value = serde_json::from_str(&contents).ok()?;
-        parse_world_save(&json).ok()
-    }
+    let json: serde_json::Value = storage().read_json(SAVE_FILE)?;
+    parse_world_save(&json).ok()
 }
 
 /// Restores a `ChunkArchive` from a parsed save, or returns an empty archive.
@@ -175,7 +109,7 @@ pub fn flush_requested() -> bool {
     }
     #[cfg(target_arch = "wasm32")]
     {
-        flush_setting(local_storage_get(FLUSH_KEY).as_deref())
+        flush_setting(load_note(FLUSH_KEY).as_deref())
     }
 }
 
@@ -222,13 +156,13 @@ pub fn take_fresh_seed() -> Option<u64> {
         if !asks_for_fresh(arguments.iter()) {
             return None;
         }
-        let _ = std::fs::remove_file(crate::app::save_path());
+        let _ = storage().remove(SAVE_FILE);
         Some(clock_seed())
     }
     #[cfg(target_arch = "wasm32")]
     {
-        let note = local_storage_get(FRESH_SEED_KEY)?;
-        let _ = local_storage_set(FRESH_SEED_KEY, "");
+        let note = load_note(FRESH_SEED_KEY)?;
+        store_note(FRESH_SEED_KEY, "");
         parse_fresh_seed(&note).map(iso::world::fresh_seed)
     }
 }
@@ -236,26 +170,8 @@ pub fn take_fresh_seed() -> Option<u64> {
 /// Persists the archive of a world of `seed` to disk, or to browser storage on WASM.
 pub fn save_archive(archive: &ChunkArchive, seed: u64, parts: SavedSystems<'_>) {
     let save = snapshot_of(archive, seed, Some(parts));
-    let json = match serde_json::to_string(&save) {
-        Ok(j) => j,
-        Err(_) => return,
-    };
-    #[cfg(not(target_arch = "wasm32"))]
-    {
-        let path = crate::app::save_path();
-        if let Some(directory) = path.parent() {
-            let _ = std::fs::create_dir_all(directory);
-        }
-        if let Err(err) = std::fs::write(&path, json.as_bytes()) {
-            eprintln!(
-                "warning: could not write the save at {}: {err}",
-                path.display()
-            );
-        }
-    }
-    #[cfg(target_arch = "wasm32")]
-    {
-        let _ = local_storage_set(STORAGE_KEY, &json);
+    if let Err(err) = storage().write_json(SAVE_FILE, &save) {
+        eprintln!("warning: {err}");
     }
 }
 
