@@ -18,7 +18,7 @@ use crate::game::config::{
     BUMP_LOUD_SPEED, BUMP_MIN_VOLUME, CHUNK_CULL_MARGIN, LAND_SOUND_MIN_IMPACT,
     UNBOUNDED_CAMERA_LIMITS,
 };
-use crate::game::ground::ChunkGround;
+use crate::game::ground::{ChunkGround, CrowdedGround};
 use crate::game::scene::frame_projection;
 use crate::game::state::Game;
 use crate::save::{restore_discovered_from_archive, save_archive, sync_manager_to_archive};
@@ -623,8 +623,11 @@ impl Game {
             let jumps_before = self.player.feedback.jumps;
             let landings_before = self.player.feedback.landings;
             let bumps_before = self.player.feedback.bumps;
-            let ground = ChunkGround {
-                manager: &self.manager,
+            let ground = CrowdedGround {
+                ground: ChunkGround {
+                    manager: &self.manager,
+                },
+                npcs: &self.npcs,
             };
             step_player(&mut self.player, &ground, ticks);
             if self.streams {

@@ -142,6 +142,8 @@ This catalog documents the functions, methods and constants this domain exports.
 
 #### Types
 
+- [`CrowdedGround`](ground.rs) — The ground of the player: a `ChunkGround` plus the animals of `Npcs` as solid bodies (`Crowd::bodies_on`), so the player bumps into them instead of walking through. `frame.rs` steps the player over it.
+  - Signature: `pub(crate) struct CrowdedGround<'a> { pub(crate) ground: ChunkGround<'a>, pub(crate) npcs: &'a iso::npc::Npcs }`
 - [`ChunkGround`](ground.rs) — Wraps a `ChunkManager` so it satisfies `PlayerGround<TerrainMaterial>` for locomotion.
   - Signature: `pub(crate) struct ChunkGround<'a> { pub(crate) manager: &'a ChunkManager }`
 

@@ -186,3 +186,43 @@ fn the_water_stamp_holds_until_the_chunks_are_edited() {
         .expect("a discovered column");
     assert_ne!(before, WaterStamp::of(&manager, &shown));
 }
+
+#[test]
+fn the_animals_are_solid_for_the_player() {
+    use iso::grid::ChunkCoord;
+    let mut manager = iso::world::ChunkManager::new(
+        iso::terrain::terrain_generator(iso::terrain::TerrainConfig::default())
+            .expect("valid config"),
+        iso::entities::EntityCatalog {
+            schema_version: iso::entities::validation::CATALOG_SCHEMA_VERSION,
+            entities: Vec::new(),
+        },
+    );
+    let chunk = ChunkCoord { cx: 0, cy: 0 };
+    manager.set_focus(vec![chunk]);
+    manager.tick();
+    manager.settle();
+    let mut npcs = iso::npc::Npcs::default();
+    npcs.sync(&[chunk], |_| {
+        vec![iso::npc::Npc::new(
+            iso::ai::NpcKind::Deer,
+            1,
+            WorldCoord { x: 5, y: 5 },
+            0,
+        )]
+    });
+    let ground = CrowdedGround {
+        ground: ChunkGround { manager: &manager },
+        npcs: &npcs,
+    };
+    let bare = ground.ground.obstacles_at(5, 5).len();
+    assert_eq!(
+        ground.obstacles_at(5, 5).len(),
+        bare + 1,
+        "the deer is in the way"
+    );
+    assert_eq!(
+        ground.obstacles_at(9, 9).len(),
+        ground.ground.obstacles_at(9, 9).len()
+    );
+}

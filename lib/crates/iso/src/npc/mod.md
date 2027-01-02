@@ -8,7 +8,7 @@ Each catalog entity decides its logic with `"npc": "basic"` in `entities.json` (
 
 Everything is deterministic: who is born comes from the seed, the chunk and its ground, and each character decides with its own stream, seeded with its id. They only advance in the fixed step. **They are not saved**: when a chunk comes back, its characters are born again at home, looking the same.
 
-The player neither collides with them nor bounces: they go through, and it is the character that gives way (`npc_presser`). Nobody enters the player's tile, because the client gives it to `Npcs::step` as taken. Running near the skittish ones scares them (`Npcs::set_threat`).
+The player collides with them: the client adds their bodies (`Npcs::bodies_on`) to the ground of the player, which bumps into them as into any solid thing. The character also gives way to the player (`npc_presser`). Nobody enters the player's tile, because the client gives it to `Npcs::step` as taken. Running near the skittish ones scares them (`Npcs::set_threat`).
 
 It draws nothing and knows no sprites: the view lives in the client (`src/npc`).
 
