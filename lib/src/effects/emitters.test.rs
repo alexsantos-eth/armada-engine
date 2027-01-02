@@ -46,11 +46,11 @@ fn a_torch_throws_sparks_and_smoke_and_a_brazier_only_sparks() {
     let mut torch = Emitters::new(5);
     run(&mut torch, 0.0, 3.0, &[spot(EntityEffect::Torch)]);
     assert!(count(&torch, MoteKind::Spark) > 0);
-    assert!(count(&torch, MoteKind::Smoke) > 0);
+    assert!(count(&torch, MoteKind::Ash) > 0);
     let mut brazier = Emitters::new(5);
     run(&mut brazier, 0.0, 3.0, &[spot(EntityEffect::Brazier)]);
     assert!(count(&brazier, MoteKind::Spark) > count(&torch, MoteKind::Spark));
-    assert_eq!(count(&brazier, MoteKind::Smoke), 0);
+    assert_eq!(count(&brazier, MoteKind::Ash), 0);
 }
 
 #[test]
@@ -183,7 +183,7 @@ fn the_brazier_burns_wider_than_the_torch() {
 
 #[test]
 fn what_glows_is_not_lit_and_what_does_not_is() {
-    assert!(MoteKind::Spark.light().is_none());
+    assert!(MoteKind::Spark.light().is_none() && MoteKind::Ash.light().is_none());
     for kind in [
         MoteKind::Smoke,
         MoteKind::Drop,
@@ -213,15 +213,10 @@ fn a_motes_draw_is_lit_unless_it_glows() {
         origin_y: 0.0,
     };
     let mut emitters = Emitters::new(5);
-    run(&mut emitters, 0.0, 4.0, &[spot(EntityEffect::Torch)]);
+    let spots = [spot(EntityEffect::Torch), spot(EntityEffect::Engines)];
+    run(&mut emitters, 0.0, 4.0, &spots);
     let (mut draws, mut emissive) = (Vec::new(), Vec::new());
-    emitters.collect(
-        &[spot(EntityEffect::Torch)],
-        4000.0,
-        projection,
-        (&mut draws, &mut emissive),
-        1.0,
-    );
+    emitters.collect(&spots, 4000.0, projection, (&mut draws, &mut emissive), 1.0);
     let lit = |draw: &SpriteDraw| {
         matches!(
             draw.kind,

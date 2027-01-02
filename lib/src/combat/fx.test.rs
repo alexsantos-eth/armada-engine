@@ -204,8 +204,15 @@ fn a_bolt_runs_crooked_from_end_to_end_and_is_gone_in_a_blink() {
     let (first, last) = (points[0], points[points.len() - 1]);
     assert_eq!((first.x, last.x), (HERE.x, far.x));
     assert!(points.iter().any(|at| (at.y - HERE.y).abs() > 0.01));
-    fx.advance(400.0);
+    let shards = |fx: &Fx| {
+        let all = fx.motes.iter();
+        all.filter(|one| matches!(one.look, Look::Shard(_))).count()
+    };
+    let struck = shards(&fx);
+    assert!(struck <= 4, "a clean line while it lasts");
+    fx.advance(231.0);
     assert!(fx.bolts.is_empty());
+    assert!(shards(&fx) > struck, "it crumbles as it goes out");
     for _ in 0..BOLTS_MAX + 4 {
         fx.lightning(HERE, 1.2);
     }

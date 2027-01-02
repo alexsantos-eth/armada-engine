@@ -1,10 +1,10 @@
 use iso::projection::ProjectionConfig;
 use iso_engine::particles::{AirPoint, Births, Flight, Mote, Scatter, Swarm, light_by_day};
-use macroquad::prelude::Color;
 
 use crate::assets::sprites::SpriteDraw;
-use crate::effects::fire::{EMBER_EDGE_MS, FireSpot, SPARK, sort_key};
-use crate::effects::flame::{SHINE, TONGUE};
+use crate::effects::chunk::{Chunk, heat_tones};
+use crate::effects::fire::{FireSpot, sort_key};
+use crate::effects::flame::{SHINE, cinder_tones, flames, push_cinder};
 
 /// Blocks above the player's feet the wisp floats around: about its head.
 pub const WISP_HEAD: f64 = 0.45;
@@ -76,8 +76,10 @@ const SPARK_FALL: Flight = Flight {
     gravity: 0.25,
     ..Flight::DEFAULT
 };
-/// The tones of a spark's point and of its streak.
-const SPARK_TONES: (Color, Color) = (Color::from_hex(0xffe58a), Color::from_hex(0xffb040));
+/// How much wider than a campfire's its flames are for their height.
+const STOUT: f64 = 1.3;
+/// Its heart: how wide it is next to its flames, how cold, and how fast it turns, in radians a second.
+const HEART: (f64, f64, f64) = (0.12, 0.4, 1.1);
 
 /// The wisp and its trail. View state: real time, never saved.
 #[derive(Clone, Debug)]
@@ -312,23 +314,27 @@ impl Wisp {
         let radius = 0.06 * projection.tile_width;
         SHINE.push_halo(key, (centre, radius), glow as f32, emissive);
         let scale = FLAME_SCALE * self.heat;
-        for flame in crate::effects::flame::flames(time_ms, 0.37) {
+        for spark in &self.sparks {
+            let spent = spark.spent();
+            let look = (cinder_tones(spent), spark.phase);
+            let size = (spark.kind, spent);
+            push_cinder((key, spark.at), size, look, projection, emissive);
+        }
+        let mut push = |at: AirPoint, size: f64, turn: (f64, f64), cold: f64| {
+            let chunk = Chunk {
+                at,
+                size: size * scale * STOUT,
+                turn,
+                seed: 0.37,
+            };
+            chunk.push(key, heat_tones(cold, 0.0), projection, emissive);
+        };
+        let turned = self.clock_ms / 1000.0 * HEART.2;
+        push(middle, HEART.0, (turned, 0.3 * turned.sin()), HEART.1);
+        for flame in flames(time_ms, 0.37) {
             let rise = flame.height * scale - 0.08;
             let at = middle.moved(flame.dx * scale, flame.dy * scale, rise);
-            let size = flame.size * scale * 1.5;
-            TONGUE.push(key, (at, size), flame.tones(), projection, emissive);
-        }
-        for spark in &self.sparks {
-            let size = spark.kind * (1.0 - 0.5 * spark.spent());
-            let shown = spark.fade(EMBER_EDGE_MS) as f32;
-            SPARK.push(
-                key,
-                (spark.at, size),
-                SPARK_TONES,
-                shown,
-                projection,
-                emissive,
-            );
+            push(at, flame.size, flame.turn, flame.cold);
         }
         light_by_day((draws, emissive), from, night);
     }
@@ -426,12 +432,12 @@ impl Wisp {
         ];
         let life_ms = chance.range(350.0, 900.0);
         self.sparks.throw(Mote {
-            kind: chance.range(0.014, 0.032),
+            kind: chance.range(0.022, 0.046),
             at,
             speed,
             age_ms: 0.0,
             life_ms,
-            phase: 0.0,
+            phase: chance.unit(),
         });
     }
 }

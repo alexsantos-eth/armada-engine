@@ -37,8 +37,6 @@ const ALOFT: f64 = 0.75;
 /// The spikes a burst of light opens with, how far they reach against its glow and for how much of its life.
 const SPIKES: usize = 9;
 const SPIKES_REACH: (f64, f64) = (0.9, 0.7);
-/// The shards a bolt leaves for each column it runs.
-const BOLT_SHARDS: f64 = 4.0;
 
 /// Two tones of something that shines, the core and the body, `0xRRGGBB`.
 pub(crate) type Glow = (u32, u32);
@@ -229,7 +227,13 @@ impl Fx {
             bolt.age_ms += elapsed;
         }
         self.blasts.retain_mut(|one| one.advance(elapsed));
-        self.bolts.retain(|one| one.age_ms < one.life_ms);
+        let (lit, out): (Vec<Bolt>, Vec<Bolt>) = std::mem::take(&mut self.bolts)
+            .into_iter()
+            .partition(|one| one.age_ms < one.life_ms);
+        self.bolts = lit;
+        for bolt in out {
+            self.crumble(&bolt.points, bolt.tones);
+        }
         self.motes.retain(|one| one.age_ms < one.life_ms);
         self.flashes.retain(|one| one.age_ms < one.life_ms);
         self.rings.retain(|one| one.age_ms < one.life_ms);
@@ -475,7 +479,6 @@ impl Fx {
                 });
             }
         }
-        self.bead(&points, tones);
         for at in path.iter().skip(1) {
             self.flash(*at, tones, (0.42, 0.9, 200.0));
             self.shards(*at, 4, 1.2, (0.11, tones));
@@ -750,29 +753,29 @@ impl Fx {
         }
     }
 
-    /// Leaves lumps of light hanging along the line through `points`, as the beads behind a burning stone.
-    fn bead(&mut self, points: &[AirPoint], tones: Glow) {
+    /// Lets small lumps of light fall off the line through `points`, as it goes out.
+    fn crumble(&mut self, points: &[AirPoint], tones: Glow) {
         for pair in points.windows(2) {
+            let share = self.scatter.unit();
+            let way = |from: f64, to: f64| (to - from) * share;
             let (from, to) = (pair[0], pair[1]);
-            let long = (to.x - from.x)
-                .hypot(to.y - from.y)
-                .hypot(to.height - from.height);
-            let count = (long * BOLT_SHARDS).ceil().max(1.0);
-            for step in 0..count as u32 {
-                let share = f64::from(step) / count;
-                let at = from.moved(
-                    (to.x - from.x) * share,
-                    (to.y - from.y) * share,
-                    (to.height - from.height) * share,
-                );
-                let shape = (
-                    self.scatter.range(0.07, 0.12),
-                    0.04,
-                    1.0,
-                    self.scatter.range(260.0, 520.0),
-                );
-                self.push(Look::Shard(tones), at, [0.0; 3], shape);
-            }
+            let at = from.moved(
+                way(from.x, to.x),
+                way(from.y, to.y),
+                way(from.height, to.height),
+            );
+            let speed = [
+                self.scatter.range(-0.5, 0.5),
+                self.scatter.range(-0.5, 0.5),
+                self.scatter.range(-0.2, 0.7),
+            ];
+            let shape = (
+                self.scatter.range(0.05, 0.085),
+                0.5,
+                0.6,
+                self.scatter.range(320.0, 560.0),
+            );
+            self.push(Look::Shard(tones), at, speed, shape);
         }
     }
 
