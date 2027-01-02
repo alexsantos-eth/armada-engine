@@ -32,4 +32,6 @@ pub mod time;
 pub mod windows;
 pub mod world;
 
-pub use iso_engine_core::{det_math, grid, paths, projection, random, simulation, water, wind};
+pub use iso_engine_core::{
+    det_math, grid, paths, projection, random, simulation, sound, water, wind,
+};

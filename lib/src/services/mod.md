@@ -27,39 +27,13 @@ The internal functions and constants. They show how the domain is broken down an
   - MacroquadInput is `pub struct MacroquadInput<'a> { pub touch: &'a mut TouchControls }`: the caller (`game::frame::update`) lends its `TouchControls` to the input pass.
 
 - `SOUND_FILES`, `LOOP_FILES` and `AMBIENT_FILES` — Fixed mapping event/loop/background → WAV generated in `content/sounds/` (the one-shots, including the two inventory touches and three bird phrases `BirdCall(0..3)`; 9 loops: walking and running for each `Footing` plus the jetpack; 2 backgrounds: wind and geyser). A test checks that each WAV exists and has its `.strudel` in `music/`.
-- `load_sounds` — Loads one of those lists at once (in groups of `join_in_groups`); a file that does not load warns and stays silent.
-- `beds_to_start` — Which beds should already have been playing when their sound arrived, and at what level.
-- `AMBIENT_SILENCE` — Below this volume a background stops instead of playing inaudibly.
-- `EVENTS_KEPT` — Limit of the `events` log; when full the oldest half is thrown away.
+- `FILES` — Those three lists for the engine's `SoundFiles`, where each file is fetched from and what also comes at higher notes: the pick-up chime, up to `MAX_PITCH` semitones.
 - [`sound_path`](macroquad_adapters.rs) — Resolves a sound's path: `./content/…` in WASM and `app::asset_path` in native (development: path relative to the CWD; `.app`: `Contents/Resources`).
 
-- `ambient_level` — The volume a background is playing at now; `0.0` when stopped. `Game::update_soundscape` uses it as the starting point of the easing, and the testbed writes it in `report.json` (`ambience`).
-- `set_ambient` — Starts looping, adjusts or stops the background by the volume asked for; each background is independent and plays at the same time as the player's loop.
-- [`load`](macroquad_adapters.rs) — Loads the effects and the loops at once; the ambient beds (wind and geyser, the largest WAVs) are downloaded in the background and picked up by `poll_ambient`. A file that does not load logs a warning and that event stays silent, as before.
+- `MacroquadAudio` — The port `AudioService` over the engine's `Mixer` (`iso_engine::audio`), which loads, plays, repeats and mixes. `default` has no sounds: it remembers what was asked for (`mixer.played()`), for the tests. `play_pitched` plays the sound as it is when it has no raised copy.
+  - `mixer.bed_level` is the volume a background plays at; the testbed writes it in `report.json` (`ambience`).
+- [`load`](macroquad_adapters.rs) — Loads the effects and the loops at once; the beds, the largest WAVs, arrive later and `Game::update_soundscape` takes them in with `mixer.poll`. A file that does not load logs a warning and stays silent.
   - Signature: `pub async fn load() -> Self {`
-- [`poll_ambient`](macroquad_adapters.rs) — Takes the ambient beds in once they have loaded, starting any that was already meant to be audible.
-  - Signature: `pub fn poll_ambient(&mut self) {`
-  - Signature: `pub async fn load() -> Self {`
-- [`default`](macroquad_adapters.rs) — `Default`: an adapter without sounds (events recorded, in silence) for the tests.
-  - Signature: `fn default() -> Self {`
-- [`effective_volume`](macroquad_adapters.rs) — The effective loudness of a one-shot played at `gain` (0.0..=1.0), scaled by the master volume.
-  - Signature: `fn effective_volume(&self, gain: f64) -> f32 {`
-- [`stop_current_loop`](macroquad_adapters.rs) — Stops the current loop, if any, and forgets which it was.
-  - Signature: `fn stop_current_loop(&mut self) {`
-
-- [`play`](macroquad_adapters.rs) — Records `event` and plays its WAV (when loaded) at the master volume.
-  - Signature: `fn play(&mut self, event: SoundEvent) {`
-- [`play_with_volume`](macroquad_adapters.rs) — Like `play`, with the WAV also scaled by `volume` (0.0..=1.0); landing uses it, whose intensity follows the impact.
-  - Signature: `fn play_with_volume(&mut self, event: SoundEvent, volume: f64) {`
-- [`play_loop`](macroquad_adapters.rs) — Replaces the current loop (silence with `None`) with that of `sound`; repeating the same loop is a no-op.
-  - Signature: `fn play_loop(&mut self, sound: Option<SoundLoop>) {`
-- [`set_volume`](macroquad_adapters.rs) — Sets the master volume in `0.0..=1.0` and applies it to the loop being played and to the backgrounds playing.
-  - Signature: `fn set_volume(&mut self, volume: f64) {`
 
 - [`push`](macroquad_adapters.rs) — Adds the received value to the collection or sequence.
   - Signature: `fn push(&mut self, event: UiEvent) {`
-
-#### Functions and methods
-
-- [`MacroquadAudio::ambient_level`](macroquad_adapters.rs) — The level bed `sound` plays at now; `0.0` when it is stopped.
-  - Signature: `pub fn ambient_level(&self, sound: AmbientLoop) -> f64 {`

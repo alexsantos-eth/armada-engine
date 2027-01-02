@@ -12,7 +12,7 @@ The hotbar and the gains are painted by the clay and comic HUD ([`ui`](../ui/mod
 
 **Construction** (`assembly.rs`): the opposite of the blast. `DebrisView::assemble` receives the pieces of a defence just placed; `Assembly` makes them fly from the ground to their place with `DEBRIS.build_pose_at` (`iso::debris`), from the bottom up. The entity is already in the world, but `raises` keeps it hidden until the last one lands. [`combat`](../combat/mod.md) uses it when building and levelling up.
 
-**Harvest juice:** `combo.rs` (each pick-up raises the chime along the scale `LADDER`; after `COMBO_WINDOW_MS` without picking up it goes back to the base tone; `AudioService::play_pitched`, with resampled copies of the WAV made in `services/pitch.rs` on load, because Macroquad has no playback speed) and the magnet of the drops (`iso::drops::MAGNET_REACH`, `draw_in`), which `DropViews` smooths when drawing (`GLIDE_MS`) with a constant trail of `TRAIL_LEN` ghosts. Scene: `scenes/pr-harvest-juice.json`.
+**Harvest juice:** `combo.rs` (each pick-up raises the chime along the scale `LADDER`; after `COMBO_WINDOW_MS` without picking up it goes back to the base tone; `AudioService::play_pitched`, with resampled copies of the WAV the engine makes on load, because Macroquad has no playback speed) and the magnet of the drops (`iso::drops::MAGNET_REACH`, `draw_in`), which `DropViews` smooths when drawing (`GLIDE_MS`) with a constant trail of `TRAIL_LEN` ghosts. Scene: `scenes/pr-harvest-juice.json`.
 
 What the player built is not harvested with the action button: it carries its own buttons above it ([`combat`](../combat/mod.md)). At a shop that button opens it (`trades`).
 

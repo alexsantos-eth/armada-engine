@@ -293,7 +293,8 @@ fn finish(game: &Game, run: &ScriptRun) {
     );
     report.sounds = game
         .audio
-        .events
+        .mixer
+        .played()
         .iter()
         .map(|event| format!("{event:?}"))
         .collect();
@@ -304,7 +305,7 @@ fn finish(game: &Game, run: &ScriptRun) {
         iso::services::AmbientLoop::Flies,
     ]
     .into_iter()
-    .map(|bed| (format!("{bed:?}"), game.audio.ambient_level(bed)))
+    .map(|bed| (format!("{bed:?}"), game.audio.mixer.bed_level(bed)))
     .filter(|(_, level)| *level > 0.0)
     .collect();
     conclude(run, &report);

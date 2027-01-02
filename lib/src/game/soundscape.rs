@@ -1,11 +1,11 @@
 use iso::entities::EntityEffect;
 use iso::projection::GridPoint;
 use iso::services::soundscape::{
-    BIRD_CALL_GAP_MS, BIRDS_PER_TREE, CRICKET_CALL_GAP_MS, bird_call_due, bird_level, combined,
-    cricket_call_due, crickets_sing, distance, distance_gain, ease_volume, flies_level,
+    BIRD_CALLS_PACE, BIRDS_PER_TREE, CRICKET_CALLS_PACE, bird_level, crickets_sing, flies_level,
     geyser_level, waves_level, wind_level,
 };
 use iso::services::{AmbientLoop, AudioService, BIRD_CALLS, SoundEvent};
+use iso::sound::{HearingConfig, columns_between, heard_together};
 
 use crate::effects::emitters::{EffectSpot, geyser_burst};
 use crate::effects::fire::FireSpot;
@@ -22,12 +22,12 @@ fn point_of(spot: &FireSpot) -> GridPoint {
 
 /// The steam of the geysers in `effects`, heard from `listener` at `time_ms`.
 pub(crate) fn geyser_level_at(listener: GridPoint, effects: &[EffectSpot], time_ms: f64) -> f64 {
-    combined(
+    heard_together(
         effects
             .iter()
             .filter(|spot| spot.kind == EntityEffect::Geyser)
             .map(|spot| {
-                let gain = distance_gain(distance(point_of(&spot.at), listener));
+                let gain = HearingConfig::DEFAULT.gain_between(point_of(&spot.at), listener);
                 geyser_level(gain, geyser_burst(time_ms, spot.at.phase()))
             }),
     )
@@ -35,21 +35,21 @@ pub(crate) fn geyser_level_at(listener: GridPoint, effects: &[EffectSpot], time_
 
 /// The steam-like buzz of the flies in `effects`, heard from `listener`.
 pub(crate) fn flies_level_at(listener: GridPoint, effects: &[EffectSpot]) -> f64 {
-    combined(
+    heard_together(
         effects
             .iter()
             .filter(|spot| spot.kind == EntityEffect::Flies)
-            .map(|spot| flies_level(distance(point_of(&spot.at), listener))),
+            .map(|spot| flies_level(columns_between(point_of(&spot.at), listener))),
     )
 }
 
 /// The birdsong of trees at `trees` (cell centres), heard from `listener`, scaled by how much birds sing.
 pub(crate) fn birds_level(listener: GridPoint, trees: &[GridPoint], phase_level: f64) -> f64 {
     phase_level
-        * combined(
+        * heard_together(
             trees
                 .iter()
-                .map(|tree| BIRDS_PER_TREE * distance_gain(distance(*tree, listener))),
+                .map(|tree| BIRDS_PER_TREE * HearingConfig::DEFAULT.gain_between(*tree, listener)),
         )
 }
 
@@ -62,12 +62,12 @@ impl Game {
         frame_ms: f64,
     ) {
         self.since_bird_call_ms += frame_ms.max(0.0);
-        if self.since_bird_call_ms < BIRD_CALL_GAP_MS {
+        if self.since_bird_call_ms < BIRD_CALLS_PACE.gap_ms {
             return;
         }
         let trees = trees_in_hearing(&self.manager, &self.items, listener);
         let level = birds_level(listener, &trees, bird_level(phase));
-        if !bird_call_due(
+        if !BIRD_CALLS_PACE.is_due(
             level,
             frame_ms,
             self.since_bird_call_ms,
@@ -89,11 +89,12 @@ impl Game {
         frame_ms: f64,
     ) {
         self.since_cricket_call_ms += frame_ms.max(0.0);
-        if !crickets_sing(phase) || self.since_cricket_call_ms < CRICKET_CALL_GAP_MS {
+        if !crickets_sing(phase) || self.since_cricket_call_ms < CRICKET_CALLS_PACE.gap_ms {
             return;
         }
         if !on_cricket_ground(&self.manager, listener)
-            || !cricket_call_due(
+            || !CRICKET_CALLS_PACE.is_due(
+                1.0,
                 frame_ms,
                 self.since_cricket_call_ms,
                 self.bird_random.roll(),
@@ -107,7 +108,7 @@ impl Game {
 
     /// Mixes the beds for this frame from the player's position and eases each one there over `frame_ms`.
     pub(crate) fn update_soundscape(&mut self, frame_ms: f64) {
-        self.audio.poll_ambient();
+        self.audio.mixer.poll();
         let listener = GridPoint {
             x: self.player.x,
             y: self.player.y,
@@ -140,8 +141,7 @@ impl Game {
             ),
         ];
         for (bed, target) in targets {
-            let level = ease_volume(self.audio.ambient_level(bed), target, frame_ms);
-            self.audio.set_ambient(bed, level);
+            self.audio.mixer.ease_bed(bed, target, frame_ms);
         }
     }
 }

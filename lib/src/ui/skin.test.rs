@@ -42,17 +42,6 @@ fn hex_colours_parse_with_or_without_the_hash() {
 }
 
 #[test]
-fn many_loads_are_joined_in_groups_and_come_back_in_order() {
-    let done =
-        futures::executor::block_on(join_in_groups((0..70).map(|number| async move { number })));
-    assert_eq!(done, (0..70).collect::<Vec<_>>());
-    assert!(
-        futures::executor::block_on(join_in_groups(std::iter::empty::<std::future::Ready<u8>>()))
-            .is_empty()
-    );
-}
-
-#[test]
 fn a_scale_that_is_not_positive_is_an_error() {
     let flat = MANIFEST.replacen("\"scale\"", "\"scale\": 0, \"was\"", 1);
     let err = parse_manifest(&flat).expect_err("a zero scale");

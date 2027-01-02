@@ -7,8 +7,8 @@ fn audio_records_events_and_clamps_volume() {
     audio.play(SoundEvent::Jump);
     audio.set_volume(2.0);
 
-    assert_eq!(audio.events, vec![SoundEvent::Jump]);
-    assert_eq!(audio.volume, 1.0);
+    assert_eq!(audio.mixer.played(), [SoundEvent::Jump]);
+    assert_eq!(audio.mixer.volume(), 1.0);
 }
 
 #[test]
@@ -17,26 +17,38 @@ fn audio_records_gain_scaled_one_shots() {
     audio.play_with_volume(SoundEvent::Land, 0.5);
     audio.play_with_volume(SoundEvent::Land, 2.0); // gain above 1 clamps
 
-    assert_eq!(audio.events, vec![SoundEvent::Land, SoundEvent::Land]);
+    assert_eq!(audio.mixer.played(), [SoundEvent::Land, SoundEvent::Land]);
 }
 
 #[test]
 fn audio_tracks_the_wanted_loop() {
     let mut audio = MacroquadAudio::default();
     audio.play_loop(Some(SoundLoop::Walk(Footing::Grass)));
-    assert_eq!(audio.current_loop, Some(SoundLoop::Walk(Footing::Grass)));
+    assert_eq!(
+        audio.mixer.current_loop(),
+        Some(SoundLoop::Walk(Footing::Grass))
+    );
 
     audio.play_loop(Some(SoundLoop::Walk(Footing::Grass))); // re-asking is a no-op
-    assert_eq!(audio.current_loop, Some(SoundLoop::Walk(Footing::Grass)));
+    assert_eq!(
+        audio.mixer.current_loop(),
+        Some(SoundLoop::Walk(Footing::Grass))
+    );
 
     audio.play_loop(Some(SoundLoop::Run(Footing::Stone))); // switching replaces the loop
-    assert_eq!(audio.current_loop, Some(SoundLoop::Run(Footing::Stone)));
+    assert_eq!(
+        audio.mixer.current_loop(),
+        Some(SoundLoop::Run(Footing::Stone))
+    );
 
     audio.set_volume(0.25); // a master-volume change keeps the loop running
-    assert_eq!(audio.current_loop, Some(SoundLoop::Run(Footing::Stone)));
+    assert_eq!(
+        audio.mixer.current_loop(),
+        Some(SoundLoop::Run(Footing::Stone))
+    );
 
     audio.play_loop(None); // `None` stops looping
-    assert_eq!(audio.current_loop, None);
+    assert_eq!(audio.mixer.current_loop(), None);
 }
 
 #[test]
@@ -81,31 +93,22 @@ fn every_bundled_sound_is_rendered_from_a_strudel_source() {
 #[test]
 fn a_bed_plays_at_its_level_and_stops_when_silent() {
     let mut audio = MacroquadAudio::default();
-    assert_eq!(audio.ambient_level(AmbientLoop::Geyser), 0.0);
+    assert_eq!(audio.mixer.bed_level(AmbientLoop::Geyser), 0.0);
     audio.set_ambient(AmbientLoop::Geyser, 0.4);
-    assert_eq!(audio.ambient_level(AmbientLoop::Geyser), 0.4);
+    assert_eq!(audio.mixer.bed_level(AmbientLoop::Geyser), 0.4);
     audio.set_ambient(AmbientLoop::Geyser, 3.0);
     assert_eq!(
-        audio.ambient_level(AmbientLoop::Geyser),
+        audio.mixer.bed_level(AmbientLoop::Geyser),
         1.0,
         "levels clamp"
     );
-    audio.set_ambient(AmbientLoop::Geyser, AMBIENT_SILENCE / 2.0);
-    assert_eq!(audio.ambient_level(AmbientLoop::Geyser), 0.0);
+    audio.set_ambient(AmbientLoop::Geyser, AudioConfig::DEFAULT.silence / 2.0);
+    assert_eq!(audio.mixer.bed_level(AmbientLoop::Geyser), 0.0);
     assert_eq!(
-        audio.ambient_level(AmbientLoop::Wind),
+        audio.mixer.bed_level(AmbientLoop::Wind),
         0.0,
         "beds are independent"
     );
-}
-
-#[test]
-fn the_record_of_one_shots_stays_bounded() {
-    let mut audio = MacroquadAudio::default();
-    for _ in 0..EVENTS_KEPT * 3 {
-        audio.play(SoundEvent::CrabStep);
-    }
-    assert!(audio.events.len() <= EVENTS_KEPT);
 }
 
 #[test]
@@ -118,15 +121,4 @@ fn every_bird_phrase_has_its_file() {
             "phrase {phrase} has no file"
         );
     }
-}
-
-#[test]
-fn only_the_beds_that_were_already_audible_start_when_their_sound_arrives() {
-    let levels = HashMap::from([(AmbientLoop::Wind, 0.4)]);
-    let started = beds_to_start(
-        &levels,
-        [AmbientLoop::Wind, AmbientLoop::Geyser].into_iter(),
-    );
-    assert_eq!(started, vec![(AmbientLoop::Wind, 0.4)]);
-    assert!(beds_to_start(&HashMap::new(), [AmbientLoop::Wind].into_iter()).is_empty());
 }

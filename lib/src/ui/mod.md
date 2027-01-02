@@ -51,7 +51,7 @@ The HUD of the space minigame, with the kit's pieces (it makes up no shapes or c
 - [`parse_manifest`](skin.rs) — Reads and checks the manifest: schema 1, a positive scale, every required piece and colour.
   - Signature: `pub(crate) fn parse_manifest(text: &str) -> Result<UiManifest, String> {`
 - [`ClaySkin`](skin.rs) — The loaded kit: the manifest, a picture per piece and per item, and the display face.
-- [`ClaySkin::load`](skin.rs) — Loads the exported kit through `path_of` (the client's content path), with an icon for each of `item_ids`.
+- [`ClaySkin::load`](skin.rs) — Loads the exported kit through `path_of` (the client's content path), with an icon for each of `item_ids`. The pictures come in groups, with the engine's `load_together`.
 
 ### `sheet.rs`
 

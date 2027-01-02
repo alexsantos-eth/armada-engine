@@ -2,55 +2,20 @@ use crate::ai::NpcKind;
 use crate::lighting::BakePhase;
 use crate::npc::Npc;
 use crate::projection::GridPoint;
+use crate::sound::{HearingConfig, RareCall};
 
 use super::audio::SoundEvent;
 
-/// Columns within which a source sounds at its full volume.
-pub const HEARING_NEAR: f64 = 1.5;
-/// Columns beyond which a source is not heard at all.
-pub const HEARING_FAR: f64 = 12.0;
-/// Real milliseconds a bed takes to cover half the way to a new level.
-pub const AMBIENT_EASE_HALF_LIFE_MS: f64 = 180.0;
 /// What one tree adds to the birdsong at its full volume: a stand of trees sings, one tree barely does.
 pub const BIRDS_PER_TREE: f64 = 0.22;
-/// Least real time between two bird calls, however many trees there are: two minutes, so a call is an event.
-pub const BIRD_CALL_GAP_MS: f64 = 120_000.0;
-/// Chance a minute, past the gap and at full birdsong (a grove close by at dawn), that a bird sings.
-pub const BIRD_CALLS_PER_MINUTE: f64 = 1.0;
+/// How often a bird sings at full birdsong, in a grove close by at dawn: an event, minutes apart.
+pub const BIRD_CALLS_PACE: RareCall = RareCall {
+    gap_ms: 120_000.0,
+    per_minute: 1.0,
+};
 
 /// Geyser level while it only steams, as a share of its level at the height of a burst.
 pub const GEYSER_QUIET: f64 = 0.3;
-
-/// How loud a source `distance` columns away sounds, from `1.0` within [`HEARING_NEAR`] down.
-pub fn distance_gain(distance: f64) -> f64 {
-    if !distance.is_finite() || distance >= HEARING_FAR {
-        return 0.0;
-    }
-    if distance <= HEARING_NEAR {
-        return 1.0;
-    }
-    let left = (HEARING_FAR - distance) / (HEARING_FAR - HEARING_NEAR);
-    left * left
-}
-
-/// Columns between two points of the grid.
-pub fn distance(a: GridPoint, b: GridPoint) -> f64 {
-    (a.x - b.x).hypot(a.y - b.y)
-}
-
-/// The level of several sources of one kind heard together: each adds.
-pub fn combined(gains: impl IntoIterator<Item = f64>) -> f64 {
-    1.0 - gains
-        .into_iter()
-        .map(|gain| 1.0 - gain.clamp(0.0, 1.0))
-        .product::<f64>()
-}
-
-/// A bed's level `elapsed_ms` after it was at `current`, on its way to `target`.
-pub fn ease_volume(current: f64, target: f64, elapsed_ms: f64) -> f64 {
-    let keep = 0.5_f64.powf(elapsed_ms.max(0.0) / AMBIENT_EASE_HALF_LIFE_MS);
-    target + (current - target) * keep
-}
 
 /// How loud the wind blows for a biome of `strength` (its `windStrength`, about 1.5 to 5).
 pub fn wind_level(strength: f64, time_ms: f64) -> f64 {
@@ -70,15 +35,6 @@ pub fn bird_level(phase: BakePhase) -> f64 {
         BakePhase::Dusk => 0.2,
         BakePhase::Night => 0.0,
     }
-}
-
-/// Whether a bird sings now: never within [`BIRD_CALL_GAP_MS`] of the last call (`since_last_ms`).
-pub fn bird_call_due(level: f64, elapsed_ms: f64, since_last_ms: f64, roll: f64) -> bool {
-    if since_last_ms < BIRD_CALL_GAP_MS || level <= 0.0 {
-        return false;
-    }
-    let chance = level.clamp(0.0, 1.0) * BIRD_CALLS_PER_MINUTE * elapsed_ms.max(0.0) / 60_000.0;
-    roll < chance
 }
 
 /// A geyser's level from its distance gain and how hard it is blowing (`0.0..=1.0`).
@@ -106,25 +62,18 @@ pub fn crickets_sing(phase: BakePhase) -> bool {
     phase == BakePhase::Night
 }
 
-/// Least real time between two cricket calls: 40 seconds.
-pub const CRICKET_CALL_GAP_MS: f64 = 40_000.0;
-/// Chance a minute, past the gap, that a cricket calls.
-pub const CRICKET_CALLS_PER_MINUTE: f64 = 1.5;
-
-/// Whether a cricket calls now: never within [`CRICKET_CALL_GAP_MS`] of the last call (`since_last_ms`).
-pub fn cricket_call_due(elapsed_ms: f64, since_last_ms: f64, roll: f64) -> bool {
-    if since_last_ms < CRICKET_CALL_GAP_MS {
-        return false;
-    }
-    roll < CRICKET_CALLS_PER_MINUTE * elapsed_ms.max(0.0) / 60_000.0
-}
+/// How often a cricket calls on a night: more often than the birds.
+pub const CRICKET_CALLS_PACE: RareCall = RareCall {
+    gap_ms: 40_000.0,
+    per_minute: 1.5,
+};
 
 /// How far a swarm of flies carries, as a share of how far other sources do.
 pub const FLIES_HEARING_SCALE: f64 = 2.0;
 
 /// The buzz of a swarm `distance` columns away: it only carries a short way.
 pub fn flies_level(distance: f64) -> f64 {
-    distance_gain(distance * FLIES_HEARING_SCALE) * 0.8
+    HearingConfig::DEFAULT.gain(distance * FLIES_HEARING_SCALE) * 0.8
 }
 
 /// The sound an animal of `kind` makes when it sets a step down.
@@ -151,7 +100,7 @@ pub fn footfall_sounds<'a>(
         if !stepped {
             continue;
         }
-        let gain = distance_gain(distance(npc.position(), listener));
+        let gain = HearingConfig::DEFAULT.gain_between(npc.position(), listener);
         if gain <= 0.0 {
             continue;
         }

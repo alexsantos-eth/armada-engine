@@ -35,6 +35,7 @@ Four decisions that are not obvious:
 
 - [`advance`, `begin`, `write_shots`](mod.rs) — Open the run, carry out a frame and write its screenshots.
   - Signature: `pub(crate) use drive::{advance, begin, write_shots};`
+- `conclude` writes the report: its `sounds` and `ambience` are what the mixer was asked for (`mixer.played()`, `mixer.bed_level`).
 - [`Turn`, `advance_space`, `begin_space`](space_drive.rs) — A space scene: it places the ship and carries out each frame of the flight.
   - Signature: `pub(crate) use space_drive::{Turn, advance_space, begin_space};`
 - [`ScriptInput`](input.rs) — The input of one scripted frame.

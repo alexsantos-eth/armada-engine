@@ -180,13 +180,13 @@ The opening shot: on entering the world (route `/`, without a scene or a landing
 
 ### `soundscape.rs`
 
-The world's backgrounds and the loose bird calls, mixed once per frame from where the player is. `Game::update_soundscape` runs in the view half right after `collect_fires`, so it hears the geysers on screen (`effect_spots`); fire makes no sound; each background eases towards its level with `iso::services::soundscape::ease_volume` starting from `MacroquadAudio::ambient_level`.
+The world's backgrounds and the loose bird calls, mixed once per frame from where the player is. `Game::update_soundscape` runs in the view half right after `collect_fires`, so it hears the geysers on screen (`effect_spots`); fire makes no sound; each background eases towards its level with the `ease_bed` of the engine's mixer.
 
 - `geyser_level_at` — The steam of the geysers, which grows with their eruption: it uses `geyser_burst` with the wind's clock, the same one the jet is drawn with.
 - `birds_level` — The singing of the trees around (`BIRDS_PER_TREE` per tree, attenuated and combined) times how much they sing in the phase (`bird_level`). It is both the probability and the volume of a call.
-- `Game::maybe_call_a_bird` — Birds are not a background: each frame adds to `since_bird_call_ms` and, past `BIRD_CALL_GAP_MS` (two minutes), it looks for the trees and rolls `bird_call_due` with `bird_random` (an `iso::random::RandomStream` of the world's seed). When due, one of the `BIRD_CALLS` phrases plays at `birds_level`.
-- `Game::trees_in_hearing` — The trees within `HEARING_FAR`: entities harvested with an axe, from the chunks around.
-- `Game::update_soundscape` — Wind (the biome under the player, and gusts) and geyser, each eased and handed over with `set_ambient`, and the roll of the birds.
+- `Game::maybe_call_a_bird` — Birds are not a background: each frame adds to `since_bird_call_ms` and, past the gap of `BIRD_CALLS_PACE` (two minutes), it looks for the trees and rolls its `is_due` with `bird_random` (an `iso::random::RandomStream` of the world's seed). When due, one of the `BIRD_CALLS` phrases plays at `birds_level`.
+- `Game::trees_in_hearing` — The trees within the `far` of `HearingConfig`: entities harvested with an axe, from the chunks around.
+- `Game::update_soundscape` — Wind (the biome under the player, and gusts) and geyser, each eased by the mixer, and the roll of the birds.
 
 The footsteps of the NPCs sound in `step_npcs` (`frame.rs`): it keeps each one's `Npc::footfalls` before the step and plays what `footfall_sounds` returns, with `play_with_volume` by distance. Before that step it gives the crowd the player's tile as taken, the player's body as the one to make way for (`iso::npc::npc_presser`) and, if they run, their tile as the threat.
 

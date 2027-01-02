@@ -382,11 +382,14 @@ impl Game {
         let sheets_loaded = screen
             .during(
                 0.2,
-                crate::ui::join_in_groups(sheet_paths.iter().map(|path| {
-                    let path = path.clone();
-                    let full_path = client_path(&path);
-                    async move { (path, load_texture(&full_path).await) }
-                })),
+                iso_engine::loading::load_together(
+                    sheet_paths.iter().map(|path| {
+                        let path = path.clone();
+                        let full_path = client_path(&path);
+                        async move { (path, load_texture(&full_path).await) }
+                    }),
+                    iso_engine::loading::DEFAULT_GROUP,
+                ),
             )
             .await;
         for (path, loaded) in sheets_loaded {

@@ -50,7 +50,7 @@ pub(crate) use pack::{PackLayout, PackTab};
 pub(crate) use scrim::draw_scrim;
 pub(crate) use shop::{GoalView, draw_market_marks, draw_shop, draw_wallet};
 pub(crate) use signin_draw::{SignInChoice, SignInPicker, draw_sign_in};
-pub(crate) use skin::{ClaySkin, join_in_groups};
+pub(crate) use skin::ClaySkin;
 pub(crate) use space::{SpaceLayout, UiSpace};
 pub(crate) use space_draw::{draw_space_hud, space_layout};
 pub(crate) use toast::{Toast, ToastIcon, Toasts};
