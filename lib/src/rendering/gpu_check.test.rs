@@ -42,10 +42,12 @@ async fn an_ailment_shows_only_when_it_is_felt() {
 /// scratch folder; the run is over when its last step is done.
 async fn play(name: &str) {
     let path = std::path::Path::new("scenes").join(format!("{name}.json"));
-    let mut scene = crate::testbed::load_scene(&path).expect("the scene loads");
+    let mut scene = crate::testbed::SceneFile::read(&path)
+        .expect("the scene loads")
+        .scene;
     let out = std::env::temp_dir().join(format!("armada-gpu-{}-{name}", std::process::id()));
     scene.out = out.display().to_string();
-    crate::app::run_scene(Some((path, scene))).await;
+    crate::app::run_scene(Some(crate::testbed::SceneFile::new(&path, scene))).await;
     assert!(out.join("report.json").exists(), "{name} wrote no report");
     let _ = std::fs::remove_dir_all(out);
 }

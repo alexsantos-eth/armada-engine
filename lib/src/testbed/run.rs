@@ -1,7 +1,7 @@
-use std::path::{Path, PathBuf};
-
 use iso::lighting::BakePhase;
-use iso::testbed::{Report, ReportEntity, ReportPlayer, Scene, SceneStep, Script, ScriptFrame};
+use iso::testbed::{ArmadaScenes, Report, ReportEntity, ReportPlayer, SceneRun, ScriptFrame};
+
+use super::SceneFile;
 
 /// The name a report gives a phase of the day.
 pub(crate) const fn phase_name(phase: BakePhase) -> &'static str {
@@ -16,47 +16,39 @@ pub(crate) const fn phase_name(phase: BakePhase) -> &'static str {
     }
 }
 
-/// A scripted run and what it has produced so far.
+/// A scripted run: what it has come to so far, and the scene it goes by.
 pub(crate) struct ScriptRun {
-    script: Script,
-    out: PathBuf,
-    written: Vec<String>,
-    notes: Vec<String>,
+    run: SceneRun<ArmadaScenes>,
+    file: SceneFile,
 }
 
 impl ScriptRun {
-    /// A run of `scene`'s steps writing into `out`.
-    pub(crate) fn new(scene: &Scene, out: PathBuf) -> Self {
+    /// A run of the steps of `file`, which writes where it says.
+    pub(crate) fn new(file: &SceneFile) -> Self {
         Self {
-            script: Script::new(scene.steps.clone(), scene.max_frames),
-            out,
-            written: Vec::new(),
-            notes: Vec::new(),
+            run: SceneRun::new(&file.scene),
+            file: file.clone(),
         }
-    }
-
-    /// Where this run's shots and report are written.
-    pub(crate) fn out(&self) -> &Path {
-        &self.out
     }
 
     /// The frame to take now, recording anything the script had to say about it.
     pub(crate) fn frame(&mut self, lit: bool) -> ScriptFrame {
-        let frame = self.script.frame(lit);
-        if let Some(note) = &frame.note {
-            self.notes.push(note.clone());
-        }
-        frame
+        self.run.frame(lit).into()
     }
 
     /// Records something worth reporting.
-    pub(crate) fn note(&mut self, text: String) {
-        self.notes.push(text);
+    pub(crate) fn note(&mut self, text: impl Into<String>) {
+        self.run.note(text);
     }
 
-    /// Records a shot that reached the disk.
-    pub(crate) fn wrote(&mut self, name: &str) {
-        self.written.push(name.to_owned());
+    /// Keeps what is on screen as the shots `names`, or records why it could not.
+    pub(crate) fn keep_shots(&mut self, names: &[String]) {
+        for name in names {
+            match self.file.keep_shot(name) {
+                Ok(()) => self.run.kept(name),
+                Err(reason) => self.run.note(reason),
+            }
+        }
     }
 
     /// The report of the run as it stands, for the state the client reads off the world.
@@ -64,54 +56,22 @@ impl ScriptRun {
         &self,
         player: Option<ReportPlayer>,
         entities: Vec<ReportEntity>,
-        phase: BakePhase,
+        phase: &str,
     ) -> Report {
-        let mut notes = self.notes.clone();
-        let asked = self.script.steps();
-        if self.script.step() < asked {
-            notes.push(format!(
-                "the run ended on step {} of {asked}",
-                self.script.step() + 1
-            ));
-        }
         Report {
-            frames: self.script.frames(),
-            steps_taken: self.script.step().min(asked),
-            steps: asked,
-            shots: self.written.clone(),
-            phase: phase_name(phase).to_owned(),
             player,
-            space: None,
             entities,
-            notes,
-            sounds: Vec::new(),
-            ambience: Default::default(),
+            phase: phase.to_owned(),
+            ..self.run.report()
         }
     }
-}
 
-/// The one line a finished run prints, so a terminal says what happened without opening the report.
-pub(crate) fn summary(report: &Report) -> String {
-    format!(
-        "scene: {} of {} steps in {} frames, {} shot(s), {} note(s)",
-        report.steps_taken,
-        report.steps,
-        report.frames,
-        report.shots.len(),
-        report.notes.len()
-    )
-}
-
-/// How many shots a scene asks for, so a run can say up front what it is about to write.
-pub(crate) fn shots_asked(scene: &Scene) -> Vec<String> {
-    scene
-        .steps
-        .iter()
-        .filter_map(|step| match step {
-            SceneStep::Shot(name) => Some(name.clone()),
-            _ => None,
-        })
-        .collect()
+    /// Writes the report of a finished run, warning rather than failing when it cannot.
+    pub(crate) fn conclude(&self, report: &Report) {
+        if let Err(reason) = self.file.keep_report(report) {
+            eprintln!("warning: could not write the report: {reason}");
+        }
+    }
 }
 
 #[cfg(test)]

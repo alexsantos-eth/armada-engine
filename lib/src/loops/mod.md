@@ -36,7 +36,7 @@ This catalog documents the functions, methods and constants this domain exports.
 - [`run_space`](space_loop.rs) — The loop of the space minigame: it raises the capacity of Macroquad's draw calls (the meshes are split to fit), runs `SpaceSession` until the ship lands and returns the `SpaceExit`; `None` when the session could not start (meshes or shaders). It is window and GPU glue without logic of its own, which is why it has no `.test.rs`: the rules belong to `iso::space` and each frame's work to `SpaceSession`.
   - Signature: `pub(crate) async fn run() -> Option<SpaceExit> {` (re-exported as `run_space`)
 - [`run_scripted`](space_loop.rs) — The same loop driven by the script of a scene with `space`: it returns the `SpaceExit` along with the `ScriptRun` when `land` lands the ship (the rest of the steps go on in the world) and `None` when the script ended in space.
-  - Signature: `pub(crate) async fn run_scripted(scene: &Scene, setup: &SceneSpace, out: PathBuf) -> Option<(SpaceExit, ScriptRun)> {` (re-exported as `run_space_scripted`)
+  - Signature: `pub(crate) async fn run_scripted(file: &SceneFile, setup: &SceneSpace) -> Option<(SpaceExit, ScriptRun)> {` (re-exported as `run_space_scripted`)
 
 ### `clock.rs`
 

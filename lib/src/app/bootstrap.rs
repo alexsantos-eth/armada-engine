@@ -4,6 +4,7 @@ use crate::game::{Game, config::GAME_TITLE};
 use crate::gui::Route;
 use crate::loops;
 use crate::space::SpaceExit;
+use crate::testbed::SceneFile;
 
 /// The window a run with no scene opens in, in pixels.
 const DEFAULT_WINDOW: (i32, i32) = (960, 600);
@@ -21,9 +22,8 @@ fn window_size(asked: Option<[u32; 2]>) -> (i32, i32) {
 
 /// The window the game opens in: titled after the game, 960×600 unless a scene asks for another size.
 pub(crate) fn window_conf() -> Conf {
-    let asked = crate::testbed::scene_path()
-        .and_then(|path| crate::testbed::load_scene(&path).ok())
-        .and_then(|scene| scene.window);
+    let asked = SceneFile::from_args().ok().flatten();
+    let asked = asked.and_then(|file| file.scene.window);
     let (window_width, window_height) = window_size(asked);
     Conf {
         window_title: GAME_TITLE.to_owned(),
@@ -43,21 +43,15 @@ fn after_space(exit: SpaceExit) -> (Route, Option<u64>) {
 
 /// Boots the game (artwork, world, save) and runs the frame loop until exit.
 pub(crate) async fn run() {
-    let scene = match crate::testbed::scene_path() {
-        Some(path) => match crate::testbed::load_scene(&path) {
-            Ok(scene) => Some((path, scene)),
-            Err(reason) => {
-                eprintln!("error: {reason}");
-                return;
-            }
-        },
-        None => None,
-    };
-    run_scene(scene).await;
+    match SceneFile::from_args() {
+        Ok(file) => run_scene(file).await,
+        Err(reason) => eprintln!("error: {reason}"),
+    }
 }
 
-/// Boots the game on `scene` (the file it came from and what it says), or plainly without one.
-pub(crate) async fn run_scene(scene: Option<(std::path::PathBuf, iso::testbed::Scene)>) {
+/// Boots the game on the scene of `file`, or plainly without one.
+pub(crate) async fn run_scene(file: Option<SceneFile>) {
+    let scene = file.as_ref().map(|file| &file.scene);
     super::init_language();
     if scene.is_none() {
         crate::controls::load();
@@ -69,14 +63,12 @@ pub(crate) async fn run_scene(scene: Option<(std::path::PathBuf, iso::testbed::S
     };
     let mut landed = None;
     let mut resumed = None;
-    match scene.as_ref().and_then(|(path, scene)| {
-        scene
-            .space
-            .as_ref()
-            .map(|setup| (scene, setup, crate::testbed::out_dir(path, &scene.out)))
-    }) {
-        Some((scene, setup, out)) => {
-            let Some((exit, script)) = loops::run_space_scripted(scene, setup, out).await else {
+    let flight = file
+        .as_ref()
+        .and_then(|file| Some((file, file.scene.extras.space.as_ref()?)));
+    match flight {
+        Some((file, setup)) => {
+            let Some((exit, script)) = loops::run_space_scripted(file, setup).await else {
                 return;
             };
             (route, landed) = after_space(exit);
@@ -91,20 +83,16 @@ pub(crate) async fn run_scene(scene: Option<(std::path::PathBuf, iso::testbed::S
         None => {}
     }
     if let Some(lang) = scene
-        .as_ref()
-        .and_then(|(_, scene)| scene.language.as_deref())
+        .and_then(|scene| scene.extras.language.as_deref())
         .and_then(iso::i18n::Lang::from_tag)
     {
         iso::i18n::set_language(lang);
     }
-    let mut game = Game::new(route, scene.as_ref().map(|(_, scene)| scene), landed).await;
-    if let Some((path, scene)) = &scene {
+    let mut game = Game::new(route, scene, landed).await;
+    if let Some(file) = &file {
         match resumed {
-            Some(script) => crate::testbed::begin_with(&mut game, scene, script),
-            None => {
-                let out = crate::testbed::out_dir(path, &scene.out);
-                crate::testbed::begin(&mut game, scene, out);
-            }
+            Some(script) => crate::testbed::begin_with(&mut game, &file.scene, script),
+            None => crate::testbed::begin(&mut game, file),
         }
     }
     while let Some(start) = loops::run(game, route).await {

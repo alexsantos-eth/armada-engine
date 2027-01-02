@@ -140,7 +140,8 @@ the scene says so.
 **`settle` is the important piece.** The shadow bake spends only 2 ms per frame and
 also comes in with a fade, so a screenshot taken too early comes out without shadows. Instead of
 guessing a wait, `settle` repeats the frame until every chunk on screen is
-generated with its light baked and fully faded in. When `maxFrames` runs out first, the run stops and
+generated with its light baked and fully faded in. Right after a `phase`, a `teleport` or an
+`edit` it waits for at least one more frame, so the change is already in the picture. When `maxFrames` runs out first, the run stops and
 the report says so.
 
 A `shot` ends its frame, so whatever comes next (a `teleport`, another phase) does not

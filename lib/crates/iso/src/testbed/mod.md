@@ -1,8 +1,10 @@
 # Testbed
 
 This portable domain holds the rules of a **scripted run**: what a `scene.json`
-describes, what its edits do to the world, how its steps follow one another and what it
-answers with. It exists so that an AI (or anyone) can try the game without touching the
+describes, what its edits do to the world and what it
+answers with. The format, the order of the steps and the report come from
+[`iso_engine_core::testbed`](../../../../../engine/crates/iso-engine-core/src/testbed/mod.md); here is what this game adds to them, as
+`ArmadaScenes`. It exists so that an AI (or anyone) can try the game without touching the
 keyboard: write a file, run a command, and get PNG screenshots and a report.
 
 The split is the usual one: the decisions live here, tested without a window; the client
@@ -11,7 +13,7 @@ writes the PNGs. The user guide is in [docs/TESTBED.md](../../../../docs/TESTBED
 
 `modes` and `settings` keep the mode choice and the key settings on screen; `signIn`, the dialog that offers signing in with Google; `paused`, the menu the game goes back to after the guide.
 
-Three decisions that are not obvious:
+Three decisions that are not obvious (the last two are the engine's):
 
 - **Edits have no rules of their own.** An `edit` of the script is turned into a `MakerBrush` and
   applied with `iso::maker::apply_brush`, the same stroke the hand makes in `/maker`. So what a
@@ -24,7 +26,8 @@ Three decisions that are not obvious:
 - **`settle` does not count seconds, it waits for the light to be up to date.** The client answers
   whether what is on screen is generated and has its shadows baked and blended; the script repeats
   the frame until it is. That was the problem that made `/maker` screenshots useless, where the
-  bake takes a few seconds. The frame budget (`maxFrames`) bounds it all the same, and
+  bake takes a few seconds. A `phase`, a `teleport`, an `edit` or any step that takes no time, right before it, makes it wait for
+  at least one more frame, so the screenshot never shows the light of before. The frame budget (`maxFrames`) bounds it all the same, and
   the report says that it ran out.
 
 ## Public API
@@ -35,14 +38,12 @@ Three decisions that are not obvious:
 
 - [`apply_edit`](mod.rs) — The scene's edits over the world.
   - Signature: `pub use apply::apply_edit;`
-- [`Report`, `ReportEntity`, `ReportPlayer`, `entities_in`, `player_of`, `refusal_note`](mod.rs) — What a run answers with.
-  - Signature: `pub use report::{Report, ReportEntity, ReportPlayer, entities_in, player_of, refusal_note};`
-- [`Scene`, `SceneEdit`, `ScenePhase`, `SceneStep`, `SceneWorld`, …](mod.rs) — The `scene.json` schema.
-  - Signature: `pub use scene::{Scene, SceneEdit, ScenePhase, SceneStep, SceneWorld, is_shot_name, parse_scene};`
-- [`SceneSpace`, `SceneFly`, `stage_space`, `ReportSpace`](mod.rs) — The `space` header of a scene, the `fly` step, the placing of the ship and the part of the report about the flight.
-  - Signature: `pub use space::stage_space;`
-- [`Script`, `ScriptFrame`](mod.rs) — The machine that decides what each frame does.
-  - Signature: `pub use script::{Script, ScriptFrame};`
+- [`Report`, `ReportEntity`, `ReportPlayer`, `SceneRun`](mod.rs) — The engine's: what a run answers with, and the run itself.
+  - Signature: `pub use iso_engine_core::testbed::{Report, ReportEntity, ReportPlayer, SceneRun};`
+- [`ReportSpace`, `entities_in`, `player_of`, `refusal_note`](mod.rs) — What this game puts in the report.
+- [`ArmadaScenes`, `Scene`, `SceneStep`, `SceneExtras`, `SceneAct`, `SceneEdit`, `ScenePhase`, …](mod.rs) — What the scenes of this game may say.
+- [`ScriptFrame`](mod.rs) — A frame of the engine's script, sorted by who carries it out in the client.
+- [`stage_space`](mod.rs) — The placing of the ship of a flight.
 
 ### `scene.rs`
 
@@ -55,15 +56,19 @@ Three decisions that are not obvious:
 - [`SceneEdit`](scene.rs) — One change to the world, in the terms the editor's brush already understands.
   - Declaration: `pub enum SceneEdit { Raise, Lower, Surface, Tint, Top, Place, Erase }`
 - [`SceneStep`](scene.rs) — One step of a run, in the order the scene lists them.
-  - Declaration: `pub enum SceneStep { Walk, Jump, Jetpack, Gather, Wait, Settle, Teleport, Phase, Edit, Trade, Pack, Fly, Land, Shot }`
+  - Declaration: `pub type SceneStep = iso_engine_core::testbed::Step<ArmadaScenes>;`
+- [`SceneAct`](scene.rs) — The steps only this game has; `frames` says how long each lasts, and a `Gather` goes on through the shot after it.
+  - Declaration: `pub enum SceneAct { Jetpack, Gather, Trade, Pack, Raid, Minimap, Clock, Fly, Land }`
 - [`ScenePack`](scene.rs) — What the player does with the backpack's panel: `Open`, `Items`, `Tools`, `Build`, `Close`.
 - [`SceneRaid`](scene.rs) — What a scene does with the hordes and the defences: `Start`, `Build`, `Upgrade`, `Boon`, `Ail`, `Give` (material into the backpack), `Learn`, `Pick`, `Shelf`, `More` and `Row` (the build list), `Put` (puts something from it for free), `Turn`, `Hold`, `Place` and `Cancel` (the placing buttons), `Owned` (the buttons of what is built next to the player, or of the ship, [`SceneOwned`](scene.rs): `open`, `raise`, `raze`, `close`), `Guide` (sets the guide to a step) and `Lesson` (teaches that gesture with the glove and no other). It goes in `ScriptFrame::raid`.
 - [`SceneTrade`](scene.rs) — What the player does at a shop: `Open`, `Sell`, `Buy`, `Up`, `Down`, `Confirm`, `Close`.
 - [`SceneSpace`](scene.rs) — Where a scene starts a flight through space: the system, the ship's pose and the clock.
 - [`SceneFly`](scene.rs) — Steering held for a number of frames of a flight.
 - [`SceneCarry`](scene.rs) — Units of an item the scripted player starts out carrying.
-- [`Scene`](scene.rs) — One scripted run, as `scene.json` describes it.
-  - Declaration: `pub struct Scene { world, seed, centre, window, zoom, phase, player, carry, tools, no_gadgets, wallet, touch, lite, edits, steps, out, max_frames }` (`carry`: items the player starts with; `tools`: extra tools by id; `wallet`: their coins; `lite`: draws with the half-size art of phones; `space`: the header of a space scene)
+- [`ArmadaScenes`](scene.rs) — What the scenes of this game are made of (`SceneKind` of the engine). Its `check` refuses an edit that repeats zero times and a clock of a flight that is not finite.
+- [`SceneExtras`](scene.rs) — The fields of the header that only this game has, in `Scene::extras`: `world`, `centre`, `carry`, `tools`, `wallet`, `touch`, `lite`, `maker`, `space`…
+- [`Scene`](scene.rs) — One scripted run, as `scene.json` describes it. `Scene::parse` reads it, and refuses unknown fields and screenshot names that leave the output folder.
+  - Declaration: `pub type Scene = iso_engine_core::testbed::Scene<ArmadaScenes>;`
 
 #### Functions and methods
 
@@ -73,20 +78,6 @@ Three decisions that are not obvious:
   - Signature: `pub const fn at(&self) -> [i32; 2] {`
 - [`times`](scene.rs) — How many strokes this edit takes.
   - Signature: `pub const fn times(&self) -> u32 {`
-- [`ends_the_frame`](scene.rs) — Whether this step ends the frame it is taken in: anything that moves the player, lets time pass.
-  - Signature: `pub const fn ends_the_frame(&self) -> bool {`
-- [`default_steps`](scene.rs) — The steps an empty scene takes: settle the light, then one shot named after the scene.
-  - Signature: `pub fn default_steps() -> Vec<SceneStep> {`
-- [`is_shot_name`](scene.rs) — Whether `name` is a shot the run may write: a plain file name ending in `.png`, with no directory of its own.
-  - Signature: `pub fn is_shot_name(name: &str) -> bool {`
-- [`parse_scene`](scene.rs) — Reads a scene and says what is wrong with it instead of panicking; it rejects unknown fields and screenshot names that leave the output folder.
-  - Signature: `pub fn parse_scene(json: &str) -> Result<Scene, String> {`
-
-#### Constants
-
-- [`DEFAULT_MAX_FRAMES`](scene.rs) — The most frames a run may take when the scene does not say: thirty seconds at the fixed step, enough.
-  - Declaration: `pub const DEFAULT_MAX_FRAMES: u32 = 600;`
-
 ### `space.rs`
 
 - [`stage_space`](space.rs) — Leaves the `SpaceState` as the `space` header asks: the system, the clock and the ship (`approach`, `gate`, `belt` or `ship`, with `facing` on top). Returns the notes on what it could not honour (a planet or a belt that does not exist).
@@ -94,25 +85,8 @@ Three decisions that are not obvious:
 
 ### `script.rs`
 
-#### Types
-
-- [`ScriptFrame`](script.rs) — What a scripted frame does: the player's input, the phase, the teleport, the edits, the heading and the action of a flight (`ship`, `land`), the screenshots and whether the run has ended.
-  - Declaration: `pub struct ScriptFrame { input, phase, teleport, edits, trade, pack, ship, land, shots, done, note }`
-- [`Script`](script.rs) — The steps of a run and where it has got to.
-  - Declaration: `pub struct Script { steps, at, left, frames, max_frames }`
-
-#### Functions and methods
-
-- [`new`](script.rs) — A run of `steps` that gives up after `max_frames`.
-  - Signature: `pub fn new(steps: Vec<SceneStep>, max_frames: u32) -> Self {`
-- [`frames`](script.rs) — How many frames the run has taken.
-  - Signature: `pub const fn frames(&self) -> u32 {`
-- [`step`](script.rs) — Which step the run is on, counted from zero.
-  - Signature: `pub const fn step(&self) -> usize {`
-- [`steps`](script.rs) — How many steps the run has.
-  - Signature: `pub const fn steps(&self) -> usize {`
-- [`frame`](script.rs) — The frame to take now; `lit` says whether what is on screen is already generated with its light baked.
-  - Signature: `pub fn frame(&mut self, lit: bool) -> ScriptFrame {`
+- [`ScriptFrame`](script.rs) — What a scripted frame does, made `From` the engine's: the player's input, the phase, the teleport, the edits, the heading and the action of a flight (`ship`, `land`), the screenshots and whether the run has ended. The `SceneAct`s go to the field of who carries them out.
+  - Declaration: `pub struct ScriptFrame { input, phase, teleport, edits, trade, pack, raid, minimap, clock, ship, land, shots, done }`
 
 ### `apply.rs`
 
@@ -129,13 +103,7 @@ Three decisions that are not obvious:
 
 #### Types
 
-- [`ReportSpace`](report.rs) — Where the ship of a flight ended: system, position, hull, verb of the action button and time. It only comes out in runs that flew.
-- [`ReportPlayer`](report.rs) — Where the player ended, in world coordinates.
-  - Declaration: `pub struct ReportPlayer { x, y, elevation, cell }`
-- [`ReportEntity`](report.rs) — One entity standing in the world when the run ended.
-  - Declaration: `pub struct ReportEntity { blueprint, cell, elevation }`
-- [`Report`](report.rs) — Everything a run answers with.
-  - Declaration: `pub struct Report { frames, steps_taken, steps, shots, phase, player, entities, notes }`
+- [`ReportSpace`](report.rs) — Where the ship of a flight ended: system, position, hull, verb of the action button and time. It goes in the report as `space`, only in runs that flew.
 
 #### Functions and methods
 

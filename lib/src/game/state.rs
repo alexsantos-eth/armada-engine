@@ -322,7 +322,8 @@ impl Game {
         let manifest: AssetManifest =
             serde_json::from_str(manifest_json).expect("asset manifest is valid JSON");
         let texture_limit = crate::assets::sprites::max_texture_size();
-        let phone = iso_engine::device::is_touch_first() || scene.is_some_and(|scene| scene.lite);
+        let phone =
+            iso_engine::device::is_touch_first() || scene.is_some_and(|scene| scene.extras.lite);
         let manifest = fitting_manifest(manifest, phone, texture_limit);
         validate_manifest(&manifest).expect("asset manifest validates");
         let page_count = iso::assets::atlas_page_count(manifest.atlas_size.height);
@@ -608,10 +609,10 @@ impl Game {
         });
 
         let blank = scene.map_or(route.edits_the_world() && landed.is_none(), |scene| {
-            scene.world == iso::testbed::SceneWorld::Blank
+            scene.extras.world == iso::testbed::SceneWorld::Blank
         });
         let guide = crate::guide::opening(saved_systems.as_ref(), scene.is_some() || blank);
-        if guide.step.is_none() && scene.is_none_or(|scene| !scene.no_gadgets) {
+        if guide.step.is_none() && scene.is_none_or(|scene| !scene.extras.no_gadgets) {
             for gadget in ["compass", "clock"] {
                 if carried.belt.count(gadget) == 0 {
                     carried.belt.gain(gadget, &items);
@@ -631,7 +632,7 @@ impl Game {
         };
 
         let asked_centre = scene
-            .and_then(|scene| scene.centre)
+            .and_then(|scene| scene.extras.centre)
             .map(|[x, y]| WorldCoord { x, y });
         let generated_centre = if blank {
             iso::grid::to_world_coord(
@@ -707,7 +708,7 @@ impl Game {
 
         prevent_quit();
 
-        let scene_maker = scene.and_then(|scene| scene.maker.as_ref());
+        let scene_maker = scene.and_then(|scene| scene.extras.maker.as_ref());
         let maker = (route.edits_the_world() || scene_maker.is_some()).then(|| {
             let session = if blank {
                 MakerSession::new(MAKER_CHUNK)
@@ -729,7 +730,7 @@ impl Game {
                 .wait_until(crate::ui::TAP, iso_engine::audio::tap_arrived)
                 .await;
         }
-        let held_share = scene.and_then(|scene| scene.downloading);
+        let held_share = scene.and_then(|scene| scene.extras.downloading);
         Self {
             manager,
             archive,
@@ -799,7 +800,7 @@ impl Game {
             clock: WorldClock::default(),
             maker,
             show_overlay: scene
-                .and_then(|scene| scene.maker.as_ref())
+                .and_then(|scene| scene.extras.maker.as_ref())
                 .is_some_and(|maker| maker.overlay),
             start_world: None,
             script: None,
@@ -807,8 +808,8 @@ impl Game {
             persists: keeps_save,
             lit: false,
             shown: Vec::new(),
-            hide_player: scene.is_some_and(|scene| scene.hide_player),
-            hide_wisp: scene.is_some_and(|scene| scene.hide_wisp),
+            hide_player: scene.is_some_and(|scene| scene.extras.hide_player),
+            hide_wisp: scene.is_some_and(|scene| scene.extras.hide_wisp),
             phase_override: None,
             wind_ms: 0.0,
             since_bird_call_ms: 0.0,
@@ -825,20 +826,20 @@ impl Game {
             shop_pressed: None,
             menu_blur: 0.0,
             held_share,
-            mode_choice: if let Some(how) = scene.and_then(|scene| scene.paused.as_deref()) {
+            mode_choice: if let Some(how) = scene.and_then(|scene| scene.extras.paused.as_deref()) {
                 crate::save::preview_cloud(how);
                 Some(crate::game::mode_choice::ModeChoice::held_paused())
-            } else if scene.is_some_and(|scene| scene.sign_in) {
+            } else if scene.is_some_and(|scene| scene.extras.sign_in) {
                 Some(crate::game::mode_choice::ModeChoice::held_sign_in())
-            } else if scene.is_some_and(|scene| scene.settings) {
+            } else if scene.is_some_and(|scene| scene.extras.settings) {
                 Some(crate::game::mode_choice::ModeChoice::held_settings())
-            } else if scene.is_some_and(|scene| scene.modes) {
+            } else if scene.is_some_and(|scene| scene.extras.modes) {
                 Some(crate::game::mode_choice::ModeChoice::held())
             } else {
                 choosing.then(crate::game::mode_choice::ModeChoice::new)
             },
             intro: scene
-                .and_then(|scene| scene.intro)
+                .and_then(|scene| scene.extras.intro)
                 .map(crate::game::intro::Intro::held),
             loading_backdrop: backdrop,
             toasts: crate::ui::Toasts::default(),

@@ -154,6 +154,7 @@ build; the procedure is in the skill `armada-ui`, step 5.
 
 When the schema of `scene.json`, the steps, the report or the way to run it change, update in
 the same change `lib/docs/TESTBED.md`, the `mod.md` of `iso::testbed` and `src/testbed`, and this
-skill. The code is split as usual: the rules in `crates/iso/src/testbed/`
-(schema, step machine, edits through `iso::maker::apply_brush`, report) and the file, the
-window and the disk in `src/testbed/`.
+skill. The format, the step machine, the report and the files belong to the engine (`engine/`, its `testbed`
+modules): a field or a step any game could want goes there first. What only this game has is split as
+usual: the fields, the steps and the edits in `crates/iso/src/testbed/` and how a frame is carried out
+in `src/testbed/`.
