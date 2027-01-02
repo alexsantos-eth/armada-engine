@@ -1,4 +1,5 @@
 pub mod ambient;
+pub(crate) mod chunk;
 pub mod emit_points;
 pub mod emitters;
 pub mod fire;

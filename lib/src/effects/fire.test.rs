@@ -159,52 +159,27 @@ fn projection() -> ProjectionConfig {
 }
 
 #[test]
-fn flames_and_sparks_are_light_and_smoke_stays_in_the_scene() {
+fn flames_sparks_and_smoke_are_light_by_night_and_go_with_the_scene_by_day() {
     let mut fire = Fire::new(3);
     run(&mut fire, 2.0, &[spot()]);
-    let count = |kind: EmberKind| fire.embers.iter().filter(|e| e.kind.kind == kind).count();
-    let (sparks, smoke) = (count(EmberKind::Spark), count(EmberKind::Smoke));
-    assert!(sparks > 0 && smoke > 0);
-    // By day the light goes with the scene, so the glow pass and its target stay idle.
-    let (mut day, mut day_glow) = (Vec::new(), Vec::new());
-    fire.collect(&[spot()], 0.0, projection(), (&mut day, &mut day_glow), 0.0);
-    assert!(day_glow.is_empty());
-    assert!(day.len() > smoke);
-    {
-        let night = 1.0;
-        let (mut draws, mut emissive) = (Vec::new(), Vec::new());
-        fire.collect(
-            &[spot()],
-            0.0,
-            projection(),
-            (&mut draws, &mut emissive),
-            night,
-        );
-        assert_eq!(draws.len(), smoke);
+    let drawn = |fire: &Fire, night: f32| {
+        let (mut draws, mut glows) = (Vec::new(), Vec::new());
+        let both = (&mut draws, &mut glows);
+        fire.collect(&[spot()], 0.0, projection(), both, night);
         assert!(
             draws
                 .iter()
-                .all(|d| matches!(d.kind, DrawKind::Voxel { .. }))
-        );
-        assert!(
-            emissive
-                .iter()
+                .chain(&glows)
                 .all(|d| matches!(d.kind, DrawKind::Glow { .. }))
         );
-        // Each spark is a halo, a streak and a hot point; the rest are the flames' blobs.
-        // A spark at the very edge of its life is dark and queues nothing.
-        let flames = crate::effects::flame::flames(0.0, 0.0).len() * 2;
-        assert!(emissive.len() > flames && emissive.len() <= flames + sparks * 3);
-        assert_eq!((emissive.len() - flames) % 3, 0);
-    }
-}
-
-#[test]
-fn smoke_leaves_the_fire_warm_and_thins_out_and_at_night() {
-    let young = smoke_colours(0.0, 1.0, 0.0);
-    let old = smoke_colours(0.9, 1.0, 0.0);
-    assert!(young[0].r - young[0].b > old[0].r - old[0].b);
-    assert!(young[0].a > old[0].a);
-    assert!(smoke_colours(0.5, 1.0, 1.0)[0].a < smoke_colours(0.5, 1.0, 0.0)[0].a);
-    assert_eq!(smoke_colours(0.5, 0.0, 0.0)[0].a, 0.0);
+        (draws.len(), glows.len())
+    };
+    let (day, idle) = drawn(&fire, 0.0);
+    assert!(day > 0 && idle == 0, "the glow pass stays idle by day");
+    let (scene, lights) = drawn(&fire, 1.0);
+    assert_eq!(scene, 0);
+    assert!(
+        lights > drawn(&Fire::new(3), 1.0).1,
+        "sparks and smoke show"
+    );
 }

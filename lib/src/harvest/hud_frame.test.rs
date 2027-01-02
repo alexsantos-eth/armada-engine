@@ -177,6 +177,7 @@ fn collecting_more_wood_keeps_a_full_stack_at_its_limit_during_the_flight() {
             id: "tree@0,0",
             anchor: WorldCoord { x: 0, y: 0 },
             elevation: 0,
+            push: iso::projection::GridPoint::default(),
         },
         &parts,
         1,

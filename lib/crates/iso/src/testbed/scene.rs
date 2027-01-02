@@ -170,6 +170,10 @@ pub enum SceneRaid {
     },
     /// Leaves a boon on a cell.
     Boon { kind: BoonKind, at: [i32; 2] },
+    /// Blows something up on a cell for show, `tenths` of a column wide: it hurts nobody.
+    Blast { at: [i32; 2], tenths: u32 },
+    /// Shows on a cell what a blow looks like, without anybody giving it or taking it.
+    Show { blow: SceneBlow, at: [i32; 2] },
     /// Leaves on the player this ailment alone, for `ticks`.
     Ail { kind: Ailment, ticks: u32 },
     /// Puts units of an item in the backpack.
@@ -205,6 +209,32 @@ pub enum SceneRaid {
     Guide(GuideStep),
     /// Teaches this one with the glove, whatever the player already knows.
     Lesson(Lesson),
+}
+
+/// A blow of the fight a scene can show on its own.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum SceneBlow {
+    /// A burning stone hits.
+    Stone,
+    /// A dart hits.
+    Dart,
+    /// The fire of the wisp jumps.
+    Scorch,
+    /// Lightning comes down.
+    Storm,
+    /// A bolt jumps from the cell to two others.
+    Bolt,
+    /// A flame tower breathes.
+    Breath,
+    /// A totem stings.
+    Pulse,
+    /// The wave of a new upgrade.
+    Nova,
+    /// A blow lands far harder than the rest.
+    Hard,
+    /// A raider bursts.
+    Burst,
 }
 
 /// What a scripted player does with the thing of theirs in reach.

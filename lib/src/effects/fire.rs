@@ -1,11 +1,11 @@
 use iso::projection::ProjectionConfig;
 use iso::scene_order::DrawKey;
 use iso_engine::particles::{
-    AirPoint, Births, Flight, Mote, Scatter, SparkStyle, Swarm, cube_draw, light_by_day, tone,
+    AirPoint, Births, Flight, Mote, Scatter, SparkStyle, Swarm, light_by_day,
 };
-use macroquad::prelude::Color;
 
 use crate::assets::sprites::{SpriteDraw, scene_key};
+use crate::effects::flame::{cinder_tones, push_ash, push_cinder, push_fire};
 use crate::game::config::ENTITY_LAYER;
 
 /// Every spark and wisp of smoke alive at once, across all fires.
@@ -22,18 +22,12 @@ const SPARK_RISE: f64 = 0.85;
 const SMOKE_RISE: f64 = 0.42;
 /// How far smoke leans downwind, in columns per second.
 const SMOKE_DRIFT: (f64, f64) = (0.10, 0.09);
-/// Alpha of a wisp of smoke as it leaves the flames; it thins out as it spreads.
-const SMOKE_ALPHA: f64 = 0.42;
-/// How much of its alpha smoke keeps at night, when it barely shows against the dark.
-const SMOKE_AT_NIGHT: f64 = 0.55;
-/// The share of its life a wisp of smoke keeps the warm light of the fire under it.
-const SMOKE_WARM: f64 = 0.3;
+/// How wide a spark is as it leaves the fire, and a wisp of smoke at its widest, in tiles.
+const SPARK_SIZE: f64 = 0.032;
+const SMOKE_SIZE: f64 = 0.085;
 
-/// How every spark looks, off a fire, a torch or the wisp.
+/// The light around a point of fire of the fight.
 pub(crate) const SPARK: SparkStyle = SparkStyle::DEFAULT;
-/// The tones of a spark's point and of its streak.
-pub(crate) const SPARK_TONES: (Color, Color) =
-    (Color::from_hex(0xffe08a), Color::from_hex(0xffa638));
 /// How a spark wavers as it climbs.
 const SPARK_FLIGHT: Flight = Flight {
     waver: (0.12, 0.12),
@@ -121,7 +115,7 @@ impl Fire {
         }
     }
 
-    /// Queues the flames of every fire in `spots` and every spark and wisp as voxels in the scene's depth order.
+    /// Queues the flames of every fire in `spots` and every spark and wisp as light: with the scene by day.
     pub fn collect(
         &self,
         spots: &[FireSpot],
@@ -131,13 +125,23 @@ impl Fire {
         night: f32,
     ) {
         let from = emissive.len();
+        for ember in self
+            .embers
+            .iter()
+            .filter(|one| one.kind.kind == EmberKind::Smoke)
+        {
+            let own = (sort_key(&ember.kind.source, projection), ember.at);
+            let size = SMOKE_SIZE * (0.75 + 0.5 * ember.phase);
+            let look = (size, ember.spent());
+            push_ash(own, look, (ember.phase, night), projection, emissive);
+        }
         for spot in spots {
             let at = AirPoint {
                 x: spot.x,
                 y: spot.y,
                 height: spot.ground,
             };
-            crate::effects::flame::push_fire(
+            push_fire(
                 sort_key(spot, projection),
                 at,
                 (1.0, 1.0),
@@ -146,28 +150,15 @@ impl Fire {
                 emissive,
             );
         }
-        for ember in &self.embers {
-            let fade = ember.fade(EMBER_EDGE_MS);
-            let key = sort_key(&ember.kind.source, projection);
-            match ember.kind.kind {
-                EmberKind::Spark => {
-                    let glow = (fade * spark_glow(ember.age_ms, ember.phase)) as f32;
-                    SPARK.push(
-                        key,
-                        (ember.at, 0.02),
-                        SPARK_TONES,
-                        glow,
-                        projection,
-                        emissive,
-                    );
-                }
-                EmberKind::Smoke => {
-                    let grow = ember.spent();
-                    let size = 0.05 + 0.15 * grow;
-                    let colours = smoke_colours(grow, fade, night);
-                    draws.push(cube_draw(key, (ember.at, size), colours, projection).cloud());
-                }
-            }
+        for ember in self
+            .embers
+            .iter()
+            .filter(|one| one.kind.kind == EmberKind::Spark)
+        {
+            let own = (sort_key(&ember.kind.source, projection), ember.at);
+            let spent = ember.spent();
+            let look = (cinder_tones(spent), ember.phase);
+            push_cinder(own, (SPARK_SIZE, spent), look, projection, emissive);
         }
         light_by_day((draws, emissive), from, night);
     }
@@ -209,33 +200,6 @@ impl Fire {
             phase,
         });
     }
-}
-
-/// The share of its light a glimmering spark gives at `age_ms`.
-pub(crate) fn spark_glow(age_ms: f64, phase: f64) -> f64 {
-    0.6 + 0.4 * (age_ms / 70.0 + phase * std::f64::consts::TAU).sin()
-}
-
-/// The colours of a wisp of smoke `grow` of the way through its life at `fade` of its alpha.
-pub(crate) fn smoke_colours(grow: f64, fade: f64, night: f32) -> [Color; 3] {
-    let warm = (1.0 - grow / SMOKE_WARM).clamp(0.0, 1.0) as f32;
-    let night = f64::from(night.clamp(0.0, 1.0));
-    let alpha = fade * SMOKE_ALPHA * (1.0 - 0.6 * grow) * (1.0 - (1.0 - SMOKE_AT_NIGHT) * night);
-    [
-        (0xc2bbb4u32, 0xffc07a),
-        (0xa59e97, 0xf29a58),
-        (0x8a847e, 0xd97c44),
-    ]
-    .map(|(grey, hot)| {
-        let (grey, hot) = (tone(grey, 1.0), tone(hot, 1.0));
-        let mix = |a: f32, b: f32| a + (b - a) * warm;
-        Color::new(
-            mix(grey.r, hot.r),
-            mix(grey.g, hot.g),
-            mix(grey.b, hot.b),
-            alpha as f32,
-        )
-    })
 }
 
 /// The depth key every flame, spark and wisp of a fire shares: exactly the sprite's own.

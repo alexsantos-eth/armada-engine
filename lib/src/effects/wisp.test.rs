@@ -178,7 +178,7 @@ fn a_living_wisp_is_a_flame_of_light_in_a_halo_with_its_sparks() {
     let mut draws = Vec::new();
     wisp.collect(1000.0, projection(), (&mut draws, &mut emissive), 1.0);
     assert!(draws.is_empty());
-    let flame = 1 + crate::effects::flame::flames(0.0, 0.0).len() * 2;
+    let flame = 1 + flames(0.0, 0.0).len();
     assert!(emissive.len() > flame, "halo, flame and sparks");
     assert!(
         emissive

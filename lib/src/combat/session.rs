@@ -275,14 +275,14 @@ impl Game {
                 let middle = over(at, level + CHEST * size);
                 self.combat.fx.burst(middle, raider_art(kind).clay, size);
                 if kind == RaiderKind::King {
-                    self.combat.fx.explode(over(at, level), size);
+                    self.blow_up((at, level), (level, size));
                     self.hear(SoundEvent::BoulderBurst, loudness(at, hero.at));
                 }
                 self.hear(SoundEvent::RaiderBurst, loudness(at, hero.at) * 0.8);
             }
             CombatEvent::Burst { at, level, radius } => {
-                let foot = over(at, level - BURST_DROP);
-                self.combat.fx.explode(foot, radius);
+                let foot = level - BURST_DROP;
+                self.blow_up((at, foot), (foot, radius));
                 self.chip_off(at, level, ROCK, true);
                 self.hear(SoundEvent::BoulderBurst, loudness(at, hero.at));
             }
@@ -339,7 +339,7 @@ impl Game {
             CombatEvent::Blasted { cell, radius } => {
                 let level = self.ground_of(cell, hero.level);
                 let at = point_of(cell);
-                self.combat.fx.explode(over(at, level), radius);
+                self.blow_up((at, level), (level, radius));
                 self.chip_off(at, level, EARTH, true);
                 self.hear(SoundEvent::BoulderBurst, loudness(at, hero.at));
             }
@@ -439,7 +439,10 @@ impl Game {
             BoonKind::Fruit => self.combat.fx.boon(chest, LEAF),
             BoonKind::Magnet => self.combat.fx.boon(chest, TEAL),
             BoonKind::Bomb => {
-                self.combat.fx.explode(chest, BOMB_RADIUS * 0.5);
+                self.blow_up(
+                    (hero.at, hero.level),
+                    (hero.level + CHEST, BOMB_RADIUS * 0.5),
+                );
                 self.combat.fx.nova(over(hero.at, hero.level), BOMB_RADIUS);
                 self.hear(SoundEvent::BoulderBurst, 1.0);
             }
@@ -521,7 +524,7 @@ impl Game {
             let seed = self.clock.tick ^ u64::from(cell.x.unsigned_abs());
             self.debris.spawn(&parts, cell, level as i32, seed, &[]);
         }
-        self.combat.fx.explode(over(at, level + CHEST), RUIN);
+        self.blow_up((at, level), (level + CHEST, RUIN));
         self.combat.fx.dust(over(at, level), 1.4);
         self.hear(SoundEvent::TowerFall, loudness(at, hero.at).max(0.3));
         let text = if kind == StructureKind::Ship {

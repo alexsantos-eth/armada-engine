@@ -263,11 +263,11 @@ impl Game {
                     .flatten();
                 iso::harvest::area_targets(target, nearby, &self.carried, &self.items)
             };
-            felled = self.fell(target, yields);
+            felled = self.fell(target, yields, GridPoint::default());
             for extra in neighbours {
                 let yields =
                     iso::harvest::perk_yields(&extra.blueprint, &self.carried, &self.items);
-                self.fell(&extra, &yields);
+                self.fell(&extra, &yields, GridPoint::default());
             }
         }
         let struck = held.then(|| status.target()).flatten();
@@ -288,11 +288,12 @@ impl Game {
         self.pick_up_drops(ticks);
     }
 
-    /// Takes `target` out of the world and leaves its pieces floating; returns it when it was still there.
+    /// Takes `target` out of the world, its pieces driven by `push`; returns it when it was still there.
     pub(crate) fn fell(
         &mut self,
         target: &iso::harvest::HarvestTarget,
         yields: &[iso::items::HarvestYield],
+        push: GridPoint,
     ) -> Option<iso::harvest::HarvestTarget> {
         let taken = self
             .manager
@@ -306,6 +307,7 @@ impl Game {
             id: &target.id,
             anchor: target.anchor,
             elevation: target.elevation,
+            push,
         };
         let mut rest = Vec::new();
         if let Some(parts) = self.entity_parts.of_sprite(taken.texture_source()) {
@@ -323,6 +325,7 @@ impl Game {
                 .spawn_pieces(felled_at, parts, seed, &plan.picks, &ground);
             self.debris
                 .spawn(parts, target.anchor, target.elevation, seed, &plan.parts());
+            self.debris.drive(push);
         }
         if let Some(shadows) = self.shadows.as_mut() {
             shadows.erase(&self.manager, iso::harvest::shadow_area(target.anchor));

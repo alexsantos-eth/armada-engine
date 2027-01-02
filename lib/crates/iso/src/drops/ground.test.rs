@@ -26,6 +26,7 @@ fn felled() -> Felled<'static> {
         id: "tree@4,7",
         anchor: WorldCoord { x: 4, y: 7 },
         elevation: 2,
+        push: GridPoint { x: 0.0, y: 0.0 },
     }
 }
 
@@ -292,6 +293,30 @@ fn a_piece_drop_floats_where_its_piece_lands_within_reach() {
         drops.list(),
         "the same felling lands the same"
     );
+}
+
+#[test]
+fn an_explosion_leaves_the_pieces_farther_and_on_its_far_side() {
+    let parts = tree_parts();
+    let plan = plan_pieces(&parts, &yields(&[("wood", 2)]), &items(), 11);
+    let lay = |push: f64| {
+        let mut drops = Drops::default();
+        let felled = Felled {
+            push: GridPoint { x: push, y: 0.0 },
+            ..felled()
+        };
+        drops.spawn_pieces(felled, &parts, 11, &plan.picks, &level_two);
+        drops
+            .list()
+            .iter()
+            .map(|drop| drop.at.x)
+            .collect::<Vec<_>>()
+    };
+    let (calm, driven) = (lay(0.0), lay(3.0));
+    for (still, pushed) in calm.iter().zip(&driven) {
+        assert!(pushed > still, "{pushed} against {still}");
+        assert!(pushed - 4.0 <= PIECE_SCATTER + 3.0 * PUSH_SCATTER + 1e-9);
+    }
 }
 
 #[test]

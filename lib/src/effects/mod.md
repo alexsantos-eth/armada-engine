@@ -4,7 +4,7 @@ Client domain (`iso-core`) that sows and draws the ambient particles: motes of p
 
 ## What comes from the engine
 
-`iso_engine::particles` has what every effect shares: the pool (`Swarm`), the flight (`Flight`), the steady births (`Births`), the scatter (`Scatter`), a point in the air (`AirPoint`) and the looks (`SparkStyle`, `BallStyle`, `ShineStyle`, `GlowShapes`, `cube_draw`). Here is what each effect is: when it is born, how it moves, its sizes and its tones. The looks the game uses are `SPARK` (`fire.rs`), `TONGUE`, `SHINE` and `SHAPES` (`flame.rs`).
+`iso_engine::particles` has what every effect shares: the pool (`Swarm`), the flight (`Flight`), the steady births (`Births`), the scatter (`Scatter`), a point in the air (`AirPoint`) and the looks (`SparkStyle`, `BallStyle`, `ShineStyle`, `GlowShapes`, `cube_draw`). Here is what each effect is: when it is born, how it moves, its sizes and its tones. The looks the game uses are `SPARK` (`fire.rs`), `SHINE` and `SHAPES` (`flame.rs`), and the blocks of `chunk.rs`.
 
 ## What it needs from outside
 
@@ -63,7 +63,6 @@ Flames, sparks and smoke of the entities with `asset.fire` (the campfire). The s
 - [`Fire::live(&self) -> usize`](fire.rs) — How many sparks and wisps are in the air.
 - [`Fire::update(&mut self, elapsed_ms: f64, spots: &[FireSpot])`](fire.rs) — ages, drops and throws sparks (4.5/s) and smoke (2.4/s) per fire.
 - [`Fire::collect(&self, spots, time_ms, projection, draws)`](fire.rs) — queues flames, sparks and smoke.
-- [`smoke_colours`](fire.rs) — The colours of a wisp of smoke `grow` of the way through its life at `fade` of its alpha.
 - `MAX_EMBERS: usize = 160` — overall limit of sparks and smoke.
 
 ## Animated entities (`emitters.rs`)
@@ -72,16 +71,16 @@ What moves over the entities with `asset.effect` in their blueprint (`"effect": 
 
 | `effect` | Entity | What it draws |
 | -------- | ------- | ---------- |
-| `torch` | `torch_post` | The campfire's flame at half size, in the cup of the post; sparks (1.8/s) and a thread of smoke (0.9/s) |
+| `torch` | `torch_post` | The campfire's flame at half size, in the cup of the post; sparks (1.8/s) and a thread of ash (`Ash`, 0.9/s) |
 | `engines` | `crashed_ship` | Soft light grey smoke, larger than the torch's, rising from the two nozzles of the crashed ship |
 | `pyre` | `flame_tower_*` | The brazier's two flames, in the tower's high bowl; sparks (5/s) |
-| `crystal` | `amber_spire_*` | An amber halo that breathes in the crystal and the odd spark (1.6/s) |
+| `crystal` | `amber_spire_*` | An amber halo that breathes in the crystal and the odd splinter of amber (1.6/s) |
 | `brazier` | `brazier` | Two campfire flames side by side, lower; sparks (5/s), without smoke |
 | `lantern` | `hanging_lantern` | Iron lantern with flickering glass, hanging from three links; a pendulum of 2.3 s and ±0.3 rad under the hook |
 | `flies` | `fly_swarm`, `fly_swarm_bones`, `fly_swarm_sand` | 12 flies in Lissajous orbits with a buzz, around a point that drifts slowly |
 | `geyser` | `geyser` | A 5.2 s cycle: soft steam (1.4/s) and, in the last 1.3 s, a burst of drops (90/s, gravity 5.5 blocks/s²) and steam (16/s) |
 | `leaves` | `leaf_emitter` | Leaves (0.8/s) that fall from 1.45–1.95 blocks fluttering and rest for 1.6 s on the ground |
-| `candles` | `ritual_candles` | A little flame (orange base + yellow tip) on each of the 5 wicks, out of phase |
+| `candles` | `ritual_candles` | A little flame (an orange block + a yellow tip) on each of the 5 wicks, out of phase |
 
 - [`EffectSpot`](emitters.rs) — An animated entity on screen: what it does and where it stands.
 - [`Emitters::new(seed)`](emitters.rs) / `Emitters::default()`; [`live()`](emitters.rs) counts what is in the air.
@@ -99,6 +98,18 @@ The flames of torch and brazier, the candles and the lantern's glass are light (
 
 Smoke and steam are not all the same lump: each particle has its `phase`, which `blob::cloud_of` turns into a cloud of its own (4 to 7 lobes, larger at the top) and `look()` into a size and a brightness of its own; the three-face gradient gives the volume (light above, dark below).
 
+## Chunks (`chunk.rs`)
+
+The blocks with round edges the fight is made of: puffs of fire, pale ash smoke, rocks, splinters and the beads of a trail. A [`Chunk`](chunk.rs) is a cube whose edges are as round as those of the trees' `leaf_block` (`ROUND`: 6 voxels of 13 of half its side), a little uneven in its own way (`seed`) and turned (`turn`). Only the facets that look at the viewer are drawn, as `DrawKind::Glow` quads. It is shaded in four tones that run into each other: each corner knows how lit it is, and each tone is laid over the darker ones with that share as its alpha, one draw for each tone. Its detail follows its size on the screen: a plain cube under `PLAIN` pixels, one tone for each facet under `SMALL`, and edges twice as fine from `FINE`.
+
+- [`Chunk::push`](chunk.rs) — Queues it in four tones, from the lit one to the dark one.
+- [`heat_tones`](chunk.rs) — The tones of something that cools from 0 to 1: white hot, yellow, orange, red, dusty pink and pale ash (`HEAT`). As it stops giving light, the night darkens it.
+- [`shine_tones`](chunk.rs) — The tones of a block of coloured light that goes out from 0 to 1: white, its own colour and a dim one (`SHINE`).
+- [`clay_tones`](chunk.rs) — The tones of a lump of clay of one colour.
+- [`darkened`](chunk.rs) — A colour some way into the dark of the night, for what is cold but is drawn with the lights.
+
+Campfires, torches, candles, the wisp and the glass of the lanterns are made of them too (`flame.rs`, `emitters.rs`, `wisp.rs`).
+
 ### `windows.rs`
 
 Light of the lit windows and doors of buildings, only at night (`night_share`): the leaf in warm light, a bloom on the wall made of nested squares that grow from the shape of the leaf (no rays; a door's does not go below its foot) and a straight patch of light on the ground in front, shorter than the leaf's height (`REACH_SHARE`), with a soft gradient to zero and stronger at doors. All of it goes in the emissive pass as `DrawKind::Glow` (flat quads with alpha per corner), so nothing is round. The pane with its bloom and the patch are marked `hidden_by_scene` (the patch also carries the draw key of the ground of the tile where it ends): `assets::sprites::hide_behind_scene` takes the light off the corners covered by an entity drawn later (a tree or a house in front); the building's own drawing (`WindowGlow::own`) never covers them. The catalog comes from `iso::windows`.
@@ -113,16 +124,17 @@ Light of the lit windows and doors of buildings, only at night (`night_share`): 
 Night light without a shape of its own, drawn in the emissive pass (over the grade, so the night tint does not put it out) and hidden pixel by pixel by what is drawn in front (`iso_engine::lights::GlowMaterial`).
 
 - Fireflies (`ambient.rs`): a pale green halo with a bright blinking point, not a voxel tinted by the grade; at dusk they glow at 40%.
-- Sparks (`fire::SPARK`): those of campfire, torch, brazier, lantern and wisp are drawn in the scene by day and, by night, over the grade, with a halo; they cross-fade with the light so as not to be drawn twice. The hanging lantern now throws sparks (1.4/s).
+- Sparks: those of campfire, torch, brazier, lantern and wisp are drawn by `push_cinder` in the scene by day and, by night, over the grade, with a halo; they cross-fade with the light so as not to be drawn twice. The hanging lantern now throws sparks (1.4/s).
 
 ## Flames as light (`flame.rs`)
 
-The shape is the same as always (Alex, 2026-12-20: they did not like the stylised tongues): the six lumps of [`flames`](flame.rs), from the red base to the yellow tip. What is new is that they are light: each lump ([`TONGUE`](flame.rs), a `BallStyle`) is a body of its side colour and a lighter crown of the top colour, drawn as `DrawKind::Glow` in the emissive pass. So the night does not put them out, what is in front covers them pixel by pixel and the DoF blurs them with the scene. `frame_loop` takes the glows out of the emissive pass without reordering them (body before crown).
+A fire speaks the language of the explosions: [`flames`](flame.rs) is a bed of red coals (`COALS`) and the blocks that climb off it (`TONGUES`), born yellow, which cool to red and shrink away as they rise (`CLIMB_MS`, `COOLS`), the hottest drawn last. Everything is a function of the time, so nothing is kept. They are light: [`Chunk`](chunk.rs)s drawn as `DrawKind::Glow` in the emissive pass, so the night does not put them out, what is in front covers them pixel by pixel and the DoF blurs them with the scene. `frame_loop` takes the glows out of the emissive pass without reordering them.
 
+- [`push_cinder`](flame.rs), [`cinder_tones`](flame.rs) — A spark: a small block that tumbles in its halo, cools and shrinks. Those of campfires, torches, braziers, lanterns and the wisp, and the splinters of amber of a spire, in the tones of `shine_tones`.
+- [`push_ash`](flame.rs) — The smoke of a campfire or a torch: blocks that leave the fire reddish, go pale and shrink away. They go with the lights and the night darkens them (`heat_tones`), as in the explosions. The crashed ship's smoke and the geyser's steam are still soft clouds.
 - [`push_fire`](flame.rs) — Queues a whole fire at `at` as light: the campfire's flames at `time_ms`, scaled by `(across, up)`.
 - [`SHINE`](flame.rs) — The glow of something that shines on its own (a lantern's glass, the wisp, a spire's crystal).
 - Only at night do they go to the emissive pass: by day (`night_share` = 0) the engine's `light_by_day` moves them to the scene, so the light target and its blur do not run for a fire in full sun. The bloom of the lights is computed by the grade shader in the same final pass: it is not another pass.
-- Sparks (`fire::SPARK`): light by day and by night: orange halo, a short trail below and a hot point (`dot`).
 - How many points the outline of a `dot` has depends on its radius on screen (`GlowShapes::corners` and `slack`): from 8 in a mote of a couple of pixels to 22 in a large ball. Pollen and sparks are dozens per frame, and with a fixed 22 points their vertices were almost all of the scene's on a phone.
 
 ## Round 3 of VFX with Tunic as the reference (`pickup_sparks.rs`, `hit_spark.rs`, `ambient.rs`, `emitters.rs`)

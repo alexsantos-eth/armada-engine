@@ -89,6 +89,10 @@ fn gpu_checks_run_on_a_real_opengl_context() {
             ("the pack scene plays", || check(play("pr-pack"))),
             ("the raid scene plays", || check(play("pr-raid"))),
             ("the raid feel scene plays", || check(play("pr-raid-feel"))),
+            ("the explosions scene plays", || {
+                check(play("pr-explosions"))
+            }),
+            ("the blows scene plays", || check(play("pr-blows"))),
             ("the raid arsenal scene plays", || {
                 check(play("pr-raid-arsenal"))
             }),

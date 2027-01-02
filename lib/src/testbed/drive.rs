@@ -6,11 +6,12 @@ use iso::player::physics::{create_player, get_player_render_position};
 use iso::projection::GridPoint;
 use iso::services::{AmbientLoop, NormalizedInput};
 use iso::testbed::{
-    Scene, SceneEdit, SceneOwned, SceneRaid, ScriptFrame, apply_edit, entities_in, player_of,
-    refusal_note,
+    Scene, SceneBlow, SceneEdit, SceneOwned, SceneRaid, ScriptFrame, apply_edit, entities_in,
+    player_of, refusal_note,
 };
 use serde_json::{Map, Value};
 
+use crate::combat::fx::{AMBER, over};
 use crate::combat::{BuildPress, OwnedPress, PlacePress, Plan, Shelf};
 use crate::game::Game;
 use crate::game::ground::ChunkGround;
@@ -110,6 +111,46 @@ fn carry_out(game: &mut Game, run: &mut ScriptRun, frame: &ScriptFrame) {
     }
 }
 
+/// The cell `[x, y]` as a point, and the level of its ground.
+fn ground_at(game: &Game, [x, y]: [i32; 2]) -> (iso::projection::GridPoint, f64) {
+    let level = game
+        .manager
+        .column_at(x, y)
+        .map_or(0.0, |column| f64::from(column.elevation));
+    let at = iso::projection::GridPoint {
+        x: f64::from(x),
+        y: f64::from(y),
+    };
+    (at, level)
+}
+
+/// Shows on the cell `at` what `blow` looks like.
+fn show_blow(game: &mut Game, blow: SceneBlow, at: [i32; 2]) {
+    let (at, level) = ground_at(game, at);
+    let way = iso::projection::GridPoint { x: 1.0, y: 0.0 };
+    let (foot, chest) = (over(at, level), over(at, level + 0.3));
+    let fx = &mut game.combat.fx;
+    match blow {
+        SceneBlow::Stone => fx.hit(chest, way, 0x7a4aa8, true),
+        SceneBlow::Dart => fx.hit(chest, way, 0x7a4aa8, false),
+        SceneBlow::Scorch => fx.scorch(chest, 0.9),
+        SceneBlow::Storm => fx.lightning(foot, iso::combat::STORM_RADIUS),
+        SceneBlow::Bolt => {
+            let path = [
+                chest,
+                chest.moved(1.6, 0.6, 0.0),
+                chest.moved(2.4, -0.8, 0.0),
+            ];
+            fx.bolt(&path, AMBER);
+        }
+        SceneBlow::Breath => fx.breath(over(at, level + 1.05), way, 2.4),
+        SceneBlow::Pulse => fx.pulse(foot, 1.6),
+        SceneBlow::Nova => fx.nova(foot, 2.2),
+        SceneBlow::Hard => fx.hard(chest),
+        SceneBlow::Burst => fx.burst(chest, 0x7a4aa8, 1.0),
+    }
+}
+
 /// Carries out a step about the raids: the first one lets them come.
 fn take_raid_step(game: &mut Game, run: &mut ScriptRun, step: SceneRaid) {
     game.combat.live |= game.maker.is_none();
@@ -132,17 +173,14 @@ fn take_raid_step(game: &mut Game, run: &mut ScriptRun, step: SceneRaid) {
             game.combat.fight.hero = iso::combat::Hero::restored(hero.level, hero.xp, &held);
         }
         SceneRaid::Boon { kind, at } => {
-            let [x, y] = at;
-            let level = game
-                .manager
-                .column_at(x, y)
-                .map_or(0.0, |column| f64::from(column.elevation));
-            let at = iso::projection::GridPoint {
-                x: f64::from(x),
-                y: f64::from(y),
-            };
+            let (at, level) = ground_at(game, at);
             game.combat.fight.leave_boon(kind, at, level);
         }
+        SceneRaid::Blast { at, tenths } => {
+            let (at, level) = ground_at(game, at);
+            game.blow_up((at, level), (level, f64::from(tenths) / 10.0));
+        }
+        SceneRaid::Show { blow, at } => show_blow(game, blow, at),
         SceneRaid::Ail { kind, ticks } => {
             let ails = &mut game.combat.fight.hero.ails;
             ails.clear();

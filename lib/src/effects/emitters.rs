@@ -6,9 +6,10 @@ use iso_engine::particles::{
 use macroquad::prelude::Color;
 
 use crate::assets::sprites::SpriteDraw;
+use crate::effects::chunk::{Chunk, heat_tones, shine_tones};
 use crate::effects::emit_points::points;
-use crate::effects::fire::{EMBER_EDGE_MS, FireSpot, SMOKE_FLIGHT, SPARK, sort_key, spark_glow};
-use crate::effects::flame::{SHAPES, SHINE, TONGUE, opaque};
+use crate::effects::fire::{EMBER_EDGE_MS, FireSpot, SMOKE_FLIGHT, sort_key};
+use crate::effects::flame::{SHAPES, SHINE, cinder_tones, push_ash, push_cinder, push_fire};
 
 /// Everything thrown off at once, across every animated entity in view.
 pub const MAX_MOTES: usize = 260;
@@ -87,6 +88,12 @@ const CRYSTAL_GLOW: f32 = 0.8;
 const CRYSTAL_BREATH: f64 = 2600.0;
 /// Sparks per second that rise off a hanging lantern.
 const LANTERN_SPARKS: f64 = 1.4;
+/// How wide a spark is as it starts, and a torch's ash at its widest, in tiles.
+const SPARK_SIZE: f64 = 0.026;
+const ASH_SIZE: f64 = 0.05;
+/// The heart and the edge of the light of amber, and of a lantern's glass.
+const AMBER: (u32, u32) = (0xffe08a, 0xffa638);
+const GLASS: (u32, u32) = (0xfff3b8, 0xffbe48);
 /// Wisps of smoke per second off a torch (the brazier gives none).
 const TORCH_SMOKE: f64 = 0.9;
 /// Leaves per second off one leaf emitter.
@@ -143,6 +150,7 @@ pub struct EffectSpot {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum MoteKind {
     Spark,
+    Ash,
     Smoke,
     Drop,
     Steam,
@@ -150,10 +158,10 @@ enum MoteKind {
 }
 
 impl MoteKind {
-    /// How strongly the scene's light shades it: everything but the sparks, which glow.
+    /// How strongly the scene's light shades it: everything but what comes off a fire.
     fn light(self) -> Option<f32> {
         match self {
-            MoteKind::Spark => None,
+            MoteKind::Spark | MoteKind::Ash => None,
             MoteKind::Drop | MoteKind::Steam => Some(WATER_LIGHT),
             MoteKind::Leaf => Some(LEAF_LIGHT),
             MoteKind::Smoke => Some(SMOKE_LIGHT),
@@ -168,6 +176,8 @@ struct Thrown {
     /// It sorts in depth as this spot does, wherever it drifts.
     source: FireSpot,
     scale: f64,
+    /// Whether it is a splinter of amber instead of fire.
+    amber: bool,
 }
 
 /// What every animated entity in view throws off. View state: real time, never saved.
@@ -176,7 +186,7 @@ pub struct Emitters {
     motes: Swarm<Thrown>,
     scatter: Scatter,
     /// The births owed, one per kind of mote.
-    births: [Births; 5],
+    births: [Births; 6],
 }
 
 impl Default for Emitters {
@@ -191,7 +201,7 @@ impl Emitters {
         Self {
             motes: Swarm::new(MAX_MOTES),
             scatter: Scatter::new(seed),
-            births: [Births::default(); 5],
+            births: [Births::default(); 6],
         }
     }
 
@@ -214,6 +224,7 @@ impl Emitters {
         }
         for kind in [
             MoteKind::Spark,
+            MoteKind::Ash,
             MoteKind::Smoke,
             MoteKind::Drop,
             MoteKind::Steam,
@@ -250,15 +261,32 @@ impl Emitters {
     ) {
         let night = night.clamp(0.0, 1.0);
         let from = emissive.len();
+        for ash in self.motes.iter().filter(|m| m.kind.kind == MoteKind::Ash) {
+            let own = (sort_key(&ash.kind.source, projection), ash.at);
+            let size = ASH_SIZE * (0.75 + 0.5 * ash.phase);
+            let look = (size, ash.spent());
+            push_ash(own, look, (ash.phase, night), projection, emissive);
+        }
         for spark in self.motes.iter().filter(|m| m.kind.kind == MoteKind::Spark) {
             let key = sort_key(&spark.kind.source, projection);
-            let (size, tones) = look(spark);
-            let (at, glow) = ((spark.at, size), tones[0].a);
-            SPARK.push(key, at, (tones[0], tones[1]), glow, projection, emissive);
+            let spent = spark.spent();
+            let tones = if spark.kind.amber {
+                shine_tones(AMBER, spent)
+            } else {
+                cinder_tones(spent)
+            };
+            let look = (tones, spark.phase);
+            push_cinder(
+                (key, spark.at),
+                (SPARK_SIZE, spent),
+                look,
+                projection,
+                emissive,
+            );
         }
         for spot in spots {
             for (at, size, phase) in fires(spot) {
-                crate::effects::flame::push_fire(
+                push_fire(
                     sort_key(&spot.at, projection),
                     at,
                     size,
@@ -297,11 +325,21 @@ impl Emitters {
             for part in parts(spot, time_ms) {
                 let key = sort_key(&spot.at, projection);
                 if !part.lit {
+                    let glow = part.colours[0].r;
                     let shine = (
                         part.at.on_screen(projection),
                         part.size * projection.tile_width / 2.0,
                     );
-                    SHINE.push(key, shine, part.colours[0], emissive);
+                    SHINE.push_halo(key, shine, glow, emissive);
+                    let glass = Chunk {
+                        at: part.at,
+                        size: part.size,
+                        turn: (0.0, 0.0),
+                        seed: 0.0,
+                    };
+                    let dim = f64::from(1.0 - glow);
+                    glass.push(key, shine_tones(GLASS, dim), projection, emissive);
+                    continue;
                 }
                 let draw = cube_draw(key, (part.at, part.size), part.colours, projection);
                 draws.push(if part.lit {
@@ -349,6 +387,7 @@ impl Emitters {
                 kind,
                 source: at,
                 scale: 1.0,
+                amber: spot.kind == EntityEffect::Crystal,
             },
             at: AirPoint {
                 x: at.x,
@@ -384,7 +423,7 @@ impl Emitters {
                 mote.speed[2] = chance.range(0.7, 1.0);
                 mote.life_ms = chance.range(550.0, 1100.0);
             }
-            MoteKind::Smoke if !points(spot.kind).is_empty() => {
+            MoteKind::Smoke => {
                 let list = points(spot.kind);
                 let total: f64 = list.iter().map(|p| p.rate).sum();
                 let mut pick = chance.unit() * total;
@@ -407,7 +446,7 @@ impl Emitters {
                 mote.kind.source.x += point.sort[0];
                 mote.kind.source.y += point.sort[1];
             }
-            MoteKind::Smoke => {
+            MoteKind::Ash => {
                 mote.at.x += TORCH_CUP.0;
                 mote.at.y += TORCH_CUP.1;
                 mote.at.height += TORCH_CUP.2 + 0.22;
@@ -471,7 +510,7 @@ fn rates(spot: &EffectSpot, time_ms: f64) -> Vec<(MoteKind, f64)> {
     match spot.kind {
         EntityEffect::Torch => vec![
             (MoteKind::Spark, TORCH_SPARKS),
-            (MoteKind::Smoke, TORCH_SMOKE),
+            (MoteKind::Ash, TORCH_SMOKE),
         ],
         EntityEffect::Brazier | EntityEffect::Pyre => vec![(MoteKind::Spark, BRAZIER_SPARKS)],
         EntityEffect::Crystal => vec![(MoteKind::Spark, CRYSTAL_SPARKS)],
@@ -648,7 +687,7 @@ fn wicks(at: &FireSpot) -> impl Iterator<Item = AirPoint> + '_ {
     })
 }
 
-/// Queues a candle's flame on `wick` as light: an orange blob with a yellow tip, wavering.
+/// Queues a candle's flame on `wick` as light: an orange block with a yellow tip, wavering.
 fn push_candle(
     key: iso::scene_order::DrawKey,
     wick: AirPoint,
@@ -656,24 +695,22 @@ fn push_candle(
     projection: ProjectionConfig,
     emissive: &mut Vec<SpriteDraw>,
 ) {
-    const ORANGE: (u32, u32) = (0xff9a2e, 0xf0821f);
-    const YELLOW: (u32, u32) = (0xffe27a, 0xf8cf52);
     let wave = |rate: f64, offset: f64| (time_ms / rate + own + offset).sin();
     let lean = 0.004 * wave(170.0, 0.0);
-    let base = AirPoint {
-        x: wick.x + lean,
-        y: wick.y - lean,
-        ..wick
-    };
-    let size = 0.02 + 0.003 * wave(120.0, 1.0);
-    TONGUE.push(key, (base, size), opaque(ORANGE), projection, emissive);
-    let tip = AirPoint {
-        x: wick.x + 2.0 * lean,
-        y: wick.y - 2.0 * lean,
-        height: wick.height + 0.022 + 0.006 * (0.5 + 0.5 * wave(90.0, 2.0)),
-    };
-    let size = 0.012 + 0.003 * wave(75.0, 3.0);
-    TONGUE.push(key, (tip, size), opaque(YELLOW), projection, emissive);
+    let tip = 0.022 + 0.006 * (0.5 + 0.5 * wave(90.0, 2.0));
+    let blocks = [
+        (1.0, 0.01, 0.024 + 0.003 * wave(120.0, 1.0), 0.45),
+        (2.0, 0.01 + tip, 0.015 + 0.003 * wave(75.0, 3.0), 0.16),
+    ];
+    for (leans, rise, size, cold) in blocks {
+        let chunk = Chunk {
+            at: wick.moved(leans * lean, -leans * lean, rise),
+            size,
+            turn: (own + lean * 60.0, 0.0),
+            seed: own,
+        };
+        chunk.push(key, heat_tones(cold, 0.0), projection, emissive);
+    }
 }
 
 /// Moves one mote over `dt` seconds.
@@ -682,7 +719,7 @@ fn drift(mote: &mut Mote<Thrown>, dt: f64) {
     let ground = mote.kind.source.ground;
     match mote.kind.kind {
         MoteKind::Spark => mote.fly(&SPARK_FLIGHT, dt),
-        MoteKind::Smoke | MoteKind::Steam => mote.fly(&SMOKE_FLIGHT, dt),
+        MoteKind::Ash | MoteKind::Smoke | MoteKind::Steam => mote.fly(&SMOKE_FLIGHT, dt),
         MoteKind::Drop => {
             mote.speed[2] -= GRAVITY * dt;
             mote.fly(&Flight::DEFAULT, dt);
@@ -714,13 +751,7 @@ fn look(mote: &Mote<Thrown>) -> (f64, [Color; 3]) {
     };
     let grow = mote.spent();
     match mote.kind.kind {
-        MoteKind::Spark => {
-            let glow = spark_glow(mote.age_ms, mote.phase);
-            (
-                0.016,
-                [0xffe08au32, 0xffa638, 0xe5701c].map(|c| tone(c, (fade * glow) as f32)),
-            )
-        }
+        MoteKind::Spark | MoteKind::Ash => (0.0, [tone(0, 0.0); 3]),
         MoteKind::Smoke => {
             let own = (mote.phase * 7.31).fract();
             let bright = (0.94 + 0.12 * (mote.phase * 3.7).fract()) as f32;
