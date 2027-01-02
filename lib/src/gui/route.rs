@@ -1,3 +1,6 @@
+#[cfg(any(not(target_arch = "wasm32"), test))]
+use iso_engine::testbed::SCENE_FLAG;
+
 /// What this process runs.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Route {
@@ -40,9 +43,6 @@ const MAKER_FLAG: &str = "--maker";
 /// The argument that opens the space minigame on a native build.
 #[cfg(any(not(target_arch = "wasm32"), test))]
 const SPACE_FLAG: &str = "--space";
-/// The argument that runs a scene file; the scene itself is read by `testbed::scene_path`.
-#[cfg(any(not(target_arch = "wasm32"), test))]
-const SCENE_FLAG: &str = "--scene";
 
 #[cfg(target_arch = "wasm32")]
 #[link(wasm_import_module = "env")]

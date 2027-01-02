@@ -1,28 +1,9 @@
+use iso_engine_core::testbed::{ReportEntity, ReportPlayer};
 use serde::Serialize;
 
 use crate::grid::ChunkCoord;
 use crate::terrain::TerrainColumn;
 use crate::world::ChunkManager;
-
-/// Where the player ended, in world coordinates.
-#[derive(Clone, Copy, Debug, PartialEq, Serialize)]
-pub struct ReportPlayer {
-    pub x: f64,
-    pub y: f64,
-    pub elevation: f64,
-    /// The cell the player stands on, as the world counts cells.
-    pub cell: [i32; 2],
-}
-
-/// One entity standing in the world when the run ended.
-#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize)]
-pub struct ReportEntity {
-    /// The blueprint it was built from.
-    pub blueprint: String,
-    /// The cell it is anchored on.
-    pub cell: [i32; 2],
-    pub elevation: i32,
-}
 
 /// Where a flight through space ended.
 #[derive(Clone, Debug, PartialEq, Serialize)]
@@ -35,35 +16,6 @@ pub struct ReportSpace {
     pub prompt: Option<String>,
     /// Seconds since the flight began.
     pub time: f64,
-}
-
-/// Everything a run answers with.
-#[derive(Clone, Debug, Default, PartialEq, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct Report {
-    /// How many frames the run took.
-    pub frames: u32,
-    /// How many of its steps it got through.
-    pub steps_taken: usize,
-    /// How many steps the scene listed.
-    pub steps: usize,
-    /// The shots it wrote, in the order it wrote them.
-    pub shots: Vec<String>,
-    /// The phase the light was on when it ended.
-    pub phase: String,
-    /// Where the player ended; absent when the run ended before the player was placed.
-    pub player: Option<ReportPlayer>,
-    /// Where the ship ended, when the run flew through space.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub space: Option<ReportSpace>,
-    /// What stands in the chunks the run had loaded.
-    pub entities: Vec<ReportEntity>,
-    /// Anything worth knowing: an edit that changed nothing, a budget that ran out.
-    pub notes: Vec<String>,
-    /// The one-shot sounds the run played, in order, by their event name (`HarvestHit`, …).
-    pub sounds: Vec<String>,
-    /// The beds playing when the run ended and their levels (`Wind`, `Geyser`); a silent bed is left out.
-    pub ambience: std::collections::BTreeMap<String, f64>,
 }
 
 /// What a report says about an edit that changed nothing.
@@ -105,13 +57,7 @@ pub fn entities_in(manager: &ChunkManager, chunks: &[ChunkCoord]) -> Vec<ReportE
             elevation: entity.elevation(),
         })
         .collect();
-    standing.sort_by(|left, right| {
-        (left.cell, left.elevation, &left.blueprint).cmp(&(
-            right.cell,
-            right.elevation,
-            &right.blueprint,
-        ))
-    });
+    standing.sort();
     standing.dedup();
     standing
 }

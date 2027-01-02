@@ -1,13 +1,11 @@
 use macroquad::prelude::*;
 
-use std::path::PathBuf;
-
-use iso::testbed::{Scene, SceneSpace};
+use iso::testbed::SceneSpace;
 
 use crate::game::config::WORLD_SEED;
 use crate::loops::clock::{FrameClock, frame_timestamp_seconds};
 use crate::space::{BASE_INDICES, BASE_VERTICES, SpaceExit, SpaceSession};
-use crate::testbed::{ScriptRun, Turn, advance_space, begin_space, write_run_shots};
+use crate::testbed::{SceneFile, ScriptRun, Turn, advance_space, begin_space, write_run_shots};
 
 /// The vertices a draw call holds while in space: the meshes are chunked to fit.
 const DRAW_VERTICES: usize = 6000;
@@ -27,29 +25,24 @@ pub(crate) async fn run() -> Option<SpaceExit> {
 
 /// Flies the scene's scripted flight; when the script lands the ship, the exit comes with the run.
 pub(crate) async fn run_scripted(
-    scene: &Scene,
+    file: &SceneFile,
     setup: &SceneSpace,
-    out: PathBuf,
 ) -> Option<(SpaceExit, ScriptRun)> {
     gl_set_drawcall_buffer_capacity(DRAW_VERTICES, DRAW_INDICES);
-    let result = fly_scripted(scene, setup, out).await;
+    let result = fly_scripted(file, setup).await;
     gl_set_drawcall_buffer_capacity(DEFAULT_DRAW_VERTICES, DEFAULT_DRAW_INDICES);
     result
 }
 
-async fn fly_scripted(
-    scene: &Scene,
-    setup: &SceneSpace,
-    out: PathBuf,
-) -> Option<(SpaceExit, ScriptRun)> {
-    let mut session = match SpaceSession::load(scene.seed.unwrap_or(WORLD_SEED)).await {
+async fn fly_scripted(file: &SceneFile, setup: &SceneSpace) -> Option<(SpaceExit, ScriptRun)> {
+    let mut session = match SpaceSession::load(file.scene.seed.unwrap_or(WORLD_SEED)).await {
         Ok(session) => session,
         Err(reason) => {
             eprintln!("error: {reason}");
             return None;
         }
     };
-    let mut run = begin_space(&mut session, scene, setup, out);
+    let mut run = begin_space(&mut session, file, setup);
     loop {
         match advance_space(&mut session, &mut run) {
             Turn::Frame(shots) => {

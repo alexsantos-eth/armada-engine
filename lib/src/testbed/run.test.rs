@@ -1,12 +1,18 @@
-use super::*;
-use iso::testbed::{ScenePhase, parse_scene, player_of};
+use std::path::PathBuf;
 
-fn scene(json: &str) -> Scene {
-    parse_scene(json).expect("the scene parses")
+use super::*;
+use iso::testbed::{Scene, ScenePhase, player_of};
+
+/// A folder of its own for a test.
+fn scratch(name: &str) -> PathBuf {
+    let dir = std::env::temp_dir().join(format!("armada-run-{}-{name}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    dir
 }
 
-fn run(json: &str) -> ScriptRun {
-    ScriptRun::new(&scene(json), PathBuf::from("shots"))
+fn run(name: &str, json: &str) -> ScriptRun {
+    let scene = Scene::parse(json).expect("the scene parses");
+    ScriptRun::new(&SceneFile::new(&scratch(name).join("scene.json"), scene))
 }
 
 #[test]
@@ -23,123 +29,65 @@ fn every_phase_has_the_name_a_scene_calls_it_by() {
 
 #[test]
 fn a_finished_run_reports_every_step_it_took() {
-    let mut run = run(r#"{"steps": ["jump", {"shot": "a.png"}]}"#);
-
-    run.frame(true);
-    let last = run.frame(true);
-    run.wrote("a.png");
-    assert!(!last.done);
+    let mut run = run("steps", r#"{"steps": ["jump", "jetpack"]}"#);
+    assert!(run.frame(true).input.jump_pressed);
+    assert!(run.frame(true).input.jetpack_pressed);
     assert!(run.frame(true).done);
 
-    let report = run.report(Some(player_of(1.0, 2.0, 0.0)), Vec::new(), BakePhase::Day);
+    let report = run.report(Some(player_of(1.0, 2.0, 0.0)), Vec::new(), "day");
 
-    assert_eq!(report.frames, 2);
-    assert_eq!(report.steps, 2);
-    assert_eq!(report.steps_taken, 2);
-    assert_eq!(report.shots, vec!["a.png".to_owned()]);
+    assert_eq!((report.frames, report.steps_taken, report.steps), (2, 2, 2));
     assert_eq!(report.phase, "day");
+    assert_eq!(report.player.map(|player| player.cell), Some([1, 2]));
     assert!(report.notes.is_empty(), "{:?}", report.notes);
 }
 
 #[test]
 fn a_run_that_stopped_early_says_which_step_it_was_on() {
-    let mut run = ScriptRun::new(
-        &scene(r#"{"steps": [{"wait": {"frames": 10}}, {"shot": "a.png"}]}"#),
-        PathBuf::from("shots"),
-    );
-    for _ in 0..3 {
-        run.frame(true);
-    }
+    let mut run = run("early", r#"{"steps": ["settle", "jump"], "maxFrames": 1}"#);
+    run.frame(false);
+    assert!(run.frame(false).done);
 
-    let report = run.report(None, Vec::new(), BakePhase::Dawn);
+    let report = run.report(None, Vec::new(), "day");
 
     assert_eq!(report.steps_taken, 0);
     assert!(
-        report.notes.iter().any(|note| note.contains("step 1 of 2")),
+        report.notes[0].contains("step 1 of 2"),
         "{:?}",
         report.notes
     );
 }
 
 #[test]
-fn the_budget_the_script_ran_out_of_reaches_the_report() {
-    let mut run = ScriptRun::new(
-        &scene(r#"{"steps": ["settle"], "maxFrames": 1}"#),
-        PathBuf::from("shots"),
-    );
+fn what_the_client_notes_reaches_the_report() {
+    let mut run = run("notes", "{}");
+    run.note("the atlas has no tree");
+    run.keep_shots(&["../escape.png".to_owned()]);
 
-    run.frame(false);
-    let stopped = run.frame(false);
+    let report = run.report(None, Vec::new(), "day");
 
-    assert!(stopped.done);
-    let report = run.report(None, Vec::new(), BakePhase::Day);
-    assert!(
-        report.notes.iter().any(|note| note.contains("budget")),
-        "{:?}",
-        report.notes
-    );
+    assert_eq!(report.notes[0], "the atlas has no tree");
+    assert!(report.notes[1].contains("escape.png"), "{:?}", report.notes);
+    assert!(report.shots.is_empty());
 }
 
 #[test]
-fn a_note_the_client_adds_reaches_the_report() {
-    let mut run = run("{}");
+fn the_report_goes_where_the_scene_says() {
+    let run = run("report", r#"{"out": "pictures"}"#);
+    let report = run.report(None, Vec::new(), "dusk");
+    run.conclude(&report);
+    let folder = scratch_of(&run);
+    let written = std::fs::read_to_string(folder.join("pictures/report.json"));
+    assert!(written.expect("it is there").contains("dusk"));
+    std::fs::remove_dir_all(&folder).expect("it was there");
 
-    run.note("the atlas has no tree".to_owned());
-
-    let report = run.report(None, Vec::new(), BakePhase::Day);
-    assert_eq!(
-        report.notes.first().map(String::as_str),
-        Some("the atlas has no tree")
-    );
+    std::fs::write(&folder, "in the way").expect("it is written");
+    run.conclude(&report);
+    std::fs::remove_file(folder).expect("it is still a file");
 }
 
-#[test]
-fn a_run_keeps_the_shots_it_wrote_in_order() {
-    let mut run = run("{}");
-
-    run.wrote("a.png");
-    run.wrote("b.png");
-
-    let report = run.report(None, Vec::new(), BakePhase::Day);
-    assert_eq!(report.shots, ["a.png".to_owned(), "b.png".to_owned()]);
-}
-
-#[test]
-fn a_runs_output_is_where_it_was_told_to_write() {
-    let run = ScriptRun::new(&scene("{}"), PathBuf::from("scenes/shots"));
-
-    assert_eq!(run.out(), Path::new("scenes/shots"));
-}
-
-#[test]
-fn the_summary_says_what_happened_in_one_line() {
-    let report = Report {
-        frames: 42,
-        steps_taken: 3,
-        steps: 4,
-        shots: vec!["a.png".to_owned()],
-        phase: "dawn".to_owned(),
-        player: None,
-        space: None,
-        entities: Vec::new(),
-        notes: vec!["a note".to_owned()],
-        sounds: Vec::new(),
-        ambience: Default::default(),
-    };
-
-    let line = summary(&report);
-
-    assert_eq!(
-        line,
-        "scene: 3 of 4 steps in 42 frames, 1 shot(s), 1 note(s)"
-    );
-}
-
-#[test]
-fn the_shots_a_scene_asks_for_are_known_before_it_runs() {
-    let asked = shots_asked(&scene(
-        r#"{"steps": [{"shot": "a.png"}, "jump", {"shot": "b.png"}]}"#,
-    ));
-
-    assert_eq!(asked, vec!["a.png".to_owned(), "b.png".to_owned()]);
+/// The folder of the test that `run` belongs to.
+fn scratch_of(run: &ScriptRun) -> PathBuf {
+    let folder = run.file.out().parent().expect("a folder");
+    folder.to_owned()
 }

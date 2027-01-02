@@ -1,9 +1,7 @@
-use std::path::PathBuf;
-
-use iso::testbed::{Scene, SceneSpace, stage_space};
+use iso::testbed::{SceneSpace, stage_space};
 
 use crate::space::{SpaceExit, SpaceSession};
-use crate::testbed::drive::conclude;
+use crate::testbed::SceneFile;
 use crate::testbed::run::ScriptRun;
 
 /// The fixed step a scripted frame counts as, in milliseconds, as in the world.
@@ -38,12 +36,12 @@ fn turn_after(
 /// Opens the flight `setup` describes: the touch controls, the system, the clock and the ship.
 pub(crate) fn begin_space(
     session: &mut SpaceSession,
-    scene: &Scene,
+    file: &SceneFile,
     setup: &SceneSpace,
-    out: PathBuf,
 ) -> ScriptRun {
-    let mut run = ScriptRun::new(scene, out);
-    session.set_touch(scene.touch);
+    let scene = &file.scene;
+    let mut run = ScriptRun::new(file);
+    session.set_touch(scene.extras.touch);
     let mut notes = Vec::new();
     session.stage(|state| notes = stage_space(state, setup));
     for note in notes {
@@ -53,7 +51,7 @@ pub(crate) fn begin_space(
         "scene: space, system {}, {} step(s), shots to write: {}",
         setup.system + 1,
         scene.steps.len(),
-        super::run::shots_asked(scene).join(", ")
+        scene.shots().collect::<Vec<_>>().join(", ")
     );
     run
 }
@@ -62,10 +60,10 @@ pub(crate) fn begin_space(
 pub(crate) fn advance_space(session: &mut SpaceSession, run: &mut ScriptRun) -> Turn {
     let frame = run.frame(true);
     if frame.done {
-        let mut report = run.report(None, Vec::new(), iso::lighting::BakePhase::Day);
-        report.phase = "space".to_owned();
-        report.space = Some(session.report());
-        conclude(run, &report);
+        let mut report = run.report(None, Vec::new(), "space");
+        let flight = serde_json::json!(session.report());
+        report.extras.insert("space".to_owned(), flight);
+        run.conclude(&report);
         return Turn::Over;
     }
     let exit = session.update_with(FRAME_MS, frame.ship, frame.land);

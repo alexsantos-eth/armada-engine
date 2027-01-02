@@ -1,26 +1,26 @@
 use iso::inventory::Tools;
-use std::path::{Path, PathBuf};
 
 use iso::camera::CameraFocus;
 use iso::grid::to_chunk_coord;
 use iso::player::physics::{create_player, get_player_render_position};
 use iso::projection::GridPoint;
-use iso::services::NormalizedInput;
+use iso::services::{AmbientLoop, NormalizedInput};
 use iso::testbed::{
-    Report, Scene, SceneEdit, SceneOwned, SceneRaid, ScriptFrame, apply_edit, entities_in,
-    player_of, refusal_note,
+    Scene, SceneEdit, SceneOwned, SceneRaid, ScriptFrame, apply_edit, entities_in, player_of,
+    refusal_note,
 };
-use macroquad::prelude::*;
+use serde_json::{Map, Value};
 
 use crate::combat::{BuildPress, OwnedPress, PlacePress, Plan, Shelf};
 use crate::game::Game;
 use crate::game::ground::ChunkGround;
-use crate::testbed::run::{ScriptRun, phase_name, shots_asked, summary};
-use crate::testbed::scene_file::{REPORT_FILE, shot_path};
+use crate::services::MacroquadAudio;
+use crate::testbed::SceneFile;
+use crate::testbed::run::{ScriptRun, phase_name};
 
-/// Opens the run `scene` describes: pins its light, frames its camera.
-pub(crate) fn begin(game: &mut Game, scene: &Scene, out: PathBuf) {
-    begin_with(game, scene, ScriptRun::new(scene, out));
+/// Opens the run `file` describes: pins its light, frames its camera.
+pub(crate) fn begin(game: &mut Game, file: &SceneFile) {
+    begin_with(game, &file.scene, ScriptRun::new(file));
 }
 
 /// Opens the world part of `run`, which may already have taken its first steps in space.
@@ -34,7 +34,7 @@ pub(crate) fn begin_with(game: &mut Game, scene: &Scene, mut run: ScriptRun) {
     if let Some(at) = scene.player {
         place_player(game, at);
     }
-    for carry in &scene.carry {
+    for carry in &scene.extras.carry {
         let left = game
             .carried
             .inventory
@@ -43,20 +43,20 @@ pub(crate) fn begin_with(game: &mut Game, scene: &Scene, mut run: ScriptRun) {
             run.note(format!("{} of {} did not fit", left, carry.item));
         }
     }
-    for tool in &scene.tools {
+    for tool in &scene.extras.tools {
         if !game.carried.belt.gain(tool, &game.items) {
             run.note(format!("unknown tool {tool}"));
         }
     }
-    game.wallet = iso::economy::Wallet::with(scene.wallet);
-    if scene.touch {
+    game.wallet = iso::economy::Wallet::with(scene.extras.wallet);
+    if scene.extras.touch {
         game.touch = crate::touch::touch_controls(true);
     }
     println!(
         "scene: {} edit(s), {} step(s), shots to write: {}",
         scene.edits.len(),
         scene.steps.len(),
-        shots_asked(scene).join(", ")
+        scene.shots().collect::<Vec<_>>().join(", ")
     );
     game.script = Some(run);
 }
@@ -261,90 +261,44 @@ pub(crate) fn write_shots(game: &mut Game, names: &[String]) {
 
 /// Writes the shots `names` of `run`, now that the frame is on screen.
 pub(crate) fn write_run_shots(run: &mut ScriptRun, names: &[String]) {
-    for name in names {
-        match shot_path(run.out(), name).map(|path| write_png(&path)) {
-            Some(Ok(())) => run.wrote(name),
-            Some(Err(reason)) => run.note(reason),
-            None => run.note(format!("{name} is not a shot name")),
-        }
-    }
-}
-
-/// Writes what is on screen to `path`.
-fn write_png(path: &Path) -> Result<(), String> {
-    make_parent(path)?;
-    get_screen_data().export_png(&path.to_string_lossy());
-    println!("shot: {}", path.display());
-    Ok(())
+    run.keep_shots(names);
 }
 
 /// Writes the report of a finished run and says in one line what happened.
 fn finish(game: &Game, run: &ScriptRun) {
-    let phase = game
-        .phase_override
-        .unwrap_or_else(|| iso::lighting::phase_at(game.clock.tick));
-    let mut report = run.report(
-        Some(player_of(
-            game.player.x,
-            game.player.y,
-            game.player.elevation,
-        )),
-        entities_in(&game.manager, &game.shown),
-        phase,
+    let phase = phase_name(
+        game.phase_override
+            .unwrap_or_else(|| iso::lighting::phase_at(game.clock.tick)),
     );
-    report.sounds = game
-        .audio
-        .mixer
-        .played()
-        .iter()
-        .map(|event| format!("{event:?}"))
-        .collect();
-    report.ambience = [
-        iso::services::AmbientLoop::Wind,
-        iso::services::AmbientLoop::Geyser,
-        iso::services::AmbientLoop::Waves,
-        iso::services::AmbientLoop::Flies,
-    ]
-    .into_iter()
-    .map(|bed| (format!("{bed:?}"), game.audio.mixer.bed_level(bed)))
-    .filter(|(_, level)| *level > 0.0)
-    .collect();
-    conclude(run, &report);
-    println!("phase: {}", phase_name(phase));
+    let player = player_of(game.player.x, game.player.y, game.player.elevation);
+    let standing = entities_in(&game.manager, &game.shown);
+    let mut report = run.report(Some(player), standing, phase);
+    report.extras = heard(&game.audio);
+    run.conclude(&report);
+    println!("phase: {phase}");
 }
 
-/// Writes the report of a finished run and says in one line what happened.
-pub(crate) fn conclude(run: &ScriptRun, report: &Report) {
-    let path = run.out().join(REPORT_FILE);
-    match serde_json::to_string_pretty(report) {
-        Ok(json) => write_report(&path, &json),
-        Err(err) => eprintln!("warning: could not write the report: {err}"),
-    }
-    println!("{}", summary(report));
-}
-
-/// Makes the folder `path` goes into, if it has one.
-fn make_parent(path: &Path) -> Result<(), String> {
-    match path.parent() {
-        Some(directory) => std::fs::create_dir_all(directory)
-            .map_err(|err| format!("could not make {}: {err}", directory.display())),
-        None => Ok(()),
-    }
-}
-
-/// Writes the report to `path`, folder included, or says why it could not.
-fn save_report(path: &Path, json: &str) -> Result<(), String> {
-    make_parent(path)?;
-    std::fs::write(path, json.as_bytes())
-        .map_err(|err| format!("could not write the report at {}: {err}", path.display()))
-}
-
-/// Writes the report, warning rather than failing when it cannot.
-fn write_report(path: &Path, json: &str) {
-    match save_report(path, json) {
-        Ok(()) => println!("report: {}", path.display()),
-        Err(reason) => eprintln!("warning: {reason}"),
-    }
+/// What a run sounded like: the one-shot sounds in order, and the beds it ended with.
+fn heard(audio: &MacroquadAudio) -> Map<String, Value> {
+    let mixer = &audio.mixer;
+    let played = mixer.played().iter().map(|one| format!("{one:?}"));
+    let beds = [
+        AmbientLoop::Wind,
+        AmbientLoop::Geyser,
+        AmbientLoop::Waves,
+        AmbientLoop::Flies,
+    ];
+    let levels = beds.map(|bed| (format!("{bed:?}"), mixer.bed_level(bed)));
+    let heard = levels.into_iter().filter(|(_, level)| *level > 0.0);
+    Map::from_iter([
+        ("sounds".to_owned(), played.collect()),
+        (
+            "ambience".to_owned(),
+            heard
+                .map(|(bed, level)| (bed, Value::from(level)))
+                .collect(),
+        ),
+    ])
 }
 
 #[cfg(test)]

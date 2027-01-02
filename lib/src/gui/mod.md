@@ -70,8 +70,6 @@ This catalog documents the functions, methods and constants this domain exports.
 
 - [`MAKER_FLAG`](route.rs) — The argument that opens the editor on a native build.
   - Signature: `const MAKER_FLAG: &str = "--maker";`
-- [`SCENE_FLAG`](route.rs) — The argument that runs a scene file; the scene itself is read by `testbed::scene_path`.
-  - Signature: `const SCENE_FLAG: &str = "--scene";`
 - [`browser_path`](route.rs) — Reads `window.location.pathname` in WASM through the `iso_route_path` import (the same bounded FFI pattern as `save::persistence`); returns `None` when the host fails.
   - Signature: `fn browser_path() -> Option<String> {`
 - [`route_for_path`](route.rs) — The route rule: `/maker` is the editor, `/space` the space minigame, optionally with a trailing slash.

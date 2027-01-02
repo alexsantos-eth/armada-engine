@@ -1,3 +1,4 @@
+use iso_engine_core::testbed as engine;
 use serde::Deserialize;
 
 use crate::combat::{Ailment, BoonKind, StructureKind, Upgrade};
@@ -299,33 +300,14 @@ pub struct SceneFly {
     pub frames: u32,
 }
 
-/// One step of a run, in the order the scene lists them.
+/// The steps that only this game takes, besides those of every game of the engine.
 #[derive(Clone, Debug, PartialEq, Deserialize)]
 #[serde(rename_all = "lowercase", deny_unknown_fields)]
-pub enum SceneStep {
-    /// Holds the walk direction, in world axes, for a number of frames.
-    Walk {
-        dir: [f64; 2],
-        frames: u32,
-        #[serde(default)]
-        run: bool,
-    },
-    /// Presses the jump key for one frame.
-    Jump,
+pub enum SceneAct {
     /// Presses the key that straps the jetpack on, for one frame.
     Jetpack,
     /// Holds the gather key, standing still, for a number of frames.
     Gather { frames: u32 },
-    /// Runs a number of frames with no input at all.
-    Wait { frames: u32 },
-    /// Runs frames until every chunk on screen is generated and its shadows are baked and faded in.
-    Settle,
-    /// Puts the player on a cell, with the camera already framing it.
-    Teleport([i32; 2]),
-    /// Pins the light to a phase of the day.
-    Phase(ScenePhase),
-    /// Changes the world mid-run, as the scene's own edits do at the start.
-    Edit(SceneEdit),
     /// Does something at a merchant's shop; the frame goes on with the next step.
     Trade(SceneTrade),
     /// Does something with the inventory panel.
@@ -340,38 +322,22 @@ pub enum SceneStep {
     Fly(SceneFly),
     /// Presses the action button of a flight for one frame: lands on the planet.
     Land,
-    /// Writes the frame as a PNG under the run's output directory.
-    Shot(String),
 }
 
-impl SceneStep {
-    /// Whether this step ends the frame it is taken in: anything that moves the player, lets time pass.
-    pub const fn ends_the_frame(&self) -> bool {
-        matches!(
-            self,
-            Self::Walk { .. }
-                | Self::Jump
-                | Self::Jetpack
-                | Self::Gather { .. }
-                | Self::Wait { .. }
-                | Self::Fly(_)
-                | Self::Land
-                | Self::Shot(_)
-        )
+impl engine::SceneAction for SceneAct {
+    fn frames(&self) -> Option<u32> {
+        match self {
+            Self::Jetpack | Self::Land => Some(1),
+            Self::Gather { frames } | Self::Fly(SceneFly { frames, .. }) => Some(*frames),
+            Self::Trade(_) | Self::Pack(_) | Self::Raid(_) | Self::Minimap(_) | Self::Clock(_) => {
+                None
+            }
+        }
     }
-}
 
-/// Where the shots land when the scene does not say.
-fn default_out() -> String {
-    "shots".to_owned()
-}
-
-/// The most frames a run may take when the scene does not say: thirty seconds at the fixed step, enough.
-pub const DEFAULT_MAX_FRAMES: u32 = 600;
-
-/// How many frames a run may take when the scene does not say.
-const fn default_max_frames() -> u32 {
-    DEFAULT_MAX_FRAMES
+    fn lasts_through_shots(&self) -> bool {
+        matches!(self, Self::Gather { .. })
+    }
 }
 
 /// Which menu of the maker a scene opens on.
@@ -421,34 +387,19 @@ pub struct SceneMaker {
     pub overlay: bool,
 }
 
-/// One scripted run, as `scene.json` describes it.
+/// The fields that only this game's scenes have, besides those of every game of the engine.
 #[derive(Clone, Debug, Default, PartialEq, Deserialize)]
 #[serde(deny_unknown_fields, rename_all = "camelCase")]
-pub struct Scene {
+pub struct SceneExtras {
     /// What the run opens: the streamed world, or one flat chunk.
     #[serde(default)]
     pub world: SceneWorld,
-    /// The seed the procedural world generates from; absent keeps the game's own.
-    #[serde(default)]
-    pub seed: Option<u64>,
     /// The cell the world opens around; absent keeps the game's own centre.
     #[serde(default)]
     pub centre: Option<[i32; 2]>,
-    /// The window the run opens, in pixels.
-    #[serde(default)]
-    pub window: Option<[u32; 2]>,
     /// The language the run speaks (`en`, `es`); absent keeps the system's.
     #[serde(default)]
     pub language: Option<String>,
-    /// The camera's zoom; one is the game's own.
-    #[serde(default)]
-    pub zoom: Option<f64>,
-    /// The phase the light is pinned to for the whole run, unless a step changes it.
-    #[serde(default)]
-    pub phase: Option<ScenePhase>,
-    /// The cell the player stands on before the first step.
-    #[serde(default)]
-    pub player: Option<[i32; 2]>,
     /// What the player carries before the first step, on top of the starting tools.
     #[serde(default)]
     pub carry: Vec<SceneCarry>,
@@ -497,65 +448,38 @@ pub struct Scene {
     /// Starts the run in space, as the minigame at `/space` does, instead of in the world.
     #[serde(default)]
     pub space: Option<SceneSpace>,
-    /// What is built before the first step.
-    #[serde(default)]
-    pub edits: Vec<SceneEdit>,
-    /// The steps the run takes; empty settles the light and takes one shot.
-    #[serde(default)]
-    pub steps: Vec<SceneStep>,
-    /// Where the shots and the report are written, relative to the scene file.
-    #[serde(default = "default_out")]
-    pub out: String,
-    /// The most frames the run may take before it stops and says so.
-    #[serde(default = "default_max_frames")]
-    pub max_frames: u32,
 }
 
-/// The steps an empty scene takes: settle the light, then one shot named after the scene.
-pub fn default_steps() -> Vec<SceneStep> {
-    vec![SceneStep::Settle, SceneStep::Shot("scene.png".to_owned())]
-}
+/// What the scenes of this game are made of.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ArmadaScenes;
 
-/// Whether `name` is a shot the run may write: a plain file name ending in `.png`, with no directory of its own.
-pub fn is_shot_name(name: &str) -> bool {
-    !name.is_empty()
-        && name.ends_with(".png")
-        && name.len() > ".png".len()
-        && !name.contains('/')
-        && !name.contains('\\')
-        && !name.contains("..")
-}
+impl engine::SceneKind for ArmadaScenes {
+    type Extras = SceneExtras;
+    type Action = SceneAct;
+    type Edit = SceneEdit;
+    type Phase = ScenePhase;
 
-/// Reads a scene, and says what is wrong with it rather than panicking.
-pub fn parse_scene(json: &str) -> Result<Scene, String> {
-    let mut scene: Scene = serde_json::from_str(json).map_err(|err| err.to_string())?;
-    if scene.steps.is_empty() {
-        scene.steps = default_steps();
-    }
-    if scene.max_frames == 0 {
-        return Err("maxFrames has to be at least one frame".to_owned());
-    }
-    for step in &scene.steps {
-        if let SceneStep::Shot(name) = step
-            && !is_shot_name(name)
+    fn check(scene: &Scene) -> Result<(), String> {
+        if let Some(space) = &scene.extras.space
+            && !space.t.is_finite()
         {
-            return Err(format!(
-                "{name} is not a shot name: it has to be a plain file name ending in .png"
-            ));
+            return Err("space.t has to be a finite number of seconds".to_owned());
         }
-    }
-    if let Some(space) = &scene.space
-        && !space.t.is_finite()
-    {
-        return Err("space.t has to be a finite number of seconds".to_owned());
-    }
-    for edit in &scene.edits {
-        if edit.times() == 0 {
-            return Err(format!("an edit on {:?} repeats zero times", edit.at()));
+        for edit in &scene.edits {
+            if edit.times() == 0 {
+                return Err(format!("an edit on {:?} repeats zero times", edit.at()));
+            }
         }
+        Ok(())
     }
-    Ok(scene)
 }
+
+/// One scripted run, as `scene.json` describes it.
+pub type Scene = engine::Scene<ArmadaScenes>;
+
+/// One step of a run, in the order the scene lists them.
+pub type SceneStep = engine::Step<ArmadaScenes>;
 
 #[cfg(test)]
 #[path = "scene.test.rs"]

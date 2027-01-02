@@ -6,7 +6,7 @@ It exists to gather what only changes with the platform or the window: the windo
 
 The language (`language.rs`) is the one the run asks for: `--lang=` in native, and on the web the note `iso_lang` that `web/adapter.js` leaves among the saves (`save::load_note`).
 
-Before creating the game, `run_scene` reads the player's key mapping (`controls::load`), except in a scripted scene.
+Before creating the game, `run_scene` reads the player's key mapping (`controls::load`), except in a scripted scene, which comes as the `SceneFile` of the `--scene` flag.
 
 The domain knows nothing of Macroquad beyond `Conf`; it owns no state, does not save, does not draw and does not decide ticks.
 

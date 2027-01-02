@@ -109,31 +109,6 @@ fn a_chunk_named_twice_lists_what_stands_in_it_once() {
 }
 
 #[test]
-fn a_report_serialises_its_fields_in_camel_case() {
-    let report = Report {
-        frames: 12,
-        steps_taken: 2,
-        steps: 3,
-        shots: vec!["antes.png".to_owned()],
-        phase: "dawn".to_owned(),
-        player: Some(player_of(1.5, 2.5, 0.0)),
-        space: None,
-        entities: Vec::new(),
-        notes: vec!["nothing changed".to_owned()],
-        sounds: vec!["HarvestHit".to_owned()],
-        ambience: [("Wind".to_owned(), 0.25)].into_iter().collect(),
-    };
-
-    let json = serde_json::to_string(&report).expect("a report serialises");
-
-    assert!(json.contains("\"stepsTaken\":2"), "{json}");
-    assert!(json.contains("\"frames\":12"), "{json}");
-    assert!(json.contains("\"cell\":[1,2]"), "{json}");
-    assert!(json.contains("\"sounds\":[\"HarvestHit\"]"), "{json}");
-    assert!(json.contains("\"ambience\":{\"Wind\":0.25}"), "{json}");
-}
-
-#[test]
 fn a_refusal_says_what_the_cell_is_and_what_stands_on_it() {
     let column = TerrainColumn {
         coord: crate::grid::WorldCoord { x: 2, y: 3 },
@@ -158,20 +133,15 @@ fn a_refusal_outside_the_loaded_world_says_so() {
 }
 
 #[test]
-fn a_flight_report_carries_the_ship_and_a_world_one_leaves_it_out() {
-    let flight = Report {
-        space: Some(ReportSpace {
-            system: 2,
-            ship: [1.0, 0.0, -4.5],
-            hull: 4,
-            prompt: Some("Aterrizar".to_owned()),
-            time: 12.5,
-        }),
-        ..Report::default()
+fn a_flight_says_where_the_ship_ended() {
+    let flight = ReportSpace {
+        system: 2,
+        ship: [1.0, 0.0, -4.5],
+        hull: 4,
+        prompt: Some("Aterrizar".to_owned()),
+        time: 12.5,
     };
     let json = serde_json::to_string(&flight).expect("a report serialises");
-    assert!(json.contains("\"space\":{\"system\":2"), "{json}");
+    assert!(json.starts_with("{\"system\":2"), "{json}");
     assert!(json.contains("\"prompt\":\"Aterrizar\""), "{json}");
-    let world = serde_json::to_string(&Report::default()).expect("a report serialises");
-    assert!(!world.contains("space"), "{world}");
 }

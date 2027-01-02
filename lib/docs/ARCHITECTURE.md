@@ -93,7 +93,7 @@ The history keeps a copy of the chunk (columns, entities and dressing) before ea
 
 A fourth route, native only, runs the game **from a file** instead of from a person at the keyboard: `--scene <file>` (`gui::Route::Script`, `scripts/run-scene.sh`). The file describes the world to open, what to build in it, where to put the player and a list of steps; the process runs them, writes the frames it is asked for as PNG, leaves a `report.json` next to them and exits on its own. The user guide is in [TESTBED.md](TESTBED.md).
 
-The split is the usual one: the rules in the portable domain [`iso::testbed`](../crates/iso/src/testbed/mod.md), tested without a window, and the file, the window and the disk in the client [`src/testbed`](../src/testbed/mod.md). Four decisions hold the design up:
+The format, the order of the steps, the report and the files belong to the [engine's testbed](../../engine/docs/GETTING_STARTED.md); the fields and the steps only this game has are in the portable domain [`iso::testbed`](../crates/iso/src/testbed/mod.md), tested without a window, and how each frame is carried out in the client [`src/testbed`](../src/testbed/mod.md). Four decisions hold the design up:
 
 - **The player is driven through the input port**, not the keyboard: `ScriptInput` implements `iso::services::InputService` just like `MacroquadInput`, so the physics, the animation and the audio do not tell a scripted run from a played one. Injecting events into macroquad's canvas is not reliable; this does not depend on it.
 - **The edits are the editor's**: an `edit` step is translated into a `MakerBrush` and applied with `iso::maker::apply_brush`, with the same validations. What `/maker` would reject, a scene rejects too, and the report says what was in the cell.

@@ -70,7 +70,7 @@ The checks run inside `cargo test` with the engine's `GpuSuite`, which opens a w
 `DISPLAY` they are skipped; with `ARMADA_GPU_REQUIRED=1` (CI sets it) they fail instead. Locally: `xvfb-run -a cargo test`;
 in CI, Mesa (llvmpipe) + Xvfb, also under `cargo llvm-cov`.
 
-They compile the shaders with the game's own GLSL inside and play whole scenes of `lib/scenes/` with `app::run_scene` (player,
+They compile the shaders with the game's own GLSL inside and play whole scenes of `lib/scenes/` with `app::run_scene`, each read as a `SceneFile` (player,
 shop, smithy, backpack, minimap, editor, space): they walk the frame loop, the UI and the menus with real GL, and that is what
 raises the coverage of `game/`, `ui/`, `maker/` and `space/`. To cover a new screen, add its scene to the list of
 `gpu_check.test.rs`.
