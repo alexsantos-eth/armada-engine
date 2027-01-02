@@ -31,7 +31,7 @@ impl ZoneProfile {
     }
 }
 
-/// A kind of place in a settlement and what it grows. Its role is in [`SettlementConfig::zones`], at the same place.
+/// A kind of place in a settlement and what it grows. Its role is at the same place of the `zones` of the config.
 #[derive(Clone, Debug, PartialEq)]
 pub struct SettlementZone {
     /// Stable identifier used by the content (`center`, `residential`…).
