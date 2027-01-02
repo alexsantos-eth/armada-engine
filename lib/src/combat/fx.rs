@@ -578,7 +578,7 @@ impl Fx {
             bolt.collect(projection, emissive);
         }
         for blast in &self.blasts {
-            blast.collect(projection, (draws, emissive), night);
+            blast.collect(projection, emissive, night);
         }
         for mote in &self.motes {
             mote.collect(projection, (draws, emissive), night);

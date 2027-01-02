@@ -26,13 +26,13 @@ fn queued(fx: &Fx, night: f32) -> (usize, usize) {
 }
 
 #[test]
-fn an_explosion_lights_burns_and_leaves_nothing_behind() {
+fn an_explosion_lights_up_and_leaves_nothing_behind() {
     let mut fx = Fx::default();
     fx.explode(HERE, 1.4);
     assert_eq!(fx.blasts.len(), 1);
     fx.advance(300.0);
     let (draws, glows) = queued(&fx, 1.0);
-    assert!(draws > 20 && glows > 100, "{draws} {glows}");
+    assert!(draws == 0 && glows > 100, "{draws} {glows}");
     assert_eq!(
         queued(&fx, 0.0),
         (draws + glows, 0),

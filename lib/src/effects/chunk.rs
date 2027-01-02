@@ -7,21 +7,24 @@ use macroquad::prelude::Color;
 
 use crate::assets::sprites::{GlowQuad, SpriteDraw};
 
-/// Tones of a chunk, from the facets the light meets head on to those that turn away from it.
+/// Tones of a chunk, from what the light meets head on to what turns away from it.
 pub(crate) const TONES: usize = 4;
 /// Where the light of a chunk comes from: columns along x and y, and blocks up.
 const LIGHT: [f64; 3] = [-0.16, -0.5, 0.85];
-/// How much a facet has to look at the light to take each tone but the last.
-const STEPS: [f64; TONES - 1] = [0.8, 0.46, 0.08];
-/// How far out its corners are cut, as a share of half its side, and how uneven they are.
-const BEVEL: f64 = 0.5;
-const UNEVEN: f64 = 0.05;
+/// How much a spot has to look at the light to have each tone; between two, it has some of both.
+const STEPS: [f64; TONES] = [0.94, 0.6, 0.2, -0.2];
+/// How round its edges are, as a share of half its side: what a block of leaves has, 6 voxels of 13.
+const ROUND: f64 = 6.0 / 13.0;
+/// How uneven its eight corners are.
+const UNEVEN: f64 = 0.07;
 /// How much taller than wide it stands, to look as tall as it is wide from above.
 const TALL: f64 = 1.22;
-/// The corners of a cut cube.
-const CORNERS: usize = 24;
-/// Pixels under which a chunk is a plain cube.
-const PLAIN: f64 = 20.0;
+/// The most corners a shape has.
+const CORNERS: usize = 152;
+/// Pixels under which a chunk is a plain cube, and its facets have one tone each; finer from the last.
+const PLAIN: f64 = 9.0;
+const SMALL: f64 = 26.0;
+const FINE: f64 = 76.0;
 /// From how cold, out of 1, the night starts to darken a chunk, and what it leaves of its colour once cold.
 const DIM: f64 = 0.62;
 const NIGHT: [f32; 3] = [0.4, 0.42, 0.66];
@@ -37,7 +40,7 @@ const HEAT: [(f64, [u32; TONES]); 6] = [
 /// How much each tone of a chunk of clay keeps of its colour.
 const CLAY: [f32; TONES] = [1.12, 0.94, 0.72, 0.54];
 
-/// A lump with cut corners, such as a rock, a puff of fire or one of its coals.
+/// A block with round edges, such as a rock, a puff of fire or one of its coals.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) struct Chunk {
     /// Its middle.
@@ -53,40 +56,85 @@ pub(crate) struct Chunk {
 /// A direction or a corner: columns along x and y, and blocks up.
 type Spot = [f64; 3];
 
-/// A shape once and for all: its corners and those of each facet, the last one twice in a triangle.
+/// A corner on the screen and how much of each tone but the last it has.
+type Placed = ((f64, f64), [f32; TONES - 1]);
+
+/// A corner of a shape: which of the eight of the cube it goes round, where it is and the way it looks.
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct Corner {
+    octant: usize,
+    spot: Spot,
+    looks: Spot,
+}
+
+/// A shape once and for all: its corners and those of each facet, in the same turn seen from outside.
 struct Solid {
-    corners: Vec<Spot>,
+    corners: Vec<Corner>,
     facets: Vec<[usize; 4]>,
 }
 
-/// A cube with its edges and corners cut, and a plain one.
-static CUT: LazyLock<Solid> = LazyLock::new(|| Solid::cut(BEVEL));
-static CUBE: LazyLock<Solid> = LazyLock::new(|| Solid::cut(1.0));
+/// A plain cube, one with round edges and one with finer ones.
+static CUBE: LazyLock<Solid> = LazyLock::new(|| Solid::rounded(0.0, &[0.0]));
+static BLOCK: LazyLock<Solid> = LazyLock::new(|| Solid::rounded(ROUND, &[0.0, 1.0]));
+static SMOOTH: LazyLock<Solid> =
+    LazyLock::new(|| Solid::rounded(ROUND, &[0.0, std::f64::consts::SQRT_2 - 1.0, 1.0]));
 
 impl Solid {
-    /// The cube cut at `cut` of half its side; at 1 only its six sides are left.
-    fn cut(cut: f64) -> Self {
-        let mut corners: Vec<Spot> = Vec::new();
-        let mut facets = Vec::new();
-        for way in ways() {
-            if cut >= 1.0 && way.iter().filter(|axis| **axis != 0).count() > 1 {
-                continue;
+    /// The cube with its edges rounded by `round` of half its side, each face as far round as `leans` says.
+    fn rounded(round: f64, leans: &[f64]) -> Self {
+        let line: Vec<(f64, f64)> = leans
+            .iter()
+            .rev()
+            .map(|lean| (-1.0, -lean))
+            .chain(leans.iter().map(|lean| (1.0, *lean)))
+            .collect();
+        let mut whole = Self {
+            corners: Vec::new(),
+            facets: Vec::new(),
+        };
+        for face in 0..6 {
+            let (axis, side) = (face % 3, if face < 3 { 1.0 } else { -1.0 });
+            let mut corner = |across: usize, along: usize| {
+                let (u, v) = (line[across], line[along]);
+                let place = |far: f64, a: f64, b: f64| {
+                    let mut spot = [0.0; 3];
+                    spot[axis] = far;
+                    spot[(axis + 1) % 3] = a;
+                    spot[(axis + 2) % 3] = b;
+                    spot
+                };
+                whole.corner(round, place(side, u.0, v.0), place(side, u.1, v.1))
+            };
+            let mut facets = Vec::new();
+            for (a, b) in (1..line.len()).flat_map(|a| (1..line.len()).map(move |b| (a, b))) {
+                let mut turn = [(a - 1, b - 1), (a, b - 1), (a, b), (a - 1, b)];
+                if side < 0.0 {
+                    turn.reverse();
+                }
+                facets.push(turn.map(|(a, b)| corner(a, b)));
             }
-            let own: Vec<usize> = facet(way, cut)
-                .into_iter()
-                .map(|spot| {
-                    corners
-                        .iter()
-                        .position(|one| *one == spot)
-                        .unwrap_or_else(|| {
-                            corners.push(spot);
-                            corners.len() - 1
-                        })
-                })
-                .collect();
-            facets.push(std::array::from_fn(|index| own[index.min(own.len() - 1)]));
+            whole.facets.extend(facets);
         }
-        Self { corners, facets }
+        whole
+    }
+
+    /// The index of the corner next to `cube`, one of the cube's, on the side that looks along `way`.
+    fn corner(&mut self, round: f64, cube: Spot, way: Spot) -> usize {
+        let long = dot(way, way).sqrt();
+        let looks = way.map(|axis| axis / long);
+        let corner = Corner {
+            octant: (0..3)
+                .filter(|axis| cube[*axis] > 0.0)
+                .map(|axis| 1 << axis)
+                .sum(),
+            spot: std::array::from_fn(|axis| cube[axis] * (1.0 - round) + looks[axis] * round),
+            looks,
+        };
+        let same = |one: &Corner| one.octant == corner.octant && dot(one.looks, looks) > 1.0 - 1e-9;
+        self.corners.iter().position(same).unwrap_or_else(|| {
+            self.corners.push(corner);
+            self.corners.len() - 1
+        })
     }
 }
 
@@ -129,84 +177,58 @@ fn uneven(seed: f64, index: usize) -> f64 {
     far.fract() * 2.0 - 1.0
 }
 
-/// The corners of a facet of the cut cube: a side, an edge or a corner, as `way` has 1, 2 or 3 axes.
-fn facet(way: [i32; 3], cut: f64) -> Vec<Spot> {
-    let flat: Vec<usize> = (0..3).filter(|axis| way[*axis] == 0).collect();
-    let out: Vec<usize> = (0..3).filter(|axis| way[*axis] != 0).collect();
-    let corner = |far: usize, signs: [f64; 2]| {
-        let mut spot = [0.0; 3];
-        for axis in &out {
-            spot[*axis] = f64::from(way[*axis]) * if *axis == far { 1.0 } else { cut };
-        }
-        for (axis, sign) in flat.iter().zip(signs) {
-            spot[*axis] = sign * cut;
-        }
-        spot
-    };
-    match out.len() {
-        1 => [[1.0, 1.0], [1.0, -1.0], [-1.0, -1.0], [-1.0, 1.0]]
-            .map(|signs| corner(out[0], signs))
-            .to_vec(),
-        2 => vec![
-            corner(out[0], [1.0, 0.0]),
-            corner(out[0], [-1.0, 0.0]),
-            corner(out[1], [-1.0, 0.0]),
-            corner(out[1], [1.0, 0.0]),
-        ],
-        _ => out.iter().map(|far| corner(*far, [0.0; 2])).collect(),
-    }
-}
-
-/// Each way a facet can look: along 1, 2 or 3 axes.
-fn ways() -> impl Iterator<Item = [i32; 3]> {
-    (0..27)
-        .map(|index| [index % 3 - 1, index / 3 % 3 - 1, index / 9 - 1])
-        .filter(|way| *way != [0; 3])
-}
-
 fn dot(a: Spot, b: Spot) -> f64 {
     a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
 }
 
-/// The way the plane of `a`, `b` and `c` looks, out of the middle of the chunk, one long.
-fn outward([a, b, c]: [Spot; 3]) -> Spot {
-    let less = |to: Spot, from: Spot| -> Spot { std::array::from_fn(|axis| to[axis] - from[axis]) };
-    let (u, v) = (less(b, a), less(c, b));
-    let normal = [
-        u[1] * v[2] - u[2] * v[1],
-        u[2] * v[0] - u[0] * v[2],
-        u[0] * v[1] - u[1] * v[0],
-    ];
-    let long = dot(normal, normal).sqrt().max(1e-9);
-    normal.map(|share| share / long.copysign(dot(normal, a)))
+/// How far a column along x, one along y and a block up go on the screen.
+fn axes(projection: ProjectionConfig) -> [(f64, f64); 3] {
+    let on = |x: f64, y: f64, height: f64| AirPoint { x, y, height }.on_screen(projection);
+    let from = on(0.0, 0.0, 0.0);
+    [on(1.0, 0.0, 0.0), on(0.0, 1.0, 0.0), on(0.0, 0.0, 1.0)].map(|to| less(to, from))
 }
 
-/// The way from the scene to the viewer, the one `projection` flattens.
-fn viewer(projection: ProjectionConfig) -> Spot {
-    let on = |x: f64, y: f64, height: f64| AirPoint { x, y, height }.on_screen(projection).1;
-    let from = on(0.0, 0.0, 0.0);
-    let (along, up) = (on(1.0, 1.0, 0.0) - from, on(0.0, 0.0, 1.0) - from);
-    let near = if along > 0.0 { 1.0 } else { -1.0 };
-    [near, near, -near * along / up]
+/// The sign on the screen of the turn of a facet that looks at the viewer, as the top of a block does.
+fn front(projection: ProjectionConfig) -> f64 {
+    let [east, south, _] = axes(projection);
+    (east.0 * south.1 - east.1 * south.0).signum()
+}
+
+/// How much of each tone but the last is laid over the darker ones where `bright` is how much it is lit.
+fn shares(bright: f64) -> [f32; TONES - 1] {
+    std::array::from_fn(|index| {
+        let (full, none) = (STEPS[index], STEPS[index + 1]);
+        ((bright - none) / (full - none)).clamp(0.0, 1.0) as f32
+    })
 }
 
 impl Chunk {
-    /// Where the corners of `solid` are from its middle once it is uneven and has turned.
-    fn placed(&self, solid: &Solid) -> [Spot; CORNERS] {
+    /// Where each corner of `solid` is on the screen, once uneven and turned, and how lit it is.
+    fn placed(&self, solid: &Solid, projection: ProjectionConfig) -> [Placed; CORNERS] {
         let ((sin, cos), (dip, flat)) = (self.turn.0.sin_cos(), self.turn.1.sin_cos());
-        let half = self.size / 2.0;
-        let long = 1.0 + UNEVEN * uneven(self.seed, CORNERS);
-        let mut placed = [[0.0; 3]; CORNERS];
-        for (index, (at, spot)) in placed.iter_mut().zip(&solid.corners).enumerate() {
-            let swell = half * (1.0 + UNEVEN * uneven(self.seed, index));
-            let [x, y, z] = spot.map(|axis| axis * swell);
-            let (x, y, z) = (x * long, y * flat - z * dip, y * dip + z * flat);
-            *at = [x * cos - y * sin, x * sin + y * cos, z * TALL];
+        let turned = |[x, y, z]: Spot| -> Spot {
+            let (y, z) = (y * flat - z * dip, y * dip + z * flat);
+            [x * cos - y * sin, x * sin + y * cos, z]
+        };
+        let middle = self.at.on_screen(projection);
+        let [east, south, up] = axes(projection);
+        let strong = dot(LIGHT, LIGHT).sqrt();
+        let swells: [f64; 8] = std::array::from_fn(|octant| {
+            self.size / 2.0 * (1.0 + UNEVEN * uneven(self.seed, octant))
+        });
+        let mut placed = [((0.0, 0.0), [0.0; TONES - 1]); CORNERS];
+        for (place, corner) in placed.iter_mut().zip(&solid.corners) {
+            let [x, y, z] = turned(corner.spot.map(|axis| axis * swells[corner.octant]));
+            let z = z * TALL;
+            let across = middle.0 + x * east.0 + y * south.0 + z * up.0;
+            let down = middle.1 + x * east.1 + y * south.1 + z * up.1;
+            let bright = dot(turned(corner.looks), LIGHT) / strong;
+            *place = ((across, down), shares(bright));
         }
         placed
     }
 
-    /// Queues it in `tones`, one flat light for each, in front of what sorts before `key`.
+    /// Queues it in `tones`, each laid over the darker ones, in front of what sorts before `key`.
     pub(crate) fn push(
         &self,
         key: DrawKey,
@@ -217,45 +239,54 @@ impl Chunk {
         if self.size <= 0.0 {
             return;
         }
-        let plain = self.size * projection.tile_width < PLAIN;
-        let solid: &Solid = if plain { &CUBE } else { &CUT };
-        let corners = self.placed(solid);
-        let middle = self.at.on_screen(projection);
-        let [east, south, up] = [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]].map(|way| {
-            let at = self.at.moved(way[0], way[1], way[2]).on_screen(projection);
-            (at.0 - middle.0, at.1 - middle.1)
-        });
-        let on = |index: usize| {
-            let [x, y, z] = corners[index];
-            (
-                middle.0 + x * east.0 + y * south.0 + z * up.0,
-                middle.1 + x * east.1 + y * south.1 + z * up.1,
-            )
+        let wide = self.size * projection.tile_width;
+        let solid: &Solid = match wide {
+            _ if wide < PLAIN => &CUBE,
+            _ if wide < FINE => &BLOCK,
+            _ => &SMOOTH,
         };
-        let towards = viewer(projection);
-        let strong = dot(LIGHT, LIGHT).sqrt();
-        let mut lit: [Vec<GlowQuad>; TONES] = Default::default();
+        let corners = self.placed(solid, projection);
+        let front = front(projection);
+        let mut laid: [Vec<GlowQuad>; TONES] = Default::default();
         for facet in &solid.facets {
-            let normal = outward([corners[facet[0]], corners[facet[1]], corners[facet[2]]]);
-            if dot(normal, towards) <= 0.0 {
+            let quad = facet.map(|index| corners[index].0);
+            let (a, b) = (less(quad[2], quad[0]), less(quad[3], quad[1]));
+            if (a.0 * b.1 - a.1 * b.0) * front <= 0.0 {
                 continue;
             }
-            let bright = dot(normal, LIGHT) / strong;
-            let step = STEPS
-                .iter()
-                .position(|least| bright > *least)
-                .unwrap_or(TONES - 1);
-            lit[step].push(GlowQuad {
-                corners: facet.map(on),
-                alphas: [1.0; 4],
-            });
+            if wide < SMALL {
+                let lit: f32 = facet.iter().flat_map(|index| corners[*index].1).sum();
+                let tone = TONES - 1 - (lit / 4.0).round() as usize;
+                laid[tone].push(GlowQuad {
+                    corners: quad,
+                    alphas: [1.0; 4],
+                });
+                continue;
+            }
+            for (tone, quads) in laid.iter_mut().enumerate() {
+                let alphas = facet.map(|index| corners[index].1.get(tone).map_or(1.0, |lit| *lit));
+                if alphas.iter().any(|alpha| *alpha > 0.0) {
+                    quads.push(GlowQuad {
+                        corners: quad,
+                        alphas,
+                    });
+                }
+                if alphas.iter().all(|alpha| *alpha >= 1.0) {
+                    break;
+                }
+            }
         }
-        for (quads, tone) in lit.into_iter().zip(tones) {
+        for (quads, tone) in laid.into_iter().zip(tones).rev() {
             if !quads.is_empty() {
                 push_glow(key, quads, tone, out);
             }
         }
     }
+}
+
+/// The way from a point of the screen to another.
+fn less(to: (f64, f64), from: (f64, f64)) -> (f64, f64) {
+    (to.0 - from.0, to.1 - from.1)
 }
 
 #[cfg(test)]

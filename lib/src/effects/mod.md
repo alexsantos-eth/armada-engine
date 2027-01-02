@@ -101,7 +101,7 @@ Smoke and steam are not all the same lump: each particle has its `phase`, which 
 
 ## Chunks (`chunk.rs`)
 
-The lumps with cut corners the fight is made of: puffs of fire, charcoal smoke, rocks, splinters and the beads of a trail. A [`Chunk`](chunk.rs) is a cube with its edges and corners cut (`BEVEL`), a little uneven in its own way (`seed`) and turned (`turn`). Only the facets that look at the viewer are drawn, each in one of four flat tones by how much it looks at the light, as `DrawKind::Glow` quads: one draw for each tone. Under `PLAIN` pixels it is a plain cube, so the dozens of small ones cost three quads each.
+The blocks with round edges the fight is made of: puffs of fire, charcoal smoke, rocks, splinters and the beads of a trail. A [`Chunk`](chunk.rs) is a cube whose edges are as round as those of the trees' `leaf_block` (`ROUND`: 6 voxels of 13 of half its side), a little uneven in its own way (`seed`) and turned (`turn`). Only the facets that look at the viewer are drawn, as `DrawKind::Glow` quads. It is shaded in four tones that run into each other: each corner knows how lit it is, and each tone is laid over the darker ones with that share as its alpha, one draw for each tone. Its detail follows its size on the screen: a plain cube under `PLAIN` pixels, one tone for each facet under `SMALL`, and edges twice as fine from `FINE`.
 
 - [`Chunk::push`](chunk.rs) — Queues it in four tones, from the lit one to the dark one.
 - [`heat_tones`](chunk.rs) — The tones of something that cools from 0 to 1: white hot, yellow, orange, red, maroon and charcoal (`HEAT`). As it stops giving light, the night darkens it.

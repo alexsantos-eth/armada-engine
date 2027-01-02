@@ -10,8 +10,8 @@ use crate::effects::flame::{SHAPES, push_fire};
 
 use super::fx::key_of;
 
-/// Milliseconds until nothing is left of a blast, its mark on the ground included.
-const LIFE_MS: f64 = 3400.0;
+/// Milliseconds until nothing is left of a blast.
+const LIFE_MS: f64 = 2500.0;
 /// Blocks a second squared its stones fall at.
 const GRAVITY: f64 = 9.0;
 /// How wide it looks against the columns it reaches, and the widest it gets, in columns.
@@ -44,13 +44,12 @@ const BEAD_LIFE: f64 = 620.0;
 const BURNS_MS: f64 = 1100.0;
 /// The bits of rock that fly off cold.
 const BITS: usize = 11;
-/// The dark streaks burnt into the ground, their tone and how dark they are.
+/// The streaks of light it throws on the ground.
 const STREAKS: usize = 34;
-const BURNT: (u32, f32) = (0x2f2c10, 0.42);
 /// The longest piece of a streak, in columns: each one sorts where it is.
 const PIECE: f64 = 0.45;
-/// When the ground shows its burn, when it starts to go and when the heat in its middle is out, in milliseconds.
-const BURN_MS: (f64, f64, f64) = (160.0, 1900.0, 1050.0);
+/// When the heat on the ground shows and when it is out, in milliseconds.
+const HEAT_MS: (f64, f64) = (160.0, 1050.0);
 
 /// A puff of fire that turns to smoke.
 #[derive(Clone, Copy, Debug)]
@@ -83,7 +82,7 @@ struct Rock {
     seed: f64,
 }
 
-/// A spike of light on the screen, or a streak on the ground: its angle, its length and its width.
+/// A spike of light on the screen, or a streak of it on the ground: its angle, its length and its width.
 #[derive(Clone, Copy, Debug)]
 struct Spike {
     angle: f64,
@@ -156,14 +155,14 @@ impl Blast {
         self.age_ms < LIFE_MS
     }
 
-    /// Queues what is left of it: its burn with the scene and the rest with the lights, so that it sorts as one.
+    /// Queues what is left of it with the lights, all of it, so that it sorts as one.
     pub(crate) fn collect(
         &self,
         projection: ProjectionConfig,
-        (draws, emissive): (&mut Vec<SpriteDraw>, &mut Vec<SpriteDraw>),
+        emissive: &mut Vec<SpriteDraw>,
         night: f32,
     ) {
-        self.collect_ground(projection, (draws, &mut *emissive), night);
+        self.collect_ground(projection, emissive, night);
         self.collect_rays(projection, emissive);
         self.collect_core(projection, emissive);
         let mut push = |chunk: Chunk, cold: f64, clay: Option<u32>| {
@@ -356,33 +355,27 @@ impl Blast {
         }
     }
 
-    /// Queues what it does to the ground: the light on it, the burnt streaks and the heat in their middle.
+    /// Queues what it does to the ground: the light on it and the heat in its middle.
     fn collect_ground(
         &self,
         projection: ProjectionConfig,
-        (draws, emissive): (&mut Vec<SpriteDraw>, &mut Vec<SpriteDraw>),
+        emissive: &mut Vec<SpriteDraw>,
         night: f32,
     ) {
-        let (shows, goes, cools) = BURN_MS;
-        let burnt =
-            ease(self.age_ms, shows, shows + 160.0) * (1.0 - ease(self.age_ms, goes, LIFE_MS));
+        let (shows, cools) = HEAT_MS;
         let hot = ease(self.age_ms, shows, 380.0) * (1.0 - ease(self.age_ms, 480.0, cools));
         let lit = ease(self.age_ms, 0.0, 50.0) * (1.0 - ease(self.age_ms, 120.0, 620.0));
         for streak in &self.streaks {
             let (long, half) = (streak.long * self.radius, streak.wide * self.radius);
-            if burnt > 0.0 {
-                let tone = colour(BURNT.0, BURNT.1 * (burnt * (1.0 - 0.75 * hot)) as f32);
-                self.wedge((streak.angle, 0.0), (long, half), (tone, projection), draws);
-            }
             if hot > 0.0 {
                 let tone = colour(0xff6a1c, 0.5 * hot as f32);
                 let size = (long * 0.62, half);
-                self.wedge((streak.angle, 0.3), size, (tone, projection), emissive);
+                self.wedge(streak.angle, size, (tone, projection), emissive);
             }
             if lit > 0.0 {
                 let tone = colour(0xfff06a, 0.1 * lit as f32 * (1.0 - 0.45 * night));
                 let size = (self.radius * 2.4, self.radius * 0.42);
-                self.wedge((streak.angle, 0.3), size, (tone, projection), emissive);
+                self.wedge(streak.angle, size, (tone, projection), emissive);
             }
         }
     }
@@ -390,7 +383,7 @@ impl Blast {
     /// Queues a wedge of `tone` on the ground out of its middle, in lengths that sort each on its own.
     fn wedge(
         &self,
-        (angle, over): (f64, f64),
+        angle: f64,
         (long, half): (f64, f64),
         (tone, projection): (Color, ProjectionConfig),
         out: &mut Vec<SpriteDraw>,
@@ -411,7 +404,7 @@ impl Blast {
                     .map(|corner| corner.on_screen(projection)),
                 alphas: [light(from), light(to), light(to), light(from)],
             };
-            let reach = long / pieces as f64 + half * 2.0 + over;
+            let reach = long / pieces as f64 + half * 2.0 + 0.3;
             let key = key_of(on((from + to) / 2.0, 0.0), reach, projection);
             push_glow(key, vec![quad], tone, out);
         }
@@ -540,7 +533,7 @@ fn stones(chance: &mut Scatter, count: usize, sizes: (f64, f64), pushes: (f64, f
         .collect()
 }
 
-/// The streaks burnt into the ground.
+/// The streaks of light on the ground.
 fn streaks(chance: &mut Scatter) -> Vec<Spike> {
     (0..STREAKS)
         .map(|index| Spike {

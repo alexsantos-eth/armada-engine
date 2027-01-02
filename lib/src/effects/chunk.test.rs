@@ -1,4 +1,4 @@
-//! Tests for the lumps with cut corners.
+//! Tests for the blocks with round edges.
 
 use super::*;
 use crate::assets::sprites::DrawKind;
@@ -47,19 +47,8 @@ fn area(quad: &GlowQuad) -> f64 {
         / 2.0
 }
 
-#[test]
-fn a_chunk_shows_half_its_facets_in_a_few_flat_tones() {
-    let tones = quads_of(&chunk(1.0));
-    assert!((2..=TONES).contains(&tones.len()), "{}", tones.len());
-    let facets: usize = tones.iter().map(Vec::len).sum();
-    assert!((9..=17).contains(&facets), "{facets} of 26");
-}
-
-#[test]
-fn its_facets_cover_it_once_and_leave_no_holes() {
-    let quads: Vec<GlowQuad> = quads_of(&chunk(1.0)).concat();
-    let whole: f64 = quads.iter().map(area).sum();
-    let mut points: Vec<(f64, f64)> = quads.iter().flat_map(|quad| quad.corners).collect();
+/// The area of the outline of `points`.
+fn outline(mut points: Vec<(f64, f64)>) -> f64 {
     points.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.total_cmp(&b.1)));
     let turn = |a: (f64, f64), b: (f64, f64), c: (f64, f64)| {
         (b.0 - a.0) * (c.1 - a.1) - (b.1 - a.1) * (c.0 - a.0)
@@ -77,21 +66,73 @@ fn its_facets_cover_it_once_and_leave_no_holes() {
     };
     let mut hull = chain(&mut points.iter().copied());
     hull.extend(chain(&mut points.iter().rev().copied()));
-    let around = (0..hull.len())
+    (0..hull.len())
         .map(|i| {
             let (a, b) = (hull[i], hull[(i + 1) % hull.len()]);
             a.0 * b.1 - b.0 * a.1
         })
         .sum::<f64>()
         .abs()
-        / 2.0;
-    assert!((whole / around - 1.0).abs() < 0.06, "{whole} {around}");
+        / 2.0
 }
 
 #[test]
-fn a_small_one_is_a_plain_cube_and_a_spent_one_is_nothing() {
-    let facets: usize = quads_of(&chunk(0.1)).iter().map(Vec::len).sum();
-    assert!((1..=3).contains(&facets), "{facets}");
+fn its_edges_are_as_round_as_a_block_of_leaves() {
+    for solid in [&*BLOCK, &*SMOOTH] {
+        assert!(solid.corners.len() <= CORNERS);
+        for corner in &solid.corners {
+            let inner: Spot =
+                std::array::from_fn(|axis| corner.spot[axis] - corner.looks[axis] * ROUND);
+            assert!(
+                inner
+                    .iter()
+                    .all(|far| (far.abs() - (1.0 - ROUND)).abs() < 1e-9)
+            );
+        }
+    }
+    assert_eq!((CUBE.corners.len(), CUBE.facets.len()), (24, 6));
+    assert_eq!((BLOCK.corners.len(), BLOCK.facets.len()), (56, 54));
+    assert_eq!((SMOOTH.corners.len(), SMOOTH.facets.len()), (152, 150));
+}
+
+#[test]
+fn what_it_shows_covers_it_once_and_leaves_no_holes() {
+    for size in [0.05, 0.3, 1.0] {
+        let quads = quads_of(&chunk(size)).concat();
+        let mut shown: Vec<GlowQuad> = Vec::new();
+        for quad in quads {
+            if !shown.iter().any(|one| one.corners == quad.corners) {
+                shown.push(quad);
+            }
+        }
+        let whole: f64 = shown.iter().map(area).sum();
+        let around = outline(shown.iter().flat_map(|quad| quad.corners).collect());
+        assert!(
+            (whole / around - 1.0).abs() < 0.03,
+            "{size}: {whole} {around}"
+        );
+    }
+}
+
+#[test]
+fn every_part_of_it_has_a_tone_that_hides_what_is_behind() {
+    let quads = quads_of(&chunk(1.0)).concat();
+    for quad in &quads {
+        let solid = |one: &GlowQuad| one.corners == quad.corners && one.alphas == [1.0; 4];
+        assert!(quads.iter().any(solid));
+    }
+}
+
+#[test]
+fn its_tones_run_into_each_other() {
+    assert_eq!(shares(1.0), [1.0; 3]);
+    assert_eq!(shares(-1.0), [0.0; 3]);
+    let [light, mid, dark] = shares((STEPS[1] + STEPS[2]) / 2.0);
+    assert!(light == 0.0 && (mid - 0.5).abs() < 1e-6 && dark == 1.0);
+}
+
+#[test]
+fn a_spent_one_is_nothing() {
     assert!(quads_of(&chunk(0.0)).is_empty());
 }
 
