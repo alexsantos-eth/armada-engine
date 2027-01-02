@@ -24,7 +24,7 @@ The functions, methods and constants this domain exports, with their signature a
 - [`live`](dust_view.rs) — How many puffs are still rising, for the heads-up display and the tests.
   - Signature: `pub fn live(&self) -> usize {`
 
-- [`offset`](dust_view.rs), [`colours`](dust_view.rs) — The faces of a cube taken to a point, and its three tones; [`combat::lumps`](../combat/mod.md) shares them.
+- [`colours`](dust_view.rs) — The three tones of a cube; [`combat::lumps`](../combat/mod.md) shares them.
 
 - [`chip`](dust_view.rs) — Raises a burst of chips of a blow where the hands land, thrown by `kick`; the bursts live in their own group of `CHIP_PUFFS` slots, reused in turn.
   - Signature: `pub fn chip( &mut self, shape: DustShape, at: DustGround, kick: GridPoint, top_at: &impl Fn(i32, i32) -> Option<f64>, ) {`
@@ -244,7 +244,7 @@ The internal functions and constants. They show how the domain is broken down an
 - [`voxel_key`](dust_view.rs) — Where a cube of dust sorts in the scene: the column it is over halfway through its life, and the side.
   - Signature: `fn voxel_key( voxel: DustVoxel, feet: GridPoint, level: f64, tile_height: f64, top_at: &impl Fn(i32, i32) -> Option<f64>, ) -> DrawKey {`
 
-- [`offset`](dust_view.rs), [`colours`](dust_view.rs) — The faces of a cube taken to a point, and its three tones; [`combat::lumps`](../combat/mod.md) shares them.
+- [`colours`](dust_view.rs) — The three tones of a cube; [`combat::lumps`](../combat/mod.md) shares them.
 
 - [`chip`](dust_view.rs) — Raises a burst of chips of a blow where the hands land, thrown by `kick`; the bursts live in their own group of `CHIP_PUFFS` slots, reused in turn.
   - Signature: `pub fn chip( &mut self, shape: DustShape, at: DustGround, kick: GridPoint, top_at: &impl Fn(i32, i32) -> Option<f64>, ) {`

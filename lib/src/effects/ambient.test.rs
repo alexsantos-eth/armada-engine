@@ -92,15 +92,11 @@ fn fireflies_belong_to_the_night_and_the_grass() {
 fn the_pool_never_grows_past_its_cap() {
     let mut particles = AmbientParticles::new(7);
     for index in 0..MAX_PARTICLES {
-        particles.particles.push(Particle::pollen(
-            8.0,
-            8.0,
-            2.0,
-            (0.0, 0.0),
-            0.5,
-            index as f64,
-            60_000.0,
-        ));
+        particles.particles.throw(Mote {
+            phase: index as f64,
+            life_ms: 60_000.0,
+            ..mote(AmbientKind::Pollen)
+        });
     }
     run(
         &mut particles,
@@ -148,16 +144,6 @@ fn a_particle_ends_without_lingering() {
 }
 
 #[test]
-fn fade_is_zero_at_both_ends_and_full_in_the_middle() {
-    let life = 5000.0;
-    assert_eq!(fade(0.0, life), 0.0);
-    assert_eq!(fade(life, life), 0.0);
-    assert_eq!(fade(life / 2.0, life), 1.0);
-    assert!(fade(100.0, life) > 0.0 && fade(100.0, life) < 1.0);
-    assert!(fade(life - 100.0, life) > 0.0 && fade(life - 100.0, life) < 1.0);
-}
-
-#[test]
 fn the_firefly_pulse_stays_within_its_bounds() {
     for step in 0..200 {
         let age = f64::from(step) * 40.0;
@@ -168,12 +154,19 @@ fn the_firefly_pulse_stays_within_its_bounds() {
 
 #[test]
 fn the_wind_pushes_a_mote_along() {
-    let mut particle = Particle::pollen(4.0, 4.0, 2.0, (0.3, 0.2), 0.5, 0.25, 9000.0);
-    let before = particle.height;
-    drift(&mut particle, 1000.0);
-    assert!(particle.x > 4.0, "a mote travels downwind: {}", particle.x);
-    assert!(particle.y > 4.0, "and across it: {}", particle.y);
-    assert!(particle.height < before, "and it sinks as it drifts");
+    let mut particle = Mote {
+        speed: [0.3, 0.2, -POLLEN_FALL],
+        ..mote(AmbientKind::Pollen)
+    };
+    let before = particle.at.height;
+    drift(&mut particle, 1.0);
+    assert!(
+        particle.at.x > 1.0,
+        "a mote travels downwind: {}",
+        particle.at.x
+    );
+    assert!(particle.at.y > 1.0, "and across it: {}", particle.at.y);
+    assert!(particle.at.height < before, "and it sinks as it drifts");
 }
 
 #[test]
@@ -185,9 +178,9 @@ fn the_same_seed_grows_the_same_swarm() {
     run(&mut second, 3.0, &grassy);
     assert_eq!(first.particles.len(), second.particles.len());
     for (a, b) in first.particles.iter().zip(&second.particles) {
-        assert_eq!(a.x.to_bits(), b.x.to_bits());
-        assert_eq!(a.y.to_bits(), b.y.to_bits());
-        assert_eq!(a.height.to_bits(), b.height.to_bits());
+        assert_eq!(a.at.x.to_bits(), b.at.x.to_bits());
+        assert_eq!(a.at.y.to_bits(), b.at.y.to_bits());
+        assert_eq!(a.at.height.to_bits(), b.at.height.to_bits());
     }
 }
 
@@ -256,54 +249,40 @@ fn snow_falls_only_over_snowy_biomes_in_any_phase() {
 
 #[test]
 fn a_snowflake_sinks_and_dies_before_it_reaches_the_ground() {
-    let mut flake = Particle::snow(0.0, 0.0, 2.0, (0.0, 0.0), 1.5, 0.0);
-    let start = flake.height;
-    flake.age_ms = 400.0;
-    drift(&mut flake, 400.0);
-    assert!(flake.height < start, "it falls");
-    let landing = 2.0 + 0.1;
-    let reaches = start - SNOW_FALL * flake.life_ms / 1000.0;
-    assert!(reaches >= landing - 1e-9, "it is gone before it lands");
+    let mut snowy = AmbientParticles::new(7);
+    let env = SpawnEnv {
+        snowy_at: &|_, _| true,
+        ..env(BakePhase::Night, TerrainMaterial::Grass)
+    };
+    run(&mut snowy, 2.0, &env);
+    let mut flakes = 0;
+    for flake in snowy
+        .particles
+        .iter()
+        .filter(|p| p.kind == AmbientKind::Snow)
+    {
+        assert!(flake.speed[2] < 0.0, "it falls");
+        let left = (flake.life_ms - flake.age_ms) / 1000.0;
+        let end = flake.at.height + flake.speed[2] * left;
+        assert!(end >= 2.1 - 1e-9, "it is gone before it lands: {end}");
+        flakes += 1;
+    }
+    assert!(flakes > 10);
 }
 
-/// A particle of `kind` with fixed numbers, for the pure helpers.
-fn mote(kind: AmbientKind) -> Particle {
-    Particle {
+/// A particle of `kind` with fixed numbers.
+fn mote(kind: AmbientKind) -> Mote<AmbientKind> {
+    Mote {
         kind,
-        x: 1.0,
-        y: 1.0,
-        height: 2.0,
-        vx: 0.0,
-        vy: 0.0,
+        at: AirPoint {
+            x: 1.0,
+            y: 1.0,
+            height: 2.0,
+        },
+        speed: [0.0; 3],
         age_ms: 300.0,
         life_ms: 1000.0,
         phase: 0.25,
-        size: 0.1,
-    }
-}
-
-#[test]
-fn offset_moves_every_corner_of_every_face_by_the_same_amount() {
-    let faces = iso::player::VoxelFaces {
-        top: [(0.0, 0.0); 4],
-        left: [(1.0, 2.0); 4],
-        right: [(-1.0, 3.0); 4],
-    };
-    let moved = offset(faces, 5.0, -2.0);
-    assert_eq!(moved.top, [(5.0, -2.0); 4]);
-    assert_eq!(moved.left, [(6.0, 0.0); 4]);
-    assert_eq!(moved.right, [(4.0, 1.0); 4]);
-}
-
-#[test]
-fn each_kind_has_its_own_colours_and_keeps_the_given_alpha() {
-    let pollen = colours(&mote(AmbientKind::Pollen), 0.5);
-    let firefly = colours(&mote(AmbientKind::Firefly), 0.5);
-    let snow = colours(&mote(AmbientKind::Snow), 0.5);
-    assert_ne!(pollen[0], firefly[0]);
-    assert_ne!(firefly[0], snow[0]);
-    for face in pollen.iter().chain(&firefly).chain(&snow) {
-        assert!((face.a - 0.5).abs() < 1e-6);
     }
 }
 

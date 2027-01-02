@@ -1,12 +1,10 @@
 use iso::combat::{Shot, ShotKind, Spark};
-use iso::player::voxel_faces;
 use iso::projection::{GridPoint, ProjectionConfig};
+use iso_engine::particles::{AirPoint, cube_draw, push_glow, tone as colour};
 
 use crate::assets::sprites::SpriteDraw;
-use crate::effects::fire::{VoxelAt, colour};
-use crate::effects::flame::{dot, push_blob, screen_of, star};
-use crate::effects::soft_glow;
-use crate::player::dust_view::{colours, offset};
+use crate::effects::flame::{SHAPES, TONGUE, opaque};
+use crate::player::dust_view::colours;
 
 use super::fx::{FIRE, key_of, over, push_ember};
 
@@ -52,20 +50,14 @@ pub(crate) struct Lump {
 
 /// The draw of a lump, sorted where it is over the ground.
 pub(crate) fn lump(one: Lump, projection: ProjectionConfig) -> SpriteDraw {
-    let point = VoxelAt {
+    let point = AirPoint {
         x: one.at.x + 0.5,
         y: one.at.y + 0.5,
         height: one.height,
     };
-    let (x, y) = screen_of(point, projection);
-    let faces = voxel_faces(
-        one.size,
-        projection.tile_width,
-        projection.tile_height,
-        projection.elevation_step.unwrap_or(projection.tile_height),
-    );
     let key = key_of(point, one.size, projection);
-    SpriteDraw::voxel(key, offset(faces, x, y), colours(one.colour, one.alpha))
+    let tones = colours(one.colour, one.alpha);
+    cube_draw(key, (point, one.size), tones, projection)
 }
 
 /// The way a shot flies, one long over the ground, and the blocks it climbs a column.
@@ -112,12 +104,12 @@ pub(crate) fn collect_shot(
             let at = over(at, height);
             let key = key_of(at, EMBER.0 * 2.0, projection);
             push_ember((key, at), EMBER.0, FIRE, projection, emissive);
-            let middle = VoxelAt {
+            let middle = AirPoint {
                 height: height - EMBER.1 / 2.0,
                 ..at
             };
-            let tones = EMBER_TONES.map(|tone| colour(tone, 1.0));
-            push_blob(key, middle, EMBER.1, tones, projection, emissive);
+            let tones = opaque((EMBER_TONES[0], EMBER_TONES[1]));
+            TONGUE.push(key, (middle, EMBER.1), tones, projection, emissive);
         }
         ShotKind::Dart => {
             for one in dart_lumps(shot, alpha) {
@@ -148,8 +140,8 @@ pub(crate) fn collect_fireball(
         let point = over(at, height);
         let radius = FIREBALL * share * projection.tile_width / 2.0;
         let tone = colour(EMBER_TONES[if share > 0.5 { 1 } else { 2 }], share as f32);
-        let flame = dot(screen_of(point, projection), (radius, radius));
-        emissive.push(SpriteDraw::glow(key, flame, tone).hidden_by_scene(None));
+        let flame = SHAPES.dot(point.on_screen(projection), (radius, radius));
+        push_glow(key, flame, tone, emissive);
     }
     push_ember((key, head), FIREBALL, FIRE, projection, emissive);
 }
@@ -210,20 +202,18 @@ pub(crate) fn collect_spark(
             );
         }
     }
-    let centre = screen_of(
-        VoxelAt {
-            x: at.x + 0.5,
-            y: at.y + 0.5,
-            height: height + size * 0.5,
-        },
-        projection,
-    );
+    let centre = AirPoint {
+        x: at.x + 0.5,
+        y: at.y + 0.5,
+        height: height + size * 0.5,
+    }
+    .on_screen(projection);
     let radius = size * projection.tile_width;
-    let halo = soft_glow::spot(centre, (radius * 1.6, radius * 1.6), 1.0);
-    emissive.push(SpriteDraw::glow(key, halo, colour(tone, 0.28)).hidden_by_scene(None));
+    let halo = SHAPES.spot(centre, (radius * 1.6, radius * 1.6), 1.0);
+    push_glow(key, halo, colour(tone, 0.28), emissive);
     let twinkle = 0.55 + 0.35 * (age / 5.0 + spark.was.y).sin();
-    let glint = star(centre, radius * twinkle, 0.4);
-    emissive.push(SpriteDraw::glow(key, glint, colour(light, 0.9)).hidden_by_scene(None));
+    let glint = SHAPES.star(centre, radius * twinkle, 0.4);
+    push_glow(key, glint, colour(light, 0.9), emissive);
 }
 
 #[cfg(test)]

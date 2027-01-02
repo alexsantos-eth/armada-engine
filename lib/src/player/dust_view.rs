@@ -1,11 +1,12 @@
 use iso::player::{
     BUMP_DUST, BURST_DUST, DUST_MIN_IMPACT, DustShape, DustVoxel, JET_FIRE, JET_NOZZLE_LIFT,
-    JET_SMOKE, KICK_DUST, PLAYER_FACINGS, PlayerMotionType, PlayerState, RIPPLE_DUST, VoxelFaces,
-    WAKE_DUST, get_dust, get_dust_column, get_dust_voxel_at, get_dust_voxels, jet_nozzle,
-    splash_of, voxel_faces,
+    JET_SMOKE, KICK_DUST, PLAYER_FACINGS, PlayerMotionType, PlayerState, RIPPLE_DUST, WAKE_DUST,
+    get_dust, get_dust_column, get_dust_voxel_at, get_dust_voxels, jet_nozzle, splash_of,
+    voxel_faces,
 };
 use iso::projection::{GridPoint, ProjectionConfig, project_grid_point};
 use iso::scene_order::DrawKey;
+use iso_engine::particles::moved_faces;
 use macroquad::prelude::Color;
 
 use crate::assets::sprites::SpriteDraw;
@@ -500,15 +501,14 @@ impl DustPuffs {
                     let eased = 1.0 - (1.0 - look.progress).powi(2);
                     voxel.size * (1.0 + DUST_SWELL * eased)
                 };
-                let faces = offset(
+                let faces = moved_faces(
                     voxel_faces(
                         size,
                         projection.tile_width,
                         projection.tile_height,
                         box_height,
                     ),
-                    x,
-                    y,
+                    (x, y),
                 );
                 let draw = SpriteDraw::voxel(*key, faces, colours(voxel.shade, look.alpha));
                 draws.push(if puff.shape == JET_FIRE {
@@ -574,16 +574,6 @@ fn voxel_key(
             depth: key.depth + DUST_FRONT_DEPTH,
             layer: key.layer,
         }
-    }
-}
-
-/// The voxel's faces moved to the point it stands on.
-pub(crate) fn offset(faces: VoxelFaces, x: f64, y: f64) -> VoxelFaces {
-    let move_face = |face: [(f64, f64); 4]| face.map(|point| (point.0 + x, point.1 + y));
-    VoxelFaces {
-        top: move_face(faces.top),
-        left: move_face(faces.left),
-        right: move_face(faces.right),
     }
 }
 

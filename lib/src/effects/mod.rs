@@ -5,6 +5,5 @@ pub mod fire;
 pub mod flame;
 pub mod hit_spark;
 pub mod pickup_sparks;
-pub mod soft_glow;
 pub mod windows;
 pub mod wisp;

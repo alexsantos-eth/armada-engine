@@ -2,9 +2,10 @@ use iso::assets::SpriteFrame;
 use iso::projection::{GridPoint, ProjectionConfig, project_grid_point};
 use iso::windows::Opening;
 use iso_engine::lights::{Lamp, LampConfig, PaneLight};
+use iso_engine::particles::tone as colour;
 
 use crate::assets::sprites::{GlowQuad, SpriteDraw, ground_key};
-use crate::effects::fire::{FireSpot, colour, sort_key};
+use crate::effects::fire::{FireSpot, sort_key};
 use crate::lighting::shadow_view::GROUND_SHADOW_LAYER;
 
 /// The tone of the pane, and of the bloom round it, as `0xRRGGBB`: the bloom is the more orange.

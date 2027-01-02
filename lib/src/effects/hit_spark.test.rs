@@ -10,8 +10,8 @@ fn projection() -> ProjectionConfig {
     }
 }
 
-fn at() -> VoxelAt {
-    VoxelAt {
+fn at() -> AirPoint {
+    AirPoint {
         x: 2.0,
         y: 3.0,
         height: 0.45,
