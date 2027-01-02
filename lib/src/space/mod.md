@@ -106,5 +106,5 @@ This catalog documents the functions, methods and constants this domain exports.
 
 ### `input.rs`
 
-- [`SpaceInput::poll`](input.rs) — Keyboard (WASD/arrows, Shift boost, E/Space action), the engine's floating stick (`TouchControls`, x yaw, y pitch, edge = boost) and the HUD's action button (click or touch on its `SpaceLayout`, which is also kept out of the stick) as `Controls`.
+- [`SpaceInput::poll`](input.rs) — Keyboard (WASD/arrows, Shift boost, E/Space action), the engine's floating stick (`TouchControls`, there from the start when `is_touch_first`, x yaw, y pitch, edge = boost) and the HUD's action button (click or touch on its `SpaceLayout`, which is also kept out of the stick) as `Controls`.
   - Signature: `pub(crate) fn poll(&mut self) -> Controls {`

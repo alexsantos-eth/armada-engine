@@ -4,6 +4,8 @@ This client domain holds the start-up glue: the window (`bootstrap.rs`), the com
 
 It exists to gather what only changes with the platform or the window: the window's title and size come from a single constant (`game::config::GAME_TITLE`), and the paths an `.app` relocates (assets in `Contents/Resources`, the save in the per-user support directory) are resolved here so that the rest of the client does not know it runs inside a bundle. Outside the bundle — development with `cargo run`, WASM builds — the behaviour is exactly the usual one.
 
+The language (`language.rs`) is the one the run asks for: `--lang=` in native, and on the web the note `iso_lang` that `web/adapter.js` leaves among the saves (`save::load_note`).
+
 Before creating the game, `run_scene` reads the player's key mapping (`controls::load`), except in a scripted scene.
 
 The domain knows nothing of Macroquad beyond `Conf`; it owns no state, does not save, does not draw and does not decide ticks.
