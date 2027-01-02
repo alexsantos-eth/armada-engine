@@ -110,6 +110,19 @@ fn carry_out(game: &mut Game, run: &mut ScriptRun, frame: &ScriptFrame) {
     }
 }
 
+/// The cell `[x, y]` as a point, and the level of its ground.
+fn ground_at(game: &Game, [x, y]: [i32; 2]) -> (iso::projection::GridPoint, f64) {
+    let level = game
+        .manager
+        .column_at(x, y)
+        .map_or(0.0, |column| f64::from(column.elevation));
+    let at = iso::projection::GridPoint {
+        x: f64::from(x),
+        y: f64::from(y),
+    };
+    (at, level)
+}
+
 /// Carries out a step about the raids: the first one lets them come.
 fn take_raid_step(game: &mut Game, run: &mut ScriptRun, step: SceneRaid) {
     game.combat.live |= game.maker.is_none();
@@ -132,16 +145,13 @@ fn take_raid_step(game: &mut Game, run: &mut ScriptRun, step: SceneRaid) {
             game.combat.fight.hero = iso::combat::Hero::restored(hero.level, hero.xp, &held);
         }
         SceneRaid::Boon { kind, at } => {
-            let [x, y] = at;
-            let level = game
-                .manager
-                .column_at(x, y)
-                .map_or(0.0, |column| f64::from(column.elevation));
-            let at = iso::projection::GridPoint {
-                x: f64::from(x),
-                y: f64::from(y),
-            };
+            let (at, level) = ground_at(game, at);
             game.combat.fight.leave_boon(kind, at, level);
+        }
+        SceneRaid::Blast { at, tenths } => {
+            let (at, level) = ground_at(game, at);
+            let foot = crate::combat::fx::over(at, level);
+            game.combat.fx.explode(foot, f64::from(tenths) / 10.0);
         }
         SceneRaid::Ail { kind, ticks } => {
             let ails = &mut game.combat.fight.hero.ails;

@@ -31,6 +31,9 @@ default | pr-spawn
 
 # Raids and defences
 lib/src/combat/*                    | pr-raid pr-raid-feel pr-raid-arsenal pr-raid-menus
+lib/src/combat/blast*               | pr-explosions
+lib/src/combat/fx*                  | pr-explosions
+lib/src/effects/chunk*              | pr-explosions
 lib/src/combat/placing*             | pr-raid-placing pr-free-building
 lib/src/combat/plan*                | pr-free-building
 lib/src/combat/fencing*             | pr-free-building

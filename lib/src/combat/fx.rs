@@ -7,16 +7,19 @@ use iso_engine::particles::{
 use macroquad::prelude::Color;
 
 use crate::assets::sprites::{GlowQuad, SpriteDraw, scene_key};
-use crate::effects::fire::{EMBER_EDGE_MS, FireSpot, SPARK, smoke_colours};
-use crate::effects::flame::{SHAPES, TONGUE, opaque};
+use crate::effects::chunk::{Chunk, clay_tones, heat_tones};
+use crate::effects::fire::{EMBER_EDGE_MS, FireSpot, SPARK};
+use crate::effects::flame::SHAPES;
 use crate::game::config::ENTITY_LAYER;
 
-use super::lumps::{Lump, lump};
+use super::blast::Blast;
 
 /// The most motes, flashes and rings alive at once; past it the new ones are left out.
 pub(crate) const MOTES_MAX: usize = 420;
 const FLASHES_MAX: usize = 14;
 const RINGS_MAX: usize = 12;
+/// The most explosions at once; one more takes the place of the oldest.
+pub(crate) const BLASTS_MAX: usize = 7;
 /// The lamps the bursts of light, and the stones in the air, throw at once.
 pub(crate) const LAMPS_MAX: usize = 3;
 /// The lamps of a whole fight the light maps take, balls of fire included: apart from the world's fires.
@@ -70,22 +73,19 @@ const WAKE_STREAK_S: f64 = 0.3;
 const WAKE_GLIMMER: f64 = 17.0;
 /// The tones a spark of the wake cools through.
 const WAKE_TONES: [Glow; 3] = [GOLD, FIRE, (0xffb070, 0xe8562a)];
-/// The clay thrown up by the ground and by rock.
+/// The clay thrown up by the ground.
 const EARTH: [u32; 2] = [0x8a6a4a, 0x6f5236];
-const ROCK: [u32; 2] = [0xa7a49b, 0x86837c];
 /// The tones of dust, lit side first.
 const DUST: [u32; 3] = [0xe4d3b4, 0xc9b592, 0xa9946f];
-/// The tones of the smoke of a blast, lit side first, and how opaque it is.
-const SOOT: [u32; 3] = [0x9a918a, 0x7b726c, 0x5f5752];
-const SOOT_ALPHA: f64 = 0.85;
-/// Milliseconds after the blast by which the last of its smoke is out.
-const PLUME_LATE: f64 = 260.0;
-/// The flames of a fireball, from its heart outwards.
-const FLAMES: [(u32, u32); 3] = [
-    (0xffe27a, 0xf8c33c),
-    (0xff9a30, 0xf27a1c),
-    (0xf2551f, 0xd93f16),
-];
+/// How cold, out of 1, a flame and a coal are as they come out.
+const FLAME_COLD: f64 = 0.16;
+const SOOT_COLD: f64 = 0.66;
+/// Milliseconds after the fire by which the last of its smoke is out.
+const PLUME_LATE: f64 = 180.0;
+/// The tone of the wave an explosion sends over the ground.
+const SHOCK: u32 = 0xfff08a;
+/// How fast what tumbles turns, in radians a second.
+const TUMBLE: f64 = 7.0;
 
 /// What a mote looks like.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -94,13 +94,11 @@ enum Look {
     Ember(Glow),
     /// A spark of the player's wake: it hangs where it was left, glimmers and cools.
     Wake,
-    /// A round lump of clay.
+    /// A lump of clay that tumbles.
     Clay(u32),
-    /// A round lump of flame that turns to smoke.
-    Flame((u32, u32)),
-    /// A puff of smoke, warm at first.
-    Smoke,
-    /// A thick, dark puff of the smoke of a blast.
+    /// A lump of fire that cools down to charcoal.
+    Flame,
+    /// A dark lump of smoke, red at first.
     Soot,
     /// A puff of dust.
     Dust,
@@ -121,6 +119,8 @@ struct Mote {
     /// The height it bounces on.
     floor: f64,
     size: f64,
+    /// A number of its own from 0 to 1, for its shape and its turn.
+    seed: f64,
     age_ms: f64,
     life_ms: f64,
 }
@@ -164,6 +164,7 @@ pub(crate) struct Fx {
     flashes: Vec<Flash>,
     rings: Vec<Ring>,
     bolts: Vec<Bolt>,
+    blasts: Vec<Blast>,
     /// Motes owed by the trails, in fractions of one.
     owed: Births,
     /// Sparks owed by the player's trail, in fractions of one.
@@ -180,6 +181,7 @@ impl Default for Fx {
             flashes: Vec::new(),
             rings: Vec::new(),
             bolts: Vec::new(),
+            blasts: Vec::new(),
             owed: Births::default(),
             owed_sparks: Births::default(),
             wake_from: None,
@@ -217,6 +219,7 @@ impl Fx {
         for bolt in &mut self.bolts {
             bolt.age_ms += elapsed;
         }
+        self.blasts.retain_mut(|one| one.advance(elapsed));
         self.bolts.retain(|one| one.age_ms < one.life_ms);
         self.motes.retain(|one| one.age_ms < one.life_ms);
         self.flashes.retain(|one| one.age_ms < one.life_ms);
@@ -263,7 +266,7 @@ impl Fx {
             }
             ShotKind::Boulder => {
                 self.flash(at, FIRE, (0.7, 0.9, 170.0));
-                self.puffs(at, 7, (0.9, 0.2), Look::Smoke, way);
+                self.puffs(at, 7, (0.9, 0.17), Look::Soot, way);
                 self.embers(at, 6, (1.0, 2.2), FIRE, way);
             }
         }
@@ -285,7 +288,7 @@ impl Fx {
                 ShotKind::Stone => self.embers(at, 1, (0.0, 0.35), FIRE, still),
                 ShotKind::Dart => self.puffs(at, 1, (0.05, 0.035), Look::Dust, still),
                 ShotKind::Boulder => {
-                    self.puffs(at, 1, (0.12, 0.09), Look::Smoke, still);
+                    self.puffs(at, 1, (0.12, 0.12), Look::Flame, still);
                     self.embers(at, 1, (0.1, 0.6), FIRE, still);
                 }
             }
@@ -350,7 +353,7 @@ impl Fx {
     pub(crate) fn scorch(&mut self, at: AirPoint, radius: f64) {
         let wide = radius.max(0.45);
         self.flash(at, FIRE, (0.32 + radius * 0.25, 0.9, 200.0));
-        self.fireball(at, 6, wide * 1.5, 0.09 + radius * 0.06);
+        self.fireball(at, 7, wide * 1.5, 0.12 + radius * 0.1);
         self.embers(at, 10, (1.0, 2.8), FIRE, GridPoint { x: 0.0, y: 0.0 });
         if radius > 0.0 {
             let foot = AirPoint {
@@ -358,26 +361,25 @@ impl Fx {
                 ..at
             };
             self.ring(foot, FIRE.1, (radius * 1.2, 0.55, 340.0));
-            self.plume(at, 7, radius * 0.7);
+            self.plume(at, 6, radius * 0.7);
         }
     }
 
-    /// Something blows up over `radius` columns: light, a ball of fire, a wave, clay and smoke.
+    /// Something blows up over `radius` columns: a [`Blast`], its light, a wave over the ground and sparks.
     pub(crate) fn explode(&mut self, at: AirPoint, radius: f64) {
-        self.flash(at, FIRE, (0.5 + radius * 0.25, 1.4, 320.0));
-        self.fireball(at, 12, radius * 2.2, 0.36);
-        self.ring(at, FIRE.1, (radius * 1.15, 0.75, 420.0));
-        self.embers(at, 16, (1.4, 4.2), FIRE, GridPoint { x: 0.0, y: 0.0 });
-        self.clay(at, 9, (1.4, 3.2), &[EARTH[0], ROCK[0], EARTH[1], ROCK[1]]);
-        self.wave(at, 10, radius * 1.5, 0.16);
-        self.puffs(
-            at,
-            6,
-            (0.35, 0.26),
-            Look::Smoke,
-            GridPoint { x: 0.0, y: 0.0 },
-        );
-        self.plume(at, 20, radius);
+        self.flash(at, FIRE, (0.5 + radius * 0.25, 1.4, 560.0));
+        self.ring(at, SHOCK, (radius * 1.15, 0.42, 380.0));
+        self.embers(at, 14, (1.4, 4.2), FIRE, GridPoint { x: 0.0, y: 0.0 });
+        if self.blasts.len() >= BLASTS_MAX {
+            self.blasts.remove(0);
+        }
+        let floor = floor_under(at.height);
+        let ground = AirPoint {
+            height: if floor.is_finite() { floor } else { at.height },
+            ..at
+        };
+        self.blasts
+            .push(Blast::new(ground, radius, &mut self.scatter));
     }
 
     /// A beaten raider bursts into its own clay.
@@ -495,7 +497,7 @@ impl Fx {
         };
         self.flash(ahead, FIRE, (0.3, 1.0, 460.0));
         let heading = way.y.atan2(way.x);
-        for index in 0..20 {
+        for index in 0..22 {
             let angle = heading + self.scatter.range(-BREATH_OPENS, BREATH_OPENS);
             let out = reach * self.scatter.range(1.2, 2.7);
             let speed = [
@@ -505,13 +507,12 @@ impl Fx {
             ];
             let life = self.scatter.range(340.0, 560.0);
             let size = self.scatter.range(0.13, 0.27);
-            let look = Look::Flame(FLAMES[index % FLAMES.len()]);
-            self.push(look, at, speed, (size, 0.0, 1.9, life));
+            self.push(Look::Flame, at, speed, (size, 0.0, 1.9, life * 1.25));
             if index % 2 == 0 {
                 self.push(Look::Ember(FIRE), at, speed, (0.05, 0.1, 1.4, life * 1.3));
             }
         }
-        self.puffs(at, 3, (0.5, 0.2), Look::Smoke, way);
+        self.puffs(at, 3, (0.5, 0.14), Look::Soot, way);
     }
 
     /// A blow landed far harder than the rest: a gold star and a spray.
@@ -576,6 +577,9 @@ impl Fx {
         for bolt in &self.bolts {
             bolt.collect(projection, emissive);
         }
+        for blast in &self.blasts {
+            blast.collect(projection, (draws, emissive), night);
+        }
         for mote in &self.motes {
             mote.collect(projection, (draws, emissive), night);
         }
@@ -616,7 +620,9 @@ impl Fx {
         (size, weight, drag, life_ms): (f64, f64, f64, f64),
     ) {
         if self.motes.len() < MOTES_MAX {
+            let seed = self.scatter.unit();
             self.motes.push(Mote {
+                seed,
                 look,
                 at: [at.x, at.y, at.height],
                 speed,
@@ -696,7 +702,7 @@ impl Fx {
         }
     }
 
-    /// Smoke that rolls out of a blast of `radius` columns once its fire dies, climbs and spreads.
+    /// Dark lumps that come out of a fire `radius` columns wide as it dies, and climb.
     fn plume(&mut self, at: AirPoint, count: usize, radius: f64) {
         for step in 0..count {
             let angle = self.scatter.angle();
@@ -709,10 +715,10 @@ impl Fx {
             let climb = self.scatter.range(0.35, 1.15);
             let speed = [angle.cos() * out * 0.4, angle.sin() * out * 0.4, climb];
             let shape = (
-                self.scatter.range(0.12, 0.25) * (0.7 + 0.3 * radius),
+                self.scatter.range(0.13, 0.24) * (0.7 + 0.3 * radius),
                 -0.03,
                 0.9,
-                self.scatter.range(900.0, 1700.0),
+                self.scatter.range(600.0, 1000.0),
             );
             self.push(Look::Soot, from, speed, shape);
             if let Some(mote) = self.motes.last_mut() {
@@ -744,15 +750,15 @@ impl Fx {
 
     /// Lumps of flame that swell out of `at` at up to `speed` columns a second.
     fn fireball(&mut self, at: AirPoint, count: usize, speed: f64, size: f64) {
-        for index in 0..count {
+        for _ in 0..count {
             let out = self.fling((speed * 0.3, speed), GridPoint { x: 0.0, y: 0.0 });
             let shape = (
                 size * self.scatter.range(0.7, 1.2),
                 -0.12,
                 4.0,
-                self.scatter.range(240.0, 430.0),
+                self.scatter.range(380.0, 620.0),
             );
-            self.push(Look::Flame(FLAMES[index % FLAMES.len()]), at, out, shape);
+            self.push(Look::Flame, at, out, shape);
         }
     }
 }
@@ -808,41 +814,48 @@ impl Mote {
                 let line = (at.on_screen(projection), tail.on_screen(projection));
                 push_streak(key, line, size, tones, projection, emissive);
             }
-            Look::Clay(tone) => draws.push(lump(
-                Lump {
-                    at: GridPoint {
-                        x: at.x - 0.5,
-                        y: at.y - 0.5,
-                    },
-                    height: at.height,
-                    size: self.size * (1.0 - life.powi(4)),
-                    colour: tone,
-                    alpha: 1.0,
-                },
-                projection,
-            )),
-            Look::Flame(tones) => {
-                let swell = self.size * (0.55 + 1.1 * life) * (1.0 - life.powi(3));
-                let tones = opaque(tones);
-                TONGUE.push(key, (at, swell), tones, projection, emissive);
+            Look::Clay(tone) => {
+                let chunk = self.chunk(at, self.size * (1.0 - life.powi(4)));
+                chunk.push(key, clay_tones(tone), projection, draws);
             }
-            Look::Soot => {
-                let size = self.size * (0.45 + 1.0 * life.sqrt());
-                let shade = fade(self.age_ms + 60.0, self.life_ms + 60.0, EMBER_EDGE_MS);
-                let alpha = shade * SOOT_ALPHA * (1.0 - 0.4 * life);
-                let tones = SOOT.map(|tone| colour(tone, alpha as f32));
-                draws.push(cube_draw(key, (at, size), tones, projection).cloud());
+            Look::Flame | Look::Soot => {
+                let from = if self.look == Look::Flame {
+                    FLAME_COLD
+                } else {
+                    SOOT_COLD
+                };
+                let cold = (from + (1.0 - from) * life * 1.35).min(1.0);
+                let swell = (0.5 + 1.6 * life).min(1.0) * (1.0 - life.powi(3));
+                self.chunk(at, self.size * swell).push(
+                    key,
+                    heat_tones(cold, night),
+                    projection,
+                    emissive,
+                );
             }
-            Look::Smoke | Look::Dust => {
+            Look::Dust => {
                 let size = self.size * (0.6 + 0.9 * life);
                 let shade = fade(self.age_ms + 200.0, self.life_ms + 200.0, EMBER_EDGE_MS);
-                let tones = if self.look == Look::Smoke {
-                    smoke_colours(life, shade, night)
-                } else {
-                    DUST.map(|tone| colour(tone, (shade * 0.55 * (1.0 - 0.5 * life)) as f32))
-                };
+                let alpha = (shade * 0.55 * (1.0 - 0.5 * life)) as f32;
+                let tones = DUST.map(|tone| colour(tone, alpha));
                 draws.push(cube_draw(key, (at, size), tones, projection).cloud());
             }
+        }
+    }
+
+    /// The lump it is when it has a body, `size` tiles wide at `at`, turned as far as its speed has taken it.
+    fn chunk(&self, at: AirPoint, size: f64) -> Chunk {
+        let pace = if self.look == Look::Flame || self.look == Look::Soot {
+            0.12
+        } else {
+            1.0
+        };
+        let turned = TUMBLE * pace * self.age_ms / 1000.0;
+        Chunk {
+            at: at.moved(0.0, 0.0, size * 0.4),
+            size,
+            turn: (self.seed * std::f64::consts::TAU + turned, turned * 0.7),
+            seed: self.seed,
         }
     }
 }

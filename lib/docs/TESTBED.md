@@ -122,6 +122,7 @@ the scene says so.
                                                // (with `maker` and `tool: "place"`, these four steps work for the entity in hand)
 { "raid": { "upgrade": { "upgrade": "orbit", "ranks": 3 } } }  // gives ranks of an upgrade
 { "raid": { "boon": { "kind": "bomb", "at": [10, 13] } } }  // leaves a power-up: "fruit", "magnet" or "bomb"
+{ "raid": { "blast": { "at": [11, 12], "tenths": 15 } } }  // an explosion for show, tenths of a column wide: it hurts nobody
 { "raid": { "ail": { "kind": "daze", "ticks": 200 } } }  // leaves the player an ailment, only that one: "burn", "venom" or "daze"
 { "raid": { "give": { "item": "wood", "amount": 20 } } }  // puts material in the backpack
 { "raid": { "learn": 60 } }                    // gives experience: it may open the upgrade menu, which stops the horde

@@ -1,4 +1,5 @@
 pub(crate) mod bars;
+pub(crate) mod blast;
 pub(crate) mod build;
 pub(crate) mod feeling;
 pub(crate) mod fencing;

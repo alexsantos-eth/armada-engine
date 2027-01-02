@@ -29,19 +29,20 @@ fn queued(fx: &Fx, night: f32) -> (usize, usize) {
 fn an_explosion_lights_burns_and_leaves_nothing_behind() {
     let mut fx = Fx::default();
     fx.explode(HERE, 1.4);
-    assert!(fx.live() > 40);
+    assert_eq!(fx.blasts.len(), 1);
+    fx.advance(300.0);
     let (draws, glows) = queued(&fx, 1.0);
-    assert!(draws > 20 && glows > 30, "{draws} {glows}");
+    assert!(draws > 20 && glows > 100, "{draws} {glows}");
     assert_eq!(
         queued(&fx, 0.0),
         (draws + glows, 0),
         "by day it is all scene"
     );
-    for _ in 0..40 {
+    for _ in 0..80 {
         fx.advance(50.0);
     }
     assert_eq!(queued(&fx, 1.0), (0, 0));
-    assert_eq!(fx.live(), 0);
+    assert_eq!((fx.live(), fx.blasts.len()), (0, 0));
 }
 
 #[test]
@@ -146,28 +147,26 @@ fn a_leap_or_a_rest_leaves_no_wake() {
 }
 
 #[test]
-fn a_blast_leaves_smoke_that_outlives_its_fire_and_climbs() {
+fn the_fire_of_the_wisp_leaves_smoke_that_climbs() {
     let mut fx = Fx::default();
-    fx.explode(HERE, 1.4);
+    fx.scorch(HERE, 1.4);
     let smoke = |fx: &Fx| {
-        let puffs: Vec<f64> = fx
+        let lumps: Vec<f64> = fx
             .motes
             .iter()
             .filter(|mote| mote.look == Look::Soot)
             .map(|mote| mote.at[2])
             .collect();
-        (puffs.len(), puffs.iter().sum::<f64>() / puffs.len() as f64)
+        (lumps.len(), lumps.iter().sum::<f64>() / lumps.len() as f64)
     };
     let (count, low) = smoke(&fx);
-    assert!(count >= 10 && fx.motes.iter().any(|mote| mote.age_ms < 0.0));
-    for _ in 0..40 {
+    assert!(count >= 5 && fx.motes.iter().any(|mote| mote.age_ms < 0.0));
+    for _ in 0..28 {
         fx.advance(20.0);
     }
     let (left, high) = smoke(&fx);
     assert_eq!(left, count);
-    assert!(high > low + 0.2, "{low} -> {high}");
-    let flames = |look: Look| matches!(look, Look::Flame(_) | Look::Ember(_));
-    assert!(!fx.motes.iter().any(|mote| flames(mote.look)));
+    assert!(high > low + 0.15, "{low} -> {high}");
 }
 
 #[test]
@@ -178,13 +177,14 @@ fn a_crowded_fight_never_goes_past_its_limits() {
     }
     assert_eq!(fx.live(), MOTES_MAX);
     assert_eq!((fx.flashes.len(), fx.rings.len()), (FLASHES_MAX, RINGS_MAX));
+    assert_eq!(fx.blasts.len(), BLASTS_MAX);
 }
 
 #[test]
 fn clay_falls_bounces_and_smoke_climbs() {
     let mut fx = Fx::default();
     fx.push(Look::Clay(1), HERE, [0.0; 3], (0.1, 1.0, 0.0, 9000.0));
-    fx.push(Look::Smoke, HERE, [0.0; 3], (0.1, -0.1, 0.0, 9000.0));
+    fx.push(Look::Soot, HERE, [0.0; 3], (0.1, -0.1, 0.0, 9000.0));
     for _ in 0..40 {
         fx.advance(30.0);
     }
@@ -247,7 +247,7 @@ fn what_flies_over_a_level_ground_is_never_under_the_blocks_in_front() {
     use iso::scene_order::compare_draw_keys;
     let mut fx = Fx::default();
     fx.nova(HERE, 3.0);
-    fx.explode(HERE, 1.0);
+    fx.hit(HERE, EAST, 1, true);
     for _ in 0..6 {
         fx.advance(40.0);
     }

@@ -170,6 +170,8 @@ pub enum SceneRaid {
     },
     /// Leaves a boon on a cell.
     Boon { kind: BoonKind, at: [i32; 2] },
+    /// Blows something up on a cell for show, `tenths` of a column wide: it hurts nobody.
+    Blast { at: [i32; 2], tenths: u32 },
     /// Leaves on the player this ailment alone, for `ticks`.
     Ail { kind: Ailment, ticks: u32 },
     /// Puts units of an item in the backpack.

@@ -99,6 +99,17 @@ The flames of torch and brazier, the candles and the lantern's glass are light (
 
 Smoke and steam are not all the same lump: each particle has its `phase`, which `blob::cloud_of` turns into a cloud of its own (4 to 7 lobes, larger at the top) and `look()` into a size and a brightness of its own; the three-face gradient gives the volume (light above, dark below).
 
+## Chunks (`chunk.rs`)
+
+The lumps with cut corners the fight is made of: puffs of fire, charcoal smoke, rocks, splinters and the beads of a trail. A [`Chunk`](chunk.rs) is a cube with its edges and corners cut (`BEVEL`), a little uneven in its own way (`seed`) and turned (`turn`). Only the facets that look at the viewer are drawn, each in one of four flat tones by how much it looks at the light, as `DrawKind::Glow` quads: one draw for each tone. Under `PLAIN` pixels it is a plain cube, so the dozens of small ones cost three quads each.
+
+- [`Chunk::push`](chunk.rs) — Queues it in four tones, from the lit one to the dark one.
+- [`heat_tones`](chunk.rs) — The tones of something that cools from 0 to 1: white hot, yellow, orange, red, maroon and charcoal (`HEAT`). As it stops giving light, the night darkens it.
+- [`clay_tones`](chunk.rs) — The tones of a lump of clay of one colour.
+- [`darkened`](chunk.rs) — A colour some way into the dark of the night, for what is cold but is drawn with the lights.
+
+Campfires, torches, candles and the wisp keep their round lumps (`flame.rs`).
+
 ### `windows.rs`
 
 Light of the lit windows and doors of buildings, only at night (`night_share`): the leaf in warm light, a bloom on the wall made of nested squares that grow from the shape of the leaf (no rays; a door's does not go below its foot) and a straight patch of light on the ground in front, shorter than the leaf's height (`REACH_SHARE`), with a soft gradient to zero and stronger at doors. All of it goes in the emissive pass as `DrawKind::Glow` (flat quads with alpha per corner), so nothing is round. The pane with its bloom and the patch are marked `hidden_by_scene` (the patch also carries the draw key of the ground of the tile where it ends): `assets::sprites::hide_behind_scene` takes the light off the corners covered by an entity drawn later (a tree or a house in front); the building's own drawing (`WindowGlow::own`) never covers them. The catalog comes from `iso::windows`.
