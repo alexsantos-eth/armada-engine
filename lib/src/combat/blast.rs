@@ -387,7 +387,7 @@ impl Blast {
         }
     }
 
-    /// Queues a wedge of `tone` on the ground out of its middle, in lengths that sort each on its own, `over` what is under it.
+    /// Queues a wedge of `tone` on the ground out of its middle, in lengths that sort each on its own.
     fn wedge(
         &self,
         (angle, over): (f64, f64),

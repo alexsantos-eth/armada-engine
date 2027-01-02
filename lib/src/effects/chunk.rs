@@ -22,7 +22,7 @@ const TALL: f64 = 1.22;
 const CORNERS: usize = 24;
 /// Pixels under which a chunk is a plain cube.
 const PLAIN: f64 = 20.0;
-/// From how cold, out of 1, the night starts to darken a chunk, and what it leaves of its colour when it is cold.
+/// From how cold, out of 1, the night starts to darken a chunk, and what it leaves of its colour once cold.
 const DIM: f64 = 0.62;
 const NIGHT: [f32; 3] = [0.4, 0.42, 0.66];
 /// How cold something is and its tones then, `0xRRGGBB`: white hot, yellow, orange, red, maroon and charcoal.
@@ -53,7 +53,7 @@ pub(crate) struct Chunk {
 /// A direction or a corner: columns along x and y, and blocks up.
 type Spot = [f64; 3];
 
-/// A shape once and for all: its corners and, for each facet, which ones it has, the last one twice in a triangle.
+/// A shape once and for all: its corners and those of each facet, the last one twice in a triangle.
 struct Solid {
     corners: Vec<Spot>,
     facets: Vec<[usize; 4]>,
@@ -129,7 +129,7 @@ fn uneven(seed: f64, index: usize) -> f64 {
     far.fract() * 2.0 - 1.0
 }
 
-/// The corners of a facet of the cube cut by its edges: a side, an edge or a corner, as `way` has 1, 2 or 3 axes.
+/// The corners of a facet of the cut cube: a side, an edge or a corner, as `way` has 1, 2 or 3 axes.
 fn facet(way: [i32; 3], cut: f64) -> Vec<Spot> {
     let flat: Vec<usize> = (0..3).filter(|axis| way[*axis] == 0).collect();
     let out: Vec<usize> = (0..3).filter(|axis| way[*axis] != 0).collect();

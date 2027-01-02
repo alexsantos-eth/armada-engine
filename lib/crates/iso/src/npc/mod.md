@@ -8,7 +8,7 @@ Each catalog entity decides its logic with `"npc": "basic"` in `entities.json` (
 
 Everything is deterministic: who is born comes from the seed, the chunk and its ground, and each character decides with its own stream, seeded with its id. They only advance in the fixed step. **They are not saved**: when a chunk comes back, its characters are born again at home, looking the same.
 
-The player neither collides with them nor bounces: they go through, and it is the character that gives way (`npc_presser`). Nobody enters the player's tile, because the client gives it to `Npcs::step` as taken. Running near the skittish ones scares them (`Npcs::set_threat`).
+The player goes through them, as it does through the helpers, and it is the character that is thrown out of the player's body (`npc_presser`, 0.13 columns of half side) the way a helper is: away from it, sliding clear and settling back onto its cell, with the `bump` of its gait. Nobody enters the player's tile, because the client gives it to `Npcs::step` as taken. Running near the skittish ones scares them (`Npcs::set_threat`).
 
 It draws nothing and knows no sprites: the view lives in the client (`src/npc`).
 
@@ -18,7 +18,7 @@ It draws nothing and knows no sprites: the view lives in the client (`src/npc`).
 
 - [`Npc`](spawn.rs) — One character of the game: a creature of the engine.
 - [`Npcs`](spawn.rs) — The characters of the chunks that are live.
-- [`npc_presser`](spawn.rs) — The body the characters make way for: the player's, with `PLAYER_RADIUS`.
+- [`npc_presser`](spawn.rs) — The body the characters make way for: the player's, with a half side of 0.13, as tight as the player's body.
 - [`spawn_npcs`](spawn.rs) — The characters born in `chunk`: for each animal the catalog declares, the ones its birth rule gives. The ground is a `PlayerGround<TerrainMaterial>`. The same seed, chunk, ground and catalog always give the same ones.
 - [`spawn_npcs_in`](spawn.rs) — [`spawn_npcs`] for a world with settlements: `in_village` says whether a column is inside one.
 - [`logics_in`](spawn.rs) — The NPC logics `catalog` uses, once each, in the order they first appear.

@@ -229,5 +229,8 @@ fn a_crab_scuttles_on_its_leash_and_makes_way_for_the_player() {
     let at = npcs.iter().next().expect("the crab").position();
     npcs.set_presser(Some(npc_presser(at, 0.0)));
     npcs.step(&ground, |_| false, 1);
-    assert!(npcs.iter().all(|crab| crab.shove == Some(at)));
+    assert!(
+        npcs.iter()
+            .all(|crab| crab.shove.map(|presser| presser.at) == Some(at))
+    );
 }
