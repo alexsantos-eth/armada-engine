@@ -94,7 +94,7 @@ The domain keeps nothing and does not know the inventory: it is a pure catalog. 
 - [`ToolDef`](catalog.rs) — One tool: equipment kept apart from the inventory slots.
   - Declaration: `pub struct ToolDef { pub id: String, pub name: String, pub kind: ToolKind, pub tier: u8, pub perk: Option<ToolPerk> }`
 - [`HarvestYield`](catalog.rs) — Units of one item a harvest gives.
-  - Declaration: `pub struct HarvestYield { pub item: String, pub amount: u32 }`
+  - Declaration: `pub type HarvestYield = ItemAmount;` (the engine's `item` and `amount`; `ItemCatalog` implements its `StackLimits`)
 - [`HarvestRule`](catalog.rs) — How an entity is harvested: tool (or `None`, by hand), minimum tier, work in ticks by hand, what it gives, and whether it carries the hand icon (`marked`) or only says what something of the player's gives back, which nobody harvests (`built`: what is built and the crashed ship).
   - Declaration: `pub struct HarvestRule { pub tool: Option<ToolKind>, pub tier: u8, pub ticks: u32, pub yields: Vec<HarvestYield> }`
 - [`ItemCatalog`](catalog.rs) — The validated content; lookups are by id, never by `HashMap` order.

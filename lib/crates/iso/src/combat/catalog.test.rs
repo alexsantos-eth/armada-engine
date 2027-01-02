@@ -134,11 +134,11 @@ fn paying_takes_the_whole_cost_or_nothing() {
         .cost
         .clone();
     inventory.add("wood", cost[0].amount, &items);
-    assert!(!affords(&inventory, &cost));
-    assert!(!pay(&mut inventory, &cost));
+    assert!(!inventory.covers(&cost));
+    assert!(!inventory.pay(&cost));
     assert_eq!(inventory.count("wood"), cost[0].amount);
     inventory.add("fiber", cost[1].amount + 1, &items);
-    assert!(pay(&mut inventory, &cost));
+    assert!(inventory.pay(&cost));
     assert_eq!((inventory.count("wood"), inventory.count("fiber")), (0, 1));
 }
 

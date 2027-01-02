@@ -20,7 +20,7 @@ fn market(economy: &EconomyCatalog) -> Market {
 fn the_sell_tab_lists_what_is_carried_and_paid_for() {
     let (items, economy) = world();
     let market = market(&economy);
-    let mut carried = Carried::starting(6, &items);
+    let mut carried = iso::inventory::starting_load(6, &items);
     carried.inventory.add("wood", 70, &items);
     carried.inventory.add("stone", 4, &items);
     let wallet = Wallet::default();
@@ -47,8 +47,8 @@ fn the_sell_tab_lists_what_is_carried_and_paid_for() {
 fn the_buy_tab_shows_the_shelf_and_greys_out_what_cannot_be_bought() {
     let (items, economy) = world();
     let market = market(&economy);
-    let mut carried = Carried::starting(6, &items);
-    carried.toolbelt.give("flint_axe", &items);
+    let mut carried = iso::inventory::starting_load(6, &items);
+    carried.belt.gain("flint_axe", &items);
     let offers: Vec<_> = market
         .offers()
         .iter()
@@ -58,7 +58,7 @@ fn the_buy_tab_shows_the_shelf_and_greys_out_what_cannot_be_bought() {
         .iter()
         .position(|offer| !economy.is_basic(&offer.tool))
         .unwrap();
-    carried.toolbelt.give(&offers[extra].tool, &items);
+    carried.belt.gain(&offers[extra].tool, &items);
     let wallet = Wallet::with(0);
     let stock = ShopStock {
         kind: MerchantKind::Smithy,
@@ -93,7 +93,7 @@ fn the_buy_tab_shows_the_shelf_and_greys_out_what_cannot_be_bought() {
 fn choosing_a_row_trades_and_says_so() {
     let (items, economy) = world();
     let market = market(&economy);
-    let mut carried = Carried::starting(6, &items);
+    let mut carried = iso::inventory::starting_load(6, &items);
     carried.inventory.add("wood", 5, &items);
     let mut wallet = Wallet::default();
     let stock = ShopStock {
@@ -139,14 +139,14 @@ fn choosing_a_row_trades_and_says_so() {
     assert_eq!(rich.coins(), 10_000 - u64::from(offer.coins));
     // Buying it again is fine: there are two now.
     trade(&pick, &mut carried, &mut rich, &market, &economy, &items).unwrap();
-    assert_eq!(carried.toolbelt.count(&offer.tool), 2);
+    assert_eq!(carried.belt.count(&offer.tool), 2);
 }
 
 #[test]
 fn a_market_sells_materials_and_a_smithy_sells_tools() {
     let (items, economy) = world();
     let market = market(&economy);
-    let mut carried = Carried::starting(6, &items);
+    let mut carried = iso::inventory::starting_load(6, &items);
     let mut wallet = Wallet::with(1000);
     let stock = |kind, carried, wallet| ShopStock {
         kind,
@@ -193,9 +193,9 @@ fn a_tool_row_names_its_level_and_its_perk() {
 fn a_workshop_shelves_its_families_and_the_basics_and_upgrades_what_is_carried() {
     let (items, economy) = world();
     let market = market(&economy);
-    let mut carried = Carried::starting(6, &items);
-    carried.toolbelt.give("flint_axe", &items);
-    carried.toolbelt.give("fiber_net", &items);
+    let mut carried = iso::inventory::starting_load(6, &items);
+    carried.belt.gain("flint_axe", &items);
+    carried.belt.gain("fiber_net", &items);
     carried.inventory.add("bone", 3, &items);
     carried.inventory.add("wood", 4, &items);
     let wallet = Wallet::with(500);
@@ -230,8 +230,8 @@ fn a_workshop_shelves_its_families_and_the_basics_and_upgrades_what_is_carried()
 fn choosing_an_upgrade_swaps_the_tool_and_says_so() {
     let (items, economy) = world();
     let market = market(&economy);
-    let mut carried = Carried::starting(6, &items);
-    carried.toolbelt.give("flint_axe", &items);
+    let mut carried = iso::inventory::starting_load(6, &items);
+    carried.belt.gain("flint_axe", &items);
     carried.inventory.add("bone", 3, &items);
     carried.inventory.add("wood", 4, &items);
     let mut wallet = Wallet::with(500);
@@ -250,7 +250,7 @@ fn choosing_an_upgrade_swaps_the_tool_and_says_so() {
     let said = trade(&row, &mut carried, &mut wallet, &market, &economy, &items).unwrap();
     assert_eq!(said.text, "Upgraded to Bone axe");
     assert_eq!(said.coins, 20);
-    assert_eq!(carried.toolbelt.tools(), ["bone_axe"]);
+    assert_eq!(carried.belt.carried(), ["bone_axe"]);
     assert_eq!(
         trade(&row, &mut carried, &mut wallet, &market, &economy, &items),
         Err("No longer for sale".to_owned())
@@ -261,7 +261,7 @@ fn choosing_an_upgrade_swaps_the_tool_and_says_so() {
 fn a_market_shows_only_its_own_shelf_and_still_buys_everything() {
     let (items, economy) = world();
     let market = market(&economy);
-    let mut carried = Carried::starting(6, &items);
+    let mut carried = iso::inventory::starting_load(6, &items);
     carried.inventory.add("stone", 4, &items);
     let wallet = Wallet::with(500);
     let shelf = economy.shelf("lumber_yard");

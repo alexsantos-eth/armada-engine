@@ -282,34 +282,34 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
                 frame.action.is_some() && !game.menu_open() && action_pressed(&layout);
             let menu_up =
                 game.shop.is_some() || game.combat.choosing() || game.combat.owned.menu.is_some();
-            game.clay_hud.lacks_compass = game.carried.toolbelt.count("compass") == 0;
-            game.clay_hud.lacks_clock = game.carried.toolbelt.count("clock") == 0;
+            game.clay_hud.lacks_compass = game.carried.belt.count("compass") == 0;
+            game.clay_hud.lacks_clock = game.carried.belt.count("clock") == 0;
             game.clay_hud
                 .keep_one_menu(menu_up, game.editor_menu_open());
             game.clay_hud.minimap_open &= !game.clay_hud.lacks_compass;
             game.clay_hud.clock_open &= !game.clay_hud.lacks_clock;
             if game.clay_hud.minimap_open {
-                let column = iso::player::physics::get_player_column(iso::projection::GridPoint {
+                let centre = iso::player::physics::get_player_column(iso::projection::GridPoint {
                     x: game.player.x,
                     y: game.player.y,
                 });
-                let centre = (column.x, column.y);
-                if game.clay_hud.minimap.due(centre, frame_ms) {
-                    let radius = crate::ui::MINIMAP_RADIUS;
-                    let grid = iso::minimap::MapGrid::sample(
-                        centre,
-                        radius,
-                        |x, y| game.manager.column_at(x, y),
-                        |x, y| {
-                            game.manager
-                                .biomes()
-                                .is_some_and(|biomes| biomes.biome(x, y).snowy)
-                        },
-                    );
+                let manager = &game.manager;
+                let snowy = |cell: iso::grid::WorldCoord| {
+                    manager
+                        .biomes()
+                        .is_some_and(|biomes| biomes.biome(cell.x, cell.y).snowy)
+                };
+                let column = |cell: iso::grid::WorldCoord| manager.column_at(cell.x, cell.y);
+                if let Some(map) =
+                    game.clay_hud
+                        .minimap
+                        .update(centre, frame_ms, &skin.palette.map, column, snowy)
+                {
+                    let radius = map.radius();
                     let chunk = |at: i32| at.div_euclid(iso::grid::CHUNK_SIZE);
-                    let merchants = (chunk(centre.0 - radius)..=chunk(centre.0 + radius))
+                    let merchants = (chunk(centre.x - radius)..=chunk(centre.x + radius))
                         .flat_map(|cx| {
-                            (chunk(centre.1 - radius)..=chunk(centre.1 + radius))
+                            (chunk(centre.y - radius)..=chunk(centre.y + radius))
                                 .map(move |cy| iso::grid::ChunkCoord { cx, cy })
                         })
                         .filter_map(|coord| game.manager.entities_chunk(coord))
@@ -321,16 +321,21 @@ pub(crate) async fn run(mut game: Game, route: Route) -> Option<crate::maker::Wo
                             } else {
                                 game.economy.merchant_kind(entity.type_()).map(Into::into)
                             };
-                            kind.map(|kind| ((entity.x(), entity.y()), kind))
+                            kind.map(|kind| {
+                                (
+                                    iso::grid::WorldCoord {
+                                        x: entity.x(),
+                                        y: entity.y(),
+                                    },
+                                    kind,
+                                )
+                            })
                         })
                         .chain(game.combat.fight.structures().iter().filter_map(|built| {
                             iso::minimap::MarkKind::of_structure(built.kind)
-                                .map(|kind| ((built.cell.x, built.cell.y), kind))
+                                .map(|kind| (built.cell, kind))
                         }));
-                    let marks = iso::minimap::marks_around(centre, radius, merchants);
-                    game.clay_hud
-                        .minimap
-                        .store(&grid, &skin.palette.map, centre, marks);
+                    map.set_marks(merchants);
                 }
             }
             if game.clay_hud.clock_open {

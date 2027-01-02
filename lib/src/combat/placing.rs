@@ -2,6 +2,7 @@ use iso::building::{anchor_under, fits_by_hand, in_the_way, is_off, way_out};
 use iso::combat::{StructureKind, stood_blueprint};
 use iso::entities::{Entity, EntityBlueprint, get_shape_footprint};
 use iso::grid::WorldCoord;
+use iso::inventory::Tools;
 use iso::items::ToolPerk;
 use iso::player::physics::{PLAYER_MAX_CLIMB, can_stand_on};
 use iso::projection::{GridPoint, ProjectionConfig, project_block};
@@ -195,7 +196,7 @@ impl Game {
     /// Whether a tool the player carries takes something off the price of building.
     pub(crate) fn builds_cheap(&self) -> bool {
         self.carried
-            .toolbelt
+            .belt
             .has_perk(ToolPerk::Thrift, None, &self.items)
     }
 

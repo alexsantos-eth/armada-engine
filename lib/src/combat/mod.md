@@ -1,6 +1,6 @@
 # Combat (client)
 
-The hordes and the defences on screen. The rules live in [`iso::combat`](../../crates/iso/src/combat/mod.md); this folder advances them in the fixed step, draws what there is, gives sound to what happens, pays the coins and opens the menus (upgrade on levelling up, build list in the backpack and levels of what is built).
+The hordes and the defences on screen. The rules live in [`iso::combat`](../../crates/iso/src/combat/mod.md); this folder advances them in the fixed step, draws what there is, gives sound to what happens, pays the coins, takes the materials from the engine's inventory (`Inventory::covers`, `Inventory::pay`) and opens the menus (upgrade on levelling up, build list in the backpack and levels of what is built).
 
 **On screen.** The HUD stays clear: only a thin experience bar against the top edge (during a horde or a few seconds after picking up sparks) and thin life bars over whoever is hurt (player, brute, king and defences). Notices use the toasts.
 

@@ -75,7 +75,7 @@ fn a_press_on_a_tab_switches_and_a_second_press_on_a_row_trades_it() {
 fn a_market_opens_on_sell_only_when_something_carried_sells() {
     let (items, economy) = world();
     let market = Market::open(&economy, 11, 0);
-    let mut carried = Carried::starting(6, &items);
+    let mut carried = iso::inventory::starting_load(6, &items);
     fn parts<'a>(
         c: &'a Carried,
         m: &'a Market,

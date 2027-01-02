@@ -21,9 +21,9 @@ fn items() -> ItemCatalog {
 }
 
 fn carrying(items: &ItemCatalog, tools: &[&str]) -> Carried {
-    let mut carried = Carried::starting(4, items);
+    let mut carried = crate::inventory::starting_load(4, items);
     for tool in tools {
-        assert!(carried.toolbelt.give(tool, items));
+        assert!(carried.belt.gain(tool, items));
     }
     carried
 }

@@ -63,7 +63,7 @@ The game's combat: hordes of clay enemies that rise from the ground around the p
 
 - [`parse_combat`](catalog.rs) — Parses `json` and checks it against the items and the entities it names.
 - [`CombatCatalog`](catalog.rs) — `raider`, `structure`, `level`, `of_blueprint`, `refund` (what destroying it gives back; [`refund_of`](catalog.rs) for any cost) and `teach_dismantling` (teaches it to the item catalog).
-- [`RaiderKind`](catalog.rs), [`StructureKind`](catalog.rs), [`Cost`](catalog.rs), [`affords`](catalog.rs), [`times_affordable`](catalog.rs), [`pay`](catalog.rs), [`price_of`](catalog.rs) — What there is, what it costs (three quarters with the mason's mallet in hand) and how it is paid.
+- [`RaiderKind`](catalog.rs), [`StructureKind`](catalog.rs), [`Cost`](catalog.rs), [`times_affordable`](catalog.rs), [`price_of`](catalog.rs) — What there is, what it costs (three quarters with the mason's mallet in hand) and how many times it can be paid. `Cost` is the engine's `ItemAmount`, and `Inventory::covers` and `Inventory::pay` pay it.
 - [`HelperKind`](catalog.rs), [`HELPER_KINDS`](catalog.rs) — The helpers' trades, in the order they arrive.
 - [`Affliction`](catalog.rs) — The ailment an enemy's blow may leave: which one, how likely, how hard it bites and how long it lasts.
 - [`Loot`](catalog.rs) — What a raider may leave on the ground when it falls.

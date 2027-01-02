@@ -2,19 +2,20 @@
 
 use super::*;
 use crate::economy::catalog::tests::{economy, items};
+use crate::inventory::Tools;
 
 #[test]
 fn the_goal_is_the_cheapest_tool_not_carried_yet() {
     let (economy, items) = (economy(), items());
     let market = Market::open(&economy, 7, 0);
-    let mut carried = Carried::starting(4, &items);
+    let mut carried = crate::inventory::starting_load(4, &items);
     let goal = next_goal(&economy, &market, &carried).unwrap();
     assert_eq!(goal.tool, "copper_pickaxe");
     assert_eq!(
         Some(goal.coins),
         market.good_price(&economy, "copper_pickaxe")
     );
-    assert!(carried.toolbelt.give("copper_pickaxe", &items));
+    assert!(carried.belt.gain("copper_pickaxe", &items));
     assert_eq!(next_goal(&economy, &market, &carried), None);
 }
 

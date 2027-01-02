@@ -2,6 +2,7 @@ use crate::entities::Entity;
 use crate::grid::WorldCoord;
 use crate::harvest::{HARVEST_CONTACT_SLACK, HarvestTarget};
 use crate::inventory::Carried;
+use crate::inventory::Tools;
 use crate::items::{HarvestYield, ItemCatalog, ToolPerk};
 
 /// Farthest, in columns, a neighbour may stand from the felled anchor to fall with it.
@@ -18,11 +19,9 @@ pub fn perk_yields(blueprint: &str, carried: &Carried, items: &ItemCatalog) -> V
     let Some(rule) = items.harvest_rule(blueprint) else {
         return Vec::new();
     };
-    let doubled = rule.tool.is_some_and(|kind| {
-        carried
-            .toolbelt
-            .has_perk(ToolPerk::Double, Some(kind), items)
-    });
+    let doubled = rule
+        .tool
+        .is_some_and(|kind| carried.belt.has_perk(ToolPerk::Double, Some(kind), items));
     let factor = if doubled { 2 } else { 1 };
     rule.yields
         .iter()
@@ -35,7 +34,7 @@ pub fn perk_yields(blueprint: &str, carried: &Carried, items: &ItemCatalog) -> V
 
 /// The reach multiplier of the drop magnet: [`MAGNET_FACTOR`] with a magnet tool carried, else one.
 pub fn magnet_factor(carried: &Carried, items: &ItemCatalog) -> f64 {
-    if carried.toolbelt.has_perk(ToolPerk::Magnet, None, items) {
+    if carried.belt.has_perk(ToolPerk::Magnet, None, items) {
         MAGNET_FACTOR
     } else {
         1.0
@@ -55,10 +54,10 @@ pub fn area_targets<'a>(
     let Some(kind) = rule.tool else {
         return Vec::new();
     };
-    if !carried.toolbelt.has_perk(ToolPerk::Area, Some(kind), items) {
+    if !carried.belt.has_perk(ToolPerk::Area, Some(kind), items) {
         return Vec::new();
     }
-    let best = carried.toolbelt.best_tier(kind, items).unwrap_or(0);
+    let best = carried.belt.best_tier(kind, items).unwrap_or(0);
     let mut found: Vec<(f64, HarvestTarget)> = entities
         .into_iter()
         .filter(|entity| entity.id() != primary.id)

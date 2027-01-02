@@ -1,7 +1,7 @@
 pub mod part;
-pub mod slots;
-pub mod toolbelt;
+pub mod tools;
 
 pub use part::*;
-pub use slots::*;
-pub use toolbelt::*;
+pub use tools::*;
+
+pub use iso_engine_core::inventory::*;

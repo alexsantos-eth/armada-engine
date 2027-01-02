@@ -130,7 +130,7 @@ y E/S.
 - [`write_run_shots`](drive.rs) — Writes the shots `names` of `run`, now that the frame is on screen.
   - Signature: `pub(crate) fn write_run_shots(run: &mut ScriptRun, names: &[String]) {`
 
-The scene's header also hands out tools (`tools`, ids `Toolbelt::give` accepts) besides `carry` and `wallet`.
+The scene's header also hands out tools (`tools`, ids `Tools::gain` accepts) besides `carry` and `wallet`.
 
 `raid` steps with `owned` and `guide` touch the buttons of what is built, or of the ship, next to the player, and set the guide to a step; in scenes the guide is off until then. `lesson` teaches a single gesture with the glove (it asks for `touch`, which starts the touch controls with `touch::touch_controls`). A scene that fells or mines declares its tools in `tools`: the player no longer starts with any.
 

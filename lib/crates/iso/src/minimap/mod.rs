@@ -1,5 +1,5 @@
-pub mod grid;
 pub mod marks;
 
-pub use grid::*;
 pub use marks::*;
+
+pub use iso_engine_core::minimap::*;

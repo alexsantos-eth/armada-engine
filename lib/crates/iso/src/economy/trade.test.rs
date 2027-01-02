@@ -2,6 +2,7 @@
 
 use super::*;
 use crate::economy::catalog::tests::{economy, items};
+use crate::inventory::starting_tools;
 
 fn market() -> Market {
     // A planet at 100% (spread 20 and a seed found below) keeps the arithmetic readable.
@@ -78,19 +79,19 @@ fn what_villages_do_not_buy_or_the_player_lacks_is_not_sold() {
 fn buying_a_tool_spends_the_coins_and_gives_the_tool() {
     let items = items();
     let market = market_of("copper_pickaxe");
-    let mut belt = Toolbelt::starting(&items);
+    let mut belt = starting_tools(&items);
     let mut wallet = Wallet::with(130);
     let price = buy_tool(&mut belt, &mut wallet, &market, &items, "copper_pickaxe").unwrap();
     assert_eq!(price, 100);
     assert_eq!(wallet.coins(), 30);
-    assert!(belt.tools().iter().any(|tool| tool == "copper_pickaxe"));
+    assert!(belt.carried().iter().any(|tool| tool == "copper_pickaxe"));
 }
 
 #[test]
 fn a_tool_cannot_be_bought_without_the_coins_or_off_the_shelf_but_can_be_bought_again() {
     let items = items();
     let market = market_of("copper_pickaxe");
-    let mut belt = Toolbelt::starting(&items);
+    let mut belt = starting_tools(&items);
     let mut wallet = Wallet::with(99);
     assert_eq!(
         buy_tool(&mut belt, &mut wallet, &market, &items, "copper_pickaxe"),
@@ -164,14 +165,14 @@ fn buying_a_material_needs_room() {
     assert_eq!(wallet.coins(), 10);
 }
 
-fn forge() -> (Toolbelt, Inventory, Wallet, ItemCatalog) {
+fn forge() -> (Belt, Inventory, Wallet, ItemCatalog) {
     let items = crate::items::parse_items(
         include_str!("../../../../data/items.json"),
         &serde_json::from_str(include_str!("../../../../data/entities.json")).unwrap(),
     )
     .unwrap();
-    let mut belt = Toolbelt::default();
-    belt.give("flint_axe", &items);
+    let mut belt = Belt::default();
+    belt.gain("flint_axe", &items);
     (belt, Inventory::new(8), Wallet::with(100), items)
 }
 
@@ -182,7 +183,7 @@ fn an_upgrade_swaps_the_tool_and_takes_its_materials_and_coins() {
     pack.add("wood", 4, &items);
     let made = upgrade_tool(&mut belt, &mut pack, &mut wallet, &items, "flint_axe");
     assert_eq!(made, Ok("bone_axe".to_owned()));
-    assert_eq!(belt.tools(), ["bone_axe"]);
+    assert_eq!(belt.carried(), ["bone_axe"]);
     assert_eq!(pack.count("bone"), 0);
     assert_eq!(wallet.coins(), 80);
 }
@@ -205,5 +206,5 @@ fn an_upgrade_needs_the_materials_the_coins_and_the_tool() {
         upgrade_tool(&mut belt, &mut pack, &mut wallet, &items, "stone_pickaxe"),
         Err(TradeError::NotOffered)
     );
-    assert_eq!(belt.tools(), ["flint_axe"]);
+    assert_eq!(belt.carried(), ["flint_axe"]);
 }

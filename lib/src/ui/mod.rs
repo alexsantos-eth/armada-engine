@@ -44,7 +44,6 @@ pub(crate) use loading::{
     released_point,
 };
 pub(crate) use menu_draw::draw_maker_menu;
-pub(crate) use minimap::RADIUS as MINIMAP_RADIUS;
 pub(crate) use owned_draw::{draw_levels, draw_owned};
 pub(crate) use pack::{PackLayout, PackTab};
 pub(crate) use scrim::draw_scrim;

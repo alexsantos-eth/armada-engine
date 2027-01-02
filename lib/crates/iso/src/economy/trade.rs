@@ -1,5 +1,6 @@
 use crate::economy::{EconomyCatalog, Market};
-use crate::inventory::{Inventory, Toolbelt};
+use crate::inventory::Tools;
+use crate::inventory::{Belt, Inventory};
 use crate::items::ItemCatalog;
 
 /// The coins a player has. Money is carried by the player, not by a planet: it survives travel.
@@ -98,7 +99,7 @@ pub fn buy_item(
 
 /// Buys one `tool` off today's shelf into the belt and returns its price.
 pub fn buy_tool(
-    toolbelt: &mut Toolbelt,
+    toolbelt: &mut Belt,
     wallet: &mut Wallet,
     market: &Market,
     items: &ItemCatalog,
@@ -108,7 +109,7 @@ pub fn buy_tool(
     if wallet.coins() < u64::from(offer.coins) {
         return Err(TradeError::TooPoor);
     }
-    if !toolbelt.give(tool, items) {
+    if !toolbelt.gain(tool, items) {
         return Err(TradeError::NotOffered);
     }
     wallet.spend(u64::from(offer.coins));
@@ -117,7 +118,7 @@ pub fn buy_tool(
 
 /// Turns one carried `tool` into the next of its family for the coins and materials it asks, and returns its id.
 pub fn upgrade_tool(
-    toolbelt: &mut Toolbelt,
+    toolbelt: &mut Belt,
     inventory: &mut Inventory,
     wallet: &mut Wallet,
     items: &ItemCatalog,
@@ -145,7 +146,7 @@ pub fn upgrade_tool(
     }
     wallet.spend(u64::from(upgrade.coins));
     toolbelt.take(tool);
-    toolbelt.give(&upgrade.to, items);
+    toolbelt.gain(&upgrade.to, items);
     Ok(upgrade.to.clone())
 }
 

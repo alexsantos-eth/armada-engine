@@ -1,3 +1,4 @@
+use iso::grid::WorldCoord;
 use iso::i18n::tr_with;
 use iso::minimap::MarkKind;
 use macroquad::prelude::*;
@@ -44,33 +45,21 @@ pub(super) fn draw_compass(skin: &ClaySkin, hud: &ClayHud, layout: &HudLayout) {
 
 /// The minimap, when it is on.
 pub(super) fn draw_minimap(skin: &ClaySkin, hud: &ClayHud, layout: &HudLayout) {
-    let (true, Some(texture)) = (hud.minimap_open, hud.minimap.texture()) else {
+    let (true, Some(map)) = (hud.minimap_open, hud.minimap.map()) else {
         return;
     };
     let frame = layout.minimap;
     let window = frame.w * WINDOW_SHARE;
     let (cx, cy) = (frame.x + frame.w / 2.0, frame.y + frame.h / 2.0);
-    draw_texture_ex(
-        texture,
-        cx - window / 2.0,
-        cy - window / 2.0,
-        WHITE,
-        DrawTextureParams {
-            dest_size: Some(vec2(window, window)),
-            rotation: -std::f32::consts::FRAC_PI_4,
-            ..Default::default()
-        },
-    );
+    map.draw_land((cx, cy), window);
     draw_piece(skin, "minimap_frame", frame, 1.0);
-    let cell = window / (2 * super::minimap::RADIUS + 1) as f32;
     let size = frame.w * MARK_SHARE;
-    for mark in &hud.minimap.marks {
-        let (x, y) = super::minimap::mark_offset(mark.dx, mark.dy, cell);
-        let piece = mark_piece(mark.kind);
+    for (kind, (x, y)) in map.placed_marks((cx, cy), window) {
+        let piece = mark_piece(*kind);
         draw_piece(
             skin,
             piece,
-            Rect::new(cx + x - size / 2.0, cy + y - size / 2.0, size, size),
+            Rect::new(x - size / 2.0, y - size / 2.0, size, size),
             1.0,
         );
     }
@@ -81,7 +70,7 @@ pub(super) fn draw_minimap(skin: &ClaySkin, hud: &ClayHud, layout: &HudLayout) {
         Rect::new(cx - pin / 2.0, cy - pin / 2.0, pin, pin),
         1.0,
     );
-    let (x, y) = hud.minimap.centre;
+    let WorldCoord { x, y } = map.centre();
     let text = tr_with(
         "minimap.position",
         &[("x", &x.to_string()), ("y", &y.to_string())],

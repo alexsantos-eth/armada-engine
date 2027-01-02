@@ -225,7 +225,7 @@ impl Game {
             Lesson::Map => Gesture::Tap(hud().compass),
             Lesson::Clock => Gesture::Tap(hud().clock),
             Lesson::Builds if self.clay_hud.inventory_open => {
-                let tools = self.carried.toolbelt.tools().len();
+                let tools = self.carried.belt.carried().len();
                 Gesture::Tap(PackLayout::new(size.0, size.1, slots, tools).build)
             }
             Lesson::Pack | Lesson::Builds => Gesture::Tap(hud().backpack?),

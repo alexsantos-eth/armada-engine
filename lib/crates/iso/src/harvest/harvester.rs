@@ -1,5 +1,6 @@
 use crate::harvest::HarvestTarget;
 use crate::inventory::Carried;
+use crate::inventory::Tools;
 use crate::items::{HarvestYield, ItemCatalog, ToolDef, ToolKind, tool_speed_tenths};
 
 /// Fixed ticks of one feedback cycle: wind up, strike, follow through.
@@ -93,7 +94,7 @@ impl Harvester {
         };
         let speed = match rule.tool {
             None => tool_speed_tenths(0),
-            Some(kind) => match carried.toolbelt.best_tier(kind, items) {
+            Some(kind) => match carried.belt.best_tier(kind, items) {
                 Some(tier) if tier >= rule.tier => tool_speed_tenths(tier),
                 _ => {
                     self.reset();
@@ -179,7 +180,7 @@ pub fn tool_in_hand<'a>(
     items: &'a ItemCatalog,
 ) -> Option<&'a ToolDef> {
     let kind = items.harvest_rule(blueprint)?.tool?;
-    carried.toolbelt.best(kind, items)
+    carried.belt.best_of(kind, items)
 }
 
 #[cfg(test)]

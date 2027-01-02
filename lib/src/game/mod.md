@@ -244,7 +244,7 @@ The camera's height is the engine's `CameraFocus`: `frame.rs` advances it with t
 
 #### Functions and methods
 
-- [`Game::new`](state.rs) — Start-up: loads catalog, manifest and sounds, restores the save when there is one, generates the spawn area and frames the player. On the editor's route it does not touch the save and, instead of generating, injects a flat `MAKER_CHUNK` and opens the editing session. A scripted scene (`scene`) also decides seed, centre, zoom and whether the world is flat or procedural. `landed` is the seed of the world the space minigame's ship landed on: it wins over a fresh or saved seed and, when the save belongs to another world, it is not restored. Asset failures degrade to warnings, never to a panic.
+- [`Game::new`](state.rs) — Start-up: loads catalog, manifest and sounds, restores the save when there is one (what the player carries with `iso::inventory::saved_load`, or `starting_load` for a new one), generates the spawn area and frames the player. On the editor's route it does not touch the save and, instead of generating, injects a flat `MAKER_CHUNK` and opens the editing session. A scripted scene (`scene`) also decides seed, centre, zoom and whether the world is flat or procedural. `landed` is the seed of the world the space minigame's ship landed on: it wins over a fresh or saved seed and, when the save belongs to another world, it is not restored. Asset failures degrade to warnings, never to a panic.
   - Signature: `pub(crate) async fn new(route: Route, scene: Option<&iso::testbed::Scene>) -> Self {`
 
 ## Implementation details

@@ -1,4 +1,5 @@
 use iso::harvest::{HarvestInput, HarvestStatus, HarvestTarget, Harvester};
+use iso::inventory::Tools;
 use iso::inventory::{Carried, STARTING_SLOTS};
 use iso::items::{ItemCatalog, parse_items};
 
@@ -42,7 +43,7 @@ fn gather(blueprint: &str, carried: &Carried, items: &ItemCatalog) -> HarvestSta
 #[test]
 fn a_new_player_gathers_by_hand_and_the_rest_with_the_first_tools() {
     let items = items();
-    let mut carried = Carried::starting(STARTING_SLOTS, &items);
+    let mut carried = iso::inventory::starting_load(STARTING_SLOTS, &items);
     let gathers =
         |carried: &Carried, blueprint: &str, item: &str| match gather(blueprint, carried, &items) {
             HarvestStatus::Done { yields, .. } => yields[0].item == item,
@@ -61,7 +62,7 @@ fn a_new_player_gathers_by_hand_and_the_rest_with_the_first_tools() {
         ("stone_pickaxe", "rock_small", "stone"),
     ] {
         assert!(!gathers(&carried, blueprint, item), "{blueprint}");
-        assert!(carried.toolbelt.give(tool, &items));
+        assert!(carried.belt.gain(tool, &items));
         assert!(gathers(&carried, blueprint, item), "{blueprint}");
     }
 }
@@ -69,7 +70,7 @@ fn a_new_player_gathers_by_hand_and_the_rest_with_the_first_tools() {
 #[test]
 fn ore_and_large_groves_wait_for_better_tools() {
     let items = items();
-    let carried = Carried::starting(STARTING_SLOTS, &items);
+    let carried = iso::inventory::starting_load(STARTING_SLOTS, &items);
     for blueprint in ["ore_vein", "grove_x"] {
         assert!(
             matches!(

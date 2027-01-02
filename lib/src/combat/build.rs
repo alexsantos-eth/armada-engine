@@ -1,6 +1,6 @@
 use iso::building::{BuildEntry, BuildGroup, BuildingCatalog, Raised};
 use iso::combat::{
-    CombatCatalog, Cost, STRUCTURE_KINDS, StructureKind, affords, price_of, times_affordable,
+    CombatCatalog, Cost, STRUCTURE_KINDS, StructureKind, price_of, times_affordable,
 };
 use iso::inventory::Inventory;
 
@@ -147,7 +147,7 @@ pub(crate) fn build_row(
         icon: None,
         name: iso::i18n::tr(&format!("structure.{key}.name")),
         about: iso::i18n::tr(&format!("structure.{key}.about")),
-        ready: affords(inventory, &cost),
+        ready: inventory.covers(&cost),
         count: times_affordable(inventory, &cost),
         prices: prices(cost, inventory),
         tag: String::new(),
@@ -222,7 +222,7 @@ pub(crate) fn entry_row(
         icon: tool,
         name: iso::i18n::tr(&format!("building.{}", entry.id)),
         about,
-        ready: allowed && !owned && affords(inventory, &cost),
+        ready: allowed && !owned && inventory.covers(&cost),
         count: times,
         prices: prices(cost, inventory),
         tag,

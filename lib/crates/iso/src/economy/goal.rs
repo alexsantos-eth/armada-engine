@@ -20,7 +20,7 @@ pub fn next_goal(economy: &EconomyCatalog, market: &Market, carried: &Carried) -
     economy
         .goods()
         .iter()
-        .filter(|good| carried.toolbelt.count(&good.tool) == 0)
+        .filter(|good| carried.belt.count(&good.tool) == 0)
         .filter_map(|good| {
             market.good_price(economy, &good.tool).map(|coins| Goal {
                 tool: good.tool.clone(),
