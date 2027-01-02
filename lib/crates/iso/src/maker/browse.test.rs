@@ -110,10 +110,3 @@ fn the_second_axis_of_a_pair_is_listed_as_the_first() {
     assert_eq!(listed_index(&catalog, 0), 0);
     assert_eq!(listed_index(&catalog, 99), 99);
 }
-
-#[test]
-fn an_id_is_written_to_be_read() {
-    assert_eq!(display_name("hut_moss"), "Hut moss");
-    assert_eq!(display_name("x"), "X");
-    assert_eq!(display_name(""), "");
-}

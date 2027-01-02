@@ -1,4 +1,5 @@
-use super::brush::turned_blueprint;
+use iso_engine_core::maker::{self as engine, BrowseEntry};
+
 use crate::entities::{EntityBlueprint, EntityCatalog};
 
 /// A group of blueprints the menu offers as one filter chip.
@@ -60,43 +61,30 @@ pub fn category_of(blueprint: &EntityBlueprint) -> usize {
         .unwrap_or(ENTITY_CATEGORIES.len() - 1)
 }
 
-/// An id written to be read: `hut_moss` as `Hut moss`.
-pub fn display_name(id: &str) -> String {
-    let spaced = id.replace('_', " ");
-    let mut letters = spaced.chars();
-    match letters.next() {
-        Some(first) => first.to_uppercase().chain(letters).collect(),
-        None => String::new(),
-    }
+/// The labels of the categories, in the current language.
+fn labels() -> Vec<String> {
+    ENTITY_CATEGORIES
+        .iter()
+        .map(EntityCategory::label)
+        .collect()
 }
 
-/// Whether `id` is the second axis of a pair the player turns between (`mead_hall_y` next to `mead_hall_x`).
-fn is_turned_twin(catalog: &EntityCatalog, id: &str) -> bool {
-    let Some(twin) = turned_blueprint(id) else {
-        return false;
-    };
-    let second = id
-        .split('_')
-        .find(|segment| *segment == "x" || *segment == "y")
-        == Some("y");
-    second
-        && catalog
-            .entities
-            .iter()
-            .any(|blueprint| blueprint.id == twin)
+/// The catalog as a list to search, where a category finds all that is in it.
+fn entries<'a>(catalog: &'a EntityCatalog, labels: &'a [String]) -> Vec<BrowseEntry<'a>> {
+    let blueprints = catalog.entities.iter();
+    blueprints
+        .map(|blueprint| BrowseEntry {
+            id: &blueprint.id,
+            label: labels
+                .get(category_of(blueprint))
+                .map_or("", String::as_str),
+        })
+        .collect()
 }
 
 /// The entry of the browser list that stands for `index`: the blueprint itself, or the first axis of its pair.
 pub fn listed_index(catalog: &EntityCatalog, index: usize) -> usize {
-    let Some(blueprint) = catalog.entities.get(index) else {
-        return index;
-    };
-    if !is_turned_twin(catalog, &blueprint.id) {
-        return index;
-    }
-    turned_blueprint(&blueprint.id)
-        .and_then(|twin| catalog.entities.iter().position(|other| other.id == twin))
-        .unwrap_or(index)
+    engine::listed_index(&entries(catalog, &[]), index)
 }
 
 /// The blueprints a browser lists for `query` inside `category` (every one when `None`), as catalog indices.
@@ -105,31 +93,11 @@ pub fn browse_entities(
     query: &str,
     category: Option<usize>,
 ) -> Vec<usize> {
-    let words: Vec<String> = query
-        .split(|letter: char| letter.is_whitespace() || letter == '_')
-        .filter(|word| !word.is_empty())
-        .map(str::to_lowercase)
-        .collect();
-    catalog
-        .entities
-        .iter()
-        .enumerate()
-        .filter(|(_, blueprint)| {
-            let own = category_of(blueprint);
-            if category.is_some_and(|wanted| wanted != own) {
-                return false;
-            }
-            if is_turned_twin(catalog, &blueprint.id) {
-                return false;
-            }
-            let id = blueprint.id.to_lowercase();
-            let label = ENTITY_CATEGORIES[own].label().to_lowercase();
-            words
-                .iter()
-                .all(|word| id.contains(word.as_str()) || label.contains(word.as_str()))
-        })
-        .map(|(index, _)| index)
-        .collect()
+    let mut found = engine::browse(&entries(catalog, &labels()), query);
+    if let Some(wanted) = category {
+        found.retain(|index| category_of(&catalog.entities[*index]) == wanted);
+    }
+    found
 }
 
 #[cfg(test)]

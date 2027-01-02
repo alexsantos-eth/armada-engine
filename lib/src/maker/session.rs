@@ -2,8 +2,8 @@ use iso::entities::EntityCatalog;
 use iso::grid::{CHUNK_SIZE, ChunkCoord, WorldCoord, to_chunk_coord, to_world_coord};
 use iso::lighting::BakePhase;
 use iso::maker::{
-    ChunkSnapshot, MAKER_MAX_ELEVATION, MAKER_MIN_ELEVATION, MakerBrush, MakerStroke, MakerTool,
-    apply_brush, pick_column, restore, snapshot,
+    EditedWorld, MAKER_CONFIG, MAKER_SURFACES, MakerChoices, MakerCommand, MakerEditor,
+    MakerPointer, MakerStep, MakerStroke, MakerTool, Painted, pick_column,
 };
 use iso::projection::{GridPoint, ProjectionConfig, ScreenPoint, project_grid_point};
 use iso::terrain::TerrainMaterial;
@@ -19,47 +19,22 @@ use crate::maker::menu::{
 use crate::terrain::terrain_view_appearance::TerrainLook;
 use crate::ui::ClaySkin;
 
-/// How many strokes can be taken back.
-const HISTORY_STEPS: usize = 40;
-
 /// Which tool a key press takes in hand: the number keys, in the order of the panel.
 fn tool_for_key(pressed: impl Fn(Control) -> bool) -> Option<MakerTool> {
-    const TOOLS: [MakerTool; 7] = [
-        MakerTool::Raise,
-        MakerTool::Lower,
-        MakerTool::Surface,
-        MakerTool::Tint,
-        MakerTool::Top,
-        MakerTool::Place,
-        MakerTool::Erase,
-    ];
     (0..)
-        .zip(TOOLS)
+        .zip(MakerTool::ALL)
         .find_map(|(at, tool)| pressed(Control::Tool(at)).then_some(tool))
 }
 
-/// The next of `len` choices after `current`, wrapping around; `current` when there are none.
-fn cycled(current: usize, len: usize, forward: bool) -> usize {
-    if len == 0 {
-        return current;
-    }
-    let current = current.min(len - 1);
-    if forward {
-        (current + 1) % len
-    } else {
-        (current + len - 1) % len
-    }
-}
-
-/// The next top after `current` out of `tops`, with the plain block as one more choice.
-fn cycled_top(current: Option<usize>, tops: usize, forward: bool) -> Option<usize> {
-    if tops == 0 {
-        return None;
-    }
-    let at = current.map_or(0, |top| top.min(tops - 1) + 1);
-    let next = cycled(at, tops + 1, forward);
-    (next > 0).then(|| next - 1)
-}
+/// The keys that go through the choices of a tool, and what each asks for.
+const CHOICE_KEYS: [(Control, MakerCommand); 6] = [
+    (Control::NextModel, MakerCommand::NextBlueprint),
+    (Control::PreviousModel, MakerCommand::PreviousBlueprint),
+    (Control::NextTop, MakerCommand::NextTop),
+    (Control::PreviousTop, MakerCommand::PreviousTop),
+    (Control::NextTint, MakerCommand::NextTint),
+    (Control::PreviousTint, MakerCommand::PreviousTint),
+];
 
 /// The words of a note: its text in the current language, nothing for no note.
 fn note_text(note: &str) -> String {
@@ -98,8 +73,8 @@ pub(crate) struct WorldStart {
 /// What a frame of editing asks of the game.
 #[derive(Debug, Default, PartialEq)]
 pub(crate) struct MakerOutcome {
-    /// The chunk whose light has to be baked again, if a stroke changed it.
-    pub(crate) rebake: Option<ChunkCoord>,
+    /// The chunks whose light has to be baked again.
+    pub(crate) rebake: Vec<ChunkCoord>,
     /// The settings the menu flipped.
     pub(crate) changes: Vec<Change>,
     /// The world the player asked to open.
@@ -119,27 +94,28 @@ pub(crate) struct MakerFrame<'a> {
     pub(crate) placing: bool,
 }
 
+impl MakerFrame<'_> {
+    /// The world as the editor changes it.
+    fn world(&mut self) -> EditedWorld<'_> {
+        EditedWorld {
+            manager: self.manager,
+            dressing: self.look.dressing_mut(),
+        }
+    }
+}
+
 /// The editing session over one chunk.
 pub(crate) struct MakerSession {
-    /// The chunk this session edits; strokes outside it are refused.
-    pub(crate) chunk: ChunkCoord,
-    /// Whether the session edits every chunk of a streamed world, not just `chunk`.
-    anywhere: bool,
-    brush: MakerBrush,
-    history: iso::maker::History,
+    /// The chunk the session opened on, whose ground the choices come from.
+    chunk: ChunkCoord,
+    /// What is in hand, the stroke in progress and what can be taken back.
+    editor: MakerEditor,
     menu: Menu,
     laid: Laid,
-    /// Whether a tool has been taken in hand.
-    armed: bool,
     /// Whether a finger paints the world on a touch screen instead of walking.
     finger_paints: bool,
-    hovered: Option<WorldCoord>,
-    /// Whether the press in progress began on the menu.
-    pressed_menu: bool,
     /// The presses of this frame that landed on the menu, as it was before they changed it.
     eaten: Vec<(f32, f32)>,
-    /// The cell this drag has already painted, so holding the button does not stack strokes.
-    painted: Option<WorldCoord>,
     note: &'static str,
     note_left: f64,
 }
@@ -147,22 +123,21 @@ pub(crate) struct MakerSession {
 impl MakerSession {
     /// A session with the default brush over `chunk`, with every menu put away.
     pub(crate) fn new(chunk: ChunkCoord) -> Self {
+        let choices = MakerChoices {
+            surfaces: MAKER_SURFACES.to_vec(),
+            tints: 0,
+            tops: 0,
+        };
         Self {
             chunk,
-            anywhere: false,
-            brush: MakerBrush::default(),
-            history: iso::maker::History::new(HISTORY_STEPS),
+            editor: MakerEditor::new(MAKER_CONFIG, choices).within(chunk),
             menu: Menu::default(),
             laid: Laid {
                 widgets: Vec::new(),
                 pages: 1,
             },
-            armed: false,
             finger_paints: true,
-            hovered: None,
-            pressed_menu: false,
             eaten: Vec::new(),
-            painted: None,
             note: "",
             note_left: 0.0,
         }
@@ -170,7 +145,7 @@ impl MakerSession {
 
     /// A session over a streamed world: any chunk the world has loaded can be edited.
     pub(crate) fn over_world(mut self) -> Self {
-        self.anywhere = true;
+        self.editor.only = None;
         self
     }
 
@@ -182,13 +157,12 @@ impl MakerSession {
     ) -> Self {
         use iso::testbed::SceneMakerMenu;
         let tool = scene.tool.as_deref().and_then(|name| {
-            iso::maker::MAKER_TOOLS
+            MakerTool::ALL
                 .into_iter()
                 .find(|tool| format!("{tool:?}").eq_ignore_ascii_case(name))
         });
         if let Some(tool) = tool {
-            self.brush.tool = tool;
-            self.armed = true;
+            self.editor.take(tool);
         }
         if let Some(index) = scene.blueprint.as_deref().and_then(|id| {
             catalog
@@ -196,7 +170,7 @@ impl MakerSession {
                 .iter()
                 .position(|blueprint| blueprint.id == id)
         }) {
-            self.brush.blueprint = index;
+            self.editor.brush.blueprint = index;
         }
         match scene.menu {
             SceneMakerMenu::Closed => {}
@@ -248,28 +222,28 @@ impl MakerSession {
 
     /// Whether the placing tool is in hand: its entity follows the player instead of the pointer.
     fn places(&self) -> bool {
-        self.armed && self.brush.tool == MakerTool::Place
+        self.editor.armed && self.editor.brush.tool == MakerTool::Place
     }
 
     /// The id of the entity in hand, while the placing tool is.
     pub(crate) fn held_blueprint(&self, catalog: &EntityCatalog) -> Option<String> {
-        let blueprint = catalog.entities.get(self.brush.blueprint)?;
+        let blueprint = catalog.entities.get(self.editor.brush.blueprint)?;
         self.places().then(|| blueprint.id.clone())
     }
 
     /// Turns the entity in hand; tells whether the catalog has it the other way.
-    pub(crate) fn turn(&mut self, catalog: &EntityCatalog) -> bool {
-        self.brush.turn(catalog)
+    pub(crate) fn turn(&mut self, world: &mut EditedWorld<'_>) -> bool {
+        self.editor.obey(MakerCommand::Turn, world)
     }
 
     /// Leaves the editor with no tool in hand.
     pub(crate) fn put_down(&mut self) {
-        self.armed = false;
+        self.editor.armed = false;
     }
 
     /// Keeps `step`, taken before an entity went up, to take it back.
-    pub(crate) fn remember(&mut self, step: ChunkSnapshot) {
-        self.history.record(step);
+    pub(crate) fn remember(&mut self, step: MakerStep) {
+        self.editor.remember(step);
         self.say("");
     }
 
@@ -286,8 +260,8 @@ impl MakerSession {
 
     /// The centre cell of the edited chunk: where the menu reads how many choices the world offers.
     fn centre(&self) -> WorldCoord {
-        if self.anywhere
-            && let Some(cell) = self.hovered
+        if self.editor.only.is_none()
+            && let Some(cell) = self.editor.hovered()
         {
             return cell;
         }
@@ -302,8 +276,7 @@ impl MakerSession {
 
     /// Takes a tool in hand; the placing tool opens the picker when the menu is up.
     fn take_tool(&mut self, tool: MakerTool) {
-        self.brush.tool = tool;
-        self.armed = true;
+        self.editor.take(tool);
         self.say("");
         if tool == MakerTool::Place {
             self.menu.open_picker();
@@ -314,7 +287,7 @@ impl MakerSession {
     }
 
     /// Lays the menu out, reads the keyboard and the pointer, and applies at most one stroke.
-    pub(crate) fn update(&mut self, frame: MakerFrame<'_>, frame_ms: f64) -> MakerOutcome {
+    pub(crate) fn update(&mut self, mut frame: MakerFrame<'_>, frame_ms: f64) -> MakerOutcome {
         let mut outcome = MakerOutcome::default();
         self.note_left = (self.note_left - frame_ms).max(0.0);
         if self.note_left == 0.0 {
@@ -327,18 +300,21 @@ impl MakerSession {
                 .tint_zones(TerrainMaterial::Grass, centre.x, centre.y),
             tops: frame.look.top_count(),
         };
+        self.editor.choices.tints = counts.tints;
+        self.editor.choices.tops = counts.tops;
         let mut settings = frame.settings;
         settings.finger_paints = self.finger_paints;
         let screen = (screen_width(), screen_height());
+        let touch = frame.touch;
         let lay = |session: &Self, catalog: &EntityCatalog| {
             let content = Content {
-                brush: &session.brush,
+                brush: &session.editor.brush,
                 catalog,
                 counts,
                 settings,
-                touch: frame.touch,
-                armed: session.armed,
-                backpack: session.anywhere,
+                touch,
+                armed: session.editor.armed,
+                backpack: session.editor.only.is_none(),
             };
             lay_out(&session.menu, &content, screen)
         };
@@ -360,13 +336,11 @@ impl MakerSession {
                 self.menu.typing = false;
             }
         } else {
-            self.read_keys(&frame, counts, &mut outcome);
+            self.read_keys(&mut frame, &mut outcome);
         }
 
         let taps = crate::game::shop::pointer_taps();
-        if press_lands_on_menu(&self.laid.widgets, &taps) {
-            self.pressed_menu = true;
-        }
+        let pressed_menu = press_lands_on_menu(&self.laid.widgets, &taps);
         self.eaten.clear();
         for (x, y) in taps {
             let Some(action) = widget_at(&self.laid.widgets, x, y).map(|widget| widget.action)
@@ -388,79 +362,47 @@ impl MakerSession {
             ) {
                 self.menu.typing = false;
             }
-            self.press(action, frame.manager, frame.look, &mut outcome);
+            self.press(action, &mut frame.world(), &mut outcome);
         }
         self.laid = lay(self, frame.manager.catalog());
 
-        let (pointer_x, pointer_y) = mouse_position();
-        if self.menu.open {
-            self.hovered = None;
-            self.painted = None;
-            self.pressed_menu = is_mouse_button_down(MouseButton::Left);
-            return outcome;
-        }
-        if covers(&self.laid.widgets, pointer_x, pointer_y) {
-            self.hovered = None;
-            return outcome;
-        }
-        if self.places() || (frame.touch && !self.finger_paints) {
-            self.hovered = None;
-            return outcome;
-        }
-        self.hovered = pick_column(
-            ScreenPoint {
-                x: f64::from(pointer_x),
-                y: f64::from(pointer_y),
-            },
-            frame.projection,
-            MAKER_MIN_ELEVATION..=MAKER_MAX_ELEVATION,
-            |cell| {
-                frame
-                    .manager
-                    .column_at(cell.x, cell.y)
-                    .map(|column| column.elevation)
-            },
-        );
-
-        if !is_mouse_button_down(MouseButton::Left) {
-            self.painted = None;
-            self.pressed_menu = false;
-            return outcome;
-        }
-        if !self.armed || self.pressed_menu {
-            return outcome;
-        }
-        let Some(cell) = self.hovered else {
-            return outcome;
+        let (x, y) = mouse_position();
+        let elsewhere = self.menu.open
+            || pressed_menu
+            || covers(&self.laid.widgets, x, y)
+            || self.places()
+            || (frame.touch && !self.finger_paints);
+        let point = ScreenPoint {
+            x: f64::from(x),
+            y: f64::from(y),
         };
-        let chunk = if self.anywhere {
-            to_chunk_coord(cell)
-        } else {
-            self.chunk
+        let levels = MAKER_CONFIG.lowest..=MAKER_CONFIG.highest;
+        let level_at = |cell: WorldCoord| {
+            let column = frame.manager.column_at(cell.x, cell.y)?;
+            Some(column.elevation)
         };
-        if to_chunk_coord(cell) != chunk {
-            self.say("maker.note.one_chunk");
-            return outcome;
-        }
-        if is_mouse_button_pressed(MouseButton::Left)
-            && let Some(step) = snapshot(frame.manager, frame.look.dressing_mut(), chunk)
-        {
-            self.history.record(step);
-        }
-        if self.painted == Some(cell) {
-            return outcome;
-        }
-        self.painted = Some(cell);
-        let stroke = apply_brush(frame.manager, frame.look.dressing_mut(), &self.brush, cell);
-        self.say("");
-        if matches!(stroke, MakerStroke::Terrain | MakerStroke::Entities) {
-            outcome.rebake = Some(chunk);
+        let pointer = MakerPointer {
+            cell: (!elsewhere)
+                .then(|| pick_column(point, frame.projection, levels, level_at))
+                .flatten(),
+            down: is_mouse_button_down(MouseButton::Left),
+            on_interface: elsewhere,
+        };
+        match self.editor.follow(&mut frame.world(), pointer) {
+            Painted::Nothing => {}
+            Painted::Outside => self.say("maker.note.one_chunk"),
+            Painted::Changed { cell, what } => {
+                self.say("");
+                if what != MakerStroke::Dressing {
+                    outcome.rebake.push(to_chunk_coord(cell));
+                }
+            }
         }
         outcome
     }
 
     /// The keyboard shortcuts of the editor, read while the search field is not typing.
-    fn read_keys(&mut self, frame: &MakerFrame<'_>, counts: Counts, outcome: &mut MakerOutcome) {
+    fn read_keys(&mut self, frame: &mut MakerFrame<'_>, outcome: &mut MakerOutcome) {
         if let Some(tool) = tool_for_key(controls::pressed) {
             self.take_tool(tool);
         }
@@ -472,25 +414,11 @@ impl MakerSession {
             }
         }
         if controls::pressed(Control::Turn) && !frame.placing {
-            self.brush.turn(frame.manager.catalog());
+            self.turn(&mut frame.world());
         }
-        for (action, forward) in [(Control::NextModel, true), (Control::PreviousModel, false)] {
-            if controls::pressed(action) {
-                self.brush.blueprint = cycled(
-                    self.brush.blueprint,
-                    frame.manager.catalog().entities.len(),
-                    forward,
-                );
-            }
-        }
-        for (action, forward) in [(Control::NextTop, true), (Control::PreviousTop, false)] {
-            if controls::pressed(action) {
-                self.brush.top = cycled_top(self.brush.top, counts.tops, forward);
-            }
-        }
-        for (action, forward) in [(Control::NextTint, true), (Control::PreviousTint, false)] {
-            if controls::pressed(action) {
-                self.brush.tint = cycled(self.brush.tint, counts.tints, forward);
+        for (key, command) in CHOICE_KEYS {
+            if controls::pressed(key) {
+                self.editor.obey(command, &mut frame.world());
             }
         }
         if controls::pressed(Control::Overlay) {
@@ -499,13 +427,7 @@ impl MakerSession {
     }
 
     /// Applies a press on a piece of the menu.
-    fn press(
-        &mut self,
-        action: Action,
-        manager: &mut ChunkManager,
-        look: &mut TerrainLook,
-        outcome: &mut MakerOutcome,
-    ) {
+    fn press(&mut self, action: Action, world: &mut EditedWorld<'_>, outcome: &mut MakerOutcome) {
         match action {
             Action::Nothing => {}
             Action::Open => self.menu.open = true,
@@ -519,22 +441,19 @@ impl MakerSession {
                 self.menu.tab = Tab::Tools;
             }
             Action::Tool(MakerTool::Place) if !self.menu.open => {
-                self.brush.tool = MakerTool::Place;
-                self.armed = true;
+                self.editor.take(MakerTool::Place);
                 self.menu.open_picker();
             }
             Action::Tool(tool) => self.take_tool(tool),
             Action::Surface(material) => {
-                self.brush.surface = material;
-                self.brush.tool = MakerTool::Surface;
-                self.armed = true;
+                self.editor.brush.surface = material;
+                self.editor.take(MakerTool::Surface);
             }
-            Action::Tint(zone) => self.brush.tint = zone,
-            Action::Top(top) => self.brush.top = top,
+            Action::Tint(zone) => self.editor.brush.tint = zone,
+            Action::Top(top) => self.editor.brush.top = top,
             Action::Blueprint(index) => {
-                self.brush.blueprint = index;
-                self.brush.tool = MakerTool::Place;
-                self.armed = true;
+                self.editor.brush.blueprint = index;
+                self.editor.take(MakerTool::Place);
                 self.menu.close();
             }
             Action::Category(category) => {
@@ -551,13 +470,12 @@ impl MakerSession {
                 self.menu.page = page.clamp(0, self.laid.pages as i32 - 1) as usize;
             }
             Action::Turn => {
-                self.brush.turn(manager.catalog());
+                self.turn(world);
             }
-            Action::Undo => {
-                if let Some(chunk) = self.undo(manager, look) {
-                    outcome.rebake = Some(chunk);
-                }
-            }
+            Action::Undo => match self.editor.undo(world) {
+                Some(chunks) => outcome.rebake.extend(chunks),
+                None => self.say("maker.note.nothing_to_undo"),
+            },
             Action::Focus => {
                 self.menu.typing = true;
                 self.menu.on_seed = false;
@@ -601,17 +519,6 @@ impl MakerSession {
         }
     }
 
-    /// Takes the last stroke back, and says whether the light has to be baked again.
-    fn undo(&mut self, manager: &mut ChunkManager, look: &mut TerrainLook) -> Option<ChunkCoord> {
-        let Some(step) = self.history.undo() else {
-            self.say("maker.note.nothing_to_undo");
-            return None;
-        };
-        let chunk = step.coord();
-        restore(manager, look.dressing_mut(), chunk, step);
-        Some(chunk)
-    }
-
     /// Paints the cell under the pointer, the menu and the note, over the finished scene.
     pub(crate) fn draw(
         &self,
@@ -620,8 +527,8 @@ impl MakerSession {
         skin: Option<&ClaySkin>,
         atlas: &SpriteAtlas,
     ) {
-        if self.armed
-            && let Some(cell) = self.hovered
+        if self.editor.armed
+            && let Some(cell) = self.editor.hovered()
             && let Some(column) = manager.column_at(cell.x, cell.y)
         {
             let corner = |dx: f64, dy: f64| {

@@ -1,13 +1,16 @@
 use crate::entities::EntityCatalog;
 use crate::grid::WorldCoord;
-use crate::maker::{Dressing, MakerBrush, MakerStroke, MakerTool, apply_brush, turned_blueprint};
+use crate::maker::{
+    Dressing, EditedWorld, MAKER_BRUSH, MAKER_CONFIG, MakerBrush, MakerStroke, MakerTool,
+    apply_brush, turned_id,
+};
 use crate::testbed::scene::SceneEdit;
 use crate::world::ChunkManager;
 
 /// Where a blueprint stands in the catalog, by the name a scene calls it.
 pub fn blueprint_index(catalog: &EntityCatalog, id: &str, turned: bool) -> Result<usize, String> {
     let wanted = if turned {
-        turned_blueprint(id).ok_or_else(|| {
+        turned_id(id).ok_or_else(|| {
             format!("{id} has no axis in its name, so there is nothing to turn it to")
         })?
     } else {
@@ -22,7 +25,7 @@ pub fn blueprint_index(catalog: &EntityCatalog, id: &str, turned: bool) -> Resul
 
 /// The brush that takes `edit`, for a catalog that holds its blueprint.
 pub fn brush_for(catalog: &EntityCatalog, edit: &SceneEdit) -> Result<MakerBrush, String> {
-    let mut brush = MakerBrush::default();
+    let mut brush = MAKER_BRUSH;
     match edit {
         SceneEdit::Raise { .. } => brush.tool = MakerTool::Raise,
         SceneEdit::Lower { .. } => brush.tool = MakerTool::Lower,
@@ -73,9 +76,10 @@ pub fn apply_edit(
     let brush = brush_for(manager.catalog(), edit)?;
     let [x, y] = edit.at();
     let at = WorldCoord { x, y };
+    let mut world = EditedWorld { manager, dressing };
     let mut taken = MakerStroke::Nothing;
     for _ in 0..edit.times() {
-        taken = stronger(taken, apply_brush(manager, dressing, &brush, at));
+        taken = stronger(taken, apply_brush(&mut world, &MAKER_CONFIG, &brush, at));
     }
     Ok(taken)
 }

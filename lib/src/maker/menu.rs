@@ -1,8 +1,8 @@
 use iso::entities::EntityCatalog;
 use iso::lighting::BakePhase;
 use iso::maker::{
-    ENTITY_CATEGORIES, MAKER_SURFACES, MAKER_TOOLS, MakerBrush, MakerTool, browse_entities,
-    category_of, display_name, listed_index,
+    ENTITY_CATEGORIES, MAKER_SURFACES, MakerBrush, MakerTool, browse_entities, category_of,
+    display_name, listed_index,
 };
 use iso::terrain::TerrainMaterial;
 use macroquad::math::Rect;
@@ -564,13 +564,13 @@ fn quick_bar(widgets: &mut Vec<Widget>, content: &Content<'_>, width: f32, targe
 /// The tools tab: the tool grid and the choices of the tool in hand.
 fn tools(widgets: &mut Vec<Widget>, content: &Content<'_>, flow: &mut Flow, target: f32) {
     let brush = content.brush;
-    let cells = flow.grid(MAKER_TOOLS.len() + 1, 4, target);
-    for (rect, tool) in cells.iter().zip(MAKER_TOOLS) {
+    let cells = flow.grid(MakerTool::ALL.len() + 1, 4, target);
+    for (rect, tool) in cells.iter().zip(MakerTool::ALL) {
         let on = content.armed && tool == brush.tool;
         widgets.push(Widget::new(*rect, Look::Chip, tool_label(tool), Action::Tool(tool)).on(on));
     }
     widgets.push(Widget::new(
-        cells[MAKER_TOOLS.len()],
+        cells[MakerTool::ALL.len()],
         Look::Chip,
         t("undo"),
         Action::Undo,

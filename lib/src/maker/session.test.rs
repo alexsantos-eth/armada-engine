@@ -23,38 +23,15 @@ fn a_key_that_is_not_a_tool_changes_nothing() {
 }
 
 #[test]
-fn cycling_an_index_wraps_around_both_ways() {
-    assert_eq!(cycled(0, 3, true), 1);
-    assert_eq!(cycled(2, 3, true), 0);
-    assert_eq!(cycled(0, 3, false), 2);
-    assert_eq!(cycled(1, 3, false), 0);
-}
-
-#[test]
-fn cycling_an_empty_choice_stays_where_it_is() {
-    assert_eq!(cycled(0, 0, true), 0);
-    assert_eq!(cycled(4, 0, false), 4);
-}
-
-#[test]
-fn cycling_the_grass_top_walks_through_the_plain_block() {
-    assert_eq!(cycled_top(None, 2, true), Some(0));
-    assert_eq!(cycled_top(Some(0), 2, true), Some(1));
-    assert_eq!(cycled_top(Some(1), 2, true), None);
-    assert_eq!(cycled_top(None, 2, false), Some(1));
-    assert_eq!(cycled_top(Some(0), 2, false), None);
-}
-
-#[test]
-fn with_no_tops_the_grass_stays_plain() {
-    assert_eq!(cycled_top(None, 0, true), None);
-    assert_eq!(cycled_top(Some(0), 0, true), None);
-}
-
-#[test]
 fn an_entity_is_held_only_with_the_placing_tool_in_hand() {
     let catalog = catalog();
     let mut session = fresh();
+    let mut manager = world();
+    let mut dressing = iso::maker::Dressing::default();
+    let mut edited = EditedWorld {
+        manager: &mut manager,
+        dressing: &mut dressing,
+    };
     assert_eq!(session.held_blueprint(&catalog), None);
     let hall = catalog
         .entities
@@ -66,7 +43,7 @@ fn an_entity_is_held_only_with_the_placing_tool_in_hand() {
     assert!(!session.menu.open, "choosing one leaves the world in sight");
     let held = |session: &MakerSession| session.held_blueprint(&catalog);
     assert_eq!(held(&session).as_deref(), Some("mead_hall_x"));
-    assert!(session.turn(&catalog));
+    assert!(session.turn(&mut edited));
     assert_eq!(held(&session).as_deref(), Some("mead_hall_y"));
     session.put_down();
     assert_eq!(held(&session), None);
@@ -77,8 +54,8 @@ fn an_entity_is_held_only_with_the_placing_tool_in_hand() {
 #[test]
 fn a_finger_walks_while_an_entity_is_being_placed() {
     let mut session = fresh();
-    session.brush.tool = MakerTool::Place;
-    session.armed = true;
+    session.editor.brush.tool = MakerTool::Place;
+    session.editor.armed = true;
     assert!(session.touch_blocks(true).is_empty());
 }
 
@@ -98,7 +75,7 @@ fn catalog() -> iso::entities::EntityCatalog {
 fn the_editor_opens_with_everything_put_away_and_no_tool_taken() {
     let session = MakerSession::new(ChunkCoord { cx: 0, cy: 0 });
     assert!(!session.menu.open);
-    assert!(!session.armed);
+    assert!(!session.editor.armed);
     assert!(!session.typing());
     assert!(session.laid.widgets.is_empty());
 }
@@ -107,7 +84,7 @@ fn the_editor_opens_with_everything_put_away_and_no_tool_taken() {
 fn taking_a_tool_arms_the_editor_and_the_placing_tool_opens_the_picker() {
     let mut session = MakerSession::new(ChunkCoord { cx: 0, cy: 0 });
     session.take_tool(MakerTool::Raise);
-    assert!(session.armed && !session.menu.open);
+    assert!(session.editor.armed && !session.menu.open);
     session.take_tool(MakerTool::Place);
     assert!(session.menu.open);
     assert_eq!(session.menu.view, View::Picker);
@@ -141,10 +118,13 @@ fn a_scene_opens_the_session_on_the_menu_and_tool_it_names() {
         overlay: false,
     };
     let session = MakerSession::new(ChunkCoord { cx: 0, cy: 0 }).opened_by(&scene, &catalog);
-    assert!(session.armed && session.menu.open && session.menu.typing);
+    assert!(session.editor.armed && session.menu.open && session.menu.typing);
     assert_eq!(session.menu.view, View::Picker);
-    assert_eq!(session.brush.tool, MakerTool::Place);
-    assert_eq!(catalog.entities[session.brush.blueprint].id, "rock_small");
+    assert_eq!(session.editor.brush.tool, MakerTool::Place);
+    assert_eq!(
+        catalog.entities[session.editor.brush.blueprint].id,
+        "rock_small"
+    );
     assert_eq!(
         (
             session.menu.search.as_str(),
@@ -162,7 +142,7 @@ fn a_scene_without_a_tool_leaves_the_editor_unarmed() {
         ..iso::testbed::SceneMaker::default()
     };
     let session = MakerSession::new(ChunkCoord { cx: 0, cy: 0 }).opened_by(&scene, &catalog());
-    assert!(!session.armed);
+    assert!(!session.editor.armed);
     assert_eq!(session.menu.tab, Tab::Settings);
 }
 
@@ -215,14 +195,22 @@ fn the_editor_menu_is_open_only_while_its_panel_is() {
     assert!(!session.menu_open());
 }
 
-fn pressing(session: &mut MakerSession, action: Action) -> MakerOutcome {
+fn world() -> ChunkManager {
     use iso::terrain::{TerrainConfig, terrain_generator};
     let generator =
         terrain_generator(TerrainConfig::default()).expect("the default terrain is valid");
-    let mut manager = ChunkManager::new(generator, catalog());
+    ChunkManager::new(generator, catalog())
+}
+
+fn pressing(session: &mut MakerSession, action: Action) -> MakerOutcome {
+    let mut manager = world();
     let (mut look, _) = TerrainLook::new(1, |_| None, None);
+    let mut world = EditedWorld {
+        manager: &mut manager,
+        dressing: look.dressing_mut(),
+    };
     let mut outcome = MakerOutcome::default();
-    session.press(action, &mut manager, &mut look, &mut outcome);
+    session.press(action, &mut world, &mut outcome);
     outcome
 }
 
@@ -260,21 +248,24 @@ fn tabs_and_back_move_between_the_menu_pages() {
 fn choosing_a_brush_arms_the_editor() {
     let mut session = fresh();
     pressing(&mut session, Action::Surface(TerrainMaterial::Sand));
-    assert_eq!(session.brush.surface, TerrainMaterial::Sand);
-    assert_eq!(session.brush.tool, MakerTool::Surface);
-    assert!(session.armed);
+    assert_eq!(session.editor.brush.surface, TerrainMaterial::Sand);
+    assert_eq!(session.editor.brush.tool, MakerTool::Surface);
+    assert!(session.editor.armed);
     pressing(&mut session, Action::Tint(3));
     pressing(&mut session, Action::Top(Some(2)));
-    assert_eq!((session.brush.tint, session.brush.top), (3, Some(2)));
+    assert_eq!(
+        (session.editor.brush.tint, session.editor.brush.top),
+        (3, Some(2))
+    );
     pressing(&mut session, Action::Tool(MakerTool::Raise));
-    assert_eq!(session.brush.tool, MakerTool::Raise);
+    assert_eq!(session.editor.brush.tool, MakerTool::Raise);
 }
 
 #[test]
 fn the_placing_tool_pressed_with_the_menu_shut_opens_the_picker() {
     let mut session = fresh();
     pressing(&mut session, Action::Tool(MakerTool::Place));
-    assert!(session.menu.open && session.armed);
+    assert!(session.menu.open && session.editor.armed);
     assert_eq!(session.menu.view, View::Picker);
 }
 
@@ -382,6 +373,6 @@ fn the_settings_buttons_are_handed_to_the_game_and_finger_painting_toggles() {
 fn undoing_with_nothing_done_says_so_and_asks_for_no_rebake() {
     let mut session = fresh();
     let outcome = pressing(&mut session, Action::Undo);
-    assert!(outcome.rebake.is_none());
+    assert!(outcome.rebake.is_empty());
     assert_eq!(session.note, "maker.note.nothing_to_undo");
 }

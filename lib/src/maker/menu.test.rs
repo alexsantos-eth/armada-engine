@@ -1,5 +1,6 @@
 use super::*;
 use iso::entities::{EntityAsset, EntityBlueprint, EntityPlacement, EntityShape};
+use iso::maker::MAKER_BRUSH;
 
 fn blueprint(id: &str, folder: &str) -> EntityBlueprint {
     EntityBlueprint {
@@ -120,7 +121,7 @@ fn views() -> Vec<Menu> {
 fn brush_with(tool: MakerTool) -> MakerBrush {
     MakerBrush {
         tool,
-        ..MakerBrush::default()
+        ..MAKER_BRUSH
     }
 }
 
@@ -131,13 +132,7 @@ fn acts(widget: &Widget) -> bool {
 #[test]
 fn a_closed_editor_shows_only_the_gear_in_the_top_right_corner() {
     for screen in SCREENS {
-        let laid = laid(
-            &Menu::default(),
-            &MakerBrush::default(),
-            false,
-            false,
-            screen,
-        );
+        let laid = laid(&Menu::default(), &MAKER_BRUSH, false, false, screen);
         assert_eq!(laid.widgets.len(), 1);
         let gear = &laid.widgets[0];
         assert_eq!((gear.look, gear.action), (Look::Gear, Action::Open));
@@ -205,7 +200,7 @@ fn every_piece_of_every_view_fits_on_every_screen() {
     for screen in SCREENS {
         for touch in [false, true] {
             for menu in views() {
-                for tool in MAKER_TOOLS {
+                for tool in MakerTool::ALL {
                     let laid = laid(&menu, &brush_with(tool), touch, true, screen);
                     for widget in &laid.widgets {
                         let Rect { x, y, w, h } = widget.rect;
@@ -231,7 +226,7 @@ fn nothing_the_player_can_press_overlaps_something_else() {
     for screen in SCREENS {
         for touch in [false, true] {
             for menu in views() {
-                for tool in MAKER_TOOLS {
+                for tool in MakerTool::ALL {
                     let laid = laid(&menu, &brush_with(tool), touch, true, screen);
                     let pieces: Vec<&Widget> = laid
                         .widgets
@@ -259,7 +254,7 @@ fn nothing_the_player_can_press_overlaps_something_else() {
 fn what_the_player_presses_is_big_enough_for_a_finger() {
     for screen in SCREENS {
         for menu in views() {
-            for tool in MAKER_TOOLS {
+            for tool in MakerTool::ALL {
                 let laid = laid(&menu, &brush_with(tool), true, true, screen);
                 for widget in laid.widgets.iter().filter(|widget| acts(widget)) {
                     let (minimum_height, minimum_width) = if widget.look == Look::Key {
@@ -291,14 +286,8 @@ fn the_panel_docks_right_on_a_wide_window_and_is_a_sheet_on_a_tall_one() {
 
 #[test]
 fn the_tools_tab_lists_every_tool_and_undo() {
-    let laid = laid(
-        &views()[0],
-        &MakerBrush::default(),
-        false,
-        true,
-        (1440.0, 900.0),
-    );
-    for tool in MAKER_TOOLS {
+    let laid = laid(&views()[0], &MAKER_BRUSH, false, true, (1440.0, 900.0));
+    for tool in MakerTool::ALL {
         assert!(
             laid.widgets
                 .iter()
@@ -315,17 +304,11 @@ fn the_tools_tab_lists_every_tool_and_undo() {
 #[test]
 fn only_the_tool_in_hand_is_lit_and_none_before_one_is_taken() {
     let lit = |armed| {
-        laid(
-            &views()[0],
-            &MakerBrush::default(),
-            false,
-            armed,
-            (1440.0, 900.0),
-        )
-        .widgets
-        .iter()
-        .filter(|widget| widget.on && matches!(widget.action, Action::Tool(_)))
-        .count()
+        laid(&views()[0], &MAKER_BRUSH, false, armed, (1440.0, 900.0))
+            .widgets
+            .iter()
+            .filter(|widget| widget.on && matches!(widget.action, Action::Tool(_)))
+            .count()
     };
     assert_eq!(lit(true), 1);
     assert_eq!(lit(false), 0);
@@ -366,13 +349,7 @@ fn the_choices_follow_the_tool_in_hand() {
 
 #[test]
 fn the_settings_group_the_light_the_world_and_the_readout() {
-    let laid = laid(
-        &views()[1],
-        &MakerBrush::default(),
-        false,
-        true,
-        (1440.0, 900.0),
-    );
+    let laid = laid(&views()[1], &MAKER_BRUSH, false, true, (1440.0, 900.0));
     let phases = laid
         .widgets
         .iter()
@@ -392,13 +369,7 @@ fn the_settings_group_the_light_the_world_and_the_readout() {
 
 #[test]
 fn the_finger_switch_is_only_for_touch_screens() {
-    let laid = laid(
-        &views()[1],
-        &MakerBrush::default(),
-        true,
-        true,
-        (390.0, 844.0),
-    );
+    let laid = laid(&views()[1], &MAKER_BRUSH, true, true, (390.0, 844.0));
     let finger = laid
         .widgets
         .iter()
@@ -410,7 +381,7 @@ fn the_finger_switch_is_only_for_touch_screens() {
 #[test]
 fn the_switches_and_the_light_show_the_settings_as_they_stand() {
     let catalog = catalog();
-    let brush = MakerBrush::default();
+    let brush = MAKER_BRUSH;
     let content = Content {
         brush: &brush,
         catalog: &catalog,
@@ -451,7 +422,7 @@ fn the_picker_shows_a_preview_for_each_result_and_pages_the_rest() {
         view: View::Picker,
         ..views()[0].clone()
     };
-    let first = laid(&menu, &MakerBrush::default(), false, true, (1440.0, 900.0));
+    let first = laid(&menu, &MAKER_BRUSH, false, true, (1440.0, 900.0));
     let shown = tiles(&first);
     assert!(!shown.is_empty() && shown.len() < 60);
     assert!(shown.iter().all(|tile| tile.sprite.is_some()));
@@ -461,7 +432,7 @@ fn the_picker_shows_a_preview_for_each_result_and_pages_the_rest() {
             page: 1,
             ..menu.clone()
         },
-        &MakerBrush::default(),
+        &MAKER_BRUSH,
         false,
         true,
         (1440.0, 900.0),
@@ -474,7 +445,7 @@ fn the_picker_shows_a_preview_for_each_result_and_pages_the_rest() {
                     page,
                     ..menu.clone()
                 },
-                &MakerBrush::default(),
+                &MAKER_BRUSH,
                 false,
                 true,
                 (1440.0, 900.0),
@@ -496,13 +467,13 @@ fn a_search_narrows_the_picker_and_a_category_does_too() {
         search: "house_1".to_owned(),
         ..base.clone()
     };
-    let found = laid(&searched, &MakerBrush::default(), false, true, screen);
+    let found = laid(&searched, &MAKER_BRUSH, false, true, screen);
     assert_eq!(tiles(&found).len(), 11);
     let by_category = Menu {
         category: Some(1),
         ..base.clone()
     };
-    let trees = laid(&by_category, &MakerBrush::default(), false, true, screen);
+    let trees = laid(&by_category, &MAKER_BRUSH, false, true, screen);
     assert!(
         tiles(&trees)
             .iter()
@@ -512,7 +483,7 @@ fn a_search_narrows_the_picker_and_a_category_does_too() {
         search: "zzz".to_owned(),
         ..base
     };
-    let none = laid(&nothing, &MakerBrush::default(), false, true, screen);
+    let none = laid(&nothing, &MAKER_BRUSH, false, true, screen);
     assert!(tiles(&none).is_empty());
     assert!(
         none.widgets
@@ -530,7 +501,7 @@ fn the_entity_in_hand_is_the_lit_tile() {
     let brush = MakerBrush {
         tool: MakerTool::Place,
         blueprint: 2,
-        ..MakerBrush::default()
+        ..MAKER_BRUSH
     };
     let shown = laid(&menu, &brush, false, true, (1440.0, 900.0));
     let lit: Vec<&Widget> = tiles(&shown).into_iter().filter(|tile| tile.on).collect();
@@ -542,7 +513,7 @@ fn the_entity_in_hand_is_the_lit_tile() {
 fn the_on_screen_keyboard_is_for_touch_screens_with_the_field_focused() {
     let typing = &views()[3];
     let keys = |touch| {
-        laid(typing, &MakerBrush::default(), touch, true, (390.0, 844.0))
+        laid(typing, &MAKER_BRUSH, touch, true, (390.0, 844.0))
             .widgets
             .iter()
             .filter(|widget| matches!(widget.look, Look::Key | Look::KeyAccent))
@@ -556,13 +527,7 @@ fn the_on_screen_keyboard_is_for_touch_screens_with_the_field_focused() {
 
 #[test]
 fn the_keyboard_types_what_it_says_and_ends_with_done() {
-    let laid = laid(
-        &views()[3],
-        &MakerBrush::default(),
-        true,
-        true,
-        (390.0, 844.0),
-    );
+    let laid = laid(&views()[3], &MAKER_BRUSH, true, true, (390.0, 844.0));
     for letter in ['q', 'a', 'z', '1', '_', ' '] {
         assert!(
             laid.widgets
@@ -579,8 +544,8 @@ fn the_keyboard_types_what_it_says_and_ends_with_done() {
 #[test]
 fn a_short_panel_puts_the_category_beside_the_field_and_drops_the_detail() {
     let picker = &views()[2];
-    let tall = laid(picker, &MakerBrush::default(), false, true, (1440.0, 900.0));
-    let short = laid(picker, &MakerBrush::default(), false, true, (844.0, 390.0));
+    let tall = laid(picker, &MAKER_BRUSH, false, true, (1440.0, 900.0));
+    let short = laid(picker, &MAKER_BRUSH, false, true, (844.0, 390.0));
     let chips = |laid: &Laid| {
         laid.widgets
             .iter()
@@ -634,13 +599,7 @@ fn closing_puts_the_keyboard_and_the_picker_away() {
 
 #[test]
 fn the_panel_eats_a_press_but_a_closed_editor_lets_the_world_through() {
-    let open = laid(
-        &views()[0],
-        &MakerBrush::default(),
-        false,
-        true,
-        (1440.0, 900.0),
-    );
+    let open = laid(&views()[0], &MAKER_BRUSH, false, true, (1440.0, 900.0));
     let panel = open.widgets[0].rect;
     assert!(covers(
         &open.widgets,
@@ -650,7 +609,7 @@ fn the_panel_eats_a_press_but_a_closed_editor_lets_the_world_through() {
     assert!(!covers(&open.widgets, 10.0, 450.0));
     let closed = laid(
         &Menu::default(),
-        &MakerBrush::default(),
+        &MAKER_BRUSH,
         false,
         false,
         (1440.0, 900.0),
@@ -661,13 +620,7 @@ fn the_panel_eats_a_press_but_a_closed_editor_lets_the_world_through() {
 
 #[test]
 fn the_topmost_widget_under_a_point_answers() {
-    let open = laid(
-        &views()[0],
-        &MakerBrush::default(),
-        false,
-        true,
-        (1440.0, 900.0),
-    );
+    let open = laid(&views()[0], &MAKER_BRUSH, false, true, (1440.0, 900.0));
     let undo = open
         .widgets
         .iter()
@@ -679,13 +632,7 @@ fn the_topmost_widget_under_a_point_answers() {
 
 #[test]
 fn the_rectangles_a_touch_cannot_walk_through_follow_what_is_open() {
-    let open = laid(
-        &views()[0],
-        &MakerBrush::default(),
-        true,
-        true,
-        (390.0, 844.0),
-    );
+    let open = laid(&views()[0], &MAKER_BRUSH, true, true, (390.0, 844.0));
     assert_eq!(blocked(&open.widgets, true), vec![open.widgets[0].rect]);
     let closed = laid(
         &Menu::default(),
